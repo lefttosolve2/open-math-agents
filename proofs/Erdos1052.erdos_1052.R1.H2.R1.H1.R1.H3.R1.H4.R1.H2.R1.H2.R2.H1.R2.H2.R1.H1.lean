@@ -1,5 +1,9 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3_R1_H4_R1_H2_R1_H2_R2_H1_R2_H2_R1
 import Mathlib
+set_option maxHeartbeats 2000000 in
+section
+set_option maxRecDepth 12000 in
+section
 
 /-! Three repeated odd primes cannot realize the registered external 17-supplier branch.
 The smooth-shift geometric bound extends the two-repeat proof by futurum-dev,
@@ -17,8 +21,8 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3_R1 (dvd_two_mul_of_src fact_po
 
 private theorem exponent_residue {q k e : ℕ} (hk : 0 < k)
     (period : (q : ZMod 17) ^ (2 * k) = 1)
-    (unique_residue : ∀ r : Fin (2 * k), 1 + (q : ZMod 17) ^ r.val = 0 → r.val = k)
-    (hd : 17 ∣ 1 + q ^ e) : e % (2 * k) = k := by
+    
+    (hd : 17 ∣ 1 + q ^ e) (unique_residue : ∀ r : Fin (2 * k), 1 + (q : ZMod 17) ^ r.val = 0 → r.val = k := by decide) : e % (2 * k) = k := by
   have hz := (ZMod.natCast_eq_zero_iff _ _).mpr hd
   push_cast at hz
   have hpow : (q : ZMod 17) ^ e = (q : ZMod 17) ^ (e % (2 * k)) := by
@@ -27,10 +31,9 @@ private theorem exponent_residue {q k e : ℕ} (hk : 0 < k)
   rw [hpow] at hz
   exact unique_residue ⟨_, Nat.mod_lt _ (by omega)⟩ hz
 
-
 private theorem simple {n p : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ x, x ∈ S ↔ x.Prime ∧ x ≠ 2 ∧ x^2 ∣ n)
-    (hm : p ∈ n.primeFactors) (h2 : p ≠ 2) (h : p ∉ S) : n.factorization p = 1 := by
+    (hm : p ∈ n.primeFactors) (h : p ∉ S) (h2 : p ≠ 2 := by decide) : n.factorization p = 1 := by
   have pp := Nat.prime_of_mem_primeFactors hm
   have one := fact_pos hm
   by_contra ne
@@ -63,32 +66,32 @@ theorem four_of_nineteen {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPer
     simp [eqS, n17, n19, nq.symm]
   have no5 : 5 ∉ n.primeFactors := by
     intro h
-    have s := simple hn hS h (by decide) (outside (by decide) (by decide) q5)
+    have s := simple hn hS h (outside (by decide) (by decide) q5)
     have e := even 5 h (by decide)
     omega
   have qm := mem_factors hn hS hq
   by_cases q157 : q = 157
   · subst q
-    have res := exponent_residue (q := 157) (k := 2) (by decide) (by decide) (by decide) supply
+    have res := exponent_residue (q := 157) (k := 2) (by decide) (by decide) supply
     exact no5 (next_prime hn qm (by decide) (by decide)
       ((by decide : 5 ∣ 1 + 157^2).trans (one_add_pow_dvd_of_odd_mul res)))
   by_cases q79 : q = 79
   · subst q
-    have res := exponent_residue (q := 79) (k := 8) (by decide) (by decide) (by decide) supply
+    have res := exponent_residue (q := 79) (k := 8) (by decide) (by decide) supply
     have m97 := next_prime hn qm (by norm_num : Nat.Prime 97) (by decide)
       ((by decide : 97 ∣ 1 + 79^8).trans (one_add_pow_dvd_of_odd_mul res))
-    have s97 := simple hn hS m97 (by decide) (outside (by decide) (by decide) (by decide))
+    have s97 := simple hn hS m97 (outside (by decide) (by decide) (by decide))
     have h49 : 7^2 ∣ n := (by decide : Nat.Coprime (7^2) 2).dvd_of_dvd_mul_left
       (dvd_two_mul_of_src hn m97 (by rw [s97]; decide))
     exact outside (p := 7) (by decide) (by decide) (by decide)
       ((hS 7).mpr ⟨by decide, by decide, h49⟩)
-  have ebig := simple hn hS hbig (by decide) (outside (by decide) (by decide) qbig)
+  have ebig := simple hn hS hbig (outside (by decide) (by decide) qbig)
   have m157 := next_prime hn hbig (by norm_num : Nat.Prime 157) (by decide)
     (by rw [ebig]; decide)
-  have e157 := simple hn hS m157 (by decide) (outside (by decide) (by decide) q157)
+  have e157 := simple hn hS m157 (outside (by decide) (by decide) q157)
   have m79 := next_prime hn m157 (by norm_num : Nat.Prime 79) (by decide)
     (by rw [e157]; decide)
-  have e79 := simple hn hS m79 (by decide) (outside (by decide) (by decide) q79)
+  have e79 := simple hn hS m79 (outside (by decide) (by decide) q79)
   exact no5 (next_prime hn m79 (by decide) (by decide) (by rw [e79]; decide))
 
 private theorem prime_17273021 : Nat.Prime 17273021 := by
@@ -113,12 +116,11 @@ private theorem prime_89455004423659313 : Nat.Prime 89455004423659313 := by
     reduce_mod_char
     decide
 
-
-private theorem lift_test {x k r : ℕ} (hk : 0 < k)
-    (per : (x : ZMod 17) ^ (2*k) = 1)
-    (only : ∀ e : Fin (2*k), 1 + (x : ZMod 17)^e.val = 0 → e.val = k)
-    (d : r ∣ 1+x^k) {e : ℕ} (supp : 17 ∣ 1+x^e) : r ∣ 1+x^e :=
-  d.trans (one_add_pow_dvd_of_odd_mul (exponent_residue hk per only supp))
+private theorem lift_test {x k r : ℕ}
+    
+    
+    {e : ℕ} (supp : 17 ∣ 1+x^e) (hk : 0 < k := by decide) (per : (x : ZMod 17) ^ (2*k) = 1 := by decide) (only : ∀ e : Fin (2*k), 1 + (x : ZMod 17)^e.val = 0 → e.val = k := by decide) (d : r ∣ 1+x^k := by decide +kernel) : r ∣ 1+x^e :=
+  d.trans (one_add_pow_dvd_of_odd_mul (exponent_residue hk per supp only))
 
 /- The first row of each chain is the witness from the parent reduction. The
 second row supplies a fresh inert prime whenever that witness itself supplies 17. -/
@@ -132,30 +134,30 @@ private theorem named_chains {w : ℕ} (name : w = 5 ∨ w = 19 ∨ w = 41761) :
       by decide, by decide, by decide, by decide, by decide, by decide, by decide,
       by decide, by decide, ?_, ?_⟩
     · intro e hd
-      exact lift_test (k := 8) (by decide) (by decide) (by decide) (by decide +kernel) hd
+      exact lift_test (k := 8) hd
     · intro e hd
-      exact lift_test (k := 8) (by decide) (by decide) (by decide) (by decide +kernel) hd
+      exact lift_test (k := 8) hd
   · refine ⟨3833, 6348576540833, by norm_num,
       by decide, by decide, by decide, by decide, by decide, by decide, by decide,
       by decide, by decide, ?_, ?_⟩
     · intro e hd
-      exact lift_test (k := 4) (by decide) (by decide) (by decide) (by decide +kernel) hd
+      exact lift_test (k := 4) hd
     · intro e hd
-      exact lift_test (k := 4) (by decide) (by decide) (by decide) (by decide +kernel) hd
+      exact lift_test (k := 4) hd
   · refine ⟨89455004423659313, 1883387349805517837093555006299676370496624283779449861868792435793, prime_89455004423659313,
       by decide, by decide, by decide, by decide, by decide, by decide, by decide,
       by decide, by decide, ?_, ?_⟩
     · intro e hd
-      exact lift_test (k := 4) (by decide) (by decide) (by decide) (by decide +kernel) hd
+      exact lift_test (k := 4) hd
     · intro e hd
-      exact lift_test (k := 4) (by decide) (by decide) (by decide) (by decide +kernel) hd
+      exact lift_test (k := 4) hd
 
 private theorem inert_mem {n s : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ x, x ∈ S ↔ x.Prime ∧ x ≠ 2 ∧ x^2 ∣ n)
     (even : ∀ t ∈ n.primeFactors, t % 3 = 2 → n.factorization t % 2 = 0)
     (sm : s ∈ n.primeFactors) (s2 : s ≠ 2) (mod3 : s % 3 = 2) : s ∈ S := by
   by_contra h
-  have h1 := simple hn hS sm s2 h
+  have h1 := simple hn hS sm h s2
   have he := even s sm mod3
   omega
 
@@ -199,10 +201,8 @@ end External17Three
 namespace External17DonorOrder
 open Finset OMA.R_Erdos1052_erdos_1052_R1
 
-
-set_option maxHeartbeats 1600000 in
-private theorem reduced {q e m d : ℕ} (hm : 1 < m) (e0 : e≠0) (hd : m∣1+q^e)
-    (table : ∀ i : Fin m, i.val ≠ 0 → i.val^d % m = 1) :
+private theorem reduced {q e m d : ℕ} (e0 : e≠0) (hd : m∣1+q^e) (hm : 1 < m := by decide)
+    (table : ∀ i : Fin m, i.val ≠ 0 → i.val^d % m = 1 := by decide +kernel) :
     (q%m)^(e%d)%m=m-1 := by
   have r := Nat.mod_eq_zero_of_dvd hd
   rw [Nat.add_mod, Nat.mod_eq_of_lt hm] at r
@@ -227,20 +227,18 @@ private theorem reduced {q e m d : ℕ} (hm : 1 < m) (e0 : e≠0) (hd : m∣1+q^
   change q^e%m=q^(e%d)%m at eq
   rw [← Nat.pow_mod, ←eq,last]
 
-set_option maxHeartbeats 1600000 in
 private theorem order_17 {q e : ℕ} (e0 : e≠0) (supply : 17∣1+q^e) :
     (Odd e → q%17=16) ∧ (e%4=2 → q%17=4 ∨ q%17=13) := by
-  have short := reduced (m:=17) (d:=16) (by decide) e0 supply (by decide +kernel)
+  have short := reduced (m:=17) (d:=16) e0 supply
   have tab : ∀ i : Fin 17, ∀ j : Fin 16, i.val^j.val%17=16 →
       (j.val%2=1 → i.val=16) ∧ (j.val%4=2 → i.val=4 ∨ i.val=13) := by decide +kernel
   have sol := tab ⟨q%17,Nat.mod_lt _ (by decide)⟩ ⟨e%16,Nat.mod_lt _ (by decide)⟩ short
   change (e%16%2=1 → q%17=16) ∧ (e%16%4=2 → q%17=4 ∨ q%17=13) at sol
   exact ⟨fun h => sol.1 (by obtain ⟨i,hi⟩ := h; omega), fun h => sol.2 (by omega)⟩
 
-set_option maxHeartbeats 1600000 in
 private theorem order_5 {q e : ℕ} (ee : Even e) (e0 : e≠0) (supply : 5∣1+q^e) :
     e%4=2 ∧ (q%5=2 ∨ q%5=3) := by
-  have short := reduced (m:=5) (d:=4) (by decide) e0 supply (by decide +kernel)
+  have short := reduced (m:=5) (d:=4) e0 supply
   have tab : ∀ i : Fin 5, ∀ j : Fin 4, i.val^j.val%5=4 → j.val%2=0 →
       j.val=2 ∧ (i.val=2 ∨ i.val=3) := by decide +kernel
   apply tab ⟨q%5,Nat.mod_lt _ (by decide)⟩ ⟨e%4,Nat.mod_lt _ (by decide)⟩ short
@@ -249,7 +247,6 @@ private theorem order_5 {q e : ℕ} (ee : Even e) (e0 : e≠0) (supply : 5∣1+q
   omega
 
 /- Complete parity and residue alternatives for the external donor in the three-repeat branch. -/
-set_option maxHeartbeats 1600000 in
 theorem alternatives {n q t : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) (no3 : ¬3∣n)
     (hS : ∀ p, p ∈ ({17,t,q} : Finset ℕ) ↔ p.Prime ∧ p≠2 ∧ p^2∣n)
     (inert : ∀ p ∈ n.primeFactors, p%3=2 → n.factorization p%2=0)
@@ -343,7 +340,6 @@ theorem alternatives {n q t : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) (no3 : ¬
   exact Or.inr ⟨t5,d5,o5.1,o5.2,order.2 o5.1⟩
 
 /- For the registered three-repeat hypotheses, every external supplier is the given odd donor. -/
-set_option maxHeartbeats 1600000 in
 theorem registered {n q t : ℕ} {S : Finset ℕ}
     (hn : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p∈S ↔ p.Prime ∧ p≠2 ∧ p^2∣n) (no3 : ¬3∣n)
@@ -383,7 +379,6 @@ theorem registered {n q t : ℕ} {S : Finset ℕ}
   refine ⟨eq,ov,?_,data⟩
   rcases data with ⟨-,d⟩ | ⟨-,-,-,-,d|d⟩ <;> simp [d]
 
-
 end External17DonorOrder
 
 /- Three-repeat versions of the retained smooth-shift estimates in the merged proof
@@ -398,8 +393,6 @@ def invNat (x : ℕ) : ℚ := 1 / (x:ℚ)
 def lossInv (x : ℕ) : ℚ := (x:ℚ)/((x:ℚ)-2)
 def geom (p : ℕ) : ℚ := (p:ℚ)/((p:ℚ)-1)
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 2000000 in
 theorem expand {S : Finset ℕ} {n : ℕ} (hn : n≠0) (hs : n.primeFactors ⊆ S) :
     n = ∏ p∈S,p^n.factorization p := by
   calc
@@ -412,8 +405,6 @@ theorem expand {S : Finset ℕ} {n : ℕ} (hn : n≠0) (hs : n.primeFactors ⊆ 
         exact hp ((Nat.support_factorization n) ▸ (Finsupp.mem_support_iff.mpr h))
       simp [he]
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 2000000 in
 theorem mass {S X : Finset ℕ} (hb : ∀ p ∈ S, 2 ≤ p)
     (hs : ∀ n∈X, n≠0 ∧ n.primeFactors ⊆ S) :
     ∑ n∈X, invNat n ≤ ∏ p∈S, geom p := by
@@ -463,9 +454,6 @@ theorem mass {S X : Finset ℕ} (hb : ∀ p ∈ S, 2 ≤ p)
     _ ≤ ∏ p : S, geom p.val := prod_le_prod (fun _ _ => sum_nonneg (fun _ _ => by positivity)) (fun p _ => geo _ _ (hb _ p.property))
     _ = _ := Finset.prod_coe_sort S geom
 
-
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 2000000 in
 private theorem even_mass {S X : Finset ℕ} (h2 : 2 ∉ S) (hs : ∀ p ∈ S, 2 ≤ p)
     (hx : ∀ t∈X, 0 < t ∧ 2 ∣ t ∧ (t/2).primeFactors ⊆ insert 2 S) :
     ∑ t∈X, invNat t ≤ ∏ p∈S, geom p := by
@@ -494,8 +482,6 @@ private theorem even_mass {S X : Finset ℕ} (h2 : 2 ∉ S) (hs : ∀ p ∈ S, 2
     ring
   rw [eq, prod_insert h2, show geom 2 = 2 by norm_num [geom]] at tot
   linarith
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 2000000 in
 theorem retained (T : Finset ℕ) (hT : ∀ t∈T, 2<t) :
     1 - 2 * ∑ t∈T, invNat t ≤ ∏ t∈T, (1-2*invNat t) := by
   induction T using Finset.induction_on with
@@ -512,8 +498,6 @@ theorem retained (T : Finset ℕ) (hT : ∀ t∈T, 2<t) :
     rw [sum_insert ht,prod_insert ht]
     nlinarith [mul_nonneg v s]
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 2000000 in
 private theorem certificate (K G X : Finset ℕ) (C M : ℚ)
     (hc : 0 ≤ C) (mass : ∑ t∈X∪K, invNat t ≤ M)
     (hx : ∀ t∈X, 2<t) (hg : ∀ t∈G, 2<t) (hnear : X∩K ⊆ G)
@@ -567,8 +551,6 @@ private def admissible (S X : Finset ℕ) : Prop := ∀ t∈X,
 private def near (B K : Finset ℕ) := K.filter (fun t =>
   (t-1).Prime ∧ (t-1)%3=1 ∧ t-1∉B)
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 2000000 in
 private theorem test {S B K X : Finset ℕ} {C M : ℚ} (h2 : 2 ∉ S) (hs : ∀ p∈S, 2 ≤ p)
     (Bsub : B ⊆ S) (smooth : ∀ t∈K, 0<t ∧ 2∣t ∧ (t/2).primeFactors ⊆ insert 2 B)
     (core : coeff S ≤ C) (hc : 0 ≤ C) (geo : (∏ p∈S,geom p) ≤ M) (hx : admissible S X)
@@ -592,8 +574,6 @@ private theorem test {S B K X : Finset ℕ} {C M : ℚ} (h2 : 2 ∉ S) (hs : ∀
     exact div_nonneg (by positivity) (by linarith)
   exact (mul_le_mul_of_nonneg_right core xp).trans_lt bound
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 2000000 in
 private theorem binary_bound {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     (h3 : ¬3 ∣ n) (hS : ∀ z, z ∈ S ↔ z.Prime ∧ z≠2 ∧ z^2 ∣ n)
     (localBound : ∀ X, admissible S X → coeff S * X.prod lossInv < 2) : padicValNat 2 n ≤ 9 := by
@@ -688,17 +668,11 @@ private theorem binary_bound {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitar
   unfold coeff at num
   linarith [bound,bd]
 
-
-
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 2000000 in
 private theorem geom_pos {m : ℕ} (hm : 5 ≤ m) : 0 ≤ geom m := by
   unfold geom
   have le : (1:ℚ) ≤ m := by exact_mod_cast (by omega : 1 ≤ m)
   exact div_nonneg (by positivity) (by linarith)
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 2000000 in
 private theorem geom_anti {m n : ℕ} (hm : 5 ≤ m) (hmn : m ≤ n) : geom n ≤ geom m := by
   have mpos : (1:ℚ) < m := by exact_mod_cast (by omega : 1 < m)
   have npos : (1:ℚ) < n := by exact_mod_cast (by omega : 1 < n)
@@ -707,27 +681,19 @@ private theorem geom_anti {m n : ℕ} (hm : 5 ≤ m) (hmn : m ≤ n) : geom n �
   rw [div_le_div_iff₀ (by linarith) (by linarith)]
   nlinarith
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 2000000 in
 private theorem core_pos (m : ℕ) : 0 ≤ coreFactor m := by unfold coreFactor; positivity
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 2000000 in
 private theorem core_anti {m n : ℕ} (hm : 5 ≤ m) (hmn : m ≤ n) : coreFactor n ≤ coreFactor m := by
   have mp : (0:ℚ) < m := by exact_mod_cast (by omega : 0 < m)
   have le : (m:ℚ) ≤ n := by exact_mod_cast hmn
   have h := one_div_le_one_div_of_le (sq_pos_of_pos mp) (pow_le_pow_left₀ mp.le le 2)
   unfold coreFactor; linarith
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 2000000 in
 private theorem triple_prod {w q : ℕ} (w17 : w ≠ 17) (q17 : q ≠ 17) (qw : q ≠ w)
     (f : ℕ → ℚ) : (∏ p∈({17,w,q} : Finset ℕ), f p) = f 17 * f w * f q := by
   rw [prod_insert (by simp [w17.symm, q17.symm]), prod_insert (by simpa using qw.symm), prod_singleton]
   ring
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 2000000 in
 private theorem row {n w q Q : ℕ} {B K : Finset ℕ}
     (hn : Erdos1052.IsUnitaryPerfect n) (h3 : ¬3 ∣ n)
     (hS : ∀ z, z ∈ ({17,w,q}:Finset ℕ) ↔ z.Prime ∧ z≠2 ∧ z^2 ∣ n)
@@ -753,19 +719,13 @@ private theorem row {n w q Q : ℕ} {B K : Finset ℕ}
       (mul_nonneg (geom_pos (by decide)) (geom_pos hw))
 
 private def largeFiveKeys : Finset ℕ := {2,4,8,10,16,20,32,34,40,50,64,68,80,100,128,136,160,170,200,250,256,272,320,340,400,500,512,544,578,640,680,800,850,1000,1024}
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 2000000 in
 private theorem largeFiveSmooth : ∀ t∈largeFiveKeys, 0<t ∧ 2∣t ∧ (t/2).primeFactors ⊆ insert 2 ({5,17}:Finset ℕ) := by decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 2000000 in
 private theorem largeFiveNumeric :
     ((1025/1024:ℚ)*(coreFactor 17*coreFactor 5*coreFactor 45))*
       (near ({5,17}:Finset ℕ) largeFiveKeys).prod lossInv <
     2*(1-2*((geom 17*geom 5*geom 45) - ∑ t∈largeFiveKeys, invNat t)) := by decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 2000000 in
 theorem largeFive {n q : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) (h3 : ¬3 ∣ n)
     (hS : ∀ z, z ∈ ({17,5,q}:Finset ℕ) ↔ z.Prime ∧ z≠2 ∧ z^2 ∣ n)
     (q17 : q ≠ 17) (qw : q ≠ 5) (hq : 45 ≤ q) : padicValNat 2 n ≤ 9 := by
@@ -775,38 +735,26 @@ theorem largeFive {n q : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) (h3 : ¬3 ∣ 
   tauto
 
 private def thirteenFiveKeys : Finset ℕ := {2,4,8,10,16,20,26,32,34,40,50,52,64,68,80,100,104,128,130,136,160,170,200,208,250,256,260,272,320,338,340,400,416,442,500,512,520,544,578,640,650,676,680,800,832,850,884,1000,1024,1040,1088,1156,1250,1280,1300,1352,1360,1600,1664,1690,1700,1768,2000,2048}
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 2000000 in
 private theorem thirteenFiveSmooth : ∀ t∈thirteenFiveKeys, 0<t ∧ 2∣t ∧ (t/2).primeFactors ⊆ insert 2 ({5,13,17}:Finset ℕ) := by decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 2000000 in
 private theorem thirteenFiveNumeric :
     ((1025/1024:ℚ)*(coreFactor 17*coreFactor 5*coreFactor 13))*
       (near ({5,13,17}:Finset ℕ) thirteenFiveKeys).prod lossInv <
     2*(1-2*((geom 17*geom 5*geom 13) - ∑ t∈thirteenFiveKeys, invNat t)) := by decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 2000000 in
 theorem thirteenFive {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) (h3 : ¬3 ∣ n)
     (hS : ∀ z, z ∈ ({17,5,13}:Finset ℕ) ↔ z.Prime ∧ z≠2 ∧ z^2 ∣ n) : padicValNat 2 n ≤ 9 :=
   row hn h3 hS (by decide) (by decide) (by decide) (by decide) (by decide) (le_refl 13)
     (by decide) thirteenFiveSmooth thirteenFiveNumeric
 
 private def large41761Keys : Finset ℕ := {2,4,8,16,32,34,64,68,128,136,256}
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 2000000 in
 private theorem large41761Smooth : ∀ t∈large41761Keys, 0<t ∧ 2∣t ∧ (t/2).primeFactors ⊆ insert 2 ({17}:Finset ℕ) := by decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 2000000 in
 private theorem large41761Numeric :
     ((1025/1024:ℚ)*(coreFactor 17*coreFactor 41761*coreFactor 11))*
       (near ({17}:Finset ℕ) large41761Keys).prod lossInv <
     2*(1-2*((geom 17*geom 41761*geom 11) - ∑ t∈large41761Keys, invNat t)) := by decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 2000000 in
 theorem large41761 {n q : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) (h3 : ¬3 ∣ n)
     (hS : ∀ z, z ∈ ({17,41761,q}:Finset ℕ) ↔ z.Prime ∧ z≠2 ∧ z^2 ∣ n)
     (q17 : q ≠ 17) (qw : q ≠ 41761) (hq : 11 ≤ q) : padicValNat 2 n ≤ 9 := by

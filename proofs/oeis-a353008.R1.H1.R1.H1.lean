@@ -1,7 +1,6 @@
 import OMAReductions.R_oeis_a353008_R1_H1_R1
 
 -- Step oeis-a353008.R1.H1.R1.H1: hypothesis H1 of reduction oeis-a353008.R1.H1.R1
--- Credit: @shingokmg
 
 open OMA.S_oeis_a353008 OMA.R_oeis_a353008_R1_H1_R1
 
@@ -55,13 +54,13 @@ private lemma prime_dvd_list_prod {p : ℕ} (hp : p.Prime) :
         exact ⟨y, List.mem_cons_of_mem _ hy, rfl⟩
 
 private lemma pocklington_prime {q F R a : ℕ} {L : List (ℕ × ℕ)}
-    (hq : 1 < q) (hq_lt : q < 2 ^ 100) (hF : 0 < F) (hFL : F = (L.map fun x => x.1 ^ x.2).prod)
-    (hFR : F * R = q - 1) (hsq : q < F ^ 2)
-    (hLprime : ∀ x ∈ L, x.1.Prime)
-    (ha : powMod a (q - 1) q = 1)
+    
+    
+    (hLprime : ∀ x ∈ L, x.1.Prime) (hq : 1 < q := by norm_num) (hq_lt : q < 2 ^ 100 := by norm_num) (hF : 0 < F := by norm_num) (hFL : F = (L.map fun x => x.1 ^ x.2).prod := by norm_num) (hFR : F * R = q - 1 := by norm_num) (hsq : q < F ^ 2 := by norm_num)
+    (ha : powMod a (q - 1) q = 1 := by decide +kernel)
     (hcheck : ∀ x ∈ L,
       1 ≤ powMod a ((q - 1) / x.1) q ∧
-      Nat.gcd (powMod a ((q - 1) / x.1) q - 1) q = 1) :
+      Nat.gcd (powMod a ((q - 1) / x.1) q - 1) q = 1 := by decide +kernel) :
     q.Prime := by
   by_contra hqnp
   set r := q.minFac
@@ -136,8 +135,8 @@ private lemma pocklington_prime {q F R a : ℕ} {L : List (ℕ × ℕ)}
   have hFsq : F ^ 2 < r ^ 2 := Nat.pow_lt_pow_left hF_lt (by norm_num)
   omega
 
-private lemma witness_prime_5pow {n k q : ℕ} (hk : 0 < k) (hfac : k ^ 2 + 1 = 5 ^ (n - 1) * q)
-    (hn : 1 ≤ n) (hq : q.Prime) (hq5 : q ≠ 5) : IsWitness n k := by
+private lemma witness_prime_5pow {n k q : ℕ}
+    (hq : q.Prime) (hk : 0 < k := by norm_num) (hfac : k ^ 2 + 1 = 5 ^ (n - 1) * q := by norm_num) (hn : 1 ≤ n := by norm_num) (hq5 : q ≠ 5 := by norm_num) : IsWitness n k := by
   refine ⟨hk, ?_⟩
   rw [hfac]
   have hp5 : Nat.Prime 5 := by norm_num
@@ -149,78 +148,57 @@ private lemma witness_11 : IsWitness 11 15905182 := by
   have hq : Nat.Prime 25904621 :=
     pocklington_prime (F := 25904620) (R := 1) (a := 2)
       (L := [(2, 2), (5, 1), (7, 1), (41, 1), (4513, 1)])
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
       (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
           rcases hx with rfl | rfl | rfl | rfl | rfl <;> norm_num)
-      (by decide +kernel)
-      (by decide +kernel)
-  exact witness_prime_5pow (by norm_num) (by norm_num) (by norm_num) hq (by norm_num)
+  exact witness_prime_5pow hq
 
 private lemma witness_13 : IsWitness 13 1832311432 := by
   have hq : Nat.Prime 13751767793 :=
     pocklington_prime (F := 920528) (R := 14939) (a := 3)
       (L := [(2, 4), (7, 1), (8219, 1)])
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
       (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
           rcases hx with rfl | rfl | rfl <;> norm_num)
-      (by decide +kernel)
-      (by decide +kernel)
-  exact witness_prime_5pow (by norm_num) (by norm_num) (by norm_num) hq (by norm_num)
+  exact witness_prime_5pow hq
 
 private lemma witness_17 : IsWitness 17 2491331751068 := by
   have hq : Nat.Prime 40676451246929 :=
     pocklington_prime (F := 13710256) (R := 2966863) (a := 3)
       (L := [(2, 4), (7, 1), (163, 1), (751, 1)])
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
       (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
           rcases hx with rfl | rfl | rfl | rfl <;> norm_num)
-      (by decide +kernel)
-      (by decide +kernel)
-  exact witness_prime_5pow (by norm_num) (by norm_num) (by norm_num) hq (by norm_num)
+  exact witness_prime_5pow hq
 
 private lemma witness_19 : IsWitness 19 320079469030182 := by
   have hq : Nat.Prime 26856879946371757 :=
     pocklington_prime (F := 1218607012404) (R := 22039) (a := 2)
       (L := [(2, 2), (3, 3), (857, 1), (3181, 1), (4139, 1)])
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
       (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
           rcases hx with rfl | rfl | rfl | rfl | rfl <;> norm_num)
-      (by decide +kernel)
-      (by decide +kernel)
-  exact witness_prime_5pow (by norm_num) (by norm_num) (by norm_num) hq (by norm_num)
+  exact witness_prime_5pow hq
 
 private lemma witness_23 : IsWitness 23 21346690797155182 := by
   have hq : Nat.Prime 191126551339456157 :=
     pocklington_prime (F := 528493228) (R := 361644277) (a := 2)
       (L := [(2, 2), (127, 1), (227, 1), (4583, 1)])
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
       (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
           rcases hx with rfl | rfl | rfl | rfl <;> norm_num)
-      (by decide +kernel)
-      (by decide +kernel)
-  exact witness_prime_5pow (by norm_num) (by norm_num) (by norm_num) hq (by norm_num)
+  exact witness_prime_5pow hq
 
 private lemma witness_29 : IsWitness 29 64060876480457640344818 := by
   have hq : Nat.Prime 110160432252455949292535669 :=
     pocklington_prime (F := 88390642281724) (R := 1246290663907) (a := 3)
       (L := [(2, 2), (73, 1), (5441, 1), (7187, 1), (7741, 1)])
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
       (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
           rcases hx with rfl | rfl | rfl | rfl | rfl <;> norm_num)
-      (by decide +kernel)
-      (by decide +kernel)
-  exact witness_prime_5pow (by norm_num) (by norm_num) (by norm_num) hq (by norm_num)
+  exact witness_prime_5pow hq
 
 private lemma witness_31 : IsWitness 31 192434380165455198938568 := by
   have hq : Nat.Prime 39761723466170863738523353 :=
     pocklington_prime (F := 16121381013288) (R := 2466396857279) (a := 5)
       (L := [(2, 3), (3, 2), (67, 1), (683, 1), (1063, 1), (4603, 1)])
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
       (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
           rcases hx with rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num)
-      (by decide +kernel)
-      (by decide +kernel)
-  exact witness_prime_5pow (by norm_num) (by norm_num) (by norm_num) hq (by norm_num)
+  exact witness_prime_5pow hq
 
 theorem OMA.solution : OMA.R_oeis_a353008_R1_H1_R1.H1 := by
   intro n hn

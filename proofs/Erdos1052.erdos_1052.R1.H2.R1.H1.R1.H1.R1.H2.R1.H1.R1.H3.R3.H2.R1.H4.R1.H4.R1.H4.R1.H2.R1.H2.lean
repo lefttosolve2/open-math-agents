@@ -1,5 +1,9 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H3_R3_H2_R1_H4_R1_H4_R1_H4_R1_H2_R1
 import Mathlib
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 /-! The interval gap for least prime 191 and supplier 7873 or 18541. -/
 
@@ -663,7 +667,6 @@ private theorem successor_exists {q hi r : ℕ} {f : Frame} {T : Finset ℕ}
     rw [List.toFinset_cons, eq]
     exact advance st rr least
 
-set_option maxHeartbeats 600000 in
 private theorem search_sound {q fuel : ℕ} {f : Frame} {T : Finset ℕ}
     (nd : f.available.Nodup) (hlo : 20 ≤ f.floor) (hb : 0 < f.bottom)
     (st : State q f.floor f.threes f.available.toFinset T) (hw : InWindow f T)
@@ -752,7 +755,6 @@ private theorem input_window {S : Finset ℕ} (pr : ∀ r ∈ S, r.Prime)
   · apply (div_lt_div_iff₀ ppos' (by norm_num : (0 : ℚ) < den)).mpr
     exact_mod_cast (show (∏ r ∈ S, (r + 1)) * den < num * (∏ r ∈ S, r) by simpa only [mul_comm den] using hhi)
 
-set_option maxHeartbeats 600000 in
 private theorem initial_state {S : Finset ℕ} {q d : ℕ} {O : List ℕ}
     (hS : ∀ r ∈ S, r.Prime ∧ 191 ≤ r ∧ r ∉ ({257, 331, 661} : Finset ℕ))
     (h191 : 191 ∈ S) (hq : q ∈ S) (different : q ≠ 191)
@@ -850,7 +852,7 @@ private theorem all_split (n : ℕ) {l : List Frame} {p : Frame → Bool}
     _ = true := by simp only [List.all_append, h₁, h₂, Bool.true_and]
 
 private theorem all_single {l : List Frame} {p : Frame → Bool} {f : Frame}
-    (h : l = [f]) (hf : p f = true) : l.all p = true := by
+    (hf : p f = true) (h : l = [f] := by decide +kernel) : l.all p = true := by
   simp [h, hf]
 
 /-- The nonterminal states are checked in batches. Each explicitly displayed state equals
@@ -865,8 +867,6 @@ private def frame7873_2 : Frame :=
     571083092330990669226049536,
     566121481268273777124852229⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked7873_2 : search 7873 27 frame7873_2 = true := by
   apply search_of_frontier (depth := 1) (fuel := 26)
   refine all_split 1 ?_ ?_
@@ -875,22 +875,18 @@ private theorem checked7873_2 : search 7873 27 frame7873_2 = true := by
   · decide +kernel
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked7873_1 : search 7873 28 frame7873_1 = true := by
   apply search_of_frontier (depth := 1) (fuel := 27)
   refine all_split 1 ?_ ?_
-  · exact all_single (f := frame7873_2) (by decide +kernel) checked7873_2
+  · exact all_single (f := frame7873_2) checked7873_2
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem searched7873 : search 7873 32 first7873 = true := by
   apply search_of_frontier (depth := 4) (fuel := 28)
   refine all_split 6 ?_ ?_
   · decide +kernel
   refine all_split 1 ?_ ?_
-  · exact all_single (f := frame7873_1) (by decide +kernel) checked7873_1
+  · exact all_single (f := frame7873_1) checked7873_1
   decide +kernel
 
 private def frame18541_1 : Frame :=
@@ -903,8 +899,6 @@ private def frame18541_2 : Frame :=
     52423643241321409089110016,
     51969068075503777399077073⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked18541_2 : search 18541 27 frame18541_2 = true := by
   apply search_of_frontier (depth := 1) (fuel := 26)
   refine all_split 3 ?_ ?_
@@ -946,84 +940,68 @@ private def frame18541_9 : Frame :=
     443130828991980203015655445467663510142274225153122328742199296,
     439280252371563598950476666748799955976508270261622155670345113⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked18541_9 : search 18541 21 frame18541_9 = true := by
   apply search_of_frontier (depth := 1) (fuel := 20)
   refine all_split 2 ?_ ?_
   · decide +kernel
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked18541_8 : search 18541 22 frame18541_8 = true := by
   apply search_of_frontier (depth := 1) (fuel := 21)
   refine all_split 4 ?_ ?_
   · decide +kernel
   refine all_split 1 ?_ ?_
-  · exact all_single (f := frame18541_9) (by decide +kernel) checked18541_9
+  · exact all_single (f := frame18541_9) checked18541_9
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked18541_7 : search 18541 23 frame18541_7 = true := by
   apply search_of_frontier (depth := 1) (fuel := 22)
   refine all_split 5 ?_ ?_
   · decide +kernel
   refine all_split 1 ?_ ?_
-  · exact all_single (f := frame18541_8) (by decide +kernel) checked18541_8
+  · exact all_single (f := frame18541_8) checked18541_8
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked18541_6 : search 18541 24 frame18541_6 = true := by
   apply search_of_frontier (depth := 1) (fuel := 23)
   refine all_split 4 ?_ ?_
   · decide +kernel
   refine all_split 1 ?_ ?_
-  · exact all_single (f := frame18541_7) (by decide +kernel) checked18541_7
+  · exact all_single (f := frame18541_7) checked18541_7
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked18541_5 : search 18541 25 frame18541_5 = true := by
   apply search_of_frontier (depth := 1) (fuel := 24)
   refine all_split 3 ?_ ?_
   · decide +kernel
   refine all_split 1 ?_ ?_
-  · exact all_single (f := frame18541_6) (by decide +kernel) checked18541_6
+  · exact all_single (f := frame18541_6) checked18541_6
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked18541_4 : search 18541 26 frame18541_4 = true := by
   apply search_of_frontier (depth := 1) (fuel := 25)
   refine all_split 4 ?_ ?_
   · decide +kernel
   refine all_split 1 ?_ ?_
-  · exact all_single (f := frame18541_5) (by decide +kernel) checked18541_5
+  · exact all_single (f := frame18541_5) checked18541_5
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked18541_3 : search 18541 27 frame18541_3 = true := by
   apply search_of_frontier (depth := 1) (fuel := 26)
   refine all_split 1 ?_ ?_
   · decide +kernel
   refine all_split 1 ?_ ?_
-  · exact all_single (f := frame18541_4) (by decide +kernel) checked18541_4
+  · exact all_single (f := frame18541_4) checked18541_4
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked18541_1 : search 18541 28 frame18541_1 = true := by
   apply search_of_frontier (depth := 1) (fuel := 27)
   refine all_split 1 ?_ ?_
-  · exact all_single (f := frame18541_2) (by decide +kernel) checked18541_2
+  · exact all_single (f := frame18541_2) checked18541_2
   refine all_split 1 ?_ ?_
   · decide +kernel
   refine all_split 1 ?_ ?_
-  · exact all_single (f := frame18541_3) (by decide +kernel) checked18541_3
+  · exact all_single (f := frame18541_3) checked18541_3
   decide +kernel
 
 private def frame18541_10 : Frame :=
@@ -1046,22 +1024,18 @@ private def frame18541_13 : Frame :=
     30038021494800360256743010617973668839424,
     29777006235483191221309117481502188039587⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked18541_13 : search 18541 25 frame18541_13 = true := by
   apply search_of_frontier (depth := 1) (fuel := 24)
   refine all_split 15 ?_ ?_
   · decide +kernel
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked18541_12 : search 18541 26 frame18541_12 = true := by
   apply search_of_frontier (depth := 1) (fuel := 25)
   refine all_split 1 ?_ ?_
   · decide +kernel
   refine all_split 1 ?_ ?_
-  · exact all_single (f := frame18541_13) (by decide +kernel) checked18541_13
+  · exact all_single (f := frame18541_13) checked18541_13
   decide +kernel
 
 private def frame18541_14 : Frame :=
@@ -1074,38 +1048,32 @@ private def frame18541_15 : Frame :=
     2846323062853874189668216517683706855424,
     2821590035613772557629165103437178530563⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked18541_15 : search 18541 25 frame18541_15 = true := by
   apply search_of_frontier (depth := 1) (fuel := 24)
   refine all_split 6 ?_ ?_
   · decide +kernel
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked18541_14 : search 18541 26 frame18541_14 = true := by
   apply search_of_frontier (depth := 1) (fuel := 25)
   refine all_split 6 ?_ ?_
   · decide +kernel
   refine all_split 1 ?_ ?_
-  · exact all_single (f := frame18541_15) (by decide +kernel) checked18541_15
+  · exact all_single (f := frame18541_15) checked18541_15
   refine all_split 3 ?_ ?_
   · decide +kernel
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked18541_11 : search 18541 27 frame18541_11 = true := by
   apply search_of_frontier (depth := 1) (fuel := 26)
   refine all_split 13 ?_ ?_
   · decide +kernel
   refine all_split 1 ?_ ?_
-  · exact all_single (f := frame18541_12) (by decide +kernel) checked18541_12
+  · exact all_single (f := frame18541_12) checked18541_12
   refine all_split 8 ?_ ?_
   · decide +kernel
   refine all_split 1 ?_ ?_
-  · exact all_single (f := frame18541_14) (by decide +kernel) checked18541_14
+  · exact all_single (f := frame18541_14) checked18541_14
   decide +kernel
 
 private def frame18541_16 : Frame :=
@@ -1123,8 +1091,6 @@ private def frame18541_18 : Frame :=
     43531587323049183095786123323728986112,
     43153373612302982833174340648055379363⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked18541_18 : search 18541 25 frame18541_18 = true := by
   apply search_of_frontier (depth := 1) (fuel := 24)
   refine all_split 4 ?_ ?_
@@ -1136,8 +1102,6 @@ private def frame18541_19 : Frame :=
     28816684565962135288759828115707920384,
     28566305203580854047397193491938710947⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked18541_19 : search 18541 25 frame18541_19 = true := by
   apply search_of_frontier (depth := 1) (fuel := 24)
   refine all_split 4 ?_ ?_
@@ -1149,8 +1113,6 @@ private def frame18541_20 : Frame :=
     64957290458612452900743355897126846464,
     64392942945706004336683839095096348707⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked18541_20 : search 18541 25 frame18541_20 = true := by
   apply search_of_frontier (depth := 1) (fuel := 24)
   refine all_split 4 ?_ ?_
@@ -1167,8 +1129,6 @@ private def frame18541_22 : Frame :=
     45646090645678974115480838478055797883404288,
     45249462428773375618330117896353373304798999⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked18541_22 : search 18541 24 frame18541_22 = true := by
   apply search_of_frontier (depth := 1) (fuel := 23)
   refine all_split 9 ?_ ?_
@@ -1180,42 +1140,36 @@ private def frame18541_23 : Frame :=
     68112525885349094187944063666473885904142336,
     67520701363407782085329583211462463652745111⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked18541_23 : search 18541 24 frame18541_23 = true := by
   apply search_of_frontier (depth := 1) (fuel := 23)
   refine all_split 7 ?_ ?_
   · decide +kernel
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked18541_21 : search 18541 25 frame18541_21 = true := by
   apply search_of_frontier (depth := 1) (fuel := 24)
   refine all_split 1 ?_ ?_
-  · exact all_single (f := frame18541_22) (by decide +kernel) checked18541_22
+  · exact all_single (f := frame18541_22) checked18541_22
   refine all_split 3 ?_ ?_
   · decide +kernel
   refine all_split 1 ?_ ?_
-  · exact all_single (f := frame18541_23) (by decide +kernel) checked18541_23
+  · exact all_single (f := frame18541_23) checked18541_23
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked18541_17 : search 18541 26 frame18541_17 = true := by
   apply search_of_frontier (depth := 1) (fuel := 25)
   refine all_split 1 ?_ ?_
-  · exact all_single (f := frame18541_18) (by decide +kernel) checked18541_18
+  · exact all_single (f := frame18541_18) checked18541_18
   refine all_split 1 ?_ ?_
-  · exact all_single (f := frame18541_19) (by decide +kernel) checked18541_19
+  · exact all_single (f := frame18541_19) checked18541_19
   refine all_split 2 ?_ ?_
   · decide +kernel
   refine all_split 1 ?_ ?_
-  · exact all_single (f := frame18541_20) (by decide +kernel) checked18541_20
+  · exact all_single (f := frame18541_20) checked18541_20
   refine all_split 5 ?_ ?_
   · decide +kernel
   refine all_split 1 ?_ ?_
-  · exact all_single (f := frame18541_21) (by decide +kernel) checked18541_21
+  · exact all_single (f := frame18541_21) checked18541_21
   decide +kernel
 
 private def frame18541_24 : Frame :=
@@ -1223,24 +1177,20 @@ private def frame18541_24 : Frame :=
     36252354718599360568547220652032,
     35937413549130161929209871712023⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked18541_24 : search 18541 26 frame18541_24 = true := by
   apply search_of_frontier (depth := 1) (fuel := 25)
   refine all_split 2 ?_ ?_
   · decide +kernel
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked18541_16 : search 18541 27 frame18541_16 = true := by
   apply search_of_frontier (depth := 1) (fuel := 26)
   refine all_split 1 ?_ ?_
-  · exact all_single (f := frame18541_17) (by decide +kernel) checked18541_17
+  · exact all_single (f := frame18541_17) checked18541_17
   refine all_split 9 ?_ ?_
   · decide +kernel
   refine all_split 1 ?_ ?_
-  · exact all_single (f := frame18541_24) (by decide +kernel) checked18541_24
+  · exact all_single (f := frame18541_24) checked18541_24
   decide +kernel
 
 private def frame18541_25 : Frame :=
@@ -1253,50 +1203,42 @@ private def frame18541_26 : Frame :=
     28877509692792315883735505436672,
     28626605660959246974094423978717⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked18541_26 : search 18541 26 frame18541_26 = true := by
   apply search_of_frontier (depth := 1) (fuel := 25)
   refine all_split 4 ?_ ?_
   · decide +kernel
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked18541_25 : search 18541 27 frame18541_25 = true := by
   apply search_of_frontier (depth := 1) (fuel := 26)
   refine all_split 1 ?_ ?_
-  · exact all_single (f := frame18541_26) (by decide +kernel) checked18541_26
+  · exact all_single (f := frame18541_26) checked18541_26
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked18541_10 : search 18541 28 frame18541_10 = true := by
   apply search_of_frontier (depth := 1) (fuel := 27)
   refine all_split 1 ?_ ?_
-  · exact all_single (f := frame18541_11) (by decide +kernel) checked18541_11
+  · exact all_single (f := frame18541_11) checked18541_11
   refine all_split 6 ?_ ?_
   · decide +kernel
   refine all_split 1 ?_ ?_
-  · exact all_single (f := frame18541_16) (by decide +kernel) checked18541_16
+  · exact all_single (f := frame18541_16) checked18541_16
   refine all_split 6 ?_ ?_
   · decide +kernel
   refine all_split 1 ?_ ?_
-  · exact all_single (f := frame18541_25) (by decide +kernel) checked18541_25
+  · exact all_single (f := frame18541_25) checked18541_25
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem searched18541 : search 18541 32 first18541 = true := by
   apply search_of_frontier (depth := 4) (fuel := 28)
   refine all_split 14 ?_ ?_
   · decide +kernel
   refine all_split 1 ?_ ?_
-  · exact all_single (f := frame18541_1) (by decide +kernel) checked18541_1
+  · exact all_single (f := frame18541_1) checked18541_1
   refine all_split 2 ?_ ?_
   · decide +kernel
   refine all_split 1 ?_ ?_
-  · exact all_single (f := frame18541_10) (by decide +kernel) checked18541_10
+  · exact all_single (f := frame18541_10) checked18541_10
   refine all_split 55 ?_ ?_
   · decide +kernel
   decide +kernel

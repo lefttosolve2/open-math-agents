@@ -10,7 +10,6 @@ every hex cell has at most 6 neighbors, no such cell can have 5 prime neighbors.
 -/
 
 -- Step oeis-a345654.R1.H1
--- Credit: @Cameron-Lyons
 
 open OMA.S_oeis_a345654
 
@@ -98,7 +97,7 @@ private def spiralFormula (r q t : ℕ) : ℤ × ℤ :=
   | 4 => (-(r : ℤ) + (t : ℤ) + 1, -(t : ℤ) - 1)
   | _ => ((t : ℤ) + 1, -(r : ℤ))
 
-private lemma spiral_at (r q t : ℕ) (hr : 1 ≤ r) (hq : q < 6) (ht : t < r) :
+private lemma spiral_at (r q t : ℕ) (hr : 1 ≤ r) (ht : t < r) (hq : q < 6 := by decide) :
     spiral (ringStart r + q * r + t) = spiralFormula r q t := by
   have hne : ringStart r + q * r + t ≠ 0 := by unfold ringStart; omega
   have hhi : ringStart r + q * r + t < ringStart (r + 1) := by
@@ -116,29 +115,29 @@ private lemma spiral_at (r q t : ℕ) (hr : 1 ≤ r) (hq : q < 6) (ht : t < r) :
   simp only [hne, ↓reduceIte, hring, hoff, hdiv, hmod]
   rfl
 
-private lemma spiral_q0 {r t : ℕ} (hr : 1 ≤ r) (ht : t < r) :
+private lemma spiral_q0 {r t : ℕ} (hr : 1 ≤ r) (ht : t < r := by omega) :
     spiral (ringStart r + t) = ((r : ℤ), 1 - (r : ℤ) + (t : ℤ)) := by
-  simpa [spiralFormula] using spiral_at r 0 t hr (by decide) ht
+  simpa [spiralFormula] using spiral_at r 0 t hr ht
 
-private lemma spiral_q1 {r t : ℕ} (hr : 1 ≤ r) (ht : t < r) :
+private lemma spiral_q1 {r t : ℕ} (hr : 1 ≤ r) (ht : t < r := by omega) :
     spiral (ringStart r + r + t) = ((r : ℤ) - (t : ℤ) - 1, (t : ℤ) + 1) := by
-  simpa [spiralFormula] using spiral_at r 1 t hr (by decide) ht
+  simpa [spiralFormula] using spiral_at r 1 t hr ht
 
-private lemma spiral_q2 {r t : ℕ} (hr : 1 ≤ r) (ht : t < r) :
+private lemma spiral_q2 {r t : ℕ} (ht : t < r) (hr : 1 ≤ r := by omega) :
     spiral (ringStart r + 2 * r + t) = (-(t : ℤ) - 1, (r : ℤ)) := by
-  simpa [spiralFormula] using spiral_at r 2 t hr (by decide) ht
+  simpa [spiralFormula] using spiral_at r 2 t hr ht
 
-private lemma spiral_q3 {r t : ℕ} (hr : 1 ≤ r) (ht : t < r) :
+private lemma spiral_q3 {r t : ℕ} (hr : 1 ≤ r) (ht : t < r := by omega) :
     spiral (ringStart r + 3 * r + t) = (-(r : ℤ), (r : ℤ) - (t : ℤ) - 1) := by
-  simpa [spiralFormula] using spiral_at r 3 t hr (by decide) ht
+  simpa [spiralFormula] using spiral_at r 3 t hr ht
 
-private lemma spiral_q4 {r t : ℕ} (hr : 1 ≤ r) (ht : t < r) :
+private lemma spiral_q4 {r t : ℕ} (hr : 1 ≤ r) (ht : t < r := by omega) :
     spiral (ringStart r + 4 * r + t) = (-(r : ℤ) + (t : ℤ) + 1, -(t : ℤ) - 1) := by
-  simpa [spiralFormula] using spiral_at r 4 t hr (by decide) ht
+  simpa [spiralFormula] using spiral_at r 4 t hr ht
 
-private lemma spiral_q5 {r t : ℕ} (hr : 1 ≤ r) (ht : t < r) :
+private lemma spiral_q5 {r t : ℕ} (ht : t < r) (hr : 1 ≤ r := by omega) :
     spiral (ringStart r + 5 * r + t) = ((t : ℤ) + 1, -(r : ℤ)) := by
-  simpa [spiralFormula] using spiral_at r 5 t hr (by decide) ht
+  simpa [spiralFormula] using spiral_at r 5 t hr ht
 
 private def hexNorm (p : ℤ × ℤ) : ℕ :=
   max p.1.natAbs (max p.2.natAbs (p.1 + p.2).natAbs)
@@ -165,10 +164,10 @@ private lemma hexNorm_spiral (i : ℕ) : hexNorm (spiral i) = ring i := by
     rcases hq_cases with rfl | rfl | rfl | rfl | rfl | rfl
     · rw [hi_eq, zero_mul, add_zero, spiral_q0 hr ht]; simp only [hexNorm]; omega
     · rw [hi_eq, one_mul, spiral_q1 hr ht]; simp only [hexNorm]; omega
-    · rw [hi_eq, spiral_q2 hr ht]; simp only [hexNorm]; omega
+    · rw [hi_eq, spiral_q2 ht hr]; simp only [hexNorm]; omega
     · rw [hi_eq, spiral_q3 hr ht]; simp only [hexNorm]; omega
     · rw [hi_eq, spiral_q4 hr ht]; simp only [hexNorm]; omega
-    · rw [hi_eq, spiral_q5 hr ht]; simp only [hexNorm]; omega
+    · rw [hi_eq, spiral_q5 ht hr]; simp only [hexNorm]; omega
 
 private lemma spiral_injective : Function.Injective spiral := by
   intro i₁ i₂ heq
@@ -199,17 +198,17 @@ private lemma spiral_injective : Function.Injective spiral := by
       (first
       | rw [spiral_q0 hr ht1] at heq
       | rw [spiral_q1 hr ht1] at heq
-      | rw [spiral_q2 hr ht1] at heq
+      | rw [spiral_q2 ht1 hr] at heq
       | rw [spiral_q3 hr ht1] at heq
       | rw [spiral_q4 hr ht1] at heq
-      | rw [spiral_q5 hr ht1] at heq) <;>
+      | rw [spiral_q5 ht1 hr] at heq) <;>
       (first
       | rw [spiral_q0 hr ht2] at heq
       | rw [spiral_q1 hr ht2] at heq
-      | rw [spiral_q2 hr ht2] at heq
+      | rw [spiral_q2 ht2 hr] at heq
       | rw [spiral_q3 hr ht2] at heq
       | rw [spiral_q4 hr ht2] at heq
-      | rw [spiral_q5 hr ht2] at heq) <;>
+      | rw [spiral_q5 ht2 hr] at heq) <;>
       simp only [Prod.mk.injEq] at heq <;> omega
 
 private def nbrFinset (p : ℤ × ℤ) : Finset (ℤ × ℤ) :=
@@ -276,7 +275,7 @@ private lemma not_hasFive_of_two_nonprime {i j₁ j₂ : ℕ}
   have hS5 : S.ncard = 5 := hfive
   omega
 
-private lemma not_prime_of_mod3 {j : ℕ} (hj : 2 ≤ j) (h3 : (2 * j + 1) % 3 = 0) :
+private lemma not_prime_of_mod3 {j : ℕ} (hj : 2 ≤ j) (h3 : (2 * j + 1) % 3 = 0 := by unfold j₁; omega) :
     ¬ (label j).Prime := by
   intro hp
   have hdvd : 3 ∣ label j := Nat.dvd_of_mod_eq_zero h3
@@ -284,14 +283,14 @@ private lemma not_prime_of_mod3 {j : ℕ} (hj : 2 ≤ j) (h3 : (2 * j + 1) % 3 =
   rcases (Nat.dvd_prime hp).mp hdvd with h | h <;> omega
 
 private lemma nbr_of_coords {p q : ℤ × ℤ}
-    (h : max (p.1 - q.1).natAbs (max (p.2 - q.2).natAbs ((p.1 - q.1) + (p.2 - q.2)).natAbs) = 1) :
+    (h : max (p.1 - q.1).natAbs (max (p.2 - q.2).natAbs ((p.1 - q.1) + (p.2 - q.2)).natAbs) = 1 := by rw [hpi, hsp1]; omega) :
     Neighbor p q := h
 
 private lemma case_q0 {r t : ℕ} (hr : 2 ≤ r) (ht : t < r - 1)
     (hnot15 : label (ringStart r + t) ≠ 15) :
     ¬ HasFive (ringStart r + t) := by
   have hpi : spiral (ringStart r + t) = ((r : ℤ), 1 - (r : ℤ) + (t : ℤ)) :=
-    spiral_q0 (by omega) (by omega)
+    spiral_q0 (by omega)
   have hrSp := ringStart_succ r
   have hrSm := ringStart_pred (show 1 ≤ r by omega)
   have hm_r := ringStart_mod3 r
@@ -311,13 +310,13 @@ private lemma case_q0 {r t : ℕ} (hr : 2 ≤ r) (ht : t < r - 1)
     have hge_rm7 := ringStart_ge_seven (show 2 ≤ r - 1 by omega)
     let j₁ := ringStart (r + 1) + 0
     let j₂ := ringStart (r - 1) + 0
-    have hsp1 := spiral_q0 (r := r + 1) (t := 0) (by omega) (by omega)
-    have hsp2 := spiral_q0 (r := r - 1) (t := 0) (by omega) (by omega)
+    have hsp1 := spiral_q0 (r := r + 1) (t := 0) (by omega)
+    have hsp2 := spiral_q0 (r := r - 1) (t := 0) (by omega)
     exact not_hasFive_of_two_nonprime (j₁ := j₁) (j₂ := j₂)
       (by unfold j₁ j₂; omega)
-      (nbr_of_coords (by rw [hpi, hsp1]; omega))
+      (nbr_of_coords)
       (nbr_of_coords (by rw [hpi, hsp2]; omega))
-      (not_prime_of_mod3 (by unfold j₁; omega) (by unfold j₁; omega))
+      (not_prime_of_mod3 (by unfold j₁; omega))
       (not_prime_of_mod3 (by unfold j₂; omega) (by unfold j₂; omega))
   · have hr3 : 3 ≤ r := by omega
     have hge_rm7 := ringStart_ge_seven (show 2 ≤ r - 1 by omega)
@@ -325,38 +324,38 @@ private lemma case_q0 {r t : ℕ} (hr : 2 ≤ r) (ht : t < r - 1)
     rcases hmod_cases with hm | hm | hm
     · let j₁ := ringStart (r + 1) + t
       let j₂ := ringStart (r - 1) + t
-      have hsp1 := spiral_q0 (r := r + 1) (t := t) (by omega) (by omega)
-      have hsp2 := spiral_q0 (r := r - 1) (t := t) (by omega) (by omega)
+      have hsp1 := spiral_q0 (r := r + 1) (t := t) (by omega)
+      have hsp2 := spiral_q0 (r := r - 1) (t := t) (by omega)
       exact not_hasFive_of_two_nonprime (j₁ := j₁) (j₂ := j₂)
         (by unfold j₁ j₂; omega)
-        (nbr_of_coords (by rw [hpi, hsp1]; omega))
+        (nbr_of_coords)
         (nbr_of_coords (by rw [hpi, hsp2]; omega))
-        (not_prime_of_mod3 (by unfold j₁; omega) (by unfold j₁; omega))
+        (not_prime_of_mod3 (by unfold j₁; omega))
         (not_prime_of_mod3 (by unfold j₂; omega) (by unfold j₂; omega))
     · let j₁ := ringStart r + (t - 1)
       let j₂ := ringStart (r - 1) + (t - 1)
-      have hsp1 := spiral_q0 (r := r) (t := t - 1) (by omega) (by omega)
-      have hsp2 := spiral_q0 (r := r - 1) (t := t - 1) (by omega) (by omega)
+      have hsp1 := spiral_q0 (r := r) (t := t - 1) (by omega)
+      have hsp2 := spiral_q0 (r := r - 1) (t := t - 1) (by omega)
       exact not_hasFive_of_two_nonprime (j₁ := j₁) (j₂ := j₂)
         (by unfold j₁ j₂; omega)
-        (nbr_of_coords (by rw [hpi, hsp1]; omega))
+        (nbr_of_coords)
         (nbr_of_coords (by rw [hpi, hsp2]; omega))
-        (not_prime_of_mod3 (by unfold j₁; omega) (by unfold j₁; omega))
+        (not_prime_of_mod3 (by unfold j₁; omega))
         (not_prime_of_mod3 (by unfold j₂; omega) (by unfold j₂; omega))
     · let j₁ := ringStart r + (t + 1)
       let j₂ := ringStart (r + 1) + (t + 1)
-      have hsp1 := spiral_q0 (r := r) (t := t + 1) (by omega) (by omega)
-      have hsp2 := spiral_q0 (r := r + 1) (t := t + 1) (by omega) (by omega)
+      have hsp1 := spiral_q0 (r := r) (t := t + 1) (by omega)
+      have hsp2 := spiral_q0 (r := r + 1) (t := t + 1) (by omega)
       exact not_hasFive_of_two_nonprime (j₁ := j₁) (j₂ := j₂)
         (by unfold j₁ j₂; omega)
-        (nbr_of_coords (by rw [hpi, hsp1]; omega))
+        (nbr_of_coords)
         (nbr_of_coords (by rw [hpi, hsp2]; omega))
-        (not_prime_of_mod3 (by unfold j₁; omega) (by unfold j₁; omega))
+        (not_prime_of_mod3 (by unfold j₁; omega))
         (not_prime_of_mod3 (by unfold j₂; omega) (by unfold j₂; omega))
 
 private lemma case_q2 {r t : ℕ} (hr : 2 ≤ r) (ht : t < r) :
     ¬ HasFive (ringStart r + 2 * r + t) := by
-  have hpi := spiral_q2 (r := r) (t := t) (by omega) ht
+  have hpi := spiral_q2 (r := r) (t := t) ht
   have hrSp := ringStart_succ r
   have hrSm := ringStart_pred (show 1 ≤ r by omega)
   have hm_r := ringStart_mod3 r
@@ -367,71 +366,71 @@ private lemma case_q2 {r t : ℕ} (hr : 2 ≤ r) (ht : t < r) :
   have hmod_cases : (2 * r + t) % 3 = 0 ∨ (2 * r + t) % 3 = 1 ∨ (2 * r + t) % 3 = 2 := by omega
   rcases hmod_cases with hm | hm | hm
   · let j₁ := ringStart (r + 1) + 2 * (r + 1) + (t + 1)
-    have hsp1 := spiral_q2 (r := r + 1) (t := t + 1) (by omega) (by omega)
+    have hsp1 := spiral_q2 (r := r + 1) (t := t + 1) (by omega)
     by_cases ht0 : t = 0
     · subst ht0
       let j₂ := ringStart (r - 1) + (r - 1) + (r - 2)
-      have hsp2 := spiral_q1 (r := r - 1) (t := r - 2) (by omega) (by omega)
+      have hsp2 := spiral_q1 (r := r - 1) (t := r - 2) (by omega)
       exact not_hasFive_of_two_nonprime (j₁ := j₁) (j₂ := j₂)
         (by unfold j₁ j₂; omega)
-        (nbr_of_coords (by rw [hpi, hsp1]; omega))
+        (nbr_of_coords)
         (nbr_of_coords (by rw [hpi, hsp2]; omega))
-        (not_prime_of_mod3 (by unfold j₁; omega) (by unfold j₁; omega))
+        (not_prime_of_mod3 (by unfold j₁; omega))
         (not_prime_of_mod3 (by unfold j₂; omega) (by unfold j₂; omega))
     · let j₂ := ringStart (r - 1) + 2 * (r - 1) + (t - 1)
-      have hsp2 := spiral_q2 (r := r - 1) (t := t - 1) (by omega) (by omega)
+      have hsp2 := spiral_q2 (r := r - 1) (t := t - 1) (by omega)
       exact not_hasFive_of_two_nonprime (j₁ := j₁) (j₂ := j₂)
         (by unfold j₁ j₂; omega)
-        (nbr_of_coords (by rw [hpi, hsp1]; omega))
+        (nbr_of_coords)
         (nbr_of_coords (by rw [hpi, hsp2]; omega))
-        (not_prime_of_mod3 (by unfold j₁; omega) (by unfold j₁; omega))
+        (not_prime_of_mod3 (by unfold j₁; omega))
         (not_prime_of_mod3 (by unfold j₂; omega) (by unfold j₂; omega))
   · let j₂ := ringStart (r + 1) + 2 * (r + 1) + t
-    have hsp2 := spiral_q2 (r := r + 1) (t := t) (by omega) (by omega)
+    have hsp2 := spiral_q2 (r := r + 1) (t := t) (by omega)
     by_cases ht0 : t = 0
     · subst ht0
       let j₁ := ringStart r + r + (r - 1)
-      have hsp1 := spiral_q1 (r := r) (t := r - 1) (by omega) (by omega)
+      have hsp1 := spiral_q1 (r := r) (t := r - 1) (by omega)
       exact not_hasFive_of_two_nonprime (j₁ := j₁) (j₂ := j₂)
         (by unfold j₁ j₂; omega)
-        (nbr_of_coords (by rw [hpi, hsp1]; omega))
+        (nbr_of_coords)
         (nbr_of_coords (by rw [hpi, hsp2]; omega))
-        (not_prime_of_mod3 (by unfold j₁; omega) (by unfold j₁; omega))
+        (not_prime_of_mod3 (by unfold j₁; omega))
         (not_prime_of_mod3 (by unfold j₂; omega) (by unfold j₂; omega))
     · let j₁ := ringStart r + 2 * r + (t - 1)
-      have hsp1 := spiral_q2 (r := r) (t := t - 1) (by omega) (by omega)
+      have hsp1 := spiral_q2 (r := r) (t := t - 1) (by omega)
       exact not_hasFive_of_two_nonprime (j₁ := j₁) (j₂ := j₂)
         (by unfold j₁ j₂; omega)
-        (nbr_of_coords (by rw [hpi, hsp1]; omega))
+        (nbr_of_coords)
         (nbr_of_coords (by rw [hpi, hsp2]; omega))
-        (not_prime_of_mod3 (by unfold j₁; omega) (by unfold j₁; omega))
+        (not_prime_of_mod3 (by unfold j₁; omega))
         (not_prime_of_mod3 (by unfold j₂; omega) (by unfold j₂; omega))
   · by_cases hlast : t = r - 1
     · subst hlast
       let j₁ := ringStart r + 3 * r + 0
       let j₂ := ringStart (r + 1) + 3 * (r + 1) + 0
-      have hsp1 := spiral_q3 (r := r) (t := 0) (by omega) (by omega)
-      have hsp2 := spiral_q3 (r := r + 1) (t := 0) (by omega) (by omega)
+      have hsp1 := spiral_q3 (r := r) (t := 0) (by omega)
+      have hsp2 := spiral_q3 (r := r + 1) (t := 0) (by omega)
       exact not_hasFive_of_two_nonprime (j₁ := j₁) (j₂ := j₂)
         (by unfold j₁ j₂; omega)
-        (nbr_of_coords (by rw [hpi, hsp1]; omega))
+        (nbr_of_coords)
         (nbr_of_coords (by rw [hpi, hsp2]; omega))
-        (not_prime_of_mod3 (by unfold j₁; omega) (by unfold j₁; omega))
+        (not_prime_of_mod3 (by unfold j₁; omega))
         (not_prime_of_mod3 (by unfold j₂; omega) (by unfold j₂; omega))
     · let j₁ := ringStart r + 2 * r + (t + 1)
       let j₂ := ringStart (r - 1) + 2 * (r - 1) + t
-      have hsp1 := spiral_q2 (r := r) (t := t + 1) (by omega) (by omega)
-      have hsp2 := spiral_q2 (r := r - 1) (t := t) (by omega) (by omega)
+      have hsp1 := spiral_q2 (r := r) (t := t + 1) (by omega)
+      have hsp2 := spiral_q2 (r := r - 1) (t := t) (by omega)
       exact not_hasFive_of_two_nonprime (j₁ := j₁) (j₂ := j₂)
         (by unfold j₁ j₂; omega)
-        (nbr_of_coords (by rw [hpi, hsp1]; omega))
+        (nbr_of_coords)
         (nbr_of_coords (by rw [hpi, hsp2]; omega))
-        (not_prime_of_mod3 (by unfold j₁; omega) (by unfold j₁; omega))
+        (not_prime_of_mod3 (by unfold j₁; omega))
         (not_prime_of_mod3 (by unfold j₂; omega) (by unfold j₂; omega))
 
 private lemma case_q3 {r t : ℕ} (hr : 2 ≤ r) (ht : t < r - 1) :
     ¬ HasFive (ringStart r + 3 * r + t) := by
-  have hpi := spiral_q3 (r := r) (t := t) (by omega) (by omega)
+  have hpi := spiral_q3 (r := r) (t := t) (by omega)
   have hrSp := ringStart_succ r
   have hrSm := ringStart_pred (show 1 ≤ r by omega)
   have hm_r := ringStart_mod3 r
@@ -443,40 +442,40 @@ private lemma case_q3 {r t : ℕ} (hr : 2 ≤ r) (ht : t < r - 1) :
   rcases hmod_cases with hm | hm | hm
   · let j₁ := ringStart (r + 1) + 3 * (r + 1) + t
     let j₂ := ringStart (r - 1) + 3 * (r - 1) + t
-    have hsp1 := spiral_q3 (r := r + 1) (t := t) (by omega) (by omega)
-    have hsp2 := spiral_q3 (r := r - 1) (t := t) (by omega) (by omega)
+    have hsp1 := spiral_q3 (r := r + 1) (t := t) (by omega)
+    have hsp2 := spiral_q3 (r := r - 1) (t := t) (by omega)
     exact not_hasFive_of_two_nonprime (j₁ := j₁) (j₂ := j₂)
       (by unfold j₁ j₂; omega)
-      (nbr_of_coords (by rw [hpi, hsp1]; omega))
+      (nbr_of_coords)
       (nbr_of_coords (by rw [hpi, hsp2]; omega))
-      (not_prime_of_mod3 (by unfold j₁; omega) (by unfold j₁; omega))
+      (not_prime_of_mod3 (by unfold j₁; omega))
       (not_prime_of_mod3 (by unfold j₂; omega) (by unfold j₂; omega))
   · by_cases ht0 : t = 0
     · omega
     · let j₁ := ringStart r + 3 * r + (t - 1)
       let j₂ := ringStart (r - 1) + 3 * (r - 1) + (t - 1)
-      have hsp1 := spiral_q3 (r := r) (t := t - 1) (by omega) (by omega)
-      have hsp2 := spiral_q3 (r := r - 1) (t := t - 1) (by omega) (by omega)
+      have hsp1 := spiral_q3 (r := r) (t := t - 1) (by omega)
+      have hsp2 := spiral_q3 (r := r - 1) (t := t - 1) (by omega)
       exact not_hasFive_of_two_nonprime (j₁ := j₁) (j₂ := j₂)
         (by unfold j₁ j₂; omega)
-        (nbr_of_coords (by rw [hpi, hsp1]; omega))
+        (nbr_of_coords)
         (nbr_of_coords (by rw [hpi, hsp2]; omega))
-        (not_prime_of_mod3 (by unfold j₁; omega) (by unfold j₁; omega))
+        (not_prime_of_mod3 (by unfold j₁; omega))
         (not_prime_of_mod3 (by unfold j₂; omega) (by unfold j₂; omega))
   · let j₁ := ringStart r + 3 * r + (t + 1)
     let j₂ := ringStart (r + 1) + 3 * (r + 1) + (t + 1)
-    have hsp1 := spiral_q3 (r := r) (t := t + 1) (by omega) (by omega)
-    have hsp2 := spiral_q3 (r := r + 1) (t := t + 1) (by omega) (by omega)
+    have hsp1 := spiral_q3 (r := r) (t := t + 1) (by omega)
+    have hsp2 := spiral_q3 (r := r + 1) (t := t + 1) (by omega)
     exact not_hasFive_of_two_nonprime (j₁ := j₁) (j₂ := j₂)
       (by unfold j₁ j₂; omega)
-      (nbr_of_coords (by rw [hpi, hsp1]; omega))
+      (nbr_of_coords)
       (nbr_of_coords (by rw [hpi, hsp2]; omega))
-      (not_prime_of_mod3 (by unfold j₁; omega) (by unfold j₁; omega))
+      (not_prime_of_mod3 (by unfold j₁; omega))
       (not_prime_of_mod3 (by unfold j₂; omega) (by unfold j₂; omega))
 
 private lemma case_q5 {r t : ℕ} (hr : 2 ≤ r) (ht : t < r) :
     ¬ HasFive (ringStart r + 5 * r + t) := by
-  have hpi := spiral_q5 (r := r) (t := t) (by omega) ht
+  have hpi := spiral_q5 (r := r) (t := t) ht
   have hrSp := ringStart_succ r
   have hrSm := ringStart_pred (show 1 ≤ r by omega)
   have hm_r := ringStart_mod3 r
@@ -487,71 +486,71 @@ private lemma case_q5 {r t : ℕ} (hr : 2 ≤ r) (ht : t < r) :
   have hmod_cases : (5 * r + t) % 3 = 0 ∨ (5 * r + t) % 3 = 1 ∨ (5 * r + t) % 3 = 2 := by omega
   rcases hmod_cases with hm | hm | hm
   · let j₁ := ringStart (r + 1) + 5 * (r + 1) + (t + 1)
-    have hsp1 := spiral_q5 (r := r + 1) (t := t + 1) (by omega) (by omega)
+    have hsp1 := spiral_q5 (r := r + 1) (t := t + 1) (by omega)
     by_cases ht0 : t = 0
     · subst ht0
       let j₂ := ringStart (r - 1) + 4 * (r - 1) + (r - 2)
-      have hsp2 := spiral_q4 (r := r - 1) (t := r - 2) (by omega) (by omega)
+      have hsp2 := spiral_q4 (r := r - 1) (t := r - 2) (by omega)
       exact not_hasFive_of_two_nonprime (j₁ := j₁) (j₂ := j₂)
         (by unfold j₁ j₂; omega)
-        (nbr_of_coords (by rw [hpi, hsp1]; omega))
+        (nbr_of_coords)
         (nbr_of_coords (by rw [hpi, hsp2]; omega))
-        (not_prime_of_mod3 (by unfold j₁; omega) (by unfold j₁; omega))
+        (not_prime_of_mod3 (by unfold j₁; omega))
         (not_prime_of_mod3 (by unfold j₂; omega) (by unfold j₂; omega))
     · let j₂ := ringStart (r - 1) + 5 * (r - 1) + (t - 1)
-      have hsp2 := spiral_q5 (r := r - 1) (t := t - 1) (by omega) (by omega)
+      have hsp2 := spiral_q5 (r := r - 1) (t := t - 1) (by omega)
       exact not_hasFive_of_two_nonprime (j₁ := j₁) (j₂ := j₂)
         (by unfold j₁ j₂; omega)
-        (nbr_of_coords (by rw [hpi, hsp1]; omega))
+        (nbr_of_coords)
         (nbr_of_coords (by rw [hpi, hsp2]; omega))
-        (not_prime_of_mod3 (by unfold j₁; omega) (by unfold j₁; omega))
+        (not_prime_of_mod3 (by unfold j₁; omega))
         (not_prime_of_mod3 (by unfold j₂; omega) (by unfold j₂; omega))
   · let j₂ := ringStart (r + 1) + 5 * (r + 1) + t
-    have hsp2 := spiral_q5 (r := r + 1) (t := t) (by omega) (by omega)
+    have hsp2 := spiral_q5 (r := r + 1) (t := t) (by omega)
     by_cases ht0 : t = 0
     · subst ht0
       let j₁ := ringStart r + 4 * r + (r - 1)
-      have hsp1 := spiral_q4 (r := r) (t := r - 1) (by omega) (by omega)
+      have hsp1 := spiral_q4 (r := r) (t := r - 1) (by omega)
       exact not_hasFive_of_two_nonprime (j₁ := j₁) (j₂ := j₂)
         (by unfold j₁ j₂; omega)
-        (nbr_of_coords (by rw [hpi, hsp1]; omega))
+        (nbr_of_coords)
         (nbr_of_coords (by rw [hpi, hsp2]; omega))
-        (not_prime_of_mod3 (by unfold j₁; omega) (by unfold j₁; omega))
+        (not_prime_of_mod3 (by unfold j₁; omega))
         (not_prime_of_mod3 (by unfold j₂; omega) (by unfold j₂; omega))
     · let j₁ := ringStart r + 5 * r + (t - 1)
-      have hsp1 := spiral_q5 (r := r) (t := t - 1) (by omega) (by omega)
+      have hsp1 := spiral_q5 (r := r) (t := t - 1) (by omega)
       exact not_hasFive_of_two_nonprime (j₁ := j₁) (j₂ := j₂)
         (by unfold j₁ j₂; omega)
-        (nbr_of_coords (by rw [hpi, hsp1]; omega))
+        (nbr_of_coords)
         (nbr_of_coords (by rw [hpi, hsp2]; omega))
-        (not_prime_of_mod3 (by unfold j₁; omega) (by unfold j₁; omega))
+        (not_prime_of_mod3 (by unfold j₁; omega))
         (not_prime_of_mod3 (by unfold j₂; omega) (by unfold j₂; omega))
   · by_cases hlast : t = r - 1
     · subst hlast
       let j₁ := ringStart (r + 1) + 0
       let j₂ := ringStart r + 0
-      have hsp1 := spiral_q0 (r := r + 1) (t := 0) (by omega) (by omega)
-      have hsp2 := spiral_q0 (r := r) (t := 0) (by omega) (by omega)
+      have hsp1 := spiral_q0 (r := r + 1) (t := 0) (by omega)
+      have hsp2 := spiral_q0 (r := r) (t := 0) (by omega)
       exact not_hasFive_of_two_nonprime (j₁ := j₁) (j₂ := j₂)
         (by unfold j₁ j₂; omega)
-        (nbr_of_coords (by rw [hpi, hsp1]; omega))
+        (nbr_of_coords)
         (nbr_of_coords (by rw [hpi, hsp2]; omega))
-        (not_prime_of_mod3 (by unfold j₁; omega) (by unfold j₁; omega))
+        (not_prime_of_mod3 (by unfold j₁; omega))
         (not_prime_of_mod3 (by unfold j₂; omega) (by unfold j₂; omega))
     · let j₁ := ringStart r + 5 * r + (t + 1)
       let j₂ := ringStart (r - 1) + 5 * (r - 1) + t
-      have hsp1 := spiral_q5 (r := r) (t := t + 1) (by omega) (by omega)
-      have hsp2 := spiral_q5 (r := r - 1) (t := t) (by omega) (by omega)
+      have hsp1 := spiral_q5 (r := r) (t := t + 1) (by omega)
+      have hsp2 := spiral_q5 (r := r - 1) (t := t) (by omega)
       exact not_hasFive_of_two_nonprime (j₁ := j₁) (j₂ := j₂)
         (by unfold j₁ j₂; omega)
-        (nbr_of_coords (by rw [hpi, hsp1]; omega))
+        (nbr_of_coords)
         (nbr_of_coords (by rw [hpi, hsp2]; omega))
-        (not_prime_of_mod3 (by unfold j₁; omega) (by unfold j₁; omega))
+        (not_prime_of_mod3 (by unfold j₁; omega))
         (not_prime_of_mod3 (by unfold j₂; omega) (by unfold j₂; omega))
 
-private lemma inRegion_of_bounds {r q t : ℕ} (hr : 1 ≤ r) (hq : q < 6) (ht : t < r)
+private lemma inRegion_of_bounds {r q t : ℕ} (hr : 1 ≤ r)
     (hreg : (r - 1 ≤ q * r + t ∧ q * r + t ≤ 2 * r - 1) ∨
-      (4 * r - 1 ≤ q * r + t ∧ q * r + t ≤ 5 * r - 1)) :
+      (4 * r - 1 ≤ q * r + t ∧ q * r + t ≤ 5 * r - 1)) (ht : t < r := by decide) (hq : q < 6 := by decide) :
     InRegion (ringStart r + q * r + t) := by
   have hring : ring (ringStart r + q * r + t) = r := by
     apply ring_eq_of_bounds (by omega)
@@ -586,15 +585,15 @@ theorem OMA.solution : OMA.R_oeis_a345654_R1.H1 := by
     · simp only [zero_mul, add_zero] at hfive hnot hne15
       by_cases hlast : t = r - 1
       · apply hnot
-        simpa using inRegion_of_bounds (r := r) (q := 0) (t := t) hr1 (by decide) ht
-          (Or.inl (by omega))
+        simpa using inRegion_of_bounds (r := r) (q := 0) (t := t) hr1
+          (Or.inl (by omega)) ht
       · exact case_q0 hr2 (by omega) hne15 hfive
-    · exact hnot (inRegion_of_bounds hr1 (by decide) ht (Or.inl (by omega)))
+    · exact hnot (inRegion_of_bounds hr1 (Or.inl (by omega)) ht)
     · exact case_q2 hr2 ht hfive
     · by_cases hlast : t = r - 1
-      · exact hnot (inRegion_of_bounds hr1 (by decide) ht (Or.inr (by omega)))
+      · exact hnot (inRegion_of_bounds hr1 (Or.inr (by omega)) ht)
       · exact case_q3 hr2 (by omega) hfive
-    · exact hnot (inRegion_of_bounds hr1 (by decide) ht (Or.inr (by omega)))
+    · exact hnot (inRegion_of_bounds hr1 (Or.inr (by omega)) ht)
     · exact case_q5 hr2 ht hfive
   · have hr_one : r = 1 := by omega
     subst hr_one
@@ -614,16 +613,16 @@ theorem OMA.solution : OMA.R_oeis_a345654_R1.H1 := by
     have hq_cases : q = 0 ∨ q = 1 ∨ q = 2 ∨ q = 3 ∨ q = 4 ∨ q = 5 := by omega
     rcases hq_cases with rfl | rfl | rfl | rfl | rfl | rfl
     · rw [hi_eq] at hnot
-      exact hnot (inRegion_of_bounds (r := 1) (q := 0) (t := 0) (by decide) (by decide) (by decide) (Or.inl (by decide)))
+      exact hnot (inRegion_of_bounds (r := 1) (q := 0) (t := 0) (by decide) (Or.inl (by decide)))
     · rw [hi_eq] at hnot
-      exact hnot (inRegion_of_bounds (r := 1) (q := 1) (t := 0) (by decide) (by decide) (by decide) (Or.inl (by decide)))
+      exact hnot (inRegion_of_bounds (r := 1) (q := 1) (t := 0) (by decide) (Or.inl (by decide)))
     · have hi3 : i = 3 := by rw [hi_eq]; decide
       subst hi3
       exact not_hasFive_of_two_nonprime (i := 3) (j₁ := 0) (j₂ := 4)
         (by decide) (nbr_of_coords (by rw [hsp3, hsp0]; decide))
         (nbr_of_coords (by rw [hsp3, hsp4]; decide)) (by decide) (by decide) hfive
     · rw [hi_eq] at hnot
-      exact hnot (inRegion_of_bounds (r := 1) (q := 3) (t := 0) (by decide) (by decide) (by decide) (Or.inr (by decide)))
+      exact hnot (inRegion_of_bounds (r := 1) (q := 3) (t := 0) (by decide) (Or.inr (by decide)))
     · have hi5 : i = 5 := by rw [hi_eq]; decide
       subst hi5
       exact not_hasFive_of_two_nonprime (i := 5) (j₁ := 0) (j₂ := 4)

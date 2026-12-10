@@ -99,8 +99,6 @@ private lemma pow_two_pow_reduceK {p e q k : ℕ} (hp : p.Prime) (he : 1 ≤ e) 
     rw [one_pow] at ht1
     simpa [mul_one] using (Nat.ModEq.refl (q ^ (2 ^ reduceK k))).mul ht1
 
-private lemma sigmaPow_eq_sigma (m n : ℕ) : sigmaPow m n = ArithmeticFunction.sigma m n := rfl
-
 private lemma sigmaPow_mul {m a b : ℕ} (hcop : Nat.Coprime a b) :
     sigmaPow m (a * b) = sigmaPow m a * sigmaPow m b :=
   ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hcop
@@ -147,12 +145,6 @@ private lemma sigmaPow_prime_sq_modEq {p e q k : ℕ} (hp : p.Prime) (he : 1 ≤
 private def sigmaFacMod (fac : List (ℕ × ℕ)) (M r : ℕ) : ℕ :=
   fac.foldl (fun acc qa => (acc * sigmaPrimePowMod qa.1 qa.2 M r) % M) 1
 
-private lemma checkAllR (fac : List (ℕ × ℕ)) (M : ℕ) :
-    (∀ r ∈ List.range 14, 1 ≤ r → sigmaFacMod fac M r = 0) →
-    ∀ r : ℕ, 1 ≤ r → r < 14 → sigmaFacMod fac M r = 0 := by
-  intro h r hr1 hr14
-  exact h r (List.mem_range.mpr hr14) hr1
-
 /-- Factoring helper for `n = 84 = 2^2 * 3 * 7`. -/
 private lemma dvd_84 (k : ℕ) (hk : 1 ≤ k) : 84 ∣ sigmaPow (2 ^ k) 84 := by
   have h84 : sigmaPow (2 ^ k) 84 = sigmaPow (2 ^ k) (2 ^ 2) * sigmaPow (2 ^ k) 3 * sigmaPow (2 ^ k) 7 := by
@@ -192,17 +184,17 @@ private lemma totient_49_dvd : Nat.totient (7 ^ 2) ∣ 1260 := by
   rw [Nat.totient_prime_pow (by decide : Nat.Prime 7) (by omega)]; norm_num
 
 /-- Generic helper for 5-factor numbers `n = 2^2 * 3^2 * 7^2 * p1 * p2`. -/
-private lemma dvd_five {n p1 p2 : ℕ} (hn : n = 2 ^ 2 * 3 ^ 2 * 7 ^ 2 * p1 * p2)
-    (hp1 : p1.Prime) (hp2 : p2.Prime)
-    (hcop1 : Nat.Coprime (2 ^ 2 * 3 ^ 2 * 7 ^ 2) p1)
-    (hcop2 : Nat.Coprime (2 ^ 2 * 3 ^ 2 * 7 ^ 2 * p1) p2)
-    (hphi1 : p1 - 1 ∣ 1260) (hphi2 : p2 - 1 ∣ 1260)
-    (h4 : ∀ r ∈ List.range 14, 1 ≤ r → sigmaFacMod [(2, 2), (3, 2), (7, 2), (p1, 1), (p2, 1)] (2 ^ 2) r = 0)
-    (h9 : ∀ r ∈ List.range 14, 1 ≤ r → sigmaFacMod [(2, 2), (3, 2), (7, 2), (p1, 1), (p2, 1)] (3 ^ 2) r = 0)
-    (h49 : ∀ r ∈ List.range 14, 1 ≤ r → sigmaFacMod [(2, 2), (3, 2), (7, 2), (p1, 1), (p2, 1)] (7 ^ 2) r = 0)
-    (hc1 : ∀ r ∈ List.range 14, 1 ≤ r → sigmaFacMod [(2, 2), (3, 2), (7, 2), (p1, 1), (p2, 1)] (p1 ^ 1) r = 0)
-    (hc2 : ∀ r ∈ List.range 14, 1 ≤ r → sigmaFacMod [(2, 2), (3, 2), (7, 2), (p1, 1), (p2, 1)] (p2 ^ 1) r = 0)
-    (k : ℕ) (hk : 1 ≤ k) : n ∣ sigmaPow (2 ^ k) n := by
+private lemma dvd_five {n p1 p2 : ℕ}
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    (k : ℕ) (hk : 1 ≤ k) (hn : n = 2 ^ 2 * 3 ^ 2 * 7 ^ 2 * p1 * p2 := by norm_num) (hp1 : p1.Prime := by norm_num) (hp2 : p2.Prime := by norm_num) (hcop1 : Nat.Coprime (2 ^ 2 * 3 ^ 2 * 7 ^ 2) p1 := by norm_num) (hcop2 : Nat.Coprime (2 ^ 2 * 3 ^ 2 * 7 ^ 2 * p1) p2 := by norm_num) (hphi1 : p1 - 1 ∣ 1260 := by norm_num) (hphi2 : p2 - 1 ∣ 1260 := by norm_num) (h4 : ∀ r ∈ List.range 14, 1 ≤ r → sigmaFacMod [(2, 2), (3, 2), (7, 2), (p1, 1), (p2, 1)] (2 ^ 2) r = 0 := by decide) (h9 : ∀ r ∈ List.range 14, 1 ≤ r → sigmaFacMod [(2, 2), (3, 2), (7, 2), (p1, 1), (p2, 1)] (3 ^ 2) r = 0 := by decide) (h49 : ∀ r ∈ List.range 14, 1 ≤ r → sigmaFacMod [(2, 2), (3, 2), (7, 2), (p1, 1), (p2, 1)] (7 ^ 2) r = 0 := by decide) (hc1 : ∀ r ∈ List.range 14, 1 ≤ r → sigmaFacMod [(2, 2), (3, 2), (7, 2), (p1, 1), (p2, 1)] (p1 ^ 1) r = 0 := by decide) (hc2 : ∀ r ∈ List.range 14, 1 ≤ r → sigmaFacMod [(2, 2), (3, 2), (7, 2), (p1, 1), (p2, 1)] (p2 ^ 1) r = 0 := by decide) : n ∣ sigmaPow (2 ^ k) n := by
   have hsig : sigmaPow (2 ^ k) n =
       sigmaPow (2 ^ k) (2 ^ 2) * sigmaPow (2 ^ k) (3 ^ 2) * sigmaPow (2 ^ k) (7 ^ 2) *
       sigmaPow (2 ^ k) p1 * sigmaPow (2 ^ k) p2 := by
@@ -244,19 +236,19 @@ private lemma dvd_five {n p1 p2 : ℕ} (hn : n = 2 ^ 2 * 3 ^ 2 * 7 ^ 2 * p1 * p2
         (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by decide) hd4 hd9) hd49) hdp1) hdp2
 
 /-- Generic helper for 6-factor numbers `n = 2^2 * 3^2 * 7^2 * p1 * p2 * p3`. -/
-private lemma dvd_six {n p1 p2 p3 : ℕ} (hn : n = 2 ^ 2 * 3 ^ 2 * 7 ^ 2 * p1 * p2 * p3)
-    (hp1 : p1.Prime) (hp2 : p2.Prime) (hp3 : p3.Prime)
-    (hcop1 : Nat.Coprime (2 ^ 2 * 3 ^ 2 * 7 ^ 2) p1)
-    (hcop2 : Nat.Coprime (2 ^ 2 * 3 ^ 2 * 7 ^ 2 * p1) p2)
-    (hcop3 : Nat.Coprime (2 ^ 2 * 3 ^ 2 * 7 ^ 2 * p1 * p2) p3)
-    (hphi1 : p1 - 1 ∣ 1260) (hphi2 : p2 - 1 ∣ 1260) (hphi3 : p3 - 1 ∣ 1260)
-    (h4 : ∀ r ∈ List.range 14, 1 ≤ r → sigmaFacMod [(2, 2), (3, 2), (7, 2), (p1, 1), (p2, 1), (p3, 1)] (2 ^ 2) r = 0)
-    (h9 : ∀ r ∈ List.range 14, 1 ≤ r → sigmaFacMod [(2, 2), (3, 2), (7, 2), (p1, 1), (p2, 1), (p3, 1)] (3 ^ 2) r = 0)
-    (h49 : ∀ r ∈ List.range 14, 1 ≤ r → sigmaFacMod [(2, 2), (3, 2), (7, 2), (p1, 1), (p2, 1), (p3, 1)] (7 ^ 2) r = 0)
-    (hc1 : ∀ r ∈ List.range 14, 1 ≤ r → sigmaFacMod [(2, 2), (3, 2), (7, 2), (p1, 1), (p2, 1), (p3, 1)] (p1 ^ 1) r = 0)
-    (hc2 : ∀ r ∈ List.range 14, 1 ≤ r → sigmaFacMod [(2, 2), (3, 2), (7, 2), (p1, 1), (p2, 1), (p3, 1)] (p2 ^ 1) r = 0)
-    (hc3 : ∀ r ∈ List.range 14, 1 ≤ r → sigmaFacMod [(2, 2), (3, 2), (7, 2), (p1, 1), (p2, 1), (p3, 1)] (p3 ^ 1) r = 0)
-    (k : ℕ) (hk : 1 ≤ k) : n ∣ sigmaPow (2 ^ k) n := by
+private lemma dvd_six {n p1 p2 p3 : ℕ}
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    (k : ℕ) (hk : 1 ≤ k) (hn : n = 2 ^ 2 * 3 ^ 2 * 7 ^ 2 * p1 * p2 * p3 := by norm_num) (hp1 : p1.Prime := by norm_num) (hp2 : p2.Prime := by norm_num) (hp3 : p3.Prime := by norm_num) (hcop1 : Nat.Coprime (2 ^ 2 * 3 ^ 2 * 7 ^ 2) p1 := by norm_num) (hcop2 : Nat.Coprime (2 ^ 2 * 3 ^ 2 * 7 ^ 2 * p1) p2 := by norm_num) (hcop3 : Nat.Coprime (2 ^ 2 * 3 ^ 2 * 7 ^ 2 * p1 * p2) p3 := by norm_num) (hphi1 : p1 - 1 ∣ 1260 := by norm_num) (hphi2 : p2 - 1 ∣ 1260 := by norm_num) (hphi3 : p3 - 1 ∣ 1260 := by norm_num) (h4 : ∀ r ∈ List.range 14, 1 ≤ r → sigmaFacMod [(2, 2), (3, 2), (7, 2), (p1, 1), (p2, 1), (p3, 1)] (2 ^ 2) r = 0 := by decide) (h9 : ∀ r ∈ List.range 14, 1 ≤ r → sigmaFacMod [(2, 2), (3, 2), (7, 2), (p1, 1), (p2, 1), (p3, 1)] (3 ^ 2) r = 0 := by decide) (h49 : ∀ r ∈ List.range 14, 1 ≤ r → sigmaFacMod [(2, 2), (3, 2), (7, 2), (p1, 1), (p2, 1), (p3, 1)] (7 ^ 2) r = 0 := by decide) (hc1 : ∀ r ∈ List.range 14, 1 ≤ r → sigmaFacMod [(2, 2), (3, 2), (7, 2), (p1, 1), (p2, 1), (p3, 1)] (p1 ^ 1) r = 0 := by decide) (hc2 : ∀ r ∈ List.range 14, 1 ≤ r → sigmaFacMod [(2, 2), (3, 2), (7, 2), (p1, 1), (p2, 1), (p3, 1)] (p2 ^ 1) r = 0 := by decide) (hc3 : ∀ r ∈ List.range 14, 1 ≤ r → sigmaFacMod [(2, 2), (3, 2), (7, 2), (p1, 1), (p2, 1), (p3, 1)] (p3 ^ 1) r = 0 := by decide) : n ∣ sigmaPow (2 ^ k) n := by
   have hsig : sigmaPow (2 ^ k) n =
       sigmaPow (2 ^ k) (2 ^ 2) * sigmaPow (2 ^ k) (3 ^ 2) * sigmaPow (2 ^ k) (7 ^ 2) *
       sigmaPow (2 ^ k) p1 * sigmaPow (2 ^ k) p2 * sigmaPow (2 ^ k) p3 := by
@@ -307,24 +299,18 @@ theorem solve :
   rcases hn with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact one_dvd _
   · exact dvd_84 k hk
-  · exact dvd_five (p1 := 13) (p2 := 19) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by decide) (by decide) (by decide) (by decide) (by decide) k hk
-  · exact dvd_five (p1 := 13) (p2 := 43) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by decide) (by decide) (by decide) (by decide) (by decide) k hk
-  · exact dvd_five (p1 := 19) (p2 := 43) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by decide) (by decide) (by decide) (by decide) (by decide) k hk
-  · exact dvd_five (p1 := 19) (p2 := 181) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by decide) (by decide) (by decide) (by decide) (by decide) k hk
-  · exact dvd_six (p1 := 13) (p2 := 19) (p3 := 43) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) k hk
-  · exact dvd_six (p1 := 13) (p2 := 19) (p3 := 181) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) k hk
+  · exact dvd_five (p1 := 13) (p2 := 19)
+      k hk
+  · exact dvd_five (p1 := 13) (p2 := 43)
+      k hk
+  · exact dvd_five (p1 := 19) (p2 := 43)
+      k hk
+  · exact dvd_five (p1 := 19) (p2 := 181)
+      k hk
+  · exact dvd_six (p1 := 13) (p2 := 19) (p3 := 43)
+      k hk
+  · exact dvd_six (p1 := 13) (p2 := 19) (p3 := 181)
+      k hk
 
 end OMA.A118076Proof
 

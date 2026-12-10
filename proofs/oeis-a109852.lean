@@ -1,4 +1,8 @@
 import OMAStatements.S_oeis_a109852
+set_option maxHeartbeats 1000000 in
+section
+set_option maxRecDepth 10000 in
+section
 
 namespace Proof_S_oeis_a109852
 
@@ -30,7 +34,7 @@ lemma terms_getD {j k l : ℕ} (h : j ≤ k) (hl : l < (terms j).length) :
     rw [terms_length] at hl ⊢
     omega
 
-lemma history_getD {i n : ℕ} (hi : 0 < i) (hn : 2 ≤ n) (hin : i ≤ n) :
+lemma history_getD {i n : ℕ} (hi : 0 < i) (hin : i ≤ n) (hn : 2 ≤ n := by decide) :
     (History n).getD (i - 1) 0 = a i := by
   unfold History a
   let j := min (n - 2) i
@@ -52,22 +56,22 @@ lemma history_mono {n m : ℕ} (h : n ≤ m) : History n ⊆ History m := by
     intro x hx
     exact List.mem_append_left _ (ih hx)
 
-lemma mem_history_iff {x n : ℕ} (hn : 2 ≤ n) :
+lemma mem_history_iff {x n : ℕ} (hn : 2 ≤ n := by omega) :
     x ∈ History n ↔ ∃ i, 0 < i ∧ i ≤ n ∧ a i = x := by
   constructor
   · intro hx
     obtain ⟨k, hk, hget⟩ := List.mem_iff_getElem.mp hx
     refine ⟨k + 1, by omega, by rw [history_length hn] at hk; omega, ?_⟩
-    rw [← history_getD (by omega) hn (by rw [history_length hn] at hk; omega),
+    rw [← history_getD (by omega) (by rw [history_length hn] at hk; omega) hn,
       Nat.add_sub_cancel, List.getD_eq_getElem _ _ hk]
     exact hget
   · rintro ⟨i, hi, hin, rfl⟩
     have hk : i - 1 < (History n).length := by rw [history_length hn]; omega
-    rw [← history_getD hi hn hin, List.getD_eq_getElem _ _ hk]
+    rw [← history_getD hi hin hn, List.getD_eq_getElem _ _ hk]
     exact List.getElem_mem hk
 
-lemma a_step {n : ℕ} (hn : 2 ≤ n) : a (n + 1) = next (History n) := by
-  rw [← history_getD (by omega) (by omega) le_rfl, history_step hn,
+lemma a_step {n : ℕ} (hn : 2 ≤ n := by omega) : a (n + 1) = next (History n) := by
+  rw [← history_getD (by omega) le_rfl (by omega), history_step hn,
     Nat.add_sub_cancel, List.getD_append_right _ _ _ _ (by rw [history_length hn]),
     history_length hn, Nat.sub_self]
   rfl
@@ -132,11 +136,11 @@ lemma history_next_least (n : ℕ) :
   · exact terms_pos _ _ h
 
 lemma a_one : a 1 = 1 := by
-  rw [← history_getD (by decide) (n := 2) (by decide) (by decide)]
+  rw [← history_getD (by decide) (n := 2) (by decide)]
   rfl
 
 lemma a_two : a 2 = 2 := by
-  rw [← history_getD (by decide) (n := 2) (by decide) (by decide)]
+  rw [← history_getD (by decide) (n := 2) (by decide)]
   rfl
 
 lemma a_ne_one {i : ℕ} (hi : 2 ≤ i) : a i ≠ 1 := by
@@ -144,7 +148,7 @@ lemma a_ne_one {i : ℕ} (hi : 2 ≤ i) : a i ≠ 1 := by
   · subst i
     simp [a_two]
   · obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show i ≠ 0 by omega)
-    rw [a_step (by omega)]
+    rw [a_step]
     exact fun he => (history_next_least n).1.2.2
       (he.symm ▸ history_mono (show 2 ≤ n by omega) (by decide : 1 ∈ History 2))
 
@@ -155,8 +159,8 @@ lemma divisor_power {n : ℕ} (hn : 3 ≤ 2 ^ n) :
   dsimp only
   rw [Nat.log_pow (by decide : 1 < 2), Nat.sub_self, if_pos rfl]
 
-lemma divisor_mirror {n i : ℕ} (hi : 0 < i) (hip : i < 2 ^ n)
-    (_hN : 3 ≤ 2 * 2 ^ n - i) :
+lemma divisor_mirror {n i : ℕ} (hip : i < 2 ^ n)
+    (_hN : 3 ≤ 2 * 2 ^ n - i) (hi : 0 < i := by omega) :
     divisor (History (2 * 2 ^ n - i - 1)) = a i := by
   have hlen : 2 ≤ 2 * 2 ^ n - i - 1 := by omega
   have harg : 2 * 2 ^ n - i - 1 + 1 = 2 * 2 ^ n - i := by omega
@@ -169,7 +173,7 @@ lemma divisor_mirror {n i : ℕ} (hi : 0 < i) (hip : i < 2 ^ n)
   rw [history_length hlen, harg]
   dsimp only
   rw [hlog, if_neg (by omega), show 2 ^ n - (2 * 2 ^ n - i - 2 ^ n) - 1 = i - 1 by omega]
-  exact history_getD hi hlen (by omega)
+  exact history_getD hi (by omega) hlen
 
 lemma only_boundary_prime {i : ℕ} (hi : 3 ≤ i) (hp : (a i).Prime) :
     ∃ n, i = 2 ^ n ∨ i = 2 ^ (n + 1) - 1 := by
@@ -190,15 +194,15 @@ lemma only_boundary_prime {i : ℕ} (hi : 3 ≤ i) (hp : (a i).Prime) :
   have hij : i = 2 * 2 ^ n - j := by dsimp [j]; omega
   have hd : divisor (History (i - 1)) = a j := by
     rw [show i - 1 = 2 * 2 ^ n - j - 1 by omega]
-    exact divisor_mirror (by omega) hj' (by omega)
+    exact divisor_mirror hj' (by omega)
   have ha : a i = next (History (i - 1)) := by
     nth_rw 1 [show i = (i - 1) + 1 by omega]
-    exact a_step (by omega)
+    exact a_step
   have hleast := (history_next_least (i - 1)).1
   rw [hd, ← ha] at hleast
   rcases (Nat.dvd_prime hp).mp hleast.2.1 with heq | heq
   · exact a_ne_one hj heq
-  · exact hleast.2.2 (heq ▸ (mem_history_iff (by omega)).2 ⟨j, by omega, by omega, rfl⟩)
+  · exact hleast.2.2 (heq ▸ (mem_history_iff).2 ⟨j, by omega, by omega, rfl⟩)
 
 noncomputable def done (n : ℕ) : List ℕ := History (2 ^ n - 2)
 
@@ -212,7 +216,7 @@ lemma multiply_round {n y : ℕ} (hn : 2 ≤ n) (hy : 2 ≤ y) (hmem : y ∈ don
     ∃ z ∈ done (n + 1), 0 < z ∧ y ∣ z ∧ z ∉ done n ∧
       ∀ x, 0 < x → y ∣ x → x < z → x ∈ done (n + 1) := by
   have hp := pow_four hn
-  obtain ⟨i, hi, hip, hiy⟩ := (mem_history_iff (n := 2 ^ n - 2) (by omega)).1 hmem
+  obtain ⟨i, hi, hip, hiy⟩ := (mem_history_iff (n := 2 ^ n - 2)).1 hmem
   have hi₂ : 2 ≤ i := by
     by_contra h
     rw [show i = 1 by omega, a_one] at hiy
@@ -222,12 +226,12 @@ lemma multiply_round {n y : ℕ} (hn : 2 ≤ n) (hy : 2 ≤ y) (hmem : y ∈ don
   have hk' : k ≤ 2 ^ (n + 1) - 2 := by rw [pow_succ']; dsimp [k]; omega
   have hs : a k = next (History (k - 1)) := by
     nth_rw 1 [show k = (k - 1) + 1 by omega]
-    exact a_step (by omega)
+    exact a_step
   have hd : divisor (History (k - 1)) = y :=
-    (divisor_mirror (by omega) (show i < 2 ^ n by omega) hk).trans hiy
+    (divisor_mirror (show i < 2 ^ n by omega) hk).trans hiy
   have h := history_next_least (k - 1)
   rw [hd, ← hs] at h
-  refine ⟨a k, (mem_history_iff (by omega)).2 ⟨k, by omega, hk', rfl⟩, h.1.1, h.1.2.1, ?_, ?_⟩
+  refine ⟨a k, (mem_history_iff).2 ⟨k, by omega, hk', rfl⟩, h.1.1, h.1.2.1, ?_, ?_⟩
   · exact fun hx => h.1.2.2 (history_mono (by dsimp [k]; omega) hx)
   · intro x hx hxy hlt
     by_contra hnot
@@ -355,8 +359,8 @@ lemma large_exponent_bound {j : ℕ} (hj : 9 ≤ j) :
 
 /-- The binomial estimate gives an interval count whenever its elementary exponent bound holds. -/
 lemma prime_interval_of_exponent {x b t : ℕ} (hbase : x ≤ 2 ^ b)
-    (hsq : Nat.sqrt x ≤ t) (he : 3 * (b * (3 * t + 1)) + 1 ≤ x)
-    (hx : 8 ≤ x) : π (x / 2) + (2 * Nat.sqrt x - 1) ≤ π x := by
+    (hsq : Nat.sqrt x ≤ t) (he : 3 * (b * (3 * t + 1)) + 1 ≤ x := by omega)
+    (hx : 8 ≤ x := by omega) : π (x / 2) + (2 * Nat.sqrt x - 1) ≤ π x := by
   let n := x / 2
   have hn : 2 < n := by dsimp [n]; omega
   have hnx : 2 * n ≤ x := by dsimp [n]; omega
@@ -398,7 +402,7 @@ lemma prime_interval_large {x : ℕ} (hx : 4 ^ 9 ≤ x) :
       rw [← pow_mul, mul_comm, pow_mul]
       rfl]
     exact hx₂
-  apply prime_interval_of_exponent (b := 2 * (j + 1)) (t := t) _ hsq.le _ (by omega)
+  apply prime_interval_of_exponent (b := 2 * (j + 1)) (t := t) _ hsq.le _
   · rw [pow_mul]
     exact hx₂.le
   · have he := (large_exponent_bound hj).trans hx₁
@@ -410,19 +414,19 @@ lemma prime_interval_from_24576 {x : ℕ} (hx : 24576 ≤ x) :
     π (x / 2) + (2 * Nat.sqrt x - 1) ≤ π x := by
   by_cases h₁ : x < 32768
   · exact prime_interval_of_exponent (b := 15) (t := 181) (by omega)
-      (by have h := Nat.sqrt_lt'.mpr (show x < 182 ^ 2 by omega); omega) (by omega) (by omega)
+      (by have h := Nat.sqrt_lt'.mpr (show x < 182 ^ 2 by omega); omega)
   by_cases h₂ : x < 49152
   · exact prime_interval_of_exponent (b := 16) (t := 221) (by omega)
-      (by have h := Nat.sqrt_lt'.mpr (show x < 222 ^ 2 by omega); omega) (by omega) (by omega)
+      (by have h := Nat.sqrt_lt'.mpr (show x < 222 ^ 2 by omega); omega)
   by_cases h₃ : x < 65536
   · exact prime_interval_of_exponent (b := 16) (t := 255) (by omega)
-      (by have h := Nat.sqrt_lt'.mpr (show x < 256 ^ 2 by omega); omega) (by omega) (by omega)
+      (by have h := Nat.sqrt_lt'.mpr (show x < 256 ^ 2 by omega); omega)
   by_cases h₄ : x < 131072
   · exact prime_interval_of_exponent (b := 17) (t := 362) (by omega)
-      (by have h := Nat.sqrt_lt'.mpr (show x < 363 ^ 2 by omega); omega) (by omega) (by omega)
+      (by have h := Nat.sqrt_lt'.mpr (show x < 363 ^ 2 by omega); omega)
   by_cases h₅ : x < 262144
   · exact prime_interval_of_exponent (b := 18) (t := 511) (by omega)
-      (by have h := Nat.sqrt_lt'.mpr (show x < 512 ^ 2 by omega); omega) (by omega) (by omega)
+      (by have h := Nat.sqrt_lt'.mpr (show x < 512 ^ 2 by omega); omega)
   exact prime_interval_large (by omega)
 
 /-- A bounded trial division test for the finite prime counts. -/
@@ -458,7 +462,6 @@ lemma primeTest_correct (x : ℕ) : primeTest x = true ↔ x.Prime := by
   · rintro ⟨h, ht⟩
     exact ⟨h, fun i hi hj => ht i hi (by omega)⟩
 
-
 private def smallPrimes : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53,
   59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131,
   137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223,
@@ -467,7 +470,6 @@ private def smallPrimes : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 3
   419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503,
   509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587, 593, 599]
 
-set_option maxRecDepth 10000 in
 private lemma smallPrimes_correct : smallPrimes = (List.range 600).filter primeTest := by
   decide +kernel
 
@@ -498,38 +500,36 @@ private def arithmeticCheck (x : ℕ) : Bool :=
   decide (x < 2 ∨ x ∈ exceptions) || primeTest x ||
     decide (smallPi (x / x.minFac) + (2 * x.minFac - 1) ≤ smallPi x)
 
-private lemma arithmetic_from_block {a k x : ℕ} (ha : a ≤ x) (hx : x < a + k)
-    (hc : ((List.range k).map (a + ·)).all arithmeticCheck = true) :
+private lemma arithmetic_from_block {a k x : ℕ} (ha : a ≤ x := by omega) (hx : x < a + k := by omega)
+    (hc : ((List.range k).map (a + ·)).all arithmeticCheck = true := by decide +kernel) :
     arithmeticCheck x = true := by
   apply List.all_eq_true.mp hc
   exact List.mem_map.mpr ⟨x - a, List.mem_range.mpr (by omega), by omega⟩
 
-set_option maxHeartbeats 1000000 in
-set_option maxRecDepth 10000 in
 private lemma arithmeticCheck_small {x : ℕ} (hx : x < 600) : arithmeticCheck x = true := by
   by_cases h0 : x < 50
-  · exact arithmetic_from_block (a := 0) (k := 50) (by omega) (by omega) (by decide +kernel)
+  · exact arithmetic_from_block (a := 0) (k := 50)
   by_cases h50 : x < 100
-  · exact arithmetic_from_block (a := 50) (k := 50) (by omega) (by omega) (by decide +kernel)
+  · exact arithmetic_from_block (a := 50) (k := 50)
   by_cases h100 : x < 150
-  · exact arithmetic_from_block (a := 100) (k := 50) (by omega) (by omega) (by decide +kernel)
+  · exact arithmetic_from_block (a := 100) (k := 50)
   by_cases h150 : x < 200
-  · exact arithmetic_from_block (a := 150) (k := 50) (by omega) (by omega) (by decide +kernel)
+  · exact arithmetic_from_block (a := 150) (k := 50)
   by_cases h200 : x < 250
-  · exact arithmetic_from_block (a := 200) (k := 50) (by omega) (by omega) (by decide +kernel)
+  · exact arithmetic_from_block (a := 200) (k := 50)
   by_cases h250 : x < 300
-  · exact arithmetic_from_block (a := 250) (k := 50) (by omega) (by omega) (by decide +kernel)
+  · exact arithmetic_from_block (a := 250) (k := 50)
   by_cases h300 : x < 350
-  · exact arithmetic_from_block (a := 300) (k := 50) (by omega) (by omega) (by decide +kernel)
+  · exact arithmetic_from_block (a := 300) (k := 50)
   by_cases h350 : x < 400
-  · exact arithmetic_from_block (a := 350) (k := 50) (by omega) (by omega) (by decide +kernel)
+  · exact arithmetic_from_block (a := 350) (k := 50)
   by_cases h400 : x < 450
-  · exact arithmetic_from_block (a := 400) (k := 50) (by omega) (by omega) (by decide +kernel)
+  · exact arithmetic_from_block (a := 400) (k := 50)
   by_cases h450 : x < 500
-  · exact arithmetic_from_block (a := 450) (k := 50) (by omega) (by omega) (by decide +kernel)
+  · exact arithmetic_from_block (a := 450) (k := 50)
   by_cases h500 : x < 550
-  · exact arithmetic_from_block (a := 500) (k := 50) (by omega) (by omega) (by decide +kernel)
-  exact arithmetic_from_block (a := 550) (k := 50) (by omega) (by omega) (by decide +kernel)
+  · exact arithmetic_from_block (a := 500) (k := 50)
+  exact arithmetic_from_block (a := 550) (k := 50)
 
 private lemma composite_count_small {x : ℕ} (hx : 2 ≤ x) (h : x < 600)
     (hnp : ¬ x.Prime) (he : x ∉ exceptions) :
@@ -599,10 +599,10 @@ private lemma boundedPrimeTest_correct {x : ℕ} (hx : x < 262144) :
 private def primeWitness (l u p : ℕ) : Bool :=
   boundedPrimeTest p && decide (u / 2 < p ∧ p ≤ l)
 
-private lemma covers_checked_interval {x l u : ℕ} (hl : l ≤ x) (hu : x ≤ u)
-    (hlu : u / 2 ≤ l) (hl' : l < 262144) (ps : List ℕ)
-    (hs : ps.IsChain (· < ·)) (hk : 2 * Nat.sqrt u - 1 ≤ ps.length)
-    (hc : ps.all (primeWitness l u) = true) :
+private lemma covers_checked_interval {x l u : ℕ}
+    (ps : List ℕ) (hl : l ≤ x := by omega) (hu : x ≤ u := by omega) (hlu : u / 2 ≤ l := by decide) (hl' : l < 262144 := by decide)
+    (hs : ps.IsChain (· < ·) := by decide +kernel) (hk : 2 * Nat.sqrt u - 1 ≤ ps.length := by decide +kernel)
+    (hc : ps.all (primeWitness l u) = true := by decide +kernel) :
     π (x / 2) + (2 * Nat.sqrt x - 1) ≤ π x := by
   have hsub : ps.toFinset ⊆ l.primesLE \ (u / 2).primesLE := by
     intro p hp
@@ -732,7 +732,7 @@ private lemma boundary_mex {i q : ℕ} (hi : 3 ≤ i) (hd : divisor (History (i 
     (hsmall : ∀ x, 0 < x → x < q → x ∈ History (i - 1)) : a i = q := by
   have hs : a i = next (History (i - 1)) := by
     nth_rw 1 [show i = (i - 1) + 1 by omega]
-    exact a_step (by omega)
+    exact a_step
   have h := history_next_least (i - 1)
   rw [hd, ← hs] at h
   have hle := h.2 (show q ∈ candidates (History (i - 1)) 1 from ⟨hq, one_dvd _, hmiss⟩)
@@ -752,7 +752,7 @@ private lemma pair_from_coverage {n : ℕ} (hn : 3 ≤ n)
   have hpow : 8 ≤ 2 ^ (b + 1) := Nat.pow_le_pow_right (by decide : 0 < 2) hn
   have hidx : 2 ^ (b + 1) - 1 - 1 = 2 ^ (b + 1) - 2 := by omega
   have hdiv₁ : divisor (History (2 ^ (b + 1) - 1 - 1)) = 1 := by
-    rw [pow_succ', divisor_mirror (n := b) (i := 1) (by omega) ?_ (by simpa [pow_succ'] using
+    rw [pow_succ', divisor_mirror (n := b) (i := 1) ?_ (by simpa [pow_succ'] using
       (show 3 ≤ 2 ^ (b + 1) - 1 by omega)), a_one]
     rw [pow_succ'] at hpow
     omega
@@ -892,8 +892,6 @@ private def traceTail : List ℕ := [3, 4, 6, 8, 5, 7, 10, 16, 12, 20, 9, 14, 11
   81, 220, 216, 288, 165, 147, 270, 256, 264, 320, 162, 196, 110, 65, 55, 98,
   153, 340, 204, 272, 190, 49, 95, 152, 114, 92, 69, 58]
 
-set_option maxHeartbeats 1000000 in
-set_option maxRecDepth 10000 in
 private lemma checkedTrace : checkTrace [1, 2] traceTail = true := by decide +kernel
 
 private def traceList : List ℕ := [1, 2] ++ traceTail
@@ -902,11 +900,11 @@ private lemma traceList_correct : History 126 = traceList :=
   checkTrace_correct traceTail 0 checkedTrace
 
 private lemma trace_a_three : a 3 = 3 := by
-  rw [← history_getD (by decide) (n := 126) (by decide) (by decide), traceList_correct]
+  rw [← history_getD (by decide) (n := 126) (by decide), traceList_correct]
   decide
 
 private lemma trace_a_four : a 4 = 4 := by
-  rw [← history_getD (by decide) (n := 126) (by decide) (by decide), traceList_correct]
+  rw [← history_getD (by decide) (n := 126) (by decide), traceList_correct]
   decide
 
 private def exceptionPosition (x : ℕ) : Bool :=
@@ -914,7 +912,6 @@ private def exceptionPosition (x : ℕ) : Bool :=
   decide (x < 600 ∧ i ≤ 126 ∧ i ≤ 2 ^ ((smallPi x + 4) / 2) - 2 ∧
     traceList.getD (i - 1) 0 = x)
 
-set_option maxRecDepth 10000 in
 private lemma exceptionPositions_checked : exceptions.all exceptionPosition = true := by
   decide +kernel
 
@@ -932,130 +929,101 @@ private lemma small_composite_seen (n x : ℕ) (hn : 3 ≤ n) (he : x ∈ except
   have hpow := Nat.pow_le_pow_right (by decide : 0 < 2) hexp
   have hpow' := pow_four (show 2 ≤ n by omega)
   refine (mem_history_iff (by omega : 2 ≤ 2 ^ n - 2)).2 ⟨i, hi, by omega, ?_⟩
-  rwa [← history_getD hi (n := 126) (by decide) hi₁, traceList_correct]
+  rwa [← history_getD hi (n := 126) hi₁, traceList_correct]
 
 /- Each list supplies distinct primes in the common interval `(u / 2, l]`. -/
-set_option maxHeartbeats 1000000 in
-set_option maxRecDepth 10000 in
 private lemma prime_interval_finite {x : ℕ} (hx : 600 ≤ x) (hx' : x < 24576) :
     π (x / 2) + (2 * Nat.sqrt x - 1) ≤ π x := by
   by_cases h1 : x ≤ 613
-  · exact covers_checked_interval (l := 600) (u := 613) (by omega) (by omega)
-      (by decide) (by decide)
+  · exact covers_checked_interval (l := 600) (u := 613)
       [307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379,
         383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457,
         461, 463, 467, 479, 487, 491, 499, 503, 509, 521, 523, 541, 547,
         557, 563, 569, 571, 577, 587, 593, 599]
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
   by_cases h2 : x ≤ 624
-  · exact covers_checked_interval (l := 614) (u := 624) (by omega) (by omega)
-      (by decide) (by decide)
+  · exact covers_checked_interval (l := 614) (u := 624)
       [317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397,
         401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467,
         479, 487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569,
         571, 577, 587, 593, 599, 601, 607, 613]
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
   by_cases h3 : x ≤ 633
-  · exact covers_checked_interval (l := 625) (u := 633) (by omega) (by omega)
-      (by decide) (by decide)
+  · exact covers_checked_interval (l := 625) (u := 633)
       [317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397,
         401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467,
         479, 487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569,
         571, 577, 587, 593, 599, 601, 607, 613, 617, 619]
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
   by_cases h4 : x ≤ 661
-  · exact covers_checked_interval (l := 634) (u := 661) (by omega) (by omega)
-      (by decide) (by decide)
+  · exact covers_checked_interval (l := 634) (u := 661)
       [331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401,
         409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479,
         487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569, 571,
         577, 587, 593, 599, 601, 607, 613, 617, 619, 631]
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
   by_cases h5 : x ≤ 705
-  · exact covers_checked_interval (l := 662) (u := 705) (by omega) (by omega)
-      (by decide) (by decide)
+  · exact covers_checked_interval (l := 662) (u := 705)
       [353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431,
         433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503,
         509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587, 593, 599,
         601, 607, 613, 617, 619, 631, 641, 643, 647, 653, 659, 661]
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
   by_cases h6 : x ≤ 745
-  · exact covers_checked_interval (l := 706) (u := 745) (by omega) (by omega)
-      (by decide) (by decide)
+  · exact covers_checked_interval (l := 706) (u := 745)
       [373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443,
         449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509, 521, 523,
         541, 547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 607, 613,
         617, 619, 631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691,
         701]
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
   by_cases h7 : x ≤ 793
-  · exact covers_checked_interval (l := 746) (u := 793) (by omega) (by omega)
-      (by decide) (by decide)
+  · exact covers_checked_interval (l := 746) (u := 793)
       [397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463,
         467, 479, 487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563,
         569, 571, 577, 587, 593, 599, 601, 607, 613, 617, 619, 631, 641,
         643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727,
         733, 739, 743]
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
   by_cases h8 : x ≤ 841
-  · exact covers_checked_interval (l := 794) (u := 841) (by omega) (by omega)
-      (by decide) (by decide)
+  · exact covers_checked_interval (l := 794) (u := 841)
       [421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491,
         499, 503, 509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587,
         593, 599, 601, 607, 613, 617, 619, 631, 641, 643, 647, 653, 659,
         661, 673, 677, 683, 691, 701, 709, 719, 727, 733, 739, 743, 751,
         757, 761, 769, 773, 787]
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
   by_cases h9 : x ≤ 913
-  · exact covers_checked_interval (l := 842) (u := 913) (by omega) (by omega)
-      (by decide) (by decide)
+  · exact covers_checked_interval (l := 842) (u := 913)
       [457, 461, 463, 467, 479, 487, 491, 499, 503, 509, 521, 523, 541,
         547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 607, 613, 617,
         619, 631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701,
         709, 719, 727, 733, 739, 743, 751, 757, 761, 769, 773, 787, 797,
         809, 811, 821, 823, 827, 829, 839]
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
   by_cases h10 : x ≤ 1005
-  · exact covers_checked_interval (l := 914) (u := 1005) (by omega) (by omega)
-      (by decide) (by decide)
+  · exact covers_checked_interval (l := 914) (u := 1005)
       [503, 509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587, 593,
         599, 601, 607, 613, 617, 619, 631, 641, 643, 647, 653, 659, 661,
         673, 677, 683, 691, 701, 709, 719, 727, 733, 739, 743, 751, 757,
         761, 769, 773, 787, 797, 809, 811, 821, 823, 827, 829, 839, 853,
         857, 859, 863, 877, 881, 883, 887, 907, 911]
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
   by_cases h11 : x ≤ 1137
-  · exact covers_checked_interval (l := 1006) (u := 1137) (by omega) (by omega)
-      (by decide) (by decide)
+  · exact covers_checked_interval (l := 1006) (u := 1137)
       [569, 571, 577, 587, 593, 599, 601, 607, 613, 617, 619, 631, 641,
         643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727,
         733, 739, 743, 751, 757, 761, 769, 773, 787, 797, 809, 811, 821,
         823, 827, 829, 839, 853, 857, 859, 863, 877, 881, 883, 887, 907,
         911, 919, 929, 937, 941, 947, 953, 967, 971, 977, 983, 991, 997]
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
   by_cases h12 : x ≤ 1305
-  · exact covers_checked_interval (l := 1138) (u := 1305) (by omega) (by omega)
-      (by decide) (by decide)
+  · exact covers_checked_interval (l := 1138) (u := 1305)
       [653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727, 733, 739,
         743, 751, 757, 761, 769, 773, 787, 797, 809, 811, 821, 823, 827,
         829, 839, 853, 857, 859, 863, 877, 881, 883, 887, 907, 911, 919,
         929, 937, 941, 947, 953, 967, 971, 977, 983, 991, 997, 1009, 1013,
         1019, 1021, 1031, 1033, 1039, 1049, 1051, 1061, 1063, 1069, 1087, 1091, 1093,
         1097, 1103, 1109, 1117, 1123, 1129]
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
   by_cases h13 : x ≤ 1545
-  · exact covers_checked_interval (l := 1306) (u := 1545) (by omega) (by omega)
-      (by decide) (by decide)
+  · exact covers_checked_interval (l := 1306) (u := 1545)
       [773, 787, 797, 809, 811, 821, 823, 827, 829, 839, 853, 857, 859,
         863, 877, 881, 883, 887, 907, 911, 919, 929, 937, 941, 947, 953,
         967, 971, 977, 983, 991, 997, 1009, 1013, 1019, 1021, 1031, 1033, 1039,
         1049, 1051, 1061, 1063, 1069, 1087, 1091, 1093, 1097, 1103, 1109, 1117, 1123,
         1129, 1151, 1153, 1163, 1171, 1181, 1187, 1193, 1201, 1213, 1217, 1223, 1229,
         1231, 1237, 1249, 1259, 1277, 1279, 1283, 1289, 1291, 1297, 1301, 1303]
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
   by_cases h14 : x ≤ 1873
-  · exact covers_checked_interval (l := 1546) (u := 1873) (by omega) (by omega)
-      (by decide) (by decide)
+  · exact covers_checked_interval (l := 1546) (u := 1873)
       [937, 941, 947, 953, 967, 971, 977, 983, 991, 997, 1009, 1013, 1019,
         1021, 1031, 1033, 1039, 1049, 1051, 1061, 1063, 1069, 1087, 1091, 1093, 1097,
         1103, 1109, 1117, 1123, 1129, 1151, 1153, 1163, 1171, 1181, 1187, 1193, 1201,
@@ -1063,10 +1031,8 @@ private lemma prime_interval_finite {x : ℕ} (hx : 600 ≤ x) (hx' : x < 24576)
         1297, 1301, 1303, 1307, 1319, 1321, 1327, 1361, 1367, 1373, 1381, 1399, 1409,
         1423, 1427, 1429, 1433, 1439, 1447, 1451, 1453, 1459, 1471, 1481, 1483, 1487,
         1489, 1493, 1499, 1511, 1523, 1531, 1543]
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
   by_cases h15 : x ≤ 2341
-  · exact covers_checked_interval (l := 1874) (u := 2341) (by omega) (by omega)
-      (by decide) (by decide)
+  · exact covers_checked_interval (l := 1874) (u := 2341)
       [1171, 1181, 1187, 1193, 1201, 1213, 1217, 1223, 1229, 1231, 1237, 1249, 1259,
         1277, 1279, 1283, 1289, 1291, 1297, 1301, 1303, 1307, 1319, 1321, 1327, 1361,
         1367, 1373, 1381, 1399, 1409, 1423, 1427, 1429, 1433, 1439, 1447, 1451, 1453,
@@ -1075,10 +1041,8 @@ private lemma prime_interval_finite {x : ℕ} (hx : 600 ≤ x) (hx' : x < 24576)
         1627, 1637, 1657, 1663, 1667, 1669, 1693, 1697, 1699, 1709, 1721, 1723, 1733,
         1741, 1747, 1753, 1759, 1777, 1783, 1787, 1789, 1801, 1811, 1823, 1831, 1847,
         1861, 1867, 1871, 1873]
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
   by_cases h16 : x ≤ 3024
-  · exact covers_checked_interval (l := 2342) (u := 3024) (by omega) (by omega)
-      (by decide) (by decide)
+  · exact covers_checked_interval (l := 2342) (u := 3024)
       [1523, 1531, 1543, 1549, 1553, 1559, 1567, 1571, 1579, 1583, 1597, 1601, 1607,
         1609, 1613, 1619, 1621, 1627, 1637, 1657, 1663, 1667, 1669, 1693, 1697, 1699,
         1709, 1721, 1723, 1733, 1741, 1747, 1753, 1759, 1777, 1783, 1787, 1789, 1801,
@@ -1088,10 +1052,8 @@ private lemma prime_interval_finite {x : ℕ} (hx : 600 ≤ x) (hx' : x < 24576)
         2113, 2129, 2131, 2137, 2141, 2143, 2153, 2161, 2179, 2203, 2207, 2213, 2221,
         2237, 2239, 2243, 2251, 2267, 2269, 2273, 2281, 2287, 2293, 2297, 2309, 2311,
         2333, 2339, 2341]
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
   by_cases h17 : x ≤ 4095
-  · exact covers_checked_interval (l := 3025) (u := 4095) (by omega) (by omega)
-      (by decide) (by decide)
+  · exact covers_checked_interval (l := 3025) (u := 4095)
       [2053, 2063, 2069, 2081, 2083, 2087, 2089, 2099, 2111, 2113, 2129, 2131, 2137,
         2141, 2143, 2153, 2161, 2179, 2203, 2207, 2213, 2221, 2237, 2239, 2243, 2251,
         2267, 2269, 2273, 2281, 2287, 2293, 2297, 2309, 2311, 2333, 2339, 2341, 2347,
@@ -1102,10 +1064,8 @@ private lemma prime_interval_finite {x : ℕ} (hx : 600 ≤ x) (hx' : x < 24576)
         2749, 2753, 2767, 2777, 2789, 2791, 2797, 2801, 2803, 2819, 2833, 2837, 2843,
         2851, 2857, 2861, 2879, 2887, 2897, 2903, 2909, 2917, 2927, 2939, 2953, 2957,
         2963, 2969, 2971, 2999, 3001, 3011, 3019, 3023]
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
   by_cases h18 : x ≤ 5721
-  · exact covers_checked_interval (l := 4096) (u := 5721) (by omega) (by omega)
-      (by decide) (by decide)
+  · exact covers_checked_interval (l := 4096) (u := 5721)
       [2861, 2879, 2887, 2897, 2903, 2909, 2917, 2927, 2939, 2953, 2957, 2963, 2969,
         2971, 2999, 3001, 3011, 3019, 3023, 3037, 3041, 3049, 3061, 3067, 3079, 3083,
         3089, 3109, 3119, 3121, 3137, 3163, 3167, 3169, 3181, 3187, 3191, 3203, 3209,
@@ -1118,10 +1078,8 @@ private lemma prime_interval_finite {x : ℕ} (hx : 600 ≤ x) (hx' : x < 24576)
         3847, 3851, 3853, 3863, 3877, 3881, 3889, 3907, 3911, 3917, 3919, 3923, 3929,
         3931, 3943, 3947, 3967, 3989, 4001, 4003, 4007, 4013, 4019, 4021, 4027, 4049,
         4051, 4057, 4073, 4079, 4091, 4093]
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
   by_cases h19 : x ≤ 8317
-  · exact covers_checked_interval (l := 5722) (u := 8317) (by omega) (by omega)
-      (by decide) (by decide)
+  · exact covers_checked_interval (l := 5722) (u := 8317)
       [4159, 4177, 4201, 4211, 4217, 4219, 4229, 4231, 4241, 4243, 4253, 4259, 4261,
         4271, 4273, 4283, 4289, 4297, 4327, 4337, 4339, 4349, 4357, 4363, 4373, 4391,
         4397, 4409, 4421, 4423, 4441, 4447, 4451, 4457, 4463, 4481, 4483, 4493, 4507,
@@ -1136,10 +1094,8 @@ private lemma prime_interval_finite {x : ℕ} (hx : 600 ≤ x) (hx' : x < 24576)
         5419, 5431, 5437, 5441, 5443, 5449, 5471, 5477, 5479, 5483, 5501, 5503, 5507,
         5519, 5521, 5527, 5531, 5557, 5563, 5569, 5573, 5581, 5591, 5623, 5639, 5641,
         5647, 5651, 5653, 5657, 5659, 5669, 5683, 5689, 5693, 5701, 5711, 5717]
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
   by_cases h20 : x ≤ 12633
-  · exact covers_checked_interval (l := 8318) (u := 12633) (by omega) (by omega)
-      (by decide) (by decide)
+  · exact covers_checked_interval (l := 8318) (u := 12633)
       [6317, 6323, 6329, 6337, 6343, 6353, 6359, 6361, 6367, 6373, 6379, 6389, 6397,
         6421, 6427, 6449, 6451, 6469, 6473, 6481, 6491, 6521, 6529, 6547, 6551, 6553,
         6563, 6569, 6571, 6577, 6581, 6599, 6607, 6619, 6637, 6653, 6659, 6661, 6673,
@@ -1158,10 +1114,8 @@ private lemma prime_interval_finite {x : ℕ} (hx : 600 ≤ x) (hx' : x < 24576)
         8089, 8093, 8101, 8111, 8117, 8123, 8147, 8161, 8167, 8171, 8179, 8191, 8209,
         8219, 8221, 8231, 8233, 8237, 8243, 8263, 8269, 8273, 8287, 8291, 8293, 8297,
         8311, 8317]
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
   by_cases h21 : x ≤ 19933
-  · exact covers_checked_interval (l := 12634) (u := 19933) (by omega) (by omega)
-      (by decide) (by decide)
+  · exact covers_checked_interval (l := 12634) (u := 19933)
       [9967, 9973, 10007, 10009, 10037, 10039, 10061, 10067, 10069, 10079, 10091, 10093, 10099,
         10103, 10111, 10133, 10139, 10141, 10151, 10159, 10163, 10169, 10177, 10181, 10193, 10211,
         10223, 10243, 10247, 10253, 10259, 10267, 10271, 10273, 10289, 10301, 10303, 10313, 10321,
@@ -1184,9 +1138,7 @@ private lemma prime_interval_finite {x : ℕ} (hx : 600 ≤ x) (hx' : x < 24576)
         12347, 12373, 12377, 12379, 12391, 12401, 12409, 12413, 12421, 12433, 12437, 12451, 12457,
         12473, 12479, 12487, 12491, 12497, 12503, 12511, 12517, 12527, 12539, 12541, 12547, 12553,
         12569, 12577, 12583, 12589, 12601, 12611, 12613, 12619]
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  exact covers_checked_interval (l := 19934) (u := 24575) (by omega) (by omega)
-    (by decide) (by decide)
+  exact covers_checked_interval (l := 19934) (u := 24575)
     [16831, 16843, 16871, 16879, 16883, 16889, 16901, 16903, 16921, 16927, 16931, 16937, 16943,
       16963, 16979, 16981, 16987, 16993, 17011, 17021, 17027, 17029, 17033, 17041, 17047, 17053,
       17077, 17093, 17099, 17107, 17117, 17123, 17137, 17159, 17167, 17183, 17189, 17191, 17203,
@@ -1211,7 +1163,6 @@ private lemma prime_interval_finite {x : ℕ} (hx : 600 ≤ x) (hx' : x < 24576)
       19541, 19543, 19553, 19559, 19571, 19577, 19583, 19597, 19603, 19609, 19661, 19681, 19687,
       19697, 19699, 19709, 19717, 19727, 19739, 19751, 19753, 19759, 19763, 19777, 19793, 19801,
       19813, 19819, 19841, 19843, 19853, 19861, 19867, 19889, 19891, 19913, 19919, 19927]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private lemma composite_count (x : ℕ) (hx : 2 ≤ x) (hp : ¬ x.Prime)
     (he : x ∉ exceptions) : π (x / x.minFac) + (2 * x.minFac - 1) ≤ π x := by
