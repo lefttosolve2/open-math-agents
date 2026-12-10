@@ -23,10 +23,10 @@ def PS (l x : ℕ) : Prop :=
 
 theorem ps_zero : PS 0 0 := ⟨[], rfl, rfl, by simp, rfl⟩
 
-theorem ps_one {d : ℕ} (hd : d < 10) : PS 1 d :=
+theorem ps_one {d : ℕ} (hd : d < 10 := by omega) : PS 1 d :=
   ⟨[d], rfl, rfl, by simpa using hd, by simp [Nat.ofDigits]⟩
 
-theorem ps_wrap {l x d : ℕ} (h : PS l x) (hd : d < 10) :
+theorem ps_wrap {l x d : ℕ} (h : PS l x) (hd : d < 10 := by omega) :
     PS (l + 2) (d + 10 * x + d * 10 ^ (l + 1)) := by
   obtain ⟨L, hlen, hrev, hdig, hval⟩ := h
   refine ⟨d :: (L ++ [d]), ?_, ?_, ?_, ?_⟩
@@ -42,7 +42,7 @@ theorem ps_wrap {l x d : ℕ} (h : PS l x) (hd : d < 10) :
     simp [Nat.ofDigits, pow_succ]
     ring
 
-theorem ps_pal {l x d : ℕ} (h : PS l x) (hd1 : 1 ≤ d) (hd : d < 10) :
+theorem ps_pal {l x d : ℕ} (h : PS l x) (hd1 : 1 ≤ d) (hd : d < 10 := by omega) :
     IsPal (d + 10 * x + d * 10 ^ (l + 1)) := by
   obtain ⟨L, hlen, hrev, hdig, hval⟩ := h
   have key : Nat.ofDigits 10 (d :: (L ++ [d])) = d + 10 * x + d * 10 ^ (l + 1) := by
@@ -70,29 +70,11 @@ theorem pal_digit {d : ℕ} (hd1 : 1 ≤ d) (hd : d < 10) : IsPal d := by
   rw [Nat.digits_of_lt 10 d (by omega) hd]
   rfl
 
-def Rep (l T : ℕ) : Prop := ∃ X Y Z, PS l X ∧ PS (l - 1) Y ∧ PS (l - 2) Z ∧ X + Y + Z = T
-
-theorem rep_step {l T x y z : ℕ} (hl : 2 ≤ l) (h : Rep l T) (hx : x < 10) (hy : y < 10)
-    (hz : z < 10) :
-    Rep (l + 2) (x + x * 10 ^ (l + 1) + (y + y * 10 ^ l) + (z + z * 10 ^ (l - 1)) + 10 * T) := by
-  obtain ⟨X, Y, Z, hX, hY, hZ, hs⟩ := h
-  have hY' := ps_wrap hY hy
-  have hZ' := ps_wrap hZ hz
-  have e1 : l - 1 + 2 = l + 2 - 1 := by omega
-  have e2 : l - 2 + 2 = l + 2 - 2 := by omega
-  have e3 : l - 1 + 1 = l := by omega
-  have e4 : l - 2 + 1 = l - 1 := by omega
-  rw [e1, e3] at hY'
-  rw [e2, e4] at hZ'
-  refine ⟨_, _, _, ps_wrap hX hx, hY', hZ', ?_⟩
-  rw [← hs]
-  ring
-
 def RepS (s l T : ℕ) : Prop :=
   ∃ X Y Z, PS l X ∧ PS (l - s) Y ∧ PS (l - s - 1) Z ∧ X + Y + Z = T
 
-theorem repS_step {s l T x y z : ℕ} (hl : s + 1 ≤ l) (h : RepS s l T) (hx : x < 10)
-    (hy : y < 10) (hz : z < 10) :
+theorem repS_step {s l T x y z : ℕ} (h : RepS s l T) (hx : x < 10)
+    (hy : y < 10) (hz : z < 10) (hl : s + 1 ≤ l := by omega) :
     RepS s (l + 2) (x + x * 10 ^ (l + 1) + (y + y * 10 ^ (l + 1 - s)) +
       (z + z * 10 ^ (l - s)) + 10 * T) := by
   obtain ⟨X, Y, Z, hX, hY, hZ, hs⟩ := h
@@ -112,7 +94,7 @@ def Inv (s l : ℕ) (P : ℕ → Prop) : Prop :=
   ∀ r pc cl : ℕ, r < 10 ^ l → P pc → cl ≤ 2 →
     ∃ T, RepS s l T ∧ T + pc * 10 ^ (l - s - 1) + cl = r + 10 ^ (l - s)
 
-theorem decompN (r N : ℕ) (hN : 0 < N) (hr : r < 100 * N) :
+theorem decompN (r N : ℕ) (hr : r < 100 * N) (hN : 0 < N := by omega) :
     ∃ t m u, r = N * t * 10 + 10 * m + u ∧ t ≤ 9 ∧ m < N ∧ u ≤ 9 := by
   refine ⟨r / (10 * N), (r % (10 * N)) / 10, (r % (10 * N)) % 10, ?_, ?_, ?_, ?_⟩
   · have h1 := Nat.div_add_mod r (10 * N)
@@ -154,11 +136,11 @@ theorem pows (s k : ℕ) (hs : 1 ≤ s) :
       _ ≤ 10 ^ (k + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
 
 /-- core identity, generic in the digit choices -/
-theorem inv_assemble {s l T' x y z G : ℕ} (hl : s + 1 ≤ l) (h : RepS s l T') (hx : x < 10)
-    (hy : y < 10) (hz : z < 10)
-    (hG : x + x * 10 ^ (l + 1) + (y + y * 10 ^ (l + 1 - s)) + (z + z * 10 ^ (l - s)) + 10 * T' = G) :
+theorem inv_assemble {s l T' x y z G : ℕ} (h : RepS s l T')
+    
+    (hG : x + x * 10 ^ (l + 1) + (y + y * 10 ^ (l + 1 - s)) + (z + z * 10 ^ (l - s)) + 10 * T' = G) (hl : s + 1 ≤ l := by omega) (hx : x < 10 := by omega) (hy : y < 10 := by omega) (hz : z < 10 := by omega) :
     RepS s (l + 2) G := by
-  rw [← hG]; exact repS_step hl h hx hy hz
+  rw [← hG]; exact repS_step h hx hy hz hl
 
 theorem inv_step_odd (s l : ℕ) (hs : 1 ≤ s) (hl : s + 2 ≤ l) (h : Inv s l (· ≤ 9)) : Inv s (l + 2) (· ≤ 9) := by
   intro r pc cl hr hpc hcl
@@ -167,7 +149,7 @@ theorem inv_step_odd (s l : ℕ) (hs : 1 ≤ s) (hl : s + 2 ≤ l) (h : Inv s l 
   set W := 10 ^ (k + 1)
   set N := 10 ^ (s + 2 + k)
   rw [p1] at hr
-  obtain ⟨t, m, u, hrd, ht, hm, hu⟩ := decompN r N (by omega) hr
+  obtain ⟨t, m, u, hrd, ht, hm, hu⟩ := decompN r N hr
   set c := (u + pc + 21 - t - cl) % 10 with hc
   set cl' := (t + (9 - pc) + c + cl) / 10 with hcl'
   have hlow : t + (9 - pc) + c + cl = u + 10 * cl' := by omega
@@ -175,8 +157,8 @@ theorem inv_step_odd (s l : ℕ) (hs : 1 ≤ s) (hl : s + 2 ≤ l) (h : Inv s l 
   have hcl2 : cl' ≤ 2 := by omega
   obtain ⟨T', hT'rep, hT'⟩ := h m c cl' hm hc9 hcl2
   rw [p7, p6] at hT'
-  refine ⟨_, inv_assemble (by omega) hT'rep (x := t) (y := 9 - pc) (z := c) (by omega)
-    (by omega) (by omega) rfl, ?_⟩
+  refine ⟨_, inv_assemble hT'rep (x := t) (y := 9 - pc) (z := c)
+    rfl, ?_⟩
   rw [p2, p5, p6, p3, p4]
   have hq : (9 - pc) * W + pc * W = 9 * W := by
     rw [← add_mul]; congr 1; omega
@@ -196,7 +178,7 @@ theorem inv_step_even (s l : ℕ) (hs : 1 ≤ s) (hl : s + 2 ≤ l) (h : Inv s l
   set W := 10 ^ (k + 1)
   set N := 10 ^ (s + 2 + k)
   rw [p1] at hr
-  obtain ⟨t, m, u, hrd, ht, hm, hu⟩ := decompN r N (by omega) hr
+  obtain ⟨t, m, u, hrd, ht, hm, hu⟩ := decompN r N hr
   set c := (u + pc + 21 - t - cl) % 10 with hc
   set cl' := (t + (9 - pc) + c + cl) / 10 with hcl'
   have hlow : t + (9 - pc) + c + cl = u + 10 * cl' := by omega
@@ -211,8 +193,8 @@ theorem inv_step_even (s l : ℕ) (hs : 1 ≤ s) (hl : s + 2 ≤ l) (h : Inv s l
   · by_cases hmA : m + W < N
     · obtain ⟨T', hT'rep, hT'⟩ := h (m + W) 1 cl' (by omega) ⟨le_refl _, by norm_num⟩ hcl2
       rw [p7, p6] at hT'
-      refine ⟨_, inv_assemble (by omega) hT'rep (x := t) (y := 9 - pc) (z := c) (by omega)
-        (by omega) (by omega) rfl, ?_⟩
+      refine ⟨_, inv_assemble hT'rep (x := t) (y := 9 - pc) (z := c)
+        rfl, ?_⟩
       rw [p2, p5, p6, p3, p4]
       have hq : (9 - pc) * W + pc * W = 9 * W := by
         rw [← add_mul]; congr 1; omega
@@ -225,8 +207,8 @@ theorem inv_step_even (s l : ℕ) (hs : 1 ≤ s) (hl : s + 2 ≤ l) (h : Inv s l
       obtain ⟨T', hT'rep, hT'⟩ := h (m - 18 * W) 1 (cl' + 1) (by omega) ⟨le_refl _, by norm_num⟩
         (by omega)
       rw [p7, p6] at hT'
-      refine ⟨_, inv_assemble (by omega) hT'rep (x := t) (y := 10 - pc) (z := 9) (by omega)
-        (by omega) (by omega) rfl, ?_⟩
+      refine ⟨_, inv_assemble hT'rep (x := t) (y := 10 - pc) (z := 9)
+        rfl, ?_⟩
       rw [p2, p5, p6, p3, p4]
       have hq : (10 - pc) * W + pc * W = 10 * W := by
         rw [← add_mul]; congr 1; omega
@@ -237,8 +219,8 @@ theorem inv_step_even (s l : ℕ) (hs : 1 ≤ s) (hl : s + 2 ≤ l) (h : Inv s l
     · by_cases hmA : W ≤ m
       · obtain ⟨T', hT'rep, hT'⟩ := h (m - W) 8 cl' (by omega) ⟨by norm_num, le_refl _⟩ hcl2
         rw [p7, p6] at hT'
-        refine ⟨_, inv_assemble (by omega) hT'rep (x := t) (y := 9 - pc) (z := c) (by omega)
-          (by omega) (by omega) rfl, ?_⟩
+        refine ⟨_, inv_assemble hT'rep (x := t) (y := 9 - pc) (z := c)
+          rfl, ?_⟩
         rw [p2, p5, p6, p3, p4]
         have hq : (9 - pc) * W + pc * W = 9 * W := by
           rw [← add_mul]; congr 1; omega
@@ -251,8 +233,8 @@ theorem inv_step_even (s l : ℕ) (hs : 1 ≤ s) (hl : s + 2 ≤ l) (h : Inv s l
         obtain ⟨T', hT'rep, hT'⟩ := h (m + 11 * W) 1 (cl' - 1) (by omega) ⟨le_refl _, by norm_num⟩
           (by omega)
         rw [p7, p6] at hT'
-        refine ⟨_, inv_assemble (by omega) hT'rep (x := t) (y := 8 - pc) (z := 0) (by omega)
-          (by omega) (by omega) rfl, ?_⟩
+        refine ⟨_, inv_assemble hT'rep (x := t) (y := 8 - pc) (z := 0)
+          rfl, ?_⟩
         rw [p2, p5, p6, p3, p4]
         have hq : (8 - pc) * W + pc * W = 8 * W := by
           rw [← add_mul]; congr 1; omega
@@ -261,8 +243,8 @@ theorem inv_step_even (s l : ℕ) (hs : 1 ≤ s) (hl : s + 2 ≤ l) (h : Inv s l
         omega
     · obtain ⟨T', hT'rep, hT'⟩ := h m c cl' hm ⟨by omega, by omega⟩ hcl2
       rw [p7, p6] at hT'
-      refine ⟨_, inv_assemble (by omega) hT'rep (x := t) (y := 9 - pc) (z := c) (by omega)
-        (by omega) (by omega) rfl, ?_⟩
+      refine ⟨_, inv_assemble hT'rep (x := t) (y := 9 - pc) (z := c)
+        rfl, ?_⟩
       rw [p2, p5, p6, p3, p4]
       have hq : (9 - pc) * W + pc * W = 9 * W := by
         rw [← add_mul]; congr 1; omega
@@ -307,34 +289,34 @@ theorem base13 : Inv 1 3 (· ≤ 9) := by
   omega
 
 theorem rep12 (T : ℕ) (h1 : T ≤ 108) (h2 : T % 11 ≤ 9) : RepS 1 2 T := by
-  refine ⟨_, _, _, ps_wrap ps_zero (d := T / 11) (by omega), ps_one (d := T % 11) (by omega),
+  refine ⟨_, _, _, ps_wrap ps_zero (d := T / 11), ps_one (d := T % 11),
     ps_zero, ?_⟩
   norm_num
   omega
 
 theorem rep23 (T : ℕ) (h1 : T ≤ 1008) (h2 : T % 101 ≤ 99) : RepS 2 3 T := by
-  refine ⟨_, _, _, ps_wrap (ps_one (d := T % 101 / 10) (by omega)) (d := T / 101) (by omega),
-    ps_one (d := T % 101 % 10) (by omega), ps_zero, ?_⟩
+  refine ⟨_, _, _, ps_wrap (ps_one (d := T % 101 / 10)) (d := T / 101),
+    ps_one (d := T % 101 % 10), ps_zero, ?_⟩
   norm_num
   omega
 
 theorem rep24 (T : ℕ) (h1 : T ≤ 10107) (h2 : T % 11 ≤ 9) : RepS 2 4 T := by
   by_cases hw : T / 11 ≤ 909
-  · refine ⟨_, _, _, ps_wrap (ps_wrap ps_zero (d := T / 11 % 91 / 10) (by omega))
-      (d := T / 11 / 91) (by omega), ps_wrap ps_zero (d := T / 11 % 91 % 10) (by omega),
-      ps_one (d := T % 11) (by omega), ?_⟩
+  · refine ⟨_, _, _, ps_wrap (ps_wrap ps_zero (d := T / 11 % 91 / 10))
+      (d := T / 11 / 91), ps_wrap ps_zero (d := T / 11 % 91 % 10),
+      ps_one (d := T % 11), ?_⟩
     norm_num
     omega
-  · refine ⟨_, _, _, ps_wrap (ps_wrap ps_zero (d := 9) (by omega))
-      (d := 9) (by omega), ps_wrap ps_zero (d := T / 11 - 909) (by omega),
-      ps_one (d := T % 11) (by omega), ?_⟩
+  · refine ⟨_, _, _, ps_wrap (ps_wrap ps_zero (d := 9))
+      (d := 9), ps_wrap ps_zero (d := T / 11 - 909),
+      ps_one (d := T % 11), ?_⟩
     norm_num
     omega
 
 private theorem base14_step {x y z T' : ℕ} (hx : x < 10) (hy : y < 10) (hz : z < 10)
     (h1 : T' ≤ 108) (h2 : T' % 11 ≤ 9) :
     RepS 1 4 (1001 * x + 101 * y + 11 * z + 10 * T') := by
-  have := repS_step (s := 1) (l := 2) (by omega) (rep12 T' h1 h2) hx hy hz
+  have := repS_step (s := 1) (l := 2) (rep12 T' h1 h2) hx hy hz
   convert this using 1
   norm_num
   ring
@@ -371,14 +353,14 @@ theorem base14 : Inv 1 4 (fun p => 1 ≤ p ∧ p ≤ 8) := by
   norm_num
   omega
 
-private theorem base25_assemble {T x y z T' : ℕ} (hx : x < 10) (hy : y < 10) (hz : z < 10)
-    (h1 : T' ≤ 1008) (h2 : T' % 101 ≤ 99)
-    (heq : 10001 * x + 101 * y + 11 * z + 10 * T' = T) : RepS 2 5 T := by
-  have h := repS_step (s := 2) (l := 3) (by omega) (rep23 T' h1 h2) hx hy hz
+private theorem base25_assemble {T x y z T' : ℕ} (hy : y < 10) (hz : z < 10)
+    (h1 : T' ≤ 1008) (h2 : T' % 101 ≤ 99) (hx : x < 10 := by omega)
+    (heq : 10001 * x + 101 * y + 11 * z + 10 * T' = T := by omega) : RepS 2 5 T := by
+  have h := repS_step (s := 2) (l := 3) (rep23 T' h1 h2) hx hy hz
   convert h using 1
   omega
 
-private theorem base25_rem (R : ℕ) (h1 : 98 ≤ R) (h2 : R ≤ 10990) :
+private theorem base25_rem (R : ℕ) (h1 : 98 ≤ R := by omega) (h2 : R ≤ 10990 := by omega) :
     ∃ y z T', y < 10 ∧ z < 10 ∧ T' ≤ 1008 ∧ T' % 101 ≤ 99 ∧
       101 * y + 11 * z + 10 * T' = R := by
   by_cases hR : R ≤ 10080
@@ -395,13 +377,13 @@ private theorem base25_rem (R : ℕ) (h1 : 98 ≤ R) (h2 : R ≤ 10990) :
 private theorem base25_rep (T : ℕ) (h1 : 98 ≤ T) (h2 : T ≤ 100999) : RepS 2 5 T := by
   by_cases hT : T < 90107
   · obtain ⟨y, z, T', hy, hz, hT1, hT2, hEq⟩ :=
-      base25_rem (T - 10001 * ((T - 98) / 10001)) (by omega) (by omega)
+      base25_rem (T - 10001 * ((T - 98) / 10001))
     exact base25_assemble (x := (T - 98) / 10001) (y := y) (z := z) (T' := T')
-      (by omega) hy hz hT1 hT2 (by omega)
+      hy hz hT1 hT2
   · obtain ⟨y, z, T', hy, hz, hT1, hT2, hEq⟩ :=
-      base25_rem (T - 90009) (by omega) (by omega)
+      base25_rem (T - 90009)
     exact base25_assemble (x := 9) (y := y) (z := z) (T' := T')
-      (by omega) hy hz hT1 hT2 (by omega)
+      hy hz hT1 hT2
 
 theorem base25 : Inv 2 5 (· ≤ 9) := by
   intro r pc cl hr hpc hcl
@@ -413,7 +395,7 @@ theorem base25 : Inv 2 5 (· ≤ 9) := by
 private theorem base26_step {T' x y z : ℕ} (h1 : T' ≤ 10107) (h2 : T' % 11 ≤ 9)
     (hx : x < 10) (hy : y < 10) (hz : z < 10) :
     RepS 2 6 (100001 * x + 1001 * y + 101 * z + 10 * T') := by
-  have h := repS_step (s := 2) (l := 4) (by omega) (rep24 T' h1 h2) hx hy hz
+  have h := repS_step (s := 2) (l := 4) (rep24 T' h1 h2) hx hy hz
   convert h using 1
   norm_num
   ring
@@ -484,16 +466,6 @@ theorem inv_even_chain (s l0 : ℕ) (hs : 1 ≤ s) (hl0 : s + 2 ≤ l0)
     rw [show l0 + 2 * (k + 1) = l0 + 2 * k + 2 by ring]
     exact this
 
-theorem inv_all (s l : ℕ) (hs : 1 ≤ s) (hl : s + 2 ≤ l)
-    (hodd : Inv s (s + 2) (· ≤ 9)) (heven : Inv s (s + 3) (fun p => 1 ≤ p ∧ p ≤ 8)) :
-    Inv s l (fun p => 1 ≤ p ∧ p ≤ 8) := by
-  obtain ⟨k, hk⟩ : ∃ k, l = s + 2 + 2 * k ∨ l = s + 3 + 2 * k := by
-    refine ⟨(l - s - 2) / 2, ?_⟩
-    omega
-  rcases hk with rfl | rfl
-  · exact inv_weaken (inv_odd_chain s (s + 2) hs le_rfl hodd k) (fun p hp => by omega)
-  · exact inv_even_chain s (s + 3) hs (by omega) heven k
-
 /-- assembling three genuine palindromes from an inner representation -/
 theorem top_assemble {s L r pc cl t m u T' : ℕ} (hs : 1 ≤ s) (hL : s + 3 ≤ L)
     (hr : r = 10 ^ (L - 2) * t * 10 + 10 * m + u) (ht1 : 1 ≤ t) (ht : t ≤ 9) (hu : u ≤ 9)
@@ -525,9 +497,9 @@ theorem top_assemble {s L r pc cl t m u T' : ℕ} (hs : 1 ≤ s) (hL : s + 3 ≤
   have q7 : 10 ^ (s + 3 + k - 2 - s) = 10 * W := by
     rw [show s + 3 + k - 2 - s = k + 1 by omega, hW]; ring
   have hc9 : c ≤ 9 := by omega
-  have hP := ps_pal hX ht1 (by omega)
-  have hQ := ps_pal hY (d := 9 - pc) (by omega) (by omega)
-  have hR := ps_pal hZ (d := c) hc1 (by omega)
+  have hP := ps_pal hX ht1
+  have hQ := ps_pal hY (d := 9 - pc) (by omega)
+  have hR := ps_pal hZ (d := c) hc1
   rw [q1] at hP
   rw [q2] at hQ
   rw [q3] at hR
@@ -556,14 +528,14 @@ theorem inv2 (l : ℕ) (hl : 5 ≤ l) : Inv 2 l (fun p => 1 ≤ p ∧ p ≤ 8) :
       (fun p hp => by omega)
   · exact inv_even_chain 2 6 (by norm_num) (by norm_num) base26 k
 
-theorem glue {s L n pc cl e t g v u Q Q' Kd B : ℕ} (hs : 1 ≤ s) (hL : s + 3 ≤ L)
+theorem glue {s L n pc cl e t g v u Q Q' Kd B : ℕ} (hs : 1 ≤ s)
     (hQ : Q = 10 * Q') (hN : 10 ^ (L - 2) = Kd * Q) (hB : 10 ^ (L - s - 1) = B)
     (hB10 : 10 ^ (L - s) = 10 * B)
-    (he : e = 10 * Kd * t + g) (hg : g < 10 * Kd) (hv : v < Q') (hu : u ≤ 9)
-    (hr : n + pc * B + cl = e * Q + 10 * v + u + 10 * B)
-    (ht1 : 1 ≤ t) (ht : t ≤ 9) (hpc : pc ≤ 8) (hcl : cl ≤ 2)
+    (hv : v < Q') (hu : u ≤ 9)
+    
+    
     (hc1 : 1 ≤ (u + pc + 21 - t - cl) % 10) (hc8 : (u + pc + 21 - t - cl) % 10 ≤ 8)
-    (hinv : Inv s (L - 2) (fun p => 1 ≤ p ∧ p ≤ 8)) :
+    (hinv : Inv s (L - 2) (fun p => 1 ≤ p ∧ p ≤ 8)) (hL : s + 3 ≤ L := by omega) (he : e = 10 * Kd * t + g := by omega) (hg : g < 10 * Kd := by omega) (hr : n + pc * B + cl = e * Q + 10 * v + u + 10 * B := by omega) (ht1 : 1 ≤ t := by omega) (ht : t ≤ 9 := by omega) (hpc : pc ≤ 8 := by omega) (hcl : cl ≤ 2 := by norm_num) :
     ∃ p q w : ℕ, 0 < p ∧ 0 < q ∧ 0 < w ∧ IsPal p ∧ IsPal q ∧ IsPal w ∧ p + q + w = n := by
   have hm : g * Q' + v < 10 ^ (L - 2) := by
     rw [hN, hQ]
@@ -619,8 +591,8 @@ theorem shapeI {n a pc v u j : ℕ} (hj : 3 ≤ j) (ha : 100 ≤ a) (hv : v < 10
     rw [← add_mul, ← add_mul]; congr 1; omega
   refine glue (s := 1) (L := j + 2) (n := n) (pc := pc) (cl := 0) (e := a + pc - 10)
     (t := (a + pc - 10) / 10) (g := (a + pc - 10) % 10) (v := v) (u := u) (Q := 10 ^ j)
-    (Q' := 10 ^ (j - 1)) (Kd := 1) (B := 10 ^ j) le_rfl (by omega) hQ ?_ ?_ ?_ (by omega)
-    (by omega) hv hu (by omega) (by omega) (by omega) (by omega) (by norm_num) ?_ ?_ ?_
+    (Q' := 10 ^ (j - 1)) (Kd := 1) (B := 10 ^ j) le_rfl hQ ?_ ?_ ?_
+    hv hu ?_ ?_ ?_
   · rw [show j + 2 - 2 = j by omega]; ring
   · rw [show j + 2 - 1 - 1 = j by omega]
   · rw [show j + 2 - 1 = j + 1 by omega]; ring
@@ -640,8 +612,8 @@ theorem shapeII {n a pc v u j : ℕ} (hj : 4 ≤ j) (ha : 100 ≤ a) (ha' : a < 
     rw [← add_mul, ← add_mul]; congr 1; omega
   refine glue (s := 2) (L := j + 3) (n := n) (pc := pc) (cl := 0) (e := a + pc - 10)
     (t := (a + pc - 10) / 100) (g := (a + pc - 10) % 100) (v := v) (u := u) (Q := 10 ^ j)
-    (Q' := 10 ^ (j - 1)) (Kd := 10) (B := 10 ^ j) (by norm_num) (by omega) hQ ?_ ?_ ?_
-    (by omega) (by omega) hv hu (by omega) (by omega) (by omega) (by omega) (by norm_num) ?_ ?_ ?_
+    (Q' := 10 ^ (j - 1)) (Kd := 10) (B := 10 ^ j) (by norm_num) hQ ?_ ?_ ?_
+    hv hu ?_ ?_ ?_
   · rw [show j + 3 - 2 = j + 1 by omega]; ring
   · rw [show j + 3 - 2 - 1 = j by omega]
   · rw [show j + 3 - 2 = j + 1 by omega]; ring
@@ -649,9 +621,9 @@ theorem shapeII {n a pc v u j : ℕ} (hj : 4 ≤ j) (ha : 100 ≤ a) (ha' : a < 
   · simpa using hc8
   · rw [show j + 3 - 2 = j + 1 by omega]; exact inv2 (j + 1) (by omega)
 
-theorem shapeIII {n a pc v u j : ℕ} (hj : 2 ≤ j) (ha' : a < 1000)
+theorem shapeIII {n a pc v u j : ℕ} (hj : 2 ≤ j)
     (hv : v < 10 ^ (j - 1))
-    (hu : u ≤ 9) (hn : n = a * 10 ^ j + 10 * v + u) (hpc : pc < 9) (hok : okIII a u pc = true) :
+    (hu : u ≤ 9) (hn : n = a * 10 ^ j + 10 * v + u) (hpc : pc < 9) (hok : okIII a u pc = true) (ha' : a < 1000 := by omega) :
     ∃ p q w : ℕ, 0 < p ∧ 0 < q ∧ 0 < w ∧ IsPal p ∧ IsPal q ∧ IsPal w ∧ p + q + w = n := by
   simp only [okIII, Bool.and_eq_true, decide_eq_true_eq] at hok
   obtain ⟨⟨he, hc1⟩, hc8⟩ := hok
@@ -664,8 +636,8 @@ theorem shapeIII {n a pc v u j : ℕ} (hj : 2 ≤ j) (ha' : a < 1000)
     rw [show 10 * (10 * 10 ^ j) = 100 * 10 ^ j by ring, this]; ring
   refine glue (s := 1) (L := j + 3) (n := n) (pc := pc) (cl := 0) (e := a + 10 * pc - 100)
     (t := (a + 10 * pc - 100) / 100) (g := (a + 10 * pc - 100) % 100) (v := v) (u := u)
-    (Q := 10 ^ j) (Q' := 10 ^ (j - 1)) (Kd := 10) (B := 10 * 10 ^ j) le_rfl (by omega) hQ
-    ?_ ?_ ?_ (by omega) (by omega) hv hu (by omega) (by omega) (by omega) (by omega) (by norm_num)
+    (Q := 10 ^ j) (Q' := 10 ^ (j - 1)) (Kd := 10) (B := 10 * 10 ^ j) le_rfl hQ
+    ?_ ?_ ?_ hv hu
     ?_ ?_ ?_
   · rw [show j + 3 - 2 = j + 1 by omega]; ring
   · rw [show j + 3 - 1 - 1 = j + 1 by omega]; ring
@@ -705,8 +677,8 @@ def bOK (s L n pc cl : ℕ) : Bool :=
   decide (bc s L n pc cl * 10 ^ (L - 2 - s - 1) + bcl s L n pc cl ≤
     bm s L n pc cl + 10 * 10 ^ (L - 2 - s - 1))
 
-theorem glueB {s L n pc cl : ℕ} (hs : 1 ≤ s) (hL : s + 3 ≤ L) (h : bOK s L n pc cl = true)
-    (hrep : RepS s (L - 2) (bT s L n pc cl)) :
+theorem glueB {s L n pc cl : ℕ} (hs : 1 ≤ s) (h : bOK s L n pc cl = true)
+    (hrep : RepS s (L - 2) (bT s L n pc cl)) (hL : s + 3 ≤ L := by norm_num) :
     ∃ p q w : ℕ, 0 < p ∧ 0 < q ∧ 0 < w ∧ IsPal p ∧ IsPal q ∧ IsPal w ∧ p + q + w = n := by
   simp only [bOK, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
@@ -744,8 +716,8 @@ theorem glueB {s L n pc cl : ℕ} (hs : 1 ≤ s) (hL : s + 3 ≤ L) (h : bOK s L
   simp only [bR] at hr
   omega
 
-theorem glueBI {s L n pc cl : ℕ} (hs : 1 ≤ s) (hL : s + 3 ≤ L) (h : bOK s L n pc cl = true)
-    (hc8 : bc s L n pc cl ≤ 8) (hinv : Inv s (L - 2) (fun p => 1 ≤ p ∧ p ≤ 8)) :
+theorem glueBI {s L n pc cl : ℕ} (h : bOK s L n pc cl = true)
+    (hc8 : bc s L n pc cl ≤ 8) (hinv : Inv s (L - 2) (fun p => 1 ≤ p ∧ p ≤ 8)) (hs : 1 ≤ s := by norm_num) (hL : s + 3 ≤ L := by norm_num) :
     ∃ p q w : ℕ, 0 < p ∧ 0 < q ∧ 0 < w ∧ IsPal p ∧ IsPal q ∧ IsPal w ∧ p + q + w = n := by
   have h' := h
   simp only [bOK, Bool.and_eq_true, decide_eq_true_eq] at h'
@@ -769,7 +741,7 @@ theorem glueBI {s L n pc cl : ℕ} (hs : 1 ≤ s) (hL : s + 3 ≤ L) (h : bOK s 
     rw [← pow_succ']; congr 1; omega
   have : T' = bT s L n pc cl := by
     simp only [bT]; rw [hW] at hT'; omega
-  exact glueB hs hL h (this ▸ hrep)
+  exact glueB hs h (this ▸ hrep) hL
 
 def ok12 (T : ℕ) : Bool := decide (T ≤ 108) && decide (T % 11 ≤ 9)
 def ok23 (T : ℕ) : Bool := decide (T ≤ 1008) && decide (T % 101 ≤ 99)
@@ -787,27 +759,27 @@ theorem band4 (n : ℕ) (h1 : n < 10000) (h2 : 1324 ≤ n) : ∃ pc < 9, ∃ cl 
 private theorem small_pal1 {d : ℕ} (h1 : 1 ≤ d) (h2 : d ≤ 9) : 0 < d ∧ IsPal d :=
   ⟨by omega, pal_digit h1 (by omega)⟩
 
-private theorem small_pal2 {a : ℕ} (h1 : 1 ≤ a) (h2 : a ≤ 9) : 0 < 11 * a ∧ IsPal (11 * a) := by
+private theorem small_pal2 {a : ℕ} (h1 : 1 ≤ a := by omega) (h2 : a ≤ 9 := by omega) : 0 < 11 * a ∧ IsPal (11 * a) := by
   refine ⟨by omega, ?_⟩
-  have h := ps_pal ps_zero h1 (by omega)
+  have h := ps_pal ps_zero h1
   convert h using 1
   ring
 
 private theorem small_pal3 {a b : ℕ} (ha1 : 1 ≤ a) (ha2 : a ≤ 9) (hb : b ≤ 9) :
     0 < 101 * a + 10 * b ∧ IsPal (101 * a + 10 * b) := by
   refine ⟨by omega, ?_⟩
-  have h := ps_pal (ps_one (d := b) (by omega)) ha1 (by omega)
+  have h := ps_pal (ps_one (d := b)) ha1
   convert h using 1
   ring
 
 private theorem small_pal4 {a b : ℕ} (ha1 : 1 ≤ a) (ha2 : a ≤ 9) (hb : b ≤ 9) :
     0 < 1001 * a + 110 * b ∧ IsPal (1001 * a + 110 * b) := by
   refine ⟨by omega, ?_⟩
-  have h := ps_pal (ps_wrap ps_zero (d := b) (by omega)) ha1 (by omega)
+  have h := ps_pal (ps_wrap ps_zero (d := b)) ha1
   convert h using 1
   ring
 
-private theorem small_sum_two_digits {k : ℕ} (h1 : 2 ≤ k) (h2 : k ≤ 18) :
+private theorem small_sum_two_digits {k : ℕ} (h1 : 2 ≤ k := by omega) (h2 : k ≤ 18 := by omega) :
     ∃ q r : ℕ, 0 < q ∧ 0 < r ∧ IsPal q ∧ IsPal r ∧ q + r = k := by
   by_cases hk : k ≤ 10
   · obtain ⟨hq0, hqp⟩ := small_pal1 (d := 1) (by omega) (by omega)
@@ -817,8 +789,8 @@ private theorem small_sum_two_digits {k : ℕ} (h1 : 2 ≤ k) (h2 : k ≤ 18) :
     obtain ⟨hr0, hrp⟩ := small_pal1 (d := k - 9) (by omega) (by omega)
     exact ⟨9, k - 9, hq0, hr0, hqp, hrp, by omega⟩
 
-private theorem small_sum_3dig_1dig {k : ℕ} (h1 : 102 ≤ k) (h2 : k ≤ 1008)
-    (hrem1 : 1 ≤ k % 101) (hrem2 : k % 101 ≤ 99) (hmod : (k % 101) % 10 ≠ 0) :
+private theorem small_sum_3dig_1dig {k : ℕ}
+    (hmod : (k % 101) % 10 ≠ 0) (h1 : 102 ≤ k := by omega) (h2 : k ≤ 1008 := by omega) (hrem1 : 1 ≤ k % 101 := by omega) (hrem2 : k % 101 ≤ 99 := by omega) :
     ∃ q r : ℕ, 0 < q ∧ 0 < r ∧ IsPal q ∧ IsPal r ∧ q + r = k := by
   set a := k / 101
   set b := (k % 101) / 10
@@ -832,13 +804,13 @@ theorem small_case (n : ℕ) (h3 : 3 ≤ n) (h : n ≤ 1323) :
   by_cases h1 : n ≤ 19
   · obtain ⟨hp0, hpp⟩ := small_pal1 (d := 1) (by omega) (by omega)
     obtain ⟨q, r, hq0, hr0, hqp, hrp, hqr⟩ :=
-      small_sum_two_digits (k := n - 1) (by omega) (by omega)
+      small_sum_two_digits (k := n - 1)
     exact ⟨1, q, r, hp0, hq0, hr0, hpp, hqp, hrp, by omega⟩
   · by_cases h2 : n ≤ 102
     · set a := (n - 2) / 11
-      obtain ⟨hp0, hpp⟩ := small_pal2 (a := a) (by omega) (by omega)
+      obtain ⟨hp0, hpp⟩ := small_pal2 (a := a)
       obtain ⟨q, r, hq0, hr0, hqp, hrp, hqr⟩ :=
-        small_sum_two_digits (k := n - 11 * a) (by omega) (by omega)
+        small_sum_two_digits (k := n - 11 * a)
       exact ⟨11 * a, q, r, hp0, hq0, hr0, hpp, hqp, hrp, by omega⟩
     · by_cases h4 : n ≤ 1000
       · set m := n - 2
@@ -846,24 +818,24 @@ theorem small_case (n : ℕ) (h3 : 3 ≤ n) (h : n ≤ 1323) :
         set b := min ((m % 101) / 10) 9
         obtain ⟨hp0, hpp⟩ := small_pal3 (a := a) (b := b) (by omega) (by omega) (by omega)
         obtain ⟨q, r, hq0, hr0, hqp, hrp, hqr⟩ :=
-          small_sum_two_digits (k := n - (101 * a + 10 * b)) (by omega) (by omega)
+          small_sum_two_digits (k := n - (101 * a + 10 * b))
         exact ⟨101 * a + 10 * b, q, r, hp0, hq0, hr0, hpp, hqp, hrp, by omega⟩
       · by_cases h5 : n ≤ 1017
         · obtain ⟨hp0, hpp⟩ := small_pal3 (a := 9) (b := 9) (by omega) (by omega) (by omega)
           obtain ⟨q, r, hq0, hr0, hqp, hrp, hqr⟩ :=
-            small_sum_two_digits (k := n - 999) (by omega) (by omega)
+            small_sum_two_digits (k := n - 999)
           exact ⟨101 * 9 + 10 * 9, q, r, hp0, hq0, hr0, hpp, hqp, hrp, by omega⟩
         · by_cases h6 : 1 ≤ n % 101 ∧ n % 101 ≤ 99 ∧ (n % 101) % 10 ≠ 0
           · have hmod : (n - 404) % 101 = n % 101 := by omega
             obtain ⟨hp0, hpp⟩ := small_pal3 (a := 4) (b := 0) (by omega) (by omega) (by omega)
             obtain ⟨q, r, hq0, hr0, hqp, hrp, hqr⟩ :=
-              small_sum_3dig_1dig (k := n - 404) (by omega) (by omega) (by omega) (by omega)
+              small_sum_3dig_1dig (k := n - 404)
                 (by rw [hmod]; exact h6.2.2)
             exact ⟨101 * 4 + 10 * 0, q, r, hp0, hq0, hr0, hpp, hqp, hrp, by omega⟩
           · by_cases h7 : n % 101 ≤ 80
             · obtain ⟨hp0, hpp⟩ := small_pal3 (a := 3) (b := 9) (by omega) (by omega) (by omega)
               obtain ⟨q, r, hq0, hr0, hqp, hrp, hqr⟩ :=
-                small_sum_3dig_1dig (k := n - 393) (by omega) (by omega) (by omega) (by omega)
+                small_sum_3dig_1dig (k := n - 393)
                   (by omega)
               exact ⟨101 * 3 + 10 * 9, q, r, hp0, hq0, hr0, hpp, hqp, hrp, by omega⟩
             · have hu : n % 101 = 90 ∨ n % 101 = 100 := by omega
@@ -872,8 +844,8 @@ theorem small_case (n : ℕ) (h3 : 3 ≤ n) (h : n ≤ 1323) :
                   n = 1100 ∨ n = 1110 ∨ n = 1201 ∨ n = 1211 ∨ n = 1302 ∨ n = 1312 := by omega
               rcases hex with rfl | rfl | rfl | rfl | rfl | rfl
               · obtain ⟨hp0, hpp⟩ := small_pal4 (a := 1) (b := 0) (by omega) (by omega) (by omega)
-                obtain ⟨hq0, hqp⟩ := small_pal2 (a := 8) (by omega) (by omega)
-                obtain ⟨hr0, hrp⟩ := small_pal2 (a := 1) (by omega) (by omega)
+                obtain ⟨hq0, hqp⟩ := small_pal2 (a := 8)
+                obtain ⟨hr0, hrp⟩ := small_pal2 (a := 1)
                 exact ⟨_, _, _, hp0, hq0, hr0, hpp, hqp, hrp, by norm_num⟩
               · obtain ⟨hp0, hpp⟩ := small_pal4 (a := 1) (b := 0) (by omega) (by omega) (by omega)
                 obtain ⟨hq0, hqp⟩ := small_pal3 (a := 1) (b := 0) (by omega) (by omega) (by omega)
@@ -884,15 +856,15 @@ theorem small_case (n : ℕ) (h3 : 3 ≤ n) (h : n ≤ 1323) :
                 obtain ⟨hr0, hrp⟩ := small_pal1 (d := 9) (by omega) (by omega)
                 exact ⟨_, _, _, hp0, hq0, hr0, hpp, hqp, hrp, by norm_num⟩
               · obtain ⟨hp0, hpp⟩ := small_pal4 (a := 1) (b := 1) (by omega) (by omega) (by omega)
-                obtain ⟨hq0, hqp⟩ := small_pal2 (a := 9) (by omega) (by omega)
+                obtain ⟨hq0, hqp⟩ := small_pal2 (a := 9)
                 obtain ⟨hr0, hrp⟩ := small_pal1 (d := 1) (by omega) (by omega)
                 exact ⟨_, _, _, hp0, hq0, hr0, hpp, hqp, hrp, by norm_num⟩
               · obtain ⟨hp0, hpp⟩ := small_pal4 (a := 1) (b := 2) (by omega) (by omega) (by omega)
-                obtain ⟨hq0, hqp⟩ := small_pal2 (a := 7) (by omega) (by omega)
+                obtain ⟨hq0, hqp⟩ := small_pal2 (a := 7)
                 obtain ⟨hr0, hrp⟩ := small_pal1 (d := 4) (by omega) (by omega)
                 exact ⟨_, _, _, hp0, hq0, hr0, hpp, hqp, hrp, by norm_num⟩
               · obtain ⟨hp0, hpp⟩ := small_pal4 (a := 1) (b := 2) (by omega) (by omega) (by omega)
-                obtain ⟨hq0, hqp⟩ := small_pal2 (a := 8) (by omega) (by omega)
+                obtain ⟨hq0, hqp⟩ := small_pal2 (a := 8)
                 obtain ⟨hr0, hrp⟩ := small_pal1 (d := 3) (by omega) (by omega)
                 exact ⟨_, _, _, hp0, hq0, hr0, hpp, hqp, hrp, by norm_num⟩
 
@@ -941,26 +913,26 @@ theorem main_pal (n : ℕ) (hn : 2 < n) :
   by_cases h2 : n < 10000
   · obtain ⟨pc, -, cl, -, h⟩ := band4 n h2 (by omega)
     simp only [Bool.and_eq_true] at h
-    exact glueB (by norm_num) (by norm_num) h.1 (rep_of_ok12 h.2)
+    exact glueB (by norm_num) h.1 (rep_of_ok12 h.2)
   by_cases h3 : n < 100000
   · by_cases h3' : n < 14000
     · obtain ⟨pc, -, cl, -, h⟩ := band5 n h3' (by omega)
       simp only [b5ok, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h
       rcases h with (h | h) | h
-      · exact glueB (by norm_num) (by norm_num) h.1 (rep_of_ok12 h.2)
-      · exact glueB (by norm_num) (by norm_num) h.1 (rep_of_ok23 h.2)
-      · exact glueBI (by norm_num) (by norm_num) h.1 h.2 (inv1 3 le_rfl)
+      · exact glueB (by norm_num) h.1 (rep_of_ok12 h.2)
+      · exact glueB (by norm_num) h.1 (rep_of_ok23 h.2)
+      · exact glueBI h.1 h.2 (inv1 3 le_rfl)
     · obtain ⟨hn', hv, hu⟩ := split_n n 2 (by norm_num)
       obtain ⟨pc, hpc, hok⟩ := fin5 (n / 10 ^ 2) (by omega) (n % 10 ^ 2 % 10) (by omega) (by omega)
-      exact shapeIII le_rfl (by omega) hv hu hn' hpc hok
+      exact shapeIII le_rfl hv hu hn' hpc hok
   by_cases h4 : n < 1000000
   · by_cases h4' : 108000 ≤ n ∧ n < 140000
     · obtain ⟨pc, -, cl, -, h⟩ := band6 n h4'.2 h4'.1
       simp only [b6ok, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h
       rcases h with (h | h) | h
-      · exact glueB (by norm_num) (by norm_num) h.1 (rep_of_ok24 h.2)
-      · exact glueBI (by norm_num) (by norm_num) h.1 h.2 (inv1 3 le_rfl)
-      · exact glueBI (by norm_num) (by norm_num) h.1 h.2 (inv1 4 (by norm_num))
+      · exact glueB (by norm_num) h.1 (rep_of_ok24 h.2)
+      · exact glueBI h.1 h.2 (inv1 3 le_rfl)
+      · exact glueBI h.1 h.2 (inv1 4 (by norm_num))
     · obtain ⟨hn', hv, hu⟩ := split_n n 3 (by norm_num)
       have hok : ∃ pc < 9, okI (n / 10 ^ 3) (n % 10 ^ 3 % 10) pc = true ∨
           okIII (n / 10 ^ 3) (n % 10 ^ 3 % 10) pc = true := by
@@ -969,7 +941,7 @@ theorem main_pal (n : ℕ) (hn : 2 < n) :
         · exact fin6b _ (by omega) (n % 10 ^ 3 % 10) (by omega) (by omega)
       obtain ⟨pc, hpc, hok | hok⟩ := hok
       · exact shapeI le_rfl (by omega) hv hu hn' hpc hok
-      · exact shapeIII (by norm_num) (by omega) hv hu hn' hpc hok
+      · exact shapeIII (by norm_num) hv hu hn' hpc hok
   -- large numbers
   set D := Nat.log 10 n with hD
   have hD6 : 6 ≤ D := Nat.le_log_of_pow_le (by norm_num) (by norm_num; omega)
