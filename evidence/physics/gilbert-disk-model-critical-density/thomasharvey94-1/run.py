@@ -151,16 +151,50 @@ def entry_counts(k, m, d):
     return entry, orbit
 
 
-def verify_upper(k,m,d,lam,binsets):
+def forward_masks(entry,orbit,k,m,params,parts):
+    # Entry masks are in the destination-centred frame with (1,-2)
+    # the step from the source to the destination in lattice units.
+    N=6*m*m
+    y=mesh(k)[:,1]
+    t=2*mesh(k)[:,0]+y
+    rep=np.unique(orbit,return_index=True)[1]
+    a,b,minimum,cside,cparent,steep,c2=params
+    # Geometry stored in units of 1/(3*k). Parameters in units of 1/1000.
+    den=3*k
+    sbase=1000*den**2
+    assert 0<parts<=255 and 0<=minimum<=1000 and 0<steep<=12000
+    assert parts*(12000*12*sbase+1000*sbase)<2**62
+    result=np.empty_like(entry,dtype=np.uint16)
+    for start in range(0,len(rep),48):
+        R=slice(start,start+48)
+        counts=entry[R].sum(1)
+        center=[]
+        for count in counts:
+            delta=Q(int(count),N)-Q(65,100)
+            center.append(int((a+b*delta+c2*delta**2)*den**2))
+        cost=(1000*y+cside*np.abs(t))*den+cparent*t[rep[R],None]*t[None,:]
+        shift=np.array(center,dtype=np.int64)[:,None]
+        assert np.abs(cost-shift).max()<12*sbase
+        weights=np.clip(parts*(sbase*1000-steep*(cost-shift))//(sbase*1000),
+                        (parts*minimum+999)//1000, parts)
+        assert int(entry[R].max())*parts<=65535
+        result[R]=entry[R]*weights
+    return result
+
+def verify_upper(k,m,d,lam,binsets,params,parts=24,retain=Q(1,2)):
+
     assert 0<d and 4*d*d<3 and 0<lam and SQRT3LO**2<3<SQRT3HI**2
     assert PROB*MASS<2**63 and MASS*1024<2**63
     entry,orbit=entry_counts(k,m,d)
-    total=6*m*m
+    entry=forward_masks(entry,orbit,k,m,params,parts)
+    total=6*m*m*parts
     lo=lam*SQRT3LO*d*d/(2*total)
     hi=lam*SQRT3HI*d*d/(2*total)
     pop=entry.sum(1)
     members={int(t):occupancy(int(t)*lo)[0] for t in np.unique(pop)}
     q3=np.array([members[int(t)] for t in pop])
+    assert int(pop.min()) > 0
+    assert int(q3.max()) * retain.denominator >= retain.numerator * UNIT
     q3=q3[orbit]
     q=np.array([np.roll(q3,(j-3)*k*k) for j in (2,3,4)])
     # Finite error controls for the exact probability that t fixed cells are empty.
@@ -178,11 +212,14 @@ def verify_upper(k,m,d,lam,binsets):
     all_masks=[u for u in upsets(3) if 0<u<255]
     assert len(all_masks)==18
     bits=np.array([[(u>>i)&1 for i in range(8)] for u in all_masks],dtype=np.int64)
-    cards=bits.sum(axis=1)
+    a,b=retain.as_integer_ratio()
+    assert 0<a<b<=200 and b**3*MASS*10<2**63
+    weights=np.array([a**i.bit_count()*(b-a)**(3-i.bit_count()) for i in range(8)])
+    cards=bits@weights
     # Each coarse parent shape sees exactly m^2/k^2 identical-area atoms
     # in each coarse source triangle before the incoming disk is imposed.
     best=np.full((len(entry),len(cards)),-MASS*64,dtype=np.int64)
-    equal=(m//k)**2
+    equal=(m//k)**2*parts
     for bins in binsets:
         if isinstance(bins,int):bins=[bins]*3
         assert len(bins)==3
@@ -200,12 +237,12 @@ def verify_upper(k,m,d,lam,binsets):
             val=atoms(cdf,lev)
             # Three contractions round down by <1 each, with initial CDF
             # error <=2. Each atom uses <=8 moments, for error <=40.
-            score=8*(bits@(val-40))-cards*(int(cdf.flat[-1])+2)
-            comp=8*(-(1-bits)@(val+40))+(8-cards)*(int(cdf.flat[-1])-2)
+            score=b**3*(bits@(val-40))-cards*(int(cdf.flat[-1])+2)
+            comp=b**3*(-(1-bits)@(val+40))+(b**3-cards)*(int(cdf.flat[-1])-2)
             best[parent]=np.maximum(best[parent],np.maximum(score,comp))
         if int(best.min())>0:break
     loc=np.unravel_index(np.argmin(best),best.shape)
-    result=Q(int(best[loc]),8*MASS)
+    result=Q(int(best[loc]),b**3*MASS)
     print('intensity, spacing, mesh, extremal parent, weakest event:',lam,d,(k,m),loc[0],hex(all_masks[loc[1]]))
     print('lowest signed joint excess:',result,float(result),flush=True)
     return result
@@ -516,14 +553,86 @@ def verify_pi():
 
 
 
+from collections import defaultdict
+from functools import lru_cache
+from fractions import Fraction as Q
+
+def canonical(state):
+    ids={0:0,1:1}
+    return tuple(ids.setdefault(x,len(ids)) for x in state)
+
+@lru_cache(maxsize=None)
+def step(state,j,open_site):
+    boundary=list(state)
+    if not open_site:
+        boundary[j]=0
+    else:
+        neighbors={state[j]}
+        if j:
+            neighbors.add(state[j-1])
+        if j+1<len(state):
+            neighbors.add(state[j+1])
+        neighbors.discard(0)
+        tag=min(neighbors) if neighbors else max(state)+2
+        boundary=[tag if x in neighbors else x for x in boundary]
+        boundary[j]=tag
+    return canonical(boundary)
+
+def crossing(columns,rows,p):
+    a,b=p.as_integer_ratio()
+    dist={(1,)*rows:1}
+    for i in range(columns):
+        for j in range(rows):
+            more=defaultdict(int)
+            for state,n in dist.items():
+                for v,weight in ((True,a),(False,b-a)):
+                    nxt=step(state,j,v)
+                    if 1 in nxt:
+                        more[nxt]+=n*weight
+            dist=more
+    return Q(sum(dist.values()),b**(columns*rows))
+
+def brute(cols,rows,p):
+    a,b=p.as_integer_ratio()
+    total=0
+    for mask in range(1<<(cols*rows)):
+        pts={(i,j) for i in range(cols) for j in range(rows) if mask>>(i*rows+j)&1}
+        todo=[v for v in pts if v[0]==0]
+        visited=set(todo)
+        while todo:
+            i,j=todo.pop()
+            for dx,dy in ((1,0),(0,1),(-1,1),(-1,0),(0,-1),(1,-1)):
+                v=(i+dx,j+dy)
+                if v in pts and v not in visited:
+                    visited.add(v);todo.append(v)
+        if any(i==cols-1 for i,j in visited):
+            s=len(pts)
+            total+=a**s*(b-a)**(cols*rows-s)
+    return Q(total,b**(cols*rows))
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError("Run with assertions enabled.")
     verify_pi()
     assert verify(Q(823,1000),512,128,256,32,64,[0,13],finite_reach=True)
-    lower,upper=Q(83,100),Q(219,100)
+    lower,upper=Q(83,100),Q(21,10)
     assert verify(lower,768,224,1024,48,128,[0,7,14,24,39,60,90,126])
-    margin=verify_upper(78,390,Q(137,200),upper,
-                        [25,[42,180,42],[32,900,32],[120,160,120],[90,2000,90]])
-    assert margin>0
+
+    d=Q(137,200)
+    assert verify_upper(54,270,d,upper,
+                        [40,[42,140,42],[54,200,54],[70,500,70]],
+                        [859,1124,19,106,63,4113,160])>0
+
+    # A separate finite deployment has different intensity and retention.
+    keep=Q(37,50)
+    assert verify_upper(12,48,d,Q(21,5),[40],
+                        [866,1334,17,7,83,3704,274],retain=keep)>0
+    for p in (Q(1,2),keep):
+        for rows,cols in ((1,5),(2,4),(3,3)):
+            assert crossing(cols,rows,p)==brute(cols,rows,p)
+    for rows,lower_ppm in ((7,948558),(8,972913)):
+        chance=crossing(16,rows,keep)
+        assert lower_ppm<=chance*10**6<lower_ppm+1
+        print("16 columns, rows, certified lower bound in ppm:",rows,lower_ppm)
     print(json.dumps({'interval':[str(lower),str(upper)]}))
