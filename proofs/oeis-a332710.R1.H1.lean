@@ -3,14 +3,13 @@ import OMAReductions.R_oeis_a332710_R1
 -- Reused from the merged proof file proofs/oeis-a332710.lean of this repository (Apache 2.0), adapted to this step.
 
 /-!
-Proof that the minimum of row n of the menage triangle A332709 is its first entry T(n,3), and that
-T(n,3) is the Shevelev-Moses formula for A258664(n).
+Step H1: the value A258664(n) is attained in row n of the menage triangle A332709, at its first
+entry T(n,3), which is the Shevelev-Moses formula for A258664(n).
 
 The first sections (rook placements, inclusion-exclusion on a board whose forbidden cells form two
-paths, the two-path formula for a fixed image, reflection and monotonicity of the rows) are the lemma
-chain of the merged proof of oeis-a332709 in this repository, reused unchanged. The last section is
-new: the row minimum is the entry at k = 3, and the two-path formula at k = 3 is rewritten into the
-double sum that defines A258664.
+paths, the two-path formula for a fixed image) are the lemma chain of the merged proof of oeis-a332709
+in this repository, reused unchanged. The last section rewrites the two-path formula at k = 3 into
+the double sum that defines A258664.
 -/
 
 /-! # Completing a partial permutation
@@ -252,47 +251,6 @@ theorem eval_rec (n : ℕ) (f : ℕ → ℤ) : eval (n+2) f=eval (n+1) f+eval n 
 
 def pair (a b : ℕ) (f : ℕ → ℤ) : ℤ := eval a (fun i => eval b (fun j => f (i+j)))
 
-theorem pair_swap (a b : ℕ) (f : ℕ → ℤ) : pair a b f=pair b a f := by
-  unfold pair eval
-  rw [sum_comm]
-  simp only [Nat.add_comm]
-
-theorem pair_left (a b : ℕ) (f : ℕ → ℤ) :
-    pair (a+2) b f=pair (a+1) b f+pair a b (shift f) := by
-  unfold pair
-  rw [eval_rec]
-  congr 1
-  apply congrArg (eval a)
-  funext i
-  change eval b (fun j => f (i+1+j))=eval b (fun j => f (i+j+1))
-  simp [Nat.add_right_comm]
-
-theorem pair_right (a b : ℕ) (f : ℕ → ℤ) :
-    pair a (b+2) f=pair a (b+1) f+pair a b (shift f) := by
-  rw [pair_swap,pair_left,pair_swap (b+1),pair_swap b]
-
-theorem pair_zero (b : ℕ) (f : ℕ → ℤ) : pair 0 b f=eval b f := by simp [pair,eval_zero]
-theorem pair_one (b : ℕ) (f : ℕ → ℤ) : pair 1 b f=eval b f := by simp [pair,eval_one]
-
-theorem cassini (a d : ℕ) (f : ℕ → ℤ) :
-    pair (a+1) (a+d+1) f-pair a (a+d+2) f=
-      (-1:ℤ)^(a+1)*eval d (fun j => f (j+(a+1))) := by
-  induction a generalizing f with
-  | zero =>
-    simp [pair_one,pair_zero,eval_rec]
-    rfl
-  | succ a ih =>
-    have h := ih (shift f)
-    change pair (a+2) (a+1+d+1) f-pair (a+1) (a+1+d+2) f=_
-    rw [show a+1+d+1=a+d+2 by omega,show a+1+d+2=(a+d+1)+2 by omega,
-      pair_left,pair_right (a+1) (a+d+1) f]
-    have hs : (fun j => shift f (j+(a+1)))=(fun j => f (j+(a+1+1))) := by
-      funext j
-      simp [shift,Nat.add_assoc]
-    rw [hs] at h
-    rw [pow_succ]
-    linarith
-
 end
 end Conjectures.Rook.Path
 
@@ -347,15 +305,6 @@ theorem eval_formula (l : ℕ) (f : ℕ → ℤ) :
     rw [Finset.card_range] at e
     omega
   simp [delta,ite_mul,mem_range,hb]
-
-theorem odd_formula (d : ℕ) (f : ℕ → ℤ) :
-    eval (2*d+1) f=∑ j ∈ range (d+1), (Nat.choose (2*d+1-j) j:ℤ)*f j := by
-  rw [eval_formula]
-  symm
-  apply Finset.sum_subset (Finset.range_mono (by omega))
-  intro j hj h
-  have hi : d+1≤j := by simpa using h
-  simp [Nat.choose_eq_zero_of_lt (show 2*d+1-j<j by omega)]
 
 end
 end Conjectures.Rook.Path
@@ -708,20 +657,10 @@ theorem fiber_eval (p q : ℕ) (hp : 0<p) (hq : 0<q) :
   simpa using board_eval (2*p) (2*q) (rowAt p q hN) (colAt p q hN)
     (faithful le_rfl le_rfl hN) (neighbors le_rfl le_rfl hN)
 
-theorem odd_path_nonneg (d : ℕ) :
-    0≤eval (2*d+1) (signedFact (d+1)) := by
-  let p := d+1
-  have hN : 0<p+0 := by dsimp [p]; omega
-  have ha : 2*d+1≤2*p := by dsimp [p]; omega
-  have h := board_eval (2*d+1) 0 (rowAt p 0 hN) (colAt p 0 hN)
-    (faithful ha (show 0≤2*0 by decide) hN) (neighbors ha (show 0≤2*0 by decide) hN)
-  rw [pair_swap,pair_zero,Fintype.card_fin] at h
-  exact h ▸ Int.natCast_nonneg _
-
 end
 end Conjectures.Menage
 
-/-! # Adjacent differences and unimodality of the ménage rows -/
+/-! # One-based entries of the ménage rows -/
 
 namespace Conjectures.Menage
 open Conjectures.Rook.Path
@@ -736,110 +675,14 @@ theorem entry_eval (p q : ℕ) (hp : 0<p) (hq : 0<q) :
     (entry (p+q+1) (p+2):ℤ)=pair (2*p) (2*q) (signedFact (p+q)) :=
   fiber_eval _ _ hp hq
 
-theorem reflection {n k : ℕ} (hk : 3≤k) (hn : k≤n) :
-    entry n k=entry n (n+3-k) := by
-  let p := k-2
-  let q := n-k+1
-  have hp : 0<p := by dsimp [p]; omega
-  have hq : 0<q := by dsimp [q]; omega
-  have hl := entry_eval p q hp hq
-  have hr := entry_eval q p hq hp
-  have e₁ : p+q+1=n := by dsimp [p,q]; omega
-  have e₂ : p+2=k := by dsimp [p]; omega
-  have e₃ : q+2=n+3-k := by dsimp [q]; omega
-  rw [e₁,e₂,pair_swap] at hl
-  rw [Nat.add_comm q p,e₁,e₃] at hr
-  exact_mod_cast hl.trans hr.symm
-
-theorem transfer (a d : ℕ) (f : ℕ → ℤ) :
-    pair (a+2) (a+d+1) f-pair a (a+d+3) f=
-      (-1:ℤ)^(a+1)*eval d (fun j => f (j+(a+1))) := by
-  rw [pair_left,show a+d+3=(a+d+1)+2 by omega,pair_right a (a+d+1)]
-  linear_combination cassini a d f
-
-def auxiliary (d : ℕ) := eval (2*d+1) (signedFact (d+1))
-
-theorem difference_param (t d : ℕ) :
-    (entry (2*t+5+d) (t+4):ℤ)-entry (2*t+5+d) (t+3)=auxiliary d := by
-  let a := 2*t+2
-  let b := 2*d+1
-  let N := 2*t+4+d
-  have h := transfer a b (signedFact N)
-  have odd : (-1:ℤ)^(a+1) = -1 := by
-    change (-1:ℤ)^(2*t+2+1)=_
-    rw [pow_succ,pow_add,pow_mul]
-    norm_num
-  have shiftEq (j : ℕ) : signedFact N (j+(a+1))= -signedFact (d+1) j := by
-    simp only [signedFact,pow_add,odd]
-    rw [show N-(j+(a+1))=d+1-j by dsimp [N,a]; omega]
-    ring
-  rw [odd] at h
-  simp only [shiftEq,eval,Finset.sum_neg_distrib,neg_mul,one_mul,neg_neg] at h
-  have h₁ := entry_eval (t+2) (t+2+d) (by omega) (by omega)
-  have h₂ := entry_eval (t+1) (t+3+d) (by omega) (by omega)
-  rw [show (t+2)+(t+2+d)=N by dsimp [N]; omega,
-    show 2*(t+2)=a+2 by dsimp [a]; omega,
-    show 2*(t+2+d)=a+b+1 by dsimp [a,b]; omega] at h₁
-  rw [show (t+1)+(t+3+d)=N by dsimp [N]; omega,
-    show 2*(t+1)=a by dsimp [a]; omega,
-    show 2*(t+3+d)=a+b+3 by dsimp [a,b]; omega] at h₂
-  rw [show N+1=2*t+5+d by dsimp [N]; omega] at h₁ h₂
-  rw [h₁,h₂]
-  exact h
-
-theorem difference {n k : ℕ} (hk : 4≤k) (hn : 2*k-3≤n) :
-    (entry n k:ℤ)-entry n (k-1)=auxiliary (n-(2*k-3)) := by
-  have h := difference_param (k-4) (n-(2*k-3))
-  rw [show 2*(k-4)+5+(n-(2*k-3))=n by omega,
-    show k-4+4=k by omega,show k-4+3=k-1 by omega] at h
-  exact h
-
-theorem increasing {n i : ℕ} (hi : 3 ≤ i) (h : i < (n+3)/2) :
-    entry n i ≤ entry n (i+1) := by
-  have e := difference (k := i+1) (by omega) (n := n) (by omega)
-  have hpos := odd_path_nonneg (n-(2*(i+1)-3))
-  change 0 ≤ auxiliary _ at hpos
-  simp only [Nat.add_sub_cancel] at e
-  omega
-
-theorem unimodal (n : ℕ) (hn : 3 ≤ n) :
-    ∃ p : ℕ, 3 ≤ p ∧ p ≤ n ∧ (∀ i : ℕ, 3 ≤ i → i < p → entry n i ≤ entry n (i+1)) ∧
-      (∀ i : ℕ, p ≤ i → i < n → entry n (i+1) ≤ entry n i) := by
-  refine ⟨(n+3)/2,by omega,by omega,fun _ => increasing,?_⟩
-  intro i hi hin
-  have h₁ := reflection (k := i+1) (n := n) (by omega) (by omega)
-  have h₂ := reflection (k := i) (n := n) (by omega) (by omega)
-  by_cases he : n+3-(i+1) = i
-  · rw [h₁,he]
-  · rw [h₁,h₂]
-    have h := increasing (n := n) (i := n+3-(i+1)) (by omega) (by omega)
-    rwa [show n+3-(i+1)+1 = n+3-i by omega] at h
-
 end
 end Conjectures.Menage
 
-/-! # The minimum of a row is its first entry, and the first entry is A258664 -/
+/-! # The first entry of a row is A258664 -/
 
 namespace Conjectures.Menage
 open Finset Conjectures.Rook.Path
 noncomputable section
-
-theorem three_le_entry {n : ℕ} : ∀ k : ℕ, 3 ≤ k → k ≤ n → entry n 3 ≤ entry n k := by
-  have up : ∀ d : ℕ, 3 + d ≤ (n + 3) / 2 → entry n 3 ≤ entry n (3 + d) := by
-    intro d
-    induction d with
-    | zero => intro _; exact le_rfl
-    | succ d ih =>
-      intro h
-      have h1 := increasing (n := n) (i := 3 + d) (by omega) (by omega)
-      exact (ih (by omega)).trans h1
-  intro k hk hn
-  by_cases h : k ≤ (n + 3) / 2
-  · have := up (k - 3) (by omega)
-    rwa [show 3 + (k - 3) = k by omega] at this
-  · rw [reflection hk hn]
-    have := up (n + 3 - k - 3) (by omega)
-    rwa [show 3 + (n + 3 - k - 3) = n + 3 - k by omega] at this
 
 theorem inner_sum (m k : ℕ) (hk : k < m + 3) (g : ℕ → ℤ) :
     ∑ j ∈ Finset.Icc (k + 2 - (m + 3)) (min k 1), g j
@@ -915,15 +758,9 @@ end
 end Conjectures.Menage
 
 open Conjectures.Menage in
-theorem OMA.a332710_full : type_of% @OMA.S_oeis_a332710.main := by
+theorem OMA.solution : OMA.R_oeis_a332710_R1.H1 := by
   intro n hn
   have he (n k : ℕ) : OMA.S_oeis_a332710.T n k = entry n k := by
     cases n <;> cases k <;> rfl
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
-  constructor
-  · exact ⟨3, le_rfl, by omega, by rw [he, entry_three]⟩
-  · rintro v ⟨k, hk, hkn, rfl⟩
-    rw [← entry_three, he]
-    exact_mod_cast three_le_entry k hk hkn
-
-theorem OMA.solution : OMA.R_oeis_a332710_R1.H1 := fun n hn => (OMA.a332710_full n hn).1
+  exact ⟨3, le_rfl, by omega, by rw [he, entry_three]⟩

@@ -1703,12 +1703,6 @@ private lemma factorial_le_twenty_mul_menage {k : ℕ} (hk : 5 ≤ k) :
       275 * (u : ℤ) ^ 3 + 35 * (u : ℤ) ^ 4 + (u : ℤ) ^ 5) := by positivity
   linarith
 
-private lemma menage_le_factorial (k : ℕ) : menage k ≤ k.factorial := by
-  unfold menage T
-  calc ((Finset.univ : Finset (Equiv.Perm (Fin k))).filter _).card
-      ≤ (Finset.univ : Finset (Equiv.Perm (Fin k))).card := Finset.card_filter_le _ _
-    _ = k.factorial := by simp [Fintype.card_perm]
-
 private lemma menage_small :
     menage 2 = 0 ∧ menage 3 = 1 ∧ menage 4 = 2 ∧ menage 5 = 13 ∧ menage 6 = 80 := by
   have hR2 : R 2 = 1 + 4 * X + 2 * X ^ 2 := by simp [R]; ring
@@ -1751,209 +1745,7 @@ private lemma menage_pos {k : ℕ} (hk : 3 ≤ k) : 0 < menage k := by
     · rw [menage_small.2.1]; decide
     · rw [menage_small.2.2.1]; decide
 
-/-! ## Step 6: Geometric-drop upper bound on `F d₁ m₁ - menage n` and comparison -/
-
-private lemma geom_sum_le (g : ℕ → ℕ) (h : ℕ) (hstep : ∀ j, 1 ≤ j → j < h → 2 * g (j + 1) ≤ g j) :
-    ∑ j ∈ Finset.Icc 1 h, g j ≤ 2 * g 1 := by
-  have haux : ∀ k : ℕ, ∀ s : ℕ, (∀ j, s ≤ j → j < s + k → 2 * g (j + 1) ≤ g j) →
-      ∑ j ∈ Finset.Icc s (s + k), g j ≤ 2 * g s := by
-    intro k
-    induction k with
-    | zero => intro s _; simp; omega
-    | succ k ih =>
-      intro s hs
-      have hI : Finset.Icc s (s + (k + 1)) = insert s (Finset.Icc (s + 1) ((s + 1) + k)) := by
-        ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
-      have hnot : s ∉ Finset.Icc (s + 1) ((s + 1) + k) := by simp only [Finset.mem_Icc]; omega
-      rw [hI, Finset.sum_insert hnot]
-      have hsub := ih (s + 1) (fun j hj1 hj2 => hs j (by omega) (by omega))
-      have h1 := hs s le_rfl (by omega)
-      omega
-  cases h with
-  | zero => simp
-  | succ h' =>
-    rw [show h' + 1 = 1 + h' by omega]
-    exact haux h' 1 (fun j h1 h2 => hstep j h1 (by omega))
-
-private lemma extra_upper_bound {d m : ℕ} (hd : 2 ≤ d) (hm : 2 ≤ m) :
-    2 * (F d m : ℤ) - 2 * (menage (d * m) : ℤ) ≤ 4 * (d : ℤ) * (((d - 2) * m).factorial : ℤ) := by
-  have heq := two_mul_F_eq (by omega : 1 ≤ d) hm
-  have hdiff : 2 * (F d m : ℤ) - 2 * (menage (d * m) : ℤ) =
-      ∑ j ∈ Finset.Ioo 0 d, (d.choose j : ℤ) *
-        (if 2 * j = d then 2 else (menage (m * (max j (d - j) - min j (d - j))) : ℤ)) := by
-    linarith
-  rw [hdiff]
-  -- Bound each term by `2 * C(d, j) * ((d - 2 * min j (d - j)) * m)!`? Even simpler:
-  -- Split `Ioo 0 d` into `1 ≤ j ≤ d / 2` and `d / 2 < j < d` (paired by `j ↦ d - j`)
-  let term : ℕ → ℕ := fun j => d.choose j * ((d - 2 * j) * m).factorial
-  have hle_sum :
-      ∑ j ∈ Finset.Ioo 0 d, (d.choose j : ℤ) *
-        (if 2 * j = d then 2 else (menage (m * (max j (d - j) - min j (d - j))) : ℤ)) ≤
-      2 * ((∑ j ∈ Finset.Icc 1 (d / 2), term j : ℕ) : ℤ) := by
-    have hsplit : Finset.Ioo 0 d = Finset.Icc 1 (d / 2) ∪ Finset.Ioo (d / 2) d := by
-      ext j; simp only [Finset.mem_Ioo, Finset.mem_union, Finset.mem_Icc]; omega
-    have hdisj : Disjoint (Finset.Icc 1 (d / 2)) (Finset.Ioo (d / 2) d) := by
-      rw [Finset.disjoint_left]; intro j h1 h2
-      rw [Finset.mem_Icc] at h1; rw [Finset.mem_Ioo] at h2; omega
-    rw [hsplit, Finset.sum_union hdisj, Nat.cast_sum, two_mul]
-    have hpart1 :
-        ∑ j ∈ Finset.Icc 1 (d / 2), (d.choose j : ℤ) *
-          (if 2 * j = d then 2 else (menage (m * (max j (d - j) - min j (d - j))) : ℤ)) ≤
-        (∑ j ∈ Finset.Icc 1 (d / 2), (term j : ℤ)) +
-          if Even d then (term (d / 2) : ℤ) else 0 := by
-      -- If `2 * j = d`, term is `C(d, d/2) * 2 = 2 * term (d/2)` since `(d - 2*(d/2))*m = 0, 0! = 1`
-      by_cases hev : Even d
-      · rw [if_pos hev]
-        have hmid_mem : d / 2 ∈ Finset.Icc 1 (d / 2) := Finset.mem_Icc.mpr ⟨by omega, le_rfl⟩
-        have h1 := Finset.sum_le_sum (s := Finset.Icc 1 (d / 2))
-          (f := fun j => (d.choose j : ℤ) *
-            (if 2 * j = d then 2 else (menage (m * (max j (d - j) - min j (d - j))) : ℤ)))
-          (g := fun j => (term j : ℤ) + if j = d / 2 then (term (d / 2) : ℤ) else 0)
-        have hpt : ∀ j ∈ Finset.Icc 1 (d / 2),
-            (d.choose j : ℤ) *
-              (if 2 * j = d then 2 else (menage (m * (max j (d - j) - min j (d - j))) : ℤ)) ≤
-            (term j : ℤ) + if j = d / 2 then (term (d / 2) : ℤ) else 0 := by
-          intro j hj
-          rw [Finset.mem_Icc] at hj
-          by_cases h2j : 2 * j = d
-          · have hjeq : j = d / 2 := by omega
-            rw [if_pos h2j, if_pos hjeq]
-            dsimp only [term]
-            rw [hjeq, show d - 2 * (d / 2) = 0 by omega, zero_mul, Nat.factorial_zero, mul_one]
-            push_cast; linarith
-          · have hjne : j ≠ d / 2 := by
-              rcases hev with ⟨t, rfl⟩; omega
-            rw [if_neg h2j, if_neg hjne, add_zero]
-            have hrem : m * (max j (d - j) - min j (d - j)) = (d - 2 * j) * m := by
-              have : max j (d - j) - min j (d - j) = d - 2 * j := by omega
-              rw [this, mul_comm]
-            rw [hrem]
-            dsimp only [term]
-            push_cast
-            exact mul_le_mul_of_nonneg_left (by exact_mod_cast menage_le_factorial _) (Nat.cast_nonneg _)
-        calc _ ≤ ∑ j ∈ Finset.Icc 1 (d / 2), ((term j : ℤ) + if j = d / 2 then (term (d / 2) : ℤ) else 0) :=
-              h1 hpt
-          _ = (∑ j ∈ Finset.Icc 1 (d / 2), (term j : ℤ)) + (term (d / 2) : ℤ) := by
-              rw [Finset.sum_add_distrib, Finset.sum_ite_eq', if_pos hmid_mem]
-      · rw [if_neg hev, add_zero]
-        refine Finset.sum_le_sum fun j hj => ?_
-        rw [Finset.mem_Icc] at hj
-        have h2j : 2 * j ≠ d := fun h => hev ⟨j, by omega⟩
-        rw [if_neg h2j]
-        have hrem : m * (max j (d - j) - min j (d - j)) = (d - 2 * j) * m := by
-          have : max j (d - j) - min j (d - j) = d - 2 * j := by omega
-          rw [this, mul_comm]
-        rw [hrem]
-        dsimp only [term]; push_cast
-        exact mul_le_mul_of_nonneg_left (by exact_mod_cast menage_le_factorial _) (Nat.cast_nonneg _)
-    have hpart2 :
-        ∑ j ∈ Finset.Ioo (d / 2) d, (d.choose j : ℤ) *
-          (if 2 * j = d then 2 else (menage (m * (max j (d - j) - min j (d - j))) : ℤ)) ≤
-        (∑ j ∈ Finset.Icc 1 (d / 2), (term j : ℤ)) -
-          if Even d then (term (d / 2) : ℤ) else 0 := by
-      -- Map `j ↦ d - j` from `Ioo (d / 2) d` to `Icc 1 ((d - 1) / 2)`
-      have hbij :
-          ∑ j ∈ Finset.Ioo (d / 2) d, (d.choose j : ℤ) *
-            (if 2 * j = d then 2 else (menage (m * (max j (d - j) - min j (d - j))) : ℤ)) ≤
-          ∑ i ∈ Finset.Icc 1 ((d - 1) / 2), (term i : ℤ) := by
-        have hsum_eq :
-            ∑ j ∈ Finset.Ioo (d / 2) d, (d.choose j : ℤ) *
-              (if 2 * j = d then 2 else (menage (m * (max j (d - j) - min j (d - j))) : ℤ)) =
-            ∑ i ∈ Finset.Icc 1 ((d - 1) / 2), (d.choose i : ℤ) * (menage ((d - 2 * i) * m) : ℤ) := by
-          refine Finset.sum_bij (fun j _ => d - j) ?_ ?_ ?_ ?_
-          · intro j hj; rw [Finset.mem_Ioo] at hj; rw [Finset.mem_Icc]; omega
-          · intro j₁ h₁ j₂ h₂ heq
-            rw [Finset.mem_Ioo] at h₁ h₂; omega
-          · intro i hi; rw [Finset.mem_Icc] at hi
-            refine ⟨d - i, Finset.mem_Ioo.mpr (by omega), by omega⟩
-          · intro j hj; rw [Finset.mem_Ioo] at hj
-            have h2j : 2 * j ≠ d := by omega
-            rw [if_neg h2j, Nat.choose_symm (by omega)]
-            congr 2
-            have : max j (d - j) - min j (d - j) = d - 2 * (d - j) := by omega
-            rw [this, mul_comm]
-        rw [hsum_eq]
-        refine Finset.sum_le_sum fun i _ => ?_
-        dsimp only [term]; push_cast
-        exact mul_le_mul_of_nonneg_left (by exact_mod_cast menage_le_factorial _) (Nat.cast_nonneg _)
-      by_cases hev : Even d
-      · rw [if_pos hev]
-        have hI : Finset.Icc 1 (d / 2) = insert (d / 2) (Finset.Icc 1 ((d - 1) / 2)) := by
-          rcases hev with ⟨t, rfl⟩
-          ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
-        have hnot : d / 2 ∉ Finset.Icc 1 ((d - 1) / 2) := by
-          rcases hev with ⟨t, rfl⟩; simp only [Finset.mem_Icc]; omega
-        rw [hI, Finset.sum_insert hnot]; linarith
-      · rw [if_neg hev, sub_zero]
-        have heq_div : (d - 1) / 2 = d / 2 := by
-          have hodd : d % 2 = 1 := by
-            rcases Nat.even_or_odd d with h | ⟨t, rfl⟩
-            · exact absurd h hev
-            · omega
-          omega
-        rwa [heq_div] at hbij
-    linarith
-  -- Now prove `∑ j ∈ Icc 1 (d / 2), term j ≤ 2 * term 1` via `geom_sum_le`
-  have hgeom : ∑ j ∈ Finset.Icc 1 (d / 2), term j ≤ 2 * term 1 := by
-    refine geom_sum_le term (d / 2) fun j hj1 hjl => ?_
-    dsimp only [term]
-    set s := d - 2 * j
-    have hs : 2 ≤ s := by omega
-    -- Multiply by `(j + 1)`
-    suffices hmul : (j + 1) * (2 * (d.choose (j + 1) * ((d - 2 * (j + 1)) * m).factorial)) ≤
-        (j + 1) * (d.choose j * ((d - 2 * j) * m).factorial) from
-      Nat.le_of_mul_le_mul_left hmul (by omega)
-    have hch : (j + 1) * d.choose (j + 1) = (d - j) * d.choose j := by
-      have := Nat.choose_succ_right_eq d j; linarith
-    have hfac_drop : 12 * s * ((d - 2 * (j + 1)) * m).factorial ≤ ((d - 2 * j) * m).factorial := by
-      have hbig : (d - 2 * (j + 1)) * m + 4 ≤ (d - 2 * j) * m := by
-        have : (d - 2 * j) * m = (d - 2 * (j + 1)) * m + 2 * m := by
-          rw [← add_mul]; congr 1; omega
-        omega
-      set a := (d - 2 * j) * m
-      have ha4 : 4 ≤ a := by nlinarith
-      have h4 : a * (a - 1) * (a - 2) * (a - 3) * (a - 4).factorial = a.factorial := by
-        calc a * (a - 1) * (a - 2) * (a - 3) * (a - 4).factorial
-            = ((a - 4) + 4) * ((a - 4) + 3) * ((a - 4) + 2) * ((a - 4) + 1) * (a - 4).factorial := by
-                rw [show (a - 4) + 4 = a by omega, show (a - 4) + 3 = a - 1 by omega,
-                    show (a - 4) + 2 = a - 2 by omega, show (a - 4) + 1 = a - 3 by omega]
-          _ = ((a - 4) + 4).factorial := by
-                rw [Nat.factorial_succ, Nat.factorial_succ, Nat.factorial_succ, Nat.factorial_succ]; ring
-          _ = a.factorial := by congr 1; omega
-      have hfac_le : ((d - 2 * (j + 1)) * m).factorial ≤ (a - 4).factorial :=
-        Nat.factorial_le (by omega)
-      have h12 : 12 * s ≤ a * (a - 1) * (a - 2) * (a - 3) := by
-        have has : 2 * s ≤ a := by dsimp [a, s]; nlinarith
-        have h3 : 6 ≤ (a - 1) * (a - 2) * (a - 3) := by
-          have ha1 : 3 ≤ a - 1 := by omega
-          have ha2 : 2 ≤ a - 2 := by omega
-          have ha3 : 1 ≤ a - 3 := by omega
-          exact Nat.mul_le_mul (Nat.mul_le_mul ha1 ha2) ha3
-        nlinarith
-      calc 12 * s * ((d - 2 * (j + 1)) * m).factorial
-          ≤ (a * (a - 1) * (a - 2) * (a - 3)) * (a - 4).factorial := Nat.mul_le_mul h12 hfac_le
-        _ = a.factorial := h4
-    have hdj : 2 * (d - j) ≤ (j + 1) * (12 * s) := by
-      have : d - j = s + j := by omega
-      nlinarith
-    calc (j + 1) * (2 * (d.choose (j + 1) * ((d - 2 * (j + 1)) * m).factorial))
-        = (2 * ((j + 1) * d.choose (j + 1))) * ((d - 2 * (j + 1)) * m).factorial := by ring
-      _ = (2 * (d - j)) * d.choose j * ((d - 2 * (j + 1)) * m).factorial := by rw [hch]; ring
-      _ ≤ ((j + 1) * (12 * s)) * d.choose j * ((d - 2 * (j + 1)) * m).factorial :=
-          Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ hdj)
-      _ = (j + 1) * d.choose j * (12 * s * ((d - 2 * (j + 1)) * m).factorial) := by ring
-      _ ≤ (j + 1) * d.choose j * ((d - 2 * j) * m).factorial := Nat.mul_le_mul_left _ hfac_drop
-      _ = (j + 1) * (d.choose j * ((d - 2 * j) * m).factorial) := by ring
-  have hterm1 : term 1 = d * ((d - 2) * m).factorial := by simp [term]
-  have hgeom_z : ((∑ j ∈ Finset.Icc 1 (d / 2), term j : ℕ) : ℤ) ≤
-      2 * (d : ℤ) * (((d - 2) * m).factorial : ℤ) := by
-    have : ∑ j ∈ Finset.Icc 1 (d / 2), term j ≤ 2 * (d * ((d - 2) * m).factorial) := by
-      rwa [hterm1] at hgeom
-    have hcast : ((∑ j ∈ Finset.Icc 1 (d / 2), term j : ℕ) : ℤ) ≤
-        ((2 * (d * ((d - 2) * m).factorial) : ℕ) : ℤ) := by exact_mod_cast this
-    simp only [Nat.cast_mul, Nat.cast_ofNat] at hcast
-    linarith
-  linarith
+/-! ## Step 6: Lower bounds on `F d m - menage (d * m)` -/
 
 private lemma extra_lower_bound {d m : ℕ} (hd : 3 ≤ d) (hm : 2 ≤ m) :
     2 * (d : ℤ) * (menage ((d - 2) * m) : ℤ) ≤ 2 * (F d m : ℤ) - 2 * (menage (d * m) : ℤ) := by
@@ -2012,312 +1804,67 @@ private lemma F_gt_menage_of_even_d {d m : ℕ} (hd : 2 ≤ d) (hev : Even d) (h
     Finset.sum_pos' (fun j hj => hnonneg j hj) ⟨d / 2, hmem, hpos⟩
   linarith
 
-private lemma F_lt_F_of_divisors {n d₁ d₂ : ℕ} (hn6 : n ≠ 6)
-    (hp_eq : d₂ = n / n.minFac) (hcomp : 2 ≤ n ∧ ¬ n.Prime)
-    (hd₁_dvd : d₁ ∣ n) (hd₁_ge : 2 ≤ d₁) (hd₁_lt : d₁ < d₂) :
-    F d₁ (n / d₁) < F d₂ (n / d₂) := by
-  set p := n.minFac
-  have hp_prime : p.Prime := Nat.minFac_prime (by omega)
-  have hp_ge2 : 2 ≤ p := hp_prime.two_le
-  have hp_dvd : p ∣ n := Nat.minFac_dvd n
-  have hpd₂ : d₂ * p = n := by rw [hp_eq, mul_comm]; exact Nat.mul_div_cancel' hp_dvd
-  have hnd₂ : n / d₂ = p :=
-    Nat.div_eq_of_eq_mul_right (by omega) hpd₂.symm
-  rw [hnd₂]
-  set m₁ := n / d₁
-  have hd₁m₁ : d₁ * m₁ = n := Nat.mul_div_cancel' hd₁_dvd
-  have hm₁_gt_p : p < m₁ := by nlinarith
-  have hm₁_ge2 : 2 ≤ m₁ := by omega
-  have hd₂_ge3 : 3 ≤ d₂ := by omega
-  have hp2_le : p ^ 2 ≤ n := by
-    have h1 := Nat.minFac_sq_le_self (by omega) hcomp.2
-    simpa only [sq] using h1
-  by_cases hbig : 2 * p + 7 ≤ n
-  · -- Universal factorial dominance: `n - 2 * p ≥ 7`
-    have hrem_ge7 : 7 ≤ (d₂ - 2) * p := by
-      have : (d₂ - 2) * p = n - 2 * p := by
-        rw [Nat.sub_mul, hpd₂]
-      omega
-    have hrem_le : (d₁ - 2) * m₁ + 2 ≤ (d₂ - 2) * p := by
-      have h1 : (d₁ - 2) * m₁ = n - 2 * m₁ := by rw [Nat.sub_mul, hd₁m₁]
-      have h2 : (d₂ - 2) * p = n - 2 * p := by rw [Nat.sub_mul, hpd₂]
-      omega
-    have hup := extra_upper_bound hd₁_ge hm₁_ge2
-    have hlo := extra_lower_bound hd₂_ge3 hp_ge2
-    rw [hd₁m₁] at hup
-    rw [hpd₂] at hlo
-    have hmen := factorial_le_twenty_mul_menage (k := (d₂ - 2) * p) (by omega)
-    have hfac_gap : 42 * ((d₁ - 2) * m₁).factorial ≤ ((d₂ - 2) * p).factorial := by
-      set k := (d₂ - 2) * p
-      have hk7 : 7 ≤ k := hrem_ge7
-      have hstep : k.factorial = k * (k - 1) * (k - 2).factorial := by
-        calc k.factorial = ((k - 2) + 2).factorial := by congr 1; omega
-          _ = ((k - 2) + 2) * ((k - 2) + 1) * (k - 2).factorial := by
-              rw [Nat.factorial_succ, Nat.factorial_succ]; ring
-          _ = k * (k - 1) * (k - 2).factorial := by
-              rw [show (k - 2) + 2 = k by omega, show (k - 2) + 1 = k - 1 by omega]
-      have h42 : 42 ≤ k * (k - 1) := by
-        have hk1 : 6 ≤ k - 1 := by omega
-        exact Nat.mul_le_mul hk7 hk1
-      have hle2 : ((d₁ - 2) * m₁).factorial ≤ (k - 2).factorial := Nat.factorial_le (by omega)
-      calc 42 * ((d₁ - 2) * m₁).factorial
-          ≤ (k * (k - 1)) * (k - 2).factorial := Nat.mul_le_mul h42 hle2
-        _ = k.factorial := hstep.symm
-    have hstrict : 80 * (d₁ : ℤ) * (((d₁ - 2) * m₁).factorial : ℤ) <
-        2 * (d₂ : ℤ) * (((d₂ - 2) * p).factorial : ℤ) := by
-      have hnat : 80 * d₁ * ((d₁ - 2) * m₁).factorial < 2 * d₂ * ((d₂ - 2) * p).factorial := by
-        have hpos : 0 < ((d₁ - 2) * m₁).factorial := Nat.factorial_pos _
-        calc 80 * d₁ * ((d₁ - 2) * m₁).factorial
-            < 84 * d₂ * ((d₁ - 2) * m₁).factorial := by nlinarith
-          _ = 2 * d₂ * (42 * ((d₁ - 2) * m₁).factorial) := by ring
-          _ ≤ 2 * d₂ * ((d₂ - 2) * p).factorial := Nat.mul_le_mul_left _ hfac_gap
-      exact_mod_cast hnat
-    have hmen_z : (((d₂ - 2) * p).factorial : ℤ) ≤ 20 * (menage ((d₂ - 2) * p) : ℤ) := by
-      exact_mod_cast hmen
-    have h20 : 20 * (2 * (F d₁ m₁ : ℤ) - 2 * (menage n : ℤ)) <
-        20 * (2 * (F d₂ p : ℤ) - 2 * (menage n : ℤ)) := by
-      have h1 : 20 * (2 * (F d₁ m₁ : ℤ) - 2 * (menage n : ℤ)) ≤
-          80 * (d₁ : ℤ) * (((d₁ - 2) * m₁).factorial : ℤ) := by linarith
-      have h2 : 2 * (d₂ : ℤ) * (((d₂ - 2) * p).factorial : ℤ) ≤
-          20 * (2 * (d₂ : ℤ) * (menage ((d₂ - 2) * p) : ℤ)) := by nlinarith
-      linarith
-    omega
-  · -- Small cases: `p^2 ≤ n < 2 * p + 7` forces `p ≤ 3`, so `n ∈ {8, 10}`
-    have hp_le3 : p ≤ 3 := by nlinarith
-    have hcases : (n = 8 ∧ d₁ = 2 ∧ d₂ = 4 ∧ p = 2 ∧ m₁ = 4) ∨
-        (n = 10 ∧ d₁ = 2 ∧ d₂ = 5 ∧ p = 2 ∧ m₁ = 5) := by
-      interval_cases hp_val : p
-      · have hn_lt : n < 11 := by omega
-        have hn_even : 2 ∣ n := hp_dvd
-        have hne : n ≠ 2 ∧ n ≠ 4 ∧ n ≠ 6 := by
-          refine ⟨by omega, ?_, hn6⟩
-          intro h4; rw [h4] at hpd₂; omega
-        have hn810 : n = 8 ∨ n = 10 := by omega
-        rcases hn810 with rfl | rfl
-        · left
-          have hd2 : d₂ = 4 := by omega
-          have hd1 : d₁ = 2 := by
-            have : d₁ < 4 := by omega
-            interval_cases d₁
-            · rfl
-            · norm_num at hd₁_dvd
-          have hm4 : m₁ = 4 := by rw [hd1] at hd₁m₁; omega
-          exact ⟨rfl, hd1, hd2, rfl, hm4⟩
-        · right
-          have hd2 : d₂ = 5 := by omega
-          have hd1 : d₁ = 2 := by
-            have : d₁ < 5 := by omega
-            interval_cases d₁
-            · rfl
-            · norm_num at hd₁_dvd
-            · norm_num at hd₁_dvd
-          have hm5 : m₁ = 5 := by rw [hd1] at hd₁m₁; omega
-          exact ⟨rfl, hd1, hd2, rfl, hm5⟩
-      · have hn_lt : n < 13 := by omega
-        have hn9 : n = 9 := by
-          have h3 : 3 ∣ n := hp_dvd
-          have hnot2 : ¬ 2 ∣ n := by
-            intro h2
-            have hle := Nat.minFac_le_of_dvd (by decide) h2
-            omega
-          omega
-        rw [hn9] at hpd₂ hd₁_dvd
-        have hd2 : d₂ = 3 := by omega
-        have hd1 : d₁ = 2 := by omega
-        rw [hd1] at hd₁_dvd; norm_num at hd₁_dvd
-    rcases hcases with ⟨rfl, rfl, rfl, hp2, hm4⟩ | ⟨rfl, rfl, rfl, hp2, hm5⟩
-    · -- `n = 8`: `F 2 4 = menage 8 + 2`, `F 4 2 = menage 8 + 14`
-      rw [hp2, hm4]
-      have h1 := two_mul_F_eq (d := 2) (m := 4) (by decide) (by decide)
-      have h2 := two_mul_F_eq (d := 4) (m := 2) (by decide) (by decide)
-      have hI2 : Finset.Ioo 0 2 = {1} := by decide
-      have hI4 : Finset.Ioo 0 4 = {1, 2, 3} := by decide
-      rw [hI2, Finset.sum_singleton] at h1
-      rw [hI4, Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton] at h2
-      have hm4eq : menage 4 = 2 := menage_small.2.2.1
-      have h1' : 2 * (F 2 4 : ℤ) = 2 * (menage 8 : ℤ) + 4 := by
-        rw [show (2 : ℕ).choose 1 = 2 by decide, show (2 * 4 : ℕ) = 8 by decide, if_pos (by decide)] at h1
-        omega
-      have h2' : 2 * (F 4 2 : ℤ) = 2 * (menage 8 : ℤ) + 28 := by
-        have hc1 : (4 : ℕ).choose 1 = 4 := by decide
-        have hc2 : (4 : ℕ).choose 2 = 6 := by decide
-        have hc3 : (4 : ℕ).choose 3 = 4 := by decide
-        have hi1 : (if (2 * 1 : ℕ) = 4 then (2 : ℤ) else (menage (2 * (max 1 (4 - 1) - min 1 (4 - 1))) : ℤ)) = 2 := by
-          rw [if_neg (by decide), show 2 * (max 1 (4 - 1) - min 1 (4 - 1)) = 4 by decide, hm4eq]; rfl
-        have hi2 : (if (2 * 2 : ℕ) = 4 then (2 : ℤ) else (menage (2 * (max 2 (4 - 2) - min 2 (4 - 2))) : ℤ)) = 2 := by
-          rw [if_pos (by decide)]
-        have hi3 : (if (2 * 3 : ℕ) = 4 then (2 : ℤ) else (menage (2 * (max 3 (4 - 3) - min 3 (4 - 3))) : ℤ)) = 2 := by
-          rw [if_neg (by decide), show 2 * (max 3 (4 - 3) - min 3 (4 - 3)) = 4 by decide, hm4eq]; rfl
-        rw [hc1, hc2, hc3, hi1, hi2, hi3, show (4 * 2 : ℕ) = 8 by decide] at h2
-        omega
-      omega
-    · -- `n = 10`: `F 2 5 = menage 10 + 2`, `F 5 2 ≥ menage 10 + 5 * menage 6`
-      rw [hp2, hm5]
-      have h1 := two_mul_F_eq (d := 2) (m := 5) (by decide) (by decide)
-      have h2 := extra_lower_bound (d := 5) (m := 2) (by decide) (by decide)
-      have hI2 : Finset.Ioo 0 2 = {1} := by decide
-      rw [hI2, Finset.sum_singleton] at h1
-      have hm6eq : menage 6 = 80 := menage_small.2.2.2.2
-      have h1' : 2 * (F 2 5 : ℤ) = 2 * (menage 10 : ℤ) + 4 := by
-        rw [show (2 : ℕ).choose 1 = 2 by decide, show (2 * 5 : ℕ) = 10 by decide, if_pos (by decide)] at h1
-        omega
-      have h2' : 800 ≤ 2 * (F 5 2 : ℤ) - 2 * (menage 10 : ℤ) := by
-        rw [show (5 - 2) * 2 = 6 by decide, show (5 * 2 : ℕ) = 10 by decide, hm6eq] at h2
-        omega
-      omega
-
-/-! ## Step 7: Proof of `main` -/
+/-! ## Step 7: A composite `n` has `a n ≠ menage n` -/
 
 private theorem main_proof :
-    (∀ n : ℕ, 2 ≤ n → (a n = menage n ↔ n.Prime)) ∧
-      (∀ n : ℕ, 2 ≤ n → n ≠ 6 → a n = T n (n / n.minFac)) := by
+    ∀ n : ℕ, 2 ≤ n → a n = menage n → n.Prime := by
   have ha_ge : ∀ n k : ℕ, 1 ≤ k → k < n → T n k ≤ a n := by
     intro n k hk1 hkn
     exact Finset.le_sup (f := fun k => T n k) (Finset.mem_Ico.mpr ⟨hk1, hkn⟩)
-  constructor
-  · intro n hn
-    constructor
-    · intro hEq
-      by_contra hnp
-      set p := n.minFac
-      have hp : p.Prime := Nat.minFac_prime (by omega)
-      have hpd : p ∣ n := Nat.minFac_dvd n
-      have hplt : p < n := lt_of_le_of_ne (Nat.minFac_le (by omega)) (fun h => hnp (h ▸ hp))
-      set d := n / p
-      have hdp : d * p = n := by rw [mul_comm]; exact Nat.mul_div_cancel' hpd
-      have hd_ge2 : 2 ≤ d := by nlinarith [hp.two_le]
-      have hstrict : menage n < a n := by
-        by_cases hn6 : n = 6
-        · subst hn6
-          have h2le : T 6 2 ≤ a 6 := ha_ge 6 2 (by decide) (by decide)
-          have hT2 : T 6 2 = F 2 3 := by rw [T_eq_F (by decide)]; rfl
-          have hgt : menage 6 < F 2 3 := by
-            have := F_gt_menage_of_even_d (d := 2) (m := 3) (by decide) (by decide) (by decide)
-            simpa using this
-          omega
-        · have hdlt : d < n := by nlinarith [hp.two_le]
-          have hdle : T n d ≤ a n := ha_ge n d (by omega) hdlt
-          have hTd : T n d = F d p := by
-            rw [T_eq_F hn, Nat.gcd_eq_right (Nat.div_dvd_of_dvd hpd)]
-            have : n / d = p := Nat.div_eq_of_eq_mul_right (by omega) hdp.symm
-            rw [this]
-          have hgt : menage n < F d p := by
-            by_cases hev : Even d
-            · simpa [hdp] using F_gt_menage_of_even_d hd_ge2 hev hp.two_le
-            · have hd3 : 3 ≤ d := by
+  intro n hn hEq
+  by_contra hnp
+  set p := n.minFac
+  have hp : p.Prime := Nat.minFac_prime (by omega)
+  have hpd : p ∣ n := Nat.minFac_dvd n
+  have hplt : p < n := lt_of_le_of_ne (Nat.minFac_le (by omega)) (fun h => hnp (h ▸ hp))
+  set d := n / p
+  have hdp : d * p = n := by rw [mul_comm]; exact Nat.mul_div_cancel' hpd
+  have hd_ge2 : 2 ≤ d := by nlinarith [hp.two_le]
+  have hstrict : menage n < a n := by
+    by_cases hn6 : n = 6
+    · subst hn6
+      have h2le : T 6 2 ≤ a 6 := ha_ge 6 2 (by decide) (by decide)
+      have hT2 : T 6 2 = F 2 3 := by rw [T_eq_F (by decide)]; rfl
+      have hgt : menage 6 < F 2 3 := by
+        have := F_gt_menage_of_even_d (d := 2) (m := 3) (by decide) (by decide) (by decide)
+        simpa using this
+      omega
+    · have hdlt : d < n := by nlinarith [hp.two_le]
+      have hdle : T n d ≤ a n := ha_ge n d (by omega) hdlt
+      have hTd : T n d = F d p := by
+        rw [T_eq_F hn, Nat.gcd_eq_right (Nat.div_dvd_of_dvd hpd)]
+        have : n / d = p := Nat.div_eq_of_eq_mul_right (by omega) hdp.symm
+        rw [this]
+      have hgt : menage n < F d p := by
+        by_cases hev : Even d
+        · simpa [hdp] using F_gt_menage_of_even_d hd_ge2 hev hp.two_le
+        · have hd3 : 3 ≤ d := by
+            rcases Nat.even_or_odd d with h | ⟨t, ht⟩
+            · exact absurd h hev
+            · omega
+          have hrem3 : 3 ≤ (d - 2) * p := by
+            have hp2 := hp.two_le
+            by_cases hdp2 : p = 2
+            · rw [hdp2] at hdp ⊢
+              have hd5 : 5 ≤ d := by
+                have hne3 : d ≠ 3 := by intro h3; rw [h3] at hdp; exact hn6 hdp.symm
                 rcases Nat.even_or_odd d with h | ⟨t, ht⟩
                 · exact absurd h hev
                 · omega
-              have hrem3 : 3 ≤ (d - 2) * p := by
-                have hp2 := hp.two_le
-                by_cases hdp2 : p = 2
-                · rw [hdp2] at hdp ⊢
-                  have hd5 : 5 ≤ d := by
-                    have hne3 : d ≠ 3 := by intro h3; rw [h3] at hdp; exact hn6 hdp.symm
-                    rcases Nat.even_or_odd d with h | ⟨t, ht⟩
-                    · exact absurd h hev
-                    · omega
-                  omega
-                · have hp3 : 3 ≤ p := by omega
-                  have hd1 : 1 ≤ d - 2 := by omega
-                  nlinarith
-              have hlo := extra_lower_bound hd3 hp.two_le
-              rw [hdp] at hlo
-              have hmp := menage_pos hrem3
-              have hpos : (0 : ℤ) < 2 * (d : ℤ) * (menage ((d - 2) * p) : ℤ) := by positivity
               omega
+            · have hp3 : 3 ≤ p := by omega
+              have hd1 : 1 ≤ d - 2 := by omega
+              nlinarith
+          have hlo := extra_lower_bound hd3 hp.two_le
+          rw [hdp] at hlo
+          have hmp := menage_pos hrem3
+          have hpos : (0 : ℤ) < 2 * (d : ℤ) * (menage ((d - 2) * p) : ℤ) := by positivity
           omega
       omega
-    · intro hp
-      apply le_antisymm
-      · unfold a
-        rw [Finset.sup_le_iff]
-        intro k hk
-        rw [Finset.mem_Ico] at hk
-        rw [T_eq_F hn, menage_eq_F hn]
-        have hcop : Nat.Coprime n k := hp.coprime_iff_not_dvd.mpr (Nat.not_dvd_of_pos_of_lt hk.1 hk.2)
-        rw [hcop.gcd_eq_one, Nat.div_one]
-      · exact ha_ge n 1 le_rfl (by omega)
-  · intro n hn hn6
-    by_cases hp : n.Prime
-    · have hmin : n.minFac = n := hp.minFac_eq
-      rw [hmin, Nat.div_self (by omega)]
-      have h1 : a n = menage n := by
-        apply le_antisymm
-        · unfold a; rw [Finset.sup_le_iff]; intro k hk
-          rw [Finset.mem_Ico] at hk
-          rw [T_eq_F hn, menage_eq_F hn]
-          have hcop : Nat.Coprime n k := hp.coprime_iff_not_dvd.mpr (Nat.not_dvd_of_pos_of_lt hk.1 hk.2)
-          rw [hcop.gcd_eq_one, Nat.div_one]
-        · exact ha_ge n 1 le_rfl (by omega)
-      exact h1
-    · set p := n.minFac
-      have hp_prime : p.Prime := Nat.minFac_prime (by omega)
-      have hpd : p ∣ n := Nat.minFac_dvd n
-      set d₂ := n / p
-      have hdp : d₂ * p = n := by rw [mul_comm]; exact Nat.mul_div_cancel' hpd
-      have hd₂_ge2 : 2 ≤ d₂ := by
-        have hlt : p < n := lt_of_le_of_ne (Nat.minFac_le (by omega)) (fun h => hp (h ▸ hp_prime))
-        nlinarith
-      have hd₂_lt : d₂ < n := by nlinarith [hp_prime.two_le]
-      have hnd₂ : n / d₂ = p := Nat.div_eq_of_eq_mul_right (by omega) hdp.symm
-      have hTd₂ : T n d₂ = F d₂ p := by
-        rw [T_eq_F hn, Nat.gcd_eq_right (Nat.div_dvd_of_dvd hpd), hnd₂]
-      apply le_antisymm
-      · unfold a
-        rw [Finset.sup_le_iff]
-        intro k hk
-        rw [Finset.mem_Ico] at hk
-        set d₁ := Nat.gcd n k
-        have hd₁_dvd : d₁ ∣ n := Nat.gcd_dvd_left n k
-        have hd₁_pos : 0 < d₁ := Nat.gcd_pos_of_pos_left k (by omega)
-        have hd₁_le_k : d₁ ≤ k := Nat.le_of_dvd hk.1 (Nat.gcd_dvd_right n k)
-        have hd₁_lt_n : d₁ < n := lt_of_le_of_lt hd₁_le_k hk.2
-        have hd₁_le_d₂ : d₁ ≤ d₂ := by
-          have hm₁ : 2 ≤ n / d₁ := by
-            have := Nat.mul_div_cancel' hd₁_dvd
-            nlinarith
-          have hp_le_m₁ : p ≤ n / d₁ := Nat.minFac_le_of_dvd hm₁ (Nat.div_dvd_of_dvd hd₁_dvd)
-          have h1 := Nat.mul_div_cancel' hd₁_dvd
-          nlinarith
-        rw [T_eq_F hn, hTd₂]
-        change F d₁ (n / d₁) ≤ F d₂ p
-        by_cases h1 : d₁ = 1
-        · rw [h1, Nat.div_one, ← menage_eq_F hn]
-          by_cases hev : Even d₂
-          · exact le_of_lt (by simpa [hdp] using F_gt_menage_of_even_d hd₂_ge2 hev hp_prime.two_le)
-          · have hd3 : 3 ≤ d₂ := by
-              rcases Nat.even_or_odd d₂ with h | ⟨t, ht⟩
-              · exact absurd h hev
-              · omega
-            have hrem3 : 3 ≤ (d₂ - 2) * p := by
-              have hp2 := hp_prime.two_le
-              by_cases hdp2 : p = 2
-              · rw [hdp2] at hdp ⊢
-                have hd5 : 5 ≤ d₂ := by
-                  have hne3 : d₂ ≠ 3 := by intro h3; rw [h3] at hdp; exact hn6 hdp.symm
-                  rcases Nat.even_or_odd d₂ with h | ⟨t, ht⟩
-                  · exact absurd h hev
-                  · omega
-                omega
-              · have hd1 : 1 ≤ d₂ - 2 := by omega
-                have hp3 : 3 ≤ p := by omega
-                nlinarith
-            have hlo := extra_lower_bound hd3 hp_prime.two_le
-            rw [hdp] at hlo
-            have hmp := menage_pos hrem3
-            have hpos : (0 : ℤ) < 2 * (d₂ : ℤ) * (menage ((d₂ - 2) * p) : ℤ) := by positivity
-            omega
-        · by_cases heq : d₁ = d₂
-          · rw [heq, hnd₂]
-          · have hd1_lt_d2 : d₁ < d₂ := by omega
-            have hlt := F_lt_F_of_divisors hn6 (d₂ := d₂) rfl ⟨hn, hp⟩ hd₁_dvd (by omega) hd1_lt_d2
-            rw [hnd₂] at hlt
-            exact le_of_lt hlt
-      · exact ha_ge n d₂ (by omega) hd₂_lt
+  omega
 
 end OMA.S_oeis_a354409
 
 theorem OMA.solution : OMA.R_oeis_a354409_R1.H1 := by
   intro n hn hnp heq
-  exact hnp ((OMA.S_oeis_a354409.main_proof.1 n hn).mp heq)
+  exact hnp (OMA.S_oeis_a354409.main_proof n hn heq)
