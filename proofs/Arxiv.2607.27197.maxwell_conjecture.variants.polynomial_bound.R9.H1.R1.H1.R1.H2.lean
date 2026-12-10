@@ -3,7 +3,6 @@ import Mathlib
 
 /-! Plant rigid Morse equilibria near a direction-determining array and retain the old sample. -/
 
-
 namespace OMA.MaxwellWeakProbe.Aux
 open scoped RealInnerProductSpace
 abbrev E := EuclideanSpace ℝ (Fin 3)
@@ -43,7 +42,6 @@ lemma undo_smooth {v : E} (h : v ≠ 0) : ContDiffAt ℝ 1 undo v := by
   have hp := norm_pos_iff.mpr h
   exact (((hn.sqrt hp.ne').pow 3).inv (pow_ne_zero 3 (Real.sqrt_pos.mpr hp).ne')).smul contDiffAt_id
 
-
 end OMA.MaxwellWeakProbe.Aux
 
 namespace OMA.MaxwellWeakProbe.Scale
@@ -72,7 +70,6 @@ lemma coulomb_derivative_homogeneous (r : ℝ) (hr : 0 < r) (z v : E) (hz : z �
   have he := h1.unique h2
   have hv := congrArg (fun L : E →L[ℝ] E => L v) he
   simpa using hv
-
 
 end OMA.MaxwellWeakProbe.Homogeneity
 
@@ -187,41 +184,6 @@ theorem probeMap_zero_iff (L : J → V →L[ℝ] E) (q : V)
   · rintro ⟨t, rfl⟩
     ext j
     simp [map_smul]
-
-theorem probeMap_ker_eq_span (L : J → V →L[ℝ] E) (q : V)
-    (hne : ∀ j, L j q ≠ 0)
-    (hrank : ∀ v : V, (∀ j, ∃ t : ℝ, L j v = t • L j q) → ∃ t : ℝ, v = t • q) :
-    (probeMap L q).ker = Submodule.span ℝ {(q, (fun _ : J => (1 : ℝ)))} := by
-  ext z
-  change probeMap L q z = 0 ↔ _
-  rw [Submodule.mem_span_singleton]
-  exact (probeMap_zero_iff L q hne hrank z).trans
-    ⟨fun ⟨t, h⟩ => ⟨t, h.symm⟩, fun ⟨t, h⟩ => ⟨t, h.symm⟩⟩
-
-/-- A slice avoiding the distinguished kernel direction remains injective
-after applying any sufficiently close linear map. -/
-theorem eventually_injective_probeSlice [Fintype J] {X P : Type*} [NormedAddCommGroup X]
-    [NormedSpace ℝ X] [FiniteDimensional ℝ X]
-    (L : J → V →L[ℝ] E) (q : V) (hne : ∀ j, L j q ≠ 0)
-    (hrank : ∀ v : V, (∀ j, ∃ t : ℝ, L j v = t • L j q) → ∃ t : ℝ, v = t • q)
-    (S : X →L[ℝ] (V × (J → ℝ))) (hS : Function.Injective S)
-    (hslice : ∀ x : X, ∀ t : ℝ, S x = t • (q, (fun _ : J => (1 : ℝ))) → t = 0)
-    {l : Filter P} {M : P → (V × (J → ℝ)) →L[ℝ] (J → E)}
-    (hM : Tendsto M l (𝓝 (probeMap L q))) :
-    ∀ᶠ p in l, Function.Injective ((M p).comp S) := by
-  have hlim : Function.Injective ((probeMap L q).comp S) := by
-    intro x y hxy
-    have hzero : probeMap L q (S (x - y)) = 0 := by
-      simpa only [ContinuousLinearMap.comp_apply, map_sub, sub_eq_zero] using hxy
-    obtain ⟨t, ht⟩ := (probeMap_zero_iff L q hne hrank _).mp hzero
-    have ht0 := hslice _ _ ht
-    have hSzero : S (x - y) = S 0 := by simpa [ht0] using ht
-    exact sub_eq_zero.mp (hS hSzero)
-  have hc : Continuous (fun A : (V × (J → ℝ)) →L[ℝ] (J → E) => A.comp S) := by
-    exact ((ContinuousLinearMap.compL ℝ X (V × (J → ℝ)) (J → E)).flip S).continuous
-  have ht : Tendsto (fun p => (M p).comp S) l (𝓝 ((probeMap L q).comp S)) :=
-    (hc.continuousAt.tendsto (x := probeMap L q)).comp hM
-  exact ht (ContinuousLinearMap.isOpen_injective.mem_nhds hlim)
 
 end OMA.MaxwellProbeRank
 
@@ -343,43 +305,6 @@ The strength vector includes the probe weights in units of their common scale. -
 namespace OMA.MaxwellProbeRigidity
 open Filter OMA.MaxwellProbeRank
 open scoped Topology
-
-theorem eventually_rigid {V E J P : Type*} [Fintype J]
-    [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
-    [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (L : J → V →L[ℝ] E) (q : V) (hne : ∀ j, L j q ≠ 0)
-    (hrank : ∀ v : V, (∀ j, ∃ t : ℝ, L j v = t • L j q) → ∃ t : ℝ, v = t • q)
-    (normCoord : (V × (J → ℝ)) →L[ℝ] ℝ)
-    (hnorm : normCoord (q, (fun _ : J => (1 : ℝ))) = 1)
-    {l : Filter P} (M : P → (V × (J → ℝ)) →L[ℝ] (J → E))
-    (hM : Tendsto M l (𝓝 (probeMap L q)))
-    (hzero : ∀ᶠ p in l, M p (q, (fun _ : J => (1 : ℝ))) = 0) :
-    ∀ᶠ p in l, ∀ z, M p z = 0 ↔ ∃ t : ℝ, z = t • (q, (fun _ : J => (1 : ℝ))) := by
-  let s := (q, (fun _ : J => (1 : ℝ)))
-  have hs : normCoord s = 1 := hnorm
-  have hslice (x : normCoord.ker) (t : ℝ) (he : normCoord.ker.subtypeL x = t • s) : t = 0 := by
-    have h := congrArg normCoord he
-    have hx : normCoord (x : V × (J → ℝ)) = 0 := x.property
-    change normCoord (x : V × (J → ℝ)) = normCoord (t • s) at h
-    rw [hx, map_smul, hs, smul_eq_mul, mul_one] at h
-    exact h.symm
-  have hi := eventually_injective_probeSlice L q hne hrank normCoord.ker.subtypeL
-    Subtype.val_injective hslice hM
-  filter_upwards [hi, hzero] with p hp hz
-  intro z
-  constructor
-  · intro h
-    let y : normCoord.ker := ⟨z - normCoord z • s, by
-      change normCoord (z - normCoord z • s) = 0
-      rw [map_sub, map_smul, hs, smul_eq_mul, mul_one, sub_self]⟩
-    have hy : (M p).comp normCoord.ker.subtypeL y = (M p).comp normCoord.ker.subtypeL 0 := by
-      change M p (z - normCoord z • s) = M p 0
-      change M p s = 0 at hz
-      rw [map_sub, map_smul, hz, smul_zero, h, map_zero, sub_zero]
-    have he := congrArg (fun u : normCoord.ker => (u : V × (J → ℝ))) (hp hy)
-    exact ⟨normCoord z, sub_eq_zero.mp he⟩
-  · rintro ⟨t, rfl⟩
-    rw [map_smul, hz, smul_zero]
 
 /-- Eliminating the diagonal force with the measured equilibrium equation
 leaves only differences of probe-strength multipliers. -/
@@ -873,7 +798,6 @@ theorem scaled_probe_with_background (b : E) (v : ℝ → E) (G : ℝ → E → 
   refine ⟨hlim, ?_⟩
   filter_upwards [hlim (ContinuousLinearMap.isOpen_injective.mem_nhds hi)] with δ hδ₀
   exact invertible_of_injective _ (fun x y h => hδ₀ (congrArg (fun z : E => δ • z) h))
-
 
 private theorem charge_hasFDerivAt (q : ℝ) (a b : E) (h : b ≠ a) :
     HasFDerivAt (fun x : E => q • coulomb (x - a))

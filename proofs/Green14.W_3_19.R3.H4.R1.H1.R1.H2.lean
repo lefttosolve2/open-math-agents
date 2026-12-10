@@ -1,6 +1,9 @@
 import OMAReductions.R_Green14_W_3_19_R3_H4_R1_H1_R1
+set_option maxHeartbeats 500000000 in
+section
+set_option maxRecDepth 30000 in
+section
 
--- Credit: @n1stal (PR #175617)
 -- Adapted to check this branch separately.
 /-!
 # Physical reflection class 1 on the 349-site board 52286
@@ -11,8 +14,6 @@ when a site would need both colors. Independent leaves are checked in parallel
 in 512-bit lanes. The nineteen-term forcing circuit splits a row into
 lengths ten and nine.
 
-The packed verifier adapts @nijv's merged proof of Green14.W_3_14.R1.H3.R1.H2,
-PR 8395. @romius identified this residue board and reported a local verification
 in PR 120887. The search tree here was generated independently.
 -/
 
@@ -91,8 +92,6 @@ private lemma fact_and_left {c b j a d} (fa : Fact c b j a) : Fact c b j (a &&& 
 
 private def Masked (g m : Nat) := ∀ j x, j < 2^g → 349 ≤ x → x < 512 → ¬ AtBit j m x
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private lemma masked_M (g : Nat) : Masked g (tiles g (low 349)) := by
   intro j x hj hlo hhi h
   have := bit_low.mp ((tile_bit g (by decide : low 349 < 2^512) hj hhi).mp h)
@@ -144,8 +143,8 @@ private lemma shL1_at {g k m j x : Nat} (hj : j < 2^g) (hx : x < 349) (hk : k �
       rw [hpos] at hb
       exact False.elim (hm j' (512 + x - k) (by omega) (by omega) (by omega) hb)
 
-private lemma shR_at {g k m j x : Nat} (hj : j < 2^g) (hx : x < 349) (hk : k ≤ 326)
-    (hm : Masked g m) (h : AtBit j (shR (tiles g (low 349)) k m) x) :
+private lemma shR_at {g k m j x : Nat} (hj : j < 2^g) (hx : x < 349)
+    (hm : Masked g m) (h : AtBit j (shR (tiles g (low 349)) k m) x) (hk : k ≤ 326 := by omega) :
     x + k < 349 ∧ AtBit j m (x + k) := by
   unfold shR at h
   split_ifs at h with h74
@@ -188,9 +187,9 @@ private lemma force3_sound {c : Nat → Bool} {j g d r : Nat}
   rcases bit_or.mp hh with h | h
   · rcases bit_or.mp h with h | h
     · obtain ⟨h1, h2⟩ := bit_and.mp h
-      obtain ⟨hx1, br1⟩ := shR_at hj hx (by omega) hm h1
-      obtain ⟨hx1', br1'⟩ := shR_at hj hx (by omega) masked_shR h2
-      obtain ⟨hx2, br2⟩ := shR_at hj hx1' (by omega) hm br1'
+      obtain ⟨hx1, br1⟩ := shR_at hj hx hm h1
+      obtain ⟨hx1', br1'⟩ := shR_at hj hx masked_shR h2
+      obtain ⟨hx2, br2⟩ := shR_at hj hx1' hm br1'
       have c1 := fr _ hx1 br1
       have c2 := fr _ hx2 br2
       cases hc : c x with
@@ -198,8 +197,8 @@ private lemma force3_sound {c : Nat → Bool} {j g d r : Nat}
       | true => exact False.elim (no3 x (by omega) hc c1 (by simpa [show x + d + d = x + 2*d by omega] using c2))
     · obtain ⟨hdx, h'⟩ := shL_at hj hx (by omega) (masked_and_left hm) h
       obtain ⟨b0, b2⟩ := bit_and.mp h'
-      obtain ⟨hx1, br1⟩ := shR_at hj (by omega) (by omega) masked_shR b2
-      obtain ⟨hx2, br2⟩ := shR_at hj hx1 (by omega) hm br1
+      obtain ⟨hx1, br1⟩ := shR_at hj (by omega) masked_shR b2
+      obtain ⟨hx2, br2⟩ := shR_at hj hx1 hm br1
       have c0 := fr _ (by omega) b0
       have c2 := fr _ hx2 br2
       cases hc : c x with
@@ -211,7 +210,7 @@ private lemma force3_sound {c : Nat → Bool} {j g d r : Nat}
   · obtain ⟨hdx1, h1⟩ := shL_at hj hx (by omega) masked_shL h
     obtain ⟨hdx2, h2⟩ := shL_at hj (by omega) (by omega) (masked_and_left hm) h1
     obtain ⟨b0, b1⟩ := bit_and.mp h2
-    obtain ⟨hx1, br1⟩ := shR_at hj (by omega) (by omega) hm b1
+    obtain ⟨hx1, br1⟩ := shR_at hj (by omega) hm b1
     have c0 := fr _ (by omega) b0
     have c1 := fr _ hx1 br1
     cases hc : c x with
@@ -287,7 +286,7 @@ private lemma need_left {c j g d p q st r}
   intro a ha h
   obtain ⟨b1, b2⟩ := bit_and.mp h
   obtain ⟨hb, t, ht, hct⟩ := hs a ha b1
-  obtain ⟨ha2, br⟩ := shR_at hj ha hpd hmr b2
+  obtain ⟨ha2, br⟩ := shR_at hj ha hmr b2 hpd
   obtain ⟨_, hfr⟩ := hr (a + p * d) ha2 br
   have hle : (p - 1) * d ≤ (p + q - 1) * d := Nat.mul_le_mul_right d (by omega)
   refine ⟨by omega, ?_⟩
@@ -440,8 +439,6 @@ private def force19 (M d b : Nat) : Nat :=
             shL1 M (2*d) (st3 &&& b &&& shR1 M d b)
   f2 ||| f3
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private lemma force19_sound {c : Nat → Bool} {j g d b : Nat}
     (hj : j < 2^g) (hn : ¬ Goal c) (hd : 0 < d) (hd' : d ≤ 19)
     (hmb : Masked g b) (fb : Fact c false j b) :
@@ -533,8 +530,6 @@ private def step (M : Nat) (s : State) : State :=
   let b := (s.2 ||| gather (fun d => force3 M d s.1) 174) &&& M
   ((s.1 ||| gather (fun d => force19 M d b) 19) &&& M, b)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private lemma step_sound {c j g s} (hj : j < 2^g) (hn : ¬ Goal c) (hs : ValidM c g j s) :
     ValidM c g j (step (tiles g (low 349)) s) := by
   unfold step
@@ -576,8 +571,6 @@ private def closed (g size M : Nat) (s : State) : Bool :=
   let roots := tiles g 1 &&& low (512 * size)
   (diffuse 9 clashes &&& roots) == roots
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private lemma closed_false {c j g n s} (hj : j < 2^g) (hj' : j < n) (hs : Valid c j s) :
     closed g n (tiles g (low 349)) s ≠ true := by
   intro h
@@ -675,70 +668,23 @@ private lemma branch (p : Nat) {r b : Nat}
   | true => exact hl c hn ⟨set_color hs.1 hp, hs.2⟩
   | false => exact hr c hn ⟨hs.1, set_color hs.2 hp⟩
 
-private def SymMask (m : Nat) := ∀ x, x < 349 → Bit m x → Bit m (348 - x)
-
-private lemma goal_reflect {c : Nat → Bool} (h : Goal (fun x => c (348 - x))) : Goal c := by
-  obtain ⟨b, a, d, hd, hb, hm⟩ := h
-  let L : Nat := if b then 2 else 18
-  change a + L * d < 349 at hb
-  refine ⟨b, 348 - (a + L * d), d, hd, by change 348 - (a + L * d) + L * d < 349; omega, ?_⟩
-  intro t ht
-  change t.val ≤ L at ht
-  have hL : L ≤ 18 := by cases b <;> decide
-  have ht' : L - t.val < 19 := by omega
-  have hmul := Nat.mul_le_mul_right d ht
-  have hsub := hm ⟨L - t.val, ht'⟩ (by change L - t.val ≤ L; omega)
-  have heq : 348 - (a + (L - t.val) * d) = 348 - (a + L * d) + t.val * d := by
-    rw [Nat.sub_mul]; omega
-  simpa only [heq] using hsub
-
-private lemma sym_branch (u : Nat) {r b : Nat}
-    (hr : SymMask r) (hb : SymMask b)
-    (h1 : Impossible (r ||| (1 <<< u), b))
-    (h2 : Impossible (r, b ||| (1 <<< u) ||| (1 <<< (348 - u)))) :
-    Impossible (r, b) := by
-  intro c hn hs
-  cases hu1 : c u with
-  | true => exact h1 c hn ⟨set_color hs.1 hu1, hs.2⟩
-  | false =>
-    cases hu2 : c (348 - u) with
-    | false => exact h2 c hn ⟨hs.1, set_color (set_color hs.2 hu1) hu2⟩
-    | true =>
-      let c' := fun x => c (348 - x)
-      have hn' : ¬ Goal c' := fun hg => hn (goal_reflect hg)
-      have hr' : Fact c' true 0 r := fun x hx hbit => by
-        simpa [c'] using hs.1 (348 - x) (by omega) (by simpa [AtBit] using hr x hx (by simpa [AtBit] using hbit))
-      have hb' : Fact c' false 0 b := fun x hx hbit => by
-        simpa [c'] using hs.2 (348 - x) (by omega) (by simpa [AtBit] using hb x hx (by simpa [AtBit] using hbit))
-      exact h1 c' hn' ⟨set_color hr' (by simpa [c'] using hu2), hb'⟩
-
-private lemma sym_of_decide {m : Nat}
-    (h : ∀ x : Fin 349, m.testBit x.val = true → m.testBit (348 - x.val) = true) :
-    SymMask m := fun x hx hb => h ⟨x, hx⟩ hb
-
-
-
-
 private theorem replay (g rounds height code : ℕ) {s : State}
-    (ok : reject g rounds height code s = true) : Impossible s := of_check ok
+    (ok : reject g rounds height code s = true := by decide +kernel) : Impossible s := of_check ok
 
-
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 500000000 in
 private theorem block3 : Impossible (0x1000000000000000000000000000004000000000000000000400000000000000000000000000000000000001 ||| (1 <<< 186) ||| (1 <<< 155), 0x799e0f33c1e6783ccf0799e0f33c1e6783ccf0799e4f33c1e6783ccf0799e0f33c1e6783ccf0799e0f33c0 ||| (1 <<< 210)) :=
   (branch 212
-    (replay 9 8 17 0x242448706452294331fa59094c8a964eb40429a2b6938ef8b9c163cae78f2a4541af9a2b20847f02ba21151df39e81b363ce77d93081b3672cc99f63ae194846dc8a9992197e429a454fa8349d673e199649145363f0911931eccd8db14d0efb266dd5f336619d71481f660cb99131d141af9a1e40d4d1ab2e640c6d83487930ceb22b20a025683ec3eceb206b0814764ccc9d6e88758fc9f340ca6c828090d120a028a9920e99f34a52711309f13b1cf5ace5c3216a949a6276648322dc8b5a3e808f39614a4c30949f96e5068808809130c9f612934c944c925130d2164c39673d0fbf28f4252c8a418342b45a90f9cf3be39e08982ddf66d9340616a252c99b772e190c916a4a418464894a0b2d6197d5030ad061840dbf41a6492cbea0d30c95a192964b54044b290486520a065aa527583bf22bf235a836411911cb1f939ecd905b06b08348a313b39e0d3059223ae4186464a2a7487e63d2057447e52c8db901103101206e9ac314bea0db8c9a1e0e966d033b48aac21ab2e69386dd7319336ed59d640ca68fcb06808db9ad205115325d11ad66c64c64c37f059cf40d9b57c7e583486193744543a48096a206127864913f21227e51537511 (by decide +kernel))
+    (replay 9 8 17 0x242448706452294331fa59094c8a964eb40429a2b6938ef8b9c163cae78f2a4541af9a2b20847f02ba21151df39e81b363ce77d93081b3672cc99f63ae194846dc8a9992197e429a454fa8349d673e199649145363f0911931eccd8db14d0efb266dd5f336619d71481f660cb99131d141af9a1e40d4d1ab2e640c6d83487930ceb22b20a025683ec3eceb206b0814764ccc9d6e88758fc9f340ca6c828090d120a028a9920e99f34a52711309f13b1cf5ace5c3216a949a6276648322dc8b5a3e808f39614a4c30949f96e5068808809130c9f612934c944c925130d2164c39673d0fbf28f4252c8a418342b45a90f9cf3be39e08982ddf66d9340616a252c99b772e190c916a4a418464894a0b2d6197d5030ad061840dbf41a6492cbea0d30c95a192964b54044b290486520a065aa527583bf22bf235a836411911cb1f939ecd905b06b08348a313b39e0d3059223ae4186464a2a7487e63d2057447e52c8db901103101206e9ac314bea0db8c9a1e0e966d033b48aac21ab2e69386dd7319336ed59d640ca68fcb06808db9ad205115325d11ad66c64c64c37f059cf40d9b57c7e583486193744543a48096a206127864913f21227e51537511)
     (branch 172
-    (replay 9 8 16 0xed03acc948473cc13146ac7d89d973324112f8b366e87cd1f1e74167cd830dd5846fcc13a486866c80dab1a739eb99833b486860827669ccdae6448cc9c160c4885ccc1b82609da6ea1e07dbbe1bae98e59df82c75b560eb6ac56c608eb66df31f534e3a67cc75b36e783be73c758dd2dc3749f6ac0fb224d51823ac6eb361e72dc1a6d59823adcb0ef13e336f387d9e772c3ac6eba6d38f39a71f53758343c34c5b8638dd18234c9f0dd306518758cd874cc16655b30dbf4041ba6193b0374e92024fa8a1aa314404dd48413e0a356cc3404c113b3ac4341f42e65ac7c4e0b06578cd91f30661a02224d50c93ac3b43064fa02608908c1048be2c1860a3e0c360d013750f6dc3742dcc50dd0c39cf2dcc52033e673c3e84f8a31f339e5b98a1466eac26484f9cf17f3f273dd31cf1cf3f2e9b4e0893545a86adf5375830cc97f6ac665d31ab60c82cad9059f974da70d3b5660ce9b0e34e3e674d9b73cb70d58fa28c224d51ba30a2263546191237439e479d65ab7e8087d5010c2748b086659b30674cdfa021bf664c19a704f88f8659b37420b405bf1bf30e6ddcb20b36ec18518c30ed1865bafe202d382d5ab2764f8224ed1bacd9d21f32dc0692d53b27cc530503 (by decide +kernel))
+    (replay 9 8 16 0xed03acc948473cc13146ac7d89d973324112f8b366e87cd1f1e74167cd830dd5846fcc13a486866c80dab1a739eb99833b486860827669ccdae6448cc9c160c4885ccc1b82609da6ea1e07dbbe1bae98e59df82c75b560eb6ac56c608eb66df31f534e3a67cc75b36e783be73c758dd2dc3749f6ac0fb224d51823ac6eb361e72dc1a6d59823adcb0ef13e336f387d9e772c3ac6eba6d38f39a71f53758343c34c5b8638dd18234c9f0dd306518758cd874cc16655b30dbf4041ba6193b0374e92024fa8a1aa314404dd48413e0a356cc3404c113b3ac4341f42e65ac7c4e0b06578cd91f30661a02224d50c93ac3b43064fa02608908c1048be2c1860a3e0c360d013750f6dc3742dcc50dd0c39cf2dcc52033e673c3e84f8a31f339e5b98a1466eac26484f9cf17f3f273dd31cf1cf3f2e9b4e0893545a86adf5375830cc97f6ac665d31ab60c82cad9059f974da70d3b5660ce9b0e34e3e674d9b73cb70d58fa28c224d51ba30a2263546191237439e479d65ab7e8087d5010c2748b086659b30674cdfa021bf664c19a704f88f8659b37420b405bf1bf30e6ddcb20b36ec18518c30ed1865bafe202d382d5ab2764f8224ed1bacd9d21f32dc0692d53b27cc530503)
     (branch 148
-    (replay 9 9 17 0x1831d666c61c6266464c0af6dd8507db264627e427c7dc82966335350f1bf0b557d032310a323187c9d6679048c457c3eda79064f4b20d32065689f1de241244cc98608698677946df9e549c15b23ced0a316e30cc516a75ba23a44543150f1d6482ee87d8768c51f6878eb79c905f32417d43ec2416dd3b40c64d058c143c32715a1f3ea6fd2720b19b87d150878eb90421e3ae418ac36e64c878eb80cf3c62482fab4ef2886d2bc621011126a849c879039d4ad1271930cdbe6518f9a069d849c81ab66198a08cd9b326618912b424e488c3314ef13b32608964c326448914ed0f0f9bba6ad033b42d42d464ccd986628489da75c521ab3270d8445b732719818660bcb05864c3e8c99da6081f476b6ec2c0643624edf9d37d41114ec61cdfa4ead8cd982f98315ab3a6127226d59bf3a7058e9be6445150ed3a6454eb965d10ef1133b472cc319b28e758cd9f60ed64d0f11524edf862a220c331432674920a06568304ad0ef97f39e818fb21e448913b53b7e5611151151e45a8768ad18a1aa13b43c9390d866c9dc7e6fc66cdfc36f9862c06819da44888a2ae88405270afa0213b57df340c27681b320f218a448448510f29d39652293b0f3b266dcc356cad4860d0d515a0f26282d48912122a106a4172cfab6e2297d5a739e20d6dce78f9c520c372c905f532705b7e1933eb14b368195a74ada0f20ccba25aa023323a9d61863727d8eb1cf5ac2d6698fb1d6d38d59d30c33e67db9611f3ec4527d51f30c28c47cc33ad9b1d123f4360c382cdbc667cce9c1adf8745f341a4353b03373ac5216b34c72c6e5f324f86cfb905d103b62924e15a356415ae0d0a6b563e6b58628618fb2b59b0c51f6c9ada32641af986fc6fe1b3b5f54ec3325b8c30893541aa2dc7709e629d68781d6dba0b794fa8fa8e89f551c3ed5b7cd1524591 (by decide +kernel))
+    (replay 9 9 17 0x1831d666c61c6266464c0af6dd8507db264627e427c7dc82966335350f1bf0b557d032310a323187c9d6679048c457c3eda79064f4b20d32065689f1de241244cc98608698677946df9e549c15b23ced0a316e30cc516a75ba23a44543150f1d6482ee87d8768c51f6878eb79c905f32417d43ec2416dd3b40c64d058c143c32715a1f3ea6fd2720b19b87d150878eb90421e3ae418ac36e64c878eb80cf3c62482fab4ef2886d2bc621011126a849c879039d4ad1271930cdbe6518f9a069d849c81ab66198a08cd9b326618912b424e488c3314ef13b32608964c326448914ed0f0f9bba6ad033b42d42d464ccd986628489da75c521ab3270d8445b732719818660bcb05864c3e8c99da6081f476b6ec2c0643624edf9d37d41114ec61cdfa4ead8cd982f98315ab3a6127226d59bf3a7058e9be6445150ed3a6454eb965d10ef1133b472cc319b28e758cd9f60ed64d0f11524edf862a220c331432674920a06568304ad0ef97f39e818fb21e448913b53b7e5611151151e45a8768ad18a1aa13b43c9390d866c9dc7e6fc66cdfc36f9862c06819da44888a2ae88405270afa0213b57df340c27681b320f218a448448510f29d39652293b0f3b266dcc356cad4860d0d515a0f26282d48912122a106a4172cfab6e2297d5a739e20d6dce78f9c520c372c905f532705b7e1933eb14b368195a74ada0f20ccba25aa023323a9d61863727d8eb1cf5ac2d6698fb1d6d38d59d30c33e67db9611f3ec4527d51f30c28c47cc33ad9b1d123f4360c382cdbc667cce9c1adf8745f341a4353b03373ac5216b34c72c6e5f324f86cfb905d103b62924e15a356415ae0d0a6b563e6b58628618fb2b59b0c51f6c9ada32641af986fc6fe1b3b5f54ec3325b8c30893541aa2dc7709e629d68781d6dba0b794fa8fa8e89f551c3ed5b7cd1524591)
     (branch 116
-    (replay 9 8 18 0x58428af88f8bea1ab2fe64ced193306628a398337e8a8c98cd87d6ac1f58337e80c1a06dceb7c5450769153ead59470ed0fb36e8f9030ed49c8ab7eb685a8ed22b068b68759934843260fb6dd3b4841f6d593b49c834f88fcb0615e3364393b16e3ea4fb5610e27dbf40ced0c98eb4844844ec5b8a68b52764f8a36ac7e58340cc514f37e8a992246316643ec7587d8eb72c3f26eb0620364dad0c989390360d012da10149c2dd031844047d0cd98337460cdfa2a09dbca53d151bf0af5ac2bc6fd0366c326fcb066ea4239629ec1827c819dadf881b366080893b52164cb50b53ac6912720220275922cc9918642d658423e898b0830d47644d351458458433630c4f98a1a656b22a29f6c982ddbf39e2c21860f26281e5bf21b73cad6459340c0a3b9e74c6641a4c76fd4f7e46fc49c30c768df9cb3ed937e5610a7bf21270fb64df9584914544042d6a793b4544ec3bc2dc2449f34d4f64c36c24e8083159327cd351437e808b59832760f2cda2a13b0e7bf25849dba68a89db061611e51f0b5a02a2b26618a78df96d2764f83cb362761937e5831611611e59b30d033040c364cad19351c3ec61861a8e62864c64df92b40c37e593245150c3ba66ace7873c2255f6ac455471452c253c2446447951cc364c30c648c883cae62e6a795adfa027592ca310df9a7964814f9c6248a48ac9bf23e84f84f8fc91893e56a9e29e1013a63a6b598353c648fa32666cfc8f2618c189f1bf0d30d327c60c8f986c995aa298225905b8c353d930d513b16e6fca39d353d152b41aa288c928e08a3c98a75a42dc82066ea0224213b6acc1a062424f8a30d68b59a727df905accd9a727c9dbf23496a24e1f5306b6a0d14f2c22c2c1bf2c992262828e1a64fbf23e8dc8cd9937e49145511 (by decide +kernel))
+    (replay 9 8 18 0x58428af88f8bea1ab2fe64ced193306628a398337e8a8c98cd87d6ac1f58337e80c1a06dceb7c5450769153ead59470ed0fb36e8f9030ed49c8ab7eb685a8ed22b068b68759934843260fb6dd3b4841f6d593b49c834f88fcb0615e3364393b16e3ea4fb5610e27dbf40ced0c98eb4844844ec5b8a68b52764f8a36ac7e58340cc514f37e8a992246316643ec7587d8eb72c3f26eb0620364dad0c989390360d012da10149c2dd031844047d0cd98337460cdfa2a09dbca53d151bf0af5ac2bc6fd0366c326fcb066ea4239629ec1827c819dadf881b366080893b52164cb50b53ac6912720220275922cc9918642d658423e898b0830d47644d351458458433630c4f98a1a656b22a29f6c982ddbf39e2c21860f26281e5bf21b73cad6459340c0a3b9e74c6641a4c76fd4f7e46fc49c30c768df9cb3ed937e5610a7bf21270fb64df9584914544042d6a793b4544ec3bc2dc2449f34d4f64c36c24e8083159327cd351437e808b59832760f2cda2a13b0e7bf25849dba68a89db061611e51f0b5a02a2b26618a78df96d2764f83cb362761937e5831611611e59b30d033040c364cad19351c3ec61861a8e62864c64df92b40c37e593245150c3ba66ace7873c2255f6ac455471452c253c2446447951cc364c30c648c883cae62e6a795adfa027592ca310df9a7964814f9c6248a48ac9bf23e84f84f8fc91893e56a9e29e1013a63a6b598353c648fa32666cfc8f2618c189f1bf0d30d327c60c8f986c995aa298225905b8c353d930d513b16e6fca39d353d152b41aa288c928e08a3c98a75a42dc82066ea0224213b6acc1a062424f8a30d68b59a727df905accd9a727c9dbf23496a24e1f5306b6a0d14f2c22c2c1bf2c992262828e1a64fbf23e8dc8cd9937e49145511)
     (branch 136
-    (replay 6 5 9 0x8a8332648fa8081f4c9199304192c9bf28682441f50122a1b61f521e48ada122e8ac26498a07d18660869d0f2441f43148a8b51a440469d0f245d1069c9f1a733660d0f3148a8c97e4dd (by decide +kernel))
+    (replay 6 5 9 0x8a8332648fa8081f4c9199304192c9bf28682441f50122a1b61f521e48ada122e8ac26498a07d18660869d0f2441f43148a8b51a440469d0f245d1069c9f1a733660d0f3148a8c97e4dd)
     (branch 144
-    (replay 8 10 15 0x40b2887760b96464cb510328e629da2883e6f88b08c996b1885b9cf3270c95a13e2065a86fced1b733660c2066dc938eb47dbf8c451c77cdbad653c3363ad930eb336e79b70b5a0b336899031d6dfabe60e192b4dd1a41f63563ac27c864fabcab0836e9d89db26e88f8ac2449da1ab2b660d031731ab3966fcc18d6a0d69d031d656a021d13ec3060fb69cc1a1e578c240c3ac2bcfb1a4dd1068d5ac2768c995b3065cd011f445443c7584fa7616e8187d85b840d6d1dcc30f4891271d640c7d315993240a395b1f560c4fa02648fa07dac211e13f2c86fce7cb228a0222608195e30d5b40428a53d033064ec405933ec611011f68a9922024547903263e9921a44f81e5bf0f2b26ad98330d010791ab245584693b427d1f304ad02063ecaf1d6b08fa08a58479315b9 (by decide +kernel))
-    (replay 9 9 20 0x2e60fb44c75b56044b727db060911d1224fb0893ea30448b6e3153b43c60c3270583ecb77cc4eccdb9e416c1a1e15e7442b48707448939e8996e29e80c8993ed58c140c3262c2d59870c39863ed4f1471d337efc8a39d33066fc6fcc18a398337efc946a7a060ed16e27c2313f279593336ad98330cc11610c127dbf0c18e9ad669823ec88e89f91e55b30c354fb2442d660c585bf1bf326834206c9bf27d9aa324a349c1f630cd50af206769470ed58435674cc1bf21da482fa86abf2488d396b1f54627e5833054f43c0f2618df86ab36112c99833ec11230e47cad18a15e80d733066d83246a91260c3e67e58364cfb06a98364cc343c37e30d5b2d6416c19d30c50768f62dc3b4c196b1833ec60cb58fb7cc9f18656844844dab2b660c8f8fb1bf306f993e74cd50fb23e1f347ce99aa48b2669818364c893541aa3244f8c364cdf86de19191336e98fcb066fc905cf1933366fcc19cf30c792b4354648d598337e37ef98f237e432c999b73cb740c36c60cb58e986291f27ce59832d6c99a60dbb26ad99b30cc15140f63b46448a986568c502bc8fba2c99223561da74d930c924e40dbf018c8964c49d7308940d9b093b3623e584585d31c156d9330cc13adb91f51821f63acc996b39e3061917f060c82c98c98a2fc823e609da1445ac1a14510353c6fcc337440cb503ed9343c75857a063361a6d58b5a3e9388183cec990f51caf0b73ac5acc11032d5133b5d1073db916b1cf3a6a79069f6d38db9cf0898db28ee5ba229e51cd3bf2b9a1e0c19ab37e73d132dc51a064542be5adab20d43ec18698c33f2ad84fa0d1137443143ebf2b9856cb7182818a349c19b34e6fdd330473cdf8e7b565a8a33acc966501 (by decide +kernel))))))))
+    (replay 8 10 15 0x40b2887760b96464cb510328e629da2883e6f88b08c996b1885b9cf3270c95a13e2065a86fced1b733660c2066dc938eb47dbf8c451c77cdbad653c3363ad930eb336e79b70b5a0b336899031d6dfabe60e192b4dd1a41f63563ac27c864fabcab0836e9d89db26e88f8ac2449da1ab2b660d031731ab3966fcc18d6a0d69d031d656a021d13ec3060fb69cc1a1e578c240c3ac2bcfb1a4dd1068d5ac2768c995b3065cd011f445443c7584fa7616e8187d85b840d6d1dcc30f4891271d640c7d315993240a395b1f560c4fa02648fa07dac211e13f2c86fce7cb228a0222608195e30d5b40428a53d033064ec405933ec611011f68a9922024547903263e9921a44f81e5bf0f2b26ad98330d010791ab245584693b427d1f304ad02063ecaf1d6b08fa08a58479315b9)
+    (replay 9 9 20 0x2e60fb44c75b56044b727db060911d1224fb0893ea30448b6e3153b43c60c3270583ecb77cc4eccdb9e416c1a1e15e7442b48707448939e8996e29e80c8993ed58c140c3262c2d59870c39863ed4f1471d337efc8a39d33066fc6fcc18a398337efc946a7a060ed16e27c2313f279593336ad98330cc11610c127dbf0c18e9ad669823ec88e89f91e55b30c354fb2442d660c585bf1bf326834206c9bf27d9aa324a349c1f630cd50af206769470ed58435674cc1bf21da482fa86abf2488d396b1f54627e5833054f43c0f2618df86ab36112c99833ec11230e47cad18a15e80d733066d83246a91260c3e67e58364cfb06a98364cc343c37e30d5b2d6416c19d30c50768f62dc3b4c196b1833ec60cb58fb7cc9f18656844844dab2b660c8f8fb1bf306f993e74cd50fb23e1f347ce99aa48b2669818364c893541aa3244f8c364cdf86de19191336e98fcb066fc905cf1933366fcc19cf30c792b4354648d598337e37ef98f237e432c999b73cb740c36c60cb58e986291f27ce59832d6c99a60dbb26ad99b30cc15140f63b46448a986568c502bc8fba2c99223561da74d930c924e40dbf018c8964c49d7308940d9b093b3623e584585d31c156d9330cc13adb91f51821f63acc996b39e3061917f060c82c98c98a2fc823e609da1445ac1a14510353c6fcc337440cb503ed9343c75857a063361a6d58b5a3e9388183cec990f51caf0b73ac5acc11032d5133b5d1073db916b1cf3a6a79069f6d38db9cf0898db28ee5ba229e51cd3bf2b9a1e0c19ab37e73d132dc51a064542be5adab20d43ec18698c33f2ad84fa0d1137443143ebf2b9856cb7182818a349c19b34e6fdd330473cdf8e7b565a8a33acc966501)))))))
 
 theorem checked : OMA.R_Green14_W_3_19_R3_H4_R1_H1_R1.H2 := by
   intro w first last support red154 red230  color1 color2 color3

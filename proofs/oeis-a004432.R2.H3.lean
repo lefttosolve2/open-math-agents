@@ -1,6 +1,9 @@
 import OMAReductions.R_oeis_a004432_R2
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 1000000 in
+section
 
--- Credit: @MattGaiser
 
 namespace A004432FactorSieve
 
@@ -147,10 +150,10 @@ abbrev all_cons_of_records {α : Type} {g : α → Bool} {p : α} {ps : List α}
 
 abbrev tree_of_records (N : Nat) (f : Bool) (r parent lo d : Nat) (P : List Nat)
     (height : r+1=parent)
-    (guard : decide (N ≤ d*(cap N d (r+2))^(r+2))=true)
-    (cover : (List.range' lo (cap N d (r+2)-lo)).all
-      (fun p => !(enabled N f r d p) || decide (p ∈ P))=true)
-    (children : P.all (branch N f r d)=true) :
+    
+    
+    (children : P.all (branch N f r d)=true) (guard : decide (N ≤ d*(cap N d (r+2))^(r+2))=true := by decide +kernel) (cover : (List.range' lo (cap N d (r+2)-lo)).all
+      (fun p => !(enabled N f r d p) || decide (p ∈ P))=true := by decide +kernel) :
     tree N f (leaf N) parent lo d = true := by
   rw [←height]
   exact tree_of_children N f r lo d P guard cover children
@@ -428,8 +431,6 @@ end A004432FactorSieve
 
 namespace A004432FactorSieve
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private abbrev masks_checked : rows.all (fun r => decide (Valid r)) = true := by
   decide +kernel
 
@@ -444,203 +445,125 @@ abbrev ac0 (N r d p : Nat) (f : Bool) {ps : List Nat}
     (p::ps).all (branch N f r d) = true :=
   all_cons_of_records (branch_of_record N f r d p (p+1) (d*p) rfl rfl hp h) ht
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc23 : tree n32 false (leaf n32) 1 18 1105 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc24 : tree n32 false (leaf n32) 1 30 1885 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc26 : tree n32 false (leaf n32) 1 38 2405 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc28 : tree n32 false (leaf n32) 1 42 2665 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc30 : tree n32 false (leaf n32) 1 54 3445 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc32 : tree n32 false (leaf n32) 1 62 3965 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc34 : tree n32 false (leaf n32) 1 74 4745 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc36 : tree n32 false (leaf n32) 1 90 5785 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc38 : tree n32 false (leaf n32) 1 98 6305 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc46 : tree n32 false (leaf n32) 1 102 6565 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc48 : tree n32 false (leaf n32) 1 110 7085 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc50 : tree n32 false (leaf n32) 1 114 7345 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc52 : tree n32 false (leaf n32) 1 138 8905 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc53 : tree n32 false (leaf n32) 1 150 9685 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc56 : tree n32 false (leaf n32) 1 158 10205 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc58 : tree n32 false (leaf n32) 1 174 11245 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc60 : tree n32 false (leaf n32) 1 182 11765 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc62 : tree n32 false (leaf n32) 1 194 12545 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc64 : tree n32 false (leaf n32) 1 198 12805 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc66 : tree n32 false (leaf n32) 1 230 14885 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc68 : tree n32 false (leaf n32) 1 234 15145 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc70 : tree n32 false (leaf n32) 1 242 15665 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc72 : tree n32 false (leaf n32) 1 258 16705 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc74 : tree n32 false (leaf n32) 1 270 17485 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc76 : tree n32 false (leaf n32) 1 278 18005 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc78 : tree n32 false (leaf n32) 1 282 18265 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc80 : tree n32 false (leaf n32) 1 290 18785 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc82 : tree n32 false (leaf n32) 1 294 19045 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc84 : tree n32 false (leaf n32) 1 314 20345 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc86 : tree n32 false (leaf n32) 1 318 20605 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc88 : tree n32 false (leaf n32) 1 338 21905 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc90 : tree n32 false (leaf n32) 1 350 22685 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc92 : tree n32 false (leaf n32) 1 354 22945 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc94 : tree n32 false (leaf n32) 1 362 23465 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc96 : tree n32 false (leaf n32) 1 374 24245 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc97 : tree n32 false (leaf n32) 1 390 25285 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc98 : tree n32 false (leaf n32) 1 398 25805 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc99 : tree n32 false (leaf n32) 1 402 26065 = true := by
   decide +kernel
 
 def ch1 : List Nat := [17, 29, 37, 41, 53, 61, 73, 89, 97, 101, 109, 113, 137, 149, 157, 173, 181, 193, 197, 229, 233, 241, 257, 269, 277, 281, 289, 293, 313, 317, 337, 349, 353, 361, 373, 389, 397, 401]
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc5 : tree n32 false (leaf n32) 2 14 65 = true := by
   exact tree_of_records n32 false 1 2 14 65 ch1
-    rfl (by decide +kernel) (by decide +kernel)
+    rfl
     (ac0 n32 1 65 17 false (ps := List.drop 1 ch1) (by decide) tc23
       (ac0 n32 1 65 29 false (ps := List.drop 2 ch1) (by decide) tc24
       (ac0 n32 1 65 37 false (ps := List.drop 3 ch1) (by decide) tc26
@@ -681,178 +604,110 @@ abbrev tc5 : tree n32 false (leaf n32) 2 14 65 = true := by
       (ac0 n32 1 65 401 false (ps := List.drop 38 ch1) (by decide) tc99
       rfl))))))))))))))))))))))))))))))))))))))
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc25 : tree n32 false (leaf n32) 1 30 2465 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc27 : tree n32 false (leaf n32) 1 38 3145 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc29 : tree n32 false (leaf n32) 1 42 3485 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc31 : tree n32 false (leaf n32) 1 54 4505 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc33 : tree n32 false (leaf n32) 1 62 5185 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc35 : tree n32 false (leaf n32) 1 74 6205 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc37 : tree n32 false (leaf n32) 1 90 7565 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc39 : tree n32 false (leaf n32) 1 98 8245 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc47 : tree n32 false (leaf n32) 1 102 8585 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc49 : tree n32 false (leaf n32) 1 110 9265 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc51 : tree n32 false (leaf n32) 1 114 9605 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc54 : tree n32 false (leaf n32) 1 138 11645 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc55 : tree n32 false (leaf n32) 1 150 12665 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc57 : tree n32 false (leaf n32) 1 158 13345 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc59 : tree n32 false (leaf n32) 1 174 14705 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc61 : tree n32 false (leaf n32) 1 182 15385 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc63 : tree n32 false (leaf n32) 1 194 16405 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc65 : tree n32 false (leaf n32) 1 198 16745 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc67 : tree n32 false (leaf n32) 1 230 19465 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc69 : tree n32 false (leaf n32) 1 234 19805 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc71 : tree n32 false (leaf n32) 1 242 20485 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc73 : tree n32 false (leaf n32) 1 258 21845 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc75 : tree n32 false (leaf n32) 1 270 22865 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc77 : tree n32 false (leaf n32) 1 278 23545 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc79 : tree n32 false (leaf n32) 1 282 23885 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc81 : tree n32 false (leaf n32) 1 290 24565 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc83 : tree n32 false (leaf n32) 1 294 24905 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc85 : tree n32 false (leaf n32) 1 314 26605 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc87 : tree n32 false (leaf n32) 1 318 26945 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc89 : tree n32 false (leaf n32) 1 338 28645 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc91 : tree n32 false (leaf n32) 1 350 29665 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc93 : tree n32 false (leaf n32) 1 354 30005 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc95 : tree n32 false (leaf n32) 1 362 30685 = true := by
   decide +kernel
 
 def ch0 : List Nat := [29, 37, 41, 53, 61, 73, 89, 97, 101, 109, 113, 137, 149, 157, 173, 181, 193, 197, 229, 233, 241, 257, 269, 277, 281, 289, 293, 313, 317, 337, 349, 353, 361]
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc6 : tree n32 false (leaf n32) 2 18 85 = true := by
   exact tree_of_records n32 false 1 2 18 85 ch0
-    rfl (by decide +kernel) (by decide +kernel)
+    rfl
     (ac0 n32 1 85 29 false (ps := List.drop 1 ch0) (by decide) tc25
       (ac0 n32 1 85 37 false (ps := List.drop 2 ch0) (by decide) tc27
       (ac0 n32 1 85 41 false (ps := List.drop 3 ch0) (by decide) tc29
@@ -888,83 +743,53 @@ abbrev tc6 : tree n32 false (leaf n32) 2 18 85 = true := by
       (ac0 n32 1 85 361 false (ps := List.drop 33 ch0) (by decide) tc95
       rfl)))))))))))))))))))))))))))))))))
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc15 : tree n32 false (leaf n32) 2 30 145 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc16 : tree n32 false (leaf n32) 2 38 185 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc17 : tree n32 false (leaf n32) 2 42 205 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc18 : tree n32 false (leaf n32) 2 54 265 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc19 : tree n32 false (leaf n32) 2 62 305 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc20 : tree n32 false (leaf n32) 2 74 365 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc21 : tree n32 false (leaf n32) 2 90 445 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc22 : tree n32 false (leaf n32) 2 98 485 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc40 : tree n32 false (leaf n32) 2 102 505 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc41 : tree n32 false (leaf n32) 2 110 545 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc42 : tree n32 false (leaf n32) 2 114 565 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc43 : tree n32 false (leaf n32) 2 138 685 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc44 : tree n32 false (leaf n32) 2 150 745 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc45 : tree n32 false (leaf n32) 2 158 785 = true := by
   decide +kernel
 
 def ch2 : List Nat := [13, 17, 29, 37, 41, 53, 61, 73, 89, 97, 101, 109, 113, 137, 149, 157]
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc0 : tree n32 false (leaf n32) 3 6 5 = true := by
   exact tree_of_records n32 false 2 3 6 5 ch2
-    rfl (by decide +kernel) (by decide +kernel)
+    rfl
     (ac0 n32 2 5 13 false (ps := List.drop 1 ch2) (by decide) tc5
       (ac0 n32 2 5 17 false (ps := List.drop 2 ch2) (by decide) tc6
       (ac0 n32 2 5 29 false (ps := List.drop 3 ch2) (by decide) tc15
@@ -983,53 +808,35 @@ abbrev tc0 : tree n32 false (leaf n32) 3 6 5 = true := by
       (ac0 n32 2 5 157 false (ps := List.drop 16 ch2) (by decide) tc45
       rfl))))))))))))))))
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc7 : tree n32 false (leaf n32) 3 14 13 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc8 : tree n32 false (leaf n32) 3 18 17 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc9 : tree n32 false (leaf n32) 3 30 29 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc10 : tree n32 false (leaf n32) 3 38 37 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc11 : tree n32 false (leaf n32) 3 42 41 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc12 : tree n32 false (leaf n32) 3 54 53 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc13 : tree n32 false (leaf n32) 3 62 61 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc14 : tree n32 false (leaf n32) 3 74 73 = true := by
   decide +kernel
 
 def ch3 : List Nat := [5, 13, 17, 29, 37, 41, 53, 61, 73]
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc1 : tree n32 false (leaf n32) 4 0 1 = true := by
   exact tree_of_records n32 false 3 4 0 1 ch3
-    rfl (by decide +kernel) (by decide +kernel)
+    rfl
     (ac0 n32 3 1 5 false (ps := List.drop 1 ch3) (by decide) tc0
       (ac0 n32 3 1 13 false (ps := List.drop 2 ch3) (by decide) tc7
       (ac0 n32 3 1 17 false (ps := List.drop 3 ch3) (by decide) tc8
@@ -1041,18 +848,12 @@ abbrev tc1 : tree n32 false (leaf n32) 4 0 1 = true := by
       (ac0 n32 3 1 73 false (ps := List.drop 9 ch3) (by decide) tc14
       rfl)))))))))
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc2 : tree 17179869184 false (leaf 17179869184) 5 0 1 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc3 : tree 68719476736 false (leaf 68719476736) 6 0 1 = true := by
   decide +kernel
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 abbrev tc4 : tree 549755813888 false (leaf 549755813888) 7 0 1 = true := by
   decide +kernel
 
