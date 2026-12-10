@@ -1,20 +1,11 @@
 import OMAReductions.R_Erdos101_erdos_101_R1_H1_R1_H2_R1_H2_R1_H1_R2
-
-/-!
-# Scratch proofs for Erdos101.R1.H1.R1.H2.R1.H2.{R2, R3} H1 and H2
--/
-
-namespace ScratchR1H1R1H2R1H2
-
 open EuclideanGeometry MvPolynomial
 open scoped Classical
-
 private lemma totalDegree_mul_eq {A B : MvPolynomial (Fin 2) ℝ} (hA : A ≠ 0) (hB : B ≠ 0) :
     (A * B).totalDegree = A.totalDegree + B.totalDegree := by
   classical
   let e : MvPolynomial (Fin 2) ℝ ≃+* MvPolynomial (Fin 2) ℝ := RingEquiv.refl _
   exact MvPolynomial.totalDegree_mul_of_isDomain hA hB
-
 private lemma factor_cover_aux :
     ∀ n : ℕ, ∀ F : MvPolynomial (Fin 2) ℝ, F ≠ 0 → F.totalDegree = n →
       ∃ C : Finset (MvPolynomial (Fin 2) ℝ), C.card ≤ n ∧
@@ -83,16 +74,7 @@ private lemma factor_cover_aux :
             exact ⟨g, Finset.mem_union_left CB hg, hgp⟩
           · obtain ⟨g, hg, hgp⟩ := hCBcov p hpB
             exact ⟨g, Finset.mem_union_right CA hg, hgp⟩
-
-theorem r2_h2 :
-    ∀ d : ℕ, ∀ F : MvPolynomial (Fin 2) ℝ, F ≠ 0 → F.totalDegree ≤ d →
-      ∃ C : Finset (MvPolynomial (Fin 2) ℝ), C.card ≤ d ∧
-        (∀ g ∈ C, Irreducible g ∧ g.totalDegree ≤ d ∧ g ∣ F) ∧
-        ∀ p : ℝ², eval (fun i => p i) F = 0 → ∃ g ∈ C, eval (fun i => p i) g = 0 := by
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R1_H2_R1_H2_R1_H1_R2.H2 := by
   intro d F hF hdeg
   obtain ⟨C, hcard, hC, hcov⟩ := factor_cover_aux F.totalDegree F hF rfl
   exact ⟨C, hcard.trans hdeg, fun g hg => ⟨(hC g hg).1, (hC g hg).2.1.trans hdeg, (hC g hg).2.2⟩, hcov⟩
-
-end ScratchR1H1R1H2R1H2
-
-theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R1_H2_R1_H2_R1_H1_R2.H2 := ScratchR1H1R1H2R1H2.r2_h2

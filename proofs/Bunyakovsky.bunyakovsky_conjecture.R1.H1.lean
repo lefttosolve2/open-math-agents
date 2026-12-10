@@ -1,15 +1,5 @@
 import OMAReductions.R_Bunyakovsky_bunyakovsky_conjecture_R1
-import Mathlib
-
--- Step Bunyakovsky.bunyakovsky_conjecture.R1.H1: hypothesis H1 of reduction Bunyakovsky.bunyakovsky_conjecture.R1
--- Credit: @ivillar. Degree one: write f = a X + b with a > 0; the Schinzel condition forces gcd(a, b) = 1, and Dirichlet's theorem (Mathlib Nat.forall_exists_prime_gt_and_zmodEq) gives infinitely many primes p = a n + b.
-
-/-! Step Bunyakovsky.bunyakovsky_conjecture.R1.H1. -/
-
 open Polynomial
-
-namespace P8Dirichlet
-
 lemma deg_one (f : ℤ[X]) (hdeg : f.natDegree = 1) (hlc : 0 < f.leadingCoeff)
     (hS : SchinzelCondition {f}) : Infinite {n : ℕ | (f.eval (n : ℤ)).natAbs.Prime} := by
   set a := f.coeff 1 with ha
@@ -21,7 +11,6 @@ lemma deg_one (f : ℤ[X]) (hdeg : f.natDegree = 1) (hlc : 0 < f.leadingCoeff)
     intro x
     conv_lhs => rw [Polynomial.eq_X_add_C_of_natDegree_le_one hdeg.le]
     simp [ha, hb]
-  -- gcd(a, b) = 1 from the Schinzel condition
   have hcop : IsCoprime b (a.toNat : ℤ) := by
     rw [Int.toNat_of_nonneg hapos.le, Int.isCoprime_iff_gcd_eq_one]
     by_contra hne
@@ -61,12 +50,5 @@ lemma deg_one (f : ℤ[X]) (hdeg : f.natDegree = 1) (hlc : 0 < f.leadingCoeff)
     rw [heval, Int.toNat_of_nonneg (by omega), hpm]
     simpa using hpp
   · omega
-
-theorem bun_h1 : ∀ f : ℤ[X], f.natDegree = 1 → BunyakovskyCondition f → SchinzelCondition {f} →
-    Infinite {n : ℕ | (f.eval (n : ℤ)).natAbs.Prime} :=
-  fun f hdeg hB hS => deg_one f hdeg hB.2.2 hS
-
-end P8Dirichlet
-
 theorem OMA.solution : OMA.R_Bunyakovsky_bunyakovsky_conjecture_R1.H1 :=
-  P8Dirichlet.bun_h1
+  fun f hdeg hB hS => deg_one f hdeg hB.2.2 hS

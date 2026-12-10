@@ -1,19 +1,5 @@
 import OMAReductions.R_Erdos101_erdos_101_R13_H2_R3_H2_R1_H2_R1
-
--- Proof of Erdos101.erdos_101.R13.H2.R3.H2.R1.H2.R1.H1
--- Credit: @TheBarLab
-
-/-!
-# Proof of Quantitative Markov Rich-Pair Averaging (`R13.H2.R3.H2.R1.H2.R1.H1`)
--/
-
-namespace OMA.R_Erdos101_R13_H2_R3_H2_R1_H2_R1_H1Helper
-
-open EuclideanGeometry Finset
-open scoped BigOperators Classical
-
-theorem markov_rich_pairs :
-    OMA.R_Erdos101_erdos_101_R13_H2_R3_H2_R1_H2_R1.H1 := by
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R13_H2_R3_H2_R1_H2_R1.H1 := by
   intro α M I w hα hM hI hw hsum
   let H := I.filter (fun i => (α / 2) * (M : ℝ) ≤ (w i : ℝ))
   let L := I.filter (fun i => ¬ (α / 2) * (M : ℝ) ≤ (w i : ℝ))
@@ -40,8 +26,3 @@ theorem markov_rich_pairs :
     have h1 : (M : ℝ) * ((α / 2) * (M : ℝ) ^ 2) = (α / 2) * (M : ℝ) ^ 3 := by ring
     linarith
   exact le_of_mul_le_mul_left hcomb hMpos
-
-end OMA.R_Erdos101_R13_H2_R3_H2_R1_H2_R1_H1Helper
-
-theorem OMA.solution : OMA.R_Erdos101_erdos_101_R13_H2_R3_H2_R1_H2_R1.H1 :=
-  OMA.R_Erdos101_R13_H2_R3_H2_R1_H2_R1_H1Helper.markov_rich_pairs

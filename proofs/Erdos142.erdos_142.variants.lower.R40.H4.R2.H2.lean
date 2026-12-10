@@ -1,21 +1,5 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R40_H4_R2
-import Mathlib
-
-/-!
-# Step H2: a sequence with `4 f(j) ≤ f(j / 2)` whenever `j f(j) > ε` has `j f(j) → 0`
-
-For `0 ≤ f ≤ 1`: along `j → j / 2` the quantity `(j + 1)² f(j)` does not decrease while `j f(j) > δ`, so it stays
-below `(2 J)²` (`E142Iter.iter`).
--/
-
-namespace E142Iter
-
-/-- If `4 f(j) ≤ f(j / 2)` whenever `j f(j) > ε` and `j` is large, and `0 ≤ f ≤ 1`, then `j f(j) → 0`.
-Along `j → j / 2` the condition `j f(j) > δ` persists and `(j + 1)² f(j)` does not decrease, so
-`(j + 1)² f(j) ≤ (2 J)²` where `J` is the threshold; hence `j f(j) > δ` fails for `j > (2 J)² / δ`. -/
-theorem iter : ∀ f : ℕ → ℝ, (∀ j, 0 ≤ f j ∧ f j ≤ 1) →
-    (∀ ε : ℝ, 0 < ε → ∀ᶠ j : ℕ in Filter.atTop, ε < (j : ℝ) * f j → 4 * f j ≤ f (j / 2)) →
-    ∀ δ : ℝ, 0 < δ → ∀ᶠ j : ℕ in Filter.atTop, (j : ℝ) * f j ≤ δ := by
+theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R40_H4_R2.H2 := by
   intro f hf hstep δ hδ
   obtain ⟨J₁, hJ₁⟩ := Filter.eventually_atTop.1 (hstep δ hδ)
   obtain ⟨J, hJ⟩ : ∃ J : ℕ, J = max J₁ 2 := ⟨_, rfl⟩
@@ -72,8 +56,3 @@ theorem iter : ∀ f : ℕ → ℝ, (∀ j, 0 ≤ f j ∧ f j ≤ 1) →
   have hfj := hf j
   have hjr : (0 : ℝ) ≤ j := Nat.cast_nonneg _
   nlinarith [mul_le_mul_of_nonneg_left hlt.le hjr, mul_nonneg hjr hfj.1]
-
-end E142Iter
-
-theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R40_H4_R2.H2 :=
-  E142Iter.iter

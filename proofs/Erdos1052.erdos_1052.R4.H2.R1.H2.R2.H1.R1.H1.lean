@@ -1,16 +1,4 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R4_H2_R1_H2_R2_H1_R1
-
--- Step Erdos1052.erdos_1052.R4.H2.R1.H2.R2.H1.R1.H1: choose one preimage in S for each point of
--- f(S) (Mathlib's `Finset.exists_subset_injOn_image_eq_of_surjOn`), giving R with f injective on
--- R and |R| = |f(S)|. On R the relation x — f x has degree at most two (f is injective there
--- and has no fixed points), so a greedy choice, taking v and discarding f v and the preimage of
--- v, keeps at least one point in three: a set T with T ∩ f(T) = ∅ and |R| ≤ 3|T|.
--- Credit: @58trgrgy2s-oss
-
-namespace OMA.P_Erdos1052_erdos_1052_R4_H2_R1_H2_R2_H1_R1_H1
-
-/-- Greedy independent set in the degree-two graph `x — f x` on a set where `f` is injective
-and fixed-point free: pick `v`, discard `f v` and the preimage of `v`, recurse. -/
 theorem greedy (f : ℕ → ℕ) : ∀ (n : ℕ) (R : Finset ℕ), R.card = n → (∀ q ∈ R, f q ≠ q) →
     Set.InjOn f (R : Set ℕ) → ∃ T ⊆ R, Disjoint T (T.image f) ∧ R.card ≤ 3 * T.card := by
   intro n
@@ -69,10 +57,7 @@ theorem greedy (f : ℕ → ℕ) : ∀ (n : ℕ) (R : Finset ℕ), R.card = n �
       · exact Finset.disjoint_left.1 hdisj ha (Finset.mem_image.2 ⟨x, hx, hxa⟩)
   · rw [Finset.card_insert_of_notMem hvT']
     omega
-
-theorem main_step : ∀ (S : Finset ℕ) (f : ℕ → ℕ), (∀ q ∈ S, f q ≠ q) →
-    ∃ T ⊆ S, Set.InjOn f (T : Set ℕ) ∧ Disjoint T (T.image f) ∧
-      (S.image f).card ≤ 3 * T.card := by
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R4_H2_R1_H2_R2_H1_R1.H1 := by
   intro S f hfix
   classical
   obtain ⟨R, hRS, hinj, himg⟩ := Finset.exists_subset_injOn_image_eq_of_surjOn (f := f)
@@ -85,8 +70,3 @@ theorem main_step : ∀ (S : Finset ℕ) (f : ℕ → ℕ), (∀ q ∈ S, f q �
   refine ⟨T, hTR.trans hRS', hinj.mono (by exact_mod_cast hTR), hdisj, ?_⟩
   rw [← himg, Finset.card_image_of_injOn hinj]
   exact hcard
-
-end OMA.P_Erdos1052_erdos_1052_R4_H2_R1_H2_R2_H1_R1_H1
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R4_H2_R1_H2_R2_H1_R1.H1 :=
-  OMA.P_Erdos1052_erdos_1052_R4_H2_R1_H2_R2_H1_R1_H1.main_step

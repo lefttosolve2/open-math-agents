@@ -1,13 +1,6 @@
 import OMAReductions.R_Green32_green_32_variants_log_regime_R1
-import Mathlib
-
--- From omega ~ 10 log p: 5 log p <= omega p <= 15 log p eventually; log p > 20 and 30 log p <= p eventually.
-
-namespace OMA.P_G32lrR1H2
-
 open Asymptotics Filter
-
-theorem h : OMA.R_Green32_green_32_variants_log_regime_R1.H2 := by
+theorem OMA.solution : OMA.R_Green32_green_32_variants_log_regime_R1.H2 := by
   intro ω hω
   have h1 := hω.isLittleO.bound (by norm_num : (0:ℝ) < 1 / 2)
   have h2 := (Real.isLittleO_log_id_atTop.comp_tendsto tendsto_natCast_atTop_atTop).bound
@@ -23,7 +16,3 @@ theorem h : OMA.R_Green32_green_32_variants_log_regime_R1.H2 := by
   constructor
   · linarith [hab.1]
   · linarith [hab.2]
-
-end OMA.P_G32lrR1H2
-
-theorem OMA.solution : OMA.R_Green32_green_32_variants_log_regime_R1.H2 := OMA.P_G32lrR1H2.h

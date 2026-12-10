@@ -1,22 +1,9 @@
 import OMAReductions.R_Erdos101_erdos_101_R1_H1_R3_H2_R1_H2_R3
-import Mathlib
-
-/-!
-# Steiner Four-Line Packing, Univariate Bézout Restriction, and Star Cap Lemmas
-Shared proved hypotheses `H1`, `H2`, `H3` for `Erdos101.R1.H2.R2.H2.R3` and `Erdos101.R1.H2.R3.H2.R3`.
--/
-
--- Credit: @DPS0340
-
-namespace Scratch101R1H2R2H2R3
-
 open EuclideanGeometry Finset Polynomial
 open scoped BigOperators Classical
-
 noncomputable def restrictLine (p₀ v : ℝ²) : MvPolynomial (Fin 2) ℝ →+* Polynomial ℝ :=
   MvPolynomial.eval₂Hom C
     (fun i => C (p₀ i) + C (v i) * X)
-
 lemma eval_restrictLine (p₀ v : ℝ²) (P : MvPolynomial (Fin 2) ℝ) (t : ℝ) :
     (restrictLine p₀ v P).eval t = MvPolynomial.eval (fun i => p₀ i + t * v i) P := by
   let lhs : MvPolynomial (Fin 2) ℝ →+* ℝ := (evalRingHom t).comp (restrictLine p₀ v)
@@ -27,7 +14,6 @@ lemma eval_restrictLine (p₀ v : ℝ²) (P : MvPolynomial (Fin 2) ℝ) (t : ℝ
     · intro r; simp [lhs, rhs, restrictLine]
     · intro i; simp [lhs, rhs, restrictLine]; ring
   exact congrArg (fun f => f P) heq
-
 lemma restrictLine_monomial (p₀ v : ℝ²) (m : Fin 2 →₀ ℕ) (c : ℝ) :
     restrictLine p₀ v (MvPolynomial.monomial m c) =
       C c *
@@ -39,7 +25,6 @@ lemma restrictLine_monomial (p₀ v : ℝ²) (m : Fin 2 →₀ ℕ) (c : ℝ) :
     ring
   rw [h1, map_mul, map_mul, map_pow, map_pow]
   simp [restrictLine]
-
 lemma restrictLine_natDegree_le (p₀ v : ℝ²) (F : MvPolynomial (Fin 2) ℝ) :
     (restrictLine p₀ v F).natDegree ≤ F.totalDegree := by
   have hlin : ∀ i : Fin 2, (C (p₀ i) + C (v i) * X).natDegree ≤ 1 := by
@@ -76,13 +61,7 @@ lemma restrictLine_natDegree_le (p₀ v : ℝ²) (F : MvPolynomial (Fin 2) ℝ) 
     exact d0
   refine natDegree_mul_le.trans ?_
   omega
-
-theorem h2_univariate_bezout :
-    ∀ (d : ℕ) (F : MvPolynomial (Fin 2) ℝ), F.totalDegree ≤ d →
-      ∀ (p₀ v : ℝ²) (t₀ : ℝ),
-        MvPolynomial.eval (fun i => p₀ i + t₀ * v i) F ≠ 0 →
-        ∀ R : Finset ℝ,
-          (R.filter (fun t : ℝ => MvPolynomial.eval (fun i => p₀ i + t * v i) F = 0)).card ≤ d := by
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R3_H2_R1_H2_R3.H2 := by
   intro d F hdeg p₀ v t₀ hne0 R
   set g : Polynomial ℝ := restrictLine p₀ v F
   have hg_ne : g ≠ 0 := by
@@ -101,7 +80,3 @@ theorem h2_univariate_bezout :
     exact (Finset.mem_filter.mp ht).2
   exact (Finset.card_le_card hr).trans
     ((Multiset.toFinset_card_le _).trans ((card_roots' g).trans hg_deg))
-
-end Scratch101R1H2R2H2R3
-
-theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R3_H2_R1_H2_R3.H2 := Scratch101R1H2R2H2R3.h2_univariate_bezout

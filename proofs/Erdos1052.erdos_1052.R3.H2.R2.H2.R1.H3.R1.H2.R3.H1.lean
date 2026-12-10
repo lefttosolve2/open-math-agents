@@ -1,13 +1,5 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R3_H2_R2_H2_R1_H3_R1_H2_R3
-import Mathlib
-
-
-
-open Finset
-
-namespace LB2k1052
-
-theorem fac2 : ∀ p e : ℕ, p.Prime → p ≠ 2 → (Even e ∨ p % 4 = 1) → (1 + p ^ e).factorization 2 = 1 := by
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R3_H2_R2_H2_R1_H3_R1_H2_R3.H1 := by
   intro p e hp hp2 hcase
   have hodd : Odd p := hp.odd_of_ne_two hp2
   have hodd' : p % 2 = 1 := Nat.odd_iff.mp hodd
@@ -26,8 +18,3 @@ theorem fac2 : ∀ p e : ℕ, p.Prime → p ≠ 2 → (Even e ∨ p % 4 = 1) →
   have hm0 : m ≠ 0 := by omega
   rw [hm, Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply,
     Nat.factorization_eq_zero_of_not_dvd hmodd, Nat.prime_two.factorization_self]
-
-end LB2k1052
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R3_H2_R2_H2_R1_H3_R1_H2_R3.H1 :=
-  LB2k1052.fac2

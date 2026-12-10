@@ -1,15 +1,7 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R13_H3_R1_H2_R2
-import Mathlib
-
-/-! Proof of `Erdos142.erdos_142.variants.lower.R13.H3.R1.H2.R2.H2`. -/
-
-namespace OMA.P_Erdos142_erdos_142_variants_lower_R13_H3_R1_H2_R2_H2
-
 open Erdos142 Filter
-
 private lemma apFree_subset {s t : Set ℕ} {l : ℕ∞} (hst : s ⊆ t) (ht : t.IsAPOfLengthFree l) :
     s.IsAPOfLengthFree l := fun u hu hAP => ht u (hu.trans hst) hAP
-
 private lemma apFree_preimage_affine {k a d : ℕ} (hd : 0 < d) {s t : Set ℕ}
     (ht : t.IsAPOfLengthFree k) (hmap : ∀ x ∈ s, a + d * x ∈ t) :
     s.IsAPOfLengthFree k := by
@@ -38,18 +30,15 @@ private lemma apFree_preimage_affine {k a d : ℕ} (hd : 0 < d) {s t : Set ℕ}
       · rw [hueq]; exact ⟨n, hn, rfl⟩
       · dsimp only [g]; simp only [smul_eq_mul]; ring
   exact ht (g '' u) hsub ⟨a + d * a₀, d * d₀, hcard', heq'⟩
-
 private lemma bddAbove_r_set (k N : ℕ) :
     BddAbove {Finset.card S | (S : Finset ℕ) (_ : S ⊆ Finset.Icc 1 N)
       (_ : (S : Set ℕ).IsAPOfLengthFree k)} := by
   refine ⟨N, ?_⟩
   rintro _ ⟨S, hS, _, rfl⟩
   exact (Finset.card_le_card hS).trans_eq (Nat.card_Icc 1 N)
-
 private lemma card_le_r {k N : ℕ} {S : Finset ℕ} (hS : S ⊆ Finset.Icc 1 N)
     (hfree : (S : Set ℕ).IsAPOfLengthFree k) : S.card ≤ r k N :=
   le_csSup (bddAbove_r_set k N) ⟨S, hS, hfree, rfl⟩
-
 private lemma card_le_two_mul_r {k N : ℕ} {S : Finset ℕ} (hS : S ⊆ Finset.Icc 1 (2 * N))
     (hfree : (S : Set ℕ).IsAPOfLengthFree k) : S.card ≤ 2 * r k N := by
   let S₁ := S.filter (fun x => x ≤ N)
@@ -94,20 +83,10 @@ private lemma card_le_two_mul_r {k N : ℕ} {S : Finset ℕ} (hS : S ⊆ Finset.
     _ = S₁.card + S₂'.card := by rw [hc2_eq]
     _ ≤ r k N + r k N := Nat.add_le_add hc1 hc2'
     _ = 2 * r k N := by ring
-
-private theorem main_proof :
-    ∀ k N q : ℕ, 1 < k → ∀ B : Fin q → Finset ℕ,
-      (∀ i, B i ⊆ Finset.Icc 1 (2 * N)) →
-      (∀ i, ((B i : Finset ℕ) : Set ℕ).IsAPOfLengthFree k) →
-      (Finset.univ.biUnion B).card ≤ 2 * q * r k N := by
+theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R13_H3_R1_H2_R2.H2 := by
   intro k N q _ B hB hfree
   calc (Finset.univ.biUnion B).card
       ≤ ∑ i : Fin q, (B i).card := Finset.card_biUnion_le
     _ ≤ ∑ _i : Fin q, (2 * r k N) := Finset.sum_le_sum fun i _ => card_le_two_mul_r (hB i) (hfree i)
     _ = q * (2 * r k N) := by simp
     _ = 2 * q * r k N := by ring
-
-end OMA.P_Erdos142_erdos_142_variants_lower_R13_H3_R1_H2_R2_H2
-
-theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R13_H3_R1_H2_R2.H2 :=
-  OMA.P_Erdos142_erdos_142_variants_lower_R13_H3_R1_H2_R2_H2.main_proof

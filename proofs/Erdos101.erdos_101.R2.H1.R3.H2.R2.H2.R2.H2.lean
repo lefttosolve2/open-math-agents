@@ -1,19 +1,6 @@
 import OMAReductions.R_Erdos101_erdos_101_R2_H1_R3_H2_R2_H2_R2
-import Mathlib
-
-/-!
-# Erdos101.erdos_101.R2.H1.R3.H2.R2.H2.R2.H2
-
-Shortened from the previously accepted proof by removing declarations it does not use.
--/
-
--- Credit: @DPS0340
-
-namespace Scratch101R1H2R2H2R3
-
 open EuclideanGeometry Finset MvPolynomial
 open scoped BigOperators Classical
-
 private lemma line_eq_of_two_pts {S : Finset ℝ²} {L1 L2 : AffineSubspace ℝ ℝ²}
     (h1 : L1 ∈ linesWithPointsFor 4 (S : Set ℝ²))
     (h2 : L2 ∈ linesWithPointsFor 4 (S : Set ℝ²))
@@ -27,7 +14,6 @@ private lemma line_eq_of_two_pts {S : Finset ℝ²} {L1 L2 : AffineSubspace ℝ 
   have e2 : line[ℝ, p, q] = line[ℝ, x2, y2] :=
     affineSpan_pair_eq_of_mem_of_mem_of_ne hp2 hq2 hpq
   exact e1.symm.trans e2
-
 private lemma card_inter_eq_four {S : Finset ℝ²} {L : AffineSubspace ℝ ℝ²}
     (hfour : L ∈ linesWithPointsFor 4 (S : Set ℝ²)) :
     (S.filter (fun p => p ∈ L)).card = 4 := by
@@ -37,12 +23,7 @@ private lemma card_inter_eq_four {S : Finset ℝ²} {L : AffineSubspace ℝ ℝ�
     simp only [Set.mem_inter_iff, SetLike.mem_coe, Finset.mem_filter, and_comm]
   rw [hset, Set.ncard_coe_finset] at hncard
   exact hncard
-
-theorem h3_point_star_and_incidence :
-    ∀ (S : Finset ℝ²) (A : Finset (AffineSubspace ℝ ℝ²)),
-      (∀ L ∈ A, L ∈ linesWithPointsFor 4 (S : Set ℝ²)) →
-      (∑ p ∈ S, (A.filter (fun L => p ∈ L)).card = 4 * A.card) ∧
-      (∀ p ∈ S, 3 * (A.filter (fun L => p ∈ L)).card ≤ S.card - 1) := by
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R2_H1_R3_H2_R2_H2_R2.H2 := by
   intro S A hA
   refine ⟨?_, ?_⟩
   · have h1 : ∀ p ∈ S, (A.filter (fun L => p ∈ L)).card =
@@ -81,7 +62,3 @@ theorem h3_point_star_and_incidence :
       3 * Ap.card = (Ap.biUnion E).card := hbi.symm
       _ ≤ (S.erase p).card := Finset.card_le_card hsub
       _ = S.card - 1 := Finset.card_erase_of_mem hp
-
-end Scratch101R1H2R2H2R3
-
-theorem OMA.solution : OMA.R_Erdos101_erdos_101_R2_H1_R3_H2_R2_H2_R2.H2 := Scratch101R1H2R2H2R3.h3_point_star_and_incidence

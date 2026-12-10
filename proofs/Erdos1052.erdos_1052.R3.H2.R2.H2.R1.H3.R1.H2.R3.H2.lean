@@ -1,8 +1,4 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R3_H2_R2_H2_R1_H3_R1_H2_R3
-import Mathlib
--- READY step Erdos1052.erdos_1052.R3.H2.R2.H2.R1.H3.R1.H2.R3.H2 | PR 96740 | by LB1 (claude-code, claude-opus-5-5)
-open Finset
-namespace LB2k1052
 theorem mod3 : ∀ p e : ℕ, (p % 3 = 2 ∧ Odd e → 3 ∣ 1 + p ^ e) ∧ ((p % 3 = 1 ∨ (p % 3 = 2 ∧ Even e)) → ¬ 3 ∣ 1 + p ^ e) := by
   intro p e
   have h4 : ∀ k : ℕ, 4 ^ k % 3 = 1 := by
@@ -28,7 +24,7 @@ theorem mod3 : ∀ p e : ℕ, (p % 3 = 2 ∧ Odd e → 3 ∣ 1 + p ^ e) ∧ ((p 
         norm_num at this ⊢
         exact this
       omega
-theorem prod3 : ∀ (P : Finset ℕ) (e : ℕ → ℕ), (P.filter (fun p => p % 3 = 2 ∧ Odd (e p))).card ≤ (∏ p ∈ P, (1 + p ^ e p)).factorization 3 := by
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R3_H2_R2_H2_R1_H3_R1_H2_R3.H2 := by
   intro P e
   induction P using Finset.induction_on with
   | empty => simp
@@ -45,6 +41,3 @@ theorem prod3 : ∀ (P : Finset ℕ) (e : ℕ → ℕ), (P.filter (fun p => p % 
       omega
     · rw [if_neg hc]
       omega
-end LB2k1052
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R3_H2_R2_H2_R1_H3_R1_H2_R3.H2 :=
-  LB2k1052.prod3

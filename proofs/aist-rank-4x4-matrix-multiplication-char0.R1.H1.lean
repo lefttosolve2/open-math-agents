@@ -1,11 +1,4 @@
 import OMAReductions.R_aist_rank_4x4_matrix_multiplication_char0_R1
-import Mathlib
-
--- Entrywise matrix product as the double sum against the matrix-multiplication tensor.
-
-namespace OMA.P_MM4R1H1
-
-
 theorem mm_sum {R : Type*} [CommSemiring R] {n : ℕ} (A B : Matrix (Fin n) (Fin n) R)
     (i k : Fin n) :
     (A * B) i k = ∑ p : Fin n × Fin n, ∑ q : Fin n × Fin n,
@@ -26,9 +19,4 @@ theorem mm_sum {R : Type*} [CommSemiring R] {n : ℕ} (A B : Matrix (Fin n) (Fin
       exact absurd (Finset.mem_univ _) h
   rw [Finset.sum_congr rfl fun p _ => hq p, Fintype.sum_prod_type, Finset.sum_comm]
   simp only [Finset.sum_ite_eq, Finset.mem_univ, if_true]
-
-theorem h1q : OMA.R_aist_rank_4x4_matrix_multiplication_char0_R1.H1 := fun _ A B i k => mm_sum A B i k
-
-end OMA.P_MM4R1H1
-
-theorem OMA.solution : OMA.R_aist_rank_4x4_matrix_multiplication_char0_R1.H1 := OMA.P_MM4R1H1.h1q
+theorem OMA.solution : OMA.R_aist_rank_4x4_matrix_multiplication_char0_R1.H1 := fun _ A B i k => mm_sum A B i k

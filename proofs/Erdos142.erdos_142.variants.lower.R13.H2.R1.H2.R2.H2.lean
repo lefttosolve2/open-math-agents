@@ -1,12 +1,5 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R13_H2_R1_H2_R2
-import Mathlib
-
-/-! Proof of `Erdos142.erdos_142.variants.lower.R13.H2.R1.H2.R2.H2`. -/
-
-namespace OMA.P_Erdos142_erdos_142_variants_lower_R13_H2_R1_H2_R2_H2
-
 open Filter
-
 private lemma poly_log_eventually_le_pow2 (a b C : ℕ) :
     ∃ T0 : ℕ, ∀ t ≥ T0, (a * (t + 1) + b) ^ C ≤ 2 ^ t := by
   have htend : Tendsto (fun t : ℕ => ((t + 1 : ℕ) : ℝ) ^ C / (2 : ℝ) ^ (t + 1)) atTop (nhds 0) :=
@@ -36,10 +29,7 @@ private lemma poly_log_eventually_le_pow2 (a b C : ℕ) :
     push_cast at hmul hpow_le ⊢
     linarith
   exact_mod_cast hreal
-
-private theorem main_proof :
-    ∀ C M : ℕ, ∀ᶠ j : ℕ in atTop, ∃ m : ℕ,
-      M ≤ m ∧ j ^ 3 + 1 ≤ 2 ^ m ∧ m ^ C ≤ j := by
+theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R13_H2_R1_H2_R2.H2 := by
   intro C M
   obtain ⟨T0, hT0⟩ := poly_log_eventually_le_pow2 3 1 C
   rw [eventually_atTop]
@@ -60,8 +50,3 @@ private theorem main_proof :
       _ ≤ j := Nat.pow_log_le_self 2 (by
           have : 0 < 2 ^ max T0 M := pow_pos (by decide) _
           omega)
-
-end OMA.P_Erdos142_erdos_142_variants_lower_R13_H2_R1_H2_R2_H2
-
-theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R13_H2_R1_H2_R2.H2 :=
-  OMA.P_Erdos142_erdos_142_variants_lower_R13_H2_R1_H2_R2_H2.main_proof

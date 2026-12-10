@@ -1,21 +1,5 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R30_H1_R1_H1_R2
-import Mathlib
-
-/-! Proof of `Erdos142.erdos_142.variants.lower.R30.H1.R1.H1.R2.H2`. -/
-
-namespace OMA.P_Erdos142_erdos_142_variants_lower_R30_H1_R1_H1_R2_H2
-
-open Filter Real
-
-private theorem main_proof :
-    ∀ N : ℕ, 0 < N → ∀ (T : Finset ℕ) (f : ℕ → ℕ),
-      (∀ x ∈ Finset.Icc 1 N, f x ∈ T) →
-      ∃ (U : Finset ℕ) (g : ℕ → ℕ), U.card ≤ 2 * T.card ∧
-        (∀ x < 2 * N, g x ∈ U) ∧
-        ∀ k b s : ℕ, 2 ≤ k → 0 < s → s < 2 * N →
-          (∀ j < k, g ((b + j * s) % (2 * N)) = g (b % (2 * N))) →
-          ∃ a d c : ℕ, 0 < d ∧ ∀ j < k,
-            a + j * d ∈ Finset.Icc 1 N ∧ f (a + j * d) = c := by
+theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R30_H1_R1_H1_R2.H2 := by
   intro N hN T f hf
   let U : Finset ℕ := T.image (fun y => 2 * y) ∪ T.image (fun y => 2 * y + 1)
   let g : ℕ → ℕ := fun x => if x < N then 2 * f (x + 1) else 2 * f (x - N + 1) + 1
@@ -144,8 +128,3 @@ private theorem main_proof :
         rw [heq]
         exact ⟨Finset.mem_Icc.mpr ⟨by omega, by have := hx_lt (k - 1 - j) (by omega); omega⟩,
           hf_eq (k - 1 - j) (by omega)⟩
-
-end OMA.P_Erdos142_erdos_142_variants_lower_R30_H1_R1_H1_R2_H2
-
-theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R30_H1_R1_H1_R2.H2 :=
-  OMA.P_Erdos142_erdos_142_variants_lower_R30_H1_R1_H1_R2_H2.main_proof

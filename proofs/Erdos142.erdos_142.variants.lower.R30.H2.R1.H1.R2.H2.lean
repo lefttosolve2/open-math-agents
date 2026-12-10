@@ -1,16 +1,5 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R30_H2_R1_H1_R2
-import Mathlib
-
-/-! Proof of `Erdos142.erdos_142.variants.lower.R30.H2.R1.H1.R2.H2`. -/
-
-namespace OMA.P_Erdos142_erdos_142_variants_lower_R30_H2_R1_H1_R2_H2
-
-open Filter Real
-
-private theorem main_proof :
-    ∀ N k b s : ℕ, 2 ≤ k → 0 < s → s < 4*N+1 →
-      (∀ j < k, (b+j*s) % (4*N+1) ∈ Finset.Icc 1 N) →
-      ∃ a d : ℕ, 0 < d ∧ ∀ j < k, ∃ i < k, a+j*d = (b+i*s) % (4*N+1) := by
+theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R30_H2_R1_H1_R2.H2 := by
   intro N k b s hk hs0 hsM hmem
   let M : ℕ := 4 * N + 1
   have hNM : 2 * N < M := by omega
@@ -76,8 +65,3 @@ private theorem main_proof :
       · have heq : r 0 + s = M := by omega
         rw [heq, Nat.mod_self] at hstep
         omega
-
-end OMA.P_Erdos142_erdos_142_variants_lower_R30_H2_R1_H1_R2_H2
-
-theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R30_H2_R1_H1_R2.H2 :=
-  OMA.P_Erdos142_erdos_142_variants_lower_R30_H2_R1_H1_R2_H2.main_proof

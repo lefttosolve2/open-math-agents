@@ -1,17 +1,4 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H1_R1_H3_R2
-import Mathlib
-
-/-!
-# Pre-verified proof of PR #39683 H1 (`Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H2.R1.H1.R1.H3.R2.H1`)
-Credit: @DPS0340
--/
-
-namespace Scratch39683H1
-
-open Finset
-
--- Shortening: replace the custom Boolean primality reflection with a direct kernel-checked
--- finite certificate. Other prime divisors below 42 already exclude every unwanted q < 499.
 private lemma classify_lt_499 {q : ℕ} (hqlt : q < 499) (hp : q.Prime) (h5 : 5 ∣ q + 1)
     (honly : ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ q + 1 → c = 5) :
     q = 19 ∨ q = 79 ∨ q = 199 := by
@@ -20,24 +7,20 @@ private lemma classify_lt_499 {q : ℕ} (hqlt : q < 499) (hp : q.Prime) (h5 : 5 
       q.val = 19 ∨ q.val = 79 ∨ q.val = 199 := by
     decide +kernel
   exact hcases ⟨q, hqlt⟩ h5 hp (fun c hc hc2 hd => honly c hc hc2 hd)
-
 private noncomputable def term (q : ℕ) : ℚ :=
   if q = 19 then (800 / 729 : ℚ) else ((q : ℚ) + 1) / ((q : ℚ) - 1)
-
 private lemma term_pos {q : ℕ} (hp : q.Prime) : 0 < term q := by
   unfold term
   split_ifs with h
   · norm_num
   · have h2 : (2 : ℚ) ≤ (q : ℚ) := by exact_mod_cast hp.two_le
     exact div_pos (by linarith) (by linarith)
-
 private lemma term_le_499 {q : ℕ} (hq : 499 ≤ q) : term q ≤ 500 / 498 := by
   unfold term
   rw [if_neg (by omega)]
   have hq' : (499 : ℚ) ≤ (q : ℚ) := by exact_mod_cast hq
   rw [div_le_div_iff₀ (by linarith) (by norm_num)]
   linarith
-
 private lemma term_le_big {q : ℕ} (hp : q.Prime) (h5 : 5 ∣ q + 1)
     (honly : ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ q + 1 → c = 5) (hne199 : q ≠ 199) :
     term q ≤ 800 / 729 := by
@@ -47,13 +30,7 @@ private lemma term_le_big {q : ℕ} (hp : q.Prime) (h5 : 5 ∣ q + 1)
     · unfold term; norm_num
     · exact (hne199 rfl).elim
   · exact (term_le_499 (by omega)).trans (by norm_num)
-
-theorem five_leaf_prod_bound :
-    ∀ L : Finset ℕ, (∀ q ∈ L, q.Prime ∧ 5 ∣ q + 1 ∧
-        (∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ q + 1 → c = 5)) →
-      (¬ 5 ^ 3 ∣ ∏ q ∈ L, (q + 1)) → ¬ (19 ∈ L ∧ 79 ∈ L) →
-      (∏ q ∈ L, (if q = 19 then (800 / 729 : ℚ) else ((q : ℚ) + 1) / ((q : ℚ) - 1))) ≤
-        (800 / 729) * (500 / 498) := by
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H1_R1_H3_R2.H1 := by
   intro L hL hno5 hno19_79
   change (∏ q ∈ L, term q) ≤ (800 / 729) * (500 / 498)
   have hcard_le : L.card ≤ 2 := by
@@ -108,7 +85,3 @@ theorem five_leaf_prod_bound :
         · exact hnot199_a rfl
         · exact hnot199_a rfl
         · exact hnot199_a rfl
-
-end Scratch39683H1
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H1_R1_H3_R2.H1 := Scratch39683H1.five_leaf_prod_bound
