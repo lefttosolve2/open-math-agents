@@ -3,7 +3,6 @@ import Mathlib
 
 /-!
 Step OeisA38098.conjecture2.R2.H1: hypothesis H1 of reduction OeisA38098.conjecture2.R2.
-Credit: @RGerhardt-Pressmind
 
 Claim: the numbers `pi (m ^ 2) / m ^ 2` for the non-coprime pairs `m < n < 15648` are distinct (`pi` counts the primes up to its argument).
 
@@ -738,7 +737,7 @@ def Upto (n : ℕ) : Prop :=
 
 theorem upto3 : Upto 3 := fun m h1 h2 => by omega
 
-theorem upto_step (lo hi : ℕ) (h : Upto lo) (hs : segOK lo hi = true) : Upto hi := by
+theorem upto_step {lo hi : ℕ} (h : Upto lo) (hs : segOK lo hi = true := by decide +kernel) : Upto hi := by
   intro m h3 hm
   by_cases hlt : m < lo
   · exact h m h3 hlt
@@ -750,1132 +749,1132 @@ def ps (m : ℕ) : ℕ := ∑ j ∈ Finset.range m, tbl j
 theorem ps_succ (m : ℕ) : ps (m + 1) = ps m + tbl m := Finset.sum_range_succ _ _
 
 def prefix0 : PLift (Upto 5) :=
-  ⟨upto_step 3 5 upto3 (by decide +kernel)⟩
+  ⟨upto_step upto3⟩
 
 def prefix1 : PLift (Upto 13) :=
-  ⟨upto_step 5 13 prefix0.down (by decide +kernel)⟩
+  ⟨upto_step prefix0.down⟩
 
 def prefix2 : PLift (Upto 85) :=
-  ⟨upto_step 13 85 prefix1.down (by decide +kernel)⟩
+  ⟨upto_step prefix1.down⟩
 
 def prefix3 : PLift (Upto 1763) :=
-  ⟨upto_step 85 1763 prefix2.down (by decide +kernel)⟩
+  ⟨upto_step prefix2.down⟩
 
 def prefix4 : PLift (Upto 2354) :=
-  ⟨upto_step 1763 2354 prefix3.down (by decide +kernel)⟩
+  ⟨upto_step prefix3.down⟩
 
 def prefix5 : PLift (Upto 2766) :=
-  ⟨upto_step 2354 2766 prefix4.down (by decide +kernel)⟩
+  ⟨upto_step prefix4.down⟩
 
 def prefix6 : PLift (Upto 3094) :=
-  ⟨upto_step 2766 3094 prefix5.down (by decide +kernel)⟩
+  ⟨upto_step prefix5.down⟩
 
 def prefix7 : PLift (Upto 3370) :=
-  ⟨upto_step 3094 3370 prefix6.down (by decide +kernel)⟩
+  ⟨upto_step prefix6.down⟩
 
 def prefix8 : PLift (Upto 3611) :=
-  ⟨upto_step 3370 3611 prefix7.down (by decide +kernel)⟩
+  ⟨upto_step prefix7.down⟩
 
 def prefix9 : PLift (Upto 3826) :=
-  ⟨upto_step 3611 3826 prefix8.down (by decide +kernel)⟩
+  ⟨upto_step prefix8.down⟩
 
 def prefix10 : PLift (Upto 4020) :=
-  ⟨upto_step 3826 4020 prefix9.down (by decide +kernel)⟩
+  ⟨upto_step prefix9.down⟩
 
 def prefix11 : PLift (Upto 4200) :=
-  ⟨upto_step 4020 4200 prefix10.down (by decide +kernel)⟩
+  ⟨upto_step prefix10.down⟩
 
 def prefix12 : PLift (Upto 4366) :=
-  ⟨upto_step 4200 4366 prefix11.down (by decide +kernel)⟩
+  ⟨upto_step prefix11.down⟩
 
 def prefix13 : PLift (Upto 4521) :=
-  ⟨upto_step 4366 4521 prefix12.down (by decide +kernel)⟩
+  ⟨upto_step prefix12.down⟩
 
 def prefix14 : PLift (Upto 4667) :=
-  ⟨upto_step 4521 4667 prefix13.down (by decide +kernel)⟩
+  ⟨upto_step prefix13.down⟩
 
 def prefix15 : PLift (Upto 4805) :=
-  ⟨upto_step 4667 4805 prefix14.down (by decide +kernel)⟩
+  ⟨upto_step prefix14.down⟩
 
 def prefix16 : PLift (Upto 4937) :=
-  ⟨upto_step 4805 4937 prefix15.down (by decide +kernel)⟩
+  ⟨upto_step prefix15.down⟩
 
 def prefix17 : PLift (Upto 5062) :=
-  ⟨upto_step 4937 5062 prefix16.down (by decide +kernel)⟩
+  ⟨upto_step prefix16.down⟩
 
 def prefix18 : PLift (Upto 5182) :=
-  ⟨upto_step 5062 5182 prefix17.down (by decide +kernel)⟩
+  ⟨upto_step prefix17.down⟩
 
 def prefix19 : PLift (Upto 5297) :=
-  ⟨upto_step 5182 5297 prefix18.down (by decide +kernel)⟩
+  ⟨upto_step prefix18.down⟩
 
 def prefix20 : PLift (Upto 5408) :=
-  ⟨upto_step 5297 5408 prefix19.down (by decide +kernel)⟩
+  ⟨upto_step prefix19.down⟩
 
 def prefix21 : PLift (Upto 5514) :=
-  ⟨upto_step 5408 5514 prefix20.down (by decide +kernel)⟩
+  ⟨upto_step prefix20.down⟩
 
 def prefix22 : PLift (Upto 5617) :=
-  ⟨upto_step 5514 5617 prefix21.down (by decide +kernel)⟩
+  ⟨upto_step prefix21.down⟩
 
 def prefix23 : PLift (Upto 5716) :=
-  ⟨upto_step 5617 5716 prefix22.down (by decide +kernel)⟩
+  ⟨upto_step prefix22.down⟩
 
 def prefix24 : PLift (Upto 5812) :=
-  ⟨upto_step 5716 5812 prefix23.down (by decide +kernel)⟩
+  ⟨upto_step prefix23.down⟩
 
 def prefix25 : PLift (Upto 5905) :=
-  ⟨upto_step 5812 5905 prefix24.down (by decide +kernel)⟩
+  ⟨upto_step prefix24.down⟩
 
 def prefix26 : PLift (Upto 5996) :=
-  ⟨upto_step 5905 5996 prefix25.down (by decide +kernel)⟩
+  ⟨upto_step prefix25.down⟩
 
 def prefix27 : PLift (Upto 6084) :=
-  ⟨upto_step 5996 6084 prefix26.down (by decide +kernel)⟩
+  ⟨upto_step prefix26.down⟩
 
 def prefix28 : PLift (Upto 6170) :=
-  ⟨upto_step 6084 6170 prefix27.down (by decide +kernel)⟩
+  ⟨upto_step prefix27.down⟩
 
 def prefix29 : PLift (Upto 6254) :=
-  ⟨upto_step 6170 6254 prefix28.down (by decide +kernel)⟩
+  ⟨upto_step prefix28.down⟩
 
 def prefix30 : PLift (Upto 6335) :=
-  ⟨upto_step 6254 6335 prefix29.down (by decide +kernel)⟩
+  ⟨upto_step prefix29.down⟩
 
 def prefix31 : PLift (Upto 6414) :=
-  ⟨upto_step 6335 6414 prefix30.down (by decide +kernel)⟩
+  ⟨upto_step prefix30.down⟩
 
 def prefix32 : PLift (Upto 6492) :=
-  ⟨upto_step 6414 6492 prefix31.down (by decide +kernel)⟩
+  ⟨upto_step prefix31.down⟩
 
 def prefix33 : PLift (Upto 6568) :=
-  ⟨upto_step 6492 6568 prefix32.down (by decide +kernel)⟩
+  ⟨upto_step prefix32.down⟩
 
 def prefix34 : PLift (Upto 6643) :=
-  ⟨upto_step 6568 6643 prefix33.down (by decide +kernel)⟩
+  ⟨upto_step prefix33.down⟩
 
 def prefix35 : PLift (Upto 6716) :=
-  ⟨upto_step 6643 6716 prefix34.down (by decide +kernel)⟩
+  ⟨upto_step prefix34.down⟩
 
 def prefix36 : PLift (Upto 6788) :=
-  ⟨upto_step 6716 6788 prefix35.down (by decide +kernel)⟩
+  ⟨upto_step prefix35.down⟩
 
 def prefix37 : PLift (Upto 6858) :=
-  ⟨upto_step 6788 6858 prefix36.down (by decide +kernel)⟩
+  ⟨upto_step prefix36.down⟩
 
 def prefix38 : PLift (Upto 6927) :=
-  ⟨upto_step 6858 6927 prefix37.down (by decide +kernel)⟩
+  ⟨upto_step prefix37.down⟩
 
 def prefix39 : PLift (Upto 6994) :=
-  ⟨upto_step 6927 6994 prefix38.down (by decide +kernel)⟩
+  ⟨upto_step prefix38.down⟩
 
 def prefix40 : PLift (Upto 7060) :=
-  ⟨upto_step 6994 7060 prefix39.down (by decide +kernel)⟩
+  ⟨upto_step prefix39.down⟩
 
 def prefix41 : PLift (Upto 7125) :=
-  ⟨upto_step 7060 7125 prefix40.down (by decide +kernel)⟩
+  ⟨upto_step prefix40.down⟩
 
 def prefix42 : PLift (Upto 7189) :=
-  ⟨upto_step 7125 7189 prefix41.down (by decide +kernel)⟩
+  ⟨upto_step prefix41.down⟩
 
 def prefix43 : PLift (Upto 7252) :=
-  ⟨upto_step 7189 7252 prefix42.down (by decide +kernel)⟩
+  ⟨upto_step prefix42.down⟩
 
 def prefix44 : PLift (Upto 7314) :=
-  ⟨upto_step 7252 7314 prefix43.down (by decide +kernel)⟩
+  ⟨upto_step prefix43.down⟩
 
 def prefix45 : PLift (Upto 7375) :=
-  ⟨upto_step 7314 7375 prefix44.down (by decide +kernel)⟩
+  ⟨upto_step prefix44.down⟩
 
 def prefix46 : PLift (Upto 7435) :=
-  ⟨upto_step 7375 7435 prefix45.down (by decide +kernel)⟩
+  ⟨upto_step prefix45.down⟩
 
 def prefix47 : PLift (Upto 7494) :=
-  ⟨upto_step 7435 7494 prefix46.down (by decide +kernel)⟩
+  ⟨upto_step prefix46.down⟩
 
 def prefix48 : PLift (Upto 7552) :=
-  ⟨upto_step 7494 7552 prefix47.down (by decide +kernel)⟩
+  ⟨upto_step prefix47.down⟩
 
 def prefix49 : PLift (Upto 7609) :=
-  ⟨upto_step 7552 7609 prefix48.down (by decide +kernel)⟩
+  ⟨upto_step prefix48.down⟩
 
 def prefix50 : PLift (Upto 7666) :=
-  ⟨upto_step 7609 7666 prefix49.down (by decide +kernel)⟩
+  ⟨upto_step prefix49.down⟩
 
 def prefix51 : PLift (Upto 7722) :=
-  ⟨upto_step 7666 7722 prefix50.down (by decide +kernel)⟩
+  ⟨upto_step prefix50.down⟩
 
 def prefix52 : PLift (Upto 7777) :=
-  ⟨upto_step 7722 7777 prefix51.down (by decide +kernel)⟩
+  ⟨upto_step prefix51.down⟩
 
 def prefix53 : PLift (Upto 7832) :=
-  ⟨upto_step 7777 7832 prefix52.down (by decide +kernel)⟩
+  ⟨upto_step prefix52.down⟩
 
 def prefix54 : PLift (Upto 7886) :=
-  ⟨upto_step 7832 7886 prefix53.down (by decide +kernel)⟩
+  ⟨upto_step prefix53.down⟩
 
 def prefix55 : PLift (Upto 7939) :=
-  ⟨upto_step 7886 7939 prefix54.down (by decide +kernel)⟩
+  ⟨upto_step prefix54.down⟩
 
 def prefix56 : PLift (Upto 7992) :=
-  ⟨upto_step 7939 7992 prefix55.down (by decide +kernel)⟩
+  ⟨upto_step prefix55.down⟩
 
 def prefix57 : PLift (Upto 8044) :=
-  ⟨upto_step 7992 8044 prefix56.down (by decide +kernel)⟩
+  ⟨upto_step prefix56.down⟩
 
 def prefix58 : PLift (Upto 8095) :=
-  ⟨upto_step 8044 8095 prefix57.down (by decide +kernel)⟩
+  ⟨upto_step prefix57.down⟩
 
 def prefix59 : PLift (Upto 8146) :=
-  ⟨upto_step 8095 8146 prefix58.down (by decide +kernel)⟩
+  ⟨upto_step prefix58.down⟩
 
 def prefix60 : PLift (Upto 8196) :=
-  ⟨upto_step 8146 8196 prefix59.down (by decide +kernel)⟩
+  ⟨upto_step prefix59.down⟩
 
 def prefix61 : PLift (Upto 8245) :=
-  ⟨upto_step 8196 8245 prefix60.down (by decide +kernel)⟩
+  ⟨upto_step prefix60.down⟩
 
 def prefix62 : PLift (Upto 8294) :=
-  ⟨upto_step 8245 8294 prefix61.down (by decide +kernel)⟩
+  ⟨upto_step prefix61.down⟩
 
 def prefix63 : PLift (Upto 8342) :=
-  ⟨upto_step 8294 8342 prefix62.down (by decide +kernel)⟩
+  ⟨upto_step prefix62.down⟩
 
 def prefix64 : PLift (Upto 8390) :=
-  ⟨upto_step 8342 8390 prefix63.down (by decide +kernel)⟩
+  ⟨upto_step prefix63.down⟩
 
 def prefix65 : PLift (Upto 8437) :=
-  ⟨upto_step 8390 8437 prefix64.down (by decide +kernel)⟩
+  ⟨upto_step prefix64.down⟩
 
 def prefix66 : PLift (Upto 8484) :=
-  ⟨upto_step 8437 8484 prefix65.down (by decide +kernel)⟩
+  ⟨upto_step prefix65.down⟩
 
 def prefix67 : PLift (Upto 8530) :=
-  ⟨upto_step 8484 8530 prefix66.down (by decide +kernel)⟩
+  ⟨upto_step prefix66.down⟩
 
 def prefix68 : PLift (Upto 8576) :=
-  ⟨upto_step 8530 8576 prefix67.down (by decide +kernel)⟩
+  ⟨upto_step prefix67.down⟩
 
 def prefix69 : PLift (Upto 8622) :=
-  ⟨upto_step 8576 8622 prefix68.down (by decide +kernel)⟩
+  ⟨upto_step prefix68.down⟩
 
 def prefix70 : PLift (Upto 8667) :=
-  ⟨upto_step 8622 8667 prefix69.down (by decide +kernel)⟩
+  ⟨upto_step prefix69.down⟩
 
 def prefix71 : PLift (Upto 8712) :=
-  ⟨upto_step 8667 8712 prefix70.down (by decide +kernel)⟩
+  ⟨upto_step prefix70.down⟩
 
 def prefix72 : PLift (Upto 8756) :=
-  ⟨upto_step 8712 8756 prefix71.down (by decide +kernel)⟩
+  ⟨upto_step prefix71.down⟩
 
 def prefix73 : PLift (Upto 8800) :=
-  ⟨upto_step 8756 8800 prefix72.down (by decide +kernel)⟩
+  ⟨upto_step prefix72.down⟩
 
 def prefix74 : PLift (Upto 8843) :=
-  ⟨upto_step 8800 8843 prefix73.down (by decide +kernel)⟩
+  ⟨upto_step prefix73.down⟩
 
 def prefix75 : PLift (Upto 8886) :=
-  ⟨upto_step 8843 8886 prefix74.down (by decide +kernel)⟩
+  ⟨upto_step prefix74.down⟩
 
 def prefix76 : PLift (Upto 8928) :=
-  ⟨upto_step 8886 8928 prefix75.down (by decide +kernel)⟩
+  ⟨upto_step prefix75.down⟩
 
 def prefix77 : PLift (Upto 8970) :=
-  ⟨upto_step 8928 8970 prefix76.down (by decide +kernel)⟩
+  ⟨upto_step prefix76.down⟩
 
 def prefix78 : PLift (Upto 9012) :=
-  ⟨upto_step 8970 9012 prefix77.down (by decide +kernel)⟩
+  ⟨upto_step prefix77.down⟩
 
 def prefix79 : PLift (Upto 9053) :=
-  ⟨upto_step 9012 9053 prefix78.down (by decide +kernel)⟩
+  ⟨upto_step prefix78.down⟩
 
 def prefix80 : PLift (Upto 9094) :=
-  ⟨upto_step 9053 9094 prefix79.down (by decide +kernel)⟩
+  ⟨upto_step prefix79.down⟩
 
 def prefix81 : PLift (Upto 9135) :=
-  ⟨upto_step 9094 9135 prefix80.down (by decide +kernel)⟩
+  ⟨upto_step prefix80.down⟩
 
 def prefix82 : PLift (Upto 9175) :=
-  ⟨upto_step 9135 9175 prefix81.down (by decide +kernel)⟩
+  ⟨upto_step prefix81.down⟩
 
 def prefix83 : PLift (Upto 9215) :=
-  ⟨upto_step 9175 9215 prefix82.down (by decide +kernel)⟩
+  ⟨upto_step prefix82.down⟩
 
 def prefix84 : PLift (Upto 9255) :=
-  ⟨upto_step 9215 9255 prefix83.down (by decide +kernel)⟩
+  ⟨upto_step prefix83.down⟩
 
 def prefix85 : PLift (Upto 9294) :=
-  ⟨upto_step 9255 9294 prefix84.down (by decide +kernel)⟩
+  ⟨upto_step prefix84.down⟩
 
 def prefix86 : PLift (Upto 9333) :=
-  ⟨upto_step 9294 9333 prefix85.down (by decide +kernel)⟩
+  ⟨upto_step prefix85.down⟩
 
 def prefix87 : PLift (Upto 9372) :=
-  ⟨upto_step 9333 9372 prefix86.down (by decide +kernel)⟩
+  ⟨upto_step prefix86.down⟩
 
 def prefix88 : PLift (Upto 9410) :=
-  ⟨upto_step 9372 9410 prefix87.down (by decide +kernel)⟩
+  ⟨upto_step prefix87.down⟩
 
 def prefix89 : PLift (Upto 9448) :=
-  ⟨upto_step 9410 9448 prefix88.down (by decide +kernel)⟩
+  ⟨upto_step prefix88.down⟩
 
 def prefix90 : PLift (Upto 9486) :=
-  ⟨upto_step 9448 9486 prefix89.down (by decide +kernel)⟩
+  ⟨upto_step prefix89.down⟩
 
 def prefix91 : PLift (Upto 9523) :=
-  ⟨upto_step 9486 9523 prefix90.down (by decide +kernel)⟩
+  ⟨upto_step prefix90.down⟩
 
 def prefix92 : PLift (Upto 9560) :=
-  ⟨upto_step 9523 9560 prefix91.down (by decide +kernel)⟩
+  ⟨upto_step prefix91.down⟩
 
 def prefix93 : PLift (Upto 9597) :=
-  ⟨upto_step 9560 9597 prefix92.down (by decide +kernel)⟩
+  ⟨upto_step prefix92.down⟩
 
 def prefix94 : PLift (Upto 9634) :=
-  ⟨upto_step 9597 9634 prefix93.down (by decide +kernel)⟩
+  ⟨upto_step prefix93.down⟩
 
 def prefix95 : PLift (Upto 9670) :=
-  ⟨upto_step 9634 9670 prefix94.down (by decide +kernel)⟩
+  ⟨upto_step prefix94.down⟩
 
 def prefix96 : PLift (Upto 9706) :=
-  ⟨upto_step 9670 9706 prefix95.down (by decide +kernel)⟩
+  ⟨upto_step prefix95.down⟩
 
 def prefix97 : PLift (Upto 9742) :=
-  ⟨upto_step 9706 9742 prefix96.down (by decide +kernel)⟩
+  ⟨upto_step prefix96.down⟩
 
 def prefix98 : PLift (Upto 9778) :=
-  ⟨upto_step 9742 9778 prefix97.down (by decide +kernel)⟩
+  ⟨upto_step prefix97.down⟩
 
 def prefix99 : PLift (Upto 9813) :=
-  ⟨upto_step 9778 9813 prefix98.down (by decide +kernel)⟩
+  ⟨upto_step prefix98.down⟩
 
 def prefix100 : PLift (Upto 9848) :=
-  ⟨upto_step 9813 9848 prefix99.down (by decide +kernel)⟩
+  ⟨upto_step prefix99.down⟩
 
 def prefix101 : PLift (Upto 9883) :=
-  ⟨upto_step 9848 9883 prefix100.down (by decide +kernel)⟩
+  ⟨upto_step prefix100.down⟩
 
 def prefix102 : PLift (Upto 9918) :=
-  ⟨upto_step 9883 9918 prefix101.down (by decide +kernel)⟩
+  ⟨upto_step prefix101.down⟩
 
 def prefix103 : PLift (Upto 9952) :=
-  ⟨upto_step 9918 9952 prefix102.down (by decide +kernel)⟩
+  ⟨upto_step prefix102.down⟩
 
 def prefix104 : PLift (Upto 9986) :=
-  ⟨upto_step 9952 9986 prefix103.down (by decide +kernel)⟩
+  ⟨upto_step prefix103.down⟩
 
 def prefix105 : PLift (Upto 10020) :=
-  ⟨upto_step 9986 10020 prefix104.down (by decide +kernel)⟩
+  ⟨upto_step prefix104.down⟩
 
 def prefix106 : PLift (Upto 10054) :=
-  ⟨upto_step 10020 10054 prefix105.down (by decide +kernel)⟩
+  ⟨upto_step prefix105.down⟩
 
 def prefix107 : PLift (Upto 10088) :=
-  ⟨upto_step 10054 10088 prefix106.down (by decide +kernel)⟩
+  ⟨upto_step prefix106.down⟩
 
 def prefix108 : PLift (Upto 10121) :=
-  ⟨upto_step 10088 10121 prefix107.down (by decide +kernel)⟩
+  ⟨upto_step prefix107.down⟩
 
 def prefix109 : PLift (Upto 10154) :=
-  ⟨upto_step 10121 10154 prefix108.down (by decide +kernel)⟩
+  ⟨upto_step prefix108.down⟩
 
 def prefix110 : PLift (Upto 10187) :=
-  ⟨upto_step 10154 10187 prefix109.down (by decide +kernel)⟩
+  ⟨upto_step prefix109.down⟩
 
 def prefix111 : PLift (Upto 10220) :=
-  ⟨upto_step 10187 10220 prefix110.down (by decide +kernel)⟩
+  ⟨upto_step prefix110.down⟩
 
 def prefix112 : PLift (Upto 10253) :=
-  ⟨upto_step 10220 10253 prefix111.down (by decide +kernel)⟩
+  ⟨upto_step prefix111.down⟩
 
 def prefix113 : PLift (Upto 10285) :=
-  ⟨upto_step 10253 10285 prefix112.down (by decide +kernel)⟩
+  ⟨upto_step prefix112.down⟩
 
 def prefix114 : PLift (Upto 10317) :=
-  ⟨upto_step 10285 10317 prefix113.down (by decide +kernel)⟩
+  ⟨upto_step prefix113.down⟩
 
 def prefix115 : PLift (Upto 10349) :=
-  ⟨upto_step 10317 10349 prefix114.down (by decide +kernel)⟩
+  ⟨upto_step prefix114.down⟩
 
 def prefix116 : PLift (Upto 10381) :=
-  ⟨upto_step 10349 10381 prefix115.down (by decide +kernel)⟩
+  ⟨upto_step prefix115.down⟩
 
 def prefix117 : PLift (Upto 10413) :=
-  ⟨upto_step 10381 10413 prefix116.down (by decide +kernel)⟩
+  ⟨upto_step prefix116.down⟩
 
 def prefix118 : PLift (Upto 10444) :=
-  ⟨upto_step 10413 10444 prefix117.down (by decide +kernel)⟩
+  ⟨upto_step prefix117.down⟩
 
 def prefix119 : PLift (Upto 10475) :=
-  ⟨upto_step 10444 10475 prefix118.down (by decide +kernel)⟩
+  ⟨upto_step prefix118.down⟩
 
 def prefix120 : PLift (Upto 10506) :=
-  ⟨upto_step 10475 10506 prefix119.down (by decide +kernel)⟩
+  ⟨upto_step prefix119.down⟩
 
 def prefix121 : PLift (Upto 10537) :=
-  ⟨upto_step 10506 10537 prefix120.down (by decide +kernel)⟩
+  ⟨upto_step prefix120.down⟩
 
 def prefix122 : PLift (Upto 10568) :=
-  ⟨upto_step 10537 10568 prefix121.down (by decide +kernel)⟩
+  ⟨upto_step prefix121.down⟩
 
 def prefix123 : PLift (Upto 10599) :=
-  ⟨upto_step 10568 10599 prefix122.down (by decide +kernel)⟩
+  ⟨upto_step prefix122.down⟩
 
 def prefix124 : PLift (Upto 10629) :=
-  ⟨upto_step 10599 10629 prefix123.down (by decide +kernel)⟩
+  ⟨upto_step prefix123.down⟩
 
 def prefix125 : PLift (Upto 10659) :=
-  ⟨upto_step 10629 10659 prefix124.down (by decide +kernel)⟩
+  ⟨upto_step prefix124.down⟩
 
 def prefix126 : PLift (Upto 10689) :=
-  ⟨upto_step 10659 10689 prefix125.down (by decide +kernel)⟩
+  ⟨upto_step prefix125.down⟩
 
 def prefix127 : PLift (Upto 10719) :=
-  ⟨upto_step 10689 10719 prefix126.down (by decide +kernel)⟩
+  ⟨upto_step prefix126.down⟩
 
 def prefix128 : PLift (Upto 10749) :=
-  ⟨upto_step 10719 10749 prefix127.down (by decide +kernel)⟩
+  ⟨upto_step prefix127.down⟩
 
 def prefix129 : PLift (Upto 10779) :=
-  ⟨upto_step 10749 10779 prefix128.down (by decide +kernel)⟩
+  ⟨upto_step prefix128.down⟩
 
 def prefix130 : PLift (Upto 10808) :=
-  ⟨upto_step 10779 10808 prefix129.down (by decide +kernel)⟩
+  ⟨upto_step prefix129.down⟩
 
 def prefix131 : PLift (Upto 10837) :=
-  ⟨upto_step 10808 10837 prefix130.down (by decide +kernel)⟩
+  ⟨upto_step prefix130.down⟩
 
 def prefix132 : PLift (Upto 10866) :=
-  ⟨upto_step 10837 10866 prefix131.down (by decide +kernel)⟩
+  ⟨upto_step prefix131.down⟩
 
 def prefix133 : PLift (Upto 10895) :=
-  ⟨upto_step 10866 10895 prefix132.down (by decide +kernel)⟩
+  ⟨upto_step prefix132.down⟩
 
 def prefix134 : PLift (Upto 10924) :=
-  ⟨upto_step 10895 10924 prefix133.down (by decide +kernel)⟩
+  ⟨upto_step prefix133.down⟩
 
 def prefix135 : PLift (Upto 10953) :=
-  ⟨upto_step 10924 10953 prefix134.down (by decide +kernel)⟩
+  ⟨upto_step prefix134.down⟩
 
 def prefix136 : PLift (Upto 10982) :=
-  ⟨upto_step 10953 10982 prefix135.down (by decide +kernel)⟩
+  ⟨upto_step prefix135.down⟩
 
 def prefix137 : PLift (Upto 11010) :=
-  ⟨upto_step 10982 11010 prefix136.down (by decide +kernel)⟩
+  ⟨upto_step prefix136.down⟩
 
 def prefix138 : PLift (Upto 11038) :=
-  ⟨upto_step 11010 11038 prefix137.down (by decide +kernel)⟩
+  ⟨upto_step prefix137.down⟩
 
 def prefix139 : PLift (Upto 11066) :=
-  ⟨upto_step 11038 11066 prefix138.down (by decide +kernel)⟩
+  ⟨upto_step prefix138.down⟩
 
 def prefix140 : PLift (Upto 11094) :=
-  ⟨upto_step 11066 11094 prefix139.down (by decide +kernel)⟩
+  ⟨upto_step prefix139.down⟩
 
 def prefix141 : PLift (Upto 11122) :=
-  ⟨upto_step 11094 11122 prefix140.down (by decide +kernel)⟩
+  ⟨upto_step prefix140.down⟩
 
 def prefix142 : PLift (Upto 11150) :=
-  ⟨upto_step 11122 11150 prefix141.down (by decide +kernel)⟩
+  ⟨upto_step prefix141.down⟩
 
 def prefix143 : PLift (Upto 11178) :=
-  ⟨upto_step 11150 11178 prefix142.down (by decide +kernel)⟩
+  ⟨upto_step prefix142.down⟩
 
 def prefix144 : PLift (Upto 11206) :=
-  ⟨upto_step 11178 11206 prefix143.down (by decide +kernel)⟩
+  ⟨upto_step prefix143.down⟩
 
 def prefix145 : PLift (Upto 11233) :=
-  ⟨upto_step 11206 11233 prefix144.down (by decide +kernel)⟩
+  ⟨upto_step prefix144.down⟩
 
 def prefix146 : PLift (Upto 11260) :=
-  ⟨upto_step 11233 11260 prefix145.down (by decide +kernel)⟩
+  ⟨upto_step prefix145.down⟩
 
 def prefix147 : PLift (Upto 11287) :=
-  ⟨upto_step 11260 11287 prefix146.down (by decide +kernel)⟩
+  ⟨upto_step prefix146.down⟩
 
 def prefix148 : PLift (Upto 11314) :=
-  ⟨upto_step 11287 11314 prefix147.down (by decide +kernel)⟩
+  ⟨upto_step prefix147.down⟩
 
 def prefix149 : PLift (Upto 11341) :=
-  ⟨upto_step 11314 11341 prefix148.down (by decide +kernel)⟩
+  ⟨upto_step prefix148.down⟩
 
 def prefix150 : PLift (Upto 11368) :=
-  ⟨upto_step 11341 11368 prefix149.down (by decide +kernel)⟩
+  ⟨upto_step prefix149.down⟩
 
 def prefix151 : PLift (Upto 11395) :=
-  ⟨upto_step 11368 11395 prefix150.down (by decide +kernel)⟩
+  ⟨upto_step prefix150.down⟩
 
 def prefix152 : PLift (Upto 11422) :=
-  ⟨upto_step 11395 11422 prefix151.down (by decide +kernel)⟩
+  ⟨upto_step prefix151.down⟩
 
 def prefix153 : PLift (Upto 11448) :=
-  ⟨upto_step 11422 11448 prefix152.down (by decide +kernel)⟩
+  ⟨upto_step prefix152.down⟩
 
 def prefix154 : PLift (Upto 11474) :=
-  ⟨upto_step 11448 11474 prefix153.down (by decide +kernel)⟩
+  ⟨upto_step prefix153.down⟩
 
 def prefix155 : PLift (Upto 11500) :=
-  ⟨upto_step 11474 11500 prefix154.down (by decide +kernel)⟩
+  ⟨upto_step prefix154.down⟩
 
 def prefix156 : PLift (Upto 11526) :=
-  ⟨upto_step 11500 11526 prefix155.down (by decide +kernel)⟩
+  ⟨upto_step prefix155.down⟩
 
 def prefix157 : PLift (Upto 11552) :=
-  ⟨upto_step 11526 11552 prefix156.down (by decide +kernel)⟩
+  ⟨upto_step prefix156.down⟩
 
 def prefix158 : PLift (Upto 11578) :=
-  ⟨upto_step 11552 11578 prefix157.down (by decide +kernel)⟩
+  ⟨upto_step prefix157.down⟩
 
 def prefix159 : PLift (Upto 11604) :=
-  ⟨upto_step 11578 11604 prefix158.down (by decide +kernel)⟩
+  ⟨upto_step prefix158.down⟩
 
 def prefix160 : PLift (Upto 11630) :=
-  ⟨upto_step 11604 11630 prefix159.down (by decide +kernel)⟩
+  ⟨upto_step prefix159.down⟩
 
 def prefix161 : PLift (Upto 11656) :=
-  ⟨upto_step 11630 11656 prefix160.down (by decide +kernel)⟩
+  ⟨upto_step prefix160.down⟩
 
 def prefix162 : PLift (Upto 11681) :=
-  ⟨upto_step 11656 11681 prefix161.down (by decide +kernel)⟩
+  ⟨upto_step prefix161.down⟩
 
 def prefix163 : PLift (Upto 11706) :=
-  ⟨upto_step 11681 11706 prefix162.down (by decide +kernel)⟩
+  ⟨upto_step prefix162.down⟩
 
 def prefix164 : PLift (Upto 11731) :=
-  ⟨upto_step 11706 11731 prefix163.down (by decide +kernel)⟩
+  ⟨upto_step prefix163.down⟩
 
 def prefix165 : PLift (Upto 11756) :=
-  ⟨upto_step 11731 11756 prefix164.down (by decide +kernel)⟩
+  ⟨upto_step prefix164.down⟩
 
 def prefix166 : PLift (Upto 11781) :=
-  ⟨upto_step 11756 11781 prefix165.down (by decide +kernel)⟩
+  ⟨upto_step prefix165.down⟩
 
 def prefix167 : PLift (Upto 11806) :=
-  ⟨upto_step 11781 11806 prefix166.down (by decide +kernel)⟩
+  ⟨upto_step prefix166.down⟩
 
 def prefix168 : PLift (Upto 11831) :=
-  ⟨upto_step 11806 11831 prefix167.down (by decide +kernel)⟩
+  ⟨upto_step prefix167.down⟩
 
 def prefix169 : PLift (Upto 11856) :=
-  ⟨upto_step 11831 11856 prefix168.down (by decide +kernel)⟩
+  ⟨upto_step prefix168.down⟩
 
 def prefix170 : PLift (Upto 11881) :=
-  ⟨upto_step 11856 11881 prefix169.down (by decide +kernel)⟩
+  ⟨upto_step prefix169.down⟩
 
 def prefix171 : PLift (Upto 11906) :=
-  ⟨upto_step 11881 11906 prefix170.down (by decide +kernel)⟩
+  ⟨upto_step prefix170.down⟩
 
 def prefix172 : PLift (Upto 11930) :=
-  ⟨upto_step 11906 11930 prefix171.down (by decide +kernel)⟩
+  ⟨upto_step prefix171.down⟩
 
 def prefix173 : PLift (Upto 11954) :=
-  ⟨upto_step 11930 11954 prefix172.down (by decide +kernel)⟩
+  ⟨upto_step prefix172.down⟩
 
 def prefix174 : PLift (Upto 11978) :=
-  ⟨upto_step 11954 11978 prefix173.down (by decide +kernel)⟩
+  ⟨upto_step prefix173.down⟩
 
 def prefix175 : PLift (Upto 12002) :=
-  ⟨upto_step 11978 12002 prefix174.down (by decide +kernel)⟩
+  ⟨upto_step prefix174.down⟩
 
 def prefix176 : PLift (Upto 12026) :=
-  ⟨upto_step 12002 12026 prefix175.down (by decide +kernel)⟩
+  ⟨upto_step prefix175.down⟩
 
 def prefix177 : PLift (Upto 12050) :=
-  ⟨upto_step 12026 12050 prefix176.down (by decide +kernel)⟩
+  ⟨upto_step prefix176.down⟩
 
 def prefix178 : PLift (Upto 12074) :=
-  ⟨upto_step 12050 12074 prefix177.down (by decide +kernel)⟩
+  ⟨upto_step prefix177.down⟩
 
 def prefix179 : PLift (Upto 12098) :=
-  ⟨upto_step 12074 12098 prefix178.down (by decide +kernel)⟩
+  ⟨upto_step prefix178.down⟩
 
 def prefix180 : PLift (Upto 12122) :=
-  ⟨upto_step 12098 12122 prefix179.down (by decide +kernel)⟩
+  ⟨upto_step prefix179.down⟩
 
 def prefix181 : PLift (Upto 12146) :=
-  ⟨upto_step 12122 12146 prefix180.down (by decide +kernel)⟩
+  ⟨upto_step prefix180.down⟩
 
 def prefix182 : PLift (Upto 12169) :=
-  ⟨upto_step 12146 12169 prefix181.down (by decide +kernel)⟩
+  ⟨upto_step prefix181.down⟩
 
 def prefix183 : PLift (Upto 12192) :=
-  ⟨upto_step 12169 12192 prefix182.down (by decide +kernel)⟩
+  ⟨upto_step prefix182.down⟩
 
 def prefix184 : PLift (Upto 12215) :=
-  ⟨upto_step 12192 12215 prefix183.down (by decide +kernel)⟩
+  ⟨upto_step prefix183.down⟩
 
 def prefix185 : PLift (Upto 12238) :=
-  ⟨upto_step 12215 12238 prefix184.down (by decide +kernel)⟩
+  ⟨upto_step prefix184.down⟩
 
 def prefix186 : PLift (Upto 12261) :=
-  ⟨upto_step 12238 12261 prefix185.down (by decide +kernel)⟩
+  ⟨upto_step prefix185.down⟩
 
 def prefix187 : PLift (Upto 12284) :=
-  ⟨upto_step 12261 12284 prefix186.down (by decide +kernel)⟩
+  ⟨upto_step prefix186.down⟩
 
 def prefix188 : PLift (Upto 12307) :=
-  ⟨upto_step 12284 12307 prefix187.down (by decide +kernel)⟩
+  ⟨upto_step prefix187.down⟩
 
 def prefix189 : PLift (Upto 12330) :=
-  ⟨upto_step 12307 12330 prefix188.down (by decide +kernel)⟩
+  ⟨upto_step prefix188.down⟩
 
 def prefix190 : PLift (Upto 12353) :=
-  ⟨upto_step 12330 12353 prefix189.down (by decide +kernel)⟩
+  ⟨upto_step prefix189.down⟩
 
 def prefix191 : PLift (Upto 12376) :=
-  ⟨upto_step 12353 12376 prefix190.down (by decide +kernel)⟩
+  ⟨upto_step prefix190.down⟩
 
 def prefix192 : PLift (Upto 12399) :=
-  ⟨upto_step 12376 12399 prefix191.down (by decide +kernel)⟩
+  ⟨upto_step prefix191.down⟩
 
 def prefix193 : PLift (Upto 12422) :=
-  ⟨upto_step 12399 12422 prefix192.down (by decide +kernel)⟩
+  ⟨upto_step prefix192.down⟩
 
 def prefix194 : PLift (Upto 12445) :=
-  ⟨upto_step 12422 12445 prefix193.down (by decide +kernel)⟩
+  ⟨upto_step prefix193.down⟩
 
 def prefix195 : PLift (Upto 12467) :=
-  ⟨upto_step 12445 12467 prefix194.down (by decide +kernel)⟩
+  ⟨upto_step prefix194.down⟩
 
 def prefix196 : PLift (Upto 12489) :=
-  ⟨upto_step 12467 12489 prefix195.down (by decide +kernel)⟩
+  ⟨upto_step prefix195.down⟩
 
 def prefix197 : PLift (Upto 12511) :=
-  ⟨upto_step 12489 12511 prefix196.down (by decide +kernel)⟩
+  ⟨upto_step prefix196.down⟩
 
 def prefix198 : PLift (Upto 12533) :=
-  ⟨upto_step 12511 12533 prefix197.down (by decide +kernel)⟩
+  ⟨upto_step prefix197.down⟩
 
 def prefix199 : PLift (Upto 12555) :=
-  ⟨upto_step 12533 12555 prefix198.down (by decide +kernel)⟩
+  ⟨upto_step prefix198.down⟩
 
 def prefix200 : PLift (Upto 12577) :=
-  ⟨upto_step 12555 12577 prefix199.down (by decide +kernel)⟩
+  ⟨upto_step prefix199.down⟩
 
 def prefix201 : PLift (Upto 12599) :=
-  ⟨upto_step 12577 12599 prefix200.down (by decide +kernel)⟩
+  ⟨upto_step prefix200.down⟩
 
 def prefix202 : PLift (Upto 12621) :=
-  ⟨upto_step 12599 12621 prefix201.down (by decide +kernel)⟩
+  ⟨upto_step prefix201.down⟩
 
 def prefix203 : PLift (Upto 12643) :=
-  ⟨upto_step 12621 12643 prefix202.down (by decide +kernel)⟩
+  ⟨upto_step prefix202.down⟩
 
 def prefix204 : PLift (Upto 12665) :=
-  ⟨upto_step 12643 12665 prefix203.down (by decide +kernel)⟩
+  ⟨upto_step prefix203.down⟩
 
 def prefix205 : PLift (Upto 12687) :=
-  ⟨upto_step 12665 12687 prefix204.down (by decide +kernel)⟩
+  ⟨upto_step prefix204.down⟩
 
 def prefix206 : PLift (Upto 12709) :=
-  ⟨upto_step 12687 12709 prefix205.down (by decide +kernel)⟩
+  ⟨upto_step prefix205.down⟩
 
 def prefix207 : PLift (Upto 12730) :=
-  ⟨upto_step 12709 12730 prefix206.down (by decide +kernel)⟩
+  ⟨upto_step prefix206.down⟩
 
 def prefix208 : PLift (Upto 12751) :=
-  ⟨upto_step 12730 12751 prefix207.down (by decide +kernel)⟩
+  ⟨upto_step prefix207.down⟩
 
 def prefix209 : PLift (Upto 12772) :=
-  ⟨upto_step 12751 12772 prefix208.down (by decide +kernel)⟩
+  ⟨upto_step prefix208.down⟩
 
 def prefix210 : PLift (Upto 12793) :=
-  ⟨upto_step 12772 12793 prefix209.down (by decide +kernel)⟩
+  ⟨upto_step prefix209.down⟩
 
 def prefix211 : PLift (Upto 12814) :=
-  ⟨upto_step 12793 12814 prefix210.down (by decide +kernel)⟩
+  ⟨upto_step prefix210.down⟩
 
 def prefix212 : PLift (Upto 12835) :=
-  ⟨upto_step 12814 12835 prefix211.down (by decide +kernel)⟩
+  ⟨upto_step prefix211.down⟩
 
 def prefix213 : PLift (Upto 12856) :=
-  ⟨upto_step 12835 12856 prefix212.down (by decide +kernel)⟩
+  ⟨upto_step prefix212.down⟩
 
 def prefix214 : PLift (Upto 12877) :=
-  ⟨upto_step 12856 12877 prefix213.down (by decide +kernel)⟩
+  ⟨upto_step prefix213.down⟩
 
 def prefix215 : PLift (Upto 12898) :=
-  ⟨upto_step 12877 12898 prefix214.down (by decide +kernel)⟩
+  ⟨upto_step prefix214.down⟩
 
 def prefix216 : PLift (Upto 12919) :=
-  ⟨upto_step 12898 12919 prefix215.down (by decide +kernel)⟩
+  ⟨upto_step prefix215.down⟩
 
 def prefix217 : PLift (Upto 12940) :=
-  ⟨upto_step 12919 12940 prefix216.down (by decide +kernel)⟩
+  ⟨upto_step prefix216.down⟩
 
 def prefix218 : PLift (Upto 12961) :=
-  ⟨upto_step 12940 12961 prefix217.down (by decide +kernel)⟩
+  ⟨upto_step prefix217.down⟩
 
 def prefix219 : PLift (Upto 12982) :=
-  ⟨upto_step 12961 12982 prefix218.down (by decide +kernel)⟩
+  ⟨upto_step prefix218.down⟩
 
 def prefix220 : PLift (Upto 13003) :=
-  ⟨upto_step 12982 13003 prefix219.down (by decide +kernel)⟩
+  ⟨upto_step prefix219.down⟩
 
 def prefix221 : PLift (Upto 13024) :=
-  ⟨upto_step 13003 13024 prefix220.down (by decide +kernel)⟩
+  ⟨upto_step prefix220.down⟩
 
 def prefix222 : PLift (Upto 13044) :=
-  ⟨upto_step 13024 13044 prefix221.down (by decide +kernel)⟩
+  ⟨upto_step prefix221.down⟩
 
 def prefix223 : PLift (Upto 13064) :=
-  ⟨upto_step 13044 13064 prefix222.down (by decide +kernel)⟩
+  ⟨upto_step prefix222.down⟩
 
 def prefix224 : PLift (Upto 13084) :=
-  ⟨upto_step 13064 13084 prefix223.down (by decide +kernel)⟩
+  ⟨upto_step prefix223.down⟩
 
 def prefix225 : PLift (Upto 13104) :=
-  ⟨upto_step 13084 13104 prefix224.down (by decide +kernel)⟩
+  ⟨upto_step prefix224.down⟩
 
 def prefix226 : PLift (Upto 13124) :=
-  ⟨upto_step 13104 13124 prefix225.down (by decide +kernel)⟩
+  ⟨upto_step prefix225.down⟩
 
 def prefix227 : PLift (Upto 13144) :=
-  ⟨upto_step 13124 13144 prefix226.down (by decide +kernel)⟩
+  ⟨upto_step prefix226.down⟩
 
 def prefix228 : PLift (Upto 13164) :=
-  ⟨upto_step 13144 13164 prefix227.down (by decide +kernel)⟩
+  ⟨upto_step prefix227.down⟩
 
 def prefix229 : PLift (Upto 13184) :=
-  ⟨upto_step 13164 13184 prefix228.down (by decide +kernel)⟩
+  ⟨upto_step prefix228.down⟩
 
 def prefix230 : PLift (Upto 13204) :=
-  ⟨upto_step 13184 13204 prefix229.down (by decide +kernel)⟩
+  ⟨upto_step prefix229.down⟩
 
 def prefix231 : PLift (Upto 13224) :=
-  ⟨upto_step 13204 13224 prefix230.down (by decide +kernel)⟩
+  ⟨upto_step prefix230.down⟩
 
 def prefix232 : PLift (Upto 13244) :=
-  ⟨upto_step 13224 13244 prefix231.down (by decide +kernel)⟩
+  ⟨upto_step prefix231.down⟩
 
 def prefix233 : PLift (Upto 13264) :=
-  ⟨upto_step 13244 13264 prefix232.down (by decide +kernel)⟩
+  ⟨upto_step prefix232.down⟩
 
 def prefix234 : PLift (Upto 13284) :=
-  ⟨upto_step 13264 13284 prefix233.down (by decide +kernel)⟩
+  ⟨upto_step prefix233.down⟩
 
 def prefix235 : PLift (Upto 13304) :=
-  ⟨upto_step 13284 13304 prefix234.down (by decide +kernel)⟩
+  ⟨upto_step prefix234.down⟩
 
 def prefix236 : PLift (Upto 13324) :=
-  ⟨upto_step 13304 13324 prefix235.down (by decide +kernel)⟩
+  ⟨upto_step prefix235.down⟩
 
 def prefix237 : PLift (Upto 13344) :=
-  ⟨upto_step 13324 13344 prefix236.down (by decide +kernel)⟩
+  ⟨upto_step prefix236.down⟩
 
 def prefix238 : PLift (Upto 13364) :=
-  ⟨upto_step 13344 13364 prefix237.down (by decide +kernel)⟩
+  ⟨upto_step prefix237.down⟩
 
 def prefix239 : PLift (Upto 13384) :=
-  ⟨upto_step 13364 13384 prefix238.down (by decide +kernel)⟩
+  ⟨upto_step prefix238.down⟩
 
 def prefix240 : PLift (Upto 13403) :=
-  ⟨upto_step 13384 13403 prefix239.down (by decide +kernel)⟩
+  ⟨upto_step prefix239.down⟩
 
 def prefix241 : PLift (Upto 13422) :=
-  ⟨upto_step 13403 13422 prefix240.down (by decide +kernel)⟩
+  ⟨upto_step prefix240.down⟩
 
 def prefix242 : PLift (Upto 13441) :=
-  ⟨upto_step 13422 13441 prefix241.down (by decide +kernel)⟩
+  ⟨upto_step prefix241.down⟩
 
 def prefix243 : PLift (Upto 13460) :=
-  ⟨upto_step 13441 13460 prefix242.down (by decide +kernel)⟩
+  ⟨upto_step prefix242.down⟩
 
 def prefix244 : PLift (Upto 13479) :=
-  ⟨upto_step 13460 13479 prefix243.down (by decide +kernel)⟩
+  ⟨upto_step prefix243.down⟩
 
 def prefix245 : PLift (Upto 13498) :=
-  ⟨upto_step 13479 13498 prefix244.down (by decide +kernel)⟩
+  ⟨upto_step prefix244.down⟩
 
 def prefix246 : PLift (Upto 13517) :=
-  ⟨upto_step 13498 13517 prefix245.down (by decide +kernel)⟩
+  ⟨upto_step prefix245.down⟩
 
 def prefix247 : PLift (Upto 13536) :=
-  ⟨upto_step 13517 13536 prefix246.down (by decide +kernel)⟩
+  ⟨upto_step prefix246.down⟩
 
 def prefix248 : PLift (Upto 13555) :=
-  ⟨upto_step 13536 13555 prefix247.down (by decide +kernel)⟩
+  ⟨upto_step prefix247.down⟩
 
 def prefix249 : PLift (Upto 13574) :=
-  ⟨upto_step 13555 13574 prefix248.down (by decide +kernel)⟩
+  ⟨upto_step prefix248.down⟩
 
 def prefix250 : PLift (Upto 13593) :=
-  ⟨upto_step 13574 13593 prefix249.down (by decide +kernel)⟩
+  ⟨upto_step prefix249.down⟩
 
 def prefix251 : PLift (Upto 13612) :=
-  ⟨upto_step 13593 13612 prefix250.down (by decide +kernel)⟩
+  ⟨upto_step prefix250.down⟩
 
 def prefix252 : PLift (Upto 13631) :=
-  ⟨upto_step 13612 13631 prefix251.down (by decide +kernel)⟩
+  ⟨upto_step prefix251.down⟩
 
 def prefix253 : PLift (Upto 13650) :=
-  ⟨upto_step 13631 13650 prefix252.down (by decide +kernel)⟩
+  ⟨upto_step prefix252.down⟩
 
 def prefix254 : PLift (Upto 13669) :=
-  ⟨upto_step 13650 13669 prefix253.down (by decide +kernel)⟩
+  ⟨upto_step prefix253.down⟩
 
 def prefix255 : PLift (Upto 13688) :=
-  ⟨upto_step 13669 13688 prefix254.down (by decide +kernel)⟩
+  ⟨upto_step prefix254.down⟩
 
 def prefix256 : PLift (Upto 13707) :=
-  ⟨upto_step 13688 13707 prefix255.down (by decide +kernel)⟩
+  ⟨upto_step prefix255.down⟩
 
 def prefix257 : PLift (Upto 13726) :=
-  ⟨upto_step 13707 13726 prefix256.down (by decide +kernel)⟩
+  ⟨upto_step prefix256.down⟩
 
 def prefix258 : PLift (Upto 13745) :=
-  ⟨upto_step 13726 13745 prefix257.down (by decide +kernel)⟩
+  ⟨upto_step prefix257.down⟩
 
 def prefix259 : PLift (Upto 13763) :=
-  ⟨upto_step 13745 13763 prefix258.down (by decide +kernel)⟩
+  ⟨upto_step prefix258.down⟩
 
 def prefix260 : PLift (Upto 13781) :=
-  ⟨upto_step 13763 13781 prefix259.down (by decide +kernel)⟩
+  ⟨upto_step prefix259.down⟩
 
 def prefix261 : PLift (Upto 13799) :=
-  ⟨upto_step 13781 13799 prefix260.down (by decide +kernel)⟩
+  ⟨upto_step prefix260.down⟩
 
 def prefix262 : PLift (Upto 13817) :=
-  ⟨upto_step 13799 13817 prefix261.down (by decide +kernel)⟩
+  ⟨upto_step prefix261.down⟩
 
 def prefix263 : PLift (Upto 13835) :=
-  ⟨upto_step 13817 13835 prefix262.down (by decide +kernel)⟩
+  ⟨upto_step prefix262.down⟩
 
 def prefix264 : PLift (Upto 13853) :=
-  ⟨upto_step 13835 13853 prefix263.down (by decide +kernel)⟩
+  ⟨upto_step prefix263.down⟩
 
 def prefix265 : PLift (Upto 13871) :=
-  ⟨upto_step 13853 13871 prefix264.down (by decide +kernel)⟩
+  ⟨upto_step prefix264.down⟩
 
 def prefix266 : PLift (Upto 13889) :=
-  ⟨upto_step 13871 13889 prefix265.down (by decide +kernel)⟩
+  ⟨upto_step prefix265.down⟩
 
 def prefix267 : PLift (Upto 13907) :=
-  ⟨upto_step 13889 13907 prefix266.down (by decide +kernel)⟩
+  ⟨upto_step prefix266.down⟩
 
 def prefix268 : PLift (Upto 13925) :=
-  ⟨upto_step 13907 13925 prefix267.down (by decide +kernel)⟩
+  ⟨upto_step prefix267.down⟩
 
 def prefix269 : PLift (Upto 13943) :=
-  ⟨upto_step 13925 13943 prefix268.down (by decide +kernel)⟩
+  ⟨upto_step prefix268.down⟩
 
 def prefix270 : PLift (Upto 13961) :=
-  ⟨upto_step 13943 13961 prefix269.down (by decide +kernel)⟩
+  ⟨upto_step prefix269.down⟩
 
 def prefix271 : PLift (Upto 13979) :=
-  ⟨upto_step 13961 13979 prefix270.down (by decide +kernel)⟩
+  ⟨upto_step prefix270.down⟩
 
 def prefix272 : PLift (Upto 13997) :=
-  ⟨upto_step 13979 13997 prefix271.down (by decide +kernel)⟩
+  ⟨upto_step prefix271.down⟩
 
 def prefix273 : PLift (Upto 14015) :=
-  ⟨upto_step 13997 14015 prefix272.down (by decide +kernel)⟩
+  ⟨upto_step prefix272.down⟩
 
 def prefix274 : PLift (Upto 14033) :=
-  ⟨upto_step 14015 14033 prefix273.down (by decide +kernel)⟩
+  ⟨upto_step prefix273.down⟩
 
 def prefix275 : PLift (Upto 14051) :=
-  ⟨upto_step 14033 14051 prefix274.down (by decide +kernel)⟩
+  ⟨upto_step prefix274.down⟩
 
 def prefix276 : PLift (Upto 14069) :=
-  ⟨upto_step 14051 14069 prefix275.down (by decide +kernel)⟩
+  ⟨upto_step prefix275.down⟩
 
 def prefix277 : PLift (Upto 14087) :=
-  ⟨upto_step 14069 14087 prefix276.down (by decide +kernel)⟩
+  ⟨upto_step prefix276.down⟩
 
 def prefix278 : PLift (Upto 14105) :=
-  ⟨upto_step 14087 14105 prefix277.down (by decide +kernel)⟩
+  ⟨upto_step prefix277.down⟩
 
 def prefix279 : PLift (Upto 14123) :=
-  ⟨upto_step 14105 14123 prefix278.down (by decide +kernel)⟩
+  ⟨upto_step prefix278.down⟩
 
 def prefix280 : PLift (Upto 14141) :=
-  ⟨upto_step 14123 14141 prefix279.down (by decide +kernel)⟩
+  ⟨upto_step prefix279.down⟩
 
 def prefix281 : PLift (Upto 14159) :=
-  ⟨upto_step 14141 14159 prefix280.down (by decide +kernel)⟩
+  ⟨upto_step prefix280.down⟩
 
 def prefix282 : PLift (Upto 14176) :=
-  ⟨upto_step 14159 14176 prefix281.down (by decide +kernel)⟩
+  ⟨upto_step prefix281.down⟩
 
 def prefix283 : PLift (Upto 14193) :=
-  ⟨upto_step 14176 14193 prefix282.down (by decide +kernel)⟩
+  ⟨upto_step prefix282.down⟩
 
 def prefix284 : PLift (Upto 14210) :=
-  ⟨upto_step 14193 14210 prefix283.down (by decide +kernel)⟩
+  ⟨upto_step prefix283.down⟩
 
 def prefix285 : PLift (Upto 14227) :=
-  ⟨upto_step 14210 14227 prefix284.down (by decide +kernel)⟩
+  ⟨upto_step prefix284.down⟩
 
 def prefix286 : PLift (Upto 14244) :=
-  ⟨upto_step 14227 14244 prefix285.down (by decide +kernel)⟩
+  ⟨upto_step prefix285.down⟩
 
 def prefix287 : PLift (Upto 14261) :=
-  ⟨upto_step 14244 14261 prefix286.down (by decide +kernel)⟩
+  ⟨upto_step prefix286.down⟩
 
 def prefix288 : PLift (Upto 14278) :=
-  ⟨upto_step 14261 14278 prefix287.down (by decide +kernel)⟩
+  ⟨upto_step prefix287.down⟩
 
 def prefix289 : PLift (Upto 14295) :=
-  ⟨upto_step 14278 14295 prefix288.down (by decide +kernel)⟩
+  ⟨upto_step prefix288.down⟩
 
 def prefix290 : PLift (Upto 14312) :=
-  ⟨upto_step 14295 14312 prefix289.down (by decide +kernel)⟩
+  ⟨upto_step prefix289.down⟩
 
 def prefix291 : PLift (Upto 14329) :=
-  ⟨upto_step 14312 14329 prefix290.down (by decide +kernel)⟩
+  ⟨upto_step prefix290.down⟩
 
 def prefix292 : PLift (Upto 14346) :=
-  ⟨upto_step 14329 14346 prefix291.down (by decide +kernel)⟩
+  ⟨upto_step prefix291.down⟩
 
 def prefix293 : PLift (Upto 14363) :=
-  ⟨upto_step 14346 14363 prefix292.down (by decide +kernel)⟩
+  ⟨upto_step prefix292.down⟩
 
 def prefix294 : PLift (Upto 14380) :=
-  ⟨upto_step 14363 14380 prefix293.down (by decide +kernel)⟩
+  ⟨upto_step prefix293.down⟩
 
 def prefix295 : PLift (Upto 14397) :=
-  ⟨upto_step 14380 14397 prefix294.down (by decide +kernel)⟩
+  ⟨upto_step prefix294.down⟩
 
 def prefix296 : PLift (Upto 14414) :=
-  ⟨upto_step 14397 14414 prefix295.down (by decide +kernel)⟩
+  ⟨upto_step prefix295.down⟩
 
 def prefix297 : PLift (Upto 14431) :=
-  ⟨upto_step 14414 14431 prefix296.down (by decide +kernel)⟩
+  ⟨upto_step prefix296.down⟩
 
 def prefix298 : PLift (Upto 14448) :=
-  ⟨upto_step 14431 14448 prefix297.down (by decide +kernel)⟩
+  ⟨upto_step prefix297.down⟩
 
 def prefix299 : PLift (Upto 14465) :=
-  ⟨upto_step 14448 14465 prefix298.down (by decide +kernel)⟩
+  ⟨upto_step prefix298.down⟩
 
 def prefix300 : PLift (Upto 14482) :=
-  ⟨upto_step 14465 14482 prefix299.down (by decide +kernel)⟩
+  ⟨upto_step prefix299.down⟩
 
 def prefix301 : PLift (Upto 14499) :=
-  ⟨upto_step 14482 14499 prefix300.down (by decide +kernel)⟩
+  ⟨upto_step prefix300.down⟩
 
 def prefix302 : PLift (Upto 14516) :=
-  ⟨upto_step 14499 14516 prefix301.down (by decide +kernel)⟩
+  ⟨upto_step prefix301.down⟩
 
 def prefix303 : PLift (Upto 14533) :=
-  ⟨upto_step 14516 14533 prefix302.down (by decide +kernel)⟩
+  ⟨upto_step prefix302.down⟩
 
 def prefix304 : PLift (Upto 14550) :=
-  ⟨upto_step 14533 14550 prefix303.down (by decide +kernel)⟩
+  ⟨upto_step prefix303.down⟩
 
 def prefix305 : PLift (Upto 14567) :=
-  ⟨upto_step 14550 14567 prefix304.down (by decide +kernel)⟩
+  ⟨upto_step prefix304.down⟩
 
 def prefix306 : PLift (Upto 14584) :=
-  ⟨upto_step 14567 14584 prefix305.down (by decide +kernel)⟩
+  ⟨upto_step prefix305.down⟩
 
 def prefix307 : PLift (Upto 14601) :=
-  ⟨upto_step 14584 14601 prefix306.down (by decide +kernel)⟩
+  ⟨upto_step prefix306.down⟩
 
 def prefix308 : PLift (Upto 14618) :=
-  ⟨upto_step 14601 14618 prefix307.down (by decide +kernel)⟩
+  ⟨upto_step prefix307.down⟩
 
 def prefix309 : PLift (Upto 14634) :=
-  ⟨upto_step 14618 14634 prefix308.down (by decide +kernel)⟩
+  ⟨upto_step prefix308.down⟩
 
 def prefix310 : PLift (Upto 14650) :=
-  ⟨upto_step 14634 14650 prefix309.down (by decide +kernel)⟩
+  ⟨upto_step prefix309.down⟩
 
 def prefix311 : PLift (Upto 14666) :=
-  ⟨upto_step 14650 14666 prefix310.down (by decide +kernel)⟩
+  ⟨upto_step prefix310.down⟩
 
 def prefix312 : PLift (Upto 14682) :=
-  ⟨upto_step 14666 14682 prefix311.down (by decide +kernel)⟩
+  ⟨upto_step prefix311.down⟩
 
 def prefix313 : PLift (Upto 14698) :=
-  ⟨upto_step 14682 14698 prefix312.down (by decide +kernel)⟩
+  ⟨upto_step prefix312.down⟩
 
 def prefix314 : PLift (Upto 14714) :=
-  ⟨upto_step 14698 14714 prefix313.down (by decide +kernel)⟩
+  ⟨upto_step prefix313.down⟩
 
 def prefix315 : PLift (Upto 14730) :=
-  ⟨upto_step 14714 14730 prefix314.down (by decide +kernel)⟩
+  ⟨upto_step prefix314.down⟩
 
 def prefix316 : PLift (Upto 14746) :=
-  ⟨upto_step 14730 14746 prefix315.down (by decide +kernel)⟩
+  ⟨upto_step prefix315.down⟩
 
 def prefix317 : PLift (Upto 14762) :=
-  ⟨upto_step 14746 14762 prefix316.down (by decide +kernel)⟩
+  ⟨upto_step prefix316.down⟩
 
 def prefix318 : PLift (Upto 14778) :=
-  ⟨upto_step 14762 14778 prefix317.down (by decide +kernel)⟩
+  ⟨upto_step prefix317.down⟩
 
 def prefix319 : PLift (Upto 14794) :=
-  ⟨upto_step 14778 14794 prefix318.down (by decide +kernel)⟩
+  ⟨upto_step prefix318.down⟩
 
 def prefix320 : PLift (Upto 14810) :=
-  ⟨upto_step 14794 14810 prefix319.down (by decide +kernel)⟩
+  ⟨upto_step prefix319.down⟩
 
 def prefix321 : PLift (Upto 14826) :=
-  ⟨upto_step 14810 14826 prefix320.down (by decide +kernel)⟩
+  ⟨upto_step prefix320.down⟩
 
 def prefix322 : PLift (Upto 14842) :=
-  ⟨upto_step 14826 14842 prefix321.down (by decide +kernel)⟩
+  ⟨upto_step prefix321.down⟩
 
 def prefix323 : PLift (Upto 14858) :=
-  ⟨upto_step 14842 14858 prefix322.down (by decide +kernel)⟩
+  ⟨upto_step prefix322.down⟩
 
 def prefix324 : PLift (Upto 14874) :=
-  ⟨upto_step 14858 14874 prefix323.down (by decide +kernel)⟩
+  ⟨upto_step prefix323.down⟩
 
 def prefix325 : PLift (Upto 14890) :=
-  ⟨upto_step 14874 14890 prefix324.down (by decide +kernel)⟩
+  ⟨upto_step prefix324.down⟩
 
 def prefix326 : PLift (Upto 14906) :=
-  ⟨upto_step 14890 14906 prefix325.down (by decide +kernel)⟩
+  ⟨upto_step prefix325.down⟩
 
 def prefix327 : PLift (Upto 14922) :=
-  ⟨upto_step 14906 14922 prefix326.down (by decide +kernel)⟩
+  ⟨upto_step prefix326.down⟩
 
 def prefix328 : PLift (Upto 14938) :=
-  ⟨upto_step 14922 14938 prefix327.down (by decide +kernel)⟩
+  ⟨upto_step prefix327.down⟩
 
 def prefix329 : PLift (Upto 14954) :=
-  ⟨upto_step 14938 14954 prefix328.down (by decide +kernel)⟩
+  ⟨upto_step prefix328.down⟩
 
 def prefix330 : PLift (Upto 14970) :=
-  ⟨upto_step 14954 14970 prefix329.down (by decide +kernel)⟩
+  ⟨upto_step prefix329.down⟩
 
 def prefix331 : PLift (Upto 14986) :=
-  ⟨upto_step 14970 14986 prefix330.down (by decide +kernel)⟩
+  ⟨upto_step prefix330.down⟩
 
 def prefix332 : PLift (Upto 15002) :=
-  ⟨upto_step 14986 15002 prefix331.down (by decide +kernel)⟩
+  ⟨upto_step prefix331.down⟩
 
 def prefix333 : PLift (Upto 15018) :=
-  ⟨upto_step 15002 15018 prefix332.down (by decide +kernel)⟩
+  ⟨upto_step prefix332.down⟩
 
 def prefix334 : PLift (Upto 15034) :=
-  ⟨upto_step 15018 15034 prefix333.down (by decide +kernel)⟩
+  ⟨upto_step prefix333.down⟩
 
 def prefix335 : PLift (Upto 15050) :=
-  ⟨upto_step 15034 15050 prefix334.down (by decide +kernel)⟩
+  ⟨upto_step prefix334.down⟩
 
 def prefix336 : PLift (Upto 15066) :=
-  ⟨upto_step 15050 15066 prefix335.down (by decide +kernel)⟩
+  ⟨upto_step prefix335.down⟩
 
 def prefix337 : PLift (Upto 15082) :=
-  ⟨upto_step 15066 15082 prefix336.down (by decide +kernel)⟩
+  ⟨upto_step prefix336.down⟩
 
 def prefix338 : PLift (Upto 15097) :=
-  ⟨upto_step 15082 15097 prefix337.down (by decide +kernel)⟩
+  ⟨upto_step prefix337.down⟩
 
 def prefix339 : PLift (Upto 15112) :=
-  ⟨upto_step 15097 15112 prefix338.down (by decide +kernel)⟩
+  ⟨upto_step prefix338.down⟩
 
 def prefix340 : PLift (Upto 15127) :=
-  ⟨upto_step 15112 15127 prefix339.down (by decide +kernel)⟩
+  ⟨upto_step prefix339.down⟩
 
 def prefix341 : PLift (Upto 15142) :=
-  ⟨upto_step 15127 15142 prefix340.down (by decide +kernel)⟩
+  ⟨upto_step prefix340.down⟩
 
 def prefix342 : PLift (Upto 15157) :=
-  ⟨upto_step 15142 15157 prefix341.down (by decide +kernel)⟩
+  ⟨upto_step prefix341.down⟩
 
 def prefix343 : PLift (Upto 15172) :=
-  ⟨upto_step 15157 15172 prefix342.down (by decide +kernel)⟩
+  ⟨upto_step prefix342.down⟩
 
 def prefix344 : PLift (Upto 15187) :=
-  ⟨upto_step 15172 15187 prefix343.down (by decide +kernel)⟩
+  ⟨upto_step prefix343.down⟩
 
 def prefix345 : PLift (Upto 15202) :=
-  ⟨upto_step 15187 15202 prefix344.down (by decide +kernel)⟩
+  ⟨upto_step prefix344.down⟩
 
 def prefix346 : PLift (Upto 15217) :=
-  ⟨upto_step 15202 15217 prefix345.down (by decide +kernel)⟩
+  ⟨upto_step prefix345.down⟩
 
 def prefix347 : PLift (Upto 15232) :=
-  ⟨upto_step 15217 15232 prefix346.down (by decide +kernel)⟩
+  ⟨upto_step prefix346.down⟩
 
 def prefix348 : PLift (Upto 15247) :=
-  ⟨upto_step 15232 15247 prefix347.down (by decide +kernel)⟩
+  ⟨upto_step prefix347.down⟩
 
 def prefix349 : PLift (Upto 15262) :=
-  ⟨upto_step 15247 15262 prefix348.down (by decide +kernel)⟩
+  ⟨upto_step prefix348.down⟩
 
 def prefix350 : PLift (Upto 15277) :=
-  ⟨upto_step 15262 15277 prefix349.down (by decide +kernel)⟩
+  ⟨upto_step prefix349.down⟩
 
 def prefix351 : PLift (Upto 15292) :=
-  ⟨upto_step 15277 15292 prefix350.down (by decide +kernel)⟩
+  ⟨upto_step prefix350.down⟩
 
 def prefix352 : PLift (Upto 15307) :=
-  ⟨upto_step 15292 15307 prefix351.down (by decide +kernel)⟩
+  ⟨upto_step prefix351.down⟩
 
 def prefix353 : PLift (Upto 15322) :=
-  ⟨upto_step 15307 15322 prefix352.down (by decide +kernel)⟩
+  ⟨upto_step prefix352.down⟩
 
 def prefix354 : PLift (Upto 15337) :=
-  ⟨upto_step 15322 15337 prefix353.down (by decide +kernel)⟩
+  ⟨upto_step prefix353.down⟩
 
 def prefix355 : PLift (Upto 15352) :=
-  ⟨upto_step 15337 15352 prefix354.down (by decide +kernel)⟩
+  ⟨upto_step prefix354.down⟩
 
 def prefix356 : PLift (Upto 15367) :=
-  ⟨upto_step 15352 15367 prefix355.down (by decide +kernel)⟩
+  ⟨upto_step prefix355.down⟩
 
 def prefix357 : PLift (Upto 15382) :=
-  ⟨upto_step 15367 15382 prefix356.down (by decide +kernel)⟩
+  ⟨upto_step prefix356.down⟩
 
 def prefix358 : PLift (Upto 15397) :=
-  ⟨upto_step 15382 15397 prefix357.down (by decide +kernel)⟩
+  ⟨upto_step prefix357.down⟩
 
 def prefix359 : PLift (Upto 15412) :=
-  ⟨upto_step 15397 15412 prefix358.down (by decide +kernel)⟩
+  ⟨upto_step prefix358.down⟩
 
 def prefix360 : PLift (Upto 15427) :=
-  ⟨upto_step 15412 15427 prefix359.down (by decide +kernel)⟩
+  ⟨upto_step prefix359.down⟩
 
 def prefix361 : PLift (Upto 15442) :=
-  ⟨upto_step 15427 15442 prefix360.down (by decide +kernel)⟩
+  ⟨upto_step prefix360.down⟩
 
 def prefix362 : PLift (Upto 15457) :=
-  ⟨upto_step 15442 15457 prefix361.down (by decide +kernel)⟩
+  ⟨upto_step prefix361.down⟩
 
 def prefix363 : PLift (Upto 15472) :=
-  ⟨upto_step 15457 15472 prefix362.down (by decide +kernel)⟩
+  ⟨upto_step prefix362.down⟩
 
 def prefix364 : PLift (Upto 15487) :=
-  ⟨upto_step 15472 15487 prefix363.down (by decide +kernel)⟩
+  ⟨upto_step prefix363.down⟩
 
 def prefix365 : PLift (Upto 15502) :=
-  ⟨upto_step 15487 15502 prefix364.down (by decide +kernel)⟩
+  ⟨upto_step prefix364.down⟩
 
 def prefix366 : PLift (Upto 15517) :=
-  ⟨upto_step 15502 15517 prefix365.down (by decide +kernel)⟩
+  ⟨upto_step prefix365.down⟩
 
 def prefix367 : PLift (Upto 15532) :=
-  ⟨upto_step 15517 15532 prefix366.down (by decide +kernel)⟩
+  ⟨upto_step prefix366.down⟩
 
 def prefix368 : PLift (Upto 15547) :=
-  ⟨upto_step 15532 15547 prefix367.down (by decide +kernel)⟩
+  ⟨upto_step prefix367.down⟩
 
 def prefix369 : PLift (Upto 15562) :=
-  ⟨upto_step 15547 15562 prefix368.down (by decide +kernel)⟩
+  ⟨upto_step prefix368.down⟩
 
 def prefix370 : PLift (Upto 15577) :=
-  ⟨upto_step 15562 15577 prefix369.down (by decide +kernel)⟩
+  ⟨upto_step prefix369.down⟩
 
 def prefix371 : PLift (Upto 15592) :=
-  ⟨upto_step 15577 15592 prefix370.down (by decide +kernel)⟩
+  ⟨upto_step prefix370.down⟩
 
 def prefix372 : PLift (Upto 15606) :=
-  ⟨upto_step 15592 15606 prefix371.down (by decide +kernel)⟩
+  ⟨upto_step prefix371.down⟩
 
 def prefix373 : PLift (Upto 15620) :=
-  ⟨upto_step 15606 15620 prefix372.down (by decide +kernel)⟩
+  ⟨upto_step prefix372.down⟩
 
 def prefix374 : PLift (Upto 15634) :=
-  ⟨upto_step 15620 15634 prefix373.down (by decide +kernel)⟩
+  ⟨upto_step prefix373.down⟩
 
 def prefix375 : PLift (Upto 15648) :=
-  ⟨upto_step 15634 15648 prefix374.down (by decide +kernel)⟩
+  ⟨upto_step prefix374.down⟩
 
 theorem allD (m : ℕ) (hm : m < 15648) :
     Nat.count (fun k => Nat.Prime (m ^ 2 + 1 + k)) (2 * m + 1) = tbl m := by

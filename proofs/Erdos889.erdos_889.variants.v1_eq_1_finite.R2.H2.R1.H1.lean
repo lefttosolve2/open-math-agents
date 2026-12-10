@@ -1,4 +1,6 @@
 import OMAReductions.R_Erdos889_erdos_889_variants_v1_eq_1_finite_R2_H2_R1
+set_option maxHeartbeats 4000000 in
+section
 
 /-! The two square steps of the second reduction follow from the effective upper bound.
 For the first step we also classify the solutions away from multiples of thirty.
@@ -183,7 +185,6 @@ private theorem two_factor_support {m p q : ℕ} (mp : 0 < m) (pp : p.Prime)
     exact (pool r pr (dr.trans (Nat.ordCompl_dvd m p))).resolve_left (by rintro rfl; exact no dr))
   exact ⟨_,_,by rw [←pure]; exact form.symm⟩
 
-set_option maxHeartbeats 600000 in
 private theorem reject_at_eight {n : ℕ} (sparse : (∀ k p q : ℕ, 0<k → p.Prime → q.Prime → p≠q → k<p → k<q → p∣n+k → q∣n+k → False)) (dj : 5∣n+2) (d32 : 32∣n+2)
     (three : 3∣n) (seven : 7∣n) (at8 : 13∣n+8) : False := by
   have pick : ∀ i : Fin 10, i.val.Prime → i.val=2 ∨ i.val=3 ∨ i.val=5 ∨ i.val=7 := by decide +kernel
@@ -666,7 +667,6 @@ private def rows : List Row := [
   ⟨13,12,[2, 3, 13],224,0x121850bc9b32a4571c14f8da76e1131950bd9a33a5561d14f9db77e⟩,
   ⟨31,6,[2, 3, 31],352,0x20ca85966e031cb94967e030da95867e130cb95977e020da85966e131ca94977e030da95867e131cb95977e⟩,
   ⟨31,6,[2, 3, 31],455,0x100300401b04042540128a54344021583625010308859823214e313041085223840e681c631103411a5490c1228695194e490275a90f135e⟩]
-set_option maxHeartbeats 3000000 in
 private theorem good : ∀ r∈rows, RowOK r := by decide +kernel
 private def packed : ℕ → ℕ
   | 0 => 0x2c00000004800000007400000003400000001c00000002c00000004800000009c00000003400000001000000002c00000004800000007400000003400000000c00000002c00000004800000009c00000003400000000c0000000
@@ -753,29 +753,17 @@ private def packed : ℕ → ℕ
 private def idx (i j : ℕ) := ((packed i) >>> (j*6))%64
 private def rowFor (i j : ℕ) : Row := rows[idx i j]?.getD default
 private abbrev Test (i j : ℕ) := i%6=(j+1)%6 → j%3≠0 → (i≠2 ∨ j≠1) → idx i j < rows.length ∧ CellOK (rowFor i j) i j
-set_option maxHeartbeats 3000000 in
 private theorem block0 : ∀ i ∈ List.range' 0 10, ∀ j : Fin 120, Test i j.val := by decide +kernel
-set_option maxHeartbeats 3000000 in
 private theorem block1 : ∀ i ∈ List.range' 10 10, ∀ j : Fin 120, Test i j.val := by decide +kernel
-set_option maxHeartbeats 3000000 in
 private theorem block2 : ∀ i ∈ List.range' 20 10, ∀ j : Fin 120, Test i j.val := by decide +kernel
-set_option maxHeartbeats 3000000 in
 private theorem block3 : ∀ i ∈ List.range' 30 10, ∀ j : Fin 120, Test i j.val := by decide +kernel
-set_option maxHeartbeats 3000000 in
 private theorem block4 : ∀ i ∈ List.range' 40 10, ∀ j : Fin 120, Test i j.val := by decide +kernel
-set_option maxHeartbeats 3000000 in
 private theorem block5 : ∀ i ∈ List.range' 50 10, ∀ j : Fin 120, Test i j.val := by decide +kernel
-set_option maxHeartbeats 3000000 in
 private theorem block6 : ∀ i ∈ List.range' 60 10, ∀ j : Fin 120, Test i j.val := by decide +kernel
-set_option maxHeartbeats 3000000 in
 private theorem block7 : ∀ i ∈ List.range' 70 10, ∀ j : Fin 120, Test i j.val := by decide +kernel
-set_option maxHeartbeats 3000000 in
 private theorem block8 : ∀ i ∈ List.range' 80 10, ∀ j : Fin 120, Test i j.val := by decide +kernel
-set_option maxHeartbeats 3000000 in
 private theorem block9 : ∀ i ∈ List.range' 90 10, ∀ j : Fin 120, Test i j.val := by decide +kernel
-set_option maxHeartbeats 3000000 in
 private theorem block10 : ∀ i ∈ List.range' 100 10, ∀ j : Fin 120, Test i j.val := by decide +kernel
-set_option maxHeartbeats 3000000 in
 private theorem block11 : ∀ i ∈ List.range' 110 10, ∀ j : Fin 120, Test i j.val := by decide +kernel
 private theorem cover {i j : ℕ} (hi : i<120) (hj : j<120) : Test i j := by
   by_cases lt0 : i<10
@@ -1279,9 +1267,9 @@ private theorem good_one (d : ℕ) (unit seed : ℕ × ℕ) : Good d 1 1 unit se
   simp [Nat.mod_one]
 
 private theorem lift {d m m' t s : ℕ} {unit seed : ℕ × ℕ} {rr next : List ℕ}
-    (old : Good d m t unit seed rr) (dvd : m∣m') (ht : 0<t) (hs : 0<s)
-    (per : fast d m' unit (t*s)=norm m' (1,0))
-    (cells : ∀ r∈rr, ∀ i : Fin s, atMod d m' unit seed (r+t*i.val)=0 → r+t*i.val∈next) :
+    (old : Good d m t unit seed rr) (dvd : m∣m' := by decide) (ht : 0<t := by decide) (hs : 0<s := by decide)
+    (per : fast d m' unit (t*s)=norm m' (1,0) := by decide +kernel)
+    (cells : ∀ r∈rr, ∀ i : Fin s, atMod d m' unit seed (r+t*i.val)=0 → r+t*i.val∈next := by decide +kernel) :
     Good d m' (t*s) unit seed next := by
   intro n hit
   let a := n%(t*s)
@@ -1300,9 +1288,9 @@ private theorem lift {d m m' t s : ℕ} {unit seed : ℕ × ℕ} {rr next : List
 theorem avoid_6_1_3 {n : ℕ} :
     ¬3^2∣(orbit 6 (5,2) (1,1) n).2 := by
   have h0 : Good 6 3 6 (5,2) (1,1) [2, 5] :=
-    lift (t:=1) (s:=6) (good_one 6 (5,2) (1,1)) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1) (s:=6) (good_one 6 (5,2) (1,1))
   have h1 : Good 6 9 6 (5,2) (1,1) [] :=
-    lift (t:=6) (s:=1) (h0) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=6) (s:=1) h0
   intro dvd
   have mem := h1 n dvd
   exact List.not_mem_nil mem
@@ -1311,9 +1299,9 @@ theorem avoid_6_1_3 {n : ℕ} :
 theorem avoid_6_1_7 {n : ℕ} :
     ¬7^2∣(orbit 6 (5,2) (1,1) n).2 := by
   have h0 : Good 6 7 8 (5,2) (1,1) [1, 5] :=
-    lift (t:=1) (s:=8) (good_one 6 (5,2) (1,1)) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1) (s:=8) (good_one 6 (5,2) (1,1))
   have h1 : Good 6 49 8 (5,2) (1,1) [] :=
-    lift (t:=8) (s:=1) (h0) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=8) (s:=1) h0
   intro dvd
   have mem := h1 n dvd
   exact List.not_mem_nil mem
@@ -1322,9 +1310,9 @@ theorem avoid_6_1_7 {n : ℕ} :
 theorem avoid_6_7_3 {n : ℕ} :
     ¬3^2∣(orbit 6 (5,2) (7,3) n).2 := by
   have h0 : Good 6 3 6 (5,2) (7,3) [0, 3] :=
-    lift (t:=1) (s:=6) (good_one 6 (5,2) (7,3)) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1) (s:=6) (good_one 6 (5,2) (7,3))
   have h1 : Good 6 9 6 (5,2) (7,3) [] :=
-    lift (t:=6) (s:=1) (h0) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=6) (s:=1) h0
   intro dvd
   have mem := h1 n dvd
   exact List.not_mem_nil mem
@@ -1333,9 +1321,9 @@ theorem avoid_6_7_3 {n : ℕ} :
 theorem avoid_6_7_7 {n : ℕ} :
     ¬7^2∣(orbit 6 (5,2) (7,3) n).2 := by
   have h0 : Good 6 7 8 (5,2) (7,3) [2, 6] :=
-    lift (t:=1) (s:=8) (good_one 6 (5,2) (7,3)) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1) (s:=8) (good_one 6 (5,2) (7,3))
   have h1 : Good 6 49 8 (5,2) (7,3) [] :=
-    lift (t:=8) (s:=1) (h0) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=8) (s:=1) h0
   intro dvd
   have mem := h1 n dvd
   exact List.not_mem_nil mem
@@ -1344,35 +1332,35 @@ theorem avoid_6_7_7 {n : ℕ} :
 theorem avoid_14_3_3 {n : ℕ} (hn : n<2097152) :
     ¬3^15∣(orbit 14 (15,4) (3,1) n).2 := by
   have h0 : Good 14 3 4 (15,4) (3,1) [1, 3] :=
-    lift (t:=1) (s:=4) (good_one 14 (15,4) (3,1)) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1) (s:=4) (good_one 14 (15,4) (3,1))
   have h1 : Good 14 9 12 (15,4) (3,1) [1, 7] :=
-    lift (t:=4) (s:=3) (h0) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=4) (s:=3) h0
   have h2 : Good 14 27 36 (15,4) (3,1) [1, 19] :=
-    lift (t:=12) (s:=3) (h1) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=12) (s:=3) h1
   have h3 : Good 14 81 108 (15,4) (3,1) [37, 91] :=
-    lift (t:=36) (s:=3) (h2) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=36) (s:=3) h2
   have h4 : Good 14 243 324 (15,4) (3,1) [91, 253] :=
-    lift (t:=108) (s:=3) (h3) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=108) (s:=3) h3
   have h5 : Good 14 729 972 (15,4) (3,1) [253, 739] :=
-    lift (t:=324) (s:=3) (h4) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=324) (s:=3) h4
   have h6 : Good 14 2187 2916 (15,4) (3,1) [739, 2197] :=
-    lift (t:=972) (s:=3) (h5) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=972) (s:=3) h5
   have h7 : Good 14 6561 8748 (15,4) (3,1) [739, 5113] :=
-    lift (t:=2916) (s:=3) (h6) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=2916) (s:=3) h6
   have h8 : Good 14 19683 26244 (15,4) (3,1) [9487, 22609] :=
-    lift (t:=8748) (s:=3) (h7) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=8748) (s:=3) h7
   have h9 : Good 14 59049 78732 (15,4) (3,1) [22609, 61975] :=
-    lift (t:=26244) (s:=3) (h8) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=26244) (s:=3) h8
   have h10 : Good 14 177147 236196 (15,4) (3,1) [22609, 140707] :=
-    lift (t:=78732) (s:=3) (h9) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=78732) (s:=3) h9
   have h11 : Good 14 531441 708588 (15,4) (3,1) [258805, 613099] :=
-    lift (t:=236196) (s:=3) (h10) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=236196) (s:=3) h10
   have h12 : Good 14 1594323 2125764 (15,4) (3,1) [613099, 1675981] :=
-    lift (t:=708588) (s:=3) (h11) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=708588) (s:=3) h11
   have h13 : Good 14 4782969 6377292 (15,4) (3,1) [1675981, 4864627] :=
-    lift (t:=2125764) (s:=3) (h12) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=2125764) (s:=3) h12
   have h14 : Good 14 14348907 19131876 (15,4) (3,1) [4864627, 14430565] :=
-    lift (t:=6377292) (s:=3) (h13) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=6377292) (s:=3) h13
   intro dvd
   have mem := h14 n dvd
   rw [Nat.mod_eq_of_lt (by omega)] at mem
@@ -1383,23 +1371,23 @@ theorem avoid_14_3_3 {n : ℕ} (hn : n<2097152) :
 theorem avoid_14_3_7 {n : ℕ} (hn : n<2097152) :
     ¬7^9∣(orbit 14 (15,4) (3,1) n).2 := by
   have h0 : Good 14 7 7 (15,4) (3,1) [4] :=
-    lift (t:=1) (s:=7) (good_one 14 (15,4) (3,1)) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1) (s:=7) (good_one 14 (15,4) (3,1))
   have h1 : Good 14 49 49 (15,4) (3,1) [32] :=
-    lift (t:=7) (s:=7) (h0) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=7) (s:=7) h0
   have h2 : Good 14 343 343 (15,4) (3,1) [32] :=
-    lift (t:=49) (s:=7) (h1) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=49) (s:=7) h1
   have h3 : Good 14 2401 2401 (15,4) (3,1) [1747] :=
-    lift (t:=343) (s:=7) (h2) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=343) (s:=7) h2
   have h4 : Good 14 16807 16807 (15,4) (3,1) [1747] :=
-    lift (t:=2401) (s:=7) (h3) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=2401) (s:=7) h3
   have h5 : Good 14 117649 117649 (15,4) (3,1) [18554] :=
-    lift (t:=16807) (s:=7) (h4) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=16807) (s:=7) h4
   have h6 : Good 14 823543 823543 (15,4) (3,1) [724448] :=
-    lift (t:=117649) (s:=7) (h5) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=117649) (s:=7) h5
   have h7 : Good 14 5764801 5764801 (15,4) (3,1) [724448] :=
-    lift (t:=823543) (s:=7) (h6) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=823543) (s:=7) h6
   have h8 : Good 14 40353607 40353607 (15,4) (3,1) [6489249] :=
-    lift (t:=5764801) (s:=7) (h7) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=5764801) (s:=7) h7
   intro dvd
   have mem := h8 n dvd
   rw [Nat.mod_eq_of_lt (by omega)] at mem
@@ -1410,35 +1398,35 @@ theorem avoid_14_3_7 {n : ℕ} (hn : n<2097152) :
 theorem avoid_14_11_3 {n : ℕ} (hn : n<2097152) :
     ¬3^15∣(orbit 14 (15,4) (11,3) n).2 := by
   have h0 : Good 14 3 4 (15,4) (11,3) [0, 2] :=
-    lift (t:=1) (s:=4) (good_one 14 (15,4) (11,3)) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1) (s:=4) (good_one 14 (15,4) (11,3))
   have h1 : Good 14 9 12 (15,4) (11,3) [4, 10] :=
-    lift (t:=4) (s:=3) (h0) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=4) (s:=3) h0
   have h2 : Good 14 27 36 (15,4) (11,3) [16, 34] :=
-    lift (t:=12) (s:=3) (h1) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=12) (s:=3) h1
   have h3 : Good 14 81 108 (15,4) (11,3) [16, 70] :=
-    lift (t:=36) (s:=3) (h2) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=36) (s:=3) h2
   have h4 : Good 14 243 324 (15,4) (11,3) [70, 232] :=
-    lift (t:=108) (s:=3) (h3) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=108) (s:=3) h3
   have h5 : Good 14 729 972 (15,4) (11,3) [232, 718] :=
-    lift (t:=324) (s:=3) (h4) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=324) (s:=3) h4
   have h6 : Good 14 2187 2916 (15,4) (11,3) [718, 2176] :=
-    lift (t:=972) (s:=3) (h5) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=972) (s:=3) h5
   have h7 : Good 14 6561 8748 (15,4) (11,3) [3634, 8008] :=
-    lift (t:=2916) (s:=3) (h6) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=2916) (s:=3) h6
   have h8 : Good 14 19683 26244 (15,4) (11,3) [3634, 16756] :=
-    lift (t:=8748) (s:=3) (h7) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=8748) (s:=3) h7
   have h9 : Good 14 59049 78732 (15,4) (11,3) [16756, 56122] :=
-    lift (t:=26244) (s:=3) (h8) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=26244) (s:=3) h8
   have h10 : Good 14 177147 236196 (15,4) (11,3) [95488, 213586] :=
-    lift (t:=78732) (s:=3) (h9) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=78732) (s:=3) h9
   have h11 : Good 14 531441 708588 (15,4) (11,3) [95488, 449782] :=
-    lift (t:=236196) (s:=3) (h10) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=236196) (s:=3) h10
   have h12 : Good 14 1594323 2125764 (15,4) (11,3) [449782, 1512664] :=
-    lift (t:=708588) (s:=3) (h11) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=708588) (s:=3) h11
   have h13 : Good 14 4782969 6377292 (15,4) (11,3) [1512664, 4701310] :=
-    lift (t:=2125764) (s:=3) (h12) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=2125764) (s:=3) h12
   have h14 : Good 14 14348907 19131876 (15,4) (11,3) [4701310, 14267248] :=
-    lift (t:=6377292) (s:=3) (h13) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=6377292) (s:=3) h13
   intro dvd
   have mem := h14 n dvd
   rw [Nat.mod_eq_of_lt (by omega)] at mem
@@ -1449,21 +1437,21 @@ theorem avoid_14_11_3 {n : ℕ} (hn : n<2097152) :
 theorem avoid_14_11_7 {n : ℕ} (hn : n<2097152) :
     ¬7^8∣(orbit 14 (15,4) (11,3) n).2 := by
   have h0 : Good 14 7 7 (15,4) (11,3) [2] :=
-    lift (t:=1) (s:=7) (good_one 14 (15,4) (11,3)) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1) (s:=7) (good_one 14 (15,4) (11,3))
   have h1 : Good 14 49 49 (15,4) (11,3) [16] :=
-    lift (t:=7) (s:=7) (h0) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=7) (s:=7) h0
   have h2 : Good 14 343 343 (15,4) (11,3) [310] :=
-    lift (t:=49) (s:=7) (h1) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=49) (s:=7) h1
   have h3 : Good 14 2401 2401 (15,4) (11,3) [653] :=
-    lift (t:=343) (s:=7) (h2) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=343) (s:=7) h2
   have h4 : Good 14 16807 16807 (15,4) (11,3) [15059] :=
-    lift (t:=2401) (s:=7) (h3) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=2401) (s:=7) h3
   have h5 : Good 14 117649 117649 (15,4) (11,3) [99094] :=
-    lift (t:=16807) (s:=7) (h4) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=16807) (s:=7) h4
   have h6 : Good 14 823543 823543 (15,4) (11,3) [99094] :=
-    lift (t:=117649) (s:=7) (h5) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=117649) (s:=7) h5
   have h7 : Good 14 5764801 5764801 (15,4) (11,3) [5040352] :=
-    lift (t:=823543) (s:=7) (h6) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=823543) (s:=7) h6
   intro dvd
   have mem := h7 n dvd
   rw [Nat.mod_eq_of_lt (by omega)] at mem
@@ -1858,7 +1846,6 @@ private theorem cycle {m x t : ℕ} (h : Nat.ModEq m (x^t) 1) (e : ℕ) :
     _ ≡ x^(e%t)*1^(e/t) [MOD m] := (h.pow _).mul_left _
     _ = _ := by simp
 
-set_option maxHeartbeats 1200000 in
 private theorem shape_at {n k p : ℕ} (sol : v_l 1 n=1) (div : 210∣n)
     (kh : k=3 ∨ k=9) (hit : 11∣n+k) (shape : n+1=p^2) :
     ∃ u v : ℕ, (k=3 ∧ p^2+2=3*(3^u*11^v)^2) ∨ (k=9 ∧ p^2+8=(3^u*11^v)^2) := by
@@ -1915,21 +1902,21 @@ namespace Erdos889.PellSixSieve
 theorem seven_1_7 {n : ℕ} (hn : n<2097152) :
     ¬7^8∣(orbit 7 (8,3) (1,1) n).2 := by
   have h0 : Good 7 7 7 (8,3) (1,1) [2] :=
-    lift (t:=1) (s:=7) (good_one 7 (8,3) (1,1)) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1) (s:=7) (good_one 7 (8,3) (1,1))
   have h1 : Good 7 49 49 (8,3) (1,1) [9] :=
-    lift (t:=7) (s:=7) (h0) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=7) (s:=7) h0
   have h2 : Good 7 343 343 (8,3) (1,1) [156] :=
-    lift (t:=49) (s:=7) (h1) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=49) (s:=7) h1
   have h3 : Good 7 2401 2401 (8,3) (1,1) [499] :=
-    lift (t:=343) (s:=7) (h2) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=343) (s:=7) h2
   have h4 : Good 7 16807 16807 (8,3) (1,1) [499] :=
-    lift (t:=2401) (s:=7) (h3) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=2401) (s:=7) h3
   have h5 : Good 7 117649 117649 (8,3) (1,1) [67727] :=
-    lift (t:=16807) (s:=7) (h4) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=16807) (s:=7) h4
   have h6 : Good 7 823543 823543 (8,3) (1,1) [538323] :=
-    lift (t:=117649) (s:=7) (h5) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=117649) (s:=7) h5
   have h7 : Good 7 5764801 5764801 (8,3) (1,1) [4656038] :=
-    lift (t:=823543) (s:=7) (h6) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=823543) (s:=7) h6
   intro dvd
   have mem := h7 n dvd
   rw [Nat.mod_eq_of_lt (by omega)] at mem
@@ -1939,19 +1926,19 @@ theorem seven_1_7 {n : ℕ} (hn : n<2097152) :
 theorem seven_1_11 {n : ℕ} (hn : n<2097152) :
     ¬11^7∣(orbit 7 (8,3) (1,1) n).2 := by
   have h0 : Good 7 11 12 (8,3) (1,1) [1, 7] :=
-    lift (t:=1) (s:=12) (good_one 7 (8,3) (1,1)) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1) (s:=12) (good_one 7 (8,3) (1,1))
   have h1 : Good 7 121 132 (8,3) (1,1) [7, 73] :=
-    lift (t:=12) (s:=11) (h0) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=12) (s:=11) h0
   have h2 : Good 7 1331 1452 (8,3) (1,1) [205, 931] :=
-    lift (t:=132) (s:=11) (h1) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=132) (s:=11) h1
   have h3 : Good 7 14641 15972 (8,3) (1,1) [3109, 11095] :=
-    lift (t:=1452) (s:=11) (h2) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1452) (s:=11) h2
   have h4 : Good 7 161051 175692 (8,3) (1,1) [82969, 170815] :=
-    lift (t:=15972) (s:=11) (h3) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=15972) (s:=11) h3
   have h5 : Good 7 1771561 1932612 (8,3) (1,1) [170815, 1137121] :=
-    lift (t:=175692) (s:=11) (h4) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=175692) (s:=11) h4
   have h6 : Good 7 19487171 21258732 (8,3) (1,1) [4036039, 14665405] :=
-    lift (t:=1932612) (s:=11) (h5) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1932612) (s:=11) h5
   intro dvd
   have mem := h6 n dvd
   rw [Nat.mod_eq_of_lt (by omega)] at mem
@@ -1961,23 +1948,23 @@ theorem seven_1_11 {n : ℕ} (hn : n<2097152) :
 theorem seven_13_7 {n : ℕ} (hn : n<2097152) :
     ¬7^9∣(orbit 7 (8,3) (13,5) n).2 := by
   have h0 : Good 7 7 7 (8,3) (13,5) [4] :=
-    lift (t:=1) (s:=7) (good_one 7 (8,3) (13,5)) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1) (s:=7) (good_one 7 (8,3) (13,5))
   have h1 : Good 7 49 49 (8,3) (13,5) [39] :=
-    lift (t:=7) (s:=7) (h0) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=7) (s:=7) h0
   have h2 : Good 7 343 343 (8,3) (13,5) [186] :=
-    lift (t:=49) (s:=7) (h1) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=49) (s:=7) h1
   have h3 : Good 7 2401 2401 (8,3) (13,5) [1901] :=
-    lift (t:=343) (s:=7) (h2) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=343) (s:=7) h2
   have h4 : Good 7 16807 16807 (8,3) (13,5) [16307] :=
-    lift (t:=2401) (s:=7) (h3) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=2401) (s:=7) h3
   have h5 : Good 7 117649 117649 (8,3) (13,5) [49921] :=
-    lift (t:=16807) (s:=7) (h4) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=16807) (s:=7) h4
   have h6 : Good 7 823543 823543 (8,3) (13,5) [285219] :=
-    lift (t:=117649) (s:=7) (h5) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=117649) (s:=7) h5
   have h7 : Good 7 5764801 5764801 (8,3) (13,5) [1108762] :=
-    lift (t:=823543) (s:=7) (h6) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=823543) (s:=7) h6
   have h8 : Good 7 40353607 40353607 (8,3) (13,5) [6873563] :=
-    lift (t:=5764801) (s:=7) (h7) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=5764801) (s:=7) h7
   intro dvd
   have mem := h8 n dvd
   rw [Nat.mod_eq_of_lt (by omega)] at mem
@@ -1987,19 +1974,19 @@ theorem seven_13_7 {n : ℕ} (hn : n<2097152) :
 theorem seven_13_11 {n : ℕ} (hn : n<2097152) :
     ¬11^7∣(orbit 7 (8,3) (13,5) n).2 := by
   have h0 : Good 7 11 12 (8,3) (13,5) [4, 10] :=
-    lift (t:=1) (s:=12) (good_one 7 (8,3) (13,5)) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1) (s:=12) (good_one 7 (8,3) (13,5))
   have h1 : Good 7 121 132 (8,3) (13,5) [58, 124] :=
-    lift (t:=12) (s:=11) (h0) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=12) (s:=11) h0
   have h2 : Good 7 1331 1452 (8,3) (13,5) [520, 1246] :=
-    lift (t:=132) (s:=11) (h1) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=132) (s:=11) h1
   have h3 : Good 7 14641 15972 (8,3) (13,5) [4876, 12862] :=
-    lift (t:=1452) (s:=11) (h2) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1452) (s:=11) h2
   have h4 : Good 7 161051 175692 (8,3) (13,5) [4876, 92722] :=
-    lift (t:=15972) (s:=11) (h3) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=15972) (s:=11) h3
   have h5 : Good 7 1771561 1932612 (8,3) (13,5) [795490, 1761796] :=
-    lift (t:=175692) (s:=11) (h4) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=175692) (s:=11) h4
   have h6 : Good 7 19487171 21258732 (8,3) (13,5) [6593326, 17222692] :=
-    lift (t:=1932612) (s:=11) (h5) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1932612) (s:=11) h5
   intro dvd
   have mem := h6 n dvd
   rw [Nat.mod_eq_of_lt (by omega)] at mem
@@ -2125,7 +2112,6 @@ private theorem coefficient {x y a b : ℕ} (sx : x%8=1) (sy : y%8=1)
   have br := Nat.mod_lt b (by decide : 0<2)
   interval_cases i : a%2 <;> interval_cases j : b%2 <;> norm_num at eq <;> omega
 
-set_option maxHeartbeats 2000000 in
 theorem reject_seven {n p : ℕ} (huge : 1000000000000000000<n) (div : 210∣n)
     (shape : n+1=p^2) (sol : Erdos889.v_l 1 n=1) (eleven : 11∣n+7) : False := by
   have two : ¬2∣n+7 := by omega
@@ -2189,53 +2175,53 @@ namespace Erdos889.PellSixSieve
 theorem eight_avoid_1_2 {k : ℕ} (small : k<2097152) :
     ¬2^24∣(orbit 2 (3,2) (1,2) k).2 := by
   have h0 : Good 2 2 1 (3,2) (1,2) [0] :=
-    lift (t:=1) (s:=1) (good_one 2 (3,2) (1,2)) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1) (s:=1) (good_one 2 (3,2) (1,2))
   have h1 : Good 2 4 2 (3,2) (1,2) [1] :=
-    lift (t:=1) (s:=2) (h0) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1) (s:=2) h0
   have h2 : Good 2 8 4 (3,2) (1,2) [1] :=
-    lift (t:=2) (s:=2) (h1) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=2) (s:=2) h1
   have h3 : Good 2 16 8 (3,2) (1,2) [5] :=
-    lift (t:=4) (s:=2) (h2) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=4) (s:=2) h2
   have h4 : Good 2 32 16 (3,2) (1,2) [13] :=
-    lift (t:=8) (s:=2) (h3) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=8) (s:=2) h3
   have h5 : Good 2 64 32 (3,2) (1,2) [29] :=
-    lift (t:=16) (s:=2) (h4) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=16) (s:=2) h4
   have h6 : Good 2 128 64 (3,2) (1,2) [61] :=
-    lift (t:=32) (s:=2) (h5) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=32) (s:=2) h5
   have h7 : Good 2 256 128 (3,2) (1,2) [61] :=
-    lift (t:=64) (s:=2) (h6) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=64) (s:=2) h6
   have h8 : Good 2 512 256 (3,2) (1,2) [189] :=
-    lift (t:=128) (s:=2) (h7) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=128) (s:=2) h7
   have h9 : Good 2 1024 512 (3,2) (1,2) [445] :=
-    lift (t:=256) (s:=2) (h8) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=256) (s:=2) h8
   have h10 : Good 2 2048 1024 (3,2) (1,2) [957] :=
-    lift (t:=512) (s:=2) (h9) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=512) (s:=2) h9
   have h11 : Good 2 4096 2048 (3,2) (1,2) [957] :=
-    lift (t:=1024) (s:=2) (h10) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1024) (s:=2) h10
   have h12 : Good 2 8192 4096 (3,2) (1,2) [3005] :=
-    lift (t:=2048) (s:=2) (h11) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=2048) (s:=2) h11
   have h13 : Good 2 16384 8192 (3,2) (1,2) [3005] :=
-    lift (t:=4096) (s:=2) (h12) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=4096) (s:=2) h12
   have h14 : Good 2 32768 16384 (3,2) (1,2) [3005] :=
-    lift (t:=8192) (s:=2) (h13) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=8192) (s:=2) h13
   have h15 : Good 2 65536 32768 (3,2) (1,2) [3005] :=
-    lift (t:=16384) (s:=2) (h14) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=16384) (s:=2) h14
   have h16 : Good 2 131072 65536 (3,2) (1,2) [35773] :=
-    lift (t:=32768) (s:=2) (h15) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=32768) (s:=2) h15
   have h17 : Good 2 262144 131072 (3,2) (1,2) [101309] :=
-    lift (t:=65536) (s:=2) (h16) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=65536) (s:=2) h16
   have h18 : Good 2 524288 262144 (3,2) (1,2) [232381] :=
-    lift (t:=131072) (s:=2) (h17) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=131072) (s:=2) h17
   have h19 : Good 2 1048576 524288 (3,2) (1,2) [232381] :=
-    lift (t:=262144) (s:=2) (h18) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=262144) (s:=2) h18
   have h20 : Good 2 2097152 1048576 (3,2) (1,2) [232381] :=
-    lift (t:=524288) (s:=2) (h19) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=524288) (s:=2) h19
   have h21 : Good 2 4194304 2097152 (3,2) (1,2) [1280957] :=
-    lift (t:=1048576) (s:=2) (h20) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1048576) (s:=2) h20
   have h22 : Good 2 8388608 4194304 (3,2) (1,2) [1280957] :=
-    lift (t:=2097152) (s:=2) (h21) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=2097152) (s:=2) h21
   have h23 : Good 2 16777216 8388608 (3,2) (1,2) [5475261] :=
-    lift (t:=4194304) (s:=2) (h22) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=4194304) (s:=2) h22
   intro d
   have h := h23 k d
   rw [Nat.mod_eq_of_lt (by omega)] at h
@@ -2245,19 +2231,19 @@ theorem eight_avoid_1_2 {k : ℕ} (small : k<2097152) :
 theorem eight_avoid_1_11 {k : ℕ} (small : k<2097152) :
     ¬11^7∣(orbit 2 (3,2) (1,2) k).2 := by
   have h0 : Good 2 11 12 (3,2) (1,2) [4, 10] :=
-    lift (t:=1) (s:=12) (good_one 2 (3,2) (1,2)) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1) (s:=12) (good_one 2 (3,2) (1,2))
   have h1 : Good 2 121 132 (3,2) (1,2) [10, 76] :=
-    lift (t:=12) (s:=11) (h0) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=12) (s:=11) h0
   have h2 : Good 2 1331 1452 (3,2) (1,2) [472, 1198] :=
-    lift (t:=132) (s:=11) (h1) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=132) (s:=11) h1
   have h3 : Good 2 14641 15972 (3,2) (1,2) [472, 8458] :=
-    lift (t:=1452) (s:=11) (h2) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1452) (s:=11) h2
   have h4 : Good 2 161051 175692 (3,2) (1,2) [80332, 168178] :=
-    lift (t:=15972) (s:=11) (h3) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=15972) (s:=11) h3
   have h5 : Good 2 1771561 1932612 (3,2) (1,2) [783100, 1749406] :=
-    lift (t:=175692) (s:=11) (h4) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=175692) (s:=11) h4
   have h6 : Good 2 19487171 21258732 (3,2) (1,2) [3682018, 14311384] :=
-    lift (t:=1932612) (s:=11) (h5) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1932612) (s:=11) h5
   intro d
   have h := h6 k d
   rw [Nat.mod_eq_of_lt (by omega)] at h
@@ -2267,51 +2253,51 @@ theorem eight_avoid_1_11 {k : ℕ} (small : k<2097152) :
 theorem eight_avoid_5_2 {k : ℕ} (small : k<2097152) :
     ¬2^23∣(orbit 2 (3,2) (5,4) k).2 := by
   have h0 : Good 2 2 1 (3,2) (5,4) [0] :=
-    lift (t:=1) (s:=1) (good_one 2 (3,2) (5,4)) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1) (s:=1) (good_one 2 (3,2) (5,4))
   have h1 : Good 2 4 2 (3,2) (5,4) [0] :=
-    lift (t:=1) (s:=2) (h0) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1) (s:=2) h0
   have h2 : Good 2 8 4 (3,2) (5,4) [2] :=
-    lift (t:=2) (s:=2) (h1) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=2) (s:=2) h1
   have h3 : Good 2 16 8 (3,2) (5,4) [2] :=
-    lift (t:=4) (s:=2) (h2) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=4) (s:=2) h2
   have h4 : Good 2 32 16 (3,2) (5,4) [2] :=
-    lift (t:=8) (s:=2) (h3) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=8) (s:=2) h3
   have h5 : Good 2 64 32 (3,2) (5,4) [2] :=
-    lift (t:=16) (s:=2) (h4) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=16) (s:=2) h4
   have h6 : Good 2 128 64 (3,2) (5,4) [2] :=
-    lift (t:=32) (s:=2) (h5) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=32) (s:=2) h5
   have h7 : Good 2 256 128 (3,2) (5,4) [66] :=
-    lift (t:=64) (s:=2) (h6) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=64) (s:=2) h6
   have h8 : Good 2 512 256 (3,2) (5,4) [66] :=
-    lift (t:=128) (s:=2) (h7) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=128) (s:=2) h7
   have h9 : Good 2 1024 512 (3,2) (5,4) [66] :=
-    lift (t:=256) (s:=2) (h8) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=256) (s:=2) h8
   have h10 : Good 2 2048 1024 (3,2) (5,4) [66] :=
-    lift (t:=512) (s:=2) (h9) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=512) (s:=2) h9
   have h11 : Good 2 4096 2048 (3,2) (5,4) [1090] :=
-    lift (t:=1024) (s:=2) (h10) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1024) (s:=2) h10
   have h12 : Good 2 8192 4096 (3,2) (5,4) [1090] :=
-    lift (t:=2048) (s:=2) (h11) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=2048) (s:=2) h11
   have h13 : Good 2 16384 8192 (3,2) (5,4) [5186] :=
-    lift (t:=4096) (s:=2) (h12) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=4096) (s:=2) h12
   have h14 : Good 2 32768 16384 (3,2) (5,4) [13378] :=
-    lift (t:=8192) (s:=2) (h13) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=8192) (s:=2) h13
   have h15 : Good 2 65536 32768 (3,2) (5,4) [29762] :=
-    lift (t:=16384) (s:=2) (h14) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=16384) (s:=2) h14
   have h16 : Good 2 131072 65536 (3,2) (5,4) [29762] :=
-    lift (t:=32768) (s:=2) (h15) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=32768) (s:=2) h15
   have h17 : Good 2 262144 131072 (3,2) (5,4) [29762] :=
-    lift (t:=65536) (s:=2) (h16) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=65536) (s:=2) h16
   have h18 : Good 2 524288 262144 (3,2) (5,4) [29762] :=
-    lift (t:=131072) (s:=2) (h17) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=131072) (s:=2) h17
   have h19 : Good 2 1048576 524288 (3,2) (5,4) [291906] :=
-    lift (t:=262144) (s:=2) (h18) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=262144) (s:=2) h18
   have h20 : Good 2 2097152 1048576 (3,2) (5,4) [816194] :=
-    lift (t:=524288) (s:=2) (h19) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=524288) (s:=2) h19
   have h21 : Good 2 4194304 2097152 (3,2) (5,4) [816194] :=
-    lift (t:=1048576) (s:=2) (h20) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1048576) (s:=2) h20
   have h22 : Good 2 8388608 4194304 (3,2) (5,4) [2913346] :=
-    lift (t:=2097152) (s:=2) (h21) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=2097152) (s:=2) h21
   intro d
   have h := h22 k d
   rw [Nat.mod_eq_of_lt (by omega)] at h
@@ -2321,19 +2307,19 @@ theorem eight_avoid_5_2 {k : ℕ} (small : k<2097152) :
 theorem eight_avoid_5_11 {k : ℕ} (small : k<2097152) :
     ¬11^7∣(orbit 2 (3,2) (5,4) k).2 := by
   have h0 : Good 2 11 12 (3,2) (5,4) [1, 7] :=
-    lift (t:=1) (s:=12) (good_one 2 (3,2) (5,4)) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1) (s:=12) (good_one 2 (3,2) (5,4))
   have h1 : Good 2 121 132 (3,2) (5,4) [55, 121] :=
-    lift (t:=12) (s:=11) (h0) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=12) (s:=11) h0
   have h2 : Good 2 1331 1452 (3,2) (5,4) [253, 979] :=
-    lift (t:=132) (s:=11) (h1) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=132) (s:=11) h1
   have h3 : Good 2 14641 15972 (3,2) (5,4) [7513, 15499] :=
-    lift (t:=1452) (s:=11) (h2) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1452) (s:=11) h2
   have h4 : Good 2 161051 175692 (3,2) (5,4) [7513, 95359] :=
-    lift (t:=15972) (s:=11) (h3) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=15972) (s:=11) h3
   have h5 : Good 2 1771561 1932612 (3,2) (5,4) [183205, 1149511] :=
-    lift (t:=175692) (s:=11) (h4) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=175692) (s:=11) h4
   have h6 : Good 2 19487171 21258732 (3,2) (5,4) [6947347, 17576713] :=
-    lift (t:=1932612) (s:=11) (h5) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    lift (t:=1932612) (s:=11) h5
   intro d
   have h := h6 k d
   rw [Nat.mod_eq_of_lt (by omega)] at h
@@ -2520,7 +2506,6 @@ end Erdos889.ElevenEight
 namespace Erdos889.SquareEleven
 open OMA.R_Erdos889_erdos_889_variants_v1_eq_1_finite_R2
 
-set_option maxHeartbeats 4000000 in
 /-- Beyond 330, a prime-square successor forces divisibility by every prime through
 eleven. The odd square also supplies the factor of eight. -/
 theorem square_multiple_of_9240 {n p : ℕ} (big : 330<n) (pp : p.Prime)

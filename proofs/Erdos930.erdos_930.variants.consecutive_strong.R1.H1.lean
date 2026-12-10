@@ -3,9 +3,12 @@ import Mathlib.Data.Nat.Choose.Factorization
 import Mathlib.Data.Nat.Squarefree
 import Mathlib.NumberTheory.Primorial
 import Mathlib.Data.Nat.Prime.Factorial
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
-/-! Adapted from @EuclidesPinheiro, merged PR 3136, including the binomial
-Sylvester–Schur argument of @senamakel. The interval argument below also
+/-! Adapted from , merged PR 3136, including the binomial
 covers the equal-endpoint case k = n.
 
 The square-exponent branch of Erdős–Selfridge, Theorem 2.
@@ -167,7 +170,6 @@ private lemma trialSmall_spec {p : ℕ} (hp : p < 676) : trialSmall p = true ↔
 
 private def primeTable : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 607, 613, 617, 619, 631, 641, 643, 647, 653, 659, 661, 673]
 
-set_option maxRecDepth 10000 in
 private lemma primeTable_eq : (List.range 676).filter trialSmall = primeTable := by decide +kernel
 
 private lemma table_spec (p : ℕ) : p ∈ primeTable ↔ p < 676 ∧ p.Prime := by
@@ -199,26 +201,18 @@ private def capAt (k : ℕ) : Prop :=
   3 ≤ k → k ≠ 4 → k ≠ 6 → k ≠ 8 →
   2 ^ (shortList k).length + ((longList k).map (fun p => (k+p-1)/p)).sum < k
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_0_10 : ∀ n, 0 ≤ n → n < 10 → capAt n :=
   on_chunk (P := capAt) (a := 0) (q := 10) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_10_21 : ∀ n, 10 ≤ n → n < 21 → capAt n :=
   on_chunk (P := capAt) (a := 10) (q := 11) (by unfold capAt; decide +kernel)
 
 private lemma capAt_0_21 : ∀ n, 0 ≤ n → n < 21 → capAt n :=
   join_chunks capAt_0_10 capAt_10_21
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_21_31 : ∀ n, 21 ≤ n → n < 31 → capAt n :=
   on_chunk (P := capAt) (a := 21) (q := 10) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_31_42 : ∀ n, 31 ≤ n → n < 42 → capAt n :=
   on_chunk (P := capAt) (a := 31) (q := 11) (by unfold capAt; decide +kernel)
 
@@ -228,26 +222,18 @@ private lemma capAt_21_42 : ∀ n, 21 ≤ n → n < 42 → capAt n :=
 private lemma capAt_0_42 : ∀ n, 0 ≤ n → n < 42 → capAt n :=
   join_chunks capAt_0_21 capAt_21_42
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_42_52 : ∀ n, 42 ≤ n → n < 52 → capAt n :=
   on_chunk (P := capAt) (a := 42) (q := 10) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_52_63 : ∀ n, 52 ≤ n → n < 63 → capAt n :=
   on_chunk (P := capAt) (a := 52) (q := 11) (by unfold capAt; decide +kernel)
 
 private lemma capAt_42_63 : ∀ n, 42 ≤ n → n < 63 → capAt n :=
   join_chunks capAt_42_52 capAt_52_63
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_63_73 : ∀ n, 63 ≤ n → n < 73 → capAt n :=
   on_chunk (P := capAt) (a := 63) (q := 10) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_73_84 : ∀ n, 73 ≤ n → n < 84 → capAt n :=
   on_chunk (P := capAt) (a := 73) (q := 11) (by unfold capAt; decide +kernel)
 
@@ -260,26 +246,18 @@ private lemma capAt_42_84 : ∀ n, 42 ≤ n → n < 84 → capAt n :=
 private lemma capAt_0_84 : ∀ n, 0 ≤ n → n < 84 → capAt n :=
   join_chunks capAt_0_42 capAt_42_84
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_84_94 : ∀ n, 84 ≤ n → n < 94 → capAt n :=
   on_chunk (P := capAt) (a := 84) (q := 10) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_94_105 : ∀ n, 94 ≤ n → n < 105 → capAt n :=
   on_chunk (P := capAt) (a := 94) (q := 11) (by unfold capAt; decide +kernel)
 
 private lemma capAt_84_105 : ∀ n, 84 ≤ n → n < 105 → capAt n :=
   join_chunks capAt_84_94 capAt_94_105
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_105_115 : ∀ n, 105 ≤ n → n < 115 → capAt n :=
   on_chunk (P := capAt) (a := 105) (q := 10) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_115_126 : ∀ n, 115 ≤ n → n < 126 → capAt n :=
   on_chunk (P := capAt) (a := 115) (q := 11) (by unfold capAt; decide +kernel)
 
@@ -289,26 +267,18 @@ private lemma capAt_105_126 : ∀ n, 105 ≤ n → n < 126 → capAt n :=
 private lemma capAt_84_126 : ∀ n, 84 ≤ n → n < 126 → capAt n :=
   join_chunks capAt_84_105 capAt_105_126
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_126_136 : ∀ n, 126 ≤ n → n < 136 → capAt n :=
   on_chunk (P := capAt) (a := 126) (q := 10) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_136_147 : ∀ n, 136 ≤ n → n < 147 → capAt n :=
   on_chunk (P := capAt) (a := 136) (q := 11) (by unfold capAt; decide +kernel)
 
 private lemma capAt_126_147 : ∀ n, 126 ≤ n → n < 147 → capAt n :=
   join_chunks capAt_126_136 capAt_136_147
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_147_158 : ∀ n, 147 ≤ n → n < 158 → capAt n :=
   on_chunk (P := capAt) (a := 147) (q := 11) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_158_169 : ∀ n, 158 ≤ n → n < 169 → capAt n :=
   on_chunk (P := capAt) (a := 158) (q := 11) (by unfold capAt; decide +kernel)
 
@@ -324,26 +294,18 @@ private lemma capAt_84_169 : ∀ n, 84 ≤ n → n < 169 → capAt n :=
 private lemma capAt_0_169 : ∀ n, 0 ≤ n → n < 169 → capAt n :=
   join_chunks capAt_0_84 capAt_84_169
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_169_179 : ∀ n, 169 ≤ n → n < 179 → capAt n :=
   on_chunk (P := capAt) (a := 169) (q := 10) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_179_190 : ∀ n, 179 ≤ n → n < 190 → capAt n :=
   on_chunk (P := capAt) (a := 179) (q := 11) (by unfold capAt; decide +kernel)
 
 private lemma capAt_169_190 : ∀ n, 169 ≤ n → n < 190 → capAt n :=
   join_chunks capAt_169_179 capAt_179_190
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_190_200 : ∀ n, 190 ≤ n → n < 200 → capAt n :=
   on_chunk (P := capAt) (a := 190) (q := 10) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_200_211 : ∀ n, 200 ≤ n → n < 211 → capAt n :=
   on_chunk (P := capAt) (a := 200) (q := 11) (by unfold capAt; decide +kernel)
 
@@ -353,26 +315,18 @@ private lemma capAt_190_211 : ∀ n, 190 ≤ n → n < 211 → capAt n :=
 private lemma capAt_169_211 : ∀ n, 169 ≤ n → n < 211 → capAt n :=
   join_chunks capAt_169_190 capAt_190_211
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_211_221 : ∀ n, 211 ≤ n → n < 221 → capAt n :=
   on_chunk (P := capAt) (a := 211) (q := 10) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_221_232 : ∀ n, 221 ≤ n → n < 232 → capAt n :=
   on_chunk (P := capAt) (a := 221) (q := 11) (by unfold capAt; decide +kernel)
 
 private lemma capAt_211_232 : ∀ n, 211 ≤ n → n < 232 → capAt n :=
   join_chunks capAt_211_221 capAt_221_232
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_232_242 : ∀ n, 232 ≤ n → n < 242 → capAt n :=
   on_chunk (P := capAt) (a := 232) (q := 10) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_242_253 : ∀ n, 242 ≤ n → n < 253 → capAt n :=
   on_chunk (P := capAt) (a := 242) (q := 11) (by unfold capAt; decide +kernel)
 
@@ -385,26 +339,18 @@ private lemma capAt_211_253 : ∀ n, 211 ≤ n → n < 253 → capAt n :=
 private lemma capAt_169_253 : ∀ n, 169 ≤ n → n < 253 → capAt n :=
   join_chunks capAt_169_211 capAt_211_253
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_253_263 : ∀ n, 253 ≤ n → n < 263 → capAt n :=
   on_chunk (P := capAt) (a := 253) (q := 10) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_263_274 : ∀ n, 263 ≤ n → n < 274 → capAt n :=
   on_chunk (P := capAt) (a := 263) (q := 11) (by unfold capAt; decide +kernel)
 
 private lemma capAt_253_274 : ∀ n, 253 ≤ n → n < 274 → capAt n :=
   join_chunks capAt_253_263 capAt_263_274
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_274_284 : ∀ n, 274 ≤ n → n < 284 → capAt n :=
   on_chunk (P := capAt) (a := 274) (q := 10) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_284_295 : ∀ n, 284 ≤ n → n < 295 → capAt n :=
   on_chunk (P := capAt) (a := 284) (q := 11) (by unfold capAt; decide +kernel)
 
@@ -414,26 +360,18 @@ private lemma capAt_274_295 : ∀ n, 274 ≤ n → n < 295 → capAt n :=
 private lemma capAt_253_295 : ∀ n, 253 ≤ n → n < 295 → capAt n :=
   join_chunks capAt_253_274 capAt_274_295
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_295_305 : ∀ n, 295 ≤ n → n < 305 → capAt n :=
   on_chunk (P := capAt) (a := 295) (q := 10) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_305_316 : ∀ n, 305 ≤ n → n < 316 → capAt n :=
   on_chunk (P := capAt) (a := 305) (q := 11) (by unfold capAt; decide +kernel)
 
 private lemma capAt_295_316 : ∀ n, 295 ≤ n → n < 316 → capAt n :=
   join_chunks capAt_295_305 capAt_305_316
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_316_327 : ∀ n, 316 ≤ n → n < 327 → capAt n :=
   on_chunk (P := capAt) (a := 316) (q := 11) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_327_338 : ∀ n, 327 ≤ n → n < 338 → capAt n :=
   on_chunk (P := capAt) (a := 327) (q := 11) (by unfold capAt; decide +kernel)
 
@@ -452,26 +390,18 @@ private lemma capAt_169_338 : ∀ n, 169 ≤ n → n < 338 → capAt n :=
 private lemma capAt_0_338 : ∀ n, 0 ≤ n → n < 338 → capAt n :=
   join_chunks capAt_0_169 capAt_169_338
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_338_348 : ∀ n, 338 ≤ n → n < 348 → capAt n :=
   on_chunk (P := capAt) (a := 338) (q := 10) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_348_359 : ∀ n, 348 ≤ n → n < 359 → capAt n :=
   on_chunk (P := capAt) (a := 348) (q := 11) (by unfold capAt; decide +kernel)
 
 private lemma capAt_338_359 : ∀ n, 338 ≤ n → n < 359 → capAt n :=
   join_chunks capAt_338_348 capAt_348_359
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_359_369 : ∀ n, 359 ≤ n → n < 369 → capAt n :=
   on_chunk (P := capAt) (a := 359) (q := 10) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_369_380 : ∀ n, 369 ≤ n → n < 380 → capAt n :=
   on_chunk (P := capAt) (a := 369) (q := 11) (by unfold capAt; decide +kernel)
 
@@ -481,26 +411,18 @@ private lemma capAt_359_380 : ∀ n, 359 ≤ n → n < 380 → capAt n :=
 private lemma capAt_338_380 : ∀ n, 338 ≤ n → n < 380 → capAt n :=
   join_chunks capAt_338_359 capAt_359_380
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_380_390 : ∀ n, 380 ≤ n → n < 390 → capAt n :=
   on_chunk (P := capAt) (a := 380) (q := 10) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_390_401 : ∀ n, 390 ≤ n → n < 401 → capAt n :=
   on_chunk (P := capAt) (a := 390) (q := 11) (by unfold capAt; decide +kernel)
 
 private lemma capAt_380_401 : ∀ n, 380 ≤ n → n < 401 → capAt n :=
   join_chunks capAt_380_390 capAt_390_401
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_401_411 : ∀ n, 401 ≤ n → n < 411 → capAt n :=
   on_chunk (P := capAt) (a := 401) (q := 10) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_411_422 : ∀ n, 411 ≤ n → n < 422 → capAt n :=
   on_chunk (P := capAt) (a := 411) (q := 11) (by unfold capAt; decide +kernel)
 
@@ -513,26 +435,18 @@ private lemma capAt_380_422 : ∀ n, 380 ≤ n → n < 422 → capAt n :=
 private lemma capAt_338_422 : ∀ n, 338 ≤ n → n < 422 → capAt n :=
   join_chunks capAt_338_380 capAt_380_422
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_422_432 : ∀ n, 422 ≤ n → n < 432 → capAt n :=
   on_chunk (P := capAt) (a := 422) (q := 10) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_432_443 : ∀ n, 432 ≤ n → n < 443 → capAt n :=
   on_chunk (P := capAt) (a := 432) (q := 11) (by unfold capAt; decide +kernel)
 
 private lemma capAt_422_443 : ∀ n, 422 ≤ n → n < 443 → capAt n :=
   join_chunks capAt_422_432 capAt_432_443
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_443_453 : ∀ n, 443 ≤ n → n < 453 → capAt n :=
   on_chunk (P := capAt) (a := 443) (q := 10) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_453_464 : ∀ n, 453 ≤ n → n < 464 → capAt n :=
   on_chunk (P := capAt) (a := 453) (q := 11) (by unfold capAt; decide +kernel)
 
@@ -542,26 +456,18 @@ private lemma capAt_443_464 : ∀ n, 443 ≤ n → n < 464 → capAt n :=
 private lemma capAt_422_464 : ∀ n, 422 ≤ n → n < 464 → capAt n :=
   join_chunks capAt_422_443 capAt_443_464
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_464_474 : ∀ n, 464 ≤ n → n < 474 → capAt n :=
   on_chunk (P := capAt) (a := 464) (q := 10) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_474_485 : ∀ n, 474 ≤ n → n < 485 → capAt n :=
   on_chunk (P := capAt) (a := 474) (q := 11) (by unfold capAt; decide +kernel)
 
 private lemma capAt_464_485 : ∀ n, 464 ≤ n → n < 485 → capAt n :=
   join_chunks capAt_464_474 capAt_474_485
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_485_496 : ∀ n, 485 ≤ n → n < 496 → capAt n :=
   on_chunk (P := capAt) (a := 485) (q := 11) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_496_507 : ∀ n, 496 ≤ n → n < 507 → capAt n :=
   on_chunk (P := capAt) (a := 496) (q := 11) (by unfold capAt; decide +kernel)
 
@@ -577,26 +483,18 @@ private lemma capAt_422_507 : ∀ n, 422 ≤ n → n < 507 → capAt n :=
 private lemma capAt_338_507 : ∀ n, 338 ≤ n → n < 507 → capAt n :=
   join_chunks capAt_338_422 capAt_422_507
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_507_517 : ∀ n, 507 ≤ n → n < 517 → capAt n :=
   on_chunk (P := capAt) (a := 507) (q := 10) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_517_528 : ∀ n, 517 ≤ n → n < 528 → capAt n :=
   on_chunk (P := capAt) (a := 517) (q := 11) (by unfold capAt; decide +kernel)
 
 private lemma capAt_507_528 : ∀ n, 507 ≤ n → n < 528 → capAt n :=
   join_chunks capAt_507_517 capAt_517_528
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_528_538 : ∀ n, 528 ≤ n → n < 538 → capAt n :=
   on_chunk (P := capAt) (a := 528) (q := 10) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_538_549 : ∀ n, 538 ≤ n → n < 549 → capAt n :=
   on_chunk (P := capAt) (a := 538) (q := 11) (by unfold capAt; decide +kernel)
 
@@ -606,26 +504,18 @@ private lemma capAt_528_549 : ∀ n, 528 ≤ n → n < 549 → capAt n :=
 private lemma capAt_507_549 : ∀ n, 507 ≤ n → n < 549 → capAt n :=
   join_chunks capAt_507_528 capAt_528_549
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_549_559 : ∀ n, 549 ≤ n → n < 559 → capAt n :=
   on_chunk (P := capAt) (a := 549) (q := 10) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_559_570 : ∀ n, 559 ≤ n → n < 570 → capAt n :=
   on_chunk (P := capAt) (a := 559) (q := 11) (by unfold capAt; decide +kernel)
 
 private lemma capAt_549_570 : ∀ n, 549 ≤ n → n < 570 → capAt n :=
   join_chunks capAt_549_559 capAt_559_570
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_570_580 : ∀ n, 570 ≤ n → n < 580 → capAt n :=
   on_chunk (P := capAt) (a := 570) (q := 10) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_580_591 : ∀ n, 580 ≤ n → n < 591 → capAt n :=
   on_chunk (P := capAt) (a := 580) (q := 11) (by unfold capAt; decide +kernel)
 
@@ -638,26 +528,18 @@ private lemma capAt_549_591 : ∀ n, 549 ≤ n → n < 591 → capAt n :=
 private lemma capAt_507_591 : ∀ n, 507 ≤ n → n < 591 → capAt n :=
   join_chunks capAt_507_549 capAt_549_591
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_591_601 : ∀ n, 591 ≤ n → n < 601 → capAt n :=
   on_chunk (P := capAt) (a := 591) (q := 10) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_601_612 : ∀ n, 601 ≤ n → n < 612 → capAt n :=
   on_chunk (P := capAt) (a := 601) (q := 11) (by unfold capAt; decide +kernel)
 
 private lemma capAt_591_612 : ∀ n, 591 ≤ n → n < 612 → capAt n :=
   join_chunks capAt_591_601 capAt_601_612
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_612_622 : ∀ n, 612 ≤ n → n < 622 → capAt n :=
   on_chunk (P := capAt) (a := 612) (q := 10) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_622_633 : ∀ n, 622 ≤ n → n < 633 → capAt n :=
   on_chunk (P := capAt) (a := 622) (q := 11) (by unfold capAt; decide +kernel)
 
@@ -667,26 +549,18 @@ private lemma capAt_612_633 : ∀ n, 612 ≤ n → n < 633 → capAt n :=
 private lemma capAt_591_633 : ∀ n, 591 ≤ n → n < 633 → capAt n :=
   join_chunks capAt_591_612 capAt_612_633
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_633_643 : ∀ n, 633 ≤ n → n < 643 → capAt n :=
   on_chunk (P := capAt) (a := 633) (q := 10) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_643_654 : ∀ n, 643 ≤ n → n < 654 → capAt n :=
   on_chunk (P := capAt) (a := 643) (q := 11) (by unfold capAt; decide +kernel)
 
 private lemma capAt_633_654 : ∀ n, 633 ≤ n → n < 654 → capAt n :=
   join_chunks capAt_633_643 capAt_643_654
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_654_665 : ∀ n, 654 ≤ n → n < 665 → capAt n :=
   on_chunk (P := capAt) (a := 654) (q := 11) (by unfold capAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma capAt_665_676 : ∀ n, 665 ≤ n → n < 676 → capAt n :=
   on_chunk (P := capAt) (a := 665) (q := 11) (by unfold capAt; decide +kernel)
 
@@ -1164,26 +1038,18 @@ def blockDivisor : ℕ :=
 private def baseAt (k : ℕ) : Prop :=
   2 ^ (674+k) * (675+k) * 4 ^ (676+k) < 3 ^ (674+k) * baseDivisor (676+k)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_0_10 : ∀ n, 0 ≤ n → n < 10 → baseAt n :=
   on_chunk (P := baseAt) (a := 0) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_10_20 : ∀ n, 10 ≤ n → n < 20 → baseAt n :=
   on_chunk (P := baseAt) (a := 10) (q := 10) (by unfold baseAt; decide +kernel)
 
 private lemma baseAt_0_20 : ∀ n, 0 ≤ n → n < 20 → baseAt n :=
   join_chunks baseAt_0_10 baseAt_10_20
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_20_30 : ∀ n, 20 ≤ n → n < 30 → baseAt n :=
   on_chunk (P := baseAt) (a := 20) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_30_40 : ∀ n, 30 ≤ n → n < 40 → baseAt n :=
   on_chunk (P := baseAt) (a := 30) (q := 10) (by unfold baseAt; decide +kernel)
 
@@ -1193,26 +1059,18 @@ private lemma baseAt_20_40 : ∀ n, 20 ≤ n → n < 40 → baseAt n :=
 private lemma baseAt_0_40 : ∀ n, 0 ≤ n → n < 40 → baseAt n :=
   join_chunks baseAt_0_20 baseAt_20_40
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_40_50 : ∀ n, 40 ≤ n → n < 50 → baseAt n :=
   on_chunk (P := baseAt) (a := 40) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_50_60 : ∀ n, 50 ≤ n → n < 60 → baseAt n :=
   on_chunk (P := baseAt) (a := 50) (q := 10) (by unfold baseAt; decide +kernel)
 
 private lemma baseAt_40_60 : ∀ n, 40 ≤ n → n < 60 → baseAt n :=
   join_chunks baseAt_40_50 baseAt_50_60
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_60_70 : ∀ n, 60 ≤ n → n < 70 → baseAt n :=
   on_chunk (P := baseAt) (a := 60) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_70_81 : ∀ n, 70 ≤ n → n < 81 → baseAt n :=
   on_chunk (P := baseAt) (a := 70) (q := 11) (by unfold baseAt; decide +kernel)
 
@@ -1225,26 +1083,18 @@ private lemma baseAt_40_81 : ∀ n, 40 ≤ n → n < 81 → baseAt n :=
 private lemma baseAt_0_81 : ∀ n, 0 ≤ n → n < 81 → baseAt n :=
   join_chunks baseAt_0_40 baseAt_40_81
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_81_91 : ∀ n, 81 ≤ n → n < 91 → baseAt n :=
   on_chunk (P := baseAt) (a := 81) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_91_101 : ∀ n, 91 ≤ n → n < 101 → baseAt n :=
   on_chunk (P := baseAt) (a := 91) (q := 10) (by unfold baseAt; decide +kernel)
 
 private lemma baseAt_81_101 : ∀ n, 81 ≤ n → n < 101 → baseAt n :=
   join_chunks baseAt_81_91 baseAt_91_101
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_101_111 : ∀ n, 101 ≤ n → n < 111 → baseAt n :=
   on_chunk (P := baseAt) (a := 101) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_111_121 : ∀ n, 111 ≤ n → n < 121 → baseAt n :=
   on_chunk (P := baseAt) (a := 111) (q := 10) (by unfold baseAt; decide +kernel)
 
@@ -1254,26 +1104,18 @@ private lemma baseAt_101_121 : ∀ n, 101 ≤ n → n < 121 → baseAt n :=
 private lemma baseAt_81_121 : ∀ n, 81 ≤ n → n < 121 → baseAt n :=
   join_chunks baseAt_81_101 baseAt_101_121
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_121_131 : ∀ n, 121 ≤ n → n < 131 → baseAt n :=
   on_chunk (P := baseAt) (a := 121) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_131_141 : ∀ n, 131 ≤ n → n < 141 → baseAt n :=
   on_chunk (P := baseAt) (a := 131) (q := 10) (by unfold baseAt; decide +kernel)
 
 private lemma baseAt_121_141 : ∀ n, 121 ≤ n → n < 141 → baseAt n :=
   join_chunks baseAt_121_131 baseAt_131_141
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_141_151 : ∀ n, 141 ≤ n → n < 151 → baseAt n :=
   on_chunk (P := baseAt) (a := 141) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_151_162 : ∀ n, 151 ≤ n → n < 162 → baseAt n :=
   on_chunk (P := baseAt) (a := 151) (q := 11) (by unfold baseAt; decide +kernel)
 
@@ -1289,26 +1131,18 @@ private lemma baseAt_81_162 : ∀ n, 81 ≤ n → n < 162 → baseAt n :=
 private lemma baseAt_0_162 : ∀ n, 0 ≤ n → n < 162 → baseAt n :=
   join_chunks baseAt_0_81 baseAt_81_162
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_162_172 : ∀ n, 162 ≤ n → n < 172 → baseAt n :=
   on_chunk (P := baseAt) (a := 162) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_172_182 : ∀ n, 172 ≤ n → n < 182 → baseAt n :=
   on_chunk (P := baseAt) (a := 172) (q := 10) (by unfold baseAt; decide +kernel)
 
 private lemma baseAt_162_182 : ∀ n, 162 ≤ n → n < 182 → baseAt n :=
   join_chunks baseAt_162_172 baseAt_172_182
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_182_192 : ∀ n, 182 ≤ n → n < 192 → baseAt n :=
   on_chunk (P := baseAt) (a := 182) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_192_202 : ∀ n, 192 ≤ n → n < 202 → baseAt n :=
   on_chunk (P := baseAt) (a := 192) (q := 10) (by unfold baseAt; decide +kernel)
 
@@ -1318,26 +1152,18 @@ private lemma baseAt_182_202 : ∀ n, 182 ≤ n → n < 202 → baseAt n :=
 private lemma baseAt_162_202 : ∀ n, 162 ≤ n → n < 202 → baseAt n :=
   join_chunks baseAt_162_182 baseAt_182_202
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_202_212 : ∀ n, 202 ≤ n → n < 212 → baseAt n :=
   on_chunk (P := baseAt) (a := 202) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_212_222 : ∀ n, 212 ≤ n → n < 222 → baseAt n :=
   on_chunk (P := baseAt) (a := 212) (q := 10) (by unfold baseAt; decide +kernel)
 
 private lemma baseAt_202_222 : ∀ n, 202 ≤ n → n < 222 → baseAt n :=
   join_chunks baseAt_202_212 baseAt_212_222
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_222_232 : ∀ n, 222 ≤ n → n < 232 → baseAt n :=
   on_chunk (P := baseAt) (a := 222) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_232_243 : ∀ n, 232 ≤ n → n < 243 → baseAt n :=
   on_chunk (P := baseAt) (a := 232) (q := 11) (by unfold baseAt; decide +kernel)
 
@@ -1350,26 +1176,18 @@ private lemma baseAt_202_243 : ∀ n, 202 ≤ n → n < 243 → baseAt n :=
 private lemma baseAt_162_243 : ∀ n, 162 ≤ n → n < 243 → baseAt n :=
   join_chunks baseAt_162_202 baseAt_202_243
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_243_253 : ∀ n, 243 ≤ n → n < 253 → baseAt n :=
   on_chunk (P := baseAt) (a := 243) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_253_263 : ∀ n, 253 ≤ n → n < 263 → baseAt n :=
   on_chunk (P := baseAt) (a := 253) (q := 10) (by unfold baseAt; decide +kernel)
 
 private lemma baseAt_243_263 : ∀ n, 243 ≤ n → n < 263 → baseAt n :=
   join_chunks baseAt_243_253 baseAt_253_263
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_263_273 : ∀ n, 263 ≤ n → n < 273 → baseAt n :=
   on_chunk (P := baseAt) (a := 263) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_273_284 : ∀ n, 273 ≤ n → n < 284 → baseAt n :=
   on_chunk (P := baseAt) (a := 273) (q := 11) (by unfold baseAt; decide +kernel)
 
@@ -1379,26 +1197,18 @@ private lemma baseAt_263_284 : ∀ n, 263 ≤ n → n < 284 → baseAt n :=
 private lemma baseAt_243_284 : ∀ n, 243 ≤ n → n < 284 → baseAt n :=
   join_chunks baseAt_243_263 baseAt_263_284
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_284_294 : ∀ n, 284 ≤ n → n < 294 → baseAt n :=
   on_chunk (P := baseAt) (a := 284) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_294_304 : ∀ n, 294 ≤ n → n < 304 → baseAt n :=
   on_chunk (P := baseAt) (a := 294) (q := 10) (by unfold baseAt; decide +kernel)
 
 private lemma baseAt_284_304 : ∀ n, 284 ≤ n → n < 304 → baseAt n :=
   join_chunks baseAt_284_294 baseAt_294_304
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_304_314 : ∀ n, 304 ≤ n → n < 314 → baseAt n :=
   on_chunk (P := baseAt) (a := 304) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_314_325 : ∀ n, 314 ≤ n → n < 325 → baseAt n :=
   on_chunk (P := baseAt) (a := 314) (q := 11) (by unfold baseAt; decide +kernel)
 
@@ -1417,26 +1227,18 @@ private lemma baseAt_162_325 : ∀ n, 162 ≤ n → n < 325 → baseAt n :=
 private lemma baseAt_0_325 : ∀ n, 0 ≤ n → n < 325 → baseAt n :=
   join_chunks baseAt_0_162 baseAt_162_325
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_325_335 : ∀ n, 325 ≤ n → n < 335 → baseAt n :=
   on_chunk (P := baseAt) (a := 325) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_335_345 : ∀ n, 335 ≤ n → n < 345 → baseAt n :=
   on_chunk (P := baseAt) (a := 335) (q := 10) (by unfold baseAt; decide +kernel)
 
 private lemma baseAt_325_345 : ∀ n, 325 ≤ n → n < 345 → baseAt n :=
   join_chunks baseAt_325_335 baseAt_335_345
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_345_355 : ∀ n, 345 ≤ n → n < 355 → baseAt n :=
   on_chunk (P := baseAt) (a := 345) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_355_365 : ∀ n, 355 ≤ n → n < 365 → baseAt n :=
   on_chunk (P := baseAt) (a := 355) (q := 10) (by unfold baseAt; decide +kernel)
 
@@ -1446,26 +1248,18 @@ private lemma baseAt_345_365 : ∀ n, 345 ≤ n → n < 365 → baseAt n :=
 private lemma baseAt_325_365 : ∀ n, 325 ≤ n → n < 365 → baseAt n :=
   join_chunks baseAt_325_345 baseAt_345_365
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_365_375 : ∀ n, 365 ≤ n → n < 375 → baseAt n :=
   on_chunk (P := baseAt) (a := 365) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_375_385 : ∀ n, 375 ≤ n → n < 385 → baseAt n :=
   on_chunk (P := baseAt) (a := 375) (q := 10) (by unfold baseAt; decide +kernel)
 
 private lemma baseAt_365_385 : ∀ n, 365 ≤ n → n < 385 → baseAt n :=
   join_chunks baseAt_365_375 baseAt_375_385
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_385_395 : ∀ n, 385 ≤ n → n < 395 → baseAt n :=
   on_chunk (P := baseAt) (a := 385) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_395_406 : ∀ n, 395 ≤ n → n < 406 → baseAt n :=
   on_chunk (P := baseAt) (a := 395) (q := 11) (by unfold baseAt; decide +kernel)
 
@@ -1478,26 +1272,18 @@ private lemma baseAt_365_406 : ∀ n, 365 ≤ n → n < 406 → baseAt n :=
 private lemma baseAt_325_406 : ∀ n, 325 ≤ n → n < 406 → baseAt n :=
   join_chunks baseAt_325_365 baseAt_365_406
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_406_416 : ∀ n, 406 ≤ n → n < 416 → baseAt n :=
   on_chunk (P := baseAt) (a := 406) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_416_426 : ∀ n, 416 ≤ n → n < 426 → baseAt n :=
   on_chunk (P := baseAt) (a := 416) (q := 10) (by unfold baseAt; decide +kernel)
 
 private lemma baseAt_406_426 : ∀ n, 406 ≤ n → n < 426 → baseAt n :=
   join_chunks baseAt_406_416 baseAt_416_426
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_426_436 : ∀ n, 426 ≤ n → n < 436 → baseAt n :=
   on_chunk (P := baseAt) (a := 426) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_436_446 : ∀ n, 436 ≤ n → n < 446 → baseAt n :=
   on_chunk (P := baseAt) (a := 436) (q := 10) (by unfold baseAt; decide +kernel)
 
@@ -1507,26 +1293,18 @@ private lemma baseAt_426_446 : ∀ n, 426 ≤ n → n < 446 → baseAt n :=
 private lemma baseAt_406_446 : ∀ n, 406 ≤ n → n < 446 → baseAt n :=
   join_chunks baseAt_406_426 baseAt_426_446
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_446_456 : ∀ n, 446 ≤ n → n < 456 → baseAt n :=
   on_chunk (P := baseAt) (a := 446) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_456_466 : ∀ n, 456 ≤ n → n < 466 → baseAt n :=
   on_chunk (P := baseAt) (a := 456) (q := 10) (by unfold baseAt; decide +kernel)
 
 private lemma baseAt_446_466 : ∀ n, 446 ≤ n → n < 466 → baseAt n :=
   join_chunks baseAt_446_456 baseAt_456_466
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_466_476 : ∀ n, 466 ≤ n → n < 476 → baseAt n :=
   on_chunk (P := baseAt) (a := 466) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_476_487 : ∀ n, 476 ≤ n → n < 487 → baseAt n :=
   on_chunk (P := baseAt) (a := 476) (q := 11) (by unfold baseAt; decide +kernel)
 
@@ -1542,26 +1320,18 @@ private lemma baseAt_406_487 : ∀ n, 406 ≤ n → n < 487 → baseAt n :=
 private lemma baseAt_325_487 : ∀ n, 325 ≤ n → n < 487 → baseAt n :=
   join_chunks baseAt_325_406 baseAt_406_487
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_487_497 : ∀ n, 487 ≤ n → n < 497 → baseAt n :=
   on_chunk (P := baseAt) (a := 487) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_497_507 : ∀ n, 497 ≤ n → n < 507 → baseAt n :=
   on_chunk (P := baseAt) (a := 497) (q := 10) (by unfold baseAt; decide +kernel)
 
 private lemma baseAt_487_507 : ∀ n, 487 ≤ n → n < 507 → baseAt n :=
   join_chunks baseAt_487_497 baseAt_497_507
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_507_517 : ∀ n, 507 ≤ n → n < 517 → baseAt n :=
   on_chunk (P := baseAt) (a := 507) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_517_527 : ∀ n, 517 ≤ n → n < 527 → baseAt n :=
   on_chunk (P := baseAt) (a := 517) (q := 10) (by unfold baseAt; decide +kernel)
 
@@ -1571,26 +1341,18 @@ private lemma baseAt_507_527 : ∀ n, 507 ≤ n → n < 527 → baseAt n :=
 private lemma baseAt_487_527 : ∀ n, 487 ≤ n → n < 527 → baseAt n :=
   join_chunks baseAt_487_507 baseAt_507_527
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_527_537 : ∀ n, 527 ≤ n → n < 537 → baseAt n :=
   on_chunk (P := baseAt) (a := 527) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_537_547 : ∀ n, 537 ≤ n → n < 547 → baseAt n :=
   on_chunk (P := baseAt) (a := 537) (q := 10) (by unfold baseAt; decide +kernel)
 
 private lemma baseAt_527_547 : ∀ n, 527 ≤ n → n < 547 → baseAt n :=
   join_chunks baseAt_527_537 baseAt_537_547
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_547_557 : ∀ n, 547 ≤ n → n < 557 → baseAt n :=
   on_chunk (P := baseAt) (a := 547) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_557_568 : ∀ n, 557 ≤ n → n < 568 → baseAt n :=
   on_chunk (P := baseAt) (a := 557) (q := 11) (by unfold baseAt; decide +kernel)
 
@@ -1603,26 +1365,18 @@ private lemma baseAt_527_568 : ∀ n, 527 ≤ n → n < 568 → baseAt n :=
 private lemma baseAt_487_568 : ∀ n, 487 ≤ n → n < 568 → baseAt n :=
   join_chunks baseAt_487_527 baseAt_527_568
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_568_578 : ∀ n, 568 ≤ n → n < 578 → baseAt n :=
   on_chunk (P := baseAt) (a := 568) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_578_588 : ∀ n, 578 ≤ n → n < 588 → baseAt n :=
   on_chunk (P := baseAt) (a := 578) (q := 10) (by unfold baseAt; decide +kernel)
 
 private lemma baseAt_568_588 : ∀ n, 568 ≤ n → n < 588 → baseAt n :=
   join_chunks baseAt_568_578 baseAt_578_588
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_588_598 : ∀ n, 588 ≤ n → n < 598 → baseAt n :=
   on_chunk (P := baseAt) (a := 588) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_598_609 : ∀ n, 598 ≤ n → n < 609 → baseAt n :=
   on_chunk (P := baseAt) (a := 598) (q := 11) (by unfold baseAt; decide +kernel)
 
@@ -1632,26 +1386,18 @@ private lemma baseAt_588_609 : ∀ n, 588 ≤ n → n < 609 → baseAt n :=
 private lemma baseAt_568_609 : ∀ n, 568 ≤ n → n < 609 → baseAt n :=
   join_chunks baseAt_568_588 baseAt_588_609
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_609_619 : ∀ n, 609 ≤ n → n < 619 → baseAt n :=
   on_chunk (P := baseAt) (a := 609) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_619_629 : ∀ n, 619 ≤ n → n < 629 → baseAt n :=
   on_chunk (P := baseAt) (a := 619) (q := 10) (by unfold baseAt; decide +kernel)
 
 private lemma baseAt_609_629 : ∀ n, 609 ≤ n → n < 629 → baseAt n :=
   join_chunks baseAt_609_619 baseAt_619_629
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_629_639 : ∀ n, 629 ≤ n → n < 639 → baseAt n :=
   on_chunk (P := baseAt) (a := 629) (q := 10) (by unfold baseAt; decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma baseAt_639_650 : ∀ n, 639 ≤ n → n < 650 → baseAt n :=
   on_chunk (P := baseAt) (a := 639) (q := 11) (by unfold baseAt; decide +kernel)
 
@@ -1679,7 +1425,6 @@ lemma base_block_certificate :
   exact fun k => baseAt_0_650 k.val (Nat.zero_le _) k.isLt
 
 
-set_option maxRecDepth 100000 in
 lemma gain_certificate :
     8 ^ 650 * (675 + 650) < (3 ^ 650 * blockDivisor) * 675 := by
   decide
@@ -1701,7 +1446,6 @@ lemma extend_gain {a c start interval length : ℕ} (hStart : start ≤ length)
     _ < c * start + c * (length - start) := Nat.add_lt_add_of_lt_of_le hGain hTail
     _ = c * length := by rw [← Nat.mul_add, ← hRight]
 
-set_option maxRecDepth 100000 in
 theorem quadratic_block_inequality (r : Fin 650) (q : ℕ) :
     let k := 676 + r.val + q * 650
     2 ^ (k - 2) * (k - 1) * 4 ^ k <
@@ -2052,8 +1796,6 @@ lemma prime_power_product_factorization {s : Finset ℕ} (hs : ∀ p ∈ s, p.Pr
     intro t ht
     exact hZero t ht (fun h => hm (h ▸ ht))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 lemma block_savings_nat :
     ∀ p : Fin 20, p.val ∈ savingPrimes → oddBound 650 p.val ≤ factorialValuation 650 p.val := by
   decide
@@ -2215,7 +1957,6 @@ end Erdos137H3Square
 
 /- Sylvester–Schur for the interval used in Erdős 137.
 
-The binomial theorem below is the existing Lean proof credited to @senamakel
 in proofs/Erdos683.erdos_683.variant.sylvester_schur.lean. The last lemma
 adapts its conclusion to the interval product used here.
 -/
@@ -2417,7 +2158,6 @@ lemma pc_wheel {x : ℕ} (hx : 30 ≤ x) : pc x ≤ 10 + 8 * ((x - 30) / 30 + 1)
   rw [this] at h
   exact h
 
-set_option maxRecDepth 100000 in
 lemma three_pc_lt {k : ℕ} (hk : 34 ≤ k) : 3 * pc k < k := by
   rcases lt_or_ge k 160 with h | h
   · have key : ∀ k < 160, 34 ≤ k → 3 * pc k < k := by decide
@@ -2808,121 +2548,94 @@ lemma band_ok (L : List ℕ) (lo hi : ℕ) (hlo : 0 < lo) (hpr : ∀ p ∈ L, p.
     exact prime_dvd_choose_of_dvd_term (i := N - p) (hpr p hpL) (by omega) (by omega)
       (by rw [show N - (N - p) = p by omega])
 
-set_option maxRecDepth 100000 in
 lemma band0_prime : ∀ p ∈ band0, p.Prime := by
   have hall : band0.all (fun p => decide (1 < p ∧ p < (38 + 1)^2 ∧ p.Coprime (Nat.factorial 38))) = true := by decide +kernel
   intro p hp
   have h := of_decide_eq_true (List.all_eq_true.mp hall p hp)
   exact Erdos137H3Square.prime_of_factorial_coprime h.1 h.2.1 h.2.2
 
-set_option maxRecDepth 100000 in
 lemma band0_chain : chainOK 34 band0 = true := by decide
 
-set_option maxRecDepth 100000 in
 lemma band0_ends : band0.headD 0 ≤ 2 * 34 ∧ (2 * 64) ^ 3 ≤ lastD band0 ^ 2 := by decide
 
-set_option maxRecDepth 100000 in
 lemma band1_prime : ∀ p ∈ band1, p.Prime := by
   have hall : band1.all (fun p => decide (1 < p ∧ p < (64 + 1)^2 ∧ p.Coprime (Nat.factorial 64))) = true := by decide +kernel
   intro p hp
   have h := of_decide_eq_true (List.all_eq_true.mp hall p hp)
   exact Erdos137H3Square.prime_of_factorial_coprime h.1 h.2.1 h.2.2
 
-set_option maxRecDepth 100000 in
 lemma band1_chain : chainOK 64 band1 = true := by decide
 
-set_option maxRecDepth 100000 in
 lemma band1_ends : band1.headD 0 ≤ 2 * 64 ∧ (2 * 128) ^ 3 ≤ lastD band1 ^ 2 := by decide
 
-set_option maxRecDepth 100000 in
 lemma band2_prime : ∀ p ∈ band2, p.Prime := by
   have hall : band2.all (fun p => decide (1 < p ∧ p < (108 + 1)^2 ∧ p.Coprime (Nat.factorial 108))) = true := by decide +kernel
   intro p hp
   have h := of_decide_eq_true (List.all_eq_true.mp hall p hp)
   exact Erdos137H3Square.prime_of_factorial_coprime h.1 h.2.1 h.2.2
 
-set_option maxRecDepth 100000 in
 lemma band2_chain : chainOK 128 band2 = true := by decide
 
-set_option maxRecDepth 100000 in
 lemma band2_ends : band2.headD 0 ≤ 2 * 128 ∧ (2 * 256) ^ 3 ≤ lastD band2 ^ 2 := by decide
 
-set_option maxRecDepth 100000 in
 lemma band3_prime : ∀ p ∈ band3, p.Prime := by
   have hall : band3.all (fun p => decide (1 < p ∧ p < (181 + 1)^2 ∧ p.Coprime (Nat.factorial 181))) = true := by decide +kernel
   intro p hp
   have h := of_decide_eq_true (List.all_eq_true.mp hall p hp)
   exact Erdos137H3Square.prime_of_factorial_coprime h.1 h.2.1 h.2.2
 
-set_option maxRecDepth 100000 in
 lemma band3_chain : chainOK 256 band3 = true := by decide
 
-set_option maxRecDepth 100000 in
 lemma band3_ends : band3.headD 0 ≤ 2 * 256 ∧ (2 * 512) ^ 3 ≤ lastD band3 ^ 2 := by decide
 
-set_option maxRecDepth 100000 in
 lemma band4_prime : ∀ p ∈ band4, p.Prime := by
   have hall : band4.all (fun p => decide (1 < p ∧ p < (304 + 1)^2 ∧ p.Coprime (Nat.factorial 304))) = true := by decide +kernel
   intro p hp
   have h := of_decide_eq_true (List.all_eq_true.mp hall p hp)
   exact Erdos137H3Square.prime_of_factorial_coprime h.1 h.2.1 h.2.2
 
-set_option maxRecDepth 100000 in
 lemma band4_chain : chainOK 512 band4 = true := by decide
 
-set_option maxRecDepth 100000 in
 lemma band4_ends : band4.headD 0 ≤ 2 * 512 ∧ (2 * 1024) ^ 3 ≤ lastD band4 ^ 2 := by decide
 
-set_option maxRecDepth 100000 in
 lemma band5_prime : ∀ p ∈ band5, p.Prime := by
   have hall : band5.all (fun p => decide (1 < p ∧ p < (512 + 1)^2 ∧ p.Coprime (Nat.factorial 512))) = true := by decide +kernel
   intro p hp
   have h := of_decide_eq_true (List.all_eq_true.mp hall p hp)
   exact Erdos137H3Square.prime_of_factorial_coprime h.1 h.2.1 h.2.2
 
-set_option maxRecDepth 100000 in
 lemma band5_chain : chainOK 1024 band5 = true := by decide
 
-set_option maxRecDepth 100000 in
 lemma band5_ends : band5.headD 0 ≤ 2 * 1024 ∧ (2 * 2048) ^ 3 ≤ lastD band5 ^ 2 := by decide
 
-set_option maxRecDepth 100000 in
 lemma band6_prime : ∀ p ∈ band6, p.Prime := by
   have hall : band6.all (fun p => decide (1 < p ∧ p < (861 + 1)^2 ∧ p.Coprime (Nat.factorial 861))) = true := by decide +kernel
   intro p hp
   have h := of_decide_eq_true (List.all_eq_true.mp hall p hp)
   exact Erdos137H3Square.prime_of_factorial_coprime h.1 h.2.1 h.2.2
 
-set_option maxRecDepth 100000 in
 lemma band6_chain : chainOK 2048 band6 = true := by decide
 
-set_option maxRecDepth 100000 in
 lemma band6_ends : band6.headD 0 ≤ 2 * 2048 ∧ (2 * 4096) ^ 3 ≤ lastD band6 ^ 2 := by decide
 
-set_option maxRecDepth 100000 in
 lemma band7_prime : ∀ p ∈ band7, p.Prime := by
   have hall : band7.all (fun p => decide (1 < p ∧ p < (1449 + 1)^2 ∧ p.Coprime (Nat.factorial 1449))) = true := by decide +kernel
   intro p hp
   have h := of_decide_eq_true (List.all_eq_true.mp hall p hp)
   exact Erdos137H3Square.prime_of_factorial_coprime h.1 h.2.1 h.2.2
 
-set_option maxRecDepth 100000 in
 lemma band7_chain : chainOK 4096 band7 = true := by decide
 
-set_option maxRecDepth 100000 in
 lemma band7_ends : band7.headD 0 ≤ 2 * 4096 ∧ (2 * 8192) ^ 3 ≤ lastD band7 ^ 2 := by decide
 
-set_option maxRecDepth 100000 in
 lemma band8_prime : ∀ p ∈ band8, p.Prime := by
   have hall : band8.all (fun p => decide (1 < p ∧ p < (2437 + 1)^2 ∧ p.Coprime (Nat.factorial 2437))) = true := by decide +kernel
   intro p hp
   have h := of_decide_eq_true (List.all_eq_true.mp hall p hp)
   exact Erdos137H3Square.prime_of_factorial_coprime h.1 h.2.1 h.2.2
 
-set_option maxRecDepth 100000 in
 lemma band8_chain : chainOK 8192 band8 = true := by decide
 
-set_option maxRecDepth 100000 in
 lemma band8_ends : band8.headD 0 ≤ 2 * 8192 ∧ (2 * 16384) ^ 3 ≤ lastD band8 ^ 2 := by decide
 
 lemma small_bound {N k B : ℕ} (hB : 2 ^ k * k ! < B ^ (k - pc k)) (hpk : pc k ≤ k)
@@ -2934,16 +2647,13 @@ lemma small_bound {N k B : ℕ} (hB : 2 ^ k * k ! < B ^ (k - pc k)) (hpk : pc k 
   have h4 : B ^ (k - pc k) * N ^ pc k ≤ N ^ k := by rw [h1]; exact Nat.mul_le_mul_right _ h2
   omega
 
-set_option maxRecDepth 100000 in
 lemma small_table : ∀ k < 34, 1 ≤ k → pc k ≤ k ∧ 2 ^ k * k ! < (bnd.getD k 0) ^ (k - pc k) := by
   decide
 
-set_option maxRecDepth 100000 in
 lemma small_witness : ∀ k < 34, ∀ N < 147, 1 ≤ k → 2 * k ≤ N → N < bnd.getD k 0 →
     ∃ i < k, k < lpf.getD (N - i) 0 := by
   decide
 
-set_option maxRecDepth 100000 in
 lemma lpf_mem : ∀ j < 147, 2 ≤ j → lpf.getD j 0 ∈ smallPrimes ∧ lpf.getD j 0 ∣ j := by
   decide
 
