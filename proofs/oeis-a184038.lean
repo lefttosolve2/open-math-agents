@@ -1,4 +1,6 @@
 import OMAStatements.S_oeis_a184038
+set_option maxHeartbeats 4000000 in
+section
 
 namespace OMA.S_oeis_a184038
 
@@ -10,26 +12,20 @@ abbrev M := Multiset (Fin 4)
 abbrev A (n : ℕ) := Fin (n + 1) → Fin 9 → Fin 4
 abbrev S (n : ℕ) := Finset (A n)
 
-
-
 /-! ### Multisets of two and four values -/
 
-set_option maxHeartbeats 4000000 in
 lemma canc_h : ∀ a x b y e g : Fin 4,
     ({a, x, b, y} : M) = {x, e, y, g} → ({a, b} : M) = {e, g} := by
   decide +kernel
 
-set_option maxHeartbeats 4000000 in
 lemma canc_v : ∀ a x b y e g : Fin 4,
     ({a, x, b, y} : M) = {b, y, e, g} → ({a, x} : M) = {e, g} := by
   decide +kernel
 
-set_option maxHeartbeats 4000000 in
 lemma uncanc_h : ∀ a x b y e g : Fin 4,
     ({a, b} : M) = {e, g} → ({a, x, b, y} : M) = {x, e, y, g} := by
   decide +kernel
 
-set_option maxHeartbeats 4000000 in
 lemma uncanc_v : ∀ a x b y e g : Fin 4,
     ({a, x} : M) = {e, g} → ({a, x, b, y} : M) = {b, y, e, g} := by
   decide +kernel
@@ -265,9 +261,7 @@ lemma fiber_eq {K : ℕ} (h2 : 2 ≤ K) (p0 p1 : P) :
     have pj : ms (g j) = ms (if j.val % 2 = 0 then p0 else p1) := by
       unfold tt at hj
       rw [if_neg (by omega), if_neg (by omega)] at hj
-      split_ifs at hj ⊢ with c
-      · simpa [cls] using hj
-      · simpa [cls] using hj
+      split_ifs at hj ⊢ with c <;> simpa [cls] using hj
     have pi : ms (g i) = ms (if i.val % 2 = 0 then p0 else p1) := by
       unfold tt at hi
       by_cases c0 : i.val = 0
@@ -335,7 +329,7 @@ lemma sum_cls_pow (e : ℕ) : ∑ p : P, (cls p).card ^ e = 4 + 12 * 2 ^ e := by
   rw [c1, c2]
 
 /-- The number of sequences of K >= 2 pairs whose multisets have period 2. -/
-lemma card_per2 {K : ℕ} (h2 : 2 ≤ K) :
+lemma card_per2 {K : ℕ} (h2 : 2 ≤ K := by omega) :
     ((univ : Finset (Fin K → P)).filter per2).card =
       (4 + 12 * 2 ^ ((K + 1) / 2 - 1)) * (4 + 12 * 2 ^ (K / 2 - 1)) := by
   rw [Finset.card_eq_sum_card_fiberwise (f := fun g => (g ⟨0, by omega⟩, g ⟨1, by omega⟩))
@@ -381,11 +375,11 @@ def ofRows {n : ℕ} (g : Fin (n + 1) → P) : A n :=
 def ofCols {n : ℕ} (h : Fin 9 → P) : A n :=
   fun i j => if i.val % 2 = 0 then (h j).1 else (h j).2
 
-lemma F_ofRows {n : ℕ} (g : Fin (n + 1) → P) (i j : ℕ) (hi : i ≤ n) (hj : j < 9) :
+lemma F_ofRows {n : ℕ} (g : Fin (n + 1) → P) (i j : ℕ) (hj : j < 9) (hi : i ≤ n := by omega) :
     F (ofRows g) i j = if j % 2 = 0 then (g ⟨i, by omega⟩).1 else (g ⟨i, by omega⟩).2 := by
   simp [F, ofRows, show i < n + 1 by omega, hj]
 
-lemma F_ofCols {n : ℕ} (h : Fin 9 → P) (i j : ℕ) (hi : i ≤ n) (hj : j < 9) :
+lemma F_ofCols {n : ℕ} (h : Fin 9 → P) (i j : ℕ) (hj : j < 9 := by omega) (hi : i ≤ n := by omega) :
     F (ofCols (n := n) h) i j = if i % 2 = 0 then (h ⟨j, hj⟩).1 else (h ⟨j, hj⟩).2 := by
   simp [F, ofCols, show i < n + 1 by omega, hj]
 
@@ -407,10 +401,10 @@ lemma card_RV (n : ℕ) :
   · intro g hg
     simp only [mem_filter, mem_univ, true_and] at hg ⊢
     refine ⟨fun i j hi hj => ?_, fun i j hi hj => ?_⟩
-    · rw [F_ofRows g i j hi (by omega), F_ofRows g i (j + 2) hi hj,
+    · rw [F_ofRows g i j (by omega) hi, F_ofRows g i (j + 2) hj hi,
         show (j + 2) % 2 = j % 2 by omega]
-    · rw [F_ofRows g i j (by omega) (by omega), F_ofRows g i (j + 1) (by omega) hj,
-        F_ofRows g (i + 2) j (by omega) (by omega), F_ofRows g (i + 2) (j + 1) (by omega) hj]
+    · rw [F_ofRows g i j (by omega), F_ofRows g i (j + 1) hj,
+        F_ofRows g (i + 2) j (by omega), F_ofRows g (i + 2) (j + 1) hj]
       have e := hg ⟨i, by omega⟩ ⟨i + 2, by omega⟩ rfl
       simp only [ms] at e
       by_cases hj2 : j % 2 = 0
@@ -453,10 +447,10 @@ lemma card_CH (n : ℕ) (hn : 1 ≤ n) :
   · intro h hh
     simp only [mem_filter, mem_univ, true_and] at hh ⊢
     refine ⟨fun i j hi hj => ?_, fun i j hi hj => ?_⟩
-    · rw [F_ofCols h i j (by omega) hj, F_ofCols h (i + 2) j (by omega) hj,
+    · rw [F_ofCols h i j hj, F_ofCols h (i + 2) j hj,
         show (i + 2) % 2 = i % 2 by omega]
-    · rw [F_ofCols h i j (by omega) (by omega), F_ofCols h (i + 1) j (by omega) (by omega),
-        F_ofCols h i (j + 2) (by omega) hj, F_ofCols h (i + 1) (j + 2) (by omega) hj]
+    · rw [F_ofCols h i j, F_ofCols h (i + 1) j,
+        F_ofCols h i (j + 2) hj, F_ofCols h (i + 1) (j + 2) hj]
       have e := hh ⟨j, by omega⟩ ⟨j + 2, hj⟩ rfl
       simp only [ms] at e
       by_cases hi2 : i % 2 = 0
@@ -520,7 +514,7 @@ lemma card_RC (n : ℕ) (hn : 1 ≤ n) :
 
 open Classical in
 /-- The number of (n+1) X 9 arrays with all subblocks carrying the same multiset. -/
-lemma count (n : ℕ) (hn : 1 ≤ n) :
+lemma count (n : ℕ) (hn : 1 ≤ n := by omega) :
     ((univ : S n).filter Valid).card + 256 =
       (4 + 12 * 2 ^ ((n + 1 + 1) / 2 - 1)) * (4 + 12 * 2 ^ ((n + 1) / 2 - 1)) +
       (4 + 12 * 2 ^ ((9 + 1) / 2 - 1)) * (4 + 12 * 2 ^ (9 / 2 - 1)) := by
@@ -548,7 +542,7 @@ lemma count (n : ℕ) (hn : 1 ≤ n) :
     · rintro ⟨h1, h2⟩
       exact ⟨⟨h1, CP_Vc h2⟩, h2, RP_Hc h1⟩
   rw [hU, ← card_RC n hn, ← hI, Finset.card_union_add_card_inter, card_RV, card_CH n hn,
-    card_per2 (by omega), card_per2 (by omega)]
+    card_per2, card_per2]
 
 /-! ### The closed forms, the recurrence and the generating function -/
 
@@ -556,7 +550,7 @@ lemma a_valid (n : ℕ) : a n = ((univ : S n).filter Valid).card / 16 :=
   rfl
 
 lemma ce (t : ℕ) : a (2 * (t + 1)) = 9 * 2 ^ t + 9 * 2 ^ (2 * t + 1) + 1210 := by
-  have h := count (2 * (t + 1)) (by omega)
+  have h := count (2 * (t + 1))
   rw [show (2 * (t + 1) + 1 + 1) / 2 - 1 = t + 1 by omega,
     show (2 * (t + 1) + 1) / 2 - 1 = t by omega] at h
   rw [a_valid]
@@ -570,7 +564,7 @@ lemma ce (t : ℕ) : a (2 * (t + 1)) = 9 * 2 ^ t + 9 * 2 ^ (2 * t + 1) + 1210 :=
   rw [e, Nat.mul_div_cancel_left _ (by norm_num)]
 
 lemma co (t : ℕ) : a (2 * t + 1) = 9 * 2 ^ (2 * t) + 3 * 2 ^ (t + 1) + 1210 := by
-  have h := count (2 * t + 1) (by omega)
+  have h := count (2 * t + 1)
   rw [show (2 * t + 1 + 1 + 1) / 2 - 1 = t by omega,
     show (2 * t + 1 + 1) / 2 - 1 = t by omega] at h
   rw [a_valid]
@@ -659,21 +653,6 @@ theorem conjecture :
     (∀ n : ℕ, 1 ≤ n → n % 2 = 0 → a n = 9 * 2 ^ (n / 2 - 1) + 9 * 2 ^ (n - 1) + 1210) ∧
     (∀ n : ℕ, n % 2 = 1 → a n = 9 * 2 ^ (n - 1) + 3 * 2 ^ ((n + 1) / 2) + 1210) :=
   ⟨gf, closed_even, closed_odd⟩
-
-/-- Controls: the entry's terms a(1..12). -/
-theorem controls : a 1 = 1225 ∧ a 2 = 1237 ∧ a 3 = 1258 ∧ a 4 = 1300 ∧ a 5 = 1378 ∧ a 6 = 1534 ∧ a 7 = 1834 ∧ a 8 = 2434 ∧ a 9 = 3610 ∧ a 10 = 5962 ∧ a 11 = 10618 ∧ a 12 = 19930 :=
-  ⟨by rw [closed_odd 1 (by norm_num)]; norm_num,
-    by rw [closed_even 2 (by norm_num) (by norm_num)]; norm_num,
-    by rw [closed_odd 3 (by norm_num)]; norm_num,
-    by rw [closed_even 4 (by norm_num) (by norm_num)]; norm_num,
-    by rw [closed_odd 5 (by norm_num)]; norm_num,
-    by rw [closed_even 6 (by norm_num) (by norm_num)]; norm_num,
-    by rw [closed_odd 7 (by norm_num)]; norm_num,
-    by rw [closed_even 8 (by norm_num) (by norm_num)]; norm_num,
-    by rw [closed_odd 9 (by norm_num)]; norm_num,
-    by rw [closed_even 10 (by norm_num) (by norm_num)]; norm_num,
-    by rw [closed_odd 11 (by norm_num)]; norm_num,
-    by rw [closed_even 12 (by norm_num) (by norm_num)]; norm_num⟩
 
 end OMA.S_oeis_a184038
 

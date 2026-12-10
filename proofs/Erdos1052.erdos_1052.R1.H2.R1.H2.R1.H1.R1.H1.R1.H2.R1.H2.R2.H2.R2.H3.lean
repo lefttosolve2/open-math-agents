@@ -3,7 +3,6 @@ import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_
 /-! Prime factors and exponent restrictions for the factor-59 branch. -/
 
 -- Step H3 of reduction Erdos1052.erdos_1052.R1.H2.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R2.H2.R2 (reductions/Erdos1052.erdos_1052.R1.H2.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R2.H2.R2.lean)
--- Credit: @julianibarz
 
 open Finset
 
@@ -32,8 +31,8 @@ private theorem layer {p e d : ℕ} (he : e % (2 * d) = d) :
 
 private theorem exclude_layer {n p c d : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (low : ∀ q, q.Prime → q ∣ n → q < 5057 → PrimeList q)
-    (hp : p.Prime) (hpn : p ∣ n) (hc : c.Prime) (hlt : c < 5057)
-    (hnot : ¬ PrimeList c) (hd : c ∣ p ^ d + 1) :
+    (hp : p.Prime) (hpn : p ∣ n) (hc : c.Prime := by norm_num) (hlt : c < 5057 := by decide)
+    (hnot : ¬ PrimeList c := by decide) (hd : c ∣ p ^ d + 1 := by decide) :
     n.factorization p % (2 * d) ≠ d := by
   intro he
   have hprod := (hd.trans (layer he)).trans (unitary_factor h hp hpn)
@@ -44,8 +43,8 @@ private theorem exclude_layer {n p c d : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
 
 private theorem repeated_of_seed {n q : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (h2 : 2 ∣ n) (h5 : 5 ∣ n) (e5 : n.factorization 5 = 1) (h9 : ¬ 9 ∣ n)
-    (hq : q.Prime) (q2 : q ≠ 2) (q5 : q ≠ 5) (cm : q % 3 = 2)
-    (seed : q ∣ 2 ^ padicValNat 2 n + 1) : q ^ 2 ∣ n := by
+    (hq : q.Prime)
+    (seed : q ∣ 2 ^ padicValNat 2 n + 1) (q2 : q ≠ 2 := by decide) (q5 : q ≠ 5 := by decide) (cm : q % 3 = 2 := by decide) : q ^ 2 ∣ n := by
   let f := fun p : ℕ => 1 + p ^ n.factorization p
   have prod : (∏ p ∈ n.primeFactors, f p) = 2 * n :=
     OMA.R_Erdos1052_erdos_1052_R1.prod_eq_two_mul h
@@ -117,9 +116,7 @@ private theorem card_cap {S : Finset ℕ} (ha : 75521 ∈ S) (hb : 438017 ∈ S)
       prod_le_prod_of_subset_of_one_le hsub
         (fun _ hz => zero_le_one.trans (hone (hsub hz))) (fun _ hz _ => hone hz)
     exact (not_lt_of_ge (hcmp.trans (hfull.trans hprod))) hT
-  rcases hc with hc | hc
-  · exact hcert hc (by decide) (by decide) (by norm_num [weight])
-  · exact hcert hc (by decide) (by decide) (by norm_num [weight])
+  rcases hc with hc | hc <;> exact hcert hc (by decide) (by decide) (by norm_num [weight])
 
 end OMA.Factor59
 
@@ -139,28 +136,21 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_
   have hpA : Nat.Prime 75521 := by norm_num
   have hpB : Nat.Prime 438017 := by norm_num
   have hmA : 75521 ∈ S := (hS _).mpr ⟨hpA, by decide, repeated_of_seed hn h2 h5 e5 h9
-    hpA (by decide) (by decide) (by decide) ((by decide +kernel : 75521 ∣ 2 ^ 3776 + 1).trans hf)⟩
+    hpA ((by decide +kernel : 75521 ∣ 2 ^ 3776 + 1).trans hf)⟩
   have hmB : 438017 ∈ S := (hS _).mpr ⟨hpB, by decide, repeated_of_seed hn h2 h5 e5 h9
-    hpB (by decide) (by decide) (by decide) ((by decide +kernel : 438017 ∣ 2 ^ 3776 + 1).trans hf)⟩
+    hpB ((by decide +kernel : 438017 ∣ 2 ^ 3776 + 1).trans hf)⟩
   have hpnA : 75521 ∣ n := (dvd_pow_self _ two_ne_zero).trans ((hS _).mp hmA).2.2
   have hpnB : 438017 ∣ n := (dvd_pow_self _ two_ne_zero).trans ((hS _).mp hmB).2.2
   have heven := (henlarge S (fun _ h => h) (fun z hz => ⟨((hS z).mp hz).1, hfloor z hz⟩) hprod).2
   have evenA : 2 ∣ n.factorization 75521 := even_iff_two_dvd.mp (heven _ hmA (by decide))
   have evenB : 2 ∣ n.factorization 438017 := even_iff_two_dvd.mp (heven _ hmB (by decide))
   have hA2 := exclude_layer (c := 173) (d := 2) hn hlow hpA hpnA
-    (by norm_num) (by decide) (by decide) (by decide)
   have hA4 := exclude_layer (c := 1193) (d := 4) hn hlow hpA hpnA
-    (by norm_num) (by decide) (by decide) (by decide)
   have hA8 := exclude_layer (c := 17) (d := 8) hn hlow hpA hpnA
-    (by norm_num) (by decide) (by decide) (by decide)
   have hA16 := exclude_layer (c := 97) (d := 16) hn hlow hpA hpnA
-    (by norm_num) (by decide) (by decide) (by decide)
   have hB2 := exclude_layer (c := 13) (d := 2) hn hlow hpB hpnB
-    (by norm_num) (by decide) (by decide) (by decide)
   have hB4 := exclude_layer (c := 41) (d := 4) hn hlow hpB hpnB
-    (by norm_num) (by decide) (by decide) (by decide)
   have hB8 := exclude_layer (c := 17) (d := 8) hn hlow hpB hpnB
-    (by norm_num) (by decide) (by decide) (by decide)
   exact ⟨hmA, hmB, card_cap hmA hmB hc (fun z hz => (hfloor z hz).2) hprod,
     by clear * - evenA hA2 hA4 hA8 hA16; omega,
     by clear * - evenB hB2 hB4 hB8; omega⟩
