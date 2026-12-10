@@ -10,8 +10,7 @@ private theorem three_mod_four_factor (d : ℕ) (hd : d%4=3) :
   | prime p hp => exact ⟨p,hp,hd,dvd_rfl⟩
   | mul a b ha hb =>
     by_cases h : a%4=3
-    · obtain ⟨p,hp,h3,hpa⟩ := ha h
-      exact ⟨p,hp,h3,dvd_mul_of_dvd_left hpa b⟩
+    · grind
     · have h' : b%4=3 := by
         rw [Nat.mul_mod] at hd
         have h1 := Nat.mod_lt a (by decide : 0 < 4)
@@ -30,7 +29,7 @@ private theorem odd_impossible (k n : ℕ) (hn : 0 < n)
     norm_num [pow_succ,pow_mul,show (3:ZMod 4)^2=1 by decide,
       show ((1:ZMod 4)-2)^2=1 by decide] at hh
     rw [show (9:ZMod 4)=1 by decide,one_pow,one_mul] at hh
-    exact (by decide : (3:ZMod 4)+ -1≠0) hh
+    grind
   · have hh := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 2).mpr ((by decide : (2:ℤ) ∣ 4).trans (hd.trans h))
     have hfac : (n.factorial:ZMod 2)=0 := by
       exact (ZMod.natCast_eq_zero_iff _ _).mpr (Nat.dvd_factorial (by decide) (by omega))
@@ -50,8 +49,7 @@ private theorem factorial_eq_two_case (k n : ℕ) (hk : 0 < k) (hn : 0 < n)
     omega
   obtain ⟨p,hp,hp4,hpd⟩ := three_mod_four_factor d hd4
   let : Fact p.Prime := ⟨hp⟩
-  have hcast : (d:ℤ)=((2*k:ℕ):ℤ)^2-1 := by
-    dsimp [d]; rw [Nat.cast_sub hp1]; push_cast; ring
+  have hcast : (d:ℤ)=((2*k:ℕ):ℤ)^2-1 := by grind
   have hp' : (p:ℤ) ∣ ((2*k:ℕ):ℤ)^2-1 := hcast ▸ (by exact_mod_cast hpd : (p:ℤ) ∣ (d:ℤ))
   have he := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mpr (hp'.trans h)
   push_cast at he
@@ -68,7 +66,7 @@ private theorem factorial_eq_two_case (k n : ℕ) (hk : 0 < k) (hn : 0 < n)
       field_simp
       linear_combination -hs
     have := (FiniteField.isSquare_neg_one_iff.mp hw)
-    simp [ZMod.card,hp4] at this
+    simp_all
   have h3zero : (3:ZMod p)=0 := (ZMod.natCast_eq_zero_iff 3 p).mpr (hp3 ▸ dvd_rfl)
   rw [h3zero,zero_pow (by omega : 2*k≠0),zero_add] at he
   have hz := sub_eq_zero.mp (eq_zero_of_pow_eq_zero he)
@@ -85,15 +83,14 @@ private theorem factorial_eq_two_case (k n : ℕ) (hk : 0 < k) (hn : 0 < n)
 private theorem power_case {m : ℕ} (hm : 2 ≤ m) (h : (m:ℤ)^2-1 ∣ (3:ℤ)^m) : m=2 := by
   by_contra hh
   have he : ((m-1)*(m+1):ℕ) ∣ 3^m := by
-    have hc : (((m-1)*(m+1):ℕ):ℤ)=(m:ℤ)^2-1 := by
-      rw [Nat.cast_mul,Nat.cast_sub (by omega)]; push_cast; ring
+    have hc : (((m-1)*(m+1):ℕ):ℤ)=(m:ℤ)^2-1 := by grind
     exact_mod_cast hc ▸ h
   have hl := (Nat.dvd_prime_pow Nat.prime_three).mp ((dvd_mul_right (m-1) (m+1)).trans he)
   have hr := (Nat.dvd_prime_pow Nat.prime_three).mp ((dvd_mul_left (m+1) (m-1)).trans he)
   obtain ⟨a,_,ha⟩ := hl
   obtain ⟨b,_,hb⟩ := hr
   have h1 : a≠0 := by rintro rfl; simp at ha; omega
-  have h2 : b≠0 := by rintro rfl; simp at hb; omega
+  have h2 : b≠0 := by aesop
   have h3 : 3 ∣ m-1 := ha ▸ dvd_pow_self 3 h1
   have h4 : 3 ∣ m+1 := hb ▸ dvd_pow_self 3 h2
   omega

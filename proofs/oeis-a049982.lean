@@ -50,15 +50,11 @@ lemma odd_k (n k : ℕ) (hk : Odd k) (h2 : 2 ≤ k) (hn : 1 ≤ n) :
   have hh : 1 ≤ h := by omega
   split_ifs with hd
   · obtain ⟨q, rfl⟩ := hd
-    have hq : 1 ≤ q := by
-      rcases Nat.eq_zero_or_pos q with h0 | h0
-      · subst h0; simp at hn
-      · exact h0
+    have hq : 1 ≤ q := by grind
     rw [odd_q h q hh hq]
     have e1 : 2 * ((2 * h + 1) * q - (2 * h + 1)) = (2 * (2 * h + 1)) * (q - 1) := by
       rw [Nat.mul_sub, Nat.mul_sub]; ring_nf
-    have e2 : (2 * h + 1) * (2 * h + 1 - 1) = (2 * (2 * h + 1)) * h := by
-      rw [show 2 * h + 1 - 1 = 2 * h by omega]; ring
+    have e2 : (2 * h + 1) * (2 * h + 1 - 1) = (2 * (2 * h + 1)) * h := by grind
     rw [e1, e2, Nat.mul_div_mul_left _ _ (by omega)]
   · rw [Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
     intro p hp
@@ -68,7 +64,7 @@ lemma odd_k (n k : ℕ) (hk : Odd k) (h2 : 2 ≤ k) (hn : 1 ≤ n) :
         = 2 * ((2 * h + 1) * (p.1 + p.2 * h)) := by
       rw [show 2 * h + 1 - 1 = 2 * h by omega]; ring
     rw [e1] at hp
-    exact ⟨_, (Nat.mul_left_cancel (by norm_num) hp.2).symm⟩
+    aesop
 
 lemma even_key (j q a d : ℕ) :
     (2 * (2 * (j + 1)) * a + d * (2 * (j + 1)) * (2 * (j + 1) - 1) = 2 * ((j + 1) * q) ↔
@@ -173,13 +169,9 @@ lemma even_k (n m : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n) :
   obtain ⟨j, rfl⟩ : ∃ j, m = j + 1 := ⟨m - 1, by omega⟩
   split_ifs with hd
   · obtain ⟨q, rfl⟩ := hd
-    have hq : 1 ≤ q := by
-      rcases Nat.eq_zero_or_pos q with h0 | h0
-      · subst h0; simp at hn
-      · exact h0
+    have hq : 1 ≤ q := by grind
     have hdiv : (j + 1) * q / (j + 1) = q := Nat.mul_div_cancel_left q (by omega)
-    have hden : 2 * (j + 1) * (2 * (j + 1) - 1) = (2 * (j + 1)) * (2 * j + 1) := by
-      rw [show 2 * (j + 1) - 1 = 2 * j + 1 by omega]
+    have hden : 2 * (j + 1) * (2 * (j + 1) - 1) = (2 * (j + 1)) * (2 * j + 1) := by rfl
     rcases Nat.even_or_odd' q with ⟨r, rfl | rfl⟩
     · have hr : 1 ≤ r := by omega
       rw [even_r j r hr, F2, hdiv, if_pos (even_two_mul r), hden]
@@ -202,7 +194,7 @@ lemma even_k (n m : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n) :
         = 2 * ((j + 1) * (2 * p.1 + p.2 * (2 * j + 1))) := by
       rw [show 2 * (j + 1) - 1 = 2 * j + 1 by omega]; ring
     rw [e1] at hp
-    exact ⟨_, (Nat.mul_left_cancel (by norm_num) hp.2).symm⟩
+    aesop
 
 lemma floor_nat (x y : ℕ) : Int.floor ((x : ℚ) / (y : ℚ)) = ((x / y : ℕ) : ℤ) := by
   rw [Rat.floor_natCast_div_natCast]; exact (Int.natCast_div x y).symm
@@ -224,15 +216,9 @@ lemma floor2 (n m : ℕ) (hm : m ∈ n.divisors) :
         (2 * (m : ℚ) * (2 * (m : ℚ) - 1))) = (F2 n m : ℤ) := by
   rw [Nat.mem_divisors] at hm
   obtain ⟨⟨q, hq⟩, hn0⟩ := hm
-  have hm1 : 1 ≤ m := by
-    rcases Nat.eq_zero_or_pos m with h0 | h0
-    · subst h0; simp at hq; omega
-    · exact h0
-  have hq1 : 1 ≤ q := by
-    rcases Nat.eq_zero_or_pos q with h0 | h0
-    · subst h0; simp at hq; omega
-    · exact h0
-  have hdiv : n / m = q := by rw [hq]; exact Nat.mul_div_cancel_left q (by omega)
+  have hm1 : 1 ≤ m := by grind
+  have hq1 : 1 ≤ q := by grind
+  have hdiv : n / m = q := by simp_all
   have e2 : (2 * (m : ℚ) * (2 * (m : ℚ) - 1)) = ((2 * m * (2 * m - 1) : ℕ) : ℚ) := by
     push_cast [show 1 ≤ 2 * m by omega]; ring
   rw [hdiv, e2, F2, hdiv]
@@ -265,8 +251,7 @@ lemma a_eq (n : ℕ) : a n = ∑ k ∈ Icc 2 (2 * n), (G n k).card := by
       have i2 : 2 * 2 * x ≤ 2 * k * x := Nat.mul_le_mul (Nat.mul_le_mul_left _ h3) le_rfl
       have i3 : 2 * k * 1 ≤ 2 * k * x := Nat.mul_le_mul_left _ h1
       refine ⟨⟨⟨h1, by omega⟩, ⟨h2, by omega⟩, ⟨h3, by omega⟩⟩, h4⟩
-    · rintro ⟨⟨⟨h1, _⟩, ⟨h2, _⟩, ⟨h3, _⟩⟩, h4⟩
-      exact ⟨h1, h2, h3, h4⟩
+    · omega
   rw [a, hS, Set.ncard_coe_finset, ← Finset.card_sigma]
   refine Finset.card_bij' (fun t _ => ⟨t.2.2, (t.1, t.2.1)⟩) (fun s _ => (s.2.1, s.2.2, s.1))
     ?_ ?_ ?_ ?_
@@ -299,10 +284,10 @@ theorem solution_main : type_of% @OMA.S_oeis_a049982.main := by
     simp only [mem_filter, mem_Icc, Nat.mem_divisors]
     constructor
     · rintro ⟨⟨h1, h2⟩, h3, h4⟩
-      exact ⟨⟨h4, by omega⟩, h3, by omega⟩
+      grind
     · rintro ⟨⟨h4, _⟩, h3, h1⟩
       have := Nat.le_of_dvd (by omega) h4
-      exact ⟨⟨by omega, by omega⟩, h3, h4⟩
+      grind
   · have himg : (Icc 2 (2 * n)).filter (fun k => ¬ Odd k) = (Icc 1 n).image (fun m => 2 * m) := by
       ext k
       simp only [mem_filter, mem_Icc, mem_image, Nat.not_odd_iff_even]
@@ -310,7 +295,7 @@ theorem solution_main : type_of% @OMA.S_oeis_a049982.main := by
       · rintro ⟨⟨h1, h2⟩, ⟨m, rfl⟩⟩
         exact ⟨m, ⟨by omega, by omega⟩, by ring⟩
       · rintro ⟨m, ⟨h1, h2⟩, rfl⟩
-        exact ⟨⟨by omega, by omega⟩, ⟨m, by ring⟩⟩
+        grind
     rw [himg, Finset.sum_image (fun x _ y _ h => by simpa using h)]
     rw [Finset.sum_congr rfl (fun m hm => by
       simp only [mem_Icc] at hm
@@ -326,7 +311,7 @@ theorem solution_main : type_of% @OMA.S_oeis_a049982.main := by
     · rintro ⟨h3, _⟩
       have := Nat.le_of_dvd (by omega) h3
       have : 0 < m := Nat.pos_of_dvd_of_pos h3 (by omega)
-      exact ⟨⟨by omega, by omega⟩, h3⟩
+      omega
 
 end OMA.S_oeis_a049982.Proof
 

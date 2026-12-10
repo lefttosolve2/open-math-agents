@@ -11,9 +11,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_435993.main := by
     (LinearMap.mulLeft (ZMod 2) a).comp
       (FiniteField.frobeniusAlgHom (ZMod 2) (AdjoinRoot p)).toLinearMap +
       LinearMap.mulLeft (ZMod 2) b
-  have hF (y : AdjoinRoot p) : F y = a * y ^ 2 + b * y := by
-    change a * y ^ Fintype.card (ZMod 2) + b * y = _
-    rw [ZMod.card]
+  have hF (y : AdjoinRoot p) : F y = a * y ^ 2 + b * y := by rfl
   have hM : M = LinearMap.toMatrix B B F := by
     ext i j
     rw [LinearMap.toMatrix_apply, hF]
@@ -24,4 +22,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_435993.main := by
   rw [← hF x, hM, LinearMap.toMatrix_mulVec_repr]
   have heq : B.equivFun (F x) = B.equivFun c ↔ F x = c :=
     B.equivFun.injective.eq_iff
-  simpa only [Module.Basis.equivFun_apply] using heq.symm
+  simp

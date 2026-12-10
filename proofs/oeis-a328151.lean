@@ -19,10 +19,8 @@ private lemma ordered_eq (m : ℕ) :
   have hd1 : Disjoint Slt Sgt := disjoint_filter.mpr fun _ _ h1 h2 => by omega
   have hd2 : Disjoint (Slt ∪ Sgt) Seq := by
     rw [disjoint_left]; intro p h1 h2
-    simp only [mem_union, Slt, Sgt, Seq, mem_filter] at h1 h2; rcases h1 with h1 | h1 <;> omega
-  have hu : B.filter (fun p => p.1 ^ 2 + p.2 ^ 2 = m) = (Slt ∪ Sgt) ∪ Seq := by
-    ext p; simp only [mem_union, Slt, Sgt, Seq, mem_filter]
-    exact ⟨fun ⟨hp, hsq⟩ => by rcases lt_trichotomy p.1 p.2 with h | h | h <;> tauto, by tauto⟩
+    grind
+  have hu : B.filter (fun p => p.1 ^ 2 + p.2 ^ 2 = m) = (Slt ∪ Sgt) ∪ Seq := by grind
   have hgt : Sgt.card = Slt.card :=
     card_bij (fun p _ => (p.2, p.1))
       (fun p hp => by simp only [Sgt, Slt, B, mem_filter, mem_product, mem_Icc] at hp ⊢; exact ⟨⟨hp.1.2, hp.1.1⟩, hp.2.1, by linarith⟩)
@@ -49,16 +47,14 @@ private lemma distinct_two_mul_sq (c : ℕ) :
     simp only [mem_filter, mem_product, mem_Icc] at hq ⊢
     rcases hq with ⟨⟨⟨ha1, _⟩, ⟨hb1, _⟩⟩, hab, hsq⟩
     have hsq2 : (b - a) ^ 2 + (b + a) ^ 2 = 2 * c ^ 2 := by zify [hab.le] at hsq ⊢; linarith
-    exact ⟨⟨⟨by omega, by nlinarith⟩, ⟨by omega, by nlinarith⟩⟩, by omega, hsq2⟩
-  · intro ⟨a1, b1⟩ h1 ⟨a2, b2⟩ h2 heq
-    simp only [mem_filter] at h1 h2; simp only [Prod.mk.injEq] at heq
-    exact Prod.ext (by omega) (by omega)
+    omega
+  · grind
   · intro ⟨x, y⟩ hp
     simp only [mem_filter, mem_product, mem_Icc] at hp
     rcases hp with ⟨⟨⟨hx1, _⟩, ⟨hy1, _⟩⟩, hxy, hsq⟩
     have hsq_mod : ∀ z : ℕ, z ^ 2 % 2 = z % 2 := fun z => by
       rcases Nat.mod_two_eq_zero_or_one z with h | h <;> simp [pow_two, Nat.mul_mod, h]
-    have hpar : x % 2 = y % 2 := by have := congrArg (· % 2) hsq; rw [Nat.add_mod, hsq_mod, hsq_mod] at this; omega
+    have hpar : x % 2 = y % 2 := by grind
     have hsum : ((y - x) / 2) ^ 2 + ((y + x) / 2) ^ 2 = c ^ 2 := by
       have h4 : (2 * ((y - x) / 2)) ^ 2 + (2 * ((y + x) / 2)) ^ 2 = 4 * c ^ 2 := by
         rw [show 2 * ((y - x) / 2) = y - x by omega, show 2 * ((y + x) / 2) = y + x by omega]
@@ -80,7 +76,7 @@ theorem main_proof : type_of% @OMA.S_oeis_a328151.main := by
       · omega
       · refine ⟨?_, by omega⟩
         by_contra h0; obtain rfl : m = 0 := by omega
-        have : numDistinctPosSumTwoSq 0 = 0 := by simp [numDistinctPosSumTwoSq]
+        have : numDistinctPosSumTwoSq 0 = 0 := by rfl
         omega
     by_cases hT : T.Nonempty
     · have hm0 := Nat.sInf_mem hT

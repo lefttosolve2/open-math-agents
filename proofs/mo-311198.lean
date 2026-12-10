@@ -26,7 +26,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_311198.main := by
   have hcov : M ⊆ ⋃ i, U i := by
     intro x hx
     obtain ⟨j, hj⟩ := Set.mem_iUnion.1 (hp hx)
-    exact Set.mem_iUnion.2 ⟨j.1, by simp only [U, dif_pos j.2]; exact hj⟩
+    aesop
   calc content k c M ≤ ∑' i, (if U i = ∅ then 0 else Metric.ediam (U i) ^ k) := by
         unfold content
         exact iInf_le_of_le U (iInf_le_of_le hcov (iInf_le_of_le hdiam le_rfl))
@@ -38,9 +38,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_311198.main := by
           split_ifs
           · exact bot_le
           · exact pow_le_pow_left' (hdiam i) k
-        · rw [if_neg h]
-          have hU : U i = ∅ := by simp only [U, dif_neg h]
-          simp [hU]
+        · aesop
     _ = n * c ^ k := by
         rw [tsum_eq_sum (s := Finset.range n) (fun i hi => by
           rw [Finset.mem_range] at hi

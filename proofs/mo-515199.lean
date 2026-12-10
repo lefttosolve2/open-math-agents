@@ -22,15 +22,14 @@ private theorem term_le_prefix (v : ℕ → ℝ) (nonneg : ∀ i, 0 ≤ v i)
   obtain ⟨b, hb⟩ := h
   have hab : a ≠ b := fun e => hb.ne (congrArg v e)
   refine ⟨max a b + 1, fun N j hN => ?_⟩
-  have hsub : ({a,b} : Finset ℕ) ⊆ range N := by
-    simp only [insert_subset_iff, singleton_subset_iff, mem_range]; omega
+  have hsub : ({a,b} : Finset ℕ) ⊆ range N := by grind
   have hsum := sum_le_sum_of_subset_of_nonneg hsub (fun i _ _ => nonneg i)
   rw [sum_pair hab] at hsum
   linarith [sup j]
 theorem OMA.solution : type_of% @OMA.S_mo_515199.main := by
   intro u hu
-  have minus_nonneg (k : ℕ) : 0 ≤ 1 - u (k+1) := by linarith [(abs_le.mp (hu (k+1))).2]
-  have plus_nonneg (k : ℕ) : 0 ≤ 1 + u (k+1) := by linarith [(abs_le.mp (hu (k+1))).1]
+  have minus_nonneg (k : ℕ) : 0 ≤ 1 - u (k+1) := by grind
+  have plus_nonneg (k : ℕ) : 0 ≤ 1 + u (k+1) := by grind
   obtain ⟨a, ha⟩ := term_le_prefix (fun k => 1 - u (k+1)) minus_nonneg
     (fun k => by linarith [(abs_le.mp (hu (k+1))).1])
   obtain ⟨b, hb⟩ := term_le_prefix (fun k => 1 + u (k+1)) plus_nonneg
@@ -66,4 +65,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_515199.main := by
   simp only [Nat.sub_add_cancel (show 1 ≤ j by omega), sum_sub_distrib, sum_add_distrib,
     sum_const, nsmul_eq_mul, mul_one, card_range] at down up
   change |(∑ i ∈ range N, u (i+1)) - u j| ≤ (N : ℝ) - 1
-  exact abs_le.mpr ⟨by linarith, by linarith⟩
+  grind

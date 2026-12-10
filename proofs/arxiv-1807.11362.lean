@@ -20,14 +20,14 @@ private def firstInv (x : K) : K :=
 private def firstPerm : K ≃ K where
   toFun := first
   invFun := firstInv
-  left_inv := by rintro ⟨a, b⟩; revert a b; decide +kernel
+  left_inv := by decide
   right_inv := by rintro ⟨a, b⟩; revert a b; decide +kernel
 
 private def secondPerm : K ≃ K where
   toFun x := ⟨2 * x.re, x.im⟩
   invFun x := ⟨3 * x.re, x.im⟩
-  left_inv := by rintro ⟨a, b⟩; revert a b; decide +kernel
-  right_inv := by rintro ⟨a, b⟩; revert a b; decide +kernel
+  left_inv := by decide
+  right_inv := by decide
 
 private theorem additive (x y : K) : secondPerm (x + y) = secondPerm x + secondPerm y := by
   ext <;> simp [secondPerm, mul_add]
@@ -42,8 +42,7 @@ private theorem monomials (x y : K) :
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_arxiv_1807_11362.main) := by
   intro h
-  have card : Fintype.card K = 25 := by
-    rw [Fintype.card_congr (QuadraticAlgebra.equivProd (2 : ZMod 5) 0), Fintype.card_prod, ZMod.card]
+  have card : Fintype.card K = 25 := by rfl
   have iso : ∃ f : K × K ≃ K × K, ∀ x y, arc 3 6 x y ↔ arc 3 18 (f x) (f y) := by
     refine ⟨firstPerm.prodCongr secondPerm, fun x y => ?_⟩
     change (_ = _) ↔ secondPerm x.2 + secondPerm y.2 = firstPerm x.1 ^ 3 * firstPerm y.1 ^ 18

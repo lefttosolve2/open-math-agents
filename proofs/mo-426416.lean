@@ -62,13 +62,8 @@ theorem hit_boundary {n : ℕ} (x y : Fin n → ℝ) (hx : ∀ i, 0 ≤ x i)
         (mul_nonneg (crossing_bounds j).1 (le_of_not_gt hn))
   use crossing j
   by_cases hn : y j < 0
-  · refine ⟨j, (crossing_bounds j).1, (crossing_bounds j).2, hnonneg, ?_⟩
-    have hd : 0 < x j - y j := by linarith [hx j]
-    have hmul : crossing j * (x j - y j) = x j := by
-      simp [crossing, hn, ne_of_gt hd]
-    linarith only [hmul]
-  · refine ⟨i, (crossing_bounds j).1, (crossing_bounds j).2, hnonneg, ?_⟩
-    simp [crossing, hn, hi]
+  · grind
+  · grind
 
 /- At a minimum, every retained coordinate has zero first variation. -/
 theorem normal_on_facet {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
@@ -116,7 +111,7 @@ theorem interpolation_energy {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
   intro r _
   rw [Matrix.mulVec_add, Matrix.mulVec_smul, Matrix.mulVec_smul]
   change ((1 - t) * (A.mulVec x) r + t * (A.mulVec y) r - (A.mulVec x) r)^2 ≤ _
-  have hscale : t^2 ≤ 1 := by simpa using pow_le_pow_left₀ ht0 ht1 2
+  have hscale : t^2 ≤ 1 := by nlinarith
   calc
     _ = t^2 * ((A.mulVec y) r - (A.mulVec x) r)^2 := by ring
     _ ≤ _ := mul_le_of_le_one_left (sq_nonneg _) hscale

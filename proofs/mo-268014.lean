@@ -55,13 +55,9 @@ private theorem EvenBlock.join {N : ℕ} {p q : ℤ[X]} (hN : 0 < N)
 private theorem one_block : EvenBlock 1 (1 : ℤ[X]) := by
   constructor
   · intro i
-    by_cases h : i = 0 <;> simp [Polynomial.coeff_one, h]
-  · intro i hi
-    have h : i ≠ 0 := by omega
-    simp [Polynomial.coeff_one, h]
-  · intro i hi
-    have h : i ≠ 0 := by omega
-    simp [Polynomial.coeff_one, h]
+    aesop
+  · aesop
+  · aesop
   · simp
 
 /-- The complementary-pair identity, with all four factors spaced by two. -/
@@ -138,8 +134,8 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_268014.main) := by
   have hd : d + 1 = 2 * (N - 1) := by dsimp [d]; omega
   have hpar : d % 2 = 1 := by dsimp [d]; omega
   have hc : c = 1 ∨ c = -1 := hR.unit
-  have hcc : c * c = 1 := by rcases hc with h | h <;> simp [h]
-  have hcabs : |(c : ℝ)| = 1 := by rcases hc with h | h <;> simp [h]
+  have hcc : c * c = 1 := by grind
+  have hcabs : |(c : ℝ)| = 1 := by aesop
   have hA' : SmallCoeffs A' := by
     intro i
     rw [show A'.coeff i = A.coeff i - (C c * X ^ d).coeff i by simp [A']]
@@ -147,21 +143,14 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_268014.main) := by
     by_cases he : i = d
     · subst i
       rw [hA.odd d hpar]
-      rcases hc with h | h <;> simp [h]
+      grind
     · simp [he, hA.small i]
-  have hq0 : q.coeff 0 = -1 := by
-    simp [q, c, show R.coeff 0 * R.coeff 0 = 1 from hcc]
+  have hq0 : q.coeff 0 = -1 := by aesop
   have hq : q ≠ 0 := by
     intro h
     rw [h, coeff_zero] at hq0
     norm_num at hq0
-  have hf : A' * R - (-B) * S = X ^ d * q := by
-    calc
-      _ = A * R + B * S - C c * X ^ d * R := by simp only [A']; ring
-      _ = _ := by
-        rw [hid, ← hd, pow_add, pow_one]
-        simp only [q]
-        ring
+  have hf : A' * R - (-B) * S = X ^ d * q := by grind
   let y : ℝ := 1 / (N : ℝ)
   have hy : 0 < y := div_pos (by norm_num) (by linarith)
   have hy' : y ≤ 1 / 2 := by
@@ -206,4 +195,3 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_268014.main) := by
   have hz : aeval x (A' * R - (-B) * S) = 0 := by rw [hf, map_mul, hroot, mul_zero]
   have hk := hbound A' R (-B) S hA' hR.small hB.neg.small hS.small hg x hxpos hz
   exact (not_lt_of_ge hk) (lt_of_le_of_lt hx.2 hyK)
-

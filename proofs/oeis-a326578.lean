@@ -16,22 +16,17 @@ private lemma rat_den_dvd_iff_exists_int (q : ℚ) {m : ℕ} (_hm : 0 < m) :
   constructor
   · intro ⟨c, hc⟩
     refine ⟨(c : ℤ) * q.num, ?_⟩
-    have hden : (q.den : ℚ) ≠ 0 := by exact_mod_cast q.den_nz
-    have hdq : (q.den : ℚ) * q = (q.num : ℚ) := by
-      conv_lhs => rhs; rw [← Rat.num_div_den q]
-      field_simp
+    have hden : (q.den : ℚ) ≠ 0 := by simp
+    have hdq : (q.den : ℚ) * q = (q.num : ℚ) := by simp
     calc (m : ℚ) * q = ((q.den * c : ℕ) : ℚ) * q := by rw [hc]
       _ = (c : ℚ) * ((q.den : ℚ) * q) := by push_cast; ring
       _ = (c : ℚ) * (q.num : ℚ) := by rw [hdq]
       _ = (((c : ℤ) * q.num : ℤ) : ℚ) := by push_cast; rfl
   · intro ⟨z, hz⟩
-    have hden_ne : (q.den : ℚ) ≠ 0 := by exact_mod_cast q.den_nz
+    have hden_ne : (q.den : ℚ) ≠ 0 := by simp
     have hq : q = (q.num : ℚ) / (q.den : ℚ) := (Rat.num_div_den q).symm
     rw [hq] at hz
-    have hmulQ : (m : ℚ) * (q.num : ℚ) = (z : ℚ) * (q.den : ℚ) := by
-      have := congrArg (· * (q.den : ℚ)) hz
-      field_simp at this
-      linarith
+    have hmulQ : (m : ℚ) * (q.num : ℚ) = (z : ℚ) * (q.den : ℚ) := by grind
     have hmulZ : (m : ℤ) * q.num = z * (q.den : ℤ) := by exact_mod_cast hmulQ
     have hdvdZ : (q.den : ℤ) ∣ (m : ℤ) * q.num := ⟨z, by linarith⟩
     have hdvdN : q.den ∣ m * q.num.natAbs := by
@@ -56,7 +51,7 @@ private lemma den_bernoulli_even (k : ℕ) (_hk : 1 ≤ k) :
       refine Finset.sum_congr rfl fun p hp => ?_
       have hp_prime : p.Prime := (Finset.mem_filter.mp hp).2.1
       have hp_dvd : p ∣ P := Finset.dvd_prod_of_mem _ hp
-      have hpQ : (p : ℚ) ≠ 0 := by exact_mod_cast hp_prime.ne_zero
+      have hpQ : (p : ℚ) ≠ 0 := by aesop
       have hPm : (p : ℚ) * ((P / p : ℕ) : ℚ) = (P : ℚ) := by exact_mod_cast Nat.mul_div_cancel' hp_dvd
       field_simp
       linarith
@@ -85,11 +80,7 @@ private lemma den_bernoulli_even (k : ℕ) (_hk : 1 ≤ k) :
     have hint_inv : ∃ w : ℤ, ((d * P' : ℕ) : ℚ) * ((1 : ℚ) / (p : ℚ)) = (w : ℚ) := by
       have hsplit : ∑ q ∈ S, (1 : ℚ) / (q : ℚ) = (1 : ℚ) / (p : ℚ) + ∑ q ∈ S.erase p, (1 : ℚ) / (q : ℚ) :=
         (Finset.add_sum_erase S (fun q => (1 : ℚ) / (q : ℚ)) hp).symm
-      have hb_int : ((d : ℕ) : ℚ) * bernoulli (2 * k) = ((bernoulli (2 * k)).num : ℚ) := by
-        have hden : ((bernoulli (2 * k)).den : ℚ) ≠ 0 := by exact_mod_cast (bernoulli (2 * k)).den_nz
-        simp only [d]
-        conv_lhs => rhs; rw [← Rat.num_div_den (bernoulli (2 * k))]
-        field_simp
+      have hb_int : ((d : ℕ) : ℚ) * bernoulli (2 * k) = ((bernoulli (2 * k)).num : ℚ) := by aesop
       have hrest_int : ∃ r : ℤ, (P' : ℚ) * ∑ q ∈ S.erase p, (1 : ℚ) / (q : ℚ) = (r : ℚ) := by
         refine ⟨∑ q ∈ S.erase p, ((P' / q : ℕ) : ℤ), ?_⟩
         rw [Finset.mul_sum]
@@ -97,7 +88,7 @@ private lemma den_bernoulli_even (k : ℕ) (_hk : 1 ≤ k) :
         refine Finset.sum_congr rfl fun q hq => ?_
         have hq_prime : q.Prime := (Finset.mem_filter.mp (Finset.mem_of_mem_erase hq)).2.1
         have hq_dvd : q ∣ P' := Finset.dvd_prod_of_mem _ hq
-        have hqQ : (q : ℚ) ≠ 0 := by exact_mod_cast hq_prime.ne_zero
+        have hqQ : (q : ℚ) ≠ 0 := by aesop
         have hQm : (q : ℚ) * ((P' / q : ℕ) : ℚ) = (P' : ℚ) := by exact_mod_cast Nat.mul_div_cancel' hq_dvd
         field_simp
         linarith
@@ -116,11 +107,8 @@ private lemma den_bernoulli_even (k : ℕ) (_hk : 1 ≤ k) :
           _ = (d : ℚ) * (r : ℚ) := by rw [hr]
       linarith
     obtain ⟨w, hw⟩ := hint_inv
-    have hpQ : (p : ℚ) ≠ 0 := by exact_mod_cast hp_prime.ne_zero
-    have heqQ : ((d * P' : ℕ) : ℚ) = (p : ℚ) * (w : ℚ) := by
-      have := congrArg (· * (p : ℚ)) hw
-      field_simp at this
-      linarith
+    have hpQ : (p : ℚ) ≠ 0 := by aesop
+    have heqQ : ((d * P' : ℕ) : ℚ) = (p : ℚ) * (w : ℚ) := by grind
     have heqZ : ((d * P' : ℕ) : ℤ) = (p : ℤ) * w := by exact_mod_cast heqQ
     have hp_dvd_prod : p ∣ d * P' := Int.ofNat_dvd.mp ⟨w, heqZ⟩
     rcases hp_prime.dvd_mul.mp hp_dvd_prod with h | h
@@ -136,7 +124,7 @@ private lemma den_bernoulli_even (k : ℕ) (_hk : 1 ≤ k) :
       exact Nat.coprime_iff_isRelPrime.mp
         ((hT p hp).1.coprime_iff_not_dvd.mpr fun h =>
           hpq ((Nat.prime_dvd_prime_iff_eq (hT p hp).1 (hT q hq).1).mp h))
-    exact hprod_dvd S fun p hp => ⟨(Finset.mem_filter.mp hp).2.1, hp_dvd_den p hp⟩
+    grind
   exact Nat.dvd_antisymm hdvd1 hdvd2
 
 private lemma korselt_iff_carmichael {m : ℕ} (hm2 : 2 ≤ m) (hcomp : ¬ m.Prime) :
@@ -174,7 +162,7 @@ private lemma korselt_iff_carmichael {m : ℕ} (hm2 : 2 ≤ m) (hcomp : ¬ m.Pri
       have hunit1 : g ^ (m - 1) = 1 := by
         have hmul : g ^ (m - 1) * g = 1 * g := by
           rw [← pow_succ, show m - 1 + 1 = m by omega, hunit, one_mul]
-        exact mul_right_cancel hmul
+        simp_all
       have hord : orderOf g = p - 1 := by
         rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_eq_fintype_card, ZMod.card_units]
       rw [← hord]
@@ -220,9 +208,7 @@ private lemma korselt_iff_carmichael {m : ℕ} (hm2 : 2 ≤ m) (hcomp : ¬ m.Pri
       exact Nat.coprime_iff_isRelPrime.mp
         ((hT p hp).1.coprime_iff_not_dvd.mpr fun h =>
           hpq ((Nat.prime_dvd_prime_iff_eq (hT p hp).1 (hT q hq).1).mp h))
-    have hfinal : m ∣ a ^ m - a := by
-      conv_lhs => rw [← hprod_eq]
-      exact hprod_dvd m.primeFactors fun p hp => ⟨Nat.prime_of_mem_primeFactors hp, hprime_dvd p hp⟩
+    have hfinal : m ∣ a ^ m - a := by grind
     exact ((Nat.modEq_iff_dvd' ha_le).mpr hfinal).symm
 
 
@@ -236,8 +222,8 @@ private lemma den_eq_mul_den_iff {q : ℚ} {n : ℕ} (hn : 1 ≤ n) :
     have hcop : Nat.Coprime q.num.natAbs d :=
       q.reduced.coprime_dvd_right (hd.symm ▸ dvd_mul_left d n)
     have hmul_eq : (n : ℚ) * q = (q.num : ℚ) / (d : ℚ) := by
-      have hnQ : (n : ℚ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
-      have hdQ : (d : ℚ) ≠ 0 := by exact_mod_cast hd_pos.ne'
+      have hnQ : (n : ℚ) ≠ 0 := by positivity
+      have hdQ : (d : ℚ) ≠ 0 := by positivity
       conv_lhs => rhs; rw [← Rat.num_div_den q, hd]
       push_cast
       field_simp
@@ -265,9 +251,7 @@ private lemma dvd_den_bernoulli_iff_korselt {m : ℕ} (hm2 : 2 ≤ m) :
       have hden1 : (bernoulli (m - 1)).den = 1 := by rw [hb0]; rfl
       rw [hden1]
       constructor
-      · intro hdvd
-        have := Nat.le_of_dvd (by decide) hdvd
-        omega
+      · simp_all
       · intro ⟨hsf, hkor⟩
         have h2m : 2 ∣ m := Nat.dvd_of_mod_eq_zero hmeven
         have hm_div2 : 2 ≤ m / 2 := by omega
@@ -278,7 +262,7 @@ private lemma dvd_den_bernoulli_iff_korselt {m : ℕ} (hm2 : 2 ≤ m) :
         have hq_ne2 : q ≠ 2 := by
           intro hq2
           rw [hq2] at hqm2
-          have h4m : 4 ∣ m := by obtain ⟨c, hc⟩ := hqm2; exact ⟨c, by omega⟩
+          have h4m : 4 ∣ m := by omega
           rw [Nat.squarefree_iff_prime_squarefree] at hsf
           exact hsf 2 (by decide) h4m
         have hq_odd : 2 ∣ q - 1 := by
@@ -308,7 +292,7 @@ private lemma dvd_den_bernoulli_iff_korselt {m : ℕ} (hm2 : 2 ≤ m) :
         obtain ⟨r, hr, hpr⟩ := hp_rest
         have hr_p : r.Prime := (Finset.mem_filter.mp (Finset.mem_of_mem_erase hr)).2.1
         have hrp : p = r := (Nat.prime_dvd_prime_iff_eq hp hr_p).mp hpr
-        exact (Finset.mem_erase.mp hr).1 hrp.symm
+        grind
       constructor
       · intro hdvd
         refine ⟨Squarefree.squarefree_of_dvd hdvd hP_sf, ?_⟩
@@ -319,7 +303,7 @@ private lemma dvd_den_bernoulli_iff_korselt {m : ℕ} (hm2 : 2 ≤ m) :
         have hq_p : q.Prime := (Finset.mem_filter.mp hq).2.1
         have hqp : p = q := (Nat.prime_dvd_prime_iff_eq hp hq_p).mp hpq
         rw [hqp]
-        exact (Finset.mem_filter.mp hq).2.2
+        grind
       · intro ⟨hsf, hkor⟩
         have hprod_m : ∏ p ∈ m.primeFactors, p = m := Nat.prod_primeFactors_of_squarefree hsf
         rw [← hprod_m]
