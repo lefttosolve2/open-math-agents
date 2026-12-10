@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a108411
-import Mathlib
 
 open OMA.S_oeis_a108411 Finset Pointwise in
 theorem OMA.solution : type_of% @OMA.S_oeis_a108411.main := by
@@ -17,9 +16,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a108411.main := by
     simp
     grind
   · intro S hS
-    simp only [mem_coe, good, mem_filter, mem_powerset, mem_add, not_exists, not_and] at hS
+    simp only [mem_coe, good, mem_filter, mem_powerset, mem_add, not_and] at hS
     ext x
     simp
     have := @hS.1 x
-    simp at this
     grind

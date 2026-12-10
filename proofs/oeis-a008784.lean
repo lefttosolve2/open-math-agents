@@ -7,7 +7,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a008784.main := by
   constructor
   · rintro ⟨x, hx⟩
     let _ : NeZero k := ⟨by omega⟩
-    exact ⟨x.val + k, by simpa [ZMod.natCast_self, ZMod.natCast_zmod_val] using hx,
+    exact ⟨x.val + k, by simpa [ZMod.natCast_self,] using hx,
       by
         have : 1 ≤ x.val + k := by omega
         nlinarith⟩

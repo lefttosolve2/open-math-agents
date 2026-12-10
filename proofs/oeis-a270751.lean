@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a270751
-import Mathlib
 
 namespace OMA.S_oeis_a270751
 
@@ -33,8 +32,8 @@ lemma step (k : ℕ) (hS : S (k + 1) = 1 - f k / Real.goldenRatio) (hf : 0 < f k
     field_simp at hc ⊢
     push_cast at hc
     linarith
-  have hlt : xk k < (⌈xk k⌉₊ : ℝ) := lt_of_le_of_ne (Nat.le_ceil _) (hne _)
-  have hm0 : 0 < ⌈xk k⌉₊ := Nat.ceil_pos.mpr hx
+  have hlt := lt_of_le_of_ne (Nat.le_ceil _) (hne _)
+  have hm0 := Nat.ceil_pos.mpr hx
   have hcond : ∀ m : ℕ, 0 < m → (S (k + 1) + r (k + 2) / m < 1 ↔ xk k < m) := by
     intro m hm
     have hm' : (0 : ℝ) < m := by exact_mod_cast hm
@@ -100,7 +99,7 @@ lemma Q (k : ℕ) : S (k + 1) = 1 - f k / Real.goldenRatio ∧ 0 < f k ∧ Irrat
       rw [hcast]
     have hSk : S (k + 1 + 1) = S (k + 1) + r (k + 1 + 1) / (⌈xk k⌉₊ : ℝ) := by
       show S (k + 1) + r (k + 1 + 1) / (choice (S (k + 1)) (k + 1 + 1) : ℝ) = _
-      rw [show k + 1 + 1 = k + 2 from rfl, hch]
+      rw [ hch]
     refine ⟨?_, ?_, ?_⟩
     · rw [hSk, hfk, hS]
       unfold r
@@ -123,20 +122,22 @@ lemma Q (k : ℕ) : S (k + 1) = 1 - f k / Real.goldenRatio ∧ 0 < f k ∧ Irrat
 
 end OMA.S_oeis_a270751
 
+open OMA.S_oeis_a270751 in
+
 theorem OMA.solution : type_of% @OMA.S_oeis_a270751.main := by
   intro n hn
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by omega⟩
-  obtain ⟨hS, hf, hirr⟩ := OMA.S_oeis_a270751.Q k
-  obtain ⟨hch, _⟩ := OMA.S_oeis_a270751.step k hS hf hirr
-  have hxk : 0 ≤ OMA.S_oeis_a270751.xk k := by unfold OMA.S_oeis_a270751.xk; positivity
-  have ha : OMA.S_oeis_a270751.a (k + 2) = ⌈OMA.S_oeis_a270751.xk k⌉₊ := by
-    unfold OMA.S_oeis_a270751.a
-    rw [show k + 2 - 1 = k + 1 from rfl]
+  obtain ⟨hS, hf, hirr⟩ := Q k
+  obtain ⟨hch, _⟩ := step k hS hf hirr
+  have hxk : 0 ≤ xk k := by unfold xk; positivity
+  have ha : a (k + 2) = ⌈xk k⌉₊ := by
+    unfold a
+    rw []
     exact hch
   rw [ha, show k + 2 - 1 = k + 1 from rfl]
-  unfold OMA.S_oeis_a270751.b
+  unfold b
   rw [show k + 1 - 1 = k from rfl]
   rw [Int.natCast_ceil_eq_ceil hxk]
-  unfold OMA.S_oeis_a270751.xk
+  unfold xk
   push_cast
   rfl

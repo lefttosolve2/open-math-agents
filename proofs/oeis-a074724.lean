@@ -46,7 +46,7 @@ theorem step (t : ℕ) (h : 3 ∣ Nat.fib t) : ∃ d, ¬ 3 ∣ d ∧ Nat.fib (3 
   generalize Nat.fib (3 * t) = P at hid ⊢
   have hle : 3 * (k * b) ≤ 6 * k ^ 2 + b ^ 2 := by
     have : (3 * (k * b) : ℤ) ≤ 6 * k ^ 2 + b ^ 2 := by
-      nlinarith [sq_nonneg ((b : ℤ) - 3 * k), sq_nonneg (k : ℤ), sq_nonneg (b : ℤ)]
+      nlinarith [ sq_nonneg (k : ℤ), sq_nonneg (b : ℤ)]
     exact_mod_cast this
   refine ⟨6 * k ^ 2 + b ^ 2 - 3 * (k * b), ?_, ?_⟩
   · intro hd
@@ -96,22 +96,26 @@ theorem sig (e : ℕ) :
 
 end R074724
 
+open ArithmeticFunction in
+
+open R074724 in
+
 theorem OMA.solution : type_of% @OMA.S_oeis_a074724.main := by
   intro n hn
   obtain ⟨e, m, hm, rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd (by omega : n ≠ 0) 3 (by norm_num)
-  obtain ⟨u, hu, hf⟩ := R074724.fib_val hm e
+  obtain ⟨u, hu, hf⟩ := fib_val hm e
   have hm0 : m ≠ 0 := by rintro rfl; exact hm (dvd_zero 3)
-  have hc : ∀ i, Nat.Coprime (3 ^ i) m := fun i =>
+  have hc := fun i =>
     Nat.Coprime.pow_left i ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 hm)
-  have h1 := (ArithmeticFunction.isMultiplicative_sigma (k := 1)).map_mul_of_coprime (hc e)
-  have h2 := (ArithmeticFunction.isMultiplicative_sigma (k := 1)).map_mul_of_coprime (hc (e + 1))
-  obtain ⟨hs1, hs2⟩ := R074724.sig e
-  have hpos := ArithmeticFunction.sigma_pos 1 m hm0
+  have h1 := (isMultiplicative_sigma (k := 1)).map_mul_of_coprime (hc e)
+  have h2 := (isMultiplicative_sigma (k := 1)).map_mul_of_coprime (hc (e + 1))
+  obtain ⟨hs1, hs2⟩ := sig e
+  have hpos := sigma_pos 1 m hm0
   rw [show 3 * (3 ^ e * m) = 3 ^ (e + 1) * m by ring, h2, h1, hs2, OMA.S_oeis_a074724.a074724, hf,
-    R074724.v3 _ _ hu, R074724.v3 _ _ hm]
-  have e1 : (3 * ArithmeticFunction.sigma 1 (3 ^ e) + 1) * ArithmeticFunction.sigma 1 m =
-      3 * (ArithmeticFunction.sigma 1 (3 ^ e) * ArithmeticFunction.sigma 1 m) + ArithmeticFunction.sigma 1 m := by ring
-  have e2 : 3 ^ (e + 1) * ArithmeticFunction.sigma 1 m = 2 * (ArithmeticFunction.sigma 1 (3 ^ e) * ArithmeticFunction.sigma 1 m) + ArithmeticFunction.sigma 1 m := by
+    v3 _ _ hu, v3 _ _ hm]
+  have e1 : (3 * sigma 1 (3 ^ e) + 1) * sigma 1 m =
+      3 * (sigma 1 (3 ^ e) * sigma 1 m) + sigma 1 m := by ring
+  have e2 : 3 ^ (e + 1) * sigma 1 m = 2 * (sigma 1 (3 ^ e) * sigma 1 m) + sigma 1 m := by
     rw [← hs1]; ring
   refine ⟨rfl, ?_, ?_⟩
   · omega
