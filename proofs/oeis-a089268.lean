@@ -11,7 +11,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a089268.main := by
     · simpa using hq
     rcases hq.eq_two_or_odd' with rfl | b
     · simpa using hp
-    exact absurd o (Nat.not_odd_iff_even.2 (a.add_odd b))
+    grind
   · rintro ⟨⟨p, q, hp, hq, rfl⟩, n⟩
     have := Nat.mul_le_mul hp.two_le hq.two_le
     exact ⟨Nat.not_even_iff_odd.1 fun h => n (g _ h (by omega)), ⟨p, q, hp, hq, rfl⟩, by omega, fun h => n ⟨2, _, Nat.prime_two, h, by omega⟩⟩

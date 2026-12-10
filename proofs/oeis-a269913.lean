@@ -74,11 +74,9 @@ theorem cell_pat (code R K T0 : ℕ) (tbl : List (List (List Bool))) (bgl : List
     intro i j
     show decide (i = 0 ∧ j = 0) = patG R tbl bgl 0 i j
     by_cases hb : -(R : ℤ) ≤ i ∧ i ≤ R ∧ -(R : ℤ) ≤ j ∧ j ≤ R
-    · exact (h0 i (Finset.mem_Icc.mpr ⟨hb.1, hb.2.1⟩) j (Finset.mem_Icc.mpr ⟨hb.2.2.1, hb.2.2.2⟩)).symm
+    · simp_all
     · rw [patG_out R tbl bgl 0 i j hb, hb0]
-      have : ¬ (i = 0 ∧ j = 0) := by
-        rintro ⟨rfl, rfl⟩
-        exact hb ⟨by omega, by omega, by omega, by omega⟩
+      have : ¬ (i = 0 ∧ j = 0) := by omega
       simp [this]
   | succ t ih =>
     intro i j
@@ -88,8 +86,7 @@ theorem cell_pat (code R K T0 : ℕ) (tbl : List (List (List Bool))) (bgl : List
     rw [ih, ih, ih, ih, ih]
     have hp : phG K T0 t ∈ Finset.range K := Finset.mem_range.mpr (ph_lt K T0 hT t)
     by_cases hb : -((R : ℤ) + 1) ≤ i ∧ i ≤ R + 1 ∧ -((R : ℤ) + 1) ≤ j ∧ j ≤ R + 1
-    · exact (hstep _ hp i (Finset.mem_Icc.mpr ⟨hb.1, hb.2.1⟩) j
-        (Finset.mem_Icc.mpr ⟨hb.2.2.1, hb.2.2.2⟩)).symm
+    · grind
     · rw [patG_out R tbl bgl _ i j (by omega), patG_out R tbl bgl _ (i + 1) j (by omega),
         patG_out R tbl bgl _ (i - 1) j (by omega), patG_out R tbl bgl _ i (j + 1) (by omega),
         patG_out R tbl bgl _ i (j - 1) (by omega), patG_out R tbl bgl _ i j (by omega)]
@@ -123,11 +120,11 @@ theorem sum_box (h : ℤ → ℤ → ℤ) (R t : ℕ) (hR : R ≤ t)
     refine Finset.sum_subset hsub ?_
     intro j _ hj
     rw [Finset.mem_Icc] at hj
-    exact hz i j (fun hb => hj ⟨hb.2.2.1, hb.2.2.2⟩)
+    grind
   · intro i _ hi
     rw [Finset.mem_Icc] at hi
     refine Finset.sum_eq_zero fun j _ => ?_
-    exact hz i j (fun hb => hi ⟨hb.1, hb.2.1⟩)
+    grind
 
 noncomputable def cntG (R : ℕ) (tbl : List (List (List Bool))) (bgl : List Bool) (p : ℕ) : ℤ :=
   ∑ i ∈ Finset.Icc (-(R : ℤ)) R, ∑ j ∈ Finset.Icc (-(R : ℤ)) R,
@@ -220,31 +217,19 @@ theorem ocq1 (t : ℕ) (h : 1 ≤ t) (hp : t % 2 = 1) :
     simp
   exact_mod_cast e'
 
-theorem A0 : a 0 = 4 := by
-  simp only [a, onCount, cell_eq]
-  decide +kernel
+theorem A0 : a 0 = 4 := by rfl
 
-theorem A1 : a 1 = -4 := by
-  simp only [a, onCount, cell_eq]
-  decide +kernel
+theorem A1 : a 1 = -4 := by rfl
 
-theorem A2 : a 2 = 44 := by
-  simp only [a, onCount, cell_eq]
-  decide +kernel
+theorem A2 : a 2 = 44 := by rfl
 
-theorem A3 : a 3 = -44 := by
-  simp only [a, onCount, cell_eq]
-  decide +kernel
+theorem A3 : a 3 = -44 := by rfl
 
 theorem A4 : a 4 = 116 := by
   simp only [a, onCount, cell_eq]
   decide +kernel
 
 theorem A5 : a 5 = -116 := by
-  simp only [a, onCount, cell_eq]
-  decide +kernel
-
-theorem A6 : a 6 = 220 := by
   simp only [a, onCount, cell_eq]
   decide +kernel
 
@@ -286,10 +271,6 @@ theorem Aq5 : ((a 5 : ℤ) : ℚ) = -116 := by
   rw [A5]
   norm_num
 
-theorem Aq6 : ((a 6 : ℤ) : ℚ) = 220 := by
-  rw [A6]
-  norm_num
-
 theorem rec3 (m : ℕ) : (1 : ℚ) * (OMA.S_oeis_a269913.a (m + 6) : ℚ) + (1 : ℚ) * (OMA.S_oeis_a269913.a (m + 5) : ℚ) + (-2 : ℚ) * (OMA.S_oeis_a269913.a (m + 4) : ℚ) + (-2 : ℚ) * (OMA.S_oeis_a269913.a (m + 3) : ℚ) + (1 : ℚ) * (OMA.S_oeis_a269913.a (m + 2) : ℚ) + (1 : ℚ) * (OMA.S_oeis_a269913.a (m + 1) : ℚ) = 0 := by
   rcases Nat.even_or_odd' m with ⟨k, rfl | rfl⟩
   · rw [M0 (2 * k + 6) (by omega) (by omega), M1 (2 * k + 5) (by omega) (by omega), M0 (2 * k + 4) (by omega) (by omega), M1 (2 * k + 3) (by omega) (by omega), M0 (2 * k + 2) (by omega) (by omega), M1 (2 * k + 1) (by omega) (by omega)]
@@ -314,7 +295,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269913.main := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro n
     rcases Nat.lt_or_ge n 1 with h | h
-    · interval_cases n <;> norm_num [OMA.P269913.Aq0]
+    · aesop
     · rcases Nat.even_or_odd n with he | ho
       · rw [OMA.P269913.M0 n h (Nat.even_iff.mp he)]
         rw [Even.neg_one_pow he]
@@ -324,12 +305,12 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269913.main := by
         ring
   · intro n hpar
     rcases Nat.lt_or_ge n 1 with h | h
-    · interval_cases n <;> first | (exfalso; revert hpar; decide) | norm_num [OMA.P269913.Aq0]
+    · aesop
     · rw [OMA.P269913.M0 n h (Nat.even_iff.mp hpar)]
       ring
   · intro n hpar
     rcases Nat.lt_or_ge n 1 with h | h
-    · interval_cases n <;> first | (exfalso; revert hpar; decide) | norm_num [OMA.P269913.Aq0]
+    · grind
     · rw [OMA.P269913.M1 n h (Nat.odd_iff.mp hpar)]
       ring
   · intro n hn

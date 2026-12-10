@@ -82,7 +82,7 @@ private lemma expect_of_first {w : List V} {a b : V} (rank : w.idxOf a < w.idxOf
       · apply (expect_other hx hy).2
         rw [keep_other hx hy] at alt
         apply ih _ alt
-        simpa [List.idxOf_cons, hx, hy] using rank
+        grind
 
 -- Only a can be read next. Reading it rotates the four constraints.
 private lemma chords (w : List V) {a b c d : V}
@@ -193,8 +193,7 @@ private theorem noBalancedSigns (s : Fin 11 → Fin 11 → ℤ)
   have q9 := square 4 5 10 8
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
   rw [reverse 8 10 (by decide), reverse 4 8 (by decide)] at q9
-  have twice : 2 * (s 0 1 + s 1 2 + s 2 3 + s 3 4 - s 0 4) = 0 := by
-    linear_combination q0 + q1 - q2 + q3 + q4 - q5 + q6 - q7 - q8 + q9
+  have twice : 2 * (s 0 1 + s 1 2 + s 2 3 + s 3 4 - s 0 4) = 0 := by omega
   have h01 := unitSign 0 1
   have h12 := unitSign 1 2
   have h23 := unitSign 2 3
@@ -236,26 +235,9 @@ private theorem distinctEnds : ∀ i : Fin 20, (ends i).1 ≠ (ends i).2 := by d
 private def edgeLetter (i : Fin 20) : G.edgeSet :=
   ⟨s((ends i).1, (ends i).2), ⟨distinctEnds i, Or.inl ⟨i, rfl⟩⟩⟩
 
-private theorem edgeLetter_injective : Function.Injective edgeLetter := by
-  have h : ∀ i j : Fin 20,
-      (((ends i).1 = (ends j).1 ∧ (ends i).2 = (ends j).2) ∨
-       ((ends i).1 = (ends j).2 ∧ (ends i).2 = (ends j).1)) → i = j := by decide
-  intro i j he
-  exact h i j (Sym2.eq_iff.mp (congrArg Subtype.val he))
+private theorem edgeLetter_injective : Function.Injective edgeLetter := by decide
 
-private theorem edgeLetter_surjective : Function.Surjective edgeLetter := by
-  rintro ⟨e,he⟩
-  induction e using Sym2.inductionOn with
-  | _ a b =>
-    change a ≠ b ∧ ((∃ i, ends i = (a,b)) ∨ ∃ i, ends i = (b,a)) at he
-    rcases he.2 with ⟨i,hi⟩ | ⟨i,hi⟩
-    · refine ⟨i, Subtype.ext ?_⟩
-      change s((ends i).1, (ends i).2) = s(a,b)
-      rw [hi]
-    · refine ⟨i, Subtype.ext ?_⟩
-      change s((ends i).1, (ends i).2) = s(a,b)
-      rw [hi]
-      exact Sym2.eq_swap
+private theorem edgeLetter_surjective : Function.Surjective edgeLetter := by decide
 
 private theorem edgeLetter_adj {i j : Fin 20} (hij : i ≠ j) :
     G.lineGraph.Adj (edgeLetter i) (edgeLetter j) ↔ share i j := by
@@ -273,7 +255,7 @@ theorem lineGraphRep (word : List (Fin 20)) (covers : ∀ i, i ∈ word)
   refine ⟨word.map edgeLetter, ?_, ?_⟩
   · intro e
     obtain ⟨i,rfl⟩ := edgeLetter_surjective e
-    exact List.mem_map.mpr ⟨i, covers i, rfl⟩
+    grind
   · intro a b hab
     obtain ⟨i,rfl⟩ := edgeLetter_surjective a
     obtain ⟨j,rfl⟩ := edgeLetter_surjective b

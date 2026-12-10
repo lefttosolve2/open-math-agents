@@ -17,13 +17,13 @@ def T : TopologicalSpace (Set K) where
     refine ⟨A ∪ B, ⟨fun j => g j + h j, ?_⟩, Set.union_subset hAs hBs,
       fun s' hs' => ⟨hA s' (fun x hx => hs' (Or.inl hx)), hB s' (fun x hx => hs' (Or.inr hx))⟩⟩
     rintro k (hk | hk) j
-    · exact le_trans (hg k hk j) (Nat.le_add_right _ _)
-    · exact le_trans (hh k hk j) (Nat.le_add_left _ _)
+    · grind
+    · grind
   isOpen_sUnion := by
     intro W h s hs
     obtain ⟨U, hU, hsU⟩ := hs
     obtain ⟨A, hA, hAs, hA'⟩ := h U hU s hsU
-    exact ⟨A, hA, hAs, fun s' hs' => ⟨U, hU, hA' s' hs'⟩⟩
+    grind
 
 theorem isOpen_up (A : Set K) (hA : Bdd A) : @IsOpen (Set K) T {s : Set K | A ⊆ s} := by
   intro s hs
@@ -64,10 +64,7 @@ theorem tF_mem (p : ℕ × K) : ∀ n, ∃ m, n ≤ m ∧ tF p m ≠ 0 := by
   rcases Nat.eq_zero_or_pos m with h | h
   · subst h
     simp
-  · have h1 : ¬ (m + p.1 < p.1) := by omega
-    have h2 : ¬ (m + p.1 = p.1) := by omega
-    rw [if_neg h1, if_neg h2, Nat.add_sub_cancel]
-    exact hm'
+  · grind
 
 theorem ex_nz (y : K) : ∃ m, y.1 m ≠ 0 := by
   obtain ⟨m, -, h⟩ := y.2 0
@@ -106,8 +103,7 @@ def tau : ℕ × K ≃ K where
     rcases j with _ | j
     · simp [tF]
     · simp only [tF]
-      rw [if_neg (by omega), if_neg (by omega), if_neg (by omega),
-        show i + (j + 1) - i = j + 1 by omega]
+      simp
   right_inv y := by
     apply Subtype.ext
     funext j
@@ -121,11 +117,7 @@ def tau : ℕ × K ≃ K where
       else (if j - fz y = 0 then y.1 (fz y) - 1 else y.1 (fz y + (j - fz y)))) = y.1 j
     by_cases h1 : j < fz y
     · rw [if_pos h1, hmin j h1]
-    · rw [if_neg h1]
-      by_cases h2 : j = fz y
-      · rw [if_pos h2, if_pos rfl, h2]
-        omega
-      · rw [if_neg h2, if_neg (by omega), show fz y + (j - fz y) = j by omega]
+    · grind
 
 def e : ℕ × K ≃ ℕ × K := tau.trans cc.symm
 
@@ -137,11 +129,7 @@ theorem tF_le (i : ℕ) (x : K) (m : ℕ) (g : ℕ → ℕ) (hg : ∀ j, x.1 j �
   · omega
   · rw [if_neg h1]
     by_cases h2 : m = i
-    · rw [if_pos h2]
-      subst h2
-      rw [Nat.sub_self]
-      have := hg 0
-      omega
+    · grind
     · rw [if_neg h2]
       have := hg (m - i)
       omega
@@ -184,9 +172,7 @@ theorem P2 (j : ℕ) (A : Set K) (hA : Bdd A) (i : ℕ) :
     by_cases hm : m = 0
     · rw [if_pos hm]
       omega
-    · rw [if_neg hm]
-      have := hg a ha (m - 1)
-      omega
+    · grind
   rw [h2]
   show (if l = 0 then (cc (j, a)).1 (fz (cc (j, a))) - 1 else (cc (j, a)).1 (fz (cc (j, a)) + l)) ≤ _
   rw [h1]
@@ -274,7 +260,7 @@ theorem cont2 : @Continuous (ℕ → Set K) (ℕ → Set K)
     apply hAU
     intro a ha
     show (e.symm (j, a)).2 ∈ g' (e.symm (j, a)).1
-    exact hg' (e.symm (j, a)).1 (Set.mem_univ _) ⟨a, ha, rfl⟩
+    grind
   · apply TopologicalSpace.isOpen_generateFrom_of_mem
     exact ⟨fun i => {s | C i ⊆ s}, fun i => isOpen_up _ (P2 j A hAb i), rfl⟩
   · intro i _

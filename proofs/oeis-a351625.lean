@@ -26,7 +26,7 @@ theorem le_fold (l : List ℕ) {x : ℕ} (hx : x ∈ l) : x ≤ l.foldr max 0 :=
   | cons y l ih =>
     rcases List.mem_cons.mp hx with rfl | h
     · exact le_max_left _ _
-    · exact le_trans (ih h) (le_max_right _ _)
+    · grind
 
 theorem record_step (k : ℕ) : record (k+1) = max (pick k) (record k) := rfl
 
@@ -53,14 +53,7 @@ theorem record_cases {k : ℕ} (he : 2 ∣ record k) :
     record (k+1) = record k ∨ record (k+1) = record k + 2 := by
   have hle := pick_le (plus_two he)
   have hg := (least_eligible he).2.2
-  have hne : pick k ≠ record k + 1 := by
-    intro h
-    rw [h] at hg
-    have hd := Nat.dvd_sub (Nat.gcd_dvd_left (record k + 1) (record k))
-      (Nat.gcd_dvd_right (record k + 1) (record k))
-    rw [show record k + 1 - record k = 1 by omega] at hd
-    have hsmall := Nat.le_of_dvd (by decide : 0 < 1) hd
-    omega
+  have hne : pick k ≠ record k + 1 := by aesop
   rw [record_step]
   omega
 
@@ -71,7 +64,7 @@ theorem record_even (k : ℕ) : 2 ∣ record k := by
     rcases record_cases ih with h | h
     · rwa [h]
     · rw [h]
-      exact dvd_add ih (dvd_refl 2)
+      omega
 
 theorem pick_spec (k : ℕ) : Eligible k (pick k) := least_eligible (record_even k)
 
@@ -94,7 +87,7 @@ theorem length_bound (k : ℕ) : k + 2 ≤ record k + 1 := by
   have hsub : (terms k).toFinset ⊆ Finset.range (record k + 1) := by
     intro x hx
     have hle : x ≤ record k := le_fold _ (List.mem_toFinset.mp hx)
-    exact Finset.mem_range.mpr (by omega)
+    grind
   simpa only [List.toFinset_card_of_nodup (nodup_terms k), length_terms,
     Finset.card_range] using Finset.card_le_card hsub
 
@@ -121,8 +114,7 @@ theorem missing_bound {q : ℕ} (hq : 2 ≤ q) (k : ℕ) (hm : q ∉ terms k) :
 theorem all_mem {q : ℕ} (hq : 1 ≤ q) : q ∈ terms (2*q+1) := by
   by_cases h : q = 1
   · subst q
-    exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (by
-      decide : 1 ∈ terms 0)))
+    tauto
   · by_contra hn
     have hupper := missing_bound (by omega : 2 ≤ q) (2*q+1) hn
     have hlower := length_bound (2*q+1)
@@ -152,8 +144,8 @@ theorem mem_terms (k q : ℕ) :
     · intro h
       have h' : q = 2 ∨ q = 1 := by simpa [terms] using h
       rcases h' with rfl | rfl
-      · exact ⟨2, by decide, by decide, a_two⟩
-      · exact ⟨1, by decide, by decide, a_one⟩
+      · aesop
+      · tauto
     · rintro ⟨i, hi, hi', rfl⟩
       have h : i = 1 ∨ i = 2 := by omega
       rcases h with rfl | rfl <;> simp [a_one, a_two, terms]

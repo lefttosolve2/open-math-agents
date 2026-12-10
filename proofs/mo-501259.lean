@@ -48,10 +48,7 @@ lemma bit_of_subset (xs : List ℕ) (s : Finset ℕ)
     (hs : ∀ y ∈ s, y ∈ xs) : (seedBits xs).testBit (s.sum id) = true := by
   induction xs generalizing s with
   | nil =>
-    have h : s = ∅ := by
-      apply Finset.eq_empty_iff_forall_notMem.mpr
-      intro y hy
-      simpa using hs y hy
+    have h : s = ∅ := by grind
     simp [h, seedBits]
   | cons x xs ih =>
     simp only [seedBits, Nat.testBit_or, Nat.testBit_shiftLeft, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
@@ -61,18 +58,8 @@ lemma bit_of_subset (xs : List ℕ) (s : Finset ℕ)
       change (s.erase x).sum id + x = s.sum id at hsum
       constructor
       · omega
-      · have hdiff : s.sum id - x = (s.erase x).sum id := by omega
-        rw [hdiff]
-        apply ih
-        intro y hy
-        have hh := Finset.mem_erase.mp hy
-        exact (List.mem_cons.mp (hs y hh.2)).resolve_left hh.1
-    · left
-      apply ih
-      intro y hy
-      apply (List.mem_cons.mp (hs y hy)).resolve_left
-      intro he
-      exact hx (he ▸ hy)
+      · grind
+    · grind
 
 set_option maxRecDepth 20000 in
 lemma not_581 : 581 ∉ SigmaPow347 := by
@@ -98,16 +85,12 @@ lemma seed_witness (xs : List ℕ) (nd : xs.Nodup) (n : ℕ)
     simp only [seedBits, Nat.testBit_or, Nat.testBit_shiftLeft, Bool.or_eq_true,
       Bool.and_eq_true, decide_eq_true_eq] at h
     obtain h | ⟨hx, h⟩ := h
-    · obtain ⟨s, hs, he⟩ := ih hn n h
-      exact ⟨s, fun y hy => List.mem_cons_of_mem x (hs y hy), he⟩
+    · grind
     · obtain ⟨s, hs, he⟩ := ih hn (n - x) h
       have hxs : x ∉ s := fun h => hnot (hs x h)
       refine ⟨insert x s, ?_, ?_⟩
-      · intro y hy
-        exact List.mem_cons.mpr ((Finset.mem_insert.mp hy).imp_right (hs y))
-      · rw [Finset.sum_insert hxs, he]
-        change x + (n - x) = n
-        omega
+      · grind
+      · grind
 
 lemma bits_interval (b low len n : ℕ) (hl : low ≤ n) (hu : n - low < len)
     (hc : (b >>> low) % (1 <<< len) = (1 <<< len) - 1) : b.testBit n = true := by
@@ -233,16 +216,12 @@ lemma square_gap (u q : ℕ) (hu : Odd u) (hq : 12 ≤ q) :
       _ = (2 ^ q) ^ 2 := by rw [← pow_mul, ← pow_mul, Nat.mul_comm]
   rw [h4]
   have h2 : 4096 ≤ (2 : ℕ) ^ q := Nat.pow_le_pow_right (by decide : 0 < 2) hq
-  have hne : u ≠ 2 ^ q := by
-    obtain ⟨i, hi⟩ := hu
-    obtain ⟨j, rfl⟩ : ∃ j, q = j + 1 := ⟨q - 1, by omega⟩
-    rw [pow_succ]
-    omega
+  have hne : u ≠ 2 ^ q := by grind
   rcases lt_or_gt_of_ne hne with hl | hg
   · left
     have hle : u ^ 2 ≤ (2 ^ q - 1) ^ 2 := Nat.pow_le_pow_left (by omega) 2
     have hz : (2 : ℕ) ^ q - 1 + 1 = 2 ^ q := by omega
-    nlinarith only [hle, h2, hz, congrArg (fun t : ℕ => t ^ 2) hz]
+    nlinarith
   · right
     have hle : (2 ^ q + 1) ^ 2 ≤ u ^ 2 := Nat.pow_le_pow_left (by omega) 2
     nlinarith only [hle, h2]
@@ -278,17 +257,12 @@ lemma tail_extend (cut next weight : ℕ) (hc : cut ∈ Pow347) (hnext : cut < n
   intro n hl hu
   by_cases h : 6 * (n + 582) + 24 ≤ weight
   · obtain ⟨s, hs, hsum⟩ := hold n hl h
-    exact ⟨s, fun x hx => ⟨(hs x hx).1, lt_trans (hs x hx).2 hnext⟩, hsum⟩
+    grind
   · obtain ⟨s, hs, hsum⟩ := hold (n - cut) (by omega) (by omega)
     have hfresh : cut ∉ s := fun hc' => (Nat.lt_irrefl cut) (hs cut hc').2
     refine ⟨insert cut s, ?_, ?_⟩
-    · intro x hx
-      rcases Finset.mem_insert.mp hx with rfl | hx
-      · exact ⟨hc, hnext⟩
-      · exact ⟨(hs x hx).1, lt_trans (hs x hx).2 hnext⟩
-    · rw [Finset.sum_insert hfresh, hsum]
-      simp only [id_eq]
-      omega
+    · grind
+    · grind
 
 lemma tail_pow_ne {a b i j : ℕ} (hc : a.Coprime b) (ha : 1 < a) (hi : 0 < i) :
     a ^ i ≠ b ^ j := by

@@ -46,13 +46,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_270592.main := by
   have hc : Commute R Lm := by
     ext x
     simp [R, Lm, mul_assoc]
-  have hL : ∀ k : ℕ, (fun X => X * A + A * X)^[k] B = ((R + Lm) ^ k) B := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      rw [Function.iterate_succ_apply', ih, pow_succ', ContinuousLinearMap.mul_apply]
-      simp [R, Lm]
+  have hL : ∀ k : ℕ, (fun X => X * A + A * X)^[k] B = ((R + Lm) ^ k) B := by aesop
   have h := OMA.W256a.key (R + Lm) B
   simp only [← hL] at h
   convert h using 1
