@@ -1,7 +1,7 @@
 import OMAReductions.R_oeis_a220849_R1
 
 /-!
-# Fourth-power-free uniqueness and divisor counts for A220849
+# Fifth-power-free uniqueness and divisor counts for A220849
 
 For a prime of exponent A in an input with t divisors, the valuation of
 the output lies between two explicit polynomials after clearing denominators.
@@ -21,6 +21,8 @@ collision requires a prime fourth power in each input. Grouping ordered divisor
 pairs by their reduced ratio gives a further bound that uses the common order
 of those ratios in both inputs. Exact divisor counts in each prime direction
 exclude five families of exponent changes with any common coprime factor.
+Exhaustion of the gain and loss lists for inputs of exponent at most four
+therefore excludes fifth-power-free inputs altogether.
 
 Credit: @sknowledge1
 -/
@@ -28,13 +30,13 @@ Credit: @sknowledge1
 namespace OMA.R_oeis_a220849_R1_H2_R1
 open Finset OMA.S_oeis_a220849
 
-/-- Separate equal divisor counts among inputs containing prime fourth powers.
+/-- Separate equal divisor counts among inputs containing prime fifth powers.
 The exponent bounds hold in both directions. -/
 def H1 : Prop := ∀ m n : ℕ, 0 < m → 0 < n → ¬m ∣ n → ¬n ∣ m →
     m.primeFactors = n.primeFactors → 3 ≤ m.primeFactors.card →
     m.divisors.card = n.divisors.card →
-    (∃ p, p.Prime ∧ 4 ≤ m.factorization p) →
-    (∃ q, q.Prime ∧ 4 ≤ n.factorization q) →
+    (∃ p, p.Prime ∧ 5 ≤ m.factorization p) →
+    (∃ q, q.Prime ∧ 5 ≤ n.factorization q) →
     (∀ p, p.Prime → 2*n.factorization p ≤ 3*m.factorization p ∧
       2*m.factorization p ≤ 3*n.factorization p) →
     (∀ u v : ℕ, ∃ k, k ≠ u ∧ k ≠ v ∧ m.factorization k ≠ n.factorization k) →
@@ -60,8 +62,8 @@ def H1 : Prop := ∀ m n : ℕ, 0 < m → 0 < n → ¬m ∣ n → ¬n ∣ m →
 def H2 : Prop := ∀ m n : ℕ, 0 < m → 0 < n → ¬m ∣ n → ¬n ∣ m →
     m.primeFactors = n.primeFactors → 3 ≤ m.primeFactors.card →
     m.divisors.card < n.divisors.card → 2*n.divisors.card^2 < 3*m.divisors.card^2 →
-    (∃ p, p.Prime ∧ 4 ≤ m.factorization p) →
-    (∃ q, q.Prime ∧ 4 ≤ n.factorization q) →
+    (∃ p, p.Prime ∧ 5 ≤ m.factorization p) →
+    (∃ q, q.Prime ∧ 5 ≤ n.factorization q) →
     (∀ p, p.Prime → 2*n.factorization p ≤ 3*m.factorization p) →
     (∀ u v : ℕ, ∃ k, k ≠ u ∧ k ≠ v ∧ m.factorization k ≠ n.factorization k) →
     (∀ p, p.Prime →
@@ -1057,380 +1059,6 @@ theorem gain_prime {m n p : ℕ} (inc : m.factorization p < n.factorization p) :
   simp [Nat.factorization_eq_zero_of_not_prime n h] at inc
 
 
-/- Every positive fourth-power-free input is determined by its output, even among unrestricted inputs. -/
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 10000000 in
-theorem fourth_power_free_input {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
-    (free : ∀ p, p.Prime → m.factorization p ≤ 3) (eq : a m = a n) : m=n := by
-  let weight (ps : List ℕ) (x : ℕ) := (ps.map (fun p => x.factorization p)).sum
-
-  let box (as : List ℕ) (f : ℕ → ℕ) : ℕ :=
-    as.foldr (fun (a : ℕ) (next : (ℕ → ℕ) → ℕ) g =>
-      ∑ i ∈ range (a+1), next (fun j => g (i+j))) (fun g => g 0) f
-
-  have weight_mul {p c : ℕ} (hp : p.Prime) (hc : c ≠ 0) (ps : List ℕ) (out : p ∉ ps) (i : ℕ) :
-      weight ps (p^i*c) = weight ps c := by
-    unfold weight
-    congr 1
-    apply List.map_congr_left
-    intro q hq
-    have ne : q ≠ p := fun he => out (he ▸ hq)
-    simp [Nat.factorization_mul (pow_ne_zero i hp.ne_zero) hc, hp.factorization_pow, ne]
-
-  have profile {n : ℕ} (hn : n ≠ 0) (ps : List ℕ) (nd : ps.Nodup) (pr : ∀ p ∈ ps, p.Prime) :
-      ∃ r : ℕ, 0 < r ∧ ∀ f : ℕ → ℕ, (∑ d ∈ n.divisors, f (weight ps d)) =
-        r * box (ps.map (fun p => n.factorization p)) f := by
-    induction ps generalizing n with
-    | nil =>
-      refine ⟨n.divisors.card,divisor_count_pos hn,?_⟩
-      simp [weight,box]
-    | cons p ps ih =>
-      have hp := pr p (by simp)
-      let c := ordCompl[p] n
-      let A := n.factorization p
-      have eq : p^A*c=n := Nat.ordProj_mul_ordCompl_eq_self n p
-      have pc := Nat.not_dvd_ordCompl hp hn
-      have nc := (Nat.ordCompl_pos p hn).ne'
-      obtain ⟨r,hr,he⟩ := ih nc nd.of_cons (fun q hq => pr q (by simp [hq]))
-      have coeff : ps.map (fun q => c.factorization q) = ps.map (fun q => n.factorization q) := by
-        apply List.map_congr_left
-        intro q hq
-        have ne : q ≠ p := fun h => nd.notMem (h ▸ hq)
-        simp [c,Nat.factorization_ordCompl,ne]
-      refine ⟨r,hr,fun f => ?_⟩
-      conv_lhs => rw [←eq]
-      rw [grid_sum hp pc]
-      rw [sum_comm]
-      simp only [List.map_cons,box,List.foldr_cons,mul_sum]
-      refine sum_congr rfl fun i _ => ?_
-      calc
-        _ = ∑ d ∈ c.divisors, f (i + weight ps d) := by
-          refine sum_congr rfl fun d hd => ?_
-          change f ((p^i*d).factorization p + weight ps (p^i*d)) = _
-          rw [row_exp hp (Nat.pos_of_mem_divisors hd).ne' (row_not_dvd pc hd),
-            weight_mul hp (Nat.pos_of_mem_divisors hd).ne' ps nd.notMem]
-        _ = _ := by rw [←coeff]; exact he (fun j => f (i+j))
-
-  have prefix_formula (ps : List ℕ) (n : ℕ) :
-      weight ps (a n) =
-        ∑ d ∈ n.divisors, ∑ e ∈ n.divisors, if d ≤ e then weight ps d else 0 := by
-    induction ps with
-    | nil => simp [weight]
-    | cons p ps ih =>
-      change (a n).factorization p + weight ps (a n) = _
-      rw [prefix_weight, ih, ←sum_add_distrib]
-      refine sum_congr rfl fun d _ => ?_
-      rw [←sum_add_distrib]
-      refine sum_congr rfl fun e _ => ?_
-      split <;> simp [*,weight]
-
-  have upper_list {n : ℕ} (hn : n ≠ 0) (ps : List ℕ) (pr : ∀ p ∈ ps, p.Prime) :
-      4*weight ps (a n) ≤ weight ps n*(n.divisors.card*(n.divisors.card+1)) := by
-    induction ps with
-    | nil => simp [weight]
-    | cons p ps ih =>
-      have h := ih (fun q hq => pr q (by simp [hq]))
-      have b := (bands hn (pr p (by simp))).1
-      change 4*((a n).factorization p+weight ps (a n)) ≤ (n.factorization p+weight ps n)*_
-      nlinarith only [b,h]
-
-  have collision_bound {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (eq : a m = a n)
-      (ps : List ℕ) (nd : ps.Nodup) (pr : ∀ p ∈ ps, p.Prime) :
-      let as := ps.map (fun p => n.factorization p)
-      ∃ R : ℕ, 0<R ∧ n.divisors.card = R * box as (fun _ => 1) ∧
-        2*(R^2*box as (fun i => box as (min i)) + R*box as id) ≤
-          weight ps m*(m.divisors.card*(m.divisors.card+1)) := by
-    dsimp only
-    obtain ⟨R,hR,h⟩ := profile hn ps nd pr
-    refine ⟨R,hR,by simpa using h (fun _ => 1),?_⟩
-    have h1 := pair_identity n.divisors (weight ps)
-    rw [←prefix_formula] at h1
-    have v (d e : ℕ) : min (weight ps d) (weight ps e) ≤ weight ps (min d e) := by
-      rcases le_total d e with hh|hh
-      · rw [min_eq_left hh]; exact min_le_left _ _
-      · rw [min_eq_right hh]; exact min_le_right _ _
-    have h2 := sum_le_sum (s:=n.divisors) fun d _ => sum_le_sum (s:=n.divisors) fun e _ => v d e
-    have inner (d : ℕ) := h (min (weight ps d))
-    simp_rw [inner,←mul_sum] at h2
-    have outer := h (fun i => box (ps.map fun p => n.factorization p) (min i))
-    rw [outer] at h2
-    have diag := h id
-    change (∑ d ∈ n.divisors, weight ps d) = _ at diag
-    rw [diag] at h1
-    have u := upper_list hm ps pr
-    rw [eq] at u
-    nlinarith only [u,h1,h2]
-
-  let volume (ps : List ℕ) (x : ℕ) := (ps.map (fun p => x.factorization p + 1)).prod
-
-  have project_count {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (ps : List ℕ)
-      (nd : ps.Nodup) (pr : ∀ p ∈ ps, p.Prime)
-      (rest : ∀ k, k ∉ ps → n.factorization k ≤ m.factorization k) :
-      n.divisors.card * volume ps m ≤ m.divisors.card * volume ps n := by
-    induction ps generalizing m n with
-    | nil =>
-      have hd : n ∣ m := (Nat.factorization_le_iff_dvd hn hm).mp fun k => rest k (by simp)
-      simpa [volume] using card_le_card (Nat.divisors_subset_of_dvd hm hd)
-    | cons p ps ih =>
-      have hp := pr p (by simp)
-      have aux (x : ℕ) (hx : x ≠ 0) : x.divisors.card =
-          (ordCompl[p] x).divisors.card*(x.factorization p+1) := by
-        have h := row_card hp (Nat.not_dvd_ordCompl hp hx) (x.factorization p)
-        rwa [Nat.ordProj_mul_ordCompl_eq_self] at h
-      have as (x : ℕ) : volume ps (ordCompl[p] x) = volume ps x := by
-        unfold volume
-        congr 1
-        apply List.map_congr_left
-        intro k hk
-        have ne : k ≠ p := fun h => nd.notMem (h ▸ hk)
-        simp [Nat.factorization_ordCompl,ne]
-      have inc (k : ℕ) (hk : k ∉ ps) :
-          (ordCompl[p] n).factorization k ≤ (ordCompl[p] m).factorization k := by
-        by_cases e : k=p
-        · simp [Nat.factorization_ordCompl,e]
-        · simpa [Nat.factorization_ordCompl,e] using rest k (by simp [e,hk])
-      have h := ih (Nat.ordCompl_pos p hm).ne' (Nat.ordCompl_pos p hn).ne' nd.of_cons
-        (fun q hq => pr q (by simp [hq])) inc
-      rw [as,as] at h
-      rw [aux n hn,aux m hm]
-      change _ * ((m.factorization p+1)*volume ps m) ≤ _ * ((n.factorization p+1)*volume ps n)
-      nlinarith only [Nat.mul_le_mul_right ((n.factorization p+1)*(m.factorization p+1)) h]
-
-  have two_big {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (eq : a m = a n)
-      (ht : m.divisors.card ≤ n.divisors.card) (cap : ∀ p, p.Prime → n.factorization p ≤ 3)
-      (mn : ¬m ∣ n) (nm : ¬n ∣ m) (supp : m.primeFactors = n.primeFactors) : False := by
-    obtain ⟨p,hp,inc⟩ := increasing_prime hm hn nm
-    have classify {k : ℕ} (gain : m.factorization k < n.factorization k) :
-        m.factorization k = 2 ∧ n.factorization k = 3 := by
-      have hh := exponent_bound hm hn (gain_prime gain) ht eq
-      have := cap k (gain_prime gain)
-      omega
-    obtain ⟨pm,pn⟩ := classify inc
-    have no_gain (k : ℕ) (kp : k ≠ p) : n.factorization k ≤ m.factorization k := by
-      by_contra! gain
-      obtain ⟨km,kn⟩ := classify gain
-      exact no_double_gain hm hn hp (gain_prime gain) kp.symm pm.le km.le pn kn ht eq
-    obtain ⟨q,hq,loss⟩ := increasing_prime hn hm mn
-    have pq : p ≠ q := by rintro rfl; omega
-    apply single_pair hm hn hp hq inc loss supp _ eq
-    intro k kp kq
-    have le := no_gain k kp
-    by_contra! ne
-    have loss2 : n.factorization k < m.factorization k := lt_of_le_of_ne le ne
-    have hk := gain_prime loss2
-    have h := project_count hm hn [p,q,k] (by simp [pq,kp.symm,kq.symm])
-      (by simp [hp,hq,hk]) (fun z hz => no_gain z (by intro e; subst z; simp at hz))
-    simp only [volume,List.map_cons,List.map_nil,List.prod_cons,List.prod_nil,mul_one,pm,pn] at h
-    have hq3 := cap q hq
-    have hk3 := cap k hk
-    let mQ := m.factorization q
-    let nQ := n.factorization q
-    let mK := m.factorization k
-    let nK := n.factorization k
-    have q5 : 5*(nQ+1) ≤ 4*(mQ+1) := by dsimp [nQ,mQ]; omega
-    have k5 : 5*(nK+1) ≤ 4*(mK+1) := by dsimp [nK,mK]; omega
-    have prod := Nat.mul_le_mul q5 k5
-    have mt := Nat.mul_le_mul_right ((2+1)*((mQ+1)*(mK+1))) ht
-    have pos : 0 < m.divisors.card*((nQ+1)*(nK+1)) := by
-      have := divisor_count_pos hm; positivity
-    change n.divisors.card * ((2+1)*((mQ+1)*(mK+1))) ≤ m.divisors.card * ((3+1)*((nQ+1)*(nK+1))) at h
-    nlinarith only [h,mt,Nat.mul_le_mul_left m.divisors.card prod,pos]
-
-  /- Exact finite certificates for three increased exponents, each rising from 2 to 3 or from 3 to 4. -/
-  have three_values (a b c : ℕ) (aa : a=3 ∨ a=4) (bb : b=3 ∨ b=4) (cc : c=3 ∨ c=4) :
-      let L := [a,b,c]
-      (a+b+c-3)*(box L (fun _ => 1))^2 <
-          2*box L (fun i => box L (min i)) ∧
-        (a+b+c-3)*box L (fun _ => 1) ≤ 2*box L id := by
-    rcases aa with rfl|rfl <;> rcases bb with rfl|rfl <;> rcases cc with rfl|rfl <;> dsimp only [box] <;> decide
-
-  have gain_type {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (eq : a m = a n)
-      (ht : m.divisors.card ≤ n.divisors.card) (cap : ∀ p, p.Prime → m.factorization p ≤ 3)
-      {p : ℕ} (inc : m.factorization p < n.factorization p) :
-      (m.factorization p = 2 ∧ n.factorization p = 3) ∨ (m.factorization p = 3 ∧ n.factorization p = 4) := by
-    have hp := gain_prime inc
-    have := exponent_bound hm hn hp ht eq
-    have := cap p hp
-    omega
-
-  have exclude_three {m n p q k : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (eq : a m = a n)
-      (ht : m.divisors.card ≤ n.divisors.card) (cap : ∀ p, p.Prime → m.factorization p ≤ 3)
-      (pq : p ≠ q) (pk : p ≠ k) (qk : q ≠ k)
-      (gp : m.factorization p < n.factorization p) (gq : m.factorization q < n.factorization q)
-      (gk : m.factorization k < n.factorization k) : False := by
-    have P := gain_type hm hn eq ht cap gp
-    have Q := gain_type hm hn eq ht cap gq
-    have K := gain_type hm hn eq ht cap gk
-    let L := [n.factorization p,n.factorization q,n.factorization k]
-    let V := box L fun _ => 1
-    let M := box L fun i => box L (min i)
-    let E := box L id
-    let W := m.factorization p + m.factorization q + m.factorization k
-    have B := three_values (n.factorization p) (n.factorization q) (n.factorization k)
-      (by omega) (by omega) (by omega)
-    dsimp only at B
-    rw [show n.factorization p+n.factorization q+n.factorization k-3=W by dsimp [W]; omega] at B
-    change W*V^2 < 2*M ∧ W*V ≤ 2*E at B
-    obtain ⟨R,hR,t,mat⟩ := collision_bound hm hn eq [p,q,k] (by simp [pq,pk,qk])
-      (by simp [gain_prime gp,gain_prime gq,gain_prime gk])
-    change n.divisors.card = R*V at t
-    change 2*(R^2*M+R*E) ≤ (m.factorization p+(m.factorization q+(m.factorization k+0)))*_ at mat
-    rw [show m.factorization p+(m.factorization q+(m.factorization k+0))=W by dsimp [W]; ring] at mat
-    have hs := Nat.mul_le_mul_left W (Nat.mul_le_mul ht (Nat.succ_le_succ ht))
-    rw [t] at hs
-    have big := Nat.mul_lt_mul_of_pos_left B.1 (pow_pos hR 2)
-    have lin := Nat.mul_le_mul_left R B.2
-    nlinarith only [big,lin,hs,mat]
-
-  have one_loss {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0)
-      (ht : m.divisors.card ≤ n.divisors.card) (cap : ∀ p, p.Prime → m.factorization p ≤ 3)
-      (gs : List ℕ) (nd : gs.Nodup) (gp : ∀ p ∈ gs, m.factorization p < n.factorization p)
-      (outside : ∀ p, p ∉ gs → n.factorization p ≤ m.factorization p)
-      (bound : 3*volume gs n ≤ 5*volume gs m) {u v : ℕ}
-      (lu : n.factorization u < m.factorization u) (lv : n.factorization v < m.factorization v) : u=v := by
-    by_contra uv
-    have ux : u ∉ gs := fun he => lu.not_ge (gp u he).le
-    have vx : v ∉ gs := fun he => lv.not_ge (gp v he).le
-    have hu := gain_prime lu
-    have hv := gain_prime lv
-    have U := cap u hu
-    have V := cap v hv
-    have proj := project_count hm hn (u::v::gs) (by simp [uv,ux,vx,nd])
-      (by simpa [hu,hv] using (show ∀ p ∈ gs, p.Prime from fun p h => gain_prime (gp p h)))
-      (fun k h => outside k (fun e => h (by simp [e])))
-    let X := (m.factorization u+1)*(m.factorization v+1)*volume gs m
-    let Y := (n.factorization u+1)*(n.factorization v+1)*volume gs n
-    have ub : n.divisors.card*X ≤ m.divisors.card*Y := by
-      simpa only [X,Y,volume,List.map_cons,List.prod_cons,Nat.mul_assoc] using proj
-    have rat : 48*Y ≤ 45*X := by
-      have z := Nat.mul_le_mul (Nat.mul_le_mul (show 4*(n.factorization u+1) ≤ 3*(m.factorization u+1) by omega)
-        (show 4*(n.factorization v+1) ≤ 3*(m.factorization v+1) by omega)) bound
-      dsimp only [X,Y]
-      nlinarith only [z]
-    have xh : 0<X := by
-      have ez : 0<volume gs m := by
-        unfold volume
-        apply List.prod_pos
-        intro i hi
-        rw [List.mem_map] at hi
-        obtain ⟨k,_,rfl⟩ := hi
-        omega
-      dsimp only [X]
-      positivity
-    have pos := Nat.mul_pos (divisor_count_pos hm) xh
-    have low := Nat.mul_le_mul_right X ht
-    nlinarith only [ub,low,Nat.mul_le_mul_left m.divisors.card rat,pos]
-
-  have two_values {a b x y u v : ℕ}
-      (ga : a=2 ∧ x=3 ∨ a=3 ∧ x=4) (gb : b=2 ∧ y=3 ∨ b=3 ∧ y=4)
-      (hu : u ≤ 3) (hv : v < u) :
-      let L := [x,y]
-      let V := (a+1)*(b+1)*(u+1)
-      let J := v+1
-      let K := box L (fun _ => 1)
-      V > K*J ∨ (a+b)*V^2 < 2*box L (fun i => box L (min i))*J^2 ∧
-        (a+b)*V ≤ 2*box L id*J := by
-    rcases ga with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> rcases gb with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;>
-      interval_cases u <;> interval_cases v <;> dsimp only [box] <;> decide
-
-  have exclude_two {m n p q k : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (eq : a m = a n)
-      (ht : m.divisors.card ≤ n.divisors.card) (cap : ∀ p, p.Prime → m.factorization p ≤ 3)
-      (pq : p ≠ q) (gp : m.factorization p < n.factorization p) (gq : m.factorization q < n.factorization q)
-      (lk : n.factorization k < m.factorization k)
-      (rest : ∀ z, z ∉ [p,q,k] → n.factorization z = m.factorization z) : False := by
-    have P := gain_type hm hn eq ht cap gp
-    have Q := gain_type hm hn eq ht cap gq
-    have pk : p ≠ k := by rintro rfl; omega
-    have qk : q ≠ k := by rintro rfl; omega
-    have nd : [p,q,k].Nodup := by simp [pq,pk,qk]
-    have pr : ∀ z ∈ [p,q,k], z.Prime := by simp [gain_prime gp,gain_prime gq,gain_prime lk]
-    have cnt := le_antisymm (project_count hm hn _ nd pr (fun z h => (rest z h).le))
-      (project_count hn hm _ nd pr (fun z h => (rest z h).ge))
-    let x := n.factorization p
-    let y := n.factorization q
-    let V := (m.factorization p+1)*(m.factorization q+1)*(m.factorization k+1)
-    let J := n.factorization k+1
-    let K := box [x,y] (fun _ => 1)
-    let M := box [x,y] (fun i => box [x,y] (min i))
-    let E := box [x,y] id
-    let W := m.factorization p+m.factorization q
-    have kc : K = (x+1)*(y+1) := by simp [K,box]
-    have ct : n.divisors.card*V = m.divisors.card*(K*J) := by
-      rw [kc]
-      simpa only [volume,V,x,y,J,List.map_cons,List.map_nil,List.prod_cons,List.prod_nil,mul_one,mul_assoc] using cnt
-    obtain ⟨R,hR,t,mat⟩ := collision_bound hm hn eq [p,q] (by simp [pq]) (by simp [gain_prime gp,gain_prime gq])
-    change n.divisors.card = R*K at t
-    change 2*(R^2*M+R*E) ≤ (m.factorization p+(m.factorization q+0))*_ at mat
-    rw [add_zero] at mat
-    change 2*(R^2*M+R*E) ≤ W*(m.divisors.card*(m.divisors.card+1)) at mat
-    rw [t] at ct
-    have kp : 0<K := by rw [kc]; positivity
-    have exactRatio : m.divisors.card*J=R*V := by
-      apply Nat.eq_of_mul_eq_mul_left kp
-      nlinarith only [ct]
-    have test := two_values P Q (cap k (gain_prime lk)) lk
-    change V>K*J ∨ W*V^2 < 2*M*J^2 ∧ W*V ≤ 2*E*J at test
-    rcases test with small|big
-    · have s := Nat.mul_le_mul_right J ht
-      rw [t] at s
-      nlinarith only [s,exactRatio,Nat.mul_lt_mul_of_pos_left small hR]
-    · have h1 := Nat.mul_lt_mul_of_pos_left big.1 (pow_pos hR 2)
-      have h2 := Nat.mul_le_mul_left (R*J) big.2
-      have sqr := congrArg (fun z : ℕ => W*z^2) exactRatio
-      have lin := congrArg (fun z : ℕ => W*z*J) exactRatio
-      nlinarith only [h1,h2,sqr,lin,Nat.mul_le_mul_right (J^2) mat]
-
-  have small_side {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (eq : a m = a n)
-      (ht : m.divisors.card ≤ n.divisors.card) (cap : ∀ p, p.Prime → m.factorization p ≤ 3)
-      (mn : ¬m ∣ n) (nm : ¬n ∣ m) (supp : m.primeFactors = n.primeFactors) : False := by
-    obtain ⟨p,hp,gp⟩ := increasing_prime hm hn nm
-    obtain ⟨k,hk,lk⟩ := increasing_prime hn hm mn
-    by_cases more : ∃ q, q ≠ p ∧ m.factorization q < n.factorization q
-    · obtain ⟨q,qp,gq⟩ := more
-      have outside (z : ℕ) (hz : z ∉ [p,q]) : n.factorization z ≤ m.factorization z := by
-        by_contra! gz
-        have zz : p ≠ z ∧ q ≠ z := by simpa [ne_comm] using hz
-        exact exclude_three hm hn eq ht cap qp.symm zz.1 zz.2 gp gq gz
-      have bound : 3*volume [p,q] n ≤ 5*volume [p,q] m := by
-        simp only [volume,List.map_cons,List.map_nil,List.prod_cons,List.prod_nil,mul_one]
-        rcases gain_type hm hn eq ht cap gp with ⟨mp,np⟩|⟨mp,np⟩ <;>
-          rcases gain_type hm hn eq ht cap gq with ⟨mq,nq⟩|⟨mq,nq⟩
-        · exact False.elim (no_double_gain hm hn hp (gain_prime gq) qp.symm mp.le mq.le np nq ht eq)
-        all_goals rw [mp,mq,np,nq] <;> decide
-      have loss {z : ℕ} (hz : n.factorization z < m.factorization z) : k=z := one_loss hm hn ht cap [p,q] (by simp [qp.symm])
-        (by simpa using And.intro gp gq) outside bound lk hz
-      apply exclude_two hm hn eq ht cap qp.symm gp gq lk
-      intro z hz
-      have nmem : z ∉ [p,q] := fun h => hz (by simp only [List.mem_cons] at h ⊢; tauto)
-      have le := outside z nmem
-      by_contra! h
-      have kz := loss (lt_of_le_of_ne le h)
-      apply hz
-      simp [←kz]
-    · have outside (z : ℕ) (hz : z ∉ [p]) : n.factorization z ≤ m.factorization z := by
-        by_contra! gz
-        exact more ⟨z,by simpa using hz,gz⟩
-      have bound : 3*volume [p] n ≤ 5*volume [p] m := by
-        simp only [volume,List.map_cons,List.map_nil,List.prod_cons,List.prod_nil,mul_one]
-        rcases gain_type hm hn eq ht cap gp with ⟨mp,np⟩|⟨mp,np⟩ <;> omega
-      apply single_pair hm hn hp hk gp lk supp _ eq
-      intro z zp zk
-      have le := outside z (by simpa using zp)
-      by_contra! h
-      exact zk (one_loss hm hn ht cap [p] (by simp) (by simpa using gp) outside bound (lt_of_le_of_ne le h) lk)
-
-  by_contra ne
-  have not_dvd {x y : ℕ} (hx : 0 < x) (hy : 0 < y) (ne : x≠y) (eq : a x = a y) : ¬x ∣ y := by
-    intro h
-    exact (OMA.R_oeis_a220849_R1.strict_of_dvd hx (lt_of_le_of_ne (Nat.le_of_dvd hy h) ne) h).ne eq
-  have mn := not_dvd hm hn ne eq
-  have nm := not_dvd hn hm (Ne.symm ne) eq.symm
-  have supp : m.primeFactors=n.primeFactors := by
-    rw [←OMA.R_oeis_a220849_R1.support hm,eq,OMA.R_oeis_a220849_R1.support hn]
-  rcases le_total m.divisors.card n.divisors.card with ht|ht
-  · exact small_side hm.ne' hn.ne' eq ht free mn nm supp
-  · exact two_big hn.ne' hm.ne' eq.symm ht free nm mn supp.symm
-
 theorem centred_valuation {n p : ℕ} (hn : n ≠ 0) (hp : p.Prime) :
     4 * ((a n).factorization p : ℤ) =
       (n.divisors.card : ℤ) * (n.divisors.card + 1) * (n.factorization p : ℤ) -
@@ -1987,6 +1615,760 @@ theorem avoids_profiles {m n : ℕ} (eq : a m = a n) :
   simp only [List.mem_cons,List.not_mem_nil,or_false] at profile
   rcases profile with h|h|h|h|h <;> rw [h] <;> dsimp only [passes, table, weight] <;> decide +kernel
 
+/- A fifth-power-free positive input is uniquely determined by its output.
+Sort the growing and shrinking prime exponents separately. Joint valuation
+bounds reduce the exponent lists to three finite cases, which the common-
+cofactor ratio theorem separates for every choice of distinct primes. -/
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 18000000 in
+theorem fifth_power_free_input {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
+    (cap : ∀ p, p.Prime → m.factorization p ≤ 4) (eq : a m=a n) : m=n := by
+  let weight (ps : List ℕ) (x : ℕ) := (ps.map (fun p => x.factorization p)).sum
+
+  let box (as : List ℕ) (f : ℕ → ℕ) : ℕ :=
+    as.foldr (fun (a : ℕ) (next : (ℕ → ℕ) → ℕ) g =>
+      ∑ i ∈ range (a+1), next (fun j => g (i+j))) (fun g => g 0) f
+
+  have weight_mul {p c : ℕ} (hp : p.Prime) (hc : c ≠ 0) (ps : List ℕ) (out : p ∉ ps) (i : ℕ) :
+      weight ps (p^i*c) = weight ps c := by
+    unfold weight
+    congr 1
+    apply List.map_congr_left
+    intro q hq
+    have ne : q ≠ p := fun he => out (he ▸ hq)
+    simp [Nat.factorization_mul (pow_ne_zero i hp.ne_zero) hc, hp.factorization_pow, ne]
+
+  have profile {n : ℕ} (hn : n ≠ 0) (ps : List ℕ) (nd : ps.Nodup) (pr : ∀ p ∈ ps, p.Prime) :
+      ∃ r : ℕ, 0 < r ∧ ∀ f : ℕ → ℕ, (∑ d ∈ n.divisors, f (weight ps d)) =
+        r * box (ps.map (fun p => n.factorization p)) f := by
+    induction ps generalizing n with
+    | nil =>
+      refine ⟨n.divisors.card,divisor_count_pos hn,?_⟩
+      simp [weight,box]
+    | cons p ps ih =>
+      have hp := pr p (by simp)
+      let c := ordCompl[p] n
+      let A := n.factorization p
+      have eq : p^A*c=n := Nat.ordProj_mul_ordCompl_eq_self n p
+      have pc := Nat.not_dvd_ordCompl hp hn
+      have nc := (Nat.ordCompl_pos p hn).ne'
+      obtain ⟨r,hr,he⟩ := ih nc nd.of_cons (fun q hq => pr q (by simp [hq]))
+      have coeff : ps.map (fun q => c.factorization q) = ps.map (fun q => n.factorization q) := by
+        apply List.map_congr_left
+        intro q hq
+        have ne : q ≠ p := fun h => nd.notMem (h ▸ hq)
+        simp [c,Nat.factorization_ordCompl,ne]
+      refine ⟨r,hr,fun f => ?_⟩
+      conv_lhs => rw [←eq]
+      rw [grid_sum hp pc]
+      rw [sum_comm]
+      simp only [List.map_cons,box,List.foldr_cons,mul_sum]
+      refine sum_congr rfl fun i _ => ?_
+      calc
+        _ = ∑ d ∈ c.divisors, f (i + weight ps d) := by
+          refine sum_congr rfl fun d hd => ?_
+          change f ((p^i*d).factorization p + weight ps (p^i*d)) = _
+          rw [row_exp hp (Nat.pos_of_mem_divisors hd).ne' (row_not_dvd pc hd),
+            weight_mul hp (Nat.pos_of_mem_divisors hd).ne' ps nd.notMem]
+        _ = _ := by rw [←coeff]; exact he (fun j => f (i+j))
+
+  have prefix_formula (ps : List ℕ) (n : ℕ) :
+      weight ps (a n) =
+        ∑ d ∈ n.divisors, ∑ e ∈ n.divisors, if d ≤ e then weight ps d else 0 := by
+    induction ps with
+    | nil => simp [weight]
+    | cons p ps ih =>
+      change (a n).factorization p + weight ps (a n) = _
+      rw [prefix_weight, ih, ←sum_add_distrib]
+      refine sum_congr rfl fun d _ => ?_
+      rw [←sum_add_distrib]
+      refine sum_congr rfl fun e _ => ?_
+      split <;> simp [*,weight]
+
+  have upper_list {n : ℕ} (hn : n ≠ 0) (ps : List ℕ) (pr : ∀ p ∈ ps, p.Prime) :
+      4*weight ps (a n) ≤ weight ps n*(n.divisors.card*(n.divisors.card+1)) := by
+    induction ps with
+    | nil => simp [weight]
+    | cons p ps ih =>
+      have h := ih (fun q hq => pr q (by simp [hq]))
+      have b := (bands hn (pr p (by simp))).1
+      change 4*((a n).factorization p+weight ps (a n)) ≤ (n.factorization p+weight ps n)*_
+      nlinarith only [b,h]
+
+  have collision_bound {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (eq : a m = a n)
+      (ps : List ℕ) (nd : ps.Nodup) (pr : ∀ p ∈ ps, p.Prime) :
+      let as := ps.map (fun p => n.factorization p)
+      ∃ R : ℕ, 0<R ∧ n.divisors.card = R * box as (fun _ => 1) ∧
+        2*(R^2*box as (fun i => box as (min i)) + R*box as id) ≤
+          weight ps m*(m.divisors.card*(m.divisors.card+1)) := by
+    dsimp only
+    obtain ⟨R,hR,h⟩ := profile hn ps nd pr
+    refine ⟨R,hR,by simpa using h (fun _ => 1),?_⟩
+    have h1 := pair_identity n.divisors (weight ps)
+    rw [←prefix_formula] at h1
+    have v (d e : ℕ) : min (weight ps d) (weight ps e) ≤ weight ps (min d e) := by
+      rcases le_total d e with hh|hh
+      · rw [min_eq_left hh]; exact min_le_left _ _
+      · rw [min_eq_right hh]; exact min_le_right _ _
+    have h2 := sum_le_sum (s:=n.divisors) fun d _ => sum_le_sum (s:=n.divisors) fun e _ => v d e
+    have inner (d : ℕ) := h (min (weight ps d))
+    simp_rw [inner,←mul_sum] at h2
+    have outer := h (fun i => box (ps.map fun p => n.factorization p) (min i))
+    rw [outer] at h2
+    have diag := h id
+    change (∑ d ∈ n.divisors, weight ps d) = _ at diag
+    rw [diag] at h1
+    have u := upper_list hm ps pr
+    rw [eq] at u
+    nlinarith only [u,h1,h2]
+
+  let volume (ps : List ℕ) (x : ℕ) := (ps.map (fun p => x.factorization p + 1)).prod
+
+  have project_count {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (ps : List ℕ)
+      (nd : ps.Nodup) (pr : ∀ p ∈ ps, p.Prime)
+      (rest : ∀ k, k ∉ ps → n.factorization k ≤ m.factorization k) :
+      n.divisors.card * volume ps m ≤ m.divisors.card * volume ps n := by
+    induction ps generalizing m n with
+    | nil =>
+      have hd : n ∣ m := (Nat.factorization_le_iff_dvd hn hm).mp fun k => rest k (by simp)
+      simpa [volume] using card_le_card (Nat.divisors_subset_of_dvd hm hd)
+    | cons p ps ih =>
+      have hp := pr p (by simp)
+      have aux (x : ℕ) (hx : x ≠ 0) : x.divisors.card =
+          (ordCompl[p] x).divisors.card*(x.factorization p+1) := by
+        have h := row_card hp (Nat.not_dvd_ordCompl hp hx) (x.factorization p)
+        rwa [Nat.ordProj_mul_ordCompl_eq_self] at h
+      have as (x : ℕ) : volume ps (ordCompl[p] x) = volume ps x := by
+        unfold volume
+        congr 1
+        apply List.map_congr_left
+        intro k hk
+        have ne : k ≠ p := fun h => nd.notMem (h ▸ hk)
+        simp [Nat.factorization_ordCompl,ne]
+      have inc (k : ℕ) (hk : k ∉ ps) :
+          (ordCompl[p] n).factorization k ≤ (ordCompl[p] m).factorization k := by
+        by_cases e : k=p
+        · simp [Nat.factorization_ordCompl,e]
+        · simpa [Nat.factorization_ordCompl,e] using rest k (by simp [e,hk])
+      have h := ih (Nat.ordCompl_pos p hm).ne' (Nat.ordCompl_pos p hn).ne' nd.of_cons
+        (fun q hq => pr q (by simp [hq])) inc
+      rw [as,as] at h
+      rw [aux n hn,aux m hm]
+      change _ * ((m.factorization p+1)*volume ps m) ≤ _ * ((n.factorization p+1)*volume ps n)
+      nlinarith only [Nat.mul_le_mul_right ((n.factorization p+1)*(m.factorization p+1)) h]
+
+  have box_nil (f : ℕ → ℕ) : box [] f = f 0 := rfl
+  have box_cons (a : ℕ) (l : List ℕ) (f : ℕ → ℕ) :
+      box (a::l) f = ∑ i ∈ range (a+1), box l (fun j => f (i+j)) := rfl
+  let number (xs : List (ℕ × ℕ × ℕ)) (e : ℕ × ℕ × ℕ → ℕ) := (xs.map (fun t => t.1 ^ e t)).prod
+  let shape (q : ℕ) (t : ℕ × ℕ × ℕ) := (t.2.1,t.2.2,decide (t.1=q))
+  let size (l : List ℕ) := (l.map (·+1)).prod
+
+  let tick (t x : ℕ) := if t<x then 1 else 0
+
+  let tailCount (l : List ℕ) (t : ℕ) := box l (tick t)
+
+  let moment (l : List ℕ) := ∑ t ∈ range l.sum, (tailCount l t)^2
+
+  have box_add (l : List ℕ) (f g : ℕ → ℕ) :
+      box l (fun i => f i + g i) = box l f + box l g := by
+    induction l generalizing f g with
+    | nil => rfl
+    | cons a l ih => simp only [box_nil,box_cons,ih,sum_add_distrib]
+
+  have box_mul (l : List ℕ) (k : ℕ) (f : ℕ → ℕ) :
+      box l (fun i => k*f i) = k*box l f := by
+    induction l generalizing f with
+    | nil => rfl
+    | cons a l ih => simp only [box_nil,box_cons,ih,mul_sum]
+
+  have box_const (l : List ℕ) (k : ℕ) : box l (fun _ => k) = k*size l := by
+    induction l with
+    | nil => simp [box_nil,size]
+    | cons a l ih => simp [box_nil,box_cons,ih,size,mul_left_comm]
+
+  have box_ext (l : List ℕ) (f g : ℕ → ℕ) (h : ∀ x, x ≤ l.sum → f x = g x) :
+      box l f = box l g := by
+    induction l generalizing f g with
+    | nil => exact h 0 (by simp)
+    | cons a l ih =>
+      refine sum_congr rfl fun i hi => ih _ _ (fun x hx => h _ ?_)
+      simp only [List.sum_cons]
+      exact Nat.add_le_add (by simpa using hi) hx
+
+  have box_sum (l : List ℕ) (k : ℕ) (f : ℕ → ℕ → ℕ) :
+      box l (fun x => ∑ j ∈ range k, f j x) = ∑ j ∈ range k, box l (f j) := by
+    induction k with
+    | zero => simp [box_const]
+    | succ k ih => simp only [sum_range_succ,box_add,ih]
+
+  have ticks (s x y : ℕ) (hx : x ≤ s) (hy : y ≤ s) :
+      min x y = ∑ j ∈ range s, tick j x * tick j y := by
+    have h (j : ℕ) : tick j x * tick j y = if j < min x y then 1 else 0 := by
+      simp only [tick,lt_min_iff]
+      split_ifs <;> omega
+    simp only [h,← sum_filter]
+    have e : (range s).filter (fun j => j < min x y) = range (min x y) := by
+      ext j; simp only [mem_filter,mem_range]; omega
+    rw [e]
+    simp
+
+  have moment_eq (l : List ℕ) : box l (fun x => box l (min x)) = moment l := by
+    calc
+      _ = box l (fun x => ∑ t ∈ range l.sum, tick t x * tailCount l t) := by
+        apply box_ext
+        intro x hx
+        calc
+          _ = box l (fun y => ∑ t ∈ range l.sum, tick t x * tick t y) :=
+            box_ext _ _ _ (fun y hy => ticks _ _ _ hx hy)
+          _ = _ := by rw [box_sum]; simp only [box_mul,tailCount]
+      _ = _ := by
+        rw [box_sum]
+        refine sum_congr rfl fun t ht => ?_
+        simp_rw [mul_comm (tick t _),box_mul]
+        simp [pow_two,tailCount]
+
+  have twice_diag (l : List ℕ) : 2*box l id = l.sum*size l := by
+    induction l with
+    | nil => simp [box_nil,size]
+    | cons a l ih =>
+      change 2*(∑ i ∈ range (a+1), box l (fun j => i+j)) = _
+      have step (i : ℕ) : box l (fun j => i+j) = i*size l + box l id := by
+        exact (box_add l (fun _ => i) id).trans (by rw [box_const])
+      simp only [step,sum_add_distrib,← sum_mul,sum_const,nsmul_eq_mul,List.sum_cons,
+        size,List.map_cons,List.prod_cons,card_range]
+      have h := row_triangle a
+      change 2 * box l id = l.sum * (l.map (·+1)).prod at ih
+      nlinarith only [congrArg (fun t => t*(l.map (·+1)).prod) h,
+        congrArg (fun t => (a+1)*t) ih]
+
+  let excludes (l : List (ℕ × ℕ)) (A B : ℕ) : Bool :=
+    let as := l.map Prod.fst
+    let bs := l.map Prod.snd
+    let k := size bs
+    decide (as.sum * k^2 * A^2 ≤ 2 * moment bs * B^2 ∧ as.sum*A < bs.sum*B)
+
+  have necessary {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (eq : a m = a n)
+      (ps : List ℕ) (nd : ps.Nodup) (pr : ∀ p ∈ ps, p.Prime) {A B : ℕ}
+      (hB : 0<B) (order : B*m.divisors.card ≤ A*n.divisors.card) :
+      excludes (ps.map fun p => (m.factorization p,n.factorization p)) A B = false := by
+    let as := ps.map (fun p => m.factorization p)
+    let bs := ps.map (fun p => n.factorization p)
+    obtain ⟨r,hr,card,ineq⟩ := collision_bound hm hn eq ps nd pr
+    change n.divisors.card = r*box bs (fun _ => 1) at card
+    rw [box_const,one_mul] at card
+    change 2*(r^2*box bs (fun x => box bs (min x))+r*box bs id) ≤
+      as.sum*(m.divisors.card*(m.divisors.card+1)) at ineq
+    rw [moment_eq] at ineq
+    have diag := twice_diag bs
+    have positive := divisor_count_pos hm
+    simp only [excludes,List.map_map,Function.comp_def,decide_eq_false_iff_not]
+    have hb : (ps.map (fun p => (m.factorization p,n.factorization p))).map Prod.snd = bs := by
+      simp [bs,List.map_map,Function.comp_def]
+    rw [hb]
+    change ¬(as.sum*(size bs)^2*A^2 ≤ 2*moment bs*B^2 ∧ as.sum*A < bs.sum*B)
+    rintro ⟨quad,lin⟩
+    have ord : B*m.divisors.card ≤ A*(r*size bs) := by rwa [←card]
+    have big : as.sum*m.divisors.card^2 ≤ 2*r^2*moment bs := by
+      apply Nat.le_of_mul_le_mul_right (c:=B^2)
+      · calc
+          _ ≤ as.sum*(size bs)^2*A^2*r^2 := by
+            nlinarith only [Nat.mul_le_mul_left as.sum (Nat.pow_le_pow_left ord 2)]
+          _ ≤ 2*moment bs*B^2*r^2 := Nat.mul_le_mul_right _ quad
+          _ = _ := by ring
+      · positivity
+    have little : as.sum*m.divisors.card < bs.sum*(r*size bs) := by
+      apply Nat.lt_of_mul_lt_mul_left (a:=A)
+      calc
+        _ = (as.sum*A)*m.divisors.card := by ring
+        _ < (bs.sum*B)*m.divisors.card := Nat.mul_lt_mul_of_pos_right lin positive
+        _ ≤ _ := by nlinarith only [Nat.mul_le_mul_left bs.sum ord]
+    nlinarith only [ineq,big,little,congrArg (fun t => r*t) diag]
+
+  have tail_zero (l : List ℕ) (t : ℕ) (ht : l.sum ≤ t) : tailCount l t = 0 := by
+    calc
+      _ = box l (fun _ => 0) := box_ext _ _ _ (fun x hx => if_neg (by omega))
+      _ = 0 := by simp [box_const]
+
+  let tails (xs : List ℕ) : List ℕ :=
+    xs.rec [] (fun b l prior => (List.range (b+l.sum)).map (fun t =>
+      ∑ j ∈ range (b+1), if t<j then size l else (prior : List ℕ)[t-j]?.getD 0))
+
+  have tails_correct (l : List ℕ) (t : ℕ) : (tails l)[t]?.getD 0 = tailCount l t := by
+    induction l generalizing t with
+    | nil => simp [tails,tailCount,box_nil,tick]
+    | cons b l ih =>
+      by_cases inside : t < b+l.sum
+      · have get : (List.range (b+l.sum))[t]? = some t := by
+          rw [List.getElem?_eq_getElem (by simpa using inside),List.getElem_range]
+        simp only [tails,List.getElem?_map,get,Option.map_some,Option.getD_some]
+        change _ = ∑ j ∈ range (b+1), box l (fun x => tick t (j+x))
+        apply sum_congr rfl
+        intro j hj
+        by_cases h : t<j
+        · rw [if_pos h]
+          have e := box_ext l (fun x => tick t (j+x)) (fun _ => 1)
+            (fun x hx => if_pos (by omega))
+          rw [e,box_const,one_mul]
+        · rw [if_neg h, ih]
+          apply box_ext
+          intro x hx
+          simp only [tick]
+          split_ifs <;> omega
+      · rw [tail_zero _ _ (by simpa using Nat.le_of_not_gt inside)]
+        simp [tails,inside]
+
+  let fastMoment (l : List ℕ) := let v := tails l
+    ∑ t ∈ range l.sum, (v[t]?.getD 0)^2
+
+  have fastMoment_eq (l : List ℕ) : fastMoment l = moment l := by
+    simp [fastMoment,moment,tails_correct]
+
+  let code (a : (ℕ × ℕ)) := 10*a.1 + a.2
+
+  let sorted (l : List (ℕ × ℕ)) := l.Pairwise (fun a b => code a ≤ code b)
+
+  let words (alphabet : List (ℕ × ℕ)) (n : ℕ) : List (List (ℕ × ℕ)) :=
+    n.rec [[]] (fun _ prior => [] :: alphabet.flatMap (fun a =>
+      ((prior : List (List (ℕ × ℕ))).filter (fun l =>
+        l.all (fun b => decide (code a ≤ code b)))).map (a :: ·)))
+
+  have words_cover {alphabet l : List (ℕ × ℕ)} (k : ℕ) (mem : ∀ t ∈ l, t ∈ alphabet)
+      (ord : sorted l) (len : l.length ≤ k) : l ∈ words alphabet k := by
+    induction k generalizing l with
+    | zero => obtain rfl : l=[] := List.length_eq_zero_iff.mp (by omega); simp [words]
+    | succ k ih =>
+      cases l with
+      | nil => simp [words]
+      | cons a l =>
+        have pair := List.pairwise_cons.mp ord
+        apply List.mem_cons_of_mem
+        apply List.mem_flatMap.mpr
+        refine ⟨a,mem a (by simp),List.mem_map.mpr ⟨l, List.mem_filter.mpr ⟨?_,?_⟩,rfl⟩⟩
+        · exact ih (fun t h => mem t (by simp [h])) pair.2 (by simpa using len)
+        · simpa using pair.1
+
+  let gainSmall : List (ℕ × ℕ) := [(2,3),(3,4),(4,5),(4,6)]
+
+  let gainBig : List (ℕ × ℕ) := [(2,3),(3,4)]
+
+  let lossSmall : List (ℕ × ℕ) := [(2,1),(3,1),(3,2),(4,1),(4,2),(4,3)]
+
+  let lossBig : List (ℕ × ℕ) := [(2,1),(3,2),(4,2),(4,3),(5,3),(6,3),(7,3),
+    (5,4),(6,4),(7,4),(8,4),(9,4)]
+
+  let check (l : List (ℕ × ℕ)) (A B : ℕ) : Bool :=
+    let as := l.map Prod.fst
+    let bs := l.map Prod.snd
+    decide (as.sum * (size bs)^2 * A^2 ≤ 2 * fastMoment bs * B^2 ∧ as.sum*A < bs.sum*B)
+
+  have check_eq (l : List (ℕ × ℕ)) (A B : ℕ) : check l A B = excludes l A B := by
+    simp [check,excludes,fastMoment_eq]
+
+  let volumeA (l : List (ℕ × ℕ)) := size (l.map Prod.fst)
+
+  let volumeB (l : List (ℕ × ℕ)) := size (l.map Prod.snd)
+
+  let residuals : List (List (ℕ × ℕ)) :=
+    [[(2,3),(3,4),(3,2),(4,3)],[(2,3),(4,5),(4,3),(4,3)],[(3,4),(3,4),(4,3),(4,3)]]
+
+  let test (g l : List (ℕ × ℕ)) : Bool :=
+    let xs := g++l
+    let A := volumeA xs
+    let B := volumeB xs
+    xs.length < 3 || B<A || 3*A^2 ≤ 2*B^2 || check g A B ||
+      check (l.map Prod.swap) B A || residuals.contains xs
+
+  have gains_small : ((words gainSmall 4).all fun g => g.length < 4 || check g 1 1) = true := by
+    dsimp only [words,code,gainSmall,gainBig,lossSmall,lossBig,test,check,
+      volumeA,volumeB,size,fastMoment,tails,residuals]; decide +kernel
+
+  have gains_big : ((words gainBig 3).all fun g => g.length < 3 || check g 1 1) = true := by
+    dsimp only [words,code,gainSmall,gainBig,lossSmall,lossBig,test,check,
+      volumeA,volumeB,size,fastMoment,tails,residuals]; decide +kernel
+
+  have small : ((words gainSmall 3).all fun g => (words lossSmall 4).all (test g)) = true := by
+    dsimp only [words,code,gainSmall,gainBig,lossSmall,lossBig,test,check,
+      volumeA,volumeB,size,fastMoment,tails,residuals]; decide +kernel
+
+  have big : ((words gainBig 2).all fun g => (words lossBig 3).all (test g)) = true := by
+    dsimp only [words,code,gainSmall,gainBig,lossSmall,lossBig,test,check,
+      volumeA,volumeB,size,fastMoment,tails,residuals]; decide +kernel
+
+  have losses_small : ((words gainSmall 3).all fun g => (words lossSmall 5).all fun l =>
+      l.length < 5 || volumeB (g++l) < volumeA (g++l)) = true := by
+    dsimp only [words,code,gainSmall,gainBig,lossSmall,lossBig,test,check,
+      volumeA,volumeB,size,fastMoment,tails,residuals]; decide +kernel
+
+  have losses_big : ((words gainBig 2).all fun g => (words lossBig 4).all fun l =>
+      l.length < 4 || volumeB (g++l) < volumeA (g++l)) = true := by
+    dsimp only [words,code,gainSmall,gainBig,lossSmall,lossBig,test,check,
+      volumeA,volumeB,size,fastMoment,tails,residuals]; decide +kernel
+
+  let sig (m n p : ℕ) : (ℕ × ℕ) := (m.factorization p,n.factorization p)
+
+  have partitions (m n : ℕ) (supp : m.primeFactors=n.primeFactors) :
+      ∃ g l : List ℕ, (g++l).Nodup ∧ sorted (g.map (sig m n)) ∧ sorted (l.map (sig m n)) ∧
+        (∀ p, p ∈ g ↔ m.factorization p < n.factorization p) ∧
+        (∀ p, p ∈ l ↔ n.factorization p < m.factorization p) := by
+    classical
+    let cmp := fun p q => decide (code (sig m n p) ≤ code (sig m n q))
+    have ord (ps : List ℕ) : sorted ((ps.mergeSort cmp).map (sig m n)) := by
+      apply List.pairwise_map.mpr
+      have h := List.pairwise_mergeSort (le:=cmp) (fun a b c h₁ h₂ => by
+        simpa [cmp] using le_trans (of_decide_eq_true h₁) (of_decide_eq_true h₂))
+        (fun a b => by simpa [cmp] using le_total (code (sig m n a)) (code (sig m n b))) ps
+      exact h.imp fun hh => of_decide_eq_true hh
+    let inc := m.primeFactors.toList.filter (fun p => decide (m.factorization p < n.factorization p))
+    let dec := m.primeFactors.toList.filter (fun p => decide (n.factorization p < m.factorization p))
+    have gi (p) : p ∈ inc.mergeSort cmp ↔ m.factorization p < n.factorization p := by
+      rw [(List.mergeSort_perm inc cmp).mem_iff]
+      simp only [inc,List.mem_filter,Finset.mem_toList,decide_eq_true_eq, and_iff_right_iff_imp]
+      intro h
+      rw [supp,← Nat.support_factorization,Finsupp.mem_support_iff]; omega
+    have lo (p) : p ∈ dec.mergeSort cmp ↔ n.factorization p < m.factorization p := by
+      rw [(List.mergeSort_perm dec cmp).mem_iff]
+      simp only [dec,List.mem_filter,Finset.mem_toList,decide_eq_true_eq,and_iff_right_iff_imp]
+      intro h
+      rw [← Nat.support_factorization,Finsupp.mem_support_iff]; omega
+    refine ⟨_,_, List.nodup_append.mpr ⟨(List.mergeSort_perm inc cmp).nodup_iff.mpr
+      (m.primeFactors.nodup_toList.filter _), (List.mergeSort_perm dec cmp).nodup_iff.mpr
+        (m.primeFactors.nodup_toList.filter _), ?_⟩,ord inc,ord dec,gi,lo⟩
+    intro a ha b hb e
+    subst b
+    exact (gi a |>.mp ha).asymm ((lo a).mp hb)
+
+  have reverse_band {m n p : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (hp : p.Prime)
+      (band : 2*n.divisors.card^2 < 3*m.divisors.card^2) (eq : a m = a n) :
+      4*m.factorization p < 9*n.factorization p+2 := by
+    let x := m.factorization p
+    let y := n.factorization p
+    let A := m.divisors.card
+    let B := n.divisors.card
+    have M := (bands hm hp).2
+    have N := (bands hn hp).1
+    rw [←eq] at N
+    have total : x*(2*x+1)*A^2+3*(x+1)*x*A ≤ 3*(x+1)*(y*(B*(B+1))) := by
+      change x*(2*x+1)*A^2+3*(x+1)*x*A ≤ 12*(x+1)*(a m).factorization p at M
+      change 4*(a m).factorization p ≤ y*(B*(B+1)) at N
+      nlinarith only [M,Nat.mul_le_mul_left (3*(x+1)) N]
+    change 2*B^2 < 3*A^2 at band
+    change 4*x < 9*y+2
+    by_contra! h
+    have coeff : 9*(x+1)*y < 2*x*(2*x+1) := by
+      nlinarith only [Nat.mul_le_mul_right (x+1) h]
+    have ratio : 2*B ≤ 3*A := by
+      by_contra! bigger
+      nlinarith only [Nat.pow_lt_pow_left bigger (by decide : 2 ≠ 0),band]
+    have lo : 3*y ≤ 2*x := by omega
+    have Apos : 0 < A^2 := pow_pos (divisor_count_pos hm) _
+    have q := Nat.mul_lt_mul_of_pos_right coeff Apos
+    have trans := Nat.mul_le_mul_left (3*(x+1)*y) band.le
+    have lin := Nat.mul_le_mul_left (3*(x+1)*y) ratio
+    have aux := Nat.mul_le_mul_right (3*(x+1)*A) lo
+    change x*(2*x+1)*A^2+3*(x+1)*x*A ≤ 3*(x+1)*(y*(B*(B+1))) at total
+    nlinarith only [total,q,trans,lin,aux]
+
+  have word_gains {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (eq : a m=a n)
+      (ht : m.divisors.card ≤ n.divisors.card) (g : List ℕ) (nd : g.Nodup)
+      (pr : ∀ p ∈ g, p.Prime) (srt : sorted (g.map (sig m n))) (alphabet : List (ℕ × ℕ)) (k : ℕ)
+      (allowed : ∀ p ∈ g, sig m n p ∈ alphabet)
+      (checked : ((words alphabet (k+1)).all (fun z => z.length < k+1 || check z 1 1)) = true) :
+      (g.map (sig m n)) ∈ words alphabet k := by
+    apply words_cover _ (by simpa using allowed) srt
+    simp only [List.length_map]
+    by_contra! many
+    let ps := g.take (k+1)
+    have full : ps.length=k+1 := by simp [ps,List.length_take,Nat.min_eq_left many]
+    have member : ps.map (sig m n) ∈ words alphabet (k+1) := by
+      apply words_cover (alphabet:=alphabet) (l:=ps.map (sig m n)) (k+1) (by simpa using (fun p (h : p ∈ ps) => allowed p (List.mem_of_mem_take h)))
+      · unfold sorted at srt ⊢
+        simpa only [ps,List.map_take] using srt.take (i:=k+1)
+      · simp [full]
+    have test := List.all_eq_true.mp checked _ member
+    have no := necessary hm hn eq ps (nd.take) (fun p hp => pr p (List.mem_of_mem_take hp))
+      (by decide : 0 < 1) (by simpa using ht : 1*m.divisors.card ≤ 1*n.divisors.card)
+    change excludes (ps.map (sig m n)) 1 1 = false at no
+    simpa [full,check_eq,no] using test
+
+  have word_losses {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (ht : m.divisors.card ≤ n.divisors.card)
+      (g l : List ℕ) (nd : (g++l).Nodup) (pr : ∀ p ∈ g++l, p.Prime)
+      (outside : ∀ p, p ∉ g → n.factorization p ≤ m.factorization p)
+      (srt : sorted (l.map (sig m n))) (G L : List (ℕ × ℕ)) (k t : ℕ) (gw : g.map (sig m n) ∈ words G k)
+      (allowed : ∀ p ∈ l, sig m n p ∈ L)
+      (checked : ((words G k).all fun a => (words L (t+1)).all fun b =>
+        b.length < t+1 || volumeB (a++b) < volumeA (a++b)) = true) :
+      l.map (sig m n) ∈ words L t := by
+    apply words_cover _ (by simpa using allowed) srt
+    simp only [List.length_map]
+    by_contra! many
+    let ls := l.take (t+1)
+    have full : ls.length=t+1 := by simp [ls,List.length_take,Nat.min_eq_left many]
+    have member : ls.map (sig m n) ∈ words L (t+1) := by
+      apply words_cover (alphabet:=L) (l:=ls.map (sig m n)) (t+1) (by simpa using (fun p (h : p ∈ ls) => allowed p (List.mem_of_mem_take h)))
+      · unfold sorted at srt ⊢
+        simpa only [ls,List.map_take] using srt.take (i:=t+1)
+      · simp [full]
+    have bad := List.all_eq_true.mp (List.all_eq_true.mp checked _ gw) _ member
+    simp only [List.length_map,full,lt_self_iff_false,decide_false,Bool.false_or,decide_eq_true_eq] at bad
+    have sub : (g++ls).Sublist (g++l) := (List.take_sublist _ _).append_left g
+    have ratio := project_count hm hn (g++ls) (sub.nodup nd) (fun _ h => pr _ (sub.subset h))
+      (fun p h => outside p (fun h' => h (List.mem_append_left _ h')))
+    have base := Nat.mul_le_mul_right (volume (g++ls) m) ht
+    have le := Nat.le_of_mul_le_mul_left (base.trans ratio) (divisor_count_pos hm)
+    apply Nat.not_lt_of_ge le
+    simpa only [volumeB,volumeA,size,volume,List.map_append,List.map_map,Function.comp_def,sig] using bad
+
+  let base (ps : List ℕ) (x : ℕ) := (ps.map (fun p => p^x.factorization p)).prod
+
+  have peel (ps : List ℕ) (nd : ps.Nodup) (pr : ∀ p ∈ ps, p.Prime) {x : ℕ} (hx : x ≠ 0) :
+      ∃ c, c ≠ 0 ∧ x=c*base ps x ∧
+        ∀ k, c.factorization k = if k ∈ ps then 0 else x.factorization k := by
+    clear * - ps nd pr x hx base
+    induction ps generalizing x with
+    | nil => exact ⟨x,hx,by simp [base],by simp⟩
+    | cons p ps ih =>
+      let y := ordCompl[p] x
+      have hp := pr p (by simp)
+      obtain ⟨c,hc,cy,val⟩ := ih nd.of_cons (fun q h => pr q (by simp [h])) (Nat.ordCompl_pos p hx).ne'
+      change y = c * base ps y at cy
+      have bases : base ps y = base ps x := by
+        unfold base
+        congr 1
+        apply List.map_congr_left
+        intro q h
+        have ne : q ≠ p := fun e => nd.notMem (e ▸ h)
+        simp [y,Nat.factorization_ordCompl,ne]
+      refine ⟨c,hc,?_,?_⟩
+      · have reconstruct : p^x.factorization p*y=x := Nat.ordProj_mul_ordCompl_eq_self x p
+        rw [cy,bases] at reconstruct
+        change x=c*(p^x.factorization p*base ps x)
+        calc x = _ := reconstruct.symm
+             _ = _ := by ring
+      · intro k
+        rw [val]
+        by_cases h : k ∈ ps
+        · simp [h]
+        · by_cases e : k=p <;> simp [y,Nat.factorization_ordCompl,h,e]
+
+  have base_coprime {c x : ℕ} (ps : List ℕ) (pr : ∀ p ∈ ps, p.Prime)
+      (out : ∀ p ∈ ps, ¬p ∣ c) : c.Coprime (base ps x) := by
+    induction ps with
+    | nil => simp [base]
+    | cons p ps ih =>
+      apply Nat.Coprime.mul_right
+      · exact ((pr p (by simp)).coprime_iff_not_dvd.mpr (out p (by simp))).symm.pow_right _
+      · exact ih (fun q h => pr q (by simp [h])) (fun q h => out q (by simp [h]))
+
+  let flagged (s : List (ℕ × ℕ)) : List (ℕ × ℕ × Bool) :=
+    match s with
+    | [] => []
+    | a::l => (a.1,a.2,true)::l.map (fun b => (b.1,b.2,false))
+
+  have dispatch {m n c : ℕ} (hc : c ≠ 0) (ps : List ℕ) (nd : ps.Nodup)
+      (pr : ∀ p ∈ ps, p.Prime) (pc : ∀ p ∈ ps, ¬p ∣ c)
+      (cm : c.Coprime (base ps m)) (cn : c.Coprime (base ps n))
+      (em : m=c*base ps m) (en : n=c*base ps n) (eq : a m=a n)
+      (res : ps.map (sig m n) ∈ residuals) : False := by
+    clear * - hc ps nd pr pc cm cn em en eq res shape number sig residuals flagged base
+    cases ps with
+    | nil => simp [residuals] at res
+    | cons p ps =>
+      let axes := (p::ps).map (fun q => (q,sig m n q))
+      have labels : axes.map (shape p) = flagged ((p::ps).map (sig m n)) := by
+        simp only [axes,List.map_cons,List.map_map,flagged,shape,decide_true]
+        congr 1
+        apply List.map_congr_left
+        intro q hq
+        have h : q ≠ p := fun e => nd.notMem (e ▸ hq)
+        simp [shape,h]
+      have A : number axes (fun t => t.2.1)=base (p::ps) m := by
+        simp [number,axes,base,List.map_map,Function.comp_def,sig]
+      have B : number axes (fun t => t.2.2)=base (p::ps) n := by
+        simp [number,axes,base,List.map_map,Function.comp_def,sig]
+      have copM : c.Coprime (number axes (fun t => t.2.1)) := by rwa [A]
+      have copN : c.Coprime (number axes (fun t => t.2.2)) := by rwa [B]
+      have mform := em.trans (congrArg (c * ·) A.symm)
+      have nform := en.trans (congrArg (c * ·) B.symm)
+      apply avoids_profiles eq c p axes (by simpa [axes] using pr)
+        (by simpa [axes,List.map_map,Function.comp_def] using nd)
+        (pr p (by simp)) hc (pc p (by simp)) copM copN _ mform nform
+      change axes.map (shape p) ∈ _
+      rw [labels]
+      simp only [residuals,List.mem_cons,List.not_mem_nil,or_false] at res
+      rcases res with h|h|h <;> rw [h] <;> dsimp only [flagged] <;> decide
+
+  have base_count (ps : List ℕ) (nd : ps.Nodup) (pr : ∀ p ∈ ps, p.Prime) (x : ℕ) :
+      (base ps x).divisors.card = volume ps x := by
+    clear * - ps nd pr x base volume base_coprime
+    induction ps with
+    | nil => simp [base,volume]
+    | cons p ps ih =>
+      have hp := pr p (by simp)
+      have tail (q) (h : q ∈ ps) := pr q (by simp [h])
+      have co := base_coprime (x:=x) ps tail (c:=p) (fun q h d =>
+        nd.notMem (((Nat.prime_dvd_prime_iff_eq (tail q h) hp).mp d) ▸ h))
+      change (p^x.factorization p*base ps x).divisors.card =
+        (x.factorization p+1)*volume ps x
+      rw [row_card hp (hp.coprime_iff_not_dvd.mp co), ih nd.of_cons tail, mul_comm]
+
+  have normalized {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (ps : List ℕ) (nd : ps.Nodup)
+      (pr : ∀ p ∈ ps, p.Prime) (same : ∀ p, p ∉ ps → m.factorization p=n.factorization p) :
+      ∃ c, c ≠ 0 ∧ (∀ p ∈ ps, ¬p ∣ c) ∧ c.Coprime (base ps m) ∧ c.Coprime (base ps n) ∧
+        m=c*base ps m ∧ n=c*base ps n ∧ m.divisors.card=c.divisors.card*volume ps m ∧
+        n.divisors.card=c.divisors.card*volume ps n := by
+    clear * - hm hn ps nd pr same peel base_coprime base_count volume base
+    obtain ⟨c,hc,em,v⟩ := peel ps nd pr hm
+    obtain ⟨d,hd,en,w⟩ := peel ps nd pr hn
+    have cd : c=d := Nat.eq_of_factorization_eq hc hd fun k => by
+      rw [v,w]; split_ifs with h <;> first | rfl | exact same k h
+    subst d
+    have out (p) (h : p ∈ ps) : ¬p ∣ c := by
+      intro d
+      have mem := Nat.mem_primeFactors.mpr ⟨pr p h,d,hc⟩
+      rw [← Nat.support_factorization,Finsupp.mem_support_iff,v,if_pos h] at mem
+      exact mem rfl
+    have cm := base_coprime (x:=m) ps pr out
+    have cn := base_coprime (x:=n) ps pr out
+    refine ⟨c,hc,out,cm,cn,em,en,?_,?_⟩
+    · calc m.divisors.card = (c*base ps m).divisors.card := congrArg (fun x : ℕ => x.divisors.card) em
+           _ = _ := by rw [cm.card_divisors_mul,base_count ps nd pr]
+    · calc n.divisors.card = (c*base ps n).divisors.card := congrArg (fun x : ℕ => x.divisors.card) en
+           _ = _ := by rw [cn.card_divisors_mul,base_count ps nd pr]
+
+  have long {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (eq : a m=a n)
+      (mn : ¬m ∣ n) (nm : ¬n ∣ m) (supp : m.primeFactors=n.primeFactors) (g l : List ℕ)
+      (gi : ∀ p, p ∈ g ↔ m.factorization p < n.factorization p)
+      (lo : ∀ p, p ∈ l ↔ n.factorization p < m.factorization p) : 3 ≤ (g++l).length := by
+    clear * - hm hn eq mn nm supp g l gi lo
+    obtain ⟨p,hp,up⟩ := increasing_prime hm hn nm
+    obtain ⟨q,hq,dn⟩ := increasing_prime hn hm mn
+    have pg := (gi p).mpr up
+    have ql := (lo q).mpr dn
+    by_contra! short
+    have g1 : g=[p] := by
+      cases g with
+      | nil => simp at pg
+      | cons x xs =>
+        cases xs with
+        | nil => simp at pg; simp [pg]
+        | cons y ys => have := List.length_pos_of_mem ql; simp at short; omega
+    have l1 : l=[q] := by
+      cases l with
+      | nil => simp at ql
+      | cons x xs =>
+        cases xs with
+        | nil => simp at ql; simp [ql]
+        | cons y ys => simp [g1] at short; omega
+    exact single_pair hm hn hp hq up dn supp (fun k kp kq => by
+      have h := gi k; have j := lo k
+      simp [g1,kp] at h; simp [l1,kq] at j; omega) eq
+
+  have finish {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (eq : a m=a n)
+      (ht : m.divisors.card ≤ n.divisors.card) (band : 2*n.divisors.card^2 < 3*m.divisors.card^2)
+      (g l : List ℕ) (nd : (g++l).Nodup) (pr : ∀ p ∈ g++l, p.Prime)
+      (same : ∀ p, p ∉ g++l → m.factorization p=n.factorization p) (three : 3 ≤ (g++l).length)
+      (G L : List (ℕ × ℕ)) (k t : ℕ) (gw : g.map (sig m n) ∈ words G k)
+      (lw : l.map (sig m n) ∈ words L t)
+      (checked : ((words G k).all fun a => (words L t).all (test a)) = true) : False := by
+    clear * - hm hn eq ht band g l nd pr same three G L k t gw lw checked normalized sig volumeA volumeB volume size necessary check_eq excludes dispatch residuals check test
+    let ps := g++l
+    obtain ⟨c,hc,pc,cm,cn,em,en,DM,DN⟩ := normalized hm hn ps nd pr same
+    let gs := g.map (sig m n)
+    let ls := l.map (sig m n)
+    let A := volumeA (gs++ls)
+    let B := volumeB (gs++ls)
+    have eA : volume ps m = A := by simp [ps,A,gs,ls,volumeA,volume,size,List.map_map,Function.comp_def,sig]
+    have eB : volume ps n = B := by simp [ps,B,gs,ls,volumeB,volume,size,List.map_map,Function.comp_def,sig]
+    rw [eA] at DM; rw [eB] at DN
+    have Cpos := divisor_count_pos hc
+    have Apos : 0<A := by by_contra! h; have := divisor_count_pos hm; simp [Nat.eq_zero_of_le_zero h] at DM; omega
+    have Bpos : 0<B := by by_contra! h; have := divisor_count_pos hn; simp [Nat.eq_zero_of_le_zero h] at DN; omega
+    have le : A ≤ B := Nat.le_of_mul_le_mul_left (by rwa [←DM,←DN]) Cpos
+    have gap : 2*B^2 < 3*A^2 := by
+      rw [DM,DN,mul_pow,mul_pow] at band
+      by_contra! h
+      nlinarith only [band,Nat.mul_le_mul_left (c.divisors.card^2) h]
+    obtain ⟨gn,ln,_⟩ := List.nodup_append.mp nd
+    have clearG := necessary hm hn eq g gn (fun p h => pr p (List.mem_append_left _ h)) Bpos
+      (A:=A) (by rw [DM,DN]; exact le_of_eq (by ring))
+    have clearL := necessary hn hm eq.symm l ln (fun p h => pr p (List.mem_append_right _ h)) Apos
+      (A:=B) (by rw [DM,DN]; exact le_of_eq (by ring))
+    have cg : check gs A B=false := (check_eq ..).trans clearG
+    have cl : check (ls.map Prod.swap) B A=false := by
+      rw [check_eq]
+      simpa only [ls,sig,List.map_map,Function.comp_def,Prod.swap] using clearL
+    have cert := List.all_eq_true.mp (List.all_eq_true.mp checked _ gw) _ lw
+    change ((gs++ls).length < 3 || B<A || 3*A^2 ≤ 2*B^2 || check gs A B ||
+      check (ls.map Prod.swap) B A || residuals.contains (gs++ls)) = true at cert
+    have len : ¬(gs++ls).length < 3 := by simpa [gs,ls] using Nat.not_lt.mpr three
+    simp [le.not_gt,gap.not_ge,cg,cl] at cert
+    apply dispatch hc ps nd pr pc cm cn em en eq
+    simpa only [ps,List.map_append] using cert.resolve_left (by simpa only [List.length_append] using len)
+
+  have ordered_fifth {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (eq : a m=a n)
+      (ht : m.divisors.card ≤ n.divisors.card) (mn : ¬m ∣ n) (nm : ¬n ∣ m)
+      (supp : m.primeFactors=n.primeFactors)
+      (free : (∀ p, p.Prime → m.factorization p ≤ 4) ∨ (∀ p, p.Prime → n.factorization p ≤ 4)) : False := by
+    clear * - hm hn eq ht mn nm supp free partitions sig long word_gains word_losses gains_small gains_big losses_small losses_big gainSmall gainBig lossSmall lossBig reverse_band finish small big
+    obtain ⟨g,l,nd,gs,ls,gi,lo⟩ := partitions m n supp
+    obtain ⟨p,hp,inc⟩ := increasing_prime hm hn nm
+    have band := count_band hm hn hp ht inc eq
+    have pr (q) (h : q ∈ g++l) : q.Prime := by
+      rcases List.mem_append.mp h with h|h
+      · exact gain_prime ((gi q).mp h)
+      · exact gain_prime ((lo q).mp h)
+    have gp (q) (h : q ∈ g) := pr q (List.mem_append_left _ h)
+    have lp (q) (h : q ∈ l) := pr q (List.mem_append_right _ h)
+    have outside (q) (h : q ∉ g) : n.factorization q ≤ m.factorization q := by
+      exact le_of_not_gt (fun e => h ((gi q).mpr e))
+    have same (q) (h : q ∉ g++l) : m.factorization q=n.factorization q := by
+      simp only [List.mem_append,not_or] at h
+      exact le_antisymm (le_of_not_gt (fun e => h.2 ((lo q).mpr e))) (outside q h.1)
+    have pos (q) (h : q ∈ l) : 0<n.factorization q := by
+      have dec := (lo q).mp h
+      have a : q ∈ m.primeFactors := by rw [← Nat.support_factorization,Finsupp.mem_support_iff]; omega
+      rw [supp,← Nat.support_factorization,Finsupp.mem_support_iff] at a; omega
+    have len := long hm hn eq mn nm supp g l gi lo
+    rcases free with cap|cap
+    · have wg := word_gains hm hn eq ht g (List.nodup_append.mp nd).1 gp gs gainSmall 3 (fun q h => by
+        have := exponent_bound hm hn (gp q h) ht eq
+        have := cap q (gp q h); have := (gi q).mp h
+        simp [gainSmall,sig,Prod.mk.injEq]; omega) gains_small
+      have wl := word_losses hm hn ht g l nd pr outside ls gainSmall lossSmall 3 4 wg (fun q h => by
+        have := cap q (lp q h); have := pos q h; have := (lo q).mp h
+        simp [lossSmall,sig,Prod.mk.injEq]; omega) losses_small
+      exact finish hm hn eq ht band g l nd pr same len gainSmall lossSmall 3 4 wg wl small
+    · have wg := word_gains hm hn eq ht g (List.nodup_append.mp nd).1 gp gs gainBig 2 (fun q h => by
+        have := exponent_bound hm hn (gp q h) ht eq
+        have := cap q (gp q h); have := (gi q).mp h
+        simp [gainBig,sig,Prod.mk.injEq]; omega) gains_big
+      have allowed (a b : ℕ) (rev : 4*a < 9*b+2) (lim : b ≤ 4) (pos : 0 < b) (lt : b < a) :
+          (a,b) ∈ lossBig := by
+        clear * - rev lim pos lt lossBig
+        have bl : a ≤ 9 := by omega
+        dsimp only [lossBig]
+        interval_cases b <;> interval_cases a <;> first | decide | omega
+      have wl := word_losses hm hn ht g l nd pr outside ls gainBig lossBig 2 3 wg (fun q h =>
+        allowed _ _ (reverse_band hm hn (lp q h) band eq) (cap q (lp q h)) (pos q h) ((lo q).mp h)) losses_big
+      exact finish hm hn eq ht band g l nd pr same len gainBig lossBig 2 3 wg wl big
+
+  by_contra ne
+  have not_dvd {x y : ℕ} (hx : 0 < x) (hy : 0 < y) (ne : x≠y) (eq : a x = a y) : ¬x ∣ y := by
+    intro h
+    exact (OMA.R_oeis_a220849_R1.strict_of_dvd hx (lt_of_le_of_ne (Nat.le_of_dvd hy h) ne) h).ne eq
+  have mn := not_dvd hm hn ne eq
+  have nm := not_dvd hn hm (Ne.symm ne) eq.symm
+  have supp : m.primeFactors=n.primeFactors := by
+    rw [←OMA.R_oeis_a220849_R1.support hm,eq,OMA.R_oeis_a220849_R1.support hn]
+  rcases le_total m.divisors.card n.divisors.card with le|le
+  · exact ordered_fifth hm.ne' hn.ne' eq le mn nm supp (Or.inl cap)
+  · exact ordered_fifth hn.ne' hm.ne' eq.symm le nm mn supp.symm (Or.inr cap)
+
+theorem fourth_power_free_input {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
+    (free : ∀ p, p.Prime → m.factorization p ≤ 3) (eq : a m = a n) : m=n :=
+  fifth_power_free_input hm hn (fun p hp => (free p hp).trans (by decide)) eq
+
 theorem ordered (h1 : H1) (h2 : H2) {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     (mn : ¬m ∣ n) (nm : ¬n ∣ m) (supp : m.primeFactors = n.primeFactors)
     (many : 3 ≤ m.primeFactors.card) (ht : m.divisors.card ≤ n.divisors.card)
@@ -2007,12 +2389,12 @@ theorem ordered (h1 : H1) (h2 : H2) {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     intro k kp kq
     rcases pmem with rfl|rfl <;> rcases qmem with h|h <;> subst_vars <;>
       first | contradiction | exact (same k kp kq).symm | exact (same k kq kp).symm
-  have mc : ∃ p, p.Prime ∧ 4 ≤ m.factorization p := by
+  have mc : ∃ p, p.Prime ∧ 5 ≤ m.factorization p := by
     by_contra! h
-    exact mn ((fourth_power_free_input hm hn (fun p hp => by have := h p hp; omega) eq) ▸ dvd_rfl)
-  have nc : ∃ p, p.Prime ∧ 4 ≤ n.factorization p := by
+    exact mn ((fifth_power_free_input hm hn (fun p hp => by have := h p hp; omega) eq) ▸ dvd_rfl)
+  have nc : ∃ p, p.Prime ∧ 5 ≤ n.factorization p := by
     by_contra! h
-    exact nm ((fourth_power_free_input hn hm (fun p hp => by have := h p hp; omega) eq.symm) ▸ dvd_rfl)
+    exact nm ((fifth_power_free_input hn hm (fun p hp => by have := h p hp; omega) eq.symm) ▸ dvd_rfl)
   have eb := fun (p : ℕ) (hp : p.Prime) => exponent_bound hm.ne' hn.ne' hp ht eq
   rcases lt_or_eq_of_le ht with lt|same
   · obtain ⟨p,hp,inc⟩ := increasing_prime hm.ne' hn.ne' nm
