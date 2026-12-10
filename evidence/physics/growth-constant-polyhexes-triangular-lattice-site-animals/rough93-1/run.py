@@ -15,11 +15,11 @@ import numpy as np
 
 
 WIDTH = 23
-BUDGET = 68_000_000
+BUDGET = 73_000_000
 TRAIN_WIDTH = 18
 WARM_STEPS = 60
 STEPS = 130
-CLAIM_LO = "5.073087"
+CLAIM_LO = "5.0735"
 
 
 # Proposal. These routines only produce a literal graph and a nonnegative vector.
