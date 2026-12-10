@@ -5,8 +5,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a114190.main := by
   intro S c G h1 _ h2 h3 n hn
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
   have z (k : ℕ) [k.AtLeastTwo] : d⁄dX ℚ (OfNat.ofNat k) = 0 := Derivation.map_natCast _ k
-  have hD : (8*X^2 + 16*X^4 - 8*X^5)*G = 12*X^2 + 4*X^3 + (-4*X^2 + 4*X^3)*S := by
-    linear_combination (12*X^2 + 4*X^3 + (-4*X^2 + 4*X^3)*S)*h3 + ((3*X^2 - 2*X^3 - X^4)*G + (-X^2 + 2*X^3 - X^4)*S*G)*h2 + ((X^2 - 2*X^3 + X^4)*G)*h1
+  have hD : (8*X^2 + 16*X^4 - 8*X^5)*G = 12*X^2 + 4*X^3 + (-4*X^2 + 4*X^3)*S := by grind
   have e1 := congrArg (d⁄dX ℚ) h1
   have e2 := congrArg (d⁄dX ℚ) hD
   simp [Derivation.leibniz, Derivation.leibniz_pow, z] at e1 e2

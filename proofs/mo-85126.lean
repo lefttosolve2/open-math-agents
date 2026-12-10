@@ -45,19 +45,17 @@ private lemma main_proof : ∀ (V : Type) [Fintype V] [DecidableEq V] [Nonempty 
   intro V _ _ _ G _ hA n hcol
   let A : Matrix V V ℝ := G.adjMatrix ℝ
   let U : Matrix V V ℝ := hA.eigenvectorUnitary.1
-  have hUstar : star U = Uᵀ := by
-    rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial]
+  have hUstar : star U = Uᵀ := by rfl
   have hU'U : Uᵀ * U = 1 := by
     have h := Matrix.mem_unitaryGroup_iff'.mp hA.eigenvectorUnitary.2
     rwa [hUstar] at h
   have hspec : A = U * Matrix.diagonal hA.eigenvalues * Uᵀ := by
     have h := hA.spectral_theorem
     rw [Unitary.conjStarAlgAut_apply] at h
-    simpa [A, U, hUstar, RCLike.ofReal_real_eq_id] using h
+    tauto
   let lamP : V → ℝ := fun i => if 0 < hA.eigenvalues i then hA.eigenvalues i else 0
   let lamN : V → ℝ := fun i => if hA.eigenvalues i < 0 then -hA.eigenvalues i else 0
-  have hlamP_nonneg : ∀ i, 0 ≤ lamP i := fun i => by
-    dsimp [lamP]; split_ifs with h <;> linarith
+  have hlamP_nonneg : ∀ i, 0 ≤ lamP i := fun i => by grind
   let B : Matrix V V ℝ := U * Matrix.diagonal lamP * Uᵀ
   let C : Matrix V V ℝ := U * Matrix.diagonal lamN * Uᵀ
   have hBT : Bᵀ = B := by
@@ -65,27 +63,19 @@ private lemma main_proof : ∀ (V : Type) [Fintype V] [DecidableEq V] [Nonempty 
   have hCT : Cᵀ = C := by
     simp [C, Matrix.transpose_mul, Matrix.mul_assoc]
   have hA_eq : A = B - C := by
-    have hlam : hA.eigenvalues = fun i => lamP i - lamN i := by
-      ext i
-      dsimp [lamP, lamN]
-      split_ifs <;> linarith
+    have hlam : hA.eigenvalues = fun i => lamP i - lamN i := by grind
     have hdiag : Matrix.diagonal hA.eigenvalues = Matrix.diagonal lamP - Matrix.diagonal lamN := by
       rw [hlam, ← Matrix.diagonal_sub]
     rw [hspec, hdiag]
-    simp only [B, C, Matrix.mul_sub, Matrix.sub_mul]
+    grind
   have hBC_zero : B * C = 0 := by
-    have hprod : (fun i => lamP i * lamN i) = fun _ => (0 : ℝ) := by
-      ext i
-      dsimp [lamP, lamN]
-      split_ifs <;> linarith
+    have hprod : (fun i => lamP i * lamN i) = fun _ => (0 : ℝ) := by grind
     calc B * C
         = U * Matrix.diagonal lamP * (Uᵀ * U) * Matrix.diagonal lamN * Uᵀ := by
             simp [B, C, Matrix.mul_assoc]
-      _ = U * (Matrix.diagonal lamP * Matrix.diagonal lamN) * Uᵀ := by
-            rw [hU'U, Matrix.mul_one]; simp [Matrix.mul_assoc]
-      _ = U * Matrix.diagonal (fun i => lamP i * lamN i) * Uᵀ := by
-            rw [Matrix.diagonal_mul_diagonal]
-      _ = 0 := by rw [hprod, Matrix.diagonal_zero]; simp
+      _ = U * (Matrix.diagonal lamP * Matrix.diagonal lamN) * Uᵀ := by grind
+      _ = U * Matrix.diagonal (fun i => lamP i * lamN i) * Uᵀ := by simp
+      _ = 0 := by simp_all
   have hB_frob : frobSq B = posSq A hA := by
     rw [frobSq_eq_trace, hBT]
     have hsq : (fun i => lamP i * lamP i) = fun i => lamP i ^ 2 := by ext i; ring
@@ -93,10 +83,8 @@ private lemma main_proof : ∀ (V : Type) [Fintype V] [DecidableEq V] [Nonempty 
       calc B * B
           = U * Matrix.diagonal lamP * (Uᵀ * U) * Matrix.diagonal lamP * Uᵀ := by
               simp [B, Matrix.mul_assoc]
-        _ = U * (Matrix.diagonal lamP * Matrix.diagonal lamP) * Uᵀ := by
-              rw [hU'U, Matrix.mul_one]; simp [Matrix.mul_assoc]
-        _ = U * Matrix.diagonal (fun i => lamP i ^ 2) * Uᵀ := by
-              rw [Matrix.diagonal_mul_diagonal, hsq]
+        _ = U * (Matrix.diagonal lamP * Matrix.diagonal lamP) * Uᵀ := by grind
+        _ = U * Matrix.diagonal (fun i => lamP i ^ 2) * Uᵀ := by simp_all
     rw [hBB, Matrix.trace_mul_cycle, hU'U, Matrix.one_mul, Matrix.trace_diagonal]
     unfold posSq
     refine Finset.sum_congr rfl (fun i _ => by dsimp [lamP]; split_ifs <;> ring)
@@ -107,17 +95,14 @@ private lemma main_proof : ∀ (V : Type) [Fintype V] [DecidableEq V] [Nonempty 
       calc C * C
           = U * Matrix.diagonal lamN * (Uᵀ * U) * Matrix.diagonal lamN * Uᵀ := by
               simp [C, Matrix.mul_assoc]
-        _ = U * (Matrix.diagonal lamN * Matrix.diagonal lamN) * Uᵀ := by
-              rw [hU'U, Matrix.mul_one]; simp [Matrix.mul_assoc]
-        _ = U * Matrix.diagonal (fun i => lamN i ^ 2) * Uᵀ := by
-              rw [Matrix.diagonal_mul_diagonal, hsq]
+        _ = U * (Matrix.diagonal lamN * Matrix.diagonal lamN) * Uᵀ := by grind
+        _ = U * Matrix.diagonal (fun i => lamN i ^ 2) * Uᵀ := by simp_all
     rw [hCC, Matrix.trace_mul_cycle, hU'U, Matrix.one_mul, Matrix.trace_diagonal]
     unfold negSq
     refine Finset.sum_congr rfl (fun i _ => by dsimp [lamN]; split_ifs <;> ring)
   have hBC_inner : ∑ u : V, ∑ v : V, B u v * C u v = 0 := by
-    have htr : ∑ u : V, ∑ v : V, B u v * C u v = (B * Cᵀ).trace := by
-      simp [Matrix.trace, Matrix.diag, Matrix.mul_apply]
-    rw [htr, hCT, hBC_zero, Matrix.trace_zero]
+    have htr : ∑ u : V, ∑ v : V, B u v * C u v = (B * Cᵀ).trace := by rfl
+    simp_all
   let col : G.Coloring (Fin n) := Classical.choice hcol
   have hn_pos : 0 < n := by
     obtain ⟨v₀⟩ := ‹Nonempty V›
@@ -128,20 +113,13 @@ private lemma main_proof : ∀ (V : Type) [Fintype V] [DecidableEq V] [Nonempty 
     have hnot : ¬ G.Adj u v := fun hadj => col.valid hadj huv
     have hAuv : A u v = 0 := by
       simp [A, SimpleGraph.adjMatrix_apply, hnot]
-    have hsub : A u v = B u v - C u v := by
-      have h := congr_fun (congr_fun hA_eq u) v
-      simpa [Matrix.sub_apply] using h
+    have hsub : A u v = B u v - C u v := by tauto
     linarith
   let DB : Matrix V V ℝ := Matrix.of fun u v => if col u = col v then B u v else 0
   let DC : Matrix V V ℝ := Matrix.of fun u v => if col u = col v then C u v else 0
   let EB : Matrix V V ℝ := Matrix.of fun u v => if col u = col v then 0 else B u v
   let EC : Matrix V V ℝ := Matrix.of fun u v => if col u = col v then 0 else C u v
-  have hDB_eq_DC : DB = DC := by
-    ext u v
-    simp only [DB, DC, Matrix.of_apply]
-    split_ifs with h
-    · exact hBC_same u v h
-    · rfl
+  have hDB_eq_DC : DB = DC := by grind
   have hB_split : frobSq B = frobSq DB + frobSq EB := by
     simp only [frobSq, DB, EB, Matrix.of_apply, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl (fun u _ => Finset.sum_congr rfl (fun v _ => ?_))
@@ -161,8 +139,7 @@ private lemma main_proof : ∀ (V : Type) [Fintype V] [DecidableEq V] [Nonempty 
     linarith
   let X : Matrix V V ℝ := U * Matrix.diagonal (fun i => Real.sqrt (lamP i))
   have hB_XXT : B = X * Xᵀ := by
-    have hsq : (fun i => Real.sqrt (lamP i) * Real.sqrt (lamP i)) = lamP := by
-      ext i; exact Real.mul_self_sqrt (hlamP_nonneg i)
+    have hsq : (fun i => Real.sqrt (lamP i) * Real.sqrt (lamP i)) = lamP := by grind
     calc B = U * Matrix.diagonal lamP * Uᵀ := rfl
       _ = U * (Matrix.diagonal (fun i => Real.sqrt (lamP i)) *
             Matrix.diagonal (fun i => Real.sqrt (lamP i))) * Uᵀ := by
@@ -190,8 +167,7 @@ private lemma main_proof : ∀ (V : Type) [Fintype V] [DecidableEq V] [Nonempty 
         refine Finset.sum_congr rfl (fun v _ => ?_)
         by_cases hv : col v = k
         · simp [hv]
-        · have hv' : k ≠ col v := fun h => hv h.symm
-          simp [hv, hv']
+        · grind
       rw [h1]
       trans (∑ k : Fin n, ∑ i : V, ∑ j : V, Gmat k i j ^ 2)
       · refine Finset.sum_congr rfl (fun k _ => ?_)

@@ -42,11 +42,10 @@ private lemma prove_a078533 (n : ℕ) (hn : 2 ≤ n) (A : PowerSeries ℚ)
     (hA0 : coeff 0 A = 1) (hEq : A ^ n - (n : PowerSeries ℚ) ^ 2 * X * A ^ (n + 1) = 1) :
     coeff (n - 1) A = (n : ℚ) ^ (2 * n - 3) ∧ coeff (2 * n - 1) A = (n : ℚ) ^ (4 * n - 2) := by
   have hn0 : (n : ℚ) ≠ 0 := by positivity
-  have hAn : (n : PowerSeries ℚ) ^ 2 * X * A ^ (n + 1) = A ^ n - 1 := by linear_combination -hEq
+  have hAn : (n : PowerSeries ℚ) ^ 2 * X * A ^ (n + 1) = A ^ n - 1 := by grind
   have hderiv : ((n + 1 : PowerSeries ℚ) - A ^ n) * (X * derivative ℚ A) = A ^ (n + 1) - A := by
     have hd := congr_arg (derivative ℚ) hEq
-    have hdC : derivative ℚ ((n : PowerSeries ℚ) ^ 2) = 0 := by
-      rw [show (n : PowerSeries ℚ) ^ 2 = C ((n : ℚ) ^ 2) by simp, derivative_C]
+    have hdC : derivative ℚ ((n : PowerSeries ℚ) ^ 2) = 0 := by simp
     simp only [map_sub, Derivation.map_one_eq_zero, derivative_pow, Derivation.leibniz,
       smul_eq_mul, hdC, mul_zero, add_zero, derivative_X, mul_one, Nat.add_sub_cancel,
       Nat.cast_add, Nat.cast_one] at hd
@@ -55,8 +54,7 @@ private lemma prove_a078533 (n : ℕ) (hn : 2 ≤ n) (A : PowerSeries ℚ)
     rw [mul_zero, pow_succ] at hmul
     have hAn' : (n : PowerSeries ℚ) ^ 2 * X * (A ^ n * A) = A ^ n - 1 := by rwa [← pow_succ]
     rw [pow_succ]
-    linear_combination hmul - ((n : PowerSeries ℚ) * X * derivative ℚ A) * hpow
-      + (A + ((n : PowerSeries ℚ) + 1) * (X * derivative ℚ A)) * hAn'
+    grind
   have hrel1 : ∀ m r : ℕ, 1 ≤ m →
       ((m + n : ℕ) : ℚ) * ((m : ℚ) + ((n + 1 : ℕ) : ℚ) * (r : ℚ)) * coeff r (A ^ m) =
         (m : ℚ) * ((m + n + r : ℕ) : ℚ) * coeff r (A ^ (m + n)) := by
@@ -86,9 +84,9 @@ private lemma prove_a078533 (n : ℕ) (hn : 2 ≤ n) (A : PowerSeries ℚ)
     have hL : A ^ m * ((n : PowerSeries ℚ) ^ 2 * X * A ^ (n + 1)) =
         C ((n : ℚ) ^ 2) * (X * A ^ (m + n + 1)) := by
       rw [show (n : PowerSeries ℚ) ^ 2 = C ((n : ℚ) ^ 2) by simp]
-      have : A ^ m * A ^ (n + 1) = A ^ (m + n + 1) := by rw [← pow_add, add_assoc]
+      have : A ^ m * A ^ (n + 1) = A ^ (m + n + 1) := by grind
       linear_combination C ((n : ℚ) ^ 2) * X * this
-    have hR : A ^ m * (A ^ n - 1) = A ^ (m + n) - A ^ m := by rw [mul_sub, mul_one, ← pow_add]
+    have hR : A ^ m * (A ^ n - 1) = A ^ (m + n) - A ^ m := by ring
     rw [hL, hR, coeff_C_mul, coeff_succ_X_mul, map_sub] at h
     exact h.symm
   have hrec : ∀ m r : ℕ, 1 ≤ m →
@@ -107,8 +105,7 @@ private lemma prove_a078533 (n : ℕ) (hn : 2 ≤ n) (A : PowerSeries ℚ)
     induction r with
     | zero =>
       intro m _
-      have hc0 : coeff 0 (A ^ m) = 1 := by
-        rw [coeff_zero_eq_constantCoeff, map_pow, ← coeff_zero_eq_constantCoeff, hA0, one_pow]
+      have hc0 : coeff 0 (A ^ m) = 1 := by simp_all
       simp [hc0]
     | succ r ih =>
       intro m hm
@@ -122,8 +119,7 @@ private lemma prove_a078533 (n : ℕ) (hn : 2 ≤ n) (A : PowerSeries ℚ)
         rw [Finset.prod_range_succ', mul_comm]
         congr 1
         · congr 1; omega
-        · refine Finset.prod_congr rfl fun j _ => ?_
-          congr 1; ring
+        · grind
       rw [hprod, Nat.factorial_succ, pow_succ]
       have hlin : ((m + (r + 1) * (n + 1) : ℕ) : ℚ) = ((m + n + 1 + r * (n + 1) : ℕ) : ℚ) := by
         congr 1; ring
@@ -139,8 +135,7 @@ private lemma prove_a078533 (n : ℕ) (hn : 2 ≤ n) (A : PowerSeries ℚ)
       have heq : ∏ j ∈ Finset.range (n - 1), ((1 + (n - 1) + (j + 1) * n : ℕ) : ℚ) =
           ∏ j ∈ Finset.range (n - 1), ((n : ℚ) * ((j + 2 : ℕ) : ℚ)) := by
         refine Finset.prod_congr rfl fun j _ => ?_
-        have hnat : 1 + (n - 1) + (j + 1) * n = n * (j + 2) := by
-          rw [Nat.add_sub_of_le (by omega)]; ring
+        have hnat : 1 + (n - 1) + (j + 1) * n = n * (j + 2) := by grind
         rw [hnat, Nat.cast_mul]
       rw [heq, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_range, prod_add_two,
         Nat.sub_add_cancel (by omega)]

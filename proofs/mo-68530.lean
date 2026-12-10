@@ -16,15 +16,9 @@ private theorem symmetricDistance : ∀ i j : Vertex, graphDist i j = graphDist 
 
 private theorem offDiagonalBounds {i j : Vertex} (h : i ≠ j) :
     1 ≤ graphDist i j ∧ graphDist i j ≤ 2 := by
-  have hs1 : 1 ≤ Real.sqrt 2 := by
-    rw [← Real.sqrt_one]
-    exact Real.sqrt_le_sqrt (by norm_num)
-  have hs2 : Real.sqrt 2 ≤ 2 := by
-    calc
-      Real.sqrt 2 ≤ Real.sqrt 4 := Real.sqrt_le_sqrt (by norm_num)
-      _ = 2 := by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
-  have hs4 : Real.sqrt 4 = 2 := by
-    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  have hs1 : 1 ≤ Real.sqrt 2 := by simp
+  have hs2 : Real.sqrt 2 ≤ 2 := by simp
+  have hs4 : Real.sqrt 4 = 2 := by ring
   by_cases hi : apex i <;> by_cases hj : apex j <;>
     simp [graphDist, squaredInput, pairType, inputSquare, h, hi, hj, hs1, hs2, hs4]
 
@@ -156,15 +150,9 @@ private theorem stressIncreases : classicalStress false < classicalStress true :
   have hfirst : 1 ≤ Real.sqrt (7/4) := by
     simpa using Real.sqrt_le_sqrt (by norm_num : (1 : ℝ) ≤ 7/4)
   have hsq : (Real.sqrt (7/4)) ^ 2 = (7/4 : ℝ) := Real.sq_sqrt (by norm_num)
-  have hupper : Real.sqrt (7/4) < 4/3 := by
-    by_contra! h
-    nlinarith [mul_nonneg (sub_nonneg.mpr h)
-      (show 0 ≤ Real.sqrt (7/4) + 4/3 by linarith)]
-  have hdiff : (Real.sqrt (7/4) - 1)^2 < (1/3 : ℝ)^2 := by
-    nlinarith [mul_pos (show 0 < 4/3 - Real.sqrt (7/4) by linarith)
-      (show 0 < Real.sqrt (7/4) - 1 + 1/3 by linarith)]
-  have hexact : Real.sqrt (9/4) = (3/2 : ℝ) := by
-    rw [show (9/4 : ℝ) = (3/2)^2 by norm_num, Real.sqrt_sq (by norm_num)]
+  have hupper : Real.sqrt (7/4) < 4/3 := by nlinarith
+  have hdiff : (Real.sqrt (7/4) - 1)^2 < (1/3 : ℝ)^2 := by nlinarith
+  have hexact : Real.sqrt (9/4) = (3/2 : ℝ) := by ring
   simp only [Bool.false_eq_true, ↓reduceIte, hexact]
   norm_num at hdiff ⊢
   linarith

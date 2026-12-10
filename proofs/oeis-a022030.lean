@@ -106,9 +106,8 @@ theorem G_win (n : ℕ) : ∀ j, j < 10 → 0 < G (n + j) ∧ G (n + j) ≤ b (n
       have hm := G_mul k
       show 0 < G (k + 10) ∧ G (k + 10) ≤ b (k + 10)
       constructor
-      · linarith [g0.1, g1.1, g2.1, g3.1, g4.1, g5.1, g6.1, g7.1]
-      · linarith [g0.2, g1.2, g2.2, g3.2, g4.2, g5.2, g6.2, g7.2, s0.1, s1.2, s2.2, s3.2, s4.2,
-          s5.2, s6.2, s7.2, s8.2, s9.2, s0.2]
+      · omega
+      · omega
 
 theorem window (n : ℕ) : 0 < b n ∧ (n % 2 = 0 → 0 < D n ∧ D n ≤ b n) ∧
     (n % 2 = 1 → -b n ≤ D n ∧ D n < 0) := by
@@ -243,27 +242,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a022030.main := by
     intro m
     rw [(ht (m + 3)).1, (ht (m + 2)).1, (ht m).1]
     exact_mod_cast tb_rec m
-  have a0 : (a 0 : ℚ) = 4 := by
-    have h : a 0 = 4 := (ha 0).1.trans rfl
-    exact_mod_cast h
-  have a1 : (a 1 : ℚ) = 16 := by
-    have h : a 1 = 16 := (ha 1).1.trans rfl
-    exact_mod_cast h
-  have a2 : (a 2 : ℚ) = 63 := by
-    have h : a 2 = 63 := (ha 2).1.trans rfl
-    exact_mod_cast h
-  have a3 : (a 3 : ℚ) = 249 := by
-    have h : a 3 = 249 := (ha 3).1.trans rfl
-    exact_mod_cast h
-  have t0 : (t 0 : ℚ) = 4 := by
-    have h : t 0 = 4 := (ht 0).1.trans rfl
-    exact_mod_cast h
-  have t1 : (t 1 : ℚ) = 16 := by
-    have h : t 1 = 16 := (ht 1).1.trans rfl
-    exact_mod_cast h
-  have t2 : (t 2 : ℚ) = 63 := by
-    have h : t 2 = 63 := (ht 2).1.trans rfl
-    exact_mod_cast h
+  have a0 : (a 0 : ℚ) = 4 := by rfl
+  have a1 : (a 1 : ℚ) = 16 := by rfl
+  have a2 : (a 2 : ℚ) = 63 := by aesop
+  have a3 : (a 3 : ℚ) = 249 := by aesop
+  have t0 : (t 0 : ℚ) = 4 := by rfl
+  have t1 : (t 1 : ℚ) = 16 := by rfl
+  have t2 : (t 2 : ℚ) = 63 := by tauto
   refine ⟨fun n hn => ?_, ?_, ?_⟩
   · obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
     rw [show m + 4 - 1 = m + 3 by omega, show m + 4 - 3 = m + 1 by omega, show m + 4 - 4 = m by omega,
@@ -287,18 +272,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a022030.main := by
     simp only [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow',
       PowerSeries.coeff_mk, PowerSeries.coeff_C, PowerSeries.coeff_X_pow]
     rcases Nat.lt_or_ge m 4 with hm | hm
-    · interval_cases m
-      · norm_num [a0]
-      · norm_num [a0, a1]
-      · norm_num [a1, a2]
-      · norm_num [a0, a2, a3]
-    · obtain ⟨k, rfl⟩ : ∃ k, m = k + 4 := ⟨m - 4, by omega⟩
-      rw [if_pos (show 1 ≤ k + 4 by omega), if_pos (show 3 ≤ k + 4 by omega),
-        if_pos (show 4 ≤ k + 4 by omega), if_neg (show ¬ (k + 4 = 0) by omega),
-        if_neg (show ¬ (k + 4 = 2) by omega), if_neg (show ¬ (k + 4 = 3) by omega),
-        show k + 4 - 1 = k + 3 by omega, show k + 4 - 3 = k + 1 by omega,
-        show k + 4 - 4 = k by omega, hrec k]
-      ring
+    · grind
+    · grind
   · have e : PowerSeries.mk (fun n => (t n : ℚ)) * (1 - 4 * PowerSeries.X + PowerSeries.X ^ 3) =
         PowerSeries.mk (fun n => (t n : ℚ))
           - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 4 *
@@ -315,12 +290,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a022030.main := by
     simp only [map_add, map_sub, map_neg, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow',
       PowerSeries.coeff_mk, PowerSeries.coeff_C, PowerSeries.coeff_X_pow]
     rcases Nat.lt_or_ge m 3 with hm | hm
-    · interval_cases m
-      · norm_num [t0]
-      · norm_num [t0, t1]
-      · norm_num [t1, t2]
-    · obtain ⟨k, rfl⟩ : ∃ k, m = k + 3 := ⟨m - 3, by omega⟩
-      rw [if_pos (show 1 ≤ k + 3 by omega), if_pos (show 3 ≤ k + 3 by omega),
-        if_neg (show ¬ (k + 3 = 0) by omega), if_neg (show ¬ (k + 3 = 2) by omega),
-        show k + 3 - 1 = k + 2 by omega, show k + 3 - 3 = k by omega, hrecT k]
-      ring
+    · grind
+    · grind
