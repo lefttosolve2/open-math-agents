@@ -19,9 +19,10 @@ reduction PR #18326. This is a formalization of known Ramsey theory.
 /-!
 # Classification of 21-vertex 51-edge (3,7)-Ramsey graphs
 
-We prove `OMA.R_RamseyNumbers_ramsey_number_three_nine_R2.H2`: every triangle-free graph on 21
-vertices with 51 edges and independence number at most 6 has a vertex ordering whose forward
-adjacency code is one of the four published codes.
+The parent proof derives `OMA.R_RamseyNumbers_ramsey_number_three_nine_R2.H2` (every triangle-free
+graph on 21 vertices with 51 edges and independence number at most 6 has a vertex ordering whose
+forward adjacency code is one of the four published codes) from the stages below; this step keeps
+only what the minimum-degree stage needs, so the final classification is not repeated here.
 
 The small Ramsey bounds R(3,2)..R(3,6) and root-splitting machinery adapt
 `RamseyNumbers.ramsey_number_three_nine.R1.H2.R1.H2.R1.H1` and
@@ -64,24 +65,6 @@ lemma nonneighbors_lt {n k m : ℕ} (hr : IsGraphRamsey m 3 k)
   intro w hw
   obtain ⟨i, _, rfl⟩ := Finset.mem_map.mp hw
   exact hv i
-
-lemma three_works : IsGraphRamsey 3 3 2 := by
-  classical
-  rintro G ⟨hG, hc⟩
-  apply hG Finset.univ
-  refine ⟨?_, by simp⟩
-  intro u _ v _ hne
-  by_contra h
-  apply hc {u, v}
-  refine ⟨?_, Finset.card_pair hne⟩
-  intro a ha b hb hab
-  simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb
-  refine ⟨hab, ?_⟩
-  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
-  · exact (hab rfl).elim
-  · exact h
-  · exact fun h' => h h'.symm
-  · exact (hab rfl).elim
 
 lemma six_works : IsGraphRamsey 6 3 3 := by
   classical
@@ -263,7 +246,6 @@ theorem normalize_masks (S : Finset (Fin 15)) (hS : S.card = 12)
 end OMA.RamseyRegular
 
 namespace OMA.Ramsey36Canonical
-
 
 open SimpleGraph
 
@@ -566,7 +548,6 @@ theorem canonical_parts
   rw [← mem_m, hsel]
   exact Finset.mem_map' p
 
-
 private def joinVertices {V : Type*} (v : V) (r : Fin 5 ↪ V) (s : Fin 12 ↪ V)
     (i : Fin 18) : V :=
   if i.val = 0 then v else if h : i.val < 6 then r ⟨i.val-1, by omega⟩
@@ -637,7 +618,6 @@ theorem regular_impossible (G : SimpleGraph (Fin 18)) [DecidableRel G.Adj]
     rw [row i hil hiu, col j hj]
     exact (hadj a b).trans (by simpa only [ai,bj] using template_agrees a b)
 
-
 end OMA.Ramsey36Canonical
 end Ramsey36Regular
 
@@ -648,11 +628,6 @@ namespace OMA.RamseyFinite
 private def bits : List Bool → Nat
   | [] => 0
   | b::bs => 2 * bits bs + b.toNat
-
-private theorem bits_lt (b : List Bool) : bits b < 2 ^ b.length := by
-  induction b with
-  | nil => decide
-  | cons a l ih => cases a <;> simp [bits, pow_succ] <;> omega
 
 private theorem bits_append (a b : List Bool) : bits (a ++ b) = bits a + 2 ^ a.length * bits b := by
   induction a with
@@ -807,7 +782,6 @@ private theorem inds_complete {V : Type*} [DecidableEq V] (G : SimpleGraph V) [D
         exact List.mem_toFinset.mpr (h.resolve_left (fun e => ha (e ▸ hx)))
       exact Or.inl ⟨_,ih hn'.2 S hT hI,by simp [ind0,mark,bits,ha]⟩
 
-
 private def countBits : Nat → Nat → Nat
   | 0,_ => 0
   | n+1,x => (x%2) + countBits n (x/2)
@@ -859,7 +833,6 @@ private theorem sizeAt_finset {V : Type*} [DecidableEq V] (G : SimpleGraph V) [D
   simp only [decide_eq_true_eq] at h
   rw [← h, List.toFinset_card_of_nodup (hn.filter _)]
   rfl
-
 
 private def Small {V : Type*} (G : SimpleGraph V) (A : Finset V) (k : Nat) :=
   ∀ I ⊆ A, Gᶜ.IsClique (I : Set V) → I.card < k
@@ -928,7 +901,6 @@ private theorem ok_contacts {V : Type*} [DecidableEq V] (G : SimpleGraph V) [Dec
   simp only [decide_eq_true_eq,List.filter_map,List.length_map]
   change S.card + F.length < k
   simpa only [F, Nat.add_comm S.card] using w
-
 
 private theorem bit_and {α : Type*} (l : List α) (f g : α → Bool) :
     bits (l.map f) &&& bits (l.map g) = bits (l.map fun x => f x && g x) := by
@@ -1021,7 +993,6 @@ private theorem traverse_complete (opts : List (Nat × Nat)) (I : List (Nat × N
       (fun x hx => vals x (by simp [hx])) (List.pairwise_cons.mp hs).1 (List.pairwise_cons.mp hs).2
       (by intro u w h; simpa [List.append_assoc] using hg (a::u) w (by simp [h]))
       (by simpa [List.append_assoc] using hf)
-
 
 private def contactsOf {V : Type*} (G : SimpleGraph V) [DecidableRel G.Adj] (base front : List V) :=
   front.map fun x => bits (base.map fun y => decide (G.Adj x y))
@@ -1233,7 +1204,6 @@ private theorem levels_complete {V : Type*} [DecidableEq V] (G : SimpleGraph V) 
       refine ⟨d,List.mem_range.mpr (by omega),List.mem_flatMap.mpr ⟨encode G base,?_,List.mem_map.mpr ⟨_,grown,rfl⟩⟩⟩
       simpa only [show A.card-1-d=B.card by omega] using cls
 
-
 private def swapAt {α : Type*} : Nat → List α → List α
   | 0,x::y::xs => y::x::xs
   | i+1,x::xs => x::swapAt i xs
@@ -1299,7 +1269,6 @@ private theorem relabel_real {V : Type*} (G : SimpleGraph V) [DecidableRel G.Adj
     · obtain ⟨t,ht,he⟩ := ih (swapAt i l)
       exact ⟨t,ht.trans (swap_perm ..),by simpa [relabel,encode_length,hi,swap_encode G i l hi] using he⟩
     · simpa [relabel,encode_length,hi] using ih l
-
 
 private def renumber : List Nat → List Nat
   | [1,2,1,0] => [2]
@@ -1405,9 +1374,6 @@ private def renumber : List Nat → List Nat
 
 private def normalized (g : List Nat) := relabel (renumber g) g
 
-private def roots0 : List (List Nat) := []
-private def roots1 : List (List Nat) := []
-private def roots2 : List (List Nat) := []
 private def roots3 : List (List Nat) := [[15,560,388,274,146,3,2,6,3,2,2,1,0]]
 private def roots4 : List (List Nat) := [[7,24,130,145,3,2,6,3,2,2,1,0],
   [7,24,146,145,3,2,6,3,2,2,1,0],
@@ -1596,7 +1562,6 @@ theorem rootSplitting {V : Type*} [DecidableEq V] (G : SimpleGraph V) [Decidable
     obtain ⟨cs,hcs,enc⟩ := graphExtension G A (k+1) d ht hs r front base nodup cover dl ha hnot hcount hmin sorted_
     exact ⟨r::front++base, d, encode G base, cs, nodup, cover, hu', by simpa only [show A.card-1-d=B.card by omega] using cls, hcs, enc, ⟨r, hr, rfl⟩⟩
 
-
 private abbrev WeightedRow := (Nat × Nat) × Nat
 
 private def rowScore (W : List WeightedRow) (x : Nat) : Nat :=
@@ -1647,7 +1612,6 @@ private theorem rowScore_ge (b : List Nat) (f : Nat → Bool) (edgeWeight extraW
     simp only [List.length_cons,Nat.succ_mul,List.map_cons,List.sum_cons,Nat.add_mul]
     omega
 
-
 private def dualCheckSimple (limit : Nat) (b : List Nat) (d edgeWeight low : Nat)
     (W : List WeightedRow) : Bool :=
   W.all (fun w => decide (w.1 ∈ inds b)) &&
@@ -1668,27 +1632,6 @@ private theorem viaDualImpossible (b cs : List Nat) (d low : Nat) (W : List Weig
   simp only [Nat.mul_zero, Nat.zero_add] at lower
   have hl := of_decide_eq_true last
   simp only [Nat.mul_zero, Nat.zero_add] at hl
-  rw [len] at lower
-  omega
-
-private theorem viaDual32 (b cs : List Nat) (d edgeWeight low : Nat) (W : List WeightedRow)
-    (ext : Extension 6 d b cs)
-    (check : dualCheckSimple 31 b d edgeWeight low W = true) :
-    32 ≤ edges_ (attach cs b) := by
-  by_contra! small
-  obtain ⟨len, mem, good, _⟩ := ext
-  obtain ⟨both, last⟩ := Bool.and_eq_true_iff.mp check
-  obtain ⟨valid, opts⟩ := Bool.and_eq_true_iff.mp both
-  have upper := rowScore_le b cs W (fun w hw => of_decide_eq_true (List.all_eq_true.mp valid w hw)) good
-  have lower := rowScore_ge b (fun _ => false) edgeWeight 0 low W cs (fun x hx => by
-    have hx' := of_decide_eq_true (List.all_eq_true.mp opts x (mem x hx))
-    simp only [Nat.mul_zero, Nat.add_zero]
-    exact hx')
-  simp only [Nat.mul_zero, Nat.add_zero] at lower
-  rw [edges_attached, len] at small
-  have e : (cs.map (countBits b.length)).sum ≤ 31 - edges_ b - d := by omega
-  have he := Nat.mul_le_mul_right edgeWeight e
-  have hl := of_decide_eq_true last
   rw [len] at lower
   omega
 
@@ -1756,9 +1699,7 @@ theorem no_deg4_18 (G : SimpleGraph (Fin 18)) [DecidableRel G.Adj]
   subst ok
   exact viaDualImpossible b3_0 cs 4 11 (allInd4 b3_0) hcs b3_0_deg4_cert
 
-
 /- Zero-branching dual certificates for 40 <= edges and 41 <= edges on 17-vertex (3,6)-graphs. -/
-
 
 /- ## Generic Nat LP dual checker, tight filter, and exact sorted enumerators -/
 
@@ -1818,25 +1759,6 @@ private theorem hitScore_le_sum (n ew bpos bneg : Nat) (W : List WeightedRow) (c
     simp only [List.length_cons, Nat.succ_mul, List.map_cons, List.sum_cons, Nat.add_mul]
     omega
 
-private theorem hitScore_tight_mem (n ew bpos bneg : Nat) (W : List WeightedRow) (cs : List Nat)
-    (h : ∀ x ∈ cs, hitScore W x + bneg ≤ countBits n x * ew + bpos)
-    (heq : (cs.map (hitScore W)).sum + cs.length * bneg =
-      (cs.map (countBits n)).sum * ew + cs.length * bpos) :
-    ∀ x ∈ cs, hitScore W x + bneg = countBits n x * ew + bpos := by
-  induction cs with
-  | nil => intro x hx; cases hx
-  | cons c cs ih =>
-    have htail := hitScore_le_sum n ew bpos bneg W cs (fun x hx => h x (.tail _ hx))
-    have hc := h c (.head _)
-    simp only [List.length_cons, Nat.succ_mul, List.map_cons, List.sum_cons, Nat.add_mul] at heq
-    have hc_eq : hitScore W c + bneg = countBits n c * ew + bpos := by omega
-    have htail_eq : (cs.map (hitScore W)).sum + cs.length * bneg =
-        (cs.map (countBits n)).sum * ew + cs.length * bpos := by omega
-    intro x hx
-    rcases List.mem_cons.mp hx with rfl | hx'
-    · exact hc_eq
-    · exact ih (fun y hy => h y (.tail _ hy)) htail_eq x hx'
-
 private def dualCheckGen (K d minSz budget ew bpos bneg : Nat) (b : List Nat) (W : List WeightedRow) : Bool :=
   let is := inds b
   let cands := (is.filter (fun p => minSz ≤ p.2 && p.2 < K - 1)).map Prod.fst
@@ -1867,50 +1789,6 @@ private theorem viaDualGen (K d minSz budget ew bpos bneg : Nat) (b cs : List Na
   have hmul := Nat.mul_le_mul_right ew hsum
   have hlt := of_decide_eq_true hlast
   omega
-
-private def dualFilterGen (K d minSz budget ew bpos bneg : Nat) (b : List Nat)
-    (W : List WeightedRow) (tight : List Nat) : Bool :=
-  let is := inds b
-  let cands := (is.filter (fun p => minSz ≤ p.2 && p.2 < K - 1)).map Prod.fst
-  W.all (fun w => decide (w.1 ∈ is ∧ K ≤ d + w.1.2 + 1)) &&
-  cands.all (fun x => decide (hitScore W x + bneg ≤ countBits b.length x * ew + bpos)) &&
-  decide (budget * ew + d * bpos = hitRhs K d W + d * bneg) &&
-  cands.all (fun x => !(hitScore W x + bneg == countBits b.length x * ew + bpos) || decide (x ∈ tight))
-
-private theorem viaDualFilter (K d minSz budget ew bpos bneg : Nat) (b cs : List Nat)
-    (W : List WeightedRow) (tight : List Nat)
-    (hlen : cs.length = d)
-    (hmem : ∀ x ∈ cs, ∃ p ∈ inds b, p.1 = x ∧ minSz ≤ p.2 ∧ p.2 < K - 1)
-    (hok : okContacts K (inds b) cs = true)
-    (hsum : (cs.map (countBits b.length)).sum ≤ budget)
-    (hcert : dualFilterGen K d minSz budget ew bpos bneg b W tight = true) :
-    ∀ x ∈ cs, x ∈ tight := by
-  unfold dualFilterGen at hcert
-  dsimp only at hcert
-  obtain ⟨h123, h4⟩ := Bool.and_eq_true_iff.mp hcert
-  obtain ⟨h12, h3⟩ := Bool.and_eq_true_iff.mp h123
-  obtain ⟨h1, h2⟩ := Bool.and_eq_true_iff.mp h12
-  have hge := hitScore_ge K d b cs W hlen
-    (fun w hw => of_decide_eq_true (List.all_eq_true.mp h1 w hw)) hok
-  have hin : ∀ x ∈ cs, x ∈ ((inds b).filter (fun q => minSz ≤ q.2 && q.2 < K - 1)).map Prod.fst := by
-    intro x hx
-    obtain ⟨p, hp, rfl, hp1, hp2⟩ := hmem x hx
-    exact List.mem_map.mpr ⟨p, List.mem_filter.mpr ⟨hp, by simp [hp1, hp2]⟩, rfl⟩
-  have hpt : ∀ x ∈ cs, hitScore W x + bneg ≤ countBits b.length x * ew + bpos :=
-    fun x hx => of_decide_eq_true (List.all_eq_true.mp h2 x (hin x hx))
-  have hle := hitScore_le_sum b.length ew bpos bneg W cs hpt
-  rw [hlen] at hle
-  have heq_rhs : budget * ew + d * bpos = hitRhs K d W + d * bneg := of_decide_eq_true h3
-  have hmul := Nat.mul_le_mul_right ew hsum
-  have htot_eq : (cs.map (hitScore W)).sum + cs.length * bneg =
-      (cs.map (countBits b.length)).sum * ew + cs.length * bpos := by
-    rw [hlen]; omega
-  have htight := hitScore_tight_mem b.length ew bpos bneg W cs hpt htot_eq
-  intro x hx
-  have hx4 := List.all_eq_true.mp h4 x (hin x hx)
-  have hxt := htight x hx
-  simp [hxt] at hx4
-  exact hx4
 
 private theorem countBits_bits_eq {n : Nat} : ∀ bs : List Bool, bs.length = n →
     countBits n (bits bs) = (bs.filter id).length
@@ -2376,26 +2254,11 @@ private theorem enumGenAux_complete (K n : Nat) (allInds topInds : List (Nat × 
     obtain ⟨hx_in, hx_sz⟩ := hmem x hx
     exact ⟨⟨(x, countBits n x, missMask (topInds.map Prod.fst) x), List.mem_map.mpr ⟨x, hx_in, rfl⟩, rfl⟩, hx_sz⟩
 
-/- ### Degree-capped enumerator for 4-regular (3,6;16) graphs -/
-
-private theorem bump_mono (m : Nat) : ∀ l₁ l₂ : List Nat, List.Forall₂ (· ≤ ·) l₁ l₂ →
-    List.Forall₂ (· ≤ ·) (bump m l₁) (bump m l₂)
-  | _, _, .nil => .nil
-  | _ :: as, _ :: bs, .cons h1 h2 => by
-    simp only [bump]
-    exact .cons (by omega) (bump_mono (m / 2) as bs h2)
-
 private theorem bump_le_self (m : Nat) : ∀ l : List Nat, List.Forall₂ (· ≤ ·) l (bump m l)
   | [] => .nil
   | _ :: as => by
     simp only [bump]
     exact .cons (by omega) (bump_le_self (m / 2) as)
-
-private theorem foldl_bump_mono (ms : List Nat) : ∀ l₁ l₂ : List Nat, List.Forall₂ (· ≤ ·) l₁ l₂ →
-    List.Forall₂ (· ≤ ·) (ms.foldl (fun d m => bump m d) l₁) (ms.foldl (fun d m => bump m d) l₂) := by
-  induction ms with
-  | nil => intro _ _ h; exact h
-  | cons m ms ih => intro l₁ l₂ h; exact ih _ _ (bump_mono m l₁ l₂ h)
 
 private theorem forall2_le_trans {l₁ l₂ l₃ : List Nat}
     (h1 : List.Forall₂ (· ≤ ·) l₁ l₂) (h2 : List.Forall₂ (· ≤ ·) l₂ l₃) :
@@ -2634,7 +2497,6 @@ private theorem enum4RegAux_complete (allInds topInds : List (Nat × Nat))
   · intro x hx
     exact ⟨(x, missMask (topInds.map Prod.fst) x), List.mem_map.mpr ⟨x, hmem x hx, rfl⟩, rfl⟩
 
-
 /- ## 11-vertex (3,5,11) graphs with <= 16 edges (47 -> 7 representatives) -/
 
 private def g11_0 : List Nat := [153,145,1,1,18,10,1,0,2,1,0]
@@ -2723,7 +2585,6 @@ private theorem l11_to_rep {V : Type*} (G : SimpleGraph V) [DecidableRel G.Adj]
   obtain ⟨vs', hperm, henc⟩ := relabel_real G e.2.2 vs
   rw [← he1, hrel.2] at henc
   exact ⟨e.2.1, hrel.1, vs', hperm, henc⟩
-
 
 /- ## e(3,6;17) >= 40 via 12 zero-branching duals + b4_0 enum -/
 
@@ -2885,13 +2746,7 @@ private theorem cert15_to_21 : dualCheckGen 7 5 2 21 20 131 0 g15_25 w15_to_21 =
 /- ## (3,6;16, <= 32): 4-regular (killed), d=2 (empty), d=3 (3 reps) -/
 
 private def g4reg_0 : List Nat := [1049,145,545,545,514,74,65,72,50,1,3,8,4,2,1,0]
-private def w4reg_to_21_0 : List WeightedRow := [((33349,5),2),((33861,5),2),((8837,5),1),((33413,5),1),((9349,5),3),((25093,5),1),((25605,5),2),((4425,5),1),((17481,5),2),((20553,5),2),((4489,5),3),((33161,5),1),((33929,5),2),((4929,5),1),((33601,5),3),((21057,5),1),((33665,5),1),((12929,5),2),((29185,5),3),((2346,5),1),((33066,5),1),((17450,5),2),((18474,5),1),((4490,5),2),((33162,5),1),((33930,5),3),((22538,5),3),((2354,5),2),((33074,5),3),((9266,5),1),((33842,5),1),((9362,5),2),((33938,5),1),((12434,5),2),((6418,5),2),((25634,5),3),((26658,5),1),((30722,5),2),((9268,5),1),((33844,5),2),((10292,5),3),((33428,5),3),((9364,5),1),((33940,5),1),((10772,5),2),((17508,5),2),((33892,5),1),((18532,5),2),((26660,5),1),((19012,5),3),((27140,5),1),((2408,5),3),((33128,5),2),((33896,5),2),((6472,5),1),((22600,5),1),((5008,5),2),((33680,5),2),((6928,5),1),((14864,5),2),((6976,5),2),((23104,5),1)]
-set_option maxRecDepth 24000 in set_option maxHeartbeats 25000000 in
-private theorem cert4reg_to_21_0 : dualCheckGen 7 4 3 15 12 37 0 g4reg_0 w4reg_to_21_0 = true := by decide +kernel
 private def g4reg_1 : List Nat := [153,145,289,769,514,42,33,96,10,17,5,8,4,2,1,0]
-private def w4reg_to_21_1 : List WeightedRow := [((8773,5),40),((33349,5),40),((17477,5),11),((33861,5),11),((24645,5),11),((4741,5),11),((33413,5),11),((5253,5),40),((33925,5),11),((12805,5),11),((21509,5),40),((28677,5),11),((2633,5),11),((33353,5),11),((17481,5),40),((33865,5),11),((18505,5),40),((2697,5),40),((33417,5),11),((33929,5),40),((10817,5),11),((26689,5),11),((6785,5),40),((14849,5),11),((30721,5),40),((16682,5),11),((33066,5),11),((17450,5),40),((33834,5),11),((2442,5),40),((33162,5),11),((33930,5),40),((18698,5),40),((8498,5),40),((33074,5),40),((5170,5),11),((33842,5),11),((12338,5),11),((2450,5),11),((33170,5),11),((5266,5),40),((33938,5),11),((6290,5),40),((10514,5),11),((14354,5),11),((24866,5),11),((21538,5),40),((28706,5),11),((26882,5),11),((30722,5),40),((5172,5),11),((33844,5),40),((12340,5),40),((4756,5),11),((33428,5),40),((5268,5),11),((33940,5),11),((12820,5),40),((17508,5),11),((33892,5),40),((24676,5),40),((21540,5),11),((28708,5),11),((16744,5),11),((33128,5),40),((17512,5),11),((33896,5),11),((2888,5),11),((33608,5),40),((18760,5),11),((2952,5),11),((33672,5),11),((2960,5),11),((33680,5),40),((6800,5),11),((11024,5),40),((14864,5),11),((24928,5),40),((11072,5),40),((26944,5),11)]
-set_option maxRecDepth 24000 in set_option maxHeartbeats 25000000 in
-private theorem cert4reg_to_21_1 : dualCheckGen 7 4 3 15 220 514 0 g4reg_1 w4reg_to_21_1 = true := by decide +kernel
 private def g4regRep (i : Nat) : List Nat := if i == 0 then g4reg_0 else g4reg_1
 private def pool4reg_0 : List Nat := [42,50,52,69,73,100,104,133,137,138,146,148,266,274,276,290,292,296,304,324,328,352,386,388,392,400,517,521,577,580,584,641,644,648,772,776,832,896,1029,1033,1034,1042,1044,1058,1060,1064,1072,1089,1092,1096,1120,1153,1154,1156,1160,1168]
 set_option maxRecDepth 24000 in set_option maxHeartbeats 15000000 in
@@ -3010,82 +2865,10 @@ private theorem enum16_b40_ok :
     (inds b4_0).all (fun p => !(2 ≤ p.2 && p.2 < 5) || decide (p.1 ∈ pool16_b40)) = true := by
   decide +kernel
 
-
 set_option maxRecDepth 16000 in
 private theorem g16Sols_edges32 :
     g16Sols.all (fun e => decide (9 ≤ (e.1.map (countBits 12)).sum)) = true := by
   decide +kernel
-
-
-/- ## 21-vertex 51-edge extensions of g16_0, g16_1, g16_2 -> 4 published codes -/
-
-private abbrev targetCode_0 : List Nat := [229544,82088,12417,17536,16784,2244,4264,680,1092,145,4,17,4,1,3,0,8,4,2,1,0]
-private abbrev targetCode_1 : List Nat := [229544,65704,45185,9344,16784,1220,4264,424,1092,81,68,1,4,1,1,2,8,4,2,1,0]
-private abbrev targetCode_2 : List Nat := [229544,49320,12417,9344,16784,4292,4264,1192,1092,273,68,17,4,1,1,0,8,4,2,1,0]
-private abbrev targetCode_3 : List Nat := [229544,16552,28801,17536,16784,2244,4264,680,1092,17,132,1,4,5,1,4,8,4,2,1,0]
-private def targetCodes : List (List Nat) := [targetCode_0, targetCode_1, targetCode_2, targetCode_3]
-private def w21_filt_0 : List WeightedRow := [((9361,5),1),((33937,5),1),((8977,5),1),((33553,5),1),((10513,5),3),((35089,5),1),((9745,5),2),((9313,5),2),((10337,5),1),((8993,5),1),((33569,5),3),((10529,5),1),((35105,5),1),((34337,5),1),((35009,5),1),((16526,5),1),((32910,5),2),((33294,5),1),((20494,5),3),((35078,5),1),((22534,5),1),((17546,5),1),((34314,5),1),((21514,5),1),((17554,5),1),((18578,5),2),((4882,5),2),((33554,5),1),((4204,5),1),((32876,5),2),((16588,5),1),((20556,5),1),((4900,5),1),((6436,5),1),((18628,5),2),((5672,5),1),((17608,5),3),((33992,5),1),((21576,5),1),((14608,5),1),((29712,5),1),((13088,5),2),((26816,5),1),((30784,5),1)]
-private def tight21_0 : List Nat := [193,262,552,556,774,1128,1217,1544,1546,1554,1576,2148,2241,2308,2310,2322,2340,4358,4648,5138,5160,5216,5224,5634,5640,5648,5650,6162,6180,6240,6244,6402,6404,6418,8385,12384,13344,13376,13408,13824,14400,14432,20498,21520,21522,22544,22546,24592,24720,25616,26640,28672,28688,28736,29696,30720,32865,32897,32913,32914,32961,33030,33320,33810,33832,33857,33888,33889,33896,33921,33936,33938,34306,34312,34322,34834,34852,34881,34884,34912,34913,34916,34945,34946,34948,34960,34962,35074,35076,35090]
-set_option maxRecDepth 30000 in set_option maxHeartbeats 30000000 in
-private theorem cert21_filt_0 : dualFilterGen 7 4 3 15 4 30 0 g16_0 w21_filt_0 tight21_0 = true ∧ tight21_0.Pairwise (· < ·) := by decide +kernel
-private def g21Sols_0 : List (List Nat × List Nat) := [
-  ([5138,5216,6404,32897], [0,1,2,4,3,5,4,6,5,7,6,3,8,7,4,9,8,5,10,9,6,11,10,7,12,11,8,13,12,10,9,6,14,13,11,10,9,8,7,3,2,15,14,12,11,10,9,8,4,3,1,16,15,13,12,11,10,9,8,6,5,4,3,2,1,0,17,16,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0,18,17,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,19,18,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2]),
-  ([5640,6162,6240,32897], [7,8,9,5,10,6,3,0,11,8,7,4,1,12,9,8,5,2,1,13,10,9,6,3,2,14,11,10,9,7,4,3,0,15,14,12,11,10,8,5,4,1,16,15,13,12,11,9,6,5,2,17,16,14,13,12,10,9,7,6,4,3,18,17,16,15,14,13,12,11,10,8,7,6,5,4,3,0,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,1,0]),
-  ([2308,5138,5216,33921], [1,0,2,1,3,2,4,3,5,4,6,5,7,6,8,7,5,3,9,8,6,4,3,10,9,7,5,4,11,10,8,6,5,12,11,9,7,6,5,13,12,10,8,7,6,14,13,11,10,9,8,7,4,2,0,15,14,12,11,10,9,8,5,4,3,1,16,15,14,13,12,11,10,9,6,5,4,2,0,17,16,15,14,13,12,11,10,9,7,6,5,3,2,1,18,17,16,15,14,13,12,11,10,8,7,6,4,3,2,0,19,18,17,16,15,14,13,12,11,9,8,7,5,4,3,1,0]),
-  ([2308,29696,33810,33888], [3,0,4,1,12,7,5,2,13,10,8,6,3,2,14,11,9,7,4,3,2,15,13,12,11,10,8,6,5,4,3,1,16,14,13,12,11,10,9,7,6,5,4,3,2,1,17,16,15,14,13,12,11,10,8,7,6,5,4,3,2,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,0,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,2,1,0]),
-  ([1544,6162,6240,34945], [7,6,8,7,6,3,0,9,8,7,4,1,10,9,8,5,2,1,11,10,9,6,3,2,12,11,10,7,4,3,13,12,11,8,5,4,1,14,13,12,11,9,8,6,5,2,15,14,13,12,10,9,8,7,6,3,18,16,15,14,13,12,11,10,9,8,7,5,4,3,0,19,17,16,15,14,13,12,11,10,9,8,6,5,4,1]),
-  ([1544,30720,34834,34912], [1,0,2,1,3,2,4,3,5,4,6,5,7,6,8,7,9,8,10,9,6,11,10,7,4,12,11,8,5,0,13,12,9,7,6,1,14,13,10,8,7,2,15,14,13,12,11,9,8,3,2,1,16,15,14,13,12,10,9,6,5,4,3,2,0,17,16,15,14,13,11,10,7,6,5,4,3,1,18,17,16,15,14,12,11,8,7,6,5,4,2,1,19,18,17,16,15,14,13,12,10,9,8,7,6,5,3,2,1,0]),
-  ([28672,33810,33888,35076], [2,3,0,4,1,5,2,1,6,4,3,2,14,12,11,7,6,5,4,3,15,13,12,8,7,6,5,4,3,2,1,16,15,14,13,9,8,7,6,5,4,3,2,1,17,16,15,14,10,9,8,7,6,5,4,3,2,18,17,16,15,11,10,9,8,7,6,5,4,3,0,19,18,17,16,15,14,12,11,10,9,8,7,6,5,4,3,1,0]),
-  ([28672,34312,34834,34912], [1,0,2,1,3,2,4,3,5,4,6,5,7,6,8,7,9,8,10,9,11,10,6,12,11,7,6,0,13,12,8,7,1,14,13,9,8,7,4,2,0,15,14,10,9,8,5,3,1,16,15,11,10,9,6,5,4,2,0,17,16,15,12,11,10,7,6,5,3,1,18,17,16,15,13,12,11,8,7,6,5,4,2,1,0,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0])
-]
-set_option maxRecDepth 30000 in set_option maxHeartbeats 30000000 in
-private theorem enum21_0_ok : (enumGenAux 7 16 (inds g16_0) ((inds g16_0).filter (fun p => p.2 == 5)) 3 4 15 tight21_0 []).all (fun cs => g21Sols_0.any (fun e => decide (e.1 = cs))) = true ∧ g21Sols_0.all (fun e => decide (relabel e.2 (attach e.1 g16_0) ∈ targetCodes)) = true := by decide +kernel
-private def w21_filt_1 : List WeightedRow := [((9361,5),6),((10385,5),7),((33553,5),7),((10513,5),7),((9745,5),4),((34321,5),7),((9313,5),11),((10337,5),12),((33569,5),4),((9409,5),4),((35009,5),13),((32910,5),7),((33294,5),6),((20494,5),13),((6278,5),3),((34950,5),3),((17158,5),7),((35078,5),3),((17930,5),12),((6290,5),3),((17170,5),7),((4204,5),3),((32876,5),10),((16940,5),4),((20524,5),4),((4300,5),1),((32972,5),1),((17188,5),6),((6340,5),7),((17960,5),2),((5320,5),10),((33992,5),7),((28944,5),7),((29712,5),4),((25376,5),4),((28960,5),7),((26144,5),1),((14528,5),6)]
-private def tight21_1 : List Nat := [146,1128,1162,1170,1569,2148,2308,2340,4164,4172,4242,5138,5152,5160,5216,5250,5258,5266,6162,6180,6212,6278,6404,6418,6432,6436,9760,12432,13344,13376,13408,13440,13456,14624,21522,21536,21544,25632,26112,28672,28688,28704,28928,29696,29728,32914,32968,33281,33297,33313,33316,33320,33537,33572,33810,33824,33825,33832,33888,33889,33922,33938,34305,34322,34336,34337,34344,34852,34884,34916,34950,35073,35074,35076,35090,35104,35105,35108]
-set_option maxRecDepth 30000 in set_option maxHeartbeats 30000000 in
-private theorem cert21_filt_1 : dualFilterGen 7 4 3 15 14 120 0 g16_1 w21_filt_1 tight21_1 = true ∧ tight21_1.Pairwise (· < ·) := by decide +kernel
-private def g21Sols_1 : List (List Nat × List Nat) := [
-  ([4242,5152,6436,33281], [4,5,6,7,3,8,4,1,9,5,2,10,6,3,11,7,4,12,9,8,5,13,10,9,7,6,3,14,11,10,8,7,4,15,12,11,10,9,8,5,3,0,16,13,12,11,10,9,6,4,1,0,18,17,14,13,12,11,10,9,7,6,5,4,3,2,1]),
-  ([5152,5266,6404,33281], [1,2,0,3,1,4,2,5,3,6,4,7,5,8,6,9,7,3,10,9,8,4,11,10,9,5,12,11,10,6,5,13,12,11,7,6,14,13,12,8,7,6,15,14,13,12,9,8,7,4,16,15,14,13,10,9,8,5,17,16,15,14,13,11,10,9,8,6,5,3,18,17,16,15,14,12,11,10,9,7,6,4,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2]),
-  ([4242,5160,6432,33281], [0,1,2,4,3,5,4,6,5,7,6,3,8,7,4,9,8,5,10,9,6,11,10,7,6,5,12,11,8,7,6,3,0,13,12,9,8,7,5,4,1,14,13,10,9,8,6,5,2,0,15,14,12,11,10,9,8,7,6,3,1,16,15,13,12,11,10,9,8,7,6,4,3,2,0,17,16,14,13,12,11,10,9,8,7,6,5,4,3,2,1,18,17,15,14,13,12,11,10,9,8,7,6,5,4,3,2,0,19,18,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1]),
-  ([5138,5216,6404,33281], [4,5,6,7,8,9,10,11,12,3,13,10,4,2,14,11,8,5,4,3,1,15,12,11,9,8,6,5,4,2,16,13,12,10,9,7,6,5,4,3,2,18,17,14,13,12,11,10,8,7,6,5,4,3,2,0]),
-  ([146,5152,6436,33313], [2,0,3,1,4,2,5,3,6,4,7,5,8,6,3,9,7,4,10,8,5,11,9,6,12,10,8,7,13,11,9,8,5,14,12,10,9,7,6,15,14,13,11,10,8,7,16,15,14,12,11,9,8,4,3,17,16,15,14,13,12,10,9,6,5,4,18,17,16,15,14,13,11,10,8,7,6,5,3,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,0]),
-  ([146,2340,5152,34337], [0,1,0,2,1,3,2,1,0,4,3,2,1,0,5,4,3,2,1,6,5,4,3,2,0,7,6,5,4,3,1,8,7,6,5,4,2,9,8,7,6,5,3,2,10,9,8,7,6,4,3,11,10,9,8,7,5,4,12,11,10,9,8,6,5,4,1,13,12,11,10,9,7,6,5,2,14,13,12,11,10,8,7,6,3,0,15,14,13,12,11,9,8,7,6,4,3,1,16,15,14,13,12,10,9,8,7,5,4,2,0,17,16,15,14,13,11,10,9,8,6,5,3,2,1,18,17,16,15,14,12,11,10,9,7,6,5,4,3,2,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2]),
-  ([146,2340,29728,33824], [3,2,5,4,3,6,5,4,7,6,5,8,7,6,1,9,8,7,2,10,9,8,7,6,3,2,11,10,9,8,7,4,3,14,12,11,10,9,8,5,4,2,15,13,12,11,10,9,8,6,5,3,17,16,14,13,12,11,10,9,8,7,6,4,2,18,17,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0,19,18,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0]),
-  ([146,28704,33824,35108], [0,1,0,2,1,3,2,1,0,4,3,2,1,0,5,4,3,2,1,6,5,4,3,2,0,7,6,5,4,3,1,8,7,6,5,4,2,9,8,7,6,5,3,2,10,9,8,7,6,4,3,11,10,9,8,7,5,4,12,11,10,9,8,6,5,4,1,13,12,11,10,9,7,6,5,2,14,13,12,11,10,8,7,6,3,0,15,14,13,12,11,9,8,7,6,4,3,1,16,15,14,13,12,10,9,8,7,5,4,2,0,17,16,15,14,13,11,10,9,8,6,5,3,2,1,18,17,16,15,14,12,11,10,9,7,6,5,4,3,2,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2]),
-  ([146,5160,6432,33313], [7,8,9,5,0,10,6,1,11,8,7,3,2,12,9,8,7,4,3,13,10,9,8,5,4,1,14,11,10,9,8,6,5,2,1,15,14,12,11,10,9,7,6,5,3,2,16,15,13,12,11,10,9,8,7,6,4,3,17,16,14,13,12,11,10,9,8,7,5,4,3,0,18,17,16,15,14,13,12,11,10,9,8,6,5,4,1,0,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1]),
-  ([146,2340,21536,33825], [4,5,2,6,3,7,4,1,8,5,2,9,6,3,10,7,4,11,9,8,5,12,10,9,7,6,3,13,11,10,8,7,4,14,12,11,10,9,8,5,3,0,15,13,12,11,10,9,6,4,1,0,18,17,16,14,13,12,11,10,9,7,6,5,4,3,2,1]),
-  ([146,2340,13344,34336], [0,1,0,2,1,0,3,2,1,0,4,3,2,1,0,5,4,3,2,1,6,5,4,3,2,0,7,6,5,4,3,1,8,7,6,5,4,2,9,8,7,6,5,3,2,10,9,8,7,6,4,3,11,10,9,8,7,5,4,12,11,10,9,8,6,5,4,1,13,12,11,10,9,7,6,5,2,14,13,12,11,10,8,7,6,3,0,15,14,13,12,11,9,8,7,6,4,3,1,16,15,14,13,12,10,9,8,7,5,4,2,0,17,16,15,14,13,11,10,9,8,6,5,3,2,1,18,17,16,15,14,12,11,10,9,7,6,5,4,3,2,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2]),
-  ([146,28704,33832,35104], [3,4,5,7,6,2,8,7,3,9,8,4,1,10,9,5,2,11,10,6,4,3,12,11,8,7,5,4,13,12,11,9,8,6,5,15,14,13,12,10,9,7,6,16,15,14,13,12,11,10,8,7,4,17,16,15,14,13,12,11,9,8,5,0,18,17,16,15,14,13,12,10,9,6,5,2,1,0,19,18,17,16,15,14,13,12,11,10,8,7,6,4,3,2,1]),
-  ([2308,5152,5266,34305], [0,1,0,2,1,0,3,2,1,4,3,2,1,0,5,4,3,2,1,0,6,5,4,3,2,1,7,6,5,4,3,2,8,7,6,5,4,3,9,8,7,6,5,4,10,9,8,7,6,5,2,11,10,9,8,7,6,3,12,11,10,9,8,7,5,4,13,12,11,10,9,8,6,5,1,0,14,13,12,11,10,9,7,6,2,1,15,14,13,12,11,10,8,7,4,3,2,0,16,15,14,13,12,11,9,8,6,5,4,3,1,17,16,15,14,13,12,10,9,7,6,5,4,2,1,18,17,16,15,14,13,11,10,8,7,6,5,4,3,2,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,0]),
-  ([1170,2308,5152,34337], [1,2,4,3,5,4,6,5,7,6,1,8,7,2,9,8,3,10,9,4,11,10,7,5,3,12,11,8,7,6,4,13,12,9,8,7,5,3,14,13,11,10,9,8,6,4,1,0,18,17,15,14,13,12,11,10,9,7,6,5,4,3,2,1]),
-  ([1170,2308,29728,33824], [0,1,2,1,3,2,0,4,3,2,1,0,5,4,3,2,1,0,6,5,4,3,2,1,7,6,5,4,3,2,8,7,6,5,4,3,9,8,7,6,5,4,10,9,8,7,6,5,2,11,10,9,8,7,6,3,12,11,10,9,8,7,5,4,13,12,11,10,9,8,6,5,1,0,14,13,12,11,10,9,7,6,2,1,15,14,13,12,11,10,8,7,4,3,2,0,16,15,14,13,12,11,9,8,6,5,4,3,1,17,16,15,14,13,12,10,9,7,6,5,4,2,1,18,17,16,15,14,13,11,10,8,7,6,5,4,3,2,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,0]),
-  ([2308,29696,33824,33938], [0,3,1,4,2,5,3,6,4,7,5,8,6,9,7,3,10,9,8,4,11,10,9,5,12,11,10,6,5,13,12,11,7,6,14,13,12,8,7,6,15,14,13,9,8,7,4,16,15,14,12,10,9,8,5,17,16,15,13,11,10,9,8,6,5,3,18,17,16,14,12,11,10,9,7,6,4,19,18,17,15,13,12,11,10,8,7,6,5,4,3,1,0]),
-  ([1170,2308,21536,33825], [3,4,1,5,4,2,6,5,3,7,6,4,1,8,7,5,2,9,8,6,3,10,9,7,6,4,2,11,10,8,7,5,3,14,12,11,9,8,6,5,4,2,15,13,12,10,9,7,6,5,3,17,16,14,13,12,11,10,9,8,7,6,4,2,0,18,17,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0,19,18,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0]),
-  ([2308,5138,5216,34305], [4,5,6,7,8,1,9,2,10,3,11,10,4,2,12,11,8,5,4,3,1,13,12,11,9,8,6,5,4,2,14,13,12,10,9,7,6,5,4,3,2,18,15,14,13,12,11,10,8,7,6,5,4,3,2,0]),
-  ([1170,2308,13344,34336], [0,1,2,1,0,3,2,1,4,3,2,1,0,5,4,3,2,1,0,6,5,4,3,2,1,7,6,5,4,3,2,8,7,6,5,4,3,9,8,7,6,5,4,10,9,8,7,6,5,2,11,10,9,8,7,6,3,12,11,10,9,8,7,5,4,13,12,11,10,9,8,6,5,1,0,14,13,12,11,10,9,7,6,2,1,15,14,13,12,11,10,8,7,4,3,2,0,16,15,14,13,12,11,9,8,6,5,4,3,1,17,16,15,14,13,12,10,9,7,6,5,4,2,1,18,17,16,15,14,13,11,10,8,7,6,5,4,3,2,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,0]),
-  ([2308,29696,33810,33888], [0,1,10,3,2,12,11,4,3,13,12,7,5,4,14,13,12,11,8,6,5,3,2,1,15,14,13,12,9,7,6,5,4,3,2,16,15,14,13,11,10,8,7,6,5,4,3,2,17,16,15,14,12,11,9,8,7,6,5,4,3,1,0,18,17,16,15,13,12,10,9,8,7,6,5,4,2,1,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,3,2,1]),
-  ([1170,5152,6404,33313], [1,2,4,3,5,4,6,5,7,6,8,7,2,9,8,3,10,9,4,11,10,7,5,3,12,11,8,7,6,4,13,12,9,8,7,5,3,14,13,11,10,9,8,6,4,1,0,18,15,14,13,12,11,10,9,7,6,5,4,3,2,1]),
-  ([2340,4242,5152,34305], [4,1,5,2,6,3,7,4,1,8,5,2,9,6,3,10,7,4,11,9,8,5,12,10,9,7,6,3,13,11,10,8,7,4,14,12,11,10,9,8,5,3,0,15,13,12,11,10,9,6,4,1,0,18,16,14,13,12,11,10,9,7,6,5,4,3,2,1]),
-  ([28672,32914,33824,35108], [0,3,1,4,2,5,3,6,4,7,5,8,6,3,9,7,4,10,8,5,11,9,8,6,12,10,9,7,13,11,10,8,5,14,12,11,9,7,6,15,14,13,12,10,8,7,16,15,14,13,11,9,8,4,3,17,16,15,14,12,10,9,6,5,4,0,18,17,16,15,13,11,10,8,7,6,5,3,1,19,18,17,16,14,12,11,9,8,7,6,5,4,3,2,0]),
-  ([28672,33824,33938,35076], [1,2,3,4,5,4,6,5,2,7,6,3,8,7,4,9,8,5,2,10,9,6,3,11,10,7,6,4,2,12,11,8,7,5,3,14,13,12,9,8,6,5,4,2,15,14,13,10,9,7,6,5,3,17,16,15,14,12,11,10,9,8,7,6,4,2,0,18,17,16,15,13,12,11,10,9,8,7,6,5,4,3,2,1,0,19,18,17,16,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0]),
-  ([1170,28704,33824,35076], [2,3,5,4,1,6,5,2,7,6,3,8,7,4,9,8,5,2,10,9,6,3,11,10,7,6,4,2,12,11,8,7,5,3,14,13,12,9,8,6,5,4,2,15,14,13,10,9,7,6,5,3,17,16,15,14,12,11,10,9,8,7,6,4,2,0,18,17,16,15,13,12,11,10,9,8,7,6,5,4,3,2,1,0,19,18,17,16,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0]),
-  ([2340,29696,32914,33824], [2,1,5,3,2,6,4,3,7,5,4,8,6,5,9,7,6,1,10,8,7,2,11,9,8,7,6,3,2,12,10,9,8,7,4,3,14,13,11,10,9,8,5,4,2,15,14,12,11,10,9,8,6,5,3,17,16,15,13,12,11,10,9,8,7,6,4,2,18,17,16,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0,19,18,17,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0]),
-  ([28672,32914,33832,35104], [1,2,3,4,5,4,6,5,7,6,8,7,9,8,6,10,9,7,6,1,11,10,8,7,6,2,12,11,9,8,7,4,3,1,14,13,12,10,9,8,5,4,2,15,14,13,11,10,9,8,6,5,3,1,17,16,15,14,12,11,10,9,8,7,6,4,3,2,18,17,16,15,13,12,11,10,9,8,7,6,5,4,3,2,1,19,18,17,16,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0]),
-  ([28672,33810,33888,35076], [1,0,2,1,3,2,4,3,5,4,6,5,7,6,8,7,9,8,10,9,11,10,12,11,13,12,14,13,7,2,15,14,9,8,4,3,1,16,15,11,10,9,5,4,2,0,17,16,15,12,11,10,7,6,5,4,3,2,1,18,17,16,15,13,12,11,10,8,7,6,5,4,3,2,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0])
-]
-set_option maxRecDepth 30000 in set_option maxHeartbeats 30000000 in
-private theorem enum21_1_ok : (enumGenAux 7 16 (inds g16_1) ((inds g16_1).filter (fun p => p.2 == 5)) 3 4 15 tight21_1 []).all (fun cs => g21Sols_1.any (fun e => decide (e.1 = cs))) = true ∧ g21Sols_1.all (fun e => decide (relabel e.2 (attach e.1 g16_1) ∈ targetCodes)) = true := by decide +kernel
-private def w21_filt_2 : List WeightedRow := [((9361,5),59),((33937,5),118),((10385,5),7),((34961,5),191),((10513,5),111),((35089,5),68),((24849,5),174),((17937,5),70),((34321,5),79),((25617,5),69),((17505,5),85),((17185,5),123),((34337,5),176),((9409,5),7),((10433,5),72),((25665,5),67),((4238,5),75),((32910,5),38),((4622,5),124),((33294,5),48),((34950,5),10),((4870,5),183),((33542,5),11),((6406,5),75),((12426,5),176),((9362,5),24),((33938,5),51),((10386,5),89),((17170,5),15),((33554,5),1),((10514,5),24),((24850,5),99),((17938,5),84),((34322,5),39),((4204,5),63),((4652,5),62),((33324,5),20),((4300,5),73),((32972,5),92),((6244,5),178),((34916,5),99),((4900,5),4),((33572,5),87),((6436,5),109),((35108,5),31),((35012,5),7),((17512,5),6),((20584,5),65),((17960,5),124),((21032,5),4),((9416,5),118),((25672,5),5),((28744,5),91),((21280,5),71),((14528,5),119)]
-private def tight21_2 : List Nat := [97,545,801,1121,1217,1569,2145,2193,4868,6432,9226,9281,9354,10497,10514,12416,12418,12424,14464,14466,14594,16481,16914,17448,17512,20520,20576,21000,21002,21250,24641,24850,25672,28672,28674,28680,28736,28928,32865,32910,32964,33030,33294,33313,33542,33569,33802,33832,33930,33938,33985,34314,34322,34344,34834,34916,34962,35009,35074,35078,35090,35105,35108]
-set_option maxRecDepth 30000 in set_option maxHeartbeats 30000000 in
-private theorem cert21_filt_2 : dualFilterGen 7 4 3 15 198 2310 0 g16_2 w21_filt_2 tight21_2 = true ∧ tight21_2.Pairwise (· < ·) := by decide +kernel
-private def g21Sols_2 : List (List Nat × List Nat) := [
-  ([97,28674,33802,35074], [1,0,2,1,3,2,4,3,5,4,3,6,5,4,7,6,5,8,7,6,9,8,7,10,9,8,11,10,9,8,7,12,11,10,9,8,0,13,12,11,10,9,1,14,13,12,11,10,2,15,14,13,12,11,3,1,16,15,14,13,12,5,4,3,2,0,17,16,15,14,13,11,10,6,5,4,3,1,18,17,16,15,14,12,11,8,7,6,5,4,2,19,18,17,16,15,14,13,12,9,8,7,6,5,3]),
-  ([28672,32865,33802,35074], [1,0,2,1,3,2,4,3,5,4,6,5,7,6,8,7,9,8,10,9,11,10,12,11,4,0,13,12,6,5,1,14,13,9,7,6,2,15,14,10,8,7,6,3,1,16,15,11,10,9,8,7,4,2,1,0,17,16,15,12,11,10,9,8,5,4,3,2,1,18,17,16,13,12,11,10,9,6,5,4,3,2,1,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0])
-]
-set_option maxRecDepth 30000 in set_option maxHeartbeats 30000000 in
-private theorem enum21_2_ok : (enumGenAux 7 16 (inds g16_2) ((inds g16_2).filter (fun p => p.2 == 5)) 3 4 15 tight21_2 []).all (fun cs => g21Sols_2.any (fun e => decide (e.1 = cs))) = true ∧ g21Sols_2.all (fun e => decide (relabel e.2 (attach e.1 g16_2) ∈ targetCodes)) = true := by decide +kernel
 
 /- ## Structural glue: R(3,6)=18, non-neighborhood edge bounds, forcing lemma, and H2 -/
 
@@ -4644,131 +4427,6 @@ private theorem exists_deg4_e32 (G : SimpleGraph (Fin 21)) [DecidableRel G.Adj]
       rw [Finset.sum_pair hu12] at h2
       omega
     omega
-
-/-- Stage 4: Classify every 21-vertex 51-edge (3,7)-graph on `Fin 21` into the 4 published codes. -/
-private theorem classify_21_51 (G : SimpleGraph (Fin 21)) [DecidableRel G.Adj]
-    (ht : G.CliqueFree 3) (hi : Gᶜ.CliqueFree 7) (h51 : G.edgeFinset.card = 51) :
-    ∃ vs : List (Fin 21), vs.Nodup ∧ (∀ x, x ∈ vs) ∧ encode G vs ∈ targetCodes := by
-  classical
-  obtain ⟨hmin4, v0, hv0_deg, hv0_e32⟩ := exists_deg4_e32 G ht hi h51
-  set B := Gᶜ.neighborFinset v0
-  have hBcard : B.card = 16 := by
-    have hc := G.degree_compl v0; rw [Fintype.card_fin] at hc
-    rw [SimpleGraph.card_neighborFinset_eq_degree]; omega
-  have hBsmall : Small G B 6 := induce_small_of_nonneighbors G 6 hi v0
-  have hrem := RamseyDeficiency.removed G ht v0
-  dsimp only at hrem
-  rw [h51] at hrem
-  change (G.induce (B : Set (Fin 21))).edgeFinset.card + ∑ u ∈ G.neighborFinset v0, G.degree u ≤ 51 at hrem
-  have hsumN_le19 : ∑ u ∈ G.neighborFinset v0, G.degree u ≤ 19 := by omega
-  obtain ⟨_, h4reg | hg16⟩ := classify_16_le32 G ht B hBcard hBsmall (by omega)
-  · -- 4-regular (3,6;16): killed by dual cert4reg_to_21_0 / _1!
-    obtain ⟨i, hi2, vs16, hnd16, hcov16, henc16⟩ := h4reg
-    obtain ⟨_, cs, _, _, _, _, _, hlen, hmem, hok, _, hsum⟩ :=
-      ext_on_rep G ht 7 hi v0 4 3 hv0_deg (fun u _ => hmin4 u) vs16 hnd16 hcov16 (g4regRep i) henc16
-    have hbud : (cs.map (countBits (g4regRep i).length)).sum ≤ 15 := by omega
-    rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl
-    · rw [show g4regRep 0 = g4reg_0 from rfl] at hmem hok hbud
-      exact (viaDualGen 7 4 3 15 _ _ _ g4reg_0 cs w4reg_to_21_0 hlen hmem hok hbud cert4reg_to_21_0).elim
-    · rw [show g4regRep 1 = g4reg_1 from rfl] at hmem hok hbud
-      exact (viaDualGen 7 4 3 15 _ _ _ g4reg_1 cs w4reg_to_21_1 hlen hmem hok hbud cert4reg_to_21_1).elim
-  · -- g16_0, g16_1, g16_2: tight dual filter + exact sorted enum + relabel to targetCodes!
-    obtain ⟨i, hi3, vs16, hnd16, hcov16, henc16⟩ := hg16
-    obtain ⟨front, cs, _, _, hnd21, hcov21, henc21, hlen, hmem, hok, hsort, hsum⟩ :=
-      ext_on_rep G ht 7 hi v0 4 3 hv0_deg (fun u _ => hmin4 u) vs16 hnd16 hcov16 (g16Rep i) henc16
-    have hbud : (cs.map (countBits (g16Rep i).length)).sum ≤ 15 := by omega
-    have htop_sub (g : List Nat) : ∀ p ∈ (inds g).filter (fun p => p.2 == 5), p ∈ inds g ∧ 5 ≤ p.2 :=
-      fun p hp => ⟨(List.mem_filter.mp hp).1, by have := (List.mem_filter.mp hp).2; simp only [beq_iff_eq] at this; omega⟩
-    rcases (show i = 0 ∨ i = 1 ∨ i = 2 by omega) with rfl | rfl | rfl
-    · rw [show g16Rep 0 = g16_0 from rfl] at hmem hok hbud henc21
-      have htight := viaDualFilter 7 4 3 15 _ _ _ g16_0 cs w21_filt_0 tight21_0 hlen hmem hok hbud cert21_filt_0.1
-      have hin := enumGenAux_complete 7 16 (inds g16_0) _ (htop_sub g16_0) 3 4 15 tight21_0 [] cs hlen
-        (fun x hx => ⟨htight x hx, by obtain ⟨p, hp, rfl, hp1, _⟩ := hmem x hx; change 3 ≤ countBits g16_0.length p.1; rw [countBits_inds_eq g16_0 p hp]; exact hp1⟩)
-        hsort cert21_filt_0.2 hbud (by simpa using hok)
-      simp only [List.reverse_nil, List.nil_append] at hin
-      have hany := List.all_eq_true.mp enum21_0_ok.1 cs hin
-      obtain ⟨e, he_in, he_eq⟩ := List.any_eq_true.mp hany
-      have he1 : e.1 = cs := of_decide_eq_true he_eq
-      have hrel := of_decide_eq_true (List.all_eq_true.mp enum21_0_ok.2 e he_in)
-      obtain ⟨vs21, hperm, henc'⟩ := relabel_real G e.2 (v0 :: front ++ vs16)
-      rw [henc21, ← he1] at henc'
-      change encode G vs21 = relabel e.2 (attach e.1 g16_0) at henc'
-      exact ⟨vs21, hperm.nodup_iff.mpr hnd21, fun x => hperm.mem_iff.mpr (List.mem_toFinset.mp (hcov21 ▸ Finset.mem_univ x)), henc' ▸ hrel⟩
-    · rw [show g16Rep 1 = g16_1 from rfl] at hmem hok hbud henc21
-      have htight := viaDualFilter 7 4 3 15 _ _ _ g16_1 cs w21_filt_1 tight21_1 hlen hmem hok hbud cert21_filt_1.1
-      have hin := enumGenAux_complete 7 16 (inds g16_1) _ (htop_sub g16_1) 3 4 15 tight21_1 [] cs hlen
-        (fun x hx => ⟨htight x hx, by obtain ⟨p, hp, rfl, hp1, _⟩ := hmem x hx; change 3 ≤ countBits g16_1.length p.1; rw [countBits_inds_eq g16_1 p hp]; exact hp1⟩)
-        hsort cert21_filt_1.2 hbud (by simpa using hok)
-      simp only [List.reverse_nil, List.nil_append] at hin
-      have hany := List.all_eq_true.mp enum21_1_ok.1 cs hin
-      obtain ⟨e, he_in, he_eq⟩ := List.any_eq_true.mp hany
-      have he1 : e.1 = cs := of_decide_eq_true he_eq
-      have hrel := of_decide_eq_true (List.all_eq_true.mp enum21_1_ok.2 e he_in)
-      obtain ⟨vs21, hperm, henc'⟩ := relabel_real G e.2 (v0 :: front ++ vs16)
-      rw [henc21, ← he1] at henc'
-      change encode G vs21 = relabel e.2 (attach e.1 g16_1) at henc'
-      exact ⟨vs21, hperm.nodup_iff.mpr hnd21, fun x => hperm.mem_iff.mpr (List.mem_toFinset.mp (hcov21 ▸ Finset.mem_univ x)), henc' ▸ hrel⟩
-    · rw [show g16Rep 2 = g16_2 from rfl] at hmem hok hbud henc21
-      have htight := viaDualFilter 7 4 3 15 _ _ _ g16_2 cs w21_filt_2 tight21_2 hlen hmem hok hbud cert21_filt_2.1
-      have hin := enumGenAux_complete 7 16 (inds g16_2) _ (htop_sub g16_2) 3 4 15 tight21_2 [] cs hlen
-        (fun x hx => ⟨htight x hx, by obtain ⟨p, hp, rfl, hp1, _⟩ := hmem x hx; change 3 ≤ countBits g16_2.length p.1; rw [countBits_inds_eq g16_2 p hp]; exact hp1⟩)
-        hsort cert21_filt_2.2 hbud (by simpa using hok)
-      simp only [List.reverse_nil, List.nil_append] at hin
-      have hany := List.all_eq_true.mp enum21_2_ok.1 cs hin
-      obtain ⟨e, he_in, he_eq⟩ := List.any_eq_true.mp hany
-      have he1 : e.1 = cs := of_decide_eq_true he_eq
-      have hrel := of_decide_eq_true (List.all_eq_true.mp enum21_2_ok.2 e he_in)
-      obtain ⟨vs21, hperm, henc'⟩ := relabel_real G e.2 (v0 :: front ++ vs16)
-      rw [henc21, ← he1] at henc'
-      change encode G vs21 = relabel e.2 (attach e.1 g16_2) at henc'
-      exact ⟨vs21, hperm.nodup_iff.mpr hnd21, fun x => hperm.mem_iff.mpr (List.mem_toFinset.mp (hcov21 ▸ Finset.mem_univ x)), henc' ▸ hrel⟩
-
-private theorem bits_eq_foldr (bs : List Bool) :
-    bits bs = bs.foldr (fun b k => 2 * k + b.toNat) 0 := by
-  induction bs with
-  | nil => rfl
-  | cons b bs ih => simp [bits, ih]
-
-private theorem encode_eq_foldr {V : Type*} (D : SimpleGraph V) [DecidableRel D.Adj] (vs : List V) :
-    (vs.foldr (fun v (p : List V × List ℕ) =>
-      (v :: p.1, (p.1.map fun x => decide (D.Adj v x)).foldr (fun b k => 2 * k + b.toNat) 0 :: p.2)) ([], [])).1 = vs ∧
-    (vs.foldr (fun v (p : List V × List ℕ) =>
-      (v :: p.1, (p.1.map fun x => decide (D.Adj v x)).foldr (fun b k => 2 * k + b.toNat) 0 :: p.2)) ([], [])).2 =
-    encode D vs := by
-  induction vs with
-  | nil => exact ⟨rfl, rfl⟩
-  | cons v vs ih =>
-    simp only [List.foldr_cons, ih.1, ih.2, encode, bits_eq_foldr, and_self]
-
-private theorem encode_comap_map {α β : Type*} (D : SimpleGraph β) [DecidableRel D.Adj]
-    (e : α ≃ β) (vs : List α) :
-    encode D (vs.map e) = encode (D.comap e) vs := by
-  induction vs with
-  | nil => rfl
-  | cons v vs ih =>
-    simp only [List.map_cons, encode, List.map_map, ih]
-    rfl
-
-theorem h2_solution : OMA.R_RamseyNumbers_ramsey_number_three_nine_R2.H2 := by
-  classical
-  intro V _ _ D _ hcard ht hi hedges
-  let e : Fin 21 ≃ V := (Fintype.equivFinOfCardEq hcard).symm
-  let G : SimpleGraph (Fin 21) := D.comap e
-  let iso : G ≃g D := { toEquiv := e, map_rel_iff' := Iff.rfl }
-  have hG3 : G.CliqueFree 3 := SimpleGraph.CliqueFree.comap iso.toEmbedding.isContained ht
-  have hG7 : Gᶜ.CliqueFree 7 := SimpleGraph.CliqueFree.comap (SimpleGraph.Embedding.complEquiv iso.toEmbedding).isContained hi
-  have hGe : G.edgeFinset.card = 51 := by
-    have h1 := G.sum_degrees_eq_twice_card_edges
-    have h2 := D.sum_degrees_eq_twice_card_edges
-    have hsum : ∑ i, G.degree i = ∑ x, D.degree x := by
-      calc ∑ i, G.degree i = ∑ i, D.degree (e i) := Finset.sum_congr rfl (fun i _ => (iso.degree_eq i).symm)
-        _ = ∑ x, D.degree x := Equiv.sum_comp e (fun x => D.degree x)
-    omega
-  obtain ⟨vs, hnd, hall, hcode⟩ := classify_21_51 G hG3 hG7 hGe
-  refine ⟨vs.map e, hnd.map e.injective, fun x => List.mem_map.mpr ⟨e.symm x, hall _, e.apply_symm_apply x⟩, ?_⟩
-  change (vs.map e |>.foldr _ ([], [])).2 ∈ targetCodes
-  rw [(encode_eq_foldr D (vs.map e)).2, encode_comap_map D e vs]
-  exact hcode
 
 end OMA.RamseyFinite
 end RamseyFiniteSection
