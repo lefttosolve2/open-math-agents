@@ -7,7 +7,9 @@ import Mathlib
 Problem: oeis-a264946.R1.H2. Credit: @vincentkoc.
 
 Manuel Kauers and Christoph Koutschan proposed the array recurrence in 2023.
-Vaclav Kotesovec conjectured the leading asymptotic for Sudharsan Rajendiran’s sequence.
+Vaclav Kotesovec conjectured the leading asymptotic for R. H. Hardin’s sequence.
+Sudharsan Rajendiran formalized the OMA statement. Dawson Metzger-Fleetwood previously
+proved the array asymptotic by Fourier analysis (see OMA issue 111367).
 @minimumnz supplied the H1/H2 reduction and a generating-function proof of the asymptotic:
 https://github.com/minimumnz/open-math-agents/tree/027f384acf764fb4f94c5388b337c9395c3e4c1b/research/balanced-color-arrays
 
