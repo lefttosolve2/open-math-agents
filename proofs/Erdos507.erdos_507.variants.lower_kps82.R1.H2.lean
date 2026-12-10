@@ -4,11 +4,11 @@ import Mathlib
 /-! A finite version of the weighted argument of Verstraete and Wilson
 (Independent sets in hypergraphs, arXiv:2409.19908), specialized to triples.
 The first sampling step deletes short Berge cycles. The second part uses the
-probability measure on independent sets with weight exponential in the number
+probability measure on q5 sets with weight exponential in the number
 of pairs they span in the two-shadow. -/
 
 
-/-! Finite estimates for the weighted-independent-set proof of the
+/-! Finite estimates for the weighted-q5-set proof of the
 logarithmic independence bound for linear triple systems. -/
 
 namespace OMA.HypergraphWeights
@@ -444,67 +444,67 @@ section Vertices
 
 variable {V : Type*} [DecidableEq V]
 
-def incidence (E : Finset (Finset V)) (v : V) : Finset (Finset V) :=
+def q1 (E : Finset (Finset V)) (v : V) : Finset (Finset V) :=
   E.filter (v ∈ ·)
 
-def neighbors (E : Finset (Finset V)) (v : V) : Finset V :=
-  (incidence E v).biUnion (fun e => e.erase v)
+def q2 (E : Finset (Finset V)) (v : V) : Finset V :=
+  (q1 E v).biUnion (fun e => e.erase v)
 
 def shadow (E : Finset (Finset V)) : Finset (Finset V) :=
   E.biUnion (fun e => e.powersetCard 2)
 
-def independent (E : Finset (Finset V)) (U : Finset V) : Prop :=
+def q5 (E : Finset (Finset V)) (U : Finset V) : Prop :=
   ∀ e ∈ E, ¬ e ⊆ U
 
-instance (E : Finset (Finset V)) (U : Finset V) : Decidable (independent E U) :=
+instance (E : Finset (Finset V)) (U : Finset V) : Decidable (q5 E U) :=
   inferInstanceAs (Decidable (∀ e ∈ E, ¬ e ⊆ U))
 
 def independentSets (Q : Finset V) (E : Finset (Finset V)) : Finset (Finset V) :=
-  Q.powerset.filter (independent E)
+  Q.powerset.filter (q5 E)
 
-def uniformThree (Q : Finset V) (E : Finset (Finset V)) : Prop :=
+def q3 (Q : Finset V) (E : Finset (Finset V)) : Prop :=
   ∀ e ∈ E, e ⊆ Q ∧ e.card = 3
 
 def linear (E : Finset (Finset V)) : Prop :=
   ∀ e ∈ E, ∀ f ∈ E, e ≠ f → (e∩f).card ≤ 1
 
-def triangleFree (E : Finset (Finset V)) : Prop :=
+def q13 (E : Finset (Finset V)) : Prop :=
   ∀ e ∈ E, ∀ f ∈ E, ∀ g ∈ E, e ≠ f → f ≠ g → g ≠ e →
     ∀ x ∈ e ∩ f, ∀ y ∈ f ∩ g, ∀ z ∈ g ∩ e, x ≠ y → y ≠ z → z ≠ x → False
 
-@[simp] theorem mem_incidence {E : Finset (Finset V)} {v : V} {e : Finset V} :
-    e ∈ incidence E v ↔ e ∈ E ∧ v ∈ e := by simp [incidence]
+@[simp] theorem q11 {E : Finset (Finset V)} {v : V} {e : Finset V} :
+    e ∈ q1 E v ↔ e ∈ E ∧ v ∈ e := by simp [q1]
 
-@[simp] theorem mem_neighbors {E : Finset (Finset V)} {v x : V} :
-    x ∈ neighbors E v ↔ x ≠ v ∧ ∃ e ∈ E, v ∈ e ∧ x ∈ e := by
-  simp only [neighbors,mem_biUnion,mem_incidence,mem_erase]
+@[simp] theorem q9 {E : Finset (Finset V)} {v x : V} :
+    x ∈ q2 E v ↔ x ≠ v ∧ ∃ e ∈ E, v ∈ e ∧ x ∈ e := by
+  simp only [q2,mem_biUnion,q11,mem_erase]
   tauto
 
-@[simp] theorem center_not_neighbor (E : Finset (Finset V)) (v : V) : v ∉ neighbors E v := by
+@[simp] theorem center_not_neighbor (E : Finset (Finset V)) (v : V) : v ∉ q2 E v := by
   simp
 
 theorem neighbor_symmetric {E : Finset (Finset V)} {v x : V} :
-    x ∈ neighbors E v ↔ v ∈ neighbors E x := by
-  simp only [mem_neighbors]
+    x ∈ q2 E v ↔ v ∈ q2 E x := by
+  simp only [q9]
   constructor <;>
     rintro ⟨h,e,he,ha,hb⟩ <;> exact ⟨h.symm,e,he,hb,ha⟩
 
-theorem neighbors_subset {Q : Finset V} {E : Finset (Finset V)} (hU : uniformThree Q E) (v : V) :
-    neighbors E v ⊆ Q := by
+theorem neighbors_subset {Q : Finset V} {E : Finset (Finset V)} (hU : q3 Q E) (v : V) :
+    q2 E v ⊆ Q := by
   intro x hx
-  obtain ⟨_,e,he,_,hxe⟩ := mem_neighbors.mp hx
+  obtain ⟨_,e,he,_,hxe⟩ := q9.mp hx
   exact (hU e he).1 hxe
 
-theorem link_card {Q : Finset V} {E : Finset (Finset V)} (hU : uniformThree Q E)
-    {v : V} {e : Finset V} (he : e ∈ incidence E v) : (e.erase v).card = 2 := by
-  obtain ⟨he',hv⟩ := mem_incidence.mp he
+theorem link_card {Q : Finset V} {E : Finset (Finset V)} (hU : q3 Q E)
+    {v : V} {e : Finset V} (he : e ∈ q1 E v) : (e.erase v).card = 2 := by
+  obtain ⟨he',hv⟩ := q11.mp he
   rw [card_erase_of_mem hv,(hU e he').2]
 
 theorem link_disjoint {E : Finset (Finset V)} (hL : linear E)
-    {v : V} {e f : Finset V} (he : e ∈ incidence E v) (hf : f ∈ incidence E v)
+    {v : V} {e f : Finset V} (he : e ∈ q1 E v) (hf : f ∈ q1 E v)
     (hef : e ≠ f) : Disjoint (e.erase v) (f.erase v) := by
-  obtain ⟨he',hve⟩ := mem_incidence.mp he
-  obtain ⟨hf',hvf⟩ := mem_incidence.mp hf
+  obtain ⟨he',hve⟩ := q11.mp he
+  obtain ⟨hf',hvf⟩ := q11.mp hf
   rw [Finset.disjoint_left]
   intro x hxe hxf
   have hord : 1 < (e ∩ f).card := one_lt_card.mpr
@@ -513,14 +513,14 @@ theorem link_disjoint {E : Finset (Finset V)} (hL : linear E)
   exact hord.not_ge (hL e he' f hf' hef)
 
 theorem edge_away_meets_neighbors_at_most_once {E : Finset (Finset V)}
-    (hL : linear E) (hT : triangleFree E) {v : V} {e : Finset V} (he : e ∈ E) (hv : v ∉ e) :
-    (e∩neighbors E v).card ≤ 1 := by
+    (hL : linear E) (hT : q13 E) {v : V} {e : Finset V} (he : e ∈ E) (hv : v ∉ e) :
+    (e∩q2 E v).card ≤ 1 := by
   by_contra! h
   obtain ⟨x,hx,y,hy,hxy⟩ := one_lt_card.mp h
   have hxe := (mem_inter.mp hx).1
   have hye := (mem_inter.mp hy).1
-  obtain ⟨hxv,f,hf,hvf,hxf⟩ := mem_neighbors.mp (mem_inter.mp hx).2
-  obtain ⟨hyv,g,hg,hvg,hyg⟩ := mem_neighbors.mp (mem_inter.mp hy).2
+  obtain ⟨hxv,f,hf,hvf,hxf⟩ := q9.mp (mem_inter.mp hx).2
+  obtain ⟨hyv,g,hg,hvg,hyg⟩ := q9.mp (mem_inter.mp hy).2
   have hef : e ≠ f := fun h => hv (h ▸ hvf)
   have hge : g ≠ e := fun h => hv (h ▸ hvg)
   by_cases hfg : f = g
@@ -532,9 +532,9 @@ theorem edge_away_meets_neighbors_at_most_once {E : Finset (Finset V)}
       x (mem_inter.mpr ⟨hxe,hxf⟩) v (mem_inter.mpr ⟨hvf,hvg⟩)
       y (mem_inter.mpr ⟨hyg,hye⟩) hxv hyv.symm hxy.symm
 
-theorem degree_sum {Q : Finset V} {E : Finset (Finset V)} (hU : uniformThree Q E) :
-    ∑ v ∈ Q,(incidence E v).card = 3*E.card := by
-  simp only [incidence,card_filter]
+theorem degree_sum {Q : Finset V} {E : Finset (Finset V)} (hU : q3 Q E) :
+    ∑ v ∈ Q,(q1 E v).card = 3*E.card := by
+  simp only [q1,card_filter]
   rw [sum_comm]
   calc
     _ = ∑ _e ∈ E,(3:ℕ) := by
@@ -547,17 +547,17 @@ theorem degree_sum {Q : Finset V} {E : Finset (Finset V)} (hU : uniformThree Q E
       rw [← card_filter,heq,(hU e he).2]
     _ = _ := by simp [sum_const, nsmul_eq_mul, Nat.mul_comm]
 
-theorem neighbor_card {Q : Finset V} {E : Finset (Finset V)} (hU : uniformThree Q E)
-    (hL : linear E) (v : V) : (neighbors E v).card = 2 * (incidence E v).card := by
-  unfold neighbors
+theorem neighbor_card {Q : Finset V} {E : Finset (Finset V)} (hU : q3 Q E)
+    (hL : linear E) (v : V) : (q2 E v).card = 2 * (q1 E v).card := by
+  unfold q2
   rw [card_biUnion (fun e he f hf hne => link_disjoint hL he hf hne)]
   calc
-    _ = ∑ _e ∈ incidence E v, (2:ℕ) := sum_congr rfl (fun e he => link_card hU he)
+    _ = ∑ _e ∈ q1 E v, (2:ℕ) := sum_congr rfl (fun e he => link_card hU he)
     _ = _ := by simp [sum_const, nsmul_eq_mul, Nat.mul_comm]
 
 theorem shadow_pair {E : Finset (Finset V)} {x y : V} (hxy : x ≠ y) :
-    ({x,y} : Finset V) ∈ shadow E ↔ y ∈ neighbors E x := by
-  simp only [shadow,mem_biUnion,mem_powersetCard,mem_neighbors]
+    ({x,y} : Finset V) ∈ shadow E ↔ y ∈ q2 E x := by
+  simp only [shadow,mem_biUnion,mem_powersetCard,q9]
   have hcard : ({x,y} : Finset V).card = 2 := by simp [hxy]
   simp [hcard,hxy.symm,insert_subset_iff, singleton_subset_iff]
 
@@ -576,8 +576,8 @@ theorem unique_shadow_edge {E : Finset (Finset V)} (hL : linear E)
 
 
 theorem independent_remove_edges {Q : Finset V} {E : Finset (Finset V)}
-    (hU : uniformThree Q E) :
-    ∃ I ⊆ Q, independent E I ∧ Q.card ≤ I.card + E.card := by
+    (hU : q3 Q E) :
+    ∃ I ⊆ Q, q5 E I ∧ Q.card ≤ I.card + E.card := by
   have hchoose (e : E) : ∃ x, x ∈ e.val := by
     have hc := (hU e.val e.property).2
     exact card_pos.mp (by omega)
@@ -598,23 +598,23 @@ theorem independent_remove_edges {Q : Finset V} {E : Finset (Finset V)}
     omega
 
 theorem remove_high_degree {Q : Finset V} {E : Finset (Finset V)}
-    (hU : uniformThree Q E) (d : ℝ) (hd : 0 < d)
+    (hU : q3 Q E) (d : ℝ) (hd : 0 < d)
     (hAverage : 3*(E.card : ℝ) ≤ d*Q.card) :
     ∃ S ⊆ Q, Q.card ≤ 2 * S.card ∧
-      ∀ v ∈ S, ((incidence (E.filter (· ⊆ S)) v).card : ℝ) ≤ 2*d := by
+      ∀ v ∈ S, ((q1 (E.filter (· ⊆ S)) v).card : ℝ) ≤ 2*d := by
   classical
-  let B := Q.filter fun v => 2*d < ((incidence E v).card : ℝ)
+  let B := Q.filter fun v => 2*d < ((q1 E v).card : ℝ)
   have hB : B ⊆ Q := filter_subset _ _
-  have hsum : (∑ v ∈ Q, ((incidence E v).card : ℝ)) = 3*(E.card : ℝ) := by
+  have hsum : (∑ v ∈ Q, ((q1 E v).card : ℝ)) = 3*(E.card : ℝ) := by
     exact_mod_cast degree_sum hU
   have hBad : 2*d*(B.card : ℝ) ≤ d*Q.card := by
     calc
       _ = ∑ _v ∈ B, (2*d) := by rw [sum_const,nsmul_eq_mul]; ring
-      _ ≤ ∑ v ∈ B, ((incidence E v).card : ℝ) := by
+      _ ≤ ∑ v ∈ B, ((q1 E v).card : ℝ) := by
         apply sum_le_sum
         intro v hv
         exact (mem_filter.mp hv).2.le
-      _ ≤ ∑ v ∈ Q, ((incidence E v).card : ℝ) :=
+      _ ≤ ∑ v ∈ Q, ((q1 E v).card : ℝ) :=
         sum_le_sum_of_subset_of_nonneg hB (fun _ _ _ => Nat.cast_nonneg _)
       _ ≤ _ := hsum.le.trans hAverage
   have hBCard : 2*B.card ≤ Q.card := by
@@ -627,39 +627,39 @@ theorem remove_high_degree {Q : Finset V} {E : Finset (Finset V)}
   · intro v hv
     have hvQ := (mem_sdiff.mp hv).1
     have hnot := (mem_sdiff.mp hv).2
-    have hOld : ((incidence E v).card : ℝ) ≤ 2*d := by
+    have hOld : ((q1 E v).card : ℝ) ≤ 2*d := by
       by_contra! h
       exact hnot (mem_filter.mpr ⟨hvQ,h⟩)
-    have hinc : incidence (E.filter (· ⊆ Q \ B)) v ⊆ incidence E v := by
+    have hinc : q1 (E.filter (· ⊆ Q \ B)) v ⊆ q1 E v := by
       intro e he
-      rw [mem_incidence] at he ⊢
+      rw [q11] at he ⊢
       exact ⟨(mem_filter.mp he.1).1,he.2⟩
     exact (Nat.cast_le.mpr (card_le_card hinc)).trans hOld
 
 
 
-def outside (Q : Finset V) (E : Finset (Finset V)) (v : V) : Finset V :=
-  Q \ insert v (neighbors E v)
+def q15 (Q : Finset V) (E : Finset (Finset V)) (v : V) : Finset V :=
+  Q \ insert v (q2 E v)
 
-def withCenter (v : V) (b : Bool) (I : Finset V) : Finset V :=
+def q16 (v : V) (b : Bool) (I : Finset V) : Finset V :=
   if b then insert v I else I
 
-def extension (v : V) (b : Bool) (T J : Finset V) : Finset V :=
-  withCenter v b (T ∪ J)
+def q6 (v : V) (b : Bool) (T J : Finset V) : Finset V :=
+  q16 v b (T ∪ J)
 
 theorem center_not_outside (Q : Finset V) (E : Finset (Finset V)) (v : V) :
-    v ∉ outside Q E v := by simp [outside]
+    v ∉ q15 Q E v := by simp [q15]
 
-theorem outside_disjoint_neighbors (Q : Finset V) (E : Finset (Finset V)) (v : V) :
-    Disjoint (outside Q E v) (neighbors E v) := by
+theorem q12 (Q : Finset V) (E : Finset (Finset V)) (v : V) :
+    Disjoint (q15 Q E v) (q2 E v) := by
   rw [Finset.disjoint_left]
   intro x hx hy
   exact (mem_sdiff.mp hx).2 (mem_insert_of_mem hy)
 
 theorem extension_subset {Q : Finset V} {E : Finset (Finset V)}
-    (hU : uniformThree Q E) {v : V} (hv : v ∈ Q) {T J : Finset V}
-    (hT : T ⊆ outside Q E v) (hJ : J ⊆ neighbors E v) (b : Bool) :
-    extension v b T J ⊆ Q := by
+    (hU : q3 Q E) {v : V} (hv : v ∈ Q) {T J : Finset V}
+    (hT : T ⊆ q15 Q E v) (hJ : J ⊆ q2 E v) (b : Bool) :
+    q6 v b T J ⊆ Q := by
   have hT' : T ⊆ Q := hT.trans sdiff_subset
   have hJ' : J ⊆ Q := hJ.trans (neighbors_subset hU _)
   have hTJ := union_subset hT' hJ'
@@ -669,26 +669,26 @@ theorem extension_subset {Q : Finset V} {E : Finset (Finset V)}
 
 theorem reconstruct_extension {Q : Finset V} {E : Finset (Finset V)} {v : V} {I : Finset V}
     (hI : I ⊆ Q) :
-    extension v (decide (v ∈ I)) (I ∩ outside Q E v) (I ∩ neighbors E v) = I := by
+    q6 v (decide (v ∈ I)) (I ∩ q15 Q E v) (I ∩ q2 E v) = I := by
   ext x
   by_cases hx : x = v
   · subst x
-    by_cases hvI : v ∈ I <;> simp [extension,withCenter,outside,hvI]
-  · by_cases hxN : x ∈ neighbors E v
-    · by_cases hvI : v ∈ I <;> simp [extension,withCenter,outside,hx,hxN,hvI]
-    · by_cases hvI : v ∈ I <;> simp [extension,withCenter,outside,hx,hxN,hvI,mem_sdiff]
+    by_cases hvI : v ∈ I <;> simp [q6,q16,q15,hvI]
+  · by_cases hxN : x ∈ q2 E v
+    · by_cases hvI : v ∈ I <;> simp [q6,q16,q15,hx,hxN,hvI]
+    · by_cases hvI : v ∈ I <;> simp [q6,q16,q15,hx,hxN,hvI,mem_sdiff]
       all_goals exact fun h => hI h
 
 theorem extension_independent_iff {Q : Finset V} {E : Finset (Finset V)}
-    (hL : linear E) (hTriangle : triangleFree E) {v : V}
-    {T J : Finset V} (hT : T ⊆ outside Q E v) (hJ : J ⊆ neighbors E v)
-    (hIT : independent E T) (b : Bool) :
-    independent E (extension v b T J) ↔
-      (∀ x ∈ J, independent E (insert x T)) ∧
-      (b = true → ∀ e ∈ incidence E v, ¬ e.erase v ⊆ J) := by
+    (hL : linear E) (hTriangle : q13 E) {v : V}
+    {T J : Finset V} (hT : T ⊆ q15 Q E v) (hJ : J ⊆ q2 E v)
+    (hIT : q5 E T) (b : Bool) :
+    q5 E (q6 v b T J) ↔
+      (∀ x ∈ J, q5 E (insert x T)) ∧
+      (b = true → ∀ e ∈ q1 E v, ¬ e.erase v ⊆ J) := by
   have hvT : v ∉ T := fun h => center_not_outside Q E v (hT h)
   have hvJ : v ∉ J := fun h => center_not_neighbor E v (hJ h)
-  have hTJ : T ∪ J ⊆ extension v b T J := by
+  have hTJ : T ∪ J ⊆ q6 v b T J := by
     cases b
     · exact Subset.rfl
     · exact subset_insert _ _
@@ -703,36 +703,36 @@ theorem extension_independent_iff {Q : Finset V} {E : Finset (Finset V)}
       exact ⟨mem_union_right _ hx,subset_union_left⟩
     · intro hb e he hErase
       subst b
-      obtain ⟨heE,hve⟩ := mem_incidence.mp he
+      obtain ⟨heE,hve⟩ := q11.mp he
       apply h e heE
       intro x hx
       by_cases hEq : x = v
       · subst x
-        simp [extension,withCenter]
+        simp [q6,q16]
       · have hxJ := hErase (mem_erase.mpr ⟨hEq,hx⟩)
-        simp [extension,withCenter,hxJ]
+        simp [q6,q16,hxJ]
   · rintro ⟨hAvail,hPairs⟩ e he heIn
     by_cases hve : v ∈ e
     · have hb : b = true := by
         cases b
         · have h := heIn hve
-          simp [extension,withCenter,hvT,hvJ] at h
+          simp [q6,q16,hvT,hvJ] at h
         · rfl
-      apply hPairs hb e (mem_incidence.mpr ⟨he,hve⟩)
+      apply hPairs hb e (q11.mpr ⟨he,hve⟩)
       intro x hx
       have hxv := (mem_erase.mp hx).1
       have hxe := (mem_erase.mp hx).2
-      have hxN : x ∈ neighbors E v := mem_neighbors.mpr ⟨hxv,e,he,hve,hxe⟩
+      have hxN : x ∈ q2 E v := q9.mpr ⟨hxv,e,he,hve,hxe⟩
       have hxin := heIn hxe
-      simp only [extension,withCenter,hb,if_true,mem_insert,mem_union,hxv,false_or] at hxin
+      simp only [q6,q16,hb,if_true,mem_insert,mem_union,hxv,false_or] at hxin
       rcases hxin with hxT | hxJ
-      · exact ((Finset.disjoint_left.mp (outside_disjoint_neighbors Q E v)) (hT hxT) hxN).elim
+      · exact ((Finset.disjoint_left.mp (q12 Q E v)) (hT hxT) hxN).elim
       · exact hxJ
     · have hrest : e ⊆ T ∪ J := by
         intro x hx
         have hin := heIn hx
         have hxv : x ≠ v := fun h => hve (h ▸ hx)
-        cases b <;> simpa [extension,withCenter,hxv] using hin
+        cases b <;> simpa [q6,q16,hxv] using hin
       have hbound := edge_away_meets_neighbors_at_most_once hL hTriangle he hve
       by_cases hInt : (e ∩ J).Nonempty
       · obtain ⟨x,hx⟩ := hInt
@@ -755,7 +755,7 @@ theorem extension_independent_iff {Q : Finset V} {E : Finset (Finset V)}
         · exact (hInt ⟨x,mem_inter.mpr ⟨hx,hxJ⟩⟩).elim
 
 
-def shadowCount (E : Finset (Finset V)) (J : Finset V) : ℕ :=
+def q4 (E : Finset (Finset V)) (J : Finset V) : ℕ :=
   ((shadow E).filter (· ⊆ J)).card
 
 private theorem official_pair_card {E : Finset (Finset V)} {s : Finset V} (hs : s ∈ shadow E) :
@@ -764,14 +764,14 @@ private theorem official_pair_card {E : Finset (Finset V)} {s : Finset V} (hs : 
   exact (mem_powersetCard.mp he).2
 
 private theorem shadow_count_insert {E : Finset (Finset V)} {J : Finset V} {x : V}
-    (hx : x ∉ J) : shadowCount E (insert x J) = shadowCount E J + (neighbors E x ∩ J).card := by
+    (hx : x ∉ J) : q4 E (insert x J) = q4 E J + (q2 E x ∩ J).card := by
   let A := (shadow E).filter (· ⊆ J)
-  let B := (neighbors E x ∩ J).image (fun y => ({x,y} : Finset V))
-  have hBCard : B.card = (neighbors E x ∩ J).card := by
+  let B := (q2 E x ∩ J).image (fun y => ({x,y} : Finset V))
+  have hBCard : B.card = (q2 E x ∩ J).card := by
     apply card_image_of_injOn
     intro y hy z hz hEq
-    have hyN : y ∈ neighbors E x := (mem_inter.mp hy).1
-    have hyne : y ≠ x := (mem_neighbors.mp hyN).1
+    have hyN : y ∈ q2 E x := (mem_inter.mp hy).1
+    have hyne : y ≠ x := (q9.mp hyN).1
     change ({x,y} : Finset V) = {x,z} at hEq
     have hyMem : y ∈ ({x,z} : Finset V) := by rw [← hEq]; simp
     simpa [hyne] using hyMem
@@ -796,11 +796,11 @@ private theorem shadow_count_insert {E : Finset (Finset V)} {J : Finset V} {x : 
         rcases hxin with rfl | rfl
         · subst s
           have hJ : b ∈ J := by simpa [hab.symm] using hsIns (by simp : b ∈ ({x,b} : Finset V))
-          have hN : b ∈ neighbors E x := (shadow_pair hab).mp hsE
+          have hN : b ∈ q2 E x := (shadow_pair hab).mp hsE
           exact mem_union_right _ (mem_image.mpr ⟨b,mem_inter.mpr ⟨hN,hJ⟩,rfl⟩)
         · subst s
           have hJ : a ∈ J := by simpa [hab] using hsIns (by simp : a ∈ ({a,x} : Finset V))
-          have hN : a ∈ neighbors E x := by
+          have hN : a ∈ q2 E x := by
             apply (shadow_pair hab.symm).mp
             simpa [Finset.pair_comm] using hsE
           exact mem_union_right _ (mem_image.mpr ⟨a,mem_inter.mpr ⟨hN,hJ⟩,Finset.pair_comm _ _⟩)
@@ -810,18 +810,18 @@ private theorem shadow_count_insert {E : Finset (Finset V)} {J : Finset V} {x : 
         exact mem_filter.mpr ⟨hsE,hsJ.trans (subset_insert _ _)⟩
       · obtain ⟨y,hy,rfl⟩ := mem_image.mp h
         obtain ⟨hyN,hyJ⟩ := mem_inter.mp hy
-        have hxy : x ≠ y := (mem_neighbors.mp hyN).1.symm
+        have hxy : x ≠ y := (q9.mp hyN).1.symm
         exact mem_filter.mpr ⟨(shadow_pair hxy).mpr hyN,
           insert_subset_iff.mpr ⟨mem_insert_self _ _,singleton_subset_iff.mpr (mem_insert_of_mem hyJ)⟩⟩
-  unfold shadowCount
+  unfold q4
   rw [hEq,card_union_of_disjoint hdis,hBCard]
 
 theorem shadow_count_union {E : Finset (Finset V)} {T J : Finset V} (hdis : Disjoint T J) :
-    shadowCount E (T∪J) = shadowCount E T + shadowCount E J +
-      ∑ x ∈ J,(neighbors E x ∩ T).card := by
+    q4 E (T∪J) = q4 E T + q4 E J +
+      ∑ x ∈ J,(q2 E x ∩ T).card := by
   induction J using Finset.induction_on with
   | empty =>
-    have h₀ : shadowCount E ∅ = 0 := by
+    have h₀ : q4 E ∅ = 0 := by
       apply card_eq_zero.mpr
       apply eq_empty_iff_forall_notMem.mpr
       intro e he
@@ -836,22 +836,22 @@ theorem shadow_count_union {E : Finset (Finset V)} {T J : Finset V} (hdis : Disj
       exact (Finset.disjoint_left.mp hdis) h (mem_insert_self _ _)
     have hxTJ : x ∉ T ∪ J := by simp [hxT,hx]
     have hd : Disjoint T J := hdis.mono_right (subset_insert _ _)
-    have hd' : Disjoint (neighbors E x ∩ T) (neighbors E x ∩ J) :=
+    have hd' : Disjoint (q2 E x ∩ T) (q2 E x ∩ J) :=
       hd.mono inter_subset_right inter_subset_right
     rw [union_insert,shadow_count_insert hxTJ,shadow_count_insert hx,ih hd,
       sum_insert hx, inter_union_distrib_left,card_union_of_disjoint hd']
     omega
 
 theorem local_shadow_count {Q : Finset V} {E : Finset (Finset V)}
-    (hU : uniformThree Q E) (hL : linear E) (hFree : triangleFree E)
-    {v : V} {J : Finset V} (hJ : J ⊆ neighbors E v) :
-    shadowCount E J = ((incidence E v).filter (fun e => e.erase v ⊆ J)).card := by
-  let B := (incidence E v).filter (fun e => e.erase v ⊆ J)
+    (hU : q3 Q E) (hL : linear E) (hFree : q13 E)
+    {v : V} {J : Finset V} (hJ : J ⊆ q2 E v) :
+    q4 E J = ((q1 E v).filter (fun e => e.erase v ⊆ J)).card := by
+  let B := (q1 E v).filter (fun e => e.erase v ⊆ J)
   let G := B.image (·.erase v)
   have hinj : (B : Set (Finset V)).InjOn (·.erase v) := by
     intro e he f hf hEq
-    have hv₁ : v ∈ e := (mem_incidence.mp (mem_filter.mp he).1).2
-    have hv₂ : v ∈ f := (mem_incidence.mp (mem_filter.mp hf).1).2
+    have hv₁ : v ∈ e := (q11.mp (mem_filter.mp he).1).2
+    have hv₂ : v ∈ f := (q11.mp (mem_filter.mp hf).1).2
     have h := congrArg (insert v) hEq
     rwa [insert_erase hv₁,insert_erase hv₂] at h
   have hg : G.card = B.card := card_image_of_injOn hinj
@@ -869,106 +869,106 @@ theorem local_shadow_count {Q : Finset V} {E : Finset (Finset V)}
         rw [hsCard] at h
         exact (show ¬(2:ℕ) ≤ 1 by decide)
           (h.trans (edge_away_meets_neighbors_at_most_once hL hFree he hn))
-      have hInc : e ∈ incidence E v := mem_incidence.mpr ⟨he,hve⟩
+      have hInc : e ∈ q1 E v := q11.mpr ⟨he,hve⟩
       have hSub : s ⊆ e.erase v := by
         intro x hx
-        exact mem_erase.mpr ⟨(mem_neighbors.mp (hJ (hsJ hx))).1,hsSub hx⟩
+        exact mem_erase.mpr ⟨(q9.mp (hJ (hsJ hx))).1,hsSub hx⟩
       have hS : s = e.erase v := eq_of_subset_of_card_le hSub (by rw [hsCard,link_card hU hInc])
       exact mem_image.mpr ⟨e, mem_filter.mpr ⟨hInc,hS ▸ hsJ⟩,hS.symm⟩
     · intro hs
       obtain ⟨e,he,rfl⟩ := mem_image.mp hs
       obtain ⟨heInc,heSub⟩ := mem_filter.mp he
-      exact mem_filter.mpr ⟨mem_biUnion.mpr ⟨e,(mem_incidence.mp heInc).1,
+      exact mem_filter.mpr ⟨mem_biUnion.mpr ⟨e,(q11.mp heInc).1,
         mem_powersetCard.mpr ⟨erase_subset _ _,link_card hU heInc⟩⟩,heSub⟩
-  rw [shadowCount,hEq,hg]
+  rw [q4,hEq,hg]
 
 theorem shadow_count_extension {Q : Finset V} {E : Finset (Finset V)}
-    (hU : uniformThree Q E) (hL : linear E) (hFree : triangleFree E)
-    {v : V} {T J : Finset V} (hT : T ⊆ outside Q E v) (hJ : J ⊆ neighbors E v) (b : Bool) :
-    shadowCount E (extension v b T J) =
-      shadowCount E T + (∑ x ∈ J,(neighbors E x ∩ T).card) +
-      ((incidence E v).filter (fun e => e.erase v ⊆ J)).card + (if b then J.card else 0) := by
-  have hdis : Disjoint T J := (outside_disjoint_neighbors Q E v).mono hT hJ
+    (hU : q3 Q E) (hL : linear E) (hFree : q13 E)
+    {v : V} {T J : Finset V} (hT : T ⊆ q15 Q E v) (hJ : J ⊆ q2 E v) (b : Bool) :
+    q4 E (q6 v b T J) =
+      q4 E T + (∑ x ∈ J,(q2 E x ∩ T).card) +
+      ((q1 E v).filter (fun e => e.erase v ⊆ J)).card + (if b then J.card else 0) := by
+  have hdis : Disjoint T J := (q12 Q E v).mono hT hJ
   have hvT : v ∉ T := fun h => center_not_outside Q E v (hT h)
   have hvJ : v ∉ J := fun h => center_not_neighbor E v (hJ h)
   have hvTJ : v ∉ T ∪ J := by simp [hvT,hvJ]
-  have hInter : neighbors E v ∩ (T∪J) = J := by
+  have hInter : q2 E v ∩ (T∪J) = J := by
     ext x
     simp only [mem_inter,mem_union]
     exact ⟨fun ⟨hxN,hx⟩ => hx.elim (fun hxT =>
-      ((Finset.disjoint_left.mp (outside_disjoint_neighbors Q E v)) (hT hxT) hxN).elim) id,
+      ((Finset.disjoint_left.mp (q12 Q E v)) (hT hxT) hxN).elim) id,
       fun hx => ⟨hJ hx,Or.inr hx⟩⟩
   cases b
-  · simp [extension,withCenter,shadow_count_union hdis,local_shadow_count hU hL hFree hJ]
+  · simp [q6,q16,shadow_count_union hdis,local_shadow_count hU hL hFree hJ]
     omega
-  · simp [extension,withCenter,shadow_count_insert hvTJ,hInter,shadow_count_union hdis,
+  · simp [q6,q16,shadow_count_insert hvTJ,hInter,shadow_count_union hdis,
       local_shadow_count hU hL hFree hJ]
     omega
 
 
-/-- Choose an ordering for the two neighbors contributed by each incident edge. -/
-structure LinkEndpoints {E : Finset (Finset V)} (v : V) where
-  left : (incidence E v) → V
-  right : (incidence E v) → V
+/-- Choose an ordering for the two q2 contributed by each incident edge. -/
+structure q10 {E : Finset (Finset V)} (v : V) where
+  left : (q1 E v) → V
+  right : (q1 E v) → V
   distinct : ∀ i, left i ≠ right i
   pair_eq : ∀ i, i.val.erase v = {left i,right i}
 
 noncomputable def orderLinks {Q : Finset V} {E : Finset (Finset V)}
-    (hU : uniformThree Q E) (v : V) : LinkEndpoints (E:=E) v := by
-  have h (i : incidence E v) : ∃ a b : V, a ≠ b ∧ i.val.erase v = {a,b} :=
+    (hU : q3 Q E) (v : V) : q10 (E:=E) v := by
+  have h (i : q1 E v) : ∃ a b : V, a ≠ b ∧ i.val.erase v = {a,b} :=
     card_eq_two.mp (link_card hU i.property)
   choose a b hne hp using h
   exact ⟨a,b,hne,hp⟩
 
 variable {E : Finset (Finset V)} {v : V}
 
-abbrev LinkIndex := ↥(incidence E v)
+abbrev LinkIndex := ↥(q1 E v)
 
-def linkPick (a b : V) (k : Fin 4) : Finset V :=
+def q14 (a b : V) (k : Fin 4) : Finset V :=
   if k=0 then ∅ else if k=1 then {a} else if k=2 then {b} else {a,b}
 
 def linkCode (a b : V) (J : Finset V) : Fin 4 :=
   if a ∈ J then (if b ∈ J then 3 else 1) else (if b ∈ J then 2 else 0)
 
-theorem linkPick_subset (a b : V) (k : Fin 4) : linkPick a b k ⊆ {a,b} := by
-  fin_cases k <;> simp [linkPick]
+theorem linkPick_subset (a b : V) (k : Fin 4) : q14 a b k ⊆ {a,b} := by
+  fin_cases k <;> simp [q14]
 
 theorem pick_code (a b : V) (J : Finset V) :
-    linkPick a b (linkCode a b J) = J ∩ {a,b} := by
+    q14 a b (linkCode a b J) = J ∩ {a,b} := by
   ext x
   by_cases h₁ : a ∈ J <;> by_cases h₂ : b ∈ J
   all_goals
     by_cases hx1 : x = a <;> by_cases hx2 : x = b
     all_goals
-      simp_all [linkPick,linkCode]
+      simp_all [q14,linkCode]
 
 theorem code_pick {a b : V} (hne : a ≠ b) (k : Fin 4) :
-    linkCode a b (linkPick a b k) = k := by
-  fin_cases k <;> simp [linkPick,linkCode,hne,hne.symm]
+    linkCode a b (q14 a b k) = k := by
+  fin_cases k <;> simp [q14,linkCode,hne,hne.symm]
 
-private def picked (L : LinkEndpoints (E:=E) v) (σ : (incidence E v) → Fin 4) : Finset V :=
-  univ.biUnion fun i => linkPick (L.left i) (L.right i) (σ i)
+private def picked (L : q10 (E:=E) v) (σ : (q1 E v) → Fin 4) : Finset V :=
+  univ.biUnion fun i => q14 (L.left i) (L.right i) (σ i)
 
-theorem picked_subset (L : LinkEndpoints (E:=E) v) (σ : (incidence E v) → Fin 4) :
-    picked L σ ⊆ neighbors E v := by
+theorem picked_subset (L : q10 (E:=E) v) (σ : (q1 E v) → Fin 4) :
+    picked L σ ⊆ q2 E v := by
   intro x hx
   obtain ⟨i,_,hix⟩ := mem_biUnion.mp hx
   have h := linkPick_subset _ _ (σ i) hix
   rw [← L.pair_eq i] at h
   exact mem_biUnion.mpr ⟨i.val,i.property,h⟩
 
-private theorem link_pick_disjoint (hL : linear E) (L : LinkEndpoints (E:=E) v)
-    (σ : (incidence E v) → Fin 4) {i j : incidence E v} (hne : i ≠ j) :
-    Disjoint (linkPick (L.left i) (L.right i) (σ i))
-      (linkPick (L.left j) (L.right j) (σ j)) := by
+private theorem link_pick_disjoint (hL : linear E) (L : q10 (E:=E) v)
+    (σ : (q1 E v) → Fin 4) {i j : q1 E v} (hne : i ≠ j) :
+    Disjoint (q14 (L.left i) (L.right i) (σ i))
+      (q14 (L.left j) (L.right j) (σ j)) := by
   have he : i.val ≠ j.val := fun h => hne (Subtype.ext h)
   have h := link_disjoint hL i.property j.property he
   rw [L.pair_eq i,L.pair_eq j] at h
   exact h.mono (linkPick_subset _ _ _) (linkPick_subset _ _ _)
 
-private theorem picked_inter_pair (hL : linear E) (L : LinkEndpoints (E:=E) v)
-    (σ : (incidence E v) → Fin 4) (i : incidence E v) :
-    picked L σ ∩ {L.left i,L.right i} = linkPick (L.left i) (L.right i) (σ i) := by
+private theorem picked_inter_pair (hL : linear E) (L : q10 (E:=E) v)
+    (σ : (q1 E v) → Fin 4) (i : q1 E v) :
+    picked L σ ∩ {L.left i,L.right i} = q14 (L.left i) (L.right i) (σ i) := by
   ext x
   constructor
   · intro hx
@@ -982,13 +982,13 @@ private theorem picked_inter_pair (hL : linear E) (L : LinkEndpoints (E:=E) v)
   · intro hx
     exact mem_inter.mpr ⟨mem_biUnion.mpr ⟨i,mem_univ _,hx⟩,linkPick_subset _ _ _ hx⟩
 
-noncomputable def choiceEquiv (hL : linear E) (L : LinkEndpoints (E:=E) v) :
-    ((incidence E v) → Fin 4) ≃ ↥((neighbors E v).powerset) where
+noncomputable def choiceEquiv (hL : linear E) (L : q10 (E:=E) v) :
+    ((q1 E v) → Fin 4) ≃ ↥((q2 E v).powerset) where
   toFun σ := ⟨picked L σ,mem_powerset.mpr (picked_subset L σ)⟩
   invFun J i := linkCode (L.left i) (L.right i) J.val
   left_inv σ := by
     funext i
-    apply_fun linkPick (L.left i) (L.right i)
+    apply_fun q14 (L.left i) (L.right i)
     · rw [pick_code,picked_inter_pair hL]
     · intro a b hab
       have h := congrArg (linkCode (L.left i) (L.right i)) hab
@@ -1004,7 +1004,7 @@ noncomputable def choiceEquiv (hL : linear E) (L : LinkEndpoints (E:=E) v) :
     · intro hx
       have hn := mem_powerset.mp J.property hx
       obtain ⟨e,he,hxe⟩ := mem_biUnion.mp hn
-      let i : incidence E v := ⟨e,he⟩
+      let i : q1 E v := ⟨e,he⟩
       have hpair : x ∈ ({L.left i,L.right i} : Finset V) := by
         rw [← L.pair_eq i]
         exact hxe
@@ -1014,25 +1014,25 @@ noncomputable def choiceEquiv (hL : linear E) (L : LinkEndpoints (E:=E) v) :
       exact mem_inter.mpr ⟨hx,hpair⟩
 
 theorem pick_sum {R : Type*} [AddCommMonoid R] (hL : linear E)
-    (L : LinkEndpoints (E:=E) v) (σ : (incidence E v) → Fin 4) (f : V → R) :
+    (L : q10 (E:=E) v) (σ : (q1 E v) → Fin 4) (f : V → R) :
     ∑ x ∈ picked L σ, f x =
-      ∑ i ∈ (univ : Finset (incidence E v)), ∑ x ∈ linkPick (L.left i) (L.right i) (σ i), f x := by
+      ∑ i ∈ (univ : Finset (q1 E v)), ∑ x ∈ q14 (L.left i) (L.right i) (σ i), f x := by
   classical
   rw [picked,sum_biUnion]
   intro i hi j hj hne
   exact link_pick_disjoint hL L σ hne
 
-theorem picked_full_link (hL : linear E) (L : LinkEndpoints (E:=E) v)
-    (σ : (incidence E v) → Fin 4) (i : incidence E v) :
+theorem picked_full_link (hL : linear E) (L : q10 (E:=E) v)
+    (σ : (q1 E v) → Fin 4) (i : q1 E v) :
     i.val.erase v ⊆ picked L σ ↔ σ i = 3 := by
   constructor
   · intro h
     rw [L.pair_eq i] at h
-    have he : linkPick (L.left i) (L.right i) (σ i) = {L.left i,L.right i} := by
+    have he : q14 (L.left i) (L.right i) (σ i) = {L.left i,L.right i} := by
       rw [← picked_inter_pair hL L]
       exact inter_eq_right.mpr h
     have hc := congrArg (linkCode (L.left i) (L.right i)) he
-    change linkCode (L.left i) (L.right i) (linkPick (L.left i) (L.right i) (σ i)) =
+    change linkCode (L.left i) (L.right i) (q14 (L.left i) (L.right i) (σ i)) =
       linkCode (L.left i) (L.right i) {L.left i,L.right i} at hc
     rw [code_pick (L.distinct i)] at hc
     simpa [linkCode] using hc
@@ -1041,28 +1041,28 @@ theorem picked_full_link (hL : linear E) (L : LinkEndpoints (E:=E) v)
     intro x hx
     apply mem_biUnion.mpr
     refine ⟨i,mem_univ _,?_⟩
-    simp [h,linkPick,hx]
+    simp [h,q14,hx]
 
 
-def fullLinks (E : Finset (Finset V)) (v : V) (I : Finset V) : Finset (Finset V) :=
-  (incidence E v).filter (fun e => e.erase v ⊆ I)
+def q17 (E : Finset (Finset V)) (v : V) (I : Finset V) : Finset (Finset V) :=
+  (q1 E v).filter (fun e => e.erase v ⊆ I)
 
-noncomputable def vertexScore (E : Finset (Finset V)) (d δ : ℝ) (v : V) (I : Finset V) : ℝ :=
-  if v ∈ I then Real.sqrt d else δ*(neighbors E v ∩ I).card+(fullLinks E v I).card
+noncomputable def q7 (E : Finset (Finset V)) (d δ : ℝ) (v : V) (I : Finset V) : ℝ :=
+  if v ∈ I then Real.sqrt d else δ*(q2 E v ∩ I).card+(q17 E v I).card
 
 theorem full_link_sum_le_shadow {Q : Finset V} {E : Finset (Finset V)}
-    (hU : uniformThree Q E) (hL : linear E) (I : Finset V) :
-    (∑ v ∈ Q,(fullLinks E v I).card) ≤ shadowCount E I := by
-  let S := Q.biUnion (fun v => (fullLinks E v I).image (fun e => (v,e)))
-  have hsCard : S.card = ∑ v ∈ Q,(fullLinks E v I).card := by
+    (hU : q3 Q E) (hL : linear E) (I : Finset V) :
+    (∑ v ∈ Q,(q17 E v I).card) ≤ q4 E I := by
+  let S := Q.biUnion (fun v => (q17 E v I).image (fun e => (v,e)))
+  have hsCard : S.card = ∑ v ∈ Q,(q17 E v I).card := by
     unfold S
     rw [card_biUnion]
     · apply sum_congr rfl
       intro v hv
       exact card_image_of_injective _ fun a b h => congrArg Prod.snd h
     · intro v hv w hw hvw
-      change Disjoint ((fullLinks E v I).image (fun e => (v,e)))
-        ((fullLinks E w I).image (fun e => (w,e)))
+      change Disjoint ((q17 E v I).image (fun e => (v,e)))
+        ((q17 E w I).image (fun e => (w,e)))
       rw [Finset.disjoint_left]
       intro q hqv hqw
       obtain ⟨e,_,he⟩ := mem_image.mp hqv
@@ -1070,7 +1070,7 @@ theorem full_link_sum_le_shadow {Q : Finset V} {E : Finset (Finset V)}
       exact hvw (congrArg Prod.fst (he.trans hf.symm))
   rw [← hsCard]
   let eraseCenter : V × Finset V → Finset V := fun q => q.2.erase q.1
-  have hS (q : V × Finset V) (hq : q ∈ S) : q.2 ∈ incidence E q.1 ∧ q.2.erase q.1 ⊆ I := by
+  have hS (q : V × Finset V) (hq : q ∈ S) : q.2 ∈ q1 E q.1 ∧ q.2.erase q.1 ⊆ I := by
     rcases q with ⟨v,e⟩
     obtain ⟨w,hw,hq⟩ := mem_biUnion.mp hq
     obtain ⟨f,hf,hEq⟩ := mem_image.mp hq
@@ -1079,7 +1079,7 @@ theorem full_link_sum_le_shadow {Q : Finset V} {E : Finset (Finset V)}
   have hSMap : Set.MapsTo eraseCenter S ((shadow E).filter (· ⊆ I) : Finset (Finset V)) := by
     intro q hq
     obtain ⟨hinc,hsub⟩ := hS q hq
-    exact mem_filter.mpr ⟨mem_biUnion.mpr ⟨q.2,(mem_incidence.mp hinc).1,
+    exact mem_filter.mpr ⟨mem_biUnion.mpr ⟨q.2,(q11.mp hinc).1,
       mem_powersetCard.mpr ⟨erase_subset _ _,link_card hU hinc⟩⟩,hsub⟩
   have hInj : Set.InjOn eraseCenter S := by
     rintro ⟨v,e⟩ hq ⟨w,f⟩ hr he
@@ -1087,8 +1087,8 @@ theorem full_link_sum_le_shadow {Q : Finset V} {E : Finset (Finset V)}
     have hIf := (hS (w,f) hr).1
     have hShadow : e.erase v ∈ shadow E := (mem_filter.mp (hSMap hq)).1
     obtain ⟨g,hg,hunique⟩ := unique_shadow_edge hL hShadow
-    have hEqE : e = g := hunique _ ⟨(mem_incidence.mp hIe).1,erase_subset _ _⟩
-    have hEqF : f = g := hunique _ ⟨(mem_incidence.mp hIf).1,by
+    have hEqE : e = g := hunique _ ⟨(q11.mp hIe).1,erase_subset _ _⟩
+    have hEqF : f = g := hunique _ ⟨(q11.mp hIf).1,by
       change e.erase v = f.erase w at he
       rw [he]
       exact erase_subset _ _⟩
@@ -1097,7 +1097,7 @@ theorem full_link_sum_le_shadow {Q : Finset V} {E : Finset (Finset V)}
     apply Prod.ext
     · change v = w
       by_contra! hne
-      have hmem : v ∈ e.erase w := mem_erase.mpr ⟨hne,(mem_incidence.mp hIe).2⟩
+      have hmem : v ∈ e.erase w := mem_erase.mpr ⟨hne,(q11.mp hIe).2⟩
       change e.erase v = e.erase w at he
       rw [← he] at hmem
       exact (mem_erase.mp hmem).1 rfl
@@ -1105,8 +1105,8 @@ theorem full_link_sum_le_shadow {Q : Finset V} {E : Finset (Finset V)}
   exact card_le_card_of_injOn eraseCenter hSMap hInj
 
 theorem sum_neighbors_inter {Q : Finset V} {E : Finset (Finset V)} {I : Finset V} :
-    ∑ v ∈ Q,(neighbors E v ∩ I).card = ∑ x ∈ I,(neighbors E x ∩ Q).card := by
-  have hEq (A : Finset V) (v : V) : neighbors E v ∩ A = A.filter (· ∈ neighbors E v) := by
+    ∑ v ∈ Q,(q2 E v ∩ I).card = ∑ x ∈ I,(q2 E x ∩ Q).card := by
+  have hEq (A : Finset V) (v : V) : q2 E v ∩ A = A.filter (· ∈ q2 E v) := by
     ext x
     simp [and_comm]
   simp_rw [hEq,card_filter]
@@ -1115,48 +1115,48 @@ theorem sum_neighbors_inter {Q : Finset V} {E : Finset (Finset V)} {I : Finset V
   intro x hx
   apply sum_congr rfl
   intro v hv
-  have he : x ∈ neighbors E v ↔ v ∈ neighbors E x := neighbor_symmetric
-  by_cases hx : x ∈ neighbors E v
+  have he : x ∈ q2 E v ↔ v ∈ q2 E x := neighbor_symmetric
+  by_cases hx : x ∈ q2 E v
   · simp [hx,he.mp hx]
-  · simp [hx,show v ∉ neighbors E x from fun h => hx (he.mpr h)]
+  · simp [hx,show v ∉ q2 E x from fun h => hx (he.mpr h)]
 
 theorem upper_score_sum {Q : Finset V} {E : Finset (Finset V)}
-    (hU : uniformThree Q E) (hL : linear E)
-    (d δ : ℝ) (hδ : 0 ≤ δ) (hMax : ∀ v ∈ Q, ((incidence E v).card : ℝ) ≤ d)
+    (hU : q3 Q E) (hL : linear E)
+    (d δ : ℝ) (hδ : 0 ≤ δ) (hMax : ∀ v ∈ Q, ((q1 E v).card : ℝ) ≤ d)
     {I : Finset V} (hI : I ⊆ Q) :
-    ∑ v ∈ Q,vertexScore E d δ v I ≤
-      (Real.sqrt d + 2*δ*d)*I.card + shadowCount E I := by
+    ∑ v ∈ Q,q7 E d δ v I ≤
+      (Real.sqrt d + 2*δ*d)*I.card + q4 E I := by
   have h₁ : (∑ v ∈ Q, if v ∈ I then Real.sqrt d else (0:ℝ)) = Real.sqrt d * I.card := by
     rw [← sum_filter,sum_const,nsmul_eq_mul]
     have hh : Q.filter (· ∈ I) = I := by ext u; exact mem_filter.trans ⟨And.right, fun h => ⟨hI h,h⟩⟩
     rw [hh,mul_comm]
-  have h₂ : (∑ v ∈ Q, ((neighbors E v∩I).card : ℝ)) ≤ 2*d*I.card := by
+  have h₂ : (∑ v ∈ Q, ((q2 E v∩I).card : ℝ)) ≤ 2*d*I.card := by
     rw [← Nat.cast_sum,sum_neighbors_inter,Nat.cast_sum]
     calc
       _ ≤ ∑ _v ∈ I,(2*d) := by
         apply sum_le_sum
         intro v hv
-        have hcard : ((neighbors E v∩Q).card : ℝ) ≤ (neighbors E v).card :=
+        have hcard : ((q2 E v∩Q).card : ℝ) ≤ (q2 E v).card :=
           Nat.cast_le.mpr (card_le_card inter_subset_left)
         rw [neighbor_card hU hL,Nat.cast_mul,Nat.cast_ofNat] at hcard
         exact hcard.trans (mul_le_mul_of_nonneg_left (hMax v (hI hv)) (by norm_num))
       _ = _ := by rw [sum_const,nsmul_eq_mul]; ring
-  have h₃ : (∑ v ∈ Q,((fullLinks E v I).card : ℝ)) ≤ shadowCount E I := by
+  have h₃ : (∑ v ∈ Q,((q17 E v I).card : ℝ)) ≤ q4 E I := by
     exact_mod_cast full_link_sum_le_shadow hU hL I
   calc
     _ ≤ ∑ v ∈ Q, ((if v ∈ I then Real.sqrt d else (0:ℝ)) +
-        δ*(neighbors E v ∩ I).card+(fullLinks E v I).card) := by
+        δ*(q2 E v ∩ I).card+(q17 E v I).card) := by
       apply sum_le_sum
       intro v hv
       by_cases hvI : v ∈ I
-      · simp only [vertexScore,if_pos hvI]
-        have hA : 0 ≤ δ*((neighbors E v∩I).card:ℝ) := by positivity
-        have hB : 0 ≤ ((fullLinks E v I).card:ℝ) := by positivity
+      · simp only [q7,if_pos hvI]
+        have hA : 0 ≤ δ*((q2 E v∩I).card:ℝ) := by positivity
+        have hB : 0 ≤ ((q17 E v I).card:ℝ) := by positivity
         linarith
-      · simp [vertexScore,hvI]
+      · simp [q7,hvI]
     _ = Real.sqrt d * I.card +
-        δ*(∑ v ∈ Q, ((neighbors E v ∩ I).card : ℝ)) +
-        (∑ v ∈ Q, ((fullLinks E v I).card : ℝ)) := by
+        δ*(∑ v ∈ Q, ((q2 E v ∩ I).card : ℝ)) +
+        (∑ v ∈ Q, ((q17 E v I).card : ℝ)) := by
       rw [sum_add_distrib,sum_add_distrib,← mul_sum,h₁]
     _ ≤ _ := by
       have h := mul_le_mul_of_nonneg_left h₂ hδ
@@ -1165,7 +1165,7 @@ theorem upper_score_sum {Q : Finset V} {E : Finset (Finset V)}
 
 private noncomputable def vertexMass (E : Finset (Finset V)) (T : Finset V)
     (δ : ℝ) (x : V) : ℝ :=
-  if independent E (insert x T) then Real.exp (-δ*(neighbors E x∩T).card) else 0
+  if q5 E (insert x T) then Real.exp (-δ*(q2 E x∩T).card) else 0
 
 private theorem vertex_mass_range (E : Finset (Finset V)) (T : Finset V)
     (δ : ℝ) (hδ : 0 ≤ δ) (x : V) :
@@ -1199,16 +1199,16 @@ private theorem link_mass_sums (β u w δ : ℝ) :
 
 private def linkLegal (E : Finset (Finset V)) (T : Finset V) (a c : V)
     (b : Bool) (k : Fin 4) : Prop :=
-  (∀ x ∈ linkPick a c k, independent E (insert x T)) ∧ (b = true → k ≠ 3)
+  (∀ x ∈ q14 a c k, q5 E (insert x T)) ∧ (b = true → k ≠ 3)
 
 private instance (E : Finset (Finset V)) (T : Finset V) (a c : V) (b : Bool) (k : Fin 4) :
     Decidable (linkLegal E T a c b k) :=
-  inferInstanceAs (Decidable ((∀ x ∈ linkPick a c k,independent E (insert x T)) ∧ (b = true → k ≠ 3)))
+  inferInstanceAs (Decidable ((∀ x ∈ q14 a c k,q5 E (insert x T)) ∧ (b = true → k ≠ 3)))
 
 private def linkEnergy (E : Finset (Finset V)) (T : Finset V) (a c : V)
     (b : Bool) (k : Fin 4) : ℕ :=
-  (∑ x ∈ linkPick a c k,(neighbors E x∩T).card) +
-    (if k = 3 then 1 else 0) + (if b then (linkPick a c k).card else 0)
+  (∑ x ∈ q14 a c k,(q2 E x∩T).card) +
+    (if k = 3 then 1 else 0) + (if b then (q14 a c k).card else 0)
 
 private theorem link_mass_formula {E : Finset (Finset V)} (T : Finset V)
     (δ : ℝ) {a c : V} (hne : a ≠ c) (b : Bool) (k : Fin 4) :
@@ -1218,16 +1218,16 @@ private theorem link_mass_formula {E : Finset (Finset V)} (T : Finset V)
     rw [show -(δ*(z+1)) = -δ+(-(δ*z)) by ring,Real.exp_add]
   have ex_add_pair (y z : ℝ) : Real.exp (-(δ*(y+z))) = Real.exp (-(δ*y))*Real.exp (-(δ*z)) := by
     rw [show -(δ*(y+z)) = -(δ*y)+(-(δ*z)) by ring, Real.exp_add]
-  by_cases ha : independent E (insert a T) <;> by_cases hc : independent E (insert c T) <;>
+  by_cases ha : q5 E (insert a T) <;> by_cases hc : q5 E (insert c T) <;>
     fin_cases k <;> cases b <;>
-    simp [linkMass,vertexMass,linkLegal,linkEnergy,linkPick,ha,hc,hne,ex_add_one,ex_add_pair] <;> ring
+    simp [linkMass,vertexMass,linkLegal,linkEnergy,q14,ha,hc,hne,ex_add_one,ex_add_pair] <;> ring
 
 private theorem extension_legal {Q : Finset V} {E : Finset (Finset V)}
-    (hL : linear E) (hTriangle : triangleFree E) {v : V}
-    {T : Finset V} (hT : T ⊆ outside Q E v) (hIT : independent E T)
-    (L : LinkEndpoints (E:=E) v) (b : Bool) (σ : (incidence E v) → Fin 4) :
-    independent E (extension v b T (picked L σ)) ↔
-      ∀ i : incidence E v, linkLegal E T (L.left i) (L.right i) b (σ i) := by
+    (hL : linear E) (hTriangle : q13 E) {v : V}
+    {T : Finset V} (hT : T ⊆ q15 Q E v) (hIT : q5 E T)
+    (L : q10 (E:=E) v) (b : Bool) (σ : (q1 E v) → Fin 4) :
+    q5 E (q6 v b T (picked L σ)) ↔
+      ∀ i : q1 E v, linkLegal E T (L.left i) (L.right i) b (σ i) := by
   rw [extension_independent_iff hL hTriangle hT (picked_subset L σ) hIT]
   constructor
   · rintro ⟨h₁,h₂⟩ i
@@ -1240,13 +1240,13 @@ private theorem extension_legal {Q : Finset V} {E : Finset (Finset V)}
       obtain ⟨i,_,hi⟩ := mem_biUnion.mp hx
       exact (h i).1 x hi
     · intro hb e he hfull
-      let i : incidence E v := ⟨e,he⟩
+      let i : q1 E v := ⟨e,he⟩
       exact (h i).2 hb ((picked_full_link hL L σ i).mp hfull)
 
 private theorem full_link_count_sum {E : Finset (Finset V)} {v : V}
-    (hL : linear E) (L : LinkEndpoints (E:=E) v) (σ : (incidence E v) → Fin 4) :
-    (fullLinks E v (picked L σ)).card = ∑ i : incidence E v, if σ i = 3 then 1 else 0 := by
-  unfold fullLinks
+    (hL : linear E) (L : q10 (E:=E) v) (σ : (q1 E v) → Fin 4) :
+    (q17 E v (picked L σ)).card = ∑ i : q1 E v, if σ i = 3 then 1 else 0 := by
+  unfold q17
   rw [card_filter, ← sum_coe_sort]
   apply sum_congr rfl
   intro i hi
@@ -1255,46 +1255,46 @@ private theorem full_link_count_sum {E : Finset (Finset V)} {v : V}
   · simp [h,show ¬i.val.erase v ⊆ picked L σ from fun he => h ((picked_full_link hL L σ i).mp he)]
 
 private theorem pick_card_sum {E : Finset (Finset V)} {v : V}
-    (hL : linear E) (L : LinkEndpoints (E:=E) v) (σ : (incidence E v) → Fin 4) :
+    (hL : linear E) (L : q10 (E:=E) v) (σ : (q1 E v) → Fin 4) :
     (picked L σ).card =
-      ∑ i : incidence E v,(linkPick (L.left i) (L.right i) (σ i)).card := by
+      ∑ i : q1 E v,(q14 (L.left i) (L.right i) (σ i)).card := by
   simpa [sum_const,nsmul_eq_mul] using pick_sum hL L σ (fun _ => (1:ℕ))
 
 private theorem count_extension_eq_energy {Q : Finset V} {E : Finset (Finset V)}
-    (hU : uniformThree Q E) (hL : linear E) (hTriangle : triangleFree E) {v : V}
-    {T : Finset V} (hT : T ⊆ outside Q E v)
-    (L : LinkEndpoints (E:=E) v) (b : Bool) (σ : (incidence E v) → Fin 4) :
-    shadowCount E (extension v b T (picked L σ)) =
-      shadowCount E T + ∑ i : incidence E v, linkEnergy E T (L.left i) (L.right i) b (σ i) := by
-  rw [shadow_count_extension hU hL hTriangle hT (picked_subset L σ), ← fullLinks,
+    (hU : q3 Q E) (hL : linear E) (hTriangle : q13 E) {v : V}
+    {T : Finset V} (hT : T ⊆ q15 Q E v)
+    (L : q10 (E:=E) v) (b : Bool) (σ : (q1 E v) → Fin 4) :
+    q4 E (q6 v b T (picked L σ)) =
+      q4 E T + ∑ i : q1 E v, linkEnergy E T (L.left i) (L.right i) b (σ i) := by
+  rw [shadow_count_extension hU hL hTriangle hT (picked_subset L σ), ← q17,
     full_link_count_sum hL, pick_card_sum hL, pick_sum hL]
   cases b <;> simp [linkEnergy, sum_add_distrib, add_assoc]
 
 private theorem scored_extension {Q : Finset V} {E : Finset (Finset V)} {v : V}
-    (hL : linear E) {T : Finset V} (hT : T ⊆ outside Q E v)
-    (L : LinkEndpoints (E:=E) v) (σ : (incidence E v) → Fin 4)
+    (hL : linear E) {T : Finset V} (hT : T ⊆ q15 Q E v)
+    (L : q10 (E:=E) v) (σ : (q1 E v) → Fin 4)
     (d δ : ℝ) (b : Bool) :
-    vertexScore E d δ v (extension v b T (picked L σ)) =
-      if b then Real.sqrt d else ∑ i : incidence E v,localScore δ (σ i) := by
+    q7 E d δ v (q6 v b T (picked L σ)) =
+      if b then Real.sqrt d else ∑ i : q1 E v,localScore δ (σ i) := by
   have hvT : v ∉ T := fun h => center_not_outside Q E v (hT h)
   have hvI : v ∉ picked L σ := fun h => center_not_neighbor E v (picked_subset L σ h)
   cases b
-  · change vertexScore E d δ v (T ∪ picked L σ) = ∑ i : incidence E v,localScore δ (σ i)
-    rw [vertexScore,if_neg (by simp [hvT,hvI])]
-    have hset : neighbors E v ∩ (T ∪ picked L σ) = picked L σ := by
+  · change q7 E d δ v (T ∪ picked L σ) = ∑ i : q1 E v,localScore δ (σ i)
+    rw [q7,if_neg (by simp [hvT,hvI])]
+    have hset : q2 E v ∩ (T ∪ picked L σ) = picked L σ := by
       ext x
       simp only [mem_inter,mem_union]
       exact ⟨fun ⟨hxN,hx⟩ => hx.elim (fun hxT =>
-        ((Finset.disjoint_left.mp (outside_disjoint_neighbors Q E v)) (hT hxT) hxN).elim) id,
+        ((Finset.disjoint_left.mp (q12 Q E v)) (hT hxT) hxN).elim) id,
         fun hx => ⟨picked_subset L σ hx,Or.inr hx⟩⟩
-    have hfull : fullLinks E v (T ∪ picked L σ) = fullLinks E v (picked L σ) := by
+    have hfull : q17 E v (T ∪ picked L σ) = q17 E v (picked L σ) := by
       ext e
-      simp only [fullLinks,mem_filter]
+      simp only [q17,mem_filter]
       constructor
       · rintro ⟨he,hsub⟩
         refine ⟨he,?_⟩
         intro x hx
-        have hN : x ∈ neighbors E v := mem_biUnion.mpr ⟨e,he,hx⟩
+        have hN : x ∈ q2 E v := mem_biUnion.mpr ⟨e,he,hx⟩
         rw [← hset]
         exact mem_inter.mpr ⟨hN,hsub hx⟩
       · rintro ⟨he,hs⟩
@@ -1306,83 +1306,83 @@ private theorem scored_extension {Q : Finset V} {E : Finset (Finset V)} {v : V}
     intro i hi
     have hne := L.distinct i
     generalize σ i = k
-    fin_cases k <;> simp [linkPick,localScore,hne] <;> ring
-  · change vertexScore E d δ v (insert v (T ∪ picked L σ)) = Real.sqrt d
-    simp [vertexScore]
+    fin_cases k <;> simp [q14,localScore,hne] <;> ring
+  · change q7 E d δ v (insert v (T ∪ picked L σ)) = Real.sqrt d
+    simp [q7]
 
 private theorem weighted_extension {Q : Finset V} {E : Finset (Finset V)}
-    (hU : uniformThree Q E) (hL : linear E) (hTriangle : triangleFree E) {v : V}
-    {T : Finset V} (hT : T ⊆ outside Q E v) (hIT : independent E T)
-    (L : LinkEndpoints (E:=E) v) (δ : ℝ) (b : Bool) (σ : (incidence E v) → Fin 4) :
-    (if independent E (extension v b T (picked L σ)) then
-      Real.exp (-δ*((shadowCount E (extension v b T (picked L σ)) : ℕ) : ℝ)) else 0) =
-        Real.exp (-δ*((shadowCount E T : ℕ) : ℝ)) *
-          ∏ i : incidence E v,
+    (hU : q3 Q E) (hL : linear E) (hTriangle : q13 E) {v : V}
+    {T : Finset V} (hT : T ⊆ q15 Q E v) (hIT : q5 E T)
+    (L : q10 (E:=E) v) (δ : ℝ) (b : Bool) (σ : (q1 E v) → Fin 4) :
+    (if q5 E (q6 v b T (picked L σ)) then
+      Real.exp (-δ*((q4 E (q6 v b T (picked L σ)) : ℕ) : ℝ)) else 0) =
+        Real.exp (-δ*((q4 E T : ℕ) : ℝ)) *
+          ∏ i : q1 E v,
             linkMass (Real.exp (-δ)) (vertexMass E T δ (L.left i)) (vertexMass E T δ (L.right i)) b (σ i) := by
   classical
   simp_rw [link_mass_formula T δ (L.distinct _)]
   have hLegal := extension_legal hL hTriangle hT hIT L b σ
-  by_cases h : independent E (extension v b T (picked L σ))
+  by_cases h : q5 E (q6 v b T (picked L σ))
   · rw [if_pos h,count_extension_eq_energy hU hL hTriangle hT]
     push_cast
     rw [mul_add,Real.exp_add,mul_sum,Real.exp_sum]
     congr 1
     exact prod_congr rfl (fun i _ => (if_pos (hLegal.mp h i)).symm)
   · rw [if_neg h]
-    have hNo : ¬ ∀ i : incidence E v, linkLegal E T (L.left i) (L.right i) b (σ i) :=
+    have hNo : ¬ ∀ i : q1 E v, linkLegal E T (L.left i) (L.right i) b (σ i) :=
       fun hAll => h (hLegal.mpr hAll)
     obtain ⟨i,hi⟩ := not_forall.mp hNo
     rw [Finset.prod_eq_zero (mem_univ i) (if_neg hi),mul_zero]
 
 
-noncomputable def allowedWeight (E : Finset (Finset V)) (δ : ℝ) (I : Finset V) : ℝ :=
-  if independent E I then Real.exp (-δ*(shadowCount E I : ℝ)) else 0
+noncomputable def q8 (E : Finset (Finset V)) (δ : ℝ) (I : Finset V) : ℝ :=
+  if q5 E I then Real.exp (-δ*(q4 E I : ℝ)) else 0
 
 private theorem conditional_lower {Q : Finset V} {E : Finset (Finset V)}
-    (hU : uniformThree Q E) (hL : linear E) (hTriangle : triangleFree E) {v : V}
-    {T : Finset V} (hT : T ⊆ outside Q E v) (hIT : independent E T)
-    (L : LinkEndpoints (E:=E) v) (d δ : ℝ) (hd : Real.exp 8 ≤ d) (hδ : 0 ≤ δ) :
-    Real.log d/64 * (∑ x : Bool × ((incidence E v) → Fin 4),
-      allowedWeight E δ (extension v x.1 T (picked L x.2))) ≤
-      ∑ x : Bool × ((incidence E v) → Fin 4),
-        allowedWeight E δ (extension v x.1 T (picked L x.2)) *
-          vertexScore E d δ v (extension v x.1 T (picked L x.2)) := by
+    (hU : q3 Q E) (hL : linear E) (hTriangle : q13 E) {v : V}
+    {T : Finset V} (hT : T ⊆ q15 Q E v) (hIT : q5 E T)
+    (L : q10 (E:=E) v) (d δ : ℝ) (hd : Real.exp 8 ≤ d) (hδ : 0 ≤ δ) :
+    Real.log d/64 * (∑ x : Bool × ((q1 E v) → Fin 4),
+      q8 E δ (q6 v x.1 T (picked L x.2))) ≤
+      ∑ x : Bool × ((q1 E v) → Fin 4),
+        q8 E δ (q6 v x.1 T (picked L x.2)) *
+          q7 E d δ v (q6 v x.1 T (picked L x.2)) := by
   classical
-  let I := ↥(incidence E v)
+  let I := ↥(q1 E v)
   let β := Real.exp (-δ)
   let u (i : I) := vertexMass E T δ (L.left i)
   let w (i : I) := vertexMass E T δ (L.right i)
   let e0 (i : I) := 1+u i+w i+β*u i*w i
   let e1 (i : I) := 1+β*(u i+w i)
   let g (b : Bool) (i : I) (k : Fin 4) := linkMass β (u i) (w i) b k
-  let z := Real.exp (-δ*(shadowCount E T : ℝ))
-  let make (b : Bool) (σ : I → Fin 4) := extension v b T (picked L σ)
+  let z := Real.exp (-δ*(q4 E T : ℝ))
+  let make (b : Bool) (σ : I → Fin 4) := q6 v b T (picked L σ)
   have hz : 0 ≤ z := (Real.exp_pos _).le
   have hu (i : I) : 0 ≤ u i ∧ u i ≤ 1 := vertex_mass_range E T δ hδ (L.left i)
   have hw (i : I) : 0 ≤ w i ∧ w i ≤ 1 := vertex_mass_range E T δ hδ (L.right i)
   have hb : 0 < β := Real.exp_pos _
   have he0 (i : I) : 0 < e0 i := by dsimp [e0]; positivity [((hu i).1), ((hw i).1)]
   have hMass (b : Bool) (σ : I → Fin 4) :
-      allowedWeight E δ (make b σ) = z * (∏ i, g b i (σ i)) :=
+      q8 E δ (make b σ) = z * (∏ i, g b i (σ i)) :=
     weighted_extension hU hL hTriangle hT hIT L δ b σ
   have h0 (i : I) : (∑ k,g false i k) = e0 i := (link_mass_sums β _ _ δ).1
   have h1 (i : I) : (∑ k,g true i k) = e1 i := (link_mass_sums β _ _ δ).2.1
-  have hsum0 : (∑ σ : I → Fin 4,allowedWeight E δ (make false σ)) = z*(∏ i,e0 i) := by
+  have hsum0 : (∑ σ : I → Fin 4,q8 E δ (make false σ)) = z*(∏ i,e0 i) := by
     simp_rw [hMass false]
     rw [← mul_sum, ← Fintype.prod_sum]
     simp_rw [h0]
-  have hsum1 : (∑ σ : I → Fin 4,allowedWeight E δ (make true σ)) = z*(∏ i,e1 i) := by
+  have hsum1 : (∑ σ : I → Fin 4,q8 E δ (make true σ)) = z*(∏ i,e1 i) := by
     simp_rw [hMass true]
     rw [← mul_sum, ← Fintype.prod_sum]
     simp_rw [h1]
-  have hscore1 (σ : I → Fin 4) : vertexScore E d δ v (make true σ) = Real.sqrt d := by
+  have hscore1 (σ : I → Fin 4) : q7 E d δ v (make true σ) = Real.sqrt d := by
     simpa only [if_true] using scored_extension hL hT L σ d δ true
   have only_score (σ : I → Fin 4) :
-      vertexScore E d δ v (make false σ) = ∑ i,localScore δ (σ i) := by
+      q7 E d δ v (make false σ) = ∑ i,localScore δ (σ i) := by
     exact scored_extension hL hT L σ d δ false
   have hscore0 : z*(∏ i,e0 i)*(∑ i,(δ*(u i+w i)+β*u i*w i)/e0 i) ≤
       ∑ σ : I → Fin 4,
-        allowedWeight E δ (make false σ) * vertexScore E d δ v (make false σ) := by
+        q8 E δ (make false σ) * q7 E d δ v (make false σ) := by
     simp_rw [hMass false, only_score, mul_assoc z]
     rw [← mul_sum, OMA.HypergraphWeights.additive_product_sum (g false) (fun _ => localScore δ)
       (fun i => (h0 i).symm ▸ (he0 i).ne')]
@@ -1402,12 +1402,12 @@ private theorem conditional_lower {Q : Finset V} {E : Finset (Finset V)}
   change Real.log d/64*((∏ i,e0 i)+(∏ i,e1 i)) ≤
     Real.sqrt d*(∏ i,e1 i)+(∏ i,e0 i)*(∑ i,(δ*(u i+w i)+β*u i*w i)/e0 i) at hbase
   simp only [Fintype.sum_prod_type,Fintype.sum_bool]
-  change Real.log d/64*((∑ σ : I → Fin 4,allowedWeight E δ (make true σ))+
-      (∑ σ : I → Fin 4,allowedWeight E δ (make false σ))) ≤
-    (∑ σ : I → Fin 4,allowedWeight E δ (make true σ)*vertexScore E d δ v (make true σ))+
-      (∑ σ : I → Fin 4,allowedWeight E δ (make false σ)*vertexScore E d δ v (make false σ))
+  change Real.log d/64*((∑ σ : I → Fin 4,q8 E δ (make true σ))+
+      (∑ σ : I → Fin 4,q8 E δ (make false σ))) ≤
+    (∑ σ : I → Fin 4,q8 E δ (make true σ)*q7 E d δ v (make true σ))+
+      (∑ σ : I → Fin 4,q8 E δ (make false σ)*q7 E d δ v (make false σ))
   have hPresent : (∑ σ : I → Fin 4,
-      allowedWeight E δ (make true σ)*vertexScore E d δ v (make true σ)) =
+      q8 E δ (make true σ)*q7 E d δ v (make true σ)) =
       (z*(∏ i,e1 i))*Real.sqrt d := by
     simp_rw [hscore1]
     rw [← sum_mul,hsum1]
@@ -1419,39 +1419,39 @@ private theorem conditional_lower {Q : Finset V} {E : Finset (Finset V)}
     _ ≤ _ := by linarith only [hscore0]
 
 private noncomputable def extensionEquiv {Q : Finset V} {E : Finset (Finset V)} {v : V}
-    (hU : uniformThree Q E) (hL : linear E) (hv : v ∈ Q) (L : LinkEndpoints (E:=E) v) :
-    (↥((outside Q E v).powerset) × (Bool × ((incidence E v) → Fin 4))) ≃ ↥Q.powerset where
-  toFun f := ⟨extension v f.2.1 f.1.val (picked L f.2.2),
+    (hU : q3 Q E) (hL : linear E) (hv : v ∈ Q) (L : q10 (E:=E) v) :
+    (↥((q15 Q E v).powerset) × (Bool × ((q1 E v) → Fin 4))) ≃ ↥Q.powerset where
+  toFun f := ⟨q6 v f.2.1 f.1.val (picked L f.2.2),
     mem_powerset.mpr (extension_subset hU hv (mem_powerset.mp f.1.property)
       (picked_subset L f.2.2) f.2.1)⟩
   invFun I :=
-    (⟨I.val ∩ outside Q E v,mem_powerset.mpr inter_subset_right⟩,decide (v ∈ I.val),
-      (choiceEquiv hL L).symm ⟨I.val ∩ neighbors E v,mem_powerset.mpr inter_subset_right⟩)
+    (⟨I.val ∩ q15 Q E v,mem_powerset.mpr inter_subset_right⟩,decide (v ∈ I.val),
+      (choiceEquiv hL L).symm ⟨I.val ∩ q2 E v,mem_powerset.mpr inter_subset_right⟩)
   left_inv f := by
     rcases f with ⟨T,b,σ⟩
     have hT := mem_powerset.mp T.property
     have hJ := picked_subset L σ
-    have hCenter : v ∈ extension v b T.val (picked L σ) ↔ b = true := by
+    have hCenter : v ∈ q6 v b T.val (picked L σ) ↔ b = true := by
       have hvT : v ∉ T.val := fun hv => center_not_outside Q E v (hT hv)
       have hvJ : v ∉ picked L σ := fun hv => center_not_neighbor E v (hJ hv)
-      cases b <;> simp [extension,withCenter,hvT,hvJ]
-    have hOut : extension v b T.val (picked L σ) ∩ outside Q E v = T.val := by
+      cases b <;> simp [q6,q16,hvT,hvJ]
+    have hOut : q6 v b T.val (picked L σ) ∩ q15 Q E v = T.val := by
       ext x
-      have hx0 : x ∈ outside Q E v → x ≠ v := fun hx h => center_not_outside Q E v (h ▸ hx)
-      have hDis : Disjoint (outside Q E v) (picked L σ) :=
-        (outside_disjoint_neighbors Q E v).mono_right hJ
-      by_cases hx : x ∈ outside Q E v
+      have hx0 : x ∈ q15 Q E v → x ≠ v := fun hx h => center_not_outside Q E v (h ▸ hx)
+      have hDis : Disjoint (q15 Q E v) (picked L σ) :=
+        (q12 Q E v).mono_right hJ
+      by_cases hx : x ∈ q15 Q E v
       · have hxNot : x ∉ picked L σ := fun h => (Finset.disjoint_left.mp hDis) hx h
-        cases b <;> simp [extension,withCenter,hx,hxNot,hx0 hx]
+        cases b <;> simp [q6,q16,hx,hxNot,hx0 hx]
       · have hnot : x ∉ T.val := fun h => hx (hT h)
         simp [hx,hnot]
-    have hIn : extension v b T.val (picked L σ) ∩ neighbors E v = picked L σ := by
+    have hIn : q6 v b T.val (picked L σ) ∩ q2 E v = picked L σ := by
       ext x
-      by_cases hx : x ∈ neighbors E v
+      by_cases hx : x ∈ q2 E v
       · have hxnot : x ∉ T.val := fun h =>
-          (Finset.disjoint_left.mp (outside_disjoint_neighbors Q E v)) (hT h) hx
-        have hxv := (mem_neighbors.mp hx).1
-        cases b <;> simp [extension,withCenter,hx,hxnot,hxv]
+          (Finset.disjoint_left.mp (q12 Q E v)) (hT h) hx
+        have hxv := (q9.mp hx).1
+        cases b <;> simp [q6,q16,hx,hxnot,hxv]
       · have hp : x ∉ picked L σ := fun h => hx (hJ h)
         simp [hx,hp]
     apply Prod.ext
@@ -1463,50 +1463,50 @@ private noncomputable def extensionEquiv {Q : Finset V} {E : Finset (Finset V)} 
         exact Subtype.ext hIn
   right_inv I := by
     apply Subtype.ext
-    let J : ↥((neighbors E v).powerset) :=
-      ⟨I.val ∩ neighbors E v,mem_powerset.mpr inter_subset_right⟩
+    let J : ↥((q2 E v).powerset) :=
+      ⟨I.val ∩ q2 E v,mem_powerset.mpr inter_subset_right⟩
     have hJ := congrArg Subtype.val ((choiceEquiv hL L).apply_symm_apply J)
-    change picked L ((choiceEquiv hL L).symm J) = I.val ∩ neighbors E v at hJ
-    change extension v (decide (v ∈ I.val)) (I.val ∩ outside Q E v)
+    change picked L ((choiceEquiv hL L).symm J) = I.val ∩ q2 E v at hJ
+    change q6 v (decide (v ∈ I.val)) (I.val ∩ q15 Q E v)
       (picked L ((choiceEquiv hL L).symm J)) = I.val
     rw [hJ]
     exact reconstruct_extension (mem_powerset.mp I.property)
 
 
 theorem independent_mono {E : Finset (Finset V)} {I J : Finset V} (h : J ⊆ I)
-    (hi : independent E I) : independent E J := fun e he hsub => hi e he (hsub.trans h)
+    (hi : q5 E I) : q5 E J := fun e he hsub => hi e he (hsub.trans h)
 
 theorem weighted_score_lower {Q : Finset V} {E : Finset (Finset V)}
-    (hU : uniformThree Q E) (hL : linear E) (hTriangle : triangleFree E)
+    (hU : q3 Q E) (hL : linear E) (hTriangle : q13 E)
     (d δ : ℝ) (hd : Real.exp 8 ≤ d) (hδ : 0 ≤ δ) {v : V} (hv : v ∈ Q) :
-    Real.log d/64*(∑ I ∈ independentSets Q E,Real.exp (-δ*(shadowCount E I : ℝ))) ≤
-      ∑ I ∈ independentSets Q E,Real.exp (-δ*(shadowCount E I : ℝ))*vertexScore E d δ v I := by
+    Real.log d/64*(∑ I ∈ independentSets Q E,Real.exp (-δ*(q4 E I : ℝ))) ≤
+      ∑ I ∈ independentSets Q E,Real.exp (-δ*(q4 E I : ℝ))*q7 E d δ v I := by
   classical
   let L := orderLinks hU v
   let e := extensionEquiv hU hL hv L
   have hW (I : Finset V) :
-      (if independent E I then
-        Real.exp (-δ*(shadowCount E I : ℝ))*vertexScore E d δ v I else 0) =
-      allowedWeight E δ I * vertexScore E d δ v I := by
-    by_cases h : independent E I <;> simp [allowedWeight,h]
+      (if q5 E I then
+        Real.exp (-δ*(q4 E I : ℝ))*q7 E d δ v I else 0) =
+      q8 E δ I * q7 E d δ v I := by
+    by_cases h : q5 E I <;> simp [q8,h]
   have reindex (f : Finset V → ℝ) :
       (∑ I ∈ Q.powerset,f I) =
-      ∑ x : ↥((outside Q E v).powerset) × (Bool × ((incidence E v) → Fin 4)),
-        f (extension v x.2.1 x.1.val (picked L x.2.2)) := by
+      ∑ x : ↥((q15 Q E v).powerset) × (Bool × ((q1 E v) → Fin 4)),
+        f (q6 v x.2.1 x.1.val (picked L x.2.2)) := by
     rw [← sum_coe_sort]
     exact (e.sum_comp (fun I => f I.val)).symm
   simp only [independentSets,sum_filter,hW]
-  change Real.log d/64*(∑ I ∈ Q.powerset,allowedWeight E δ I) ≤ _
-  rw [reindex (allowedWeight E δ),reindex (fun I => allowedWeight E δ I*vertexScore E d δ v I)]
+  change Real.log d/64*(∑ I ∈ Q.powerset,q8 E δ I) ≤ _
+  rw [reindex (q8 E δ),reindex (fun I => q8 E δ I*q7 E d δ v I)]
   rw [Fintype.sum_prod_type,Fintype.sum_prod_type,mul_sum]
   apply sum_le_sum
   intro T hT
-  have hTout : T.val ⊆ outside Q E v := mem_powerset.mp T.property
-  by_cases hIT : independent E T.val
+  have hTout : T.val ⊆ q15 Q E v := mem_powerset.mp T.property
+  by_cases hIT : q5 E T.val
   · exact conditional_lower hU hL hTriangle hTout hIT L d δ hd hδ
-  · have hzero (x : Bool × ((incidence E v) → Fin 4)) :
-        allowedWeight E δ (extension v x.1 T.val (picked L x.2)) = 0 := by
-      have hsub : T.val ⊆ extension v x.1 T.val (picked L x.2) := by
+  · have hzero (x : Bool × ((q1 E v) → Fin 4)) :
+        q8 E δ (q6 v x.1 T.val (picked L x.2)) = 0 := by
+      have hsub : T.val ⊆ q6 v x.1 T.val (picked L x.2) := by
         rcases x with ⟨b,σ⟩
         cases b
         · exact subset_union_left
@@ -1516,11 +1516,11 @@ theorem weighted_score_lower {Q : Finset V} {E : Finset (Finset V)}
     simp
 
 theorem independent_logarithmic_locally {Q : Finset V} {E : Finset (Finset V)}
-    (hU : uniformThree Q E) (hL : linear E) (hTriangle : triangleFree E)
+    (hU : q3 Q E) (hL : linear E) (hTriangle : q13 E)
     (d : ℝ) (hd : Real.exp 8 ≤ d)
-    (hMax : ∀ v ∈ Q, ((incidence E v).card : ℝ) ≤ d)
-    (hCoarse : ∃ I ⊆ Q, independent E I ∧ (Q.card : ℝ)/(8*Real.sqrt d) ≤ I.card) :
-    ∃ I ⊆ Q, independent E I ∧ (Q.card : ℝ)*Real.sqrt (Real.log d/d)/320 ≤ I.card := by
+    (hMax : ∀ v ∈ Q, ((q1 E v).card : ℝ) ≤ d)
+    (hCoarse : ∃ I ⊆ Q, q5 E I ∧ (Q.card : ℝ)/(8*Real.sqrt d) ≤ I.card) :
+    ∃ I ⊆ Q, q5 E I ∧ (Q.card : ℝ)*Real.sqrt (Real.log d/d)/320 ≤ I.card := by
   classical
   by_cases hQ : Q.Nonempty
   swap
@@ -1561,12 +1561,12 @@ theorem independent_logarithmic_locally {Q : Finset V} {E : Finset (Finset V)}
     hIcount.trans (Nat.cast_le.mpr hIm)
   have hm0 : (0 : ℝ) < m := (div_pos hQ0 (by positivity)).trans_le hmCoarse
   have hmNat : 0 < m := by exact_mod_cast hm0
-  let w (I : Finset V) := Real.exp (-(δ*(shadowCount E I : ℝ)))
+  let w (I : Finset V) := Real.exp (-(δ*(q4 E I : ℝ)))
   let Z := ∑ I ∈ F,w I
   have hw (I : Finset V) : 0 < w I := Real.exp_pos _
   have hZ : 0 < Z := sum_pos (fun I hI => hw I) ⟨∅,hEmpty⟩
-  have hEnerg : δ * (∑ I ∈ F,w I*(shadowCount E I : ℝ)) ≤ Z*Real.log F.card := by
-    have hZero : shadowCount E (∅ : Finset V) = 0 := by
+  have hEnerg : δ * (∑ I ∈ F,w I*(q4 E I : ℝ)) ≤ Z*Real.log F.card := by
+    have hZero : q4 E (∅ : Finset V) = 0 := by
       apply card_eq_zero.mpr
       apply eq_empty_iff_forall_notMem.mpr
       intro e he
@@ -1574,9 +1574,9 @@ theorem independent_logarithmic_locally {Q : Finset V} {E : Finset (Finset V)}
       have hc := card_le_card he0
       rw [official_pair_card heE,card_empty] at hc
       omega
-    have h := OMA.HypergraphWeights.energy_bound F (fun J => δ*(shadowCount E J : ℝ))
+    have h := OMA.HypergraphWeights.energy_bound F (fun J => δ*(q4 E J : ℝ))
       ⟨∅,hEmpty,by simp [hZero]⟩
-    change (∑ I ∈ F,w I*(δ*(shadowCount E I : ℝ))) ≤ Z*Real.log F.card at h
+    change (∑ I ∈ F,w I*(δ*(q4 E I : ℝ))) ≤ Z*Real.log F.card at h
     rw [mul_sum]
     convert h using 1
     apply sum_congr rfl
@@ -1595,7 +1595,7 @@ theorem independent_logarithmic_locally {Q : Finset V} {E : Finset (Finset V)}
       have hh := Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ)<8)
       linarith
     exact h.trans (mul_le_mul_of_nonneg_left (by linarith) hm0.le)
-  have hEnerg' : (∑ I ∈ F,w I*(shadowCount E I : ℝ)) ≤ Z*(m : ℝ)*(2*δ*d) := by
+  have hEnerg' : (∑ I ∈ F,w I*(q4 E I : ℝ)) ≤ Z*(m : ℝ)*(2*δ*d) := by
     apply (mul_le_mul_iff_right₀ hδ).mp
     calc
       _ ≤ Z*Real.log F.card := hEnerg
@@ -1607,17 +1607,17 @@ theorem independent_logarithmic_locally {Q : Finset V} {E : Finset (Finset V)}
     have hh := mul_le_mul_of_nonneg_right (show (1:ℝ)≤Real.log d by linarith) hd0.le
     nlinarith only [hh,hδsq, congrArg (fun x : ℝ => x*d) hδsq]
   have hLow : (Q.card : ℝ)*(Real.log d/64)*Z ≤
-      ∑ I ∈ F,w I*(∑ v ∈ Q,vertexScore E d δ v I) := by
+      ∑ I ∈ F,w I*(∑ v ∈ Q,q7 E d δ v I) := by
     rw [← (show (∑ _v ∈ Q,Real.log d/64*Z) = (Q.card : ℝ)*(Real.log d/64)*Z by
       rw [sum_const,nsmul_eq_mul]; ring)]
     simp only [mul_sum]
     rw [sum_comm]
     exact sum_le_sum (fun v hv => by
       simpa only [neg_mul] using weighted_score_lower hU hL hTriangle d δ hd hδ.le hv)
-  have hUp : (∑ I ∈ F,w I*(∑ v ∈ Q,vertexScore E d δ v I)) ≤
+  have hUp : (∑ I ∈ F,w I*(∑ v ∈ Q,q7 E d δ v I)) ≤
       Z*((Real.sqrt d+2*δ*d)*(m : ℝ)) + Z*(m : ℝ)*(2*δ*d) := by
     calc
-      _ ≤ ∑ I ∈ F,w I*((Real.sqrt d+2*δ*d)*(m : ℝ) + shadowCount E I) := by
+      _ ≤ ∑ I ∈ F,w I*((Real.sqrt d+2*δ*d)*(m : ℝ) + q4 E I) := by
         apply sum_le_sum
         intro J hJ
         apply mul_le_mul_of_nonneg_left _ (hw J).le
@@ -1625,7 +1625,7 @@ theorem independent_logarithmic_locally {Q : Finset V} {E : Finset (Finset V)}
         apply (upper_score_sum hU hL d δ hδ.le hMax hJQ).trans
         exact add_le_add (mul_le_mul_of_nonneg_left
           (Nat.cast_le.mpr (hmMax J hJ)) (by positivity)) le_rfl
-      _ = Z*((Real.sqrt d+2*δ*d)*(m : ℝ)) + ∑ I ∈ F,w I*(shadowCount E I : ℝ) := by
+      _ = Z*((Real.sqrt d+2*δ*d)*(m : ℝ)) + ∑ I ∈ F,w I*(q4 E I : ℝ) := by
         simp_rw [mul_add]
         rw [sum_add_distrib,← sum_mul]
       _ ≤ _ := add_le_add le_rfl hEnerg'
@@ -1657,9 +1657,9 @@ section Vertices
 variable {V : Type*} [DecidableEq V]
 
 theorem coarse_independent {Q : Finset V} {E : Finset (Finset V)}
-    (hU : uniformThree Q E) (d : ℝ) (hd : 1 ≤ d)
+    (hU : q3 Q E) (d : ℝ) (hd : 1 ≤ d)
     (hAverage : 3*(E.card : ℝ) ≤ d*Q.card) :
-    ∃ I ⊆ Q, independent E I ∧ (Q.card : ℝ)/(8*Real.sqrt d) ≤ I.card := by
+    ∃ I ⊆ Q, q5 E I ∧ (Q.card : ℝ)/(8*Real.sqrt d) ≤ I.card := by
   classical
   let s := Real.sqrt d
   have hd0 : 0 < d := by linarith
@@ -1685,12 +1685,12 @@ theorem coarse_independent {Q : Finset V} {E : Finset (Finset V)}
     (∅ : Finset Unit) id (fun _ => ∅) 0 hU (by simp)
       p 3 hp.le hp1 (by norm_num) hAvgEdge (by simp [mul_nonneg (Nat.cast_nonneg _) hp.le])
   let F := E.filter (· ⊆ U)
-  have hU' : uniformThree U F := by
+  have hU' : q3 U F := by
     intro e he
     obtain ⟨heE,heU⟩ := mem_filter.mp he
     exact ⟨heU,(hU e heE).2⟩
   obtain ⟨I,hIU,hIF,hICount⟩ := independent_remove_edges hU'
-  have hIE : independent E I := by
+  have hIE : q5 E I := by
     intro e he hs
     exact hIF e (mem_filter.mpr ⟨he,hs.trans hIU⟩) hs
   have hc : (U.card : ℝ) ≤ I.card + F.card := by exact_mod_cast hICount
@@ -1703,10 +1703,10 @@ theorem coarse_independent {Q : Finset V} {E : Finset (Finset V)}
   linarith
 
 theorem average_le_max {Q : Finset V} {E : Finset (Finset V)}
-    (hU : uniformThree Q E) (d : ℝ)
-    (hMax : ∀ v ∈ Q, ((incidence E v).card : ℝ) ≤ d) :
+    (hU : q3 Q E) (d : ℝ)
+    (hMax : ∀ v ∈ Q, ((q1 E v).card : ℝ) ≤ d) :
     3*(E.card : ℝ) ≤ d*Q.card := by
-  have hs : (∑ v ∈ Q, ((incidence E v).card : ℝ)) = 3*(E.card : ℝ) := by
+  have hs : (∑ v ∈ Q, ((q1 E v).card : ℝ)) = 3*(E.card : ℝ) := by
     exact_mod_cast degree_sum hU
   rw [← hs]
   calc
@@ -1727,49 +1727,49 @@ section Vertices
 
 variable {V : Type*} [DecidableEq V]
 
-noncomputable def edgeFor (E : Finset (Finset V)) (x y : V) : Finset V := by
+noncomputable def q18 (E : Finset (Finset V)) (x y : V) : Finset V := by
   classical
   exact if h : ∃ e ∈ E, x ∈ e ∧ y ∈ e then h.choose else ∅
 
-theorem edge_for_spec {E : Finset (Finset V)} {x y : V} (h : y ∈ neighbors E x) :
-    edgeFor E x y ∈ E ∧ x ∈ edgeFor E x y ∧ y ∈ edgeFor E x y := by
+theorem edge_for_spec {E : Finset (Finset V)} {x y : V} (h : y ∈ q2 E x) :
+    q18 E x y ∈ E ∧ x ∈ q18 E x y ∧ y ∈ q18 E x y := by
   classical
-  have ht := (mem_neighbors.mp h).2
-  unfold edgeFor
+  have ht := (q9.mp h).2
+  unfold q18
   rw [dif_pos ht]
   exact ht.choose_spec
 
 theorem edge_for_eq {E : Finset (Finset V)} (hL : linear E) {x y : V}
     (hne : x ≠ y) {e : Finset V} (he : e ∈ E) (hx : x ∈ e) (hy : y ∈ e) :
-    edgeFor E x y = e := by
-  have hF := edge_for_spec (mem_neighbors.mpr ⟨hne.symm,e,he,hx,hy⟩)
+    q18 E x y = e := by
+  have hF := edge_for_spec (q9.mpr ⟨hne.symm,e,he,hx,hy⟩)
   by_contra! h
-  have heF : 1 < (edgeFor E x y ∩ e).card := one_lt_card.mpr
+  have heF : 1 < (q18 E x y ∩ e).card := one_lt_card.mpr
     ⟨x,mem_inter.mpr ⟨hF.2.1,hx⟩,y,mem_inter.mpr ⟨hF.2.2,hy⟩,hne⟩
   exact heF.not_ge (hL _ hF.1 e he h)
 
 def candidateCycles (Q : Finset V) (E : Finset (Finset V)) : Finset (V × V × V) :=
-  Q.biUnion fun x => (neighbors E x ×ˢ neighbors E x).image (fun p => (x,p.1,p.2))
+  Q.biUnion fun x => (q2 E x ×ˢ q2 E x).image (fun p => (x,p.1,p.2))
 
 noncomputable def cycleLabels (Q : Finset V) (E : Finset (Finset V)) : Finset (V × V × V) :=
-  (candidateCycles Q E).filter fun t => t.2.2 ∈ neighbors E t.2.1 ∧
-    edgeFor E t.1 t.2.1 ≠ edgeFor E t.2.1 t.2.2 ∧
-    edgeFor E t.2.1 t.2.2 ≠ edgeFor E t.2.2 t.1 ∧
-    edgeFor E t.2.2 t.1 ≠ edgeFor E t.1 t.2.1
+  (candidateCycles Q E).filter fun t => t.2.2 ∈ q2 E t.2.1 ∧
+    q18 E t.1 t.2.1 ≠ q18 E t.2.1 t.2.2 ∧
+    q18 E t.2.1 t.2.2 ≠ q18 E t.2.2 t.1 ∧
+    q18 E t.2.2 t.1 ≠ q18 E t.1 t.2.1
 
 noncomputable def cycleVerts (E : Finset (Finset V)) (t : V × V × V) : Finset V :=
-  edgeFor E t.1 t.2.1 ∪ edgeFor E t.2.1 t.2.2 ∪ edgeFor E t.2.2 t.1
+  q18 E t.1 t.2.1 ∪ q18 E t.2.1 t.2.2 ∪ q18 E t.2.2 t.1
 
 private theorem mem_candidate {Q : Finset V} {E : Finset (Finset V)} {x y z : V} :
-    (x,y,z) ∈ candidateCycles Q E ↔ x ∈ Q ∧ y ∈ neighbors E x ∧ z ∈ neighbors E x := by
+    (x,y,z) ∈ candidateCycles Q E ↔ x ∈ Q ∧ y ∈ q2 E x ∧ z ∈ q2 E x := by
   simp [candidateCycles]
 
 theorem number_of_cycles {Q : Finset V} {E : Finset (Finset V)}
-    (hU : uniformThree Q E) (hL : linear E) (D : ℝ) (hD : 0 ≤ D)
-    (hMax : ∀ x ∈ Q, ((incidence E x).card : ℝ) ≤ D) :
+    (hU : q3 Q E) (hL : linear E) (D : ℝ) (hD : 0 ≤ D)
+    (hMax : ∀ x ∈ Q, ((q1 E x).card : ℝ) ≤ D) :
     ((cycleLabels Q E).card : ℝ) ≤ 4*D^2*Q.card := by
   classical
-  have hNat : (cycleLabels Q E).card ≤ ∑ x ∈ Q,(neighbors E x).card^2 := by
+  have hNat : (cycleLabels Q E).card ≤ ∑ x ∈ Q,(q2 E x).card^2 := by
     apply (card_filter_le _ _).trans
     unfold candidateCycles
     refine card_biUnion_le.trans ?_
@@ -1797,22 +1797,22 @@ private theorem intersection_singleton {E : Finset (Finset V)} (hL : linear E)
   simpa using hL e he f hf hne
 
 theorem cycle_vertices {Q : Finset V} {E : Finset (Finset V)}
-    (hU : uniformThree Q E) (hL : linear E) {t : V × V × V} (ht : t ∈ cycleLabels Q E) :
+    (hU : q3 Q E) (hL : linear E) {t : V × V × V} (ht : t ∈ cycleLabels Q E) :
     cycleVerts E t ⊆ Q ∧ (cycleVerts E t).card = 6 := by
   classical
   rcases t with ⟨x,y,z⟩
   obtain ⟨hbase,hyz,hef,hfg,hge⟩ := mem_filter.mp ht
   obtain ⟨hx,hy,hz⟩ := mem_candidate.mp hbase
-  let e := edgeFor E x y
-  let f := edgeFor E y z
-  let g := edgeFor E z x
+  let e := q18 E x y
+  let f := q18 E y z
+  let g := q18 E z x
   have he : e ∈ E ∧ x ∈ e ∧ y ∈ e := edge_for_spec hy
   have hf : f ∈ E ∧ y ∈ f ∧ z ∈ f := edge_for_spec hyz
   have hg : g ∈ E ∧ z ∈ g ∧ x ∈ g := edge_for_spec (neighbor_symmetric.mp hz)
   have hef' : e∩f = {y} := intersection_singleton hL he.1 hf.1 hef he.2.2 hf.2.1
   have hfg' : f∩g = {z} := intersection_singleton hL hf.1 hg.1 hfg hf.2.2 hg.2.1
   have heg' : e∩g = {x} := intersection_singleton hL he.1 hg.1 hge.symm he.2.1 hg.2.2
-  have hxz : x ≠ z := (mem_neighbors.mp hz).1.symm
+  have hxz : x ≠ z := (q9.mp hz).1.symm
   change (e∪f∪g) ⊆ Q ∧ (e∪f∪g).card = 6
   refine ⟨union_subset (union_subset (hU e he.1).1 (hU f hf.1).1) (hU g hg.1).1,?_⟩
   have hC := card_union_add_card_inter e f
@@ -1824,32 +1824,32 @@ theorem cycle_vertices {Q : Finset V} {E : Finset (Finset V)}
   omega
 
 private theorem cover_cycle {Q : Finset V} {E : Finset (Finset V)}
-    (hU : uniformThree Q E) (hL : linear E) {e f g : Finset V}
+    (hU : q3 Q E) (hL : linear E) {e f g : Finset V}
     (he : e ∈ E) (hf : f ∈ E) (hg : g ∈ E)
     (hef : e ≠ f) (hfg : f ≠ g) (hge : g ≠ e)
     {x y z : V} (hx : x ∈ e∩f) (hy : y ∈ f∩g) (hz : z ∈ g∩e)
     (hxy : x ≠ y) (hyz : y ≠ z) (hzx : z ≠ x) :
     (x,y,z) ∈ cycleLabels Q E ∧ cycleVerts E (x,y,z) = f∪g∪e := by
   have hxQ := (hU e he).1 (mem_inter.mp hx).1
-  have hey : edgeFor E x y = f := edge_for_eq hL hxy hf (mem_inter.mp hx).2 (mem_inter.mp hy).1
-  have hgz : edgeFor E y z = g := edge_for_eq hL hyz hg (mem_inter.mp hy).2 (mem_inter.mp hz).1
-  have hezx : edgeFor E z x = e := edge_for_eq hL hzx he (mem_inter.mp hz).2 (mem_inter.mp hx).1
+  have hey : q18 E x y = f := edge_for_eq hL hxy hf (mem_inter.mp hx).2 (mem_inter.mp hy).1
+  have hgz : q18 E y z = g := edge_for_eq hL hyz hg (mem_inter.mp hy).2 (mem_inter.mp hz).1
+  have hezx : q18 E z x = e := edge_for_eq hL hzx he (mem_inter.mp hz).2 (mem_inter.mp hx).1
   constructor
   · apply mem_filter.mpr
     refine ⟨mem_candidate.mpr ⟨hxQ,?_,?_⟩,?_,?_,?_,?_⟩
-    · exact mem_neighbors.mpr ⟨hxy.symm,f,hf,(mem_inter.mp hx).2,(mem_inter.mp hy).1⟩
-    · exact mem_neighbors.mpr ⟨hzx,e,he,(mem_inter.mp hx).1,(mem_inter.mp hz).2⟩
-    · exact mem_neighbors.mpr ⟨hyz.symm,g,hg,(mem_inter.mp hy).2,(mem_inter.mp hz).1⟩
+    · exact q9.mpr ⟨hxy.symm,f,hf,(mem_inter.mp hx).2,(mem_inter.mp hy).1⟩
+    · exact q9.mpr ⟨hzx,e,he,(mem_inter.mp hx).1,(mem_inter.mp hz).2⟩
+    · exact q9.mpr ⟨hyz.symm,g,hg,(mem_inter.mp hy).2,(mem_inter.mp hz).1⟩
     · simpa only [hey,hgz] using hfg
     · simpa only [hgz,hezx] using hge
     · simpa only [hezx,hey] using hef
   · simp only [cycleVerts,hey,hgz,hezx]
 
 theorem delete_cycles {Q : Finset V} {E : Finset (Finset V)}
-    (hU : uniformThree Q E) (hL : linear E)
+    (hU : q3 Q E) (hL : linear E)
     (U : Finset V) (hUQ : U ⊆ Q)
     (hFew : 2*((cycleLabels Q E).filter (fun t => cycleVerts E t ⊆ U)).card ≤ U.card) :
-    ∃ W ⊆ U, U.card ≤ 2*W.card ∧ triangleFree (E.filter (· ⊆ W)) := by
+    ∃ W ⊆ U, U.card ≤ 2*W.card ∧ q13 (E.filter (· ⊆ W)) := by
   classical
   let X := (cycleLabels Q E).filter (fun t => cycleVerts E t ⊆ U)
   have hx (t : X) : ∃ x, x ∈ cycleVerts E t.val :=
@@ -1891,7 +1891,7 @@ section Vertices
 variable {V : Type*} [DecidableEq V]
 
 private theorem induced_uniform {Q W : Finset V} {E : Finset (Finset V)}
-    (hU : uniformThree Q E) : uniformThree W (E.filter (· ⊆ W)) := by
+    (hU : q3 Q E) : q3 W (E.filter (· ⊆ W)) := by
   intro e he
   exact ⟨(mem_filter.mp he).2,(hU e (mem_filter.mp he).1).2⟩
 
@@ -1901,12 +1901,12 @@ private theorem induced_linear {W : Finset V} {E : Finset (Finset V)}
   exact hL e (mem_filter.mp he).1 f (mem_filter.mp hf).1 hne
 
 private theorem induced_triangleFree {W : Finset V} {E : Finset (Finset V)}
-    (hT : triangleFree E) : triangleFree (E.filter (· ⊆ W)) := by
+    (hT : q13 E) : q13 (E.filter (· ⊆ W)) := by
   intro e he f hf g hg
   exact hT e (mem_filter.mp he).1 f (mem_filter.mp hf).1 g (mem_filter.mp hg).1
 
 private theorem independent_from_induced {I W : Finset V} {E : Finset (Finset V)}
-    (hIW : I ⊆ W) (hI : independent (E.filter (· ⊆ W)) I) : independent E I := by
+    (hIW : I ⊆ W) (hI : q5 (E.filter (· ⊆ W)) I) : q5 E I := by
   intro e he hIe
   exact hI e (mem_filter.mpr ⟨he,hIe.trans hIW⟩) hIe
 
@@ -1923,12 +1923,12 @@ private theorem induced_average {W : Finset V} {E : Finset (Finset V)}
   have hS : (U.card : ℝ) ≤ 2*W.card := by exact_mod_cast hSize
   linarith [mul_le_mul_of_nonneg_left hS hd]
 
-/-- A linear three-uniform hypergraph has an independent set of logarithmic size
+/-- A linear three-uniform hypergraph has an q5 set of logarithmic size
 relative to the inverse square root of its average degree. -/
 theorem linear_logarithmic_bound {Q : Finset V} {E : Finset (Finset V)}
-    (hU : uniformThree Q E) (hL : linear E) (d : ℝ) (hd : 2 ≤ d)
+    (hU : q3 Q E) (hL : linear E) (d : ℝ) (hd : 2 ≤ d)
     (hAvg : 3*(E.card : ℝ) ≤ d*Q.card) :
-    ∃ I ⊆ Q, independent E I ∧
+    ∃ I ⊆ Q, q5 E I ∧
       (1/200000 : ℝ)*Q.card*Real.sqrt (Real.log d/d) ≤ I.card := by
   classical
   have hd0 : 0 < d := by linarith
@@ -1983,7 +1983,7 @@ theorem linear_logarithmic_bound {Q : Finset V} {E : Finset (Finset V)}
       _ = 1 := Real.exp_zero
   obtain ⟨Q₀,hQ₀Q,hQ₀,hMax₀⟩ := remove_high_degree hU d hd0 hAvg
   let E₀ := E.filter (· ⊆ Q₀)
-  have hU₀ : uniformThree Q₀ E₀ := induced_uniform hU
+  have hU₀ : q3 Q₀ E₀ := induced_uniform hU
   have hL₀ : linear E₀ := induced_linear hL
   have hAvg₀ := average_le_max hU₀ D hMax₀
   have hEdges : 24*(E₀.card : ℝ)*p^3 ≤ B*((Q₀.card : ℝ)*p) := by
@@ -2003,16 +2003,16 @@ theorem linear_logarithmic_bound {Q : Finset V} {E : Finset (Finset V)}
     (fun _ h => cycle_vertices hU₀ hL₀ h) p B hp.le hp1 hB hEdges hCycles
   obtain ⟨W,hWU,hSizeW,hWT⟩ := delete_cycles hU₀ hL₀ U hUQ₀ hUX
   let E₁ := E₀.filter (· ⊆ W)
-  have hU₁ : uniformThree W E₁ := induced_uniform hU₀
+  have hU₁ : q3 W E₁ := induced_uniform hU₀
   have hL₁ : linear E₁ := induced_linear hL₀
   have hAvg₁ : 3*(E₁.card : ℝ) ≤ B*W.card := induced_average B hB.le hWU hSizeW hUE
   obtain ⟨K,hKW,hSizeK,hMax₂⟩ := remove_high_degree hU₁ B hB hAvg₁
   let E₂ := E₁.filter (· ⊆ K)
   let D' := 2*B
   have hD' : 0 < D' := by dsimp [D']; positivity
-  have hU₂ : uniformThree K E₂ := induced_uniform hU₁
+  have hU₂ : q3 K E₂ := induced_uniform hU₁
   have hL₂ : linear E₂ := induced_linear hL₁
-  have hT₂ : triangleFree E₂ := induced_triangleFree hWT
+  have hT₂ : q13 E₂ := induced_triangleFree hWT
   have hD'Formula : D' = 16*(D ^ (1/6 : ℝ)) := by
     have hBase : D*p^2 = D ^ (1/6 : ℝ) := by
       rw [hpPow]
