@@ -1,248 +1,253 @@
 import OMAStatements.S_mo_149604
+import Mathlib
 
-open scoped Interval
-open Finset
+namespace OMA.P149604
 
-namespace OMA.P_mo_149604
+noncomputable def E (k : ℕ) (x : ℝ) : ℝ :=
+  ∑ j ∈ Finset.range k, x ^ j / (j.factorial : ℝ)
 
-private noncomputable def G (k : ℕ) (t : ℝ) : ℝ :=
-  1 - Real.exp (-t) * ∑ j ∈ Finset.range k, t ^ j / (j.factorial : ℝ)
+lemma dE (x : ℝ) : ∀ k : ℕ, HasDerivAt (E (k + 1)) (E k x) x
+  | 0 => by
+    have h : E 1 = fun _ => (1 : ℝ) := by funext y; simp [E]
+    rw [h]; simpa [E] using hasDerivAt_const x (1 : ℝ)
+  | k + 1 => by
+    have h : E (k + 2) = fun y => E (k + 1) y + y ^ (k + 1) / ((k + 1).factorial : ℝ) := by
+      funext y; simp only [E]; rw [Finset.sum_range_succ]
+    rw [h]
+    have h2 : HasDerivAt (fun y : ℝ => y ^ (k + 1) / ((k + 1).factorial : ℝ))
+        (((k + 1 : ℕ) : ℝ) * x ^ k / ((k + 1).factorial : ℝ)) x := by
+      have := (hasDerivAt_pow (k + 1) x).div_const ((k + 1).factorial : ℝ)
+      simpa using this
+    have h3 := (dE x k).add h2
+    refine h3.congr_deriv ?_
+    simp only [E]
+    rw [Finset.sum_range_succ, Nat.factorial_succ]
+    push_cast
+    have : (k.factorial : ℝ) ≠ 0 := by positivity
+    field_simp
 
-private lemma hasDerivAt_poly (k : ℕ) (x : ℝ) :
-    HasDerivAt (fun t : ℝ => ∑ j ∈ Finset.range (k + 1), t ^ j / (j.factorial : ℝ))
-      (∑ j ∈ Finset.range k, x ^ j / (j.factorial : ℝ)) x := by
-  have hterm : ∀ j ∈ Finset.range (k + 1),
-      HasDerivAt (fun t : ℝ => t ^ j / (j.factorial : ℝ))
-        (if j = 0 then 0 else x ^ (j - 1) / ((j - 1).factorial : ℝ)) x := by
-    intro j _
-    cases j with
-    | zero =>
-      simpa using hasDerivAt_const x (1 : ℝ)
-    | succ i =>
-      have hd := (hasDerivAt_pow (i + 1) x).div_const ((i + 1).factorial : ℝ)
-      refine hd.congr_deriv ?_
-      simp only [Nat.add_sub_cancel, Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte]
-      rw [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
-      have hi : (i.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero i)
-      have hi1 : (i : ℝ) + 1 ≠ 0 := by positivity
-      field_simp
-  have hsum := HasDerivAt.fun_sum hterm
-  refine hsum.congr_deriv ?_
+lemma dG (k : ℕ) (x : ℝ) :
+    HasDerivAt (fun y => -(Real.exp (-y) * E (k + 1) y))
+      (Real.exp (-x) * x ^ k / (k.factorial : ℝ)) x := by
+  have he : HasDerivAt (fun y => Real.exp (-y)) (-Real.exp (-x)) x := by
+    have := (hasDerivAt_neg x).exp
+    exact this.congr_deriv (by ring)
+  have h := (he.mul (dE x k)).neg
+  refine h.congr_deriv ?_
+  have : E (k + 1) x = E k x + x ^ k / (k.factorial : ℝ) := by
+    simp only [E]; rw [Finset.sum_range_succ]
+  rw [this]; ring
+
+lemma E0 (k : ℕ) : E (k + 1) 0 = 1 := by
+  simp only [E]
   rw [Finset.sum_range_succ']
   simp
 
-private lemma hasDerivAt_G (k : ℕ) (x : ℝ) :
-    HasDerivAt (G (k + 1)) (Real.exp (-x) * x ^ k / (k.factorial : ℝ)) x := by
-  unfold G
-  have h1 : HasDerivAt (fun t : ℝ => Real.exp (-t)) (Real.exp (-x) * (-1)) x :=
-    (hasDerivAt_neg x).exp
-  have h2 := h1.mul (hasDerivAt_poly k x)
-  have h3 := (hasDerivAt_const x (1 : ℝ)).sub h2
-  refine h3.congr_deriv ?_
-  rw [Finset.sum_range_succ]
-  ring
+lemma integral_eq (k : ℕ) (t : ℝ) :
+    ∫ x in (0 : ℝ)..t, Real.exp (-x) * x ^ k =
+      (k.factorial : ℝ) * (1 - Real.exp (-t) * E (k + 1) t) := by
+  have hf : ∀ x ∈ Set.uIcc (0 : ℝ) t, HasDerivAt
+      (fun y => (k.factorial : ℝ) * -(Real.exp (-y) * E (k + 1) y))
+      (Real.exp (-x) * x ^ k) x := by
+    intro x _
+    have := (dG k x).const_mul (k.factorial : ℝ)
+    refine this.congr_deriv ?_
+    have : (k.factorial : ℝ) ≠ 0 := by positivity
+    field_simp
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hf]
+  · simp only [neg_zero, Real.exp_zero, E0]; ring
+  · apply Continuous.intervalIntegrable
+    fun_prop
 
-private lemma G_zero (k : ℕ) : G (k + 1) 0 = 0 := by
-  unfold G
-  rw [neg_zero, Real.exp_zero, one_mul, Finset.sum_range_succ']
-  simp
-
-private lemma P_eq_G (k : ℕ) (t : ℝ) : OMA.S_mo_149604.P k t = G k t := by
+lemma Pf (k : ℕ) (t : ℝ) : OMA.S_mo_149604.P k t = 1 - Real.exp (-t) * E k t := by
   cases k with
-  | zero =>
-    simp [OMA.S_mo_149604.P, G]
+  | zero => simp [OMA.S_mo_149604.P, E]
   | succ k =>
-    have hint : ∫ x in 0..t, Real.exp (-x) * x ^ k / (k.factorial : ℝ) = G (k + 1) t - G (k + 1) 0 := by
-      apply intervalIntegral.integral_eq_sub_of_hasDerivAt
-      · intro x _
-        exact hasDerivAt_G k x
-      · exact (by fun_prop : Continuous fun x : ℝ => Real.exp (-x) * x ^ k / (k.factorial : ℝ)).intervalIntegrable 0 t
-    rw [G_zero, sub_zero] at hint
-    rw [OMA.S_mo_149604.P, Real.Gamma_nat_eq_factorial]
-    rw [← hint, intervalIntegral.integral_div]
+    simp only [OMA.S_mo_149604.P]
+    rw [integral_eq, Real.Gamma_nat_eq_factorial]
+    have : (k.factorial : ℝ) ≠ 0 := by positivity
+    field_simp
 
-private lemma S_eq (n : ℕ) (a t : ℝ) :
-    OMA.S_mo_149604.S n a t = ∑ k ∈ Finset.range (n + 1), (n.choose k : ℝ) * a ^ k * G k t := by
-  unfold OMA.S_mo_149604.S
-  refine Finset.sum_congr rfl fun k _ => ?_
-  rw [P_eq_G]
+lemma E_nonneg (k : ℕ) {x : ℝ} (hx : 0 ≤ x) : 0 ≤ E k x := by
+  simp only [E]; positivity
 
-private lemma G_nonneg (k : ℕ) {t : ℝ} (ht : 0 ≤ t) : 0 ≤ G k t := by
-  rw [← P_eq_G]
-  cases k with
-  | zero => simp [OMA.S_mo_149604.P]
-  | succ k =>
-    rw [OMA.S_mo_149604.P]
-    apply div_nonneg
-    · apply intervalIntegral.integral_nonneg ht
-      intro x hx
-      exact mul_nonneg (Real.exp_pos (-x)).le (pow_nonneg hx.1 k)
-    · exact (Real.Gamma_pos_of_pos (by positivity)).le
+lemma E_le (k : ℕ) {x : ℝ} (hx : 0 ≤ x) : E k x ≤ Real.exp x :=
+  Real.sum_le_exp_of_nonneg hx k
 
-private lemma G_le_one (k : ℕ) {t : ℝ} (ht : 0 ≤ t) : G k t ≤ 1 := by
-  unfold G
-  have hsum : 0 ≤ ∑ j ∈ Finset.range k, t ^ j / (j.factorial : ℝ) :=
-    Finset.sum_nonneg fun j _ => div_nonneg (pow_nonneg ht j) (Nat.cast_nonneg _)
-  linarith [mul_nonneg (Real.exp_pos (-t)).le hsum]
+lemma P_nonneg (k : ℕ) {t : ℝ} (ht : 0 ≤ t) : 0 ≤ OMA.S_mo_149604.P k t := by
+  rw [Pf]
+  have h1 := E_le k ht
+  have h2 : Real.exp (-t) * Real.exp t = 1 := by rw [← Real.exp_add]; simp
+  have h3 := Real.exp_pos (-t)
+  nlinarith
 
-private lemma lower_bound_G {k m : ℕ} (hkm : k ≤ m) {t r : ℝ} (ht : 0 ≤ t) (hr0 : 0 < r) (hr1 : r ≤ 1) :
-    1 - Real.exp (t * (r - 1)) / r ^ m ≤ G k t := by
-  unfold G
-  have hsum : ∑ j ∈ Finset.range k, t ^ j / (j.factorial : ℝ) ≤
-      (1 / r ^ m) * ∑ j ∈ Finset.range k, (r * t) ^ j / (j.factorial : ℝ) := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_le_sum fun j hj => ?_
-    have hjm : j ≤ m := (Finset.mem_range.mp hj).le.trans hkm
-    have hrj : r ^ m ≤ r ^ j := pow_le_pow_of_le_one hr0.le hr1 hjm
-    rw [mul_pow]
-    calc
-      t ^ j / (j.factorial : ℝ)
-          = (r ^ j * t ^ j) / (r ^ j * (j.factorial : ℝ)) := by
-            have hrj0 : r ^ j ≠ 0 := (pow_pos hr0 j).ne'
-            field_simp
-      _ ≤ (r ^ j * t ^ j) / (r ^ m * (j.factorial : ℝ)) := by
-        apply div_le_div_of_nonneg_left
-        · exact mul_nonneg (pow_nonneg hr0.le j) (pow_nonneg ht j)
-        · exact mul_pos (pow_pos hr0 m) (Nat.cast_pos.mpr (Nat.factorial_pos j))
-        · exact mul_le_mul_of_nonneg_right hrj (Nat.cast_nonneg _)
-      _ = 1 / r ^ m * (r ^ j * t ^ j / (j.factorial : ℝ)) := by ring
-  have hexp : ∑ j ∈ Finset.range k, (r * t) ^ j / (j.factorial : ℝ) ≤ Real.exp (r * t) :=
-    Real.sum_le_exp_of_nonneg (mul_nonneg hr0.le ht) k
-  have h1 : Real.exp (-t) * ∑ j ∈ Finset.range k, t ^ j / (j.factorial : ℝ) ≤
-      Real.exp (-t) * ((1 / r ^ m) * Real.exp (r * t)) := by
-    apply mul_le_mul_of_nonneg_left _ (Real.exp_pos (-t)).le
-    exact hsum.trans (mul_le_mul_of_nonneg_left hexp (by positivity))
-  have h2 : Real.exp (-t) * ((1 / r ^ m) * Real.exp (r * t)) = Real.exp (t * (r - 1)) / r ^ m := by
-    have : Real.exp (-t) * Real.exp (r * t) = Real.exp (t * (r - 1)) := by
-      rw [← Real.exp_add]
-      congr 1
-      ring
-    rw [← this]
-    ring
+lemma P_le_one (k : ℕ) {t : ℝ} (ht : 0 ≤ t) : OMA.S_mo_149604.P k t ≤ 1 := by
+  rw [Pf]
+  have := E_nonneg k ht
+  have h3 := Real.exp_pos (-t)
+  nlinarith
+
+lemma P_lower (k m : ℕ) {t r : ℝ} (ht : 0 ≤ t) (hr : 0 < r) (hr1 : r ≤ 1) (hkm : k ≤ m) :
+    1 - Real.exp (t * (r - 1)) / r ^ m ≤ OMA.S_mo_149604.P k t := by
+  rw [Pf]
+  have hrm : 0 < r ^ m := pow_pos hr m
+  have key : E k t ≤ Real.exp (r * t) / r ^ m := by
+    have h1 : E k t ≤ E k (r * t) / r ^ m := by
+      simp only [E]
+      rw [Finset.sum_div]
+      apply Finset.sum_le_sum
+      intro j hj
+      have hj : j ≤ m := by
+        have := Finset.mem_range.mp hj; omega
+      have hp : r ^ m ≤ r ^ j := pow_le_pow_of_le_one hr.le hr1 hj
+      have hf : (0 : ℝ) < (j.factorial : ℝ) := by positivity
+      rw [mul_pow, le_div_iff₀ hrm, div_mul_eq_mul_div, div_le_div_iff_of_pos_right hf]
+      have htj : 0 ≤ t ^ j := pow_nonneg ht j
+      nlinarith
+    have h2 : E k (r * t) ≤ Real.exp (r * t) := E_le k (by positivity)
+    calc E k t ≤ E k (r * t) / r ^ m := h1
+      _ ≤ Real.exp (r * t) / r ^ m := by gcongr
+  have he : Real.exp (t * (r - 1)) = Real.exp (-t) * Real.exp (r * t) := by
+    rw [← Real.exp_add]; ring_nf
+  rw [he]
+  have h3 := Real.exp_pos (-t)
+  have : Real.exp (-t) * E k t ≤ Real.exp (-t) * (Real.exp (r * t) / r ^ m) :=
+    mul_le_mul_of_nonneg_left key h3.le
+  rw [mul_div_assoc]
   linarith
 
--- Source: https://github.com/lefttosolve2/open-math-agents/blob/b62fa1759b562513d5cfb063300b20a8496a2be5/proofs/mo-465964.lean#L1162-L1165 (via LTS Wiki)
-private lemma hasSum_exp_real (t : ℝ) :
-    HasSum (fun n : ℕ => t ^ n / (n.factorial : ℝ)) (Real.exp t) := by
-  have h := NormedSpace.expSeries_div_hasSum_exp t
-  rwa [← Real.exp_eq_exp_ℝ] at h
+lemma tail_hasSum (k : ℕ) (x : ℝ) :
+    HasSum (fun n => x ^ (n + k) / ((n + k).factorial : ℝ)) (Real.exp x - E k x) := by
+  have h := NormedSpace.expSeries_div_hasSum_exp (𝔸 := ℝ) x
+  rw [← Real.exp_eq_exp_ℝ] at h
+  have := (hasSum_nat_add_iff' k).mpr h
+  simpa [E] using this
 
-private lemma upper_bound_G {k m : ℕ} (hmk : m + 1 ≤ k) {t s : ℝ} (ht : 0 ≤ t) (hs : 1 ≤ s) :
-    G k t ≤ Real.exp (t * (s - 1)) / s ^ (m + 1) := by
+lemma P_upper (k m : ℕ) {t s : ℝ} (ht : 0 ≤ t) (hs : 1 ≤ s) (hkm : m < k) :
+    OMA.S_mo_149604.P k t ≤ Real.exp (t * (s - 1)) / s ^ (m + 1) := by
+  rw [Pf]
   have hs0 : 0 < s := by linarith
-  have hHas1 : HasSum (fun j : ℕ => t ^ (j + k) / ((j + k).factorial : ℝ))
-      (Real.exp t - ∑ j ∈ Finset.range k, t ^ j / (j.factorial : ℝ)) :=
-    (hasSum_nat_add_iff' k).mpr (hasSum_exp_real t)
-  have hHas2 : HasSum (fun j : ℕ => s ^ (m + 1) * (t ^ (j + k) / ((j + k).factorial : ℝ)))
-      (s ^ (m + 1) * (Real.exp t - ∑ j ∈ Finset.range k, t ^ j / (j.factorial : ℝ))) :=
-    hHas1.mul_left (s ^ (m + 1))
-  have hHas3 : HasSum (fun j : ℕ => (s * t) ^ (j + k) / ((j + k).factorial : ℝ))
-      (Real.exp (s * t) - ∑ j ∈ Finset.range k, (s * t) ^ j / (j.factorial : ℝ)) :=
-    (hasSum_nat_add_iff' k).mpr (hasSum_exp_real (s * t))
-  have hle_sum : s ^ (m + 1) * (Real.exp t - ∑ j ∈ Finset.range k, t ^ j / (j.factorial : ℝ)) ≤
-      Real.exp (s * t) - ∑ j ∈ Finset.range k, (s * t) ^ j / (j.factorial : ℝ) := by
-    refine hasSum_le ?_ hHas2 hHas3
-    intro j
-    have hsm : s ^ (m + 1) ≤ s ^ (j + k) := pow_le_pow_right₀ hs (by omega)
-    rw [mul_pow, ← mul_div_assoc]
-    apply div_le_div_of_nonneg_right
-    · exact mul_le_mul_of_nonneg_right hsm (pow_nonneg ht (j + k))
-    · exact Nat.cast_nonneg _
-  have hst_sum_nonneg : 0 ≤ ∑ j ∈ Finset.range k, (s * t) ^ j / (j.factorial : ℝ) :=
-    Finset.sum_nonneg fun j _ => div_nonneg (pow_nonneg (mul_nonneg hs0.le ht) j) (Nat.cast_nonneg _)
-  have hle_exp : s ^ (m + 1) * (Real.exp t - ∑ j ∈ Finset.range k, t ^ j / (j.factorial : ℝ)) ≤
-      Real.exp (s * t) := by linarith
-  have hle_div : Real.exp t - ∑ j ∈ Finset.range k, t ^ j / (j.factorial : ℝ) ≤
-      Real.exp (s * t) / s ^ (m + 1) := by
-    rw [le_div_iff₀ (pow_pos hs0 (m + 1))]
-    linarith
-  have hG_eq : G k t = Real.exp (-t) * (Real.exp t - ∑ j ∈ Finset.range k, t ^ j / (j.factorial : ℝ)) := by
-    unfold G
-    rw [mul_sub, ← Real.exp_add, neg_add_cancel, Real.exp_zero]
-  rw [hG_eq]
-  calc
-    Real.exp (-t) * (Real.exp t - ∑ j ∈ Finset.range k, t ^ j / (j.factorial : ℝ))
-        ≤ Real.exp (-t) * (Real.exp (s * t) / s ^ (m + 1)) :=
-      mul_le_mul_of_nonneg_left hle_div (Real.exp_pos (-t)).le
-    _ = Real.exp (t * (s - 1)) / s ^ (m + 1) := by
-      have : Real.exp (-t) * Real.exp (s * t) = Real.exp (t * (s - 1)) := by
-        rw [← Real.exp_add]
-        congr 1
-        ring
-      rw [← mul_div_assoc, this]
+  have hsm : 0 < s ^ (m + 1) := pow_pos hs0 _
+  have h1 := tail_hasSum k t
+  have h2 := (tail_hasSum k (s * t)).div_const (s ^ (m + 1))
+  have hle : Real.exp t - E k t ≤ (Real.exp (s * t) - E k (s * t)) / s ^ (m + 1) := by
+    apply hasSum_le _ h1 h2
+    intro n
+    have hf : (0 : ℝ) < ((n + k).factorial : ℝ) := by positivity
+    have hp : s ^ (m + 1) ≤ s ^ (n + k) := pow_le_pow_right₀ hs (by omega)
+    rw [mul_pow, div_div, le_div_iff₀ (by positivity)]
+    have htj : 0 ≤ t ^ (n + k) := pow_nonneg ht _
+    have : t ^ (n + k) * (((n + k).factorial : ℝ) * s ^ (m + 1)) ≤
+        s ^ (n + k) * t ^ (n + k) * ((n + k).factorial : ℝ) := by
+      nlinarith [mul_le_mul_of_nonneg_left hp (mul_nonneg htj hf.le)]
+    calc t ^ (n + k) / ((n + k).factorial : ℝ) * (((n + k).factorial : ℝ) * s ^ (m + 1))
+        = t ^ (n + k) * s ^ (m + 1) := by field_simp
+      _ ≤ t ^ (n + k) * s ^ (n + k) := mul_le_mul_of_nonneg_left hp htj
+      _ = s ^ (n + k) * t ^ (n + k) := by ring
+  have hE := E_nonneg k (show 0 ≤ s * t by positivity)
+  have hle2 : Real.exp t - E k t ≤ Real.exp (s * t) / s ^ (m + 1) := by
+    calc Real.exp t - E k t ≤ (Real.exp (s * t) - E k (s * t)) / s ^ (m + 1) := hle
+      _ ≤ Real.exp (s * t) / s ^ (m + 1) := by gcongr; linarith
+  have he : Real.exp (t * (s - 1)) = Real.exp (-t) * Real.exp (s * t) := by
+    rw [← Real.exp_add]; ring_nf
+  have h2' : Real.exp (-t) * Real.exp t = 1 := by rw [← Real.exp_add]; simp
+  have h3 := Real.exp_pos (-t)
+  rw [he, mul_div_assoc]
+  have := mul_le_mul_of_nonneg_left hle2 h3.le
+  nlinarith
 
-end OMA.P_mo_149604
+end OMA.P149604
 
 theorem OMA.solution : type_of% @OMA.S_mo_149604.main := by
   refine ⟨?_, ?_, ?_⟩
   · intro n a t _
-    exact OMA.P_mo_149604.S_eq n a t
-  · rw [OMA.P_mo_149604.S_eq, OMA.P_mo_149604.S_eq]
-    simp only [OMA.S_mo_149604.binomCut, OMA.P_mo_149604.G]
-    have hfil : (Finset.range (2 + 1)).filter (fun k => k ≤ 1) = {0, 1} := by decide
-    rw [hfil]
-    norm_num [Finset.sum_range_succ, Nat.choose_succ_succ, Nat.factorial_succ, Real.exp_neg]
-    have hgt := Real.exp_one_gt_d9
-    have hlt := Real.exp_one_lt_d9
-    have hpos : 0 < Real.exp 1 := Real.exp_pos 1
+    simp only [OMA.S_mo_149604.S]
+    apply Finset.sum_congr rfl
+    intro k _
+    rw [OMA.P149604.Pf]
+    rfl
+  · have e1 := Real.exp_one_gt_d9
+    have e2 := Real.exp_one_lt_d9
+    have hinv : Real.exp (-1) = (Real.exp 1)⁻¹ := Real.exp_neg 1
+    have hpos := Real.exp_pos 1
+    have hlo : Real.exp (-1) < 1 / 2.7 := by
+      rw [hinv, inv_eq_one_div]
+      apply one_div_lt_one_div_of_lt (by norm_num); linarith
+    have hhi : 1 / 2.8 < Real.exp (-1) := by
+      rw [hinv, inv_eq_one_div]
+      apply one_div_lt_one_div_of_lt hpos; linarith
+    have hS1 : OMA.S_mo_149604.S 2 1 1 = 4 - 4 * Real.exp (-1) := by
+      simp [OMA.S_mo_149604.S, OMA.P149604.Pf, OMA.P149604.E, Finset.sum_range_succ]
+      norm_num; ring
+    have hS2 : OMA.S_mo_149604.S 2 10 1 = 121 - 220 * Real.exp (-1) := by
+      simp [OMA.S_mo_149604.S, OMA.P149604.Pf, OMA.P149604.E, Finset.sum_range_succ]
+      norm_num; ring
+    have hB1 : OMA.S_mo_149604.binomCut 2 1 1 = 3 := by
+      simp [OMA.S_mo_149604.binomCut, Finset.sum_filter, Finset.sum_range_succ]
+      norm_num
+    have hB2 : OMA.S_mo_149604.binomCut 2 1 10 = 21 := by
+      simp [OMA.S_mo_149604.binomCut, Finset.sum_filter, Finset.sum_range_succ]
+      norm_num
+    rw [hS1, hS2, hB1, hB2]
     constructor
-    · have hinv : 1 < 4 * (Real.exp 1)⁻¹ := by
-        calc
-          1 = Real.exp 1 * (Real.exp 1)⁻¹ := (mul_inv_cancel₀ hpos.ne').symm
-          _ < 4 * (Real.exp 1)⁻¹ := mul_lt_mul_of_pos_right (by linarith) (inv_pos.mpr hpos)
-      linarith
-    · have hinv : 220 * (Real.exp 1)⁻¹ < 100 := by
-        calc
-          220 * (Real.exp 1)⁻¹ < (100 * Real.exp 1) * (Real.exp 1)⁻¹ :=
-            mul_lt_mul_of_pos_right (by linarith) (inv_pos.mpr hpos)
-          _ = 100 := by field_simp [hpos.ne']
-      linarith
-  · intro n m a t r s ha ht hr0 hr1 hs1
-    rw [OMA.P_mo_149604.S_eq]
-    let f : ℕ → ℝ := fun k => (n.choose k : ℝ) * a ^ k
-    have hf : ∀ k, 0 ≤ f k := fun k => mul_nonneg (Nat.cast_nonneg _) (pow_nonneg ha k)
-    have hsplit : ∑ k ∈ Finset.range (n + 1), f k * OMA.P_mo_149604.G k t =
-        (∑ k ∈ (Finset.range (n + 1)).filter (fun k => k ≤ m), f k * OMA.P_mo_149604.G k t) +
-        (∑ k ∈ (Finset.range (n + 1)).filter (fun k => ¬ k ≤ m), f k * OMA.P_mo_149604.G k t) := by
-      rw [← Finset.sum_filter_add_sum_filter_not (Finset.range (n + 1)) (fun k => k ≤ m)]
-    have hbinom : (1 + a) ^ n - OMA.S_mo_149604.binomCut n m a =
-        ∑ k ∈ (Finset.range (n + 1)).filter (fun k => ¬ k ≤ m), f k := by
-      have hpow : (1 + a) ^ n = ∑ k ∈ Finset.range (n + 1), f k := by
-        rw [add_comm 1 a, add_pow]
-        refine Finset.sum_congr rfl fun k _ => ?_
-        simp [f, one_pow, mul_comm]
-      rw [hpow, OMA.S_mo_149604.binomCut]
-      have hs := Finset.sum_filter_add_sum_filter_not (Finset.range (n + 1)) (fun k => k ≤ m) f
-      linarith
+    · norm_num at hhi ⊢; linarith
+    · norm_num at hlo ⊢; linarith
+  · intro n m a t r s ha ht hr hr1 hs
+    have hsplit : OMA.S_mo_149604.S n a t =
+        (∑ k ∈ (Finset.range (n + 1)).filter (fun k => k ≤ m),
+          (n.choose k : ℝ) * a ^ k * OMA.S_mo_149604.P k t) +
+        ∑ k ∈ (Finset.range (n + 1)).filter (fun k => ¬ k ≤ m),
+          (n.choose k : ℝ) * a ^ k * OMA.S_mo_149604.P k t :=
+      (Finset.sum_filter_add_sum_filter_not _ _ _).symm
+    have hpow : (1 + a) ^ n = OMA.S_mo_149604.binomCut n m a +
+        ∑ k ∈ (Finset.range (n + 1)).filter (fun k => ¬ k ≤ m), (n.choose k : ℝ) * a ^ k := by
+      rw [add_comm 1 a, add_pow, OMA.S_mo_149604.binomCut,
+        Finset.sum_filter_add_sum_filter_not]
+      apply Finset.sum_congr rfl
+      intro k _; simp; ring
     constructor
-    · rw [hsplit]
-      have htail : 0 ≤ ∑ k ∈ (Finset.range (n + 1)).filter (fun k => ¬ k ≤ m), f k * OMA.P_mo_149604.G k t :=
-        Finset.sum_nonneg fun k _ => mul_nonneg (hf k) (OMA.P_mo_149604.G_nonneg k ht.le)
-      have hhead : (1 - Real.exp (t * (r - 1)) / r ^ m) * OMA.S_mo_149604.binomCut n m a ≤
-          ∑ k ∈ (Finset.range (n + 1)).filter (fun k => k ≤ m), f k * OMA.P_mo_149604.G k t := by
-        rw [OMA.S_mo_149604.binomCut, Finset.mul_sum]
-        refine Finset.sum_le_sum fun k hk => ?_
+    · rw [hsplit, OMA.S_mo_149604.binomCut, Finset.mul_sum]
+      have h2 : 0 ≤ ∑ k ∈ (Finset.range (n + 1)).filter (fun k => ¬ k ≤ m),
+          (n.choose k : ℝ) * a ^ k * OMA.S_mo_149604.P k t := by
+        apply Finset.sum_nonneg
+        intro k _
+        have := OMA.P149604.P_nonneg k ht.le
+        positivity
+      have h1 : (∑ k ∈ (Finset.range (n + 1)).filter (fun k => k ≤ m),
+          (1 - Real.exp (t * (r - 1)) / r ^ m) * ((n.choose k : ℝ) * a ^ k)) ≤
+          ∑ k ∈ (Finset.range (n + 1)).filter (fun k => k ≤ m),
+          (n.choose k : ℝ) * a ^ k * OMA.S_mo_149604.P k t := by
+        apply Finset.sum_le_sum
+        intro k hk
         have hkm : k ≤ m := (Finset.mem_filter.mp hk).2
-        rw [mul_comm (1 - Real.exp (t * (r - 1)) / r ^ m) (f k)]
-        exact mul_le_mul_of_nonneg_left (OMA.P_mo_149604.lower_bound_G hkm ht.le hr0 hr1) (hf k)
+        have := OMA.P149604.P_lower k m ht.le hr hr1 hkm
+        have hc : 0 ≤ (n.choose k : ℝ) * a ^ k := by positivity
+        rw [mul_comm]
+        exact mul_le_mul_of_nonneg_left this hc
       linarith
-    · rw [hsplit, hbinom]
-      have hhead : ∑ k ∈ (Finset.range (n + 1)).filter (fun k => k ≤ m), f k * OMA.P_mo_149604.G k t ≤
+    · rw [hsplit]
+      have hU : ∀ k ∈ (Finset.range (n + 1)).filter (fun k => ¬ k ≤ m),
+          (n.choose k : ℝ) * a ^ k * OMA.S_mo_149604.P k t ≤
+          Real.exp (t * (s - 1)) / s ^ (m + 1) * ((n.choose k : ℝ) * a ^ k) := by
+        intro k hk
+        have hkm : m < k := by have := (Finset.mem_filter.mp hk).2; omega
+        have := OMA.P149604.P_upper k m ht.le hs hkm
+        have hc : 0 ≤ (n.choose k : ℝ) * a ^ k := by positivity
+        rw [mul_comm]
+        exact mul_le_mul_of_nonneg_right this hc
+      have h2 := Finset.sum_le_sum hU
+      rw [← Finset.mul_sum] at h2
+      have h1 : (∑ k ∈ (Finset.range (n + 1)).filter (fun k => k ≤ m),
+          (n.choose k : ℝ) * a ^ k * OMA.S_mo_149604.P k t) ≤
           OMA.S_mo_149604.binomCut n m a := by
         rw [OMA.S_mo_149604.binomCut]
-        refine Finset.sum_le_sum fun k _ => ?_
-        calc
-          f k * OMA.P_mo_149604.G k t ≤ f k * 1 :=
-            mul_le_mul_of_nonneg_left (OMA.P_mo_149604.G_le_one k ht.le) (hf k)
-          _ = f k := mul_one _
-      have htail : ∑ k ∈ (Finset.range (n + 1)).filter (fun k => ¬ k ≤ m), f k * OMA.P_mo_149604.G k t ≤
-          Real.exp (t * (s - 1)) / s ^ (m + 1) *
-            ∑ k ∈ (Finset.range (n + 1)).filter (fun k => ¬ k ≤ m), f k := by
-        rw [Finset.mul_sum]
-        refine Finset.sum_le_sum fun k hk => ?_
-        have hmk : m + 1 ≤ k := by
-          have := (Finset.mem_filter.mp hk).2
-          omega
-        rw [mul_comm (Real.exp (t * (s - 1)) / s ^ (m + 1)) (f k)]
-        exact mul_le_mul_of_nonneg_left (OMA.P_mo_149604.upper_bound_G hmk ht.le hs1) (hf k)
+        apply Finset.sum_le_sum
+        intro k _
+        have := OMA.P149604.P_le_one k ht.le
+        have hc : 0 ≤ (n.choose k : ℝ) * a ^ k := by positivity
+        exact mul_le_of_le_one_right hc this
+      have h3 : ∑ k ∈ (Finset.range (n + 1)).filter (fun k => ¬ k ≤ m),
+          (n.choose k : ℝ) * a ^ k = (1 + a) ^ n - OMA.S_mo_149604.binomCut n m a := by
+        rw [hpow]; ring
+      rw [h3] at h2
       linarith

@@ -104,13 +104,7 @@ theorem upper (n : ℕ) : a n ≤ 17 := by
     a n = a (3*(n/3)+n%3) := congrArg a (by omega)
     _ ≤ 17 := block _ _ (by omega)
 
-theorem attained : a 257 = 17 := by
-  have e₁ : state 2 = child (state 0) 0 := child_state 0 0 (by decide)
-  have e₂ : state 8 = child (state 2) 0 := child_state 2 0 (by decide)
-  have e₃ : state 27 = child (state 8) 1 := child_state 8 1 (by decide)
-  have e₄ : state 85 = child (state 27) 2 := child_state 27 2 (by decide)
-  have h : (state 85).1 = 15 := by rw [e₄, e₃, e₂, e₁, starts.1]; decide
-  exact (plus_two 85).trans (congrArg (· + 2) h)
+theorem attained : a 257 = 17 := by decide +kernel
 
 end TernaryMaximum
 
