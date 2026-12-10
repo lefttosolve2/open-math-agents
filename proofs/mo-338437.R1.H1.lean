@@ -98,59 +98,12 @@ theorem difference_traps {S A : Set Plane} {s : Plane} (hs : s ∈ S)
     change e z ∈ A ↔ g (e z) ∈ A
     tauto
 
-/-- An isolation theorem for nonempty disagreement sets proves the target
-once a nontrivial disagreement of the relevant kind can be produced. -/
-theorem toggle_of_isolating_difference {S A : Set Plane} {s : Plane} (hs : s ∈ S)
-    {g : Plane ≃ᵢ Plane} (h : ¬ Traps S s (A ∆ (g ⁻¹' A))) : CanToggle S s A := by
-  by_contra hbad
-  exact h (difference_traps hs hbad g)
-
 end DistinguishedPoint
 
 namespace DistinguishedPoint
 open Set MeasureTheory MeasureTheory.Measure
 
 variable {I P Q X : Type*} [Fintype I]
-
-omit [Fintype I] in
-/-- No measurability is needed for the trapping set. The two trapping
-steps cover the entire pair-parameter space by finitely many preimages. -/
-theorem two_step_cover (L : I → P → X → X) (R : I → Q → X → X) {E : Set X}
-    (hL : ∀ x ∈ E, ∀ p, ∃ i, L i p x ∈ E) (hR : ∀ x ∈ E, ∀ q, ∃ i, R i q x ∈ E)
-    {x : X} (hx : x ∈ E) :
-    (⋃ i : I, ⋃ j : I, {p : P × Q | R j p.2 (L i p.1 x) ∈ E}) = Set.univ := by
-  apply Set.eq_univ_of_forall
-  rintro ⟨p,q⟩
-  obtain ⟨i,hi⟩ := hL x hx p
-  obtain ⟨j,hj⟩ := hR (L i p x) hi q
-  exact mem_iUnion.mpr ⟨i,mem_iUnion.mpr ⟨j,hj⟩⟩
-
-/-- This is an outer-measure estimate, not an application of Fubini to
-an indicator of a possibly nonmeasurable set. -/
-theorem two_step_sum [MeasurableSpace (P × Q)] (ν : Measure (P × Q))
-    (L : I → P → X → X) (R : I → Q → X → X) {E : Set X}
-    (hL : ∀ x ∈ E, ∀ p, ∃ i, L i p x ∈ E) (hR : ∀ x ∈ E, ∀ q, ∃ i, R i q x ∈ E)
-    {x : X} (hx : x ∈ E) :
-    ν Set.univ ≤ ∑ i : I, ∑ j : I, ν {p : P × Q | R j p.2 (L i p.1 x) ∈ E} := by
-  rw [← two_step_cover L R hL hR hx]
-  exact (measure_iUnion_fintype_le ν _).trans (Finset.sum_le_sum fun _ _ =>
-    measure_iUnion_fintype_le ν _)
-
-/-- Finite collections of two-step quasi-measure-preserving maps prevent
-any nonempty outer-null set from trapping all the first and second steps. -/
-theorem no_null_two_step [MeasurableSpace (P × Q)] [MeasurableSpace X]
-    (ν : Measure (P × Q)) [NeZero ν] (μ : Measure X)
-    (L : I → P → X → X) (R : I → Q → X → X) {E : Set X}
-    (hL : ∀ x ∈ E, ∀ p, ∃ i, L i p x ∈ E) (hR : ∀ x ∈ E, ∀ q, ∃ i, R i q x ∈ E)
-    (hq : ∀ x ∈ E, ∀ i j, QuasiMeasurePreserving (fun p : P × Q => R j p.2 (L i p.1 x)) ν μ)
-    (hn : μ E = 0) : E = ∅ := by
-  apply Set.eq_empty_iff_forall_notMem.mpr
-  intro x hx
-  have h := two_step_sum ν L R hL hR hx
-  have he (i j : I) : ν {p : P × Q | R j p.2 (L i p.1 x) ∈ E} = 0 :=
-    (hq x hx i j).preimage_null hn
-  simp only [he, Finset.sum_const_zero, nonpos_iff_eq_zero] at h
-  exact (NeZero.ne ν) (Measure.measure_univ_eq_zero.mp h)
 
 end DistinguishedPoint
 
@@ -445,7 +398,6 @@ theorem local_outer_bound {I : Type*} [Fintype I] [Nonempty I] (v : I → ℂ)
       simp_rw [Finset.mul_sum]
     _ ≤ ∑ _ : I, ∑ _ : I, volume N := Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => each i j
     _ = volume N * K := by simp [K,pow_two,nsmul_eq_mul,mul_comm,mul_assoc]
-
 
 /-- The same two-circle geometry gives a category obstruction. No nonempty
 set hitting every copy rooted in it is meager. -/
@@ -755,18 +707,6 @@ theorem shiftContinuous_of_nullMeasurable {A : Set Plane} (hA : NullMeasurableSe
   simp only [shifted,Set.mem_symmDiff,Set.mem_preimage] at hz ⊢
   simp only [B,Set.mem_inter_iff,hzU,hzvU,and_true]
   exact hz
-
-/-- The measurable case of the main planar problem. -/
-theorem nullMeasurable_case {S : Set Plane} (hS : S.Finite) {s : Plane} (hs : s ∈ S)
-    {A : Set Plane} (hA : NullMeasurableSet A volume)
-    (hpos : volume A ≠ 0) (hposC : volume Aᶜ ≠ 0) : CanToggle S s A := by
-  apply toggle_of_shiftContinuous hS hs _ _ (shiftContinuous_of_nullMeasurable hA)
-  · apply Set.nonempty_iff_ne_empty.mpr
-    intro H
-    simp [H] at hpos
-  · apply Set.nonempty_iff_ne_empty.mpr
-    intro H
-    simp [H] at hposC
 
 end
 end DistinguishedPoint
