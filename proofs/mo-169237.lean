@@ -20,10 +20,7 @@ lemma term_le (t : ℝ) (n : ℕ) : w n * |t - u n| ≤ (1 / 2 : ℝ) ^ n * (|t|
   have h2 : (0 : ℝ) ≤ (1 / 2) ^ n := by positivity
   have h3 : |t| + |u n| ≤ (|t| + 1) * (1 + |u n|) := by
     nlinarith [abs_nonneg t, abs_nonneg (u n)]
-  calc (1 / 2 : ℝ) ^ n * |t - u n| ≤ (1 / 2) ^ n * (|t| + |u n|) :=
-        mul_le_mul_of_nonneg_left h1 h2
-    _ ≤ (1 / 2) ^ n * ((|t| + 1) * (1 + |u n|)) := mul_le_mul_of_nonneg_left h3 h2
-    _ = _ := by ring
+  nlinarith
 
 lemma summ_w : Summable w :=
   Summable.of_nonneg_of_le (fun n => (w_pos n).le) w_le summable_geometric_two
@@ -53,8 +50,7 @@ lemma f_sub_le (t s : ℝ) : f t - f s ≤ 2 * |t - s| := by
     intro n
     rw [← mul_add]
     apply mul_le_mul_of_nonneg_left _ (w_pos n).le
-    calc |t - u n| = |(s - u n) + (t - s)| := by ring_nf
-      _ ≤ _ := abs_add_le _ _
+    grind
   rw [(summ s).tsum_add (summ_w.mul_right _), tsum_mul_right] at h
   have := tsum_w_le
   have h2 : (∑' n, w n) * |t - s| ≤ 2 * |t - s| := mul_le_mul_of_nonneg_right this (abs_nonneg _)
@@ -87,9 +83,7 @@ lemma f_convex (x y a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) :
             congr 1; linear_combination (u n) * hab
         _ ≤ |a * (x - u n)| + |b * (y - u n)| := abs_add_le _ _
         _ = _ := by rw [abs_mul, abs_mul, abs_of_nonneg ha, abs_of_nonneg hb]
-    calc w n * |a * x + b * y - u n| ≤ w n * (a * |x - u n| + b * |y - u n|) :=
-          mul_le_mul_of_nonneg_left this hw
-      _ = _ := by ring
+    nlinarith
   rw [((summ x).mul_left a).tsum_add ((summ y).mul_left b), (summ x).tsum_mul_left,
     (summ y).tsum_mul_left] at h
   exact h
@@ -109,10 +103,7 @@ lemma f_corner (m : ℕ) (h : ℝ) (hh : 0 < h) :
     (s1.add s2).sub s3
   have key := hs.le_tsum m (fun j _ => by
     have hw := (w_pos j).le
-    have : 2 * |c - u j| ≤ |c + h - u j| + |c - h - u j| := by
-      calc 2 * |c - u j| = |(c + h - u j) + (c - h - u j)| := by
-            rw [← abs_two, ← abs_mul]; congr 1; ring
-        _ ≤ _ := abs_add_le _ _
+    have : 2 * |c - u j| ≤ |c + h - u j| + |c - h - u j| := by grind
     nlinarith)
   refine le_trans (le_of_eq ?_) key
   have e1 : c + h - u m = h := by simp [c]
@@ -165,12 +156,9 @@ lemma U_convex : Convex ℝ U := by
   have k3 := cvx_lt a b _ _ _ _ ha hb hab p3 q3
   have k4 := cvx_lt a b _ _ _ _ ha hb hab p4 q4
   refine ⟨by linarith, ?_, ?_, ?_⟩
-  · have : a * 10 + b * 10 = 10 := by linear_combination 10 * hab
-    linarith
-  · have : a * (-1) + b * (-1) = -1 := by linear_combination (-1) * hab
-    linarith
-  · have : a * 1 + b * 1 = 1 := by linear_combination hab
-    linarith
+  · grind
+  · grind
+  · grind
 
 lemma P_cont : Continuous P := by
   unfold P
@@ -195,7 +183,7 @@ lemma P_frontier (t : ℝ) (ht : t ∈ Set.Ioo (-1 : ℝ) 1) : P t ∈ frontier 
       · simp [P]; exact hε
       · simp [P]
         rw [abs_of_pos hm]
-        linarith [min_le_left (ε / 2) 1]
+        grind
   · intro h
     have := h.1
     simp [P] at this
@@ -270,7 +258,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_169237.main := by
     obtain ⟨N, hN, hNo, htN⟩ := eventually_nhds_iff.1 (hφ.eventually_ne hne)
     obtain ⟨s, ⟨hsN, hsO2⟩, hsA⟩ :=
       (mem_closure_iff.1 (interior_subset ht.1.2)) (N ∩ O2) (hNo.inter hO2o) ⟨htN, ht⟩
-    exact hN s hsN ((hiff _ hsO2.2).1 hsA)
+    grind
   obtain ⟨m, hm⟩ := (TopologicalSpace.denseRange_denseSeq (α := ℝ)).exists_mem_open hO2o ⟨a, haO1, haV⟩
   set c := W169.u m with hc
   have hcO2 : c ∈ O2 := hm

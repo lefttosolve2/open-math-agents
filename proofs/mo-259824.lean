@@ -10,8 +10,7 @@ and it contains the transposition `swap 0 1`.
 
 namespace OMA.P259824
 
-theorem cardTop : Nat.card (⊤ : Subgroup (Equiv.Perm (Fin 2))) = 2 ^ 1 := by
-  rw [Subgroup.card_top, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]; rfl
+theorem cardTop : Nat.card (⊤ : Subgroup (Equiv.Perm (Fin 2))) = 2 ^ 1 := by aesop
 
 theorem nilTop : Group.IsNilpotent (⊤ : Subgroup (Equiv.Perm (Fin 2))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

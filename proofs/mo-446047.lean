@@ -16,9 +16,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_446047.main := by
     abel
   have hq (a : O₁) : W.mkQ (P (x + a)) = W.mkQ (P x) + L (U.mkQ a) := by
     have hz : W.mkQ (P a) = 0 := (Submodule.Quotient.mk_eq_zero W).mpr (h₁ a a.property)
-    rw [hadd, map_add, map_add, hL, hz, add_zero]
-  have hm (a : O₁) (b : O₂) : P (x + a + b) = P (x + a) + (M (x + a) b : Y) := by
-    rw [hadd, h₂ b b.property, add_zero, hM]
+    grind
+  have hm (a : O₁) (b : O₂) : P (x + a + b) = P (x + a) + (M (x + a) b : Y) := by grind
   refine ⟨L, M, hL, hM, hq, hm, ?_⟩
   constructor
   · rintro ⟨s, hs, hst⟩

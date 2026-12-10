@@ -32,7 +32,7 @@ theorem coefficient_nonzero : ∃ x : 𝓞 K, coefficient b x ≠ 0 := by
     apply (integralBasis K).ext
     intro i
     rw [integralBasis_apply]
-    exact h (RingOfIntegers.basis K i)
+    tauto
   have hzero := LinearMap.congr_fun hmap (b 1)
   simp [Basis.coord_apply] at hzero
 
@@ -64,12 +64,12 @@ theorem principal_of_basis (hb : b 0 = 1) (e : Basis (Fin 2) (𝓞 F) (𝓞 K)) 
     apply Submodule.mem_span_singleton.mpr
     refine ⟨-d, ?_⟩
     simp only [g, Algebra.smul_def, map_neg]
-    linear_combination p * hunit - (u : F) * hlin
+    grind
   have hq : q ∈ Submodule.span (𝓞 F) {g} := by
     apply Submodule.mem_span_singleton.mpr
     refine ⟨a, ?_⟩
     simp only [g, Algebra.smul_def]
-    linear_combination q * hunit - (v : F) * hlin
+    grind
   refine ⟨g, le_antisymm ?_ (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hg))⟩
   rintro _ ⟨x, rfl⟩
   rw [← he x, map_add, map_smul, map_smul]
@@ -94,12 +94,9 @@ theorem basis_of_principal (hb : b 0 = 1) (h : (LinearMap.range (coefficient b))
     have hz := congrArg (coefficient b) hf
     have hf1 : f 1 = 0 := by
       simp only [map_add, map_smul, map_zero, coefficient_one b hb, smul_zero, zero_add, hy] at hz
-      simpa [Algebra.smul_def, hne] using hz
+      simp_all
     rw [hf1, zero_smul, add_zero] at hf
-    have hf0 : f 0 = 0 := by
-      have hh : algebraMap F K (f 0 : F) = 0 := by
-        simpa [Algebra.smul_def] using congrArg (algebraMap (𝓞 K) K) hf
-      simpa using hh
+    have hf0 : f 0 = 0 := by simp_all
     fin_cases i <;> assumption
   refine ⟨Basis.mk hli ?_⟩
   intro x _

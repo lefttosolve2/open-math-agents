@@ -87,7 +87,7 @@ lemma Q13 [DecidableEq ι] {F : ι → Submodule K V} (hF : Hall F) (i : ι)
   · intro hle
     have : X ⊔ b = X := sup_eq_left.mpr hle
     rw [he, this] at hfull
-    exact (not_lt_of_ge hfull) hT
+    grind
 
 lemma Q18 [DecidableEq ι] {F : ι → Submodule K V} (hF : Hall F) (i : ι)
     (a b : Submodule K V) (hs : F i = a ⊔ b) (ha : finrank K a ≤ 1) (hb : finrank K b ≤ 1) :
@@ -103,7 +103,7 @@ lemma Q18 [DecidableEq ι] {F : ι → Submodule K V} (hF : Hall F) (i : ι)
   have hnotb : ¬ b ≤ a ⊔ Y := by
     have h := Finset.sup_mono (f := Function.update F i a) hWt
     rw [Q5 F i a hi] at h
-    exact fun hle => hbt (hle.trans h)
+    grind
   have hnota : ¬ a ≤ Y := by
     have h := Finset.sup_mono (f := Function.update F i b) hWu
     rw [Q5 F i b hi] at h
@@ -150,16 +150,9 @@ lemma representatives [Fintype ι] (u v : ι → V)
       obtain ⟨w, hw, hF⟩ := ih
       have hs : F J w i = (K ∙ u i) ⊔ (K ∙ v i) := by simp [F, hi]
       have ho := Q18 hF i _ _ hs (Q14 (K := K) _) (Q14 (K := K) _)
-      obtain ⟨z, hz, hsel⟩ : ∃ z : V, (z = u i ∨ z = v i) ∧ Hall (Function.update (F J w) i (K ∙ z)) := by
-        rcases ho with h1 | h2
-        · exact ⟨u i, Or.inl rfl, h1⟩
-        · exact ⟨v i, Or.inr rfl, h2⟩
+      obtain ⟨z, hz, hsel⟩ : ∃ z : V, (z = u i ∨ z = v i) ∧ Hall (Function.update (F J w) i (K ∙ z)) := by grind
       refine ⟨Function.update w i z, ?_, ?_⟩
-      · intro j hj
-        by_cases he : j = i
-        · subst j
-          simpa using hz
-        · simpa [Function.update_of_ne he] using hw j ((Finset.mem_insert.mp hj).resolve_left he)
+      · grind
       · convert hsel using 1
         funext j
         by_cases he : j = i
@@ -219,9 +212,7 @@ lemma Q9 [Fintype ι] [DecidableEq ι] (v : ι → V)
   let T := Finset.univ.filter (fun i => f i = u i)
   refine ⟨T, ?_, ?_⟩
   · apply LinearIndependent.of_comp l
-    have he : l ∘ (fun i : T => v i) = fun i : T => f i := by
-      funext i
-      exact (Finset.mem_filter.mp i.2).2.symm
+    have he : l ∘ (fun i : T => v i) = fun i : T => f i := by grind
     rw [he]
     exact hf.comp _ Subtype.val_injective
   · apply LinearIndependent.of_comp r
@@ -229,7 +220,7 @@ lemma Q9 [Fintype ι] [DecidableEq ι] (v : ι → V)
       funext i
       have ht : (i : ι) ∉ T := Finset.mem_compl.mp i.2
       have hne : f i ≠ u i := fun he => ht (Finset.mem_filter.mpr ⟨Finset.mem_univ _, he⟩)
-      exact ((hsel i).resolve_left hne).symm
+      grind
     rw [he]
     exact hf.comp _ Subtype.val_injective
 
@@ -253,7 +244,7 @@ lemma Q1 [Fintype ι] [DecidableEq ι] (v : ι → V) (T : Finset ι)
     let f : ↥D → ↥P := fun i => ⟨i.val, hDP i.property⟩
     have inj : Function.Injective f := by
       intro i j h
-      exact Subtype.ext (congrArg (fun x : P => (x : ι)) h)
+      grind
     have hD : LinearIndependent K (fun i : D => v i) := hP.comp f inj
     have hdim : finrank K (span K (v '' (D : Set ι))) = D.card := by
       rw [Set.image_eq_range]
@@ -314,8 +305,7 @@ lemma Q19 (A : Matrix (Fin n) (Fin n) K) (S : Finset (Fin n ⊕ Fin n)) :
     apply V.sum_mem
     intro i _
     by_cases hi : i ∈ S.toLeft
-    · apply V.smul_mem
-      exact subset_span ⟨Sum.inl i, Finset.mem_toLeft.mp hi, rfl⟩
+    · aesop
     · have vi : v i = 0 :=
         congrFun hv0 ⟨i, Finset.mem_compl.mpr hi⟩
       simp [vi]
@@ -342,10 +332,10 @@ lemma Q19 (A : Matrix (Fin n) (Fin n) K) (S : Finset (Fin n ⊕ Fin n)) :
           have hne : (k:Fin n) ≠ i := fun eq => Finset.mem_compl.mp k.property (eq ▸ hi)
           simp [p, Q12, hne]
         simp [h0]
-      · exact subset_span ⟨⟨j, Finset.mem_toRight.mpr h⟩, rfl⟩
+      · aesop
     · apply span_le.mpr
       rintro _ ⟨j, rfl⟩
-      exact subset_span ⟨Sum.inr j.val, Finset.mem_toRight.mp j.property, rfl⟩
+      aesop
   have nd := (p.domRestrict V).finrank_range_add_finrank_ker
   rw [LinearMap.range_domRestrict, LinearMap.ker_domRestrict, mapped,
     (Submodule.comapSubtypeEquivOfLe pk).finrank_eq, pkdim, ← Matrix.rank_eq_finrank_span_cols] at nd
@@ -418,20 +408,19 @@ lemma Q7 {K : Type*} [Field K] {n : ℕ}
       ¬ (∃ R C, R.card = C.card ∧ submatrixRank A R C = R.card ∧
         submatrixRank A Rᶜ Cᶜ = Rᶜ.card) := by
     constructor
-    · rintro h ⟨R, C, he, ha, hb⟩
-      rcases h R C he with h | h <;> omega
+    · grind
     · intro h R C he
       have h1 := Q2 A R C
       have h2 := Q2 A Rᶜ Cᶜ
       by_contra! hn
-      exact h ⟨R,C,he,by omega,by omega⟩
+      grind
   rw [noPair, ← Q20 A ρ hr, hall, not_forall]
   constructor
   · rintro ⟨S, hs⟩
     have h := S.card_toLeft_add_card_toRight
     rw [hr] at hs
     have hc := Q0 S.toLeft
-    exact ⟨S.toLeftᶜ,S.toRight,by omega⟩
+    grind
   · rintro ⟨R,C,h⟩
     refine ⟨Rᶜ.disjSum C, ?_⟩
     simp only [hr, card_disjSum, toLeft_disjSum, toRight_disjSum, compl_compl]

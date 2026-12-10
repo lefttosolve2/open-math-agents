@@ -48,10 +48,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_51489.main := by
       change p i - (k i : ℤ) • (∑ j, a j • p j) =
         q i - (k i : ℤ) • (∑ j, a j • q j) at he
       rw [rotate, hwk, mul_nsmul, ht, ← natCast_zsmul, zsmul_sub]
-      calc
-        q i = (q i - (k i : ℤ) • (∑ j, a j • q j)) +
-          (k i : ℤ) • (∑ j, a j • q j) := by abel
-        _ = _ := by rw [← he]; abel
+      grind
     · rintro ⟨t, rfl⟩
       let u : Phase := g • t
       have hr : ∀ j, rotate w t p j = p j + (k j : ℤ) • u := by
@@ -86,6 +83,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_51489.main := by
       intro z hz
       have hne : y ≠ z := fun h => hy (h.symm ▸ hz)
       by_contra! h
-      have h1 : y.1 - z.1 = 0 := by nlinarith [sq_nonneg (y.1-z.1), sq_nonneg (y.2-z.2)]
-      have h2 : y.2 - z.2 = 0 := by nlinarith [sq_nonneg (y.1-z.1), sq_nonneg (y.2-z.2)]
-      exact hne (Prod.ext (sub_eq_zero.mp h1) (sub_eq_zero.mp h2))
+      have h1 : y.1 - z.1 = 0 := by nlinarith
+      have h2 : y.2 - z.2 = 0 := by simp_all
+      grind

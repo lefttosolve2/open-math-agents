@@ -28,9 +28,7 @@ private def R := space 0 1 {1, 3}
 private theorem admissible_space (a b : ℝ) (S : Set ℝ) : Admissible a b (space a b S) := by
   refine ⟨fun _ h => ⟨h.1, h.2.1⟩, ?_⟩
   intro f hf e _ e0 e1
-  have hr : range (f.comp ⟨e, e.continuous⟩) = range f := by
-    ext x
-    exact ⟨fun ⟨t,h⟩ => ⟨e t,h⟩, fun ⟨t,h⟩ => ⟨e.symm t, by change f (e (e.symm t)) = x; simpa using h⟩⟩
+  have hr : range (f.comp ⟨e, e.continuous⟩) = range f := by simp
   refine ⟨?_, ?_, ?_⟩
   · change f (e 0) = a; rw [e0]; exact hf.1
   · change f (e 1) = b; rw [e1]; exact hf.2.1
@@ -64,27 +62,24 @@ private theorem hd (t : I) (q : Q) :
   have hcut : 2 ≤ 3 - (t : ℝ) := by linarith [t.2.2]
   have he0 : deform (t,q) 0 = -1 := by
     change min (q.1 0) (3 - t.1) = -1
-    rw [ha, min_eq_left (by linarith)]
+    grind
   have he1 : deform (t,q) 1 = 0 := by
     change min (q.1 1) (3 - t.1) = 0
-    rw [hb, min_eq_left (by linarith)]
+    grind
   have hp : peak (deform (t,q)) = min (peak q.1) (3 - t.1) := peak_clip ..
   refine ⟨⟨he0, he1, ?_⟩, fun ht => ⟨he0, he1, ?_⟩, ?_⟩
-  · change peak _ = 0 ∨ (2 ≤ peak _ ∧ peak _ ≤ 3)
-    rw [hp]; rcases hrs with h | h
-    · left; rw [h, min_eq_left (by linarith)]
-    · exact Or.inr ⟨le_min h.1 hcut, (min_le_left ..).trans h.2⟩
+  · grind
   · change peak _ = 0 ∨ peak _ = 2
     rw [hp, ht]; change min (peak q.1) (3 - 1) = 0 ∨ min (peak q.1) (3 - 1) = 2
     rcases hrs with h | h
     · left; rw [h]; norm_num
-    · right; rw [min_eq_right (by linarith [h.1])]; norm_num
+    · grind
   · intro ht
     have bound : peak q.1 ≤ 3 - t.1 := by
       rcases ht with rfl | ht
-      · change peak q.1 ≤ 3 - 0; rcases hrs with h | h <;> grind
+      · aesop
       · have h : peak q.1 = 0 ∨ peak q.1 = 2 := ht.2.2
-        rcases h with h | h <;> linarith
+        grind
     ext i
     change min (q.1 i) (3 - t.1) = q.1 i
     exact min_eq_left ((peak_spec _).2 ⟨i, rfl⟩ |>.trans bound)
@@ -96,7 +91,7 @@ private theorem times_cover (l t : I) : t ∈ range (leftTime l) ∨ t ∈ range
   have r1 : rightTime l 1 = 1 := by simp [rightTime]
   rcases le_total t l with h | h
   · left; apply intermediate_value_univ (0 : I) 1 (leftTime l).continuous
-    simpa [l0,l1] using And.intro (show 0 ≤ t from t.2.1) h
+    simp_all
   · right; apply intermediate_value_univ (0 : I) 1 (rightTime l).continuous
     simpa [r0,r1] using And.intro h (show t ≤ 1 from t.2.2)
 
@@ -128,9 +123,6 @@ private def shape (h : ℝ) : Curve := ⟨fun t => min h (wave t), by unfold wav
 
 private noncomputable def quarter : I := ⟨1/4, by constructor <;> norm_num⟩
 private noncomputable def threeQuarters : I := ⟨3/4, by constructor <;> norm_num⟩
-
-private lemma rt (l t : I) : ((rightTime l t : I) : ℝ) = 1 - (1-l.1)*(1-t.1) := rfl
-private lemma lt' (l t : I) : ((leftTime l t : I) : ℝ) = l.1*t.1 := rfl
 
 private theorem peak_eq {f : Curve} {x : ℝ} (h : ∀ i, f i ≤ x) (i : I) (hi : f i = x) : peak f = x :=
   (peak_spec f).unique ⟨⟨i,hi⟩,fun _ ⟨j,hj⟩ => hj ▸ h j⟩
@@ -168,7 +160,7 @@ private lemma right_late_peak {h : ℝ} (hh : 2 ≤ h) :
   · intro t
     change min h (wave (1 - (1 - 3/4) * (1 - t.1))) ≤ 1
     rw [wave_last (by linarith [t.2.1])]
-    apply le_trans (min_le_right ..); linarith [t.2.2]
+    grind
   · simpa [rightTime] using (cap_proper hh).2.1
 
 private lemma left_early_peak : peak ((shape 3).comp (leftTime quarter)) = 0 := by
@@ -176,7 +168,7 @@ private lemma left_early_peak : peak ((shape 3).comp (leftTime quarter)) = 0 := 
   · intro t
     change min 3 (wave ((1/4)*t.1)) ≤ 0
     rw [wave_first (by linarith [t.2.2])]
-    apply le_trans (min_le_right ..); linarith [t.2.2]
+    grind
   · simpa [leftTime] using (cap_proper (h := 3) (by norm_num)).2.2.1
 
 private lemma right_early_peak : peak ((shape 3).comp (rightTime quarter)) = 3 := by

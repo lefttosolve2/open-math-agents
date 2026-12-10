@@ -19,5 +19,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_497537.main := by
     simpa [hg1] using hg.symm
   have : Subsingleton q := inj.subsingleton
   have : Subsingleton G := (QuotientGroup.quotientBot (G := G)).toEquiv.subsingleton_congr.mp inferInstance
-  exact not_nontrivial_iff_subsingleton.mpr ‹Subsingleton G› ‹Nontrivial G›
-
+  aesop
