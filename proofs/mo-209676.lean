@@ -1,506 +1,481 @@
+/-
+SPDX-License-Identifier: Apache-2.0
+Formal statement by @mjkang-estrella (upstream commit 7fb45010e6b6f8c9e491973f7e414cb647df3295).
+Proof from @bufoproover (PR #188600, commit 48b95ef1a5816fb450d4db4e9785007cdd99eede).
+Source: https://github.com/bufoproover/open-math-agents/blob/48b95ef1a5816fb450d4db4e9785007cdd99eede/proofs/mo-209676.lean
+Changes: added source attribution, normalized line endings, adapted the proof to the merged cyclic-product statement, and addressed Lean warnings.
+-/
+
 import OMAStatements.S_mo_209676
 
-open scoped BigOperators IsMulCommutative
-open Function
+open scoped BigOperators
+open Finset OMA.S_mo_209676
 
-namespace OMA.S_mo_209676
+namespace OMA.Cube
+variable {α : Type*} [DecidableEq α]
 
-private abbrev Cube (I : Type) := I → Bool
-private abbrev Without {I : Type} (i : I) := {j : I // j ≠ i}
+def Sinks {R : Type*} (b : α → Finset α → R) : Prop :=
+  ∀ (a t : Finset α), Disjoint a t → t.Nonempty →
+    ∃ i ∈ t, ∀ j ∈ t, b j (insert i a) = b j a
 
-private def flip {I : Type} [DecidableEq I] (x : Cube I) (i : I) : Cube I :=
-  Function.update x i (!(x i))
+def out (b : α → Finset α → Bool) (a s : Finset α) (i : α) : Bool :=
+  (decide (i ∈ s)) ^^ b i (a ∪ s)
 
-private def restrict {I : Type} (i : I) (x : Cube I) : Cube (Without i) :=
-  fun j => x j.val
+def hits (b : α → Finset α → Bool) (a t s : Finset α) (z : α → Bool) : ℤ := by
+  classical
+  exact if ∀ i ∈ t, out b a s i = z i then 1 else 0
 
-private def fill {I : Type} [DecidableEq I] (i : I) (b : Bool)
-    (x : Cube (Without i)) : Cube I :=
-  fun j => if h : j = i then b else x ⟨j, h⟩
+def count (b : α → Finset α → Bool) (a t : Finset α) (z : α → Bool) : ℤ :=
+  ∑ s ∈ t.powerset, hits b a t s z
 
-private lemma fill_self {I : Type} [DecidableEq I] (i : I) (b : Bool) (x : Cube (Without i)) :
-    fill i b x i = b := by simp [fill]
+lemma splitHits (b : α → Finset α → Bool) (a t s : Finset α) (z : α → Bool)
+    (i : α) (hi : i ∉ t) :
+    hits b a (insert i t) s z + hits b a (insert i t) s (Function.update z i (!z i)) =
+    hits b a t s z := by
+  classical
+  have hh : (∀ j ∈ t, out b a s j = Function.update z i (!z i) j) ↔
+      (∀ j ∈ t, out b a s j = z j) := by
+    apply forall₂_congr
+    intro j hj
+    rw [Function.update_of_ne (show j ≠ i from fun h => hi (h ▸ hj))]
+  simp only [hits, Finset.forall_mem_insert, hh, Function.update_self]
+  cases z i <;> cases out b a s i <;> simp
 
-private lemma fill_restrict {I : Type} [DecidableEq I] (i : I) (x : Cube I) :
-    fill i (x i) (restrict i x) = x := by
-  funext j
-  by_cases h : j = i <;> simp [fill, restrict, h]
+lemma shiftHits (b : α → Finset α → Bool) (a t s : Finset α) (z : α → Bool)
+    (i : α) (hi : i ∉ t) : hits b a t (insert i s) z = hits b (insert i a) t s z := by
+  classical
+  have he : a ∪ insert i s = insert i a ∪ s := by ext j; simp
+  apply if_congr
+  · apply forall₂_congr
+    intro j hj
+    have hji : j ≠ i := fun h => hi (h ▸ hj)
+    simp [out, hji, he]
+  · simp
+  · simp
 
-private lemma restrict_flip {I : Type} [DecidableEq I] (i : I) (x : Cube I) :
-    restrict i (flip x i) = restrict i x := by
-  funext j
-  simp [restrict, flip, Function.update_of_ne j.property]
+lemma splitCount (b : α → Finset α → Bool) (a t : Finset α) (z : α → Bool)
+    (i : α) (hi : i ∉ t) :
+    count b a (insert i t) z + count b a (insert i t) (Function.update z i (!z i)) =
+    count b a t z + count b (insert i a) t z := by
+  unfold count
+  rw [← Finset.sum_add_distrib, Finset.sum_powerset_insert hi]
+  simp only [splitHits b a t _ z i hi, shiftHits b a t _ z i hi]
 
-private lemma flip_at {I : Type} [DecidableEq I] (i : I) (x : Cube I) :
-    flip x i i = !(x i) := by simp [flip]
-
-private lemma bnot_ne (b : Bool) : (!b) ≠ b := by cases b <;> decide
-
-private lemma eq_bnot_of_ne {a b : Bool} (h : a ≠ b) : a = !b := by
-  cases a <;> cases b <;> simp_all
-
-private lemma flip_ne {I : Type} [DecidableEq I] (i : I) (x : Cube I) : flip x i ≠ x := by
-  intro h
-  exact bnot_ne (x i) (by simpa only [flip_at] using congrFun h i)
-
-private lemma eq_of_restrict {I : Type} {i : I} {x y : Cube I}
-    (h : restrict i x = restrict i y) (hi : x i = y i) : x = y := by
-  funext j
-  by_cases hj : j = i
-  · simpa [hj] using hi
-  · exact congrFun h ⟨j,hj⟩
-
-private lemma fill_flip {I : Type} [DecidableEq I] (i : I) (b : Bool)
-    (x : Cube (Without i)) (a : Without i) :
-    fill i b (flip x a) = flip (fill i b x) a.val := by
-  funext j
-  by_cases hj : j = i
-  · subst j
-    simp [fill, flip, Function.update_of_ne (Ne.symm a.property)]
-  · by_cases ha : j = a.val
-    · subst j
-      simp [fill, flip, a.property]
-    · have hsub : (⟨j, hj⟩ : Without i) ≠ a := fun he => ha (congrArg Subtype.val he)
-      simp [fill, hj, flip, Function.update_of_ne ha, Function.update_of_ne hsub]
-
-private def Edge {I V : Type} [DecidableEq I] (g : Cube I → I → V) (x : Cube I) (i j : I) : Prop :=
-  x i = false ∧ g (flip x i) j ≠ g x j
-
-private def Acyclic {I V : Type} [DecidableEq I] (g : Cube I → I → V) : Prop :=
-  ∀ x i, ¬ Relation.TransGen (Edge g x) i i
-
-private lemma map_path {I J : Type} {r : I → I → Prop} {s : J → J → Prop}
-    (f : I → J) (h : ∀ u v, r u v → s (f u) (f v)) {u v : I}
-    (p : Relation.TransGen r u v) : Relation.TransGen s (f u) (f v) := by
-  induction p with
-  | single e => exact .single (h _ _ e)
-  | tail _ e ih => exact .tail ih (h _ _ e)
-
-private def faceNetwork {I : Type} [DecidableEq I] (g : Cube I → Cube I) (i : I) (b : Bool)
-    (x : Cube (Without i)) : Cube (Without i) := restrict i (g (fill i b x))
-
-private lemma acyclic_face {I : Type} [DecidableEq I] {g : Cube I → Cube I}
-    (h : Acyclic g) (i : I) (b : Bool) : Acyclic (faceNetwork g i b) := by
-  intro x a hp
-  apply h (fill i b x) a.val
-  apply map_path Subtype.val _ hp
-  intro u v huv
-  rcases huv with ⟨hzero, hchange⟩
-  refine ⟨?_, ?_⟩
-  · simpa [fill, u.property] using hzero
-  · simpa [faceNetwork, restrict, fill_flip] using hchange
-
-private def outmap {I : Type} (g : Cube I → Cube I) (x : Cube I) : Cube I :=
-  fun i => Bool.xor (x i) (g x i)
-
-private lemma projected_outmap {I : Type} [DecidableEq I] (g : Cube I → Cube I)
-    (i : I) (b : Bool) (x : Cube (Without i)) :
-    restrict i (outmap g (fill i b x)) = outmap (faceNetwork g i b) x := by
-  funext j
-  simp [restrict, outmap, faceNetwork, fill, j.property]
-
-private def FaceBijective {I : Type} [DecidableEq I] (g : Cube I → Cube I) : Prop :=
-  ∀ (i : I) (b : Bool), Function.Bijective (fun x => restrict i (g (fill i b x)))
-
-private lemma equal_in_face {I : Type} [DecidableEq I] {g : Cube I → Cube I}
-    (h : FaceBijective g) {i : I} {x z : Cube I} (hi : x i = z i)
-    (hp : restrict i (g x) = restrict i (g z)) : x = z := by
-  have hx := fill_restrict i x
-  have hz : fill i (x i) (restrict i z) = z := by rw [hi, fill_restrict]
-  apply eq_of_restrict _ hi
-  apply (h i (x i)).1
-  simpa only [hx, hz] using hp
-
-private def UniqueFiber {I : Type} (g : Cube I → Cube I) (y : Cube I) : Prop :=
-  ∃! x, g x = y
-
-private lemma unique_flip {I : Type} [DecidableEq I] {g : Cube I → Cube I}
-    (h : FaceBijective g) {y : Cube I} (hy : UniqueFiber g y) (i : I) :
-    UniqueFiber g (flip y i) := by
-  obtain ⟨x, hx, hxunique⟩ := hy
-  obtain ⟨w, hw⟩ := (h i (!(x i))).2 (restrict i y)
-  let z := fill i (!(x i)) w
-  have hzi : z i = !(x i) := fill_self ..
-  have hzproj : restrict i (g z) = restrict i y := hw
-  have hz : g z = flip y i := by
-    apply eq_of_restrict (hzproj.trans (restrict_flip i y).symm)
-    rw [flip_at]
-    apply eq_bnot_of_ne
-    intro he
-    have heq := hxunique z (eq_of_restrict hzproj he)
-    exact bnot_ne (x i) (hzi.symm.trans (congrFun heq i))
-  refine ⟨z, hz, ?_⟩
+lemma hit_le_count (b : α → Finset α → Bool) (a t s : Finset α) (z : α → Bool)
+    (hs : s ⊆ t) : hits b a t s z ≤ count b a t z := by
+  apply Finset.single_le_sum _ (Finset.mem_powerset.mpr hs)
   intro v hv
-  have hvproj : restrict i (g v) = restrict i y := hv ▸ restrict_flip i y
-  by_cases hvi : v i = x i
-  · have he := equal_in_face h hvi (hvproj.trans (congrArg (restrict i) hx).symm)
-    exact False.elim (flip_ne i y (hv.symm.trans ((congrArg g he).trans hx)))
-  · exact equal_in_face h ((eq_bnot_of_ne hvi).trans hzi.symm) (hvproj.trans hzproj.symm)
+  unfold hits
+  split <;> norm_num
 
-private lemma unique_everywhere {I : Type} [Fintype I] [DecidableEq I] {g : Cube I → Cube I}
-    (h : FaceBijective g) {y : Cube I} (hy : UniqueFiber g y) (v : Cube I) : UniqueFiber g v := by
-  have haux (s : Finset I) : UniqueFiber g (fun j => if j ∈ s then v j else y j) := by
-    induction s using Finset.induction_on with
-    | empty => simpa using hy
-    | insert i s hi ih =>
-      let prev : Cube I := fun j => if j ∈ s then v j else y j
-      have he : (fun j => if j ∈ insert i s then v j else y j) = Function.update prev i (v i) := by
-        funext j
-        by_cases hj : j = i
-        · subst j; simp
-        · simp [Finset.mem_insert, hj, prev]
-      rw [he]
-      by_cases hv : v i = prev i
-      · simpa [hv] using ih
-      · have hnext : UniqueFiber g (flip prev i) := unique_flip h ih i
-        simpa only [flip, ← eq_bnot_of_ne hv] using hnext
-  simpa using haux Finset.univ
-
-private lemma has_sink {I : Type} [Finite I] (r : I → I → Prop)
-    (h : ∀ i, ¬ Relation.TransGen r i i) (i₀ : I) : ∃ i, ∀ j, ¬ r i j := by
+lemma count_one (b : α → Finset α → Bool) (hb : Sinks b) (t a : Finset α)
+    (ha : Disjoint a t) (z : α → Bool) : count b a t z = 1 := by
   classical
-  by_contra! hn
-  choose next hnext using hn
-  let a (k : ℕ) := next^[k] i₀
-  have hs (k : ℕ) : r (a k) (a (k + 1)) := by
-    change r (next^[k] i₀) (next^[k + 1] i₀)
-    rw [Function.iterate_succ_apply']
-    exact hnext _
-  have hr (i k : ℕ) : Relation.TransGen r (a i) (a (i + k + 1)) := by
-    induction k with
-    | zero => exact .single (hs i)
-    | succ k ih => exact .tail ih (hs (i + k + 1))
-  have hne (i j : ℕ) (hij : i < j) (he : a i = a j) : False := by
-    have hp := hr i (j - i - 1)
-    rw [show i + (j - i - 1) + 1 = j by omega, ← he] at hp
-    exact h _ hp
-  obtain ⟨i, j, hij, he⟩ := Finite.exists_ne_map_eq_of_infinite a
-  rcases lt_or_gt_of_ne hij with hij | hji
-  · exact hne i j hij he
-  · exact hne j i hji he.symm
-
-private lemma outmap_bijective_aux (n : ℕ) :
-    ∀ (I : Type) [Fintype I] [DecidableEq I], Fintype.card I = n →
-      ∀ g : Cube I → Cube I, Acyclic g → Function.Bijective (outmap g) := by
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-    intro I _ _ hcard g hg
-    rcases isEmpty_or_nonempty I with hI | hI
-    · letI := hI
-      exact ⟨fun x y _ => Subsingleton.elim x y, fun x => ⟨x, Subsingleton.elim _ _⟩⟩
-    · obtain ⟨i₀⟩ := hI
-      have hface : FaceBijective (outmap g) := by
-        intro i b
-        have hsmall : Fintype.card (Without i) < n := by
-          rw [← hcard]
-          exact Fintype.card_subtype_lt (x := i) (not_not_intro rfl)
-        simpa only [projected_outmap] using
-          ih _ hsmall (Without i) rfl (faceNetwork g i b) (acyclic_face hg i b)
-      let zero : Cube I := fun _ => false
-      obtain ⟨i, hsink⟩ := has_sink (Edge g zero) (hg zero) i₀
-      have hs (j : I) : g (flip zero i) j = g zero j := by
-        by_contra hn
-        exact hsink j ⟨rfl, hn⟩
-      have hflip : outmap g (flip zero i) = flip (outmap g zero) i := by
-        funext j
-        by_cases hj : j = i
+  induction t using Finset.strongInductionOn generalizing a z
+  rename_i t ih
+  by_cases ht : t.Nonempty
+  · have pair (i) (hi : i ∈ t) (w : α → Bool) :
+        count b a t w + count b a t (Function.update w i (!w i)) = 2 := by
+      have he := Finset.erase_ssubset hi
+      have h₀ : Disjoint a (t.erase i) := ha.mono_right (Finset.erase_subset _ _)
+      have h₁ : Disjoint (insert i a) (t.erase i) := by
+        rw [Finset.disjoint_insert_left]
+        exact ⟨Finset.notMem_erase _ _, h₀⟩
+      have hh := splitCount b a (t.erase i) w i (Finset.notMem_erase _ _)
+      rw [Finset.insert_erase hi, ih _ he _ h₀, ih _ he _ h₁] at hh
+      exact hh
+    obtain ⟨i, hi, hb₀⟩ := hb a t ha ht
+    let w := out b a ∅
+    have h₀ : 1 ≤ count b a t w := by
+      simpa [hits, w] using hit_le_count b a t ∅ w (Finset.empty_subset t)
+    have h₁ : 1 ≤ count b a t (Function.update w i (!w i)) := by
+      have hmatch : ∀ j ∈ t, out b a {i} j = Function.update w i (!w i) j := by
+        intro j hj
+        have he : a ∪ {i} = insert i a := by ext k; simp
+        by_cases hji : j = i
         · subst j
-          rw [flip_at]
-          change Bool.xor (flip zero i i) (g (flip zero i) i) = !(Bool.xor false (g zero i))
-          rw [flip_at, hs]
-          cases g zero i <;> rfl
-        · change Bool.xor (flip zero i j) (g (flip zero i) j) = flip (outmap g zero) i j
-          rw [hs]
-          simp [flip, Function.update_of_ne hj, outmap]
-      have hzero : UniqueFiber (outmap g) (outmap g zero) := by
-        refine ⟨zero, rfl, ?_⟩
-        intro x hx
-        by_cases he : x i = zero i
-        · exact equal_in_face hface he (congrArg (restrict i) hx)
-        · have hei : x i = flip zero i i := by rw [flip_at]; exact eq_bnot_of_ne he
-          have hproj : restrict i (outmap g x) = restrict i (outmap g (flip zero i)) := by
-            rw [hx, hflip, restrict_flip]
-          have hsame := equal_in_face hface hei hproj
-          exact False.elim (flip_ne i (outmap g zero) (hflip.symm.trans ((congrArg (outmap g) hsame).symm.trans hx)))
-      have hall := unique_everywhere hface hzero
-      constructor
-      · intro x y hxy
-        obtain ⟨z, _, hz⟩ := hall (outmap g y)
-        exact (hz x hxy).trans (hz y rfl).symm
-      · intro y
-        obtain ⟨x, hx, _⟩ := hall y
-        exact ⟨x, hx⟩
+          simp [out, w, he, hb₀ i hi]
+        · simp [out, w, he, hb₀ j hj, hji]
+      have hh := hit_le_count b a t {i} (Function.update w i (!w i))
+        (Finset.singleton_subset_iff.mpr hi)
+      unfold hits at hh
+      rw [if_pos hmatch] at hh
+      exact hh
+    have hw : count b a t w = 1 := by linarith [pair i hi w]
+    have reach (u : Finset α) (hu : u ⊆ t) :
+        count b a t (fun j => if j ∈ u then z j else w j) = 1 := by
+      induction u using Finset.induction_on with
+      | empty => simpa using hw
+      | @insert j v hj ihv =>
+        have hjt := hu (Finset.mem_insert_self j v)
+        have ihv := ihv (Finset.subset_insert j v |>.trans hu)
+        by_cases hz : z j = w j
+        · convert ihv using 2
+          funext k
+          by_cases hkj : k = j
+          · subst k; simp [hj, hz]
+          · simp [hkj]
+        · have hh := pair j hjt (fun k => if k ∈ v then z k else w k)
+          rw [ihv] at hh
+          have he : Function.update (fun k => if k ∈ v then z k else w k) j
+              (!(if j ∈ v then z j else w j)) = (fun k => if k ∈ insert j v then z k else w k) := by
+            funext k
+            by_cases hkj : k = j
+            · subst k
+              have hn : (!w j) = z j := Bool.not_eq.mpr (Ne.symm hz)
+              simp only [Function.update_self, if_neg hj, Finset.mem_insert_self, if_true, hn]
+            · simp [hkj]
+          rw [he] at hh
+          linarith
+    have he := reach t (fun _ h => h)
+    unfold count at he ⊢
+    rw [← he]
+    apply Finset.sum_congr rfl
+    intro s hs
+    simp only [hits]
+    apply if_congr
+    · exact forall₂_congr fun j hj => by simp [hj]
+    · rfl
+    · rfl
+  · have he : t = ∅ := Finset.not_nonempty_iff_eq_empty.mp ht
+    simp [he, count, hits]
 
-private lemma outmap_bijective {I : Type} [Fintype I] [DecidableEq I]
-    {g : Cube I → Cube I} (h : Acyclic g) : Function.Bijective (outmap g) :=
-  outmap_bijective_aux (Fintype.card I) I rfl g h
+def bit {R : Type*} [Zero R] [One R] (b : Bool) : R := if b then 1 else 0
 
-private def sign (b : Bool) : ℝ := if b then 1 else -1
-private def bit (b : Bool) : ℝ := if b then 1 else 0
-private def agree (a b : Bool) : ℝ := if a = b then 1 else 0
+lemma sign_prod {R : Type*} [CommRing R] (s t : Finset α) (hs : s ⊆ t) :
+    (∏ i ∈ t, if i ∈ s then (-1 : R) else 1) = (-1 : R) ^ s.card := by
+  rw [← Finset.prod_subset hs (fun i _ hi => if_neg hi)]
+  simp
 
-private def signProduct {I : Type} [Fintype I] (x : Cube I) : ℝ := ∏ i, sign (x i)
+lemma sign_convert {R : Type*} [CommRing R] {m n : ℕ} (hm : m ≤ n) :
+    (-1 : R)^n * (-1 : R)^m = (-1 : R)^(n-m) := by
+  conv_lhs => rw [← Nat.sub_add_cancel hm, pow_add]
+  rw [mul_assoc, ← pow_add, ← two_mul, pow_mul]
+  simp
 
-private lemma cube_sum_product {I R : Type} [Fintype I] [DecidableEq I] [CommSemiring R]
-    (c : I → Bool → R) :
-    (∑ x : Cube I, ∏ i, c i (x i)) = ∏ i, (c i false + c i true) := by
+lemma bool_sum (b : α → Finset α → Bool) (t : Finset α) (ht : t.Nonempty)
+    (hc : ∀ u : Finset α, count b ∅ u (fun _ => false) = 1) :
+    ∑ s ∈ t.powerset, (-1 : ℤ) ^ (t.card - s.card) * ∏ i ∈ t, bit (b i s) = 0 := by
   classical
-  have h := Finset.sum_prod_piFinset (Finset.univ : Finset Bool) c
-  rw [Fintype.piFinset_univ] at h
-  simpa [Fintype.univ_bool, add_comm] using h
-
-private lemma sign_sum {I : Type} [Fintype I] [DecidableEq I] (i₀ : I) :
-    (∑ x : Cube I, signProduct x) = 0 := by
-  classical
-  unfold signProduct
-  rw [cube_sum_product]
-  exact Finset.prod_eq_zero (Finset.mem_univ i₀) (by norm_num [sign])
-
-private def masked {I : Type} (g : Cube I → Cube I) (m x : Cube I) : Cube I :=
-  fun i => if m i then g x i else false
-
-private lemma acyclic_masked {I : Type} [DecidableEq I] {g : Cube I → Cube I}
-    (hg : Acyclic g) (m : Cube I) : Acyclic (masked g m) := by
-  intro x i h
-  apply hg x i
-  apply map_path id _ h
-  intro u v huv
-  exact ⟨huv.1, fun he => huv.2 (by simpa [masked] using congrArg (fun b => if m v then b else false) he)⟩
-
-private lemma xor_false_iff (a b : Bool) : Bool.xor a b = false ↔ a = b := by
-  cases a <;> cases b <;> decide
-
-private lemma fixed_count {I : Type} [Fintype I] [DecidableEq I]
-    {g : Cube I → Cube I} (hg : Acyclic g) :
-    (∑ x : Cube I, ∏ i, agree (x i) (g x i)) = 1 := by
-  obtain ⟨z, hz⟩ := (outmap_bijective hg).surjective (fun _ => false)
-  have fixed (x : Cube I) : (∀ i, x i = g x i) ↔ outmap g x = fun _ => false := by
-    constructor
-    · intro h
-      exact funext fun i => (xor_false_iff _ _).2 (h i)
-    · intro h i
-      exact (xor_false_iff _ _).1 (congrFun h i)
+  let f (s : Finset α) (i : α) : ℤ := if i ∈ s then 0 else 1
+  let g (s : Finset α) (i : α) : ℤ := if out b ∅ s i = false then 1 else 0
+  have hg (s u : Finset α) : (∏ i ∈ u, g s i) = hits b ∅ u s (fun _ => false) := by
+    by_cases h : ∀ i ∈ u, out b ∅ s i = false
+    · simp only [hits, if_pos h]
+      apply Finset.prod_eq_one
+      intro i hi
+      simp [g, h i hi]
+    · obtain ⟨i, hi, hn⟩ : ∃ i ∈ u, out b ∅ s i ≠ false := by push Not at h; exact h
+      rw [Finset.prod_eq_zero hi (show g s i = 0 by simp [g, hn])]
+      exact (if_neg h).symm
+  have hl (s : Finset α) (hs : s ∈ t.powerset) :
+      (-1 : ℤ) ^ s.card * (∏ i ∈ t, bit (b i s)) = ∏ i ∈ t, (f s i - g s i) := by
+    rw [← sign_prod s t (Finset.mem_powerset.mp hs), ← Finset.prod_mul_distrib]
+    apply Finset.prod_congr rfl
+    intro i hi
+    by_cases h : i ∈ s <;> cases hb : b i s <;> simp [f, g, out, bit, h, hb]
+  have inner (u : Finset α) (hu : u ∈ t.powerset) :
+      (∑ s ∈ t.powerset, ((-1 : ℤ) ^ u.card * ∏ i ∈ t \ u, f s i) * ∏ i ∈ u, g s i) = (-1)^u.card := by
+    rw [← Finset.sum_subset (Finset.powerset_mono.mpr (Finset.mem_powerset.mp hu))]
+    · simp_rw [mul_assoc, ← Finset.mul_sum]
+      have he : (∑ s ∈ u.powerset, (∏ i ∈ t \ u, f s i) * ∏ i ∈ u, g s i) = 1 := by
+        rw [← hc u]
+        apply Finset.sum_congr rfl
+        intro s hs
+        have hf : (∏ i ∈ t \ u, f s i) = 1 := by
+          apply Finset.prod_eq_one
+          intro i hi
+          have hn : i ∉ s := fun h => (Finset.mem_sdiff.mp hi).2 (Finset.mem_powerset.mp hs h)
+          simp [f, hn]
+        rw [hf, one_mul, hg]
+      rw [he, mul_one]
+    · intro s hs hsu
+      obtain ⟨i, hi, hniu⟩ : ∃ i ∈ s, i ∉ u := by simpa [Finset.subset_iff] using hsu
+      have hit : i ∈ t \ u := Finset.mem_sdiff.mpr ⟨Finset.mem_powerset.mp hs hi, hniu⟩
+      rw [Finset.prod_eq_zero hit (show f s i = 0 by simp [f, hi]), mul_zero, zero_mul]
+  have hzero : (∑ s ∈ t.powerset, (-1 : ℤ) ^ s.card * ∏ i ∈ t, bit (b i s)) = 0 := by
+    calc
+      _ = ∑ s ∈ t.powerset, ∏ i ∈ t, (f s i - g s i) := Finset.sum_congr rfl hl
+      _ = ∑ u ∈ t.powerset, (-1 : ℤ)^u.card := by
+        simp_rw [Finset.prod_sub]
+        rw [Finset.sum_comm]
+        exact Finset.sum_congr rfl inner
+      _ = 0 := by
+        obtain ⟨i, hi⟩ := ht
+        rw [← Finset.insert_erase hi, Finset.sum_powerset_insert (Finset.notMem_erase _ _)]
+        have he : (∑ s ∈ (t.erase i).powerset, (-1 : ℤ) ^ (insert i s).card) =
+            -(∑ s ∈ (t.erase i).powerset, (-1 : ℤ) ^ s.card) := by
+          rw [← Finset.sum_neg_distrib]
+          apply Finset.sum_congr rfl
+          intro s hs
+          have hn : i ∉ s := fun h => Finset.notMem_erase i t (Finset.mem_powerset.mp hs h)
+          rw [Finset.card_insert_of_notMem hn, pow_succ, mul_neg_one]
+        rw [he, add_neg_cancel]
   calc
-    _ = ∏ i, agree (z i) (g z i) := by
-      refine Finset.sum_eq_single_of_mem z (Finset.mem_univ z) ?_
-      intro x _ hx
-      have hnf : ¬ ∀ i, x i = g x i := fun hf =>
-        hx ((outmap_bijective hg).injective (((fixed x).1 hf).trans hz.symm))
-      push Not at hnf
-      obtain ⟨i, hi⟩ := hnf
-      exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp [agree, hi])
-    _ = 1 := Finset.prod_eq_one (fun i _ => by simp [agree, (fixed z).2 hz i])
+    _ = (-1 : ℤ)^t.card * (∑ s ∈ t.powerset, (-1 : ℤ)^s.card * ∏ i ∈ t, bit (b i s)) := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro s hs
+      rw [← mul_assoc, sign_convert (Finset.card_le_card (Finset.mem_powerset.mp hs))]
+    _ = 0 := by rw [hzero, mul_zero]
 
-private lemma signed_mask {I : Type} [Fintype I] [DecidableEq I] (x f : Cube I) :
-    (∑ m : Cube I, signProduct m * ∏ i, agree (x i) (if m i then f i else false)) =
-      signProduct x * ∏ i, bit (f i) := by
-  simp_rw [signProduct, ← Finset.prod_mul_distrib]
-  rw [cube_sum_product (fun i b => sign b * agree (x i) (if b then f i else false))]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  cases x i <;> cases f i <;> norm_num [sign, bit, agree]
+omit [DecidableEq α] in
+lemma cube_univ [Fintype α] : (Finset.univ : Finset α).powerset = Finset.univ := by
+  ext s
+  simp
 
-private lemma boolean_vanish {I : Type} [Fintype I] [DecidableEq I] (i₀ : I)
-    {g : Cube I → Cube I} (hg : Acyclic g) :
-    (∑ x : Cube I, signProduct x * ∏ i, bit (g x i)) = 0 := by
-  calc
-    _ = ∑ x : Cube I, ∑ m : Cube I, signProduct m * ∏ i, agree (x i) (masked g m x i) := by
-      exact Finset.sum_congr rfl fun x _ => (signed_mask x (g x)).symm
-    _ = ∑ m : Cube I, signProduct m * (∑ x : Cube I, ∏ i, agree (x i) (masked g m x i)) := by
-      rw [Finset.sum_comm]
-      simp_rw [Finset.mul_sum]
-    _ = 0 := by
-      simp_rw [fixed_count (acyclic_masked hg _), mul_one]
-      exact sign_sum i₀
+lemma bool_univ [Fintype α] [Nonempty α] (b : α → Finset α → Bool) (hb : Sinks b) :
+    ∑ s : Finset α, (-1 : ℤ) ^ (Fintype.card α - s.card) * ∏ i : α, bit (b i s) = 0 := by
+  have h := bool_sum b Finset.univ Finset.univ_nonempty
+    (fun u => count_one b hb u ∅ (by simp) _)
+  rwa [cube_univ, Finset.card_univ] at h
 
-private noncomputable def indicatorNetwork {I : Type} (g : Cube I → I → ℝ)
-    (values : I → ℝ) (x : Cube I) (i : I) : Bool := by
+@[simp] lemma bit_cast (b : Bool) : ((bit b : ℤ) : ℝ) = bit b := by cases b <;> simp [bit]
+
+lemma real_sum [Fintype α] [Nonempty α] (b : α → Finset α → ℝ) (hb : Sinks b) :
+    ∑ s : Finset α, (-1 : ℝ) ^ (Fintype.card α - s.card) * ∏ i : α, b i s = 0 := by
   classical
-  exact decide (g x i = values i)
-
-private lemma indicator_acyclic {I : Type} [DecidableEq I] {g : Cube I → I → ℝ}
-    (hg : Acyclic g) (values : I → ℝ) : Acyclic (indicatorNetwork g values) := by
-  classical
-  intro x i h
-  apply hg x i
-  apply map_path id _ h
-  intro u v huv
-  refine ⟨huv.1, fun he => huv.2 ?_⟩
-  change g (flip x u) v = g x v at he
-  simp [indicatorNetwork, he]
-
-private lemma real_vanish {I : Type} [Fintype I] [DecidableEq I] (i₀ : I)
-    {g : Cube I → I → ℝ} (hg : Acyclic g) :
-    (∑ x : Cube I, signProduct x * ∏ i, g x i) = 0 := by
-  classical
-  let vals : Finset ℝ := Finset.univ.image (fun p : Cube I × I => g p.1 p.2)
-  have hval (x : Cube I) (i : I) :
-      (∑ v ∈ vals, v * bit (decide (g x i = v))) = g x i := by
-    have hm : g x i ∈ vals := Finset.mem_image.mpr ⟨(x, i), Finset.mem_univ _, rfl⟩
-    rw [Finset.sum_eq_single_of_mem (g x i) hm]
+  let v : Finset ℝ := (Finset.univ : Finset (α × Finset α)).image (fun p => b p.1 p.2)
+  have hv (i : α) (s : Finset α) : b i s ∈ v := Finset.mem_image_of_mem _ (Finset.mem_univ (i,s))
+  let c (p : α → ℝ) (i : α) (s : Finset α) : Bool := decide (b i s = p i)
+  have cs (p : α → ℝ) : Sinks (c p) := by
+    intro a t ha ht
+    obtain ⟨i, hi, h⟩ := hb a t ha ht
+    exact ⟨i, hi, fun j hj => by simp [c, h j hj]⟩
+  have hc (p : α → ℝ) :
+      (∑ s : Finset α, (-1 : ℝ) ^ (Fintype.card α - s.card) * ∏ i : α, bit (c p i s)) = 0 := by
+    have hh := congrArg (Int.cast : ℤ → ℝ) (bool_univ (c p) (cs p))
+    simpa using hh
+  have hex (s : Finset α) : (∏ i : α, b i s) =
+      ∑ p ∈ Fintype.piFinset (fun _ : α => v), (∏ i : α, p i) * ∏ i : α, bit (c p i s) := by
+    simp_rw [← Finset.prod_mul_distrib]
+    rw [Finset.sum_prod_piFinset v (fun i x => x * bit (decide (b i s = x)))]
+    apply Finset.prod_congr rfl
+    intro i hi
+    rw [Finset.sum_eq_single_of_mem (b i s) (hv i s)]
     · simp [bit]
-    · intro v _ hv
-      simp [bit, Ne.symm hv]
-  have hprod (x : Cube I) : (∏ i, g x i) =
-      ∑ v ∈ Fintype.piFinset (fun _ : I => vals),
-        (∏ i, v i) * (∏ i, bit (indicatorNetwork g v x i)) := by
-    simp_rw [← Finset.prod_mul_distrib, indicatorNetwork]
-    simpa only [hval] using
-      (Finset.sum_prod_piFinset vals (fun i v => v * bit (decide (g x i = v)))).symm
-  simp_rw [hprod, Finset.mul_sum]
+    · intro x hx hne
+      simp [bit, Ne.symm hne]
+  simp_rw [hex, Finset.mul_sum]
   rw [Finset.sum_comm]
-  refine Finset.sum_eq_zero fun v _ => ?_
-  simp_rw [mul_left_comm (signProduct _) (∏ i, v i), ← Finset.mul_sum]
-  rw [boolean_vanish i₀ (indicator_acyclic hg v), mul_zero]
+  apply Finset.sum_eq_zero
+  intro p hp
+  simp_rw [mul_left_comm ((-1 : ℝ) ^ (_ - _)), ← Finset.mul_sum, hc, mul_zero]
 
-private lemma pathProduct_snoc {I R : Type} [Semigroup R] (e : I → I → R)
-    (a b c : I) (l : List I) :
-    pathProduct e a (l ++ [b]) c = pathProduct e a l b * e b c := by
-  induction l generalizing a with
-  | nil => rfl
-  | cons j l ih => simp [pathProduct, ih, mul_assoc]
+lemma sink_rank {R : Type*} {b : α → Finset α → R} {β : Type*} [LinearOrder β]
+    (hr : ∀ s, ∃ r : α → β, ∀ i j, b j (insert i s) ≠ b j s → r i < r j) : Sinks b := by
+  intro a t ha ht
+  obtain ⟨r, hr⟩ := hr a
+  obtain ⟨i, hi, hmax⟩ := Finset.exists_max_image t r ht
+  refine ⟨i, hi, fun j hj => ?_⟩
+  by_contra hn
+  exact (not_lt_of_ge (hmax j hj)) (hr i j hn)
 
-private lemma nonzero_path {I R : Type} [Semiring R] [NoZeroDivisors R]
-    {e : I → I → R} {r : I → I → Prop} {a b : I}
-    (h : ∀ i j, r i j → e i j ≠ 0) (p : Relation.TransGen r a b) :
-    ∃ l : List I, pathProduct e a l b ≠ 0 := by
-  induction p with
-  | single edge => exact ⟨[], h _ _ edge⟩
-  | @tail b c _ edge ih =>
-    obtain ⟨l, hl⟩ := ih
-    exact ⟨l ++ [b], by rw [pathProduct_snoc]; exact mul_ne_zero hl (h _ _ edge)⟩
-
-private lemma map_nonempty_product {I R : Type} [CommMonoid R] (T : R → R)
-    (hT : ∀ a b, T (a * b) = T a * T b) (f : I → R)
-    (s : Finset I) (hs : s.Nonempty) : T (∏ i ∈ s, f i) = ∏ i ∈ s, T (f i) := by
+lemma sinks_cycle (b : α → Finset α → ℝ)
+    (hb : ∀ a i tail, (List.zipWith (fun j k => b k (insert j a) - b k a)
+      (i :: tail) (tail ++ [i])).prod = 0) : Sinks b := by
   classical
+  intro a t ha ht
+  let v (i j : α) := b j (insert i a) - b j a
+  let r (i j : α) := v i j ≠ 0
+  have chain {i j : α} (h : Relation.TransGen r i j) : ∃ tail : List α,
+      (List.zipWith v (i :: tail) (tail ++ [j])).prod ≠ 0 := by
+    induction h using Relation.TransGen.head_induction_on with
+    | single h => exact ⟨[], by simpa using h⟩
+    | @head x y hxy hyj ih =>
+      obtain ⟨tail, hh⟩ := ih
+      exact ⟨y :: tail, by simpa only [List.cons_append, List.zipWith_cons_cons, List.prod_cons] using mul_ne_zero hxy hh⟩
+  have irr (i : α) : ¬ Relation.TransGen r i i := by
+    intro h
+    obtain ⟨tail, hh⟩ := chain h
+    exact hh (hb a i tail)
+  let S (i : α) := t.filter (fun j => j = i ∨ Relation.TransGen r i j)
+  obtain ⟨i, hi, hm⟩ := Finset.exists_min_image t (fun i => (S i).card) ht
+  refine ⟨i, hi, fun j hj => ?_⟩
+  by_contra hn
+  have hij : r i j := sub_ne_zero.mpr hn
+  have hsub : S j ⊆ S i := by
+    intro k hk
+    obtain ⟨hkt, hk⟩ := Finset.mem_filter.mp hk
+    apply Finset.mem_filter.mpr
+    refine ⟨hkt, Or.inr ?_⟩
+    rcases hk with rfl | hk
+    · exact .single hij
+    · exact hk.head hij
+  have hnsub : ¬ S i ⊆ S j := by
+    intro hh
+    have hit : i ∈ S i := Finset.mem_filter.mpr ⟨hi, Or.inl rfl⟩
+    rcases (Finset.mem_filter.mp (hh hit)).2 with he | he
+    · exact irr i (.single (he ▸ hij))
+    · exact irr i (he.head hij)
+  have hlt := Finset.card_lt_card (ssubset_iff_subset_not_subset.mpr ⟨hsub, hnsub⟩)
+  exact (not_lt_of_ge (hm j hj)) hlt
+
+variable {Y : Type*}
+
+def cp {M : Type*} [Monoid M] (F : α → M) (hF : ∀ i j, Commute (F i) (F j))
+    (s : Finset α) : M := s.noncommProd F (fun i _ j _ _ => hF i j)
+
+omit [DecidableEq α] in
+@[simp] lemma cp_empty {M : Type*} [Monoid M] (F : α → M) (hF : ∀ i j, Commute (F i) (F j)) :
+    cp F hF ∅ = 1 := Finset.noncommProd_empty _ _
+
+lemma cp_ins {M : Type*} [Monoid M] (F : α → M) (hF : ∀ i j, Commute (F i) (F j))
+    (s : Finset α) (i : α) (hi : i ∉ s) : cp F hF (insert i s) = F i * cp F hF s :=
+  Finset.noncommProd_insert_of_notMem _ _ _ _ hi
+
+def T (D : α → AddMonoid.End (Y → ℝ)) (i : α) : AddMonoid.End (Y → ℝ) := 1 + D i
+
+omit [DecidableEq α] in
+lemma commuteT (D : α → AddMonoid.End (Y → ℝ)) (hD : ∀ i j, Commute (D i) (D j))
+    (i j : α) : Commute (T D i) (T D j) := by
+  have h := (Commute.one_left (D j)).add_left (hD i j)
+  exact (Commute.one_right (T D i)).add_right h
+
+abbrev trans (D : α → AddMonoid.End (Y → ℝ)) (hD : ∀ i j, Commute (D i) (D j)) := cp (T D) (commuteT D hD)
+
+omit [DecidableEq α] in
+lemma commute_trans (D : α → AddMonoid.End (Y → ℝ)) (hD : ∀ i j, Commute (D i) (D j))
+    (s : Finset α) (i : α) : Commute (D i) (trans D hD s) := by
+  unfold trans cp
+  apply Finset.noncommProd_commute
+  intro j hj
+  exact (Commute.one_right (D i)).add_right (hD i j)
+
+omit [DecidableEq α] in
+lemma tmul (D : α → AddMonoid.End (Y → ℝ))
+    (h : ∀ i g h, D i (g * h) = g * D i h + h * D i g + D i g * D i h)
+    (i : α) (g k : Y → ℝ) : T D i (g * k) = T D i g * T D i k := by
+  change g * k + D i (g*k) = (g + D i g) * (k + D i k)
+  rw [h]
+  ring
+
+lemma trans_mul (D : α → AddMonoid.End (Y → ℝ)) (hD : ∀ i j, Commute (D i) (D j))
+    (h : ∀ i g h, D i (g * h) = g * D i h + h * D i g + D i g * D i h)
+    (s : Finset α) (g k : Y → ℝ) : trans D hD s (g * k) = trans D hD s g * trans D hD s k := by
   induction s using Finset.induction_on with
-  | empty => simp at hs
-  | insert i s hi ih =>
-    by_cases h : s.Nonempty
-    · rw [Finset.prod_insert hi, Finset.prod_insert hi, hT, ih h]
-    · rw [Finset.not_nonempty_iff_eq_empty.mp h]
-      simp
+  | empty => simp [trans]
+  | @insert i s hi ih =>
+    simp only [trans, cp_ins _ _ _ _ hi]
+    change T D i (trans D hD s (g*k)) = T D i (trans D hD s g) * T D i (trans D hD s k)
+    rw [ih, tmul D h]
 
-private abbrev End (Y : Type) := AddMonoid.End (Y → ℝ)
+lemma trans_prod {ι : Type*} [DecidableEq ι] (D : α → AddMonoid.End (Y → ℝ))
+    (hD : ∀ i j, Commute (D i) (D j))
+    (h : ∀ i g h, D i (g * h) = g * D i h + h * D i g + D i g * D i h)
+    (s : Finset α) (t : Finset ι) (ht : t.Nonempty) (f : ι → Y → ℝ) :
+    trans D hD s (∏ i ∈ t, f i) = ∏ i ∈ t, trans D hD s (f i) := by
+  refine Finset.Nonempty.cons_induction (motive := fun t _ => trans D hD s (∏ i ∈ t, f i) = ∏ i ∈ t, trans D hD s (f i)) ?_ ?_ ht
+  · intro i; simp
+  · intro i u hi hu ih
+    rw [Finset.cons_eq_insert, Finset.prod_insert hi, Finset.prod_insert hi, trans_mul D hD h, ih]
 
-private lemma compose_apply {Y : Type} (A B : End Y) (f : Y → ℝ) :
-    (A * B) f = A (B f) := rfl
+lemma expand_end (D : α → AddMonoid.End (Y → ℝ)) (hD : ∀ i j, Commute (D i) (D j))
+    (t : Finset α) (g : Y → ℝ) :
+    cp D hD t g = ∑ s ∈ t.powerset, (-1 : ℤ) ^ (t.card - s.card) • trans D hD s g := by
+  induction t using Finset.induction_on with
+  | empty => simp [trans]
+  | @insert i t hi ih =>
+    rw [cp_ins D hD t i hi]
+    change D i (cp D hD t g) = _
+    rw [ih, map_sum, Finset.sum_powerset_insert hi, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro s hs
+    have hst := Finset.mem_powerset.mp hs
+    have his : i ∉ s := fun h => hi (hst h)
+    have hc := Finset.card_le_card hst
+    rw [map_zsmul, Finset.card_insert_of_notMem hi, Finset.card_insert_of_notMem his,
+      show t.card + 1 - (s.card + 1) = t.card - s.card by omega,
+      show t.card + 1 - s.card = (t.card - s.card) + 1 by omega,
+      pow_succ, mul_neg_one, neg_smul]
+    simp only [trans, cp_ins _ _ _ _ his]
+    change (-1 : ℤ) ^ (t.card - s.card) • D i (trans D hD s g) =
+      -((-1 : ℤ) ^ (t.card - s.card) • trans D hD s g) +
+      (-1 : ℤ) ^ (t.card - s.card) • (trans D hD s g + D i (trans D hD s g))
+    rw [smul_add, neg_add_cancel_left]
 
-private lemma negative_apply {Y : Type} (A : End Y) (f : Y → ℝ) (y : Y) :
-    (-A) f y = -A f y := rfl
+lemma list_end {n : ℕ} (D : Fin n → AddMonoid.End (Y → ℝ)) (hD : ∀ i j, Commute (D i) (D j)) :
+    cp D hD Finset.univ = (List.ofFn D).prod := by
+  have he : (List.finRange n).toFinset = Finset.univ := by ext i; simp
+  rw [← he]
+  calc
+    _ = (List.map D (List.finRange n)).prod := Finset.noncommProd_toFinset _ _ _ (List.nodup_finRange n)
+    _ = _ := by simp [List.finRange, List.map_ofFn, Function.comp_def]
 
-private lemma sign_operator {Y I : Type} (S : Subring (End Y)) [IsMulCommutative S]
-    (x : Cube I) (s : Finset I) (w : Y → ℝ) (y : Y) :
-    ((↑(∏ i ∈ s, (if x i then 1 else -1 : S)) : End Y) w) y =
-      (∏ i ∈ s, sign (x i)) * w y := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih =>
-    rw [Finset.prod_insert hi, Finset.prod_insert hi]
-    simp only [Subring.coe_mul, compose_apply]
-    cases h : x i <;> simp [h, sign, negative_apply, ih]
+lemma zip_eval {ι : Type*} (G : (Y → ℝ) → (Y → ℝ)) (hm : ∀ g k, G (g * k) = G g * G k)
+    (u : ι → ι → Y → ℝ) (y : Y) (l m : List ι) (h : l.length = m.length) (hl : l ≠ []) :
+    (List.zipWith (fun i j => G (u i j) y) l m).prod = G (List.zipWith u l m).prod y := by
+  induction l generalizing m with
+  | nil => contradiction
+  | cons i l ih =>
+    cases m with
+    | nil => simp at h
+    | cons j m =>
+      cases l with
+      | nil => cases m <;> simp_all
+      | cons k l =>
+        rw [List.zipWith_cons_cons, List.zipWith_cons_cons, List.prod_cons, List.prod_cons,
+          hm, ih m (by simpa using h) (by simp)]
+        rfl
 
-end OMA.S_mo_209676
+lemma zip_zero {ι : Type*} (u v : ι → ι → ℝ) (h : ∀ i j, u i j = 0 → v i j = 0)
+    (l m : List ι) (hz : (List.zipWith u l m).prod = 0) : (List.zipWith v l m).prod = 0 := by
+  induction l generalizing m with
+  | nil => simp at hz
+  | cons i l ih =>
+    cases m with
+    | nil => simp at hz
+    | cons j m =>
+      simp only [List.zipWith_cons_cons, List.prod_cons, mul_eq_zero] at hz ⊢
+      exact hz.imp (h i j) (ih m)
 
-open OMA.S_mo_209676
+lemma table_cyclic {n : ℕ} (D : Fin n → AddMonoid.End (Y → ℝ)) (f : Fin n → Y → ℝ)
+    (hD : ∀ i j, Commute (D i) (D j))
+    (hm : ∀ i g h, D i (g * h) = g * D i h + h * D i g + D i g * D i h)
+    (hc : ∀ (i : Fin n) (tail : List (Fin n)),
+      (List.zipWith (fun j k => D j (f k)) (i :: tail) (tail ++ [i])).prod = 0)
+    (y : Y) (s : Finset (Fin n)) (i : Fin n) (tail : List (Fin n)) :
+    (List.zipWith (fun j k => trans D hD (insert j s) (f k) y - trans D hD s (f k) y)
+      (i :: tail) (tail ++ [i])).prod = 0 := by
+  have hz := zip_eval (trans D hD s) (trans_mul D hD hm s)
+    (fun j k => D j (f k)) y (i :: tail) (tail ++ [i]) (by simp) (by simp)
+  rw [hc, map_zero] at hz
+  apply zip_zero _ _ _ _ _ hz
+  intro j k hjk
+  by_cases hj : j ∈ s
+  · rw [Finset.insert_eq_of_mem hj, sub_self]
+  · have he := DFunLike.congr_fun (commute_trans D hD s j).eq (f k)
+    change D j (trans D hD s (f k)) = trans D hD s (D j (f k)) at he
+    simp only [trans, cp_ins _ _ _ _ hj]
+    change trans D hD s (f k) y + D j (trans D hD s (f k)) y - trans D hD s (f k) y = 0
+    rw [he, hjk, add_zero, sub_self]
+
+end OMA.Cube
+
+open OMA.Cube
+
+private theorem pathProduct_eq_zipProd {I R : Type*} [Monoid R]
+    (edge : I → I → R) (a : I) (tail : List I) (b : I) :
+    pathProduct edge a tail b = (List.zipWith edge (a :: tail) (tail ++ [b])).prod := by
+  induction tail generalizing a with
+  | nil => simp [pathProduct]
+  | cons x xs ih => simp [pathProduct, ih]
 
 theorem OMA.solution : type_of% @OMA.S_mo_209676.main := by
-  intro Y n hn D f _ hcomm hprod hcycle
   classical
-  let S := Subring.closure (Set.range D)
-  letI : IsMulCommutative S := Subring.isMulCommutative_closure (by
-    rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
-    exact hcomm i j)
-  let d : Fin n → S := fun i => ⟨D i, Subring.subset_closure ⟨i, rfl⟩⟩
-  let select (i : Fin n) (b : Bool) : S := if b then 1 + d i else 1
-  let act (x : Cube (Fin n)) : S := ∏ i, select i (x i)
-  have hselect (i : Fin n) (b : Bool) (u v : Y → ℝ) :
-      (↑(select i b) : End Y) (u * v) =
-        (↑(select i b) : End Y) u * (↑(select i b) : End Y) v := by
-    cases b
-    · rfl
-    · change (1 + D i) (u * v) = (1 + D i) u * (1 + D i) v
-      change u * v + D i (u * v) = (u + D i u) * (v + D i v)
-      rw [hprod]
-      ring
-  have hact_aux (x : Cube (Fin n)) (s : Finset (Fin n)) (u v : Y → ℝ) :
-      (↑(∏ i ∈ s, select i (x i)) : End Y) (u * v) =
-        (↑(∏ i ∈ s, select i (x i)) : End Y) u * (↑(∏ i ∈ s, select i (x i)) : End Y) v := by
-    induction s using Finset.induction_on with
-    | empty => rfl
-    | insert i s hi ih =>
-      simp only [Finset.prod_insert hi, Subring.coe_mul, compose_apply, ih, hselect]
-  have hact (x : Cube (Fin n)) (u v : Y → ℝ) :
-      (↑(act x) : End Y) (u * v) = (↑(act x) : End Y) u * (↑(act x) : End Y) v :=
-    hact_aux x _ u v
-  have hflip (x : Cube (Fin n)) (i : Fin n) (h : x i = false) :
-      act (flip x i) = act x * (1 + d i) := by
-    have hpart := Finset.mul_prod_erase Finset.univ (fun j => select j ((flip x i) j))
-      (Finset.mem_univ i)
-    have hbase := Finset.mul_prod_erase Finset.univ (fun j => select j (x j)) (Finset.mem_univ i)
-    have he : (∏ j ∈ Finset.univ.erase i, select j ((flip x i) j)) =
-        ∏ j ∈ Finset.univ.erase i, select j (x j) := by
-      refine Finset.prod_congr rfl fun j hj => ?_
-      have hj' := (Finset.mem_erase.mp hj).1
-      simp [OMA.S_mo_209676.flip, hj']
-    unfold act
-    rw [← hpart, he, flip_at, h, ← hbase, h]
-    simp [select, mul_comm]
-  have hlist : (↑(∏ i, d i) : End Y) = ((List.finRange n).map D).prod := by
-    rw [← List.toFinset_finRange n, List.prod_toFinset d (List.nodup_finRange n)]
-    change S.subtype ((List.map d (List.finRange n)).prod) = _
-    rw [map_list_prod, List.map_map]
-    rfl
-  let scalar (b : Bool) : S := if b then 1 else -1
-  have hexpand : (∏ i, d i) =
-      ∑ x : Cube (Fin n), (∏ i, scalar (x i)) * act x := by
-    unfold act
-    simp_rw [← Finset.prod_mul_distrib]
-    rw [cube_sum_product (fun i b => scalar b * select i b)]
-    refine Finset.prod_congr rfl fun i _ => ?_
-    simp [scalar, select]
+  intro Y n hn D f hd hcomm hm hc
+  let : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+  have hD (i j) : Commute (D i) (D j) := hcomm i j
+  have hc' (i : Fin n) (tail : List (Fin n)) :
+      (List.zipWith (fun j k => D j (f k)) (i :: tail) (tail ++ [i])).prod = 0 := by
+    rw [← pathProduct_eq_zipProd]
+    exact hc i tail
   funext y
-  let g (x : Cube (Fin n)) (j : Fin n) : ℝ := (↑(act x) : End Y) (f j) y
-  have hdelta (x : Cube (Fin n)) (i j : Fin n) (h : x i = false) :
-      g (flip x i) j - g x j = (↑(act x) : End Y) (D i (f j)) y := by
-    unfold g
-    rw [hflip x i h]
-    change (↑(act x) : End Y) (f j + D i (f j)) y -
-      (↑(act x) : End Y) (f j) y = _
-    rw [map_add]
-    exact add_sub_cancel_left _ _
-  have hpaths (x : Cube (Fin n)) (a b : Fin n) (l : List (Fin n)) :
-      pathProduct (fun i j => (↑(act x) : End Y) (D i (f j)) y) a l b =
-        (↑(act x) : End Y) (pathProduct (fun i j => D i (f j)) a l b) y := by
-    induction l generalizing a with
-    | nil => rfl
-    | cons j l ih => simp only [pathProduct, hact, Pi.mul_apply, ih]
-  have hg : Acyclic g := by
-    intro x i path
-    have hstep (a b : Fin n) (he : Edge g x a b) :
-        (↑(act x) : End Y) (D a (f b)) y ≠ 0 := by
-      rw [← hdelta x a b he.1]
-      exact sub_ne_zero.mpr he.2
-    obtain ⟨l, hl⟩ := nonzero_path hstep path
-    apply hl
-    rw [hpaths, hcycle]
-    simp
-  let ev : S →+ ℝ :=
-    { toFun := fun a : S => (↑a : End Y) (∏ i, f i) y
-      map_zero' := rfl
-      map_add' := fun _ _ => rfl }
-  have hnonempty : (Finset.univ : Finset (Fin n)).Nonempty :=
-    ⟨⟨0, hn⟩, Finset.mem_univ _⟩
-  calc
-    _ = ev (∏ i, d i) := by
-      change ((List.finRange n).map D).prod (∏ i, f i) y = (↑(∏ i, d i) : End Y) (∏ i, f i) y
-      rw [hlist]
-    _ = ∑ x : Cube (Fin n), ev ((∏ i, scalar (x i)) * act x) := by
-      rw [hexpand, map_sum]
-    _ = ∑ x : Cube (Fin n), signProduct x * ∏ i, g x i := by
-      refine Finset.sum_congr rfl fun x _ => ?_
-      change (↑(∏ i, scalar (x i)) : End Y) ((↑(act x) : End Y) (∏ i, f i)) y = _
-      rw [sign_operator S x Finset.univ, map_nonempty_product _ (hact x) f _ hnonempty]
-      simp [g, signProduct]
-    _ = 0 := real_vanish ⟨0, hn⟩ hg
+  have hs := sinks_cycle (fun j s => trans D hD s (f j) y) (table_cyclic D f hD hm hc' y)
+  rw [show (List.finRange n).map D = List.ofFn D by
+    simp [List.finRange, List.map_ofFn, Function.comp_def]]
+  rw [← list_end D hD, expand_end, cube_univ, Finset.card_univ]
+  simp only [Finset.sum_apply, Pi.smul_apply, trans_prod D hD hm _ _ Finset.univ_nonempty,
+    Finset.prod_apply, Pi.zero_apply]
+  simp only [zsmul_eq_mul, Int.cast_pow, Int.cast_neg, Int.cast_one]
+  exact real_sum _ hs
