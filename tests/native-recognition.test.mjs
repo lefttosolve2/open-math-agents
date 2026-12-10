@@ -48,6 +48,7 @@ test("all preview APIs fail closed without the exact runtime opt-in, before serv
     ["recognition?scope=contributor&key=example-fixture", GET],
     ["activation-review", (await import("../app/api/activation-review/route.ts")).GET],
     ["historical-replay", (await import("../app/api/historical-replay/route.ts")).GET],
+    ["public-reconstruction", (await import("../app/api/public-reconstruction/route.ts")).GET],
     ["review-coverage", (await import("../app/api/review-coverage/route.ts")).GET],
   ];
   const unexpected = { fetch: async () => { calls.push("read"); throw new Error("Disabled service read"); } };

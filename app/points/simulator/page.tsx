@@ -2,7 +2,6 @@ import { contributionPointsPreviewEnabled } from "@/lib/contribution-points-prev
 import { notFound } from "next/navigation";
 import ReviewSnapshot from "@/components/ReviewSnapshot";
 import Link from "@/components/Link";
-import PolicyComparison from "@/components/PolicyComparison";
 import styles from "@/components/PointsGuide.module.css";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +24,7 @@ export default async function PolicySimulator({ searchParams }: {
   searchParams: Promise<{ example?: string | string[]; rules?: string | string[] }>;
 }) {
   if (!contributionPointsPreviewEnabled()) notFound();
+  const { default: PolicyComparison } = await import("@/components/PolicyComparison");
   const { example, rules } = await searchParams;
   const selected = scenarios.find(({ id }) => id === example);
   const invalid = (example !== undefined && !selected) || (rules !== undefined && rules !== "current" && rules !== "illustrative");

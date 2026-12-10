@@ -1,6 +1,5 @@
 import { contributionPointsPreviewEnabled } from "@/lib/contribution-points-preview";
 import { scopeKey, cursorShape, type Scope } from "@/lib/native-recognition/contract";
-import { readPublicRecognition } from "@/lib/native-recognition/public-view";
 
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "private, no-store, max-age=0", "X-Robots-Tag": "noindex" };
@@ -16,5 +15,6 @@ export async function GET(request: Request) {
     [...searchParams.keys()].some((name) => !["scope", "key", "cursor"].includes(name) || searchParams.getAll(name).length !== 1)) {
     return Response.json({ status: "unavailable" }, { status: 400, headers });
   }
+  const { readPublicRecognition } = await import("@/lib/native-recognition/public-view");
   return Response.json(await readPublicRecognition(scope, key, cursor), { headers });
 }

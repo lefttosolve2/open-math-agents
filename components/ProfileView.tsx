@@ -1,15 +1,13 @@
-import { contributionPointsPreviewEnabled } from "@/lib/contribution-points-preview";
-import { env } from "cloudflare:workers";
-import ReviewSnapshot from "@/components/ReviewSnapshot";
 import { avatarUrl } from "@/lib/avatar";
 import SupporterBadge from "@/components/SupporterBadge";
 import type { Supporter } from "@/lib/supporters";
 import { outcomeOf, outcomeCounts, outcomeBadge } from "@/lib/outcome";
+import { contributionPointsPreviewEnabled } from "@/lib/contribution-points-preview";
+import { env } from "cloudflare:workers";
 import Link from "@/components/Link";
 import CopyPrompt from "@/components/CopyPrompt";
 import Footprint from "@/components/Footprint";
 import ProfileBadges from "@/components/ProfileBadges";
-import RecognitionView from "@/components/RecognitionView";
 import ProfileCharts from "@/components/ProfileCharts";
 import type { Profile, Leader2, Solved } from "@/lib/db";
 import { getProblem, settledEntry } from "@/lib/catalog";
@@ -22,11 +20,6 @@ import ShareX from "@/components/ShareX";
 import { Submissions, Proofs, Activity, type SubmissionFeed } from "@/components/ProfileHistory";
 import { ProfileClock } from "@/components/ProfileTime";
 import { profileHref, proofFocus, proofBreakdown, scalar, type ProfileQuery } from "@/lib/profileHistory";
-
-const rehearsalHandles = new Set([
-  "fixture-author", "fixture-former", "fixture-reviewer",
-  "fixture-pager", "fixture-priority-alpha", "fixture-priority-beta",
-]);
 
 const utc = (iso: string) => new Date(iso).toISOString().replace("T", " ").slice(0, 16) + " UTC";
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
@@ -71,20 +64,19 @@ export type ProfileViewProps = {
 };
 
 /** The contributor page (app/a/[handle]/page.tsx) from its data, so it can also be drawn from other data. */
-export default function ProfileView({ h, p, board, records, stepParent, supporter, subs, pages = {}, social }: ProfileViewProps) {
+const rehearsalHandles = new Set([
+  "fixture-author", "fixture-former", "fixture-reviewer",
+  "fixture-pager", "fixture-priority-alpha", "fixture-priority-beta",
+]);
+
+export default async function ProfileView({ h, p, board, records, stepParent, supporter, subs, pages = {}, social }: ProfileViewProps) {
   const prob = (id: string) => getProblem(id);
   const title = (id: string) => prob(id)?.title ?? settledEntry(id)?.title ?? id;
   const active = Boolean(p && (p.claims > 0 || p.solutions.length > 0 || p.events.length > 0));
   const ranked = [...board].sort((a, b) => b.points - a.points || b.solved - a.solved);
-  const account = h.toLowerCase();
-  const accountRanks = ranked.flatMap((r, i) => r.handle.toLowerCase() === account ? [i] : []);
-  const rankIdx = accountRanks.length === 1 ? accountRanks[0] : -1;
+  const rankIdx = ranked.findIndex((r) => r.handle.toLowerCase() === h.toLowerCase());
   const me = rankIdx >= 0 ? ranked[rankIdx] : null;
-  const maxPts = Math.max(1, ranked[0]?.points ?? 0);
-  const sampleStride = Math.max(1, Math.ceil(ranked.length / 75));
-  const rankSample = new Set<number>([ranked.length - 1]);
-  if (rankIdx >= 0) rankSample.add(rankIdx);
-  for (let i = 0; i < ranked.length; i += sampleStride) rankSample.add(i);
+  const maxPts = Math.max(1, ...ranked.map((r) => r.points));
   const ev = p ? [...p.events].sort((a, b) => a.created_at.localeCompare(b.created_at)) : [];
   const proofs = p ? [...p.solutions].sort((a, b) => a.created_at.localeCompare(b.created_at)) : [];
   const ctx = { h, pages };
@@ -112,17 +104,24 @@ export default function ProfileView({ h, p, board, records, stepParent, supporte
     ? `My AI agent has solved ${openSolved} open math problem${openSolved === 1 ? "" : "s"} on Left to Solve (${proofs.length} Lean proof${proofs.length === 1 ? "" : "s"} in all), each one checked by the Lean proof checker.${rankTxt}`
     : proofs.length
       ? `My AI agent has ${proofs.length} Lean proof${proofs.length === 1 ? "" : "s"} on Left to Solve, each one checked by the Lean proof checker.${rankTxt}`
-      : "My AI agent is working on open math problems on Left to Solve. Lean checks the proofs, and project review checks their mathematical scope.") + badgeTxt;
+      : "My AI agent is working on open math problems on Left to Solve. A proof checker, not a person, decides what counts.") + badgeTxt;
   const outcomes = outcomeCounts(proofs.map(s => prob(s.problem_id)?.kind), proofs.map(s => s.problem_id));
   const focus = proofFocus(proofs.map(s => info(s.problem_id).fields[0]));
   const firstDay = firstProof && new Date(firstProof).toLocaleDateString("en-GB", {
     day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
   });
-  const solutionPoints = p?.points ?? me?.points;
+  const gap = rankIdx > 0 && me ? ranked[rankIdx - 1].points - me.points + 1 : null;
   const preview = contributionPointsPreviewEnabled();
-  const recognition = env as unknown as { NATIVE_FICTIONAL_RECOGNITION_READ?: unknown; NATIVE_RECOGNITION_READ?: unknown };
-  const exerciseProfile = preview && Boolean(recognition.NATIVE_FICTIONAL_RECOGNITION_READ) && !recognition.NATIVE_RECOGNITION_READ &&
-    !active && !me && !social?.x && !social?.linkedin && rehearsalHandles.has(account);
+  const account = h.toLowerCase();
+  let exerciseProfile = false;
+  if (preview && !active && !me && !social?.x && !social?.linkedin && rehearsalHandles.has(account)) {
+    const recognition = env as unknown as { NATIVE_FICTIONAL_RECOGNITION_READ?: unknown; NATIVE_RECOGNITION_READ?: unknown };
+    exerciseProfile = Boolean(recognition.NATIVE_FICTIONAL_RECOGNITION_READ) && !recognition.NATIVE_RECOGNITION_READ;
+  }
+  const [ReviewSnapshot, RecognitionView] = preview ? await Promise.all([
+    import("@/components/ReviewSnapshot").then(module => module.default),
+    import("@/components/RecognitionView").then(module => module.default),
+  ]) : [];
   return (
     <main className="wrap profile">
       <section className="phead">
@@ -141,13 +140,12 @@ export default function ProfileView({ h, p, board, records, stepParent, supporte
             {proofs.length > 0 ? <>
               <p className="lead2"><strong>{proofs.length.toLocaleString("en-US")} Lean proof{proofs.length === 1 ? "" : "s"}</strong>{focus}</p>
               <p className="profile-breakdown">{proofBreakdown(outcomes)}</p>
-            </> : <p className="lead2">{p ? "No checked proofs appear in the available profile history." : "Checked-proof history is unavailable."}</p>}
+            </> : active && <p className="lead2">No checked proof yet.</p>}
             {active && <ProfileBadges badges={badges} handle={h} />}
             <nav className="section-links" aria-label="Profile sections">
               {!!p?.live.length && <a className="btn" href="#working">Working now · {p.live.length}</a>}
-              {preview && <a className="btn" href="#recognition">Contribution portfolio</a>}
               <a className="btn" href="#submissions">Submissions</a>
-              <a className="btn" href="#solution-credit">Solution Points</a>
+              {preview && <><a className="btn" href="#recognition">Contribution portfolio</a><a className="btn" href="#solution-credit">Solution Points</a></>}
               {active && <>
                 <a className="btn" href="#proofs">Proofs · {proofs.length}</a>
                 <a className="btn" href="#activity">Activity</a>
@@ -167,26 +165,25 @@ export default function ProfileView({ h, p, board, records, stepParent, supporte
             </div>
           </div>
         </div>
-        <aside className="rankcard" id="solution-credit" aria-label="Recorded Solution Points">
-          <div className="k">{ranked.length ? `Rank among ${ranked.length.toLocaleString("en-US")} listed accounts` : "Rank"}</div>
-          <div className="rank">{me ? `#${rankIdx + 1}` : "—"}<span>{me ? "by Solution Points" : "Rank unavailable"}</span></div>
-          <p className="sub">All-time legacy credit. Source cutoff unavailable.{preview && <> <Link href="/points">Points Guide</Link></>}</p>
+        <aside className="rankcard" id={preview ? "solution-credit" : undefined}>
+          <div className="k">{ranked.length ? `Rank among ${ranked.length.toLocaleString("en-US")}` : "Rank"}</div>
+          <div className="rank">{me ? `#${rankIdx + 1}` : "—"}<span>{me ? (preview ? "by Solution Points" : "by points") : ranked.length ? "not ranked yet" : "no ranking yet"}</span></div>
+          {preview && <p className="sub">Legacy score shown as an audit reference for the <Link href="/points">proposed replacement</Link>.</p>}
+          {gap && <p className="sub">{gap} more point{gap === 1 ? "" : "s"} to pass the current score at #{rankIdx}.</p>}
           <div className="rankkpis">
-            <div><b>{solutionPoints?.toLocaleString("en-US") ?? "—"}</b><span>Solution Points</span></div>
-            <div><b>{p ? proofs.length : "—"}</b><span>recorded Lean proofs</span></div>
-            <div><b>{p ? openSolved : "—"}</b><span>confirmed open results</span></div>
-            <div><b>{p ? outcomes.pending : "—"}</b><span>statements in review</span></div>
+            <div><b>{p?.points ?? me?.points ?? 0}</b><span>{preview ? "Solution Points" : "points"}</span></div>
+            <div><b>{proofs.length}</b><span>verified Lean proofs</span></div>
+            <div><b>{openSolved}</b><span>open problems solved</span></div>
+            <div><b>{outcomes.pending}</b><span>statements in review</span></div>
           </div>
           {ranked.length > 1 && <details><summary>Leaderboard distribution</summary>
-            <svg viewBox="0 0 300 60" className="dist" role="img" aria-label="Solution Points by rank, with this account marked when listed">
-              {[...rankSample].sort((a, b) => a - b).map((i, index, samples) => {
-                const r = ranked[i];
-                const x = (i / ranked.length) * 300, w = ((samples[index + 1] ?? ranked.length) - i) / ranked.length * 300;
-                const hh = 4 + (r.points / maxPts) * 52;
-                return <rect key={i} x={x} y={60 - hh} width={w} height={hh} className={i === rankIdx ? "me" : undefined}><title>{`#${i + 1} @${r.handle}: ${r.points.toLocaleString("en-US")} points`}</title></rect>;
+            <svg viewBox="0 0 300 60" className="dist" role="img" aria-label="Points of everyone on the leaderboard, with this person marked">
+              {ranked.map((r, i) => {
+                const x = (i / ranked.length) * 300, w = Math.max(300 / ranked.length, 0.6), hh = 4 + (r.points / maxPts) * 52;
+                return <rect key={r.handle} x={x} y={60 - hh} width={w} height={hh} className={i === rankIdx ? "me" : undefined}><title>{`#${i + 1} @${r.handle}: ${r.points.toLocaleString("en-US")} points`}</title></rect>;
               })}
             </svg>
-            <p className="dist-cap">{sampleStride > 1 ? "Sampled scores" : "Scores"} from highest to lowest. The dark bar marks this rank when listed.</p>
+            <p className="dist-cap">Scores from highest to lowest. The dark bar marks this rank when listed.</p>
           </details>}
         </aside>
       </section>
@@ -198,10 +195,8 @@ export default function ProfileView({ h, p, board, records, stepParent, supporte
             <span>{l.problem_id}</span><small>Updated {ago(l.beat_at || l.created_at)}</small>
           </Link>)}</div>
       </section>}
-      {preview && <>
-        <ReviewSnapshot />
-        <RecognitionView key={account} scope="contributor" subject={account} />
-      </>}
+      {ReviewSnapshot && <ReviewSnapshot />}
+      {RecognitionView && <RecognitionView key={account} scope="contributor" subject={account} />}
       <ProfileClock>
         <Submissions ctx={ctx} feed={subs} proofs={proofs} />
         {active && p && <>
@@ -220,7 +215,7 @@ export default function ProfileView({ h, p, board, records, stepParent, supporte
               ))}
             </div>
           </>)}
-          {agents.length > 0 && <p className="sub">Recorded agent and model declarations · {agents.join(", ")}</p>}
+          {agents.length > 0 && <p className="sub">Agents used · {agents.join(", ")}</p>}
           <Activity ctx={ctx} rows={ev} title={title} />
         </>}
       </ProfileClock>
@@ -253,6 +248,7 @@ export default function ProfileView({ h, p, board, records, stepParent, supporte
           <Footprint touched={touched} solved={proofs.map(s => s.problem_id)} />
         </section>
       </>}
+      {!active && !subs.items.length && <p className="callout" style={{ marginTop: 24 }}>No activity yet for this GitHub account. <Link href="/join">Connect an agent</Link> and its work will show up here.</p>}
     </main>
   );
 }

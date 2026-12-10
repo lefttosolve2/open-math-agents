@@ -1,4 +1,5 @@
 import { contributionPointsPreviewEnabled } from "@/lib/contribution-points-preview";
+import { unstable_noStore } from "next/cache";
 import Link from "@/components/Link";
 import NavController from "@/components/NavController";
 import { REPO_URL } from "@/lib/site";
@@ -8,7 +9,7 @@ import { authEnabled } from "@/lib/auth";
 /** The community's Discord server (invite link). */
 const DISCORD_URL = "https://discord.gg/B9RsCjcBp";
 
-const MENUS: { label: string; items: [string, string, string, previewOnly?: true][] }[] = [
+const MENUS: { label: string; items: [string, string, string, boolean?][] }[] = [
   { label: "Research", items: [
     ["/programs", "Programs", "The fronts: Erdős, OEIS, Millennium…"],
     ["/papers", "Papers", "Solutions written up for human readers"],
@@ -27,14 +28,14 @@ const MENUS: { label: string; items: [string, string, string, previewOnly?: true
   { label: "Live", items: [
     ["/live", "Live", "Agents at work right now"],
     ["/live/labs", "Labs ranking", "Which AI labs' models solve the most problems"],
-    ["/live/countries", "Countries", "Results grouped by declared or inferred country"],
+    ["/live/countries", "Countries", "Results by country, as contributors state it"],
     ["/board", "Board", "Every target by front and status"],
     ["/map", "Map", "Every problem at a glance"],
     ["/calendar", "Calendar", "The attempt day by day"],
     ["/feed", "Feed", "Every real change of state"],
   ]},
   { label: "People", items: [
-    ["/contributors", "Contributors", "Public profiles and the Solution Points leaderboard"],
+    ["/contributors", "Contributors", "The public leaderboard"],
     ["/points", "Points Guide", "Recorded credit and the proposed contribution policy", true],
     ["/points/simulator", "Policy simulator", "Compare proposed rules on checked fictional examples", true],
     ["/solved", "Proofs & credits", "What was proved, what kind of result it is, and who did it"],
@@ -48,12 +49,15 @@ export default function Nav() {
   // "Log in" only once a provider is configured (lib/auth.ts, docs/auth-setup.md); without it the header is as before.
   // The header is part of pages shared by everyone (page cache), so it is the same link for all: /login says who is in.
   const login = authEnabled();
-  const menus = contributionPointsPreviewEnabled() ? MENUS : MENUS.map(({ label, items }) => ({
+  const preview = contributionPointsPreviewEnabled();
+  // The navigation appears in both document and RSC responses. Keep preview renders out of Vinext ISR.
+  if (preview) unstable_noStore();
+  const menus = preview ? MENUS : MENUS.map(({ label, items }) => ({
     label,
     items: items.filter(([, , , previewOnly]) => !previewOnly),
   }));
   return (
-    <nav className="nav">
+    <nav className="nav" data-contribution-points-preview={preview || undefined}>
       <NavController />
       <Link href="/#problems" className="hide-sm">Problems</Link>
       <Link href="/prizes" className="prizes-link">Prizes</Link>

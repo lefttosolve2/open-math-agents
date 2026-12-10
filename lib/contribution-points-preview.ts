@@ -1,6 +1,6 @@
 import "server-only";
 import { env } from "cloudflare:workers";
 
-export function contributionPointsPreviewEnabled() {
-  return (env as unknown as { CONTRIBUTION_POINTS_PREVIEW?: string }).CONTRIBUTION_POINTS_PREVIEW === "1";
+export function contributionPointsPreviewEnabled(bindings: unknown = env) {
+  return (bindings as { CONTRIBUTION_POINTS_PREVIEW?: unknown } | null)?.CONTRIBUTION_POINTS_PREVIEW === "1";
 }
