@@ -39,13 +39,9 @@ theorem G_succ (n : ℕ) (x : Fin 6) : G (n + 1) x = ∑ y, if near x y then G n
   · simp [hxy, G]
   · simp [hxy]
 
-theorem a0 : a 0 = 1 := by
-  rw [a_sum, Fintype.sum_unique]
-  simp [good]
+theorem a0 : a 0 = 1 := by rfl
 
-theorem G0 (x : Fin 6) : G 0 x = 1 := by
-  rw [G, Fintype.sum_unique]
-  simp [good]
+theorem G0 (x : Fin 6) : G 0 x = 1 := by rfl
 
 theorem Gs (n : ℕ) :
     G (n + 1) 0 = G n 0 + G n 1 + G n 2 + G n 3 + G n 4 ∧
@@ -59,15 +55,7 @@ theorem Gs (n : ℕ) :
 
 theorem arec (n : ℕ) : a (n + 2) = 5 * a (n + 1) + 4 * a n := by
   rcases n with _ | n
-  · have h1 : a 2 = ∑ x, G 1 x := a_succ 1
-    have h0 : a 1 = ∑ x, G 0 x := a_succ 0
-    have E := Gs 0
-    simp only [Fin.sum_univ_six] at h1 h0
-    simp only [zero_add] at E
-    simp only [G0] at E h0
-    show a 2 = 5 * a 1 + 4 * a 0
-    rw [a0]
-    omega
+  · rfl
   · have h2 : a (n + 3) = ∑ x, G (n + 2) x := a_succ (n + 2)
     have h1 : a (n + 2) = ∑ x, G (n + 1) x := a_succ (n + 1)
     have h0 : a (n + 1) = ∑ x, G n x := a_succ n
@@ -95,11 +83,11 @@ theorem cl_rec (n : ℕ) : cl (n + 2) = 5 * cl (n + 1) + 4 * cl n := by
   rw [cl, cl, cl, K_succ, K_succ]
   generalize hp : (5 - Real.sqrt 41) = p
   generalize hq : (5 + Real.sqrt 41) = q
-  have hp2 : p ^ 2 = 10 * p + 16 := by rw [← hp]; linear_combination hs
-  have hq2 : q ^ 2 = 10 * q + 16 := by rw [← hq]; linear_combination hs
+  have hp2 : p ^ 2 = 10 * p + 16 := by grind
+  have hq2 : q ^ 2 = 10 * q + 16 := by grind
   field_simp
   rw [pow_succ, pow_succ, pow_succ, pow_succ]
-  linear_combination (K n * p ^ n * (-7 + Real.sqrt 41)) * hp2 + (K n * q ^ n * (7 + Real.sqrt 41)) * hq2
+  grind
 
 theorem cl0 : cl 0 = 1 := by
   have hs0 : Real.sqrt 41 ≠ 0 := by positivity

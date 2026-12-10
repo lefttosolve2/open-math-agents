@@ -30,12 +30,8 @@ theorem walk_cons (n : ℕ) (r : R) (y : Fin (n + 1) → R) :
   simp only [Walk, Fin.forall_fin_succ, Fin.cons_zero, Fin.cons_succ, Fin.castSucc_zero,
     Fin.succ_zero_eq_one, ← Fin.succ_castSucc]
   constructor
-  · rintro ⟨⟨h1, h2⟩, h3, h4⟩
-    refine ⟨h1, ?_, h2, h4⟩
-    simpa using h3
-  · rintro ⟨h1, h3, h2, h4⟩
-    refine ⟨⟨h1, h2⟩, ?_, h4⟩
-    simpa using h3
+  · simp
+  · simp
 
 def F (n : ℕ) (s : R) : ℕ := ∑ y : Fin (n + 1) → R, if Walk y ∧ y 0 = s then 1 else 0
 
@@ -60,25 +56,17 @@ theorem F_succ (n : ℕ) (s : R) :
     · refine Finset.sum_congr rfl fun r _ => ?_
       change (if Walk (Fin.cons r y : Fin (n + 2) → R) ∧ (Fin.cons r y : Fin (n + 2) → R) 0 = s then 1 else 0) = _
       simp only [walk_cons, Fin.cons_zero]
-      by_cases hr : r = s <;> simp only [hr, and_true, and_false, if_true, if_false]
+      grind
     · simp
   · have h (t : R) : (if ok s ∧ compat s t then
         ∑ y : Fin (n + 1) → R, if Walk y ∧ y 0 = t then 1 else 0 else 0) =
         ∑ y : Fin (n + 1) → R, if y 0 = t then (if ok s ∧ compat s (y 0) ∧ Walk y then 1 else 0) else 0 := by
       by_cases ht : ok s ∧ compat s t
-      · simp only [ht]
-        refine Finset.sum_congr rfl fun y _ => ?_
-        by_cases hy : y 0 = t <;> simp only [hy, ht, true_and, and_true, and_false, if_true, if_false]
-      · simp only [ht, if_false]
-        symm
-        refine Finset.sum_eq_zero fun y _ => ?_
-        by_cases hy : y 0 = t
-        · simp only [hy, if_true]
-          exact if_neg (fun h => ht ⟨h.1, h.2.1⟩)
-        · exact if_neg hy
+      · grind
+      · simp_all
     simp_rw [h]
     rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun y _ => by simp
+    simp
 
 /-- Walk counts from a constant row (α) and from a nonconstant row (β). -/
 def α : ℕ → ℕ
@@ -106,16 +94,8 @@ theorem split_V (n : ℕ) (P : Prop) [Decidable P] (t : R) :
     (if P then V n t else 0) = (if P ∧ Z t then α n else 0) + (if P ∧ ¬ Z t then α.β n else 0) := by
   unfold V
   by_cases h1 : P
-  · rw [if_pos h1]
-    by_cases h2 : Z t
-    · rw [if_pos h2, if_pos (show P ∧ Z t from ⟨h1, h2⟩),
-        if_neg (show ¬(P ∧ ¬ Z t) from fun h => h.2 h2)]
-      ring
-    · rw [if_neg h2, if_neg (show ¬(P ∧ Z t) from fun h => h2 h.2),
-        if_pos (show P ∧ ¬ Z t from ⟨h1, h2⟩)]
-      ring
-  · rw [if_neg h1, if_neg (show ¬(P ∧ Z t) from fun h => h1 h.1),
-      if_neg (show ¬(P ∧ ¬ Z t) from fun h => h1 h.1)]
+  · grind
+  · grind
 
 theorem sum_V (n : ℕ) (P : R → Prop) [DecidablePred P] :
     (∑ t : R, if P t then V n t else 0) =
@@ -154,12 +134,8 @@ theorem a_eq (n : ℕ) : a n = 4 * α n + 12 * α.β n := by
     rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro y _
-    have hh : ∀ s : R, (if Walk y ∧ y 0 = s then 1 else 0) = if y 0 = s then (if Walk y then 1 else 0) else 0 := by
-      intro s
-      by_cases h : y 0 = s
-      · rw [if_pos h]; exact if_congr ⟨fun hh => hh.1, fun hh => ⟨hh, h⟩⟩ rfl rfl
-      · rw [if_neg h, if_neg (show ¬(Walk y ∧ y 0 = s) from fun hh => h hh.2)]
-    rw [Finset.sum_congr rfl (fun s _ => hh s), Finset.sum_ite_eq, if_pos (Finset.mem_univ _)]
+    have hh : ∀ s : R, (if Walk y ∧ y 0 = s then 1 else 0) = if y 0 = s then (if Walk y then 1 else 0) else 0 := by grind
+    simp_all
   rw [h1]
   simp only [F_eq]
   rw [sum_V n (fun _ => True), tA, tB]

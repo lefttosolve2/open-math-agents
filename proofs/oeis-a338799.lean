@@ -11,28 +11,20 @@ private theorem disjoint_of_distinct_pairs {n a b c d : ℕ} (hn : n ≠ 0)
   have powerInjective := Nat.pow_left_injective (n := n) hn
   intro i j
   fin_cases i <;> fin_cases j
-  · intro hac
-    change a = c at hac
-    subst c
-    have hbd : b = d := powerInjective (Nat.add_left_cancel hsum)
-    exact hdistinct (by rw [hbd])
+  · aesop
   · intro had
     change a = d at had
     subst d
     have hbc : b = c := powerInjective (Nat.add_left_cancel (hsum.trans (Nat.add_comm _ _)))
     have hac : a = c := by omega
-    exact hdistinct (Prod.ext hac (hbc.trans hac.symm))
+    grind
   · intro hbc
     change b = c at hbc
     subst c
     have had : a = d := powerInjective (Nat.add_right_cancel (hsum.trans (Nat.add_comm _ _)))
     have hab' : a = b := by omega
-    exact hdistinct (Prod.ext hab' (hab'.symm.trans had))
-  · intro hbd
-    change b = d at hbd
-    subst d
-    have hac : a = c := powerInjective (Nat.add_right_cancel hsum)
-    exact hdistinct (by rw [hac])
+    grind
+  · aesop
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a338799.main := by
   intro lps n hn
@@ -59,5 +51,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a338799.main := by
   split
   · rename_i hExists
     obtain ⟨value, p, q, hp, hq, _, _, _, _, hne⟩ := hExists.2
-    exact (hne (unique value hp hq)).elim
+    tauto
   · rfl

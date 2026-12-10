@@ -56,25 +56,17 @@ theorem mem_search (weight : ℕ → ℕ) (k : ℕ) (d : ℤ) (a b : Finset ℕ)
   | zero =>
     simp only [search,range_zero,subset_empty]
     by_cases hd : d=0
-    · subst d
-      constructor
-      · intro h
-        have he : (a,b) = (∅,∅) := by simpa using h
-        rcases Prod.mk.inj he with ⟨rfl,rfl⟩
-        simp [signedWeight,weightSum]
-      · rintro ⟨rfl,rfl,_,_⟩
-        simp
+    · aesop
     · simp only [if_neg hd,notMem_empty,false_iff]
       rintro ⟨rfl,rfl,_,he⟩
-      exact hd (by simpa [signedWeight,weightSum] using he.symm)
+      tauto
   | succ k ih =>
     by_cases hd : d.natAbs ≤ weightSum weight (range (k+1))
     · rw [search,if_pos hd]
       simp only [mem_union,mem_image]
       constructor
       · rintro (h | ⟨⟨a',b'⟩,h,he⟩ | ⟨⟨a',b'⟩,h,he⟩)
-        · obtain ⟨ha,hb,hab,he⟩ := (ih d a b).mp h
-          exact ⟨ha.trans (range_mono (by omega)),hb.trans (range_mono (by omega)),hab,he⟩
+        · grind
         · simp only [Prod.mk.injEq] at he
           obtain ⟨rfl,rfl⟩ := he
           obtain ⟨ha,hb,hab,he⟩ := (ih _ _ _).mp h
@@ -115,7 +107,7 @@ theorem mem_search (weight : ℕ → ℕ) (k : ℕ) (d : ℤ) (a b : Finset ℕ)
               rw [insert_erase hkb,h] at he
               omega
             · simp [insert_erase hkb]
-          · exact Or.inl ((ih _ _ _).mpr ⟨subset_previous_range ha hka,subset_previous_range hb hkb,hab,h⟩)
+          · grind
     · rw [search,if_neg hd]
       simp only [notMem_empty,false_iff]
       rintro ⟨ha,hb,_,he⟩
@@ -141,10 +133,8 @@ theorem mem_repeatedValues (weight : ℕ → ℕ) (k s : ℕ) :
   rw [repeatedValues,mem_filter]
   simp only [one_lt_card,representations,mem_filter,subsets,mem_powerset,mem_image]
   constructor
-  · rintro ⟨_,a,⟨ha,hsa⟩,b,⟨hb,hsb⟩,hne⟩
-    exact ⟨a,b,ha,hb,hne,hsa,hsb⟩
-  · rintro ⟨a,b,ha,hb,hne,hsa,hsb⟩
-    exact ⟨⟨a,ha,hsa⟩,a,⟨ha,hsa⟩,b,⟨hb,hsb⟩,hne⟩
+  · grind
+  · grind
 
 noncomputable def balancedSupports (weight : ℕ → ℕ) (k : ℕ) : Finset (Finset ℕ) := by
   classical
@@ -186,16 +176,6 @@ def checkedRepeated (weight : ℕ → ℕ) (k : ℕ) : Finset ℕ :=
   (relationPairs weight k).biUnion fun ab =>
     ((range k \ (ab.1 ∪ ab.2)).powerset).image (fun c => weightSum weight ab.1+weightSum weight c)
 
-private theorem recover_of_disjoint_right {a b c : Finset ℕ} (ha : Disjoint a c)
-    (hb : Disjoint b c) (h : a∪c=b∪c) : a=b := by
-  ext i
-  by_cases hi : i∈c
-  · have hia : i∉a := fun h' => disjoint_left.mp ha h' hi
-    have hib : i∉b := fun h' => disjoint_left.mp hb h' hi
-    simp [hia,hib]
-  · have he : i∈a∪c ↔ i∈b∪c := by rw [h]
-    simpa [hi] using he
-
 theorem checkedRepeated_exact (weight : ℕ → ℕ) (k : ℕ) :
     checkedRepeated weight k=repeatedValues weight k := by
   ext s
@@ -207,26 +187,24 @@ theorem checkedRepeated_exact (weight : ℕ → ℕ) (k : ℕ) :
     have hca : Disjoint a c := by
       apply disjoint_left.mpr
       intro i hi hic
-      exact (mem_sdiff.mp (hc hic)).2 (mem_union_left _ hi)
+      grind
     have hcb : Disjoint b c := by
       apply disjoint_left.mpr
       intro i hi hic
-      exact (mem_sdiff.mp (hc hic)).2 (mem_union_right _ hi)
+      grind
     have hsub : c⊆range k := hc.trans sdiff_subset
     have hsa : weightSum weight (a∪c) = weightSum weight a+weightSum weight c := sum_union hca
     have hsb : weightSum weight (b∪c) = weightSum weight b+weightSum weight c := sum_union hcb
     have he : weightSum weight a = weightSum weight b := by
       unfold signedWeight at hs
       omega
-    exact ⟨a∪c,b∪c,union_subset ha hsub,union_subset hb hsub,
-      fun hab => hn (recover_of_disjoint_right hca hcb hab),hsa.trans hvalue,
-      hsb.trans (by rw [← he]; exact hvalue)⟩
+    grind
   · rintro ⟨a,b,ha,hb,hn,hsa,hsb⟩
     let x := a \ b
     let y := b \ a
     let c := a∩b
     have hxa : x∪c=a := sdiff_union_inter a b
-    have hyb : y∪c=b := by rw [show c=b∩a from inter_comm _ _]; exact sdiff_union_inter b a
+    have hyb : y∪c=b := by grind
     have hxc : Disjoint x c := disjoint_sdiff_inter _ _
     have hyc : Disjoint y c := by rw [show c=b∩a from inter_comm _ _]; exact disjoint_sdiff_inter _ _
     have hx : x⊆range k := sdiff_subset.trans ha
@@ -270,11 +248,11 @@ theorem repeatedValues_congr_on {a b : ℕ → ℕ} {k : ℕ} (h : ∀ j < k, a 
   · rintro ⟨x,y,hx,hy,hne,hxs,hys⟩
     rw [weightSum_congr_on hx h] at hxs
     rw [weightSum_congr_on hy h] at hys
-    exact ⟨x,y,hx,hy,hne,hxs,hys⟩
+    grind
   · rintro ⟨x,y,hx,hy,hne,hxs,hys⟩
     rw [← weightSum_congr_on hx h] at hxs
     rw [← weightSum_congr_on hy h] at hys
-    exact ⟨x,y,hx,hy,hne,hxs,hys⟩
+    grind
 
 theorem balancedSupports_congr_on {a b : ℕ → ℕ} {k : ℕ} (h : ∀ j < k, a j=b j) :
     balancedSupports a k=balancedSupports b k := by
@@ -307,9 +285,7 @@ private def row35 : List ℕ :=
 
 private def w35 (i : ℕ) : ℕ := (row35[i]?).getD 0
 
-private theorem w35_correct : ∀ j < 18, (35:ℕ).choose j=w35 j := by
-  intro j hj
-  interval_cases j <;> rw [Nat.choose_eq_descFactorial_div_factorial] <;> decide
+private theorem w35_correct : ∀ j < 18, (35:ℕ).choose j=w35 j := by decide
 
 set_option maxRecDepth 8000 in
 set_option maxHeartbeats 1000000 in

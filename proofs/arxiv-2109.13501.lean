@@ -28,7 +28,7 @@ theorem coords {n : ℕ} (p q c : Fin n) (hp : p ≠ c) (hq : q ≠ c) (x : Fin 
   · rw [hk]
     simp only [word, List.foldr, onCoordinates, if_pos, hp, hq, if_false,
       Bool.false_eq_true]
-    linear_combination (1*(x c) + -1*(x p) + -1*a*(x q) + 1*a*(x p) + 1*a*b*(x c) + -1*a*b*(x p) + 1*a^2*(x q) + -1*a^2*(x p) + -2*a^2*b*(x q) + 2*a^2*b*(x p) + 1*a^2*b^2*(x c) + 1*a^2*b^2*(x q) + -2*a^2*b^2*(x p) + 1*a^3*b*(x q) + -1*a^3*b*(x p) + -3*a^3*b^2*(x q) + 3*a^3*b^2*(x p) + 1*a^3*b^3*(x c) + 2*a^3*b^3*(x q) + -3*a^3*b^3*(x p) + -1*a^3*b^4*(x q) + 1*a^3*b^4*(x p) + 1*a^4*b^2*(x q) + -1*a^4*b^2*(x p) + -3*a^4*b^3*(x q) + 3*a^4*b^3*(x p) + 1*a^4*b^4*(x c) + 2*a^4*b^4*(x q) + -3*a^4*b^4*(x p) + -1*a^4*b^5*(x q) + 1*a^4*b^5*(x p) + 1*a^5*b^3*(x q) + -1*a^5*b^3*(x p) + -2*a^5*b^4*(x q) + 2*a^5*b^4*(x p) + 1*a^5*b^5*(x c) + 2*a^5*b^5*(x q) + -3*a^5*b^5*(x p) + -1*a^5*b^6*(x q) + 1*a^5*b^6*(x p) + -1*a^6*b^5*(x q) + 1*a^6*b^5*(x p) + 1*a^6*b^6*(x c) + 1*a^6*b^6*(x q) + -2*a^6*b^6*(x p) + -1*a^7*b^6*(x q) + 1*a^7*b^6*(x p) + 1*a^7*b^7*(x c) + -1*a^7*b^7*(x p)) * hab
+    grind
   · simp [word, List.foldr, onCoordinates, hk]
 
 theorem notFaithful {n : ℕ} (p q c : Fin n) (hp : p ≠ c) (hq : q ≠ c)

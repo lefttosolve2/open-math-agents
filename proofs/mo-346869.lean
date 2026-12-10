@@ -10,7 +10,7 @@ noncomputable def pt : Fin 3 → ℂ := ![1, 0, 0]
 noncomputable def dl (j : Fin 3) : Forms 3 3 →ₗ[ℂ] ℂ where
   toFun F := eval pt (pderiv j (F : MvPolynomial (Fin 3) ℂ))
   map_add' := by intro F G; simp
-  map_smul' := by intro r F; simp [smul_eval]
+  map_smul' := by simp
 
 noncomputable def Phi : Forms 3 3 →ₗ[ℂ] ℂ × ℂ := (dl 1).prod (dl 2)
 
@@ -111,11 +111,9 @@ theorem main_aux : type_of% @OMA.S_mo_346869.main := by
       rw [LinearMap.comp_apply, Phi_sub]
       refine Prod.ext ?_ ?_
       · simp
-        linear_combination L 0 1 * ((P - 2 * Q * L 1 0 * ai) * (ai * L 0 0 + 1) + 2 * Q * L 1 0 * ai) * hai
-          + L 1 1 * (Q * (ai * L 0 0 + 1)) * hai + hP
+        grind
       · simp
-        linear_combination L 0 2 * ((P - 2 * Q * L 1 0 * ai) * (ai * L 0 0 + 1) + 2 * Q * L 1 0 * ai) * hai
-          + L 1 2 * (Q * (ai * L 0 0 + 1)) * hai + hQ
+        grind
   · intro L _ hfin
     rw [← LinearMap.ker_comp, fin4_ker] at hfin
     obtain ⟨c1, h1⟩ := hfin (1, 0)
@@ -126,20 +124,9 @@ theorem main_aux : type_of% @OMA.S_mo_346869.main := by
     have h2a := congrArg Prod.fst h2
     have h2b := congrArg Prod.snd h2
     simp only at h1a h1b h2a h2b
-    have hD : L 0 1 * L 1 2 - L 1 1 * L 0 2 ≠ 0 := by
-      intro hD
-      obtain ⟨P1, Q1, e1, e2⟩ : ∃ P Q : ℂ, L 0 1 * P + L 1 1 * Q = 1 ∧ L 0 2 * P + L 1 2 * Q = 0 :=
-        ⟨_, _, h1a, h1b⟩
-      have hc1 : L 1 2 = 0 := by linear_combination -(L 1 2) * e1 + L 1 1 * e2 + P1 * hD
-      have hc0 : L 0 2 = 0 := by linear_combination -(L 0 2) * e1 + L 0 1 * e2 - Q1 * hD
-      rw [hc1, hc0] at h2b
-      simp at h2b
+    have hD : L 0 1 * L 1 2 - L 1 1 * L 0 2 ≠ 0 := by grind
     refine ⟨![L 0 0, L 1 0], ?_, ?_⟩
-    · intro hz
-      have z0 : L 0 0 = 0 := by simpa using congrFun hz 0
-      have z1 : L 1 0 = 0 := by simpa using congrFun hz 1
-      rw [z0, z1] at h1a
-      simp at h1a
+    · aesop
     · intro c hc
       rw [← LinearMap.ker_comp, LinearMap.mem_ker, LinearMap.comp_apply, Phi_sub] at hc
       have ha := congrArg Prod.fst hc
@@ -156,8 +143,8 @@ theorem main_aux : type_of% @OMA.S_mo_346869.main := by
       have : (3 : ℂ) * binaryValue c ![L 0 0, L 1 0] = 0 := by
         simp only [binaryValue, Fin.sum_univ_succ, Fin.sum_univ_zero]
         simp
-        linear_combination (L 0 0 * hP' + L 1 0 * hQ') / 3
-      exact (mul_eq_zero.mp this).resolve_left (by norm_num)
+        grind
+      grind
 
 end OMA.W255
 

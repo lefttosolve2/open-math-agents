@@ -15,10 +15,7 @@ theorem Yanti {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {n : ℕ} (
   refine Fin.cases ?_ (fun k => Fin.cases ?_ (fun k => ?_) k) k
   · simp
   · simp
-  · have h0 : (k.succ.succ : Fin (n + 2)) ≠ 0 := Fin.succ_ne_zero _
-    have h1 : (k.succ.succ : Fin (n + 2)) ≠ 1 := by
-      intro h; exact Fin.succ_ne_zero k (Fin.succ_injective _ (by simpa using h))
-    simp [Equiv.swap_apply_of_ne_of_ne h0 h1]
+  · rfl
 
 theorem OMA.solution : type_of% @OMA.S_mo_105044.main := by
   intro E _ _ _ M _ _ _ n ω X hω x

@@ -14,8 +14,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_255880.main := by
       rw [hs, ← Real.rpow_add (by norm_num)]
       have : k / 2 + -k / 2 = 0 := by ring
       rw [this, Real.rpow_zero]
-    calc (1 : ℝ) = (2 : ℝ) ^ (k / 2) * s := h1.symm
-      _ ≤ (M : ℝ) * s := mul_le_mul_of_nonneg_right hM hspos.le
+    nlinarith
   have hps : ∀ i, p i ≤ s := by
     intro i
     have h1 : p i ^ 2 ≤ ∑ j, p j ^ 2 :=
@@ -33,7 +32,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_255880.main := by
         _ = 1 := by rw [← Real.exp_add]; simp
     have h2 : 1 ≤ (1 - x / 2) * (1 + x) := by nlinarith
     have h3 : 0 < 1 + x := by linarith
-    exact le_of_mul_le_mul_right (h1.trans h2) h3
+    nlinarith
   have hA : ∀ i, p i * Real.exp (-(M : ℝ) * p i) ≤ p i - p i ^ 2 / (2 * s) := by
     intro i
     have hdiv : p i / s ≤ (M : ℝ) * p i := by
@@ -90,15 +89,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_255880.main := by
         have e1 : ∏ j, p (Fin.appendEquiv m M (g, h) j) = (∏ j, p (g j)) * ∏ j, p (h j) := by
           show ∏ j, p (Fin.append g h j) = _
           rw [Fin.prod_univ_add]
-          simp only [Fin.append_left, Fin.append_right]
-        have e2 : ∀ j, (if h j ∈ Finset.univ.image g then 0 else p (h j)) = p (h j) := by
-          intro j
-          have hnm : h j ∉ Finset.univ.image g := by
-            intro hmem
-            obtain ⟨i, _, hi⟩ := Finset.mem_image.mp hmem
-            exact hdis i j hi
-          rw [if_neg hnm]
-        rw [e1, Finset.prod_congr rfl (fun j _ => e2 j)]
+          simp
+        have e2 : ∀ j, (if h j ∈ Finset.univ.image g then 0 else p (h j)) = p (h j) := by grind
+        grind
       · exact hnn
     have hq : ∑ i, (if i ∈ Finset.univ.image g then 0 else p i) = 1 - ∑ j, p (g j) := by
       have h1 : ∀ i, (if i ∈ Finset.univ.image g then 0 else p i) =

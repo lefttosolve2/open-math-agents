@@ -17,7 +17,7 @@ private lemma grad (f : E → ℝ) (hf : ContDiff ℝ ∞ f) (a : ℝ) (ha : 0 �
   apply ContinuousLinearMap.opNorm_le_of_unit_norm (by positivity)
   intro v hv
   obtain ⟨w,hw,hr⟩ := rout x v
-  have hn : ‖w‖ = 1 := by rcases hw with rfl|rfl <;> simpa using hv
+  have hn : ‖w‖ = 1 := by aesop
   let z := fun t : ℝ => x + t • w
   have hz (t : ℝ) : HasDerivAt z w t := by simpa [z] using (hasDerivAt_id t).smul_const w |>.const_add x
   have H (t : ℝ) (ht : 0 ≤ t) : 1 / wt a (z t) ≤ 1 / wt a x := by
@@ -31,9 +31,7 @@ private lemma grad (f : E → ℝ) (hf : ContDiff ℝ ∞ f) (a : ℝ) (ha : 0 �
   obtain ⟨c,hc,he⟩ := exists_hasDerivAt_eq_slope g D (by norm_num : (0:ℝ)<1) (fun t _ => (hd t).continuousAt.continuousWithinAt) (fun t _ => hd t)
   have hcD : |D c| ≤ 2 / wt a x := by
     rw [he]; simp only [sub_zero, div_one]
-    calc |g 1 - g 0| ≤ |g 1| + |g 0| := abs_sub _ _
-         _ ≤ 1 / wt a x + 1 / wt a x := add_le_add ((h0 _).trans (H 1 (by norm_num))) ((h0 _).trans (H 0 le_rfl))
-         _ = _ := by ring
+    grind
   let F := fun t => fderiv ℝ f (z t)
   have hF (t : ℝ) : HasDerivAt F (fderiv ℝ (fderiv ℝ f) (z t) w) t := (dg (z t)).hasFDerivAt.comp_hasDerivAt t (hz t)
   have hb (t : ℝ) (ht : t ∈ Ico 0 c) : ‖fderiv ℝ (fderiv ℝ f) (z t) w‖ ≤ 1 / wt a x := by

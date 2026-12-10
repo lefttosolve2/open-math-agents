@@ -54,21 +54,18 @@ lemma split (n : ℕ) (hn : Odd n) : coprimes n = low n ++ high n := by
   · intro x
     rw [List.mem_append, mem_low, mem_high]
     constructor
-    · intro h
-      by_cases h2 : 2 * x < n
-      · exact Or.inl ⟨h, h2⟩
-      · exact Or.inr ⟨h, by omega⟩
+    · grind
     · rintro (h | h) <;> exact h.1
 
 lemma cop_sub (n c : ℕ) (hn : Odd n) (h : n < 2 * c) : (2 * c - n).Coprime n ↔ c.Coprime n := by
   rw [Nat.coprime_sub_self_left (by omega), Nat.coprime_mul_iff_left]
   have : Nat.Coprime 2 n := Nat.coprime_two_left.2 hn
-  exact ⟨fun h => h.2, fun h => ⟨this, h⟩⟩
+  omega
 
 lemma cop_add (n c : ℕ) (hn : Odd n) : (n + 2 * c).Coprime n ↔ c.Coprime n := by
   rw [add_comm, Nat.coprime_add_self_left, Nat.coprime_mul_iff_left]
   have : Nat.Coprime 2 n := Nat.coprime_two_left.2 hn
-  exact ⟨fun h => h.2, fun h => ⟨this, h⟩⟩
+  omega
 
 lemma double (n : ℕ) (hn : Odd n) :
     coprimes (2 * n) = (high n).map (fun c => 2 * c - n) ++ (low n).map (fun c => n + 2 * c) := by
@@ -124,9 +121,7 @@ lemma high_eq (n : ℕ) (hn : Odd n) (hn1 : 1 < n) : high n = ((low n).map (fun 
     rw [List.mem_reverse, List.mem_map, mem_high, mem_coprimes]
     constructor
     · rintro ⟨⟨h1, h2, h3⟩, h4⟩
-      have hx : x ≠ n := by
-        rintro rfl
-        rw [Nat.coprime_self] at h3; omega
+      have hx : x ≠ n := by grind
       refine ⟨n - x, ?_, by omega⟩
       rw [mem_low, mem_coprimes]
       refine ⟨⟨by omega, by omega, ?_⟩, by omega⟩
@@ -174,22 +169,16 @@ lemma arith (n : ℕ) (hn : Odd n) (hn1 : 1 < n) : ∃ a1 b0 : ℕ,
     rwa [e1, e2] at this
   have hgodd : Odd g := Odd.of_dvd_nat hn (Nat.gcd_dvd_right m n)
   have hmeven : Even m := Nat.totient_even (by obtain ⟨k, hk⟩ := hn; omega)
-  have h2a0 : 2 ∣ a0 := by
-    have h2m : 2 ∣ g * a0 := by rw [← ha0]; exact even_iff_two_dvd.1 hmeven
-    exact (Nat.Coprime.dvd_of_dvd_mul_left (Nat.coprime_two_left.2 hgodd) h2m)
+  have h2a0 : 2 ∣ a0 := by grind
   obtain ⟨a1, ha1⟩ := h2a0
-  have hb0pos : 0 < b0 := by
-    rcases Nat.eq_zero_or_pos b0 with h | h
-    · rw [h] at hb0; omega
-    · exact h
+  have hb0pos : 0 < b0 := by grind
   have cop1 : Nat.Coprime a1 b0 := Nat.Coprime.coprime_dvd_left ⟨2, by rw [ha1]; ring⟩ cop
   have htot2 : Nat.totient (2 * n) = m := by
     rw [Nat.totient_mul (Nat.coprime_two_left.2 hn), Nat.totient_two, one_mul]
   have hgq : (g : ℚ) ≠ 0 := by exact_mod_cast hg.ne'
   have q1 : ((m : ℚ) / (n : ℚ)) = (((2 * a1 : ℕ) : ℤ) : ℚ) / ((b0 : ℤ) : ℚ) := by
     rw [ha0, hb0, ha1]; push_cast; field_simp
-  have q2 : ((Nat.totient (2 * n) : ℚ) / ((2 * n : ℕ) : ℚ)) = ((a1 : ℤ) : ℚ) / ((b0 : ℤ) : ℚ) := by
-    rw [htot2, ha0, hb0, ha1]; push_cast; field_simp
+  have q2 : ((Nat.totient (2 * n) : ℚ) / ((2 * n : ℕ) : ℚ)) = ((a1 : ℤ) : ℚ) / ((b0 : ℤ) : ℚ) := by grind
   have hb0z : (0 : ℤ) < (b0 : ℤ) := by exact_mod_cast hb0pos
   have cop0 : Nat.Coprime (2 * a1) b0 := by rw [← ha1]; exact cop
   refine ⟨a1, b0, ?_, ?_, ?_, ?_, ?_⟩
@@ -212,9 +201,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a308121.main := by
   rw [hsplit, List.length_append, hlh] at htot
   have hh : Nat.totient n / 2 = (low n).length := by omega
   rw [← htot] at h5
-  have hk : (a1 : ℤ) * n = b0 * (low n).length := by
-    have : (2 * a1 * n : ℤ) = b0 * ((low n).length + (low n).length) := by exact_mod_cast h5
-    linarith
+  have hk : (a1 : ℤ) * n = b0 * (low n).length := by linarith
   rw [row_eq, row_eq, h2n, hsplit, h1, h2, h3, h4, List.map_append, List.map_append,
     List.mapIdx_append, List.mapIdx_append, hh,
     List.drop_left' (by simp), List.take_left' (by simp)]
@@ -230,7 +217,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a308121.main := by
       linear_combination hk
   · apply List.ext_getElem
     · simp
-    · intro i hi1 hi2
-      simp only [List.getElem_mapIdx, List.getElem_map, List.length_map, hlh]
-      push_cast
-      linear_combination -hk
+    · grind
