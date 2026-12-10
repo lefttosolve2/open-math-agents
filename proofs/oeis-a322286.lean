@@ -27,7 +27,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a322286.main := by
     funext n
     rcases Nat.eq_zero_or_pos n with h0 | hpos
     · subst h0; simp
-    · simp [Set.indicator, hA, Nat.one_le_iff_ne_zero.mpr hpos.ne']
+    · aesop
   obtain ⟨m, d, hd, hap⟩ := hE A (by rw [hfun]; exact hns) 4
   have h0 := hap 0 (by norm_num)
   have h1 := hap 1 (by norm_num)
@@ -41,6 +41,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a322286.main := by
       h1.2, h0.2]; rfl
   · rw [show m + 3 * d - d = m + 2 * d by omega, show m + 3 * d - 3 * d = m + 0 * d by omega,
       h2.2, h0.2]; rfl
-  · rw [show m + 3 * d - 3 * d = m + 0 * d by omega, h3.2, h0.2]; rfl
+  · simp_all
 
 -- The statement statements/oeis-a322286.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).

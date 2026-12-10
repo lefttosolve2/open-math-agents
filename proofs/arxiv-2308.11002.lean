@@ -62,7 +62,7 @@ theorem bound {r : ℕ} (hr : 0 < r) (b : ℤ) (hb : b ≠ 0) (A : Fin r → ℕ
   have hAp : ∀ i, A i < p := fun i => by
     have : A i ≤ ∑ j, A j := Finset.single_le_sum (fun j _ => Nat.zero_le (A j)) (Finset.mem_univ i)
     omega
-  have hn2 : ∀ i, n i < 2 * p := fun i => by have := hj i (Finset.mem_univ _); omega
+  have hn2 : ∀ i, n i < 2 * p := fun i => by grind
   have hnat : b.natAbs * V A n = x.natAbs ^ d := by
     have := congrArg Int.natAbs h
     rwa [Int.natAbs_mul, Int.natAbs_pow, Int.natAbs_natCast] at this
@@ -70,7 +70,7 @@ theorem bound {r : ℕ} (hr : 0 < r) (b : ℤ) (hb : b ≠ 0) (A : Fin r → ℕ
     rw [V, Nat.factorization_prod (fun i _ => Nat.mul_ne_zero (Nat.factorial_ne_zero _)
       (pow_ne_zero _ (hA i).ne')), Finset.sum_apply']
     simp_rw [fact_factor p _ _ hp (hA _) (hAp _) (hn2 _)]
-    rw [Finset.sum_boole]; simp
+    simp
   have hbf : (b.natAbs).factorization p = 0 :=
     Nat.factorization_eq_zero_of_not_dvd fun hd => by
       have := Nat.le_of_dvd (Int.natAbs_pos.mpr hb) hd; omega
@@ -111,8 +111,7 @@ theorem finite_part {r : ℕ} (hr : 0 < r) (b : ℤ) (hb : b ≠ 0) (A : Fin r �
           · exact Nat.le_self_pow hd.ne' _
       _ = b.natAbs * V A n := hnat.symm
       _ ≤ _ := Nat.mul_le_mul_left _ hVle
-  have hx' : |x| ≤ K := by
-    rw [← Int.natCast_natAbs]; simp only [K]; exact_mod_cast hx
+  have hx' : |x| ≤ K := by grind
   exact ⟨by linarith [neg_abs_le x], le_trans (le_abs_self x) hx'⟩
 
 theorem empty_part {r : ℕ} (b : ℤ) (A : Fin r → ℕ) (hA : ∀ i, 0 < A i) (d : ℕ)
@@ -149,7 +148,7 @@ theorem infinite_two {r : ℕ} (hr : 0 < r) (b : ℤ) (hb : b ≠ 0) (A : Fin r 
   have hRabs : 2 ≤ R.natAbs := by
     have h1 : 1 ≤ b.natAbs := Int.natAbs_pos.mpr hb
     have h2 : 1 ≤ (P ^ (d - 1)).natAbs := Int.natAbs_pos.mpr (pow_pos hPpos _).ne'
-    have h3 : 1 ≤ (A i0 : ℤ).natAbs := by simp only [Int.natAbs_natCast]; exact hA i0
+    have h3 : 1 ≤ (A i0 : ℤ).natAbs := by grind
     rw [hR, Int.natAbs_mul, Int.natAbs_mul, Int.natAbs_mul]
     simp only [Int.natAbs_natCast] at h3 ⊢
     have : 1 * 1 * 1 * 2 ≤ b.natAbs * (P ^ (d - 1)).natAbs * A i0 * d :=
@@ -164,10 +163,7 @@ theorem infinite_two {r : ℕ} (hr : 0 < r) (b : ℤ) (hb : b ≠ 0) (A : Fin r 
   let x : ℕ → ℤ := fun j => ((m j).factorial : ℤ) * P ^ (u j - 1) * R ^ (2 * j + 1)
   have hRu : ∀ j, R * (u j : ℤ) = R ^ (d * (2 * j + 1)) := by
     intro j
-    have he : d * (2 * j + 1) = e j + 1 := by
-      have : 1 ≤ d * (2 * j + 1) := by nlinarith
-      simp only [e]
-      omega
+    have he : d * (2 * j + 1) = e j + 1 := by grind
     simp only [u]
     push_cast
     rw [he, pow_succ]
@@ -176,22 +172,10 @@ theorem infinite_two {r : ℕ} (hr : 0 < r) (b : ℤ) (hb : b ≠ 0) (A : Fin r 
     · have hbneg : b < 0 := by
         by_contra hb0
         push Not at hb0
-        have : 0 ≤ R := by
-          rw [hR]; have : (0 : ℤ) ≤ (A i0 : ℤ) := by positivity
-          have : (0 : ℤ) ≤ P ^ (d - 1) := (pow_pos hPpos _).le
-          positivity
+        have : 0 ≤ R := by positivity
         linarith
-      have hdo : Odd d := by
-        rcases Nat.even_or_odd d with h | h
-        · exact absurd ⟨hbneg, h⟩ hsign
-        · exact h
-      have hee : Even (e j) := by
-        simp only [e]
-        obtain ⟨k, hk⟩ := hdo
-        refine ⟨d * j + k, ?_⟩
-        rw [hk]
-        have : (2 * k + 1) * (2 * j + 1) = 2 * ((2 * k + 1) * j + k) + 1 := by ring
-        omega
+      have hdo : Odd d := by grind
+      have hee : Even (e j) := by grind
       rw [hee.pow_abs]; ring
   have hi0d : (i0 : Fin r).val < d := by simp only [i0]; omega
   have hmu : ∀ j, m j + 1 = d * u j := fun j => by
@@ -206,10 +190,7 @@ theorem infinite_two {r : ℕ} (hr : 0 < r) (b : ℤ) (hb : b ≠ 0) (A : Fin r 
     have h3 : u j = u j' := Nat.eq_of_mul_eq_mul_left (by omega) h2
     have h4 : e j = e j' := Nat.pow_right_injective hRabs h3
     simp only [e] at h4
-    have h5 : d * (2 * j + 1) = d * (2 * j' + 1) := by
-      have : 1 ≤ d * (2 * j + 1) := by nlinarith
-      have : 1 ≤ d * (2 * j' + 1) := by nlinarith
-      omega
+    have h5 : d * (2 * j + 1) = d * (2 * j' + 1) := by grind
     have := Nat.eq_of_mul_eq_mul_left (by omega) h5
     omega
   · intro j
@@ -244,9 +225,7 @@ theorem infinite_two {r : ℕ} (hr : 0 < r) (b : ℤ) (hb : b ≠ 0) (A : Fin r 
       congr 1
       have hmv : m j + 1 = d * (v + 1) := by rw [hmu, hv]
       rw [hv, Nat.add_sub_cancel]
-      have : d * (v + 1) = v * d + (d - 1) + 1 := by
-        have : 1 ≤ d := by omega
-        zify [this]; ring
+      have : d * (v + 1) = v * d + (d - 1) + 1 := by grind
       omega
     simp only [x]
     have hRd : (R ^ (2 * j + 1)) ^ d = R * (u j : ℤ) := by

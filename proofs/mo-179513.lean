@@ -40,7 +40,7 @@ theorem ae_pm (h : IsRademacherFamily x) (i : ℕ) : ∀ᵐ ω, x i ω = 1 ∨ x
 
 theorem abs_le_one (h : IsRademacherFamily x) (i : ℕ) : ∀ᵐ ω, |x i ω| ≤ 1 := by
   filter_upwards [ae_pm h i] with ω hω
-  rcases hω with hω | hω <;> simp [hω]
+  grind
 
 /-- The Rademacher sum. -/
 def Y (x : ℕ → Ω → ℝ) (s : Finset ℕ) (a : ℕ → ℝ) : Ω → ℝ := fun ω => ∑ i ∈ s, a i * x i ω
@@ -97,7 +97,7 @@ theorem integral_sq (h : IsRademacherFamily x) (s : Finset ℕ) (a : ℕ → ℝ
     intro ω
     unfold Y
     rw [sq, Finset.sum_mul_sum]
-    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+    grind
   simp_rw [this]
   rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => hint i j]
   refine Finset.sum_congr rfl fun i hi => ?_
@@ -112,8 +112,7 @@ theorem mgf_le (h : IsRademacherFamily x) (s : Finset ℕ) (a : ℕ → ℝ) (t 
   have hX : iIndepFun X ℙ := h.2.1.comp (fun i y => a i * y) (fun i => measurable_const_mul _)
   have hXm : ∀ i, Measurable (X i) := fun i => (h.1 i).const_mul _
   have key := hX.mgf_sum hXm s (t := t)
-  have hYX : Y x s a = ∑ i ∈ s, X i := by
-    ext ω; simp [Y, X, Finset.sum_apply]
+  have hYX : Y x s a = ∑ i ∈ s, X i := by aesop
   have : ∫ ω, exp (t * Y x s a ω) = mgf (Y x s a) ℙ t := rfl
   rw [this, hYX, key, Finset.mul_sum, Finset.sum_div, Real.exp_sum]
   refine Finset.prod_le_prod (fun i _ => mgf_nonneg) fun i _ => ?_
@@ -204,7 +203,7 @@ theorem lower (h : IsRademacherFamily x) (s : Finset ℕ) (a : ℕ → ℝ)
       have huv : u * v = y ^ 2 := by
         rw [← Real.rpow_add' (abs_nonneg y) (by norm_num)]
         have : p / 2 + (2 - p / 2) = ((2 : ℕ) : ℝ) := by norm_num
-        rw [this, Real.rpow_natCast, sq_abs]
+        simp
       have huu : u * u = |y| ^ p := by
         rw [← Real.rpow_add' (abs_nonneg y) (by positivity)]
         congr 1; ring
@@ -214,9 +213,7 @@ theorem lower (h : IsRademacherFamily x) (s : Finset ℕ) (a : ℕ → ℝ)
       have key : c * (u * u) + c⁻¹ * (v * v) - 2 * (u * v) = c⁻¹ * (c * u - v) ^ 2 := by
         field_simp
         ring
-      have : 0 ≤ c⁻¹ * (c * u - v) ^ 2 := by
-        have : 0 < c := by linarith
-        positivity
+      have : 0 ≤ c⁻¹ * (c * u - v) ^ 2 := by positivity
       rw [← huv, ← huu, ← hvv]
       linarith
     have hiR : Integrable (fun ω => c * |Y x s a ω| ^ p + c⁻¹ * |Y x s a ω| ^ (4 - p)) :=
@@ -232,13 +229,12 @@ theorem lower (h : IsRademacherFamily x) (s : Finset ℕ) (a : ℕ → ℝ)
     have h4 : 1 ≤ c * ∫ ω, |Y x s a ω| ^ p := by linarith
     calc B p = c⁻¹ * 1 := by simp [B, c]
       _ ≤ c⁻¹ * (c * ∫ ω, |Y x s a ω| ^ p) := mul_le_mul_of_nonneg_left h4 (inv_nonneg.2 hc0.le)
-      _ = ∫ ω, |Y x s a ω| ^ p := by rw [← mul_assoc, inv_mul_cancel₀ hc0.ne', one_mul]
+      _ = ∫ ω, |Y x s a ω| ^ p := by grind
   · have hpt : ∀ y : ℝ, 1 + p / 2 * (y ^ 2 - 1) ≤ |y| ^ p := by
       intro y
       have := one_add_mul_self_le_rpow_one_add (s := y ^ 2 - 1) (by nlinarith [sq_nonneg y])
         (p := p / 2) (by linarith)
-      have e : 1 + (y ^ 2 - 1) = |y| ^ (2 : ℝ) := by
-        rw [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast, sq_abs]; ring
+      have e : 1 + (y ^ 2 - 1) = |y| ^ (2 : ℝ) := by simp
       rw [e, ← Real.rpow_mul (abs_nonneg y)] at this
       convert this using 2; ring
     have hi2 : Integrable (fun ω => p / 2 * (Y x s a ω ^ 2 - 1)) :=
@@ -266,7 +262,7 @@ theorem bounds (h : IsRademacherFamily x) (s : Finset ℕ) (a : ℕ → ℝ) {r 
     have hY : ∀ ω, Y x s a ω = 0 := by
       intro ω
       unfold Y
-      exact Finset.sum_eq_zero fun i hi => by rw [hz i hi, zero_mul]
+      simp_all
     simp only [hY, hS, abs_zero, Real.zero_rpow hr.ne', Real.sqrt_zero, mul_zero,
       integral_zero, le_refl, and_self]
   · have hS0 : 0 < S := lt_of_le_of_ne (Finset.sum_nonneg fun i _ => sq_nonneg (a i)) (Ne.symm hS)
@@ -289,8 +285,8 @@ theorem bounds (h : IsRademacherFamily x) (s : Finset ℕ) (a : ℕ → ℝ) {r 
     have l := lower h s a' ha' hr
     have u := upper h s a' ha' hr
     constructor
-    · rw [mul_comm]; exact mul_le_mul_of_nonneg_left l hσr
-    · rw [mul_comm (A r)]; exact mul_le_mul_of_nonneg_left u hσr
+    · nlinarith
+    · nlinarith
 
 theorem norm_bounds (h : IsRademacherFamily x) (s : Finset ℕ) (a : ℕ → ℝ) {r : ℝ} (hr : 0 < r) :
     B r ^ r⁻¹ * √(∑ i ∈ s, a i ^ 2) ≤ (∫ ω, |Y x s a ω| ^ r) ^ r⁻¹ ∧
@@ -369,9 +365,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_179513.main := by
     ← ENNReal.ofReal_mul (inv_nonneg.2 hK.le), ← ENNReal.ofReal_mul hK.le]
   constructor <;> apply ENNReal.ofReal_le_ofReal
   · rw [inv_mul_le_iff₀ hK]
-    calc _ ≤ _ := uq
-      _ ≤ K p q * B p ^ p⁻¹ * √(∑ i ∈ s, a i ^ 2) := mul_le_mul_of_nonneg_right k1 hσ
-      _ ≤ _ := by rw [mul_assoc]; exact mul_le_mul_of_nonneg_left lp hK.le
-  · calc _ ≤ _ := up
-      _ ≤ K p q * B q ^ q⁻¹ * √(∑ i ∈ s, a i ^ 2) := mul_le_mul_of_nonneg_right k2 hσ
-      _ ≤ _ := by rw [mul_assoc]; exact mul_le_mul_of_nonneg_left lq hK.le
+    nlinarith
+  · nlinarith

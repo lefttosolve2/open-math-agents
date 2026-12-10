@@ -35,12 +35,8 @@ private lemma minor2_pos_of_stp {A : Matrix (Fin 3) (Fin 3) ℝ}
     0 < A i₁ j₁ * A i₂ j₂ - A i₁ j₂ * A i₂ j₁ := by
   let r : Fin 2 → Fin 3 := ![i₁, i₂]
   let c : Fin 2 → Fin 3 := ![j₁, j₂]
-  have hr : StrictMono r := by
-    intro a b hab
-    fin_cases a <;> fin_cases b <;> simp_all [r]
-  have hc : StrictMono c := by
-    intro a b hab
-    fin_cases a <;> fin_cases b <;> simp_all [c]
+  have hr : StrictMono r := by aesop
+  have hc : StrictMono c := by aesop
   have h2 := h 2 r c hr hc
   rw [Matrix.det_fin_two] at h2
   simpa [r, c] using h2
@@ -57,9 +53,7 @@ private lemma pminor2_gt_one_of_inSetS {A : Matrix (Fin 3) (Fin 3) ℝ}
     (h : InSetS A) {i₁ i₂ : Fin 3} (hi : i₁ < i₂) :
     1 < A i₁ i₁ * A i₂ i₂ - A i₁ i₂ * A i₂ i₁ := by
   let r : Fin 2 → Fin 3 := ![i₁, i₂]
-  have hr : StrictMono r := by
-    intro a b hab
-    fin_cases a <;> fin_cases b <;> simp_all [r]
+  have hr : StrictMono r := by aesop
   have h2 := h.2.1 2 r (by decide) (by decide) hr
   rw [Matrix.det_fin_two] at h2
   simpa [r] using h2
@@ -125,21 +119,17 @@ private lemma no_matrix_with_2_3_2_1_3 (A : Matrix (Fin 3) (Fin 3) ℝ) (hS : In
       s * (19 / 6 - (23 / 6 - t) * t) + (t - 1) < 0 := by
     rcases le_total a c with hac | hca
     · refine ⟨a, c, ha1, hac, by linarith, ?_⟩
-      have h1 : m12 * (a - c) ≤ a - c := by nlinarith only [hm12, hac]
+      have h1 : m12 * (a - c) ≤ a - c := by nlinarith
       have h2 : a * (25 / 6) < a * (a * c + b * c) + 1 + m12 * (a - c) := by
         rw [← he2]; linarith only [hid1]
-      have h3 : a * c + b * c = (23 / 6 - c) * c := by
-        have : a + b = 23 / 6 - c := by linarith only [he1]
-        linear_combination c * this
+      have h3 : a * c + b * c = (23 / 6 - c) * c := by grind
       rw [h3] at h2
       linarith only [h1, h2]
     · refine ⟨c, a, hc1, hca, by linarith, ?_⟩
-      have h1 : m23 * (c - a) ≤ c - a := by nlinarith only [hm23, hca]
+      have h1 : m23 * (c - a) ≤ c - a := by nlinarith
       have h2 : c * (25 / 6) < c * (a * c + a * b) + 1 + m23 * (c - a) := by
         rw [← he2]; linarith only [hid2]
-      have h3 : a * c + a * b = (23 / 6 - a) * a := by
-        have : b + c = 23 / 6 - a := by linarith only [he1]
-        linear_combination a * this
+      have h3 : a * c + a * b = (23 / 6 - a) * a := by grind
       rw [h3] at h2
       linarith only [h1, h2]
   rcases hst with ⟨s, t, hs1, hst_le, hsum_lt, hneg⟩
@@ -147,16 +137,11 @@ private lemma no_matrix_with_2_3_2_1_3 (A : Matrix (Fin 3) (Fin 3) ℝ) (hS : In
     nlinarith only [hs1, hst_le, hneg]
   rcases le_or_gt t (17 / 12 : ℝ) with ht_lo | ht_hi
   · -- Case 1: 1 < t ≤ 17/12 < 3/2
-    have hP_neg : t * (19 / 6 - (23 / 6 - t) * t) + (t - 1) < 0 := by
-      nlinarith only [hst_le, hq_neg, hneg]
-    have hP_pos : 0 < (t - 2) * (t - 3 / 2) * (t - 1 / 3) := by
-      have h1 : t - 2 < 0 := by linarith only [ht_lo]
-      have h2 : t - 3 / 2 < 0 := by linarith only [ht_lo]
-      have h3 : 0 < t - 1 / 3 := by linarith only [hs1, hst_le]
-      exact mul_pos (mul_pos_of_neg_of_neg h1 h2) h3
+    have hP_neg : t * (19 / 6 - (23 / 6 - t) * t) + (t - 1) < 0 := by nlinarith
+    have hP_pos : 0 < (t - 2) * (t - 3 / 2) * (t - 1 / 3) := by nlinarith
     have hP_eq : t * (19 / 6 - (23 / 6 - t) * t) + (t - 1) =
         (t - 2) * (t - 3 / 2) * (t - 1 / 3) := by ring
-    linarith only [hP_neg, hP_pos, hP_eq]
+    grind
   · -- Case 2: 17/12 < t < 11/6
     have hQ_neg : (17 / 6 - t) * (19 / 6 - (23 / 6 - t) * t) + (t - 1) < 0 := by
       nlinarith only [hsum_lt, hq_neg, hneg]

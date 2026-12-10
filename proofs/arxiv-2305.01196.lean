@@ -50,7 +50,4 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2305_01196.main := by
     let LA := (orbit A u).quotKerEquivOfSurjective (surj _ hu)
     let LB := (orbit B v).quotKerEquivOfSurjective (surj _ hv)
     let Q := Submodule.quotEquivOfEq _ _ hk
-    exact lift (v := v) (LA.symm.trans (Q.trans LB)).toContinuousLinearEquiv fun p => by
-      change LB (Q (LA.symm (orbit A u p))) = _
-      simp [LA, LB, Q, LinearMap.quotKerEquivOfSurjective_symm_apply,
-        LinearMap.quotKerEquivOfSurjective_apply_mk]
+    exact lift (v := v) (LA.symm.trans (Q.trans LB)).toContinuousLinearEquiv fun p => by aesop

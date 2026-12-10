@@ -9,7 +9,7 @@ lemma neg_rpow_half {x : ℝ} (hx : x < 0) : x ^ (-(1 / 2) : ℝ) = 0 := by
   rw [Real.rpow_def_of_neg hx]
   have : Real.cos (-(1 / 2) * Real.pi) = 0 := by
     have h : (-(1 / 2) * Real.pi : ℝ) = -(Real.pi / 2) := by ring
-    rw [h, Real.cos_neg, Real.cos_pi_div_two]
+    simp_all
   rw [this, mul_zero]
 
 lemma one_mem_A0 : (1 : ℝ) ∈ A 0 := ⟨1, by norm_num⟩
@@ -22,8 +22,7 @@ lemma zero_mem_A0 : (0 : ℝ) ∈ A 0 := ⟨0, by norm_num⟩
 
 lemma neg_mem_A1 {x : ℝ} (hx : x < 0) : x ∈ A 1 := by
   refine ⟨1, fun _ => 1, fun _ => -(1 / 2), le_refl _, ?_, ?_, ?_, ?_⟩
-  · intro i j _
-    exact Subsingleton.elim _ _
+  · decide
   · intro i
     exact neg_half_mem_A0
   · intro i
@@ -34,8 +33,7 @@ lemma neg_mem_A1 {x : ℝ} (hx : x < 0) : x ∈ A 1 := by
 
 lemma one_mem_A1 : (1 : ℝ) ∈ A 1 := by
   refine ⟨2, ![1, -1], ![1, 0], by norm_num, ?_, ?_, ?_, ?_⟩
-  · intro i j h
-    fin_cases i <;> fin_cases j <;> simp at h ⊢
+  · simp
   · intro i
     fin_cases i
     · exact one_mem_A0
@@ -49,8 +47,7 @@ lemma one_mem_A1 : (1 : ℝ) ∈ A 1 := by
 lemma mem_A2 (x : ℝ) : x ∈ A 2 := by
   rcases lt_trichotomy x 0 with hx | hx | hx
   · refine ⟨1, fun _ => 1, fun _ => -(1 / 2), le_refl _, ?_, ?_, ?_, ?_⟩
-    · intro i j _
-      exact Subsingleton.elim _ _
+    · decide
     · intro i
       exact neg_mem_A1 (by norm_num)
     · intro i
@@ -60,16 +57,14 @@ lemma mem_A2 (x : ℝ) : x ∈ A 2 := by
       rw [neg_rpow_half hx, mul_zero]
   · subst hx
     refine ⟨1, fun _ => 1, fun _ => -1, le_refl _, ?_, ?_, ?_, ?_⟩
-    · intro i j _
-      exact Subsingleton.elim _ _
+    · decide
     · intro i
       exact neg_mem_A1 (by norm_num)
     · intro i
       exact ⟨one_mem_A1, one_ne_zero⟩
     · simp [Real.zero_rpow]
   · refine ⟨2, ![1, -x], ![-1, -2], by norm_num, ?_, ?_, ?_, ?_⟩
-    · intro i j h
-      fin_cases i <;> fin_cases j <;> simp at h ⊢ <;> linarith
+    · simp
     · intro i
       fin_cases i
       · exact neg_mem_A1 (by norm_num)

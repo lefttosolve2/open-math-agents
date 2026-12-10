@@ -24,11 +24,7 @@ lemma exists_eligible (n : ℕ) (hn : 0 < n) :
   have hk : k ≠ 0 := by dsimp [k]; omega
   have hj : j = i + k := by dsimp [k]; omega
   let l := List.replicate i 0 ++ List.replicate k 1
-  have hsmall : ∀ d ∈ l, d ≤ 1 := by
-    intro d hd
-    rcases List.mem_append.mp hd with hd | hd
-    · simp [(List.mem_replicate.mp hd).2]
-    · simp [(List.mem_replicate.mp hd).2]
+  have hsmall : ∀ d ∈ l, d ≤ 1 := by grind
   have hne : List.replicate k 1 ≠ ([] : List ℕ) := by simpa using hk
   have hdigits : Nat.digits 10 (Nat.ofDigits 10 l) = l := by
     apply Nat.digits_ofDigits _ (by decide) _ (fun d hd => lt_of_le_of_lt (hsmall d hd) (by decide))
@@ -49,7 +45,7 @@ lemma exists_eligible (n : ℕ) (hn : 0 < n) :
     change Nat.ofDigits (b : ZMod n) _ = Nat.ofDigits (b : ZMod n) _ at hc
     rw [← Nat.coe_ofDigits, ← Nat.coe_ofDigits, hj, List.replicate_add,
       Nat.ofDigits_append, List.length_replicate, Nat.cast_add] at hc
-    exact (add_eq_left.mp hc.symm)
+    grind
 
 lemma split_digits (l : List ℕ) (hsmall : ∀ d ∈ l, d ≤ 1)
     (hpos : 0 < Nat.ofDigits 10 l) :
@@ -63,10 +59,8 @@ lemma split_digits (l : List ℕ) (hsmall : ∀ d ∈ l, d ≤ 1)
         (by simpa [Nat.ofDigits_cons] using hpos)
       refine ⟨t, ?_⟩
       rw [List.idxOf_cons_ne _ (by decide), List.replicate_succ, List.cons_append]
-      exact congrArg (List.cons 0) ht
-    · have : d = 1 := by omega
-      subst d
-      exact ⟨l, by simp⟩
+      grind
+    · grind
 
 lemma bound_from_bases {n r : ℕ} {t : List ℕ}
     (hall : ∀ b : ℕ, 2 ≤ b → n ∣ b ^ r * (1 + b * Nat.ofDigits b t)) :
@@ -115,19 +109,15 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a329440.main := by
   obtain ⟨s, hs⟩ : ∃ s, r = s + 1 := ⟨r - 1, by omega⟩
   have hshort : Nat.digits 10 (a n / 10) = List.replicate s 0 ++ 1 :: t := by
     rw [hs, List.replicate_succ, List.cons_append] at ht
-    exact (List.cons.inj ((Nat.digits_eq_cons_digits_div (b := 10) (by decide) hpos.ne').symm.trans ht)).2
+    simp_all
   have hcandidate : eligible n (a n / 10) := by
     refine ⟨?_, ?_, ?_⟩
     · rw [← Nat.ofDigits_digits 10 (a n / 10), hshort, zero_prefix, Nat.ofDigits_cons]
       positivity
-    · intro d hd
-      rw [hshort] at hd
-      apply hsmall d
-      rw [ht, hs, List.replicate_succ, List.cons_append]
-      exact List.mem_cons_of_mem _ hd
+    · grind
     · intro b hb
       rw [hshort, zero_prefix, Nat.ofDigits_cons]
       apply remove_zero (by omega : n ≠ 0) (by omega : maxExp n ≤ s)
-      simpa only [hs] using hbase b hb
+      grind
   have hmin : a n ≤ a n / 10 := Nat.sInf_le (s := {m | eligible n m}) hcandidate
-  exact (Nat.div_lt_self hpos (by decide : 1 < 10)).not_ge hmin
+  omega

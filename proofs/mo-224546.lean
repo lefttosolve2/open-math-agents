@@ -60,14 +60,12 @@ private lemma diagonalizable_iff_gram {ι : Type} [Fintype ι] [DecidableEq ι]
         _ = T := by
           dsimp only [T]
           rw [hH]
-          calc
-            _ = (Ainv.transpose * A.transpose) * (A * M) * Ainv := by noncomm_ring
-            _ = _ := by rw [hATunit, one_mul]
+          grind
     obtain ⟨U, d, hU⟩ := symmetric_diagonalizable hT
-    have ht : T * A = A * M := by simp [T, mul_assoc, hAunit']
+    have ht : T * A = A * M := by grind
     refine ⟨U * S, d, ?_⟩
     change ((↑U : Matrix ι ι ℝ) * A) * M = diagonal d * ((↑U : Matrix ι ι ℝ) * A)
-    rw [mul_assoc, ← ht, ← mul_assoc, hU, mul_assoc]
+    grind
 
 theorem OMA.solution : type_of% @OMA.S_mo_224546.main := by
   intro m n a d B
@@ -91,8 +89,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_224546.main := by
   constructor
   · rintro ⟨H, hp, h⟩
     have hherm : H.conjTranspose = H := hp.isHermitian
-    have htrans : H.transpose = H := by
-      simpa only [conjTranspose_eq_transpose_of_trivial] using hherm
+    have htrans : H.transpose = H := by tauto
     have h21 : H.toBlocks₁₂.transpose = H.toBlocks₂₁ := by
       exact congrArg Matrix.toBlocks₂₁ htrans
     have hH : fromBlocks H.toBlocks₁₁ H.toBlocks₁₂ H.toBlocks₁₂.transpose H.toBlocks₂₂ = H := by
@@ -100,5 +97,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_224546.main := by
     refine ⟨H.toBlocks₁₁, H.toBlocks₁₂, H.toBlocks₂₂, ?_, (hblocks _ _ _).mp ?_⟩
     · rwa [hH]
     · rwa [hH]
-  · rintro ⟨P, R, Q, hp, h⟩
-    exact ⟨fromBlocks P R R.transpose Q, hp, (hblocks P R Q).mpr h⟩
+  · grind
