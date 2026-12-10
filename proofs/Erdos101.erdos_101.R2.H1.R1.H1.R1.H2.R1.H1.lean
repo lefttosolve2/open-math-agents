@@ -56,109 +56,55 @@ theorem h1 :
     hΦT.trans ((hT₁_max T (Finset.mem_powerset_self T)).trans hΦ_le_card)
   refine ⟨T₁, hT₁_sub, hT₁_card, ?_⟩
   intro e he
+  have tri : ∀ (p : S × S × S → S) (A : Finset (S × S × S) → Finset S),
+      (A = A0 ∨ A = A1 ∨ A = A2) → (∀ U, A U = U.image p) →
+      ∀ e ∈ T₁, ((T₁.filter (fun f => p f = p e)).card : ℝ) < (ρ / 6) * (S.card : ℝ) → False := by
+    intro p A hAeq hA e he hlt
+    let T₂ := T₁.filter (fun f => p f ≠ p e)
+    have hT₂_sub : T₂ ⊆ T₁ := Finset.filter_subset _ T₁
+    have hT₂_mem : T₂ ∈ T.powerset := Finset.mem_powerset.mpr (hT₂_sub.trans hT₁_sub)
+    have hcard_split : T₂.card + (T₁.filter (fun f => p f = p e)).card = T₁.card := by
+      have hsd : T₂ = T₁ \ (T₁.filter (fun f => p f = p e)) := by
+        ext f; simp only [T₂, Finset.mem_filter, Finset.mem_sdiff]; tauto
+      rw [hsd]
+      exact Finset.card_sdiff_add_card_eq_card (Finset.filter_subset _ T₁)
+    have hA_sub : A T₂ ⊆ (A T₁).erase (p e) := by
+      intro x hx
+      simp only [hA] at hx
+      obtain ⟨f, hf, rfl⟩ := Finset.mem_image.mp hx
+      obtain ⟨hf1, hfne⟩ := Finset.mem_filter.mp hf
+      exact Finset.mem_erase.mpr ⟨hfne, by simpa only [hA] using Finset.mem_image_of_mem p hf1⟩
+    have heA : p e ∈ A T₁ := by simpa only [hA] using Finset.mem_image_of_mem p he
+    have hA_lt : (A T₂).card + 1 ≤ (A T₁).card := by
+      have h1 := Finset.card_le_card hA_sub
+      have h2 := Finset.card_erase_add_one heA
+      omega
+    have h0 : (A0 T₂).card ≤ (A0 T₁).card := Finset.card_le_card (Finset.image_subset_image hT₂_sub)
+    have h1 : (A1 T₂).card ≤ (A1 T₁).card := Finset.card_le_card (Finset.image_subset_image hT₂_sub)
+    have h2 : (A2 T₂).card ≤ (A2 T₁).card := Finset.card_le_card (Finset.image_subset_image hT₂_sub)
+    have hsum_cast : ((A0 T₂).card : ℝ) + ((A1 T₂).card : ℝ) + ((A2 T₂).card : ℝ) + 1 ≤
+        ((A0 T₁).card : ℝ) + ((A1 T₁).card : ℝ) + ((A2 T₁).card : ℝ) := by
+      have h : (A0 T₂).card + (A1 T₂).card + (A2 T₂).card + 1 ≤
+          (A0 T₁).card + (A1 T₁).card + (A2 T₁).card := by
+        rcases hAeq with h | h | h <;> rw [h] at hA_lt <;> omega
+      exact_mod_cast h
+    have hcard_cast : (T₂.card : ℝ) + ((T₁.filter (fun f => p f = p e)).card : ℝ) = (T₁.card : ℝ) := by
+      exact_mod_cast hcard_split
+    have hfac_nn : 0 ≤ (ρ / 6) * (S.card : ℝ) := by positivity
+    have hmul := mul_le_mul_of_nonneg_left hsum_cast hfac_nn
+    have hmax := hT₁_max T₂ hT₂_mem
+    dsimp only [Φ] at hmax
+    linarith
   refine ⟨?_, ?_, ?_⟩
   · by_contra hlt
     push Not at hlt
-    let T₂ := T₁.filter (fun f => f.1 ≠ e.1)
-    have hT₂_sub : T₂ ⊆ T₁ := Finset.filter_subset _ T₁
-    have hT₂_mem : T₂ ∈ T.powerset := Finset.mem_powerset.mpr (hT₂_sub.trans hT₁_sub)
-    have hcard_split : T₂.card + (T₁.filter (fun f => f.1 = e.1)).card = T₁.card := by
-      have hsd : T₂ = T₁ \ (T₁.filter (fun f => f.1 = e.1)) := by
-        ext f; simp only [T₂, Finset.mem_filter, Finset.mem_sdiff]; tauto
-      rw [hsd]
-      exact Finset.card_sdiff_add_card_eq_card (Finset.filter_subset _ T₁)
-    have hA0_sub : A0 T₂ ⊆ (A0 T₁).erase e.1 := by
-      intro x hx
-      obtain ⟨f, hf, rfl⟩ := Finset.mem_image.mp hx
-      obtain ⟨hf1, hfne⟩ := Finset.mem_filter.mp hf
-      exact Finset.mem_erase.mpr ⟨hfne, Finset.mem_image_of_mem _ hf1⟩
-    have heA0 : e.1 ∈ A0 T₁ := Finset.mem_image_of_mem _ he
-    have hA0_lt : (A0 T₂).card + 1 ≤ (A0 T₁).card := by
-      have h1 := Finset.card_le_card hA0_sub
-      have h2 := Finset.card_erase_add_one heA0
-      omega
-    have hA1_le : (A1 T₂).card ≤ (A1 T₁).card := Finset.card_le_card (Finset.image_subset_image hT₂_sub)
-    have hA2_le : (A2 T₂).card ≤ (A2 T₁).card := Finset.card_le_card (Finset.image_subset_image hT₂_sub)
-    have hsum_cast : ((A0 T₂).card : ℝ) + ((A1 T₂).card : ℝ) + ((A2 T₂).card : ℝ) + 1 ≤
-        ((A0 T₁).card : ℝ) + ((A1 T₁).card : ℝ) + ((A2 T₁).card : ℝ) := by
-      have : (A0 T₂).card + (A1 T₂).card + (A2 T₂).card + 1 ≤
-          (A0 T₁).card + (A1 T₁).card + (A2 T₁).card := by omega
-      exact_mod_cast this
-    have hcard_cast : (T₂.card : ℝ) + ((T₁.filter (fun f => f.1 = e.1)).card : ℝ) = (T₁.card : ℝ) := by
-      exact_mod_cast hcard_split
-    have hfac_nn : 0 ≤ (ρ / 6) * (S.card : ℝ) := by positivity
-    have hmul := mul_le_mul_of_nonneg_left hsum_cast hfac_nn
-    have hmax := hT₁_max T₂ hT₂_mem
-    dsimp only [Φ] at hmax
-    linarith
+    exact tri (fun f => f.1) A0 (Or.inl rfl) (fun _ => rfl) e he hlt
   · by_contra hlt
     push Not at hlt
-    let T₂ := T₁.filter (fun f => f.2.1 ≠ e.2.1)
-    have hT₂_sub : T₂ ⊆ T₁ := Finset.filter_subset _ T₁
-    have hT₂_mem : T₂ ∈ T.powerset := Finset.mem_powerset.mpr (hT₂_sub.trans hT₁_sub)
-    have hcard_split : T₂.card + (T₁.filter (fun f => f.2.1 = e.2.1)).card = T₁.card := by
-      have hsd : T₂ = T₁ \ (T₁.filter (fun f => f.2.1 = e.2.1)) := by
-        ext f; simp only [T₂, Finset.mem_filter, Finset.mem_sdiff]; tauto
-      rw [hsd]
-      exact Finset.card_sdiff_add_card_eq_card (Finset.filter_subset _ T₁)
-    have hA1_sub : A1 T₂ ⊆ (A1 T₁).erase e.2.1 := by
-      intro x hx
-      obtain ⟨f, hf, rfl⟩ := Finset.mem_image.mp hx
-      obtain ⟨hf1, hfne⟩ := Finset.mem_filter.mp hf
-      exact Finset.mem_erase.mpr ⟨hfne, Finset.mem_image_of_mem _ hf1⟩
-    have heA1 : e.2.1 ∈ A1 T₁ := Finset.mem_image_of_mem _ he
-    have hA1_lt : (A1 T₂).card + 1 ≤ (A1 T₁).card := by
-      have h1 := Finset.card_le_card hA1_sub
-      have h2 := Finset.card_erase_add_one heA1
-      omega
-    have hA0_le : (A0 T₂).card ≤ (A0 T₁).card := Finset.card_le_card (Finset.image_subset_image hT₂_sub)
-    have hA2_le : (A2 T₂).card ≤ (A2 T₁).card := Finset.card_le_card (Finset.image_subset_image hT₂_sub)
-    have hsum_cast : ((A0 T₂).card : ℝ) + ((A1 T₂).card : ℝ) + ((A2 T₂).card : ℝ) + 1 ≤
-        ((A0 T₁).card : ℝ) + ((A1 T₁).card : ℝ) + ((A2 T₁).card : ℝ) := by
-      have : (A0 T₂).card + (A1 T₂).card + (A2 T₂).card + 1 ≤
-          (A0 T₁).card + (A1 T₁).card + (A2 T₁).card := by omega
-      exact_mod_cast this
-    have hcard_cast : (T₂.card : ℝ) + ((T₁.filter (fun f => f.2.1 = e.2.1)).card : ℝ) = (T₁.card : ℝ) := by
-      exact_mod_cast hcard_split
-    have hfac_nn : 0 ≤ (ρ / 6) * (S.card : ℝ) := by positivity
-    have hmul := mul_le_mul_of_nonneg_left hsum_cast hfac_nn
-    have hmax := hT₁_max T₂ hT₂_mem
-    dsimp only [Φ] at hmax
-    linarith
+    exact tri (fun f => f.2.1) A1 (Or.inr (Or.inl rfl)) (fun _ => rfl) e he hlt
   · by_contra hlt
     push Not at hlt
-    let T₂ := T₁.filter (fun f => f.2.2 ≠ e.2.2)
-    have hT₂_sub : T₂ ⊆ T₁ := Finset.filter_subset _ T₁
-    have hT₂_mem : T₂ ∈ T.powerset := Finset.mem_powerset.mpr (hT₂_sub.trans hT₁_sub)
-    have hcard_split : T₂.card + (T₁.filter (fun f => f.2.2 = e.2.2)).card = T₁.card := by
-      have hsd : T₂ = T₁ \ (T₁.filter (fun f => f.2.2 = e.2.2)) := by
-        ext f; simp only [T₂, Finset.mem_filter, Finset.mem_sdiff]; tauto
-      rw [hsd]
-      exact Finset.card_sdiff_add_card_eq_card (Finset.filter_subset _ T₁)
-    have hA2_sub : A2 T₂ ⊆ (A2 T₁).erase e.2.2 := by
-      intro x hx
-      obtain ⟨f, hf, rfl⟩ := Finset.mem_image.mp hx
-      obtain ⟨hf1, hfne⟩ := Finset.mem_filter.mp hf
-      exact Finset.mem_erase.mpr ⟨hfne, Finset.mem_image_of_mem _ hf1⟩
-    have heA2 : e.2.2 ∈ A2 T₁ := Finset.mem_image_of_mem _ he
-    have hA2_lt : (A2 T₂).card + 1 ≤ (A2 T₁).card := by
-      have h1 := Finset.card_le_card hA2_sub
-      have h2 := Finset.card_erase_add_one heA2
-      omega
-    have hA0_le : (A0 T₂).card ≤ (A0 T₁).card := Finset.card_le_card (Finset.image_subset_image hT₂_sub)
-    have hA1_le : (A1 T₂).card ≤ (A1 T₁).card := Finset.card_le_card (Finset.image_subset_image hT₂_sub)
-    have hsum_cast : ((A0 T₂).card : ℝ) + ((A1 T₂).card : ℝ) + ((A2 T₂).card : ℝ) + 1 ≤
-        ((A0 T₁).card : ℝ) + ((A1 T₁).card : ℝ) + ((A2 T₁).card : ℝ) := by
-      have : (A0 T₂).card + (A1 T₂).card + (A2 T₂).card + 1 ≤
-          (A0 T₁).card + (A1 T₁).card + (A2 T₁).card := by omega
-      exact_mod_cast this
-    have hcard_cast : (T₂.card : ℝ) + ((T₁.filter (fun f => f.2.2 = e.2.2)).card : ℝ) = (T₁.card : ℝ) := by
-      exact_mod_cast hcard_split
-    have hfac_nn : 0 ≤ (ρ / 6) * (S.card : ℝ) := by positivity
-    have hmul := mul_le_mul_of_nonneg_left hsum_cast hfac_nn
-    have hmax := hT₁_max T₂ hT₂_mem
-    dsimp only [Φ] at hmax
-    linarith
+    exact tri (fun f => f.2.2) A2 (Or.inr (Or.inr rfl)) (fun _ => rfl) e he hlt
 
 end Scratch40265H2R1H1
 

@@ -14,24 +14,17 @@ theorem OMA.solution : type_of% @OMA.S_mo_278530.main := by
     intro x
     have := hN N le_rfl x
     rw [dist_eq_norm] at this
-    calc ‖f x‖ ≤ ‖s N x‖ + ‖f x - s N x‖ := by
-          have := norm_sub_norm_le (f x) (s N x); linarith
-      _ ≤ ‖s N x‖ + 1 := by linarith
+    linarith [norm_sub_norm_le (f x) (s N x)]
   have hfi : Integrable f μ := by
     refine Integrable.mono' ((hint N).norm.add (integrable_const 1)) hsm.aestronglyMeasurable ?_
     exact Eventually.of_forall hfb
   refine ⟨hfi, ?_⟩
-  have heq : (fun n => (s n).integral μ) = fun n => ∫ x, s n x ∂μ := by
-    funext n; exact ((s n).integral_eq_integral (hint n))
-  rw [heq]
+  rw [funext fun n => (s n).integral_eq_integral (hint n)]
   refine tendsto_integral_filter_of_dominated_convergence (fun x => ‖s N x‖ + 2)
     (Eventually.of_forall fun n => (s n).stronglyMeasurable.aestronglyMeasurable) ?_
     ((hint N).norm.add (integrable_const 2)) (Eventually.of_forall fun x => hu.tendsto_at x)
   filter_upwards [eventually_ge_atTop N] with n hn
   refine Eventually.of_forall fun x => ?_
   have h1 := hN n hn x
-  rw [dist_eq_norm] at h1
-  have h2 := hfb x
-  have h3 := norm_sub_norm_le (s n x) (f x)
-  rw [norm_sub_rev] at h3
-  linarith
+  rw [dist_eq_norm, norm_sub_rev] at h1
+  linarith [norm_sub_norm_le (s n x) (f x), hfb x]
