@@ -10,8 +10,6 @@ import Mathlib
 -- u(j+2) = -1860498 u(j+1) - u(j); a(j+1) is a quadratic in u(j), and the recurrence becomes a
 -- polynomial identity in u(j), u(j+1).
 
-namespace OMA.P_oeis_a200216
-
 open OMA.S_oeis_a200216
 
 theorem E_rec (k : ℕ) : (pw (k + 2)).1 = 1364 * (pw (k + 1)).1 + (pw k).1 := by
@@ -42,9 +40,7 @@ theorem a_eq (j : ℕ) :
   unfold a t u
   rw [show 2 * (j + 1) - 1 = 2 * j + 1 by omega]
 
-theorem main' : ∀ n : ℕ, 6 ≤ n →
-    a n = 3461450947505 * a (n - 1) + 6440022564931157490 * a (n - 2)
-      - 6440022564931157490 * a (n - 3) - 3461450947505 * a (n - 4) + a (n - 5) := by
+theorem OMA.solution : type_of% @OMA.S_oeis_a200216.main := by
   intro n hn
   obtain ⟨j, rfl⟩ : ∃ j, n = j + 6 := ⟨n - 6, by omega⟩
   rw [show j + 6 - 1 = j + 4 + 1 by omega, show j + 6 - 2 = j + 3 + 1 by omega,
@@ -57,7 +53,3 @@ theorem main' : ∀ n : ℕ, 6 ≤ n →
   have h5 : u (j + 5) = -1860498 * u (j + 4) - u (j + 3) := u_rec (j + 3)
   rw [h5, h4, h3, h2]
   ring
-
-end OMA.P_oeis_a200216
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a200216.main := OMA.P_oeis_a200216.main'
