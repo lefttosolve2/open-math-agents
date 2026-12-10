@@ -11,11 +11,8 @@ lemma key_int (a b lam C : ℝ) (hab : a ≤ b) :
   rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hab]
   have hpt : ∀ y : ℝ, Real.exp (-y) * (1 + lam * C * Real.exp y) = Real.exp (-y) + lam * C := by
     intro y
-    have h1 : Real.exp (-y) * Real.exp y = 1 := by
-      rw [← Real.exp_add]; simp
-    calc Real.exp (-y) * (1 + lam * C * Real.exp y)
-        = Real.exp (-y) + lam * C * (Real.exp (-y) * Real.exp y) := by ring
-      _ = Real.exp (-y) + lam * C := by rw [h1]; ring
+    rw [mul_add, mul_one, mul_left_comm (Real.exp (-y)), ← Real.exp_add]
+    simp
   simp_rw [hpt]
   rw [intervalIntegral.integral_add]
   · rw [intervalIntegral.integral_comp_neg (fun y => Real.exp y), integral_exp]
@@ -31,16 +28,12 @@ lemma pull (x : ℝ) (f : ℝ → ℝ) (a b : ℝ) :
   funext y
   rw [sub_eq_add_neg, Real.exp_add]; ring
 
-lemma E_pos (a b : ℝ) (hab : a < b) : 0 < Real.exp (-a) - Real.exp (-b) := by
-  have : Real.exp (-b) < Real.exp (-a) := Real.exp_lt_exp.mpr (by linarith)
-  linarith
-
 end OMA.S_mo_328722
 
 open MeasureTheory Set OMA.S_mo_328722 in
 theorem OMA.solution : type_of% @OMA.S_mo_328722.main := by
   intro a b lam p hab hp
-  have hba : 0 < b - a := by linarith
+  have hba : 0 < b - a := sub_pos.mpr hab
   constructor
   · rintro ⟨f, -, hf⟩ hlam
     set C := ∫ y in Ioo a b, Real.exp (-y) * f y with hC
@@ -55,11 +48,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_328722.main := by
       rw [hy]
     rw [key_int a b lam C hab.le] at hCeq
     have hl : lam * (b - a) = 1 := by rw [hlam]; field_simp
-    have := E_pos a b hab
-    have h2 : lam * C * (b - a) = C := by
-      calc lam * C * (b - a) = (lam * (b - a)) * C := by ring
-        _ = C := by rw [hl]; ring
-    linarith
+    have := Real.exp_lt_exp.mpr (neg_lt_neg hab)
+    nlinarith [congrArg (· * C) hl]
   · intro hlam
     have hne : 1 - lam * (b - a) ≠ 0 := by
       intro h0
@@ -75,15 +65,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_328722.main := by
       · exact (continuous_const.add (continuous_const.mul Real.continuous_exp)).aestronglyMeasurable
       · refine ae_restrict_of_forall_mem measurableSet_Ioo ?_
         intro x hx
-        have hxb : Real.exp x ≤ Real.exp b := Real.exp_le_exp.mpr hx.2.le
-        have hpos : 0 < Real.exp x := Real.exp_pos x
         rw [Real.norm_eq_abs]
         calc |1 + lam * C * Real.exp x| ≤ |1| + |lam * C * Real.exp x| := abs_add_le _ _
-          _ = 1 + |lam * C| * Real.exp x := by
-              rw [abs_one, abs_mul, abs_of_pos hpos]
-          _ ≤ 1 + |lam * C| * Real.exp b := by
-              have := abs_nonneg (lam * C)
-              nlinarith
+          _ ≤ _ := by
+            rw [abs_one, abs_mul, abs_of_pos (Real.exp_pos x)]
+            gcongr <;> exact hx.2.le
     · refine Filter.Eventually.of_forall ?_
       intro x
       simp only
