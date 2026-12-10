@@ -62,24 +62,18 @@ private lemma classic_iff_dist {A : Type} [Fintype A] [DecidableEq A] {k n : ℕ
       · simp [hi]
       · simp only [hi, ↓reduceIte, not_false_eq_true, and_true, D, errorSet,
           Finset.mem_filter, Finset.mem_univ, true_and, ne_comm]
-    have hc₁_le : (errorSet (enc c₁) b).card ≤ t := by
-      rw [hE₁, hD₁_card]
-      exact Nat.min_le_left t D.card
-    have hc₂_le : (errorSet (enc c₂) b).card ≤ t := by
-      rw [hE₂, Finset.card_sdiff, Finset.inter_eq_left.mpr hD₁_sub, hD₁_card]
-      omega
+    have hc₁_le : (errorSet (enc c₁) b).card ≤ t := by grind
+    have hc₂_le : (errorSet (enc c₂) b).card ≤ t := by grind
     have h1 := hdec c₁ b hc₁_le
     have h2 := hdec c₂ b hc₂_le
-    exact hne_c (h1.symm.trans h2)
+    grind
   · intro hdist
     classical
     let dec : (Fin n → A) → (Fin k → A) := fun b =>
       if h : ∃ c, (errorSet (enc c) b).card ≤ t then h.choose else fun _ => Classical.choice hne
     refine ⟨dec, fun c b hcb => ?_⟩
     have hex : ∃ c', (errorSet (enc c') b).card ≤ t := ⟨c, hcb⟩
-    have hch : (errorSet (enc (dec b)) b).card ≤ t := by
-      simp only [dec, dif_pos hex]
-      exact hex.choose_spec
+    have hch : (errorSet (enc (dec b)) b).card ≤ t := by grind
     by_contra hne_dec
     have h1 := hdist (dec b) c hne_dec
     have h2 := hammingDist_triangle (enc (dec b)) b (enc c)
@@ -103,7 +97,7 @@ private lemma erasure_iff_dist {A : Type} [Fintype A] [DecidableEq A] {k n : ℕ
       omega
     have h1 := hdec c₁ (enc c₁) S (by simp [errorSet_self]) hS
     have h2 := hdec c₂ (enc c₁) S (by rw [errorSet_symm]) hS
-    exact hne_c (h1.symm.trans h2)
+    grind
   · intro hdist
     classical
     let dec : (Fin n → A) → Finset (Fin n) → (Fin k → A) := fun b S =>
@@ -111,15 +105,13 @@ private lemma erasure_iff_dist {A : Type} [Fintype A] [DecidableEq A] {k n : ℕ
       else fun _ => Classical.choice hne
     refine ⟨dec, fun c b S hsub hcard => ?_⟩
     have hex : ∃ c', errorSet (enc c') b ⊆ S ∧ S.card ≤ t := ⟨c, hsub, hcard⟩
-    have hch : errorSet (enc (dec b S)) b ⊆ S := by
-      simp only [dec, dif_pos hex]
-      exact hex.choose_spec.1
+    have hch : errorSet (enc (dec b S)) b ⊆ S := by grind
     by_contra hne_dec
     have h1 := hdist (dec b S) c hne_dec
     have hsub' : errorSet (enc (dec b S)) (enc c) ⊆ S := by
       refine (errorSet_triangle (enc (dec b S)) b (enc c)).trans ?_
       rw [errorSet_symm b (enc c)]
-      exact Finset.union_subset hch hsub
+      grind
     have hle : OMA.S_mo_172159.hammingDist (enc (dec b S)) (enc c) ≤ S.card :=
       Finset.card_le_card hsub'
     omega
@@ -162,15 +154,13 @@ private lemma known_iff_dist_of_three_le {A : Type} [Fintype A] [DecidableEq A] 
       ext i
       simp only [errorSet, Finset.mem_filter, Finset.mem_univ, true_and, b]
       by_cases hi : i ∈ E
-      · simp only [hi, ↓reduceIte, iff_true]
-        exact (hex_other i).choose_spec.1.symm
+      · grind
       · simp [hi]
     have hE₂ : errorSet (enc c₂) b = E := by
       ext i
       simp only [errorSet, Finset.mem_filter, Finset.mem_univ, true_and, b]
       by_cases hi : i ∈ E
-      · simp only [hi, ↓reduceIte, iff_true]
-        exact (hex_other i).choose_spec.2.symm
+      · grind
       · simp only [hi, ↓reduceIte, iff_false, not_not]
         have heq : enc c₁ i = enc c₂ i := by
           by_contra hne
@@ -180,7 +170,7 @@ private lemma known_iff_dist_of_three_le {A : Type} [Fintype A] [DecidableEq A] 
     have h2 := hdec c₂ b (by rw [hE₂]; exact hE)
     rw [hE₁] at h1
     rw [hE₂] at h2
-    exact hne_c (h1.symm.trans h2)
+    grind
   · intro hdist
     exact erasure_imp_known t enc ((erasure_iff_dist t enc (by omega)).mpr hdist)
 
@@ -201,16 +191,13 @@ private lemma known_iff_injective_of_card_two {A : Type} [Fintype A] [DecidableE
     classical
     have hex_unique : ∀ x : A, ∃ y : A, y ≠ x ∧ ∀ z : A, z ≠ x → z = y := by
       intro x
-      have hcard : (Finset.univ.erase x : Finset A).card = 1 := by
-        rw [Finset.card_erase_of_mem (Finset.mem_univ x), Finset.card_univ, hA]
+      have hcard : (Finset.univ.erase x : Finset A).card = 1 := by grind
       obtain ⟨y, hy⟩ := Finset.card_eq_one.mp hcard
-      have hy_mem : y ∈ Finset.univ.erase x := by
-        rw [hy]
-        exact Finset.mem_singleton_self y
+      have hy_mem : y ∈ Finset.univ.erase x := by grind
       refine ⟨y, (Finset.mem_erase.mp hy_mem).1, fun z hz => ?_⟩
       have hz_mem : z ∈ Finset.univ.erase x := Finset.mem_erase.mpr ⟨hz, Finset.mem_univ z⟩
       rw [hy] at hz_mem
-      exact Finset.mem_singleton.mp hz_mem
+      grind
     let flip : A → A := fun x => (hex_unique x).choose
     let recWord : (Fin n → A) → Finset (Fin n) → (Fin n → A) := fun b E i =>
       if i ∈ E then flip (b i) else b i
@@ -221,15 +208,12 @@ private lemma known_iff_injective_of_card_two {A : Type} [Fintype A] [DecidableE
       by_cases hi : enc c i ≠ b i
       · rw [if_pos hi]
         exact ((hex_unique (b i)).choose_spec.2 (enc c i) hi).symm
-      · rw [if_neg hi]
-        exact (not_not.mp hi).symm
+      · grind
     let dec : (Fin n → A) → Finset (Fin n) → (Fin k → A) := fun b E =>
       if h : ∃ c, enc c = recWord b E then h.choose else fun _ => Classical.choice hne
     refine ⟨dec, fun c b _ => ?_⟩
     have hex : ∃ c', enc c' = recWord b (errorSet (enc c) b) := ⟨c, (hrec c b).symm⟩
-    have hch : enc (dec b (errorSet (enc c) b)) = recWord b (errorSet (enc c) b) := by
-      simp only [dec, dif_pos hex]
-      exact hex.choose_spec
+    have hch : enc (dec b (errorSet (enc c) b)) = recWord b (errorSet (enc c) b) := by grind
     rw [hrec c b] at hch
     exact hinj hch
 
@@ -241,10 +225,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_172159.main := by
   · have hC := OMA.P_mo_172159.classic_iff_dist t enc hA2
     have hE := OMA.P_mo_172159.erasure_iff_dist t enc hA2
     have hE2 := OMA.P_mo_172159.erasure_iff_dist (2 * t) enc hA2
-    exact ⟨hC, hE, hC.trans hE2.symm⟩
+    grind
   · have hA2 : 2 ≤ Fintype.card A := by omega
     have hK := OMA.P_mo_172159.known_iff_dist_of_three_le t enc hA3
     have hK2 := OMA.P_mo_172159.known_iff_dist_of_three_le (2 * t) enc hA3
     have hC := OMA.P_mo_172159.classic_iff_dist t enc hA2
-    exact ⟨hK, hC.trans hK2.symm⟩
+    grind
   · exact OMA.P_mo_172159.known_iff_injective_of_card_two t enc hA2eq
