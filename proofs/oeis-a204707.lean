@@ -1,13 +1,7 @@
 import OMAStatements.S_oeis_a204707
 import Mathlib.Tactic
 
-/-!
-For common permanent 1, the row `101` can precede all four rows with middle bit
-one. Each of those rows can precede `101` and one other middle-bit-one row.
-This gives two scalar counts. The common permanent 2 contributes one array.
 
-Original proof by @Volkopat.
--/
 namespace OMA.P_oeis_a204707
 
 open OMA.S_oeis_a204707
@@ -16,34 +10,34 @@ open scoped BigOperators
 private def adj (r1 r2 : Bool × Bool × Bool) : Bool :=
   decide (blockPerm r1.1 r1.2.1 r2.1 r2.2.1 = 1 ∧ blockPerm r1.2.1 r1.2.2 r2.2.1 r2.2.2 = 1)
 
-private def stepVec (v : Bool × Bool × Bool → ℤ) (r2 : Bool × Bool × Bool) : ℤ :=
+private def qe (v : Bool × Bool × Bool → ℤ) (r2 : Bool × Bool × Bool) : ℤ :=
   ∑ r1 : Bool × Bool × Bool, if adj r1 r2 then v r1 else 0
 
-private def isValid1 (n : ℕ) (A : Fin (n + 1) × Fin 3 → Bool) : Prop :=
+private def q8 (n : ℕ) (A : Fin (n + 1) × Fin 3 → Bool) : Prop :=
   ∀ (i : Fin n) (j : Fin 2),
     blockPerm (A (⟨i.1, by omega⟩, ⟨j.1, by omega⟩))
       (A (⟨i.1, by omega⟩, ⟨j.1 + 1, by omega⟩))
       (A (⟨i.1 + 1, by omega⟩, ⟨j.1, by omega⟩))
       (A (⟨i.1 + 1, by omega⟩, ⟨j.1 + 1, by omega⟩)) = 1
 
-private instance (n : ℕ) (A : Fin (n + 1) × Fin 3 → Bool) : Decidable (isValid1 n A) := by
-  unfold isValid1; infer_instance
+private instance (n : ℕ) (A : Fin (n + 1) × Fin 3 → Bool) : Decidable (q8 n A) := by
+  unfold q8; infer_instance
 
-private def perm1Count (n : ℕ) : ℕ :=
-  (Finset.univ.filter (fun A : Fin (n + 1) × Fin 3 → Bool => isValid1 n A)).card
+private def q1 (n : ℕ) : ℕ :=
+  (Finset.univ.filter (fun A : Fin (n + 1) × Fin 3 → Bool => q8 n A)).card
 
-private lemma blockPerm_le_two (a b c d : Bool) : blockPerm a b c d ≤ 2 := by
+private lemma qd (a b c d : Bool) : blockPerm a b c d ≤ 2 := by
   cases a <;> cases b <;> cases c <;> cases d <;> decide
 
-private lemma blockPerm_eq_two_iff (a b c d : Bool) :
+private lemma q3 (a b c d : Bool) :
     blockPerm a b c d = 2 ↔ a = true ∧ b = true ∧ c = true ∧ d = true := by
   cases a <;> cases b <;> cases c <;> cases d <;> decide
 
 open scoped Classical in
-private lemma A204707_eq_one_add_perm1Count (n : ℕ) (hn : 1 ≤ n) :
-    A204707 n = 1 + perm1Count n := by
-  unfold A204707 perm1Count
-  set S1 := Finset.univ.filter (fun A : Fin (n + 1) × Fin 3 → Bool => isValid1 n A)
+private lemma q0 (n : ℕ) (hn : 1 ≤ n) :
+    A204707 n = 1 + q1 n := by
+  unfold A204707 q1
+  set S1 := Finset.univ.filter (fun A : Fin (n + 1) × Fin 3 → Bool => q8 n A)
   set allTrue : Fin (n + 1) × Fin 3 → Bool := fun _ => true
   have hS_eq :
       (Finset.univ.filter (fun A : Fin (n + 1) × Fin 3 → Bool =>
@@ -55,12 +49,12 @@ private lemma A204707_eq_one_add_perm1Count (n : ℕ) (hn : 1 ≤ n) :
               (A (⟨i.1 + 1, by omega⟩, ⟨j.1 + 1, by omega⟩)) = p)) = insert allTrue S1 := by
     ext A
     rw [Finset.mem_filter, Finset.mem_insert, Finset.mem_filter]
-    simp only [Finset.mem_univ, true_and, isValid1]
+    simp only [Finset.mem_univ, true_and, q8]
     constructor
     · rintro ⟨p, hp0, hA⟩
       have hle : p ≤ 2 := by
         have h0 := hA ⟨0, by omega⟩ ⟨0, by omega⟩
-        rw [← h0]; exact blockPerm_le_two _ _ _ _
+        rw [← h0]; exact qd _ _ _ _
       have hp12 : p = 1 ∨ p = 2 := by omega
       rcases hp12 with rfl | rfl
       · exact Or.inr hA
@@ -68,22 +62,22 @@ private lemma A204707_eq_one_add_perm1Count (n : ℕ) (hn : 1 ≤ n) :
         funext ⟨x, y⟩
         by_cases hx : x.1 < n
         · by_cases hy : y.1 < 2
-          · have h := (blockPerm_eq_two_iff _ _ _ _).mp (hA ⟨x.1, hx⟩ ⟨y.1, hy⟩)
+          · have h := (q3 _ _ _ _).mp (hA ⟨x.1, hx⟩ ⟨y.1, hy⟩)
             exact h.1
           · have hy2 : y = ⟨2, by omega⟩ := Fin.ext (by have := y.isLt; dsimp; omega)
             rw [hy2]
-            have h := (blockPerm_eq_two_iff _ _ _ _).mp (hA ⟨x.1, hx⟩ ⟨1, by omega⟩)
+            have h := (q3 _ _ _ _).mp (hA ⟨x.1, hx⟩ ⟨1, by omega⟩)
             exact h.2.1
         · have hx1 : x = ⟨n, by omega⟩ := Fin.ext (by have := x.isLt; dsimp; omega)
           rw [hx1]
           by_cases hy : y.1 < 2
-          · have h := (blockPerm_eq_two_iff _ _ _ _).mp (hA ⟨n - 1, by omega⟩ ⟨y.1, hy⟩)
+          · have h := (q3 _ _ _ _).mp (hA ⟨n - 1, by omega⟩ ⟨y.1, hy⟩)
             have hidx : (⟨n - 1 + 1, by omega⟩ : Fin (n + 1)) = ⟨n, by omega⟩ :=
               Fin.ext (by dsimp; omega)
             simpa [hidx] using h.2.2.1
           · have hy2 : y = ⟨2, by omega⟩ := Fin.ext (by have := y.isLt; dsimp; omega)
             rw [hy2]
-            have h := (blockPerm_eq_two_iff _ _ _ _).mp (hA ⟨n - 1, by omega⟩ ⟨1, by omega⟩)
+            have h := (q3 _ _ _ _).mp (hA ⟨n - 1, by omega⟩ ⟨1, by omega⟩)
             have hidx : (⟨n - 1 + 1, by omega⟩ : Fin (n + 1)) = ⟨n, by omega⟩ :=
               Fin.ext (by dsimp; omega)
             simpa [hidx] using h.2.2.2
@@ -101,7 +95,7 @@ private lemma A204707_eq_one_add_perm1Count (n : ℕ) (hn : 1 ≤ n) :
 
 private abbrev Row := Bool × Bool × Bool
 
-private def rowEquiv : (Fin 3 → Bool) ≃ Row where
+private def ql : (Fin 3 → Bool) ≃ Row where
   toFun f := (f 0, f 1, f 2)
   invFun r j := ![r.1, r.2.1, r.2.2] j
   left_inv f := by funext j; fin_cases j <;> rfl
@@ -110,110 +104,106 @@ private def rowEquiv : (Fin 3 → Bool) ≃ Row where
 private abbrev Walk {n : ℕ} (x : Fin (n + 1) → Row) : Prop :=
   ∀ i : Fin n, adj (x i.castSucc) (x i.succ) = true
 
-private lemma walk_cons (n : ℕ) (r : Row) (y : Fin (n + 1) → Row) :
+private lemma qj (n : ℕ) (r : Row) (y : Fin (n + 1) → Row) :
     Walk (Fin.cons r y) ↔ adj r (y 0) = true ∧ Walk y := by
   simp only [Walk, Fin.forall_fin_succ, Fin.castSucc_zero, Fin.cons_zero,
     ← Fin.succ_castSucc, Fin.cons_succ]
 
--- The first row is prescribed, so only the remaining rows are summed over.
-private def rowCount (n : ℕ) (r : Row) : ℤ :=
+private def q5 (n : ℕ) (r : Row) : ℤ :=
   ∑ y : Fin n → Row, if Walk (Fin.cons r y) then 1 else 0
 
-private lemma perm1Count_eq_sum_rowCount (n : ℕ) :
-    (perm1Count n : ℤ) = ∑ r : Row, rowCount n r := by
-  simp only [perm1Count, Finset.card_filter, Nat.cast_sum, Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
-  let e := (Equiv.curry (Fin (n + 1)) (Fin 3) Bool).trans (Equiv.piCongrRight fun _ => rowEquiv)
+private lemma q7 (n : ℕ) :
+    (q1 n : ℤ) = ∑ r : Row, q5 n r := by
+  simp only [q1, Finset.card_filter, Nat.cast_sum, Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
+  let e := (Equiv.curry (Fin (n + 1)) (Fin 3) Bool).trans (Equiv.piCongrRight fun _ => ql)
   calc
-    (∑ x : Fin (n + 1) × Fin 3 → Bool, if isValid1 n x then (1 : ℤ) else 0) =
+    (∑ x : Fin (n + 1) × Fin 3 → Bool, if q8 n x then (1 : ℤ) else 0) =
         ∑ y : Fin (n + 1) → Row, if Walk y then 1 else 0 := by
       refine Fintype.sum_equiv e _ _ fun A => ite_cond_congr (propext ?_)
-      simp only [isValid1, Walk, Fin.forall_fin_two, adj, decide_eq_true_eq]
+      simp only [q8, Walk, Fin.forall_fin_two, adj, decide_eq_true_eq]
       rfl
     _ = _ := by
       rw [← (Fin.consEquiv (fun _ : Fin (n + 1) => Row)).sum_comp, Fintype.sum_prod_type]
       rfl
 
-private lemma rowCount_zero (r : Row) : rowCount 0 r = 1 := by
-  simp [rowCount, Walk]
+private lemma qf (r : Row) : q5 0 r = 1 := by
+  simp [q5, Walk]
 
-private lemma adj_swap : ∀ r t : Row, adj r t = adj t r := by decide
+private lemma qm : ∀ r t : Row, adj r t = adj t r := by decide
 
-private lemma rowCount_succ (n : ℕ) (r : Row) :
-    rowCount (n + 1) r = stepVec (rowCount n) r := by
-  unfold rowCount stepVec
+private lemma qa (n : ℕ) (r : Row) :
+    q5 (n + 1) r = qe (q5 n) r := by
+  unfold q5 qe
   rw [← (Fin.consEquiv (fun _ : Fin (n + 1) => Row)).sum_comp, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun t _ => ?_
   change (∑ y : Fin n → Row, if Walk (Fin.cons r (Fin.cons t y)) then 1 else 0) = _
-  simp only [walk_cons, Fin.cons_zero, adj_swap r t]
+  simp only [qj, Fin.cons_zero, qm r t]
   by_cases h : adj t r = true
   · simp only [h, true_and, ite_true]
   · simp only [h, Bool.false_eq_true, false_and, ite_false, Finset.sum_const_zero]
 
-/-- Active rows have middle bit one, or are the single row 101. -/
-private def classCount (u v : ℤ) (r : Bool × Bool × Bool) : ℤ :=
+private def q4 (u v : ℤ) (r : Bool × Bool × Bool) : ℤ :=
   if r.2.1 then v else if r.1 && r.2.2 then u else 0
 
-private lemma class_step (u v : ℤ) (r : Bool × Bool × Bool) :
-    stepVec (classCount u v) r = classCount (4 * v) (u + v) r := by
-  simp only [stepVec, Fintype.sum_prod_type, Fintype.sum_bool]
+private lemma qi (u v : ℤ) (r : Bool × Bool × Bool) :
+    qe (q4 u v) r = q4 (4 * v) (u + v) r := by
+  simp only [qe, Fintype.sum_prod_type, Fintype.sum_bool]
   rcases r with ⟨a, b, c⟩
   cases a <;> cases b <;> cases c <;>
-    simp [adj, blockPerm, classCount] <;> ring
+    simp [adj, blockPerm, q4] <;> ring
 
-private lemma class_sum (u v : ℤ) : (∑ r : Bool × Bool × Bool, classCount u v r) = u + 4 * v := by
+private lemma qk (u v : ℤ) : (∑ r : Bool × Bool × Bool, q4 u v r) = u + 4 * v := by
   simp only [Fintype.sum_prod_type, Fintype.sum_bool]
-  simp [classCount]
+  simp [q4]
   ring
 
-private def counts : ℕ → ℤ × ℤ
+private def qb : ℕ → ℤ × ℤ
   | 0 => (4, 2)
-  | m + 1 => let c := counts m; (4 * c.2, c.1 + c.2)
+  | m + 1 => let c := qb m; (4 * c.2, c.1 + c.2)
 
-private lemma rowCount_formula (m : ℕ) :
-    rowCount (m + 1) = classCount (counts m).1 (counts m).2 := by
+private lemma qc (m : ℕ) :
+    q5 (m + 1) = q4 (qb m).1 (qb m).2 := by
   induction m with
   | zero =>
     funext r
-    rw [rowCount_succ, funext rowCount_zero]
+    rw [qa, funext qf]
     revert r
     decide
   | succ m ih =>
     funext r
-    rw [rowCount_succ, ih, class_step]
+    rw [qa, ih, qi]
     rfl
 
-private lemma perm1Count_formula (m : ℕ) :
-    (perm1Count (m + 1) : ℤ) = (counts m).1 + 4 * (counts m).2 := by
-  rw [perm1Count_eq_sum_rowCount, rowCount_formula, class_sum]
+private lemma q2 (m : ℕ) :
+    (q1 (m + 1) : ℤ) = (qb m).1 + 4 * (qb m).2 := by
+  rw [q7, qc, qk]
 
-private lemma perm1Count_rec (m : ℕ) :
-    (perm1Count (m + 3) : ℤ) = perm1Count (m + 2) + 4 * perm1Count (m + 1) := by
-  rw [perm1Count_formula (m + 2), perm1Count_formula (m + 1), perm1Count_formula m]
-  simp only [counts]
+private lemma q6 (m : ℕ) :
+    (q1 (m + 3) : ℤ) = q1 (m + 2) + 4 * q1 (m + 1) := by
+  rw [q2 (m + 2), q2 (m + 1), q2 m]
+  simp only [qb]
   ring
 
-private lemma perm1Count_small : perm1Count 1 = 12 ∧ perm1Count 2 = 32 ∧ perm1Count 3 = 80 := by
-  have h1 := perm1Count_formula 0
-  have h2 := perm1Count_formula 1
-  have h3 := perm1Count_formula 2
-  norm_num [counts] at h1 h2 h3
+private lemma q9 : q1 1 = 12 ∧ q1 2 = 32 ∧ q1 3 = 80 := by
+  have h1 := q2 0
+  have h2 := q2 1
+  have h3 := q2 2
+  norm_num [qb] at h1 h2 h3
   exact ⟨by exact_mod_cast h1, by exact_mod_cast h2, by exact_mod_cast h3⟩
 
-
-private lemma A204707_small : A204707 1 = 13 ∧ A204707 2 = 33 ∧ A204707 3 = 81 := by
-  obtain ⟨h1, h2, h3⟩ := perm1Count_small
-  rw [A204707_eq_one_add_perm1Count 1 (by omega), A204707_eq_one_add_perm1Count 2 (by omega),
-    A204707_eq_one_add_perm1Count 3 (by omega), h1, h2, h3]
+private lemma qg : A204707 1 = 13 ∧ A204707 2 = 33 ∧ A204707 3 = 81 := by
+  obtain ⟨h1, h2, h3⟩ := q9
+  rw [q0 1 (by omega), q0 2 (by omega),
+    q0 3 (by omega), h1, h2, h3]
   exact ⟨rfl, rfl, rfl⟩
 
-private lemma A204707_rec (m : ℕ) :
+private lemma qh (m : ℕ) :
     (A204707 (m + 4) : ℤ) =
       2 * A204707 (m + 3) + 3 * A204707 (m + 2) - 4 * A204707 (m + 1) := by
-  have h (k : ℕ) : (A204707 (k + 1) : ℤ) = 1 + perm1Count (k + 1) := by
-    exact_mod_cast A204707_eq_one_add_perm1Count (k + 1) (by omega)
+  have h (k : ℕ) : (A204707 (k + 1) : ℤ) = 1 + q1 (k + 1) := by
+    exact_mod_cast q0 (k + 1) (by omega)
   rw [h (m + 3), h (m + 2), h (m + 1), h m]
-  linarith [perm1Count_rec m, perm1Count_rec (m + 1)]
-
+  linarith [q6 m, q6 (m + 1)]
 
 private lemma A204707_gf :
     (1 - PowerSeries.X) * (1 - PowerSeries.X - 4 * PowerSeries.X ^ 2) *
@@ -235,7 +225,7 @@ private lemma A204707_gf :
   ext n
   simp only [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul',
     PowerSeries.coeff_X_pow, PowerSeries.coeff_X]
-  obtain ⟨h1, h2, h3⟩ := A204707_small
+  obtain ⟨h1, h2, h3⟩ := qg
   by_cases hn3 : n ≤ 3
   · interval_cases n <;> simp [F, h1, h2, h3]
   · have whenTrue {p : Prop} [Decidable p] {x y : ℤ} (h : p) :
@@ -244,7 +234,7 @@ private lemma A204707_gf :
         (if p then x else y) = y := by simp [h]
     simp (disch := omega) only [F, PowerSeries.coeff_mk, whenTrue, whenFalse,
       mul_zero, sub_zero, add_zero]
-    have hrec := A204707_rec (n - 4)
+    have hrec := qh (n - 4)
     simp only [show n - 4 + 4 = n by omega, show n - 4 + 3 = n - 1 by omega,
       show n - 4 + 2 = n - 2 by omega, show n - 4 + 1 = n - 3 by omega] at hrec
     linarith
@@ -259,8 +249,8 @@ private lemma A204707_binet (n : ℕ) (hn : 1 ≤ n) :
   set s := Real.sqrt 17
   set r1 : ℝ := (1 + s) / 2
   set r2 : ℝ := (1 - s) / 2
-  have hA : (A204707 n : ℝ) = 1 + (perm1Count n : ℝ) := by
-    exact_mod_cast A204707_eq_one_add_perm1Count n hn
+  have hA : (A204707 n : ℝ) = 1 + (q1 n : ℝ) := by
+    exact_mod_cast q0 n hn
   rw [hA]
   congr 1
   have hbinet_eq : ∀ k : ℕ,
@@ -279,7 +269,7 @@ private lemma A204707_binet (n : ℕ) (hn : 1 ≤ n) :
     rw [hpow, hr1k, hr2k]; ring
   rw [hbinet_eq n]
   suffices h : ∀ k : ℕ,
-      (perm1Count (k + 1) : ℝ) * (2 * s) =
+      (q1 (k + 1) : ℝ) * (2 * s) =
         (-19 + 5 * s) * r2 ^ (k + 1) + (19 + 5 * s) * r1 ^ (k + 1) by
     obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
     rw [eq_div_iff (by positivity : (2 : ℝ) * s ≠ 0)]
@@ -299,7 +289,7 @@ private lemma A204707_binet (n : ℕ) (hn : 1 ≤ n) :
   intro k
   induction k using Nat.strong_induction_on with
   | _ k ih =>
-    obtain ⟨h1, h2, _⟩ := perm1Count_small
+    obtain ⟨h1, h2, _⟩ := q9
     rcases k with _ | _ | m
     · rw [show (0 : ℕ) + 1 = 1 by rfl, h1]
       have : (-19 + 5 * s) * r2 ^ 1 + (19 + 5 * s) * r1 ^ 1 - (12 : ℝ) * (2 * s) = 0 := by
@@ -312,8 +302,8 @@ private lemma A204707_binet (n : ℕ) (hn : 1 ≤ n) :
       norm_num
       have h0 : (5 * (s ^ 2 - 17) / 2) * s = 0 := by rw [hs]; ring
       linarith
-    · have hrec : (perm1Count (m + 3) : ℝ) = perm1Count (m + 2) + 4 * perm1Count (m + 1) := by
-        exact_mod_cast perm1Count_rec m
+    · have hrec : (q1 (m + 3) : ℝ) = q1 (m + 2) + 4 * q1 (m + 1) := by
+        exact_mod_cast q6 m
       have ih1 := ih (m + 1) (by omega)
       have ih0 := ih m (by omega)
       rw [show m + 2 + 1 = m + 3 by omega, hrec, root_rec r1 hr1_sq, root_rec r2 hr2_sq]
