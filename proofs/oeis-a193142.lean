@@ -235,12 +235,12 @@ lemma five (v w x y z n : ℕ) (hv : 0 < v) (hw : 0 < w) (hx : 0 < x) (hy : 0 < 
 
 /-- The repair step: `p, q, y, x + s, |x - s|` are five distinct positive numbers whose squares
 sum to `p² + q² + y² + 2 x² + 2 s²`. -/
-lemma fix (p q x s y n : ℕ) (hp : 0 < p) (hq : 0 < q) (hy : 0 < y) (hs : 0 < s) (hx : 0 < x)
-    (hxs : x ≠ s) (hpq : p ≠ q) (hpy : p ≠ y) (hqy : q ≠ y)
-    (a1 : p ≠ x + s) (a2 : q ≠ x + s) (a3 : y ≠ x + s)
-    (b1 : p + s ≠ x) (b2 : q + s ≠ x) (b3 : y + s ≠ x)
-    (c1 : p + x ≠ s) (c2 : q + x ≠ s) (c3 : y + x ≠ s)
-    (hn : n = p ^ 2 + q ^ 2 + y ^ 2 + 2 * x ^ 2 + 2 * s ^ 2) : R5 n := by
+lemma fix (p q x s y n : ℕ) (hs : 0 < s)
+    (hxs : x ≠ s)
+    (a2 : q ≠ x + s) (a3 : y ≠ x + s)
+    (b2 : q + s ≠ x) (b3 : y + s ≠ x)
+    (c3 : y + x ≠ s) (c2 : q + x ≠ s := by omega) (hp : 0 < p := by omega) (hq : 0 < q := by omega) (hy : 0 < y := by omega) (hx : 0 < x := by omega) (hpq : p ≠ q := by omega) (hpy : p ≠ y := by omega) (hqy : q ≠ y := by omega) (a1 : p ≠ x + s := by omega) (b1 : p + s ≠ x := by omega) (c1 : p + x ≠ s := by omega)
+    (hn : n = p ^ 2 + q ^ 2 + y ^ 2 + 2 * x ^ 2 + 2 * s ^ 2 := by rw [hn, hs]; ring) : R5 n := by
   rcases le_total s x with h | h
   · obtain ⟨w, rfl⟩ := Nat.exists_eq_add_of_le h
     refine five p q y (s + w + s) w n hp hq hy (by omega) (by omega) hpq hpy (by omega) (by omega)
@@ -263,8 +263,8 @@ lemma par7 : ∀ a b c d : Fin 8,
       (d.val % 4 = 2 ∧ a.val % 2 = 1 ∧ b.val % 2 = 1 ∧ c.val % 2 = 1) := by
   decide
 
-lemma s7aux (N e p q r : ℕ) (he : e % 4 = 2) (hp : p % 2 = 1) (hq : q % 2 = 1) (hr : r % 2 = 1)
-    (hN : N = e ^ 2 + p ^ 2 + q ^ 2 + r ^ 2) :
+lemma s7aux (N e p q r : ℕ) (he : e % 4 = 2 := by omega) (hp : p % 2 = 1 := by omega) (hq : q % 2 = 1 := by omega) (hr : r % 2 = 1 := by omega)
+    (hN : N = e ^ 2 + p ^ 2 + q ^ 2 + r ^ 2 := by omega) :
     ∃ e, e % 4 = 2 ∧ e ^ 2 ≤ N ∧
       ((∃ p q r, p % 2 = 1 ∧ q % 2 = 1 ∧ r % 2 = 1 ∧ p ≠ q ∧ p ≠ r ∧ q ≠ r ∧
           N = e ^ 2 + p ^ 2 + q ^ 2 + r ^ 2) ∨
@@ -294,10 +294,10 @@ lemma s7 (N : ℕ) (h : N % 8 = 7) :
     ⟨c % 8, Nat.mod_lt _ (by norm_num)⟩ ⟨d % 8, Nat.mod_lt _ (by norm_num)⟩ hmod
   simp only at key
   rcases key with ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩
-  · exact s7aux N a b c d (by omega) (by omega) (by omega) (by omega) (by omega)
-  · exact s7aux N b a c d (by omega) (by omega) (by omega) (by omega) (by omega)
-  · exact s7aux N c a b d (by omega) (by omega) (by omega) (by omega) (by omega)
-  · exact s7aux N d a b c (by omega) (by omega) (by omega) (by omega) (by omega)
+  · exact s7aux N a b c d
+  · exact s7aux N b a c d
+  · exact s7aux N c a b d
+  · exact s7aux N d a b c
 
 /-! ### The four residue classes -/
 
@@ -311,15 +311,15 @@ lemma case7 (n N : ℕ) (hn : n = 132 ^ 2 + N) (hN : N % 8 = 7) : R5 n := by
     have hopt : (y ≠ x + 88 ∧ y + 88 ≠ x ∧ y + x ≠ 88) ∨ (y ≠ x + 72 ∧ y + 72 ≠ x ∧ y + x ≠ 72) ∨
         (y ≠ x + 32 ∧ y + 32 ≠ x ∧ y + x ≠ 32) := by omega
     rcases hopt with ⟨g1, g2, g3⟩ | ⟨g1, g2, g3⟩ | ⟨g1, g2, g3⟩
-    · exact fix 44 e x 88 y n (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
-        (by omega) (by omega) (by omega) (by omega) (by omega) g1 (by omega) (by omega) g2
-        (by omega) (by omega) g3 (by rw [hn, hs]; ring)
-    · exact fix 84 e x 72 y n (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
-        (by omega) (by omega) (by omega) (by omega) (by omega) g1 (by omega) (by omega) g2
-        (by omega) (by omega) g3 (by rw [hn, hs]; ring)
-    · exact fix 124 e x 32 y n (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
-        (by omega) (by omega) (by omega) (by omega) (by omega) g1 (by omega) (by omega) g2
-        (by omega) (by omega) g3 (by rw [hn, hs]; ring)
+    · exact fix 44 e x 88 y n (by omega) (by omega)
+        (by omega) g1 (by omega) g2
+        g3
+    · exact fix 84 e x 72 y n (by omega) (by omega)
+        (by omega) g1 (by omega) g2
+        g3
+    · exact fix 124 e x 32 y n (by omega) (by omega)
+        (by omega) g1 (by omega) g2
+        g3
 
 lemma case3 (t n N : ℕ) (ht : t % 2 = 1) (hn : n = (66 * t) ^ 2 + N) (hN : N % 8 = 7)
     (hlt : N < (66 * t) ^ 2) : R5 n := by
@@ -340,18 +340,18 @@ lemma case3 (t n N : ℕ) (ht : t % 2 = 1) (hn : n = (66 * t) ^ 2 + N) (hN : N %
         (e ≠ 62 * t ∧ y ≠ x + 16 * t ∧ y + 16 * t ≠ x ∧ y + x ≠ 16 * t) ∨
         (e ≠ 34 * t ∧ y ≠ x + 40 * t ∧ y + 40 * t ≠ x ∧ y + x ≠ 40 * t) := by omega
     rcases hopt with ⟨g0, g1, g2, g3⟩ | ⟨g0, g1, g2, g3⟩ | ⟨g0, g1, g2, g3⟩ | ⟨g0, g1, g2, g3⟩
-    · exact fix (22 * t) e x (44 * t) y n (by omega) (by omega) (by omega) (by omega) (by omega)
-        (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) g1 (by omega) (by omega)
-        g2 (by omega) (by omega) g3 (by rw [hn, hs]; ring)
-    · exact fix (42 * t) e x (36 * t) y n (by omega) (by omega) (by omega) (by omega) (by omega)
-        (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) g1 (by omega) (by omega)
-        g2 (by omega) (by omega) g3 (by rw [hn, hs]; ring)
-    · exact fix (62 * t) e x (16 * t) y n (by omega) (by omega) (by omega) (by omega) (by omega)
-        (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) g1 (by omega) (by omega)
-        g2 (by omega) (by omega) g3 (by rw [hn, hs]; ring)
-    · exact fix (34 * t) e x (40 * t) y n (by omega) (by omega) (by omega) (by omega) (by omega)
-        (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) g1 (by omega) (by omega)
-        g2 (by omega) (by omega) g3 (by rw [hn, hs]; ring)
+    · exact fix (22 * t) e x (44 * t) y n (by omega)
+        (by omega) (by omega) g1 (by omega)
+        g2 g3
+    · exact fix (42 * t) e x (36 * t) y n (by omega)
+        (by omega) (by omega) g1 (by omega)
+        g2 g3
+    · exact fix (62 * t) e x (16 * t) y n (by omega)
+        (by omega) (by omega) g1 (by omega)
+        g2 g3
+    · exact fix (34 * t) e x (40 * t) y n (by omega)
+        (by omega) (by omega) g1 (by omega)
+        g2 g3
 
 lemma case5 (t n N : ℕ) (ht : t % 2 = 1) (hn : n = (99 * t) ^ 2 + 4 * N) (hN : N % 8 = 7) :
     R5 n := by
@@ -371,18 +371,18 @@ lemma case5 (t n N : ℕ) (ht : t % 2 = 1) (hn : n = (99 * t) ^ 2 + 4 * N) (hN :
         (2 * x ≠ 14 * t ∧ 2 * e ≠ 2 * x + 14 * t ∧ 2 * e + 14 * t ≠ 2 * x ∧
           2 * e + 2 * x ≠ 14 * t) := by omega
     rcases hopt with ⟨g0, g1, g2, g3⟩ | ⟨g0, g1, g2, g3⟩ | ⟨g0, g1, g2, g3⟩ | ⟨g0, g1, g2, g3⟩
-    · exact fix (33 * t) (2 * e) (2 * x) (66 * t) (2 * y) n (by omega) (by omega) (by omega)
-        (by omega) (by omega) g0 (by omega) (by omega) (by omega) (by omega) g1 (by omega)
-        (by omega) g2 (by omega) (by omega) g3 (by omega) (by rw [hn, hs]; ring)
-    · exact fix (63 * t) (2 * e) (2 * x) (54 * t) (2 * y) n (by omega) (by omega) (by omega)
-        (by omega) (by omega) g0 (by omega) (by omega) (by omega) (by omega) g1 (by omega)
-        (by omega) g2 (by omega) (by omega) g3 (by omega) (by rw [hn, hs]; ring)
-    · exact fix t (2 * e) (2 * x) (70 * t) (2 * y) n (by omega) (by omega) (by omega)
-        (by omega) (by omega) g0 (by omega) (by omega) (by omega) (by omega) g1 (by omega)
-        (by omega) g2 (by omega) (by omega) g3 (by omega) (by rw [hn, hs]; ring)
-    · exact fix (97 * t) (2 * e) (2 * x) (14 * t) (2 * y) n (by omega) (by omega) (by omega)
-        (by omega) (by omega) g0 (by omega) (by omega) (by omega) (by omega) g1 (by omega)
-        (by omega) g2 (by omega) (by omega) g3 (by omega) (by rw [hn, hs]; ring)
+    · exact fix (33 * t) (2 * e) (2 * x) (66 * t) (2 * y) n
+        (by omega) g0 g1 (by omega)
+        g2 (by omega) (by omega) g3
+    · exact fix (63 * t) (2 * e) (2 * x) (54 * t) (2 * y) n
+        (by omega) g0 g1 (by omega)
+        g2 (by omega) (by omega) g3
+    · exact fix t (2 * e) (2 * x) (70 * t) (2 * y) n
+        (by omega) g0 g1 (by omega)
+        g2 (by omega) (by omega) g3
+    · exact fix (97 * t) (2 * e) (2 * x) (14 * t) (2 * y) n
+        (by omega) g0 g1 (by omega)
+        g2 (by omega) (by omega) g3
 
 lemma case1 (t n N : ℕ) (ht : t % 2 = 1) (hn : n = (3 * t) ^ 2 + 16 * N) (hN : N % 8 = 7) :
     R5 n := by
@@ -392,10 +392,9 @@ lemma case1 (t n N : ℕ) (ht : t % 2 = 1) (hn : n = (3 * t) ^ 2 + 16 * N) (hN :
       (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
       (by omega) (by omega) (by omega) (by omega) (by rw [hn, hs]; ring)
   · obtain ⟨x, y, hx, hy, hs⟩ := h
-    exact fix t (4 * e) (4 * x) (2 * t) (4 * y) n (by omega) (by omega) (by omega)
-      (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
-      (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
-      (by rw [hn, hs]; ring)
+    exact fix t (4 * e) (4 * x) (2 * t) (4 * y) n
+      (by omega) (by omega) (by omega)
+      (by omega) (by omega) (by omega) (by omega)
 
 lemma sel1 : ∀ r : Fin 128, r.val % 8 = 1 →
     ∃ t : Fin 32, t.val % 2 = 1 ∧ (r.val + 16) % 128 = (9 * t.val * t.val) % 128 := by

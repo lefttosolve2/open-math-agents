@@ -12,27 +12,27 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 (two_pow_add_one_dvd_of_odd
 
 namespace OMA.Helpers
 
-theorem lcert {p : ℕ} (a : ZMod p) (L : List ℕ) (h : p - 1 = L.prod) (h1 : a ^ (p - 1) = 1)
-    (hL : ∀ q ∈ L, q.Prime) (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1) : p.Prime := by
+theorem lcert {p : ℕ} (a : ZMod p) (L : List ℕ)
+    (hL : ∀ q ∈ L, q.Prime := by norm_num) (h : p - 1 = L.prod := by norm_num) (h1 : a ^ (p - 1) = 1 := by reduce_mod_char) (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
   refine lucas_primality p a h1 fun q hq hd => ?_
   obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
   rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
   exact h2 x hx
 
 theorem prime_104927549 : Nat.Prime 104927549 :=
-  lcert 2 [2, 2, 11, 349, 6833] (by norm_num) (by reduce_mod_char) (by norm_num) (by simp; reduce_mod_char; decide)
+  lcert 2 [2, 2, 11, 349, 6833]
 
 theorem prime_1956358519 : Nat.Prime 1956358519 :=
-  lcert 3 [2, 3, 23, 1753, 8087] (by norm_num) (by reduce_mod_char) (by norm_num) (by simp; reduce_mod_char; decide)
+  lcert 3 [2, 3, 23, 1753, 8087]
 
 theorem prime_9853243409469116689 : Nat.Prime 9853243409469116689 :=
-  lcert 13 [2, 2, 2, 2, 3, 104927549, 1956358519] (by norm_num) (by reduce_mod_char) (by simp [prime_104927549, prime_1956358519] <;> norm_num) (by simp; reduce_mod_char; decide)
+  lcert 13 [2, 2, 2, 2, 3, 104927549, 1956358519] (by simp [prime_104927549, prime_1956358519] <;> norm_num)
 
 theorem prime_3008137661922881535269 : Nat.Prime 3008137661922881535269 :=
-  lcert 2 [2, 2, 13, 206897, 7237457, 38632621] (by norm_num) (by reduce_mod_char) (by norm_num) (by simp; reduce_mod_char; decide)
+  lcert 2 [2, 2, 13, 206897, 7237457, 38632621]
 
 theorem prime_4914060388472339641563884985215767969679703073 : Nat.Prime 4914060388472339641563884985215767969679703073 :=
-  lcert 13 [2, 2, 2, 2, 2, 3, 11, 157, 9853243409469116689, 3008137661922881535269] (by norm_num) (by reduce_mod_char) (by simp [prime_9853243409469116689, prime_3008137661922881535269] <;> norm_num) (by simp; reduce_mod_char; decide)
+  lcert 13 [2, 2, 2, 2, 2, 3, 11, 157, 9853243409469116689, 3008137661922881535269] (by simp [prime_9853243409469116689, prime_3008137661922881535269] <;> norm_num)
 
 /-- `a` is not an odd multiple of `1256` when a power of `3` is the only repeated odd prime power. -/
 theorem k_d1256 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)

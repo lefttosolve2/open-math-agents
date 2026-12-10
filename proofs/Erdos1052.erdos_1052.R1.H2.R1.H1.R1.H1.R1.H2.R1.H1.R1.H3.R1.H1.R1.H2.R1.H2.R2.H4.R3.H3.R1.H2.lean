@@ -12,24 +12,24 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 (two_pow_add_one_dvd_of_odd
 
 namespace OMA.Helpers
 
-theorem lcert {p : ℕ} (a : ZMod p) (L : List ℕ) (h : p - 1 = L.prod) (h1 : a ^ (p - 1) = 1)
-    (hL : ∀ q ∈ L, q.Prime) (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1) : p.Prime := by
+theorem lcert {p : ℕ} (a : ZMod p) (L : List ℕ)
+    (hL : ∀ q ∈ L, q.Prime) (h : p - 1 = L.prod := by norm_num) (h1 : a ^ (p - 1) = 1 := by reduce_mod_char) (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
   refine lucas_primality p a h1 fun q hq hd => ?_
   obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
   rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
   exact h2 x hx
 
 theorem prime_54660981897803 : Nat.Prime 54660981897803 :=
-  lcert 2 [2, 7, 140167, 27855029] (by norm_num) (by reduce_mod_char) (by norm_num) (by simp; reduce_mod_char; decide)
+  lcert 2 [2, 7, 140167, 27855029] (by norm_num)
 
 theorem prime_589793557 : Nat.Prime 589793557 :=
-  lcert 5 [2, 2, 3, 11, 113, 39541] (by norm_num) (by reduce_mod_char) (by norm_num) (by simp; reduce_mod_char; decide)
+  lcert 5 [2, 2, 3, 11, 113, 39541] (by norm_num)
 
 theorem prime_1958346987901459 : Nat.Prime 1958346987901459 :=
-  lcert 3 [2, 3, 7, 11, 7187, 589793557] (by norm_num) (by reduce_mod_char) (by simp [prime_589793557] <;> norm_num) (by simp; reduce_mod_char; decide)
+  lcert 3 [2, 3, 7, 11, 7187, 589793557] (by simp [prime_589793557] <;> norm_num)
 
 theorem prime_3649242312614474433351969822813739057633 : Nat.Prime 3649242312614474433351969822813739057633 :=
-  lcert 5 [2, 2, 2, 2, 2, 3, 3, 223, 281, 1889, 54660981897803, 1958346987901459] (by norm_num) (by reduce_mod_char) (by simp [prime_54660981897803, prime_1958346987901459] <;> norm_num) (by simp; reduce_mod_char; decide)
+  lcert 5 [2, 2, 2, 2, 2, 3, 3, 223, 281, 1889, 54660981897803, 1958346987901459] (by simp [prime_54660981897803, prime_1958346987901459] <;> norm_num)
 
 /-- `a` is not an odd multiple of `2248` when a power of `3` is the only repeated odd prime power. -/
 theorem k_d2248 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)

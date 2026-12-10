@@ -55,9 +55,9 @@ private theorem cast_eq_one {p k a : ℕ} (hp : 2 ≤ p) :
     ((a : ZMod p) ^ k = 1) ↔ a ^ k % p = 1 := by
   rw [← Nat.cast_pow, ← Nat.cast_one, ZMod.natCast_eq_natCast_iff', Nat.one_mod_eq_one.mpr (by omega)]
 
-private theorem pratt (p a : ℕ) (L : List ℕ) (hp : 2 ≤ p) (hb : p < 2 ^ 200)
-    (hL : L.prod = p - 1) (hLp : ∀ x ∈ L, x.Prime)
-    (ha : pm p 200 a (p - 1) = 1) (hd : ∀ x ∈ L, pm p 200 a ((p - 1) / x) ≠ 1) : p.Prime := by
+private theorem pratt (p a : ℕ) (L : List ℕ)
+    (hLp : ∀ x ∈ L, x.Prime) (hp : 2 ≤ p := by norm_num) (hb : p < 2 ^ 200 := by norm_num) (hL : L.prod = p - 1 := by norm_num)
+    (ha : pm p 200 a (p - 1) = 1 := by decide +kernel) (hd : ∀ x ∈ L, pm p 200 a ((p - 1) / x) ≠ 1 := by decide +kernel) : p.Prime := by
   apply lucas_primality p (a : ZMod p)
   · rw [cast_eq_one hp, ← pm_eq p 200 a (p - 1) (by omega)]
     exact ha
@@ -69,7 +69,7 @@ private theorem pratt (p a : ℕ) (L : List ℕ) (hp : 2 ≤ p) (hb : p < 2 ^ 20
     exact h
 
 private theorem p55515497 : Nat.Prime 55515497 := by
-  refine pratt 55515497 3 [2, 2, 2, 6939437] (by norm_num) (by norm_num) (by norm_num) ?_ (by decide +kernel) (by decide +kernel)
+  refine pratt 55515497 3 [2, 2, 2, 6939437] ?_
   intro x hx
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
   rcases hx with rfl|rfl|rfl|rfl
@@ -79,7 +79,7 @@ private theorem p55515497 : Nat.Prime 55515497 := by
   · norm_num
 
 private theorem p18533742247 : Nat.Prime 18533742247 := by
-  refine pratt 18533742247 6 [2, 3, 3, 3, 181, 1896229] (by norm_num) (by norm_num) (by norm_num) ?_ (by decide +kernel) (by decide +kernel)
+  refine pratt 18533742247 6 [2, 3, 3, 3, 181, 1896229] ?_
   intro x hx
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
   rcases hx with rfl|rfl|rfl|rfl|rfl|rfl
@@ -91,7 +91,7 @@ private theorem p18533742247 : Nat.Prime 18533742247 := by
   · norm_num
 
 private theorem p733803839347 : Nat.Prime 733803839347 := by
-  refine pratt 733803839347 2 [2, 3, 2203, 55515497] (by norm_num) (by norm_num) (by norm_num) ?_ (by decide +kernel) (by decide +kernel)
+  refine pratt 733803839347 2 [2, 3, 2203, 55515497] ?_
   intro x hx
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
   rcases hx with rfl|rfl|rfl|rfl
@@ -101,7 +101,7 @@ private theorem p733803839347 : Nat.Prime 733803839347 := by
   · exact p55515497
 
 private theorem p13562889751591 : Nat.Prime 13562889751591 := by
-  refine pratt 13562889751591 6 [2, 3, 5, 503, 15643, 57457] (by norm_num) (by norm_num) (by norm_num) ?_ (by decide +kernel) (by decide +kernel)
+  refine pratt 13562889751591 6 [2, 3, 5, 503, 15643, 57457] ?_
   intro x hx
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
   rcases hx with rfl|rfl|rfl|rfl|rfl|rfl
@@ -113,7 +113,7 @@ private theorem p13562889751591 : Nat.Prime 13562889751591 := by
   · norm_num
 
 private theorem p116503103764643 : Nat.Prime 116503103764643 := by
-  refine pratt 116503103764643 2 [2, 7, 449, 18533742247] (by norm_num) (by norm_num) (by norm_num) ?_ (by decide +kernel) (by decide +kernel)
+  refine pratt 116503103764643 2 [2, 7, 449, 18533742247] ?_
   intro x hx
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
   rcases hx with rfl|rfl|rfl|rfl
@@ -123,7 +123,7 @@ private theorem p116503103764643 : Nat.Prime 116503103764643 := by
   · exact p18533742247
 
 private theorem p59649589127497217 : Nat.Prime 59649589127497217 := by
-  refine pratt 59649589127497217 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 116503103764643] (by norm_num) (by norm_num) (by norm_num) ?_ (by decide +kernel) (by decide +kernel)
+  refine pratt 59649589127497217 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 116503103764643] ?_
   intro x hx
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
   rcases hx with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
@@ -139,7 +139,7 @@ private theorem p59649589127497217 : Nat.Prime 59649589127497217 := by
   · exact p116503103764643
 
 private theorem p5704689200685129054721 : Nat.Prime 5704689200685129054721 := by
-  refine pratt 5704689200685129054721 21 [2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 5, 12497, 733803839347] (by norm_num) (by norm_num) (by norm_num) ?_ (by decide +kernel) (by decide +kernel)
+  refine pratt 5704689200685129054721 21 [2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 5, 12497, 733803839347] ?_
   intro x hx
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
   rcases hx with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl

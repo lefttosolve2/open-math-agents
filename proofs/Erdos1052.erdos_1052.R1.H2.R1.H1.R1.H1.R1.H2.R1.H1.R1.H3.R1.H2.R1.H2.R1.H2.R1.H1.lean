@@ -2,7 +2,6 @@ import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H3_
 import Mathlib
 
 -- Step Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H3.R1.H2.R1.H2.R1.H2.R1.H1: hypothesis H1 of reduction Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H3.R1.H2.R1.H2.R1.H2.R1
--- Credit: @ReSparkOS
 -- The class is empty, so A = 0 works: a is an odd multiple of 488, so 2^488 + 1 divides 2^a + 1.
 -- Forced simple primes of n: 43 <- 257 (prime factor of 2^488 + 1); 172636312987669081431188969748662793231505794059 <- 1035817877926014488587133818491976759389034764353 (prime factor of 2^488 + 1).
 -- Contradiction: 11 divides both 43 + 1 and 172636312987669081431188969748662793231505794059 + 1, while every odd prime other than 3 occurs
@@ -31,8 +30,8 @@ theorem pm_eq (a p f e : ℕ) (h : e < 2 ^ f) : pm a p f e = a ^ e % p := by
       exact ((Nat.mod_modEq _ _).pow 2).mul_right _
 
 /-- Lucas test: `p - 1 = (S ++ B).prod` with all factors prime, checked by the kernel. -/
-theorem lp {p : ℕ} (a : ℕ) (S B : List ℕ) (hS : ∀ q ∈ S, q.Prime) (hB : ∀ q ∈ B, q.Prime)
-    (h : (S ++ B).prod = p - 1 ∧ pm a p p (p - 1) = 1 ∧ ∀ q ∈ S ++ B, pm a p p ((p - 1) / q) ≠ 1) :
+theorem lp {p : ℕ} (a : ℕ) (S B : List ℕ) (hB : ∀ q ∈ B, q.Prime := by simp) (hS : ∀ q ∈ S, q.Prime := by norm_num)
+    (h : (S ++ B).prod = p - 1 ∧ pm a p p (p - 1) = 1 ∧ ∀ q ∈ S ++ B, pm a p p ((p - 1) / q) ≠ 1 := by decide +kernel) :
     p.Prime := by
   obtain ⟨h1, h2, h3⟩ := h
   have hQ : ∀ q ∈ S ++ B, q.Prime := List.forall_mem_append.2 ⟨hS, hB⟩
@@ -47,29 +46,29 @@ theorem lp {p : ℕ} (a : ℕ) (S B : List ℕ) (hS : ∀ q ∈ S, q.Prime) (hB 
   rw [(Nat.prime_dvd_prime_iff_eq hq (hQ x hx)).1 hqx]
   exact fun h => h3 x hx ((hc _ ((Nat.div_le_self _ _).trans_lt (by omega))).1 h)
 
-theorem prime_41088989 : Nat.Prime 41088989 := lp 2 [2, 2, 10272247] [] (by norm_num) (by simp) (by decide +kernel)
+theorem prime_41088989 : Nat.Prime 41088989 := lp 2 [2, 2, 10272247] []
 
-theorem prime_23913791599 : Nat.Prime 23913791599 := lp 3 [2, 3, 97] [41088989] (by norm_num) (by simp [prime_41088989]) (by decide +kernel)
+theorem prime_23913791599 : Nat.Prime 23913791599 := lp 3 [2, 3, 97] [41088989] (by simp [prime_41088989])
 
-theorem prime_30003977429 : Nat.Prime 30003977429 := lp 2 [2, 2, 107, 1051, 66701] [] (by norm_num) (by simp) (by decide +kernel)
+theorem prime_30003977429 : Nat.Prime 30003977429 := lp 2 [2, 2, 107, 1051, 66701] []
 
-theorem prime_39654649898881 : Nat.Prime 39654649898881 := lp 11 [2, 2, 2, 2, 2, 2, 2, 3, 5, 17, 103, 11795239] [] (by norm_num) (by simp) (by decide +kernel)
+theorem prime_39654649898881 : Nat.Prime 39654649898881 := lp 11 [2, 2, 2, 2, 2, 2, 2, 3, 5, 17, 103, 11795239] []
 
-theorem prime_406910649418155548474076559 : Nat.Prime 406910649418155548474076559 := lp 3 [2, 3, 3, 19] [30003977429, 39654649898881] (by norm_num) (by simp [prime_30003977429, prime_39654649898881]) (by decide +kernel)
+theorem prime_406910649418155548474076559 : Nat.Prime 406910649418155548474076559 := lp 3 [2, 3, 3, 19] [30003977429, 39654649898881] (by simp [prime_30003977429, prime_39654649898881])
 
-theorem prime_1035817877926014488587133818491976759389034764353 : Nat.Prime 1035817877926014488587133818491976759389034764353 := lp 3 [2, 2, 2, 2, 2, 2, 23, 29, 61, 40879] [23913791599, 406910649418155548474076559] (by norm_num) (by simp [prime_23913791599, prime_406910649418155548474076559]) (by decide +kernel)
+theorem prime_1035817877926014488587133818491976759389034764353 : Nat.Prime 1035817877926014488587133818491976759389034764353 := lp 3 [2, 2, 2, 2, 2, 2, 23, 29, 61, 40879] [23913791599, 406910649418155548474076559] (by simp [prime_23913791599, prime_406910649418155548474076559])
 
-theorem prime_29039512946627 : Nat.Prime 29039512946627 := lp 2 [2, 7, 13, 13, 7043, 1742677] [] (by norm_num) (by simp) (by decide +kernel)
+theorem prime_29039512946627 : Nat.Prime 29039512946627 := lp 2 [2, 7, 13, 13, 7043, 1742677] []
 
-theorem prime_132025508897 : Nat.Prime 132025508897 := lp 3 [2, 2, 2, 2, 2, 43, 1187, 80833] [] (by norm_num) (by simp) (by decide +kernel)
+theorem prime_132025508897 : Nat.Prime 132025508897 := lp 3 [2, 2, 2, 2, 2, 43, 1187, 80833] []
 
-theorem prime_34905874893880942231853 : Nat.Prime 34905874893880942231853 := lp 2 [2, 2, 11, 13, 20327, 22739] [132025508897] (by norm_num) (by simp [prime_132025508897]) (by decide +kernel)
+theorem prime_34905874893880942231853 : Nat.Prime 34905874893880942231853 := lp 2 [2, 2, 11, 13, 20327, 22739] [132025508897] (by simp [prime_132025508897])
 
-theorem prime_981624360245576690649742817048370330199387 : Nat.Prime 981624360245576690649742817048370330199387 := lp 2 [2, 3, 103, 1567] [29039512946627, 34905874893880942231853] (by norm_num) (by simp [prime_29039512946627, prime_34905874893880942231853]) (by decide +kernel)
+theorem prime_981624360245576690649742817048370330199387 : Nat.Prime 981624360245576690649742817048370330199387 := lp 2 [2, 3, 103, 1567] [29039512946627, 34905874893880942231853] (by simp [prime_29039512946627, prime_34905874893880942231853])
 
-theorem prime_151170151477818810360060393825449030850705599 : Nat.Prime 151170151477818810360060393825449030850705599 := lp 11 [2, 7, 11] [981624360245576690649742817048370330199387] (by norm_num) (by simp [prime_981624360245576690649742817048370330199387]) (by decide +kernel)
+theorem prime_151170151477818810360060393825449030850705599 : Nat.Prime 151170151477818810360060393825449030850705599 := lp 11 [2, 7, 11] [981624360245576690649742817048370330199387] (by simp [prime_981624360245576690649742817048370330199387])
 
-theorem prime_172636312987669081431188969748662793231505794059 : Nat.Prime 172636312987669081431188969748662793231505794059 := lp 2 [2, 571] [151170151477818810360060393825449030850705599] (by norm_num) (by simp [prime_151170151477818810360060393825449030850705599]) (by decide +kernel)
+theorem prime_172636312987669081431188969748662793231505794059 : Nat.Prime 172636312987669081431188969748662793231505794059 := lp 2 [2, 571] [151170151477818810360060393825449030850705599] (by simp [prime_151170151477818810360060393825449030850705599])
 
 /-- `a` is not an odd multiple of `488` when a power of `3` is the only repeated odd prime power. -/
 theorem k_d488 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
