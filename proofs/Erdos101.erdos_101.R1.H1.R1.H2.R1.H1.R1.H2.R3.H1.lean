@@ -1,26 +1,7 @@
 import OMAReductions.R_Erdos101_erdos_101_R1_H1_R1_H2_R1_H1_R1_H2_R3
-
-/-!
-# Scratch proofs for Erdos101.R1.H1.R1.H2.R1.H1.{R2, R3} H1 and H2
--/
-
-namespace ScratchR1H1R1H2R1H1
-
 open EuclideanGeometry MvPolynomial
 open scoped Classical
-
-theorem r3_h1 :
-    ∀ τ : ℝ, 0 < τ →
-      ∀ S T : Finset ℝ², T ⊆ S →
-      ∀ F : MvPolynomial (Fin 2) ℝ,
-        τ * S.card ≤ T.card →
-        (∀ p ∈ T, ∃ A : Finset (AffineSubspace ℝ ℝ²), τ * S.card ≤ A.card ∧
-          ∀ L ∈ A, p ∈ L ∧ L ∈ linesWithPointsFor 4 (S : Set ℝ²) ∧
-            2 ≤ (S.filter (fun x => x ∈ L ∧ eval (fun i => x i) F = 0)).card) →
-        ∃ I : Finset (ℝ² × AffineSubspace ℝ ℝ²),
-          τ ^ 2 * (S.card : ℝ) ^ 2 ≤ I.card ∧
-          ∀ e ∈ I, e.1 ∈ T ∧ e.1 ∈ e.2 ∧ e.2 ∈ linesWithPointsFor 4 (S : Set ℝ²) ∧
-            2 ≤ (S.filter (fun x => x ∈ e.2 ∧ eval (fun i => x i) F = 0)).card := by
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R1_H2_R1_H1_R1_H2_R3.H1 := by
   intro τ hτ S T _ F hT hrich
   let fib : ℝ² → Finset (ℝ² × AffineSubspace ℝ ℝ²) := fun p =>
     if hp : p ∈ T then (Classical.choose (hrich p hp)).image (fun L => (p, L)) else ∅
@@ -55,7 +36,3 @@ theorem r3_h1 :
   obtain ⟨L, hLA, rfl⟩ := hefib
   have hspec := (Classical.choose_spec (hrich p hp)).2 L hLA
   exact ⟨hp, hspec.1, hspec.2.1, hspec.2.2⟩
-
-end ScratchR1H1R1H2R1H1
-
-theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R1_H2_R1_H1_R1_H2_R3.H1 := ScratchR1H1R1H2R1H1.r3_h1
