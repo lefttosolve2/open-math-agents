@@ -3,16 +3,14 @@ import Mathlib.Combinatorics.Enumerative.Catalan.Tree
 import Mathlib.Tactic.Ring
 import Mathlib.Data.Fintype.Option
 import Mathlib.Data.Fintype.Prod
-
-
 open Finset
 open scoped BigOperators
 
 namespace CombCatalan
 
-def rightSpine : BinaryTree Unit → ℕ
+def q0 : BinaryTree Unit → ℕ
   | .nil => 0
-  | .node _ _ r => rightSpine r + 1
+  | .node _ _ r => q0 r + 1
 
 def graft : BinaryTree Unit → BinaryTree Unit → BinaryTree Unit
   | .nil, s => s
@@ -23,26 +21,26 @@ def cut : BinaryTree Unit → ℕ → BinaryTree Unit × BinaryTree Unit
   | .nil, _ + 1 => (.nil,.nil)
   | .node _ l r, k + 1 => let (a,b) := cut r k; (.node () l a,b)
 
-theorem graft_nodes (t s : BinaryTree Unit) :
+theorem q1 (t s : BinaryTree Unit) :
     (graft t s).numNodes = t.numNodes + s.numNodes := by
   induction t with
   | nil => simp [graft]
   | node x l r hl hr => simp [graft, hr]; omega
 
-theorem graft_spine (t s : BinaryTree Unit) :
-    rightSpine (graft t s) = rightSpine t + rightSpine s := by
+theorem q2 (t s : BinaryTree Unit) :
+    q0 (graft t s) = q0 t + q0 s := by
   induction t with
-  | nil => simp [graft, rightSpine]
-  | node x l r hl hr => simp [graft, rightSpine, hr]; omega
+  | nil => simp [graft, q0]
+  | node x l r hl hr => simp [graft, q0, hr]; omega
 
-theorem cut_graft (t s : BinaryTree Unit) :
-    cut (graft t s) (rightSpine t) = (t,s) := by
+theorem q3 (t s : BinaryTree Unit) :
+    cut (graft t s) (q0 t) = (t,s) := by
   induction t with
-  | nil => simp [graft, rightSpine, cut]
-  | node x l r hl hr => cases x; simp [graft, rightSpine, cut, hr]
+  | nil => simp [graft, q0, cut]
+  | node x l r hl hr => cases x; simp [graft, q0, cut, hr]
 
-theorem cut_valid (t : BinaryTree Unit) (j : ℕ) (hj : j ≤ rightSpine t) :
-    graft (cut t j).1 (cut t j).2 = t ∧ rightSpine (cut t j).1 = j := by
+theorem q4 (t : BinaryTree Unit) (j : ℕ) (hj : j ≤ q0 t) :
+    graft (cut t j).1 (cut t j).2 = t ∧ q0 (cut t j).1 = j := by
   induction t generalizing j with
   | nil =>
       have : j = 0 := Nat.eq_zero_of_le_zero hj
@@ -53,46 +51,46 @@ theorem cut_valid (t : BinaryTree Unit) (j : ℕ) (hj : j ≤ rightSpine t) :
       cases j with
       | zero => exact ⟨rfl,rfl⟩
       | succ j =>
-          have h := hr j (by simp [rightSpine] at hj; omega)
-          simp only [cut, graft, rightSpine] at *
+          have h := hr j (by simp [q0] at hj; omega)
+          simp only [cut, graft, q0] at *
           cases hc : cut r j with
           | mk a b => simp [hc] at h ⊢; exact h
 
-theorem spine_le_nodes (t : BinaryTree Unit) : rightSpine t ≤ t.numNodes := by
+theorem q5 (t : BinaryTree Unit) : q0 t ≤ t.numNodes := by
   induction t with
   | nil => exact Nat.le_refl _
-  | node x l r hl hr => simp [rightSpine]; omega
+  | node x l r hl hr => simp [q0]; omega
 
 def toTree (n : ℕ)
-    (p : Σ t : ↥(BinaryTree.treesOfNumNodesEq n), Fin (rightSpine t.val + 1)) :
+    (p : Σ t : ↥(BinaryTree.treesOfNumNodesEq n), Fin (q0 t.val + 1)) :
     ↥(BinaryTree.treesOfNumNodesEq (n+1)) := by
   obtain ⟨⟨t,ht⟩,⟨j,hj⟩⟩ := p
-  have h := (cut_valid t j (Nat.le_of_lt_succ hj)).1
-  have hn := graft_nodes (cut t j).1 (cut t j).2
+  have h := (q4 t j (Nat.le_of_lt_succ hj)).1
+  have hn := q1 (cut t j).1 (cut t j).2
   rw [h] at hn
   exact ⟨.node () (cut t j).1 (cut t j).2, by simpa [← hn] using ht⟩
 
-def fromTree (n : ℕ) (p : ↥(BinaryTree.treesOfNumNodesEq (n+1))) :
-    Σ t : ↥(BinaryTree.treesOfNumNodesEq n), Fin (rightSpine t.val + 1) := by
+def q6 (n : ℕ) (p : ↥(BinaryTree.treesOfNumNodesEq (n+1))) :
+    Σ t : ↥(BinaryTree.treesOfNumNodesEq n), Fin (q0 t.val + 1) := by
   obtain ⟨t,ht⟩ := p
   cases t with
   | nil => simp at ht
   | node x l r =>
-      exact ⟨⟨graft l r, by simpa [graft_nodes] using ht⟩,
-        ⟨rightSpine l, by rw [graft_spine]; omega⟩⟩
+      exact ⟨⟨graft l r, by simpa [q1] using ht⟩,
+        ⟨q0 l, by rw [q2]; omega⟩⟩
 
-def markedEquiv (n : ℕ) :
-    (Σ t : ↥(BinaryTree.treesOfNumNodesEq n), Fin (rightSpine t.val + 1)) ≃
+def q7 (n : ℕ) :
+    (Σ t : ↥(BinaryTree.treesOfNumNodesEq n), Fin (q0 t.val + 1)) ≃
       ↥(BinaryTree.treesOfNumNodesEq (n+1)) where
   toFun := toTree n
-  invFun := fromTree n
+  invFun := q6 n
   left_inv := by
     rintro ⟨⟨t,ht⟩,⟨j,hj⟩⟩
-    have h := cut_valid t j (Nat.le_of_lt_succ hj)
+    have h := q4 t j (Nat.le_of_lt_succ hj)
     apply Sigma.ext
     · exact Subtype.ext h.1
     · apply (Fin.heq_ext_iff (by
-        change rightSpine (graft (cut t j).1 (cut t j).2) + 1 = rightSpine t + 1
+        change q0 (graft (cut t j).1 (cut t j).2) + 1 = q0 t + 1
         rw [h.1])).2
       exact h.2
   right_inv := by
@@ -102,112 +100,110 @@ def markedEquiv (n : ℕ) :
     | node x l r =>
       cases x
       apply Subtype.ext
-      change BinaryTree.node () (cut (graft l r) (rightSpine l)).1
-        (cut (graft l r) (rightSpine l)).2 = BinaryTree.node () l r
-      simp [cut_graft]
+      change BinaryTree.node () (cut (graft l r) (q0 l)).1
+        (cut (graft l r) (q0 l)).2 = BinaryTree.node () l r
+      simp [q3]
 
-theorem spine_sum (n : ℕ) :
-    (∑ s ∈ BinaryTree.treesOfNumNodesEq n, (rightSpine s + 1)) = catalan (n+1) := by
+theorem q8 (n : ℕ) :
+    (∑ s ∈ BinaryTree.treesOfNumNodesEq n, (q0 s + 1)) = catalan (n+1) := by
   classical
-  have h := Fintype.card_congr (markedEquiv n)
+  have h := Fintype.card_congr (q7 n)
   rw [Fintype.card_sigma, Fintype.card_coe, BinaryTree.treesOfNumNodesEq_card_eq_catalan] at h
   simp only [Fintype.card_fin] at h
-  exact (Finset.sum_attach _ (fun s => rightSpine s + 1)).symm.trans h
+  exact (Finset.sum_attach _ (fun s => q0 s + 1)).symm.trans h
 
-theorem catalan_ratio (n : ℕ) : (n+2)*catalan (n+1) = 2*(2*n+1)*catalan n := by
+theorem q9 (n : ℕ) : (n+2)*catalan (n+1) = 2*(2*n+1)*catalan n := by
   have h := Nat.succ_mul_centralBinom_succ n
   rw [← succ_mul_catalan_eq_centralBinom, ← succ_mul_catalan_eq_centralBinom] at h
   apply Nat.eq_of_mul_eq_mul_left (show 0<n+1 by omega)
   rw [mul_left_comm (n+1) (2*(2*n+1))]; simpa [mul_assoc] using h
 
-theorem aggregate (n : ℕ) :
-    (n+2) * (∑ s ∈ BinaryTree.treesOfNumNodesEq n, (s.numNodes + 1 - rightSpine s)) =
+theorem qa (n : ℕ) :
+    (n+2) * (∑ s ∈ BinaryTree.treesOfNumNodesEq n, (s.numNodes + 1 - q0 s)) =
       catalan n * (n^2+2) := by
   have hsum :
-      (∑ s ∈ BinaryTree.treesOfNumNodesEq n, (s.numNodes + 1 - rightSpine s)) + catalan (n+1) =
+      (∑ s ∈ BinaryTree.treesOfNumNodesEq n, (s.numNodes + 1 - q0 s)) + catalan (n+1) =
         (n+2)*catalan n := by
-    rw [← spine_sum n, ← Finset.sum_add_distrib]
+    rw [← q8 n, ← Finset.sum_add_distrib]
     calc
       _ = ∑ _ ∈ BinaryTree.treesOfNumNodesEq n, (n+2) := by
         apply Finset.sum_congr rfl
         intro s hs
         have hn := BinaryTree.mem_treesOfNumNodesEq.mp hs
-        have hle := spine_le_nodes s
+        have hle := q5 s
         omega
       _ = _ := by simp [BinaryTree.treesOfNumNodesEq_card_eq_catalan, mul_comm]
   have hh := congrArg ((n+2)*·) hsum
-  rw [mul_add, catalan_ratio] at hh
+  rw [mul_add, q9] at hh
   have ringid : (n+2)*((n+2)*catalan n) =
       catalan n * (n^2+2) + 2*(2*n+1)*catalan n := by ring
   exact Nat.add_right_cancel (hh.trans ringid)
 
-
 end CombCatalan
-
 
 namespace CombInterval
 open OMA.S_oeis_a344191
 
 abbrev T := BinaryTree Unit
-abbrev Forest := List T
+abbrev qb := List T
 
-def spine : T → Forest
+def spine : T → qb
   | .nil => []
   | .node _ l r => l :: spine r
 
-def spineTree : Forest → T
+def qc : qb → T
   | [] => .nil
-  | t::s => .node () t (spineTree s)
+  | t::s => .node () t (qc s)
 
-@[simp] theorem spine_tree (f : Forest) : spine (spineTree f) = f := by
+@[simp] theorem qd (f : qb) : spine (qc f) = f := by
   induction f with
   | nil => rfl
-  | cons x f ih => simp [spine,spineTree,ih]
+  | cons x f ih => simp [spine,qc,ih]
 
-@[simp] theorem tree_spine (t : T) : spineTree (spine t) = t := by
+@[simp] theorem qe (t : T) : qc (spine t) = t := by
   induction t with
   | nil => rfl
-  | node u l r il ir => cases u; simp [spine,spineTree,ir]
+  | node u l r il ir => cases u; simp [spine,qc,ir]
 
-inductive Split : Forest → Forest → Prop
-  | here (x y : T) (f : Forest) : Split (.node () x y :: f) (x :: y :: f)
-  | there (x : T) {f g : Forest} : Split f g → Split (x::f) (x::g)
+inductive Split : qb → qb → Prop
+  | here (x y : T) (f : qb) : Split (.node () x y :: f) (x :: y :: f)
+  | there (x : T) {f g : qb} : Split f g → Split (x::f) (x::g)
 
-theorem split_spine {s t : T} (h : RightArmRotation s t) : Split (spine s) (spine t) := by
+theorem qf {s t : T} (h : RightArmRotation s t) : Split (spine s) (spine t) := by
   induction h with
   | root x y z => exact .here x y (spine z)
   | right l _ h => exact .there l h
 
-theorem rotation_split {f g : Forest} (h : Split f g) : RightArmRotation (spineTree f) (spineTree g) := by
+theorem qg {f g : qb} (h : Split f g) : RightArmRotation (qc f) (qc g) := by
   induction h with
-  | here x y f => exact .root x y (spineTree f)
+  | here x y f => exact .root x y (qc f)
   | there x h ih => exact .right x ih
 
-def BelowF := Relation.ReflTransGen Split
+def qh := Relation.ReflTransGen Split
 
-theorem below_iff {s t : T} : Below s t ↔ BelowF (spine s) (spine t) := by
+theorem qi {s t : T} : Below s t ↔ qh (spine s) (spine t) := by
   constructor
   · intro h
     induction h with
     | refl => exact .refl
-    | tail _ rot ih => exact .tail ih (split_spine rot)
+    | tail _ rot ih => exact .tail ih (qf rot)
   · intro h
-    have hm : ∀ f g, BelowF f g → Below (spineTree f) (spineTree g) := by
+    have hm : ∀ f g, qh f g → Below (qc f) (qc g) := by
       intro f g h
       induction h with
       | refl => exact .refl
-      | tail _ rot ih => exact .tail ih (rotation_split rot)
+      | tail _ rot ih => exact .tail ih (qg rot)
     simpa using hm _ _ h
 
-def leaves (f : Forest) : ℕ := (f.map BinaryTree.numLeaves).sum
+def qj (f : qb) : ℕ := (f.map BinaryTree.numLeaves).sum
 
-@[simp] theorem leaves_nil : leaves [] = 0 := rfl
-@[simp] theorem leaves_cons (t : T) (f : Forest) :
-    leaves (t::f) = t.numLeaves + leaves f := rfl
-@[simp] theorem leaves_append (f g : Forest) :
-    leaves (f++g) = leaves f+leaves g := by simp [leaves]
+@[simp] theorem qk : qj [] = 0 := rfl
+@[simp] theorem leaves_cons (t : T) (f : qb) :
+    qj (t::f) = t.numLeaves + qj f := rfl
+@[simp] theorem ql (f g : qb) :
+    qj (f++g) = qj f+qj g := by simp [qj]
 
-theorem append_inj_of_leaves {a b c d : Forest} (h₁ : a++b=c++d) (h₂ : leaves a=leaves c) :
+theorem qm {a b c d : qb} (h₁ : a++b=c++d) (h₂ : qj a=qj c) :
     a=c ∧ b=d := by
   induction a generalizing c with
   | nil =>
@@ -221,7 +217,7 @@ theorem append_inj_of_leaves {a b c d : Forest} (h₁ : a++b=c++d) (h₂ : leave
       have he := List.cons.inj h₁
       have hh := he.1
       subst c
-      have hc : leaves f=leaves g := by simp at h₂; exact h₂
+      have hc : qj f=qj g := by simp at h₂; exact h₂
       obtain ⟨rfl,rfl⟩ := ih he.2 hc
       exact ⟨rfl,rfl⟩
 
@@ -229,51 +225,51 @@ def Cut : T → Type
   | .nil => Unit
   | .node _ l r => Option (Cut l × Cut r)
 
-def zeroCut : (t : T) → Cut t
+def qn : (t : T) → Cut t
   | .nil => ()
   | .node .. => none
 
-def CutF : Forest → Type
+def CutF : qb → Type
   | [] => Unit
   | t::f => Cut t × CutF f
 
-def zeroCutF : (f : Forest) → CutF f
+def qo : (f : qb) → CutF f
   | [] => ()
-  | t::f => (zeroCut t,zeroCutF f)
+  | t::f => (qn t,qo f)
 
-def render : (t : T) → Cut t → Forest
+def qp : (t : T) → Cut t → qb
   | .nil, _ => [.nil]
   | .node u l r, c => match c with
     | none => [.node u l r]
-    | some (a,b) => render l a ++ render r b
+    | some (a,b) => qp l a ++ qp r b
 
-def renderF : (f : Forest) → CutF f → Forest
+def qq : (f : qb) → CutF f → qb
   | [], _ => []
-  | t::f, (a,b) => render t a ++ renderF f b
+  | t::f, (a,b) => qp t a ++ qq f b
 
-@[simp] theorem render_zero (t : T) : render t (zeroCut t) = [t] := by cases t <;> rfl
+@[simp] theorem render_zero (t : T) : qp t (qn t) = [t] := by cases t <;> rfl
 
-@[simp] theorem renderF_zero (f : Forest) : renderF f (zeroCutF f) = f := by
+@[simp] theorem qr (f : qb) : qq f (qo f) = f := by
   induction f with
   | nil => rfl
-  | cons t f ih => simp [renderF,zeroCutF,ih]
+  | cons t f ih => simp [qq,qo,ih]
 
-@[simp] theorem leaves_render (t : T) (a : Cut t) : leaves (render t a) = t.numLeaves := by
+@[simp] theorem qs (t : T) (a : Cut t) : qj (qp t a) = t.numLeaves := by
   induction t with
   | nil => rfl
   | node u l r il ir =>
     change Option (Cut l × Cut r) at a
     cases a with
-    | none => simp [render]
-    | some c => rcases c with ⟨a,b⟩; simp [render,il,ir,BinaryTree.numLeaves]
+    | none => simp [qp]
+    | some c => rcases c with ⟨a,b⟩; simp [qp,il,ir,BinaryTree.numLeaves]
 
-theorem render_ne (t : T) (a : Cut t) : render t a ≠ [] := by
+theorem qt (t : T) (a : Cut t) : qp t a ≠ [] := by
   intro h
   have hp := t.numLeaves_pos
-  rw [← leaves_render t a,h,leaves_nil] at hp
+  rw [← qs t a,h,qk] at hp
   omega
 
-theorem render_inj (t : T) : Function.Injective (render t) := by
+theorem qu (t : T) : Function.Injective (qp t) := by
   induction t with
   | nil => intro a b h; change Unit at a b; cases a; cases b; rfl
   | node u l r il ir =>
@@ -285,9 +281,9 @@ theorem render_inj (t : T) : Function.Injective (render t) := by
       | none => rfl
       | some b =>
         rcases b with ⟨x,y⟩
-        change [.node u l r] = render l x ++ render r y at h
-        have lp : 0 < (render l x).length := List.length_pos_iff.mpr (render_ne l x)
-        have rp : 0 < (render r y).length := List.length_pos_iff.mpr (render_ne r y)
+        change [.node u l r] = qp l x ++ qp r y at h
+        have lp : 0 < (qp l x).length := List.length_pos_iff.mpr (qt l x)
+        have rp : 0 < (qp r y).length := List.length_pos_iff.mpr (qt r y)
         have len := congrArg List.length h
         simp at len
         omega
@@ -295,40 +291,39 @@ theorem render_inj (t : T) : Function.Injective (render t) := by
       cases b with
       | none =>
         rcases a with ⟨x,y⟩
-        change render l x ++ render r y = [.node u l r] at h
-        have lp : 0 < (render l x).length := List.length_pos_iff.mpr (render_ne l x)
-        have rp : 0 < (render r y).length := List.length_pos_iff.mpr (render_ne r y)
+        change qp l x ++ qp r y = [.node u l r] at h
+        have lp : 0 < (qp l x).length := List.length_pos_iff.mpr (qt l x)
+        have rp : 0 < (qp r y).length := List.length_pos_iff.mpr (qt r y)
         have len := congrArg List.length h
         simp at len
         omega
       | some b =>
         rcases a with ⟨a₁,a₂⟩
         rcases b with ⟨b₁,b₂⟩
-        change render l a₁ ++ render r a₂ = render l b₁ ++ render r b₂ at h
-        obtain ⟨h₁,h₂⟩ := append_inj_of_leaves h (by simp)
+        change qp l a₁ ++ qp r a₂ = qp l b₁ ++ qp r b₂ at h
+        obtain ⟨h₁,h₂⟩ := qm h (by simp)
         rw [il h₁,ir h₂]
 
-theorem renderF_inj (f : Forest) : Function.Injective (renderF f) := by
+theorem qv (f : qb) : Function.Injective (qq f) := by
   induction f with
   | nil => intro a b _; change Unit at a b; cases a; cases b; rfl
   | cons t f ih =>
     rintro ⟨a,b⟩ ⟨a',b'⟩ h
-    change render t a ++ renderF f b = render t a' ++ renderF f b' at h
-    obtain ⟨h₁,h₂⟩ := append_inj_of_leaves h (by simp)
-    exact Prod.ext (render_inj t h₁) (ih h₂)
+    change qp t a ++ qq f b = qp t a' ++ qq f b' at h
+    obtain ⟨h₁,h₂⟩ := qm h (by simp)
+    exact Prod.ext (qu t h₁) (ih h₂)
 
-
-theorem split_left {a b : Forest} (h : Split a b) (c : Forest) : Split (a++c) (b++c) := by
+theorem qx {a b : qb} (h : Split a b) (c : qb) : Split (a++c) (b++c) := by
   induction h with
   | here x y f => exact .here x y (f++c)
   | there x _ ih => exact .there x ih
 
-theorem split_right {a b : Forest} (h : Split a b) (c : Forest) : Split (c++a) (c++b) := by
+theorem qy {a b : qb} (h : Split a b) (c : qb) : Split (c++a) (c++b) := by
   induction c with
   | nil => exact h
   | cons x c ih => exact .there x ih
 
-theorem split_cases {a b g : Forest} (h : Split (a++b) g) :
+theorem qz {a b g : qb} (h : Split (a++b) g) :
     (∃ a', Split a a' ∧ g=a'++b) ∨ (∃ b', Split b b' ∧ g=a++b') := by
   induction a generalizing g with
   | nil => exact Or.inr ⟨g,h,rfl⟩
@@ -340,21 +335,21 @@ theorem split_cases {a b g : Forest} (h : Split (a++b) g) :
       · exact Or.inl ⟨_ :: a',.there _ ha,rfl⟩
       · exact Or.inr ⟨b',hb,rfl⟩
 
-theorem below_left {a b : Forest} (h : BelowF a b) (c : Forest) :
-    BelowF (a++c) (b++c) := by
+theorem qA {a b : qb} (h : qh a b) (c : qb) :
+    qh (a++c) (b++c) := by
   induction h with
   | refl => exact .refl
-  | tail _ h ih => exact .tail ih (split_left h c)
+  | tail _ h ih => exact .tail ih (qx h c)
 
-theorem below_right {a b : Forest} (h : BelowF a b) (c : Forest) :
-    BelowF (c++a) (c++b) := by
+theorem qB {a b : qb} (h : qh a b) (c : qb) :
+    qh (c++a) (c++b) := by
   induction h with
   | refl => exact .refl
-  | tail _ h ih => exact .tail ih (split_right h c)
+  | tail _ h ih => exact .tail ih (qy h c)
 
-theorem below_concat {a b c d : Forest} (h : BelowF a b) (g : BelowF c d) :
-    BelowF (a++c) (b++d) :=
-  (below_left h c).trans (below_right g b)
+theorem qC {a b c d : qb} (h : qh a b) (g : qh c d) :
+    qh (a++c) (b++d) :=
+  (qA h c).trans (qB g b)
 
 def cutLe : (t : T) → Cut t → Cut t → Prop
   | .nil, _, _ => True
@@ -363,11 +358,11 @@ def cutLe : (t : T) → Cut t → Cut t → Prop
     | some _,none => False
     | some (x,y),some (z,w) => cutLe l x z ∧ cutLe r y w
 
-def cutLeF : (f : Forest) → CutF f → CutF f → Prop
+def qD : (f : qb) → CutF f → CutF f → Prop
   | [], _, _ => True
-  | t::f,(x,y),(z,w) => cutLe t x z ∧ cutLeF f y w
+  | t::f,(x,y),(z,w) => cutLe t x z ∧ qD f y w
 
-theorem cutLe_refl (t : T) (a : Cut t) : cutLe t a a := by
+theorem qE (t : T) (a : Cut t) : cutLe t a a := by
   induction t with
   | nil => trivial
   | node u l r il ir =>
@@ -376,10 +371,10 @@ theorem cutLe_refl (t : T) (a : Cut t) : cutLe t a a := by
     | none => trivial
     | some a => exact ⟨il a.1,ir a.2⟩
 
-theorem cutLe_zero (t : T) (a : Cut t) : cutLe t (zeroCut t) a := by cases t <;> trivial
+theorem qF (t : T) (a : Cut t) : cutLe t (qn t) a := by cases t <;> trivial
 
-theorem cutLe_to_zero (t : T) (a : Cut t) (h : cutLe t a (zeroCut t)) :
-    a=zeroCut t := by
+theorem qG (t : T) (a : Cut t) (h : cutLe t a (qn t)) :
+    a=qn t := by
   cases t with
   | nil => change Unit at a; cases a; rfl
   | node u l r =>
@@ -388,7 +383,7 @@ theorem cutLe_to_zero (t : T) (a : Cut t) (h : cutLe t a (zeroCut t)) :
     | none => rfl
     | some => exact h.elim
 
-theorem cutLe_trans (t : T) {a b c : Cut t}
+theorem qH (t : T) {a b c : Cut t}
     (h₁ : cutLe t a b) (h₂ : cutLe t b c) : cutLe t a c := by
   induction t with
   | nil => trivial
@@ -402,30 +397,30 @@ theorem cutLe_trans (t : T) {a b c : Cut t}
     · exact h₂.elim
     exact ⟨il h₁.1 h₂.1,ir h₁.2 h₂.2⟩
 
-theorem cutLeF_refl (f : Forest) (a : CutF f) : cutLeF f a a := by
+theorem qI (f : qb) (a : CutF f) : qD f a a := by
   induction f with
   | nil => trivial
-  | cons t f ih => exact ⟨cutLe_refl t a.1,ih a.2⟩
+  | cons t f ih => exact ⟨qE t a.1,ih a.2⟩
 
-theorem cutLeF_trans (f : Forest) {a b c : CutF f}
-    (h₁ : cutLeF f a b) (h₂ : cutLeF f b c) : cutLeF f a c := by
+theorem qJ (f : qb) {a b c : CutF f}
+    (h₁ : qD f a b) (h₂ : qD f b c) : qD f a c := by
   induction f with
   | nil => trivial
-  | cons t f ih => exact ⟨cutLe_trans t h₁.1 h₂.1,ih h₁.2 h₂.2⟩
+  | cons t f ih => exact ⟨qH t h₁.1 h₂.1,ih h₁.2 h₂.2⟩
 
-theorem cutLeF_zero (f : Forest) (a : CutF f) : cutLeF f (zeroCutF f) a := by
+theorem qK (f : qb) (a : CutF f) : qD f (qo f) a := by
   induction f with
   | nil => trivial
-  | cons t f ih => exact ⟨cutLe_zero t a.1,ih a.2⟩
+  | cons t f ih => exact ⟨qF t a.1,ih a.2⟩
 
-theorem cutLeF_to_zero (f : Forest) (a : CutF f) (h : cutLeF f a (zeroCutF f)) :
-    a=zeroCutF f := by
+theorem qL (f : qb) (a : CutF f) (h : qD f a (qo f)) :
+    a=qo f := by
   induction f with
   | nil => change Unit at a; cases a; rfl
-  | cons t f ih => exact Prod.ext (cutLe_to_zero t a.1 h.1) (ih a.2 h.2)
+  | cons t f ih => exact Prod.ext (qG t a.1 h.1) (ih a.2 h.2)
 
-theorem cut_sound (t : T) {a b : Cut t} (h : cutLe t a b) :
-    BelowF (render t a) (render t b) := by
+theorem qM (t : T) {a b : Cut t} (h : cutLe t a b) :
+    qh (qp t a) (qp t b) := by
   induction t with
   | nil => exact .refl
   | node u l r il ir =>
@@ -434,23 +429,23 @@ theorem cut_sound (t : T) {a b : Cut t} (h : cutLe t a b) :
     rcases a with _ | a
     · rcases b with _ | ⟨x,y⟩
       · exact .refl
-      · have hstart : BelowF [BinaryTree.node () l r] ([l]++[r]) :=
+      · have hstart : qh [BinaryTree.node () l r] ([l]++[r]) :=
           .single (.here l r [])
-        exact hstart.trans (below_concat
-          (by simpa using il (cutLe_zero l x))
-          (by simpa using ir (cutLe_zero r y)))
+        exact hstart.trans (qC
+          (by simpa using il (qF l x))
+          (by simpa using ir (qF r y)))
     · rcases b with _ | ⟨x,y⟩
       · exact h.elim
-      · exact below_concat (il h.1) (ir h.2)
+      · exact qC (il h.1) (ir h.2)
 
-theorem cutF_sound (f : Forest) {a b : CutF f} (h : cutLeF f a b) :
-    BelowF (renderF f a) (renderF f b) := by
+theorem qN (f : qb) {a b : CutF f} (h : qD f a b) :
+    qh (qq f a) (qq f b) := by
   induction f with
   | nil => exact .refl
-  | cons t f ih => exact below_concat (cut_sound t h.1) (ih h.2)
+  | cons t f ih => exact qC (qM t h.1) (ih h.2)
 
-theorem lift_split (t : T) (a : Cut t) {g : Forest} (h : Split (render t a) g) :
-    ∃ b : Cut t, cutLe t a b ∧ g=render t b := by
+theorem qO (t : T) (a : Cut t) {g : qb} (h : Split (qp t a) g) :
+    ∃ b : Cut t, cutLe t a b ∧ g=qp t b := by
   induction t generalizing g with
   | nil =>
     change Split [BinaryTree.nil] g at h
@@ -463,54 +458,53 @@ theorem lift_split (t : T) (a : Cut t) {g : Forest} (h : Split (render t a) g) :
     · change Split [BinaryTree.node () l r] g at h
       cases h with
       | here =>
-        refine ⟨some (zeroCut l,zeroCut r), trivial, ?_⟩
-        change l::r::[] = render l (zeroCut l) ++ render r (zeroCut r)
+        refine ⟨some (qn l,qn r), trivial, ?_⟩
+        change l::r::[] = qp l (qn l) ++ qp r (qn r)
         simp
       | there _ step => cases step
-    · change Split (render l a ++ render r b) g at h
-      rcases split_cases h with ⟨x,hx,rfl⟩ | ⟨y,hy,rfl⟩
+    · change Split (qp l a ++ qp r b) g at h
+      rcases qz h with ⟨x,hx,rfl⟩ | ⟨y,hy,rfl⟩
       · obtain ⟨x,hxx,rfl⟩ := il a hx
-        exact ⟨some (x,b),⟨hxx,cutLe_refl r b⟩,rfl⟩
+        exact ⟨some (x,b),⟨hxx,qE r b⟩,rfl⟩
       · obtain ⟨y,hyy,rfl⟩ := ir b hy
-        exact ⟨some (a,y),⟨cutLe_refl l a,hyy⟩,rfl⟩
+        exact ⟨some (a,y),⟨qE l a,hyy⟩,rfl⟩
 
-theorem lift_splitF (f : Forest) (a : CutF f) {g : Forest} (h : Split (renderF f a) g) :
-    ∃ b : CutF f, cutLeF f a b ∧ g=renderF f b := by
+theorem qP (f : qb) (a : CutF f) {g : qb} (h : Split (qq f a) g) :
+    ∃ b : CutF f, qD f a b ∧ g=qq f b := by
   induction f generalizing g with
   | nil => cases h
   | cons t f ih =>
     rcases a with ⟨a,b⟩
-    change Split (render t a ++ renderF f b) g at h
-    rcases split_cases h with ⟨x,hx,rfl⟩ | ⟨y,hy,rfl⟩
-    · obtain ⟨x,hxx,rfl⟩ := lift_split t a hx
-      exact ⟨(x,b),⟨hxx,cutLeF_refl f b⟩,rfl⟩
+    change Split (qp t a ++ qq f b) g at h
+    rcases qz h with ⟨x,hx,rfl⟩ | ⟨y,hy,rfl⟩
+    · obtain ⟨x,hxx,rfl⟩ := qO t a hx
+      exact ⟨(x,b),⟨hxx,qI f b⟩,rfl⟩
     · obtain ⟨y,hyy,rfl⟩ := ih b hy
-      exact ⟨(a,y),⟨cutLe_refl t a,hyy⟩,rfl⟩
+      exact ⟨(a,y),⟨qE t a,hyy⟩,rfl⟩
 
-theorem lift_belowF (f : Forest) (a : CutF f) {g : Forest}
-    (h : BelowF (renderF f a) g) : ∃ b, cutLeF f a b ∧ g=renderF f b := by
+theorem qQ (f : qb) (a : CutF f) {g : qb}
+    (h : qh (qq f a) g) : ∃ b, qD f a b ∧ g=qq f b := by
   induction h with
-  | refl => exact ⟨a,cutLeF_refl f a,rfl⟩
+  | refl => exact ⟨a,qI f a,rfl⟩
   | tail _ step ih =>
     obtain ⟨b,hb,rfl⟩ := ih
-    obtain ⟨c,hc,rfl⟩ := lift_splitF f b step
-    exact ⟨c,cutLeF_trans f hb hc,rfl⟩
+    obtain ⟨c,hc,rfl⟩ := qP f b step
+    exact ⟨c,qJ f hb hc,rfl⟩
 
-theorem renderF_iff (f : Forest) (a b : CutF f) :
-    BelowF (renderF f a) (renderF f b) ↔ cutLeF f a b := by
-  refine ⟨fun h => ?_,cutF_sound f⟩
-  obtain ⟨c,hc,hc'⟩ := lift_belowF f a h
-  simpa only [← renderF_inj f hc'] using hc
+theorem qR (f : qb) (a b : CutF f) :
+    qh (qq f a) (qq f b) ↔ qD f a b := by
+  refine ⟨fun h => ?_,qN f⟩
+  obtain ⟨c,hc,hc'⟩ := qQ f a h
+  simpa only [← qv f hc'] using hc
 
-
-def LinearAt {α : Type*} (r : α → α → Prop) (a : α) : Prop :=
+def qS {α : Type*} (r : α → α → Prop) (a : α) : Prop :=
   ∀ b c, r b a → r c a → r b c ∨ r c b
 
-theorem linear_prod {α β : Type*} {r : α → α → Prop} {s : β → β → Prop}
+theorem qT {α β : Type*} {r : α → α → Prop} {s : β → β → Prop}
     {z : α} {w : β} (rr : ∀ x, r x x) (ss : ∀ y, s y y) (rmin : ∀ x, r z x) (smin : ∀ y, s w y)
     (rz : ∀ x, r x z → x=z) (sz : ∀ y, s y w → y=w) (a : α) (b : β) :
-    LinearAt (fun x y : α×β => r x.1 y.1 ∧ s x.2 y.2) (a,b) ↔
-      LinearAt r a ∧ LinearAt s b ∧ (a=z ∨ b=w) := by
+    qS (fun x y : α×β => r x.1 y.1 ∧ s x.2 y.2) (a,b) ↔
+      qS r a ∧ qS s b ∧ (a=z ∨ b=w) := by
   constructor
   · intro h
     refine ⟨?_,?_,?_⟩
@@ -540,21 +534,21 @@ theorem linear_prod {α β : Type*} {r : α → α → Prop} {s : β → β → 
       subst b₂
       exact (hr _ _ ha₁ ha₂).imp (fun ha => ⟨ha,smin _⟩) (fun ha => ⟨ha,smin _⟩)
 
-theorem linear_cut_zero (t : T) : LinearAt (cutLe t) (zeroCut t) := by
+theorem qU (t : T) : qS (cutLe t) (qn t) := by
   intro b c hb hc
-  rw [cutLe_to_zero t b hb,cutLe_to_zero t c hc]
-  exact Or.inl (cutLe_refl t _)
+  rw [qG t b hb,qG t c hc]
+  exact Or.inl (qE t _)
 
-theorem linear_cutF_zero (f : Forest) : LinearAt (cutLeF f) (zeroCutF f) := by
+theorem qV (f : qb) : qS (qD f) (qo f) := by
   intro b c hb hc
-  rw [cutLeF_to_zero f b hb,cutLeF_to_zero f c hc]
-  exact Or.inl (cutLeF_refl f _)
+  rw [qL f b hb,qL f c hc]
+  exact Or.inl (qI f _)
 
-theorem linear_cut_some (u : Unit) (l r : T) (a : Cut l) (b : Cut r) :
-    LinearAt (cutLe (.node u l r)) (some (a,b)) ↔
-    LinearAt (cutLe l) a ∧ LinearAt (cutLe r) b ∧ (a=zeroCut l ∨ b=zeroCut r) := by
-  refine Iff.trans ?_ (linear_prod (cutLe_refl l) (cutLe_refl r)
-    (cutLe_zero l) (cutLe_zero r) (cutLe_to_zero l) (cutLe_to_zero r) a b)
+theorem qW (u : Unit) (l r : T) (a : Cut l) (b : Cut r) :
+    qS (cutLe (.node u l r)) (some (a,b)) ↔
+    qS (cutLe l) a ∧ qS (cutLe r) b ∧ (a=qn l ∨ b=qn r) := by
+  refine Iff.trans ?_ (qT (qE l) (qE r)
+    (qF l) (qF r) (qG l) (qG r) a b)
   constructor
   · intro h x y hx hy
     exact h (some x) (some y) hx hy
@@ -566,14 +560,14 @@ theorem linear_cut_some (u : Unit) (l r : T) (a : Cut l) (b : Cut r) :
     · exact Or.inr trivial
     exact h x y hx hy
 
-theorem linear_cutF_cons (t : T) (f : Forest) (a : Cut t) (b : CutF f) :
-    LinearAt (cutLeF (t::f)) (a,b) ↔
-    LinearAt (cutLe t) a ∧ LinearAt (cutLeF f) b ∧ (a=zeroCut t ∨ b=zeroCutF f) :=
-  linear_prod (cutLe_refl t) (cutLeF_refl f) (cutLe_zero t) (cutLeF_zero f)
-    (cutLe_to_zero t) (cutLeF_to_zero f) a b
+theorem qX (t : T) (f : qb) (a : Cut t) (b : CutF f) :
+    qS (qD (t::f)) (a,b) ↔
+    qS (cutLe t) a ∧ qS (qD f) b ∧ (a=qn t ∨ b=qo f) :=
+  qT (qE t) (qI f) (qF t) (qK f)
+    (qG t) (qL f) a b
 
-abbrev NonzeroCuts (t : T) := {a : Cut t // LinearAt (cutLe t) a ∧ a ≠ zeroCut t}
-abbrev NonzeroCutsF (f : Forest) := {a : CutF f // LinearAt (cutLeF f) a ∧ a ≠ zeroCutF f}
+abbrev qY (t : T) := {a : Cut t // qS (cutLe t) a ∧ a ≠ qn t}
+abbrev qZ (f : qb) := {a : CutF f // qS (qD f) a ∧ a ≠ qo f}
 
 noncomputable def eqSum {α β : Type*} {p : α → Prop} {q : β → Prop}
     {z : α} {w : β} (pz : p z) (qw : q w) :
@@ -618,8 +612,7 @@ noncomputable def eqSum {α β : Type*} {p : α → Prop} {q : β → Prop}
     · have eb := he.resolve_left ea
       exact ⟨.inr (.inl ⟨a,ha,ea⟩),Subtype.ext (Prod.ext rfl eb.symm)⟩
 
-
-private noncomputable def cutFintype (t : T) : Fintype (Cut t) := by
+private noncomputable def z0 (t : T) : Fintype (Cut t) := by
   induction t with
   | nil => exact inferInstanceAs (Fintype Unit)
   | node u l r il ir =>
@@ -627,25 +620,25 @@ private noncomputable def cutFintype (t : T) : Fintype (Cut t) := by
     letI := ir
     exact inferInstanceAs (Fintype (Option (Cut l × Cut r)))
 
-private noncomputable def forestFintype (f : Forest) : Fintype (CutF f) := by
+private noncomputable def z1 (f : qb) : Fintype (CutF f) := by
   induction f with
   | nil => exact inferInstanceAs (Fintype Unit)
   | cons t f ih =>
-    letI := cutFintype t
+    letI := z0 t
     letI := ih
     exact inferInstanceAs (Fintype (Cut t × CutF f))
 
-noncomputable def strictNodeEquiv (u : Unit) (l r : T) :
-  NonzeroCuts (.node u l r) ≃
-    {p : Cut l × Cut r // LinearAt (cutLe l) p.1 ∧ LinearAt (cutLe r) p.2 ∧
-                         (p.1=zeroCut l ∨ p.2=zeroCut r)} where
+noncomputable def z2 (u : Unit) (l r : T) :
+  qY (.node u l r) ≃
+    {p : Cut l × Cut r // qS (cutLe l) p.1 ∧ qS (cutLe r) p.2 ∧
+                         (p.1=qn l ∨ p.2=qn r)} where
   toFun p := by
     obtain ⟨c,hc,ne⟩ := p
     change Option (Cut l × Cut r) at c
     rcases c with _|⟨a,b⟩
     · exact (ne rfl).elim
-    · exact ⟨(a,b),(linear_cut_some u l r a b).1 hc⟩
-  invFun p := ⟨some p.val,(linear_cut_some u l r p.val.1 p.val.2).2 p.prop, Option.some_ne_none _⟩
+    · exact ⟨(a,b),(qW u l r a b).1 hc⟩
+  invFun p := ⟨some p.val,(qW u l r p.val.1 p.val.2).2 p.prop, Option.some_ne_none _⟩
   left_inv p := by
     obtain ⟨c,hc,ne⟩ := p
     change Option (Cut l × Cut r) at c
@@ -654,23 +647,23 @@ noncomputable def strictNodeEquiv (u : Unit) (l r : T) :
     · rfl
   right_inv p := by rcases p with ⟨⟨a,b⟩,hp⟩; rfl
 
-theorem strictNodeCount (t : T) : Nat.card (NonzeroCuts t) = t.numNodes := by
+theorem z3 (t : T) : Nat.card (qY t) = t.numNodes := by
   classical
   induction t with
   | nil =>
-    have : IsEmpty (NonzeroCuts (.nil : T)) := ⟨fun a => a.prop.2 (by let a' : Unit := a.val; cases e : a'; exact e)⟩
+    have : IsEmpty (qY (.nil : T)) := ⟨fun a => a.prop.2 (by let a' : Unit := a.val; cases e : a'; exact e)⟩
     simp [BinaryTree.numNodes]
   | node u l r il ir =>
-    letI := cutFintype l
-    letI := cutFintype r
-    have h := Nat.card_congr ((strictNodeEquiv u l r).trans
-      (eqSum (linear_cut_zero l) (linear_cut_zero r)))
+    letI := z0 l
+    letI := z0 r
+    have h := Nat.card_congr ((z2 u l r).trans
+      (eqSum (qU l) (qU r)))
     have hu : Nat.card Unit = 1 := Nat.card_unique
     rw [Nat.card_sum,Nat.card_sum,hu,il,ir] at h
     rw [h]
     simp [BinaryTree.numNodes, Nat.add_comm]
 
-noncomputable def strictSomeEquiv {α : Type*} {p : α → Prop} {z : α} (h : p z) :
+noncomputable def z4 {α : Type*} {p : α → Prop} {z : α} (h : p z) :
     {a : α // p a} ≃ Unit ⊕ {a : α // p a ∧ a≠z} := by
   classical
   refine (Equiv.ofBijective (fun x =>
@@ -690,116 +683,115 @@ noncomputable def strictSomeEquiv {α : Type*} {p : α → Prop} {z : α} (h : p
     · exact ⟨.inl (),Subtype.ext eq.symm⟩
     · exact ⟨.inr ⟨a,ha,eq⟩,rfl⟩
 
-def nodesF (f : Forest) : ℕ := (f.map BinaryTree.numNodes).sum
+def z5 (f : qb) : ℕ := (f.map BinaryTree.numNodes).sum
 
-theorem strictForestCount (f : Forest) : Nat.card (NonzeroCutsF f) = nodesF f := by
+theorem z6 (f : qb) : Nat.card (qZ f) = z5 f := by
   classical
   induction f with
   | nil =>
-    have : IsEmpty (NonzeroCutsF []) := ⟨fun a => a.prop.2 (by let a' : Unit := a.val; cases e : a'; exact e)⟩
-    simp [nodesF]
+    have : IsEmpty (qZ []) := ⟨fun a => a.prop.2 (by let a' : Unit := a.val; cases e : a'; exact e)⟩
+    simp [z5]
   | cons t f ih =>
-    letI := cutFintype t
-    letI := forestFintype f
-    letI := forestFintype (t::f)
+    letI := z0 t
+    letI := z1 f
+    letI := z1 (t::f)
     have hu : Nat.card Unit = 1 := Nat.card_unique
-    have h₁ := Nat.card_congr (strictSomeEquiv (linear_cutF_zero (t::f)))
+    have h₁ := Nat.card_congr (z4 (qV (t::f)))
     rw [Nat.card_sum,hu] at h₁
-    let e : {x : CutF (t::f) // LinearAt (cutLeF (t::f)) x} ≃
-      {v : Cut t × CutF f // LinearAt (cutLe t) v.1 ∧ LinearAt (cutLeF f) v.2 ∧
-                         (v.1=zeroCut t ∨ v.2=zeroCutF f)} :=
-      Equiv.subtypeEquivRight (fun x => linear_cutF_cons t f x.1 x.2)
-    have h₂ := Nat.card_congr (e.trans (eqSum (linear_cut_zero t) (linear_cutF_zero f)))
-    rw [Nat.card_sum,Nat.card_sum,hu,strictNodeCount,ih] at h₂
+    let e : {x : CutF (t::f) // qS (qD (t::f)) x} ≃
+      {v : Cut t × CutF f // qS (cutLe t) v.1 ∧ qS (qD f) v.2 ∧
+                         (v.1=qn t ∨ v.2=qo f)} :=
+      Equiv.subtypeEquivRight (fun x => qX t f x.1 x.2)
+    have h₂ := Nat.card_congr (e.trans (eqSum (qU t) (qV f)))
+    rw [Nat.card_sum,Nat.card_sum,hu,z3,ih] at h₂
     rw [h₁] at h₂
-    change 1+Nat.card (NonzeroCutsF (t::f)) = 1+(t.numNodes+nodesF f) at h₂
-    change Nat.card (NonzeroCutsF (t::f)) = t.numNodes + nodesF f
+    change 1+Nat.card (qZ (t::f)) = 1+(t.numNodes+z5 f) at h₂
+    change Nat.card (qZ (t::f)) = t.numNodes + z5 f
     omega
 
-theorem allForestCount (f : Forest) :
-    Nat.card {a : CutF f // LinearAt (cutLeF f) a} = 1+nodesF f := by
-  letI := forestFintype f
+theorem z7 (f : qb) :
+    Nat.card {a : CutF f // qS (qD f) a} = 1+z5 f := by
+  letI := z1 f
   have hu : Nat.card Unit = 1 := Nat.card_unique
-  rw [Nat.card_congr (strictSomeEquiv (linear_cutF_zero f)), Nat.card_sum, hu,
-    strictForestCount]
+  rw [Nat.card_congr (z4 (qV f)), Nat.card_sum, hu,
+    z6]
 
-theorem split_preserves_leaves {f g : Forest} (h : Split f g) : leaves f = leaves g := by
+theorem z8 {f g : qb} (h : Split f g) : qj f = qj g := by
   induction h with
   | here x y f => simp [BinaryTree.numLeaves, Nat.add_assoc]
   | there x _ ih => simp [ih]
 
-theorem belowF_preserves_leaves {f g : Forest} (h : BelowF f g) : leaves f = leaves g := by
+theorem z9 {f g : qb} (h : qh f g) : qj f = qj g := by
   induction h with
   | refl => rfl
-  | tail _ step ih => exact ih.trans (split_preserves_leaves step)
+  | tail _ step ih => exact ih.trans (z8 step)
 
-theorem leaves_spine (s : T) : leaves (spine s) = s.numNodes := by
+theorem za (s : T) : qj (spine s) = s.numNodes := by
   induction s with
   | nil => rfl
   | node u l r il ir =>
     simp [spine,ir,BinaryTree.numLeaves_eq_numNodes_succ,BinaryTree.numNodes]
     omega
 
-theorem below_preserves_nodes {s t : T} (h : Below s t) : s.numNodes = t.numNodes := by
-  rw [← leaves_spine s,← leaves_spine t]
-  exact belowF_preserves_leaves (below_iff.mp h)
+theorem zb {s t : T} (h : Below s t) : s.numNodes = t.numNodes := by
+  rw [← za s,← za t]
+  exact z9 (qi.mp h)
 
-theorem nodes_spine_add (s : T) : nodesF (spine s)+(spine s).length = s.numNodes := by
+theorem zc (s : T) : z5 (spine s)+(spine s).length = s.numNodes := by
   induction s with
   | nil => rfl
   | node u l r il ir =>
-    simp [spine,nodesF] at *
+    simp [spine,z5] at *
     omega
 
-theorem lin_render (s : T) (a : CutF (spine s)) :
-    IsLinearInterval s (spineTree (renderF (spine s) a)) ↔
-      LinearAt (cutLeF (spine s)) a := by
+theorem zd (s : T) (a : CutF (spine s)) :
+    IsLinearInterval s (qc (qq (spine s) a)) ↔
+      qS (qD (spine s)) a := by
   let f := spine s
-  have eq : renderF f (zeroCutF f) = f := renderF_zero f
-  have h (b : CutF f) : Below s (spineTree (renderF f b)) := by
-    apply below_iff.mpr
-    rw [spine_tree]
-    simpa only [renderF_zero] using cutF_sound f (cutLeF_zero f b)
+  have eq : qq f (qo f) = f := qr f
+  have h (b : CutF f) : Below s (qc (qq f b)) := by
+    apply qi.mpr
+    rw [qd]
+    simpa only [qr] using qN f (qK f b)
   constructor
   · rintro ⟨_,ho⟩ b c hb hc
     refine (ho _ _ (h b) ?_ (h c) ?_).imp (fun h => ?_) (fun h => ?_)
-    · simpa only [below_iff,spine_tree] using cutF_sound f hb
-    · simpa only [below_iff,spine_tree] using cutF_sound f hc
-    · exact (renderF_iff f b c).mp (by simpa only [below_iff,spine_tree] using h)
-    · exact (renderF_iff f c b).mp (by simpa only [below_iff,spine_tree] using h)
+    · simpa only [qi,qd] using qN f hb
+    · simpa only [qi,qd] using qN f hc
+    · exact (qR f b c).mp (by simpa only [qi,qd] using h)
+    · exact (qR f c b).mp (by simpa only [qi,qd] using h)
   · refine fun ho => ⟨h a,?_⟩
     intro u v hu hut hv hvt
-    have hu' : BelowF (renderF f (zeroCutF f)) (spine u) := by simpa only [eq] using below_iff.mp hu
-    have hv' : BelowF (renderF f (zeroCutF f)) (spine v) := by simpa only [eq] using below_iff.mp hv
-    obtain ⟨b,_,hb⟩ := lift_belowF f (zeroCutF f) hu'
-    obtain ⟨c,_,hc⟩ := lift_belowF f (zeroCutF f) hv'
-    have hb' := (renderF_iff f b a).mp (by simpa only [below_iff,spine_tree,hb] using hut)
-    have hc' := (renderF_iff f c a).mp (by simpa only [below_iff,spine_tree,hc] using hvt)
-    simpa only [below_iff,hb,hc,renderF_iff] using ho b c hb' hc'
+    have hu' : qh (qq f (qo f)) (spine u) := by simpa only [eq] using qi.mp hu
+    have hv' : qh (qq f (qo f)) (spine v) := by simpa only [eq] using qi.mp hv
+    obtain ⟨b,_,hb⟩ := qQ f (qo f) hu'
+    obtain ⟨c,_,hc⟩ := qQ f (qo f) hv'
+    have hb' := (qR f b a).mp (by simpa only [qi,qd,hb] using hut)
+    have hc' := (qR f c a).mp (by simpa only [qi,qd,hc] using hvt)
+    simpa only [qi,hb,hc,qR] using ho b c hb' hc'
 
-noncomputable def linEquiv (s : T) :
-    {t : T // IsLinearInterval s t} ≃ {a : CutF (spine s) // LinearAt (cutLeF (spine s)) a} := by
-  refine (Equiv.ofBijective (fun a : {a : CutF (spine s) // LinearAt (cutLeF (spine s)) a} =>
-    (⟨spineTree (renderF (spine s) a.val),(lin_render s a.val).2 a.prop⟩ :
+noncomputable def ze (s : T) :
+    {t : T // IsLinearInterval s t} ≃ {a : CutF (spine s) // qS (qD (spine s)) a} := by
+  refine (Equiv.ofBijective (fun a : {a : CutF (spine s) // qS (qD (spine s)) a} =>
+    (⟨qc (qq (spine s) a.val),(zd s a.val).2 a.prop⟩ :
       {t : T // IsLinearInterval s t})) ⟨?_,?_⟩).symm
   · intro a b h
     apply Subtype.ext
-    apply renderF_inj
+    apply qv
     have q := congrArg (fun t : {t : T // IsLinearInterval s t} => spine t.val) h
     simpa using q
   · rintro ⟨t,ht⟩
-    have hf : BelowF (renderF (spine s) (zeroCutF (spine s))) (spine t) := by
-      simpa using below_iff.mp ht.1
-    obtain ⟨a,_,ha⟩ := lift_belowF _ _ hf
-    have e : spineTree (renderF (spine s) a) = t := by rw [← ha,tree_spine]
-    exact ⟨⟨a,(lin_render s a).1 (e.symm ▸ ht)⟩,Subtype.ext e⟩
+    have hf : qh (qq (spine s) (qo (spine s))) (spine t) := by
+      simpa using qi.mp ht.1
+    obtain ⟨a,_,ha⟩ := qQ _ _ hf
+    have e : qc (qq (spine s) a) = t := by rw [← ha,qe]
+    exact ⟨⟨a,(zd s a).1 (e.symm ▸ ht)⟩,Subtype.ext e⟩
 
-theorem tree_count (s : T) :
+theorem zf (s : T) :
     Nat.card {t : T // IsLinearInterval s t} = s.numNodes+1-(spine s).length := by
-  rw [Nat.card_congr (linEquiv s),allForestCount]
-  have h := nodes_spine_add s
+  rw [Nat.card_congr (ze s),z7]
+  have h := zc s
   omega
-
 
 end CombInterval
 
@@ -810,11 +802,11 @@ open scoped BigOperators
 def fiber (n : ℕ) (s : BinaryTree Unit) : Set (BinaryTree Unit) :=
   {t | t.numNodes = n ∧ IsLinearInterval s t}
 
-theorem fiber_finite (n : ℕ) (s : BinaryTree Unit) : (fiber n s).Finite :=
+theorem zg (n : ℕ) (s : BinaryTree Unit) : (fiber n s).Finite :=
   (BinaryTree.treesOfNumNodesEq n).finite_toSet.subset (fun _ ht =>
     BinaryTree.mem_treesOfNumNodesEq.mpr ht.1)
 
-def intervalsEquiv (n : ℕ) : ↑(linearIntervals n) ≃
+def zh (n : ℕ) : ↑(linearIntervals n) ≃
     Σ s : ↥(BinaryTree.treesOfNumNodesEq n), ↑(fiber n s.val) where
   toFun p := ⟨⟨p.val.1, BinaryTree.mem_treesOfNumNodesEq.mpr p.property.1⟩,
     ⟨p.val.2, p.property.2⟩⟩
@@ -822,43 +814,43 @@ def intervalsEquiv (n : ℕ) : ↑(linearIntervals n) ≃
   left_inv := by rintro ⟨⟨s,t⟩,h⟩; rfl
   right_inv := by rintro ⟨⟨s,hs⟩,⟨t,ht⟩⟩; rfl
 
-theorem count_from_fibers (n : ℕ)
-    (h : ∀ s, s.numNodes = n → (fiber n s).ncard = s.numNodes+1-CombCatalan.rightSpine s) :
+theorem zi (n : ℕ)
+    (h : ∀ s, s.numNodes = n → (fiber n s).ncard = s.numNodes+1-CombCatalan.q0 s) :
     (n + 2) * (linearIntervals n).ncard = catalan n * (n ^ 2 + 2) := by
   classical
   let (s : ↥(BinaryTree.treesOfNumNodesEq n)) : Fintype (fiber n s.val) :=
-    (fiber_finite n s.val).fintype
-  let : Fintype (linearIntervals n) := Fintype.ofEquiv _ (intervalsEquiv n).symm
-  have hc := Fintype.card_congr (intervalsEquiv n)
+    (zg n s.val).fintype
+  let : Fintype (linearIntervals n) := Fintype.ofEquiv _ (zh n).symm
+  have hc := Fintype.card_congr (zh n)
   rw [Fintype.card_sigma] at hc
   have he : (linearIntervals n).ncard =
-      ∑ s ∈ BinaryTree.treesOfNumNodesEq n, (s.numNodes+1-CombCatalan.rightSpine s) := by
+      ∑ s ∈ BinaryTree.treesOfNumNodesEq n, (s.numNodes+1-CombCatalan.q0 s) := by
     rw [Set.ncard_eq_toFinset_card', Set.toFinset_card, hc]
     calc
-      _ = ∑ s : ↥(BinaryTree.treesOfNumNodesEq n), (s.val.numNodes+1-CombCatalan.rightSpine s.val) := by
+      _ = ∑ s : ↥(BinaryTree.treesOfNumNodesEq n), (s.val.numNodes+1-CombCatalan.q0 s.val) := by
         apply Finset.sum_congr rfl
         intro s _
         rw [← h s.val (BinaryTree.mem_treesOfNumNodesEq.mp s.property)]
         rw [Set.ncard_eq_toFinset_card', Set.toFinset_card]
-      _ = _ := Finset.sum_attach (BinaryTree.treesOfNumNodesEq n) (fun s => s.numNodes+1-CombCatalan.rightSpine s)
-  rw [he, CombCatalan.aggregate]
+      _ = _ := Finset.sum_attach (BinaryTree.treesOfNumNodesEq n) (fun s => s.numNodes+1-CombCatalan.q0 s)
+  rw [he, CombCatalan.qa]
 
 end OMA.S_oeis_a344191
 
-private theorem comb_spine_eq (s : BinaryTree Unit) :
-    (CombInterval.spine s).length = CombCatalan.rightSpine s := by
+private theorem zj (s : BinaryTree Unit) :
+    (CombInterval.spine s).length = CombCatalan.q0 s := by
   induction s with
   | nil => rfl
-  | node u l r il ir => simp [CombInterval.spine,CombCatalan.rightSpine,ir]
+  | node u l r il ir => simp [CombInterval.spine,CombCatalan.q0,ir]
 
 open OMA.S_oeis_a344191 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a344191.main := by
   intro n
-  apply count_from_fibers n
+  apply zi n
   intro s hs
   have eq : fiber n s = {t | IsLinearInterval s t} := by
     ext t
     change (t.numNodes=n ∧ IsLinearInterval s t) ↔ IsLinearInterval s t
-    exact ⟨And.right, fun h => ⟨(CombInterval.below_preserves_nodes h.1).symm.trans hs,h⟩⟩
-  rw [eq, ← Nat.card_coe_set_eq, ← comb_spine_eq]
-  exact CombInterval.tree_count s
+    exact ⟨And.right, fun h => ⟨(CombInterval.zb h.1).symm.trans hs,h⟩⟩
+  rw [eq, ← Nat.card_coe_set_eq, ← zj]
+  exact CombInterval.zf s
