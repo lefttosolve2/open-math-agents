@@ -1,0 +1,11 @@
+# Exact lower bound from the classical Hénon trellis
+
+For \(H(x,y)=(1+y-7x^2/5,3x/10)\) and the compact set \(K\) of bounded full orbits, the interval is \([0.46469925638150,0.6932]\). The lower endpoint improves the published decimal \(0.46469\) by refining the arithmetic on the published trellis.
+
+Newhouse, Berz, Grote and Makino give the return times \(r_i\) and crossing multiplicities \(A_{ij}\) in equations (11) and (12) of [On the estimation of topological entropy on surfaces](https://www.bmtdynamics.org/pub/papers/HenonEntExp07/HenonEntExp07.pdf). Section 5 constructs the return tower from those data, and Theorem 7.2 supplies the geometric enclosure properties. The program creates \(r_i\) levels for each source rectangle. Each level except the last has one edge to the next level. The last has \(A_{ij}\) edges to the first level for rectangle \(j\). Section 5 applies Theorem 3.3 and Remark 3.5 to this tower to obtain the lower bound \(\log\rho(B)\) from its nonnegative adjacency matrix \(B\). The planar entropy bound applies to a compact invariant subset by Remark 2.2. That subset lies in \(K\), so entropy monotonicity gives the same lower bound on \(K\).
+
+The program iterates \(B\) on a vector of ones to generate positive integer weights. For the resulting positive vector \(v\), it verifies \(qv\le Bv\le Qv\) componentwise for rationals \(q,Q\). Iterating the inequalities bounds \(\rho(B)\) between \(q\) and \(Q\). This uses integer arithmetic and holds for any positive vector satisfying the inequalities.
+
+For \(x>1\), write \(y=(x-1)/(x+1)\). The first \(m\) terms of \(2\sum_{j\ge0} y^{2j+1}/(2j+1)\) bound \(\log x\) below. The positive remainder is at most \(2y^{2m+1}/((2m+1)(1-y^2))\). Rational comparisons at \(q\) and \(Q\) enclose the printed tower's \(\log\rho(B)\) between \(0.46469925638150\) and \(0.46469925638151\). Section 5 prints a numerical approximation of \(0.4646992601904559\), which is outside this enclosure. The lower endpoint here uses the matrix entries and return times printed in the paper. A separate comparison certifies that \(0.6932\) exceeds \(\log 2\), which bounds the entropy on \(K\) by the real polynomial automorphism degree bound of [Friedland and Milnor](https://doi.org/10.1017/S014338570000482X).
+
+Run `python3 run.py` to check the interval using only the standard library.
