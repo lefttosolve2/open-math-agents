@@ -17,9 +17,9 @@ theorem OMA.solution : type_of% @OMA.S_mse_4857428.main := by
   filter_upwards [eventually_ne_atTop (0 : ℕ)] with n hn
   have hn' : (n : ℂ) ≠ 0 := by exact_mod_cast hn
   have hpz : (∏ j ∈ Finset.range (n + 1), (z + (j : ℂ))) ≠ 0 :=
-    Finset.prod_ne_zero_iff.mpr fun j _ => by simpa [add_eq_zero_iff_eq_neg] using hz j
+    Finset.prod_ne_zero_iff.mpr fun j _ => by grind
   have hpw : (∏ j ∈ Finset.range (n + 1), (w + (j : ℂ))) ≠ 0 :=
-    Finset.prod_ne_zero_iff.mpr fun j _ => by simpa [add_eq_zero_iff_eq_neg] using hw j
+    Finset.prod_ne_zero_iff.mpr fun j _ => by grind
   have hnz : (n : ℂ) ^ z ≠ 0 := Complex.cpow_ne_zero_iff.mpr (Or.inl hn')
   have hf : (n.factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
   dsimp [Complex.GammaSeq]

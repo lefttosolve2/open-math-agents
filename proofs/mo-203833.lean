@@ -12,8 +12,7 @@ theorem OMA.W283.reindex (n : ℕ) (F : Finset (Sym2 (Fin n)) → ℝ) :
     simp only [Finset.mem_powerset]
     exact SimpleGraph.edgeFinset_subset_edgeFinset.mpr le_top
   · intro A _; exact Finset.mem_univ _
-  · intro G _
-    simp only [SimpleGraph.coe_edgeFinset, SimpleGraph.fromEdgeSet_edgeSet]
+  · simp
   · intro A hA
     simp only [Finset.mem_powerset] at hA
     ext e
@@ -47,7 +46,7 @@ theorem OMA.W283.count {α : Type} [DecidableEq α] (E A : Finset α) (P : α �
   rw [Finset.sum_boole]
   split_ifs with h
   · obtain ⟨a, ha⟩ := Finset.card_eq_one.mp h
-    have haA : a ∈ A.filter P := by rw [ha]; exact Finset.mem_singleton_self a
+    have haA : a ∈ A.filter P := by grind
     rw [Finset.mem_filter] at haA
     symm
     rw [Nat.cast_eq_one, Finset.card_eq_one]
@@ -55,12 +54,11 @@ theorem OMA.W283.count {α : Type} [DecidableEq α] (E A : Finset α) (P : α �
     ext s
     simp only [Finset.mem_filter, Finset.mem_singleton, Finset.mem_sdiff]
     constructor
-    · rintro ⟨⟨_, hs⟩, h1, h2⟩
-      exact h1 a haA.1 haA.2 |>.symm
+    · grind
     · rintro rfl
       refine ⟨⟨hA haA.1, haA.2⟩, fun e he hPe => ?_, fun e he hne => ?_⟩
       · have : e ∈ A.filter P := Finset.mem_filter.mpr ⟨he, hPe⟩
-        rw [ha] at this; exact Finset.mem_singleton.mp this
+        grind
       · exact he.2 (hne ▸ haA.1)
   · symm
     rw [Nat.cast_eq_zero, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
@@ -69,9 +67,7 @@ theorem OMA.W283.count {α : Type} [DecidableEq α] (E A : Finset α) (P : α �
     apply h
     rw [Finset.card_eq_one]
     refine ⟨s, ?_⟩
-    have hsA : s ∈ A := by
-      by_contra hn
-      exact h2 s (Finset.mem_sdiff.mpr ⟨hs.1, hn⟩) rfl
+    have hsA : s ∈ A := by grind
     ext e
     simp only [Finset.mem_filter, Finset.mem_singleton]
     constructor
@@ -100,11 +96,7 @@ theorem OMA.W283.prodval {α : Type} [DecidableEq α] (E : Finset α) (P : α �
   rw [Finset.prod_congr rfl (g := fun e => if P e then q else 1)]
   · rw [Finset.prod_ite, Finset.prod_const, Finset.prod_const_one, mul_one, Finset.filter_erase,
       Finset.card_erase_of_mem (Finset.mem_filter.mpr ⟨hs, hPs⟩)]
-  · intro e he
-    have hne : e ≠ s := Finset.ne_of_mem_erase he
-    by_cases hP : P e
-    · simp [hP, hne]
-    · simp [hP, hne, hpq]
+  · grind
 
 theorem OMA.W283.total {α : Type} [DecidableEq α] (E : Finset α) (P : α → Prop)
     [DecidablePred P] (p q : ℝ) (hpq : p + q = 1) :

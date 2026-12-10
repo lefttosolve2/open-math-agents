@@ -26,8 +26,8 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2006_04927.main := by
     obtain ⟨hxmin, hxmax⟩ := Finset.mem_Icc.mp hx
     have hymax := Finset.mem_range.mp hy
     refine Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨?_, ?_⟩, ?_⟩
-    · exact Finset.mem_range.mpr (Nat.lt_succ_of_le hxmax)
-    · exact Finset.mem_range.mpr (hymax.trans_le (hyg.trans (Nat.le_succ g)))
+    · grind
+    · grind
     · have hxreal : x₀ ≤ (x : ℝ) := Nat.ceil_le.mp hxmin
       have hyreal : (y : ℝ) < y₀ := Nat.lt_ceil.mp hymax
       dsimp [x₀, y₀] at hxreal hyreal
@@ -43,15 +43,14 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2006_04927.main := by
         ring
       _ ≤ ((g + 1 - ⌈x₀⌉₊ : ℕ) : ℝ) * (⌈y₀⌉₊ : ℝ) :=
         mul_le_mul hwidth (Nat.le_ceil y₀) hy₀ (Nat.cast_nonneg _)
-      _ = (rect.card : ℝ) := by
-        simp only [rect, Finset.card_product, Nat.card_Icc, Finset.card_range, Nat.cast_mul]
+      _ = (rect.card : ℝ) := by aesop
       _ ≤ (latticeCount a g : ℝ) := by exact_mod_cast hrect
   · have hcard : latticeCount a g ≤ (g + 1) * (g + 1) := by
       unfold latticeCount
       simpa only [Finset.card_product, Finset.card_range] using
         (Finset.card_filter_le (Finset.range (g + 1) ×ˢ Finset.range (g + 1))
           (fun p : ℕ × ℕ => 2 * (p.2 : ℝ) < (p.1 : ℝ) - a * g))
-    have hg₁ : (1 : ℝ) ≤ g := by exact_mod_cast (Nat.one_le_iff_ne_zero.mpr hg.ne')
+    have hg₁ : (1 : ℝ) ≤ g := by aesop
     calc
       (latticeCount a g : ℝ) ≤ ((g : ℝ) + 1) * ((g : ℝ) + 1) := by exact_mod_cast hcard
       _ ≤ (2 * (g : ℝ)) * (2 * (g : ℝ)) := by gcongr <;> linarith
