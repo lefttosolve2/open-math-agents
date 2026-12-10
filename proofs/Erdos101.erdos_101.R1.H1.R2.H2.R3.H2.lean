@@ -1,5 +1,7 @@
 import OMAReductions.R_Erdos101_erdos_101_R1_H1_R2_H2_R3
 import Mathlib
+-- Erdos101.erdos_101.R1.H1.R2.H2.R3.H2: shorter proof (unused auxiliary lemmas removed)
+-- Credit: @yongukpark
 
 /-!
 # Proved Hypotheses `H1`, `H2`, `H3` for `Erdos101.erdos_101.R1.H1.R2.H2.R3`
