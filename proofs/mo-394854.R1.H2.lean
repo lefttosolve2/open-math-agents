@@ -1,10 +1,10 @@
 import OMAReductions.R_mo_394854_R1
 import Mathlib
+open OMA.R_mo_394854_R1 (linear_ratio rising_limit multi_limit)
 
 /-!
 # Character counts for lattice polytopes in growing dimension
 
-Credit: @seionwon. Results for a fixed bound on normalized lattice volume,
 following the question of Riccardo Pengo (MathOverflow 394854).
 -/
 
@@ -77,46 +77,6 @@ theorem balanced_sandwich (n : ℕ) :
 end Balanced
 
 /-! ## Leading terms of the multiset counts -/
-
-lemma linear_ratio (a : ℝ) :
-    Tendsto (fun n : ℕ => ((n:ℝ)+a)/((n:ℝ)+1)) atTop (𝓝 1) := by
-  have ht : Tendsto (fun n : ℕ => (n:ℝ)+1) atTop atTop :=
-    tendsto_atTop_add_const_right atTop 1 tendsto_natCast_atTop_atTop
-  have h := (tendsto_const_nhds (x:=a-1)).div_atTop ht
-  have g := h.const_add 1
-  simp only [add_zero] at g
-  apply g.congr
-  intro n
-  field_simp
-  ring
-
-lemma rising_limit (k t : ℕ) :
-    Tendsto (fun n : ℕ => (((n+t+1).ascFactorial k : ℕ) : ℝ) / ((n:ℝ)+1)^k)
-      atTop (𝓝 1) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have h := (linear_ratio ((t:ℝ)+1+k)).mul ih
-    simp only [one_mul] at h
-    apply h.congr
-    intro n
-    rw [Nat.ascFactorial_succ,Nat.cast_mul,pow_succ]
-    push_cast
-    have hn : (n:ℝ)+1 ≠ 0 := by positivity
-    field_simp [hn]
-    ring
-
-lemma multi_limit (k t : ℕ) :
-    Tendsto (fun n : ℕ => ((Nat.multichoose (k+1) (n+t) : ℕ) : ℝ) / ((n:ℝ)+1)^k)
-      atTop (𝓝 (1 / (k.factorial:ℝ))) := by
-  have h := (rising_limit k t).div_const (k.factorial:ℝ)
-  apply h.congr
-  intro n
-  have e := Nat.ascFactorial_eq_factorial_mul_choose (n+t) k
-  rw [Nat.multichoose_eq,show k+1+(n+t)-1=n+t+k by omega,Nat.choose_symm_add]
-  rw [e,Nat.cast_mul]
-  have hf : (k.factorial:ℝ) ≠ 0 := by positivity
-  field_simp
 
 /-- The group has q characters. Among d+1 coordinates the zero-sum constraint costs a factor q. -/
 theorem balanced_limit (G : Type*) [AddCommGroup G] [Fintype G] [DecidableEq G] :

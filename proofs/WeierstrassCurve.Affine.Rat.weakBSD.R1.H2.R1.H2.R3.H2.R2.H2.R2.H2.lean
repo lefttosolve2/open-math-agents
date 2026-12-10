@@ -1,11 +1,8 @@
 import OMAReductions.R_WeierstrassCurve_Affine_Rat_weakBSD_R1_H2_R1_H2_R3_H2_R2_H2_R2
 import Mathlib
+open OMA.R_WeierstrassCurve_Affine_Rat_weakBSD_R1_H2_R1_H2_R3_H2_R2 (geometric_variableChange_equiv)
 
 -- Step WeierstrassCurve.Affine.Rat.weakBSD.R1.H2.R1.H2.R3.H2.R2.H2.R2.H2
--- Credit: @JoakimMunkhammar
--- Coordinate-change helpers adapted from PR #130522 (@perturbedmuffin),
--- with earlier contributions credited there to Michael Stoll and @nijv.
--- Complex-multiplication helpers adapted from PR #148909 (@thijsmissiaen).
 -- The descent and cohomology argument proves the complete registered H2.
 
 -- Source section: IsogenyPoints.lean
@@ -48,147 +45,7 @@ theorem nonsingular_of_equation {b x y : K} (hb : b ≠ 0)
   (curve b).equation_iff_nonsingular_of_Δ_ne_zero (curve_delta_ne_zero hb) |>.mp
     ((equation_iff b x y).mpr h)
 
-
 end Field
-
-set_option maxHeartbeats 1500000 in
-theorem geometric_variableChange_equiv {F : Type*} [Field F] [DecidableEq F]
-    (W : WeierstrassCurve F) (C : VariableChange F) [W.IsElliptic] :
-    ∃ e : (C • W).toAffine.Point ≃+ W.toAffine.Point,
-      ∀ (x y : F) (h : (C • W).toAffine.Nonsingular x y),
-      ∃ h' : W.toAffine.Nonsingular ((C.u : F)^2*x+C.r) ((C.u : F)^3*y+(C.u : F)^2*C.s*x+C.t),
-      e (.some x y h) = .some _ _ h' := by
-  have variableChange_negY (x y : F) :
-      W.toAffine.negY ((C.u : F) ^ 2 * x + C.r)
-          ((C.u : F) ^ 3 * y + (C.u : F) ^ 2 * C.s * x + C.t)
-        = (C.u : F) ^ 3 * (C • W).toAffine.negY x y + (C.u : F) ^ 2 * C.s * x + C.t := by
-    simp [negY, variableChange_a₁, variableChange_a₃]
-    field
-
-
-  have variableChange_negY_ne {x₁ x₂ y₁ y₂ : F}
-      (hxy : ¬(x₁ = x₂ ∧ y₁ = (C • W).toAffine.negY x₂ y₂)) :
-      ¬((C.u : F) ^ 2 * x₁ + C.r = (C.u : F) ^ 2 * x₂ + C.r ∧
-        (C.u : F) ^ 3 * y₁ + (C.u : F) ^ 2 * C.s * x₁ + C.t = W.toAffine.negY
-          ((C.u : F) ^ 2 * x₂ + C.r) ((C.u : F) ^ 3 * y₂ + (C.u : F) ^ 2 * C.s * x₂ + C.t)) := by
-    have hu : (C.u : F) ≠ 0 := C.u.ne_zero
-    intro ⟨hX, hY⟩
-    have hx : x₁ = x₂ := mul_left_cancel₀ (pow_ne_zero 2 hu) (by linear_combination hX)
-    subst hx
-    rw [variableChange_negY] at hY
-    exact hxy ⟨rfl, mul_left_cancel₀ (pow_ne_zero 3 hu) (by linear_combination hY)⟩
-
-  have variableChange_addX (x₁ x₂ ℓ : F) :
-      W.toAffine.addX ((C.u : F) ^ 2 * x₁ + C.r) ((C.u : F) ^ 2 * x₂ + C.r) ((C.u : F) * ℓ + C.s)
-        = (C.u : F) ^ 2 * (C • W).toAffine.addX x₁ x₂ ℓ + C.r := by
-    simp [addX, variableChange_a₁, variableChange_a₂]
-    field
-
-  have variableChange_negAddY (x₁ x₂ y₁ ℓ : F) :
-      W.toAffine.negAddY ((C.u : F) ^ 2 * x₁ + C.r) ((C.u : F) ^ 2 * x₂ + C.r)
-          ((C.u : F) ^ 3 * y₁ + (C.u : F) ^ 2 * C.s * x₁ + C.t) ((C.u : F) * ℓ + C.s)
-        = (C.u : F) ^ 3 * (C • W).toAffine.negAddY x₁ x₂ y₁ ℓ
-          + (C.u : F) ^ 2 * C.s * (C • W).toAffine.addX x₁ x₂ ℓ + C.t := by
-    simp [negAddY, addX, variableChange_a₁, variableChange_a₂]
-    field
-
-  have variableChange_addY (x₁ x₂ y₁ ℓ : F) :
-      W.toAffine.addY ((C.u : F) ^ 2 * x₁ + C.r) ((C.u : F) ^ 2 * x₂ + C.r)
-          ((C.u : F) ^ 3 * y₁ + (C.u : F) ^ 2 * C.s * x₁ + C.t) ((C.u : F) * ℓ + C.s)
-        = (C.u : F) ^ 3 * (C • W).toAffine.addY x₁ x₂ y₁ ℓ
-          + (C.u : F) ^ 2 * C.s * (C • W).toAffine.addX x₁ x₂ ℓ + C.t := by
-    simp only [addY, variableChange_negAddY, variableChange_addX, variableChange_negY]
-
-  have variableChange_slope {x₁ x₂ y₁ y₂ : F}
-      (h₁ : (C • W).toAffine.Equation x₁ y₁) (h₂ : (C • W).toAffine.Equation x₂ y₂)
-      (hxy : ¬(x₁ = x₂ ∧ y₁ = (C • W).toAffine.negY x₂ y₂)) :
-      W.toAffine.slope ((C.u : F) ^ 2 * x₁ + C.r) ((C.u : F) ^ 2 * x₂ + C.r)
-          ((C.u : F) ^ 3 * y₁ + (C.u : F) ^ 2 * C.s * x₁ + C.t)
-          ((C.u : F) ^ 3 * y₂ + (C.u : F) ^ 2 * C.s * x₂ + C.t)
-        = (C.u : F) * (C • W).toAffine.slope x₁ x₂ y₁ y₂ + C.s := by
-    have hu : (C.u : F) ≠ 0 := C.u.ne_zero
-    rcases eq_or_ne x₁ x₂ with rfl | hx
-    · have hy : y₁ ≠ (C • W).toAffine.negY x₁ y₂ := fun h ↦ hxy ⟨rfl, h⟩
-      obtain rfl := Y_eq_of_Y_ne h₁ h₂ rfl hy
-      have hΦy : (C.u : F) ^ 3 * y₁ + (C.u : F) ^ 2 * C.s * x₁ + C.t
-          ≠ W.toAffine.negY ((C.u : F) ^ 2 * x₁ + C.r)
-              ((C.u : F) ^ 3 * y₁ + (C.u : F) ^ 2 * C.s * x₁ + C.t) := by
-        rw [variableChange_negY]
-        exact fun h ↦ hy (mul_left_cancel₀ (pow_ne_zero 3 hu) (by linear_combination h))
-      rw [W.toAffine.slope_of_Y_ne rfl hΦy, (C • W).toAffine.slope_of_Y_ne rfl hy,
-        ← mul_div_assoc, div_add' _ _ _ (sub_ne_zero.mpr hy),
-        div_eq_div_iff (sub_ne_zero.mpr hΦy) (sub_ne_zero.mpr hy)]
-      simp [negY, variableChange_a₁, variableChange_a₂, variableChange_a₃, variableChange_a₄]
-      field
-    · have hΦx : (C.u : F) ^ 2 * x₁ + C.r ≠ (C.u : F) ^ 2 * x₂ + C.r := by
-        simpa [mul_right_inj' (pow_ne_zero 2 hu)] using hx
-      rw [W.toAffine.slope_of_X_ne hΦx, (C • W).toAffine.slope_of_X_ne hx]
-      have h1 := sub_ne_zero.mpr hΦx
-      have h2 := sub_ne_zero.mpr hx
-      field
-
-
-  have variableChange_equation (x y : F) :
-      W.toAffine.Equation ((C.u : F) ^ 2 * x + C.r)
-          ((C.u : F) ^ 3 * y + (C.u : F) ^ 2 * C.s * x + C.t)
-        ↔ (C • W).toAffine.Equation x y := by
-    have hu : (C.u : F) ≠ 0 := C.u.ne_zero
-    simp only [equation_iff', variableChange_a₁, variableChange_a₂, variableChange_a₃,
-      variableChange_a₄, variableChange_a₆, Units.val_inv_eq_inv_val, field]
-    refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩ <;> linear_combination h
-
-  let f : (C • W).toAffine.Point → W.toAffine.Point
-    | .zero => .zero
-    | .some x y h => .some ((C.u : F)^2*x+C.r) ((C.u : F)^3*y+(C.u : F)^2*C.s*x+C.t)
-        (equation_iff_nonsingular.mp
-          ((variableChange_equation x y).mpr (equation_iff_nonsingular.mpr h)))
-  have f0 : f 0 = 0 := rfl
-  have fs {x y : F} (h : (C • W).toAffine.Nonsingular x y) :
-      f (.some x y h) = .some ((C.u : F)^2*x+C.r) ((C.u : F)^3*y+(C.u : F)^2*C.s*x+C.t)
-        (equation_iff_nonsingular.mp
-          ((variableChange_equation x y).mpr (equation_iff_nonsingular.mpr h))) := rfl
-  have hu : (C.u : F) ≠ 0 := C.u.ne_zero
-  have eq_some (V : WeierstrassCurve F) {x₁ x₂ y₁ y₂ : F} (hx : x₁ = x₂) (hy : y₁ = y₂)
-      {h₁ : V.toAffine.Nonsingular x₁ y₁} {h₂ : V.toAffine.Nonsingular x₂ y₂} :
-      (some x₁ y₁ h₁ : V.toAffine.Point) = some x₂ y₂ h₂ := by subst hx hy; rfl
-  have injF : Function.Injective f := by
-    rintro (_ | ⟨x₁, y₁, h₁⟩) (_ | ⟨x₂, y₂, h₂⟩) h
-    · rfl
-    · simp [f] at h
-    · simp [f] at h
-    · rw [fs h₁, fs h₂] at h
-      injection h with hX hY
-      have hx : x₁ = x₂ := mul_left_cancel₀ (pow_ne_zero 2 hu) (by linear_combination hX)
-      exact eq_some (C • W) hx
-        (mul_left_cancel₀ (pow_ne_zero 3 hu) (by linear_combination hY - (C.u : F)^2 * C.s * hx))
-  have surF : Function.Surjective f := by
-    rintro (_ | ⟨X,Y,h⟩)
-    · exact ⟨0, f0⟩
-    · let x := (X-C.r)/(C.u : F)^2
-      let y := (Y-((C.u : F)^2*C.s*x+C.t))/(C.u : F)^3
-      have hx : (C.u : F)^2*x+C.r = X := by dsimp [x]; field
-      have hy : (C.u : F)^3*y+(C.u : F)^2*C.s*x+C.t = Y := by dsimp only [y]; field
-      have eq' : (C • W).toAffine.Equation x y := (variableChange_equation x y).mp <|
-        hx ▸ hy ▸ (equation_iff_nonsingular.mpr h)
-      exact ⟨.some x y (equation_iff_nonsingular.mp eq'), eq_some W hx hy⟩
-  let g : (C • W).toAffine.Point →+ W.toAffine.Point := {
-    toFun := f
-    map_zero' := f0
-    map_add' := by
-      rintro (_ | ⟨x₁, y₁, h₁⟩) (_ | ⟨x₂, y₂, h₂⟩)
-      any_goals rfl
-      simp only [fs]
-      have e₁ : (C • W).toAffine.Equation x₁ y₁ := equation_iff_nonsingular.mpr h₁
-      have e₂ : (C • W).toAffine.Equation x₂ y₂ := equation_iff_nonsingular.mpr h₂
-      by_cases hxy : x₁ = x₂ ∧ y₁ = (C • W).toAffine.negY x₂ y₂
-      · rw [add_of_Y_eq hxy.1 hxy.2, f0]
-        refine (add_of_Y_eq ?_ ?_).symm
-        · rw [hxy.1]
-        · rw [variableChange_negY, hxy.2, hxy.1]
-      · rw [add_some hxy, add_some (variableChange_negY_ne hxy)]
-        simp only [f, variableChange_slope e₁ e₂ hxy, variableChange_addX, variableChange_addY] }
-  exact ⟨AddEquiv.ofBijective g ⟨injF,surF⟩, fun x y h ↦ ⟨_,fs h⟩⟩
-
 
 section Scaling
 
@@ -204,7 +61,6 @@ theorem curvePointEquiv_some {E F : WeierstrassCurve.Affine K} (hEF : E = F)
     ∃ h' : F.Nonsingular x y, curvePointEquiv hEF (.some x y h) = .some x y h' := by
   subst F
   exact ⟨h, rfl⟩
-
 
 variable [CharZero K]
 

@@ -1,24 +1,13 @@
 import OMAReductions.R_oeis_a269513_R1
+open OMA.S_oeis_a269513 (InClass Adjacent RecordEnding)
 
 -- Step oeis-a269513.R1.H1: hypothesis H1 of reduction oeis-a269513.R1
--- Credit: @58trgrgy2s-oss
 -- H1 := {q : ℕ | RecordEnding q}.Infinite
 -- Proof: gaps between consecutive primes ≡ 5 (mod 8) are unbounded (n!+2, ..., n!+n are composite,
 -- Dirichlet gives class primes past any bound); for any N, the adjacent pair with gap > N whose
 -- upper endpoint is least is a record, and its endpoint exceeds N.
 
 namespace OMA.P_oeis_a269513_R1_H1
-
-def InClass (p : ℕ) : Prop :=
-  p.Prime ∧ p % 8 = 5
-
-def Adjacent (p q : ℕ) : Prop :=
-  InClass p ∧ InClass q ∧ p < q ∧
-    ∀ r : ℕ, p < r → r < q → ¬ InClass r
-
-def RecordEnding (q : ℕ) : Prop :=
-  ∃ p, Adjacent p q ∧
-    ∀ u v : ℕ, v < q → Adjacent u v → v - u < q - p
 
 lemma exists_class_gt (n : ℕ) : ∃ p, n < p ∧ InClass p := by
   have hu : IsUnit (5 : ZMod 8) := by decide
