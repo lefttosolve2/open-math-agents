@@ -24,15 +24,15 @@ def right : BT → BT
   | .nil => z
   | .node _ _ r => r
 
-theorem size_eq_zero (s : BT) : size s = 0 ↔ s = z := by
+theorem qu (s : BT) : size s = 0 ↔ s = z := by
   cases s <;> simp [size, z]
 
 @[simp] theorem size_nil : size z = 0 := rfl
-@[simp] theorem size_node (l r : BT) : size (N l r) = size l + size r + 1 := rfl
+@[simp] theorem qC (l r : BT) : size (N l r) = size l + size r + 1 := rfl
 @[simp] theorem left_node (l r : BT) : left (N l r) = l := rfl
 @[simp] theorem right_node (l r : BT) : right (N l r) = r := rfl
 @[simp] theorem t_nil : T z = z := rfl
-@[simp] theorem t_node (l r : BT) : T (N l r) = N (T r) (T l) := rfl
+@[simp] theorem qz (l r : BT) : T (N l r) = N (T r) (T l) := rfl
 @[simp] theorem p_nil : P z = z := rfl
 @[simp] theorem p_node (l r : BT) : P (N l r) = app (P r) (stem (P l)) := rfl
 @[simp] theorem nil_app (s : BT) : app z s = s := rfl
@@ -43,7 +43,7 @@ theorem size_eq_zero (s : BT) : size s = 0 ↔ s = z := by
   | nil => rfl
   | node a l r ihl ihr => cases a; simp [ihr]
 
-theorem app_assoc (u v w : BT) : app (app u v) w = app u (app v w) := by
+theorem qD (u v w : BT) : app (app u v) w = app u (app v w) := by
   induction u with
   | nil => rfl
   | node a l r ihl ihr => cases a; simp [ihr]
@@ -53,7 +53,7 @@ theorem app_assoc (u v w : BT) : app (app u v) w = app u (app v w) := by
   | nil => simp
   | node a l r ihl ihr => cases a; simp; omega
 
-@[simp] theorem size_t (s : BT) : size (T s) = size s := by
+@[simp] theorem qE (s : BT) : size (T s) = size s := by
   induction s with
   | nil => rfl
   | node a l r ihl ihr => cases a; simp [ihl, ihr]; omega
@@ -66,7 +66,7 @@ theorem app_assoc (u v w : BT) : app (app u v) w = app u (app v w) := by
 theorem p_app (u v : BT) : P (app u v) = app (P v) (P u) := by
   induction u with
   | nil => simp
-  | node a l r ihl ihr => cases a; simp [ihr, app_assoc]
+  | node a l r ihl ihr => cases a; simp [ihr, qD]
 
 @[simp] theorem tt (s : BT) : T (T s) = s := by
   induction s with
@@ -78,12 +78,12 @@ theorem p_app (u v : BT) : P (app u v) = app (P v) (P u) := by
   | nil => rfl
   | node a l r ihl ihr => cases a; simp [p_app, ihl, ihr]
 
-theorem size_left_lt {s : BT} (hs : s ≠ z) : size (left s) < size s := by
+theorem qt {s : BT} (hs : s ≠ z) : size (left s) < size s := by
   cases s with
   | nil => contradiction
   | node a l r => cases a; simp
 
-theorem p_left_lt_right (l r : BT) (hr : r ≠ z) :
+theorem q4 (l r : BT) (hr : r ≠ z) :
     size (left (P (N l r))) < size r := by
   have hl : left (app (P r) (stem (P l))) = left (P r) := by
     have h : P r ≠ z := by
@@ -96,9 +96,9 @@ theorem p_left_lt_right (l r : BT) (hr : r ≠ z) :
   have h : P r ≠ z := by
     intro he
     exact hr (by simpa using congrArg P he)
-  simpa using size_left_lt h
+  simpa using qt h
 
-theorem split_last {s : BT} (hs : s ≠ z) : ∃ u c : BT, s = app u (stem c) := by
+theorem qp {s : BT} (hs : s ≠ z) : ∃ u c : BT, s = app u (stem c) := by
   induction s with
   | nil => contradiction
   | node a l r ihl ihr =>
@@ -109,19 +109,19 @@ theorem split_last {s : BT} (hs : s ≠ z) : ∃ u c : BT, s = app u (stem c) :=
     · obtain ⟨u, c, hu⟩ := ihr hr
       exact ⟨N l u, c, congrArg (N l) hu⟩
 
-def leftApp : BT → BT → BT
+def q1 : BT → BT → BT
   | .nil, v => v
-  | .node _ l r, v => N (leftApp l v) r
+  | .node _ l r, v => N (q1 l v) r
 
-@[simp] theorem leftApp_nil (v : BT) : leftApp z v = v := rfl
-@[simp] theorem leftApp_node (l r v : BT) : leftApp (N l r) v = N (leftApp l v) r := rfl
+@[simp] theorem leftApp_nil (v : BT) : q1 z v = v := rfl
+@[simp] theorem qI (l r v : BT) : q1 (N l r) v = N (q1 l v) r := rfl
 
-@[simp] theorem size_leftApp (u v : BT) : size (leftApp u v) = size u + size v := by
+@[simp] theorem qH (u v : BT) : size (q1 u v) = size u + size v := by
   induction u with
   | nil => simp
   | node a l r ihl ihr => cases a; simp [ihl]; omega
 
-theorem t_app (u v : BT) : T (app u v) = leftApp (T u) (T v) := by
+theorem t_app (u v : BT) : T (app u v) = q1 (T u) (T v) := by
   induction u with
   | nil => simp
   | node a l r ihl ihr => cases a; simp [ihr]
@@ -133,24 +133,24 @@ def Q (s : BT) : BT := T (P (T s))
 @[simp] theorem size_q (s : BT) : size (Q s) = size s := by
   simp [Q]
 
-theorem q_node (l r : BT) : Q (N l r) = leftApp (Q l) (N z (Q r)) := by
+theorem qF (l r : BT) : Q (N l r) = q1 (Q l) (N z (Q r)) := by
   simp [Q, t_app]
 
-theorem t_ne_nil {s : BT} (h : s ≠ z) : T s ≠ z := by
+theorem qd {s : BT} (h : s ≠ z) : T s ≠ z := by
   intro he
   exact h (by simpa using congrArg T he)
 
-theorem p_ne_nil {s : BT} (h : s ≠ z) : P s ≠ z := by
+theorem qq {s : BT} (h : s ≠ z) : P s ≠ z := by
   intro he
   exact h (by simpa using congrArg P he)
 
-theorem q_ne_nil {s : BT} (h : s ≠ z) : Q s ≠ z :=
-  t_ne_nil (p_ne_nil (t_ne_nil h))
+theorem qG {s : BT} (h : s ≠ z) : Q s ≠ z :=
+  qd (qq (qd h))
 
-theorem q_left_bound {l r : BT} (hl : l ≠ z) :
+theorem qf {l r : BT} (hl : l ≠ z) :
     size r ≤ size (left (Q (N l r))) := by
-  rw [q_node]
-  have hq := q_ne_nil hl
+  rw [qF]
+  have hq := qG hl
   cases he : Q l with
   | nil => exact (hq he).elim
   | node a x y => cases a; simp; omega
@@ -158,41 +158,39 @@ theorem q_left_bound {l r : BT} (hl : l ≠ z) :
 theorem rttr {s : BT} (h : mapM (mapM s) = s) : P s = Q s := by
   simpa [mapM, Q] using (congrArg P h).symm
 
-theorem commute_class {s : BT} (h : P s = Q s) : P (T s) = T (P s) := by
+theorem qb {s : BT} (h : P s = Q s) : P (T s) = T (P s) := by
   simpa [Q] using (congrArg T h).symm
 
-theorem commute_mirror {s : BT} (h : P s = Q s) : P (T s) = Q (T s) := by
-  simpa [Q] using commute_class h
+theorem qr {s : BT} (h : P s = Q s) : P (T s) = Q (T s) := by
+  simpa [Q] using qb h
 
--- Reflecting plane trees reads the last sibling first. Both reflections
--- cannot agree when the root has two nonempty branches.
-theorem root_unary {l r : BT} (h : P (N l r) = Q (N l r)) : l = z ∨ r = z := by
+theorem qA {l r : BT} (h : P (N l r) = Q (N l r)) : l = z ∨ r = z := by
   by_contra! hz
-  have hP := p_left_lt_right l r hz.2
-  have hQ := q_left_bound (r := r) hz.1
+  have hP := q4 l r hz.2
+  have hQ := qf (r := r) hz.1
   rw [h] at hP
   omega
 
-theorem branch_node {l r : BT} {d : Option Direction}
+theorem q6 {l r : BT} {d : Option Direction}
     (h : branchReducedFrom d (N l r) = true) :
     branchReducedFrom (some .left) l = true ∧ branchReducedFrom (some .right) r = true := by
   unfold branchReducedFrom at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.2, h.2⟩
 
-theorem branch_left {l r : BT} (h : branchReducedFrom (some .left) (N l r) = true) :
+theorem qy {l r : BT} (h : branchReducedFrom (some .left) (N l r) = true) :
     l = z ∨ r ≠ z := by
   unfold branchReducedFrom at h
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   exact h.1.1
 
-theorem branch_right {l r : BT} (h : branchReducedFrom (some .right) (N l r) = true) :
+theorem qv {l r : BT} (h : branchReducedFrom (some .right) (N l r) = true) :
     r = z ∨ l ≠ z := by
   unfold branchReducedFrom at h
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   exact h.1.1
 
-theorem branch_t (s : BT) :
+theorem qx (s : BT) :
     branchReducedFrom none (T s) = branchReducedFrom none s ∧
     branchReducedFrom (some .left) (T s) = branchReducedFrom (some .right) s ∧
     branchReducedFrom (some .right) (T s) = branchReducedFrom (some .left) s := by
@@ -206,30 +204,30 @@ theorem branch_t (s : BT) :
         simpa using congrArg T h
       · intro h
         simp [h]
-    simp only [t_node, branchReducedFrom, ihr.2.1, ihl.2.2, h, ne_eq]
+    simp only [qz, branchReducedFrom, ihr.2.1, ihl.2.2, h, ne_eq]
     constructor
     · exact Bool.and_comm _ _
     · constructor <;> rw [Bool.and_assoc, Bool.and_assoc, Bool.and_comm
         (branchReducedFrom (some .right) r) (branchReducedFrom (some .left) l)]
 
-theorem left_app_of_ne_nil {u : BT} (v : BT) (h : u ≠ z) :
+theorem qc {u : BT} (v : BT) (h : u ≠ z) :
     left (app u v) = left u := by
   cases u with
   | nil => contradiction
   | node a l r => cases a; rfl
 
-theorem rightOnly_shape {r : BT}
+theorem qj {r : BT}
     (h : P (N z r) = Q (N z r))
     (hbr : branchReducedFrom (some .right) r = true)
     (hr : r ≠ z) :
     r = e ∨ ∃ a : BT, a ≠ z ∧ r = N a e := by
-  obtain ⟨u, c, hu⟩ := split_last hr
+  obtain ⟨u, c, hu⟩ := qp hr
   have he : N (P c) (app (P u) e) = N z (Q r) := by
     calc
       _ = app (P r) e := by simp [hu, p_app]
       _ = P (N z r) := by simp
       _ = Q (N z r) := h
-      _ = _ := by simp [q_node]
+      _ = _ := by simp [qF]
   have hc : P c = z := congrArg left he
   have hc' : c = z := by simpa using congrArg P hc
   subst c
@@ -243,15 +241,15 @@ theorem rightOnly_shape {r : BT}
       intro hzero
       have hs := congrArg size hzero
       simp at hs
-    have hl : l ≠ z := (branch_right (hrr ▸ hbr)).resolve_left hne
+    have hl : l ≠ z := (qv (hrr ▸ hbr)).resolve_left hne
     have hs : s = z := by
       by_contra hs
       have ha : size (left (app (P (N l s)) e)) < size s := by
-        rw [left_app_of_ne_nil e (p_ne_nil (by simp))]
-        exact p_left_lt_right l s hs
+        rw [qc e (qq (by simp))]
+        exact q4 l s hs
       have hb : size (app s e) ≤ size (left (Q r)) := by
         rw [hrr]
-        exact q_left_bound hl
+        exact qf hl
       rw [hRest] at ha
       simp at hb
       omega
@@ -260,17 +258,17 @@ theorem rightOnly_shape {r : BT}
 
 abbrev pad (n : ℕ) := symmetryTree (n + 1)
 
-theorem pad_ne_nil (n : ℕ) : pad n ≠ z := by
+theorem qB (n : ℕ) : pad n ≠ z := by
   simp [symmetryTree, z]
 
-theorem pad_next (n : ℕ) : T (stem (P (pad n))) = pad (n + 1) := rfl
+theorem qw (n : ℕ) : T (stem (P (pad n))) = pad (n + 1) := rfl
 
-def Twisted (n : ℕ) (a : BT) : Prop :=
+def q5 (n : ℕ) (a : BT) : Prop :=
   P (N (pad n) (T a)) = N (pad n) (T (P a))
 
-theorem rightOnly_twisted {a : BT} (h : P (N z (N a e)) = Q (N z (N a e))) :
-    Twisted 0 a := by
-  have ht := commute_class h
+theorem qe {a : BT} (h : P (N z (N a e)) = Q (N z (N a e))) :
+    q5 0 a := by
+  have ht := qb h
   change P (T (N z (N a e))) = T (P (N z (N a e))) at ht
   have he : T e = e := rfl
   have he' : P e = e := rfl
@@ -278,24 +276,22 @@ theorem rightOnly_twisted {a : BT} (h : P (N z (N a e)) = Q (N z (N a e))) :
     simpa [he, he'] using ht
   exact congrArg left ht'
 
--- Strip the two outer trees from the reflected forest. The size comparison
--- leaves at most one middle tree, which gives the next descent step.
-theorem twisted_descent (n : ℕ) (a : BT) (ha : a ≠ z)
-    (hb : branchReducedFrom (some .left) a = true) (h : Twisted n a) :
+theorem q2 (n : ℕ) (a : BT) (ha : a ≠ z)
+    (hb : branchReducedFrom (some .left) a = true) (h : q5 n a) :
     (a = pad (n + 1) ∧ P (pad (n + 1)) = pad (n + 1)) ∨
       ∃ b : BT, b ≠ z ∧ branchReducedFrom (some .left) b = true ∧
-        Twisted (n + 1) b ∧ a = N (pad (n + 1)) (T b) := by
-  obtain ⟨u, c, hsplit⟩ := split_last (t_ne_nil ha)
+        q5 (n + 1) b ∧ a = N (pad (n + 1)) (T b) := by
+  obtain ⟨u, c, hsplit⟩ := qp (qd ha)
   have hshape : N (P c) (app (P u) (stem (P (pad n)))) = N (pad n) (T (P a)) := by
-    simpa [Twisted, hsplit, p_app] using h
+    simpa [q5, hsplit, p_app] using h
   have hc : P c = pad n := congrArg left hshape
   have hc' : c = P (pad n) := by simpa using congrArg P hc
   subst c
   have htail : app (P u) (stem (P (pad n))) = T (P a) := congrArg right hshape
-  have hA : a = leftApp (T u) (pad (n + 1)) := by
-    simpa only [t_app, pad_next, tt] using congrArg T hsplit
-  have hPA : P a = leftApp (T (P u)) (pad (n + 1)) := by
-    simpa only [t_app, pad_next, tt] using (congrArg T htail).symm
+  have hA : a = q1 (T u) (pad (n + 1)) := by
+    simpa only [t_app, qw, tt] using congrArg T hsplit
+  have hPA : P a = q1 (T (P u)) (pad (n + 1)) := by
+    simpa only [t_app, qw, tt] using (congrArg T htail).symm
   cases u with
   | nil =>
     have he : a = pad (n+1) := by simpa using hA
@@ -303,24 +299,24 @@ theorem twisted_descent (n : ℕ) (a : BT) (ha : a ≠ z)
     exact Or.inl ⟨he, he ▸ hf⟩
   | node lab b rest =>
     cases lab
-    have hA' : a = N (leftApp (T rest) (pad (n + 1))) (T b) := by simpa using hA
-    have hleft : leftApp (T rest) (pad (n + 1)) ≠ z := by
+    have hA' : a = N (q1 (T rest) (pad (n + 1))) (T b) := by simpa using hA
+    have hleft : q1 (T rest) (pad (n + 1)) ≠ z := by
       intro hzero
       have hh := congrArg size hzero
-      have hn : size (pad (n + 1)) ≠ 0 := mt (size_eq_zero _).mp (pad_ne_nil _)
+      have hn : size (pad (n + 1)) ≠ 0 := mt (qu _).mp (qB _)
       simp at hh
       omega
     have hchecked : branchReducedFrom (some .left)
-        (N (leftApp (T rest) (pad (n + 1))) (T b)) = true := hA' ▸ hb
-    have hTb : T b ≠ z := (branch_left hchecked).resolve_left hleft
+        (N (q1 (T rest) (pad (n + 1))) (T b)) = true := hA' ▸ hb
+    have hTb : T b ≠ z := (qy hchecked).resolve_left hleft
     have hbne : b ≠ z := by
       rintro rfl
       exact hTb rfl
     have hr : rest = z := by
       by_contra hr
-      have hs := p_left_lt_right (leftApp (T rest) (pad (n + 1))) (T b) hTb
-      rw [← hA', size_t] at hs
-      have hright : P rest ≠ z := p_ne_nil hr
+      have hs := q4 (q1 (T rest) (pad (n + 1))) (T b) hTb
+      rw [← hA', qE] at hs
+      have hright : P rest ≠ z := qq hr
       cases he : P rest with
       | nil => exact (hright he).elim
       | node lab x y =>
@@ -333,108 +329,108 @@ theorem twisted_descent (n : ℕ) (a : BT) (ha : a ≠ z)
     have hA'' : a = N (pad (n+1)) (T b) := by simpa using hA'
     have hPA' : P a = N (pad (n+1)) (T (P b)) := by simpa using hPA
     have hb' : branchReducedFrom (some .left) b = true := by
-      rw [← (branch_t b).2.2]
-      exact (branch_node hchecked).2
-    exact Or.inr ⟨b, hbne, hb', (by rw [Twisted, ← hA'', hPA']), hA''⟩
+      rw [← (qx b).2.2]
+      exact (q6 hchecked).2
+    exact Or.inr ⟨b, hbne, hb', (by rw [q5, ← hA'', hPA']), hA''⟩
 
-def NoReturn : Prop :=
+def q3 : Prop :=
   ∀ n : ℕ, P (symmetryTree n) = symmetryTree n → n ∈ ({0, 1, 2, 4} : Finset ℕ)
 
-theorem symmetry_bound (nr : NoReturn) {n : ℕ}
+theorem qa (nr : q3) {n : ℕ}
     (h : P (pad (n + 1)) = pad (n + 1)) : n = 0 ∨ n = 2 := by
   have hn := nr (n+2) h
   simp only [Finset.mem_insert, Finset.mem_singleton] at hn
   omega
 
-theorem no_large_twisted (nr : NoReturn) {n : ℕ} (hn : 3 ≤ n) {a : BT}
-    (ha : a ≠ z) (hb : branchReducedFrom (some .left) a = true) (ht : Twisted n a) :
+theorem qg (nr : q3) {n : ℕ} (hn : 3 ≤ n) {a : BT}
+    (ha : a ≠ z) (hb : branchReducedFrom (some .left) a = true) (ht : q5 n a) :
     False := by
   induction hs : size a using Nat.strong_induction_on generalizing a n with
   | h k ih =>
-    rcases twisted_descent n a ha hb ht with he | ⟨b, hbn, hbr, htw, hA⟩
-    · have h := symmetry_bound nr he.2
+    rcases q2 n a ha hb ht with he | ⟨b, hbn, hbr, htw, hA⟩
+    · have h := qa nr he.2
       omega
-    · have hlt : size b < k := by rw [← hs, hA, size_node, size_t]; omega
+    · have hlt : size b < k := by rw [← hs, hA, qC, qE]; omega
       exact ih (size b) hlt (by omega) hbn hbr htw rfl
 
-abbrev coreAtOne : BT := N (pad 2) (T (pad 3))
+abbrev qh : BT := N (pad 2) (T (pad 3))
 
-theorem twisted_at_two (nr : NoReturn) {a : BT}
-    (ha : a ≠ z) (hb : branchReducedFrom (some .left) a = true) (ht : Twisted 2 a) :
+theorem qm (nr : q3) {a : BT}
+    (ha : a ≠ z) (hb : branchReducedFrom (some .left) a = true) (ht : q5 2 a) :
     a = pad 3 := by
-  rcases twisted_descent 2 a ha hb ht with he | ⟨b, hbn, hbr, htw, hA⟩
+  rcases q2 2 a ha hb ht with he | ⟨b, hbn, hbr, htw, hA⟩
   · exact he.1
-  · exact (no_large_twisted nr (by decide) hbn hbr htw).elim
+  · exact (qg nr (by decide) hbn hbr htw).elim
 
-theorem twisted_at_one (nr : NoReturn) {a : BT}
-    (ha : a ≠ z) (hb : branchReducedFrom (some .left) a = true) (ht : Twisted 1 a) :
-    a = coreAtOne := by
-  rcases twisted_descent 1 a ha hb ht with he | ⟨b, hbn, hbr, htw, hA⟩
-  · have h := symmetry_bound nr he.2
+theorem qn (nr : q3) {a : BT}
+    (ha : a ≠ z) (hb : branchReducedFrom (some .left) a = true) (ht : q5 1 a) :
+    a = qh := by
+  rcases q2 1 a ha hb ht with he | ⟨b, hbn, hbr, htw, hA⟩
+  · have h := qa nr he.2
     omega
-  · rwa [twisted_at_two nr hbn hbr htw] at hA
+  · rwa [qm nr hbn hbr htw] at hA
 
-theorem twisted_at_zero (nr : NoReturn) {a : BT}
-    (ha : a ≠ z) (hb : branchReducedFrom (some .left) a = true) (ht : Twisted 0 a) :
-    a = pad 1 ∨ a = N (pad 1) (T coreAtOne) := by
-  rcases twisted_descent 0 a ha hb ht with he | ⟨b, hbn, hbr, htw, hA⟩
+theorem qi (nr : q3) {a : BT}
+    (ha : a ≠ z) (hb : branchReducedFrom (some .left) a = true) (ht : q5 0 a) :
+    a = pad 1 ∨ a = N (pad 1) (T qh) := by
+  rcases q2 0 a ha hb ht with he | ⟨b, hbn, hbr, htw, hA⟩
   · exact Or.inl he.1
   · exact Or.inr (hA.trans (congrArg (fun x => N (pad 1) (T x))
-      (twisted_at_one nr hbn hbr htw)))
+      (qn nr hbn hbr htw)))
 
-abbrev treeTwo : BT := N z e
-abbrev treeFive : BT := N z (N (pad 1) e)
-abbrev treeFourteen : BT := N z (N (N (pad 1) (T coreAtOne)) e)
+abbrev qs : BT := N z e
+abbrev qo : BT := N z (N (pad 1) e)
+abbrev q7 : BT := N z (N (N (pad 1) (T qh)) e)
 
-def witnesses : Finset BT :=
-  {treeTwo, T treeTwo, treeFive, T treeFive, treeFourteen, T treeFourteen}
+def q0 : Finset BT :=
+  {qs, T qs, qo, T qo, q7, T q7}
 
-theorem rightOnly_cases (nr : NoReturn) {s : BT} (hn : s ≠ z)
+theorem q8 (nr : q3) {s : BT} (hn : s ≠ z)
     (hb : branchReducedFrom none (N z s) = true) (h : P (N z s) = Q (N z s)) :
-    N z s = treeTwo ∨ N z s = treeFive ∨ N z s = treeFourteen := by
-  rcases rightOnly_shape h (branch_node hb).2 hn with rfl | ⟨a, hne, rfl⟩
+    N z s = qs ∨ N z s = qo ∨ N z s = q7 := by
+  rcases qj h (q6 hb).2 hn with rfl | ⟨a, hne, rfl⟩
   · exact Or.inl rfl
-  · have hab := (branch_node (branch_node hb).2).1
-    rcases twisted_at_zero nr hne hab (rightOnly_twisted h) with ha | ha
+  · have hab := (q6 (q6 hb).2).1
+    rcases qi nr hne hab (qe h) with ha | ha
     · exact Or.inr (Or.inl (by rw [ha]))
     · exact Or.inr (Or.inr (by rw [ha]))
 
-theorem contributes_mem (nr : NoReturn) (s : BT) (hs : contributesTwo s) :
-    s ∈ witnesses := by
+theorem qk (nr : q3) (s : BT) (hs : contributesTwo s) :
+    s ∈ q0 := by
   obtain ⟨hb, hne, h₂⟩ := hs
   have h := rttr h₂
   cases s with
   | nil => exact (hne rfl).elim
   | node a l r =>
     cases a
-    rcases root_unary h with rfl | rfl
+    rcases qA h with rfl | rfl
     · have hr : r ≠ z := by rintro rfl; exact hne rfl
-      rcases rightOnly_cases nr hr hb h with he | he | he
-      all_goals change N z r ∈ witnesses; rw [he]; simp [witnesses]
+      rcases q8 nr hr hb h with he | he | he
+      all_goals change N z r ∈ q0; rw [he]; simp [q0]
     · have hl : l ≠ z := by rintro rfl; exact hne rfl
-      have ht : P (N z (T l)) = Q (N z (T l)) := by simpa using commute_mirror h
+      have ht : P (N z (T l)) = Q (N z (T l)) := by simpa using qr h
       have hbt : branchReducedFrom none (N z (T l)) = true := by
-        simpa only [t_node, t_nil] using (branch_t (stem l)).1.trans hb
-      rcases rightOnly_cases nr (t_ne_nil hl) hbt ht with he | he | he
+        simpa only [qz, t_nil] using (qx (stem l)).1.trans hb
+      rcases q8 nr (qd hl) hbt ht with he | he | he
       all_goals
         have hs := congrArg T he
-        simp only [t_node, tt, t_nil] at hs
-        change N l z ∈ witnesses
+        simp only [qz, tt, t_nil] at hs
+        change N l z ∈ q0
         rw [hs]
-        simp [witnesses]
+        simp [q0]
 
-theorem witnesses_contribute (s : BT) (hs : s ∈ witnesses) : contributesTwo s := by
-  simp only [witnesses, Finset.mem_insert, Finset.mem_singleton] at hs
+theorem q9 (s : BT) (hs : s ∈ q0) : contributesTwo s := by
+  simp only [q0, Finset.mem_insert, Finset.mem_singleton] at hs
   rcases hs with rfl | rfl | rfl | rfl | rfl | rfl
   all_goals unfold contributesTwo; decide
 
-theorem witnesses_card : witnesses.card = 6 := by decide
+theorem ql : q0.card = 6 := by decide
 
-theorem count (nr : NoReturn) : Set.ncard {t : BT | contributesTwo t} = 6 := by
-  have h : {t : BT | contributesTwo t} = (witnesses : Set BT) := by
+theorem count (nr : q3) : Set.ncard {t : BT | contributesTwo t} = 6 := by
+  have h : {t : BT | contributesTwo t} = (q0 : Set BT) := by
     ext s
-    exact ⟨contributes_mem nr s, witnesses_contribute s⟩
-  rw [h, Set.ncard_coe_finset, witnesses_card]
+    exact ⟨qk nr s, q9 s⟩
+  rw [h, Set.ncard_coe_finset, ql]
 
 end OMA.X_oeis_a080968
 
