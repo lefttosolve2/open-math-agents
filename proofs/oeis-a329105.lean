@@ -1005,15 +1005,6 @@ theorem pure_connection_step (q:R) (σ:R →+* R) (hq:σ q=q) (hDq:D q=0)
  have hz:=dvd_mul_of_dvd_left hh (V (n+1))
  rw [sub_mul,mul_assoc,hV,mul_one] at hz
  exact hz
-theorem specialize_connection {S:Type*} [CommRing S] (ev:R →+* S)
-   (q a b db c:R) (n:ℕ) (h:q^n ∣ db-a*b)
-   (hfix:(ev q)^n ∣ ev (a-c)):(ev q)^n ∣ ev db-ev c*ev b:=by
- have h₁:=ratios_map_dvd ev h
- rw [map_pow,map_sub,map_mul] at h₁
- have h₂:=dvd_mul_of_dvd_right hfix (ev b)
- rw [map_sub] at h₂
- convert dvd_add h₁ h₂ using 1
- ring
 end A329105.OrdinaryRatios
 end
 section
@@ -1154,33 +1145,6 @@ noncomputable def row (j:Fin 7) (H:PowerSeries R):PowerSeries R :=
  ∑ k:Fin 4,C (operator j k:R)*((euler (R:=R))^[k.val] H)
 noncomputable def applyOperator (H:PowerSeries R):PowerSeries R :=
  ∑ j:Fin 7,X^j.val*row j H
-private lemma row_zero (H:PowerSeries R):row 0 H=(euler (R:=R))^[3] H:=by
- simp [row,Fin.sum_univ_succ,operator]
-private lemma row_congr_coeff (j:Fin 7) (n:ℕ) (H K:PowerSeries R)
-   (h:coeff n H=coeff n K):coeff n (row j H)=coeff n (row j K):=by
- simp only [row,map_sum,coeff_C_mul,coeff_iterate_euler,h]
-theorem unique_solution [IsDomain R] [CharZero R] (H K:PowerSeries R)
-   (hH:applyOperator H=0) (hK:applyOperator K=0)
-   (h₀:constantCoeff H=constantCoeff K):H=K:=by
- ext n
- induction n using Nat.strong_induction_on with
- | h n ih =>
-   by_cases hn:n=0
-   · simpa only [hn,coeff_zero_eq_constantCoeff] using h₀
-   have he:=congrArg (coeff n) (hH.trans hK.symm)
-   simp only [applyOperator,Fin.sum_univ_succ (n:=6),Fin.val_zero,pow_zero,one_mul,row_zero,map_add,map_sum,
-     coeff_iterate_euler] at he
-   have ht:(∑ i:Fin 6,coeff n (X^i.succ.val*row i.succ H)) =
-       ∑ i:Fin 6,coeff n (X^i.succ.val*row i.succ K):=by
-     apply Finset.sum_congr rfl
-     intro i _
-     by_cases hi:i.succ.val≤n
-     · rw [coeff_X_pow_mul',coeff_X_pow_mul',if_pos hi,if_pos hi]
-       exact row_congr_coeff i.succ _ H K (ih _ (by have:=i.val; change i.val+1≤n at hi; change n-(i.val+1)<n; omega))
-     · rw [coeff_X_pow_mul',coeff_X_pow_mul',if_neg hi,if_neg hi]
-   rw [ht,add_left_inj] at he
-   have hne:(n:R)^3≠0:=pow_ne_zero _ (Nat.cast_ne_zero.mpr hn)
-   exact mul_left_cancel₀ hne he
 end PeriodEquation
 end A329105
 end
@@ -1718,10 +1682,6 @@ noncomputable def dilate {R:Type*} [CommSemiring R] (p:ℕ) :
    AddMonoidAlgebra R G →+* AddMonoidAlgebra R G :=
  AddMonoidAlgebra.mapDomainRingHom R (nsmulAddMonoidHom p)
 def select (p:ℕ) (v:G → ℤ) (e:G):ℤ:=v (p • e)
-lemma select_comp (p q:ℕ) (v:G → ℤ) :
-   select p (select q v)=select (p*q) v:=by
- funext e
- simp only [select,smul_smul,Nat.mul_comm q p]
 theorem cartierCondition_iff_select (p r:ℕ) (W:XYZ → ℤ) :
    CartierCondition p r W ↔ ∀ s ≤ r, ∀ e:XYZ,(p:ℤ)^s ∣ select (p^s) W e:=by
  constructor
@@ -1776,53 +1736,6 @@ lemma dvd_frobenius_coeff (p:ℕ) (hp:p.Prime) (f:Laurent G) (e:G) :
  have h:=act_add (f-g) g v e
  rw [sub_add_cancel] at h
  omega
-private lemma dvd_act_left (m:ℤ) (f:Laurent G) (v:G → ℤ) (e:G)
-   (h:∀ a,m ∣ f.coeff a):m ∣ act f v e :=
- Finset.dvd_sum fun a _ => dvd_mul_of_dvd_left (h a) _
-private lemma dvd_act_sq (m:ℤ) (f:Laurent G) (v:G → ℤ) (e:G)
-   (h:∀ a,m ∣ f.coeff a):m^2 ∣ act (f^2) v e:=by
- rw [pow_two f,act_mul]
- apply Finset.dvd_sum
- intro a _
- simpa only [pow_two] using mul_dvd_mul (h a) (dvd_act_left m f v (e-a) h)
-theorem select_pole_two (p:ℕ) (hp:p.Prime) (F H:Laurent G) (W:G → ℤ)
-   (hW:∀ e,(p:ℤ)^2 ∣ act (F^2) W e - H.coeff e) (e:G) :
-   (p:ℤ)^2 ∣ act (F^2) (select p W) e -
-     (2*act F (select p (F^(p-2)*H).coeff) e - select p (F^(2*p-2)*H).coeff e):=by
- let D:=dilate p F
- let P:=F^p
- let L:=(2*D-P)*F^(p-2)
- have hF:D^2=L*F^2+(D-P)^2:=by
-   have hpow:F^(p-2)*F^2=P:=by
-     rw [← pow_add,Nat.sub_add_cancel hp.two_le]
-   rw [show L*F^2=(2*D-P)*P from calc
-     L*F^2=(2*D-P)*(F^(p-2)*F^2):=mul_assoc _ _ _
-     _=(2*D-P)*P:=congrArg (fun Q => (2*D-P)*Q) hpow]
-   ring
- have hl:(p:ℤ)^2 ∣ act (L*F^2) W (p • e) - (L*H).coeff (p • e):=by
-   have hh:=dvd_act_of_pointwise L (act (F^2) W - H.coeff) (p • e) ((p:ℤ)^2) hW
-   rwa [act_sub_right, ← act_mul,act_coeff] at hh
- have herr:=dvd_act_sq ((p:ℤ)) (D-P) W (p • e) (dvd_frobenius_coeff p hp F)
- have hh:(p:ℤ)^2 ∣ act (D^2) W (p • e) - (L*H).coeff (p • e):=by
-   rw [hF,act_add,add_sub_right_comm]
-   exact dvd_add hl herr
- have hL:L*H=2*(D*(F^(p-2)*H)) - F^(2*p-2)*H:=by
-   have hpow:F^p*F^(p-2)=F^(2*p-2):=by
-     rw [← pow_add,show p+(p-2)=2*p-2 by have:=hp.two_le; omega]
-   rw [← hpow]
-   dsimp [L,P]
-   ring
- have hselect:(L*H).coeff (p • e) =
-     2*act F (select p (F^(p-2)*H).coeff) e - select p (F^(2*p-2)*H).coeff e:=by
-   rw [hL,coeff_sub,Finsupp.sub_apply]
-   change (((2:ℤ):Laurent G)*(D*(F^(p-2)*H))).coeff (p • e) - _=_
-   rw [coeff_int_mul, ← act_coeff]
-   change 2*select p (act (dilate p F) (F^(p-2)*H).coeff) e - _=_
-   rw [select_act]
-   rfl
- rw [hselect] at hh
- change (p:ℤ)^2 ∣ select p (act ((dilate p F)^2) W) e - _ at hh
- rwa [← map_pow,select_act] at hh
 open scoped Pointwise
 def InBox (f:Laurent XYZ) (r:ℕ):Prop :=
  ∀ e,f.coeff e ≠ 0 → e.1.natAbs ≤ r ∧ e.2.1.natAbs ≤ r ∧ e.2.2.natAbs ≤ r
@@ -1870,17 +1783,6 @@ lemma select_scalar_of_box {f:Laurent XYZ} {k p:ℕ} (hb:InBox f k) (hk:k < p) :
      exact he (Prod.ext (hvan _ h.1) (Prod.ext (hvan _ h.2.1) (hvan _ h.2.2)))
    rw [select,hh]
    simp [coeff_single,Ne.symm he]
-theorem select_pole_two_box (p:ℕ) (hp:p.Prime) (F H:Laurent XYZ) (W:XYZ → ℤ)
-   (hf:InBox F 1) (hh:InBox H 1)
-   (hW:∀ e,(p:ℤ)^2 ∣ act (F^2) W e - H.coeff e) (e:XYZ) :
-   (p:ℤ)^2 ∣ act (F^2) (select p W) e -
-     (2*(F^(p-2)*H).coeff 0*F.coeff e - select p (F^(2*p-2)*H).coeff e):=by
- have hb:InBox (F^(p-2)*H) (p-2+1):=(hf.pow _).mul hh
- have hs:=select_scalar_of_box hb (show p-2+1 < p by have:=hp.two_le; omega)
- have ht:=select_pole_two p hp F H W hW e
- rw [hs,act_coeff,coeff_mul_single_apply,neg_zero,add_zero] at ht
- convert ht using 1
- ring
 end A329105.CartierResidue
 end
 section
@@ -2200,8 +2102,6 @@ lemma correction_eq (p:ℕ) (hp:p.Prime) (F:Laurent G) :
  simp only [coeff_sub,Finsupp.sub_apply,coeff_int_mul,hh] at hd ⊢
  rw [Int.mul_ediv_cancel' hd]
  ring
-lemma select_sub (p:ℕ) (v v':G → ℤ) (e:G):select p (v-v') e =
-   select p v e - select p v' e:=rfl
 def shiftSum {l r:ℕ} (a:Fin l → Fin r):ℕ:=∑ i,(a i).val
 lemma shiftSum_le {l r:ℕ} (a:Fin l → Fin r):shiftSum a ≤ l*(r-1):=by
  unfold shiftSum
@@ -2365,9 +2265,6 @@ lemma firstPole_bound {p k:ℕ} (hp:0 < p) (hk:0 < k):k ≤ p*firstPole p k:=by
  rw [Nat.mul_add,mul_one]
  omega
 lemma firstPole_pos (p k:ℕ):0 < firstPole p k:=Nat.succ_pos _
-lemma firstPole_one_of_le {p k:ℕ} (hk:0 < k) (h:k ≤ p):firstPole p k=1:=by
- unfold firstPole
- rw [Nat.div_eq_of_lt (by omega),zero_add]
 lemma weight_large_pole {p k:ℕ} (hp:5 ≤ p) (hl:1 < firstPole p k) :
    poleWeight (firstPole p k)+1 ≤ poleWeight k:=by
  have h:=Nat.div_mul_le_self (k-1) p
@@ -4683,172 +4580,11 @@ end
 section
 namespace A329105.PeriodDiagonal
 open PowerSeries
-private lemma coeff₁_mul {K:Type*} [CommRing K] (a b:PowerSeries K) :
-   coeff 1 (a*b)=constantCoeff a*coeff 1 b+coeff 1 a*constantCoeff b:=by
- rw [coeff_mul,Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
- norm_num [Finset.sum_range_succ,coeff_zero_eq_constantCoeff]
-private lemma coeff₂_mul {K:Type*} [CommRing K] (a b:PowerSeries K) :
-   coeff 2 (a*b)=constantCoeff a*coeff 2 b+coeff 1 a*coeff 1 b+coeff 2 a*constantCoeff b:=by
- rw [coeff_mul,Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
- norm_num [Finset.sum_range_succ,coeff_zero_eq_constantCoeff]
-private lemma coeff₁_x_mul {K:Type*} [CommRing K] (a:PowerSeries K) :
-   coeff 1 (X*a)=constantCoeff a:=by
- simp
-private lemma coeff₂_x_mul {K:Type*} [CommRing K] (a:PowerSeries K) :
-   coeff 2 (X*a)=coeff 1 a:=by
- simp
-theorem diagonal_jets (h A B t s:PowerSeries ℚ)
-   (h₀:constantCoeff h=7)
-   (hc:(h-C 7)*((h+1)*(h^2+C 2*h+C 17))=X^2)
-   (hA:C 8*A=h^2-1)
-   (hB:C 8*(h+1)*B=h-1)
-   (ht:(A+X*B)*t=1)
-   (hs:(A-X*B)*s=1) :
-   constantCoeff t=1/6 ∧ constantCoeff s=1/6 ∧
-     coeff 1 t=-1/384 ∧ coeff 1 s=1/384 ∧
-     coeff 2 t=-13/368640 ∧ coeff 2 s=-13/368640:=by
- have h₁:=congrArg (coeff 1) hc
- norm_num [coeff₁_mul,coeff₂_mul,coeff_X,coeff_C,h₀,show (X:PowerSeries ℚ)^2=X*X by ring] at h₁
- have h₁':coeff 1 h=0:=by linarith
- have h₂:=congrArg (coeff 2) hc
- norm_num [coeff₂_mul,coeff₁_mul,coeff_X,coeff_C,h₀,h₁',show (X:PowerSeries ℚ)^2=X*X by ring] at h₂
- have h₂':coeff 2 h=1/640:=by linarith
- have ha₀:=congrArg constantCoeff hA
- have ha₁:=congrArg (coeff 1) hA
- have ha₂:=congrArg (coeff 2) hA
- norm_num [coeff₂_mul,coeff₁_mul,coeff_C,h₀,h₁',h₂',pow_two] at ha₀ ha₁ ha₂
- have ha0:constantCoeff A=6:=by linarith
- have ha1:coeff 1 A=0:=by linarith
- have ha2:coeff 2 A=7/2560:=by linarith
- have hb₀:=congrArg constantCoeff hB
- have hb₁:=congrArg (coeff 1) hB
- norm_num [coeff₁_mul,coeff_C,h₀,h₁'] at hb₀ hb₁
- have hb0:constantCoeff B=3/32:=by linarith
- have hb1:coeff 1 B=0:=by linarith
- have ht₀:=congrArg constantCoeff ht
- have hs₀:=congrArg constantCoeff hs
- norm_num [ha0] at ht₀ hs₀
- have ht0:constantCoeff t=1/6:=by linarith
- have hs0:constantCoeff s=1/6:=by linarith
- have ht₁:=congrArg (coeff 1) ht
- have hs₁:=congrArg (coeff 1) hs
- norm_num [coeff₁_mul,coeff₁_x_mul,ht0,hs0,ha0,ha1,hb0] at ht₁ hs₁
- have ht1:coeff 1 t=-1/384:=by linarith
- have hs1:coeff 1 s=1/384:=by linarith
- have ht₂:=congrArg (coeff 2) ht
- have hs₂:=congrArg (coeff 2) hs
- norm_num [coeff₂_mul,coeff₁_x_mul,coeff₂_x_mul,ht0,hs0,ht1,hs1,ha0,ha1,ha2,hb0,hb1] at ht₂ hs₂
- exact ⟨ht0,hs0,ht1,hs1,by linarith,by linarith⟩
-theorem diagonal_multiplier :
-   let t₁:ℚ:=-1/384
-   let s₁:ℚ:=1/384
-   let t₂:ℚ:=-13/368640
-   let s₂:ℚ:=-13/368640
-   let ds:=s₁/t₁
-   let dds:=(2*s₂*t₁-s₁*(2*t₂))/t₁^3
-   let z:ℚ:=1/6
-   let g:=1/z+(-1/(1-z)+4/(1+4*z)-5/(1-5*z))/2
-   ds=-1 ∧ dds=-104/5 ∧ g=-42/5 ∧ dds/ds+g-ds*g=4:=by
- norm_num
-theorem derivative_at_fixed_point {R:Type*} [CommRing R] (h2:IsUnit (2:R))
-   (a da:R) (h:-da=da+4*a):da+2*a=0:=by
- obtain ⟨b,hb⟩:=(h2.dvd:(2:R) ∣ 1)
- have he:(2:R)*(da+2*a)=0:=by linear_combination -h
- have hh:(2:R)*b=1:=hb.symm
- calc
-   da+2*a=((2:R)*b)*(da+2*a):=by rw [hh,one_mul]
-   _=b*((2:R)*(da+2*a)):=by ring
-   _=0:=by rw [he,mul_zero]
 end A329105.PeriodDiagonal
 end
 section
 namespace A329105.PeriodPrecision
 variable {R S:Type*} [CommRing R] [CommRing S]
-private lemma mul_dvd_cancel_unit {a b c:R} (h:IsUnit c) (hd:a ∣ b*c):a ∣ b:=by
- obtain ⟨u,rfl⟩:=h
- simpa [mul_assoc] using dvd_mul_of_dvd_left hd (↑u⁻¹:R)
-theorem diagonal_congruence (ev:R →+* S) (q t s dt ds slope correction:R)
-   (r:ℕ) (hdiag:ev s=ev t) (hdd:ev ds=ev dt) (hs:ev slope=-1)
-   (hc:ev correction=4) (h2:IsUnit (2:S)) (ht:IsUnit (ev t))
-   (h:(ev q)^r ∣ ev (slope*ds*t-dt*s-correction*s*t)) :
-   (ev q)^r ∣ ev dt+2*ev t:=by
- simp only [map_sub,map_mul,hdiag,hdd,hs,hc] at h
- have he:(-1:S)*ev dt*ev t-ev dt*ev t-4*ev t*ev t =
-     (ev dt+2*ev t)*((-2:S)*ev t):=by ring
- rw [he] at h
- exact mul_dvd_cancel_unit (h2.neg.mul ht) h
-theorem detect_pow_dvd (expansion:R →+* S) (q:R)
-   (h:∀ a,expansion q ∣ expansion a → q ∣ a)
-   (hnz:∀ b,expansion q*b=0 → b=0) (a:R) (n:ℕ)
-   (hd:(expansion q)^n ∣ expansion a):q^n ∣ a:=by
- induction n generalizing a with
- | zero => simp
- | succ n ih =>
-   have h₀:expansion q ∣ expansion a:=(dvd_pow_self _ (by omega)).trans hd
-   obtain ⟨b,hb⟩:=h a h₀
-   obtain ⟨c,hc⟩:=hd
-   rw [hb,map_mul,pow_succ'] at hc
-   have he:expansion q*(expansion b-(expansion q)^n*c)=0:=by
-     rw [mul_sub,← mul_assoc,hc,sub_self]
-   have hd':(expansion q)^n ∣ expansion b:=⟨c,sub_eq_zero.mp (hnz _ he)⟩
-   rw [hb,pow_succ']
-   exact mul_dvd_mul_left q (ih b hd')
-theorem stabilized_zero {V I:Type*} [AddCommGroup V] (coefficient:I → S →+ V)
-   (divides:S → Prop) (congruent:V → Prop)
-   (detect:∀ y,(∀ i,congruent (coefficient i y)) → divides y)
-   (seq:ℕ → S) (n:ℕ)
-   (stable:∀ m≥n,divides (seq n-seq m))
-   (extract:∀ y,divides y → ∀ i,congruent (coefficient i y))
-   (limit:∀ i, ∃ m≥n,coefficient i (seq m)=0):divides (seq n):=by
- apply detect
- intro i
- obtain ⟨m,hm,hi⟩:=limit i
- simpa only [map_sub,hi,sub_zero] using extract _ (stable m hm) i
-theorem hasse_transport [IsDomain S] (expansion:R →+* S)
-   (hi:Function.Injective expansion) (atT atS square:R)
-   (periodT periodS frobT frobS k:S) (m:ℕ)
-   (hf:frobT≠0) (hk:k≠0) (hsq:expansion square=k^2)
-   (hT:periodT=expansion atT*frobT) (hS:periodS=expansion atS*frobS)
-   (hp:periodS=k*periodT) (hpF:frobS=k^(2*m+1)*frobT) :
-   atS*square^m=atT:=by
- apply hi
- simp only [map_mul,map_pow,hsq,← pow_mul]
- rw [hS,hpF,hT,pow_succ] at hp
- apply mul_right_cancel₀ (mul_ne_zero hk hf)
- calc
-   expansion atS*k^(2*m)*(k*frobT)=expansion atS*(k^(2*m)*k*frobT):=by ring
-   _=k*(expansion atT*frobT):=hp
-   _=expansion atT*(k*frobT):=by ring
-theorem hasse_derivative_at_diagonal (p m:ℕ) [Fact p.Prime] (hp:p=2*m+1)
-   (ev:R →+* ZMod p) (D:Derivation ℤ R R) (atT atS square:R)
-   (h₂:(2:ZMod p)≠0) (hsq:ev square=((2:ZMod p)⁻¹)^2)
-   (h:atS*square^m=atT) (hz:ev atS=0)
-   (hd:ev (D atS)= -ev (D atT)):ev (D atT)=0:=by
- have hpow:(ev square)^m=1:=by
-   rw [hsq,← pow_mul,show 2*m=p-1 by omega]
-   exact ZMod.pow_card_sub_one_eq_one (inv_ne_zero h₂)
- have hh:=congrArg (fun x => ev (D x)) h
- simp only [D.leibniz,smul_eq_mul,map_add,map_mul,map_pow,hz,zero_mul,zero_add,hpow,one_mul,hd] at hh
- have he:(2:ZMod p)*ev (D atT)=0:=by linear_combination -hh
- exact (mul_eq_zero.mp he).resolve_left h₂
-theorem period_moment {A:Type*} [CommRing A] [Algebra R A]
-   (CT:A →ₗ[R] R) (D:Derivation ℤ A A) (d:Derivation ℤ R R)
-   (hCT:∀ a,d (CT a)=CT (D a)) (f:A) (k:ℕ) :
-   d (CT (f^(k+1)))+2*CT (f^(k+1)) -
-     (2*CT (f^(k+1))-CT (f^k*D f))=(↑(k+2):R)*CT (f^k*D f):=by
- rw [hCT,D.leibniz_pow,Nat.add_sub_cancel,smul_eq_mul,map_nsmul,nsmul_eq_mul]
- push_cast
- ring
-theorem period_moment_dvd {A:Type*} [CommRing A] [Algebra R A]
-   (CT:A →ₗ[R] R) (D:Derivation ℤ A A) (d:Derivation ℤ R R)
-   (hCT:∀ a,d (CT a)=CT (D a)) (q:R) (f:A) (k:ℕ)
-   (hn:q ∣ (↑(k+2):R)) (h:q ∣ d (CT (f^(k+1)))+2*CT (f^(k+1))) :
-   q ∣ 2*CT (f^(k+1))-CT (f^k*D f):=by
- have h':q ∣ d (CT (f^(k+1)))+2*CT (f^(k+1)) -
-     (2*CT (f^(k+1))-CT (f^k*D f)):=by
-   rw [period_moment CT D d hCT]
-   exact dvd_mul_of_dvd_left hn _
- simpa only [sub_sub_cancel] using dvd_sub h h'
 end A329105.PeriodPrecision
 end
 section
@@ -4883,32 +4619,6 @@ theorem polynomial_curve {R:Type*} [CommRing R] (p:ℕ) (hp:p.Prime) (r n:ℕ) (
  simp only [map_pow,map_natCast,map_sub,map_mul] at h1 h2
  simp only [map_mul]
  exact clear_relation _ α β γ _ _ _ _ _ _ _ _ hS hT h1 h2 h
-theorem frobenius_branches {R:Type*} [CommRing R] (p m:ℕ) (hp:p.Prime) (hm:p=2*m+1)
-   (evS evT:PowerSeries (ZMod p) →+* R) (k square:R)
-   (hT:IsUnit (evT (PowerSeries.map (Int.castRingHom (ZMod p)) period))) (hk:IsUnit k)
-   (hSq:square=k^2)
-   (h:evS (PowerSeries.map (Int.castRingHom (ZMod p)) period) =
-     k*evT (PowerSeries.map (Int.castRingHom (ZMod p)) period)) :
-   evS (PowerSeries.map (Int.castRingHom (ZMod p)) (cuspMoment p))*square^m =
-     evT (PowerSeries.map (Int.castRingHom (ZMod p)) (cuspMoment p)):=by
- let red:=PowerSeries.map (Int.castRingHom (ZMod p))
- let Hs:=evS (red period)
- let Ht:=evT (red period)
- let As:=evS (red (cuspMoment p))
- let At:=evT (red (cuspMoment p))
- change As*square^m=At
- change Hs=k*Ht at h
- have hs:Hs=As*Hs^p:=by
-   simpa only [map_mul,map_pow,Hs,As,red] using congrArg evS (CuspMomentConnection.period_frobenius p hp)
- have ht:Ht=At*Ht^p:=by
-   simpa only [map_mul,map_pow,Ht,At,red] using congrArg evT (CuspMomentConnection.period_frobenius p hp)
- have he:As*square^m*(k*Ht^p)=At*(k*Ht^p):=by
-   calc
-     _=As*Hs^p:=by rw [hSq,←pow_mul,h,mul_pow,hm,pow_succ]; ring
-     _=Hs:=hs.symm
-     _=k*Ht:=h
-     _=_:=by nth_rw 1 [ht]; ring
- exact (hk.mul (hT.pow p)).mul_right_cancel he
 end A329105.MomentTransport
 end
 section
@@ -5015,8 +4725,6 @@ theorem normal_pullback (h₂:(2:K)≠0) (u I I₁ f f₁ f₂ f₃:K) (hu:u≠0
 noncomputable def rebase (t:K):Derivation ℤ K K:=(D t)⁻¹ • D
 theorem rebase_apply (t f:K):rebase D t f=(D t)⁻¹*D f:=by
  rw [rebase,Derivation.smul_apply,smul_eq_mul]
-theorem rebase_coord (t:K) (ht:D t≠0):rebase D t t=1:=by
- rw [rebase_apply,inv_mul_cancel₀ ht]
 theorem rebase_chain (t f:K) (ht:D t≠0):D f=D t*(rebase D t) f:=by
  rw [rebase_apply,← mul_assoc,mul_inv_cancel₀ ht,one_mul]
 theorem normal_rebase (h₂:(2:K)≠0) (t I f:K) (ht:D t≠0) :
@@ -5135,18 +4843,6 @@ theorem gauge_derivative (D:Derivation ℤ K K) (z G:K) (hz:D z=1)
    _=_:=by
      field_simp [hnz,hR,h2]
      linear_combination -(z*D (discriminant z)+2*discriminant z)*hG
-theorem gauge_log_derivative (D:Derivation ℤ K K) (z G:K) (hv:D z≠0)
-   (hnz:z≠0) (hR:discriminant z≠0) (h3:3*z+1≠0)
-   (hG:G^2=z^2*discriminant z):D G/G=D z*P z:=by
- have hG0:G≠0:=by
-   intro h
-   rw [h,zero_pow (by decide:2≠0)] at hG
-   exact (mul_ne_zero (pow_ne_zero _ hnz) hR) hG.symm
- have he:=gauge_derivative (PeriodPullback.rebase D z) z G
-   (PeriodPullback.rebase_coord D z hv) hnz hR h3 hG
- calc
-   _=D z*(PeriodPullback.rebase D z G)/G:=congrArg (· / G) (PeriodPullback.rebase_chain D z G hv)
-   _=_:=by rw [he,←mul_assoc,mul_div_cancel_right₀ _ hG0]
 theorem normal_of_operator {R:Type*} [CommRing R]
    (ev:PowerSeries R →+* K) (D:Derivation ℤ K K)
    (hder:∀ F,D (ev F)=ev (PowerSeries.derivative R F))
@@ -5935,52 +5631,6 @@ theorem relation (F:S) (hF:PeriodEquation.applyOperator F=0) (h0:constantCoeff F
  simp only [a,b,map_add,map_mul,map_neg,qT_eq,qS_eq] at he
  apply (div_eq_div_iff hdiff_t hdiff_s).mp
  linear_combination -he
-def slope:L:=diff (inL s)/diff (inL t)
-def logarithmic (F q:S):L:=inL (subst q (dot F))/inL (subst q F)
-private lemma dlog_mul (a b:L) (ha:a≠0) (hb:b≠0) :
-   diff (a*b)/(a*b)=diff a/a+diff b/b:=by
- have he:=diff.leibniz a b
- simp only [smul_eq_mul] at he
- rw [he]
- field_simp [ha,hb] <;> ring
-private lemma gauge_logarithmic (q:S) (h0:constantCoeff q=0) (hd:diff (inL q)≠0) :
-   diff (inL (G q))/inL (G q)=diff (inL q)*P (inL q):=by
- obtain ⟨hr,h₃⟩:=params q h0
- exact gauge_log_derivative diff (inL q) (inL (G q)) hd (q_ne q hd) hr h₃ (G_map_sq q h0)
-private lemma subst_logarithmic (F q:S) (hq:HasSubst q) :
-   diff (inL (subst q F))/inL (subst q F)=diff (inL q)*logarithmic F q:=by
- rw [diff_ins,diff_ins,derivative_subst hq,map_mul,logarithmic]
- ring
-theorem logarithmic_relation (F:S) (hF:PeriodEquation.applyOperator F=0) (h0:constantCoeff F=1) :
-   diff (inL s)*logarithmic F s-diff (inL t)*logarithmic F t =
-     diff slope/slope+diff (inL t)*P (inL t)-diff (inL s)*P (inL s):=by
- have G_ne (q:S) (h0:constantCoeff q=0) (hd:diff (inL q)≠0):inL (G q)≠0:=by
-   obtain ⟨hr,_⟩:=params q h0
-   have he:=G_map_sq q h0
-   intro h
-   rw [h,zero_pow (by decide:2≠0)] at he
-   exact (mul_ne_zero (pow_ne_zero _ (q_ne q hd)) hr) he.symm
- have htS:HasSubst t:=HasSubst.of_constantCoeff_zero' t₀
- have hsS:HasSubst s:=HasSubst.of_constantCoeff_zero' s₀
- have hT:=G_ne t t₀ hdiff_t
- have hS:=G_ne s s₀ hdiff_s
- have hfT:=inL_ne_const (subst t F) (by rw [sub_const F h0 t t₀ htS]; norm_num)
- have hfS:=inL_ne_const (subst s F) (by rw [sub_const F h0 s s₀ hsS]; norm_num)
- have hsl:slope≠0:=div_ne_zero hdiff_s hdiff_t
- have h2:(2:L)≠0:=by norm_num
- have h2d:diff (2:L)/(2:L)=0:=by rw [show diff (2:L)=0 from diff.map_natCast 2,zero_div]
- have he:inL (G t)*inL (subst t F)*slope=2*inL (G s)*inL (subst s F):=by
-   unfold slope
-   rw [← mul_div_assoc]
-   exact (div_eq_iff hdiff_t).mpr (relation F hF h0)
- have he':=congrArg (fun x:L => diff x/x) he
- change diff (inL (G t)*inL (subst t F)*slope)/(inL (G t)*inL (subst t F)*slope)=
-   diff (2*inL (G s)*inL (subst s F))/(2*inL (G s)*inL (subst s F)) at he'
- rw [dlog_mul _ _ (mul_ne_zero hT hfT) hsl,dlog_mul _ _ hT hfT,
-   dlog_mul _ _ (mul_ne_zero h2 hS) hfS,dlog_mul _ _ h2 hS,h2d,zero_add,
-   gauge_logarithmic t t₀ hdiff_t,gauge_logarithmic s s₀ hdiff_s,
-   subst_logarithmic F t htS,subst_logarithmic F s hsS] at he'
- linear_combination -he'
 end
 end A329105.CurveRelation
 end
@@ -6084,58 +5734,10 @@ theorem euler_value (g:Form):eulerDeriv (value g) =
    ring
  | add g h hg hh => simp only [value_add,map_add,logDiff,hg,hh,mul_add]
  | mul g h hg hh => simp only [value_mul,dMul,logDiff,value_add,hg,hh]; ring
-private lemma value_derivParam (g:Form):value (derivParam g) =
-   (↑cUnit⁻¹:Series)*value (logDiff paramExp g):=by
- have ho:(single ((0,0,0):XYZ) (1:ℤ):Coeff)=1:=rfl
- have hc:=map_one (HahnSeries.C:Coeff →+* Series)
- simp only [derivParam,value_mul,atom_value,Int.cast_one,one_mul,zpow_neg_one,ho,hc]
-theorem numerator_in_cusp (n:ℕ):value (thetaNumerator n) =
-   value family^(n+1)*(eulerDeriv^[n] (ins psi)):=by
- induction n with
- | zero =>
-   simp only [thetaNumerator,value_scale,Nat.zero_add,pow_one,Function.iterate_zero_apply]
-   linear_combination -psi_matches_certificate
- | succ n ih =>
-   have h₀ (g:Form):(4-(cUnit:Series))*value (derivParam g)=eulerDeriv (value g):=by
-     rw [value_derivParam,euler_value,mul_assoc]
-   simp only [thetaNumerator,value_mul,value_sub,value_constant,value_parameter,value_scale,Int.cast_ofNat]
-   change (4-(cUnit:Series))*(value (derivParam (thetaNumerator n))*value family-
-     (↑(n+1):Series)*(value (thetaNumerator n)*value (derivParam family)))=_
-   calc
-     _=eulerDeriv (value (thetaNumerator n))*value family-
-         (↑(n+1):Series)*value (thetaNumerator n)*eulerDeriv (value family):=by
-       linear_combination value family*h₀ (thetaNumerator n) - (↑(n+1):Series)*value (thetaNumerator n)*h₀ family
-     _=_:=by
-       rw [ih,dMul,dPow,Nat.add_sub_cancel,Function.iterate_succ_apply',pow_succ (value family) (n+1)]
-       ring
 open scoped BigOperators
 noncomputable def seriesOperator (q:Series):Series :=
  ∑ j:Fin 7, ∑ k:Fin 4,
    (PeriodEquation.operator j k:Series)*(t:Series)^j.val*(eulerDeriv^[k.val] q)
-theorem operator_in_cusp:(t:Series)^6*value thetaTarget =
-   value family^4*seriesOperator (ins psi):=by
- have h₀ (j:Fin 7):(t:Series)^6*((cUnit:Series)-4)^(6-j.val)=(t:Series)^j.val:=by
-   have hj:j.val≤6:=by omega
-   rw [show (6:ℕ)=j.val+(6-j.val) by omega,pow_add]
-   rw [show j.val+(6-j.val)-j.val=6-j.val by omega,mul_assoc,← mul_pow,tc4,one_pow,mul_one]
- have h₁ (k:Fin 4):value family^(k.val+1)*value family^(3-k.val)=value family^4:=by
-   rw [← pow_add,show k.val+1+(3-k.val)=4 by omega]
- simp only [thetaTarget,value_sum,List.map_flatten,List.sum_flatten,List.map_ofFn,List.sum_ofFn,Function.comp_apply]
- simp only [seriesOperator,Finset.mul_sum]
- apply Finset.sum_congr rfl
- intro j _
- apply Finset.sum_congr rfl
- intro k _
- split_ifs with h
- · simp [h]
- · simp only [value_scale,value_mul,value_pow,value_sub,value_parameter,value_constant,Int.cast_ofNat,numerator_in_cusp]
-   have ht:=h₀ j
-   have hf:=h₁ k
-   calc
-     _=((t:Series)^6*((cUnit:Series)-4)^(6-j.val)) *
-         (value family^(k.val+1)*value family^(3-k.val)) *
-         ((PeriodEquation.operator j k:Series)*(eulerDeriv^[k.val] (ins psi))):=by ring
-     _=_:=by rw [ht,hf]; ring
 noncomputable def familyUnit:Seriesˣ:=value_family_isUnit.unit
 @[simp] theorem familyUnit_val:(familyUnit:Series)=value family:=value_family_isUnit.unit_spec
 private lemma value_atom_zero (n:ℤ):value (atom 0 n)=(n:Series):=value_constant n
@@ -6338,20 +5940,6 @@ theorem flip_family (x y z:Bool):value (subst (flip x y z) family)=value family 
  congrArg specialize (flip_denotation x y z)
 private def shift (y z:Bool):Exp →+ ℤ :=
  (if y then SparseLaurent.yExp else 0)+(if z then PackedLaurent.Form.zExp else 0)
-private theorem exponent_shift (x y z:Bool) (e:Exp) :
-   paramExp (flip x y z e)=paramExp e+shift y z e:=by
- cases y <;> cases z <;>
-   simp [paramExp,PFCertificate.flip,shift,SparseLaurent.yExp,PackedLaurent.Form.zExp,add_assoc]
-theorem parameter_chain_rule (x y z:Bool) (g:Form) :
-   value (logDiff paramExp (subst (flip x y z) g)) =
-     value (subst (flip x y z) (logDiff paramExp g)) +
-     value (subst (flip x y z) (logDiff (shift y z) g)):=by
- induction g with
- | atom e n =>
-   simp only [subst,logDiff,atom_value,exponent_shift,Int.cast_add,Int.cast_mul]
-   ring
- | add g h hg hh => simp only [subst,logDiff,value_add,hg,hh]; abel
- | mul g h hg hh => simp only [subst,logDiff,value_add,value_mul,hg,hh]; ring
 private lemma subst_logDiff (s:Exp →+ Exp) (w:Exp →+ ℤ) (g:Form) :
    subst s (logDiff (w.comp s) g)=logDiff w (subst s g):=by
  induction g with
@@ -6572,13 +6160,6 @@ theorem correspondence :
    2*CurveCoordinates.inL (CurveRelation.G CurveCusp.s)*CurveCoordinates.inL (subst CurveCusp.s H)*
      LaurentDerivative.diff (CurveCoordinates.inL CurveCusp.t) :=
  CurveRelation.relation H H_eq H_const
-theorem logarithmic_correspondence :
-   LaurentDerivative.diff (CurveCoordinates.inL CurveCusp.s)*CurveRelation.logarithmic H CurveCusp.s-
-     LaurentDerivative.diff (CurveCoordinates.inL CurveCusp.t)*CurveRelation.logarithmic H CurveCusp.t =
-   LaurentDerivative.diff CurveRelation.slope/CurveRelation.slope+
-     LaurentDerivative.diff (CurveCoordinates.inL CurveCusp.t)*PeriodOperator.P (CurveCoordinates.inL CurveCusp.t)-
-     LaurentDerivative.diff (CurveCoordinates.inL CurveCusp.s)*PeriodOperator.P (CurveCoordinates.inL CurveCusp.s) :=
- CurveRelation.logarithmic_relation H H_eq H_const
 end A329105.PeriodCorrespondence
 end
 section
@@ -6887,26 +6468,6 @@ lemma squared_derivative {K:Type*} [CommRing K]
  apply hu.mul_right_cancel
  rw [zero_mul]
  linear_combination -(Q*Hs)*hd+(2*Q*D Hs+Hs*D Q)*h
-theorem finite_cusp (half:R) (hh:(2:R)*half=1) (h:Relation half hh)
-   (p:ℕ) (hp:p.Prime) (r n:ℕ) (hr:r≤n) :
-   let t':=t half hh
-   let s':=s half hh
-   let T:=atBranch t' (t_const half hh)
-   let S:=atBranch s' (s_const half hh)
-   let N:=num t' s'
-   let Q:=den t' s'
-   let W:=(MomentPolynomials.scale:ℤ⟦X⟧)*(MomentPolynomials.numerator (p^n):ℤ⟦X⟧)
-   let B:ℤ⟦X⟧:=MomentPolynomials.derivativeNumerator (p^n)
-   let D:=derivative R
-   (p:R⟦X⟧)^r ∣ (2*N*Q*D s')*S B*T W-(2*N*Q*D t')*T B*S W-
-     (D N*Q-D Q*N)*S W*T W:=by
- dsimp only
- refine MomentTransport.polynomial_curve p hp r n hr _ _ _ _ _ (unit_period _ _) (unit_period _ _) ?_
- have hD (a b:PowerSeries R):derivative R (a*b)=a*derivative R b+b*derivative R a:=by
-   simpa only [smul_eq_mul] using (derivative R).leibniz a b
- have he:=squared_derivative (derivative R) hD _ _ _ _ (unit_period _ _) (relation_squared half hh h)
- rw [atBranch_derivative,atBranch_derivative] at he
- linear_combination he
 private lemma compare_hasse {K:Type*} [CommRing K] (p m:ℕ) (hm:p=2*m+1)
    (N Q Ht Hs Bt Bs:K) (hHt:IsUnit Ht) (hHs:IsUnit Hs)
    (h:N*Ht^2=Q*Hs^2) (ht:Ht=Bt*Ht^p) (hs:Hs=Bs*Hs^p):Bs*N^m=Bt*Q^m:=by
@@ -7120,8 +6681,6 @@ def cd (flip:Bool):Quad K:=⟨(X-1)*(X+1)^2,if flip then -(X-1) else X-1⟩
 private lemma vneg_unit:IsUnit (vneg:LaurentSeries K):=by
  refine ⟨⟨vneg,v,?_,v_mul_vneg⟩,rfl⟩
  rw [mul_comm,v_mul_vneg]
-private lemma ex_C (k:K):expansion (C k)=HahnSeries.C k:=by
- rw [expansion,Polynomial.coe_eval₂RingHom,eval₂_C]
 private lemma ex_X:expansion (X:K[X])=vneg:=by
  rw [expansion,Polynomial.coe_eval₂RingHom,eval₂_X]
 private lemma cd_cusp (half:K) (hh:(2:K)*half=1) (flip:Bool) :
@@ -7338,8 +6897,6 @@ private lemma expansion_nq :
  constructor <;>
    simp only [nLoc,qLoc,num,den,rad,map_mul,map_add,map_sub,map_one,map_ofNat,map_pow,cusp_localTangent,cusp_coord,
      Bool.false_eq_true,if_false,if_true,diff_ins] <;> ring
-private abbrev tPS:=t half hh
-private abbrev sPS:=s half hh
 private abbrev atL (flip:Bool):=ins.comp (atBranch (br half hh flip) (br_const half hh flip))
 private lemma derivative_atL (flip:Bool) (a:ℤ⟦X⟧) :
    (cuspFactor half • diff) (atL half hh flip a)=
@@ -7913,117 +7470,6 @@ abbrev F5:=ZMod 5
 local instance:Fact (Nat.Prime 5):=⟨by decide⟩
 noncomputable def B (k:ℕ):ℤ:=T k 10 10^2 / 10^k
 def cb (k:ℕ):F5:=((2*k).choose k:ℕ)
-lemma cast_Z5_eq_of_dvd_sub {x y:ℤ} (h:(5:ℤ) ∣ x-y):(x:F5)=(y:F5):=by
- obtain ⟨z,hz⟩:=h
- have hh:=congrArg (Int.castRingHom F5) hz
- simp at hh
- rw [show (5:F5)=0 by decide,zero_mul] at hh
- exact sub_eq_zero.mp hh
-lemma t7_cast (k:ℕ):(T k 7 1:F5)=cb k:=by
- unfold T cb
- change (Int.castRingHom F5) _=_
- rw [← Polynomial.coeff_map]
- simp only [Polynomial.map_pow,Polynomial.map_add,Polynomial.map_mul,Polynomial.map_X,
-   Polynomial.map_C,Int.coe_castRingHom]
- have he:(X^2+C ((7:ℤ):F5)*X+C ((1:ℤ):F5):F5[X])=(X+1)^2:=by
-   have h7:((7:ℤ):F5)=2:=by decide
-   rw [h7]; push_cast; simp only [map_ofNat,map_one]; ring
- rw [he, ← pow_mul,Polynomial.coeff_X_add_one_pow]
-lemma b_odd (m:ℕ):(B (2*m+1):F5)=0:=by
- obtain ⟨u,hu⟩:=ten_half_dvd (2*m+1)
- have hm:2*m+1-(2*m+1)/2=m+1:=by omega
- rw [hm] at hu
- have H:T (2*m+1) 10 10^2=10^(2*m+1)*(10*u^2):=by
-   rw [hu,mul_pow, ← pow_mul,show (m+1)*2=(2*m+1)+1 by omega,pow_succ]
-   ring
- rw [B,H,Int.mul_ediv_cancel_left _ (by positivity)]
- push_cast
- have h:(10:F5)=0:=by decide
- rw [h,zero_mul]
-lemma t_even_leading (m:ℕ):(10:ℤ)^(m+1) ∣ T (2*m) 10 10 - 10^m*((2*m).choose m:ℤ):=by
- unfold T
- have hP:(X^2+C (10:ℤ)*X+C 10:ℤ[X])=X^2+C 10*(X+1):=by ring
- rw [hP,add_pow,finsetSum_coeff]
- have hs:(∑ i ∈ Finset.range (2*m+1),if i=m then (10:ℤ)^m*((2*m).choose m:ℤ) else 0) =
-     (10:ℤ)^m*((2*m).choose m:ℤ):=by simp [show m<2*m+1 by omega]
- rw [← hs, ← Finset.sum_sub_distrib]
- apply Finset.dvd_sum
- intro i hi
- have he:(X^2)^i*(C (10:ℤ)*(X+1))^(2*m-i)*(((2*m).choose i:ℕ):ℤ[X]) =
-     X^(2*i)*(C ((10:ℤ)^(2*m-i))*((X+1)^(2*m-i)*(((2*m).choose i:ℕ):ℤ[X]))):=by
-   rw [mul_pow,C_pow]; ring
- rw [he,coeff_X_pow_mul',coeff_C_mul]
- by_cases hm:i=m
- · subst i
-   simp [show 2*m-m=m by omega,coeff_zero_eq_eval_zero]
- · simp only [hm,if_false,sub_zero]
-   split_ifs with h
-   · exact Dvd.dvd.mul_right (pow_dvd_pow 10 (by omega)) _
-   · exact dvd_zero _
-lemma b_even (m:ℕ):(B (2*m):F5)=(cb m)^2:=by
- obtain ⟨u,hu⟩:=t_even_leading m
- have H:T (2*m) 10 10=10^m*((2*m).choose m+10*u):=by
-   rw [pow_succ] at hu
-   linarith
- rw [B,H,mul_pow,← pow_mul,Nat.mul_comm m 2,Int.mul_ediv_cancel_left _ (by positivity)]
- push_cast
- have h:(10:F5)=0:=by decide
- rw [h,zero_mul,add_zero]
- rfl
-lemma cb_digit (q r:ℕ) (hr:r < 5) :
-   cb (5*q+r)=cb q*cb r:=by
- unfold cb
- have H:=Choose.choose_modEq_choose_mod_mul_choose_div_nat (p:=5)
-   (n:=2*(5*q+r)) (k:=5*q+r)
- have H':=(ZMod.natCast_eq_natCast_iff ..).2 H
- push_cast at H'
- rw [H']
- have hm:(5*q+r)%5=r:=by omega
- have hd:(5*q+r)/5=q:=by omega
- rw [hm,hd]
- by_cases h:r<3
- · rw [show (2*(5*q+r))%5=2*r by omega,show (2*(5*q+r))/5=2*q by omega]
-   ring
- · rw [show (2*(5*q+r))%5=2*r-5 by omega,Nat.choose_eq_zero_of_lt (by omega:2*r-5<r)]
-   have hzero:(↑((2*r).choose r):F5)=0:=by
-     interval_cases r <;> decide
-   rw [hzero]
-   simp
-noncomputable def C5 (k:ℕ):F5:=(T k 7 1:F5)*(B k:F5)
-lemma C5_odd (m:ℕ):C5 (2*m+1)=0:=by simp [C5,b_odd]
-lemma C5_even (m:ℕ):C5 (2*m)=cb (2*m)*cb m^2:=by rw [C5,t7_cast,b_even]
-lemma C5_digit (q r:ℕ) (hr:r<5) :
-   C5 (5*q+r)=C5 q*(if r=0 then 1 else if r=2 then 4 else 0):=by
- by_cases hq:q%2=0
- · let m:=q/2
-   have hm:q=2*m:=by dsimp [m]; omega
-   rw [hm,C5_even]
-   interval_cases r
-   · simp only [add_zero,if_true,mul_one]
-     rw [show 5*(2*m)=2*(5*m) by omega,C5_even]
-     rw [show 2*(5*m)=5*(2*m)+0 by omega,cb_digit (2*m) 0 (by decide),show 5*m=5*m+0 by rfl,cb_digit m 0 (by decide)]
-     simp [show cb 0=1 by decide]
-   · rw [show 5*(2*m)+1=2*(5*m)+1 by omega,C5_odd]
-     simp
-   · rw [show 5*(2*m)+2=2*(5*m+1) by omega,C5_even]
-     rw [show 2*(5*m+1)=5*(2*m)+2 by omega,cb_digit (2*m) 2 (by decide),cb_digit m 1 (by decide)]
-     simp [show cb 2=1 by decide,show cb 1=2 by decide]
-     ring
-   · rw [show 5*(2*m)+3=2*(5*m+1)+1 by omega,C5_odd]
-     simp
-   · rw [C5,t7_cast,cb_digit (2*m) 4 (by decide),show cb 4=0 by decide]
-     simp
- · let m:=q/2
-   have hm:q=2*m+1:=by dsimp [m]; omega
-   rw [hm,C5_odd,zero_mul]
-   interval_cases r
-   · rw [show 5*(2*m+1)+0=2*(5*m+2)+1 by omega,C5_odd]
-   · rw [show 5*(2*m+1)+1=2*(5*m+3) by omega,C5_even,cb_digit m 3 (by decide),show cb 3=0 by decide]
-     simp
-   · rw [show 5*(2*m+1)+2=2*(5*m+3)+1 by omega,C5_odd]
-   · rw [C5,t7_cast,cb_digit _ 3 (by decide),show cb 3=0 by decide]
-     simp
-   · rw [show 5*(2*m+1)+4=2*(5*m+4)+1 by omega,C5_odd]
 lemma S_succ (n:ℕ):S (n+1)=324*S n+(1435*n+113)*T n 7 1*B n:=by
  unfold S B
  rw [Finset.sum_range_succ,Finset.mul_sum]
@@ -8034,29 +7480,6 @@ lemma S_succ (n:ℕ):S (n+1)=324*S n+(1435*n+113)*T n 7 1*B n:=by
  have hl:=Finset.mem_range.mp hk
  rw [show n-k=(n-1-k)+1 by omega,pow_succ]
  ring
-lemma S5_succ (n:ℕ):(S (n+1):F5)=-(S n:F5)+3*C5 n:=by
- rw [S_succ]
- push_cast
- have h₁:(324:F5)=-1:=by decide
- have h₂:(1435:F5)=0:=by decide
- have h₃:(113:F5)=3:=by decide
- rw [h₁,h₂,h₃]
- unfold C5 B
- ring
-lemma S5_block (q:ℕ):(S (5*(q+1)):F5)=-(S (5*q):F5):=by
- rw [show 5*(q+1)=(5*q+4)+1 by omega,S5_succ (5*q+4),S5_succ (5*q+3),S5_succ (5*q+2),
-   S5_succ (5*q+1),S5_succ (5*q+0)]
- rw [C5_digit _ 4 (by decide),C5_digit _ 3 (by decide),C5_digit _ 2 (by decide),
-   C5_digit _ 1 (by decide),C5_digit _ 0 (by decide)]
- simp
- have ht:(3:F5)*4=-3:=by decide
- linear_combination C5 q*ht
-lemma S_mul_five (q:ℕ):(5:ℤ) ∣ S (5*q):=by
- have H:(S (5*q):F5)=0:=by
-   induction q with
-   | zero => simp [S]
-   | succ q ih => rw [S5_block q,ih,neg_zero]
- exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp H
 end A329105
 end
 section
@@ -8112,21 +7535,6 @@ lemma central_carries {p r n j:ℕ} [hp:Fact p.Prime]
  omega
 def normalized (k:ℕ):ℕ :=
  ∑ j ∈ Finset.range (k+1),k.choose j*(k+j).choose j*(j+j).choose j*6^(k-j)
-lemma geometric_normalized_dvd {p r n k:ℕ} [hp:Fact p.Prime]
-   (hp6:p ∣ 6) (hn:p^r ∣ n) (hk:k < n) :
-   p^r ∣ 324^(n-1-k)*normalized k:=by
- rw [normalized,Finset.mul_sum]
- apply Finset.dvd_sum
- intro j hj
- have hjk:j ≤ k:=by simpa using Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
- have hc:=central_carries hn (hjk.trans_lt hk)
- have hp324:p ∣ 324:=hp6.trans (by decide)
- have hd:=mul_dvd_mul (mul_dvd_mul (pow_dvd_pow_of_dvd hp324 (n-1-k)) hc) (pow_dvd_pow_of_dvd hp6 (k-j))
- rw [← pow_add, ← pow_add] at hd
- have hl:r ≤ (n-1-k)+(r-(n-j-1))+(k-j):=by omega
- apply (pow_dvd_pow p hl).trans
- have hf:=dvd_mul_of_dvd_right hd (k.choose j*(k+j).choose j)
- convert hf using 1 <;> ring
 end A329105
 end
 section
@@ -8242,24 +7650,6 @@ lemma S_two_power {r n:ℕ} (hn:2^r ∣ n):(2:ℤ)^r ∣ S n:=by
  have h:=geometric_B_two hn (Finset.mem_range.mp hk)
  have hh:=dvd_mul_of_dvd_right h ((1435*(k:ℤ)+113)*T k 7 1)
  convert hh using 1 <;> ring
-theorem integrality_small_primes (u v w:ℕ) (hw:w≤1) :
-   ∃ z:ℤ,a (2^u*3^v*5^w)=z:=by
- let n:ℕ:=2^u*3^v*5^w
- have hn:1≤n:=by change 0<n; dsimp [n]; positivity
- apply (integrality_iff_dvd hn).2
- have h2:(2:ℕ)^u∣n:=by dsimp [n]; exact dvd_mul_of_dvd_left (dvd_mul_right _ _) _
- have h3:(3:ℕ)^v∣n:=by dsimp [n]; exact dvd_mul_of_dvd_left (dvd_mul_left _ _) _
- have h5:(5:ℤ)^w∣S n:=by
-   dsimp [n]
-   interval_cases w
-   · simp
-   · simpa only [pow_one,mul_comm (2^u*3^v) 5] using S_mul_five (2^u*3^v)
- have c23:IsCoprime (2:ℤ) 3:=⟨-1,1,by decide⟩
- have c25:IsCoprime (2:ℤ) 5:=⟨-2,1,by decide⟩
- have c35:IsCoprime (3:ℤ) 5:=⟨2,-1,by decide⟩
- have h23:(2:ℤ)^u*3^v ∣ S n:=((c23.pow_left).pow_right).mul_dvd (S_two_power h2) (S_three_power h3)
- have c:IsCoprime ((2:ℤ)^u*3^v) (5^w):=((c25.pow_left).pow_right).mul_left ((c35.pow_left).pow_right)
- simpa only [n,Nat.cast_mul,Nat.cast_pow,Nat.cast_ofNat] using c.mul_dvd h23 h5
 end A329105
 end
 section
@@ -8314,34 +7704,6 @@ lemma S_as_geoBT (D:ℕ → ℤ) (hD:∀ n,bt 324 D n=T n 7 1*B n) (n:ℕ) :
  | succ n ih =>
    rw [S_succ,geoBT_succ,ih,bt_weighted,hD]
    ring
-private lemma geoBT_succ_last (g:ℤ) (H:ℕ → ℤ) (n:ℕ) :
-   geoBT g H (n+1)=(∑ j ∈ Finset.range n,((n+1).choose (j+1):ℤ)*g^(n-j)*H j)+H n:=by
- rw [geoBT,Finset.sum_range_succ]
- simp
-private lemma geoBT_prefix_dvd (g:ℤ) (H:ℕ → ℤ) (n:ℕ)
-   (hn:∀ j<n,((j:ℤ)+1) ∣ H j) :
-   ((n:ℤ)+1) ∣ ∑ j ∈ Finset.range n,((n+1).choose (j+1):ℤ)*g^(n-j)*H j:=by
- apply Finset.dvd_sum
- intro j hj
- obtain ⟨z,hz⟩:=hn j (Finset.mem_range.mp hj)
- refine ⟨(n.choose j:ℤ)*g^(n-j)*z, ?_⟩
- have hC:((n:ℤ)+1)*(n.choose j:ℤ)=((n+1).choose (j+1):ℤ)*((j:ℤ)+1):=by
-   exact_mod_cast Nat.add_one_mul_choose_eq n j
- rw [hz]
- linear_combination -g^(n-j)*z*hC
-lemma geoBT_dvd_iff (g:ℤ) (H:ℕ → ℤ) :
-   (∀ n:ℕ,((n:ℤ)+1) ∣ geoBT g H (n+1)) ↔ ∀ n:ℕ,((n:ℤ)+1) ∣ H n:=by
- constructor
- · intro h n
-   induction n using Nat.strong_induction_on with
-   | h n ih =>
-     have hn:=geoBT_prefix_dvd g H n ih
-     have Hn:=dvd_sub (h n) hn
-     rw [geoBT_succ_last,add_sub_cancel_left] at Hn
-     exact Hn
- · intro h n
-   rw [geoBT_succ_last]
-   exact dvd_add (geoBT_prefix_dvd g H n (fun j _ => h j)) (h n)
 noncomputable def btInverse (g:ℤ) (F:ℕ → ℤ) (n:ℕ):ℤ :=
  F n - ∑ j:Fin n,(n.choose j.val:ℤ)*g^(n-j.val)*btInverse g F j.val
 termination_by n
@@ -8353,18 +7715,6 @@ lemma bt_btInverse (g:ℤ) (F:ℕ → ℤ) (n:ℕ):bt g (btInverse g F) n=F n:=b
  conv_lhs => arg 2; rw [btInverse,H]
  ring
 noncomputable def translated:ℕ → ℤ:=btInverse 324 (fun n => T n 7 1*B n)
-theorem integrality_iff_translated :
-   (∀ n:ℕ,1≤n → ∃ z:ℤ,a n=z) ↔
-     ∀ j:ℕ,((j:ℤ)+1) ∣ adjacent 324 1435 113 translated j:=by
- rw [← geoBT_dvd_iff 324 (adjacent 324 1435 113 translated)]
- have hd:∀ n,bt 324 translated n=T n 7 1*B n:=bt_btInverse _ _
- simp only [← S_as_geoBT translated hd]
- constructor
- · intro H j
-   exact_mod_cast (integrality_iff_dvd (by omega:1≤j+1)).1 (H (j+1) (by omega))
- · intro H n hn
-   obtain ⟨j,rfl⟩:∃ j,n=j+1:=⟨n-1,by omega⟩
-   exact (integrality_iff_dvd hn).2 (by exact_mod_cast H j)
 lemma adjacent_dvd_iff_fixed_of_dvd (j:ℕ) (d:ℤ) (hj:d ∣ (j:ℤ)+1) :
    d ∣ adjacent 324 1435 113 translated j ↔
      d ∣ 1322*translated j+464940*translated (j-1):=by
@@ -8378,14 +7728,6 @@ lemma adjacent_dvd_iff_fixed_of_dvd (j:ℕ) (d:ℤ) (hj:d ∣ (j:ℤ)+1) :
  exact ⟨fun H => dvd_sub hd H,fun H => by
    have H':=dvd_sub hd H
    rwa [sub_sub_cancel] at H'⟩
-lemma adjacent_dvd_iff_fixed (j:ℕ) :
-   ((j:ℤ)+1) ∣ adjacent 324 1435 113 translated j ↔
-     ((j:ℤ)+1) ∣ 1322*translated j+464940*translated (j-1) :=
- adjacent_dvd_iff_fixed_of_dvd j _ dvd_rfl
-theorem integrality_iff_fixed_moments :
-   (∀ n:ℕ,1≤n → ∃ z:ℤ,a n=z) ↔
-     ∀ j:ℕ,((j:ℤ)+1) ∣ 1322*translated j+464940*translated (j-1):=by
- simpa only [adjacent_dvd_iff_fixed] using integrality_iff_translated
 theorem integrality_at_index_of_fixed_moments (n:ℕ) (hn:1 ≤ n)
    (hLocal:∀ (p r j:ℕ),p.Prime → 5 ≤ p → p ∣ n → p^r ∣ (j+1) →
      (p:ℤ)^r ∣ 1322*translated j+464940*translated (j-1)):∃ z:ℤ,a n=z:=by
@@ -8637,18 +7979,6 @@ theorem good_moments_of_cartier (p r j:ℕ) (hp:p.Prime) (hp5:5<p)
      · have:=Nat.le_of_dvd (by decide:0 < 5) hh; omega)
    have hc:IsCoprime (p:ℤ) 10:=hprime.isCoprime
    simpa using ((hc.pow_left (m:=r)).pow_right (n:=k+1)).dvd_of_dvd_mul_left hres
-theorem integrality_of_cartier_at_primes
-   (hFive:∀ r j:ℕ,5^r ∣ (j+1) →
-     (5:ℤ)^r ∣ 1322*translated j+464940*translated (j-1))
-   (hCartier:∀ p r:ℕ,p.Prime → 5 < p → ∃ W:XYZ → ℤ,
-     CartierCondition p r W ∧ ∀ e,(p:ℤ)^r ∣ act (goodF^2) W e - goodH.coeff e) :
-   ∀ n:ℕ,1 ≤ n → ∃ z:ℤ,a n=z:=by
- apply integrality_of_fixed_moments_at_large_primes
- intro p r j hp hp5 hd
- by_cases h:p=5
- · subst p; exact hFive r j hd
- have hg:5<p:=by omega
- exact good_moments_of_cartier p r j hp hg hd (hCartier p r hp hg)
 end A329105
 end
 section
@@ -9854,16 +9184,6 @@ private theorem exceptional_moments (p r j:ℕ) (hp:p.Prime) (hd:p^r ∣ j+1)
  · exact five_moments r j hd
  · exact good_moments_of_cartier 7 r j hp (by decide) hd (goodF_seven r)
  · exact good_moments_of_cartier 41 r j hp (by decide) hd (goodF_forty_one r)
-theorem integrality_at_supported_indices (n:ℕ) (hn:1≤n)
-   (hs:∀ p:ℕ,p.Prime → p ∣ n → p=2 ∨ p=3 ∨ p=5 ∨ p=7 ∨ p=41) :
-   ∃ z:ℤ,a n=z:=by
- apply integrality_at_index_of_fixed_moments n hn
- intro p r j hp hp5 hpn hd
- apply exceptional_moments p r j hp hd
- rcases hs p hp hpn with h|h|h
- · omega
- · omega
- · exact h
 theorem integrality_of_good_primes
    (hZero:∀ p:ℕ,p.Prime → 5<p → p≠7 → p≠41 →
      (p:ℤ) ∣ (goodF^(p-1)).coeff 0 →
