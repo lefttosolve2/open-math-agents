@@ -36,5 +36,5 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_320543.main) := by
       refine ⟨0, Fin.elim0, fun i => i.elim0, fun i => i.elim0, ⟨IsZero.iso (modCat_isZero _) (modCat_isZero _)⟩⟩)
   haveI : Subsingleton (TensorProduct (ULift.{u_1} ℚ) PUnit.{u_1 + 1} (MulOpposite PUnit.{u_1 + 1})) := by
     apply subsingleton_of_zero_eq_one
-    rw [Algebra.TensorProduct.one_def, Subsingleton.elim (1 : PUnit.{u_1 + 1}) 0, TensorProduct.zero_tmul]
+    decide
   exact hW.1 (modCat_isZero W)

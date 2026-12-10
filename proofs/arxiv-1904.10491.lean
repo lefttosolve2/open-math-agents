@@ -34,15 +34,12 @@ lemma S1 (m : ℕ) (i : ℕ) (hi : 1 ≤ i) :
   split_ifs with h
   · rw [Finset.sum_eq_single (m - i)]
     · rw [if_pos (by omega), mul_one]
-    · intro b hb hne
-      simp only [mem_Icc] at hb
-      rw [if_neg (by omega), mul_zero]
-    · intro hn
-      exfalso; apply hn; simp only [mem_Icc]; omega
+    · grind
+    · grind
   · apply Finset.sum_eq_zero
     intro b hb
     simp only [mem_Icc] at hb
-    rw [if_neg (by omega), mul_zero]
+    grind
 
 lemma S2 (m : ℕ) (i : ℕ) (hi : i ≤ m) :
     ∑ k ∈ Icc 1 (m - 1), (k : ℚ) * (if i = m - k + 1 then 1 else 0) =
@@ -50,15 +47,12 @@ lemma S2 (m : ℕ) (i : ℕ) (hi : i ≤ m) :
   split_ifs with h
   · rw [Finset.sum_eq_single (m + 1 - i)]
     · rw [if_pos (by omega), mul_one]
-    · intro b hb hne
-      simp only [mem_Icc] at hb
-      rw [if_neg (by omega), mul_zero]
-    · intro hn
-      exfalso; apply hn; simp only [mem_Icc]; omega
+    · grind
+    · grind
   · apply Finset.sum_eq_zero
     intro b hb
     simp only [mem_Icc] at hb
-    rw [if_neg (by omega), mul_zero]
+    grind
 
 end A1904
 
@@ -81,7 +75,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_1904_10491.main := by
     simp only [dotProduct, Lambda1, sub_mul, Finset.sum_sub_distrib, sum_e1_mul hm0,
       ← Finset.mul_sum, h1, mul_zero, sub_zero]
     simp only [alpha, e, Pi.sub_apply]
-    split_ifs <;> (try norm_num) <;> omega
+    grind
   · funext t
     simp only [Lambda1, Pi.smul_apply, smul_eq_mul, Finset.sum_apply, alpha, Pi.sub_apply, e,
       mul_sub, Finset.sum_sub_distrib]

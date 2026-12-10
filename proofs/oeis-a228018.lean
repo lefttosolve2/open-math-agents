@@ -31,15 +31,14 @@ theorem geom2 (k : ℕ) : ∑ i ∈ Finset.range k, 2 ^ i + 1 = 2 ^ k := by
 theorem sq_not_prime (x : ℕ) {n : ℕ} (hn : 2 ≤ n) : ¬ (x ^ n).Prime := by
   intro h
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
-  have h' : (x * x ^ (m + 1)).Prime := by
-    rw [show x * x ^ (m + 1) = x ^ (m + 2) by ring]; exact h
+  have h' : (x * x ^ (m + 1)).Prime := by grind
   rcases Nat.prime_mul_iff.mp h' with ⟨hx, h1⟩ | ⟨h2, hx1⟩
   · have : x = 1 := by
       rcases Nat.pow_eq_one.mp h1 with h | h
       · exact h
       · omega
     exact Nat.not_prime_one (this ▸ hx)
-  · subst hx1; exact absurd (by simpa using h2) Nat.not_prime_one
+  · aesop
 
 theorem a025475_pow {q k : ℕ} (hq : q.Prime) (hk : 2 ≤ k) : a025475 (q ^ k) :=
   Or.inr ⟨⟨q, k, hq.prime, by omega, rfl⟩, sq_not_prime q hk⟩
@@ -49,9 +48,7 @@ theorem a025475_pow {q k : ℕ} (hq : q.Prime) (hk : 2 ≤ k) : a025475 (q ^ k) 
 theorem no_catalan (r j k : ℕ) (hr : r.Prime) (hj : 2 ≤ j) (hk : 2 ≤ k) (h : r ^ j + 1 = 2 ^ k) :
     False := by
   rcases hr.eq_two_or_odd' with rfl | hodd
-  · obtain ⟨a, ha⟩ : 2 ∣ 2 ^ j := dvd_pow_self 2 (by omega)
-    obtain ⟨b, hb⟩ : 2 ∣ 2 ^ k := dvd_pow_self 2 (by omega)
-    omega
+  · grind
   have hr3 : 3 ≤ r := by
     have := hr.two_le
     rcases hodd with ⟨c, hc⟩
@@ -73,9 +70,7 @@ theorem no_catalan (r j k : ℕ) (hr : r.Prime) (hj : 2 ≤ j) (hk : 2 ≤ k) (h
     obtain ⟨a, _, ha⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
     obtain ⟨t, ht⟩ := hjo
     -- 2^(a+1) ∣ r^2 - 1
-    obtain ⟨e, he⟩ : Even (r - 1) := by
-      rcases hodd with ⟨c, hc⟩
-      exact ⟨c, by omega⟩
+    obtain ⟨e, he⟩ : Even (r - 1) := by grind
     have h2 : 2 ^ (a + 1) ∣ r ^ 2 - 1 := by
       have : r ^ 2 - 1 = (r + 1) * (r - 1) := by
         have : 1 ≤ r := by omega
@@ -120,18 +115,12 @@ theorem part2 (n : ℕ) (hn : a228018 n) : Odd n := by
   have h2q : 2 ∣ q := Nat.Prime.dvd_of_dvd_pow Nat.prime_two (even_iff_two_dvd.mp heven)
   have hq2 : q = 2 := ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hq').mp h2q).symm
   subst hq2
-  have hk2 : 2 ≤ k := by
-    by_contra hlt
-    have : k = 1 := by omega
-    subst this
-    exact hnp (by norm_num)
+  have hk2 : 2 ≤ k := by grind
   have hs := hn.2
   rw [sum_pd_prime_pow Nat.prime_two k] at hs
   have hg := geom2 k
   rcases hs with hs1 | ⟨hpp2, hnp2⟩
-  · rw [hs1] at hg
-    have : 2 ^ 2 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk2
-    omega
+  · grind
   · obtain ⟨r, j, hr, hj, hrj⟩ := hpp2
     have hr' : r.Prime := Nat.prime_iff.mpr hr
     have hj2 : 2 ≤ j := by
@@ -152,9 +141,7 @@ theorem part1 (p : ℕ) (hp : p.Prime) (hm : ∃ m : ℕ, p = 2 ^ m - 1) : a2280
   refine ⟨a025475_pow hp le_rfl, ?_⟩
   rw [sum_pd_prime_pow hp 2]
   have hpos : 1 ≤ 2 ^ m := Nat.one_le_two_pow
-  have : ∑ i ∈ Finset.range 2, p ^ i = 2 ^ m := by
-    simp [Finset.sum_range_succ]
-    omega
+  have : ∑ i ∈ Finset.range 2, p ^ i = 2 ^ m := by simp_all
   rw [this]
   exact a025475_pow Nat.prime_two hm2
 

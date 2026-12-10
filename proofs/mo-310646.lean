@@ -42,18 +42,9 @@ lemma W_eq (K : Set ℂ) (hK : IsCompact K) (o : ℂ) (β a b : ℝ) (hab : a �
     ext z
     simp only [mem_inter_iff, mem_union, mem_preimage, mem_Iio, mem_Ico]
     constructor
-    · rintro ⟨hz, h⟩
-      by_cases h' : angleFrom o β z < a
-      · exact Or.inl ⟨hz, h'⟩
-      · exact Or.inr ⟨hz, not_lt.mp h', h⟩
-    · rintro (⟨hz, h⟩ | ⟨hz, _, h2⟩)
-      · exact ⟨hz, lt_of_lt_of_le h hab⟩
-      · exact ⟨hz, h2⟩
-  have hd : Disjoint (K ∩ angleFrom o β ⁻¹' Iio a) (K ∩ angleFrom o β ⁻¹' Ico a b) := by
-    rw [Set.disjoint_left]
-    rintro z ⟨_, h1⟩ ⟨_, h2, _⟩
-    simp only [mem_preimage, mem_Iio] at h1 h2
-    linarith
+    · grind
+    · grind
+  have hd : Disjoint (K ∩ angleFrom o β ⁻¹' Iio a) (K ∩ angleFrom o β ⁻¹' Ico a b) := by grind
   unfold sectorArea swept
   rw [hU, measureReal_union hd (hKm.inter (hm measurableSet_Ico))
     (hfin _ inter_subset_left) (hfin _ inter_subset_left)]
@@ -128,11 +119,8 @@ lemma W_pos (K : Set ℂ) (hK : IsCompact K) (o : ℂ) (ho : o ∈ interior K) (
         Complex.norm_exp_ofReal_mul_I, mul_one, hw0, norm_mul, Complex.norm_exp_ofReal_mul_I,
         mul_one, Complex.norm_real, Real.norm_of_nonneg (by linarith)]
       linarith
-    · show 0 < (w z0).im
-      rw [hwz0]; exact him
-    · show Complex.arg (w z0) ∈ Ioo a b
-      rw [hwz0, harg, hθ]
-      constructor <;> linarith
+    · grind
+    · grind
   have hpos : 0 < volume (K ∩ angleFrom o β ⁻¹' Ico a b) :=
     lt_of_lt_of_le (hopen.measure_pos volume ⟨z0, hz0U⟩) (measure_mono hsub)
   have hfin : volume (K ∩ angleFrom o β ⁻¹' Ico a b) ≠ ⊤ :=
@@ -173,15 +161,15 @@ theorem OMA.solution : type_of% @OMA.S_mo_310646.main := by
       · rintro ⟨hs, hst⟩
         by_contra hne
         rcases lt_or_gt_of_ne hne with h | h
-        · have := hstrict s t hs.1 h ht.2; linarith
-        · have := hstrict t s ht.1 h hs.2; linarith
+        · grind
+        · grind
       · rintro rfl; exact ⟨ht, rfl⟩
     rw [this, csInf_singleton]
   have key : ∀ t ∈ Ioo 0 Real.pi, ∀ v, F t = v → F (Real.pi + t) = v + 4 * (A / 8) →
       (cutAtArea F v ∈ Ioo 0 Real.pi ∧ F (cutAtArea F v) = v ∧
         sectorArea K o β (cutAtArea F v) (Real.pi + cutAtArea F v) = 4 * (A / 8)) := by
     intro t ht v hv hv'
-    have e : cutAtArea F v = t := by rw [← hv]; exact hcut t (Ioo_subset_Icc_self ht)
+    have e : cutAtArea F v = t := by grind
     rw [e, hW t (Real.pi + t) (by linarith [ht.1])]
     exact ⟨ht, hv, by linarith⟩
   have fromEight : (∃ u : Fin 5 → ℝ, u 0 = 0 ∧ u 4 = Real.pi ∧ StrictMono u ∧ ∀ i : Fin 4,
@@ -224,9 +212,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_310646.main := by
     intro v hv
     simp only [Finset.mem_insert, Finset.mem_singleton] at hv
     rcases hv with rfl | rfl | rfl
-    · exact key u1 ⟨h1, by linarith⟩ _ f1 (by linarith)
-    · exact key u2 ⟨by linarith, by linarith⟩ _ f2 (by linarith)
-    · exact key u3 ⟨by linarith, h3⟩ _ f3 (by linarith)
+    · grind
+    · grind
+    · grind
   · have k1 := hv (A / 8) (by simp)
     have k2 := hv (2 * (A / 8)) (by simp)
     have k3 := hv (3 * (A / 8)) (by simp)

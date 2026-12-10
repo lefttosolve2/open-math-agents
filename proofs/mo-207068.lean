@@ -16,30 +16,23 @@ private lemma pow_four_integrable_and_integral {h : ℝ → ℝ} (hcont : Contin
     rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg y) (by norm_num)]
     congr 1
     rw [show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
-    calc |y| ^ 4 = (|y| ^ 2) ^ 2 := by ring
-      _ = (y ^ 2) ^ 2 := by rw [sq_abs]
-      _ = y ^ 4 := by ring
+    grind
   have he4 : ((∫⁻ x, ‖h x‖ₑ ^ (4 : ℝ) ∂MeasureTheory.volume) ^ (1 / (4 : ℝ))) ^ (4 : ℝ) =
       (ENNReal.ofReal c) ^ (4 : ℝ) := congrArg (· ^ (4 : ℝ)) he
   rw [← ENNReal.rpow_mul] at he4
   have hone : (1 / (4 : ℝ)) * 4 = 1 := by norm_num
   rw [hone, ENNReal.rpow_one, ENNReal.ofReal_rpow_of_nonneg hc (by norm_num)] at he4
-  have hpow_c : c ^ (4 : ℝ) = c ^ 4 := by
-    rw [show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+  have hpow_c : c ^ (4 : ℝ) = c ^ 4 := by simp
   rw [hpow_c] at he4
   simp_rw [hpow4] at he4
   have hcont4 : Continuous (fun x => h x ^ 4) := hcont.pow 4
-  have hnonneg : ∀ x, 0 ≤ h x ^ 4 := fun x => by
-    have : h x ^ 4 = (h x ^ 2) ^ 2 := by ring
-    rw [this]
-    positivity
+  have hnonneg : ∀ x, 0 ≤ h x ^ 4 := fun x => by positivity
   refine ⟨⟨hcont4.aestronglyMeasurable, ?_⟩, ?_⟩
   · change ∫⁻ x, ‖h x ^ 4‖ₑ ∂MeasureTheory.volume < ⊤
-    have hnorm4 : ∀ x, ‖h x ^ 4‖ₑ = ENNReal.ofReal (h x ^ 4) := fun x => by
-      rw [Real.enorm_eq_ofReal_abs, abs_of_nonneg (hnonneg x)]
+    have hnorm4 : ∀ x, ‖h x ^ 4‖ₑ = ENNReal.ofReal (h x ^ 4) := fun x => by simp_all
     simp_rw [hnorm4]
     rw [he4]
-    exact ENNReal.ofReal_lt_top
+    simp
   · rw [MeasureTheory.integral_eq_lintegral_of_nonneg_ae (Filter.Eventually.of_forall hnonneg)
       hcont4.aestronglyMeasurable, he4, ENNReal.toReal_ofReal (by positivity)]
 
@@ -63,10 +56,9 @@ open OMA.S_mo_207068 OMA.P_mo_207068 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_207068.main) := by
   intro hmain
   let a : ℕ → ℝ := fun n => if n = 1 then 10 else 1
-  have ha : ∀ n, 0 < a n := fun n => by dsimp [a]; split_ifs <;> norm_num
+  have ha : ∀ n, 0 < a n := fun n => by grind
   obtain ⟨f, hf, hnorms⟩ := hmain 4 a (by norm_num) (by norm_num) ha
-  have hf0 : Continuous f := by
-    simpa using hf.continuous_iteratedDeriv 0 (WithTop.coe_le_coe.mpr le_top)
+  have hf0 : Continuous f := by fun_prop
   have hf1 : Continuous (deriv f) := by
     simpa [iteratedDeriv_one] using hf.continuous_iteratedDeriv 1 (WithTop.coe_le_coe.mpr le_top)
   have hf2 : Continuous (deriv (deriv f)) := by
@@ -106,10 +98,8 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_207068.main) := by
     intro x
     dsimp [g, H]
     rw [abs_mul, abs_pow]
-    have h4a : |f x| ^ 4 = f x ^ 4 := by
-      rw [show (4 : ℕ) = 2 * 2 by rfl, pow_mul, pow_mul, sq_abs]
-    have h4b : |deriv f x| ^ 4 = deriv f x ^ 4 := by
-      rw [show (4 : ℕ) = 2 * 2 by rfl, pow_mul, pow_mul, sq_abs]
+    have h4a : |f x| ^ 4 = f x ^ 4 := by grind
+    have h4b : |deriv f x| ^ 4 = deriv f x ^ 4 := by grind
     rcases le_total |f x| |deriv f x| with h | h
     · calc |f x| * |deriv f x| ^ 3 ≤ |deriv f x| * |deriv f x| ^ 3 := by gcongr
         _ = deriv f x ^ 4 := by rw [← pow_succ', h4b]
@@ -124,16 +114,9 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_207068.main) := by
           rw [this]
           positivity)
   have hintH : MeasureTheory.Integrable H MeasureTheory.volume := hint0.add hint1
-  have hH_nonneg : ∀ x, 0 ≤ H x := fun x => by
-    have h1 : f x ^ 4 = (f x ^ 2) ^ 2 := by ring
-    have h2 : deriv f x ^ 4 = (deriv f x ^ 2) ^ 2 := by ring
-    dsimp [H]
-    rw [h1, h2]
-    positivity
+  have hH_nonneg : ∀ x, 0 ≤ H x := fun x => by positivity
   let M : ℝ := (∫ x, H x) + 1
-  have hM_nonneg : 0 ≤ M := by
-    have hHint_nonneg : 0 ≤ ∫ x, H x := MeasureTheory.integral_nonneg hH_nonneg
-    linarith
+  have hM_nonneg : 0 ≤ M := by positivity
   have h_top_lt : ∫ x in Set.Ioc K (K + M), H x < (K + M) - K := by
     have hle := MeasureTheory.setIntegral_le_integral (s := Set.Ioc K (K + M)) hintH
       (Filter.Eventually.of_forall hH_nonneg)

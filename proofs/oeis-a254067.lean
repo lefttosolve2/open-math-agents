@@ -39,15 +39,11 @@ lemma uniq : ∀ (e e' m m' : ℕ), m % 3 ≠ 0 → m' % 3 ≠ 0 → 3 ^ e * m =
   | zero =>
     rintro (_ | e') m m' hm hm' h
     · simpa using h
-    · have : 3 ∣ m := ⟨3 ^ e' * m', by rw [pow_zero, one_mul, pow_succ] at h; rw [h]; ring⟩
-      omega
+    · grind
   | succ e ih =>
     rintro (_ | e') m m' hm hm' h
-    · have : 3 ∣ m' := ⟨3 ^ e * m, by rw [pow_zero, one_mul, pow_succ] at h; rw [← h]; ring⟩
-      omega
-    · have h3 := ih e' m m' hm hm' (Nat.eq_of_mul_eq_mul_left (by norm_num : 0 < 3)
-        (by rw [pow_succ, pow_succ] at h; linarith))
-      exact ⟨by omega, h3.2⟩
+    · grind
+    · grind
 
 lemma exist : ∀ z : ℕ, z % 2 = 1 → ∃ e m : ℕ, z = 3 ^ e * m ∧ (m % 6 = 1 ∨ m % 6 = 5) := by
   intro z
@@ -58,7 +54,7 @@ lemma exist : ∀ z : ℕ, z % 2 = 1 → ∃ e m : ℕ, z = 3 ^ e * m ∧ (m % 6
     · obtain ⟨e, m, he, hm⟩ := ih (z / 3) (by omega) (by omega)
       refine ⟨e + 1, m, ?_, hm⟩
       have : z = 3 * (z / 3) := by omega
-      rw [this, he, pow_succ, ← mul_assoc, mul_comm 3]
+      grind
     · exact ⟨0, z, by simp, by omega⟩
 
 lemma Q_total (z : ℕ) (hz : z % 2 = 1) : Q 0 z ∨ Q 1 z := by
@@ -141,15 +137,9 @@ lemma step_get (l : List ℕ) : ∀ (q b : ℕ), l[q]? = some b →
       have hl := phi_len a
       rw [List.flatMap_cons]
       refine ⟨?_, ?_, ?_⟩
-      · rw [List.getElem?_append_right (by omega), hl,
-          show 3 * (q + 1) - 3 = 3 * q by omega]
-        exact h0
-      · rw [List.getElem?_append_right (by omega), hl,
-          show 3 * (q + 1) + 1 - 3 = 3 * q + 1 by omega]
-        exact h1
-      · rw [List.getElem?_append_right (by omega), hl,
-          show 3 * (q + 1) + 2 - 3 = 3 * q + 2 by omega]
-        exact h2
+      · grind
+      · grind
+      · grind
 
 lemma word : ∀ (j i : ℕ), i < 3 ^ j →
     ∃ b : ℕ, (iter j)[i]? = some b ∧ (b = 0 ↔ Q 0 (2 * i + 1)) := by
@@ -176,7 +166,7 @@ lemma word : ∀ (j i : ℕ), i < 3 ^ j →
       rw [hi3]
       refine ⟨_, h1, ?_⟩
       rw [Q_b, ← hbq]
-      by_cases hb0 : b = 0 <;> simp [hb0]
+      simp
     · have hi3 : i = 3 * (i / 3) + 2 := by omega
       rw [hi3]
       exact ⟨1, h2, by simpa using Q_c (i / 3)⟩
@@ -190,7 +180,7 @@ lemma a_zero (x : ℕ) (hx : 1 ≤ x) : A189706 x = 0 ↔ Q 0 (2 * x - 1) := by
     unfold A189706
     rw [List.getD_eq_getElem?_getD, hb]
     rfl
-  rw [hA, hbq, show 2 * (x - 1) + 1 = 2 * x - 1 by omega]
+  grind
 
 lemma pv (a : ℕ) (y : ℤ) (hy : y % 2 = 1) : padicValInt 2 (2 ^ a * y) = a := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -247,19 +237,19 @@ lemma A_eq (e t : ℕ) :
     rw [h1, hw]; omega
   have hpow : (2 : ℤ) ^ (e + 1) = 2 * 2 ^ e := by rw [pow_succ]; ring
   have hwodd : (3 * w + 1) % 2 = 1 := by
-    have : 3 * w + 1 = 2 * (2 ^ e * d) - 1 := by rw [← mul_assoc, ← hpow, hw]; ring
+    have : 3 * w + 1 = 2 * (2 ^ e * d) - 1 := by grind
     rw [this]; omega
   have h3x : 3 * (4 * (w + 1) - 3) + 1 = 2 ^ 2 * (3 * w + 1) := by ring
   have hF : F (4 * (w + 1) - 3) = 3 * w + 1 := by
     unfold F
     rw [h3x, pv 2 _ hwodd]
-    exact Int.mul_ediv_cancel_left _ (by norm_num)
+    simp
   have h1F : 1 + (3 * w + 1) = 2 ^ (e + 1) * d := by rw [hw]; ring
   unfold A
   rw [hm]
   unfold S
   rw [hF, h1F, pv (e + 1) d hd]
-  have hdq : (d : ℚ) = ((6 * t + c 0 e : ℕ) : ℚ) := by rw [← hdd]; push_cast; ring
+  have hdq : (d : ℚ) = ((6 * t + c 0 e : ℕ) : ℚ) := by tauto
   have h2 : ((2 : ℚ)) ^ (e + 1) ≠ 0 := pow_ne_zero _ (by norm_num)
   push_cast
   rw [hdq, div_pow]
@@ -276,12 +266,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a254067.main := by
     obtain ⟨e, rfl⟩ : ∃ e, n = e + 1 := ⟨n - 1, by omega⟩
     obtain ⟨t, rfl⟩ : ∃ t, k = t + 1 := ⟨k - 1, by omega⟩
     have hcc := c_cases 0 e
-    have hodd : Odd (3 ^ e * (6 * t + c 0 e)) := by
-      apply Odd.mul
-      · exact Odd.pow (by decide)
-      · rcases hcc with h | h <;> rw [h]
-        · exact ⟨3 * t, by ring⟩
-        · exact ⟨3 * t + 2, by ring⟩
+    have hodd : Odd (3 ^ e * (6 * t + c 0 e)) := by grind
     obtain ⟨y, hy⟩ := hodd
     refine ⟨y + 1, by omega, ?_, ?_⟩
     · rw [A_eq, hy]; push_cast; ring
