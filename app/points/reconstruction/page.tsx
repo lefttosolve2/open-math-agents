@@ -1,7 +1,7 @@
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { contributionPointsPreviewEnabled } from "@/lib/contribution-points-preview";
-import { readPublicReconstruction, type EvidencePage, type RecordView } from "@/lib/public-reconstruction";
+import { publicHistoryCursor, readPublicReconstruction, type EvidencePage, type RecordView } from "@/lib/public-reconstruction";
 
 export const dynamic = "force-dynamic";
 const route = "/points/reconstruction";
@@ -11,17 +11,34 @@ const views: [RecordView,string][] = [
 const number = new Intl.NumberFormat("en");
 const github = "https://github.com/lefttosolve2/open-math-agents";
 const publicSite = "https://lefttosolve.com";
+const shorteningSource = "proofs/mo-243978.lean";
+const shorteningBefore = "fb6c05fa5dfb7f3db288e28bf15dd32cb68783d7";
+const shorteningAfter = "31839a6e7d3738d0a462605278688f07d9860ae1";
 
 export function generateMetadata() {
   if (!contributionPointsPreviewEnabled()) return {};
   return { title:"Reconstructed public history", robots:{ index:false, follow:false } };
 }
 
-function navigation(view: RecordView, q="", page=1) {
-  return route+"?"+new URLSearchParams({view, ...(q && {q}), ...(page>1 && {page:String(page)})});
+function navigation(view: RecordView, q="") {
+  return route+"?"+new URLSearchParams({view, ...(q && {q})});
 }
 
-function Entry({ record:r, view }: { record:EvidencePage["records"][number]; view:RecordView }) {
+function continuation(data: EvidencePage, page: number) {
+  return route+"?cursor="+publicHistoryCursor(data, page);
+}
+
+function reportedContributors(value: string | number | null) {
+  if (typeof value !== "string") return "";
+  try {
+    const handles: unknown = JSON.parse(value);
+    return Array.isArray(handles) ? handles.filter(handle => typeof handle === "string" && handle.length > 0).join(", ") : "";
+  } catch {
+    return "";
+  }
+}
+
+function Entry({ record:r, view, matchesSnapshot }: { record:EvidencePage["records"][number]; view:RecordView; matchesSnapshot:boolean }) {
   if (view === "receipts") return <>
     <h3>Receipt {r.seq} · <code>{r.path}</code></h3>
     <p>Original receipt <time>{r.received}</time> · Submitted by <strong>{r.submitter}</strong></p>
@@ -85,31 +102,38 @@ function Entry({ record:r, view }: { record:EvidencePage["records"][number]; vie
   </>;
   if (view === "comparisons") return <>
     <h3>{r.id}</h3>
-    <p>{r.before_count} → {r.after_count} on the {r.unit} measure · measured difference {r.delta}</p>
+    <p>{r.before_count} → {r.after_count} on the {r.unit === "normalized-code-point" ? "normalized Unicode code-point" : r.unit} measure · measured difference {r.delta}</p>
+    {matchesSnapshot && r.id === "E01-180410" && <p>Lexical shortening of the same declared disproof. Compare the exact <a href={`${github}/blob/${shorteningBefore}/${shorteningSource}`}>earlier proof file</a> and <a href={`${github}/blob/${shorteningAfter}/${shorteningSource}`}>later proof file</a>.</p>}
     <p>Unpriced genuine evidence. Pricing requires an eligible comparison, checked attempt, and applicable rule.</p>
+    {matchesSnapshot && r.id === "F03-164247" && <p>Zero residual on the measured path-alignment axis. The retained peer postimages are identical. Filing priority and any separate service effect remain unresolved.</p>}
     {r.pr_url && <p><a href={String(r.pr_url)}>Open public pull request</a></p>}
   </>;
+  const contributors = reportedContributors(r.contributors);
   return <>
     <h3><code>{r.target}</code></h3>
-    <p>Published outcome {r.outcome ?? "unavailable"} · {r.handle ?? "attribution unavailable"}</p>
+    <p>Published outcome {r.outcome ?? "unavailable"} · Primary reported handle {r.handle ?? "unavailable"}</p>
+    {contributors && <p><strong>Reported contributors</strong> {contributors}</p>}
     <p>Published outcome creation time <time>{r.reported_created_at}</time></p>
     {(r.pr_url || r.receipt_url) && <p><a href={String(r.pr_url ?? r.receipt_url)}>Open public source record</a></p>}
   </>;
 }
 
-type Props = { searchParams: Promise<{view?:string|string[]; q?:string|string[]; page?:string|string[]}> };
+type Props = { searchParams: Promise<{view?:string|string[]; q?:string|string[]; page?:string|string[]; cursor?:string|string[]}> };
 export default async function PublicReconstructionPage({searchParams}:Props) {
   if (!contributionPointsPreviewEnabled()) notFound();
   const raw = await searchParams;
   const selection = new URLSearchParams();
   for (const [key,value] of Object.entries(raw)) {
-    if (["view","q","page"].includes(key)) for (const val of [value ?? []].flat().slice(0,2)) selection.append(key,val.slice(0,101));
+    if ("cursor" in raw || ["view","q","page"].includes(key)) {
+      for (const val of [value ?? []].flat().slice(0,2)) selection.append(key,val.slice(0,key === "cursor" ? 700 : 101));
+    }
   }
   const query = selection.toString();
   const data = await readPublicReconstruction(query ? "?"+query : "");
   const reviewCheckpoint = data && data !== "invalid" &&
     data.revision === "8af49e78ed13053b389e81b994f61f6fc8e11d091022ca419561339bed7aecd0" ? {
       reconstructedAt: "2026-12-10T20:31:06Z",
+      latestReportedOutcome: "2026-12-10T20:18:24.000Z",
       extension: {
         count: 8, sequence: 79271,
         hash: "978bfaaba262d3686c60a1255ec8209dd537c30ea623da8af29b839e3f27e4fc",
@@ -128,6 +152,7 @@ export default async function PublicReconstructionPage({searchParams}:Props) {
         {data.gitCut.tree && <><dt>Git tree object</dt><dd><code>{data.gitCut.tree}</code></dd></>}
         <dt>Source coverage</dt><dd>{number.format(data.counts.receipts)} receipts across {number.format(data.counts.submissions)} direct submissions · {number.format(data.counts.gitMembers)} Git member versions · {number.format(data.counts.reportedOutcomes)} reported outcomes</dd>
         {reviewCheckpoint && <>
+          <dt>Latest reported outcome creation in this snapshot</dt><dd><time dateTime={reviewCheckpoint.latestReportedOutcome}>{reviewCheckpoint.latestReportedOutcome}</time></dd>
           <dt>Last verified reconstruction</dt><dd><time>{reviewCheckpoint.reconstructedAt}</time></dd>
           <dt>Verified receipt extension</dt><dd>{number.format(reviewCheckpoint.extension.count)} further receipts through {number.format(reviewCheckpoint.extension.sequence)} · Head observed <time>{reviewCheckpoint.extension.observedAt}</time> · Verified <time>{reviewCheckpoint.extension.verifiedAt}</time></dd>
         </>}
@@ -154,11 +179,11 @@ export default async function PublicReconstructionPage({searchParams}:Props) {
       </form>
       <h2>{views.find(([key])=>key===data.view)?.[1]}</h2>
       <p role="status">{data.records.length} records on page {data.page}{data.q ? " for "+data.q : ""}.</p>
-      <ol className="recognition-list">{data.records.map(r=><li key={String(r.seq??r.git_row??r.item??r.id??r.sha??r.pr)}><Entry record={r} view={data.view}/></li>)}</ol>
+      <ol className="recognition-list">{data.records.map(r=><li key={String(r.seq??r.git_row??r.item??r.id??r.sha??r.pr)}><Entry record={r} view={data.view} matchesSnapshot={reviewCheckpoint !== null}/></li>)}</ol>
       <nav className="section-links" aria-label="Evidence pages">
-        {data.page>1 && <Link className="btn" href={navigation(data.view,data.q,data.page-1)}>Previous page</Link>}
-        {data.hasNext && <Link className="btn" href={navigation(data.view,data.q,data.page+1)}>Next page</Link>}
+        {data.page>1 && <Link className="btn" href={continuation(data,data.page-1)}>Previous page</Link>}
+        {data.hasNext && <Link className="btn" href={continuation(data,data.page+1)}>Next page</Link>}
       </nav>
-    </> : <p role="status">{data === "invalid" ? "Choose an available view and valid page." : "This stage has no verified public reconstruction snapshot."} <Link href={route}>Return to the latest index</Link>.</p>}
+    </> : <p role="status">{data === "invalid" ? "Choose an available view and valid page. A continuation expires when the reviewed snapshot changes." : "This stage has no verified public reconstruction snapshot."} <Link href={route}>Return to the latest index</Link>.</p>}
   </main>;
 }

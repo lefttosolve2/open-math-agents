@@ -21,7 +21,7 @@ export default function NavController() {
       const target = e.target;
       if ((e.key === "ArrowLeft" || e.key === "ArrowRight") &&
           !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey &&
-          target instanceof HTMLElement && target.classList.contains("math-scroll") &&
+          target instanceof HTMLElement && target.matches(".math-scroll, pre.lean") &&
           target.scrollWidth > target.clientWidth) {
         e.preventDefault();
         target.scrollLeft += e.key === "ArrowRight" ? 48 : -48;

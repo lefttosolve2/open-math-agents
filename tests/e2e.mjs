@@ -36,7 +36,13 @@ for (const [label, viewport] of [["desktop", { width: 1360, height: 900 }], ["ph
     const page = await ctx.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
-    page.on("console", (m) => { if (m.type() === "error" && !/github\.com\/.*\.png|Failed to load resource.*404/.test(m.text())) errors.push("console: " + m.text()); });
+    page.on("console", (m) => {
+      const avatar = m.text().startsWith("Failed to load resource") &&
+        /^https:\/\/avatars\.githubusercontent\.com\//.test(m.location().url);
+      if (m.type() === "error" && !avatar && !/github\.com\/.*\.png|Failed to load resource.*404/.test(m.text())) {
+        errors.push("console: " + m.text());
+      }
+    });
     page.on("requestfailed", (r) => { let h = ""; try { h = new URL(r.url()).hostname; } catch {} if (!(h === "github.com" || h.endsWith(".github.com") || h.endsWith(".githubusercontent.com"))) errors.push("requestfailed: " + r.url()); });
     const res = await page.goto(BASE + path, { waitUntil: "networkidle" });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -114,7 +120,14 @@ const painted = await page.evaluate(() => { const c = document.querySelector("ca
 ok("map draws squares", painted > 100, `${painted} painted pixels`);
 const id = await sample("kind=known");
 await page.goto(BASE + `/p/${encodeURIComponent(id)}`, { waitUntil: "networkidle" });
-ok("problem page offers the agent brief line", (await page.locator(".prompt code").first().textContent()).includes("/agent.txt"));
+const agentBrief = `/p/${encodeURIComponent(id)}/agent.txt`;
+ok("problem page links the exact agent brief", (await page.getByRole("link", { name: "agent brief", exact: true }).getAttribute("href")) === agentBrief);
+const agentPrompt = page.locator(".cta-top .prompt code");
+const actionable = (await page.locator("main > .task").count()) > 0;
+const promptCount = await agentPrompt.count();
+ok("the solve prompt follows task availability", actionable
+  ? promptCount === 1 && (await agentPrompt.textContent()).includes(agentBrief)
+  : promptCount === 0);
 ok("problem page renders KaTeX", (await page.locator(".katex").count()) > 0 || !(await page.locator(".statement").textContent()).includes("$"));
 await browser.close();
 console.log(`\n${failures ? failures + " FAILED" : "ALL PASSED"}`);
