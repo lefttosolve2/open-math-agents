@@ -164,6 +164,67 @@ lemma finish_offset {n x y z w k : ℕ} (hn : n = x^2+y^2+z^2+w^2)
       (∀ q ∈ (n-(a^2+b^2)).primeFactors, q%4 = 3 → Even (padicValNat q (n-(a^2+b^2)))) := by
   refine ⟨x,y,k,by omega,by nlinarith only [hQ],Nat.eq_sq_add_sq_iff.mp ⟨z,w,by omega⟩⟩
 
+
+private lemma not_two_sq {p s : ℕ} (hp : p.Prime) (h3 : p % 4 = 3)
+    (h : s ≡ p [MOD p^2]) : ¬ ∃ z w : ℕ, s = z^2+w^2 := by
+  intro rep
+  have lt : p < p^2 := by have := hp.two_le; nlinarith
+  have noP2 : ¬ p^2 ∣ s := fun d => Nat.not_dvd_of_pos_of_lt hp.pos lt ((h.dvd_iff dvd_rfl).mp d)
+  have nz : s ≠ 0 := by rintro rfl; exact noP2 (dvd_zero _)
+  have d : p ∣ s := (h.dvd_iff (dvd_pow_self p (by decide : 2 ≠ 0))).mpr dvd_rfl
+  have even := Nat.eq_sq_add_sq_iff.mp rep p (Nat.mem_primeFactors.mpr ⟨hp,d,nz⟩) h3
+  let _ : Fact p.Prime := ⟨hp⟩
+  have lo := one_le_padicValNat_of_dvd nz d
+  have hi : ¬ 2 ≤ padicValNat p s := fun h => noP2 ((padicValNat_dvd_iff_le nz).mpr h)
+  obtain ⟨k,hk⟩ := even
+  omega
+
+private lemma progression (C : Finset ℕ) :
+    ∃ a M : ℕ, 0 < M ∧ (∀ n, n ≡ a [MOD M] → n ≡ 3 [MOD 4]) ∧
+      ∀ n, n ≡ a [MOD M] → ∀ c ∈ C, ∀ z w : ℕ, n ≠ c+(z^2+w^2) := by
+  induction C using Finset.induction_on with
+  | empty => exact ⟨3,4,by decide,fun _ h => h,by simp⟩
+  | @insert c C _ ih =>
+    obtain ⟨a,M,Mpos,res,old⟩ := ih
+    obtain ⟨p,pgt,hp,h3⟩ := Nat.forall_exists_prime_gt_and_modEq M (q:=4) (a:=3) (by decide) (by decide)
+    have co : M.Coprime (p^2) := (hp.coprime_iff_not_dvd.mpr (Nat.not_dvd_of_pos_of_lt Mpos pgt)).symm.pow_right 2
+    let b := Nat.chineseRemainder co a (c+p)
+    have d1 : M ∣ M*p^2 := dvd_mul_right _ _
+    have d2 : p^2 ∣ M*p^2 := dvd_mul_left _ _
+    refine ⟨b.val,M*p^2,mul_pos Mpos (pow_pos hp.pos _),fun n hn => res n ((hn.of_dvd d1).trans b.property.1),?_⟩
+    intro n hn e he z w
+    rcases Finset.mem_insert.mp he with rfl | he
+    · intro eq
+      have hm := (hn.of_dvd d2).trans b.property.2
+      rw [eq] at hm
+      exact not_two_sq hp h3 (Nat.ModEq.add_left_cancel' _ hm) ⟨z,w,rfl⟩
+    · exact old n ((hn.of_dvd d1).trans b.property.1) e he z w
+
+private lemma no_three (z w : ℕ) : ¬ z^2+w^2 ≡ 3 [MOD 4] := by
+  have small : ∀ i j : Fin 4, ¬ (i.val^2+j.val^2) ≡ 3 [MOD 4] := by decide
+  intro h
+  apply small (Fin.ofNat 4 z) (Fin.ofNat 4 w)
+  exact (((Nat.mod_modEq z 4).pow 2).add ((Nat.mod_modEq w 4).pow 2)).trans h
+
+/-- For every prescribed finite list and every cutoff, infinitely far out in the
+residue class `3 mod 4` there are integers missed by *all* scaled offsets. -/
+theorem finite_scaled_barrier (C : Finset ℕ) (B : ℕ) : ∃ n > B, n % 4 = 3 ∧
+    ∀ c ∈ C, ∀ t z w : ℕ, n ≠ c*4^t+z^2+w^2 := by
+  obtain ⟨a,M,hM,res,avoid⟩ := progression C
+  let n := a+M*(B+1)
+  have hn : n ≡ a [MOD M] := by simp [n,Nat.ModEq,Nat.add_mod]
+  have hn4 := res n hn
+  refine ⟨n,by dsimp [n]; have h := Nat.le_mul_of_pos_left (B+1) hM; omega,hn4,?_⟩
+  intro c hc t z w eq
+  cases t with
+  | zero => exact avoid n hn c hc z w (by simpa [add_assoc] using eq)
+  | succ t =>
+    have hd : 4 ∣ c*4^(t+1) := by rw [pow_succ,← mul_assoc]; exact dvd_mul_left 4 _
+    have mod : (c*4^(t+1)) ≡ 0 [MOD 4] := Nat.modEq_zero_iff_dvd.mpr hd
+    have e : (c*4^(t+1))+(z^2+w^2) ≡ 0+3 [MOD 4] := by simpa [eq,add_assoc] using hn4
+    exact no_three z w (mod.add_left_cancel e)
+
+
 /-- The remaining two-square covering problem in residue classes one and two. -/
 def H1 : Prop :=
   let F : Fin 4 → (ℤ × ℤ) → (ℤ × ℤ) :=
