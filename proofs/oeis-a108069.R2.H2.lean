@@ -1,4 +1,8 @@
 import OMAReductions.R_oeis_a108069_R2
+set_option maxHeartbeats 200000000 in
+section
+set_option maxRecDepth 20000 in
+section
 
 /- Proof of the single-right-block case. Licensed under Apache-2.0. -/
 
@@ -88,20 +92,6 @@ theorem collision_log_bound (m d k u : ℕ) (hk : 2 ≤ k) (hu : 2 ≤ u)
     simpa only [← pow_mul, Nat.mul_comm (2 * L + 3) k] using htop.trans_lt hstrict
   have hh := Nat.log_lt_of_lt_pow (by omega : (m + k).descFactorial k + u ≠ 0) hlt
   exact hh.le
-
-theorem collision_log_sharp (m d k u : ℕ) (hk : 2 ≤ k) (hu : 2 ≤ u)
-    (hdm : d < m) (hku : k * u < d) (hsize : m + k ≤ d * (d + k)) :
-    Nat.log 2 ((m + k).descFactorial k + u) ≤
-      k * (Nat.log2 (d * (d + k) + 1) + 1) := by
-  have hum : u ≤ m := by nlinarith
-  have hB : d * (d + k) + 1 < 2 ^ (Nat.log2 (d * (d + k) + 1) + 1) := by
-    rw [Nat.log2_eq_log_two]
-    exact Nat.lt_pow_succ_log_self (by decide) _
-  have hb := (Nat.add_le_add_right hsize 1).trans_lt hB
-  have hp := (small_exponent_bound m k u hk hum).trans_lt
-    (Nat.pow_lt_pow_left hb (by omega : k ≠ 0))
-  rw [← pow_mul, Nat.mul_comm _ k] at hp
-  exact (Nat.log_lt_of_lt_pow (by omega : (m + k).descFactorial k + u ≠ 0) hp).le
 
 theorem length_tail_bound (d k u : ℕ) (hk : 2 ≤ k)
     (hku : k * u < d)
@@ -222,7 +212,6 @@ end LtsH2
 
 namespace LtsH2
 
-
 def vFactAux : ℕ → ℕ → ℕ
   | 0, _ => 0
   | fuel + 1, n => if n = 0 then 0 else vFactAux fuel (n / 2) + n / 2
@@ -248,11 +237,9 @@ theorem vFact_eq (n : ℕ) : vFact n = padicValNat 2 n.factorial :=
     rw [Nat.log2_eq_log_two]
     exact Nat.lt_pow_succ_log_self (by decide) n)
 
-
 theorem vFact_mono {a b : ℕ} (h : a ≤ b) : vFact a ≤ vFact b := by
   rw [vFact_eq, vFact_eq]
   exact valuation_mono (Nat.factorial_ne_zero b) (Nat.factorial_dvd_factorial h)
-
 
 theorem analytic_pre_bounds {d k u : ℕ} (hd' : d < 4096)
     (hk : 2 ≤ k) (hk' : k < 24) (hku : k * u < d)
@@ -293,7 +280,6 @@ theorem analytic_pre_bounds {d k u : ℕ} (hd' : d < 4096)
   have hu2 : 2 * u < d := by nlinarith
   exact ⟨by omega, hk8⟩
 
-
 def feasible (d k : ℕ) : Bool := decide
   (5 ≤ d ∧ 2 ≤ k ∧ k * 2 ^ vFact k < d ∧
     vFact d ≤ vFact ((d - 1) / k) + k * (Nat.log2 (d * (d + k) + 1) + 1))
@@ -302,8 +288,6 @@ def boundCertificate : Bool :=
   (List.range 704).all fun d => (List.range 8).all fun k =>
     !feasible d k || decide (d < 128 ∧ k < 8)
 
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 20000 in
 theorem boundCertificate_correct : boundCertificate = true := by decide +kernel
 
 theorem small_bounds {d k u : ℕ} (hd : 5 ≤ d) (hd' : d < 4096)
@@ -328,7 +312,6 @@ theorem small_bounds {d k u : ℕ} (hd : 5 ≤ d) (hd' : d < 4096)
   have h1 := List.all_eq_true.mp h d (List.mem_range.mpr hd704)
   have h2 := List.all_eq_true.mp h1 k (List.mem_range.mpr hk8)
   simpa [hf] using h2
-
 
 def cutTable : ℕ → List (ℕ × ℕ × ℕ)
   | 5 => [(2, 2, 8)]
@@ -433,7 +416,6 @@ def cutTable : ℕ → List (ℕ × ℕ × ℕ)
 def cutoff (d k u : ℕ) : ℕ :=
   (((cutTable d).find? fun e => e.1 == k && e.2.1 == u).getD (0, 0, 0)).2.2
 
-
 def crossingCheck (d k u : ℕ) : Bool :=
   let s := cutoff d k u
   decide ((((d + 1).ascFactorial k + 1).ascFactorial u ≤ d.descFactorial d) ∨
@@ -447,8 +429,6 @@ def crossingCertificate : Bool :=
         vFact d ≤ vFact u + k * (Nat.log2 (d * (d + k) + 1) + 1)
       then crossingCheck d k u else true
 
-set_option maxHeartbeats 200000000 in
-set_option maxRecDepth 20000 in
 theorem crossingCertificate_correct : crossingCertificate = true := by
   unfold crossingCertificate
   apply List.all_eq_true.mpr
@@ -511,31 +491,6 @@ theorem strict_ratio_power (x d k u : ℕ) (hd : d < x) (hku : k * u < d)
     nlinarith
   rw [← Nat.cast_add, ← Nat.cast_pow, ← Nat.cast_sub hd.le,
     ← Nat.cast_mul, ← Nat.cast_pow] at hresult
-  exact_mod_cast hresult
-
-theorem ratio_power_le (x k u : ℕ) (hux : u * k ≤ x) :
-    (x - u * k) * (x + k) ^ u ≤ x ^ (u + 1) := by
-  by_cases hu : u = 0
-  · simp [hu]
-  have hup : 0 < u := by omega
-  have hb := pow_add_mul_le_add_pow (R := ℤ) (a := (x : ℤ) + k) (b := -(k : ℤ))
-    (by omega) (by omega) u
-  have he : (x : ℤ) + k + -(k : ℤ) = x := by ring
-  rw [he] at hb
-  have hs : ((x : ℤ) + k) ^ u = ((x : ℤ) + k) * ((x : ℤ) + k) ^ (u - 1) := by
-    conv_lhs => rw [show u = (u - 1) + 1 by omega]
-    rw [pow_succ, mul_comm]
-  rw [hs] at hb
-  have hh := mul_le_mul_of_nonneg_left hb (show (0 : ℤ) ≤ x by omega)
-  have hp : (0 : ℤ) ≤ ((x : ℤ) + k) ^ (u - 1) := pow_nonneg (by omega) _
-  have hz : (0 : ℤ) ≤ ((x : ℤ) + k) ^ (u - 1) * u * k ^ 2 := by positivity
-  have hresult : ((x : ℤ) - u * k) * (((x : ℤ) + k) ^ u) ≤ (x : ℤ) ^ (u + 1) := by
-    rw [hs, pow_succ]
-    nlinarith
-  have hcast : ((x - u * k : ℕ) : ℤ) = (x : ℤ) - u * k := by
-    rw [Nat.cast_sub hux, Nat.cast_mul]
-  rw [← hcast, ← Nat.cast_add, ← Nat.cast_pow, ← Nat.cast_mul,
-    ← Nat.cast_pow] at hresult
   exact_mod_cast hresult
 
 end H2Work

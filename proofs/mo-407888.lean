@@ -10,7 +10,7 @@ namespace OMA.Proof_mo_407888
 open Complex Matrix OMA.S_mo_407888
 
 lemma hz9 : ζ9 ^ 9 = 1 := by
-  have h := (Complex.isPrimitiveRoot_exp 9 (by norm_num)).pow_eq_one
+  have h := (isPrimitiveRoot_exp 9 (by norm_num)).pow_eq_one
   simpa [ζ9] using h
 
 lemma red (k : ℕ) : ζ9 ^ (k + 9) = ζ9 ^ k := by rw [pow_add, hz9, mul_one]
@@ -27,11 +27,11 @@ lemma hstar : star ζ9 = ζ9 ^ 8 := by
   rw [← hinv]
   unfold ζ9
   rw [← Complex.exp_neg]
-  have : star (Complex.exp (2 * Real.pi * I / 9)) = Complex.exp (star (2 * Real.pi * I / 9)) :=
+  have : star (exp (2 * Real.pi * I / 9)) = exp (star (2 * Real.pi * I / 9)) :=
     (Complex.exp_conj _).symm
   rw [this]
   congr 1
-  simp [Complex.conj_ofReal]
+  simp [conj_ofReal]
   ring
 
 lemma hconj : (starRingEnd ℂ) ζ9 = ζ9 ^ 8 := hstar
@@ -44,47 +44,47 @@ lemma hc : c = !![ζ9, 0, 0; 0, ζ9, 0; 0, 0, ζ9 ^ 7] := by
   rw [show 8 * 2 = 7 + 9 from rfl, red]
 
 lemma ainv : a⁻¹ = !![1, 0, 0; 0, ζ9 ^ 6, 0; 0, 0, ζ9 ^ 3] := by
-  refine Matrix.inv_eq_left_inv ?_
+  refine inv_eq_left_inv ?_
   rw [ha]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three, ← pow_add, hz9] <;> (try ring_nf) <;> (try simp [hz9, z18, z24])
 
 lemma binv : b⁻¹ = !![0, 0, 1; 1, 0, 0; 0, 1, 0] := by
-  refine Matrix.inv_eq_left_inv ?_
+  refine inv_eq_left_inv ?_
   ext i j
   fin_cases i <;> fin_cases j <;> simp [b, Matrix.mul_apply, Fin.sum_univ_three]
 
 lemma cinv : c⁻¹ = !![ζ9 ^ 8, 0, 0; 0, ζ9 ^ 8, 0; 0, 0, ζ9 ^ 2] := by
-  refine Matrix.inv_eq_left_inv ?_
+  refine inv_eq_left_inv ?_
   rw [hc]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three, ← pow_add, hz9] <;> (try ring_nf) <;> (try simp [hz9, z18, z24])
 
 theorem main_proof :
-    a ∈ Matrix.specialUnitaryGroup (Fin 3) ℂ ∧ b ∈ Matrix.specialUnitaryGroup (Fin 3) ℂ ∧
-      c ∈ Matrix.specialUnitaryGroup (Fin 3) ℂ ∧
+    a ∈ specialUnitaryGroup (Fin 3) ℂ ∧ b ∈ specialUnitaryGroup (Fin 3) ℂ ∧
+      c ∈ specialUnitaryGroup (Fin 3) ℂ ∧
       a ^ 3 = 1 ∧ b ^ 3 = 1 ∧ c ^ 9 = 1 ∧ a * c = c * a ∧
       a * b * a⁻¹ * b⁻¹ = c⁻¹ ^ 3 ∧ b * c * b⁻¹ * c⁻¹ = a⁻¹ := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [Matrix.mem_specialUnitaryGroup_iff, Matrix.mem_unitaryGroup_iff, ha]
+  · rw [mem_specialUnitaryGroup_iff, mem_unitaryGroup_iff, ha]
     constructor
     · ext i j
       fin_cases i <;> fin_cases j <;>
-        simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.star_apply, star_pow, hstar,
+        simp [Matrix.mul_apply, Fin.sum_univ_three, star_apply, star_pow, hstar,
           ← pow_mul, ← pow_add, hz9, red, hconj] <;> (try ring_nf) <;> (try simp [hz9, z18, z24])
-    · simp [Matrix.det_fin_three, ← pow_add, hz9, red, hconj] <;> (try ring_nf) <;> (try simp [hz9, z18, z24])
-  · rw [Matrix.mem_specialUnitaryGroup_iff, Matrix.mem_unitaryGroup_iff]
+    · simp [det_fin_three, ← pow_add, hz9, red, hconj] <;> (try ring_nf) <;> (try simp [hz9, z18, z24])
+  · rw [mem_specialUnitaryGroup_iff, mem_unitaryGroup_iff]
     constructor
     · ext i j
-      fin_cases i <;> fin_cases j <;> simp [b, Matrix.mul_apply, Fin.sum_univ_three, Matrix.star_apply]
-    · simp [b, Matrix.det_fin_three]
-  · rw [Matrix.mem_specialUnitaryGroup_iff, Matrix.mem_unitaryGroup_iff, hc]
+      fin_cases i <;> fin_cases j <;> simp [b, Matrix.mul_apply, Fin.sum_univ_three, star_apply]
+    · simp [b, det_fin_three]
+  · rw [mem_specialUnitaryGroup_iff, mem_unitaryGroup_iff, hc]
     constructor
     · ext i j
       fin_cases i <;> fin_cases j <;>
-        simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.star_apply, star_pow, hstar,
+        simp [Matrix.mul_apply, Fin.sum_univ_three, star_apply, star_pow, hstar,
           ← pow_mul, ← pow_add, hz9, red, hconj] <;> (try ring_nf) <;> (try simp [hz9, z18, z24])
-    · simp [Matrix.det_fin_three, ← pow_add, hz9, red, hconj] <;> (try ring_nf) <;> (try simp [hz9, z18, z24])
+    · simp [det_fin_three, ← pow_add, hz9, red, hconj] <;> (try ring_nf) <;> (try simp [hz9, z18, z24])
   · rw [ha]
     ext i j
     fin_cases i <;> fin_cases j <;>
@@ -92,10 +92,10 @@ theorem main_proof :
   · ext i j
     fin_cases i <;> fin_cases j <;> simp [b, pow_succ, Matrix.mul_apply, Fin.sum_univ_three]
   · rw [hc]
-    have hd : !![ζ9, 0, 0; 0, ζ9, 0; 0, 0, ζ9 ^ 7] = Matrix.diagonal ![ζ9, ζ9, ζ9 ^ 7] := by
+    have hd : !![ζ9, 0, 0; 0, ζ9, 0; 0, 0, ζ9 ^ 7] = diagonal ![ζ9, ζ9, ζ9 ^ 7] := by
       ext i j
       fin_cases i <;> fin_cases j <;> rfl
-    rw [hd, Matrix.diagonal_pow, ← Matrix.diagonal_one]
+    rw [hd, diagonal_pow, ← diagonal_one]
     congr 1
     ext i
     fin_cases i <;> simp [← pow_mul, hz9, red, hconj] <;> (try ring_nf) <;> (try simp [hz9, z18, z24])
