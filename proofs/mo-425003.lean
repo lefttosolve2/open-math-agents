@@ -1,12 +1,9 @@
 import OMAStatements.S_mo_425003
-
 namespace OMA.S_mo_425003
 
 open Set Function Topology TopologicalSpace MeasureTheory
 
--- A universal analytic relation from closed sets of branches.
-
-private lemma continuous_res (n : ℕ) :
+private lemma q0 (n : ℕ) :
     Continuous (fun x : Baire => PiNat.res x n) := by
   rw [continuous_discrete_rng]
   intro l
@@ -22,16 +19,16 @@ private lemma continuous_res (n : ℕ) :
       exact fun ha => h ⟨a, ha⟩]
     exact isOpen_empty
 
-private lemma continuous_leafCode (u : List ℕ) : Continuous (fun c => leafCode c u) :=
+private lemma q1 (u : List ℕ) : Continuous (fun c => leafCode c u) :=
   continuous_pi fun _ => continuous_apply _
 
-private lemma continuous_tag (u : List ℕ) : Continuous (fun c => tag c u) :=
+private lemma q2 (u : List ℕ) : Continuous (fun c => tag c u) :=
   continuous_apply _
 
-private lemma continuous_dynamic_apply : Continuous (fun z : Baire × ℕ => z.1 z.2) :=
+private lemma q3 : Continuous (fun z : Baire × ℕ => z.1 z.2) :=
   continuous_prod_of_discrete_right.mpr fun i => continuous_apply i
 
-private lemma closed_branch_test :
+private lemma q4 :
     IsClosed {z : Baire × (Baire × Baire) |
       ∀ n : ℕ, z.1 (Encodable.encode (PiNat.res z.2.1 n, PiNat.res z.2.2 n)) = 0} := by
   rw [ofPred_forall]
@@ -40,24 +37,24 @@ private lemma closed_branch_test :
   have hprefix :
       Continuous (fun z : Baire × (Baire × Baire) =>
         (PiNat.res z.2.1 n, PiNat.res z.2.2 n)) :=
-    ((continuous_res n).comp continuous_fst.snd').prodMk
-      ((continuous_res n).comp continuous_snd.snd')
+    ((q0 n).comp continuous_fst.snd').prodMk
+      ((q0 n).comp continuous_snd.snd')
   have hindex : Continuous (fun z : Baire × (Baire × Baire) =>
       Encodable.encode (PiNat.res z.2.1 n, PiNat.res z.2.2 n)) :=
     continuous_of_discreteTopology.comp hprefix
-  exact isClosed_eq (continuous_dynamic_apply.comp (continuous_fst.prodMk hindex))
+  exact isClosed_eq (q3.comp (continuous_fst.prodMk hindex))
     continuous_const
 
-private lemma analytic_leaf_relation :
+private lemma q5 :
     AnalyticSet {z : Baire × Baire | analyticLeaf z.1 z.2} := by
-  have h := closed_branch_test.analyticSet.image_of_continuous
+  have h := q4.analyticSet.image_of_continuous
     (continuous_fst.prodMk continuous_fst.snd' :
       Continuous (fun z : Baire × (Baire × Baire) => (z.1, z.2.1)))
   convert h using 1
   ext ⟨p, x⟩
   simp [analyticLeaf]
 
-private lemma closed_code {s : Set (Baire × Baire)} (hs : IsClosed s) :
+private lemma q6 {s : Set (Baire × Baire)} (hs : IsClosed s) :
     ∃ p : Baire, ∀ x y : Baire, (x, y) ∈ s ↔
       ∀ n : ℕ, p (Encodable.encode (PiNat.res x n, PiNat.res y n)) = 0 := by
   classical
@@ -94,30 +91,28 @@ private lemma closed_code {s : Set (Baire × Baire)} (hs : IsClosed s) :
       exact PiNat.cylinder_anti y (le_max_right _ _) hby
   · contradiction
 
-private lemma analytic_leaf_universal {s : Set Baire} (hs : AnalyticSet s) :
+private lemma q7 {s : Set Baire} (hs : AnalyticSet s) :
     ∃ p : Baire, s = {x | analyticLeaf p x} := by
   rw [AnalyticSet] at hs
   rcases hs with rfl | ⟨f, hf, rfl⟩
   · refine ⟨fun _ => 1, ?_⟩
     ext x
     exact ⟨False.elim, fun ⟨_, h⟩ => Nat.one_ne_zero (h 0)⟩
-  · obtain ⟨p, hp⟩ := closed_code (isClosed_eq continuous_fst hf.snd')
+  · obtain ⟨p, hp⟩ := q6 (isClosed_eq continuous_fst hf.snd')
     refine ⟨p, ?_⟩
     ext x
     simp only [mem_range, mem_ofPred_eq, analyticLeaf, ← hp]
     exact exists_congr fun y => eq_comm
 
--- Truth assignments and closure of the coded sections.
-
-private lemma child_neg {c : Baire} {u v : List ℕ} (h : tag c u = 1) :
+private lemma q8 {c : Baire} {u v : List ℕ} (h : tag c u = 1) :
     Child c v u ↔ v = u ++ [0] := by
   simp [Child, h]
 
-private lemma child_union {c : Baire} {u v : List ℕ} (h : 2 ≤ tag c u) :
+private lemma q9 {c : Baire} {u v : List ℕ} (h : 2 ≤ tag c u) :
     Child c v u ↔ ∃ i : ℕ, v = u ++ [i] := by
   simp [Child, h]
 
-private lemma eval_exists (c x : Baire) (hw : WellFounded (Child c)) :
+private lemma qa (c x : Baire) (hw : WellFounded (Child c)) :
     ∃ a, Evaluates c x a := by
   classical
   let F (u : List ℕ) (prev : ∀ v, Child c v u → ℕ) : ℕ :=
@@ -135,19 +130,19 @@ private lemma eval_exists (c x : Baire) (hw : WellFounded (Child c)) :
     rfl
   refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
   · simpa [h] using ha
-  · simpa [h, child_neg h] using ha
+  · simpa [h, q8 h] using ha
   · have h0 : tag c u ≠ 0 := by omega
     have h1 : tag c u ≠ 1 := by omega
     rw [ha]
     simp only [h0, h1, false_and, h, true_and, false_or]
-    simp only [child_union h]
+    simp only [q9 h]
     constructor
     · rintro ⟨v, ⟨i, rfl⟩, hv⟩
       exact ⟨i, hv⟩
     · rintro ⟨i, hi⟩
       exact ⟨_, ⟨i, rfl⟩, hi⟩
 
-private lemma eval_unique {c x : Baire} (hw : WellFounded (Child c))
+private lemma qb {c x : Baire} (hw : WellFounded (Child c))
     {a b : List ℕ → ℕ} (ha : Evaluates c x a) (hb : Evaluates c x b) (u : List ℕ) :
     a u ≠ 0 ↔ b u ≠ 0 := by
   classical
@@ -158,20 +153,20 @@ private lemma eval_unique {c x : Baire} (hw : WellFounded (Child c))
     by_cases h1 : tag c u = 1
     · rw [(ha u).2.1 h1, (hb u).2.1 h1]
       simpa only [ne_eq, not_not] using
-        not_congr (ih _ ((child_neg h1).2 rfl))
+        not_congr (ih _ ((q8 h1).2 rfl))
     · have h2 : 2 ≤ tag c u := by omega
       rw [(ha u).2.2 h2, (hb u).2.2 h2]
-      exact exists_congr fun i => ih _ ((child_union h2).2 ⟨i, rfl⟩)
+      exact exists_congr fun i => ih _ ((q9 h2).2 ⟨i, rfl⟩)
 
-private def sectionSet (c : Baire) : Set Baire :=
+private def qc (c : Baire) : Set Baire :=
   {x | ∃ a, Evaluates c x a ∧ a [] ≠ 0}
 
-private lemma section_iff {c x : Baire} (hw : WellFounded (Child c))
+private lemma qd {c x : Baire} (hw : WellFounded (Child c))
     {a : List ℕ → ℕ} (ha : Evaluates c x a) :
-    x ∈ sectionSet c ↔ a [] ≠ 0 := by
+    x ∈ qc c ↔ a [] ≠ 0 := by
   constructor
   · rintro ⟨b, hb, hb0⟩
-    exact (eval_unique hw hb ha []).1 hb0
+    exact (qb hw hb ha []).1 hb0
   · exact fun h => ⟨a, ha, h⟩
 
 private def graft (r : ℕ) (p : Baire) (f : ℕ → Baire) : Baire :=
@@ -182,25 +177,25 @@ private def graft (r : ℕ) (p : Baire) (f : ℕ → Baire) : Baire :=
     | some ([], n + 1) => p n
     | some (i :: u, n) => f i (Encodable.encode (u, n))
 
-@[simp] private lemma tag_graft_root (r : ℕ) (p : Baire) (f : ℕ → Baire) :
+@[simp] private lemma qe (r : ℕ) (p : Baire) (f : ℕ → Baire) :
     tag (graft r p f) [] = r := by
   simp [graft, tag]
 
-@[simp] private lemma leaf_graft_root (r : ℕ) (p : Baire) (f : ℕ → Baire) :
+@[simp] private lemma qf (r : ℕ) (p : Baire) (f : ℕ → Baire) :
     leafCode (graft r p f) [] = p := by
   funext n
   simp [graft, leafCode]
 
-@[simp] private lemma tag_graft_branch (r : ℕ) (p : Baire) (f : ℕ → Baire)
+@[simp] private lemma qg (r : ℕ) (p : Baire) (f : ℕ → Baire)
     (i : ℕ) (u : List ℕ) : tag (graft r p f) (i :: u) = tag (f i) u := by
   simp [graft, tag]
 
-@[simp] private lemma leaf_graft_branch (r : ℕ) (p : Baire) (f : ℕ → Baire)
+@[simp] private lemma qh (r : ℕ) (p : Baire) (f : ℕ → Baire)
     (i : ℕ) (u : List ℕ) : leafCode (graft r p f) (i :: u) = leafCode (f i) u := by
   funext n
   simp [graft, leafCode]
 
-private lemma wf_graft (r : ℕ) (p : Baire) (f : ℕ → Baire)
+private lemma qi (r : ℕ) (p : Baire) (f : ℕ → Baire)
     (hf : ∀ i, WellFounded (Child (f i))) : WellFounded (Child (graft r p f)) := by
   have lift (i : ℕ) (u : List ℕ) (hu : Acc (Child (f i)) u) :
       Acc (Child (graft r p f)) (i :: u) := by
@@ -219,87 +214,85 @@ private lemma wf_graft (r : ℕ) (p : Baire) (f : ℕ → Baire)
   | cons i u =>
     exact lift i u ((hf i).apply u)
 
-private lemma eval_graft_branch {r : ℕ} {p : Baire} {f : ℕ → Baire} {x : Baire}
+private lemma qj {r : ℕ} {p : Baire} {f : ℕ → Baire} {x : Baire}
     {a : List ℕ → ℕ} (ha : Evaluates (graft r p f) x a) (i : ℕ) :
     Evaluates (f i) x (fun u => a (i :: u)) := by
   intro u
-  simpa only [tag_graft_branch, leaf_graft_branch, List.cons_append] using ha (i :: u)
+  simpa only [qg, qh, List.cons_append] using ha (i :: u)
 
-private lemma wf_zero : WellFounded (Child (fun _ => 0)) := by
+private lemma qk : WellFounded (Child (fun _ => 0)) := by
   constructor
   intro u
   constructor
   simp [Child, tag]
 
-private lemma section_leaf {s : Set Baire} (hs : AnalyticSet s) :
-    ∃ c, WellFounded (Child c) ∧ sectionSet c = s := by
-  obtain ⟨p, rfl⟩ := analytic_leaf_universal hs
+private lemma ql {s : Set Baire} (hs : AnalyticSet s) :
+    ∃ c, WellFounded (Child c) ∧ qc c = s := by
+  obtain ⟨p, rfl⟩ := q7 hs
   let c := graft 0 p (fun _ _ => 0)
-  have hw : WellFounded (Child c) := wf_graft _ _ _ fun _ => wf_zero
+  have hw : WellFounded (Child c) := qi _ _ _ fun _ => qk
   refine ⟨c, hw, ?_⟩
   ext x
-  obtain ⟨a, ha⟩ := eval_exists c x hw
-  rw [section_iff hw ha]
-  simpa [c] using (ha []).1 (tag_graft_root 0 p (fun _ _ => 0))
+  obtain ⟨a, ha⟩ := qa c x hw
+  rw [qd hw ha]
+  simpa [c] using (ha []).1 (qe 0 p (fun _ _ => 0))
 
-private lemma section_compl {c : Baire} (hc : WellFounded (Child c)) :
-    ∃ d, WellFounded (Child d) ∧ sectionSet d = (sectionSet c)ᶜ := by
+private lemma qm {c : Baire} (hc : WellFounded (Child c)) :
+    ∃ d, WellFounded (Child d) ∧ qc d = (qc c)ᶜ := by
   classical
   let d := graft 1 (fun _ => 0) (fun _ => c)
-  have hw : WellFounded (Child d) := wf_graft _ _ _ fun _ => hc
+  have hw : WellFounded (Child d) := qi _ _ _ fun _ => hc
   refine ⟨d, hw, ?_⟩
   ext x
-  obtain ⟨a, ha⟩ := eval_exists d x hw
-  have hb := section_iff hc (eval_graft_branch ha 0)
-  rw [section_iff hw ha, mem_compl_iff, hb]
-  simpa [d] using (ha []).2.1 (tag_graft_root 1 (fun _ => 0) (fun _ => c))
+  obtain ⟨a, ha⟩ := qa d x hw
+  have hb := qd hc (qj ha 0)
+  rw [qd hw ha, mem_compl_iff, hb]
+  simpa [d] using (ha []).2.1 (qe 1 (fun _ => 0) (fun _ => c))
 
-private lemma section_union {f : ℕ → Baire} (hf : ∀ i, WellFounded (Child (f i))) :
-    ∃ d, WellFounded (Child d) ∧ sectionSet d = ⋃ i, sectionSet (f i) := by
+private lemma qn {f : ℕ → Baire} (hf : ∀ i, WellFounded (Child (f i))) :
+    ∃ d, WellFounded (Child d) ∧ qc d = ⋃ i, qc (f i) := by
   let d := graft 2 (fun _ => 0) f
-  have hw : WellFounded (Child d) := wf_graft _ _ _ hf
+  have hw : WellFounded (Child d) := qi _ _ _ hf
   refine ⟨d, hw, ?_⟩
   ext x
-  obtain ⟨a, ha⟩ := eval_exists d x hw
-  have hb (i : ℕ) := section_iff (hf i) (eval_graft_branch ha i)
-  rw [section_iff hw ha, mem_iUnion]
+  obtain ⟨a, ha⟩ := qa d x hw
+  have hb (i : ℕ) := qd (hf i) (qj ha i)
+  rw [qd hw ha, mem_iUnion]
   simp only [hb]
   exact (ha []).2.2 (by simp [d])
 
-private lemma sections_cover {s : Set Baire}
+private lemma qo {s : Set Baire}
     (hs : MeasurableSet[MeasurableSpace.generateFrom {s | AnalyticSet s}] s) :
-    ∃ c, WellFounded (Child c) ∧ sectionSet c = s := by
+    ∃ c, WellFounded (Child c) ∧ qc c = s := by
   classical
   change MeasurableSpace.GenerateMeasurable {s | AnalyticSet s} s at hs
   induction hs with
-  | basic s hs => exact section_leaf hs
-  | empty => exact section_leaf analyticSet_empty
+  | basic s hs => exact ql hs
+  | empty => exact ql analyticSet_empty
   | compl s _ ih =>
     obtain ⟨c, hw, rfl⟩ := ih
-    exact section_compl hw
+    exact qm hw
   | iUnion s _ ih =>
     choose c hc hs using ih
-    simpa only [hs] using section_union hc
+    simpa only [hs] using qn hc
 
-private lemma diagonal_not_measurable :
+private lemma qp :
     ¬ MeasurableSet[MeasurableSpace.generateFrom {s | AnalyticSet s}] diagonal := by
   intro h
-  obtain ⟨c, hw, hc⟩ := sections_cover h
-  obtain ⟨a, ha⟩ := eval_exists c c hw
+  obtain ⟨c, hw, hc⟩ := qo h
+  obtain ⟨a, ha⟩ := qa c c hw
   have hd : c ∈ diagonal ↔ a [] = 0 := by
     constructor
     · rintro ⟨_, b, hb, hb0⟩
       by_contra hn
-      exact (eval_unique hw ha hb []).1 hn hb0
+      exact (qb hw ha hb []).1 hn hb0
     · exact fun h0 => ⟨hw, a, ha, h0⟩
-  have hc' : c ∈ diagonal ↔ a [] ≠ 0 := hc ▸ section_iff hw ha
+  have hc' : c ∈ diagonal ↔ a [] ≠ 0 := hc ▸ qd hw ha
   by_cases h0 : a [] = 0
   · exact (hc'.1 (hd.2 h0)) h0
   · exact h0 (hd.1 (hc'.2 h0))
 
--- Pointclass closure and the complexity of ill-founded codes.
-
-private lemma analytic_disj {X : Type*} [TopologicalSpace X] {p q : X → Prop}
+private lemma qq {X : Type*} [TopologicalSpace X] {p q : X → Prop}
     (hp : AnalyticSet {x | p x}) (hq : AnalyticSet {x | q x}) :
     AnalyticSet {x | p x ∨ q x} := by
   have h := AnalyticSet.iUnion (s := fun b : Bool => if b then {x | p x} else {x | q x})
@@ -308,7 +301,7 @@ private lemma analytic_disj {X : Type*} [TopologicalSpace X] {p q : X → Prop}
   ext x
   simp [Bool.exists_bool, or_comm]
 
-private lemma analytic_conj {X : Type*} [TopologicalSpace X] [T2Space X] {p q : X → Prop}
+private lemma qr {X : Type*} [TopologicalSpace X] [T2Space X] {p q : X → Prop}
     (hp : AnalyticSet {x | p x}) (hq : AnalyticSet {x | q x}) :
     AnalyticSet {x | p x ∧ q x} := by
   have h := AnalyticSet.iInter (s := fun b : Bool => if b then {x | p x} else {x | q x})
@@ -317,7 +310,7 @@ private lemma analytic_conj {X : Type*} [TopologicalSpace X] [T2Space X] {p q : 
   ext x
   simp [Bool.forall_bool, and_comm]
 
-private lemma analytic_closed_projection {X : Type*} [TopologicalSpace X] [T2Space X]
+private lemma qs {X : Type*} [TopologicalSpace X] [T2Space X]
     {s : Set X} (hs : AnalyticSet s) :
     ∃ t : Set (X × Baire), IsClosed t ∧ ∀ x, x ∈ s ↔ ∃ b : Baire, (x, b) ∈ t := by
   rw [AnalyticSet] at hs
@@ -327,13 +320,11 @@ private lemma analytic_closed_projection {X : Type*} [TopologicalSpace X] [T2Spa
     intro x
     exact exists_congr fun y => eq_comm
 
-/-- A real existential quantifier over an analytic condition together with a
-coanalytic one gives a SigmaTwo set. -/
-private lemma sigmaTwo_project {Y : Type} [TopologicalSpace Y] [PolishSpace Y] [Nonempty Y]
+private lemma qt {Y : Type} [TopologicalSpace Y] [PolishSpace Y] [Nonempty Y]
     {p q : Baire × Y → Prop}
     (hp : AnalyticSet {z | p z}) (hq : AnalyticSet {z | ¬ q z}) :
     SigmaTwo {x | ∃ y, p (x, y) ∧ q (x, y)} := by
-  obtain ⟨t, ht, hp'⟩ := analytic_closed_projection hp
+  obtain ⟨t, ht, hp'⟩ := qs hp
   obtain ⟨e, he, hsurj⟩ := PolishSpace.exists_nat_nat_continuous_surjective (Y × Baire)
   let f : Baire × Baire → Baire × Y := fun z => (z.1, (e z.2).1)
   let g : Baire × Baire → (Baire × Y) × Baire := fun z => (f z, (e z.2).2)
@@ -343,7 +334,7 @@ private lemma sigmaTwo_project {Y : Type} [TopologicalSpace Y] [PolishSpace Y] [
   · change AnalyticSet {z | ¬ (g z ∈ t ∧ q (f z))}
     simp only [not_and_or]
     have h₁ : AnalyticSet {z | g z ∉ t} := (ht.preimage hg).isOpen_compl.measurableSet.analyticSet
-    exact analytic_disj h₁ (hq.preimage hf)
+    exact qq h₁ (hq.preimage hf)
   · ext x
     constructor
     · rintro ⟨⟨a, b⟩, ⟨hb, hq'⟩, rfl⟩
@@ -354,13 +345,13 @@ private lemma sigmaTwo_project {Y : Type} [TopologicalSpace Y] [PolishSpace Y] [
       refine ⟨(x, w), ?_, rfl⟩
       simpa [f, g, hw] using And.intro hb hq'
 
-private lemma sigmaTwo_analytic {s : Set Baire} (hs : AnalyticSet s) : SigmaTwo s := by
-  obtain ⟨t, ht, hst⟩ := analytic_closed_projection hs
+private lemma qu {s : Set Baire} (hs : AnalyticSet s) : SigmaTwo s := by
+  obtain ⟨t, ht, hst⟩ := qs hs
   refine ⟨t, ht.isOpen_compl.measurableSet.analyticSet, ?_⟩
   ext x
   simpa using (hst x).symm
 
-private lemma sigmaTwo_union {s t : Set Baire} (hs : SigmaTwo s) (ht : SigmaTwo t) :
+private lemma qv {s t : Set Baire} (hs : SigmaTwo s) (ht : SigmaTwo t) :
     SigmaTwo (s ∪ t) := by
   obtain ⟨u, hu, rfl⟩ := hs
   obtain ⟨v, hv, rfl⟩ := ht
@@ -369,10 +360,10 @@ private lemma sigmaTwo_union {s t : Set Baire} (hs : SigmaTwo s) (ht : SigmaTwo 
   have hp : AnalyticSet {z | p z} := by simpa [p] using (isClosed_univ (X := Baire × (Baire × Baire))).analyticSet
   have hq : AnalyticSet {z | ¬ q z} := by
     simp only [q, not_or]
-    exact analytic_conj
+    exact qr
       (hu.preimage (continuous_fst.prodMk continuous_fst.snd'))
       (hv.preimage (continuous_fst.prodMk continuous_snd.snd'))
-  convert sigmaTwo_project hp hq using 1
+  convert qt hp hq using 1
   ext x
   simp only [p, q, mem_union, mem_image, mem_ofPred_eq, true_and]
   constructor
@@ -383,21 +374,21 @@ private lemma sigmaTwo_union {s t : Set Baire} (hs : SigmaTwo s) (ht : SigmaTwo 
     · exact Or.inl ⟨(x, a), ha, rfl⟩
     · exact Or.inr ⟨(x, b), hb, rfl⟩
 
-private def decodedNode (n : ℕ) : List ℕ :=
+private def qw (n : ℕ) : List ℕ :=
   (Encodable.decode n).getD []
 
-private lemma analytic_ill_founded : AnalyticSet {c : Baire | ¬ WellFounded (Child c)} := by
+private lemma qx : AnalyticSet {c : Baire | ¬ WellFounded (Child c)} := by
   let s : Set (Baire × Baire) :=
-    {z | ∀ n : ℕ, Child z.1 (decodedNode (z.2 (n + 1))) (decodedNode (z.2 n))}
+    {z | ∀ n : ℕ, Child z.1 (qw (z.2 (n + 1))) (qw (z.2 n))}
   have hs : MeasurableSet s := by
     rw [measurableSet_setOfPred]
     apply Measurable.forall
     intro n
-    let u : Baire × Baire → List ℕ := fun z => decodedNode (z.2 n)
-    let v : Baire × Baire → List ℕ := fun z => decodedNode (z.2 (n + 1))
-    have hu : Continuous u := continuous_of_discreteTopology (f := decodedNode) |>.comp (continuous_apply n).snd'
-    have hv : Continuous v := continuous_of_discreteTopology (f := decodedNode) |>.comp (continuous_apply (n + 1)).snd'
-    have ht : Continuous (fun z => tag z.1 (u z)) := continuous_dynamic_apply.comp
+    let u : Baire × Baire → List ℕ := fun z => qw (z.2 n)
+    let v : Baire × Baire → List ℕ := fun z => qw (z.2 (n + 1))
+    have hu : Continuous u := continuous_of_discreteTopology (f := qw) |>.comp (continuous_apply n).snd'
+    have hv : Continuous v := continuous_of_discreteTopology (f := qw) |>.comp (continuous_apply (n + 1)).snd'
+    have ht : Continuous (fun z => tag z.1 (u z)) := q3.comp
       (continuous_fst.prodMk ((continuous_of_discreteTopology (f := fun w : List ℕ =>
         Encodable.encode (w, (0 : ℕ)))).comp hu))
     change Measurable (fun z => Child z.1 (v z) (u z))
@@ -417,74 +408,72 @@ private lemma analytic_ill_founded : AnalyticSet {c : Baire | ¬ WellFounded (Ch
   constructor
   · rintro ⟨⟨f, hf⟩⟩
     refine ⟨(c, fun n => Encodable.encode (f n)), ?_, rfl⟩
-    simpa [s, decodedNode] using hf
+    simpa [s, qw] using hf
   · rintro ⟨⟨_, a⟩, ha, rfl⟩
-    exact ⟨⟨fun n => decodedNode (a n), ha⟩⟩
+    exact ⟨⟨fun n => qw (a n), ha⟩⟩
 
--- Analytic and coanalytic checks on a candidate truth assignment.
+private abbrev qy := Baire × (List ℕ → ℕ)
 
-private abbrev EvaluationData := Baire × (List ℕ → ℕ)
-
-private lemma measurable_predicate {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
+private lemma qz {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
     [OpensMeasurableSpace X] {f : X → ℕ} (hf : Continuous f) (p : ℕ → Prop) :
     Measurable (fun x => p (f x)) := by
   rw [← measurableSet_setOfPred]
   exact hf.measurable (MeasurableSet.of_discrete : MeasurableSet {n | p n})
 
-private lemma measurable_tag_test (u : List ℕ) (p : ℕ → Prop) :
-    Measurable (fun z : EvaluationData => p (tag z.1 u)) :=
-  measurable_predicate (continuous_tag u).fst' p
+private lemma qA (u : List ℕ) (p : ℕ → Prop) :
+    Measurable (fun z : qy => p (tag z.1 u)) :=
+  qz (q2 u).fst' p
 
-private lemma measurable_value_test (u : List ℕ) (p : ℕ → Prop) :
-    Measurable (fun z : EvaluationData => p (z.2 u)) :=
-  measurable_predicate (continuous_apply u).snd' p
+private lemma qB (u : List ℕ) (p : ℕ → Prop) :
+    Measurable (fun z : qy => p (z.2 u)) :=
+  qz (continuous_apply u).snd' p
 
-private lemma analytic_of_measurable_pred {X : Type*} [TopologicalSpace X] [PolishSpace X]
+private lemma qC {X : Type*} [TopologicalSpace X] [PolishSpace X]
     [MeasurableSpace X] [BorelSpace X] {p : X → Prop} (hp : Measurable p) :
     AnalyticSet {x | p x} :=
   (measurableSet_setOfPred.mpr hp).analyticSet
 
-private def positiveChecks (z : EvaluationData) : Prop :=
+private def qD (z : qy) : Prop :=
   ∀ u : List ℕ,
     (tag z.1 u = 0 ∧ z.2 u ≠ 0 → analyticLeaf (leafCode z.1 u) z.1) ∧
     (tag z.1 u = 1 → (z.2 u ≠ 0 ↔ z.2 (u ++ [0]) = 0)) ∧
     (2 ≤ tag z.1 u → (z.2 u ≠ 0 ↔ ∃ i : ℕ, z.2 (u ++ [i]) ≠ 0))
 
-private def falseNegative (z : EvaluationData) : Prop :=
+private def qE (z : qy) : Prop :=
   ∃ u : List ℕ, (tag z.1 u = 0 ∧ z.2 u = 0) ∧ analyticLeaf (leafCode z.1 u) z.1
 
-private lemma analytic_leaf_test (u : List ℕ) :
-    AnalyticSet {z : EvaluationData | analyticLeaf (leafCode z.1 u) z.1} :=
-  analytic_leaf_relation.preimage ((continuous_leafCode u).fst'.prodMk continuous_fst)
+private lemma qF (u : List ℕ) :
+    AnalyticSet {z : qy | analyticLeaf (leafCode z.1 u) z.1} :=
+  q5.preimage ((q1 u).fst'.prodMk continuous_fst)
 
-private lemma analytic_positiveChecks : AnalyticSet {z : EvaluationData | positiveChecks z} := by
+private lemma qG : AnalyticSet {z : qy | qD z} := by
   classical
-  simp only [positiveChecks, ofPred_forall]
+  simp only [qD, ofPred_forall]
   apply AnalyticSet.iInter
   intro u
-  apply analytic_conj
+  apply qr
   · simp only [imp_iff_not_or]
-    exact analytic_disj
-      (analytic_of_measurable_pred ((measurable_tag_test u (· = 0)).and
-        (measurable_value_test u (· ≠ 0))).not)
-      (analytic_leaf_test u)
-  · apply analytic_of_measurable_pred
-    exact ((measurable_tag_test u (· = 1)).imp
-      ((measurable_value_test u (· ≠ 0)).iff (measurable_value_test (u ++ [0]) (· = 0)))).and
-      ((measurable_tag_test u (2 ≤ ·)).imp
-        ((measurable_value_test u (· ≠ 0)).iff
-          (Measurable.exists fun i => measurable_value_test (u ++ [i]) (· ≠ 0))))
+    exact qq
+      (qC ((qA u (· = 0)).and
+        (qB u (· ≠ 0))).not)
+      (qF u)
+  · apply qC
+    exact ((qA u (· = 1)).imp
+      ((qB u (· ≠ 0)).iff (qB (u ++ [0]) (· = 0)))).and
+      ((qA u (2 ≤ ·)).imp
+        ((qB u (· ≠ 0)).iff
+          (Measurable.exists fun i => qB (u ++ [i]) (· ≠ 0))))
 
-private lemma analytic_falseNegative : AnalyticSet {z : EvaluationData | falseNegative z} := by
-  simp only [falseNegative, ofPred_exists]
+private lemma qH : AnalyticSet {z : qy | qE z} := by
+  simp only [qE, ofPred_exists]
   apply AnalyticSet.iUnion
   intro u
-  exact analytic_conj (analytic_of_measurable_pred
-    ((measurable_tag_test u (· = 0)).and (measurable_value_test u (· = 0))))
-    (analytic_leaf_test u)
+  exact qr (qC
+    ((qA u (· = 0)).and (qB u (· = 0))))
+    (qF u)
 
-private lemma evaluates_iff_checks (z : EvaluationData) :
-    Evaluates z.1 z.1 z.2 ↔ positiveChecks z ∧ ¬ falseNegative z := by
+private lemma qI (z : qy) :
+    Evaluates z.1 z.1 z.2 ↔ qD z ∧ ¬ qE z := by
   constructor
   · intro h
     refine ⟨fun u => ⟨?_, (h u).2⟩, ?_⟩
@@ -495,46 +484,46 @@ private lemma evaluates_iff_checks (z : EvaluationData) :
     refine ⟨fun ht => ⟨fun hv => (h u).1 ⟨ht, hv⟩, ?_⟩, (h u).2⟩
     exact fun hl hv => hn ⟨u, ⟨ht, hv⟩, hl⟩
 
-private lemma sigmaTwo_evaluation (r : ℕ → Prop) :
+private lemma qJ (r : ℕ → Prop) :
     SigmaTwo {c : Baire | WellFounded (Child c) ∧ ∃ a, Evaluates c c a ∧ r (a [])} := by
-  let p : EvaluationData → Prop := fun z => positiveChecks z ∧ r (z.2 [])
-  let q : EvaluationData → Prop := fun z => WellFounded (Child z.1) ∧ ¬ falseNegative z
-  have hp : AnalyticSet {z | p z} := analytic_conj analytic_positiveChecks
-    (analytic_of_measurable_pred (measurable_value_test [] r))
+  let p : qy → Prop := fun z => qD z ∧ r (z.2 [])
+  let q : qy → Prop := fun z => WellFounded (Child z.1) ∧ ¬ qE z
+  have hp : AnalyticSet {z | p z} := qr qG
+    (qC (qB [] r))
   have hq : AnalyticSet {z | ¬ q z} := by
     classical
     simp only [q, not_and_or, not_not]
-    exact analytic_disj (analytic_ill_founded.preimage continuous_fst) analytic_falseNegative
-  convert sigmaTwo_project hp hq using 1
+    exact qq (qx.preimage continuous_fst) qH
+  convert qt hp hq using 1
   ext c
   simp only [mem_ofPred_eq, p, q]
   constructor
   · rintro ⟨hw, a, ha, hr⟩
-    obtain ⟨hc, hf⟩ := (evaluates_iff_checks (c, a)).1 ha
+    obtain ⟨hc, hf⟩ := (qI (c, a)).1 ha
     exact ⟨a, ⟨hc, hr⟩, hw, hf⟩
   · rintro ⟨a, ⟨hc, hr⟩, hw, hf⟩
-    exact ⟨hw, a, (evaluates_iff_checks (c, a)).2 ⟨hc, hf⟩, hr⟩
+    exact ⟨hw, a, (qI (c, a)).2 ⟨hc, hf⟩, hr⟩
 
-private lemma diagonal_compl_eq :
+private lemma qK :
     diagonalᶜ = {c : Baire | ¬ WellFounded (Child c)} ∪
       {c : Baire | WellFounded (Child c) ∧ ∃ a, Evaluates c c a ∧ a [] ≠ 0} := by
   classical
   ext c
   simp only [mem_compl_iff, diagonal, mem_union, mem_ofPred_eq]
   by_cases hw : WellFounded (Child c)
-  · obtain ⟨a, ha⟩ := eval_exists c c hw
+  · obtain ⟨a, ha⟩ := qa c c hw
     simp only [hw, true_and, not_true_eq_false, false_or]
     constructor
     · intro hn
       exact ⟨a, ha, fun h0 => hn ⟨a, ha, h0⟩⟩
     · rintro ⟨b, hb, hb0⟩ ⟨d, hd, hd0⟩
-      exact (eval_unique hw hb hd []).1 hb0 hd0
+      exact (qb hw hb hd []).1 hb0 hd0
   · simp [hw]
 
 end OMA.S_mo_425003
 
 open OMA.S_mo_425003 in
 theorem OMA.solution : type_of% @OMA.S_mo_425003.main := by
-  refine ⟨sigmaTwo_evaluation (· = 0), ?_, diagonal_not_measurable⟩
-  rw [diagonal_compl_eq]
-  exact sigmaTwo_union (sigmaTwo_analytic analytic_ill_founded) (sigmaTwo_evaluation (· ≠ 0))
+  refine ⟨qJ (· = 0), ?_, qp⟩
+  rw [qK]
+  exact qv (qu qx) (qJ (· ≠ 0))
