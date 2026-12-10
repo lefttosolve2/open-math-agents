@@ -39,7 +39,7 @@ lemma special {t : ℕ} (ht : 0 < t) :
   have root := Nat.sqrt_add_eq' t (by omega : 1 ≤ t+t)
   constructor
   · rintro ⟨r,h⟩
-    have e : t = r := by rw [← root,h,Nat.sqrt_eq]
+    have e : t = r := by simp_all
     subst r
     nlinarith [h]
   · have first : st (t^2+1) 1 = (t,1,2*t) := by simp [st,step,root,two_mul]
@@ -99,14 +99,8 @@ lemma history_iff {x k : ℕ} : x ∈ build k ↔ ∃ i ≤ k, term i = x := by
     rw [history, List.mem_append, ih]
     simp only [List.mem_singleton]
     constructor
-    · rintro (⟨i,h,e⟩ | e)
-      · exact ⟨i,by omega,e⟩
-      · exact ⟨k+1,by omega,e.symm⟩
-    · rintro ⟨i,h,e⟩
-      by_cases h' : i ≤ k
-      · exact Or.inl ⟨i,h',e⟩
-      · have eq : i = k+1 := by omega
-        exact Or.inr (eq ▸ e.symm)
+    · grind
+    · grind
 
 lemma distinct {i j : ℕ} (lt : i < j) : term i ≠ term j := by
   obtain _ | j := j
@@ -143,10 +137,7 @@ lemma special_visited {t : ℕ} (ht : 0 < t) : ∃ i, term i = t^2+1 := by
   obtain ⟨hs,patt⟩ := special ht
   obtain ⟨B,blocks⟩ := obstructed (Nat.succ_pos _) hs miss
   rw [patt] at blocks
-  have mem (j : ℕ) (hj : B ≤ j) : 2*t ∈ P (term j) := by
-    by_contra h
-    apply blocks j hj
-    exact Set.disjoint_left.mpr (fun z hz hz' => h ((Set.mem_singleton_iff.mp hz) ▸ hz'))
+  have mem (j : ℕ) (hj : B ≤ j) : 2*t ∈ P (term j) := by grind
   exact Set.disjoint_left.mp (next_good B).2.2.2 (mem (B+1) (by omega)) (mem B le_rfl)
 
 lemma every {x : ℕ} (hp : 0 < x) (hs : ¬ IsSquare x) : ∃ i, term i = x := by
@@ -177,11 +168,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a349637.main := by
   refine ⟨?_,?_,?_⟩
   · intro n hn
     obtain _ | n := n
-    · exact False.elim ((by decide : ¬ 1 ≤ 0) hn)
+    · grind
     · change 0 < term n ∧ ¬ IsSquare (term n)
       obtain _ | n := n
       · change 0 < 2 ∧ ¬ IsSquare (1^2+1 : ℕ)
-        exact ⟨by decide,(special (by decide : 0<1)).1⟩
+        norm_num
       · exact ⟨(next_good n).1,(next_good n).2.1⟩
   · intro i hi j hj e
     change 1 ≤ i at hi

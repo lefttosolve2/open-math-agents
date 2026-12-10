@@ -15,8 +15,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a135956.main := by
   rintro n ⟨p, hp, rfl, -, -⟩ q hq
   have hq' : q ∣ fib p := dvd_of_mem_primeFactors hq
   rcases hp.eq_two_or_odd' with rfl | ⟨m, rfl⟩
-  · rw [fib_two, primeFactors_one] at hq
-    exact absurd hq (Finset.notMem_empty q)
+  · simp_all
   · have hsq : IsSquare (-1 : ZMod (fib (2 * m + 1))) :=
       ZMod.isSquare_neg_one_of_eq_sq_add_sq_of_coprime (fib_two_mul_add_one m)
         (fib_coprime_fib_succ m).symm

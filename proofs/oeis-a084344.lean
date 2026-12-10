@@ -24,9 +24,9 @@ private theorem part_info {x : ℕ} (hx : 2 ≤ x) (hc : tau x ≤ 4) :
     rw [power_cost hp] at hc ⊢
     have hk' : k ≤ 3 := by omega
     interval_cases k
-    · exact Or.inl ⟨by simpa using hp, rfl⟩
-    · exact Or.inr (Or.inl ⟨p, hp, rfl, rfl⟩)
-    · exact Or.inr (Or.inr (Or.inl ⟨p, hp, rfl, rfl⟩))
+    · grind
+    · grind
+    · grind
   · obtain ⟨p, hp, q, hq, hne⟩ := (Nat.not_isPrimePow_iff_nontrivial_of_two_le hx).1 power
     obtain ⟨hpd, hpx, _⟩ := Nat.mem_primeFactors.mp hp
     obtain ⟨hqd, hqx, _⟩ := Nat.mem_primeFactors.mp hq
@@ -34,7 +34,7 @@ private theorem part_info {x : ℕ} (hx : 2 ≤ x) (hc : tau x ≤ 4) :
     have sub := Nat.divisors_subset_of_dvd (by omega : x ≠ 0) (cop.mul_dvd_of_dvd_of_dvd hpx hqx)
     have four : tau (p * q) = 4 := by simpa [prime_cost hpd, prime_cost hqd] using cop.card_divisors_mul
     have eq := Nat.divisors_injective (Finset.eq_of_subset_of_card_le sub (hc.trans four.ge))
-    exact Or.inr (Or.inr (Or.inr ⟨p, q, hpd, hqd, eq.symm, eq ▸ four⟩))
+    grind
 
 private theorem cost_two {x : ℕ} (hx : 2 ≤ x) (hc : tau x ≤ 4) :
     2 ≤ tau x ∧ (tau x = 2 → x.Prime) := by
@@ -68,7 +68,7 @@ private theorem cheap (s : Multiset ℕ) (hpos : ∀ x ∈ s, 0 < x) (hc : cost 
       rcases tail with h | ⟨k,y,hy,hs,hw⟩ | ⟨p,q,hp,hq,hs,hw⟩
       · exact Or.inr (Or.inl ⟨cost s,x,hx,by omega,by omega⟩)
       · have hty := cost_two hy (by omega)
-        exact Or.inr (Or.inr ⟨x,y,htx.2 (by omega),hty.2 (by omega),by omega,by omega⟩)
+        grind
       · omega
 
 private theorem cheap_odd {n : ℕ} (hn : Odd n) (hc : a077982 n ≤ 4) : exceptional n := by
@@ -86,21 +86,21 @@ private theorem cheap_odd {n : ℕ} (hn : Odd n) (hc : a077982 n ≤ 4) : except
     · have hxmod := hp.eq_two_or_odd
       have hk : k = 0 ∨ k = 2 ∨ n = 3 := by omega
       rcases hk with rfl | rfl | rfl
-      · exact Or.inr (Or.inl (by simpa [hs] using hp))
-      · exact Or.inr (Or.inr (Or.inl ⟨x,hp,by omega⟩))
+      · grind
+      · grind
       · exact Or.inr (Or.inl (by decide))
     · by_cases hk : k = 0
-      · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p,p,hp,hp,by simpa [hk, sq] using hs⟩)))
+      · grind
       · have pp : p = 2 := hp.even_iff.1 ((Nat.even_pow' two_ne_zero).1 (Nat.even_iff.2 (by omega)))
         obtain rfl : n = 5 := by subst p; omega
-        exact Or.inr (Or.inl (by decide))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨p,hp,by omega⟩)))
-    · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p,q,hp,hq,by omega⟩)))
+        tauto
+    · grind
+    · grind
   · have pm := hp.eq_two_or_odd
     have qm := hq.eq_two_or_odd
     obtain h | h : p = 2 ∨ q = 2 := by omega
-    · exact Or.inr (Or.inr (Or.inl ⟨q,hq,by omega⟩))
-    · exact Or.inr (Or.inr (Or.inl ⟨p,hp,by omega⟩))
+    · grind
+    · grind
 
 private theorem via (s : Multiset ℕ) (hs : ∀ x ∈ s, 0 < x) : a077982 s.sum ≤ cost s :=
   ciInf_le (OrderBot.bddBelow _) (⟨s, hs _, rfl⟩ : Nat.Partition s.sum)
@@ -137,8 +137,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a084344.main := by
       · exact ⟨(single two_pos).trans (by decide), (single (by decide)).trans (by decide)⟩
   intro n
   rcases Nat.even_or_odd n with he | ho
-  · have := (evenBound n he).1
-    exact ⟨by omega, by omega, fun h => (Nat.not_odd_iff_even.2 he h.1).elim⟩
+  · grind
   · obtain ⟨k, rfl⟩ := ho
     have hu := (evenBound (2*k) (even_two_mul k)).2
     rw [add_comm] at hu

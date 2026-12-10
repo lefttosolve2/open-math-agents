@@ -10,8 +10,7 @@ theorem separating_edge {V : Type} {G F : SimpleGraph V} {s u v : V}
   | nil => exact False.elim (hv hu)
   | @cons a b c hab p ih =>
     by_cases hb : F.Reachable s b
-    · obtain ⟨x, y, hxy, hx, hy, he⟩ := ih hb hv
-      exact ⟨x, y, hxy, hx, hy, by simp [he]⟩
+    · aesop
     · exact ⟨a, b, hab, hu, hb, by simp⟩
 
 theorem forestTree {V : Type} {G : SimpleGraph V} {s t a b : V}
@@ -27,9 +26,7 @@ theorem forestTree {V : Type} {G : SimpleGraph V} {s t a b : V}
   intro v
   have hst : (F.val ⊔ SimpleGraph.edge a b).Reachable s t := by
     have hbt : F.val.Reachable b t := ((F.property.2.2.2 b).resolve_left hb).symm
-    have hab' : (F.val ⊔ SimpleGraph.edge a b).Adj a b := by
-      apply (le_sup_right : SimpleGraph.edge a b ≤ F.val ⊔ SimpleGraph.edge a b)
-      exact (adj_edge (s := a) (t := b)).mpr ⟨rfl, hab.ne⟩
+    have hab' : (F.val ⊔ SimpleGraph.edge a b).Adj a b := by grind
     exact (ha.mono le_sup_left).trans (hab'.reachable.trans (hbt.mono le_sup_left))
   rcases F.property.2.2.2 v with h | h
   · exact h.mono le_sup_left
@@ -44,13 +41,8 @@ theorem recover_forest {V : Type} {F : SimpleGraph V} {a b : V}
   ext e
   simp only [Set.mem_sdiff, Set.mem_union, Set.mem_singleton_iff]
   constructor
-  · rintro ⟨h | h, hx⟩
-    · exact h
-    · exact False.elim (hx (he h))
-  · intro h
-    refine ⟨Or.inl h, ?_⟩
-    rintro rfl
-    exact hn (by simpa using h)
+  · grind
+  · aesop
 
 theorem OMA.solution : type_of% @OMA.S_mo_235797.main := by
   classical

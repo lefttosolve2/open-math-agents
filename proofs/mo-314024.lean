@@ -20,7 +20,7 @@ private lemma fenchel_moreau {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
     | coe r =>
       have hge : ((f p - r : ℝ) : EReal) ≤ Lstar f := by
         have h1 : (f p : EReal) - L p ≤ Lstar f := le_iSup (fun q => (f q : EReal) - L q) p
-        rwa [hLp, ← EReal.coe_sub] at h1
+        simp_all
       cases hS : Lstar f with
       | bot =>
         rw [hS] at hge
@@ -36,9 +36,7 @@ private lemma fenchel_moreau {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
   · have hzero : Lstar 0 = ⊥ := by
       refine le_antisymm (iSup_le fun q => ?_) bot_le
       rw [hall q, EReal.sub_top]
-    have htop : (⊤ : EReal) ≤ ⨆ f : StrongDual ℝ E, (f p : EReal) - Lstar f := by
-      refine le_trans ?_ (le_iSup (fun f : StrongDual ℝ E => (f p : EReal) - Lstar f) 0)
-      rw [hzero, zero_apply, EReal.coe_sub_bot]
+    have htop : (⊤ : EReal) ≤ ⨆ f : StrongDual ℝ E, (f p : EReal) - Lstar f := by aesop
     exact le_top.trans htop
   push Not at hall
   obtain ⟨q₀, hq₀_top⟩ := hall
@@ -78,8 +76,7 @@ private lemma fenchel_moreau {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
     obtain ⟨ry, hLy, hry⟩ := hy
     calc L (a • x + b • y)
       _ ≤ (a : EReal) * L x + (b : EReal) * L y := hconv x y a b ha hb hab
-      _ = ((a * rx + b * ry : ℝ) : EReal) := by
-        rw [hLx, hLy, ← EReal.coe_mul, ← EReal.coe_mul, ← EReal.coe_add]
+      _ = ((a * rx + b * ry : ℝ) : EReal) := by simp_all
       _ ≤ ((a * s + b * t : ℝ) : EReal) := by
         rw [EReal.coe_le_coe_iff]
         nlinarith
@@ -104,7 +101,7 @@ private lemma fenchel_moreau {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
     let f₀ : StrongDual ℝ E := -(Φ.comp (ContinuousLinearMap.inl ℝ E ℝ))
     let α : ℝ := Φ (0, 1)
     have hΦ : ∀ q t, Φ (q, t) = -f₀ q + α * t := hΦ_decomp Φ
-    have hq₀_in : (q₀, r₀) ∈ epi := by change L q₀ ≤ (r₀ : EReal); rw [hr₀]
+    have hq₀_in : (q₀, r₀) ∈ epi := by grind
     have h1 := hlt
     have h2 := hgt (q₀, r₀) hq₀_in
     rw [hΦ] at h1 h2
@@ -114,7 +111,7 @@ private lemma fenchel_moreau {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
     | bot => exact absurd hLq (hbot q)
     | top => rw [EReal.sub_top]; exact bot_le
     | coe r =>
-      have hq_in : (q, r) ∈ epi := by change L q ≤ (r : EReal); rw [hLq]
+      have hq_in : (q, r) ∈ epi := by grind
       have h3 := hgt (q, r) hq_in
       rw [hΦ] at h3
       rw [← EReal.coe_sub, EReal.coe_le_coe_iff]
@@ -131,10 +128,7 @@ private lemma fenchel_moreau {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
   by_contra hnotle
   have hlt_sup : (⨆ f : StrongDual ℝ E, (f p : EReal) - Lstar f) < L p := lt_of_not_ge hnotle
   obtain ⟨a, ha_gt, ha_lt⟩ := EReal.exists_between_coe_real hlt_sup
-  have hnotmem : (p, a) ∉ epi := by
-    intro hmem
-    change L p ≤ (a : EReal) at hmem
-    exact not_le_of_gt ha_lt hmem
+  have hnotmem : (p, a) ∉ epi := by grind
   obtain ⟨Φ, u, hlt, hgt⟩ := geometric_hahn_banach_point_closed hepi_conv hepi_closed hnotmem
   let f₀ : StrongDual ℝ E := -(Φ.comp (ContinuousLinearMap.inl ℝ E ℝ))
   let α : ℝ := Φ (0, 1)
@@ -173,7 +167,7 @@ private lemma fenchel_moreau {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
         | bot => exact absurd hLq (hbot q)
         | top => rw [EReal.sub_top]; exact bot_le
         | coe r =>
-          have hq_in : (q, r) ∈ epi := by change L q ≤ (r : EReal); rw [hLq]
+          have hq_in : (q, r) ∈ epi := by grind
           have h3 := hgt (q, r) hq_in
           rw [hΦ, ← hα0] at h3
           have hgq := hg₀ q
@@ -200,7 +194,7 @@ private lemma fenchel_moreau {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
         | bot => exact absurd hLq (hbot q)
         | top => rw [EReal.sub_top]; exact bot_le
         | coe r =>
-          have hq_in : (q, r) ∈ epi := by change L q ≤ (r : EReal); rw [hLq]
+          have hq_in : (q, r) ∈ epi := by grind
           have h3 := hgt (q, r) hq_in
           rw [hΦ] at h3
           rw [← EReal.coe_sub, EReal.coe_le_coe_iff]
@@ -218,7 +212,7 @@ private lemma fenchel_moreau {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
         have h4 : α * a < α * (α⁻¹ * f₀ p - -u / α) := by
           have hrhs : α * (α⁻¹ * f₀ p - -u / α) = f₀ p + u := by field_simp [hαne]; ring
           linarith
-        exact le_of_lt (lt_of_mul_lt_mul_left h4 (le_of_lt hα_pos))
+        nlinarith
       exact hstep.trans (EReal.sub_le_sub le_rfl hLstar_le)
   obtain ⟨f, hf⟩ := hcontra
   have hle_sup : (a : EReal) ≤ ⨆ f : StrongDual ℝ E, (f p : EReal) - Lstar f :=

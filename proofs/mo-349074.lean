@@ -110,18 +110,10 @@ private lemma shifted_bound {l u w t : ℝ} (hl : |l| ≤ 1)
   by_cases ht : 0 ≤ t
   · rw [abs_of_nonneg ht]
     have hb : t ≤ (1 + l) * u * w := by nlinarith only [hhi]
-    calc
-      t - l * t = (1 - l) * t := by ring
-      _ ≤ (1 - l) * ((1 + l) * u * w) :=
-        mul_le_mul_of_nonneg_left hb (by linarith)
-      _ = _ := by ring
+    nlinarith
   · rw [abs_of_nonpos (le_of_not_ge ht)]
     have hb : -t ≤ (1 - l) * u * w := by nlinarith only [hlo]
-    calc
-      -t - l * t = (1 + l) * (-t) := by ring
-      _ ≤ (1 + l) * ((1 - l) * u * w) :=
-        mul_le_mul_of_nonneg_left hb (by linarith)
-      _ = _ := by ring
+    nlinarith
 
 lemma solve (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) (hn : 1 < n)
     (hrows : ∀ i, ∑ j, A i j ^ 2 = (n : ℝ) - 1) :
@@ -130,25 +122,22 @@ lemma solve (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) (hn : 1 < n)
   by_cases hdiag : ∃ i, 1 ≤ |A i i|
   · obtain ⟨i, hi⟩ := hdiag
     refine ⟨Pi.single i 1, ?_, fun j => ?_⟩
-    · intro h
-      have h' := congrFun h i
-      simp at h'
+    · simp
     · by_cases hj : j = i
-      · subst j
-        simpa [Matrix.mulVec_single] using hi
+      · simp_all
       · simp [Pi.single_eq_of_ne hj]
   push Not at hdiag
   have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
   let r : ℝ := (n : ℝ) - 1
   have hr : 1 ≤ r := by
-    have hcast : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast (show 2 ≤ n by omega)
+    have hcast : (2 : ℝ) ≤ (n : ℝ) := by aesop
     dsimp [r]
     linarith
   have hrpos : 0 < r := by linarith
   let a (i : Fin n) := A i i
   let C : Matrix (Fin n) (Fin n) ℝ := fun i j => if j = i then 0 else |A i j|
   let u (i : Fin n) := ∑ j, C i j
-  have hC (i j : Fin n) : 0 ≤ C i j := by unfold C; split <;> positivity
+  have hC (i j : Fin n) : 0 ≤ C i j := by grind
   have hu (i : Fin n) : 0 ≤ u i := Finset.sum_nonneg fun j _ => hC i j
   have hu_erase (i : Fin n) : u i = ∑ j ∈ Finset.univ.erase i, |A i j| := by
     unfold u
@@ -156,11 +145,8 @@ lemma solve (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) (hn : 1 < n)
     simp only [C, if_pos rfl, add_zero]
     apply Finset.sum_congr rfl
     intro j hj
-    simp [Finset.ne_of_mem_erase hj]
-  have hrow_erase (i : Fin n) : (∑ j ∈ Finset.univ.erase i, A i j ^ 2) = r - a i ^ 2 := by
-    have h := Finset.sum_erase_add Finset.univ (fun j => A i j ^ 2) (Finset.mem_univ i)
-    rw [hrows] at h
-    exact eq_sub_of_add_eq h
+    grind
+  have hrow_erase (i : Fin n) : (∑ j ∈ Finset.univ.erase i, A i j ^ 2) = r - a i ^ 2 := by aesop
   have hcard (i : Fin n) : ((Finset.univ.erase i).card : ℝ) = r := by
     rw [Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Fintype.card_fin,
       Nat.cast_sub (show 1 ≤ n by omega), Nat.cast_one]
@@ -170,7 +156,7 @@ lemma solve (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) (hn : 1 < n)
       _ ≤ ((Finset.univ.erase i).card : ℝ) *
           ∑ j ∈ Finset.univ.erase i, |A i j| ^ 2 :=
         sq_sum_le_card_mul_sum_sq
-      _ = _ := by simp only [sq_abs, hcard, hrow_erase]
+      _ = _ := by grind
   have hur (i : Fin n) : u i ≤ r := by
     by_contra! h
     have hbad := mul_pos (sub_pos.mpr h) (show 0 < u i + r by linarith)
@@ -180,7 +166,7 @@ lemma solve (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) (hn : 1 < n)
       (sub_nonneg.mpr hr)
     have h : r * (a i ^ 2) ≤ r * ((r - u i) * (1 + u i)) := by
       nlinarith only [huSq i, hp]
-    exact le_of_mul_le_mul_left h hrpos
+    simp_all
   -- The new diagonal is l i * u i, so the two endpoints of the
   -- signed coordinate interval give the same upper bound.
   let l (i : Fin n) := a i / (1 + u i)
@@ -204,7 +190,7 @@ lemma solve (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) (hn : 1 < n)
     congr 1
     apply Finset.sum_congr rfl
     intro j hj
-    rw [hBoff (Finset.ne_of_mem_erase hj).symm]
+    grind
   have hBbound (i : Fin n) : (1 - l i ^ 2) * u i ≤ ∑ j, B i j ^ 2 := by
     have h : (1 + u i) * l i ^ 2 ≤ r - u i := by
       apply le_of_mul_le_mul_right _ (hden i)
@@ -227,7 +213,7 @@ lemma solve (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) (hn : 1 < n)
       rw [show u i * w i = ∑ j, C j i * w j from (hbalance i).symm,
         ← Finset.sum_erase_add _ _ (Finset.mem_univ i)]
       simp only [C, if_pos rfl, zero_mul, add_zero]
-      exact Finset.sum_congr rfl fun j hj => by simp [Ne.symm (Finset.ne_of_mem_erase hj)]
+      exact Finset.sum_congr rfl fun j hj => by grind
     rw [hx', hc', mul_add, show sign (s i) * (sign (s i) * w i * (l i * u i)) =
         l i * u i * w i by
           calc
@@ -255,7 +241,7 @@ lemma solve (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) (hn : 1 < n)
       have h := hdiag i
       change |a i| < 1 at h
       rw [← sq_abs (a i)]
-      nlinarith [mul_pos (sub_pos.mpr h) (show 0 < 1 + |a i| by positivity)]
+      simp_all
     have hrowPos : 0 < ∑ j, B i j ^ 2 := by
       rw [hBrow]
       linarith [sq_nonneg (l i * u i)]

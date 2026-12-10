@@ -54,16 +54,8 @@ abbrev L : Type := W ≃ₗ[ℤ] W
 def tr (a b : ℚ) (h : a < b) : L where
   toFun f := fun x => if x = a then f a + f b else f x
   invFun f := fun x => if x = a then f a - f b else f x
-  left_inv f := by
-    funext x
-    by_cases hx : x = a
-    · subst hx; simp [h.ne']
-    · simp [hx]
-  right_inv f := by
-    funext x
-    by_cases hx : x = a
-    · subst hx; simp [h.ne']
-    · simp [hx]
+  left_inv f := by grind
+  right_inv f := by grind
   map_add' f g := by
     funext x
     by_cases hx : x = a
@@ -91,14 +83,8 @@ theorem tr_mul (a c b : ℚ) (h1 : a < c) (h2 : c < b) :
   have hba : b ≠ a := (h1.trans h2).ne'
   have hbc : b ≠ c := h2.ne'
   by_cases hx : x = a
-  · subst hx
-    have hxc : x ≠ c := h1.ne
-    simp [hba, hbc, hxc]
-    ring
-  · by_cases hx2 : x = c
-    · subst hx2
-      simp [hx, hba]
-    · simp [hx, hx2]
+  · grind
+  · grind
 
 theorem tr_comm (a c b : ℚ) (h1 : a < c) (h2 : c < b) :
     tr a c h1 * tr c b h2 * (tr a c h1)⁻¹ * (tr c b h2)⁻¹ = tr a b (h1.trans h2) := by
@@ -120,41 +106,39 @@ def T : Subgroup L where
   mul_mem' := by
     rintro g h ⟨g1, g2, g3, g4⟩ ⟨h1, h2, h3, h4⟩
     refine ⟨?_, ?_, ?_, ?_⟩
-    · intro c u hu x hx; exact g1 c _ (h1 c u hu) x hx
+    · tauto
     · intro c u hu x hx; exact g2 c _ (h2 c u hu) x hx
-    · rw [mul_inv_rev]; intro c u hu x hx; exact h3 c _ (g3 c u hu) x hx
+    · tauto
     · rw [mul_inv_rev]; intro c u hu x hx; exact h4 c _ (g4 c u hu) x hx
   one_mem' := by
     refine ⟨?_, ?_, ?_, ?_⟩
     · intro c u hu x hx; exact hu x hx
     · intro c u hu x hx; exact hu x hx
-    · rw [inv_one]; intro c u hu x hx; exact hu x hx
-    · rw [inv_one]; intro c u hu x hx; exact hu x hx
-  inv_mem' := by
-    rintro g ⟨g1, g2, g3, g4⟩
-    exact ⟨g3, g4, by rwa [inv_inv], by rwa [inv_inv]⟩
+    · tauto
+    · tauto
+  inv_mem' := by simp_all
 
 theorem tr_mem_T (a b : ℚ) (h : a < b) : tr a b h ∈ T := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro c u hu x hx
     rw [tr_apply]
     split_ifs with hxa
-    · rw [hu a (hxa ▸ hx), hu b ((hxa ▸ hx).trans h)]; rfl
+    · grind
     · exact hu x hx
   · intro c u hu x hx
     rw [tr_apply]
     split_ifs with hxa
-    · rw [hu a (hxa ▸ hx), hu b ((hxa ▸ hx).trans h.le)]; rfl
+    · grind
     · exact hu x hx
   · intro c u hu x hx
     rw [tr_inv_apply]
     split_ifs with hxa
-    · rw [hu a (hxa ▸ hx), hu b ((hxa ▸ hx).trans h)]; rfl
+    · grind
     · exact hu x hx
   · intro c u hu x hx
     rw [tr_inv_apply]
     split_ifs with hxa
-    · rw [hu a (hxa ▸ hx), hu b ((hxa ▸ hx).trans h.le)]; rfl
+    · grind
     · exact hu x hx
 
 /-- The automorphisms `g = 1 + n` where `n` takes values in the functions vanishing on `(a, ∞)`
@@ -162,13 +146,7 @@ and kills the functions vanishing on `[b, ∞)`. -/
 def B (a b : ℚ) : Subgroup L where
   carrier := {g | (∀ (f : W) (x : ℚ), a < x → g f x = f x) ∧
     (∀ f : W, (∀ x, b ≤ x → f x = 0) → g f = f)}
-  mul_mem' := by
-    rintro g h ⟨g1, g2⟩ ⟨h1, h2⟩
-    refine ⟨fun f x hx => ?_, fun f hf => ?_⟩
-    · show g (h f) x = f x
-      rw [g1 _ x hx, h1 f x hx]
-    · show g (h f) = f
-      rw [h2 f hf, g2 f hf]
+  mul_mem' := by simp_all
   one_mem' := ⟨fun f x _ => rfl, fun f _ => rfl⟩
   inv_mem' := by
     rintro g ⟨g1, g2⟩
@@ -219,17 +197,13 @@ theorem B_conj (a b : ℚ) (g h : L) (hg : g ∈ B a b) (hh : h ∈ T) : h * g *
     have hu : ∀ y, a < y → (g (h⁻¹ f) - h⁻¹ f) y = 0 := by
       intro y hy
       have h6 := hg.1 (h⁻¹ f) y hy
-      rw [Pi.sub_apply, h6, sub_self]
-    have e : h (g (h⁻¹ f)) = h (g (h⁻¹ f) - h⁻¹ f) + f := by
-      rw [map_sub]
-      have : h (h⁻¹ f) = f := LinearEquiv.apply_symm_apply h f
-      rw [this]
-      abel
+      simp_all
+    have e : h (g (h⁻¹ f)) = h (g (h⁻¹ f) - h⁻¹ f) + f := by simp
     rw [e, Pi.add_apply, h1 a _ hu x hx, zero_add]
   · show h (g (h⁻¹ f)) = f
     have h5 : ∀ x, b ≤ x → (h⁻¹ f) x = 0 := h4 b f hf
     rw [hg.2 _ h5]
-    exact LinearEquiv.apply_symm_apply h f
+    simp
 
 /-- The generating set: all transvections `tr a b` with `a < b`. -/
 def gens : Set L := {g | ∃ (a b : ℚ) (h : a < b), g = tr a b h}
@@ -255,10 +229,10 @@ theorem hom_trivial {M : Type} [Group M] (φ : Q →* M) (hφ : ∀ a b h, φ (g
   · exact map_one φ
   · intro x y hx hy ihx ihy
     have : (⟨x * y, mul_mem hx hy⟩ : Q) = ⟨x, hx⟩ * ⟨y, hy⟩ := rfl
-    rw [this, map_mul, ihx, ihy, one_mul]
+    grind
   · intro x hx ih
     have : (⟨x⁻¹, inv_mem hx⟩ : Q) = (⟨x, hx⟩ : Q)⁻¹ := rfl
-    rw [this, map_inv, ih, inv_one]
+    simp_all
 
 theorem gen_comm (a b : ℚ) (h : a < b) : ∃ x y : Q, gen a b h = x * y * x⁻¹ * y⁻¹ := by
   obtain ⟨c, h1, h2⟩ := exists_between h
@@ -335,7 +309,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_243497.main) := by
       mul_mem' := by
         intro x y hx hy
         show x 0 * y 0 = x 1 * y 1
-        rw [show x 0 = x 1 from hx, show y 0 = y 1 from hy]
+        grind
       one_mem' := rfl
       inv_mem' := by
         intro x hx

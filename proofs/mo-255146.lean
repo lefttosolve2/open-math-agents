@@ -114,8 +114,8 @@ theorem char_eval (n r : ℕ) (z : ℂ) : (clement n r).charpoly.eval z = (penci
   · simp [clement,pencil,h]
     split_ifs <;> simp
 
-private theorem plus_sign (a : ℕ) : (-1:ℂ)^(a+a)=1 := by rw [pow_add,← mul_pow]; norm_num
-private theorem minus_sign (a : ℕ) : (-1:ℂ)^(a+1+a)= -1 := by rw [show a+1+a=a+a+1 by omega,pow_succ,plus_sign];norm_num
+private theorem plus_sign (a : ℕ) : (-1:ℂ)^(a+a)=1 := by simp
+private theorem minus_sign (a : ℕ) : (-1:ℂ)^(a+1+a)= -1 := by simp
 
 theorem det_step (n r : ℕ) (z : ℂ) : (pencil n (r+2) z).det =
     z*(pencil n (r+1) z).det - (r+1:ℂ)*(n-1-r)*(pencil n r z).det := by
@@ -131,18 +131,16 @@ theorem det_step (n r : ℕ) (z : ℂ) : (pencil n (r+2) z).det =
     ext i j
     simp only [B,Matrix.submatrix_apply,v,Fin.castSucc_succAbove_castSucc,t,Fin.succAbove_last]
     simp [A,pencil]
-  have hole : v.succAbove t = u := by
-    rw [Fin.succAbove_of_le_castSucc v t (by exact le_rfl)]
-    rfl
+  have hole : v.succAbove t = u := by aesop
   have bm : B.det = -((n:ℂ)-1-r)*(pencil n r z).det := by
     rw [det_succ_column B t,Finset.sum_eq_single t]
     · rw [show t.succAbove = Fin.castSucc by simp [t],minor]
       simp [B,Matrix.submatrix_apply,hole,A,u,t,pencil,Fin.ext_iff]
     · intro i _ hi
-      have hi' : i.val<r := by by_contra! e; exact hi (Fin.ext (by dsimp [t];omega))
+      have hi' : i.val<r := by grind
       have e : B i t=0 := by
         simp only [B,Matrix.submatrix_apply,hole,A,u,pencil,of_apply,Fin.ext_iff,Fin.val_castSucc,Fin.val_last]
-        split_ifs <;> first | rfl | omega
+        grind
       rw [e,mul_zero,zero_mul]
     · simp
   change A.det=_
@@ -153,15 +151,15 @@ theorem det_step (n r : ℕ) (z : ℂ) : (pencil n (r+2) z).det =
     rw [minus_sign,plus_sign,principal,bm]
     have el : A u v= -((r:ℂ)+1) := by
       simp only [A,u,v,t,pencil,of_apply,Fin.ext_iff,Fin.val_castSucc,Fin.val_last,Nat.cast_add,Nat.cast_one]
-      split_ifs <;> first | rfl | omega
+      grind
     have ed : A u u=z := by simp [A,pencil]
     rw [el,ed]
     ring
   · intro i _ hi
-    have hi' : i.val<r := by by_contra! e;exact hi (Fin.ext (by dsimp [t];omega))
+    have hi' : i.val<r := by grind
     have e : A u i.castSucc=0 := by
       simp only [A,u,pencil,of_apply,Fin.ext_iff,Fin.val_castSucc,Fin.val_last]
-      split_ifs <;> first | rfl | omega
+      grind
     rw [e,mul_zero,zero_mul]
   · simp
 end
@@ -197,7 +195,7 @@ private theorem single_bound (r k : ℕ) (u : ℝ) (hu : 0≤u) :
 theorem eigen_bound (n r : ℕ) (hr : 1<r) (hn : 2*r≤n) (z : ℂ)
     (hz : (clement n r).charpoly.eval z=0) :
     ‖z‖ ≤ 2*Real.sqrt ((r:ℝ)*(n-r)) := by
-  have hrpos : 0<(r:ℝ) := by exact_mod_cast (show 0<r by omega)
+  have hrpos : 0<(r:ℝ) := by positivity
   have hnr : (r:ℝ) ≤ (n:ℝ)-r := by
     have hh : 2*(r:ℝ) ≤ n := by exact_mod_cast hn
     linarith
@@ -209,14 +207,14 @@ theorem eigen_bound (n r : ℕ) (hr : 1<r) (hn : 2*r≤n) (z : ℂ)
   have ht : 0<t := div_pos hrpos hw
   have ht1 : t≤1 := by
     apply (div_le_one hw).mpr
-    nlinarith [mul_le_mul_of_nonneg_left hnr hrpos.le]
+    nlinarith
   have wt : w*t=r := by dsimp [t];field_simp
-  have ut : ((n:ℝ)-r)*t=w := by dsimp [t];field_simp;nlinarith
+  have ut : ((n:ℝ)-r)*t=w := by grind
   have tc : (t:ℂ)≠0 := by exact_mod_cast ht.ne'
   let D := diagonal fun i : Fin r => (t:ℂ)^i.val
   let E := diagonal fun i : Fin r => ((t:ℂ)^i.val)⁻¹
   let S := E * clement n r * D
-  have de : D*E=1 := by simp [D,E,diagonal_mul_diagonal,tc]
+  have de : D*E=1 := by aesop
   have ch : S.charpoly=(clement n r).charpoly := by
     change (E*clement n r*D).charpoly=_
     rw [charpoly_mul_comm,←Matrix.mul_assoc,de,one_mul]
@@ -257,9 +255,8 @@ theorem eigen_bound (n r : ℕ) (hr : 1<r) (hn : 2*r≤n) (z : ℂ)
     by_cases h₁ : j.val=i.val+1
     · simp only [if_pos h₁,if_neg (show ¬ j.val=i.val-1 by omega),plusNorm,add_zero,le_refl]
     · by_cases h₂ : i.val=j.val+1
-      · simp only [if_neg h₁,if_pos h₂,if_pos (show j.val=i.val-1 by omega),minusNorm,zero_add,le_refl]
-      · simp only [h₁,h₂,if_false,norm_zero,zero_add]
-        split_ifs <;> positivity
+      · grind
+      · aesop
   apply hi.trans
   calc
     _ ≤ ∑ j : Fin r, ‖S i j‖ := by

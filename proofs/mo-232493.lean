@@ -46,17 +46,15 @@ theorem main_true (f : ℝ → ℝ) (hc : Continuous f) (hf : ∀ x, f (f x) = f
       intro y
       rcases le_total y 0 with hy | hy
       · have : f y ≤ 0 := f0 ▸ hm.monotone hy
-        exact mul_nonneg_of_nonpos_of_nonpos hy this
+        nlinarith
       · have : 0 ≤ f y := f0 ▸ hm.monotone hy
         exact mul_nonneg hy this
     have surj : ∀ t, ∃ z, f z = t := by
       intro t
       have hb : 0 ≤ f |t| := f0 ▸ hm.monotone (abs_nonneg t)
       have ha' : f (-|t|) ≤ 0 := f0 ▸ hm.monotone (neg_nonpos.mpr (abs_nonneg t))
-      have h1 : f (f (-|t|)) ≤ t := by
-        rw [hf]; linarith [neg_abs_le t, abs_nonneg t]
-      have h2 : t ≤ f (f |t|) := by
-        rw [hf]; linarith [le_abs_self t, abs_nonneg t]
+      have h1 : f (f (-|t|)) ≤ t := by grind
+      have h2 : t ≤ f (f |t|) := by grind
       exact intermediate_value_univ (f (-|t|)) (f |t|) hc ⟨h1, h2⟩
     have back : ∀ x0, ∀ n : ℕ, ∃ y, f y + y = (f x0 + x0) / 2 ^ n ∧
         |f y - 2 * y| = |f x0 - 2 * x0| := by
@@ -67,7 +65,7 @@ theorem main_true (f : ℝ → ℝ) (hc : Continuous f) (hf : ∀ x, f (f x) = f
         obtain ⟨y, hy1, hy2⟩ := ih
         obtain ⟨z, rfl⟩ := surj y
         refine ⟨z, ?_, ?_⟩
-        · rw [pow_succ, ← div_div, ← hy1, hh]; ring
+        · grind
         · rw [← hy2, hg, abs_neg]
     intro x0
     by_contra hne
@@ -88,9 +86,9 @@ theorem main_true (f : ℝ → ℝ) (hc : Continuous f) (hf : ∀ x, f (f x) = f
       intro y
       rcases le_total y 0 with hy | hy
       · have : 0 ≤ f y := f0 ▸ ha.antitone hy
-        exact mul_nonpos_of_nonpos_of_nonneg hy this
+        nlinarith
       · have : f y ≤ 0 := f0 ▸ ha.antitone hy
-        exact mul_nonpos_of_nonneg_of_nonpos hy this
+        nlinarith
     have fwd : ∀ x0, ∀ n : ℕ, f (f^[n] x0) + f^[n] x0 = 2 ^ n * (f x0 + x0) ∧
         |f (f^[n] x0) - 2 * f^[n] x0| = |f x0 - 2 * x0| := by
       intro x0 n

@@ -29,10 +29,10 @@ theorem V (n : ℕ) : (a n : ℚ) = ∑ k ∈ Finset.range (2 * n + 1), if P n (
 theorem E (n : ℕ) (h : n % 2 = 0) (hn : 0 < n) : (a n : ℚ) = 2 ^ (n + n / 2) + 2 ^ (n + n / 2 - 1) := by
   rw [V, Finset.sum_eq_add (n - n / 2) (n - n / 2 + 1) (by omega)]
   · simp only [P, h]
-    split_ifs <;> first | (exfalso; omega) | contradiction | rw [show 2 * n - (n - n / 2) = n + n / 2 by omega, show 2 * n - (n - n / 2 + 1) = n + n / 2 - 1 by omega]
+    grind
   · intro k _ hk
     simp only [P, h]
-    split_ifs <;> first | (exfalso; omega) | rfl
+    grind
   · intro hk; simp at hk; omega
   · intro hk; simp at hk; omega
 theorem O (n : ℕ) (h : n % 2 = 1) : (a n : ℚ) = 2 ^ (2 * n + 1) - 1 - 2 ^ (n + (n - 1) / 2) := by
@@ -40,7 +40,7 @@ theorem O (n : ℕ) (h : n % 2 = 1) : (a n : ℚ) = 2 ^ (2 * n + 1) - 1 - 2 ^ (n
     Finset.sum_sub_distrib, Finset.sum_ite_eq', if_pos (by simp; omega), T, show 2 * n - (n - (n - 1) / 2) = n + (n - 1) / 2 by omega]
   intro k _
   simp only [P, h, ↓reduceIte]
-  split_ifs <;> first | (exfalso; omega) | contradiction | simp
+  grind
 
 theorem R (n : ℕ) (hn : 6 < n) : (a n : ℤ) = 25 * a (n - 2) - 152 * a (n - 4) + 128 * a (n - 6) := by
   obtain ⟨p, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 7 ≤ n)

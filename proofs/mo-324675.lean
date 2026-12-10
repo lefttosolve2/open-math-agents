@@ -20,10 +20,10 @@ theorem parallelogram (A W B R : Pt) (t u : ℝ)
   let m := A + B - (W + R)
   have hu : dot m (B - A) = 0 := by
     simp only [m, dot, sqDist, Prod.fst_add, Prod.snd_add, Prod.fst_sub, Prod.snd_sub] at *
-    linear_combination (h2 - h1) / 2
+    grind
   have hv : dot m (R - W) = 0 := by
     simp only [m, dot, sqDist, Prod.fst_add, Prod.snd_add, Prod.fst_sub, Prod.snd_sub] at *
-    linear_combination (h1 + h2) / 2
+    grind
   have hm' : m = (1 - 2*t) • (B - A) - (1 - 2*u) • (R - W) := by
     have hX := congrArg (fun P : Pt => P.1) hm
     have hY := congrArg (fun P : Pt => P.2.1) hm
@@ -81,12 +81,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_324675.main) := by
     have hRy := congrArg (fun P : Pt => P.2.1) hpgr
     have hRz := congrArg (fun P : Pt => P.2.2) hpgr
     simp only [Prod.fst_add, Prod.snd_add] at hRx hRy hRz
-    have hR' : R = (-x,2*p-y,-z) := by
-      apply Prod.ext
-      · change R.1 = -x; linarith
-      · apply Prod.ext
-        · change R.2.1 = 2*p-y; linarith
-        · change R.2.2 = -z; linarith
+    have hR' : R = (-x,2*p-y,-z) := by grind
     have hV' : V = (-x,y-2*p,z) := by
       have H := congrArg turn hR
       rw [turn_twice,hR'] at H
@@ -100,8 +95,8 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_324675.main) := by
     have hE := hsg (turn (h,p,-q)) (by simp)
     rw [hV'] at hl hf hWV
     simp [side, turn, Prod.fst_sub, Prod.snd_sub] at hl hf hD hE
-    have heal : p*(h*q+x*z) = 0 := by linear_combination -(hl+hf)/8
-    have heaf : q*x*(y-p) = 0 := by linear_combination (hl-hf)/8
+    have heal : p*(h*q+x*z) = 0 := by grind
+    have heaf : q*x*(y-p) = 0 := by grind
     simp [sqDist,dot,turn,Prod.fst_sub,Prod.snd_sub] at hWA hWB hWV hAD
     by_cases hp : p = 0
     · rw [hp] at hD hE
@@ -112,26 +107,19 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_324675.main) := by
     · have hz : z ≠ 0 := by
         intro hz
         simp [hq,hz] at hD
-      have hx : x = 0 := by
-        rw [hq, mul_zero, zero_add] at he1
-        exact (mul_eq_zero.mp he1).resolve_right hz
+      have hx : x = 0 := by grind
       apply hn
       constructor
       · rw [hq,hx] at hWA hWB
         nlinarith
-      · exact hac.symm.trans (by rw [hq,hx] at hWA hWB; nlinarith)
-    have hx : x ≠ 0 := by
-      intro hx
-      rw [hx,zero_mul,add_zero] at he1
-      exact hq ((mul_eq_zero.mp he1).resolve_left hh.ne')
+      · grind
+    have hx : x ≠ 0 := by grind
     have hy : y = p := sub_eq_zero.mp ((mul_eq_zero.mp heaf).resolve_left (mul_ne_zero hq hx))
     rw [hy] at hWA hWB
-    have hsum : h^2+z^2 = x^2+q^2+4*p^2 := by
-      linear_combination (hWA + hWB - hWV - hAD)/2
-    have hdiff : h*x-q*z = x^2-q^2 := by
-      linear_combination (hWA-hWB-hWV+hAD)/4
+    have hsum : h^2+z^2 = x^2+q^2+4*p^2 := by grind
+    have hdiff : h*x-q*z = x^2-q^2 := by grind
     have hid : (h*x-q*z)^2+(h*q+x*z)^2 = (h^2+z^2)*(x^2+q^2) := by ring
     rw [hdiff,he1,hsum] at hid
     have hpos : 0 < p^2*(x^2+q^2) := mul_pos (sq_pos_of_ne_zero hp) (by positivity)
     have hnon : 0 ≤ x^2*q^2 := by positivity
-    nlinarith only [hid,hpos,hnon]
+    grind

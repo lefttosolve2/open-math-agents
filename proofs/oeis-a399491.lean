@@ -19,9 +19,7 @@ private theorem least_partner_int (n : ℕ)
     (hw : w ^ 2 = ((n : ℤ) ^ 2 + 1) * (m ^ 2 + 1)) :
     4 * (n : ℤ) ^ 3 + 3 * n ≤ m := by
   lift m to ℕ using (show 0 ≤ m by omega)
-  have hsq : w.natAbs ^ 2 = (n ^ 2 + 1) * (m ^ 2 + 1) := by
-    exact_mod_cast (show (w.natAbs : ℤ) ^ 2 = ((n : ℤ) ^ 2 + 1) * ((m : ℤ) ^ 2 + 1) by
-      rw [Int.natAbs_sq, hw])
+  have hsq : w.natAbs ^ 2 = (n ^ 2 + 1) * (m ^ 2 + 1) := by grind
   have hnm : n < m := by exact_mod_cast hm
   exact_mod_cast h.2 ⟨hnm, w.natAbs, by simpa only [pow_two] using hsq.symm⟩
 
@@ -38,17 +36,10 @@ private theorem y_eq {n x y : ℤ} (hn : 1 ≤ n) (hx : 0 ≤ x) (hy : 0 ≤ y)
       have hdiff : 0 < (n - y) ^ 2 := sq_pos_of_ne_zero (by omega)
       apply (sq_lt_sq₀ (by positivity) hx).mp
       nlinarith only [heq, hdiff]
-    have hhigh : x ≤ n ^ 2 + 1 := by
-      apply (sq_le_sq₀ hx (by positivity)).mp
-      rw [heq, pow_two (n ^ 2 + 1)]
-      gcongr
+    have hhigh : x ≤ n ^ 2 + 1 := by nlinarith
     let m := 2 * n * x - (2 * n ^ 2 + 1) * y
     let w := (2 * n ^ 2 + 1) * x - (n ^ 2 + 1) * 2 * n * y
-    have hm : n < m := by
-      dsimp [m]
-      have := mul_le_mul_of_nonneg_left (show n * y + 2 ≤ x by omega)
-        (show 0 ≤ 2 * n by positivity)
-      nlinarith only [this, hlt, hn]
+    have hm : n < m := by nlinarith
     have hw : w ^ 2 = (n ^ 2 + 1) * (m ^ 2 + 1) := calc
       _ = (n ^ 2 + 1) * m ^ 2 + (x ^ 2 - (n ^ 2 + 1) * y ^ 2) := by dsimp [w, m]; ring
       _ = _ := by rw [heq]; ring
@@ -60,7 +51,7 @@ private theorem y_eq {n x y : ℤ} (hn : 1 ≤ n) (hx : 0 ≤ x) (hy : 0 ≤ y)
     have hmul := congrArg (fun z : ℤ => (2 * n) ^ 2 * z) heq
     have hbound : y < 2 * n ^ 2 + 1 := (sq_lt_sq₀ hy (by positivity)).mp (by
       nlinarith only [hsq, hmul])
-    nlinarith only [hbound, hmin hgt heq, hn3, hn]
+    grind
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a399491.main := by
   intro n hn hleast
@@ -72,4 +63,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a399491.main := by
       (by exact_mod_cast heq) (by exact_mod_cast hred) (least_partner_int n hleast)
   subst y
   refine Prod.ext (Nat.pow_left_injective (by decide : 2 ≠ 0) ?_) rfl
-  simpa only [pow_two] using heq
+  grind

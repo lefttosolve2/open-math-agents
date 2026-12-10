@@ -35,17 +35,14 @@ lemma card_piFinset_cons {α : Type*} [DecidableEq α] (s : Finset α) {L : ℕ}
       rw [← h0, Fin.cons_self_tail]
       exact hp
     · show Fin.cons v (Fin.tail x) = x
-      rw [← h0, Fin.cons_self_tail]
+      aesop
 
 /-- 0..n arrays, as functions into ℕ with values in range (n + 1). -/
 lemma card_fin_eq_piFinset {k n : ℕ} (P : (Fin k → ℕ) → Prop) [DecidablePred P] :
     (univ.filter (fun x : Fin k → Fin (n + 1) => P (fun i => (x i : ℕ)))).card =
       ((Fintype.piFinset fun _ : Fin k => range (n + 1)).filter P).card := by
   apply card_bij (fun x _ => fun i => (x i : ℕ))
-  · intro x hx
-    simp only [mem_filter, mem_univ, true_and] at hx
-    simp only [mem_filter, Fintype.mem_piFinset, mem_range]
-    exact ⟨fun i => (x i).isLt, hx⟩
+  · grind
   · intro x₁ _ x₂ _ h
     funext i
     exact Fin.ext (congrFun h i)
@@ -65,10 +62,7 @@ lemma card4 (s : Finset ℕ) (Q : ℕ → ℕ → ℕ → ℕ → Prop) [∀ a b
   refine sum_congr rfl (fun c _ => ?_)
   rw [card_piFinset_cons]
   refine sum_congr rfl (fun d _ => ?_)
-  have hu : (Fintype.piFinset fun _ : Fin 0 => s) = {Fin.elim0} := by
-    ext g
-    simp only [Fintype.mem_piFinset, mem_singleton]
-    exact ⟨fun _ => funext fun i => i.elim0, fun _ i => i.elim0⟩
+  have hu : (Fintype.piFinset fun _ : Fin 0 => s) = {Fin.elim0} := by aesop
   rw [hu, filter_singleton]
   show (if Q a b c d then {Fin.elim0} else ∅ : Finset (Fin 0 → ℕ)).card = if Q a b c d then 1 else 0
   split_ifs <;> simp
@@ -85,12 +79,9 @@ lemma fiber_sq (n : ℕ) (e : ℕ → ℕ) (he : ∀ t, t ≤ n → e t ≤ n) :
   refine sum_congr rfl (fun d _ => ?_)
   rw [mem_range] at hx
   rw [sum_eq_single (e x)]
-  · rw [if_pos rfl, one_mul]
-    exact if_congr eq_comm rfl rfl
-  · intro δ _ hδ
-    rw [if_neg (fun h => hδ h.symm), zero_mul]
-  · intro h
-    exact absurd (mem_range.2 (by have := he x (by omega); omega)) h
+  · grind
+  · grind
+  · grind
 
 lemma sum_ind_eq (n t : ℕ) (P : Prop) [Decidable P] :
     ∑ a ∈ range (n + 1), (if P ∧ a = t then 1 else 0 : ℕ) = if P ∧ t ≤ n then 1 else 0 := by
@@ -113,19 +104,13 @@ lemma sum_ind_le (n m : ℕ) (P : Prop) [Decidable P] (h : m ≤ n) :
 lemma sum_ind_lt (n m : ℕ) (h : m ≤ n) :
     ∑ δ ∈ range n, (if δ < m then 1 else 0 : ℕ) = m := by
   rw [sum_boole]
-  have : (range n).filter (· < m) = range m := by
-    ext δ
-    simp only [mem_filter, mem_range]
-    omega
+  have : (range n).filter (· < m) = range m := by grind
   simp [this]
 
 lemma sum_ind_Icc (n l h : ℕ) (hh : h ≤ n) :
     ∑ x ∈ range (n + 1), (if l ≤ x ∧ x ≤ h then 1 else 0 : ℕ) = h + 1 - l := by
   rw [sum_boole]
-  have : (range (n + 1)).filter (fun x => l ≤ x ∧ x ≤ h) = Finset.Icc l h := by
-    ext x
-    simp only [mem_filter, mem_range, mem_Icc]
-    omega
+  have : (range (n + 1)).filter (fun x => l ≤ x ∧ x ≤ h) = Finset.Icc l h := by grind
   simp [this]
 
 /-- A sum over pairs (b, c) of a function of (min b c, max b c). -/
@@ -205,11 +190,8 @@ lemma good_iff (x : Fin 4 → ℕ) :
     good x ↔ topgap (x 0) (x 1) (x 2) = topgap (x 1) (x 2) (x 3) := by
   unfold good
   constructor
-  · rintro ⟨s, hs, t, ht, h⟩
-    simp only [mem_insert, mem_singleton] at hs ht
-    rcases hs with rfl | rfl <;> rcases ht with rfl | rfl <;> omega
-  · intro h
-    exact ⟨1, by simp, -1, by simp, by rw [h]; ring⟩
+  · grind
+  · simp_all
 
 /-- The gap between the two largest of t, b, c. -/
 def ph (b c t : ℕ) : ℕ := if t ≤ min b c then max b c - min b c else (t - max b c) + (max b c - t)
@@ -316,16 +298,13 @@ lemma Gf_row (n δ h : ℕ) :
     · rw [if_pos ⟨hd.1, hh, hd.2⟩, sum_eq_single (h - δ)]
       · rw [if_pos (by omega)]
         omega
-      · intro l hl hne
-        rw [mem_range] at hl
-        rw [if_neg (by omega)]
-      · intro hn
-        exact absurd (mem_range.2 (by omega)) hn
+      · grind
+      · grind
     · rw [if_neg (fun h' => hh h'.2.1), sum_eq_zero (fun l hl => by
         rw [mem_range] at hl
         rw [if_neg (by omega)])]
       omega
-  · rw [if_neg hd, zero_mul, if_neg (fun h' => hd ⟨h'.1, h'.2.2⟩)]
+  · grind
 
 /-- The products of the two fibers, summed over the middle pairs: 2 U n. -/
 lemma G_sum (n : ℕ) :
@@ -345,8 +324,7 @@ lemma G_sum (n : ℕ) :
       congr 1
       refine sum_congr rfl (fun h _ => ?_)
       exact if_congr (by omega) rfl rfl
-    · rw [if_neg hd]
-      simp only [show ¬ (0 < δ) from hd, false_and, if_false, sum_const_zero, mul_zero]
+    · simp_all
   rw [sum_congr rfl hδ, sum_range_succ', if_neg (lt_irrefl 0), add_zero, U,
     mul_sum]
   refine sum_congr rfl (fun t _ => ?_)

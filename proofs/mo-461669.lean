@@ -111,9 +111,7 @@ private def inlGraphEmb {V : Type} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ)
     (s : Bool) (r : Fin d) (b : Bool) : V ↪ RegV G d where
   toFun v := Sum.inl (v, s, r, b)
-  inj' _ _ h := by
-    rcases Sum.inl.inj h with h'
-    exact (Prod.mk.inj h').1
+  inj' _ _ h := by grind
 
 @[simp]
 private lemma regGraph_adj_inl_inl {V : Type} [Fintype V] [DecidableEq V]
@@ -132,10 +130,7 @@ private def inlDummyEmb {V : Type} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ)
     (v : V) (r : Fin d) (b : Bool) : Fin (d - G.degree v) ↪ RegV G d where
   toFun j := Sum.inr (⟨v, j⟩, r, b)
-  inj' _ _ h := by
-    rcases Sum.inr.inj h with h'
-    have hs := (Prod.mk.inj h').1
-    exact eq_of_heq (Sigma.mk.inj hs).2
+  inj' _ _ h := by grind
 
 @[simp]
 private lemma inlDummyEmb_apply {V : Type} [Fintype V] [DecidableEq V]
@@ -163,14 +158,9 @@ private lemma neighborFinset_inl {V : Type} [Fintype V] [DecidableEq V]
       rcases h with ⟨hs, hr, hb, hadj⟩
       subst hs hr hb
       left
-      refine ⟨v', (SimpleGraph.mem_neighborFinset G v v').2 hadj, rfl⟩
+      simp_all
     · rintro (⟨v₀, hv₀, h⟩ | ⟨j, _, h⟩)
-      · rcases Sum.inl.inj h with h'
-        rcases Prod.mk.inj h' with ⟨hv₀', hrest⟩
-        rcases Prod.mk.inj hrest with ⟨hs', hrest2⟩
-        rcases Prod.mk.inj hrest2 with ⟨hr', hb'⟩
-        subst hv₀' hs' hr' hb'
-        exact ⟨rfl, rfl, rfl, (SimpleGraph.mem_neighborFinset G v v₀).1 hv₀⟩
+      · simp_all
       · cases h
   | inr u =>
     rcases u with ⟨⟨v', j'⟩, r', b'⟩
@@ -179,7 +169,7 @@ private lemma neighborFinset_inl {V : Type} [Fintype V] [DecidableEq V]
       rcases h with ⟨hv, hr, hb⟩
       subst hv hr hb
       right
-      exact ⟨j', Finset.mem_univ j', rfl⟩
+      simp
     · rintro (⟨v₀, _, h⟩ | ⟨j₀, _, h⟩)
       · cases h
       · rcases Sum.inr.inj h with h'
@@ -193,9 +183,7 @@ private def inrBoolEmb {V : Type} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ)
     (v : V) (r : Fin d) (b : Bool) : Bool ↪ RegV G d where
   toFun s := Sum.inl (v, s, r, b)
-  inj' _ _ h := by
-    rcases Sum.inl.inj h with h'
-    exact (Prod.mk.inj (Prod.mk.inj h').2).1
+  inj' _ _ h := by grind
 
 @[simp]
 private lemma inrBoolEmb_apply {V : Type} [Fintype V] [DecidableEq V]
@@ -216,16 +204,8 @@ private def inrShiftEmb {V : Type} [Fintype V] [DecidableEq V]
     rcases Sum.inr.inj h with h'
     have hr := (Prod.mk.inj (Prod.mk.inj h').2).1
     cases b
-    · simp only [ite_true] at hr
-      have hs : (⟨t₁.val, by omega⟩ : Fin d) = ⟨t₂.val, by omega⟩ := add_left_cancel hr
-      have hv : (⟨t₁.val, by omega⟩ : Fin d).val = (⟨t₂.val, by omega⟩ : Fin d).val :=
-        congrArg Fin.val hs
-      exact Fin.ext hv
-    · simp only [Bool.true_eq_false, ite_false] at hr
-      have hs : (⟨t₁.val, by omega⟩ : Fin d) = ⟨t₂.val, by omega⟩ := sub_right_inj.mp hr
-      have hv : (⟨t₁.val, by omega⟩ : Fin d).val = (⟨t₂.val, by omega⟩ : Fin d).val :=
-        congrArg Fin.val hs
-      exact Fin.ext hv
+    · grind
+    · grind
 
 @[simp]
 private lemma inrShiftEmb_apply {V : Type} [Fintype V] [DecidableEq V]
@@ -256,7 +236,7 @@ private lemma neighborFinset_inr {V : Type} [Fintype V] [DecidableEq V]
       rcases h with ⟨hv, hr, hb⟩
       subst hv hr hb
       left
-      exact ⟨s', Finset.mem_univ s', rfl⟩
+      simp
     · rintro (⟨s₀, _, h⟩ | ⟨t, _, h⟩)
       · rcases Sum.inl.inj h with h'
         rcases Prod.mk.inj h' with ⟨hv', hrest⟩
@@ -297,17 +277,7 @@ private lemma neighborFinset_inr {V : Type} [Fintype V] [DecidableEq V]
         subst hp hr' hb'
         refine ⟨rfl, ?_, ?_⟩
         · cases b <;> decide
-        · cases b
-          · simp only [ite_true]
-            have hc : r + (⟨t.val, by omega⟩ : Fin d) - r = ⟨t.val, by omega⟩ :=
-              add_sub_cancel_left r _
-            rw [hc]
-            exact t.isLt
-          · simp only [Bool.true_eq_false, ite_false]
-            have hc : r - (r - (⟨t.val, by omega⟩ : Fin d)) = ⟨t.val, by omega⟩ :=
-              sub_sub_cancel r _
-            rw [hc]
-            exact t.isLt
+        · grind
 
 private def embedMap {V : Type} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ) :
@@ -323,14 +293,7 @@ private def embedMap {V : Type} [Fintype V] [DecidableEq V]
       cases s <;> simp [add_comm]
     | inr x =>
       simp
-  map_smul' c f := by
-    ext x
-    cases x with
-    | inl x =>
-      rcases x with ⟨v, s, r, b⟩
-      cases s <;> simp
-    | inr x =>
-      simp
+  map_smul' c f := by aesop
 
 @[simp]
 private lemma embedMap_inl {V : Type} [Fintype V] [DecidableEq V]
