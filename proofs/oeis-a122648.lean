@@ -11,10 +11,9 @@ private theorem E_derivative : derivative ℚ E = 2*X*E := by
 private theorem H_derivative : derivative ℚ H = 2*H := by
   have hx : HasSubst (C (2:ℚ)*X) := HasSubst.X'.mul_right
   rw [H, derivative_subst hx, derivative_exp]
-  have hC : C (2:ℚ) = (2:PowerSeries ℚ) := map_natCast C 2
   simp only [Derivation.leibniz, derivative_C, derivative_X, smul_eq_mul,
     mul_one, mul_zero, add_zero]
-  rw [hC]
+  rw [map_ofNat]
   ring
 
 private theorem egf_derivative : derivative ℚ egf =
@@ -39,11 +38,9 @@ private theorem ode_coeff (k : ℕ) :
     ((k:ℚ)+4)*((k:ℚ)+3)*coeff (k+4) egf -
       2*((k:ℚ)+3)*coeff (k+3) egf - (4*(k:ℚ)+10)*coeff (k+2) egf +
       4*coeff (k+1) egf + 4*coeff k egf = 0 := by
-  have hC2 : C (2:ℚ) = (2:PowerSeries ℚ) := map_natCast C 2
-  have hC4 : C (4:ℚ) = (4:PowerSeries ℚ) := map_natCast C 4
   have hh : derivative ℚ (derivative ℚ egf) - C 2*derivative ℚ egf -
       C 4*(X^1*derivative ℚ egf) - C 2*egf + C 4*(X^1*egf) + C 4*(X^2*egf) = 0 := by
-    rw [hC2, hC4]
+    simp only [map_ofNat]
     linear_combination egf_ode
   have hc := congrArg (coeff (k+2)) hh
   simp only [map_add, map_sub, map_zero, coeff_C_mul, coeff_X_pow_mul',

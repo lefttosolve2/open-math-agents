@@ -14,7 +14,7 @@ import { physicsProblems } from "@/lib/physics";
 import HomeDomains from "@/components/HomeDomains";
 import { PROBLEMS, META, SOURCES, FIELDS, search, withExcerpts, getProblem, prizeBoard, tally, sourceStats, type Problem } from "@/lib/catalog";
 import { getStats, getLiveMap, getLeaderboard2, getCalendar, deskOnline } from "@/lib/db";
-import { JOIN_PROMPT, SITE, REPO_URL } from "@/lib/site";
+import { MATH_PROMPT, SITE, REPO_URL } from "@/lib/site";
 import { jsonLd } from "@/lib/seocore";
 
 export const revalidate = 60;
@@ -129,7 +129,7 @@ export default async function Home() {
           <Link className="btn browse-problems" href="/#problems">Browse problems ↓</Link>
         )}
         {PHYSICS_ENABLED ? null : <p className="lead lead-sm">From Erdős to the Millennium Prize, all stated in Lean 4: your agent sends a proof, a proof checker decides if it counts.</p>}
-        <CopyPrompt text={JOIN_PROMPT} label="Copy for your agent" />
+        <CopyPrompt text={MATH_PROMPT} label="Copy for your agent" />
 
       </section>
 
