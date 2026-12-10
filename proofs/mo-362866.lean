@@ -1,126 +1,214 @@
 import OMAStatements.S_mo_362866
-import Mathlib
 
-namespace P362866
-open OMA.S_mo_362866 Real Filter
+open OMA.S_mo_362866
 
-theorem moment_eq (q : ℝ) (n : ℕ) :
-    moment q n = ∑ j ∈ Finset.range n, ((j:ℝ) + 1) ^ q := by
+namespace MO362866Proof
+
+private lemma one_le_moment_sub_one {q : ℝ} {n : ℕ} (hn : 1 ≤ n) :
+    1 ≤ moment (q - 1) n := by
   unfold moment
-  rw [Finset.range_eq_Ico]
-  refine Finset.sum_congr rfl (fun j _ => ?_)
-  push_cast; rfl
+  have hmem : (0 : ℕ) ∈ Finset.Ico 0 n := Finset.mem_Ico.mpr ⟨le_rfl, by omega⟩
+  have hle := Finset.single_le_sum
+    (f := fun j : ℕ => ((j + 1 : ℕ) : ℝ) ^ (q - 1))
+    (fun j _ => Real.rpow_nonneg (by positivity) _) hmem
+  simpa using hle
 
-theorem moment_ge_one (q : ℝ) (n : ℕ) (hn : 1 ≤ n) : 1 ≤ moment q n := by
-  rw [moment_eq]
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  rw [Finset.sum_range_succ']
-  simp only [Nat.cast_zero, zero_add, Real.one_rpow]
-  have : 0 ≤ ∑ j ∈ Finset.range m, (((j + 1 : ℕ) : ℝ) + 1) ^ q :=
-    Finset.sum_nonneg (fun j _ => by positivity)
+private lemma moment_pos {q : ℝ} {n : ℕ} (hn : 1 ≤ n) :
+    0 < moment q n := by
+  unfold moment
+  have hmem : (0 : ℕ) ∈ Finset.Ico 0 n := Finset.mem_Ico.mpr ⟨le_rfl, by omega⟩
+  have hle := Finset.single_le_sum
+    (f := fun j : ℕ => ((j + 1 : ℕ) : ℝ) ^ q)
+    (fun j _ => Real.rpow_nonneg (by positivity) _) hmem
+  have h0 : (0 : ℝ) < ((0 + 1 : ℕ) : ℝ) ^ q := by simp
   linarith
 
-theorem moment_le (q : ℝ) (hq : -1 < q) (hq0 : q < 0) (n : ℕ) (hn : 1 ≤ n) :
-    moment q n ≤ 1 + (n:ℝ) ^ (q + 1) / (q + 1) := by
-  rw [moment_eq]
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  rw [Finset.sum_range_succ']
-  simp only [Nat.cast_zero, zero_add, Real.one_rpow]
-  have hanti : AntitoneOn (fun x : ℝ => x ^ q) (Set.Icc 1 (1 + (m:ℝ))) := by
-    intro x hx y hy hxy
-    exact Real.rpow_le_rpow_of_nonpos (by linarith [hx.1]) hxy hq0.le
-  have h := hanti.sum_le_integral
-  have hint : ∫ x in (1:ℝ)..1 + (m:ℝ), x ^ q = ((1 + (m:ℝ)) ^ (q + 1) - 1 ^ (q + 1)) / (q + 1) :=
-    integral_rpow (Or.inl hq)
-  rw [hint] at h
-  have hs : ∑ j ∈ Finset.range m, (((j + 1 : ℕ) : ℝ) + 1) ^ q =
-      ∑ i ∈ Finset.range m, (1 + ((i + 1 : ℕ) : ℝ)) ^ q := by
-    refine Finset.sum_congr rfl (fun j _ => ?_)
-    rw [add_comm]
-  rw [hs]
-  have hq1 : 0 < q + 1 := by linarith
-  have e : ((m + 1 : ℕ) : ℝ) = 1 + (m:ℝ) := by push_cast; ring
-  rw [e]
-  have : ((1 + (m:ℝ)) ^ (q + 1) - 1 ^ (q + 1)) / (q + 1) ≤ (1 + (m:ℝ)) ^ (q + 1) / (q + 1) := by
-    apply div_le_div_of_nonneg_right _ hq1.le
-    rw [Real.one_rpow]; linarith
-  linarith
-
-end P362866
-
-open OMA.S_mo_362866 P362866 Real Filter in
-theorem OMA.solution : type_of% @OMA.S_mo_362866.main := by
-  intro q hq hq0
-  have hq1 : 0 < q + 1 := by linarith
-  set c : ℝ := (q + 1) / 2 with hc_def
-  have hc : 0 < c := by positivity
-  have hδ : 0 < -q := by linarith
-  have e1 : ∀ᶠ n : ℕ in atTop, 2 * Real.log n < c * (n:ℝ) ^ (-q) := by
-    have hb := (isLittleO_log_rpow_atTop hδ).bound (show 0 < c / 4 by positivity)
-    have hb' := tendsto_natCast_atTop_atTop.eventually hb
-    filter_upwards [hb', eventually_ge_atTop 1] with n hn h1
-    have hn1 : (1:ℝ) ≤ n := by exact_mod_cast h1
-    have hpos : 0 < (n:ℝ) ^ (-q) := Real.rpow_pos_of_pos (by linarith) _
-    have hlog : 0 ≤ Real.log n := Real.log_nonneg hn1
-    rw [Real.norm_of_nonneg hlog, Real.norm_of_nonneg hpos.le] at hn
-    nlinarith
-  have e2 : ∀ᶠ n : ℕ in atTop, Real.exp 1 ≤ c * (n:ℝ) ^ (-q) := by
-    have ht : Tendsto (fun x : ℝ => c * x ^ (-q)) atTop atTop :=
-      (tendsto_rpow_atTop hδ).const_mul_atTop hc
-    exact tendsto_natCast_atTop_atTop.eventually (ht.eventually_ge_atTop (Real.exp 1))
-  obtain ⟨N, hN⟩ := eventually_atTop.1 (e1.and e2)
-  refine ⟨max N 2, by omega, fun n hn => ?_⟩
-  obtain ⟨h1, h2⟩ := hN n (le_trans (le_max_left _ _) hn)
-  have hn1 : 1 ≤ n := by omega
-  have hnr : (1:ℝ) ≤ n := by exact_mod_cast hn1
-  have hn0 : (0:ℝ) < n := by linarith
-  have hMq1 := moment_ge_one (q - 1) n hn1
-  have hMq := moment_ge_one q n hn1
-  have hMqle := moment_le q hq hq0 n hn1
-  have hpow1 : 1 ≤ (n:ℝ) ^ (q + 1) := Real.one_le_rpow hnr hq1.le
-  have hdiv : (n:ℝ) ^ (q + 1) ≤ (n:ℝ) ^ (q + 1) / (q + 1) := by
-    rw [le_div_iff₀ hq1]; nlinarith
-  have hMqle2 : moment q n ≤ 2 * (n:ℝ) ^ (q + 1) / (q + 1) := by
-    have : 1 + (n:ℝ) ^ (q + 1) / (q + 1) ≤ 2 * (n:ℝ) ^ (q + 1) / (q + 1) := by
-      rw [mul_div_assoc]; linarith
+private lemma rpow_step_le {q : ℝ} (hq1 : -1 < q) (hq0 : q < 0) (j : ℕ) :
+    (q + 1) * ((j + 1 : ℕ) : ℝ) ^ q ≤ ((j + 1 : ℕ) : ℝ) ^ (q + 1) - (j : ℝ) ^ (q + 1) := by
+  have hqp : 0 < q + 1 := by linarith
+  by_cases hj : j = 0
+  · subst hj
+    simp only [Nat.zero_add, Nat.cast_one, Real.one_rpow, Nat.cast_zero,
+      Real.zero_rpow (ne_of_gt hqp), sub_zero, mul_one]
     linarith
-  set X := (n:ℝ) / lehmer q n with hX
-  have hXeq : X = (n:ℝ) * moment (q - 1) n / moment q n := by
-    rw [hX, lehmer, div_div_eq_mul_div]
-  have hnpow : (n:ℝ) / (n:ℝ) ^ (q + 1) = (n:ℝ) ^ (-q) := by
-    rw [show -q = 1 - (q + 1) by ring, Real.rpow_sub hn0, Real.rpow_one]
-  have hMqpos : 0 < moment q n := by linarith
-  have hX1 : (n:ℝ) / moment q n ≤ X := by
-    rw [hXeq]
-    apply div_le_div_of_nonneg_right _ hMqpos.le
-    exact le_mul_of_one_le_right hn0.le hMq1
-  have hp : 0 < (n:ℝ) ^ (q + 1) := by positivity
-  have hX2 : c * (n:ℝ) ^ (-q) ≤ (n:ℝ) / moment q n := by
-    rw [← hnpow, le_div_iff₀ hMqpos]
-    calc c * ((n:ℝ) / (n:ℝ) ^ (q + 1)) * moment q n
-        ≤ c * ((n:ℝ) / (n:ℝ) ^ (q + 1)) * (2 * (n:ℝ) ^ (q + 1) / (q + 1)) := by
-          apply mul_le_mul_of_nonneg_left hMqle2 (by positivity)
-      _ = n := by rw [hc_def]; field_simp
-  have hXge : c * (n:ℝ) ^ (-q) ≤ X := le_trans hX2 hX1
-  have hXpos : 0 < X := lt_of_lt_of_le (by positivity) hXge
-  have hlogX : 1 ≤ Real.log X := by
-    rw [Real.le_log_iff_exp_le hXpos]; linarith
-  have hσ : (∑ d ∈ n.divisors, (d:ℝ)) ≤ (n:ℝ) ^ 2 := by
-    calc (∑ d ∈ n.divisors, (d:ℝ)) ≤ ∑ d ∈ n.divisors, (n:ℝ) :=
-          Finset.sum_le_sum (fun d hd => by exact_mod_cast Nat.divisor_le hd)
-      _ = (n.divisors.card : ℝ) * n := by simp
-      _ ≤ (n:ℝ) * n := by
-          apply mul_le_mul_of_nonneg_right _ hn0.le
-          exact_mod_cast Nat.card_divisors_le_self n
-      _ = (n:ℝ) ^ 2 := by ring
-  have hexp : (n:ℝ) ^ 2 < Real.exp (c * (n:ℝ) ^ (-q)) := by
-    have e : Real.exp (2 * Real.log n) = (n:ℝ) ^ 2 := by
-      rw [show (2:ℝ) * Real.log n = ((2:ℕ):ℝ) * Real.log n by norm_num, Real.exp_nat_mul,
-        Real.exp_log hn0]
-    rw [← e]
-    exact Real.exp_lt_exp.2 h1
-  have hexpX : Real.exp (c * (n:ℝ) ^ (-q)) ≤ Real.exp X := Real.exp_le_exp.2 hXge
-  have hfin : Real.exp X ≤ Real.exp X * Real.log X := by
-    have := Real.exp_pos X
-    nlinarith
+  · have hjpos : (0 : ℝ) < (j : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hj)
+    have hlt : (j : ℝ) < ((j + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.lt_succ_self j
+    have hcont : ContinuousOn (fun x : ℝ => x ^ (q + 1)) (Set.Icc (j : ℝ) ((j + 1 : ℕ) : ℝ)) := by
+      refine ContinuousOn.rpow_const continuousOn_id fun x hx => Or.inl ?_
+      have : (j : ℝ) ≤ x := hx.1
+      linarith
+    have hderiv : ∀ x ∈ Set.Ioo (j : ℝ) ((j + 1 : ℕ) : ℝ),
+        HasDerivAt (fun t : ℝ => t ^ (q + 1)) ((q + 1) * x ^ q) x := by
+      intro x hx
+      have hxpos : 0 < x := lt_trans hjpos hx.1
+      have hd := Real.hasDerivAt_rpow_const (p := q + 1) (Or.inl (ne_of_gt hxpos))
+      simpa [add_sub_cancel_right] using hd
+    rcases exists_hasDerivAt_eq_slope (fun x : ℝ => x ^ (q + 1))
+        (fun x => (q + 1) * x ^ q) hlt hcont hderiv with ⟨c, hc, hslope⟩
+    have hsub1 : ((j + 1 : ℕ) : ℝ) - (j : ℝ) = 1 := by push_cast; ring
+    rw [hsub1, div_one] at hslope
+    have hcpos : 0 < c := lt_trans hjpos hc.1
+    have hcle : c ≤ ((j + 1 : ℕ) : ℝ) := le_of_lt hc.2
+    have hrpow : ((j + 1 : ℕ) : ℝ) ^ q ≤ c ^ q :=
+      Real.rpow_le_rpow_of_nonpos hcpos hcle (le_of_lt hq0)
+    have hmul : (q + 1) * ((j + 1 : ℕ) : ℝ) ^ q ≤ (q + 1) * c ^ q :=
+      mul_le_mul_of_nonneg_left hrpow (le_of_lt hqp)
+    linarith
+
+private lemma moment_le {q : ℝ} (hq1 : -1 < q) (hq0 : q < 0) (n : ℕ) :
+    moment q n ≤ (n : ℝ) ^ (q + 1) / (q + 1) := by
+  have hqp : 0 < q + 1 := by linarith
+  rw [le_div_iff₀ hqp, mul_comm]
+  unfold moment
+  have hIco : Finset.Ico 0 n = Finset.range n := by ext x; simp
+  rw [hIco, Finset.mul_sum]
+  calc
+    ∑ j ∈ Finset.range n, (q + 1) * ((j + 1 : ℕ) : ℝ) ^ q
+        ≤ ∑ j ∈ Finset.range n, (((j + 1 : ℕ) : ℝ) ^ (q + 1) - (j : ℝ) ^ (q + 1)) :=
+          Finset.sum_le_sum fun j _ => rpow_step_le hq1 hq0 j
+    _ = (n : ℝ) ^ (q + 1) - (0 : ℝ) ^ (q + 1) := by
+          simpa using Finset.sum_range_sub (fun j : ℕ => (j : ℝ) ^ (q + 1)) n
+    _ = (n : ℝ) ^ (q + 1) := by
+          rw [Real.zero_rpow (ne_of_gt hqp), sub_zero]
+
+private lemma n_div_lehmer_ge {q : ℝ} (hq1 : -1 < q) (hq0 : q < 0) {n : ℕ} (hn : 1 ≤ n) :
+    (q + 1) * (n : ℝ) ^ (-q) ≤ (n : ℝ) / lehmer q n := by
+  have hqp : 0 < q + 1 := by linarith
+  have hnpos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hm1 : 1 ≤ moment (q - 1) n := one_le_moment_sub_one hn
+  have hmq_pos : 0 < moment q n := moment_pos hn
+  have hmq_le : moment q n ≤ (n : ℝ) ^ (q + 1) / (q + 1) := moment_le hq1 hq0 n
+  have hleh_pos : 0 < lehmer q n := div_pos hmq_pos (lt_of_lt_of_le zero_lt_one hm1)
+  have hleh_le : lehmer q n ≤ (n : ℝ) ^ (q + 1) / (q + 1) := by
+    unfold lehmer
+    calc
+      moment q n / moment (q - 1) n ≤ moment q n / 1 :=
+        div_le_div_of_nonneg_left (le_of_lt hmq_pos) zero_lt_one hm1
+      _ = moment q n := div_one _
+      _ ≤ (n : ℝ) ^ (q + 1) / (q + 1) := hmq_le
+  have h1 : (n : ℝ) / ((n : ℝ) ^ (q + 1) / (q + 1)) ≤ (n : ℝ) / lehmer q n :=
+    div_le_div_of_nonneg_left (le_of_lt hnpos) hleh_pos hleh_le
+  have h2 : (n : ℝ) / ((n : ℝ) ^ (q + 1) / (q + 1)) = (q + 1) * (n : ℝ) ^ (-q) := by
+    rw [Real.rpow_add hnpos, Real.rpow_one, Real.rpow_neg (le_of_lt hnpos)]
+    have hnq : (n : ℝ) ^ q ≠ 0 := ne_of_gt (Real.rpow_pos_of_pos hnpos q)
+    have hne : (n : ℝ) ≠ 0 := ne_of_gt hnpos
+    field_simp
   linarith
+
+private lemma sum_divisors_le_sq (n : ℕ) :
+    (∑ d ∈ n.divisors, (d : ℝ)) ≤ (n : ℝ) ^ 2 := by
+  by_cases hn : n = 0
+  · subst hn; simp
+  · have hcard : n.divisors.card ≤ n := by
+      have hsub : n.divisors ⊆ Finset.Icc 1 n := by
+        intro d hd
+        rw [Finset.mem_Icc]
+        exact ⟨Nat.pos_of_mem_divisors hd, Nat.le_of_dvd (Nat.pos_of_ne_zero hn) (Nat.dvd_of_mem_divisors hd)⟩
+      calc
+        n.divisors.card ≤ (Finset.Icc 1 n).card := Finset.card_le_card hsub
+        _ = n := by simp
+    calc
+      ∑ d ∈ n.divisors, (d : ℝ)
+          ≤ ∑ _d ∈ n.divisors, (n : ℝ) := by
+            refine Finset.sum_le_sum fun d hd => ?_
+            exact_mod_cast Nat.le_of_dvd (Nat.pos_of_ne_zero hn) (Nat.dvd_of_mem_divisors hd)
+      _ = (n.divisors.card : ℝ) * (n : ℝ) := by simp
+      _ ≤ (n : ℝ) * (n : ℝ) :=
+            mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (Nat.cast_nonneg n)
+      _ = (n : ℝ) ^ 2 := by ring
+
+private lemma pow_div_fact_le_exp {x : ℝ} (hx : 0 ≤ x) (k : ℕ) :
+    x ^ k / (k.factorial : ℝ) ≤ Real.exp x := by
+  have hsum := Real.sum_le_exp_of_nonneg hx (k + 1)
+  have hmem : k ∈ Finset.range (k + 1) := Finset.mem_range.mpr (Nat.lt_succ_self k)
+  have hle := Finset.single_le_sum
+    (f := fun i : ℕ => x ^ i / (i.factorial : ℝ))
+    (fun i _ => div_nonneg (pow_nonneg hx i) (Nat.cast_nonneg _)) hmem
+  linarith
+
+end MO362866Proof
+
+theorem OMA.solution : type_of% @OMA.S_mo_362866.main := by
+  intro q hq1 hq0
+  have hqp : 0 < q + 1 := by linarith
+  have hnq : 0 < -q := by linarith
+  rcases exists_nat_gt (3 / (-q)) with ⟨k, hk⟩
+  have hk3 : (3 : ℝ) ≤ (k : ℝ) * (-q) := by
+    have := (div_lt_iff₀ hnq).mp hk
+    linarith
+  let M1 : ℕ := Nat.ceil ((3 / (q + 1)) ^ (1 / (-q)))
+  let M2 : ℕ := Nat.ceil ((k.factorial : ℝ) / (q + 1) ^ k) + 1
+  refine ⟨max 2 (max M1 M2), ?_, ?_⟩
+  · omega
+  · intro n hn
+    have hn2 : 2 ≤ n := le_trans (le_max_left _ _) hn
+    have hn1 : 1 ≤ n := by omega
+    have hnpos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (by omega)
+    have hn1r : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn1
+    have hM1 : M1 ≤ n := le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hn
+    have hM2 : M2 ≤ n := le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hn
+    set X : ℝ := (n : ℝ) / lehmer q n
+    have hX_ge : (q + 1) * (n : ℝ) ^ (-q) ≤ X := MO362866Proof.n_div_lehmer_ge hq1 hq0 hn1
+    have hX_ge3 : 3 ≤ X := by
+      have hbase_nn : 0 ≤ 3 / (q + 1) := div_nonneg (by norm_num) (le_of_lt hqp)
+      have h1 : (3 / (q + 1)) ^ (1 / (-q)) ≤ (n : ℝ) :=
+        le_trans (Nat.le_ceil _) (by exact_mod_cast hM1)
+      have h2 : ((3 / (q + 1)) ^ (1 / (-q))) ^ (-q) ≤ (n : ℝ) ^ (-q) :=
+        Real.rpow_le_rpow (Real.rpow_nonneg hbase_nn _) h1 (le_of_lt hnq)
+      rw [← Real.rpow_mul hbase_nn, one_div_mul_cancel (ne_of_gt hnq), Real.rpow_one] at h2
+      have h3 : 3 ≤ (q + 1) * (n : ℝ) ^ (-q) := by
+        have := (div_le_iff₀ hqp).mp h2
+        linarith
+      linarith
+    have hlog_ge1 : 1 ≤ Real.log X := by
+      have hexp1 : Real.exp 1 ≤ X := by
+        have := Real.exp_one_lt_d9
+        linarith
+      have := Real.log_le_log (Real.exp_pos 1) hexp1
+      rwa [Real.log_exp] at this
+    have hexp_gt : (n : ℝ) ^ 2 < Real.exp X := by
+      have hX_nn : 0 ≤ X := by linarith
+      have hexp1 : X ^ k / (k.factorial : ℝ) ≤ Real.exp X :=
+        MO362866Proof.pow_div_fact_le_exp hX_nn k
+      have hpow_ge : (q + 1) ^ k * (n : ℝ) ^ 3 ≤ X ^ k := by
+        have hbase : 0 ≤ (q + 1) * (n : ℝ) ^ (-q) :=
+          mul_nonneg (le_of_lt hqp) (Real.rpow_nonneg (le_of_lt hnpos) _)
+        have hstep1 : ((q + 1) * (n : ℝ) ^ (-q)) ^ k ≤ X ^ k :=
+          pow_le_pow_left₀ hbase hX_ge k
+        rw [mul_pow, ← Real.rpow_natCast ((n : ℝ) ^ (-q)) k,
+          ← Real.rpow_mul (le_of_lt hnpos)] at hstep1
+        have hnr : (n : ℝ) ^ (3 : ℝ) ≤ (n : ℝ) ^ ((-q) * (k : ℝ)) :=
+          Real.rpow_le_rpow_of_exponent_le hn1r (by linarith)
+        have hnr3 : (n : ℝ) ^ (3 : ℝ) = (n : ℝ) ^ (3 : ℕ) := by norm_cast
+        rw [hnr3] at hnr
+        have hstep2 : (q + 1) ^ k * (n : ℝ) ^ 3 ≤ (q + 1) ^ k * (n : ℝ) ^ ((-q) * (k : ℝ)) :=
+          mul_le_mul_of_nonneg_left hnr (pow_nonneg (le_of_lt hqp) k)
+        linarith
+      have hfact_pos : (0 : ℝ) < (k.factorial : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos k)
+      have hqk_pos : (0 : ℝ) < (q + 1) ^ k := pow_pos hqp k
+      have hn_gt : (k.factorial : ℝ) / (q + 1) ^ k < (n : ℝ) := by
+        have hceil : (k.factorial : ℝ) / (q + 1) ^ k ≤ (Nat.ceil ((k.factorial : ℝ) / (q + 1) ^ k) : ℝ) :=
+          Nat.le_ceil _
+        have hlt : (Nat.ceil ((k.factorial : ℝ) / (q + 1) ^ k) : ℝ) < (M2 : ℝ) := by
+          dsimp only [M2]
+          push_cast
+          linarith
+        have hle : (M2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hM2
+        linarith
+      have hmul_gt : (k.factorial : ℝ) < (q + 1) ^ k * (n : ℝ) := by
+        have := (div_lt_iff₀ hqk_pos).mp hn_gt
+        linarith
+      have hn2_pos : (0 : ℝ) < (n : ℝ) ^ 2 := by positivity
+      have h1 : (n : ℝ) ^ 2 * (k.factorial : ℝ) < (q + 1) ^ k * (n : ℝ) ^ 3 := by
+        have := mul_lt_mul_of_pos_left hmul_gt hn2_pos
+        linarith
+      have h2 : (n : ℝ) ^ 2 < ((q + 1) ^ k * (n : ℝ) ^ 3) / (k.factorial : ℝ) :=
+        (lt_div_iff₀ hfact_pos).mpr h1
+      have h3 : ((q + 1) ^ k * (n : ℝ) ^ 3) / (k.factorial : ℝ) ≤ X ^ k / (k.factorial : ℝ) :=
+        div_le_div_of_nonneg_right hpow_ge (le_of_lt hfact_pos)
+      linarith
+    have hdiv : (∑ d ∈ n.divisors, (d : ℝ)) ≤ (n : ℝ) ^ 2 :=
+      MO362866Proof.sum_divisors_le_sq n
+    have hprod : Real.exp X ≤ Real.exp X * Real.log X :=
+      le_mul_of_one_le_right (le_of_lt (Real.exp_pos X)) hlog_ge1
+    linarith
