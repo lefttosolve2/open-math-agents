@@ -7,8 +7,6 @@ namespace UnitaryOdd401
 open Finset
 open OMA.R_Erdos1052_erdos_1052_R1 (prod_eq_two_mul)
 
-
-
 def power (m a : ℕ) : ℕ → ℕ → ℕ
   | 0, _ => 1 % m
   | k+1, e =>
@@ -32,15 +30,12 @@ theorem power_correct (m a k e : ℕ) (he : e < 2^k) :
       simp only [power, parity, if_false, ZMod.natCast_mod, Nat.cast_mul, tail]
       rw [← pow_two, ← pow_mul, ← pow_succ, de]
 
-theorem power_cert {m a k e v : ℕ} (hk : e < 2^k) (hv : power m a k e = v) :
+theorem power_cert {m a k e v : ℕ} (hk : e < 2^k) (hv : power m a k e = v := by decide) :
     (a : ZMod m)^e = (v : ZMod m) := by
   rw [← power_correct m a k e hk, hv]
 
-
-
-
-private lemma powerNe {m a k e v : ℕ} (hk : e < 2^k) (hv : power m a k e = v)
-    (hn : (v : ZMod m) ≠ 1) : (a : ZMod m)^e ≠ 1 := by
+private lemma powerNe {m a k e v : ℕ} (hk : e < 2^k := by decide) (hv : power m a k e = v := by decide)
+    (hn : (v : ZMod m) ≠ 1 := by decide) : (a : ZMod m)^e ≠ 1 := by
   rwa [power_cert hk hv]
 
 private lemma lucasList {p a : ℕ} (fs : List (ℕ × ℕ))
@@ -55,8 +50,6 @@ private lemma lucasList {p a : ℕ} (fs : List (ℕ × ℕ))
   have eq := (Nat.prime_dvd_prime_iff_eq hq (hp f hf)).mp (hq.dvd_of_dvd_pow hd)
   simpa only [eq] using hb f hf
 
-theorem prime_20441 : Nat.Prime 20441 := by norm_num
-
 theorem prime_40883 : Nat.Prime 40883 := by norm_num
 
 theorem prime_18885983617 : Nat.Prime 18885983617 := by
@@ -68,14 +61,14 @@ theorem prime_18885983617 : Nat.Prime 18885983617 := by
     · exact by norm_num1
     · exact by norm_num1
     · exact prime_40883
-  · exact power_cert (k := 35) (v := 1) (by decide) (by decide)
+  · exact power_cert (k := 35) (v := 1) (by decide)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl
-    · exact powerNe (k := 34) (v := 18885983616) (by decide) (by decide) (by decide)
-    · exact powerNe (k := 33) (v := 55734618) (by decide) (by decide) (by decide)
-    · exact powerNe (k := 26) (v := 4096) (by decide) (by decide) (by decide)
-    · exact powerNe (k := 19) (v := 16030710709) (by decide) (by decide) (by decide)
+    · exact powerNe (k := 34) (v := 18885983616)
+    · exact powerNe (k := 33) (v := 55734618)
+    · exact powerNe (k := 26) (v := 4096)
+    · exact powerNe (k := 19) (v := 16030710709)
 
 theorem prime_124739 : Nat.Prime 124739 := by norm_num
 
@@ -89,18 +82,17 @@ theorem prime_304612639 : Nat.Prime 304612639 := by
     · exact by norm_num1
     · exact by norm_num1
     · exact prime_124739
-  · exact power_cert (k := 29) (v := 1) (by decide) (by decide)
+  · exact power_cert (k := 29) (v := 1) (by decide)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl | rfl
-    · exact powerNe (k := 28) (v := 304612638) (by decide) (by decide) (by decide)
-    · exact powerNe (k := 27) (v := 238655598) (by decide) (by decide) (by decide)
-    · exact powerNe (k := 25) (v := 207065366) (by decide) (by decide) (by decide)
-    · exact powerNe (k := 23) (v := 217112755) (by decide) (by decide) (by decide)
-    · exact powerNe (k := 12) (v := 241874646) (by decide) (by decide) (by decide)
+    · exact powerNe (k := 28) (v := 304612638)
+    · exact powerNe (k := 27) (v := 238655598)
+    · exact powerNe (k := 25) (v := 207065366)
+    · exact powerNe (k := 23) (v := 217112755)
+    · exact powerNe (k := 12) (v := 241874646)
 
 theorem prime_40507 : Nat.Prime 40507 := by norm_num
-
 
 /-- An odd multiple of 401 in the binary exponent forces a repeated odd prime
 in a set of five, regardless of the other prime powers of the number. -/

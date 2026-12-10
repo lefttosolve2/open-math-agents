@@ -1,9 +1,10 @@
 import OMAReductions.R_oeis_a072532_R1
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum.Prime
+set_option maxHeartbeats 8000000 in
+section
 
 -- Step oeis-a072532.R1.H1: hypothesis H1 of reduction oeis-a072532.R1
--- Credit: @AaronChapman
 -- H1 := ∀ n : ℕ, 3 ≤ n → n ≤ 20 → ∀ k : ℕ, a n = k * a (n - 1) - 1 → k < a (n - 1)
 
 open OMA.S_oeis_a072532
@@ -12,7 +13,7 @@ namespace A072532
 
 open Nat
 
-lemma not_prime_factor {m d : ℕ} (h1 : 1 < d) (h2 : d < m) (hd : d ∣ m) : ¬ m.Prime := by
+lemma not_prime_factor {m d : ℕ} (h1 : 1 < d := by decide) (h2 : d < m := by decide) (hd : d ∣ m := by decide) : ¬ m.Prime := by
   intro hp
   rcases (dvd_prime hp).mp hd with rfl | rfl
   · omega
@@ -59,7 +60,6 @@ lemma prime_certificate (n a : ℕ) (L : List (ℕ × ℕ × ℕ))
   apply diff
   exact (ZMod.natCast_eq_natCast_iff _ _ _).mp (by simpa using eq)
 
-set_option maxHeartbeats 8000000 in
 section
 
 lemma prime_2 : Nat.Prime 2 := by norm_num
@@ -112,7 +112,6 @@ lemma prime_47038883 : Nat.Prime 47038883 := by
     · decide +kernel
     · decide +kernel
     · decide +kernel
-
 
 lemma prime_188155531 : Nat.Prime 188155531 := by
   apply prime_certificate 188155531 2 [(2, 1, 188155530), (3, 2, 29710018), (5, 1, 114616687), (43, 1, 156734601), (48619, 1, 66982492)] (by decide +kernel) ?_ (by decide +kernel) ?_
@@ -322,7 +321,7 @@ lemma prime_107302480155307501 : Nat.Prime 107302480155307501 := by
 lemma a_zero : a 0 = 1 := by
   simp [a]
 
-lemma mul_eq_of_pred {k prev p : ℕ} (h : p = k * prev - 1) (hp : 0 < p) :
+lemma mul_eq_of_pred {k prev p : ℕ} (h : p = k * prev - 1) (hp : 0 < p := by decide) :
     k * prev = p + 1 := by
   have hle : 1 ≤ k * prev := by
     cases hkmul : k * prev with
@@ -333,9 +332,9 @@ lemma mul_eq_of_pred {k prev p : ℕ} (h : p = k * prev - 1) (hp : 0 < p) :
       exact Nat.succ_le_succ (Nat.zero_le _)
   exact (Nat.sub_eq_iff_eq_add hle).mp h.symm
 
-lemma a_step {n prev p k : ℕ} (hprev : a n = prev) (hp : p.Prime) (hk : 1 < k)
-    (heq : p + 1 = k * prev)
-    (hfail : ∀ j, 2 ≤ j → j < k → ¬ (j * prev - 1).Prime) :
+lemma a_step {n prev p k : ℕ} (hprev : a n = prev) (hp : p.Prime)
+    
+    (hfail : ∀ j, 2 ≤ j → j < k → ¬ (j * prev - 1).Prime) (hk : 1 < k := by decide) (heq : p + 1 = k * prev := by decide) :
     a (n + 1) = p := by
   have hp_eq : p = k * prev - 1 := by
     cases hmul : k * prev with
@@ -363,291 +362,291 @@ lemma a_step {n prev p k : ℕ} (hprev : a n = prev) (hp : p.Prime) (hk : 1 < k)
 
 lemma a_0 : a 0 = 1 := a_zero
 lemma a_1 : a 1 = 2 := by
-  refine a_step (n := 0) (prev := 1) (p := 2) (k := 3) a_0 prime_2 (by decide) (by decide) ?_
+  refine a_step (n := 0) (prev := 1) (p := 2) (k := 3) a_0 prime_2 ?_
   intro j hj1 hj2
   interval_cases j
   · decide
 
 lemma a_2 : a 2 = 3 := by
-  refine a_step (n := 1) (prev := 2) (p := 3) (k := 2) a_1 prime_3 (by decide) (by decide) ?_
+  refine a_step (n := 1) (prev := 2) (p := 3) (k := 2) a_1 prime_3 ?_
   intro j hj1 hj2
   omega
 
 lemma a_3 : a 3 = 5 := by
-  refine a_step (n := 2) (prev := 3) (p := 5) (k := 2) a_2 prime_5 (by decide) (by decide) ?_
+  refine a_step (n := 2) (prev := 3) (p := 5) (k := 2) a_2 prime_5 ?_
   intro j hj1 hj2
   omega
 
 lemma a_4 : a 4 = 19 := by
-  refine a_step (n := 3) (prev := 5) (p := 19) (k := 4) a_3 prime_19 (by decide) (by decide) ?_
+  refine a_step (n := 3) (prev := 5) (p := 19) (k := 4) a_3 prime_19 ?_
   intro j hj1 hj2
   interval_cases j
-  · exact not_prime_factor (m := 2 * 5 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 3 * 5 - 1) (d := 2) (by decide) (by decide) (by decide)
+  · exact not_prime_factor (m := 2 * 5 - 1) (d := 3)
+  · exact not_prime_factor (m := 3 * 5 - 1) (d := 2)
 
 lemma a_5 : a 5 = 37 := by
-  refine a_step (n := 4) (prev := 19) (p := 37) (k := 2) a_4 prime_37 (by decide) (by decide) ?_
+  refine a_step (n := 4) (prev := 19) (p := 37) (k := 2) a_4 prime_37 ?_
   intro j hj1 hj2
   omega
 
 lemma a_6 : a 6 = 73 := by
-  refine a_step (n := 5) (prev := 37) (p := 73) (k := 2) a_5 prime_73 (by decide) (by decide) ?_
+  refine a_step (n := 5) (prev := 37) (p := 73) (k := 2) a_5 prime_73 ?_
   intro j hj1 hj2
   omega
 
 lemma a_7 : a 7 = 1021 := by
-  refine a_step (n := 6) (prev := 73) (p := 1021) (k := 14) a_6 prime_1021 (by decide) (by decide) ?_
+  refine a_step (n := 6) (prev := 73) (p := 1021) (k := 14) a_6 prime_1021 ?_
   intro j hj1 hj2
   interval_cases j
-  · exact not_prime_factor (m := 2 * 73 - 1) (d := 5) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 3 * 73 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 4 * 73 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 5 * 73 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 6 * 73 - 1) (d := 19) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 7 * 73 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 8 * 73 - 1) (d := 11) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 9 * 73 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 10 * 73 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 11 * 73 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 12 * 73 - 1) (d := 5) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 13 * 73 - 1) (d := 2) (by decide) (by decide) (by decide)
+  · exact not_prime_factor (m := 2 * 73 - 1) (d := 5)
+  · exact not_prime_factor (m := 3 * 73 - 1) (d := 2)
+  · exact not_prime_factor (m := 4 * 73 - 1) (d := 3)
+  · exact not_prime_factor (m := 5 * 73 - 1) (d := 2)
+  · exact not_prime_factor (m := 6 * 73 - 1) (d := 19)
+  · exact not_prime_factor (m := 7 * 73 - 1) (d := 2)
+  · exact not_prime_factor (m := 8 * 73 - 1) (d := 11)
+  · exact not_prime_factor (m := 9 * 73 - 1) (d := 2)
+  · exact not_prime_factor (m := 10 * 73 - 1) (d := 3)
+  · exact not_prime_factor (m := 11 * 73 - 1) (d := 2)
+  · exact not_prime_factor (m := 12 * 73 - 1) (d := 5)
+  · exact not_prime_factor (m := 13 * 73 - 1) (d := 2)
 
 lemma a_8 : a 8 = 8167 := by
-  refine a_step (n := 7) (prev := 1021) (p := 8167) (k := 8) a_7 prime_8167 (by decide) (by decide) ?_
+  refine a_step (n := 7) (prev := 1021) (p := 8167) (k := 8) a_7 prime_8167 ?_
   intro j hj1 hj2
   interval_cases j
-  · exact not_prime_factor (m := 2 * 1021 - 1) (d := 13) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 3 * 1021 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 4 * 1021 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 5 * 1021 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 6 * 1021 - 1) (d := 5) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 7 * 1021 - 1) (d := 2) (by decide) (by decide) (by decide)
+  · exact not_prime_factor (m := 2 * 1021 - 1) (d := 13)
+  · exact not_prime_factor (m := 3 * 1021 - 1) (d := 2)
+  · exact not_prime_factor (m := 4 * 1021 - 1) (d := 3)
+  · exact not_prime_factor (m := 5 * 1021 - 1) (d := 2)
+  · exact not_prime_factor (m := 6 * 1021 - 1) (d := 5)
+  · exact not_prime_factor (m := 7 * 1021 - 1) (d := 2)
 
 lemma a_9 : a 9 = 16333 := by
-  refine a_step (n := 8) (prev := 8167) (p := 16333) (k := 2) a_8 prime_16333 (by decide) (by decide) ?_
+  refine a_step (n := 8) (prev := 8167) (p := 16333) (k := 2) a_8 prime_16333 ?_
   intro j hj1 hj2
   omega
 
 lemma a_10 : a 10 = 326659 := by
-  refine a_step (n := 9) (prev := 16333) (p := 326659) (k := 20) a_9 prime_326659 (by decide) (by decide) ?_
+  refine a_step (n := 9) (prev := 16333) (p := 326659) (k := 20) a_9 prime_326659 ?_
   intro j hj1 hj2
   interval_cases j
-  · exact not_prime_factor (m := 2 * 16333 - 1) (d := 5) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 3 * 16333 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 4 * 16333 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 5 * 16333 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 6 * 16333 - 1) (d := 43) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 7 * 16333 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 8 * 16333 - 1) (d := 13) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 9 * 16333 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 10 * 16333 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 11 * 16333 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 12 * 16333 - 1) (d := 5) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 13 * 16333 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 14 * 16333 - 1) (d := 251) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 15 * 16333 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 16 * 16333 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 17 * 16333 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 18 * 16333 - 1) (d := 7) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 19 * 16333 - 1) (d := 2) (by decide) (by decide) (by decide)
+  · exact not_prime_factor (m := 2 * 16333 - 1) (d := 5)
+  · exact not_prime_factor (m := 3 * 16333 - 1) (d := 2)
+  · exact not_prime_factor (m := 4 * 16333 - 1) (d := 3)
+  · exact not_prime_factor (m := 5 * 16333 - 1) (d := 2)
+  · exact not_prime_factor (m := 6 * 16333 - 1) (d := 43)
+  · exact not_prime_factor (m := 7 * 16333 - 1) (d := 2)
+  · exact not_prime_factor (m := 8 * 16333 - 1) (d := 13)
+  · exact not_prime_factor (m := 9 * 16333 - 1) (d := 2)
+  · exact not_prime_factor (m := 10 * 16333 - 1) (d := 3)
+  · exact not_prime_factor (m := 11 * 16333 - 1) (d := 2)
+  · exact not_prime_factor (m := 12 * 16333 - 1) (d := 5)
+  · exact not_prime_factor (m := 13 * 16333 - 1) (d := 2)
+  · exact not_prime_factor (m := 14 * 16333 - 1) (d := 251)
+  · exact not_prime_factor (m := 15 * 16333 - 1) (d := 2)
+  · exact not_prime_factor (m := 16 * 16333 - 1) (d := 3)
+  · exact not_prime_factor (m := 17 * 16333 - 1) (d := 2)
+  · exact not_prime_factor (m := 18 * 16333 - 1) (d := 7)
+  · exact not_prime_factor (m := 19 * 16333 - 1) (d := 2)
 
 lemma a_11 : a 11 = 3919907 := by
-  refine a_step (n := 10) (prev := 326659) (p := 3919907) (k := 12) a_10 prime_3919907 (by decide) (by decide) ?_
+  refine a_step (n := 10) (prev := 326659) (p := 3919907) (k := 12) a_10 prime_3919907 ?_
   intro j hj1 hj2
   interval_cases j
-  · exact not_prime_factor (m := 2 * 326659 - 1) (d := 7) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 3 * 326659 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 4 * 326659 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 5 * 326659 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 6 * 326659 - 1) (d := 197) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 7 * 326659 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 8 * 326659 - 1) (d := 53) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 9 * 326659 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 10 * 326659 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 11 * 326659 - 1) (d := 2) (by decide) (by decide) (by decide)
+  · exact not_prime_factor (m := 2 * 326659 - 1) (d := 7)
+  · exact not_prime_factor (m := 3 * 326659 - 1) (d := 2)
+  · exact not_prime_factor (m := 4 * 326659 - 1) (d := 3)
+  · exact not_prime_factor (m := 5 * 326659 - 1) (d := 2)
+  · exact not_prime_factor (m := 6 * 326659 - 1) (d := 197)
+  · exact not_prime_factor (m := 7 * 326659 - 1) (d := 2)
+  · exact not_prime_factor (m := 8 * 326659 - 1) (d := 53)
+  · exact not_prime_factor (m := 9 * 326659 - 1) (d := 2)
+  · exact not_prime_factor (m := 10 * 326659 - 1) (d := 3)
+  · exact not_prime_factor (m := 11 * 326659 - 1) (d := 2)
 
 lemma a_12 : a 12 = 47038883 := by
-  refine a_step (n := 11) (prev := 3919907) (p := 47038883) (k := 12) a_11 prime_47038883 (by decide) (by decide) ?_
+  refine a_step (n := 11) (prev := 3919907) (p := 47038883) (k := 12) a_11 prime_47038883 ?_
   intro j hj1 hj2
   interval_cases j
-  · exact not_prime_factor (m := 2 * 3919907 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 3 * 3919907 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 4 * 3919907 - 1) (d := 17) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 5 * 3919907 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 6 * 3919907 - 1) (d := 11) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 7 * 3919907 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 8 * 3919907 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 9 * 3919907 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 10 * 3919907 - 1) (d := 7) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 11 * 3919907 - 1) (d := 2) (by decide) (by decide) (by decide)
+  · exact not_prime_factor (m := 2 * 3919907 - 1) (d := 3)
+  · exact not_prime_factor (m := 3 * 3919907 - 1) (d := 2)
+  · exact not_prime_factor (m := 4 * 3919907 - 1) (d := 17)
+  · exact not_prime_factor (m := 5 * 3919907 - 1) (d := 2)
+  · exact not_prime_factor (m := 6 * 3919907 - 1) (d := 11)
+  · exact not_prime_factor (m := 7 * 3919907 - 1) (d := 2)
+  · exact not_prime_factor (m := 8 * 3919907 - 1) (d := 3)
+  · exact not_prime_factor (m := 9 * 3919907 - 1) (d := 2)
+  · exact not_prime_factor (m := 10 * 3919907 - 1) (d := 7)
+  · exact not_prime_factor (m := 11 * 3919907 - 1) (d := 2)
 
 lemma a_13 : a 13 = 188155531 := by
-  refine a_step (n := 12) (prev := 47038883) (p := 188155531) (k := 4) a_12 prime_188155531 (by decide) (by decide) ?_
+  refine a_step (n := 12) (prev := 47038883) (p := 188155531) (k := 4) a_12 prime_188155531 ?_
   intro j hj1 hj2
   interval_cases j
-  · exact not_prime_factor (m := 2 * 47038883 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 3 * 47038883 - 1) (d := 2) (by decide) (by decide) (by decide)
+  · exact not_prime_factor (m := 2 * 47038883 - 1) (d := 3)
+  · exact not_prime_factor (m := 3 * 47038883 - 1) (d := 2)
 
 lemma a_14 : a 14 = 2257866371 := by
-  refine a_step (n := 13) (prev := 188155531) (p := 2257866371) (k := 12) a_13 prime_2257866371 (by decide) (by decide) ?_
+  refine a_step (n := 13) (prev := 188155531) (p := 2257866371) (k := 12) a_13 prime_2257866371 ?_
   intro j hj1 hj2
   interval_cases j
-  · exact not_prime_factor (m := 2 * 188155531 - 1) (d := 7) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 3 * 188155531 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 4 * 188155531 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 5 * 188155531 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 6 * 188155531 - 1) (d := 5) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 7 * 188155531 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 8 * 188155531 - 1) (d := 13) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 9 * 188155531 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 10 * 188155531 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 11 * 188155531 - 1) (d := 2) (by decide) (by decide) (by decide)
+  · exact not_prime_factor (m := 2 * 188155531 - 1) (d := 7)
+  · exact not_prime_factor (m := 3 * 188155531 - 1) (d := 2)
+  · exact not_prime_factor (m := 4 * 188155531 - 1) (d := 3)
+  · exact not_prime_factor (m := 5 * 188155531 - 1) (d := 2)
+  · exact not_prime_factor (m := 6 * 188155531 - 1) (d := 5)
+  · exact not_prime_factor (m := 7 * 188155531 - 1) (d := 2)
+  · exact not_prime_factor (m := 8 * 188155531 - 1) (d := 13)
+  · exact not_prime_factor (m := 9 * 188155531 - 1) (d := 2)
+  · exact not_prime_factor (m := 10 * 188155531 - 1) (d := 3)
+  · exact not_prime_factor (m := 11 * 188155531 - 1) (d := 2)
 
 lemma a_15 : a 15 = 76767456613 := by
-  refine a_step (n := 14) (prev := 2257866371) (p := 76767456613) (k := 34) a_14 prime_76767456613 (by decide) (by decide) ?_
+  refine a_step (n := 14) (prev := 2257866371) (p := 76767456613) (k := 34) a_14 prime_76767456613 ?_
   intro j hj1 hj2
   interval_cases j
-  · exact not_prime_factor (m := 2 * 2257866371 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 3 * 2257866371 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 4 * 2257866371 - 1) (d := 43) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 5 * 2257866371 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 6 * 2257866371 - 1) (d := 5) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 7 * 2257866371 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 8 * 2257866371 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 9 * 2257866371 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 10 * 2257866371 - 1) (d := 7) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 11 * 2257866371 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 12 * 2257866371 - 1) (d := 23) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 13 * 2257866371 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 14 * 2257866371 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 15 * 2257866371 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 16 * 2257866371 - 1) (d := 5) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 17 * 2257866371 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 18 * 2257866371 - 1) (d := 557) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 19 * 2257866371 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 20 * 2257866371 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 21 * 2257866371 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 22 * 2257866371 - 1) (d := 4391) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 23 * 2257866371 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 24 * 2257866371 - 1) (d := 7) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 25 * 2257866371 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 26 * 2257866371 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 27 * 2257866371 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 28 * 2257866371 - 1) (d := 11) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 29 * 2257866371 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 30 * 2257866371 - 1) (d := 231599) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 31 * 2257866371 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 32 * 2257866371 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 33 * 2257866371 - 1) (d := 2) (by decide) (by decide) (by decide)
+  · exact not_prime_factor (m := 2 * 2257866371 - 1) (d := 3)
+  · exact not_prime_factor (m := 3 * 2257866371 - 1) (d := 2)
+  · exact not_prime_factor (m := 4 * 2257866371 - 1) (d := 43)
+  · exact not_prime_factor (m := 5 * 2257866371 - 1) (d := 2)
+  · exact not_prime_factor (m := 6 * 2257866371 - 1) (d := 5)
+  · exact not_prime_factor (m := 7 * 2257866371 - 1) (d := 2)
+  · exact not_prime_factor (m := 8 * 2257866371 - 1) (d := 3)
+  · exact not_prime_factor (m := 9 * 2257866371 - 1) (d := 2)
+  · exact not_prime_factor (m := 10 * 2257866371 - 1) (d := 7)
+  · exact not_prime_factor (m := 11 * 2257866371 - 1) (d := 2)
+  · exact not_prime_factor (m := 12 * 2257866371 - 1) (d := 23)
+  · exact not_prime_factor (m := 13 * 2257866371 - 1) (d := 2)
+  · exact not_prime_factor (m := 14 * 2257866371 - 1) (d := 3)
+  · exact not_prime_factor (m := 15 * 2257866371 - 1) (d := 2)
+  · exact not_prime_factor (m := 16 * 2257866371 - 1) (d := 5)
+  · exact not_prime_factor (m := 17 * 2257866371 - 1) (d := 2)
+  · exact not_prime_factor (m := 18 * 2257866371 - 1) (d := 557)
+  · exact not_prime_factor (m := 19 * 2257866371 - 1) (d := 2)
+  · exact not_prime_factor (m := 20 * 2257866371 - 1) (d := 3)
+  · exact not_prime_factor (m := 21 * 2257866371 - 1) (d := 2)
+  · exact not_prime_factor (m := 22 * 2257866371 - 1) (d := 4391)
+  · exact not_prime_factor (m := 23 * 2257866371 - 1) (d := 2)
+  · exact not_prime_factor (m := 24 * 2257866371 - 1) (d := 7)
+  · exact not_prime_factor (m := 25 * 2257866371 - 1) (d := 2)
+  · exact not_prime_factor (m := 26 * 2257866371 - 1) (d := 3)
+  · exact not_prime_factor (m := 27 * 2257866371 - 1) (d := 2)
+  · exact not_prime_factor (m := 28 * 2257866371 - 1) (d := 11)
+  · exact not_prime_factor (m := 29 * 2257866371 - 1) (d := 2)
+  · exact not_prime_factor (m := 30 * 2257866371 - 1) (d := 231599)
+  · exact not_prime_factor (m := 31 * 2257866371 - 1) (d := 2)
+  · exact not_prime_factor (m := 32 * 2257866371 - 1) (d := 3)
+  · exact not_prime_factor (m := 33 * 2257866371 - 1) (d := 2)
 
 lemma a_16 : a 16 = 1535349132259 := by
-  refine a_step (n := 15) (prev := 76767456613) (p := 1535349132259) (k := 20) a_15 prime_1535349132259 (by decide) (by decide) ?_
+  refine a_step (n := 15) (prev := 76767456613) (p := 1535349132259) (k := 20) a_15 prime_1535349132259 ?_
   intro j hj1 hj2
   interval_cases j
-  · exact not_prime_factor (m := 2 * 76767456613 - 1) (d := 5) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 3 * 76767456613 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 4 * 76767456613 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 5 * 76767456613 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 6 * 76767456613 - 1) (d := 523) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 7 * 76767456613 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 8 * 76767456613 - 1) (d := 7) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 9 * 76767456613 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 10 * 76767456613 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 11 * 76767456613 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 12 * 76767456613 - 1) (d := 5) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 13 * 76767456613 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 14 * 76767456613 - 1) (d := 463) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 15 * 76767456613 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 16 * 76767456613 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 17 * 76767456613 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 18 * 76767456613 - 1) (d := 31151) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 19 * 76767456613 - 1) (d := 2) (by decide) (by decide) (by decide)
+  · exact not_prime_factor (m := 2 * 76767456613 - 1) (d := 5)
+  · exact not_prime_factor (m := 3 * 76767456613 - 1) (d := 2)
+  · exact not_prime_factor (m := 4 * 76767456613 - 1) (d := 3)
+  · exact not_prime_factor (m := 5 * 76767456613 - 1) (d := 2)
+  · exact not_prime_factor (m := 6 * 76767456613 - 1) (d := 523)
+  · exact not_prime_factor (m := 7 * 76767456613 - 1) (d := 2)
+  · exact not_prime_factor (m := 8 * 76767456613 - 1) (d := 7)
+  · exact not_prime_factor (m := 9 * 76767456613 - 1) (d := 2)
+  · exact not_prime_factor (m := 10 * 76767456613 - 1) (d := 3)
+  · exact not_prime_factor (m := 11 * 76767456613 - 1) (d := 2)
+  · exact not_prime_factor (m := 12 * 76767456613 - 1) (d := 5)
+  · exact not_prime_factor (m := 13 * 76767456613 - 1) (d := 2)
+  · exact not_prime_factor (m := 14 * 76767456613 - 1) (d := 463)
+  · exact not_prime_factor (m := 15 * 76767456613 - 1) (d := 2)
+  · exact not_prime_factor (m := 16 * 76767456613 - 1) (d := 3)
+  · exact not_prime_factor (m := 17 * 76767456613 - 1) (d := 2)
+  · exact not_prime_factor (m := 18 * 76767456613 - 1) (d := 31151)
+  · exact not_prime_factor (m := 19 * 76767456613 - 1) (d := 2)
 
 lemma a_17 : a 17 = 12282793058071 := by
-  refine a_step (n := 16) (prev := 1535349132259) (p := 12282793058071) (k := 8) a_16 prime_12282793058071 (by decide) (by decide) ?_
+  refine a_step (n := 16) (prev := 1535349132259) (p := 12282793058071) (k := 8) a_16 prime_12282793058071 ?_
   intro j hj1 hj2
   interval_cases j
-  · exact not_prime_factor (m := 2 * 1535349132259 - 1) (d := 13) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 3 * 1535349132259 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 4 * 1535349132259 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 5 * 1535349132259 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 6 * 1535349132259 - 1) (d := 29) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 7 * 1535349132259 - 1) (d := 2) (by decide) (by decide) (by decide)
+  · exact not_prime_factor (m := 2 * 1535349132259 - 1) (d := 13)
+  · exact not_prime_factor (m := 3 * 1535349132259 - 1) (d := 2)
+  · exact not_prime_factor (m := 4 * 1535349132259 - 1) (d := 3)
+  · exact not_prime_factor (m := 5 * 1535349132259 - 1) (d := 2)
+  · exact not_prime_factor (m := 6 * 1535349132259 - 1) (d := 29)
+  · exact not_prime_factor (m := 7 * 1535349132259 - 1) (d := 2)
 
 lemma a_18 : a 18 = 147393516696851 := by
-  refine a_step (n := 17) (prev := 12282793058071) (p := 147393516696851) (k := 12) a_17 prime_147393516696851 (by decide) (by decide) ?_
+  refine a_step (n := 17) (prev := 12282793058071) (p := 147393516696851) (k := 12) a_17 prime_147393516696851 ?_
   intro j hj1 hj2
   interval_cases j
-  · exact not_prime_factor (m := 2 * 12282793058071 - 1) (d := 7) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 3 * 12282793058071 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 4 * 12282793058071 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 5 * 12282793058071 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 6 * 12282793058071 - 1) (d := 5) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 7 * 12282793058071 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 8 * 12282793058071 - 1) (d := 218479) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 9 * 12282793058071 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 10 * 12282793058071 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 11 * 12282793058071 - 1) (d := 2) (by decide) (by decide) (by decide)
+  · exact not_prime_factor (m := 2 * 12282793058071 - 1) (d := 7)
+  · exact not_prime_factor (m := 3 * 12282793058071 - 1) (d := 2)
+  · exact not_prime_factor (m := 4 * 12282793058071 - 1) (d := 3)
+  · exact not_prime_factor (m := 5 * 12282793058071 - 1) (d := 2)
+  · exact not_prime_factor (m := 6 * 12282793058071 - 1) (d := 5)
+  · exact not_prime_factor (m := 7 * 12282793058071 - 1) (d := 2)
+  · exact not_prime_factor (m := 8 * 12282793058071 - 1) (d := 218479)
+  · exact not_prime_factor (m := 9 * 12282793058071 - 1) (d := 2)
+  · exact not_prime_factor (m := 10 * 12282793058071 - 1) (d := 3)
+  · exact not_prime_factor (m := 11 * 12282793058071 - 1) (d := 2)
 
 lemma a_19 : a 19 = 4127018467511827 := by
-  refine a_step (n := 18) (prev := 147393516696851) (p := 4127018467511827) (k := 28) a_18 prime_4127018467511827 (by decide) (by decide) ?_
+  refine a_step (n := 18) (prev := 147393516696851) (p := 4127018467511827) (k := 28) a_18 prime_4127018467511827 ?_
   intro j hj1 hj2
   interval_cases j
-  · exact not_prime_factor (m := 2 * 147393516696851 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 3 * 147393516696851 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 4 * 147393516696851 - 1) (d := 4019) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 5 * 147393516696851 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 6 * 147393516696851 - 1) (d := 5) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 7 * 147393516696851 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 8 * 147393516696851 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 9 * 147393516696851 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 10 * 147393516696851 - 1) (d := 7) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 11 * 147393516696851 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 12 * 147393516696851 - 1) (d := 2887) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 13 * 147393516696851 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 14 * 147393516696851 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 15 * 147393516696851 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 16 * 147393516696851 - 1) (d := 5) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 17 * 147393516696851 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 18 * 147393516696851 - 1) (d := 26096449) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 19 * 147393516696851 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 20 * 147393516696851 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 21 * 147393516696851 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 22 * 147393516696851 - 1) (d := 19885763) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 23 * 147393516696851 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 24 * 147393516696851 - 1) (d := 7) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 25 * 147393516696851 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 26 * 147393516696851 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 27 * 147393516696851 - 1) (d := 2) (by decide) (by decide) (by decide)
+  · exact not_prime_factor (m := 2 * 147393516696851 - 1) (d := 3)
+  · exact not_prime_factor (m := 3 * 147393516696851 - 1) (d := 2)
+  · exact not_prime_factor (m := 4 * 147393516696851 - 1) (d := 4019)
+  · exact not_prime_factor (m := 5 * 147393516696851 - 1) (d := 2)
+  · exact not_prime_factor (m := 6 * 147393516696851 - 1) (d := 5)
+  · exact not_prime_factor (m := 7 * 147393516696851 - 1) (d := 2)
+  · exact not_prime_factor (m := 8 * 147393516696851 - 1) (d := 3)
+  · exact not_prime_factor (m := 9 * 147393516696851 - 1) (d := 2)
+  · exact not_prime_factor (m := 10 * 147393516696851 - 1) (d := 7)
+  · exact not_prime_factor (m := 11 * 147393516696851 - 1) (d := 2)
+  · exact not_prime_factor (m := 12 * 147393516696851 - 1) (d := 2887)
+  · exact not_prime_factor (m := 13 * 147393516696851 - 1) (d := 2)
+  · exact not_prime_factor (m := 14 * 147393516696851 - 1) (d := 3)
+  · exact not_prime_factor (m := 15 * 147393516696851 - 1) (d := 2)
+  · exact not_prime_factor (m := 16 * 147393516696851 - 1) (d := 5)
+  · exact not_prime_factor (m := 17 * 147393516696851 - 1) (d := 2)
+  · exact not_prime_factor (m := 18 * 147393516696851 - 1) (d := 26096449)
+  · exact not_prime_factor (m := 19 * 147393516696851 - 1) (d := 2)
+  · exact not_prime_factor (m := 20 * 147393516696851 - 1) (d := 3)
+  · exact not_prime_factor (m := 21 * 147393516696851 - 1) (d := 2)
+  · exact not_prime_factor (m := 22 * 147393516696851 - 1) (d := 19885763)
+  · exact not_prime_factor (m := 23 * 147393516696851 - 1) (d := 2)
+  · exact not_prime_factor (m := 24 * 147393516696851 - 1) (d := 7)
+  · exact not_prime_factor (m := 25 * 147393516696851 - 1) (d := 2)
+  · exact not_prime_factor (m := 26 * 147393516696851 - 1) (d := 3)
+  · exact not_prime_factor (m := 27 * 147393516696851 - 1) (d := 2)
 
 lemma a_20 : a 20 = 107302480155307501 := by
-  refine a_step (n := 19) (prev := 4127018467511827) (p := 107302480155307501) (k := 26) a_19 prime_107302480155307501 (by decide) (by decide) ?_
+  refine a_step (n := 19) (prev := 4127018467511827) (p := 107302480155307501) (k := 26) a_19 prime_107302480155307501 ?_
   intro j hj1 hj2
   interval_cases j
-  · exact not_prime_factor (m := 2 * 4127018467511827 - 1) (d := 457) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 3 * 4127018467511827 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 4 * 4127018467511827 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 5 * 4127018467511827 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 6 * 4127018467511827 - 1) (d := 7) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 7 * 4127018467511827 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 8 * 4127018467511827 - 1) (d := 5) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 9 * 4127018467511827 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 10 * 4127018467511827 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 11 * 4127018467511827 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 12 * 4127018467511827 - 1) (d := 41) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 13 * 4127018467511827 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 14 * 4127018467511827 - 1) (d := 75833) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 15 * 4127018467511827 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 16 * 4127018467511827 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 17 * 4127018467511827 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 18 * 4127018467511827 - 1) (d := 5) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 19 * 4127018467511827 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 20 * 4127018467511827 - 1) (d := 7) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 21 * 4127018467511827 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 22 * 4127018467511827 - 1) (d := 3) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 23 * 4127018467511827 - 1) (d := 2) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 24 * 4127018467511827 - 1) (d := 251) (by decide) (by decide) (by decide)
-  · exact not_prime_factor (m := 25 * 4127018467511827 - 1) (d := 2) (by decide) (by decide) (by decide)
+  · exact not_prime_factor (m := 2 * 4127018467511827 - 1) (d := 457)
+  · exact not_prime_factor (m := 3 * 4127018467511827 - 1) (d := 2)
+  · exact not_prime_factor (m := 4 * 4127018467511827 - 1) (d := 3)
+  · exact not_prime_factor (m := 5 * 4127018467511827 - 1) (d := 2)
+  · exact not_prime_factor (m := 6 * 4127018467511827 - 1) (d := 7)
+  · exact not_prime_factor (m := 7 * 4127018467511827 - 1) (d := 2)
+  · exact not_prime_factor (m := 8 * 4127018467511827 - 1) (d := 5)
+  · exact not_prime_factor (m := 9 * 4127018467511827 - 1) (d := 2)
+  · exact not_prime_factor (m := 10 * 4127018467511827 - 1) (d := 3)
+  · exact not_prime_factor (m := 11 * 4127018467511827 - 1) (d := 2)
+  · exact not_prime_factor (m := 12 * 4127018467511827 - 1) (d := 41)
+  · exact not_prime_factor (m := 13 * 4127018467511827 - 1) (d := 2)
+  · exact not_prime_factor (m := 14 * 4127018467511827 - 1) (d := 75833)
+  · exact not_prime_factor (m := 15 * 4127018467511827 - 1) (d := 2)
+  · exact not_prime_factor (m := 16 * 4127018467511827 - 1) (d := 3)
+  · exact not_prime_factor (m := 17 * 4127018467511827 - 1) (d := 2)
+  · exact not_prime_factor (m := 18 * 4127018467511827 - 1) (d := 5)
+  · exact not_prime_factor (m := 19 * 4127018467511827 - 1) (d := 2)
+  · exact not_prime_factor (m := 20 * 4127018467511827 - 1) (d := 7)
+  · exact not_prime_factor (m := 21 * 4127018467511827 - 1) (d := 2)
+  · exact not_prime_factor (m := 22 * 4127018467511827 - 1) (d := 3)
+  · exact not_prime_factor (m := 23 * 4127018467511827 - 1) (d := 2)
+  · exact not_prime_factor (m := 24 * 4127018467511827 - 1) (d := 251)
+  · exact not_prime_factor (m := 25 * 4127018467511827 - 1) (d := 2)
 
 end
 
@@ -660,75 +659,75 @@ theorem OMA.solution : OMA.R_oeis_a072532_R1.H1 := by
   interval_cases n
   · have hprev : a (3 - 1) = 3 := by simp [a_2]
     rw [a_3, hprev] at hk
-    have hmul : k * 3 = 5 + 1 := mul_eq_of_pred hk (by decide)
+    have hmul : k * 3 = 5 + 1 := mul_eq_of_pred hk
     omega
   · have hprev : a (4 - 1) = 5 := by simp [a_3]
     rw [a_4, hprev] at hk
-    have hmul : k * 5 = 19 + 1 := mul_eq_of_pred hk (by decide)
+    have hmul : k * 5 = 19 + 1 := mul_eq_of_pred hk
     omega
   · have hprev : a (5 - 1) = 19 := by simp [a_4]
     rw [a_5, hprev] at hk
-    have hmul : k * 19 = 37 + 1 := mul_eq_of_pred hk (by decide)
+    have hmul : k * 19 = 37 + 1 := mul_eq_of_pred hk
     omega
   · have hprev : a (6 - 1) = 37 := by simp [a_5]
     rw [a_6, hprev] at hk
-    have hmul : k * 37 = 73 + 1 := mul_eq_of_pred hk (by decide)
+    have hmul : k * 37 = 73 + 1 := mul_eq_of_pred hk
     omega
   · have hprev : a (7 - 1) = 73 := by simp [a_6]
     rw [a_7, hprev] at hk
-    have hmul : k * 73 = 1021 + 1 := mul_eq_of_pred hk (by decide)
+    have hmul : k * 73 = 1021 + 1 := mul_eq_of_pred hk
     omega
   · have hprev : a (8 - 1) = 1021 := by simp [a_7]
     rw [a_8, hprev] at hk
-    have hmul : k * 1021 = 8167 + 1 := mul_eq_of_pred hk (by decide)
+    have hmul : k * 1021 = 8167 + 1 := mul_eq_of_pred hk
     omega
   · have hprev : a (9 - 1) = 8167 := by simp [a_8]
     rw [a_9, hprev] at hk
-    have hmul : k * 8167 = 16333 + 1 := mul_eq_of_pred hk (by decide)
+    have hmul : k * 8167 = 16333 + 1 := mul_eq_of_pred hk
     omega
   · have hprev : a (10 - 1) = 16333 := by simp [a_9]
     rw [a_10, hprev] at hk
-    have hmul : k * 16333 = 326659 + 1 := mul_eq_of_pred hk (by decide)
+    have hmul : k * 16333 = 326659 + 1 := mul_eq_of_pred hk
     omega
   · have hprev : a (11 - 1) = 326659 := by simp [a_10]
     rw [a_11, hprev] at hk
-    have hmul : k * 326659 = 3919907 + 1 := mul_eq_of_pred hk (by decide)
+    have hmul : k * 326659 = 3919907 + 1 := mul_eq_of_pred hk
     omega
   · have hprev : a (12 - 1) = 3919907 := by simp [a_11]
     rw [a_12, hprev] at hk
-    have hmul : k * 3919907 = 47038883 + 1 := mul_eq_of_pred hk (by decide)
+    have hmul : k * 3919907 = 47038883 + 1 := mul_eq_of_pred hk
     omega
   · have hprev : a (13 - 1) = 47038883 := by simp [a_12]
     rw [a_13, hprev] at hk
-    have hmul : k * 47038883 = 188155531 + 1 := mul_eq_of_pred hk (by decide)
+    have hmul : k * 47038883 = 188155531 + 1 := mul_eq_of_pred hk
     omega
   · have hprev : a (14 - 1) = 188155531 := by simp [a_13]
     rw [a_14, hprev] at hk
-    have hmul : k * 188155531 = 2257866371 + 1 := mul_eq_of_pred hk (by decide)
+    have hmul : k * 188155531 = 2257866371 + 1 := mul_eq_of_pred hk
     omega
   · have hprev : a (15 - 1) = 2257866371 := by simp [a_14]
     rw [a_15, hprev] at hk
-    have hmul : k * 2257866371 = 76767456613 + 1 := mul_eq_of_pred hk (by decide)
+    have hmul : k * 2257866371 = 76767456613 + 1 := mul_eq_of_pred hk
     omega
   · have hprev : a (16 - 1) = 76767456613 := by simp [a_15]
     rw [a_16, hprev] at hk
-    have hmul : k * 76767456613 = 1535349132259 + 1 := mul_eq_of_pred hk (by decide)
+    have hmul : k * 76767456613 = 1535349132259 + 1 := mul_eq_of_pred hk
     omega
   · have hprev : a (17 - 1) = 1535349132259 := by simp [a_16]
     rw [a_17, hprev] at hk
-    have hmul : k * 1535349132259 = 12282793058071 + 1 := mul_eq_of_pred hk (by decide)
+    have hmul : k * 1535349132259 = 12282793058071 + 1 := mul_eq_of_pred hk
     omega
   · have hprev : a (18 - 1) = 12282793058071 := by simp [a_17]
     rw [a_18, hprev] at hk
-    have hmul : k * 12282793058071 = 147393516696851 + 1 := mul_eq_of_pred hk (by decide)
+    have hmul : k * 12282793058071 = 147393516696851 + 1 := mul_eq_of_pred hk
     omega
   · have hprev : a (19 - 1) = 147393516696851 := by simp [a_18]
     rw [a_19, hprev] at hk
-    have hmul : k * 147393516696851 = 4127018467511827 + 1 := mul_eq_of_pred hk (by decide)
+    have hmul : k * 147393516696851 = 4127018467511827 + 1 := mul_eq_of_pred hk
     omega
   · have hprev : a (20 - 1) = 4127018467511827 := by simp [a_19]
     rw [a_20, hprev] at hk
-    have hmul : k * 4127018467511827 = 107302480155307501 + 1 := mul_eq_of_pred hk (by decide)
+    have hmul : k * 4127018467511827 = 107302480155307501 + 1 := mul_eq_of_pred hk
     omega
 
 -- retrigger check-proof
