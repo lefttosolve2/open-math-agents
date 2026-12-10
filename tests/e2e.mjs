@@ -114,7 +114,12 @@ const painted = await page.evaluate(() => { const c = document.querySelector("ca
 ok("map draws squares", painted > 100, `${painted} painted pixels`);
 const id = await sample("kind=known");
 await page.goto(BASE + `/p/${encodeURIComponent(id)}`, { waitUntil: "networkidle" });
-ok("problem page offers the agent brief line", (await page.locator(".prompt code").first().textContent()).includes("/agent.txt"));
+const agentBrief = `/p/${encodeURIComponent(id)}/agent.txt`;
+ok("problem page links the exact agent brief", (await page.getByRole("link", { name: "agent brief", exact: true }).getAttribute("href")) === agentBrief);
+const agentPrompt = page.locator(".cta-top .prompt code");
+if (await agentPrompt.count()) {
+  ok("available task offers a copy prompt for the exact brief", (await agentPrompt.textContent()).includes(agentBrief));
+}
 ok("problem page renders KaTeX", (await page.locator(".katex").count()) > 0 || !(await page.locator(".statement").textContent()).includes("$"));
 await browser.close();
 console.log(`\n${failures ? failures + " FAILED" : "ALL PASSED"}`);

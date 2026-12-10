@@ -29,7 +29,7 @@ for listener in "$port" "$reviewer_port"; do
 done
 cd "$root"
 shasum -a 256 -c SHA256SUMS >/dev/null
-git rev-parse --verify HEAD >/dev/null
+review_commit=$(git rev-parse --verify HEAD)
 [[ -z $(git status --porcelain --untracked-files=all) ]] || { echo "Use a clean review checkout." >&2; exit 2; }
 
 run=$(mktemp -d /private/tmp/lts-team-review.XXXXXXXX)
@@ -72,7 +72,7 @@ trap stop EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 env -u LTS_HISTORICAL_COVERAGE_FILE -u LTS_HISTORICAL_COVERAGE_SHA256 \
-  LTS_NATIVE_PYTHON="$python" LTS_ENABLE_CONTRIBUTION_POINTS=1 LTS_RETAIN_FINAL_ACTIVATION=1 \
+  LTS_ACTIVATION_SOURCE_COMMIT="$review_commit" LTS_NATIVE_PYTHON="$python" LTS_ENABLE_CONTRIBUTION_POINTS=1 LTS_RETAIN_FINAL_ACTIVATION=1 \
   LTS_PUBLIC_RECONSTRUCTION_DB="$db" LTS_PUBLIC_RECONSTRUCTION_SHA256="$db_pin" \
   bash "$root/native-site/stage-macos.sh" "$deps/upstream" "$deps/locked/node_modules" "$node" "$port" - "$pg_bin" --exercise-integrated-launch \
   > "$run/native-stage.log" 2>&1 &

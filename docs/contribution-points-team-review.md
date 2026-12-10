@@ -2,6 +2,7 @@
 
 The native site on this development branch contains the independently reviewed Contribution Points proposal. The feature flag defaults to disabled. The preview branch uses its own password gate, catalogue and read-only evidence bindings.
 
+- [Five-lane census and history review](../contribution-points/team-review/five-lane/README.md)
 - [Reviewer entry point, category guide and local reproduction](../contribution-points/START-HERE.md)
 - [Complete reviewed scoring, accounting and evidence source](../contribution-points/)
 - [Pinned public history and receipt extension](../contribution-points/team-history/)

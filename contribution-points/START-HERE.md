@@ -6,14 +6,17 @@ Contribution Points would recognize verified work across 52 contribution categor
 
 Use macOS, Git, Python 3.11 or newer, Node 22.18.0 or a compatible Node ≥22, and a complete PostgreSQL 16.16 installation. For PostgreSQL, the [Postgres.app 16.16 release](https://github.com/PostgresApp/PostgresApp/releases/tag/v2.9.7) provides the version-specific `Postgres-2.9.7-16.dmg` asset with SHA-256 `cdd4023c68cd0a21b8de6ac7c6e325097182a44e60ab037531ba5ac713274661`. Check that `python3 --version` selects the newer Python before launching. The first run downloads pinned public native source, npm dependencies and WebKit and uses several GiB of scratch space.
 
+In the updated upstream-shaped review checkout, run from its `contribution-points` directory. The launcher binds the fresh fictional exercise to the current clean Git commit.
+
 ```bash
-git clone --depth 1 --branch review/contribution-points-team-20261210 https://github.com/AlfredMelson/open-math-agents.git contribution-points-review
-cd contribution-points-review
+cd contribution-points
 shasum -a 256 -c SHA256SUMS
 bash team-review/start-macos.sh /Applications/Postgres.app/Contents/Versions/16/bin
 ```
 
 Open [the local review website](http://127.0.0.1:19467/) as `reviewer` using the fresh password file printed by the launcher. Allow several minutes for the native build, PostgreSQL fixture and browser qualification. Keep the terminal open. Ctrl+C stops the preview. Alternate loopback ports can be set with `LTS_TEAM_NATIVE_PORT` and `LTS_TEAM_REVIEW_PORT`. The feature defaults to disabled in the standalone stage. This review launcher enables it locally.
+
+The [five-lane increment](team-review/five-lane/README.md) includes the detached census and the follow-on history review.
 
 ## Review the proposal and walkthrough
 
