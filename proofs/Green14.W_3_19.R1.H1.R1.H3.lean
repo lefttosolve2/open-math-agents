@@ -1,6 +1,9 @@
 import OMAReductions.R_Green14_W_3_19_R1_H1_R1
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
--- Credit: @dasante78
 
 /-! A reflection-symmetric SAT certificate, based on the van der Waerden value computed
 by Ahmed, Kullmann and Snevily (Discrete Applied Mathematics 174, 2014).
@@ -96,8 +99,6 @@ private theorem block_sound {R : Nat → Prop} {x} (h : ¬ R x) : Blue R (block 
   intro i hi
   simp [block,Nat.testBit_two_pow] at hi
   subst i; exact h
--- The shifted masks adapt the red-site geometry in @anmolspace's PR 5642 and
--- @sprajs's adjacent-window certificate. The symmetry reduction, 19-term rows
 -- and checkpoint search in this proof are for the 349-point problem.
 private def tag (p : Nat) :=
   (1 <<< (1024-p)) ||| (1 <<< (2048+2*p)) |||
@@ -202,7 +203,6 @@ private def kids (r : Nat) : Nat → Nat → Nat → List St
 private def children (r a d b : Nat) :=
   let w := maskRow a d
   kids r 19 (w ^^^ (w &&& b)) b
-set_option maxHeartbeats 1000000 in
 private theorem child_ok {R} (hs : Sym R) (hf : Free R) (hh : Hit R)
     {r b a d} (hr : Tagged R r) (hb : Blue R b) (hd : 0 < d) (bound : a+18*d ≤ 348) :
     ∃ s ∈ children r a d b, okay R s := by
@@ -1426,689 +1426,233 @@ private def book2 : Book := ⟨#[
 0x4260de0c7,
 0x140e041484a9600c70149028a20a28624260de0c7],2,24158⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_131 : closed book1 131 := terminal (by decide)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_130 : closed book1 130 := previous c1_131 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_129 : closed book1 129 := previous c1_130 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_128 : closed book1 128 := previous c1_129 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_127 : closed book1 127 := previous c1_128 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_126 : closed book1 126 := previous c1_127 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_125 : closed book1 125 := previous c1_126 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_124 : closed book1 124 := previous c1_125 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_123 : closed book1 123 := previous c1_124 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_122 : closed book1 122 := previous c1_123 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_121 : closed book1 121 := previous c1_122 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_120 : closed book1 120 := previous c1_121 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_119 : closed book1 119 := previous c1_120 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_118 : closed book1 118 := previous c1_119 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_117 : closed book1 117 := previous c1_118 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_116 : closed book1 116 := previous c1_117 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_115 : closed book1 115 := previous c1_116 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_114 : closed book1 114 := previous c1_115 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_113 : closed book1 113 := previous c1_114 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_112 : closed book1 112 := previous c1_113 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_111 : closed book1 111 := previous c1_112 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_110 : closed book1 110 := previous c1_111 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_109 : closed book1 109 := previous c1_110 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_108 : closed book1 108 := previous c1_109 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_107 : closed book1 107 := previous c1_108 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_106 : closed book1 106 := previous c1_107 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_105 : closed book1 105 := previous c1_106 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_104 : closed book1 104 := previous c1_105 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_103 : closed book1 103 := previous c1_104 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_102 : closed book1 102 := previous c1_103 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_101 : closed book1 101 := previous c1_102 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_100 : closed book1 100 := previous c1_101 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_99 : closed book1 99 := previous c1_100 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_98 : closed book1 98 := previous c1_99 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_97 : closed book1 97 := previous c1_98 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_96 : closed book1 96 := previous c1_97 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_95 : closed book1 95 := previous c1_96 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_94 : closed book1 94 := previous c1_95 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_93 : closed book1 93 := previous c1_94 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_92 : closed book1 92 := previous c1_93 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_91 : closed book1 91 := previous c1_92 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_90 : closed book1 90 := previous c1_91 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_89 : closed book1 89 := previous c1_90 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_88 : closed book1 88 := previous c1_89 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_87 : closed book1 87 := previous c1_88 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_86 : closed book1 86 := previous c1_87 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_85 : closed book1 85 := previous c1_86 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_84 : closed book1 84 := previous c1_85 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_83 : closed book1 83 := previous c1_84 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_82 : closed book1 82 := previous c1_83 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_81 : closed book1 81 := previous c1_82 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_80 : closed book1 80 := previous c1_81 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_79 : closed book1 79 := previous c1_80 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_78 : closed book1 78 := previous c1_79 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_77 : closed book1 77 := previous c1_78 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_76 : closed book1 76 := previous c1_77 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_75 : closed book1 75 := previous c1_76 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_74 : closed book1 74 := previous c1_75 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_73 : closed book1 73 := previous c1_74 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_72 : closed book1 72 := previous c1_73 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_71 : closed book1 71 := previous c1_72 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_70 : closed book1 70 := previous c1_71 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_69 : closed book1 69 := previous c1_70 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_68 : closed book1 68 := previous c1_69 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_67 : closed book1 67 := previous c1_68 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_66 : closed book1 66 := previous c1_67 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_65 : closed book1 65 := previous c1_66 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_64 : closed book1 64 := previous c1_65 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_63 : closed book1 63 := previous c1_64 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_62 : closed book1 62 := previous c1_63 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_61 : closed book1 61 := previous c1_62 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_60 : closed book1 60 := previous c1_61 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_59 : closed book1 59 := previous c1_60 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_58 : closed book1 58 := previous c1_59 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_57 : closed book1 57 := previous c1_58 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_56 : closed book1 56 := previous c1_57 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_55 : closed book1 55 := previous c1_56 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_54 : closed book1 54 := previous c1_55 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_53 : closed book1 53 := previous c1_54 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_52 : closed book1 52 := previous c1_53 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_51 : closed book1 51 := previous c1_52 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_50 : closed book1 50 := previous c1_51 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_49 : closed book1 49 := previous c1_50 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_48 : closed book1 48 := previous c1_49 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_47 : closed book1 47 := previous c1_48 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_46 : closed book1 46 := previous c1_47 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_45 : closed book1 45 := previous c1_46 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_44 : closed book1 44 := previous c1_45 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_43 : closed book1 43 := previous c1_44 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_42 : closed book1 42 := previous c1_43 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_41 : closed book1 41 := previous c1_42 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_40 : closed book1 40 := previous c1_41 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_39 : closed book1 39 := previous c1_40 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_38 : closed book1 38 := previous c1_39 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_37 : closed book1 37 := previous c1_38 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_36 : closed book1 36 := previous c1_37 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_35 : closed book1 35 := previous c1_36 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_34 : closed book1 34 := previous c1_35 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_33 : closed book1 33 := previous c1_34 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_32 : closed book1 32 := previous c1_33 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_31 : closed book1 31 := previous c1_32 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_30 : closed book1 30 := previous c1_31 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_29 : closed book1 29 := previous c1_30 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_28 : closed book1 28 := previous c1_29 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_27 : closed book1 27 := previous c1_28 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_26 : closed book1 26 := previous c1_27 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_25 : closed book1 25 := previous c1_26 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_24 : closed book1 24 := previous c1_25 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_23 : closed book1 23 := previous c1_24 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_22 : closed book1 22 := previous c1_23 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_21 : closed book1 21 := previous c1_22 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_20 : closed book1 20 := previous c1_21 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_19 : closed book1 19 := previous c1_20 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_18 : closed book1 18 := previous c1_19 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_17 : closed book1 17 := previous c1_18 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_16 : closed book1 16 := previous c1_17 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_15 : closed book1 15 := previous c1_16 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_14 : closed book1 14 := previous c1_15 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_13 : closed book1 13 := previous c1_14 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_12 : closed book1 12 := previous c1_13 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_11 : closed book1 11 := previous c1_12 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_10 : closed book1 10 := previous c1_11 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_9 : closed book1 9 := previous c1_10 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_8 : closed book1 8 := previous c1_9 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_7 : closed book1 7 := previous c1_8 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_6 : closed book1 6 := previous c1_7 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_5 : closed book1 5 := previous c1_6 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_4 : closed book1 4 := previous c1_5 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_3 : closed book1 3 := previous c1_4 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_2 : closed book1 2 := previous c1_3 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_1 : closed book1 1 := previous c1_2 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c1_0 : closed book1 0 := previous c1_1 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_95 : closed book2 95 := terminal (by decide)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_94 : closed book2 94 := previous c2_95 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_93 : closed book2 93 := previous c2_94 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_92 : closed book2 92 := previous c2_93 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_91 : closed book2 91 := previous c2_92 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_90 : closed book2 90 := previous c2_91 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_89 : closed book2 89 := previous c2_90 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_88 : closed book2 88 := previous c2_89 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_87 : closed book2 87 := previous c2_88 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_86 : closed book2 86 := previous c2_87 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_85 : closed book2 85 := previous c2_86 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_84 : closed book2 84 := previous c2_85 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_83 : closed book2 83 := previous c2_84 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_82 : closed book2 82 := previous c2_83 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_81 : closed book2 81 := previous c2_82 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_80 : closed book2 80 := previous c2_81 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_79 : closed book2 79 := previous c2_80 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_78 : closed book2 78 := previous c2_79 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_77 : closed book2 77 := previous c2_78 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_76 : closed book2 76 := previous c2_77 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_75 : closed book2 75 := previous c2_76 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_74 : closed book2 74 := previous c2_75 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_73 : closed book2 73 := previous c2_74 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_72 : closed book2 72 := previous c2_73 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_71 : closed book2 71 := previous c2_72 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_70 : closed book2 70 := previous c2_71 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_69 : closed book2 69 := previous c2_70 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_68 : closed book2 68 := previous c2_69 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_67 : closed book2 67 := previous c2_68 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_66 : closed book2 66 := previous c2_67 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_65 : closed book2 65 := previous c2_66 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_64 : closed book2 64 := previous c2_65 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_63 : closed book2 63 := previous c2_64 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_62 : closed book2 62 := previous c2_63 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_61 : closed book2 61 := previous c2_62 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_60 : closed book2 60 := previous c2_61 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_59 : closed book2 59 := previous c2_60 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_58 : closed book2 58 := previous c2_59 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_57 : closed book2 57 := previous c2_58 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_56 : closed book2 56 := previous c2_57 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_55 : closed book2 55 := previous c2_56 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_54 : closed book2 54 := previous c2_55 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_53 : closed book2 53 := previous c2_54 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_52 : closed book2 52 := previous c2_53 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_51 : closed book2 51 := previous c2_52 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_50 : closed book2 50 := previous c2_51 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_49 : closed book2 49 := previous c2_50 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_48 : closed book2 48 := previous c2_49 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_47 : closed book2 47 := previous c2_48 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_46 : closed book2 46 := previous c2_47 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_45 : closed book2 45 := previous c2_46 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_44 : closed book2 44 := previous c2_45 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_43 : closed book2 43 := previous c2_44 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_42 : closed book2 42 := previous c2_43 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_41 : closed book2 41 := previous c2_42 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_40 : closed book2 40 := previous c2_41 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_39 : closed book2 39 := previous c2_40 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_38 : closed book2 38 := previous c2_39 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_37 : closed book2 37 := previous c2_38 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_36 : closed book2 36 := previous c2_37 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_35 : closed book2 35 := previous c2_36 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_34 : closed book2 34 := previous c2_35 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_33 : closed book2 33 := previous c2_34 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_32 : closed book2 32 := previous c2_33 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_31 : closed book2 31 := previous c2_32 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_30 : closed book2 30 := previous c2_31 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_29 : closed book2 29 := previous c2_30 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_28 : closed book2 28 := previous c2_29 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_27 : closed book2 27 := previous c2_28 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_26 : closed book2 26 := previous c2_27 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_25 : closed book2 25 := previous c2_26 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_24 : closed book2 24 := previous c2_25 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_23 : closed book2 23 := previous c2_24 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_22 : closed book2 22 := previous c2_23 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_21 : closed book2 21 := previous c2_22 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_20 : closed book2 20 := previous c2_21 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_19 : closed book2 19 := previous c2_20 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_18 : closed book2 18 := previous c2_19 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_17 : closed book2 17 := previous c2_18 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_16 : closed book2 16 := previous c2_17 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_15 : closed book2 15 := previous c2_16 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_14 : closed book2 14 := previous c2_15 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_13 : closed book2 13 := previous c2_14 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_12 : closed book2 12 := previous c2_13 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_11 : closed book2 11 := previous c2_12 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_10 : closed book2 10 := previous c2_11 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_9 : closed book2 9 := previous c2_10 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_8 : closed book2 8 := previous c2_9 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_7 : closed book2 7 := previous c2_8 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_6 : closed book2 6 := previous c2_7 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_5 : closed book2 5 := previous c2_6 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_4 : closed book2 4 := previous c2_5 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_3 : closed book2 3 := previous c2_4 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_2 : closed book2 2 := previous c2_3 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_1 : closed book2 1 := previous c2_2 (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem c2_0 : closed book2 0 := previous c2_1 (by decide +kernel)
 private theorem incompatible {R : Nat → Prop} (hs : Sym R) (hf : Free R) (hh : Hit R)
     {k : Book} (hk : closed k 0) (j : Nat)

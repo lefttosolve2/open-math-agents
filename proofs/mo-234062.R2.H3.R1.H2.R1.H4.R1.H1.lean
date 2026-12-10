@@ -1,4 +1,6 @@
 import OMAReductions.R_mo_234062_R2_H3_R1_H2_R1_H4_R1
+set_option maxRecDepth 100000 in
+section
 
 /-! # mo-234062.R2.H3.R1.H2.R1.H4.R1.H1 — the Huber lemma on a ∈ [889 / 1000, 64 / 63], HAT form b = 1/a ∈ [63/64, 9/8], every m ≥ 30, level z ∈ (0, g(0)], ξ ≥ 157/50
 Quadrature route (wDG runs 12-14) on the hat profile ĝ = a·g = (1 − t²)(1 + 1/(2m(1 + b²t²)))/(√(1+b²) + √(1+b²t²)) (data: wDB run 15;
@@ -25,81 +27,8 @@ namespace WDG234LC
 noncomputable def gprof (m : ℕ) (a t : ℝ) : ℝ :=
   (Real.sqrt (1 + a ^ 2) - Real.sqrt (a ^ 2 + t ^ 2)) * (1 + a ^ 2 / (2 * (m : ℝ) * (a ^ 2 + t ^ 2)))
 
-/-- `F(t) = (1 − (m/(m+1)) t) g(t)²` -/
-noncomputable def Fprof (m : ℕ) (a t : ℝ) : ℝ :=
-  (1 - (m : ℝ) / ((m : ℝ) + 1) * t) * gprof m a t ^ 2
-
-/-- cosine form of Lemma C at one `(m, a, ξ)` -/
-def LemmaCcos (m : ℕ) (a ξ : ℝ) : Prop :=
-  0 ≤ ∫ t in (0 : ℝ)..1, Fprof m a t * Real.cos (ξ * t)
-
-/-- LEMMA C (τ → 0), outer regime `a·m ≥ L0(m)`, every real `ξ` -/
-def LemmaC : Prop :=
-  ∀ m : ℕ, 30 ≤ m → ∀ a : ℝ, 0 < a → 208 ≤ 2025 * a ^ 4 * (m : ℝ) ^ 3 → ∀ ξ : ℝ, LemmaCcos m a ξ
-
-/-- END 1 piece: `0 ≤ ξ ≤ 157/50` (`< π`), every `a > 0` -/
-def LemmaC_end1 : Prop :=
-  ∀ m : ℕ, 30 ≤ m → ∀ a : ℝ, 0 < a → ∀ ξ : ℝ, 0 ≤ ξ → ξ ≤ 157 / 50 → LemmaCcos m a ξ
-
-/-- small-`a` piece (wDH R1d/R1e + corner): `0 < a ≤ 1/2`, outer regime, `ξ ≥ 157/50` -/
-def LemmaC_small : Prop :=
-  ∀ m : ℕ, 30 ≤ m → ∀ a : ℝ, 0 < a → a ≤ 1 / 2 → 208 ≤ 2025 * a ^ 4 * (m : ℝ) ^ 3 →
-    ∀ ξ : ℝ, 157 / 50 ≤ ξ → LemmaCcos m a ξ
-
-/-- WINDOW piece (wDG run 8, Route A-2D certificate): `1/2 ≤ a ≤ 10`, `ξ ≥ 157/50` -/
-def LemmaC_window : Prop :=
-  ∀ m : ℕ, 30 ≤ m → ∀ a : ℝ, 1 / 2 ≤ a → a ≤ 10 → ∀ ξ : ℝ, 157 / 50 ≤ ξ → LemmaCcos m a ξ
-
-/-- large-`a` piece (by hand, dossier wDG N27): `a ≥ 10`, `ξ ≥ 157/50` -/
-def LemmaC_large : Prop :=
-  ∀ m : ℕ, 30 ≤ m → ∀ a : ℝ, 10 ≤ a → ∀ ξ : ℝ, 157 / 50 ≤ ξ → LemmaCcos m a ξ
-
-/-- evenness in `ξ` -/
-theorem lemmaCcos_neg (m : ℕ) (a ξ : ℝ) : LemmaCcos m a (-ξ) ↔ LemmaCcos m a ξ := by
-  unfold LemmaCcos
-  have h : (fun t => Fprof m a t * Real.cos (-ξ * t)) = (fun t => Fprof m a t * Real.cos (ξ * t)) := by
-    funext t; rw [neg_mul, Real.cos_neg]
-  rw [h]
-
-/-- GLUE: the four pieces give Lemma C -/
-theorem lemmaC_of_split (h1 : LemmaC_end1) (h2 : LemmaC_small) (h3 : LemmaC_window)
-    (h4 : LemmaC_large) : LemmaC := by
-  intro m hm a ha hL ξ
-  have key : ∀ x : ℝ, 0 ≤ x → LemmaCcos m a x := by
-    intro x hx
-    rcases le_or_gt x (157 / 50) with hx1 | hx1
-    · exact h1 m hm a ha x hx hx1
-    · rcases le_or_gt a (1 / 2) with ha1 | ha1
-      · exact h2 m hm a ha ha1 hL x hx1.le
-      · rcases le_or_gt a 10 with ha2 | ha2
-        · exact h3 m hm a ha1.le ha2 x hx1.le
-        · exact h4 m hm a ha2.le x hx1.le
-  rcases le_or_gt 0 ξ with hξ | hξ
-  · exact key ξ hξ
-  · have := key (-ξ) (by linarith)
-    exact (lemmaCcos_neg m a ξ).mp this
-
 /-! ## END 1, proved: `0 ≤ ξ ≤ 157/50 (< π)` (universal END 1, wDH5.24): `F ≥ 0` decreasing on `[0,1]` ⇒
 `∫₀¹ F cos ξt ≥ ∫₀¹ F cos πt = ∫₀^{1/2} (F t − F (1−t)) cos πt ≥ 0`. -/
-
-lemma gprof_anti {m : ℕ} (hm : 0 < m) {a : ℝ} (ha : 0 < a) {s u : ℝ} (hs : 0 ≤ s) (hsu : s ≤ u) (hu : u ≤ 1) :
-    0 ≤ gprof m a u ∧ gprof m a u ≤ gprof m a s := by
-  unfold gprof
-  have hmR : (0:ℝ) < m := by exact_mod_cast hm
-  have hsq : s ^ 2 ≤ u ^ 2 := by nlinarith
-  have hu2 : u ^ 2 ≤ 1 := by nlinarith
-  have hU1 : Real.sqrt (a ^ 2 + s ^ 2) ≤ Real.sqrt (a ^ 2 + u ^ 2) := Real.sqrt_le_sqrt (by linarith)
-  have hU2 : Real.sqrt (a ^ 2 + u ^ 2) ≤ Real.sqrt (1 + a ^ 2) := Real.sqrt_le_sqrt (by linarith)
-  have hUu : 0 ≤ Real.sqrt (1 + a ^ 2) - Real.sqrt (a ^ 2 + u ^ 2) := by linarith
-  have hUle : Real.sqrt (1 + a ^ 2) - Real.sqrt (a ^ 2 + u ^ 2) ≤ Real.sqrt (1 + a ^ 2) - Real.sqrt (a ^ 2 + s ^ 2) := by
-    linarith
-  have hs0 : 0 < a ^ 2 + s ^ 2 := by positivity
-  have hVle : a ^ 2 / (2 * (m:ℝ) * (a ^ 2 + u ^ 2)) ≤ a ^ 2 / (2 * (m:ℝ) * (a ^ 2 + s ^ 2)) := by
-    apply div_le_div_of_nonneg_left (by positivity) (by positivity)
-    nlinarith
-  have hVu : 0 ≤ 1 + a ^ 2 / (2 * (m:ℝ) * (a ^ 2 + u ^ 2)) := by positivity
-  refine ⟨mul_nonneg hUu hVu, ?_⟩
-  apply mul_le_mul hUle (by linarith) hVu (by linarith)
 
 end WDG234LC
 
@@ -146,41 +75,8 @@ def Iz.half : Iz := ⟨D / 2, D / 2⟩
 /-- upper bound of `|x|` -/
 def Iz.absUp (I : Iz) : ℤ := max I.hi (-I.lo)
 
-/-- interval enclosure of `F''` (straight-line program; mirrors `F2s`) -/
-def F2iv (T A E B : Iz) : Option Iz := do
-  let one := Iz.c 1
-  let a2 := A.mul A
-  let t2 := T.mul T
-  let R ← (a2.add t2).sqrt
-  let c ← (one.add a2).sqrt
-  let icR ← (c.add R).inv
-  let n := (one.sub t2).mul icR
-  let iR ← R.inv
-  let iR2 := iR.mul iR
-  let iR4 := iR2.mul iR2
-  let n1 := (T.mul iR).neg
-  let n2 := ((a2.mul iR2).mul iR).neg
-  let ea := E.mul a2
-  let q := one.add ((ea.mul iR2).mul Iz.half)
-  let q1 := ((ea.mul T).mul iR4).neg
-  let q2 := ((ea.mul iR4).neg).add ((((Iz.c 4).mul ea).mul t2).mul (iR4.mul iR2))
-  let g := n.mul q
-  let g1 := (n1.mul q).add (n.mul q1)
-  let g2 := ((n2.mul q).add ((Iz.c 2).mul (n1.mul q1))).add (n.mul q2)
-  let bt := one.sub (B.mul T)
-  pure ((bt.mul (((Iz.c 2).mul (g1.mul g1)).add ((Iz.c 2).mul (g.mul g2)))).sub
-    ((Iz.c 4).mul (B.mul (g.mul g1))))
-
 /-- the `t`-piece `[i/N, (i+1)/N]` (`N` divides `D`) -/
 def tpiece (N i : ℕ) : Iz := ⟨(i : ℤ) * (D / N), ((i : ℤ) + 1) * (D / N)⟩
-
-/-- `lo_i ≤ (F''-enclosure on piece i).lo` for every piece -/
-def losOK (N : ℕ) (A E B : Iz) : ℕ → List ℤ → Bool
-  | i, [] => i == N
-  | i, l :: ls =>
-    (match F2iv (tpiece N i) A E B with
-     | some J => decide (l ≤ J.lo)
-     | none => false) && losOK N A E B (i + 1) ls
 
 /-- rotation `(C + iS)(c + is)` -/
 def rot (C S c s : Iz) : Iz × Iz := ((C.mul c).sub (S.mul s), (S.mul c).add (C.mul s))
@@ -200,13 +96,6 @@ def diffs : List ℤ → List ℤ
 /-- exact integer × interval (scale `D · D`) -/
 def smul (k : ℤ) (I : Iz) : Iz := if 0 ≤ k then ⟨k * I.lo, k * I.hi⟩ else ⟨k * I.hi, k * I.lo⟩
 
-/-- `(Σ d_j S_j, Σ j d_j C_j)` over `j = i, i+1, …` (exact, scale `D²`) -/
-def accT : ℕ → List ℤ → List (Iz × Iz) → Iz × Iz
-  | _, [], _ => (Iz.pt 0, Iz.pt 0)
-  | _, _ :: _, [] => (Iz.pt 0, Iz.pt 0)
-  | j, d :: ds, cs :: rs => match accT (j + 1) ds rs with
-    | (T1, T2) => ((smul d cs.2).add T1, (smul ((j : ℤ) * d) cs.1).add T2)
-
 /-- sum and `Σ |l_i| ((i+1)³ − i³)` -/
 def sumL : List ℤ → ℤ
   | [] => 0
@@ -218,13 +107,6 @@ def s3L : ℕ → List ℤ → ℤ
   | _, [] => 0
   | i, l :: ls => |l| * (((i : ℤ) + 1) ^ 3 - (i : ℤ) ^ 3) + s3L (i + 1) ls
 
-/-- the check at the centre `x = k/4` (ξ-cell `[x − 1/4, x + 1/4]`) for one `a`-cell with lower bounds `los`, given the trig row:
-`J(x) − |J'(x)|/4 − L/32 > 0` multiplied by `96 N³ k² D²` -/
-def centreOK (N : ℕ) (los : List ℤ) (k : ℤ) (row : List (Iz × Iz)) : Bool :=
-  match accT 1 (diffs los) row with
-  | (T1, T2) => decide (0 < 96 * (N : ℤ) ^ 2 * k ^ 2 * D * sumL los - 384 * (N : ℤ) ^ 3 * k * T1.hi
-      - 96 * (N : ℤ) ^ 2 * k * T2.absUp - 384 * (N : ℤ) ^ 3 * T1.absUp - k ^ 2 * D * s3L 0 los)
-
 /-- a cell: `a`-box, lower bounds, number of centres -/
 structure Cell where
   A : Iz
@@ -235,30 +117,11 @@ structure Cell where
 def Ebox : Iz := ⟨0, 614891469123651721⟩
 def Bbox : Iz := ⟨17851687813267308015, 18446744073709551616⟩
 
-/-- per-cell checks: lower bounds, positivity of `A`, tail `A·(3 + G/2) ≥ V` -/
-def cellPre (N : ℕ) (cl : Cell) : Bool :=
-  losOK N cl.A Ebox Bbox 0 cl.los && decide (0 < sumL cl.los) &&
-  decide (2 * (N : ℤ) * absL (diffs cl.los) ≤ sumL cl.los * (6 + (cl.G : ℤ)))
-
-/-- centres `g, g+1, …` (`k` of them); `(c, s) ∋ (cos, sin)((13 + 2g)θ₀)`, `(zc, zs) ∋ (cos, sin)(2θ₀)`, `θ₀ = 1/(4N)` -/
-def centres (N : ℕ) (cells : List Cell) (zc zs : Iz) : ℕ → ℕ → Iz → Iz → Bool
-  | 0, _, _, _ => true
-  | k + 1, g, c, s =>
-    (cells.all fun cl => decide (cl.G ≤ g) || centreOK N cl.los (13 + 2 * (g : ℤ)) (rowAux c s N (Iz.c 1) (Iz.pt 0))) &&
-    (match rot c s zc zs with
-     | (c', s') => centres N cells zc zs k (g + 1) c' s')
-
 /-- `(cos, sin)(k θ)` from `(cos, sin) θ` -/
 def zpow (c s : Iz) : ℕ → Iz × Iz
   | 0 => (Iz.c 1, Iz.pt 0)
   | k + 1 => match zpow c s k with
     | (C, S) => rot C S c s
-
-/-- the whole check of a group of `a`-cells; `(z0c, z0s) ∋ (cos, sin)(1/(4N))`, `GM` = max centres -/
-def groupOK (N GM : ℕ) (z0c z0s : Iz) (cells : List Cell) : Bool :=
-  (cells.all fun cl => cellPre N cl) &&
-  (match rot z0c z0s z0c z0s, zpow z0c z0s 13 with
-   | (zc, zs), (c, s) => centres N cells zc zs GM 0 c s)
 
 /-! ## Soundness of the fixed-point interval arithmetic -/
 
@@ -457,188 +320,11 @@ lemma mem_sqrt {x : ℝ} {I J : Iz} (hx : I.mem x) (h : I.sqrt = some J) : J.mem
 
 /-! ## The profile, its closed-form derivatives, and the IBP identity -/
 
-noncomputable def Rr (a t : ℝ) : ℝ := Real.sqrt (a * a + t * t)
-noncomputable def cc (a : ℝ) : ℝ := Real.sqrt (1 + a * a)
-noncomputable def iR (a t : ℝ) : ℝ := (Rr a t)⁻¹
-
-lemma Rr_pos {a : ℝ} (ha : 0 < a) (t : ℝ) : 0 < Rr a t :=
-  Real.sqrt_pos.2 (by nlinarith [mul_pos ha ha, mul_self_nonneg t])
-lemma Rr_sq (a t : ℝ) : Rr a t * Rr a t = a * a + t * t :=
-  Real.mul_self_sqrt (add_nonneg (mul_self_nonneg a) (mul_self_nonneg t))
-lemma iR_mul {a : ℝ} (ha : 0 < a) (t : ℝ) : Rr a t * iR a t = 1 := mul_inv_cancel₀ (Rr_pos ha t).ne'
-
-noncomputable def nnf (a t : ℝ) : ℝ := cc a - Rr a t
-noncomputable def n1f (a t : ℝ) : ℝ := -(t * iR a t)
-noncomputable def n2f (a t : ℝ) : ℝ := -((a * a * (iR a t * iR a t)) * iR a t)
-noncomputable def qf (a e t : ℝ) : ℝ := 1 + (e * (a * a) * (iR a t * iR a t)) * (1 / 2)
-noncomputable def q1f (a e t : ℝ) : ℝ := -((e * (a * a) * t) * ((iR a t * iR a t) * (iR a t * iR a t)))
-noncomputable def q2f (a e t : ℝ) : ℝ := -(e * (a * a) * ((iR a t * iR a t) * (iR a t * iR a t))) +
-    (4 * (e * (a * a)) * (t * t)) * (((iR a t * iR a t) * (iR a t * iR a t)) * (iR a t * iR a t))
-noncomputable def ggf (a e t : ℝ) : ℝ := nnf a t * qf a e t
-noncomputable def g1f (a e t : ℝ) : ℝ := n1f a t * qf a e t + nnf a t * q1f a e t
-noncomputable def g2f (a e t : ℝ) : ℝ := (n2f a t * qf a e t + 2 * (n1f a t * q1f a e t)) + nnf a t * q2f a e t
-noncomputable def FFf (a e b t : ℝ) : ℝ := (1 - b * t) * (ggf a e t * ggf a e t)
-noncomputable def F1f (a e b t : ℝ) : ℝ := -b * (ggf a e t * ggf a e t) + (1 - b * t) * (2 * (ggf a e t * g1f a e t))
-noncomputable def F2f (a e b t : ℝ) : ℝ :=
-  (1 - b * t) * (2 * (g1f a e t * g1f a e t) + 2 * (ggf a e t * g2f a e t)) - 4 * (b * (ggf a e t * g1f a e t))
-
 section deriv
 variable {a : ℝ} (ha : 0 < a) (e b : ℝ)
 include ha
 
-lemma hd_Rr (t : ℝ) : HasDerivAt (fun t => Rr a t) (t * iR a t) t := by
-  have h1 : HasDerivAt (fun t : ℝ => a * a + t * t) (1 * t + t * 1) t :=
-    ((hasDerivAt_id' t).mul (hasDerivAt_id' t)).const_add (a * a)
-  have hu : 0 < a * a + t * t := by nlinarith [mul_pos ha ha, mul_self_nonneg t]
-  have h2 := h1.sqrt hu.ne'
-  have hs : Real.sqrt (a * a + t * t) ≠ 0 := (Real.sqrt_pos.2 hu).ne'
-  refine h2.congr_deriv ?_
-  try simp only [Pi.mul_apply, Pi.add_apply, Pi.neg_apply, Pi.sub_apply]
-  unfold iR Rr
-  field_simp
-  ring
-
-lemma hd_iR (t : ℝ) : HasDerivAt (fun t => iR a t) (-(t * iR a t) * (iR a t * iR a t)) t := by
-  have := (hd_Rr ha t).inv (Rr_pos ha t).ne'
-  refine this.congr_deriv ?_
-  try simp only [Pi.mul_apply, Pi.add_apply, Pi.neg_apply, Pi.sub_apply]
-  unfold iR
-  ring
-
-lemma hd_nn (t : ℝ) : HasDerivAt (fun t => nnf a t) (n1f a t) t := by
-  have := (hd_Rr ha t).const_sub (cc a)
-  refine this.congr_deriv ?_
-  try simp only [Pi.mul_apply, Pi.add_apply, Pi.neg_apply, Pi.sub_apply]
-  unfold n1f
-  ring
-
-lemma hd_n1 (t : ℝ) : HasDerivAt (fun t => n1f a t) (n2f a t) t := by
-  have h := ((hasDerivAt_id' t).mul (hd_iR ha t)).neg
-  refine h.congr_deriv ?_
-  try simp only [Pi.mul_apply, Pi.add_apply, Pi.neg_apply, Pi.sub_apply]
-  unfold n2f
-  have hm := iR_mul ha t
-  have hs := Rr_sq a t
-  linear_combination (iR a t * (1 + Rr a t * iR a t)) * hm - (iR a t) ^ 3 * hs
-
-lemma hd_q (t : ℝ) : HasDerivAt (fun t => qf a e t) (q1f a e t) t := by
-  have hu := hd_iR ha t
-  have h := (((hu.mul hu).const_mul (e * (a * a))).mul_const (1 / 2)).const_add 1
-  refine h.congr_deriv ?_
-  try simp only [Pi.mul_apply, Pi.add_apply, Pi.neg_apply, Pi.sub_apply]
-  unfold q1f
-  ring
-
-lemma hd_q1 (t : ℝ) : HasDerivAt (fun t => q1f a e t) (q2f a e t) t := by
-  have hu := hd_iR ha t
-  have h := (((hasDerivAt_id' t).const_mul (e * (a * a))).mul ((hu.mul hu).mul (hu.mul hu))).neg
-  refine h.congr_deriv ?_
-  try simp only [Pi.mul_apply, Pi.add_apply, Pi.neg_apply, Pi.sub_apply]
-  unfold q2f
-  ring
-
-lemma hd_g (t : ℝ) : HasDerivAt (fun t => ggf a e t) (g1f a e t) t :=
-  (hd_nn ha t).mul (hd_q ha e t)
-
-lemma hd_g1 (t : ℝ) : HasDerivAt (fun t => g1f a e t) (g2f a e t) t := by
-  have h := ((hd_n1 ha t).mul (hd_q ha e t)).add ((hd_nn ha t).mul (hd_q1 ha e t))
-  refine h.congr_deriv ?_
-  try simp only [Pi.mul_apply, Pi.add_apply, Pi.neg_apply, Pi.sub_apply]
-  unfold g2f
-  ring
-
-lemma hd_F (t : ℝ) : HasDerivAt (fun t => FFf a e b t) (F1f a e b t) t := by
-  have hb : HasDerivAt (fun t : ℝ => 1 - b * t) (-(b * 1)) t := ((hasDerivAt_id' t).const_mul b).const_sub 1
-  have h := hb.mul ((hd_g ha e t).mul (hd_g ha e t))
-  refine h.congr_deriv ?_
-  try simp only [Pi.mul_apply, Pi.add_apply, Pi.neg_apply, Pi.sub_apply]
-  unfold F1f
-  ring
-
-lemma hd_F1 (t : ℝ) : HasDerivAt (fun t => F1f a e b t) (F2f a e b t) t := by
-  have hb : HasDerivAt (fun t : ℝ => 1 - b * t) (-(b * 1)) t := ((hasDerivAt_id' t).const_mul b).const_sub 1
-  have hgg := (hd_g ha e t).mul (hd_g ha e t)
-  have hgg1 := (hd_g ha e t).mul (hd_g1 ha e t)
-  have h := (hgg.const_mul (-b)).add (hb.mul (hgg1.const_mul 2))
-  refine h.congr_deriv ?_
-  try simp only [Pi.mul_apply, Pi.add_apply, Pi.neg_apply, Pi.sub_apply]
-  unfold F2f
-  ring
-
-lemma cont_iR : Continuous (fun t => iR a t) := by
-  have hR : Continuous (fun t => Rr a t) := by unfold Rr; fun_prop
-  exact hR.inv₀ (fun t => (Rr_pos ha t).ne')
-
-lemma cont_Rr : Continuous (fun t => Rr a t) := by unfold Rr; fun_prop
-
-lemma cont_F2 : Continuous (fun t => F2f a e b t) := by
-  have h1 := cont_iR ha
-  have h2 := cont_Rr ha
-  unfold F2f g1f g2f ggf nnf n1f n2f qf q1f q2f
-  fun_prop
-
 end deriv
-
-lemma Rr_one (a : ℝ) : Rr a 1 = cc a := by
-  unfold Rr cc; congr 1; ring
-
-lemma FF_one (a e b : ℝ) : FFf a e b 1 = 0 := by
-  simp [FFf, ggf, nnf, Rr_one]
-lemma F1_one (a e b : ℝ) : F1f a e b 1 = 0 := by
-  simp [F1f, ggf, nnf, Rr_one]
-
-/-- two integrations by parts as one FTC (wDG `ibp_cos2`, r10/lean/LargeFull.lean) -/
-lemma ibp_cos2 (f f1 f2 : ℝ → ℝ) {ξ : ℝ} (hξ : ξ ≠ 0)
-    (hf : ∀ t, HasDerivAt f (f1 t) t) (hf1 : ∀ t, HasDerivAt f1 (f2 t) t)
-    (hc2 : Continuous f2) (h1 : f 1 = 0) (h1' : f1 1 = 0) :
-    ξ ^ 2 * ∫ t in (0:ℝ)..1, f t * Real.cos (ξ * t) = -(f1 0) - ∫ t in (0:ℝ)..1, f2 t * Real.cos (ξ * t) := by
-  have hcf : Continuous f := continuous_iff_continuousAt.2 fun t => (hf t).continuousAt
-  have hcc : Continuous (fun t : ℝ => Real.cos (ξ * t)) := by fun_prop
-  have hi1 : IntervalIntegrable (fun t => f t * Real.cos (ξ * t)) MeasureTheory.volume 0 1 :=
-    (hcf.mul hcc).intervalIntegrable 0 1
-  have hi2 : IntervalIntegrable (fun t => f2 t * Real.cos (ξ * t) / ξ ^ 2) MeasureTheory.volume 0 1 :=
-    ((hc2.mul hcc).div_const _).intervalIntegrable 0 1
-  have hG : ∀ t ∈ Set.uIcc (0:ℝ) 1, HasDerivAt
-      (fun t => f t * Real.sin (ξ * t) / ξ + f1 t * Real.cos (ξ * t) / ξ ^ 2)
-      (f t * Real.cos (ξ * t) + f2 t * Real.cos (ξ * t) / ξ ^ 2) t := by
-    intro t _
-    have hs : HasDerivAt (fun t => Real.sin (ξ * t)) (Real.cos (ξ * t) * (ξ * 1)) t :=
-      ((hasDerivAt_id t).const_mul ξ).sin
-    have hc : HasDerivAt (fun t => Real.cos (ξ * t)) (-Real.sin (ξ * t) * (ξ * 1)) t :=
-      ((hasDerivAt_id t).const_mul ξ).cos
-    have h := (((hf t).fun_mul hs).div_const ξ).fun_add (((hf1 t).fun_mul hc).div_const (ξ ^ 2))
-    refine h.congr_deriv ?_
-    field_simp <;> ring
-  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt hG (hi1.add hi2)
-  rw [intervalIntegral.integral_add hi1 hi2, intervalIntegral.integral_div] at hFTC
-  simp only [h1, h1', zero_mul, zero_div, add_zero, zero_add, mul_zero, Real.sin_zero, Real.cos_zero,
-    mul_one, zero_sub] at hFTC
-  have hξ2 : ξ ^ 2 ≠ 0 := pow_ne_zero 2 hξ
-  have e1 : ∫ t in (0:ℝ)..1, f t * Real.cos (ξ * t)
-      = (-(f1 0) - ∫ t in (0:ℝ)..1, f2 t * Real.cos (ξ * t)) / ξ ^ 2 := by
-    rw [sub_div, neg_div]
-    linarith [hFTC]
-  rw [e1, mul_div_assoc', mul_div_cancel_left₀ _ hξ2]
-
-/-- `ξ² ∫₀¹ F cos ξt = ∫₀¹ F'' (1 − cos ξt)` for the profile -/
-lemma ibp_main {a : ℝ} (ha : 0 < a) (e b : ℝ) {ξ : ℝ} (hξ : ξ ≠ 0) :
-    ξ ^ 2 * ∫ t in (0:ℝ)..1, FFf a e b t * Real.cos (ξ * t)
-      = ∫ t in (0:ℝ)..1, F2f a e b t * (1 - Real.cos (ξ * t)) := by
-  rw [ibp_cos2 (fun t => FFf a e b t) (fun t => F1f a e b t) (fun t => F2f a e b t) hξ
-    (hd_F ha e b) (hd_F1 ha e b) (cont_F2 ha e b) (FF_one a e b) (F1_one a e b)]
-  have hc2 := cont_F2 ha e b
-  have hcc : Continuous (fun t : ℝ => Real.cos (ξ * t)) := by fun_prop
-  have hftc : ∫ t in (0:ℝ)..1, F2f a e b t = F1f a e b 1 - F1f a e b 0 :=
-    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hd_F1 ha e b t) (hc2.intervalIntegrable 0 1)
-  have hi1 : IntervalIntegrable (fun t => F2f a e b t) MeasureTheory.volume 0 1 := hc2.intervalIntegrable 0 1
-  have hi2 : IntervalIntegrable (fun t => F2f a e b t * Real.cos (ξ * t)) MeasureTheory.volume 0 1 :=
-    (hc2.mul hcc).intervalIntegrable 0 1
-  have e2 : ∫ t in (0:ℝ)..1, F2f a e b t * (1 - Real.cos (ξ * t))
-      = (∫ t in (0:ℝ)..1, F2f a e b t) - ∫ t in (0:ℝ)..1, F2f a e b t * Real.cos (ξ * t) := by
-    rw [← intervalIntegral.integral_sub hi1 hi2]
-    congr 1; funext t; ring
-  rw [e2, hftc, F1_one]
-  ring
 
 /-! ## Second-order Taylor bound and the pointwise cosine step (copied verbatim from wDG r10/lean/Chord.lean, WDG234L5, compiled there) -/
 
@@ -737,54 +423,9 @@ lemma cos_step (x d t : ℝ) :
 
 /-! ## Soundness of the `F''` enclosure and of the piecewise lower bounds -/
 
-lemma nn_eq {a : ℝ} (ha : 0 < a) (t : ℝ) : (1 - t * t) * (cc a + Rr a t)⁻¹ = nnf a t := by
-  have hc : 0 < cc a := Real.sqrt_pos.2 (by nlinarith [mul_self_nonneg a])
-  have hR := Rr_pos ha t
-  have hcs : cc a * cc a = 1 + a * a := Real.mul_self_sqrt (by nlinarith [mul_self_nonneg a])
-  have hRs := Rr_sq a t
-  have hne : cc a + Rr a t ≠ 0 := (add_pos hc hR).ne'
-  unfold nnf
-  rw [← div_eq_mul_inv, div_eq_iff hne]
-  linear_combination (-1 : ℝ) * hcs + hRs
-
 lemma mem_one : (Iz.c 1).mem 1 := by simpa using mem_c 1
 lemma mem_two : (Iz.c 2).mem 2 := by simpa using mem_c 2
 lemma mem_four : (Iz.c 4).mem 4 := by simpa using mem_c 4
-
-theorem F2iv_sound {T A E B J : Iz} {t a e b : ℝ} (ha0 : 0 < a)
-    (ht : T.mem t) (ha : A.mem a) (he : E.mem e) (hb : B.mem b) (h : F2iv T A E B = some J) :
-    J.mem (F2f a e b t) := by
-  unfold F2iv at h
-  simp only [Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def, Option.some.injEq] at h
-  obtain ⟨R, hR, c, hc, icR, hicR, iRv, hiR, rfl⟩ := h
-  have ma2 := mem_mul ha ha
-  have mt2 := mem_mul ht ht
-  have mR : R.mem (Rr a t) := mem_sqrt (mem_add ma2 mt2) hR
-  have mc : c.mem (cc a) := mem_sqrt (mem_add mem_one ma2) hc
-  have micR : icR.mem (cc a + Rr a t)⁻¹ := mem_inv (mem_add mc mR) hicR
-  have mn : (((Iz.c 1).sub (T.mul T)).mul icR).mem (nnf a t) := by
-    rw [← nn_eq ha0 t]; exact mem_mul (mem_sub mem_one mt2) micR
-  have miR : iRv.mem (iR a t) := mem_inv mR hiR
-  have miR2 := mem_mul miR miR
-  have miR4 := mem_mul miR2 miR2
-  have mn1 : ((T.mul iRv).neg).mem (n1f a t) := mem_neg (mem_mul ht miR)
-  have mn2 : ((((A.mul A).mul (iRv.mul iRv)).mul iRv).neg).mem (n2f a t) :=
-    mem_neg (mem_mul (mem_mul ma2 miR2) miR)
-  have mea := mem_mul he ma2
-  have mq : ((Iz.c 1).add (((E.mul (A.mul A)).mul (iRv.mul iRv)).mul Iz.half)).mem (qf a e t) :=
-    mem_add mem_one (mem_mul (mem_mul mea miR2) mem_half)
-  have mq1 : ((((E.mul (A.mul A)).mul T).mul ((iRv.mul iRv).mul (iRv.mul iRv))).neg).mem (q1f a e t) :=
-    mem_neg (mem_mul (mem_mul mea ht) miR4)
-  have mq2 : ((((E.mul (A.mul A)).mul ((iRv.mul iRv).mul (iRv.mul iRv))).neg).add
-      ((((Iz.c 4).mul (E.mul (A.mul A))).mul (T.mul T)).mul
-        (((iRv.mul iRv).mul (iRv.mul iRv)).mul (iRv.mul iRv)))).mem (q2f a e t) :=
-    mem_add (mem_neg (mem_mul mea miR4)) (mem_mul (mem_mul (mem_mul mem_four mea) mt2) (mem_mul miR4 miR2))
-  have mg := mem_mul mn mq
-  have mg1 := mem_add (mem_mul mn1 mq) (mem_mul mn mq1)
-  have mg2 := mem_add (mem_add (mem_mul mn2 mq) (mem_mul mem_two (mem_mul mn1 mq1))) (mem_mul mn mq2)
-  have mbt := mem_sub mem_one (mem_mul hb ht)
-  exact mem_sub (mem_mul mbt (mem_add (mem_mul mem_two (mem_mul mg1 mg1)) (mem_mul mem_two (mem_mul mg mg2))))
-    (mem_mul mem_four (mem_mul hb (mem_mul mg mg1)))
 
 /-- the lower bounds `los` (from index `i`) hold piecewise for `f` -/
 def losBound (f : ℝ → ℝ) (N : ℕ) : ℕ → List ℤ → Prop
@@ -813,28 +454,6 @@ lemma mem_tpiece {i : ℕ} {t : ℝ} (ht : t ∈ Set.Icc ((i : ℝ) / 64) (((i :
   constructor
   · rw [h1]; exact ht.1
   · rw [h2]; exact ht.2
-
-theorem losOK_sound {A E B : Iz} {a e b : ℝ} (ha0 : 0 < a) (ha : A.mem a) (he : E.mem e) (hb : B.mem b) :
-    ∀ (ls : List ℤ) (i : ℕ), losOK 64 A E B i ls = true → i + ls.length = 64 ∧ losBound (F2f a e b) 64 i ls := by
-  intro ls
-  induction ls with
-  | nil =>
-    intro i h
-    simp only [losOK, beq_iff_eq] at h
-    exact ⟨by simpa using h, trivial⟩
-  | cons l ls ih =>
-    intro i h
-    simp only [losOK, Bool.and_eq_true] at h
-    obtain ⟨h1, h2⟩ := h
-    obtain ⟨hl, hb'⟩ := ih (i + 1) h2
-    refine ⟨by simp only [List.length_cons]; omega, ?_, hb'⟩
-    intro t ht
-    cases hJ : F2iv (tpiece 64 i) A E B with
-    | none => simp [hJ] at h1
-    | some J =>
-      simp only [hJ, decide_eq_true_eq] at h1
-      have hm := F2iv_sound ha0 (mem_tpiece (by exact_mod_cast ht)) ha he hb hJ
-      exact le_trans (vz_le h1) hm.1
 
 /-! ## Trigonometric enclosures: rotations -/
 
@@ -903,26 +522,6 @@ lemma mem_smul {k : ℤ} {I : Iz} {y : ℝ} (h : I.mem y) : (smul k I).mem ((k :
     · rw [mul_div_assoc]; exact mul_le_mul_of_nonpos_left h2 hk'
     · rw [mul_div_assoc]; exact mul_le_mul_of_nonpos_left h1 hk'
 
-lemma accT_sound {x : ℝ} {N : ℕ} : ∀ (ds : List ℤ) (j : ℕ) (row : List (Iz × Iz)), rowGood x N j row →
-    ds.length ≤ row.length →
-    (accT j ds row).1.mem (sumZ (fun k => Real.sin (x * ((k : ℝ) / N))) j ds) ∧
-    (accT j ds row).2.mem (sumZ (fun k => (k : ℝ) * Real.cos (x * ((k : ℝ) / N))) j ds)
-  | [], j, row, _, _ => by
-    cases row <;> exact ⟨mem_zero, mem_zero⟩
-  | d :: ds, j, [], _, h => by simp at h
-  | d :: ds, j, r :: rs, hg, h => by
-    obtain ⟨hr1, hr2, hg'⟩ := hg
-    have ih := accT_sound ds (j + 1) rs hg' (by simp at h; omega)
-    rcases hacc : accT (j + 1) ds rs with ⟨T1, T2⟩
-    rw [hacc] at ih
-    simp only [accT, hacc]
-    refine ⟨mem_add (mem_smul hr2) ih.1, ?_⟩
-    have := mem_add (mem_smul (k := (j : ℤ) * d) hr1) ih.2
-    simp only [sumZ]
-    convert this using 2
-    push_cast
-    ring
-
 /-- `Σ_i vz(l_i) (s(i+1) − s(i))` -/
 noncomputable def sumW (s : ℕ → ℝ) : ℕ → List ℤ → ℝ
   | _, [] => 0
@@ -955,27 +554,12 @@ lemma sumZ_abs (s : ℕ → ℝ) (hs : ∀ k, |s k| ≤ 1) : ∀ (ds : List ℤ)
     calc |(d : ℝ) * s j + sumZ s (j + 1) ds| ≤ |(d : ℝ) * s j| + |sumZ s (j + 1) ds| := abs_add_le _ _
       _ ≤ |(d : ℝ)| + (absL ds : ℝ) := add_le_add h1 ih
 
-lemma sumZ_const_mul (c : ℝ) (f : ℕ → ℝ) : ∀ (ds : List ℤ) (j : ℕ),
-    sumZ (fun k => c * f k) j ds = c * sumZ f j ds
-  | [], j => by simp [sumZ]
-  | d :: ds, j => by simp only [sumZ]; rw [sumZ_const_mul c f ds (j + 1)]; ring
-
 /-! ## The quadrature lower bound and the second-order ξ-step -/
 
 /-- `Σ_i vz(l_i) ∫_{t_i}^{t_{i+1}} (1 − cos ξt)` -/
 noncomputable def wsum (ξ : ℝ) (N : ℕ) : ℕ → List ℤ → ℝ
   | _, [] => 0
   | i, l :: ls => vz l * (∫ t in ((i : ℝ) / N)..(((i : ℝ) + 1) / N), (1 - Real.cos (ξ * t))) + wsum ξ N (i + 1) ls
-
-/-- `Σ_i vz(l_i) ∫_{t_i}^{t_{i+1}} t sin ξt` -/
-noncomputable def usum (ξ : ℝ) (N : ℕ) : ℕ → List ℤ → ℝ
-  | _, [] => 0
-  | i, l :: ls => vz l * (∫ t in ((i : ℝ) / N)..(((i : ℝ) + 1) / N), t * Real.sin (ξ * t)) + usum ξ N (i + 1) ls
-
-/-- `Σ_i |vz(l_i)| (t_{i+1}³ − t_i³)/3` -/
-noncomputable def lsum (N : ℕ) : ℕ → List ℤ → ℝ
-  | _, [] => 0
-  | i, l :: ls => |vz l| * (((((i : ℝ) + 1) / N) ^ 3 - ((i : ℝ) / N) ^ 3) / 3) + lsum N (i + 1) ls
 
 lemma w_closed (x t0 t1 : ℝ) (hx : x ≠ 0) :
     ∫ t in t0..t1, (1 - Real.cos (x * t)) = (t1 - t0) - (Real.sin (x * t1) - Real.sin (x * t0)) / x := by
@@ -1045,55 +629,6 @@ lemma piece_step (x d t0 t1 : ℝ) (h01 : t0 ≤ t1) :
         rw [intervalIntegral.integral_const_mul, integral_pow]
         ring
 
-lemma wsum_step (x d : ℝ) (N : ℕ) (hN : 0 < N) : ∀ (ls : List ℤ) (i : ℕ),
-    wsum x N i ls + d * usum x N i ls - d ^ 2 / 2 * lsum N i ls ≤ wsum (x + d) N i ls
-  | [], i => by simp [wsum, usum, lsum]
-  | l :: ls, i => by
-    have ih := wsum_step x d N hN ls (i + 1)
-    simp only [wsum, usum, lsum]
-    have hN' : (0 : ℝ) < N := by exact_mod_cast hN
-    have h01 : (i : ℝ) / N ≤ ((i : ℝ) + 1) / N := div_le_div_of_nonneg_right (by linarith) hN'.le
-    have hp := piece_step x d ((i : ℝ) / N) (((i : ℝ) + 1) / N) h01
-    set W1 := ∫ t in ((i : ℝ) / N)..(((i : ℝ) + 1) / N), (1 - Real.cos ((x + d) * t))
-    set W0 := ∫ t in ((i : ℝ) / N)..(((i : ℝ) + 1) / N), (1 - Real.cos (x * t))
-    set U0 := ∫ t in ((i : ℝ) / N)..(((i : ℝ) + 1) / N), t * Real.sin (x * t)
-    set E0 := (((i : ℝ) + 1) / N) ^ 3 - ((i : ℝ) / N) ^ 3
-    have key : vz l * (W0 + d * U0) - |vz l| * (d ^ 2 / 2 * (E0 / 3)) ≤ vz l * W1 := by
-      have h1 : |vz l * (W1 - (W0 + d * U0))| ≤ |vz l| * (d ^ 2 / 2 * (E0 / 3)) := by
-        rw [abs_mul]; exact mul_le_mul_of_nonneg_left hp (abs_nonneg _)
-      have h2 := neg_abs_le (vz l * (W1 - (W0 + d * U0)))
-      nlinarith [h1, h2]
-    nlinarith [key, ih]
-
-/-- QUADRATURE: piecewise lower bounds give a lower bound of `∫ f (1 − cos ξt)` -/
-lemma quad (f : ℝ → ℝ) (hf : Continuous f) (ξ : ℝ) : ∀ (ls : List ℤ) (i : ℕ), i + ls.length = 64 →
-    losBound f 64 i ls → wsum ξ 64 i ls ≤ ∫ t in ((i : ℝ) / 64)..1, f t * (1 - Real.cos (ξ * t))
-  | [], i, hl, _ => by
-    simp only [List.length_nil, add_zero] at hl
-    subst hl
-    simp [wsum]
-  | l :: ls, i, hl, hb => by
-    obtain ⟨hb1, hb2⟩ := hb
-    simp only [List.length_cons] at hl
-    have ih := quad f hf ξ ls (i + 1) (by omega) hb2
-    simp only [wsum]
-    have hc : Continuous (fun t => f t * (1 - Real.cos (ξ * t))) := by fun_prop
-    rw [← intervalIntegral.integral_add_adjacent_intervals (hc.intervalIntegrable _ (((i : ℝ) + 1) / 64))
-      (hc.intervalIntegrable _ _)]
-    have e : ((i + 1 : ℕ) : ℝ) / 64 = ((i : ℝ) + 1) / 64 := by push_cast; ring
-    rw [e] at ih
-    have h01 : (i : ℝ) / 64 ≤ ((i : ℝ) + 1) / 64 := by linarith
-    have hp : vz l * (∫ t in ((i : ℝ) / 64)..(((i : ℝ) + 1) / 64), (1 - Real.cos (ξ * t))) ≤
-        ∫ t in ((i : ℝ) / 64)..(((i : ℝ) + 1) / 64), f t * (1 - Real.cos (ξ * t)) := by
-      rw [← intervalIntegral.integral_const_mul]
-      apply intervalIntegral.integral_mono_on h01 (by apply Continuous.intervalIntegrable; fun_prop)
-        (hc.intervalIntegrable _ _)
-      intro t ht
-      have h1 : 0 ≤ 1 - Real.cos (ξ * t) := by linarith [Real.cos_le_one (ξ * t)]
-      have h2 := hb1 t (by simpa using ht)
-      exact mul_le_mul_of_nonneg_right h2 h1
-    linarith
-
 /-! ## Closed forms of the sums in terms of the kernel accumulations -/
 
 lemma wsum_closed (x : ℝ) (hx : x ≠ 0) : ∀ (ls : List ℤ) (i : ℕ),
@@ -1106,34 +641,7 @@ lemma wsum_closed (x : ℝ) (hx : x ≠ 0) : ∀ (ls : List ℤ) (i : ℕ),
     field_simp
     ring
 
-lemma usum_closed (x : ℝ) (hx : x ≠ 0) : ∀ (ls : List ℤ) (i : ℕ),
-    usum x 64 i ls = -(sumW (fun k => (k : ℝ) / 64 * Real.cos (x * ((k : ℝ) / 64))) i ls) / x +
-      sumW (fun k => Real.sin (x * ((k : ℝ) / 64))) i ls / x ^ 2
-  | [], i => by simp [usum, sumW]
-  | l :: ls, i => by
-    simp only [usum, sumW]
-    rw [usum_closed x hx ls (i + 1), u_closed x _ _ hx]
-    push_cast
-    field_simp
-    ring
-
-lemma lsum_closed : ∀ (ls : List ℤ) (i : ℕ), lsum 64 i ls = (s3L i ls : ℝ) / (3 * 64 ^ 3 * D)
-  | [], i => by simp [lsum, s3L]
-  | l :: ls, i => by
-    simp only [lsum, s3L]
-    rw [lsum_closed ls (i + 1)]
-    unfold vz
-    push_cast
-    rw [abs_div, abs_of_pos D_pos]
-    field_simp
-    try ring
-
 /-! ## Per-centre soundness -/
-
-lemma diffs_length : ∀ ls : List ℤ, (diffs ls).length = ls.length
-  | [] => rfl
-  | [_] => rfl
-  | l :: l' :: ls => by simp only [diffs, List.length_cons, diffs_length (l' :: ls)]
 
 lemma abs_le_absUp {y : ℝ} {I : Iz} (h : I.mem y) : |y| ≤ vz I.absUp := by
   obtain ⟨h1, h2⟩ := h
@@ -1197,10 +705,6 @@ lemma s3L_nonneg : ∀ (i : ℕ) (ls : List ℤ), 0 ≤ s3L i ls
       nlinarith [sq_nonneg (i : ℤ)]
     exact add_nonneg (mul_nonneg (abs_nonneg l) h1) (s3L_nonneg (i + 1) ls)
 
-/-- Lemma C on the `a`-range `[lo, hi]` (piece of the window), `ξ ≥ 157/50` -/
-def WinPart (lo hi : ℝ) : Prop :=
-  ∀ m : ℕ, 30 ≤ m → ∀ a : ℝ, lo ≤ a → a ≤ hi → ∀ ξ : ℝ, 157 / 50 ≤ ξ → WDG234LC.LemmaCcos m a ξ
-
 end WDJ234
 
 /-! ===== wDG run 12: Huber band quadrature route (namespace WDG234HQ) on top of wDJ's compiled S2.lean (verbatim above, credit wDJ) ===== -/
@@ -1219,70 +723,6 @@ Last pieces `j ≥ N − KS` (scaled form, `0 ≤ g ≤ z` on `[t_z, 1]`): `I/z 
 `M_j ≥ sup_{[j/N,1]} |(1 − βt) g''|`.
 Checks: second-order `ξ`-steps at the centres `x = (13 + 2g)/4` (half-width `1/4`) and the total-variation tail beyond. -/
 
-/-- `g`, `g'`, `g''` and `1 − B T` on a box (the straight-line program of `F2iv`) -/
-def profIv (T A E B : Iz) : Option (Iz × Iz × Iz × Iz) := do
-  let one := Iz.c 1
-  let a2 := A.mul A
-  let t2 := T.mul T
-  let R ← (a2.add t2).sqrt
-  let c ← (one.add a2).sqrt
-  let icR ← (c.add R).inv
-  let n := (one.sub t2).mul icR
-  let iR ← R.inv
-  let iR2 := iR.mul iR
-  let iR4 := iR2.mul iR2
-  let n1 := (T.mul iR).neg
-  let n2 := ((a2.mul iR2).mul iR).neg
-  let ea := E.mul a2
-  let q := one.add ((ea.mul iR2).mul Iz.half)
-  let q1 := ((ea.mul T).mul iR4).neg
-  let q2 := ((ea.mul iR4).neg).add ((((Iz.c 4).mul ea).mul t2).mul (iR4.mul iR2))
-  let g := n.mul q
-  let g1 := (n1.mul q).add (n.mul q1)
-  let g2 := ((n2.mul q).add ((Iz.c 2).mul (n1.mul q1))).add (n.mul q2)
-  let bt := one.sub (B.mul T)
-  pure (g, g1, g2, bt)
-
-/-- enclosure of `G₁'' = (1 − βt) g'' − 2β g'` -/
-def G1iv (T A E B : Iz) : Option Iz :=
-  match profIv T A E B with
-  | some (_, g1, g2, bt) => some ((bt.mul g2).sub ((Iz.c 2).mul (B.mul g1)))
-  | none => none
-
-/-- enclosure of `g` -/
-def gIv (T A E B : Iz) : Option Iz :=
-  match profIv T A E B with
-  | some (g, _, _, _) => some g
-  | none => none
-
-/-- enclosure of `(1 − βt) g''` -/
-def MIv (T A E B : Iz) : Option Iz :=
-  match profIv T A E B with
-  | some (_, _, g2, bt) => some (bt.mul g2)
-  | none => none
-
-/-- `lo_i ≤ (G₁''-enclosure on piece i).lo` for every piece -/
-def los1OK (N : ℕ) (A E B : Iz) : ℕ → List ℤ → Bool
-  | i, [] => i == N
-  | i, l :: ls =>
-    (match G1iv (tpiece N i) A E B with
-     | some J => decide (l ≤ J.lo)
-     | none => false) && los1OK N A E B (i + 1) ls
-
-/-- `z`-enclosures `0 ≤ zlo_i ≤ g ≤ zhi_i` on the pieces `i, i+1, …` -/
-def zsOK (N : ℕ) (A E B : Iz) : ℕ → List (ℤ × ℤ) → Bool
-  | i, [] => i == N
-  | i, (zl, zh) :: zs =>
-    (match gIv (tpiece N i) A E B with
-     | some J => decide (0 ≤ zl) && decide (zl ≤ J.lo) && decide (J.hi ≤ zh)
-     | none => false) && zsOK N A E B (i + 1) zs
-
-/-- `M ≥ sup_{[j/N, 1]} |(1 − βt) g''|` -/
-def MOK (N : ℕ) (A E B : Iz) (j : ℕ) (M : ℤ) : Bool :=
-  match MIv ⟨(j : ℤ) * (D / N), D⟩ A E B with
-  | some J => decide (J.absUp ≤ M)
-  | none => false
-
 /-- per-piece weights at `x`: `W_i ∋ ∫(1 − cos xt)`, `U_i ∋ ∫ t sin xt` over `[i/N, (i+1)/N]` from the trig row
 `(C_{i+1}, S_{i+1}) ∋ (cos, sin)(x (i+1)/N)` (`(C_0, S_0) = (1, 0)`); `ix ∋ 1/x`, `ix2 ∋ 1/x²` -/
 def wuRow (N : ℕ) (ix ix2 : Iz) : ℕ → Iz × Iz → List (Iz × Iz) → List (Iz × Iz)
@@ -1292,65 +732,10 @@ def wuRow (N : ℕ) (ix ix2 : Iz) : ℕ → Iz × Iz → List (Iz × Iz) → Lis
      ((((Iz.pt (((i : ℤ) + 1) * (D / N))).mul C1).sub ((Iz.pt ((i : ℤ) * (D / N))).mul C0)).neg.mul ix).add
        ((S1.sub S0).mul ix2)) :: wuRow N ix ix2 (i + 1) (C1, S1) rs
 
-/-- prefix sums, element `k` = `(Σ_{m<k} l_m W_m, Σ_{m<k} l_m U_m, Σ_{m<k} |l_m| ((m+1)³ − m³))` (scale `D²`; exact) -/
-def prefWU : List ℤ → List (Iz × Iz) → ℕ → Iz × Iz × ℤ → List (Iz × Iz × ℤ)
-  | l :: ls, (W, U) :: ws, i, (P, Q, L) =>
-    (P, Q, L) :: prefWU ls ws (i + 1) ((smul l W).add P, (smul l U).add Q, |l| * (((i : ℤ) + 1) ^ 3 - (i : ℤ) ^ 3) + L)
-  | _, _, _, acc => [acc]
-
-/-- suffix sums, element `k − i` = `(Σ_{m≥k} l_m W_m, Σ_{m≥k} l_m U_m, Σ_{m≥k} |l_m| ((m+1)³ − m³))` -/
-def sufWU : List ℤ → List (Iz × Iz) → ℕ → List (Iz × Iz × ℤ)
-  | l :: ls, (W, U) :: ws, i =>
-    match sufWU ls ws (i + 1) with
-    | (P, Q, L) :: rest =>
-      ((smul l W).add P, (smul l U).add Q, |l| * (((i : ℤ) + 1) ^ 3 - (i : ℤ) ^ 3) + L) :: (P, Q, L) :: rest
-    | [] => []
-  | _, _, _ => [(Iz.pt 0, Iz.pt 0, 0)]
-
-/-- the `ξ`-step check of one configuration at the centre `x`: `Φ = (z/D)·P + ½·S` (values at scale `2D³`);
-`Φ(x) − |Φ'(x)|/4 − L/32 > 0` multiplied by `96 N³ · 2D³` (`L = Σ|c_i|((i+1)³ − i³)/(3N³)`) -/
-def cfgOK (N : ℕ) (z : ℤ) (P1 S2 : Iz × Iz × ℤ) : Bool :=
-  decide (0 < 96 * (N : ℤ) ^ 3 * ((smul (2 * z) P1.1).add (smul D S2.1)).lo
-    - 24 * (N : ℤ) ^ 3 * ((smul (2 * z) P1.2.1).add (smul D S2.2.1)).absUp
-    - D * (2 * z * P1.2.2 + D * S2.2.2))
-
-/-- all split boundaries (`K` of them, from the current one), both `z`-ends of the hull of the pieces `k−1, k` -/
-def splitsOK (N : ℕ) : ℕ → List (Iz × Iz × ℤ) → List (Iz × Iz × ℤ) → ℤ × ℤ → List (ℤ × ℤ) → Bool
-  | 0, _, _, _, _ => true
-  | K + 1, P :: ps, S :: ss, (zl0, zh0), (zl, zh) :: zs =>
-    cfgOK N (min zl0 zl) P S && cfgOK N (max zh0 zh) P S && splitsOK N K ps ss (zl, zh) zs
-  | _, _, _, _, _ => false
-
-/-- the scaled list of a last piece `j`: `2·min(lo1_j, −M), −2M, …` (positions `j..N−1`) -/
-def sclQ (N j : ℕ) (lo1 : List ℤ) (M : ℤ) : List ℤ :=
-  2 * min (lo1.getD j 0) (-M) :: List.replicate (N - 1 - j) (-2 * M)
-
-/-- one centre, one cell: all splits `k = 0..N−KS` and the scaled last pieces -/
-def cellCentreOK (N KS : ℕ) (lo1 lo2 : List ℤ) (zs : List (ℤ × ℤ)) (Ms : List ℤ) (wu : List (Iz × Iz)) : Bool :=
-  let pre := prefWU lo1 wu 0 (Iz.pt 0, Iz.pt 0, 0)
-  (match zs with
-   | z0 :: _ => splitsOK N (N - KS + 1) pre (sufWU lo2 wu 0) z0 zs
-   | [] => false) &&
-  (List.range KS).all (fun r =>
-    cfgOK N D (pre.getD (N - KS + r) (Iz.pt 0, Iz.pt 0, 0))
-      ((sufWU (sclQ N (N - KS + r) lo1 (Ms.getD r 0)) (wu.drop (N - KS + r)) (N - KS + r)).headD (Iz.pt 0, Iz.pt 0, 0)))
-
 /-- total variation `Σ |l_{m+1} − l_m|` -/
 def tvL : List ℤ → ℤ
   | l :: l' :: ls => |l' - l| + tvL (l' :: ls)
   | _ => 0
-
-/-- TAIL beyond the last centre (`X = (6 + G)/2`) for the split `k` at one `z`: `(6 + G)·Σc − 2N·TV(c) > 0` (scale `2D²`),
-`TV(c) = Σ_{i≥1} |c_i − c_{i−1}| + |c_{N−1}|`, `c = (z·lo1/D on i < k, lo2/2 on i ≥ k)` -/
-def tailCfg (N G : ℕ) (lo1 lo2 : List ℤ) (k : ℕ) (z : ℤ) : Bool :=
-  decide (0 < (6 + (G : ℤ)) * (2 * z * (lo1.take k).sum + D * (lo2.drop k).sum)
-    - 2 * (N : ℤ) * (2 * z * tvL (lo1.take k) + (if k = 0 then 0 else |D * lo2.getD k 0 - 2 * z * lo1.getD (k - 1) 0|)
-      + D * tvL (lo2.drop k) + D * |lo2.getD (N - 1) 0|))
-
-/-- the `z`-hull of the pieces `k − 1, k` -/
-def zhull (zs : List (ℤ × ℤ)) (k : ℕ) : ℤ × ℤ :=
-  if k = 0 then zs.getD 0 (0, 0)
-  else (min (zs.getD (k - 1) (0, 0)).1 (zs.getD k (0, 0)).1, max (zs.getD (k - 1) (0, 0)).2 (zs.getD k (0, 0)).2)
 
 /-- an `a`-subcell of the band: box, lower bounds of `G₁''` and `F₂`, piece `z`-enclosures, `M`'s of the last pieces -/
 structure BCell where
@@ -1360,179 +745,13 @@ structure BCell where
   zs : List (ℤ × ℤ)
   Ms : List ℤ
 
-/-- the scaled list of a last piece `j` at scale `D`: `lo1_0 … lo1_{j−1}, min(lo1_j, −M), −M, …` -/
-def sclC (N j : ℕ) (lo1 : List ℤ) (M : ℤ) : List ℤ :=
-  lo1.take j ++ (min (lo1.getD j 0) (-M) :: List.replicate (N - 1 - j) (-M))
-
-def tailOK (N KS G : ℕ) (cl : BCell) : Bool :=
-  (List.range (N - KS + 1)).all (fun k =>
-    tailCfg N G cl.lo1 cl.lo2 k (zhull cl.zs k).1 && tailCfg N G cl.lo1 cl.lo2 k (zhull cl.zs k).2) &&
-  (List.range KS).all (fun r =>
-    decide (0 < (6 + (G : ℤ)) * (sclC N (N - KS + r) cl.lo1 (cl.Ms.getD r 0)).sum
-      - 2 * (N : ℤ) * (tvL (sclC N (N - KS + r) cl.lo1 (cl.Ms.getD r 0))
-        + |(sclC N (N - KS + r) cl.lo1 (cl.Ms.getD r 0)).getLastD 0|)))
-
-/-- per-cell checks: the three enclosure lists, the `M`'s, the tails -/
-def bcellPre (N KS G : ℕ) (cl : BCell) : Bool :=
-  los1OK N cl.A Ebox Bbox 0 cl.lo1 && losOK N cl.A Ebox Bbox 0 cl.lo2 && zsOK N cl.A Ebox Bbox 0 cl.zs &&
-  (List.range KS).all (fun r => MOK N cl.A Ebox Bbox (N - KS + r) (cl.Ms.getD r 0)) && tailOK N KS G cl
-
-/-- one centre, all cells (the weights `wu` are an argument: computed once per centre) -/
-def wuCells (N KS : ℕ) (cells : List BCell) (wu : List (Iz × Iz)) : Bool :=
-  cells.all fun cl => cellCentreOK N KS cl.lo1 cl.lo2 cl.zs cl.Ms wu
-
-/-- centres `g, g+1, …` (`k` of them), `x = (13 + 2g)/4`; `(c, s) ∋ (cos, sin)((13 + 2g)θ₀)`, `(zc, zs) ∋ (cos, sin)(2θ₀)`, `θ₀ = 1/(4N)` -/
-def bandCentres (N KS : ℕ) (cells : List BCell) (zc zs : Iz) : ℕ → ℕ → Iz → Iz → Bool
-  | 0, _, _, _ => true
-  | k + 1, g, c, s =>
-    wuCells N KS cells (wuRow N ⟨(4 * D) / (13 + 2 * (g : ℤ)), -((-(4 * D)) / (13 + 2 * (g : ℤ)))⟩
-      ⟨(16 * D) / ((13 + 2 * (g : ℤ)) * (13 + 2 * (g : ℤ))), -((-(16 * D)) / ((13 + 2 * (g : ℤ)) * (13 + 2 * (g : ℤ))))⟩
-      0 (Iz.c 1, Iz.pt 0) (rowAux c s N (Iz.c 1) (Iz.pt 0))) &&
-    (match rot c s zc zs with
-     | (c', s') => bandCentres N KS cells zc zs k (g + 1) c' s')
-
-/-- the whole check of a group of `a`-subcells; `(z0c, z0s) ∋ (cos, sin)(1/(4N))`, `G` centres -/
-def bandOK (N KS G : ℕ) (z0c z0s : Iz) (cells : List BCell) : Bool :=
-  (cells.all fun cl => bcellPre N KS G cl) &&
-  (match rot z0c z0s z0c z0s, zpow z0c z0s 13 with
-   | (zc, zs), (c, s) => bandCentres N KS cells zc zs G 0 c s)
-
 /-! ## Soundness, part 1 (wDG run 12): the new interval programs and the per-cell enclosure checks -/
-
-/-- `G₁'' = (1 − βt) g'' − 2β g'` for `g = ggf` -/
-noncomputable def G1f (a e b t : ℝ) : ℝ := (1 - b * t) * g2f a e t - 2 * (b * g1f a e t)
-
-theorem profIv_sound {T A E B g g1 g2 bt : Iz} {t a e b : ℝ} (ha0 : 0 < a)
-    (ht : T.mem t) (ha : A.mem a) (he : E.mem e) (hb : B.mem b) (h : profIv T A E B = some (g, g1, g2, bt)) :
-    g.mem (ggf a e t) ∧ g1.mem (g1f a e t) ∧ g2.mem (g2f a e t) ∧ bt.mem (1 - b * t) := by
-  unfold profIv at h
-  simp only [Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def, Option.some.injEq,
-    Prod.mk.injEq] at h
-  obtain ⟨R, hR, c, hc, icR, hicR, iRv, hiR, rfl, rfl, rfl, rfl⟩ := h
-  have ma2 := mem_mul ha ha
-  have mt2 := mem_mul ht ht
-  have mR : R.mem (Rr a t) := mem_sqrt (mem_add ma2 mt2) hR
-  have mc : c.mem (cc a) := mem_sqrt (mem_add mem_one ma2) hc
-  have micR : icR.mem (cc a + Rr a t)⁻¹ := mem_inv (mem_add mc mR) hicR
-  have mn : (((Iz.c 1).sub (T.mul T)).mul icR).mem (nnf a t) := by
-    rw [← nn_eq ha0 t]; exact mem_mul (mem_sub mem_one mt2) micR
-  have miR : iRv.mem (iR a t) := mem_inv mR hiR
-  have miR2 := mem_mul miR miR
-  have miR4 := mem_mul miR2 miR2
-  have mn1 : ((T.mul iRv).neg).mem (n1f a t) := mem_neg (mem_mul ht miR)
-  have mn2 : ((((A.mul A).mul (iRv.mul iRv)).mul iRv).neg).mem (n2f a t) :=
-    mem_neg (mem_mul (mem_mul ma2 miR2) miR)
-  have mea := mem_mul he ma2
-  have mq : ((Iz.c 1).add (((E.mul (A.mul A)).mul (iRv.mul iRv)).mul Iz.half)).mem (qf a e t) :=
-    mem_add mem_one (mem_mul (mem_mul mea miR2) mem_half)
-  have mq1 : ((((E.mul (A.mul A)).mul T).mul ((iRv.mul iRv).mul (iRv.mul iRv))).neg).mem (q1f a e t) :=
-    mem_neg (mem_mul (mem_mul mea ht) miR4)
-  have mq2 : ((((E.mul (A.mul A)).mul ((iRv.mul iRv).mul (iRv.mul iRv))).neg).add
-      ((((Iz.c 4).mul (E.mul (A.mul A))).mul (T.mul T)).mul
-        (((iRv.mul iRv).mul (iRv.mul iRv)).mul (iRv.mul iRv)))).mem (q2f a e t) :=
-    mem_add (mem_neg (mem_mul mea miR4)) (mem_mul (mem_mul (mem_mul mem_four mea) mt2) (mem_mul miR4 miR2))
-  exact ⟨mem_mul mn mq, mem_add (mem_mul mn1 mq) (mem_mul mn mq1),
-    mem_add (mem_add (mem_mul mn2 mq) (mem_mul mem_two (mem_mul mn1 mq1))) (mem_mul mn mq2),
-    mem_sub mem_one (mem_mul hb ht)⟩
-
-theorem G1iv_sound {T A E B J : Iz} {t a e b : ℝ} (ha0 : 0 < a)
-    (ht : T.mem t) (ha : A.mem a) (he : E.mem e) (hb : B.mem b) (h : G1iv T A E B = some J) :
-    J.mem (G1f a e b t) := by
-  unfold G1iv at h
-  rcases hp : profIv T A E B with _ | ⟨g, g1, g2, bt⟩
-  · rw [hp] at h; cases h
-  · rw [hp] at h
-    cases h
-    obtain ⟨_, m1, m2, mb⟩ := profIv_sound ha0 ht ha he hb hp
-    exact mem_sub (mem_mul mb m2) (mem_mul mem_two (mem_mul hb m1))
-
-theorem gIv_sound {T A E B J : Iz} {t a e b : ℝ} (ha0 : 0 < a)
-    (ht : T.mem t) (ha : A.mem a) (he : E.mem e) (hb : B.mem b) (h : gIv T A E B = some J) :
-    J.mem (ggf a e t) := by
-  unfold gIv at h
-  rcases hp : profIv T A E B with _ | ⟨g, g1, g2, bt⟩
-  · rw [hp] at h; cases h
-  · rw [hp] at h
-    cases h
-    exact (profIv_sound ha0 ht ha he hb hp).1
-
-theorem MIv_sound {T A E B J : Iz} {t a e b : ℝ} (ha0 : 0 < a)
-    (ht : T.mem t) (ha : A.mem a) (he : E.mem e) (hb : B.mem b) (h : MIv T A E B = some J) :
-    J.mem ((1 - b * t) * g2f a e t) := by
-  unfold MIv at h
-  rcases hp : profIv T A E B with _ | ⟨g, g1, g2, bt⟩
-  · rw [hp] at h; cases h
-  · rw [hp] at h
-    cases h
-    obtain ⟨_, _, m2, mb⟩ := profIv_sound ha0 ht ha he hb hp
-    exact mem_mul mb m2
-
-theorem los1OK_sound {A E B : Iz} {a e b : ℝ} (ha0 : 0 < a) (ha : A.mem a) (he : E.mem e) (hb : B.mem b) :
-    ∀ (ls : List ℤ) (i : ℕ), los1OK 64 A E B i ls = true → i + ls.length = 64 ∧ losBound (G1f a e b) 64 i ls := by
-  intro ls
-  induction ls with
-  | nil =>
-    intro i h
-    simp only [los1OK, beq_iff_eq] at h
-    exact ⟨by simpa using h, trivial⟩
-  | cons l ls ih =>
-    intro i h
-    simp only [los1OK, Bool.and_eq_true] at h
-    obtain ⟨h1, h2⟩ := h
-    obtain ⟨hl, hb'⟩ := ih (i + 1) h2
-    refine ⟨by simp only [List.length_cons]; omega, ?_, hb'⟩
-    intro t ht
-    cases hJ : G1iv (tpiece 64 i) A E B with
-    | none => simp [hJ] at h1
-    | some J =>
-      simp only [hJ, decide_eq_true_eq] at h1
-      have hm := G1iv_sound ha0 (mem_tpiece (by exact_mod_cast ht)) ha he hb hJ
-      exact le_trans (vz_le h1) hm.1
 
 /-- the `z`-enclosures hold piecewise: `0 ≤ zlo ≤ g ≤ zhi` on piece `i` -/
 def zsBound (f : ℝ → ℝ) (N : ℕ) : ℕ → List (ℤ × ℤ) → Prop
   | _, [] => True
   | i, (zl, zh) :: zs => (0 ≤ zl ∧ ∀ t ∈ Set.Icc ((i : ℝ) / N) (((i : ℝ) + 1) / N), vz zl ≤ f t ∧ f t ≤ vz zh) ∧
       zsBound f N (i + 1) zs
-
-theorem zsOK_sound {A E B : Iz} {a e b : ℝ} (ha0 : 0 < a) (ha : A.mem a) (he : E.mem e) (hb : B.mem b) :
-    ∀ (zs : List (ℤ × ℤ)) (i : ℕ), zsOK 64 A E B i zs = true → i + zs.length = 64 ∧ zsBound (ggf a e) 64 i zs := by
-  intro zs
-  induction zs with
-  | nil =>
-    intro i h
-    simp only [zsOK, beq_iff_eq] at h
-    exact ⟨by simpa using h, trivial⟩
-  | cons p zs ih =>
-    obtain ⟨zl, zh⟩ := p
-    intro i h
-    simp only [zsOK, Bool.and_eq_true] at h
-    obtain ⟨h1, h2⟩ := h
-    obtain ⟨hl, hb'⟩ := ih (i + 1) h2
-    refine ⟨by simp only [List.length_cons]; omega, ?_, hb'⟩
-    cases hJ : gIv (tpiece 64 i) A E B with
-    | none => simp [hJ] at h1
-    | some J =>
-      simp only [hJ, Bool.and_eq_true, decide_eq_true_eq] at h1
-      obtain ⟨⟨h0, hlo⟩, hhi⟩ := h1
-      refine ⟨h0, fun t ht => ?_⟩
-      have hm := gIv_sound ha0 (mem_tpiece (by exact_mod_cast ht)) ha he hb hJ
-      exact ⟨le_trans (vz_le hlo) hm.1, le_trans hm.2 (vz_le hhi)⟩
-
-theorem MOK_sound {A E B : Iz} {a e b : ℝ} (ha0 : 0 < a) (ha : A.mem a) (he : E.mem e) (hb : B.mem b)
-    (j : ℕ) (M : ℤ) (h : MOK 64 A E B j M = true) :
-    ∀ t ∈ Set.Icc ((j : ℝ) / 64) 1, |(1 - b * t) * g2f a e t| ≤ vz M := by
-  intro t ht
-  unfold MOK at h
-  split at h
-  · rename_i J hJ
-    simp only [decide_eq_true_eq] at h
-    have hm := MIv_sound (t := t) ha0 ?_ ha he hb hJ
-    · exact le_trans (abs_le_absUp hm) (vz_le h)
-    · unfold Iz.mem
-      try simp only [Nat.cast_ofNat]
-      rw [vz_piece j, vz_D]; exact ht
-  · simp at h
 
 /-! ## Soundness, part 2 (wDG run 12, DRAFT — not compiled yet): prefix quadrature and the `t_z`-split lower bound -/
 
@@ -1756,13 +975,6 @@ def expVecs (N KS : ℕ) (cl : BCell2) : List (List ℤ × ℕ) :=
     [(blkC s len (zhullB cl.zs s len).1 cl.lo1 cl.lo2, G), (blkC s len (zhullB cl.zs s len).2 cl.lo1 cl.lo2, G)]) ++
   (List.range KS).map (fun r => (sclC2 N (N - KS + r) cl.lo1 (cl.Ms.getD r 0), cl.Gs.getD r 0))
 
-/-- per-cell checks: enclosures, `M`'s, block coverage, the data vectors are the expected ones, every tail -/
-def bcell2Pre (N KS : ℕ) (cl : BCell2) : Bool :=
-  los1OK N cl.A Ebox Bbox 0 cl.lo1 && losOK N cl.A Ebox Bbox 0 cl.lo2 && zsOK N cl.A Ebox Bbox 0 cl.zs &&
-  (List.range KS).all (fun r => MOK N cl.A Ebox Bbox (N - KS + r) (cl.Ms.getD r 0)) &&
-  blocksCover 0 (N - KS) cl.blocks && decide (cl.vecs = expVecs N KS cl) &&
-  cl.vecs.all (fun (c, G) => vecTail N G c)
-
 /-- one centre `g`, one cell: the active vectors (`g < G`) -/
 def cell2CentreOK (g N : ℕ) (cl : BCell2) (wu : List (Iz × Iz)) : Bool :=
   cl.vecs.all (fun (c, G) => decide (G ≤ g) || vecOK N c wu)
@@ -1782,12 +994,6 @@ def bandCentres2 (N KS : ℕ) (cells : List BCell2) (zc zs : Iz) : ℕ → ℕ �
     wuCells2 N g cells (wuRow N (ixIv g) (ix2Iv g) 0 (Iz.c 1, Iz.pt 0) (rowAux c s N (Iz.c 1) (Iz.pt 0))) &&
     (match rot c s zc zs with
      | (c', s') => bandCentres2 N KS cells zc zs k (g + 1) c' s')
-
-/-- the whole v2 check of a group of cells, `GM` = max centres -/
-def band2OK (N KS GM : ℕ) (z0c z0s : Iz) (cells : List BCell2) : Bool :=
-  (cells.all fun cl => bcell2Pre N KS cl) &&
-  (match rot z0c z0s z0c z0s, zpow z0c z0s 13 with
-   | (zc, zs), (c, s) => bandCentres2 N KS cells zc zs GM 0 c s)
 
 /-! ## Soundness, part 4 (wDG run 13): the glue g1–g8.
 g1 weight rows (`wuRow` ⇒ `W_i ∋ w_i(x)`, `U_i ∋ u_i(x)`); g2+g4 one coefficient vector: centre checks (second-order ξ-step) and the
@@ -2126,56 +1332,6 @@ theorem master (G1 G2 : ℝ → ℝ) (h1c : Continuous G1) (h2c : Continuous G2)
   linarith
 
 /-! ### profile facts on `[0, 1]` -/
-
-/-- `gprof = ggf` at `e = 1/m` -/
-lemma gprof_eq (m : ℕ) (hm : 0 < m) {a : ℝ} (ha : 0 < a) (t : ℝ) :
-    WDG234LC.gprof m a t = ggf a (1 / (m : ℝ)) t := by
-  have hmR : (0 : ℝ) < m := by exact_mod_cast hm
-  have hu : 0 < a * a + t * t := by nlinarith [mul_pos ha ha, mul_self_nonneg t]
-  have hii : (Real.sqrt (a * a + t * t))⁻¹ * (Real.sqrt (a * a + t * t))⁻¹ = (a * a + t * t)⁻¹ := by
-    rw [← mul_inv, Real.mul_self_sqrt hu.le]
-  unfold WDG234LC.gprof ggf nnf qf iR Rr cc
-  rw [hii]
-  simp only [sq]
-  field_simp
-  try ring
-
-lemma nnf_nonneg (a : ℝ) {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) : 0 ≤ nnf a t := by
-  unfold nnf cc Rr
-  exact sub_nonneg.2 (Real.sqrt_le_sqrt (by nlinarith))
-
-lemma qf_nonneg {a e : ℝ} (he : 0 ≤ e) (t : ℝ) : 0 ≤ qf a e t := by
-  unfold qf
-  have : 0 ≤ e * (a * a) * (iR a t * iR a t) * (1 / 2) :=
-    mul_nonneg (mul_nonneg (mul_nonneg he (mul_self_nonneg a)) (mul_self_nonneg _)) (by norm_num)
-  linarith
-
-lemma g1f_nonpos {a : ℝ} (ha : 0 < a) {e : ℝ} (he : 0 ≤ e) {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) : g1f a e t ≤ 0 := by
-  have hiR : 0 < iR a t := inv_pos.2 (Rr_pos ha t)
-  have hn := nnf_nonneg a ht0 ht1
-  have hq := qf_nonneg (a := a) he t
-  have hn1 : n1f a t ≤ 0 := by
-    unfold n1f; have := mul_nonneg ht0 hiR.le; linarith
-  have hq1 : q1f a e t ≤ 0 := by
-    unfold q1f
-    have : 0 ≤ (e * (a * a) * t) * ((iR a t * iR a t) * (iR a t * iR a t)) :=
-      mul_nonneg (mul_nonneg (mul_nonneg he (mul_self_nonneg a)) ht0)
-        (mul_nonneg (mul_self_nonneg _) (mul_self_nonneg _))
-    linarith
-  unfold g1f
-  nlinarith [mul_nonneg (neg_nonneg.2 hn1) hq, mul_nonneg hn (neg_nonneg.2 hq1)]
-
-lemma cont_gg {a : ℝ} (ha : 0 < a) (e : ℝ) : Continuous (fun t => ggf a e t) := by
-  have h1 := cont_iR ha
-  have h2 := cont_Rr ha
-  unfold ggf nnf qf
-  fun_prop
-
-lemma cont_g2 {a : ℝ} (ha : 0 < a) (e : ℝ) : Continuous (fun t => g2f a e t) := by
-  have h1 := cont_iR ha
-  have h2 := cont_Rr ha
-  unfold g2f nnf n1f n2f qf q1f q2f
-  fun_prop
 
 /-! ### per-piece readings of the enclosure lists -/
 
@@ -2560,85 +1716,6 @@ def HubCos (m : ℕ) (a z ξ : ℝ) : Prop :=
     (if WDG234LC.gprof m a t ≤ z then WDG234LC.gprof m a t ^ 2 / 2 else z * WDG234LC.gprof m a t - z ^ 2 / 2) *
       Real.cos (ξ * t)
 
-/-- `t_z = 0` slice: the Huber inequality at the top level `z = g(0)` IS Lemma C (`I_{g(0)} = ½ I_LemmaC`) -/
-theorem lemmaC_of_hub (m : ℕ) (hm : 0 < m) (a ξ : ℝ) (ha : 0 < a) (h : HubCos m a (WDG234LC.gprof m a 0) ξ) :
-    WDG234LC.LemmaCcos m a ξ := by
-  unfold HubCos at h
-  unfold WDG234LC.LemmaCcos
-  have e : ∫ t in (0 : ℝ)..1, (1 - (m : ℝ) / ((m : ℝ) + 1) * t) *
-      (if WDG234LC.gprof m a t ≤ WDG234LC.gprof m a 0 then WDG234LC.gprof m a t ^ 2 / 2
-        else WDG234LC.gprof m a 0 * WDG234LC.gprof m a t - WDG234LC.gprof m a 0 ^ 2 / 2) * Real.cos (ξ * t) =
-      ∫ t in (0 : ℝ)..1, (1 / 2) * (WDG234LC.Fprof m a t * Real.cos (ξ * t)) := by
-    apply intervalIntegral.integral_congr
-    intro t ht
-    rw [Set.uIcc_of_le zero_le_one] at ht
-    have hle := (WDG234LC.gprof_anti hm ha le_rfl ht.1 ht.2).2
-    simp only [if_pos hle, WDG234LC.Fprof]
-    ring
-  rw [e, intervalIntegral.integral_const_mul] at h
-  linarith
-
-/-- the `a`-form instance: per-subcell kernel checks ⇒ the Huber inequality on the subcell, every `ξ ≥ 3` -/
-theorem bcell2_sound (cl : BCell2) (hpre : bcell2Pre 64 2 cl = true)
-    (hcen : ∀ (v : List ℤ) (G : ℕ), (v, G) ∈ cl.vecs → ∀ g : ℕ, g < G → ∃ wu : List (Iz × Iz),
-      wuGood (((13 + 2 * g : ℕ) : ℝ) / 4) 0 wu ∧ wu.length = 64 ∧ vecOK 64 v wu = true)
-    (hA : 0 < vz cl.A.lo) :
-    ∀ m : ℕ, 30 ≤ m → ∀ a : ℝ, cl.A.mem a → ∀ z : ℝ, 0 < z → z ≤ WDG234LC.gprof m a 0 → ∀ ξ : ℝ, 3 ≤ ξ →
-      HubCos m a z ξ := by
-  intro m hm a ha z hz hzg ξ hξ
-  have ha0 : 0 < a := lt_of_lt_of_le hA ha.1
-  have hm0 : 0 < m := by omega
-  have hmR : (0 : ℝ) < m := by exact_mod_cast hm0
-  obtain ⟨e, he⟩ : ∃ e : ℝ, e = 1 / (m : ℝ) := ⟨_, rfl⟩
-  obtain ⟨b, hb⟩ : ∃ b : ℝ, b = (m : ℝ) / ((m : ℝ) + 1) := ⟨_, rfl⟩
-  have he0 : 0 ≤ e := by rw [he]; positivity
-  have hb0 : 0 ≤ b := by rw [hb]; positivity
-  have hb1 : b ≤ 1 := by rw [hb, div_le_one (by positivity)]; linarith
-  have hE : Ebox.mem e := by rw [he]; exact memE m hm
-  have hB : Bbox.mem b := by rw [hb]; exact memB m hm
-  unfold bcell2Pre at hpre
-  simp only [Bool.and_eq_true, decide_eq_true_eq] at hpre
-  obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := hpre
-  obtain ⟨hl1, hb1'⟩ := los1OK_sound ha0 ha hE hB cl.lo1 0 h1
-  obtain ⟨hl2, hb2'⟩ := losOK_sound ha0 ha hE hB cl.lo2 0 h2
-  obtain ⟨hl3, hb3'⟩ := zsOK_sound ha0 ha hE hB cl.zs 0 h3
-  simp only [zero_add] at hl1 hl2 hl3
-  have hg_eq : ∀ t, WDG234LC.gprof m a t = ggf a e t := fun t => by rw [he]; exact gprof_eq m hm0 ha0 t
-  have hanti : ∀ s u : ℝ, 0 ≤ s → s ≤ u → u ≤ 1 → 0 ≤ ggf a e u ∧ ggf a e u ≤ ggf a e s := by
-    intro s u hs hsu hu
-    have := WDG234LC.gprof_anti hm0 ha0 hs hsu hu
-    rw [hg_eq, hg_eq] at this
-    exact this
-  have hg1 : ggf a e 1 = 0 := by simp [ggf, nnf, Rr_one]
-  have hA1 : ∀ i : ℕ, i < 64 → ∀ t ∈ Set.Icc ((i : ℝ) / 64) (((i : ℝ) + 1) / 64),
-      vz (cl.lo1.getD i 0) ≤ G1g (g1f a e) (g2f a e) b t := by
-    intro i hi t ht
-    exact losBound_get _ cl.lo1 0 i hb1' (by omega) t (by simpa using ht)
-  have hB2 : ∀ i : ℕ, i < 64 → ∀ t ∈ Set.Icc ((i : ℝ) / 64) (((i : ℝ) + 1) / 64),
-      vz (cl.lo2.getD i 0) / 2 ≤ G2g (ggf a e) (g1f a e) (g2f a e) b t := by
-    intro i hi t ht
-    have := losBound_get _ cl.lo2 0 i hb2' (by omega) t (by simpa using ht)
-    have hF : F2f a e b t = 2 * G2g (ggf a e) (g1f a e) (g2f a e) b t := by unfold F2f G2g; ring
-    rw [hF] at this; linarith
-  have hZ : ∀ k : ℕ, k < 64 → ∀ t ∈ Set.Icc ((k : ℝ) / 64) (((k : ℝ) + 1) / 64),
-      vz (cl.zs.getD k (0, 0)).1 ≤ ggf a e t ∧ ggf a e t ≤ vz (cl.zs.getD k (0, 0)).2 := by
-    intro k hk t ht
-    exact (zsBound_get _ cl.zs 0 k hb3' (by omega)).2 t (by simpa using ht)
-  have hM : ∀ r : ℕ, r < 2 → ∀ t ∈ Set.Icc (((64 - 2 + r : ℕ) : ℝ) / 64) 1,
-      |(1 - b * t) * g2f a e t| ≤ vz (cl.Ms.getD r 0) := by
-    intro r hr
-    exact MOK_sound ha0 ha hE hB (64 - 2 + r) (cl.Ms.getD r 0) (List.all_eq_true.1 h4 r (List.mem_range.2 hr))
-  have hcore := hub_core (ggf a e) (g1f a e) (g2f a e) (hd_g ha0 e) (hd_g1 ha0 e) (cont_g2 ha0 e) hanti hg1
-    (fun t ht => g1f_nonpos ha0 he0 ht.1 ht.2) b hb0 hb1 cl h5 h6 h7 hl1 hA1 hB2 hZ hM hcen z hz
-    (by rw [← hg_eq 0]; exact hzg) ξ hξ
-  have hgoal : (fun t => (1 - (m : ℝ) / ((m : ℝ) + 1) * t) *
-      (if WDG234LC.gprof m a t ≤ z then WDG234LC.gprof m a t ^ 2 / 2 else z * WDG234LC.gprof m a t - z ^ 2 / 2) *
-        Real.cos (ξ * t)) = (fun t => (1 - b * t) * WDG234S1.hub z (ggf a e t) * Real.cos (ξ * t)) := by
-    funext t; rw [hg_eq t, hb]; rfl
-  unfold HubCos
-  rw [hgoal]
-  exact hcore
-
 /-! ### g8: centre ranges, the cell list, the `a`-covering -/
 
 lemma ixIv_mem (g : ℕ) : (ixIv g).mem ((((13 + 2 * g : ℕ) : ℝ) / 4)⁻¹) := by
@@ -2755,17 +1832,6 @@ lemma coverOK2_sound : ∀ (cls : List BCell2) (p q : ℤ), coverOK2 p q cls = t
       · exact absurd (le_trans h2 (vz_le hq)) (not_le.2 ha)
       · obtain ⟨cl', hm, hmem⟩ := coverOK2_sound cls cl.A.hi q hc a ha.le h2
         exact ⟨cl', List.mem_cons_of_mem _ hm, hmem⟩
-
-/-- LEAF ASSEMBLY: per-cell checks + centre facts + covering ⇒ the Huber inequality on `[vz p, vz q]`, `ξ ≥ 3` -/
-theorem leaf_sound (cells : List BCell2) (hpre : ∀ cl ∈ cells, bcell2Pre 64 2 cl = true)
-    (hcen : ∀ cl ∈ cells, ∀ (v : List ℤ) (G : ℕ), (v, G) ∈ cl.vecs → ∀ g : ℕ, g < G → ∃ wu : List (Iz × Iz),
-      wuGood (((13 + 2 * g : ℕ) : ℝ) / 4) 0 wu ∧ wu.length = 64 ∧ vecOK 64 v wu = true)
-    (hA : ∀ cl ∈ cells, 0 < vz cl.A.lo) (p q : ℤ) (hcov : coverOK2 p q cells = true) :
-    ∀ m : ℕ, 30 ≤ m → ∀ a : ℝ, vz p ≤ a → a ≤ vz q → ∀ z : ℝ, 0 < z → z ≤ WDG234LC.gprof m a 0 →
-      ∀ ξ : ℝ, 3 ≤ ξ → HubCos m a z ξ := by
-  intro m hm a h1 h2 z hz hzg ξ hξ
-  obtain ⟨cl, hcl, hmem⟩ := coverOK2_sound cells p q hcov a h1 h2
-  exact bcell2_sound cl (hpre cl hcl) (hcen cl hcl) (hA cl hcl) m hm a hmem z hz hzg ξ hξ
 
 /-! ===== wDG run 14: HAT instance (v5 parametric checker + soundness part 6) ===== -/
 
@@ -3414,56 +2480,38 @@ lemma base_cos : z0c.mem (Real.cos (1 / 256)) := by
   exact h
 
 -- subcell b ∈ [63/64, 9/8]
-set_option maxRecDepth 100000 in
 def hd0 : BCell2 := ⟨⟨(Int.ofNat 18158513697557839872), (Int.ofNat 20752587082923245568)⟩, [(Int.negSucc 20041249896638971903), (Int.negSucc 19218019597844217855), (Int.negSucc 18381743425159430143), (Int.negSucc 17533646195396706303), (Int.negSucc 16674998167715971071), (Int.negSucc 15807106454143369215), (Int.negSucc 14931306132243742719), (Int.negSucc 14048951194064257023), (Int.negSucc 13161405466355433471), (Int.negSucc 12270033633384857599), (Int.negSucc 11376192487619035135), (Int.negSucc 10481222523985854463), (Int.negSucc 9586439982155825151), (Int.negSucc 8693129427522945023), (Int.negSucc 7802536946567217151), (Int.negSucc 6915864016510255103), (Int.negSucc 6034262093337722879), (Int.negSucc 5158827945954902015), (Int.negSucc 4290599749175738367), (Int.negSucc 3430553934085750783), (Int.negSucc 2579602781065183231), (Int.negSucc 1738592729752928255), (Int.negSucc 908303370215751679), (Int.negSucc 89447071651725311), (Int.ofNat 717330800697147392), (Int.ofNat 1511451135267831808), (Int.ofNat 2292399846822248448), (Int.ofNat 3059726230921150464), (Int.ofNat 3813040958358945792), (Int.ofNat 4552013766903988224), (Int.ofNat 5276370905541378048), (Int.ofNat 5985892383512854528), (Int.ofNat 6680409073277468672), (Int.ofNat 7359799712171425792), (Int.ofNat 8023987844022272000), (Int.ofNat 8672938737174315008), (Int.ofNat 9306656311305306112), (Int.ofNat 9925180101287215104), (Int.ofNat 10528582282099294208), (Int.ofNat 11116964774758318080), (Int.ofNat 11690456450177433600), (Int.ofNat 12249210443855298560), (Int.ofNat 12793401591579279360), (Int.ofNat 13323223993726009344), (Int.ofNat 13838888712856928256), (Int.ofNat 14340621607695810560), (Int.ofNat 14828661304276811776), (Int.ofNat 15303257303860379648), (Int.ofNat 15764668225352105984), (Int.ofNat 16213160179724713984), (Int.ofNat 16649005272013996032), (Int.ofNat 17072480226526625792), (Int.ofNat 17483865130142793728), (Int.ofNat 17883442288093298688), (Int.ofNat 18271495186288738304), (Int.ofNat 18648307554530099200), (Int.ofNat 19014162524309291008), (Int.ofNat 19369341875243712512), (Int.ofNat 19714125364440596480), (Int.ofNat 20048790132550008832), (Int.ofNat 20373610181322342400), (Int.ofNat 20688855917016383488), (Int.ofNat 20994793754289242112), (Int.ofNat 21291685776122183680)], [(Int.negSucc 16956723138115141631), (Int.negSucc 16272729204108296191), (Int.negSucc 15554818888154742783), (Int.negSucc 14806078039682711551), (Int.negSucc 14029706893031636991), (Int.negSucc 13228999000486576127), (Int.negSucc 12407319447499440127), (Int.negSucc 11568082664904720383), (Int.negSucc 10714730153876914175), (Int.negSucc 9850708432112320511), (Int.negSucc 8979447496212217855), (Int.negSucc 8104340074423910399), (Int.negSucc 7228721918042439679), (Int.negSucc 6355853349392220159), (Int.negSucc 5488902250266886143), (Int.negSucc 4630928639322488831), (Int.negSucc 3784870949690540031), (Int.negSucc 2953534081771503615), (Int.negSucc 2139579270635192319), (Int.negSucc 1345515774252417023), (Int.negSucc 573694358046375935), (Int.ofNat 173697475960373248), (Int.ofNat 894638590682726400), (Int.ofNat 1587275741018456064), (Int.ofNat 2249923637534523392), (Int.ofNat 2881063668865302528), (Int.ofNat 3479341413936660480), (Int.ofNat 4043563079106035712), (Int.ofNat 4572690997389033472), (Int.ofNat 5065838325399552000), (Int.ofNat 5522263070275010560), (Int.ofNat 5941361573439209472), (Int.ofNat 6322661570790817792), (Int.ofNat 6665814941104078848), (Int.ofNat 6970590244982751232), (Int.ofNat 7236865147531165696), (Int.ofNat 7464618807806394368), (Int.ofNat 7648069294747549696), (Int.ofNat 7777594657462026240), (Int.ofNat 7868665474802778112), (Int.ofNat 7921620996891607040), (Int.ofNat 7936864805883740160), (Int.ofNat 7914858185612066816), (Int.ofNat 7856113797264572416), (Int.ofNat 7761189677083656192), (Int.ofNat 7630683566791196672), (Int.ofNat 7465227582443618304), (Int.ofNat 7265483223495344128), (Int.ofNat 7032136719671492608), (Int.ofNat 6765894710851534848), (Int.ofNat 6467480252045066240), (Int.ofNat 6137629134064451584), (Int.ofNat 5777086508200624128), (Int.ofNat 5386603802570784768), (Int.ofNat 4966935916481347584), (Int.ofNat 4518838678679715840), (Int.ofNat 4043066555016151040), (Int.ofNat 3540370590600790016), (Int.ofNat 3011496572128067584), (Int.ofNat 2457183395386490880), (Int.ofNat 1878161624263557120), (Int.ofNat 1275152226867740672), (Int.ofNat 648865475899424768), (Int.ofNat 0)], [((Int.ofNat 7361132161233059840), (Int.ofNat 7803812977508876288)), ((Int.ofNat 7354379369290137600), (Int.ofNat 7801493534275534848)), ((Int.ofNat 7343131658872160256), (Int.ofNat 7794537020608479232)), ((Int.ofNat 7327399410579537920), (Int.ofNat 7782948877224640512)), ((Int.ofNat 7307197090247999488), (Int.ofNat 7766738147680976896)), ((Int.ofNat 7282543182896693248), (Int.ofNat 7745917442286682112)), ((Int.ofNat 7253460108942770176), (Int.ofNat 7720502887838646272)), ((Int.ofNat 7219974123638751232), (Int.ofNat 7690514064035807232)), ((Int.ofNat 7182115200756088832), (Int.ofNat 7655973926740164608)), ((Int.ofNat 7139916901672550400), (Int.ofNat 7616908719275638784)), ((Int.ofNat 7093416231104937984), (Int.ofNat 7573347871966101504)), ((Int.ofNat 7042653481215197184), (Int.ofNat 7525323891456081920)), ((Int.ofNat 6987672064945553408), (Int.ofNat 7472872240149692416)), ((Int.ofNat 6928518340763713536), (Int.ofNat 7416031207193837568)), ((Int.ofNat 6865241429891874816), (Int.ofNat 7354841772012339200)), ((Int.ofNat 6797893027848257536), (Int.ofNat 7289347461213061120)), ((Int.ofNat 6726527211727224832), (Int.ofNat 7219594200344428544)), ((Int.ofNat 6651200244660830208), (Int.ofNat 7145630161273094144)), ((Int.ofNat 6571970379072405504), (Int.ofNat 7067505606575259648)), ((Int.ofNat 6488897659946926080), (Int.ofNat 6985272731579187200)), ((Int.ofNat 6402043729510662144), (Int.ofNat 6898985505686290432)), ((Int.ofNat 6311471634393858048), (Int.ofNat 6808699513323126784)), ((Int.ofNat 6217245636501176320), (Int.ofNat 6714471795816136704)), ((Int.ofNat 6119431028579762176), (Int.ofNat 6616360695111876608)), ((Int.ofNat 6018093955122462720), (Int.ofNat 6514425699695067136)), ((Int.ofNat 5913301239696719872), (Int.ofNat 6408727294013079552)), ((Int.ofNat 5805120219085012992), (Int.ofNat 6299326811574632448)), ((Int.ofNat 5693618584941494272), (Int.ofNat 6186286292561559552)), ((Int.ofNat 5578864233199697920), (Int.ofNat 6069668346272415744)), ((Int.ofNat 5460925121835302912), (Int.ofNat 5949536019069009920)), ((Int.ofNat 5339869136832954368), (Int.ofNat 5825952667876196352)), ((Int.ofNat 5215763966910791680), (Int.ofNat 5698981839704686592)), ((Int.ofNat 5088676986683916288), (Int.ofNat 5568687157347876864)), ((Int.ofNat 4958675148535234560), (Int.ofNat 5435132211470794752)), ((Int.ofNat 4825824882908463104), (Int.ofNat 5298380458990501888)), ((Int.ofNat 4690192006989742080), (Int.ofNat 5158495127999610880)), ((Int.ofNat 4551841641526198272), (Int.ofNat 5015539129149030400)), ((Int.ofNat 4410838135613685760), (Int.ofNat 4869574973338943488)), ((Int.ofNat 4267244999118159872), (Int.ofNat 4720664695768350720)), ((Int.ofNat 4121124842361585664), (Int.ofNat 4568869786108297216)), ((Int.ofNat 3972539322971717632), (Int.ofNat 4414251124631011328)), ((Int.ofNat 3821549099291770880), (Int.ofNat 4256868924244623360)), ((Int.ofNat 3668213790182211584), (Int.ofNat 4096782678081142784)), ((Int.ofNat 3512591940728127488), (Int.ofNat 3934051112436367360)), ((Int.ofNat 3354740993550188544), (Int.ofNat 3768732144977838080)), ((Int.ofNat 3194717265400430592), (Int.ofNat 3600882847650414592)), ((Int.ofNat 3032575928589877248), (Int.ofNat 3430559414547906560)), ((Int.ofNat 2868370996862124032), (Int.ofNat 3257817133828014080)), ((Int.ofNat 2702155315561889792), (Int.ofNat 3082710364106784768)), ((Int.ofNat 2533980555578441728), (Int.ofNat 2905292514460172288)), ((Int.ofNat 2363897210745126912), (Int.ofNat 2725616028317908992)), ((Int.ofNat 2191954598527238144), (Int.ofNat 2543732370578604032)), ((Int.ofNat 2018200863645892608), (Int.ofNat 2359692017962844160)), ((Int.ofNat 1842682984134606848), (Int.ofNat 2173544452251975680)), ((Int.ofNat 1665446780029894656), (Int.ofNat 1985338156244795392)), ((Int.ofNat 1486536923940913152), (Int.ofNat 1795120612180492288)), ((Int.ofNat 1305996953682706432), (Int.ofNat 1602938302460067840)), ((Int.ofNat 1123869286419398656), (Int.ofNat 1408836712397799424)), ((Int.ofNat 940195234350891008), (Int.ofNat 1212860334885306368)), ((Int.ofNat 755015021624295424), (Int.ofNat 1015052676766892032)), ((Int.ofNat 568367802386219008), (Int.ofNat 815456266741612544)), ((Int.ofNat 380291679724240896), (Int.ofNat 614112664674631680)), ((Int.ofNat 190823725346586624), (Int.ofNat 411062472032649216)), ((Int.ofNat 0), (Int.ofNat 206345343611174912))], [(Int.ofNat 533836233500000256), (Int.ofNat 392233088932904960)], [(0, 8, 125), (8, 8, 137), (16, 8, 136), (24, 8, 113), (32, 8, 85), (40, 8, 59), (48, 8, 43), (56, 6, 33)], [31, 27], [([(Int.negSucc 312796332057559119596365737075054477311), (Int.negSucc 300178871008965061333409905418040246271), (Int.negSucc 286935763142693898236269040232451538943), (Int.negSucc 273123932333398194722103611404983468031), (Int.negSucc 258802412484913395881620485582798979071), (Int.negSucc 244031958913335329924104924221929422847), (Int.negSucc 228874646488781565416203816245917646847), (Int.negSucc 213393460343013347602179014866495340543), (Int.negSucc 197651884967425998643344971966674108415), (Int.negSucc 181713497391908657361762448688799547391), (Int.negSucc 165641569885938801167077300546668855295), (Int.negSucc 149498687239206095657104105093359206399), (Int.negSucc 133346383202143717248061649271526522879), (Int.negSucc 117244800106267941403911374112355778559), (Int.negSucc 101252375056281704106740730006763208703), (Int.negSucc 85425555433193958496916645831887552511), (Int.negSucc 69818545760959411818169607715618291711), (Int.negSucc 54483087319417666549378114501482643455), (Int.negSucc 39468271230821538803214421417126789119), (Int.negSucc 24820385134773492635370592443285110783), (Int.negSucc 10582792999412590915379715976332312575), (Int.ofNat 3204152885290322520174563094081568768), (Int.ofNat 16503169120788448500435518260405862400), (Int.ofNat 29280069368975141449280151658036199424), (Int.ofNat 41503765526989006667145074944583401472), (Int.ofNat 53146244159620917425778180839071285248), (Int.ofNat 64182520607948303629727817405227335680), (Int.ofNat 74590573266170011126039958450803310592), (Int.ofNat 84351260556991171961480651936735690752), (Int.ofNat 93448223107434904983037281967276032000), (Int.ofNat 101867773565060664213183166187265064960), (Int.ofNat 109598776394605394259095553214620106752), (Int.ofNat 116632519861056642762374669978275151872), (Int.ofNat 122962582261256250328886011874789818368), (Int.ofNat 128584694291893177848930794964791590912), (Int.ofNat 133496599272455730745673736837960564736), (Int.ofNat 137697912755403463777307601402947698688), (Int.ofNat 141081976938204352313329056006837108736), (Int.ofNat 143471298155252702623085622697226403840), (Int.ofNat 145151258215321102284879848666659028992), (Int.ofNat 146128115178583402568249044672068976640), (Int.ofNat 146409313821769794572540405818652098560), (Int.ofNat 146003363329690927831339851526392774656), (Int.ofNat 144919720632078093068056264105321824256), (Int.ofNat 143168679680678683462402976434222006272), (Int.ofNat 140761266864058370693794662589191421952), (Int.ofNat 137709142665334899100916954788490379264), (Int.ofNat 134024509595648908998531363938498510848), (Int.ofNat 129720026359115432747063158953138454528), (Int.ofNat 124808728160743350766067515191478714368), (Int.ofNat 119303953011245882855899059575419043840), (Int.ofNat 113219273855430509327631573901580959744), (Int.ofNat 106568436308457270095750343446230990848), (Int.ofNat 99365301772493959514928525350522585088), (Int.ofNat 91623795681847418966312650844084895744), (Int.ofNat 83357860615984548923744713440692797440), (Int.ofNat 74581414013357477024100048796532080640), (Int.ofNat 65308310210900708410565240134729465856), (Int.ofNat 55552306544900059961427360545184415744), (Int.ofNat 45327033236863264633913405788473262080), (Int.ofNat 34645966811852477908862341524404305920), (Int.ofNat 23522406784050032919337041068086525952), (Int.ofNat 11969455372182441730204445961604825088), (Int.ofNat 0)], 125), ([(Int.negSucc 312796332057779268965311243813287624703), (Int.negSucc 300178871008965061333409905418040246271), (Int.negSucc 286935763142693898236269040232451538943), (Int.negSucc 273658591445371902218463411198811439103), (Int.negSucc 260257134202317257343648612282869481471), (Int.negSucc 246711404967416683525456871956903100415), (Int.negSucc 233042241131923170409906220693161246719), (Int.negSucc 219270775297254944939366374391702093823), (Int.negSucc 197651884967425998643344971966674108415), (Int.negSucc 181713497391908657361762448688799547391), (Int.negSucc 165641569885938801167077300546668855295), (Int.negSucc 149498687239206095657104105093359206399), (Int.negSucc 133346383202143717248061649271526522879), (Int.negSucc 117244800106267941403911374112355778559), (Int.negSucc 101252375056281704106740730006763208703), (Int.negSucc 85425555433193958496916645831887552511), (Int.negSucc 69818545760959411818169607715618291711), (Int.negSucc 54483087319417666549378114501482643455), (Int.negSucc 39468271230821538803214421417126789119), (Int.negSucc 24820385134773492635370592443285110783), (Int.negSucc 10582792999412590915379715976332312575), (Int.ofNat 3204152885290322520174563094081568768), (Int.ofNat 16503169120788448500435518260405862400), (Int.ofNat 29280069368975141449280151658036199424), (Int.ofNat 41503765526989006667145074944583401472), (Int.ofNat 53146244159620917425778180839071285248), (Int.ofNat 64182520607948303629727817405227335680), (Int.ofNat 74590573266170011126039958450803310592), (Int.ofNat 84351260556991171961480651936735690752), (Int.ofNat 93448223107434904983037281967276032000), (Int.ofNat 101867773565060664213183166187265064960), (Int.ofNat 109598776394605394259095553214620106752), (Int.ofNat 116632519861056642762374669978275151872), (Int.ofNat 122962582261256250328886011874789818368), (Int.ofNat 128584694291893177848930794964791590912), (Int.ofNat 133496599272455730745673736837960564736), (Int.ofNat 137697912755403463777307601402947698688), (Int.ofNat 141081976938204352313329056006837108736), (Int.ofNat 143471298155252702623085622697226403840), (Int.ofNat 145151258215321102284879848666659028992), (Int.ofNat 146128115178583402568249044672068976640), (Int.ofNat 146409313821769794572540405818652098560), (Int.ofNat 146003363329690927831339851526392774656), (Int.ofNat 144919720632078093068056264105321824256), (Int.ofNat 143168679680678683462402976434222006272), (Int.ofNat 140761266864058370693794662589191421952), (Int.ofNat 137709142665334899100916954788490379264), (Int.ofNat 134024509595648908998531363938498510848), (Int.ofNat 129720026359115432747063158953138454528), (Int.ofNat 124808728160743350766067515191478714368), (Int.ofNat 119303953011245882855899059575419043840), (Int.ofNat 113219273855430509327631573901580959744), (Int.ofNat 106568436308457270095750343446230990848), (Int.ofNat 99365301772493959514928525350522585088), (Int.ofNat 91623795681847418966312650844084895744), (Int.ofNat 83357860615984548923744713440692797440), (Int.ofNat 74581414013357477024100048796532080640), (Int.ofNat 65308310210900708410565240134729465856), (Int.ofNat 55552306544900059961427360545184415744), (Int.ofNat 45327033236863264633913405788473262080), (Int.ofNat 34645966811852477908862341524404305920), (Int.ofNat 23522406784050032919337041068086525952), (Int.ofNat 11969455372182441730204445961604825088), (Int.ofNat 0)], 125), ([(Int.negSucc 272476545883453358196667484793720537087), (Int.negSucc 261284082866472765492876674524755525631), (Int.negSucc 249914250939173677848802289018227130367), (Int.negSucc 238383702448890793603063053679893413887), (Int.negSucc 226709707567397738250867558626763997183), (Int.negSucc 214910037510152804047628416387804823551), (Int.negSucc 203002843706095342899337561582170275839), (Int.negSucc 191006534741419730673293152273697865727), (Int.negSucc 197651884967425998643344971966674108415), (Int.negSucc 181713497391908657361762448688799547391), (Int.negSucc 165641569885938801167077300546668855295), (Int.negSucc 149498687239206095657104105093359206399), (Int.negSucc 133346383202143717248061649271526522879), (Int.negSucc 118189927851081484818947303155043401727), (Int.negSucc 106081623017195435658439340767464914943), (Int.negSucc 94026607558763419630857624242500927487), (Int.negSucc 69818545760959411818169607715618291711), (Int.negSucc 54483087319417666549378114501482643455), (Int.negSucc 39468271230821538803214421417126789119), (Int.negSucc 24820385134773492635370592443285110783), (Int.negSucc 10582792999412590915379715976332312575), (Int.ofNat 3204152885290322520174563094081568768), (Int.ofNat 16503169120788448500435518260405862400), (Int.ofNat 29280069368975141449280151658036199424), (Int.ofNat 41503765526989006667145074944583401472), (Int.ofNat 53146244159620917425778180839071285248), (Int.ofNat 64182520607948303629727817405227335680), (Int.ofNat 74590573266170011126039958450803310592), (Int.ofNat 84351260556991171961480651936735690752), (Int.ofNat 93448223107434904983037281967276032000), (Int.ofNat 101867773565060664213183166187265064960), (Int.ofNat 109598776394605394259095553214620106752), (Int.ofNat 116632519861056642762374669978275151872), (Int.ofNat 122962582261256250328886011874789818368), (Int.ofNat 128584694291893177848930794964791590912), (Int.ofNat 133496599272455730745673736837960564736), (Int.ofNat 137697912755403463777307601402947698688), (Int.ofNat 141081976938204352313329056006837108736), (Int.ofNat 143471298155252702623085622697226403840), (Int.ofNat 145151258215321102284879848666659028992), (Int.ofNat 146128115178583402568249044672068976640), (Int.ofNat 146409313821769794572540405818652098560), (Int.ofNat 146003363329690927831339851526392774656), (Int.ofNat 144919720632078093068056264105321824256), (Int.ofNat 143168679680678683462402976434222006272), (Int.ofNat 140761266864058370693794662589191421952), (Int.ofNat 137709142665334899100916954788490379264), (Int.ofNat 134024509595648908998531363938498510848), (Int.ofNat 129720026359115432747063158953138454528), (Int.ofNat 124808728160743350766067515191478714368), (Int.ofNat 119303953011245882855899059575419043840), (Int.ofNat 113219273855430509327631573901580959744), (Int.ofNat 106568436308457270095750343446230990848), (Int.ofNat 99365301772493959514928525350522585088), (Int.ofNat 91623795681847418966312650844084895744), (Int.ofNat 83357860615984548923744713440692797440), (Int.ofNat 74581414013357477024100048796532080640), (Int.ofNat 65308310210900708410565240134729465856), (Int.ofNat 55552306544900059961427360545184415744), (Int.ofNat 45327033236863264633913405788473262080), (Int.ofNat 34645966811852477908862341524404305920), (Int.ofNat 23522406784050032919337041068086525952), (Int.ofNat 11969455372182441730204445961604825088), (Int.ofNat 0)], 137), ([(Int.negSucc 306870573335903975612092800521694347263), (Int.negSucc 294265313929353671315148611620905680895), (Int.negSucc 281460296782096090984244264588074287103), (Int.negSucc 268474276225288138105460648059982577663), (Int.negSucc 255326702400946985966420957311692439551), (Int.negSucc 242037589740255620271464717735119814655), (Int.negSucc 228627380881267252982545009421603307519), (Int.negSucc 215116808079602108395344117901960413183), (Int.negSucc 201526754179345350855587355352945917951), (Int.negSucc 187878115154838715086448112877279641599), (Int.negSucc 174191666141577331751249903861551333375), (Int.negSucc 160487932727994882660082932461783220223), (Int.negSucc 146787069107288892448469760141093240831), (Int.negSucc 133108744477786641210982458477389021183), (Int.negSucc 119472038850690862845106839961921912831), (Int.negSucc 105895349182566048733188073602064318463), (Int.negSucc 69818545760959411818169607715618291711), (Int.negSucc 54483087319417666549378114501482643455), (Int.negSucc 39468271230821538803214421417126789119), (Int.negSucc 24820385134773492635370592443285110783), (Int.negSucc 10582792999412590915379715976332312575), (Int.ofNat 3204152885290322520174563094081568768), (Int.ofNat 16503169120788448500435518260405862400), (Int.ofNat 29280069368975141449280151658036199424), (Int.ofNat 41503765526989006667145074944583401472), (Int.ofNat 53146244159620917425778180839071285248), (Int.ofNat 64182520607948303629727817405227335680), (Int.ofNat 74590573266170011126039958450803310592), (Int.ofNat 84351260556991171961480651936735690752), (Int.ofNat 93448223107434904983037281967276032000), (Int.ofNat 101867773565060664213183166187265064960), (Int.ofNat 109598776394605394259095553214620106752), (Int.ofNat 116632519861056642762374669978275151872), (Int.ofNat 122962582261256250328886011874789818368), (Int.ofNat 128584694291893177848930794964791590912), (Int.ofNat 133496599272455730745673736837960564736), (Int.ofNat 137697912755403463777307601402947698688), (Int.ofNat 141081976938204352313329056006837108736), (Int.ofNat 143471298155252702623085622697226403840), (Int.ofNat 145151258215321102284879848666659028992), (Int.ofNat 146128115178583402568249044672068976640), (Int.ofNat 146409313821769794572540405818652098560), (Int.ofNat 146003363329690927831339851526392774656), (Int.ofNat 144919720632078093068056264105321824256), (Int.ofNat 143168679680678683462402976434222006272), (Int.ofNat 140761266864058370693794662589191421952), (Int.ofNat 137709142665334899100916954788490379264), (Int.ofNat 134024509595648908998531363938498510848), (Int.ofNat 129720026359115432747063158953138454528), (Int.ofNat 124808728160743350766067515191478714368), (Int.ofNat 119303953011245882855899059575419043840), (Int.ofNat 113219273855430509327631573901580959744), (Int.ofNat 106568436308457270095750343446230990848), (Int.ofNat 99365301772493959514928525350522585088), (Int.ofNat 91623795681847418966312650844084895744), (Int.ofNat 83357860615984548923744713440692797440), (Int.ofNat 74581414013357477024100048796532080640), (Int.ofNat 65308310210900708410565240134729465856), (Int.ofNat 55552306544900059961427360545184415744), (Int.ofNat 45327033236863264633913405788473262080), (Int.ofNat 34645966811852477908862341524404305920), (Int.ofNat 23522406784050032919337041068086525952), (Int.ofNat 11969455372182441730204445961604825088), (Int.ofNat 0)], 137), ([(Int.negSucc 245282092938026952466386045498931806207), (Int.negSucc 235206690869803739037709689242425229311), (Int.negSucc 224971622150625304473672464798410866687), (Int.negSucc 214591877144500200394316232284079915007), (Int.negSucc 204083002378063588983316492709311545343), (Int.negSucc 193460995415096710349936476001279148031), (Int.negSucc 182742196085751273986737784403462717439), (Int.negSucc 171943175711919028746442065216115048447), (Int.negSucc 161080625981069469474678180230299910143), (Int.negSucc 150171249075705151323372008175252275199), (Int.negSucc 139231650591663831131754929354935631871), (Int.negSucc 128278236661456256835480320338535907327), (Int.negSucc 117327116560843956140479357234398101503), (Int.negSucc 106394011908487469189908283138085224447), (Int.negSucc 95494173384926845052049595604616085503), (Int.negSucc 84642305704142231469490104674820292607), (Int.negSucc 73852501377107060793050627919587573759), (Int.negSucc 63138183607161655601933153677325893631), (Int.negSucc 52512058472645116481752925173276737535), (Int.negSucc 41986076378921431147991682794251091967), (Int.negSucc 31571402599721858563944249448846065663), (Int.negSucc 21278396593026516495607329592140890111), (Int.negSucc 11116599654123683646639089646944911359), (Int.negSucc 1094730371362330225766825834078797823), (Int.ofNat 41503765526989006667145074944583401472), (Int.ofNat 53146244159620917425778180839071285248), (Int.ofNat 64182520607948303629727817405227335680), (Int.ofNat 74590573266170011126039958450803310592), (Int.ofNat 84351260556991171961480651936735690752), (Int.ofNat 93448223107434904983037281967276032000), (Int.ofNat 101867773565060664213183166187265064960), (Int.ofNat 109598776394605394259095553214620106752), (Int.ofNat 116632519861056642762374669978275151872), (Int.ofNat 122962582261256250328886011874789818368), (Int.ofNat 128584694291893177848930794964791590912), (Int.ofNat 133496599272455730745673736837960564736), (Int.ofNat 137697912755403463777307601402947698688), (Int.ofNat 141081976938204352313329056006837108736), (Int.ofNat 143471298155252702623085622697226403840), (Int.ofNat 145151258215321102284879848666659028992), (Int.ofNat 146128115178583402568249044672068976640), (Int.ofNat 146409313821769794572540405818652098560), (Int.ofNat 146003363329690927831339851526392774656), (Int.ofNat 144919720632078093068056264105321824256), (Int.ofNat 143168679680678683462402976434222006272), (Int.ofNat 140761266864058370693794662589191421952), (Int.ofNat 137709142665334899100916954788490379264), (Int.ofNat 134024509595648908998531363938498510848), (Int.ofNat 129720026359115432747063158953138454528), (Int.ofNat 124808728160743350766067515191478714368), (Int.ofNat 119303953011245882855899059575419043840), (Int.ofNat 113219273855430509327631573901580959744), (Int.ofNat 106568436308457270095750343446230990848), (Int.ofNat 99365301772493959514928525350522585088), (Int.ofNat 91623795681847418966312650844084895744), (Int.ofNat 83357860615984548923744713440692797440), (Int.ofNat 74581414013357477024100048796532080640), (Int.ofNat 65308310210900708410565240134729465856), (Int.ofNat 55552306544900059961427360545184415744), (Int.ofNat 45327033236863264633913405788473262080), (Int.ofNat 34645966811852477908862341524404305920), (Int.ofNat 23522406784050032919337041068086525952), (Int.ofNat 11969455372182441730204445961604825088), (Int.ofNat 0)], 136), ([(Int.negSucc 289379383042856199147841736773103255551), (Int.negSucc 277492605661403364490725969389921763327), (Int.negSucc 265417456449000706134073600584735260671), (Int.negSucc 253171620766354431523106927709364682751), (Int.negSucc 240773440124792394677776124243750158335), (Int.negSucc 228241788161120906042291501252642603007), (Int.negSucc 215595942311828251917502415516320399359), (Int.negSucc 202855453123176488484556548578436186111), (Int.negSucc 190040013146562292709415010674499649535), (Int.negSucc 177169327315232788231927392589630668799), (Int.negSucc 164262986611232486584472346997154643967), (Int.negSucc 151340346693375335967229923459262840831), (Int.negSucc 138420412994244284657581270476443877375), (Int.negSucc 125521733595576272347429084562416730111), (Int.negSucc 112662300974819614601464141603590373375), (Int.negSucc 99859463487936325926134831853078577151), (Int.negSucc 87129847224838509705155999983667773439), (Int.negSucc 74489288638381543308907329582067089407), (Int.negSucc 61952778130296841053651260732430352383), (Int.negSucc 49534414572988498718884959827359956991), (Int.negSucc 37247370554741111027330172459381948415), (Int.negSucc 25103867976970458465103003517901078527), (Int.negSucc 13115163487525878369763920634015907839), (Int.negSucc 1291543119469177214324915648600211455), (Int.ofNat 41503765526989006667145074944583401472), (Int.ofNat 53146244159620917425778180839071285248), (Int.ofNat 64182520607948303629727817405227335680), (Int.ofNat 74590573266170011126039958450803310592), (Int.ofNat 84351260556991171961480651936735690752), (Int.ofNat 93448223107434904983037281967276032000), (Int.ofNat 101867773565060664213183166187265064960), (Int.ofNat 109598776394605394259095553214620106752), (Int.ofNat 116632519861056642762374669978275151872), (Int.ofNat 122962582261256250328886011874789818368), (Int.ofNat 128584694291893177848930794964791590912), (Int.ofNat 133496599272455730745673736837960564736), (Int.ofNat 137697912755403463777307601402947698688), (Int.ofNat 141081976938204352313329056006837108736), (Int.ofNat 143471298155252702623085622697226403840), (Int.ofNat 145151258215321102284879848666659028992), (Int.ofNat 146128115178583402568249044672068976640), (Int.ofNat 146409313821769794572540405818652098560), (Int.ofNat 146003363329690927831339851526392774656), (Int.ofNat 144919720632078093068056264105321824256), (Int.ofNat 143168679680678683462402976434222006272), (Int.ofNat 140761266864058370693794662589191421952), (Int.ofNat 137709142665334899100916954788490379264), (Int.ofNat 134024509595648908998531363938498510848), (Int.ofNat 129720026359115432747063158953138454528), (Int.ofNat 124808728160743350766067515191478714368), (Int.ofNat 119303953011245882855899059575419043840), (Int.ofNat 113219273855430509327631573901580959744), (Int.ofNat 106568436308457270095750343446230990848), (Int.ofNat 99365301772493959514928525350522585088), (Int.ofNat 91623795681847418966312650844084895744), (Int.ofNat 83357860615984548923744713440692797440), (Int.ofNat 74581414013357477024100048796532080640), (Int.ofNat 65308310210900708410565240134729465856), (Int.ofNat 55552306544900059961427360545184415744), (Int.ofNat 45327033236863264633913405788473262080), (Int.ofNat 34645966811852477908862341524404305920), (Int.ofNat 23522406784050032919337041068086525952), (Int.ofNat 11969455372182441730204445961604825088), (Int.ofNat 0)], 136), ([(Int.negSucc 209060858125488355661658493675833917439), (Int.negSucc 200473308267642590261144072910704476159), (Int.negSucc 191749670011891825051398605505392803839), (Int.negSucc 182902720069025269780638432130173501439), (Int.negSucc 173945709182952872070413885214996561919), (Int.negSucc 164892272529287995195909105730201845759), (Int.negSucc 155756337006942106809462816242873139199), (Int.negSucc 146552026821777385469242775733681520639), (Int.negSucc 137293568770638787694861837362182225919), (Int.negSucc 127995198595584478853456680280129535999), (Int.negSucc 118671069715129212131677259174992936959), (Int.negSucc 109335165539558401356252721815004119039), (Int.negSucc 100001216459762571202729893687952670719), (Int.negSucc 90682622455532030500258533041913200639), (Int.negSucc 81392382112790888704249541549589790719), (Int.negSucc 72143028674738258094319410894801469439), (Int.negSucc 62946573586653158751098247018499276799), (Int.negSucc 53814457824007981935681539734776053759), (Int.negSucc 44757511136374593870034793702862356479), (Int.negSucc 35785919191897036148400039129241354239), (Int.negSucc 26909198468845301098704097074762219519), (Int.negSucc 18136178625956790147590957614403420159), (Int.negSucc 9474991978789900821312858630180044799), (Int.negSucc 933069626533513265440925327630008319), (Int.ofNat 7482856285262895942534353432734597120), (Int.ofNat 15766744738152732043687052620731514880), (Int.ofNat 23913233037614603539793606186662625280), (Int.ofNat 31917619647700609543192245605278679040), (Int.ofNat 39775843269927163872066970705849221120), (Int.ofNat 47484458764599362853138296434474352640), (Int.ofNat 55040610490358368132205942779706081280), (Int.ofNat 62442003607464200250442430250305454080), (Int.ofNat 116632519861056642762374669978275151872), (Int.ofNat 122962582261256250328886011874789818368), (Int.ofNat 128584694291893177848930794964791590912), (Int.ofNat 133496599272455730745673736837960564736), (Int.ofNat 137697912755403463777307601402947698688), (Int.ofNat 141081976938204352313329056006837108736), (Int.ofNat 143471298155252702623085622697226403840), (Int.ofNat 145151258215321102284879848666659028992), (Int.ofNat 146128115178583402568249044672068976640), (Int.ofNat 146409313821769794572540405818652098560), (Int.ofNat 146003363329690927831339851526392774656), (Int.ofNat 144919720632078093068056264105321824256), (Int.ofNat 143168679680678683462402976434222006272), (Int.ofNat 140761266864058370693794662589191421952), (Int.ofNat 137709142665334899100916954788490379264), (Int.ofNat 134024509595648908998531363938498510848), (Int.ofNat 129720026359115432747063158953138454528), (Int.ofNat 124808728160743350766067515191478714368), (Int.ofNat 119303953011245882855899059575419043840), (Int.ofNat 113219273855430509327631573901580959744), (Int.ofNat 106568436308457270095750343446230990848), (Int.ofNat 99365301772493959514928525350522585088), (Int.ofNat 91623795681847418966312650844084895744), (Int.ofNat 83357860615984548923744713440692797440), (Int.ofNat 74581414013357477024100048796532080640), (Int.ofNat 65308310210900708410565240134729465856), (Int.ofNat 55552306544900059961427360545184415744), (Int.ofNat 45327033236863264633913405788473262080), (Int.ofNat 34645966811852477908862341524404305920), (Int.ofNat 23522406784050032919337041068086525952), (Int.ofNat 11969455372182441730204445961604825088), (Int.ofNat 0)], 113), ([(Int.negSucc 261114466761352052927747414246595493887), (Int.negSucc 250388721530879663282293067246659960831), (Int.negSucc 239493003548118841318962532219164295167), (Int.negSucc 228443270769305880582809183061108850687), (Int.negSucc 217256073212274154606833934004947779583), (Int.negSucc 205948441045374659325368857916711370751), (Int.negSucc 194537768795806380594380113572622499839), (Int.negSucc 183041697424747792969497766211279126527), (Int.negSucc 171477996028265952163032024858843152383), (Int.negSucc 159864444874890315686151898715599667199), (Int.negSucc 148218721412046798684992876550125780991), (Int.negSucc 136558290748952495108562019005610590207), (Int.negSucc 124900301976680456351144643484234809343), (Int.negSucc 113261491506861879101150929496234262527), (Int.negSucc 101658094415075512509774099810661433343), (Int.negSucc 90105764569501511882929514851533324287), (Int.negSucc 78619504119070031773403817685926543359), (Int.negSucc 67213602702867457107137891426843492351), (Int.negSucc 55901586546271277942362836120262148095), (Int.negSucc 44696177424796464549715027183689269247), (Int.negSucc 33609261303951794715474582212762927103), (Int.negSucc 22651866320010952841458881549022789631), (Int.negSucc 11834149636106271481898869084609576959), (Int.negSucc 1165392604660930940196289180141092863), (Int.ofNat 9345996406488674303281560098254618624), (Int.ofNat 19692472238844097579678788479432523776), (Int.ofNat 29867336952231781141423288163663609856), (Int.ofNat 39864718385487732347195626061675102208), (Int.ofNat 49679544026246849584659912639249383424), (Int.ofNat 59307510936970183448026990515666812928), (Int.ofNat 68745052456364173355108055442633261056), (Int.ofNat 77989302357530201018928416975923183616), (Int.ofNat 116632519861056642762374669978275151872), (Int.ofNat 122962582261256250328886011874789818368), (Int.ofNat 128584694291893177848930794964791590912), (Int.ofNat 133496599272455730745673736837960564736), (Int.ofNat 137697912755403463777307601402947698688), (Int.ofNat 141081976938204352313329056006837108736), (Int.ofNat 143471298155252702623085622697226403840), (Int.ofNat 145151258215321102284879848666659028992), (Int.ofNat 146128115178583402568249044672068976640), (Int.ofNat 146409313821769794572540405818652098560), (Int.ofNat 146003363329690927831339851526392774656), (Int.ofNat 144919720632078093068056264105321824256), (Int.ofNat 143168679680678683462402976434222006272), (Int.ofNat 140761266864058370693794662589191421952), (Int.ofNat 137709142665334899100916954788490379264), (Int.ofNat 134024509595648908998531363938498510848), (Int.ofNat 129720026359115432747063158953138454528), (Int.ofNat 124808728160743350766067515191478714368), (Int.ofNat 119303953011245882855899059575419043840), (Int.ofNat 113219273855430509327631573901580959744), (Int.ofNat 106568436308457270095750343446230990848), (Int.ofNat 99365301772493959514928525350522585088), (Int.ofNat 91623795681847418966312650844084895744), (Int.ofNat 83357860615984548923744713440692797440), (Int.ofNat 74581414013357477024100048796532080640), (Int.ofNat 65308310210900708410565240134729465856), (Int.ofNat 55552306544900059961427360545184415744), (Int.ofNat 45327033236863264633913405788473262080), (Int.ofNat 34645966811852477908862341524404305920), (Int.ofNat 23522406784050032919337041068086525952), (Int.ofNat 11969455372182441730204445961604825088), (Int.ofNat 0)], 113), ([(Int.negSucc 165184985642030856140361146384370368511), (Int.negSucc 158399715971335232458946186468044832767), (Int.negSucc 151506918950682540557731888204959711231), (Int.negSucc 144516689826056134992591991520689651711), (Int.negSucc 137439498390616422139289866774947823615), (Int.negSucc 130286118188048791577551559162329038847), (Int.negSucc 123067553260991143129326551522512732159), (Int.negSucc 115794963549967343823777414885379407871), (Int.negSucc 108479590055581895235725740991961890815), (Int.negSucc 101132680846309050921244591005682892799), (Int.negSucc 93765418944428102490935978221379780607), (Int.negSucc 86388853043835810988108351601945608191), (Int.negSucc 79013831920541454030519176346107641855), (Int.negSucc 71650943283258716479391020319477071871), (Int.negSucc 64310457687884541461249459437076217855), (Int.negSucc 57002278009669975478790522245178458111), (Int.negSucc 49735894836349830244498670927625584639), (Int.negSucc 42520348011087876676226681663020597247), (Int.negSucc 35364194429917047542642561332967112703), (Int.negSucc 28275482081644114472615169116342321151), (Int.negSucc 21261730208945522446249500500448772095), (Int.negSucc 14329915378668070729317241342780243967), (Int.negSucc 7486463166793773250768269908943831039), (Int.negSucc 737245098120843868478890755370254335), (Int.ofNat 5912419565888283139168883533284376576), (Int.ofNat 12457757643135766099551894236272001024), (Int.ofNat 18894531914730123516230932422086098944), (Int.ofNat 25219027562149069722552136420338696192), (Int.ofNat 31428035636870560006259961257080651776), (Int.ofNat 37518834035119932438489960828446441472), (Int.ofNat 43489166432680937219833457753922207744), (Int.ofNat 49337219610795657787596045466084573184), (Int.ofNat 55061599578043029307217215980008636416), (Int.ofNat 60661306857270621319606477481654091776), (Int.ofNat 66135711277615130625979491303817216000), (Int.ofNat 71484526572098377551829449823825690624), (Int.ofNat 76707785047683071933041508242461556736), (Int.ofNat 81805812560655242358671076992181338112), (Int.ofNat 86779203995214875373414047492262068224), (Int.ofNat 91628799409830348550742680484960010240), (Int.ofNat 146128115178583402568249044672068976640), (Int.ofNat 146409313821769794572540405818652098560), (Int.ofNat 146003363329690927831339851526392774656), (Int.ofNat 144919720632078093068056264105321824256), (Int.ofNat 143168679680678683462402976434222006272), (Int.ofNat 140761266864058370693794662589191421952), (Int.ofNat 137709142665334899100916954788490379264), (Int.ofNat 134024509595648908998531363938498510848), (Int.ofNat 129720026359115432747063158953138454528), (Int.ofNat 124808728160743350766067515191478714368), (Int.ofNat 119303953011245882855899059575419043840), (Int.ofNat 113219273855430509327631573901580959744), (Int.ofNat 106568436308457270095750343446230990848), (Int.ofNat 99365301772493959514928525350522585088), (Int.ofNat 91623795681847418966312650844084895744), (Int.ofNat 83357860615984548923744713440692797440), (Int.ofNat 74581414013357477024100048796532080640), (Int.ofNat 65308310210900708410565240134729465856), (Int.ofNat 55552306544900059961427360545184415744), (Int.ofNat 45327033236863264633913405788473262080), (Int.ofNat 34645966811852477908862341524404305920), (Int.ofNat 23522406784050032919337041068086525952), (Int.ofNat 11969455372182441730204445961604825088), (Int.ofNat 0)], 85), ([(Int.negSucc 223206901833225814944343453228295258111), (Int.negSucc 214038277848349810502811726120556167167), (Int.negSucc 204724357082698185155857083733043576831), (Int.negSucc 195278780779574201536251750305929101311), (Int.negSucc 185715696290718612404441400726484156415), (Int.negSucc 176049661412037832424059828002512437247), (Int.negSucc 166295545402110659262370339082112860159), (Int.negSucc 156468428177185495612351939831998185471), (Int.negSucc 146583499186283292864325009619199983615), (Int.negSucc 136655957428913527553900586333949132799), (Int.negSucc 126700914010643033274856434243634987007), (Int.negSucc 116733298525250654051756565358593441791), (Int.negSucc 106767770426634706749193114554420166655), (Int.negSucc 96818636400419849763117308341987049471), (Int.negSucc 86899774578162358951576911864089542655), (Int.negSucc 77024566261409925284705062194839027711), (Int.negSucc 67205835646481785678130908976790896639), (Int.negSucc 57455797859212779690893922621506715647), (Int.negSucc 47786015441109911942592364448688635903), (Int.negSucc 38207363270665110543872189555646922751), (Int.negSucc 28730001755953105539465571892667088895), (Int.negSucc 19363358012067039097858512737028538367), (Int.negSucc 10116114625392500855016920915682263039), (Int.negSucc 996205518338676177212806971455963135), (Int.ofNat 7989181634824548235527154384949477376), (Int.ofNat 16833597051849687250943805970892980224), (Int.ofNat 25531315173010590127974772983038214144), (Int.ofNat 34077316334262069668905561005376929792), (Int.ofNat 42467264430509803917734115984933912576), (Int.ofNat 50697481207657942298366851160916099072), (Int.ofNat 58764917798184518863799808707153362944), (Int.ofNat 66667124082669010050201668065777680384), (Int.ofNat 74402216424380942899770315014947209216), (Int.ofNat 81968844275643238867654503157859352576), (Int.ofNat 89366156115444610072626586259030016000), (Int.ofNat 96593765124335042369748546364662349824), (Int.ofNat 103651714957232844927501402441605185536), (Int.ofNat 110540445928805628892424436163345907712), (Int.ofNat 117260761878813481683033504923384807424), (Int.ofNat 123813797939770757028116577223169802240), (Int.ofNat 146128115178583402568249044672068976640), (Int.ofNat 146409313821769794572540405818652098560), (Int.ofNat 146003363329690927831339851526392774656), (Int.ofNat 144919720632078093068056264105321824256), (Int.ofNat 143168679680678683462402976434222006272), (Int.ofNat 140761266864058370693794662589191421952), (Int.ofNat 137709142665334899100916954788490379264), (Int.ofNat 134024509595648908998531363938498510848), (Int.ofNat 129720026359115432747063158953138454528), (Int.ofNat 124808728160743350766067515191478714368), (Int.ofNat 119303953011245882855899059575419043840), (Int.ofNat 113219273855430509327631573901580959744), (Int.ofNat 106568436308457270095750343446230990848), (Int.ofNat 99365301772493959514928525350522585088), (Int.ofNat 91623795681847418966312650844084895744), (Int.ofNat 83357860615984548923744713440692797440), (Int.ofNat 74581414013357477024100048796532080640), (Int.ofNat 65308310210900708410565240134729465856), (Int.ofNat 55552306544900059961427360545184415744), (Int.ofNat 45327033236863264633913405788473262080), (Int.ofNat 34645966811852477908862341524404305920), (Int.ofNat 23522406784050032919337041068086525952), (Int.ofNat 11969455372182441730204445961604825088), (Int.ofNat 0)], 85), ([(Int.negSucc 114971479888770536119804940180422393855), (Int.negSucc 110248820063168510334408360363802230783), (Int.negSucc 105451319424976697715651283165135241215), (Int.negSucc 100586004432235677659921654124648595455), (Int.negSucc 95660162234011103285687465846776004607), (Int.negSucc 90681291394753861270785927421125197823), (Int.negSucc 85657050909995059732580899601074094079), (Int.negSucc 80595208282770841313457535273230401535), (Int.negSucc 75503587435273086291067129523976798207), (Int.negSucc 70390017209047827428439065683715686399), (Int.negSucc 65262281172414436835683096214795976703), (Int.negSucc 60128069398918106162965255410937757695), (Int.negSucc 54994932815950453416772558848658505727), (Int.negSucc 49870240643750910848196114081210433535), (Int.negSucc 44761141358957124110868042404203593727), (Int.negSucc 39674527526400826895104198567218118655), (Int.negSucc 34617004751988903015461332934008504319), (Int.negSucc 29594864915957692031754492304397697023), (Int.negSucc 24614063759359183994226301532794519551), (Int.negSucc 19680202815405652630714661127298482175), (Int.negSucc 14798515601264494237329336189581262847), (Int.negSucc 9973857922757296459519487695738896383), (Int.negSucc 5210702086957965090119731656544747519), (Int.negSucc 513134772160114336725658155475795967), (Int.ofNat 4115141727751164562649311104978649088), (Int.ofNat 8670805199153159593563042652421619712), (Int.ofNat 13150906467672226429295586854591004672), (Int.ofNat 17552859958224979737814894912204701696), (Int.ofNat 21874432189608316224221214562936946688), (Int.ofNat 26113728532609010001779851177110798336), (Int.ofNat 30269178548284061260334239587156099072), (Int.ofNat 34339520206412324396149324715017633792), (Int.ofNat 38323783265927342009453584116516651008), (Int.ofNat 42221272074213452248617595821975666688), (Int.ofNat 46031548021935459471260760468881408000), (Int.ofNat 49754411862545642156992833419070144512), (Int.ofNat 53389886082223958032206210480543367168), (Int.ofNat 56938197482330652714349251719023558656), (Int.ofNat 60399760112100098613170392229910413312), (Int.ofNat 63775158666109269971262041377336197120), (Int.ofNat 67065132443537386085406483541288550400), (Int.ofNat 70270559943230327014195210758221987840), (Int.ofNat 73392444152991483427865976258995159040), (Int.ofNat 76431898576602485523729593005837910016), (Int.ofNat 79390134025522847685381536406394896384), (Int.ofNat 82268446192977895845655104378990755840), (Int.ofNat 85068204014958565852870305416860401664), (Int.ofNat 87790838815823155410818898150369001472), (Int.ofNat 129720026359115432747063158953138454528), (Int.ofNat 124808728160743350766067515191478714368), (Int.ofNat 119303953011245882855899059575419043840), (Int.ofNat 113219273855430509327631573901580959744), (Int.ofNat 106568436308457270095750343446230990848), (Int.ofNat 99365301772493959514928525350522585088), (Int.ofNat 91623795681847418966312650844084895744), (Int.ofNat 83357860615984548923744713440692797440), (Int.ofNat 74581414013357477024100048796532080640), (Int.ofNat 65308310210900708410565240134729465856), (Int.ofNat 55552306544900059961427360545184415744), (Int.ofNat 45327033236863264633913405788473262080), (Int.ofNat 34645966811852477908862341524404305920), (Int.ofNat 23522406784050032919337041068086525952), (Int.ofNat 11969455372182441730204445961604825088), (Int.ofNat 0)], 59), ([(Int.negSucc 176934219790499442522988880987395457023), (Int.negSucc 169666329245929309431429151980871745535), (Int.negSucc 162283263174377425444033204965777342463), (Int.negSucc 154795834873824327597538617655426023423), (Int.negSucc 147215258830120557111071013121904607231), (Int.negSucc 139553074884728970508682754590764957695), (Int.negSucc 131821069772933714510016969986875064319), (Int.negSucc 124031197216568672092781135036095135743), (Int.negSucc 116195497763168424657909247846364741631), (Int.negSucc 108326019530858883605973573058533785599), (Int.negSucc 100434740964982376524159207566492041215), (Int.negSucc 92533496628024890343472486829086736383), (Int.negSucc 84633906944878086688591828760198643711), (Int.negSucc 76747312704012199505038680532130463743), (Int.negSucc 68884714982718710910381047168695795711), (Int.negSucc 61056721025351073375368573789587636223), (Int.negSucc 53273496463668647743315227174009569279), (Int.negSucc 45544724124418632701076761866452074495), (Int.negSucc 37879569536281076420235550409944465407), (Int.negSucc 30286653123290731408757910568177762303), (Int.negSucc 22774028954836539151428774587575304191), (Int.negSucc 15349169825174327007183800229414567935), (Int.negSucc 8018958346962039383623210868230062079), (Int.negSucc 789683673267158221007834061232668671), (Int.ofNat 6332956587419693439785757819275313152), (Int.ofNat 13343849747361690775158828753693442048), (Int.ofNat 20238457203878136622883118250236837888), (Int.ofNat 27012799911813387806750222707152912384), (Int.ofNat 33663440677400171393287082585779863552), (Int.ofNat 40187463779783552540006263667445202944), (Int.ofNat 46582452407512751378038306946037055488), (Int.ofNat 52846464371683646141716042225568186368), (Int.ofNat 58978006529420556500325704294394232832), (Int.ofNat 64976008313023419546419798721326743552), (Int.ofNat 70839794729001756164692157432594432000), (Int.ofNat 76569059148855166396402152945376821248), (Int.ofNat 82163836177467493940592825022359273472), (Int.ofNat 87624474848544848392028394016393396224), (Int.ofNat 92951612359053898450110872116105576448), (Int.ofNat 98146148518920486237677978181414420480), (Int.ofNat 103209221065291193435575989223135641600), (Int.ofNat 108142181955260362221928365648364175360), (Int.ofNat 112946574726970008355859510652473180160), (Int.ofNat 117624112996031821920618030960595697664), (Int.ofNat 122176660128744208699958841433638567936), (Int.ofNat 126606210119358026999177395763004047360), (Int.ofNat 130914869678352551302836718604759597056), (Int.ofNat 134024509595648908998531363938498510848), (Int.ofNat 129720026359115432747063158953138454528), (Int.ofNat 124808728160743350766067515191478714368), (Int.ofNat 119303953011245882855899059575419043840), (Int.ofNat 113219273855430509327631573901580959744), (Int.ofNat 106568436308457270095750343446230990848), (Int.ofNat 99365301772493959514928525350522585088), (Int.ofNat 91623795681847418966312650844084895744), (Int.ofNat 83357860615984548923744713440692797440), (Int.ofNat 74581414013357477024100048796532080640), (Int.ofNat 65308310210900708410565240134729465856), (Int.ofNat 55552306544900059961427360545184415744), (Int.ofNat 45327033236863264633913405788473262080), (Int.ofNat 34645966811852477908862341524404305920), (Int.ofNat 23522406784050032919337041068086525952), (Int.ofNat 11969455372182441730204445961604825088), (Int.ofNat 0)], 59), ([(Int.negSucc 59584115946561681892643721304464162815), (Int.negSucc 57136591474431056880010545031727284223), (Int.negSucc 54650280655815208432234484862629707775), (Int.negSucc 52128824961546629722492770821829820415), (Int.negSucc 49576000965913725321815500876192677887), (Int.negSucc 46995694809497678065946286713852657663), (Int.negSucc 44391875776491413410717678709904506879), (Int.negSucc 41768569385240598902078521837979959295), (Int.negSucc 39129830393390251199793215032931647487), (Int.negSucc 36479716108046944625262647186974310399), (Int.negSucc 33822260373409850437165347706025017343), (Int.negSucc 31161448579892291824594600398271021055), (Int.negSucc 28501194005236205376098296989858398207), (Int.negSucc 25845315757220380036539381813709111295), (Int.negSucc 23197518542970712059595838332713566207), (Int.negSucc 20561374442993606461646498324457455615), (Int.negSucc 17940306820967027872196826551046635519), (Int.negSucc 15337576451840438805770498547451428863), (Int.negSucc 12756269906002711267574230107524431871), (Int.negSucc 10199290185178460207637643280919822335), (Int.negSucc 7669349566308124655536965216557334527), (Int.negSucc 5168964576945906570620216389165645823), (Int.negSucc 2700452995931375871122412946556190719), (Int.negSucc 265932749497356398133379371104206847), (Int.ofNat 2132677443832819447383583132030599168), (Int.ofNat 4493655842616087457049361549342277632), (Int.ofNat 6815474033475531402698568949869576192), (Int.ofNat 9096792038829702237135363637097005056), (Int.ofNat 11336452354199237587996188897095712768), (Int.ofNat 13533473085580287024596439186429444096), (Int.ofNat 15687040350989621105015397179134574592), (Int.ofNat 17796500101657079142207220260915904512), (Int.ofNat 19861349508913709125381356549505548288), (Int.ofNat 21881228049905058581260854044569632768), (Int.ofNat 23855908414784295712555472611442688000), (Int.ofNat 25785287343774188141845249383236370432), (Int.ofNat 27669376490366150371513084368333570048), (Int.ofNat 29508293394654115146418235625613295616), (Int.ofNat 31302252638181368667146884148449247232), (Int.ofNat 33051557239657433188378573885742776320), (Int.ofNat 34756590341823938349271985615693414400), (Int.ofNat 36417807227827125973735877759981322240), (Int.ofNat 38035727697374088933412971361012285440), (Int.ofNat 39610928825218459836075552376488984576), (Int.ofNat 41144038115941922135794863156781645824), (Int.ofNat 42635727064209445656779358902408970240), (Int.ofNat 44086705122842601930985462593333755904), (Int.ofNat 45497714077513841698384069373032660992), (Int.ofNat 46869522821327947782351087166487003136), (Int.ofNat 48202922521858557922832196717967835136), (Int.ofNat 49498722167471463404997591861169225728), (Int.ofNat 50757744479965908929621919003750432768), (Int.ofNat 51980822178320523575580730401396621312), (Int.ofNat 53168794576834115640958829525207089152), (Int.ofNat 54322504500053725910928325063439548416), (Int.ofNat 55442795497630532432502178234289356800), (Int.ofNat 74581414013357477024100048796532080640), (Int.ofNat 65308310210900708410565240134729465856), (Int.ofNat 55552306544900059961427360545184415744), (Int.ofNat 45327033236863264633913405788473262080), (Int.ofNat 34645966811852477908862341524404305920), (Int.ofNat 23522406784050032919337041068086525952), (Int.ofNat 11969455372182441730204445961604825088), (Int.ofNat 0)], 43), ([(Int.negSucc 123562737532045975350816459301054316543), (Int.negSucc 118487176383763348412680615375788834815), (Int.negSucc 113331181934181447728667975053878493183), (Int.negSucc 108102305694261843911948909213273554943), (Int.negSucc 102808379346159340085437130537636462591), (Int.negSucc 97457461785454026438997513888937803775), (Int.negSucc 92057784327037952636724350931613777919), (Int.negSucc 86617694901544548807492142798800420863), (Int.negSucc 81145602074691171402251201153693908991), (Int.negSucc 75649919699148659238154730947058073599), (Int.negSucc 70139012971313890745882182086763216895), (Int.negSucc 64621146606401334122297337600440008703), (Int.negSucc 59104435775758846056965418513409769471), (Int.negSucc 53596800365493326564798078470129188863), (Int.negSucc 48105923023017733269519144015963881471), (Int.negSucc 42639211360898678911814587233802911743), (Int.negSucc 37203764589737801904048382806778183679), (Int.negSucc 31806344751277785133376809148482584575), (Int.negSucc 26453352630036039646365270729711157247), (Int.negSucc 21150808334466895425041519131150516223), (Int.negSucc 15904336456936651186707233664613220351), (Int.negSucc 10719155653940116630825596650275209215), (Int.negSucc 5600072426234439169297037346188820479), (Int.negSucc 551478829639551605156284864483295231), (Int.ofNat 4422646187604229387371339621033050112), (Int.ofNat 9318732159062221978306740298960601088), (Int.ofNat 14133609532951502284477328819516080128), (Int.ofNat 18864499526780039915777276749182664704), (Int.ofNat 23509001762193578638450891950246592512), (Int.ofNat 28065080033583380850180803993549144064), (Int.ofNat 32531046550767814364883750882511945728), (Int.ofNat 36905544978165883020272630775580459008), (Int.ofNat 41187532573330908111789492199533576192), (Int.ofNat 45376261700921971476892001534855872512), (Int.ofNat 49471260976468626043171493004705792000), (Int.ofNat 53472316264700941401379430231376396288), (Int.ofNat 57379451732081373309426835316677804032), (Int.ofNat 61192911127729051592544619244493471744), (Int.ofNat 64913139440757116296899310793930047488), (Int.ofNat 68540765057115030489522640744486010880), (Int.ofNat 72076582520201973754976262411622809600), (Int.ofNat 75521535974795596165313081844600668160), (Int.ofNat 78876703357083360063221822280129576960), (Int.ofNat 82143281377550714728583413158729744384), (Int.ofNat 85322571325688910609111781770019209216), (Int.ofNat 88415965715555154648092455970443100160), (Int.ofNat 91424935777046720687760446434559655936), (Int.ofNat 94351019790406488661402616034207203328), (Int.ofNat 97195812249995702210288829063625703424), (Int.ofNat 99960953841921594027502544125295591424), (Int.ofNat 102648122208212089772608134214060081152), (Int.ofNat 105259023470643555782244682938043072512), (Int.ofNat 106568436308457270095750343446230990848), (Int.ofNat 99365301772493959514928525350522585088), (Int.ofNat 91623795681847418966312650844084895744), (Int.ofNat 83357860615984548923744713440692797440), (Int.ofNat 74581414013357477024100048796532080640), (Int.ofNat 65308310210900708410565240134729465856), (Int.ofNat 55552306544900059961427360545184415744), (Int.ofNat 45327033236863264633913405788473262080), (Int.ofNat 34645966811852477908862341524404305920), (Int.ofNat 23522406784050032919337041068086525952), (Int.ofNat 11969455372182441730204445961604825088), (Int.ofNat 0)], 43), ([(Int.negSucc 15243041173932207728615406432543571967), (Int.negSucc 14616905907675116243576552464897277951), (Int.negSucc 13980848166827801720849092812679938047), (Int.negSucc 13335799526675918284238292130115616767), (Int.negSucc 12682726125198691695742566101390721023), (Int.negSucc 12022622130052142654771460594909315071), (Int.negSucc 11356502979015662975798659195852554239), (Int.negSucc 10685398495909152276387741369272107007), (Int.negSucc 10010345984664227786824472960459341823), (Int.negSucc 9332383401425716204945390362112819199), (Int.negSucc 8652542699965866849062224515104243711), (Int.negSucc 7971843438420256716622203568665919487), (Int.negSucc 7291286726779321337622538055407632383), (Int.negSucc 6611849584105858839669680121481003007), (Int.negSucc 5934479763040993292693247364782096383), (Int.negSucc 5260091087166240372300051131419066367), (Int.negSucc 4589559334743433466499327138421800959), (Int.negSucc 3923718689951090239666685351320092671), (Int.negSucc 3263358771276896433503703778203795455), (Int.negSucc 2609222235956145901243030849273724927), (Int.negSucc 1962002949265203538445333332695711743), (Int.negSucc 1322344699108188596032256885498314751), (Int.negSucc 690840428717074490638292860073410559), (Int.negSucc 68031954249698298929801175817519103), (Int.ofNat 545589870230105708078901239652286464), (Int.ofNat 1149584582104229194841034681206439936), (Int.ofNat 1743561176695250791795744321428258816), (Int.ofNat 2327176855706649787126451946796351488), (Int.ofNat 2900135501823305560152492716027019264), (Int.ofNat 3462185923087573685296135346646417408), (Int.ofNat 4013119909032889308210563189116502016), (Int.ofNat 4552770138349286859461595805752754176), (Int.ofNat 5081007975443496094043567711242420224), (Int.ofNat 5597741189951312376374320578391179264), (Int.ofNat 6102911630580240155844973034471424000), (Int.ofNat 6596492881010913784062905683160334336), (Int.ofNat 7078487922485005297210503752218312704), (Int.ofNat 7548926824568252845303886072531386368), (Int.ofNat 8007864482348844209345225660339060736), (Int.ofNat 8455378415256116262261317579424399360), (Int.ofNat 8891566640362125451560996538889011200), (Int.ofNat 9316545629978891739158002726883819520), (Int.ofNat 9730448361296922081995297557441413120), (Int.ofNat 10133422463832746484448543923605864448), (Int.ofNat 10525628468258398588601140527866314752), (Int.ofNat 10907238158960767522965809150841323520), (Int.ofNat 11278433030930563161103957393347182592), (Int.ofNat 11639402850674643478763469214335369216), (Int.ofNat 11990344319429040383026092578678243328), (Int.ofNat 12331459836771373788650974050231779328), (Int.ofNat 12662956361263889516441515877512249344), (Int.ofNat 12985044364809398473692622398909579264), (Int.ofNat 13297936876828173367939125699019800576), (Int.ofNat 13601848613981045066001995850785488896), (Int.ofNat 13896995190934252226794430319996960768), (Int.ofNat 14183592407853004905962009407153766400), (Int.ofNat 14461855609838585392054610265517326336), (Int.ofNat 14731999113779018960077228432114581504), (Int.ofNat 14994235698274754297878948106899292160), (Int.ofNat 15248776151892458279000172178591186944), (Int.ofNat 15495828875803939447969010649189580800), (Int.ofNat 15735599536509921387428487152057450496), (Int.ofNat 11969455372182441730204445961604825088), (Int.ofNat 0)], 33), ([(Int.negSucc 64249774176992967363340764143387934719), (Int.negSucc 61610599421625452392145156954998702079), (Int.negSucc 58929601204363140054716552339961937919), (Int.negSucc 56210706136769246703533672840791326719), (Int.negSucc 53457986512966760554915688577195048959), (Int.negSucc 50675632772820308877323820315055226879), (Int.negSucc 47867925010260772332723589013412249599), (Int.negSucc 45039203956715406526121393596473016319), (Int.negSucc 42193841872456872084703962987453480959), (Int.negSucc 39336213766851724048589037049479167999), (Int.negSucc 36470669349126065017962590619807252479), (Int.negSucc 33601506080608226467425600763613675519), (Int.negSucc 30732943663264362808871681850196623359), (Int.negSucc 27869100255238581682741654231260856319), (Int.negSucc 25013970656024832220039061827863183359), (Int.negSucc 22171406653339229803604381623092510719), (Int.negSucc 19345099672987809906179028631840358399), (Int.negSucc 16538565820745018472261050679825530879), (Int.negSucc 13755133356958701836211989734741770239), (Int.negSucc 10997932599202241645116925011946373119), (Int.negSucc 8269888205803789681527207625500917759), (Int.negSucc 5573713757799148600035189496825774079), (Int.negSucc 2911908524744791082385457138787942399), (Int.negSucc 286756274386881256073669441130332159), (Int.ofNat 2299674031943613377636830957598146560), (Int.ofNat 4845525834035121385210658434779709440), (Int.ofNat 7349151038049948938006196006829424640), (Int.ofNat 9809104741170580917403814064574955520), (Int.ofNat 12224138802005197583764510638405058560), (Int.ofNat 14593194440591875644392673995202232320), (Int.ofNat 16915394044956374969104920650333552640), (Int.ofNat 19190032351873488823281084101862359040), (Int.ofNat 21416567159316441161226083353189416960), (Int.ofNat 23594609714148322296717629515691458560), (Int.ofNat 25723914907314560570895455181864960000), (Int.ofNat 27804371393412721936401502450420285440), (Int.ofNat 29835991738446008099048203174973276160), (Int.ofNat 31818902686335545527849407361025310720), (Int.ofNat 33753335621158779523915295535598141440), (Int.ofNat 35639617289118937629620492162197094400), (Int.ofNat 37478160834461532122297893386190848000), (Int.ofNat 39269457190699092796158787202108620800), (Int.ofNat 41014066859792040384384975927823564800), (Int.ofNat 42712612103596829911474385117427793920), (Int.ofNat 44365769562641355571465857047545774080), (Int.ofNat 45974263312124183037740016122776780800), (Int.ofNat 47538858357665536365090519815741767680), (Int.ofNat 49060354569519183061583492444470640640), (Int.ofNat 50539581047984149953742751615019909120), (Int.ofNat 51977390912002202888817152250473349120), (Int.ofNat 53374656496741669626825818536421621760), (Int.ofNat 54732264946183328012157401229227458560), (Int.ofNat 56051114184303725722345367716013015040), (Int.ofNat 57332109246837727363538578843725987840), (Int.ofNat 58576158954633942365324754511693086720), (Int.ofNat 59784172910423472391615806707859456000), (Int.ofNat 60957058798832346666310622843963965440), (Int.ofNat 62095719970543727297852717825953628160), (Int.ofNat 55552306544900059961427360545184415744), (Int.ofNat 45327033236863264633913405788473262080), (Int.ofNat 34645966811852477908862341524404305920), (Int.ofNat 23522406784050032919337041068086525952), (Int.ofNat 11969455372182441730204445961604825088), (Int.ofNat 0)], 33), ([(Int.negSucc 739391615521114237683491080950123593727), (Int.negSucc 709019778249933692348917604767961710591), (Int.negSucc 678166633185018465682217570456628625407), (Int.negSucc 646877368090908437778699441822161174527), (Int.negSucc 615198847258864442433110725118293704703), (Int.negSucc 583179294610930400612640228581794906111), (Int.negSucc 550867965815420695213242311825728471039), (Int.negSucc 518314814361879124122948083862437101567), (Int.negSucc 485570156576361179656891085812876181503), (Int.negSucc 452684340421717998107383164120019763199), (Int.negSucc 419707422704731116081007790602219159551), (Int.negSucc 386688858959134259098364707336144027647), (Int.negSucc 353677209857610534732212001992830091263), (Int.negSucc 320719867498297986452745806541716717567), (Int.negSucc 287862804357977266788192829357649035263), (Int.negSucc 255150347122283369944762201563230896127), (Int.negSucc 222624977018975665487303628686528348159), (Int.negSucc 190327157678661615589324025113148915711), (Int.negSucc 158295190991534480721879065382015205375), (Int.negSucc 126565100906274622072425610366720933887), (Int.negSucc 95170544628277693466995757799203405823), (Int.negSucc 64142750268328682683448536425553723391), (Int.negSucc 33510479623315660316869251026397429759), (Int.negSucc 3300014477804275067194050520635408383), (Int.ofNat 26464835393298862300449284949167570944), (Int.ofNat 55762704544406900534638397272365203456), (Int.ofNat 84574626577881990917016655110063783936), (Int.ofNat 112883973434836790687601782704620699648), (Int.ofNat 140676381402839344937964139021539999744), (Int.ofNat 167939665956160874110989537026368339968), (Int.ofNat 194663727464977831731677155305650651136), (Int.ofNat 220840449702857783595237700462230634496), (Int.ofNat 246463592964873325926288542737213947904), (Int.ofNat 271528683448375024935485801711475359744), (Int.ofNat 296032900418470656074968430075183104000), (Int.ofNat 319974962503232595676179964143238905856), (Int.ofNat 343355014313245502880459906394288553984), (Int.ofNat 366174514427839804940694931498365616128), (Int.ofNat 388436125633757084002719502523491680256), (Int.ofNat 410143608152821688741267160886212034560), (Int.ofNat 431301716482540350650304148595225395200), (Int.ofNat 451916100325617750092974078486820945920), (Int.ofNat 471993209984102834034266565884006891520), (Int.ofNat 491540206497940334334905763806532599808), (Int.ofNat 510564876701239092106412040217681723392), (Int.ofNat 529075553310147671741591782598555729920), (Int.ofNat 547081040071428855543661766309977260032), (Int.ofNat 564590541956877738482583523443223822336), (Int.ofNat 581613600320022470426844543603900940288), (Int.ofNat 598160032922881112923925476148969996288), (Int.ofNat 614239878669366525343783137590246375424), (Int.ofNat 629863346884407075278249888427481759744), (Int.ofNat 645040770949997317205328887488914128896), (Int.ofNat 659782566090823682838084027733682159616), (Int.ofNat 674099191090968766224254934996408598528), (Int.ofNat 688001113732482336957367763216000614400), (Int.ofNat 701498779723705324133332984605081337856), (Int.ofNat 714602584897612414079375175965458038784), (Int.ofNat 727322850469723455176780154416775823360), (Int.ofNat 739669801125326822470378731407119745024), (Int.ofNat 751653545744753005995175832533650636800), (Int.ofNat 763284060558105526200538406852772233216), (Int.negSucc 19695080753295116260051522411290427391), (Int.negSucc 19695080753295116260051522411290427391)], 31), ([(Int.negSucc 739391615521114237683491080950123593727), (Int.negSucc 709019778249933692348917604767961710591), (Int.negSucc 678166633185018465682217570456628625407), (Int.negSucc 646877368090908437778699441822161174527), (Int.negSucc 615198847258864442433110725118293704703), (Int.negSucc 583179294610930400612640228581794906111), (Int.negSucc 550867965815420695213242311825728471039), (Int.negSucc 518314814361879124122948083862437101567), (Int.negSucc 485570156576361179656891085812876181503), (Int.negSucc 452684340421717998107383164120019763199), (Int.negSucc 419707422704731116081007790602219159551), (Int.negSucc 386688858959134259098364707336144027647), (Int.negSucc 353677209857610534732212001992830091263), (Int.negSucc 320719867498297986452745806541716717567), (Int.negSucc 287862804357977266788192829357649035263), (Int.negSucc 255150347122283369944762201563230896127), (Int.negSucc 222624977018975665487303628686528348159), (Int.negSucc 190327157678661615589324025113148915711), (Int.negSucc 158295190991534480721879065382015205375), (Int.negSucc 126565100906274622072425610366720933887), (Int.negSucc 95170544628277693466995757799203405823), (Int.negSucc 64142750268328682683448536425553723391), (Int.negSucc 33510479623315660316869251026397429759), (Int.negSucc 3300014477804275067194050520635408383), (Int.ofNat 26464835393298862300449284949167570944), (Int.ofNat 55762704544406900534638397272365203456), (Int.ofNat 84574626577881990917016655110063783936), (Int.ofNat 112883973434836790687601782704620699648), (Int.ofNat 140676381402839344937964139021539999744), (Int.ofNat 167939665956160874110989537026368339968), (Int.ofNat 194663727464977831731677155305650651136), (Int.ofNat 220840449702857783595237700462230634496), (Int.ofNat 246463592964873325926288542737213947904), (Int.ofNat 271528683448375024935485801711475359744), (Int.ofNat 296032900418470656074968430075183104000), (Int.ofNat 319974962503232595676179964143238905856), (Int.ofNat 343355014313245502880459906394288553984), (Int.ofNat 366174514427839804940694931498365616128), (Int.ofNat 388436125633757084002719502523491680256), (Int.ofNat 410143608152821688741267160886212034560), (Int.ofNat 431301716482540350650304148595225395200), (Int.ofNat 451916100325617750092974078486820945920), (Int.ofNat 471993209984102834034266565884006891520), (Int.ofNat 491540206497940334334905763806532599808), (Int.ofNat 510564876701239092106412040217681723392), (Int.ofNat 529075553310147671741591782598555729920), (Int.ofNat 547081040071428855543661766309977260032), (Int.ofNat 564590541956877738482583523443223822336), (Int.ofNat 581613600320022470426844543603900940288), (Int.ofNat 598160032922881112923925476148969996288), (Int.ofNat 614239878669366525343783137590246375424), (Int.ofNat 629863346884407075278249888427481759744), (Int.ofNat 645040770949997317205328887488914128896), (Int.ofNat 659782566090823682838084027733682159616), (Int.ofNat 674099191090968766224254934996408598528), (Int.ofNat 688001113732482336957367763216000614400), (Int.ofNat 701498779723705324133332984605081337856), (Int.ofNat 714602584897612414079375175965458038784), (Int.ofNat 727322850469723455176780154416775823360), (Int.ofNat 739669801125326822470378731407119745024), (Int.ofNat 751653545744753005995175832533650636800), (Int.ofNat 763284060558105526200538406852772233216), (Int.ofNat 774571174531378770186281281695969705984), (Int.negSucc 14470846817571712175306633019884830719)], 27)]⟩
 
-set_option maxRecDepth 100000 in
 theorem lf_pre0 : bcellPreP profIvB 64 2 hd0 = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem lf_c0 : (match rot z0c z0s z0c z0s, zpow z0c z0s (13 + 2 * 0) with
     | (zc, zs), (c, s) => bandCentres2 64 2 [hd0] zc zs 10 0 c s) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem lf_c10 : (match rot z0c z0s z0c z0s, zpow z0c z0s (13 + 2 * 10) with
     | (zc, zs), (c, s) => bandCentres2 64 2 [hd0] zc zs 10 10 c s) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem lf_c20 : (match rot z0c z0s z0c z0s, zpow z0c z0s (13 + 2 * 20) with
     | (zc, zs), (c, s) => bandCentres2 64 2 [hd0] zc zs 10 20 c s) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem lf_c30 : (match rot z0c z0s z0c z0s, zpow z0c z0s (13 + 2 * 30) with
     | (zc, zs), (c, s) => bandCentres2 64 2 [hd0] zc zs 10 30 c s) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem lf_c40 : (match rot z0c z0s z0c z0s, zpow z0c z0s (13 + 2 * 40) with
     | (zc, zs), (c, s) => bandCentres2 64 2 [hd0] zc zs 10 40 c s) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem lf_c50 : (match rot z0c z0s z0c z0s, zpow z0c z0s (13 + 2 * 50) with
     | (zc, zs), (c, s) => bandCentres2 64 2 [hd0] zc zs 10 50 c s) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem lf_c60 : (match rot z0c z0s z0c z0s, zpow z0c z0s (13 + 2 * 60) with
     | (zc, zs), (c, s) => bandCentres2 64 2 [hd0] zc zs 10 60 c s) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem lf_c70 : (match rot z0c z0s z0c z0s, zpow z0c z0s (13 + 2 * 70) with
     | (zc, zs), (c, s) => bandCentres2 64 2 [hd0] zc zs 10 70 c s) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem lf_c80 : (match rot z0c z0s z0c z0s, zpow z0c z0s (13 + 2 * 80) with
     | (zc, zs), (c, s) => bandCentres2 64 2 [hd0] zc zs 10 80 c s) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem lf_c90 : (match rot z0c z0s z0c z0s, zpow z0c z0s (13 + 2 * 90) with
     | (zc, zs), (c, s) => bandCentres2 64 2 [hd0] zc zs 10 90 c s) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem lf_c100 : (match rot z0c z0s z0c z0s, zpow z0c z0s (13 + 2 * 100) with
     | (zc, zs), (c, s) => bandCentres2 64 2 [hd0] zc zs 10 100 c s) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem lf_c110 : (match rot z0c z0s z0c z0s, zpow z0c z0s (13 + 2 * 110) with
     | (zc, zs), (c, s) => bandCentres2 64 2 [hd0] zc zs 10 110 c s) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem lf_c120 : (match rot z0c z0s z0c z0s, zpow z0c z0s (13 + 2 * 120) with
     | (zc, zs), (c, s) => bandCentres2 64 2 [hd0] zc zs 10 120 c s) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem lf_c130 : (match rot z0c z0s z0c z0s, zpow z0c z0s (13 + 2 * 130) with
     | (zc, zs), (c, s) => bandCentres2 64 2 [hd0] zc zs 7 130 c s) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem lf_gm : ([hd0].all fun cl => cl.vecs.all fun v => decide (v.2 ≤ 137)) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem lf_cover : coverOK2 18158513697557839872 20752587082923245568 [hd0] = true := by decide +kernel
 
 theorem lf_prec : ∀ cl ∈ [hd0], bcellPreP profIvB 64 2 cl = true := by
@@ -3472,7 +2520,6 @@ theorem lf_prec : ∀ cl ∈ [hd0], bcellPreP profIvB 64 2 cl = true := by
   rw [hcl]
   exact lf_pre0
 
-set_option maxRecDepth 100000 in
 theorem lf_cen : ∀ cl ∈ [hd0], ∀ (v : List ℤ) (G : ℕ), (v, G) ∈ cl.vecs → ∀ g : ℕ, g < G →
     ∃ wu : List (Iz × Iz), wuGood (((13 + 2 * g : ℕ) : ℝ) / 4) 0 wu ∧ wu.length = 64 ∧ vecOK 64 v wu = true := by
   intro cl hcl v G hv g hg

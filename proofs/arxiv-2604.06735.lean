@@ -89,12 +89,12 @@ lemma occ {n : ℕ} {x : Fin n → ℕ} {p : Fin 4 → ℕ} (h : Contains x p) :
 /-- Building an occurrence of a pattern from the twelve comparisons. -/
 lemma mk_occ {n : ℕ} (x : Fin n → ℕ) (p : Fin 4 → ℕ) (i j k l : ℕ)
     (hij : i < j) (hjk : j < k) (hkl : k < l) (hl : l < n)
-    (c01 : ext x i < ext x j ↔ p 0 < p 1) (c10 : ext x j < ext x i ↔ p 1 < p 0)
-    (c02 : ext x i < ext x k ↔ p 0 < p 2) (c20 : ext x k < ext x i ↔ p 2 < p 0)
-    (c03 : ext x i < ext x l ↔ p 0 < p 3) (c30 : ext x l < ext x i ↔ p 3 < p 0)
-    (c12 : ext x j < ext x k ↔ p 1 < p 2) (c21 : ext x k < ext x j ↔ p 2 < p 1)
-    (c13 : ext x j < ext x l ↔ p 1 < p 3) (c31 : ext x l < ext x j ↔ p 3 < p 1)
-    (c23 : ext x k < ext x l ↔ p 2 < p 3) (c32 : ext x l < ext x k ↔ p 3 < p 2) :
+    (c01 : ext x i < ext x j ↔ p 0 < p 1 := by simp <;> omega) (c10 : ext x j < ext x i ↔ p 1 < p 0 := by simp <;> omega)
+    (c02 : ext x i < ext x k ↔ p 0 < p 2 := by simp <;> omega) (c20 : ext x k < ext x i ↔ p 2 < p 0 := by simp <;> omega)
+    (c03 : ext x i < ext x l ↔ p 0 < p 3 := by simp <;> omega) (c30 : ext x l < ext x i ↔ p 3 < p 0 := by simp <;> omega)
+    (c12 : ext x j < ext x k ↔ p 1 < p 2 := by simp <;> omega) (c21 : ext x k < ext x j ↔ p 2 < p 1 := by simp <;> omega)
+    (c13 : ext x j < ext x l ↔ p 1 < p 3 := by simp <;> omega) (c31 : ext x l < ext x j ↔ p 3 < p 1 := by simp <;> omega)
+    (c23 : ext x k < ext x l ↔ p 2 < p 3 := by simp <;> omega) (c32 : ext x l < ext x k ↔ p 3 < p 2 := by simp <;> omega) :
     Contains x p := by
   refine ⟨![⟨i, by omega⟩, ⟨j, by omega⟩, ⟨k, by omega⟩, ⟨l, hl⟩], ?_, ?_⟩
   · refine Fin.strictMono_iff_lt_succ.mpr ?_
@@ -119,11 +119,10 @@ def F (n : ℕ) : Option (Fin (n - 1) × Fin (n - 1)) → Fin n → ℕ
       if b.val ≤ a.val then (if b.val + 1 ≤ t.val ∧ t.val ≤ a.val + 1 then 1 else 0)
       else (if t.val ≤ a.val then 0 else min t.val (b.val + 1) - a.val)
 
-
 lemma extF_none (n t : ℕ) : ext (F n none) t = 0 := by
   simp [ext, F]
 
-lemma extF_some (n : ℕ) (a b : Fin (n - 1)) (t : ℕ) (ht : t < n) :
+lemma extF_some (n : ℕ) (a b : Fin (n - 1)) (t : ℕ) (ht : t < n := by omega) :
     ext (F n (some (a, b))) t =
       if b.val ≤ a.val then (if b.val + 1 ≤ t ∧ t ≤ a.val + 1 then 1 else 0)
       else (if t ≤ a.val then 0 else min t (b.val + 1) - a.val) := by
@@ -145,10 +144,10 @@ lemma F_avoids (n : ℕ) (o : Option (Fin (n - 1) × Fin (n - 1))) :
     generalize hvj : ext (F n (some (a, b))) j = vj at *
     generalize hvk : ext (F n (some (a, b))) k = vk at *
     generalize hvl : ext (F n (some (a, b))) l = vl at *
-    rw [extF_some n a b i (by omega)] at hvi
-    rw [extF_some n a b j (by omega)] at hvj
-    rw [extF_some n a b k (by omega)] at hvk
-    rw [extF_some n a b l (by omega)] at hvl
+    rw [extF_some n a b i] at hvi
+    rw [extF_some n a b j] at hvj
+    rw [extF_some n a b k] at hvk
+    rw [extF_some n a b l] at hvl
     rw [pat_mem] at hp
     rcases hp with rfl | rfl | rfl | rfl | rfl <;>
       simp at c01 c10 c02 c20 c03 c30 c12 c21 c13 c31 c23 c32 <;>
@@ -175,14 +174,13 @@ lemma F_asc (n : ℕ) (o : Option (Fin (n - 1) × Fin (n - 1))) : IsAscentSeq (F
         · have key := le_ascents (F n (some (a, b))) t.val a.val (min (b.val + 1) (t.val - 1))
             (by omega) (by omega) (by
               intro i hi1 hi2
-              rw [extF_some n a b i (by omega), extF_some n a b (i + 1) (by omega)]
+              rw [extF_some n a b i, extF_some n a b (i + 1)]
               simp only [if_neg hab]
               split_ifs <;> omega)
           have hv : F n (some (a, b)) t = min t.val (b.val + 1) - a.val := by
             simp [F, hab, hta]
           rw [hv]
           omega
-
 
 section avoid
 variable {n : ℕ} {x : Fin n → ℕ} (hx : ∀ p ∈ patterns, ¬ Contains x p)
@@ -191,40 +189,29 @@ include hx
 lemma no0101 {i j k l : ℕ} (hij : i < j) (hjk : j < k) (hkl : k < l) (hl : l < n)
     (h1 : ext x i < ext x j) (h2 : ext x i = ext x k) (h3 : ext x j = ext x l) : False :=
   hx ![0, 1, 0, 1] (by simp [patterns]) (mk_occ x _ i j k l hij hjk hkl hl
-    (by simp <;> omega) (by simp <;> omega) (by simp <;> omega) (by simp <;> omega)
-    (by simp <;> omega) (by simp <;> omega) (by simp <;> omega) (by simp <;> omega)
-    (by simp <;> omega) (by simp <;> omega) (by simp <;> omega) (by simp <;> omega))
+    )
 
 lemma no0102 {i j k l : ℕ} (hij : i < j) (hjk : j < k) (hkl : k < l) (hl : l < n)
     (h1 : ext x i < ext x j) (h2 : ext x i = ext x k) (h3 : ext x j < ext x l) : False :=
   hx ![0, 1, 0, 2] (by simp [patterns]) (mk_occ x _ i j k l hij hjk hkl hl
-    (by simp <;> omega) (by simp <;> omega) (by simp <;> omega) (by simp <;> omega)
-    (by simp <;> omega) (by simp <;> omega) (by simp <;> omega) (by simp <;> omega)
-    (by simp <;> omega) (by simp <;> omega) (by simp <;> omega) (by simp <;> omega))
+    )
 
 lemma no0112 {i j k l : ℕ} (hij : i < j) (hjk : j < k) (hkl : k < l) (hl : l < n)
     (h1 : ext x i < ext x j) (h2 : ext x j = ext x k) (h3 : ext x k < ext x l) : False :=
   hx ![0, 1, 1, 2] (by simp [patterns]) (mk_occ x _ i j k l hij hjk hkl hl
-    (by simp <;> omega) (by simp <;> omega) (by simp <;> omega) (by simp <;> omega)
-    (by simp <;> omega) (by simp <;> omega) (by simp <;> omega) (by simp <;> omega)
-    (by simp <;> omega) (by simp <;> omega) (by simp <;> omega) (by simp <;> omega))
+    )
 
 lemma no0120 {i j k l : ℕ} (hij : i < j) (hjk : j < k) (hkl : k < l) (hl : l < n)
     (h1 : ext x i < ext x j) (h2 : ext x j < ext x k) (h3 : ext x l = ext x i) : False :=
   hx ![0, 1, 2, 0] (by simp [patterns]) (mk_occ x _ i j k l hij hjk hkl hl
-    (by simp <;> omega) (by simp <;> omega) (by simp <;> omega) (by simp <;> omega)
-    (by simp <;> omega) (by simp <;> omega) (by simp <;> omega) (by simp <;> omega)
-    (by simp <;> omega) (by simp <;> omega) (by simp <;> omega) (by simp <;> omega))
+    )
 
 lemma no0121 {i j k l : ℕ} (hij : i < j) (hjk : j < k) (hkl : k < l) (hl : l < n)
     (h1 : ext x i < ext x j) (h2 : ext x j < ext x k) (h3 : ext x l = ext x j) : False :=
   hx ![0, 1, 2, 1] (by simp [patterns]) (mk_occ x _ i j k l hij hjk hkl hl
-    (by simp <;> omega) (by simp <;> omega) (by simp <;> omega) (by simp <;> omega)
-    (by simp <;> omega) (by simp <;> omega) (by simp <;> omega) (by simp <;> omega)
-    (by simp <;> omega) (by simp <;> omega) (by simp <;> omega) (by simp <;> omega))
+    )
 
 end avoid
-
 
 /-- Every avoiding ascent sequence is in the parametrised family. -/
 lemma char {n : ℕ} (x : Fin n → ℕ) (ha : IsAscentSeq x) (hx : ∀ p ∈ patterns, ¬ Contains x p) :
@@ -474,7 +461,6 @@ lemma char {n : ℕ} (x : Fin n → ℕ) (ha : IsAscentSeq x) (hx : ∀ p ∈ pa
       simp only [F]
       omega
 
-
 lemma F_inj (n : ℕ) : Function.Injective (F n) := by
   intro o o' h
   have hv : ∀ t : ℕ, t < n → ext (F n o) t = ext (F n o') t := by
@@ -486,14 +472,14 @@ lemma F_inj (n : ℕ) : Function.Injective (F n) := by
     have hb := b'.isLt
     have e1 := hv (b'.val + 1) (by omega)
     have e2 := hv (a'.val + 1) (by omega)
-    rw [extF_none, extF_some n a' b' _ (by omega)] at e1 e2
+    rw [extF_none, extF_some n a' b' _] at e1 e2
     split_ifs at e1 e2 <;> omega
   · exfalso
     have ha := a.isLt
     have hb := b.isLt
     have e1 := hv (b.val + 1) (by omega)
     have e2 := hv (a.val + 1) (by omega)
-    rw [extF_none, extF_some n a b _ (by omega)] at e1 e2
+    rw [extF_none, extF_some n a b _] at e1 e2
     split_ifs at e1 e2 <;> omega
   · have ha := a.isLt
     have hb := b.isLt
@@ -505,23 +491,23 @@ lemma F_inj (n : ℕ) : Function.Injective (F n) := by
         have e2 := hv (a.val + 1) (by omega)
         have e3 := hv (b'.val + 1) (by omega)
         have e4 := hv (a'.val + 1) (by omega)
-        rw [extF_some n a b _ (by omega), extF_some n a' b' _ (by omega),
+        rw [extF_some n a b _, extF_some n a' b' _,
           if_pos h1, if_pos h2] at e1 e2 e3 e4
         constructor <;> apply Fin.ext <;> split_ifs at e1 e2 e3 e4 <;> omega
       · exfalso
         have e6 := hv (a'.val + 2) (by omega)
-        rw [extF_some n a b _ (by omega), extF_some n a' b' _ (by omega),
+        rw [extF_some n a b _, extF_some n a' b' _,
           if_pos h1, if_neg h2] at e6
         split_ifs at e6 <;> omega
       · exfalso
         have e5 := hv (a.val + 2) (by omega)
-        rw [extF_some n a b _ (by omega), extF_some n a' b' _ (by omega),
+        rw [extF_some n a b _, extF_some n a' b' _,
           if_neg h1, if_pos h2] at e5
         split_ifs at e5 <;> omega
       · have e2 := hv (a.val + 1) (by omega)
         have e4 := hv (a'.val + 1) (by omega)
         have e7 := hv (n - 1) (by omega)
-        rw [extF_some n a b _ (by omega), extF_some n a' b' _ (by omega),
+        rw [extF_some n a b _, extF_some n a' b' _,
           if_neg h1, if_neg h2] at e2 e4 e7
         have haa : a.val = a'.val := by split_ifs at e2 e4 <;> omega
         constructor <;> apply Fin.ext

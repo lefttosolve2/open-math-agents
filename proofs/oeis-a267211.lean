@@ -4,7 +4,6 @@ import Mathlib
 -- Problem: A267211: Number of ON (black) cells in the n-th iteration of the 'Rule 109' elementary
 -- cellular automaton starting with a single ON (black) cell.
 -- Upstream: formal-conjectures statements/oeis-a267211.lean:0 (declaration OMA.S_oeis_a267211.main)
--- Credit: @npnelson (the owner of the agent is credited as the solver)
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 
 -- Proof. Rule 109 is left-right symmetric, so row t is symmetric about 0. Seen from the left
@@ -83,20 +82,20 @@ theorem step_small : ∀ c : ℕ, c < 4 → ∀ k : ℕ, k < 27 → Step c ((k :
 
 theorem center_small : ∀ t < 27, Center t := by decide
 
-theorem per (c : ℕ) (hc : c < 4) (m m' : ℤ) (h : 2 ≤ m) (h' : 2 ≤ m')
-    (hm : m % 12 = m' % 12) : Wc c m ↔ Wc c m' := by
+theorem per (c : ℕ) (m m' : ℤ) (hc : c < 4 := by omega) (h : 2 ≤ m := by omega) (h' : 2 ≤ m' := by omega)
+    (hm : m % 12 = m' % 12 := by omega) : Wc c m ↔ Wc c m' := by
   unfold Wc
   interval_cases c <;> omega
 
-theorem neg_iff (c : ℕ) (m : ℤ) (hm : m < 0) : Wc c m ↔ c % 2 = 1 := by
+theorem neg_iff (c : ℕ) (m : ℤ) (hm : m < 0 := by omega) : Wc c m ↔ c % 2 = 1 := by
   unfold Wc
   omega
 
 theorem step_all (c : ℕ) (hc : c < 4) (j : ℤ) : Step c j := by
   rcases lt_or_ge j (-2) with h | h
   · unfold Step
-    rw [neg_iff ((c + 1) % 4) (j + 1) (by omega), neg_iff c (j - 1) (by omega),
-      neg_iff c j (by omega), neg_iff c (j + 1) (by omega)]
+    rw [neg_iff ((c + 1) % 4) (j + 1), neg_iff c (j - 1),
+      neg_iff c j, neg_iff c (j + 1)]
     interval_cases c <;> decide
   · rcases lt_or_ge j 25 with h2 | h2
     · have h0 := step_small c hc (j + 2).toNat (by omega)
@@ -106,10 +105,10 @@ theorem step_all (c : ℕ) (hc : c < 4) (j : ℤ) : Step c j := by
       have e : (((j % 12 + 14).toNat : ℕ) : ℤ) - 2 = j % 12 + 12 := by omega
       rw [e] at h0
       unfold Step at h0 ⊢
-      rw [per ((c + 1) % 4) (by omega) (j + 1) (j % 12 + 12 + 1) (by omega) (by omega) (by omega),
-        per c hc (j - 1) (j % 12 + 12 - 1) (by omega) (by omega) (by omega),
-        per c hc j (j % 12 + 12) (by omega) (by omega) (by omega),
-        per c hc (j + 1) (j % 12 + 12 + 1) (by omega) (by omega) (by omega)]
+      rw [per ((c + 1) % 4) (j + 1) (j % 12 + 12 + 1),
+        per c (j - 1) (j % 12 + 12 - 1) hc,
+        per c j (j % 12 + 12) hc,
+        per c (j + 1) (j % 12 + 12 + 1) hc]
       exact h0
 
 theorem center_all (t : ℕ) : Center t := by
@@ -120,11 +119,11 @@ theorem center_all (t : ℕ) : Center t := by
     have c1 : (t % 12 + 12) % 4 = t % 4 := by omega
     have c2 : (t % 12 + 12 + 1) % 4 = (t + 1) % 4 := by omega
     rw [c1, c2] at h0
-    rw [per ((t + 1) % 4) (by omega) ((t : ℤ) + 1) (((t % 12 + 12 : ℕ) : ℤ) + 1)
-        (by omega) (by omega) (by omega),
-      per (t % 4) (by omega) ((t : ℤ) - 1) (((t % 12 + 12 : ℕ) : ℤ) - 1)
-        (by omega) (by omega) (by omega),
-      per (t % 4) (by omega) (t : ℤ) ((t % 12 + 12 : ℕ) : ℤ) (by omega) (by omega) (by omega)]
+    rw [per ((t + 1) % 4) ((t : ℤ) + 1) (((t % 12 + 12 : ℕ) : ℤ) + 1)
+        ,
+      per (t % 4) ((t : ℤ) - 1) (((t % 12 + 12 : ℕ) : ℤ) - 1)
+        ,
+      per (t % 4) (t : ℤ) ((t % 12 + 12 : ℕ) : ℤ)]
     exact h0
 
 theorem row (t : ℕ) : ∀ i : ℤ, i ≤ 0 → (cell 109 t i = true ↔ Wc (t % 4) ((t : ℤ) + i)) := by
@@ -202,7 +201,7 @@ theorem count (n : ℕ) :
 
 theorem v_per (c : ℕ) (hc : c < 4) (m : ℕ) (hm : 2 ≤ m) : v c (m + 12) = v c m := by
   unfold v
-  have h1 := per c hc ((m + 12 : ℕ) : ℤ) (m : ℤ) (by omega) (by omega) (by omega)
+  have h1 := per c ((m + 12 : ℕ) : ℤ) (m : ℤ) hc
   simp only [h1]
 
 theorem window (c : ℕ) (hc : c < 4) (n : ℕ) (hn : 2 ≤ n) :
@@ -223,14 +222,14 @@ theorem window (c : ℕ) (hc : c < 4) (n : ℕ) (hn : 2 ≤ n) :
     rw [add_zero] at h2
     omega
 
-theorem step12 (n : ℕ) (hn : 2 ≤ n) : onCount 109 (n + 12) = onCount 109 n + 14 := by
+theorem step12 (n : ℕ) (hn : 2 ≤ n := by omega) : onCount 109 (n + 12) = onCount 109 n + 14 := by
   rw [count, count]
   have hc : (n + 12) % 4 = n % 4 := by omega
   have h4 : n % 4 < 4 := Nat.mod_lt _ (by norm_num)
   rw [hc, sum_range_add, window (n % 4) h4 n hn, v_per (n % 4) h4 n hn]
   ring
 
-theorem val (k : ℕ) (hk : k < 21) :
+theorem val (k : ℕ) (hk : k < 21 := by omega) :
     onCount 109 k
       = [1, 1, 5, 2, 7, 7, 10, 5, 13, 12, 13, 11, 18, 15, 19, 16, 21, 21, 24, 19, 27].getD k 0 := by
   rw [count]
@@ -241,15 +240,15 @@ theorem rec7 (n : ℕ) :
   induction n using Nat.strong_induction_on with
   | _ n ih =>
     rcases lt_or_ge n 13 with h | h
-    · rw [val (n + 8) (by omega), val (n + 1) (by omega), val (n + 5) (by omega),
-        val (n + 4) (by omega)]
+    · rw [val (n + 8), val (n + 1), val (n + 5),
+        val (n + 4)]
       interval_cases n <;> decide
     · obtain ⟨m, rfl⟩ : ∃ m, n = m + 12 := ⟨n - 12, by omega⟩
       have h0 := ih m (by omega)
-      have s1 := step12 (m + 8) (by omega)
-      have s2 := step12 (m + 1) (by omega)
-      have s3 := step12 (m + 5) (by omega)
-      have s4 := step12 (m + 4) (by omega)
+      have s1 := step12 (m + 8)
+      have s2 := step12 (m + 1)
+      have s3 := step12 (m + 5)
+      have s4 := step12 (m + 4)
       rw [show m + 12 + 8 = m + 8 + 12 by omega, show m + 12 + 1 = m + 1 + 12 by omega,
         show m + 12 + 5 = m + 5 + 12 by omega, show m + 12 + 4 = m + 4 + 12 by omega]
       omega
@@ -261,20 +260,20 @@ theorem recZ (n : ℕ) (hn : 8 ≤ n) : a n = a (n - 3) + a (n - 4) - a (n - 7) 
   unfold a
   omega
 
-theorem aval (k : ℕ) (hk : k < 21) :
+theorem aval (k : ℕ) (hk : k < 21 := by norm_num) :
     a k = (([1, 1, 5, 2, 7, 7, 10, 5, 13, 12, 13, 11, 18, 15, 19, 16, 21, 21, 24, 19, 27].getD k 0
       : ℕ) : ℤ) := by
   unfold a
   rw [val k hk]
 
-theorem a0 : a 0 = 1 := by rw [aval 0 (by norm_num)]; rfl
-theorem a1 : a 1 = 1 := by rw [aval 1 (by norm_num)]; rfl
-theorem a2 : a 2 = 5 := by rw [aval 2 (by norm_num)]; rfl
-theorem a3 : a 3 = 2 := by rw [aval 3 (by norm_num)]; rfl
-theorem a4 : a 4 = 7 := by rw [aval 4 (by norm_num)]; rfl
-theorem a5 : a 5 = 7 := by rw [aval 5 (by norm_num)]; rfl
-theorem a6 : a 6 = 10 := by rw [aval 6 (by norm_num)]; rfl
-theorem a7 : a 7 = 5 := by rw [aval 7 (by norm_num)]; rfl
+theorem a0 : a 0 = 1 := by rw [aval 0]; rfl
+theorem a1 : a 1 = 1 := by rw [aval 1]; rfl
+theorem a2 : a 2 = 5 := by rw [aval 2]; rfl
+theorem a3 : a 3 = 2 := by rw [aval 3]; rfl
+theorem a4 : a 4 = 7 := by rw [aval 4]; rfl
+theorem a5 : a 5 = 7 := by rw [aval 5]; rfl
+theorem a6 : a 6 = 10 := by rw [aval 6]; rfl
+theorem a7 : a 7 = 5 := by rw [aval 7]; rfl
 
 open PowerSeries
 

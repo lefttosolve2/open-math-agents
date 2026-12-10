@@ -1,7 +1,6 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H3_R1_H1_R1_H2_R1_H2_R2_H4_R2
 
 -- Step Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H3.R1.H1.R1.H2.R1.H2.R2.H4.R2.H3: hypothesis H3 of reduction Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H3.R1.H1.R1.H2.R1.H2.R2.H4.R2
--- Credit: @perturbedmuffin
 -- H3 := ∃ A : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →     (∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 3) →     (∃ k ∈ ({229, 283, 379, 313} : Finset ℕ), padicValNat 2 n % (16 * k) = 8 * k) →     padicValNat 2 n ≤ A
 
 -- No such n exists. In the class of k, 2^(8k)+1 divides 2^a+1, hence n. Every odd prime other
@@ -32,9 +31,9 @@ theorem mem_of_prime_dvd_prod {q : ℕ} (hq : q.Prime) :
     · exact List.mem_cons.mpr
         (Or.inr (mem_of_prime_dvd_prod hq l (fun x hx => hl x (List.mem_cons_of_mem _ hx)) h1))
 
-theorem lucas_cert (p : ℕ) (a : ZMod p) (l : List ℕ) (hl : ∀ r ∈ l, r.Prime)
-    (hprod : p - 1 = l.prod) (h1 : a ^ (p - 1) = 1)
-    (h2 : ∀ r ∈ l, a ^ ((p - 1) / r) ≠ 1) : p.Prime :=
+theorem lucas_cert (p : ℕ) (a : ZMod p) (l : List ℕ) (hl : ∀ r ∈ l, r.Prime := by intro r hr; fin_cases hr <;> norm_num)
+    (hprod : p - 1 = l.prod := by norm_num) (h1 : a ^ (p - 1) = 1 := by reduce_mod_char)
+    (h2 : ∀ r ∈ l, a ^ ((p - 1) / r) ≠ 1 := by intro r hr; fin_cases hr <;> reduce_mod_char <;> decide) : p.Prime :=
   lucas_primality p a h1 (fun q hq hqd =>
     h2 q (mem_of_prime_dvd_prod hq l hl (hprod ▸ hqd)))
 
@@ -74,8 +73,8 @@ theorem no_odd_square {n p : ℕ} (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣
   exact hp3 ((hS p).mp ⟨hp, hp2, h'⟩)
 
 theorem forced {n q r : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
-    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 3) (hq : q.Prime) (hq2 : q ≠ 2) (hq3 : q ≠ 3)
-    (hqn : q ∣ n) (hr : r.Prime) (hr2 : r ≠ 2) (hrq : r ∣ 1 + q) : r ∣ n := by
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 3) (hq : q.Prime)
+    (hqn : q ∣ n) (hr : r.Prime) (hq2 : q ≠ 2 := by norm_num) (hq3 : q ≠ 3 := by norm_num) (hr2 : r ≠ 2 := by norm_num) (hrq : r ∣ 1 + q := by norm_num) : r ∣ n := by
   have hn0 : n ≠ 0 := hn.2.ne'
   have e := simple_shift hn hS hq hq2 hq3 hqn
   have hd := single_dvd hn (Nat.mem_primeFactors.mpr ⟨hq, hqn, hn0⟩)
@@ -85,9 +84,9 @@ theorem forced {n q r : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
 
 theorem collision {n q r p : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 3)
-    (hq : q.Prime) (hq2 : q ≠ 2) (hq3 : q ≠ 3) (hqn : q ∣ n)
-    (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r ≠ 3) (hrn : r ∣ n) (hqr : q ≠ r)
-    (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) (hpq : p ∣ 1 + q) (hpr : p ∣ 1 + r) : False := by
+    (hq : q.Prime) (hqn : q ∣ n)
+    (hr : r.Prime) (hrn : r ∣ n)
+    (hp : p.Prime) (hq2 : q ≠ 2 := by norm_num) (hq3 : q ≠ 3 := by norm_num) (hr2 : r ≠ 2 := by norm_num) (hr3 : r ≠ 3 := by norm_num) (hqr : q ≠ r := by norm_num) (hp2 : p ≠ 2 := by norm_num) (hp3 : p ≠ 3 := by norm_num) (hpq : p ∣ 1 + q := by norm_num) (hpr : p ∣ 1 + r := by norm_num) : False := by
   have hn0 : n ≠ 0 := hn.2.ne'
   have eq := simple_shift hn hS hq hq2 hq3 hqn
   have er := simple_shift hn hS hr hr2 hr3 hrn
@@ -101,8 +100,8 @@ theorem collision {n q r p : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
   exact hpp.trans hd
 
 theorem seed_dvd {n k q : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
-    (ha : padicValNat 2 n % (16 * k) = 8 * k) (hk : 0 < k) (hq : q.Prime) (hq2 : q ≠ 2)
-    (hqs : q ∣ 2 ^ (8 * k) + 1) : q ∣ n := by
+    (ha : padicValNat 2 n % (16 * k) = 8 * k) (hq : q.Prime)
+    (hqs : q ∣ 2 ^ (8 * k) + 1) (hk : 0 < k := by norm_num) (hq2 : q ≠ 2 := by norm_num) : q ∣ n := by
   have hn0 : n ≠ 0 := hn.2.ne'
   have hfa : n.factorization 2 = padicValNat 2 n := Nat.factorization_def n Nat.prime_two
   obtain ⟨d, hd⟩ : ∃ d, padicValNat 2 n = 8 * k * (2 * d + 1) := by
@@ -130,40 +129,30 @@ theorem seed_dvd {n k q : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
 
 theorem prime_175697857409 : Nat.Prime 175697857409 :=
   lucas_cert 175697857409 3 [2, 2, 2, 2, 2, 2, 2, 229, 1327, 4517]
-    (by intro r hr; fin_cases hr <;> norm_num) (by norm_num) (by reduce_mod_char)
-    (by intro r hr; fin_cases hr <;> reduce_mod_char <;> decide)
 
 theorem prime_21163672769 : Nat.Prime 21163672769 :=
   lucas_cert 21163672769 3 [2, 2, 2, 2, 2, 2, 7, 79, 283, 2113]
-    (by intro r hr; fin_cases hr <;> norm_num) (by norm_num) (by reduce_mod_char)
-    (by intro r hr; fin_cases hr <;> reduce_mod_char <;> decide)
 
 theorem prime_26766067896961 : Nat.Prime 26766067896961 :=
   lucas_cert 26766067896961 17 [2, 2, 2, 2, 2, 2, 2, 3, 5, 7, 181, 313, 35153]
-    (by intro r hr; fin_cases hr <;> norm_num) (by norm_num) (by reduce_mod_char)
-    (by intro r hr; fin_cases hr <;> reduce_mod_char <;> decide)
 
 theorem prime_28903012993 : Nat.Prime 28903012993 :=
   lucas_cert 28903012993 11 [2, 2, 2, 2, 2, 2, 2, 3, 3, 7, 7, 7, 193, 379]
-    (by intro r hr; fin_cases hr <;> norm_num) (by norm_num) (by reduce_mod_char)
-    (by intro r hr; fin_cases hr <;> reduce_mod_char <;> decide)
 
 theorem prime_24711139 : Nat.Prime 24711139 :=
   lucas_cert 24711139 3 [2, 3, 3, 97, 14153]
-    (by intro r hr; fin_cases hr <;> norm_num) (by norm_num) (by reduce_mod_char)
-    (by intro r hr; fin_cases hr <;> reduce_mod_char <;> decide)
 
 theorem case229 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 3)
     (ha : padicValNat 2 n % (16 * 229) = 8 * 229) : False := by
   have p1 : Nat.Prime 43969 := by norm_num
   have p2 := prime_175697857409
-  have d1 : 43969 ∣ n := seed_dvd hn ha (by norm_num) p1 (by norm_num)
+  have d1 : 43969 ∣ n := seed_dvd hn ha p1
     (Nat.dvd_of_mod_eq_zero (by decide +kernel))
-  have d2 : 175697857409 ∣ n := seed_dvd hn ha (by norm_num) p2 (by norm_num)
+  have d2 : 175697857409 ∣ n := seed_dvd hn ha p2
     (Nat.dvd_of_mod_eq_zero (by decide +kernel))
-  exact collision hn hS p1 (by norm_num) (by norm_num) d1 p2 (by norm_num) (by norm_num) d2
-    (by norm_num) Nat.prime_five (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  exact collision hn hS p1 d1 p2 d2
+    Nat.prime_five
 
 theorem case283 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 3)
@@ -172,17 +161,13 @@ theorem case283 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
   have p1 : Nat.Prime 1327 := by norm_num
   have p2 : Nat.Prime 11311 := by norm_num
   have p3 : Nat.Prime 83 := by norm_num
-  have d0 : 21163672769 ∣ n := seed_dvd hn ha (by norm_num) p0 (by norm_num)
+  have d0 : 21163672769 ∣ n := seed_dvd hn ha p0
     (Nat.dvd_of_mod_eq_zero (by decide +kernel))
-  have d1 : 1327 ∣ n := forced hn hS p0 (by norm_num) (by norm_num) d0 p1 (by norm_num)
-    (by norm_num)
-  have d2 : 11311 ∣ n := forced hn hS p0 (by norm_num) (by norm_num) d0 p2 (by norm_num)
-    (by norm_num)
-  have d3 : 83 ∣ n := forced hn hS p1 (by norm_num) (by norm_num) d1 p3 (by norm_num)
-    (by norm_num)
-  exact collision hn hS p3 (by norm_num) (by norm_num) d3 p2 (by norm_num) (by norm_num) d2
-    (by norm_num) (by norm_num : Nat.Prime 7) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num)
+  have d1 : 1327 ∣ n := forced hn hS p0 d0 p1
+  have d2 : 11311 ∣ n := forced hn hS p0 d0 p2
+  have d3 : 83 ∣ n := forced hn hS p1 d1 p3
+  exact collision hn hS p3 d3 p2 d2
+    (by norm_num : Nat.Prime 7)
 
 theorem case313 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 3)
@@ -190,14 +175,12 @@ theorem case313 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
   have p0 := prime_26766067896961
   have p1 : Nat.Prime 541579 := by norm_num
   have p2 := prime_24711139
-  have d0 : 26766067896961 ∣ n := seed_dvd hn ha (by norm_num) p0 (by norm_num)
+  have d0 : 26766067896961 ∣ n := seed_dvd hn ha p0
     (Nat.dvd_of_mod_eq_zero (by decide +kernel))
-  have d1 : 541579 ∣ n := forced hn hS p0 (by norm_num) (by norm_num) d0 p1 (by norm_num)
-    (by norm_num)
-  have d2 : 24711139 ∣ n := forced hn hS p0 (by norm_num) (by norm_num) d0 p2 (by norm_num)
-    (by norm_num)
-  exact collision hn hS p1 (by norm_num) (by norm_num) d1 p2 (by norm_num) (by norm_num) d2
-    (by norm_num) Nat.prime_five (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  have d1 : 541579 ∣ n := forced hn hS p0 d0 p1
+  have d2 : 24711139 ∣ n := forced hn hS p0 d0 p2
+  exact collision hn hS p1 d1 p2 d2
+    Nat.prime_five
 
 theorem case379 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 3)
@@ -206,17 +189,14 @@ theorem case379 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
   have q0 : Nat.Prime 257 := by norm_num
   have q1 : Nat.Prime 43 := by norm_num
   have p1 : Nat.Prime 197 := by norm_num
-  have d0 : 28903012993 ∣ n := seed_dvd hn ha (by norm_num) p0 (by norm_num)
+  have d0 : 28903012993 ∣ n := seed_dvd hn ha p0
     (Nat.dvd_of_mod_eq_zero (by decide +kernel))
-  have e0 : 257 ∣ n := seed_dvd hn ha (by norm_num) q0 (by norm_num)
+  have e0 : 257 ∣ n := seed_dvd hn ha q0
     (Nat.dvd_of_mod_eq_zero (by decide +kernel))
-  have e1 : 43 ∣ n := forced hn hS q0 (by norm_num) (by norm_num) e0 q1 (by norm_num)
-    (by norm_num)
-  have d1 : 197 ∣ n := forced hn hS p0 (by norm_num) (by norm_num) d0 p1 (by norm_num)
-    (by norm_num)
-  exact collision hn hS q1 (by norm_num) (by norm_num) e1 p1 (by norm_num) (by norm_num) d1
-    (by norm_num) (by norm_num : Nat.Prime 11) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num)
+  have e1 : 43 ∣ n := forced hn hS q0 e0 q1
+  have d1 : 197 ∣ n := forced hn hS p0 d0 p1
+  exact collision hn hS q1 e1 p1 d1
+    (by norm_num : Nat.Prime 11)
 
 end OMAH3W1
 

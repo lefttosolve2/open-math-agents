@@ -12,27 +12,27 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 (two_pow_add_one_dvd_of_odd
 
 namespace OMA.Helpers
 
-theorem lcert {p : ℕ} (a : ZMod p) (L : List ℕ) (h : p - 1 = L.prod) (h1 : a ^ (p - 1) = 1)
-    (hL : ∀ q ∈ L, q.Prime) (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1) : p.Prime := by
+theorem lcert {p : ℕ} (a : ZMod p) (L : List ℕ)
+    (hL : ∀ q ∈ L, q.Prime := by norm_num) (h : p - 1 = L.prod := by norm_num) (h1 : a ^ (p - 1) = 1 := by reduce_mod_char) (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
   refine lucas_primality p a h1 fun q hq hd => ?_
   obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
   rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
   exact h2 x hx
 
 theorem prime_67878331813 : Nat.Prime 67878331813 :=
-  lcert 5 [2, 2, 3, 3, 137, 13762841] (by norm_num) (by reduce_mod_char) (by norm_num) (by simp; reduce_mod_char; decide)
+  lcert 5 [2, 2, 3, 3, 137, 13762841]
 
 theorem prime_1849934249 : Nat.Prime 1849934249 :=
-  lcert 3 [2, 2, 2, 199, 397, 2927] (by norm_num) (by reduce_mod_char) (by norm_num) (by simp; reduce_mod_char; decide)
+  lcert 3 [2, 2, 2, 199, 397, 2927]
 
 theorem prime_981444652784527 : Nat.Prime 981444652784527 :=
-  lcert 5 [2, 3, 7, 937, 48989, 509071] (by norm_num) (by reduce_mod_char) (by norm_num) (by simp; reduce_mod_char; decide)
+  lcert 5 [2, 3, 7, 937, 48989, 509071]
 
 theorem prime_128272710617725286334033004951 : Nat.Prime 128272710617725286334033004951 :=
-  lcert 3 [2, 3, 3, 5, 5, 157, 1849934249, 981444652784527] (by norm_num) (by reduce_mod_char) (by simp [prime_1849934249, prime_981444652784527] <;> norm_num) (by simp; reduce_mod_char; decide)
+  lcert 3 [2, 3, 3, 5, 5, 157, 1849934249, 981444652784527] (by simp [prime_1849934249, prime_981444652784527] <;> norm_num)
 
 theorem prime_109857033950628973150800380121227622775122904993 : Nat.Prime 109857033950628973150800380121227622775122904993 :=
-  lcert 5 [2, 2, 2, 2, 2, 3, 167, 787, 67878331813, 128272710617725286334033004951] (by norm_num) (by reduce_mod_char) (by simp [prime_67878331813, prime_128272710617725286334033004951] <;> norm_num) (by simp; reduce_mod_char; decide)
+  lcert 5 [2, 2, 2, 2, 2, 3, 167, 787, 67878331813, 128272710617725286334033004951] (by simp [prime_67878331813, prime_128272710617725286334033004951] <;> norm_num)
 
 /-- `a` is not an odd multiple of `1336` when a power of `3` is the only repeated odd prime power. -/
 theorem k_d1336 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
