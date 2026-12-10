@@ -80,7 +80,8 @@ try {
       await page.setViewportSize({width:320,height:740});
       try {
         await open(page,on,'/p/Erdos165.erdos_165');
-        await page.waitForLoadState('networkidle');
+        await page.getByRole('region',{name:'Mathematical support'})
+          .locator('strong',{hasText:'Independent result'}).first().waitFor();
         const lean=page.getByRole('region',{name:'Lean statement, scrollable'});
         const width=await lean.evaluate(el=>({rendered:el.clientWidth,content:el.scrollWidth}));
         assert.ok(width.content>width.rendered);
