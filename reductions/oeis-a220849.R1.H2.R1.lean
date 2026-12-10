@@ -17,7 +17,9 @@ To reach exponent four, compare two output valuations as one input exponent grow
 A common cofactor contributes an error with nonpositive total over its divisor
 pairs. Thus changing only two prime exponents cannot produce a collision.
 Counting joint divisors for three increasing exponents then shows that any
-collision requires a prime fourth power in each input.
+collision requires a prime fourth power in each input. Grouping ordered divisor
+pairs by their reduced ratio gives a further bound that uses the common order
+of those ratios in both inputs.
 
 Credit: @sknowledge1
 -/
@@ -34,7 +36,15 @@ def H1 : Prop := ∀ m n : ℕ, 0 < m → 0 < n → ¬m ∣ n → ¬n ∣ m →
     (∃ q, q.Prime ∧ 4 ≤ n.factorization q) →
     (∀ p, p.Prime → 2*n.factorization p ≤ 3*m.factorization p ∧
       2*m.factorization p ≤ 3*n.factorization p) →
-    (∀ u v : ℕ, ∃ k, k ≠ u ∧ k ≠ v ∧ m.factorization k ≠ n.factorization k) → a m ≠ a n
+    (∀ u v : ℕ, ∃ k, k ≠ u ∧ k ≠ v ∧ m.factorization k ≠ n.factorization k) →
+    (∀ p, p.Prime →
+      let key (z : ℕ × ℕ) := (z.1 / z.1.gcd z.2, z.2 / z.1.gcd z.2)
+      let pairs (v : ℕ) := v.divisors ×ˢ v.divisors
+      let multiplicity (v : ℕ) (z : ℕ × ℕ) : ℤ := ((pairs v).filter (fun u => key u = z)).card
+      let centre (v q : ℕ) : ℤ := (v.divisors.card : ℤ) * (v.divisors.card + 1) * (v.factorization q : ℤ)
+      let s := (pairs m).image key ∪ (pairs n).image key
+      |centre n p - centre m p| ≤ ∑ z ∈ s, |multiplicity n z - multiplicity m z| *
+        |(z.1.factorization p : ℤ) - z.2.factorization p|) → a m ≠ a n
 
 /-- Separate unequal divisor counts within the remaining window. -/
 def H2 : Prop := ∀ m n : ℕ, 0 < m → 0 < n → ¬m ∣ n → ¬n ∣ m →
@@ -43,7 +53,15 @@ def H2 : Prop := ∀ m n : ℕ, 0 < m → 0 < n → ¬m ∣ n → ¬n ∣ m →
     (∃ p, p.Prime ∧ 4 ≤ m.factorization p) →
     (∃ q, q.Prime ∧ 4 ≤ n.factorization q) →
     (∀ p, p.Prime → 2*n.factorization p ≤ 3*m.factorization p) →
-    (∀ u v : ℕ, ∃ k, k ≠ u ∧ k ≠ v ∧ m.factorization k ≠ n.factorization k) → a m ≠ a n
+    (∀ u v : ℕ, ∃ k, k ≠ u ∧ k ≠ v ∧ m.factorization k ≠ n.factorization k) →
+    (∀ p, p.Prime →
+      let key (z : ℕ × ℕ) := (z.1 / z.1.gcd z.2, z.2 / z.1.gcd z.2)
+      let pairs (v : ℕ) := v.divisors ×ˢ v.divisors
+      let multiplicity (v : ℕ) (z : ℕ × ℕ) : ℤ := ((pairs v).filter (fun u => key u = z)).card
+      let centre (v q : ℕ) : ℤ := (v.divisors.card : ℤ) * (v.divisors.card + 1) * (v.factorization q : ℤ)
+      let s := (pairs m).image key ∪ (pairs n).image key
+      |centre n p - centre m p| ≤ ∑ z ∈ s, |multiplicity n z - multiplicity m z| *
+        |(z.1.factorization p : ℤ) - z.2.factorization p|) → a m ≠ a n
 
 
 theorem pair_identity (S : Finset ℕ) (f : ℕ → ℕ) :
@@ -1394,6 +1412,114 @@ theorem fourth_power_free_input {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
   · exact small_side hm.ne' hn.ne' eq ht free mn nm supp
   · exact two_big hn.ne' hm.ne' eq.symm ht free nm mn supp.symm
 
+/- A collision bounds the difference of the centred prime exponents by the
+weighted difference of the two divisor-ratio histograms. -/
+set_option maxHeartbeats 1800000 in
+theorem collision_necessary {m n p : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (hp : p.Prime)
+    (eq : a m = a n) :
+    let key (z : ℕ × ℕ) := (z.1 / z.1.gcd z.2, z.2 / z.1.gcd z.2)
+    let pairs (v : ℕ) := v.divisors ×ˢ v.divisors
+    let multiplicity (v : ℕ) (z : ℕ × ℕ) : ℤ := ((pairs v).filter (fun u => key u = z)).card
+    let centre (v q : ℕ) : ℤ := (v.divisors.card : ℤ) * (v.divisors.card + 1) * (v.factorization q : ℤ)
+    let s := (pairs m).image key ∪ (pairs n).image key
+    |centre n p - centre m p| ≤ ∑ z ∈ s, |multiplicity n z - multiplicity m z| *
+      |(z.1.factorization p : ℤ) - z.2.factorization p| := by
+  intro key pairs multiplicity centre s
+  let tilt (p x y : ℕ) : ℤ :=
+    if x ≤ y then (y.factorization p : ℤ) - x.factorization p
+    else (x.factorization p : ℤ) - y.factorization p
+  have centred {n p : ℕ} (hn : n ≠ 0) (hp : p.Prime) :
+      4 * ((a n).factorization p : ℤ) =
+        (n.divisors.card : ℤ) * (n.divisors.card + 1) * (n.factorization p : ℤ) -
+        ∑ x ∈ n.divisors, ∑ y ∈ n.divisors, tilt p x y := by
+    let D := n.divisors
+    let f (d : ℕ) : ℤ := d.factorization p
+    have dr : 2 * (∑ x ∈ n.divisors, x.factorization p) =
+        n.divisors.card * n.factorization p := by
+      let c := ordCompl[p] n
+      let e := n.factorization p
+      have h : p^e*c=n := Nat.ordProj_mul_ordCompl_eq_self n p
+      have nd : ¬p ∣ c := Nat.not_dvd_ordCompl hp hn
+      have ds := diag_sum hp nd e
+      have dc := row_card hp nd e
+      rw [h] at ds dc
+      rw [ds, dc]
+      dsimp only [e]
+      ring
+    have diag : 2 * (∑ x ∈ D, f x) = (D.card : ℤ)*f n := by
+      dsimp only [D, f]
+      exact_mod_cast dr
+    have pn := pair_identity D (fun x => x.factorization p)
+    change 2 * (∑ x ∈ n.divisors, ∑ y ∈ n.divisors,
+      if x ≤ y then x.factorization p else 0) = _ at pn
+    rw [← prefix_weight] at pn
+    have pair : 2*((a n).factorization p : ℤ) =
+        (∑ x ∈ D, ∑ y ∈ D, f (min x y)) + ∑ x ∈ D, f x := by
+      dsimp only [f]
+      exact_mod_cast pn
+    have cell (x y : ℕ) : tilt p x y = f x + f y - 2 * f (min x y) := by
+      rcases le_total x y with h|h
+      · rw [min_eq_left h]; simp only [tilt, if_pos h]; dsimp [f]; ring
+      · rw [min_eq_right h]; dsimp only [tilt]
+        split_ifs with h'
+        · have := le_antisymm h h'; subst y; ring
+        · dsimp [f]; ring
+    have sumTilt : (∑ x ∈ D, ∑ y ∈ D, tilt p x y) =
+        2 * D.card * (∑ x ∈ D, f x) - 2 * (∑ x ∈ D, ∑ y ∈ D, f (min x y)) := by
+      simp only [cell, sum_sub_distrib, sum_add_distrib, ← mul_sum, sum_const,
+        nsmul_eq_mul]
+      ring
+    change _ = (D.card : ℤ) * (D.card + 1) * f n - _
+    rw [show n.divisors = D from rfl, sumTilt]
+    nlinarith only [pair,diag,congrArg (fun x : ℤ => (D.card : ℤ)*x) diag]
+  have tilt_scale {c x y : ℕ} (hc : c ≠ 0) (hx : x ≠ 0) (hy : y ≠ 0) (p : ℕ) :
+      tilt p (c*x) (c*y) = tilt p x y := by
+    simp only [tilt, Nat.mul_le_mul_left_iff (Nat.pos_of_ne_zero hc),
+      Nat.factorization_mul hc hx, Nat.factorization_mul hc hy, Finsupp.add_apply, Nat.cast_add]
+    split <;> ring
+  have tilt_key {z : ℕ × ℕ} (hx : 0 < z.1) (hy : 0 < z.2) (p : ℕ) :
+      tilt p (key z).1 (key z).2 = tilt p z.1 z.2 := by
+    let c := z.1.gcd z.2
+    have a : c * (key z).1 = z.1 := Nat.mul_div_cancel' (Nat.gcd_dvd_left _ _)
+    have b : c * (key z).2 = z.2 := Nat.mul_div_cancel' (Nat.gcd_dvd_right _ _)
+    have pos : c ≠ 0 := (Nat.gcd_pos_of_pos_left _ hx).ne'
+    have px : (key z).1 ≠ 0 := fun h => by rw [h, mul_zero] at a; omega
+    have py : (key z).2 ≠ 0 := fun h => by rw [h, mul_zero] at b; omega
+    simpa only [a,b] using (tilt_scale pos px py p).symm
+  have grouped {n p : ℕ} (hn : n ≠ 0) (hp : p.Prime) (s : Finset (ℕ × ℕ))
+      (cover : ∀ u ∈ pairs n, key u ∈ s) :
+      4 * ((a n).factorization p : ℤ) = centre n p -
+        ∑ z ∈ s, multiplicity n z * tilt p z.1 z.2 := by
+    rw [centred hn hp]
+    apply congrArg (fun v : ℤ => centre n p - v)
+    have hh := sum_fiberwise_of_maps_to' cover (fun z => tilt p z.1 z.2)
+    simp only [sum_const, nsmul_eq_mul] at hh
+    change _ = ∑ z ∈ s, _ * _
+    rw [show (∑ z ∈ s, multiplicity n z * tilt p z.1 z.2) = _ from hh]
+    rw [← sum_product']
+    apply sum_congr rfl
+    intro z hz
+    exact (tilt_key (Nat.pos_of_mem_divisors (mem_product.mp hz).1)
+      (Nat.pos_of_mem_divisors (mem_product.mp hz).2) p).symm
+  have M := grouped hm hp s (fun u h => mem_union_left _ (mem_image_of_mem key h))
+  have N := grouped hn hp s (fun u h => mem_union_right _ (mem_image_of_mem key h))
+  rw [eq] at M
+  have e : centre n p - centre m p =
+      ∑ z ∈ s, (multiplicity n z - multiplicity m z) * tilt p z.1 z.2 := by
+    simp only [sub_mul, sum_sub_distrib]
+    omega
+  rw [e]
+  apply (abs_sum_le_sum_abs _ _).trans
+  apply sum_le_sum
+  intro z hz
+  rw [abs_mul]
+  have t : |tilt p z.1 z.2| = |(z.1.factorization p : ℤ) - z.2.factorization p| := by
+    unfold tilt
+    split
+    · exact abs_sub_comm _ _
+    · rfl
+  rw [t]
+
 theorem ordered (h1 : H1) (h2 : H2) {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     (mn : ¬m ∣ n) (nm : ¬n ∣ m) (supp : m.primeFactors = n.primeFactors)
     (many : 3 ≤ m.primeFactors.card) (ht : m.divisors.card ≤ n.divisors.card)
@@ -1423,9 +1549,9 @@ theorem ordered (h1 : H1) (h2 : H2) {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
   have eb := fun (p : ℕ) (hp : p.Prime) => exponent_bound hm.ne' hn.ne' hp ht eq
   rcases lt_or_eq_of_le ht with lt|same
   · obtain ⟨p,hp,inc⟩ := increasing_prime hm.ne' hn.ne' nm
-    exact h2 m n hm hn mn nm supp many lt (count_band hm.ne' hn.ne' hp ht inc eq) mc nc eb changes eq
+    exact h2 m n hm hn mn nm supp many lt (count_band hm.ne' hn.ne' hp ht inc eq) mc nc eb changes (fun _ hp => collision_necessary hm.ne' hn.ne' hp eq) eq
   · exact h1 m n hm hn mn nm supp many same mc nc
-      (fun p hp => ⟨eb p hp, exponent_bound hn.ne' hm.ne' hp same.ge eq.symm⟩) changes eq
+      (fun p hp => ⟨eb p hp, exponent_bound hn.ne' hm.ne' hp same.ge eq.symm⟩) changes (fun _ hp => collision_necessary hm.ne' hn.ne' hp eq) eq
 
 theorem main : H1 → H2 → OMA.R_oeis_a220849_R1.H2 := by
   intro h1 h2 m n hm lt mn supp many _ _ eq
