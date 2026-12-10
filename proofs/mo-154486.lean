@@ -51,17 +51,9 @@ theorem Fmode (t k : ℝ) (h : t^2=t+1) : F (mode t k)=mode t (k*t) := by
 theorem middle : mode u 1=mode s 1 := by
   have h := scalar_facts.2.2.2.2.2.2.2.2
   simp [mode,wrap,h]
-theorem nonzero : mode s 1≠0 := by
-  intro h
-  have z : ((a:ℝ):UnitAddCircle)=0 := by simpa [mode,wrap] using congrArg Prod.fst h
-  have ha := scalar_facts.2.2.2.2.2.2
-  have aa := (AddCircle.coe_eq_zero_iff_of_mem_Ico (p:=(1:ℝ)) (show a∈Ico 0 1 from ⟨ha.1.le,ha.2.1⟩)).mp z
-  exact ha.1.ne' aa
-
 def o : ℤ → Tor
   | .ofNat n => mode s (s^n)
   | .negSucc n => mode u (u⁻¹^(n+1))
-theorem forward (n : ℕ) : o n=mode s (s^n) := rfl
 theorem backward (n : ℕ) : o (-(n:ℤ))=mode u (u⁻¹^n) := by
   cases n with
   | zero => simpa [o] using middle.symm
@@ -83,9 +75,7 @@ theorem moves (z : ℤ) : F (o z)=o (z+1) := by
       rw [Fmode _ _ up,pow_succ (u⁻¹) (n+1),mul_assoc,inv_mul_cancel₀ un,mul_one]
 theorem mode_limit (t : ℝ) : Tendsto (mode t) (𝓝 0) (𝓝 0) := by
   have cnt : Continuous (mode t) := by
-    apply Continuous.prodMk
-    · exact (AddCircle.continuous_mk' 1).comp (continuous_id.mul continuous_const)
-    · exact (AddCircle.continuous_mk' 1).comp (continuous_id.mul continuous_const)
+    apply Continuous.prodMk <;> exact (AddCircle.continuous_mk' 1).comp (continuous_id.mul continuous_const)
   have h : mode t 0=0 := by simp [mode,wrap]
   rw [← h]; exact cnt.continuousAt
 theorem limits : Tendsto (fun n : ℕ => o n) atTop (𝓝 0) ∧

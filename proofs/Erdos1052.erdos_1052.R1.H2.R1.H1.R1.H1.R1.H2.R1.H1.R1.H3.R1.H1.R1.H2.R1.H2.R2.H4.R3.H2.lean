@@ -20,10 +20,10 @@ private theorem prime_in_certificate {q : ℕ} (hq : q.Prime)
         exact ⟨s, List.mem_cons_of_mem _ hs, he⟩
 
 private theorem certified_prime (p a : ℕ) (factors : List (ℕ × ℕ))
-    (hfac : p - 1 = (factors.map fun r => r.1 ^ r.2).prod)
+    
     (hprime : ∀ r ∈ factors, r.1.Prime)
-    (hfull : (a : ZMod p) ^ (p - 1) = 1)
-    (hproper : ∀ r ∈ factors, (a : ZMod p) ^ ((p - 1) / r.1) ≠ 1) :
+    
+    (hproper : ∀ r ∈ factors, (a : ZMod p) ^ ((p - 1) / r.1) ≠ 1) (hfac : p - 1 = (factors.map fun r => r.1 ^ r.2).prod := by norm_num) (hfull : (a : ZMod p) ^ (p - 1) = 1 := by reduce_mod_char) :
     p.Prime := by
   apply lucas_primality p (a : ZMod p) hfull
   intro q hq hd
@@ -33,111 +33,77 @@ private theorem certified_prime (p a : ℕ) (factors : List (ℕ × ℕ))
 
 private theorem prime_54447460513 : Nat.Prime 54447460513 := by
   refine certified_prime 54447460513 11 [(2, 5), (3, 1), (373, 1), (1520539, 1)]
-    (by norm_num) ?_ (by reduce_mod_char) ?_
+    ?_ ?_
   · intro r hr
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hr with rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro r hr
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
     rcases hr with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide +kernel
 
 private theorem prime_878184847 : Nat.Prime 878184847 := by
   refine certified_prime 878184847 3 [(2, 1), (3, 2), (7, 1), (11, 2), (57601, 1)]
-    (by norm_num) ?_ (by reduce_mod_char) ?_
+    ?_ ?_
   · intro r hr
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hr with rfl | rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro r hr
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
     rcases hr with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide +kernel
 
 private theorem prime_827931782758233697 : Nat.Prime 827931782758233697 := by
   refine certified_prime 827931782758233697 5 [(2, 5), (3, 1), (271, 1), (433, 1), (344683, 1), (213229, 1)]
-    (by norm_num) ?_ (by reduce_mod_char) ?_
+    ?_ ?_
   · intro r hr
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hr with rfl | rfl | rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro r hr
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
     rcases hr with rfl | rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide +kernel
 
 private theorem prime_413965891379116849 : Nat.Prime 413965891379116849 := by
   refine certified_prime 413965891379116849 7 [(2, 4), (3, 1), (271, 1), (433, 1), (344683, 1), (213229, 1)]
-    (by norm_num) ?_ (by reduce_mod_char) ?_
+    ?_ ?_
   · intro r hr
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hr with rfl | rfl | rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro r hr
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
     rcases hr with rfl | rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide +kernel
 
 private theorem prime_2289009015169 : Nat.Prime 2289009015169 := by
   refine certified_prime 2289009015169 13 [(2, 7), (3, 1), (307, 1), (1117, 1), (17383, 1)]
-    (by norm_num) ?_ (by reduce_mod_char) ?_
+    ?_ ?_
   · intro r hr
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hr with rfl | rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro r hr
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
     rcases hr with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide +kernel
 
 private theorem prime_95096321 : Nat.Prime 95096321 := by
   refine certified_prime 95096321 3 [(2, 9), (5, 1), (11, 2), (307, 1)]
-    (by norm_num) ?_ (by reduce_mod_char) ?_
+    ?_ ?_
   · intro r hr
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hr with rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro r hr
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
     rcases hr with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide +kernel
 
 private theorem prime_91121281 : Nat.Prime 91121281 := by
   refine certified_prime 91121281 23 [(2, 7), (3, 1), (5, 1), (47459, 1)]
-    (by norm_num) ?_ (by reduce_mod_char) ?_
+    ?_ ?_
   · intro r hr
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hr with rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro r hr
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
     rcases hr with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide +kernel
 
 private theorem prime_59741803560483780592286849 : Nat.Prime 59741803560483780592286849 := by
   refine certified_prime 59741803560483780592286849 3 [(2, 7), (11, 1), (67, 1), (337, 1), (17989, 1), (1146421, 1), (91121281, 1)]
-    (by norm_num) ?_ (by reduce_mod_char) ?_
+    ?_ ?_
   · intro r hr
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
     rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl
