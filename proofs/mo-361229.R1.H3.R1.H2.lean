@@ -4,7 +4,6 @@ set_option maxHeartbeats 2000000 in
 set_option synthInstance.maxHeartbeats 200000 in
 noncomputable section
 
-
 namespace ProfiniteDomain.Decomposition
 
 open OMA.S_mo_361229
@@ -243,7 +242,6 @@ noncomputable def profiniteEquivCompletedStalks :
     profCompl R ≃+* ∀ m : MaximalSpectrum R, Completed m :=
   RingEquiv.ofBijective (toProduct hres) ⟨toProduct_injective hres, toProduct_surjective hres⟩
 
-
 end ProfiniteDomain.Decomposition
 
 namespace ProfiniteDomain.Decomposition
@@ -257,7 +255,6 @@ noncomputable def closedResidueEquiv (m : MaximalSpectrum R) :
   (IsLocalization.AtPrime.equivQuotMaximalIdeal m.1 (Stalk m)).trans
     (RingEquiv.ofBijective (IsLocalRing.ResidueField.map (algebraMap (Stalk m) (Completed m)))
       (AdicCompletion.residueField_map_bijective (Stalk m)))
-
 
 end ProfiniteDomain.Decomposition
 
@@ -312,7 +309,6 @@ theorem finite_closed_residue (R : Type*) [CommRing R] [Algebra.FiniteType ℤ R
   exact Algebra.FiniteType.of_surjective (Ideal.Quotient.mk m.1).toIntAlgHom
     Ideal.Quotient.mk_surjective
 
-
 end ProfiniteDomain.Arithmetic
 
 /-!
@@ -321,7 +317,6 @@ end ProfiniteDomain.Arithmetic
 This verifies the local-factor step of the w02 proof for MO 361229. The index
 types of the two products can be infinite or empty.
 -/
-
 
 namespace ProfiniteDomain.LocalFactors
 
@@ -481,67 +476,9 @@ restricts to a ring isomorphism on each corresponding pair of factors. -/
 noncomputable def factorEquiv (i : ι) : R i ≃+* S (indexEquiv R S φ i) :=
   factorEquivOfCoordinate R S φ (map_coordinate R S φ i)
 
-/-- Evaluation at the matched coordinate intertwines the original isomorphism
-with the recovered factor isomorphism. -/
-theorem factorEquiv_eval (i : ι) (x : ∀ i, R i) :
-    factorEquiv R S φ i (x i) = φ x (indexEquiv R S φ i) := by
-  classical
-  exact eval_single R S φ (map_coordinate R S φ i) x
-
-include φ in
-/-- Reconstruct the indices and ring isomorphisms at once. -/
-theorem exists_factor_equivs :
-    ∃ σ : ι ≃ κ, ∀ i, Nonempty (R i ≃+* S (σ i)) :=
-  ⟨indexEquiv R S φ, fun i => ⟨factorEquiv R S φ i⟩⟩
-
 end Factor
 
 end ProfiniteDomain.LocalFactors
-
-namespace ProfiniteDomain.Decomposition
-
-/-- Homomorphisms into a finite target are determined by their values on a
-finite set of algebra generators. -/
-theorem finite_homs_to_finite (R K : Type*) [CommRing R] [CommRing K]
-    [Algebra.FiniteType ℤ R] [Finite K] : Finite (R →+* K) := by
-  classical
-  obtain ⟨s, hs⟩ := (Algebra.FiniteType.out : (⊤ : Subalgebra ℤ R).FG)
-  let eval (f : R →+* K) (i : s) := f i.1
-  apply Finite.of_injective eval
-  intro f g he
-  apply RingHom.toIntAlgHom_injective
-  apply AlgHom.ext_of_adjoin_eq_top hs
-  intro x hx
-  exact congrFun he ⟨x, hx⟩
-
-/-- Every residue-field norm occurs at only finitely many closed points of
-a finite-type integer algebra with finite residue fields. -/
-theorem finite_closedPointsOfNorm (R : Type*) [CommRing R] [Algebra.FiniteType ℤ R]
-    (hres : ∀ m : MaximalSpectrum R, Finite (R ⧸ m.1)) (q : ℕ) :
-    Finite {m : MaximalSpectrum R // Nat.card (R ⧸ m.1) = q} := by
-  classical
-  let T := {m : MaximalSpectrum R // Nat.card (R ⧸ m.1) = q}
-  rcases isEmpty_or_nonempty T with h | h
-  · exact inferInstanceAs (Finite T)
-  let b : T := Classical.choice h
-  let k (m : T) := R ⧸ m.1.1
-  let (m : T) : Field (k m) := Ideal.Quotient.field m.1.1
-  let (m : T) : Fintype (k m) := @Fintype.ofFinite (k m) (hres m.1)
-  let e (m : T) : k m ≃+* k b := FiniteField.ringEquivOfCardEq (by
-    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card]
-    exact m.2.trans b.2.symm)
-  let f (m : T) : R →+* k b := (e m).toRingHom.comp (Ideal.Quotient.mk m.1.1)
-  have hk (m : T) : RingHom.ker (f m) = m.1.1 :=
-    (RingHom.ker_comp_of_injective _ (e m).injective).trans Ideal.mk_ker
-  let : Finite (R →+* k b) := finite_homs_to_finite R (k b)
-  apply Finite.of_injective f
-  intro u v huv
-  apply Subtype.ext
-  apply MaximalSpectrum.ext
-  exact (hk u).symm.trans ((congrArg RingHom.ker huv).trans (hk v))
-
-
-end ProfiniteDomain.Decomposition
 
 namespace ProfiniteDomain.Decomposition
 
@@ -567,18 +504,6 @@ theorem exists_closedPointMatching_of_finiteResidues (e : profCompl R ≃+* prof
   exact ⟨⟨g⟩, ⟨((closedResidueEquiv m).trans
     (IsLocalRing.ResidueField.mapEquiv g)).trans (closedResidueEquiv (σ m)).symm⟩⟩
 
-/-- Abstractly isomorphic completions give the same closed-point counts at
-every residue-field cardinality (the coefficients determining the Euler factors). -/
-theorem closedPointsOfNorm_equiv_of_finiteResidues (e : profCompl R ≃+* profCompl S) (q : ℕ) :
-    Nonempty ({m : MaximalSpectrum R // Nat.card (R ⧸ m.1) = q} ≃
-      {n : MaximalSpectrum S // Nat.card (S ⧸ n.1) = q}) := by
-  obtain ⟨σ, hσ⟩ := exists_closedPointMatching_of_finiteResidues hR hS e
-  have hcard (m : MaximalSpectrum R) : Nat.card (R ⧸ m.1) = Nat.card (S ⧸ (σ m).1) := by
-    obtain ⟨g⟩ := (hσ m).2
-    exact Nat.card_congr g.toEquiv
-  exact ⟨σ.subtypeEquiv (fun m => by rw [hcard])⟩
-
-
 end ProfiniteDomain.Decomposition
 
 namespace ProfiniteDomain.Decomposition
@@ -591,7 +516,6 @@ noncomputable def finiteTypeProfiniteEquiv (R : Type) [CommRing R] [Algebra.Fini
     profCompl R ≃+* ∀ m : MaximalSpectrum R, Completed m := by
   let : IsNoetherianRing R := Algebra.FiniteType.isNoetherianRing ℤ R
   exact profiniteEquivCompletedStalks (Arithmetic.finite_closed_residue R)
-
 
 end ProfiniteDomain.Decomposition
 
@@ -612,32 +536,7 @@ theorem exists_closedPointMatching (e : profCompl R ≃+* profCompl S) :
   exact exists_closedPointMatching_of_finiteResidues (Arithmetic.finite_closed_residue R)
     (Arithmetic.finite_closed_residue S) e
 
-/-- Abstractly isomorphic completions give the same closed-point counts at
-every residue-field cardinality (the coefficients determining the Euler factors). -/
-theorem closedPointsOfNorm_equiv (e : profCompl R ≃+* profCompl S) (q : ℕ) :
-    Nonempty ({m : MaximalSpectrum R // Nat.card (R ⧸ m.1) = q} ≃
-      {n : MaximalSpectrum S // Nat.card (S ⧸ n.1) = q}) := by
-  let : IsNoetherianRing R := Algebra.FiniteType.isNoetherianRing ℤ R
-  let : IsNoetherianRing S := Algebra.FiniteType.isNoetherianRing ℤ S
-  exact closedPointsOfNorm_equiv_of_finiteResidues (Arithmetic.finite_closed_residue R)
-    (Arithmetic.finite_closed_residue S) e q
-
-/-- The finite coefficient of every Euler factor agrees for the two rings. -/
-theorem closedPointCount_eq (e : profCompl R ≃+* profCompl S) (q : ℕ) :
-    (Finite {m : MaximalSpectrum R // Nat.card (R ⧸ m.1) = q}) ∧
-    (Finite {m : MaximalSpectrum S // Nat.card (S ⧸ m.1) = q}) ∧
-    Nat.card {m : MaximalSpectrum R // Nat.card (R ⧸ m.1) = q} =
-      Nat.card {m : MaximalSpectrum S // Nat.card (S ⧸ m.1) = q} := by
-  obtain ⟨g⟩ := closedPointsOfNorm_equiv e q
-  exact ⟨finite_closedPointsOfNorm R (Arithmetic.finite_closed_residue R) q,
-    finite_closedPointsOfNorm S (Arithmetic.finite_closed_residue S) q, Nat.card_congr g⟩
-
-
 end ProfiniteDomain.Decomposition
-
-
-
-
 
 namespace ProfiniteDomain.Components
 
@@ -659,64 +558,7 @@ theorem height_under_integral_goingDown {A B : Type*} [CommRing A] [CommRing B] 
   exact a.height_eq_orderHeight.trans ((Order.height_eq_of_strictMono f hf hlift a).trans
     (f a).height_eq_orderHeight.symm)
 
-private theorem maxHeight_of_equiv {A B : Type*} [CommRing A] [CommRing B]
-    (e : A ≃+* B) (n : ℕ) (h : ∀ P : Ideal B, P.IsMaximal → P.height = n)
-    (P : Ideal A) (hP : P.IsMaximal) : P.height = n := by
-  let : P.IsMaximal := hP
-  exact (e.height_map P).symm.trans (h _ (Ideal.map_isMaximal_of_equiv e))
-
-private theorem maxHeight_polynomial {A : Type*} [CommRing A] [IsNoetherianRing A] [IsJacobsonRing A]
-    (n : ℕ) (h : ∀ P : Ideal A, P.IsMaximal → P.height = n)
-    (P : Ideal (Polynomial A)) (hP : P.IsMaximal) : P.height = n+1 := by
-  let : P.IsMaximal := hP
-  let p := P.under A
-  have hp : p.IsMaximal := Polynomial.isMaximal_comap_C_of_isJacobsonRing P
-  rw [Polynomial.height_eq_height_add_one p P, h p hp]
-
-/-- Every maximal ideal in affine n-space over a field has height n. -/
-theorem height_maximal_mvPolynomial (K : Type*) [Field K] (n : ℕ)
-    (P : Ideal (MvPolynomial (Fin n) K)) (hP : P.IsMaximal) : P.height = n := by
-  induction n with
-  | zero =>
-    apply maxHeight_of_equiv (MvPolynomial.isEmptyRingEquiv K (Fin 0)) 0 _ P hP
-    intro J hJ
-    simp only [(IsSimpleOrder.eq_bot_or_eq_top J).resolve_right hJ.ne_top, Ideal.height_bot, Nat.cast_zero]
-  | succ n ih =>
-    apply maxHeight_of_equiv (MvPolynomial.finSuccEquiv K n).toRingEquiv (n+1) _ P hP
-    intro J hJ
-    exact_mod_cast maxHeight_polynomial n ih J hJ
-
-/-- All closed points of an affine integral variety over a field have the
-same height, obtained from an integral Noether normalization. -/
-theorem exists_uniform_maxHeight_of_finiteType_field (K A : Type*) [Field K] [CommRing A]
-    [Algebra K A] [Algebra.FiniteType K A] [IsDomain A] :
-    ∃ n : ℕ, ∀ P : Ideal A, P.IsMaximal → P.height = n := by
-  obtain ⟨n, g, hg, hint⟩ := exists_integral_inj_algHom_of_fg K A
-  let C := MvPolynomial (Fin n) K
-  let : Algebra C A := g.toRingHom.toAlgebra
-  let : FaithfulSMul C A := (faithfulSMul_iff_algebraMap_injective C A).mpr hg
-  let : Algebra.IsIntegral C A := ⟨hint⟩
-  refine ⟨n, fun P hP => ?_⟩
-  let : P.IsMaximal := hP
-  exact (height_under_integral_goingDown (A := C) P).trans
-    (height_maximal_mvPolynomial K n (P.under C) (Ideal.IsMaximal.under C P))
-
-/-- Closed local rings of a finite-type domain over a field have its global
-Krull dimension. -/
-theorem localDimension_eq_global_of_finiteType_field (K A : Type*) [Field K] [CommRing A]
-    [Algebra K A] [Algebra.FiniteType K A] [IsDomain A]
-    (m : Ideal A) [m.IsMaximal] : ringKrullDim (Localization.AtPrime m) = ringKrullDim A := by
-  obtain ⟨n, hn⟩ := exists_uniform_maxHeight_of_finiteType_field K A
-  rw [IsLocalization.AtPrime.ringKrullDim_eq_height m]
-  refine le_antisymm (Ideal.height_le_ringKrullDim_of_ne_top Ideal.IsPrime.ne_top') ?_
-  apply (ringKrullDim_le_iff_isMaximal_height_le _).mpr
-  intro P hP
-  rw [hn P hP, hn m inferInstance]
-
 end ProfiniteDomain.Components
-
-
-
 
 namespace ProfiniteDomain.Components
 
@@ -808,9 +650,6 @@ theorem localDimension_eq_global_of_integer_open_normalization (z : ℤ) (hz : z
 
 end ProfiniteDomain.Components
 
-
-
-
 namespace ProfiniteDomain.Components
 
 /-- A finite collection of elements integral after base and target localization
@@ -874,9 +713,6 @@ theorem integral_image_of_unit_multiple {C A L B : Type*}
 
 end ProfiniteDomain.Components
 
-
-
-
 namespace ProfiniteDomain.Components
 
 /-- The localized target is integral once a common denominator for integral
@@ -924,9 +760,6 @@ theorem exists_one_integral_open {C A C' A' : Type*} [CommRing C] [CommRing A]
   exact integral_on_one_open_of_generator_multiples (c : C) hc t ht hm
 
 end ProfiniteDomain.Components
-
-
-
 
 namespace ProfiniteDomain.Components
 
@@ -981,11 +814,7 @@ theorem exists_lifted_generic_normalization (A B : Type*) [CommRing A] [CommRing
 
 end ProfiniteDomain.Components
 
-
-
-
 namespace ProfiniteDomain.Components
-
 
 /-- Rational normalization with lifted coordinates descends to one integer open. -/
 theorem exists_integer_open_normalization_of_generic (A B : Type)
@@ -1066,26 +895,6 @@ theorem exists_integer_open_normalization_of_generic (A B : Type)
   · exact localizationAlgebra_injective (M := Submonoid.powers (c : C)) (S := A) L T hh
   · exact fun t => Algebra.IsIntegral.isIntegral t
 
-/-- The descended polynomial normalization makes closed local dimension uniform. -/
-theorem exists_uniform_integer_open_dimension_of_generic (A B : Type)
-    [CommRing A] [CommRing B] [IsDomain A] [CharZero A] [Algebra.FiniteType ℤ A]
-    [Algebra A B] [Algebra ℚ B] [Algebra.FiniteType ℚ B] [Nontrivial B]
-    [IsLocalization (Algebra.algebraMapSubmonoid A (nonZeroDivisors ℤ)) B] :
-    ∃ z : ℤ, z ≠ 0 ∧ ∀ m : MaximalSpectrum (Localization.Away (z : A)),
-      ringKrullDim (Localization.AtPrime m.1) =
-        ringKrullDim (Localization.Away (z : A)) := by
-  obtain ⟨z, hz, n, f, hf, hfi⟩ := exists_integer_open_normalization_of_generic A B
-  let T := Localization.Away (z : A)
-  have hza : (z : A) ≠ 0 := Int.cast_ne_zero.mpr hz
-  let : IsDomain T := IsLocalization.isDomain_of_le_nonZeroDivisors T
-    (powers_le_nonZeroDivisors_of_noZeroDivisors hza)
-  let D := MvPolynomial (Fin n) (Localization.Away z)
-  let : Algebra D T := f.toAlgebra
-  let : FaithfulSMul D T := (faithfulSMul_iff_algebraMap_injective D T).mpr hf
-  let : Algebra.IsIntegral D T := ⟨hfi⟩
-  refine ⟨z, hz, fun m => ?_⟩
-  exact localDimension_eq_global_of_integer_open_normalization z hz n T m.1
-
 open scoped TensorProduct
 
 /-- A characteristic-zero affine integral integer algebra has an injective
@@ -1106,28 +915,7 @@ theorem exists_integer_open_normalization (A : Type) [CommRing A] [IsDomain A]
   let : IsDomain B := IsLocalization.isDomain_of_le_nonZeroDivisors B hM
   exact exists_integer_open_normalization_of_generic A B
 
-/-- Every closed point has the global dimension on some principal integer open. -/
-theorem exists_uniform_integer_open_dimension (A : Type) [CommRing A] [IsDomain A]
-    [CharZero A] [Algebra.FiniteType ℤ A] :
-    ∃ z : ℤ, z ≠ 0 ∧ ∀ m : MaximalSpectrum (Localization.Away (z : A)),
-      ringKrullDim (Localization.AtPrime m.1) =
-        ringKrullDim (Localization.Away (z : A)) := by
-  obtain ⟨z, hz, n, f, hf, hfi⟩ := exists_integer_open_normalization A
-  let T := Localization.Away (z : A)
-  have hza : (z : A) ≠ 0 := Int.cast_ne_zero.mpr hz
-  let : IsDomain T := IsLocalization.isDomain_of_le_nonZeroDivisors T
-    (powers_le_nonZeroDivisors_of_noZeroDivisors hza)
-  let D := MvPolynomial (Fin n) (Localization.Away z)
-  let : Algebra D T := f.toAlgebra
-  let : FaithfulSMul D T := (faithfulSMul_iff_algebraMap_injective D T).mpr hf
-  let : Algebra.IsIntegral D T := ⟨hfi⟩
-  refine ⟨z, hz, fun m => ?_⟩
-  exact localDimension_eq_global_of_integer_open_normalization z hz n T m.1
-
 end ProfiniteDomain.Components
-
-
-
 
 namespace ProfiniteDomain.Components
 
@@ -1198,9 +986,6 @@ theorem le_every_prime_below_private_closedPoint
 
 end ProfiniteDomain.Components
 
-
-
-
 namespace ProfiniteDomain.Components
 
 variable {A : Type*} [CommRing A]
@@ -1266,9 +1051,6 @@ theorem exists_closedPoint_with_component_dimension [IsNoetherianRing A] [IsJaco
   exact le_every_prime_below_private_closedPoint P m hprivate q.asIdeal q.isPrime hqm
 
 end ProfiniteDomain.Components
-
-
-
 
 namespace ProfiniteDomain.Components
 
@@ -1352,9 +1134,6 @@ theorem ParameterCover.descend {A B : Type*} [CommRing A] [CommRing B]
 
 end ProfiniteDomain.Components
 
-
-
-
 namespace ProfiniteDomain.Components
 
 open IsLocalRing
@@ -1401,9 +1180,6 @@ theorem localDimension_eq_of_completionEquiv (A B : Type*) [CommRing A] [CommRin
 
 end ProfiniteDomain.Components
 
-
-
-
 namespace ProfiniteDomain.Decomposition
 
 open OMA.S_mo_361229
@@ -1437,21 +1213,7 @@ theorem exists_matching_away (e : profCompl R ≃+* profCompl S) (z : ℤ) :
     exact (int_mem_iff_of_residueEquiv r (σ r) g z).not
   exact ⟨σ.subtypeEquiv keep, fun r => hσ r.1⟩
 
-/-- The actual coefficient at each norm in the Euler product restricted to the
-principal open D(z) agrees. This does not equate a restricted and an unrestricted sum. -/
-theorem awayClosedPointCount_eq (e : profCompl R ≃+* profCompl S) (z : ℤ) (q : ℕ) :
-    Nat.card {r : MaximalSpectrum R // (z : R) ∉ r.1 ∧ Nat.card (R ⧸ r.1) = q} =
-      Nat.card {s : MaximalSpectrum S // (z : S) ∉ s.1 ∧ Nat.card (S ⧸ s.1) = q} := by
-  obtain ⟨σ, hσ⟩ := exists_closedPointMatching e
-  apply Nat.card_congr (σ.subtypeEquiv ?_)
-  intro r
-  obtain ⟨g⟩ := (hσ r).2
-  rw [int_mem_iff_of_residueEquiv r (σ r) g z, Nat.card_congr g.toEquiv]
-
 end ProfiniteDomain.Decomposition
-
-
-
 
 namespace ProfiniteDomain.Decomposition
 
@@ -1511,29 +1273,7 @@ theorem localizedClosedDimension (M : MaximalSpectrum (Localization.Away x)) :
 
 variable {R S : Type} [CommRing R] [CommRing S] [Algebra.FiniteType ℤ R] [Algebra.FiniteType ℤ S]
 
-/-- Equal norm multiplicities for the two actual rings obtained by inverting z.
-This supplies the arithmetic input for point masses computed on the opens. -/
-theorem localizedClosedPointCount_eq (e : profCompl R ≃+* profCompl S) (z : ℤ) (q : ℕ) :
-    Nat.card {r : MaximalSpectrum (Localization.Away (z : R)) //
-      Nat.card ((Localization.Away (z : R)) ⧸ r.1) = q} =
-    Nat.card {s : MaximalSpectrum (Localization.Away (z : S)) //
-      Nat.card ((Localization.Away (z : S)) ⧸ s.1) = q} := by
-  obtain ⟨σ, hσ⟩ := exists_matching_away e z
-  let a := closedPointsLocalizedEquiv R (z : R)
-  let b := closedPointsLocalizedEquiv S (z : S)
-  let τ := (a.trans σ).trans b.symm
-  apply Nat.card_congr (τ.subtypeEquiv ?_)
-  intro r
-  obtain ⟨g⟩ := (hσ (a r)).2
-  have hsrc := Nat.card_congr (localizedResidueEquiv R (z : R) r).toEquiv
-  have htgt := Nat.card_congr (localizedResidueEquiv S (z : S) (τ r)).toEquiv
-  have hmatch : Nat.card (R ⧸ (a r).1.1) = Nat.card (S ⧸ (b (τ r)).1.1) := by
-    rw [show b (τ r) = σ (a r) from b.apply_symm_apply _]
-    exact Nat.card_congr g.toEquiv
-  rw [hsrc.symm.trans (hmatch.trans htgt)]
-
 end ProfiniteDomain.Decomposition
-
 
 namespace ProfiniteDomain.Reducedness
 
@@ -1561,17 +1301,6 @@ theorem faithfulCompletionMap_injective : Function.Injective (faithfulCompletion
   (finiteTypeProfiniteEquiv R).symm.injective.comp (stalkMap_injective R)
 
 variable {R} {S : Type} [CommRing S] [Algebra.FiniteType ℤ S]
-
-/-- A finite-type completion remembers each equation between integer constants. -/
-theorem intCast_eq_iff (e : profCompl R ≃+* profCompl S) (i j : ℤ) :
-    (i : R) = j ↔ (i : S) = j := by
-  constructor
-  · intro h
-    apply faithfulCompletionMap_injective S
-    simpa only [map_intCast] using congrArg (fun x : R ↦ e (faithfulCompletionMap R x)) h
-  · intro h
-    apply faithfulCompletionMap_injective R
-    simpa only [map_intCast] using congrArg (fun x : S ↦ e.symm (faithfulCompletionMap S x)) h
 
 /-- A nonzero integer in a source domain acts regularly on each of its completed stalks,
 by localization and flatness of Noetherian completion. -/
@@ -1615,9 +1344,6 @@ theorem charZero_int_mul_injective [IsDomain R] [CharZero R]
   int_mul_injective_of_equiv e z (Int.cast_ne_zero.mpr hz)
 
 end ProfiniteDomain.Reducedness
-
-
-
 
 namespace ProfiniteDomain.Decomposition
 
@@ -1707,7 +1433,6 @@ theorem domain_of_target_integer_open [IsDomain R] (e : profCompl R ≃+* profCo
 
 end ProfiniteDomain.Decomposition
 
-
 namespace ProfiniteDomain.PointBounds
 
 open Module
@@ -1749,7 +1474,6 @@ theorem pointFiber_card_le {B A K : Type*} [CommRing B] [CommRing A] [Field K]
 
 end ProfiniteDomain.PointBounds
 
-
 namespace ProfiniteDomain.PointBounds
 
 /-- An injective integral algebra map preserves absolute Krull dimension by
@@ -1786,10 +1510,6 @@ theorem ringKrullDim_eq_of_injective_integral (B A : Type*) [CommRing B] [CommRi
 
 end ProfiniteDomain.PointBounds
 
-
-
-
-
 namespace ProfiniteDomain.Components
 
 /-- The integral polynomial normalization on one integer open is a finite
@@ -1814,28 +1534,6 @@ theorem exists_integer_open_finite_normalization (A : Type) [CommRing A] [IsDoma
   exact ⟨z, hz, n, f, hf, hfi.to_finite hft⟩
 
 end ProfiniteDomain.Components
-
-namespace ProfiniteDomain.Decomposition
-
-open OMA.S_mo_361229
-
-/-- On a principal integer open, every component of the target has the
-common dimension of the normalized source. The two rings are matched by their
-actual profinite completions. -/
-theorem exists_integer_open_component_dimensions {R S : Type} [CommRing R] [CommRing S]
-    [IsDomain R] [CharZero R] [Algebra.FiniteType ℤ R] [Algebra.FiniteType ℤ S]
-    (e : profCompl R ≃+* profCompl S) :
-    ∃ z : ℤ, z ≠ 0 ∧ ∀ P : minimalPrimes (Localization.Away (z : S)),
-      ringKrullDim (Localization.Away (z : S) ⧸ P.1) =
-        ringKrullDim (Localization.Away (z : R)) := by
-  obtain ⟨z, hz, hd⟩ := Components.exists_uniform_integer_open_dimension R
-  exact ⟨z, hz, fun P => localized_componentDimension_eq e z hd P⟩
-
-end ProfiniteDomain.Decomposition
-
-
-
-
 
 namespace ProfiniteDomain.PointBounds
 
@@ -1929,18 +1627,6 @@ theorem integer_open_polynomial_map_bound {A : Type} [CommRing A] (z : ℤ) (d :
   exact ⟨Finite.of_injective lift hi,
     (Nat.card_le_card_of_injective lift hi).trans hpoints.2⟩
 
-/-- For an affine characteristic-zero domain, a single constant and exponent
-bound all finite-field point counts away from finitely many rational primes. -/
-theorem finite_type_integer_point_bound (A : Type) [CommRing A] [IsDomain A]
-    [CharZero A] [Algebra.FiniteType ℤ A] :
-    ∃ z : ℤ, z ≠ 0 ∧ ∃ d m : ℕ,
-      ∀ (K : Type) [Field K] [Finite K], (z : K) ≠ 0 →
-        Finite (A →+* K) ∧ Nat.card (A →+* K) ≤ m * Nat.card K ^ d := by
-  obtain ⟨z, hz, d, f, _, hf⟩ := Components.exists_integer_open_finite_normalization A
-  obtain ⟨m, hm⟩ := integer_open_polynomial_map_bound z d f hf
-  exact ⟨z, hz, d, m, hm⟩
-
-
 /-- The principal open of the integers has Krull dimension one. -/
 theorem integerOpen_ringKrullDim (z : ℤ) (hz : z ≠ 0) :
     ringKrullDim (Localization.Away z) = 1 := by
@@ -1975,23 +1661,6 @@ theorem integer_open_polynomial_dimension (z : ℤ) (hz : z ≠ 0) (d : ℕ)
   simp only [MvPolynomial.ringKrullDim_of_isNoetherianRing,
     hC, Nat.card_fin, Nat.cast_add, Nat.cast_one, add_comm]
 
-/-- The arithmetic point bound uses the actual dimension of the integer open:
-the exponent is its absolute dimension minus one. -/
-theorem intrinsic_integer_point_bound (A : Type) [CommRing A] [IsDomain A]
-    [CharZero A] [Algebra.FiniteType ℤ A] :
-    ∃ z : ℤ, z ≠ 0 ∧ ∃ d m : ℕ,
-      ringKrullDim (Localization.Away (z : A)) = (d + 1 : ℕ) ∧
-      ∀ (K : Type) [Field K] [Finite K], (z : K) ≠ 0 →
-        Finite (A →+* K) ∧ Nat.card (A →+* K) ≤ m * Nat.card K ^ d := by
-  obtain ⟨z, hz, d, f, hi, hf⟩ := Components.exists_integer_open_finite_normalization A
-  obtain ⟨m, hm⟩ := integer_open_polynomial_map_bound z d f hf
-  let D := MvPolynomial (Fin d) (Localization.Away z)
-  let T := Localization.Away (z : A)
-  let : Algebra D T := f.toAlgebra
-  let : Module.Finite D T := hf
-  exact ⟨z, hz, d, m, integer_open_polynomial_dimension z hz d T hi, hm⟩
-
-
 /-- The actual integer open has a uniform point bound over all finite fields.
 At the excluded characteristics the point set is empty. -/
 theorem integer_open_all_field_point_bound {A : Type} [CommRing A] (z : ℤ) (d : ℕ)
@@ -2023,27 +1692,7 @@ theorem integer_open_all_field_point_bound {A : Type} [CommRing A] (z : ℤ) (d 
       simp [hz0]⟩
     exact ⟨inferInstance, by simp⟩
 
-/-- The point bound on a normalized integer open is uniform in all finite
-fields and has exponent exactly one less than its absolute dimension. -/
-theorem intrinsic_integer_open_point_bound (A : Type) [CommRing A] [IsDomain A]
-    [CharZero A] [Algebra.FiniteType ℤ A] :
-    ∃ z : ℤ, z ≠ 0 ∧ ∃ d m : ℕ,
-      ringKrullDim (Localization.Away (z : A)) = (d + 1 : ℕ) ∧
-      ∀ (K : Type) [Field K] [Finite K],
-        Finite (Localization.Away (z : A) →+* K) ∧
-          Nat.card (Localization.Away (z : A) →+* K) ≤ m * Nat.card K ^ d := by
-  obtain ⟨z, hz, d, f, hi, hf⟩ := Components.exists_integer_open_finite_normalization A
-  obtain ⟨m, hm⟩ := integer_open_all_field_point_bound z d f hf
-  let D := MvPolynomial (Fin d) (Localization.Away z)
-  let T := Localization.Away (z : A)
-  let : Algebra D T := f.toAlgebra
-  let : Module.Finite D T := hf
-  exact ⟨z, hz, d, m, integer_open_polynomial_dimension z hz d T hi, hm⟩
-
 end ProfiniteDomain.PointBounds
-
-
-
 
 namespace ProfiniteDomain.Decomposition
 
@@ -2099,10 +1748,6 @@ theorem target_integer_open_component_charZero {R S : Type} [CommRing R] [CommRi
 
 end ProfiniteDomain.Decomposition
 
-
-
-
-
 namespace ProfiniteDomain.Decomposition
 
 open OMA.S_mo_361229
@@ -2142,42 +1787,6 @@ theorem exists_arithmetic_open_data {R S : Type} [CommRing R] [CommRing S]
 
 end ProfiniteDomain.Decomposition
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 namespace ProfiniteDomain.ArithmeticCoefficientFibers
 
 open NumberField IsDedekindDomain
@@ -2215,115 +1824,12 @@ noncomputable def coefficientResidueMap (m : MaximalSpectrum A) :
     (RingOfIntegers K ⧸ (coefficientPrime K A m).asIdeal) →+* (A ⧸ m.asIdeal) :=
   Ideal.quotientMap m.asIdeal (algebraMap (RingOfIntegers K) A) le_rfl
 
-theorem coefficientResidueMap_injective (m : MaximalSpectrum A) :
-    Function.Injective (coefficientResidueMap K A m) :=
-  Ideal.quotientMap_injective
-
 @[simp]
 theorem coefficientResidueMap_mk (m : MaximalSpectrum A) (x : RingOfIntegers K) :
     coefficientResidueMap K A m (Ideal.Quotient.mk (coefficientPrime K A m).asIdeal x) =
       Ideal.Quotient.mk m.asIdeal (algebraMap (RingOfIntegers K) A x) := rfl
 
-/-- The quotient algebra structure is the canonical one induced by the coefficient map. -/
-noncomputable abbrev coefficientResidueAlgebra (m : MaximalSpectrum A) :
-    Algebra (RingOfIntegers K ⧸ (coefficientPrime K A m).asIdeal) (A ⧸ m.asIdeal) :=
-  Ideal.Quotient.algebraQuotientOfLEComap le_rfl
-
-theorem coefficientResidueAlgebra_map (m : MaximalSpectrum A) :
-    let : Algebra (RingOfIntegers K ⧸ (coefficientPrime K A m).asIdeal)
-      (A ⧸ m.asIdeal) := coefficientResidueAlgebra K A m
-    algebraMap (RingOfIntegers K ⧸ (coefficientPrime K A m).asIdeal)
-      (A ⧸ m.asIdeal) = coefficientResidueMap K A m := rfl
-
-theorem coefficientResidue_finite (m : MaximalSpectrum A) :
-    Finite (RingOfIntegers K ⧸ (coefficientPrime K A m).asIdeal) := by
-  let : Finite (A ⧸ m.asIdeal) := Arithmetic.finite_closed_residue A m
-  exact Finite.of_injective (coefficientResidueMap K A m)
-    (coefficientResidueMap_injective K A m)
-
-/-- This is a finite extension with the actual quotient algebra structure. -/
-theorem coefficientResidue_moduleFinite (m : MaximalSpectrum A) :
-    let : Algebra (RingOfIntegers K ⧸ (coefficientPrime K A m).asIdeal)
-      (A ⧸ m.asIdeal) := coefficientResidueAlgebra K A m
-    Module.Finite (RingOfIntegers K ⧸ (coefficientPrime K A m).asIdeal)
-      (A ⧸ m.asIdeal) := by
-  let : Algebra (RingOfIntegers K ⧸ (coefficientPrime K A m).asIdeal)
-    (A ⧸ m.asIdeal) := coefficientResidueAlgebra K A m
-  let : Finite (A ⧸ m.asIdeal) := Arithmetic.finite_closed_residue A m
-  infer_instance
-
-/-- The relative residue degree over the coefficient prime. -/
-noncomputable def residueDegree (m : MaximalSpectrum A) : ℕ :=
-  let : Algebra (RingOfIntegers K ⧸ (coefficientPrime K A m).asIdeal)
-    (A ⧸ m.asIdeal) := coefficientResidueAlgebra K A m
-  Module.finrank (RingOfIntegers K ⧸ (coefficientPrime K A m).asIdeal) (A ⧸ m.asIdeal)
-
-theorem residueDegree_pos (m : MaximalSpectrum A) : 0 < residueDegree K A m := by
-  let := Ideal.Quotient.field (coefficientPrime K A m).asIdeal
-  let := Ideal.Quotient.field m.asIdeal
-  let : Algebra (RingOfIntegers K ⧸ (coefficientPrime K A m).asIdeal)
-    (A ⧸ m.asIdeal) := coefficientResidueAlgebra K A m
-  let : Finite (A ⧸ m.asIdeal) := Arithmetic.finite_closed_residue A m
-  change 0 < Module.finrank
-    (RingOfIntegers K ⧸ (coefficientPrime K A m).asIdeal) (A ⧸ m.asIdeal)
-  exact Module.finrank_pos
-
-/-- The absolute closed-point cardinal is the coefficient-prime norm to the relative degree. -/
-theorem residue_card_eq_norm_pow (m : MaximalSpectrum A) :
-    Nat.card (A ⧸ m.asIdeal) =
-      Ideal.absNorm (coefficientPrime K A m).asIdeal ^ residueDegree K A m := by
-  let := Ideal.Quotient.field (coefficientPrime K A m).asIdeal
-  let : Algebra (RingOfIntegers K ⧸ (coefficientPrime K A m).asIdeal)
-    (A ⧸ m.asIdeal) := coefficientResidueAlgebra K A m
-  let : Finite (A ⧸ m.asIdeal) := Arithmetic.finite_closed_residue A m
-  change Nat.card (A ⧸ m.asIdeal) =
-    Nat.card (RingOfIntegers K ⧸ (coefficientPrime K A m).asIdeal) ^
-      Module.finrank (RingOfIntegers K ⧸ (coefficientPrime K A m).asIdeal) (A ⧸ m.asIdeal)
-  exact Module.natCard_eq_pow_finrank
-
-/-- Closed points indexed by their actual coefficient prime and relative residue degree. -/
-def ClosedPointFiber (p : HeightOneSpectrum (RingOfIntegers K)) (n : ℕ) :=
-  {m : MaximalSpectrum A // coefficientPrime K A m = p ∧ residueDegree K A m = n}
-
-theorem closedPointFiber_card (p : HeightOneSpectrum (RingOfIntegers K)) (n : ℕ)
-    (m : ClosedPointFiber K A p n) :
-    Nat.card (A ⧸ m.1.asIdeal) = Ideal.absNorm p.asIdeal ^ n := by
-  rw [residue_card_eq_norm_pow K A m.1, m.2.1, m.2.2]
-
-theorem closedPointFiber_zero_isEmpty (p : HeightOneSpectrum (RingOfIntegers K)) :
-    IsEmpty (ClosedPointFiber K A p 0) :=
-  ⟨fun m => (Nat.ne_of_gt (residueDegree_pos K A m.1)) m.2.2⟩
-
-theorem closedPointFiber_finite (p : HeightOneSpectrum (RingOfIntegers K)) (n : ℕ) :
-    Finite (ClosedPointFiber K A p n) := by
-  let : Finite {m : MaximalSpectrum A //
-      Nat.card (A ⧸ m.asIdeal) = Ideal.absNorm p.asIdeal ^ n} :=
-    Decomposition.finite_closedPointsOfNorm A (Arithmetic.finite_closed_residue A)
-      (Ideal.absNorm p.asIdeal ^ n)
-  let f : ClosedPointFiber K A p n →
-      {m : MaximalSpectrum A // Nat.card (A ⧸ m.asIdeal) = Ideal.absNorm p.asIdeal ^ n} :=
-    fun m => ⟨m.1, closedPointFiber_card K A p n m⟩
-  apply Finite.of_injective f
-  intro x y h
-  apply Subtype.ext
-  exact congrArg (fun z : {m : MaximalSpectrum A //
-    Nat.card (A ⧸ m.asIdeal) = Ideal.absNorm p.asIdeal ^ n} => z.1) h
-
-/-- A genuine reindexing of every closed point by coefficient prime and relative degree. -/
-noncomputable def closedPointFiberEquiv :
-    (Σ p : HeightOneSpectrum (RingOfIntegers K), Σ n : ℕ, ClosedPointFiber K A p n) ≃
-      MaximalSpectrum A where
-  toFun x := x.2.2.1
-  invFun m := ⟨coefficientPrime K A m, residueDegree K A m, m, rfl, rfl⟩
-  left_inv := by
-    rintro ⟨p, n, m, hp, hn⟩
-    cases hp
-    cases hn
-    rfl
-  right_inv _ := rfl
-
 end ProfiniteDomain.ArithmeticCoefficientFibers
-
 
 namespace ProfiniteDomain.ArithmeticCoefficientFibers
 
@@ -2354,34 +1860,12 @@ noncomputable def quotientClosedPointsEquiv (A : Type*) [CommRing A] (I : Ideal 
     apply MaximalSpectrum.ext
     exact Ideal.comap_map_mk m.2
 
-/-- The residue-field identification across a quotient retains the coefficient quotient algebra. -/
-noncomputable def quotientResidueAlgEquiv (R A : Type*) [CommRing R] [CommRing A]
-    [Algebra R A] (p : Ideal R) (m : Ideal A)
-    (h : p ≤ m.comap (algebraMap R A)) :
-    let : Algebra (R ⧸ p) (A ⧸ m) := Ideal.Quotient.algebraQuotientOfLEComap h
-    ((A ⧸ p.map (algebraMap R A)) ⧸
-      m.map (Ideal.Quotient.mk (p.map (algebraMap R A)))) ≃ₐ[R ⧸ p] (A ⧸ m) := by
-  let : Algebra (R ⧸ p) (A ⧸ m) := Ideal.Quotient.algebraQuotientOfLEComap h
-  refine
-    { __ := (DoubleQuot.quotQuotEquivQuotOfLE (Ideal.map_le_iff_le_comap.mpr h))
-      commutes' := ?_ }
-  rintro ⟨r⟩
-  rfl
-
 variable (K A : Type*) [Field K] [NumberField K] [CommRing A]
 variable [Algebra (RingOfIntegers K) A] [Algebra.FiniteType ℤ A]
 
 /-- The finite-field fiber ring over the actual coefficient prime. -/
 abbrev coefficientQuotientRing (p : HeightOneSpectrum (RingOfIntegers K)) :=
   A ⧸ p.asIdeal.map (algebraMap (RingOfIntegers K) A)
-
-omit [NumberField K] in
-theorem coefficientQuotientRing_finiteType (p : HeightOneSpectrum (RingOfIntegers K)) :
-    Algebra.FiniteType (RingOfIntegers K ⧸ p.asIdeal) (coefficientQuotientRing K A p) := by
-  let : Algebra.FiniteType (RingOfIntegers K) A :=
-    Algebra.FiniteType.of_restrictScalars_finiteType ℤ (RingOfIntegers K) A
-  exact Algebra.FiniteType.of_restrictScalars_finiteType (RingOfIntegers K)
-    (RingOfIntegers K ⧸ p.asIdeal) (coefficientQuotientRing K A p)
 
 theorem coefficientPrime_eq_iff_map_le (p : HeightOneSpectrum (RingOfIntegers K))
     (m : MaximalSpectrum A) :
@@ -2416,632 +1900,7 @@ theorem coefficientQuotientEquiv_asIdeal (p : HeightOneSpectrum (RingOfIntegers 
       M.asIdeal.comap (Ideal.Quotient.mk (p.asIdeal.map (algebraMap (RingOfIntegers K) A))) :=
   rfl
 
-/-- The coefficient residue algebra at a point in a fixed prime fiber. -/
-noncomputable abbrev coefficientPrimeFiberResidueAlgebra
-    (p : HeightOneSpectrum (RingOfIntegers K)) (m : CoefficientPrimeFiber K A p) :
-    Algebra (RingOfIntegers K ⧸ p.asIdeal) (A ⧸ m.1.asIdeal) :=
-  Ideal.Quotient.algebraQuotientOfLEComap
-    (Ideal.map_le_iff_le_comap.mp ((coefficientPrime_eq_iff_map_le K A p m.1).mp m.2))
-
-/-- The quotient-spectrum equivalence preserves the full residue algebra over O_K/p. -/
-noncomputable def coefficientQuotientResidueEquiv
-    (p : HeightOneSpectrum (RingOfIntegers K)) (m : CoefficientPrimeFiber K A p) :
-    let : Algebra (RingOfIntegers K ⧸ p.asIdeal) (A ⧸ m.1.asIdeal) :=
-      coefficientPrimeFiberResidueAlgebra K A p m
-    ((coefficientQuotientRing K A p) ⧸
-      ((coefficientQuotientEquiv K A p).symm m).asIdeal) ≃ₐ[RingOfIntegers K ⧸ p.asIdeal]
-        (A ⧸ m.1.asIdeal) :=
-  quotientResidueAlgEquiv (RingOfIntegers K) A p.asIdeal m.1.asIdeal
-    (Ideal.map_le_iff_le_comap.mp ((coefficientPrime_eq_iff_map_le K A p m.1).mp m.2))
-
-/-- The relative degree calculated directly in the finite-field fiber ring. -/
-noncomputable def coefficientQuotientResidueDegree
-    (p : HeightOneSpectrum (RingOfIntegers K))
-    (M : MaximalSpectrum (coefficientQuotientRing K A p)) : ℕ :=
-  Module.finrank (RingOfIntegers K ⧸ p.asIdeal)
-    ((coefficientQuotientRing K A p) ⧸ M.asIdeal)
-
-theorem coefficientPrimeFiber_finrank (p : HeightOneSpectrum (RingOfIntegers K))
-    (m : CoefficientPrimeFiber K A p) :
-    let : Algebra (RingOfIntegers K ⧸ p.asIdeal) (A ⧸ m.1.asIdeal) :=
-      coefficientPrimeFiberResidueAlgebra K A p m
-    Module.finrank (RingOfIntegers K ⧸ p.asIdeal) (A ⧸ m.1.asIdeal) =
-      residueDegree K A m.1 := by
-  rcases m with ⟨m, hm⟩
-  subst p
-  rfl
-
-theorem coefficientQuotientResidueDegree_symm
-    (p : HeightOneSpectrum (RingOfIntegers K)) (m : CoefficientPrimeFiber K A p) :
-    coefficientQuotientResidueDegree K A p ((coefficientQuotientEquiv K A p).symm m) =
-      residueDegree K A m.1 := by
-  let : Algebra (RingOfIntegers K ⧸ p.asIdeal) (A ⧸ m.1.asIdeal) :=
-    coefficientPrimeFiberResidueAlgebra K A p m
-  exact (coefficientQuotientResidueEquiv K A p m).toLinearEquiv.finrank_eq.trans
-    (coefficientPrimeFiber_finrank K A p m)
-
-theorem coefficientQuotientResidueDegree_eq
-    (p : HeightOneSpectrum (RingOfIntegers K))
-    (M : MaximalSpectrum (coefficientQuotientRing K A p)) :
-    coefficientQuotientResidueDegree K A p M =
-      residueDegree K A (coefficientQuotientEquiv K A p M).1 := by
-  simpa only [Equiv.symm_apply_apply] using
-    coefficientQuotientResidueDegree_symm K A p (coefficientQuotientEquiv K A p M)
-
-theorem coefficientQuotientResidueDegree_pos
-    (p : HeightOneSpectrum (RingOfIntegers K))
-    (M : MaximalSpectrum (coefficientQuotientRing K A p)) :
-    0 < coefficientQuotientResidueDegree K A p M := by
-  rw [coefficientQuotientResidueDegree_eq]
-  exact residueDegree_pos K A _
-
-theorem coefficientQuotientResidue_card
-    (p : HeightOneSpectrum (RingOfIntegers K))
-    (M : MaximalSpectrum (coefficientQuotientRing K A p)) :
-    Nat.card ((coefficientQuotientRing K A p) ⧸ M.asIdeal) =
-      Nat.card (A ⧸ (coefficientQuotientEquiv K A p M).1.asIdeal) := by
-  let : Algebra (RingOfIntegers K ⧸ p.asIdeal)
-    (A ⧸ (coefficientQuotientEquiv K A p M).1.asIdeal) :=
-    coefficientPrimeFiberResidueAlgebra K A p (coefficientQuotientEquiv K A p M)
-  simpa only [Equiv.symm_apply_apply] using
-    Nat.card_congr (coefficientQuotientResidueEquiv K A p
-      (coefficientQuotientEquiv K A p M)).toEquiv
-
-abbrev CoefficientQuotientDegreeFiber (p : HeightOneSpectrum (RingOfIntegers K)) (n : ℕ) :=
-  {M : MaximalSpectrum (coefficientQuotientRing K A p) //
-    coefficientQuotientResidueDegree K A p M = n}
-
-/-- Degree-n closed points of the finite-field quotient are the actual arithmetic (p,n) fiber. -/
-noncomputable def coefficientDegreeFiberEquiv (p : HeightOneSpectrum (RingOfIntegers K)) (n : ℕ) :
-    CoefficientQuotientDegreeFiber K A p n ≃ ClosedPointFiber K A p n where
-  toFun M :=
-    ⟨(coefficientQuotientEquiv K A p M.1).1,
-      (coefficientQuotientEquiv K A p M.1).2,
-      (coefficientQuotientResidueDegree_eq K A p M.1).symm.trans M.2⟩
-  invFun m :=
-    ⟨(coefficientQuotientEquiv K A p).symm ⟨m.1, m.2.1⟩,
-      (coefficientQuotientResidueDegree_symm K A p ⟨m.1, m.2.1⟩).trans m.2.2⟩
-  left_inv M := by
-    apply Subtype.ext
-    exact (coefficientQuotientEquiv K A p).symm_apply_apply M.1
-  right_inv m := by
-    apply Subtype.ext
-    exact congrArg (fun x : CoefficientPrimeFiber K A p => x.1)
-      ((coefficientQuotientEquiv K A p).apply_symm_apply ⟨m.1, m.2.1⟩)
-
-theorem coefficientDegreeFiber_card (p : HeightOneSpectrum (RingOfIntegers K)) (n : ℕ) :
-    Nat.card (CoefficientQuotientDegreeFiber K A p n) =
-      Nat.card (ClosedPointFiber K A p n) :=
-  Nat.card_congr (coefficientDegreeFiberEquiv K A p n)
-
-theorem coefficientDegreeFiber_finite (p : HeightOneSpectrum (RingOfIntegers K)) (n : ℕ) :
-    Finite (CoefficientQuotientDegreeFiber K A p n) := by
-  let : Finite (ClosedPointFiber K A p n) := closedPointFiber_finite K A p n
-  exact Finite.of_injective (coefficientDegreeFiberEquiv K A p n)
-    (coefficientDegreeFiberEquiv K A p n).injective
-
-/-- Reindexing first by coefficient prime and then by residue degree. -/
-noncomputable def coefficientQuotientFiberSigmaEquiv :
-    (Σ p : HeightOneSpectrum (RingOfIntegers K), Σ n : ℕ,
-      CoefficientQuotientDegreeFiber K A p n) ≃ MaximalSpectrum A :=
-  (Equiv.sigmaCongrRight fun p => Equiv.sigmaCongrRight fun n =>
-    coefficientDegreeFiberEquiv K A p n).trans (closedPointFiberEquiv K A)
-
-/-- The same arithmetic closed points can be indexed first by degree and then by prime. -/
-noncomputable def coefficientQuotientDegreeSigmaEquiv :
-    (Σ n : ℕ, Σ p : HeightOneSpectrum (RingOfIntegers K),
-      CoefficientQuotientDegreeFiber K A p n) ≃ MaximalSpectrum A :=
-  (show (Σ n : ℕ, Σ p : HeightOneSpectrum (RingOfIntegers K),
-      CoefficientQuotientDegreeFiber K A p n) ≃
-    (Σ p : HeightOneSpectrum (RingOfIntegers K), Σ n : ℕ,
-      CoefficientQuotientDegreeFiber K A p n) from
-    { toFun := fun x => ⟨x.2.1, x.1, x.2.2⟩
-      invFun := fun x => ⟨x.2.1, x.1, x.2.2⟩
-      left_inv := by rintro ⟨n, p, M⟩; rfl
-      right_inv := by rintro ⟨p, n, M⟩; rfl }).trans
-    (coefficientQuotientFiberSigmaEquiv K A)
-
 end ProfiniteDomain.ArithmeticCoefficientFibers
-
-namespace ProfiniteDomain.ClosedPointDegree
-
-/-- The residue extension degree of an actual closed point over the given field. -/
-noncomputable def degree (k A : Type*) [Field k] [CommRing A] [Algebra k A]
-    (m : MaximalSpectrum A) : ℕ :=
-  Module.finrank k (A ⧸ m.1)
-
-theorem degree_pos (k A : Type*) [Field k] [CommRing A] [Algebra k A]
-    [Algebra.FiniteType k A] (m : MaximalSpectrum A) : 0 < degree k A m := by
-  letI := Ideal.Quotient.field m.1
-  letI : Module.Finite k (A ⧸ m.1) := finite_of_finite_type_of_isJacobsonRing k _
-  exact Module.finrank_pos
-
-theorem residue_card_eq (k A : Type*) [Field k] [Finite k] [CommRing A]
-    [Algebra k A] [Algebra.FiniteType k A] (m : MaximalSpectrum A) :
-    Nat.card (A ⧸ m.1) = Nat.card k ^ degree k A m := by
-  letI := Ideal.Quotient.field m.1
-  letI : Module.Finite k (A ⧸ m.1) := finite_of_finite_type_of_isJacobsonRing k _
-  letI : Finite (A ⧸ m.1) := Module.finite_of_finite k
-  exact Module.natCard_eq_pow_finrank
-
-/-- Finite type gives a finite set of maps into every finite coefficient algebra. -/
-theorem finite_algHom (k A K : Type*) [CommRing k] [CommRing A] [CommRing K]
-    [Algebra k A] [Algebra k K] [Algebra.FiniteType k A] [Finite K] :
-    Finite (A →ₐ[k] K) := by
-  classical
-  obtain ⟨n, g, hg⟩ := Algebra.FiniteType.iff_quotient_mvPolynomial''.mp
-    (inferInstance : Algebra.FiniteType k A)
-  let restriction : (A →ₐ[k] K) → (Fin n → K) :=
-    fun f i => f (g (MvPolynomial.X i))
-  apply Finite.of_injective restriction
-  intro f h he
-  have hc : f.comp g = h.comp g := MvPolynomial.algHom_ext fun i =>
-    congrFun he i
-  apply AlgHom.ext
-  intro a
-  obtain ⟨p, rfl⟩ := hg a
-  exact DFunLike.congr_fun hc p
-
-/-- Closed points of a fixed residue degree inject into points over an extension
-of that degree. No choice of embeddings changes the recovered closed kernel. -/
-theorem card_degree_le_points (k A K : Type*) [Field k] [CommRing A] [Field K]
-    [Algebra k A] [Algebra k K] [Algebra.FiniteType k A] [Finite K]
-    (n : ℕ) (hK : Module.finrank k K = n) :
-    Finite {m : MaximalSpectrum A // degree k A m = n} ∧
-      Nat.card {m : MaximalSpectrum A // degree k A m = n} ≤ Nat.card (A →ₐ[k] K) := by
-  classical
-  letI : Finite (A →ₐ[k] K) := finite_algHom k A K
-  let point := {m : MaximalSpectrum A // degree k A m = n}
-  have chooseHom (m : point) : Nonempty ((A ⧸ m.1.1) →ₐ[k] K) := by
-    letI := Ideal.Quotient.field m.1.1
-    apply FiniteField.nonempty_algHom_of_finrank_dvd
-    change degree k A m.1 ∣ Module.finrank k K
-    rw [m.2, hK]
-  let f (m : point) : A →ₐ[k] K :=
-    (Classical.choice (chooseHom m)).comp (Ideal.Quotient.mkₐ k m.1.1)
-  have hker (m : point) : RingHom.ker (f m).toRingHom = m.1.1 := by
-    letI := Ideal.Quotient.field m.1.1
-    exact (RingHom.ker_comp_of_injective _
-      (Classical.choice (chooseHom m)).injective).trans Ideal.mk_ker
-  have hi : Function.Injective f := by
-    intro m l he
-    apply Subtype.ext
-    apply MaximalSpectrum.ext
-    exact (hker m).symm.trans
-      ((congrArg (fun h : A →ₐ[k] K => RingHom.ker h.toRingHom) he).trans (hker l))
-  exact ⟨Finite.of_injective f hi, Nat.card_le_card_of_injective f hi⟩
-
-/-- A point over the coefficient field is surjective. -/
-theorem base_point_surjective (k A : Type*) [Field k] [CommRing A] [Algebra k A]
-    (f : A →ₐ[k] k) : Function.Surjective f :=
-  fun x => ⟨algebraMap k A x, f.commutes x⟩
-
-/-- Kernels distinguish maps into the coefficient field itself. -/
-theorem base_point_kernel_injective (k A : Type*) [Field k] [CommRing A] [Algebra k A] :
-    Function.Injective (fun f : A →ₐ[k] k => RingHom.ker f.toRingHom) := by
-  intro f g he
-  change RingHom.ker f.toRingHom = RingHom.ker g.toRingHom at he
-  apply AlgHom.ext
-  intro a
-  have hm : a - algebraMap k A (f a) ∈ RingHom.ker f.toRingHom := by
-    change f (a - algebraMap k A (f a)) = 0
-    simp only [map_sub, f.commutes, Algebra.algebraMap_self_apply, sub_self]
-  rw [he] at hm
-  change g (a - algebraMap k A (f a)) = 0 at hm
-  simp only [map_sub, g.commutes, Algebra.algebraMap_self_apply] at hm
-  exact (sub_eq_zero.mp hm).symm
-
-/-- Degree-one closed points are exactly rational points, with multiplicity one. -/
-noncomputable def degreeOneEquiv (k A : Type*) [Field k] [Finite k] [CommRing A]
-    [Algebra k A] :
-    (A →ₐ[k] k) ≃ {m : MaximalSpectrum A // degree k A m = 1} := by
-  classical
-  let kernelPoint (f : A →ₐ[k] k) : MaximalSpectrum A :=
-    ⟨RingHom.ker f.toRingHom,
-      RingHom.ker_isMaximal_of_surjective f.toRingHom (base_point_surjective k A f)⟩
-  have hk (f : A →ₐ[k] k) : degree k A (kernelPoint f) = 1 := by
-    change Module.finrank k (A ⧸ RingHom.ker f.toRingHom) = 1
-    let e : (A ⧸ RingHom.ker f.toRingHom) ≃ₐ[k] k :=
-      Ideal.quotientKerAlgEquivOfSurjective (base_point_surjective k A f)
-    simpa only [Module.finrank_self] using e.toLinearEquiv.finrank_eq
-  let toPoint (f : A →ₐ[k] k) := (⟨kernelPoint f, hk f⟩ :
-    {m : MaximalSpectrum A // degree k A m = 1})
-  apply Equiv.ofBijective toPoint
-  constructor
-  · intro f g he
-    apply base_point_kernel_injective k A
-    exact congrArg (fun m : {m : MaximalSpectrum A // degree k A m = 1} => m.1.1) he
-  · intro m
-    letI := Ideal.Quotient.field m.1.1
-    have hh : Nonempty ((A ⧸ m.1.1) →ₐ[k] k) := by
-      apply FiniteField.nonempty_algHom_of_finrank_dvd
-      change degree k A m.1 ∣ Module.finrank k k
-      rw [m.2, Module.finrank_self]
-    let g := Classical.choice hh
-    let f := g.comp (Ideal.Quotient.mkₐ k m.1.1)
-    refine ⟨f, ?_⟩
-    apply Subtype.ext
-    apply MaximalSpectrum.ext
-    exact (RingHom.ker_comp_of_injective _ g.injective).trans Ideal.mk_ker
-
-theorem card_degree_one (k A : Type*) [Field k] [Finite k] [CommRing A] [Algebra k A] :
-    Nat.card {m : MaximalSpectrum A // degree k A m = 1} = Nat.card (A →ₐ[k] k) :=
-  Nat.card_congr (degreeOneEquiv k A).symm
-
-end ProfiniteDomain.ClosedPointDegree
-
-namespace ProfiniteDomain.FiniteExtensions
-
-/-- Every positive degree occurs over the actual given finite coefficient field.
-The algebra structure is constructed, rather than replacing the coefficient field
-by an abstract field of the same cardinality. -/
-theorem exists_extension (k : Type) [Field k] [Finite k] (n : ℕ) (hn : 0 < n) :
-    ∃ (K : Type) (_field : Field K) (_algebra : Algebra k K),
-      Finite K ∧ Module.finrank k K = n ∧ Nat.card K = Nat.card k ^ n := by
-  classical
-  letI := Fintype.ofFinite k
-  obtain ⟨p, hchar, _r, hp, _hc⟩ := FiniteField.card' k
-  letI : CharP k p := hchar
-  letI : Fact p.Prime := ⟨hp⟩
-  letI : Algebra (ZMod p) k := ZMod.algebra k p
-  let r := Module.finrank (ZMod p) k
-  have hr : 0 < r := Module.finrank_pos
-  let K := GaloisField p (r * n)
-  have hK : Module.finrank (ZMod p) K = r * n :=
-    GaloisField.finrank p (mul_ne_zero (Nat.ne_of_gt hr) (Nat.ne_of_gt hn))
-  obtain ⟨f⟩ := FiniteField.nonempty_algHom_of_finrank_dvd
-    (F := ZMod p) (K := k) (L := K) (by rw [hK]; exact dvd_mul_right r n)
-  letI : Algebra k K := f.toRingHom.toAlgebra
-  letI : IsScalarTower (ZMod p) k K :=
-    IsScalarTower.of_algebraMap_eq fun x => (f.commutes x).symm
-  have hdegree : Module.finrank k K = n := by
-    have hmul := Module.finrank_mul_finrank (ZMod p) k K
-    rw [hK] at hmul
-    exact Nat.eq_of_mul_eq_mul_left hr hmul
-  refine ⟨K, inferInstance, inferInstance, inferInstance, hdegree, ?_⟩
-  rw [Module.natCard_eq_pow_finrank (K := k), hdegree]
-
-end ProfiniteDomain.FiniteExtensions
-
-namespace ProfiniteDomain.ClosedPointCounts
-
-open ProfiniteDomain.ClosedPointDegree
-
-theorem finite_degree_stratum (k A : Type) [Field k] [Finite k] [CommRing A]
-    [Algebra k A] [Algebra.FiniteType k A] (n : ℕ) :
-    Finite {m : MaximalSpectrum A // degree k A m = n} := by
-  classical
-  by_cases hn : n = 0
-  · subst n
-    haveI : IsEmpty {m : MaximalSpectrum A // degree k A m = 0} :=
-      ⟨fun m => (Nat.ne_of_gt (degree_pos k A m.1)) m.2⟩
-    infer_instance
-  · obtain ⟨K, hField, hAlg, hFinite, hdegree, _hcard⟩ :=
-      FiniteExtensions.exists_extension k n (Nat.pos_of_ne_zero hn)
-    letI : Field K := hField
-    letI : Algebra k K := hAlg
-    letI : Finite K := hFinite
-    exact (card_degree_le_points k A K n hdegree).1
-
-theorem card_degree_zero (k A : Type) [Field k] [CommRing A]
-    [Algebra k A] [Algebra.FiniteType k A] :
-    Nat.card {m : MaximalSpectrum A // degree k A m = 0} = 0 := by
-  classical
-  haveI : IsEmpty {m : MaximalSpectrum A // degree k A m = 0} :=
-    ⟨fun m => (Nat.ne_of_gt (degree_pos k A m.1)) m.2⟩
-  letI := Fintype.ofFinite {m : MaximalSpectrum A // degree k A m = 0}
-  simp [Nat.card_eq_fintype_card]
-
-/-- A uniform point bound over all finite extensions bounds every actual
-closed-point degree stratum, with the same exponent and constant. -/
-theorem degree_count_upper (k A : Type) [Field k] [Finite k] [CommRing A]
-    [Algebra k A] [Algebra.FiniteType k A] (d M : ℕ)
-    (pointBound : ∀ (K : Type) [Field K] [Algebra k K] [Finite K],
-      Nat.card (A →ₐ[k] K) ≤ M * Nat.card K ^ d) (n : ℕ) :
-    Nat.card {m : MaximalSpectrum A // degree k A m = n} ≤ M * Nat.card k ^ (n * d) := by
-  by_cases hn : n = 0
-  · subst n
-    rw [card_degree_zero k A]
-    exact Nat.zero_le _
-  · obtain ⟨K, hField, hAlg, hFinite, hdegree, hcard⟩ :=
-      FiniteExtensions.exists_extension k n (Nat.pos_of_ne_zero hn)
-    letI : Field K := hField
-    letI : Algebra k K := hAlg
-    letI : Finite K := hFinite
-    calc
-      _ ≤ Nat.card (A →ₐ[k] K) := (card_degree_le_points k A K n hdegree).2
-      _ ≤ M * Nat.card K ^ d := pointBound K
-      _ = _ := by rw [hcard, pow_mul]
-
-/-- The leading-dimensional normalization of the actual closed-point degree count. -/
-noncomputable def coefficient (k A : Type) [Field k] [CommRing A] [Algebra k A]
-    (d n : ℕ) : ℝ :=
-  (Nat.card {m : MaximalSpectrum A // degree k A m = n} : ℝ) /
-    ((Nat.card k : ℝ) ^ d) ^ n
-
-theorem coefficient_zero (k A : Type) [Field k] [CommRing A] [Algebra k A]
-    [Algebra.FiniteType k A] (d : ℕ) : coefficient k A d 0 = 0 := by
-  simp only [coefficient, card_degree_zero k A, Nat.cast_zero, zero_div]
-
-theorem coefficient_one (k A : Type) [Field k] [Finite k] [CommRing A]
-    [Algebra k A] (d : ℕ) :
-    coefficient k A d 1 = (Nat.card (A →ₐ[k] k) : ℝ) / (Nat.card k : ℝ) ^ d := by
-  simp only [coefficient, card_degree_one k A, pow_one]
-
-theorem coefficient_bounds (k A : Type) [Field k] [Finite k] [CommRing A]
-    [Algebra k A] [Algebra.FiniteType k A] (d M : ℕ)
-    (pointBound : ∀ (K : Type) [Field K] [Algebra k K] [Finite K],
-      Nat.card (A →ₐ[k] K) ≤ M * Nat.card K ^ d) (n : ℕ) :
-    0 ≤ coefficient k A d n ∧ coefficient k A d n ≤ (M : ℝ) := by
-  have hq : 0 < (Nat.card k : ℝ) := by exact_mod_cast (Nat.card_pos : 0 < Nat.card k)
-  have hd : 0 < ((Nat.card k : ℝ) ^ d) ^ n := pow_pos (pow_pos hq d) n
-  refine ⟨div_nonneg (Nat.cast_nonneg _) hd.le, (div_le_iff₀ hd).2 ?_⟩
-  have h : (Nat.card {m : MaximalSpectrum A // degree k A m = n} : ℝ) ≤
-      (M : ℝ) * (Nat.card k : ℝ) ^ (n * d) := by
-    exact_mod_cast degree_count_upper k A d M pointBound n
-  have hp : (Nat.card k : ℝ) ^ (n * d) = ((Nat.card k : ℝ) ^ d) ^ n := by
-    rw [Nat.mul_comm n d, pow_mul]
-  rwa [hp] at h
-
-/-- An actual closed-point norm weight is exactly the geometric weight at its
-positive residue extension degree. -/
-theorem residue_weight_eq (k A : Type) [Field k] [Finite k] [CommRing A]
-    [Algebra k A] [Algebra.FiniteType k A] (s : ℝ) (m : MaximalSpectrum A) :
-    (Nat.card (A ⧸ m.1) : ℝ) ^ s =
-      ((Nat.card k : ℝ) ^ s) ^ degree k A m := by
-  rw [residue_card_eq k A m, Nat.cast_pow]
-  exact (Real.rpow_pow_comm (Nat.cast_nonneg _) s (degree k A m)).symm
-
-/-- Normalizing the count cancels precisely the leading-dimensional part of the
-actual residue-norm exponent. -/
-theorem coefficient_weight (k A : Type) [Field k] [Finite k] [CommRing A]
-    [Algebra k A] (d n : ℕ) (t : ℝ) :
-    (Nat.card {m : MaximalSpectrum A // degree k A m = n} : ℝ) *
-        ((Nat.card k : ℝ) ^ (-((d : ℝ) + 1 + t))) ^ n =
-      coefficient k A d n * ((Nat.card k : ℝ) ^ (-(1 + t))) ^ n := by
-  let q := (Nat.card k : ℝ)
-  have hq : 0 < q := by
-    change 0 < (Nat.card k : ℝ)
-    exact_mod_cast (Nat.card_pos : 0 < Nat.card k)
-  have hscale : q ^ d * q ^ (-((d : ℝ) + 1 + t)) = q ^ (-(1 + t)) := by
-    rw [← Real.rpow_natCast, ← Real.rpow_add hq]
-    congr 1
-    ring
-  have hden : (q ^ d) ^ n ≠ 0 := pow_ne_zero n (pow_ne_zero d hq.ne')
-  change _ * (q ^ (-((d : ℝ) + 1 + t))) ^ n =
-    _ / (q ^ d) ^ n * (q ^ (-(1 + t))) ^ n
-  rw [← hscale, mul_pow, ← mul_assoc, div_mul_cancel₀ _ hden]
-
-end ProfiniteDomain.ClosedPointCounts
-
-namespace ProfiniteDomain.DegreeMass
-
-/-- Summation by a discrete degree is legitimate once the finite strata have a
-summable nonnegative total. This records convergence before reindexing. -/
-theorem sum_by_degree {ι : Type*} (degree : ι → ℕ)
-    (finiteStratum : ∀ n, Finite {i : ι // degree i = n})
-    (w : ℕ → ℝ) (hw : ∀ n, 0 ≤ w n)
-    (hs : Summable (fun n : ℕ => (Nat.card {i : ι // degree i = n} : ℝ) * w n)) :
-    Summable (fun i : ι => w (degree i)) ∧
-      (∑' i : ι, w (degree i)) =
-        ∑' n : ℕ, (Nat.card {i : ι // degree i = n} : ℝ) * w n := by
-  classical
-  letI (n : ℕ) : Finite {i : ι // degree i = n} := finiteStratum n
-  have stratum (n : ℕ) :
-      (∑' i : {i : ι // degree i = n}, w (degree i.1)) =
-        (Nat.card {i : ι // degree i = n} : ℝ) * w n := by
-    letI := Fintype.ofFinite {i : ι // degree i = n}
-    simp only [show (fun i : {i : ι // degree i = n} => w (degree i.1)) =
-      (fun _ => w n) from funext fun i => congrArg w i.2]
-    simp [tsum_fintype, Nat.card_eq_fintype_card]
-  have summable : Summable (fun i : ι => w (degree i)) := by
-    apply (summable_partition (fun i => hw (degree i))
-      (s := fun n => {i : ι | degree i = n}) ?_).2
-    · refine ⟨?_, ?_⟩
-      · intro n
-        change Summable (fun i : {i : ι // degree i = n} => w (degree i.1))
-        letI : Finite {i : ι // degree i = n} := finiteStratum n
-        exact Summable.of_finite
-      · change Summable (fun n : ℕ => ∑' i : {i : ι // degree i = n}, w (degree i.1))
-        simpa only [stratum] using hs
-    · intro i
-      exact ⟨degree i, rfl, fun n hn => hn.symm⟩
-  refine ⟨summable, ?_⟩
-  calc
-    _ = ∑' n : ℕ, ∑' i : {i : ι // degree i = n}, w (degree i.1) :=
-      (summable.hasSum.tsum_fiberwise degree).tsum_eq.symm
-    _ = _ := tsum_congr stratum
-
-/-- Positive degrees split the actual point sum into degree one and the complete
-higher-degree tail, without leaving a degree-zero term. -/
-theorem split_degree_one {ι : Type*} (degree : ι → ℕ)
-    (finiteStratum : ∀ n, Finite {i : ι // degree i = n})
-    (positive : ∀ i, 0 < degree i)
-    (w : ℕ → ℝ) (hw : ∀ n, 0 ≤ w n)
-    (hs : Summable (fun n : ℕ => (Nat.card {i : ι // degree i = n} : ℝ) * w n)) :
-    (∑' i : ι, w (degree i)) =
-      (Nat.card {i : ι // degree i = 1} : ℝ) * w 1 +
-        ∑' n : ℕ, (Nat.card {i : ι // degree i = n + 2} : ℝ) * w (n + 2) := by
-  classical
-  haveI : IsEmpty {i : ι // degree i = 0} :=
-    ⟨fun i => (Nat.ne_of_gt (positive i.1)) i.2⟩
-  letI := Fintype.ofFinite {i : ι // degree i = 0}
-  have hzero : Nat.card {i : ι // degree i = 0} = 0 := by
-    simp [Nat.card_eq_fintype_card]
-  rw [(sum_by_degree degree finiteStratum w hw hs).2]
-  have h := hs.sum_add_tsum_nat_add 2
-  simpa only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty,
-    zero_add, hzero, Nat.cast_zero, zero_mul] using h.symm
-
-/-- A bounded sequence multiplying a geometric tail admits a uniform quadratic
-bound when the ratio is at most one half. -/
-theorem bounded_geometric_tail (x M : ℝ) (hx : 0 ≤ x) (hx' : x ≤ 1 / 2)
-    (hM : 0 ≤ M) (a : ℕ → ℝ) (ha : ∀ n, 0 ≤ a n ∧ a n ≤ M) :
-    Summable (fun n : ℕ => a n * x ^ (n + 2)) ∧
-      0 ≤ (∑' n : ℕ, a n * x ^ (n + 2)) ∧
-      (∑' n : ℕ, a n * x ^ (n + 2)) ≤ 2 * M * x ^ 2 := by
-  have hnorm : ‖x‖ < 1 := by
-    rw [Real.norm_eq_abs, abs_of_nonneg hx]
-    linarith
-  have hgeom : Summable (fun n : ℕ => x ^ (n + 2)) := by
-    simpa only [pow_add] using (summable_geometric_of_norm_lt_one hnorm).mul_right (x ^ 2)
-  have h0 (n : ℕ) : 0 ≤ a n * x ^ (n + 2) :=
-    mul_nonneg (ha n).1 (pow_nonneg hx _)
-  have hle (n : ℕ) : a n * x ^ (n + 2) ≤ M * x ^ (n + 2) :=
-    mul_le_mul_of_nonneg_right (ha n).2 (pow_nonneg hx _)
-  have hs := Summable.of_nonneg_of_le h0 hle (hgeom.mul_left M)
-  have hinv : (1 - x)⁻¹ ≤ 2 :=
-    (inv_le_iff_one_le_mul₀ (by linarith)).2 (by linarith)
-  have htail : (∑' n : ℕ, x ^ (n + 2)) ≤ 2 * x ^ 2 := by
-    calc
-      _ = (1 - x)⁻¹ * x ^ 2 := by
-        simp_rw [pow_add]
-        rw [tsum_mul_right, tsum_geometric_of_norm_lt_one hnorm]
-      _ ≤ _ := mul_le_mul_of_nonneg_right hinv (sq_nonneg x)
-  refine ⟨hs, tsum_nonneg h0, ?_⟩
-  calc
-    _ ≤ ∑' n : ℕ, M * x ^ (n + 2) :=
-      hs.tsum_le_tsum hle (hgeom.mul_left M)
-    _ = M * ∑' n : ℕ, x ^ (n + 2) := tsum_mul_left
-    _ ≤ M * (2 * x ^ 2) := mul_le_mul_of_nonneg_left htail hM
-    _ = _ := by ring
-
-
-/-- Normalized point-count coefficients with a square-root first-degree error
-give a summable arithmetic fiber and the exact prime-norm error majorant. -/
-theorem normalized_coefficients_error (q t C M : ℝ) (hq : 2 ≤ q) (ht : 0 < t)
-    (hC : 0 ≤ C) (hM : 0 ≤ M) (a : ℕ → ℝ)
-    (ha : ∀ n, 0 ≤ a n ∧ a n ≤ M) (ha0 : a 0 = 0)
-    (ha1 : |a 1 - 1| ≤ C * q ^ (-(1 / 2 : ℝ))) :
-    Summable (fun n : ℕ => a n * (q ^ (-(1 + t))) ^ n) ∧
-      |(∑' n : ℕ, a n * (q ^ (-(1 + t))) ^ n) - q ^ (-(1 + t))| ≤
-        C * q ^ (-(3 / 2 : ℝ)) + 2 * M * q ^ (-2 : ℝ) := by
-  let x := q ^ (-(1 + t))
-  have hqpos : 0 < q := by linarith
-  have hx : 0 ≤ x := Real.rpow_nonneg hqpos.le _
-  have hxinv : x ≤ q ^ (-1 : ℝ) :=
-    Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith)
-  have hxhalf : x ≤ 1 / 2 := by
-    calc
-      _ ≤ q ^ (-1 : ℝ) := hxinv
-      _ = q⁻¹ := Real.rpow_neg_one _
-      _ ≤ 1 / 2 := (inv_le_iff_one_le_mul₀ hqpos).2 (by nlinarith)
-  have hx2 : x ^ 2 ≤ q ^ (-2 : ℝ) := by
-    change (q ^ (-(1 + t))) ^ 2 ≤ q ^ (-2 : ℝ)
-    rw [← Real.rpow_mul_natCast hqpos.le (-(1 + t)) 2]
-    exact Real.rpow_le_rpow_of_exponent_le (by linarith) (by norm_num; linarith)
-  have hnorm : ‖x‖ < 1 := by
-    rw [Real.norm_eq_abs, abs_of_nonneg hx]
-    linarith
-  have hs : Summable (fun n : ℕ => a n * x ^ n) :=
-    Summable.of_nonneg_of_le
-      (fun n => mul_nonneg (ha n).1 (pow_nonneg hx n))
-      (fun n => mul_le_mul_of_nonneg_right (ha n).2 (pow_nonneg hx n))
-      ((summable_geometric_of_norm_lt_one hnorm).mul_left M)
-  obtain ⟨htail, htail0, htailBound⟩ :=
-    bounded_geometric_tail x M hx hxhalf hM (fun n => a (n + 2)) (fun n => ha (n + 2))
-  have hsum :
-      (∑' n : ℕ, a n * x ^ n) =
-        a 1 * x + ∑' n : ℕ, a (n + 2) * x ^ (n + 2) := by
-    have h := hs.sum_add_tsum_nat_add 2
-    simpa only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty,
-      zero_add, ha0, zero_mul, pow_one] using h.symm
-  have hfirst : |a 1 - 1| * x ≤ C * q ^ (-(3 / 2 : ℝ)) := by
-    calc
-      _ ≤ (C * q ^ (-(1 / 2 : ℝ))) * x :=
-        mul_le_mul_of_nonneg_right ha1 hx
-      _ ≤ (C * q ^ (-(1 / 2 : ℝ))) * q ^ (-1 : ℝ) :=
-        mul_le_mul_of_nonneg_left hxinv
-          (mul_nonneg hC (Real.rpow_nonneg hqpos.le _))
-      _ = _ := by
-        rw [mul_assoc, ← Real.rpow_add hqpos]
-        norm_num
-  have htailBound' :
-      (∑' n : ℕ, a (n + 2) * x ^ (n + 2)) ≤ 2 * M * q ^ (-2 : ℝ) :=
-    htailBound.trans (mul_le_mul_of_nonneg_left hx2 (mul_nonneg (by norm_num) hM))
-  refine ⟨hs, ?_⟩
-  change |(∑' n : ℕ, a n * x ^ n) - x| ≤ _
-  rw [hsum]
-  calc
-    _ = |(a 1 - 1) * x + ∑' n : ℕ, a (n + 2) * x ^ (n + 2)| := by
-      congr 1
-      ring
-    _ ≤ |(a 1 - 1) * x| + |∑' n : ℕ, a (n + 2) * x ^ (n + 2)| :=
-      abs_add_le _ _
-    _ = |a 1 - 1| * x + ∑' n : ℕ, a (n + 2) * x ^ (n + 2) := by
-      rw [abs_mul, abs_of_nonneg hx, abs_of_nonneg htail0]
-    _ ≤ _ := add_le_add hfirst htailBound'
-
-end ProfiniteDomain.DegreeMass
-
-namespace ProfiniteDomain.ClosedPointFiberMass
-
-open ProfiniteDomain.ClosedPointDegree ProfiniteDomain.ClosedPointCounts
-
-/-- Uniform point bounds over all finite extensions, together with a square-root
-relative error over the coefficient field, imply the required estimate for the
-sum over the actual closed residue fields of this fiber. -/
-theorem actual_fiber_mass_error (k A : Type) [Field k] [Finite k] [CommRing A]
-    [Algebra k A] [Algebra.FiniteType k A] (d M : ℕ) (C t : ℝ)
-    (hC : 0 ≤ C) (ht : 0 < t)
-    (pointBound : ∀ (K : Type) [Field K] [Algebra k K] [Finite K],
-      Nat.card (A →ₐ[k] K) ≤ M * Nat.card K ^ d)
-    (firstDegreeError :
-      |(Nat.card (A →ₐ[k] k) : ℝ) / (Nat.card k : ℝ) ^ d - 1| ≤
-        C * (Nat.card k : ℝ) ^ (-(1 / 2 : ℝ))) :
-    Summable (fun m : MaximalSpectrum A =>
-      (Nat.card (A ⧸ m.1) : ℝ) ^ (-((d : ℝ) + 1 + t))) ∧
-    |(∑' m : MaximalSpectrum A,
-        (Nat.card (A ⧸ m.1) : ℝ) ^ (-((d : ℝ) + 1 + t))) -
-      (Nat.card k : ℝ) ^ (-(1 + t))| ≤
-        C * (Nat.card k : ℝ) ^ (-(3 / 2 : ℝ)) +
-          2 * (M : ℝ) * (Nat.card k : ℝ) ^ (-2 : ℝ) := by
-  classical
-  let q := (Nat.card k : ℝ)
-  let a : ℕ → ℝ := coefficient k A d
-  let x := q ^ (-(1 + t))
-  let y := q ^ (-((d : ℝ) + 1 + t))
-  have hq : (2 : ℝ) ≤ q := by
-    letI := Fintype.ofFinite k
-    have hn : 2 ≤ Nat.card k := by
-      simpa only [Nat.card_eq_fintype_card] using
-        (Nat.succ_le_of_lt (Fintype.one_lt_card (α := k)))
-    change (2 : ℝ) ≤ (Nat.card k : ℝ)
-    exact_mod_cast hn
-  have ha : ∀ n, 0 ≤ a n ∧ a n ≤ (M : ℝ) :=
-    coefficient_bounds k A d M pointBound
-  have ha0 : a 0 = 0 := coefficient_zero k A d
-  have ha1 : |a 1 - 1| ≤ C * q ^ (-(1 / 2 : ℝ)) := by
-    simpa only [a, coefficient_one k A d] using firstDegreeError
-  obtain ⟨hs, herr⟩ := DegreeMass.normalized_coefficients_error q t C (M : ℝ)
-    hq ht hC (Nat.cast_nonneg M) a ha ha0 ha1
-  have heq (n : ℕ) :
-      (Nat.card {m : MaximalSpectrum A // degree k A m = n} : ℝ) * y ^ n =
-        a n * x ^ n :=
-    coefficient_weight k A d n t
-  have hseq : Summable (fun n : ℕ =>
-      (Nat.card {m : MaximalSpectrum A // degree k A m = n} : ℝ) * y ^ n) :=
-    hs.congr fun n => (heq n).symm
-  have hy : 0 ≤ y := Real.rpow_nonneg (Nat.cast_nonneg _) _
-  obtain ⟨hpoints, hsum⟩ := DegreeMass.sum_by_degree (degree k A)
-    (finite_degree_stratum k A) (fun n => y ^ n) (fun n => pow_nonneg hy n) hseq
-  have hw (m : MaximalSpectrum A) :
-      (Nat.card (A ⧸ m.1) : ℝ) ^ (-((d : ℝ) + 1 + t)) = y ^ degree k A m :=
-    residue_weight_eq k A (-((d : ℝ) + 1 + t)) m
-  have hsum' :
-      (∑' m : MaximalSpectrum A,
-        (Nat.card (A ⧸ m.1) : ℝ) ^ (-((d : ℝ) + 1 + t))) =
-        ∑' n : ℕ, a n * x ^ n := by
-    calc
-      _ = ∑' m : MaximalSpectrum A, y ^ degree k A m := tsum_congr hw
-      _ = ∑' n : ℕ,
-          (Nat.card {m : MaximalSpectrum A // degree k A m = n} : ℝ) * y ^ n := hsum
-      _ = _ := tsum_congr heq
-  refine ⟨hpoints.congr (fun m => (hw m).symm), ?_⟩
-  rw [hsum']
-  exact herr
-
-end ProfiniteDomain.ClosedPointFiberMass
 
 /-
 Adapted from AxiomMath/RiemannJensen, commit 99f4e82d63ea2decb9a671d7e49595b7f79dcee6.
@@ -3052,7 +1911,6 @@ replace the newer finite norm-fiber API with the pinned Mathlib theorem.
 -/
 
 namespace RiemannJensen
-
 
 noncomputable section
 
@@ -3409,11 +2267,6 @@ theorem dedekindZeta_eq_exp_tsum_neg_log {s : ℂ} (hs : 1 < s.re) :
   rw [tsum_absNorm_cpow_eq_dedekindZeta K hs] at h
   exact tendsto_nhds_unique (h.congr fun T => tsum_primeSet_eq_prod K hs T) hlim1
 
-/-- The Dedekind zeta function does not vanish for `Re s > 1`. -/
-theorem dedekindZeta_ne_zero {s : ℂ} (hs : 1 < s.re) : dedekindZeta K s ≠ 0 := by
-  rw [dedekindZeta_eq_exp_tsum_neg_log K hs]
-  exact Complex.exp_ne_zero _
-
 end P6B.ZetaNeZero
 
 end EulerProductBridge
@@ -3440,28 +2293,9 @@ theorem dedekindPrimesEquiv_symm_apply_asIdeal (K : Type) [Field K] [NumberField
     ((dedekindPrimesEquiv K).symm Q).asIdeal = Q.1 :=
   rfl
 
-/-- For `Re s > 1`, the series of `-log (1 - N(p)^(-s))` over the height-one primes `p` is
-summable. -/
-theorem dedekindPrimeLog_summable (K : Type) [Field K] [NumberField K] {s : ℂ}
-    (hs : 1 < s.re) :
-    Summable (fun p : IsDedekindDomain.HeightOneSpectrum (𝓞 K) =>
-      -Complex.log (1 - ((Ideal.absNorm p.asIdeal : ℕ) : ℂ) ^ (-s))) :=
-  (dedekindPrimesEquiv K).symm.summable_iff.mp
-    ((EulerProductBridge.P6B.ZetaNeZero.summable_absNorm_cpow K hs).comp_injective
-      Subtype.val_injective).clog_one_sub.neg
-
-
 end
 
 end RiemannJensen
-
-
-
-
-
-
-
-
 
 namespace ProfiniteDomain.LogEulerTail
 
@@ -3517,10 +2351,6 @@ theorem normalized_remainder_tendsto_zero {ι : Type*} (x : ℝ → ι → ℝ) 
     exact div_le_div_of_nonneg_right (tsum_remainder_bounds (x t) b (hc t ht) (hb t ht) h).2 hd.le
 
 end ProfiniteDomain.LogEulerTail
-
-
-
-
 
 namespace ProfiniteDomain.LogEulerTail
 
@@ -3578,10 +2408,6 @@ theorem first_terms_of_pole {ι : Type*} (x : ℝ → ι → ℝ) (b : ι → �
 
 end ProfiniteDomain.LogEulerTail
 
-
-
-
-
 namespace ProfiniteDomain.ArithmeticPole
 
 open Filter Topology
@@ -3607,31 +2433,7 @@ theorem dedekind_real_residue (K : Type*) [Field K] [NumberField K] :
   have hr := (Complex.continuous_re.tendsto _).comp h
   simpa [Function.comp_def, shiftedDedekindReal, Complex.mul_re] using hr
 
-/-- Every number field contributes one logarithmic pole. This conclusion uses
-the proved class number formula and no unproved analytic assumptions. -/
-theorem dedekind_log_order_one (K : Type*) [Field K] [NumberField K] :
-    Tendsto (fun t : ℝ => Real.log (shiftedDedekindReal K t) / Real.log (1 / t))
-      (𝓝[>] 0) (𝓝 (1 : ℝ)) := by
-  have hp := dedekind_real_residue K
-  have hc := NumberField.dedekindZeta_residue_pos K
-  have hpos := (tendsto_order.1 hp).1 0 hc
-  have hpole : Tendsto
-      (fun t : ℝ => t ^ (1 : ℕ) * Real.exp (Real.log (shiftedDedekindReal K t)))
-      (𝓝[>] 0) (𝓝 (NumberField.dedekindZeta_residue K)) := by
-    apply hp.congr'
-    filter_upwards [self_mem_nhdsWithin, hpos] with t ht hprod
-    have ht' : 0 < t := ht
-    have hz : 0 < shiftedDedekindReal K t := pos_of_mul_pos_left (by simpa only [mul_comm] using hprod) ht'.le
-    simp only [pow_one, Real.exp_log hz]
-  simpa only [Nat.cast_one] using
-    (ProfiniteDomain.LogEulerTail.normalized_log_of_real_pole
-      (fun t => Real.log (shiftedDedekindReal K t)) 1 hc hpole)
-
 end ProfiniteDomain.ArithmeticPole
-
-
-
-
 
 namespace ProfiniteDomain.PrimeIdealMass
 
@@ -3748,143 +2550,6 @@ theorem primeIdeal_mass_order_one (K : Type) [Field K] [NumberField K] :
 
 end ProfiniteDomain.PrimeIdealMass
 
-namespace ProfiniteDomain.MassEstimates
-
-open Filter Topology IsDedekindDomain
-open ProfiniteDomain.PrimeIdealMass
-open RiemannJensen.EulerProductBridge.P6B.ZetaNeZero
-
-/-- A single summable error majorant preserves the logarithmic mass limit. -/
-theorem tendsto_normalized_tsum_of_summable_error {ι : Type*}
-    (x y : ℝ → ι → ℝ) (b : ι → ℝ) (c : ℝ) (hb : Summable b)
-    (hy : ∀ t > 0, Summable (y t))
-    (herror : ∀ t > 0, ∀ i, |x t i - y t i| ≤ b i)
-    (hlim : Tendsto (fun t : ℝ => (∑' i, y t i) / Real.log (1 / t))
-      (𝓝[>] 0) (𝓝 c)) :
-    Tendsto (fun t : ℝ => (∑' i, x t i) / Real.log (1 / t))
-      (𝓝[>] 0) (𝓝 c) := by
-  have hd (t : ℝ) (ht : 0 < t) : Summable (fun i => x t i - y t i) := by
-    apply Summable.of_norm
-    exact Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
-      (fun i => by simpa only [Real.norm_eq_abs] using herror t ht i) hb
-  have hx (t : ℝ) (ht : 0 < t) : Summable (x t) :=
-    ((hd t ht).add (hy t ht)).congr (fun i => sub_add_cancel (x t i) (y t i))
-  have hbound (t : ℝ) (ht : 0 < t) :
-      |(∑' i, x t i) - ∑' i, y t i| ≤ ∑' i, b i := by
-    calc
-      _ ≤ ∑' i, |x t i - y t i| := by
-        simpa only [Real.norm_eq_abs, (hx t ht).tsum_sub (hy t ht)] using
-          norm_tsum_le_tsum_norm ((hd t ht).norm)
-      _ ≤ ∑' i, b i := by
-        have hn := (hd t ht).norm
-        simpa only [Real.norm_eq_abs] using
-          hn.tsum_le_tsum
-            (fun i => by simpa only [Real.norm_eq_abs] using herror t ht i) hb
-  have hlog : Tendsto (fun t : ℝ => Real.log (1 / t)) (𝓝[>] 0) atTop := by
-    simpa only [one_div, Real.log_inv, Function.comp_def] using
-      (tendsto_neg_atBot_atTop.comp Real.tendsto_log_nhdsGT_zero)
-  have hu : Tendsto (fun t : ℝ => (∑' i, b i) / Real.log (1 / t))
-      (𝓝[>] 0) (𝓝 0) := tendsto_const_nhds.div_atTop hlog
-  have he : ∀ᶠ t : ℝ in 𝓝[>] 0,
-      |((∑' i, x t i) - ∑' i, y t i) / Real.log (1 / t)| ≤
-        (∑' i, b i) / Real.log (1 / t) := by
-    filter_upwards [self_mem_nhdsWithin, hlog.eventually (eventually_gt_atTop 0)] with t ht hl
-    rw [abs_div, abs_of_pos hl]
-    exact div_le_div_of_nonneg_right (hbound t ht) hl.le
-  have herr : Tendsto
-      (fun t : ℝ => ((∑' i, x t i) - ∑' i, y t i) / Real.log (1 / t))
-      (𝓝[>] 0) (𝓝 0) := by
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le'
-      (by simpa only [neg_zero] using hu.neg) hu ?_ ?_
-    · exact he.mono fun t h => (abs_le.mp h).1
-    · exact he.mono fun t h => (abs_le.mp h).2
-  have h := herr.add hlim
-  rw [zero_add] at h
-  apply h.congr
-  intro t
-  ring
-
-theorem higher_prime_powers_summable (K : Type) [Field K] [NumberField K]
-    (t : ℝ) (ht : 0 < t)
-    (p : HeightOneSpectrum (NumberField.RingOfIntegers K)) :
-    Summable (fun n : ℕ => primeWeight K t p ^ (n + 2)) := by
-  have hs := primeWeight_small K t ht p
-  have hn : ‖primeWeight K t p‖ < 1 := by
-    rw [Real.norm_eq_abs, abs_of_nonneg hs.1]
-    linarith [hs.2]
-  simpa only [pow_add] using
-    (summable_geometric_of_norm_lt_one hn).mul_right (primeWeight K t p ^ 2)
-
-theorem higher_prime_powers_bound (K : Type) [Field K] [NumberField K]
-    (t : ℝ) (ht : 0 < t)
-    (p : HeightOneSpectrum (NumberField.RingOfIntegers K)) :
-    (∑' n : ℕ, primeWeight K t p ^ (n + 2)) ≤
-      2 * (Ideal.absNorm p.asIdeal : ℝ) ^ (-2 : ℝ) := by
-  have hs := primeWeight_small K t ht p
-  have hn : ‖primeWeight K t p‖ < 1 := by
-    rw [Real.norm_eq_abs, abs_of_nonneg hs.1]
-    linarith [hs.2]
-  have hu : (1 - primeWeight K t p)⁻¹ ≤ 2 :=
-    (inv_le_iff_one_le_mul₀ (by linarith [hs.2])).2 (by linarith [hs.2])
-  calc
-    _ = (1 - primeWeight K t p)⁻¹ * primeWeight K t p ^ 2 := by
-      simp_rw [pow_add]
-      rw [tsum_mul_right, tsum_geometric_of_norm_lt_one hn]
-    _ ≤ 2 * primeWeight K t p ^ 2 :=
-      mul_le_mul_of_nonneg_right hu (sq_nonneg _)
-    _ ≤ 2 * (Ideal.absNorm p.asIdeal : ℝ) ^ (-2 : ℝ) :=
-      mul_le_mul_of_nonneg_left (primeWeight_square_le K t ht p) (by norm_num)
-
-/-- Uniformly bounded normalized degree coefficients have a square-norm majorant
-for their entire contribution in degrees at least two. -/
-theorem bounded_higher_prime_powers (K : Type) [Field K] [NumberField K]
-    (t : ℝ) (ht : 0 < t)
-    (p : HeightOneSpectrum (NumberField.RingOfIntegers K))
-    (a : ℕ → ℝ) (M : ℝ) (hM : 0 ≤ M) (ha : ∀ n, 0 ≤ a n ∧ a n ≤ M) :
-    Summable (fun n : ℕ => a n * primeWeight K t p ^ (n + 2)) ∧
-    0 ≤ (∑' n : ℕ, a n * primeWeight K t p ^ (n + 2)) ∧
-    (∑' n : ℕ, a n * primeWeight K t p ^ (n + 2)) ≤
-      2 * M * (Ideal.absNorm p.asIdeal : ℝ) ^ (-2 : ℝ) := by
-  have hx := (primeWeight_small K t ht p).1
-  have h0 (n : ℕ) : 0 ≤ a n * primeWeight K t p ^ (n + 2) :=
-    mul_nonneg (ha n).1 (pow_nonneg hx _)
-  have hle (n : ℕ) :
-      a n * primeWeight K t p ^ (n + 2) ≤ M * primeWeight K t p ^ (n + 2) :=
-    mul_le_mul_of_nonneg_right (ha n).2 (pow_nonneg hx _)
-  have hm := (higher_prime_powers_summable K t ht p).mul_left M
-  have hs := Summable.of_nonneg_of_le h0 hle hm
-  refine ⟨hs, tsum_nonneg h0, ?_⟩
-  calc
-    _ ≤ ∑' n : ℕ, M * primeWeight K t p ^ (n + 2) := hs.tsum_le_tsum hle hm
-    _ = M * ∑' n : ℕ, primeWeight K t p ^ (n + 2) := tsum_mul_left
-    _ ≤ M * (2 * (Ideal.absNorm p.asIdeal : ℝ) ^ (-2 : ℝ)) :=
-      mul_le_mul_of_nonneg_left (higher_prime_powers_bound K t ht p) hM
-    _ = _ := by ring
-
-/-- A square-root point-count error and the higher-degree square-norm tail are
-both summable over the actual primes of a number field. -/
-theorem summable_arithmetic_error (K : Type) [Field K] [NumberField K] (C M : ℝ) :
-    Summable (fun p : HeightOneSpectrum (NumberField.RingOfIntegers K) =>
-      C * (Ideal.absNorm p.asIdeal : ℝ) ^ (-(3 / 2 : ℝ)) +
-        2 * M * (Ideal.absNorm p.asIdeal : ℝ) ^ (-2 : ℝ)) := by
-  have hhalf := (summable_absNorm_rpow K (σ := (3 / 2 : ℝ)) (by norm_num)).comp_injective
-    (primeIdeal_injective K)
-  exact (hhalf.mul_left C).add ((primeSquareMajorant_summable K).mul_left (2 * M))
-
-theorem arithmetic_mass_order_one_of_error (K : Type) [Field K] [NumberField K]
-    (A : ℝ → HeightOneSpectrum (NumberField.RingOfIntegers K) → ℝ) (C M : ℝ)
-    (herror : ∀ t > 0, ∀ p,
-      |A t p - primeWeight K t p| ≤
-        C * (Ideal.absNorm p.asIdeal : ℝ) ^ (-(3 / 2 : ℝ)) +
-          2 * M * (Ideal.absNorm p.asIdeal : ℝ) ^ (-2 : ℝ)) :
-    Tendsto (fun t : ℝ => (∑' p, A t p) / Real.log (1 / t))
-      (𝓝[>] 0) (𝓝 (1 : ℝ)) :=
-  tendsto_normalized_tsum_of_summable_error A (primeWeight K) _ 1
-    (summable_arithmetic_error K C M) (primeWeight_summable K)
-    herror (primeIdeal_mass_order_one K)
-
-end ProfiniteDomain.MassEstimates
-
 namespace ProfiniteDomain.ArithmeticGlobalMass
 
 open NumberField IsDedekindDomain Filter Topology
@@ -3898,442 +2563,7 @@ noncomputable def pointWeight (A : Type) [CommRing A] (d : ℕ) (t : ℝ)
 variable (K A : Type) [Field K] [NumberField K] [CommRing A]
 variable [Algebra (RingOfIntegers K) A] [Algebra.FiniteType ℤ A]
 
-noncomputable def primeFiberMass (d : ℕ) (t : ℝ)
-    (p : HeightOneSpectrum (RingOfIntegers K)) : ℝ :=
-  ∑' M : MaximalSpectrum (coefficientQuotientRing K A p),
-    pointWeight (coefficientQuotientRing K A p) d t M
-
-theorem primeFiberMass_eq_fiber (d : ℕ) (t : ℝ)
-    (p : HeightOneSpectrum (RingOfIntegers K)) :
-    primeFiberMass K A d t p =
-      ∑' m : CoefficientPrimeFiber K A p, pointWeight A d t m.1 := by
-  let e := coefficientQuotientEquiv K A p
-  unfold primeFiberMass
-  calc
-    _ = ∑' M : MaximalSpectrum (coefficientQuotientRing K A p),
-        pointWeight A d t (e M).1 := by
-      apply tsum_congr
-      intro M
-      simp only [e, Function.comp_apply, pointWeight, coefficientQuotientResidue_card K A p M]
-    _ = _ := e.tsum_eq (fun m => pointWeight A d t m.1)
-
-theorem coefficient_fiber_summable (d : ℕ) (t : ℝ)
-    (p : HeightOneSpectrum (RingOfIntegers K))
-    (hs : Summable (fun M : MaximalSpectrum (coefficientQuotientRing K A p) =>
-      pointWeight (coefficientQuotientRing K A p) d t M)) :
-    Summable (fun m : CoefficientPrimeFiber K A p => pointWeight A d t m.1) := by
-  let e := coefficientQuotientEquiv K A p
-  apply e.summable_iff.mp
-  exact hs.congr fun M => by
-    simp only [e, Function.comp_apply, pointWeight, coefficientQuotientResidue_card K A p M]
-
-/-- The convergent global closed-point sum is the sum of the actual finite-field
-fiber sums. Neither reindexing nor convergence is hidden in a formal Euler product. -/
-theorem sum_by_coefficient_primes (d : ℕ) (t : ℝ)
-    (hf : ∀ p : HeightOneSpectrum (RingOfIntegers K),
-      Summable (fun M : MaximalSpectrum (coefficientQuotientRing K A p) =>
-        pointWeight (coefficientQuotientRing K A p) d t M))
-    (hp : Summable (primeFiberMass K A d t)) :
-    Summable (pointWeight A d t) ∧
-      (∑' m : MaximalSpectrum A, pointWeight A d t m) =
-        ∑' p : HeightOneSpectrum (RingOfIntegers K), primeFiberMass K A d t p := by
-  classical
-  have hs : Summable (pointWeight A d t) := by
-    apply (summable_partition (f := pointWeight A d t)
-      (s := fun p : HeightOneSpectrum (RingOfIntegers K) =>
-        {m : MaximalSpectrum A | coefficientPrime K A m = p})
-      (fun m : MaximalSpectrum A =>
-        show 0 ≤ pointWeight A d t m from
-          Real.rpow_nonneg (Nat.cast_nonneg (Nat.card (A ⧸ m.1))) _) ?_).2
-    · refine ⟨?_, ?_⟩
-      · intro p
-        change Summable (fun m : CoefficientPrimeFiber K A p => pointWeight A d t m.1)
-        exact coefficient_fiber_summable K A d t p (hf p)
-      · change Summable (fun p : HeightOneSpectrum (RingOfIntegers K) =>
-          ∑' m : CoefficientPrimeFiber K A p, pointWeight A d t m.1)
-        simpa only [← primeFiberMass_eq_fiber K A d t] using hp
-    · intro m
-      exact ⟨coefficientPrime K A m, rfl, fun p h => h.symm⟩
-  refine ⟨hs, ?_⟩
-  calc
-    _ = ∑' p : HeightOneSpectrum (RingOfIntegers K),
-        ∑' m : CoefficientPrimeFiber K A p, pointWeight A d t m.1 :=
-      (hs.hasSum.tsum_fiberwise (coefficientPrime K A)).tsum_eq.symm
-    _ = _ := tsum_congr fun p => (primeFiberMass_eq_fiber K A d t p).symm
-
-theorem prime_fiber_estimate (d M : ℕ) (C t : ℝ)
-    (p : HeightOneSpectrum (RingOfIntegers K)) (hC : 0 ≤ C) (ht : 0 < t)
-    (pointBound : ∀ (F : Type) [Field F] [Algebra (RingOfIntegers K ⧸ p.asIdeal) F]
-      [Finite F], Nat.card (coefficientQuotientRing K A p →ₐ[RingOfIntegers K ⧸ p.asIdeal] F) ≤
-        M * Nat.card F ^ d)
-    (firstDegreeError :
-      |(Nat.card (coefficientQuotientRing K A p →ₐ[RingOfIntegers K ⧸ p.asIdeal]
-        (RingOfIntegers K ⧸ p.asIdeal)) : ℝ) /
-          (Ideal.absNorm p.asIdeal : ℝ) ^ d - 1| ≤
-        C * (Ideal.absNorm p.asIdeal : ℝ) ^ (-(1 / 2 : ℝ))) :
-    Summable (fun m : MaximalSpectrum (coefficientQuotientRing K A p) =>
-      pointWeight (coefficientQuotientRing K A p) d t m) ∧
-      |primeFiberMass K A d t p - primeWeight K t p| ≤
-        C * (Ideal.absNorm p.asIdeal : ℝ) ^ (-(3 / 2 : ℝ)) +
-          2 * (M : ℝ) * (Ideal.absNorm p.asIdeal : ℝ) ^ (-2 : ℝ) := by
-  letI : p.asIdeal.IsMaximal := p.isMaximal
-  letI := Ideal.Quotient.field p.asIdeal
-  letI : Finite (RingOfIntegers K ⧸ p.asIdeal) := inferInstance
-  letI : Algebra.FiniteType (RingOfIntegers K ⧸ p.asIdeal)
-      (coefficientQuotientRing K A p) := coefficientQuotientRing_finiteType K A p
-  have h := ClosedPointFiberMass.actual_fiber_mass_error
-    (RingOfIntegers K ⧸ p.asIdeal) (coefficientQuotientRing K A p)
-    d M C t hC ht pointBound firstDegreeError
-  simpa only [pointWeight, primeFiberMass, primeWeight, Ideal.absNorm_apply,
-    Submodule.cardQuot_apply, add_comm t 1] using h
-
-/-- Uniform geometric estimates outside a finite set of empty coefficient fibers
-give logarithmic mass one for the actual arithmetic closed points. -/
-theorem actual_mass_order_one (d M : ℕ) (C : ℝ) (hC : 0 ≤ C)
-    (bad : Finset (HeightOneSpectrum (RingOfIntegers K)))
-    (emptyBad : ∀ p ∈ bad, IsEmpty (MaximalSpectrum (coefficientQuotientRing K A p)))
-    (pointBound : ∀ p : HeightOneSpectrum (RingOfIntegers K), p ∉ bad →
-      ∀ (F : Type) [Field F] [Algebra (RingOfIntegers K ⧸ p.asIdeal) F] [Finite F],
-        Nat.card (coefficientQuotientRing K A p →ₐ[RingOfIntegers K ⧸ p.asIdeal] F) ≤
-          M * Nat.card F ^ d)
-    (firstDegreeError : ∀ p : HeightOneSpectrum (RingOfIntegers K), p ∉ bad →
-      |(Nat.card (coefficientQuotientRing K A p →ₐ[RingOfIntegers K ⧸ p.asIdeal]
-        (RingOfIntegers K ⧸ p.asIdeal)) : ℝ) /
-          (Ideal.absNorm p.asIdeal : ℝ) ^ d - 1| ≤
-        C * (Ideal.absNorm p.asIdeal : ℝ) ^ (-(1 / 2 : ℝ))) :
-    Tendsto (fun t : ℝ => (∑' m : MaximalSpectrum A, pointWeight A d t m) /
-      Real.log (1 / t)) (𝓝[>] 0) (𝓝 (1 : ℝ)) := by
-  classical
-  let base (p : HeightOneSpectrum (RingOfIntegers K)) :=
-    C * (Ideal.absNorm p.asIdeal : ℝ) ^ (-(3 / 2 : ℝ)) +
-      2 * (M : ℝ) * (Ideal.absNorm p.asIdeal : ℝ) ^ (-2 : ℝ)
-  let b (p : HeightOneSpectrum (RingOfIntegers K)) :=
-    base p + if p ∈ bad then (1 : ℝ) else 0
-  have hbase (p : HeightOneSpectrum (RingOfIntegers K)) : 0 ≤ base p := by
-    exact add_nonneg (mul_nonneg hC (Real.rpow_nonneg (Nat.cast_nonneg _) _))
-      (mul_nonneg (mul_nonneg (by norm_num) (Nat.cast_nonneg _))
-        (Real.rpow_nonneg (Nat.cast_nonneg _) _))
-  have hb : Summable b := by
-    apply (MassEstimates.summable_arithmetic_error K C (M : ℝ)).add
-    apply summable_of_hasFiniteSupport
-    apply bad.finite_toSet.subset
-    intro p hp
-    change (if p ∈ bad then (1 : ℝ) else 0) ≠ 0 at hp
-    by_contra hn
-    exact hp (if_neg hn)
-  have hz (t : ℝ) (p : HeightOneSpectrum (RingOfIntegers K)) (hp : p ∈ bad) :
-      primeFiberMass K A d t p = 0 := by
-    letI := emptyBad p hp
-    simp [primeFiberMass]
-  have herror (t : ℝ) (ht : 0 < t) (p : HeightOneSpectrum (RingOfIntegers K)) :
-      |primeFiberMass K A d t p - primeWeight K t p| ≤ b p := by
-    by_cases hp : p ∈ bad
-    · rw [hz t p hp, zero_sub, abs_neg, abs_of_nonneg (primeWeight_small K t ht p).1]
-      simp only [b, if_pos hp]
-      linarith [(primeWeight_small K t ht p).2, hbase p]
-    · simpa only [b, if_neg hp, add_zero, base] using
-        (prime_fiber_estimate K A d M C t p hC ht
-          (pointBound p hp) (firstDegreeError p hp)).2
-  have houter (t : ℝ) (ht : 0 < t) : Summable (primeFiberMass K A d t) := by
-    have hd : Summable (fun p : HeightOneSpectrum (RingOfIntegers K) =>
-        primeFiberMass K A d t p - primeWeight K t p) := by
-      apply Summable.of_norm
-      exact Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
-        (fun p => by simpa only [Real.norm_eq_abs] using herror t ht p) hb
-    exact (hd.add (primeWeight_summable K t ht)).congr
-      (fun p => sub_add_cancel (primeFiberMass K A d t p) (primeWeight K t p))
-  have hfibers (t : ℝ) (ht : 0 < t)
-      (p : HeightOneSpectrum (RingOfIntegers K)) :
-      Summable (fun m : MaximalSpectrum (coefficientQuotientRing K A p) =>
-        pointWeight (coefficientQuotientRing K A p) d t m) := by
-    by_cases hp : p ∈ bad
-    · letI := emptyBad p hp
-      exact Summable.of_finite
-    · exact (prime_fiber_estimate K A d M C t p hC ht
-        (pointBound p hp) (firstDegreeError p hp)).1
-  have hlimit := MassEstimates.tendsto_normalized_tsum_of_summable_error
-    (primeFiberMass K A d) (primeWeight K) b 1 hb (primeWeight_summable K)
-    herror (primeIdeal_mass_order_one K)
-  apply hlimit.congr'
-  filter_upwards [self_mem_nhdsWithin] with t ht
-  rw [(sum_by_coefficient_primes K A d t (hfibers t ht) (houter t ht)).2]
-
 end ProfiniteDomain.ArithmeticGlobalMass
-
-
-
-
-
-
-
-
-
-namespace ProfiniteDomain.LowerDimensionalMass
-
-open ProfiniteDomain.ClosedPointDegree ProfiniteDomain.ClosedPointCounts
-
-theorem positive_geometric_bound (x M : ℝ) (hx : 0 ≤ x) (hx' : x ≤ 1 / 2)
-    (hM : 0 ≤ M) (a : ℕ → ℝ) (ha : ∀ n, 0 ≤ a n ∧ a n ≤ M) (ha0 : a 0 = 0) :
-    Summable (fun n : ℕ => a n * x ^ n) ∧
-      0 ≤ (∑' n : ℕ, a n * x ^ n) ∧
-      (∑' n : ℕ, a n * x ^ n) ≤ 2 * M * x := by
-  have hnorm : ‖x‖ < 1 := by
-    rw [Real.norm_eq_abs, abs_of_nonneg hx]
-    linarith
-  have hs : Summable (fun n : ℕ => a n * x ^ n) :=
-    Summable.of_nonneg_of_le
-      (fun n => mul_nonneg (ha n).1 (pow_nonneg hx n))
-      (fun n => mul_le_mul_of_nonneg_right (ha n).2 (pow_nonneg hx n))
-      ((summable_geometric_of_norm_lt_one hnorm).mul_left M)
-  have hgeom : Summable (fun n : ℕ => M * x ^ (n + 1)) := by
-    simpa only [pow_succ] using
-      ((summable_geometric_of_norm_lt_one hnorm).mul_right x).mul_left M
-  have hinv : (1 - x)⁻¹ ≤ 2 :=
-    (inv_le_iff_one_le_mul₀ (by linarith)).2 (by linarith)
-  refine ⟨hs, tsum_nonneg (fun n => mul_nonneg (ha n).1 (pow_nonneg hx n)), ?_⟩
-  calc
-    _ = ∑' n : ℕ, a (n + 1) * x ^ (n + 1) := by
-      have h := hs.sum_add_tsum_nat_add 1
-      simpa only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty,
-        zero_add, ha0, zero_mul] using h.symm
-    _ ≤ ∑' n : ℕ, M * x ^ (n + 1) :=
-      ((summable_nat_add_iff 1).2 hs).tsum_le_tsum
-        (fun n => mul_le_mul_of_nonneg_right (ha (n + 1)).2 (pow_nonneg hx _)) hgeom
-    _ = M * ((1 - x)⁻¹ * x) := by
-      simp_rw [pow_succ]
-      rw [tsum_mul_left, tsum_mul_right, tsum_geometric_of_norm_lt_one hnorm]
-    _ ≤ M * (2 * x) :=
-      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hinv hx) hM
-    _ = _ := by ring
-
-/-- One extra norm power makes a finite-field fiber uniformly bounded by a
-square-norm majorant. This estimate needs only a point upper bound. -/
-theorem actual_fiber_mass_bound (k A : Type) [Field k] [Finite k] [CommRing A]
-    [Algebra k A] [Algebra.FiniteType k A] (d M : ℕ) (t : ℝ) (ht : 0 < t)
-    (pointBound : ∀ (K : Type) [Field K] [Algebra k K] [Finite K],
-      Nat.card (A →ₐ[k] K) ≤ M * Nat.card K ^ d) :
-    Summable (fun m : MaximalSpectrum A =>
-      (Nat.card (A ⧸ m.1) : ℝ) ^ (-((d : ℝ) + 1 + (1 + t)))) ∧
-    0 ≤ (∑' m : MaximalSpectrum A,
-      (Nat.card (A ⧸ m.1) : ℝ) ^ (-((d : ℝ) + 1 + (1 + t)))) ∧
-    (∑' m : MaximalSpectrum A,
-      (Nat.card (A ⧸ m.1) : ℝ) ^ (-((d : ℝ) + 1 + (1 + t)))) ≤
-        2 * (M : ℝ) * (Nat.card k : ℝ) ^ (-2 : ℝ) := by
-  classical
-  let q := (Nat.card k : ℝ)
-  let a : ℕ → ℝ := coefficient k A d
-  let x := q ^ (-(1 + (1 + t)))
-  let y := q ^ (-((d : ℝ) + 1 + (1 + t)))
-  have hq : (2 : ℝ) ≤ q := by
-    letI := Fintype.ofFinite k
-    have hn : 2 ≤ Nat.card k := by
-      simpa only [Nat.card_eq_fintype_card] using
-        (Nat.succ_le_of_lt (Fintype.one_lt_card (α := k)))
-    change (2 : ℝ) ≤ (Nat.card k : ℝ)
-    exact_mod_cast hn
-  have hqpos : 0 < q := by linarith
-  have hx : 0 ≤ x := Real.rpow_nonneg hqpos.le _
-  have hxinv : x ≤ q ^ (-1 : ℝ) :=
-    Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith)
-  have hxhalf : x ≤ 1 / 2 := by
-    calc
-      _ ≤ q ^ (-1 : ℝ) := hxinv
-      _ = q⁻¹ := Real.rpow_neg_one _
-      _ ≤ 1 / 2 := (inv_le_iff_one_le_mul₀ hqpos).2 (by nlinarith)
-  have hx2 : x ≤ q ^ (-2 : ℝ) :=
-    Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith)
-  obtain ⟨hs, hs0, hsbound⟩ := positive_geometric_bound x (M : ℝ) hx hxhalf
-    (Nat.cast_nonneg M) a (coefficient_bounds k A d M pointBound) (coefficient_zero k A d)
-  have heq (n : ℕ) :
-      (Nat.card {m : MaximalSpectrum A // degree k A m = n} : ℝ) * y ^ n =
-        a n * x ^ n :=
-    coefficient_weight k A d n (1 + t)
-  have hseq : Summable (fun n : ℕ =>
-      (Nat.card {m : MaximalSpectrum A // degree k A m = n} : ℝ) * y ^ n) :=
-    hs.congr fun n => (heq n).symm
-  have hy : 0 ≤ y := Real.rpow_nonneg (Nat.cast_nonneg _) _
-  obtain ⟨hpoints, hsum⟩ := DegreeMass.sum_by_degree (degree k A)
-    (finite_degree_stratum k A) (fun n => y ^ n) (fun n => pow_nonneg hy n) hseq
-  have hw (m : MaximalSpectrum A) :
-      (Nat.card (A ⧸ m.1) : ℝ) ^ (-((d : ℝ) + 1 + (1 + t))) =
-        y ^ degree k A m :=
-    residue_weight_eq k A (-((d : ℝ) + 1 + (1 + t))) m
-  have hsum' :
-      (∑' m : MaximalSpectrum A,
-        (Nat.card (A ⧸ m.1) : ℝ) ^ (-((d : ℝ) + 1 + (1 + t)))) =
-        ∑' n : ℕ, a n * x ^ n := by
-    calc
-      _ = ∑' m : MaximalSpectrum A, y ^ degree k A m := tsum_congr hw
-      _ = ∑' n : ℕ,
-          (Nat.card {m : MaximalSpectrum A // degree k A m = n} : ℝ) * y ^ n := hsum
-      _ = _ := tsum_congr heq
-  refine ⟨hpoints.congr (fun m => (hw m).symm), ?_, ?_⟩
-  · rw [hsum']
-    exact hs0
-  · rw [hsum']
-    exact hsbound.trans
-      (mul_le_mul_of_nonneg_left hx2 (mul_nonneg (by norm_num) (Nat.cast_nonneg M)))
-
-end ProfiniteDomain.LowerDimensionalMass
-
-
-
-
-
-
-
-
-namespace ProfiniteDomain.ArithmeticGlobalMass
-
-open NumberField IsDedekindDomain Filter Topology
-open ProfiniteDomain.ArithmeticCoefficientFibers
-open ProfiniteDomain.PrimeIdealMass
-
-/-- A finite set of exceptions to a real estimate can be absorbed by enlarging
-its coefficient, provided the comparison function is strictly positive there. -/
-private theorem absorb_finite_exceptions {ι : Type*} (s : Finset ι)
-    (f g : ι → ℝ) (C : ℝ) (hC : 0 ≤ C) (hf : ∀ i, 0 ≤ f i)
-    (hg : ∀ i, 0 < g i) (h : ∀ i ∉ s, f i ≤ C * g i) :
-    ∃ D : ℝ, 0 ≤ D ∧ ∀ i, f i ≤ D * g i := by
-  classical
-  let E := ∑ j ∈ s, f j / g j
-  have hE : 0 ≤ E := Finset.sum_nonneg fun j _ => div_nonneg (hf j) (hg j).le
-  refine ⟨C + E, add_nonneg hC hE, fun i => ?_⟩
-  by_cases hi : i ∈ s
-  · have hb : f i / g i ≤ E :=
-      Finset.single_le_sum (f := fun j => f j / g j) (fun j _ => div_nonneg (hf j) (hg j).le) hi
-    exact (div_le_iff₀ (hg i)).mp (le_trans hb (by linarith))
-  · exact (h i hi).trans (mul_le_mul_of_nonneg_right (by linarith) (hg i).le)
-
-variable (K A : Type) [Field K] [NumberField K] [CommRing A]
-variable [Algebra (RingOfIntegers K) A] [Algebra.FiniteType ℤ A]
-
-/-- Restriction embeds the points of each coefficient fiber into the ordinary
-finite-field points of the entire arithmetic algebra. Thus a point bound from
-integer-open normalization works uniformly at every coefficient prime. -/
-theorem coefficient_points_le_ambient (p : HeightOneSpectrum (RingOfIntegers K))
-    (F : Type) [Field F] [Algebra (RingOfIntegers K ⧸ p.asIdeal) F] [Finite F] :
-    Nat.card (coefficientQuotientRing K A p →ₐ[RingOfIntegers K ⧸ p.asIdeal] F) ≤
-      Nat.card (A →+* F) := by
-  let I := p.asIdeal.map (algebraMap (RingOfIntegers K) A)
-  let restrict (f : coefficientQuotientRing K A p →ₐ[RingOfIntegers K ⧸ p.asIdeal] F) :
-      A →+* F := f.toRingHom.comp (Ideal.Quotient.mk I)
-  letI : Finite (A →+* F) := Decomposition.finite_homs_to_finite A F
-  apply Nat.card_le_card_of_injective restrict
-  intro f g h
-  have heq : f.toRingHom = g.toRingHom :=
-    (RingHom.cancel_right (f := Ideal.Quotient.mk I) Ideal.Quotient.mk_surjective).mp h
-  exact AlgHom.ext fun x => DFunLike.congr_fun heq x
-
-/-- The exceptional coefficient fibers may be nonempty. Each needs only its own
-polynomial upper bound over finite extensions of its residue field. -/
-theorem actual_mass_order_one_finite_exceptions (d M : ℕ) (C : ℝ) (hC : 0 ≤ C)
-    (bad : Finset (HeightOneSpectrum (RingOfIntegers K)))
-    (B : HeightOneSpectrum (RingOfIntegers K) → ℕ)
-    (outsideBound : ∀ p ∉ bad, B p ≤ M)
-    (pointBound : ∀ p : HeightOneSpectrum (RingOfIntegers K),
-      ∀ (F : Type) [Field F] [Algebra (RingOfIntegers K ⧸ p.asIdeal) F] [Finite F],
-        Nat.card (coefficientQuotientRing K A p →ₐ[RingOfIntegers K ⧸ p.asIdeal] F) ≤
-          B p * Nat.card F ^ d)
-    (firstDegreeError : ∀ p : HeightOneSpectrum (RingOfIntegers K), p ∉ bad →
-      |(Nat.card (coefficientQuotientRing K A p →ₐ[RingOfIntegers K ⧸ p.asIdeal]
-        (RingOfIntegers K ⧸ p.asIdeal)) : ℝ) /
-          (Ideal.absNorm p.asIdeal : ℝ) ^ d - 1| ≤
-        C * (Ideal.absNorm p.asIdeal : ℝ) ^ (-(1 / 2 : ℝ))) :
-    Tendsto (fun t : ℝ => (∑' m : MaximalSpectrum A, pointWeight A d t m) /
-      Real.log (1 / t)) (𝓝[>] 0) (𝓝 (1 : ℝ)) := by
-  classical
-  obtain ⟨D, hD, herr⟩ := absorb_finite_exceptions bad _ _ C hC
-    (fun _ => abs_nonneg _) (fun p => Real.rpow_pos_of_pos
-      (show 0 < (Ideal.absNorm p.asIdeal : ℝ) by
-        exact_mod_cast Nat.pos_of_ne_zero (fun hz => p.ne_bot (Ideal.absNorm_eq_zero_iff.mp hz))) _) firstDegreeError
-  apply actual_mass_order_one K A d (M + bad.sup B) D hD ∅
-  · simp
-  · intro p _ F _ _ _
-    apply (pointBound p F).trans
-    apply Nat.mul_le_mul_right
-    by_cases hp : p ∈ bad
-    · exact (Finset.le_sup hp).trans (Nat.le_add_left _ _)
-    · exact (outsideBound p hp).trans (Nat.le_add_right _ _)
-  · exact fun p _ => herr p
-
-/-- A relative-dimension-`d` point-growth bound makes the entire arithmetic
-closed-point mass negligible at exponent `d + 2 + t`. This controls closed
-boundaries of codimension at least one in the leading term. -/
-theorem lower_dimensional_mass_order_zero (d M : ℕ)
-    (pointBound : ∀ p : HeightOneSpectrum (RingOfIntegers K),
-      ∀ (F : Type) [Field F] [Algebra (RingOfIntegers K ⧸ p.asIdeal) F] [Finite F],
-        Nat.card (coefficientQuotientRing K A p →ₐ[RingOfIntegers K ⧸ p.asIdeal] F) ≤
-          M * Nat.card F ^ d) :
-    (∀ t > 0, Summable (pointWeight A d (1 + t))) ∧
-    Tendsto (fun t : ℝ => (∑' m : MaximalSpectrum A, pointWeight A d (1 + t) m) /
-      Real.log (1 / t)) (𝓝[>] 0) (𝓝 (0 : ℝ)) := by
-  let b (p : HeightOneSpectrum (RingOfIntegers K)) :=
-    2 * (M : ℝ) * (Ideal.absNorm p.asIdeal : ℝ) ^ (-2 : ℝ)
-  have hb : Summable b := (primeSquareMajorant_summable K).mul_left (2 * (M : ℝ))
-  have hf (t : ℝ) (ht : 0 < t) (p : HeightOneSpectrum (RingOfIntegers K)) :
-      Summable (fun m => pointWeight (coefficientQuotientRing K A p) d (1 + t) m) ∧
-      0 ≤ primeFiberMass K A d (1 + t) p ∧ primeFiberMass K A d (1 + t) p ≤ b p := by
-    letI : p.asIdeal.IsMaximal := p.isMaximal
-    letI := Ideal.Quotient.field p.asIdeal
-    letI : Finite (RingOfIntegers K ⧸ p.asIdeal) := inferInstance
-    letI : Algebra.FiniteType (RingOfIntegers K ⧸ p.asIdeal)
-        (coefficientQuotientRing K A p) := coefficientQuotientRing_finiteType K A p
-    simpa only [pointWeight, primeFiberMass, b, Ideal.absNorm_apply, Submodule.cardQuot_apply] using
-      LowerDimensionalMass.actual_fiber_mass_bound (RingOfIntegers K ⧸ p.asIdeal)
-        (coefficientQuotientRing K A p) d M t ht (pointBound p)
-  have hg (t : ℝ) (ht : 0 < t) := sum_by_coefficient_primes K A d (1 + t)
-    (fun p => (hf t ht p).1)
-    (Summable.of_nonneg_of_le (fun p => (hf t ht p).2.1) (fun p => (hf t ht p).2.2) hb)
-  refine ⟨fun t ht => (hg t ht).1, ?_⟩
-  have hz := MassEstimates.tendsto_normalized_tsum_of_summable_error
-    (fun t p => primeFiberMass K A d (1 + t) p) (fun _ _ => 0) b 0 hb
-    (fun _ _ => summable_zero) (fun t ht p => by
-      simpa only [sub_zero, abs_of_nonneg (hf t ht p).2.1] using (hf t ht p).2.2)
-    (by simpa only [tsum_zero, zero_div] using
-      (tendsto_const_nhds : Tendsto (fun _ : ℝ => (0 : ℝ)) (𝓝[>] 0) (𝓝 0)))
-  apply hz.congr'
-  filter_upwards [self_mem_nhdsWithin] with t ht
-  rw [(hg t ht).2]
-
-end ProfiniteDomain.ArithmeticGlobalMass
-
-
-
-
-
-namespace ProfiniteDomain.ArithmeticGlobalMass
-
-open NumberField Filter Topology
-
-/-- Every characteristic-zero integral affine scheme of finite type over the
-integers has a nonempty principal integer open whose logarithmically normalized
-closed-point mass is zero one exponent above its absolute dimension. -/
-theorem exists_integer_open_negligible_mass (A : Type) [CommRing A] [IsDomain A]
-    [CharZero A] [Algebra.FiniteType ℤ A] :
-    ∃ z : ℤ, z ≠ 0 ∧ ∃ d : ℕ,
-      ringKrullDim (Localization.Away (z : A)) = (d + 1 : ℕ) ∧
-      (∀ t > 0, Summable (pointWeight (Localization.Away (z : A)) d (1 + t))) ∧
-      Tendsto (fun t : ℝ => (∑' m : MaximalSpectrum (Localization.Away (z : A)),
-        pointWeight (Localization.Away (z : A)) d (1 + t) m) / Real.log (1 / t))
-        (𝓝[>] 0) (𝓝 (0 : ℝ)) := by
-  obtain ⟨z, hz, d, M, hdim, hbound⟩ := PointBounds.intrinsic_integer_open_point_bound A
-  let T := Localization.Away (z : A)
-  let alg : Algebra ℤ T := inferInstance
-  have fg : @Algebra.FiniteType ℤ T _ _ alg :=
-    Algebra.FiniteType.trans (S := A) inferInstance inferInstance
-  have forAlg (u : Algebra ℤ T) : @Algebra.FiniteType ℤ T _ _ u := by
-    exact (Subsingleton.elim alg u) ▸ fg
-  letI : Algebra (RingOfIntegers ℚ) T :=
-    ((algebraMap ℤ T).comp Rat.ringOfIntegersEquiv.toRingHom).toAlgebra
-  refine ⟨z, hz, d, hdim, @lower_dimensional_mass_order_zero ℚ T _ _ _ _ (forAlg _) d M ?_⟩
-  intro p F _ _ _
-  exact (@coefficient_points_le_ambient ℚ T _ _ _ _ (forAlg _) p F _ _ _).trans (hbound F).2
-
-end ProfiniteDomain.ArithmeticGlobalMass
-
-
-
 
 namespace ProfiniteDomain.NumberFieldClosedPointMass
 
@@ -4437,9 +2667,6 @@ theorem maximal_mass_remove_finite (K : Type) [Field K] [NumberField K]
 
 end ProfiniteDomain.NumberFieldClosedPointMass
 
-
-
-
 namespace ProfiniteDomain.NumberFieldClosedPointMass
 
 open NumberField Filter Topology
@@ -4495,18 +2722,9 @@ theorem principal_open_mass_order_one (K : Type) [Field K] [NumberField K]
 
 end ProfiniteDomain.NumberFieldClosedPointMass
 
-
-
-
 namespace ProfiniteDomain.FiniteProductMass
 
 open Filter Topology
-
-noncomputable def weight (A : Type) [CommRing A] (t : ℝ) (m : MaximalSpectrum A) : ℝ :=
-  (Nat.card (A ⧸ m.asIdeal) : ℝ) ^ (-(t + 1))
-
-noncomputable def mass (A : Type) [CommRing A] (t : ℝ) : ℝ :=
-  (∑' m : MaximalSpectrum A, weight A t m) / Real.log (1 / t)
 
 noncomputable def closedEquiv {A B : Type} [CommRing A] [CommRing B] (e : A ≃+* B) :
     MaximalSpectrum A ≃ MaximalSpectrum B where
@@ -4519,176 +2737,17 @@ noncomputable def closedEquiv {A B : Type} [CommRing A] [CommRing B] (e : A ≃+
     simp only [Ideal.map_symm]
     exact Ideal.map_comap_of_surjective e e.surjective _)
 
-theorem mass_eq_of_equiv {A B : Type} [CommRing A] [CommRing B] (e : A ≃+* B) :
-    mass A = mass B := by
-  funext t
-  unfold mass
-  congr 1
-  calc
-    _ = ∑' m : MaximalSpectrum A, weight B t (closedEquiv e m) := by
-      apply tsum_congr
-      intro m
-      unfold weight
-      rw [Nat.card_congr (Ideal.quotientEquiv m.asIdeal (closedEquiv e m).asIdeal e rfl).toEquiv]
-    _ = _ := (closedEquiv e).tsum_eq (weight B t)
-
 variable {ι : Type} [Fintype ι] (A : ι → Type) [∀ i, CommRing (A i)]
 
 private noncomputable def toProduct : (Σ i, MaximalSpectrum (A i)) → MaximalSpectrum (∀ i, A i)
   | ⟨i, m⟩ => ⟨m.asIdeal.comap (Pi.evalRingHom A i),
       Ideal.comap_isMaximal_of_surjective _ (Function.surjective_eval i)⟩
 
-noncomputable def productClosedEquiv : (Σ i, MaximalSpectrum (A i)) ≃ MaximalSpectrum (∀ i, A i) :=
-  Equiv.ofBijective (toProduct A) <| by
-    constructor
-    · rintro ⟨i, p⟩ ⟨j, q⟩ h
-      have hspec : PrimeSpectrum.sigmaToPi A ⟨i, ⟨p.asIdeal, p.isMaximal.isPrime⟩⟩ =
-          PrimeSpectrum.sigmaToPi A ⟨j, ⟨q.asIdeal, q.isMaximal.isPrime⟩⟩ :=
-        PrimeSpectrum.ext (congrArg MaximalSpectrum.asIdeal h)
-      have he := PrimeSpectrum.sigmaToPi_injective A hspec
-      have hij := congrArg Sigma.fst he
-      change i = j at hij
-      subst j
-      have heq : (⟨p.asIdeal, p.isMaximal.isPrime⟩ : PrimeSpectrum (A i)) =
-          ⟨q.asIdeal, q.isMaximal.isPrime⟩ := eq_of_heq (Sigma.mk.inj he).2
-      obtain rfl : p = q := MaximalSpectrum.ext (congrArg PrimeSpectrum.asIdeal heq)
-      rfl
-    · intro M
-      obtain ⟨i, q, h⟩ := PrimeSpectrum.exists_comap_evalRingHom_eq
-        (⟨M.asIdeal, M.isMaximal.isPrime⟩ : PrimeSpectrum (∀ i, A i))
-      let π := Pi.evalRingHom A i
-      have hs : Function.Surjective π := Function.surjective_eval i
-      have hc : q.asIdeal.comap π = M.asIdeal := congrArg PrimeSpectrum.asIdeal h
-      letI : (q.asIdeal.comap π).IsMaximal := hc.symm ▸ M.isMaximal
-      have hqm : q.asIdeal.IsMaximal := by
-        have hmap : ((q.asIdeal.comap π).map π).IsMaximal :=
-          Ideal.IsMaximal.map_of_surjective_of_ker_le hs (Ideal.ker_le_comap π)
-        rwa [Ideal.map_comap_of_surjective π hs] at hmap
-      exact ⟨⟨i, ⟨q.asIdeal, hqm⟩⟩, MaximalSpectrum.ext hc⟩
-
-private theorem product_weight (i : ι) (m : MaximalSpectrum (A i)) (t : ℝ) :
-    weight (∀ i, A i) t (productClosedEquiv A ⟨i, m⟩) = weight (A i) t m := by
-  let f := Pi.evalRingHom A i
-  let e : ((∀ i, A i) ⧸ m.asIdeal.comap f) ≃+* (A i ⧸ m.asIdeal) :=
-    RingEquiv.ofBijective (Ideal.quotientMap m.asIdeal f le_rfl)
-      ⟨Ideal.quotientMap_injective, Ideal.quotientMap_surjective (Function.surjective_eval i)⟩
-  unfold weight
-  change (Nat.card ((∀ i, A i) ⧸ m.asIdeal.comap f) : ℝ) ^ _ = _
-  rw [Nat.card_congr e.toEquiv]
-
-theorem mass_product (t : ℝ) (h : ∀ i, Summable (weight (A i) t)) :
-    mass (∀ i, A i) t = ∑ i, mass (A i) t := by
-  let f (s : Σ i, MaximalSpectrum (A i)) := weight (A s.1) t s.2
-  have hf : Summable f := (summable_sigma_of_nonneg
-    (show ∀ s, 0 ≤ f s from fun s => Real.rpow_nonneg (Nat.cast_nonneg _) _)).2
-    ⟨h, Summable.of_finite⟩
-  unfold mass
-  rw [← Finset.sum_div]
-  congr 1
-  calc
-    _ = ∑' s : Σ i, MaximalSpectrum (A i), weight (∀ i, A i) t (productClosedEquiv A s) :=
-      ((productClosedEquiv A).tsum_eq _).symm
-    _ = ∑' s, f s := tsum_congr fun ⟨i, m⟩ => product_weight A i m t
-    _ = _ := by simpa only [tsum_fintype] using hf.tsum_sigma' h
-
-theorem product_mass_order (c : ι → ℝ)
-    (hSummable : ∀ t > 0, ∀ i, Summable (weight (A i) t))
-    (hLimit : ∀ i, Tendsto (mass (A i)) (𝓝[>] (0 : ℝ)) (𝓝 (c i))) :
-    Tendsto (mass (∀ i, A i)) (𝓝[>] (0 : ℝ)) (𝓝 (∑ i, c i)) := by
-  have h := tendsto_finsetSum (s := Finset.univ) fun i _ => hLimit i
-  apply h.congr'
-  filter_upwards [self_mem_nhdsWithin] with t ht
-  exact (mass_product A t (hSummable t ht)).symm
-
 open NumberField ProfiniteDomain.NumberFieldClosedPointMass
-
-/-- Absolute convergence on a principal open of a number ring follows by
-restriction of the convergent series over all of its maximal ideals. -/
-theorem summable_number_ring_open (K : Type) [Field K] [NumberField K]
-    (a : RingOfIntegers K) (t : ℝ) (ht : 0 < t) :
-    Summable (weight (Localization.Away a) t) := by
-  let e := Decomposition.closedPointsLocalizedEquiv (RingOfIntegers K) a
-  let g := fun m : {m : MaximalSpectrum (RingOfIntegers K) // a ∉ m.asIdeal} =>
-    residueWeight K t m.1
-  have hg : Summable g := (residueWeight_summable K t ht).subtype _
-  have hs : Summable (g ∘ e) := e.summable_iff.mpr hg
-  apply hs.congr
-  intro m
-  change (Nat.card (RingOfIntegers K ⧸ (e m).1.asIdeal) : ℝ) ^ _ = _
-  rw [Nat.card_congr (Decomposition.localizedResidueEquiv (RingOfIntegers K) a m).toEquiv]
-  rfl
-
-/-- In arithmetic dimension one the mass of a finite product of number-ring
-opens determines its number of factors. -/
-theorem number_ring_factors_eq_one (K : Type) [Field K] [NumberField K]
-    (a : RingOfIntegers K) (ha : a ≠ 0)
-    (F : ι → Type) [∀ i, Field (F i)] [∀ i, NumberField (F i)]
-    (b : ∀ i, RingOfIntegers (F i)) (hb : ∀ i, b i ≠ 0)
-    {R S : Type} [CommRing R] [CommRing S]
-    (eR : R ≃+* Localization.Away a) (eS : S ≃+* (∀ i, Localization.Away (b i)))
-    (hmatch : mass R = mass S) : Fintype.card ι = 1 := by
-  let X := fun i => Localization.Away (b i)
-  have hp : Tendsto (mass (∀ i, X i)) (𝓝[>] (0 : ℝ)) (𝓝 (Fintype.card ι : ℝ)) := by
-    simpa using product_mass_order X (fun _ => (1 : ℝ))
-      (fun t ht i => summable_number_ring_open (F i) (b i) t ht)
-      (fun i => principal_open_mass_order_one (F i) (b i) (hb i))
-  have h1 : Tendsto (mass (Localization.Away a)) (𝓝[>] (0 : ℝ)) (𝓝 (1 : ℝ)) :=
-    principal_open_mass_order_one K a ha
-  rw [← mass_eq_of_equiv eR, hmatch, mass_eq_of_equiv eS] at h1
-  exact_mod_cast tendsto_nhds_unique hp h1
 
 open OMA.S_mo_361229 ProfiniteDomain.Decomposition
 
-/-- The profinite-completion matching preserves the mass on the actual rings
-obtained by inverting the same rational integer, at every real parameter. -/
-theorem mass_integer_open_eq {R S : Type} [CommRing R] [CommRing S]
-    [Algebra.FiniteType ℤ R] [Algebra.FiniteType ℤ S] (e : profCompl R ≃+* profCompl S)
-    (z : ℤ) : mass (Localization.Away (z : R)) = mass (Localization.Away (z : S)) := by
-  obtain ⟨σ, hσ⟩ := exists_matching_away e z
-  let a := closedPointsLocalizedEquiv R (z : R)
-  let b := closedPointsLocalizedEquiv S (z : S)
-  let τ := (a.trans σ).trans b.symm
-  funext t
-  unfold mass
-  congr 1
-  calc
-    _ = ∑' r : MaximalSpectrum (Localization.Away (z : R)),
-          weight (Localization.Away (z : S)) t (τ r) := by
-      apply tsum_congr
-      intro r
-      obtain ⟨g⟩ := (hσ (a r)).2
-      have hsrc := Nat.card_congr (localizedResidueEquiv R (z : R) r).toEquiv
-      have htgt := Nat.card_congr (localizedResidueEquiv S (z : S) (τ r)).toEquiv
-      have hm : Nat.card (R ⧸ (a r).1.1) = Nat.card (S ⧸ (b (τ r)).1.1) := by
-        rw [show b (τ r) = σ (a r) from b.apply_symm_apply _]
-        exact Nat.card_congr g.toEquiv
-      unfold weight
-      rw [hsrc.symm.trans (hm.trans htgt)]
-    _ = _ := τ.tsum_eq (weight (Localization.Away (z : S)) t)
-
-/-- Domain transfer for rings admitting finite number-ring models on a common
-integer open. The normalized mass forces one target factor, and injectivity of
-localization descends domainhood to the original target. -/
-theorem domain_transfer_of_number_ring_models {R S : Type} [CommRing R] [CommRing S]
-    [Algebra.FiniteType ℤ R] [Algebra.FiniteType ℤ S] [IsDomain R]
-    (e : profCompl R ≃+* profCompl S) (z : ℤ) (hz : (z : R) ≠ 0)
-    (K : Type) [Field K] [NumberField K] (a : RingOfIntegers K) (ha : a ≠ 0)
-    (F : ι → Type) [∀ i, Field (F i)] [∀ i, NumberField (F i)]
-    (b : ∀ i, RingOfIntegers (F i)) (hb : ∀ i, b i ≠ 0)
-    (eR : Localization.Away (z : R) ≃+* Localization.Away a)
-    (eS : Localization.Away (z : S) ≃+* (∀ i, Localization.Away (b i))) : IsDomain S := by
-  have hcnt := number_ring_factors_eq_one K a ha F b hb eR eS (mass_integer_open_eq e z)
-  obtain ⟨i, hi⟩ := Fintype.card_eq_one_iff.mp hcnt
-  letI : Unique ι := ⟨⟨i⟩, hi⟩
-  let : IsDomain (Localization.Away (b default)) :=
-    IsLocalization.isDomain_of_le_nonZeroDivisors _ (powers_le_nonZeroDivisors_of_noZeroDivisors (hb default))
-  exact domain_of_target_integer_open e z hz
-    ((eS.trans (RingEquiv.piUnique (fun j => Localization.Away (b j)))).isDomain_iff.mpr inferInstance)
-
 end ProfiniteDomain.FiniteProductMass
-
-
-
 
 namespace ProfiniteDomain.RealPointMass
 
@@ -4701,28 +2760,6 @@ noncomputable def normalizedMass (A : Type) [CommRing A] (d : ℕ) (t : ℝ) : �
 
 variable {R S : Type} [CommRing R] [CommRing S]
   [Algebra.FiniteType ℤ R] [Algebra.FiniteType ℤ S]
-
-/-- Closed-point matching preserves the normalized point sum identically, even before
-a convergence or asymptotic estimate is established. -/
-theorem normalizedMass_eq (e : profCompl R ≃+* profCompl S) (d : ℕ) :
-    normalizedMass R d = normalizedMass S d := by
-  classical
-  obtain ⟨σ, hσ⟩ := exists_closedPointMatching e
-  funext t
-  unfold normalizedMass
-  congr 1
-  calc
-    _ = ∑' m : MaximalSpectrum R, (Nat.card (S ⧸ (σ m).1) : ℝ) ^ (-((d : ℝ) + t)) := by
-      apply tsum_congr
-      intro m
-      obtain ⟨g⟩ := (hσ m).2
-      rw [Nat.card_congr g.toEquiv]
-    _ = _ := σ.tsum_eq (fun m : MaximalSpectrum S =>
-      (Nat.card (S ⧸ m.1) : ℝ) ^ (-((d : ℝ) + t)))
-
-/-- Number of ordinary minimal components of the specified dimension. -/
-noncomputable def componentCount (A : Type) [CommRing A] (d : ℕ) : ℕ :=
-  Nat.card {P : minimalPrimes A // ringKrullDim (A ⧸ P.1) = d}
 
 /-- A single minimal prime in a reduced ring is zero and is prime. -/
 theorem isDomain_iff_reduced_one_component (A : Type) [CommRing A] :
@@ -4746,41 +2783,7 @@ theorem isDomain_iff_reduced_one_component (A : Type) [CommRing A] :
     have hp : (⊥ : Ideal A).IsPrime := hi ▸ P.2.1.1
     exact (RingEquiv.quotientBot A).isDomain_iff.mp ((Ideal.Quotient.isDomain_iff_prime _).mpr hp)
 
-/-- With every component in dimension d, counting just those components counts all of them. -/
-theorem componentCount_of_equidimensional (A : Type) [CommRing A] (d : ℕ)
-    (h : ∀ P : minimalPrimes A, ringKrullDim (A ⧸ P.1) = d) :
-    componentCount A d = Nat.card (minimalPrimes A) := by
-  apply Nat.card_congr
-  exact { toFun := Subtype.val, invFun := fun P => ⟨P, h P⟩,
-          left_inv := fun _ => rfl, right_inv := fun _ => rfl }
-
-/-- Once Serre's real-axis component estimates have been established on both sides,
-an abstract completion isomorphism suffices to compare the component counts. -/
-theorem componentCount_eq_of_limits (e : profCompl R ≃+* profCompl S) (d : ℕ)
-    (r : Tendsto (normalizedMass R d) (𝓝[>] (0 : ℝ)) (𝓝 (componentCount R d : ℝ)))
-    (s : Tendsto (normalizedMass S d) (𝓝[>] (0 : ℝ)) (𝓝 (componentCount S d : ℝ))) :
-    componentCount R d = componentCount S d := by
-  rw [normalizedMass_eq e d] at r
-  exact_mod_cast tendsto_nhds_unique r s
-
-/-- The registered conclusion from precisely the reducedness, dimension and real-axis
-estimates. This theorem does not discharge or assume as axioms these hypotheses. -/
-theorem domain_transfer_of_mass_estimates (e : profCompl R ≃+* profCompl S)
-    (sourceDomain : IsDomain R) (targetReduced : IsReduced S) (d : ℕ)
-    (rd : ∀ P : minimalPrimes R, ringKrullDim (R ⧸ P.1) = d)
-    (sd : ∀ P : minimalPrimes S, ringKrullDim (S ⧸ P.1) = d)
-    (r : Tendsto (normalizedMass R d) (𝓝[>] (0 : ℝ)) (𝓝 (componentCount R d : ℝ)))
-    (s : Tendsto (normalizedMass S d) (𝓝[>] (0 : ℝ)) (𝓝 (componentCount S d : ℝ))) :
-    IsDomain S := by
-  have h := componentCount_eq_of_limits e d r s
-  rw [componentCount_of_equidimensional R d rd, componentCount_of_equidimensional S d sd] at h
-  exact (isDomain_iff_reduced_one_component S).2
-    ⟨targetReduced, h.symm.trans ((isDomain_iff_reduced_one_component R).1 sourceDomain).2⟩
-
 end ProfiniteDomain.RealPointMass
-
-
-
 
 namespace ProfiniteDomain.TwoComponentMass
 
@@ -4886,50 +2889,7 @@ theorem eventually_summable_of_positive_mass (A : Type) [CommRing A] (d : ℕ)
   change 0 < tsum (pointWeight A d t) / _ at ht
   simp [tsum_eq_zero_of_not_summable hn] at ht
 
-/-- Each disjoint piece contributes one to the lower leading coefficient. -/
-theorem two_component_mass_lower (A : Type) [CommRing A] [Algebra.FiniteType ℤ A]
-    (P Q : Ideal A) (a : A) (ha : a ∈ P) (d : ℕ)
-    (hs : ∀ᶠ t in 𝓝[>] (0 : ℝ), Summable (pointWeight A d t))
-    (hp : Tendsto (normalizedMass (A ⧸ P) d) (𝓝[>] 0) (𝓝 1))
-    (hq : Tendsto (normalizedMass (Localization.Away (Ideal.Quotient.mk Q a)) d) (𝓝[>] 0) (𝓝 1)) :
-    ∀ ε : ℝ, 0 < ε → ∀ᶠ t in 𝓝[>] (0 : ℝ), 2 - ε < normalizedMass A d t := by
-  intro ε hε
-  have hlt := (hp.add hq).eventually (eventually_gt_nhds (show 2 - ε < (1 : ℝ) + 1 by linarith))
-  filter_upwards [hlt, hs, self_mem_nhdsWithin, (eventually_lt_nhds (show (0 : ℝ) < 1 by norm_num)).filter_mono nhdsWithin_le_nhds] with t hlt hst h0 h1
-  have hlog : 0 ≤ Real.log (1 / t) := Real.log_nonneg ((one_le_div (show 0 < t from h0)).mpr h1.le)
-  apply hlt.trans_le
-  change tsum (pointWeight _ d t) / _ + tsum (pointWeight _ d t) / _ ≤ tsum (pointWeight _ d t) / _
-  rw [← add_div]
-  exact div_le_div_of_nonneg_right (two_component_sum_le A P Q a ha d t hst) hlog
-
-/-- For reduced rings, order one on the ambient and on the two domain pieces
-forces the unique minimal prime to be zero. -/
-theorem isDomain_of_component_mass (A : Type) [CommRing A] [Nontrivial A]
-    [Algebra.FiniteType ℤ A] [IsReduced A] (d : ℕ)
-    (hA : Tendsto (normalizedMass A d) (𝓝[>] 0) (𝓝 1))
-    (hclosed : ∀ P : minimalPrimes A, Tendsto (normalizedMass (A ⧸ P.1) d) (𝓝[>] 0) (𝓝 1))
-    (hopen : ∀ (Q : minimalPrimes A) (a : A), a ∉ Q.1 →
-      Tendsto (normalizedMass (Localization.Away (Ideal.Quotient.mk Q.1 a)) d) (𝓝[>] 0) (𝓝 1)) :
-    IsDomain A := by
-  classical
-  obtain ⟨Q⟩ := Ideal.nonempty_minimalPrimes (show (⊥ : Ideal A) ≠ ⊤ from bot_ne_top)
-  apply (isDomain_iff_reduced_one_component A).2
-  refine ⟨inferInstance, Nat.card_eq_one_iff_exists.mpr ⟨Q, fun P => ?_⟩⟩
-  by_contra hPQ
-  have hn : ¬ P.1 ≤ Q.1 := fun hle => hPQ (Subtype.ext
-    (le_antisymm hle (Q.property.2 ⟨P.property.1.1, bot_le⟩ hle)))
-  obtain ⟨a, haP, haQ⟩ : ∃ a : A, a ∈ P.1 ∧ a ∉ Q.1 := by
-    by_contra! h
-    exact hn fun a ha => h a ha
-  have hlow := two_component_mass_lower A P.1 Q.1 a haP d
-    (eventually_summable_of_positive_mass A d zero_lt_one hA) (hclosed P) (hopen Q a haQ)
-    (1 / 4) (by norm_num)
-  have hup := hA.eventually (eventually_lt_nhds (show (1 : ℝ) < 3 / 2 by norm_num))
-  obtain ⟨t, ht, ht'⟩ := (hlow.and hup).exists
-  linarith
-
 end ProfiniteDomain.TwoComponentMass
-
 
 namespace ProfiniteDomainResearch
 
@@ -4977,7 +2937,6 @@ theorem toCompletion_injective_of_finiteType (R : Type) [CommRing R] [Algebra.Fi
     Function.Injective (toCompletion R) := by
   let : IsNoetherianRing R := Algebra.FiniteType.isNoetherianRing ℤ R
   exact toCompletion_injective_of_finite_residues R (ProfiniteDomain.Arithmetic.finite_closed_residue R)
-
 
 end ProfiniteDomainResearch
 
@@ -5775,9 +3734,6 @@ theorem reduced_of_exact_completion_equiv {R S : Type} [CommRing R] [CommRing S]
 
 end ProfiniteDomain.Reducedness
 
-
-
-
 namespace ProfiniteDomain.TwoComponentMass
 
 open OMA.S_mo_361229 ProfiniteDomain.Decomposition ProfiniteDomain.Components
@@ -5800,105 +3756,6 @@ theorem quotient_int_finiteType (A : Type) [CommRing A] [Algebra.FiniteType ℤ 
     Algebra.FiniteType.of_surjective (Ideal.Quotient.mk I).toIntAlgHom Ideal.Quotient.mk_surjective
   exact (Subsingleton.elim v u) ▸ h
 
-/-- A principal open meeting a minimal component has the full ambient
-closed-point dimension when those dimensions are uniform. A private closed
-point can be selected inside the prescribed open. -/
-theorem component_open_dimension (A : Type) [CommRing A] [Algebra.FiniteType ℤ A]
-    (D : WithBot ℕ∞) (hD : ∀ m : MaximalSpectrum A, ringKrullDim (Stalk m) = D)
-    (Q : minimalPrimes A) (hQ : ringKrullDim (A ⧸ Q.1) = D) (a : A) (ha : a ∉ Q.1) :
-    ringKrullDim (Localization.Away (Ideal.Quotient.mk Q.1 a)) = D := by
-  let B := A ⧸ Q.1
-  let b := Ideal.Quotient.mk Q.1 a
-  let C := Localization.Away b
-  letI ftB : Algebra.FiniteType ℤ B := quotient_int_finiteType A Q.1 _
-  letI : @Algebra.FiniteType ℤ B _ _ (Ring.toIntAlgebra B) := canonical_int_finiteType B _ ftB
-  letI : IsNoetherianRing A := Algebra.FiniteType.isNoetherianRing ℤ A
-  letI : IsJacobsonRing ℤ := Arithmetic.int_isJacobsonRing
-  letI : IsJacobsonRing A := isJacobsonRing_of_finiteType (A := ℤ) (B := A)
-  let u := closedPointsLocalizedEquiv B b
-  have hglobal {T : Type} [CommRing T] (m : MaximalSpectrum T) :
-      ringKrullDim (Stalk m) ≤ ringKrullDim T :=
-    (IsLocalization.AtPrime.ringKrullDim_eq_height m.asIdeal (Stalk m)).le.trans
-      (Ideal.height_le_ringKrullDim_of_ne_top m.isMaximal.ne_top)
-  apply le_antisymm
-  · apply (ringKrullDim_le_iff_isMaximal_height_le _).mpr
-    intro m hm
-    let v : MaximalSpectrum C := ⟨m, hm⟩
-    letI : m.IsPrime := hm.isPrime
-    exact (IsLocalization.AtPrime.ringKrullDim_eq_height m (Stalk v)).symm.le.trans
-      ((localizedClosedDimension B b v).le.trans ((hglobal (u v).1).trans hQ.le))
-  · obtain ⟨s, hQs, has, heq⟩ := exists_closedPoint_with_component_dimension Q a ha
-    let q := (quotientClosedPointsEquiv A Q.1).symm ⟨s, hQs⟩
-    have hbq : b ∉ q.asIdeal := by
-      intro h
-      have h' : a ∈ (s.asIdeal.map (Ideal.Quotient.mk Q.1)).comap (Ideal.Quotient.mk Q.1) := h
-      exact has (Ideal.comap_map_mk hQs ▸ h')
-    let v := u.symm ⟨q, hbq⟩
-    have huv : (u v).1 = q := congrArg Subtype.val (u.apply_symm_apply ⟨q, hbq⟩)
-    calc
-      D = ringKrullDim (Stalk s) := (hD s).symm
-      _ = ringKrullDim (Stalk q) := heq
-      _ = ringKrullDim (Stalk (u v).1) := congrArg (fun m : MaximalSpectrum B => ringKrullDim (Stalk m)) huv.symm
-      _ = ringKrullDim (Stalk v) := (localizedClosedDimension B b v).symm
-      _ ≤ ringKrullDim C := hglobal v
-
-/-- The characteristic-zero case of the registered transfer follows from
-the unit closed-point leading coefficient for finite-type arithmetic
-domains at their intrinsic Krull dimension. No asymptotic for a reducible
-ring is needed as input. -/
-theorem charZero_domain_transfer_of_domain_mass
-    (massOne : ∀ (A : Type) [CommRing A] [IsDomain A] [CharZero A] [Algebra.FiniteType ℤ A]
-      (d : ℕ), ringKrullDim A = (d + 1 : ℕ) →
-        Tendsto (normalizedMass A (d + 1)) (𝓝[>] (0 : ℝ)) (𝓝 1))
-    {R S : Type} [CommRing R] [CommRing S] [IsDomain R] [CharZero R]
-    [Algebra.FiniteType ℤ R] [Algebra.FiniteType ℤ S] (e : profCompl R ≃+* profCompl S) :
-    IsDomain S := by
-  obtain ⟨z, hz, d, _, hdim, hlocal, hcomp, _⟩ := exists_arithmetic_open_data e
-  let T := Localization.Away (z : R)
-  let A := Localization.Away (z : S)
-  have hzR : (z : R) ≠ 0 := Int.cast_ne_zero.mpr hz
-  have hpow := powers_le_nonZeroDivisors_of_noZeroDivisors hzR
-  letI : IsDomain T := IsLocalization.isDomain_of_le_nonZeroDivisors T hpow
-  letI : CharZero T := (RingHom.charZero_iff (ϕ := algebraMap R T)
-    (IsLocalization.injective T hpow)).mp inferInstance
-  letI ftT : Algebra.FiniteType ℤ T := Algebra.FiniteType.trans (S := R) inferInstance inferInstance
-  letI : @Algebra.FiniteType ℤ T _ _ (Ring.toIntAlgebra T) := canonical_int_finiteType T _ ftT
-  letI ftA : Algebra.FiniteType ℤ A := Algebra.FiniteType.trans (S := S) inferInstance inferInstance
-  letI : @Algebra.FiniteType ℤ A _ _ (Ring.toIntAlgebra A) := canonical_int_finiteType A _ ftA
-  letI : IsReduced S := Reducedness.reduced_of_exact_completion_equiv e
-  obtain ⟨σ, hσ⟩ := exists_localized_matching_dimensions e z
-  obtain ⟨M, hM, _⟩ := Ideal.exists_le_maximal (⊥ : Ideal T) bot_ne_top
-  letI : Nontrivial A := (σ ⟨M, hM⟩).toPrimeSpectrum.nontrivial
-  have uniform (s : MaximalSpectrum A) : ringKrullDim (Stalk s) = (d + 1 : ℕ) := by
-    obtain ⟨r, rfl⟩ := σ.surjective s
-    exact (hσ r).symm.trans ((hlocal r).trans hdim)
-  have hA := massOne T d hdim
-  rw [normalizedMass_integer_open_eq e z (d + 1)] at hA
-  apply domain_of_target_integer_open e z hzR
-  apply isDomain_of_component_mass A (d + 1) hA
-  · intro P
-    letI : P.1.IsPrime := P.property.1.1
-    letI : CharZero (A ⧸ P.1) := target_integer_open_component_charZero e z P
-    letI ftP : Algebra.FiniteType ℤ (A ⧸ P.1) := quotient_int_finiteType A P.1 _
-    letI : @Algebra.FiniteType ℤ (A ⧸ P.1) _ _ (Ring.toIntAlgebra (A ⧸ P.1)) := canonical_int_finiteType (A ⧸ P.1) _ ftP
-    exact massOne _ d (hcomp P)
-  · intro Q a ha
-    let B := A ⧸ Q.1
-    let b := Ideal.Quotient.mk Q.1 a
-    let C := Localization.Away b
-    letI : Q.1.IsPrime := Q.property.1.1
-    letI : CharZero B := target_integer_open_component_charZero e z Q
-    letI ftB : Algebra.FiniteType ℤ B := quotient_int_finiteType A Q.1 _
-    letI : @Algebra.FiniteType ℤ B _ _ (Ring.toIntAlgebra B) := canonical_int_finiteType B _ ftB
-    have hb : b ≠ 0 := fun h => ha (Ideal.Quotient.eq_zero_iff_mem.mp h)
-    have hbp := powers_le_nonZeroDivisors_of_noZeroDivisors hb
-    letI : IsDomain C := IsLocalization.isDomain_of_le_nonZeroDivisors C hbp
-    letI : CharZero C := (RingHom.charZero_iff (ϕ := algebraMap B C)
-      (IsLocalization.injective C hbp)).mp inferInstance
-    letI ftC : Algebra.FiniteType ℤ C := Algebra.FiniteType.trans (S := B) inferInstance inferInstance
-    letI : @Algebra.FiniteType ℤ C _ _ (Ring.toIntAlgebra C) := canonical_int_finiteType C _ ftC
-    exact massOne C d (component_open_dimension A _ uniform Q (hcomp Q) a ha)
-
 end ProfiniteDomain.TwoComponentMass
 
 namespace ProfiniteDomain.Spreading
@@ -5917,9 +3774,6 @@ noncomputable def iteratedIntegerOpenEquiv (A : Type) [CommRing A] (z w : ℤ) :
   exact (IsLocalization.algEquiv (Submonoid.powers ((z * w : ℤ) : A)) _ C).toRingEquiv
 
 end ProfiniteDomain.Spreading
-
-
-
 
 namespace ProfiniteDomain.TwoComponentMass
 
@@ -6042,468 +3896,7 @@ theorem uniform_stalk_on_smaller_open (R : Type) [CommRing R] [Algebra.FiniteTyp
     _ = ringKrullDim (Stalk m) := (localizedClosedDimension R (z : R) m).symm
     _ = D := h m
 
-/-- The characteristic-zero part of the registered problem requires only
-one mass-one integer open for each individual arithmetic domain. The source
-and the two domain pieces of a reducible target may choose different integers. -/
-theorem charZero_domain_transfer_of_domain_integer_open_mass
-    (massOpen : ∀ (A : Type) [CommRing A] [IsDomain A] [CharZero A] [Algebra.FiniteType ℤ A]
-      (d : ℕ), ringKrullDim A = (d + 1 : ℕ) → ∃ w : ℤ, w ≠ 0 ∧
-        Tendsto (normalizedMass (Localization.Away (w : A)) (d + 1)) (𝓝[>] (0 : ℝ)) (𝓝 1))
-    {R S : Type} [CommRing R] [CommRing S] [IsDomain R] [CharZero R]
-    [Algebra.FiniteType ℤ R] [Algebra.FiniteType ℤ S] (e : profCompl R ≃+* profCompl S) :
-    IsDomain S := by
-  obtain ⟨z, hz, d, _, hdim, hlocal, _, _⟩ := exists_arithmetic_open_data e
-  let T := Localization.Away (z : R)
-  have hzR : (z : R) ≠ 0 := Int.cast_ne_zero.mpr hz
-  have hpow := powers_le_nonZeroDivisors_of_noZeroDivisors hzR
-  letI : IsDomain T := IsLocalization.isDomain_of_le_nonZeroDivisors T hpow
-  letI : CharZero T := (RingHom.charZero_iff (ϕ := algebraMap R T) (IsLocalization.injective T hpow)).mp inferInstance
-  letI ftT : Algebra.FiniteType ℤ T := Algebra.FiniteType.trans (S := R) inferInstance inferInstance
-  letI : @Algebra.FiniteType ℤ T _ _ (Ring.toIntAlgebra T) := canonical_int_finiteType T _ ftT
-  obtain ⟨w, hw, hmass⟩ := massOpen T d hdim
-  let n := z * w
-  let V := Localization.Away (n : R)
-  let A := Localization.Away (n : S)
-  have hnR : (n : R) ≠ 0 := Int.cast_ne_zero.mpr (mul_ne_zero hz hw)
-  letI : IsDomain V := IsLocalization.isDomain_of_le_nonZeroDivisors V
-    (powers_le_nonZeroDivisors_of_noZeroDivisors hnR)
-  letI ftA : Algebra.FiniteType ℤ A := Algebra.FiniteType.trans (S := S) inferInstance inferInstance
-  letI : @Algebra.FiniteType ℤ A _ _ (Ring.toIntAlgebra A) := canonical_int_finiteType A _ ftA
-  letI : IsReduced S := Reducedness.reduced_of_exact_completion_equiv e
-  have hmV : Tendsto (normalizedMass V (d + 1)) (𝓝[>] (0 : ℝ)) (𝓝 1) := by
-    rw [normalizedMass_congr (Spreading.iteratedIntegerOpenEquiv R z w) (d + 1)]
-    exact hmass
-  have hA := hmV
-  rw [normalizedMass_integer_open_eq e n (d + 1)] at hA
-  have hu (r : MaximalSpectrum V) : ringKrullDim (Stalk r) = (d + 1 : ℕ) :=
-    uniform_stalk_on_smaller_open R z w _ (fun m => (hlocal m).trans hdim) r
-  obtain ⟨σ, hσ⟩ := exists_localized_matching_dimensions e n
-  obtain ⟨M, hM, _⟩ := Ideal.exists_le_maximal (⊥ : Ideal V) bot_ne_top
-  let r : MaximalSpectrum V := ⟨M, hM⟩
-  letI : Nontrivial A := (σ r).toPrimeSpectrum.nontrivial
-  have hdV : ringKrullDim V = (d + 1 : ℕ) := by
-    apply le_antisymm
-    · apply (ringKrullDim_le_iff_isMaximal_height_le _).mpr
-      intro I hI
-      letI : I.IsPrime := hI.isPrime
-      let x : MaximalSpectrum V := ⟨I, hI⟩
-      exact ((IsLocalization.AtPrime.ringKrullDim_eq_height I (Stalk x)).symm.trans (hu x)).le
-    · exact (hu r).symm.le.trans ((IsLocalization.AtPrime.ringKrullDim_eq_height r.asIdeal (Stalk r)).le.trans
-        (Ideal.height_le_ringKrullDim_of_ne_top r.isMaximal.ne_top))
-  have hcomp (P : minimalPrimes A) : ringKrullDim (A ⧸ P.1) = (d + 1 : ℕ) :=
-    (localized_componentDimension_eq e n (fun x => (hu x).trans hdV.symm) P).trans hdV
-  have uniform (s : MaximalSpectrum A) : ringKrullDim (Stalk s) = (d + 1 : ℕ) := by
-    obtain ⟨x, rfl⟩ := σ.surjective s
-    exact (hσ x).symm.trans (hu x)
-  apply domain_of_target_integer_open e n hnR
-  apply domain_of_component_subopen_masses A (d + 1) hA
-  · intro P
-    letI : P.1.IsPrime := P.property.1.1
-    letI : CharZero (A ⧸ P.1) := target_integer_open_component_charZero e n P
-    letI ftP : Algebra.FiniteType ℤ (A ⧸ P.1) := quotient_int_finiteType A P.1 _
-    letI : @Algebra.FiniteType ℤ (A ⧸ P.1) _ _ (Ring.toIntAlgebra (A ⧸ P.1)) := canonical_int_finiteType (A ⧸ P.1) _ ftP
-    obtain ⟨b, _, hb⟩ := massOpen (A ⧸ P.1) d (hcomp P)
-    exact ⟨(b : A ⧸ P.1), hb⟩
-  · intro Q a ha
-    let B := A ⧸ Q.1
-    let b := Ideal.Quotient.mk Q.1 a
-    let C := Localization.Away b
-    letI : Q.1.IsPrime := Q.property.1.1
-    letI : CharZero B := target_integer_open_component_charZero e n Q
-    letI ftB : Algebra.FiniteType ℤ B := quotient_int_finiteType A Q.1 _
-    letI : @Algebra.FiniteType ℤ B _ _ (Ring.toIntAlgebra B) := canonical_int_finiteType B _ ftB
-    have hb : b ≠ 0 := fun h => ha (Ideal.Quotient.eq_zero_iff_mem.mp h)
-    have hbp := powers_le_nonZeroDivisors_of_noZeroDivisors hb
-    letI : IsDomain C := IsLocalization.isDomain_of_le_nonZeroDivisors C hbp
-    letI : CharZero C := (RingHom.charZero_iff (ϕ := algebraMap B C) (IsLocalization.injective C hbp)).mp inferInstance
-    letI ftC : Algebra.FiniteType ℤ C := Algebra.FiniteType.trans (S := B) inferInstance inferInstance
-    letI : @Algebra.FiniteType ℤ C _ _ (Ring.toIntAlgebra C) := canonical_int_finiteType C _ ftC
-    obtain ⟨c, _, hc⟩ := massOpen C d (component_open_dimension A _ uniform Q (hcomp Q) a ha)
-    exact ⟨(c : C), hc⟩
-
 end ProfiniteDomain.TwoComponentMass
-
-
-
-
-namespace ProfiniteDomain.TwoComponentMass
-
-open ProfiniteDomain.Decomposition ProfiniteDomain.RealPointMass
-open ProfiniteDomain.ArithmeticCoefficientFibers Filter Topology
-
-/-- Splitting closed points between D(a) and V(a) gives the two entire
-Dirichlet series, with their original residue cardinalities. -/
-theorem principal_boundary_partition (A : Type) [CommRing A] [Algebra.FiniteType ℤ A]
-    (a : A) (d : ℕ) (t : ℝ)
-    (hclosed : Summable (pointWeight (A ⧸ Ideal.span {a}) d t))
-    (hopen : Summable (pointWeight (Localization.Away a) d t)) :
-    Summable (pointWeight A d t) ∧
-      normalizedMass A d t = normalizedMass (A ⧸ Ideal.span {a}) d t +
-        normalizedMass (Localization.Away a) d t := by
-  classical
-  let I := Ideal.span {a}
-  let p := fun m : MaximalSpectrum A => a ∈ m.asIdeal
-  let q := quotientClosedPointsEquiv A I
-  let l : MaximalSpectrum (A ⧸ I) ≃ {m : MaximalSpectrum A // p m} :=
-    q.trans (Equiv.subtypeEquivRight (fun m => Ideal.span_singleton_le_iff_mem m.asIdeal))
-  let u := closedPointsLocalizedEquiv A a
-  let e := (l.sumCongr u).trans (Equiv.sumCompl p)
-  let w := pointWeight A d t
-  have hL (x : MaximalSpectrum (A ⧸ I)) : w (e (Sum.inl x)) = pointWeight (A ⧸ I) d t x := by
-    change (Nat.card (A ⧸ (q x).1.asIdeal) : ℝ) ^ _ = _
-    rw [Nat.card_congr (quotientPointResidue A I x).toEquiv]
-    rfl
-  have hR (x : MaximalSpectrum (Localization.Away a)) :
-      w (e (Sum.inr x)) = pointWeight (Localization.Away a) d t x := by
-    change (Nat.card (A ⧸ (u x).1.asIdeal) : ℝ) ^ _ = _
-    rw [Nat.card_congr (localizedResidueEquiv A a x).toEquiv]
-    rfl
-  have hsl : Summable ((w ∘ e) ∘ Sum.inl) := hclosed.congr fun x => (hL x).symm
-  have hsr : Summable ((w ∘ e) ∘ Sum.inr) := hopen.congr fun x => (hR x).symm
-  refine ⟨e.summable_iff.mp (Summable.sum _ hsl hsr), ?_⟩
-  change tsum w / _ = tsum (pointWeight _ d t) / _ + tsum (pointWeight _ d t) / _
-  rw [← add_div]
-  congr 1
-  calc
-    _ = tsum (w ∘ e) := (e.tsum_eq w).symm
-    _ = _ := (Summable.tsum_sum (f := w ∘ e) hsl hsr).trans (congrArg₂ (· + ·) (tsum_congr hL) (tsum_congr hR))
-
-/-- An order-one dense open and a summable boundary of order zero give
-order one for the original ring. Ambient summability follows from the two pieces. -/
-theorem mass_one_of_negligible_boundary (A : Type) [CommRing A] [Algebra.FiniteType ℤ A]
-    (a : A) (d : ℕ)
-    (hs : ∀ᶠ t in 𝓝[>] (0 : ℝ), Summable (pointWeight (A ⧸ Ideal.span {a}) d t))
-    (hz : Tendsto (normalizedMass (A ⧸ Ideal.span {a}) d) (𝓝[>] (0 : ℝ)) (𝓝 0))
-    (ho : Tendsto (normalizedMass (Localization.Away a) d) (𝓝[>] (0 : ℝ)) (𝓝 1)) :
-    Tendsto (normalizedMass A d) (𝓝[>] (0 : ℝ)) (𝓝 1) := by
-  have h := hz.add ho
-  rw [zero_add] at h
-  apply h.congr'
-  filter_upwards [hs, eventually_summable_of_positive_mass _ d zero_lt_one ho] with t hclosed hopen
-  exact (principal_boundary_partition A a d t hclosed hopen).2.symm
-
-end ProfiniteDomain.TwoComponentMass
-
-
-
-
-namespace ProfiniteDomain.TwoComponentMass
-
-open ProfiniteDomain.ArithmeticCoefficientFibers ProfiniteDomain.RealPointMass
-open Filter Topology
-
-/-- Overlaps between finitely many closed pieces can only increase the sum
-of their nonnegative point weights. A section chooses one occurrence of
-each ambient point, preserving the full finite residue field. -/
-theorem finite_closed_cover_weight_le {ι : Type} [Fintype ι]
-    (A : Type) [CommRing A] (I : ι → Ideal A)
-    (cover : ∀ m : MaximalSpectrum A, ∃ i, I i ≤ m.asIdeal)
-    (d : ℕ) (t : ℝ) (hs : ∀ i, Summable (pointWeight (A ⧸ I i) d t)) :
-    Summable (pointWeight A d t) ∧
-      tsum (pointWeight A d t) ≤ ∑ i, tsum (pointWeight (A ⧸ I i) d t) := by
-  classical
-  let X := Σ i, MaximalSpectrum (A ⧸ I i)
-  let f := fun v : X => pointWeight (A ⧸ I v.1) d t v.2
-  let g := fun v : X => (quotientClosedPointsEquiv A (I v.1) v.2).1
-  have hg : Function.Surjective g := by
-    intro m
-    obtain ⟨i, him⟩ := cover m
-    let q := quotientClosedPointsEquiv A (I i)
-    exact ⟨⟨i, q.symm ⟨m, him⟩⟩, congrArg Subtype.val (q.apply_symm_apply ⟨m, him⟩)⟩
-  let j := Function.surjInv hg
-  have hj : Function.RightInverse j g := Function.rightInverse_surjInv hg
-  have hweight (v : X) : pointWeight A d t (g v) = f v := by
-    change (Nat.card (A ⧸ (g v).asIdeal) : ℝ) ^ _ = _
-    rw [Nat.card_congr (quotientPointResidue A (I v.1) v.2).toEquiv]
-    rfl
-  have hw (m : MaximalSpectrum A) : (f ∘ j) m = pointWeight A d t m :=
-    (hweight (j m)).symm.trans (congrArg (pointWeight A d t) (hj m))
-  have hf : Summable f := (summable_sigma_of_nonneg
-    (show ∀ v, 0 ≤ f v from fun v => Real.rpow_nonneg (Nat.cast_nonneg _) _)).2
-    ⟨hs, Summable.of_finite⟩
-  refine ⟨(hf.comp_injective hj.injective).congr hw, ?_⟩
-  calc
-    _ = tsum (f ∘ j) := (tsum_congr hw).symm
-    _ ≤ tsum f := tsum_comp_le_tsum_of_inj hf (fun v => Real.rpow_nonneg (Nat.cast_nonneg _) _) hj.injective
-    _ = _ := by simpa only [tsum_fintype] using hf.tsum_sigma' hs
-
-/-- A finite closed cover by negligible pieces is negligible, even when
-several pieces meet or the original ring is nonreduced. -/
-theorem zero_mass_of_finite_closed_cover {ι : Type} [Fintype ι]
-    (A : Type) [CommRing A] (I : ι → Ideal A)
-    (cover : ∀ m : MaximalSpectrum A, ∃ i, I i ≤ m.asIdeal)
-    (d : ℕ) (hs : ∀ i, ∀ᶠ t in 𝓝[>] (0 : ℝ), Summable (pointWeight (A ⧸ I i) d t))
-    (hz : ∀ i, Tendsto (normalizedMass (A ⧸ I i) d) (𝓝[>] (0 : ℝ)) (𝓝 0)) :
-    (∀ᶠ t in 𝓝[>] (0 : ℝ), Summable (pointWeight A d t)) ∧
-      Tendsto (normalizedMass A d) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-  classical
-  have hall := Filter.eventually_all.mpr hs
-  refine ⟨hall.mono (fun t ht => (finite_closed_cover_weight_le A I cover d t ht).1), ?_⟩
-  have hupper : Tendsto (fun t : ℝ => ∑ i, normalizedMass (A ⧸ I i) d t)
-      (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-    simpa using tendsto_finsetSum (s := Finset.univ) (fun i _ => hz i)
-  have hlog : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 ≤ Real.log (1 / t) := by
-    filter_upwards [self_mem_nhdsWithin,
-      (eventually_lt_nhds (show (0 : ℝ) < 1 by norm_num)).filter_mono nhdsWithin_le_nhds] with t h0 h1
-    exact Real.log_nonneg ((one_le_div (show 0 < t from h0)).mpr h1.le)
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hupper
-  · filter_upwards [hlog] with t ht
-    exact div_nonneg (tsum_nonneg fun m => Real.rpow_nonneg (Nat.cast_nonneg _) _) ht
-  · filter_upwards [hlog, hall] with t ht hst
-    unfold normalizedMass
-    rw [← Finset.sum_div]
-    exact div_le_div_of_nonneg_right (finite_closed_cover_weight_le A I cover d t hst).2 ht
-
-/-- It suffices to estimate the reduced irreducible components of a
-Noetherian closed boundary. -/
-theorem zero_mass_of_minimal_components (A : Type) [CommRing A] [IsNoetherianRing A] (d : ℕ)
-    (hs : ∀ P : minimalPrimes A, ∀ᶠ t in 𝓝[>] (0 : ℝ), Summable (pointWeight (A ⧸ P.1) d t))
-    (hz : ∀ P : minimalPrimes A, Tendsto (normalizedMass (A ⧸ P.1) d) (𝓝[>] (0 : ℝ)) (𝓝 0)) :
-    (∀ᶠ t in 𝓝[>] (0 : ℝ), Summable (pointWeight A d t)) ∧
-      Tendsto (normalizedMass A d) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-  classical
-  letI := (minimalPrimes.finite_of_isNoetherianRing A).fintype
-  apply zero_mass_of_finite_closed_cover A (fun P : minimalPrimes A => P.1) _ d hs hz
-  intro m
-  obtain ⟨P, hP, hPm⟩ := Ideal.exists_minimalPrimes_le (I := (⊥ : Ideal A)) (J := m.asIdeal) bot_le
-  exact ⟨⟨P, hP⟩, hPm⟩
-
-end ProfiniteDomain.TwoComponentMass
-
-
-
-
-namespace ProfiniteDomain.TwoComponentMass
-
-open ProfiniteDomain.Decomposition ProfiniteDomain.RealPointMass
-open ProfiniteDomain.ArithmeticCoefficientFibers Filter Topology
-
-/-- Over the product integer, every remaining closed point belongs to at
-least one of the prescribed integer opens on the components. Each chosen
-lift has the same residue field as the original closed point. -/
-theorem integer_open_cover_weight_le {ι : Type} [Fintype ι]
-    (A : Type) [CommRing A] [Algebra.FiniteType ℤ A] (I : ι → Ideal A)
-    (cover : ∀ m : MaximalSpectrum A, ∃ i, I i ≤ m.asIdeal)
-    (z : ι → ℤ) (n : ℤ) (hn : ∀ i, z i ∣ n) (d : ℕ) (t : ℝ)
-    (hs : ∀ i, Summable (pointWeight (Localization.Away (z i : A ⧸ I i)) d t)) :
-    Summable (pointWeight (Localization.Away (n : A)) d t) ∧
-      tsum (pointWeight (Localization.Away (n : A)) d t) ≤
-        ∑ i, tsum (pointWeight (Localization.Away (z i : A ⧸ I i)) d t) := by
-  classical
-  let B := fun i => A ⧸ I i
-  let C := fun i => Localization.Away (z i : B i)
-  let V := Localization.Away (n : A)
-  letI ft (i : ι) : Algebra.FiniteType ℤ (B i) :=
-    quotient_int_finiteType A (I i) _
-  letI (i : ι) : @Algebra.FiniteType ℤ (B i) _ _ (Ring.toIntAlgebra (B i)) :=
-    canonical_int_finiteType (B i) _ (ft i)
-  let v := closedPointsLocalizedEquiv A (n : A)
-  let q := fun i => quotientClosedPointsEquiv A (I i)
-  let u := fun i => closedPointsLocalizedEquiv (B i) (z i : B i)
-  let X := Σ i, MaximalSpectrum (C i)
-  let f := fun x : X => pointWeight (C x.1) d t x.2
-  let g := fun x : X => (q x.1 ((u x.1) x.2).1).1
-  have lift (m : MaximalSpectrum V) : ∃ x : X, g x = (v m).1 := by
-    obtain ⟨i, him⟩ := cover (v m).1
-    let m₀ := (v m).1
-    let y := (q i).symm ⟨m₀, him⟩
-    have hy : (q i y).1 = m₀ := congrArg Subtype.val ((q i).apply_symm_apply ⟨m₀, him⟩)
-    have hyz : (z i : B i) ∉ y.asIdeal := by
-      intro hz
-      obtain ⟨k, hnk⟩ := hn i
-      have hmem : (z i : A) ∈ (q i y).1.asIdeal := by
-        change Ideal.Quotient.mk (I i) (z i : A) ∈ y.asIdeal
-        simpa only [map_intCast] using hz
-      rw [hy] at hmem
-      apply (v m).2
-      have hval : (n : A) = (z i : A) * (k : A) := by rw [hnk, Int.cast_mul]
-      exact (congrArg (fun b : A => b ∈ m₀.asIdeal) hval).mpr (m₀.asIdeal.mul_mem_right (k : A) hmem)
-    let x := (u i).symm ⟨y, hyz⟩
-    have hx : ((u i) x).1 = y := congrArg Subtype.val ((u i).apply_symm_apply ⟨y, hyz⟩)
-    exact ⟨⟨i, x⟩, (congrArg (fun r => (q i r).1) hx).trans hy⟩
-  choose j hj using lift
-  have hi : Function.Injective j := by
-    intro x y h
-    apply v.injective
-    apply Subtype.ext
-    exact (hj x).symm.trans ((congrArg g h).trans (hj y))
-  have wg (x : X) : pointWeight A d t (g x) = f x := by
-    let r := ((u x.1) x.2).1
-    have er := (quotientPointResidue A (I x.1) r).trans
-      (localizedResidueEquiv (B x.1) (z x.1 : B x.1) x.2)
-    change (Nat.card (A ⧸ (g x).asIdeal) : ℝ) ^ _ = _
-    rw [Nat.card_congr er.toEquiv]
-    rfl
-  have wv (m : MaximalSpectrum V) : pointWeight A d t (v m).1 = pointWeight V d t m := by
-    unfold pointWeight
-    rw [Nat.card_congr (localizedResidueEquiv A (n : A) m).toEquiv]
-  have hw (m : MaximalSpectrum V) : (f ∘ j) m = pointWeight V d t m :=
-    (wg (j m)).symm.trans ((congrArg (pointWeight A d t) (hj m)).trans (wv m))
-  have hf : Summable f := (summable_sigma_of_nonneg
-    (show ∀ x, 0 ≤ f x from fun x => Real.rpow_nonneg (Nat.cast_nonneg _) _)).2
-    ⟨hs, Summable.of_finite⟩
-  refine ⟨(hf.comp_injective hi).congr hw, ?_⟩
-  calc
-    _ = tsum (f ∘ j) := (tsum_congr hw).symm
-    _ ≤ tsum f := tsum_comp_le_tsum_of_inj hf (fun x => Real.rpow_nonneg (Nat.cast_nonneg _) _) hi
-    _ = _ := by simpa only [tsum_fintype] using hf.tsum_sigma' hs
-
-/-- A finite set of independently chosen component opens with order zero
-produces a single nonzero integer open of the whole boundary with order zero. -/
-theorem exists_zero_mass_integer_open_of_component_opens (A : Type) [CommRing A]
-    [Algebra.FiniteType ℤ A] (d : ℕ)
-    (h : ∀ P : minimalPrimes A, ∃ z : ℤ, z ≠ 0 ∧
-      (∀ᶠ t in 𝓝[>] (0 : ℝ), Summable (pointWeight (Localization.Away (z : A ⧸ P.1)) d t)) ∧
-      Tendsto (normalizedMass (Localization.Away (z : A ⧸ P.1)) d) (𝓝[>] (0 : ℝ)) (𝓝 0)) :
-    ∃ n : ℤ, n ≠ 0 ∧ ∀ m : ℤ, n ∣ m →
-      (∀ᶠ t in 𝓝[>] (0 : ℝ), Summable (pointWeight (Localization.Away (m : A)) d t)) ∧
-      Tendsto (normalizedMass (Localization.Away (m : A)) d) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-  classical
-  letI : IsNoetherianRing A := Algebra.FiniteType.isNoetherianRing ℤ A
-  letI := (minimalPrimes.finite_of_isNoetherianRing A).fintype
-  choose z hnz hs hz using h
-  let n := ∏ P, z P
-  have hn : n ≠ 0 := Finset.prod_ne_zero_iff.mpr (fun P _ => hnz P)
-  have hdvd (P : minimalPrimes A) : z P ∣ n := Finset.dvd_prod_of_mem z (Finset.mem_univ P)
-  have cover (m : MaximalSpectrum A) : ∃ P : minimalPrimes A, P.1 ≤ m.asIdeal := by
-    obtain ⟨P, hP, hPm⟩ := Ideal.exists_minimalPrimes_le (I := (⊥ : Ideal A)) (J := m.asIdeal) bot_le
-    exact ⟨⟨P, hP⟩, hPm⟩
-  have hall := Filter.eventually_all.mpr hs
-  refine ⟨n, hn, fun m hnm => ?_⟩
-  have hb := fun t => integer_open_cover_weight_le A (fun P : minimalPrimes A => P.1) cover z m (fun P => (hdvd P).trans hnm) d t
-  refine ⟨hall.mono (fun t ht => (hb t ht).1), ?_⟩
-  have hupper : Tendsto (fun t : ℝ => ∑ P, normalizedMass (Localization.Away (z P : A ⧸ P.1)) d t)
-      (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-    simpa using tendsto_finsetSum (s := Finset.univ) (fun i _ => hz i)
-  have hlog : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 ≤ Real.log (1 / t) := by
-    filter_upwards [self_mem_nhdsWithin,
-      (eventually_lt_nhds (show (0 : ℝ) < 1 by norm_num)).filter_mono nhdsWithin_le_nhds] with t h0 h1
-    exact Real.log_nonneg ((one_le_div (show 0 < t from h0)).mpr h1.le)
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hupper
-  · filter_upwards [hlog] with t ht
-    exact div_nonneg (tsum_nonneg fun m => Real.rpow_nonneg (Nat.cast_nonneg _) _) ht
-  · filter_upwards [hlog, hall] with t ht hst
-    unfold normalizedMass
-    rw [← Finset.sum_div]
-    exact div_le_div_of_nonneg_right (hb t hst).2 ht
-
-end ProfiniteDomain.TwoComponentMass
-
-
-
-
-namespace ProfiniteDomain.TwoComponentMass
-
-open ProfiniteDomain.Decomposition ProfiniteDomain.RealPointMass
-open Filter Topology
-
-/-- Raising the real Dirichlet exponent preserves an order-zero estimate
-because every finite residue field has at least one element. -/
-theorem negligible_of_larger_exponent (A : Type) [CommRing A] [Algebra.FiniteType ℤ A]
-    (k D : ℕ) (hk : k ≤ D)
-    (hs : ∀ᶠ t in 𝓝[>] (0 : ℝ), Summable (pointWeight A k t))
-    (hz : Tendsto (normalizedMass A k) (𝓝[>] (0 : ℝ)) (𝓝 0)) :
-    (∀ᶠ t in 𝓝[>] (0 : ℝ), Summable (pointWeight A D t)) ∧
-      Tendsto (normalizedMass A D) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-  have hweight (t : ℝ) (m : MaximalSpectrum A) : pointWeight A D t m ≤ pointWeight A k t m := by
-    letI : Finite (A ⧸ m.asIdeal) := Arithmetic.finite_closed_residue A m
-    have hcard : (1 : ℝ) ≤ (Nat.card (A ⧸ m.asIdeal) : ℝ) := by
-      exact_mod_cast (Nat.one_le_iff_ne_zero.mpr (Nat.card_pos (α := A ⧸ m.asIdeal)).ne')
-    apply Real.rpow_le_rpow_of_exponent_le hcard
-    have hcast : (k : ℝ) ≤ (D : ℝ) := by exact_mod_cast hk
-    linarith
-  have hsum (t : ℝ) (hst : Summable (pointWeight A k t)) :
-      Summable (pointWeight A D t) := Summable.of_nonneg_of_le
-    (fun m => Real.rpow_nonneg (Nat.cast_nonneg _) _) (hweight t) hst
-  refine ⟨hs.mono hsum, ?_⟩
-  have hlog : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 ≤ Real.log (1 / t) := by
-    filter_upwards [self_mem_nhdsWithin,
-      (eventually_lt_nhds (show (0 : ℝ) < 1 by norm_num)).filter_mono nhdsWithin_le_nhds] with t h0 h1
-    exact Real.log_nonneg ((one_le_div (show 0 < t from h0)).mpr h1.le)
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hz
-  · filter_upwards [hlog] with t ht
-    exact div_nonneg (tsum_nonneg fun m => Real.rpow_nonneg (Nat.cast_nonneg _) _) ht
-  · filter_upwards [hlog, hs] with t ht hst
-    exact div_le_div_of_nonneg_right ((hsum t hst).tsum_le_tsum (hweight t) hst) ht
-
-/-- The dimension of a principal open is bounded by that of the original
-finite-type integer algebra. -/
-theorem dimension_principal_open_le (A : Type) [CommRing A] [Algebra.FiniteType ℤ A]
-    (a : A) : ringKrullDim (Localization.Away a) ≤ ringKrullDim A := by
-  apply (ringKrullDim_le_iff_isMaximal_height_le _).mpr
-  intro I hI
-  let m : MaximalSpectrum (Localization.Away a) := ⟨I, hI⟩
-  letI : I.IsPrime := hI.isPrime
-  let r := (closedPointsLocalizedEquiv A a m).1
-  exact (IsLocalization.AtPrime.ringKrullDim_eq_height I (Stalk m)).symm.le.trans
-    ((localizedClosedDimension A a m).le.trans
-      ((IsLocalization.AtPrime.ringKrullDim_eq_height r.asIdeal (Stalk r)).le.trans
-        (Ideal.height_le_ringKrullDim_of_ne_top r.isMaximal.ne_top)))
-
-/-- Every finite-type arithmetic ring of dimension strictly below D has a
-single nonzero integer after whose inversion its order-D point mass is zero.
-All further integer restrictions work as well. -/
-theorem exists_negligible_integer_open_of_dimension_gap (A : Type) [CommRing A]
-    [Algebra.FiniteType ℤ A] (D : ℕ) (gap : ringKrullDim A + 1 ≤ (D : WithBot ℕ∞)) :
-    ∃ n : ℤ, n ≠ 0 ∧ ∀ m : ℤ, n ∣ m →
-      (∀ᶠ t in 𝓝[>] (0 : ℝ), Summable (pointWeight (Localization.Away (m : A)) D t)) ∧
-      Tendsto (normalizedMass (Localization.Away (m : A)) D) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-  apply exists_zero_mass_integer_open_of_component_opens A D
-  intro P
-  let B := A ⧸ P.1
-  letI : P.1.IsPrime := P.property.1.1
-  letI ftB : Algebra.FiniteType ℤ B :=
-    quotient_int_finiteType A P.1 _
-  letI : @Algebra.FiniteType ℤ B _ _ (Ring.toIntAlgebra B) := canonical_int_finiteType B _ ftB
-  rcases CharP.exists' B with hzero | ⟨p, hprime, hchar⟩
-  · letI : CharZero B := hzero
-    obtain ⟨z, hz, k, hdim, hs, hm⟩ := ArithmeticGlobalMass.exists_integer_open_negligible_mass B
-    let T := Localization.Away (z : B)
-    letI ftT : Algebra.FiniteType ℤ T := Algebra.FiniteType.trans (S := B) inferInstance inferInstance
-    letI : @Algebra.FiniteType ℤ T _ _ (Ring.toIntAlgebra T) := canonical_int_finiteType T _ ftT
-    have hbound : ringKrullDim T ≤ ringKrullDim A :=
-      (dimension_principal_open_le B (z : B)).trans (ringKrullDim_quotient_le P.1)
-    have hdimle : ((k + 1 : ℕ) : WithBot ℕ∞) + 1 ≤ (D : WithBot ℕ∞) := by
-      rw [← hdim]
-      exact (add_le_add hbound le_rfl).trans gap
-    have hk : k + 2 ≤ D := by exact_mod_cast hdimle
-    have hw (t : ℝ) : ArithmeticGlobalMass.pointWeight T k (1 + t) = pointWeight T (k + 2) t := by
-      funext m
-      unfold ArithmeticGlobalMass.pointWeight pointWeight
-      push_cast
-      congr 1
-      ring
-    refine ⟨z, hz, negligible_of_larger_exponent T (k + 2) D hk ?_ ?_⟩
-    · filter_upwards [self_mem_nhdsWithin] with t ht
-      rw [← hw]
-      exact hs t ht
-    · apply hm.congr
-      intro t
-      change tsum (ArithmeticGlobalMass.pointWeight T k (1 + t)) / _ = tsum (pointWeight T (k + 2) t) / _
-      rw [hw]
-  · letI : CharP B p := hchar
-    have hp0 : (p : ℤ) ≠ 0 := by exact_mod_cast hprime.out.ne_zero
-    let T := Localization.Away ((p : ℤ) : B)
-    let u := closedPointsLocalizedEquiv B ((p : ℤ) : B)
-    have hpB : ((p : ℤ) : B) = 0 := by simpa only [Int.cast_natCast] using CharP.cast_eq_zero B p
-    letI : IsEmpty (MaximalSpectrum T) := ⟨fun r => (u r).2
-      ((congrArg (fun b : B => b ∈ (u r).1.asIdeal) hpB).mpr (u r).1.asIdeal.zero_mem)⟩
-    refine ⟨(p : ℤ), hp0, ?_, ?_⟩
-    · change ∀ᶠ t in 𝓝[>] (0 : ℝ), Summable (pointWeight T D t)
-      refine Filter.Eventually.of_forall fun t => ?_
-      have hzero : pointWeight T D t = fun _ => 0 := funext fun x => isEmptyElim x
-      rw [hzero]
-      exact summable_zero
-    · have hmass : normalizedMass T D = fun _ => (0 : ℝ) := by
-        funext t
-        unfold normalizedMass
-        rw [tsum_empty, zero_div]
-      change Tendsto (normalizedMass T D) (𝓝[>] (0 : ℝ)) (𝓝 0)
-      rw [hmass]
-      exact tendsto_const_nhds
-
-end ProfiniteDomain.TwoComponentMass
-
 
 namespace ProfiniteDomain.Spreading
 
@@ -6534,28 +3927,6 @@ theorem integerOpenToGeneric_algebraMap (z : ℤ) (hz : z ≠ 0) (a : A) :
       algebraMap A Q a :=
   IsLocalization.Away.lift_eq (S := Localization.Away (z : A))
     (g := algebraMap A Q) (z : A) (integer_generic_image_isUnit A Q z hz) a
-
-/-- In a characteristic-zero domain the canonical integer-open map is injective. -/
-theorem integerOpenToGeneric_injective [IsDomain A] [CharZero A]
-    (z : ℤ) (hz : z ≠ 0) : Function.Injective (integerOpenToGeneric A Q z hz) := by
-  let M := Algebra.algebraMapSubmonoid A (nonZeroDivisors ℤ)
-  have hM : M ≤ nonZeroDivisors A := by
-    rintro r ⟨n, hn, rfl⟩
-    exact mem_nonZeroDivisors_of_ne_zero
-      (Int.cast_ne_zero.mpr (mem_nonZeroDivisors_iff_ne_zero.mp hn))
-  have hA : Function.Injective (algebraMap A Q) := IsLocalization.injective Q hM
-  let L := Localization.Away (z : A)
-  have hzA : (z : A) ≠ 0 := Int.cast_ne_zero.mpr hz
-  have hL : Function.Injective (algebraMap A L) :=
-    IsLocalization.injective L (powers_le_nonZeroDivisors_of_noZeroDivisors hzA)
-  apply (IsLocalization.injective_iff_map_algebraMap_eq
-    (Submonoid.powers (z : A)) (integerOpenToGeneric A Q z hz).toRingHom).mpr
-  intro x y
-  change algebraMap A L x = algebraMap A L y ↔
-    integerOpenToGeneric A Q z hz (algebraMap A L x) =
-      integerOpenToGeneric A Q z hz (algebraMap A L y)
-  rw [integerOpenToGeneric_algebraMap, integerOpenToGeneric_algebraMap]
-  exact hL.eq_iff.trans hA.eq_iff.symm
 
 /-- Every finitely generated integer subalgebra of the generic localization
 is contained in the image of one principal integer open. One common integer
@@ -6593,26 +3964,6 @@ theorem exists_integer_open_contains_fg_subalgebra (B : Subalgebra ℤ Q) (hB : 
     _ = f (algebraMap A L a) := congrArg f (IsLocalization.mk'_spec L a d)
     _ = algebraMap A Q a := hfmap a
     _ = x * algebraMap A Q (z : A) := hnum.trans (mul_comm _ _)
-
-/-- A finitely generated integer subalgebra of the generic localization
-actually embeds into one integer open, with the inclusion into the generic
-ring recovered by composing with the canonical localization map. -/
-theorem exists_integer_open_lift_fg_subalgebra [IsDomain A] [CharZero A]
-    (B : Subalgebra ℤ Q) (hB : B.FG) :
-    ∃ (z : ℤ) (hz : z ≠ 0),
-      ∃ g : B →ₐ[ℤ] Localization.Away (z : A),
-        Function.Injective g ∧ (integerOpenToGeneric A Q z hz).comp g = B.val := by
-  obtain ⟨z, hz, hBimage⟩ := exists_integer_open_contains_fg_subalgebra A Q B hB
-  let f := integerOpenToGeneric A Q z hz
-  have hfi : Function.Injective f := integerOpenToGeneric_injective A Q z hz
-  let e := AlgEquiv.ofInjective f hfi
-  let g : B →ₐ[ℤ] Localization.Away (z : A) :=
-    e.symm.toAlgHom.comp (Subalgebra.inclusion hBimage)
-  refine ⟨z, hz, g, e.symm.injective.comp (Subalgebra.inclusion_injective hBimage), ?_⟩
-  apply AlgHom.ext
-  intro b
-  change f (e.symm (Subalgebra.inclusion hBimage b)) = (b : Q)
-  exact congrArg (fun v : f.range => (v : Q)) (e.apply_symm_apply _)
 
 end ProfiniteDomain.Spreading
 
@@ -6812,8 +4163,6 @@ theorem fraction_numberField_of_dimension_one (A : Type) [CommRing A] [IsDomain 
 
 end ProfiniteDomain.Spreading
 
-
-
 namespace ProfiniteDomain.TwoComponentMass
 
 open NumberField ProfiniteDomain.RealPointMass ProfiniteDomain.Spreading
@@ -6838,76 +4187,7 @@ theorem mass_one_integer_open_of_dimension_one (A : Type) [CommRing A] [IsDomain
   unfold normalizedMass
   simp only [Nat.cast_one, add_comm (1 : ℝ)]
 
-/-- Only the positive-relative-dimensional arithmetic domain estimate remains
-in the characteristic-zero case of the registered problem. -/
-theorem charZero_domain_transfer_of_positive_relative_mass
-    (massOpen : ∀ (A : Type) [CommRing A] [IsDomain A] [CharZero A] [Algebra.FiniteType ℤ A]
-      (k : ℕ), ringKrullDim A = ((k + 1) + 1 : ℕ) → ∃ w : ℤ, w ≠ 0 ∧
-        Tendsto (normalizedMass (Localization.Away (w : A)) ((k + 1) + 1)) (𝓝[>] (0 : ℝ)) (𝓝 1))
-    {R S : Type} [CommRing R] [CommRing S] [IsDomain R] [CharZero R]
-    [Algebra.FiniteType ℤ R] [Algebra.FiniteType ℤ S] (e : profCompl R ≃+* profCompl S) :
-    IsDomain S := by
-  apply charZero_domain_transfer_of_domain_integer_open_mass _ e
-  intro A _ _ _ _ d hd
-  cases d with
-  | zero =>
-    exact mass_one_integer_open_of_dimension_one A (by simpa using hd)
-  | succ k =>
-    exact massOpen A k hd
-
 end ProfiniteDomain.TwoComponentMass
-
-
-
-
-namespace ProfiniteDomain.TwoComponentMass
-
-open ProfiniteDomain.RealPointMass Filter Topology
-
-/-- Removing a negligible principal boundary from an order-one ring
-retains order one. Positive ambient mass supplies convergence of both
-restricted positive sums. -/
-theorem mass_one_on_open_of_negligible_boundary (A : Type) [CommRing A] [Algebra.FiniteType ℤ A]
-    (a : A) (d : ℕ)
-    (hz : Tendsto (normalizedMass (A ⧸ Ideal.span {a}) d) (𝓝[>] (0 : ℝ)) (𝓝 0))
-    (ha : Tendsto (normalizedMass A d) (𝓝[>] (0 : ℝ)) (𝓝 1)) :
-    Tendsto (normalizedMass (Localization.Away a) d) (𝓝[>] (0 : ℝ)) (𝓝 1) := by
-  have h := ha.sub hz
-  rw [sub_zero] at h
-  apply h.congr'
-  filter_upwards [eventually_summable_of_positive_mass A d zero_lt_one ha] with t ht
-  let I : Ideal A := Ideal.span {a}
-  let j := fun m : MaximalSpectrum (A ⧸ I) => (ArithmeticCoefficientFibers.quotientClosedPointsEquiv A I m).1
-  have hj : Function.Injective j := Subtype.val_injective.comp
-    (ArithmeticCoefficientFibers.quotientClosedPointsEquiv A I).injective
-  have hclosed : Summable (pointWeight (A ⧸ I) d t) := (ht.comp_injective hj).congr <| by
-    intro m
-    change (Nat.card (A ⧸ (j m).asIdeal) : ℝ) ^ _ = _
-    rw [Nat.card_congr (quotientPointResidue A I m).toEquiv]
-    rfl
-  have hpartition := (principal_boundary_partition A a d t hclosed (open_weight_le A a d t ht).1).2
-  change normalizedMass A d t - normalizedMass (A ⧸ I) d t = normalizedMass (Localization.Away a) d t
-  linarith
-
-/-- An isomorphism of principal opens transports order one between two
-models whenever the complementary boundary masses are negligible. Only
-the receiving ring needs an explicit boundary summability hypothesis. -/
-theorem mass_one_of_equiv_principal_opens {A B : Type} [CommRing A] [CommRing B]
-    [Algebra.FiniteType ℤ A] [Algebra.FiniteType ℤ B] (a : A) (b : B)
-    (e : Localization.Away a ≃+* Localization.Away b) (d : ℕ)
-    (hA : Tendsto (normalizedMass A d) (𝓝[>] (0 : ℝ)) (𝓝 1))
-    (hzA : Tendsto (normalizedMass (A ⧸ Ideal.span {a}) d) (𝓝[>] (0 : ℝ)) (𝓝 0))
-    (hsB : ∀ᶠ t in 𝓝[>] (0 : ℝ), Summable (pointWeight (B ⧸ Ideal.span {b}) d t))
-    (hzB : Tendsto (normalizedMass (B ⧸ Ideal.span {b}) d) (𝓝[>] (0 : ℝ)) (𝓝 0)) :
-    Tendsto (normalizedMass B d) (𝓝[>] (0 : ℝ)) (𝓝 1) := by
-  have ho := mass_one_on_open_of_negligible_boundary A a d hzA hA
-  rw [normalizedMass_congr e d] at ho
-  exact mass_one_of_negligible_boundary B b d hsB hzB ho
-
-end ProfiniteDomain.TwoComponentMass
-
-
-
 
 namespace ProfiniteDomain.TwoComponentMass
 
@@ -6999,110 +4279,6 @@ noncomputable def principalIntegerOpenEquiv (A : Type) [CommRing A] (x : A) (w :
     infer_instance
   letI : IsLocalization.Away (x * (w : A)) C := IsLocalization.Away.mul' B C x (w : A)
   exact (IsLocalization.algEquiv (Submonoid.powers (x * (w : A))) _ C).toRingEquiv
-
-/-- It suffices to have one order-one integer open for domains with uniform
-closed stalk dimension. A private open of each selected component has this
-property, simultaneously with any additional disjointness condition. -/
-theorem charZero_domain_transfer_of_uniform_domain_integer_open_mass
-    (massOpen : ∀ (A : Type) [CommRing A] [IsDomain A] [CharZero A] [Algebra.FiniteType ℤ A]
-      (d : ℕ), ringKrullDim A = (d + 1 : ℕ) →
-        (∀ m : MaximalSpectrum A, ringKrullDim (Stalk m) = (d + 1 : ℕ)) →
-        ∃ w : ℤ, w ≠ 0 ∧ Tendsto (normalizedMass (Localization.Away (w : A)) (d + 1)) (𝓝[>] (0 : ℝ)) (𝓝 1))
-    {R S : Type} [CommRing R] [CommRing S] [IsDomain R] [CharZero R]
-    [Algebra.FiniteType ℤ R] [Algebra.FiniteType ℤ S] (e : profCompl R ≃+* profCompl S) :
-    IsDomain S := by
-  obtain ⟨z, hz, d, _, hdim, hlocal, _, _⟩ := exists_arithmetic_open_data e
-  let T := Localization.Away (z : R)
-  have hzR : (z : R) ≠ 0 := Int.cast_ne_zero.mpr hz
-  have hpow := powers_le_nonZeroDivisors_of_noZeroDivisors hzR
-  letI : IsDomain T := IsLocalization.isDomain_of_le_nonZeroDivisors T hpow
-  letI : CharZero T := (RingHom.charZero_iff (ϕ := algebraMap R T) (IsLocalization.injective T hpow)).mp inferInstance
-  letI ftT : Algebra.FiniteType ℤ T := Algebra.FiniteType.trans (S := R) inferInstance inferInstance
-  letI : @Algebra.FiniteType ℤ T _ _ (Ring.toIntAlgebra T) := canonical_int_finiteType T _ ftT
-  obtain ⟨w, hw, hmass⟩ := massOpen T d hdim (fun m => (hlocal m).trans hdim)
-  let n := z * w
-  let V := Localization.Away (n : R)
-  let A := Localization.Away (n : S)
-  have hnR : (n : R) ≠ 0 := Int.cast_ne_zero.mpr (mul_ne_zero hz hw)
-  letI : IsDomain V := IsLocalization.isDomain_of_le_nonZeroDivisors V
-    (powers_le_nonZeroDivisors_of_noZeroDivisors hnR)
-  letI ftA : Algebra.FiniteType ℤ A := Algebra.FiniteType.trans (S := S) inferInstance inferInstance
-  letI : @Algebra.FiniteType ℤ A _ _ (Ring.toIntAlgebra A) := canonical_int_finiteType A _ ftA
-  letI : IsNoetherianRing A := Algebra.FiniteType.isNoetherianRing ℤ A
-  letI : IsReduced S := Reducedness.reduced_of_exact_completion_equiv e
-  have hmassV : Tendsto (normalizedMass V (d + 1)) (𝓝[>] (0 : ℝ)) (𝓝 1) := by
-    rw [normalizedMass_congr (Spreading.iteratedIntegerOpenEquiv R z w) (d + 1)]
-    exact hmass
-  rw [normalizedMass_integer_open_eq e n (d + 1)] at hmassV
-  obtain ⟨σ, hσ⟩ := exists_localized_matching_dimensions e n
-  obtain ⟨M, hM, _⟩ := Ideal.exists_le_maximal (⊥ : Ideal V) bot_ne_top
-  letI : Nontrivial A := (σ ⟨M, hM⟩).toPrimeSpectrum.nontrivial
-  have uniform (s : MaximalSpectrum A) : ringKrullDim (Stalk s) = (d + 1 : ℕ) := by
-    obtain ⟨r, rfl⟩ := σ.surjective s
-    exact (hσ r).symm.trans (uniform_stalk_on_smaller_open R z w _ (fun m => (hlocal m).trans hdim) r)
-  have privateMass (Q : minimalPrimes A) (f : A) (hf : f ∉ Q.1)
-      (hpriv : ∀ P : minimalPrimes A, P ≠ Q → f ∈ P.1) :
-      ∃ w : ℤ, Tendsto (normalizedMass
-        (Localization.Away (w : Localization.Away (Ideal.Quotient.mk Q.1 f))) (d+1)) (𝓝[>] (0 : ℝ)) (𝓝 1) := by
-    let B := A ⧸ Q.1
-    let b := Ideal.Quotient.mk Q.1 f
-    let C := Localization.Away b
-    letI : Q.1.IsPrime := Q.property.1.1
-    letI : CharZero B := target_integer_open_component_charZero e n Q
-    letI ftB : Algebra.FiniteType ℤ B := quotient_int_finiteType A Q.1 _
-    letI : @Algebra.FiniteType ℤ B _ _ (Ring.toIntAlgebra B) := canonical_int_finiteType B _ ftB
-    have hb : b ≠ 0 := fun h => hf (Ideal.Quotient.eq_zero_iff_mem.mp h)
-    have hbp := powers_le_nonZeroDivisors_of_noZeroDivisors hb
-    letI : IsDomain C := IsLocalization.isDomain_of_le_nonZeroDivisors C hbp
-    letI : CharZero C := (RingHom.charZero_iff (ϕ := algebraMap B C) (IsLocalization.injective C hbp)).mp inferInstance
-    letI ftC : Algebra.FiniteType ℤ C := Algebra.FiniteType.trans (S := B) inferInstance inferInstance
-    letI : @Algebra.FiniteType ℤ C _ _ (Ring.toIntAlgebra C) := canonical_int_finiteType C _ ftC
-    have hu := private_open_uniform_dimension A _ uniform Q f hpriv
-    obtain ⟨k, _, hk⟩ := massOpen C d (dimension_of_uniform_stalks C _ hu) hu
-    exact ⟨k, hk⟩
-  apply domain_of_target_integer_open e n hnR
-  apply domain_of_component_subopen_masses A (d + 1) hmassV
-  · intro Q
-    obtain ⟨x, hx, hp⟩ := exists_private_function A Q
-    obtain ⟨k, hk⟩ := privateMass Q x hx hp
-    let x' := Ideal.Quotient.mk Q.1 x
-    refine ⟨x' * (k : A ⧸ Q.1), ?_⟩
-    rw [normalizedMass_congr (principalIntegerOpenEquiv (A ⧸ Q.1) x' k) _]
-    exact hk
-  · intro Q a ha
-    obtain ⟨x, hx, hp⟩ := exists_private_function A Q
-    have hax : a * x ∉ Q.1 := fun hm => (Q.property.1.1.mem_or_mem hm).elim ha hx
-    obtain ⟨k, hk⟩ := privateMass Q (a*x) hax (fun P hP => P.1.mul_mem_left a (hp P hP))
-    let B := A ⧸ Q.1
-    let a' := Ideal.Quotient.mk Q.1 a
-    let x' := Ideal.Quotient.mk Q.1 x
-    let C := Localization.Away a'
-    have e₁ := twoPrincipalOpenEquiv B a' (x' * (k : B))
-    rw [← mul_assoc] at e₁
-    let e₂ := principalIntegerOpenEquiv B (a' * x') k
-    refine ⟨algebraMap B C (x' * (k : B)), ?_⟩
-    rw [normalizedMass_congr (e₁.symm.trans e₂) _]
-    have hval : Ideal.Quotient.mk Q.1 (a * x) = a' * x' := map_mul _ _ _
-    exact (congrArg (fun b : B => Tendsto
-      (normalizedMass (Localization.Away (k : Localization.Away b)) (d + 1))
-      (𝓝[>] (0 : ℝ)) (𝓝 1)) hval).mp hk
-
-/-- Relative dimension zero uses the Dedekind pole. Only domains of
-positive relative dimension with uniform closed stalks need analytic input. -/
-theorem charZero_domain_transfer_of_positive_uniform_mass
-    (massOpen : ∀ (A : Type) [CommRing A] [IsDomain A] [CharZero A] [Algebra.FiniteType ℤ A]
-      (k : ℕ), ringKrullDim A = ((k + 1) + 1 : ℕ) →
-        (∀ m : MaximalSpectrum A, ringKrullDim (Stalk m) = ((k + 1) + 1 : ℕ)) →
-        ∃ w : ℤ, w ≠ 0 ∧ Tendsto (normalizedMass (Localization.Away (w : A)) ((k+1)+1))
-          (𝓝[>] (0 : ℝ)) (𝓝 1))
-    {R S : Type} [CommRing R] [CommRing S] [IsDomain R] [CharZero R]
-    [Algebra.FiniteType ℤ R] [Algebra.FiniteType ℤ S] (e : profCompl R ≃+* profCompl S) :
-    IsDomain S := by
-  apply charZero_domain_transfer_of_uniform_domain_integer_open_mass _ e
-  intro A _ _ _ _ d hd hu
-  cases d with
-  | zero => exact mass_one_integer_open_of_dimension_one A (by simpa using hd)
-  | succ k => exact massOpen A k hd hu
 
 end ProfiniteDomain.TwoComponentMass
 
@@ -7198,7 +4374,6 @@ theorem charZero_domain_of_local_component_mass
     exact (congrArg (fun b : B => Tendsto
       (normalizedMass (Localization.Away (k : Localization.Away b)) (d + 1))
       (𝓝[>] (0 : ℝ)) (𝓝 1)) hval).mp hk
-
 
 end ProfiniteDomain.TwoComponentMass
 
