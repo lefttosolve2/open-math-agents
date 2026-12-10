@@ -6,7 +6,7 @@ section
 
 open Polynomial Finset
 
-namespace CubicFactorial
+namespace q3
 
 noncomputable def delta (P : ℚ[X]) := taylor 1 P - P
 
@@ -92,13 +92,13 @@ theorem factorial_dvd (Q : ℕ → ℚ[X]) (h0 : Q 0 = 1)
   change D ∣ _
   rw [← hden]
   exact Finset.dvd_lcm (f := fun j => ((Q n).coeff j).den) (Finset.mem_range.mpr (Nat.lt_succ_self _))
-end CubicFactorial
+end q3
 
 end
 open Finset PowerSeries
 open scoped PowerSeries
 
-namespace CubicFactorial
+namespace q3
 
 noncomputable def geom (c : ℚ) : ℚ⟦X⟧ := PowerSeries.mk (fun n => c^n)
 
@@ -190,7 +190,7 @@ theorem newton_poly (Q : ℕ → Polynomial ℚ) (h0 : Q 0 = 1)
   simpa only [values, moments, coeff_mk, ← pow_mul] using h
 
 /-- The denominator of each Bernoulli number contains any fixed prime at most once. -/
-lemma integral_prime_bernoulli (p : ℕ) [Fact p.Prime] (j : ℕ) :
+lemma q20 (p : ℕ) [Fact p.Prime] (j : ℕ) :
     (p : ℚ) * bernoulli' j ∈ (Rat.padicValuation p).integer := by
   let A := (Rat.padicValuation p).integer
   change _ ∈ A
@@ -225,17 +225,17 @@ lemma integral_prime_bernoulli (p : ℕ) [Fact p.Prime] (j : ℕ) :
     · rw [bernoulli'_eq_zero_of_odd hodd (by rcases hodd with ⟨k,hk⟩; omega), mul_zero]
       exact A.zero_mem
 
-noncomputable def localPolys (p : ℕ) [Fact p.Prime] : Subring (Polynomial ℚ) :=
+noncomputable def q1 (p : ℕ) [Fact p.Prime] : Subring (Polynomial ℚ) :=
   (Polynomial.mapRingHom (Rat.padicValuation p).integer.subtype).range
 
 lemma constant_local (p : ℕ) [Fact p.Prime] (a : ℚ)
-    (ha : a ∈ (Rat.padicValuation p).integer) : Polynomial.C a ∈ localPolys p :=
+    (ha : a ∈ (Rat.padicValuation p).integer) : Polynomial.C a ∈ q1 p :=
   ⟨Polynomial.C ⟨a,ha⟩, by simp⟩
 
-lemma x_local (p : ℕ) [Fact p.Prime] : Polynomial.X ∈ localPolys p :=
+lemma x_local (p : ℕ) [Fact p.Prime] : Polynomial.X ∈ q1 p :=
   ⟨Polynomial.X, by simp⟩
 
-lemma local_coeff (p : ℕ) [Fact p.Prime] {P : Polynomial ℚ} (hP : P ∈ localPolys p) (i : ℕ) :
+lemma local_coeff (p : ℕ) [Fact p.Prime] {P : Polynomial ℚ} (hP : P ∈ q1 p) (i : ℕ) :
     P.coeff i ∈ (Rat.padicValuation p).integer := by
   obtain ⟨P, rfl⟩ := hP
   simp
@@ -247,7 +247,7 @@ lemma coeffDen_ne_zero (P : Polynomial ℚ) : coeffDen P ≠ 0 :=
   Finset.lcm_ne_zero_iff.mpr (fun _ _ => Rat.den_nz _)
 
 lemma coeffDen_bound (p : ℕ) [Fact p.Prime] (P : Polynomial ℚ) (D : ℕ) (hD : D ≠ 0)
-    (hP : Polynomial.C (D : ℚ) * P ∈ localPolys p) :
+    (hP : Polynomial.C (D : ℚ) * P ∈ q1 p) :
     (coeffDen P).factorization p ≤ D.factorization p := by
   rw [coeffDen, Finset.factorization_lcm (fun _ _ => Rat.den_nz _)]
   apply Finset.sup_le; intro i hi
@@ -262,7 +262,7 @@ lemma coeffDen_bound (p : ℕ) [Fact p.Prime] (P : Polynomial ℚ) (D : ℕ) (hD
   have hf := (Nat.factorization_le_iff_dvd (Rat.den_nz c) (Nat.mul_ne_zero (Rat.den_nz _) hD)).mpr hd p
   simpa [Nat.factorization_mul (Rat.den_nz _) hD, Nat.factorization_eq_zero_of_not_dvd hunit] using hf
 
-lemma inv_local (p q : ℕ) [Fact p.Prime] (hq : ¬p ∣ q) :
+lemma q14 (p q : ℕ) [Fact p.Prime] (hq : ¬p ∣ q) :
     (q : ℚ)⁻¹ ∈ (Rat.padicValuation p).integer := by
   apply Rat.padicValuation_le_one_iff.mpr
   have h0 : q ≠ 0 := by rintro rfl; simp at hq
@@ -285,19 +285,19 @@ lemma good_bernoulli (p i : ℕ) [Fact p.Prime] (hp : 3 ≤ p) (hi : ¬(p-1) ∣
     apply A.sub_mem (intCast_mem A _); apply A.sum_mem; intro q hq
     rcases (Finset.mem_filter.mp hq).2 with ⟨hq',hq''⟩
     rw [one_div]
-    apply inv_local
+    apply q14
     intro hd
     have h := (Nat.prime_dvd_prime_iff_eq Fact.out hq').mp hd
     exact hi (h ▸ hq'')
   · by_cases h : i = 1
     · subst i; rw [bernoulli'_one, one_div]
-      exact inv_local p 2 (Nat.not_dvd_of_pos_of_lt (by decide) (by omega))
+      exact q14 p 2 (Nat.not_dvd_of_pos_of_lt (by decide) (by omega))
     · rw [bernoulli'_eq_zero_of_odd ho (by rcases ho with ⟨a,ha⟩; omega)]
       exact A.zero_mem
 
 lemma before_powerSum (p d j : ℕ) [Fact p.Prime] (hp : 5 ≤ p)
     (hd : 3*d+1=p ∨ 3*d+1=2*p) (hj : j < d) :
-    powerSum (3*j) ∈ localPolys p := by
+    powerSum (3*j) ∈ q1 p := by
   let A := (Rat.padicValuation p).integer
   let N := 3*j+1
   have hN0 : 0 < N := by dsimp [N]; omega
@@ -308,12 +308,12 @@ lemma before_powerSum (p d j : ℕ) [Fact p.Prime] (hp : 5 ≤ p)
     dsimp [N] at hk
     interval_cases k <;> simp_all <;> omega
   rw [powerSum]
-  apply (localPolys p).sum_mem; intro i hi
+  apply (q1 p).sum_mem; intro i hi
   have hiN : i < N := mem_range.mp hi
-  apply (localPolys p).mul_mem _ ((localPolys p).pow_mem (x_local p) _)
+  apply (q1 p).mul_mem _ ((q1 p).pow_mem (x_local p) _)
   apply constant_local
   rw [div_eq_mul_inv]
-  apply A.mul_mem _ (by exact_mod_cast inv_local p N hnot)
+  apply A.mul_mem _ (by exact_mod_cast q14 p N hnot)
   by_cases h0 : i=0
   · subst i; simp [bernoulli'_zero]
   by_cases hbad : (p-1) ∣ i
@@ -337,7 +337,7 @@ lemma before_powerSum (p d j : ℕ) [Fact p.Prime] (hp : 5 ≤ p)
     obtain ⟨t,ht⟩ := hdiv
     change bernoulli' (p-1) * (N.choose (p-1) : ℚ) ∈ A
     rw [ht, Nat.cast_mul, ← mul_assoc, mul_comm (bernoulli' _)]
-    exact A.mul_mem (integral_prime_bernoulli p _) (natCast_mem A _)
+    exact A.mul_mem (q20 p _) (natCast_mem A _)
   · exact A.mul_mem (good_bernoulli p i (by omega) hbad) (natCast_mem A _)
 
 lemma clear_small_divisor (p u n : ℕ) [Fact p.Prime] (hn : 0<n) (hsize : n<p^(u+1)) :
@@ -355,28 +355,28 @@ lemma clear_small_divisor (p u n : ℕ) [Fact p.Prime] (hn : 0<n) (hsize : n<p^(
   have hrewrite : ((p : ℚ)^(e+v)/n) = p^v * (m : ℚ)⁻¹ := by
     rw [he, Nat.cast_mul, Nat.cast_pow, pow_add]; field_simp
   rw [hrewrite]
-  exact Subring.mul_mem _ (Subring.pow_mem _ (natCast_mem _ p) _) (inv_local p m hpm)
+  exact Subring.mul_mem _ (Subring.pow_mem _ (natCast_mem _ p) _) (q14 p m hpm)
 
-noncomputable def scaledBlock (p k j : ℕ) : Polynomial ℚ :=
+noncomputable def q4 (p k j : ℕ) : Polynomial ℚ :=
   Polynomial.C ((p : ℚ)^k / j) * powerSum (3*j)
 
-lemma scaled_block_of_terms (p k j : ℕ) [Fact p.Prime]
+lemma q19 (p k j : ℕ) [Fact p.Prime]
     (h : ∀ i < 3*j+1, (p : ℚ)^k / (j * (3*j+1)) *
       (bernoulli' i * (↑((3*j+1).choose i) : ℚ)) ∈ (Rat.padicValuation p).integer) :
-    scaledBlock p k j ∈ localPolys p := by
-  rw [scaledBlock, powerSum, Finset.mul_sum]
-  apply (localPolys p).sum_mem; intro i hi
+    q4 p k j ∈ q1 p := by
+  rw [q4, powerSum, Finset.mul_sum]
+  apply (q1 p).sum_mem; intro i hi
   rw [← mul_assoc, ← map_mul]
-  apply (localPolys p).mul_mem _ ((localPolys p).pow_mem (x_local p) _)
+  apply (q1 p).mul_mem _ ((q1 p).pow_mem (x_local p) _)
   apply constant_local
   convert h i (Finset.mem_range.mp hi) using 1
   push_cast; simp only [div_eq_mul_inv, mul_inv_rev]; ring
 
 lemma crude_block (p k j : ℕ) [Fact p.Prime] (hj : 0<j)
     (hb : (p : ℚ)^k / (j * (3*j+1)) ∈ (Rat.padicValuation p).integer) :
-    scaledBlock p (k+1) j ∈ localPolys p := by
-  apply scaled_block_of_terms; intro i hi
-  have h := Subring.mul_mem _ (Subring.mul_mem _ hb (integral_prime_bernoulli p i))
+    q4 p (k+1) j ∈ q1 p := by
+  apply q19; intro i hi
+  have h := Subring.mul_mem _ (Subring.mul_mem _ hb (q20 p i))
     (natCast_mem (Rat.padicValuation p).integer ((3*j+1).choose i))
   convert h using 1; rw [pow_succ]; ring
 
@@ -388,7 +388,7 @@ lemma bernoulli_mul_choose (p N i : ℕ) [Fact p.Prime] (hp : 3≤p)
   by_cases h : (p-1) ∣ i
   · obtain ⟨t,ht⟩ := hbad h0 h
     rw [ht,Nat.cast_mul,←mul_assoc,mul_comm (bernoulli' _)]
-    exact Subring.mul_mem _ (integral_prime_bernoulli p i) (natCast_mem _ _)
+    exact Subring.mul_mem _ (q20 p i) (natCast_mem _ _)
   · exact Subring.mul_mem _ (good_bernoulli p i hp h) (natCast_mem _ _)
 
 lemma short_choose (p N i : ℕ) [Fact p.Prime] (hp : 5≤p)
@@ -414,13 +414,13 @@ lemma short_choose (p N i : ℕ) [Fact p.Prime] (hp : 5≤p)
 lemma regular_block (p k j : ℕ) [Fact p.Prime] (hp : 5≤p) (hN : 3*j+1≤3*p+1)
     (hr : (3*j+1)%p≤1)
     (hden : (p : ℚ)^k / (j*(3*j+1)) ∈ (Rat.padicValuation p).integer) :
-    scaledBlock p k j ∈ localPolys p := by
-  apply scaled_block_of_terms; intro i hi
+    q4 p k j ∈ q1 p := by
+  apply q19; intro i hi
   exact Subring.mul_mem _ hden
     (bernoulli_mul_choose p _ _ (by omega) (fun hi0 hpi => short_choose p _ i hp hN hr hi hi0 hpi))
 
 lemma first_block (p d : ℕ) [Fact p.Prime] (hp : 5≤p) (hd : 3*d+1=p ∨ 3*d+1=2*p) :
-    scaledBlock p 1 d ∈ localPolys p := by
+    q4 p 1 d ∈ q1 p := by
   have hdu : ¬p ∣ d := Nat.not_dvd_of_pos_of_lt (by omega) (by omega)
   have hpq : (p : ℚ)≠0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
   apply regular_block p 1 d hp (by omega)
@@ -428,26 +428,26 @@ lemma first_block (p d : ℕ) [Fact p.Prime] (hp : 5≤p) (hd : 3*d+1=p ∨ 3*d+
   · rcases hd with hd | hd
     · have h : 3*(d : ℚ)+1 = p := by exact_mod_cast hd
       rw [h,pow_one, div_mul_eq_div_div_swap, div_self hpq, one_div]
-      exact inv_local p d hdu
+      exact q14 p d hdu
     · have h : 3*(d : ℚ)+1 = 2*p := by exact_mod_cast hd
       have he : (p : ℚ)^1 / (d*(3*d+1)) = (d : ℚ)⁻¹ * (2 : ℚ)⁻¹ := by
         rw [h]; field_simp
       rw [he]
-      exact Subring.mul_mem _ (inv_local p d hdu) (inv_local p 2 (Nat.not_dvd_of_pos_of_lt (by decide) (by omega)))
+      exact Subring.mul_mem _ (q14 p d hdu) (q14 p 2 (Nat.not_dvd_of_pos_of_lt (by decide) (by omega)))
 
 lemma prime_block (p : ℕ) [Fact p.Prime] (hp : 5≤p) :
-    scaledBlock p 1 p ∈ localPolys p := by
+    q4 p 1 p ∈ q1 p := by
   have hu : ¬p ∣ 3*p+1 := by simp [Nat.dvd_add_right (dvd_mul_left p 3), (Fact.out : p.Prime).not_dvd_one]
   have hpq : (p : ℚ)≠0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
   apply regular_block p 1 p hp le_rfl
   · simp [Nat.add_mod, Nat.mod_eq_of_lt (by omega : 1<p)]
   · have he : (p : ℚ)^1 / (p*(3*p+1)) = ((3*p+1 : ℕ) : ℚ)⁻¹ := by
       push_cast; field_simp
-    rw [he]; exact inv_local p _ hu
+    rw [he]; exact q14 p _ hu
 
 lemma block_of_small_factors (p k j : ℕ) [Fact p.Prime] (hj : 0<j)
     (hjlt : j<p^(k+1)) (hNlt : 3*j+1<p^(k+1)) :
-    scaledBlock p (k+1) j ∈ localPolys p := by
+    q4 p (k+1) j ∈ q1 p := by
   apply crude_block p k j hj
   have he : ((3*j+1 : ℕ) : ℚ) = 3*(j : ℚ)+1 := by push_cast; ring
   by_cases hd : p ∣ j
@@ -455,20 +455,20 @@ lemma block_of_small_factors (p k j : ℕ) [Fact p.Prime] (hj : 0<j)
       rw [Nat.dvd_add_right (dvd_mul_of_dvd_right hd 3)]
       exact (Fact.out : p.Prime).not_dvd_one
     rw [← he, div_mul_eq_div_div, div_eq_mul_inv _ (↑(3*j+1) : ℚ)]
-    exact Subring.mul_mem _ (clear_small_divisor p k j hj hjlt) (inv_local p _ hN)
+    exact Subring.mul_mem _ (clear_small_divisor p k j hj hjlt) (q14 p _ hN)
   · rw [← he, mul_comm (j:ℚ), div_mul_eq_div_div, div_eq_mul_inv _ (j:ℚ)]
-    exact Subring.mul_mem _ (clear_small_divisor p k _ (by omega) hNlt) (inv_local p j hd)
+    exact Subring.mul_mem _ (clear_small_divisor p k _ (by omega) hNlt) (q14 p j hd)
 
 local instance fivePrime : Fact (Nat.Prime 5) := ⟨by decide⟩
 
-lemma five_square_block : scaledBlock 5 2 8 ∈ localPolys 5 := by
-  apply scaled_block_of_terms
+lemma five_square_block : q4 5 2 8 ∈ q1 5 := by
+  apply q19
   intro i hi
   have hdiv (hi0 : i≠0) : 5 ∣ (25 : ℕ).choose i :=
     Nat.Prime.dvd_choose_pow (p:=5) (n:=2) (by decide) hi0 (by norm_num at hi ⊢; omega)
   have h := bernoulli_mul_choose 5 25 i (by decide) (fun hi0 _ => hdiv hi0)
   norm_num only [Nat.reduceMul, Nat.reduceAdd] at *
-  simpa only [one_div, Nat.cast_ofNat] using Subring.mul_mem _ (inv_local 5 8 (by decide)) h
+  simpa only [one_div, Nat.cast_ofNat] using Subring.mul_mem _ (q14 5 8 (by decide)) h
 
 lemma large_power (p k : ℕ) (hp : 5≤p) (hk : 3≤k) : 3*(k+1)*p ≤ p^k := by
   induction k, hk using Nat.le_induction with
@@ -484,7 +484,7 @@ lemma large_power (p k : ℕ) (hp : 5≤p) (hk : 3≤k) : 3*(k+1)*p ≤ p^k := b
 
 lemma single_block_bound (p d j : ℕ) [Fact p.Prime] (hp : 5≤p)
     (hd : 3*d+1=p ∨ 3*d+1=2*p) (hj : 0<j) :
-    scaledBlock p (j/d) j ∈ localPolys p := by
+    q4 p (j/d) j ∈ q1 p := by
   have hd0 : 0<d := by omega
   have hrem := Nat.mod_lt j hd0
   have hparts := Nat.mod_add_div j d
@@ -492,12 +492,12 @@ lemma single_block_bound (p d j : ℕ) [Fact p.Prime] (hp : 5≤p)
   rw [h] at hparts
   rcases k with _ | k
   · have hjd : j<d := by simp at hparts; omega
-    rw [scaledBlock, pow_zero, one_div]
-    exact (localPolys p).mul_mem (constant_local p _ (inv_local p j
+    rw [q4, pow_zero, one_div]
+    exact (q1 p).mul_mem (constant_local p _ (q14 p j
       (Nat.not_dvd_of_pos_of_lt hj (by omega)))) (before_powerSum p d j hp hd hjd)
   · cases k with
     | zero =>
-      change scaledBlock p 1 j ∈ _
+      change q4 p 1 j ∈ _
       by_cases hfirst : j=d
       · simpa [hfirst] using first_block p d hp hd
       by_cases hprime : j=p
@@ -515,7 +515,7 @@ lemma single_block_bound (p d j : ℕ) [Fact p.Prime] (hp : 5≤p)
       apply crude_block p 0 j hj
       have he : (p : ℚ)^0 / (j*(3*j+1)) = (j : ℚ)⁻¹ * ((3*j+1 : ℕ) : ℚ)⁻¹ := by
         push_cast; simp [mul_comm]
-      rw [he]; exact Subring.mul_mem _ (inv_local p j hju) (inv_local p _ hNu)
+      rw [he]; exact Subring.mul_mem _ (q14 p j hju) (q14 p _ hNu)
     | succ k =>
       have hsize : j < (k+3)*d := by
         calc
@@ -557,7 +557,7 @@ lemma three_size (q : ℕ) (hq : 3≤q) : 2*q+1 < 3^(q-1) := by
     rw [he, pow_succ]; omega
 
 lemma three_strict_block (j : ℕ) (hj : 4≤j) :
-    scaledBlock 3 (j/2-1) j ∈ localPolys 3 := by
+    q4 3 (j/2-1) j ∈ q1 3 := by
   have he : j/2-1=(j/2-2)+1 := by omega
   rw [he]
   apply crude_block 3 (j/2-2) j (by omega)
@@ -566,47 +566,47 @@ lemma three_strict_block (j : ℕ) (hj : 4≤j) :
     push_cast; simp only [div_eq_mul_inv, mul_inv_rev]; ring
   norm_num only [Nat.cast_ofNat]
   rw [he']
-  apply Subring.mul_mem _ _ (inv_local 3 (3*j+1) (by omega))
+  apply Subring.mul_mem _ _ (q14 3 (3*j+1) (by omega))
   by_cases h6 : 6≤j
   · apply clear_small_divisor 3 _ j (by omega)
     rw [←he]; have := three_size (j/2) (by omega); omega
   · have hunit : ¬3 ∣ j := by omega
     have hzero : j/2-2=0 := by omega
-    simpa [hzero, one_div] using inv_local 3 j hunit
+    simpa [hzero, one_div] using q14 3 j hunit
 
-lemma three_one_block : scaledBlock 3 0 1 ∈ localPolys 3 := by
-  apply scaled_block_of_terms
+lemma three_one_block : q4 3 0 1 ∈ q1 3 := by
+  apply q19
   intro i hi
   have h := bernoulli_mul_choose 3 4 i (by decide) (by
     intro hi0 hi2
     norm_num at hi
     interval_cases i <;> norm_num [Nat.choose] at *)
   norm_num only [Nat.reduceMul,Nat.reduceAdd] at *
-  have hu := Subring.mul_mem _ (inv_local 3 4 (by decide)) h
+  have hu := Subring.mul_mem _ (q14 3 4 (by decide)) h
   simpa only [Nat.cast_ofNat, one_div] using hu
 
-lemma three_two_block : scaledBlock 3 1 2 ∈ localPolys 3 := by
+lemma three_two_block : q4 3 1 2 ∈ q1 3 := by
   apply crude_block 3 0 2 (by decide)
-  convert inv_local 3 14 (by decide) using 1 <;> norm_num
+  convert q14 3 14 (by decide) using 1 <;> norm_num
 
-lemma three_three_block : scaledBlock 3 1 3 ∈ localPolys 3 := by
-  apply scaled_block_of_terms
+lemma three_three_block : q4 3 1 3 ∈ q1 3 := by
+  apply q19
   intro i hi
   have h := bernoulli_mul_choose 3 10 i (by decide) (by
     intro hi0 hi2
     norm_num at hi
     interval_cases i <;> norm_num [Nat.choose] at *)
   norm_num only [Nat.reduceMul,Nat.reduceAdd] at *
-  have hu := Subring.mul_mem _ (inv_local 3 10 (by decide)) h
+  have hu := Subring.mul_mem _ (q14 3 10 (by decide)) h
   simpa only [Nat.cast_ofNat, one_div] using hu
 
 
-end CubicFactorial
+end q3
 
 open PowerSeries Finset
 open scoped PowerSeries
 
-namespace CubicFactorial
+namespace q3
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R]
 
@@ -717,17 +717,17 @@ theorem factorial_budget (p d s t q : ℕ) [Fact p.Prime]
   omega
 
 /-- Predicted odd-prime pole order at total weight n. -/
-def poleBudget (p d n : ℕ) : ℕ :=
+def q5 (p d n : ℕ) : ℕ :=
   n/d + padicValNat p (n/d).factorial
 
-theorem factorial_valuation_mono (p : ℕ) [Fact p.Prime] {a b : ℕ} (h : a≤b) :
+theorem q8 (p : ℕ) [Fact p.Prime] {a b : ℕ} (h : a≤b) :
     padicValNat p a.factorial ≤ padicValNat p b.factorial := by
   rw [← Nat.factorization_def _ Fact.out, ← Nat.factorization_def _ Fact.out]
   exact (Nat.factorization_le_iff_dvd (Nat.factorial_ne_zero _) (Nat.factorial_ne_zero _)).mpr
     (Nat.factorial_dvd_factorial h) p
 
 theorem poleBudget_add (p d a b : ℕ) [Fact p.Prime] :
-    poleBudget p d a + poleBudget p d b ≤ poleBudget p d (a+b) := by
+    q5 p d a + q5 p d b ≤ q5 p d (a+b) := by
   have hq : a/d+b/d ≤ (a+b)/d := Nat.div_add_div_le_add_div
   have hprod : (a/d).factorial * (b/d).factorial ∣ ((a+b)/d).factorial :=
     (Nat.factorial_mul_factorial_dvd_factorial_add _ _).trans (Nat.factorial_dvd_factorial hq)
@@ -735,11 +735,11 @@ theorem poleBudget_add (p d a b : ℕ) [Fact p.Prime] :
     (Nat.factorial_ne_zero _)).mpr hprod p
   simp only [Nat.factorization_def _ (Fact.out : p.Prime), padicValNat.mul (Nat.factorial_ne_zero _)
     (Nat.factorial_ne_zero _)] at hval
-  unfold poleBudget; omega
+  unfold q5; omega
 
 theorem multiplicity_budget (p d j m : ℕ) [Fact p.Prime] (hd : 0<d) (hsmall : d ≤ p-1)
     (hj : 0<j) :
-    (j/d)*m + padicValNat p m.factorial ≤ poleBudget p d (j*m) := by
+    (j/d)*m + padicValNat p m.factorial ≤ q5 p d (j*m) := by
   let q := (j*m)/d
   have hq : (j/d)*m ≤ q := by
     apply (Nat.le_div_iff_mul_le hd).2
@@ -754,15 +754,15 @@ theorem multiplicity_budget (p d j m : ℕ) [Fact p.Prime] (hd : 0<d) (hsmall : 
       have hr := Nat.mod_lt (j*m) hd
       have hm : m ≤ j*m := Nat.le_mul_of_pos_left _ hj
       dsimp [q]; omega
-    simpa [poleBudget,q] using factorial_budget p d 0 m q hsmall (Nat.zero_le _) ht
+    simpa [q5,q] using factorial_budget p d 0 m q hsmall (Nat.zero_le _) ht
   · have hk : 1 ≤ j/d := (Nat.le_div_iff_mul_le hd).2 (by omega)
     have hm : m ≤ q := (Nat.le_mul_of_pos_left _ hk).trans hq
-    exact Nat.add_le_add hq (factorial_valuation_mono p hm)
+    exact Nat.add_le_add hq (q8 p hm)
 
 theorem partition_budget {ι : Type*} (p d : ℕ) [Fact p.Prime] (hd : 0<d) (hsmall : d≤p-1)
     (s : Finset ι) (j m : ι → ℕ) (hj : ∀ i ∈ s, 0<j i) :
     (∑ i ∈ s, (((j i)/d)*(m i) + padicValNat p (m i).factorial)) ≤
-      poleBudget p d (∑ i ∈ s, j i*m i) := by
+      q5 p d (∑ i ∈ s, j i*m i) := by
   classical
   induction s using Finset.induction with
   | empty => simp
@@ -791,8 +791,8 @@ theorem replacement_factorial_bound {ι : Type*} (p : ℕ) [Fact p.Prime] (u : F
     have hs := factorialVal_add_le p (s i) (∑ a ∈ u, s a)
     have ht := factorialVal_add_le p (t i) (∑ a ∈ u, t a)
     rcases h i (mem_insert_self i u) with h | h
-    · have := factorial_valuation_mono p h; omega
-    · have := factorial_valuation_mono p h; omega
+    · have := q8 p h; omega
+    · have := q8 p h; omega
 
 lemma replaced_count {j d : ℕ} (hj : 0<j) (hd : 2≤d) :
     1 ≤ j/d+j%d ∧ (j/d+j%d=1 ↔ j=1 ∨ j=d) := by
@@ -815,59 +815,59 @@ lemma replaced_count {j d : ℕ} (hj : 0<j) (hd : 2≤d) :
       · rw [Nat.div_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)]
       · simp [Nat.div_self (by omega : 0<j)]
 
-end CubicFactorial
-namespace CubicFactorial
+end q3
+namespace q3
 
-noncomputable def blockWeight (j : ℕ) : Polynomial ℚ :=
+noncomputable def q18 (j : ℕ) : Polynomial ℚ :=
     Polynomial.C (j : ℚ)⁻¹ * powerSum (3*j)
 
 theorem cubicExpansion (Q : ℕ → Polynomial ℚ) (h0 : Q 0 = 1)
     (hQ : ∀ j k : ℕ, (Q (j+1)).eval (k : ℚ) =
       ∑ i ∈ Finset.Icc 1 k, (i : ℚ)^3 * (Q j).eval (i : ℚ)) (n : ℕ) :
     Q n = ∑ l ∈ (Finset.Icc 1 n).finsuppAntidiag n, ∏ j ∈ Finset.Icc 1 n,
-      if j ∣ l j then blockWeight j^(l j / j) *
+      if j ∣ l j then q18 j^(l j / j) *
         algebraMap ℚ (Polynomial ℚ) (1/(l j/j).factorial) else 0 := by
-  apply expansion_of_newton Q blockWeight h0
+  apply expansion_of_newton Q q18 h0
   intro k
   convert newton_poly Q h0 hQ k using 1
   · simp [map_add, Polynomial.C_eq_natCast]
   · apply Finset.sum_congr rfl; intro ij hij
-    have he : (↑(ij.2+1) : Polynomial ℚ) * blockWeight (ij.2+1) =
+    have he : (↑(ij.2+1) : Polynomial ℚ) * q18 (ij.2+1) =
         powerSum (3*(ij.2+1)) := by
-      unfold blockWeight
+      unfold q18
       rw [← mul_assoc, ← Polynomial.C_eq_natCast, ← map_mul]
       rw [mul_inv_cancel₀ (by positivity), map_one, one_mul]
     rw [he]
-end CubicFactorial
-namespace CubicFactorial
+end q3
+namespace q3
 
 lemma primePow_local (p k : ℕ) [Fact p.Prime] :
-    (p : Polynomial ℚ)^k ∈ localPolys p :=
-  (localPolys p).pow_mem (natCast_mem _ p) _
+    (p : Polynomial ℚ)^k ∈ q1 p :=
+  (q1 p).pow_mem (natCast_mem _ p) _
 
 lemma valuation_clear (p n : ℕ) [Fact p.Prime] (hn : n≠0) :
     (p : ℚ)^(padicValNat p n) / n ∈ (Rat.padicValuation p).integer := by
   have hp : p.Prime := Fact.out
   have he : (p : ℚ)^padicValNat p n * (Nat.divMaxPow n p : ℚ) = n := by
     exact_mod_cast Nat.pow_padicValNat_mul_divMaxPow p n
-  have hu := inv_local p _ (Nat.not_dvd_divMaxPow hp.one_lt hn)
+  have hu := q14 p _ (Nat.not_dvd_divMaxPow hp.one_lt hn)
   have hp0 : (p : ℚ) ≠ 0 := by exact_mod_cast hp.ne_zero
   rw [←he, div_mul_eq_div_div, div_self (pow_ne_zero _ hp0), one_div]
   exact hu
 
 lemma scaledBlock_eq (p k j : ℕ) :
-    scaledBlock p k j = (p : Polynomial ℚ)^k * blockWeight j := by
-  unfold scaledBlock blockWeight
+    q4 p k j = (p : Polynomial ℚ)^k * q18 j := by
+  unfold q4 q18
   rw [←mul_assoc, ←Polynomial.C_eq_natCast, ←map_pow, ←map_mul, div_eq_mul_inv]
 
 lemma scaledBlock_mono (p j a b : ℕ) [Fact p.Prime] (hab : a≤b)
-    (h : scaledBlock p a j ∈ localPolys p) : scaledBlock p b j ∈ localPolys p := by
+    (h : q4 p a j ∈ q1 p) : q4 p b j ∈ q1 p := by
   obtain ⟨t,rfl⟩ := Nat.exists_eq_add_of_le hab
   rw [scaledBlock_eq] at h ⊢
   rw [Nat.add_comm, pow_add, mul_assoc]
-  exact (localPolys p).mul_mem (primePow_local p t) h
+  exact (q1 p).mul_mem (primePow_local p t) h
 
-lemma three_block_bound (j : ℕ) (hj : 0<j) : scaledBlock 3 (j/2) j ∈ localPolys 3 := by
+lemma q17 (j : ℕ) (hj : 0<j) : q4 3 (j/2) j ∈ q1 3 := by
   by_cases h : 4≤j
   · exact scaledBlock_mono _ _ _ _ (Nat.sub_le _ _) (three_strict_block j h)
   interval_cases j
@@ -876,23 +876,23 @@ lemma three_block_bound (j : ℕ) (hj : 0<j) : scaledBlock 3 (j/2) j ∈ localPo
   · exact three_three_block
 
 lemma multiplicity_local (p d j m : ℕ) [Fact p.Prime]
-    (h : scaledBlock p (j/d) j ∈ localPolys p) :
+    (h : q4 p (j/d) j ∈ q1 p) :
     (p : Polynomial ℚ)^((j/d)*m+padicValNat p m.factorial) *
-      (blockWeight j^m * algebraMap ℚ (Polynomial ℚ) (1/m.factorial)) ∈ localPolys p := by
-  have ha := (localPolys p).pow_mem h m
+      (q18 j^m * algebraMap ℚ (Polynomial ℚ) (1/m.factorial)) ∈ q1 p := by
+  have ha := (q1 p).pow_mem h m
   rw [scaledBlock_eq, mul_pow, ←pow_mul] at ha
   have hb := constant_local p _ (valuation_clear p m.factorial (Nat.factorial_ne_zero _))
   rw [div_eq_mul_inv, map_mul, map_pow, Polynomial.C_eq_natCast] at hb
-  have hab := (localPolys p).mul_mem ha hb
+  have hab := (q1 p).mul_mem ha hb
   rw [pow_add, Polynomial.algebraMap_eq, one_div]
   convert hab using 1 <;> ring
 
-lemma partition_local (p d n : ℕ) [Fact p.Prime] (hd : 0<d) (hdp : d≤p-1)
-    (hb : ∀ j, 0<j → scaledBlock p (j/d) j ∈ localPolys p)
+lemma q12 (p d n : ℕ) [Fact p.Prime] (hd : 0<d) (hdp : d≤p-1)
+    (hb : ∀ j, 0<j → q4 p (j/d) j ∈ q1 p)
     (l : ℕ →₀ ℕ) (hl : l ∈ (Icc 1 n).finsuppAntidiag n) :
-    (p : Polynomial ℚ)^(poleBudget p d n) * (∏ j ∈ Icc 1 n, if j ∣ l j then
-      blockWeight j^(l j/j) * algebraMap ℚ (Polynomial ℚ) (1/(l j/j).factorial) else 0)
-      ∈ localPolys p := by
+    (p : Polynomial ℚ)^(q5 p d n) * (∏ j ∈ Icc 1 n, if j ∣ l j then
+      q18 j^(l j/j) * algebraMap ℚ (Polynomial ℚ) (1/(l j/j).factorial) else 0)
+      ∈ q1 p := by
   classical
   by_cases h : ∀ j ∈ Icc 1 n, j ∣ l j
   · let m := fun j => l j/j
@@ -901,88 +901,32 @@ lemma partition_local (p d n : ℕ) [Fact p.Prime] (hd : 0<d) (hdp : d≤p-1)
       convert (mem_finsuppAntidiag.mp hl).1 using 1
       exact sum_congr rfl fun j hj => Nat.mul_div_cancel' (h j hj)
     have he := partition_budget p d hd hdp (Icc 1 n) id m (fun j hj => (mem_Icc.mp hj).1)
-    change (∑ j ∈ Icc 1 n, e j) ≤ poleBudget p d (∑ j ∈ Icc 1 n, j*m j) at he
+    change (∑ j ∈ Icc 1 n, e j) ≤ q5 p d (∑ j ∈ Icc 1 n, j*m j) at he
     rw [hsum] at he
     obtain ⟨t,ht⟩ := Nat.exists_eq_add_of_le he
     rw [ht, Nat.add_comm, pow_add, mul_assoc]
-    apply (localPolys p).mul_mem (primePow_local p t)
+    apply (q1 p).mul_mem (primePow_local p t)
     rw [←prod_pow_eq_pow_sum, ←prod_mul_distrib]
-    apply (localPolys p).prod_mem
+    apply (q1 p).prod_mem
     intro j hj
     rw [if_pos (h j hj)]
     exact multiplicity_local p d j _ (hb _ (mem_Icc.mp hj).1)
   · push_neg at h
     obtain ⟨j,hj,hbad⟩ := h
     rw [prod_eq_zero hj (if_neg hbad), mul_zero]
-    exact (localPolys p).zero_mem
+    exact (q1 p).zero_mem
 
 theorem odd_denom_upper (p d : ℕ) [Fact p.Prime] (hd : 0<d) (hdp : d≤p-1)
-    (hb : ∀ j, 0<j → scaledBlock p (j/d) j ∈ localPolys p)
+    (hb : ∀ j, 0<j → q4 p (j/d) j ∈ q1 p)
     (Q : ℕ → Polynomial ℚ) (h0 : Q 0=1)
     (hQ : ∀ j k : ℕ, (Q (j+1)).eval (k : ℚ) =
       ∑ i ∈ Icc 1 k, (i : ℚ)^3 * (Q j).eval (i : ℚ)) (n : ℕ) :
-    (coeffDen (Q n)).factorization p ≤ poleBudget p d n := by
+    (coeffDen (Q n)).factorization p ≤ q5 p d n := by
   have hp : p.Prime := Fact.out
-  rw [←Nat.factorization_pow_self (n:=poleBudget p d n) hp]
+  rw [←Nat.factorization_pow_self (n:=q5 p d n) hp]
   apply coeffDen_bound p (Q n) _ (pow_ne_zero _ hp.ne_zero)
   rw [Nat.cast_pow, map_pow, Polynomial.C_eq_natCast, cubicExpansion Q h0 hQ n, Finset.mul_sum]
-  exact (localPolys p).sum_mem fun l hl => partition_local p d n hd hdp hb l hl
-
-theorem odd_denom_upper_all (p d : ℕ) [Fact p.Prime]
-    (hd : (p=3 ∧ d=2) ∨ (5≤p ∧ (3*d+1=p ∨ 3*d+1=2*p)))
-    (Q : ℕ → Polynomial ℚ) (h0 : Q 0=1)
-    (hQ : ∀ j k : ℕ, (Q (j+1)).eval (k : ℚ) =
-      ∑ i ∈ Icc 1 k, (i : ℚ)^3 * (Q j).eval (i : ℚ)) (n : ℕ) :
-    (coeffDen (Q n)).factorization p ≤ n/d + padicValNat p (n/d).factorial := by
-  rcases hd with ⟨rfl,rfl⟩ | ⟨hp,hd⟩
-  · exact odd_denom_upper 3 2 (by decide) (by decide) three_block_bound Q h0 hQ n
-  · exact odd_denom_upper p d (by omega) (by omega)
-      (fun j hj => single_block_bound p d j hp hd hj) Q h0 hQ n
-
-end CubicFactorial
-namespace CubicFactorial
-
-/-- A maximal replacement with parts d and 1 loses at most one d. -/
-lemma extremal_large_prime (p d s h r : ℕ) [Fact p.Prime] (hp : 5≤p)
-    (hd : 3*d+1=p ∨ 3*d+1=2*p) (hr : r<d)
-    (he : s + padicValNat p s.factorial + padicValNat p (d*h+r).factorial =
-      (s+h) + padicValNat p (s+h).factorial) :
-    h=0 ∨ (h=1 ∧ p≤d+r ∧ ¬ p ∣ s+1) := by
-  have hmono := factorial_valuation_mono p (Nat.le_add_right s h)
-  have hneed : h ≤ padicValNat p (d*h+r).factorial := by omega
-  have hlim : h≤1 := by
-    by_contra! hh
-    obtain ⟨k,hk⟩ := Nat.exists_eq_add_of_le (show 2≤h by omega)
-    have hd0 : 0<d := by omega
-    have hh0 : 0<h := by omega
-    have ht0 : d*h+r ≠ 0 := by positivity
-    have hleg := sub_one_mul_padicValNat_factorial_lt_of_ne_zero p ht0
-    have hbound := Nat.mul_le_mul_left (p-1) hneed
-    have hkbound := Nat.mul_le_mul_right k (show d ≤ p-1 by omega)
-    rw [hk, Nat.mul_add, Nat.mul_add] at hbound
-    rw [hk, Nat.mul_add] at hleg
-    omega
-  rcases Nat.eq_zero_or_pos h with h | hh
-  · exact Or.inl h
-  have h1 : h=1 := by omega
-  subst h
-  simp only [mul_one] at hneed he
-  have hpdr : p≤d+r := by
-    by_contra! hn
-    have hz := padicValNat.eq_zero_of_not_dvd (show ¬p ∣ (d+r).factorial from
-      fun h => (not_le.mpr hn) ((Fact.out : p.Prime).dvd_factorial.mp h))
-    omega
-  have hsmall : d+r < 2*p := by omega
-  have ht := padicValNat_factorial_mul_add (p:=p) (n:=d+r-p) 1 (by omega)
-  rw [mul_one, Nat.add_sub_of_le hpdr] at ht
-  have hbase := padicValNat_factorial_mul (p:=p) 1
-  simp at hbase
-  have hq := padicValNat.mul (p:=p) (Nat.succ_ne_zero s) (Nat.factorial_ne_zero s)
-  rw [Nat.factorial_succ, hq, ht, hbase] at he
-  refine Or.inr ⟨rfl,hpdr,?_⟩
-  intro hdv
-  have hz : padicValNat p s.succ=0 := by omega
-  rcases padicValNat.eq_zero_iff.mp hz with hx | hx | hx <;> first | omega | exact hx hdv
+  exact (q1 p).sum_mem fun l hl => q12 p d n hd hdp hb l hl
 
 lemma extremal_three (s h r : ℕ) (hr : r≤1)
     (he : s + padicValNat 3 s.factorial + padicValNat 3 (2*h+r).factorial =
@@ -993,7 +937,7 @@ lemma extremal_three (s h r : ℕ) (hr : r≤1)
     · simp [hz]
     · have hleg := sub_one_mul_padicValNat_factorial_lt_of_ne_zero 3 hz
       omega
-  have hmon := factorial_valuation_mono 3 (Nat.le_add_right s h)
+  have hmon := q8 3 (Nat.le_add_right s h)
   have ht : padicValNat 3 (2*h+r).factorial = h := by omega
   have hq : padicValNat 3 (s+h).factorial = padicValNat 3 s.factorial := by omega
   have hsum := factorialVal_add_le 3 s h
@@ -1001,7 +945,7 @@ lemma extremal_three (s h r : ℕ) (hr : r≤1)
     simpa using padicValNat_factorial_mul (p:=3) 1
   have hless : h≤2 := by
     by_contra! hn
-    have hm := factorial_valuation_mono 3 (show 3≤h by omega)
+    have hm := q8 3 (show 3≤h by omega)
     omega
   interval_cases h
   · exact Or.inl rfl
@@ -1018,11 +962,11 @@ lemma extremal_three (s h r : ℕ) (hr : r≤1)
     · rfl
   · have hfive := padicValNat_factorial_mul_add (p:=3) (n:=2) 1 (by decide)
     change padicValNat 3 (Nat.factorial 5) = padicValNat 3 (Nat.factorial 3) at hfive
-    have hm := factorial_valuation_mono 3 (show 2*2+r≤5 by omega)
+    have hm := q8 3 (show 2*2+r≤5 by omega)
     omega
 
-end CubicFactorial
-namespace CubicFactorial
+end q3
+namespace q3
 
 abbrev pIntegers (p : ℕ) [Fact p.Prime] := (Rat.padicValuation p).integer
 
@@ -1032,7 +976,7 @@ local instance pIntegersLocal (p : ℕ) [Fact p.Prime] : IsLocalRing (pIntegers 
 abbrev residueK (p : ℕ) [Fact p.Prime] := IsLocalRing.ResidueField (pIntegers p)
 
 noncomputable def liftEquiv (p : ℕ) [Fact p.Prime] :
-    Polynomial (pIntegers p) ≃+* localPolys p := by
+    Polynomial (pIntegers p) ≃+* q1 p := by
   let f := Polynomial.mapRingHom (pIntegers p).subtype
   apply RingEquiv.ofBijective f.rangeRestrict
   constructor
@@ -1041,14 +985,14 @@ noncomputable def liftEquiv (p : ℕ) [Fact p.Prime] :
   · rintro ⟨x,u,hu⟩
     exact ⟨u, Subtype.ext hu⟩
 
-noncomputable def reducePoly (p : ℕ) [Fact p.Prime] :
-    localPolys p →+* Polynomial (residueK p) :=
+noncomputable def q2 (p : ℕ) [Fact p.Prime] :
+    q1 p →+* Polynomial (residueK p) :=
   (Polynomial.mapRingHom (IsLocalRing.residue (pIntegers p))).comp (liftEquiv p).symm.toRingHom
 
-lemma reducePoly_coeff (p : ℕ) [Fact p.Prime] (P : localPolys p) (i : ℕ) :
-    (reducePoly p P).coeff i = IsLocalRing.residue _ ⟨P.val.coeff i,local_coeff p P.property i⟩ := by
+lemma reducePoly_coeff (p : ℕ) [Fact p.Prime] (P : q1 p) (i : ℕ) :
+    (q2 p P).coeff i = IsLocalRing.residue _ ⟨P.val.coeff i,local_coeff p P.property i⟩ := by
   obtain ⟨A,rfl⟩ := (liftEquiv p).surjective P
-  simp only [reducePoly, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe,
+  simp only [q2, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe,
     RingEquiv.coe_toRingHom, RingEquiv.symm_apply_apply]
   change (A.map _).coeff i = _
   rw [Polynomial.coeff_map]
@@ -1063,19 +1007,19 @@ lemma residue_prime_zero (p : ℕ) [Fact p.Prime] : (p : residueK p) = 0 := by
   apply Valuation.Integer.not_isUnit_iff_valuation_lt_one.mpr
   exact (Int.padicValuation_lt_one_iff (p:=p) (x:=(p : ℤ))).mpr (dvd_refl _)
 
-lemma reducePoly_prime_mul (p : ℕ) [Fact p.Prime] (P : localPolys p) :
-    reducePoly p ((p : localPolys p)*P) = 0 := by
+lemma reducePoly_prime_mul (p : ℕ) [Fact p.Prime] (P : q1 p) :
+    q2 p ((p : q1 p)*P) = 0 := by
   rw [map_mul, map_natCast, ← Polynomial.C_eq_natCast, residue_prime_zero, map_zero, zero_mul]
 
 lemma denom_scaled_local (p : ℕ) [Fact p.Prime] (P : Polynomial ℚ) :
-    Polynomial.C (coeffDen P : ℚ) * P ∈ localPolys p := by
+    Polynomial.C (coeffDen P : ℚ) * P ∈ q1 p := by
   let D := coeffDen P
   change Polynomial.C (D : ℚ) * P ∈ _
   rw [P.as_sum_range_C_mul_X_pow, Finset.mul_sum]
-  apply (localPolys p).sum_mem
+  apply (q1 p).sum_mem
   intro i hi
   rw [←mul_assoc, ←map_mul]
-  apply (localPolys p).mul_mem _ ((localPolys p).pow_mem (x_local p) _)
+  apply (q1 p).mul_mem _ ((q1 p).pow_mem (x_local p) _)
   apply constant_local
   set a := P.coeff i
   have hd : a.den ∣ D := Finset.dvd_lcm hi
@@ -1087,18 +1031,18 @@ lemma denom_scaled_local (p : ℕ) [Fact p.Prime] (P : Polynomial ℚ) :
   exact Subring.mul_mem _ (intCast_mem _ _) (natCast_mem _ _)
 
 lemma minimal_scaled_local (p : ℕ) [Fact p.Prime] (P : Polynomial ℚ) :
-    (p : Polynomial ℚ)^((coeffDen P).factorization p) * P ∈ localPolys p := by
+    (p : Polynomial ℚ)^((coeffDen P).factorization p) * P ∈ q1 p := by
   let D := coeffDen P
   have hz : (D : ℚ) ≠ 0 := by exact_mod_cast coeffDen_ne_zero P
   have hu := constant_local p _ (valuation_clear p D (coeffDen_ne_zero P))
-  have h := (localPolys p).mul_mem hu (denom_scaled_local p P)
+  have h := (q1 p).mul_mem hu (denom_scaled_local p P)
   rw [←mul_assoc, ←map_mul] at h
   change Polynomial.C ((p : ℚ)^padicValNat p D/D * D) * P ∈ _ at h
   rwa [div_mul_cancel₀ _ hz, map_pow, Polynomial.C_eq_natCast, ←Nat.factorization_def _ (Fact.out : p.Prime)] at h
 
 theorem exact_denom_of_nonzero_reduction (p k : ℕ) [Fact p.Prime] (P : Polynomial ℚ)
-    (h : (p : Polynomial ℚ)^k * P ∈ localPolys p)
-    (hne : reducePoly p ⟨_,h⟩ ≠ 0) : (coeffDen P).factorization p = k := by
+    (h : (p : Polynomial ℚ)^k * P ∈ q1 p)
+    (hne : q2 p ⟨_,h⟩ ≠ 0) : (coeffDen P).factorization p = k := by
   let v := (coeffDen P).factorization p
   have hupper : v≤k := by
     have h' := coeffDen_bound p P (p^k) (pow_ne_zero _ (Fact.out : p.Prime).ne_zero)
@@ -1107,24 +1051,24 @@ theorem exact_denom_of_nonzero_reduction (p k : ℕ) [Fact p.Prime] (P : Polynom
   by_contra! hbad
   have hv : v+1≤k := by dsimp [v] at *; omega
   obtain ⟨t,ht⟩ := Nat.exists_eq_add_of_le hv
-  let A : localPolys p := ⟨_,minimal_scaled_local p P⟩
-  have he : (⟨_,h⟩ : localPolys p) = (p : localPolys p)*(p^t*A) := by
+  let A : q1 p := ⟨_,minimal_scaled_local p P⟩
+  have he : (⟨_,h⟩ : q1 p) = (p : q1 p)*(p^t*A) := by
     apply Subtype.ext
     change (p : Polynomial ℚ)^k * P = p*(p^t*(p^v*P))
     rw [ht,pow_add,pow_succ]; ring
   exact hne (he ▸ reducePoly_prime_mul p _)
 
 lemma reducePoly_X (p : ℕ) [Fact p.Prime] :
-    reducePoly p ⟨Polynomial.X,x_local p⟩ = Polynomial.X := by
+    q2 p ⟨Polynomial.X,x_local p⟩ = Polynomial.X := by
   have he : (liftEquiv p) Polynomial.X = ⟨Polynomial.X,x_local p⟩ := by
     apply Subtype.ext
     change Polynomial.map (pIntegers p).subtype Polynomial.X = _
     simp
   rw [←he]
-  simp [reducePoly]
+  simp [q2]
 
 lemma three_two_identity :
-    28 * scaledBlock 3 1 2 =
+    28 * q4 3 1 2 =
       6*Polynomial.X^7 + 21*Polynomial.X^6 + 21*Polynomial.X^5 -
         7*Polynomial.X^3 + Polynomial.X := by
   have h5 : bernoulli' 5=0 := bernoulli'_eq_zero_of_odd (by decide) (by decide)
@@ -1133,17 +1077,17 @@ lemma three_two_identity :
     norm_num [sum_range_succ, Nat.choose, bernoulli'_zero, bernoulli'_one, bernoulli'_two,
       bernoulli'_three, bernoulli'_four, h5]
   apply Polynomial.funext; intro x
-  norm_num [scaledBlock, powerSum, sum_range_succ, Polynomial.eval_finsetSum, Nat.choose,
+  norm_num [q4, powerSum, sum_range_succ, Polynomial.eval_finsetSum, Nat.choose,
     bernoulli'_zero, bernoulli'_one, bernoulli'_two, bernoulli'_three, bernoulli'_four, h5, h6]
   ring
 
-theorem reduce_three_two : reducePoly 3 ⟨_,three_two_block⟩ =
+theorem reduce_three_two : q2 3 ⟨_,three_two_block⟩ =
     Polynomial.X - Polynomial.X^3 := by
-  let X : localPolys 3 := ⟨Polynomial.X,x_local 3⟩
-  let B : localPolys 3 := ⟨_,three_two_block⟩
+  let X : q1 3 := ⟨Polynomial.X,x_local 3⟩
+  let B : q1 3 := ⟨_,three_two_block⟩
   have he : 28*B = 6*X^7+21*X^6+21*X^5-7*X^3+X := Subtype.ext three_two_identity
-  have hm := congrArg (reducePoly 3) he
-  have hx : reducePoly 3 X = Polynomial.X := reducePoly_X 3
+  have hm := congrArg (q2 3) he
+  have hx : q2 3 X = Polynomial.X := reducePoly_X 3
   simp only [map_add,map_sub,map_mul,map_pow,map_ofNat,hx] at hm
   have h3 : (3 : Polynomial (residueK 3))=0 := by
     have hz := congrArg (Polynomial.C (R:=residueK 3)) (residue_prime_zero 3)
@@ -1154,11 +1098,11 @@ theorem reduce_three_two : reducePoly 3 ⟨_,three_two_block⟩ =
   have h28 : (28 : Polynomial (residueK 3))=1 := by linear_combination 9*h3
   simpa [h6,h7,h21,h28,sub_eq_add_neg,add_comm] using hm
 
-theorem three_two_residue_degree : (reducePoly 3 ⟨_,three_two_block⟩).natDegree = 3 := by
+theorem three_two_residue_degree : (q2 3 ⟨_,three_two_block⟩).natDegree = 3 := by
   rw [reduce_three_two, Polynomial.natDegree_sub_eq_right_of_natDegree_lt] <;> simp
 
-end CubicFactorial
-namespace CubicFactorial
+end q3
+namespace q3
 
 open Polynomial in
 lemma powerSum_degree_bound (e : ℕ) : (powerSum e).natDegree ≤ e+1 := by
@@ -1178,21 +1122,21 @@ lemma powerSum_top (e : ℕ) : (powerSum e).coeff (e+1) = 1/(e+1) := by
   · intro h
     exact False.elim (h (mem_range.mpr (by omega)))
 
-lemma block_degree_bound (j : ℕ) : (blockWeight j).natDegree ≤ 3*j+1 :=
+lemma block_degree_bound (j : ℕ) : (q18 j).natDegree ≤ 3*j+1 :=
   (Polynomial.natDegree_C_mul_le _ _).trans (powerSum_degree_bound _)
 
 lemma block_top (j : ℕ) :
-    (blockWeight j).coeff (3*j+1) = ((j : ℚ)*(3*j+1))⁻¹ := by
-  rw [blockWeight, Polynomial.coeff_C_mul, powerSum_top]
+    (q18 j).coeff (3*j+1) = ((j : ℚ)*(3*j+1))⁻¹ := by
+  rw [q18, Polynomial.coeff_C_mul, powerSum_top]
   push_cast
   simp [one_div,mul_comm]
 
-noncomputable def partitionWeight (u : Finset ℕ) (m : ℕ → ℕ) : Polynomial ℚ :=
-  ∏ j ∈ u, blockWeight j^(m j) * Polynomial.C ((m j).factorial : ℚ)⁻¹
+noncomputable def q13 (u : Finset ℕ) (m : ℕ → ℕ) : Polynomial ℚ :=
+  ∏ j ∈ u, q18 j^(m j) * Polynomial.C ((m j).factorial : ℚ)⁻¹
 
 lemma partitionWeight_degree_bound (u : Finset ℕ) (m : ℕ → ℕ) :
-    (partitionWeight u m).natDegree ≤ (∑ j ∈ u, (3*(j*m j)+m j)) := by
-  unfold partitionWeight
+    (q13 u m).natDegree ≤ (∑ j ∈ u, (3*(j*m j)+m j)) := by
+  unfold q13
   apply (Polynomial.natDegree_prod_le _ _).trans
   apply Finset.sum_le_sum
   intro j hj
@@ -1233,15 +1177,15 @@ lemma replacement_amount_strict (u : Finset ℕ) (d : ℕ) (m : ℕ → ℕ)
     have hne : j/d+j%d≠1 := fun he => (hc.2.mp he).elim h1 hdd
     simpa using Nat.mul_lt_mul_of_pos_right (lt_of_le_of_ne hc.1 hne.symm) hm
 
-def partitionPole (p : ℕ) (u : Finset ℕ) (k m : ℕ → ℕ) : ℕ :=
+def q6 (p : ℕ) (u : Finset ℕ) (k m : ℕ → ℕ) : ℕ :=
   ∑ j ∈ u, (k j*m j + padicValNat p (m j).factorial)
 
 lemma replacement_pole (p d : ℕ) [Fact p.Prime] (u : Finset ℕ) (m : ℕ → ℕ)
     (hu : ∀ j∈u, 0<j) :
     let s := ∑ j∈u, (j/d)*m j
     let t := ∑ j∈u, (j%d)*m j
-    partitionPole p u (fun j => j/d) m ≤ s + padicValNat p s.factorial + padicValNat p t.factorial := by
-  dsimp [partitionPole]
+    q6 p u (fun j => j/d) m ≤ s + padicValNat p s.factorial + padicValNat p t.factorial := by
+  dsimp [q6]
   rw [Finset.sum_add_distrib, add_assoc]
   apply Nat.add_le_add_left
   apply replacement_factorial_bound
@@ -1255,10 +1199,10 @@ lemma replacement_pole (p d : ℕ) [Fact p.Prime] (u : Finset ℕ) (m : ℕ → 
 lemma replacement_pole_tight (p d n : ℕ) [Fact p.Prime]
     (hd : 0<d) (hdp : d≤p-1) (u : Finset ℕ) (m : ℕ → ℕ)
     (hu : ∀ j∈u, 0<j) (hn : ∑ j∈u, j*m j = n)
-    (he : partitionPole p u (fun j => j/d) m = poleBudget p d n) :
+    (he : q6 p u (fun j => j/d) m = q5 p d n) :
     let s := ∑ j∈u, (j/d)*m j
     let t := ∑ j∈u, (j%d)*m j
-    s + padicValNat p s.factorial + padicValNat p t.factorial = poleBudget p d n := by
+    s + padicValNat p s.factorial + padicValNat p t.factorial = q5 p d n := by
   dsimp
   have hw := replacement_weight u d m
   rw [hn] at hw
@@ -1278,19 +1222,19 @@ lemma replacement_pole_tight (p d n : ℕ) [Fact p.Prime]
     omega
   exact factorial_budget p d s t (n/d) hdp hs ht
 
-end CubicFactorial
-namespace CubicFactorial
+end q3
+namespace q3
 
-noncomputable def normalizedFactorial (p m : ℕ) [Fact p.Prime] : localPolys p :=
+noncomputable def q11 (p m : ℕ) [Fact p.Prime] : q1 p :=
   ⟨_,constant_local p _ (valuation_clear p m.factorial (Nat.factorial_ne_zero _))⟩
 
-noncomputable def normalizedPartition (p : ℕ) [Fact p.Prime] (u : Finset ℕ)
-    (k m : ℕ → ℕ) (hb : ∀ j∈u, scaledBlock p (k j) j ∈ localPolys p) : localPolys p :=
+noncomputable def q7 (p : ℕ) [Fact p.Prime] (u : Finset ℕ)
+    (k m : ℕ → ℕ) (hb : ∀ j∈u, q4 p (k j) j ∈ q1 p) : q1 p :=
   u.attach.prod fun j =>
-    (⟨_,hb j j.property⟩ : localPolys p)^(m j) * normalizedFactorial p (m j)
+    (⟨_,hb j j.property⟩ : q1 p)^(m j) * q11 p (m j)
 
 lemma normalizedFactorial_eq (p m : ℕ) [Fact p.Prime] :
-    (normalizedFactorial p m : Polynomial ℚ) =
+    (q11 p m : Polynomial ℚ) =
       Polynomial.C ((Nat.divMaxPow m.factorial p : ℚ)⁻¹) := by
   have hp : p.Prime := Fact.out
   have he : (p : ℚ)^padicValNat p m.factorial * (Nat.divMaxPow m.factorial p : ℚ) = m.factorial := by
@@ -1300,50 +1244,50 @@ lemma normalizedFactorial_eq (p m : ℕ) [Fact p.Prime] :
   rw [←he, div_mul_eq_div_div, div_self (pow_ne_zero _ hp0), one_div]
 
 lemma normalizedPartition_eq (p : ℕ) [Fact p.Prime] (u : Finset ℕ)
-    (k m : ℕ → ℕ) (hb : ∀ j∈u, scaledBlock p (k j) j ∈ localPolys p) :
-    (normalizedPartition p u k m hb : Polynomial ℚ) =
-      (p : Polynomial ℚ)^(partitionPole p u k m) * partitionWeight u m := by
-  change ((localPolys p).subtype (normalizedPartition p u k m hb)) = _
-  unfold normalizedPartition partitionPole partitionWeight
+    (k m : ℕ → ℕ) (hb : ∀ j∈u, q4 p (k j) j ∈ q1 p) :
+    (q7 p u k m hb : Polynomial ℚ) =
+      (p : Polynomial ℚ)^(q6 p u k m) * q13 u m := by
+  change ((q1 p).subtype (q7 p u k m hb)) = _
+  unfold q7 q6 q13
   rw [map_prod]
   rw [← Finset.prod_pow_eq_pow_sum, ← Finset.prod_mul_distrib]
   rw [← Finset.prod_attach u]
   apply Finset.prod_congr rfl
   intro j hj
   simp only [map_mul,map_pow]
-  change (scaledBlock p (k j) j)^(m j) * Polynomial.C ((p : ℚ)^padicValNat p (m j).factorial /
+  change (q4 p (k j) j)^(m j) * Polynomial.C ((p : ℚ)^padicValNat p (m j).factorial /
     (m j).factorial) = _
   rw [scaledBlock_eq, mul_pow, ←pow_mul, div_eq_mul_inv, map_mul,map_pow,
     Polynomial.C_eq_natCast, pow_add]
   ring
 
 lemma residue_from_pole (p : ℕ) [Fact p.Prime] (u : Finset ℕ) (k m : ℕ → ℕ)
-    (hb : ∀ j∈u, scaledBlock p (k j) j ∈ localPolys p)
-    (e : ℕ) (he : partitionPole p u k m ≤ e) :
-    ∃ h : (p : Polynomial ℚ)^e * partitionWeight u m ∈ localPolys p,
-      reducePoly p ⟨_,h⟩ =
-        if e = partitionPole p u k m then reducePoly p (normalizedPartition p u k m hb) else 0 := by
+    (hb : ∀ j∈u, q4 p (k j) j ∈ q1 p)
+    (e : ℕ) (he : q6 p u k m ≤ e) :
+    ∃ h : (p : Polynomial ℚ)^e * q13 u m ∈ q1 p,
+      q2 p ⟨_,h⟩ =
+        if e = q6 p u k m then q2 p (q7 p u k m hb) else 0 := by
   classical
   have hv := normalizedPartition_eq p u k m hb
   obtain ⟨t,ht⟩ := Nat.exists_eq_add_of_le he
-  let A := normalizedPartition p u k m hb
-  let B := (p : localPolys p)^t*A
-  have heq : (B : Polynomial ℚ) = (p : Polynomial ℚ)^e*partitionWeight u m := by
+  let A := q7 p u k m hb
+  let B := (p : q1 p)^t*A
+  have heq : (B : Polynomial ℚ) = (p : Polynomial ℚ)^e*q13 u m := by
     change (p : Polynomial ℚ)^t * (A : Polynomial ℚ) = _
     rw [hv, ht, pow_add]; ring
   refine ⟨heq ▸ B.property,?_⟩
-  have hB : (⟨_,heq ▸ B.property⟩ : localPolys p)=B := Subtype.ext heq.symm
+  have hB : (⟨_,heq ▸ B.property⟩ : q1 p)=B := Subtype.ext heq.symm
   rw [hB]
   cases t with
   | zero => simp [B,A,ht]
   | succ t =>
-    have hne : e ≠ partitionPole p u k m := by omega
+    have hne : e ≠ q6 p u k m := by omega
     rw [if_neg hne]
-    change reducePoly p ((p : localPolys p)^(t+1)*A) = 0
+    change q2 p ((p : q1 p)^(t+1)*A) = 0
     rw [pow_succ', mul_assoc, reducePoly_prime_mul]
 
-lemma reducePoly_degree_bound (p : ℕ) [Fact p.Prime] (P : localPolys p) :
-    (reducePoly p P).natDegree ≤ P.val.natDegree := by
+lemma reducePoly_degree_bound (p : ℕ) [Fact p.Prime] (P : q1 p) :
+    (q2 p P).natDegree ≤ P.val.natDegree := by
   apply Polynomial.natDegree_le_iff_coeff_eq_zero.mpr
   intro i hi
   rw [reducePoly_coeff]
@@ -1363,8 +1307,8 @@ lemma scalar_inverse_residue_nonzero (p n : ℕ) [Fact p.Prime] (hn : ¬p ∣ n)
   rw [map_inv₀,hu,inv_one] at hval
   exact (lt_irrefl 1) hval
 
-end CubicFactorial
-namespace CubicFactorial
+end q3
+namespace q3
 
 def twoPart (i j a b k : ℕ) : ℕ := if k=i then a else if k=j then b else 0
 
@@ -1419,7 +1363,7 @@ lemma pure_replacement (u : Finset ℕ) (d : ℕ) (m : ℕ → ℕ)
   rwa [ha,hb]
 
 lemma tight_twoPart_exists (p d n : ℕ) [Fact p.Prime] (hd : 0<d) (hdp : d≤p-1) :
-    ∃ s≤n/d, s + padicValNat p s.factorial + padicValNat p (n-d*s).factorial = poleBudget p d n := by
+    ∃ s≤n/d, s + padicValNat p s.factorial + padicValNat p (n-d*s).factorial = q5 p d n := by
   refine ⟨n/d,le_rfl,?_⟩
   have he : n-d*(n/d) = n%d := by
     have hm := Nat.mod_add_div n d
@@ -1427,22 +1371,22 @@ lemma tight_twoPart_exists (p d n : ℕ) [Fact p.Prime] (hd : 0<d) (hdp : d≤p-
   have hp : p.Prime := Fact.out
   have hunit : ¬p ∣ (n%d).factorial :=
     fun h => (not_le.mpr (by have := Nat.mod_lt n hd; omega)) (hp.dvd_factorial.mp h)
-  rw [he, padicValNat.eq_zero_of_not_dvd hunit, add_zero, poleBudget]
+  rw [he, padicValNat.eq_zero_of_not_dvd hunit, add_zero, q5]
 
 lemma large_prime_degree_isolation (p d n : ℕ) [Fact p.Prime]
     (hd : 2≤d) (hdp : d≤p-1)
     (u : Finset ℕ) (m : ℕ → ℕ) (hsupport : ∀ j, j∉u → m j=0)
     (hpos : ∀ j∈u, 0<j) (hn : ∑ j∈u, j*m j=n)
-    (he : partitionPole p u (fun j=>j/d) m = poleBudget p d n) :
+    (he : q6 p u (fun j=>j/d) m = q5 p d n) :
     let s := Nat.find (tight_twoPart_exists p d n (by omega) hdp)
     m = twoPart d 1 s (n-d*s) ∨
-      (partitionWeight u m).natDegree < 3*n+s+(n-d*s) := by
+      (q13 u m).natDegree < 3*n+s+(n-d*s) := by
   dsimp only
   let s := Nat.find (tight_twoPart_exists p d n (by omega) hdp)
   let a := ∑ j∈u, (j/d)*m j
   let b := ∑ j∈u, (j%d)*m j
   change m = twoPart d 1 s (n-d*s) ∨
-    (partitionWeight u m).natDegree < 3*n+s+(n-d*s)
+    (q13 u m).natDegree < 3*n+s+(n-d*s)
   have hwt : d*a+b=n := by simpa [a,b,hn] using replacement_weight u d m
   have hat : a≤n/d := (Nat.le_div_iff_mul_le (by omega : 0<d)).2 (by rw [mul_comm,←hwt]; omega)
   have hb : b=n-d*a := by omega
@@ -1451,7 +1395,7 @@ lemma large_prime_degree_isolation (p d n : ℕ) [Fact p.Prime]
   have hsa : s≤a := by
     apply Nat.find_min'
     exact ⟨hat,hb ▸ hav⟩
-  have hsum : (partitionWeight u m).natDegree ≤ 3*n+(∑ j∈u,m j) := by
+  have hsum : (q13 u m).natDegree ≤ 3*n+(∑ j∈u,m j) := by
     simpa only [Finset.sum_add_distrib, ←Finset.mul_sum, hn] using partitionWeight_degree_bound u m
   have hcount : (∑ j∈u,m j) ≤ a+b := replacement_amount u d m hd hpos
   have hsd : d*s ≤ n := by
@@ -1476,8 +1420,8 @@ lemma large_prime_degree_isolation (p d n : ℕ) [Fact p.Prime]
     rw [heq,hb,hsa']
     exact Or.inl rfl
 
-end CubicFactorial
-namespace CubicFactorial
+end q3
+namespace q3
 
 lemma local_powerScalar_mul (p e : ℕ) [Fact p.Prime] (P : Polynomial ℚ) :
     ((p : Polynomial ℚ)^e * P).natDegree ≤ P.natDegree := by
@@ -1485,55 +1429,55 @@ lemma local_powerScalar_mul (p e : ℕ) [Fact p.Prime] (P : Polynomial ℚ) :
   exact Polynomial.natDegree_C_mul_le _ _
 
 lemma scaledBlock_top (p e j : ℕ) :
-    (scaledBlock p e j).coeff (3*j+1) = (p : ℚ)^e * ((j : ℚ)*(3*j+1))⁻¹ := by
+    (q4 p e j).coeff (3*j+1) = (p : ℚ)^e * ((j : ℚ)*(3*j+1))⁻¹ := by
   rw [scaledBlock_eq,←Polynomial.C_eq_natCast,←map_pow, Polynomial.coeff_C_mul,block_top]
 
 lemma scaledBlock_degree_bound (p e j : ℕ) [Fact p.Prime]
-    (hb : scaledBlock p e j ∈ localPolys p) :
-    (reducePoly p ⟨_,hb⟩).natDegree ≤ 3*j+1 := by
+    (hb : q4 p e j ∈ q1 p) :
+    (q2 p ⟨_,hb⟩).natDegree ≤ 3*j+1 := by
   refine (reducePoly_degree_bound p ⟨_,hb⟩).trans ?_
-  change (scaledBlock p e j).natDegree ≤ _
+  change (q4 p e j).natDegree ≤ _
   rw [scaledBlock_eq]
   exact (local_powerScalar_mul p e _).trans (block_degree_bound j)
 
-lemma scaledBlock_degree_exact (p e j n : ℕ) [Fact p.Prime]
-    (hb : scaledBlock p e j ∈ localPolys p)
+lemma q16 (p e j n : ℕ) [Fact p.Prime]
+    (hb : q4 p e j ∈ q1 p)
     (hn : ¬p ∣ n) (ht : (p : ℚ)^e * ((j : ℚ)*(3*j+1))⁻¹ = (n : ℚ)⁻¹) :
-    (reducePoly p ⟨_,hb⟩).natDegree = 3*j+1 := by
+    (q2 p ⟨_,hb⟩).natDegree = 3*j+1 := by
   refine le_antisymm (scaledBlock_degree_bound p e j hb) (Polynomial.le_natDegree_of_ne_zero ?_)
   rw [reducePoly_coeff]
-  have h := scalar_inverse_residue_nonzero p n hn (inv_local p n hn)
+  have h := scalar_inverse_residue_nonzero p n hn (q14 p n hn)
   convert h using 2
   apply Subtype.ext
   exact (scaledBlock_top p e j).trans ht
 
 lemma residue_normalizedFactorial (p m : ℕ) [Fact p.Prime] :
-    ∃ a : residueK p, a≠0 ∧ reducePoly p (normalizedFactorial p m) = Polynomial.C a := by
+    ∃ a : residueK p, a≠0 ∧ q2 p (q11 p m) = Polynomial.C a := by
   let n := Nat.divMaxPow m.factorial p
   have hn : ¬p ∣ n := Nat.not_dvd_divMaxPow (Fact.out : p.Prime).one_lt (Nat.factorial_ne_zero _)
-  let a : pIntegers p := ⟨_,inv_local p n hn⟩
-  have he : (normalizedFactorial p m) = liftEquiv p (Polynomial.C a) := by
+  let a : pIntegers p := ⟨_,q14 p n hn⟩
+  have he : (q11 p m) = liftEquiv p (Polynomial.C a) := by
     apply Subtype.ext
     rw [normalizedFactorial_eq]
     change Polynomial.C ((n : ℚ)⁻¹) = (Polynomial.C a).map (pIntegers p).subtype
     simp [a]
   refine ⟨IsLocalRing.residue _ a,scalar_inverse_residue_nonzero p n hn _,?_⟩
   rw [he]
-  simp [reducePoly]
+  simp [q2]
 
 lemma large_prime_block_degrees (p d : ℕ) [Fact p.Prime] (hp : 5≤p)
     (hd : 3*d+1=p ∨ 3*d+1=2*p) :
-    (reducePoly p ⟨_,single_block_bound p d 1 hp hd (by decide)⟩).natDegree = 4 ∧
-    (reducePoly p ⟨_,single_block_bound p d d hp hd (by omega)⟩).natDegree = 3*d+1 := by
+    (q2 p ⟨_,single_block_bound p d 1 hp hd (by decide)⟩).natDegree = 4 ∧
+    (q2 p ⟨_,single_block_bound p d d hp hd (by omega)⟩).natDegree = 3*d+1 := by
   have hd0 : 0<d := by omega
   constructor
   · have hdiv : 1/d=0 := Nat.div_eq_of_lt (by omega)
     simp only [hdiv]
-    exact scaledBlock_degree_exact p 0 1 4 _ (Nat.not_dvd_of_pos_of_lt (by decide) (by omega)) (by norm_num)
+    exact q16 p 0 1 4 _ (Nat.not_dvd_of_pos_of_lt (by decide) (by omega)) (by norm_num)
   · simp only [Nat.div_self hd0]
     have hp0 : (p:ℚ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
     rcases hd with h | h
-    · apply scaledBlock_degree_exact p 1 d d _
+    · apply q16 p 1 d d _
         (Nat.not_dvd_of_pos_of_lt hd0 (by omega))
       rw [show 3*(d:ℚ)+1 = p by exact_mod_cast h,pow_one]
       field_simp
@@ -1542,35 +1486,35 @@ lemma large_prime_block_degrees (p d : ℕ) [Fact p.Prime] (hp : 5≤p)
         rcases (Fact.out : p.Prime).dvd_mul.mp hdiv with htwo | hdvd
         · exact Nat.not_dvd_of_pos_of_lt (by decide) (by omega : 2<p) htwo
         · exact Nat.not_dvd_of_pos_of_lt hd0 (by omega : d<p) hdvd
-      apply scaledBlock_degree_exact p 1 d (2*d) _ hn
+      apply q16 p 1 d (2*d) _ hn
       rw [show 3*(d:ℚ)+1 = 2*p by exact_mod_cast h,pow_one]
       push_cast
       field_simp
       <;> ring
 
 lemma reduce_normalizedPartition (p : ℕ) [Fact p.Prime] (u : Finset ℕ)
-    (k m : ℕ → ℕ) (hb : ∀ j, scaledBlock p (k j) j ∈ localPolys p) :
-    reducePoly p (normalizedPartition p u k m (fun j _ => hb j)) =
-      ∏ j ∈ u, (reducePoly p ⟨_,hb j⟩)^(m j) * reducePoly p (normalizedFactorial p (m j)) := by
-  unfold normalizedPartition
+    (k m : ℕ → ℕ) (hb : ∀ j, q4 p (k j) j ∈ q1 p) :
+    q2 p (q7 p u k m (fun j _ => hb j)) =
+      ∏ j ∈ u, (q2 p ⟨_,hb j⟩)^(m j) * q2 p (q11 p (m j)) := by
+  unfold q7
   rw [map_prod,← Finset.prod_attach u (fun j : ℕ =>
-    (reducePoly p ⟨_,hb j⟩)^(m j) * reducePoly p (normalizedFactorial p (m j)))]
+    (q2 p ⟨_,hb j⟩)^(m j) * q2 p (q11 p (m j)))]
   simp only [map_mul,map_pow]
 
 lemma scaledBlock_zero_index (p e : ℕ) [Fact p.Prime] :
-    scaledBlock p e 0 ∈ localPolys p := by
-  simp [scaledBlock]
+    q4 p e 0 ∈ q1 p := by
+  simp [q4]
 
 lemma twoPart_residue_degree (p : ℕ) [Fact p.Prime] (u : Finset ℕ) (k : ℕ → ℕ)
-    (hb : ∀ j, scaledBlock p (k j) j ∈ localPolys p)
+    (hb : ∀ j, q4 p (k j) j ∈ q1 p)
     (i j a b : ℕ) (hij : i≠j) (hi : a≠0 → i∈u) (hj : b≠0 → j∈u)
-    (hni : reducePoly p ⟨_,hb i⟩≠0) (hnj : reducePoly p ⟨_,hb j⟩≠0) :
-    let R := reducePoly p (normalizedPartition p u k (twoPart i j a b) (fun l _ => hb l))
+    (hni : q2 p ⟨_,hb i⟩≠0) (hnj : q2 p ⟨_,hb j⟩≠0) :
+    let R := q2 p (q7 p u k (twoPart i j a b) (fun l _ => hb l))
     R ≠ 0 ∧ R.natDegree =
-      a*(reducePoly p ⟨_,hb i⟩).natDegree + b*(reducePoly p ⟨_,hb j⟩).natDegree := by
+      a*(q2 p ⟨_,hb i⟩).natDegree + b*(q2 p ⟨_,hb j⟩).natDegree := by
   dsimp only
   rw [reduce_normalizedPartition, twoPart_prod u i j a b hij hi hj
-    (fun l c => (reducePoly p ⟨_,hb l⟩)^c * reducePoly p (normalizedFactorial p c))]
+    (fun l c => (q2 p ⟨_,hb l⟩)^c * q2 p (q11 p c))]
   · obtain ⟨c,hc,hC⟩ := residue_normalizedFactorial p a
     obtain ⟨d,hd,hD⟩ := residue_normalizedFactorial p b
     rw [hC,hD]
@@ -1583,21 +1527,21 @@ lemma twoPart_residue_degree (p : ℕ) [Fact p.Prime] (u : Finset ℕ) (k : ℕ 
         Polynomial.natDegree_mul_C_of_isUnit (isUnit_iff_ne_zero.mpr hd)]
       simp only [Polynomial.natDegree_pow]
   · intro l
-    have h : normalizedFactorial p 0 = 1 := by
+    have h : q11 p 0 = 1 := by
       apply Subtype.ext
-      simp [normalizedFactorial]
+      simp [q11]
     simp only [pow_zero, h, map_one, mul_one]
 
-end CubicFactorial
-namespace CubicFactorial
+end q3
+namespace q3
 
 noncomputable def cubicPartition (n : ℕ) (l : ℕ →₀ ℕ) : Polynomial ℚ :=
-  ∏ j ∈ Icc 1 n, if j ∣ l j then blockWeight j^(l j/j) *
+  ∏ j ∈ Icc 1 n, if j ∣ l j then q18 j^(l j/j) *
     algebraMap ℚ (Polynomial ℚ) (1/(l j/j).factorial) else 0
 
 lemma cubicPartition_eq (n : ℕ) (l : ℕ →₀ ℕ) (h : ∀ j∈Icc 1 n, j∣l j) :
-    cubicPartition n l = partitionWeight (Icc 1 n) (fun j => l j/j) := by
-  unfold cubicPartition partitionWeight
+    cubicPartition n l = q13 (Icc 1 n) (fun j => l j/j) := by
+  unfold cubicPartition q13
   apply Finset.prod_congr rfl
   intro j hj
   simp [h j hj, Polynomial.algebraMap_eq, one_div]
@@ -1608,7 +1552,7 @@ lemma cubicPartition_zero (n : ℕ) (l : ℕ →₀ ℕ) (h : ¬∀ j∈Icc 1 n,
   obtain ⟨j,hj,h⟩ := h
   exact Finset.prod_eq_zero hj (if_neg h)
 
-lemma cubicPartition_multiplicities (n : ℕ) (l : ℕ →₀ ℕ)
+lemma q15 (n : ℕ) (l : ℕ →₀ ℕ)
     (hl : l ∈ (Icc 1 n).finsuppAntidiag n) (h : ∀ j∈Icc 1 n, j∣l j) :
     (∑ j∈Icc 1 n, j*(l j/j)) = n ∧ ∀ j, j∉Icc 1 n → l j/j=0 := by
   have hsum := (Finset.mem_finsuppAntidiag.mp hl).1
@@ -1670,57 +1614,57 @@ lemma realize_twoPart (d n a b : ℕ) (hd : 2≤d) (hw : d*a+b=n) :
     · rw [Nat.mul_div_cancel_left _ h]
 
 lemma twoPart_pole (p d n a b : ℕ) (hd : 2≤d) (hw : d*a+b=n) :
-    partitionPole p (Icc 1 n) (fun j => j/d) (twoPart d 1 a b) =
+    q6 p (Icc 1 n) (fun j => j/d) (twoPart d 1 a b) =
       a + padicValNat p a.factorial + padicValNat p b.factorial := by
   obtain ⟨ha,hb⟩ := twoPart_mem d n a b hd hw
-  unfold partitionPole
+  unfold q6
   rw [twoPart_sum _ d 1 a b (by omega) ha hb
     (fun j c => (j/d)*c + padicValNat p c.factorial) (by simp)]
   simp [Nat.div_self (by omega : 0<d),Nat.div_eq_of_lt (by omega : 1<d)]
 
 lemma normalized_upper_sum (p d n : ℕ) [Fact p.Prime]
-    (hd : 0<d) (hdp : d≤p-1) (hb : ∀ j, 0<j → scaledBlock p (j/d) j ∈ localPolys p)
+    (hd : 0<d) (hdp : d≤p-1) (hb : ∀ j, 0<j → q4 p (j/d) j ∈ q1 p)
     (Q : ℕ → Polynomial ℚ) (h0 : Q 0=1)
     (hQ : ∀ j k : ℕ, (Q (j+1)).eval (k : ℚ) =
       ∑ i ∈ Icc 1 k, (i : ℚ)^3 * (Q j).eval (i : ℚ)) :
-    ∃ h : (p : Polynomial ℚ)^(poleBudget p d n)*Q n ∈ localPolys p,
-      reducePoly p ⟨_,h⟩ = ∑ l ∈ ((Icc 1 n).finsuppAntidiag n).attach,
-        reducePoly p ⟨_,partition_local p d n hd hdp hb l l.property⟩ := by
+    ∃ h : (p : Polynomial ℚ)^(q5 p d n)*Q n ∈ q1 p,
+      q2 p ⟨_,h⟩ = ∑ l ∈ ((Icc 1 n).finsuppAntidiag n).attach,
+        q2 p ⟨_,q12 p d n hd hdp hb l l.property⟩ := by
   let A := ((Icc 1 n).finsuppAntidiag n).attach.sum fun l =>
-      (⟨_,partition_local p d n hd hdp hb l l.property⟩ : localPolys p)
-  have hA : (A : Polynomial ℚ) = (p : Polynomial ℚ)^(poleBudget p d n)*Q n := by
-    change (localPolys p).subtype A = _
+      (⟨_,q12 p d n hd hdp hb l l.property⟩ : q1 p)
+  have hA : (A : Polynomial ℚ) = (p : Polynomial ℚ)^(q5 p d n)*Q n := by
+    change (q1 p).subtype A = _
     unfold A
     rw [map_sum,cubicExpansion Q h0 hQ n,Finset.mul_sum]
     change (∑ l ∈ ((Icc 1 n).finsuppAntidiag n).attach,
-      (p : Polynomial ℚ)^(poleBudget p d n)*cubicPartition n l.val) =
+      (p : Polynomial ℚ)^(q5 p d n)*cubicPartition n l.val) =
       ∑ l ∈ (Icc 1 n).finsuppAntidiag n,
-      (p : Polynomial ℚ)^(poleBudget p d n)*cubicPartition n l
-    exact Finset.sum_attach _ (fun l => (p : Polynomial ℚ)^(poleBudget p d n)*cubicPartition n l)
+      (p : Polynomial ℚ)^(q5 p d n)*cubicPartition n l
+    exact Finset.sum_attach _ (fun l => (p : Polynomial ℚ)^(q5 p d n)*cubicPartition n l)
   refine ⟨hA ▸ A.property,?_⟩
-  have he : (⟨_,hA ▸ A.property⟩ : localPolys p) = A := Subtype.ext hA.symm
+  have he : (⟨_,hA ▸ A.property⟩ : q1 p) = A := Subtype.ext hA.symm
   rw [he]
   exact map_sum _ _ _
 
-end CubicFactorial
+end q3
 
-namespace CubicFactorial
+namespace q3
 
 lemma cubicPartition_scaled_residue (p d n : ℕ) [Fact p.Prime]
     (hd : 0<d) (hdp : d≤p-1)
-    (hb : ∀ j, 0<j → scaledBlock p (j/d) j ∈ localPolys p)
-    (k : ℕ → ℕ) (hk : ∀ j, scaledBlock p (k j) j ∈ localPolys p)
+    (hb : ∀ j, 0<j → q4 p (j/d) j ∈ q1 p)
+    (k : ℕ → ℕ) (hk : ∀ j, q4 p (k j) j ∈ q1 p)
     (l : ℕ →₀ ℕ) (hl : l ∈ (Icc 1 n).finsuppAntidiag n)
     (hgood : ∀ j∈Icc 1 n, j∣l j)
-    (hle : partitionPole p (Icc 1 n) k (fun j => l j/j) ≤ poleBudget p d n) :
-    reducePoly p ⟨_,partition_local p d n hd hdp hb l hl⟩ =
-      if poleBudget p d n = partitionPole p (Icc 1 n) k (fun j => l j/j)
-      then reducePoly p (normalizedPartition p (Icc 1 n) k (fun j => l j/j) (fun j _ => hk j))
+    (hle : q6 p (Icc 1 n) k (fun j => l j/j) ≤ q5 p d n) :
+    q2 p ⟨_,q12 p d n hd hdp hb l hl⟩ =
+      if q5 p d n = q6 p (Icc 1 n) k (fun j => l j/j)
+      then q2 p (q7 p (Icc 1 n) k (fun j => l j/j) (fun j _ => hk j))
       else 0 := by
   obtain ⟨h,he⟩ := residue_from_pole p (Icc 1 n) k (fun j => l j/j)
-    (fun j _ => hk j) (poleBudget p d n) hle
-  have hc : (⟨_,partition_local p d n hd hdp hb l hl⟩ : localPolys p) =
-      ⟨_,h⟩ := Subtype.ext (congrArg ((p : Polynomial ℚ)^(poleBudget p d n) * ·)
+    (fun j _ => hk j) (q5 p d n) hle
+  have hc : (⟨_,q12 p d n hd hdp hb l hl⟩ : q1 p) =
+      ⟨_,h⟩ := Subtype.ext (congrArg ((p : Polynomial ℚ)^(q5 p d n) * ·)
         (cubicPartition_eq n l hgood))
   exact hc.symm ▸ he
 
@@ -1729,14 +1673,14 @@ theorem large_prime_denom_exact (p d : ℕ) [Fact p.Prime] (hp : 5≤p)
     (Q : ℕ → Polynomial ℚ) (h0 : Q 0=1)
     (hQ : ∀ j k : ℕ, (Q (j+1)).eval (k : ℚ) =
       ∑ i ∈ Icc 1 k, (i : ℚ)^3 * (Q j).eval (i : ℚ)) (n : ℕ) :
-    (coeffDen (Q n)).factorization p = poleBudget p d n := by
+    (coeffDen (Q n)).factorization p = q5 p d n := by
   classical
   have hd2 : 2≤d := by omega
   have hd0 : 0<d := by omega
   have hdp : d≤p-1 := by omega
   have hb (j : ℕ) (hj : 0<j) := single_block_bound p d j hp hd hj
   let k := fun j => j/d
-  have hk (j : ℕ) : scaledBlock p (k j) j ∈ localPolys p := by
+  have hk (j : ℕ) : q4 p (k j) j ∈ q1 p := by
     rcases Nat.eq_zero_or_pos j with rfl|hj
     · exact scaledBlock_zero_index _ _
     · exact hb j hj
@@ -1747,22 +1691,22 @@ theorem large_prime_denom_exact (p d : ℕ) [Fact p.Prime] (hp : 5≤p)
   let t := n-d*s
   let D := 3*n+s+t
   have hspec : s≤n/d ∧ s + padicValNat p s.factorial + padicValNat p t.factorial =
-      poleBudget p d n := Nat.find_spec (tight_twoPart_exists p d n hd0 hdp)
+      q5 p d n := Nat.find_spec (tight_twoPart_exists p d n hd0 hdp)
   have hwt : d*s+t=n := Nat.add_sub_of_le (by
     rw [Nat.mul_comm]
     exact (Nat.le_div_iff_mul_le hd0).mp hspec.1)
   obtain ⟨v,hv,hvdiv,hvm⟩ := realize_twoPart d n s t hd2 hwt
   let V : {l // l ∈ (Icc 1 n).finsuppAntidiag n} := ⟨v,hv⟩
   let R (l : {l // l ∈ (Icc 1 n).finsuppAntidiag n}) :=
-    reducePoly p ⟨_,partition_local p d n hd0 hdp hb l l.property⟩
+    q2 p ⟨_,q12 p d n hd0 hdp hb l l.property⟩
   have hR (l : {l // l ∈ (Icc 1 n).finsuppAntidiag n})
       (hgood : ∀ j∈Icc 1 n, j∣l.val j) :
-      R l = if poleBudget p d n = partitionPole p (Icc 1 n) k (fun j => l.val j/j)
-        then reducePoly p (normalizedPartition p (Icc 1 n) k (fun j => l.val j/j) (fun j _ => hk j))
+      R l = if q5 p d n = q6 p (Icc 1 n) k (fun j => l.val j/j)
+        then q2 p (q7 p (Icc 1 n) k (fun j => l.val j/j) (fun j _ => hk j))
         else 0 := by
-    have hwt := (cubicPartition_multiplicities n l l.property hgood).1
+    have hwt := (q15 n l l.property hgood).1
     apply cubicPartition_scaled_residue p d n hd0 hdp hb k hk l l.property hgood
-    simpa only [partitionPole,k,id_eq,hwt] using
+    simpa only [q6,k,id_eq,hwt] using
       partition_budget p d hd0 hdp (Icc 1 n) id (fun j => l.val j/j) (fun j hj => (mem_Icc.mp hj).1)
   have htop : (R V).coeff D ≠ 0 := by
     have hspec' := (twoPart_pole p d n s t hd2 hwt).trans hspec.2
@@ -1770,14 +1714,14 @@ theorem large_prime_denom_exact (p d : ℕ) [Fact p.Prime] (hp : 5≤p)
     change R V = _ at hRV
     dsimp only [V] at hRV
     rw [hvm] at hRV
-    change partitionPole p (Icc 1 n) k (twoPart d 1 s t) = poleBudget p d n at hspec'
+    change q6 p (Icc 1 n) k (twoPart d 1 s t) = q5 p d n at hspec'
     rw [if_pos hspec'.symm] at hRV
     obtain ⟨hs,ht⟩ := twoPart_mem d n s t hd2 hwt
     obtain ⟨h1,hdg⟩ := large_prime_block_degrees p d hp hd
-    change (reducePoly p ⟨_,hk 1⟩).natDegree = 4 at h1
-    change (reducePoly p ⟨_,hk d⟩).natDegree = 3*d+1 at hdg
-    have hn1 : reducePoly p ⟨_,hk 1⟩ ≠ 0 := by intro hz; simp [hz] at h1
-    have hnd : reducePoly p ⟨_,hk d⟩ ≠ 0 := by intro hz; simp [hz] at hdg
+    change (q2 p ⟨_,hk 1⟩).natDegree = 4 at h1
+    change (q2 p ⟨_,hk d⟩).natDegree = 3*d+1 at hdg
+    have hn1 : q2 p ⟨_,hk 1⟩ ≠ 0 := by intro hz; simp [hz] at h1
+    have hnd : q2 p ⟨_,hk d⟩ ≠ 0 := by intro hz; simp [hz] at hdg
     obtain ⟨hne,hdeg⟩ := twoPart_residue_degree p (Icc 1 n) k hk d 1 s t (by omega) hs ht hnd hn1
     rw [hdg,h1] at hdeg
     have hD : s*(3*d+1)+t*4 = D := by
@@ -1798,7 +1742,7 @@ theorem large_prime_denom_exact (p d : ℕ) [Fact p.Prime] (hp : 5≤p)
   by_cases hgood : ∀ j∈Icc 1 n, j∣l.val j
   · rw [hR l hgood]
     split_ifs with he
-    · have ⟨hn,hsupp⟩ := cubicPartition_multiplicities n l l.property hgood
+    · have ⟨hn,hsupp⟩ := q15 n l l.property hgood
       rcases large_prime_degree_isolation p d n hd2 hdp (Icc 1 n) (fun j => l.val j/j)
           hsupp (fun j hj => (mem_Icc.mp hj).1) hn he.symm with hcanon | hlt
       · exact False.elim (hne (Subtype.ext (cubicPartition_inj n l v l.property hv hgood hvdiv (hcanon.trans hvm.symm))))
@@ -1807,25 +1751,25 @@ theorem large_prime_denom_exact (p d : ℕ) [Fact p.Prime] (hp : 5≤p)
         rw [normalizedPartition_eq]
         exact local_powerScalar_mul _ _ _
     · simp
-  · have hr : (⟨_,partition_local p d n hd0 hdp hb l l.property⟩ : localPolys p)=0 := by
+  · have hr : (⟨_,q12 p d n hd0 hdp hb l l.property⟩ : q1 p)=0 := by
       apply Subtype.ext
-      change (p : Polynomial ℚ)^(poleBudget p d n)*cubicPartition n l=0
+      change (p : Polynomial ℚ)^(q5 p d n)*cubicPartition n l=0
       rw [cubicPartition_zero n l hgood,mul_zero]
-    change (reducePoly p ⟨_,partition_local p d n hd0 hdp hb l l.property⟩).coeff D = 0
+    change (q2 p ⟨_,q12 p d n hd0 hdp hb l l.property⟩).coeff D = 0
     rw [hr,map_zero,Polynomial.coeff_zero]
 
-end CubicFactorial
-namespace CubicFactorial
+end q3
+namespace q3
 
-def threeExponent (j : ℕ) : ℕ := if 4≤j then j/2-1 else j/2
+def q9 (j : ℕ) : ℕ := if 4≤j then j/2-1 else j/2
 
-lemma threeExponent_local (j : ℕ) : scaledBlock 3 (threeExponent j) j ∈ localPolys 3 := by
-  unfold threeExponent
+lemma q10 (j : ℕ) : q4 3 (q9 j) j ∈ q1 3 := by
+  unfold q9
   split_ifs with h
   · exact three_strict_block j h
   · rcases Nat.eq_zero_or_pos j with rfl|hj
     · exact scaledBlock_zero_index _ _
-    · exact three_block_bound j hj
+    · exact q17 j hj
 
 lemma support_sum_three (u : Finset ℕ) (f : ℕ → ℕ)
     (hout : ∀ j, j∉u → f j=0) (hrest : ∀ j∈u, j≠1 → j≠2 → j≠3 → f j=0) :
@@ -1847,46 +1791,46 @@ lemma support_sum_three (u : Finset ℕ) (f : ℕ → ℕ)
     _ = _ := by simp [S,add_assoc]
 
 lemma three_pole_le (u : Finset ℕ) (m : ℕ → ℕ) :
-    partitionPole 3 u threeExponent m ≤ partitionPole 3 u (fun j => j/2) m := by
+    q6 3 u q9 m ≤ q6 3 u (fun j => j/2) m := by
   apply Finset.sum_le_sum
   intro j hj
   dsimp
   apply Nat.add_le_add_right
   apply Nat.mul_le_mul_right
-  unfold threeExponent
+  unfold q9
   split_ifs <;> omega
 
 lemma three_pole_classification (u : Finset ℕ) (m : ℕ → ℕ) (q r : ℕ) (hr : r≤1)
     (hsupp : ∀ j, j∉u → m j=0) (hpos : ∀ j∈u, 0<j)
     (hwt : (∑ j∈u, j*m j) = 2*q+r)
-    (he : partitionPole 3 u threeExponent m = poleBudget 3 2 (2*q+r)) :
+    (he : q6 3 u q9 m = q5 3 2 (2*q+r)) :
     m = twoPart 2 1 q r ∨
       (r=1 ∧ 0<q ∧ ¬3 ∣ q ∧ (m = twoPart 2 1 (q-1) 3 ∨ m = twoPart 2 3 (q-1) 1)) := by
   let a := m 1
   let b := m 2
   let c := m 3
   have hb := partition_budget 3 2 (by decide) (by decide) u id m hpos
-  change partitionPole 3 u (fun j => j/2) m ≤ poleBudget 3 2 (∑ j∈u, j*m j) at hb
+  change q6 3 u (fun j => j/2) m ≤ q5 3 2 (∑ j∈u, j*m j) at hb
   rw [hwt] at hb
-  have he' : partitionPole 3 u (fun j => j/2) m = poleBudget 3 2 (2*q+r) :=
+  have he' : q6 3 u (fun j => j/2) m = q5 3 2 (2*q+r) :=
     le_antisymm hb (he ▸ three_pole_le u m)
   have hz : ∀ j, j≠1 → j≠2 → j≠3 → m j=0 := by
     intro j h1 h2 h3
     by_cases hj : j∈u
     · by_contra! hm
-      have hlt : partitionPole 3 u threeExponent m < partitionPole 3 u (fun j => j/2) m := by
-        unfold partitionPole
+      have hlt : q6 3 u q9 m < q6 3 u (fun j => j/2) m := by
+        unfold q6
         apply Finset.sum_lt_sum
         · intro i hi
           dsimp only
           apply Nat.add_le_add_right
           apply Nat.mul_le_mul_right
-          unfold threeExponent
+          unfold q9
           split_ifs <;> omega
         · have h4 : 4≤j := by have := hpos j hj; omega
           refine ⟨j,hj,?_⟩
           dsimp only
-          rw [threeExponent,if_pos h4]
+          rw [q9,if_pos h4]
           exact Nat.add_lt_add_right (Nat.mul_lt_mul_of_pos_right (by omega) (by omega)) _
       omega
     · exact hsupp j hj
@@ -1904,18 +1848,18 @@ lemma three_pole_classification (u : Finset ℕ) (m : ℕ → ℕ) (q r : ℕ) (
   have hwt' := hwt
   rw [hsingle (fun j z => j*z) (by simp),one_mul] at hwt'
   have hq : (2*q+r)/2=q := by omega
-  rw [poleBudget,hq] at hnew
+  rw [q5,hq] at hnew
   let h := q-(b+c)
   have hq' : b+c+h=q := by dsimp [h]; omega
   have ha' : a+c=2*h+r := by omega
   have hcls := extremal_three (b+c) h r hr (by rw [←ha',hq']; exact hnew)
   have hpole := he'
-  unfold partitionPole at hpole
+  unfold q6 at hpole
   rw [hsingle (fun j z => j/2*z + padicValNat 3 z.factorial) (by simp)] at hpole
-  simp only [Nat.reduceDiv,zero_mul,one_mul,zero_add,poleBudget,hq] at hpole
+  simp only [Nat.reduceDiv,zero_mul,one_mul,zero_add,q5,hq] at hpole
   have heval := factorialVal_add_le 3 b c
   have hae : padicValNat 3 a.factorial = padicValNat 3 (a+c).factorial := by
-    have := factorial_valuation_mono 3 (Nat.le_add_right a c)
+    have := q8 3 (Nat.le_add_right a c)
     omega
   have hfact (n : ℕ) (hn : n<3) : padicValNat 3 n.factorial=0 :=
     padicValNat.eq_zero_of_not_dvd (fun h => (not_le.mpr hn) ((Fact.out : Nat.Prime 3).dvd_factorial.mp h))
@@ -1985,25 +1929,25 @@ lemma three_pole_classification (u : Finset ℕ) (m : ℕ → ℕ) (q r : ℕ) (
     · subst j; simp [twoPart,←hc0,c]
     · simp [twoPart,h1,h2,hz j h1 h2 h3]
 
-end CubicFactorial
+end q3
 
-namespace CubicFactorial
+namespace q3
 
 lemma three_block_degree_one :
-    (reducePoly 3 ⟨_,threeExponent_local 1⟩).natDegree=4 :=
-  scaledBlock_degree_exact 3 0 1 4 three_one_block (by decide) (by norm_num)
+    (q2 3 ⟨_,q10 1⟩).natDegree=4 :=
+  q16 3 0 1 4 three_one_block (by decide) (by norm_num)
 
 lemma three_block_degree_two :
-    (reducePoly 3 ⟨_,threeExponent_local 2⟩).natDegree=3 := three_two_residue_degree
+    (q2 3 ⟨_,q10 2⟩).natDegree=3 := three_two_residue_degree
 
 lemma three_block_degree_three :
-    (reducePoly 3 ⟨_,threeExponent_local 3⟩).natDegree=10 :=
-  scaledBlock_degree_exact 3 1 3 10 three_three_block (by decide) (by norm_num)
+    (q2 3 ⟨_,q10 3⟩).natDegree=10 :=
+  q16 3 1 3 10 three_three_block (by decide) (by norm_num)
 
 lemma three_pair_degree (n a b j : ℕ) (hj : j=1 ∨ j=3)
     (hwt : 2*a+j*b=n) :
-    let R := reducePoly 3 (normalizedPartition 3 (Icc 1 n) threeExponent
-      (twoPart 2 j a b) (fun z _ => threeExponent_local z))
+    let R := q2 3 (q7 3 (Icc 1 n) q9
+      (twoPart 2 j a b) (fun z _ => q10 z))
     R≠0 ∧ R.natDegree = 3*a+(3*j+1)*b := by
   dsimp only
   have htwo : a≠0 → 2 ∈ Icc 1 n := fun ha => mem_Icc.mpr ⟨by decide,by omega⟩
@@ -2012,31 +1956,31 @@ lemma three_pair_degree (n a b j : ℕ) (hj : j=1 ∨ j=3)
     have h := Nat.le_mul_of_pos_right j (Nat.pos_of_ne_zero hb)
     exact mem_Icc.mpr ⟨by omega,by omega⟩
   have h2 := three_block_degree_two
-  have hdeg : (reducePoly 3 ⟨_,threeExponent_local j⟩).natDegree = 3*j+1 := by
+  have hdeg : (q2 3 ⟨_,q10 j⟩).natDegree = 3*j+1 := by
     rcases hj with rfl|rfl
     · exact three_block_degree_one
     · exact three_block_degree_three
-  have hn2 : reducePoly 3 ⟨_,threeExponent_local 2⟩ ≠ 0 := by intro hz; simp [hz] at h2
-  have hnj : reducePoly 3 ⟨_,threeExponent_local j⟩ ≠ 0 := by intro hz; simp [hz] at hdeg
-  obtain ⟨hn,he⟩ := twoPart_residue_degree 3 (Icc 1 n) threeExponent
-    threeExponent_local 2 j a b (by omega) htwo hjmem hn2 hnj
+  have hn2 : q2 3 ⟨_,q10 2⟩ ≠ 0 := by intro hz; simp [hz] at h2
+  have hnj : q2 3 ⟨_,q10 j⟩ ≠ 0 := by intro hz; simp [hz] at hdeg
+  obtain ⟨hn,he⟩ := twoPart_residue_degree 3 (Icc 1 n) q9
+    q10 2 j a b (by omega) htwo hjmem hn2 hnj
   rw [h2,hdeg] at he
   exact ⟨hn,he.trans (by ring)⟩
 
 lemma three_pair_pole (n a b : ℕ) (hwt : 2*a+b=n) :
-    partitionPole 3 (Icc 1 n) threeExponent (twoPart 2 1 a b) =
+    q6 3 (Icc 1 n) q9 (twoPart 2 1 a b) =
       a + padicValNat 3 a.factorial + padicValNat 3 b.factorial := by
   obtain ⟨ha,hb⟩ := twoPart_mem 2 n a b (by decide) hwt
-  unfold partitionPole
+  unfold q6
   rw [twoPart_sum _ 2 1 a b (by decide) ha hb
-    (fun j c => threeExponent j*c + padicValNat 3 c.factorial) (by simp)]
-  simp [threeExponent,add_assoc]
+    (fun j c => q9 j*c + padicValNat 3 c.factorial) (by simp)]
+  simp [q9,add_assoc]
 
 theorem three_prime_denom_exact
     (Q : ℕ → Polynomial ℚ) (h0 : Q 0=1)
     (hQ : ∀ j k : ℕ, (Q (j+1)).eval (k : ℚ) =
       ∑ i ∈ Icc 1 k, (i : ℚ)^3 * (Q j).eval (i : ℚ)) (n : ℕ) :
-    (coeffDen (Q n)).factorization 3 = poleBudget 3 2 n := by
+    (coeffDen (Q n)).factorization 3 = q5 3 2 n := by
   classical
   let q := n/2
   let r := n%2
@@ -2051,7 +1995,7 @@ theorem three_prime_denom_exact
     split_ifs with h
     · rcases h with ⟨hr1,hq0,_⟩; omega
     · exact hnqr
-  have ha : partitionPole 3 (Icc 1 n) threeExponent (twoPart 2 1 a b) = poleBudget 3 2 n := by
+  have ha : q6 3 (Icc 1 n) q9 (twoPart 2 1 a b) = q5 3 2 n := by
     rw [three_pair_pole n a b hwt]
     change a + padicValNat 3 a.factorial + padicValNat 3 b.factorial = q + padicValNat 3 q.factorial
     dsimp [a,b]
@@ -2071,21 +2015,21 @@ theorem three_prime_denom_exact
   obtain ⟨v,hv,hvdiv,hvm⟩ := realize_twoPart 2 n a b (by decide) hwt
   let V : {l // l ∈ (Icc 1 n).finsuppAntidiag n} := ⟨v,hv⟩
   obtain ⟨hQloc,hQsum⟩ :=
-    normalized_upper_sum 3 2 n (by decide) (by decide) three_block_bound Q h0 hQ
+    normalized_upper_sum 3 2 n (by decide) (by decide) q17 Q h0 hQ
   let R (l : {l // l ∈ (Icc 1 n).finsuppAntidiag n}) :=
-    reducePoly 3 ⟨_,partition_local 3 2 n (by decide) (by decide) three_block_bound l l.property⟩
+    q2 3 ⟨_,q12 3 2 n (by decide) (by decide) q17 l l.property⟩
   apply exact_denom_of_nonzero_reduction 3 _ (Q n) hQloc
   rw [hQsum]
   have hR (l : {l // l ∈ (Icc 1 n).finsuppAntidiag n})
       (hg : ∀ j∈Icc 1 n, j∣l.val j) :
-      R l = if poleBudget 3 2 n = partitionPole 3 (Icc 1 n) threeExponent (fun j => l.val j/j)
-        then reducePoly 3 (normalizedPartition 3 (Icc 1 n) threeExponent (fun j => l.val j/j)
-          (fun j _ => threeExponent_local j)) else 0 := by
-    have hwt := (cubicPartition_multiplicities n l l.property hg).1
-    apply cubicPartition_scaled_residue 3 2 n (by decide) (by decide) three_block_bound
-      threeExponent threeExponent_local l l.property hg
+      R l = if q5 3 2 n = q6 3 (Icc 1 n) q9 (fun j => l.val j/j)
+        then q2 3 (q7 3 (Icc 1 n) q9 (fun j => l.val j/j)
+          (fun j _ => q10 j)) else 0 := by
+    have hwt := (q15 n l l.property hg).1
+    apply cubicPartition_scaled_residue 3 2 n (by decide) (by decide) q17
+      q9 q10 l l.property hg
     apply (three_pole_le (Icc 1 n) (fun j => l.val j/j)).trans
-    simpa only [partitionPole,id_eq,hwt] using
+    simpa only [q6,id_eq,hwt] using
       partition_budget 3 2 (by decide) (by decide) (Icc 1 n) id (fun j => l.val j/j)
         (fun j hj => (mem_Icc.mp hj).1)
   have hV : (R V).coeff D ≠ 0 := by
@@ -2106,7 +2050,7 @@ theorem three_prime_denom_exact
   by_cases hg : ∀ j∈Icc 1 n, j∣l.val j
   · rw [hR l hg]
     split_ifs with he
-    · have ⟨hw,hs⟩ := cubicPartition_multiplicities n l l.property hg
+    · have ⟨hw,hs⟩ := q15 n l l.property hg
       have hcls := three_pole_classification (Icc 1 n) (fun j => l.val j/j) q r hr hs
         (fun j hj => (mem_Icc.mp hj).1) (hw.trans hnqr.symm)
         (hnqr.symm ▸ he.symm)
@@ -2130,18 +2074,18 @@ theorem three_prime_denom_exact
         rw [hdegree]
         simp [D,a,b,h]
     · simp
-  · have hz : (⟨_,partition_local 3 2 n (by decide) (by decide) three_block_bound l l.property⟩
-        : localPolys 3)=0 := by
+  · have hz : (⟨_,q12 3 2 n (by decide) (by decide) q17 l l.property⟩
+        : q1 3)=0 := by
       apply Subtype.ext
-      change (3 : Polynomial ℚ)^(poleBudget 3 2 n)*cubicPartition n l=0
+      change (3 : Polynomial ℚ)^(q5 3 2 n)*cubicPartition n l=0
       rw [cubicPartition_zero n l hg,mul_zero]
-    change (reducePoly 3 ⟨_,partition_local 3 2 n (by decide) (by decide)
-      three_block_bound l l.property⟩).coeff D = 0
+    change (q2 3 ⟨_,q12 3 2 n (by decide) (by decide)
+      q17 l l.property⟩).coeff D = 0
     rw [hz,map_zero,Polynomial.coeff_zero]
 
-end CubicFactorial
+end q3
 
-namespace CubicFactorial
+namespace q3
 /-- Clear the Newton factorials once for any coefficient subring. -/
 theorem scaled_mem (A : Subring (Polynomial ℚ)) (Q : ℕ → Polynomial ℚ)
     (h0 : Q 0 = 1)
@@ -2204,7 +2148,7 @@ lemma dyadic_scalar (j : ℕ) (hj : 2 ≤ j) :
     exact hm.not_two_dvd_nat
 
 lemma dyadic_powerSum (j : ℕ) (hj : 0 < j) :
-    (4 : Polynomial ℚ)^j * powerSum (3*j) ∈ localPolys 2 := by
+    (4 : Polynomial ℚ)^j * powerSum (3*j) ∈ q1 2 := by
   by_cases h1 : j = 1
   · subst j
     have h : (4 : Polynomial ℚ)^1 * powerSum (3*1) = Polynomial.X^2 * (Polynomial.X+1)^2 := by
@@ -2213,11 +2157,11 @@ lemma dyadic_powerSum (j : ℕ) (hj : 0 < j) :
         bernoulli'_two, bernoulli'_three, Nat.choose, Polynomial.eval_finsetSum]
       ring
     rw [h]
-    exact (localPolys 2).mul_mem ((localPolys 2).pow_mem (x_local 2) _)
-      ((localPolys 2).pow_mem ((localPolys 2).add_mem (x_local 2) (localPolys 2).one_mem) _)
+    exact (q1 2).mul_mem ((q1 2).pow_mem (x_local 2) _)
+      ((q1 2).pow_mem ((q1 2).add_mem (x_local 2) (q1 2).one_mem) _)
   · have hs := dyadic_scalar j (by omega)
     rw [powerSum, mul_sum]
-    apply (localPolys 2).sum_mem; intro i hi
+    apply (q1 2).sum_mem; intro i hi
     have hC : (4 : Polynomial ℚ)^j *
         (Polynomial.C (bernoulli' i * (3*j+1).choose i / (↑(3*j)+1)) *
         Polynomial.X^(3*j+1-i)) =
@@ -2228,26 +2172,26 @@ lemma dyadic_powerSum (j : ℕ) (hj : 0 < j) :
       push_cast
       field_simp
     rw [hC]
-    exact (localPolys 2).mul_mem (constant_local 2 _ (((Rat.padicValuation 2).integer.mul_mem
-      ((Rat.padicValuation 2).integer.mul_mem hs (integral_prime_bernoulli 2 i))
-      (natCast_mem _ _)))) ((localPolys 2).pow_mem (x_local 2) _)
+    exact (q1 2).mul_mem (constant_local 2 _ (((Rat.padicValuation 2).integer.mul_mem
+      ((Rat.padicValuation 2).integer.mul_mem hs (q20 2 i))
+      (natCast_mem _ _)))) ((q1 2).pow_mem (x_local 2) _)
 
 theorem dyadic_scaled (Q : ℕ → Polynomial ℚ) (h0 : Q 0 = 1)
     (hQ : ∀ n k : ℕ, (Q (n+1)).eval (k : ℚ) =
       ∑ i ∈ Icc 1 k, (i : ℚ)^3 * (Q n).eval (i : ℚ)) (n : ℕ) :
-    (4 : Polynomial ℚ)^n * (n.factorial : Polynomial ℚ) * Q n ∈ localPolys 2 :=
+    (4 : Polynomial ℚ)^n * (n.factorial : Polynomial ℚ) * Q n ∈ q1 2 :=
   scaled_mem _ Q h0 hQ (fun j => dyadic_powerSum (j+1) (by omega)) n
 
 
-end CubicFactorial
+end q3
 namespace OMA.S_oeis_a203498
-open CubicFactorial
+open q3
 
 theorem dyadic_gfact {Q : ℕ → Polynomial ℚ} (hQ : IsQ 3 Q) (n : ℕ) :
     padicValNat 2 (gfact Q n) = padicValNat 2 (4^n * n.factorial) := by
   let D := 4^n * n.factorial
   have hn : D ≠ 0 := by dsimp [D]; positivity
-  have hmul : Polynomial.C (D : ℚ) * Q n ∈ localPolys 2 := by
+  have hmul : Polynomial.C (D : ℚ) * Q n ∈ q1 2 := by
     have h := dyadic_scaled Q hQ.1 hQ.2 n
     simpa [D, Nat.cast_mul, Nat.cast_pow, map_mul, map_pow, Polynomial.C_ofNat,
       Polynomial.C_eq_natCast] using h
@@ -2277,7 +2221,7 @@ theorem gfact_mul_dvd {Q : ℕ → Polynomial ℚ} (hQ : IsQ 3 Q) (a b : ℕ) :
       simpa only [Nat.factorization_mul (hd a) (hd b),Finsupp.add_apply] using ht
     by_cases h3 : p=3
     · subst p
-      have hv (n : ℕ) : (gfact Q n).factorization 3 = poleBudget 3 2 n :=
+      have hv (n : ℕ) : (gfact Q n).factorization 3 = q5 3 2 n :=
         three_prime_denom_exact Q hQ.1 hQ.2 n
       simpa only [hv] using poleBudget_add 3 2 a b
     have hp5 : 5≤p := by
@@ -2291,7 +2235,7 @@ theorem gfact_mul_dvd {Q : ℕ → Polynomial ℚ} (hQ : IsQ 3 Q) (a b : ℕ) :
       · exact ⟨p/3,Or.inl (by omega)⟩
       · exact ⟨(2*p)/3,Or.inr (by omega)⟩
     obtain ⟨d,hd⟩ := he
-    have hv (n : ℕ) : (gfact Q n).factorization p = poleBudget p d n :=
+    have hv (n : ℕ) : (gfact Q n).factorization p = q5 p d n :=
       large_prime_denom_exact p d hp5 hd Q hQ.1 hQ.2 n
     simpa only [hv] using poleBudget_add p d a b
   · simp [Nat.factorization_eq_zero_of_not_prime _ hp]
@@ -2304,14 +2248,14 @@ private lemma first_odd_divisor {Q : ℕ → Polynomial ℚ} (hQ : IsQ 3 Q)
     {p d : ℕ} (hp : p.Prime) (hp5 : 5≤p) (hd : 3*d+1=p ∨ 3*d+1=2*p) :
     p ∣ gfact Q d ∧ ∀ n<d, ¬ p ∣ gfact Q n := by
   letI : Fact p.Prime := ⟨hp⟩
-  have hpden (n : ℕ) : (gfact Q n).factorization p = poleBudget p d n :=
+  have hpden (n : ℕ) : (gfact Q n).factorization p = q5 p d n :=
     large_prime_denom_exact p d hp5 hd Q hQ.1 hQ.2 n
   have hd0 : 0<d := by omega
   constructor
-  · rw [hp.dvd_iff_one_le_factorization (denominator_ne Q d),hpden,poleBudget,Nat.div_self hd0]
+  · rw [hp.dvd_iff_one_le_factorization (denominator_ne Q d),hpden,q5,Nat.div_self hd0]
     simp
   · intro n hn
-    rw [hp.dvd_iff_one_le_factorization (denominator_ne Q n),hpden,poleBudget,Nat.div_eq_of_lt hn]
+    rw [hp.dvd_iff_one_le_factorization (denominator_ne Q n),hpden,q5,Nat.div_eq_of_lt hn]
     simp
 
 private lemma interior {Q : ℕ → Polynomial ℚ} (hQ : IsQ 3 Q)
