@@ -19,7 +19,7 @@ def pat (s : Bool) (L : List (ℤ × ℤ)) : ℤ → ℤ → Bool :=
 def inBox (L : List (ℤ × ℤ)) : Prop := ∀ p ∈ L, -1 ≤ p.1 ∧ p.1 ≤ 1 ∧ -1 ≤ p.2 ∧ p.2 ≤ 1
 
 lemma pat_far (s : Bool) (L : List (ℤ × ℤ)) (hL : inBox L) (u v : ℤ)
-    (h : ¬(-1 ≤ u ∧ u ≤ 1 ∧ -1 ≤ v ∧ v ≤ 1)) : pat s L u v = s := by
+    (h : ¬(-1 ≤ u ∧ u ≤ 1 ∧ -1 ≤ v ∧ v ≤ 1) := by omega) : pat s L u v = s := by
   unfold pat
   have hm : (u, v) ∉ L := fun hm => h (hL _ hm)
   simp [hm]
@@ -31,18 +31,18 @@ lemma mem_five (x : ℤ) (h1 : -2 ≤ x) (h2 : x ≤ 2) : x ∈ five := by
   simp
   omega
 
-lemma step_pat (code : ℕ) (s s' : Bool) (L L' : List (ℤ × ℤ)) (hL : inBox L) (hL' : inBox L')
-    (hr : code.testBit (s.toNat + 2 * (s.toNat + s.toNat + s.toNat + s.toNat)) = s')
-    (hbox : ∀ x ∈ five, ∀ y ∈ five, step code (pat s L) x y = pat s' L' x y) :
+lemma step_pat (code : ℕ) (s s' : Bool) (L L' : List (ℤ × ℤ)) (hL : inBox L := by unfold inBox; decide) (hL' : inBox L' := by unfold inBox; decide)
+    (hr : code.testBit (s.toNat + 2 * (s.toNat + s.toNat + s.toNat + s.toNat)) = s' := by decide)
+    (hbox : ∀ x ∈ five, ∀ y ∈ five, step code (pat s L) x y = pat s' L' x y := by decide) :
     step code (pat s L) = pat s' L' := by
   funext x y
   by_cases h : (-2 ≤ x ∧ x ≤ 2) ∧ (-2 ≤ y ∧ y ≤ 2)
   · exact hbox x (mem_five x h.1.1 h.1.2) y (mem_five y h.2.1 h.2.2)
-  · rw [pat_far s' L' hL' x y (by omega)]
+  · rw [pat_far s' L' hL' x y]
     unfold step
-    rw [pat_far s L hL x y (by omega), pat_far s L hL (x + 1) y (by omega),
-      pat_far s L hL (x - 1) y (by omega), pat_far s L hL x (y + 1) (by omega),
-      pat_far s L hL x (y - 1) (by omega)]
+    rw [pat_far s L hL x y, pat_far s L hL (x + 1) y,
+      pat_far s L hL (x - 1) y, pat_far s L hL x (y + 1),
+      pat_far s L hL x (y - 1)]
     exact hr
 
 open OMA.S_oeis_a273834 in
@@ -129,26 +129,25 @@ lemma count_true (code t : ℕ) (ht : 1 ≤ t) (L : List (ℤ × ℤ)) (hnd : L.
   simp
   ring
 
-
 open OMA.S_oeis_a273834 in
 lemma s1 : cell 961 1 = pat true [(-1, 0), (0, -1), (0, 0), (0, 1), (1, 0)] := by
   rw [show (1 : ℕ) = 0 + 1 from rfl, cell_succ, cell_zero]
-  exact step_pat 961 false true _ _ (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+  exact step_pat 961 false true _ _
 
 open OMA.S_oeis_a273834 in
 lemma s2 : cell 961 2 = pat true [(-1, -1), (-1, 1), (1, -1), (1, 1)] := by
   rw [show (2 : ℕ) = 1 + 1 from rfl, cell_succ, s1]
-  exact step_pat 961 true true _ _ (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+  exact step_pat 961 true true _ _
 
 open OMA.S_oeis_a273834 in
 lemma s3 : cell 961 3 = pat true [(-1, 0), (0, -1), (0, 1), (1, 0)] := by
   rw [show (3 : ℕ) = 2 + 1 from rfl, cell_succ, s2]
-  exact step_pat 961 true true _ _ (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+  exact step_pat 961 true true _ _
 
 open OMA.S_oeis_a273834 in
 lemma s4 : cell 961 4 = pat true [(-1, -1), (-1, 1), (0, 0), (1, -1), (1, 1)] := by
   rw [show (4 : ℕ) = 3 + 1 from rfl, cell_succ, s3]
-  exact step_pat 961 true true _ _ (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+  exact step_pat 961 true true _ _
 
 open OMA.S_oeis_a273834 in
 lemma sper (k : ℕ) : cell 961 (2 * k + 3) = pat true [(-1, 0), (0, -1), (0, 1), (1, 0)] ∧
@@ -158,13 +157,13 @@ lemma sper (k : ℕ) : cell 961 (2 * k + 3) = pat true [(-1, 0), (0, -1), (0, 1)
   | succ k ih =>
     have h1 : cell 961 (2 * (k + 1) + 3) = pat true [(-1, 0), (0, -1), (0, 1), (1, 0)] := by
       rw [show 2 * (k + 1) + 3 = (2 * k + 4) + 1 by ring, cell_succ, ih.2]
-      exact step_pat 961 true true _ _ (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+      exact step_pat 961 true true _ _
     refine ⟨h1, ?_⟩
     rw [show 2 * (k + 1) + 4 = (2 * (k + 1) + 3) + 1 by ring, cell_succ, h1]
-    exact step_pat 961 true true _ _ (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+    exact step_pat 961 true true _ _
 
 open OMA.S_oeis_a273834 in
-lemma on_big (n : ℕ) (hn : 3 ≤ n) :
+lemma on_big (n : ℕ) (hn : 3 ≤ n := by norm_num) :
     ((onCount 961 n : ℕ) : ℚ) = (2 * (n : ℚ) + 1) ^ 2 - (9 / 2 : ℚ) - (1 / 2 : ℚ) * (-1 : ℚ) ^ n := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
   obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' m
@@ -207,23 +206,19 @@ lemma on_2 : ((onCount 961 2 : ℕ) : ℚ) = 21 := by
 
 open OMA.S_oeis_a273834 in
 lemma on_3 : ((onCount 961 3 : ℕ) : ℚ) = 45 := by
-  rw [on_big 3 (by norm_num)]; norm_num
+  rw [on_big 3]; norm_num
 
 open OMA.S_oeis_a273834 in
 lemma on_4 : ((onCount 961 4 : ℕ) : ℚ) = 76 := by
-  rw [on_big 4 (by norm_num)]; norm_num
+  rw [on_big 4]; norm_num
 
 open OMA.S_oeis_a273834 in
 lemma on_5 : ((onCount 961 5 : ℕ) : ℚ) = 117 := by
-  rw [on_big 5 (by norm_num)]; norm_num
+  rw [on_big 5]; norm_num
 
 open OMA.S_oeis_a273834 in
 lemma on_6 : ((onCount 961 6 : ℕ) : ℚ) = 164 := by
-  rw [on_big 6 (by norm_num)]; norm_num
-
-open OMA.S_oeis_a273834 in
-lemma on_7 : ((onCount 961 7 : ℕ) : ℚ) = 221 := by
-  rw [on_big 7 (by norm_num)]; norm_num
+  rw [on_big 6]; norm_num
 
 open OMA.S_oeis_a273834 in
 lemma a_q (n : ℕ) : (a n : ℚ) = ((onCount 961 (n + 1) : ℕ) : ℚ) - ((onCount 961 n : ℕ) : ℚ) := by
@@ -256,11 +251,7 @@ lemma a_5 : (a 5 : ℚ) = 47 := by
   rw [a_q, on_6, on_5]; norm_num
 
 open OMA.S_oeis_a273834 in
-lemma a_6 : (a 6 : ℚ) = 57 := by
-  rw [a_q, on_7, on_6]; norm_num
-
-open OMA.S_oeis_a273834 in
-lemma a_cl (n : ℕ) (hn : 3 ≤ n) : (a n : ℚ) = 8 + (-1 : ℚ) ^ n + 8 * (n : ℚ) := by
+lemma a_cl (n : ℕ) (hn : 3 ≤ n := by omega) : (a n : ℚ) = 8 + (-1 : ℚ) ^ n + 8 * (n : ℚ) := by
   have hge : 3 ≤ n := hn
   rw [a_q, on_big (n + 1) (by omega), on_big n (by omega)]
   push_cast
@@ -279,20 +270,20 @@ open OMA.S_oeis_a273834 A273834Aux in
 theorem OMA.solution : type_of% @OMA.S_oeis_a273834.main := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro n hn
-    refine (a_cl n (by omega)).trans ?_
+    refine (a_cl n).trans ?_
     ring
   · intro n hn hp
-    refine (a_cl n (by omega)).trans ?_
+    refine (a_cl n).trans ?_
     try rw [Even.neg_one_pow hp]
     ring
   · intro n hn hp
-    refine (a_cl n (by omega)).trans ?_
+    refine (a_cl n).trans ?_
     try rw [Odd.neg_one_pow hp]
     ring
   · intro n hn
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
     simp only [show m + 6 - 1 = m + 5 by omega, show m + 6 - 2 = m + 4 by omega, show m + 6 - 3 = m + 3 by omega]
-    rw [a_cl (m + 6) (by omega), a_cl (m + 5) (by omega), a_cl (m + 4) (by omega), a_cl (m + 3) (by omega)]
+    rw [a_cl (m + 6), a_cl (m + 5), a_cl (m + 4), a_cl (m + 3)]
     push_cast
     ring
   · have hD : ((1 - PowerSeries.X) ^ 2 * (1 + PowerSeries.X) : PowerSeries ℚ) =
@@ -311,9 +302,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a273834.main := by
     · simp [a_0, a_1, a_2, a_3] <;> norm_num
     · simp [a_1, a_2, a_3, a_4] <;> norm_num
     · simp [a_2, a_3, a_4, a_5] <;> norm_num
-    · have f0 := a_cl (n + 6) (by omega)
-      have f1 := a_cl (n + 5) (by omega)
-      have f2 := a_cl (n + 4) (by omega)
-      have f3 := a_cl (n + 3) (by omega)
+    · have f0 := a_cl (n + 6)
+      have f1 := a_cl (n + 5)
+      have f2 := a_cl (n + 4)
+      have f3 := a_cl (n + 3)
       simp [f0, f1, f2, f3]
       ring

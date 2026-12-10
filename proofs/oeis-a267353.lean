@@ -19,14 +19,11 @@ def cells (t : ℕ) : ℕ :=
 /-- A267353(n): the total number of ON cells in stages 0..n. -/
 def a (n : ℕ) : ℕ := ∑ t ∈ Finset.range (n + 1), cells t
 
-
-
 def live (t : ℕ) (i : ℤ) : Prop :=
   (t = 0 ∧ (i = 0)) ∨
   (t = 1 ∧ (i < -1 ∨ 1 < i ∨ i = -1 ∨ i = 1)) ∨
   (2 ≤ t ∧ t % 2 = 0 ∧ (((-1:ℤ) ≤ i ∧ i ≤ (1:ℤ)))) ∨
   (2 ≤ t ∧ t % 2 = 1 ∧ (i < -(t:ℤ) ∨ (t:ℤ) < i ∨ (-(t:ℤ) ≤ i ∧ i ≤ (-1:ℤ)) ∨ ((1:ℤ) ≤ i ∧ i ≤ (t:ℤ))))
-
 
 lemma table (l c r : Bool) :
     eca 123 l c r = true ↔ (l = false ∧ c = false ∧ r = false) ∨ (l = false ∧ c = false ∧ r = true) ∨ (l = false ∧ c = true ∧ r = true) ∨ (l = true ∧ c = false ∧ r = false) ∨ (l = true ∧ c = false ∧ r = true) ∨ (l = true ∧ c = true ∧ r = false) := by
@@ -51,7 +48,6 @@ lemma state_iff (t : ℕ) (i : ℤ) : state t i = true ↔ live t i := by
         push_cast
         omega
 
-
 def g (t k : ℕ) : ℕ := if state t ((k:ℤ) - (t:ℤ)) = true then 1 else 0
 
 lemma ind (t k : ℕ) :
@@ -65,22 +61,10 @@ lemma split (T a L R : ℕ) :
   rw [Finset.sum_range_add]
   simp only [add_assoc]
 
-lemma seg_c (T a L v : ℕ) (h : ∀ k < L, g T (a + k) = v) :
+lemma seg_c (T a L v : ℕ) (h : ∀ k < L, g T (a + k) = v := by intro k hk; unfold g; split_ifs with h <;> rw [state_iff] at h <;> unfold live at h <;> push_cast [true_and, false_and, false_or, or_false] at h ⊢ <;> omega) :
     ∑ k ∈ Finset.range L, g T (a + k) = L * v := by
   rw [Finset.sum_congr rfl (fun k hk => h k (Finset.mem_range.mp hk))]
   simp
-
-lemma par_count (L o : ℕ) :
-    ∑ k ∈ Finset.range L, (if (o + k) % 2 = 0 then 1 else 0) = (L + 1 - o % 2) / 2 := by
-  induction L with
-  | zero => simp; omega
-  | succ L ih =>
-    rw [Finset.sum_range_succ, ih]
-    split_ifs <;> omega
-
-lemma seg_p (T a L o : ℕ) (h : ∀ k < L, g T (a + k) = if (o + k) % 2 = 0 then 1 else 0) :
-    ∑ k ∈ Finset.range L, g T (a + k) = (L + 1 - o % 2) / 2 := by
-  rw [Finset.sum_congr rfl (fun k hk => h k (Finset.mem_range.mp hk)), par_count]
 
 lemma cells_g (t : ℕ) : cells t = ∑ k ∈ Finset.range (2 * t + 1), g t (0 + k) := by
   unfold cells
@@ -88,25 +72,24 @@ lemma cells_g (t : ℕ) : cells t = ∑ k ∈ Finset.range (2 * t + 1), g t (0 +
   simp only [zero_add]
   exact Finset.sum_congr rfl (fun k _ => ind t k)
 
-
 lemma cls0 (m : ℕ) : cells (2 * m + 2) = 0 * m + 3 := by
   rw [cells_g]
   rw [show 2 * (2 * m + 2) + 1 = ((2 * m + 1) + ((0 * m + 3) + (2 * m + 1))) by omega]
   rw [split (2 * m + 2) (0) (2 * m + 1) ((0 * m + 3) + (2 * m + 1))]
-  rw [seg_c (2 * m + 2) (0) (2 * m + 1) 0 (by intro k hk; unfold g; split_ifs with h <;> rw [state_iff] at h <;> unfold live at h <;> push_cast [true_and, false_and, false_or, or_false] at h ⊢ <;> omega)]
+  rw [seg_c (2 * m + 2) (0) (2 * m + 1) 0]
   rw [split (2 * m + 2) (0 + (2 * m + 1)) (0 * m + 3) (2 * m + 1)]
-  rw [seg_c (2 * m + 2) (0 + (2 * m + 1)) (0 * m + 3) 1 (by intro k hk; unfold g; split_ifs with h <;> rw [state_iff] at h <;> unfold live at h <;> push_cast [true_and, false_and, false_or, or_false] at h ⊢ <;> omega)]
-  rw [seg_c (2 * m + 2) (0 + (2 * m + 1) + (0 * m + 3)) (2 * m + 1) 0 (by intro k hk; unfold g; split_ifs with h <;> rw [state_iff] at h <;> unfold live at h <;> push_cast [true_and, false_and, false_or, or_false] at h ⊢ <;> omega)]
+  rw [seg_c (2 * m + 2) (0 + (2 * m + 1)) (0 * m + 3) 1]
+  rw [seg_c (2 * m + 2) (0 + (2 * m + 1) + (0 * m + 3)) (2 * m + 1) 0]
   omega
 
 lemma cls1 (m : ℕ) : cells (2 * m + 3) = 4 * m + 6 := by
   rw [cells_g]
   rw [show 2 * (2 * m + 3) + 1 = ((2 * m + 3) + ((0 * m + 1) + (2 * m + 3))) by omega]
   rw [split (2 * m + 3) (0) (2 * m + 3) ((0 * m + 1) + (2 * m + 3))]
-  rw [seg_c (2 * m + 3) (0) (2 * m + 3) 1 (by intro k hk; unfold g; split_ifs with h <;> rw [state_iff] at h <;> unfold live at h <;> push_cast [true_and, false_and, false_or, or_false] at h ⊢ <;> omega)]
+  rw [seg_c (2 * m + 3) (0) (2 * m + 3) 1]
   rw [split (2 * m + 3) (0 + (2 * m + 3)) (0 * m + 1) (2 * m + 3)]
-  rw [seg_c (2 * m + 3) (0 + (2 * m + 3)) (0 * m + 1) 0 (by intro k hk; unfold g; split_ifs with h <;> rw [state_iff] at h <;> unfold live at h <;> push_cast [true_and, false_and, false_or, or_false] at h ⊢ <;> omega)]
-  rw [seg_c (2 * m + 3) (0 + (2 * m + 3) + (0 * m + 1)) (2 * m + 3) 1 (by intro k hk; unfold g; split_ifs with h <;> rw [state_iff] at h <;> unfold live at h <;> push_cast [true_and, false_and, false_or, or_false] at h ⊢ <;> omega)]
+  rw [seg_c (2 * m + 3) (0 + (2 * m + 3)) (0 * m + 1) 0]
+  rw [seg_c (2 * m + 3) (0 + (2 * m + 3) + (0 * m + 1)) (2 * m + 3) 1]
   omega
 
 lemma a_succ (n : ℕ) : (a (n + 1) : ℤ) = a n + cells (n + 1) := by
@@ -226,7 +209,6 @@ lemma c2 : mk (fun n => (a n : ℤ)) * ((1 - X) ^ 3 * (1 + X) ^ 2) =
     simp only [show 1 ≤ n by omega, show 2 ≤ n by omega, show 3 ≤ n by omega, show 4 ≤ n by omega, show 5 ≤ n by omega, show n ≠ 0 by omega, show n ≠ 1 by omega, show n ≠ 2 by omega, show n ≠ 3 by omega, show n ≠ 4 by omega, if_true, if_false]
     linarith
   · interval_cases n <;> simp [v0, v1, v2, v3, v4]
-
 
 end J
 

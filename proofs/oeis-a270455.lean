@@ -153,7 +153,7 @@ lemma onO (t : ℕ) (ht : t % 2 = 1) :
   linarith
 
 open OMA.S_oeis_a270455 in
-lemma onQ (t : ℕ) (ht : 0 ≤ t) : (onCount 163 t : ℚ) = (1 + (-1 : ℚ) ^ t) / 2 * (((t : ℚ) + 1) ^ 2) + (1 - (-1 : ℚ) ^ t) / 2 * ((2 * (t : ℚ) + 1) ^ 2 - ((t : ℚ) + 1) ^ 2) := by
+lemma onQ (t : ℕ) (ht : 0 ≤ t := by norm_num) : (onCount 163 t : ℚ) = (1 + (-1 : ℚ) ^ t) / 2 * (((t : ℚ) + 1) ^ 2) + (1 - (-1 : ℚ) ^ t) / 2 * ((2 * (t : ℚ) + 1) ^ 2 - ((t : ℚ) + 1) ^ 2) := by
   rcases Nat.even_or_odd t with h | h
   · have h1 := onE t (Nat.even_iff.mp h)
     have h2 : ((onCount 163 t : ℤ) : ℚ) = ((t : ℚ) + 1) ^ 2 := by rw [h1]; push_cast; ring
@@ -174,43 +174,31 @@ lemma coeff_term (f : ℕ → ℚ) (c : ℚ) (k n : ℕ) :
 
 open OMA.S_oeis_a270455 in
 lemma oq0 : (onCount 163 0 : ℚ) = 1 := by
-  rw [onQ 0 (by norm_num)]; norm_num
+  rw [onQ 0]; norm_num
 
 open OMA.S_oeis_a270455 in
 lemma oq1 : (onCount 163 1 : ℚ) = 5 := by
-  rw [onQ 1 (by norm_num)]; norm_num
+  rw [onQ 1]; norm_num
 
 open OMA.S_oeis_a270455 in
 lemma oq2 : (onCount 163 2 : ℚ) = 9 := by
-  rw [onQ 2 (by norm_num)]; norm_num
+  rw [onQ 2]; norm_num
 
 open OMA.S_oeis_a270455 in
 lemma oq3 : (onCount 163 3 : ℚ) = 33 := by
-  rw [onQ 3 (by norm_num)]; norm_num
+  rw [onQ 3]; norm_num
 
 open OMA.S_oeis_a270455 in
 lemma oq4 : (onCount 163 4 : ℚ) = 25 := by
-  rw [onQ 4 (by norm_num)]; norm_num
+  rw [onQ 4]; norm_num
 
 open OMA.S_oeis_a270455 in
 lemma oq5 : (onCount 163 5 : ℚ) = 85 := by
-  rw [onQ 5 (by norm_num)]; norm_num
+  rw [onQ 5]; norm_num
 
 open OMA.S_oeis_a270455 in
 lemma oq6 : (onCount 163 6 : ℚ) = 49 := by
-  rw [onQ 6 (by norm_num)]; norm_num
-
-open OMA.S_oeis_a270455 in
-lemma oq7 : (onCount 163 7 : ℚ) = 161 := by
-  rw [onQ 7 (by norm_num)]; norm_num
-
-open OMA.S_oeis_a270455 in
-lemma oq8 : (onCount 163 8 : ℚ) = 81 := by
-  rw [onQ 8 (by norm_num)]; norm_num
-
-open OMA.S_oeis_a270455 in
-lemma oq9 : (onCount 163 9 : ℚ) = 261 := by
-  rw [onQ 9 (by norm_num)]; norm_num
+  rw [onQ 6]; norm_num
 
 open OMA.S_oeis_a270455 in
 lemma aS (n : ℕ) : (a (n + 1) : ℚ) = a n + (onCount 163 (n + 1) : ℚ) := by
@@ -245,11 +233,7 @@ lemma e6 : (a 6 : ℚ) = 207 := by
   rw [show (6 : ℕ) = 5 + 1 from rfl, aS, e5, oq6]; norm_num
 
 open OMA.S_oeis_a270455 in
-lemma e7 : (a 7 : ℚ) = 368 := by
-  rw [show (7 : ℕ) = 6 + 1 from rfl, aS, e6, oq7]; norm_num
-
-open OMA.S_oeis_a270455 in
-lemma aQ (n : ℕ) (hn : 0 ≤ n) : (a n : ℚ) = (3 * (3 + (-1 : ℚ) ^ n) + (22 - 6 * (-1 : ℚ) ^ n) * (n : ℚ) - 6 * (-4 + (-1 : ℚ) ^ n) * (n : ℚ) ^ 2 + 8 * (n : ℚ) ^ 3) / 12 := by
+lemma aQ (n : ℕ) (hn : 0 ≤ n := by omega) : (a n : ℚ) = (3 * (3 + (-1 : ℚ) ^ n) + (22 - 6 * (-1 : ℚ) ^ n) * (n : ℚ) - 6 * (-4 + (-1 : ℚ) ^ n) * (n : ℚ) ^ 2 + 8 * (n : ℚ) ^ 3) / 12 := by
   induction n, hn using Nat.le_induction with
   | base => rw [e0]; norm_num
   | succ k hk ih =>
@@ -262,20 +246,20 @@ open OMA.S_oeis_a270455 A270455Aux PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a270455.main := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro n
-    rw [aQ n (by omega)]
+    rw [aQ n]
     first | done | ring
   · intro n hpar
-    rw [aQ n (by omega)]
+    rw [aQ n]
     first | done | rw [hpar.neg_one_pow]
     first | done | ring
   · intro n hpar
-    rw [aQ n (by omega)]
+    rw [aQ n]
     first | done | rw [hpar.neg_one_pow]
     first | done | ring
   · intro n hn
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 7 := ⟨n - 7, by omega⟩
     simp only [show m + 7 - 1 = m + 6 by omega, show m + 7 - 2 = m + 5 by omega, show m + 7 - 3 = m + 4 by omega, show m + 7 - 4 = m + 3 by omega, show m + 7 - 5 = m + 2 by omega, show m + 7 - 6 = m + 1 by omega, show m + 7 - 7 = m by omega]
-    rw [aQ (m + 7) (by omega), aQ (m + 6) (by omega), aQ (m + 5) (by omega), aQ (m + 4) (by omega), aQ (m + 3) (by omega), aQ (m + 2) (by omega), aQ (m + 1) (by omega), aQ (m) (by omega)]
+    rw [aQ (m + 7), aQ (m + 6), aQ (m + 5), aQ (m + 4), aQ (m + 3), aQ (m + 2), aQ (m + 1), aQ (m)]
     push_cast
     ring
   · have hD : ((1 - X) ^ 4 * (1 + X) ^ 3 : PowerSeries ℚ) =
@@ -295,13 +279,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a270455.main := by
     · norm_num [e0, e1, e2, e3, e4]
     · norm_num [e0, e1, e2, e3, e4, e5]
     · norm_num [e0, e1, e2, e3, e4, e5, e6]
-    · have f0 := aQ (n) (by omega)
-      have f1 := aQ (n + 1) (by omega)
-      have f2 := aQ (n + 2) (by omega)
-      have f3 := aQ (n + 3) (by omega)
-      have f4 := aQ (n + 4) (by omega)
-      have f5 := aQ (n + 5) (by omega)
-      have f6 := aQ (n + 6) (by omega)
-      have f7 := aQ (n + 7) (by omega)
+    · have f0 := aQ (n)
+      have f1 := aQ (n + 1)
+      have f2 := aQ (n + 2)
+      have f3 := aQ (n + 3)
+      have f4 := aQ (n + 4)
+      have f5 := aQ (n + 5)
+      have f6 := aQ (n + 6)
+      have f7 := aQ (n + 7)
       simp [show n + 7 - 1 = n + 6 by omega, show n + 7 - 2 = n + 5 by omega, show n + 7 - 3 = n + 4 by omega, show n + 7 - 4 = n + 3 by omega, show n + 7 - 5 = n + 2 by omega, show n + 7 - 6 = n + 1 by omega, show n + 7 - 7 = n by omega, f0, f1, f2, f3, f4, f5, f6, f7]
       ring
