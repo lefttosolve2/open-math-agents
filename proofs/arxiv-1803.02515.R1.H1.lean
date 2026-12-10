@@ -3,8 +3,8 @@ import OMAReductions.R_arxiv_1803_02515_R1
 -- Step arxiv-1803.02515.R1.H1: hypothesis H1 of reduction arxiv-1803.02515.R1
 -- Credit: @YevhenDiachenko0 for this wrapper. The mathematics is the merged proof file
 -- proofs/arxiv-1803.02515.lean of this repository (merged proof by @CydeWeys, PR #170320),
--- reused unchanged below except that its final theorem is renamed to OMA.reusedParent.
--- This step follows from that theorem: H1 is the first conjunct of the parent statement, which the reused file proves.
+-- reused below, cut down to Identity 1: H1 is the first conjunct of the parent statement, so the final
+-- theorem proves that conjunct only, and declarations used only by Identities 2 and 3 are removed.
 
 open Finset PowerSeries
 open scoped BigOperators PowerSeries.WithPiTopology
@@ -553,109 +553,6 @@ theorem genFun_prod_mod12_eq (S : Finset ℕ) (hS : ∀ r ∈ S, 1 ≤ r ∧ r �
       (fun i hi d hd => coeff_genFun_tail_vanish
         (fun k _ => if k % 12 ∈ S then 1 else 0) (le_trans h2M hi) d hd)
   rw [hPG n (le_refl n), hGQ]
-
-private lemma distinct_factor_eq (k : ℕ) :
-    (1 - (X : ℚ⟦X⟧) ^ k) * (1 + ∑' j : ℕ, (if j + 1 ≤ 1 then (1 : ℚ) else 0) • (X : ℚ⟦X⟧) ^ (k * (j + 1))) =
-      1 - (X : ℚ⟦X⟧) ^ (2 * k) := by
-  have hts : (∑' j : ℕ, (if j + 1 ≤ 1 then (1 : ℚ) else 0) • (X : ℚ⟦X⟧) ^ (k * (j + 1))) =
-      (X : ℚ⟦X⟧) ^ k := by
-    rw [tsum_eq_single 0]
-    · simp
-    · intro j hj
-      have : ¬ (j + 1 ≤ 1) := by omega
-      simp [this]
-  rw [hts, show 2 * k = k + k by omega, pow_add]
-  ring
-
-theorem genFun_prod2_eq :
-    (∏ r ∈ ({2, 3, 4, 8, 9, 10} : Finset ℕ), qPoch (1 : ℚ) r 12) *
-        Nat.Partition.genFun (R := ℚ) (fun k c =>
-          if (k % 6 = 2 ∨ k % 6 = 3 ∨ k % 6 = 4) ∧ (k % 6 = 3 → c ≤ 1) then 1 else 0) =
-      qPoch (1 : ℚ) 6 12 := by
-  let S2 : Finset ℕ := {2, 3, 4, 8, 9, 10}
-  have hS2 : ∀ r ∈ S2, 1 ≤ r ∧ r ≤ 11 := by decide
-  let f2 : ℕ → ℕ → ℚ := fun k c =>
-    if (k % 6 = 2 ∨ k % 6 = 3 ∨ k % 6 = 4) ∧ (k % 6 = 3 → c ≤ 1) then 1 else 0
-  apply PowerSeries.ext; intro n
-  let M : ℕ := n + 1
-  let P : ℚ⟦X⟧ := ∏ r ∈ S2, qPoch (1 : ℚ) r 12
-  let G : ℚ⟦X⟧ := Nat.Partition.genFun (R := ℚ) f2
-  let Q : ℚ⟦X⟧ := ∏ r ∈ S2, qPochFin (1 : ℚ) r 12 M
-  let F : ℕ → ℚ⟦X⟧ := fun i =>
-    1 + ∑' j : ℕ, f2 (i + 1) (j + 1) • (X : ℚ⟦X⟧) ^ ((i + 1) * (j + 1))
-  have hF_mul : ∀ i ∈ range (12 * M),
-      (if (i + 1) % 12 ∈ S2 then 1 - (X : ℚ⟦X⟧) ^ (i + 1) else 1) * F i =
-        if (i + 1) % 6 = 3 then 1 - (X : ℚ⟦X⟧) ^ (2 * (i + 1)) else 1 := by
-    intro i _
-    have hmod : ((i + 1) % 12 ∈ S2) ↔ ((i + 1) % 6 = 2 ∨ (i + 1) % 6 = 3 ∨ (i + 1) % 6 = 4) := by
-      simp only [S2, mem_insert, mem_singleton]; omega
-    by_cases h3 : (i + 1) % 6 = 3
-    · have hiS : (i + 1) % 12 ∈ S2 := hmod.mpr (Or.inr (Or.inl h3))
-      rw [if_pos hiS, if_pos h3]
-      have hFi : F i = 1 + ∑' j : ℕ, (if j + 1 ≤ 1 then (1 : ℚ) else 0) • (X : ℚ⟦X⟧) ^ ((i + 1) * (j + 1)) := by
-        dsimp only [F, f2]
-        congr 1; ext j; simp [h3]
-      rw [hFi]
-      exact distinct_factor_eq (i + 1)
-    · rw [if_neg h3]
-      by_cases hiS : (i + 1) % 12 ∈ S2
-      · rw [if_pos hiS]
-        have h24 : (i + 1) % 6 = 2 ∨ (i + 1) % 6 = 4 := by
-          rcases hmod.mp hiS with h | h | h
-          · exact Or.inl h
-          · exact absurd h h3
-          · exact Or.inr h
-        have hFi : F i = 1 + ∑' j : ℕ, (X : ℚ⟦X⟧) ^ ((i + 1) * (j + 1)) := by
-          dsimp only [F, f2]
-          congr 1; ext j
-          rcases h24 with h | h <;> simp [h]
-        rw [hFi]
-        exact geo_factor_eq_inv (i + 1) (Nat.succ_pos i)
-      · rw [if_neg hiS]
-        have hnot : ¬ ((i + 1) % 6 = 2 ∨ (i + 1) % 6 = 3 ∨ (i + 1) % 6 = 4) := fun h => hiS (hmod.mpr h)
-        have hFi : F i = 1 := by
-          dsimp only [F, f2]
-          have h0 : ∀ j : ℕ, (if ((i + 1) % 6 = 2 ∨ (i + 1) % 6 = 3 ∨ (i + 1) % 6 = 4) ∧
-              ((i + 1) % 6 = 3 → j + 1 ≤ 1) then (1 : ℚ) else 0) • (X : ℚ⟦X⟧) ^ ((i + 1) * (j + 1)) = 0 := by
-            intro j
-            rw [if_neg (fun h => hnot h.1), zero_smul]
-          simp_rw [h0]; simp
-        rw [hFi, mul_one]
-  have hGQ : Q * ∏ i ∈ range (12 * M), F i = qPochFin (1 : ℚ) 6 12 (2 * M) := by
-    dsimp only [Q]
-    rw [prod_qPochFin_mod12 S2 hS2 M]
-    have hsplit : ∏ i ∈ range (12 * M), (if (i + 1) % 12 ∈ S2 then 1 - (X : ℚ⟦X⟧) ^ (i + 1) else 1) =
-        ∏ i ∈ (range (12 * M)).filter (fun i => (i + 1) % 12 ∈ S2), (1 - (X : ℚ⟦X⟧) ^ (i + 1)) := by
-      rw [prod_filter]
-    rw [← hsplit, ← prod_mul_distrib, prod_congr rfl hF_mul, ← prod_filter]
-    simp only [qPochFin, map_one, one_mul]
-    refine Finset.prod_bij (fun i _ => i / 6) ?_ ?_ ?_ ?_
-    · intro i hi
-      rw [mem_filter, mem_range] at hi
-      rw [mem_range]; omega
-    · intro i1 hi1 i2 hi2 heq
-      rw [mem_filter, mem_range] at hi1 hi2
-      omega
-    · intro m hm
-      rw [mem_range] at hm
-      refine ⟨6 * m + 2, ?_, by omega⟩
-      rw [mem_filter, mem_range]
-      exact ⟨by omega, by omega⟩
-    · intro i hi
-      rw [mem_filter, mem_range] at hi
-      congr 2; omega
-  have hPG : (P * G).coeff n = (Q * ∏ i ∈ range (12 * M), F i).coeff n := by
-    rw [PowerSeries.coeff_mul, PowerSeries.coeff_mul]
-    refine sum_congr rfl fun ij hij => ?_
-    have hsum := mem_antidiagonal.mp hij
-    have hkM : ij.1 < M := by dsimp [M]; omega
-    have h2M : ij.2 ≤ 12 * M := by dsimp [M]; omega
-    rw [coeff_prod_qPoch_eq_fin S2 hS2 hkM]
-    congr 1
-    exact genFun_coeff_eventually (n := ij.2) (M := 12 * M)
-      (fun i hi d hd => coeff_genFun_tail_vanish f2 (le_trans h2M hi) d hd)
-  change (P * G).coeff n = (qPoch (1 : ℚ) 6 12).coeff n
-  rw [hPG, hGQ, coeff_qPoch_eq_fin (1 : ℚ) (by omega) (by omega) (M := 2 * M) (by dsimp [M]; omega)]
 
 end ProdGenFun
 
@@ -1850,110 +1747,6 @@ private lemma split_Ico_mod3 (K : ℕ) (f : ℤ → QOmega) :
     · intro u hu; rw [mem_Ico] at hu; exact ⟨3 * u + 2, mem_filter.mpr ⟨mem_Ico.mpr (by omega), by omega⟩, by omega⟩
     · intro k hk; rw [mem_filter] at hk; congr 1; omega
 
-lemma wqa_qpi :
-    C ((QOmega.omega - QOmega.omega ^ 2) / 3) * (qPoch 1 4 4 * (U_prod - V_prod)) = X * qpiProd 5 := by
-  rw [qpi_eval (r := 5) (by omega) (by omega)]
-  apply PowerSeries.ext; intro n
-  let K : ℕ := n + 3
-  rw [mul_sub, PowerSeries.coeff_C_mul, map_sub,
-      coeff_q4_U n (3 * K) (by dsimp [K]; omega),
-      coeff_q4_V n (3 * K) (by dsimp [K]; omega),
-      ← sum_sub_distrib, mul_sum]
-  have hterm : ∀ k : ℤ,
-      ((QOmega.omega - QOmega.omega ^ 2) / 3) *
-        ((if k * (2 * k - 1) = (n : ℤ) then (-1 : QOmega) ^ k * QOmega.omega ^ k else 0) -
-         (if k * (2 * k - 1) = (n : ℤ) then (-1 : QOmega) ^ k * (QOmega.omega ^ 2) ^ k else 0)) =
-      if k * (2 * k - 1) = (n : ℤ) then
-        ((QOmega.omega - QOmega.omega ^ 2) / 3) * (-1 : QOmega) ^ k * (QOmega.omega ^ k - (QOmega.omega ^ 2) ^ k)
-      else 0 := fun k => by split_ifs <;> ring
-  simp_rw [hterm]
-  rw [show ((3 * K : ℕ) : ℤ) = 3 * (K : ℤ) by push_cast; rfl, split_Ico_mod3 K]
-  have hw_sq : (QOmega.omega - QOmega.omega ^ 2) * (QOmega.omega - QOmega.omega ^ 2) = -3 := by
-    linear_combination (QOmega.omega - 2) * QOmega.omega_cube + QOmega.omega_sq
-  have h3ne : (3 : QOmega) ≠ 0 := by
-    intro h; have h1 : (1 + 1 + 1 : QOmega) = 0 := by linear_combination h
-    have := congrArg QOmega.re h1; simp at this; norm_num at this
-  have hc0 : ∑ u ∈ Ico (-(K : ℤ)) (K : ℤ),
-      (if 3 * u * (2 * (3 * u) - 1) = (n : ℤ) then
-        ((QOmega.omega - QOmega.omega ^ 2) / 3) * (-1 : QOmega) ^ (3 * u) *
-        (QOmega.omega ^ (3 * u) - (QOmega.omega ^ 2) ^ (3 * u)) else 0) = 0 := by
-    refine sum_eq_zero fun u _ => ?_
-    obtain ⟨h0, _, _, h0', _, _⟩ := omega_mod3_vals u
-    rw [h0, h0', sub_self, mul_zero, ite_self]
-  have hc1 : ∀ u : ℤ,
-      ((QOmega.omega - QOmega.omega ^ 2) / 3) * (-1 : QOmega) ^ (3 * u + 1) *
-        (QOmega.omega ^ (3 * u + 1) - (QOmega.omega ^ 2) ^ (3 * u + 1)) = (-1 : QOmega) ^ u := by
-    intro u
-    obtain ⟨_, h1, _, _, h1', _⟩ := omega_mod3_vals u
-    rw [h1, h1', zpow_neg_one_add, show (3 : ℤ) * u = 2 * u + u by ring, zpow_neg_one_add, zpow_neg_one_even]
-    calc ((QOmega.omega - QOmega.omega ^ 2) / 3) * (1 * (-1 : QOmega) ^ u * (-1 : QOmega) ^ (1 : ℤ)) *
-          (QOmega.omega - QOmega.omega ^ 2)
-        = -(((QOmega.omega - QOmega.omega ^ 2) * (QOmega.omega - QOmega.omega ^ 2)) / 3) * (-1 : QOmega) ^ u := by
-            rw [zpow_one]; ring
-      _ = -((-3 : QOmega) / 3) * (-1 : QOmega) ^ u := by rw [hw_sq]
-      _ = (-1 : QOmega) ^ u := by rw [neg_div, div_self h3ne]; ring
-  have hc2 : ∀ u : ℤ,
-      ((QOmega.omega - QOmega.omega ^ 2) / 3) * (-1 : QOmega) ^ (3 * u + 2) *
-        (QOmega.omega ^ (3 * u + 2) - (QOmega.omega ^ 2) ^ (3 * u + 2)) = (-1 : QOmega) ^ u := by
-    intro u
-    obtain ⟨_, _, h2, _, _, h2'⟩ := omega_mod3_vals u
-    rw [h2, h2', zpow_neg_one_add, show (3 : ℤ) * u = 2 * u + u by ring, zpow_neg_one_add, zpow_neg_one_even]
-    calc ((QOmega.omega - QOmega.omega ^ 2) / 3) * (1 * (-1 : QOmega) ^ u * (-1 : QOmega) ^ (2 : ℤ)) *
-          (QOmega.omega ^ 2 - QOmega.omega)
-        = -(((QOmega.omega - QOmega.omega ^ 2) * (QOmega.omega - QOmega.omega ^ 2)) / 3) * (-1 : QOmega) ^ u := by
-            rw [show (-1 : QOmega) ^ (2 : ℤ) = 1 by norm_num]; ring
-      _ = -((-3 : QOmega) / 3) * (-1 : QOmega) ^ u := by rw [hw_sq]
-      _ = (-1 : QOmega) ^ u := by rw [neg_div, div_self h3ne]; ring
-  rw [hc0, zero_add]
-  simp_rw [hc1, hc2]
-  cases n with
-  | zero =>
-    have hX0 : (X * qpiSeries 5).coeff 0 = 0 := by simp [PowerSeries.coeff_mul]
-    rw [hX0]
-    simp only [Nat.cast_zero]
-    have s1 : ∑ u ∈ Ico (-(K : ℤ)) (K : ℤ), (if (3 * u + 1) * (2 * (3 * u + 1) - 1) = (0 : ℤ) then (-1 : QOmega) ^ u else 0) = 0 :=
-      sum_eq_zero fun u _ => if_neg (fun h => by rcases mul_eq_zero.mp h with h | h <;> omega)
-    have s2 : ∑ u ∈ Ico (-(K : ℤ)) (K : ℤ), (if (3 * u + 2) * (2 * (3 * u + 2) - 1) = (0 : ℤ) then (-1 : QOmega) ^ u else 0) = 0 :=
-      sum_eq_zero fun u _ => if_neg (fun h => by rcases mul_eq_zero.mp h with h | h <;> omega)
-    rw [s1, s2, add_zero]
-  | succ m =>
-    rw [PowerSeries.coeff_succ_X_mul, coeff_qpiSeries_eq (r := 5) (by omega) (by omega) m (K := K) (by dsimp [K]; omega)]
-    conv_rhs => simp only [Nat.cast_ofNat, mul_add]
-    rw [sum_add_distrib]
-    congr 1
-    · refine sum_congr rfl fun u _ => ?_
-      have hexp : ((3 * u + 1) * (2 * (3 * u + 1) - 1) = ((m + 1 : ℕ) : ℤ)) ↔
-          (18 * u * u + (3 * (5 : ℤ) - 6) * u = (m : ℤ)) := by push_cast; constructor <;> intro h <;> linarith
-      simp only [hexp]; split_ifs <;> simp
-    · have hI1 : ∑ u ∈ Ico (-(K : ℤ)) (K : ℤ),
-          (if (3 * u + 2) * (2 * (3 * u + 2) - 1) = ((m + 1 : ℕ) : ℤ) then (-1 : QOmega) ^ u else 0) =
-          ∑ u ∈ Ico (-(K : ℤ) + 1) (K : ℤ),
-          (if (3 * u + 2) * (2 * (3 * u + 2) - 1) = ((m + 1 : ℕ) : ℤ) then (-1 : QOmega) ^ u else 0) := by
-        symm; refine sum_subset (Ico_subset_Ico (by omega) (le_refl _)) fun u hu1 hu2 => ?_
-        simp only [mem_Ico] at hu1 hu2
-        have hku : u = -(K : ℤ) := by omega
-        subst hku
-        rw [if_neg (by dsimp [K] at *; nlinarith)]
-      have hI2 : ∑ u ∈ Ico (-(K : ℤ)) (K : ℤ),
-          (-1 : QOmega) ^ u * (if 18 * u * u - (3 * (5 : ℤ) + 6) * u + 5 = (m : ℤ) then 1 else 0) =
-          ∑ u ∈ Ico (-(K : ℤ) + 1) (K : ℤ),
-          (-1 : QOmega) ^ u * (if 18 * u * u - (3 * (5 : ℤ) + 6) * u + 5 = (m : ℤ) then 1 else 0) := by
-        symm; refine sum_subset (Ico_subset_Ico (by omega) (le_refl _)) fun u hu1 hu2 => ?_
-        simp only [mem_Ico] at hu1 hu2
-        have hku : u = -(K : ℤ) := by omega
-        subst hku
-        rw [if_neg (by dsimp [K] at *; nlinarith), mul_zero]
-      rw [hI1, hI2]
-      refine Finset.sum_bij (fun u _ => -u) ?_ ?_ ?_ ?_
-      · intro u hu; rw [mem_Ico] at hu ⊢; omega
-      · intro u1 _ u2 _ h; omega
-      · intro v hv; rw [mem_Ico] at hv; exact ⟨-v, mem_Ico.mpr (by omega), neg_neg v⟩
-      · intro u _
-        have hexp : ((3 * u + 2) * (2 * (3 * u + 2) - 1) = ((m + 1 : ℕ) : ℤ)) ↔
-            (18 * (-u) * (-u) - (3 * (5 : ℤ) + 6) * (-u) + 5 = (m : ℤ)) := by
-          push_cast; constructor <;> intro h <;> linarith
-        simp only [hexp, zpow_neg_one_neg]; split_ifs <;> simp
-
 lemma wqb_qpi :
     C ((1 - QOmega.omega ^ 2) / 3) * (qPoch 1 4 4 * (U_prod - C QOmega.omega * V_prod)) = qpiProd 1 := by
   rw [qpi_eval (r := 1) (by omega) (by omega)]
@@ -2045,128 +1838,7 @@ lemma wqb_qpi :
         constructor <;> intro h <;> linarith
       simp only [hexp, zpow_neg_one_neg]; split_ifs <;> simp
 
-lemma wqc_qpi :
-    C ((1 - QOmega.omega) / 3) * (qPoch 1 4 4 * (U_prod - C (QOmega.omega ^ 2) * V_prod)) = qpiProd 3 := by
-  rw [qpi_eval (r := 3) (by omega) (by omega)]
-  apply PowerSeries.ext; intro n
-  let K : ℕ := n + 3
-  rw [mul_sub, ← mul_assoc, mul_comm (qPoch (1 : QOmega) 4 4) (C (QOmega.omega ^ 2)), mul_assoc,
-      PowerSeries.coeff_C_mul, map_sub, PowerSeries.coeff_C_mul,
-      coeff_q4_U n (3 * K) (by dsimp [K]; omega),
-      coeff_q4_V n (3 * K) (by dsimp [K]; omega),
-      mul_sum, ← sum_sub_distrib, mul_sum]
-  have hterm : ∀ k : ℤ,
-      ((1 - QOmega.omega) / 3) *
-        ((if k * (2 * k - 1) = (n : ℤ) then (-1 : QOmega) ^ k * QOmega.omega ^ k else 0) -
-         QOmega.omega ^ 2 * (if k * (2 * k - 1) = (n : ℤ) then (-1 : QOmega) ^ k * (QOmega.omega ^ 2) ^ k else 0)) =
-      if k * (2 * k - 1) = (n : ℤ) then
-        ((1 - QOmega.omega) / 3) * (-1 : QOmega) ^ k * (QOmega.omega ^ k - QOmega.omega ^ 2 * (QOmega.omega ^ 2) ^ k)
-      else 0 := fun k => by split_ifs <;> ring
-  simp_rw [hterm]
-  rw [show ((3 * K : ℕ) : ℤ) = 3 * (K : ℤ) by push_cast; rfl, split_Ico_mod3 K]
-  have hw3 : (1 - QOmega.omega) * (1 - QOmega.omega ^ 2) = 3 := by
-    linear_combination QOmega.omega_cube - QOmega.omega_sq
-  have h3ne : (3 : QOmega) ≠ 0 := by
-    intro h; have h1 : (1 + 1 + 1 : QOmega) = 0 := by linear_combination h
-    have := congrArg QOmega.re h1; simp at this; norm_num at this
-  have hc0 : ∀ u : ℤ,
-      ((1 - QOmega.omega) / 3) * (-1 : QOmega) ^ (3 * u) *
-        (QOmega.omega ^ (3 * u) - QOmega.omega ^ 2 * (QOmega.omega ^ 2) ^ (3 * u)) = (-1 : QOmega) ^ u := by
-    intro u
-    obtain ⟨h0, _, _, h0', _, _⟩ := omega_mod3_vals u
-    rw [h0, h0', show (3 : ℤ) * u = 2 * u + u by ring, zpow_neg_one_add, zpow_neg_one_even]
-    calc ((1 - QOmega.omega) / 3) * (1 * (-1 : QOmega) ^ u) * (1 - QOmega.omega ^ 2 * 1)
-        = (((1 - QOmega.omega) * (1 - QOmega.omega ^ 2)) / 3) * (-1 : QOmega) ^ u := by ring
-      _ = (3 / 3) * (-1 : QOmega) ^ u := by rw [hw3]
-      _ = (-1 : QOmega) ^ u := by rw [div_self h3ne, one_mul]
-  have hc1 : ∑ u ∈ Ico (-(K : ℤ)) (K : ℤ),
-      (if (3 * u + 1) * (2 * (3 * u + 1) - 1) = (n : ℤ) then
-        ((1 - QOmega.omega) / 3) * (-1 : QOmega) ^ (3 * u + 1) *
-        (QOmega.omega ^ (3 * u + 1) - QOmega.omega ^ 2 * (QOmega.omega ^ 2) ^ (3 * u + 1)) else 0) = 0 := by
-    refine sum_eq_zero fun u _ => ?_
-    obtain ⟨_, h1, _, _, h1', _⟩ := omega_mod3_vals u
-    rw [h1, h1', show QOmega.omega ^ 2 * QOmega.omega ^ 2 = QOmega.omega by
-      calc QOmega.omega ^ 2 * QOmega.omega ^ 2 = QOmega.omega ^ 3 * QOmega.omega := by ring
-        _ = QOmega.omega := by rw [QOmega.omega_cube, one_mul], sub_self, mul_zero, ite_self]
-  have hc2 : ∀ u : ℤ,
-      ((1 - QOmega.omega) / 3) * (-1 : QOmega) ^ (3 * u + 2) *
-        (QOmega.omega ^ (3 * u + 2) - QOmega.omega ^ 2 * (QOmega.omega ^ 2) ^ (3 * u + 2)) = -((-1 : QOmega) ^ u) := by
-    intro u
-    obtain ⟨_, _, h2, _, _, h2'⟩ := omega_mod3_vals u
-    rw [h2, h2', zpow_neg_one_add, show (3 : ℤ) * u = 2 * u + u by ring, zpow_neg_one_add, zpow_neg_one_even,
-        show (-1 : QOmega) ^ (2 : ℤ) = 1 by norm_num,
-        show QOmega.omega ^ 2 * QOmega.omega = 1 by rw [← pow_succ]; exact QOmega.omega_cube]
-    calc ((1 - QOmega.omega) / 3) * (1 * (-1 : QOmega) ^ u * 1) * (QOmega.omega ^ 2 - 1)
-        = -(((1 - QOmega.omega) * (1 - QOmega.omega ^ 2)) / 3) * (-1 : QOmega) ^ u := by ring
-      _ = -(3 / 3) * (-1 : QOmega) ^ u := by rw [hw3]
-      _ = -((-1 : QOmega) ^ u) := by rw [div_self h3ne]; ring
-  rw [hc1, add_zero]
-  simp_rw [hc0, hc2]
-  rw [coeff_qpiSeries_eq (r := 3) (by omega) (by omega) n (K := K) (by dsimp [K]; omega)]
-  conv_rhs => simp only [Nat.cast_ofNat, mul_add]
-  rw [sum_add_distrib]
-  congr 1
-  · have hI1 : ∑ u ∈ Ico (-(K : ℤ)) (K : ℤ),
-        (if 3 * u * (2 * (3 * u) - 1) = (n : ℤ) then (-1 : QOmega) ^ u else 0) =
-        ∑ u ∈ Ico (-(K : ℤ) + 1) (K : ℤ),
-        (if 3 * u * (2 * (3 * u) - 1) = (n : ℤ) then (-1 : QOmega) ^ u else 0) := by
-      symm; refine sum_subset (Ico_subset_Ico (by omega) (le_refl _)) fun u hu1 hu2 => ?_
-      simp only [mem_Ico] at hu1 hu2
-      have hku : u = -(K : ℤ) := by omega
-      subst hku
-      rw [if_neg (by dsimp [K] at *; nlinarith)]
-    have hI2 : ∑ u ∈ Ico (-(K : ℤ)) (K : ℤ),
-        (-1 : QOmega) ^ u * (if 18 * u * u + (3 * (3 : ℤ) - 6) * u = (n : ℤ) then 1 else 0) =
-        ∑ u ∈ Ico (-(K : ℤ) + 1) (K : ℤ),
-        (-1 : QOmega) ^ u * (if 18 * u * u + (3 * (3 : ℤ) - 6) * u = (n : ℤ) then 1 else 0) := by
-      symm; refine sum_subset (Ico_subset_Ico (by omega) (le_refl _)) fun u hu1 hu2 => ?_
-      simp only [mem_Ico] at hu1 hu2
-      have hku : u = -(K : ℤ) := by omega
-      subst hku
-      rw [if_neg (by dsimp [K] at *; nlinarith), mul_zero]
-    rw [hI1, hI2]
-    refine Finset.sum_bij (fun u _ => -u) ?_ ?_ ?_ ?_
-    · intro u hu; rw [mem_Ico] at hu ⊢; omega
-    · intro u1 _ u2 _ h; omega
-    · intro v hv; rw [mem_Ico] at hv; exact ⟨-v, mem_Ico.mpr (by omega), neg_neg v⟩
-    · intro u _
-      have hexp : (3 * u * (2 * (3 * u) - 1) = (n : ℤ)) ↔
-          (18 * (-u) * (-u) + (3 * (3 : ℤ) - 6) * (-u) = (n : ℤ)) := by
-        constructor <;> intro h <;> linarith
-      simp only [hexp, zpow_neg_one_neg]; split_ifs <;> simp
-  · have hI1 : ∑ u ∈ Ico (-(K : ℤ)) (K : ℤ),
-        (if (3 * u + 2) * (2 * (3 * u + 2) - 1) = (n : ℤ) then -((-1 : QOmega) ^ u) else 0) =
-        ∑ u ∈ Ico (-(K : ℤ)) ((K : ℤ) - 1),
-        (if (3 * u + 2) * (2 * (3 * u + 2) - 1) = (n : ℤ) then -((-1 : QOmega) ^ u) else 0) := by
-      symm; refine sum_subset (Ico_subset_Ico (le_refl _) (by omega)) fun u hu1 hu2 => ?_
-      simp only [mem_Ico] at hu1 hu2
-      have hku : u = (K : ℤ) - 1 := by omega
-      subst hku
-      rw [if_neg (by dsimp [K] at *; nlinarith)]
-    have hI2 : ∑ u ∈ Ico (-(K : ℤ)) (K : ℤ),
-        (-1 : QOmega) ^ u * (if 18 * u * u - (3 * (3 : ℤ) + 6) * u + 3 = (n : ℤ) then 1 else 0) =
-        ∑ u ∈ Ico (-(K : ℤ) + 1) (K : ℤ),
-        (-1 : QOmega) ^ u * (if 18 * u * u - (3 * (3 : ℤ) + 6) * u + 3 = (n : ℤ) then 1 else 0) := by
-      symm; refine sum_subset (Ico_subset_Ico (by omega) (le_refl _)) fun u hu1 hu2 => ?_
-      simp only [mem_Ico] at hu1 hu2
-      have hku : u = -(K : ℤ) := by omega
-      subst hku
-      rw [if_neg (by dsimp [K] at *; nlinarith), mul_zero]
-    rw [hI1, hI2]
-    refine Finset.sum_bij (fun u _ => u + 1) ?_ ?_ ?_ ?_
-    · intro u hu; rw [mem_Ico] at hu ⊢; omega
-    · intro u1 _ u2 _ h; omega
-    · intro v hv; rw [mem_Ico] at hv; exact ⟨v - 1, mem_Ico.mpr (by omega), by omega⟩
-    · intro u _
-      have hexp : ((3 * u + 2) * (2 * (3 * u + 2) - 1) = (n : ℤ)) ↔
-          (18 * (u + 1) * (u + 1) - (3 * (3 : ℤ) + 6) * (u + 1) + 3 = (n : ℤ)) := by
-        constructor <;> intro h <;> linarith
-      have hsgn : -((-1 : QOmega) ^ u) = (-1 : QOmega) ^ (u + 1) := by
-        rw [zpow_neg_one_add, zpow_one]; ring
-      simp only [hexp, hsgn]; split_ifs <;> simp
-
 end QPI
-
 
 /-! ## General PowerSeries q-Pochhammer, evalAt, evalTheta, and 2phi1 -/
 
@@ -2239,16 +1911,6 @@ lemma pochFinInv_succ_mul {u : R⟦X⟧} (hu : constantCoeff u = 0) (k : ℕ) :
     _ = pochFinInv hu (k + 1) * pochFin u (k + 1) := by rw [← pochFin_succ]
     _ = 1 := pochFinInv_mul hu (k + 1)
     _ = pochFinInv hu k * pochFin u k := (pochFinInv_mul hu k).symm
-
-lemma pochFinInv_succ'_mul {u : R⟦X⟧} (hu : constantCoeff u = 0)
-    (hu2 : constantCoeff ((X : R⟦X⟧) ^ 2 * u) = 0) (k : ℕ) :
-    (1 - u) * pochFinInv hu (k + 1) = pochFinInv hu2 k := by
-  apply (isUnit_pochFin hu2 k).mul_right_cancel
-  calc (1 - u) * pochFinInv hu (k + 1) * pochFin ((X : R⟦X⟧) ^ 2 * u) k
-      = pochFinInv hu (k + 1) * ((1 - u) * pochFin ((X : R⟦X⟧) ^ 2 * u) k) := by ring
-    _ = pochFinInv hu (k + 1) * pochFin u (k + 1) := by rw [← pochFin_succ']
-    _ = 1 := pochFinInv_mul hu (k + 1)
-    _ = pochFinInv hu2 k * pochFin ((X : R⟦X⟧) ^ 2 * u) k := (pochFinInv_mul hu2 k).symm
 
 lemma coeff_mul_one_sub_of_dvd_X {u f : R⟦X⟧} (hu : constantCoeff u = 0) {d k : ℕ}
     (hk : k < d + 1) : (f * (1 - u * (X : R⟦X⟧) ^ d)).coeff k = f.coeff k := by
@@ -2484,12 +2146,6 @@ lemma coeff_substQ4 (F : PowerSeries (R⟦X⟧)) (l : ℕ) :
 lemma coeff_scaleZ (t : R⟦X⟧) (F : PowerSeries (R⟦X⟧)) (l : ℕ) :
     (scaleZ t F).coeff l = t ^ l * F.coeff l := PowerSeries.coeff_mk l _
 
-lemma substQ2_add (F G : PowerSeries (R⟦X⟧)) : substQ2 (F + G) = substQ2 F + substQ2 G := by
-  apply PowerSeries.ext; intro l; simp [coeff_substQ2, mul_add]
-
-lemma substQ2_sub (F G : PowerSeries (R⟦X⟧)) : substQ2 (F - G) = substQ2 F - substQ2 G := by
-  apply PowerSeries.ext; intro l; simp [coeff_substQ2, mul_sub]
-
 lemma substQ2_mul (F G : PowerSeries (R⟦X⟧)) : substQ2 (F * G) = substQ2 F * substQ2 G := by
   apply PowerSeries.ext; intro l
   rw [coeff_substQ2, PowerSeries.coeff_mul, PowerSeries.coeff_mul, mul_sum]
@@ -2500,9 +2156,6 @@ lemma substQ2_mul (F G : PowerSeries (R⟦X⟧)) : substQ2 (F * G) = substQ2 F *
       = (X : R⟦X⟧) ^ (2 * ij.1 + 2 * ij.2) * (F.coeff ij.1 * G.coeff ij.2) := by congr 2; omega
     _ = ((X : R⟦X⟧) ^ (2 * ij.1) * F.coeff ij.1) * ((X : R⟦X⟧) ^ (2 * ij.2) * G.coeff ij.2) := by
         rw [pow_add]; ring
-
-lemma substQ2_C (c : R⟦X⟧) : substQ2 (PowerSeries.C c) = PowerSeries.C c := by
-  apply PowerSeries.ext; intro l; cases l <;> simp [coeff_substQ2]
 
 lemma substQ4_mul (F G : PowerSeries (R⟦X⟧)) : substQ4 (F * G) = substQ4 F * substQ4 G := by
   apply PowerSeries.ext; intro l
@@ -2652,10 +2305,6 @@ lemma coeff_evalAt_eq_sum {t : R⟦X⟧} (ht : constantCoeff t = 0) (F : PowerSe
   have hlt : n < k := by simpa [mem_range] using hk
   exact coeff_mul_pow_eq_zero_of_lt (F.coeff k) ht hlt
 
-lemma evalAt_add (t : R⟦X⟧) (F G : PowerSeries (R⟦X⟧)) :
-    evalAt t (F + G) = evalAt t F + evalAt t G := by
-  apply PowerSeries.ext; intro n; simp [evalAt, coeff_mk, add_mul, sum_add_distrib]
-
 lemma evalAt_sub (t : R⟦X⟧) (F G : PowerSeries (R⟦X⟧)) :
     evalAt t (F - G) = evalAt t F - evalAt t G := by
   apply PowerSeries.ext; intro n; simp [evalAt, coeff_mk, sub_mul, sum_sub_distrib]
@@ -2740,13 +2389,6 @@ lemma evalAt_mul {t : R⟦X⟧} (ht : constantCoeff t = 0) (F G : PowerSeries (R
     rw [show (F.coeff ab.1 * t ^ ab.1) * (G.coeff ab.2 * t ^ ab.2) =
         (F.coeff ab.1 * G.coeff ab.2) * t ^ (ab.1 + ab.2) by rw [pow_add]; ring]
     exact coeff_mul_pow_eq_zero_of_lt _ ht hgt
-
-lemma evalAt_substQ2 (t : R⟦X⟧) (F : PowerSeries (R⟦X⟧)) :
-    evalAt t (substQ2 F) = evalAt ((X : R⟦X⟧) ^ 2 * t) F := by
-  apply PowerSeries.ext; intro n
-  simp only [evalAt, PowerSeries.coeff_mk, coeff_substQ2]
-  refine sum_congr rfl fun k _ => ?_
-  rw [mul_pow, ← pow_mul]; congr 1; ring
 
 lemma evalAt_qPochZ {u t : R⟦X⟧} (ht : constantCoeff t = 0) :
     evalAt t (qPochZ u) = qPochQ (u * t) := by
@@ -3437,226 +3079,6 @@ noncomputable def G1 : PowerSeries (QOmega⟦X⟧) :=
   qPochZInv (X ^ 3) *
   qPochZInv (-X)
 
-theorem evalTheta_G3_closed :
-    X * evalTheta G3 = qPoch (-1 : QOmega) 2 2 * C ((QOmega.omega - QOmega.omega ^ 2) / 3) * (U_prod - V_prod) := by
-  let a : QOmega⟦X⟧ := C (QOmega.omega ^ 2) * X ^ 2
-  let t : QOmega⟦X⟧ := C QOmega.omega * X
-  have hc4 : constantCoeff (-(X : QOmega⟦X⟧) ^ 4) = 0 := by
-    rw [map_neg, map_pow, PowerSeries.constantCoeff_X, zero_pow (by omega), neg_zero]
-  have hc2 : constantCoeff (-(X : QOmega⟦X⟧) ^ 2) = 0 := by
-    rw [map_neg, map_pow, PowerSeries.constantCoeff_X, zero_pow (by omega), neg_zero]
-  have ht : constantCoeff t = 0 := by
-    dsimp [t]; rw [map_mul, PowerSeries.constantCoeff_X, mul_zero]
-  have ht2 : constantCoeff ((X : QOmega⟦X⟧) ^ 2 * t) = 0 := by rw [map_mul, ht, mul_zero]
-  have hw4 : QOmega.omega ^ 2 * QOmega.omega ^ 2 = QOmega.omega := by
-    calc QOmega.omega ^ 2 * QOmega.omega ^ 2 = QOmega.omega ^ 3 * QOmega.omega := by ring
-      _ = QOmega.omega := by rw [QOmega.omega_cube, one_mul]
-  have hw3 : QOmega.omega ^ 2 * QOmega.omega = 1 := by rw [← pow_succ]; exact QOmega.omega_cube
-  have ha2 : a ^ 2 = C QOmega.omega * X ^ 4 := by
-    dsimp [a]; rw [mul_pow, ← map_pow, sq, hw4]; ring
-  -- Identify G3 with PhiSeries a (-a) (-X^4) t
-  have hG3_Phi : G3 = PhiSeries a (-a) (-X ^ 4) t := by
-    dsimp only [G3, PhiSeries, a, t]
-    have e1 : C (QOmega.omega ^ 2) * (X : QOmega⟦X⟧) ^ 2 * -(C (QOmega.omega ^ 2) * X ^ 2) * (C QOmega.omega * X) =
-        -C (QOmega.omega ^ 2) * X ^ 5 := by
-      have h : C (QOmega.omega ^ 2) * C (QOmega.omega ^ 2) * C QOmega.omega = C (QOmega.omega ^ 2) := by
-        rw [← map_mul, ← map_mul, hw4]; congr 1; ring
-      calc _ = -(C (QOmega.omega ^ 2) * C (QOmega.omega ^ 2) * C QOmega.omega) * X ^ 5 := by ring
-        _ = _ := by rw [h]
-    have e2 : -(X : QOmega⟦X⟧) ^ 4 * (C QOmega.omega * X) = -C QOmega.omega * X ^ 5 := by ring
-    have e3 : C (QOmega.omega ^ 2) * (X : QOmega⟦X⟧) ^ 2 * (C QOmega.omega * X) = X ^ 3 := by
-      have h : C (QOmega.omega ^ 2) * C QOmega.omega = (1 : QOmega⟦X⟧) := by rw [← map_mul, hw3, map_one]
-      calc _ = (C (QOmega.omega ^ 2) * C QOmega.omega) * X ^ 3 := by ring
-        _ = X ^ 3 := by rw [h, one_mul]
-    have e4 : -(C (QOmega.omega ^ 2) * (X : QOmega⟦X⟧) ^ 2) * (C QOmega.omega * X) = -X ^ 3 := by
-      have h : C (QOmega.omega ^ 2) * C QOmega.omega = (1 : QOmega⟦X⟧) := by rw [← map_mul, hw3, map_one]
-      calc _ = -(C (QOmega.omega ^ 2) * C QOmega.omega) * X ^ 3 := by ring
-        _ = -X ^ 3 := by rw [h]; ring
-    rw [e1, e2, e3, e4]; ring
-  rw [hG3_Phi, evalTheta_Phi a (-a) hc4 ht]
-  -- Three contiguous relations in PowerSeries (QOmega⟦X⟧)
-  let Phi3 : PowerSeries (QOmega⟦X⟧) := twoPhi1T a (-a) hc4
-  let Psi3 : PowerSeries (QOmega⟦X⟧) := twoPhi1T a (-a) hc2
-  have hrel1 : Phi3 + PowerSeries.C ((X : QOmega⟦X⟧) ^ 2) * substQ2 Phi3 =
-      PowerSeries.C (1 + (X : QOmega⟦X⟧) ^ 2) * Psi3 := by
-    apply PowerSeries.ext; intro k
-    rw [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul, coeff_substQ2]
-    simp only [Phi3, Psi3, twoPhi1T, PowerSeries.coeff_mk]
-    cases k with
-    | zero => simp [pochFin, pochFinInv, qPoch2Inv, qPoch2Fin]
-    | succ k =>
-      have h1 : pochFinInv hc4 (k + 1) * (1 + (X : QOmega⟦X⟧) ^ (2 * (k + 2))) = pochFinInv hc4 k := by
-        have hstep := pochFinInv_succ_mul hc4 k
-        have heq : (1 : QOmega⟦X⟧) - -X ^ 4 * X ^ (2 * k) = 1 + X ^ (2 * (k + 2)) := by
-          rw [show 2 * (k + 2) = 4 + 2 * k by omega, pow_add]; ring
-        rw [heq] at hstep; exact hstep
-      have h2 : (1 + (X : QOmega⟦X⟧) ^ 2) * pochFinInv hc2 (k + 1) = pochFinInv hc4 k := by
-        have hstep := pochFinInv_succ'_mul hc2 (by rw [map_mul, hc2, mul_zero]) k
-        have heq : (X : QOmega⟦X⟧) ^ 2 * -(X : QOmega⟦X⟧) ^ 2 = -(X : QOmega⟦X⟧) ^ 4 := by ring
-        have hinv_eq : pochFinInv (show constantCoeff ((X : QOmega⟦X⟧) ^ 2 * -(X : QOmega⟦X⟧) ^ 2) = 0 by
-            rw [map_mul, hc2, mul_zero]) k = pochFinInv hc4 k := by
-          apply (isUnit_pochFin hc4 k).mul_right_cancel
-          rw [pochFinInv_mul hc4 k, ← heq]
-          exact pochFinInv_mul _ k
-        rw [hinv_eq, show (1 : QOmega⟦X⟧) - -X ^ 2 = 1 + X ^ 2 by ring] at hstep
-        exact hstep
-      calc pochFin a (k + 1) * pochFin (-a) (k + 1) * pochFinInv hc4 (k + 1) * qPoch2Inv (k + 1) +
-            (X : QOmega⟦X⟧) ^ 2 * ((X : QOmega⟦X⟧) ^ (2 * (k + 1)) *
-              (pochFin a (k + 1) * pochFin (-a) (k + 1) * pochFinInv hc4 (k + 1) * qPoch2Inv (k + 1)))
-          = pochFin a (k + 1) * pochFin (-a) (k + 1) *
-            (pochFinInv hc4 (k + 1) * (1 + (X : QOmega⟦X⟧) ^ (2 * (k + 2)))) * qPoch2Inv (k + 1) := by
-              rw [show 2 * (k + 2) = 2 + 2 * (k + 1) by omega, pow_add]; ring
-        _ = pochFin a (k + 1) * pochFin (-a) (k + 1) * pochFinInv hc4 k * qPoch2Inv (k + 1) := by rw [h1]
-        _ = pochFin a (k + 1) * pochFin (-a) (k + 1) * ((1 + (X : QOmega⟦X⟧) ^ 2) * pochFinInv hc2 (k + 1)) *
-            qPoch2Inv (k + 1) := by rw [← h2]
-        _ = _ := by ring
-  have hrel2 : substQ2 Phi3 + PowerSeries.C ((X : QOmega⟦X⟧) ^ 2) * substQ2 (substQ2 Phi3) =
-      PowerSeries.C (1 + (X : QOmega⟦X⟧) ^ 2) * substQ2 Psi3 := by
-    have := congrArg substQ2 hrel1
-    rw [substQ2_add, substQ2_mul, substQ2_mul, substQ2_C, substQ2_C] at this
-    exact this
-  have hrel3 : PowerSeries.C (1 + (X : QOmega⟦X⟧) ^ 2) * (Psi3 - substQ2 Psi3) =
-      PowerSeries.X * (Phi3 - PowerSeries.C (a ^ 2) * substQ2 (substQ2 Phi3)) := by
-    apply PowerSeries.ext; intro k
-    cases k with
-    | zero =>
-      rw [PowerSeries.coeff_C_mul, map_sub, coeff_substQ2, mul_zero, pow_zero, one_mul, sub_self, mul_zero]
-      simp [PowerSeries.coeff_mul]
-    | succ k =>
-      rw [PowerSeries.coeff_C_mul, map_sub, coeff_substQ2, PowerSeries.coeff_succ_X_mul, map_sub,
-          PowerSeries.coeff_C_mul, coeff_substQ2, coeff_substQ2]
-      simp only [Phi3, Psi3, twoPhi1T, PowerSeries.coeff_mk]
-      have h2 : (1 + (X : QOmega⟦X⟧) ^ 2) * pochFinInv hc2 (k + 1) = pochFinInv hc4 k := by
-        have hstep := pochFinInv_succ'_mul hc2 (by rw [map_mul, hc2, mul_zero]) k
-        have heq : (X : QOmega⟦X⟧) ^ 2 * -(X : QOmega⟦X⟧) ^ 2 = -(X : QOmega⟦X⟧) ^ 4 := by ring
-        have hinv_eq : pochFinInv (show constantCoeff ((X : QOmega⟦X⟧) ^ 2 * -(X : QOmega⟦X⟧) ^ 2) = 0 by
-            rw [map_mul, hc2, mul_zero]) k = pochFinInv hc4 k := by
-          apply (isUnit_pochFin hc4 k).mul_right_cancel
-          rw [pochFinInv_mul hc4 k, ← heq]; exact pochFinInv_mul _ k
-        rw [hinv_eq, show (1 : QOmega⟦X⟧) - -X ^ 2 = 1 + X ^ 2 by ring] at hstep; exact hstep
-      calc (1 + (X : QOmega⟦X⟧) ^ 2) *
-            (pochFin a (k + 1) * pochFin (-a) (k + 1) * pochFinInv hc2 (k + 1) * qPoch2Inv (k + 1) -
-             (X : QOmega⟦X⟧) ^ (2 * (k + 1)) *
-              (pochFin a (k + 1) * pochFin (-a) (k + 1) * pochFinInv hc2 (k + 1) * qPoch2Inv (k + 1)))
-          = pochFin a (k + 1) * pochFin (-a) (k + 1) *
-            ((1 + (X : QOmega⟦X⟧) ^ 2) * pochFinInv hc2 (k + 1)) *
-            (qPoch2Inv (k + 1) * (1 - (X : QOmega⟦X⟧) ^ (2 * (k + 1)))) := by ring
-        _ = (pochFin a k * (1 - a * (X : QOmega⟦X⟧) ^ (2 * k))) *
-            (pochFin (-a) k * (1 - (-a) * (X : QOmega⟦X⟧) ^ (2 * k))) *
-            pochFinInv hc4 k * qPoch2Inv k := by
-              rw [h2, qPoch2Inv_succ_mul k, pochFin_succ a k, pochFin_succ (-a) k]
-        _ = _ := by ring
-  -- Eliminate substQ2 Phi3 and substQ2 (substQ2 Phi3)
-  have hcomb : PowerSeries.C (1 - C QOmega.omega) * (PowerSeries.X * Phi3) =
-      PowerSeries.C (1 + (X : QOmega⟦X⟧) ^ 2) *
-        ((1 - PowerSeries.C (C QOmega.omega) * PowerSeries.X) * Psi3 -
-         (1 - PowerSeries.C (C QOmega.omega * (X : QOmega⟦X⟧) ^ 2) * PowerSeries.X) * substQ2 Psi3) := by
-    have ha2C : PowerSeries.C (a ^ 2) = PowerSeries.C (C QOmega.omega) * PowerSeries.C ((X : QOmega⟦X⟧) ^ 2) *
-        PowerSeries.C ((X : QOmega⟦X⟧) ^ 2) := by
-      rw [ha2, ← map_mul, ← map_mul]; congr 1; ring
-    have hC1 : PowerSeries.C (1 - C QOmega.omega : QOmega⟦X⟧) = 1 - PowerSeries.C (C QOmega.omega) := by
-      simp [map_sub, map_one]
-    have hC2 : PowerSeries.C (C QOmega.omega * (X : QOmega⟦X⟧) ^ 2) =
-        PowerSeries.C (C QOmega.omega) * PowerSeries.C ((X : QOmega⟦X⟧) ^ 2) := map_mul _ _ _
-    rw [ha2C] at hrel3
-    rw [hC1, hC2]
-    linear_combination -hrel3 - PowerSeries.C (C QOmega.omega) * PowerSeries.X * hrel1 +
-      PowerSeries.C (C QOmega.omega) * PowerSeries.C ((X : QOmega⟦X⟧) ^ 2) * PowerSeries.X * hrel2
-  -- Evaluate at t = omega * X
-  have hev := congrArg (evalAt t) hcomb
-  rw [evalAt_mul ht, evalAt_C, evalAt_mul ht, evalAt_X ht,
-      evalAt_mul ht, evalAt_C, evalAt_sub,
-      evalAt_mul ht, show (1 : PowerSeries (QOmega⟦X⟧)) = PowerSeries.C 1 from rfl,
-      evalAt_sub, evalAt_C, evalAt_mul ht, evalAt_C, evalAt_X ht,
-      evalAt_mul ht, evalAt_sub, evalAt_C, evalAt_mul ht, evalAt_C, evalAt_X ht,
-      evalAt_substQ2] at hev
-  -- Multiply by qPochQ (-X^4) * qPochQ t and apply aqbt
-  have haq1 := aqbt a ht hc2
-  have haq2 := aqbt a ht2 hc2
-  have hsplit := qPochQ_split_qPochQ4 ht
-  have hstep_neg2 : (1 + (X : QOmega⟦X⟧) ^ 2) * qPochQ (-(X : QOmega⟦X⟧) ^ 4) = qPoch (-1 : QOmega) 2 2 := by
-    have h1 := qPochQ_step hc2
-    rw [show (X : QOmega⟦X⟧) ^ 2 * -(X : QOmega⟦X⟧) ^ 2 = -(X : QOmega⟦X⟧) ^ 4 by ring, sub_neg_eq_add] at h1
-    rw [h1, show -(X : QOmega⟦X⟧) ^ 2 = C (-1 : QOmega) * X ^ 2 by simp, qPochQ_eq_qPoch (-1 : QOmega) (by omega)]
-  have hU_term : (1 - C QOmega.omega * ((X : QOmega⟦X⟧) ^ 2 * t)) * qPochQ4 t * qPochQ4 (a ^ 2 * ((X : QOmega⟦X⟧) ^ 2 * t)) = U_prod := by
-    have h1 : C QOmega.omega * ((X : QOmega⟦X⟧) ^ 2 * t) = C (QOmega.omega ^ 2) * X ^ 3 := by
-      dsimp [t]; rw [show C QOmega.omega * ((X : QOmega⟦X⟧) ^ 2 * (C QOmega.omega * X)) =
-        (C QOmega.omega * C QOmega.omega) * X ^ 3 by ring, ← map_mul, ← sq]
-    have h2 : a ^ 2 * ((X : QOmega⟦X⟧) ^ 2 * t) = (X : QOmega⟦X⟧) ^ 4 * (C (QOmega.omega ^ 2) * X ^ 3) := by
-      rw [ha2]; dsimp [t]
-      calc C QOmega.omega * X ^ 4 * (X ^ 2 * (C QOmega.omega * X))
-          = (C QOmega.omega * C QOmega.omega) * X ^ 7 := by ring
-        _ = C (QOmega.omega ^ 2) * X ^ 7 := by rw [← map_mul, ← sq]
-        _ = _ := by ring
-    rw [h1, h2]
-    have hstep := qPochQ4_step (u := C (QOmega.omega ^ 2) * (X : QOmega⟦X⟧) ^ 3) (by
-      rw [map_mul, map_pow PowerSeries.constantCoeff, PowerSeries.constantCoeff_X, zero_pow (by omega), mul_zero])
-    calc (1 - C (QOmega.omega ^ 2) * X ^ 3) * qPochQ4 t * qPochQ4 (X ^ 4 * (C (QOmega.omega ^ 2) * X ^ 3))
-        = qPochQ4 t * ((1 - C (QOmega.omega ^ 2) * X ^ 3) * qPochQ4 (X ^ 4 * (C (QOmega.omega ^ 2) * X ^ 3))) := by ring
-      _ = qPochQ4 t * qPochQ4 (C (QOmega.omega ^ 2) * X ^ 3) := by rw [hstep]
-      _ = U_prod := by
-          dsimp only [U_prod, t]
-          rw [show C QOmega.omega * (X : QOmega⟦X⟧) = C QOmega.omega * X ^ 1 by ring,
-              qPochQ4_eq_qPoch QOmega.omega (by omega), qPochQ4_eq_qPoch (QOmega.omega ^ 2) (by omega)]
-  have hV_term : (1 - C QOmega.omega * t) * qPochQ4 ((X : QOmega⟦X⟧) ^ 2 * t) * qPochQ4 (a ^ 2 * t) = V_prod := by
-    have h1 : C QOmega.omega * t = C (QOmega.omega ^ 2) * X := by
-      dsimp [t]; rw [show C QOmega.omega * (C QOmega.omega * X) = (C QOmega.omega * C QOmega.omega) * X by ring, ← map_mul, ← sq]
-    have h2 : a ^ 2 * t = (X : QOmega⟦X⟧) ^ 4 * (C (QOmega.omega ^ 2) * X) := by
-      rw [ha2]; dsimp [t]
-      calc C QOmega.omega * X ^ 4 * (C QOmega.omega * X)
-          = (C QOmega.omega * C QOmega.omega) * X ^ 5 := by ring
-        _ = C (QOmega.omega ^ 2) * X ^ 5 := by rw [← map_mul, ← sq]
-        _ = _ := by ring
-    rw [h1, h2]
-    have hstep := qPochQ4_step (u := C (QOmega.omega ^ 2) * (X : QOmega⟦X⟧)) (by
-      rw [map_mul, PowerSeries.constantCoeff_X, mul_zero])
-    calc (1 - C (QOmega.omega ^ 2) * X) * qPochQ4 (X ^ 2 * t) * qPochQ4 (X ^ 4 * (C (QOmega.omega ^ 2) * X))
-        = ((1 - C (QOmega.omega ^ 2) * X) * qPochQ4 (X ^ 4 * (C (QOmega.omega ^ 2) * X))) * qPochQ4 (X ^ 2 * t) := by ring
-      _ = qPochQ4 (C (QOmega.omega ^ 2) * X) * qPochQ4 (X ^ 2 * t) := by rw [hstep]
-      _ = V_prod := by
-          dsimp only [V_prod, t]
-          rw [show C (QOmega.omega ^ 2) * (X : QOmega⟦X⟧) = C (QOmega.omega ^ 2) * X ^ 1 by ring,
-              show (X : QOmega⟦X⟧) ^ 2 * (C QOmega.omega * X) = C QOmega.omega * X ^ 3 by ring,
-              qPochQ4_eq_qPoch (QOmega.omega ^ 2) (by omega), qPochQ4_eq_qPoch QOmega.omega (by omega)]
-  have hmain : (1 - C QOmega.omega) * t * (qPochQ (-X ^ 4) * qPochQ t * evalAt t Phi3) =
-      qPoch (-1 : QOmega) 2 2 * (V_prod - U_prod) := by
-    calc (1 - C QOmega.omega) * t * (qPochQ (-X ^ 4) * qPochQ t * evalAt t Phi3)
-        = qPochQ (-X ^ 4) * qPochQ t * ((1 - C QOmega.omega) * (t * evalAt t Phi3)) := by ring
-      _ = qPochQ (-X ^ 4) * qPochQ t * ((1 + X ^ 2) *
-            ((1 - C QOmega.omega * t) * evalAt t Psi3 -
-             (1 - C QOmega.omega * X ^ 2 * t) * evalAt (X ^ 2 * t) Psi3)) := by rw [hev]
-      _ = ((1 + X ^ 2) * qPochQ (-X ^ 4)) *
-            ((1 - C QOmega.omega * t) * qPochQ4 (X ^ 2 * t) * (qPochQ4 t * evalAt t Psi3) -
-             (1 - C QOmega.omega * (X ^ 2 * t)) * qPochQ4 t * (qPochQ4 (X ^ 2 * t) * evalAt (X ^ 2 * t) Psi3)) := by
-            rw [hsplit]; ring
-      _ = qPoch (-1 : QOmega) 2 2 *
-            ((1 - C QOmega.omega * t) * qPochQ4 (X ^ 2 * t) * qPochQ4 (a ^ 2 * t) -
-             (1 - C QOmega.omega * (X ^ 2 * t)) * qPochQ4 t * qPochQ4 (a ^ 2 * (X ^ 2 * t))) := by
-            rw [hstep_neg2, haq1, haq2]
-      _ = qPoch (-1 : QOmega) 2 2 * (V_prod - U_prod) := by rw [hV_term, hU_term]
-  have hscalar : C (-((QOmega.omega - QOmega.omega ^ 2) / 3)) * ((1 - C QOmega.omega) * C QOmega.omega) = (1 : QOmega⟦X⟧) := by
-    rw [show (1 : QOmega⟦X⟧) - C QOmega.omega = C (1 - QOmega.omega) by simp, ← map_mul, ← map_mul]
-    have hw : -((QOmega.omega - QOmega.omega ^ 2) / 3) * ((1 - QOmega.omega) * QOmega.omega) = 1 := by
-      have h3ne : (3 : QOmega) ≠ 0 := by
-        intro h; have h1 : (1 + 1 + 1 : QOmega) = 0 := by linear_combination h
-        have := congrArg QOmega.re h1; simp at this; norm_num at this
-      have hnum : -(QOmega.omega - QOmega.omega ^ 2) * ((1 - QOmega.omega) * QOmega.omega) = 3 := by
-        have h1 := QOmega.omega_sq; have h2 := QOmega.omega_cube
-        linear_combination (2 - QOmega.omega) * h2 - h1
-      calc -((QOmega.omega - QOmega.omega ^ 2) / 3) * ((1 - QOmega.omega) * QOmega.omega)
-          = (-(QOmega.omega - QOmega.omega ^ 2) * ((1 - QOmega.omega) * QOmega.omega)) / 3 := by ring
-        _ = 3 / 3 := by rw [hnum]
-        _ = 1 := div_self h3ne
-    rw [hw, map_one]
-  calc X * (qPochQ (-X ^ 4) * qPochQ t * evalAt t Phi3)
-      = C (-((QOmega.omega - QOmega.omega ^ 2) / 3)) * ((1 - C QOmega.omega) * C QOmega.omega) *
-          (X * (qPochQ (-X ^ 4) * qPochQ t * evalAt t Phi3)) := by rw [hscalar, one_mul]
-    _ = C (-((QOmega.omega - QOmega.omega ^ 2) / 3)) *
-          ((1 - C QOmega.omega) * t * (qPochQ (-X ^ 4) * qPochQ t * evalAt t Phi3)) := by dsimp [t]; ring
-    _ = C (-((QOmega.omega - QOmega.omega ^ 2) / 3)) * (qPoch (-1 : QOmega) 2 2 * (V_prod - U_prod)) := by rw [hmain]
-    _ = qPoch (-1 : QOmega) 2 2 * C ((QOmega.omega - QOmega.omega ^ 2) / 3) * (U_prod - V_prod) := by
-          rw [map_neg]; ring
-
 theorem evalTheta_G1_closed :
     evalTheta G1 = qPoch (-1 : QOmega) 2 2 * C ((1 - QOmega.omega ^ 2) / 3) * (U_prod - C QOmega.omega * V_prod) := by
   let M : PowerSeries (QOmega⟦X⟧) :=
@@ -3896,7 +3318,6 @@ theorem evalTheta_G1_closed :
         C ((1 - QOmega.omega ^ 2) / 3) * C QOmega.omega * (qPoch (-1 : QOmega) 2 2 * V_prod) := by
         rw [hPhiC_val, hPhiB_val]
     _ = _ := by ring
-
 
 /-! ## Multiset shift and gap helpers -/
 
@@ -5438,10 +4859,6 @@ lemma bTilde_zero : bTilde 0 = 1 := by
     simp [qPoch2Inv, qPoch2Fin]
   simp [hz, hzi]
 
-private lemma coeff_X_pow_mul_series {R : Type*} [CommRing R] (k : ℕ) (f : PowerSeries R) (l : ℕ) :
-    (PowerSeries.X ^ k * f).coeff l = if k ≤ l then f.coeff (l - k) else 0 :=
-  PowerSeries.coeff_X_pow_mul' f k l
-
 private lemma G2_coeff_eq (l : ℕ) :
     G2.coeff l + X ^ 2 * (if 1 ≤ l then G2.coeff (l - 1) else 0) -
       X ^ 2 * (if 2 ≤ l then G2.coeff (l - 2) else 0) -
@@ -5671,8 +5088,6 @@ theorem coeff_evalTheta_G1 (n : ℕ) :
       exact h
     rw [hsucc]; ring
 
-
-
 /-! ## Final assembly of Identities 1, 2, and 3 -/
 
 section FinalAssembly
@@ -5694,37 +5109,8 @@ private lemma qPoch_2_4_mul_4_4 :
   have h2 := qPoch_split_three (1 : QOmega) (r := 4) (s := 4) (by omega) (by omega)
   rw [h1, h2]; ring
 
-private lemma evalTheta_G2_closed :
-    evalTheta G2 = qPoch (-1 : QOmega) 2 2 * C ((1 - QOmega.omega) / 3) * (U_prod - C (QOmega.omega ^ 2) * V_prod) := by
-  have heq : evalTheta G2 = evalTheta G1 - X * evalTheta G3 := by
-    linear_combination -evalTheta_G1_eq
-  rw [heq, evalTheta_G1_closed, evalTheta_G3_closed]
-  have hU : C ((1 - QOmega.omega ^ 2) / 3) - C ((QOmega.omega - QOmega.omega ^ 2) / 3) =
-      (C ((1 - QOmega.omega) / 3) : QOmega⟦X⟧) := by
-    rw [← map_sub]; congr 1; ring
-  have hV : -C ((1 - QOmega.omega ^ 2) / 3) * C QOmega.omega + C ((QOmega.omega - QOmega.omega ^ 2) / 3) =
-      -(C ((1 - QOmega.omega) / 3) * C (QOmega.omega ^ 2) : QOmega⟦X⟧) := by
-    rw [neg_mul, ← map_mul, ← map_neg, ← map_add, ← map_mul, ← map_neg]
-    congr 1; ring
-  calc qPoch (-1 : QOmega) 2 2 * C ((1 - QOmega.omega ^ 2) / 3) * (U_prod - C QOmega.omega * V_prod) -
-        qPoch (-1 : QOmega) 2 2 * C ((QOmega.omega - QOmega.omega ^ 2) / 3) * (U_prod - V_prod)
-      = qPoch (-1 : QOmega) 2 2 *
-          ((C ((1 - QOmega.omega ^ 2) / 3) - C ((QOmega.omega - QOmega.omega ^ 2) / 3)) * U_prod +
-           (-C ((1 - QOmega.omega ^ 2) / 3) * C QOmega.omega + C ((QOmega.omega - QOmega.omega ^ 2) / 3)) * V_prod) := by ring
-    _ = qPoch (-1 : QOmega) 2 2 *
-          (C ((1 - QOmega.omega) / 3) * U_prod - (C ((1 - QOmega.omega) / 3) * C (QOmega.omega ^ 2)) * V_prod) := by
-          rw [hU, hV]; ring
-    _ = _ := by ring
-
 private noncomputable def prodGenFun1 : ℚ⟦X⟧ :=
   Nat.Partition.genFun (R := ℚ) (fun k _ => if k % 12 ∈ ({1, 4, 6, 8, 11} : Finset ℕ) then 1 else 0)
-
-private noncomputable def prodGenFun2 : ℚ⟦X⟧ :=
-  Nat.Partition.genFun (R := ℚ) (fun k c =>
-    if (k % 6 = 2 ∨ k % 6 = 3 ∨ k % 6 = 4) ∧ (k % 6 = 3 → c ≤ 1) then 1 else 0)
-
-private noncomputable def prodGenFun3 : ℚ⟦X⟧ :=
-  Nat.Partition.genFun (R := ℚ) (fun k _ => if k % 12 ∈ ({4, 5, 6, 7, 8} : Finset ℕ) then 1 else 0)
 
 private lemma evalTheta_G1_eq_prod :
     evalTheta G1 = PowerSeries.map QOmega.ofRat prodGenFun1 := by
@@ -5766,120 +5152,17 @@ private lemma evalTheta_G1_eq_prod :
   apply huB.mul_left_cancel
   exact h3.trans hP.symm
 
-private lemma evalTheta_G2_eq_prod :
-    evalTheta G2 = PowerSeries.map QOmega.ofRat prodGenFun2 := by
-  have h1 : qPoch (1 : QOmega) 2 4 * qPoch 1 4 4 * evalTheta G2 = qpiProd 3 := by
-    rw [evalTheta_G2_closed]
-    calc qPoch (1 : QOmega) 2 4 * qPoch 1 4 4 *
-          (qPoch (-1 : QOmega) 2 2 * C ((1 - QOmega.omega) / 3) * (U_prod - C (QOmega.omega ^ 2) * V_prod))
-        = (qPoch (-1 : QOmega) 2 2 * qPoch 1 2 4) *
-          (C ((1 - QOmega.omega) / 3) * (qPoch 1 4 4 * (U_prod - C (QOmega.omega ^ 2) * V_prod))) := by ring
-      _ = 1 * qpiProd 3 := by rw [qPoch_euler_neg2, wqc_qpi]
-      _ = qpiProd 3 := one_mul _
-  have h2 : qPoch (1 : QOmega) 2 4 * qPoch 1 4 4 * qPoch 1 3 12 * qPoch 1 9 12 * evalTheta G2 =
-      qPoch 1 12 12 * qPoch 1 6 12 * qPoch 1 6 12 := by
-    have hq := qpiProd_mul_eq (r := 3) (by omega) (by omega)
-    calc qPoch (1 : QOmega) 2 4 * qPoch 1 4 4 * qPoch 1 3 12 * qPoch 1 9 12 * evalTheta G2
-        = (qPoch (1 : QOmega) 2 4 * qPoch 1 4 4 * evalTheta G2) * qPoch 1 3 12 * qPoch 1 9 12 := by ring
-      _ = qpiProd 3 * qPoch 1 3 12 * qPoch 1 9 12 := by rw [h1]
-      _ = qPoch 1 12 12 * qPoch 1 6 12 * qPoch 1 6 12 := hq
-  rw [qPoch_2_4_mul_4_4] at h2
-  have huA : IsUnit (qPoch (1 : QOmega) 6 12 * qPoch 1 12 12) :=
-    (isUnit_qPoch 1 (by omega) (by omega)).mul (isUnit_qPoch 1 (by omega) (by omega))
-  have h3 : qPoch (1 : QOmega) 2 12 * qPoch 1 3 12 * qPoch 1 4 12 * qPoch 1 8 12 * qPoch 1 9 12 * qPoch 1 10 12 *
-      evalTheta G2 = qPoch 1 6 12 := by
-    apply huA.mul_left_cancel
-    linear_combination h2
-  have hP := congrArg (PowerSeries.map QOmega.ofRat) genFun_prod2_eq
-  rw [map_mul, map_prod] at hP
-  simp only [map_qPoch_one] at hP
-  have hS : ∏ r ∈ ({2, 3, 4, 8, 9, 10} : Finset ℕ), qPoch (1 : QOmega) r 12 =
-      qPoch 1 2 12 * qPoch 1 3 12 * qPoch 1 4 12 * qPoch 1 8 12 * qPoch 1 9 12 * qPoch 1 10 12 := by
-    simp [Finset.prod_insert, Finset.prod_singleton, mul_assoc]
-  rw [hS] at hP
-  have huB : IsUnit (qPoch (1 : QOmega) 2 12 * qPoch 1 3 12 * qPoch 1 4 12 * qPoch 1 8 12 * qPoch 1 9 12 * qPoch 1 10 12) :=
-    (((((isUnit_qPoch 1 (by omega) (by omega)).mul (isUnit_qPoch 1 (by omega) (by omega))).mul
-      (isUnit_qPoch 1 (by omega) (by omega))).mul (isUnit_qPoch 1 (by omega) (by omega))).mul
-      (isUnit_qPoch 1 (by omega) (by omega))).mul (isUnit_qPoch 1 (by omega) (by omega))
-  apply huB.mul_left_cancel
-  exact h3.trans hP.symm
-
-private lemma evalTheta_G3_eq_prod :
-    evalTheta G3 = PowerSeries.map QOmega.ofRat prodGenFun3 := by
-  have h1X : (X : QOmega⟦X⟧) ^ 1 * (qPoch (1 : QOmega) 2 4 * qPoch 1 4 4 * evalTheta G3) =
-      (X : QOmega⟦X⟧) ^ 1 * qpiProd 5 := by
-    rw [pow_one]
-    calc X * (qPoch (1 : QOmega) 2 4 * qPoch 1 4 4 * evalTheta G3)
-        = qPoch (1 : QOmega) 2 4 * qPoch 1 4 4 * (X * evalTheta G3) := by ring
-      _ = qPoch (1 : QOmega) 2 4 * qPoch 1 4 4 *
-          (qPoch (-1 : QOmega) 2 2 * C ((QOmega.omega - QOmega.omega ^ 2) / 3) * (U_prod - V_prod)) := by
-          rw [evalTheta_G3_closed]
-      _ = (qPoch (-1 : QOmega) 2 2 * qPoch 1 2 4) *
-          (C ((QOmega.omega - QOmega.omega ^ 2) / 3) * (qPoch 1 4 4 * (U_prod - V_prod))) := by ring
-      _ = 1 * (X * qpiProd 5) := by rw [qPoch_euler_neg2, wqa_qpi]
-      _ = X * qpiProd 5 := one_mul _
-  have h1 : qPoch (1 : QOmega) 2 4 * qPoch 1 4 4 * evalTheta G3 = qpiProd 5 :=
-    eq_of_X_pow_mul_eq h1X
-  have h2 : qPoch (1 : QOmega) 2 4 * qPoch 1 4 4 * qPoch 1 5 12 * qPoch 1 7 12 * evalTheta G3 =
-      qPoch 1 12 12 * qPoch 1 10 12 * qPoch 1 2 12 := by
-    have hq := qpiProd_mul_eq (r := 5) (by omega) (by omega)
-    calc qPoch (1 : QOmega) 2 4 * qPoch 1 4 4 * qPoch 1 5 12 * qPoch 1 7 12 * evalTheta G3
-        = (qPoch (1 : QOmega) 2 4 * qPoch 1 4 4 * evalTheta G3) * qPoch 1 5 12 * qPoch 1 7 12 := by ring
-      _ = qpiProd 5 * qPoch 1 5 12 * qPoch 1 7 12 := by rw [h1]
-      _ = qPoch 1 12 12 * qPoch 1 10 12 * qPoch 1 2 12 := hq
-  rw [qPoch_2_4_mul_4_4] at h2
-  have huA : IsUnit (qPoch (1 : QOmega) 2 12 * qPoch 1 10 12 * qPoch 1 12 12) :=
-    ((isUnit_qPoch 1 (by omega) (by omega)).mul (isUnit_qPoch 1 (by omega) (by omega))).mul
-      (isUnit_qPoch 1 (by omega) (by omega))
-  have h3 : qPoch (1 : QOmega) 4 12 * qPoch 1 5 12 * qPoch 1 6 12 * qPoch 1 7 12 * qPoch 1 8 12 * evalTheta G3 = 1 := by
-    apply huA.mul_left_cancel
-    rw [mul_one]
-    linear_combination h2
-  have hP := congrArg (PowerSeries.map QOmega.ofRat)
-    (genFun_prod_mod12_eq ({4, 5, 6, 7, 8} : Finset ℕ) (by decide))
-  rw [map_mul, map_one, map_prod] at hP
-  simp only [map_qPoch_one] at hP
-  have hS : ∏ r ∈ ({4, 5, 6, 7, 8} : Finset ℕ), qPoch (1 : QOmega) r 12 =
-      qPoch 1 4 12 * qPoch 1 5 12 * qPoch 1 6 12 * qPoch 1 7 12 * qPoch 1 8 12 := by
-    simp [Finset.prod_insert, Finset.prod_singleton, mul_assoc]
-  rw [hS] at hP
-  have huB : IsUnit (qPoch (1 : QOmega) 4 12 * qPoch 1 5 12 * qPoch 1 6 12 * qPoch 1 7 12 * qPoch 1 8 12) :=
-    ((((isUnit_qPoch 1 (by omega) (by omega)).mul (isUnit_qPoch 1 (by omega) (by omega))).mul
-      (isUnit_qPoch 1 (by omega) (by omega))).mul (isUnit_qPoch 1 (by omega) (by omega))).mul
-      (isUnit_qPoch 1 (by omega) (by omega))
-  apply huB.mul_left_cancel
-  exact h3.trans hP.symm
-
-theorem main_proof :
-    ∀ n : ℕ,
-      countPartitions n sumCond1 = countPartitions n prodCond1 ∧
-      countPartitions n sumCond2 = countPartitions n prodCond2 ∧
-      countPartitions n sumCond3 = countPartitions n prodCond3 := by
-  intro n
-  refine ⟨?_, ?_, ?_⟩
-  · have h := congrArg (PowerSeries.coeff n) evalTheta_G1_eq_prod
-    rw [coeff_evalTheta_G1, PowerSeries.coeff_map, prodGenFun1,
-        coeff_genFun_indicator (fun k _ => k % 12 ∈ ({1, 4, 6, 8, 11} : Finset ℕ)) n,
-        ← QOmega.ofRat_natCast (countPartitions n sumCond1)] at h
-    exact Nat.cast_injective (R := ℚ) (QOmega.ofRat_injective h)
-  · have h := congrArg (PowerSeries.coeff n) evalTheta_G2_eq_prod
-    rw [coeff_evalTheta_G2, PowerSeries.coeff_map, prodGenFun2,
-        coeff_genFun_indicator (fun k c => (k % 6 = 2 ∨ k % 6 = 3 ∨ k % 6 = 4) ∧ (k % 6 = 3 → c ≤ 1)) n,
-        ← QOmega.ofRat_natCast (countPartitions n sumCond2)] at h
-    exact Nat.cast_injective (R := ℚ) (QOmega.ofRat_injective h)
-  · have h := congrArg (PowerSeries.coeff n) evalTheta_G3_eq_prod
-    rw [coeff_evalTheta_G3, PowerSeries.coeff_map, prodGenFun3,
-        coeff_genFun_indicator (fun k _ => k % 12 ∈ ({4, 5, 6, 7, 8} : Finset ℕ)) n,
-        ← QOmega.ofRat_natCast (countPartitions n sumCond3)] at h
-    exact Nat.cast_injective (R := ℚ) (QOmega.ofRat_injective h)
+theorem main_proof (n : ℕ) :
+    countPartitions n sumCond1 = countPartitions n prodCond1 := by
+  have h := congrArg (PowerSeries.coeff n) evalTheta_G1_eq_prod
+  rw [coeff_evalTheta_G1, PowerSeries.coeff_map, prodGenFun1,
+      coeff_genFun_indicator (fun k _ => k % 12 ∈ ({1, 4, 6, 8, 11} : Finset ℕ)) n,
+      ← QOmega.ofRat_natCast (countPartitions n sumCond1)] at h
+  exact Nat.cast_injective (R := ℚ) (QOmega.ofRat_injective h)
 
 end FinalAssembly
 
 end OMA.P_arxiv_1803_02515
 
-theorem OMA.reusedParent : type_of% @OMA.S_arxiv_1803_02515.main :=
+theorem OMA.solution : OMA.R_arxiv_1803_02515_R1.H1 :=
   OMA.P_arxiv_1803_02515.main_proof
-
-theorem OMA.solution : OMA.R_arxiv_1803_02515_R1.H1 := by
-  intro n
-  exact (OMA.reusedParent n).1

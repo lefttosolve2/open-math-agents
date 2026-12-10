@@ -5,7 +5,7 @@ Benoit Cloitre's A092305. The original disproof (#53413) and its shortening
 (#116840) give modulus 21. The Genocchi polynomial calculation below adapts
 those arguments and the related disproofs of A090780 (#71489, #141602).
 We prove that the proposed period can exceed the least period by an arbitrarily
-large factor, and prove the proposed Möbius identity for every index.
+large factor.
 https://oeis.org/A092305
 -/
 
@@ -177,55 +177,6 @@ private theorem prime_shift {p t : ℕ} (hp : p.Prime) (ho : Odd p)
   rw [← ZMod.intCast_eq_intCast_iff, show 2*(k+t)=n+2*t+1 by dsimp [n]; omega,
     show 2*k=n+1 by dsimp [n]; omega, residue _ _ ho, residue _ _ ho, sums]
   simp [(ZMod.natCast_eq_zero_iff t p).mpr pt]
-
-
-open ArithmeticFunction in
-private theorem divisor_product (m : ℕ) (hm : m ≠ 0) :
-    ∑ d ∈ m.divisors, (d : ℚ) * moebius d = ∏ p ∈ m.primeFactors, (1-(p : ℚ)) := by
-  classical
-  rw [← sum_filter_of_ne (p := Squarefree) (fun d _ hn => by
-    contrapose! hn; simp [moebius_eq_zero_of_not_squarefree hn]),
-    Nat.sum_divisors_filter_squarefree hm, Nat.factors_eq]
-  conv_rhs => enter [2,p]; rw [sub_eq_neg_add]
-  rw [prod_add]
-  apply sum_congr rfl
-  intro s hs
-  simp only [s.prod_val, id_eq] at *
-  change ((∏ p ∈ s, p : ℕ) : ℚ) * (moebius (∏ p ∈ s, p) : ℚ) = _
-  rw [isMultiplicative_moebius.map_prod_of_subset_primeFactors m s (mem_powerset.mp hs)]
-  push_cast
-  simp only [prod_const_one, mul_one, ← prod_mul_distrib]
-  apply prod_congr rfl
-  intro p hp
-  simp [moebius_apply_prime (Nat.prime_of_mem_primeFactors (mem_powerset.mp hs hp))]
-
-/-- The divisor-sum half of Cloitre's conjecture holds for every index. -/
-theorem divisor_formula (n : ℕ) :
-    (formula n : ℚ) = (2*n+1)/(-2)^ArithmeticFunction.cardDistinctFactors (2*n+1) *
-      ∑ d ∈ (2*n+1).divisors, (d : ℚ)*ArithmeticFunction.moebius d := by
-  let m := 2*n+1
-  rw [divisor_product _ (by omega)]
-  have card : ArithmeticFunction.cardDistinctFactors m = m.primeFactors.card := by
-    rw [ArithmeticFunction.cardDistinctFactors_apply, ← List.card_toFinset, Nat.toFinset_factors]
-  have prodEq : ∏ p ∈ m.primeFactors, (1-(p:ℚ)) =
-      (-2 : ℚ)^m.primeFactors.card * ∏ p ∈ m.primeFactors, (((p-1)/2 : ℕ) : ℚ) := by
-    rw [← prod_const, ← prod_mul_distrib]
-    apply prod_congr rfl
-    intro p hp
-    have hv := Nat.dvd_of_mem_primeFactors hp
-    have pr := Nat.prime_of_mem_primeFactors hp
-    have odd := pr.eq_two_or_odd
-    obtain ⟨k,hk⟩ : Odd p := Nat.odd_iff.mpr <| odd.resolve_left (by rintro rfl; dsimp [m] at hv; omega)
-    rw [show (p-1)/2=k by omega,hk]
-    push_cast
-    ring
-  change ((m * ∏ p ∈ m.primeFactors, (p-1)/2 : ℕ) : ℚ) =
-    (2*(n:ℚ)+1)/(-2)^ArithmeticFunction.cardDistinctFactors m * _
-  rw [prodEq,card]
-  push_cast
-  dsimp [m]
-  push_cast
-  field_simp
 
 /-- Choose q ≡ 1 modulo twice a period modulo p. Then the prime period for q
 works at pq as well, whereas the conjectured value multiplies both periods. -/

@@ -17,128 +17,9 @@ https://erdosproblems.ai/wiki/research/erdos_940/quartic_euler_majorant
 
 namespace Erdos940RationalPrimes
 
-open Filter Set ArithmeticFunction vonMangoldt
-open scoped Topology
-
-private theorem scaled_log_over_rpow_le {n : ℕ} (hn : 0 < n) {x : ℝ} :
-    ((x-1) * Real.log (n : ℝ)) / (n : ℝ)^x ≤ 1 / (n : ℝ) := by
-  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
-  have he : (n : ℝ)^x = n * Real.exp ((x-1) * Real.log (n : ℝ)) := by
-    conv_lhs => rw [show x = 1+(x-1) by ring, Real.rpow_add hnR, Real.rpow_one,
-      Real.rpow_def_of_pos hnR, mul_comm (Real.log _)]
-  rw [he]
-  apply (div_le_div_iff₀ (mul_pos hnR (Real.exp_pos _)) hnR).mpr
-  set t := (x-1) * Real.log (n : ℝ)
-  have ht : t ≤ Real.exp t := by linarith [Real.add_one_le_exp t]
-  calc
-    _ = (n : ℝ) * t := by ring
-    _ ≤ (n : ℝ) * Real.exp t := mul_le_mul_of_nonneg_left ht hnR.le
-    _ = _ := by simp
-
-/-- Reciprocal primes diverge in every invertible residue class. The
-simple pole of the von Mangoldt series supplies the lower bound. -/
-theorem not_summable_primes_in_class {q : ℕ} [NeZero q] (a : ZMod q) (ha : IsUnit a) :
-    ¬ Summable (fun p : {p : ℕ // p.Prime ∧ (p : ZMod q) = a} => (1 : ℝ) / p.val) := by
-  classical
-  intro hS
-  let P : Set ℕ := {p | p.Prime ∧ (p : ZMod q) = a}
-  let W (n : ℕ) : ℝ := P.indicator (fun n => (1 : ℝ)/n) n +
-    (if n.Prime then 0 else residueClass a n)/n
-  have hw1 : Summable (P.indicator (fun n => (1 : ℝ)/n)) :=
-    (summable_subtype_iff_indicator (s := P)).mp hS
-  have hW : Summable W := hw1.add (summable_residueClass_non_primes_div a)
-  let F (x : ℝ) (n : ℕ) : ℝ := (x-1) * (residueClass a n / (n : ℝ)^x)
-  have hOne : Tendsto (fun x : ℝ => x-1) (𝓝[>] (1 : ℝ)) (𝓝 0) := by
-    have ht : Tendsto (fun x : ℝ => x) (𝓝[>] (1 : ℝ)) (𝓝 (1 : ℝ)) :=
-      continuous_id.continuousWithinAt
-    simpa only [sub_self] using ht.sub_const (1 : ℝ)
-  have hPoint (n : ℕ) : Tendsto (fun x : ℝ => F x n) (𝓝[>] (1 : ℝ)) (𝓝 0) := by
-    by_cases hn : n = 0
-    · subst n
-      simp [F, residueClass]
-    have hnR : 0 < (n : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hn
-    have hDen : Continuous (fun x : ℝ => (n : ℝ)^x) := Real.continuous_const_rpow (by positivity)
-    have hct : Tendsto (fun x : ℝ => residueClass a n / (n : ℝ)^x) (𝓝[>] (1 : ℝ))
-        (𝓝 (residueClass a n / (n : ℝ)^ (1 : ℝ))) :=
-      tendsto_const_nhds.div hDen.continuousAt.continuousWithinAt (Real.rpow_pos_of_pos hnR _).ne'
-    simpa only [F, zero_mul] using hOne.mul hct
-  have hNear : ∀ᶠ x : ℝ in 𝓝[>] (1 : ℝ), x ∈ Ioc (1 : ℝ) 2 :=
-    Ioc_mem_nhdsGT (by norm_num)
-  have hMajor : ∀ᶠ x : ℝ in 𝓝[>] (1 : ℝ), ∀ n : ℕ, ‖F x n‖ ≤ W n := by
-    filter_upwards [hNear] with x hx n
-    have hnon : 0 ≤ F x n := mul_nonneg (sub_nonneg.mpr hx.1.le)
-      (div_nonneg (residueClass_nonneg a n) (by positivity))
-    rw [Real.norm_eq_abs, abs_of_nonneg hnon]
-    by_cases hn : n.Prime
-    · by_cases hres : (n : ZMod q) = a
-      · have hin : n ∈ P := ⟨hn,hres⟩
-        have hr : residueClass a n = Real.log n := by
-          simp [residueClass, hres, vonMangoldt_apply_prime hn]
-        simp only [W, indicator_of_mem hin, if_pos hn, zero_div, add_zero, F, hr, ← mul_div_assoc]
-        exact scaled_log_over_rpow_le hn.pos
-      · have hnot : n ∉ P := fun h => hres h.2
-        have hr : residueClass a n = 0 := by
-          simp [residueClass, hres]
-        simp [W, F, indicator_of_notMem hnot, hn, hr]
-    · have hnot : n ∉ P := fun h => hn h.1
-      simp only [W, indicator_of_notMem hnot, if_neg hn, zero_add]
-      by_cases h0 : n = 0
-      · subst n
-        simp [residueClass, F]
-      have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast Nat.pos_of_ne_zero h0
-      have hnR : (0 : ℝ) < n := by linarith
-      have hPow : (n : ℝ) ≤ (n : ℝ)^x := by
-        nth_rewrite 1 [← Real.rpow_one (n : ℝ)]
-        exact Real.rpow_le_rpow_of_exponent_le hn1 hx.1.le
-      calc
-        _ ≤ 1 * (residueClass a n / (n : ℝ)^x) := mul_le_mul_of_nonneg_right
-          (by linarith [hx.2]) (div_nonneg (residueClass_nonneg a n) (by positivity))
-        _ ≤ _ := by
-          rw [one_mul]
-          exact div_le_div_of_nonneg_left (residueClass_nonneg a n) hnR hPow
-  have hSum : Tendsto (fun x : ℝ => ∑' n, F x n) (𝓝[>] (1 : ℝ)) (𝓝 0) := by
-    simpa only [tsum_zero] using tendsto_tsum_of_dominated_convergence hW hPoint hMajor
-  obtain ⟨C,hC⟩ := LSeries_residueClass_lower_bound ha
-  have hcompare : ∀ᶠ x : ℝ in 𝓝[>] (1 : ℝ),
-      (q.totient : ℝ)⁻¹ - C*(x-1) ≤ ∑' n, F x n := by
-    filter_upwards [hNear] with x hx
-    have hx0 : 0 < x-1 := sub_pos.mpr hx.1
-    have hm := mul_le_mul_of_nonneg_left (hC hx) hx0.le
-    rw [mul_sub, mul_div_cancel₀ _ hx0.ne', ← tsum_mul_left] at hm
-    simpa only [F, mul_comm C] using hm
-  have hlim : Tendsto (fun x : ℝ => (q.totient : ℝ)⁻¹ - C*(x-1))
-      (𝓝[>] (1 : ℝ)) (𝓝 ((q.totient : ℝ)⁻¹)) := by
-    simpa only [mul_zero, sub_zero] using tendsto_const_nhds.sub (hOne.const_mul C)
-  have hzero := le_of_tendsto_of_tendsto hlim hSum hcompare
-  exact (not_le_of_gt (inv_pos.mpr (by exact_mod_cast q.totient.pos_of_neZero))) hzero
-
-end Erdos940RationalPrimes
-
-
-
-namespace Erdos940RationalPrimes
-
 open Finset ZMod
-
-/-- A nonnegative solution of any finite, pairwise coprime CRT system. -/
-theorem assemble_congruences {ι : Type} (S : Finset ι) (m r : ι → ℕ)
-    (hm : ∀ i ∈ S, ∀ j ∈ S, i ≠ j → (m i).Coprime (m j)) :
-    ∃ a : ℕ, ∀ i ∈ S, a ≡ r i [MOD m i] := by
-  classical
-  induction S using Finset.induction_on with
-  | empty => exact ⟨0, fun i hi => (Finset.notMem_empty i hi).elim⟩
-  | insert i S hi ih =>
-    have hSub : ∀ j ∈ S, ∀ k ∈ S, j ≠ k → (m j).Coprime (m k) :=
-      fun j hj k hk hne => hm j (mem_insert_of_mem hj) k (mem_insert_of_mem hk) hne
-    obtain ⟨a,ha⟩ := ih hSub
-    have hcop : (m i).Coprime (∏ j ∈ S, m j) :=
-      Nat.Coprime.prod_right fun j hj => hm i (mem_insert_self _ _) j (mem_insert_of_mem hj)
-        (fun h => hi (h ▸ hj))
-    let A := Nat.chineseRemainder hcop (r i) a
-    refine ⟨A.val, fun j hj => ?_⟩
-    rcases mem_insert.mp hj with rfl | hj
-    · exact A.property.1
-    · exact (A.property.2.of_dvd (Finset.dvd_prod_of_mem m hj)).trans (ha j hj)
+-- Dirichlet's theorem for one class and the CRT assembly are the imported reduction's.
+open Erdos940QuarticPrimes (not_summable_primes_in_class assemble_congruences)
 
 def signInt (b : ZMod 2) : ℤ := if b = 0 then 1 else -1
 
@@ -286,7 +167,6 @@ theorem not_summable_symbol_primes (P : Finset ℕ) (hP : ∀ l ∈ P, l.Prime) 
 
 end Erdos940RationalPrimes
 
-
 namespace Erdos940RationalBias
 
 open Finset
@@ -307,7 +187,6 @@ def character {ι : Type} [Fintype ι] (a b : ι → ZMod 2) : ℝ :=
   sign (∑ i, a i * b i)
 
 end Erdos940RationalBias
-
 
 namespace Erdos940RationalPrimes
 
@@ -393,7 +272,6 @@ theorem legendre_product_of_realizes {P : Finset ℕ} {D p : ℕ} (hD : D ≠ 0)
   split <;> norm_num
 
 end Erdos940RationalPrimes
-
 
 namespace Erdos940RationalQuadratic
 
@@ -521,8 +399,6 @@ theorem presentedCharacter_ne_one {D : ℕ} (hD : 0 < D) (hSq : ¬IsSquare D) :
 
 end Erdos940RationalQuadratic
 
-
-
 namespace Erdos940RationalPrimeHarmonic
 
 open Finset Filter
@@ -598,8 +474,6 @@ theorem weighted_harmonic_le {B : ℕ} (hB : 0 < B) :
     _ = _ := by field_simp
 
 end Erdos940RationalPrimeHarmonic
-
-
 
 namespace Erdos940RationalPrimeHarmonic
 
@@ -729,8 +603,6 @@ theorem finite_smoothing_error {B : ℕ} (hB : 1 < B) :
 
 end Erdos940RationalPrimeHarmonic
 
-
-
 namespace Erdos940RationalPrimeHarmonic
 
 open Finset
@@ -805,8 +677,6 @@ theorem finite_signed_le_smoothed {B : ℕ} (hB : 1 < B) (w : ℕ → ℝ)
   linarith
 
 end Erdos940RationalPrimeHarmonic
-
-
 
 namespace Erdos940RationalDirichlet
 
@@ -959,8 +829,6 @@ theorem norm_LSeries_le_log {M : ℕ} [NeZero M] {χ : DirichletCharacter ℂ M}
 
 end Erdos940RationalDirichlet
 
-
-
 namespace Erdos940RationalDirichlet
 
 open Finset
@@ -1059,8 +927,6 @@ theorem smoothed_prime_sum_upper {M : ℕ} [NeZero M] {χ : DirichletCharacter �
     _ ≤ _ := add_le_add hLbd (div_le_div_of_nonneg_right hSqBd (by norm_num))
 
 end Erdos940RationalDirichlet
-
-
 
 namespace Erdos940RationalQuadratic
 
