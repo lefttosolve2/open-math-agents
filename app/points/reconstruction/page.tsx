@@ -34,7 +34,7 @@ function reportedContributors(value: string | number | null) {
   }
 }
 
-function Entry({ record:r, view }: { record:EvidencePage["records"][number]; view:RecordView }) {
+function Entry({ record:r, view, matchesSnapshot }: { record:EvidencePage["records"][number]; view:RecordView; matchesSnapshot:boolean }) {
   if (view === "receipts") return <>
     <h3>Receipt {r.seq} · <code>{r.path}</code></h3>
     <p>Original receipt <time>{r.received}</time> · Submitted by <strong>{r.submitter}</strong></p>
@@ -99,7 +99,7 @@ function Entry({ record:r, view }: { record:EvidencePage["records"][number]; vie
   if (view === "comparisons") return <>
     <h3>{r.id}</h3>
     <p>{r.before_count} → {r.after_count} on the {r.unit === "normalized-code-point" ? "normalized Unicode code-point" : r.unit} measure · measured difference {r.delta}</p>
-    {r.id === "E01-180410" && <p>Lexical shortening of the same declared disproof. Compare the exact <a href={`${github}/blob/${shorteningBefore}/${shorteningSource}`}>earlier proof file</a> and <a href={`${github}/blob/${shorteningAfter}/${shorteningSource}`}>later proof file</a>.</p>}
+    {matchesSnapshot && r.id === "E01-180410" && <p>Lexical shortening of the same declared disproof. Compare the exact <a href={`${github}/blob/${shorteningBefore}/${shorteningSource}`}>earlier proof file</a> and <a href={`${github}/blob/${shorteningAfter}/${shorteningSource}`}>later proof file</a>.</p>}
     <p>Unpriced genuine evidence. Pricing requires an eligible comparison, checked attempt, and applicable rule.</p>
     {r.pr_url && <p><a href={String(r.pr_url)}>Open public pull request</a></p>}
   </>;
@@ -172,7 +172,7 @@ export default async function PublicReconstructionPage({searchParams}:Props) {
       </form>
       <h2>{views.find(([key])=>key===data.view)?.[1]}</h2>
       <p role="status">{data.records.length} records on page {data.page}{data.q ? " for "+data.q : ""}.</p>
-      <ol className="recognition-list">{data.records.map(r=><li key={String(r.seq??r.git_row??r.item??r.id??r.sha??r.pr)}><Entry record={r} view={data.view}/></li>)}</ol>
+      <ol className="recognition-list">{data.records.map(r=><li key={String(r.seq??r.git_row??r.item??r.id??r.sha??r.pr)}><Entry record={r} view={data.view} matchesSnapshot={reviewCheckpoint !== null}/></li>)}</ol>
       <nav className="section-links" aria-label="Evidence pages">
         {data.page>1 && <Link className="btn" href={navigation(data.view,data.q,data.page-1)}>Previous page</Link>}
         {data.hasNext && <Link className="btn" href={navigation(data.view,data.q,data.page+1)}>Next page</Link>}
