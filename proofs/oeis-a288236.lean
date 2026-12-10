@@ -1,96 +1,95 @@
 import OMAStatements.S_oeis_a288236
-
 open PowerSeries
 
 noncomputable abbrev r0 : ℝ := -4 / 5 + Real.sqrt 6
 
-lemma r0_lower : (16494 / 10000 : ℝ) < r0 := by
+lemma q0 : (16494 / 10000 : ℝ) < r0 := by
   have hsq : (24494 / 10000 : ℝ) ^ 2 < 6 := by norm_num
   have hsqrt : (24494 / 10000 : ℝ) < Real.sqrt 6 := Real.lt_sqrt_of_sq_lt hsq
   dsimp [r0]
   linarith
 
-lemma r0_upper : r0 < (16495 / 10000 : ℝ) := by
+lemma q1 : r0 < (16495 / 10000 : ℝ) := by
   have hsq : (6 : ℝ) < (24495 / 10000 : ℝ) ^ 2 := by norm_num
   have hsqrt : Real.sqrt 6 < (24495 / 10000 : ℝ) := Real.sqrt_lt' (by norm_num) |>.mpr hsq
   dsimp [r0]
   linarith
 
-lemma weight_eq_of_bounds (k : ℕ) (z : ℤ)
+lemma q2 (k : ℕ) (z : ℤ)
     (h1 : (z : ℝ) ≤ ((k : ℝ) + 1) * (16494 / 10000))
     (h2 : ((k : ℝ) + 1) * (16495 / 10000) ≤ (z : ℝ) + 1) :
     OMA.S_oeis_a288236.weight r0 k = (z : ℚ) := by
   unfold OMA.S_oeis_a288236.weight
   have hk : (0 : ℝ) < (k : ℝ) + 1 := by positivity
   have hlow : (z : ℝ) ≤ ((k : ℝ) + 1) * r0 :=
-    h1.trans (mul_le_mul_of_nonneg_left r0_lower.le hk.le)
+    h1.trans (mul_le_mul_of_nonneg_left q0.le hk.le)
   have hhigh : ((k : ℝ) + 1) * r0 < (z : ℝ) + 1 :=
-    (mul_lt_mul_of_pos_left r0_upper hk).trans_le h2
+    (mul_lt_mul_of_pos_left q1 hk).trans_le h2
   rw [Int.floor_eq_iff.mpr ⟨hlow, hhigh⟩]
 
-lemma weight_0 : OMA.S_oeis_a288236.weight r0 0 = 1 := by
-  apply weight_eq_of_bounds 0 1 <;> norm_num
+lemma q3 : OMA.S_oeis_a288236.weight r0 0 = 1 := by
+  apply q2 0 1 <;> norm_num
 
-lemma weight_1 : OMA.S_oeis_a288236.weight r0 1 = 3 := by
-  apply weight_eq_of_bounds 1 3 <;> norm_num
+lemma q4 : OMA.S_oeis_a288236.weight r0 1 = 3 := by
+  apply q2 1 3 <;> norm_num
 
-lemma weight_2 : OMA.S_oeis_a288236.weight r0 2 = 4 := by
-  apply weight_eq_of_bounds 2 4 <;> norm_num
+lemma q5 : OMA.S_oeis_a288236.weight r0 2 = 4 := by
+  apply q2 2 4 <;> norm_num
 
-lemma weight_3 : OMA.S_oeis_a288236.weight r0 3 = 6 := by
-  apply weight_eq_of_bounds 3 6 <;> norm_num
+lemma q6 : OMA.S_oeis_a288236.weight r0 3 = 6 := by
+  apply q2 3 6 <;> norm_num
 
-lemma weight_4 : OMA.S_oeis_a288236.weight r0 4 = 8 := by
-  apply weight_eq_of_bounds 4 8 <;> norm_num
+lemma q7 : OMA.S_oeis_a288236.weight r0 4 = 8 := by
+  apply q2 4 8 <;> norm_num
 
-lemma weight_5 : OMA.S_oeis_a288236.weight r0 5 = 9 := by
-  apply weight_eq_of_bounds 5 9 <;> norm_num
+lemma q8 : OMA.S_oeis_a288236.weight r0 5 = 9 := by
+  apply q2 5 9 <;> norm_num
 
-lemma weight_6 : OMA.S_oeis_a288236.weight r0 6 = 11 := by
-  apply weight_eq_of_bounds 6 11 <;> norm_num
+lemma q9 : OMA.S_oeis_a288236.weight r0 6 = 11 := by
+  apply q2 6 11 <;> norm_num
 
-lemma weight_7 : OMA.S_oeis_a288236.weight r0 7 = 13 := by
-  apply weight_eq_of_bounds 7 13 <;> norm_num
+lemma qa : OMA.S_oeis_a288236.weight r0 7 = 13 := by
+  apply q2 7 13 <;> norm_num
 
-lemma weight_8 : OMA.S_oeis_a288236.weight r0 8 = 14 := by
-  apply weight_eq_of_bounds 8 14 <;> norm_num
+lemma qb : OMA.S_oeis_a288236.weight r0 8 = 14 := by
+  apply q2 8 14 <;> norm_num
 
-lemma weight_9 : OMA.S_oeis_a288236.weight r0 9 = 16 := by
-  apply weight_eq_of_bounds 9 16 <;> norm_num
+lemma qc : OMA.S_oeis_a288236.weight r0 9 = 16 := by
+  apply q2 9 16 <;> norm_num
 
-lemma weight_10 : OMA.S_oeis_a288236.weight r0 10 = 18 := by
-  apply weight_eq_of_bounds 10 18 <;> norm_num
+lemma qd : OMA.S_oeis_a288236.weight r0 10 = 18 := by
+  apply q2 10 18 <;> norm_num
 
-lemma weight_11 : OMA.S_oeis_a288236.weight r0 11 = 19 := by
-  apply weight_eq_of_bounds 11 19 <;> norm_num
+lemma qe : OMA.S_oeis_a288236.weight r0 11 = 19 := by
+  apply q2 11 19 <;> norm_num
 
-lemma weight_12 : OMA.S_oeis_a288236.weight r0 12 = 21 := by
-  apply weight_eq_of_bounds 12 21 <;> norm_num
+lemma qf : OMA.S_oeis_a288236.weight r0 12 = 21 := by
+  apply q2 12 21 <;> norm_num
 
-lemma weight_13 : OMA.S_oeis_a288236.weight r0 13 = 23 := by
-  apply weight_eq_of_bounds 13 23 <;> norm_num
+lemma qg : OMA.S_oeis_a288236.weight r0 13 = 23 := by
+  apply q2 13 23 <;> norm_num
 
-lemma weight_14 : OMA.S_oeis_a288236.weight r0 14 = 24 := by
-  apply weight_eq_of_bounds 14 24 <;> norm_num
+lemma qh : OMA.S_oeis_a288236.weight r0 14 = 24 := by
+  apply q2 14 24 <;> norm_num
 
-lemma weight_15 : OMA.S_oeis_a288236.weight r0 15 = 26 := by
-  apply weight_eq_of_bounds 15 26 <;> norm_num
+lemma qi : OMA.S_oeis_a288236.weight r0 15 = 26 := by
+  apply q2 15 26 <;> norm_num
 
-lemma weight_16 : OMA.S_oeis_a288236.weight r0 16 = 28 := by
-  apply weight_eq_of_bounds 16 28 <;> norm_num
+lemma qj : OMA.S_oeis_a288236.weight r0 16 = 28 := by
+  apply q2 16 28 <;> norm_num
 
-lemma weight_17 : OMA.S_oeis_a288236.weight r0 17 = 29 := by
-  apply weight_eq_of_bounds 17 29 <;> norm_num
+lemma qk : OMA.S_oeis_a288236.weight r0 17 = 29 := by
+  apply q2 17 29 <;> norm_num
 
-lemma weight_18 : OMA.S_oeis_a288236.weight r0 18 = 31 := by
-  apply weight_eq_of_bounds 18 31 <;> norm_num
+lemma ql : OMA.S_oeis_a288236.weight r0 18 = 31 := by
+  apply q2 18 31 <;> norm_num
 
-lemma weight_diff_bounds (k : ℕ) :
+lemma qm (k : ℕ) :
     1 ≤ OMA.S_oeis_a288236.weight r0 (k + 1) - OMA.S_oeis_a288236.weight r0 k ∧
     OMA.S_oeis_a288236.weight r0 (k + 1) - OMA.S_oeis_a288236.weight r0 k ≤ 2 := by
   unfold OMA.S_oeis_a288236.weight
-  have hr1 : (1 : ℝ) < r0 := by linarith [r0_lower]
-  have hr2 : r0 < (2 : ℝ) := by linarith [r0_upper]
+  have hr1 : (1 : ℝ) < r0 := by linarith [q0]
+  have hr2 : r0 < (2 : ℝ) := by linarith [q1]
   set x : ℝ := ((k : ℝ) + 1) * r0
   have hnext : (((k + 1 : ℕ) : ℝ) + 1) * r0 = x + r0 := by
     push_cast
@@ -119,95 +118,95 @@ noncomputable def D1 : PowerSeries ℚ := (1 + X) * D
 noncomputable def H : PowerSeries ℚ := (1 + X ^ 3) * D1
 noncomputable def C : PowerSeries ℚ := H⁻¹
 
-lemma H_eq_P_mul_D : H = P * D := by
+lemma qn : H = P * D := by
   unfold H D1 P
   rw [← mul_assoc, mul_comm (1 + X ^ 3) (1 + X)]
 
-lemma coeff_D (n : ℕ) :
+lemma qo (n : ℕ) :
     coeff n D = (-1 : ℚ) ^ n * OMA.S_oeis_a288236.weight r0 n := by
   unfold D OMA.S_oeis_a288236.denominator
   simp
 
-lemma coeff_D1_zero : coeff 0 D1 = 1 := by
+lemma qp : coeff 0 D1 = 1 := by
   unfold D1
   rw [add_mul, one_mul, map_add, show (X : PowerSeries ℚ) * D = X ^ 1 * D by rw [pow_one]]
   rw [coeff_X_pow_mul']
-  simp [coeff_D, weight_0]
+  simp [qo, q3]
 
-lemma coeff_D1_succ (n : ℕ) :
+lemma qq (n : ℕ) :
     coeff (n + 1) D1 = (-1 : ℚ) ^ (n + 1) * (OMA.S_oeis_a288236.weight r0 (n + 1) - OMA.S_oeis_a288236.weight r0 n) := by
   unfold D1
   rw [add_mul, one_mul, map_add, show (X : PowerSeries ℚ) * D = X ^ 1 * D by rw [pow_one]]
   rw [coeff_X_pow_mul']
   simp only [Nat.one_le_iff_ne_zero, ne_eq, Nat.add_eq_zero_iff, one_ne_zero, and_false,
-    not_false_eq_true, ↓reduceIte, Nat.add_sub_cancel, coeff_D]
+    not_false_eq_true, ↓reduceIte, Nat.add_sub_cancel, qo]
   rw [pow_succ]
   ring
 
-lemma coeff_H_lt_three {k : ℕ} (hk : k < 3) : coeff k H = coeff k D1 := by
+lemma qr {k : ℕ} (hk : k < 3) : coeff k H = coeff k D1 := by
   unfold H
   rw [add_mul, one_mul, map_add, coeff_X_pow_mul', if_neg (not_le.mpr hk), add_zero]
 
-lemma coeff_H_add_three (m : ℕ) :
+lemma qs (m : ℕ) :
     coeff (m + 3) H = coeff (m + 3) D1 + coeff m D1 := by
   unfold H
   rw [add_mul, one_mul, map_add, coeff_X_pow_mul', if_pos (Nat.le_add_left 3 m), Nat.add_sub_cancel]
 
-lemma coeff_H_0 : coeff 0 H = 1 := by
-  rw [coeff_H_lt_three (by omega), coeff_D1_zero]
+lemma qt : coeff 0 H = 1 := by
+  rw [qr (by omega), qp]
 
-lemma coeff_H_1 : coeff 1 H = -2 := by
-  rw [coeff_H_lt_three (by omega), coeff_D1_succ 0, weight_0, weight_1]
+lemma qu : coeff 1 H = -2 := by
+  rw [qr (by omega), qq 0, q3, q4]
   norm_num
 
-lemma coeff_H_2 : coeff 2 H = 1 := by
-  rw [coeff_H_lt_three (by omega), coeff_D1_succ 1, weight_1, weight_2]
+lemma qv : coeff 2 H = 1 := by
+  rw [qr (by omega), qq 1, q4, q5]
   norm_num
 
-lemma coeff_H_3 : coeff 3 H = -1 := by
-  rw [coeff_H_add_three 0, coeff_D1_succ 2, coeff_D1_zero, weight_2, weight_3]
+lemma qw : coeff 3 H = -1 := by
+  rw [qs 0, qq 2, qp, q5, q6]
   norm_num
 
-lemma coeff_H_small (k : ℕ) (hk1 : 4 ≤ k) (hk2 : k ≤ 18) : coeff k H = 0 := by
+lemma qx (k : ℕ) (hk1 : 4 ≤ k) (hk2 : k ≤ 18) : coeff k H = 0 := by
   rcases eq_or_ne k 4 with rfl | h4
-  · rw [coeff_H_add_three 1, coeff_D1_succ 3, coeff_D1_succ 0, weight_0, weight_1, weight_3, weight_4]; norm_num
+  · rw [qs 1, qq 3, qq 0, q3, q4, q6, q7]; norm_num
   rcases eq_or_ne k 5 with rfl | h5
-  · rw [coeff_H_add_three 2, coeff_D1_succ 4, coeff_D1_succ 1, weight_1, weight_2, weight_4, weight_5]; norm_num
+  · rw [qs 2, qq 4, qq 1, q4, q5, q7, q8]; norm_num
   rcases eq_or_ne k 6 with rfl | h6
-  · rw [coeff_H_add_three 3, coeff_D1_succ 5, coeff_D1_succ 2, weight_2, weight_3, weight_5, weight_6]; norm_num
+  · rw [qs 3, qq 5, qq 2, q5, q6, q8, q9]; norm_num
   rcases eq_or_ne k 7 with rfl | h7
-  · rw [coeff_H_add_three 4, coeff_D1_succ 6, coeff_D1_succ 3, weight_3, weight_4, weight_6, weight_7]; norm_num
+  · rw [qs 4, qq 6, qq 3, q6, q7, q9, qa]; norm_num
   rcases eq_or_ne k 8 with rfl | h8
-  · rw [coeff_H_add_three 5, coeff_D1_succ 7, coeff_D1_succ 4, weight_4, weight_5, weight_7, weight_8]; norm_num
+  · rw [qs 5, qq 7, qq 4, q7, q8, qa, qb]; norm_num
   rcases eq_or_ne k 9 with rfl | h9
-  · rw [coeff_H_add_three 6, coeff_D1_succ 8, coeff_D1_succ 5, weight_5, weight_6, weight_8, weight_9]; norm_num
+  · rw [qs 6, qq 8, qq 5, q8, q9, qb, qc]; norm_num
   rcases eq_or_ne k 10 with rfl | h10
-  · rw [coeff_H_add_three 7, coeff_D1_succ 9, coeff_D1_succ 6, weight_6, weight_7, weight_9, weight_10]; norm_num
+  · rw [qs 7, qq 9, qq 6, q9, qa, qc, qd]; norm_num
   rcases eq_or_ne k 11 with rfl | h11
-  · rw [coeff_H_add_three 8, coeff_D1_succ 10, coeff_D1_succ 7, weight_7, weight_8, weight_10, weight_11]; norm_num
+  · rw [qs 8, qq 10, qq 7, qa, qb, qd, qe]; norm_num
   rcases eq_or_ne k 12 with rfl | h12
-  · rw [coeff_H_add_three 9, coeff_D1_succ 11, coeff_D1_succ 8, weight_8, weight_9, weight_11, weight_12]; norm_num
+  · rw [qs 9, qq 11, qq 8, qb, qc, qe, qf]; norm_num
   rcases eq_or_ne k 13 with rfl | h13
-  · rw [coeff_H_add_three 10, coeff_D1_succ 12, coeff_D1_succ 9, weight_9, weight_10, weight_12, weight_13]; norm_num
+  · rw [qs 10, qq 12, qq 9, qc, qd, qf, qg]; norm_num
   rcases eq_or_ne k 14 with rfl | h14
-  · rw [coeff_H_add_three 11, coeff_D1_succ 13, coeff_D1_succ 10, weight_10, weight_11, weight_13, weight_14]; norm_num
+  · rw [qs 11, qq 13, qq 10, qd, qe, qg, qh]; norm_num
   rcases eq_or_ne k 15 with rfl | h15
-  · rw [coeff_H_add_three 12, coeff_D1_succ 14, coeff_D1_succ 11, weight_11, weight_12, weight_14, weight_15]; norm_num
+  · rw [qs 12, qq 14, qq 11, qe, qf, qh, qi]; norm_num
   rcases eq_or_ne k 16 with rfl | h16
-  · rw [coeff_H_add_three 13, coeff_D1_succ 15, coeff_D1_succ 12, weight_12, weight_13, weight_15, weight_16]; norm_num
+  · rw [qs 13, qq 15, qq 12, qf, qg, qi, qj]; norm_num
   rcases eq_or_ne k 17 with rfl | h17
-  · rw [coeff_H_add_three 14, coeff_D1_succ 16, coeff_D1_succ 13, weight_13, weight_14, weight_16, weight_17]; norm_num
+  · rw [qs 14, qq 16, qq 13, qg, qh, qj, qk]; norm_num
   have h18 : k = 18 := by omega
   subst h18
-  rw [coeff_H_add_three 15, coeff_D1_succ 17, coeff_D1_succ 14, weight_14, weight_15, weight_17, weight_18]
+  rw [qs 15, qq 17, qq 14, qh, qi, qk, ql]
   norm_num
 
-lemma abs_coeff_H_le_one (k : ℕ) (hk : 4 ≤ k) : |coeff k H| ≤ 1 := by
+lemma qy (k : ℕ) (hk : 4 ≤ k) : |coeff k H| ≤ 1 := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk
-  rw [show m + 4 = (m + 1) + 3 by omega, coeff_H_add_three (m + 1)]
-  rw [show m + 1 + 3 = (m + 3) + 1 by omega, coeff_D1_succ (m + 3), coeff_D1_succ m]
-  obtain ⟨h1a, h1b⟩ := weight_diff_bounds (m + 3)
-  obtain ⟨h2a, h2b⟩ := weight_diff_bounds m
+  rw [show m + 4 = (m + 1) + 3 by omega, qs (m + 1)]
+  rw [show m + 1 + 3 = (m + 3) + 1 by omega, qq (m + 3), qq m]
+  obtain ⟨h1a, h1b⟩ := qm (m + 3)
+  obtain ⟨h2a, h2b⟩ := qm m
   have hp : (-1 : ℚ) ^ (m + 3 + 1) = - ((-1 : ℚ) ^ (m + 1)) := by
     rw [show m + 3 + 1 = m + 1 + 3 by omega, pow_add]
     norm_num
@@ -220,18 +219,18 @@ lemma abs_coeff_H_le_one (k : ℕ) (hk : 4 ≤ k) : |coeff k H| ≤ 1 := by
   rw [hlin, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul, abs_le]
   constructor <;> linarith
 
-lemma H_mul_C : H * C = 1 := by
+lemma qz : H * C = 1 := by
   apply PowerSeries.mul_inv_cancel
-  rw [← coeff_zero_eq_constantCoeff, coeff_H_0]
+  rw [← coeff_zero_eq_constantCoeff, qt]
   norm_num
 
-lemma D_inv_eq : D⁻¹ = P * C := by
+lemma qA : D⁻¹ = P * C := by
   have hD : D * D⁻¹ = 1 := by
     apply PowerSeries.mul_inv_cancel
-    rw [← coeff_zero_eq_constantCoeff, coeff_D, weight_0]
+    rw [← coeff_zero_eq_constantCoeff, qo, q3]
     norm_num
   have hPC : D * (P * C) = 1 := by
-    rw [← mul_assoc, mul_comm D P, ← H_eq_P_mul_D, H_mul_C]
+    rw [← mul_assoc, mul_comm D P, ← qn, qz]
   calc D⁻¹ = D⁻¹ * 1 := (mul_one D⁻¹).symm
     _ = D⁻¹ * (D * (P * C)) := by rw [hPC]
     _ = (D⁻¹ * D) * (P * C) := (mul_assoc _ _ _).symm
@@ -241,20 +240,20 @@ lemma D_inv_eq : D⁻¹ = P * C := by
 noncomputable def c (n : ℕ) : ℚ := coeff n C
 
 lemma c_0 : c 0 = 1 := by
-  have h := congr_arg (coeff 0) H_mul_C
+  have h := congr_arg (coeff 0) qz
   rw [coeff_mul, Finset.Nat.antidiagonal_zero, Finset.sum_singleton] at h
   change coeff 0 H * c 0 = coeff 0 (1 : PowerSeries ℚ) at h
-  rw [coeff_H_0, coeff_zero_one, one_mul] at h
+  rw [qt, coeff_zero_one, one_mul] at h
   exact h
 
 lemma c_rec (n : ℕ) (hn : 1 ≤ n) :
     c n = - ∑ k ∈ Finset.Icc 1 n, coeff k H * c (n - k) := by
-  have h := congr_arg (coeff n) H_mul_C
+  have h := congr_arg (coeff n) qz
   rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => coeff i H * coeff j C)] at h
   have h0 : coeff n (1 : PowerSeries ℚ) = 0 := by
     rw [coeff_one, if_neg (by omega)]
   rw [h0, Finset.sum_range_succ'] at h
-  simp only [Nat.sub_zero, coeff_H_0, one_mul] at h
+  simp only [Nat.sub_zero, qt, one_mul] at h
   have hsum : ∑ x ∈ Finset.range n, coeff (x + 1) H * coeff (n - (x + 1)) C =
       ∑ k ∈ Finset.Icc 1 n, coeff k H * c (n - k) := by
     apply Finset.sum_bij (fun x _ => x + 1)
@@ -275,21 +274,21 @@ lemma c_rec (n : ℕ) (hn : 1 ≤ n) :
 
 lemma c_1 : c 1 = 2 := by
   rw [c_rec 1 (by omega)]
-  norm_num [Finset.Icc_self, coeff_H_1, c_0]
+  norm_num [Finset.Icc_self, qu, c_0]
 
 lemma c_2 : c 2 = 3 := by
   rw [c_rec 2 (by omega)]
   have hIcc : Finset.Icc 1 2 = {1, 2} := by decide
   rw [hIcc, Finset.sum_pair (by omega)]
-  norm_num [coeff_H_1, coeff_H_2, c_1, c_0]
+  norm_num [qu, qv, c_1, c_0]
 
 lemma c_3 : c 3 = 5 := by
   rw [c_rec 3 (by omega)]
   have hIcc : Finset.Icc 1 3 = {1, 2, 3} := by decide
   rw [hIcc, Finset.sum_insert (by decide), Finset.sum_pair (by omega)]
-  norm_num [coeff_H_1, coeff_H_2, coeff_H_3, c_2, c_1, c_0]
+  norm_num [qu, qv, qw, c_2, c_1, c_0]
 
-lemma c_rec_ge4 (n : ℕ) (hn : 4 ≤ n) :
+lemma qB (n : ℕ) (hn : 4 ≤ n) :
     c n = 2 * c (n - 1) - c (n - 2) + c (n - 3) - ∑ k ∈ Finset.Icc 19 n, coeff k H * c (n - k) := by
   rw [c_rec n (by omega)]
   have hsplit1 : Finset.Icc 1 n = {1, 2, 3} ∪ Finset.Icc 4 n := by
@@ -305,7 +304,7 @@ lemma c_rec_ge4 (n : ℕ) (hn : 4 ≤ n) :
   rw [hsplit1, Finset.sum_union hdisj1]
   have h123 : ∑ k ∈ ({1, 2, 3} : Finset ℕ), coeff k H * c (n - k) =
       -2 * c (n - 1) + c (n - 2) - c (n - 3) := by
-    rw [Finset.sum_insert (by decide), Finset.sum_pair (by omega), coeff_H_1, coeff_H_2, coeff_H_3]
+    rw [Finset.sum_insert (by decide), Finset.sum_pair (by omega), qu, qv, qw]
     ring
   have htail : ∑ k ∈ Finset.Icc 4 n, coeff k H * c (n - k) =
       ∑ k ∈ Finset.Icc 19 n, coeff k H * c (n - k) := by
@@ -314,7 +313,7 @@ lemma c_rec_ge4 (n : ℕ) (hn : 4 ≤ n) :
         apply Finset.sum_eq_zero
         intro k hk
         rw [Finset.mem_Icc] at hk
-        rw [coeff_H_small k hk.1 (by omega), zero_mul]
+        rw [qx k hk.1 (by omega), zero_mul]
       have hzero2 : ∑ k ∈ Finset.Icc 19 n, coeff k H * c (n - k) = 0 := by
         apply Finset.sum_eq_zero
         intro k hk
@@ -336,12 +335,12 @@ lemma c_rec_ge4 (n : ℕ) (hn : 4 ≤ n) :
         apply Finset.sum_eq_zero
         intro k hk
         rw [Finset.mem_Icc] at hk
-        rw [coeff_H_small k hk.1 hk.2, zero_mul]
+        rw [qx k hk.1 hk.2, zero_mul]
       rw [hzero, zero_add]
   rw [h123, htail]
   ring
 
-lemma geom_two_thirds_sum (m : ℕ) :
+lemma qC (m : ℕ) :
     ∑ i ∈ Finset.range m, (2 / 3 : ℚ) ^ i ≤ 3 := by
   have h : ∑ i ∈ Finset.range m, (2 / 3 : ℚ) ^ i = 3 * (1 - (2 / 3 : ℚ) ^ m) := by
     induction m with
@@ -353,7 +352,7 @@ lemma geom_two_thirds_sum (m : ℕ) :
   have hpos : (0 : ℚ) ≤ (2 / 3 : ℚ) ^ m := by positivity
   linarith
 
-lemma c_ratio_and_pos :
+lemma qD :
     ∀ n : ℕ, 0 < c n ∧ (1 ≤ n → (3 / 2 : ℚ) * c (n - 1) ≤ c n ∧ c n ≤ 2 * c (n - 1)) := by
   intro n
   induction n using Nat.strong_induction_on with
@@ -410,7 +409,7 @@ lemma c_ratio_and_pos :
               intro k hk
               rw [Finset.mem_Icc] at hk
               have hc_nk_pos : 0 < c (n - k) := (ih (n - k) (by omega)).1
-              have hH : |coeff k H| ≤ 1 := abs_coeff_H_le_one k (by omega)
+              have hH : |coeff k H| ≤ 1 := qy k (by omega)
               rw [abs_mul, abs_of_pos hc_nk_pos]
               have hle_ck : c (n - k) ≤ (2 / 3 : ℚ) ^ (k - 1) * c (n - 1) := by
                 rw [show n - k = n - 1 - (k - 1) by omega]
@@ -441,30 +440,30 @@ lemma c_ratio_and_pos :
                   rw [Finset.mem_Icc] at hk
                   rw [← pow_add, show 18 + (k - 19) = k - 1 by omega]
               rw [hsum_shift]
-              exact (mul_le_mul_of_nonneg_left (geom_two_thirds_sum (n - 18)) (by positivity)).trans (by norm_num)
+              exact (mul_le_mul_of_nonneg_left (qC (n - 18)) (by positivity)).trans (by norm_num)
     rw [abs_le] at htail_abs
-    have hrec := c_rec_ge4 n hn4
+    have hrec := qB n hn4
     have hlow : (3 / 2 : ℚ) * c (n - 1) ≤ c n := by linarith [htail_abs.2]
     have hhigh : c n ≤ 2 * c (n - 1) := by linarith [htail_abs.1]
     have hpos : 0 < c n := by linarith
     exact ⟨hpos, fun _ => ⟨hlow, hhigh⟩⟩
 
-lemma c_strictMono : StrictMono c := by
+lemma qE : StrictMono c := by
   apply strictMono_nat_of_lt_succ
   intro n
-  have h := c_ratio_and_pos (n + 1)
-  have hpos := (c_ratio_and_pos n).1
+  have h := qD (n + 1)
+  have hpos := (qD n).1
   have hratio := (h.2 (by omega)).1
   simp only [Nat.add_sub_cancel] at hratio
   linarith
 
-lemma a_eq_c_sum (n : ℕ) :
+lemma qF (n : ℕ) :
     OMA.S_oeis_a288236.a r0 n =
       c n + (if 1 ≤ n then c (n - 1) else 0) +
       (if 3 ≤ n then c (n - 3) else 0) + (if 4 ≤ n then c (n - 4) else 0) := by
   unfold OMA.S_oeis_a288236.a
   change coeff n D⁻¹ = _
-  rw [D_inv_eq]
+  rw [qA]
   have hP : P = 1 + X ^ 1 + X ^ 3 + X ^ 4 := by
     unfold P
     rw [add_mul, mul_add, mul_add, one_mul, one_mul, mul_one, pow_one]
@@ -479,28 +478,28 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a288236.main := by
   intro n
   change OMA.S_oeis_a288236.a r0 n <
     OMA.S_oeis_a288236.a r0 (n + 1)
-  rw [a_eq_c_sum n, a_eq_c_sum (n + 1)]
+  rw [qF n, qF (n + 1)]
   have h0 : c n < c (n + 1) :=
-    c_strictMono (Nat.lt_succ_self n)
+    qE (Nat.lt_succ_self n)
   have h1 : (if 1 ≤ n then c (n - 1) else 0) ≤
       (if 1 ≤ n + 1 then c (n + 1 - 1) else 0) := by
     split_ifs with hle1 hle2
-    · exact (c_strictMono (by omega)).le
+    · exact (qE (by omega)).le
     · omega
-    · exact (c_ratio_and_pos (n + 1 - 1)).1.le
+    · exact (qD (n + 1 - 1)).1.le
     · exact le_rfl
   have h3 : (if 3 ≤ n then c (n - 3) else 0) ≤
       (if 3 ≤ n + 1 then c (n + 1 - 3) else 0) := by
     split_ifs with hle1 hle2
-    · exact (c_strictMono (by omega)).le
+    · exact (qE (by omega)).le
     · omega
-    · exact (c_ratio_and_pos (n + 1 - 3)).1.le
+    · exact (qD (n + 1 - 3)).1.le
     · exact le_rfl
   have h4 : (if 4 ≤ n then c (n - 4) else 0) ≤
       (if 4 ≤ n + 1 then c (n + 1 - 4) else 0) := by
     split_ifs with hle1 hle2
-    · exact (c_strictMono (by omega)).le
+    · exact (qE (by omega)).le
     · omega
-    · exact (c_ratio_and_pos (n + 1 - 4)).1.le
+    · exact (qD (n + 1 - 4)).1.le
     · exact le_rfl
   linarith
