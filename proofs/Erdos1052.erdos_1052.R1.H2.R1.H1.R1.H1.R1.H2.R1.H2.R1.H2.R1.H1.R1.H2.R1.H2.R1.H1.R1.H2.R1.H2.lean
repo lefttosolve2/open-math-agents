@@ -1,4 +1,8 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1_H2_R1_H1_R1_H2_R1
+set_option maxHeartbeats 2000000 in
+section
+set_option maxRecDepth 4096 in
+section
 
 -- Derived from the merged proof of Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H2.R1.H1.R1.H2.R1.H2.R1.H1 for descendant step Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H2.R1.H1.R1.H2.R1.H2.R1.H1.R1.H2.R1.H2.
 
@@ -71,8 +75,8 @@ private lemma powMod_eq (a e m : ℕ) (hm : 1 < m) :
   rw [← Nat.mod_eq_of_lt hlt]
   exact hmeq
 
-private lemma dvd_two_pow_add_one_of_powMod {d p : ℕ} (hp : 1 < p)
-    (h : powMod 2 d p = p - 1) : p ∣ 2 ^ d + 1 := by
+private lemma dvd_two_pow_add_one_of_powMod {d p : ℕ} (hp : 1 < p := by decide)
+    (h : powMod 2 d p = p - 1 := by decide +kernel) : p ∣ 2 ^ d + 1 := by
   have hmod : 2 ^ d % p = p - 1 := by rwa [← powMod_eq 2 d p hp]
   have h1 : (2 ^ d + 1) % p = 0 := by
     rw [Nat.add_mod, hmod]
@@ -108,13 +112,13 @@ private lemma dvd_facProd_imp_mem (L : List (ℕ × ℕ)) (hL : ∀ qe ∈ L, qe
       exact ⟨qe, List.mem_cons_of_mem _ hmem, heq⟩
 
 private lemma prime_of_pocklington (N a : ℕ) (L : List (ℕ × ℕ))
-    (hN : 1 < N)
+    
     (hL : ∀ qe ∈ L, qe.1.Prime)
-    (hFdvd : facProd L ∣ N - 1)
-    (hF2 : N < facProd L * facProd L)
-    (ha1 : powMod a (N - 1) N = 1)
+    
+    
+    
     (hag : ∀ qe ∈ L, 1 < powMod a ((N - 1) / qe.1) N ∧
-      Nat.gcd (powMod a ((N - 1) / qe.1) N - 1) N = 1) :
+      Nat.gcd (powMod a ((N - 1) / qe.1) N - 1) N = 1) (hN : 1 < N := by decide) (hFdvd : facProd L ∣ N - 1 := by decide +kernel) (hF2 : N < facProd L * facProd L := by decide +kernel) (ha1 : powMod a (N - 1) N = 1 := by decide +kernel) :
     N.Prime := by
   by_contra hnot
   set p := N.minFac
@@ -201,8 +205,8 @@ private lemma prime_of_pocklington (N a : ℕ) (L : List (ℕ × ℕ))
 private lemma prime_mem_of_dvd_lhs {m e : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
     (E : (2 ^ m + 1) * (1 + 3 ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * 3 ^ e * ∏ p ∈ P, p)
-    {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (hq3 : q ≠ 3)
-    (hd : q ∣ (2 ^ m + 1) * (1 + 3 ^ e) * ∏ p ∈ P, (p + 1)) :
+    {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
+    (hd : q ∣ (2 ^ m + 1) * (1 + 3 ^ e) * ∏ p ∈ P, (p + 1)) (hq3 : q ≠ 3 := by decide) :
     q ∈ P := by
   rw [E] at hd
   have hc2 : Nat.Coprime q (2 ^ (m + 1)) :=
@@ -220,7 +224,7 @@ private lemma not_sq_dvd_lhs {m e : ℕ} {P : Finset ℕ}
     {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (hq3 : q ≠ 3)
     (hsq : q * q ∣ (2 ^ m + 1) * (1 + 3 ^ e) * ∏ p ∈ P, (p + 1)) :
     False := by
-  have hqP : q ∈ P := prime_mem_of_dvd_lhs hP E hq hq2 hq3 ((dvd_mul_right q q).trans hsq)
+  have hqP : q ∈ P := prime_mem_of_dvd_lhs hP E hq hq2 ((dvd_mul_right q q).trans hsq) hq3
   rw [E] at hsq
   have hc2 : Nat.Coprime (q * q) (2 ^ (m + 1)) :=
     ((hq.coprime_iff_not_dvd.mpr fun h => hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp h)).mul_left
@@ -270,19 +274,14 @@ private lemma pair_dvd_prod {P : Finset ℕ} {a b : ℕ} (ha : a ∈ P) (hb : b 
   rw [← h1]
   exact Finset.prod_dvd_prod_of_subset _ P (fun p => p + 1) hsub
 
-
 private def p_10272247 : ℕ := 10272247
 private def facs_10272247 : List (ℕ × ℕ) := [(2, 1), (3, 1), (83, 1), (20627, 1)]
 private lemma prime_10272247 : Nat.Prime p_10272247 := by
-  refine prime_of_pocklington p_10272247 3 facs_10272247 (by decide) ?_ (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_pocklington p_10272247 3 facs_10272247 ?_
+    ?_
   · intro qe h
     simp only [facs_10272247, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl
-    · norm_num
-    · norm_num
-    · norm_num
-    · norm_num
+    rcases h with rfl | rfl | rfl | rfl <;> norm_num
   · intro qe h
     simp only [facs_10272247, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl <;> decide +kernel
@@ -290,8 +289,8 @@ private lemma prime_10272247 : Nat.Prime p_10272247 := by
 private def p_41088989 : ℕ := 41088989
 private def facs_41088989 : List (ℕ × ℕ) := [(2, 2), (10272247, 1)]
 private lemma prime_41088989 : Nat.Prime p_41088989 := by
-  refine prime_of_pocklington p_41088989 2 facs_41088989 (by decide) ?_ (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_pocklington p_41088989 2 facs_41088989 ?_
+    ?_
   · intro qe h
     simp only [facs_41088989, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl
@@ -304,8 +303,8 @@ private lemma prime_41088989 : Nat.Prime p_41088989 := by
 private def p_23913791599 : ℕ := 23913791599
 private def facs_23913791599 : List (ℕ × ℕ) := [(2, 1), (3, 1), (97, 1), (41088989, 1)]
 private lemma prime_23913791599 : Nat.Prime p_23913791599 := by
-  refine prime_of_pocklington p_23913791599 3 facs_23913791599 (by decide) ?_ (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_pocklington p_23913791599 3 facs_23913791599 ?_
+    ?_
   · intro qe h
     simp only [facs_23913791599, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl
@@ -320,14 +319,11 @@ private lemma prime_23913791599 : Nat.Prime p_23913791599 := by
 private def p_30003977429 : ℕ := 30003977429
 private def facs_30003977429 : List (ℕ × ℕ) := [(2, 2), (107, 1), (1051, 1)]
 private lemma prime_30003977429 : Nat.Prime p_30003977429 := by
-  refine prime_of_pocklington p_30003977429 2 facs_30003977429 (by decide) ?_ (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_pocklington p_30003977429 2 facs_30003977429 ?_
+    ?_
   · intro qe h
     simp only [facs_30003977429, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl
-    · norm_num
-    · norm_num
-    · norm_num
+    rcases h with rfl | rfl | rfl <;> norm_num
   · intro qe h
     simp only [facs_30003977429, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl <;> decide +kernel
@@ -335,16 +331,11 @@ private lemma prime_30003977429 : Nat.Prime p_30003977429 := by
 private def p_11795239 : ℕ := 11795239
 private def facs_11795239 : List (ℕ × ℕ) := [(2, 1), (3, 2), (7, 1), (13, 1), (19, 1)]
 private lemma prime_11795239 : Nat.Prime p_11795239 := by
-  refine prime_of_pocklington p_11795239 6 facs_11795239 (by decide) ?_ (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_pocklington p_11795239 6 facs_11795239 ?_
+    ?_
   · intro qe h
     simp only [facs_11795239, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl
-    · norm_num
-    · norm_num
-    · norm_num
-    · norm_num
-    · norm_num
+    rcases h with rfl | rfl | rfl | rfl | rfl <;> norm_num
   · intro qe h
     simp only [facs_11795239, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl | rfl <;> decide +kernel
@@ -352,8 +343,8 @@ private lemma prime_11795239 : Nat.Prime p_11795239 := by
 private def p_39654649898881 : ℕ := 39654649898881
 private def facs_39654649898881 : List (ℕ × ℕ) := [(2, 7), (3, 1), (5, 1), (17, 1), (103, 1), (11795239, 1)]
 private lemma prime_39654649898881 : Nat.Prime p_39654649898881 := by
-  refine prime_of_pocklington p_39654649898881 11 facs_39654649898881 (by decide) ?_ (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_pocklington p_39654649898881 11 facs_39654649898881 ?_
+    ?_
   · intro qe h
     simp only [facs_39654649898881, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl | rfl | rfl
@@ -370,8 +361,8 @@ private lemma prime_39654649898881 : Nat.Prime p_39654649898881 := by
 private def p_406910649418155548474076559 : ℕ := 406910649418155548474076559
 private def facs_406910649418155548474076559 : List (ℕ × ℕ) := [(2, 1), (3, 2), (19, 1), (30003977429, 1), (39654649898881, 1)]
 private lemma prime_406910649418155548474076559 : Nat.Prime p_406910649418155548474076559 := by
-  refine prime_of_pocklington p_406910649418155548474076559 3 facs_406910649418155548474076559 (by decide) ?_ (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_pocklington p_406910649418155548474076559 3 facs_406910649418155548474076559 ?_
+    ?_
   · intro qe h
     simp only [facs_406910649418155548474076559, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl | rfl
@@ -387,8 +378,8 @@ private lemma prime_406910649418155548474076559 : Nat.Prime p_406910649418155548
 private def p_1035817877926014488587133818491976759389034764353 : ℕ := 1035817877926014488587133818491976759389034764353
 private def facs_1035817877926014488587133818491976759389034764353 : List (ℕ × ℕ) := [(2, 6), (23, 1), (29, 1), (61, 1), (40879, 1), (23913791599, 1), (406910649418155548474076559, 1)]
 private lemma prime_1035817877926014488587133818491976759389034764353 : Nat.Prime p_1035817877926014488587133818491976759389034764353 := by
-  refine prime_of_pocklington p_1035817877926014488587133818491976759389034764353 3 facs_1035817877926014488587133818491976759389034764353 (by decide) ?_ (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_pocklington p_1035817877926014488587133818491976759389034764353 3 facs_1035817877926014488587133818491976759389034764353 ?_
+    ?_
   · intro qe h
     simp only [facs_1035817877926014488587133818491976759389034764353, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -406,15 +397,11 @@ private lemma prime_1035817877926014488587133818491976759389034764353 : Nat.Prim
 private def p_29039512946627 : ℕ := 29039512946627
 private def facs_29039512946627 : List (ℕ × ℕ) := [(2, 1), (7, 1), (13, 2), (7043, 1)]
 private lemma prime_29039512946627 : Nat.Prime p_29039512946627 := by
-  refine prime_of_pocklington p_29039512946627 2 facs_29039512946627 (by decide) ?_ (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_pocklington p_29039512946627 2 facs_29039512946627 ?_
+    ?_
   · intro qe h
     simp only [facs_29039512946627, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl
-    · norm_num
-    · norm_num
-    · norm_num
-    · norm_num
+    rcases h with rfl | rfl | rfl | rfl <;> norm_num
   · intro qe h
     simp only [facs_29039512946627, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl <;> decide +kernel
@@ -422,16 +409,11 @@ private lemma prime_29039512946627 : Nat.Prime p_29039512946627 := by
 private def p_34905874893880942231853 : ℕ := 34905874893880942231853
 private def facs_34905874893880942231853 : List (ℕ × ℕ) := [(2, 2), (11, 1), (13, 1), (20327, 1), (22739, 1)]
 private lemma prime_34905874893880942231853 : Nat.Prime p_34905874893880942231853 := by
-  refine prime_of_pocklington p_34905874893880942231853 2 facs_34905874893880942231853 (by decide) ?_ (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_pocklington p_34905874893880942231853 2 facs_34905874893880942231853 ?_
+    ?_
   · intro qe h
     simp only [facs_34905874893880942231853, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl
-    · norm_num
-    · norm_num
-    · norm_num
-    · norm_num
-    · norm_num
+    rcases h with rfl | rfl | rfl | rfl | rfl <;> norm_num
   · intro qe h
     simp only [facs_34905874893880942231853, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl | rfl <;> decide +kernel
@@ -439,8 +421,8 @@ private lemma prime_34905874893880942231853 : Nat.Prime p_3490587489388094223185
 private def p_981624360245576690649742817048370330199387 : ℕ := 981624360245576690649742817048370330199387
 private def facs_981624360245576690649742817048370330199387 : List (ℕ × ℕ) := [(2, 1), (3, 1), (103, 1), (1567, 1), (29039512946627, 1), (34905874893880942231853, 1)]
 private lemma prime_981624360245576690649742817048370330199387 : Nat.Prime p_981624360245576690649742817048370330199387 := by
-  refine prime_of_pocklington p_981624360245576690649742817048370330199387 2 facs_981624360245576690649742817048370330199387 (by decide) ?_ (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_pocklington p_981624360245576690649742817048370330199387 2 facs_981624360245576690649742817048370330199387 ?_
+    ?_
   · intro qe h
     simp only [facs_981624360245576690649742817048370330199387, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl | rfl | rfl
@@ -457,8 +439,8 @@ private lemma prime_981624360245576690649742817048370330199387 : Nat.Prime p_981
 private def p_151170151477818810360060393825449030850705599 : ℕ := 151170151477818810360060393825449030850705599
 private def facs_151170151477818810360060393825449030850705599 : List (ℕ × ℕ) := [(2, 1), (7, 1), (11, 1), (981624360245576690649742817048370330199387, 1)]
 private lemma prime_151170151477818810360060393825449030850705599 : Nat.Prime p_151170151477818810360060393825449030850705599 := by
-  refine prime_of_pocklington p_151170151477818810360060393825449030850705599 11 facs_151170151477818810360060393825449030850705599 (by decide) ?_ (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_pocklington p_151170151477818810360060393825449030850705599 11 facs_151170151477818810360060393825449030850705599 ?_
+    ?_
   · intro qe h
     simp only [facs_151170151477818810360060393825449030850705599, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl
@@ -473,8 +455,8 @@ private lemma prime_151170151477818810360060393825449030850705599 : Nat.Prime p_
 private def p_172636312987669081431188969748662793231505794059 : ℕ := 172636312987669081431188969748662793231505794059
 private def facs_172636312987669081431188969748662793231505794059 : List (ℕ × ℕ) := [(2, 1), (571, 1), (151170151477818810360060393825449030850705599, 1)]
 private lemma prime_172636312987669081431188969748662793231505794059 : Nat.Prime p_172636312987669081431188969748662793231505794059 := by
-  refine prime_of_pocklington p_172636312987669081431188969748662793231505794059 2 facs_172636312987669081431188969748662793231505794059 (by decide) ?_ (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_pocklington p_172636312987669081431188969748662793231505794059 2 facs_172636312987669081431188969748662793231505794059 ?_
+    ?_
   · intro qe h
     simp only [facs_172636312987669081431188969748662793231505794059, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl
@@ -488,14 +470,11 @@ private lemma prime_172636312987669081431188969748662793231505794059 : Nat.Prime
 private def p_2030299 : ℕ := 2030299
 private def facs_2030299 : List (ℕ × ℕ) := [(2, 1), (3, 1), (338383, 1)]
 private lemma prime_2030299 : Nat.Prime p_2030299 := by
-  refine prime_of_pocklington p_2030299 2 facs_2030299 (by decide) ?_ (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_pocklington p_2030299 2 facs_2030299 ?_
+    ?_
   · intro qe h
     simp only [facs_2030299, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl
-    · norm_num
-    · norm_num
-    · norm_num
+    rcases h with rfl | rfl | rfl <;> norm_num
   · intro qe h
     simp only [facs_2030299, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl <;> decide +kernel
@@ -503,15 +482,11 @@ private lemma prime_2030299 : Nat.Prime p_2030299 := by
 private def p_128729044789 : ℕ := 128729044789
 private def facs_128729044789 : List (ℕ × ℕ) := [(2, 2), (3, 1), (43, 1), (1723, 1)]
 private lemma prime_128729044789 : Nat.Prime p_128729044789 := by
-  refine prime_of_pocklington p_128729044789 2 facs_128729044789 (by decide) ?_ (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_pocklington p_128729044789 2 facs_128729044789 ?_
+    ?_
   · intro qe h
     simp only [facs_128729044789, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl
-    · norm_num
-    · norm_num
-    · norm_num
-    · norm_num
+    rcases h with rfl | rfl | rfl | rfl <;> norm_num
   · intro qe h
     simp only [facs_128729044789, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl <;> decide +kernel
@@ -519,8 +494,8 @@ private lemma prime_128729044789 : Nat.Prime p_128729044789 := by
 private def p_1544748537469 : ℕ := 1544748537469
 private def facs_1544748537469 : List (ℕ × ℕ) := [(2, 2), (3, 1), (128729044789, 1)]
 private lemma prime_1544748537469 : Nat.Prime p_1544748537469 := by
-  refine prime_of_pocklington p_1544748537469 2 facs_1544748537469 (by decide) ?_ (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_pocklington p_1544748537469 2 facs_1544748537469 ?_
+    ?_
   · intro qe h
     simp only [facs_1544748537469, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl
@@ -534,15 +509,11 @@ private lemma prime_1544748537469 : Nat.Prime p_1544748537469 := by
 private def p_397523845063 : ℕ := 397523845063
 private def facs_397523845063 : List (ℕ × ℕ) := [(2, 1), (3, 2), (173, 1), (521, 1)]
 private lemma prime_397523845063 : Nat.Prime p_397523845063 := by
-  refine prime_of_pocklington p_397523845063 5 facs_397523845063 (by decide) ?_ (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_pocklington p_397523845063 5 facs_397523845063 ?_
+    ?_
   · intro qe h
     simp only [facs_397523845063, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl
-    · norm_num
-    · norm_num
-    · norm_num
-    · norm_num
+    rcases h with rfl | rfl | rfl | rfl <;> norm_num
   · intro qe h
     simp only [facs_397523845063, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl <;> decide +kernel
@@ -550,8 +521,8 @@ private lemma prime_397523845063 : Nat.Prime p_397523845063 := by
 private def p_50781286063727873 : ℕ := 50781286063727873
 private def facs_50781286063727873 : List (ℕ × ℕ) := [(2, 8), (499, 1), (397523845063, 1)]
 private lemma prime_50781286063727873 : Nat.Prime p_50781286063727873 := by
-  refine prime_of_pocklington p_50781286063727873 3 facs_50781286063727873 (by decide) ?_ (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_pocklington p_50781286063727873 3 facs_50781286063727873 ?_
+    ?_
   · intro qe h
     simp only [facs_50781286063727873, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl
@@ -565,14 +536,11 @@ private lemma prime_50781286063727873 : Nat.Prime p_50781286063727873 := by
 private def p_2628107 : ℕ := 2628107
 private def facs_2628107 : List (ℕ × ℕ) := [(2, 1), (13, 1), (101081, 1)]
 private lemma prime_2628107 : Nat.Prime p_2628107 := by
-  refine prime_of_pocklington p_2628107 2 facs_2628107 (by decide) ?_ (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_pocklington p_2628107 2 facs_2628107 ?_
+    ?_
   · intro qe h
     simp only [facs_2628107, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl
-    · norm_num
-    · norm_num
-    · norm_num
+    rcases h with rfl | rfl | rfl <;> norm_num
   · intro qe h
     simp only [facs_2628107, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl <;> decide +kernel
@@ -580,8 +548,8 @@ private lemma prime_2628107 : Nat.Prime p_2628107 := by
 private def p_159342127411 : ℕ := 159342127411
 private def facs_159342127411 : List (ℕ × ℕ) := [(2, 1), (3, 1), (5, 1), (43, 1), (47, 1), (2628107, 1)]
 private lemma prime_159342127411 : Nat.Prime p_159342127411 := by
-  refine prime_of_pocklington p_159342127411 2 facs_159342127411 (by decide) ?_ (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_pocklington p_159342127411 2 facs_159342127411 ?_
+    ?_
   · intro qe h
     simp only [facs_159342127411, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl | rfl | rfl
@@ -598,8 +566,8 @@ private lemma prime_159342127411 : Nat.Prime p_159342127411 := by
 private def p_439465587399539 : ℕ := 439465587399539
 private def facs_439465587399539 : List (ℕ × ℕ) := [(2, 1), (7, 1), (197, 1), (159342127411, 1)]
 private lemma prime_439465587399539 : Nat.Prime p_439465587399539 := by
-  refine prime_of_pocklington p_439465587399539 6 facs_439465587399539 (by decide) ?_ (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_pocklington p_439465587399539 6 facs_439465587399539 ?_
+    ?_
   · intro qe h
     simp only [facs_439465587399539, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl
@@ -614,8 +582,8 @@ private lemma prime_439465587399539 : Nat.Prime p_439465587399539 := by
 private def p_1051271418580174672049443 : ℕ := 1051271418580174672049443
 private def facs_1051271418580174672049443 : List (ℕ × ℕ) := [(2, 1), (3, 1), (7, 1), (13, 1), (1373, 1), (3191, 1), (439465587399539, 1)]
 private lemma prime_1051271418580174672049443 : Nat.Prime p_1051271418580174672049443 := by
-  refine prime_of_pocklington p_1051271418580174672049443 2 facs_1051271418580174672049443 (by decide) ?_ (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_pocklington p_1051271418580174672049443 2 facs_1051271418580174672049443 ?_
+    ?_
   · intro qe h
     simp only [facs_1051271418580174672049443, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -633,8 +601,8 @@ private lemma prime_1051271418580174672049443 : Nat.Prime p_10512714185801746720
 private def p_3002073757428777382273857922385512797763792723266417656025021527116989779952950182556537541850817 : ℕ := 3002073757428777382273857922385512797763792723266417656025021527116989779952950182556537541850817
 private def facs_3002073757428777382273857922385512797763792723266417656025021527116989779952950182556537541850817 : List (ℕ × ℕ) := [(2, 6), (61, 1), (10559, 1), (66949, 1), (2030299, 1), (1544748537469, 1), (50781286063727873, 1), (1051271418580174672049443, 1)]
 private lemma prime_3002073757428777382273857922385512797763792723266417656025021527116989779952950182556537541850817 : Nat.Prime p_3002073757428777382273857922385512797763792723266417656025021527116989779952950182556537541850817 := by
-  refine prime_of_pocklington p_3002073757428777382273857922385512797763792723266417656025021527116989779952950182556537541850817 3 facs_3002073757428777382273857922385512797763792723266417656025021527116989779952950182556537541850817 (by decide) ?_ (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_pocklington p_3002073757428777382273857922385512797763792723266417656025021527116989779952950182556537541850817 3 facs_3002073757428777382273857922385512797763792723266417656025021527116989779952950182556537541850817 ?_
+    ?_
   · intro qe h
     simp only [facs_3002073757428777382273857922385512797763792723266417656025021527116989779952950182556537541850817, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -659,17 +627,17 @@ private lemma refute_488 {n e : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
   set m := padicValNat 2 n
   have h2m : 2 ^ 488 + 1 ∣ 2 ^ m + 1 := two_pow_add_one_dvd_of_mod hmod
   have hmem_succ : ∀ {p q : ℕ}, p ∈ P → q.Prime → q ≠ 2 → q ≠ 3 → q ∣ p + 1 → q ∈ P :=
-    fun hpP hq hq2 hq3 hqp => prime_mem_of_dvd_lhs hP E hq hq2 hq3
-      ((hqp.trans (Finset.dvd_prod_of_mem (fun r => r + 1) hpP)).trans (dvd_mul_left _ _))
+    fun hpP hq hq2 hq3 hqp => prime_mem_of_dvd_lhs hP E hq hq2
+      ((hqp.trans (Finset.dvd_prod_of_mem (fun r => r + 1) hpP)).trans (dvd_mul_left _ _)) hq3
   have hp49_dvd : p_1035817877926014488587133818491976759389034764353 ∣ 2 ^ 488 + 1 :=
-    dvd_two_pow_add_one_of_powMod (by decide) (by decide +kernel)
+    dvd_two_pow_add_one_of_powMod
   have hp97_dvd : p_3002073757428777382273857922385512797763792723266417656025021527116989779952950182556537541850817 ∣ 2 ^ 488 + 1 :=
-    dvd_two_pow_add_one_of_powMod (by decide) (by decide +kernel)
+    dvd_two_pow_add_one_of_powMod
   have hp49_P : p_1035817877926014488587133818491976759389034764353 ∈ P :=
-    prime_mem_of_dvd_lhs hP E prime_1035817877926014488587133818491976759389034764353 (by decide) (by decide)
+    prime_mem_of_dvd_lhs hP E prime_1035817877926014488587133818491976759389034764353 (by decide)
       (((hp49_dvd.trans h2m).trans (dvd_mul_right _ _)).trans (dvd_mul_right _ _))
   have hp97_P : p_3002073757428777382273857922385512797763792723266417656025021527116989779952950182556537541850817 ∈ P :=
-    prime_mem_of_dvd_lhs hP E prime_3002073757428777382273857922385512797763792723266417656025021527116989779952950182556537541850817 (by decide) (by decide)
+    prime_mem_of_dvd_lhs hP E prime_3002073757428777382273857922385512797763792723266417656025021527116989779952950182556537541850817 (by decide)
       (((hp97_dvd.trans h2m).trans (dvd_mul_right _ _)).trans (dvd_mul_right _ _))
   have hp48_P : p_172636312987669081431188969748662793231505794059 ∈ P :=
     hmem_succ hp49_P prime_172636312987669081431188969748662793231505794059 (by decide) (by decide) (by decide +kernel)
@@ -685,9 +653,6 @@ private lemma refute_488 {n e : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
 
 end OMA.Pocklington488
 
-
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1_H2_R1_H1_R1_H2_R1.H2 := by
   refine ⟨0, ?_⟩
   intro n h hiff he _ _ _ _ _ _ h488 _ _ _

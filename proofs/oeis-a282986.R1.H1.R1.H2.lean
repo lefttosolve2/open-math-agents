@@ -1,5 +1,8 @@
 import OMAReductions.R_oeis_a282986_R1_H1_R1
 import Mathlib
+set_option maxRecDepth 100000 in
+section
+open OMA.R_oeis_a282986_R1_H1_R1 (cell_zero cell_neg_fst)
 
 /-!
 Proof of the finite leaf `H2` of `reductions/oeis-a282986.R1.H1.R1.lean`: the axis statement of Rule 541
@@ -15,22 +18,9 @@ The finite statements are then evaluated in the kernel.
 namespace OMA.A282986Basic
 open OMA.S_oeis_a282986
 
-theorem cell_zero (code : ℕ) (i j : ℤ) : cell code 0 i j = decide (i = 0 ∧ j = 0) := rfl
-
 theorem cell_succ (code t : ℕ) (i j : ℤ) : cell code (t + 1) i j =
     code.testBit ((cell code t i j).toNat + 2 * ((cell code t (i + 1) j).toNat +
       (cell code t (i - 1) j).toNat + (cell code t i (j + 1)).toNat + (cell code t i (j - 1)).toNat)) := rfl
-
-lemma cell_neg_fst (code t : ℕ) (i j : ℤ) : cell code t (-i) j = cell code t i j := by
-  induction t generalizing i j with
-  | zero => simp [cell_zero]
-  | succ t ih =>
-    rw [cell_succ, cell_succ]
-    have h1 : -i + 1 = -(i - 1) := by ring
-    have h2 : -i - 1 = -(i + 1) := by ring
-    rw [h1, h2, ih i j, ih (i - 1) j, ih (i + 1) j, ih i (j + 1), ih i (j - 1)]
-    congr 1
-    omega
 
 end OMA.A282986Basic
 
@@ -113,23 +103,22 @@ lemma seed_ok : ∀ i j : ℤ, |i| ≤ 220 → |j| ≤ 220 →
   · rintro ⟨rfl, rfl⟩; rfl
 
 /-- Natural-coordinate form used by the finite checks. -/
-lemma grid_nat (t x y : ℕ) (hx : x + t ≤ 220) (hy : y + t ≤ 220) :
+lemma grid_nat (t x y : ℕ) (hx : x + t ≤ 220 := by omega) (hy : y + t ≤ 220 := by omega) :
     cell 541 t (x : ℤ) (y : ℤ) = (stp^[t] (2 ^ 112860)).testBit (x + 220 + 512 * (y + 220)) := by
   have p1 := abs_of_nonneg (show (0 : ℤ) ≤ (x : ℤ) by positivity)
   have p2 := abs_of_nonneg (show (0 : ℤ) ≤ (y : ℤ) by positivity)
   rw [← grid _ seed_ok t (x : ℤ) (y : ℤ) (by omega) (by omega)]
   congr 1
 
-lemma axis_bit (t j : ℕ) (h : j + t ≤ 220) :
+lemma axis_bit (t j : ℕ) (h : j + t ≤ 220 := by omega) :
     cell 541 t (j : ℤ) 0 = ((stp^[t] (2 ^ 112860)) >>> 112860).testBit j := by
-  have := grid_nat t j 0 h (by omega)
+  have := grid_nat t j 0 h
   rw [Nat.testBit_shiftRight]
   simp only [Nat.cast_zero] at this
   rw [this]
   congr 1
   omega
 
-set_option maxRecDepth 100000 in
 lemma axis_chunk (o : ℕ) (ho : o = 30 ∨ o = 45 ∨ o = 60 ∨ o = 75 ∨ o = 90) : ∀ k : ℕ, k < 15 →
     ((stp^[o + k + 4] (2 ^ 112860)) >>> 112860) % 2 ^ 14 =
       ((stp^[o + k] (2 ^ 112860)) >>> 112860) % 2 ^ 14 ∧
@@ -154,19 +143,16 @@ lemma axis_num (t : ℕ) (htl : t < 104) (ht : 30 ≤ t) :
   obtain ⟨o, k, ho, hk, rfl⟩ := ho
   exact axis_chunk o ho k hk
 
-set_option maxRecDepth 100000 in
 lemma core104 : ∀ x : ℕ, x < 12 → ∀ y : ℕ, y < 6 →
     (stp^[104] (2 ^ 112860)).testBit (x + 220 + 512 * (y + 220)) =
       Nat.testBit 38670320681349892004762190609873926347521366966156266901396490554489933392218142495763787350370236596091086311282380 (x + 16 * y) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma bulk104 : ∀ x : ℕ, x < 84 → ∀ y : ℕ, y < 6 → 12 ≤ x →
     (stp^[104] (2 ^ 112860)).testBit (x + 220 + 512 * (y + 220)) =
       Nat.testBit 74295188225020415089080004725 (x % 4 + 4 * y) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma tip104 : ∀ y : ℕ, y < 14 → ∀ u : ℕ, u < 27 → ((y ≤ 5 → u ≤ 20) ∧ (6 ≤ y → u + y ≤ 26)) →
     (stp^[104] (2 ^ 112860)).testBit (104 - u + 220 + 512 * (y + 220)) =
       Nat.testBit 178396057115178988571422695724553743351033940539859320677422809407704288917455604985798131175593892268774949768517278614741524962296289169095180166615231271685914862345324778813140367985885688945799567000244046507964279515926257943611623433026761887529047423901318588611211137224710295035789382378867164180548233370047734424720469013133082594494476051403448216613073284710053478192524841714074790222281308459734892337693093356871783731461538900677073245048336718296218632262117380059203863694990240107672345358806128768205132454729727874153 (u + 32 * y) := by
@@ -177,12 +163,12 @@ theorem h2_proof : OMA.R_oeis_a282986_R1_H1_R1.H2 := by
   · intro t ht htl
     obtain ⟨A1, A2⟩ := axis_num t htl ht
     refine ⟨fun j hj => ?_, fun j hj hjt => ?_⟩
-    · rw [cell_neg_fst, cell_neg_fst, axis_bit (t + 4) j (by omega), axis_bit t j (by omega)]
+    · rw [cell_neg_fst, cell_neg_fst, axis_bit (t + 4) j, axis_bit t j]
       have := congrArg (fun n => Nat.testBit n j) A1
       simp only [Nat.testBit_mod_two_pow] at this
       rw [decide_eq_true hj, Bool.true_and, Bool.true_and] at this
       exact this
-    · rw [cell_neg_fst, cell_neg_fst, axis_bit (t + 4) j (by omega), axis_bit t (j - 4) (by omega)]
+    · rw [cell_neg_fst, cell_neg_fst, axis_bit (t + 4) j, axis_bit t (j - 4)]
       have := congrArg (fun n => Nat.testBit n (j - 14)) A2
       simp only [Nat.testBit_mod_two_pow] at this
       rw [decide_eq_true (show j - 14 < t - 9 by omega), Bool.true_and, Bool.true_and,
@@ -190,17 +176,17 @@ theorem h2_proof : OMA.R_oeis_a282986_R1_H1_R1.H2 := by
         show 14 + (j - 14) = j by omega, show 10 + (j - 14) = j - 4 by omega] at this
       exact this
   · intro x y hy hx
-    rw [grid_nat 104 x y (by omega) (by omega)]
+    rw [grid_nat 104 x y]
     exact core104 x (by omega) y (by omega)
   · intro x y hy hx hx'
-    rw [grid_nat 104 x y (by omega) (by omega)]
+    rw [grid_nat 104 x y]
     exact bulk104 x (by omega) y (by omega) hx
   · intro u y hy h5 h6
     have hu : u < 27 := by
       by_cases h : y ≤ 5
       · have := h5 h; omega
       · have := h6 (by omega); omega
-    rw [grid_nat 104 (104 - u) y (by omega) (by omega)]
+    rw [grid_nat 104 (104 - u) y]
     exact tip104 y (by omega) u hu ⟨h5, h6⟩
 
 end OMA.A282986Eval

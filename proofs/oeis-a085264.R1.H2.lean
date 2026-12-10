@@ -1,5 +1,9 @@
 import OMAReductions.R_oeis_a085264_R1
 import Mathlib
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 20000 in
+section
 
 /-!
 # Finiteness of positive square plus squarefree representation levels
@@ -81,7 +85,6 @@ theorem primeCountWheel (J : ℕ) (hJ : 10 ≤ J) :
       omega
 
 end A085265Sieve
-
 
 namespace A085265Sieve
 
@@ -545,9 +548,7 @@ theorem odd_divisor_error {d : ℕ} (hd : Odd d) (J : ℕ) :
   let C := J/d + if v < J%d then 1 else 0
   have hlow : 2*J ≤ (2*C+1)*d := by
     dsimp [C]
-    split_ifs with ht
-    · nlinarith
-    · nlinarith
+    split_ifs with ht <;> nlinarith
   have hhigh : 2*C*d ≤ 2*J+d := by
     dsimp [C]
     split_ifs with ht
@@ -1139,7 +1140,7 @@ private theorem smallPrimeSegment_le_candidates (a h q : ℕ) :
     exact Nat.add_le_add (ih (q/128)) (smallPrimeMark_le_candidateMark (a+1+h) (q%128))
 
 private theorem smallPrimeAdvanceUpper (a h c d q : ℕ)
-    (ha : oddPrimeCount a ≤ c) (hd : candidateSegment a h q = d) :
+    (ha : oddPrimeCount a ≤ c) (hd : candidateSegment a h q = d := by decide +kernel) :
     oddPrimeCount (a+h) ≤ c+d := by
   have split : oddPrimeCount (a+h) = oddPrimeCount a + smallPrimeSegment a h := by
     rw [smallPrimeCount_sum (a+h), smallPrimeCount_sum a,
@@ -1149,757 +1150,609 @@ private theorem smallPrimeAdvanceUpper (a h c d q : ℕ)
 
 private theorem smallCountTo0 : oddPrimeCount 0 ≤ 0 := by decide +kernel
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo64 : oddPrimeCount 64 ≤ 17 :=
   smallPrimeAdvanceUpper 0 64 0 17 0x2000800206080020008182000800206080020a08182000800206082820008182000800206080020e08182000828206080020008182
-    smallCountTo0 (by decide +kernel)
+    smallCountTo0
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo128 : oddPrimeCount 128 ≤ 30 :=
   smallPrimeAdvanceUpper 64 64 17 13 0xa08002060800200081820e0800206080020a081820008382060828200081820008002060800200081820008282060838216081820a08002
-    smallCountTo64 (by decide +kernel)
+    smallCountTo64
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo192 : oddPrimeCount 192 ≤ 42 :=
   smallPrimeAdvanceUpper 128 64 30 12 0x6080020e08182000800206085820a081820008002060828200081820e0800206080021a081820008282060800200081820a085820608002
-    smallCountTo128 (by decide +kernel)
+    smallCountTo128
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo256 : oddPrimeCount 256 ≤ 53 :=
   smallPrimeAdvanceUpper 192 64 42 11 0x8182000800206083820a08182160800206082820e081821a08002060800200081820008282060800200081820a0868206080021608182
-    smallCountTo192 (by decide +kernel)
+    smallCountTo192
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo320 : oddPrimeCount 320 ≤ 65 :=
   smallPrimeAdvanceUpper 256 64 53 12 0x838206080020a08182000800206082820008182000800206083822208182000828206086820e081820a08002060800200081820008582
-    smallCountTo256 (by decide +kernel)
+    smallCountTo256
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo384 : oddPrimeCount 384 ≤ 75 :=
   smallPrimeAdvanceUpper 320 64 65 10 0x6088820a081820e08002060828200081821608382060800200081820008282060800226081820a08002060838200081821a080020608002
-    smallCountTo320 (by decide +kernel)
+    smallCountTo320
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo448 : oddPrimeCount 448 ≤ 85 :=
   smallPrimeAdvanceUpper 384 64 75 10 0xa081820008882060828200081820008682060858200081820e08282060800200081820a0838206080020008182260800206080020a08182
-    smallCountTo384 (by decide +kernel)
+    smallCountTo384
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo512 : oddPrimeCount 512 ≤ 96 :=
   smallPrimeAdvanceUpper 448 64 85 11 0x858206082820008182000800206080020e08182160828206080021a081820a08002060800222081820e0800206080020a081820008382
-    smallCountTo448 (by decide +kernel)
+    smallCountTo448
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo576 : oddPrimeCount 576 ≤ 104 :=
   smallPrimeAdvanceUpper 512 64 96 8 0x6082821608182000800206088822e081821a08282060838200081820a0800206089820e08182000868206080020a0818200080020608282
-    smallCountTo512 (by decide +kernel)
+    smallCountTo512
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo605 : oddPrimeCount 605 ≤ 109 :=
   smallPrimeAdvanceUpper 576 29 104 5 0x40c107042c1030400113040c10004141030400100040c105
-    smallCountTo576 (by decide +kernel)
+    smallCountTo576
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo611 : oddPrimeCount 611 ≤ 110 :=
   smallPrimeAdvanceUpper 605 6 109 1 0x100040c10d
-    smallCountTo605 (by decide +kernel)
+    smallCountTo605
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo615 : oddPrimeCount 615 ≤ 111 :=
   smallPrimeAdvanceUpper 611 4 110 1 0x400103
-    smallCountTo611 (by decide +kernel)
+    smallCountTo611
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo617 : oddPrimeCount 617 ≤ 112 :=
   smallPrimeAdvanceUpper 615 2 111 1 0x100
-    smallCountTo615 (by decide +kernel)
+    smallCountTo615
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo629 : oddPrimeCount 629 ≤ 113 :=
   smallPrimeAdvanceUpper 617 12 112 1 0x400103041c105040c111
-    smallCountTo617 (by decide +kernel)
+    smallCountTo617
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo641 : oddPrimeCount 641 ≤ 115 :=
   smallPrimeAdvanceUpper 629 12 113 2 0x4001030414107040c100
-    smallCountTo629 (by decide +kernel)
+    smallCountTo629
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo651 : oddPrimeCount 651 ≤ 117 :=
   smallPrimeAdvanceUpper 641 10 115 2 0x100040c100042c103
-    smallCountTo641 (by decide +kernel)
+    smallCountTo641
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo659 : oddPrimeCount 659 ≤ 119 :=
   smallPrimeAdvanceUpper 651 8 117 2 0x400105040c100
-    smallCountTo651 (by decide +kernel)
+    smallCountTo651
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo671 : oddPrimeCount 671 ≤ 120 :=
   smallPrimeAdvanceUpper 659 12 119 1 0x4001030414117040c10b
-    smallCountTo659 (by decide +kernel)
+    smallCountTo659
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo681 : oddPrimeCount 681 ≤ 122 :=
   smallPrimeAdvanceUpper 671 10 120 2 0x100040c100041c103
-    smallCountTo671 (by decide +kernel)
+    smallCountTo671
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo699 : oddPrimeCount 699 ≤ 124 :=
   smallPrimeAdvanceUpper 681 18 122 2 0x10004141030434100040c1050444103
-    smallCountTo681 (by decide +kernel)
+    smallCountTo681
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo731 : oddPrimeCount 731 ≤ 128 :=
   smallPrimeAdvanceUpper 699 32 124 4 0x400113040c1070400103045c105040c100041c1030414100040c111
-    smallCountTo699 (by decide +kernel)
+    smallCountTo699
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo759 : oddPrimeCount 759 ≤ 133 :=
   smallPrimeAdvanceUpper 731 28 128 5 0x400103042c100040c1000414103041c100040c1050400103
-    smallCountTo731 (by decide +kernel)
+    smallCountTo731
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo809 : oddPrimeCount 809 ≤ 139 :=
   smallPrimeAdvanceUpper 759 50 133 6 0x100041c1030434100040c1000414103044c10b040c1050400103041c10d040c1000444103042c105040c100
-    smallCountTo759 (by decide +kernel)
+    smallCountTo759
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo841 : oddPrimeCount 841 ≤ 145 :=
   smallPrimeAdvanceUpper 809 32 139 6 0x4001030414113040c10004001030400100040c1070414103040011d
-    smallCountTo809 (by decide +kernel)
+    smallCountTo809
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo881 : oddPrimeCount 881 ≤ 151 :=
   smallPrimeAdvanceUpper 841 40 145 6 0x40c105041c103045c100040c10004001030400105040c10b04341030414100040c100
-    smallCountTo841 (by decide +kernel)
+    smallCountTo841
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo939 : oddPrimeCount 939 ≤ 158 :=
   smallPrimeAdvanceUpper 881 58 151 7 0x100040c100041c103044c105040c11d04441030414100040c100042c103041c100040c10d04141030400107040c1050400103
-    smallCountTo881 (by decide +kernel)
+    smallCountTo881
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo1003 : oddPrimeCount 1003 ≤ 167 :=
   smallPrimeAdvanceUpper 939 64 158 9 0x400117040c10004341030400105040c107047c1030414100040c100041c103040010b040c1000414103045c100040c1050400103041c111
-    smallCountTo939 (by decide +kernel)
+    smallCountTo939
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo1017 : oddPrimeCount 1017 ≤ 169 :=
   smallPrimeAdvanceUpper 1003 14 167 2 0x103044c100040c1000414103
-    smallCountTo1003 (by decide +kernel)
+    smallCountTo1003
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo1081 : oddPrimeCount 1081 ≤ 179 :=
   smallPrimeAdvanceUpper 1017 64 169 10 0x400100040c10504341030400100040c1110400103041c105040c10004001030414107040c1000400103042c100040c11d04141030434117
-    smallCountTo1017 (by decide +kernel)
+    smallCountTo1017
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo1101 : oddPrimeCount 1101 ≤ 183 :=
   smallPrimeAdvanceUpper 1081 20 179 4 0x40c10504001030400100040c100041c103
-    smallCountTo1081 (by decide +kernel)
+    smallCountTo1081
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo1165 : oddPrimeCount 1165 ≤ 191 :=
   smallPrimeAdvanceUpper 1101 64 183 8 0x400105040c100042c1030414100040c1130400103041c100040c10b04141030444107040c105047c1030400100040c10d044c1030400105
-    smallCountTo1101 (by decide +kernel)
+    smallCountTo1101
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo1199 : oddPrimeCount 1199 ≤ 195 :=
   smallPrimeAdvanceUpper 1165 34 191 4 0x103041c100040c105042c1030400107040c10004741030400105040c10b
-    smallCountTo1165 (by decide +kernel)
+    smallCountTo1165
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo1263 : oddPrimeCount 1263 ≤ 204 :=
   smallPrimeAdvanceUpper 1199 64 195 9 0x4001030414111040c10704001030400117040c10004141030400100040c1050400103044410b040c11d0400103041c105040c1000434103
-    smallCountTo1199 (by decide +kernel)
+    smallCountTo1199
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo1327 : oddPrimeCount 1327 ≤ 216 :=
   smallPrimeAdvanceUpper 1263 64 204 12 0x414107040c11f044c1030400100040c10004141030400100040c10504001030400100040c100041c1030434105040c10004001030414100
-    smallCountTo1263 (by decide +kernel)
+    smallCountTo1263
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo1359 : oddPrimeCount 1359 ≤ 216 :=
   smallPrimeAdvanceUpper 1327 32 216 0 0x40c10b047c103041c10d040c1110414103044c107040c105045c103
-    smallCountTo1327 (by decide +kernel)
+    smallCountTo1327
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo1423 : oddPrimeCount 1423 ≤ 223 :=
   smallPrimeAdvanceUpper 1359 64 216 7 0x40011d040c10004941030400105040c10704001030414113040c10d041c103042c100040c11704141030400111040c1050434103041c100
-    smallCountTo1359 (by decide +kernel)
+    smallCountTo1359
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo1487 : oddPrimeCount 1487 ≤ 235 :=
   smallPrimeAdvanceUpper 1423 64 223 12 0x40c10004001030400105040c100042c1030414100040c1000400103047c100040c10704141030434100040c105041c1030400100040c100
-    smallCountTo1423 (by decide +kernel)
+    smallCountTo1423
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo1551 : oddPrimeCount 1551 ≤ 243 :=
   smallPrimeAdvanceUpper 1487 64 235 8 0x4001030400105040c100044c103041410b040c10004441030494107040c1000414103042c100040c1050474103045c100040c1070400103
-    smallCountTo1487 (by decide +kernel)
+    smallCountTo1487
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo1557 : oddPrimeCount 1557 ≤ 244 :=
   smallPrimeAdvanceUpper 1551 6 243 1 0x1000414103
-    smallCountTo1551 (by decide +kernel)
+    smallCountTo1551
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo1621 : oddPrimeCount 1621 ≤ 256 :=
   smallPrimeAdvanceUpper 1557 64 244 12 0x400107040c1050400103040010b040c11304001030400105040c10704941030414100040c100041c1030400100040c10004141030400100
-    smallCountTo1557 (by decide +kernel)
+    smallCountTo1557
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo1685 : oddPrimeCount 1685 ≤ 262 :=
   smallPrimeAdvanceUpper 1621 64 256 6 0x40c1050400103041c117040c100042c103047c105040c11104341030414100040c10b04001030400100040c1070414103045c129040c105
-    smallCountTo1621 (by decide +kernel)
+    smallCountTo1621
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo1749 : oddPrimeCount 1749 ≤ 271 :=
   smallPrimeAdvanceUpper 1685 64 262 9 0x41c103044c100040c10004001030434105040c10004741030414111040c1000400103042c107040c10004141030494100040c1050400103
-    smallCountTo1685 (by decide +kernel)
+    smallCountTo1685
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo1813 : oddPrimeCount 1813 ≤ 279 :=
   smallPrimeAdvanceUpper 1749 64 271 8 0x444100040c107040010304a4105040c11d041c1030414100040c10d04001030400100040c10b0414103041c100040c10504341030400107
-    smallCountTo1749 (by decide +kernel)
+    smallCountTo1749
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo1829 : oddPrimeCount 1829 ≤ 280 :=
   smallPrimeAdvanceUpper 1813 16 279 1 0x40c11704441030400105040c11f
-    smallCountTo1813 (by decide +kernel)
+    smallCountTo1813
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo1893 : oddPrimeCount 1893 ≤ 289 :=
   smallPrimeAdvanceUpper 1829 64 280 9 0x400103041410b040c107044c103040012b040c1110414103042c100040c10504001030400100040c1000400103041c105040c100047c103
-    smallCountTo1829 (by decide +kernel)
+    smallCountTo1829
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo1957 : oddPrimeCount 1957 ≤ 296 :=
   smallPrimeAdvanceUpper 1893 64 289 7 0x414107040c100042c1030400117040c1000414103044c111040c10504a41030400100040c10d041c1030474105040c10004001030414113
-    smallCountTo1893 (by decide +kernel)
+    smallCountTo1893
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo2021 : oddPrimeCount 2021 ≤ 305 :=
   smallPrimeAdvanceUpper 1957 64 296 9 0x40c1250434103041c10b040c10004141030400107040c1050400103042c100040c10004001030400105040c10704001030414100040c12b
-    smallCountTo1957 (by decide +kernel)
+    smallCountTo1957
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo2047 : oddPrimeCount 2047 ≤ 308 :=
   smallPrimeAdvanceUpper 2021 26 305 3 0x107040c1000400103044c105040c10004341030414117
-    smallCountTo2021 (by decide +kernel)
+    smallCountTo2021
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo2111 : oddPrimeCount 2111 ≤ 317 :=
   smallPrimeAdvanceUpper 2047 64 308 9 0x40c1070400103042c11d040c10004141030400113040c105047c1030400100040c1000400103041c105040c100042c1030414107040c100
-    smallCountTo2047 (by decide +kernel)
+    smallCountTo2047
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo2175 : oddPrimeCount 2175 ≤ 325 :=
   smallPrimeAdvanceUpper 2111 64 317 8 0x400103047410d040c10b04141030400100040c10504001030400100040c113041c1030400105040c1110400103041410b040c10d04a4103
-    smallCountTo2111 (by decide +kernel)
+    smallCountTo2111
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo2239 : oddPrimeCount 2239 ≤ 332 :=
   smallPrimeAdvanceUpper 2175 64 325 7 0x41c100040c1250414103042c107040c1050434103047c100040c10004bc1030400105040c10704001030414111040c117041c1030400100
-    smallCountTo2175 (by decide +kernel)
+    smallCountTo2175
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo2303 : oddPrimeCount 2303 ≤ 341 :=
   smallPrimeAdvanceUpper 2239 64 332 9 0x40c10004141030434100040c1050494103041c11f040c10004001030400105040c12b04001030414100040c11d0400103040010b040c107
-    smallCountTo2239 (by decide +kernel)
+    smallCountTo2239
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo2367 : oddPrimeCount 2367 ≤ 349 :=
   smallPrimeAdvanceUpper 2303 64 341 8 0x4141030400100040c105041c103042c117040c10d04441030400105040c10004001030414100040c10004341030400107040c1110414103
-    smallCountTo2303 (by decide +kernel)
+    smallCountTo2303
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo2421 : oddPrimeCount 2421 ≤ 358 :=
   smallPrimeAdvanceUpper 2367 54 349 9 0x11704001030414100040c1000400103041c100040c10004141030400107040c10504741030400113040c10004a4103
-    smallCountTo2367 (by decide +kernel)
+    smallCountTo2367
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo2485 : oddPrimeCount 2485 ≤ 366 :=
   smallPrimeAdvanceUpper 2421 64 358 8 0x400105040c107042c1030414100040c100041c103040011f040c10b04141030400117040c1050400103041c100040c10004941030434105
-    smallCountTo2421 (by decide +kernel)
+    smallCountTo2421
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo2549 : oddPrimeCount 2549 ≤ 372 :=
   smallPrimeAdvanceUpper 2485 64 366 6 0x40c11304bc103041410b040c1290400103045c10d040c1070414103042c100040c105041c1030400111040c12b04001030400105040c100
-    smallCountTo2485 (by decide +kernel)
+    smallCountTo2485
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo2613 : oddPrimeCount 2613 ≤ 378 :=
   smallPrimeAdvanceUpper 2549 64 372 6 0x4001030414100040c10d042c1030444107040c11f0414103040011d040c10504341030400100040c107045c103044c105040c100041c103
-    smallCountTo2549 (by decide +kernel)
+    smallCountTo2549
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo2677 : oddPrimeCount 2677 ≤ 387 :=
   smallPrimeAdvanceUpper 2613 64 378 9 0x414100040c10004ac103049410b040c1000414103041c113040c1050400103042c107040c10004001030400105040c11104001030414100
-    smallCountTo2613 (by decide +kernel)
+    smallCountTo2613
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo2741 : oddPrimeCount 2741 ≤ 399 :=
   smallPrimeAdvanceUpper 2677 64 387 12 0x40c10704001030400100040c10004141030400125040c10504001030400100040c10b0400103041c105040c10004001030414107040c100
-    smallCountTo2677 (by decide +kernel)
+    smallCountTo2677
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo2805 : oddPrimeCount 2805 ≤ 408 :=
   smallPrimeAdvanceUpper 2741 64 399 9 0x43410304a4100040c1000414103047c10b040c1050400103044412f040c100041c103042c105040c10004001030414100040c1000400103
-    smallCountTo2741 (by decide +kernel)
+    smallCountTo2741
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo2869 : oddPrimeCount 2869 ≤ 415 :=
   smallPrimeAdvanceUpper 2805 64 408 7 0x41c135040c11d04141030400107040c105042c103044c100040c10004441030400105040c10704001030414100040c100041c10304bc113
-    smallCountTo2805 (by decide +kernel)
+    smallCountTo2805
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo2933 : oddPrimeCount 2933 ≤ 422 :=
   smallPrimeAdvanceUpper 2869 64 415 7 0x40c10d0414103040012b040c1050400103041c10b040c10004341030400105040c10004a41030414100040c1170494103040011d040c107
-    smallCountTo2869 (by decide +kernel)
+    smallCountTo2869
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo2951 : oddPrimeCount 2951 ≤ 423 :=
   smallPrimeAdvanceUpper 2933 18 422 1 0x105040c10004441030414107040c10d
-    smallCountTo2933 (by decide +kernel)
+    smallCountTo2933
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo3015 : oddPrimeCount 3015 ≤ 431 :=
   smallPrimeAdvanceUpper 2951 64 423 8 0x400103040010b040c10004141030400100040c1050434103042c113040c11d041c10304a4105040c1000400103041411f040c100045c103
-    smallCountTo2951 (by decide +kernel)
+    smallCountTo2951
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo3079 : oddPrimeCount 3079 ≤ 439 :=
   smallPrimeAdvanceUpper 3015 64 431 8 0x41c100040c10004141030434107040c10504001030400111040c10b040010304ac105040c10704001030414100040c125041c1030444100
-    smallCountTo3015 (by decide +kernel)
+    smallCountTo3015
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo3143 : oddPrimeCount 3143 ≤ 445 :=
   smallPrimeAdvanceUpper 3079 64 439 6 0x40c1000414103040010b040c105044c103041c11d040c10d0400103042c105040c10004001030414135040c11f0434103040012b040c107
-    smallCountTo3079 (by decide +kernel)
+    smallCountTo3079
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo3207 : oddPrimeCount 3207 ≤ 452 :=
   smallPrimeAdvanceUpper 3143 64 445 7 0x41410304bc117040c105041c1030474100040c1000400103044c105040c10b04001030414100040c100047c103045c107040c1000414103
-    smallCountTo3143 (by decide +kernel)
+    smallCountTo3143
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo3271 : oddPrimeCount 3271 ≤ 461 :=
   smallPrimeAdvanceUpper 3207 64 452 9 0x40010d040c1050400103040010b040c107040010304d4105040c129041c1030414111040c10004001030400100040c10d0414103041c100
-    smallCountTo3207 (by decide +kernel)
+    smallCountTo3207
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo3335 : oddPrimeCount 3335 ≤ 469 :=
   smallPrimeAdvanceUpper 3271 64 461 8 0x40c10504741030444107040c113042c1030494105040c10004001030414100040c1070400103047c100040c10004141030400100040c105
-    smallCountTo3271 (by decide +kernel)
+    smallCountTo3271
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo3399 : oddPrimeCount 3399 ≤ 477 :=
   smallPrimeAdvanceUpper 3335 64 469 8 0x4bc1030434100040c1000444103041c105040c10004001030414107040c1000400103042c11f040c11104141030400100040c10504ac103
-    smallCountTo3335 (by decide +kernel)
+    smallCountTo3335
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo3463 : oddPrimeCount 3463 ≤ 484 :=
   smallPrimeAdvanceUpper 3399 64 477 7 0x44c129040c100041c1030400105040c10d042c1030414117040c12f0400103041c113040c10b04141030400107040c10504001030400100
-    smallCountTo3399 (by decide +kernel)
+    smallCountTo3399
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo3527 : oddPrimeCount 3527 ≤ 491 :=
   smallPrimeAdvanceUpper 3463 64 484 7 0x40c1000400103045c105040c10704ec103041410b040c100041c1030434100040c11f0414103042c100040c1050400103041c10d040c100
-    smallCountTo3463 (by decide +kernel)
+    smallCountTo3463
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo3591 : oddPrimeCount 3591 ≤ 501 :=
   smallPrimeAdvanceUpper 3527 64 491 10 0x4001030400105040c10004001030414100040c135042c1030400100040c107041410304ac100040c105041c1030400100040c1110494103
-    smallCountTo3527 (by decide +kernel)
+    smallCountTo3527
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo3655 : oddPrimeCount 3655 ≤ 509 :=
   smallPrimeAdvanceUpper 3591 64 501 8 0x400105040c13b04341030414100040c11704001030400107040c1000414103044c100040c1050400103042c100040c10704a41030434105
-    smallCountTo3591 (by decide +kernel)
+    smallCountTo3591
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo3707 : oddPrimeCount 3707 ≤ 516 :=
   smallPrimeAdvanceUpper 3655 52 509 7 0x40c100041c1030414113040c1000400103040010d040c11d0414103041c100040c10504001030400107040c10b
-    smallCountTo3655 (by decide +kernel)
+    smallCountTo3655
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo3771 : oddPrimeCount 3771 ≤ 524 :=
   smallPrimeAdvanceUpper 3707 64 516 8 0x40010304bc105040c10004f41030414100040c10704001030494100040c1130414103045c10b040c10504341030400135040c1000400103
-    smallCountTo3707 (by decide +kernel)
+    smallCountTo3707
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo3835 : oddPrimeCount 3835 ≤ 531 :=
   smallPrimeAdvanceUpper 3771 64 524 7 0x41c105040c100044c1030414107040c1110400103040011d040c10004141030434125040c105042c1030400100040c12b041c1030400105
-    smallCountTo3771 (by decide +kernel)
+    smallCountTo3771
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo3899 : oddPrimeCount 3899 ≤ 538 :=
   smallPrimeAdvanceUpper 3835 64 531 7 0x40c10b045c1030414100040c1000400103041c111040c100041410304d4107040c1050400103040010b040c10d04001030444105040c107
-    smallCountTo3835 (by decide +kernel)
+    smallCountTo3835
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo3963 : oddPrimeCount 3963 ≤ 547 :=
   smallPrimeAdvanceUpper 3899 64 538 9 0x4bc1030414100040c100041c1030400100040c10004141030400100040c105047c103041c100040c100042c10304ec105040c1250444103
-    smallCountTo3899 (by decide +kernel)
+    smallCountTo3899
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo4027 : oddPrimeCount 4027 ≤ 556 :=
   smallPrimeAdvanceUpper 3963 64 547 9 0x414100040c10b047410304a4117040c1070414103040010d040c105041c1030400100040c100044c1030400105040c10004001030414100
-    smallCountTo3963 (by decide +kernel)
+    smallCountTo3963
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo4091 : oddPrimeCount 4091 ≤ 562 :=
   smallPrimeAdvanceUpper 4027 64 556 6 0x40c11d0494103042c107040c10d04141030400100040c1050400103047c111040c10704341030400105040c100041c103041413d040c100
-    smallCountTo4027 (by decide +kernel)
+    smallCountTo4027
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo4095 : oddPrimeCount 4095 ≤ 563 :=
   smallPrimeAdvanceUpper 4091 4 562 1 0x400103
-    smallCountTo4091 (by decide +kernel)
+    smallCountTo4091
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo4159 : oddPrimeCount 4159 ≤ 572 :=
   smallPrimeAdvanceUpper 4095 64 563 9 0x444100040c10b0414103041c100040c105045c1030434107040c10004001030400105040c10004a4103041410b040c10704001030400100
-    smallCountTo4095 (by decide +kernel)
+    smallCountTo4095
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo4223 : oddPrimeCount 4223 ≤ 577 :=
   smallPrimeAdvanceUpper 4159 64 572 5 0x40c1170414103042c12b040c1050400103049412f040c13504ec103041c105040c10d04001030414107040c100042c1030400100040c129
-    smallCountTo4159 (by decide +kernel)
+    smallCountTo4159
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo4287 : oddPrimeCount 4287 ≤ 587 :=
   smallPrimeAdvanceUpper 4223 64 577 10 0x4141030400100040c105044c1030400100040c11f041c1030400105040c10004001030414111040c1000400103041c10b040c1000414103
-    smallCountTo4223 (by decide +kernel)
+    smallCountTo4223
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo4351 : oddPrimeCount 4351 ≤ 593 :=
   smallPrimeAdvanceUpper 4287 64 587 6 0x400107040c1050400103042c10d040c13b047c103044c105040c10704741030414100040c13d041c1030400100040c12b04141030400113
-    smallCountTo4287 (by decide +kernel)
+    smallCountTo4287
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo4407 : oddPrimeCount 4407 ≤ 598 :=
   smallPrimeAdvanceUpper 4351 56 593 5 0x40c1050400103041c100040c10b04441030400105040c11d04341030414129040c100045c1030400135040c1070414103
-    smallCountTo4351 (by decide +kernel)
+    smallCountTo4351
 
 theorem base_4407 : oddPrimeCount 4407 ≤ 598 := smallCountTo4407
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo4471 : oddPrimeCount 4471 ≤ 606 :=
   smallPrimeAdvanceUpper 4407 64 598 8 0x40010b040c105041c1030400100040c11304ac103042c105040c11704001030414100040c10004f41030400107040c100041410304a4111
-    smallCountTo4407 (by decide +kernel)
+    smallCountTo4407
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo4535 : oddPrimeCount 4535 ≤ 614 :=
   smallPrimeAdvanceUpper 4471 64 606 8 0x40c105042c1030400100040c107050c1030400105040c10b041c1030414100040c10d04001030400100040c1000414103041c117040c105
-    smallCountTo4471 (by decide +kernel)
+    smallCountTo4471
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo4599 : oddPrimeCount 4599 ≤ 621 :=
   smallPrimeAdvanceUpper 4535 64 614 7 0x434103044c107040c10004001030474105040c12f04001030414100040c1070444103045c113040c10004141030434100040c1050400103
-    smallCountTo4535 (by decide +kernel)
+    smallCountTo4535
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo4663 : oddPrimeCount 4663 ≤ 630 :=
   smallPrimeAdvanceUpper 4599 64 621 9 0x4ac100040c111042c103041c105040c11f04001030414107040c10b04a41030400100040c10004141030400100040c105040010304ec100
-    smallCountTo4599 (by decide +kernel)
+    smallCountTo4599
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo4727 : oddPrimeCount 4727 ≤ 636 :=
   smallPrimeAdvanceUpper 4663 64 630 6 0x40c10d041c1030400105040c100047c103041412b040c1000434103041c125040c10004141030444107040c10504d41030400100040c11d
-    smallCountTo4663 (by decide +kernel)
+    smallCountTo4663
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo4791 : oddPrimeCount 4791 ≤ 643 :=
   smallPrimeAdvanceUpper 4727 64 636 7 0x4001030400105040c107042c103041412f040c100041c103050c100040c10b0414103044c10d040c1050444103041c100040c1000400103
-    smallCountTo4727 (by decide +kernel)
+    smallCountTo4727
 
 theorem base_4791 : oddPrimeCount 4791 ≤ 643 := smallCountTo4791
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo4855 : oddPrimeCount 4855 ≤ 649 :=
   smallPrimeAdvanceUpper 4791 64 643 6 0x400105040c1000400103041410b040c1110400103040013d040c1070414103042c100040c105041c10304bc11d040c1250434103045c105
-    smallCountTo4791 (by decide +kernel)
+    smallCountTo4791
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo4919 : oddPrimeCount 4919 ≤ 656 :=
   smallPrimeAdvanceUpper 4855 64 649 7 0x40c12b0400103041411f040c100042c1030400107040c11304141030400143040c10504ec1030434100040c10704001030444105040c100
-    smallCountTo4855 (by decide +kernel)
+    smallCountTo4855
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo4983 : oddPrimeCount 4983 ≤ 665 :=
   smallPrimeAdvanceUpper 4919 64 656 9 0x41c103041410d040c1000400103040010b040c1000414103041c100040c1050400103042c107040c10004001030400105040c10d0444103
-    smallCountTo4919 (by decide +kernel)
+    smallCountTo4919
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo5047 : oddPrimeCount 5047 ≤ 674 :=
   smallPrimeAdvanceUpper 4983 64 665 9 0x414100040c1070400103044c100040c10004141030400100040c10504741030400100040c10b04bc103041c105040c100051c1030414107
-    smallCountTo4983 (by decide +kernel)
+    smallCountTo4983
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo5111 : oddPrimeCount 5111 ≤ 682 :=
   smallPrimeAdvanceUpper 5047 64 674 8 0x40c100047c1030434100040c13d0414103049410b040c1050400103040010d040c100041c103042c105040c10004001030414100040c113
-    smallCountTo5047 (by decide +kernel)
+    smallCountTo5047
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo5175 : oddPrimeCount 5175 ≤ 688 :=
   smallPrimeAdvanceUpper 5111 64 682 6 0x400103041c100040c12f0414103045c107040c105042c10304d4125040c100044c1030400105040c10704341030414100040c100041c103
-    smallCountTo5111 (by decide +kernel)
+    smallCountTo5111
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo5239 : oddPrimeCount 5239 ≤ 696 :=
   smallPrimeAdvanceUpper 5175 64 688 8 0x47c100040c1470414103040011d040c1050400103041c10b040c12904001030434105040c111045c1030414100040c1000400103040010d
-    smallCountTo5175 (by decide +kernel)
+    smallCountTo5175
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo5279 : oddPrimeCount 5279 ≤ 699 :=
   smallPrimeAdvanceUpper 5239 40 696 3 0x40c1070414103047413b040c105041c1030400113040c117042c1030400105040c100
-    smallCountTo5239 (by decide +kernel)
+    smallCountTo5239
 
 theorem base_5279 : oddPrimeCount 5279 ≤ 699 := smallCountTo5279
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo5343 : oddPrimeCount 5343 ≤ 705 :=
   smallPrimeAdvanceUpper 5279 64 699 6 0x4001030414111040c10b050c1030400107040c1000414103040012f040c10504341030444100040c10705241030400105040c113041c103
-    smallCountTo5279 (by decide +kernel)
+    smallCountTo5279
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo5407 : oddPrimeCount 5407 ≤ 712 :=
   smallPrimeAdvanceUpper 5343 64 705 7 0x414100040c10004d4103042c117040c11f0414103041c129040c105044c1030400107040c10004441030400105040c100042c1030414100
-    smallCountTo5343 (by decide +kernel)
+    smallCountTo5343
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo5471 : oddPrimeCount 5471 ≤ 721 :=
   smallPrimeAdvanceUpper 5407 64 712 9 0x40c10704001030400100040c10b041410304f4100040c10504001030400100040c10d0400103041c105040c13504ac1030414107040c100
-    smallCountTo5407 (by decide +kernel)
+    smallCountTo5407
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo5535 : oddPrimeCount 5535 ≤ 731 :=
   smallPrimeAdvanceUpper 5471 64 721 10 0x4341030400100040c1000414103042c111040c105045c1030400100040c100041c1030494105040c10004001030414100040c100042c103
-    smallCountTo5471 (by decide +kernel)
+    smallCountTo5471
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo5599 : oddPrimeCount 5599 ≤ 737 :=
   smallPrimeAdvanceUpper 5535 64 731 6 0x41c11d040c1170414103047c107040c1050400103050c100040c11304001030400105040c10704001030414125040c100041c103047410b
-    smallCountTo5535 (by decide +kernel)
+    smallCountTo5535
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo5663 : oddPrimeCount 5663 ≤ 745 :=
   smallPrimeAdvanceUpper 5599 64 737 8 0x40c10d0414103051c11f040c10504a4103041c100040c111043410304ac105040c10004001030414100040c10004001030400100040c107
-    smallCountTo5599 (by decide +kernel)
+    smallCountTo5599
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo5727 : oddPrimeCount 5727 ≤ 752 :=
   smallPrimeAdvanceUpper 5663 64 745 7 0x4141030400135040c105041c1030434100040c10b04001030400105040c1290400103041410d040c10004741030400107040c13b0414103
-    smallCountTo5663 (by decide +kernel)
+    smallCountTo5663
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo5791 : oddPrimeCount 5791 ≤ 759 :=
   smallPrimeAdvanceUpper 5727 64 752 7 0x44410b040c10504001030400100040c1070400103042c105040c10d041c1030414149040c11d045c10304d4100040c1000414103041c100
-    smallCountTo5727 (by decide +kernel)
+    smallCountTo5727
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo5855 : oddPrimeCount 5855 ≤ 768 :=
   smallPrimeAdvanceUpper 5791 64 759 9 0x40c105042c1030400107040c10004941030400105040c10b04001030414100040c107044c1030434100040c10004141030400100040c105
-    smallCountTo5791 (by decide +kernel)
+    smallCountTo5791
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo5865 : oddPrimeCount 5865 ≤ 770 :=
   smallPrimeAdvanceUpper 5855 10 768 2 0x100040c100042c103
-    smallCountTo5855 (by decide +kernel)
+    smallCountTo5855
 
 theorem base_5865 : oddPrimeCount 5865 ≤ 770 := smallCountTo5865
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo5929 : oddPrimeCount 5929 ≤ 778 :=
   smallPrimeAdvanceUpper 5865 64 770 8 0x400100040c10704141030400100040c105041c10304ac147040c10004441030400105040c113045c103041413d040c11f04001030400107
-    smallCountTo5865 (by decide +kernel)
+    smallCountTo5865
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo5993 : oddPrimeCount 5993 ≤ 782 :=
   smallPrimeAdvanceUpper 5929 64 778 4 0x40c1110414103040010d040c105044c103042c100040c10704ec103050c105040c12f041c103041412b040c100047c1030400135040c10d
-    smallCountTo5929 (by decide +kernel)
+    smallCountTo5929
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo6057 : oddPrimeCount 6057 ≤ 789 :=
   smallPrimeAdvanceUpper 5993 64 782 7 0x414103041c111040c10504001030400107040c10b0434103044c105040c10004941030414100040c10704001030400117040c1000414103
-    smallCountTo5993 (by decide +kernel)
+    smallCountTo5993
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo6121 : oddPrimeCount 6121 ≤ 797 :=
   smallPrimeAdvanceUpper 6057 64 789 8 0x52410b040c10504001030434100040c13b0400103041c105040c10004001030414107040c1000444103047c129040c10004141030474100
-    smallCountTo6057 (by decide +kernel)
+    smallCountTo6057
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo6185 : oddPrimeCount 6185 ≤ 803 :=
   smallPrimeAdvanceUpper 6121 64 797 6 0x40c105042c1030400100040c111041c1030400105040c10b0400103041412f040c13d0400103041c11f040c10004141030494107040c105
-    smallCountTo6121 (by decide +kernel)
+    smallCountTo6121
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo6249 : oddPrimeCount 6249 ≤ 811 :=
   smallPrimeAdvanceUpper 6185 64 803 8 0x45c10304a410b040c10004001030400105040c10704001030414100040c100041c1030434100040c1170414103044414f040c1050400103
-    smallCountTo6185 (by decide +kernel)
+    smallCountTo6185
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo6313 : oddPrimeCount 6313 ≤ 820 :=
   smallPrimeAdvanceUpper 6249 64 811 9 0x41c10d040c100042c1030400105040c10004001030414100040c10b04f41030400113040c10704141030400100040c105041c103040013b
-    smallCountTo6249 (by decide +kernel)
+    smallCountTo6249
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo6377 : oddPrimeCount 6377 ≤ 830 :=
   smallPrimeAdvanceUpper 6313 64 820 10 0x40c100051c1030400105040c10004341030414100040c1110400103042c107040c10004141030400100040c1050400103045c100040c107
-    smallCountTo6313 (by decide +kernel)
+    smallCountTo6313
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo6441 : oddPrimeCount 6441 ≤ 835 :=
   smallPrimeAdvanceUpper 6377 64 830 5 0x4001030434105040c100041c1030414100040c125044c10304ac10d040c10b0414103041c100040c105040010304ec107040c12904bc103
-    smallCountTo6377 (by decide +kernel)
+    smallCountTo6377
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo6505 : oddPrimeCount 6505 ≤ 841 :=
   smallPrimeAdvanceUpper 6441 64 835 6 0x444105040c1000400103041410b040c107045c1030474100040c1000414103042c100040c1050434103040012b040c149050c103041c105
-    smallCountTo6441 (by decide +kernel)
+    smallCountTo6441
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo6569 : oddPrimeCount 6569 ≤ 848 :=
   smallPrimeAdvanceUpper 6505 64 841 7 0x40c11704441030414107040c100042c10304f4100040c12f0414103043411f040c10504001030400100040c14f041c1030400105040c100
-    smallCountTo6505 (by decide +kernel)
+    smallCountTo6505
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo6633 : oddPrimeCount 6633 ≤ 854 :=
   smallPrimeAdvanceUpper 6569 64 848 6 0x4001030414100040c1000474103041c10b040c11304141030400107040c1050400103042c111040c10d04001030494105040c107044c103
-    smallCountTo6569 (by decide +kernel)
+    smallCountTo6569
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo6657 : oddPrimeCount 6657 ≤ 856 :=
   smallPrimeAdvanceUpper 6633 24 854 2 0x414100040c11d041c103044413d040c1000414103
-    smallCountTo6633 (by decide +kernel)
+    smallCountTo6633
 
 theorem base_6657 : oddPrimeCount 6657 ≤ 856 := smallCountTo6657
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo6721 : oddPrimeCount 6721 ≤ 866 :=
   smallPrimeAdvanceUpper 6657 64 856 10 0x400100040c10504ec103041c100040c10b040010304a4105040c10004001030414125040c1000400103044c100040c1070414103040010b
-    smallCountTo6657 (by decide +kernel)
+    smallCountTo6657
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo6785 : oddPrimeCount 6785 ≤ 872 :=
   smallPrimeAdvanceUpper 6721 64 866 6 0x40c105041c10304d4100040c100045c103042c105040c11104ac103041411d040c1000400103050c107040c10d04141030400100040c105
-    smallCountTo6721 (by decide +kernel)
+    smallCountTo6721
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo6849 : oddPrimeCount 6849 ≤ 880 :=
   smallPrimeAdvanceUpper 6785 64 872 8 0x42c1030400100040c10704341030400105040c10b041c1030414111040c11304001030400100040c1000414103041c100040c10504a4103
-    smallCountTo6785 (by decide +kernel)
+    smallCountTo6785
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo6913 : oddPrimeCount 6913 ≤ 888 :=
   smallPrimeAdvanceUpper 6849 64 880 8 0x434107040c100044c1030400105040c1000400103041410d040c1070400103051c153040c13d04141030400143040c1050400103040011f
-    smallCountTo6849 (by decide +kernel)
+    smallCountTo6849
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo6977 : oddPrimeCount 6977 ≤ 896 :=
   smallPrimeAdvanceUpper 6913 64 888 8 0x40c100042c103041c105040c10d04741030414107040c10b04d41030400100040c11104141030400100040c10504001030400113040c100
-    smallCountTo6913 (by decide +kernel)
+    smallCountTo6913
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo7041 : oddPrimeCount 7041 ≤ 904 :=
   smallPrimeAdvanceUpper 6977 64 896 8 0x41c1030400105040c11d04001030414100040c10004bc103041c12b040c10004141030400107040c1050400103053c10d040c11f0400103
-    smallCountTo6977 (by decide +kernel)
+    smallCountTo6977
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo7105 : oddPrimeCount 7105 ≤ 909 :=
   smallPrimeAdvanceUpper 7041 64 904 5 0x400105040c107042c1030414100040c117041c1030494100040c10b04141030400149040c105044c103041c129040c12f047c1030400105
-    smallCountTo7041 (by decide +kernel)
+    smallCountTo7041
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo7169 : oddPrimeCount 7169 ≤ 915 :=
   smallPrimeAdvanceUpper 7105 64 909 6 0x40c1000434103041410b040c10004441030400100040c1070414103042c125040c105041c1030400117040c11104001030434105040c143
-    smallCountTo7105 (by decide +kernel)
+    smallCountTo7105
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo7233 : oddPrimeCount 7233 ≤ 923 :=
   smallPrimeAdvanceUpper 7169 64 915 8 0x51c1030414100040c12b042c1030400107040c1000414103045c113040c10504001030400100040c1070400103047c105040c100041c103
-    smallCountTo7169 (by decide +kernel)
+    smallCountTo7169
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo7297 : oddPrimeCount 7297 ≤ 929 :=
   smallPrimeAdvanceUpper 7233 64 923 6 0x414100040c10d0400103040010b040c1000414103041c135040c1050434103042c107040c11304741030400105040c125045c1030414100
-    smallCountTo7233 (by decide +kernel)
+    smallCountTo7233
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo7361 : oddPrimeCount 7361 ≤ 936 :=
   smallPrimeAdvanceUpper 7297 64 929 7 0x40c107050c1030400100040c14704141030434100040c10504441030400100040c10b04a4103041c105040c10004001030414107040c111
-    smallCountTo7297 (by decide +kernel)
+    smallCountTo7297
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo7425 : oddPrimeCount 7425 ≤ 940 :=
   smallPrimeAdvanceUpper 7361 64 936 4 0x49410304d4100040c149041410304bc10b040c105054c103044c100040c10d041c103042c105040c11f04001030414100040c1290434103
-    smallCountTo7361 (by decide +kernel)
+    smallCountTo7361
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo7489 : oddPrimeCount 7489 ≤ 948 :=
   smallPrimeAdvanceUpper 7425 64 940 8 0x41c111040c100041410304ac107040c105042c103040011d040c10004001030444105040c107047c1030414100040c100041c1030400100
-    smallCountTo7425 (by decide +kernel)
+    smallCountTo7425
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo7553 : oddPrimeCount 7553 ≤ 957 :=
   smallPrimeAdvanceUpper 7489 64 948 9 0x40c13b0414103040010d040c1050400103041c10b040c10005241030400105040c10004441030414100040c100044c1030400100040c107
-    smallCountTo7489 (by decide +kernel)
+    smallCountTo7489
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo7617 : oddPrimeCount 7617 ≤ 966 :=
   smallPrimeAdvanceUpper 7553 64 957 9 0x4141030400100040c105041c103050c100040c100042c1030400105040c10004001030414147040c10b04001030400107040c1170414103
-    smallCountTo7553 (by decide +kernel)
+    smallCountTo7553
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo7679 : oddPrimeCount 7679 ≤ 972 :=
   smallPrimeAdvanceUpper 7617 62 966 6 0x1130400103041411d040c10d0444103041c100040c10004141030400107040c105043410304bc14f040c10b04001030400105040c107
-    smallCountTo7617 (by decide +kernel)
+    smallCountTo7617
 
 theorem base_7679 : oddPrimeCount 7679 ≤ 972 := smallCountTo7679
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo7743 : oddPrimeCount 7743 ≤ 981 :=
   smallPrimeAdvanceUpper 7679 64 972 9 0x4001030414100040c100041c10304ac100040c1000414103043410b040c1050400103041c100040c10004ec103042c105040c1470400103
-    smallCountTo7679 (by decide +kernel)
+    smallCountTo7679
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo7807 : oddPrimeCount 7807 ≤ 986 :=
   smallPrimeAdvanceUpper 7743 64 981 5 0x41413d040c11704001030400100040c10704141030444113040c105041c103047c12b040c10d04001030400105040c10b04741030414125
-    smallCountTo7743 (by decide +kernel)
+    smallCountTo7743
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo7871 : oddPrimeCount 7871 ≤ 992 :=
   smallPrimeAdvanceUpper 7807 64 986 6 0x40c14904341030400107040c10004141030400129040c1050444103040010b040c10704bc1030400105040c11d041c1030414100040c111
-    smallCountTo7807 (by decide +kernel)
+    smallCountTo7807
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo7935 : oddPrimeCount 7935 ≤ 1001 :=
   smallPrimeAdvanceUpper 7871 64 992 9 0x4001030400100040c1000414103041c10d040c10504d41030400107040c100042c10304a4105040c10005641030414100040c1070400103
-    smallCountTo7871 (by decide +kernel)
+    smallCountTo7871
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo7999 : oddPrimeCount 7999 ≤ 1006 :=
   smallPrimeAdvanceUpper 7935 64 1001 5 0x400111040c10d04141030400100040c1050524103044c100040c11f0434103041c105040c14f045c1030414107040c13d0400103042c113
-    smallCountTo7935 (by decide +kernel)
+    smallCountTo7935
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo8063 : oddPrimeCount 8063 ≤ 1012 :=
   smallPrimeAdvanceUpper 7999 64 1006 6 0x40c13504141030400100040c10504001030434147040c117041c1030474105040c100042c103041410d040c1530400103041c100040c10b
-    smallCountTo7999 (by decide +kernel)
+    smallCountTo7999
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo8127 : oddPrimeCount 8127 ≤ 1021 :=
   smallPrimeAdvanceUpper 8063 64 1012 9 0x4141030400107040c10504a4103040013b040c10004001030400105040c1070400103041410b040c100041c1030400117040c1000414103
-    smallCountTo8063 (by decide +kernel)
+    smallCountTo8063
 
-set_option maxRecDepth 10000 in
 private theorem smallCountTo8191 : oddPrimeCount 8191 ≤ 1027 :=
   smallPrimeAdvanceUpper 8127 64 1021 6 0x42c12f040c105053c103041c111040c1000474103047c105040c12904001030414100040c100042c1030434100040c1070414103044c100
-    smallCountTo8127 (by decide +kernel)
+    smallCountTo8127
 
 theorem base_8191 : oddPrimeCount 8191 ≤ 1027 := smallCountTo8191
 
@@ -1937,7 +1790,7 @@ private theorem odd_half (J : ℕ) :
   obtain ⟨k,hk⟩ := hpr.odd_of_ne_two (by omega)
   exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega),h2,hpr⟩
 
-private theorem dyadic_step (J e : ℕ) (he : 0 < e) (hp : 2^e ≤ J+2) :
+private theorem dyadic_step (J e : ℕ) (he : 0 < e := by decide) (hp : 2^e ≤ J+2 := by omega) :
     oddPrimeCount (2*J+1) ≤ oddPrimeCount (2*(J/2)+1) + (2*J+1)/e := by
   have est := A085265.DyadicPrimeCount.interval (J+1) (2*J+1) e (by omega) (by omega) he hp
   exact est.trans (Nat.add_le_add_right (odd_half J) _)
@@ -1960,7 +1813,7 @@ private theorem band_2048 (J : ℕ) (hlo : 2048 ≤ J) (hhi : J ≤ 4095) :
 
 private theorem band_4096 (J : ℕ) (hlo : 4096 ≤ J) (hhi : J ≤ 8191) :
     (oddPrimeCount (2*J+1) : ℚ) ≤ (3127/10000:ℚ)*(J:ℚ) := by
-  have step := dyadic_step J 12 (by decide) (by omega)
+  have step := dyadic_step J 12
   have stepQ : (oddPrimeCount (2*J+1) : ℚ) ≤
       (oddPrimeCount (2*(J/2)+1) : ℚ) + (((2*J+1)/12 : ℕ) : ℚ) := by exact_mod_cast step
   have previous := band_2048 (J/2) (by omega) (by omega)
@@ -1973,7 +1826,7 @@ private theorem band_4096 (J : ℕ) (hlo : 4096 ≤ J) (hhi : J ≤ 8191) :
 
 private theorem band_8192 (J : ℕ) (hlo : 8192 ≤ J) (hhi : J ≤ 16383) :
     (oddPrimeCount (2*J+1) : ℚ) ≤ (3103/10000:ℚ)*(J:ℚ) := by
-  have step := dyadic_step J 13 (by decide) (by omega)
+  have step := dyadic_step J 13
   have stepQ : (oddPrimeCount (2*J+1) : ℚ) ≤
       (oddPrimeCount (2*(J/2)+1) : ℚ) + (((2*J+1)/13 : ℕ) : ℚ) := by exact_mod_cast step
   have previous := band_4096 (J/2) (by omega) (by omega)
@@ -1986,7 +1839,7 @@ private theorem band_8192 (J : ℕ) (hlo : 8192 ≤ J) (hhi : J ≤ 16383) :
 
 private theorem band_16384 (J : ℕ) (hlo : 16384 ≤ J) (hhi : J ≤ 32767) :
     (oddPrimeCount (2*J+1) : ℚ) ≤ (2981/10000:ℚ)*(J:ℚ) := by
-  have step := dyadic_step J 14 (by decide) (by omega)
+  have step := dyadic_step J 14
   have stepQ : (oddPrimeCount (2*J+1) : ℚ) ≤
       (oddPrimeCount (2*(J/2)+1) : ℚ) + (((2*J+1)/14 : ℕ) : ℚ) := by exact_mod_cast step
   have previous := band_8192 (J/2) (by omega) (by omega)
@@ -1999,7 +1852,7 @@ private theorem band_16384 (J : ℕ) (hlo : 16384 ≤ J) (hhi : J ≤ 32767) :
 
 private theorem band_32768 (J : ℕ) (hlo : 32768 ≤ J) (hhi : J ≤ 65535) :
     (oddPrimeCount (2*J+1) : ℚ) ≤ (353/1250:ℚ)*(J:ℚ) := by
-  have step := dyadic_step J 15 (by decide) (by omega)
+  have step := dyadic_step J 15
   have stepQ : (oddPrimeCount (2*J+1) : ℚ) ≤
       (oddPrimeCount (2*(J/2)+1) : ℚ) + (((2*J+1)/15 : ℕ) : ℚ) := by exact_mod_cast step
   have previous := band_16384 (J/2) (by omega) (by omega)
@@ -2012,7 +1865,7 @@ private theorem band_32768 (J : ℕ) (hlo : 32768 ≤ J) (hhi : J ≤ 65535) :
 
 private theorem band_65536 (J : ℕ) (hlo : 65536 ≤ J) (hhi : J ≤ 131071) :
     (oddPrimeCount (2*J+1) : ℚ) ≤ (2663/10000:ℚ)*(J:ℚ) := by
-  have step := dyadic_step J 16 (by decide) (by omega)
+  have step := dyadic_step J 16
   have stepQ : (oddPrimeCount (2*J+1) : ℚ) ≤
       (oddPrimeCount (2*(J/2)+1) : ℚ) + (((2*J+1)/16 : ℕ) : ℚ) := by exact_mod_cast step
   have previous := band_32768 (J/2) (by omega) (by omega)
@@ -2025,7 +1878,7 @@ private theorem band_65536 (J : ℕ) (hlo : 65536 ≤ J) (hhi : J ≤ 131071) :
 
 private theorem band_131072 (J : ℕ) (hlo : 131072 ≤ J) (hhi : J ≤ 262143) :
     (oddPrimeCount (2*J+1) : ℚ) ≤ (627/2500:ℚ)*(J:ℚ) := by
-  have step := dyadic_step J 17 (by decide) (by omega)
+  have step := dyadic_step J 17
   have stepQ : (oddPrimeCount (2*J+1) : ℚ) ≤
       (oddPrimeCount (2*(J/2)+1) : ℚ) + (((2*J+1)/17 : ℕ) : ℚ) := by exact_mod_cast step
   have previous := band_65536 (J/2) (by omega) (by omega)
@@ -2038,7 +1891,7 @@ private theorem band_131072 (J : ℕ) (hlo : 131072 ≤ J) (hhi : J ≤ 262143) 
 
 private theorem band_262144 (J : ℕ) (hlo : 262144 ≤ J) (hhi : J ≤ 524287) :
     (oddPrimeCount (2*J+1) : ℚ) ≤ (1183/5000:ℚ)*(J:ℚ) := by
-  have step := dyadic_step J 18 (by decide) (by omega)
+  have step := dyadic_step J 18
   have stepQ : (oddPrimeCount (2*J+1) : ℚ) ≤
       (oddPrimeCount (2*(J/2)+1) : ℚ) + (((2*J+1)/18 : ℕ) : ℚ) := by exact_mod_cast step
   have previous := band_131072 (J/2) (by omega) (by omega)
@@ -2051,7 +1904,7 @@ private theorem band_262144 (J : ℕ) (hlo : 262144 ≤ J) (hhi : J ≤ 524287) 
 
 private theorem band_524288 (J : ℕ) (hlo : 524288 ≤ J) (hhi : J ≤ 1000000) :
     (oddPrimeCount (2*J+1) : ℚ) ≤ (559/2500:ℚ)*(J:ℚ) := by
-  have step := dyadic_step J 19 (by decide) (by omega)
+  have step := dyadic_step J 19
   have stepQ : (oddPrimeCount (2*J+1) : ℚ) ≤
       (oddPrimeCount (2*(J/2)+1) : ℚ) + (((2*J+1)/19 : ℕ) : ℚ) := by exact_mod_cast step
   have previous := band_262144 (J/2) (by omega) (by omega)
@@ -2230,10 +2083,6 @@ theorem active_recip_global (J : ℕ) : recip (active J) ≤ 41/200 := by
 
 end A085265.SameJ
 
-namespace A085267.SameJ
-
-end A085267.SameJ
-
 /- Fixed-J strict profile inequalities for the 13 bands. Each certificate checks
 the first admissible J in its band and the nonnegative slope for all larger J. -/
 
@@ -2394,7 +2243,6 @@ private theorem square_product_dvd (n : ℕ) (S : Finset ℕ)
     rw [Finset.prod_insert hp,mul_pow]
     exact ((hc.pow_left 2).pow_right 2).mul_dvd_of_dvd_of_dvd hd (ih hT)
 
-
 end A085265Sieve
 
 namespace A085265Sieve
@@ -2547,7 +2395,6 @@ theorem candidate_card_le_good_add_hits {n J b : ℕ} {S : Finset ℕ} (D : Prim
     _ ≤ good.card + (P.biUnion (fun p => hitSet n p D.ps J b)).card := Finset.card_union_le _ _
     _ ≤ _ := Nat.add_le_add_left Finset.card_biUnion_le _
 
-
 end A085265InclusionExclusion
 
 namespace A085265Sieve
@@ -2617,7 +2464,6 @@ theorem level_count_100 {n J b g : ℕ} {S : Finset ℕ} (D : PrimeEnumeration S
   have strict : (100:ℚ) < g := by
     by_cases h3 : 3∈S <;> simp only [h3,if_true,if_false] at combined budget <;> nlinarith
   exact_mod_cast strict
-
 
 end A085265InclusionExclusion
 
@@ -2729,645 +2575,517 @@ theorem input_gt100_of_medium
 end A085265Sieve
 
 namespace A085265.DyadicPrimeCount
-set_option maxRecDepth 10000 in
 private theorem extraCountTo8255 : oddPrimeCount 8255 ≤ 1034 :=
   smallPrimeAdvanceUpper 8191 64 1027 7 0x40c105041c10304ec10d040c11d040010304ac105040c10004001030414113040c10004001030400107040c10004141030524125040c105
-    smallCountTo8191 (by decide +kernel)
+    smallCountTo8191
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo8319 : oddPrimeCount 8319 ≤ 1043 :=
   smallPrimeAdvanceUpper 8255 64 1034 9 0x45c103042c100040c10704001030400105040c111041c1030414100040c1000400103040012b040c1130414103041c100040c1050400103
-    extraCountTo8255 (by decide +kernel)
+    extraCountTo8255
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo8383 : oddPrimeCount 8383 ≤ 1048 :=
   smallPrimeAdvanceUpper 8319 64 1043 5 0x4d4107040c10b04001030434105040c11f044c1030414111040c107040010304f410d040c1000414103040010b040c10504001030444153
-    extraCountTo8319 (by decide +kernel)
+    extraCountTo8319
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo8447 : oddPrimeCount 8447 ≤ 1056 :=
   smallPrimeAdvanceUpper 8383 64 1048 8 0x40c1000400103041c105040c125047c1030414107040c10d04bc103044c100040c10004141030400100040c105042c103045c100040c100
-    extraCountTo8383 (by decide +kernel)
+    extraCountTo8383
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo8511 : oddPrimeCount 8511 ≤ 1059 :=
   smallPrimeAdvanceUpper 8447 64 1056 3 0x41c103053c105040c10b04001030414100040c12b0494103041c13d040c11104141030434107040c1050474103040010b040c12f050c103
-    extraCountTo8447 (by decide +kernel)
+    extraCountTo8447
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo8575 : oddPrimeCount 8575 ≤ 1067 :=
   smallPrimeAdvanceUpper 8511 64 1059 8 0x400105040c10704001030414100040c113041c1030400100040c1000414103054c111040c10504ac103041c100040c10d042c1030400105
-    extraCountTo8511 (by decide +kernel)
+    extraCountTo8511
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo8639 : oddPrimeCount 8639 ≤ 1074 :=
   smallPrimeAdvanceUpper 8575 64 1067 7 0x40c1170400103041411f040c10b04341030400100040c1070414103040014f040c105041c1030494100040c10004001030564105040c135
-    extraCountTo8575 (by decide +kernel)
+    extraCountTo8575
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo8703 : oddPrimeCount 8703 ≤ 1083 :=
   smallPrimeAdvanceUpper 8639 64 1074 9 0x4001030414100040c1290444103042c107040c1000414103040010d040c10504001030400113040c10704001030400105040c100041c103
-    extraCountTo8639 (by decide +kernel)
+    extraCountTo8639
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo8767 : oddPrimeCount 8767 ≤ 1092 :=
   smallPrimeAdvanceUpper 8703 64 1083 9 0x414100040c11f0400103045c100040c10b0414103041c100040c10504001030400107040c10004341030400105040c1130400103041410b
-    extraCountTo8703 (by decide +kernel)
+    extraCountTo8703
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo8831 : oddPrimeCount 8831 ≤ 1099 :=
   smallPrimeAdvanceUpper 8767 64 1092 7 0x40c107047c103050c100040c1000414103042c13b040c105044c1030434100040c100045c103041c105040c10004001030414107040c100
-    extraCountTo8767 (by decide +kernel)
+    extraCountTo8767
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo8895 : oddPrimeCount 8895 ≤ 1107 :=
   smallPrimeAdvanceUpper 8831 64 1099 8 0x42c1030400100040c12504141030400135040c10504441030400100040c100041c103044c105040c10d054c1030414100040c1110400103
-    extraCountTo8831 (by decide +kernel)
+    extraCountTo8831
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo8959 : oddPrimeCount 8959 ≤ 1112 :=
   smallPrimeAdvanceUpper 8895 64 1107 5 0x41c10b040c11d041410304ec107040c1050494103042c100040c14f04001030400105040c10704001030414117040c100041c1030434111
-    extraCountTo8895 (by decide +kernel)
+    extraCountTo8895
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo9023 : oddPrimeCount 9023 ≤ 1120 :=
   smallPrimeAdvanceUpper 8959 64 1112 8 0x40c10004141030400100040c10504bc103041c10d040c10b05641030444105040c10004001030414100040c1000400103051c11d040c107
-    extraCountTo8959 (by decide +kernel)
+    extraCountTo8959
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo9087 : oddPrimeCount 9087 ≤ 1126 :=
   smallPrimeAdvanceUpper 9023 64 1120 6 0x414103040010b040c105041c1030400100040c1530400103042c105040c10004341030414100040c12f04ac1030474107040c11f0414103
-    extraCountTo9023 (by decide +kernel)
+    extraCountTo9023
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo9151 : oddPrimeCount 9151 ≤ 1133 :=
   smallPrimeAdvanceUpper 9087 64 1126 7 0x4f4100040c105042c103044c100040c10704001030434105040c10b041c1030414100040c1170400103040010d040c1290414103041c100
-    extraCountTo9087 (by decide +kernel)
+    extraCountTo9087
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo9215 : oddPrimeCount 9215 ≤ 1141 :=
   smallPrimeAdvanceUpper 9151 64 1133 8 0x40c10504001030400107040c15904d41030400105040c14304001030414100040c10704741030444100040c1000414103040013d040c105
-    extraCountTo9151 (by decide +kernel)
+    extraCountTo9151
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo9279 : oddPrimeCount 9279 ≤ 1147 :=
   smallPrimeAdvanceUpper 9215 64 1141 6 0x4341030400117040c100042c103041c105040c10004001030414107040c10b044c103040012f040c13b04141030434149040c1050400103
-    extraCountTo9215 (by decide +kernel)
+    extraCountTo9215
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo9343 : oddPrimeCount 9343 ≤ 1156 :=
   smallPrimeAdvanceUpper 9279 64 1147 9 0x400100040c125041c1030400105040c111051c1030414129040c100050c103041c100040c1000414103044c107040c10504001030400100
-    extraCountTo9279 (by decide +kernel)
+    extraCountTo9279
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo9407 : oddPrimeCount 9407 ≤ 1162 :=
   smallPrimeAdvanceUpper 9343 64 1156 6 0x40c10d040010304bc105040c107042c1030414111040c100041c1030400153040c10b041410304a4100040c1050400103041c100040c117
-    extraCountTo9343 (by decide +kernel)
+    extraCountTo9343
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo9471 : oddPrimeCount 9471 ≤ 1172 :=
   smallPrimeAdvanceUpper 9407 64 1162 10 0x5841030400105040c1000400103041410b040c10004001030400100040c1070414103042c10d040c105041c1030400100040c1000444103
-    extraCountTo9407 (by decide +kernel)
+    extraCountTo9407
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo9535 : oddPrimeCount 9535 ≤ 1179 :=
   smallPrimeAdvanceUpper 9471 64 1172 7 0x400105040c100044c1030414135040c100042c1030400107040c10d04141030494100040c105047c1030400159040c10704341030400105
-    extraCountTo9471 (by decide +kernel)
+    extraCountTo9471
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo9599 : oddPrimeCount 9599 ≤ 1183 :=
   smallPrimeAdvanceUpper 9535 64 1179 4 0x40c100041c1030414100040c10004a4103044c10b040c1490414103041c111040c10504f4103042c107040c10004ac10304d4105040c11d
-    extraCountTo9535 (by decide +kernel)
+    extraCountTo9535
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo9663 : oddPrimeCount 9663 ≤ 1192 :=
   smallPrimeAdvanceUpper 9599 64 1183 9 0x400103041410d040c107040010304ec100040c10004141030400100040c105045c103047c100040c10b0400103041c105040c10d0400103
-    extraCountTo9599 (by decide +kernel)
+    extraCountTo9599
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo9727 : oddPrimeCount 9727 ≤ 1198 :=
   smallPrimeAdvanceUpper 9663 64 1192 6 0x414107040c11304441030400100040c1170414103040010b040c1050400103056411f040c111041c103042c105040c10004001030414147
-    extraCountTo9663 (by decide +kernel)
+    extraCountTo9663
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo9791 : oddPrimeCount 9791 ≤ 1207 :=
   smallPrimeAdvanceUpper 9727 64 1198 9 0x40c1250400103041c100040c10004141030400107040c105042c10304ac10d040c10004001030474105040c10704001030414100040c100
-    extraCountTo9727 (by decide +kernel)
+    extraCountTo9727
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo9855 : oddPrimeCount 9855 ≤ 1214 :=
   smallPrimeAdvanceUpper 9791 64 1207 7 0x41c1030584129040c10004141030444100040c1050400103041c10b040c11f04001030400105040c1000434103041412b040c10004ec103
-    extraCountTo9791 (by decide +kernel)
+    extraCountTo9791
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo9919 : oddPrimeCount 9919 ≤ 1221 :=
   smallPrimeAdvanceUpper 9855 64 1214 7 0x400100040c1070414103051c100040c105041c10304a4100040c100042c1030434105040c11304001030414100040c10b045c10304bc107
-    extraCountTo9855 (by decide +kernel)
+    extraCountTo9855
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo9983 : oddPrimeCount 9983 ≤ 1228 :=
   smallPrimeAdvanceUpper 9919 64 1221 7 0x40c10004141030400100040c105044c103040013d040c10704001030494105040c117041c1030414100040c10d0400103042c111040c143
-    extraCountTo9919 (by decide +kernel)
+    extraCountTo9919
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo10047 : oddPrimeCount 10047 ≤ 1232 :=
   smallPrimeAdvanceUpper 9983 64 1228 4 0x414103041c161040c10504341030524107040c10004001030444105040c12b042c1030414125040c107053c1030400100040c10b0414103
-    extraCountTo9983 (by decide +kernel)
+    extraCountTo9983
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo10111 : oddPrimeCount 10111 ≤ 1241 :=
   smallPrimeAdvanceUpper 10047 64 1232 9 0x434113040c1050564103040011d040c1000400103041c105040c10004441030414107040c1000400103045c100040c1000414103042c100
-    extraCountTo10047 (by decide +kernel)
+    extraCountTo10047
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo10175 : oddPrimeCount 10175 ≤ 1248 :=
   smallPrimeAdvanceUpper 10111 64 1241 7 0x40c105050c1030474135040c10d041c1030400105040c10004001030414149040c100042c103041c100040c10004141030400107040c105
-    extraCountTo10111 (by decide +kernel)
+    extraCountTo10111
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo10239 : oddPrimeCount 10239 ≤ 1253 :=
   smallPrimeAdvanceUpper 10175 64 1248 5 0x4001030400111040c13d045c1030400105040c1070594103041413b040c100041c103044410b040c100041410304d410d040c1050474103
-    extraCountTo10175 (by decide +kernel)
+    extraCountTo10175
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo10303 : oddPrimeCount 10303 ≤ 1263 :=
   smallPrimeAdvanceUpper 10239 64 1253 10 0x41c100040c10004941030400105040c100047c1030414100040c100040010304ac113040c10704141030400129040c105041c1030400100
-    extraCountTo10239 (by decide +kernel)
+    extraCountTo10239
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo10367 : oddPrimeCount 10367 ≤ 1270 :=
   smallPrimeAdvanceUpper 10303 64 1263 7 0x40c10b04341030400105040c11104001030414117040c10004001030400107040c1000414103053c10b040c1050400103043412b040c107
-    extraCountTo10303 (by decide +kernel)
+    extraCountTo10303
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo10431 : oddPrimeCount 10431 ≤ 1275 :=
   smallPrimeAdvanceUpper 10367 64 1270 5 0x400103042c105040c161041c103041410d040c100044c1030494100040c1650414103041c11d040c105042c1030444107040c1000400103
-    extraCountTo10367 (by decide +kernel)
+    extraCountTo10367
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo10495 : oddPrimeCount 10495 ≤ 1282 :=
   smallPrimeAdvanceUpper 10431 64 1275 7 0x400105040c10b04d4103041411f040c10704001030400100040c1000414103044c125040c105040010304bc10b040c1000444103041c105
-    extraCountTo10431 (by decide +kernel)
+    extraCountTo10431
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo10559 : oddPrimeCount 10559 ≤ 1288 :=
   smallPrimeAdvanceUpper 10495 64 1282 6 0x40c10004001030414107040c11704001030434143040c11104141030400100040c10504a4103054c10d040c135041c10304f4105040c100
-    extraCountTo10495 (by decide +kernel)
+    extraCountTo10495
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo10623 : oddPrimeCount 10623 ≤ 1294 :=
   smallPrimeAdvanceUpper 10559 64 1288 6 0x4ec1030414100040c10b0584103041c147040c11304141030400107040c10504001030400117040c100059c1030400105040c1070434103
-    extraCountTo10559 (by decide +kernel)
+    extraCountTo10559
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo10687 : oddPrimeCount 10687 ≤ 1302 :=
   smallPrimeAdvanceUpper 10623 64 1294 8 0x414100040c100041c103042c100040c11d0414103045c100040c1050400103041c100040c10004bc1030434105040c13b042c1030414100
-    extraCountTo10623 (by decide +kernel)
+    extraCountTo10623
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo10751 : oddPrimeCount 10751 ≤ 1309 :=
   smallPrimeAdvanceUpper 10687 64 1302 7 0x40c1000444103044c10d040c10704141030400100040c105041c103051c100040c11104001030400105040c100045c103041410b040c10d
-    extraCountTo10687 (by decide +kernel)
+    extraCountTo10687
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo10815 : oddPrimeCount 10815 ≤ 1314 :=
   smallPrimeAdvanceUpper 10751 64 1309 5 0x400103047c107040c12f0414103042c100040c10504341030400129040c107040010304ac105040c100041c1030414165040c113042c103
-    extraCountTo10751 (by decide +kernel)
+    extraCountTo10751
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo10879 : oddPrimeCount 10879 ≤ 1321 :=
   smallPrimeAdvanceUpper 10815 64 1314 7 0x47411f040c14f0414103041c100040c10504001030494107040c100044c1030400105040c10004001030414100040c107054c103052410b
-    extraCountTo10815 (by decide +kernel)
+    extraCountTo10815
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo10943 : oddPrimeCount 10943 ≤ 1328 :=
   smallPrimeAdvanceUpper 10879 64 1321 7 0x40c10004141030400100040c1050444103042c100040c10d0400103041c105040c13d050c1030414107040c11104341030400100040c11f
-    extraCountTo10879 (by decide +kernel)
+    extraCountTo10879
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo11007 : oddPrimeCount 11007 ≤ 1335 :=
   smallPrimeAdvanceUpper 10943 64 1328 7 0x414103040012f040c10504001030584113040c10b041c1030400105040c100053c1030414100040c11d0400103041c111040c1000414103
-    extraCountTo10943 (by decide +kernel)
+    extraCountTo10943
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo11071 : oddPrimeCount 11071 ≤ 1341 :=
   smallPrimeAdvanceUpper 11007 64 1335 6 0x594107040c105045c103059c149040c10004a4103042c105040c10704f41030414100040c12b041c1030400100040c10d04141030400100
-    extraCountTo11007 (by decide +kernel)
+    extraCountTo11007
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo11135 : oddPrimeCount 11135 ≤ 1348 :=
   smallPrimeAdvanceUpper 11071 64 1341 7 0x40c105042c103041c100040c10004341030400105040c10b0444103041411d040c12904001030400100040c1070414103047c100040c105
-    extraCountTo11071 (by decide +kernel)
+    extraCountTo11071
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo11199 : oddPrimeCount 11199 ≤ 1355 :=
   smallPrimeAdvanceUpper 11135 64 1348 7 0x41c103043410b040c1470400103044c105040c1000400103041410d040c10004001030400107040c1350414103050c113040c1050400103
-    extraCountTo11135 (by decide +kernel)
+    extraCountTo11135
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo11263 : oddPrimeCount 11263 ≤ 1361 :=
   smallPrimeAdvanceUpper 11199 64 1355 6 0x45c111040c107042c1030400105040c10d041c1030414167040c10b04bc1030444100040c1000414103041c100040c10504001030400107
-    extraCountTo11199 (by decide +kernel)
+    extraCountTo11199
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo11327 : oddPrimeCount 11327 ≤ 1368 :=
   smallPrimeAdvanceUpper 11263 64 1361 7 0x40c11304ec1030400105040c10004741030414100040c107045c103042c100040c159041410304ac100040c1050400103040010d040c12f
-    extraCountTo11263 (by decide +kernel)
+    extraCountTo11263
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo11391 : oddPrimeCount 11391 ≤ 1373 :=
   smallPrimeAdvanceUpper 11327 64 1368 5 0x400103041c105040c111042c1030414107040c100040010304a4125040c10b04141030400153040c105047c103044c100040c13b041c103
-    extraCountTo11327 (by decide +kernel)
+    extraCountTo11327
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo11455 : oddPrimeCount 11455 ≤ 1380 :=
   smallPrimeAdvanceUpper 11391 64 1373 7 0x400105040c1000434103041410b040c1000594103041c113040c1000414103042c107040c10504001030444100040c10005ac1030434105
-    extraCountTo11391 (by decide +kernel)
+    extraCountTo11391
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo11519 : oddPrimeCount 11519 ≤ 1388 :=
   smallPrimeAdvanceUpper 11455 64 1380 8 0x40c10705241030414100040c100041c103045c10d040c10004141030400100040c1050400103041c100040c12504441030474105040c100
-    extraCountTo11455 (by decide +kernel)
+    extraCountTo11455
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo11583 : oddPrimeCount 11583 ≤ 1392 :=
   smallPrimeAdvanceUpper 11519 64 1388 4 0x4a41030414100040c10d044c103054c10b040c10704141030400100040c105041c103042c11f040c12b045c103051c105040c1000494103
-    extraCountTo11519 (by decide +kernel)
+    extraCountTo11519
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo11647 : oddPrimeCount 11647 ≤ 1398 :=
   smallPrimeAdvanceUpper 11583 64 1392 6 0x414100040c14304001030400107040c12904141030434111040c1050400103040013b040c10704741030400105040c167041c1030414113
-    extraCountTo11583 (by decide +kernel)
+    extraCountTo11583
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo11711 : oddPrimeCount 11711 ≤ 1404 :=
   smallPrimeAdvanceUpper 11647 64 1398 6 0x40c13d04ac1030400159040c16b0414103041c10b040c10504001030400107040c10d0400103042c105040c10004001030414117040c107
-    extraCountTo11647 (by decide +kernel)
+    extraCountTo11647
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo11775 : oddPrimeCount 11775 ≤ 1408 :=
   smallPrimeAdvanceUpper 11711 64 1404 4 0x4341030400100040c11304141030494100040c105042c10304ec100040c111047c103041c105040c10b044c1030414107040c14f04f4103
-    extraCountTo11711 (by decide +kernel)
+    extraCountTo11711
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo11839 : oddPrimeCount 11839 ≤ 1420 :=
   smallPrimeAdvanceUpper 11775 64 1408 12 0x400100040c1000414103040010d040c10504bc103040010b040c100041c1030400105040c13504001030414100040c1000400103041c100
-    extraCountTo11775 (by decide +kernel)
+    extraCountTo11775
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo11903 : oddPrimeCount 11903 ≤ 1425 :=
   smallPrimeAdvanceUpper 11839 64 1420 5 0x40c10d04141030444107040c105051c1030474100040c100042c103047c105040c10705b41030414100040c10b041c1030400149040c100
-    extraCountTo11839 (by decide +kernel)
+    extraCountTo11839
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo11967 : oddPrimeCount 11967 ≤ 1433 :=
   smallPrimeAdvanceUpper 11903 64 1425 8 0x414103040012b040c1050444103041c100040c100053c1030400105040c1000400103041410d040c1110400103042c100040c1070414103
-    extraCountTo11903 (by decide +kernel)
+    extraCountTo11903
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo12031 : oddPrimeCount 12031 ≤ 1439 :=
   smallPrimeAdvanceUpper 11967 64 1433 6 0x400100040c105041c1030400117040c100044c103050c105040c10d042c1030414100040c10004a410304f4107040c10b0414103045c135
-    extraCountTo11967 (by decide +kernel)
+    extraCountTo11967
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo12095 : oddPrimeCount 12095 ≤ 1445 :=
   smallPrimeAdvanceUpper 12031 64 1439 6 0x40c10504001030400100040c10704001030444105040c11f041c103041410b040c1000400103043412f040c12b0414103041c16b040c105
-    extraCountTo12031 (by decide +kernel)
+    extraCountTo12031
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo12159 : oddPrimeCount 12159 ≤ 1454 :=
   smallPrimeAdvanceUpper 12095 64 1445 9 0x4001030400107040c10004001030400105040c10004441030414143040c107042c10304d413d040c1000414103040011d040c1050400103
-    extraCountTo12095 (by decide +kernel)
+    extraCountTo12095
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo12223 : oddPrimeCount 12223 ≤ 1459 :=
   smallPrimeAdvanceUpper 12159 64 1454 5 0x400100040c11704ac103041c105040c11304341030414107040c1490564103040010b040c10004141030474100040c105044c103042c111
-    extraCountTo12159 (by decide +kernel)
+    extraCountTo12159
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo12287 : oddPrimeCount 12287 ≤ 1468 :=
   smallPrimeAdvanceUpper 12223 64 1459 9 0x40c100041c1030434105040c10004001030414125040c1000400103041c10d040c10004141030400107040c10504001030400147040c10b
-    extraCountTo12223 (by decide +kernel)
+    extraCountTo12223
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo12351 : oddPrimeCount 12351 ≤ 1474 :=
   smallPrimeAdvanceUpper 12287 64 1468 6 0x400103044c105040c1070400103041411f040c10d041c10305b4161040c1000414103040010b040c1050434103041c100040c10004d4103
-    extraCountTo12287 (by decide +kernel)
+    extraCountTo12287
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo12415 : oddPrimeCount 12415 ≤ 1481 :=
   smallPrimeAdvanceUpper 12351 64 1474 7 0x42c105040c11104bc1030414153040c15904001030400100040c10704141030434100040c105041c103040014f040c11304001030400105
-    extraCountTo12351 (by decide +kernel)
+    extraCountTo12351
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo12479 : oddPrimeCount 12479 ≤ 1488 :=
   smallPrimeAdvanceUpper 12415 64 1481 7 0x40c10b04001030414111040c11f04001030400107040c117041410304ec100040c1050400103044410b040c10704941030400105040c100
-    extraCountTo12415 (by decide +kernel)
+    extraCountTo12415
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo12543 : oddPrimeCount 12543 ≤ 1497 :=
   smallPrimeAdvanceUpper 12479 64 1488 9 0x41c1030414100040c1000434103040011d040c1000414103041c100040c1050400103044c107040c100042c103054c105040c1000400103
-    extraCountTo12479 (by decide +kernel)
+    extraCountTo12479
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo12607 : oddPrimeCount 12607 ≤ 1504 :=
   smallPrimeAdvanceUpper 12543 64 1497 7 0x414100040c10704001030474113040c1110414103040010d040c1050400103045c100040c1290400103041c105040c12b04001030414107
-    extraCountTo12543 (by decide +kernel)
+    extraCountTo12543
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo12671 : oddPrimeCount 12671 ≤ 1513 :=
   smallPrimeAdvanceUpper 12607 64 1504 9 0x40c1000400103042c100040c10d04141030524111040c1050400103040012f040c100041c1030400105040c100042c1030414135040c100
-    extraCountTo12607 (by decide +kernel)
+    extraCountTo12607
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo12735 : oddPrimeCount 12735 ≤ 1518 :=
   smallPrimeAdvanceUpper 12671 64 1513 5 0x44c103041c11f040c10b04141030400107040c10504001030434100040c161051c1030400105040c1070400103041410b040c11d041c103
-    extraCountTo12671 (by decide +kernel)
+    extraCountTo12671
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo12799 : oddPrimeCount 12799 ≤ 1525 :=
   smallPrimeAdvanceUpper 12735 64 1518 7 0x4bc100040c1000414103042c129040c1050400103041c100040c11105c410304d4105040c10d04001030414113040c100042c103050c100
-    extraCountTo12735 (by decide +kernel)
+    extraCountTo12735
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo12863 : oddPrimeCount 12863 ≤ 1531 :=
   smallPrimeAdvanceUpper 12799 64 1525 6 0x40c10704141030400117040c105041c1030400100040c165040010304a4105040c1250400103041411d040c14704001030434107040c113
-    extraCountTo12799 (by decide +kernel)
+    extraCountTo12799
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo12927 : oddPrimeCount 12927 ≤ 1539 :=
   smallPrimeAdvanceUpper 12863 64 1531 8 0x414103044413d040c105053c103042c10d040c10704001030400105040c100041c1030414100040c10004941030400100040c1000414103
-    extraCountTo12863 (by decide +kernel)
+    extraCountTo12863
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo12991 : oddPrimeCount 12991 ≤ 1546 :=
   smallPrimeAdvanceUpper 12927 64 1539 7 0x41c143040c10504441030400107040c10b045c1030400105040c10004341030414100040c1070400103044c100040c1000414103047c10b
-    extraCountTo12927 (by decide +kernel)
+    extraCountTo12927
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo13055 : oddPrimeCount 13055 ≤ 1554 :=
   smallPrimeAdvanceUpper 12991 64 1546 8 0x40c10504a41030400100040c1000400103041c105040c12f04741030414107040c1530400103040010d040c1000414103040011f040c105
-    extraCountTo12991 (by decide +kernel)
+    extraCountTo12991
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo13119 : oddPrimeCount 13119 ≤ 1559 :=
   smallPrimeAdvanceUpper 13055 64 1554 5 0x42c1030494100040c149041c1030444105040c10b059c1030414117040c10d0400103041c100040c10004141030400107040c1050434103
-    extraCountTo13055 (by decide +kernel)
+    extraCountTo13055
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo13183 : oddPrimeCount 13183 ≤ 1568 :=
   smallPrimeAdvanceUpper 13119 64 1559 9 0x40010b040c100044c103045c105040c10704441030414100040c100041c10304ec100040c10004141030434100040c1050400103041c100
-    extraCountTo13119 (by decide +kernel)
+    extraCountTo13119
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo13247 : oddPrimeCount 13247 ≤ 1573 :=
   smallPrimeAdvanceUpper 13183 64 1568 5 0x40c100042c103053c105040c14304ac103041412f040c10b05241030400100040c10704141030400165040c105041c1030400111040c10d
-    extraCountTo13183 (by decide +kernel)
+    extraCountTo13183
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo13311 : oddPrimeCount 13311 ≤ 1579 :=
   smallPrimeAdvanceUpper 13247 64 1573 6 0x4001030474105040c10005641030414100040c1170434103042c107040c12504141030584100040c105040010304bc135040c1070400103
-    extraCountTo13247 (by decide +kernel)
+    extraCountTo13247
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo13375 : oddPrimeCount 13375 ≤ 1585 :=
   smallPrimeAdvanceUpper 13311 64 1579 6 0x400105040c113041c1030414100040c100050c1030400100040c10b0414103041c10d040c105044c103047c107040c100047410304ac105
-    extraCountTo13311 (by decide +kernel)
+    extraCountTo13311
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo13439 : oddPrimeCount 13439 ≤ 1591 :=
   smallPrimeAdvanceUpper 13375 64 1585 6 0x40c1110400103041410b040c10704ec1030400100040c10d0414103042c100040c1050400103040011f040c11d0434103041c105040c159
-    extraCountTo13375 (by decide +kernel)
+    extraCountTo13375
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo13503 : oddPrimeCount 13503 ≤ 1599 :=
   smallPrimeAdvanceUpper 13439 64 1591 8 0x4001030414107040c100042c103040012b040c10004141030400113040c10504001030434161040c100041c103059c105040c100045c103
-    extraCountTo13439 (by decide +kernel)
+    extraCountTo13439
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo13567 : oddPrimeCount 13567 ≤ 1604 :=
   smallPrimeAdvanceUpper 13503 64 1599 5 0x41410d040c13b0400103041c10b040c1000414103054c107040c1050400103042c11d040c11304441030400105040c107051c1030414100
-    extraCountTo13503 (by decide +kernel)
+    extraCountTo13503
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo13631 : oddPrimeCount 13631 ≤ 1610 :=
   smallPrimeAdvanceUpper 13567 64 1604 6 0x40c129041c1030400125040c111041410305ac100040c1050400103041c13d040c10b047c1030400105040c10004d41030414100040c12b
-    extraCountTo13567 (by decide +kernel)
+    extraCountTo13567
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo13695 : oddPrimeCount 13695 ≤ 1618 :=
   smallPrimeAdvanceUpper 13631 64 1610 8 0x4001030434117040c1070414103040010b040c105041c103044c10d040c14f0400103042c105040c10004001030414100040c1000400103
-    extraCountTo13631 (by decide +kernel)
+    extraCountTo13631
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo13759 : oddPrimeCount 13759 ≤ 1627 :=
   smallPrimeAdvanceUpper 13695 64 1618 9 0x400107040c14704141030400100040c105042c1030400100040c1070400103047c105040c10b041c103041413b040c10004441030400100
-    extraCountTo13695 (by decide +kernel)
+    extraCountTo13695
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo13823 : oddPrimeCount 13823 ≤ 1632 :=
   smallPrimeAdvanceUpper 13759 64 1627 5 0x40c1000414103041c12f040c105045c1030400107040c11104001030434105040c10004941030414100040c107044c10304a410d040c117
-    extraCountTo13759 (by decide +kernel)
+    extraCountTo13759
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo13887 : oddPrimeCount 13887 ≤ 1640 :=
   smallPrimeAdvanceUpper 13823 64 1632 8 0x4141030400100040c1050594103040016d040c13d042c103041c105040c100054c1030414107040c10b04001030400100040c1000414103
-    extraCountTo13823 (by decide +kernel)
+    extraCountTo13823
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo13951 : oddPrimeCount 13951 ≤ 1647 :=
   smallPrimeAdvanceUpper 13887 64 1640 7 0x44411d040c10504341030400100040c100041c1030400105040c11f04001030414113040c1000400103041c135040c14904141030434107
-    extraCountTo13887 (by decide +kernel)
+    extraCountTo13887
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo14015 : oddPrimeCount 14015 ≤ 1653 :=
   smallPrimeAdvanceUpper 13951 64 1647 6 0x40c1050444103045c100040c10004f41030564105040c107042c1030414147040c111041c1030400100040c10b04141030400100040c105
-    extraCountTo13951 (by decide +kernel)
+    extraCountTo13951
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo14079 : oddPrimeCount 14079 ≤ 1658 :=
   smallPrimeAdvanceUpper 14015 64 1653 5 0x5ac103041c125040c10d04001030400105040c165044c103041410b040c10004341030400111040c1070414103042c100040c105041c103
-    extraCountTo14015 (by decide +kernel)
+    extraCountTo14015
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo14143 : oddPrimeCount 14143 ≤ 1663 :=
   smallPrimeAdvanceUpper 14079 64 1658 5 0x400100040c10005241030444105040c11704ec1030414100040c167042c103044c107040c11d0414103051c10d040c105050c103053c100
-    extraCountTo14079 (by decide +kernel)
+    extraCountTo14079
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo14207 : oddPrimeCount 14207 ≤ 1670 :=
   smallPrimeAdvanceUpper 14143 64 1663 7 0x40c10704001030400105040c100041c103041411f040c1250400103040010b040c10d0414103041c117040c1050400103042c107040c100
-    extraCountTo14143 (by decide +kernel)
+    extraCountTo14143
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo14271 : oddPrimeCount 14271 ≤ 1674 :=
   smallPrimeAdvanceUpper 14207 64 1670 4 0x43410304f4105040c13b04001030414129040c10704ac103045c11d040c10004141030400100040c10504d41030434111040c10b044c103
-    extraCountTo14207 (by decide +kernel)
+    extraCountTo14207
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo14335 : oddPrimeCount 14335 ≤ 1680 :=
   smallPrimeAdvanceUpper 14271 64 1674 6 0x41c105040c16d04001030414107040c11f0400103044414f040c100041410304a410b040c105059c1030400100040c100041c103042c105
-    extraCountTo14271 (by decide +kernel)
+    extraCountTo14271
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo14399 : oddPrimeCount 14399 ≤ 1685 :=
   smallPrimeAdvanceUpper 14335 64 1680 5 0x40c10d04001030414100040c171047c103041c153040c13504141030400107040c105042c1030524113040c10004001030494105040c107
-    extraCountTo14335 (by decide +kernel)
+    extraCountTo14335
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo14463 : oddPrimeCount 14463 ≤ 1695 :=
   smallPrimeAdvanceUpper 14399 64 1685 10 0x4001030414100040c100041c1030434100040c100041410304bc100040c1050400103041c10b040c10004001030584105040c1130400103
-    extraCountTo14399 (by decide +kernel)
+    extraCountTo14399
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo14527 : oddPrimeCount 14527 ≤ 1699 :=
   smallPrimeAdvanceUpper 14463 64 1695 4 0x414111040c11d04a4103047c100040c1070414103040012b040c105041c1030444100040c159042c103045c105040c10004341030414149
-    extraCountTo14463 (by decide +kernel)
+    extraCountTo14463
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo14591 : oddPrimeCount 14591 ≤ 1708 :=
   smallPrimeAdvanceUpper 14527 64 1699 9 0x40c10b04001030400107040c10004141030400100040c10504001030400100040c10704441030434105040c13d041c103041411d040c100
-    extraCountTo14527 (by decide +kernel)
+    extraCountTo14527
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo14655 : oddPrimeCount 14655 ≤ 1715 :=
   smallPrimeAdvanceUpper 14591 64 1708 7 0x400103042c10d040c1110414103041c113040c10504bc1030400107040c10004001030400105040c100042c1030414161040c1070400103
-    extraCountTo14591 (by decide +kernel)
+    extraCountTo14591
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo14719 : oddPrimeCount 14719 ≤ 1721 :=
   smallPrimeAdvanceUpper 14655 64 1715 6 0x40016b040c10b04141030400111040c105043410304d4100040c1130494103041c105040c10004f41030414107040c12f04001030400129
-    extraCountTo14655 (by decide +kernel)
+    extraCountTo14655
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo14783 : oddPrimeCount 14783 ≤ 1732 :=
   smallPrimeAdvanceUpper 14719 64 1721 11 0x40c1000414103042c100040c10504001030400117040c100041c1030400105040c10004741030414100040c100042c103041c100040c100
-    extraCountTo14719 (by decide +kernel)
+    extraCountTo14719
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo14847 : oddPrimeCount 14847 ≤ 1738 :=
   smallPrimeAdvanceUpper 14783 64 1732 6 0x414103045c107040c1050400103044c171040c10d04ec1030400105040c10704001030414100040c100041c103049410b040c1000414103
-    extraCountTo14783 (by decide +kernel)
+    extraCountTo14783
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo14911 : oddPrimeCount 14911 ≤ 1745 :=
   smallPrimeAdvanceUpper 14847 64 1738 7 0x47c100040c105054c103041c159040c100040010305ac105040c100045c1030414100040c10004d4103040012f040c1070414103044410d
-    extraCountTo14847 (by decide +kernel)
+    extraCountTo14847
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo14975 : oddPrimeCount 14975 ≤ 1752 :=
   smallPrimeAdvanceUpper 14911 64 1745 7 0x40c105041c10304ac100040c10b040010305b4105040c100050c1030414100040c100044c1030400107040c10d0414103040010b040c105
-    extraCountTo14911 (by decide +kernel)
+    extraCountTo14911
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo15039 : oddPrimeCount 15039 ≤ 1756 :=
   smallPrimeAdvanceUpper 14975 64 1752 4 0x444103051c100040c1070434103042c105040c135041c103041412b040c11104001030400117040c1530414103041c100040c105042c103
-    extraCountTo14975 (by decide +kernel)
+    extraCountTo14975
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo15103 : oddPrimeCount 15103 ≤ 1763 :=
   smallPrimeAdvanceUpper 15039 64 1756 7 0x434107040c12905941030400105040c10b0400103041410d040c10704001030400111040c1000414103053c100040c105047c103040010b
-    extraCountTo15039 (by decide +kernel)
+    extraCountTo15039
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo15167 : oddPrimeCount 15167 ≤ 1770 :=
   smallPrimeAdvanceUpper 15103 64 1763 7 0x40c1000474103041c105040c10d04001030414107040c10004941030400100040c1130414103040016d040c105045c103040013b040c11d
-    extraCountTo15103 (by decide +kernel)
+    extraCountTo15103
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo15231 : oddPrimeCount 15231 ≤ 1776 :=
   smallPrimeAdvanceUpper 15167 64 1770 6 0x41c1030400105040c12b04441030414100040c10b0400103041c100040c1170414103050c107040c1050400103047c10d040c1000584103
-    extraCountTo15167 (by decide +kernel)
+    extraCountTo15167
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo15295 : oddPrimeCount 15295 ≤ 1785 :=
   smallPrimeAdvanceUpper 15231 64 1776 9 0x400105040c1070400103041414f040c165041c103042c100040c10004141030400100040c1050400103041c111040c100040010304a4105
-    extraCountTo15231 (by decide +kernel)
+    extraCountTo15231
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo15359 : oddPrimeCount 15359 ≤ 1793 :=
   smallPrimeAdvanceUpper 15295 64 1785 8 0x40c100042c1030414100040c13d04001030444100040c10704141030400100040c105041c103045c143040c16704001030434105040c100
-    extraCountTo15295 (by decide +kernel)
+    extraCountTo15295
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo15423 : oddPrimeCount 15423 ≤ 1800 :=
   smallPrimeAdvanceUpper 15359 64 1793 7 0x400103041410b040c11304001030400107040c1000414103042c100040c10505641030400149040c107044c1030400105040c111041c103
-    extraCountTo15359 (by decide +kernel)
+    extraCountTo15359
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo15487 : oddPrimeCount 15487 ≤ 1807 :=
   smallPrimeAdvanceUpper 15423 64 1800 7 0x414100040c10d042c10304ac100040c1000414103041c100040c10504341030400107040c100047c1030400105040c11705c41030414111
-    extraCountTo15423 (by decide +kernel)
+    extraCountTo15423
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo15551 : oddPrimeCount 15551 ≤ 1813 :=
   smallPrimeAdvanceUpper 15487 64 1807 6 0x40c1070400103040010b040c12504141030434100040c10504ec103042c113040c10004d4103041c105040c12904001030414107040c100
-    extraCountTo15487 (by decide +kernel)
+    extraCountTo15487
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo15615 : oddPrimeCount 15615 ≤ 1819 :=
   smallPrimeAdvanceUpper 15551 64 1813 6 0x59c10304bc100040c14f04141030400117040c10504941030400100040c10b041c103047c105040c11304001030414100040c1430434103
-    extraCountTo15551 (by decide +kernel)
+    extraCountTo15551
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo15679 : oddPrimeCount 15679 ≤ 1829 :=
   smallPrimeAdvanceUpper 15615 64 1819 10 0x41c100040c11104141030400107040c105044c1030400100040c1000400103042c105040c10704001030414100040c100041c10304f4100
-    extraCountTo15615 (by decide +kernel)
+    extraCountTo15615
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo15743 : oddPrimeCount 15743 ≤ 1835 :=
   smallPrimeAdvanceUpper 15679 64 1829 6 0x40c1000414103047410d040c105042c103041c129040c171045c103044c105040c10b053c1030414100040c10004001030400100040c107
-    extraCountTo15679 (by decide +kernel)
+    extraCountTo15679
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo15807 : oddPrimeCount 15807 ≤ 1843 :=
   smallPrimeAdvanceUpper 15743 64 1835 8 0x4141030400113040c105041c103040010b040c10004341030400105040c11f04ac1030414100040c10004441030400107040c1000414103
-    extraCountTo15743 (by decide +kernel)
+    extraCountTo15743
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo15871 : oddPrimeCount 15871 ≤ 1847 :=
   smallPrimeAdvanceUpper 15807 64 1843 4 0x400161040c10504001030434100040c107042c103051c105040c12f041c103041410d040c10b054c1030594100040c11d0414103041c13b
-    extraCountTo15807 (by decide +kernel)
+    extraCountTo15807
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo15935 : oddPrimeCount 15935 ≤ 1856 :=
   smallPrimeAdvanceUpper 15871 64 1847 9 0x40c10504001030400107040c1000400103045c105040c10d04001030414100040c1070400103042c100040c10004141030444159040c105
-    extraCountTo15871 (by decide +kernel)
+    extraCountTo15871
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo15999 : oddPrimeCount 15999 ≤ 1861 :=
   smallPrimeAdvanceUpper 15935 64 1856 5 0x400103044c16b040c12504a4103041c105040c100042c1030414107040c10004001030434113040c10b041410304ec100040c1050444103
-    extraCountTo15935 (by decide +kernel)
+    extraCountTo15935
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo16063 : oddPrimeCount 16063 ≤ 1867 :=
   smallPrimeAdvanceUpper 15999 64 1861 6 0x40010d040c100041c103050c105040c1530494103041410b040c1110400103041c12b040c13d0414103042c107040c10504001030400100
-    extraCountTo15999 (by decide +kernel)
+    extraCountTo15999
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo16127 : oddPrimeCount 16127 ≤ 1876 :=
   smallPrimeAdvanceUpper 16063 64 1867 9 0x40c10004001030400105040c10704341030414100040c100041c1030400111040c10004141030564100040c105051c103041c117040c100
-    extraCountTo16063 (by decide +kernel)
+    extraCountTo16063
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo16191 : oddPrimeCount 16191 ≤ 1881 :=
   smallPrimeAdvanceUpper 16127 64 1876 5 0x5fc1030434105040c10004001030414143040c11f047410305ac10b040c1070414103044c167040c105041c103042c100040c1000400103
-    extraCountTo16127 (by decide +kernel)
+    extraCountTo16127
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo16255 : oddPrimeCount 16255 ≤ 1888 :=
   smallPrimeAdvanceUpper 16191 64 1881 7 0x400105040c16104441030414113040c10d047c1030400107040c10004141030400100040c105043410305b4125040c10704001030400105
-    extraCountTo16191 (by decide +kernel)
+    extraCountTo16191
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo16319 : oddPrimeCount 16319 ≤ 1892 :=
   smallPrimeAdvanceUpper 16255 64 1888 4 0x40c147041c1030414100040c135040010304a4149040c1130414103041c10b040c10504ac1030400107040c11704bc103042c105040c100
-    extraCountTo16255 (by decide +kernel)
+    extraCountTo16255
 
-set_option maxRecDepth 10000 in
 private theorem extraCountTo16383 : oddPrimeCount 16383 ≤ 1899 :=
   smallPrimeAdvanceUpper 16319 64 1892 7 0x44c103041411d040c10704001030444100040c13b04141030400153040c105042c1030400100040c10d0400103041c105040c10b0400103
-    extraCountTo16319 (by decide +kernel)
+    extraCountTo16319
 
 end A085265.DyadicPrimeCount
 namespace A085267.SameJ
@@ -3437,7 +3155,7 @@ namespace A085267.SameJ
 open Finset A085265.DyadicPrimeCount
 private theorem improved_8192 (J : ℕ) (hlo : 8192 ≤ J) (hhi : J ≤ 16383) :
     (oddPrimeCount (2*J+1) : ℚ) ≤ (289/1000:ℚ)*(J:ℚ) := by
-  have step := dyadic_step J 13 (by decide) (by omega)
+  have step := dyadic_step J 13
   have stepQ : (oddPrimeCount (2*J+1) : ℚ) ≤
       (oddPrimeCount (2*(J/2)+1) : ℚ) + (((2*J+1)/13 : ℕ) : ℚ) := by exact_mod_cast step
   have previous := improved_4096 (J/2) (by omega) (by omega)
@@ -3450,7 +3168,7 @@ private theorem improved_8192 (J : ℕ) (hlo : 8192 ≤ J) (hhi : J ≤ 16383) :
 
 private theorem improved_16384 (J : ℕ) (hlo : 16384 ≤ J) (hhi : J ≤ 32767) :
     (oddPrimeCount (2*J+1) : ℚ) ≤ (288/1000:ℚ)*(J:ℚ) := by
-  have step := dyadic_step J 14 (by decide) (by omega)
+  have step := dyadic_step J 14
   have stepQ : (oddPrimeCount (2*J+1) : ℚ) ≤
       (oddPrimeCount (2*(J/2)+1) : ℚ) + (((2*J+1)/14 : ℕ) : ℚ) := by exact_mod_cast step
   have previous := improved_8192 (J/2) (by omega) (by omega)
@@ -3463,7 +3181,7 @@ private theorem improved_16384 (J : ℕ) (hlo : 16384 ≤ J) (hhi : J ≤ 32767)
 
 private theorem improved_32768 (J : ℕ) (hlo : 32768 ≤ J) (hhi : J ≤ 65535) :
     (oddPrimeCount (2*J+1) : ℚ) ≤ (278/1000:ℚ)*(J:ℚ) := by
-  have step := dyadic_step J 15 (by decide) (by omega)
+  have step := dyadic_step J 15
   have stepQ : (oddPrimeCount (2*J+1) : ℚ) ≤
       (oddPrimeCount (2*(J/2)+1) : ℚ) + (((2*J+1)/15 : ℕ) : ℚ) := by exact_mod_cast step
   have previous := improved_16384 (J/2) (by omega) (by omega)
@@ -3484,61 +3202,41 @@ private def anchorProfile100 (row : ℕ × ℕ × ℚ × ℚ) : Prop :=
       0 ≤ profileSlope row.2.2.1 row.2.2.2 A t.val ∧
         101 + profileError (A.card+t.val) - (A.card:ℚ) <
           (firstProfileJ row.1 A t.val:ℚ) * profileSlope row.2.2.1 row.2.2.2 A t.val
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem anchor1601 : anchorProfile100 (1601,2047,(297/1000:ℚ),(199283/1000000:ℚ)) := by
   unfold anchorProfile100
   decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem anchor2048 : anchorProfile100 (2048,4095,(7/25:ℚ),(200323/1000000:ℚ)) := by
   unfold anchorProfile100
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem anchor4096 : anchorProfile100 (4096,8191,(27/100:ℚ),(41/200:ℚ)) := by
   unfold anchorProfile100
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem anchor8192 : anchorProfile100 (8192,16383,(289/1000:ℚ),(41/200:ℚ)) := by
   unfold anchorProfile100
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem anchor16384 : anchorProfile100 (16384,32767,(288/1000:ℚ),(41/200:ℚ)) := by
   unfold anchorProfile100
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem anchor32768 : anchorProfile100 (32768,65535,(278/1000:ℚ),(41/200:ℚ)) := by
   unfold anchorProfile100
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem anchor65536 : anchorProfile100 (65536,131071,(2663/10000:ℚ),(41/200:ℚ)) := by
   unfold anchorProfile100
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem anchor131072 : anchorProfile100 (131072,262143,(627/2500:ℚ),(41/200:ℚ)) := by
   unfold anchorProfile100
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem anchor262144 : anchorProfile100 (262144,524287,(1183/5000:ℚ),(41/200:ℚ)) := by
   unfold anchorProfile100
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem anchor524288 : anchorProfile100 (524288,1000000,(559/2500:ℚ),(41/200:ℚ)) := by
   unfold anchorProfile100
   decide +kernel
@@ -3737,7 +3435,6 @@ theorem medium_count100 {n J b g : ℕ} {S : Finset ℕ} (D : PrimeEnumeration S
   have strict : (100:ℚ) < g := by linarith
   exact_mod_cast strict
 end A085265InclusionExclusion
-
 
 -- The underlying sieve is adapted from https://github.com/lefttosolve2/open-math-agents/pull/18396
 theorem OMA.solution : OMA.R_oeis_a085264_R1.H2 := by

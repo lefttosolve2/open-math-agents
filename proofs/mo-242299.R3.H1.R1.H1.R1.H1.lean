@@ -1,80 +1,12 @@
 import OMAReductions.R_mo_242299_R3_H1_R1_H1_R1
+open LeftToSolve.MO242299 (restrict_index prime_kernel_factor)
+open LeftToSolve.MO242299Squarefree (quotient_relIndex_mul)
 
 namespace LeftToSolve.MO242299CentralLayer
 
 open scoped commutatorElement
 
-private def cosetEmbedding {G : Type*} [Group G] (H K : Subgroup G) :
-    (K ⧸ H.subgroupOf K) ↪ G ⧸ H where
-  toFun := Quotient.map' (fun k : K => (k : G)) (by
-    intro x y h
-    rw [QuotientGroup.leftRel_apply] at h ⊢
-    exact h)
-  inj' := by
-    intro x y
-    refine Quotient.inductionOn₂ x y ?_
-    intro u v huv
-    have hr : QuotientGroup.leftRel H (u : G) (v : G) := Quotient.exact huv
-    apply Quotient.sound
-    change QuotientGroup.leftRel (H.subgroupOf K) u v
-    rw [QuotientGroup.leftRel_apply] at hr ⊢
-    exact hr
-
-/-- The transitive subgroup has the same coset index as the original interval. -/
-theorem restrict_index {G : Type*} [Group G] (H P : Subgroup G)
-    (hPH : ∀ g : G, ∃ p ∈ P, ∃ h ∈ H, p * h = g) :
-    (H.subgroupOf P).index = H.index := by
-  let f := cosetEmbedding H P
-  have hf : Function.Surjective f := by
-    intro a
-    refine Quotient.inductionOn a ?_
-    intro g
-    obtain ⟨p, hp, h, hh, rfl⟩ := hPH g
-    refine ⟨QuotientGroup.mk (⟨p, hp⟩ : P), Quotient.sound ?_⟩
-    have hx : QuotientGroup.leftRel H p (p * h) := by
-      simpa [QuotientGroup.leftRel_apply] using hh
-    exact hx
-  exact Nat.card_congr (Equiv.ofBijective f ⟨f.injective, hf⟩)
-
-
-private theorem relIndex_sup_normal {G : Type*} [Group G] (K N : Subgroup G) [N.Normal] :
-    K.relIndex (K ⊔ N) = K.relIndex N := by
-  rw [← Subgroup.relIndex_subgroupOf (H := K) (show N ≤ K ⊔ N from le_sup_right)]
-  symm
-  exact restrict_index (K.subgroupOf (K ⊔ N)) (N.subgroupOf (K ⊔ N)) (by
-    intro g
-    obtain ⟨n, hn, k, hk, he⟩ :=
-      Subgroup.mem_sup_of_normal_left.mp (show (g : G) ∈ N ⊔ K from sup_comm K N ▸ g.property)
-    exact ⟨⟨n, (show N ≤ K ⊔ N from le_sup_right) hn⟩, hn, ⟨k, (show K ≤ K ⊔ N from le_sup_left) hk⟩, hk, Subtype.ext he⟩)
-
-/-- Relative index in a quotient, with the two factors from the kernel made explicit. -/
-theorem quotient_relIndex_mul {G : Type*} [Group G] (N : Subgroup G) [N.Normal]
-    {H K : Subgroup G} (hHK : H ≤ K) :
-    (H.map (QuotientGroup.mk' N)).relIndex (K.map (QuotientGroup.mk' N)) * H.relIndex N =
-      H.relIndex K * K.relIndex N := by
-  rw [Subgroup.relIndex_map_map, QuotientGroup.ker_mk',
-    ← relIndex_sup_normal H N, ← relIndex_sup_normal K N]
-  calc
-    _ = H.relIndex (K ⊔ N) := by
-      rw [mul_comm]
-      exact Subgroup.relIndex_mul_relIndex H (H ⊔ N) (K ⊔ N) le_sup_left
-        (sup_le_sup_right hHK N)
-    _ = _ := (Subgroup.relIndex_mul_relIndex H K (K ⊔ N) hHK le_sup_left).symm
-
 open Classical in
-/-- A prime-order layer contributes either one or \(p\) to the kernel index. -/
-theorem prime_kernel_factor {G : Type*} [Group G] {p : ℕ} (hp : p.Prime)
-    (N K : Subgroup G) (hN : Nat.card N = p) :
-    K.relIndex N = if N ≤ K then 1 else p := by
-  classical
-  by_cases h : N ≤ K
-  · rw [if_pos h]
-    exact Subgroup.relIndex_eq_one.mpr h
-  · rw [if_neg h]
-    have hd := Subgroup.relIndex_dvd_card K N
-    rw [hN] at hd
-    exact ((Nat.dvd_prime hp).mp hd).resolve_left (fun h1 => h (Subgroup.relIndex_eq_one.mp h1))
-
 
 /-- For maps to an abelian group, two relative homomorphisms agreeing on the
 kernel differ by a relative homomorphism on the quotient. -/
@@ -272,7 +204,6 @@ theorem central_avoiding_fiber_card_le_relative_homs {G : Type*}
   · rw [Finite.card_eq_zero_iff.mpr (not_nonempty_iff.mp h)]
     exact Nat.zero_le _
 
-
 /-- Each graph has the order of its projection. The full lift also
 includes the central factor. -/
 theorem prod_projection_model_embedding {G C : Type*}
@@ -358,7 +289,6 @@ theorem prod_projection_model_embedding {G C : Type*}
       change Nat.card (graph f →* A) = Nat.card (J →* A) * 1
       rw [mul_one]
       exact (Nat.card_congr (hgraphEquiv f).some.monoidHomCongrLeftEquiv).symm
-
 
 open Classical in
 /-- Match lifts containing the central prime to full product lifts and
@@ -455,7 +385,6 @@ theorem lift_central_prime_embedding_of_avoiding_fiber_bounds
     rw [(prod_projection_model_embedding (C := C) (e (f K))).choose_spec.2 A]
     by_cases h : N ≤ K.val <;> simp [o, h]
 
-
 /-- Iterate a central prime lift through a finite central kernel. -/
 private theorem lift_model_through_central
     (allowed : ℕ → Prop)
@@ -530,7 +459,6 @@ private theorem lift_model_through_central
     exact ih _ hlt (E ⧸ A) (B.map q) N₀ rfl hN₀
       (fun r hr hd => hallowed r hr (hd.trans (hmul.symm ▸ dvd_mul_left _ _))) hrec
 
-
 /-- A model that preserves relative indices and has enough homomorphisms
 from the image of each subgroup for another central layer. -/
 def HasExactRelativeHomModel {G : Type} [Group G] [Finite G] (H : Subgroup G) : Prop :=
@@ -603,7 +531,6 @@ theorem exact_relative_hom_model_lift_avoided_central_prime
     rw [hB, hk] at hb
     exact hb.trans ((Nat.mul_le_mul_left _ (hhom A J)).trans
       ((mul_comm _ _).trans_le (hih A K).symm.le))
-
 
 /-- If the kernel is in the bottom, every relative homomorphism
 descends to the quotient. -/
@@ -729,7 +656,6 @@ theorem exact_relative_hom_model_of_normal {G : Type} [Group G] [Finite G]
     let : Finite (e K →* A) := Finite.of_injective (fun φ : e K →* A => (φ : e K → A)) DFunLike.coe_injective
     exact hh.trans (Nat.card_le_card_of_injective Subtype.val Subtype.val_injective)
 
-
 /-- Exact relative homomorphism models lift through the upper central series. -/
 theorem exact_relative_hom_model_lift_upper_central_series
     {G : Type} [Group G] [Finite G] (H : Subgroup G) (n : ℕ)
@@ -766,7 +692,6 @@ theorem exact_relative_hom_model_lift_upper_central_series
         (by rw [e.toMonoidHom.ker_eq_bot_iff.mpr e.injective]; exact bot_le)
       exact he.symm ▸ h
     exact ih (exact_relative_hom_model_lift_central (H.map q) W hW hrec)
-
 
 /-- A bottom whose image is normal after quotienting a term of the upper
 central series has an exact relative-index comparison. -/

@@ -5,7 +5,6 @@ Finiteness of the 2-torsion-valued 2-Selmer cocycles over a number field.
 Everything except the last two theorems is the merged proof
 WeierstrassCurve.Affine.Rat.weakBSD.R1.H2.R2.H1.R3.H2.R1.H1 (PR #153193), which in turn is, except for
 its last two theorems and the cut made in `finite_two_valued`, the merged proof
-WeierstrassCurve.Affine.Rat.weakBSD.R1.H2.R1.H1 by @carterleffen, whose header, with the
 provenance and licence notices, is kept below (steps 3 to 6 of that argument are the ones used).
 Changes made in PR #153193: the final counting theorem keeps only its count of locally trivial
 cocycles with values in E[2]; the declarations on the quotient that are no longer needed (the
@@ -23,7 +22,6 @@ curve `E` over `ℚ` the subgroup of the registered Tate-Shafarevich group
 number field and is specialised to `ℚ` in the last line. It uses neither the Mordell-Weil theorem
 nor any analytic input.
 
-Credit: @carterleffen
 
 ## The argument
 
@@ -73,7 +71,6 @@ and records its finiteness as a TODO; no Mathlib lemma could be used in its plac
 comment at the head of each of the four blocks is the original one and describes the whole
 source module, of which only the declarations needed here are kept.
 
-**(b) A local library on the Birch and Swinnerton-Dyer conjecture** by @carterleffen (not
 published; namespace `BSDResearch`), modules
 
   statements/wp-birch-and-swinnerton-dyer-conjecture.lean   (the three cocycle definitions)
@@ -645,10 +642,6 @@ variable {R : Type*} [CommRing R] [IsDedekindDomain R] (K : Type*) [Field K] [Al
 lemma toSubring_le_valuationSubring {v : HeightOneSpectrum R} (hv : v ∉ S) :
     (S.integer K).toSubring ≤ (v.valuation K).valuationSubring.toSubring :=
   fun _ hx ↦ hx v hv
-
-/-- The fraction field of the ring of `S`-integers is `K`. This is already an instance, as
-`Set.integer S K` is a subalgebra of `K` over `R`. -/
-example : IsFractionRing (S.integer K) K := inferInstance
 
 /-- The ring of `S`-integers is integrally closed: it is an intersection of valuation subrings
 of `K`, each of which is integrally closed in `K`. -/
@@ -1474,7 +1467,6 @@ section
 # Birch and Swinnerton-Dyer conjecture
 
 Source: https://en.wikipedia.org/wiki/Birch_and_Swinnerton-Dyer_conjecture
-Credit: @carterleffen
 
 We use the strong form for elliptic curves over number fields from the introduction.
 The displayed formula in the article is its specialization to the rationals.
@@ -1517,12 +1509,6 @@ def locallyTrivialCocycles [NumberField K] (E : Affine K) :=
     (∀ v : InfinitePlace K, locallyTrivial E c v.Completion) ∧
     (∀ v : HeightOneSpectrum (𝓞 K), locallyTrivial E c (v.adicCompletion K))}
 
-/-- The underlying set of the Tate–Shafarevich group. Two locally trivial cocycles
-represent the same class precisely when their difference is a global coboundary. -/
-def sha [NumberField K] (E : Affine K) :=
-  Quot fun c d : locallyTrivialCocycles E ↦ ∃ P : Affine.Point (E⁄(AlgebraicClosure K)),
-    ∀ σ, c.val σ - d.val σ = Affine.Point.map (W' := E) σ.toAlgHom P - P
-
 end
 
 end OMA.S_wp_birch_and_swinnerton_dyer_conjecture
@@ -1551,33 +1537,6 @@ open OMA.S_wp_birch_and_swinnerton_dyer_conjecture
 
 variable {K : Type*} [Field K] [NumberField K] {E : Affine K}
 
-/-- Multiplication of a cocycle, retaining its trivializations over every completion. -/
-def multipleCocycle (n : ℕ) (c : locallyTrivialCocycles E) : locallyTrivialCocycles E := by
-  refine ⟨fun σ ↦ n • c.val σ, ?_, ?_, ?_, ?_⟩
-  · exact ((IsLocallyConstant.iff_isOpen_fiber.mpr c.property.1).comp (n • ·)).isOpen_fiber
-  · intro σ τ
-    simp [c.property.2.1, nsmul_add]
-  · intro v j
-    obtain ⟨P, hP⟩ := c.property.2.2.1 v j
-    exact ⟨n • P, fun τ σ h ↦ by simp [hP τ σ h, nsmul_sub]⟩
-  · intro v j
-    obtain ⟨P, hP⟩ := c.property.2.2.2 v j
-    exact ⟨n • P, fun τ σ h ↦ by simp [hP τ σ h, nsmul_sub]⟩
-
-def zeroCocycle (E : Affine K) : locallyTrivialCocycles E := by
-  refine ⟨fun _ ↦ 0, (IsLocallyConstant.const _).isOpen_fiber, by simp, ?_, ?_⟩
-  all_goals exact fun _ _ ↦ ⟨0, by simp⟩
-
-def shaZero (E : Affine K) : sha E := Quot.mk _ (zeroCocycle E)
-
-/-- The operation on the submitted quotient induced by pointwise multiplication. -/
-def shaMultiple (n : ℕ) : sha E → sha E := by
-  refine Quot.map (multipleCocycle n) ?_
-  rintro c d ⟨P, hP⟩
-  refine ⟨n • P, fun σ ↦ ?_⟩
-  change n • c.val σ - n • d.val σ = _
-  rw [← nsmul_sub, hP, nsmul_sub, map_nsmul]
-
 end
 
 end BSDResearch
@@ -1589,33 +1548,6 @@ end
 section
 
 /- # Prime-order descent on the actual locally trivial cocycle quotient -/
-
-namespace BSDResearch
-open WeierstrassCurve NumberField
-open OMA.S_wp_birch_and_swinnerton_dyer_conjecture
-open scoped Classical
-
-variable {K : Type*} [Field K] [NumberField K] {E : Affine K}
-
-/-- Equality in the public quotient has an actual global coboundary witness. -/
-theorem sha_eq_iff (c d : locallyTrivialCocycles E) :
-    (Quot.mk _ c : sha E) = Quot.mk _ d ↔
-      ∃ P : Affine.Point (E⁄(AlgebraicClosure K)), ∀ σ,
-        c.val σ - d.val σ = Affine.Point.map (W' := E) σ.toAlgHom P - P := by
-  let S : Setoid (locallyTrivialCocycles E) := {
-    r c d := ∃ P : Affine.Point (E⁄(AlgebraicClosure K)), ∀ σ : Field.absoluteGaloisGroup K,
-      c.val σ - d.val σ = Affine.Point.map (W' := E) σ.toAlgHom P - P
-    iseqv := {
-      refl c := ⟨0,by simp⟩
-      symm := by
-        rintro c d ⟨P,h⟩
-        exact ⟨-P,fun σ ↦ by rw [map_neg]; linear_combination (norm := abel) -(h σ)⟩
-      trans := by
-        rintro c d e ⟨P,hP⟩ ⟨Q,hQ⟩
-        exact ⟨P+Q,fun σ ↦ by rw [map_add]; linear_combination (norm := abel) hP σ+hQ σ⟩ } }
-  exact ⟨@Quotient.exact _ S c d,fun h ↦ Quot.sound h⟩
-
-end BSDResearch
 
 end
 /- ===== end BSD/ShaDescent.lean ===== -/
@@ -1632,53 +1564,6 @@ open OMA.S_wp_birch_and_swinnerton_dyer_conjecture
 open scoped Classical Topology
 
 variable {K : Type*} [Field K] [NumberField K] {E : Affine K}
-
-omit [NumberField K] in
-private theorem coordinate_locallyConstant (x : AlgebraicClosure K) :
-    IsLocallyConstant (fun σ : Gal(AlgebraicClosure K/K) ↦ σ x) := by
-  apply (IsLocallyConstant.iff_eventually_eq _).mpr
-  intro σ
-  have ho := stabilizer_isOpen_of_isIntegral (K := K) x
-  have hc : Continuous (fun τ : Gal(AlgebraicClosure K/K) ↦ σ⁻¹ * τ) := continuous_const.mul continuous_id
-  have h := (ho.preimage hc).mem_nhds (x := σ) (by simp)
-  filter_upwards [h] with τ ht
-  change ((σ⁻¹ * τ) x) = x at ht
-  simpa using congrArg σ ht
-
-omit [NumberField K] in
-theorem geometricOrbit_locallyConstant (P : Affine.Point (E⁄(AlgebraicClosure K))) :
-    IsLocallyConstant (fun σ : Field.absoluteGaloisGroup K ↦ Affine.Point.map (W' := E) σ.toAlgHom P) := by
-  cases P with
-  | zero => exact IsLocallyConstant.const _
-  | some x y h =>
-    apply (IsLocallyConstant.iff_eventually_eq _).mpr
-    intro σ
-    filter_upwards [(coordinate_locallyConstant x).eventually_eq σ,(coordinate_locallyConstant y).eventually_eq σ] with τ hx hy
-    simp only [Affine.Point.map_some,Affine.Point.some.injEq]
-    exact ⟨hx,hy⟩
-
-private theorem shift_local (c : locallyTrivialCocycles E) (Q : Affine.Point (E⁄(AlgebraicClosure K)))
-    (V : Type*) [Field V] [Algebra K V] (hc : locallyTrivial E c.val V) :
-    locallyTrivial E (fun σ ↦ c.val σ - (Affine.Point.map (W' := E) σ.toAlgHom Q - Q)) V := by
-  intro j
-  obtain ⟨P,hP⟩ := hc j
-  refine ⟨P - Affine.Point.map (W' := E) j Q,fun τ σ h ↦ ?_⟩
-  have he : j.comp σ.toAlgHom = (τ.restrictScalars K).toAlgHom.comp j := AlgHom.ext fun x ↦ (h x).symm
-  simp only [map_sub,hP τ σ h,Affine.Point.map_map,he]
-  abel
-
-/-- Subtract a global coboundary, transporting the witnesses at every place. -/
-def shiftCocycle (c : locallyTrivialCocycles E) (Q : Affine.Point (E⁄(AlgebraicClosure K))) :
-    locallyTrivialCocycles E := by
-  refine ⟨fun σ ↦ c.val σ - (Affine.Point.map (W' := E) σ.toAlgHom Q - Q), ?_, ?_, ?_, ?_⟩
-  · exact ((IsLocallyConstant.iff_isOpen_fiber.mpr c.property.1).comp₂
-      (geometricOrbit_locallyConstant Q) (fun a b ↦ a - (b-Q))).isOpen_fiber
-  · intro σ τ
-    simp only [c.property.2.1,map_sub,Affine.Point.map_map]
-    change _ - (Affine.Point.map (W' := E) (σ.toAlgHom.comp τ.toAlgHom) Q - Q) = _
-    abel
-  · exact fun v ↦ shift_local c Q _ (c.property.2.2.1 v)
-  · exact fun v ↦ shift_local c Q _ (c.property.2.2.2 v)
 
 end
 end BSDResearch
@@ -3350,25 +3235,11 @@ theorem iCycles_toCycles (b : K.X i) :
     K.iCycles (i + 1) (K.toCycles i (i + 1) b) = K.d i (i + 1) b :=
   ConcreteCategory.congr_hom (K.toCycles_i i (i + 1)) b
 
-theorem homologyπ_toCycles (b : K.X i) : K.homologyπ (i + 1) (K.toCycles i (i + 1) b) = 0 :=
-  ConcreteCategory.congr_hom (K.toCycles_comp_homologyπ i (i + 1)) b
-
 section
 
 variable (e' : K.homology (i + 1) ≅ TopModuleCat.coker (K.toCycles i (i + 1)))
   (he' : CategoryStruct.comp (K.homologyπ (i + 1)) e'.hom =
     TopModuleCat.cokerπ (K.toCycles i (i + 1)))
-
-include he' in
-private theorem surj_aux : Function.Surjective (K.homologyπ (i + 1)) := by
-  intro x
-  obtain ⟨z, hz⟩ := TopModuleCat.cokerπ_surjective (K.toCycles i (i + 1)) (e'.hom x)
-  refine ⟨z, ?_⟩
-  have h1 : e'.hom (K.homologyπ (i + 1) z) = e'.hom x := (ConcreteCategory.congr_hom he' z).trans hz
-  calc K.homologyπ (i + 1) z = e'.inv (e'.hom (K.homologyπ (i + 1) z)) := by
-        rw [← ConcreteCategory.comp_apply e'.hom, e'.hom_inv_id, ConcreteCategory.id_apply]
-    _ = e'.inv (e'.hom x) := by rw [h1]
-    _ = x := by rw [← ConcreteCategory.comp_apply, e'.hom_inv_id, ConcreteCategory.id_apply]
 
 include he' in
 private theorem zero_aux (z : K.cycles (i + 1)) (h : K.homologyπ (i + 1) z = 0) :
@@ -3391,9 +3262,6 @@ private theorem cokerIso_spec :
       TopModuleCat.cokerπ (K.toCycles i (i + 1)) :=
   IsColimit.comp_coconePointUniqueUpToIso_hom (K.homologyIsCokernel i (i + 1) (by simp))
     (TopModuleCat.isColimitCoker (K.toCycles i (i + 1))) WalkingParallelPair.one
-
-theorem homologyπ_surjective : Function.Surjective (K.homologyπ (i + 1)) :=
-  surj_aux K i _ (cokerIso_spec K i)
 
 theorem exists_toCycles_of_homologyπ_eq_zero (z : K.cycles (i + 1))
     (h : K.homologyπ (i + 1) z = 0) : ∃ b : K.X i, K.toCycles i (i + 1) b = z :=
@@ -3459,12 +3327,6 @@ theorem inhom_mul (z : cocycles X 1) (σ τ : G) :
   rw [h2]
   abel
 
-theorem inhom_sub (z z' : cocycles X 1) (σ : G) :
-    inhom X (z - z') σ = inhom X z σ - inhom X z' σ := by
-  show ((homogeneousCochains X).iCycles 1 (z - z')).1 1 σ = _
-  rw [map_sub]
-  rfl
-
 theorem inhom_zero (σ : G) : inhom X (0 : cocycles X 1) σ = 0 := by
   show ((homogeneousCochains X).iCycles 1 0).1 1 σ = _
   rw [map_zero]
@@ -3489,40 +3351,6 @@ theorem inhom_of_π_eq_zero (z : cocycles X 1) (h : π X 1 z = 0) :
   show ((homogeneousCochains X).iCycles 1 z).1 1 σ = _
   rw [h1, h2]
   exact d₀_apply X b 1 σ
-
-/-- A cycle with principal inhomogeneous cocycle has vanishing class. The degree-zero cochain
-`σ ↦ σ a` is continuous because it equals `inhom z + a`. -/
-theorem π_eq_zero_of_inhom (z : cocycles X 1) (a : X) (h : ∀ σ, inhom X z σ = X.ρ σ a - a) :
-    π X 1 z = 0 := by
-  let f : C(G, X) := ((homogeneousCochains X).iCycles 1 z).1 1 + ContinuousMap.const G a
-  have hf (σ : G) : f σ = X.ρ σ a := by
-    show inhom X z σ + a = _
-    rw [h σ]
-    abel
-  have hmem : f ∈ ((resolution' X).X 0).ρ.invariants := by
-    intro g
-    ext x
-    show X.ρ g (f (g⁻¹ * x)) = f x
-    have hm : X.ρ g (X.ρ (g⁻¹ * x) a) = X.ρ (g * (g⁻¹ * x)) a := by
-      rw [map_mul X.ρ g (g⁻¹ * x)]; rfl
-    rw [hf, hf, hm, mul_inv_cancel_left]
-  let b : (homogeneousCochains X).X 0 := ⟨f, hmem⟩
-  have hb : (homogeneousCochains X).toCycles 0 1 b = z := by
-    apply iCycles_injective
-    rw [iCycles_toCycles (homogeneousCochains X) 0 b]
-    apply Subtype.ext
-    ext x y
-    rw [cochain_eq z x y, h, h]
-    refine (d₀_apply X b x y).trans ?_
-    show f y - f x = _
-    rw [hf, hf]
-    abel
-  rw [← hb]
-  exact homologyπ_toCycles _ 0 b
-
-theorem π_one_surjective (X : TopRep k G) (x : continuousCohomology 1 X) :
-    ∃ z : cocycles X 1, π X 1 z = x :=
-  homologyπ_surjective (homogeneousCochains X) 0 x
 
 variable (φ : H →ₜ* G)
 
@@ -3656,18 +3484,6 @@ abbrev cls (z : Z1 E) : continuousCohomology.{0, u, u} 1 (Affine.galoisRepresent
 abbrev coc (z : Z1 E) : Field.absoluteGaloisGroup K → Affine.Point (E⁄(AlgebraicClosure K)) :=
   inhom.{0, u, u} (Affine.galoisRepresentation E) z
 
-theorem cls_sub (z z' : Z1 E) : cls E (z - z') = cls E z - cls E z' :=
-  map_sub (ConcreteCategory.hom
-    (ContinuousCohomology.π.{0, u, u} (Affine.galoisRepresentation E) 1)) z z'
-
-theorem cls_zero : cls E 0 = 0 :=
-  map_zero (ConcreteCategory.hom
-    (ContinuousCohomology.π.{0, u, u} (Affine.galoisRepresentation E) 1))
-
-theorem cls_nsmul (n : ℕ) (z : Z1 E) : cls E (n • z) = n • cls E z :=
-  map_nsmul (ConcreteCategory.hom
-    (ContinuousCohomology.π.{0, u, u} (Affine.galoisRepresentation E) 1)) n z
-
 /-- **Easy direction of the local condition.** If the class of `z` restricts to zero in
 `H¹(G_V, E(K̄))`, then `inhom z` is locally trivial at `V` in the sense of the explicit
 statement: a witness among global algebraic points is pushed into the local geometric points,
@@ -3707,17 +3523,6 @@ theorem locallyTrivial_of_restriction (z : Z1 E) (V : Type u) [Field V] [Algebra
           (Affine.Point.map (W' := E) j R) := by
     rw [Affine.Point.map_map, Affine.Point.map_map, hcomp]
   rw [key, map_sub, e1]
-
-theorem sub_coboundary (z z' : Z1 E) (h : cls E z = cls E z') :
-    ∃ P : Affine.Point (E⁄(AlgebraicClosure K)), ∀ σ : Field.absoluteGaloisGroup K,
-      coc E z σ - coc E z' σ = Affine.Point.map (W' := E) σ.toAlgHom P - P := by
-  have h0 : cls E (z - z') = 0 := by rw [cls_sub, h, sub_self]
-  obtain ⟨a, ha⟩ := inhom_of_π_eq_zero _ h0
-  exact ⟨a, fun σ ↦ (inhom_sub z z' σ).symm.trans (ha σ)⟩
-
-theorem π_surjective (x : continuousCohomology.{0, u, u} 1 (Affine.galoisRepresentation E)) :
-    ∃ z : Z1 E, cls E z = x :=
-  π_one_surjective.{0, u, u} (Affine.galoisRepresentation E) x
 
 variable [NumberField K]
 
@@ -3773,7 +3578,7 @@ variable {K : Type*} [Field K] [NumberField K]
 
 /-- The locally trivial cocycles with values in `E[2]` form a finite set: they all vanish on the
 fixing subgroup of one finite extension (`exists_common_splitting_field`), hence are determined by
-their values on the finite coset space (the count inside @carterleffen's finite_shaMultiple_two). -/
+their values on the finite coset space (the count inside 's finite_shaMultiple_two). -/
 theorem finite_two_valued (E : Affine K) [E.IsElliptic] :
     Finite {d : locallyTrivialCocycles E // ∀ σ, 2 • d.val σ = 0} := by
   have h2 : (2 : AlgebraicClosure K) ≠ 0 := two_ne_zero_of_algebra K

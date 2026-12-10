@@ -1,102 +1,8 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R2_H1_R3
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (mem_udiv self_mem_udiv proper_eq_erase factorization_of_mem_udiv ppart_ne_zero factorization_ppart primeFactors_ppart ppart_mem_udiv eq_ppart_of_mem_udiv)
 
 namespace OMA.SWMaster
 open Finset
-
-private theorem mem_udiv {n d : ℕ} :
-    d ∈ Finset.filter (fun d => Nat.Coprime d (n / d)) n.divisors ↔
-      d ∣ n ∧ n ≠ 0 ∧ d.Coprime (n / d) := by
-  simp [and_assoc]
-
-private theorem self_mem_udiv {n : ℕ} (hn : n ≠ 0) :
-    n ∈ Finset.filter (fun d => Nat.Coprime d (n / d)) n.divisors := by
-  rw [mem_udiv, Nat.div_self (Nat.pos_of_ne_zero hn)]
-  exact ⟨dvd_rfl, hn, Nat.coprime_one_right n⟩
-
-private theorem proper_eq_erase (n : ℕ) :
-    Erdos1052.properUnitaryDivisors n =
-      (Finset.filter (fun d => Nat.Coprime d (n / d)) n.divisors).erase n := by
-  ext d
-  simp only [Erdos1052.properUnitaryDivisors, Finset.mem_filter, Finset.mem_Ico, Finset.mem_erase,
-    Nat.mem_divisors]
-  constructor
-  · rintro ⟨⟨h1, h2⟩, hd, hc⟩
-    exact ⟨h2.ne, ⟨hd, by omega⟩, hc⟩
-  · rintro ⟨hne, ⟨hd, hn⟩, hc⟩
-    have hd0 : d ≠ 0 := by rintro rfl; exact hn (zero_dvd_iff.mp hd)
-    exact ⟨⟨Nat.pos_of_ne_zero hd0,
-      lt_of_le_of_ne (Nat.le_of_dvd (Nat.pos_of_ne_zero hn) hd) hne⟩, hd, hc⟩
-
-private theorem factorization_of_mem_udiv {n d : ℕ}
-    (h : d ∈ Finset.filter (fun d => Nat.Coprime d (n / d)) n.divisors) (p : ℕ) :
-    d.factorization p = if p ∈ d.primeFactors then n.factorization p else 0 := by
-  obtain ⟨hd, hn, hc⟩ := mem_udiv.mp h
-  have hd0 : d ≠ 0 := by rintro rfl; exact hn (zero_dvd_iff.mp hd)
-  have hq : n / d ≠ 0 :=
-    (Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hn) hd) (Nat.pos_of_ne_zero hd0)).ne'
-  have hmul : n = d * (n / d) := (Nat.mul_div_cancel' hd).symm
-  split_ifs with hp
-  · have hpp := Nat.prime_of_mem_primeFactors hp
-    have hpd := Nat.dvd_of_mem_primeFactors hp
-    have hnd : ¬ p ∣ n / d := by
-      intro h'
-      have := Nat.dvd_gcd hpd h'
-      rw [hc.gcd_eq_one] at this
-      exact hpp.not_dvd_one this
-    conv_rhs => rw [hmul]
-    rw [Nat.factorization_mul hd0 hq, Finsupp.add_apply,
-      Nat.factorization_eq_zero_of_not_dvd hnd, add_zero]
-  · by_contra h'
-    exact hp (Nat.support_factorization d ▸ Finsupp.mem_support_iff.mpr h')
-
-private theorem ppart_ne_zero {n : ℕ} {S : Finset ℕ} (hS : S ⊆ n.primeFactors) :
-    ∏ p ∈ S, p ^ n.factorization p ≠ 0 :=
-  Finset.prod_ne_zero_iff.mpr fun _p hp =>
-    pow_ne_zero _ (Nat.prime_of_mem_primeFactors (hS hp)).ne_zero
-
-private theorem factorization_ppart {n : ℕ} {S : Finset ℕ} (hS : S ⊆ n.primeFactors) (q : ℕ) :
-    (∏ p ∈ S, p ^ n.factorization p).factorization q = if q ∈ S then n.factorization q else 0 := by
-  rw [Nat.factorization_prod (fun p hp =>
-    pow_ne_zero _ (Nat.prime_of_mem_primeFactors (hS hp)).ne_zero), Finsupp.finsetSum_apply]
-  rw [Finset.sum_congr rfl (fun p hp => by
-    rw [(Nat.prime_of_mem_primeFactors (hS hp)).factorization_pow, Finsupp.single_apply])]
-  exact Finset.sum_ite_eq' S q _
-
-private theorem primeFactors_ppart {n : ℕ} {S : Finset ℕ} (hS : S ⊆ n.primeFactors) :
-    (∏ p ∈ S, p ^ n.factorization p).primeFactors = S := by
-  ext q
-  rw [← Nat.support_factorization, Finsupp.mem_support_iff, factorization_ppart hS]
-  split_ifs with h
-  · simp only [h, iff_true]
-    exact Finsupp.mem_support_iff.mp (by rw [Nat.support_factorization]; exact hS h)
-  · simp [h]
-
-private theorem ppart_mem_udiv {n : ℕ} (hn : n ≠ 0) {S : Finset ℕ} (hS : S ⊆ n.primeFactors) :
-    (∏ p ∈ S, p ^ n.factorization p) ∈
-      Finset.filter (fun d => Nat.Coprime d (n / d)) n.divisors := by
-  have h0 := ppart_ne_zero hS
-  have hdvd : (∏ p ∈ S, p ^ n.factorization p) ∣ n := by
-    rw [← Nat.factorization_le_iff_dvd h0 hn]
-    intro q
-    rw [factorization_ppart hS]
-    split_ifs <;> simp
-  refine mem_udiv.mpr ⟨hdvd, hn, Nat.coprime_of_dvd fun p hp h1 h2 => ?_⟩
-  have hq : n / (∏ p ∈ S, p ^ n.factorization p) ≠ 0 :=
-    (Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hn) hdvd) (Nat.pos_of_ne_zero h0)).ne'
-  have e1 := (hp.dvd_iff_one_le_factorization h0).mp h1
-  have e2 := (hp.dvd_iff_one_le_factorization hq).mp h2
-  rw [factorization_ppart hS] at e1
-  rw [Nat.factorization_div hdvd, Finsupp.tsub_apply, factorization_ppart hS] at e2
-  split_ifs at e1 e2 <;> omega
-
-private theorem eq_ppart_of_mem_udiv {n d : ℕ}
-    (h : d ∈ Finset.filter (fun d => Nat.Coprime d (n / d)) n.divisors) :
-    d = ∏ p ∈ d.primeFactors, p ^ n.factorization p := by
-  obtain ⟨hd, hn, -⟩ := mem_udiv.mp h
-  have hd0 : d ≠ 0 := by rintro rfl; exact hn (zero_dvd_iff.mp hd)
-  have hsub := Nat.primeFactors_mono hd hn
-  exact Nat.eq_of_factorization_eq hd0 (ppart_ne_zero hsub) fun q => by
-    rw [factorization_of_mem_udiv h, factorization_ppart hsub]
 
 theorem prod_eq_two_mul {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) :
     ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n := by
@@ -270,9 +176,9 @@ private theorem factor_le {a b : ℕ} (ha : 0 < a) (hab : a ≤ b) :
   nlinarith
 
 private theorem weight_prod_bound {S A : Finset ℕ} {f g : ℕ → ℚ} {c : ℚ}
-    (hc : 0 < c) (hf0 : ∀ p ∈ S, 0 ≤ f p)
+    (hf0 : ∀ p ∈ S, 0 ≤ f p)
     (hg : ∀ p ∈ A, c ≤ g p)
-    (hfb : ∀ p ∈ S, (p ∈ A → f p ≤ g p) ∧ (p ∉ A → f p ≤ c)) :
+    (hfb : ∀ p ∈ S, (p ∈ A → f p ≤ g p) ∧ (p ∉ A → f p ≤ c)) (hc : 0 < c := by norm_num) :
     ∏ p ∈ S, f p ≤ (∏ p ∈ A, (g p / c)) * c ^ S.card := by
   classical
   let w : ℕ → ℚ := fun p => if p ∈ A then g p / c else 1
@@ -348,7 +254,7 @@ theorem sw_ge5_of_ge4 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
   let f : ℕ → ℚ := fun p => (((p ^ n.factorization p : ℕ) : ℚ) + 1) / (p ^ n.factorization p : ℕ)
   let g : ℕ → ℚ := fun p => ((p : ℚ) + 1) / p
   have hub := weight_prod_bound (S := S) (A := ({3, 5} : Finset ℕ)) (f := f) (g := g) (c := 8 / 7)
-    (by norm_num) (fun p _ => factor_nonneg _)
+    (fun p _ => factor_nonneg _)
     (fun p hp => by simp only [mem_insert, mem_singleton] at hp; rcases hp with rfl | rfl <;> norm_num [g])
     (fun p hp => by
       have hp_pf := Finset.mem_of_mem_erase hp
@@ -387,7 +293,7 @@ theorem sw_ge5_of_ge4 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
 
 /-- Theorem 2: Subbarao–Warren `v_2(n) ≥ 4` whenever `5 ≤ n.primeFactors.card`. -/
 private theorem pow_ge_sq_of_mod4 {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e)
-    (hp3 : p % 4 = 3) (hmod1 : p ^ e % 4 = 1) : p ^ 2 ≤ p ^ e := by
+    (hmod1 : p ^ e % 4 = 1) (hp3 : p % 4 = 3 := by decide) : p ^ 2 ≤ p ^ e := by
   have he2 : 2 ≤ e := by
     by_contra! hlt
     have he1 : e = 1 := by omega
@@ -445,7 +351,7 @@ theorem sw_ne_four {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) : padicValNat 2 
       ∏ p ∈ R, f p ≤ 560 / 377 := by
     let g : ℕ → ℚ := fun p => if p = 3 then 10 / 9 else ((p : ℚ) + 1) / p
     have hub := weight_prod_bound (S := R) (A := ({3, 5, 13} : Finset ℕ)) (f := f) (g := g) (c := 30 / 29)
-      (by norm_num) (fun p _ => factor_nonneg _)
+      (fun p _ => factor_nonneg _)
       (fun p hp => by simp only [mem_insert, mem_singleton] at hp; rcases hp with rfl | rfl | rfl <;> norm_num [g])
       (fun p hp => by
         have hpT := hRT hp
@@ -462,7 +368,7 @@ theorem sw_ne_four {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) : padicValNat 2 
           simp only [mem_insert, mem_singleton] at hpA
           rcases hpA with rfl | rfl | rfl
           · have h9 : 9 ≤ 3 ^ n.factorization 3 := by
-              have := pow_ge_sq_of_mod4 hpp he1 (by decide) hm1; omega
+              have := pow_ge_sq_of_mod4 hpp he1 hm1; omega
             exact (by dsimp only [f, g]; exact (factor_le (by decide : 0 < 9) h9).trans_eq (by norm_num))
           · exact (by dsimp only [f, g]; exact (factor_le (by decide : 0 < 5) hpe).trans_eq (by norm_num))
           · exact (by dsimp only [f, g]; exact (factor_le (by decide : 0 < 13) hpe).trans_eq (by norm_num))
@@ -480,11 +386,7 @@ theorem sw_ne_four {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) : padicValNat 2 
                     p = 27 ∨ p = 28 := by omega
                 rcases this with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
                   rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> exact absurd hpp (by decide)
-              rcases hcases with rfl | rfl | rfl | rfl
-              · have := pow_ge_sq_of_mod4 hpp he1 (by decide) hm1; omega
-              · have := pow_ge_sq_of_mod4 hpp he1 (by decide) hm1; omega
-              · have := pow_ge_sq_of_mod4 hpp he1 (by decide) hm1; omega
-              · have := pow_ge_sq_of_mod4 hpp he1 (by decide) hm1; omega
+              rcases hcases with rfl | rfl | rfl | rfl <;> (have := pow_ge_sq_of_mod4 hpp he1 hm1; omega)
             · omega
           dsimp only [f]; exact (factor_le (by decide : 0 < 29) h29).trans_eq (by norm_num))
     have hpow : (30 / 29 : ℚ) ^ R.card ≤ (30 / 29 : ℚ) ^ 4 := pow_le_pow_right₀ (by norm_num) hRc
@@ -531,7 +433,7 @@ theorem sw_ne_four {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) : padicValNat 2 
         have hUbound : ∏ p ∈ U, f p ≤ 84 / 65 := by
           let g : ℕ → ℚ := fun _ => 6 / 5
           have hub := weight_prod_bound (S := U) (A := ({5} : Finset ℕ)) (f := f) (g := g) (c := 14 / 13)
-            (by norm_num) (fun _ _ => factor_nonneg _) (fun _ _ => by norm_num [g])
+            (fun _ _ => factor_nonneg _) (fun _ _ => by norm_num [g])
             (fun p hp => by
               have hpq : p ≠ 3 := by rw [← hq3]; exact (Finset.mem_erase.mp hp).1
               have hpT := Finset.mem_of_mem_erase hp
@@ -553,9 +455,7 @@ theorem sw_ne_four {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) : padicValNat 2 
                       by_contra! hne
                       have : p = 4 ∨ p = 6 ∨ p = 8 ∨ p = 9 ∨ p = 10 ∨ p = 12 := by omega
                       rcases this with rfl | rfl | rfl | rfl | rfl | rfl <;> exact absurd hpp (by decide)
-                    rcases hcases with rfl | rfl
-                    · have := pow_ge_sq_of_mod4 hpp he1 (by decide) hm1; omega
-                    · have := pow_ge_sq_of_mod4 hpp he1 (by decide) hm1; omega
+                    rcases hcases with rfl | rfl <;> (have := pow_ge_sq_of_mod4 hpp he1 hm1; omega)
                   · omega
                 dsimp only [f]; exact (factor_le (by decide : 0 < 13) h13).trans_eq (by norm_num))
           rw [hUc] at hub
@@ -588,7 +488,7 @@ theorem sw_ne_four {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) : padicValNat 2 
         have hUbound : ∏ p ∈ U, f p ≤ 4 / 3 := by
           let g : ℕ → ℚ := fun _ => 6 / 5
           have hub := weight_prod_bound (S := U) (A := ({5} : Finset ℕ)) (f := f) (g := g) (c := 10 / 9)
-            (by norm_num) (fun _ _ => factor_nonneg _) (fun _ _ => by norm_num [g])
+            (fun _ _ => factor_nonneg _) (fun _ _ => by norm_num [g])
             (fun p hp => by
               have hpT := Finset.mem_of_mem_erase hp
               have hpS := Finset.mem_of_mem_erase hpT
@@ -609,9 +509,7 @@ theorem sw_ne_four {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) : padicValNat 2 
                       by_contra! hne
                       have : p = 4 ∨ p = 6 ∨ p = 8 := by omega
                       rcases this with rfl | rfl | rfl <;> exact absurd hpp (by decide)
-                    rcases hcases with rfl | rfl
-                    · have := pow_ge_sq_of_mod4 hpp he1 (by decide) hm1; omega
-                    · have := pow_ge_sq_of_mod4 hpp he1 (by decide) hm1; omega
+                    rcases hcases with rfl | rfl <;> (have := pow_ge_sq_of_mod4 hpp he1 hm1; omega)
                   · omega
                 dsimp only [f]; exact (factor_le (by decide : 0 < 9) h9).trans_eq (by norm_num))
           rw [hUc] at hub
@@ -726,7 +624,7 @@ theorem sw_ne_five {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) : padicValNat 2 
           omega
         let g : ℕ → ℚ := fun _ => 6 / 5
         have hub := weight_prod_bound (S := R) (A := ({5} : Finset ℕ)) (f := f) (g := g) (c := 14 / 13)
-          (by norm_num) (fun _ _ => factor_nonneg _) (fun _ _ => by norm_num [g])
+          (fun _ _ => factor_nonneg _) (fun _ _ => by norm_num [g])
           (fun p hp => by
             have hp11 := (Finset.mem_erase.mp hp).1
             have hp3 := (Finset.mem_erase.mp (Finset.mem_of_mem_erase hp)).1
@@ -749,7 +647,7 @@ theorem sw_ne_five {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) : padicValNat 2 
                     have : p = 4 ∨ p = 6 ∨ p = 8 ∨ p = 9 ∨ p = 10 ∨ p = 12 := by omega
                     rcases this with rfl | rfl | rfl | rfl | rfl | rfl <;> exact absurd hpp (by decide)
                   subst hp7
-                  have := pow_ge_sq_of_mod4 hpp he1 (by decide) hm1; omega
+                  have := pow_ge_sq_of_mod4 hpp he1 hm1; omega
                 · omega
               dsimp only [f]; exact (factor_le (by decide : 0 < 13) h13).trans_eq (by norm_num))
         rw [hRc2] at hub
@@ -781,7 +679,7 @@ theorem sw_ne_five {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) : padicValNat 2 
           omega
         let g : ℕ → ℚ := fun p => ((p : ℚ) + 1) / p
         have hub := weight_prod_bound (S := R) (A := ({5, 13} : Finset ℕ)) (f := f) (g := g) (c := 18 / 17)
-          (by norm_num) (fun _ _ => factor_nonneg _)
+          (fun _ _ => factor_nonneg _)
           (fun p hp => by simp only [mem_insert, mem_singleton] at hp; rcases hp with rfl | rfl <;> norm_num [g])
           (fun p hp => by
             have hp11 := (Finset.mem_erase.mp hp).1
@@ -806,7 +704,7 @@ theorem sw_ne_five {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) : padicValNat 2 
                     have : p = 4 ∨ p = 6 ∨ p = 8 ∨ p = 9 ∨ p = 10 ∨ p = 12 ∨ p = 14 ∨ p = 15 ∨ p = 16 := by omega
                     rcases this with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> exact absurd hpp (by decide)
                   subst hp7
-                  have := pow_ge_sq_of_mod4 hpp he1 (by decide) hm1; omega
+                  have := pow_ge_sq_of_mod4 hpp he1 hm1; omega
                 · omega
               dsimp only [f]; exact (factor_le (by decide : 0 < 17) h17).trans_eq (by norm_num))
         rw [hRc3] at hub
@@ -816,7 +714,7 @@ theorem sw_ne_five {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) : padicValNat 2 
       · have hRc2 : R.card ≤ 2 := by omega
         let g : ℕ → ℚ := fun _ => 6 / 5
         have hub := weight_prod_bound (S := R) (A := ({5} : Finset ℕ)) (f := f) (g := g) (c := 8 / 7)
-          (by norm_num) (fun _ _ => factor_nonneg _) (fun _ _ => by norm_num [g])
+          (fun _ _ => factor_nonneg _) (fun _ _ => by norm_num [g])
           (fun p hp => by
             have hp3 := (Finset.mem_erase.mp (Finset.mem_of_mem_erase hp)).1
             have hpS := Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hp)
@@ -891,7 +789,7 @@ theorem sw_ne_five {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) : padicValNat 2 
       linarith
     · let g : ℕ → ℚ := fun _ => 6 / 5
       have hub := weight_prod_bound (S := R) (A := ({5} : Finset ℕ)) (f := f) (g := g) (c := 14 / 13)
-        (by norm_num) (fun _ _ => factor_nonneg _) (fun _ _ => by norm_num [g])
+        (fun _ _ => factor_nonneg _) (fun _ _ => by norm_num [g])
         (fun p hp => by
           have hp11 := (Finset.mem_erase.mp hp).1
           have hp3 := (Finset.mem_erase.mp (Finset.mem_of_mem_erase hp)).1
@@ -929,7 +827,6 @@ theorem sw_ne_five {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) : padicValNat 2 
       linarith
 
 end OMA.SWMaster
-
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R2_H1_R3.H2 := by
   intro n hn
