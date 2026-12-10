@@ -31,12 +31,8 @@ lemma exists_between {ι : Type*} [Fintype ι] (P Q : ι → Prop) (lo hi : ι �
   obtain ⟨s0, hs0⟩ := hP
   have hne : (Finset.univ.filter P).Nonempty := ⟨s0, by simp [hs0]⟩
   refine ⟨(Finset.univ.filter P).sup' hne lo, ?_, ?_⟩
-  · intro s hs
-    exact Finset.le_sup' lo (by simp [hs])
-  · intro s' hs'
-    apply Finset.sup'_le
-    intro s hs
-    exact h s s' (by simpa using hs) hs'
+  · aesop
+  · simp_all
 
 /-- `S` treats the not yet released players (those outside `A`) of each union as one lump:
 it contains all of them or none. -/
@@ -62,21 +58,11 @@ lemma lift_step {N M : Type*} [Fintype N] [DecidableEq N] [Fintype M] [Decidable
         subst hk
         rfl
       rw [Finset.sum_congr rfl h1, Finset.sum_const, nsmul_eq_mul]
-      have hpos : ((univ.filter fun j => b j = k).card : ℝ) ≠ 0 := by
-        obtain ⟨i, hi⟩ := hb k
-        have hne : (univ.filter fun j => b j = k).Nonempty := ⟨i, by simp [hi]⟩
-        exact_mod_cast hne.card_pos.ne'
+      have hpos : ((univ.filter fun j => b j = k).card : ℝ) ≠ 0 := by aesop
       field_simp
     refine ⟨fun i => y (b i) / ((univ.filter fun j => b j = b i).card : ℝ), hsum, ?_⟩
     intro S hS
-    have hSeq : S = univ.filter (fun i => b i ∈ S.image b) := by
-      ext j
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
-      constructor
-      · intro hj
-        exact ⟨j, hj, rfl⟩
-      · rintro ⟨j', hj', hbj⟩
-        exact hS j' j hbj (by simp) (by simp) hj'
+    have hSeq : S = univ.filter (fun i => b i ∈ S.image b) := by aesop
     have h2 := hy.2 (S.image b)
     have h3 := sum_blocks b (fun i => y (b i) / ((univ.filter fun j => b j = b i).card : ℝ))
       (S.image b)
@@ -101,17 +87,10 @@ lemma lift_step {N M : Type*} [Fintype N] [DecidableEq N] [Fintype M] [Decidable
           have hU : Adm b A (S ∪ S') := by
             intro j j' hbj hjA hj'A hjm
             by_cases e' : j' = i
-            · subst e'
-              exact Finset.mem_union_left _ hiS
+            · grind
             · by_cases e : j = i
-              · subst e
-                exact Finset.mem_union_right _
-                  (hS' j0 j' (hbj0.trans hbj) hj0' (hstep j' hj'A e') hjS')
-              · rcases Finset.mem_union.mp hjm with h | h
-                · exact Finset.mem_union_left _
-                    (hS j j' hbj (hstep j hjA e) (hstep j' hj'A e') h)
-                · exact Finset.mem_union_right _
-                    (hS' j j' hbj (hstep j hjA e) (hstep j' hj'A e') h)
+              · aesop
+              · aesop
           have hI : Adm b A (S ∩ S') := by
             intro j j' hbj hjA hj'A hjm
             obtain ⟨hjS1, hjS2⟩ := Finset.mem_inter.mp hjm
@@ -153,9 +132,8 @@ lemma lift_step {N M : Type*} [Fintype N] [DecidableEq N] [Fintype M] [Decidable
             · subst e'
               exact hiS
             · by_cases e : j = i
-              · subst e
-                exact hS j0 j' (hbj0.trans hbj) hj0' (hstep j' hj'A e') hjS
-              · exact hS j j' hbj (hstep j hjA e) (hstep j' hj'A e') hjm
+              · aesop
+              · aesop
           have := hx2 S hadm
           simp only [hiS, hjS, if_true]
           linarith

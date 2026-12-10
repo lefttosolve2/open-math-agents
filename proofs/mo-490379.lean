@@ -7,8 +7,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_490379.main) := by
   let f : Polynomial ℤ := Polynomial.X + Polynomial.C 1
   let g : Polynomial ℤ := Polynomial.C 2 * Polynomial.X
   have hf : 0 < f.natDegree := by rw [show f.natDegree = 1 from Polynomial.natDegree_X_add_C (1:ℤ)]; decide
-  have hg : 0 < g.natDegree := by
-    simp [g, Polynomial.natDegree_mul, show (2:ℤ) ≠ 0 by decide]
+  have hg : 0 < g.natDegree := by grind
   obtain ⟨R, hR, hn, hc⟩ := h f g hf hg
   letI := hR
   letI : Nontrivial R := hn

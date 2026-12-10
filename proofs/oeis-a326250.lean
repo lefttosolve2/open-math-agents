@@ -105,7 +105,7 @@ lemma F0 (p : ℕ) : F 0 p = {∅} := by
     have := mb.1 (h e he)
     omega
   · rintro rfl
-    exact ⟨fun e he => absurd he (notMem_empty e), fun e he => absurd he (notMem_empty e)⟩
+    tauto
 
 lemma Fs (n p : ℕ) : F (n + 1) p = F n p ∪
     (range (min p n)).biUnion (fun k => (F n k).image (insert (k + 1, n + 1))) := by
@@ -178,10 +178,7 @@ lemma cFs (n p : ℕ) :
     #(F (n + 1) p) = #(F n p) + ∑ k ∈ range (min p n), #(F n k) := by
   have key : ∀ k, ∀ G ∈ F n k, ∀ f ∈ G, f.2 ≤ n := fun k G hG f hf =>
     (mb.1 ((mF.1 hG).1 f hf)).2.2.1
-  have k2 : ∀ k, ∀ G ∈ F n k, (k + 1, n + 1) ∉ G := fun k G hG hc => by
-    have := key k G hG _ hc
-    dsimp only at this
-    omega
+  have k2 : ∀ k, ∀ G ∈ F n k, (k + 1, n + 1) ∉ G := fun k G hG hc => by grind
   have d1 : Disjoint (F n p)
       ((range (min p n)).biUnion (fun k => (F n k).image (insert (k + 1, n + 1)))) := by
     rw [disjoint_left]
@@ -199,9 +196,8 @@ lemma cFs (n p : ℕ) :
     have hm : (k + 1, n + 1) ∈ insert (k' + 1, n + 1) G2 := by
       rw [h]; exact mem_insert_self _ _
     rcases mem_insert.1 hm with heq | hin
-    · simp only [Prod.mk.injEq] at heq
-      omega
-    · exact absurd (key k' G2 h2 _ hin) (by dsimp only; omega)
+    · grind
+    · grind
   rw [Fs, card_union_of_disjoint d1, card_biUnion d2]
   congr 1
   apply sum_congr rfl
@@ -251,11 +247,8 @@ lemma cb (n : ℕ) : #(box n n) = n * (n - 1) / 2 := by
       ext ⟨i, j⟩
       simp only [mem_union, mb, mem_image, mem_Icc, Prod.mk.injEq]
       constructor
-      · intro h
-        by_cases hj : j = n + 1
-        · right; exact ⟨i, by omega, rfl, hj.symm⟩
-        · left; omega
-      · rintro (h | ⟨i', h, rfl, rfl⟩) <;> omega
+      · grind
+      · grind
     have hd : Disjoint (box n n) ((Icc 1 n).image (fun i => (i, n + 1))) := by
       rw [disjoint_left]
       intro e he he2
@@ -265,9 +258,7 @@ lemma cb (n : ℕ) : #(box n n) = n * (n - 1) / 2 := by
       omega
     rw [h, card_union_of_disjoint hd, ih, card_image_of_injOn, Nat.card_Icc, Nat.triangle_succ]
     · omega
-    · intro i _ i' _ hii
-      simp only [Prod.mk.injEq] at hii
-      exact hii.1
+    · simp
 
 lemma ni {n : ℕ} {G : Finset (ℕ × ℕ)} (hG : G ⊆ edges n) : NN G ↔ ¬ WeaklyNesting G := by
   have hb : ∀ e ∈ G, e.1 < e.2 := fun e he => (mb.1 (hG he)).2.2.2
@@ -277,7 +268,7 @@ lemma ni {n : ℕ} {G : Finset (ℕ × ℕ)} (hG : G ⊆ edges n) : NN G ↔ ¬ 
     · exact hne (hN f hf e he h.1 h.2.2).symm
   · intro hW e he f hf h1 h2
     by_contra hne
-    exact hW ⟨e, he, f, hf, hne, Or.inl ⟨h1, hb f hf, h2⟩⟩
+    grind
 
 end OMA.P_oeis_a326250
 

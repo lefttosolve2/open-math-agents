@@ -47,7 +47,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_257853.main := by
     change count _ _ = count _ _
     rw [H,H]
     have hc : IsConj t (g*t*g⁻¹) := isConj_iff.mpr ⟨g,rfl⟩
-    rw [Equiv.Perm.isConj_iff_cycleType_eq.mp hc]
+    simp
   intro p
   have hw (q) : Stable (weak n q).prod := by
     induction q using Nat.strong_induction_on with
@@ -64,8 +64,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_257853.main := by
             have eqc (t : G n) : Nat.card {z // v (strict n k) (weak n 0) z = t} = count (strict n k) t := by
               apply Nat.card_congr
               refine ⟨fun z => ⟨z.val.val.1,?_⟩,fun x => ⟨⟨(x.val,PUnit.unit),hb _⟩,?_⟩,?_,?_⟩
-              · simpa [v,weak,nilFam] using z.property
-              · simpa [v,weak,nilFam] using x.property
+              · aesop
+              · aesop
               · rintro ⟨⟨⟨x,⟨⟩⟩,h⟩,hh⟩; rfl
               · intro; rfl
             intro g t; rw [eqc,eqc]; exact hs k g t
@@ -78,8 +78,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_257853.main := by
         have eqc (t : G n) : Nat.card {w // (weak n (q+1)).prod w = t} = Nat.card {z // v (strict n 1) (weak n q) z = t} := by
           apply Nat.card_congr
           refine ⟨fun ⟨⟨(a,y),h⟩,ht⟩ => ⟨⟨(⟨(PUnit.unit,a),a.val.2.isLt⟩,y),h⟩,?_⟩,fun ⟨⟨(⟨(u,a),h⟩,y),hy⟩,ht⟩ => ⟨⟨(a,y),hy⟩,?_⟩,?_,?_⟩
-          · simpa [v,strict,weak,nilFam] using ht
-          · simpa [v,strict,weak,nilFam] using ht
+          · tauto
+          · tauto
           · intro; rfl
           · intro; rfl
         intro g t; rw [eqc,eqc]; exact aux q 1 le_rfl g t
@@ -115,8 +115,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_257853.main := by
       have aux (t) (h : f v = t) : m t v h = m (f v) v rfl := by subst t; rfl
       have hv := aux (f u) huv.symm
       rw [← hv]
-      exact (R _).strictMono (show (⟨u,rfl⟩ : {x // f x = f u}) < ⟨v,huv.symm⟩ from hlt)
+      aesop
     let out (t : G n) (i : Fin (C t)) := ((R t).symm i).val
     change (out (g*f u*g⁻¹) ((j u).cast (hc g (f u))) < out (g*f v*g⁻¹) ((j v).cast (hc g (f v))) : Prop)
-    have aux (s t : G n) (h : s = t) (i : Fin (C s)) (j' : Fin (C t)) (hij : i.val < j'.val) : out s i < out t j' := by subst t; exact (R s).symm.strictMono hij
-    exact aux _ _ (congrArg (fun t => g*t*g⁻¹) huv) _ _ hh
+    have aux (s t : G n) (h : s = t) (i : Fin (C s)) (j' : Fin (C t)) (hij : i.val < j'.val) : out s i < out t j' := by aesop
+    grind

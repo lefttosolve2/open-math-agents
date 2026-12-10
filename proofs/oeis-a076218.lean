@@ -15,11 +15,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a076218.main := by
   have tri : ∀ n b c : ℕ, 0 < n → n ^ 2 + b ^ 2 = c ^ 2 →
       ∃ d : ℕ, c = b + 1 + d ∧ n ^ 2 = 2 * b * (1 + d) + (1 + d) ^ 2 := by
     intro n b c hn h
-    have hbc : b < c := by
-      by_contra hcon
-      have h1 : c ^ 2 ≤ b ^ 2 := Nat.pow_le_pow_left (by omega) 2
-      have h2 : 0 < n ^ 2 := pow_pos hn 2
-      omega
+    have hbc : b < c := by nlinarith
     obtain ⟨d, rfl⟩ : ∃ d, c = b + 1 + d := ⟨c - b - 1, by omega⟩
     refine ⟨d, rfl, ?_⟩
     have e : (b + 1 + d) ^ 2 = b ^ 2 + (2 * b * (1 + d) + (1 + d) ^ 2) := by ring
@@ -49,13 +45,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a076218.main := by
       obtain ⟨d, rfl, h2⟩ := tri (2 * u) b c (by omega) h
       have e1 : (2 * u) ^ 2 = 4 * u ^ 2 := by ring
       rcases Nat.even_or_odd' d with ⟨e, rfl | rfl⟩
-      · exfalso
-        have e2 : 2 * b * (1 + 2 * e) + (1 + 2 * e) ^ 2 =
-            2 * b + 4 * (b * e) + 1 + 4 * e + 4 * e ^ 2 := by ring
-        omega
-      · have e2 : 2 * b * (1 + (2 * e + 1)) + (1 + (2 * e + 1)) ^ 2 =
-            4 * b + 4 * (b * e) + 4 + 8 * e + 4 * e ^ 2 := by ring
-        omega
+      · grind
+      · grind
   have sqinj : ∀ u v : ℕ, u ^ 2 = v ^ 2 → u = v := fun u v h => Nat.pow_left_injective (by norm_num) h
   have oinj : ∀ u v : ℕ, 2 * u ^ 2 + 2 * u + 1 = 2 * v ^ 2 + 2 * v + 1 → u = v := by
     intro u v h
@@ -78,10 +69,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a076218.main := by
     rcases Nat.even_or_odd' t1 with ⟨u1, rfl | rfl⟩
     · rw [hE u1 (by omega)] at m1b
       rcases Nat.even_or_odd' t2 with ⟨u2, rfl | rfl⟩
-      · exfalso
-        rw [hE u2 (by omega)] at m2b
-        have h4 := sqinj u1 u2 (by omega)
-        omega
+      · grind
       · rw [hO u2 (by omega)] at m2b
         exact key u1 u2 m1b.symm m2b.symm
     · rw [hO u1 (by omega)] at m1b

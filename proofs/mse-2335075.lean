@@ -21,7 +21,7 @@ lemma mem_iff_quantile_le {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (y : ℝ) :
     by_contra h
     push Not at h
     have := hx0 a h.le
-    exact absurd ha (not_le.mpr this)
+    grind
   constructor
   · intro hy
     exact csInf_le hbdd hy
@@ -62,17 +62,11 @@ lemma cdf_neg_lt_half {x : ℝ} (hx : x < 0) : Φ x < 1 / 2 := by
         ext z; simp only [mem_union, mem_Iic, mem_Ioo, mem_Ici, mem_univ, iff_true]
         by_cases h1 : z ≤ x
         · exact Or.inl (Or.inl h1)
-        · by_cases h2 : -x ≤ z
-          · exact Or.inr h2
-          · exact Or.inl (Or.inr ⟨by linarith, by linarith⟩)
+        · grind
       rw [this]; simp
-    · rw [Set.disjoint_left]; intro z hz hz'
-      simp only [mem_union, mem_Iic, mem_Ioo, mem_Ici] at hz hz'
-      rcases hz with h | ⟨h1, h2⟩ <;> linarith
+    · grind
     · exact measurableSet_Ici
-    · rw [Set.disjoint_left]; intro z hz hz'
-      simp only [mem_Iic, mem_Ioo] at hz hz'
-      linarith [hz'.1]
+    · grind
     · exact measurableSet_Ioo
   rw [cdf_eq_real]
   linarith
@@ -123,10 +117,7 @@ lemma tail (m : ℝ) {σ : ℝ} (hσ : 0 < σ) (b : ℝ) :
     · ext; simp [sq_nonneg]
   rw [h1, map_measureReal_apply (by fun_prop) measurableSet_Ici,
     map_measureReal_apply (by fun_prop) (measurableSet_Ici.preimage (by fun_prop))]
-  have : (σ * ·) ⁻¹' ((· + m) ⁻¹' Ici b) = Ici ((b - m) / σ) := by
-    ext z
-    simp only [mem_preimage, mem_Ici, div_le_iff₀ hσ]
-    constructor <;> intro <;> linarith
+  have : (σ * ·) ⁻¹' ((· + m) ⁻¹' Ici b) = Ici ((b - m) / σ) := by simp_all
   rw [this]
   have := nullSingletonClass_gaussianReal (μ := 0) (v := 1) one_ne_zero
   rw [← compl_Iio, probReal_compl_eq_one_sub measurableSet_Iio, cdf_eq_real,
@@ -155,15 +146,12 @@ theorem OMA.solution : type_of% @OMA.S_mse_2335075.main := by
     have h1 := mul_le_mul_of_nonneg_left hn hq0
     have h2 := mul_le_mul_of_nonneg_left hx ha
     have h3 := mul_le_mul_of_nonneg_left hy hc
-    have hb : b = a * b + c * b := by rw [← add_mul, hac, one_mul]
+    have hb : b = a * b + c * b := by grind
     nlinarith
   · intro x hv
     set L := toEuclideanCLM (𝕜 := ℝ) (CFC.sqrt S)
     have hsq := norm_sq hS x
-    have hσ : 0 < ‖L x‖ := by
-      rcases (norm_nonneg (L x)).lt_or_eq with h | h
-      · exact h
-      · exfalso; rw [← h] at hsq; simp at hsq; linarith
+    have hσ : 0 < ‖L x‖ := by aesop
     have hP : OMA.S_mse_2335075.gaussianViolationProbability mean S x b =
         1 - Φ ((b - ⟪mean, x⟫) / ‖L x‖) := by
       unfold OMA.S_mse_2335075.gaussianViolationProbability
@@ -177,4 +165,4 @@ theorem OMA.solution : type_of% @OMA.S_mse_2335075.main := by
       ((b - ⟪mean, x⟫) / ‖L x‖)
     simp only [OMA.S_mse_2335075.standardNormalCdf]
     rw [← le_div_iff₀ hσ, ← key]
-    constructor <;> intro h <;> linarith
+    grind

@@ -10,10 +10,10 @@ private lemma geq {m x y : ℤ} (hx : |x| < m) (hy : |y| < m) :
     g m x = g m y ↔ x = y ∨ x = -y ∨ x - y = m ∨ y - x = m ∨ x + y = m ∨ x + y = -m := by
   unfold g; rw [abs_eq_abs]
   rcases le_total 0 x with h1 | h1 <;> [rcases le_total 0 y with h2 | h2; rcases le_total 0 y with h2 | h2]
-  · rw [abs_of_nonneg h1] at hx ⊢; rw [abs_of_nonneg h2] at hy ⊢; omega
-  · rw [abs_of_nonneg h1] at hx ⊢; rw [abs_of_nonpos h2] at hy ⊢; omega
-  · rw [abs_of_nonpos h1] at hx ⊢; rw [abs_of_nonneg h2] at hy ⊢; omega
-  · rw [abs_of_nonpos h1] at hx ⊢; rw [abs_of_nonpos h2] at hy ⊢; omega
+  · grind
+  · grind
+  · grind
+  · grind
 
 private lemma hc4 (w x y z : ℤ) (hw : w ≠ y) (hx : x ≠ z) :
     (({w, x, y, z} : Finset ℤ).card : ℤ) = 4 - ((if w = x then 1 else 0) +
@@ -65,7 +65,7 @@ private lemma key (n : ℕ) (c : Fin 4 → ℤ) (hc : ∀ i, 1 ≤ c i ∧ c i �
   rw [if_neg (show ¬(u1 = 0 ∧ v2 = 0) by omega)] at e2
   rw [if_neg (show ¬(u2 = 0 ∧ v1 = 0) by omega)] at e3
   have hd : (if c 0 = c 1 then (1 : ℤ) else 0) * (if c 2 = c 3 then 1 else 0) =
-      if u2 = 0 ∧ v2 = 0 then 1 else 0 := by dsimp [u2, v2]; split_ifs <;> first | rfl | omega
+      if u2 = 0 ∧ v2 = 0 then 1 else 0 := by grind
   have tn (x : ℤ) : T m (-x) = T m x := by simp [T]
   have hm_exp : M m c = 2 * (T m (u1 - v1) + T m (u1 + v1) + T m (u1 - v2) + T m (u1 + v2) +
       T m (u2 - v1) + T m (u2 + v1) + T m (u2 - v2) + T m (u2 + v2)) := by

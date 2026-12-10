@@ -11,12 +11,8 @@ private theorem partial_potential (a : ℝ) (i : Fin 4) (q : Cover) :
     partialDeriv i (potential a) q =
       ![q 0 / 4, -(q 1 / 4), a / 4, 0] i := by
   fin_cases i <;> simp [partialDeriv, potential, Function.update, Fin.isValue]
-  · have hh := (((((hasDerivAt_id (q 0)).pow 2).sub_const (q 1 ^ 2)).div_const 8).add_const
-        (a * q 2 / 4)).deriv
-    convert hh using 1 <;> simp [id, Pi.pow_apply] <;> ring
-  · have hh := (((((hasDerivAt_id (q 1)).pow 2).const_sub (q 0 ^ 2)).div_const 8).add_const
-        (a * q 2 / 4)).deriv
-    convert hh using 1 <;> simp [id, Pi.pow_apply] <;> ring
+  · grind
+  · grind
 
 private theorem partial_partial (a : ℝ) (i j : Fin 4) (q : Cover) :
     partialDeriv i (partialDeriv j (potential a)) q =
@@ -171,10 +167,7 @@ private theorem integral_finite (p : ℕ) {a L : ℝ} (ha : 0 < a) (hL : 0 ≤ L
     let r := rad a (q 0) (q 1)
     have hp : 0 < r := rad_pos ha _ _
     have hs : r ^ 2 = q 0 ^ 2 + q 1 ^ 2 + a ^ 2 := rad_sq _ _ _
-    have hr : a ≤ r := by
-      by_contra! hh
-      nlinarith [mul_pos (sub_pos.mpr hh) (show 0 < a + r by positivity),
-        sq_nonneg (q 0), sq_nonneg (q 1)]
+    have hr : a ≤ r := by nlinarith
     change 0 ≤ _ / (4 * r ^ 3) ∧ _ / (4 * r ^ 3) ≤ _
     have hInv : 1 / (2 * r) ≤ 1 / (2 * a) :=
       one_div_le_one_div_of_le (by positivity) (by linarith)
@@ -196,7 +189,7 @@ private theorem integral_finite (p : ℕ) {a L : ℝ} (ha : 0 < a) (hL : 0 ≤ L
       exact hB.trans outer
     _ < ⊤ := by
       rw [box_vol (by norm_num) (by norm_num) (by norm_num) hL]
-      exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top
+      tauto
 
 private def strip (b L : ℝ) : Set Cover :=
   Set.pi univ (fun i => Ico (![b, -b, -(1 / 2), -L / 2] i) (![2 * b, b, 1 / 2, L / 2] i))
@@ -249,17 +242,14 @@ private theorem strip_integral {p : ℕ} (hp : 2 ≤ p) {a b L : ℝ}
     let r := rad a (q 0) (q 1)
     have hp : 0 < r := rad_pos ha _ _
     have hs : r ^ 2 = q 0 ^ 2 + q 1 ^ 2 + a ^ 2 := rad_sq _ _ _
-    have hr : r ≤ 3 * b := by
-      by_contra! hh
-      nlinarith [mul_pos (sub_pos.mpr hh) (show 0 < r + 3 * b by positivity),
-        sq_bound (show -b ≤ a by linarith) hab, sq_nonneg b]
+    have hr : r ≤ 3 * b := by nlinarith
     change 1 / (12 * b) ≤ _ / (4 * r ^ 3)
     calc
       _ ≤ 1 / (4 * r) := one_div_le_one_div_of_le (by positivity) (by linarith)
       _ ≤ _ := by
         apply (div_le_div_iff₀ (by positivity) (by positivity)).2
         have hm := mul_nonneg (show 0 ≤ 4 * r by positivity) (sq_nonneg a)
-        nlinarith [congrArg (fun t : ℝ => 4 * r * t) hs]
+        nlinarith
   have hbase : 1 ≤ 1 / (12 * b) := (le_div_iff₀ (by positivity)).2 (by linarith)
   calc
     _ = ENNReal.ofReal ((1 / (12 * b)) ^ 2) * volume (strip b L) := by
@@ -292,10 +282,7 @@ private theorem scale_anti : Antitone scale := by
 private theorem strips_disjoint (L : ℝ) :
     Pairwise (fun m n => Disjoint (strip (scale m) L) (strip (scale n) L)) := by
   intro i j hij
-  suffices h : ∀ m n, m < n → Disjoint (strip (scale m) L) (strip (scale n) L) by
-    rcases lt_or_gt_of_ne hij with h' | h'
-    · exact h i j h'
-    · exact (h j i h').symm
+  suffices h : ∀ m n, m < n → Disjoint (strip (scale m) L) (strip (scale n) L) by grind
   intro m n hmn
   rw [Set.disjoint_left]
   intro q hq hq'
@@ -325,8 +312,7 @@ private theorem counterexample : type_of% @OMA.S_mo_462340.main := by
     have hb := hq.2
     constructor
     · positivity
-    · nlinarith [sq_nonneg (q 2), sq_nonneg (q 3),
-        mul_nonneg ha.le (show 0 ≤ 1 / 8 - a by linarith)]
+    · nlinarith
   refine ⟨L, a, hL, ha, harmonic a, hspeed, ?_, ?_, ?_, integral_finite p ha hL.le⟩
   · refine lt_of_le_of_lt (integral_upper hL.le _ fun q hq => ?_) hsmall
     rw [ENNReal.ofReal_le_one, abs_of_nonpos (by linarith [(hspeed q hq).2])]
@@ -342,9 +328,7 @@ private theorem counterexample : type_of% @OMA.S_mo_462340.main := by
     (1 : ℝ≥0∞) ≤ ENNReal.ofReal ((N : ℝ) * (L / 72)) := by
       rw [← ENNReal.ofReal_one]
       exact ENNReal.ofReal_le_ofReal (by linarith [(div_le_iff₀ hL).1 hN])
-    _ = ∑ i ∈ Finset.range N, ENNReal.ofReal (L / 72) := by
-      rw [ENNReal.ofReal_mul (by positivity)]
-      simp [nsmul_eq_mul]
+    _ = ∑ i ∈ Finset.range N, ENNReal.ofReal (L / 72) := by simp
     _ ≤ ∑ i ∈ Finset.range N, ∫⁻ q in strip (scale i) L, f q := by
       exact Finset.sum_le_sum fun i hi =>
         strip_integral hp ha (scale_anti (Finset.mem_range.mp hi).le) (hscale i)

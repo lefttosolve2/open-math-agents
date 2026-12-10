@@ -10,10 +10,10 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2209_12103.main := by
   refine ⟨fun s hs => ?_, fun u v huv => ?_, fun u => ?_⟩
   · rw [SimpleGraph.is3Clique_iff] at hs
     obtain ⟨a, b, c, ⟨x, hx, hab⟩, ⟨y, hy, hac⟩, ⟨z, hz, hbc⟩, -⟩ := hs
-    have e : (y, y ^ 3) = (x, x ^ 3) + (z, z ^ 3) := by rw [← hac, ← hab, ← hbc]; abel
+    have e : (y, y ^ 3) = (x, x ^ 3) + (z, z ^ 3) := by grind
     simp only [Prod.ext_iff, Prod.fst_add, Prod.snd_add] at e
     obtain ⟨rfl, e2⟩ := e
-    exact mul_ne_zero (mul_ne_zero (mul_ne_zero three hx) hz) hy (by linear_combination e2)
+    grind
   · obtain ⟨d, hd⟩ : ∃ d, d = v.1 - u.1 := ⟨_, rfl⟩
     obtain ⟨e, he⟩ : ∃ e, e = v.2 - u.2 := ⟨_, rfl⟩
     let P : (ZMod p)[X] := C (3 * d) * X ^ 2 + C (-(3 * d ^ 2)) * X + C (d ^ 3 - e)
@@ -31,8 +31,8 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2209_12103.main := by
             simp only [Prod.ext_iff, Prod.fst_sub, Prod.snd_sub] at hx hy
             rw [Finset.mem_coe, Multiset.mem_toFinset, mem_roots hP, IsRoot]
             simp only [P, eval_add, eval_mul, eval_C, eval_pow, eval_X]
-            obtain rfl : d = x - y := by linear_combination hd + hx.1 - hy.1
-            obtain rfl : e = x ^ 3 - y ^ 3 := by linear_combination he + hx.2 - hy.2
+            obtain rfl : d = x - y := by grind
+            obtain rfl : e = x ^ 3 - y ^ 3 := by grind
             ring) (Set.toFinite _)
       _ ≤ P.roots.toFinset.card := (Set.ncard_image_le (Set.toFinite _)).trans_eq
           (Set.ncard_coe_finset _)

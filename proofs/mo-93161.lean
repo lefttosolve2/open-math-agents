@@ -11,7 +11,7 @@ abbrev Mt (n : ℕ) := Matrix (Fin n) (Fin n) ℝ
 
 lemma symm_of_psd {A : Mt n} (hA : A.PosSemidef) : Aᵀ = A := by
   have := hA.1
-  rwa [IsHermitian, conjTranspose_eq_transpose_of_trivial] at this
+  tauto
 
 lemma sqrt_psd {A : Mt n} : (CFC.sqrt A).PosSemidef := (CFC.sqrt_nonneg A).posSemidef
 
@@ -45,8 +45,8 @@ lemma pd_of_sq {X M : Mt n} (hX : X.PosSemidef) (hXX : X * X = M) (hM : M.PosDef
 /-- the Sylvester operator -/
 def syl (X : Mt n) : Mt n →ₗ[ℝ] Mt n where
   toFun Y := X * Y + Y * X
-  map_add' Y Z := by simp only [Matrix.mul_add, Matrix.add_mul]; abel
-  map_smul' c Y := by simp only [Matrix.mul_smul, Matrix.smul_mul, smul_add, RingHom.id_apply]
+  map_add' Y Z := by grind
+  map_smul' c Y := by simp
 
 lemma col_zero {X Y : Mt n} (hX : X.PosDef) (h : Yᵀ * X * Y = 0) : Y = 0 := by
   ext i j
@@ -72,10 +72,10 @@ lemma syl_inj {X : Mt n} (hX : X.PosDef) : Function.Injective (syl X) := by
   have hQt := symm_of_psd hQ
   have h1 : (Yᵀ * X * Y).PosSemidef := by
     have := hX.posSemidef.conjTranspose_mul_mul_same Y
-    rwa [conjTranspose_eq_transpose_of_trivial] at this
+    tauto
   have h2 : ((Y * Q)ᵀ * (Y * Q)).PosSemidef := by
     have := posSemidef_conjTranspose_mul_self (Y * Q)
-    rwa [conjTranspose_eq_transpose_of_trivial] at this
+    tauto
   have htr : (Yᵀ * X * Y).trace + ((Y * Q)ᵀ * (Y * Q)).trace = 0 := by
     have e1 : ((Y * Q)ᵀ * (Y * Q)).trace = (Yᵀ * (Y * X)).trace := by
       rw [transpose_mul, hQt, ← hQQ]
@@ -102,8 +102,7 @@ lemma syl_solve {X S : Mt n} (hX : X.PosDef) (hS : S.PosSemidef) :
     have := congrArg transpose hY
     rw [transpose_add, transpose_mul, transpose_mul, hXt, hSt] at this
     rw [← this]; abel
-  have hYh : Y.IsHermitian := by
-    rw [IsHermitian, conjTranspose_eq_transpose_of_trivial]; exact hYs
+  have hYh : Y.IsHermitian := by tauto
   refine ⟨Y, ?_, hY⟩
   rw [hYh.posSemidef_iff_eigenvalues_nonneg]
   intro j
@@ -137,33 +136,32 @@ lemma key_identity (Ω U R Ri G K P S : Mt n) (hRR : R * R = U) (hRRi : R * Ri =
     (hRt : Rᵀ = R) (hRit : Riᵀ = Ri) (hGt : Gᵀ = G)
     (hGUG : G * (Ri * Ri) * G = Ω) (hS : K * P + P * Kᵀ = S) :
     cost Ω U K P = (G * S).trace + ((R * K - Ri * G) * P * (R * K - Ri * G)ᵀ).trace := by
-  have hN : (R * K - Ri * G)ᵀ = Kᵀ * R - G * Ri := by
-    rw [transpose_sub, transpose_mul, transpose_mul, hRt, hGt, hRit]
+  have hN : (R * K - Ri * G)ᵀ = Kᵀ * R - G * Ri := by simp_all
   rw [hN, ← hS]
   unfold cost
   have t1 : (R * K * P * (Kᵀ * R)).trace = (Kᵀ * U * K * P).trace := by
-    have : R * K * P * (Kᵀ * R) = R * (K * P * Kᵀ * R) := by simp only [Matrix.mul_assoc]
+    have : R * K * P * (Kᵀ * R) = R * (K * P * Kᵀ * R) := by grind
     rw [this, trace_mul_comm, ← hRR]
-    have e1 : K * P * Kᵀ * R * R = (K * P) * (Kᵀ * (R * R)) := by simp only [Matrix.mul_assoc]
-    have e2 : Kᵀ * (R * R) * K * P = Kᵀ * (R * R) * (K * P) := by simp only [Matrix.mul_assoc]
+    have e1 : K * P * Kᵀ * R * R = (K * P) * (Kᵀ * (R * R)) := by grind
+    have e2 : Kᵀ * (R * R) * K * P = Kᵀ * (R * R) * (K * P) := by grind
     rw [e1, trace_mul_comm, e2]
   have t2 : (R * K * P * (G * Ri)).trace = (G * (K * P)).trace := by
-    have : R * K * P * (G * Ri) = R * (K * P * G * Ri) := by simp only [Matrix.mul_assoc]
+    have : R * K * P * (G * Ri) = R * (K * P * G * Ri) := by grind
     rw [this, trace_mul_comm]
-    have e1 : K * P * G * Ri * R = (K * P) * G * (Ri * R) := by simp only [Matrix.mul_assoc]
+    have e1 : K * P * G * Ri * R = (K * P) * G * (Ri * R) := by grind
     have hRiR : Ri * R = 1 := by
       have := congrArg transpose hRRi
       rwa [transpose_mul, hRt, hRit, transpose_one] at this
     rw [e1, hRiR, Matrix.mul_one, trace_mul_comm]
   have t3 : (Ri * G * P * (Kᵀ * R)).trace = (G * (P * Kᵀ)).trace := by
-    have : Ri * G * P * (Kᵀ * R) = Ri * (G * P * Kᵀ * R) := by simp only [Matrix.mul_assoc]
+    have : Ri * G * P * (Kᵀ * R) = Ri * (G * P * Kᵀ * R) := by grind
     rw [this, trace_mul_comm]
-    have e1 : G * P * Kᵀ * R * Ri = G * (P * Kᵀ) * (R * Ri) := by simp only [Matrix.mul_assoc]
-    rw [e1, hRRi, Matrix.mul_one]
+    have e1 : G * P * Kᵀ * R * Ri = G * (P * Kᵀ) * (R * Ri) := by grind
+    grind
   have t4 : (Ri * G * P * (G * Ri)).trace = (Ω * P).trace := by
-    have : Ri * G * P * (G * Ri) = Ri * (G * P * G * Ri) := by simp only [Matrix.mul_assoc]
+    have : Ri * G * P * (G * Ri) = Ri * (G * P * G * Ri) := by grind
     rw [this, trace_mul_comm, ← hGUG]
-    have e1 : G * P * G * Ri * Ri = G * P * (G * (Ri * Ri)) := by simp only [Matrix.mul_assoc]
+    have e1 : G * P * G * Ri * Ri = G * P * (G * (Ri * Ri)) := by grind
     rw [e1, tr_cyc]
     rw [show P * (G * (Ri * Ri)) * G = P * (G * (Ri * Ri) * G) by simp only [Matrix.mul_assoc],
       trace_mul_comm]
@@ -221,7 +219,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_93161.main := by
   set Mm := Ri * Ω * Ri with hMm
   have hMpd : Mm.PosDef := by
     have := hΩ.conjTranspose_mul_mul_same hRiinj
-    rwa [conjTranspose_eq_transpose_of_trivial, hRit] at this
+    simp_all
   set X := CFC.sqrt Mm with hXdef
   have hXpsd : X.PosSemidef := sqrt_psd
   have hXX : X * X = Mm := sqrt_sq hMpd.posSemidef
@@ -230,26 +228,19 @@ theorem OMA.solution : type_of% @OMA.S_mo_93161.main := by
   set G := R * X * R with hGdef
   have hgeom : geomMean U Ω = G := rfl
   have hGt : Gᵀ = G := by rw [hGdef, transpose_mul, transpose_mul, hRt, hXt, Matrix.mul_assoc]
-  have hGUG : G * (Ri * Ri) * G = Ω := by
-    calc G * (Ri * Ri) * G = R * X * (R * Ri) * (Ri * R) * X * R := by
-          simp only [hGdef, Matrix.mul_assoc]
-      _ = R * (Ri * Ω * Ri) * R := by
-          rw [hRRi, hRiR, ← hMm, ← hXX]; simp only [Matrix.mul_one, Matrix.mul_assoc]
-      _ = (R * Ri) * Ω * (Ri * R) := by simp only [Matrix.mul_assoc]
-      _ = Ω := by rw [hRRi, hRiR, Matrix.one_mul, Matrix.mul_one]
+  have hGUG : G * (Ri * Ri) * G = Ω := by grind
   have hK : Kstar U Ω = Ri * X * R := by
     unfold Kstar; rw [hgeom, hUinv, hGdef]
-    calc Ri * Ri * (R * X * R) = Ri * (Ri * R) * X * R := by simp only [Matrix.mul_assoc]
-      _ = Ri * X * R := by rw [hRiR, Matrix.mul_one]
+    grind
   have hN0 : R * Kstar U Ω - Ri * G = 0 := by
     rw [hK, hGdef]
-    have h1 : R * (Ri * X * R) = (R * Ri) * X * R := by simp only [Matrix.mul_assoc]
-    have h2 : Ri * (R * X * R) = (Ri * R) * X * R := by simp only [Matrix.mul_assoc]
-    rw [h1, h2, hRRi, hRiR, sub_self]
+    have h1 : R * (Ri * X * R) = (R * Ri) * X * R := by grind
+    have h2 : Ri * (R * X * R) = (Ri * R) * X * R := by grind
+    simp_all
   set S := Sg * Sgᵀ with hSdef
   have hSpsd : S.PosSemidef := by
     have := posSemidef_self_mul_conjTranspose Sg
-    rwa [conjTranspose_eq_transpose_of_trivial] at this
+    tauto
   have hcostK : ∀ K P, IsInvariantMoment K Sg P → cost Ω U K P =
       (G * S).trace + ((R * K - Ri * G) * P * (R * K - Ri * G)ᵀ).trace :=
     fun K P hKP => key_identity Ω U R Ri G K P S hRR hRRi hRt hRit hGt hGUG hKP.2
@@ -263,7 +254,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_93161.main := by
     obtain ⟨Y, hYpsd, hY⟩ := syl_solve hXpd hS'
     refine ⟨Ri * Y * Ri, ?_, ?_⟩
     · have := hYpsd.conjTranspose_mul_mul_same Ri
-      rwa [conjTranspose_eq_transpose_of_trivial, hRit] at this
+      simp_all
     · rw [hK]
       have hKt : (Ri * X * R)ᵀ = R * X * Ri := by
         rw [transpose_mul, transpose_mul, hRt, hXt, hRit, Matrix.mul_assoc]
