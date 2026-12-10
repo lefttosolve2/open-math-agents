@@ -9,13 +9,9 @@ variable {A B : Type*} [AddCommGroup A] [AddCommGroup B]
 def comp0 (G : Globular A) : Composition G :=
   fun i p => p.1.1 + p.1.2 - G.boundary true i p.1.1
 
-theorem composes_comp0 (G : Globular A) (i : ℕ) (x y z : A) :
-    Composes G (comp0 G) i x y z ↔ Matching G i x y ∧ z = x + y - G.boundary true i x := by
-  constructor
-  · rintro ⟨h, rfl⟩
-    exact ⟨h, rfl⟩
-  · rintro ⟨h, rfl⟩
-    exact ⟨h, rfl⟩
+theorem cc (G : Globular A) (i : ℕ) (x y z : A) :
+    Composes G (comp0 G) i x y z ↔ Matching G i x y ∧ z = x + y - G.boundary true i x :=
+  ⟨fun ⟨h, e⟩ => ⟨h, e.symm⟩, fun ⟨h, e⟩ => ⟨h, e.symm⟩⟩
 
 theorem idem (G : Globular A) (ε δ : Bool) (i : ℕ) (x : A) :
     G.boundary ε i (G.boundary δ i x) = G.boundary δ i x := G.above ε δ le_rfl x
@@ -33,105 +29,44 @@ theorem composes_unique {G : Globular A} {c : Composition G} {i : ℕ} {x y z z'
   rfl
 
 theorem strict_comp0 (G : Globular A) : Strict G (comp0 G) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro i x
-    rw [composes_comp0]
-    refine ⟨?_, ?_⟩
-    · unfold Matching
-      rw [idem]
-    · rw [idem]
-      abel
-  · intro i x
-    rw [composes_comp0]
-    refine ⟨?_, ?_⟩
-    · unfold Matching
-      rw [idem]
-    · abel
-  · intro i x y z hc
-    rw [composes_comp0] at hc
+  refine ⟨fun i x => ?_, fun i x => ?_, fun i x y z hc => ?_, fun i x y z hc => ?_,
+    fun ε i j x y z hij hc => ?_, fun i x y z u v h1 h2 => ?_,
+    fun i j x y z w a b d hij h1 h2 h3 => ?_, fun i x y z x' y' z' h1 h2 => ?_⟩
+  · simp [cc, Matching, idem]
+  · simp [cc, Matching, idem]
+  · simp only [cc, Matching] at hc
     obtain ⟨h, rfl⟩ := hc
-    unfold Matching at h
-    rw [map_sub, map_add, idem, ← h]
-    abel
-  · intro i x y z hc
-    rw [composes_comp0] at hc
+    simp [idem, ← h]
+  · simp only [cc] at hc
+    obtain ⟨-, rfl⟩ := hc
+    simp [idem]
+  · simp only [cc, Matching] at hc ⊢
     obtain ⟨h, rfl⟩ := hc
-    rw [map_sub, map_add, idem]
-    abel
-  · intro ε i j x y z hij hc
-    rw [composes_comp0] at hc
-    obtain ⟨h, rfl⟩ := hc
-    unfold Matching at h
-    rw [composes_comp0]
-    refine ⟨?_, ?_⟩
-    · unfold Matching
-      rw [bl G hij, bl G hij]
-      exact h
-    · rw [map_sub, map_add, bl G hij, ab G hij.le]
-  · intro i x y z u v h1 h2
-    rw [composes_comp0] at h1 h2
+    simp [bl G hij, ab G hij.le, h]
+  · simp only [cc, Matching] at h1 h2 ⊢
     obtain ⟨m1, rfl⟩ := h1
     obtain ⟨m2, rfl⟩ := h2
-    unfold Matching at m1 m2
     have hxy : G.boundary true i x = G.boundary false i y := by
-      rw [m2, map_sub, map_add, idem, ← m1]
-      abel
-    refine ⟨x + y - G.boundary true i x, ?_, ?_⟩
-    · rw [composes_comp0]
-      exact ⟨hxy, rfl⟩
-    · rw [composes_comp0]
-      refine ⟨?_, ?_⟩
-      · unfold Matching
-        rw [map_sub, map_add, idem, ← m1]
-        abel
-      · rw [map_sub, map_add, idem]
-        abel
-  · intro i j x y z w a b d hij h1 h2 h3
-    rw [composes_comp0] at h1 h2 h3
+      simpa [idem, ← m1] using m2
+    refine ⟨x + y - G.boundary true i x, ⟨hxy, rfl⟩, ?_, ?_⟩ <;> simp [idem, m1] <;> abel
+  · simp only [cc, Matching] at h1 h2 h3 ⊢
     obtain ⟨m1, rfl⟩ := h1
     obtain ⟨m2, rfl⟩ := h2
     obtain ⟨m3, rfl⟩ := h3
-    unfold Matching at m1 m2 m3
     have hxy : G.boundary true i x = G.boundary true i y := by
-      have := congrArg (G.boundary true i) m1
-      rwa [bl G hij, bl G hij] at this
+      simpa [bl G hij] using congrArg (G.boundary true i) m1
     have hzw : G.boundary false i z = G.boundary false i w := by
-      have := congrArg (G.boundary false i) m2
-      rwa [bl G hij, bl G hij] at this
-    have hxz : G.boundary true i x = G.boundary false i z := by
-      have h4 := m3
-      simp only [map_add, map_sub, bl G hij] at h4
-      rw [← hxy, ← hzw] at h4
-      calc G.boundary true i x
-          = G.boundary true i x + G.boundary true i x - G.boundary true i x := by abel
-        _ = G.boundary false i z + G.boundary false i z - G.boundary false i z := h4
-        _ = G.boundary false i z := by abel
-    refine ⟨x + z - G.boundary true i x, y + w - G.boundary true i y, ?_, ?_, ?_⟩
-    · rw [composes_comp0]
-      exact ⟨hxz, rfl⟩
-    · rw [composes_comp0]
-      refine ⟨?_, rfl⟩
-      unfold Matching
-      rw [← hxy, hxz, hzw]
-    · rw [composes_comp0]
-      refine ⟨?_, ?_⟩
-      · unfold Matching
-        simp only [map_add, map_sub, ab G hij.le]
-        rw [m1, m2, hxy]
-      · simp only [map_add, map_sub, bl G hij, ab G hij.le]
-        rw [hxy]
-        abel
-  · intro i x y z x' y' z' h1 h2
-    rw [composes_comp0] at h1 h2
+      simpa [bl G hij] using congrArg (G.boundary false i) m2
+    simp [bl G hij] at m3
+    refine ⟨_, _, ⟨?_, rfl⟩, ⟨m3, rfl⟩, ?_, ?_⟩
+    · rw [hxy, hzw]; exact m3
+    · simp [ab G hij.le, m1, m2, hxy]
+    · simp [bl G hij, ab G hij.le, hxy]
+      abel
+  · simp only [cc, Matching] at h1 h2 ⊢
     obtain ⟨m1, rfl⟩ := h1
     obtain ⟨m2, rfl⟩ := h2
-    unfold Matching at m1 m2
-    rw [composes_comp0]
-    refine ⟨?_, ?_⟩
-    · unfold Matching
-      rw [map_add, map_add, m1, m2]
-    · rw [map_add]
-      abel
+    constructor <;> simp [m1, m2] <;> abel
 
 theorem formula (G : Globular A) (c : Composition G) (hc : Strict G c) :
     ∀ i p, c i p = p.1.1 + p.1.2 - G.boundary true i p.1.1 := by
