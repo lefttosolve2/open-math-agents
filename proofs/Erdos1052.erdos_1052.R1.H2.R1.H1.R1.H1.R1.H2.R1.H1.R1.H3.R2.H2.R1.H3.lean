@@ -1,4 +1,8 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H3_R2_H2_R1
+set_option maxHeartbeats 4000000 in
+section
+set_option maxRecDepth 12000 in
+section
 
 /-! The prime-square case of the normalized nine-prime balance.
 
@@ -20,105 +24,7 @@ and terminal product inequalities build on the work of Dugongue and
 adammcarter. The finite certificates below use exact rational arithmetic.
 -/
 
-
 namespace E11EightMod48
-
-namespace E1052Strip
-
-open scoped BigOperators
-
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-/-- Prime divisors of the kernel and their successors force six fixed primes. -/
-theorem forced_fixed {P : Finset ℕ}
-    (step : ∀ c : ℕ, c.Prime → c ≠ 2 → c ∉ ({3} : Finset ℕ) →
-      ∀ p ∈ P, c ∣ p+1 → c ∈ P)
-    (seed : ∀ c : ℕ, c.Prime → c ≠ 2 → c ∉ ({3} : Finset ℕ) →
-      c ∣ 1+3^11 → c ∈ P) :
-    ({7,17,67,83,331,661} : Finset ℕ) ⊆ P := by
-  have h67 := seed 67 (by norm_num) (by decide) (by decide) (by decide)
-  have h661 := seed 661 (by norm_num) (by decide) (by decide) (by decide)
-  have h331 := step 331 (by norm_num) (by decide) (by decide) 661 h661 (by decide)
-  have h83 := step 83 (by norm_num) (by decide) (by decide) 331 h331 (by decide)
-  have h7 := step 7 (by norm_num) (by decide) (by decide) 83 h83 (by decide)
-  have h17 := step 17 (by norm_num) (by decide) (by decide) 67 h67 (by decide)
-  simp [Finset.insert_subset_iff, h7, h17, h67, h83, h331, h661]
-
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-/-- Strip the arithmetic contribution of the six forced primes from the balance. -/
-theorem strip_eleven {a : ℕ} {P : Finset ℕ}
-    (hF : ({7,17,67,83,331,661} : Finset ℕ) ⊆ P)
-    (hbal : (2^a+1)*(1+3^11)*(∏ p ∈ P, (p+1)) =
-      2^(a+1)*3^11*(∏ p ∈ P,p)) :
-    (2^a+1)*8192*(∏ p ∈ P \ {7,17,67,83,331,661}, (p+1)) =
-      2^(a+1)*6561*(∏ p ∈ P \ {7,17,67,83,331,661},p) := by
-  rw [← Finset.prod_sdiff (f := fun p : ℕ => p+1) hF,
-      ← Finset.prod_sdiff (f := fun p : ℕ => p) hF] at hbal
-  have hnum : (∏ p ∈ ({7,17,67,83,331,661} : Finset ℕ), (p+1)) = 180778493952 := by decide
-  have hden : (∏ p ∈ ({7,17,67,83,331,661} : Finset ℕ), p) = 144786913369 := by decide
-  rw [hnum,hden] at hbal
-  nlinarith only [hbal]
-
-end E1052Strip
-
-namespace E1052FiveLeaves
-
-open Finset
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
-
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-/-- The Graham terminal-path bound on any closed component with unique
-incoming ordinary factors. A terminal prime has no ordinary odd children. -/
-theorem component_frontier {T : Finset ℕ} (β : ℕ → ℚ)
-    (hT : ∀p∈T, p.Prime ∧ p≠2)
-    (closed : ∀p∈T, ∀q, q.Prime → q≠2 → q≠3 → q∣p+1 → q∈T)
-    (unique : ∀q∈T, ∀p∈T, ∀r∈T, q∣p+1 → q∣r+1 → p=r)
-    (hb : ∀p∈T, 1+1/(p:ℚ)≤β p ∧ β p≤((p:ℚ)+1)/(p-1:ℚ))
-    (step : ∀p∈T, ∀q∈T, q∣p+1 → β q≠((q:ℚ)+1)/(q-1:ℚ) →
-      (1+1/(q:ℚ))*β p≤β q) :
-    ∃L : Finset ℕ, L⊆T ∧
-      (∀p∈L, ∀q, q.Prime → q≠2 → q∣p+1 → q=3) ∧
-      (∏p∈T,(((p:ℚ)+1)/p))≤∏q∈L,β q := by
-  classical
-  obtain ⟨g,hg⟩ := exists_child ({3}:Finset ℕ)
-  let L := T.filter (fun p => g p∉T)
-  have subL : L⊆T := filter_subset _ _
-  have gmem {p : ℕ} (hp : p∈T) (ng : g p≠1) : g p∈T := by
-    obtain ⟨pr,n2,n3⟩ := (hg p).2.2.1 ng
-    exact closed p hp (g p) pr n2 (by simpa using n3) (hg p).1
-  have edges (p : ℕ) (hp : p∈T) (hm : g p∈T) : 2*(g p)≤p+1 :=
-    two_mul_le (hT _ hm).1 (hT _ hm).2 (hT p hp).1 (hT p hp).2 (hg p).1
-  refine ⟨L,subL,?_,?_⟩
-  · intro p hp q pr n2 hd
-    have ng := (mem_filter.mp hp).2
-    have eq : g p=1 := by by_contra hn; exact ng (gmem (subL hp) hn)
-    exact mem_singleton.mp ((hg p).2.1 eq q pr n2 hd)
-  · have path : (∏p∈T,(1+1/(p:ℚ)))≤∏q∈L,β q := by
-      apply path_bound g β T.card T rfl (fun p hp => (hT p hp).1.pos)
-      · intro p hp gh
-        have lo := (hT _ gh).1.two_le
-        have lim := edges p hp gh
-        omega
-      · intro p hp r hr gh eq
-        exact unique (g p) gh p hp r hr (hg p).1 (eq ▸ (hg r).1)
-      · intro p hp
-        exact (hb p hp).1
-      · intro p hp gh
-        by_cases eq : β (g p)=(((g p:ℕ):ℚ)+1)/((g p:ℕ)-1:ℚ)
-        · rw [eq]
-          exact (mul_le_mul_of_nonneg_left (hb p hp).2 (by positivity)).trans
-            (B_step (hT _ gh).1.two_le (edges p hp gh))
-        · exact step p hp (g p) gh (hg p).1 eq
-    have ratios : (∏p∈T,(((p:ℚ)+1)/p))=∏p∈T,(1+1/(p:ℚ)) :=
-      prod_congr rfl fun p hp => by
-        have pn : (p:ℚ)≠0 := by exact_mod_cast (hT p hp).1.ne_zero
-        rw [add_div,div_self pn]
-    exact ratios.trans_le path
-
-end E1052FiveLeaves
-
 
 namespace E5RemainderLeaves
 
@@ -126,92 +32,12 @@ open Finset
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
   (one_add_le_B B_step two_mul_le path_bound exists_child two_pow_of_no_odd_prime)
 
-
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-/-- Once the known nodes include every ternary donor, each remaining terminal
-is Mersenne or has all of its odd successor factors in the known set. Two
-different terminals use disjoint sets of these known nodes. -/
-theorem remainder_bound {Q K : Finset ℕ} (sub : K⊆Q)
-    (valid : ∀ p∈Q,p.Prime ∧ p≠2 ∧ p≠3)
-    (paid : ∀ p∈Q,3∣p+1 → p∈K)
-    (closed : ∀ p∈Q,∀ q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q)
-    (unique : ∀ q∈Q,∀ p∈Q,∀ x∈Q,q∣p+1 → q∣x+1 → p=x) :
-    ∃ H M : Finset ℕ, H⊆Q\K ∧ M⊆Q\K ∧
-      (∀ p∈H,(∃ q∈K,q∣p+1) ∧ ∀ q,q.Prime → q≠2 → q∣p+1 → q∈K) ∧
-      (∀ p∈M,∃ e : ℕ,p+1=2^e) ∧
-      (∀ p∈H,∀ r∈H,∀ q∈K,q∣p+1 → q∣r+1 → p=r) ∧
-      (∀ p∈H,∀ q∈K,q∣p+1 → ∀ r∈K,¬q∣r+1) ∧
-      (fun T : Finset ℕ => ∏p∈T,(((p:ℚ)+1)/p)) Q ≤ (fun T : Finset ℕ => ∏p∈T,(((p:ℚ)+1)/p)) K*((∏p∈H,(fun p : ℕ => ((p:ℚ)+1)/((p:ℚ)-1)) p)*(∏p∈M,(fun p : ℕ => ((p:ℚ)+1)/((p:ℚ)-1)) p)) := by
-  classical
-  let R := Q\K
-  let N := insert 3 K
-  obtain ⟨g,hg⟩ := exists_child N
-  let L := R.filter (fun p => g p∉R)
-  let F := fun p : ℕ => ∃ q∈K,q∣p+1
-  let H := L.filter F
-  let M := L.filter (fun p => ¬F p)
-  have hL : L⊆R := filter_subset _ _
-  have hH : H⊆R := (filter_subset _ _).trans hL
-  have hM : M⊆R := (filter_subset _ _).trans hL
-  have rQ : R⊆Q := sdiff_subset
-  have path : (∏p∈R,(1+1/(p:ℚ)))≤∏p∈L,(fun p : ℕ => ((p:ℚ)+1)/((p:ℚ)-1)) p := by
-    apply path_bound g (fun p : ℕ => ((p:ℚ)+1)/((p:ℚ)-1)) R.card R rfl
-    · intro p hp; exact (valid p (rQ hp)).1.pos
-    · intro p hp hc
-      have hh := two_mul_le (valid _ (rQ hc)).1 (valid _ (rQ hc)).2.1
-        (valid p (rQ hp)).1 (valid p (rQ hp)).2.1 (hg p).1
-      have := (valid _ (rQ hc)).1.two_le
-      omega
-    · intro p hp x hx hc eq
-      exact unique _ (rQ hc) p (rQ hp) x (rQ hx) (hg p).1 (eq ▸ (hg x).1)
-    · intro p hp; exact one_add_le_B (valid p (rQ hp)).1.two_le
-    · intro p hp hc
-      exact B_step (valid _ (rQ hc)).1.two_le (two_mul_le (valid _ (rQ hc)).1 (valid _ (rQ hc)).2.1
-        (valid p (rQ hp)).1 (valid p (rQ hp)).2.1 (hg p).1)
-  have support (p : ℕ) (hp : p∈L) (q : ℕ) (pr : q.Prime) (q2 : q≠2) (hd : q∣p+1) : q∈K := by
-    obtain ⟨hpR, hout⟩ := mem_filter.mp hp
-    have he : g p=1 := by
-      by_contra hn
-      obtain ⟨gp,g2,gn⟩ := (hg p).2.2.1 hn
-      have sep : g p≠3 ∧ g p∉K := by simpa [N] using gn
-      exact hout (mem_sdiff.mpr ⟨closed p (rQ hpR) _ gp g2 sep.1 (hg p).1,sep.2⟩)
-    have either : q=3 ∨ q∈K := by simpa [N] using (hg p).2.1 he q pr q2 hd
-    rcases either with rfl|hk
-    · exact False.elim ((mem_sdiff.mp hpR).2 (paid p (rQ hpR) hd))
-    · exact hk
-  have hr (p : ℕ) (hp : p∈M) : ∃ e : ℕ,p+1=2^e := by
-    obtain ⟨pl,no⟩:=mem_filter.mp hp
-    apply two_pow_of_no_odd_prime
-    intro c pr c2 d
-    exact no ⟨c,support p pl c pr c2 d,d⟩
-  refine ⟨H,M,hH,hM,?_,hr,?_,?_,?_⟩
-  · intro p hp
-    exact ⟨(mem_filter.mp hp).2,support p (mem_filter.mp hp).1⟩
-  · intro p hp r hr q hq
-    exact unique q (sub hq) p (rQ (hH hp)) r (rQ (hH hr))
-  · intro p hp q hq hd r hkr d
-    have eq := unique q (sub hq) p (rQ (hH hp)) r (sub hkr) hd d
-    exact (mem_sdiff.mp (hH hp)).2 (eq ▸ hkr)
-  · have ident : (fun T : Finset ℕ => ∏p∈T,(((p:ℚ)+1)/p)) R=∏p∈R,(1+1/(p:ℚ)) := by
-      apply prod_congr rfl
-      intro p hp
-      have nz : (p:ℚ)≠0 := by exact_mod_cast (valid p (rQ hp)).1.ne_zero
-      field_simp
-    have split : (∏p∈H,(fun p : ℕ => ((p:ℚ)+1)/((p:ℚ)-1)) p)*(∏p∈M,(fun p : ℕ => ((p:ℚ)+1)/((p:ℚ)-1)) p)=∏p∈L,(fun p : ℕ => ((p:ℚ)+1)/((p:ℚ)-1)) p := prod_filter_mul_prod_filter_not _ _ _
-    have mult : (fun T : Finset ℕ => ∏p∈T,(((p:ℚ)+1)/p)) R*(fun T : Finset ℕ => ∏p∈T,(((p:ℚ)+1)/p)) K=(fun T : Finset ℕ => ∏p∈T,(((p:ℚ)+1)/p)) Q := prod_sdiff sub
-    rw [←mult,mul_comm ((fun T : Finset ℕ => ∏p∈T,(((p:ℚ)+1)/p)) R),split,ident]
-    exact mul_le_mul_of_nonneg_left path (prod_nonneg fun p hp => by positivity)
-
 end E5RemainderLeaves
 
 namespace E5RemainderLeaves
 open Finset
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (tail_bound)
 
-
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem small_mersenne {p e : ℕ} (h : p.Prime) (eq : p+1=2^e)
     (small : p<2^29-1) : p∈({3,7,31,127,8191,131071,524287}:Finset ℕ) := by
   have bound : e≤28 := by
@@ -222,23 +48,17 @@ private theorem small_mersenne {p e : ℕ} (h : p.Prime) (eq : p+1=2^e)
   rw [pform] at h ⊢
   interval_cases e <;> first | decide +kernel | norm_num at h
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem cap_anti {p q : ℕ} (hp : 2≤p) (h : p≤q) : (fun p : ℕ => ((p:ℚ)+1)/((p:ℚ)-1)) q≤(fun p : ℕ => ((p:ℚ)+1)/((p:ℚ)-1)) p := by
   have a : (2:ℚ)≤p := by exact_mod_cast hp
   have b : (p:ℚ)≤q := by exact_mod_cast h
   apply (div_le_div_iff₀ (by linarith : 0<(q:ℚ)-1) (by linarith : 0<(p:ℚ)-1)).2
   nlinarith
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem one_cap {p : ℕ} (h : 2≤p) : 1≤(fun p : ℕ => ((p:ℚ)+1)/((p:ℚ)-1)) p := by
   have a : (2:ℚ)≤p := by exact_mod_cast h
   apply (one_le_div (by linarith : 0<(p:ℚ)-1)).2
   linarith
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem base_product {Q K : Finset ℕ} (sub : K⊆Q) (valid : ∀p∈Q,0<p)
     {p : ℕ} (mem : p∈Q) (outside : p∉K) :
     (fun T : Finset ℕ => ∏p∈T,(((p:ℚ)+1)/p)) K*(((p:ℚ)+1)/p) ≤ (fun T : Finset ℕ => ∏p∈T,(((p:ℚ)+1)/p)) Q := by
@@ -251,169 +71,12 @@ private theorem base_product {Q K : Finset ℕ} (sub : K⊆Q) (valid : ∀p∈Q,
   rw [prod_insert outside, mul_comm] at h
   exact h
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-private theorem powers_form {p : ℕ} (pr : p.Prime) (ne : p≠2)
-    (simplicity : ∀ q, q.Prime → q≠2 → q∣p+1 → ¬q^2∣p+1) :
-    let W := (p+1).primeFactors.erase 2
-    p+1=2^(p+1).factorization 2*(∏ q∈W,q) := by
-  have pos : p+1≠0 := by omega
-  have even : 2∣p+1 := by rcases pr.eq_two_or_odd with bad|good; exact False.elim (ne bad); omega
-  have htwo := Nat.mem_primeFactors.mpr ⟨Nat.prime_two,even,pos⟩
-  have all := Nat.prod_factorization_pow_eq_self pos
-  rw [Finsupp.prod,Nat.support_factorization] at all
-  have exp (q : ℕ) (hq : q∈(p+1).primeFactors.erase 2) : (p+1).factorization q=1 := by
-    obtain ⟨h2, hf⟩ := mem_erase.mp hq
-    have qp := Nat.prime_of_mem_primeFactors hf
-    have d := Nat.dvd_of_mem_primeFactors hf
-    have x := qp.factorization_pos_of_dvd pos d
-    have y : ¬2≤(p+1).factorization q := fun high => simplicity q qp h2 d ((qp.pow_dvd_iff_le_factorization pos).2 high)
-    omega
-  have rem : (∏q∈(p+1).primeFactors.erase 2,q^(p+1).factorization q)=∏q∈(p+1).primeFactors.erase 2,q := by
-    apply prod_congr rfl
-    intro q hq
-    rw [exp q hq,pow_one]
-  have factor := mul_prod_erase (p+1).primeFactors (fun q:ℕ => q^(p+1).factorization q) htwo
-  rw [all,rem] at factor
-  exact factor.symm
-
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-/-- Finite checks over subsets of the available parent labels and binary
-exponents at most 31 certify a numerical bound for a fixed known set. -/
-theorem finite_upper {Q K D J : Finset ℕ} {hi : ℚ} (f : ℕ → ℕ)
-    (sub : K⊆Q) (ban : Disjoint Q D)
-    (valid : ∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3)
-    (paid : ∀p∈Q,3∣p+1 → p∈K)
-    (closed : ∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q)
-    (unique : ∀q∈Q,∀p∈Q,∀x∈Q,q∣p+1 → q∣x+1 → p=x)
-    (square : ∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1)
-    (high : (fun T : Finset ℕ => ∏p∈T,(((p:ℚ)+1)/p)) Q≤hi) (Jpos : ∀p∈J,2≤p)
-    (sizes : ∀k∈(fun K : Finset ℕ => K.filter (fun q => ∀p∈K,¬q∣p+1)) K,2≤f k ∧ f k≤2^30)
-    (mers : ∀p∈({3,7,31,127,8191,131071,524287}:Finset ℕ),p∈K ∨ p∈D ∨ p∈J ∨ hi<(fun T : Finset ℕ => ∏p∈T,(((p:ℚ)+1)/p)) K*(((p:ℚ)+1)/p))
-    (cert : ∀W∈((fun K : Finset ℕ => K.filter (fun q => ∀p∈K,¬q∣p+1)) K).powerset, ∀ wn : W.Nonempty, ∀e : Fin 32,
-      let p := 2^e.val*(∏q∈W,q)-1
-      f (W.min' wn)≤p ∨ p∈K ∨ p∈D ∨ hi<(fun T : Finset ℕ => ∏p∈T,(((p:ℚ)+1)/p)) K*(((p:ℚ)+1)/p) ∨
-        p%3≠1 ∨ ¬p.Prime) :
-    (fun T : Finset ℕ => ∏p∈T,(((p:ℚ)+1)/p)) Q ≤ (fun T : Finset ℕ => ∏p∈T,(((p:ℚ)+1)/p)) K*((∏q∈(fun K : Finset ℕ => K.filter (fun q => ∀p∈K,¬q∣p+1)) K,(fun p : ℕ => ((p:ℚ)+1)/((p:ℚ)-1)) (f q))*((∏p∈J,(fun p : ℕ => ((p:ℚ)+1)/((p:ℚ)-1)) p)*(536870912/536870908))) := by
-  classical
-  obtain ⟨H,M,subH,subM,support,mp,uniq,unused,estimate⟩ := remainder_bound sub valid paid closed unique
-  have vpos (p : ℕ) (hp : p∈Q) := (valid p hp).1.pos
-  have ok (p : ℕ) (hp : p∈Q\K) : p∉K ∧ p∉D ∧ (fun T : Finset ℕ => ∏p∈T,(((p:ℚ)+1)/p)) K*(((p:ℚ)+1)/p)≤hi := by
-    obtain ⟨hq,hk⟩ := mem_sdiff.mp hp
-    exact ⟨hk,fun h => disjoint_left.mp ban hq h,(base_product sub vpos hq hk).trans high⟩
-  have lempr (p : ℕ) (hp : p∈H) : p.Prime := (valid p (mem_sdiff.mp (subH hp)).1).1
-  have resp (p : ℕ) (hp : p∈H) :
-      ∃q∈(fun K : Finset ℕ => K.filter (fun q => ∀p∈K,¬q∣p+1)) K,q∣p+1 ∧ f q≤p := by
-    obtain ⟨q,hq,qd⟩ := (support p hp).1
-    have r := subH hp
-    have pq := (mem_sdiff.mp r).1
-    have pk := (mem_sdiff.mp r).2
-    have vu:=valid p pq
-    let W := (p+1).primeFactors.erase 2
-    have wmem : q∈W := mem_erase.mpr ⟨(valid q (sub hq)).2.1,
-      Nat.mem_primeFactors.mpr ⟨(valid q (sub hq)).1,qd,by omega⟩⟩
-    have wn : W.Nonempty := ⟨q,wmem⟩
-    have subW : W⊆(fun K : Finset ℕ => K.filter (fun q => ∀p∈K,¬q∣p+1)) K := by
-      intro x hx
-      obtain ⟨hne,hf⟩:=mem_erase.mp hx
-      have d:=Nat.dvd_of_mem_primeFactors hf
-      have hk: x∈K := (support p hp).2 x (Nat.prime_of_mem_primeFactors hf) hne d
-      exact mem_filter.mpr ⟨hk,unused p hp x hk d⟩
-    have form := powers_form vu.1 vu.2.1 (fun u pu u2 ud => by
-      by_cases h3:u=3
-      · subst u; exact False.elim (pk (paid p pq ud))
-      · exact square p pq u pu u2 h3 ud)
-    change p+1=2^(p+1).factorization 2*(∏q∈W,q) at form
-    have mk := W.min'_mem wn
-    have fr := sizes _ (subW mk)
-    refine ⟨_,subW mk,Nat.dvd_of_mem_primeFactors (mem_of_mem_erase mk),?_⟩
-    by_contra! lt
-    have prodPositive : 0<∏q∈W,q := prod_pos (fun q hq => (Nat.prime_of_mem_primeFactors (mem_of_mem_erase hq)).pos)
-    have bpow := Nat.mul_le_mul_left (2^(p+1).factorization 2) (show 1≤∏q∈W,q by omega)
-    simp only [Nat.mul_one] at bpow
-    have ep : (p+1).factorization 2<32 := by
-      by_contra! hh
-      have z := Nat.pow_le_pow_right (by decide : (0:ℕ)<2) hh
-      omega
-    have res := cert W (mem_powerset.mpr subW) wn ⟨_,ep⟩
-    change f (W.min' wn)≤2^(p+1).factorization 2*(∏q∈W,q)-1 ∨ _ at res
-    have eq : 2^(p+1).factorization 2*(∏q∈W,q)-1=p := by omega
-    simp only [eq] at res
-    have rem := ok p r
-    have nzero : p%3≠0 := by
-      intro h
-      exact vu.2.2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three vu.1).mp (Nat.dvd_of_mod_eq_zero h)).symm
-    have no3 : ¬3∣p+1 := fun h => pk (paid p pq h)
-    have residue : p%3=1 := by omega
-    rcases res with v|v|v|v|v|v
-    · omega
-    · exact rem.1 v
-    · exact rem.2.1 v
-    · exact (not_lt_of_ge rem.2.2) v
-    · exact v residue
-    · exact v vu.1
-  choose! g gr gd ge using resp
-  have inj : Set.InjOn g ↑H := by
-    intro x hx y hy eq
-    exact uniq x hx y hy (g x) (mem_filter.mp (gr x hx)).1 (gd x hx) (eq ▸ gd y hy)
-  have im : H.image g⊆(fun K : Finset ℕ => K.filter (fun q => ∀p∈K,¬q∣p+1)) K := by
-    intro x hx
-    obtain ⟨p,hp,rfl⟩:=mem_image.mp hx
-    exact gr p hp
-  have hpBound : (∏p∈H,(fun p : ℕ => ((p:ℚ)+1)/((p:ℚ)-1)) p)≤∏q∈(fun K : Finset ℕ => K.filter (fun q => ∀p∈K,¬q∣p+1)) K,(fun p : ℕ => ((p:ℚ)+1)/((p:ℚ)-1)) (f q) := by
-    calc _ ≤ ∏p∈H,(fun p : ℕ => ((p:ℚ)+1)/((p:ℚ)-1)) (f (g p)) := prod_le_prod
-          (fun p hp => zero_le_one.trans (one_cap (lempr p hp).two_le))
-          (fun p hp => cap_anti (sizes _ (gr p hp)).1 (ge p hp))
-      _ = ∏x∈H.image g,(fun p : ℕ => ((p:ℚ)+1)/((p:ℚ)-1)) (f x) := (prod_image (f:=fun x : ℕ => (fun p : ℕ => ((p:ℚ)+1)/((p:ℚ)-1)) (f x)) inj).symm
-      _ ≤ _ := prod_le_prod_of_subset_of_one_le im
-         (fun _ hx => zero_le_one.trans (one_cap (sizes _ (im hx)).1)) (fun _ hx _ => one_cap (sizes _ hx).1)
-  let U := M.filter (fun p => p<2^29-1)
-  let V := M.filter (fun p => ¬p<2^29-1)
-  have sm : U⊆J := by
-    intro p hp
-    obtain ⟨hm,lt⟩:=mem_filter.mp hp
-    obtain ⟨e,eq⟩:=mp p hm
-    have h:=mers p (small_mersenne (valid p (mem_sdiff.mp (subM hm)).1).1 eq lt)
-    have rest:=ok p (subM hm)
-    exact ((h.resolve_left rest.1).resolve_left rest.2.1).resolve_right (not_lt_of_ge rest.2.2)
-  have hU := prod_le_prod_of_subset_of_one_le (f:=(fun p : ℕ => ((p:ℚ)+1)/((p:ℚ)-1))) sm
-    (fun _ hx => zero_le_one.trans (one_cap (Jpos _ (sm hx)))) (fun _ hx _ => one_cap (Jpos _ hx))
-  have hV := tail_bound V.card V (2^29-1) rfl (by decide)
-    (fun p hp => by have := (mem_filter.mp hp).2; omega)
-    (fun p hp q hq lt => by
-      obtain ⟨e,he⟩:=mp p (mem_filter.mp hp).1
-      obtain ⟨d,hd⟩:=mp q (mem_filter.mp hq).1
-      have ed : e<d := by
-        by_contra! h
-        have pr := Nat.pow_le_pow_right (by decide : (0:ℕ)<2) h
-        omega
-      have fit := Nat.pow_le_pow_right (by decide : (0:ℕ)<2) (show e+1≤d by omega)
-      rw [pow_succ] at fit
-      omega)
-  have tiny : (∏p∈V,(fun p : ℕ => ((p:ℚ)+1)/((p:ℚ)-1)) p)≤(536870912/536870908:ℚ) := by
-    exact hV.trans (by norm_num)
-  have msplit : (∏p∈U,(fun p : ℕ => ((p:ℚ)+1)/((p:ℚ)-1)) p)*(∏p∈V,(fun p : ℕ => ((p:ℚ)+1)/((p:ℚ)-1)) p)=∏p∈M,(fun p : ℕ => ((p:ℚ)+1)/((p:ℚ)-1)) p := prod_filter_mul_prod_filter_not _ _ _
-  have mpos : 0≤∏p∈V,(fun p : ℕ => ((p:ℚ)+1)/((p:ℚ)-1)) p := prod_nonneg (fun p hp => zero_le_one.trans
-    (one_cap (valid p (mem_sdiff.mp (subM (mem_filter.mp hp).1)).1).1.two_le))
-  have jp : 0≤∏p∈J,(fun p : ℕ => ((p:ℚ)+1)/((p:ℚ)-1)) p := prod_nonneg (fun p hp => zero_le_one.trans (one_cap (Jpos p hp)))
-  have mB := mul_le_mul hU tiny mpos jp
-  rw [msplit] at mB
-  have zeroM : 0≤∏p∈M,(fun p : ℕ => ((p:ℚ)+1)/((p:ℚ)-1)) p := prod_nonneg (fun p hp => zero_le_one.trans
-    (one_cap (valid p (mem_sdiff.mp (subM hp)).1).1.two_le))
-  have zeroRoots : 0≤∏p∈(fun K : Finset ℕ => K.filter (fun q => ∀p∈K,¬q∣p+1)) K,(fun p : ℕ => ((p:ℚ)+1)/((p:ℚ)-1)) (f p) := prod_nonneg (fun p hp => zero_le_one.trans (one_cap (sizes p hp).1))
-  exact estimate.trans (mul_le_mul_of_nonneg_left (mul_le_mul hpBound mB zeroM zeroRoots)
-    (prod_nonneg fun p hp => by positivity))
-
 end E5RemainderLeaves
-
 
 namespace E5RemainderLeaves
 open Finset
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
   (one_add_le_B B_step two_mul_le path_bound exists_child two_pow_of_no_odd_prime tail_bound)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem multi_remainder {Q K : Finset ℕ} (sub : K⊆Q)
     (valid : ∀ p∈Q,p.Prime ∧ p≠2 ∧ p≠3)
     (closed : ∀ p∈Q,∀ q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q)
@@ -481,9 +144,6 @@ theorem multi_remainder {Q K : Finset ℕ} (sub : K⊆Q)
     rw [←mult,mul_comm ((fun T : Finset ℕ => ∏p∈T,(((p:ℚ)+1)/p)) R),split,ident]
     exact mul_le_mul_of_nonneg_left path (prod_nonneg fun p hp => by positivity)
 
-
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem multi_powers {p : ℕ} (pr : p.Prime) (ne : p≠2)
     (simplicity : ∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) :
     let W := ((p+1).primeFactors.erase 2).erase 3
@@ -521,8 +181,6 @@ private theorem multi_powers {p : ℕ} (pr : p.Prime) (ne : p≠2)
   change p+1=f 2*f 3*(∏q∈W,q)
   simpa [mul_assoc] using two.symm
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem multi_upper {Q K D J : Finset ℕ} {hi : ℚ} {t g : ℕ} (f : ℕ→ℕ)
     (sub : K⊆Q) (ban : Disjoint Q D)
     (valid : ∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3)
@@ -687,8 +345,6 @@ namespace BinarySourceComponent
 
 open Finset
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 /-- Group the simple primes descending from one divisor C of the binary source. -/
 theorem component_set {P : Finset ℕ} {C S D : ℕ} (hCS : C ∣ S)
     (unique : ∀ q ∈ P, ∀ r ∈ P, ∀ s ∈ P, q ∣ r+1 → q ∣ s+1 → r=s)
@@ -735,8 +391,6 @@ theorem component_set {P : Finset ℕ} {C S D : ℕ} (hCS : C ∣ S)
     · exact seeds q hq hD (root.trans hCS)
     · exact reserved q hq hD r (hTP hr) hqr
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 /-- After grouping, only two and three can occur outside the simple component. -/
 theorem component_primes {P T : Finset ℕ} {C S : ℕ} (hCS : C ∣ S)
     (hTP : T ⊆ P)
@@ -759,8 +413,6 @@ theorem component_primes {P T : Finset ℕ} {C S : ℕ} (hCS : C ∣ S)
     · exact hc.mul_right _
     · exact (hrd.trans (Finset.dvd_prod_of_mem (fun r : ℕ => r+1) hr)).mul_left _
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 /-- Factor a component product into its powers of two and three and its simple primes. -/
 theorem component_factorization {X : ℕ} {T : Finset ℕ} (hX : X ≠ 0)
     (two : 2 ∣ X) (three : 3 ∣ X)
@@ -805,14 +457,10 @@ end BinarySourceComponent
 
 namespace EvenLayer
 open Finset
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem source_coprime {S C D : ℕ} {P : Finset ℕ} (hCD : C*D∣S)
     (simple : ∀ q∈P, ¬q*q∣S) {q : ℕ} (hq : q∈P) (hc : q∣C) : ¬q∣D :=
   fun hd => simple q hq ((mul_dvd_mul hc hd).trans hCD)
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem component_disjoint {S C D : ℕ} {P T U : Finset ℕ}
     (hp : ∀ q∈P, q.Prime ∧ q≠2) (hT : T⊆P) (hU : U⊆P)
     (cs : C∣S) (ds : D∣S) (cd : C*D∣S)
@@ -848,8 +496,6 @@ namespace ForestMersenneTail
 open scoped BigOperators
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (geom_bound)
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem progression {q b : ℕ} (hq : q.Prime) (hb : Odd b) (hb3 : 3 ≤ b)
     (hsize : 2^b < q) (hm : ∃ e, q+1 = 2^e) :
     ∃ j : ℕ, q+1 = (4*2^b)*4^j := by
@@ -880,8 +526,6 @@ private theorem progression {q b : ℕ} (hq : q.Prime) (hb : Odd b) (hb3 : 3 ≤
   norm_num
   ring
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 /-- The Graham bound on a set of Mersenne leaves strictly above a binary threshold.
 The exponents are odd, so the admissible powers form a progression of ratio four. -/
 theorem leaf_bound {b : ℕ} (hb : Odd b) (hb3 : 3 ≤ b) (L : Finset ℕ)
@@ -913,8 +557,6 @@ theorem leaf_bound {b : ℕ} (hb : Odd b) (hb3 : 3 ≤ b) (L : Finset ℕ)
           simpa using (show 4 ≤ 4*2^b by omega)) (fun _ _ => Nat.zero_le _)
       simpa [f, show (2:ℚ)+1=3 by norm_num] using h
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem required_exceeds (B : ℚ) (hB : 8 ≤ B) (u : ℕ) (hu : 2 ≤ u) :
     4*B/(4*B-3) < (1+1/B)/(1+1/B^u) := by
   have hBpos : 0 < B := by linarith
@@ -932,86 +574,8 @@ private theorem required_exceeds (B : ℚ) (hB : 8 ≤ B) (u : ℕ) (hu : 2 ≤ 
     (pow_le_pow_right₀ (show 1 ≤ B by linarith) hu)
   linarith
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-/-- A zero-valuation component supported by an odd geometric block cannot
-attain its required abundance using only Mersenne terminal primes. -/
-theorem no_zero_component {b u : ℕ} (hb : Odd b) (hb3 : 3 ≤ b) (hu : 2 ≤ u)
-    (L : Finset ℕ) (A : ℚ)
-    (value : A=(1+1/(2:ℚ)^b)/(1+1/((2:ℚ)^b)^u))
-    (leaves : ∀ q ∈ L, q.Prime ∧ ∃ e : ℕ, q+1=2^e)
-    (factor_le : ∀ q ∈ L, 1+1/(q:ℚ) ≤ A)
-    (graham : A ≤ ∏ q ∈ L, (((q:ℚ)+1)/(q-1:ℚ))) : False := by
-  let B : ℚ := (2:ℚ)^b
-  have hB : 8 ≤ B := by
-    calc (8:ℚ) = (2:ℚ)^3 := by norm_num
-         _ ≤ B := pow_le_pow_right₀ (by norm_num : (1:ℚ) ≤ 2) hb3
-  have hBpos : 0 < B := by linarith
-  change A=(1+1/B)/(1+1/B^u) at value
-  have hrequired : A < 1+1/B := by
-    rw [value]
-    apply div_lt_self (by positivity)
-    have hi : 0 < 1/B^u := by positivity
-    linarith
-  have hlarge : ∀ q ∈ L, 2^b < q := by
-    intro q hq
-    by_contra! hsmall
-    have hqpos : 0 < (q:ℚ) := by exact_mod_cast (leaves q hq).1.pos
-    have hqB : (q:ℚ) ≤ B := by dsimp [B]; exact_mod_cast hsmall
-    have hi := one_div_le_one_div_of_le hqpos hqB
-    linarith [factor_le q hq]
-  have ht := leaf_bound hb hb3 L (fun q hq =>
-    ⟨(leaves q hq).1, hlarge q hq, (leaves q hq).2⟩)
-  have hA : A ≤ 4*B/(4*B-3) := graham.trans ht
-  have hn := required_exceeds B hB u hu
-  linarith
-
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
   (exists_child path_bound two_mul_le one_add_le_B B_step two_pow_of_no_odd_prime)
-
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-/-- A component closed under all odd successor factors has no available
-geometric block with zero factors of three. -/
-theorem no_zero_forest {b u : ℕ} (hb : Odd b) (hb3 : 3 ≤ b) (hu : 2 ≤ u)
-    (Q : Finset ℕ) (hQ : ∀ q ∈ Q, q.Prime ∧ q ≠ 2)
-    (closed : ∀ p ∈ Q, ∀ q, q.Prime → q ≠ 2 → q ∣ p+1 → q ∈ Q)
-    (unique : ∀ q ∈ Q, ∀ p ∈ Q, ∀ r ∈ Q, q ∣ p+1 → q ∣ r+1 → p=r) :
-    (∏ p ∈ Q, (1+1/(p:ℚ))) ≠ (1+1/(2:ℚ)^b)/(1+1/((2:ℚ)^b)^u) := by
-  classical
-  intro value
-  obtain ⟨g,hg⟩ := exists_child (∅ : Finset ℕ)
-  let β (p : ℕ) : ℚ := ((p:ℚ)+1)/(p-1:ℚ)
-  let L := Q.filter (fun q => g q ∉ Q)
-  have positive (p : ℕ) (hp : p ∈ Q) : 0 < p := (hQ p hp).1.pos
-  have path := path_bound g β Q.card Q rfl positive
-    (fun p hp hc => by
-      have h := two_mul_le (hQ _ hc).1 (hQ _ hc).2 (hQ p hp).1 (hQ p hp).2 (hg p).1
-      have := (hQ _ hc).1.two_le
-      omega)
-    (fun p hp r hr hc he => unique (g p) hc p hp r hr (hg p).1 (he ▸ (hg r).1))
-    (fun p hp => one_add_le_B (hQ p hp).1.two_le)
-    (fun p hp hc => B_step (hQ _ hc).1.two_le
-      (two_mul_le (hQ _ hc).1 (hQ _ hc).2 (hQ p hp).1 (hQ p hp).2 (hg p).1))
-  have hleaves : ∀ q ∈ L, q.Prime ∧ ∃ e, q+1=2^e := by
-    intro q hq
-    obtain ⟨hQq,hgq⟩ := Finset.mem_filter.mp hq
-    have hg1 : g q=1 := by
-      by_contra hn
-      obtain ⟨hprime,hodd,_⟩ := (hg q).2.2.1 hn
-      exact hgq (closed q hQq (g q) hprime hodd (hg q).1)
-    refine ⟨(hQ _ hQq).1, two_pow_of_no_odd_prime ?_⟩
-    intro c hc hc2 hcd
-    exact Finset.notMem_empty c ((hg q).2.1 hg1 c hc hc2 hcd)
-  apply no_zero_component hb hb3 hu L _ value hleaves _ path
-  intro q hq
-  have hQq := (Finset.mem_filter.mp hq).1
-  have hp : ({q} : Finset ℕ) ⊆ Q := by simpa using hQq
-  have h := Finset.prod_le_prod_of_subset_of_one_le (f := fun i : ℕ => 1+1/(i:ℚ)) hp
-    (fun i _ => by positivity) (fun i _ _ => by
-      have h : 0 ≤ 1/(i:ℚ) := by positivity
-      linarith)
-  simpa using h
 
 end ForestMersenneTail
 
@@ -1019,8 +583,6 @@ namespace ForestMersenneTail
 
 open scoped BigOperators
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 /-- On the even binary layer a component with zero ternary valuation has
 a specific terminal Mersenne prime, not just a lower bound on its leaves. -/
 theorem forced_even_leaf {b u : ℕ} (hb : Even b) (hb3 : 3≤b) (hu : 2≤u)
@@ -1080,8 +642,6 @@ theorem forced_even_leaf {b u : ℕ} (hb : Even b) (hb3 : 3≤b) (hu : 2≤u)
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
   (exists_child path_bound two_mul_le one_add_le_B B_step two_pow_of_no_odd_prime)
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem forced_even_forest {b u : ℕ} (hb : Even b) (hb3 : 3 ≤ b) (hu : 2 ≤ u)
     (Q : Finset ℕ) (hQ : ∀ q ∈ Q, q.Prime ∧ q ≠ 2)
     (closed : ∀ p ∈ Q, ∀ q, q.Prime → q ≠ 2 → q ∣ p+1 → q ∈ Q)
@@ -1123,34 +683,12 @@ theorem forced_even_forest {b u : ℕ} (hb : Even b) (hb3 : 3 ≤ b) (hu : 2 ≤
       linarith)
   simpa using h
 
-
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
-/-- When three divides the candidate Mersenne exponent, the exceptional
-terminal is composite. -/
-theorem exceptional_composite {b : ℕ} (hb : 3≤b) (hd : 3∣b+1) :
-    ¬Nat.Prime (2^(b+1)-1) := by
-  intro pr
-  obtain ⟨k,hk⟩ := hd
-  have hpow : (2:ZMod 7)^(b+1)=1 := by
-    rw [hk,pow_mul,show (2:ZMod 7)^3=1 by decide,one_pow]
-  have pos : 1≤(2:ℕ)^(b+1) := Nat.one_le_pow _ _ (by decide)
-  have hz : ((2^(b+1)-1 : ℕ) : ZMod 7)=0 := by
-    rw [Nat.cast_sub pos,Nat.cast_pow,Nat.cast_ofNat,Nat.cast_one,hpow,sub_self]
-  have div := (ZMod.natCast_eq_zero_iff _ 7).mp hz
-  have eq := (Nat.prime_dvd_prime_iff_eq (by decide : Nat.Prime 7) pr).mp div
-  have big : (2:ℕ)^4 ≤ 2^(b+1) := Nat.pow_le_pow_right (by decide) (by omega)
-  norm_num at big
-  omega
-
 end ForestMersenneTail
 
 namespace EvenLayer
 
 open Finset
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 /-- The quotient lies strictly between two consecutive dyadic thresholds.
 This pins down the binary valuation in a component with no ternary charge. -/
 theorem dyadic_exponent {b u C t : ℕ} (hb : 1≤b) (hu : 2≤u)
@@ -1190,8 +728,6 @@ theorem dyadic_exponent {b u C t : ℕ} (hb : 1≤b) (hu : 2≤u)
     change Y*2≤2^t at shift
     omega
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem dyadic_value {b u C t : ℕ} (hb : 1≤b) (hu : 2≤u)
     (shape : C*(2^b+1)=2^(b*u)+1) (low : C≤2^t) (high : 2^t≤2*C) :
     (2:ℚ)^t/(C:ℚ)=(1+1/(2:ℚ)^b)/(1+1/((2:ℚ)^b)^u) := by
@@ -1227,8 +763,6 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
   (facts S_sq prime_dvd_prime_pow prod_primeFactors_pow_self)
 open BinarySourceComponent (component_primes component_factorization)
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem away_six {q : ℕ} (hq : q.Prime) (h2 : q≠2) (h3 : q≠3) : ¬q∣6 := by
   intro h
   change q ∣ 2*3 at h
@@ -1236,8 +770,6 @@ private theorem away_six {q : ℕ} (hq : q.Prime) (h2 : q≠2) (h3 : q≠3) : ¬
   · exact h2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp h)
   · exact h3 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_three).mp h)
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem component_factor_all {X : ℕ} {T : Finset ℕ} (hX : X≠0)
     (entries : ∀ q∈T, q.Prime ∧ q≠2 ∧ q≠3)
     (support : ∀ q, q.Prime → q≠2 → q≠3 → (q∣X ↔ q∈T))
@@ -1259,27 +791,18 @@ theorem component_factor_all {X : ℕ} {T : Finset ℕ} (hX : X≠0)
   rw [hv 2 (by decide +kernel), hv 3 (by decide +kernel), pow_succ, pow_succ] at h
   nlinarith only [h]
 
-
 end EightSharedFactors
 namespace ElevenEight
 open Finset
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (prod_primeFactors_pow_self two_mul_le)
 open BinarySourceComponent
 
-
-
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem no_two_pow {p j : ℕ} (pr : p.Prime) (h : p≠2) :
     ¬p∣2^j := fun d => h ((Nat.prime_dvd_prime_iff_eq pr Nat.prime_two).mp (pr.dvd_of_dvd_pow d))
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem no_three_pow {p j : ℕ} (pr : p.Prime) (h : p≠3) :
     ¬p∣3^j := fun d => h ((Nat.prime_dvd_prime_iff_eq pr Nat.prime_three).mp (pr.dvd_of_dvd_pow d))
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem supported {a S : ℕ} {R : Finset ℕ} (h : ((∀p∈R,p.Prime ∧ p≠2 ∧ p≠3) ∧ (Disjoint R ({3,7,11,17,43,67,83,257,331,661} : Finset ℕ)) ∧ (5∈R) ∧ (S*257=2^a+1) ∧ (S*2^18*(∏p∈R,(p+1))=2^(a+1)*3^6*(∏p∈R,p)) ∧ ((∑p∈R,(p+1).factorization 3)≤6))) {q : ℕ}
     (qp : q.Prime) (n2 : q≠2) (n3 : q≠3) :
     q∣S*2^18*(∏p∈R,(p+1)) ↔ q∈R := by
@@ -1290,8 +813,6 @@ private theorem supported {a S : ℕ} {R : Finset ℕ} (h : ((∀p∈R,p.Prime �
     exact ((Nat.prime_dvd_prime_iff_eq qp (h.1 p hp).1).mp div) ▸ hp
   · exact fun qh => dvd_prod_of_mem id qh
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem no_square {a S : ℕ} {R : Finset ℕ} (h : ((∀p∈R,p.Prime ∧ p≠2 ∧ p≠3) ∧ (Disjoint R ({3,7,11,17,43,67,83,257,331,661} : Finset ℕ)) ∧ (5∈R) ∧ (S*257=2^a+1) ∧ (S*2^18*(∏p∈R,(p+1))=2^(a+1)*3^6*(∏p∈R,p)) ∧ ((∑p∈R,(p+1).factorization 3)≤6))) {q : ℕ} (hq : q∈R) :
     ¬q*q∣S*2^18*(∏p∈R,(p+1)) := by
   obtain ⟨qp,n2,n3⟩ := h.1 q hq
@@ -1303,8 +824,6 @@ private theorem no_square {a S : ℕ} {R : Finset ℕ} (h : ((∀p∈R,p.Prime �
   · obtain ⟨p,inR,d⟩ := (qp.prime.dvd_finsetProd_iff _).mp other
     exact (ne_of_mem_erase inR) ((Nat.prime_dvd_prime_iff_eq qp (h.1 p (mem_of_mem_erase inR)).1).mp d).symm
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem forest_rules {a S : ℕ} {R : Finset ℕ} (h : ((∀p∈R,p.Prime ∧ p≠2 ∧ p≠3) ∧ (Disjoint R ({3,7,11,17,43,67,83,257,331,661} : Finset ℕ)) ∧ (5∈R) ∧ (S*257=2^a+1) ∧ (S*2^18*(∏p∈R,(p+1))=2^(a+1)*3^6*(∏p∈R,p)) ∧ ((∑p∈R,(p+1).factorization 3)≤6))) :
     (∀q,q.Prime → q≠2 → q≠3 → q∣S → q∈R) ∧
     (∀r∈R,∀q,q.Prime → q≠2 → q≠3 → q∣r+1 → q∈R) ∧
@@ -1338,8 +857,6 @@ theorem forest_rules {a S : ℕ} {R : Finset ℕ} (h : ((∀p∈R,p.Prime ∧ p�
     · exact Or.inl ((qp.dvd_mul.mp first).resolve_right (no_two_pow qp n2))
     · exact Or.inr ((qp.prime.dvd_finsetProd_iff _).mp second)
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem amount_mono {U V : Finset ℕ} (inc : U⊆V) (positive : ∀p∈V,0<p) : (fun T : Finset ℕ => ∏p∈T,(((p:ℚ)+1)/p)) U≤(fun T : Finset ℕ => ∏p∈T,(((p:ℚ)+1)/p)) V := by
   apply prod_le_prod_of_subset_of_one_le inc
   · intro p hp
@@ -1347,8 +864,6 @@ theorem amount_mono {U V : Finset ℕ} (inc : U⊆V) (positive : ∀p∈V,0<p) :
   · intro p hp _
     exact (one_le_div (show (0:ℚ)<p by exact_mod_cast positive p hp)).2 (by linarith)
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem amount_whole {a S : ℕ} {R : Finset ℕ} (h : ((∀p∈R,p.Prime ∧ p≠2 ∧ p≠3) ∧ (Disjoint R ({3,7,11,17,43,67,83,257,331,661} : Finset ℕ)) ∧ (5∈R) ∧ (S*257=2^a+1) ∧ (S*2^18*(∏p∈R,(p+1))=2^(a+1)*3^6*(∏p∈R,p)) ∧ ((∑p∈R,(p+1).factorization 3)≤6))) :
     (fun T : Finset ℕ => ∏p∈T,(((p:ℚ)+1)/p)) R≤187353/131072 := by
   have pos : 0<∏p∈R,p := prod_pos fun p hp => (h.1 p hp).1.pos
@@ -1368,9 +883,6 @@ theorem amount_whole {a S : ℕ} {R : Finset ℕ} (h : ((∀p∈R,p.Prime ∧ p�
   push_cast at casted
   simpa [mul_comm] using casted
 
-
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem piece_exists {a S C : ℕ} {R : Finset ℕ} (h : ((∀p∈R,p.Prime ∧ p≠2 ∧ p≠3) ∧ (Disjoint R ({3,7,11,17,43,67,83,257,331,661} : Finset ℕ)) ∧ (5∈R) ∧ (S*257=2^a+1) ∧ (S*2^18*(∏p∈R,(p+1))=2^(a+1)*3^6*(∏p∈R,p)) ∧ ((∑p∈R,(p+1).factorization 3)≤6))) (dv : C∣S) :
     ∃T,((T⊆R) ∧ (∀q∈R,q∣S → (q∈T ↔ q∣C)) ∧ (∀q∈R,∀r∈R,q∣r+1 → (q∈T ↔ r∈T)) ∧ (∀q∈T,q∣C ∨ ∃r∈T,q∣r+1)) := by
   obtain ⟨_,_,unique,separate,_,_,_⟩ := forest_rules h
@@ -1379,8 +891,6 @@ theorem piece_exists {a S C : ℕ} {R : Finset ℕ} (h : ((∀p∈R,p.Prime ∧ 
     (fun q hq d => False.elim ((h.1 q hq).1.not_dvd_one d))
   exact ⟨T,sub,rt,edge,up⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem piece_apart {a S C D : ℕ} {R T U : Finset ℕ} (h : ((∀p∈R,p.Prime ∧ p≠2 ∧ p≠3) ∧ (Disjoint R ({3,7,11,17,43,67,83,257,331,661} : Finset ℕ)) ∧ (5∈R) ∧ (S*257=2^a+1) ∧ (S*2^18*(∏p∈R,(p+1))=2^(a+1)*3^6*(∏p∈R,p)) ∧ ((∑p∈R,(p+1).factorization 3)≤6)))
     (ct : ((T⊆R) ∧ (∀q∈R,q∣S → (q∈T ↔ q∣C)) ∧ (∀q∈R,∀r∈R,q∣r+1 → (q∈T ↔ r∈T)) ∧ (∀q∈T,q∣C ∨ ∃r∈T,q∣r+1))) (du : ((U⊆R) ∧ (∀q∈R,q∣S → (q∈U ↔ q∣D)) ∧ (∀q∈R,∀r∈R,q∣r+1 → (q∈U ↔ r∈U)) ∧ (∀q∈U,q∣D ∨ ∃r∈U,q∣r+1))) (both : C*D∣S) : Disjoint T U := by
   obtain ⟨_,_,un,_,square,_,_⟩ := forest_rules h
@@ -1388,8 +898,6 @@ theorem piece_apart {a S C D : ℕ} {R T U : Finset ℕ} (h : ((∀p∈R,p.Prime
     ct.1 du.1 ((dvd_mul_right C D).trans both) ((dvd_mul_left D C).trans both) both square un
     ct.2.1 du.2.1 ct.2.2.2 du.2.2.2
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem piece_cover {a S C D : ℕ} {R T U : Finset ℕ} (h : ((∀p∈R,p.Prime ∧ p≠2 ∧ p≠3) ∧ (Disjoint R ({3,7,11,17,43,67,83,257,331,661} : Finset ℕ)) ∧ (5∈R) ∧ (S*257=2^a+1) ∧ (S*2^18*(∏p∈R,(p+1))=2^(a+1)*3^6*(∏p∈R,p)) ∧ ((∑p∈R,(p+1).factorization 3)≤6)))
     (ct : ((T⊆R) ∧ (∀q∈R,q∣S → (q∈T ↔ q∣C)) ∧ (∀q∈R,∀r∈R,q∣r+1 → (q∈T ↔ r∈T)) ∧ (∀q∈T,q∣C ∨ ∃r∈T,q∣r+1))) (du : ((U⊆R) ∧ (∀q∈R,q∣S → (q∈U ↔ q∣D)) ∧ (∀q∈R,∀r∈R,q∣r+1 → (q∈U ↔ r∈U)) ∧ (∀q∈U,q∣D ∨ ∃r∈U,q∣r+1))) (both : C*D=S) : T∪U=R := by
   classical
@@ -1419,8 +927,6 @@ namespace ElevenEight
 open Finset
 open BinarySourceComponent
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem piece_numeric {a S C : ℕ} {R T : Finset ℕ} (h : ((∀p∈R,p.Prime ∧ p≠2 ∧ p≠3) ∧ (Disjoint R ({3,7,11,17,43,67,83,257,331,661} : Finset ℕ)) ∧ (5∈R) ∧ (S*257=2^a+1) ∧ (S*2^18*(∏p∈R,(p+1))=2^(a+1)*3^6*(∏p∈R,p)) ∧ ((∑p∈R,(p+1).factorization 3)≤6)))
     (ct : ((T⊆R) ∧ (∀q∈R,q∣S → (q∈T ↔ q∣C)) ∧ (∀q∈R,∀r∈R,q∣r+1 → (q∈T ↔ r∈T)) ∧ (∀q∈T,q∣C ∨ ∃r∈T,q∣r+1))) (cs : C∣S) (no3 : ¬3∣S) :
     ∃t,(fun T : Finset ℕ => ∏p∈T,(((p:ℚ)+1)/p)) T*(C:ℚ)=(3:ℚ)^((fun T : Finset ℕ => ∑p∈T,(p+1).factorization 3) T)*2^t := by
@@ -1454,8 +960,6 @@ theorem piece_numeric {a S C : ℕ} {R T : Finset ℕ} (h : ((∀p∈R,p.Prime �
   rw [prod_div_distrib,div_mul_eq_mul_div,div_eq_iff nz]
   linarith only [raw]
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem piece_properties {a S C : ℕ} {R T : Finset ℕ} (h : ((∀p∈R,p.Prime ∧ p≠2 ∧ p≠3) ∧ (Disjoint R ({3,7,11,17,43,67,83,257,331,661} : Finset ℕ)) ∧ (5∈R) ∧ (S*257=2^a+1) ∧ (S*2^18*(∏p∈R,(p+1))=2^(a+1)*3^6*(∏p∈R,p)) ∧ ((∑p∈R,(p+1).factorization 3)≤6))) (ct : ((T⊆R) ∧ (∀q∈R,q∣S → (q∈T ↔ q∣C)) ∧ (∀q∈R,∀r∈R,q∣r+1 → (q∈T ↔ r∈T)) ∧ (∀q∈T,q∣C ∨ ∃r∈T,q∣r+1))) :
     (∀p∈T,p.Prime ∧ p≠2 ∧ p≠3) ∧
     (∀p∈T,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈T) ∧
@@ -1474,8 +978,6 @@ theorem piece_properties {a S C : ℕ} {R T : Finset ℕ} (h : ((∀p∈R,p.Prim
   · exact (amount_mono ct.1 (fun p hp => (h.1 p hp).1.pos)).trans (amount_whole h)
   · exact (sum_le_sum_of_subset_of_nonneg ct.1 (fun p _ _ => Nat.zero_le ((p+1).factorization 3))).trans h.2.2.2.2.2
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 /-- An uncharged geometric component contains the Mersenne prime dictated by its base. -/
 theorem free_mersenne {a S C b u : ℕ} {R T : Finset ℕ} (h : ((∀p∈R,p.Prime ∧ p≠2 ∧ p≠3) ∧ (Disjoint R ({3,7,11,17,43,67,83,257,331,661} : Finset ℕ)) ∧ (5∈R) ∧ (S*257=2^a+1) ∧ (S*2^18*(∏p∈R,(p+1))=2^(a+1)*3^6*(∏p∈R,p)) ∧ ((∑p∈R,(p+1).factorization 3)≤6))) (ct : ((T⊆R) ∧ (∀q∈R,q∣S → (q∈T ↔ q∣C)) ∧ (∀q∈R,∀r∈R,q∣r+1 → (q∈T ↔ r∈T)) ∧ (∀q∈T,q∣C ∨ ∃r∈T,q∣r+1)))
     (cs : C∣S) (no3 : ¬3∣S) (even : Even b) (big : 8≤b) (hU : 2≤u)
@@ -1515,11 +1017,8 @@ theorem free_mersenne {a S C b u : ℕ} {R T : Finset ℕ} (h : ((∀p∈R,p.Pri
 
 end ElevenEight
 
-
 namespace ElevenEight
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 /-- The quotient of two consecutive levels of the even exponent tower is between
 256/257 and 1 times its binary scale. -/
 theorem quotient_scale {b u C : ℕ} (hb : 8 ≤ b) (hu : 2 ≤ u)
@@ -1544,8 +1043,6 @@ theorem quotient_scale {b u C : ℕ} (hb : 8 ≤ b) (hu : 2 ≤ u)
   · nlinarith only [eq,diff,congrArg (fun z : ℕ => B*z) diff,enough]
   · exact small
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem gap {x : ℚ} {m t d : ℕ} (j : ℕ)
     (lo : 256/257≤x) (hi : x≤187353/131072) (eq : x*2^d=(m:ℚ)*2^t)
     (lower : (m:ℚ)<(256/257)*2^(j+1)) (upper : (187353/131072:ℚ)*2^j<(m:ℚ)) : False := by
@@ -1563,8 +1060,6 @@ private theorem gap {x : ℚ} {m t d : ℕ} (j : ℕ)
     have strict := mul_lt_mul_of_pos_right lower tp
     nlinarith only [eq,comp,strict]
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem pin {x : ℚ} {m t d : ℕ} (j : ℕ)
     (lo : 256/257≤x) (hi : x≤187353/131072) (eq : x*2^d=(m:ℚ)*2^t)
     (lower : (m:ℚ)<(256/257)*2^(j+2)) (upper : (187353/131072:ℚ)*2^j<(m:ℚ)) :
@@ -1586,8 +1081,6 @@ private theorem pin {x : ℚ} {m t d : ℕ} (j : ℕ)
     nlinarith only [eq,comp,strict]
   omega
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 /-- Below the total residual abundance only even ternary valuations fit between
 consecutive powers of two. A two-unit component cannot contain the prime five. -/
 theorem charge_cases {C b u t v : ℕ} {A : ℚ} (hb : 8≤b) (hu : 2≤u)
@@ -1640,11 +1133,8 @@ theorem charge_cases {C b u t v : ℕ} {A : ℚ} (hb : 8≤b) (hu : 2≤u)
 
 end ElevenEight
 
-
 namespace ElevenEight
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem scaled_value {A r : ℚ} {b u C : ℕ} (hu : 2≤u)
     (shape : C*(2^b+1)=2^(b*u)+1) (value : A*(C:ℚ)=r*(2:ℚ)^(b*(u-1))) :
     A*(1+1/(2:ℚ)^(b*u)) = r*(1+1/(2:ℚ)^b) := by
@@ -1667,8 +1157,6 @@ private theorem scaled_value {A r : ℚ} {b u C : ℕ} (hu : 2≤u)
   field_simp [bp.ne',yp.ne']
   linear_combination raw
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem small_error {A : ℚ} {j : ℕ} (small : A≤2) (big : 51≤j) :
     A*(1/(2:ℚ)^j)≤1/(2:ℚ)^50 := by
   have high : (2:ℚ)^51≤2^j := pow_le_pow_right₀ (by norm_num) big
@@ -1677,8 +1165,6 @@ private theorem small_error {A : ℚ} {j : ℕ} (small : A≤2) (big : 51≤j) :
   norm_num at high ⊢
   linarith only [small,high]
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem first_two_window {A : ℚ} {u C : ℕ} (hu : 7≤u) (lo : 1≤A) (hi : A≤2)
     (shape : C*(2^8+1)=2^(8*u)+1) (value : A*(C:ℚ)=(9/8)*(2:ℚ)^(8*(u-1))) :
     (2313/2048-1/(2:ℚ)^50)≤A ∧ A≤2313/2048+1/(2:ℚ)^50 := by
@@ -1688,8 +1174,6 @@ theorem first_two_window {A : ℚ} {u C : ℕ} (hu : 7≤u) (lo : 1≤A) (hi : A
   norm_num only [show (2:ℚ)^8=256 by norm_num] at law
   constructor <;> nlinarith only [law,small,pos]
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem later_window {A r : ℚ} {b u C : ℕ} (hb : 51≤b) (hu : 2≤u) (lo : 1≤A) (hi : A≤2)
     (rl : 0≤r) (rh : r≤2) (shape : C*(2^b+1)=2^(b*u)+1) (value : A*(C:ℚ)=r*(2:ℚ)^(b*(u-1))) :
     r-1/(2:ℚ)^50≤A ∧ A≤r+1/(2:ℚ)^50 := by
@@ -1706,10 +1190,6 @@ end ElevenEight
 namespace ElevenEightFirstNumeric
 open Finset E5RemainderLeaves
 
-
-
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem low_node {Q K D : Finset ℕ} {v : ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤v) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50)))
     (sub : K⊆Q) (ban : Disjoint Q D)
     (J R factors : Finset ℕ) (t g z : ℕ) (f : ℕ→ℕ)
@@ -1758,16 +1238,12 @@ end ElevenEightFirstNumeric
 namespace ElevenEightFirstNeeds23
 open Finset E5RemainderLeaves ElevenEightFirstNumeric
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n7 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50))) (inc : ({31} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,23,43,47,61,67,83,257,331,661} : Finset ℕ)) : False := by
   apply low_node h inc ban ({127,8191,131071,524287} : Finset ℕ) ({31} : Finset ℕ) ({2,5} : Finset ℕ)
     2 71 10 (fun q : ℕ => if q=31 then 114 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n4 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50))) (inc : ({31,61} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,23,43,47,67,83,257,331,661} : Finset ℕ)) : False := by
   have n5 (inc : ({31,61,71} : Finset ℕ)⊆Q)
@@ -1788,8 +1264,6 @@ private theorem n4 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3)
     rw [show ({3,5,7,11,17,23,43,47,67,71,83,257,331,661} : Finset ℕ)=insert 71 ({3,5,7,11,17,23,43,47,67,83,257,331,661} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n0 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50))) (inc : (∅ : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,23,43,67,83,257,331,661} : Finset ℕ)) : False := by
   have n2 (inc : ({31,47} : Finset ℕ)⊆Q)
@@ -1828,16 +1302,12 @@ private theorem n0 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3)
     rw [show ({3,5,7,11,17,23,31,43,67,83,257,331,661} : Finset ℕ)=insert 31 ({3,5,7,11,17,23,43,67,83,257,331,661} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem exclusion {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50)))
     (inc : (∅ : Finset ℕ)⊆Q) (ban : Disjoint Q ({3,5,7,11,17,23,43,67,83,257,331,661} : Finset ℕ)) : False := n0 h inc ban
 end ElevenEightFirstNeeds23
 namespace ElevenEightFirstNeeds31
 open Finset E5RemainderLeaves ElevenEightFirstNumeric
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n0 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50))) (inc : (∅ : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,31,43,67,83,257,331,661} : Finset ℕ)) : False := by
   have n1 (inc : ({23} : Finset ℕ)⊆Q)
@@ -1858,24 +1328,18 @@ private theorem n0 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3)
     rw [show ({3,5,7,11,17,23,31,43,67,83,257,331,661} : Finset ℕ)=insert 23 ({3,5,7,11,17,31,43,67,83,257,331,661} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem exclusion {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50)))
     (inc : (∅ : Finset ℕ)⊆Q) (ban : Disjoint Q ({3,5,7,11,17,31,43,67,83,257,331,661} : Finset ℕ)) : False := n0 h inc ban
 end ElevenEightFirstNeeds31
 namespace ElevenEightFirstNeeds47
 open Finset E5RemainderLeaves ElevenEightFirstNumeric
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n15 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50))) (inc : ({31} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,23,43,47,61,67,83,257,331,661} : Finset ℕ)) : False := by
   apply low_node h inc ban ({127,8191,131071,524287} : Finset ℕ) ({31} : Finset ℕ) ({2,5} : Finset ℕ)
     2 71 10 (fun q : ℕ => if q=31 then 114 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n12 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50))) (inc : ({31,61} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,23,43,47,67,83,257,331,661} : Finset ℕ)) : False := by
   have n13 (inc : ({31,61,71} : Finset ℕ)⊆Q)
@@ -1896,16 +1360,12 @@ private theorem n12 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,5,7,11,17,23,43,47,67,71,83,257,331,661} : Finset ℕ)=insert 71 ({3,5,7,11,17,23,43,47,67,83,257,331,661} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n8 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50))) (inc : ({23,31} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,47,61,67,83,257,331,661} : Finset ℕ)) : False := by
   apply low_node h inc ban ({127,8191,131071,524287} : Finset ℕ) ({23,31} : Finset ℕ) ({2,3,5,7,13} : Finset ℕ)
     1 191 20 (fun q : ℕ => if q=23 then 137 else if q=31 then 318 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n3 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50))) (inc : ({23,31,61} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,47,67,83,257,331,661} : Finset ℕ)) : False := by
   have n5 (inc : ({23,31,61,127,137} : Finset ℕ)⊆Q)
@@ -1940,8 +1400,6 @@ private theorem n3 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3)
     rw [show ({3,5,7,11,17,43,47,67,83,127,257,331,661} : Finset ℕ)=insert 127 ({3,5,7,11,17,43,47,67,83,257,331,661} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n0 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50))) (inc : (∅ : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,47,67,83,257,331,661} : Finset ℕ)) : False := by
   have n2 (inc : ({23,31} : Finset ℕ)⊆Q)
@@ -1998,16 +1456,12 @@ private theorem n0 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3)
     rw [show ({3,5,7,11,17,23,43,47,67,83,257,331,661} : Finset ℕ)=insert 23 ({3,5,7,11,17,43,47,67,83,257,331,661} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem exclusion {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50)))
     (inc : (∅ : Finset ℕ)⊆Q) (ban : Disjoint Q ({3,5,7,11,17,43,47,67,83,257,331,661} : Finset ℕ)) : False := n0 h inc ban
 end ElevenEightFirstNeeds47
 namespace ElevenEightFirstNeeds8191
 open Finset E5RemainderLeaves ElevenEightFirstNumeric
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n45 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50))) (inc : ({31} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,23,43,47,67,83,257,331,661,8191} : Finset ℕ)) : False := by
   have n47 (inc : ({31,61,71} : Finset ℕ)⊆Q)
@@ -2042,32 +1496,24 @@ private theorem n45 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,5,7,11,17,23,43,47,61,67,83,257,331,661,8191} : Finset ℕ)=insert 61 ({3,5,7,11,17,23,43,47,67,83,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n44 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50))) (inc : ({31,47} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,23,43,67,83,257,331,661,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({127,131071,524287} : Finset ℕ) ({31,47} : Finset ℕ) ({2,3,5,11} : Finset ℕ)
     1 191 14 (fun q : ℕ => if q=31 then 61 else if q=47 then 204 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n38 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50))) (inc : ({23,31,61,127} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,47,67,83,137,257,331,661,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({23,61,127} : Finset ℕ) ({2,3,5,7,11} : Finset ℕ)
     1 191 42 (fun q : ℕ => if q=23 then 367 else if q=61 then 487 else if q=127 then 621 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n37 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50))) (inc : ({23,31,61,127,137} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,47,67,83,257,331,661,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({61,127,137} : Finset ℕ) ({2,3,11} : Finset ℕ)
     0 2 62 (fun q : ℕ => if q=61 then 376 else if q=127 then 376 else if q=137 then 376 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n34 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50))) (inc : ({23,31} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,47,67,83,257,331,661,8191} : Finset ℕ)) : False := by
   have n36 (inc : ({23,31,61,127} : Finset ℕ)⊆Q)
@@ -2106,16 +1552,12 @@ private theorem n34 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,5,7,11,17,43,47,61,67,83,257,331,661,8191} : Finset ℕ)=insert 61 ({3,5,7,11,17,43,47,67,83,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n32 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50))) (inc : ({23,31,47,61} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,67,83,127,257,331,367,661,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({23,47,61} : Finset ℕ) ({3,11} : Finset ℕ)
     0 2 98 (fun q : ℕ => if q=23 then 675 else if q=47 then 675 else if q=61 then 487 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n27 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50))) (inc : ({23,31,47,61,367} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,67,83,127,257,331,661,8191} : Finset ℕ)) : False := by
   have n29 (inc : ({23,31,47,61,367,487,733} : Finset ℕ)⊆Q)
@@ -2150,16 +1592,12 @@ private theorem n27 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,5,7,11,17,43,67,83,127,257,331,487,661,8191} : Finset ℕ)=insert 487 ({3,5,7,11,17,43,67,83,127,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n22 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50))) (inc : ({23,31,47,61,127,751} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,67,83,257,331,487,661,1471,1951,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({23,61,127,751} : Finset ℕ) ({2,3,7,17,19,31,37} : Finset ℕ)
     0 2 1128 (fun q : ℕ => if q=23 then 11246 else if q=61 then 11246 else if q=127 then 11246 else if q=751 then 6007 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n19 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50))) (inc : ({23,31,47,61,127,751,1951} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,67,83,257,331,487,661,1471,8191} : Finset ℕ)) : False := by
   have n20 (inc : ({23,31,47,61,127,751,1951,6007} : Finset ℕ)⊆Q)
@@ -2180,16 +1618,12 @@ private theorem n19 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,5,7,11,17,43,67,83,257,331,487,661,1471,6007,8191} : Finset ℕ)=insert 6007 ({3,5,7,11,17,43,67,83,257,331,487,661,1471,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n17 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50))) (inc : ({23,31,47,61,127,751,1471} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,67,83,257,331,487,661,6007,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({61,127,751,1471} : Finset ℕ) ({2,3,5,7,37,97,103} : Finset ℕ)
     0 2 4853 (fun q : ℕ => if q=61 then 15493 else if q=127 then 103747 else if q=751 then 103747 else if q=1471 then 103747 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n14 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50))) (inc : ({23,31,47,61,127,751,1471,6007} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,67,83,257,331,487,661,8191} : Finset ℕ)) : False := by
   have n15 (inc : ({23,31,47,61,127,751,1471,6007,31231} : Finset ℕ)⊆Q)
@@ -2210,8 +1644,6 @@ private theorem n14 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,5,7,11,17,43,67,83,257,331,487,661,8191,31231} : Finset ℕ)=insert 31231 ({3,5,7,11,17,43,67,83,257,331,487,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n11 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50))) (inc : ({23,31,47,61,127} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,67,83,257,331,487,661,8191} : Finset ℕ)) : False := by
   have n13 (inc : ({23,31,47,61,127,751,1471} : Finset ℕ)⊆Q)
@@ -2268,8 +1700,6 @@ private theorem n11 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,5,7,11,17,43,67,83,257,331,487,661,751,8191} : Finset ℕ)=insert 751 ({3,5,7,11,17,43,67,83,257,331,487,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n6 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50))) (inc : ({23,31,47,61,127,487} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,67,83,257,331,661,8191} : Finset ℕ)) : False := by
   have n7 (inc : ({23,31,47,61,127,487,8647} : Finset ℕ)⊆Q)
@@ -2304,8 +1734,6 @@ private theorem n6 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3)
     rw [show ({3,5,7,11,17,43,67,83,257,331,661,8191,8647} : Finset ℕ)=insert 8647 ({3,5,7,11,17,43,67,83,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n3 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50))) (inc : ({23,31,47} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,67,83,257,331,661,8191} : Finset ℕ)) : False := by
   have n5 (inc : ({23,31,47,61,127} : Finset ℕ)⊆Q)
@@ -2348,8 +1776,6 @@ private theorem n3 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3)
     rw [show ({3,5,7,11,17,43,61,67,83,257,331,661,8191} : Finset ℕ)=insert 61 ({3,5,7,11,17,43,67,83,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n0 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50))) (inc : (∅ : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,67,83,257,331,661,8191} : Finset ℕ)) : False := by
   have n2 (inc : ({23,31} : Finset ℕ)⊆Q)
@@ -2406,18 +1832,12 @@ private theorem n0 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3)
     rw [show ({3,5,7,11,17,23,43,67,83,257,331,661,8191} : Finset ℕ)=insert 23 ({3,5,7,11,17,43,67,83,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem exclusion {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50)))
     (inc : (∅ : Finset ℕ)⊆Q) (ban : Disjoint Q ({3,5,7,11,17,43,67,83,257,331,661,8191} : Finset ℕ)) : False := n0 h inc ban
 end ElevenEightFirstNeeds8191
 namespace ElevenEightLaterNumeric
 open Finset E5RemainderLeaves
 
-
-
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem low_node {Q K D : Finset ℕ} {v : ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤v) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50)))
     (sub : K⊆Q) (ban : Disjoint Q D)
     (J R factors : Finset ℕ) (t g z : ℕ) (f : ℕ→ℕ)
@@ -2466,24 +1886,18 @@ end ElevenEightLaterNumeric
 namespace ElevenEightLaterNeedsOne
 open Finset E5RemainderLeaves ElevenEightLaterNumeric
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n210 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,59,67,71,79,83,89,107,127,257,331,661,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({5} : Finset ℕ) ({2,3,5,7,11} : Finset ℕ)
     3 151 18 (fun q : ℕ => if q=5 then 151 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n209 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,127} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,59,67,71,79,83,89,107,257,331,661,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({5,127} : Finset ℕ) ({2,3,5,7,11} : Finset ℕ)
     3 191 21 (fun q : ℕ => if q=5 then 179 else if q=127 then 716 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n204 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,59,67,71,79,83,257,331,661,8191} : Finset ℕ)) : False := by
   have n205 (inc : ({5,89} : Finset ℕ)⊆Q)
@@ -2522,16 +1936,12 @@ private theorem n204 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠
     rw [show ({3,7,11,17,19,23,29,31,43,47,53,59,67,71,79,83,89,257,331,661,8191} : Finset ℕ)=insert 89 ({3,7,11,17,19,23,29,31,43,47,53,59,67,71,79,83,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n203 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,79} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,59,67,71,83,107,127,157,257,331,661,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({79} : Finset ℕ) ({2,5,11} : Finset ℕ)
     3 191 24 (fun q : ℕ => if q=79 then 217 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n200 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,79,157} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,59,67,71,83,107,127,257,331,661,8191} : Finset ℕ)) : False := by
   have n201 (inc : ({5,79,157,191} : Finset ℕ)⊆Q)
@@ -2552,8 +1962,6 @@ private theorem n200 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠
     rw [show ({3,7,11,17,19,23,29,31,43,47,53,59,67,71,83,107,127,191,257,331,661,8191} : Finset ℕ)=insert 191 ({3,7,11,17,19,23,29,31,43,47,53,59,67,71,83,107,127,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n196 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,79,127} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,59,67,71,83,107,157,257,331,661,8191} : Finset ℕ)) : False := by
   have n197 (inc : ({5,79,127,191} : Finset ℕ)⊆Q)
@@ -2574,8 +1982,6 @@ private theorem n196 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠
     rw [show ({3,7,11,17,19,23,29,31,43,47,53,59,67,71,83,107,157,191,257,331,661,8191} : Finset ℕ)=insert 191 ({3,7,11,17,19,23,29,31,43,47,53,59,67,71,83,107,157,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n193 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,79,127,157} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,59,67,71,83,107,257,331,661,8191} : Finset ℕ)) : False := by
   have n194 (inc : ({5,79,127,157,191} : Finset ℕ)⊆Q)
@@ -2596,8 +2002,6 @@ private theorem n193 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠
     rw [show ({3,7,11,17,19,23,29,31,43,47,53,59,67,71,83,107,191,257,331,661,8191} : Finset ℕ)=insert 191 ({3,7,11,17,19,23,29,31,43,47,53,59,67,71,83,107,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n189 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,79} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,59,67,71,83,257,331,661,8191} : Finset ℕ)) : False := by
   have n190 (inc : ({5,79,107} : Finset ℕ)⊆Q)
@@ -2640,8 +2044,6 @@ private theorem n189 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠
     rw [show ({3,7,11,17,19,23,29,31,43,47,53,59,67,71,83,107,257,331,661,8191} : Finset ℕ)=insert 107 ({3,7,11,17,19,23,29,31,43,47,53,59,67,71,83,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n185 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,71} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,59,67,79,83,257,331,661,8191} : Finset ℕ)) : False := by
   have n186 (inc : ({5,71,127} : Finset ℕ)⊆Q)
@@ -2662,88 +2064,66 @@ private theorem n185 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠
     rw [show ({3,7,11,17,19,23,29,31,43,47,53,59,67,79,83,127,257,331,661,8191} : Finset ℕ)=insert 127 ({3,7,11,17,19,23,29,31,43,47,53,59,67,79,83,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n183 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,71,79,157} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,59,67,83,127,191,257,331,661,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({71,157} : Finset ℕ) ({2,3,5} : Finset ℕ)
     1 303 48 (fun q : ℕ => if q=71 then 283 else if q=157 then 303 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n182 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,71,79,157,191} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,59,67,83,127,257,331,661,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({71,157,191} : Finset ℕ) ({2,3,7} : Finset ℕ)
     0 2 65 (fun q : ℕ => if q=71 then 283 else if q=157 then 313 else if q=191 then 1226 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n179 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,71,79,127} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,59,67,83,157,191,257,331,661,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({71,79,127} : Finset ℕ) ({2,3,5,11} : Finset ℕ)
     1 383 52 (fun q : ℕ => if q=71 then 283 else if q=79 then 613 else if q=127 then 613 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n178 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,71,79,127,191} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,59,67,83,157,257,331,661,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({71,79,127,191} : Finset ℕ) ({2,3,5,7,11} : Finset ℕ)
     0 2 72 (fun q : ℕ => if q=71 then 283 else if q=79 then 631 else if q=127 then 1191 else if q=191 then 1191 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n175 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,71,79,127,157,313} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,59,67,83,191,257,283,331,383,661,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({71,127,313} : Finset ℕ) ({2,3,5,11,13,23} : Finset ℕ)
     1 903 107 (fun q : ℕ => if q=71 then 903 else if q=127 then 761 else if q=313 then 903 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n174 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,71,79,127,157,313,383} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,59,67,83,191,257,283,331,661,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({71,127,313,383} : Finset ℕ) ({2,3,5,11} : Finset ℕ)
     0 2 148 (fun q : ℕ => if q=71 then 1200 else if q=127 then 1200 else if q=313 then 1200 else if q=383 then 1200 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n171 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,71,79,127,157,283} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,59,67,83,191,257,313,331,383,661,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({127,157,283} : Finset ℕ) ({2,3,5,11,13} : Finset ℕ)
     1 956 111 (fun q : ℕ => if q=127 then 761 else if q=157 then 941 else if q=283 then 956 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n170 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,71,79,127,157,283,383} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,59,67,83,191,257,313,331,661,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({127,157,283,383} : Finset ℕ) ({2,3,5,11} : Finset ℕ)
     0 2 156 (fun q : ℕ => if q=127 then 1264 else if q=157 then 1264 else if q=283 then 1264 else if q=383 then 1264 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n168 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,71,79,127,157,283,313} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,59,67,83,191,257,331,383,661,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({127,283,313} : Finset ℕ) ({2,3,5,11,13} : Finset ℕ)
     1 2277 172 (fun q : ℕ => if q=127 then 761 else if q=283 then 1697 else if q=313 then 1877 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n167 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,71,79,127,157,283,313,383} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,59,67,83,191,257,331,661,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({127,283,313,383} : Finset ℕ) ({2,3,5,31} : Finset ℕ)
     0 2 315 (fun q : ℕ => if q=127 then 3854 else if q=283 then 3854 else if q=313 then 2503 else if q=383 then 1531 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n164 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,71,79,127,157} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,59,67,83,191,257,331,661,8191} : Finset ℕ)) : False := by
   have n166 (inc : ({5,71,79,127,157,283,313} : Finset ℕ)⊆Q)
@@ -2804,16 +2184,12 @@ private theorem n164 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠
     rw [show ({3,7,11,17,19,23,29,31,43,47,53,59,67,83,191,257,283,331,661,8191} : Finset ℕ)=insert 283 ({3,7,11,17,19,23,29,31,43,47,53,59,67,83,191,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n161 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,71,79,127,157,191,283,313} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,59,67,83,257,331,661,2503,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({127,191,283,313} : Finset ℕ) ({3,5,17,31} : Finset ℕ)
     0 2 1824 (fun q : ℕ => if q=127 then 15126 else if q=191 then 15126 else if q=283 then 15126 else if q=313 then 15126 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n158 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,71,79,127,157,191,283,313,2503} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,59,67,83,257,331,661,8191} : Finset ℕ)) : False := by
   have n159 (inc : ({5,71,79,127,157,191,283,313,2503,20023} : Finset ℕ)⊆Q)
@@ -2834,8 +2210,6 @@ private theorem n158 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠
     rw [show ({3,7,11,17,19,23,29,31,43,47,53,59,67,83,257,331,661,8191,20023} : Finset ℕ)=insert 20023 ({3,7,11,17,19,23,29,31,43,47,53,59,67,83,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n155 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,71,79,127,157,191} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,59,67,83,257,331,661,8191} : Finset ℕ)) : False := by
   have n157 (inc : ({5,71,79,127,157,191,283,313} : Finset ℕ)⊆Q)
@@ -2874,8 +2248,6 @@ private theorem n155 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠
     rw [show ({3,7,11,17,19,23,29,31,43,47,53,59,67,83,257,283,331,661,8191} : Finset ℕ)=insert 283 ({3,7,11,17,19,23,29,31,43,47,53,59,67,83,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n152 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,71,79} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,59,67,83,257,331,661,8191} : Finset ℕ)) : False := by
   have n154 (inc : ({5,71,79,127,157} : Finset ℕ)⊆Q)
@@ -2936,16 +2308,12 @@ private theorem n152 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠
     rw [show ({3,7,11,17,19,23,29,31,43,47,53,59,67,83,127,257,331,661,8191} : Finset ℕ)=insert 127 ({3,7,11,17,19,23,29,31,43,47,53,59,67,83,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n149 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,59} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,67,71,83,127,257,331,661,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({59} : Finset ℕ) ({2,3,5,11} : Finset ℕ)
     2 165 26 (fun q : ℕ => if q=59 then 165 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n146 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,59,127} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,67,71,83,257,331,661,8191} : Finset ℕ)) : False := by
   have n147 (inc : ({5,59,127,191} : Finset ℕ)⊆Q)
@@ -2966,24 +2334,18 @@ private theorem n146 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠
     rw [show ({3,7,11,17,19,23,29,31,43,47,53,67,71,83,191,257,331,661,8191} : Finset ℕ)=insert 191 ({3,7,11,17,19,23,29,31,43,47,53,67,71,83,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n144 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,59,71} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,67,83,127,257,331,661,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({59,71} : Finset ℕ) ({2,3} : Finset ℕ)
     0 2 44 (fun q : ℕ => if q=59 then 179 else if q=71 then 179 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n143 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,59,71,127} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,67,83,257,331,661,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({59,71,127} : Finset ℕ) ({2,3,5,11} : Finset ℕ)
     0 2 67 (fun q : ℕ => if q=59 then 532 else if q=71 then 283 else if q=127 then 532 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n140 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,53,67,83,257,331,661,8191} : Finset ℕ)) : False := by
   have n142 (inc : ({5,59,71} : Finset ℕ)⊆Q)
@@ -3048,16 +2410,12 @@ private theorem n140 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠
     rw [show ({3,7,11,17,19,23,29,31,43,47,53,59,67,83,257,331,661,8191} : Finset ℕ)=insert 59 ({3,7,11,17,19,23,29,31,43,47,53,67,83,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n138 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,53,79} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,67,83,127,157,257,331,661,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({53,79} : Finset ℕ) ({2,3} : Finset ℕ)
     0 2 45 (fun q : ℕ => if q=53 then 183 else if q=79 then 183 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n133 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,53,79,157} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,67,83,127,257,331,661,8191} : Finset ℕ)) : False := by
   have n135 (inc : ({5,53,79,157,211,313} : Finset ℕ)⊆Q)
@@ -3092,16 +2450,12 @@ private theorem n133 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠
     rw [show ({3,7,11,17,19,23,29,31,43,47,67,83,127,211,257,331,661,8191} : Finset ℕ)=insert 211 ({3,7,11,17,19,23,29,31,43,47,67,83,127,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n131 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,53,79,127} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,67,83,157,257,331,661,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({53,79,127} : Finset ℕ) ({2,3,5,11} : Finset ℕ)
     0 2 70 (fun q : ℕ => if q=53 then 211 else if q=79 then 631 else if q=127 then 1368 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n126 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,53,79,127,157} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,67,83,257,331,661,8191} : Finset ℕ)) : False := by
   have n128 (inc : ({5,53,79,127,157,211,421} : Finset ℕ)⊆Q)
@@ -3136,8 +2490,6 @@ private theorem n126 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠
     rw [show ({3,7,11,17,19,23,29,31,43,47,67,83,211,257,331,661,8191} : Finset ℕ)=insert 211 ({3,7,11,17,19,23,29,31,43,47,67,83,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n123 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,53} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,29,31,43,47,67,83,257,331,661,8191} : Finset ℕ)) : False := by
   have n125 (inc : ({5,53,79,127} : Finset ℕ)⊆Q)
@@ -3180,24 +2532,18 @@ private theorem n123 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠
     rw [show ({3,7,11,17,19,23,29,31,43,47,67,79,83,257,331,661,8191} : Finset ℕ)=insert 79 ({3,7,11,17,19,23,29,31,43,47,67,83,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n121 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,29} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,31,43,47,67,71,83,127,173,191,257,331,661,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({29} : Finset ℕ) ({2,3,5,7,11} : Finset ℕ)
     2 311 51 (fun q : ℕ => if q=29 then 311 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n120 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,29,191} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,31,43,47,67,71,83,127,173,257,331,661,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({29,191} : Finset ℕ) ({2,3,5} : Finset ℕ)
     1 383 70 (fun q : ℕ => if q=29 then 347 else if q=191 then 642 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n110 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,29,127} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,31,43,47,67,71,83,173,191,257,331,661,8191} : Finset ℕ)) : False := by
   have n112 (inc : ({5,29,127,347,383} : Finset ℕ)⊆Q)
@@ -3246,16 +2592,12 @@ private theorem n110 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠
     rw [show ({3,7,11,17,19,23,31,43,47,67,71,83,173,191,257,331,347,661,8191} : Finset ℕ)=insert 347 ({3,7,11,17,19,23,31,43,47,67,71,83,173,191,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n109 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,29,127,191} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,31,43,47,67,71,83,173,257,331,347,383,463,661,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({29,127,191} : Finset ℕ) ({2,3,5,7,11,13} : Finset ℕ)
     1 1653 158 (fun q : ℕ => if q=29 then 1653 else if q=127 then 761 else if q=191 then 1653 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n106 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,29,127,191,463} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,31,43,47,67,71,83,173,257,331,347,383,661,8191} : Finset ℕ)) : False := by
   have n107 (inc : ({5,29,127,191,463,761} : Finset ℕ)⊆Q)
@@ -3276,24 +2618,18 @@ private theorem n106 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠
     rw [show ({3,7,11,17,19,23,31,43,47,67,71,83,173,257,331,347,383,661,761,8191} : Finset ℕ)=insert 761 ({3,7,11,17,19,23,31,43,47,67,71,83,173,257,331,347,383,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n104 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,29,127,191,383} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,31,43,47,67,71,83,173,257,331,347,463,661,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({29,127,191,383} : Finset ℕ) ({2,3,5,7} : Finset ℕ)
     0 2 271 (fun q : ℕ => if q=29 then 2559 else if q=127 then 2559 else if q=191 then 2559 else if q=383 then 1531 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n103 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,29,127,191,383,463} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,31,43,47,67,71,83,173,257,331,347,661,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({127,191,383,463} : Finset ℕ) ({2,3,5,7,17} : Finset ℕ)
     0 2 660 (fun q : ℕ => if q=127 then 32024 else if q=191 then 32024 else if q=383 then 1531 else if q=463 then 32024 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n99 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,29,127,191} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,31,43,47,67,71,83,173,257,331,661,8191} : Finset ℕ)) : False := by
   have n100 (inc : ({5,29,127,191,347} : Finset ℕ)⊆Q)
@@ -3336,40 +2672,30 @@ private theorem n99 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,7,11,17,19,23,31,43,47,67,71,83,173,257,331,347,661,8191} : Finset ℕ)=insert 347 ({3,7,11,17,19,23,31,43,47,67,71,83,173,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n96 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,29,127,173,691} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,31,43,47,67,71,83,191,257,331,383,661,761,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({127,691} : Finset ℕ) ({2,3,5,11,13} : Finset ℕ)
     1 1418 232 (fun q : ℕ => if q=127 then 1418 else if q=691 then 1381 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n95 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,29,127,173,691,761} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,31,43,47,67,71,83,191,257,331,383,661,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({691,761} : Finset ℕ) ({2} : Finset ℕ)
     0 2 335 (fun q : ℕ => if q=691 then 1353 else if q=761 then 1353 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n89 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,29,127,173,383,691,1531,3061} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,31,43,47,67,71,83,191,257,331,661,1381,5527,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({127,691,3061} : Finset ℕ) ({2,3,17} : Finset ℕ)
     0 2 1422 (fun q : ℕ => if q=127 then 11206 else if q=691 then 11206 else if q=3061 then 6121 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n88 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,29,127,173,383,691,1531,3061,5527} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,31,43,47,67,71,83,191,257,331,661,1381,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({127,3061,5527} : Finset ℕ) ({2,3,5,7,17} : Finset ℕ)
     0 2 1915 (fun q : ℕ => if q=127 then 22721 else if q=3061 then 6121 else if q=5527 then 22721 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n85 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,29,127,173,383,691} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,31,43,47,67,71,83,191,257,331,661,1381,8191} : Finset ℕ)) : False := by
   have n87 (inc : ({5,29,127,173,383,691,1531,3061} : Finset ℕ)⊆Q)
@@ -3408,8 +2734,6 @@ private theorem n85 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,7,11,17,19,23,31,43,47,67,71,83,191,257,331,661,1381,1531,8191} : Finset ℕ)=insert 1531 ({3,7,11,17,19,23,31,43,47,67,71,83,191,257,331,661,1381,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n82 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,29,127,173,383,691,1381} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,31,43,47,67,71,83,191,257,331,661,8191} : Finset ℕ)) : False := by
   have n83 (inc : ({5,29,127,173,383,691,1381,1531} : Finset ℕ)⊆Q)
@@ -3430,8 +2754,6 @@ private theorem n82 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,7,11,17,19,23,31,43,47,67,71,83,191,257,331,661,1531,8191} : Finset ℕ)=insert 1531 ({3,7,11,17,19,23,31,43,47,67,71,83,191,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n79 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,29,127,173} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,31,43,47,67,71,83,191,257,331,661,8191} : Finset ℕ)) : False := by
   have n81 (inc : ({5,29,127,173,383,691} : Finset ℕ)⊆Q)
@@ -3488,8 +2810,6 @@ private theorem n79 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,7,11,17,19,23,31,43,47,67,71,83,191,257,331,383,661,8191} : Finset ℕ)=insert 383 ({3,7,11,17,19,23,31,43,47,67,71,83,191,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n76 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,29,127,173,191} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,31,43,47,67,71,83,257,331,661,8191} : Finset ℕ)) : False := by
   have n77 (inc : ({5,29,127,173,191,2767} : Finset ℕ)⊆Q)
@@ -3510,8 +2830,6 @@ private theorem n76 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,7,11,17,19,23,31,43,47,67,71,83,257,331,661,2767,8191} : Finset ℕ)=insert 2767 ({3,7,11,17,19,23,31,43,47,67,71,83,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n73 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,29} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,31,43,47,67,71,83,257,331,661,8191} : Finset ℕ)) : False := by
   have n75 (inc : ({5,29,127,173} : Finset ℕ)⊆Q)
@@ -3572,8 +2890,6 @@ private theorem n73 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,7,11,17,19,23,31,43,47,67,71,83,127,257,331,661,8191} : Finset ℕ)=insert 127 ({3,7,11,17,19,23,31,43,47,67,71,83,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n70 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,29,71} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,19,23,31,43,47,67,83,257,331,661,8191} : Finset ℕ)) : False := by
   have n71 (inc : ({5,29,71,283} : Finset ℕ)⊆Q)
@@ -3594,8 +2910,6 @@ private theorem n70 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,7,11,17,19,23,31,43,47,67,83,257,283,331,661,8191} : Finset ℕ)=insert 283 ({3,7,11,17,19,23,31,43,47,67,83,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n63 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,19} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,23,31,43,47,67,83,257,331,607,661,683,863,911,1151,8191} : Finset ℕ)) : False := by
   have n64 (inc : ({5,19,1367} : Finset ℕ)⊆Q)
@@ -3630,8 +2944,6 @@ private theorem n63 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,7,11,17,23,31,43,47,67,83,257,331,607,661,683,863,911,1151,1367,8191} : Finset ℕ)=insert 1367 ({3,7,11,17,23,31,43,47,67,83,257,331,607,661,683,863,911,1151,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n60 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,19,1151} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,23,31,43,47,67,83,257,331,607,661,683,863,911,8191} : Finset ℕ)) : False := by
   have n61 (inc : ({5,19,1151,1823} : Finset ℕ)⊆Q)
@@ -3652,16 +2964,12 @@ private theorem n60 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,7,11,17,23,31,43,47,67,83,257,331,607,661,683,863,911,1823,8191} : Finset ℕ)=insert 1823 ({3,7,11,17,23,31,43,47,67,83,257,331,607,661,683,863,911,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n58 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,19,911} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,23,31,43,47,67,83,257,331,607,661,683,863,3643,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({911} : Finset ℕ) ({2,3,5,7,17,37} : Finset ℕ)
     2 6143 1170 (fun q : ℕ => if q=911 then 10876 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n55 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,19,911,3643} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,23,31,43,47,67,83,257,331,607,661,683,863,8191} : Finset ℕ)) : False := by
   have n56 (inc : ({5,19,911,3643,6143} : Finset ℕ)⊆Q)
@@ -3682,8 +2990,6 @@ private theorem n55 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,7,11,17,23,31,43,47,67,83,257,331,607,661,683,863,6143,8191} : Finset ℕ)=insert 6143 ({3,7,11,17,23,31,43,47,67,83,257,331,607,661,683,863,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n51 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,19} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,23,31,43,47,67,83,257,331,607,661,683,8191} : Finset ℕ)) : False := by
   have n52 (inc : ({5,19,863} : Finset ℕ)⊆Q)
@@ -3726,8 +3032,6 @@ private theorem n51 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,7,11,17,23,31,43,47,67,83,257,331,607,661,683,863,8191} : Finset ℕ)=insert 863 ({3,7,11,17,23,31,43,47,67,83,257,331,607,661,683,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n48 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,19,683} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,23,31,43,47,67,83,257,331,607,661,8191} : Finset ℕ)) : False := by
   have n49 (inc : ({5,19,683,2731} : Finset ℕ)⊆Q)
@@ -3748,8 +3052,6 @@ private theorem n48 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,7,11,17,23,31,43,47,67,83,257,331,607,661,2731,8191} : Finset ℕ)=insert 2731 ({3,7,11,17,23,31,43,47,67,83,257,331,607,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n44 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,19,607} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,23,31,43,47,67,83,257,331,661,6143,6911,7283,8191,19423} : Finset ℕ)) : False := by
   have n45 (inc : ({5,19,607,21851} : Finset ℕ)⊆Q)
@@ -3770,16 +3072,12 @@ private theorem n44 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,7,11,17,23,31,43,47,67,83,257,331,661,6143,6911,7283,8191,19423,21851} : Finset ℕ)=insert 21851 ({3,7,11,17,23,31,43,47,67,83,257,331,661,6143,6911,7283,8191,19423} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n43 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,19,607,19423} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,23,31,43,47,67,83,257,331,661,6143,6911,7283,8191} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({19423} : Finset ℕ) ({2,3,5,7,11,17,23} : Finset ℕ)
     3 27647 3942 (fun q : ℕ => if q=19423 then 114010 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n38 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,19,607} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,23,31,43,47,67,83,257,331,661,6143,8191} : Finset ℕ)) : False := by
   have n39 (inc : ({5,19,607,6911} : Finset ℕ)⊆Q)
@@ -3818,8 +3116,6 @@ private theorem n38 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,7,11,17,23,31,43,47,67,83,257,331,661,6143,6911,8191} : Finset ℕ)=insert 6911 ({3,7,11,17,23,31,43,47,67,83,257,331,661,6143,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n31 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,19,607,6143} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,23,31,43,47,67,83,257,331,661,7283,8191,19423,21851} : Finset ℕ)) : False := by
   have n33 (inc : ({5,19,607,6143,24571,58271} : Finset ℕ)⊆Q)
@@ -3868,8 +3164,6 @@ private theorem n31 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,7,11,17,23,31,43,47,67,83,257,331,661,7283,8191,19423,21851,24571} : Finset ℕ)=insert 24571 ({3,7,11,17,23,31,43,47,67,83,257,331,661,7283,8191,19423,21851} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n28 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,19,607,6143,21851} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,23,31,43,47,67,83,257,331,661,7283,8191,19423} : Finset ℕ)) : False := by
   have n29 (inc : ({5,19,607,6143,21851,24571} : Finset ℕ)⊆Q)
@@ -3890,8 +3184,6 @@ private theorem n28 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,7,11,17,23,31,43,47,67,83,257,331,661,7283,8191,19423,24571} : Finset ℕ)=insert 24571 ({3,7,11,17,23,31,43,47,67,83,257,331,661,7283,8191,19423} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n22 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,19,607,6143,19423} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,23,31,43,47,67,83,257,331,661,7283,8191,24571} : Finset ℕ)) : False := by
   have n23 (inc : ({5,19,607,6143,19423,36857} : Finset ℕ)⊆Q)
@@ -3926,8 +3218,6 @@ private theorem n22 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,7,11,17,23,31,43,47,67,83,257,331,661,7283,8191,24571,36857} : Finset ℕ)=insert 36857 ({3,7,11,17,23,31,43,47,67,83,257,331,661,7283,8191,24571} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n17 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,19,607,6143,19423,24571} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,23,31,43,47,67,83,257,331,661,7283,8191} : Finset ℕ)) : False := by
   have n18 (inc : ({5,19,607,6143,19423,24571,73727} : Finset ℕ)⊆Q)
@@ -3962,8 +3252,6 @@ private theorem n17 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,7,11,17,23,31,43,47,67,83,257,331,661,7283,8191,73727} : Finset ℕ)=insert 73727 ({3,7,11,17,23,31,43,47,67,83,257,331,661,7283,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n11 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,19,607,6143,7283,524287} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,23,31,43,47,67,83,257,331,661,8191,786431} : Finset ℕ)) : False := by
   have n12 (inc : ({5,19,607,6143,7283,524287,1048573} : Finset ℕ)⊆Q)
@@ -3984,8 +3272,6 @@ private theorem n11 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,7,11,17,23,31,43,47,67,83,257,331,661,8191,786431,1048573} : Finset ℕ)=insert 1048573 ({3,7,11,17,23,31,43,47,67,83,257,331,661,8191,786431} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n6 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,19,607,6143,7283,524287,786431} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,23,31,43,47,67,83,257,331,661,8191} : Finset ℕ)) : False := by
   have n8 (inc : ({5,19,607,6143,7283,524287,786431,1048573,1572607} : Finset ℕ)⊆Q)
@@ -4020,8 +3306,6 @@ private theorem n6 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3)
     rw [show ({3,7,11,17,23,31,43,47,67,83,257,331,661,8191,1048573} : Finset ℕ)=insert 1048573 ({3,7,11,17,23,31,43,47,67,83,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n3 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5,19,607,6143} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,23,31,43,47,67,83,257,331,661,8191} : Finset ℕ)) : False := by
   have n5 (inc : ({5,19,607,6143,7283,524287} : Finset ℕ)⊆Q)
@@ -4082,8 +3366,6 @@ private theorem n3 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3)
     rw [show ({3,7,11,17,23,31,43,47,67,83,257,331,661,7283,8191} : Finset ℕ)=insert 7283 ({3,7,11,17,23,31,43,47,67,83,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n0 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50))) (inc : ({5} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,7,11,17,23,31,43,47,67,83,257,331,661,8191} : Finset ℕ)) : False := by
   have n2 (inc : ({5,19,607} : Finset ℕ)⊆Q)
@@ -4148,18 +3430,12 @@ private theorem n0 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3)
     rw [show ({3,7,11,17,19,23,31,43,47,67,83,257,331,661,8191} : Finset ℕ)=insert 19 ({3,7,11,17,23,31,43,47,67,83,257,331,661,8191} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem exclusion {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤4) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (81/64-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤81/64+1/(2:ℚ)^50)))
     (inc : ({5} : Finset ℕ)⊆Q) (ban : Disjoint Q ({3,7,11,17,23,31,43,47,67,83,257,331,661,8191} : Finset ℕ)) : False := n0 h inc ban
 end ElevenEightLaterNeedsOne
 namespace ElevenEightLateTwoNumeric
 open Finset E5RemainderLeaves
 
-
-
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem low_node {Q K D : Finset ℕ} {v : ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤v) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (9/8-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤9/8+1/(2:ℚ)^50)))
     (sub : K⊆Q) (ban : Disjoint Q D)
     (J R factors : Finset ℕ) (t g z : ℕ) (f : ℕ→ℕ)
@@ -4208,8 +3484,6 @@ end ElevenEightLateTwoNumeric
 namespace ElevenEightLateTwoImpossible
 open Finset E5RemainderLeaves ElevenEightLateTwoNumeric
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n65 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (9/8-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤9/8+1/(2:ℚ)^50))) (inc : ({31} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,23,43,47,67,83,257,331,661} : Finset ℕ)) : False := by
   have n67 (inc : ({31,61,71} : Finset ℕ)⊆Q)
@@ -4244,8 +3518,6 @@ private theorem n65 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,5,7,11,17,23,43,47,61,67,83,257,331,661} : Finset ℕ)=insert 61 ({3,5,7,11,17,23,43,47,67,83,257,331,661} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n62 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (9/8-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤9/8+1/(2:ℚ)^50))) (inc : ({31,47} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,23,43,67,83,257,331,661} : Finset ℕ)) : False := by
   have n63 (inc : ({31,47,61} : Finset ℕ)⊆Q)
@@ -4266,24 +3538,18 @@ private theorem n62 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,5,7,11,17,23,43,61,67,83,257,331,661} : Finset ℕ)=insert 61 ({3,5,7,11,17,23,43,67,83,257,331,661} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n55 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (9/8-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤9/8+1/(2:ℚ)^50))) (inc : ({23,31,61} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,47,67,83,127,137,257,331,661} : Finset ℕ)) : False := by
   apply low_node h inc ban ({8191,131071,524287} : Finset ℕ) ({23,61} : Finset ℕ) ({2,3,5,7,11} : Finset ℕ)
     1 191 36 (fun q : ℕ => if q=23 then 243 else if q=61 then 243 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n54 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (9/8-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤9/8+1/(2:ℚ)^50))) (inc : ({23,31,61,137} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,47,67,83,127,257,331,661} : Finset ℕ)) : False := by
   apply low_node h inc ban ({8191,131071,524287} : Finset ℕ) ({61,137} : Finset ℕ) ({2,11} : Finset ℕ)
     0 2 49 (fun q : ℕ => if q=61 then 204 else if q=137 then 204 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n50 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (9/8-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤9/8+1/(2:ℚ)^50))) (inc : ({23,31,61,127} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,47,67,83,137,257,331,661} : Finset ℕ)) : False := by
   have n51 (inc : ({23,31,61,127,191} : Finset ℕ)⊆Q)
@@ -4304,16 +3570,12 @@ private theorem n50 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,5,7,11,17,43,47,67,83,137,191,257,331,661} : Finset ℕ)=insert 191 ({3,5,7,11,17,43,47,67,83,137,257,331,661} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n49 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (9/8-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤9/8+1/(2:ℚ)^50))) (inc : ({23,31,61,127,137} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,47,67,83,257,331,661} : Finset ℕ)) : False := by
   apply low_node h inc ban ({8191,131071,524287} : Finset ℕ) ({61,127,137} : Finset ℕ) ({2,3,11} : Finset ℕ)
     0 2 82 (fun q : ℕ => if q=61 then 487 else if q=127 then 518 else if q=137 then 518 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n46 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (9/8-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤9/8+1/(2:ℚ)^50))) (inc : ({23,31} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,47,67,83,257,331,661} : Finset ℕ)) : False := by
   have n48 (inc : ({23,31,61,127} : Finset ℕ)⊆Q)
@@ -4370,16 +3632,12 @@ private theorem n46 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,5,7,11,17,43,47,61,67,83,257,331,661} : Finset ℕ)=insert 61 ({3,5,7,11,17,43,47,67,83,257,331,661} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n42 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (9/8-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤9/8+1/(2:ℚ)^50))) (inc : ({23,31,47,61} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,67,83,257,331,367,487,661} : Finset ℕ)) : False := by
   apply low_node h inc ban ({8191,131071,524287} : Finset ℕ) ({23,47,61} : Finset ℕ) ({2,3,11} : Finset ℕ)
     0 2 161 (fun q : ℕ => if q=23 then 1237 else if q=47 then 751 else if q=61 then 1237 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n39 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (9/8-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤9/8+1/(2:ℚ)^50))) (inc : ({23,31,47,61,487} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,67,83,257,331,367,661} : Finset ℕ)) : False := by
   have n40 (inc : ({23,31,47,61,487,751} : Finset ℕ)⊆Q)
@@ -4400,16 +3658,12 @@ private theorem n39 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,5,7,11,17,43,67,83,257,331,367,661,751} : Finset ℕ)=insert 751 ({3,5,7,11,17,43,67,83,257,331,367,661} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n33 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (9/8-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤9/8+1/(2:ℚ)^50))) (inc : ({23,31,47,61,367,733,751} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,67,83,257,331,487,661,1951} : Finset ℕ)) : False := by
   apply low_node h inc ban ({8191,131071,524287} : Finset ℕ) ({61,733,751} : Finset ℕ) ({3,5,11,19,37} : Finset ℕ)
     0 2 1340 (fun q : ℕ => if q=61 then 26755 else if q=733 then 26755 else if q=751 then 6007 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n29 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (9/8-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤9/8+1/(2:ℚ)^50))) (inc : ({23,31,47,61,367,733,751,1951,8191} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,67,83,257,331,487,661,6007,15607} : Finset ℕ)) : False := by
   have n30 (inc : ({23,31,47,61,367,733,751,1951,8191,16381} : Finset ℕ)⊆Q)
@@ -4430,16 +3684,12 @@ private theorem n29 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,5,7,11,17,43,67,83,257,331,487,661,6007,15607,16381} : Finset ℕ)=insert 16381 ({3,5,7,11,17,43,67,83,257,331,487,661,6007,15607} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n28 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (9/8-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤9/8+1/(2:ℚ)^50))) (inc : ({23,31,47,61,367,733,751,1951,8191,15607} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,67,83,257,331,487,661,6007} : Finset ℕ)) : False := by
   apply low_node h inc ban ({131071,524287} : Finset ℕ) ({733,751,8191,15607} : Finset ℕ) ({3,5,7,17,97} : Finset ℕ)
     0 2 21218 (fun q : ℕ => if q=733 then 293880 else if q=751 then 293880 else if q=8191 then 262111 else if q=15607 then 293880 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n22 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (9/8-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤9/8+1/(2:ℚ)^50))) (inc : ({23,31,47,61,367,733,751,1951,6007,15607} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,67,83,257,331,487,661,499423} : Finset ℕ)) : False := by
   have n23 (inc : ({23,31,47,61,367,733,751,1951,6007,15607,524287} : Finset ℕ)⊆Q)
@@ -4460,16 +3710,12 @@ private theorem n22 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,5,7,11,17,43,67,83,257,331,487,661,499423,524287} : Finset ℕ)=insert 524287 ({3,5,7,11,17,43,67,83,257,331,487,661,499423} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n21 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (9/8-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤9/8+1/(2:ℚ)^50))) (inc : ({23,31,47,61,367,733,751,1951,6007,15607,499423} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,67,83,257,331,487,661} : Finset ℕ)) : False := by
   apply low_node h inc ban (∅ : Finset ℕ) ({733,6007,499423} : Finset ℕ) ({2,3,5,7,1103} : Finset ℕ)
     0 2 1342618 (fun q : ℕ => if q=733 then 8137115 else if q=6007 then 8137115 else if q=499423 then 8137115 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n18 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (9/8-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤9/8+1/(2:ℚ)^50))) (inc : ({23,31,47,61,367,733,751,1951} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,67,83,257,331,487,661} : Finset ℕ)) : False := by
   have n20 (inc : ({23,31,47,61,367,733,751,1951,6007,15607} : Finset ℕ)⊆Q)
@@ -4526,8 +3772,6 @@ private theorem n18 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,5,7,11,17,43,67,83,257,331,487,661,6007} : Finset ℕ)=insert 6007 ({3,5,7,11,17,43,67,83,257,331,487,661} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n15 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (9/8-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤9/8+1/(2:ℚ)^50))) (inc : ({23,31,47,61,367} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,67,83,257,331,487,661} : Finset ℕ)) : False := by
   have n17 (inc : ({23,31,47,61,367,733,751} : Finset ℕ)⊆Q)
@@ -4580,24 +3824,18 @@ private theorem n15 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3
     rw [show ({3,5,7,11,17,43,67,83,257,331,487,661,733} : Finset ℕ)=insert 733 ({3,5,7,11,17,43,67,83,257,331,487,661} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n10 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (9/8-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤9/8+1/(2:ℚ)^50))) (inc : ({23,31,47,61,367,487,733,131071} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,67,83,257,331,661,137803} : Finset ℕ)) : False := by
   apply low_node h inc ban ({524287} : Finset ℕ) ({47,487,733,131071} : Finset ℕ) ({2,3,5,11,17,23} : Finset ℕ)
     0 2 57260 (fun q : ℕ => if q=47 then 586439 else if q=487 then 586439 else if q=733 then 586439 else if q=131071 then 586439 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n9 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (9/8-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤9/8+1/(2:ℚ)^50))) (inc : ({23,31,47,61,367,487,733,131071,137803} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,67,83,257,331,661} : Finset ℕ)) : False := by
   apply low_node h inc ban ({524287} : Finset ℕ) ({487,131071,137803} : Finset ℕ) ({2,3,5,11,23} : Finset ℕ)
     0 2 97970 (fun q : ℕ => if q=487 then 939710 else if q=131071 then 939710 else if q=137803 then 939710 else 2)
   all_goals decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n6 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (9/8-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤9/8+1/(2:ℚ)^50))) (inc : ({23,31,47,61,367,487} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,67,83,257,331,661} : Finset ℕ)) : False := by
   have n8 (inc : ({23,31,47,61,367,487,733,131071} : Finset ℕ)⊆Q)
@@ -4650,8 +3888,6 @@ private theorem n6 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3)
     rw [show ({3,5,7,11,17,43,67,83,257,331,661,733} : Finset ℕ)=insert 733 ({3,5,7,11,17,43,67,83,257,331,661} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n3 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (9/8-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤9/8+1/(2:ℚ)^50))) (inc : ({23,31,47} : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,67,83,257,331,661} : Finset ℕ)) : False := by
   have n5 (inc : ({23,31,47,61,367} : Finset ℕ)⊆Q)
@@ -4708,8 +3944,6 @@ private theorem n3 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3)
     rw [show ({3,5,7,11,17,43,61,67,83,257,331,661} : Finset ℕ)=insert 61 ({3,5,7,11,17,43,67,83,257,331,661} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem n0 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (9/8-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤9/8+1/(2:ℚ)^50))) (inc : (∅ : Finset ℕ)⊆Q)
     (ban : Disjoint Q ({3,5,7,11,17,43,67,83,257,331,661} : Finset ℕ)) : False := by
   have n2 (inc : ({23,31} : Finset ℕ)⊆Q)
@@ -4766,24 +4000,18 @@ private theorem n0 {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3)
     rw [show ({3,5,7,11,17,23,43,67,83,257,331,661} : Finset ℕ)=insert 23 ({3,5,7,11,17,43,67,83,257,331,661} : Finset ℕ) by decide]
     exact disjoint_insert_right.mpr ⟨hQ,ban⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem exclusion {Q : Finset ℕ} (h : ((∀p∈Q,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈Q,(p+1).factorization 3)≤2) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q) ∧ (∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (9/8-1/(2:ℚ)^50≤(∏p∈Q,(((p:ℚ)+1)/p))) ∧ ((∏p∈Q,(((p:ℚ)+1)/p))≤9/8+1/(2:ℚ)^50)))
     (inc : (∅ : Finset ℕ)⊆Q) (ban : Disjoint Q ({3,5,7,11,17,43,67,83,257,331,661} : Finset ℕ)) : False := n0 h inc ban
 end ElevenEightLateTwoImpossible
 namespace ElevenEight
 open Finset
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem five_if_member {a S : ℕ} {R T : Finset ℕ} (h : ((∀p∈R,p.Prime ∧ p≠2 ∧ p≠3) ∧ (Disjoint R ({3,7,11,17,43,67,83,257,331,661} : Finset ℕ)) ∧ (5∈R) ∧ (S*257=2^a+1) ∧ (S*2^18*(∏p∈R,(p+1))=2^(a+1)*3^6*(∏p∈R,p)) ∧ ((∑p∈R,(p+1).factorization 3)≤6)))
     (sub : T⊆R) (five : 5∈T) : (6/5 : ℚ)≤(fun T : Finset ℕ => ∏p∈T,(((p:ℚ)+1)/p)) T := by
   have f := amount_mono (show ({5}:Finset ℕ)⊆T by simpa using five) (fun p hp => (h.1 p (sub hp)).1.pos)
   rw [show (fun T : Finset ℕ => ∏p∈T,(((p:ℚ)+1)/p)) ({5}:Finset ℕ)=6/5 by decide +kernel] at f
   exact f
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_witnesses {T : Finset ℕ} (v : ((∀p∈T,p.Prime ∧ p≠2 ∧ p≠3) ∧ ((∑p∈T,(p+1).factorization 3)≤2) ∧ (∀p∈T,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈T) ∧ (∀q∈T,∀p∈T,∀r∈T,q∣p+1 → q∣r+1 → p=r) ∧ (∀p∈T,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → ¬q^2∣p+1) ∧ (2313/2048-1/(2:ℚ)^50≤(∏p∈T,(((p:ℚ)+1)/p))) ∧ ((∏p∈T,(((p:ℚ)+1)/p))≤2313/2048+1/(2:ℚ)^50)))
     (forbid : Disjoint T (insert 5 ({3,7,11,17,43,67,83,257,331,661} : Finset ℕ))) : ({23,31,47,8191}:Finset ℕ)⊆T := by
   have demand (q : ℕ) (reject : Disjoint T (insert q (insert 5 ({3,7,11,17,43,67,83,257,331,661} : Finset ℕ))) → False) : q∈T := by
@@ -4799,8 +4027,6 @@ private theorem first_witnesses {T : Finset ℕ} (v : ((∀p∈T,p.Prime ∧ p�
     rwa [show ({3,5,7,11,17,43,67,83,257,331,661,8191}:Finset ℕ)=insert 8191 (insert 5 ({3,7,11,17,43,67,83,257,331,661} : Finset ℕ)) by decide]))
   simp [insert_subset_iff,h23,h31,h47,h8191]
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 /-- If a nontrivial odd multiplier is split after its first odd factor, every
 successor divisible by three belongs to the first geometric component. -/
 theorem second_free {a S C D u v : ℕ} {R T U : Finset ℕ} (h : ((∀p∈R,p.Prime ∧ p≠2 ∧ p≠3) ∧ (Disjoint R ({3,7,11,17,43,67,83,257,331,661} : Finset ℕ)) ∧ (5∈R) ∧ (S*257=2^a+1) ∧ (S*2^18*(∏p∈R,(p+1))=2^(a+1)*3^6*(∏p∈R,p)) ∧ ((∑p∈R,(p+1).factorization 3)≤6)))
@@ -4868,22 +4094,14 @@ theorem second_free {a S C D u v : ℕ} {R T U : Finset ℕ} (h : ((∀p∈R,p.P
 
 end ElevenEight
 
-
 namespace ElevenEight
 
-
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem geometric_dvd (b : ℕ) {u : ℕ} (odd : Odd u) : 2^b+1 ∣ 2^(b*u)+1 := by
   simpa only [one_pow,←pow_mul] using Odd.nat_add_dvd_pow_add_pow (2^b) 1 odd
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem initial_form {p : ℕ} (odd : Odd p) : (fun u : ℕ => (2^(8*u)+1)/257) p*(2^8+1)=2^(8*p)+1 := by
   exact Nat.div_mul_cancel (geometric_dvd 8 odd)
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem split_shapes {a S u v : ℕ} (au : a=8*(u*v)) (ou : Odd u) (ov : Odd v)
     (ss : S*257=2^a+1) : ∃D,(fun u : ℕ => (2^(8*u)+1)/257) u * D=S ∧
     D*(2^(8*u)+1)=2^((8*u)*v)+1 := by
@@ -5011,8 +4229,6 @@ private theorem selections_complete (xs : List Vertex)
 
 private def mass (S : Finset Vertex) := ∑v∈S,2^(9-v.1)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem table_sums : (selections table).all (fun S => decide (mass S ≤ 503 ∨ 512 ≤ mass S)) := by
   decide +kernel
 
@@ -5709,7 +4925,6 @@ end OMA.ElevenSquareBand
 namespace OMA.NormalizedSquare
 open Finset E11EightMod48 ElevenSquareBand
 
-set_option maxHeartbeats 1000000 in
 /-- The registered normalized equation supplies all the data for the free
 outer component in the prime-square proof. -/
 theorem assigned : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H3_R2_H2_R1.H3 := by
