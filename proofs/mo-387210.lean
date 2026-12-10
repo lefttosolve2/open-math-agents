@@ -60,12 +60,12 @@ private theorem pre :
     let β (c : C) : B c ⟶ R ⋙ A c := coyonedaEquiv.symm (η c)
     have hα (c : C) : (α c).app (L.obj c) (η c) = 𝟙 (L.obj c) := by
       rw [← ee]
-      exact (e c (B c)).apply_symm_apply _
+      aesop
     have hβ (c : C) : (β c).app (L.obj c) (𝟙 (L.obj c)) = η c :=
       (coyonedaEquiv (X := L.obj c) (F := R ⋙ A c)).apply_symm_apply _
     have ab (c : C) : α c ≫ β c = 𝟙 _ := by
       apply (e c (R ⋙ A c)).injective
-      rw [ee, NatTrans.comp_app, types_comp_apply, hα, hβ]
+      simp_all
     have ba (c : C) : β c ≫ α c = 𝟙 _ := by
       apply (coyonedaEquiv (X := L.obj c)).injective
       rw [coyonedaEquiv_apply, NatTrans.comp_app, types_comp_apply, hβ, hα]
@@ -99,11 +99,9 @@ private theorem pre :
     · intro c' c d f g
       apply (E c' d).injective
       rw [Equiv.apply_symm_apply, formula]
-      rw [R.map_comp, ← Category.assoc, ← enat, Category.assoc, ← formula, Equiv.apply_symm_apply]
-    · intro c d d' f g
-      simp only [formula, R.map_comp, Category.assoc]
+      grind
+    · grind
 
 theorem OMA.solution : type_of% @OMA.S_mo_387210.main := by
   intro C D _ _ L R
   exact ⟨post L R, pre L R⟩
-

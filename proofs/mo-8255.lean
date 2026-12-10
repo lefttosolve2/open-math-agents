@@ -15,7 +15,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_8255.main := by
     have sr : (∑ i, (x i-t*p i))=1-t := by
       rw [Finset.sum_sub_distrib,← Finset.mul_sum,sx,sp,mul_one]
     have nt : 0 ≤ ∑ i, (x i-t*p i) := Finset.sum_nonneg (fun i _ => res i)
-    exact ⟨k,t,pos,by linarith,by dsimp [t];field_simp [(hp k).ne'] <;> ring,res,sr⟩
+    grind
   · intro t u ht hT hu hU h e
     have q := congrFun e (1 : Fin 3)
     change ((0-0)*(1/4-0)-(1-0)*(t-0))/2 =
