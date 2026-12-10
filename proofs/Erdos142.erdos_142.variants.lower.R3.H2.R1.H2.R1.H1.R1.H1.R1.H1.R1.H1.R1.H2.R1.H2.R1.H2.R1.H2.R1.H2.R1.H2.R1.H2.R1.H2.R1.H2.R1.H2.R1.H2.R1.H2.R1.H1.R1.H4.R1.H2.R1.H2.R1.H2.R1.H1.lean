@@ -1,39 +1,10 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R3_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H4_R1_H2_R1_H2_R1_H2_R1
 import Mathlib
+open OMA.R_Erdos142_erdos_142_variants_lower_R3_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H4_R1_H2_R1_H2_R1_H2_R1 (tri_unique)
 
 namespace OMA.S31m
 open Real MvPolynomial
 open scoped BigOperators NNReal
-
-theorem tri_unique (d : ℕ) (Pf : (i : Fin d) → (Fin i.val → ℤ) → ℝ) (φ : (Fin d → ℝ) → ℝ)
-    (hs : ∀ x, φ x ≠ 0 → ∀ i, |x i| ≤ 1 / 4) (z z' : Fin d → ℤ)
-    (hz : φ (fun i => (z i : ℝ) - Pf i (fun j => z (j.castLE i.isLt.le))) ≠ 0)
-    (hz' : φ (fun i => (z' i : ℝ) - Pf i (fun j => z' (j.castLE i.isLt.le))) ≠ 0) : z = z' := by
-  have key : ∀ m : ℕ, ∀ i : Fin d, i.val < m → z i = z' i := by
-    intro m
-    induction m with
-    | zero => intro i hi; omega
-    | succ m ih =>
-      intro i hi
-      have pre : (fun j : Fin i.val => z (j.castLE i.isLt.le)) =
-          (fun j : Fin i.val => z' (j.castLE i.isLt.le)) := by
-        funext j
-        apply ih
-        have := j.isLt
-        simp only [Fin.val_castLE]
-        omega
-      have h1 : |(z i : ℝ) - Pf i (fun j => z (j.castLE i.isLt.le))| ≤ 1 / 4 := hs _ hz i
-      have h2 : |(z' i : ℝ) - Pf i (fun j => z' (j.castLE i.isLt.le))| ≤ 1 / 4 := hs _ hz' i
-      rw [pre] at h1
-      rw [abs_le] at h1 h2
-      have h3 : |((z i - z' i : ℤ) : ℝ)| < 1 := by
-        rw [abs_lt]; push_cast; constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
-      have h4 : |z i - z' i| < 1 := by exact_mod_cast h3
-      have h5 := Int.abs_lt_one_iff.mp h4
-      omega
-  funext i
-  exact key (i.val + 1) i (Nat.lt_succ_self _)
-
 
 theorem tri_summable (d : ℕ) (Pf : (i : Fin d) → (Fin i.val → ℤ) → ℝ) (φ : (Fin d → ℝ) → ℝ)
     (hs : ∀ x, φ x ≠ 0 → ∀ i, |x i| ≤ 1 / 4) :
@@ -69,7 +40,6 @@ theorem key_inj : Function.Injective (key w1 w2) := by
     exact congrArg Sum.inr (Fin.ext (by omega))
 
 end
-
 
 set_option maxHeartbeats 3200000 in
 theorem chart_mul (s : ℕ) (y : ℝ)
