@@ -1,10 +1,6 @@
 import OMAReductions.R_Erdos90_erdos_90_variants_sawin_explicit_R1_H3_R1_H3_R1_H2_R1_H1_R1
-import Mathlib
-
-namespace OMA.P_Erdos90SawinH2
 open NumberField
-
-theorem h2 : OMA.R_Erdos90_erdos_90_variants_sawin_explicit_R1_H3_R1_H3_R1_H2_R1_H1_R1.H2 := by
+theorem OMA.solution : OMA.R_Erdos90_erdos_90_variants_sawin_explicit_R1_H3_R1_H3_R1_H2_R1_H1_R1.H2 := by
   intro K _ _ _ h1
   have hbot : (⊥ : Subalgebra ℚ (maximalRealSubfield K)) = ⊤ :=
     Subalgebra.bot_eq_top_of_finrank_eq_one h1
@@ -20,7 +16,3 @@ theorem h2 : OMA.R_Erdos90_erdos_90_variants_sawin_explicit_R1_H3_R1_H3_R1_H2_R1
   refine ⟨?_, by rw [hd]; norm_num⟩
   rw [← Int.natCast_natAbs] at hgt
   omega
-
-end OMA.P_Erdos90SawinH2
-
-theorem OMA.solution : OMA.R_Erdos90_erdos_90_variants_sawin_explicit_R1_H3_R1_H3_R1_H2_R1_H1_R1.H2 := OMA.P_Erdos90SawinH2.h2

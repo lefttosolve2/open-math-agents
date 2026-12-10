@@ -1,40 +1,6 @@
 import OMAReductions.R_NavierStokes_navier_stokes_existence_and_smoothness_periodic_R2_H2_R1_H2_R1_H2_R1_H1_R1
-import Mathlib
-
-/-!
-# Exponential Grönwall Closure Lemma for Periodic 3D Navier–Stokes Enstrophy
-
-Proves `OMA.R_NavierStokes_navier_stokes_existence_and_smoothness_periodic_R2_H2_R1_H2_R1_H2_R1_H1_R1.H2`:
-for continuous nonnegative `Z, K : ℝ → ℝ` on `[0, T)` with `∫₀ᵗ K ≤ M_K` and
-`Z(t) ≤ Z₀ + ∫₀ᵗ K(s) Z(s) ds`, `Z(t)` is uniformly bounded on `[0, T)` by `E₁ = Z₀ * exp(M_K) ≥ 0`.
--/
-
-/-
-# Exponential Grönwall Closure Lemma for Continuous Nonnegative Functions on `[0, T)`
-
-Proves the integral form of Grönwall's inequality for continuous nonnegative functions `Z, K` on
-`[0, T)` with bounded cumulative stretching rate `∫₀ᵗ K(s) ds ≤ M_K`, yielding the uniform bound
-`Z(t) ≤ Z₀ * exp M_K` for all `t ∈ [0, T)`.
--/
-
-namespace NSGronwall
-
 open Set MeasureTheory intervalIntegral Real
-
-/-- Integral Grönwall inequality on `[0, T)`: if `Z, K` are continuous and nonnegative on `[0, T)`,
-`∫₀ᵗ K(s) ds ≤ M_K`, and `Z(t) ≤ Z₀ + ∫₀ᵗ K(s) Z(s) ds` for all `t ∈ [0, T)`, then
-`Z(t) ≤ Z₀ * exp M_K` for all `t ∈ [0, T)`. -/
-theorem gronwall_integral_bound :
-    ∀ T > (0 : ℝ), ∀ (Z K : ℝ → ℝ) (Z₀ M_K : ℝ),
-      ContinuousOn Z (Ico 0 T) →
-      ContinuousOn K (Ico 0 T) →
-      (∀ t ∈ Ico 0 T, 0 ≤ Z t) →
-      (∀ t ∈ Ico 0 T, 0 ≤ K t) →
-      0 ≤ Z₀ →
-      0 ≤ M_K →
-      (∀ t ∈ Ico 0 T, (∫ s in (0 : ℝ)..t, K s) ≤ M_K) →
-      (∀ t ∈ Ico 0 T, Z t ≤ Z₀ + ∫ s in (0 : ℝ)..t, K s * Z s) →
-      ∃ E₁ : ℝ, 0 ≤ E₁ ∧ ∀ t ∈ Ico 0 T, Z t ≤ E₁ := by
+theorem OMA.solution : OMA.R_NavierStokes_navier_stokes_existence_and_smoothness_periodic_R2_H2_R1_H2_R1_H2_R1_H1_R1.H2 := by
   intro T hT Z K Z₀ M_K hZ_cont hK_cont _hZ_nn hK_nn hZ₀ _hMK hK_int hZ_ineq
   refine ⟨Z₀ * Real.exp M_K, mul_nonneg hZ₀ (Real.exp_pos M_K).le, ?_⟩
   intro t ht
@@ -105,9 +71,3 @@ theorem gronwall_integral_bound :
     _ ≤ Z₀ * Real.exp (Φ t) := hUt_le
     _ ≤ Z₀ * Real.exp M_K :=
         mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (hK_int t ht)) hZ₀
-
-end NSGronwall
-
-theorem OMA.solution :
-    OMA.R_NavierStokes_navier_stokes_existence_and_smoothness_periodic_R2_H2_R1_H2_R1_H2_R1_H1_R1.H2 :=
-  NSGronwall.gronwall_integral_bound

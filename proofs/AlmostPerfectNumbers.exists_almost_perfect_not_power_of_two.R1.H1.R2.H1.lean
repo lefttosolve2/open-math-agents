@@ -1,10 +1,5 @@
 import OMAReductions.R_AlmostPerfectNumbers_exists_almost_perfect_not_power_of_two_R1_H1_R2
-
-namespace AlmostPerfectR1H1R2H1Proof
-
-private theorem target_proof :
-    ∀ a m : ℕ, 1 ≤ a → Odd m → 1 < m →
-      1 + (2 ^ (a + 1) - 1) * ArithmeticFunction.sigma 1 m = 2 * (2 ^ a * m) → ¬ 3 ∣ m := by
+theorem OMA.solution : OMA.R_AlmostPerfectNumbers_exists_almost_perfect_not_power_of_two_R1_H1_R2.H1 := by
   intro a m ha hm_odd hm1 heq h3dvd
   have h2pow : 2 ^ (a + 1) = 2 * 2 ^ a := by rw [pow_succ, mul_comm]
   by_cases ha1 : a = 1
@@ -45,9 +40,3 @@ private theorem target_proof :
         zify [h1]; ring
       nlinarith
     omega
-
-end AlmostPerfectR1H1R2H1Proof
-
-theorem OMA.solution :
-    OMA.R_AlmostPerfectNumbers_exists_almost_perfect_not_power_of_two_R1_H1_R2.H1 :=
-  AlmostPerfectR1H1R2H1Proof.target_proof

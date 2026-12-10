@@ -1,10 +1,6 @@
 import OMAReductions.R_opg_directed_cycle_of_length_twice_the_minimum_outdegree_R1_H2_R1_H2_R1
-
-namespace OMA.P_opg_directed_cycle_of_length_twice_the_minimum_outdegree_R1_H2_R1_H2_R1_H1
-
 open OMA.S_opg_directed_cycle_of_length_twice_the_minimum_outdegree
-
-theorem main_proof : OMA.R_opg_directed_cycle_of_length_twice_the_minimum_outdegree_R1_H2_R1_H2_R1.H1 := by
+theorem OMA.solution : OMA.R_opg_directed_cycle_of_length_twice_the_minimum_outdegree_R1_H2_R1_H2_R1.H1 := by
   intro V _ _ G _ k _ _ hdeg _ hno_cyc
   classical
   let S : Set ℕ := {ℓ : ℕ | HasDirectedPathOfLength G ℓ}
@@ -104,9 +100,3 @@ theorem main_proof : OMA.R_opg_directed_cycle_of_length_twice_the_minimum_outdeg
     exact Fin.ext (by simpa using congrArg Fin.val (hp_inj hij))
   · intro i
     exact hp_adj ⟨i.val, by omega⟩
-
-end OMA.P_opg_directed_cycle_of_length_twice_the_minimum_outdegree_R1_H2_R1_H2_R1_H1
-
-theorem OMA.solution :
-    OMA.R_opg_directed_cycle_of_length_twice_the_minimum_outdegree_R1_H2_R1_H2_R1.H1 :=
-  OMA.P_opg_directed_cycle_of_length_twice_the_minimum_outdegree_R1_H2_R1_H2_R1_H1.main_proof

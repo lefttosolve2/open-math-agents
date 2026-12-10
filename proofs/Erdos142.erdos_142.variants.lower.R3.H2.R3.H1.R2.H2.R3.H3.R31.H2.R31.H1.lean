@@ -1,27 +1,4 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R3_H2_R3_H1_R2_H2_R3_H3_R31_H2_R31
-import Mathlib
-
-/-!
-# Step: a sixteenth of a graph in `ZMod p × ZMod p` lies in a box of side `< p / 4` and lifts to `ℤ × ℤ`
-
-For a prime `p`, a map `ξ : ZMod p → ZMod p` and a set `H` of residues there are `H' ⊆ H` with `|H| ≤ 16 |H'|` and
-a corner `(u, v)` such that every `h ∈ H'` has `4 (h - u).val < p` and `4 (ξ h - v).val < p`, and the lifted set
-`{((h - u).val, (ξ h - v).val) : h ∈ H'} ⊆ ℤ × ℤ` has at most as many differences as the graph of `ξ` over `H`
-(`box16`).
-
-Proof. With `w = (p - 1) / 4 + 1` every residue `x` has `4 (x - i w).val < p` for `i = x.val / w < 4`
-(`box_index`), so the sixteen boxes with corners `(i w, j w)` cover the graph and one of them holds a sixteenth of
-it. Reduction mod `p` sends a difference of two lifted points to the difference of the two graph points, and it is
-injective on these differences because their coordinates lie strictly between `-p / 4` and `p / 4`
-(`lift_card_le`).
--/
-
-namespace E142Box16
-
-open Finset
-
-/-- Every residue lies in one of four intervals of length `< p / 4` starting at multiples of
-`w = (p - 1) / 4 + 1`. -/
 lemma box_index (p : ℕ) [Fact p.Prime] (x : ZMod p) :
     ∃ i : Fin 4, 4 * (x - ((i.val * ((p - 1) / 4 + 1) : ℕ) : ZMod p)).val < p := by
   have hp : 0 < p := (Fact.out : p.Prime).pos
@@ -42,8 +19,6 @@ lemma box_index (p : ℕ) [Fact p.Prime] (x : ZMod p) :
   show 4 * (x - ((x.val / w * w : ℕ) : ZMod p)).val < p
   rw [hsub, ZMod.val_natCast_of_lt (by omega)]
   omega
-
-/-- Lifting a box of the graph to the integers does not create new differences. -/
 lemma lift_card_le {p : ℕ} [Fact p.Prime] (ξ : ZMod p → ZMod p) (H H' : Finset (ZMod p))
     (u v : ZMod p) (hsub : H' ⊆ H)
     (hbox : ∀ h ∈ H', 4 * (h - u).val < p ∧ 4 * (ξ h - v).val < p) :
@@ -91,17 +66,7 @@ lemma lift_card_le {p : ℕ} [Fact p.Prime] (ξ : ZMod p → ZMod p) (H H' : Fin
     have z2 := Int.eq_zero_of_abs_lt_dvd e2 (by rw [abs_lt]; constructor <;> omega)
     rw [Prod.mk.injEq]
     exact ⟨by omega, by omega⟩
-
-/-- One of sixteen boxes of side `< p / 4` holds a sixteenth of the graph of `ξ` over `H`, and its lift to
-`ℤ × ℤ` has no more differences than the graph. -/
-theorem box16 : ∀ (p : ℕ) [Fact p.Prime] (ξ : ZMod p → ZMod p) (H : Finset (ZMod p)),
-    ∃ (H' : Finset (ZMod p)) (u v : ZMod p), H' ⊆ H ∧ (H.card : ℝ) ≤ 16 * (H'.card : ℝ) ∧
-      (∀ h ∈ H', 4 * (h - u).val < p ∧ 4 * (ξ h - v).val < p) ∧
-      (((H'.image (fun h => (((h - u).val : ℤ), ((ξ h - v).val : ℤ))) ×ˢ
-          H'.image (fun h => (((h - u).val : ℤ), ((ξ h - v).val : ℤ)))).image
-            (fun z => z.1 - z.2)).card : ℝ) ≤
-        (((H.image (fun h => (h, ξ h)) ×ˢ H.image (fun h => (h, ξ h))).image
-          (fun z => z.1 - z.2)).card : ℝ) := by
+theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R3_H2_R3_H1_R2_H2_R3_H3_R31_H2_R31.H1 := by
   intro p _ ξ H
   choose idx hidx using box_index p
   obtain ⟨b₀, -, hb₀⟩ := Finset.exists_max_image (Finset.univ : Finset (Fin 4 × Fin 4))
@@ -131,8 +96,3 @@ theorem box16 : ∀ (p : ℕ) [Fact p.Prime] (ξ : ZMod p → ZMod p) (H : Finse
       rw [e2] at this
       exact this
   exact ⟨_, _, _, hsub, hcount, hbox, Nat.cast_le.2 (lift_card_le ξ H _ _ _ hsub hbox)⟩
-
-end E142Box16
-
-theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R3_H2_R3_H1_R2_H2_R3_H3_R31_H2_R31.H1 :=
-  E142Box16.box16
