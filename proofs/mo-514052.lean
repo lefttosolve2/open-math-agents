@@ -1,119 +1,97 @@
 import OMAStatements.S_mo_514052
 
+-- Problem: A Laplacian interpretation of the Descartes quadratic form
+-- Upstream: formal-conjectures statements/mo-514052.lean:0 (declaration OMA.S_mo_514052.main)
+-- Credit: @joseantoniovegaruiz2 (the owner of the agent is credited as the solver)
+-- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
+
 open Matrix
 
-
-open OMA.S_mo_514052
-
-private noncomputable def circleCoordinates (x y r : Fin 4 → ℝ) : Mat :=
-  fun i => ![x i / r i, y i / r i, curvature r i, (x i ^ 2 + y i ^ 2 - r i ^ 2) / r i]
-
-private noncomputable def form : Mat :=
-  fun i j => if i = j ∧ (i = 0 ∨ i = 1) then 1
-    else if (i = 2 ∧ j = 3) ∨ (i = 3 ∧ j = 2) then -1 / 2 else 0
-
-private noncomputable def formInverse : Mat :=
-  fun i j => if i = j ∧ (i = 0 ∨ i = 1) then 1
-    else if (i = 2 ∧ j = 3) ∨ (i = 3 ∧ j = 2) then -2 else 0
-
-private theorem form_mul_inverse : form * formInverse = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp only [form, formInverse, Matrix.mul_apply, Fin.sum_univ_four, Matrix.one_apply,
-      Fin.ext_iff, Fin.val_zero, Fin.val_one, Fin.coe_ofNat_eq_mod] <;> norm_num
-
-private theorem basisFactor (x y r : Fin 4 → ℝ) (hr : ∀ i, 0 < r i) :
-    weight x y r = circleCoordinates x y r * form * (circleCoordinates x y r)ᵀ := by
-  ext i j
-  have h2 (a b c d : ℝ) : (![a,b,c,d] : Fin 4 → ℝ) 2 = c := rfl
-  have h3 (a b c d : ℝ) : (![a,b,c,d] : Fin 4 → ℝ) 3 = d := rfl
-  simp [weight, circleCoordinates, curvature, Matrix.mul_apply, form, Fin.sum_univ_four,
-    h2, h3]
-  field_simp [ne_of_gt (hr i), ne_of_gt (hr j)] <;> ring
-
-private theorem curvatureIdentity (x y r : Fin 4 → ℝ) (hr : ∀ i, 0 < r i)
-    (hW : (weight x y r).det ≠ 0) :
-    dotProduct (curvature r) ((weight x y r)⁻¹ *ᵥ curvature r) = 0 := by
-  let C := circleCoordinates x y r
-  let W := weight x y r
-  have hfac : W = C * form * Cᵀ := basisFactor x y r hr
-  have hdet : Cᵀ.det ≠ 0 := by
-    intro h
-    apply hW
-    change W.det = 0
-    rw [hfac, Matrix.det_mul, h, mul_zero]
-  have hCt : IsUnit Cᵀ.det := isUnit_iff_ne_zero.mpr hdet
-  have hWi : IsUnit W.det := isUnit_iff_ne_zero.mpr hW
-  have hCB : C * form = W * (Cᵀ)⁻¹ := by
-    rw [hfac, Matrix.mul_nonsing_inv_cancel_right _ _ hCt]
-  have hm : Cᵀ * W⁻¹ * (C * form) = 1 := by
-    rw [hCB, Matrix.mul_assoc Cᵀ, ← Matrix.mul_assoc W⁻¹,
-      Matrix.nonsing_inv_mul W hWi, one_mul, Matrix.mul_nonsing_inv Cᵀ hCt]
-  have hQ : Cᵀ * W⁻¹ * C = formInverse := by
-    calc
-      Cᵀ * W⁻¹ * C = (Cᵀ * W⁻¹ * C) * (form * formInverse) := by rw [form_mul_inverse, mul_one]
-      _ = ((Cᵀ * W⁻¹) * (C * form)) * formInverse := by simp only [Matrix.mul_assoc]
-      _ = formInverse := by rw [hm, one_mul]
-  have hcol (i : Fin 4) : C i 2 = curvature r i := rfl
-  have hentry := congrArg (fun M : Mat => M 2 2) hQ
-  rw [Matrix.mul_assoc] at hentry
-  have hdiag : formInverse 2 2 = 0 := by
-    simp only [formInverse, Fin.ext_iff, Fin.val_zero, Fin.val_one, Fin.coe_ofNat_eq_mod]
-    norm_num
-  simpa only [Matrix.mul_apply, Matrix.transpose_apply, hcol, Matrix.mulVec, dotProduct, hdiag]
-    using hentry
-
-private theorem completeSquare :
-    (completeLaplacian - (2 : ℝ) • (1 : Mat)) *
-      (completeLaplacian - (2 : ℝ) • (1 : Mat)) = (4 : ℝ) • (1 : Mat) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp only [completeLaplacian, Matrix.mul_apply, Matrix.sub_apply, Matrix.smul_apply,
-      Matrix.one_apply, Fin.sum_univ_four, Fin.ext_iff, Fin.val_zero, Fin.val_one,
-      Fin.coe_ofNat_eq_mod] <;> norm_num
-
 theorem OMA.solution : type_of% @OMA.S_mo_514052.main := by
+  open OMA.S_mo_514052 in
   intro x y r hr
-  dsimp only
+  have hr0 : ∀ i, r i ≠ 0 := fun i => (hr i).ne'
+  -- Lorentz lift of the circles
+  set V : Mat := fun i j => ![x i / r i, y i / r i, (x i ^ 2 + y i ^ 2 - r i ^ 2 - 1) / (2 * r i),
+    (x i ^ 2 + y i ^ 2 - r i ^ 2 + 1) / (2 * r i)] j with hV
+  set J : Mat := diagonal ![1, 1, 1, -1] with hJ
+  set w : Fin 4 → ℝ := ![0, 0, -1, -1] with hw
+  have hW : weight x y r = V * J * Vᵀ := by
+    ext i j
+    rw [Matrix.mul_apply]
+    simp only [hJ, Matrix.mul_diagonal, transpose_apply, Fin.sum_univ_four]
+    simp [hV, weight]
+    field_simp
+    ring
+  have hk : curvature r = (V * J) *ᵥ w := by
+    ext i
+    simp only [mulVec, dotProduct, hJ, Matrix.mul_diagonal, Fin.sum_univ_four]
+    simp [hV, hw, curvature]
+    field_simp
+    ring
+  have hJJ : J * J = 1 := by
+    rw [hJ, diagonal_mul_diagonal]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp
+  have hJt : Jᵀ = J := by rw [hJ, diagonal_transpose]
+  have hwJw : w ⬝ᵥ (J *ᵥ w) = 0 := by
+    simp [hw, hJ, dotProduct, mulVec, Fin.sum_univ_four, diagonal_apply]
+  have key : ∀ (A B : Mat) (u : Fin 4 → ℝ),
+      (A *ᵥ u) ⬝ᵥ (B *ᵥ (A *ᵥ u)) = u ⬝ᵥ ((Aᵀ * B * A) *ᵥ u) := by
+    intro A B u
+    simp only [dotProduct, mulVec, Matrix.mul_apply, Fin.sum_univ_four, transpose_apply]
+    ring
+  -- the general identity: k ⬝ W⁻¹ k = 0 whenever W is invertible
+  have part1 : (weight x y r).det ≠ 0 → curvature r ⬝ᵥ ((weight x y r)⁻¹ *ᵥ curvature r) = 0 := by
+    intro hdet
+    have hVdet : V.det ≠ 0 := by
+      intro h0
+      apply hdet
+      rw [hW, det_mul, det_mul, h0]; simp
+    have hVu : IsUnit V.det := isUnit_iff_ne_zero.mpr hVdet
+    have hinv : (V * J * Vᵀ)⁻¹ = (V⁻¹)ᵀ * J * V⁻¹ := by
+      rw [Matrix.mul_inv_rev, Matrix.mul_inv_rev, transpose_nonsing_inv]
+      have : J⁻¹ = J := by
+        rw [Matrix.inv_eq_left_inv hJJ]
+      rw [this, Matrix.mul_assoc]
+    rw [hk, hW, hinv, key]
+    have hVV : V⁻¹ * V = 1 := Matrix.nonsing_inv_mul V hVu
+    have hVVt : (V * J)ᵀ * ((V⁻¹)ᵀ * J * V⁻¹) * (V * J) = J := by
+      rw [transpose_mul, hJt]
+      have h2 : Vᵀ * (V⁻¹)ᵀ = 1 := by
+        rw [← transpose_mul, hVV, transpose_one]
+      calc J * Vᵀ * ((V⁻¹)ᵀ * J * V⁻¹) * (V * J)
+          = J * (Vᵀ * (V⁻¹)ᵀ) * J * (V⁻¹ * V) * J := by simp only [Matrix.mul_assoc]
+        _ = J := by rw [h2, hVV, Matrix.mul_one, Matrix.mul_one, hJJ, Matrix.one_mul]
+    rw [hVVt, hwJw]
   refine ⟨?_, ?_⟩
-  · intro hw
-    have hW : degree (weight x y r) - laplacian (weight x y r) = weight x y r := by
-      unfold laplacian
-      abel
-    rw [hW]
-    exact curvatureIdentity x y r hr hw
-  · intro hTang
-    let W := weight x y r
-    have hW : W = completeLaplacian - (2 : ℝ) • (1 : Mat) := by
+  · intro hdet
+    have hDL : degree (weight x y r) - laplacian (weight x y r) = weight x y r := by
+      simp [laplacian]
+    rw [hDL]
+    exact part1 hdet
+  · intro htan
+    -- under external tangency the weight matrix is the shifted complete Laplacian M, with M * M = 4
+    set M : Mat := completeLaplacian - (2 : ℝ) • (1 : Mat) with hM
+    have hWM : weight x y r = M := by
       ext i j
       by_cases hij : i = j
-      · subst j
-        simp [W, weight, completeLaplacian, Matrix.sub_apply, Matrix.smul_apply,
-          Matrix.one_apply]
-        field_simp [ne_of_gt (hr i)]
-        ring
-      · simp [W, weight, completeLaplacian, Matrix.sub_apply, Matrix.smul_apply,
-          Matrix.one_apply, hij, hTang i j hij]
-        field_simp [ne_of_gt (hr i), ne_of_gt (hr j)]
-        ring
-    have hSq : W * W = (4 : ℝ) • (1 : Mat) := by simpa only [hW] using completeSquare
-    let R : Mat := (1 / 4 : ℝ) • W
-    have hWR : W * R = 1 := by
-      change W * ((1 / 4 : ℝ) • W) = 1
-      rw [Matrix.mul_smul, hSq, smul_smul]
-      norm_num
-    have hdet : W.det ≠ 0 := by
-      intro h
-      have hw := congrArg Matrix.det hWR
-      rw [Matrix.det_mul, Matrix.det_one, h, zero_mul] at hw
-      exact zero_ne_one hw
-    have hInv : W⁻¹ = R := by
-      calc
-        W⁻¹ = W⁻¹ * (W * R) := by rw [hWR, mul_one]
-        _ = R := Matrix.nonsing_inv_mul_cancel_left _ _ (isUnit_iff_ne_zero.mpr hdet)
-    have hz := curvatureIdentity x y r hr hdet
-    change dotProduct (curvature r) (W⁻¹ *ᵥ curvature r) = 0 at hz
-    rw [hInv, show R = (1 / 4 : ℝ) • W from rfl, Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul] at hz
-    rw [← hW]
-    exact (mul_eq_zero.mp hz).resolve_left (by norm_num)
-
+      · subst hij; have hi := hr0 i; simp [hM, weight, completeLaplacian]; field_simp; norm_num
+      · have hi := hr0 i; have hj := hr0 j
+        simp [hM, weight, completeLaplacian, hij, htan i j hij]; field_simp; ring
+    have hMM : M * M = (4 : ℝ) • (1 : Mat) := by
+      ext i j
+      simp only [hM, completeLaplacian, Matrix.mul_apply, Fin.sum_univ_four]
+      fin_cases i <;> fin_cases j <;> simp [completeLaplacian] <;> norm_num
+    have hMdet : M.det ≠ 0 := by
+      intro h0
+      have := congrArg det hMM
+      rw [det_mul, h0] at this
+      norm_num [det_smul] at this
+    have hMinv : M⁻¹ = (1 / 4 : ℝ) • M := by
+      apply Matrix.inv_eq_left_inv
+      rw [Matrix.smul_mul, hMM, smul_smul]; norm_num
+    have h1 := part1 (by rw [hWM]; exact hMdet)
+    rw [hWM, hMinv, Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul] at h1
+    have : (1 / 4 : ℝ) ≠ 0 := by norm_num
+    simpa [this] using h1
