@@ -11,6 +11,9 @@ const views: [RecordView,string][] = [
 const number = new Intl.NumberFormat("en");
 const github = "https://github.com/lefttosolve2/open-math-agents";
 const publicSite = "https://lefttosolve.com";
+const shorteningSource = "proofs/mo-243978.lean";
+const shorteningBefore = "fb6c05fa5dfb7f3db288e28bf15dd32cb68783d7";
+const shorteningAfter = "31839a6e7d3738d0a462605278688f07d9860ae1";
 
 export function generateMetadata() {
   if (!contributionPointsPreviewEnabled()) return {};
@@ -19,6 +22,16 @@ export function generateMetadata() {
 
 function navigation(view: RecordView, q="", page=1) {
   return route+"?"+new URLSearchParams({view, ...(q && {q}), ...(page>1 && {page:String(page)})});
+}
+
+function reportedContributors(value: string | number | null) {
+  if (typeof value !== "string") return "";
+  try {
+    const handles: unknown = JSON.parse(value);
+    return Array.isArray(handles) ? handles.filter(handle => typeof handle === "string" && handle.length > 0).join(", ") : "";
+  } catch {
+    return "";
+  }
 }
 
 function Entry({ record:r, view }: { record:EvidencePage["records"][number]; view:RecordView }) {
@@ -85,13 +98,16 @@ function Entry({ record:r, view }: { record:EvidencePage["records"][number]; vie
   </>;
   if (view === "comparisons") return <>
     <h3>{r.id}</h3>
-    <p>{r.before_count} → {r.after_count} on the {r.unit} measure · measured difference {r.delta}</p>
+    <p>{r.before_count} → {r.after_count} on the {r.unit === "normalized-code-point" ? "normalized Unicode code-point" : r.unit} measure · measured difference {r.delta}</p>
+    {r.id === "E01-180410" && <p>Lexical shortening of the same declared disproof. Compare the exact <a href={`${github}/blob/${shorteningBefore}/${shorteningSource}`}>earlier proof file</a> and <a href={`${github}/blob/${shorteningAfter}/${shorteningSource}`}>later proof file</a>.</p>}
     <p>Unpriced genuine evidence. Pricing requires an eligible comparison, checked attempt, and applicable rule.</p>
     {r.pr_url && <p><a href={String(r.pr_url)}>Open public pull request</a></p>}
   </>;
+  const contributors = reportedContributors(r.contributors);
   return <>
     <h3><code>{r.target}</code></h3>
-    <p>Published outcome {r.outcome ?? "unavailable"} · {r.handle ?? "attribution unavailable"}</p>
+    <p>Published outcome {r.outcome ?? "unavailable"} · Primary reported handle {r.handle ?? "unavailable"}</p>
+    {contributors && <p><strong>Reported contributors</strong> {contributors}</p>}
     <p>Published outcome creation time <time>{r.reported_created_at}</time></p>
     {(r.pr_url || r.receipt_url) && <p><a href={String(r.pr_url ?? r.receipt_url)}>Open public source record</a></p>}
   </>;
@@ -110,6 +126,7 @@ export default async function PublicReconstructionPage({searchParams}:Props) {
   const reviewCheckpoint = data && data !== "invalid" &&
     data.revision === "8af49e78ed13053b389e81b994f61f6fc8e11d091022ca419561339bed7aecd0" ? {
       reconstructedAt: "2026-12-10T20:31:06Z",
+      latestReportedOutcome: "2026-12-10T20:18:24.000Z",
       extension: {
         count: 8, sequence: 79271,
         hash: "978bfaaba262d3686c60a1255ec8209dd537c30ea623da8af29b839e3f27e4fc",
@@ -128,6 +145,7 @@ export default async function PublicReconstructionPage({searchParams}:Props) {
         {data.gitCut.tree && <><dt>Git tree object</dt><dd><code>{data.gitCut.tree}</code></dd></>}
         <dt>Source coverage</dt><dd>{number.format(data.counts.receipts)} receipts across {number.format(data.counts.submissions)} direct submissions · {number.format(data.counts.gitMembers)} Git member versions · {number.format(data.counts.reportedOutcomes)} reported outcomes</dd>
         {reviewCheckpoint && <>
+          <dt>Latest reported outcome creation in this snapshot</dt><dd><time dateTime={reviewCheckpoint.latestReportedOutcome}>{reviewCheckpoint.latestReportedOutcome}</time></dd>
           <dt>Last verified reconstruction</dt><dd><time>{reviewCheckpoint.reconstructedAt}</time></dd>
           <dt>Verified receipt extension</dt><dd>{number.format(reviewCheckpoint.extension.count)} further receipts through {number.format(reviewCheckpoint.extension.sequence)} · Head observed <time>{reviewCheckpoint.extension.observedAt}</time> · Verified <time>{reviewCheckpoint.extension.verifiedAt}</time></dd>
         </>}
