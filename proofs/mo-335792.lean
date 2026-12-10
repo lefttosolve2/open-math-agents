@@ -237,20 +237,6 @@ private lemma fFnGraph_realize (M : Arithmetic.{u}) {n : ℕ} (φ : Formula (n +
     simp
   rw [heq]
 
-private lemma fFnGraph_unique (M : Arithmetic.{u}) {n : ℕ} (φ : Formula (n + 1))
-    (a : Fin n → M.Carrier) {x₁ x₂ : M.Carrier}
-    (h₁ : (fFnGraph φ).Realize M (Fin.snoc a x₁))
-    (h₂ : (fFnGraph φ).Realize M (Fin.snoc a x₂)) : x₁ = x₂ := by
-  rw [fFnGraph_realize] at h₁ h₂
-  rcases h₁ with ⟨hp₁, hm₁⟩ | ⟨hne₁, rfl⟩ <;> rcases h₂ with ⟨hp₂, hm₂⟩ | ⟨hne₂, rfl⟩
-  · rcases lt_trichotomy x₁ x₂ with hlt | heq | hgt
-    · exact absurd hp₁ (hm₂ x₁ hlt)
-    · exact heq
-    · exact absurd hp₂ (hm₁ x₂ hgt)
-  · exact absurd ⟨x₁, hp₁⟩ hne₂
-  · exact absurd ⟨x₂, hp₂⟩ hne₁
-  · rfl
-
 private lemma snoc_zero_eq {α : Type*} (x : α) : Fin.snoc (![] : Fin 0 → α) x = ![x] := by
   funext i
   exact Fin.cases rfl (fun j => j.elim0) i
@@ -271,55 +257,6 @@ end Syntax
 /-! ### Section 2: First-order properties of `ModelsPA` and elementary embeddings -/
 
 section PABasics
-
-private lemma isElementary_injective {M N : Arithmetic.{u}} {e : M.Carrier → N.Carrier}
-    (he : IsElementary M N e) : Function.Injective e := by
-  intro x y hxy
-  have h := he 2 (.equal (.var 0) (.var 1)) ![x, y]
-  exact h.mpr hxy
-
-private lemma isElementary_strictMono {M N : Arithmetic.{u}} {e : M.Carrier → N.Carrier}
-    (he : IsElementary M N e) : StrictMono e := by
-  intro x y hxy
-  exact (he 2 (.less (.var 0) (.var 1)) ![x, y]).mp hxy
-
-private lemma isElementary_map_zero {M N : Arithmetic.{u}} {e : M.Carrier → N.Carrier}
-    (he : IsElementary M N e) : e 0 = 0 :=
-  (he 1 (.equal (.var 0) .zero) ![0]).mp rfl
-
-private lemma isElementary_map_one {M N : Arithmetic.{u}} {e : M.Carrier → N.Carrier}
-    (he : IsElementary M N e) : e 1 = 1 :=
-  (he 1 (.equal (.var 0) .one) ![1]).mp rfl
-
-private lemma isElementary_map_add {M N : Arithmetic.{u}} {e : M.Carrier → N.Carrier}
-    (he : IsElementary M N e) (x y : M.Carrier) : e (x + y) = e x + e y :=
-  (he 3 (.equal (.var 2) (.add (.var 0) (.var 1))) ![x, y, x + y]).mp rfl
-
-private lemma isElementary_map_mul {M N : Arithmetic.{u}} {e : M.Carrier → N.Carrier}
-    (he : IsElementary M N e) (x y : M.Carrier) : e (x * y) = e x * e y :=
-  (he 3 (.equal (.var 2) (.mul (.var 0) (.var 1))) ![x, y, x * y]).mp rfl
-
-private lemma isElementary_map_natCast {M N : Arithmetic.{u}} {e : M.Carrier → N.Carrier}
-    (he : IsElementary M N e) : ∀ k : ℕ, e k = k
-  | 0 => by simpa using isElementary_map_zero he
-  | k + 1 => by
-    simp [Nat.cast_succ, isElementary_map_add he, isElementary_map_natCast he k,
-      isElementary_map_one he]
-
-private lemma isElementary_le_iff {M N : Arithmetic.{u}} {e : M.Carrier → N.Carrier}
-    (he : IsElementary M N e) {x y : M.Carrier} : e x ≤ e y ↔ x ≤ y :=
-  (isElementary_strictMono he).le_iff_le
-
-private lemma isElementary_lt_iff {M N : Arithmetic.{u}} {e : M.Carrier → N.Carrier}
-    (he : IsElementary M N e) {x y : M.Carrier} : e x < e y ↔ x < y :=
-  (isElementary_strictMono he).lt_iff_lt
-
-private lemma isElementaryEnd_le_mem {M N : Arithmetic.{u}} {e : M.Carrier → N.Carrier}
-    (he : IsElementaryEnd M N e) {x : M.Carrier} {y : N.Carrier} (hy : y ≤ e x) :
-    y ∈ Set.range e := by
-  rcases lt_or_eq_of_le hy with hlt | rfl
-  · exact he.2 x y hlt
-  · exact ⟨x, rfl⟩
 
 private lemma modelsPA_eq_zero_or_succ {M : Arithmetic.{u}} (hM : ModelsPA M) (x : M.Carrier) :
     x = 0 ∨ ∃ z : M.Carrier, x = z + 1 := by
@@ -368,42 +305,6 @@ private lemma modelsPA_lt_succ_iff {M : Arithmetic.{u}} (hM : ModelsPA M) (x y :
     · exact lt_trans hlt (modelsPA_lt_succ_self hM y)
     · exact modelsPA_lt_succ_self hM x
 
-private lemma modelsPA_succ_le_iff {M : Arithmetic.{u}} (hM : ModelsPA M) (x y : M.Carrier) :
-    x + 1 ≤ y ↔ x < y := by
-  constructor
-  · intro h
-    exact lt_of_lt_of_le (modelsPA_lt_succ_self hM x) h
-  · intro h
-    obtain ⟨z, rfl⟩ := (hM.2.1 x y).mp h
-    rcases modelsPA_eq_zero_or_succ hM z with rfl | ⟨w, rfl⟩
-    · rw [add_zero]
-    · exact le_of_lt ((hM.2.1 (x + 1) (x + (w + 1) + 1)).mpr
-        ⟨w, by rw [← add_assoc x w 1, add_right_comm x w 1]⟩)
-
-private lemma modelsPA_add_left_cancel {M : Arithmetic.{u}} (hM : ModelsPA M)
-    {a b c : M.Carrier} (h : a + b = a + c) : b = c := by
-  rcases lt_trichotomy b c with hlt | heq | hgt
-  · obtain ⟨z, rfl⟩ := (hM.2.1 b c).mp hlt
-    have hlt' : a + b < a + (b + z + 1) :=
-      (hM.2.1 (a + b) (a + (b + z + 1))).mpr ⟨z, by simp only [add_assoc]⟩
-    exact absurd h (ne_of_lt hlt')
-  · exact heq
-  · obtain ⟨z, rfl⟩ := (hM.2.1 c b).mp hgt
-    have hlt' : a + c < a + (c + z + 1) :=
-      (hM.2.1 (a + c) (a + (c + z + 1))).mpr ⟨z, by simp only [add_assoc]⟩
-    exact absurd h.symm (ne_of_lt hlt')
-
-private lemma modelsPA_two_mul_cancel {M : Arithmetic.{u}} (hM : ModelsPA M)
-    {a b : M.Carrier} (h : 2 * a = 2 * b) : a = b := by
-  have hident : ∀ x z : M.Carrier, 2 * (x + z + 1) = 2 * x + (2 * z + 1) + 1 := fun x z => by
-    simp only [mul_add, mul_one, ← one_add_one_eq_two, add_assoc, add_left_comm]
-  rcases lt_trichotomy a b with hlt | heq | hgt
-  · obtain ⟨z, rfl⟩ := (hM.2.1 a b).mp hlt
-    exact absurd h (ne_of_lt ((hM.2.1 _ _).mpr ⟨2 * z + 1, hident a z⟩))
-  · exact heq
-  · obtain ⟨z, rfl⟩ := (hM.2.1 b a).mp hgt
-    exact absurd h.symm (ne_of_lt ((hM.2.1 _ _).mpr ⟨2 * z + 1, hident b z⟩))
-
 /-- Parametric first-order least-number principle in any model of PA. -/
 private lemma modelsPA_exists_least {M : Arithmetic.{u}} (hM : ModelsPA M)
     {n : ℕ} (φ : Formula (n + 1)) (a : Fin n → M.Carrier)
@@ -441,14 +342,6 @@ private lemma modelsPA_exists_least {M : Arithmetic.{u}} (hM : ModelsPA M)
   obtain ⟨x₀, hx₀⟩ := hex
   exact ((hψ (x₀ + 1)).mp (hM.2.2 n ψ a h0 hstep (x₀ + 1))) x₀
     (modelsPA_lt_succ_self hM x₀) hx₀
-
-private lemma modelsPA_fFnGraph_exists {M : Arithmetic.{u}} (hM : ModelsPA M)
-    {n : ℕ} (φ : Formula (n + 1)) (a : Fin n → M.Carrier) :
-    ∃ x : M.Carrier, (fFnGraph φ).Realize M (Fin.snoc a x) := by
-  by_cases hex : ∃ y : M.Carrier, φ.Realize M (Fin.snoc a y)
-  · obtain ⟨x, hx⟩ := modelsPA_exists_least hM φ a hex
-    exact ⟨x, (fFnGraph_realize M φ a x).mpr (Or.inl hx)⟩
-  · exact ⟨0, (fFnGraph_realize M φ a 0).mpr (Or.inr ⟨hex, rfl⟩)⟩
 
 private def closeAll : ∀ k : ℕ, Formula k → Formula 0
   | 0, ψ => ψ
@@ -517,15 +410,6 @@ private lemma modelsPA_of_isElementary {M N : Arithmetic.{u}} (hM : ModelsPA M)
     {e : M.Carrier → N.Carrier} (he : IsElementary M N e) : ModelsPA N :=
   modelsPA_of_elem_equiv hM fun φ => by
     have h := he 0 φ ![]
-    have hcomp : e ∘ (![] : Fin 0 → M.Carrier) = ![] := by
-      funext i
-      exact i.elim0
-    rwa [hcomp] at h
-
-private lemma modelsPA_of_isElementary_symm {M N : Arithmetic.{u}} (hN : ModelsPA N)
-    {e : M.Carrier → N.Carrier} (he : IsElementary M N e) : ModelsPA M :=
-  modelsPA_of_elem_equiv hN fun φ => by
-    have h := (he 0 φ ![]).symm
     have hcomp : e ∘ (![] : Fin 0 → M.Carrier) = ![] := by
       funext i
       exact i.elim0
@@ -994,11 +878,6 @@ private lemma treeLt_imp_lt {s t : ℕ} (h : TreeLt s t) : s < t := by
   have : (s + 1) * 2 ≤ (s + 1) * 2 ^ k := Nat.mul_le_mul_left (s + 1) h2
   omega
 
-private lemma treeLe_imp_le {s t : ℕ} (h : TreeLe s t) : s ≤ t := by
-  rcases h with rfl | hlt
-  · exact le_rfl
-  · exact le_of_lt (treeLt_imp_lt hlt)
-
 private lemma treeLt_trans {a b c : ℕ} (hab : TreeLt a b) (hbc : TreeLt b c) : TreeLt a c := by
   obtain ⟨k₁, hk₁, r₁, hr₁, h₁⟩ := hab
   obtain ⟨k₂, hk₂, r₂, hr₂, h₂⟩ := hbc
@@ -1028,9 +907,6 @@ private lemma treeLe_trans {a b c : ℕ} (hab : TreeLe a b) (hbc : TreeLe b c) :
   · exact Or.inr (treeLt_treeLe_trans hlt hbc)
 
 private lemma treeLe_refl (a : ℕ) : TreeLe a a := Or.inl rfl
-
-private lemma treeLe_antisymm {a b : ℕ} (hab : TreeLe a b) (hba : TreeLe b a) : a = b :=
-  le_antisymm (treeLe_imp_le hab) (treeLe_imp_le hba)
 
 private def treeChild (s : ℕ) (b : Bool) : ℕ :=
   cond b (2 * s + 2) (2 * s + 1)
@@ -1634,9 +1510,7 @@ private lemma typeForm_complete (φ : Formula 1) :
   obtain ⟨d, hd⟩ := exists_mem_allFormulas φ
   have h1 := foldDecide_inv (allFormulas d 1) (stageSeq_inv d)
   have h2 := foldCanon_inv (allFormulas d 2) h1.1
-  refine ⟨d + 1, (h1.2.2.2 φ hd).imp ?_ ?_⟩
-  · exact fun h t ht => h t (h2.2.2.1 t ht)
-  · exact fun h t ht => h t (h2.2.2.1 t ht)
+  refine ⟨d + 1, (h1.2.2.2 φ hd).imp ?_ ?_⟩ <;> exact fun h t ht => h t (h2.2.2.1 t ht)
 
 private lemma typeForm_canon (α : Formula 2) :
     ∃ m : ℕ, (∃ n : ℕ, ∀ t ∈ typeSet m, fnOf α t = n) ∨
@@ -1826,16 +1700,6 @@ private lemma sclRel_equiv : Equivalence sclRel :=
 private def sclSetoid : Setoid (Formula 2) := ⟨sclRel, sclRel_equiv⟩
 
 private abbrev SclCarrier : Type := Quotient sclSetoid
-
-private lemma scl_countable : Countable SclCarrier := by
-  have hF2 : Countable (Formula 2) := by
-    let f : ℕ × ℕ → Formula 2 := fun p =>
-      ((allFormulas p.1 2)[p.2]?).getD .falsum
-    refine Function.Surjective.countable (f := f) fun α => ?_
-    obtain ⟨d, hd⟩ := exists_mem_allFormulas α
-    obtain ⟨idx, hidx, hget⟩ := List.getElem_of_mem hd
-    exact ⟨(d, idx), by simp [f, hidx, hget]⟩
-  exact Quotient.countable
 
 private lemma sclAdd_wd (a₁ a₂ b₁ b₂ : Formula 2) (ha : sclSetoid.r a₁ b₁)
     (hb : sclSetoid.r a₂ b₂) : sclSetoid.r (addFn a₁ a₂) (addFn b₁ b₂) :=
@@ -2111,36 +1975,6 @@ private lemma isElementaryEnd_embedB : IsElementaryEnd natArith modelB embedB :=
           exact ⟨q, Nat.lt_succ_of_lt hqr, hq⟩
     obtain ⟨q, -, hq⟩ := hfin n (by simpa [fnOf_constFn] using hlt)
     refine ⟨q, Quotient.sound (inType_mono hq fun t ht => (fnOf_constFn q t).trans ht.symm)⟩
-
-/-- Every element of `modelB` is singleton-definable from the single generator `genB`. -/
-private lemma modelB_single_generated (x : modelB.Carrier) :
-    DefinableOver modelB {genB} {x} := by
-  refine Quotient.inductionOn x fun α => ?_
-  refine ⟨1, fFnGraph α, ![genB], fun i => Fin.cases rfl (fun j => j.elim0) i, fun y => ?_⟩
-  refine Quotient.inductionOn y fun β => ?_
-  change (mkB β = mkB α) ↔ (fFnGraph α).Realize modelB (Fin.snoc ![mkB idFn] (mkB β))
-  have hsnoc : Fin.snoc ![mkB idFn] (mkB β) = fun i => mkB (![idFn, β] i) := by
-    funext i
-    refine Fin.cases rfl (fun j => ?_) i
-    exact Fin.cases rfl (fun k => k.elim0) j
-  rw [hsnoc, modelB_realize]
-  constructor
-  · intro heq
-    refine inType_mono (Quotient.exact heq) fun t ht => ?_
-    have hfn : (fun i : Fin 2 => fnOf (![idFn, β] i) t) = ![t, fnOf β t] := by
-      funext i
-      refine Fin.cases (fnOf_idFn t) (fun j => ?_) i
-      exact Fin.cases rfl (fun k => k.elim0) j
-    rw [hfn, fFnGraph_fnOf]
-    exact ht
-  · intro h
-    refine Quotient.sound (inType_mono h fun t ht => ?_)
-    have hfn : (fun i : Fin 2 => fnOf (![idFn, β] i) t) = ![t, fnOf β t] := by
-      funext i
-      refine Fin.cases (fnOf_idFn t) (fun j => ?_) i
-      exact Fin.cases rfl (fun k => k.elim0) j
-    rw [hfn, fFnGraph_fnOf] at ht
-    exact ht
 
 end SclModel
 

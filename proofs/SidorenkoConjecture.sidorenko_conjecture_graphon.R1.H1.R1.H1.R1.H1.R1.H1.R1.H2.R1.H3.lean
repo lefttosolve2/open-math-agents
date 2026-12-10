@@ -1,5 +1,7 @@
 import OMAReductions.R_SidorenkoConjecture_sidorenko_conjecture_graphon_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1
 import Mathlib
+set_option maxHeartbeats 3000000 in
+section
 /- Adapted from openai/math (Apache-2.0), 3344da59991ed94f9ba711217b29c1d760badfa6. -/
 namespace OAI
 namespace SidorenkoCounterexample
@@ -447,10 +449,6 @@ noncomputable def lagrangianGraphEquiv :
   simp only [symForm_card]
 end LagrangianCharts
 open Module
-section NormalCoordinates
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [FiniteDimensional K E]
-variable (ω : LinearMap.BilinForm K E) (L : Submodule K E)
-end NormalCoordinates
 open Module
 section PairCounts
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
@@ -547,10 +545,6 @@ section LinearGlue
 variable {K E V : Type*} [Field K] [AddCommGroup E] [Module K E]
   [AddCommGroup V] [Module K V]
 end LinearGlue
-section PairLift
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-variable (U W : Submodule K V) (B : LinearMap.BilinForm K U) (C : LinearMap.BilinForm K W)
-end PairLift
 end SidorenkoCounterexample
 namespace SidorenkoCounterexample
 open scoped BigOperators
@@ -560,9 +554,6 @@ variable {K U W : Type*} [Field K] [AddCommGroup U] [Module K U]
   [AddCommGroup W] [Module K W] [Finite U] [Finite W]
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 end UniformMaps
-section FiniteUnion
-variable {T Ω : Type*} [Fintype T] [Finite Ω] [Nonempty Ω]
-end FiniteUnion
 section GoodMinors
 variable {K V : Type*} [Field K] [Fintype K] [AddCommGroup V] [Module K V] [Finite V]
 def symmetricFormSubmodule : Submodule K (LinearMap.BilinForm K V) where
@@ -584,9 +575,6 @@ variable {K E V : Type*} [Field K] [AddCommGroup E] [Module K E]
 variable (U W : Submodule K V) (B : LinearMap.BilinForm K U) (C : LinearMap.BilinForm K W)
 variable (p : U →ₗ[K] ↥(U ⊓ W)) (q : W →ₗ[K] ↥(U ⊓ W))
 end FormGluing
-section CyclicDifference
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-end CyclicDifference
 open Module
 section PlantedDifference
 variable {K V W : Type*} [Field K] [AddCommGroup V] [Module K V]
@@ -598,19 +586,8 @@ variable {K U W X : Type*} [Field K] [AddCommGroup U] [Module K U]
   [AddCommGroup W] [Module K W] [AddCommGroup X] [Module K X]
   [Finite U] [Finite W] [Finite X]
 end ConstraintDensity
-section ProductDensity
-variable {U W X : Type*} [Finite U] [Finite W] [Finite X]
-end ProductDensity
 open Module
-section OriginalDifferences
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-variable (A₀ A₁ A₂ : Submodule K V)
-end OriginalDifferences
 open Module
-section ActualLiftCost
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [Fintype K] [Finite V]
-variable (A₀ A₁ A₂ : Submodule K V)
-end ActualLiftCost
 end SidorenkoCounterexample
 namespace SidorenkoCounterexample
 open Module
@@ -642,49 +619,16 @@ theorem subspace_count_lower (k : ℕ) (hk : k ≤ finrank K V) :
     _ ≤ _ := Finset.prod_le_prod (fun _ _ => pow_nonneg hq0.le _) (fun i _ => hfac i)
 end Bounds
 open Module
-section ContainingSubspaces
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-variable [Fintype K] [Finite V]
-end ContainingSubspaces
 open Module
 open scoped BigOperators
-section TripleSubspaces
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-variable [FiniteDimensional K V]
-variable [Fintype K]
-end TripleSubspaces
 open Module
 open scoped BigOperators
-section SpanCount
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-variable [Fintype K]
-end SpanCount
 open Module
-section PlantedSubspaceExponent
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V] [Fintype K]
-end PlantedSubspaceExponent
 open Module
-section DualPlantedBases
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-end DualPlantedBases
 open Module
-section NullityAll
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [Fintype K] [Finite V]
-end NullityAll
 open Module
-section NullityAllLift
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [Fintype K] [Finite V]
-variable (A₀ A₁ A₂ : Submodule K V)
-end NullityAllLift
 open Module
-section DualProfileLift
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-variable {r p₀ p₁ p₂ n : ℕ}
-end DualProfileLift
 open Module
-section ProfileConstraints
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-end ProfileConstraints
 section DualLiftSum
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
   [Fintype K] [Finite V]
@@ -696,9 +640,6 @@ abbrev CenterStratum (r : ℕ) := {L : Lagrangian (K := K) (V := V) //
   finrank K ↥(L.val ⊓ verticalSpace (K := K) (V := V)) = r}
 end CanonicalCoding
 open Module
-section ExtraFeasibility
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-end ExtraFeasibility
 open Module
 section CanonicalParameterCount
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
@@ -716,33 +657,11 @@ end CanonicalParameterCount
 open Module
 open scoped BigOperators
 noncomputable instance baseParametersFintype (d r s₀ s₁ s₂ : ℕ) : Fintype (BaseParameters d r s₀ s₁ s₂) := Fintype.ofFinite _
-section CanonicalNumericalBound
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V] [Fintype K] [Finite V]
-end CanonicalNumericalBound
 end SidorenkoCounterexample
 namespace SidorenkoCounterexample
 open Module
-section Reduction
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-variable (ω : LinearMap.BilinForm K E) (S : Submodule K E)
-end Reduction
-section IsotropicExtension
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-end IsotropicExtension
 open Module
-section QuotientExtension
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-variable [FiniteDimensional K E]
-variable (ω : LinearMap.BilinForm K E) (S : Submodule K E)
-end QuotientExtension
 open Module
-section ReductionLaws
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-variable (ω : LinearMap.BilinForm K E) (S : Submodule K E)
-variable [FiniteDimensional K E]
-variable [Finite E]
-end ReductionLaws
 open Module
 open Module
 section IsotropicTransitivity
@@ -763,11 +682,6 @@ variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
 variable (ω : LinearMap.BilinForm K E)
 end PairTransitivity
 open Module
-section PairReduction
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-variable (ω : LinearMap.BilinForm K E) (S : Submodule K E)
-variable [FiniteDimensional K E]
-end PairReduction
 open Module
 section OrderedPairTransitivity
 variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
@@ -787,9 +701,6 @@ section GeneralIsometry
 variable {K E F : Type*} [Field K] [AddCommGroup E] [Module K E]
   [AddCommGroup F] [Module K F]
 end GeneralIsometry
-section Horizontal
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-end Horizontal
 section TripleOneBlock
 variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
   [FiniteDimensional K E]
@@ -802,10 +713,6 @@ variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
 variable (ω : LinearMap.BilinForm K E)
 end OrthogonalReduction
 open Module
-section ReductionInStages
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-variable (ω : LinearMap.BilinForm K E) (ha : ω.IsAlt)
-end ReductionInStages
 section ReductionIsometry
 variable {K E F : Type*} [Field K] [AddCommGroup E] [Module K E]
   [AddCommGroup F] [Module K F]
@@ -815,9 +722,6 @@ section OrthogonalIsometries
 variable {K E F : Type*} [Field K] [AddCommGroup E] [Module K E]
   [AddCommGroup F] [Module K F] [FiniteDimensional K E] [FiniteDimensional K F]
 end OrthogonalIsometries
-section SplitHelpers
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-end SplitHelpers
 open Module
 section TripleBlockData
 variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
@@ -836,14 +740,6 @@ variable {K E F : Type*} [Field K]
   [FiniteDimensional K E] [FiniteDimensional K F]
 end TripleOneBlockLift
 open Module
-section ReductionIntersections
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-variable (ω : LinearMap.BilinForm K E) (S : Submodule K E)
-end ReductionIntersections
-section PairSum
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-variable (ω : LinearMap.BilinForm K E)
-end PairSum
 open Module
 section ClassificationPredicates
 variable {K E F : Type*} [Field K]
@@ -1043,11 +939,6 @@ variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
 variable (ω : LinearMap.BilinForm K E)
 end AvoidanceCounts
 open Module
-section ContainmentAvoidance
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-variable (ω : LinearMap.BilinForm K E)
-variable [Fintype K] [Finite E]
-end ContainmentAvoidance
 open Module
 section CommonSpaceLift
 variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
@@ -1056,32 +947,13 @@ variable (ω : LinearMap.BilinForm K E) (S : Submodule K E)
 end CommonSpaceLift
 open Module
 open scoped BigOperators
-section Decompositions
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-variable [Fintype K] [Finite E]
-end Decompositions
 open Module
 open scoped BigOperators
-section TripleDecompositions
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-variable [Finite E]
-variable [Fintype K]
-end TripleDecompositions
 open Module
 open scoped BigOperators
-section UniformCounts
-variable {A B C D E F : Type*}
-end UniformCounts
-section ExactPairs
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-variable (ω : LinearMap.BilinForm K E) (S L M A B : Submodule K E)
-end ExactPairs
 end SidorenkoCounterexample
 namespace SidorenkoCounterexample
 open Module
-section PairSpaceFacts
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-end PairSpaceFacts
 open Module
 section GenericTransverseMass
 variable {K E F : Type*} [Field K]
@@ -1090,14 +962,6 @@ variable [Fintype K] [Finite E]
 variable (ω : LinearMap.BilinForm K E)
 end GenericTransverseMass
 open Module
-section ResidualTransversality
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-variable (ω : LinearMap.BilinForm K E)
-end ResidualTransversality
-section LagrangianTripleOrbit
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-variable (ω : LinearMap.BilinForm K E) (L M N : SymplecticLagrangian ω)
-end LagrangianTripleOrbit
 section AvoidanceTripleCount
 variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
   [Fintype K] [Finite E]
@@ -1117,24 +981,8 @@ variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
 variable (ω : LinearMap.BilinForm K E)
 end IsotropicExtension
 open Module
-section FixedPairs
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-variable (ω : LinearMap.BilinForm K E) (L M N : SymplecticLagrangian ω)
-variable [FiniteDimensional K E]
-variable (ha : ω.IsAlt) (hω : ω.Nondegenerate)
-end FixedPairs
 open Module
-section ConfigurationOrbit
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-variable (ω : LinearMap.BilinForm K E)
-variable [FiniteDimensional K E] [Finite E]
-end ConfigurationOrbit
 open Module
-section PairOrbitAssembly
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-variable (ω : LinearMap.BilinForm K E) (L M N : SymplecticLagrangian ω)
-variable [Finite E]
-end PairOrbitAssembly
 open Module
 section ConfigurationCount
 variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
@@ -1169,70 +1017,19 @@ variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
 variable (ω : LinearMap.BilinForm K E)
 end AllOrbitMass
 open Module
-section ConfigurationUpper
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-end ConfigurationUpper
 open Module
-section DecompositionTransitivity
-variable {K E F : Type*} [Field K] [AddCommGroup E] [Module K E] [AddCommGroup F] [Module K F]
-variable [FiniteDimensional K E] [FiniteDimensional K F]
-end DecompositionTransitivity
-section ConfigTransitivity
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-end ConfigTransitivity
 open Module
-section ConfigurationBound
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-end ConfigurationBound
-section CommonZeroProfiles
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [FiniteDimensional K E]
-variable (ω : LinearMap.BilinForm K E)
-variable [Finite E]
-end CommonZeroProfiles
 open Module
-section CommonZeroMass
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-end CommonZeroMass
 open Module
-section ProfileQuotient
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [FiniteDimensional K E]
-variable (ω : LinearMap.BilinForm K E)
-end ProfileQuotient
 open Module
 open scoped BigOperators
-section AllProfileMass
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-end AllProfileMass
 open Module
 open scoped BigOperators
-section GeneralPairCounts
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-end GeneralPairCounts
 open Module
-section ConditionalProfile
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [FiniteDimensional K E]
-variable (ω : LinearMap.BilinForm K E)
-variable [Finite E]
-variable [Fintype K]
-end ConditionalProfile
 end SidorenkoCounterexample
 namespace SidorenkoCounterexample
 open Module
 open scoped BigOperators
-section PlantedQuotient
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [FiniteDimensional K E]
-variable (ω : LinearMap.BilinForm K E) (S : Submodule K E)
-end PlantedQuotient
-section CenterDisintegration
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-variable (ω : LinearMap.BilinForm K E)
-end CenterDisintegration
 open Module
 open scoped BigOperators
 section GenericReducedCount
@@ -1244,21 +1041,9 @@ abbrev SymplecticCenterStratum (Y : SymplecticLagrangian ω) (r : ℕ) :=
 end GenericReducedCount
 open Module
 open scoped BigOperators
-section CommonCenterCounts
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-end CommonCenterCounts
 open Module
-section ReducedCenterInjection
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [FiniteDimensional K E]
-variable (ω : LinearMap.BilinForm K E)
-end ReducedCenterInjection
 open Module
 open scoped BigOperators
-section ReducedCardBound
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-end ReducedCardBound
 open Module
 section FullCenterCoding
 variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Finite E]
@@ -1268,27 +1053,11 @@ noncomputable instance (D r c : ℕ) : Fintype (CommonParameters D r c) := Finty
 end FullCenterCoding
 open Module
 open scoped BigOperators
-section CommonCountSummation
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-end CommonCountSummation
 open Module
 open scoped BigOperators
-section FullProfileCenterBound
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-end FullProfileCenterBound
 open Module
-section OrbitCenterProfile
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [FiniteDimensional K E]
-variable (ω : LinearMap.BilinForm K E)
-end OrbitCenterProfile
 open Module
 open scoped BigOperators
-section PointwisePlanted
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-end PointwisePlanted
 end SidorenkoCounterexample
 namespace SidorenkoCounterexample
 open scoped BigOperators
@@ -1322,49 +1091,17 @@ end SidorenkoCounterexample
 namespace SidorenkoCounterexample
 open Module
 open scoped BigOperators
-section PairDifference
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-variable (A B : Submodule K V)
-end PairDifference
-section PairBaseCounts
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-variable [Fintype K] [Finite V]
-end PairBaseCounts
 open Module
 open scoped BigOperators
 abbrev PairParameters (r h : ℕ) := {p : Fin (r+1) // p.val ≤ h ∧ h-p.val ≤ p.val}
 noncomputable instance pairParametersFintype (r h : ℕ) : Fintype (PairParameters r h) := Fintype.ofFinite _
-section PairLiftCounts
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-variable [Fintype K] [Finite V]
-end PairLiftCounts
 open scoped BigOperators
-section PairFinal
-open Module
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [Fintype K] [Finite V]
-end PairFinal
 open Module
 open scoped BigOperators
-section SymplecticPairPlanted
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-variable (ω : LinearMap.BilinForm K E)
-variable [Fintype K] [Finite E]
-end SymplecticPairPlanted
-section PairPointwise
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-end PairPointwise
 open Module
-section ActualProfile
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-end ActualProfile
 end SidorenkoCounterexample
 namespace SidorenkoCounterexample
 open scoped BigOperators
-section Sequential
-variable {A : Type*} [Finite A]
-end Sequential
 open scoped BigOperators
 def faceVertex : Fin 22 → Fin 3 → Fin 13 := ![![0, 1, 3], ![0, 1, 9], ![0, 2, 3], ![0, 2, 9], ![1, 3, 10], ![1, 7, 10], ![1, 7, 12], ![1, 9, 12], ![2, 3, 4], ![2, 4, 9], ![3, 4, 11], ![3, 10, 11], ![4, 8, 9], ![4, 8, 11], ![5, 6, 7], ![5, 6, 11], ![5, 7, 10], ![5, 10, 11], ![6, 7, 12], ![6, 8, 11], ![6, 8, 12], ![8, 9, 12]]
 def classFace : Fin 6 → Fin 11 → Fin 22 := ![![0, 1, 2, 4, 5, 16, 14, 18, 20, 19, 13], ![3, 9, 8, 10, 11, 17, 15, 12, 21, 7, 6], ![0, 2, 8, 9, 12, 4, 11, 5, 6, 18, 14], ![1, 3, 7, 21, 20, 19, 13, 10, 15, 17, 16], ![0, 1, 3, 9, 7, 6, 5, 16, 14, 15, 19], ![2, 8, 10, 11, 4, 17, 13, 12, 21, 20, 18]]
@@ -1373,25 +1110,9 @@ def classFace : Fin 6 → Fin 11 → Fin 22 := ![![0, 1, 2, 4, 5, 16, 14, 18, 20
  def classInternal (c : Fin 6) (e : Fin 33) : Prop := ∀ k, classContains c (pairFace e k)
  instance (c : Fin 6) (e : Fin 33) : Decidable (classInternal c e) := inferInstanceAs (Decidable (∀ k, classContains c (pairFace e k)))
 open Module
-section RawProfile
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-end RawProfile
 open Module
 open scoped BigOperators
-section ExposureProfile
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-variable (ω : LinearMap.BilinForm K E)
-variable [Fintype K] [Finite E]
-end ExposureProfile
-section GlobalExposure
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-end GlobalExposure
 open scoped BigOperators
-section ZeroSequential
-variable {A : Type*} [Finite A]
-end ZeroSequential
 open Module
 open scoped BigOperators
 section OrthogonalTuple
@@ -1403,37 +1124,14 @@ variable [Fintype K] [Finite E]
 end OrthogonalTuple
 open Module
 open scoped BigOperators
-section TupleRpow
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-end TupleRpow
 open Module
 open scoped BigOperators
-section AbstractTuple
-variable {K E A : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Finite E] [Fintype A]
-variable (ω : LinearMap.BilinForm K E)
-end AbstractTuple
 open Module
 open scoped BigOperators
-section ResidualCount
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-end ResidualCount
 open Module
 open scoped BigOperators
-section FamilySpan
-variable {K E I : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype I]
-variable [Finite E]
-variable [Fintype K]
-end FamilySpan
 open Module
 open scoped BigOperators
-section DirectFamilies
-variable {K E I : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype I]
-variable [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-variable [Fintype K]
-end DirectFamilies
 end SidorenkoCounterexample
 namespace SidorenkoCounterexample
 open Module
@@ -1443,47 +1141,22 @@ variable {K V P : Type*} [Field K] [AddCommGroup V] [Module K V]
 end Span
 open Module
 open scoped BigOperators
-section FiniteSpans
-variable {K E I : Type*} [Field K] [AddCommGroup E] [Module K E] [FiniteDimensional K E]
-end FiniteSpans
 def pairRelated (e f : Fin 33) : Prop := ¬Disjoint (pairVertices e) (pairVertices f)
 instance (e f : Fin 33) : Decidable (pairRelated e f) := inferInstanceAs (Decidable (¬Disjoint _ _))
-section GraphSpans
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-variable [FiniteDimensional K E]
-end GraphSpans
 open scoped BigOperators
 open scoped BigOperators
 open Module
 open scoped BigOperators
-section Containment
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-variable (ω : LinearMap.BilinForm K E)
-variable [Fintype K] [Finite E]
-end Containment
 open Module
 open scoped BigOperators
-section Nondirect
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-variable (ω : LinearMap.BilinForm K E)
-variable [Fintype K] [Finite E]
-end Nondirect
 open Module
 open scoped BigOperators
 abbrev FullTailChoice (D r c : ℕ) (s : Fin 3 → ℕ) :=
   Σ u : CommonParameters D r c, BaseParameters (D-c) (r-u.val.val) (s 0) (s 1) (s 2)
-section Actual
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-end Actual
 end SidorenkoCounterexample
 namespace SidorenkoCounterexample
 open Module
 open scoped BigOperators
-section PairBound
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-end PairBound
 def FaceTailChoice (D r c : ℕ) (s : Fin 3 → ℕ) : Bool → Type
 | true => FullTailChoice D r c s
 | false => Unit
@@ -1491,26 +1164,10 @@ noncomputable instance faceTailChoiceFintype (D r c : ℕ) (s : Fin 3 → ℕ) (
     Fintype (FaceTailChoice D r c s b) := by cases b <;> unfold FaceTailChoice <;> infer_instance
 open Module
 open scoped BigOperators
-section Actual
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-end Actual
 open Module
 open scoped BigOperators
-section Actual
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-end Actual
 open Module
 open scoped BigOperators
-section Actual
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-end Actual
-section ActualProduct
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-end ActualProduct
 open Module
 open scoped BigOperators
 section ActiveFace
@@ -1529,25 +1186,13 @@ noncomputable def activeFaceDensity (r : ℕ) (A : SymplecticLagrangian ω)
 end ActiveFace
 open Module
 open scoped BigOperators
-section ActiveFaceBound
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-end ActiveFaceBound
 open Module
 open scoped BigOperators
 abbrev DimProfile (D : ℕ) := (Fin 22 → Fin (D+1)) × (Fin 33 → Fin (D+1))
 def DimProfile.c {D : ℕ} (p : DimProfile D) (j : Fin 22) : ℕ := p.1 j
 def DimProfile.h {D : ℕ} (p : DimProfile D) (e : Fin 33) : ℕ := p.2 e
-section Integrated
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-end Integrated
 open Module
 open scoped BigOperators
-section IntegratedBound
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-end IntegratedBound
 open Module
 open scoped BigOperators
 section ActualProfile
@@ -2070,10 +1715,6 @@ variable {K V W : Type*} [Field K] [AddCommGroup V] [Module K V]
   [AddCommGroup W] [Module K W]
 variable [FiniteDimensional K V] [Fintype K] [DecidableEq K]
 end SumForms
-section PairSign
-variable {K n : Type*} [Field K] [Fintype n] [DecidableEq n]
-variable [Fintype K] [DecidableEq K]
-end PairSign
 open Module LinearMap
 section RadicalCount
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
@@ -2256,9 +1897,6 @@ section
 namespace SidorenkoCounterexample
 open Module LinearMap
 open scoped BigOperators
-section Binary
-variable {K : Type*} [Field K] [Fintype K]
-end Binary
 section Norms
 variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
   [FiniteDimensional K E]
@@ -2295,10 +1933,6 @@ end
 section
 namespace SidorenkoCounterexample
 open Module LinearMap
-section Projections
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-variable [FiniteDimensional K V]
-end Projections
 end SidorenkoCounterexample
 end
 section
@@ -2316,10 +1950,6 @@ section
 namespace SidorenkoCounterexample
 open Module LinearMap
 open scoped Matrix
-section Range
-variable {K n : Type*} [Field K] [Fintype n] [DecidableEq n]
-variable [Fintype K] [DecidableEq K]
-end Range
 end SidorenkoCounterexample
 end
 section
@@ -2330,21 +1960,12 @@ section FormSum
 variable {K V : Type*} [Field K] [Fintype K] [DecidableEq K]
   [AddCommGroup V] [Module K V] [FiniteDimensional K V]
 end FormSum
-section Complement
-variable {K n : Type*} [Field K] [Fintype n] [DecidableEq n]
-end Complement
-section Signs
-variable {K n : Type*} [Field K] [Fintype K] [DecidableEq K] [Fintype n] [DecidableEq n]
-end Signs
 end SidorenkoCounterexample
 end
 section
 namespace SidorenkoCounterexample
 open Module
 open scoped BigOperators
-section Split
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-end Split
 section Signs
 variable {K V : Type*} [Field K] [Fintype K] [DecidableEq K]
   [AddCommGroup V] [Module K V] [FiniteDimensional K V]
@@ -2355,17 +1976,10 @@ section
 namespace SidorenkoCounterexample
 open Module
 open scoped BigOperators
-section Means
-variable {A B : Type*} [Fintype A] [Fintype B]
-variable [AddGroup A]
-end Means
 section ShiftError
 variable {K U : Type*} [Field K] [Fintype K] [DecidableEq K]
   [AddCommGroup U] [Module K U] [FiniteDimensional K U]
 end ShiftError
-section Separate
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-end Separate
 section Covariance
 variable {K V : Type*} [Field K] [Fintype K] [DecidableEq K]
   [AddCommGroup V] [Module K V] [FiniteDimensional K V]
@@ -2376,9 +1990,6 @@ section
 namespace SidorenkoCounterexample
 open Module
 open scoped BigOperators
-section Variance
-variable {A I : Type*} [Fintype A] [Fintype I] [Nonempty I]
-end Variance
 section Restriction
 variable {K V I : Type*} [Field K] [Fintype K] [DecidableEq K]
   [AddCommGroup V] [Module K V] [FiniteDimensional K V] [Fintype I] [Nonempty I]
@@ -2404,19 +2015,11 @@ end
 section
 namespace SidorenkoCounterexample
 open Module
-section OrthogonalCharts
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-variable [FiniteDimensional K V]
-end OrthogonalCharts
 end SidorenkoCounterexample
 end
 section
 namespace SidorenkoCounterexample
 open Module
-section SplitSign
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-variable [FiniteDimensional K V] [Fintype K] [DecidableEq K]
-end SplitSign
 end SidorenkoCounterexample
 end
 section
@@ -2525,12 +2128,6 @@ section
 namespace SidorenkoCounterexample
 open Module LinearMap
 open scoped Matrix BigOperators
-section PairSigns
-variable {K : Type*} [Field K] [Fintype K] [DecidableEq K] {D r : ℕ}
-end PairSigns
-section Equiv
-variable {K n : Type*} [Field K] [Fintype K] [DecidableEq K] [Fintype n] [DecidableEq n]
-end Equiv
 end SidorenkoCounterexample
 end
 section
@@ -2549,13 +2146,6 @@ section
 namespace SidorenkoCounterexample
 open Module LinearMap
 open scoped Matrix BigOperators
-section Isotropic
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-variable [FiniteDimensional K V]
-end Isotropic
-section Triple
-variable {K : Type*} [Field K] [Fintype K] [DecidableEq K] {D r : ℕ}
-end Triple
 end SidorenkoCounterexample
 end
 section
@@ -2566,30 +2156,18 @@ section Count
 variable {I K V : Type*} [Fintype I] [Field K] [Fintype K] [DecidableEq K]
   [AddCommGroup V] [Module K V] [FiniteDimensional K V]
 end Count
-section Identities
-variable {K : Type*} [Field K] [Fintype K] [DecidableEq K] {D r : ℕ}
-end Identities
 end SidorenkoCounterexample
 end
 section
 namespace SidorenkoCounterexample
 open Module Filter
 open scoped BigOperators
-section Coeff
-variable {K : Type*} [Field K] [Fintype K] [DecidableEq K]
-end Coeff
 end SidorenkoCounterexample
 end
 section
 namespace SidorenkoCounterexample
 open Module
 open scoped BigOperators
-section Sizes
-variable {K : Type*} [Field K] [Fintype K] [DecidableEq K]
-end Sizes
-section Bounds
-variable {K I : Type*} [Field K] [Fintype K] [DecidableEq K] [Fintype I] {D r : ℕ}
-end Bounds
 end SidorenkoCounterexample
 end
 section
@@ -2607,49 +2185,30 @@ section
 namespace SidorenkoCounterexample
 open scoped BigOperators
 open Module
-section Inverting
-variable {K : Type*} [Field K] [Fintype K]
-end Inverting
 end SidorenkoCounterexample
 end
 section
 namespace SidorenkoCounterexample
 open Module Classical
 open scoped Matrix BigOperators
-section Center
-variable {K : Type*} [Field K] [Fintype K] [DecidableEq K]
-end Center
 end SidorenkoCounterexample
 end
 section
 namespace SidorenkoCounterexample
 open Module Classical
 open scoped BigOperators
-section Means
-variable {A B : Type*} [Fintype A] [Fintype B]
-variable [AddCommGroup A]
-end Means
-section Range
-variable {K : Type*} [Field K] [Fintype K] [DecidableEq K] {D : ℕ}
-end Range
 end SidorenkoCounterexample
 end
 section
 namespace SidorenkoCounterexample
 open Module Classical Filter
 open scoped BigOperators
-section Error
-variable {K : Type*} [Field K] [Fintype K] [DecidableEq K]
-end Error
 end SidorenkoCounterexample
 end
 section
 namespace SidorenkoCounterexample
 open Module Classical Filter
 open scoped BigOperators
-section Bounds
-variable {K : Type*} [Field K] [Fintype K] [DecidableEq K]
-end Bounds
 end SidorenkoCounterexample
 end
 section
@@ -2660,11 +2219,6 @@ section Gauss
 variable {K V : Type*} [Field K] [Fintype K]
   [AddCommGroup V] [Module K V] [Fintype V]
 end Gauss
-section Fourier
-variable {K ι : Type*} [Field K] [Fintype K] [Fintype ι] [DecidableEq ι] [DecidableEq K]
-variable {Ω : Type*} [Fintype Ω] [Nonempty Ω]
-variable {V : Type*} [AddCommGroup V] [Module K V] [Fintype V]
-end Fourier
 open scoped BigOperators
 open Module
 section SignMoments
@@ -2698,13 +2252,6 @@ section
 namespace SidorenkoCounterexample
 open Module Classical
 open scoped BigOperators
-section Star
-variable {K I J W : Type*} [Field K] [AddCommGroup W] [Module K W]
-variable [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J] [Fintype W]
-end Star
-section Border
-variable {K I : Type*} [Field K] [Fintype K] [DecidableEq K] [Fintype I] [DecidableEq I]
-end Border
 end SidorenkoCounterexample
 end
 section
@@ -2721,30 +2268,18 @@ section
 namespace SidorenkoCounterexample
 open Module Classical
 open scoped BigOperators
-section Signs
-variable {K : Type*} [Field K] [Fintype K] [DecidableEq K] {D : ℕ}
-end Signs
 end SidorenkoCounterexample
 end
 section
 namespace SidorenkoCounterexample
 open Module Classical Filter
 open scoped BigOperators
-section Moment
-variable {K : Type*} [Field K] [Fintype K] [DecidableEq K] {N : ℕ}
-end Moment
 end SidorenkoCounterexample
 end
 section
 namespace SidorenkoCounterexample
 open Classical Filter
 open scoped BigOperators
-section Product
-variable {I : Type*} [DecidableEq I]
-end Product
-section Mean
-variable {I A : Type*} [Fintype I] [DecidableEq I] [Fintype A]
-end Mean
 end SidorenkoCounterexample
 end
 section
@@ -2755,9 +2290,6 @@ section Difference
 variable {K I W : Type*} [Field K] [Fintype I] [DecidableEq I]
   [AddCommGroup W] [Module K W] [Fintype W]
 end Difference
-section Pair
-variable {K : Type*} [Field K] [Fintype K] [DecidableEq K] {D : ℕ}
-end Pair
 end SidorenkoCounterexample
 end
 section
@@ -2919,19 +2451,12 @@ section
 namespace SidorenkoCounterexample
 open Module Classical Filter
 open scoped BigOperators
-section Face
-variable {K : Type*} [Field K] [Fintype K] [DecidableEq K]
-end Face
 end SidorenkoCounterexample
 end
 section
 namespace SidorenkoCounterexample
 open Classical Filter
 open scoped BigOperators
-section Boolean
-variable {I : Type*} [Fintype I] [DecidableEq I]
-variable {A : Type*} [Fintype A]
-end Boolean
 section Convergence
 variable {I Q : Type*} [Fintype I] [DecidableEq I] {l : Filter Q}
   {A : Q → Type*} [∀ q, Fintype (A q)] [∀ q, Nonempty (A q)]
@@ -2946,9 +2471,6 @@ section Means
 variable {K I W : Type*} [Field K] [Fintype I] [DecidableEq I]
   [AddCommGroup W] [Module K W] [Fintype W]
 end Means
-section Bounds
-variable {K : Type*} [Field K] [Fintype K] [DecidableEq K]
-end Bounds
 end SidorenkoCounterexample
 end
 section
@@ -3003,9 +2525,6 @@ open Module Classical Filter
 open scoped BigOperators
 def slotLeft : Fin 3 → Fin 3 := ![0,0,1]
 def slotRight : Fin 3 → Fin 3 := ![1,2,2]
-section FaceGraph
-variable {K : Type*} [Field K] [Fintype K] [DecidableEq K]
-end FaceGraph
 end SidorenkoCounterexample
 end
 section
@@ -3029,18 +2548,12 @@ section
 namespace SidorenkoCounterexample
 open Module Classical Filter
 open scoped BigOperators
-section GlobalProduct
-variable {K : Type*} [Field K] [Fintype K] [DecidableEq K]
-end GlobalProduct
 end SidorenkoCounterexample
 end
 section
 namespace SidorenkoCounterexample
 open Module Classical Filter
 open scoped BigOperators
-section GlobalBool
-variable {K : Type*} [Field K] [Fintype K] [DecidableEq K]
-end GlobalBool
 end SidorenkoCounterexample
 end
 section
@@ -3064,9 +2577,6 @@ section
 namespace SidorenkoCounterexample
 open Classical
 open scoped BigOperators symmDiff
-section BooleanMoments
-variable {K : Type*} [Fintype K] [DecidableEq K]
-end BooleanMoments
 end SidorenkoCounterexample
 end
 end OAI
@@ -3251,7 +2761,6 @@ theorem rawM_eq (r : ℕ) (T : Fin 22 → Finset (Fin 3)) (q : OddPrime) : rawM 
 end OAI.SidorenkoCounterexample
 open OAI.SidorenkoCounterexample Module Filter
 
-set_option maxHeartbeats 3000000 in
 theorem OMA.solution : OMA.R_SidorenkoConjecture_sidorenko_conjecture_graphon_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1.H3 := by
   intro d h4 hd h T
   change ∀ T, Tendsto (fun q : OddPrime => rawG d (d/2) T (explicitP (ZMod q.val) d)) primeInfinity (nhds 0) at h
