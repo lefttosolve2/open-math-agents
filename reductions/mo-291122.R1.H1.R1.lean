@@ -12,6 +12,9 @@ import Mathlib.Data.Int.Interval
 import Mathlib.LinearAlgebra.Eigenspace.Charpoly
 import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Minpoly
+import Mathlib.GroupTheory.OrderOfElement
+import Mathlib.Data.Fintype.Pigeonhole
+import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
 
 /-!
 The odd-rank irreducible family is empty. In rank two a Gram-preserving matrix of
@@ -26,7 +29,8 @@ Counting the coordinate boxes gives the rank-two bound.
 
 In odd rank the determinant identity forces eigenvalue 1. An irreducible
 minimal polynomial with that root forces the identity. The remaining
-hypotheses retain the original count in rank four and the larger even ranks.
+hypotheses separate the rank-four counts by cyclotomic degree and retain
+the original count in the larger even ranks.
 Source: https://mathoverflow.net/questions/291122/subgroups-of-mathbbzn-with-rotational-symmetries
 -/
 
@@ -808,11 +812,196 @@ theorem integral_identity {m : ℕ} (odd : Odd m) (G U : Matrix (Fin m) (Fin m) 
 
 end OMA.OddRankRotation
 
+
+namespace OMA.GramRotationFiniteOrder
+
+open Matrix Polynomial
+open scoped BigOperators
+
+private theorem abs_le_square (x : ℤ) : |x| ≤ x ^ 2 := by
+  calc
+    |x| ≤ |x| ^ 2 := by
+      by_cases zero : |x| = 0
+      · simp [zero]
+      · have positive := lt_of_le_of_ne (abs_nonneg x) (Ne.symm zero)
+        have prod := mul_nonneg (by omega : 0 ≤ |x| - 1) (abs_nonneg x)
+        nlinarith
+    _ = _ := sq_abs x
+
+/-- An integral isometry of a nondegenerate Gram matrix has finite order. -/
+theorem integer_order {n m : ℕ} (B : Matrix (Fin n) (Fin m) ℤ) (U : Matrix (Fin m) (Fin m) ℤ)
+    (nondegenerate : (B.transpose * B).det ≠ 0) (unitDet : U.det = 1)
+    (preserves : U.transpose * (B.transpose * B) * U = B.transpose * B) :
+    ∃ k : ℕ, 0 < k ∧ U ^ k = 1 := by
+  classical
+  let G := B.transpose * B
+  have powers (k : ℕ) : (U ^ k).transpose * G * U ^ k = G := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [pow_succ, Matrix.transpose_mul]
+      calc
+        _ = U.transpose * ((U ^ k).transpose * G * U ^ k) * U := by simp only [mul_assoc]
+        _ = _ := by rw [ih]; exact preserves
+  have gramPower (k : ℕ) : (B * U ^ k).transpose * (B * U ^ k) = G := by
+    have congruent := powers k
+    simpa only [G, Matrix.transpose_mul, Matrix.mul_assoc] using congruent
+  let R : ℤ := ∑ j : Fin m, G j j
+  have diagNonneg (j : Fin m) : 0 ≤ G j j := by
+    simp only [G, Matrix.mul_apply, Matrix.transpose_apply]
+    exact Finset.sum_nonneg fun i _ => mul_self_nonneg (B i j)
+  have height (k : ℕ) (i : Fin n) (j : Fin m) : |(B * U ^ k) i j| ≤ R := by
+    let C := B * U ^ k
+    have first : C i j ^ 2 ≤ (C.transpose * C) j j := by
+      simp only [Matrix.mul_apply, Matrix.transpose_apply, ← pow_two]
+      exact Finset.single_le_sum (fun r _ => sq_nonneg (C r j)) (Finset.mem_univ _)
+    have second : G j j ≤ R := Finset.single_le_sum (fun l _ => diagNonneg l) (Finset.mem_univ _)
+    calc
+      _ ≤ C i j ^ 2 := abs_le_square _
+      _ ≤ G j j := first.trans_eq (congrArg (fun M : Matrix (Fin m) (Fin m) ℤ => M j j) (gramPower k))
+      _ ≤ _ := second
+  let box := Finset.Icc (-R) R
+  let encoded (k : ℕ) (i : Fin n) (j : Fin m) : ↥box :=
+    ⟨(B * U ^ k) i j, Finset.mem_Icc.mpr (abs_le.mp (height k i j))⟩
+  obtain ⟨i, j, distinct, repeats⟩ := Finite.exists_ne_map_eq_of_infinite encoded
+  have finish {i j : ℕ} (ordered : i < j) (repeats : encoded i = encoded j) :
+      ∃ k : ℕ, 0 < k ∧ U ^ k = 1 := by
+    have repeated : B * U ^ i = B * U ^ j := by
+      ext r s
+      exact congrArg (fun f : Fin n → Fin m → ↥box => (f r s).val) repeats
+    have equivalent : G * U ^ i = G * U ^ j := by
+      have left := congrArg (fun C => B.transpose * C) repeated
+      simpa only [G, Matrix.mul_assoc] using left
+    have scaled : G.det • U ^ i = G.det • U ^ j := by
+      have rel := congrArg (fun C => adjugate G * C) equivalent
+      simpa only [← mul_assoc, Matrix.adjugate_mul, smul_mul_assoc, one_mul] using rel
+    have powerRepeated : U ^ i = U ^ j := by
+      ext r s
+      have eq := congrArg (fun M : Matrix (Fin m) (Fin m) ℤ => M r s) scaled
+      change G.det * (U ^ i) r s = G.det * (U ^ j) r s at eq
+      exact mul_left_cancel₀ nondegenerate eq
+    have unit : IsUnit U := (Matrix.isUnit_iff_isUnit_det U).mpr (unitDet ▸ isUnit_one)
+    refine ⟨j - i, by omega, (unit.pow i).mul_left_cancel ?_⟩
+    rw [← pow_add, Nat.add_sub_of_le ordered.le, mul_one, powerRepeated]
+  exact (lt_or_gt_of_ne distinct).elim (fun h => finish h repeats) (fun h => finish h repeats.symm)
+
+/-- A rational matrix of finite order with irreducible minimal polynomial
+has a cyclotomic minimal polynomial. -/
+theorem cyclotomic_minpoly {m : ℕ} (U : Matrix (Fin m) (Fin m) ℚ)
+    {k : ℕ} (positive : 0 < k) (power : U ^ k = 1)
+    (irreducible : Irreducible (minpoly ℚ U)) :
+    ∃ d ∈ Nat.divisors k, minpoly ℚ U = Polynomial.cyclotomic d ℚ := by
+  have divides : minpoly ℚ U ∣ (Polynomial.X : ℚ[X]) ^ k - 1 := by
+    apply minpoly.dvd ℚ U
+    simp [power]
+  rw [← Polynomial.prod_cyclotomic_eq_X_pow_sub_one positive ℚ] at divides
+  obtain ⟨d, hd, factor⟩ := (irreducible.prime.dvd_finsetProd_iff _).mp divides
+  have cyclIrreducible := Polynomial.cyclotomic.irreducible_rat (Nat.pos_of_mem_divisors hd)
+  refine ⟨d, hd, Polynomial.eq_of_monic_of_associated (minpoly.monic U.isIntegral)
+    (Polynomial.cyclotomic.monic d ℚ) (irreducible.associated_of_dvd cyclIrreducible factor)⟩
+
+
+/-- The positive integers whose totients are at most four. -/
+private theorem small_totient {d : ℕ} (positive : 0 < d) (bound : d.totient ≤ 4) :
+    d ∈ ([1, 2, 3, 4, 5, 6, 8, 10, 12] : List ℕ) := by
+  have divisorBound (x : ℕ) (divisor : x ∣ d) : x.totient ≤ 4 :=
+    (Nat.le_of_dvd (Nat.totient_pos.mpr positive) (Nat.totient_dvd_of_dvd divisor)).trans bound
+  have powerBound {p e : ℕ} (prime : Nat.Prime p) (large : 4 < (p ^ e).totient) :
+      d.factorization p < e := by
+    by_contra! h
+    have divisor : p ^ e ∣ d := (prime.pow_dvd_iff_le_factorization positive.ne').mpr h
+    exact large.not_ge (divisorBound _ divisor)
+  have divides : d ∣ 120 := by
+    apply (Nat.factorization_le_iff_dvd positive.ne' (by decide : (120 : ℕ) ≠ 0)).mp
+    intro p
+    by_cases zero : d.factorization p = 0
+    · simp [zero]
+    have prime : Nat.Prime p := by
+      by_contra notPrime
+      exact zero (Nat.factorization_eq_zero_of_not_prime d notPrime)
+    have maxP : p ≤ 5 := by
+      have hd := divisorBound p (Nat.dvd_of_factorization_pos zero)
+      rw [Nat.totient_prime prime] at hd
+      omega
+    have minP := prime.two_le
+    have choices : p = 2 ∨ p = 3 ∨ p = 5 := by
+      interval_cases p <;> revert prime <;> decide
+    rcases choices with rfl | rfl | rfl
+    · have hsmall := powerBound (p := 2) (e := 4) Nat.prime_two (by decide +kernel)
+      have hlarge := (Nat.prime_two.pow_dvd_iff_le_factorization (by decide : (120 : ℕ) ≠ 0)).mp
+        (by decide +kernel : 2 ^ 3 ∣ 120)
+      omega
+    · have hsmall := powerBound (p := 3) (e := 2) Nat.prime_three (by decide +kernel)
+      have hlarge := (Nat.prime_three.pow_dvd_iff_le_factorization (by decide : (120 : ℕ) ≠ 0)).mp
+        (by decide +kernel : 3 ^ 1 ∣ 120)
+      omega
+    · have hsmall := powerBound (p := 5) (e := 2) Nat.prime_five (by decide +kernel)
+      have hlarge := (Nat.prime_five.pow_dvd_iff_le_factorization (by decide : (120 : ℕ) ≠ 0)).mp
+        (by decide +kernel : 5 ^ 1 ∣ 120)
+      omega
+  have limit := Nat.le_of_dvd (by decide : 0 < (120 : ℕ)) divides
+  interval_cases d <;> revert bound <;> decide +kernel
+
+/-- The possible positive periods of the rank-four irreducible rotations
+can be restricted to the seven indicated orders. -/
+theorem rank_four_period {n : ℕ} (B : Matrix (Fin n) (Fin 4) ℤ) (U : Matrix (Fin 4) (Fin 4) ℤ)
+    (nondegenerate : (B.transpose * B).det ≠ 0) (unitDet : U.det = 1)
+    (preserves : U.transpose * (B.transpose * B) * U = B.transpose * B)
+    (one : U ≠ 1) (negativeOne : U ≠ -1)
+    (irreducible : Irreducible (minpoly ℚ (U.map fun x : ℤ => (x : ℚ)))) :
+    orderOf U ∈ ([3, 4, 5, 6, 8, 10, 12] : List ℕ) := by
+  have finite : IsOfFinOrder U :=
+    isOfFinOrder_iff_pow_eq_one.mpr (integer_order B U nondegenerate unitDet preserves)
+  have hk : 0 < orderOf U := orderOf_pos_iff.mpr finite
+  let toQ := Int.castRingHom ℚ
+  let V := toQ.mapMatrix U
+  have castInjective : Function.Injective (toQ.mapMatrix :
+      Matrix (Fin 4) (Fin 4) ℤ → Matrix (Fin 4) (Fin 4) ℚ) := Matrix.map_injective Int.cast_injective
+  have powered : V ^ orderOf U = 1 := by
+    change (toQ.mapMatrix U) ^ orderOf U = 1
+    rw [← map_pow, pow_orderOf_eq_one, map_one]
+  obtain ⟨d, hd, polynomial⟩ := cyclotomic_minpoly V hk powered irreducible
+  have positive : 0 < d := Nat.pos_of_mem_divisors hd
+  have degree := Polynomial.natDegree_le_of_dvd (Matrix.minpoly_dvd_charpoly V) V.charpoly_monic.ne_zero
+  rw [polynomial, Polynomial.natDegree_cyclotomic, Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin] at degree
+  have options := small_totient positive degree
+  have cycloDvd : minpoly ℚ V ∣ (Polynomial.X : ℚ[X]) ^ d - 1 := by
+    rw [polynomial, ← Polynomial.prod_cyclotomic_eq_X_pow_sub_one positive ℚ]
+    exact Finset.dvd_prod_of_mem _ (Nat.mem_divisors_self d positive.ne')
+  have ann : Polynomial.aeval V ((Polynomial.X : ℚ[X]) ^ d - 1) = 0 :=
+    minpoly.dvd_iff.mp cycloDvd
+  have period : V ^ d = 1 := by
+    have eq : V ^ d - 1 = 0 := by simpa using ann
+    exact sub_eq_zero.mp eq
+  have integerPeriod : U ^ d = 1 := by
+    apply castInjective
+    simpa only [map_pow, map_one] using period
+  have notOne : d ≠ 1 := by
+    intro h
+    exact one (by simpa [h] using integerPeriod)
+  have notTwo : d ≠ 2 := by
+    intro h
+    have ann := minpoly.aeval ℚ V
+    rw [polynomial, h, Polynomial.cyclotomic_two] at ann
+    have neg : V = -1 := by
+      have zero : V + 1 = 0 := by simpa using ann
+      exact eq_neg_of_add_eq_zero_left zero
+    apply negativeOne
+    exact castInjective (neg.trans (by rw [map_neg, map_one]))
+  have actual : d ∈ ([3, 4, 5, 6, 8, 10, 12] : List ℕ) := by
+    simpa only [List.mem_cons, List.not_mem_nil, or_false, notOne, notTwo, false_or] using options
+  have order : orderOf U = d :=
+    Nat.dvd_antisymm (orderOf_dvd_of_pow_eq_one integerPeriod) (Nat.dvd_of_mem_divisors hd)
+  simpa only [order] using actual
+
+
+end OMA.GramRotationFiniteOrder
+
 namespace OMA.R_mo_291122_R1_H1_R1
 
 open Matrix OMA.S_mo_291122
 
-/-- The irreducible family in rank four. -/
+/-- The rank-four family with cyclotomic minimal polynomial of degree two. -/
 def H1 : Prop :=
   ∀ n : ℕ, 4 < n →
     ∃ C X₀ : ℝ, 0 < C ∧ 1 ≤ X₀ ∧ ∀ X : ℝ, X₀ ≤ X →
@@ -820,11 +1009,22 @@ def H1 : Prop :=
         A = {L | ∃ (B : Matrix (Fin n) (Fin 4) ℤ) (U : Matrix (Fin 4) (Fin 4) ℤ),
           columnLattice B = L ∧ 0 < (gram B).det ∧ ((gram B).det : ℝ) ≤ X ^ 2 ∧
           U.det = 1 ∧ U ≠ 1 ∧ U ≠ -1 ∧ U.transpose * gram B * U = gram B ∧
-          Irreducible (minpoly ℚ (U.map fun x : ℤ => (x : ℚ)))} →
+          Irreducible (minpoly ℚ (U.map fun x : ℤ => (x : ℚ))) ∧ orderOf U ∈ ([3, 4, 6] : List ℕ)} →
+        A.Finite ∧ (A.ncard : ℝ) ≤ C * X ^ (n - 1)
+
+/-- The rank-four family with cyclotomic minimal polynomial of degree four. -/
+def H2 : Prop :=
+  ∀ n : ℕ, 4 < n →
+    ∃ C X₀ : ℝ, 0 < C ∧ 1 ≤ X₀ ∧ ∀ X : ℝ, X₀ ≤ X →
+      ∀ A : Set (AddSubgroup (Fin n → ℤ)),
+        A = {L | ∃ (B : Matrix (Fin n) (Fin 4) ℤ) (U : Matrix (Fin 4) (Fin 4) ℤ),
+          columnLattice B = L ∧ 0 < (gram B).det ∧ ((gram B).det : ℝ) ≤ X ^ 2 ∧
+          U.det = 1 ∧ U ≠ 1 ∧ U ≠ -1 ∧ U.transpose * gram B * U = gram B ∧
+          Irreducible (minpoly ℚ (U.map fun x : ℤ => (x : ℚ))) ∧ orderOf U ∈ ([5, 8, 10, 12] : List ℕ)} →
         A.Finite ∧ (A.ncard : ℝ) ≤ C * X ^ (n - 1)
 
 /-- The irreducible family in even ranks six and above. -/
-def H2 : Prop :=
+def H3 : Prop :=
   ∀ n m : ℕ, 6 ≤ m → Even m → m < n →
     ∃ C X₀ : ℝ, 0 < C ∧ 1 ≤ X₀ ∧ ∀ X : ℝ, X₀ ≤ X →
       ∀ A : Set (AddSubgroup (Fin n → ℤ)),
@@ -834,8 +1034,50 @@ def H2 : Prop :=
           Irreducible (minpoly ℚ (U.map fun x : ℤ => (x : ℚ)))} →
         A.Finite ∧ (A.ncard : ℝ) ≤ C * X ^ (n - 1)
 
-theorem main : H1 → H2 → OMA.R_mo_291122_R1.H1 := by
-  intro rankFour larger n m mPositive mLess
+/-- The two order lists together cover the rank-four count. -/
+theorem rank_four_count (small : H1) (large : H2) (n : ℕ) (dimension : 4 < n) :
+    ∃ C X₀ : ℝ, 0 < C ∧ 1 ≤ X₀ ∧ ∀ X : ℝ, X₀ ≤ X →
+      ∀ A : Set (AddSubgroup (Fin n → ℤ)),
+        A = {L | ∃ (B : Matrix (Fin n) (Fin 4) ℤ) (U : Matrix (Fin 4) (Fin 4) ℤ),
+          columnLattice B = L ∧ 0 < (gram B).det ∧ ((gram B).det : ℝ) ≤ X ^ 2 ∧
+          U.det = 1 ∧ U ≠ 1 ∧ U ≠ -1 ∧ U.transpose * gram B * U = gram B ∧
+          Irreducible (minpoly ℚ (U.map fun x : ℤ => (x : ℚ)))} →
+        A.Finite ∧ (A.ncard : ℝ) ≤ C * X ^ (n - 1) := by
+  obtain ⟨C₀, X₀, pos₀, low₀, count₀⟩ := small n dimension
+  obtain ⟨C₁, X₁, pos₁, _, count₁⟩ := large n dimension
+  refine ⟨C₀ + C₁, max X₀ X₁, add_pos pos₀ pos₁, low₀.trans (le_max_left _ _), ?_⟩
+  intro X lower A definition
+  let family (orders : List ℕ) : Set (AddSubgroup (Fin n → ℤ)) :=
+    {L | ∃ (B : Matrix (Fin n) (Fin 4) ℤ) (U : Matrix (Fin 4) (Fin 4) ℤ),
+      columnLattice B = L ∧ 0 < (gram B).det ∧ ((gram B).det : ℝ) ≤ X ^ 2 ∧
+      U.det = 1 ∧ U ≠ 1 ∧ U ≠ -1 ∧ U.transpose * gram B * U = gram B ∧
+      Irreducible (minpoly ℚ (U.map fun x : ℤ => (x : ℚ))) ∧ orderOf U ∈ orders}
+  let A₀ := family [3, 4, 6]
+  let A₁ := family [5, 8, 10, 12]
+  obtain ⟨finite₀, bound₀⟩ := count₀ X ((le_max_left _ _).trans lower) A₀ rfl
+  obtain ⟨finite₁, bound₁⟩ := count₁ X ((le_max_right _ _).trans lower) A₁ rfl
+  have cover : A ⊆ A₀ ∪ A₁ := by
+    intro L member
+    rw [definition] at member
+    obtain ⟨B, U, hL, positive, small, determinant, one, negativeOne, preserves, irreducible⟩ := member
+    have order := OMA.GramRotationFiniteOrder.rank_four_period B U positive.ne' determinant
+      preserves one negativeOne irreducible
+    have orders : orderOf U ∈ ([3, 4, 6] : List ℕ) ∨ orderOf U ∈ ([5, 8, 10, 12] : List ℕ) := by
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at order ⊢
+      tauto
+    rcases orders with first | second
+    · exact Or.inl ⟨B, U, hL, positive, small, determinant, one, negativeOne, preserves, irreducible, first⟩
+    · exact Or.inr ⟨B, U, hL, positive, small, determinant, one, negativeOne, preserves, irreducible, second⟩
+  have finiteUnion := finite₀.union finite₁
+  refine ⟨finiteUnion.subset cover, ?_⟩
+  calc
+    (A.ncard : ℝ) ≤ ((A₀ ∪ A₁).ncard : ℝ) := by exact_mod_cast Set.ncard_le_ncard cover finiteUnion
+    _ ≤ A₀.ncard + A₁.ncard := by exact_mod_cast Set.ncard_union_le A₀ A₁
+    _ ≤ C₀ * X ^ (n - 1) + C₁ * X ^ (n - 1) := add_le_add bound₀ bound₁
+    _ = _ := (add_mul C₀ C₁ _).symm
+
+theorem main : H1 → H2 → H3 → OMA.R_mo_291122_R1.H1 := by
+  intro degreeTwo degreeFour larger n m mPositive mLess
   rcases Nat.even_or_odd m with even | odd
   · by_cases two : m = 2
     · subst m
@@ -844,7 +1086,7 @@ theorem main : H1 → H2 → OMA.R_mo_291122_R1.H1 := by
       exact OMA.LatticeRankTwoCount.rank_two_bound n mLess lower A definition
     by_cases four : m = 4
     · subst m
-      exact rankFour n mLess
+      exact rank_four_count degreeTwo degreeFour n mLess
     have big : 6 ≤ m := by
       obtain ⟨k, hk⟩ := even
       omega
