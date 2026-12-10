@@ -13,9 +13,7 @@ prime factor has at least two fewer binary digits.
 
 Source: https://oeis.org/A235146
 Prime-factor recurrence: https://oeis.org/A235145
-Credit: @Venkat-RJ
 -/
-
 
 namespace A235146Bridge
 open OMA.S_oeis_a235146
@@ -193,15 +191,6 @@ theorem bad_child {h p : ℕ} (hp : p.Prime) (hb : ¬ Good (h+1) p) :
   obtain ⟨j,hj⟩ := hod
   omega
 
-theorem bad_factor {h k : ℕ} (hk : h < A235145 k) :
-    ∃ p ∈ k.primeFactors, p.Prime ∧ p ≤ k ∧ ¬ Good h p := by
-  by_contra! hn
-  apply (not_le_of_gt hk)
-  apply preperiod_le
-  intro p hp
-  exact hn p hp (Nat.prime_of_mem_primeFactors hp)
-    (Nat.le_of_mem_primeFactors hp)
-
 theorem revbits_bound {n k : ℕ} (h : n < 2^k) : revbits n < 2^k := by
   have hl := (Nat.digits_length_le_iff (by decide : 1 < 2) n).2 h
   have hlt := Nat.ofDigits_lt_base_pow_length (b := 2) (l := (Nat.digits 2 n).reverse)
@@ -310,63 +299,63 @@ private theorem map_mul (m n : ℕ) : A235027 (m*n) = A235027 m * A235027 n := b
   change (m*n).factorization.prod _ = m.factorization.prod _ * n.factorization.prod _
   rw [Nat.factorization_mul hm hn, Finsupp.prod_add_index' (by simp) (by intros; exact pow_add ..)]
 
-private theorem prime_map {p : ℕ} (h : p.Prime) (hn : p≠2) : A235027 p = revbits p := by
+private theorem prime_map {p : ℕ} (h : p.Prime := by norm_num) (hn : p≠2 := by decide) : A235027 p = revbits p := by
   simp [A235027, h.ne_zero, h.primeFactors, h.factorization, hn]
 
 private theorem prime_5 : A235027 5 = 5 := by
-  rw [prime_map (by norm_num) (by decide)]
+  rw [prime_map]
   decide
 
 private theorem prime_7 : A235027 7 = 7 := by
-  rw [prime_map (by norm_num) (by decide)]
+  rw [prime_map]
   decide
 
 private theorem prime_11 : A235027 11 = 13 := by
-  rw [prime_map (by norm_num) (by decide)]
+  rw [prime_map]
   decide
 
 private theorem prime_13 : A235027 13 = 11 := by
-  rw [prime_map (by norm_num) (by decide)]
+  rw [prime_map]
   decide
 
 private theorem prime_19 : A235027 19 = 25 := by
-  rw [prime_map (by norm_num) (by decide)]
+  rw [prime_map]
   decide
 
 private theorem prime_89 : A235027 89 = 77 := by
-  rw [prime_map (by norm_num) (by decide)]
+  rw [prime_map]
   decide
 
 private theorem prime_379 : A235027 379 = 445 := by
-  rw [prime_map (by norm_num) (by decide)]
+  rw [prime_map]
   decide
 
 private theorem prime_4231 : A235027 4231 = 7201 := by
-  rw [prime_map (by norm_num) (by decide)]
+  rw [prime_map]
   decide
 
 private theorem prime_25253 : A235027 25253 = 21155 := by
-  rw [prime_map (by norm_num) (by decide)]
+  rw [prime_map]
   decide
 
 private theorem prime_80239 : A235027 80239 = 126265 := by
-  rw [prime_map (by norm_num) (by decide)]
+  rw [prime_map]
   decide
 
 private theorem prime_671467 : A235027 671467 = 882629 := by
-  rw [prime_map (by norm_num) (by decide)]
+  rw [prime_map]
   decide
 
 private theorem prime_3823411 : A235027 3823411 = 3357335 := by
-  rw [prime_map (by norm_num) (by decide)]
+  rw [prime_map]
   decide
 
 private theorem prime_21793843 : A235027 21793843 = 26763877 := by
-  rw [prime_map (by norm_num) (by decide)]
+  rw [prime_map]
   decide
 
 private theorem prime_133819379 : A235027 133819379 = 108969215 := by
-  rw [prime_map (by norm_num) (by decide)]
+  rw [prime_map]
   decide
 
 private theorem step_0 : A235027 133819379 = 108969215 := by
@@ -452,14 +441,7 @@ theorem preperiod : A235145 133819379 = 9 := by
   by_contra! h
   interval_cases j <;> omega
 
-theorem reversal : revbits 133819379 = 108969215 := by decide
-
 theorem prime : Nat.Prime 133819379 := by norm_num
-
-theorem reversed_composite : ¬ Nat.Prime (revbits 133819379) := by
-  rw [reversal]; norm_num
-
-theorem run_reversal : A056539 133819379 = 108969215 := by decide
 
 theorem comparison : A056539 133819379 < 133819379 := by decide
 
@@ -700,8 +682,8 @@ theorem seedFromChild {i : ℕ} (child : passed 8 (2*i+19)) : seedBlock 0 i := b
   simp [seedBlock, allBlock, seed, child]
 
 theorem fromEdges {r q h : ℕ}
-    (eq : (((2^(27-2*r)-1)/q - 3)/2).log2.succ = h)
-    (ok : edgeBlock r q h 0) : passed (r+1) q := by
+    
+    (ok : edgeBlock r q h 0) (eq : (((2^(27-2*r)-1)/q - 3)/2).log2.succ = h := by decide +kernel) : passed (r+1) q := by
   subst h
   exact ok
 
@@ -731,7 +713,7 @@ private theorem grp0 : edgeBlock 7 19 1 0 ∧ edgeBlock 7 19 0 2 ∧ edgeBlock 6
   have b8 : edgeBlock 4 4793 5 0 := joinBlocks b6 b7
   have b9 : edgeBlock 4 4793 5 32 := by decide +kernel
   have b10 : edgeBlock 4 4793 6 0 := joinBlocks b8 b9
-  have b11 : passed 5 4793 := fromEdges (by decide +kernel) b10
+  have b11 : passed 5 4793 := fromEdges b10
   have b12 : edgeBlock 5 719 0 1 := fromChild (p := 4793) (by decide +kernel) b11
   have b13 : edgeBlock 5 719 1 0 := joinBlocks b3 b12
   have b14 : edgeBlock 5 719 1 2 := by decide +kernel
@@ -750,7 +732,7 @@ private theorem grp1 : edgeBlock 6 139 6 0 ∧ edgeBlock 6 139 6 64 := by
   have b23 : edgeBlock 5 719 6 0 := joinBlocks b21 b22
   have b24 : edgeBlock 5 719 6 64 := by decide +kernel
   have b25 : edgeBlock 5 719 7 0 := joinBlocks b23 b24
-  have b26 : passed 6 719 := fromEdges (by decide +kernel) b25
+  have b26 : passed 6 719 := fromEdges b25
   have b27 : edgeBlock 6 139 0 1 := fromChild (p := 719) (by decide +kernel) b26
   have b28 : edgeBlock 6 139 1 0 := joinBlocks grp0.2.2.1 b27
   have b29 : edgeBlock 6 139 1 2 := by decide +kernel
@@ -769,7 +751,7 @@ private theorem grp1 : edgeBlock 6 139 6 0 ∧ edgeBlock 6 139 6 64 := by
 set_option maxHeartbeats 0 in
 private theorem grp2 : edgeBlock 7 19 2 0 ∧ edgeBlock 7 19 1 4 ∧ edgeBlock 6 389 2 0 ∧ edgeBlock 6 389 2 4 := by
   have b40 : edgeBlock 6 139 7 0 := joinBlocks grp1.1 grp1.2
-  have b41 : passed 7 139 := fromEdges (by decide +kernel) b40
+  have b41 : passed 7 139 := fromEdges b40
   have b42 : edgeBlock 7 19 0 3 := fromChild (p := 139) (by decide +kernel) b41
   have b43 : edgeBlock 7 19 1 2 := joinBlocks grp0.2.1 b42
   have b44 : edgeBlock 7 19 2 0 := joinBlocks grp0.1 b43
@@ -782,7 +764,7 @@ private theorem grp2 : edgeBlock 7 19 2 0 ∧ edgeBlock 7 19 1 4 ∧ edgeBlock 6
   have b51 : edgeBlock 6 239 6 0 := joinBlocks b49 b50
   have b52 : edgeBlock 6 239 6 64 := by decide +kernel
   have b53 : edgeBlock 6 239 7 0 := joinBlocks b51 b52
-  have b54 : passed 7 239 := fromEdges (by decide +kernel) b53
+  have b54 : passed 7 239 := fromEdges b53
   have b55 : edgeBlock 7 19 0 4 := fromChild (p := 239) (by decide +kernel) b54
   have b56 : edgeBlock 7 19 0 5 := by decide +kernel
   have b57 : edgeBlock 7 19 1 4 := joinBlocks b55 b56
@@ -799,7 +781,7 @@ private theorem grp3 : edgeBlock 7 19 4 0 ∧ edgeBlock 7 19 4 16 := by
   have b64 : edgeBlock 6 389 5 0 := joinBlocks b62 b63
   have b65 : edgeBlock 6 389 5 32 := by decide +kernel
   have b66 : edgeBlock 6 389 6 0 := joinBlocks b64 b65
-  have b67 : passed 7 389 := fromEdges (by decide +kernel) b66
+  have b67 : passed 7 389 := fromEdges b66
   have b68 : edgeBlock 7 19 0 6 := fromChild (p := 389) (by decide +kernel) b67
   have b69 : edgeBlock 7 19 0 7 := by decide +kernel
   have b70 : edgeBlock 7 19 1 6 := joinBlocks b68 b69
@@ -823,7 +805,7 @@ private theorem grp4 : seedBlock 1 0 ∧ edgeBlock 6 103 0 0 ∧ edgeBlock 5 557
   have b84 : edgeBlock 7 19 7 0 := joinBlocks b82 b83
   have b85 : edgeBlock 7 19 7 128 := by decide +kernel
   have b86 : edgeBlock 7 19 8 0 := joinBlocks b84 b85
-  have b87 : passed 8 19 := fromEdges (by decide +kernel) b86
+  have b87 : passed 8 19 := fromEdges b86
   have b88 : seedBlock 0 0 := seedFromChild b87
   have b89 : seedBlock 0 1 := by decide +kernel
   have b90 : seedBlock 1 0 := joinBlocks b88 b89
@@ -835,7 +817,7 @@ private theorem grp4 : seedBlock 1 0 ∧ edgeBlock 6 103 0 0 ∧ edgeBlock 5 557
   have b96 : edgeBlock 4 7933 4 0 := joinBlocks b94 b95
   have b97 : edgeBlock 4 7933 4 16 := by decide +kernel
   have b98 : edgeBlock 4 7933 5 0 := joinBlocks b96 b97
-  have b99 : passed 5 7933 := fromEdges (by decide +kernel) b98
+  have b99 : passed 5 7933 := fromEdges b98
   exact ⟨b90, b91, b92, b93, b99⟩
 
 set_option maxHeartbeats 0 in
@@ -855,7 +837,7 @@ private theorem grp5 : edgeBlock 6 103 2 0 := by
   have b112 : edgeBlock 5 557 6 0 := joinBlocks b110 b111
   have b113 : edgeBlock 5 557 6 64 := by decide +kernel
   have b114 : edgeBlock 5 557 7 0 := joinBlocks b112 b113
-  have b115 : passed 6 557 := fromEdges (by decide +kernel) b114
+  have b115 : passed 6 557 := fromEdges b114
   have b116 : edgeBlock 6 103 0 1 := fromChild (p := 557) (by decide +kernel) b115
   have b117 : edgeBlock 6 103 1 0 := joinBlocks grp4.2.1 b116
   have b118 : edgeBlock 6 103 1 2 := by decide +kernel
@@ -876,7 +858,7 @@ private theorem grp6 : edgeBlock 7 23 1 0 ∧ edgeBlock 7 23 0 2 ∧ edgeBlock 6
   have b129 : edgeBlock 6 103 7 0 := joinBlocks b127 b128
   have b130 : edgeBlock 6 103 7 128 := by decide +kernel
   have b131 : edgeBlock 6 103 8 0 := joinBlocks b129 b130
-  have b132 : passed 7 103 := fromEdges (by decide +kernel) b131
+  have b132 : passed 7 103 := fromEdges b131
   have b133 : edgeBlock 7 23 0 0 := fromChild (p := 103) (by decide +kernel) b132
   have b134 : edgeBlock 7 23 0 1 := by decide +kernel
   have b135 : edgeBlock 7 23 1 0 := joinBlocks b133 b134
@@ -896,7 +878,7 @@ private theorem grp7 : edgeBlock 7 23 6 0 := by
   have b145 : edgeBlock 6 191 6 0 := joinBlocks b143 b144
   have b146 : edgeBlock 6 191 6 64 := by decide +kernel
   have b147 : edgeBlock 6 191 7 0 := joinBlocks b145 b146
-  have b148 : passed 7 191 := fromEdges (by decide +kernel) b147
+  have b148 : passed 7 191 := fromEdges b147
   have b149 : edgeBlock 7 23 0 3 := fromChild (p := 191) (by decide +kernel) b148
   have b150 : edgeBlock 7 23 1 2 := joinBlocks grp6.2.1 b149
   have b151 : edgeBlock 7 23 2 0 := joinBlocks grp6.1 b150
@@ -916,7 +898,7 @@ private theorem grp8 : seedBlock 2 0 ∧ seedBlock 0 4 ∧ edgeBlock 7 29 0 0 �
   have b161 : edgeBlock 7 23 7 0 := joinBlocks grp7 b160
   have b162 : edgeBlock 7 23 7 128 := by decide +kernel
   have b163 : edgeBlock 7 23 8 0 := joinBlocks b161 b162
-  have b164 : passed 8 23 := fromEdges (by decide +kernel) b163
+  have b164 : passed 8 23 := fromEdges b163
   have b165 : seedBlock 0 2 := seedFromChild b164
   have b166 : seedBlock 0 3 := by decide +kernel
   have b167 : seedBlock 1 2 := joinBlocks b165 b166
@@ -929,7 +911,7 @@ private theorem grp8 : seedBlock 2 0 ∧ seedBlock 0 4 ∧ edgeBlock 7 29 0 0 �
   have b174 : edgeBlock 6 137 6 0 := joinBlocks b172 b173
   have b175 : edgeBlock 6 137 6 64 := by decide +kernel
   have b176 : edgeBlock 6 137 7 0 := joinBlocks b174 b175
-  have b177 : passed 7 137 := fromEdges (by decide +kernel) b176
+  have b177 : passed 7 137 := fromEdges b176
   have b178 : edgeBlock 7 29 0 0 := fromChild (p := 137) (by decide +kernel) b177
   have b179 : edgeBlock 7 29 0 1 := by decide +kernel
   exact ⟨b168, b169, b178, b179⟩
@@ -953,7 +935,7 @@ private theorem grp9 : seedBlock 1 4 := by
   have b194 : edgeBlock 7 29 7 0 := joinBlocks b192 b193
   have b195 : edgeBlock 7 29 7 128 := by decide +kernel
   have b196 : edgeBlock 7 29 8 0 := joinBlocks b194 b195
-  have b197 : passed 8 29 := fromEdges (by decide +kernel) b196
+  have b197 : passed 8 29 := fromEdges b196
   have b198 : seedBlock 0 5 := seedFromChild b197
   have b199 : seedBlock 1 4 := joinBlocks grp8.2.1 b198
   exact b199
@@ -971,7 +953,7 @@ private theorem grp10 : seedBlock 3 0 ∧ seedBlock 0 8 ∧ edgeBlock 5 547 1 0 
   have b208 : edgeBlock 3 17989 5 0 := joinBlocks b206 b207
   have b209 : edgeBlock 3 17989 5 32 := by decide +kernel
   have b210 : edgeBlock 3 17989 6 0 := joinBlocks b208 b209
-  have b211 : passed 4 17989 := fromEdges (by decide +kernel) b210
+  have b211 : passed 4 17989 := fromEdges b210
   have b212 : edgeBlock 4 4157 0 0 := fromChild (p := 17989) (by decide +kernel) b211
   have b213 : edgeBlock 4 4157 0 1 := by decide +kernel
   have b214 : edgeBlock 4 4157 1 0 := joinBlocks b212 b213
@@ -989,7 +971,7 @@ private theorem grp11 : passed 6 547 := by
   have b222 : edgeBlock 4 4157 5 0 := joinBlocks b220 b221
   have b223 : edgeBlock 4 4157 5 32 := by decide +kernel
   have b224 : edgeBlock 4 4157 6 0 := joinBlocks b222 b223
-  have b225 : passed 5 4157 := fromEdges (by decide +kernel) b224
+  have b225 : passed 5 4157 := fromEdges b224
   have b226 : edgeBlock 5 547 0 3 := fromChild (p := 4157) (by decide +kernel) b225
   have b227 : edgeBlock 5 547 1 2 := joinBlocks grp10.2.2.2.1 b226
   have b228 : edgeBlock 5 547 2 0 := joinBlocks grp10.2.2.1 b227
@@ -1003,7 +985,7 @@ private theorem grp11 : passed 6 547 := by
   have b236 : edgeBlock 5 547 6 0 := joinBlocks b234 b235
   have b237 : edgeBlock 5 547 6 64 := by decide +kernel
   have b238 : edgeBlock 5 547 7 0 := joinBlocks b236 b237
-  have b239 : passed 6 547 := fromEdges (by decide +kernel) b238
+  have b239 : passed 6 547 := fromEdges b238
   exact b239
 
 set_option maxHeartbeats 0 in
@@ -1025,7 +1007,7 @@ private theorem grp12 : edgeBlock 7 37 0 0 ∧ edgeBlock 7 37 0 1 := by
   have b254 : edgeBlock 6 157 6 0 := joinBlocks b252 b253
   have b255 : edgeBlock 6 157 6 64 := by decide +kernel
   have b256 : edgeBlock 6 157 7 0 := joinBlocks b254 b255
-  have b257 : passed 7 157 := fromEdges (by decide +kernel) b256
+  have b257 : passed 7 157 := fromEdges b256
   have b258 : edgeBlock 7 37 0 0 := fromChild (p := 157) (by decide +kernel) b257
   have b259 : edgeBlock 7 37 0 1 := by decide +kernel
   exact ⟨b258, b259⟩
@@ -1045,7 +1027,7 @@ private theorem grp13 : seedBlock 1 8 ∧ seedBlock 0 10 ∧ edgeBlock 5 1019 0 
   have b270 : edgeBlock 7 37 6 0 := joinBlocks b268 b269
   have b271 : edgeBlock 7 37 6 64 := by decide +kernel
   have b272 : edgeBlock 7 37 7 0 := joinBlocks b270 b271
-  have b273 : passed 8 37 := fromEdges (by decide +kernel) b272
+  have b273 : passed 8 37 := fromEdges b272
   have b274 : seedBlock 0 9 := seedFromChild b273
   have b275 : seedBlock 1 8 := joinBlocks grp10.2.1 b274
   have b276 : seedBlock 0 10 := by decide +kernel
@@ -1059,7 +1041,7 @@ private theorem grp14 : edgeBlock 6 179 1 0 := by
   have b280 : edgeBlock 4 6011 5 0 := joinBlocks grp13.2.2.2.1 grp13.2.2.2.2
   have b281 : edgeBlock 4 6011 5 32 := by decide +kernel
   have b282 : edgeBlock 4 6011 6 0 := joinBlocks b280 b281
-  have b283 : passed 5 6011 := fromEdges (by decide +kernel) b282
+  have b283 : passed 5 6011 := fromEdges b282
   have b284 : edgeBlock 5 1019 0 1 := fromChild (p := 6011) (by decide +kernel) b283
   have b285 : edgeBlock 5 1019 1 0 := joinBlocks grp13.2.2.1 b284
   have b286 : edgeBlock 5 1019 1 2 := by decide +kernel
@@ -1072,7 +1054,7 @@ private theorem grp14 : edgeBlock 6 179 1 0 := by
   have b293 : edgeBlock 5 1019 5 0 := joinBlocks b291 b292
   have b294 : edgeBlock 5 1019 5 32 := by decide +kernel
   have b295 : edgeBlock 5 1019 6 0 := joinBlocks b293 b294
-  have b296 : passed 6 1019 := fromEdges (by decide +kernel) b295
+  have b296 : passed 6 1019 := fromEdges b295
   have b297 : edgeBlock 6 179 0 0 := fromChild (p := 1019) (by decide +kernel) b296
   have b298 : edgeBlock 6 179 0 1 := by decide +kernel
   have b299 : edgeBlock 6 179 1 0 := joinBlocks b297 b298
@@ -1092,7 +1074,7 @@ private theorem grp15 : edgeBlock 7 41 3 0 := by
   have b309 : edgeBlock 6 179 6 0 := joinBlocks b307 b308
   have b310 : edgeBlock 6 179 6 64 := by decide +kernel
   have b311 : edgeBlock 6 179 7 0 := joinBlocks b309 b310
-  have b312 : passed 7 179 := fromEdges (by decide +kernel) b311
+  have b312 : passed 7 179 := fromEdges b311
   have b313 : edgeBlock 7 41 0 0 := fromChild (p := 179) (by decide +kernel) b312
   have b314 : edgeBlock 7 41 0 1 := by decide +kernel
   have b315 : edgeBlock 7 41 1 0 := joinBlocks b313 b314
@@ -1112,7 +1094,7 @@ private theorem grp16 : seedBlock 2 8 ∧ edgeBlock 7 43 5 0 ∧ edgeBlock 7 43 
   have b325 : edgeBlock 7 41 6 0 := joinBlocks b323 b324
   have b326 : edgeBlock 7 41 6 64 := by decide +kernel
   have b327 : edgeBlock 7 41 7 0 := joinBlocks b325 b326
-  have b328 : passed 8 41 := fromEdges (by decide +kernel) b327
+  have b328 : passed 8 41 := fromEdges b327
   have b329 : seedBlock 0 11 := seedFromChild b328
   have b330 : seedBlock 1 10 := joinBlocks grp13.2.1 b329
   have b331 : seedBlock 2 8 := joinBlocks grp13.1 b330
@@ -1131,7 +1113,7 @@ private theorem grp17 : seedBlock 1 12 ∧ seedBlock 1 14 := by
   have b340 : edgeBlock 7 43 6 0 := joinBlocks grp16.2.1 grp16.2.2
   have b341 : edgeBlock 7 43 6 64 := by decide +kernel
   have b342 : edgeBlock 7 43 7 0 := joinBlocks b340 b341
-  have b343 : passed 8 43 := fromEdges (by decide +kernel) b342
+  have b343 : passed 8 43 := fromEdges b342
   have b344 : seedBlock 0 12 := seedFromChild b343
   have b345 : seedBlock 0 13 := by decide +kernel
   have b346 : seedBlock 1 12 := joinBlocks b344 b345
@@ -1144,7 +1126,7 @@ private theorem grp17 : seedBlock 1 12 ∧ seedBlock 1 14 := by
   have b353 : edgeBlock 7 47 6 0 := joinBlocks b351 b352
   have b354 : edgeBlock 7 47 6 64 := by decide +kernel
   have b355 : edgeBlock 7 47 7 0 := joinBlocks b353 b354
-  have b356 : passed 8 47 := fromEdges (by decide +kernel) b355
+  have b356 : passed 8 47 := fromEdges b355
   have b357 : seedBlock 0 14 := seedFromChild b356
   have b358 : seedBlock 0 15 := by decide +kernel
   have b359 : seedBlock 1 14 := joinBlocks b357 b358
@@ -1164,7 +1146,7 @@ private theorem grp18 : seedBlock 4 0 ∧ seedBlock 3 16 ∧ seedBlock 1 24 ∧ 
   have b369 : edgeBlock 7 61 6 0 := joinBlocks b367 b368
   have b370 : edgeBlock 7 61 6 64 := by decide +kernel
   have b371 : edgeBlock 7 61 7 0 := joinBlocks b369 b370
-  have b372 : passed 8 61 := fromEdges (by decide +kernel) b371
+  have b372 : passed 8 61 := fromEdges b371
   have b373 : seedBlock 0 21 := seedFromChild b372
   have b374 : seedBlock 1 20 := joinBlocks b364 b373
   have b375 : seedBlock 1 22 := by decide +kernel
@@ -1193,7 +1175,7 @@ private theorem grp19 : seedBlock 2 24 ∧ seedBlock 1 28 ∧ seedBlock 0 30 ∧
   have b394 : edgeBlock 7 79 5 0 := joinBlocks b392 b393
   have b395 : edgeBlock 7 79 5 32 := by decide +kernel
   have b396 : edgeBlock 7 79 6 0 := joinBlocks b394 b395
-  have b397 : passed 8 79 := fromEdges (by decide +kernel) b396
+  have b397 : passed 8 79 := fromEdges b396
   have b398 : seedBlock 0 30 := seedFromChild b397
   have b399 : seedBlock 0 31 := by decide +kernel
   exact ⟨b382, b383, b398, b399⟩
@@ -1208,7 +1190,7 @@ private theorem grp20 : seedBlock 5 0 ∧ seedBlock 1 32 ∧ seedBlock 0 34 ∧ 
   have b405 : edgeBlock 7 83 5 0 := by decide +kernel
   have b406 : edgeBlock 7 83 5 32 := by decide +kernel
   have b407 : edgeBlock 7 83 6 0 := joinBlocks b405 b406
-  have b408 : passed 8 83 := fromEdges (by decide +kernel) b407
+  have b408 : passed 8 83 := fromEdges b407
   have b409 : seedBlock 0 32 := seedFromChild b408
   have b410 : seedBlock 0 33 := by decide +kernel
   have b411 : seedBlock 1 32 := joinBlocks b409 b410
@@ -1228,7 +1210,7 @@ private theorem grp21 : seedBlock 4 32 ∧ seedBlock 3 48 ∧ seedBlock 3 56 := 
   have b421 : edgeBlock 7 89 5 0 := joinBlocks grp20.2.2.2 b420
   have b422 : edgeBlock 7 89 5 32 := by decide +kernel
   have b423 : edgeBlock 7 89 6 0 := joinBlocks b421 b422
-  have b424 : passed 8 89 := fromEdges (by decide +kernel) b423
+  have b424 : passed 8 89 := fromEdges b423
   have b425 : seedBlock 0 35 := seedFromChild b424
   have b426 : seedBlock 1 34 := joinBlocks grp20.2.2.1 b425
   have b427 : seedBlock 2 32 := joinBlocks grp20.2.1 b426
@@ -1376,10 +1358,10 @@ private theorem binary_pow (n : ℕ) {M : Type*} [Monoid M] (a : M) :
   | zero => simp [npowBinRec, npowBinRec.go]
   | succ n ih => rw [npowBinRec_succ, pow_succ, ih]
 
-private theorem lucas (n a : ℕ) (fs : List ℕ) (hv : fs.prod = n-1)
-    (full : npowBinRec (n-1) (a : ZMod n) = 1)
-    (tests : fs.all (fun q => decide (npowBinRec ((n-1)/q) (a : ZMod n) ≠ 1)) = true)
-    (primes : ∀ q ∈ fs, Nat.Prime q) : n.Prime := by
+private theorem lucas (n a : ℕ) (fs : List ℕ)
+    
+    
+    (primes : ∀ q ∈ fs, Nat.Prime q) (hv : fs.prod = n-1 := by decide +kernel) (full : npowBinRec (n-1) (a : ZMod n) = 1 := by decide +kernel) (tests : fs.all (fun q => decide (npowBinRec ((n-1)/q) (a : ZMod n) ≠ 1)) = true := by decide +kernel) : n.Prime := by
   apply lucas_primality n a ((binary_pow _ _).symm.trans full)
   intro q hq hd
   rw [← hv] at hd
@@ -1402,8 +1384,8 @@ private theorem goodCons {p h : ℕ} {fs : List ℕ} (hp : p.Prime) (hg : Good h
 
 private theorem goodNil (h : ℕ) : ∀ q ∈ ([] : List ℕ), Nat.Prime q ∧ Good h q := by simp
 
-private theorem goodFactors {p h : ℕ} (fs : List ℕ) (product : revbits p = fs.prod)
-    (allGood : ∀ q ∈ fs, Nat.Prime q ∧ Good h q) : Good (h+1) p := by
+private theorem goodFactors {p h : ℕ} (fs : List ℕ)
+    (allGood : ∀ q ∈ fs, Nat.Prime q ∧ Good h q) (product : revbits p = fs.prod := by decide +kernel) : Good (h+1) p := by
   right
   intro q hq
   have hd := Nat.dvd_of_mem_primeFactors hq
@@ -1570,238 +1552,238 @@ private theorem p2 : Nat.Prime 2 := by norm_num
 private theorem p3 : Nat.Prime 3 := by norm_num
 
 private theorem p10651 : Nat.Prime 10651 :=
-  lucas 10651 7 [2, 3, 5, 5, 71] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p3 (primeCons p5 (primeCons p5 (primeCons p71 primeNil)))))
+  lucas 10651 7 [2, 3, 5, 5, 71] (primeCons p2 (primeCons p3 (primeCons p5 (primeCons p5 (primeCons p71 primeNil)))))
 
 private theorem p139 : Nat.Prime 139 := by norm_num
 
 private theorem p11399 : Nat.Prime 11399 :=
-  lucas 11399 11 [2, 41, 139] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p41 (primeCons p139 primeNil)))
+  lucas 11399 11 [2, 41, 139] (primeCons p2 (primeCons p41 (primeCons p139 primeNil)))
 
 private theorem p6551 : Nat.Prime 6551 := by norm_num
 
 private theorem p13103 : Nat.Prime 13103 :=
-  lucas 13103 5 [2, 6551] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p6551 primeNil))
+  lucas 13103 5 [2, 6551] (primeCons p2 (primeCons p6551 primeNil))
 
 private theorem p15667 : Nat.Prime 15667 :=
-  lucas 15667 2 [2, 3, 7, 373] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p3 (primeCons p7 (primeCons p373 primeNil))))
+  lucas 15667 2 [2, 3, 7, 373] (primeCons p2 (primeCons p3 (primeCons p7 (primeCons p373 primeNil))))
 
 private theorem p1499 : Nat.Prime 1499 := by norm_num
 
 private theorem p17989 : Nat.Prime 17989 :=
-  lucas 17989 2 [2, 2, 3, 1499] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p2 (primeCons p3 (primeCons p1499 primeNil))))
+  lucas 17989 2 [2, 2, 3, 1499] (primeCons p2 (primeCons p2 (primeCons p3 (primeCons p1499 primeNil))))
 
 private theorem p29527 : Nat.Prime 29527 :=
-  lucas 29527 3 [2, 3, 7, 19, 37] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p3 (primeCons p7 (primeCons p19 (primeCons p37 primeNil)))))
+  lucas 29527 3 [2, 3, 7, 19, 37] (primeCons p2 (primeCons p3 (primeCons p7 (primeCons p19 (primeCons p37 primeNil)))))
 
 private theorem p32563 : Nat.Prime 32563 :=
-  lucas 32563 2 [2, 3, 3, 3, 3, 3, 67] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p3 (primeCons p3 (primeCons p3 (primeCons p3 (primeCons p3 (primeCons p67 primeNil)))))))
+  lucas 32563 2 [2, 3, 3, 3, 3, 3, 67] (primeCons p2 (primeCons p3 (primeCons p3 (primeCons p3 (primeCons p3 (primeCons p3 (primeCons p67 primeNil)))))))
 
 private theorem p151 : Nat.Prime 151 := by norm_num
 
 private theorem p36241 : Nat.Prime 36241 :=
-  lucas 36241 19 [2, 2, 2, 2, 3, 5, 151] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p3 (primeCons p5 (primeCons p151 primeNil)))))))
+  lucas 36241 19 [2, 2, 2, 2, 3, 5, 151] (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p3 (primeCons p5 (primeCons p151 primeNil)))))))
 
 private theorem p36697 : Nat.Prime 36697 :=
-  lucas 36697 5 [2, 2, 2, 3, 11, 139] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p3 (primeCons p11 (primeCons p139 primeNil))))))
+  lucas 36697 5 [2, 2, 2, 3, 11, 139] (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p3 (primeCons p11 (primeCons p139 primeNil))))))
 
 private theorem p89 : Nat.Prime 89 := by norm_num
 
 private theorem p44501 : Nat.Prime 44501 :=
-  lucas 44501 2 [2, 2, 5, 5, 5, 89] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p2 (primeCons p5 (primeCons p5 (primeCons p5 (primeCons p89 primeNil))))))
+  lucas 44501 2 [2, 2, 5, 5, 5, 89] (primeCons p2 (primeCons p2 (primeCons p5 (primeCons p5 (primeCons p5 (primeCons p89 primeNil))))))
 
 private theorem p1549 : Nat.Prime 1549 := by norm_num
 
 private theorem p46471 : Nat.Prime 46471 :=
-  lucas 46471 3 [2, 3, 5, 1549] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p3 (primeCons p5 (primeCons p1549 primeNil))))
+  lucas 46471 3 [2, 3, 5, 1549] (primeCons p2 (primeCons p3 (primeCons p5 (primeCons p1549 primeNil))))
 
 private theorem p383 : Nat.Prime 383 := by norm_num
 
 private theorem p46727 : Nat.Prime 46727 :=
-  lucas 46727 5 [2, 61, 383] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p61 (primeCons p383 primeNil)))
+  lucas 46727 5 [2, 61, 383] (primeCons p2 (primeCons p61 (primeCons p383 primeNil)))
 
 private theorem p47653 : Nat.Prime 47653 :=
-  lucas 47653 13 [2, 2, 3, 11, 19, 19] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p2 (primeCons p3 (primeCons p11 (primeCons p19 (primeCons p19 primeNil))))))
+  lucas 47653 13 [2, 2, 3, 11, 19, 19] (primeCons p2 (primeCons p2 (primeCons p3 (primeCons p11 (primeCons p19 (primeCons p19 primeNil))))))
 
 private theorem p229 : Nat.Prime 229 := by norm_num
 
 private theorem p57709 : Nat.Prime 57709 :=
-  lucas 57709 2 [2, 2, 3, 3, 7, 229] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p2 (primeCons p3 (primeCons p3 (primeCons p7 (primeCons p229 primeNil))))))
+  lucas 57709 2 [2, 2, 3, 3, 7, 229] (primeCons p2 (primeCons p2 (primeCons p3 (primeCons p3 (primeCons p7 (primeCons p229 primeNil))))))
 
 private theorem p57773 : Nat.Prime 57773 :=
-  lucas 57773 3 [2, 2, 11, 13, 101] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p2 (primeCons p11 (primeCons p13 (primeCons p101 primeNil)))))
+  lucas 57773 3 [2, 2, 11, 13, 101] (primeCons p2 (primeCons p2 (primeCons p11 (primeCons p13 (primeCons p101 primeNil)))))
 
 private theorem p1171 : Nat.Prime 1171 := by norm_num
 
 private theorem p103049 : Nat.Prime 103049 :=
-  lucas 103049 3 [2, 2, 2, 11, 1171] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p11 (primeCons p1171 primeNil)))))
+  lucas 103049 3 [2, 2, 2, 11, 1171] (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p11 (primeCons p1171 primeNil)))))
 
 private theorem p617 : Nat.Prime 617 := by norm_num
 
 private theorem p122167 : Nat.Prime 122167 :=
-  lucas 122167 3 [2, 3, 3, 11, 617] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p3 (primeCons p3 (primeCons p11 (primeCons p617 primeNil)))))
+  lucas 122167 3 [2, 3, 3, 11, 617] (primeCons p2 (primeCons p3 (primeCons p3 (primeCons p11 (primeCons p617 primeNil)))))
 
 private theorem p152219 : Nat.Prime 152219 :=
-  lucas 152219 2 [2, 11, 11, 17, 37] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p11 (primeCons p11 (primeCons p17 (primeCons p37 primeNil)))))
+  lucas 152219 2 [2, 11, 11, 17, 37] (primeCons p2 (primeCons p11 (primeCons p11 (primeCons p17 (primeCons p37 primeNil)))))
 
 private theorem p161047 : Nat.Prime 161047 :=
-  lucas 161047 5 [2, 3, 3, 23, 389] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p3 (primeCons p3 (primeCons p23 (primeCons p389 primeNil)))))
+  lucas 161047 5 [2, 3, 3, 23, 389] (primeCons p2 (primeCons p3 (primeCons p3 (primeCons p23 (primeCons p389 primeNil)))))
 
 private theorem p170363 : Nat.Prime 170363 :=
-  lucas 170363 2 [2, 103, 827] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p103 (primeCons p827 primeNil)))
+  lucas 170363 2 [2, 103, 827] (primeCons p2 (primeCons p103 (primeCons p827 primeNil)))
 
 private theorem p3229 : Nat.Prime 3229 := by norm_num
 
 private theorem p193741 : Nat.Prime 193741 :=
-  lucas 193741 2 [2, 2, 3, 5, 3229] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p2 (primeCons p3 (primeCons p5 (primeCons p3229 primeNil)))))
+  lucas 193741 2 [2, 2, 3, 5, 3229] (primeCons p2 (primeCons p2 (primeCons p3 (primeCons p5 (primeCons p3229 primeNil)))))
 
 private theorem p8747 : Nat.Prime 8747 := by norm_num
 
 private theorem p209929 : Nat.Prime 209929 :=
-  lucas 209929 7 [2, 2, 2, 3, 8747] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p3 (primeCons p8747 primeNil)))))
+  lucas 209929 7 [2, 2, 2, 3, 8747] (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p3 (primeCons p8747 primeNil)))))
 
 private theorem p3643 : Nat.Prime 3643 := by norm_num
 
 private theorem p87433 : Nat.Prime 87433 :=
-  lucas 87433 5 [2, 2, 2, 3, 3643] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p3 (primeCons p3643 primeNil)))))
+  lucas 87433 5 [2, 2, 2, 3, 3643] (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p3 (primeCons p3643 primeNil)))))
 
 private theorem p524599 : Nat.Prime 524599 :=
-  lucas 524599 3 [2, 3, 87433] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p3 (primeCons p87433 primeNil)))
+  lucas 524599 3 [2, 3, 87433] (primeCons p2 (primeCons p3 (primeCons p87433 primeNil)))
 
 private theorem p379 : Nat.Prime 379 := by norm_num
 
 private theorem p163729 : Nat.Prime 163729 :=
-  lucas 163729 7 [2, 2, 2, 2, 3, 3, 3, 379] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p3 (primeCons p3 (primeCons p3 (primeCons p379 primeNil))))))))
+  lucas 163729 7 [2, 2, 2, 2, 3, 3, 3, 379] (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p3 (primeCons p3 (primeCons p3 (primeCons p379 primeNil))))))))
 
 private theorem p654917 : Nat.Prime 654917 :=
-  lucas 654917 2 [2, 2, 163729] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p2 (primeCons p163729 primeNil)))
+  lucas 654917 2 [2, 2, 163729] (primeCons p2 (primeCons p2 (primeCons p163729 primeNil)))
 
 private theorem p2591 : Nat.Prime 2591 := by norm_num
 
 private theorem p730663 : Nat.Prime 730663 :=
-  lucas 730663 3 [2, 3, 47, 2591] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p3 (primeCons p47 (primeCons p2591 primeNil))))
+  lucas 730663 3 [2, 3, 47, 2591] (primeCons p2 (primeCons p3 (primeCons p47 (primeCons p2591 primeNil))))
 
 private theorem p12041 : Nat.Prime 12041 :=
-  lucas 12041 3 [2, 2, 2, 5, 7, 43] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p5 (primeCons p7 (primeCons p43 primeNil))))))
+  lucas 12041 3 [2, 2, 2, 5, 7, 43] (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p5 (primeCons p7 (primeCons p43 primeNil))))))
 
 private theorem p2480447 : Nat.Prime 2480447 :=
-  lucas 2480447 5 [2, 103, 12041] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p103 (primeCons p12041 primeNil)))
+  lucas 2480447 5 [2, 103, 12041] (primeCons p2 (primeCons p103 (primeCons p12041 primeNil)))
 
 private theorem p5849 : Nat.Prime 5849 := by norm_num
 
 private theorem p2538467 : Nat.Prime 2538467 :=
-  lucas 2538467 5 [2, 7, 31, 5849] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p7 (primeCons p31 (primeCons p5849 primeNil))))
+  lucas 2538467 5 [2, 7, 31, 5849] (primeCons p2 (primeCons p7 (primeCons p31 (primeCons p5849 primeNil))))
 
 private theorem p743 : Nat.Prime 743 := by norm_num
 
 private theorem p708823 : Nat.Prime 708823 :=
-  lucas 708823 5 [2, 3, 3, 53, 743] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p3 (primeCons p3 (primeCons p53 (primeCons p743 primeNil)))))
+  lucas 708823 5 [2, 3, 3, 53, 743] (primeCons p2 (primeCons p3 (primeCons p3 (primeCons p53 (primeCons p743 primeNil)))))
 
 private theorem p2835293 : Nat.Prime 2835293 :=
-  lucas 2835293 2 [2, 2, 708823] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p2 (primeCons p708823 primeNil)))
+  lucas 2835293 2 [2, 2, 708823] (primeCons p2 (primeCons p2 (primeCons p708823 primeNil)))
 
 private theorem p3202939 : Nat.Prime 3202939 :=
-  lucas 3202939 2 [2, 3, 3, 107, 1663] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p3 (primeCons p3 (primeCons p107 (primeCons p1663 primeNil)))))
+  lucas 3202939 2 [2, 3, 3, 107, 1663] (primeCons p2 (primeCons p3 (primeCons p3 (primeCons p107 (primeCons p1663 primeNil)))))
 
 private theorem p983 : Nat.Prime 983 := by norm_num
 
 private theorem p1777 : Nat.Prime 1777 := by norm_num
 
 private theorem p3493583 : Nat.Prime 3493583 :=
-  lucas 3493583 5 [2, 983, 1777] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p983 (primeCons p1777 primeNil)))
+  lucas 3493583 5 [2, 983, 1777] (primeCons p2 (primeCons p983 (primeCons p1777 primeNil)))
 
 private theorem p163 : Nat.Prime 163 := by norm_num
 
 private theorem p263 : Nat.Prime 263 := by norm_num
 
 private theorem p6944779 : Nat.Prime 6944779 :=
-  lucas 6944779 7 [2, 3, 3, 3, 3, 163, 263] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p3 (primeCons p3 (primeCons p3 (primeCons p3 (primeCons p163 (primeCons p263 primeNil)))))))
+  lucas 6944779 7 [2, 3, 3, 3, 3, 163, 263] (primeCons p2 (primeCons p3 (primeCons p3 (primeCons p3 (primeCons p3 (primeCons p163 (primeCons p263 primeNil)))))))
 
 private theorem p2417 : Nat.Prime 2417 := by norm_num
 
 private theorem p9112091 : Nat.Prime 9112091 :=
-  lucas 9112091 2 [2, 5, 13, 29, 2417] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p5 (primeCons p13 (primeCons p29 (primeCons p2417 primeNil)))))
+  lucas 9112091 2 [2, 5, 13, 29, 2417] (primeCons p2 (primeCons p5 (primeCons p13 (primeCons p29 (primeCons p2417 primeNil)))))
 
 private theorem p313 : Nat.Prime 313 := by norm_num
 
 private theorem p1303 : Nat.Prime 1303 := by norm_num
 
 private theorem p11419493 : Nat.Prime 11419493 :=
-  lucas 11419493 2 [2, 2, 7, 313, 1303] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p2 (primeCons p7 (primeCons p313 (primeCons p1303 primeNil)))))
+  lucas 11419493 2 [2, 2, 7, 313, 1303] (primeCons p2 (primeCons p2 (primeCons p7 (primeCons p313 (primeCons p1303 primeNil)))))
 
 private theorem p2137 : Nat.Prime 2137 := by norm_num
 
 private theorem p13587047 : Nat.Prime 13587047 :=
-  lucas 13587047 5 [2, 11, 17, 17, 2137] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p11 (primeCons p17 (primeCons p17 (primeCons p2137 primeNil)))))
+  lucas 13587047 5 [2, 11, 17, 17, 2137] (primeCons p2 (primeCons p11 (primeCons p17 (primeCons p17 (primeCons p2137 primeNil)))))
 
 private theorem p463 : Nat.Prime 463 := by norm_num
 
 private theorem p57413 : Nat.Prime 57413 :=
-  lucas 57413 2 [2, 2, 31, 463] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p2 (primeCons p31 (primeCons p463 primeNil))))
+  lucas 57413 2 [2, 2, 31, 463] (primeCons p2 (primeCons p2 (primeCons p31 (primeCons p463 primeNil))))
 
 private theorem p344479 : Nat.Prime 344479 :=
-  lucas 344479 6 [2, 3, 57413] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p3 (primeCons p57413 primeNil)))
+  lucas 344479 6 [2, 3, 57413] (primeCons p2 (primeCons p3 (primeCons p57413 primeNil)))
 
 private theorem p14468119 : Nat.Prime 14468119 :=
-  lucas 14468119 3 [2, 3, 7, 344479] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p3 (primeCons p7 (primeCons p344479 primeNil))))
+  lucas 14468119 3 [2, 3, 7, 344479] (primeCons p2 (primeCons p3 (primeCons p7 (primeCons p344479 primeNil))))
 
 private theorem p433 : Nat.Prime 433 := by norm_num
 
 private theorem p25981 : Nat.Prime 25981 :=
-  lucas 25981 11 [2, 2, 3, 5, 433] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p2 (primeCons p3 (primeCons p5 (primeCons p433 primeNil)))))
+  lucas 25981 11 [2, 2, 3, 5, 433] (primeCons p2 (primeCons p2 (primeCons p3 (primeCons p5 (primeCons p433 primeNil)))))
 
 private theorem p15120943 : Nat.Prime 15120943 :=
-  lucas 15120943 5 [2, 3, 97, 25981] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p3 (primeCons p97 (primeCons p25981 primeNil))))
+  lucas 15120943 5 [2, 3, 97, 25981] (primeCons p2 (primeCons p3 (primeCons p97 (primeCons p25981 primeNil))))
 
 private theorem p569 : Nat.Prime 569 := by norm_num
 
 private theorem p23899 : Nat.Prime 23899 :=
-  lucas 23899 2 [2, 3, 7, 569] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p3 (primeCons p7 (primeCons p569 primeNil))))
+  lucas 23899 2 [2, 3, 7, 569] (primeCons p2 (primeCons p3 (primeCons p7 (primeCons p569 primeNil))))
 
 private theorem p95597 : Nat.Prime 95597 :=
-  lucas 95597 2 [2, 2, 23899] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p2 (primeCons p23899 primeNil)))
+  lucas 95597 2 [2, 2, 23899] (primeCons p2 (primeCons p2 (primeCons p23899 primeNil)))
 
 private theorem p2867911 : Nat.Prime 2867911 :=
-  lucas 2867911 3 [2, 3, 5, 95597] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p3 (primeCons p5 (primeCons p95597 primeNil))))
+  lucas 2867911 3 [2, 3, 5, 95597] (primeCons p2 (primeCons p3 (primeCons p5 (primeCons p95597 primeNil))))
 
 private theorem p17207467 : Nat.Prime 17207467 :=
-  lucas 17207467 3 [2, 3, 2867911] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p3 (primeCons p2867911 primeNil)))
+  lucas 17207467 3 [2, 3, 2867911] (primeCons p2 (primeCons p3 (primeCons p2867911 primeNil)))
 
 private theorem p2939 : Nat.Prime 2939 := by norm_num
 
 private theorem p18039583 : Nat.Prime 18039583 :=
-  lucas 18039583 3 [2, 3, 3, 11, 31, 2939] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p3 (primeCons p3 (primeCons p11 (primeCons p31 (primeCons p2939 primeNil))))))
+  lucas 18039583 3 [2, 3, 3, 11, 31, 2939] (primeCons p2 (primeCons p3 (primeCons p3 (primeCons p11 (primeCons p31 (primeCons p2939 primeNil))))))
 
 private theorem p241 : Nat.Prime 241 := by norm_num
 
 private theorem p971 : Nat.Prime 971 := by norm_num
 
 private theorem p18252859 : Nat.Prime 18252859 :=
-  lucas 18252859 2 [2, 3, 13, 241, 971] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p3 (primeCons p13 (primeCons p241 (primeCons p971 primeNil)))))
+  lucas 18252859 2 [2, 3, 13, 241, 971] (primeCons p2 (primeCons p3 (primeCons p13 (primeCons p241 (primeCons p971 primeNil)))))
 
 private theorem p149 : Nat.Prime 149 := by norm_num
 
 private theorem p73309 : Nat.Prime 73309 :=
-  lucas 73309 2 [2, 2, 3, 41, 149] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p2 (primeCons p3 (primeCons p41 (primeCons p149 primeNil)))))
+  lucas 73309 2 [2, 2, 3, 41, 149] (primeCons p2 (primeCons p2 (primeCons p3 (primeCons p41 (primeCons p149 primeNil)))))
 
 private theorem p19646813 : Nat.Prime 19646813 :=
-  lucas 19646813 2 [2, 2, 67, 73309] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p2 (primeCons p67 (primeCons p73309 primeNil))))
+  lucas 19646813 2 [2, 2, 67, 73309] (primeCons p2 (primeCons p2 (primeCons p67 (primeCons p73309 primeNil))))
 
 private theorem p233 : Nat.Prime 233 := by norm_num
 
 private theorem p251 : Nat.Prime 251 := by norm_num
 
 private theorem p20586017 : Nat.Prime 20586017 :=
-  lucas 20586017 3 [2, 2, 2, 2, 2, 11, 233, 251] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p11 (primeCons p233 (primeCons p251 primeNil))))))))
+  lucas 20586017 3 [2, 2, 2, 2, 2, 11, 233, 251] (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p11 (primeCons p233 (primeCons p251 primeNil))))))))
 
 private theorem p79 : Nat.Prime 79 := by norm_num
 
 private theorem p271 : Nat.Prime 271 := by norm_num
 
 private theorem p26017 : Nat.Prime 26017 :=
-  lucas 26017 5 [2, 2, 2, 2, 2, 3, 271] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p3 (primeCons p271 primeNil)))))))
+  lucas 26017 5 [2, 2, 2, 2, 2, 3, 271] (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p2 (primeCons p3 (primeCons p271 primeNil)))))))
 
 private theorem p24664117 : Nat.Prime 24664117 :=
-  lucas 24664117 2 [2, 2, 3, 79, 26017] (by decide +kernel) (by decide +kernel) (by decide +kernel) (primeCons p2 (primeCons p2 (primeCons p3 (primeCons p79 (primeCons p26017 primeNil)))))
+  lucas 24664117 2 [2, 2, 3, 79, 26017] (primeCons p2 (primeCons p2 (primeCons p3 (primeCons p79 (primeCons p26017 primeNil)))))
 
 private theorem g0_5 : Good 0 5 :=
   goodBase (base_of_rev_prime p5 ((show revbits 5 = 5 from by decide +kernel).symm ▸ p5)) 0
@@ -1822,13 +1804,13 @@ private theorem g1_7 : Good 1 7 :=
   goodBase (base_of_rev_prime p7 ((show revbits 7 = 7 from by decide +kernel).symm ▸ p7)) 1
 
 private theorem g1_103 : Good 1 103 :=
-  goodFactors [5, 23] (by decide +kernel) (goodCons p5 g0_5 (goodCons p23 g0_23 (goodNil 0)))
+  goodFactors [5, 23] (goodCons p5 g0_5 (goodCons p23 g0_23 (goodNil 0)))
 
 private theorem g1_157 : Good 1 157 :=
-  goodFactors [5, 37] (by decide +kernel) (goodCons p5 g0_5 (goodCons p37 g0_37 (goodNil 0)))
+  goodFactors [5, 37] (goodCons p5 g0_5 (goodCons p37 g0_37 (goodNil 0)))
 
 private theorem g1_179 : Good 1 179 :=
-  goodFactors [5, 41] (by decide +kernel) (goodCons p5 g0_5 (goodCons p41 g0_41 (goodNil 0)))
+  goodFactors [5, 41] (goodCons p5 g0_5 (goodCons p41 g0_41 (goodNil 0)))
 
 private theorem g2_7 : Good 2 7 :=
   goodBase (base_of_rev_prime p7 ((show revbits 7 = 7 from by decide +kernel).symm ▸ p7)) 2
@@ -1837,13 +1819,13 @@ private theorem g2_11 : Good 2 11 :=
   goodBase (base_of_rev_prime p11 ((show revbits 11 = 13 from by decide +kernel).symm ▸ p13)) 2
 
 private theorem g2_547 : Good 2 547 :=
-  goodFactors [5, 157] (by decide +kernel) (goodCons p5 g1_5 (goodCons p157 g1_157 (goodNil 1)))
+  goodFactors [5, 157] (goodCons p5 g1_5 (goodCons p157 g1_157 (goodNil 1)))
 
 private theorem g2_557 : Good 2 557 :=
-  goodFactors [7, 103] (by decide +kernel) (goodCons p7 g1_7 (goodCons p103 g1_103 (goodNil 1)))
+  goodFactors [7, 103] (goodCons p7 g1_7 (goodCons p103 g1_103 (goodNil 1)))
 
 private theorem g2_1019 : Good 2 1019 :=
-  goodFactors [5, 179] (by decide +kernel) (goodCons p5 g1_5 (goodCons p179 g1_179 (goodNil 1)))
+  goodFactors [5, 179] (goodCons p5 g1_5 (goodCons p179 g1_179 (goodNil 1)))
 
 private theorem g3_5 : Good 3 5 :=
   goodBase (base_of_rev_prime p5 ((show revbits 5 = 5 from by decide +kernel).symm ▸ p5)) 3
@@ -1858,13 +1840,13 @@ private theorem g3_47 : Good 3 47 :=
   goodBase (base_of_rev_prime p47 ((show revbits 47 = 61 from by decide +kernel).symm ▸ p61)) 3
 
 private theorem g3_4157 : Good 3 4157 :=
-  goodFactors [11, 547] (by decide +kernel) (goodCons p11 g2_11 (goodCons p547 g2_547 (goodNil 2)))
+  goodFactors [11, 547] (goodCons p11 g2_11 (goodCons p547 g2_547 (goodNil 2)))
 
 private theorem g3_6011 : Good 3 6011 :=
-  goodFactors [7, 1019] (by decide +kernel) (goodCons p7 g2_7 (goodCons p1019 g2_1019 (goodNil 2)))
+  goodFactors [7, 1019] (goodCons p7 g2_7 (goodCons p1019 g2_1019 (goodNil 2)))
 
 private theorem g3_7933 : Good 3 7933 :=
-  goodFactors [11, 557] (by decide +kernel) (goodCons p11 g2_11 (goodCons p557 g2_557 (goodNil 2)))
+  goodFactors [11, 557] (goodCons p11 g2_11 (goodCons p557 g2_557 (goodNil 2)))
 
 private theorem g4_5 : Good 4 5 :=
   goodBase (base_of_rev_prime p5 ((show revbits 5 = 5 from by decide +kernel).symm ▸ p5)) 4
@@ -1876,7 +1858,7 @@ private theorem g4_17 : Good 4 17 :=
   goodBase (base_of_rev_prime p17 ((show revbits 17 = 17 from by decide +kernel).symm ▸ p17)) 4
 
 private theorem g4_19 : Good 4 19 :=
-  goodFactors [5, 5] (by decide +kernel) (goodCons p5 g3_5 (goodCons p5 g3_5 (goodNil 3)))
+  goodFactors [5, 5] (goodCons p5 g3_5 (goodCons p5 g3_5 (goodNil 3)))
 
 private theorem g4_31 : Good 4 31 :=
   goodBase (base_of_rev_prime p31 ((show revbits 31 = 31 from by decide +kernel).symm ▸ p31)) 4
@@ -1891,25 +1873,25 @@ private theorem g4_43 : Good 4 43 :=
   goodBase (base_of_rev_prime p43 ((show revbits 43 = 53 from by decide +kernel).symm ▸ p53)) 4
 
 private theorem g4_103 : Good 4 103 :=
-  goodFactors [5, 23] (by decide +kernel) (goodCons p5 g3_5 (goodCons p23 g3_23 (goodNil 3)))
+  goodFactors [5, 23] (goodCons p5 g3_5 (goodCons p23 g3_23 (goodNil 3)))
 
 private theorem g4_107 : Good 4 107 :=
   goodBase (base_of_rev_prime p107 ((show revbits 107 = 107 from by decide +kernel).symm ▸ p107)) 4
 
 private theorem g4_1249 : Good 4 1249 :=
-  goodFactors [23, 47] (by decide +kernel) (goodCons p23 g3_23 (goodCons p47 g3_47 (goodNil 3)))
+  goodFactors [23, 47] (goodCons p23 g3_23 (goodCons p47 g3_47 (goodNil 3)))
 
 private theorem g4_17989 : Good 4 17989 :=
-  goodFactors [5, 4157] (by decide +kernel) (goodCons p5 g3_5 (goodCons p4157 g3_4157 (goodNil 3)))
+  goodFactors [5, 4157] (goodCons p5 g3_5 (goodCons p4157 g3_4157 (goodNil 3)))
 
 private theorem g4_29527 : Good 4 29527 :=
-  goodFactors [5, 6011] (by decide +kernel) (goodCons p5 g3_5 (goodCons p6011 g3_6011 (goodNil 3)))
+  goodFactors [5, 6011] (goodCons p5 g3_5 (goodCons p6011 g3_6011 (goodNil 3)))
 
 private theorem g4_36697 : Good 4 36697 :=
-  goodFactors [5, 7933] (by decide +kernel) (goodCons p5 g3_5 (goodCons p7933 g3_7933 (goodNil 3)))
+  goodFactors [5, 7933] (goodCons p5 g3_5 (goodCons p7933 g3_7933 (goodNil 3)))
 
 private theorem g4_47653 : Good 4 47653 :=
-  goodFactors [7, 6011] (by decide +kernel) (goodCons p7 g3_7 (goodCons p6011 g3_6011 (goodNil 3)))
+  goodFactors [7, 6011] (goodCons p7 g3_7 (goodCons p6011 g3_6011 (goodNil 3)))
 
 private theorem g5_5 : Good 5 5 :=
   goodBase (base_of_rev_prime p5 ((show revbits 5 = 5 from by decide +kernel).symm ▸ p5)) 5
@@ -1927,7 +1909,7 @@ private theorem g5_17 : Good 5 17 :=
   goodBase (base_of_rev_prime p17 ((show revbits 17 = 17 from by decide +kernel).symm ▸ p17)) 5
 
 private theorem g5_19 : Good 5 19 :=
-  goodFactors [5, 5] (by decide +kernel) (goodCons p5 g4_5 (goodCons p5 g4_5 (goodNil 4)))
+  goodFactors [5, 5] (goodCons p5 g4_5 (goodCons p5 g4_5 (goodNil 4)))
 
 private theorem g5_23 : Good 5 23 :=
   goodBase (base_of_rev_prime p23 ((show revbits 23 = 29 from by decide +kernel).symm ▸ p29)) 5
@@ -1936,13 +1918,13 @@ private theorem g5_113 : Good 5 113 :=
   goodBase (base_of_rev_prime p113 ((show revbits 113 = 71 from by decide +kernel).symm ▸ p71)) 5
 
 private theorem g5_179 : Good 5 179 :=
-  goodFactors [5, 41] (by decide +kernel) (goodCons p5 g4_5 (goodCons p41 g4_41 (goodNil 4)))
+  goodFactors [5, 41] (goodCons p5 g4_5 (goodCons p41 g4_41 (goodNil 4)))
 
 private theorem g5_389 : Good 5 389 :=
-  goodFactors [17, 19] (by decide +kernel) (goodCons p17 g4_17 (goodCons p19 g4_19 (goodNil 4)))
+  goodFactors [17, 19] (goodCons p17 g4_17 (goodCons p19 g4_19 (goodNil 4)))
 
 private theorem g5_557 : Good 5 557 :=
-  goodFactors [7, 103] (by decide +kernel) (goodCons p7 g4_7 (goodCons p103 g4_103 (goodNil 4)))
+  goodFactors [7, 103] (goodCons p7 g4_7 (goodCons p103 g4_103 (goodNil 4)))
 
 private theorem g5_631 : Good 5 631 :=
   goodBase (base_of_rev_prime p631 ((show revbits 631 = 953 from by decide +kernel).symm ▸ p953)) 5
@@ -1951,22 +1933,22 @@ private theorem g5_937 : Good 5 937 :=
   goodBase (base_of_rev_prime p937 ((show revbits 937 = 599 from by decide +kernel).symm ▸ p599)) 5
 
 private theorem g5_1381 : Good 5 1381 :=
-  goodFactors [31, 43] (by decide +kernel) (goodCons p31 g4_31 (goodCons p43 g4_43 (goodNil 4)))
+  goodFactors [31, 43] (goodCons p31 g4_31 (goodCons p43 g4_43 (goodNil 4)))
 
 private theorem g5_161047 : Good 5 161047 :=
-  goodFactors [5, 47653] (by decide +kernel) (goodCons p5 g4_5 (goodCons p47653 g4_47653 (goodNil 4)))
+  goodFactors [5, 47653] (goodCons p5 g4_5 (goodCons p47653 g4_47653 (goodNil 4)))
 
 private theorem g5_193741 : Good 5 193741 :=
-  goodFactors [5, 36697] (by decide +kernel) (goodCons p5 g4_5 (goodCons p36697 g4_36697 (goodNil 4)))
+  goodFactors [5, 36697] (goodCons p5 g4_5 (goodCons p36697 g4_36697 (goodNil 4)))
 
 private theorem g5_209929 : Good 5 209929 :=
-  goodFactors [5, 29527] (by decide +kernel) (goodCons p5 g4_5 (goodCons p29527 g4_29527 (goodNil 4)))
+  goodFactors [5, 29527] (goodCons p5 g4_5 (goodCons p29527 g4_29527 (goodNil 4)))
 
 private theorem g5_654917 : Good 5 654917 :=
-  goodFactors [37, 17989] (by decide +kernel) (goodCons p37 g4_37 (goodCons p17989 g4_17989 (goodNil 4)))
+  goodFactors [37, 17989] (goodCons p37 g4_37 (goodCons p17989 g4_17989 (goodNil 4)))
 
 private theorem g5_730663 : Good 5 730663 :=
-  goodFactors [7, 107, 1249] (by decide +kernel) (goodCons p7 g4_7 (goodCons p107 g4_107 (goodCons p1249 g4_1249 (goodNil 4))))
+  goodFactors [7, 107, 1249] (goodCons p7 g4_7 (goodCons p107 g4_107 (goodCons p1249 g4_1249 (goodNil 4))))
 
 private theorem g6_5 : Good 6 5 :=
   goodBase (base_of_rev_prime p5 ((show revbits 5 = 5 from by decide +kernel).symm ▸ p5)) 6
@@ -1984,7 +1966,7 @@ private theorem g6_17 : Good 6 17 :=
   goodBase (base_of_rev_prime p17 ((show revbits 17 = 17 from by decide +kernel).symm ▸ p17)) 6
 
 private theorem g6_19 : Good 6 19 :=
-  goodFactors [5, 5] (by decide +kernel) (goodCons p5 g5_5 (goodCons p5 g5_5 (goodNil 5)))
+  goodFactors [5, 5] (goodCons p5 g5_5 (goodCons p5 g5_5 (goodNil 5)))
 
 private theorem g6_23 : Good 6 23 :=
   goodBase (base_of_rev_prime p23 ((show revbits 23 = 29 from by decide +kernel).symm ▸ p29)) 6
@@ -2017,10 +1999,10 @@ private theorem g6_101 : Good 6 101 :=
   goodBase (base_of_rev_prime p101 ((show revbits 101 = 83 from by decide +kernel).symm ▸ p83)) 6
 
 private theorem g6_103 : Good 6 103 :=
-  goodFactors [5, 23] (by decide +kernel) (goodCons p5 g5_5 (goodCons p23 g5_23 (goodNil 5)))
+  goodFactors [5, 23] (goodCons p5 g5_5 (goodCons p23 g5_23 (goodNil 5)))
 
 private theorem g6_109 : Good 6 109 :=
-  goodFactors [7, 13] (by decide +kernel) (goodCons p7 g5_7 (goodCons p13 g5_13 (goodNil 5)))
+  goodFactors [7, 13] (goodCons p7 g5_7 (goodCons p13 g5_13 (goodNil 5)))
 
 private theorem g6_113 : Good 6 113 :=
   goodBase (base_of_rev_prime p113 ((show revbits 113 = 71 from by decide +kernel).symm ▸ p71)) 6
@@ -2032,10 +2014,10 @@ private theorem g6_521 : Good 6 521 :=
   goodBase (base_of_rev_prime p521 ((show revbits 521 = 577 from by decide +kernel).symm ▸ p577)) 6
 
 private theorem g6_919 : Good 6 919 :=
-  goodFactors [5, 11, 17] (by decide +kernel) (goodCons p5 g5_5 (goodCons p11 g5_11 (goodCons p17 g5_17 (goodNil 5))))
+  goodFactors [5, 11, 17] (goodCons p5 g5_5 (goodCons p11 g5_11 (goodCons p17 g5_17 (goodNil 5))))
 
 private theorem g6_1019 : Good 6 1019 :=
-  goodFactors [5, 179] (by decide +kernel) (goodCons p5 g5_5 (goodCons p179 g5_179 (goodNil 5)))
+  goodFactors [5, 179] (goodCons p5 g5_5 (goodCons p179 g5_179 (goodNil 5)))
 
 private theorem g6_1987 : Good 6 1987 :=
   goodBase (base_of_rev_prime p1987 ((show revbits 1987 = 1567 from by decide +kernel).symm ▸ p1567)) 6
@@ -2044,34 +2026,34 @@ private theorem g6_4201 : Good 6 4201 :=
   goodBase (base_of_rev_prime p4201 ((show revbits 4201 = 4801 from by decide +kernel).symm ▸ p4801)) 6
 
 private theorem g6_10651 : Good 6 10651 :=
-  goodFactors [5, 5, 557] (by decide +kernel) (goodCons p5 g5_5 (goodCons p5 g5_5 (goodCons p557 g5_557 (goodNil 5))))
+  goodFactors [5, 5, 557] (goodCons p5 g5_5 (goodCons p5 g5_5 (goodCons p557 g5_557 (goodNil 5))))
 
 private theorem g6_32563 : Good 6 32563 :=
-  goodFactors [19, 1381] (by decide +kernel) (goodCons p19 g5_19 (goodCons p1381 g5_1381 (goodNil 5)))
+  goodFactors [19, 1381] (goodCons p19 g5_19 (goodCons p1381 g5_1381 (goodNil 5)))
 
 private theorem g6_44501 : Good 6 44501 :=
-  goodFactors [113, 389] (by decide +kernel) (goodCons p113 g5_113 (goodCons p389 g5_389 (goodNil 5)))
+  goodFactors [113, 389] (goodCons p113 g5_113 (goodCons p389 g5_389 (goodNil 5)))
 
 private theorem g6_57709 : Good 6 57709 :=
   goodBase (base_of_rev_prime p57709 ((show revbits 57709 = 46727 from by decide +kernel).symm ▸ p46727)) 6
 
 private theorem g6_524599 : Good 6 524599 :=
-  goodFactors [5, 193741] (by decide +kernel) (goodCons p5 g5_5 (goodCons p193741 g5_193741 (goodNil 5)))
+  goodFactors [5, 193741] (goodCons p5 g5_5 (goodCons p193741 g5_193741 (goodNil 5)))
 
 private theorem g6_2480447 : Good 6 2480447 :=
-  goodFactors [7, 631, 937] (by decide +kernel) (goodCons p7 g5_7 (goodCons p631 g5_631 (goodCons p937 g5_937 (goodNil 5))))
+  goodFactors [7, 631, 937] (goodCons p7 g5_7 (goodCons p631 g5_631 (goodCons p937 g5_937 (goodNil 5))))
 
 private theorem g6_2538467 : Good 6 2538467 :=
-  goodFactors [5, 654917] (by decide +kernel) (goodCons p5 g5_5 (goodCons p654917 g5_654917 (goodNil 5)))
+  goodFactors [5, 654917] (goodCons p5 g5_5 (goodCons p654917 g5_654917 (goodNil 5)))
 
 private theorem g6_2835293 : Good 6 2835293 :=
-  goodFactors [19, 161047] (by decide +kernel) (goodCons p19 g5_19 (goodCons p161047 g5_161047 (goodNil 5)))
+  goodFactors [19, 161047] (goodCons p19 g5_19 (goodCons p161047 g5_161047 (goodNil 5)))
 
 private theorem g6_3202939 : Good 6 3202939 :=
-  goodFactors [5, 730663] (by decide +kernel) (goodCons p5 g5_5 (goodCons p730663 g5_730663 (goodNil 5)))
+  goodFactors [5, 730663] (goodCons p5 g5_5 (goodCons p730663 g5_730663 (goodNil 5)))
 
 private theorem g6_3493583 : Good 6 3493583 :=
-  goodFactors [19, 209929] (by decide +kernel) (goodCons p19 g5_19 (goodCons p209929 g5_209929 (goodNil 5)))
+  goodFactors [19, 209929] (goodCons p19 g5_19 (goodCons p209929 g5_209929 (goodNil 5)))
 
 private theorem g7_5 : Good 7 5 :=
   goodBase (base_of_rev_prime p5 ((show revbits 5 = 5 from by decide +kernel).symm ▸ p5)) 7
@@ -2086,28 +2068,28 @@ private theorem g7_13 : Good 7 13 :=
   goodBase (base_of_rev_prime p13 ((show revbits 13 = 11 from by decide +kernel).symm ▸ p11)) 7
 
 private theorem g7_103 : Good 7 103 :=
-  goodFactors [5, 23] (by decide +kernel) (goodCons p5 g6_5 (goodCons p23 g6_23 (goodNil 6)))
+  goodFactors [5, 23] (goodCons p5 g6_5 (goodCons p23 g6_23 (goodNil 6)))
 
 private theorem g7_107 : Good 7 107 :=
   goodBase (base_of_rev_prime p107 ((show revbits 107 = 107 from by decide +kernel).symm ▸ p107)) 7
 
 private theorem g7_157 : Good 7 157 :=
-  goodFactors [5, 37] (by decide +kernel) (goodCons p5 g6_5 (goodCons p37 g6_37 (goodNil 6)))
+  goodFactors [5, 37] (goodCons p5 g6_5 (goodCons p37 g6_37 (goodNil 6)))
 
 private theorem g7_181 : Good 7 181 :=
   goodBase (base_of_rev_prime p181 ((show revbits 181 = 173 from by decide +kernel).symm ▸ p173)) 7
 
 private theorem g7_317 : Good 7 317 :=
-  goodFactors [13, 29] (by decide +kernel) (goodCons p13 g6_13 (goodCons p29 g6_29 (goodNil 6)))
+  goodFactors [13, 29] (goodCons p13 g6_13 (goodCons p29 g6_29 (goodNil 6)))
 
 private theorem g7_347 : Good 7 347 :=
-  goodFactors [19, 23] (by decide +kernel) (goodCons p19 g6_19 (goodCons p23 g6_23 (goodNil 6)))
+  goodFactors [19, 23] (goodCons p19 g6_19 (goodCons p23 g6_23 (goodNil 6)))
 
 private theorem g7_631 : Good 7 631 :=
   goodBase (base_of_rev_prime p631 ((show revbits 631 = 953 from by decide +kernel).symm ▸ p953)) 7
 
 private theorem g7_647 : Good 7 647 :=
-  goodFactors [17, 53] (by decide +kernel) (goodCons p17 g6_17 (goodCons p53 g6_53 (goodNil 6)))
+  goodFactors [17, 53] (goodCons p17 g6_17 (goodCons p53 g6_53 (goodNil 6)))
 
 private theorem g7_827 : Good 7 827 :=
   goodBase (base_of_rev_prime p827 ((show revbits 827 = 883 from by decide +kernel).symm ▸ p883)) 7
@@ -2116,10 +2098,10 @@ private theorem g7_1217 : Good 7 1217 :=
   goodBase (base_of_rev_prime p1217 ((show revbits 1217 = 1049 from by decide +kernel).symm ▸ p1049)) 7
 
 private theorem g7_1327 : Good 7 1327 :=
-  goodFactors [19, 103] (by decide +kernel) (goodCons p19 g6_19 (goodCons p103 g6_103 (goodNil 6)))
+  goodFactors [19, 103] (goodCons p19 g6_19 (goodCons p103 g6_103 (goodNil 6)))
 
 private theorem g7_1663 : Good 7 1663 :=
-  goodFactors [5, 11, 37] (by decide +kernel) (goodCons p5 g6_5 (goodCons p11 g6_11 (goodCons p37 g6_37 (goodNil 6))))
+  goodFactors [5, 11, 37] (goodCons p5 g6_5 (goodCons p11 g6_11 (goodCons p37 g6_37 (goodNil 6))))
 
 private theorem g7_1933 : Good 7 1933 :=
   goodBase (base_of_rev_prime p1933 ((show revbits 1933 = 1423 from by decide +kernel).symm ▸ p1423)) 7
@@ -2131,172 +2113,172 @@ private theorem g7_3343 : Good 7 3343 :=
   goodBase (base_of_rev_prime p3343 ((show revbits 3343 = 3851 from by decide +kernel).symm ▸ p3851)) 7
 
 private theorem g7_4243 : Good 7 4243 :=
-  goodFactors [7, 919] (by decide +kernel) (goodCons p7 g6_7 (goodCons p919 g6_919 (goodNil 6)))
+  goodFactors [7, 919] (goodCons p7 g6_7 (goodCons p919 g6_919 (goodNil 6)))
 
 private theorem g7_4691 : Good 7 4691 :=
   goodBase (base_of_rev_prime p4691 ((show revbits 4691 = 6473 from by decide +kernel).symm ▸ p6473)) 7
 
 private theorem g7_5381 : Good 7 5381 :=
-  goodFactors [53, 97] (by decide +kernel) (goodCons p53 g6_53 (goodCons p97 g6_97 (goodNil 6)))
+  goodFactors [53, 97] (goodCons p53 g6_53 (goodCons p97 g6_97 (goodNil 6)))
 
 private theorem g7_6121 : Good 7 6121 :=
   goodBase (base_of_rev_prime p6121 ((show revbits 6121 = 4861 from by decide +kernel).symm ▸ p4861)) 7
 
 private theorem g7_6317 : Good 7 6317 :=
-  goodFactors [5, 19, 61] (by decide +kernel) (goodCons p5 g6_5 (goodCons p19 g6_19 (goodCons p61 g6_61 (goodNil 6))))
+  goodFactors [5, 19, 61] (goodCons p5 g6_5 (goodCons p19 g6_19 (goodCons p61 g6_61 (goodNil 6))))
 
 private theorem g7_7577 : Good 7 7577 :=
   goodBase (base_of_rev_prime p7577 ((show revbits 7577 = 4919 from by decide +kernel).symm ▸ p4919)) 7
 
 private theorem g7_8969 : Good 7 8969 :=
-  goodFactors [5, 17, 109] (by decide +kernel) (goodCons p5 g6_5 (goodCons p17 g6_17 (goodCons p109 g6_109 (goodNil 6))))
+  goodFactors [5, 17, 109] (goodCons p5 g6_5 (goodCons p17 g6_17 (goodCons p109 g6_109 (goodNil 6))))
 
 private theorem g7_11399 : Good 7 11399 :=
-  goodFactors [7, 29, 71] (by decide +kernel) (goodCons p7 g6_7 (goodCons p29 g6_29 (goodCons p71 g6_71 (goodNil 6))))
+  goodFactors [7, 29, 71] (goodCons p7 g6_7 (goodCons p29 g6_29 (goodCons p71 g6_71 (goodNil 6))))
 
 private theorem g7_13103 : Good 7 13103 :=
   goodBase (base_of_rev_prime p13103 ((show revbits 13103 = 15667 from by decide +kernel).symm ▸ p15667)) 7
 
 private theorem g7_36241 : Good 7 36241 :=
-  goodFactors [101, 349] (by decide +kernel) (goodCons p101 g6_101 (goodCons p349 g6_349 (goodNil 6)))
+  goodFactors [101, 349] (goodCons p101 g6_101 (goodCons p349 g6_349 (goodNil 6)))
 
 private theorem g7_46471 : Good 7 46471 :=
   goodBase (base_of_rev_prime p46471 ((show revbits 46471 = 57773 from by decide +kernel).symm ▸ p57773)) 7
 
 private theorem g7_103049 : Good 7 103049 :=
-  goodFactors [73, 1019] (by decide +kernel) (goodCons p73 g6_73 (goodCons p1019 g6_1019 (goodNil 6)))
+  goodFactors [73, 1019] (goodCons p73 g6_73 (goodCons p1019 g6_1019 (goodNil 6)))
 
 private theorem g7_122167 : Good 7 122167 :=
-  goodFactors [61, 1987] (by decide +kernel) (goodCons p61 g6_61 (goodCons p1987 g6_1987 (goodNil 6)))
+  goodFactors [61, 1987] (goodCons p61 g6_61 (goodCons p1987 g6_1987 (goodNil 6)))
 
 private theorem g7_152219 : Good 7 152219 :=
-  goodFactors [5, 44501] (by decide +kernel) (goodCons p5 g6_5 (goodCons p44501 g6_44501 (goodNil 6)))
+  goodFactors [5, 44501] (goodCons p5 g6_5 (goodCons p44501 g6_44501 (goodNil 6)))
 
 private theorem g7_170363 : Good 7 170363 :=
-  goodFactors [7, 32563] (by decide +kernel) (goodCons p7 g6_7 (goodCons p32563 g6_32563 (goodNil 6)))
+  goodFactors [7, 32563] (goodCons p7 g6_7 (goodCons p32563 g6_32563 (goodNil 6)))
 
 private theorem g7_6944779 : Good 7 6944779 :=
-  goodFactors [13, 524599] (by decide +kernel) (goodCons p13 g6_13 (goodCons p524599 g6_524599 (goodNil 6)))
+  goodFactors [13, 524599] (goodCons p13 g6_13 (goodCons p524599 g6_524599 (goodNil 6)))
 
 private theorem g7_9112091 : Good 7 9112091 :=
-  goodFactors [5, 2835293] (by decide +kernel) (goodCons p5 g6_5 (goodCons p2835293 g6_2835293 (goodNil 6)))
+  goodFactors [5, 2835293] (goodCons p5 g6_5 (goodCons p2835293 g6_2835293 (goodNil 6)))
 
 private theorem g7_11419493 : Good 7 11419493 :=
-  goodFactors [5, 521, 4201] (by decide +kernel) (goodCons p5 g6_5 (goodCons p521 g6_521 (goodCons p4201 g6_4201 (goodNil 6))))
+  goodFactors [5, 521, 4201] (goodCons p5 g6_5 (goodCons p521 g6_521 (goodCons p4201 g6_4201 (goodNil 6))))
 
 private theorem g7_13587047 : Good 7 13587047 :=
-  goodFactors [13, 109, 10651] (by decide +kernel) (goodCons p13 g6_13 (goodCons p109 g6_109 (goodCons p10651 g6_10651 (goodNil 6))))
+  goodFactors [13, 109, 10651] (goodCons p13 g6_13 (goodCons p109 g6_109 (goodCons p10651 g6_10651 (goodNil 6))))
 
 private theorem g7_14468119 : Good 7 14468119 :=
-  goodFactors [29, 524599] (by decide +kernel) (goodCons p29 g6_29 (goodCons p524599 g6_524599 (goodNil 6)))
+  goodFactors [29, 524599] (goodCons p29 g6_29 (goodCons p524599 g6_524599 (goodNil 6)))
 
 private theorem g7_15120943 : Good 7 15120943 :=
-  goodFactors [5, 3202939] (by decide +kernel) (goodCons p5 g6_5 (goodCons p3202939 g6_3202939 (goodNil 6)))
+  goodFactors [5, 3202939] (goodCons p5 g6_5 (goodCons p3202939 g6_3202939 (goodNil 6)))
 
 private theorem g7_17207467 : Good 7 17207467 :=
-  goodFactors [11, 2538467] (by decide +kernel) (goodCons p11 g6_11 (goodCons p2538467 g6_2538467 (goodNil 6)))
+  goodFactors [11, 2538467] (goodCons p11 g6_11 (goodCons p2538467 g6_2538467 (goodNil 6)))
 
 private theorem g7_18039583 : Good 7 18039583 :=
-  goodFactors [5, 113, 57709] (by decide +kernel) (goodCons p5 g6_5 (goodCons p113 g6_113 (goodCons p57709 g6_57709 (goodNil 6))))
+  goodFactors [5, 113, 57709] (goodCons p5 g6_5 (goodCons p113 g6_113 (goodCons p57709 g6_57709 (goodNil 6))))
 
 private theorem g7_18252859 : Good 7 18252859 :=
-  goodFactors [5, 11, 524599] (by decide +kernel) (goodCons p5 g6_5 (goodCons p11 g6_11 (goodCons p524599 g6_524599 (goodNil 6))))
+  goodFactors [5, 11, 524599] (goodCons p5 g6_5 (goodCons p11 g6_11 (goodCons p524599 g6_524599 (goodNil 6))))
 
 private theorem g7_19646813 : Good 7 19646813 :=
-  goodFactors [7, 3493583] (by decide +kernel) (goodCons p7 g6_7 (goodCons p3493583 g6_3493583 (goodNil 6)))
+  goodFactors [7, 3493583] (goodCons p7 g6_7 (goodCons p3493583 g6_3493583 (goodNil 6)))
 
 private theorem g7_20586017 : Good 7 20586017 :=
-  goodFactors [7, 2480447] (by decide +kernel) (goodCons p7 g6_7 (goodCons p2480447 g6_2480447 (goodNil 6)))
+  goodFactors [7, 2480447] (goodCons p7 g6_7 (goodCons p2480447 g6_2480447 (goodNil 6)))
 
 private theorem g7_24664117 : Good 7 24664117 :=
-  goodFactors [43, 524599] (by decide +kernel) (goodCons p43 g6_43 (goodCons p524599 g6_524599 (goodNil 6)))
+  goodFactors [43, 524599] (goodCons p43 g6_43 (goodCons p524599 g6_524599 (goodNil 6)))
 
 private theorem g8_35943373 : Good 8 35943373 :=
-  goodFactors [5, 827, 11399] (by decide +kernel) (goodCons p5 g7_5 (goodCons p827 g7_827 (goodCons p11399 g7_11399 (goodNil 7))))
+  goodFactors [5, 827, 11399] (goodCons p5 g7_5 (goodCons p827 g7_827 (goodCons p11399 g7_11399 (goodNil 7))))
 
 private theorem g8_41743259 : Good 8 41743259 :=
-  goodFactors [5, 11419493] (by decide +kernel) (goodCons p5 g7_5 (goodCons p11419493 g7_11419493 (goodNil 7)))
+  goodFactors [5, 11419493] (goodCons p5 g7_5 (goodCons p11419493 g7_11419493 (goodNil 7)))
 
 private theorem g8_49646287 : Good 8 49646287 :=
-  goodFactors [7, 9112091] (by decide +kernel) (goodCons p7 g7_7 (goodCons p9112091 g7_9112091 (goodNil 7)))
+  goodFactors [7, 9112091] (goodCons p7 g7_7 (goodCons p9112091 g7_9112091 (goodNil 7)))
 
 private theorem g8_59061173 : Good 8 59061173 :=
-  goodFactors [5, 9112091] (by decide +kernel) (goodCons p5 g7_5 (goodCons p9112091 g7_9112091 (goodNil 7)))
+  goodFactors [5, 9112091] (goodCons p5 g7_5 (goodCons p9112091 g7_9112091 (goodNil 7)))
 
 private theorem g8_61894177 : Good 8 61894177 :=
-  goodFactors [5, 6944779] (by decide +kernel) (goodCons p5 g7_5 (goodCons p6944779 g7_6944779 (goodNil 7)))
+  goodFactors [5, 6944779] (goodCons p5 g7_5 (goodCons p6944779 g7_6944779 (goodNil 7)))
 
 private theorem g8_69850243 : Good 8 69850243 :=
-  goodFactors [7, 14468119] (by decide +kernel) (goodCons p7 g7_7 (goodCons p14468119 g7_14468119 (goodNil 7)))
+  goodFactors [7, 14468119] (goodCons p7 g7_7 (goodCons p14468119 g7_14468119 (goodNil 7)))
 
 private theorem g8_71556643 : Good 8 71556643 :=
-  goodFactors [5, 103, 317, 631] (by decide +kernel) (goodCons p5 g7_5 (goodCons p103 g7_103 (goodCons p317 g7_317 (goodCons p631 g7_631 (goodNil 7)))))
+  goodFactors [5, 103, 317, 631] (goodCons p5 g7_5 (goodCons p103 g7_103 (goodCons p317 g7_317 (goodCons p631 g7_631 (goodNil 7)))))
 
 private theorem g8_73120477 : Good 8 73120477 :=
-  goodFactors [5, 19646813] (by decide +kernel) (goodCons p5 g7_5 (goodCons p19646813 g7_19646813 (goodNil 7)))
+  goodFactors [5, 19646813] (goodCons p5 g7_5 (goodCons p19646813 g7_19646813 (goodNil 7)))
 
 private theorem g8_75820247 : Good 8 75820247 :=
-  goodFactors [5, 24664117] (by decide +kernel) (goodCons p5 g7_5 (goodCons p24664117 g7_24664117 (goodNil 7)))
+  goodFactors [5, 24664117] (goodCons p5 g7_5 (goodCons p24664117 g7_24664117 (goodNil 7)))
 
 private theorem g8_77023123 : Good 8 77023123 :=
-  goodFactors [7, 15120943] (by decide +kernel) (goodCons p7 g7_7 (goodCons p15120943 g7_15120943 (goodNil 7)))
+  goodFactors [7, 15120943] (goodCons p7 g7_7 (goodCons p15120943 g7_15120943 (goodNil 7)))
 
 private theorem g8_81114577 : Good 8 81114577 :=
-  goodFactors [5, 1933, 7577] (by decide +kernel) (goodCons p5 g7_5 (goodCons p1933 g7_1933 (goodCons p7577 g7_7577 (goodNil 7))))
+  goodFactors [5, 1933, 7577] (goodCons p5 g7_5 (goodCons p1933 g7_1933 (goodCons p7577 g7_7577 (goodNil 7))))
 
 private theorem g8_81615631 : Good 8 81615631 :=
-  goodFactors [7, 18039583] (by decide +kernel) (goodCons p7 g7_7 (goodCons p18039583 g7_18039583 (goodNil 7)))
+  goodFactors [7, 18039583] (goodCons p7 g7_7 (goodCons p18039583 g7_18039583 (goodNil 7)))
 
 private theorem g8_86723107 : Good 8 86723107 :=
-  goodFactors [5, 20586017] (by decide +kernel) (goodCons p5 g7_5 (goodCons p20586017 g7_20586017 (goodNil 7)))
+  goodFactors [5, 20586017] (goodCons p5 g7_5 (goodCons p20586017 g7_20586017 (goodNil 7)))
 
 private theorem g8_94993831 : Good 8 94993831 :=
-  goodFactors [7, 17207467] (by decide +kernel) (goodCons p7 g7_7 (goodCons p17207467 g7_17207467 (goodNil 7)))
+  goodFactors [7, 17207467] (goodCons p7 g7_7 (goodCons p17207467 g7_17207467 (goodNil 7)))
 
 private theorem g8_100780417 : Good 8 100780417 :=
-  goodFactors [5, 13587047] (by decide +kernel) (goodCons p5 g7_5 (goodCons p13587047 g7_13587047 (goodNil 7)))
+  goodFactors [5, 13587047] (goodCons p5 g7_5 (goodCons p13587047 g7_13587047 (goodNil 7)))
 
 private theorem g8_106265713 : Good 8 106265713 :=
-  goodFactors [5, 1663, 8969] (by decide +kernel) (goodCons p5 g7_5 (goodCons p1663 g7_1663 (goodCons p8969 g7_8969 (goodNil 7))))
+  goodFactors [5, 1663, 8969] (goodCons p5 g7_5 (goodCons p1663 g7_1663 (goodCons p8969 g7_8969 (goodNil 7))))
 
 private theorem g8_106412539 : Good 8 106412539 :=
-  goodFactors [5, 647, 36241] (by decide +kernel) (goodCons p5 g7_5 (goodCons p647 g7_647 (goodCons p36241 g7_36241 (goodNil 7))))
+  goodFactors [5, 647, 36241] (goodCons p5 g7_5 (goodCons p647 g7_647 (goodCons p36241 g7_36241 (goodNil 7))))
 
 private theorem g8_109174943 : Good 8 109174943 :=
-  goodFactors [7, 181, 103049] (by decide +kernel) (goodCons p7 g7_7 (goodCons p181 g7_181 (goodCons p103049 g7_103049 (goodNil 7))))
+  goodFactors [7, 181, 103049] (goodCons p7 g7_7 (goodCons p181 g7_181 (goodCons p103049 g7_103049 (goodNil 7))))
 
 private theorem g8_111290623 : Good 8 111290623 :=
-  goodFactors [5, 157, 170363] (by decide +kernel) (goodCons p5 g7_5 (goodCons p157 g7_157 (goodCons p170363 g7_170363 (goodNil 7))))
+  goodFactors [5, 157, 170363] (goodCons p5 g7_5 (goodCons p157 g7_157 (goodCons p170363 g7_170363 (goodNil 7))))
 
 private theorem g8_112997099 : Good 8 112997099 :=
-  goodFactors [7, 347, 46471] (by decide +kernel) (goodCons p7 g7_7 (goodCons p347 g7_347 (goodCons p46471 g7_46471 (goodNil 7))))
+  goodFactors [7, 347, 46471] (goodCons p7 g7_7 (goodCons p347 g7_347 (goodCons p46471 g7_46471 (goodNil 7))))
 
 private theorem g8_113597711 : Good 8 113597711 :=
-  goodFactors [5, 4691, 5381] (by decide +kernel) (goodCons p5 g7_5 (goodCons p4691 g7_4691 (goodCons p5381 g7_5381 (goodNil 7))))
+  goodFactors [5, 4691, 5381] (goodCons p5 g7_5 (goodCons p4691 g7_4691 (goodCons p5381 g7_5381 (goodNil 7))))
 
 private theorem g8_119883893 : Good 8 119883893 :=
-  goodFactors [5, 18252859] (by decide +kernel) (goodCons p5 g7_5 (goodCons p18252859 g7_18252859 (goodNil 7)))
+  goodFactors [5, 18252859] (goodCons p5 g7_5 (goodCons p18252859 g7_18252859 (goodNil 7)))
 
 private theorem g8_120412013 : Good 8 120412013 :=
-  goodFactors [5, 157, 122167] (by decide +kernel) (goodCons p5 g7_5 (goodCons p157 g7_157 (goodCons p122167 g7_122167 (goodNil 7))))
+  goodFactors [5, 157, 122167] (goodCons p5 g7_5 (goodCons p157 g7_157 (goodCons p122167 g7_122167 (goodNil 7))))
 
 private theorem g8_120677399 : Good 8 120677399 :=
-  goodFactors [7, 1327, 13103] (by decide +kernel) (goodCons p7 g7_7 (goodCons p1327 g7_1327 (goodCons p13103 g7_13103 (goodNil 7))))
+  goodFactors [7, 1327, 13103] (goodCons p7 g7_7 (goodCons p1327 g7_1327 (goodCons p13103 g7_13103 (goodNil 7))))
 
 private theorem g8_123005431 : Good 8 123005431 :=
-  goodFactors [11, 11419493] (by decide +kernel) (goodCons p11 g7_11 (goodCons p11419493 g7_11419493 (goodNil 7)))
+  goodFactors [11, 11419493] (goodCons p11 g7_11 (goodCons p11419493 g7_11419493 (goodNil 7)))
 
 private theorem g8_123482719 : Good 8 123482719 :=
-  goodFactors [11, 1949, 6121] (by decide +kernel) (goodCons p11 g7_11 (goodCons p1949 g7_1949 (goodCons p6121 g7_6121 (goodNil 7))))
+  goodFactors [11, 1949, 6121] (goodCons p11 g7_11 (goodCons p1949 g7_1949 (goodCons p6121 g7_6121 (goodNil 7))))
 
 private theorem g8_124358657 : Good 8 124358657 :=
-  goodFactors [13, 1217, 4243] (by decide +kernel) (goodCons p13 g7_13 (goodCons p1217 g7_1217 (goodCons p4243 g7_4243 (goodNil 7))))
+  goodFactors [13, 1217, 4243] (goodCons p13 g7_13 (goodCons p1217 g7_1217 (goodCons p4243 g7_4243 (goodNil 7))))
 
 private theorem g8_128919187 : Good 8 128919187 :=
-  goodFactors [5, 3343, 6317] (by decide +kernel) (goodCons p5 g7_5 (goodCons p3343 g7_3343 (goodCons p6317 g7_6317 (goodNil 7))))
+  goodFactors [5, 3343, 6317] (goodCons p5 g7_5 (goodCons p3343 g7_3343 (goodCons p6317 g7_6317 (goodNil 7))))
 
 private theorem g8_133672603 : Good 8 133672603 :=
-  goodFactors [7, 107, 152219] (by decide +kernel) (goodCons p7 g7_7 (goodCons p107 g7_107 (goodCons p152219 g7_152219 (goodNil 7))))
+  goodFactors [7, 107, 152219] (goodCons p7 g7_7 (goodCons p107 g7_107 (goodCons p152219 g7_152219 (goodNil 7))))
 
 set_option maxRecDepth 12000 in
 theorem good_leaf (p : ℕ) (hp : p.Prime) (h : A235146Numeric.leaf p = true) : Good 8 p := by
