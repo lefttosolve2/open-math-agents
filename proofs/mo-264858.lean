@@ -14,8 +14,7 @@ private theorem average_partition {E : Type*} [MeasurableSpace E]
   have hp (z : E) : f (q z) = ∑ i, G i z := by
     rw [Finset.sum_eq_single (q z)]
     · simp [G]
-    · intro i _ hi
-      simp [G, indicator_of_notMem (show z ∉ q ⁻¹' ({i} : Set (Fin n)) from hi.symm)]
+    · aesop
     · simp
   simp_rw [hp]
   rw [integral_finsetSum _ (fun i _ => (integrable_const (f i)).indicator (hset i))]
@@ -87,8 +86,7 @@ private theorem optimum_weights {E : Type*} [MeasurableSpace E] (μ : Measure E)
         _ = M := by rw [← Finset.sum_mul, hw.2, one_mul]
   have hF_meas (w : Fin n → ℝ) : Measurable (F w) := by
     unfold F blend
-    exact (Real.measurable_log.comp (Finset.measurable_sum _ fun i _ =>
-      measurable_const.mul (hp i))).neg
+    fun_prop
   have hF_bound (w : Fin n → ℝ) (hw : w ∈ Δ) (x : E) : ‖F w x‖ ≤ B := by
     have hpos := hm.trans_le (hb w hw x).1
     have hlo := Real.log_le_log hm (hb w hw x).1
@@ -96,14 +94,14 @@ private theorem optimum_weights {E : Type*} [MeasurableSpace E] (μ : Measure E)
     have hmB : |Real.log m| ≤ B := le_max_left _ _
     have hMB : |Real.log M| ≤ B := le_max_right _ _
     rw [Real.norm_eq_abs, show F w x = -Real.log (blend p w x) by rfl, abs_neg, abs_le]
-    constructor <;> linarith [neg_abs_le (Real.log m), le_abs_self (Real.log M)]
+    grind
   have hInt (w : Fin n → ℝ) (hw : w ∈ Δ) : Integrable (F w) μ :=
     (integrable_const B).mono' (hF_meas w).aestronglyMeasurable
       (Eventually.of_forall (hF_bound w hw))
   have hC : ContinuousOn (expectedNegLog μ p) Δ := by
     apply continuousOn_of_dominated (bound := fun _ => B)
     · exact fun w _ => (hF_meas w).aestronglyMeasurable
-    · exact fun w hw => Eventually.of_forall (hF_bound w hw)
+    · aesop
     · exact integrable_const _
     · apply Eventually.of_forall
       intro x w hw
@@ -111,7 +109,7 @@ private theorem optimum_weights {E : Type*} [MeasurableSpace E] (μ : Measure E)
         unfold blend
         apply continuous_finsetSum
         intro i _
-        exact (continuous_apply i).mul continuous_const
+        fun_prop
       have hlog : ContinuousAt (fun v : Fin n → ℝ => Real.log (blend p v x)) w :=
         (hc.continuousAt : ContinuousAt (fun v : Fin n → ℝ => blend p v x) w).log
           (hm.trans_le (hb w hw x).1).ne'

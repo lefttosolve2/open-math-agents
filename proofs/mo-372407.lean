@@ -22,36 +22,21 @@ open OMA.S_mo_372407
 private def finSumNatEquiv (c : ℕ) : Fin c ⊕ ℕ ≃ ℕ where
   toFun := Sum.elim (fun k => k.1) (fun n => n + c)
   invFun m := if h : m < c then Sum.inl ⟨m, h⟩ else Sum.inr (m - c)
-  left_inv z := by
-    rcases z with k | n
-    · simp [k.isLt]
-    · have hnot : ¬ n + c < c := by omega
-      simp [hnot]
-  right_inv m := by
-    by_cases h : m < c
-    · simp [h]
-    · simp [h]
-      omega
+  left_inv z := by grind
+  right_inv m := by grind
 
 private def natSumNatEquiv : ℕ ⊕ ℕ ≃ ℕ where
   toFun := Sum.elim (fun n => 2 * n) (fun n => 2 * n + 1)
   invFun m := if m % 2 = 0 then Sum.inl (m / 2) else Sum.inr (m / 2)
-  left_inv z := by
-    rcases z with n | n
-    · simp
-    · simp [Nat.add_mod]
-      omega
-  right_inv m := by
-    by_cases h : m % 2 = 0 <;> simp [h] <;> omega
+  left_inv z := by grind
+  right_inv m := by grind
 
 private def conjPerm {X : Type*} (e : X ≃ ℕ) : Equiv.Perm X →* Equiv.Perm ℕ where
   toFun σ := e.symm.trans (σ.trans e)
   map_one' := by
     ext y
     simp
-  map_mul' σ τ := by
-    ext y
-    simp [Equiv.Perm.mul_apply]
+  map_mul' σ τ := by aesop
 
 private lemma oligomorphic_of_equiv {H X : Type*} [Group H] (e : X ≃ ℕ)
     (ρ : H →* Equiv.Perm X) (hinj : Function.Injective ρ)
@@ -76,9 +61,7 @@ private lemma oligomorphic_of_equiv {H X : Type*} [Group H] (e : X ≃ ℕ)
     have hj := hy j
     dsimp [conjPerm]
     simp only [Function.Embedding.trans_apply, Equiv.coe_toEmbedding, Equiv.symm_apply_apply] at hj ⊢
-    calc
-      x j = e (e.symm (x j)) := (e.apply_symm_apply (x j)).symm
-      _ = e (ρ h (y j)) := congrArg e hj
+    grind
 
 private lemma oligomorphic_of_mulEquiv {H₁ H₂ : Type*} [Group H₁] [Group H₂]
     (e : H₁ ≃* H₂) (hO : Oligomorphic H₂) : Oligomorphic H₁ := by
@@ -163,7 +146,7 @@ private lemma oligomorphic_prod {K Q X : Type*} [Group K] [Group Q]
       have hb := congrArg (fun σ : Equiv.Perm (X ⊕ ℕ) => σ (Sum.inr b)) hxy
       dsimp [prodPerm] at hb
       simpa using hb
-    exact Prod.ext (hKinj h1) (hQinj h2)
+    grind
   · intro n
     let combine : ∀ S : Finset (Fin n),
         (Fin S.card ↪ X) → (Fin (Finset.univ \ S).card ↪ ℕ) → (Fin n ↪ X ⊕ ℕ) :=
@@ -176,13 +159,9 @@ private lemma oligomorphic_prod {K Q X : Type*} [Group K] [Group Q]
             else Sum.inr (yR (eSc.symm ⟨j, Finset.mem_sdiff.mpr ⟨Finset.mem_univ j, hj⟩⟩))
           inj' := fun j₁ j₂ hj => by
             by_cases h1 : j₁ ∈ S <;> by_cases h2 : j₂ ∈ S
-            · simp only [dif_pos h1, dif_pos h2, Sum.inl.injEq] at hj
-              have hsub := eS.symm.injective (yL.injective hj)
-              exact congrArg Subtype.val hsub
-            · simp only [dif_pos h1, dif_neg h2] at hj
-              cases hj
-            · simp only [dif_neg h1, dif_pos h2] at hj
-              cases hj
+            · simp_all
+            · grind
+            · grind
             · simp only [dif_neg h1, dif_neg h2, Sum.inr.injEq] at hj
               have hsub := eSc.symm.injective (yR.injective hj)
               exact congrArg Subtype.val hsub }

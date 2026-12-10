@@ -30,7 +30,7 @@ lemma complex_root :
   calc
     _ = ((Real.sqrt 2 : ℂ) * (Real.sqrt 2 : ℂ)) *
         (Complex.I * Complex.I) := by ring
-    _ = _ := by rw [hs, Complex.I_mul_I]; norm_num
+    _ = _ := by simp_all
 
 lemma a_eq_im (n : ℕ) : a n = ((P n).im : ℝ) := by
   let φ : Zsqrtd (-2) →+* ℂ :=
@@ -45,7 +45,7 @@ lemma a_eq_im (n : ℕ) : a n = ((P n).im : ℝ) := by
     simp [φ, Zsqrtd.lift]
   have hs : Real.sqrt 2 ≠ 0 := by positivity
   unfold a
-  rw [← hprod, him, mul_div_cancel_right₀ _ hs]
+  grind
 
 lemma prod_add_multiple {α A : Type*} [CommRing A]
     (s : Finset α) (x y : α → A) (c : A) :
@@ -63,22 +63,13 @@ lemma reflected (p : ℕ) :
     P (p - 1) = ∏ k ∈ Finset.Icc 1 (p - 1), (⟨1, (p - k : ℕ)⟩ : Zsqrtd (-2)) := by
   unfold P
   refine Finset.prod_bij (fun k _ => p - k) ?_ ?_ ?_ ?_
-  · intro k hk
-    simp only [Finset.mem_Icc] at hk ⊢
-    omega
-  · intro k hk l hl h
-    simp only [Finset.mem_Icc] at hk hl
-    omega
+  · grind
+  · grind
   · intro k hk
     refine ⟨p - k, ?_, ?_⟩
-    · simp only [Finset.mem_Icc] at hk ⊢
-      omega
-    · simp only [Finset.mem_Icc] at hk
-      omega
-  · intro k hk
-    simp only [Finset.mem_Icc] at hk
-    have h : p - (p - k) = k := by omega
-    rw [h]
+    · grind
+    · grind
+  · grind
 
 lemma conjugate_multiple (p : ℕ) :
     ∃ z : Zsqrtd (-2), P (p - 1) = star (P (p - 1)) + (p : Zsqrtd (-2)) * z := by
@@ -92,7 +83,7 @@ lemma conjugate_multiple (p : ℕ) :
         ((⟨1, -(k : ℤ)⟩ : Zsqrtd (-2)) + (p : Zsqrtd (-2)) * ⟨0, 1⟩) := by
     apply Finset.prod_congr rfl
     intro k hk
-    have hk' : k ≤ p := by simp only [Finset.mem_Icc] at hk; omega
+    have hk' : k ≤ p := by grind
     ext <;> simp [Nat.cast_sub hk', sub_eq_add_neg, add_comm]
   rw [heq, hz]
   congr 1

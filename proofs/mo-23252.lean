@@ -5,16 +5,8 @@ open OMA.S_mo_23252
 theorem OMA.solution : type_of% @OMA.S_mo_23252.main := by
   have sqrtNonneg := Real.sqrt_nonneg (2 : ℝ)
   have sqrtSq := Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
-  have sqrtLower : (7 : ℝ) / 5 < Real.sqrt 2 := by
-    by_contra! h
-    have hprod := mul_nonneg (sub_nonneg.mpr h)
-      (show 0 ≤ (7 : ℝ) / 5 + Real.sqrt 2 by positivity)
-    nlinarith
-  have sqrtUpper : Real.sqrt 2 < (3 : ℝ) / 2 := by
-    by_contra! h
-    have hprod := mul_nonneg (sub_nonneg.mpr h)
-      (show 0 ≤ Real.sqrt 2 + (3 : ℝ) / 2 by positivity)
-    nlinarith
+  have sqrtLower : (7 : ℝ) / 5 < Real.sqrt 2 := by nlinarith
+  have sqrtUpper : Real.sqrt 2 < (3 : ℝ) / 2 := by nlinarith
   let α := Real.sqrt 2 - 1
   let β : ℝ := 1 / 8
   let b₁ := Real.sqrt 2 / 5
@@ -45,12 +37,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_23252.main := by
     have h : ⌊α - β⌋ = 0 := by
       apply Int.floor_eq_iff.mpr
       dsimp [β]
-      constructor <;> norm_num <;> linarith
+      grind
     simp [casselsFirst, h]
   have second : casselsSecond α β = (2, 1) := by
     have floorα : ⌊α⌋ = 0 := by
       apply Int.floor_eq_iff.mpr
-      constructor <;> norm_num <;> linarith
+      grind
     have αPos : 0 < α := by linarith
     have floorUpdate : ⌊(1 - (α - β)) / α⌋ = 1 := by
       apply Int.floor_eq_iff.mpr

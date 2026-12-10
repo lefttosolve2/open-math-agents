@@ -54,18 +54,14 @@ private abbrev q : ℕ := 101099011010000101103
 private theorem primeP : p.Prime := by
   apply certify _ 39013332643609 39364644455869422872
   · apply certify _ 61683889 29979333010816
-    · apply certify _ 10799 400175
-      · norm_num
-      · decide +kernel
+    · norm_num
     · decide +kernel
   · decide +kernel
 
 private theorem primeQ : q.Prime := by
   apply certify _ 8820248497 66375626594369231841
   · apply certify _ 183755177 3206674391
-    · apply certify _ 1087 35704555
-      · norm_num
-      · decide +kernel
+    · norm_num
     · decide +kernel
   · decide +kernel
 
@@ -80,7 +76,7 @@ private theorem digits (k n : ℕ) (h : n < 10^k) : Nat.digits 10 n = decimal k 
     by_cases hn : n = 0
     · simp [hn, decimal]
     · rw [Nat.digits_def' (by decide) (Nat.pos_of_ne_zero hn), decimal, if_neg hn, ih]
-      exact (Nat.div_lt_iff_lt_mul (by decide)).2 (by simpa [pow_succ] using h)
+      omega
 
 private theorem term : IsTerm p := by
   refine ⟨primeP, q, primeQ, ?_, by decide, ?_⟩

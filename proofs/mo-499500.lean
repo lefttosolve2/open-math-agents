@@ -26,14 +26,8 @@ theorem nums_spec {R : Type} [Ring R] (n : ℕ) (x : R) :
     change ((¬(nums n).Holds x) → x = (n : R)) ↔ _
     rw [ih]
     constructor
-    · intro h
-      by_cases he : ∃ k : ℕ, k<n ∧ x=k
-      · obtain ⟨k,hk,rfl⟩ := he; exact ⟨k,by omega,rfl⟩
-      · exact ⟨n,by omega,h he⟩
-    · rintro ⟨k,hk,h⟩ hnot
-      by_cases hkn : k=n
-      · simpa [hkn] using h
-      · exact (hnot ⟨k,by omega,h⟩).elim
+    · grind
+    · grind
 
 def primeDesc (p : ℕ) : Sentence := ⟨.forallX (nums p),trivial⟩
 
@@ -96,10 +90,8 @@ theorem generic_residue (A : Finset ℤ[X]) (p : ℕ) [Fact p.Prime]
   constructor
   · intro hv
     by_contra hn
-    exact hy (mem_biUnion.mpr ⟨f,hf,Multiset.mem_toFinset.mpr ((Polynomial.mem_roots hn).mpr hv)⟩)
-  · intro hz
-    change (g f).eval y = 0
-    simp [hz]
+    aesop
+  · aesop
 
 
 theorem eval_natural {R S : Type} [Ring R] [Ring S] (g : R →+* S) (f : ℤ[X]) (x : R) :
@@ -136,10 +128,8 @@ theorem nonconstant_type (z : model i) (hz : z.val.natDegree ≠ 0) (f : ℤ[X])
     evalZ f z = 0 ↔ f.map (Int.castRingHom K) = 0 := by
   let g := f.map (Int.castRingHom D)
   have hg : g = 0 ↔ f.map (Int.castRingHom K) = 0 := by
-    have hc : g = (f.map (Int.castRingHom K)).map i := by
-      rw [Polynomial.map_map]; unfold g
-      rw [show i.comp (Int.castRingHom K) = Int.castRingHom D from Subsingleton.elim _ _]
-    rw [hc]; exact Polynomial.map_eq_zero_iff i.injective
+    have hc : g = (f.map (Int.castRingHom K)).map i := by aesop
+    simp_all
   have hc : ((evalZ f z : model i) : D[X]) = g.comp z.val :=
     (eval_natural (model i).subtype f z).trans (eval_comp f z.val)
   constructor
@@ -153,10 +143,7 @@ theorem nonconstant_type (z : model i) (hz : z.val.natDegree ≠ 0) (f : ℤ[X])
       mul_ne_zero (Polynomial.leadingCoeff_ne_zero.mpr hn) (pow_ne_zero _
         (Polynomial.leadingCoeff_ne_zero.mpr (fun hz0 => hz (by simp [hz0]))))
     exact hlead hcoeff.symm
-  · intro h
-    apply Subtype.ext
-    change ((evalZ f z : model i) : D[X]) = 0
-    rw [hc,hg.mpr h,Polynomial.zero_comp]
+  · aesop
 
 theorem match_model (A : Finset ℤ[X]) (k : K)
     (hk : ∀ f ∈ A, evalZ f k = 0 ↔ f.map (Int.castRingHom K) = 0) (z : model i) :
@@ -166,7 +153,7 @@ theorem match_model (A : Finset ℤ[X]) (k : K)
     have he : incl i c = z := by
       apply Subtype.ext
       rw [incl_val,Polynomial.eq_C_of_natDegree_eq_zero hz]
-      exact congrArg Polynomial.C hc
+      tauto
     exact ⟨c,he ▸ same_scalar i A c⟩
   · exact ⟨k,fun f hf => (hk f hf).trans (nonconstant_type i z hz f).symm⟩
 

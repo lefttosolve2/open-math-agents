@@ -7,7 +7,7 @@ private theorem integrable_exp_neg_abs : Integrable (fun x : ℝ => Real.exp (-|
   have h1 : IntegrableOn (fun x : ℝ => Real.exp (-|x|)) (Set.Iic 0) := by
     refine (integrableOn_exp_Iic 0).congr_fun (fun x hx => ?_) measurableSet_Iic
     simp only [Set.mem_Iic] at hx
-    rw [abs_of_nonpos hx, neg_neg]
+    grind
   have h2 : IntegrableOn (fun x : ℝ => Real.exp (-|x|)) (Set.Ioi 0) := by
     refine (exp_neg_integrableOn_Ioi 0 one_pos).congr_fun (fun x hx => ?_) measurableSet_Ioi
     simp only [Set.mem_Ioi] at hx
@@ -32,10 +32,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_60443.main) := by
     simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, s]
     rw [neg_mul, ← Real.exp_add]
     ring_nf
-  have hmono : StrictMono (![p, q] : Fin 2 → ℝ) := by
-    refine Fin.strictMono_iff_lt_succ.2 (fun i => ?_)
-    fin_cases i
-    simp [hp, hq]; linarith
+  have hmono : StrictMono (![p, q] : Fin 2 → ℝ) := by simp_all
   have hrange : ∀ i, -1 < (![p, q] : Fin 2 → ℝ) i ∧ (![p, q] : Fin 2 → ℝ) i < 1 := by
     intro i; fin_cases i <;> simp [hp, hq] <;> constructor <;> linarith
   have key := hmain 2 ![-Real.exp (-ε), 1] ![p, q] hmono hrange
@@ -44,14 +41,8 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_60443.main) := by
   have hpq : q - p = ε := by rw [hp, hq]; ring
   have hs_nonneg_le : ∀ t, 0 ≤ s t ∧ s t ≤ Real.exp (-|t - q|) * (1 - Real.exp (-2 * ε)) := by
     intro t
-    have h1 : |t - p| ≤ |t - q| + ε := by
-      calc |t - p| = |(t - q) + (q - p)| := by ring_nf
-        _ ≤ |t - q| + |q - p| := abs_add_le _ _
-        _ = |t - q| + ε := by rw [hpq, abs_of_pos hεpos]
-    have h2 : |t - q| ≤ |t - p| + ε := by
-      calc |t - q| = |(t - p) - (q - p)| := by ring_nf
-        _ ≤ |t - p| + |q - p| := abs_sub _ _
-        _ = |t - p| + ε := by rw [hpq, abs_of_pos hεpos]
+    have h1 : |t - p| ≤ |t - q| + ε := by grind
+    have h2 : |t - q| ≤ |t - p| + ε := by grind
     constructor
     · simp only [s, sub_nonneg]
       exact Real.exp_le_exp.2 (by linarith)

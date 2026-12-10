@@ -9,7 +9,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_225408.main := by
       rw [← hg]
       rintro _ ⟨a, rfl⟩
       exact (g a).property
-    exact top_unique fun b _ => closure_minimal hRange hClosed (hDense b)
+    aesop
   · intro h
     let T := f.toAlgHom.range
     have hmem (a : A) : f a ∈ T.topologicalClosure :=
