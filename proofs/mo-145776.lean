@@ -22,15 +22,13 @@ private theorem canon {n k} {A : H n → H n} {B : H n →ₗ[ℝ] (Fin k → H 
      have he : ∀ i, agree (s ∩ t) (v i) (B f i) := by
        intro i
        filter_upwards [huv i,hf i] with x h1 h2 hx
-       exact (h1 hx.1).symm.trans (h2 hx.2)
+       simp_all
      filter_upwards [hy f t htm hf,hz f (s ∩ t) (hs.inter htm) he] with x h1 h2 hxt hxs
-     exact (h1 hxt).trans (h2 ⟨hxs,hxt⟩).symm
+     simp_all
    filter_upwards [hw,(ae_ball_iff hc).mpr hh] with x hx hall hxs hn
    by_cases hmem : x ∈ ⋃₀ D
-   · obtain ⟨t,ht,hxt⟩ := mem_sUnion.mp hmem
-     rw [hx,indicator_of_mem hmem]
-     exact hall t ht hxt hxs
-   · exact (hn (by simp [hx,indicator_of_notMem hmem])).elim
+   · aesop
+   · simp_all
 
 theorem OMA.solution : type_of% @OMA.S_mo_145776.main := by
  classical
@@ -51,9 +49,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_145776.main := by
        exact (hx hm).symm
      filter_upwards [hmin u v (C v) (hc v) s hs he,hmin v u (C u) (hc u) s hs he'] with x h1 h2 hx
      by_cases hu : C u x = 0
-     · by_cases hv : C v x = 0
-       · exact hu.trans hv.symm
-       · exact (h2 hx hv).symm
+     · simp_all
      · exact h1 hx hu
    · intro f
      apply Lp.ext

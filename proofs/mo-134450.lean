@@ -24,11 +24,7 @@ private def cubeInterval : cube 1 ≃ₜ Interval where
   right_inv _ := rfl
   continuous_toFun := ((PiLp.continuous_apply 2 (β := fun _ : Fin 1 => ℝ) 0).comp
     continuous_subtype_val).subtype_mk _
-  continuous_invFun := by
-    have h : Continuous (fun t : Interval => WithLp.toLp 2 (fun _ : Fin 1 => t.val)) :=
-      (PiLp.continuous_toLp 2 (fun _ : Fin 1 => ℝ)).comp
-        (continuous_pi fun _ => continuous_subtype_val)
-    exact h.subtype_mk _
+  continuous_invFun := by fun_prop
 
 private def weight (t : ℝ) : ℝ := t * (1 - t)
 
@@ -71,7 +67,7 @@ private theorem arc_in_cube : arc ⊆ cube 2 := by
     calc
       weight t.val ≤ t.val * 1 := mul_le_mul_of_nonneg_left (by linarith [t.property.1])
         t.property.1.le
-      _ ≤ 1 := by simpa using t.property.2.le
+      _ ≤ 1 := by grind
   have hwt₀ : 0 ≤ weight t.val * t.val := mul_nonneg hw.le t.property.1.le
   have hwt₁ : weight t.val * t.val ≤ 1 := by
     calc
@@ -101,8 +97,8 @@ private def arcHomeo : Interval ≃ₜ arc where
     apply Continuous.subtype_mk
     unfold recover
     apply Continuous.div
-    · exact ((PiLp.continuous_apply 2 (β := fun _ : Fin 2 => ℝ) 1).comp continuous_subtype_val).sub continuous_const
-    · exact ((PiLp.continuous_apply 2 (β := fun _ : Fin 2 => ℝ) 0).comp continuous_subtype_val).sub continuous_const
+    · fun_prop
+    · fun_prop
     · intro x
       rcases x.property with ⟨t, ht⟩
       rw [← ht]
@@ -117,7 +113,7 @@ private theorem bounded_arc : BoundedSlices (cubeInterval.trans arcHomeo) := by
     have h := hK.comp_eVariationOn_le (g := id) (fun _ hx => hx)
     change eVariationOn curve (Icc (0 : ℝ) 1) ≤ (K : ENNReal) *
       eVariationOn id (Icc (0 : ℝ) 1) at h
-    simpa [eVariationOn_id_Icc] using h
+    simp_all
   refine ⟨(K : ℝ) + 1, by positivity, ?_⟩
   intro i x
   have hi : i = 0 := Subsingleton.elim _ _
@@ -134,7 +130,7 @@ private theorem bounded_arc : BoundedSlices (cubeInterval.trans arcHomeo) := by
       (fun t _ => ⟨t.property.1.le, t.property.2.le⟩)
   refine hrestr.trans_lt (hvar.trans_lt ?_)
   rw [← ENNReal.ofReal_coe_nnreal]
-  exact (ENNReal.ofReal_lt_ofReal_iff (by positivity)).2 (by linarith)
+  simp
 
 private theorem dist_one (x y : ball 1) :
     dist x y = dist (x.val 0) (y.val 0) := by

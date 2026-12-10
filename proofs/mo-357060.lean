@@ -14,19 +14,13 @@ lemma flat_kill_eps {k : Type} [Field k] {T : Type} [CommRing T] [Nontrivial T]
       exact h)
   have ha : ∀ j, ψ (a 0 j) = 0 := by
     intro j
-    have h0 : DualNumber.eps * a 0 j = 0 := by
-      have := hfa j
-      rwa [Fin.sum_univ_one] at this
+    have h0 : DualNumber.eps * a 0 j = 0 := by simp_all
     have hfst : TrivSqZeroExt.fst (a 0 j) = 0 := by
       have := congrArg TrivSqZeroExt.snd h0
       rw [DualNumber.snd_mul, DualNumber.fst_eps, DualNumber.snd_eps, zero_mul, zero_add] at this
       simpa using this
-    have hdecomp : a 0 j = DualNumber.eps * TrivSqZeroExt.inl (TrivSqZeroExt.snd (a 0 j)) := by
-      apply TrivSqZeroExt.ext
-      · rw [hfst, TrivSqZeroExt.fst_mul, DualNumber.fst_eps, zero_mul]
-      · rw [DualNumber.snd_mul, DualNumber.fst_eps, DualNumber.snd_eps]
-        simp
-    rw [hdecomp, map_mul, h, zero_mul]
+    have hdecomp : a 0 j = DualNumber.eps * TrivSqZeroExt.inl (TrivSqZeroExt.snd (a 0 j)) := by aesop
+    grind
   have h1 : (1 : T) = ∑ j, a 0 j • y j := hx 0
   have : (1 : T) = 0 := by
     rw [h1]

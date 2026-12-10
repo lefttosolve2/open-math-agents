@@ -18,7 +18,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_410723.main := by
     ext x
     show ((ι x).val ∩ U).Nonempty ↔ x ∈ U
     rw [hι]
-    exact Set.singleton_inter_nonempty
+    simp
   have hmeas : Measurable ι := by
     refine measurable_generateFrom ?_
     rintro t ⟨U, hU, rfl⟩
@@ -26,4 +26,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_410723.main := by
     exact hU.measurableSet
   refine ⟨Measure.map ι μ, Measure.isProbabilityMeasure_map hmeas.aemeasurable, fun U hU => ?_⟩
   have hH : MeasurableSet (hit F U) := MeasurableSpace.measurableSet_generateFrom ⟨U, hU, rfl⟩
-  rw [Measure.map_apply hmeas hH, hpre U]
+  simp_all

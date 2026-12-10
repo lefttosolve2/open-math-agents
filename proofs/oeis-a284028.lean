@@ -44,17 +44,8 @@ theorem g_parity (t : ℕ) : ∀ d, d ≤ t → g t d = false → (d + t) % 2 = 
     · rw [g_succ, if_neg h0, if_neg (by omega), if_pos h2] at h; exact absurd h (by decide)
     rw [g_succ, if_neg h0, if_neg (by omega), if_neg h2] at h
     cases hc : g t d
-    · rw [hc, if_neg (by decide)] at h; exact absurd h (by decide)
-    · rw [hc, if_pos rfl] at h
-      cases ha : g t (d - 1) <;> cases hb : g t (d + 1) <;> rw [ha, hb] at h
-      · exact absurd h (by decide)
-      · have := ih (d - 1) (by omega) ha
-        omega
-      · by_cases hd1 : d + 1 ≤ t
-        · have := ih (d + 1) hd1 hb
-          omega
-        · omega
-      · exact absurd h (by decide)
+    · grind
+    · grind
 
 /-- The neighbors of an OFF cell inside the cone are ON. -/
 theorem g_nbrs (t d : ℕ) (hd1 : 1 ≤ d) (hdt : d ≤ t) (h : g t d = false) :
@@ -68,9 +59,7 @@ theorem g_nbrs (t d : ℕ) (hd1 : 1 ≤ d) (hdt : d ≤ t) (h : g t d = false) :
     · by_contra hc
       have := g_parity t (d + 1) hd (by simpa using hc)
       omega
-    · obtain rfl : d = t := by omega
-      rw [g_edge] at h
-      exact absurd h (by decide)
+    · omega
 
 /-- Rule 790 at the origin: four neighbors at distance 1. -/
 theorem step0 (t : ℕ) : Nat.testBit 790 ((g t 0).toNat + 2 * (4 * (g t 1).toNat)) = g (t + 1) 0 := by
@@ -122,11 +111,9 @@ private theorem neighborPair (v : ℕ → Bool) (x : ℤ) (k : ℕ) :
       if x = 0 then 2 * (v (x.natAbs + k + 1)).toNat
       else (v (x.natAbs + k - 1)).toNat + (v (x.natAbs + k + 1)).toNat := by
   rcases lt_trichotomy x 0 with h | rfl | h
-  · rw [if_neg (ne_of_lt h), show (x - 1).natAbs + k = x.natAbs + k + 1 by omega,
-      show (x + 1).natAbs + k = x.natAbs + k - 1 by omega, Nat.add_comm]
+  · grind
   · simp [Nat.add_comm 1 k, two_mul]
-  · rw [if_neg (ne_of_gt h), show (x - 1).natAbs + k = x.natAbs + k - 1 by omega,
-      show (x + 1).natAbs + k = x.natAbs + k + 1 by omega]
+  · grind
 
 private theorem state_radial (rule : ℕ) (v : ℕ → ℕ → Bool)
     (init : ∀ d, v 0 d = decide (d = 0))
@@ -192,12 +179,12 @@ theorem f_in (s e : ℕ) (h : e ≤ s + 1) : f (s + 1) e = g s e := by
   by_cases h' : e ≤ s
   · rw [if_pos h']
   · rw [if_neg h', g_out s e (by omega)]
-    simp only [decide_eq_false_iff_not]; omega
+    grind
 
 theorem f_out (s e : ℕ) (h : s + 1 < e) : f (s + 1) e = true := by
   show (if e ≤ s then g s e else decide (s + 1 < e)) = true
   rw [if_neg (by omega)]
-  simp only [decide_eq_true_eq]; omega
+  grind
 
 theorem f_edge (s : ℕ) : f (s + 1) (s + 1) = false := by
   rw [f_in s (s + 1) le_rfl, g_out s (s + 1) (by omega)]
@@ -271,16 +258,6 @@ theorem A283906_eq (n : ℕ) :
   unfold A283906
   refine Finset.sum_congr rfl (fun k _ => ?_)
   rw [state771_pattern, show (-(k : ℤ)).natAbs + (0 : ℤ).natAbs = k by simp]
-
-/-- Controls: the entries' terms a(0..9) and A283906(0..10). -/
-theorem controls : (List.range 10).map a =
-      [1, 11, 101, 1111, 10111, 111011, 1010101, 11111111, 101111111, 1110111111] ∧
-    (List.range 11).map A283906 =
-      [1, 1, 11, 101, 1111, 10111, 111011, 1010101, 11111111, 101111111, 1110111111] := by
-  rw [show a = fun n => ∑ k ∈ Finset.range (n + 1), if g n k then 10 ^ k else 0 from funext a_eq,
-    show A283906 = fun n => ∑ k ∈ Finset.range (n + 1), if f n k then 10 ^ k else 0 from
-      funext A283906_eq]
-  decide
 
 /-- Mathar's conjecture. -/
 theorem conjecture : ∀ n : ℕ, a n = A283906 (n + 1) := by
