@@ -21,64 +21,12 @@ The original Shuhao Song and Yury Kudryashov copyright notices are retained.
 This proves the EC3 absorption input, not the full large-even-cycle theorem.
 -/
 
-
-
-section dK
-/-
-Copyright (c) 2024 Shuhao Song. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Shuhao Song, Yury Kudryashov
--/
-namespace Erdos556.Function
-open Filter _root_.Function
-variable {α:Type*} [PartialOrder α] [hα:WellFoundedGT α] {f:α → α}
-end Erdos556.Function
-end dK
-section d0
-/-
-Copyright (c) 2024 Shuhao Song. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Shuhao Song
--/
-/-
-# Bondy--Chvátal theorem
-This is the proved Mathlib development by Shuhao Song from commit
-`c83689ab8f` of the `meow-sister/BondyChvatal_PR` branch, vendored here
-because the theorem is not part of the Mathlib v4.33.0 module set.
--/
-namespace SimpleGraph
-open Walk Function Erdos556.Function
-open scoped List
-variable {V:Type*} [Fintype V] [DecidableEq V] (G:SimpleGraph V)
-variable {G}
-namespace Walk
-variable {a:V} {p:G.Walk a a}
-namespace IsHamiltonianCycle
-omit [Fintype V]
-variable (b:V)
-variable {b}
-end IsHamiltonianCycle
-end Walk
-end SimpleGraph
-end d0
-
-
-namespace FourBlockPaths
-
-end FourBlockPaths
-
-
 /-
 Cycle construction for a cyclic sequence of singleton and two-vertex path segments.
 New proof for the EC3 matching-absorption step of Erdos556, developed by @fqlx.
 -/
 
 open SimpleGraph Finset
-
-namespace MatchingSplice
-
-end MatchingSplice
-
 
 /-
 # Dense bipartite cycle with a bounded exceptional set
