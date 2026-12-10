@@ -1,12 +1,11 @@
 import OMAReductions.R_LonelyRunnerConjecture_lonely_runner_conjecture_R2_H3_R1_H1_R1_H4_R2
-
+set_option maxRecDepth 100000 in
+section
 
 -- Step LonelyRunnerConjecture.lonely_runner_conjecture.R2.H3.R1.H1.R1.H4.R2.H1: hypothesis H1 of reduction LonelyRunnerConjecture.lonely_runner_conjecture.R2.H3.R1.H1.R1.H4.R2
--- Credit: @Pampasgras
 -- Method: sort the four free speeds, then an exact search tree checked by the kernel. At each node the
 -- good times of the fixed speeds (the block m..m+13 plus the free speeds fixed so far) form a bit mask on
 -- the grid n/4864, n <= 2432. The longest run of good grid points gives an interval of good times; if all
--- remaining free speeds exceed a bound from the counting argument of @danwahl (generalized here to any
 -- interval and any number of free speeds), a common good time exists there. Otherwise the hypothesis on the
 -- reciprocal sum, or the counting bound, bounds the next speed and the tree branches on it. A leaf needs one
 -- good grid point. In total 415145 nodes; every enumerated speed is at most 108. The tree is checked in
@@ -14,8 +13,6 @@ import OMAReductions.R_LonelyRunnerConjecture_lonely_runner_conjecture_R2_H3_R1_
 -- synchronously, so the memory of each kernel check is freed before the next one.
 
 namespace LRW8
-
-
 
 def NN : Nat := 4864
 def KK : Nat := 2433
@@ -86,9 +83,6 @@ def rm (v : Nat) : Nat → Nat
   | j + 1 => rm v j ||| (2 ^ (hiF v j + 1) - 2 ^ loF v j)
 
 def runMask (v : Nat) : Nat := rm v v % 2 ^ KK
-
-
-
 
 open Finset
 
@@ -185,7 +179,7 @@ lemma runP_zero (X : ℕ) : runP X 0 X := by
   have : i = 0 := by omega
   subst this; simpa using hs
 
-lemma runP_comb {X a b A B k : ℕ} (hA : runP X a A) (hB : runP X b B) (hk : k ≤ a + 1) :
+lemma runP_comb {X a b A B k : ℕ} (hA : runP X a A) (hB : runP X b B) (hk : k ≤ a + 1 := by omega) :
     runP X (k + b) (Nat.land A (Nat.shiftRight B k)) := by
   intro s hs i hi
   have hs' : (A &&& (B >>> k)).testBit s = true := hs
@@ -218,7 +212,7 @@ lemma climb_sound (X : ℕ) : ∀ f q l (acc : List (ℕ × ℕ)), runP X l q �
     rw [climb_succ] at hp
     cases hb : Nat.beq (Nat.land q (Nat.shiftRight q l)) 0
     · rw [hb, cond_false] at hp
-      refine ih _ _ _ (runP_comb hq hq (by omega)) ?_ p hp
+      refine ih _ _ _ (runP_comb hq hq) ?_ p hp
       intro p' hp'
       rw [List.mem_cons] at hp'
       rcases hp' with rfl | hp'
@@ -245,7 +239,7 @@ lemma desc_sound (X : ℕ) : ∀ (L : List (ℕ × ℕ)) cur len, (∀ p ∈ L, 
     rw [desc_cons]
     cases hb : Nat.beq (Nat.land cur (Nat.shiftRight p.1 len)) 0
     · rw [cond_false]
-      exact ih _ _ (fun p hp => hL p (by simp [hp])) (runP_comb h (hL p (by simp)) (by omega))
+      exact ih _ _ (fun p hp => hL p (by simp [hp])) (runP_comb h (hL p (by simp)))
     · rw [cond_true]
       exact ih cur len (fun p hp => hL p (by simp [hp])) h
 
@@ -254,7 +248,7 @@ lemma runLen_sound (X : ℕ) : runP X (runLen X).2 (runLen X).1 := by
   cases hb : Nat.beq (Nat.land X (Nat.shiftRight X 1)) 0
   · rw [cond_false]
     have hq0 : runP X (1 + 0) (Nat.land X (Nat.shiftRight X 1)) :=
-      runP_comb (runP_zero X) (runP_zero X) (by omega)
+      runP_comb (runP_zero X) (runP_zero X)
     have hcl := climb_sound X 12 (Nat.land X (Nat.shiftRight X 1)) 1 [] (by simpa using hq0) (by simp)
     revert hcl
     generalize climb X 12 (Nat.land X (Nat.shiftRight X 1)) 1 [] = L
@@ -270,12 +264,8 @@ lemma runP_exists {X l c : ℕ} (h : runP X l c) (hc : c ≠ 0) : ∃ s, ∀ i �
   obtain ⟨s, hs⟩ := Nat.exists_testBit_of_ne_zero hc
   exact ⟨s, h s hs⟩
 
-
-
-
 open Finset
 
--- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/LonelyRunnerConjecture.lonely_runner_conjecture.R2.H3.R1.H1.R1.H4.R2.lean (credit: @danwahl)
 lemma unitAddCircle_dist_ge_of_mod19 (n Q : ℕ) (hQ : 0 < Q)
     (hlo : Q ≤ 19 * (n % Q)) (hhi : 19 * (n % Q) ≤ 18 * Q) :
     (1 : ℝ) / 19 ≤ dist (((n : ℝ) / (Q : ℝ) : ℝ) : UnitAddCircle) 0 := by
@@ -305,7 +295,6 @@ lemma unitAddCircle_dist_ge_of_mod19 (n Q : ℕ) (hQ : 0 < Q)
     have hge : (1 : ℝ) / 19 ≤ -((n : ℝ) / (Q : ℝ) - (k : ℝ)) := by linarith
     exact le_trans hge (neg_le_abs _)
 
--- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/LonelyRunnerConjecture.lonely_runner_conjecture.R2.H3.R1.H1.R1.H4.R2.lean (credit: @danwahl)
 lemma card_bad_block (s Q : ℕ) (hQ : 0 < Q) (h19 : 19 ∣ Q) :
     ((Finset.Ico s (s + Q)).filter (fun n => 19 * (n % Q) < Q ∨ 18 * Q < 19 * (n % Q))).card ≤
       2 * (Q / 19) := by
@@ -352,7 +341,6 @@ lemma card_bad_block (s Q : ℕ) (hQ : 0 < Q) (h19 : 19 ∣ Q) :
   simp only [Finset.card_range, Nat.card_Ico] at hu
   omega
 
--- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/LonelyRunnerConjecture.lonely_runner_conjecture.R2.H3.R1.H1.R1.H4.R2.lean (credit: @danwahl)
 lemma card_bad_in_Ico (L_start L_len Q : ℕ) (hQ : 0 < Q) (h19 : 19 ∣ Q) :
     ((Finset.Ico L_start (L_start + L_len)).filter
       (fun n => 19 * (n % Q) < Q ∨ 18 * Q < 19 * (n % Q))).card ≤
@@ -537,9 +525,6 @@ lemma recip_sum_le (ws : List ℕ) (c : ℕ) (hc : 0 < c) (h : ∀ w ∈ ws, c �
     have h2 := ih (fun x hx => h x (by simp [hx]))
     rw [add_div]
     linarith
-
-
-
 
 open Finset
 
@@ -800,8 +785,8 @@ lemma chkR_append (m r X lo n1 n2 fn fd : ℕ) (h1 : chkR m r X lo n1 fn fd = tr
   · have := h2 (i - n1) (by omega)
     rwa [show lo + n1 + (i - n1) = lo + i by omega] at this
 
-lemma chk_root (m r X lo fn fd B : ℕ) (hb : bndp m (r + 1) fn fd (runLen X) = some B) (hB : B < 109)
-    (h : chkR m r X lo (B + 1 - lo) fn fd = true) : chk m (r + 1) X lo fn fd = true := by
+lemma chk_root (m r X lo fn fd B : ℕ) (hb : bndp m (r + 1) fn fd (runLen X) = some B)
+    (h : chkR m r X lo (B + 1 - lo) fn fd = true) (hB : B < 109 := by norm_num) : chk m (r + 1) X lo fn fd = true := by
   rw [chk_succ_some hb, Bool.and_eq_true]
   exact ⟨by simpa using hB, h⟩
 
@@ -868,2168 +853,1257 @@ lemma runMask_sound (v n : ℕ) (h : (runMask v).testBit n = true) : goodB v n =
   · subst hv; simp [rm] at h
   · exact rm_sound v hv v n h.2
 
-
-
-set_option maxRecDepth 100000 in
 def msk_eq : ∀ v < 109, msk v = runMask v := by decide +kernel
 
 lemma msk_good (v n : ℕ) (hv : v < 109) (h : (msk v).testBit n = true) : goodB v n = true := by
   rw [msk_eq v hv] at h
   exact runMask_sound v n h
 
-
-set_option maxRecDepth 100000 in
 def root_1 : bndp 1 4 0 1 (runLen (blkM 1)) = some 48 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_1_1 : chkR 1 3 (blkM 1) 1 5 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_1_6 : chkR 1 3 (blkM 1) 6 9 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_1_15 : chkR 1 3 (blkM 1) 15 4 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_1_19 : chkR 1 3 (blkM 1) 19 30 0 1 = true := by decide +kernel
 
-
 theorem chk_1 : chk 1 4 (blkM 1) 1 0 1 = true :=
-  chk_root 1 3 (blkM 1) 1 0 1 48 root_1 (by norm_num)
+  chk_root 1 3 (blkM 1) 1 0 1 48 root_1
     (chkR_append 1 3 (blkM 1) 1 18 30 0 1 (chkR_append 1 3 (blkM 1) 1 14 4 0 1 (chkR_append 1 3 (blkM 1) 1 5 9 0 1 pc_1_1 pc_1_6) pc_1_15) pc_1_19)
 
-
-set_option maxRecDepth 100000 in
 def root_2 : bndp 2 4 0 1 (runLen (blkM 2)) = some 19 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_2_1 : chkR 2 3 (blkM 2) 1 19 0 1 = true := by decide +kernel
 
-
 theorem chk_2 : chk 2 4 (blkM 2) 1 0 1 = true :=
-  chk_root 2 3 (blkM 2) 1 0 1 19 root_2 (by norm_num)
+  chk_root 2 3 (blkM 2) 1 0 1 19 root_2
     pc_2_1
 
-
-set_option maxRecDepth 100000 in
 def root_3 : bndp 3 4 0 1 (runLen (blkM 3)) = some 17 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_3_1 : chkR 3 3 (blkM 3) 1 17 0 1 = true := by decide +kernel
 
-
 theorem chk_3 : chk 3 4 (blkM 3) 1 0 1 = true :=
-  chk_root 3 3 (blkM 3) 1 0 1 17 root_3 (by norm_num)
+  chk_root 3 3 (blkM 3) 1 0 1 17 root_3
     pc_3_1
 
-
-set_option maxRecDepth 100000 in
 def root_4 : bndp 4 4 0 1 (runLen (blkM 4)) = some 17 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_4_1 : chkR 4 3 (blkM 4) 1 17 0 1 = true := by decide +kernel
 
-
 theorem chk_4 : chk 4 4 (blkM 4) 1 0 1 = true :=
-  chk_root 4 3 (blkM 4) 1 0 1 17 root_4 (by norm_num)
+  chk_root 4 3 (blkM 4) 1 0 1 17 root_4
     pc_4_1
 
-
-set_option maxRecDepth 100000 in
 def root_5 : bndp 5 4 0 1 (runLen (blkM 5)) = some 17 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_5_1 : chkR 5 3 (blkM 5) 1 17 0 1 = true := by decide +kernel
 
-
 theorem chk_5 : chk 5 4 (blkM 5) 1 0 1 = true :=
-  chk_root 5 3 (blkM 5) 1 0 1 17 root_5 (by norm_num)
+  chk_root 5 3 (blkM 5) 1 0 1 17 root_5
     pc_5_1
 
-
-set_option maxRecDepth 100000 in
 def root_6 : bndp 6 4 0 1 (runLen (blkM 6)) = some 17 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_6_1 : chkR 6 3 (blkM 6) 1 17 0 1 = true := by decide +kernel
 
-
 theorem chk_6 : chk 6 4 (blkM 6) 1 0 1 = true :=
-  chk_root 6 3 (blkM 6) 1 0 1 17 root_6 (by norm_num)
+  chk_root 6 3 (blkM 6) 1 0 1 17 root_6
     pc_6_1
 
-
-set_option maxRecDepth 100000 in
 def root_7 : bndp 7 4 0 1 (runLen (blkM 7)) = some 18 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_7_1 : chkR 7 3 (blkM 7) 1 18 0 1 = true := by decide +kernel
 
-
 theorem chk_7 : chk 7 4 (blkM 7) 1 0 1 = true :=
-  chk_root 7 3 (blkM 7) 1 0 1 18 root_7 (by norm_num)
+  chk_root 7 3 (blkM 7) 1 0 1 18 root_7
     pc_7_1
 
-
-set_option maxRecDepth 100000 in
 def root_8 : bndp 8 4 0 1 (runLen (blkM 8)) = some 18 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_8_1 : chkR 8 3 (blkM 8) 1 18 0 1 = true := by decide +kernel
 
-
 theorem chk_8 : chk 8 4 (blkM 8) 1 0 1 = true :=
-  chk_root 8 3 (blkM 8) 1 0 1 18 root_8 (by norm_num)
+  chk_root 8 3 (blkM 8) 1 0 1 18 root_8
     pc_8_1
 
-
-set_option maxRecDepth 100000 in
 def root_9 : bndp 9 4 0 1 (runLen (blkM 9)) = some 19 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_9_1 : chkR 9 3 (blkM 9) 1 19 0 1 = true := by decide +kernel
 
-
 theorem chk_9 : chk 9 4 (blkM 9) 1 0 1 = true :=
-  chk_root 9 3 (blkM 9) 1 0 1 19 root_9 (by norm_num)
+  chk_root 9 3 (blkM 9) 1 0 1 19 root_9
     pc_9_1
 
-
-set_option maxRecDepth 100000 in
 def root_10 : bndp 10 4 0 1 (runLen (blkM 10)) = some 20 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_10_1 : chkR 10 3 (blkM 10) 1 20 0 1 = true := by decide +kernel
 
-
 theorem chk_10 : chk 10 4 (blkM 10) 1 0 1 = true :=
-  chk_root 10 3 (blkM 10) 1 0 1 20 root_10 (by norm_num)
+  chk_root 10 3 (blkM 10) 1 0 1 20 root_10
     pc_10_1
 
-
-set_option maxRecDepth 100000 in
 def root_11 : bndp 11 4 0 1 (runLen (blkM 11)) = some 20 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_11_1 : chkR 11 3 (blkM 11) 1 20 0 1 = true := by decide +kernel
 
-
 theorem chk_11 : chk 11 4 (blkM 11) 1 0 1 = true :=
-  chk_root 11 3 (blkM 11) 1 0 1 20 root_11 (by norm_num)
+  chk_root 11 3 (blkM 11) 1 0 1 20 root_11
     pc_11_1
 
-
-set_option maxRecDepth 100000 in
 def root_12 : bndp 12 4 0 1 (runLen (blkM 12)) = some 21 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_12_1 : chkR 12 3 (blkM 12) 1 21 0 1 = true := by decide +kernel
 
-
 theorem chk_12 : chk 12 4 (blkM 12) 1 0 1 = true :=
-  chk_root 12 3 (blkM 12) 1 0 1 21 root_12 (by norm_num)
+  chk_root 12 3 (blkM 12) 1 0 1 21 root_12
     pc_12_1
 
-
-set_option maxRecDepth 100000 in
 def root_13 : bndp 13 4 0 1 (runLen (blkM 13)) = some 22 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_13_1 : chkR 13 3 (blkM 13) 1 22 0 1 = true := by decide +kernel
 
-
 theorem chk_13 : chk 13 4 (blkM 13) 1 0 1 = true :=
-  chk_root 13 3 (blkM 13) 1 0 1 22 root_13 (by norm_num)
+  chk_root 13 3 (blkM 13) 1 0 1 22 root_13
     pc_13_1
 
-
-set_option maxRecDepth 100000 in
 def root_14 : bndp 14 4 0 1 (runLen (blkM 14)) = some 23 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_14_1 : chkR 14 3 (blkM 14) 1 10 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_14_11 : chkR 14 3 (blkM 14) 11 13 0 1 = true := by decide +kernel
 
-
 theorem chk_14 : chk 14 4 (blkM 14) 1 0 1 = true :=
-  chk_root 14 3 (blkM 14) 1 0 1 23 root_14 (by norm_num)
+  chk_root 14 3 (blkM 14) 1 0 1 23 root_14
     (chkR_append 14 3 (blkM 14) 1 10 13 0 1 pc_14_1 pc_14_11)
 
-
-set_option maxRecDepth 100000 in
 def root_15 : bndp 15 4 0 1 (runLen (blkM 15)) = some 23 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_15_1 : chkR 15 3 (blkM 15) 1 1 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_15_2 : chkR 15 3 (blkM 15) 2 22 0 1 = true := by decide +kernel
 
-
 theorem chk_15 : chk 15 4 (blkM 15) 1 0 1 = true :=
-  chk_root 15 3 (blkM 15) 1 0 1 23 root_15 (by norm_num)
+  chk_root 15 3 (blkM 15) 1 0 1 23 root_15
     (chkR_append 15 3 (blkM 15) 1 1 22 0 1 pc_15_1 pc_15_2)
 
-
-set_option maxRecDepth 100000 in
 def root_16 : bndp 16 4 0 1 (runLen (blkM 16)) = some 24 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_16_1 : chkR 16 3 (blkM 16) 1 1 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_16_2 : chkR 16 3 (blkM 16) 2 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_16_5 : chkR 16 3 (blkM 16) 5 20 0 1 = true := by decide +kernel
 
-
 theorem chk_16 : chk 16 4 (blkM 16) 1 0 1 = true :=
-  chk_root 16 3 (blkM 16) 1 0 1 24 root_16 (by norm_num)
+  chk_root 16 3 (blkM 16) 1 0 1 24 root_16
     (chkR_append 16 3 (blkM 16) 1 4 20 0 1 (chkR_append 16 3 (blkM 16) 1 1 3 0 1 pc_16_1 pc_16_2) pc_16_5)
 
-
-set_option maxRecDepth 100000 in
 def root_17 : bndp 17 4 0 1 (runLen (blkM 17)) = some 25 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_17_1 : chkR 17 3 (blkM 17) 1 1 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_17_2 : chkR 17 3 (blkM 17) 2 1 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_17_3 : chkR 17 3 (blkM 17) 3 23 0 1 = true := by decide +kernel
 
-
 theorem chk_17 : chk 17 4 (blkM 17) 1 0 1 = true :=
-  chk_root 17 3 (blkM 17) 1 0 1 25 root_17 (by norm_num)
+  chk_root 17 3 (blkM 17) 1 0 1 25 root_17
     (chkR_append 17 3 (blkM 17) 1 2 23 0 1 (chkR_append 17 3 (blkM 17) 1 1 1 0 1 pc_17_1 pc_17_2) pc_17_3)
 
-
-set_option maxRecDepth 100000 in
 def root_18 : bndp 18 4 0 1 (runLen (blkM 18)) = some 26 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_18_1 : chkR 18 3 (blkM 18) 1 1 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_18_2 : bndp 18 3 1 2 (runLen (blkM 18 &&& msk 2)) = some 70 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_18_2_2 : chkR 18 2 (blkM 18 &&& msk 2) 2 10 1 2 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_18_2_12 : chkR 18 2 (blkM 18 &&& msk 2) 12 59 1 2 = true := by decide +kernel
 
-
 theorem ca_18_2 : chk 18 3 (blkM 18 &&& msk 2) 2 1 2 = true :=
-  chk_root 18 2 (blkM 18 &&& msk 2) 2 1 2 70 sr_18_2 (by norm_num)
+  chk_root 18 2 (blkM 18 &&& msk 2) 2 1 2 70 sr_18_2
     (chkR_append 18 2 (blkM 18 &&& msk 2) 2 10 59 1 2 pb_18_2_2 pb_18_2_12)
 
-
-set_option maxRecDepth 100000 in
 def pc_18_3 : chkR 18 3 (blkM 18) 3 24 0 1 = true := by decide +kernel
 
-
 theorem chk_18 : chk 18 4 (blkM 18) 1 0 1 = true :=
-  chk_root 18 3 (blkM 18) 1 0 1 26 root_18 (by norm_num)
+  chk_root 18 3 (blkM 18) 1 0 1 26 root_18
     (chkR_append 18 3 (blkM 18) 1 2 24 0 1 (chkR_append 18 3 (blkM 18) 1 1 1 0 1 pc_18_1 (chkR_one 18 3 (blkM 18) 2 0 1 ca_18_2)) pc_18_3)
 
-
-set_option maxRecDepth 100000 in
 def root_19 : bndp 19 4 0 1 (runLen (blkM 19)) = some 27 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_19_1 : chkR 19 3 (blkM 19) 1 1 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_19_2 : bndp 19 3 1 2 (runLen (blkM 19 &&& msk 2)) = some 72 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_19_2_2 : chkR 19 2 (blkM 19 &&& msk 2) 2 16 1 2 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_19_2_18 : chkR 19 2 (blkM 19 &&& msk 2) 18 55 1 2 = true := by decide +kernel
 
-
 theorem ca_19_2 : chk 19 3 (blkM 19 &&& msk 2) 2 1 2 = true :=
-  chk_root 19 2 (blkM 19 &&& msk 2) 2 1 2 72 sr_19_2 (by norm_num)
+  chk_root 19 2 (blkM 19 &&& msk 2) 2 1 2 72 sr_19_2
     (chkR_append 19 2 (blkM 19 &&& msk 2) 2 16 55 1 2 pb_19_2_2 pb_19_2_18)
 
-
-set_option maxRecDepth 100000 in
 def pc_19_3 : chkR 19 3 (blkM 19) 3 25 0 1 = true := by decide +kernel
 
-
 theorem chk_19 : chk 19 4 (blkM 19) 1 0 1 = true :=
-  chk_root 19 3 (blkM 19) 1 0 1 27 root_19 (by norm_num)
+  chk_root 19 3 (blkM 19) 1 0 1 27 root_19
     (chkR_append 19 3 (blkM 19) 1 2 25 0 1 (chkR_append 19 3 (blkM 19) 1 1 1 0 1 pc_19_1 (chkR_one 19 3 (blkM 19) 2 0 1 ca_19_2)) pc_19_3)
 
-
-set_option maxRecDepth 100000 in
 def root_20 : bndp 20 4 0 1 (runLen (blkM 20)) = some 27 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_20_1 : chkR 20 3 (blkM 20) 1 1 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_20_2 : bndp 20 3 1 2 (runLen (blkM 20 &&& msk 2)) = some 72 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_20_2_2 : chkR 20 2 (blkM 20 &&& msk 2) 2 34 1 2 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_20_2_36 : chkR 20 2 (blkM 20 &&& msk 2) 36 37 1 2 = true := by decide +kernel
 
-
 theorem ca_20_2 : chk 20 3 (blkM 20 &&& msk 2) 2 1 2 = true :=
-  chk_root 20 2 (blkM 20 &&& msk 2) 2 1 2 72 sr_20_2 (by norm_num)
+  chk_root 20 2 (blkM 20 &&& msk 2) 2 1 2 72 sr_20_2
     (chkR_append 20 2 (blkM 20 &&& msk 2) 2 34 37 1 2 pb_20_2_2 pb_20_2_36)
 
-
-set_option maxRecDepth 100000 in
 def pc_20_3 : chkR 20 3 (blkM 20) 3 25 0 1 = true := by decide +kernel
 
-
 theorem chk_20 : chk 20 4 (blkM 20) 1 0 1 = true :=
-  chk_root 20 3 (blkM 20) 1 0 1 27 root_20 (by norm_num)
+  chk_root 20 3 (blkM 20) 1 0 1 27 root_20
     (chkR_append 20 3 (blkM 20) 1 2 25 0 1 (chkR_append 20 3 (blkM 20) 1 1 1 0 1 pc_20_1 (chkR_one 20 3 (blkM 20) 2 0 1 ca_20_2)) pc_20_3)
 
-
-set_option maxRecDepth 100000 in
 def root_21 : bndp 21 4 0 1 (runLen (blkM 21)) = some 28 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_21_1 : chkR 21 3 (blkM 21) 1 1 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_21_2 : chkR 21 3 (blkM 21) 2 1 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_21_3 : chkR 21 3 (blkM 21) 3 26 0 1 = true := by decide +kernel
 
-
 theorem chk_21 : chk 21 4 (blkM 21) 1 0 1 = true :=
-  chk_root 21 3 (blkM 21) 1 0 1 28 root_21 (by norm_num)
+  chk_root 21 3 (blkM 21) 1 0 1 28 root_21
     (chkR_append 21 3 (blkM 21) 1 2 26 0 1 (chkR_append 21 3 (blkM 21) 1 1 1 0 1 pc_21_1 pc_21_2) pc_21_3)
 
-
-set_option maxRecDepth 100000 in
 def root_22 : bndp 22 4 0 1 (runLen (blkM 22)) = some 29 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_22_1 : chkR 22 3 (blkM 22) 1 1 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_22_2 : chkR 22 3 (blkM 22) 2 1 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_22_3 : chkR 22 3 (blkM 22) 3 27 0 1 = true := by decide +kernel
 
-
 theorem chk_22 : chk 22 4 (blkM 22) 1 0 1 = true :=
-  chk_root 22 3 (blkM 22) 1 0 1 29 root_22 (by norm_num)
+  chk_root 22 3 (blkM 22) 1 0 1 29 root_22
     (chkR_append 22 3 (blkM 22) 1 2 27 0 1 (chkR_append 22 3 (blkM 22) 1 1 1 0 1 pc_22_1 pc_22_2) pc_22_3)
 
-
-set_option maxRecDepth 100000 in
 def root_23 : bndp 23 4 0 1 (runLen (blkM 23)) = some 30 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_23_1 : chkR 23 3 (blkM 23) 1 1 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_23_2 : chkR 23 3 (blkM 23) 2 2 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_23_4 : chkR 23 3 (blkM 23) 4 27 0 1 = true := by decide +kernel
 
-
 theorem chk_23 : chk 23 4 (blkM 23) 1 0 1 = true :=
-  chk_root 23 3 (blkM 23) 1 0 1 30 root_23 (by norm_num)
+  chk_root 23 3 (blkM 23) 1 0 1 30 root_23
     (chkR_append 23 3 (blkM 23) 1 3 27 0 1 (chkR_append 23 3 (blkM 23) 1 1 2 0 1 pc_23_1 pc_23_2) pc_23_4)
 
-
-set_option maxRecDepth 100000 in
 def root_24 : bndp 24 4 0 1 (runLen (blkM 24)) = some 31 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_24_1 : chkR 24 3 (blkM 24) 1 1 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_24_2 : chkR 24 3 (blkM 24) 2 2 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_24_4 : chkR 24 3 (blkM 24) 4 28 0 1 = true := by decide +kernel
 
-
 theorem chk_24 : chk 24 4 (blkM 24) 1 0 1 = true :=
-  chk_root 24 3 (blkM 24) 1 0 1 31 root_24 (by norm_num)
+  chk_root 24 3 (blkM 24) 1 0 1 31 root_24
     (chkR_append 24 3 (blkM 24) 1 3 28 0 1 (chkR_append 24 3 (blkM 24) 1 1 2 0 1 pc_24_1 pc_24_2) pc_24_4)
 
-
-set_option maxRecDepth 100000 in
 def root_25 : bndp 25 4 0 1 (runLen (blkM 25)) = some 31 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_25_1 : bndp 25 3 1 1 (runLen (blkM 25 &&& msk 1)) = some 46 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_25_1_1 : chkR 25 2 (blkM 25 &&& msk 1) 1 15 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_25_1_16 : chkR 25 2 (blkM 25 &&& msk 1) 16 31 1 1 = true := by decide +kernel
 
-
 theorem ca_25_1 : chk 25 3 (blkM 25 &&& msk 1) 1 1 1 = true :=
-  chk_root 25 2 (blkM 25 &&& msk 1) 1 1 1 46 sr_25_1 (by norm_num)
+  chk_root 25 2 (blkM 25 &&& msk 1) 1 1 1 46 sr_25_1
     (chkR_append 25 2 (blkM 25 &&& msk 1) 1 15 31 1 1 pb_25_1_1 pb_25_1_16)
 
-
-set_option maxRecDepth 100000 in
 def pc_25_2 : chkR 25 3 (blkM 25) 2 2 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_25_4 : chkR 25 3 (blkM 25) 4 28 0 1 = true := by decide +kernel
 
-
 theorem chk_25 : chk 25 4 (blkM 25) 1 0 1 = true :=
-  chk_root 25 3 (blkM 25) 1 0 1 31 root_25 (by norm_num)
+  chk_root 25 3 (blkM 25) 1 0 1 31 root_25
     (chkR_append 25 3 (blkM 25) 1 3 28 0 1 (chkR_append 25 3 (blkM 25) 1 1 2 0 1 (chkR_one 25 3 (blkM 25) 1 0 1 ca_25_1) pc_25_2) pc_25_4)
 
-
-set_option maxRecDepth 100000 in
 def root_26 : bndp 26 4 0 1 (runLen (blkM 26)) = some 32 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_26_1 : bndp 26 3 1 1 (runLen (blkM 26 &&& msk 1)) = some 49 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_26_1_1 : chkR 26 2 (blkM 26 &&& msk 1) 1 24 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_26_1_25 : chkR 26 2 (blkM 26 &&& msk 1) 25 25 1 1 = true := by decide +kernel
 
-
 theorem ca_26_1 : chk 26 3 (blkM 26 &&& msk 1) 1 1 1 = true :=
-  chk_root 26 2 (blkM 26 &&& msk 1) 1 1 1 49 sr_26_1 (by norm_num)
+  chk_root 26 2 (blkM 26 &&& msk 1) 1 1 1 49 sr_26_1
     (chkR_append 26 2 (blkM 26 &&& msk 1) 1 24 25 1 1 pb_26_1_1 pb_26_1_25)
 
-
-set_option maxRecDepth 100000 in
 def pc_26_2 : chkR 26 3 (blkM 26) 2 2 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_26_4 : chkR 26 3 (blkM 26) 4 29 0 1 = true := by decide +kernel
 
-
 theorem chk_26 : chk 26 4 (blkM 26) 1 0 1 = true :=
-  chk_root 26 3 (blkM 26) 1 0 1 32 root_26 (by norm_num)
+  chk_root 26 3 (blkM 26) 1 0 1 32 root_26
     (chkR_append 26 3 (blkM 26) 1 3 29 0 1 (chkR_append 26 3 (blkM 26) 1 1 2 0 1 (chkR_one 26 3 (blkM 26) 1 0 1 ca_26_1) pc_26_2) pc_26_4)
 
-
-set_option maxRecDepth 100000 in
 def root_27 : bndp 27 4 0 1 (runLen (blkM 27)) = some 33 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_27_1 : bndp 27 3 1 1 (runLen (blkM 27 &&& msk 1)) = some 49 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_27_1_1 : chkR 27 2 (blkM 27 &&& msk 1) 1 8 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_27_1_9 : chkR 27 2 (blkM 27 &&& msk 1) 9 41 1 1 = true := by decide +kernel
 
-
 theorem ca_27_1 : chk 27 3 (blkM 27 &&& msk 1) 1 1 1 = true :=
-  chk_root 27 2 (blkM 27 &&& msk 1) 1 1 1 49 sr_27_1 (by norm_num)
+  chk_root 27 2 (blkM 27 &&& msk 1) 1 1 1 49 sr_27_1
     (chkR_append 27 2 (blkM 27 &&& msk 1) 1 8 41 1 1 pb_27_1_1 pb_27_1_9)
 
-
-set_option maxRecDepth 100000 in
 def pc_27_2 : chkR 27 3 (blkM 27) 2 2 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_27_4 : chkR 27 3 (blkM 27) 4 30 0 1 = true := by decide +kernel
 
-
 theorem chk_27 : chk 27 4 (blkM 27) 1 0 1 = true :=
-  chk_root 27 3 (blkM 27) 1 0 1 33 root_27 (by norm_num)
+  chk_root 27 3 (blkM 27) 1 0 1 33 root_27
     (chkR_append 27 3 (blkM 27) 1 3 30 0 1 (chkR_append 27 3 (blkM 27) 1 1 2 0 1 (chkR_one 27 3 (blkM 27) 1 0 1 ca_27_1) pc_27_2) pc_27_4)
 
-
-set_option maxRecDepth 100000 in
 def root_28 : bndp 28 4 0 1 (runLen (blkM 28)) = some 34 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_28_1 : bndp 28 3 1 1 (runLen (blkM 28 &&& msk 1)) = some 52 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_28_1_1 : chkR 28 2 (blkM 28 &&& msk 1) 1 11 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_28_1_12 : chkR 28 2 (blkM 28 &&& msk 1) 12 41 1 1 = true := by decide +kernel
 
-
 theorem ca_28_1 : chk 28 3 (blkM 28 &&& msk 1) 1 1 1 = true :=
-  chk_root 28 2 (blkM 28 &&& msk 1) 1 1 1 52 sr_28_1 (by norm_num)
+  chk_root 28 2 (blkM 28 &&& msk 1) 1 1 1 52 sr_28_1
     (chkR_append 28 2 (blkM 28 &&& msk 1) 1 11 41 1 1 pb_28_1_1 pb_28_1_12)
 
-
-set_option maxRecDepth 100000 in
 def pc_28_2 : chkR 28 3 (blkM 28) 2 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_28_5 : chkR 28 3 (blkM 28) 5 30 0 1 = true := by decide +kernel
 
-
 theorem chk_28 : chk 28 4 (blkM 28) 1 0 1 = true :=
-  chk_root 28 3 (blkM 28) 1 0 1 34 root_28 (by norm_num)
+  chk_root 28 3 (blkM 28) 1 0 1 34 root_28
     (chkR_append 28 3 (blkM 28) 1 4 30 0 1 (chkR_append 28 3 (blkM 28) 1 1 3 0 1 (chkR_one 28 3 (blkM 28) 1 0 1 ca_28_1) pc_28_2) pc_28_5)
 
-
-set_option maxRecDepth 100000 in
 def root_29 : bndp 29 4 0 1 (runLen (blkM 29)) = some 35 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_29_1 : bndp 29 3 1 1 (runLen (blkM 29 &&& msk 1)) = some 51 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_29_1_1 : chkR 29 2 (blkM 29 &&& msk 1) 1 7 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_29_1_8 : chkR 29 2 (blkM 29 &&& msk 1) 8 44 1 1 = true := by decide +kernel
 
-
 theorem ca_29_1 : chk 29 3 (blkM 29 &&& msk 1) 1 1 1 = true :=
-  chk_root 29 2 (blkM 29 &&& msk 1) 1 1 1 51 sr_29_1 (by norm_num)
+  chk_root 29 2 (blkM 29 &&& msk 1) 1 1 1 51 sr_29_1
     (chkR_append 29 2 (blkM 29 &&& msk 1) 1 7 44 1 1 pb_29_1_1 pb_29_1_8)
 
-
-set_option maxRecDepth 100000 in
 def pc_29_2 : chkR 29 3 (blkM 29) 2 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_29_5 : chkR 29 3 (blkM 29) 5 31 0 1 = true := by decide +kernel
 
-
 theorem chk_29 : chk 29 4 (blkM 29) 1 0 1 = true :=
-  chk_root 29 3 (blkM 29) 1 0 1 35 root_29 (by norm_num)
+  chk_root 29 3 (blkM 29) 1 0 1 35 root_29
     (chkR_append 29 3 (blkM 29) 1 4 31 0 1 (chkR_append 29 3 (blkM 29) 1 1 3 0 1 (chkR_one 29 3 (blkM 29) 1 0 1 ca_29_1) pc_29_2) pc_29_5)
 
-
-set_option maxRecDepth 100000 in
 def root_30 : bndp 30 4 0 1 (runLen (blkM 30)) = some 35 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_30_1 : bndp 30 3 1 1 (runLen (blkM 30 &&& msk 1)) = some 54 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_30_1_1 : chkR 30 2 (blkM 30 &&& msk 1) 1 9 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_30_1_10 : chkR 30 2 (blkM 30 &&& msk 1) 10 45 1 1 = true := by decide +kernel
 
-
 theorem ca_30_1 : chk 30 3 (blkM 30 &&& msk 1) 1 1 1 = true :=
-  chk_root 30 2 (blkM 30 &&& msk 1) 1 1 1 54 sr_30_1 (by norm_num)
+  chk_root 30 2 (blkM 30 &&& msk 1) 1 1 1 54 sr_30_1
     (chkR_append 30 2 (blkM 30 &&& msk 1) 1 9 45 1 1 pb_30_1_1 pb_30_1_10)
 
-
-set_option maxRecDepth 100000 in
 def pc_30_2 : chkR 30 3 (blkM 30) 2 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_30_5 : chkR 30 3 (blkM 30) 5 31 0 1 = true := by decide +kernel
 
-
 theorem chk_30 : chk 30 4 (blkM 30) 1 0 1 = true :=
-  chk_root 30 3 (blkM 30) 1 0 1 35 root_30 (by norm_num)
+  chk_root 30 3 (blkM 30) 1 0 1 35 root_30
     (chkR_append 30 3 (blkM 30) 1 4 31 0 1 (chkR_append 30 3 (blkM 30) 1 1 3 0 1 (chkR_one 30 3 (blkM 30) 1 0 1 ca_30_1) pc_30_2) pc_30_5)
 
-
-set_option maxRecDepth 100000 in
 def root_31 : bndp 31 4 0 1 (runLen (blkM 31)) = some 36 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_31_1 : bndp 31 3 1 1 (runLen (blkM 31 &&& msk 1)) = some 53 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_31_1_1 : chkR 31 2 (blkM 31 &&& msk 1) 1 7 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_31_1_8 : chkR 31 2 (blkM 31 &&& msk 1) 8 46 1 1 = true := by decide +kernel
 
-
 theorem ca_31_1 : chk 31 3 (blkM 31 &&& msk 1) 1 1 1 = true :=
-  chk_root 31 2 (blkM 31 &&& msk 1) 1 1 1 53 sr_31_1 (by norm_num)
+  chk_root 31 2 (blkM 31 &&& msk 1) 1 1 1 53 sr_31_1
     (chkR_append 31 2 (blkM 31 &&& msk 1) 1 7 46 1 1 pb_31_1_1 pb_31_1_8)
 
-
-set_option maxRecDepth 100000 in
 def pc_31_2 : chkR 31 3 (blkM 31) 2 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_31_5 : chkR 31 3 (blkM 31) 5 32 0 1 = true := by decide +kernel
 
-
 theorem chk_31 : chk 31 4 (blkM 31) 1 0 1 = true :=
-  chk_root 31 3 (blkM 31) 1 0 1 36 root_31 (by norm_num)
+  chk_root 31 3 (blkM 31) 1 0 1 36 root_31
     (chkR_append 31 3 (blkM 31) 1 4 32 0 1 (chkR_append 31 3 (blkM 31) 1 1 3 0 1 (chkR_one 31 3 (blkM 31) 1 0 1 ca_31_1) pc_31_2) pc_31_5)
 
-
-set_option maxRecDepth 100000 in
 def root_32 : bndp 32 4 0 1 (runLen (blkM 32)) = some 37 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_32_1 : bndp 32 3 1 1 (runLen (blkM 32 &&& msk 1)) = some 56 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_32_1_1 : chkR 32 2 (blkM 32 &&& msk 1) 1 9 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_32_1_10 : chkR 32 2 (blkM 32 &&& msk 1) 10 47 1 1 = true := by decide +kernel
 
-
 theorem ca_32_1 : chk 32 3 (blkM 32 &&& msk 1) 1 1 1 = true :=
-  chk_root 32 2 (blkM 32 &&& msk 1) 1 1 1 56 sr_32_1 (by norm_num)
+  chk_root 32 2 (blkM 32 &&& msk 1) 1 1 1 56 sr_32_1
     (chkR_append 32 2 (blkM 32 &&& msk 1) 1 9 47 1 1 pb_32_1_1 pb_32_1_10)
 
-
-set_option maxRecDepth 100000 in
 def pc_32_2 : chkR 32 3 (blkM 32) 2 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_32_5 : chkR 32 3 (blkM 32) 5 33 0 1 = true := by decide +kernel
 
-
 theorem chk_32 : chk 32 4 (blkM 32) 1 0 1 = true :=
-  chk_root 32 3 (blkM 32) 1 0 1 37 root_32 (by norm_num)
+  chk_root 32 3 (blkM 32) 1 0 1 37 root_32
     (chkR_append 32 3 (blkM 32) 1 4 33 0 1 (chkR_append 32 3 (blkM 32) 1 1 3 0 1 (chkR_one 32 3 (blkM 32) 1 0 1 ca_32_1) pc_32_2) pc_32_5)
 
-
-set_option maxRecDepth 100000 in
 def root_33 : bndp 33 4 0 1 (runLen (blkM 33)) = some 38 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_33_1 : bndp 33 3 1 1 (runLen (blkM 33 &&& msk 1)) = some 56 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_33_1_1 : chkR 33 2 (blkM 33 &&& msk 1) 1 7 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_33_1_8 : chkR 33 2 (blkM 33 &&& msk 1) 8 49 1 1 = true := by decide +kernel
 
-
 theorem ca_33_1 : chk 33 3 (blkM 33 &&& msk 1) 1 1 1 = true :=
-  chk_root 33 2 (blkM 33 &&& msk 1) 1 1 1 56 sr_33_1 (by norm_num)
+  chk_root 33 2 (blkM 33 &&& msk 1) 1 1 1 56 sr_33_1
     (chkR_append 33 2 (blkM 33 &&& msk 1) 1 7 49 1 1 pb_33_1_1 pb_33_1_8)
 
-
-set_option maxRecDepth 100000 in
 def pc_33_2 : chkR 33 3 (blkM 33) 2 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_33_5 : chkR 33 3 (blkM 33) 5 34 0 1 = true := by decide +kernel
 
-
 theorem chk_33 : chk 33 4 (blkM 33) 1 0 1 = true :=
-  chk_root 33 3 (blkM 33) 1 0 1 38 root_33 (by norm_num)
+  chk_root 33 3 (blkM 33) 1 0 1 38 root_33
     (chkR_append 33 3 (blkM 33) 1 4 34 0 1 (chkR_append 33 3 (blkM 33) 1 1 3 0 1 (chkR_one 33 3 (blkM 33) 1 0 1 ca_33_1) pc_33_2) pc_33_5)
 
-
-set_option maxRecDepth 100000 in
 def root_34 : bndp 34 4 0 1 (runLen (blkM 34)) = some 39 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_34_1 : bndp 34 3 1 1 (runLen (blkM 34 &&& msk 1)) = some 59 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_34_1_1 : chkR 34 2 (blkM 34 &&& msk 1) 1 8 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_34_1_9 : chkR 34 2 (blkM 34 &&& msk 1) 9 51 1 1 = true := by decide +kernel
 
-
 theorem ca_34_1 : chk 34 3 (blkM 34 &&& msk 1) 1 1 1 = true :=
-  chk_root 34 2 (blkM 34 &&& msk 1) 1 1 1 59 sr_34_1 (by norm_num)
+  chk_root 34 2 (blkM 34 &&& msk 1) 1 1 1 59 sr_34_1
     (chkR_append 34 2 (blkM 34 &&& msk 1) 1 8 51 1 1 pb_34_1_1 pb_34_1_9)
 
-
-set_option maxRecDepth 100000 in
 def pc_34_2 : chkR 34 3 (blkM 34) 2 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_34_5 : chkR 34 3 (blkM 34) 5 35 0 1 = true := by decide +kernel
 
-
 theorem chk_34 : chk 34 4 (blkM 34) 1 0 1 = true :=
-  chk_root 34 3 (blkM 34) 1 0 1 39 root_34 (by norm_num)
+  chk_root 34 3 (blkM 34) 1 0 1 39 root_34
     (chkR_append 34 3 (blkM 34) 1 4 35 0 1 (chkR_append 34 3 (blkM 34) 1 1 3 0 1 (chkR_one 34 3 (blkM 34) 1 0 1 ca_34_1) pc_34_2) pc_34_5)
 
-
-set_option maxRecDepth 100000 in
 def root_35 : bndp 35 4 0 1 (runLen (blkM 35)) = some 39 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_35_1 : bndp 35 3 1 1 (runLen (blkM 35 &&& msk 1)) = some 59 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_35_1_1 : chkR 35 2 (blkM 35 &&& msk 1) 1 6 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_35_1_7 : chkR 35 2 (blkM 35 &&& msk 1) 7 53 1 1 = true := by decide +kernel
 
-
 theorem ca_35_1 : chk 35 3 (blkM 35 &&& msk 1) 1 1 1 = true :=
-  chk_root 35 2 (blkM 35 &&& msk 1) 1 1 1 59 sr_35_1 (by norm_num)
+  chk_root 35 2 (blkM 35 &&& msk 1) 1 1 1 59 sr_35_1
     (chkR_append 35 2 (blkM 35 &&& msk 1) 1 6 53 1 1 pb_35_1_1 pb_35_1_7)
 
-
-set_option maxRecDepth 100000 in
 def pc_35_2 : chkR 35 3 (blkM 35) 2 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_35_5 : chkR 35 3 (blkM 35) 5 35 0 1 = true := by decide +kernel
 
-
 theorem chk_35 : chk 35 4 (blkM 35) 1 0 1 = true :=
-  chk_root 35 3 (blkM 35) 1 0 1 39 root_35 (by norm_num)
+  chk_root 35 3 (blkM 35) 1 0 1 39 root_35
     (chkR_append 35 3 (blkM 35) 1 4 35 0 1 (chkR_append 35 3 (blkM 35) 1 1 3 0 1 (chkR_one 35 3 (blkM 35) 1 0 1 ca_35_1) pc_35_2) pc_35_5)
 
-
-set_option maxRecDepth 100000 in
 def root_36 : bndp 36 4 0 1 (runLen (blkM 36)) = some 40 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_36_1 : bndp 36 3 1 1 (runLen (blkM 36 &&& msk 1)) = some 62 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_36_1_1 : chkR 36 2 (blkM 36 &&& msk 1) 1 8 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_36_1_9 : chkR 36 2 (blkM 36 &&& msk 1) 9 54 1 1 = true := by decide +kernel
 
-
 theorem ca_36_1 : chk 36 3 (blkM 36 &&& msk 1) 1 1 1 = true :=
-  chk_root 36 2 (blkM 36 &&& msk 1) 1 1 1 62 sr_36_1 (by norm_num)
+  chk_root 36 2 (blkM 36 &&& msk 1) 1 1 1 62 sr_36_1
     (chkR_append 36 2 (blkM 36 &&& msk 1) 1 8 54 1 1 pb_36_1_1 pb_36_1_9)
 
-
-set_option maxRecDepth 100000 in
 def pc_36_2 : chkR 36 3 (blkM 36) 2 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_36_5 : chkR 36 3 (blkM 36) 5 36 0 1 = true := by decide +kernel
 
-
 theorem chk_36 : chk 36 4 (blkM 36) 1 0 1 = true :=
-  chk_root 36 3 (blkM 36) 1 0 1 40 root_36 (by norm_num)
+  chk_root 36 3 (blkM 36) 1 0 1 40 root_36
     (chkR_append 36 3 (blkM 36) 1 4 36 0 1 (chkR_append 36 3 (blkM 36) 1 1 3 0 1 (chkR_one 36 3 (blkM 36) 1 0 1 ca_36_1) pc_36_2) pc_36_5)
 
-
-set_option maxRecDepth 100000 in
 def root_37 : bndp 37 4 0 1 (runLen (blkM 37)) = some 41 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_37_1 : bndp 37 3 1 1 (runLen (blkM 37 &&& msk 1)) = some 60 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_37_1_1 : chkR 37 2 (blkM 37 &&& msk 1) 1 6 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_37_1_7 : chkR 37 2 (blkM 37 &&& msk 1) 7 54 1 1 = true := by decide +kernel
 
-
 theorem ca_37_1 : chk 37 3 (blkM 37 &&& msk 1) 1 1 1 = true :=
-  chk_root 37 2 (blkM 37 &&& msk 1) 1 1 1 60 sr_37_1 (by norm_num)
+  chk_root 37 2 (blkM 37 &&& msk 1) 1 1 1 60 sr_37_1
     (chkR_append 37 2 (blkM 37 &&& msk 1) 1 6 54 1 1 pb_37_1_1 pb_37_1_7)
 
-
-set_option maxRecDepth 100000 in
 def pc_37_2 : chkR 37 3 (blkM 37) 2 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_37_5 : chkR 37 3 (blkM 37) 5 37 0 1 = true := by decide +kernel
 
-
 theorem chk_37 : chk 37 4 (blkM 37) 1 0 1 = true :=
-  chk_root 37 3 (blkM 37) 1 0 1 41 root_37 (by norm_num)
+  chk_root 37 3 (blkM 37) 1 0 1 41 root_37
     (chkR_append 37 3 (blkM 37) 1 4 37 0 1 (chkR_append 37 3 (blkM 37) 1 1 3 0 1 (chkR_one 37 3 (blkM 37) 1 0 1 ca_37_1) pc_37_2) pc_37_5)
 
-
-set_option maxRecDepth 100000 in
 def root_38 : bndp 38 4 0 1 (runLen (blkM 38)) = some 42 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_38_1 : bndp 38 3 1 1 (runLen (blkM 38 &&& msk 1)) = some 64 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_38_1_1 : chkR 38 2 (blkM 38 &&& msk 1) 1 8 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_38_1_9 : chkR 38 2 (blkM 38 &&& msk 1) 9 56 1 1 = true := by decide +kernel
 
-
 theorem ca_38_1 : chk 38 3 (blkM 38 &&& msk 1) 1 1 1 = true :=
-  chk_root 38 2 (blkM 38 &&& msk 1) 1 1 1 64 sr_38_1 (by norm_num)
+  chk_root 38 2 (blkM 38 &&& msk 1) 1 1 1 64 sr_38_1
     (chkR_append 38 2 (blkM 38 &&& msk 1) 1 8 56 1 1 pb_38_1_1 pb_38_1_9)
 
-
-set_option maxRecDepth 100000 in
 def pc_38_2 : chkR 38 3 (blkM 38) 2 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_38_5 : chkR 38 3 (blkM 38) 5 38 0 1 = true := by decide +kernel
 
-
 theorem chk_38 : chk 38 4 (blkM 38) 1 0 1 = true :=
-  chk_root 38 3 (blkM 38) 1 0 1 42 root_38 (by norm_num)
+  chk_root 38 3 (blkM 38) 1 0 1 42 root_38
     (chkR_append 38 3 (blkM 38) 1 4 38 0 1 (chkR_append 38 3 (blkM 38) 1 1 3 0 1 (chkR_one 38 3 (blkM 38) 1 0 1 ca_38_1) pc_38_2) pc_38_5)
 
-
-set_option maxRecDepth 100000 in
 def root_39 : bndp 39 4 0 1 (runLen (blkM 39)) = some 43 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_39_1 : bndp 39 3 1 1 (runLen (blkM 39 &&& msk 1)) = some 64 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_39_1_1 : chkR 39 2 (blkM 39 &&& msk 1) 1 6 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_39_1_7 : chkR 39 2 (blkM 39 &&& msk 1) 7 58 1 1 = true := by decide +kernel
 
-
 theorem ca_39_1 : chk 39 3 (blkM 39 &&& msk 1) 1 1 1 = true :=
-  chk_root 39 2 (blkM 39 &&& msk 1) 1 1 1 64 sr_39_1 (by norm_num)
+  chk_root 39 2 (blkM 39 &&& msk 1) 1 1 1 64 sr_39_1
     (chkR_append 39 2 (blkM 39 &&& msk 1) 1 6 58 1 1 pb_39_1_1 pb_39_1_7)
 
-
-set_option maxRecDepth 100000 in
 def pc_39_2 : chkR 39 3 (blkM 39) 2 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_39_5 : chkR 39 3 (blkM 39) 5 39 0 1 = true := by decide +kernel
 
-
 theorem chk_39 : chk 39 4 (blkM 39) 1 0 1 = true :=
-  chk_root 39 3 (blkM 39) 1 0 1 43 root_39 (by norm_num)
+  chk_root 39 3 (blkM 39) 1 0 1 43 root_39
     (chkR_append 39 3 (blkM 39) 1 4 39 0 1 (chkR_append 39 3 (blkM 39) 1 1 3 0 1 (chkR_one 39 3 (blkM 39) 1 0 1 ca_39_1) pc_39_2) pc_39_5)
 
-
-set_option maxRecDepth 100000 in
 def root_40 : bndp 40 4 0 1 (runLen (blkM 40)) = some 43 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_40_1 : bndp 40 3 1 1 (runLen (blkM 40 &&& msk 1)) = some 66 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_40_1_1 : chkR 40 2 (blkM 40 &&& msk 1) 1 6 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_40_1_7 : chkR 40 2 (blkM 40 &&& msk 1) 7 60 1 1 = true := by decide +kernel
 
-
 theorem ca_40_1 : chk 40 3 (blkM 40 &&& msk 1) 1 1 1 = true :=
-  chk_root 40 2 (blkM 40 &&& msk 1) 1 1 1 66 sr_40_1 (by norm_num)
+  chk_root 40 2 (blkM 40 &&& msk 1) 1 1 1 66 sr_40_1
     (chkR_append 40 2 (blkM 40 &&& msk 1) 1 6 60 1 1 pb_40_1_1 pb_40_1_7)
 
-
-set_option maxRecDepth 100000 in
 def pc_40_2 : chkR 40 3 (blkM 40) 2 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_40_5 : chkR 40 3 (blkM 40) 5 39 0 1 = true := by decide +kernel
 
-
 theorem chk_40 : chk 40 4 (blkM 40) 1 0 1 = true :=
-  chk_root 40 3 (blkM 40) 1 0 1 43 root_40 (by norm_num)
+  chk_root 40 3 (blkM 40) 1 0 1 43 root_40
     (chkR_append 40 3 (blkM 40) 1 4 39 0 1 (chkR_append 40 3 (blkM 40) 1 1 3 0 1 (chkR_one 40 3 (blkM 40) 1 0 1 ca_40_1) pc_40_2) pc_40_5)
 
-
-set_option maxRecDepth 100000 in
 def root_41 : bndp 41 4 0 1 (runLen (blkM 41)) = some 44 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_41_1 : bndp 41 3 1 1 (runLen (blkM 41 &&& msk 1)) = some 66 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_41_1_1 : chkR 41 2 (blkM 41 &&& msk 1) 1 5 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_41_1_6 : chkR 41 2 (blkM 41 &&& msk 1) 6 10 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_41_1_16 : chkR 41 2 (blkM 41 &&& msk 1) 16 51 1 1 = true := by decide +kernel
 
-
 theorem ca_41_1 : chk 41 3 (blkM 41 &&& msk 1) 1 1 1 = true :=
-  chk_root 41 2 (blkM 41 &&& msk 1) 1 1 1 66 sr_41_1 (by norm_num)
+  chk_root 41 2 (blkM 41 &&& msk 1) 1 1 1 66 sr_41_1
     (chkR_append 41 2 (blkM 41 &&& msk 1) 1 15 51 1 1 (chkR_append 41 2 (blkM 41 &&& msk 1) 1 5 10 1 1 pb_41_1_1 pb_41_1_6) pb_41_1_16)
 
-
-set_option maxRecDepth 100000 in
 def pc_41_2 : chkR 41 3 (blkM 41) 2 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_41_5 : chkR 41 3 (blkM 41) 5 40 0 1 = true := by decide +kernel
 
-
 theorem chk_41 : chk 41 4 (blkM 41) 1 0 1 = true :=
-  chk_root 41 3 (blkM 41) 1 0 1 44 root_41 (by norm_num)
+  chk_root 41 3 (blkM 41) 1 0 1 44 root_41
     (chkR_append 41 3 (blkM 41) 1 4 40 0 1 (chkR_append 41 3 (blkM 41) 1 1 3 0 1 (chkR_one 41 3 (blkM 41) 1 0 1 ca_41_1) pc_41_2) pc_41_5)
 
-
-set_option maxRecDepth 100000 in
 def root_42 : bndp 42 4 0 1 (runLen (blkM 42)) = some 45 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_42_1 : bndp 42 3 1 1 (runLen (blkM 42 &&& msk 1)) = some 70 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_42_1_1 : chkR 42 2 (blkM 42 &&& msk 1) 1 5 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_42_1_6 : chkR 42 2 (blkM 42 &&& msk 1) 6 20 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_42_1_26 : chkR 42 2 (blkM 42 &&& msk 1) 26 45 1 1 = true := by decide +kernel
 
-
 theorem ca_42_1 : chk 42 3 (blkM 42 &&& msk 1) 1 1 1 = true :=
-  chk_root 42 2 (blkM 42 &&& msk 1) 1 1 1 70 sr_42_1 (by norm_num)
+  chk_root 42 2 (blkM 42 &&& msk 1) 1 1 1 70 sr_42_1
     (chkR_append 42 2 (blkM 42 &&& msk 1) 1 25 45 1 1 (chkR_append 42 2 (blkM 42 &&& msk 1) 1 5 20 1 1 pb_42_1_1 pb_42_1_6) pb_42_1_26)
 
-
-set_option maxRecDepth 100000 in
 def pc_42_2 : chkR 42 3 (blkM 42) 2 2 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_42_4 : chkR 42 3 (blkM 42) 4 6 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_42_10 : chkR 42 3 (blkM 42) 10 36 0 1 = true := by decide +kernel
 
-
 theorem chk_42 : chk 42 4 (blkM 42) 1 0 1 = true :=
-  chk_root 42 3 (blkM 42) 1 0 1 45 root_42 (by norm_num)
+  chk_root 42 3 (blkM 42) 1 0 1 45 root_42
     (chkR_append 42 3 (blkM 42) 1 9 36 0 1 (chkR_append 42 3 (blkM 42) 1 3 6 0 1 (chkR_append 42 3 (blkM 42) 1 1 2 0 1 (chkR_one 42 3 (blkM 42) 1 0 1 ca_42_1) pc_42_2) pc_42_4) pc_42_10)
 
-
-set_option maxRecDepth 100000 in
 def root_43 : bndp 43 4 0 1 (runLen (blkM 43)) = some 46 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_43_1 : bndp 43 3 1 1 (runLen (blkM 43 &&& msk 1)) = some 68 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_43_1_1 : chkR 43 2 (blkM 43 &&& msk 1) 1 5 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_43_1_6 : chkR 43 2 (blkM 43 &&& msk 1) 6 8 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_43_1_14 : chkR 43 2 (blkM 43 &&& msk 1) 14 55 1 1 = true := by decide +kernel
 
-
 theorem ca_43_1 : chk 43 3 (blkM 43 &&& msk 1) 1 1 1 = true :=
-  chk_root 43 2 (blkM 43 &&& msk 1) 1 1 1 68 sr_43_1 (by norm_num)
+  chk_root 43 2 (blkM 43 &&& msk 1) 1 1 1 68 sr_43_1
     (chkR_append 43 2 (blkM 43 &&& msk 1) 1 13 55 1 1 (chkR_append 43 2 (blkM 43 &&& msk 1) 1 5 8 1 1 pb_43_1_1 pb_43_1_6) pb_43_1_14)
 
-
-set_option maxRecDepth 100000 in
 def pc_43_2 : chkR 43 3 (blkM 43) 2 2 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_43_4 : chkR 43 3 (blkM 43) 4 5 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_43_9 : chkR 43 3 (blkM 43) 9 38 0 1 = true := by decide +kernel
 
-
 theorem chk_43 : chk 43 4 (blkM 43) 1 0 1 = true :=
-  chk_root 43 3 (blkM 43) 1 0 1 46 root_43 (by norm_num)
+  chk_root 43 3 (blkM 43) 1 0 1 46 root_43
     (chkR_append 43 3 (blkM 43) 1 8 38 0 1 (chkR_append 43 3 (blkM 43) 1 3 5 0 1 (chkR_append 43 3 (blkM 43) 1 1 2 0 1 (chkR_one 43 3 (blkM 43) 1 0 1 ca_43_1) pc_43_2) pc_43_4) pc_43_9)
 
-
-set_option maxRecDepth 100000 in
 def root_44 : bndp 44 4 0 1 (runLen (blkM 44)) = some 47 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_44_1 : bndp 44 3 1 1 (runLen (blkM 44 &&& msk 1)) = some 70 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_44_1_1 : chkR 44 2 (blkM 44 &&& msk 1) 1 5 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_44_1_6 : chkR 44 2 (blkM 44 &&& msk 1) 6 16 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_44_1_22 : chkR 44 2 (blkM 44 &&& msk 1) 22 49 1 1 = true := by decide +kernel
 
-
 theorem ca_44_1 : chk 44 3 (blkM 44 &&& msk 1) 1 1 1 = true :=
-  chk_root 44 2 (blkM 44 &&& msk 1) 1 1 1 70 sr_44_1 (by norm_num)
+  chk_root 44 2 (blkM 44 &&& msk 1) 1 1 1 70 sr_44_1
     (chkR_append 44 2 (blkM 44 &&& msk 1) 1 21 49 1 1 (chkR_append 44 2 (blkM 44 &&& msk 1) 1 5 16 1 1 pb_44_1_1 pb_44_1_6) pb_44_1_22)
 
-
-set_option maxRecDepth 100000 in
 def pc_44_2 : chkR 44 3 (blkM 44) 2 2 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_44_4 : chkR 44 3 (blkM 44) 4 5 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_44_9 : chkR 44 3 (blkM 44) 9 39 0 1 = true := by decide +kernel
 
-
 theorem chk_44 : chk 44 4 (blkM 44) 1 0 1 = true :=
-  chk_root 44 3 (blkM 44) 1 0 1 47 root_44 (by norm_num)
+  chk_root 44 3 (blkM 44) 1 0 1 47 root_44
     (chkR_append 44 3 (blkM 44) 1 8 39 0 1 (chkR_append 44 3 (blkM 44) 1 3 5 0 1 (chkR_append 44 3 (blkM 44) 1 1 2 0 1 (chkR_one 44 3 (blkM 44) 1 0 1 ca_44_1) pc_44_2) pc_44_4) pc_44_9)
 
-
-set_option maxRecDepth 100000 in
 def root_45 : bndp 45 4 0 1 (runLen (blkM 45)) = some 47 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_45_1 : bndp 45 3 1 1 (runLen (blkM 45 &&& msk 1)) = some 70 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_45_1_1 : chkR 45 2 (blkM 45 &&& msk 1) 1 4 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_45_1_5 : chkR 45 2 (blkM 45 &&& msk 1) 5 7 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_45_1_12 : chkR 45 2 (blkM 45 &&& msk 1) 12 59 1 1 = true := by decide +kernel
 
-
 theorem ca_45_1 : chk 45 3 (blkM 45 &&& msk 1) 1 1 1 = true :=
-  chk_root 45 2 (blkM 45 &&& msk 1) 1 1 1 70 sr_45_1 (by norm_num)
+  chk_root 45 2 (blkM 45 &&& msk 1) 1 1 1 70 sr_45_1
     (chkR_append 45 2 (blkM 45 &&& msk 1) 1 11 59 1 1 (chkR_append 45 2 (blkM 45 &&& msk 1) 1 4 7 1 1 pb_45_1_1 pb_45_1_5) pb_45_1_12)
 
-
-set_option maxRecDepth 100000 in
 def pc_45_2 : chkR 45 3 (blkM 45) 2 1 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_45_3 : chkR 45 3 (blkM 45) 3 4 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_45_7 : chkR 45 3 (blkM 45) 7 41 0 1 = true := by decide +kernel
 
-
 theorem chk_45 : chk 45 4 (blkM 45) 1 0 1 = true :=
-  chk_root 45 3 (blkM 45) 1 0 1 47 root_45 (by norm_num)
+  chk_root 45 3 (blkM 45) 1 0 1 47 root_45
     (chkR_append 45 3 (blkM 45) 1 6 41 0 1 (chkR_append 45 3 (blkM 45) 1 2 4 0 1 (chkR_append 45 3 (blkM 45) 1 1 1 0 1 (chkR_one 45 3 (blkM 45) 1 0 1 ca_45_1) pc_45_2) pc_45_3) pc_45_7)
 
-
-set_option maxRecDepth 100000 in
 def root_46 : bndp 46 4 0 1 (runLen (blkM 46)) = some 48 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_46_1 : bndp 46 3 1 1 (runLen (blkM 46 &&& msk 1)) = some 74 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_46_1_1 : chkR 46 2 (blkM 46 &&& msk 1) 1 4 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_46_1_5 : chkR 46 2 (blkM 46 &&& msk 1) 5 9 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_46_1_14 : chkR 46 2 (blkM 46 &&& msk 1) 14 61 1 1 = true := by decide +kernel
 
-
 theorem ca_46_1 : chk 46 3 (blkM 46 &&& msk 1) 1 1 1 = true :=
-  chk_root 46 2 (blkM 46 &&& msk 1) 1 1 1 74 sr_46_1 (by norm_num)
+  chk_root 46 2 (blkM 46 &&& msk 1) 1 1 1 74 sr_46_1
     (chkR_append 46 2 (blkM 46 &&& msk 1) 1 13 61 1 1 (chkR_append 46 2 (blkM 46 &&& msk 1) 1 4 9 1 1 pb_46_1_1 pb_46_1_5) pb_46_1_14)
 
-
-set_option maxRecDepth 100000 in
 def pc_46_2 : chkR 46 3 (blkM 46) 2 1 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_46_3 : chkR 46 3 (blkM 46) 3 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_46_6 : chkR 46 3 (blkM 46) 6 23 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_46_29 : chkR 46 3 (blkM 46) 29 20 0 1 = true := by decide +kernel
 
-
 theorem chk_46 : chk 46 4 (blkM 46) 1 0 1 = true :=
-  chk_root 46 3 (blkM 46) 1 0 1 48 root_46 (by norm_num)
+  chk_root 46 3 (blkM 46) 1 0 1 48 root_46
     (chkR_append 46 3 (blkM 46) 1 28 20 0 1 (chkR_append 46 3 (blkM 46) 1 5 23 0 1 (chkR_append 46 3 (blkM 46) 1 2 3 0 1 (chkR_append 46 3 (blkM 46) 1 1 1 0 1 (chkR_one 46 3 (blkM 46) 1 0 1 ca_46_1) pc_46_2) pc_46_3) pc_46_6) pc_46_29)
 
-
-set_option maxRecDepth 100000 in
 def root_47 : bndp 47 4 0 1 (runLen (blkM 47)) = some 49 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_47_1 : bndp 47 3 1 1 (runLen (blkM 47 &&& msk 1)) = some 74 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_47_1_1 : chkR 47 2 (blkM 47 &&& msk 1) 1 4 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_47_1_5 : chkR 47 2 (blkM 47 &&& msk 1) 5 7 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_47_1_12 : chkR 47 2 (blkM 47 &&& msk 1) 12 63 1 1 = true := by decide +kernel
 
-
 theorem ca_47_1 : chk 47 3 (blkM 47 &&& msk 1) 1 1 1 = true :=
-  chk_root 47 2 (blkM 47 &&& msk 1) 1 1 1 74 sr_47_1 (by norm_num)
+  chk_root 47 2 (blkM 47 &&& msk 1) 1 1 1 74 sr_47_1
     (chkR_append 47 2 (blkM 47 &&& msk 1) 1 11 63 1 1 (chkR_append 47 2 (blkM 47 &&& msk 1) 1 4 7 1 1 pb_47_1_1 pb_47_1_5) pb_47_1_12)
 
-
-set_option maxRecDepth 100000 in
 def sr_47_2 : bndp 47 3 1 2 (runLen (blkM 47 &&& msk 2)) = some 77 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_47_2_2 : chkR 47 2 (blkM 47 &&& msk 2) 2 24 1 2 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_47_2_26 : chkR 47 2 (blkM 47 &&& msk 2) 26 52 1 2 = true := by decide +kernel
 
-
 theorem ca_47_2 : chk 47 3 (blkM 47 &&& msk 2) 2 1 2 = true :=
-  chk_root 47 2 (blkM 47 &&& msk 2) 2 1 2 77 sr_47_2 (by norm_num)
+  chk_root 47 2 (blkM 47 &&& msk 2) 2 1 2 77 sr_47_2
     (chkR_append 47 2 (blkM 47 &&& msk 2) 2 24 52 1 2 pb_47_2_2 pb_47_2_26)
 
-
-set_option maxRecDepth 100000 in
 def pc_47_3 : chkR 47 3 (blkM 47) 3 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_47_6 : chkR 47 3 (blkM 47) 6 13 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_47_19 : chkR 47 3 (blkM 47) 19 31 0 1 = true := by decide +kernel
 
-
 theorem chk_47 : chk 47 4 (blkM 47) 1 0 1 = true :=
-  chk_root 47 3 (blkM 47) 1 0 1 49 root_47 (by norm_num)
+  chk_root 47 3 (blkM 47) 1 0 1 49 root_47
     (chkR_append 47 3 (blkM 47) 1 18 31 0 1 (chkR_append 47 3 (blkM 47) 1 5 13 0 1 (chkR_append 47 3 (blkM 47) 1 2 3 0 1 (chkR_append 47 3 (blkM 47) 1 1 1 0 1 (chkR_one 47 3 (blkM 47) 1 0 1 ca_47_1) (chkR_one 47 3 (blkM 47) 2 0 1 ca_47_2)) pc_47_3) pc_47_6) pc_47_19)
 
-
-set_option maxRecDepth 100000 in
 def root_48 : bndp 48 4 0 1 (runLen (blkM 48)) = some 50 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_48_1 : bndp 48 3 1 1 (runLen (blkM 48 &&& msk 1)) = some 77 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_48_1_1 : chkR 48 2 (blkM 48 &&& msk 1) 1 3 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_48_1_4 : chkR 48 2 (blkM 48 &&& msk 1) 4 6 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_48_1_10 : chkR 48 2 (blkM 48 &&& msk 1) 10 68 1 1 = true := by decide +kernel
 
-
 theorem ca_48_1 : chk 48 3 (blkM 48 &&& msk 1) 1 1 1 = true :=
-  chk_root 48 2 (blkM 48 &&& msk 1) 1 1 1 77 sr_48_1 (by norm_num)
+  chk_root 48 2 (blkM 48 &&& msk 1) 1 1 1 77 sr_48_1
     (chkR_append 48 2 (blkM 48 &&& msk 1) 1 9 68 1 1 (chkR_append 48 2 (blkM 48 &&& msk 1) 1 3 6 1 1 pb_48_1_1 pb_48_1_4) pb_48_1_10)
 
-
-set_option maxRecDepth 100000 in
 def sr_48_2 : bndp 48 3 1 2 (runLen (blkM 48 &&& msk 2)) = some 83 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_48_2_2 : chkR 48 2 (blkM 48 &&& msk 2) 2 12 1 2 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_48_2_14 : chkR 48 2 (blkM 48 &&& msk 2) 14 70 1 2 = true := by decide +kernel
 
-
 theorem ca_48_2 : chk 48 3 (blkM 48 &&& msk 2) 2 1 2 = true :=
-  chk_root 48 2 (blkM 48 &&& msk 2) 2 1 2 83 sr_48_2 (by norm_num)
+  chk_root 48 2 (blkM 48 &&& msk 2) 2 1 2 83 sr_48_2
     (chkR_append 48 2 (blkM 48 &&& msk 2) 2 12 70 1 2 pb_48_2_2 pb_48_2_14)
 
-
-set_option maxRecDepth 100000 in
 def pc_48_3 : chkR 48 3 (blkM 48) 3 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_48_6 : chkR 48 3 (blkM 48) 6 11 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_48_17 : chkR 48 3 (blkM 48) 17 34 0 1 = true := by decide +kernel
 
-
 theorem chk_48 : chk 48 4 (blkM 48) 1 0 1 = true :=
-  chk_root 48 3 (blkM 48) 1 0 1 50 root_48 (by norm_num)
+  chk_root 48 3 (blkM 48) 1 0 1 50 root_48
     (chkR_append 48 3 (blkM 48) 1 16 34 0 1 (chkR_append 48 3 (blkM 48) 1 5 11 0 1 (chkR_append 48 3 (blkM 48) 1 2 3 0 1 (chkR_append 48 3 (blkM 48) 1 1 1 0 1 (chkR_one 48 3 (blkM 48) 1 0 1 ca_48_1) (chkR_one 48 3 (blkM 48) 2 0 1 ca_48_2)) pc_48_3) pc_48_6) pc_48_17)
 
-
-set_option maxRecDepth 100000 in
 def root_49 : bndp 49 4 0 1 (runLen (blkM 49)) = some 51 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_49_1 : bndp 49 3 1 1 (runLen (blkM 49 &&& msk 1)) = some 77 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_49_1_1 : chkR 49 2 (blkM 49 &&& msk 1) 1 3 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_49_1_4 : chkR 49 2 (blkM 49 &&& msk 1) 4 5 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_49_1_9 : chkR 49 2 (blkM 49 &&& msk 1) 9 22 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_49_1_31 : chkR 49 2 (blkM 49 &&& msk 1) 31 47 1 1 = true := by decide +kernel
 
-
 theorem ca_49_1 : chk 49 3 (blkM 49 &&& msk 1) 1 1 1 = true :=
-  chk_root 49 2 (blkM 49 &&& msk 1) 1 1 1 77 sr_49_1 (by norm_num)
+  chk_root 49 2 (blkM 49 &&& msk 1) 1 1 1 77 sr_49_1
     (chkR_append 49 2 (blkM 49 &&& msk 1) 1 30 47 1 1 (chkR_append 49 2 (blkM 49 &&& msk 1) 1 8 22 1 1 (chkR_append 49 2 (blkM 49 &&& msk 1) 1 3 5 1 1 pb_49_1_1 pb_49_1_4) pb_49_1_9) pb_49_1_31)
 
-
-set_option maxRecDepth 100000 in
 def sr_49_2 : bndp 49 3 1 2 (runLen (blkM 49 &&& msk 2)) = some 83 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_49_2_2 : chkR 49 2 (blkM 49 &&& msk 2) 2 11 1 2 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_49_2_13 : chkR 49 2 (blkM 49 &&& msk 2) 13 71 1 2 = true := by decide +kernel
 
-
 theorem ca_49_2 : chk 49 3 (blkM 49 &&& msk 2) 2 1 2 = true :=
-  chk_root 49 2 (blkM 49 &&& msk 2) 2 1 2 83 sr_49_2 (by norm_num)
+  chk_root 49 2 (blkM 49 &&& msk 2) 2 1 2 83 sr_49_2
     (chkR_append 49 2 (blkM 49 &&& msk 2) 2 11 71 1 2 pb_49_2_2 pb_49_2_13)
 
-
-set_option maxRecDepth 100000 in
 def pc_49_3 : chkR 49 3 (blkM 49) 3 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_49_6 : chkR 49 3 (blkM 49) 6 9 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_49_15 : chkR 49 3 (blkM 49) 15 37 0 1 = true := by decide +kernel
 
-
 theorem chk_49 : chk 49 4 (blkM 49) 1 0 1 = true :=
-  chk_root 49 3 (blkM 49) 1 0 1 51 root_49 (by norm_num)
+  chk_root 49 3 (blkM 49) 1 0 1 51 root_49
     (chkR_append 49 3 (blkM 49) 1 14 37 0 1 (chkR_append 49 3 (blkM 49) 1 5 9 0 1 (chkR_append 49 3 (blkM 49) 1 2 3 0 1 (chkR_append 49 3 (blkM 49) 1 1 1 0 1 (chkR_one 49 3 (blkM 49) 1 0 1 ca_49_1) (chkR_one 49 3 (blkM 49) 2 0 1 ca_49_2)) pc_49_3) pc_49_6) pc_49_15)
 
-
-set_option maxRecDepth 100000 in
 def root_50 : bndp 50 4 0 1 (runLen (blkM 50)) = some 52 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_50_1 : bndp 50 3 1 1 (runLen (blkM 50 &&& msk 1)) = some 80 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_50_1_1 : chkR 50 2 (blkM 50 &&& msk 1) 1 3 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_50_1_4 : chkR 50 2 (blkM 50 &&& msk 1) 4 5 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_50_1_9 : chkR 50 2 (blkM 50 &&& msk 1) 9 37 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_50_1_46 : chkR 50 2 (blkM 50 &&& msk 1) 46 35 1 1 = true := by decide +kernel
 
-
 theorem ca_50_1 : chk 50 3 (blkM 50 &&& msk 1) 1 1 1 = true :=
-  chk_root 50 2 (blkM 50 &&& msk 1) 1 1 1 80 sr_50_1 (by norm_num)
+  chk_root 50 2 (blkM 50 &&& msk 1) 1 1 1 80 sr_50_1
     (chkR_append 50 2 (blkM 50 &&& msk 1) 1 45 35 1 1 (chkR_append 50 2 (blkM 50 &&& msk 1) 1 8 37 1 1 (chkR_append 50 2 (blkM 50 &&& msk 1) 1 3 5 1 1 pb_50_1_1 pb_50_1_4) pb_50_1_9) pb_50_1_46)
 
-
-set_option maxRecDepth 100000 in
 def sr_50_2 : bndp 50 3 1 2 (runLen (blkM 50 &&& msk 2)) = some 83 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_50_2_2 : chkR 50 2 (blkM 50 &&& msk 2) 2 10 1 2 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_50_2_12 : chkR 50 2 (blkM 50 &&& msk 2) 12 72 1 2 = true := by decide +kernel
 
-
 theorem ca_50_2 : chk 50 3 (blkM 50 &&& msk 2) 2 1 2 = true :=
-  chk_root 50 2 (blkM 50 &&& msk 2) 2 1 2 83 sr_50_2 (by norm_num)
+  chk_root 50 2 (blkM 50 &&& msk 2) 2 1 2 83 sr_50_2
     (chkR_append 50 2 (blkM 50 &&& msk 2) 2 10 72 1 2 pb_50_2_2 pb_50_2_12)
 
-
-set_option maxRecDepth 100000 in
 def pc_50_3 : chkR 50 3 (blkM 50) 3 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_50_6 : chkR 50 3 (blkM 50) 6 8 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_50_14 : chkR 50 3 (blkM 50) 14 39 0 1 = true := by decide +kernel
 
-
 theorem chk_50 : chk 50 4 (blkM 50) 1 0 1 = true :=
-  chk_root 50 3 (blkM 50) 1 0 1 52 root_50 (by norm_num)
+  chk_root 50 3 (blkM 50) 1 0 1 52 root_50
     (chkR_append 50 3 (blkM 50) 1 13 39 0 1 (chkR_append 50 3 (blkM 50) 1 5 8 0 1 (chkR_append 50 3 (blkM 50) 1 2 3 0 1 (chkR_append 50 3 (blkM 50) 1 1 1 0 1 (chkR_one 50 3 (blkM 50) 1 0 1 ca_50_1) (chkR_one 50 3 (blkM 50) 2 0 1 ca_50_2)) pc_50_3) pc_50_6) pc_50_14)
 
-
-set_option maxRecDepth 100000 in
 def root_51 : bndp 51 4 0 1 (runLen (blkM 51)) = some 52 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_51_1 : bndp 51 3 1 1 (runLen (blkM 51 &&& msk 1)) = some 77 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_51_1_1 : chkR 51 2 (blkM 51 &&& msk 1) 1 3 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_51_1_4 : chkR 51 2 (blkM 51 &&& msk 1) 4 4 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_51_1_8 : chkR 51 2 (blkM 51 &&& msk 1) 8 10 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_51_1_18 : chkR 51 2 (blkM 51 &&& msk 1) 18 60 1 1 = true := by decide +kernel
 
-
 theorem ca_51_1 : chk 51 3 (blkM 51 &&& msk 1) 1 1 1 = true :=
-  chk_root 51 2 (blkM 51 &&& msk 1) 1 1 1 77 sr_51_1 (by norm_num)
+  chk_root 51 2 (blkM 51 &&& msk 1) 1 1 1 77 sr_51_1
     (chkR_append 51 2 (blkM 51 &&& msk 1) 1 17 60 1 1 (chkR_append 51 2 (blkM 51 &&& msk 1) 1 7 10 1 1 (chkR_append 51 2 (blkM 51 &&& msk 1) 1 3 4 1 1 pb_51_1_1 pb_51_1_4) pb_51_1_8) pb_51_1_18)
 
-
-set_option maxRecDepth 100000 in
 def sr_51_2 : bndp 51 3 1 2 (runLen (blkM 51 &&& msk 2)) = some 80 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_51_2_2 : chkR 51 2 (blkM 51 &&& msk 2) 2 11 1 2 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_51_2_13 : chkR 51 2 (blkM 51 &&& msk 2) 13 68 1 2 = true := by decide +kernel
 
-
 theorem ca_51_2 : chk 51 3 (blkM 51 &&& msk 2) 2 1 2 = true :=
-  chk_root 51 2 (blkM 51 &&& msk 2) 2 1 2 80 sr_51_2 (by norm_num)
+  chk_root 51 2 (blkM 51 &&& msk 2) 2 1 2 80 sr_51_2
     (chkR_append 51 2 (blkM 51 &&& msk 2) 2 11 68 1 2 pb_51_2_2 pb_51_2_13)
 
-
-set_option maxRecDepth 100000 in
 def pc_51_3 : chkR 51 3 (blkM 51) 3 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_51_6 : chkR 51 3 (blkM 51) 6 8 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_51_14 : chkR 51 3 (blkM 51) 14 39 0 1 = true := by decide +kernel
 
-
 theorem chk_51 : chk 51 4 (blkM 51) 1 0 1 = true :=
-  chk_root 51 3 (blkM 51) 1 0 1 52 root_51 (by norm_num)
+  chk_root 51 3 (blkM 51) 1 0 1 52 root_51
     (chkR_append 51 3 (blkM 51) 1 13 39 0 1 (chkR_append 51 3 (blkM 51) 1 5 8 0 1 (chkR_append 51 3 (blkM 51) 1 2 3 0 1 (chkR_append 51 3 (blkM 51) 1 1 1 0 1 (chkR_one 51 3 (blkM 51) 1 0 1 ca_51_1) (chkR_one 51 3 (blkM 51) 2 0 1 ca_51_2)) pc_51_3) pc_51_6) pc_51_14)
 
-
-set_option maxRecDepth 100000 in
 def root_52 : bndp 52 4 0 1 (runLen (blkM 52)) = some 53 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_52_1 : bndp 52 3 1 1 (runLen (blkM 52 &&& msk 1)) = some 80 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_52_1_1 : chkR 52 2 (blkM 52 &&& msk 1) 1 3 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_52_1_4 : chkR 52 2 (blkM 52 &&& msk 1) 4 5 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_52_1_9 : chkR 52 2 (blkM 52 &&& msk 1) 9 27 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_52_1_36 : chkR 52 2 (blkM 52 &&& msk 1) 36 45 1 1 = true := by decide +kernel
 
-
 theorem ca_52_1 : chk 52 3 (blkM 52 &&& msk 1) 1 1 1 = true :=
-  chk_root 52 2 (blkM 52 &&& msk 1) 1 1 1 80 sr_52_1 (by norm_num)
+  chk_root 52 2 (blkM 52 &&& msk 1) 1 1 1 80 sr_52_1
     (chkR_append 52 2 (blkM 52 &&& msk 1) 1 35 45 1 1 (chkR_append 52 2 (blkM 52 &&& msk 1) 1 8 27 1 1 (chkR_append 52 2 (blkM 52 &&& msk 1) 1 3 5 1 1 pb_52_1_1 pb_52_1_4) pb_52_1_9) pb_52_1_36)
 
-
-set_option maxRecDepth 100000 in
 def sr_52_2 : bndp 52 3 1 2 (runLen (blkM 52 &&& msk 2)) = some 80 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_52_2_2 : chkR 52 2 (blkM 52 &&& msk 2) 2 9 1 2 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_52_2_11 : chkR 52 2 (blkM 52 &&& msk 2) 11 36 1 2 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_52_2_47 : chkR 52 2 (blkM 52 &&& msk 2) 47 34 1 2 = true := by decide +kernel
 
-
 theorem ca_52_2 : chk 52 3 (blkM 52 &&& msk 2) 2 1 2 = true :=
-  chk_root 52 2 (blkM 52 &&& msk 2) 2 1 2 80 sr_52_2 (by norm_num)
+  chk_root 52 2 (blkM 52 &&& msk 2) 2 1 2 80 sr_52_2
     (chkR_append 52 2 (blkM 52 &&& msk 2) 2 45 34 1 2 (chkR_append 52 2 (blkM 52 &&& msk 2) 2 9 36 1 2 pb_52_2_2 pb_52_2_11) pb_52_2_47)
 
-
-set_option maxRecDepth 100000 in
 def pc_52_3 : chkR 52 3 (blkM 52) 3 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_52_6 : chkR 52 3 (blkM 52) 6 6 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_52_12 : chkR 52 3 (blkM 52) 12 42 0 1 = true := by decide +kernel
 
-
 theorem chk_52 : chk 52 4 (blkM 52) 1 0 1 = true :=
-  chk_root 52 3 (blkM 52) 1 0 1 53 root_52 (by norm_num)
+  chk_root 52 3 (blkM 52) 1 0 1 53 root_52
     (chkR_append 52 3 (blkM 52) 1 11 42 0 1 (chkR_append 52 3 (blkM 52) 1 5 6 0 1 (chkR_append 52 3 (blkM 52) 1 2 3 0 1 (chkR_append 52 3 (blkM 52) 1 1 1 0 1 (chkR_one 52 3 (blkM 52) 1 0 1 ca_52_1) (chkR_one 52 3 (blkM 52) 2 0 1 ca_52_2)) pc_52_3) pc_52_6) pc_52_12)
 
-
-set_option maxRecDepth 100000 in
 def root_53 : bndp 53 4 0 1 (runLen (blkM 53)) = some 54 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_53_1 : bndp 53 3 1 1 (runLen (blkM 53 &&& msk 1)) = some 80 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_53_1_1 : chkR 53 2 (blkM 53 &&& msk 1) 1 3 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_53_1_4 : chkR 53 2 (blkM 53 &&& msk 1) 4 4 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_53_1_8 : chkR 53 2 (blkM 53 &&& msk 1) 8 8 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_53_1_16 : chkR 53 2 (blkM 53 &&& msk 1) 16 65 1 1 = true := by decide +kernel
 
-
 theorem ca_53_1 : chk 53 3 (blkM 53 &&& msk 1) 1 1 1 = true :=
-  chk_root 53 2 (blkM 53 &&& msk 1) 1 1 1 80 sr_53_1 (by norm_num)
+  chk_root 53 2 (blkM 53 &&& msk 1) 1 1 1 80 sr_53_1
     (chkR_append 53 2 (blkM 53 &&& msk 1) 1 15 65 1 1 (chkR_append 53 2 (blkM 53 &&& msk 1) 1 7 8 1 1 (chkR_append 53 2 (blkM 53 &&& msk 1) 1 3 4 1 1 pb_53_1_1 pb_53_1_4) pb_53_1_8) pb_53_1_16)
 
-
-set_option maxRecDepth 100000 in
 def sr_53_2 : bndp 53 3 1 2 (runLen (blkM 53 &&& msk 2)) = some 80 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_53_2_2 : chkR 53 2 (blkM 53 &&& msk 2) 2 9 1 2 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_53_2_11 : chkR 53 2 (blkM 53 &&& msk 2) 11 21 1 2 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_53_2_32 : chkR 53 2 (blkM 53 &&& msk 2) 32 49 1 2 = true := by decide +kernel
 
-
 theorem ca_53_2 : chk 53 3 (blkM 53 &&& msk 2) 2 1 2 = true :=
-  chk_root 53 2 (blkM 53 &&& msk 2) 2 1 2 80 sr_53_2 (by norm_num)
+  chk_root 53 2 (blkM 53 &&& msk 2) 2 1 2 80 sr_53_2
     (chkR_append 53 2 (blkM 53 &&& msk 2) 2 30 49 1 2 (chkR_append 53 2 (blkM 53 &&& msk 2) 2 9 21 1 2 pb_53_2_2 pb_53_2_11) pb_53_2_32)
 
-
-set_option maxRecDepth 100000 in
 def pc_53_3 : chkR 53 3 (blkM 53) 3 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_53_6 : chkR 53 3 (blkM 53) 6 6 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_53_12 : chkR 53 3 (blkM 53) 12 43 0 1 = true := by decide +kernel
 
-
 theorem chk_53 : chk 53 4 (blkM 53) 1 0 1 = true :=
-  chk_root 53 3 (blkM 53) 1 0 1 54 root_53 (by norm_num)
+  chk_root 53 3 (blkM 53) 1 0 1 54 root_53
     (chkR_append 53 3 (blkM 53) 1 11 43 0 1 (chkR_append 53 3 (blkM 53) 1 5 6 0 1 (chkR_append 53 3 (blkM 53) 1 2 3 0 1 (chkR_append 53 3 (blkM 53) 1 1 1 0 1 (chkR_one 53 3 (blkM 53) 1 0 1 ca_53_1) (chkR_one 53 3 (blkM 53) 2 0 1 ca_53_2)) pc_53_3) pc_53_6) pc_53_12)
 
-
-set_option maxRecDepth 100000 in
 def root_54 : bndp 54 4 0 1 (runLen (blkM 54)) = some 55 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_54_1 : bndp 54 3 1 1 (runLen (blkM 54 &&& msk 1)) = some 83 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_54_1_1 : chkR 54 2 (blkM 54 &&& msk 1) 1 3 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_54_1_4 : chkR 54 2 (blkM 54 &&& msk 1) 4 4 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_54_1_8 : chkR 54 2 (blkM 54 &&& msk 1) 8 12 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_54_1_20 : chkR 54 2 (blkM 54 &&& msk 1) 20 64 1 1 = true := by decide +kernel
 
-
 theorem ca_54_1 : chk 54 3 (blkM 54 &&& msk 1) 1 1 1 = true :=
-  chk_root 54 2 (blkM 54 &&& msk 1) 1 1 1 83 sr_54_1 (by norm_num)
+  chk_root 54 2 (blkM 54 &&& msk 1) 1 1 1 83 sr_54_1
     (chkR_append 54 2 (blkM 54 &&& msk 1) 1 19 64 1 1 (chkR_append 54 2 (blkM 54 &&& msk 1) 1 7 12 1 1 (chkR_append 54 2 (blkM 54 &&& msk 1) 1 3 4 1 1 pb_54_1_1 pb_54_1_4) pb_54_1_8) pb_54_1_20)
 
-
-set_option maxRecDepth 100000 in
 def sr_54_2 : bndp 54 3 1 2 (runLen (blkM 54 &&& msk 2)) = some 80 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_54_2_2 : chkR 54 2 (blkM 54 &&& msk 2) 2 8 1 2 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_54_2_10 : chkR 54 2 (blkM 54 &&& msk 2) 10 14 1 2 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_54_2_24 : chkR 54 2 (blkM 54 &&& msk 2) 24 57 1 2 = true := by decide +kernel
 
-
 theorem ca_54_2 : chk 54 3 (blkM 54 &&& msk 2) 2 1 2 = true :=
-  chk_root 54 2 (blkM 54 &&& msk 2) 2 1 2 80 sr_54_2 (by norm_num)
+  chk_root 54 2 (blkM 54 &&& msk 2) 2 1 2 80 sr_54_2
     (chkR_append 54 2 (blkM 54 &&& msk 2) 2 22 57 1 2 (chkR_append 54 2 (blkM 54 &&& msk 2) 2 8 14 1 2 pb_54_2_2 pb_54_2_10) pb_54_2_24)
 
-
-set_option maxRecDepth 100000 in
 def pc_54_3 : chkR 54 3 (blkM 54) 3 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_54_6 : chkR 54 3 (blkM 54) 6 6 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_54_12 : chkR 54 3 (blkM 54) 12 44 0 1 = true := by decide +kernel
 
-
 theorem chk_54 : chk 54 4 (blkM 54) 1 0 1 = true :=
-  chk_root 54 3 (blkM 54) 1 0 1 55 root_54 (by norm_num)
+  chk_root 54 3 (blkM 54) 1 0 1 55 root_54
     (chkR_append 54 3 (blkM 54) 1 11 44 0 1 (chkR_append 54 3 (blkM 54) 1 5 6 0 1 (chkR_append 54 3 (blkM 54) 1 2 3 0 1 (chkR_append 54 3 (blkM 54) 1 1 1 0 1 (chkR_one 54 3 (blkM 54) 1 0 1 ca_54_1) (chkR_one 54 3 (blkM 54) 2 0 1 ca_54_2)) pc_54_3) pc_54_6) pc_54_12)
 
-
-set_option maxRecDepth 100000 in
 def root_55 : bndp 55 4 0 1 (runLen (blkM 55)) = some 56 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_55_1 : bndp 55 3 1 1 (runLen (blkM 55 &&& msk 1)) = some 83 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_55_1_1 : chkR 55 2 (blkM 55 &&& msk 1) 1 3 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_55_1_4 : chkR 55 2 (blkM 55 &&& msk 1) 4 4 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_55_1_8 : chkR 55 2 (blkM 55 &&& msk 1) 8 8 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_55_1_16 : chkR 55 2 (blkM 55 &&& msk 1) 16 68 1 1 = true := by decide +kernel
 
-
 theorem ca_55_1 : chk 55 3 (blkM 55 &&& msk 1) 1 1 1 = true :=
-  chk_root 55 2 (blkM 55 &&& msk 1) 1 1 1 83 sr_55_1 (by norm_num)
+  chk_root 55 2 (blkM 55 &&& msk 1) 1 1 1 83 sr_55_1
     (chkR_append 55 2 (blkM 55 &&& msk 1) 1 15 68 1 1 (chkR_append 55 2 (blkM 55 &&& msk 1) 1 7 8 1 1 (chkR_append 55 2 (blkM 55 &&& msk 1) 1 3 4 1 1 pb_55_1_1 pb_55_1_4) pb_55_1_8) pb_55_1_16)
 
-
-set_option maxRecDepth 100000 in
 def sr_55_2 : bndp 55 3 1 2 (runLen (blkM 55 &&& msk 2)) = some 80 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_55_2_2 : chkR 55 2 (blkM 55 &&& msk 2) 2 8 1 2 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_55_2_10 : chkR 55 2 (blkM 55 &&& msk 2) 10 14 1 2 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_55_2_24 : chkR 55 2 (blkM 55 &&& msk 2) 24 57 1 2 = true := by decide +kernel
 
-
 theorem ca_55_2 : chk 55 3 (blkM 55 &&& msk 2) 2 1 2 = true :=
-  chk_root 55 2 (blkM 55 &&& msk 2) 2 1 2 80 sr_55_2 (by norm_num)
+  chk_root 55 2 (blkM 55 &&& msk 2) 2 1 2 80 sr_55_2
     (chkR_append 55 2 (blkM 55 &&& msk 2) 2 22 57 1 2 (chkR_append 55 2 (blkM 55 &&& msk 2) 2 8 14 1 2 pb_55_2_2 pb_55_2_10) pb_55_2_24)
 
-
-set_option maxRecDepth 100000 in
 def pc_55_3 : chkR 55 3 (blkM 55) 3 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_55_6 : chkR 55 3 (blkM 55) 6 6 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_55_12 : chkR 55 3 (blkM 55) 12 45 0 1 = true := by decide +kernel
 
-
 theorem chk_55 : chk 55 4 (blkM 55) 1 0 1 = true :=
-  chk_root 55 3 (blkM 55) 1 0 1 56 root_55 (by norm_num)
+  chk_root 55 3 (blkM 55) 1 0 1 56 root_55
     (chkR_append 55 3 (blkM 55) 1 11 45 0 1 (chkR_append 55 3 (blkM 55) 1 5 6 0 1 (chkR_append 55 3 (blkM 55) 1 2 3 0 1 (chkR_append 55 3 (blkM 55) 1 1 1 0 1 (chkR_one 55 3 (blkM 55) 1 0 1 ca_55_1) (chkR_one 55 3 (blkM 55) 2 0 1 ca_55_2)) pc_55_3) pc_55_6) pc_55_12)
 
-
-set_option maxRecDepth 100000 in
 def root_56 : bndp 56 4 0 1 (runLen (blkM 56)) = some 56 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_56_1 : bndp 56 3 1 1 (runLen (blkM 56 &&& msk 1)) = some 86 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_56_1_1 : chkR 56 2 (blkM 56 &&& msk 1) 1 3 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_56_1_4 : chkR 56 2 (blkM 56 &&& msk 1) 4 4 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_56_1_8 : chkR 56 2 (blkM 56 &&& msk 1) 8 9 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_56_1_17 : chkR 56 2 (blkM 56 &&& msk 1) 17 70 1 1 = true := by decide +kernel
 
-
 theorem ca_56_1 : chk 56 3 (blkM 56 &&& msk 1) 1 1 1 = true :=
-  chk_root 56 2 (blkM 56 &&& msk 1) 1 1 1 86 sr_56_1 (by norm_num)
+  chk_root 56 2 (blkM 56 &&& msk 1) 1 1 1 86 sr_56_1
     (chkR_append 56 2 (blkM 56 &&& msk 1) 1 16 70 1 1 (chkR_append 56 2 (blkM 56 &&& msk 1) 1 7 9 1 1 (chkR_append 56 2 (blkM 56 &&& msk 1) 1 3 4 1 1 pb_56_1_1 pb_56_1_4) pb_56_1_8) pb_56_1_17)
 
-
-set_option maxRecDepth 100000 in
 def sr_56_2 : bndp 56 3 1 2 (runLen (blkM 56 &&& msk 2)) = some 80 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_56_2_2 : chkR 56 2 (blkM 56 &&& msk 2) 2 8 1 2 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_56_2_10 : chkR 56 2 (blkM 56 &&& msk 2) 10 14 1 2 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_56_2_24 : chkR 56 2 (blkM 56 &&& msk 2) 24 57 1 2 = true := by decide +kernel
 
-
 theorem ca_56_2 : chk 56 3 (blkM 56 &&& msk 2) 2 1 2 = true :=
-  chk_root 56 2 (blkM 56 &&& msk 2) 2 1 2 80 sr_56_2 (by norm_num)
+  chk_root 56 2 (blkM 56 &&& msk 2) 2 1 2 80 sr_56_2
     (chkR_append 56 2 (blkM 56 &&& msk 2) 2 22 57 1 2 (chkR_append 56 2 (blkM 56 &&& msk 2) 2 8 14 1 2 pb_56_2_2 pb_56_2_10) pb_56_2_24)
 
-
-set_option maxRecDepth 100000 in
 def pc_56_3 : chkR 56 3 (blkM 56) 3 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_56_6 : chkR 56 3 (blkM 56) 6 6 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_56_12 : chkR 56 3 (blkM 56) 12 45 0 1 = true := by decide +kernel
 
-
 theorem chk_56 : chk 56 4 (blkM 56) 1 0 1 = true :=
-  chk_root 56 3 (blkM 56) 1 0 1 56 root_56 (by norm_num)
+  chk_root 56 3 (blkM 56) 1 0 1 56 root_56
     (chkR_append 56 3 (blkM 56) 1 11 45 0 1 (chkR_append 56 3 (blkM 56) 1 5 6 0 1 (chkR_append 56 3 (blkM 56) 1 2 3 0 1 (chkR_append 56 3 (blkM 56) 1 1 1 0 1 (chkR_one 56 3 (blkM 56) 1 0 1 ca_56_1) (chkR_one 56 3 (blkM 56) 2 0 1 ca_56_2)) pc_56_3) pc_56_6) pc_56_12)
 
-
-set_option maxRecDepth 100000 in
 def root_57 : bndp 57 4 0 1 (runLen (blkM 57)) = some 57 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_57_1 : bndp 57 3 1 1 (runLen (blkM 57 &&& msk 1)) = some 86 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_57_1_1 : chkR 57 2 (blkM 57 &&& msk 1) 1 3 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_57_1_4 : chkR 57 2 (blkM 57 &&& msk 1) 4 4 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_57_1_8 : chkR 57 2 (blkM 57 &&& msk 1) 8 6 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_57_1_14 : chkR 57 2 (blkM 57 &&& msk 1) 14 73 1 1 = true := by decide +kernel
 
-
 theorem ca_57_1 : chk 57 3 (blkM 57 &&& msk 1) 1 1 1 = true :=
-  chk_root 57 2 (blkM 57 &&& msk 1) 1 1 1 86 sr_57_1 (by norm_num)
+  chk_root 57 2 (blkM 57 &&& msk 1) 1 1 1 86 sr_57_1
     (chkR_append 57 2 (blkM 57 &&& msk 1) 1 13 73 1 1 (chkR_append 57 2 (blkM 57 &&& msk 1) 1 7 6 1 1 (chkR_append 57 2 (blkM 57 &&& msk 1) 1 3 4 1 1 pb_57_1_1 pb_57_1_4) pb_57_1_8) pb_57_1_14)
 
-
-set_option maxRecDepth 100000 in
 def sr_57_2 : bndp 57 3 1 2 (runLen (blkM 57 &&& msk 2)) = some 80 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_57_2_2 : chkR 57 2 (blkM 57 &&& msk 2) 2 8 1 2 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_57_2_10 : chkR 57 2 (blkM 57 &&& msk 2) 10 16 1 2 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_57_2_26 : chkR 57 2 (blkM 57 &&& msk 2) 26 55 1 2 = true := by decide +kernel
 
-
 theorem ca_57_2 : chk 57 3 (blkM 57 &&& msk 2) 2 1 2 = true :=
-  chk_root 57 2 (blkM 57 &&& msk 2) 2 1 2 80 sr_57_2 (by norm_num)
+  chk_root 57 2 (blkM 57 &&& msk 2) 2 1 2 80 sr_57_2
     (chkR_append 57 2 (blkM 57 &&& msk 2) 2 24 55 1 2 (chkR_append 57 2 (blkM 57 &&& msk 2) 2 8 16 1 2 pb_57_2_2 pb_57_2_10) pb_57_2_26)
 
-
-set_option maxRecDepth 100000 in
 def pc_57_3 : chkR 57 3 (blkM 57) 3 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_57_6 : chkR 57 3 (blkM 57) 6 6 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_57_12 : chkR 57 3 (blkM 57) 12 46 0 1 = true := by decide +kernel
 
-
 theorem chk_57 : chk 57 4 (blkM 57) 1 0 1 = true :=
-  chk_root 57 3 (blkM 57) 1 0 1 57 root_57 (by norm_num)
+  chk_root 57 3 (blkM 57) 1 0 1 57 root_57
     (chkR_append 57 3 (blkM 57) 1 11 46 0 1 (chkR_append 57 3 (blkM 57) 1 5 6 0 1 (chkR_append 57 3 (blkM 57) 1 2 3 0 1 (chkR_append 57 3 (blkM 57) 1 1 1 0 1 (chkR_one 57 3 (blkM 57) 1 0 1 ca_57_1) (chkR_one 57 3 (blkM 57) 2 0 1 ca_57_2)) pc_57_3) pc_57_6) pc_57_12)
 
-
-set_option maxRecDepth 100000 in
 def root_58 : bndp 58 4 0 1 (runLen (blkM 58)) = some 58 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_58_1 : bndp 58 3 1 1 (runLen (blkM 58 &&& msk 1)) = some 89 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_58_1_1 : chkR 58 2 (blkM 58 &&& msk 1) 1 3 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_58_1_4 : chkR 58 2 (blkM 58 &&& msk 1) 4 4 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_58_1_8 : chkR 58 2 (blkM 58 &&& msk 1) 8 9 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_58_1_17 : chkR 58 2 (blkM 58 &&& msk 1) 17 73 1 1 = true := by decide +kernel
 
-
 theorem ca_58_1 : chk 58 3 (blkM 58 &&& msk 1) 1 1 1 = true :=
-  chk_root 58 2 (blkM 58 &&& msk 1) 1 1 1 89 sr_58_1 (by norm_num)
+  chk_root 58 2 (blkM 58 &&& msk 1) 1 1 1 89 sr_58_1
     (chkR_append 58 2 (blkM 58 &&& msk 1) 1 16 73 1 1 (chkR_append 58 2 (blkM 58 &&& msk 1) 1 7 9 1 1 (chkR_append 58 2 (blkM 58 &&& msk 1) 1 3 4 1 1 pb_58_1_1 pb_58_1_4) pb_58_1_8) pb_58_1_17)
 
-
-set_option maxRecDepth 100000 in
 def sr_58_2 : bndp 58 3 1 2 (runLen (blkM 58 &&& msk 2)) = some 80 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_58_2_2 : chkR 58 2 (blkM 58 &&& msk 2) 2 9 1 2 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_58_2_11 : chkR 58 2 (blkM 58 &&& msk 2) 11 16 1 2 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_58_2_27 : chkR 58 2 (blkM 58 &&& msk 2) 27 54 1 2 = true := by decide +kernel
 
-
 theorem ca_58_2 : chk 58 3 (blkM 58 &&& msk 2) 2 1 2 = true :=
-  chk_root 58 2 (blkM 58 &&& msk 2) 2 1 2 80 sr_58_2 (by norm_num)
+  chk_root 58 2 (blkM 58 &&& msk 2) 2 1 2 80 sr_58_2
     (chkR_append 58 2 (blkM 58 &&& msk 2) 2 25 54 1 2 (chkR_append 58 2 (blkM 58 &&& msk 2) 2 9 16 1 2 pb_58_2_2 pb_58_2_11) pb_58_2_27)
 
-
-set_option maxRecDepth 100000 in
 def pc_58_3 : chkR 58 3 (blkM 58) 3 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_58_6 : chkR 58 3 (blkM 58) 6 5 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_58_11 : chkR 58 3 (blkM 58) 11 48 0 1 = true := by decide +kernel
 
-
 theorem chk_58 : chk 58 4 (blkM 58) 1 0 1 = true :=
-  chk_root 58 3 (blkM 58) 1 0 1 58 root_58 (by norm_num)
+  chk_root 58 3 (blkM 58) 1 0 1 58 root_58
     (chkR_append 58 3 (blkM 58) 1 10 48 0 1 (chkR_append 58 3 (blkM 58) 1 5 5 0 1 (chkR_append 58 3 (blkM 58) 1 2 3 0 1 (chkR_append 58 3 (blkM 58) 1 1 1 0 1 (chkR_one 58 3 (blkM 58) 1 0 1 ca_58_1) (chkR_one 58 3 (blkM 58) 2 0 1 ca_58_2)) pc_58_3) pc_58_6) pc_58_11)
 
-
-set_option maxRecDepth 100000 in
 def root_59 : bndp 59 4 0 1 (runLen (blkM 59)) = some 59 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_59_1 : bndp 59 3 1 1 (runLen (blkM 59 &&& msk 1)) = some 89 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_59_1_1 : chkR 59 2 (blkM 59 &&& msk 1) 1 3 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_59_1_4 : chkR 59 2 (blkM 59 &&& msk 1) 4 4 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_59_1_8 : chkR 59 2 (blkM 59 &&& msk 1) 8 8 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_59_1_16 : chkR 59 2 (blkM 59 &&& msk 1) 16 74 1 1 = true := by decide +kernel
 
-
 theorem ca_59_1 : chk 59 3 (blkM 59 &&& msk 1) 1 1 1 = true :=
-  chk_root 59 2 (blkM 59 &&& msk 1) 1 1 1 89 sr_59_1 (by norm_num)
+  chk_root 59 2 (blkM 59 &&& msk 1) 1 1 1 89 sr_59_1
     (chkR_append 59 2 (blkM 59 &&& msk 1) 1 15 74 1 1 (chkR_append 59 2 (blkM 59 &&& msk 1) 1 7 8 1 1 (chkR_append 59 2 (blkM 59 &&& msk 1) 1 3 4 1 1 pb_59_1_1 pb_59_1_4) pb_59_1_8) pb_59_1_16)
 
-
-set_option maxRecDepth 100000 in
 def sr_59_2 : bndp 59 3 1 2 (runLen (blkM 59 &&& msk 2)) = some 77 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_59_2_2 : chkR 59 2 (blkM 59 &&& msk 2) 2 10 1 2 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_59_2_12 : chkR 59 2 (blkM 59 &&& msk 2) 12 18 1 2 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_59_2_30 : chkR 59 2 (blkM 59 &&& msk 2) 30 48 1 2 = true := by decide +kernel
 
-
 theorem ca_59_2 : chk 59 3 (blkM 59 &&& msk 2) 2 1 2 = true :=
-  chk_root 59 2 (blkM 59 &&& msk 2) 2 1 2 77 sr_59_2 (by norm_num)
+  chk_root 59 2 (blkM 59 &&& msk 2) 2 1 2 77 sr_59_2
     (chkR_append 59 2 (blkM 59 &&& msk 2) 2 28 48 1 2 (chkR_append 59 2 (blkM 59 &&& msk 2) 2 10 18 1 2 pb_59_2_2 pb_59_2_12) pb_59_2_30)
 
-
-set_option maxRecDepth 100000 in
 def pc_59_3 : chkR 59 3 (blkM 59) 3 3 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_59_6 : chkR 59 3 (blkM 59) 6 5 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_59_11 : chkR 59 3 (blkM 59) 11 49 0 1 = true := by decide +kernel
 
-
 theorem chk_59 : chk 59 4 (blkM 59) 1 0 1 = true :=
-  chk_root 59 3 (blkM 59) 1 0 1 59 root_59 (by norm_num)
+  chk_root 59 3 (blkM 59) 1 0 1 59 root_59
     (chkR_append 59 3 (blkM 59) 1 10 49 0 1 (chkR_append 59 3 (blkM 59) 1 5 5 0 1 (chkR_append 59 3 (blkM 59) 1 2 3 0 1 (chkR_append 59 3 (blkM 59) 1 1 1 0 1 (chkR_one 59 3 (blkM 59) 1 0 1 ca_59_1) (chkR_one 59 3 (blkM 59) 2 0 1 ca_59_2)) pc_59_3) pc_59_6) pc_59_11)
 
-
-set_option maxRecDepth 100000 in
 def root_60 : bndp 60 4 0 1 (runLen (blkM 60)) = some 60 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def sr_60_1 : bndp 60 3 1 1 (runLen (blkM 60 &&& msk 1)) = some 93 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_60_1_1 : chkR 60 2 (blkM 60 &&& msk 1) 1 3 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_60_1_4 : chkR 60 2 (blkM 60 &&& msk 1) 4 3 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_60_1_7 : chkR 60 2 (blkM 60 &&& msk 1) 7 7 1 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_60_1_14 : chkR 60 2 (blkM 60 &&& msk 1) 14 80 1 1 = true := by decide +kernel
 
-
 theorem ca_60_1 : chk 60 3 (blkM 60 &&& msk 1) 1 1 1 = true :=
-  chk_root 60 2 (blkM 60 &&& msk 1) 1 1 1 93 sr_60_1 (by norm_num)
+  chk_root 60 2 (blkM 60 &&& msk 1) 1 1 1 93 sr_60_1
     (chkR_append 60 2 (blkM 60 &&& msk 1) 1 13 80 1 1 (chkR_append 60 2 (blkM 60 &&& msk 1) 1 6 7 1 1 (chkR_append 60 2 (blkM 60 &&& msk 1) 1 3 3 1 1 pb_60_1_1 pb_60_1_4) pb_60_1_7) pb_60_1_14)
 
-
-set_option maxRecDepth 100000 in
 def sr_60_2 : bndp 60 3 1 2 (runLen (blkM 60 &&& msk 2)) = some 77 := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_60_2_2 : chkR 60 2 (blkM 60 &&& msk 2) 2 10 1 2 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_60_2_12 : chkR 60 2 (blkM 60 &&& msk 2) 12 28 1 2 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pb_60_2_40 : chkR 60 2 (blkM 60 &&& msk 2) 40 38 1 2 = true := by decide +kernel
 
-
 theorem ca_60_2 : chk 60 3 (blkM 60 &&& msk 2) 2 1 2 = true :=
-  chk_root 60 2 (blkM 60 &&& msk 2) 2 1 2 77 sr_60_2 (by norm_num)
+  chk_root 60 2 (blkM 60 &&& msk 2) 2 1 2 77 sr_60_2
     (chkR_append 60 2 (blkM 60 &&& msk 2) 2 38 38 1 2 (chkR_append 60 2 (blkM 60 &&& msk 2) 2 10 28 1 2 pb_60_2_2 pb_60_2_12) pb_60_2_40)
 
-
-set_option maxRecDepth 100000 in
 def pc_60_3 : chkR 60 3 (blkM 60) 3 2 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_60_5 : chkR 60 3 (blkM 60) 5 4 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_60_9 : chkR 60 3 (blkM 60) 9 10 0 1 = true := by decide +kernel
 
-
-set_option maxRecDepth 100000 in
 def pc_60_19 : chkR 60 3 (blkM 60) 19 42 0 1 = true := by decide +kernel
 
-
 theorem chk_60 : chk 60 4 (blkM 60) 1 0 1 = true :=
-  chk_root 60 3 (blkM 60) 1 0 1 60 root_60 (by norm_num)
+  chk_root 60 3 (blkM 60) 1 0 1 60 root_60
     (chkR_append 60 3 (blkM 60) 1 18 42 0 1 (chkR_append 60 3 (blkM 60) 1 8 10 0 1 (chkR_append 60 3 (blkM 60) 1 4 4 0 1 (chkR_append 60 3 (blkM 60) 1 2 2 0 1 (chkR_append 60 3 (blkM 60) 1 1 1 0 1 (chkR_one 60 3 (blkM 60) 1 0 1 ca_60_1) (chkR_one 60 3 (blkM 60) 2 0 1 ca_60_2)) pc_60_3) pc_60_5) pc_60_9) pc_60_19)
-
 
 theorem chk_all : ∀ m, 0 < m → m ≤ 60 → chk m 4 (blkM m) 1 0 1 = true
   | 1, _, _ => chk_1

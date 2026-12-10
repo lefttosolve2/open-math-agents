@@ -1,6 +1,10 @@
 import OMAReductions.R_oeis_a113889_R1_H1_R1
 
 import Mathlib
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 26000 in
+section
 
 /-! Lean-checked prime witnesses for the 94 ordinary indices. -/
 
@@ -17,16 +21,11 @@ namespace Hex.ECPP
 def onCurve (n a b x y : Nat) : Bool :=
   (y * y) % n == (x * x * x + a * x + b) % n
 
-
-
 /-- The next binary digit extends the truncated scalar by its positional value. -/
 theorem bit_mod_succ (q k : Nat) :
     q % 2 ^ (k + 1) =
       q % 2 ^ k + (q.testBit k).toNat * 2 ^ k := by
   rw [Nat.mod_pow_succ, Nat.toNat_testBit, Nat.mul_comm]
-
-
-
 
 open WeierstrassCurve
 
@@ -55,8 +54,6 @@ theorem cast_mod {p n : ℕ} (hp : p ∣ n) (t : ℕ) :
     ((t % n : ℕ) : ZMod p) = t := by
   exact (ZMod.natCast_eq_natCast_iff _ _ p).mpr
     ((Nat.mod_modEq t n).of_dvd hp)
-
-
 
 /-- A checked raw point lies on the reduced short curve. -/
 theorem onCurve_reduced {p n a b x y : ℕ} (hp : p ∣ n)
@@ -104,8 +101,6 @@ theorem shortCurve_elliptic {p n a b inv : ℕ} (prime : p.Prime)
     mul_ne_zero (neg_ne_zero.mpr h16) hD
   exact isUnit_iff_ne_zero.mpr hne
 
-
-
 /-- A nonzero point annihilated by a prime has that order, which divides the
 cardinality of its finite group. -/
 theorem prime_order_dvd_card {G : Type*} [AddGroup G] [Fintype G]
@@ -121,9 +116,6 @@ theorem prime_order_le_card {G : Type*} [AddGroup G] [Fintype G]
     {q : ℕ} (hq : q.Prime) {Q : G} (hne : Q ≠ 0) (hzero : q • Q = 0) :
     q ≤ Fintype.card G := by
   exact Nat.le_of_dvd Fintype.card_pos (prime_order_dvd_card hq hne hzero)
-
-
-
 
 end Hex.ECPP
 
@@ -412,8 +404,6 @@ private theorem card_bound (p a b : ℕ) [Fact p.Prime]
   have hsum := Finset.sum_le_sum (s := Finset.univ) (fun x _ => fiber_card p a b x)
   simpa [W, ZMod.card, mul_comm] using Nat.succ_le_succ hsum
 
-
-
 theorem replay_rep {n p a b q : ℕ} [NeZero n] [Fact p.Prime]
     (hp : p ∣ n) (Q : Raw n) (V : (Curve p a b).toAffine.Point)
     (hQ : Represents hp a b (some Q) V) :
@@ -599,7 +589,6 @@ namespace OMA.A113889Witnesses
 
 open OMA.S_oeis_a113889
 
--- The Lucas certificate checker is adapted from the accepted proof by @ehsanmok.
 /-- Modular exponentiation by repeated squaring, with fuel; the fuel-free fallback is exact. -/
 def pmf : ℕ → ℕ → ℕ → ℕ → ℕ
   | 0, a, e, m => a ^ e % m
@@ -626,8 +615,8 @@ def chk (p a : ℕ) (L : List (ℕ × ℕ)) : Bool :=
   (L.map (fun qk => qk.1 ^ qk.2)).prod == p - 1 && pmf (p.log2 + 1) a (p - 1) p == 1 &&
     L.all (fun qk => pmf (p.log2 + 1) a ((p - 1) / qk.1) p != 1)
 
-theorem pratt (p a : ℕ) (L : List (ℕ × ℕ)) (hc : chk p a L = true) (hp : 1 < p)
-    (hL : ∀ qk ∈ L, qk.1.Prime) : p.Prime := by
+theorem pratt (p a : ℕ) (L : List (ℕ × ℕ))
+    (hL : ∀ qk ∈ L, qk.1.Prime) (hc : chk p a L = true := by decide +kernel) (hp : 1 < p := by decide) : p.Prime := by
   simp only [chk, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, bne_iff_ne, ne_eq,
     pmf_eq] at hc
   obtain ⟨⟨hprod, hpow⟩, hall⟩ := hc
@@ -648,351 +637,336 @@ theorem pratt (p a : ℕ) (L : List (ℕ × ℕ)) (hc : chk p a L = true) (hp : 
 
 private theorem count_add_exact (start len prior new : ℕ)
     (hprior : Nat.count Nat.Prime start = prior)
-    (hnew : Nat.count (fun i : ℕ => (start + i).Prime) len = new) :
+    (hnew : Nat.count (fun i : ℕ => (start + i).Prime) len = new := by decide +kernel) :
     Nat.count Nat.Prime (start + len) = prior + new := by
   rw [Nat.count_add, hprior, hnew]
 
 private theorem rank_0 : Nat.count Nat.Prime 0 = 0 := by simp
 
 private theorem rank_2 : Nat.count Nat.Prime 2 = 0 :=
-  count_add_exact 0 2 0 0 rank_0 (by decide +kernel)
+  count_add_exact 0 2 0 0 rank_0
 
 private theorem rank_3 : Nat.count Nat.Prime 3 = 1 :=
-  count_add_exact 2 1 0 1 rank_2 (by decide +kernel)
+  count_add_exact 2 1 0 1 rank_2
 
 private theorem rank_5 : Nat.count Nat.Prime 5 = 2 :=
-  count_add_exact 3 2 1 1 rank_3 (by decide +kernel)
+  count_add_exact 3 2 1 1 rank_3
 
 private theorem rank_7 : Nat.count Nat.Prime 7 = 3 :=
-  count_add_exact 5 2 2 1 rank_5 (by decide +kernel)
+  count_add_exact 5 2 2 1 rank_5
 
 private theorem rank_11 : Nat.count Nat.Prime 11 = 4 :=
-  count_add_exact 7 4 3 1 rank_7 (by decide +kernel)
+  count_add_exact 7 4 3 1 rank_7
 
 private theorem rank_13 : Nat.count Nat.Prime 13 = 5 :=
-  count_add_exact 11 2 4 1 rank_11 (by decide +kernel)
+  count_add_exact 11 2 4 1 rank_11
 
 private theorem rank_17 : Nat.count Nat.Prime 17 = 6 :=
-  count_add_exact 13 4 5 1 rank_13 (by decide +kernel)
+  count_add_exact 13 4 5 1 rank_13
 
 private theorem rank_19 : Nat.count Nat.Prime 19 = 7 :=
-  count_add_exact 17 2 6 1 rank_17 (by decide +kernel)
+  count_add_exact 17 2 6 1 rank_17
 
 private theorem rank_23 : Nat.count Nat.Prime 23 = 8 :=
-  count_add_exact 19 4 7 1 rank_19 (by decide +kernel)
+  count_add_exact 19 4 7 1 rank_19
 
 private theorem rank_29 : Nat.count Nat.Prime 29 = 9 :=
-  count_add_exact 23 6 8 1 rank_23 (by decide +kernel)
+  count_add_exact 23 6 8 1 rank_23
 
 private theorem rank_31 : Nat.count Nat.Prime 31 = 10 :=
-  count_add_exact 29 2 9 1 rank_29 (by decide +kernel)
+  count_add_exact 29 2 9 1 rank_29
 
 private theorem rank_37 : Nat.count Nat.Prime 37 = 11 :=
-  count_add_exact 31 6 10 1 rank_31 (by decide +kernel)
+  count_add_exact 31 6 10 1 rank_31
 
 private theorem rank_41 : Nat.count Nat.Prime 41 = 12 :=
-  count_add_exact 37 4 11 1 rank_37 (by decide +kernel)
+  count_add_exact 37 4 11 1 rank_37
 
 private theorem rank_43 : Nat.count Nat.Prime 43 = 13 :=
-  count_add_exact 41 2 12 1 rank_41 (by decide +kernel)
+  count_add_exact 41 2 12 1 rank_41
 
 private theorem rank_47 : Nat.count Nat.Prime 47 = 14 :=
-  count_add_exact 43 4 13 1 rank_43 (by decide +kernel)
+  count_add_exact 43 4 13 1 rank_43
 
 private theorem rank_53 : Nat.count Nat.Prime 53 = 15 :=
-  count_add_exact 47 6 14 1 rank_47 (by decide +kernel)
+  count_add_exact 47 6 14 1 rank_47
 
 private theorem rank_59 : Nat.count Nat.Prime 59 = 16 :=
-  count_add_exact 53 6 15 1 rank_53 (by decide +kernel)
+  count_add_exact 53 6 15 1 rank_53
 
 private theorem rank_61 : Nat.count Nat.Prime 61 = 17 :=
-  count_add_exact 59 2 16 1 rank_59 (by decide +kernel)
+  count_add_exact 59 2 16 1 rank_59
 
 private theorem rank_67 : Nat.count Nat.Prime 67 = 18 :=
-  count_add_exact 61 6 17 1 rank_61 (by decide +kernel)
+  count_add_exact 61 6 17 1 rank_61
 
 private theorem rank_71 : Nat.count Nat.Prime 71 = 19 :=
-  count_add_exact 67 4 18 1 rank_67 (by decide +kernel)
+  count_add_exact 67 4 18 1 rank_67
 
 private theorem rank_73 : Nat.count Nat.Prime 73 = 20 :=
-  count_add_exact 71 2 19 1 rank_71 (by decide +kernel)
+  count_add_exact 71 2 19 1 rank_71
 
 private theorem rank_79 : Nat.count Nat.Prime 79 = 21 :=
-  count_add_exact 73 6 20 1 rank_73 (by decide +kernel)
+  count_add_exact 73 6 20 1 rank_73
 
 private theorem rank_83 : Nat.count Nat.Prime 83 = 22 :=
-  count_add_exact 79 4 21 1 rank_79 (by decide +kernel)
+  count_add_exact 79 4 21 1 rank_79
 
 private theorem rank_89 : Nat.count Nat.Prime 89 = 23 :=
-  count_add_exact 83 6 22 1 rank_83 (by decide +kernel)
+  count_add_exact 83 6 22 1 rank_83
 
 private theorem rank_97 : Nat.count Nat.Prime 97 = 24 :=
-  count_add_exact 89 8 23 1 rank_89 (by decide +kernel)
+  count_add_exact 89 8 23 1 rank_89
 
 private theorem rank_101 : Nat.count Nat.Prime 101 = 25 :=
-  count_add_exact 97 4 24 1 rank_97 (by decide +kernel)
+  count_add_exact 97 4 24 1 rank_97
 
 private theorem rank_103 : Nat.count Nat.Prime 103 = 26 :=
-  count_add_exact 101 2 25 1 rank_101 (by decide +kernel)
+  count_add_exact 101 2 25 1 rank_101
 
 private theorem rank_107 : Nat.count Nat.Prime 107 = 27 :=
-  count_add_exact 103 4 26 1 rank_103 (by decide +kernel)
+  count_add_exact 103 4 26 1 rank_103
 
 private theorem rank_109 : Nat.count Nat.Prime 109 = 28 :=
-  count_add_exact 107 2 27 1 rank_107 (by decide +kernel)
+  count_add_exact 107 2 27 1 rank_107
 
 private theorem rank_113 : Nat.count Nat.Prime 113 = 29 :=
-  count_add_exact 109 4 28 1 rank_109 (by decide +kernel)
+  count_add_exact 109 4 28 1 rank_109
 
 private theorem rank_127 : Nat.count Nat.Prime 127 = 30 :=
-  count_add_exact 113 14 29 1 rank_113 (by decide +kernel)
+  count_add_exact 113 14 29 1 rank_113
 
 private theorem rank_131 : Nat.count Nat.Prime 131 = 31 :=
-  count_add_exact 127 4 30 1 rank_127 (by decide +kernel)
+  count_add_exact 127 4 30 1 rank_127
 
 private theorem rank_137 : Nat.count Nat.Prime 137 = 32 :=
-  count_add_exact 131 6 31 1 rank_131 (by decide +kernel)
+  count_add_exact 131 6 31 1 rank_131
 
 private theorem rank_139 : Nat.count Nat.Prime 139 = 33 :=
-  count_add_exact 137 2 32 1 rank_137 (by decide +kernel)
+  count_add_exact 137 2 32 1 rank_137
 
 private theorem rank_149 : Nat.count Nat.Prime 149 = 34 :=
-  count_add_exact 139 10 33 1 rank_139 (by decide +kernel)
+  count_add_exact 139 10 33 1 rank_139
 
 private theorem rank_151 : Nat.count Nat.Prime 151 = 35 :=
-  count_add_exact 149 2 34 1 rank_149 (by decide +kernel)
+  count_add_exact 149 2 34 1 rank_149
 
 private theorem rank_157 : Nat.count Nat.Prime 157 = 36 :=
-  count_add_exact 151 6 35 1 rank_151 (by decide +kernel)
+  count_add_exact 151 6 35 1 rank_151
 
 private theorem rank_163 : Nat.count Nat.Prime 163 = 37 :=
-  count_add_exact 157 6 36 1 rank_157 (by decide +kernel)
+  count_add_exact 157 6 36 1 rank_157
 
 private theorem rank_167 : Nat.count Nat.Prime 167 = 38 :=
-  count_add_exact 163 4 37 1 rank_163 (by decide +kernel)
+  count_add_exact 163 4 37 1 rank_163
 
 private theorem rank_173 : Nat.count Nat.Prime 173 = 39 :=
-  count_add_exact 167 6 38 1 rank_167 (by decide +kernel)
+  count_add_exact 167 6 38 1 rank_167
 
 private theorem rank_179 : Nat.count Nat.Prime 179 = 40 :=
-  count_add_exact 173 6 39 1 rank_173 (by decide +kernel)
+  count_add_exact 173 6 39 1 rank_173
 
 private theorem rank_181 : Nat.count Nat.Prime 181 = 41 :=
-  count_add_exact 179 2 40 1 rank_179 (by decide +kernel)
+  count_add_exact 179 2 40 1 rank_179
 
 private theorem rank_191 : Nat.count Nat.Prime 191 = 42 :=
-  count_add_exact 181 10 41 1 rank_181 (by decide +kernel)
+  count_add_exact 181 10 41 1 rank_181
 
 private theorem rank_193 : Nat.count Nat.Prime 193 = 43 :=
-  count_add_exact 191 2 42 1 rank_191 (by decide +kernel)
+  count_add_exact 191 2 42 1 rank_191
 
 private theorem rank_197 : Nat.count Nat.Prime 197 = 44 :=
-  count_add_exact 193 4 43 1 rank_193 (by decide +kernel)
+  count_add_exact 193 4 43 1 rank_193
 
 private theorem rank_199 : Nat.count Nat.Prime 199 = 45 :=
-  count_add_exact 197 2 44 1 rank_197 (by decide +kernel)
+  count_add_exact 197 2 44 1 rank_197
 
 private theorem rank_211 : Nat.count Nat.Prime 211 = 46 :=
-  count_add_exact 199 12 45 1 rank_199 (by decide +kernel)
+  count_add_exact 199 12 45 1 rank_199
 
 private theorem rank_223 : Nat.count Nat.Prime 223 = 47 :=
-  count_add_exact 211 12 46 1 rank_211 (by decide +kernel)
+  count_add_exact 211 12 46 1 rank_211
 
 private theorem rank_227 : Nat.count Nat.Prime 227 = 48 :=
-  count_add_exact 223 4 47 1 rank_223 (by decide +kernel)
+  count_add_exact 223 4 47 1 rank_223
 
 private theorem rank_229 : Nat.count Nat.Prime 229 = 49 :=
-  count_add_exact 227 2 48 1 rank_227 (by decide +kernel)
+  count_add_exact 227 2 48 1 rank_227
 
 private theorem rank_233 : Nat.count Nat.Prime 233 = 50 :=
-  count_add_exact 229 4 49 1 rank_229 (by decide +kernel)
+  count_add_exact 229 4 49 1 rank_229
 
 private theorem rank_239 : Nat.count Nat.Prime 239 = 51 :=
-  count_add_exact 233 6 50 1 rank_233 (by decide +kernel)
+  count_add_exact 233 6 50 1 rank_233
 
 private theorem rank_241 : Nat.count Nat.Prime 241 = 52 :=
-  count_add_exact 239 2 51 1 rank_239 (by decide +kernel)
+  count_add_exact 239 2 51 1 rank_239
 
 private theorem rank_251 : Nat.count Nat.Prime 251 = 53 :=
-  count_add_exact 241 10 52 1 rank_241 (by decide +kernel)
+  count_add_exact 241 10 52 1 rank_241
 
 private theorem rank_257 : Nat.count Nat.Prime 257 = 54 :=
-  count_add_exact 251 6 53 1 rank_251 (by decide +kernel)
+  count_add_exact 251 6 53 1 rank_251
 
 private theorem rank_263 : Nat.count Nat.Prime 263 = 55 :=
-  count_add_exact 257 6 54 1 rank_257 (by decide +kernel)
+  count_add_exact 257 6 54 1 rank_257
 
 private theorem rank_269 : Nat.count Nat.Prime 269 = 56 :=
-  count_add_exact 263 6 55 1 rank_263 (by decide +kernel)
+  count_add_exact 263 6 55 1 rank_263
 
 private theorem rank_271 : Nat.count Nat.Prime 271 = 57 :=
-  count_add_exact 269 2 56 1 rank_269 (by decide +kernel)
+  count_add_exact 269 2 56 1 rank_269
 
 private theorem rank_277 : Nat.count Nat.Prime 277 = 58 :=
-  count_add_exact 271 6 57 1 rank_271 (by decide +kernel)
+  count_add_exact 271 6 57 1 rank_271
 
 private theorem rank_281 : Nat.count Nat.Prime 281 = 59 :=
-  count_add_exact 277 4 58 1 rank_277 (by decide +kernel)
+  count_add_exact 277 4 58 1 rank_277
 
 private theorem rank_283 : Nat.count Nat.Prime 283 = 60 :=
-  count_add_exact 281 2 59 1 rank_281 (by decide +kernel)
+  count_add_exact 281 2 59 1 rank_281
 
 private theorem rank_293 : Nat.count Nat.Prime 293 = 61 :=
-  count_add_exact 283 10 60 1 rank_283 (by decide +kernel)
+  count_add_exact 283 10 60 1 rank_283
 
 private theorem rank_307 : Nat.count Nat.Prime 307 = 62 :=
-  count_add_exact 293 14 61 1 rank_293 (by decide +kernel)
+  count_add_exact 293 14 61 1 rank_293
 
 private theorem rank_311 : Nat.count Nat.Prime 311 = 63 :=
-  count_add_exact 307 4 62 1 rank_307 (by decide +kernel)
+  count_add_exact 307 4 62 1 rank_307
 
 private theorem rank_313 : Nat.count Nat.Prime 313 = 64 :=
-  count_add_exact 311 2 63 1 rank_311 (by decide +kernel)
+  count_add_exact 311 2 63 1 rank_311
 
 private theorem rank_317 : Nat.count Nat.Prime 317 = 65 :=
-  count_add_exact 313 4 64 1 rank_313 (by decide +kernel)
+  count_add_exact 313 4 64 1 rank_313
 
 private theorem rank_331 : Nat.count Nat.Prime 331 = 66 :=
-  count_add_exact 317 14 65 1 rank_317 (by decide +kernel)
+  count_add_exact 317 14 65 1 rank_317
 
 private theorem rank_337 : Nat.count Nat.Prime 337 = 67 :=
-  count_add_exact 331 6 66 1 rank_331 (by decide +kernel)
+  count_add_exact 331 6 66 1 rank_331
 
 private theorem rank_347 : Nat.count Nat.Prime 347 = 68 :=
-  count_add_exact 337 10 67 1 rank_337 (by decide +kernel)
+  count_add_exact 337 10 67 1 rank_337
 
 private theorem rank_349 : Nat.count Nat.Prime 349 = 69 :=
-  count_add_exact 347 2 68 1 rank_347 (by decide +kernel)
+  count_add_exact 347 2 68 1 rank_347
 
 private theorem rank_353 : Nat.count Nat.Prime 353 = 70 :=
-  count_add_exact 349 4 69 1 rank_349 (by decide +kernel)
+  count_add_exact 349 4 69 1 rank_349
 
 private theorem rank_359 : Nat.count Nat.Prime 359 = 71 :=
-  count_add_exact 353 6 70 1 rank_353 (by decide +kernel)
+  count_add_exact 353 6 70 1 rank_353
 
 private theorem rank_367 : Nat.count Nat.Prime 367 = 72 :=
-  count_add_exact 359 8 71 1 rank_359 (by decide +kernel)
+  count_add_exact 359 8 71 1 rank_359
 
 private theorem rank_373 : Nat.count Nat.Prime 373 = 73 :=
-  count_add_exact 367 6 72 1 rank_367 (by decide +kernel)
+  count_add_exact 367 6 72 1 rank_367
 
 private theorem rank_379 : Nat.count Nat.Prime 379 = 74 :=
-  count_add_exact 373 6 73 1 rank_373 (by decide +kernel)
+  count_add_exact 373 6 73 1 rank_373
 
 private theorem rank_383 : Nat.count Nat.Prime 383 = 75 :=
-  count_add_exact 379 4 74 1 rank_379 (by decide +kernel)
+  count_add_exact 379 4 74 1 rank_379
 
 private theorem rank_389 : Nat.count Nat.Prime 389 = 76 :=
-  count_add_exact 383 6 75 1 rank_383 (by decide +kernel)
+  count_add_exact 383 6 75 1 rank_383
 
 private theorem rank_397 : Nat.count Nat.Prime 397 = 77 :=
-  count_add_exact 389 8 76 1 rank_389 (by decide +kernel)
+  count_add_exact 389 8 76 1 rank_389
 
 private theorem rank_401 : Nat.count Nat.Prime 401 = 78 :=
-  count_add_exact 397 4 77 1 rank_397 (by decide +kernel)
+  count_add_exact 397 4 77 1 rank_397
 
 private theorem rank_409 : Nat.count Nat.Prime 409 = 79 :=
-  count_add_exact 401 8 78 1 rank_401 (by decide +kernel)
+  count_add_exact 401 8 78 1 rank_401
 
 private theorem rank_419 : Nat.count Nat.Prime 419 = 80 :=
-  count_add_exact 409 10 79 1 rank_409 (by decide +kernel)
+  count_add_exact 409 10 79 1 rank_409
 
 private theorem rank_421 : Nat.count Nat.Prime 421 = 81 :=
-  count_add_exact 419 2 80 1 rank_419 (by decide +kernel)
+  count_add_exact 419 2 80 1 rank_419
 
 private theorem rank_431 : Nat.count Nat.Prime 431 = 82 :=
-  count_add_exact 421 10 81 1 rank_421 (by decide +kernel)
+  count_add_exact 421 10 81 1 rank_421
 
 private theorem rank_433 : Nat.count Nat.Prime 433 = 83 :=
-  count_add_exact 431 2 82 1 rank_431 (by decide +kernel)
+  count_add_exact 431 2 82 1 rank_431
 
 private theorem rank_439 : Nat.count Nat.Prime 439 = 84 :=
-  count_add_exact 433 6 83 1 rank_433 (by decide +kernel)
+  count_add_exact 433 6 83 1 rank_433
 
 private theorem rank_443 : Nat.count Nat.Prime 443 = 85 :=
-  count_add_exact 439 4 84 1 rank_439 (by decide +kernel)
+  count_add_exact 439 4 84 1 rank_439
 
 private theorem rank_449 : Nat.count Nat.Prime 449 = 86 :=
-  count_add_exact 443 6 85 1 rank_443 (by decide +kernel)
+  count_add_exact 443 6 85 1 rank_443
 
 private theorem rank_457 : Nat.count Nat.Prime 457 = 87 :=
-  count_add_exact 449 8 86 1 rank_449 (by decide +kernel)
+  count_add_exact 449 8 86 1 rank_449
 
 private theorem rank_461 : Nat.count Nat.Prime 461 = 88 :=
-  count_add_exact 457 4 87 1 rank_457 (by decide +kernel)
+  count_add_exact 457 4 87 1 rank_457
 
 private theorem rank_463 : Nat.count Nat.Prime 463 = 89 :=
-  count_add_exact 461 2 88 1 rank_461 (by decide +kernel)
+  count_add_exact 461 2 88 1 rank_461
 
 private theorem rank_467 : Nat.count Nat.Prime 467 = 90 :=
-  count_add_exact 463 4 89 1 rank_463 (by decide +kernel)
+  count_add_exact 463 4 89 1 rank_463
 
 private theorem rank_479 : Nat.count Nat.Prime 479 = 91 :=
-  count_add_exact 467 12 90 1 rank_467 (by decide +kernel)
+  count_add_exact 467 12 90 1 rank_467
 
 private theorem rank_487 : Nat.count Nat.Prime 487 = 92 :=
-  count_add_exact 479 8 91 1 rank_479 (by decide +kernel)
+  count_add_exact 479 8 91 1 rank_479
 
 private theorem rank_491 : Nat.count Nat.Prime 491 = 93 :=
-  count_add_exact 487 4 92 1 rank_487 (by decide +kernel)
+  count_add_exact 487 4 92 1 rank_487
 
 private theorem rank_499 : Nat.count Nat.Prime 499 = 94 :=
-  count_add_exact 491 8 93 1 rank_491 (by decide +kernel)
+  count_add_exact 491 8 93 1 rank_491
 
 private theorem rank_503 : Nat.count Nat.Prime 503 = 95 :=
-  count_add_exact 499 4 94 1 rank_499 (by decide +kernel)
+  count_add_exact 499 4 94 1 rank_499
 
 private theorem rank_509 : Nat.count Nat.Prime 509 = 96 :=
-  count_add_exact 503 6 95 1 rank_503 (by decide +kernel)
+  count_add_exact 503 6 95 1 rank_503
 
 private theorem rank_521 : Nat.count Nat.Prime 521 = 97 :=
-  count_add_exact 509 12 96 1 rank_509 (by decide +kernel)
+  count_add_exact 509 12 96 1 rank_509
 
 private theorem rank_523 : Nat.count Nat.Prime 523 = 98 :=
-  count_add_exact 521 2 97 1 rank_521 (by decide +kernel)
+  count_add_exact 521 2 97 1 rank_521
 
 private theorem rank_541 : Nat.count Nat.Prime 541 = 99 :=
-  count_add_exact 523 18 98 1 rank_523 (by decide +kernel)
+  count_add_exact 523 18 98 1 rank_523
 
 private theorem nth_prime_at {n p : ℕ}
     (hp : Nat.Prime p) (hc : Nat.count Nat.Prime p = n - 1) : prime n = p := by
   simpa only [prime, hc] using (Nat.nth_count (p := Nat.Prime) hp)
 
-set_option maxRecDepth 10000 in
 private theorem prime_77711 : Nat.Prime 77711 := by
-  refine pratt 77711 14 [(2, 1), (5, 1), (19, 1), (409, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77711 14 [(2, 1), (5, 1), (19, 1), (409, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_77713 : Nat.Prime 77713 := by
-  refine pratt 77713 7 [(2, 4), (3, 1), (1619, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77713 7 [(2, 4), (3, 1), (1619, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_19936739 : Nat.Prime 19936739 := by
-  refine pratt 19936739 2 [(2, 1), (19, 1), (73, 1), (7187, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 19936739 2 [(2, 1), (19, 1), (73, 1), (7187, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_2791143461 : Nat.Prime 2791143461 := by
-  refine pratt 2791143461 10 [(2, 2), (5, 1), (7, 1), (19936739, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 2791143461 10 [(2, 2), (5, 1), (7, 1), (19936739, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl
@@ -1001,9 +975,8 @@ private theorem prime_2791143461 : Nat.Prime 2791143461 := by
   · norm_num
   · exact prime_19936739
 
-set_option maxRecDepth 10000 in
 private theorem prime_33493721533 : Nat.Prime 33493721533 := by
-  refine pratt 33493721533 5 [(2, 2), (3, 1), (2791143461, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 33493721533 5 [(2, 2), (3, 1), (2791143461, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl
@@ -1011,62 +984,40 @@ private theorem prime_33493721533 : Nat.Prime 33493721533 := by
   · norm_num
   · exact prime_2791143461
 
-set_option maxRecDepth 10000 in
 private theorem prime_77731 : Nat.Prime 77731 := by
-  refine pratt 77731 2 [(2, 1), (3, 1), (5, 1), (2591, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77731 2 [(2, 1), (3, 1), (5, 1), (2591, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_777737 : Nat.Prime 777737 := by
-  refine pratt 777737 3 [(2, 3), (67, 1), (1451, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 777737 3 [(2, 3), (67, 1), (1451, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_38873 : Nat.Prime 38873 := by
-  refine pratt 38873 3 [(2, 3), (43, 1), (113, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 38873 3 [(2, 3), (43, 1), (113, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_77747 : Nat.Prime 77747 := by
-  refine pratt 77747 2 [(2, 1), (38873, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77747 2 [(2, 1), (38873, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl
   · norm_num
   · exact prime_38873
 
-set_option maxRecDepth 10000 in
 private theorem prime_58655941 : Nat.Prime 58655941 := by
-  refine pratt 58655941 22 [(2, 2), (3, 1), (5, 1), (7, 2), (71, 1), (281, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 58655941 22 [(2, 2), (3, 1), (5, 1), (7, 2), (71, 1), (281, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_77777777767 : Nat.Prime 77777777767 := by
-  refine pratt 77777777767 3 [(2, 1), (3, 1), (13, 1), (17, 1), (58655941, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77777777767 3 [(2, 1), (3, 1), (13, 1), (17, 1), (58655941, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl
@@ -1076,36 +1027,20 @@ private theorem prime_77777777767 : Nat.Prime 77777777767 := by
   · norm_num
   · exact prime_58655941
 
-set_option maxRecDepth 10000 in
 private theorem prime_7777777777771 : Nat.Prime 7777777777771 := by
-  refine pratt 7777777777771 10 [(2, 1), (3, 1), (5, 1), (7, 2), (11, 1), (13, 1), (37, 1), (101, 1), (9901, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 7777777777771 10 [(2, 1), (3, 1), (5, 1), (7, 2), (11, 1), (13, 1), (37, 1), (101, 1), (9901, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_505639 : Nat.Prime 505639 := by
-  refine pratt 505639 6 [(2, 1), (3, 2), (7, 1), (4013, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 505639 6 [(2, 1), (3, 2), (7, 1), (4013, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_12135337 : Nat.Prime 12135337 := by
-  refine pratt 12135337 5 [(2, 3), (3, 1), (505639, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 12135337 5 [(2, 3), (3, 1), (505639, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl
@@ -1113,18 +1048,16 @@ private theorem prime_12135337 : Nat.Prime 12135337 := by
   · norm_num
   · exact prime_505639
 
-set_option maxRecDepth 10000 in
 private theorem prime_48541349 : Nat.Prime 48541349 := by
-  refine pratt 48541349 2 [(2, 2), (12135337, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 48541349 2 [(2, 2), (12135337, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl
   · norm_num
   · exact prime_12135337
 
-set_option maxRecDepth 10000 in
 private theorem prime_10873262177 : Nat.Prime 10873262177 := by
-  refine pratt 10873262177 6 [(2, 5), (7, 1), (48541349, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 10873262177 6 [(2, 5), (7, 1), (48541349, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl
@@ -1132,9 +1065,8 @@ private theorem prime_10873262177 : Nat.Prime 10873262177 := by
   · norm_num
   · exact prime_48541349
 
-set_option maxRecDepth 10000 in
 private theorem prime_652395730621 : Nat.Prime 652395730621 := by
-  refine pratt 652395730621 6 [(2, 2), (3, 1), (5, 1), (10873262177, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 652395730621 6 [(2, 2), (3, 1), (5, 1), (10873262177, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl
@@ -1143,61 +1075,40 @@ private theorem prime_652395730621 : Nat.Prime 652395730621 := by
   · norm_num
   · exact prime_10873262177
 
-set_option maxRecDepth 10000 in
 private theorem prime_38891 : Nat.Prime 38891 := by
-  refine pratt 38891 2 [(2, 1), (5, 1), (3889, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 38891 2 [(2, 1), (5, 1), (3889, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_77783 : Nat.Prime 77783 := by
-  refine pratt 77783 5 [(2, 1), (38891, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77783 5 [(2, 1), (38891, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl
   · norm_num
   · exact prime_38891
 
-set_option maxRecDepth 10000 in
 private theorem prime_77101 : Nat.Prime 77101 := by
-  refine pratt 77101 7 [(2, 2), (3, 1), (5, 2), (257, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77101 7 [(2, 2), (3, 1), (5, 2), (257, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_77777107 : Nat.Prime 77777107 := by
-  refine pratt 77777107 5 [(2, 1), (3, 1), (11, 2), (149, 1), (719, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77777107 5 [(2, 1), (3, 1), (11, 2), (149, 1), (719, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_66137 : Nat.Prime 66137 := by
-  refine pratt 66137 3 [(2, 3), (7, 1), (1181, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 66137 3 [(2, 3), (7, 1), (1181, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_77777113 : Nat.Prime 77777113 := by
-  refine pratt 77777113 10 [(2, 3), (3, 1), (7, 2), (66137, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77777113 10 [(2, 3), (3, 1), (7, 2), (66137, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl
@@ -1206,37 +1117,30 @@ private theorem prime_77777113 : Nat.Prime 77777113 := by
   · norm_num
   · exact prime_66137
 
-set_option maxRecDepth 10000 in
 private theorem prime_22349 : Nat.Prime 22349 := by
-  refine pratt 22349 2 [(2, 2), (37, 1), (151, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 22349 2 [(2, 2), (37, 1), (151, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_44699 : Nat.Prime 44699 := by
-  refine pratt 44699 2 [(2, 1), (22349, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 44699 2 [(2, 1), (22349, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl
   · norm_num
   · exact prime_22349
 
-set_option maxRecDepth 10000 in
 private theorem prime_89399 : Nat.Prime 89399 := by
-  refine pratt 89399 7 [(2, 1), (44699, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 89399 7 [(2, 1), (44699, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl
   · norm_num
   · exact prime_44699
 
-set_option maxRecDepth 10000 in
 private theorem prime_77777131 : Nat.Prime 77777131 := by
-  refine pratt 77777131 15 [(2, 1), (3, 1), (5, 1), (29, 1), (89399, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77777131 15 [(2, 1), (3, 1), (5, 1), (29, 1), (89399, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl
@@ -1246,30 +1150,20 @@ private theorem prime_77777131 : Nat.Prime 77777131 := by
   · norm_num
   · exact prime_89399
 
-set_option maxRecDepth 10000 in
 private theorem prime_77137 : Nat.Prime 77137 := by
-  refine pratt 77137 13 [(2, 4), (3, 1), (1607, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77137 13 [(2, 4), (3, 1), (1607, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_20359 : Nat.Prime 20359 := by
-  refine pratt 20359 11 [(2, 1), (3, 3), (13, 1), (29, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 20359 11 [(2, 1), (3, 3), (13, 1), (29, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_7777139 : Nat.Prime 7777139 := by
-  refine pratt 7777139 2 [(2, 1), (191, 1), (20359, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 7777139 2 [(2, 1), (191, 1), (20359, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl
@@ -1277,18 +1171,14 @@ private theorem prime_7777139 : Nat.Prime 7777139 := by
   · norm_num
   · exact prime_20359
 
-set_option maxRecDepth 10000 in
 private theorem prime_27953 : Nat.Prime 27953 := by
-  refine pratt 27953 3 [(2, 4), (1747, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 27953 3 [(2, 4), (1747, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_77777777777149 : Nat.Prime 77777777777149 := by
-  refine pratt 77777777777149 2 [(2, 2), (3, 2), (47, 1), (179, 1), (9187, 1), (27953, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77777777777149 2 [(2, 2), (3, 2), (47, 1), (179, 1), (9187, 1), (27953, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
@@ -1299,32 +1189,20 @@ private theorem prime_77777777777149 : Nat.Prime 77777777777149 := by
   · norm_num
   · exact prime_27953
 
-set_option maxRecDepth 10000 in
 private theorem prime_94207 : Nat.Prime 94207 := by
-  refine pratt 94207 6 [(2, 1), (3, 1), (7, 1), (2243, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 94207 6 [(2, 1), (3, 1), (7, 1), (2243, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_20640127 : Nat.Prime 20640127 := by
-  refine pratt 20640127 3 [(2, 1), (3, 1), (13, 1), (71, 1), (3727, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 20640127 3 [(2, 1), (3, 1), (13, 1), (71, 1), (3727, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_7777777777157 : Nat.Prime 7777777777157 := by
-  refine pratt 7777777777157 2 [(2, 2), (94207, 1), (20640127, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 7777777777157 2 [(2, 2), (94207, 1), (20640127, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl
@@ -1332,20 +1210,14 @@ private theorem prime_7777777777157 : Nat.Prime 7777777777157 := by
   · exact prime_94207
   · exact prime_20640127
 
-set_option maxRecDepth 10000 in
 private theorem prime_2965847 : Nat.Prime 2965847 := by
-  refine pratt 2965847 5 [(2, 1), (13, 1), (37, 1), (3083, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 2965847 5 [(2, 1), (13, 1), (37, 1), (3083, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_2504094634543839451 : Nat.Prime 2504094634543839451 := by
-  refine pratt 2504094634543839451 2 [(2, 1), (3, 1), (5, 2), (821, 1), (1609, 1), (4261, 1), (2965847, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 2504094634543839451 2 [(2, 1), (3, 1), (5, 2), (821, 1), (1609, 1), (4261, 1), (2965847, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -1357,54 +1229,32 @@ private theorem prime_2504094634543839451 : Nat.Prime 2504094634543839451 := by
   · norm_num
   · exact prime_2965847
 
-set_option maxRecDepth 10000 in
 private theorem prime_77167 : Nat.Prime 77167 := by
-  refine pratt 77167 21 [(2, 1), (3, 3), (1429, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77167 21 [(2, 1), (3, 3), (1429, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_777173 : Nat.Prime 777173 := by
-  refine pratt 777173 2 [(2, 2), (11, 1), (17, 1), (1039, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 777173 2 [(2, 2), (11, 1), (17, 1), (1039, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_4941421 : Nat.Prime 4941421 := by
-  refine pratt 4941421 2 [(2, 2), (3, 1), (5, 1), (11, 1), (7487, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 4941421 2 [(2, 2), (3, 1), (5, 1), (11, 1), (7487, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_78699809 : Nat.Prime 78699809 := by
-  refine pratt 78699809 6 [(2, 5), (11, 1), (47, 1), (67, 1), (71, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 78699809 6 [(2, 5), (11, 1), (47, 1), (67, 1), (71, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_777777777777179 : Nat.Prime 777777777777179 := by
-  refine pratt 777777777777179 2 [(2, 1), (4941421, 1), (78699809, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 777777777777179 2 [(2, 1), (4941421, 1), (78699809, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl
@@ -1412,18 +1262,14 @@ private theorem prime_777777777777179 : Nat.Prime 777777777777179 := by
   · exact prime_4941421
   · exact prime_78699809
 
-set_option maxRecDepth 10000 in
 private theorem prime_12953 : Nat.Prime 12953 := by
-  refine pratt 12953 3 [(2, 3), (1619, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 12953 3 [(2, 3), (1619, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_777181 : Nat.Prime 777181 := by
-  refine pratt 777181 2 [(2, 2), (3, 1), (5, 1), (12953, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 777181 2 [(2, 2), (3, 1), (5, 1), (12953, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl
@@ -1432,45 +1278,26 @@ private theorem prime_777181 : Nat.Prime 777181 := by
   · norm_num
   · exact prime_12953
 
-set_option maxRecDepth 10000 in
 private theorem prime_77191 : Nat.Prime 77191 := by
-  refine pratt 77191 6 [(2, 1), (3, 1), (5, 1), (31, 1), (83, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77191 6 [(2, 1), (3, 1), (5, 1), (31, 1), (83, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_77777197 : Nat.Prime 77777197 := by
-  refine pratt 77777197 6 [(2, 2), (3, 1), (7, 1), (43, 1), (61, 1), (353, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77777197 6 [(2, 2), (3, 1), (7, 1), (43, 1), (61, 1), (353, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_129533 : Nat.Prime 129533 := by
-  refine pratt 129533 2 [(2, 2), (13, 1), (47, 1), (53, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 129533 2 [(2, 2), (13, 1), (47, 1), (53, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_777199 : Nat.Prime 777199 := by
-  refine pratt 777199 6 [(2, 1), (3, 1), (129533, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 777199 6 [(2, 1), (3, 1), (129533, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl
@@ -1478,43 +1305,28 @@ private theorem prime_777199 : Nat.Prime 777199 := by
   · norm_num
   · exact prime_129533
 
-set_option maxRecDepth 10000 in
 private theorem prime_3888611 : Nat.Prime 3888611 := by
-  refine pratt 3888611 2 [(2, 1), (5, 1), (11, 1), (23, 1), (29, 1), (53, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 3888611 2 [(2, 1), (5, 1), (11, 1), (23, 1), (29, 1), (53, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_7777223 : Nat.Prime 7777223 := by
-  refine pratt 7777223 5 [(2, 1), (3888611, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 7777223 5 [(2, 1), (3888611, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl
   · norm_num
   · exact prime_3888611
 
-set_option maxRecDepth 10000 in
 private theorem prime_7337521 : Nat.Prime 7337521 := by
-  refine pratt 7337521 46 [(2, 4), (3, 3), (5, 1), (43, 1), (79, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 7337521 46 [(2, 4), (3, 3), (5, 1), (43, 1), (79, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_777777227 : Nat.Prime 777777227 := by
-  refine pratt 777777227 2 [(2, 1), (53, 1), (7337521, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 777777227 2 [(2, 1), (53, 1), (7337521, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl
@@ -1522,85 +1334,52 @@ private theorem prime_777777227 : Nat.Prime 777777227 := by
   · norm_num
   · exact prime_7337521
 
-set_option maxRecDepth 10000 in
 private theorem prime_48611077 : Nat.Prime 48611077 := by
-  refine pratt 48611077 2 [(2, 2), (3, 1), (29, 1), (41, 1), (3407, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 48611077 2 [(2, 2), (3, 1), (29, 1), (41, 1), (3407, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_777777233 : Nat.Prime 777777233 := by
-  refine pratt 777777233 3 [(2, 4), (48611077, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 777777233 3 [(2, 4), (48611077, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl
   · norm_num
   · exact prime_48611077
 
-set_option maxRecDepth 10000 in
 private theorem prime_77239 : Nat.Prime 77239 := by
-  refine pratt 77239 3 [(2, 1), (3, 2), (7, 1), (613, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77239 3 [(2, 1), (3, 2), (7, 1), (613, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_777241 : Nat.Prime 777241 := by
-  refine pratt 777241 7 [(2, 3), (3, 2), (5, 1), (17, 1), (127, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 777241 7 [(2, 3), (3, 2), (5, 1), (17, 1), (127, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_777251 : Nat.Prime 777251 := by
-  refine pratt 777251 2 [(2, 1), (5, 3), (3109, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 777251 2 [(2, 1), (5, 3), (3109, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_42221 : Nat.Prime 42221 := by
-  refine pratt 42221 2 [(2, 2), (5, 1), (2111, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 42221 2 [(2, 2), (5, 1), (2111, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_30298661 : Nat.Prime 30298661 := by
-  refine pratt 30298661 2 [(2, 2), (5, 1), (7, 2), (43, 1), (719, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 30298661 2 [(2, 2), (5, 1), (7, 2), (43, 1), (719, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_97222222222157 : Nat.Prime 97222222222157 := by
-  refine pratt 97222222222157 2 [(2, 2), (19, 1), (42221, 1), (30298661, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 97222222222157 2 [(2, 2), (19, 1), (42221, 1), (30298661, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl
@@ -1609,50 +1388,34 @@ private theorem prime_97222222222157 : Nat.Prime 97222222222157 := by
   · exact prime_42221
   · exact prime_30298661
 
-set_option maxRecDepth 10000 in
 private theorem prime_777777777777257 : Nat.Prime 777777777777257 := by
-  refine pratt 777777777777257 3 [(2, 3), (97222222222157, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 777777777777257 3 [(2, 3), (97222222222157, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl
   · norm_num
   · exact prime_97222222222157
 
-set_option maxRecDepth 10000 in
 private theorem prime_77263 : Nat.Prime 77263 := by
-  refine pratt 77263 5 [(2, 1), (3, 1), (79, 1), (163, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77263 5 [(2, 1), (3, 1), (79, 1), (163, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_77269 : Nat.Prime 77269 := by
-  refine pratt 77269 2 [(2, 2), (3, 1), (47, 1), (137, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77269 2 [(2, 2), (3, 1), (47, 1), (137, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_40933 : Nat.Prime 40933 := by
-  refine pratt 40933 2 [(2, 2), (3, 3), (379, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 40933 2 [(2, 2), (3, 3), (379, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_7777271 : Nat.Prime 7777271 := by
-  refine pratt 7777271 13 [(2, 1), (5, 1), (19, 1), (40933, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 7777271 13 [(2, 1), (5, 1), (19, 1), (40933, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl
@@ -1661,51 +1424,34 @@ private theorem prime_7777271 : Nat.Prime 7777271 := by
   · norm_num
   · exact prime_40933
 
-set_option maxRecDepth 10000 in
 private theorem prime_777277 : Nat.Prime 777277 := by
-  refine pratt 777277 2 [(2, 2), (3, 4), (2399, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 777277 2 [(2, 2), (3, 4), (2399, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_777777281 : Nat.Prime 777777281 := by
-  refine pratt 777777281 3 [(2, 7), (5, 1), (7, 1), (139, 1), (1249, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 777777281 3 [(2, 7), (5, 1), (7, 1), (139, 1), (1249, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_13693 : Nat.Prime 13693 := by
-  refine pratt 13693 6 [(2, 2), (3, 1), (7, 1), (163, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 13693 6 [(2, 2), (3, 1), (7, 1), (163, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_54773 : Nat.Prime 54773 := by
-  refine pratt 54773 2 [(2, 2), (13693, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 54773 2 [(2, 2), (13693, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl
   · norm_num
   · exact prime_13693
 
-set_option maxRecDepth 10000 in
 private theorem prime_1095461 : Nat.Prime 1095461 := by
-  refine pratt 1095461 2 [(2, 2), (5, 1), (54773, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 1095461 2 [(2, 2), (5, 1), (54773, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl
@@ -1713,9 +1459,8 @@ private theorem prime_1095461 : Nat.Prime 1095461 := by
   · norm_num
   · exact prime_54773
 
-set_option maxRecDepth 10000 in
 private theorem prime_777777311 : Nat.Prime 777777311 := by
-  refine pratt 777777311 11 [(2, 1), (5, 1), (71, 1), (1095461, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 777777311 11 [(2, 1), (5, 1), (71, 1), (1095461, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl
@@ -1724,79 +1469,52 @@ private theorem prime_777777311 : Nat.Prime 777777311 := by
   · norm_num
   · exact prime_1095461
 
-set_option maxRecDepth 10000 in
 private theorem prime_777313 : Nat.Prime 777313 := by
-  refine pratt 777313 5 [(2, 5), (3, 2), (2699, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 777313 5 [(2, 5), (3, 2), (2699, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_77317 : Nat.Prime 77317 := by
-  refine pratt 77317 2 [(2, 2), (3, 1), (17, 1), (379, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77317 2 [(2, 2), (3, 1), (17, 1), (379, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_7777337 : Nat.Prime 7777337 := by
-  refine pratt 7777337 3 [(2, 3), (7, 1), (29, 1), (4789, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 7777337 3 [(2, 3), (7, 1), (29, 1), (4789, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_77347 : Nat.Prime 77347 := by
-  refine pratt 77347 3 [(2, 1), (3, 2), (4297, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77347 3 [(2, 1), (3, 2), (4297, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_97169 : Nat.Prime 97169 := by
-  refine pratt 97169 3 [(2, 4), (6073, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 97169 3 [(2, 4), (6073, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_777353 : Nat.Prime 777353 := by
-  refine pratt 777353 3 [(2, 3), (97169, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 777353 3 [(2, 3), (97169, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl
   · norm_num
   · exact prime_97169
 
-set_option maxRecDepth 10000 in
 private theorem prime_12893 : Nat.Prime 12893 := by
-  refine pratt 12893 3 [(2, 2), (11, 1), (293, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 12893 3 [(2, 2), (11, 1), (293, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_77359 : Nat.Prime 77359 := by
-  refine pratt 77359 3 [(2, 1), (3, 1), (12893, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77359 3 [(2, 1), (3, 1), (12893, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl
@@ -1804,20 +1522,14 @@ private theorem prime_77359 : Nat.Prime 77359 := by
   · norm_num
   · exact prime_12893
 
-set_option maxRecDepth 10000 in
 private theorem prime_34057 : Nat.Prime 34057 := by
-  refine pratt 34057 5 [(2, 3), (3, 2), (11, 1), (43, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 34057 5 [(2, 3), (3, 2), (11, 1), (43, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_1021711 : Nat.Prime 1021711 := by
-  refine pratt 1021711 3 [(2, 1), (3, 1), (5, 1), (34057, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 1021711 3 [(2, 1), (3, 1), (5, 1), (34057, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl
@@ -1826,9 +1538,8 @@ private theorem prime_1021711 : Nat.Prime 1021711 := by
   · norm_num
   · exact prime_34057
 
-set_option maxRecDepth 10000 in
 private theorem prime_686589793 : Nat.Prime 686589793 := by
-  refine pratt 686589793 10 [(2, 5), (3, 1), (7, 1), (1021711, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 686589793 10 [(2, 5), (3, 1), (7, 1), (1021711, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl
@@ -1837,9 +1548,8 @@ private theorem prime_686589793 : Nat.Prime 686589793 := by
   · norm_num
   · exact prime_1021711
 
-set_option maxRecDepth 10000 in
 private theorem prime_40963460294283773 : Nat.Prime 40963460294283773 := by
-  refine pratt 40963460294283773 2 [(2, 2), (7, 2), (19, 1), (37, 1), (433, 1), (686589793, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 40963460294283773 2 [(2, 2), (7, 2), (19, 1), (37, 1), (433, 1), (686589793, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
@@ -1850,20 +1560,14 @@ private theorem prime_40963460294283773 : Nat.Prime 40963460294283773 := by
   · norm_num
   · exact prime_686589793
 
-set_option maxRecDepth 10000 in
 private theorem prime_64781 : Nat.Prime 64781 := by
-  refine pratt 64781 2 [(2, 2), (5, 1), (41, 1), (79, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 64781 2 [(2, 2), (5, 1), (41, 1), (79, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_777373 : Nat.Prime 777373 := by
-  refine pratt 777373 2 [(2, 2), (3, 1), (64781, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 777373 2 [(2, 2), (3, 1), (64781, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl
@@ -1871,20 +1575,14 @@ private theorem prime_777373 : Nat.Prime 777373 := by
   · norm_num
   · exact prime_64781
 
-set_option maxRecDepth 10000 in
 private theorem prime_11257 : Nat.Prime 11257 := by
-  refine pratt 11257 10 [(2, 3), (3, 1), (7, 1), (67, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 11257 10 [(2, 3), (3, 1), (7, 1), (67, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_8960573 : Nat.Prime 8960573 := by
-  refine pratt 8960573 2 [(2, 2), (199, 1), (11257, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 8960573 2 [(2, 2), (199, 1), (11257, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl
@@ -1892,9 +1590,8 @@ private theorem prime_8960573 : Nat.Prime 8960573 := by
   · norm_num
   · exact prime_11257
 
-set_option maxRecDepth 10000 in
 private theorem prime_555555527 : Nat.Prime 555555527 := by
-  refine pratt 555555527 5 [(2, 1), (31, 1), (8960573, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 555555527 5 [(2, 1), (31, 1), (8960573, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl
@@ -1902,9 +1599,8 @@ private theorem prime_555555527 : Nat.Prime 555555527 := by
   · norm_num
   · exact prime_8960573
 
-set_option maxRecDepth 10000 in
 private theorem prime_7777777379 : Nat.Prime 7777777379 := by
-  refine pratt 7777777379 6 [(2, 1), (7, 1), (555555527, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 7777777379 6 [(2, 1), (7, 1), (555555527, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl
@@ -1912,40 +1608,26 @@ private theorem prime_7777777379 : Nat.Prime 7777777379 := by
   · norm_num
   · exact prime_555555527
 
-set_option maxRecDepth 10000 in
 private theorem prime_77383 : Nat.Prime 77383 := by
-  refine pratt 77383 3 [(2, 1), (3, 3), (1433, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77383 3 [(2, 1), (3, 3), (1433, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_777389 : Nat.Prime 777389 := by
-  refine pratt 777389 2 [(2, 2), (109, 1), (1783, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 777389 2 [(2, 2), (109, 1), (1783, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_16069 : Nat.Prime 16069 := by
-  refine pratt 16069 2 [(2, 2), (3, 1), (13, 1), (103, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 16069 2 [(2, 2), (3, 1), (13, 1), (103, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_7777397 : Nat.Prime 7777397 := by
-  refine pratt 7777397 2 [(2, 2), (11, 2), (16069, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 7777397 2 [(2, 2), (11, 2), (16069, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl
@@ -1953,20 +1635,14 @@ private theorem prime_7777397 : Nat.Prime 7777397 := by
   · norm_num
   · exact prime_16069
 
-set_option maxRecDepth 10000 in
 private theorem prime_3888887 : Nat.Prime 3888887 := by
-  refine pratt 3888887 10 [(2, 1), (17, 1), (23, 1), (4973, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 3888887 10 [(2, 1), (17, 1), (23, 1), (4973, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_777777401 : Nat.Prime 777777401 := by
-  refine pratt 777777401 3 [(2, 3), (5, 2), (3888887, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 777777401 3 [(2, 3), (5, 2), (3888887, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl
@@ -1974,86 +1650,54 @@ private theorem prime_777777401 : Nat.Prime 777777401 := by
   · norm_num
   · exact prime_3888887
 
-set_option maxRecDepth 10000 in
 private theorem prime_60761 : Nat.Prime 60761 := by
-  refine pratt 60761 6 [(2, 3), (5, 1), (7, 2), (31, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 60761 6 [(2, 3), (5, 1), (7, 2), (31, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_7777409 : Nat.Prime 7777409 := by
-  refine pratt 7777409 3 [(2, 7), (60761, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 7777409 3 [(2, 7), (60761, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl
   · norm_num
   · exact prime_60761
 
-set_option maxRecDepth 10000 in
 private theorem prime_77419 : Nat.Prime 77419 := by
-  refine pratt 77419 2 [(2, 1), (3, 2), (11, 1), (17, 1), (23, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77419 2 [(2, 1), (3, 2), (11, 1), (17, 1), (23, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_777421 : Nat.Prime 777421 := by
-  refine pratt 777421 29 [(2, 2), (3, 2), (5, 1), (7, 1), (617, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 777421 29 [(2, 2), (3, 2), (5, 1), (7, 1), (617, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_77431 : Nat.Prime 77431 := by
-  refine pratt 77431 3 [(2, 1), (3, 1), (5, 1), (29, 1), (89, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77431 3 [(2, 1), (3, 1), (5, 1), (29, 1), (89, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_2436118637 : Nat.Prime 2436118637 := by
-  refine pratt 2436118637 2 [(2, 2), (7, 1), (113, 1), (151, 1), (5099, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 2436118637 2 [(2, 2), (7, 1), (113, 1), (151, 1), (5099, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_311823185537 : Nat.Prime 311823185537 := by
-  refine pratt 311823185537 3 [(2, 7), (2436118637, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 311823185537 3 [(2, 7), (2436118637, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl
   · norm_num
   · exact prime_2436118637
 
-set_option maxRecDepth 10000 in
 private theorem prime_215157998020531 : Nat.Prime 215157998020531 := by
-  refine pratt 215157998020531 2 [(2, 1), (3, 1), (5, 1), (23, 1), (311823185537, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 215157998020531 2 [(2, 1), (3, 1), (5, 1), (23, 1), (311823185537, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl
@@ -2063,30 +1707,20 @@ private theorem prime_215157998020531 : Nat.Prime 215157998020531 := by
   · norm_num
   · exact prime_311823185537
 
-set_option maxRecDepth 10000 in
 private theorem prime_77777443 : Nat.Prime 77777443 := by
-  refine pratt 77777443 5 [(2, 1), (3, 3), (349, 1), (4127, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77777443 5 [(2, 1), (3, 3), (349, 1), (4127, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_36319 : Nat.Prime 36319 := by
-  refine pratt 36319 6 [(2, 1), (3, 1), (6053, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 36319 6 [(2, 1), (3, 1), (6053, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_1233393241 : Nat.Prime 1233393241 := by
-  refine pratt 1233393241 7 [(2, 3), (3, 1), (5, 1), (283, 1), (36319, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 1233393241 7 [(2, 3), (3, 1), (5, 1), (283, 1), (36319, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl
@@ -2096,9 +1730,8 @@ private theorem prime_1233393241 : Nat.Prime 1233393241 := by
   · norm_num
   · exact prime_36319
 
-set_option maxRecDepth 10000 in
 private theorem prime_77777777777461 : Nat.Prime 77777777777461 := by
-  refine pratt 77777777777461 2 [(2, 2), (3, 1), (5, 1), (1051, 1), (1233393241, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77777777777461 2 [(2, 2), (3, 1), (5, 1), (1051, 1), (1233393241, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl
@@ -2108,31 +1741,20 @@ private theorem prime_77777777777461 : Nat.Prime 77777777777461 := by
   · norm_num
   · exact prime_1233393241
 
-set_option maxRecDepth 10000 in
 private theorem prime_777463 : Nat.Prime 777463 := by
-  refine pratt 777463 6 [(2, 1), (3, 1), (7, 1), (107, 1), (173, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 777463 6 [(2, 1), (3, 1), (7, 1), (107, 1), (173, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_12491 : Nat.Prime 12491 := by
-  refine pratt 12491 2 [(2, 1), (5, 1), (1249, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 12491 2 [(2, 1), (5, 1), (1249, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_4496761 : Nat.Prime 4496761 := by
-  refine pratt 4496761 7 [(2, 3), (3, 2), (5, 1), (12491, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 4496761 7 [(2, 3), (3, 2), (5, 1), (12491, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl
@@ -2141,9 +1763,8 @@ private theorem prime_4496761 : Nat.Prime 4496761 := by
   · norm_num
   · exact prime_12491
 
-set_option maxRecDepth 10000 in
 private theorem prime_98928743 : Nat.Prime 98928743 := by
-  refine pratt 98928743 5 [(2, 1), (11, 1), (4496761, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 98928743 5 [(2, 1), (11, 1), (4496761, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl
@@ -2151,9 +1772,8 @@ private theorem prime_98928743 : Nat.Prime 98928743 := by
   · norm_num
   · exact prime_4496761
 
-set_option maxRecDepth 10000 in
 private theorem prime_777777777467 : Nat.Prime 777777777467 := by
-  refine pratt 777777777467 2 [(2, 1), (3931, 1), (98928743, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 777777777467 2 [(2, 1), (3931, 1), (98928743, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl
@@ -2161,55 +1781,32 @@ private theorem prime_777777777467 : Nat.Prime 777777777467 := by
   · norm_num
   · exact prime_98928743
 
-set_option maxRecDepth 10000 in
 private theorem prime_77479 : Nat.Prime 77479 := by
-  refine pratt 77479 6 [(2, 1), (3, 1), (37, 1), (349, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77479 6 [(2, 1), (3, 1), (37, 1), (349, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_77491 : Nat.Prime 77491 := by
-  refine pratt 77491 3 [(2, 1), (3, 3), (5, 1), (7, 1), (41, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77491 3 [(2, 1), (3, 3), (5, 1), (7, 1), (41, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_56393 : Nat.Prime 56393 := by
-  refine pratt 56393 3 [(2, 3), (7, 1), (19, 1), (53, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 56393 3 [(2, 3), (7, 1), (19, 1), (53, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_200227 : Nat.Prime 200227 := by
-  refine pratt 200227 2 [(2, 1), (3, 1), (13, 1), (17, 1), (151, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 200227 2 [(2, 1), (3, 1), (13, 1), (17, 1), (151, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_429687143 : Nat.Prime 429687143 := by
-  refine pratt 429687143 5 [(2, 1), (29, 1), (37, 1), (200227, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 429687143 5 [(2, 1), (29, 1), (37, 1), (200227, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl
@@ -2218,9 +1815,8 @@ private theorem prime_429687143 : Nat.Prime 429687143 := by
   · norm_num
   · exact prime_200227
 
-set_option maxRecDepth 10000 in
 private theorem prime_777777777777777503 : Nat.Prime 777777777777777503 := by
-  refine pratt 777777777777777503 5 [(2, 1), (11, 1), (1459, 1), (56393, 1), (429687143, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 777777777777777503 5 [(2, 1), (11, 1), (1459, 1), (56393, 1), (429687143, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl
@@ -2230,27 +1826,17 @@ private theorem prime_777777777777777503 : Nat.Prime 777777777777777503 := by
   · exact prime_56393
   · exact prime_429687143
 
-set_option maxRecDepth 10000 in
 private theorem prime_77509 : Nat.Prime 77509 := by
-  refine pratt 77509 2 [(2, 2), (3, 2), (2153, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77509 2 [(2, 2), (3, 2), (2153, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl <;> norm_num
 
-set_option maxRecDepth 10000 in
 private theorem prime_77521 : Nat.Prime 77521 := by
-  refine pratt 77521 7 [(2, 4), (3, 1), (5, 1), (17, 1), (19, 1)] (by decide +kernel) (by decide) ?_
+  refine pratt 77521 7 [(2, 4), (3, 1), (5, 1), (17, 1), (19, 1)] ?_
   intro w hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+  rcases hw with rfl | rfl | rfl | rfl | rfl <;> norm_num
 
 namespace OrdinaryCurve10_0
 private def modulus : ℕ := 77777777777777777729
@@ -2268,8 +1854,6 @@ private def state (x y z : ℕ) : Option (FastJacobian.Raw modulus) :=
 private noncomputable def run (height : ℕ) (s : Option (FastJacobian.Raw modulus)) :=
   FastJacobian.replay modulus coeffA coeffB scalar basePoint height s
 
-set_option maxRecDepth 26000 in
-set_option maxHeartbeats 0 in
 private theorem replayed : run (scalar.log2 + 1) none = some none := by
   change run 35 none = some none
   calc
@@ -2285,7 +1869,6 @@ theorem checked : FastJacobian.check modulus coeffA coeffB baseX baseY discrInve
 theorem prime : Nat.Prime modulus := FastJacobian.checkPrime prime_33493721533 checked
 
 end OrdinaryCurve10_0
-
 
 namespace OrdinaryCurve22_7
 private def modulus : ℕ := 6676905579616723405159
@@ -2303,8 +1886,6 @@ private def state (x y z : ℕ) : Option (FastJacobian.Raw modulus) :=
 private noncomputable def run (height : ℕ) (s : Option (FastJacobian.Raw modulus)) :=
   FastJacobian.replay modulus coeffA coeffB scalar basePoint height s
 
-set_option maxRecDepth 26000 in
-set_option maxHeartbeats 0 in
 private theorem replayed : run (scalar.log2 + 1) none = some none := by
   change run 40 none = some none
   calc
@@ -2321,10 +1902,9 @@ theorem prime : Nat.Prime modulus := FastJacobian.checkPrime prime_652395730621 
 
 end OrdinaryCurve22_7
 
-
 namespace OrdinaryCurve22_6
+open OMA.A113889Witnesses.OrdinaryCurve22_7 (coeffA)
 private def modulus : ℕ := 3034592680244700732449865189425257
-private def coeffA : ℕ := 0
 private def coeffB : ℕ := 1175907732624670550738695528242751
 private def scalar : ℕ := 6676905579616723405159
 private def baseX : ℕ := 1206493973737268851298148749744634
@@ -2338,8 +1918,6 @@ private def state (x y z : ℕ) : Option (FastJacobian.Raw modulus) :=
 private noncomputable def run (height : ℕ) (s : Option (FastJacobian.Raw modulus)) :=
   FastJacobian.replay modulus coeffA coeffB scalar basePoint height s
 
-set_option maxRecDepth 26000 in
-set_option maxHeartbeats 0 in
 private theorem replayed : run (scalar.log2 + 1) none = some none := by
   change run 73 none = some none
   calc
@@ -2360,7 +1938,6 @@ theorem prime : Nat.Prime modulus := FastJacobian.checkPrime OrdinaryCurve22_7.p
 
 end OrdinaryCurve22_6
 
-
 namespace OrdinaryCurve22_5
 private def modulus : ℕ := 21326590648577432035436137239719657267814473
 private def coeffA : ℕ := 1905627195059744493463477887686573564556053
@@ -2377,8 +1954,6 @@ private def state (x y z : ℕ) : Option (FastJacobian.Raw modulus) :=
 private noncomputable def run (height : ℕ) (s : Option (FastJacobian.Raw modulus)) :=
   FastJacobian.replay modulus coeffA coeffB scalar basePoint height s
 
-set_option maxRecDepth 26000 in
-set_option maxHeartbeats 0 in
 private theorem replayed : run (scalar.log2 + 1) none = some none := by
   change run 112 none = some none
   calc
@@ -2401,11 +1976,10 @@ theorem prime : Nat.Prime modulus := FastJacobian.checkPrime OrdinaryCurve22_6.p
 
 end OrdinaryCurve22_5
 
-
 namespace OrdinaryCurve22_4
+open OMA.A113889Witnesses.OrdinaryCurve10_0 (coeffB)
 private def modulus : ℕ := 10919214412071645202143295663010481397531767790337
 private def coeffA : ℕ := 1
-private def coeffB : ℕ := 0
 private def scalar : ℕ := 21326590648577432035436137239719657267814473
 private def baseX : ℕ := 5592340840808591216146283407498433855821056701397
 private def baseY : ℕ := 4950482645387133265568026100587557079668302566667
@@ -2418,8 +1992,6 @@ private def state (x y z : ℕ) : Option (FastJacobian.Raw modulus) :=
 private noncomputable def run (height : ℕ) (s : Option (FastJacobian.Raw modulus)) :=
   FastJacobian.replay modulus coeffA coeffB scalar basePoint height s
 
-set_option maxRecDepth 26000 in
-set_option maxHeartbeats 0 in
 private theorem replayed : run (scalar.log2 + 1) none = some none := by
   change run 144 none = some none
   calc
@@ -2444,7 +2016,6 @@ theorem prime : Nat.Prime modulus := FastJacobian.checkPrime OrdinaryCurve22_5.p
 
 end OrdinaryCurve22_4
 
-
 namespace OrdinaryCurve22_3
 private def modulus : ℕ := 9206906884828218088123992604810720968748809750568125461
 private def coeffA : ℕ := 65001711982057095168000
@@ -2461,8 +2032,6 @@ private def state (x y z : ℕ) : Option (FastJacobian.Raw modulus) :=
 private noncomputable def run (height : ℕ) (s : Option (FastJacobian.Raw modulus)) :=
   FastJacobian.replay modulus coeffA coeffB scalar basePoint height s
 
-set_option maxRecDepth 26000 in
-set_option maxHeartbeats 0 in
 private theorem replayed : run (scalar.log2 + 1) none = some none := by
   change run 163 none = some none
   calc
@@ -2489,11 +2058,10 @@ theorem prime : Nat.Prime modulus := FastJacobian.checkPrime OrdinaryCurve22_4.p
 
 end OrdinaryCurve22_3
 
-
 namespace OrdinaryCurve22_2
+open OMA.A113889Witnesses.OrdinaryCurve10_0 (coeffB)
 private def modulus : ℕ := 388328918588284582520893760086873082870208318077861721144113
 private def coeffA : ℕ := 308628262718574777997254071191888526679934019210969740690074
-private def coeffB : ℕ := 0
 private def scalar : ℕ := 9206906884828218088123992604810720968748809750568125461
 private def baseX : ℕ := 337248968851587784416678017447917513022613382876065414601783
 private def baseY : ℕ := 63691318280623620399286032285407643762843615489561657612138
@@ -2506,8 +2074,6 @@ private def state (x y z : ℕ) : Option (FastJacobian.Raw modulus) :=
 private noncomputable def run (height : ℕ) (s : Option (FastJacobian.Raw modulus)) :=
   FastJacobian.replay modulus coeffA coeffB scalar basePoint height s
 
-set_option maxRecDepth 26000 in
-set_option maxHeartbeats 0 in
 private theorem replayed : run (scalar.log2 + 1) none = some none := by
   change run 183 none = some none
   calc
@@ -2536,11 +2102,10 @@ theorem prime : Nat.Prime modulus := FastJacobian.checkPrime OrdinaryCurve22_3.p
 
 end OrdinaryCurve22_2
 
-
 namespace OrdinaryCurve22_1
+open OMA.A113889Witnesses.OrdinaryCurve10_0 (coeffB)
 private def modulus : ℕ := 373572419681929768385099797203542904980692577284419711071352689
 private def coeffA : ℕ := 248371755408446138127616161244773864335284819389736765710113068
-private def coeffB : ℕ := 0
 private def scalar : ℕ := 388328918588284582520893760086873082870208318077861721144113
 private def baseX : ℕ := 347128439952191494643386629722006687647429272769699833360539956
 private def baseY : ℕ := 368315630392463481467628233342356382831536755316426582580741205
@@ -2553,8 +2118,6 @@ private def state (x y z : ℕ) : Option (FastJacobian.Raw modulus) :=
 private noncomputable def run (height : ℕ) (s : Option (FastJacobian.Raw modulus)) :=
   FastJacobian.replay modulus coeffA coeffB scalar basePoint height s
 
-set_option maxRecDepth 26000 in
-set_option maxHeartbeats 0 in
 private theorem replayed : run (scalar.log2 + 1) none = some none := by
   change run 198 none = some none
   calc
@@ -2585,7 +2148,6 @@ theorem prime : Nat.Prime modulus := FastJacobian.checkPrime OrdinaryCurve22_2.p
 
 end OrdinaryCurve22_1
 
-
 namespace OrdinaryCurve22_0
 private def modulus : ℕ := 777777777777777777777777777777777777777777777777777777777777777779
 private def coeffA : ℕ := 777777777777777777777777777777777777777777777777777777777627249779
@@ -2602,8 +2164,6 @@ private def state (x y z : ℕ) : Option (FastJacobian.Raw modulus) :=
 private noncomputable def run (height : ℕ) (s : Option (FastJacobian.Raw modulus)) :=
   FastJacobian.replay modulus coeffA coeffB scalar basePoint height s
 
-set_option maxRecDepth 26000 in
-set_option maxHeartbeats 0 in
 private theorem replayed : run (scalar.log2 + 1) none = some none := by
   change run 208 none = some none
   calc
@@ -2634,10 +2194,9 @@ theorem prime : Nat.Prime modulus := FastJacobian.checkPrime OrdinaryCurve22_1.p
 
 end OrdinaryCurve22_0
 
-
 namespace OrdinaryCurve38_1
+open OMA.A113889Witnesses.OrdinaryCurve22_7 (coeffA)
 private def modulus : ℕ := 9503585874604256253144319387
-private def coeffA : ℕ := 0
 private def coeffB : ℕ := 181876221031561066958063709
 private def scalar : ℕ := 2504094634543839451
 private def baseX : ℕ := 978974536189522393871124676
@@ -2651,8 +2210,6 @@ private def state (x y z : ℕ) : Option (FastJacobian.Raw modulus) :=
 private noncomputable def run (height : ℕ) (s : Option (FastJacobian.Raw modulus)) :=
   FastJacobian.replay modulus coeffA coeffB scalar basePoint height s
 
-set_option maxRecDepth 26000 in
-set_option maxHeartbeats 0 in
 private theorem replayed : run (scalar.log2 + 1) none = some none := by
   change run 62 none = some none
   calc
@@ -2671,11 +2228,9 @@ theorem prime : Nat.Prime modulus := FastJacobian.checkPrime prime_2504094634543
 
 end OrdinaryCurve38_1
 
-
 namespace OrdinaryCurve38_0
+open OMA.A113889Witnesses.OrdinaryCurve22_7 (coeffA coeffB)
 private def modulus : ℕ := 777777777777777777777777777777777777163
-private def coeffA : ℕ := 0
-private def coeffB : ℕ := 1
 private def scalar : ℕ := 9503585874604256253144319387
 private def baseX : ℕ := 523712250229297047173253618782709101561
 private def baseY : ℕ := 219361459974135036558613867989219712853
@@ -2688,8 +2243,6 @@ private def state (x y z : ℕ) : Option (FastJacobian.Raw modulus) :=
 private noncomputable def run (height : ℕ) (s : Option (FastJacobian.Raw modulus)) :=
   FastJacobian.replay modulus coeffA coeffB scalar basePoint height s
 
-set_option maxRecDepth 26000 in
-set_option maxHeartbeats 0 in
 private theorem replayed : run (scalar.log2 + 1) none = some none := by
   change run 93 none = some none
   calc
@@ -2710,11 +2263,10 @@ theorem prime : Nat.Prime modulus := FastJacobian.checkPrime OrdinaryCurve38_1.p
 
 end OrdinaryCurve38_0
 
-
 namespace OrdinaryCurve73_12
+open OMA.A113889Witnesses.OrdinaryCurve10_0 (coeffB)
 private def modulus : ℕ := 46773522516358097950486277
 private def coeffA : ℕ := 46773522516358097950486276
-private def coeffB : ℕ := 0
 private def scalar : ℕ := 40963460294283773
 private def baseX : ℕ := 38457173240192473136882314
 private def baseY : ℕ := 24341015100235217613386608
@@ -2727,8 +2279,6 @@ private def state (x y z : ℕ) : Option (FastJacobian.Raw modulus) :=
 private noncomputable def run (height : ℕ) (s : Option (FastJacobian.Raw modulus)) :=
   FastJacobian.replay modulus coeffA coeffB scalar basePoint height s
 
-set_option maxRecDepth 26000 in
-set_option maxHeartbeats 0 in
 private theorem replayed : run (scalar.log2 + 1) none = some none := by
   change run 56 none = some none
   calc
@@ -2747,11 +2297,10 @@ theorem prime : Nat.Prime modulus := FastJacobian.checkPrime prime_4096346029428
 
 end OrdinaryCurve73_12
 
-
 namespace OrdinaryCurve73_11
+open OMA.A113889Witnesses.OrdinaryCurve10_0 (coeffB)
 private def modulus : ℕ := 506207095081062588410878525707119180124805871977
 private def coeffA : ℕ := 241624830771725628457407506161678939903388437906
-private def coeffB : ℕ := 0
 private def scalar : ℕ := 46773522516358097950486277
 private def baseX : ℕ := 20845129395227927649977064887711994368044518571
 private def baseY : ℕ := 406187880755957914190354511237054147189839640647
@@ -2764,8 +2313,6 @@ private def state (x y z : ℕ) : Option (FastJacobian.Raw modulus) :=
 private noncomputable def run (height : ℕ) (s : Option (FastJacobian.Raw modulus)) :=
   FastJacobian.replay modulus coeffA coeffB scalar basePoint height s
 
-set_option maxRecDepth 26000 in
-set_option maxHeartbeats 0 in
 private theorem replayed : run (scalar.log2 + 1) none = some none := by
   change run 86 none = some none
   calc
@@ -2786,10 +2333,9 @@ theorem prime : Nat.Prime modulus := FastJacobian.checkPrime OrdinaryCurve73_12.
 
 end OrdinaryCurve73_11
 
-
 namespace OrdinaryCurve73_10
+open OMA.A113889Witnesses.OrdinaryCurve22_7 (coeffA)
 private def modulus : ℕ := 16245175709345094817451066352527145158824885455633922755601
-private def coeffA : ℕ := 0
 private def coeffB : ℕ := 9067594072052580102693861414268214540628658830861616962285
 private def scalar : ℕ := 506207095081062588410878525707119180124805871977
 private def baseX : ℕ := 12109860408286913473317084920459213216954985741969582902052
@@ -2803,8 +2349,6 @@ private def state (x y z : ℕ) : Option (FastJacobian.Raw modulus) :=
 private noncomputable def run (height : ℕ) (s : Option (FastJacobian.Raw modulus)) :=
   FastJacobian.replay modulus coeffA coeffB scalar basePoint height s
 
-set_option maxRecDepth 26000 in
-set_option maxHeartbeats 0 in
 private theorem replayed : run (scalar.log2 + 1) none = some none := by
   change run 159 none = some none
   calc
@@ -2831,11 +2375,10 @@ theorem prime : Nat.Prime modulus := FastJacobian.checkPrime OrdinaryCurve73_11.
 
 end OrdinaryCurve73_10
 
-
 namespace OrdinaryCurve73_9
+open OMA.A113889Witnesses.OrdinaryCurve10_0 (coeffB)
 private def modulus : ℕ := 373546692202130509647414813856719500908312481591933812820500389713033
 private def coeffA : ℕ := 359956871692978217506836445136350780616790876288990805249489146394003
-private def coeffB : ℕ := 0
 private def scalar : ℕ := 16245175709345094817451066352527145158824885455633922755601
 private def baseX : ℕ := 229139840104175630515922051402815093681593239160811164573227697254521
 private def baseY : ℕ := 327302410544067446390225923631513762935691960600915172670377100762418
@@ -2848,8 +2391,6 @@ private def state (x y z : ℕ) : Option (FastJacobian.Raw modulus) :=
 private noncomputable def run (height : ℕ) (s : Option (FastJacobian.Raw modulus)) :=
   FastJacobian.replay modulus coeffA coeffB scalar basePoint height s
 
-set_option maxRecDepth 26000 in
-set_option maxHeartbeats 0 in
 private theorem replayed : run (scalar.log2 + 1) none = some none := by
   change run 194 none = some none
   calc
@@ -2880,7 +2421,6 @@ theorem prime : Nat.Prime modulus := FastJacobian.checkPrime OrdinaryCurve73_10.
 
 end OrdinaryCurve73_9
 
-
 namespace OrdinaryCurve73_8
 private def modulus : ℕ := 5698446973078966595090398613229276034502734684176037870803955778248487644771573
 private def coeffA : ℕ := 4937271095242660869166127184016626535399155727458217744566689551920037603682383
@@ -2897,8 +2437,6 @@ private def state (x y z : ℕ) : Option (FastJacobian.Raw modulus) :=
 private noncomputable def run (height : ℕ) (s : Option (FastJacobian.Raw modulus)) :=
   FastJacobian.replay modulus coeffA coeffB scalar basePoint height s
 
-set_option maxRecDepth 26000 in
-set_option maxHeartbeats 0 in
 private theorem replayed : run (scalar.log2 + 1) none = some none := by
   change run 228 none = some none
   calc
@@ -2931,10 +2469,9 @@ theorem prime : Nat.Prime modulus := FastJacobian.checkPrime OrdinaryCurve73_9.p
 
 end OrdinaryCurve73_8
 
-
 namespace OrdinaryCurve73_7
+open OMA.A113889Witnesses.OrdinaryCurve22_7 (coeffA)
 private def modulus : ℕ := 120433138040453676948980023553061933608797891104813008599122759495653375674392892840987
-private def coeffA : ℕ := 0
 private def coeffB : ℕ := 25125656629300876986338325788328089033606506624599440015455928917909397871941571494305
 private def scalar : ℕ := 5698446973078966595090398613229276034502734684176037870803955778248487644771573
 private def baseX : ℕ := 101978185086029418068113420671001225526223503545689961185755490374882867220959080700694
@@ -2948,8 +2485,6 @@ private def state (x y z : ℕ) : Option (FastJacobian.Raw modulus) :=
 private noncomputable def run (height : ℕ) (s : Option (FastJacobian.Raw modulus)) :=
   FastJacobian.replay modulus coeffA coeffB scalar basePoint height s
 
-set_option maxRecDepth 26000 in
-set_option maxHeartbeats 0 in
 private theorem replayed : run (scalar.log2 + 1) none = some none := by
   change run 262 none = some none
   calc
@@ -2984,10 +2519,9 @@ theorem prime : Nat.Prime modulus := FastJacobian.checkPrime OrdinaryCurve73_8.p
 
 end OrdinaryCurve73_7
 
-
 namespace OrdinaryCurve73_6
+open OMA.A113889Witnesses.OrdinaryCurve22_7 (coeffA)
 private def modulus : ℕ := 8762953286472249243823121271756394605916051367743764416161928281353387658194819338032854124245665299
-private def coeffA : ℕ := 0
 private def coeffB : ℕ := 4517171189212813019884345545978524404441385504427652372894546333295939783623372234283258109319193773
 private def scalar : ℕ := 120433138040453676948980023553061933608797891104813008599122759495653375674392892840987
 private def baseX : ℕ := 5366040017029226862438552814462481123149465521979519839048535849453481693662754374650181734729178072
@@ -3001,8 +2535,6 @@ private def state (x y z : ℕ) : Option (FastJacobian.Raw modulus) :=
 private noncomputable def run (height : ℕ) (s : Option (FastJacobian.Raw modulus)) :=
   FastJacobian.replay modulus coeffA coeffB scalar basePoint height s
 
-set_option maxRecDepth 26000 in
-set_option maxHeartbeats 0 in
 private theorem replayed : run (scalar.log2 + 1) none = some none := by
   change run 286 none = some none
   calc
@@ -3039,7 +2571,6 @@ theorem prime : Nat.Prime modulus := FastJacobian.checkPrime OrdinaryCurve73_7.p
 
 end OrdinaryCurve73_6
 
-
 namespace OrdinaryCurve73_5
 private def modulus : ℕ := 167582718650495294538873371201069290443538566356731776475450905410899035812086364040720429027039161528413
 private def coeffA : ℕ := 51667875
@@ -3056,8 +2587,6 @@ private def state (x y z : ℕ) : Option (FastJacobian.Raw modulus) :=
 private noncomputable def run (height : ℕ) (s : Option (FastJacobian.Raw modulus)) :=
   FastJacobian.replay modulus coeffA coeffB scalar basePoint height s
 
-set_option maxRecDepth 26000 in
-set_option maxHeartbeats 0 in
 private theorem replayed : run (scalar.log2 + 1) none = some none := by
   change run 333 none = some none
   calc
@@ -3098,11 +2627,10 @@ theorem prime : Nat.Prime modulus := FastJacobian.checkPrime OrdinaryCurve73_6.p
 
 end OrdinaryCurve73_5
 
-
 namespace OrdinaryCurve73_4
+open OMA.A113889Witnesses.OrdinaryCurve10_0 (coeffB)
 private def modulus : ℕ := 49918141602997953168560907830105813233130155417822304928768649672500283024485325839184934889227234188522912956210569
 private def coeffA : ℕ := 644499699224535917479259681969010749633242074183400631184421214773353325868126584511085909234555044897472527792644
-private def coeffB : ℕ := 0
 private def scalar : ℕ := 167582718650495294538873371201069290443538566356731776475450905410899035812086364040720429027039161528413
 private def baseX : ℕ := 23324517853862476089139791557275254436876711026626052359999990025904311360129295312361961009271776792193347465804
 private def baseY : ℕ := 17663073130242216785704185111411738031843434142198677381612667274888469841305546260751504047327145755597580387324830
@@ -3115,8 +2643,6 @@ private def state (x y z : ℕ) : Option (FastJacobian.Raw modulus) :=
 private noncomputable def run (height : ℕ) (s : Option (FastJacobian.Raw modulus)) :=
   FastJacobian.replay modulus coeffA coeffB scalar basePoint height s
 
-set_option maxRecDepth 26000 in
-set_option maxHeartbeats 0 in
 private theorem replayed : run (scalar.log2 + 1) none = some none := by
   change run 347 none = some none
   calc
@@ -3159,11 +2685,10 @@ theorem prime : Nat.Prime modulus := FastJacobian.checkPrime OrdinaryCurve73_5.p
 
 end OrdinaryCurve73_4
 
-
 namespace OrdinaryCurve73_3
+open OMA.A113889Witnesses.OrdinaryCurve22_4 (coeffA)
+open OMA.A113889Witnesses.OrdinaryCurve10_0 (coeffB)
 private def modulus : ℕ := 243600531022630011462577230210916368577675158438972848052390035808265726614363441898158874035502800182900391156675610609
-private def coeffA : ℕ := 1
-private def coeffB : ℕ := 0
 private def scalar : ℕ := 49918141602997953168560907830105813233130155417822304928768649672500283024485325839184934889227234188522912956210569
 private def baseX : ℕ := 108508164015393305253767773287655424191768862412328716297300894442855510846585202399370072023021181204529377608975221056
 private def baseY : ℕ := 11248701919001708047535295937426914451952172124112758595355601788650905993343632507494177979385851165793936294787526648
@@ -3176,8 +2701,6 @@ private def state (x y z : ℕ) : Option (FastJacobian.Raw modulus) :=
 private noncomputable def run (height : ℕ) (s : Option (FastJacobian.Raw modulus)) :=
   FastJacobian.replay modulus coeffA coeffB scalar basePoint height s
 
-set_option maxRecDepth 26000 in
-set_option maxHeartbeats 0 in
 private theorem replayed : run (scalar.log2 + 1) none = some none := by
   change run 385 none = some none
   calc
@@ -3224,11 +2747,9 @@ theorem prime : Nat.Prime modulus := FastJacobian.checkPrime OrdinaryCurve73_4.p
 
 end OrdinaryCurve73_3
 
-
 namespace OrdinaryCurve73_2
+open OMA.A113889Witnesses.OrdinaryCurve22_7 (coeffA coeffB)
 private def modulus : ℕ := 1179920026538666088156737576787992617797337775773022075368574182689812795342714327873233870683585361662595766885430277161099212055619
-private def coeffA : ℕ := 0
-private def coeffB : ℕ := 1
 private def scalar : ℕ := 243600531022630011462577230210916368577675158438972848052390035808265726614363441898158874035502800182900391156675610609
 private def baseX : ℕ := 1061469419426133345778711138938447588064930142411164287756729378714364454525782079619825813195817755151715402060398919823343499345299
 private def baseY : ℕ := 506031982976097743460281020399862665950028375749648823335210393883524441821948383890187248680456018587106924705661436563153974007852
@@ -3241,8 +2762,6 @@ private def state (x y z : ℕ) : Option (FastJacobian.Raw modulus) :=
 private noncomputable def run (height : ℕ) (s : Option (FastJacobian.Raw modulus)) :=
   FastJacobian.replay modulus coeffA coeffB scalar basePoint height s
 
-set_option maxRecDepth 26000 in
-set_option maxHeartbeats 0 in
 private theorem replayed : run (scalar.log2 + 1) none = some none := by
   change run 397 none = some none
   calc
@@ -3289,7 +2808,6 @@ theorem prime : Nat.Prime modulus := FastJacobian.checkPrime OrdinaryCurve73_3.p
 
 end OrdinaryCurve73_2
 
-
 namespace OrdinaryCurve73_1
 private def modulus : ℕ := 107368550217804773298975397263635805877661206208969875452481747346462973423136719887786494956392465026207820091847229019798545196315860207321
 private def coeffA : ℕ := 107368550217804773298975397263635805877661206208969875452481747346462973423136719887786494956392465026207820091847229019796196918360300783321
@@ -3306,8 +2824,6 @@ private def state (x y z : ℕ) : Option (FastJacobian.Raw modulus) :=
 private noncomputable def run (height : ℕ) (s : Option (FastJacobian.Raw modulus)) :=
   FastJacobian.replay modulus coeffA coeffB scalar basePoint height s
 
-set_option maxRecDepth 26000 in
-set_option maxHeartbeats 0 in
 private theorem replayed : run (scalar.log2 + 1) none = some none := by
   change run 439 none = some none
   calc
@@ -3358,7 +2874,6 @@ theorem prime : Nat.Prime modulus := FastJacobian.checkPrime OrdinaryCurve73_2.p
 
 end OrdinaryCurve73_1
 
-
 namespace OrdinaryCurve73_0
 private def modulus : ℕ := 777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777367
 private def coeffA : ℕ := 423757612165463980673692746237714760744340844199475564867089202986715566552846735859742967808993580577747414242148839757105293319337915197272304
@@ -3375,8 +2890,6 @@ private def state (x y z : ℕ) : Option (FastJacobian.Raw modulus) :=
 private noncomputable def run (height : ℕ) (s : Option (FastJacobian.Raw modulus)) :=
   FastJacobian.replay modulus coeffA coeffB scalar basePoint height s
 
-set_option maxRecDepth 26000 in
-set_option maxHeartbeats 0 in
 private theorem replayed : run (scalar.log2 + 1) none = some none := by
   change run 466 none = some none
   calc
@@ -3429,10 +2942,9 @@ theorem prime : Nat.Prime modulus := FastJacobian.checkPrime OrdinaryCurve73_1.p
 
 end OrdinaryCurve73_0
 
-
 namespace OrdinaryCurve85_2
+open OMA.A113889Witnesses.OrdinaryCurve22_7 (coeffA)
 private def modulus : ℕ := 73529952426126343644990421
-private def coeffA : ℕ := 0
 private def coeffB : ℕ := 57598829785228395676229248
 private def scalar : ℕ := 215157998020531
 private def baseX : ℕ := 58207165054842164743101091
@@ -3446,8 +2958,6 @@ private def state (x y z : ℕ) : Option (FastJacobian.Raw modulus) :=
 private noncomputable def run (height : ℕ) (s : Option (FastJacobian.Raw modulus)) :=
   FastJacobian.replay modulus coeffA coeffB scalar basePoint height s
 
-set_option maxRecDepth 26000 in
-set_option maxHeartbeats 0 in
 private theorem replayed : run (scalar.log2 + 1) none = some none := by
   change run 48 none = some none
   calc
@@ -3464,10 +2974,9 @@ theorem prime : Nat.Prime modulus := FastJacobian.checkPrime prime_2151579980205
 
 end OrdinaryCurve85_2
 
-
 namespace OrdinaryCurve85_1
+open OMA.A113889Witnesses.OrdinaryCurve22_7 (coeffA)
 private def modulus : ℕ := 661769571835086629451448783
-private def coeffA : ℕ := 0
 private def coeffB : ℕ := 301318532788973347528521446
 private def scalar : ℕ := 73529952426126343644990421
 private def baseX : ℕ := 4894936485254217546762723
@@ -3481,8 +2990,6 @@ private def state (x y z : ℕ) : Option (FastJacobian.Raw modulus) :=
 private noncomputable def run (height : ℕ) (s : Option (FastJacobian.Raw modulus)) :=
   FastJacobian.replay modulus coeffA coeffB scalar basePoint height s
 
-set_option maxRecDepth 26000 in
-set_option maxHeartbeats 0 in
 private theorem replayed : run (scalar.log2 + 1) none = some none := by
   change run 86 none = some none
   calc
@@ -3503,7 +3010,6 @@ theorem prime : Nat.Prime modulus := FastJacobian.checkPrime OrdinaryCurve85_2.p
 
 end OrdinaryCurve85_1
 
-
 namespace OrdinaryCurve85_0
 private def modulus : ℕ := 7777777777777777777777777777439
 private def coeffA : ℕ := 7777777777777777775424917936927
@@ -3520,8 +3026,6 @@ private def state (x y z : ℕ) : Option (FastJacobian.Raw modulus) :=
 private noncomputable def run (height : ℕ) (s : Option (FastJacobian.Raw modulus)) :=
   FastJacobian.replay modulus coeffA coeffB scalar basePoint height s
 
-set_option maxRecDepth 26000 in
-set_option maxHeartbeats 0 in
 private theorem replayed : run (scalar.log2 + 1) none = some none := by
   change run 90 none = some none
   calc
@@ -3542,8 +3046,6 @@ theorem prime : Nat.Prime modulus := FastJacobian.checkPrime OrdinaryCurve85_1.p
 
 end OrdinaryCurve85_0
 
-
-set_option maxRecDepth 10000 in
 private theorem witness_5 : HasPrime 5 := by
   refine ⟨3, by decide, ?_⟩
   rw [nth_prime_at (n := 5) (by decide +kernel : Nat.Prime 11) rank_11]
@@ -3551,7 +3053,6 @@ private theorem witness_5 : HasPrime 5 := by
   rw [evaluated]
   exact prime_77711
 
-set_option maxRecDepth 10000 in
 private theorem witness_6 : HasPrime 6 := by
   refine ⟨3, by decide, ?_⟩
   rw [nth_prime_at (n := 6) (by decide +kernel : Nat.Prime 13) rank_13]
@@ -3559,7 +3060,6 @@ private theorem witness_6 : HasPrime 6 := by
   rw [evaluated]
   exact prime_77713
 
-set_option maxRecDepth 10000 in
 private theorem witness_7 : HasPrime 7 := by
   refine ⟨2, by decide, ?_⟩
   rw [nth_prime_at (n := 7) (by decide +kernel : Nat.Prime 17) rank_17]
@@ -3567,7 +3067,6 @@ private theorem witness_7 : HasPrime 7 := by
   rw [evaluated]
   exact (by norm_num)
 
-set_option maxRecDepth 10000 in
 private theorem witness_8 : HasPrime 8 := by
   refine ⟨1, by decide, ?_⟩
   rw [nth_prime_at (n := 8) (by decide +kernel : Nat.Prime 19) rank_19]
@@ -3575,7 +3074,6 @@ private theorem witness_8 : HasPrime 8 := by
   rw [evaluated]
   exact (by norm_num)
 
-set_option maxRecDepth 10000 in
 private theorem witness_9 : HasPrime 9 := by
   refine ⟨2, by decide, ?_⟩
   rw [nth_prime_at (n := 9) (by decide +kernel : Nat.Prime 23) rank_23]
@@ -3583,7 +3081,6 @@ private theorem witness_9 : HasPrime 9 := by
   rw [evaluated]
   exact (by norm_num)
 
-set_option maxRecDepth 10000 in
 private theorem witness_10 : HasPrime 10 := by
   refine ⟨18, by decide, ?_⟩
   rw [nth_prime_at (n := 10) (by decide +kernel : Nat.Prime 29) rank_29]
@@ -3591,7 +3088,6 @@ private theorem witness_10 : HasPrime 10 := by
   rw [evaluated]
   exact OrdinaryCurve10_0.prime
 
-set_option maxRecDepth 10000 in
 private theorem witness_11 : HasPrime 11 := by
   refine ⟨3, by decide, ?_⟩
   rw [nth_prime_at (n := 11) (by decide +kernel : Nat.Prime 31) rank_31]
@@ -3599,7 +3095,6 @@ private theorem witness_11 : HasPrime 11 := by
   rw [evaluated]
   exact prime_77731
 
-set_option maxRecDepth 10000 in
 private theorem witness_12 : HasPrime 12 := by
   refine ⟨4, by decide, ?_⟩
   rw [nth_prime_at (n := 12) (by decide +kernel : Nat.Prime 37) rank_37]
@@ -3607,7 +3102,6 @@ private theorem witness_12 : HasPrime 12 := by
   rw [evaluated]
   exact prime_777737
 
-set_option maxRecDepth 10000 in
 private theorem witness_13 : HasPrime 13 := by
   refine ⟨2, by decide, ?_⟩
   rw [nth_prime_at (n := 13) (by decide +kernel : Nat.Prime 41) rank_41]
@@ -3615,7 +3109,6 @@ private theorem witness_13 : HasPrime 13 := by
   rw [evaluated]
   exact (by norm_num)
 
-set_option maxRecDepth 10000 in
 private theorem witness_14 : HasPrime 14 := by
   refine ⟨1, by decide, ?_⟩
   rw [nth_prime_at (n := 14) (by decide +kernel : Nat.Prime 43) rank_43]
@@ -3623,7 +3116,6 @@ private theorem witness_14 : HasPrime 14 := by
   rw [evaluated]
   exact (by norm_num)
 
-set_option maxRecDepth 10000 in
 private theorem witness_15 : HasPrime 15 := by
   refine ⟨3, by decide, ?_⟩
   rw [nth_prime_at (n := 15) (by decide +kernel : Nat.Prime 47) rank_47]
@@ -3631,7 +3123,6 @@ private theorem witness_15 : HasPrime 15 := by
   rw [evaluated]
   exact prime_77747
 
-set_option maxRecDepth 10000 in
 private theorem witness_16 : HasPrime 16 := by
   refine ⟨2, by decide, ?_⟩
   rw [nth_prime_at (n := 16) (by decide +kernel : Nat.Prime 53) rank_53]
@@ -3639,7 +3130,6 @@ private theorem witness_16 : HasPrime 16 := by
   rw [evaluated]
   exact (by norm_num)
 
-set_option maxRecDepth 10000 in
 private theorem witness_17 : HasPrime 17 := by
   refine ⟨2, by decide, ?_⟩
   rw [nth_prime_at (n := 17) (by decide +kernel : Nat.Prime 59) rank_59]
@@ -3647,7 +3137,6 @@ private theorem witness_17 : HasPrime 17 := by
   rw [evaluated]
   exact (by norm_num)
 
-set_option maxRecDepth 10000 in
 private theorem witness_18 : HasPrime 18 := by
   refine ⟨1, by decide, ?_⟩
   rw [nth_prime_at (n := 18) (by decide +kernel : Nat.Prime 61) rank_61]
@@ -3655,7 +3144,6 @@ private theorem witness_18 : HasPrime 18 := by
   rw [evaluated]
   exact (by norm_num)
 
-set_option maxRecDepth 10000 in
 private theorem witness_19 : HasPrime 19 := by
   refine ⟨9, by decide, ?_⟩
   rw [nth_prime_at (n := 19) (by decide +kernel : Nat.Prime 67) rank_67]
@@ -3663,7 +3151,6 @@ private theorem witness_19 : HasPrime 19 := by
   rw [evaluated]
   exact prime_77777777767
 
-set_option maxRecDepth 10000 in
 private theorem witness_20 : HasPrime 20 := by
   refine ⟨11, by decide, ?_⟩
   rw [nth_prime_at (n := 20) (by decide +kernel : Nat.Prime 71) rank_71]
@@ -3671,7 +3158,6 @@ private theorem witness_20 : HasPrime 20 := by
   rw [evaluated]
   exact prime_7777777777771
 
-set_option maxRecDepth 10000 in
 private theorem witness_21 : HasPrime 21 := by
   refine ⟨1, by decide, ?_⟩
   rw [nth_prime_at (n := 21) (by decide +kernel : Nat.Prime 73) rank_73]
@@ -3679,7 +3165,6 @@ private theorem witness_21 : HasPrime 21 := by
   rw [evaluated]
   exact (by norm_num)
 
-set_option maxRecDepth 10000 in
 private theorem witness_22 : HasPrime 22 := by
   refine ⟨64, by decide, ?_⟩
   rw [nth_prime_at (n := 22) (by decide +kernel : Nat.Prime 79) rank_79]
@@ -3687,7 +3172,6 @@ private theorem witness_22 : HasPrime 22 := by
   rw [evaluated]
   exact OrdinaryCurve22_0.prime
 
-set_option maxRecDepth 10000 in
 private theorem witness_23 : HasPrime 23 := by
   refine ⟨3, by decide, ?_⟩
   rw [nth_prime_at (n := 23) (by decide +kernel : Nat.Prime 83) rank_83]
@@ -3695,7 +3179,6 @@ private theorem witness_23 : HasPrime 23 := by
   rw [evaluated]
   exact prime_77783
 
-set_option maxRecDepth 10000 in
 private theorem witness_24 : HasPrime 24 := by
   refine ⟨2, by decide, ?_⟩
   rw [nth_prime_at (n := 24) (by decide +kernel : Nat.Prime 89) rank_89]
@@ -3703,7 +3186,6 @@ private theorem witness_24 : HasPrime 24 := by
   rw [evaluated]
   exact (by norm_num)
 
-set_option maxRecDepth 10000 in
 private theorem witness_25 : HasPrime 25 := by
   refine ⟨1, by decide, ?_⟩
   rw [nth_prime_at (n := 25) (by decide +kernel : Nat.Prime 97) rank_97]
@@ -3711,7 +3193,6 @@ private theorem witness_25 : HasPrime 25 := by
   rw [evaluated]
   exact (by norm_num)
 
-set_option maxRecDepth 10000 in
 private theorem witness_26 : HasPrime 26 := by
   refine ⟨2, by decide, ?_⟩
   rw [nth_prime_at (n := 26) (by decide +kernel : Nat.Prime 101) rank_101]
@@ -3719,7 +3200,6 @@ private theorem witness_26 : HasPrime 26 := by
   rw [evaluated]
   exact prime_77101
 
-set_option maxRecDepth 10000 in
 private theorem witness_27 : HasPrime 27 := by
   refine ⟨1, by decide, ?_⟩
   rw [nth_prime_at (n := 27) (by decide +kernel : Nat.Prime 103) rank_103]
@@ -3727,7 +3207,6 @@ private theorem witness_27 : HasPrime 27 := by
   rw [evaluated]
   exact (by norm_num)
 
-set_option maxRecDepth 10000 in
 private theorem witness_28 : HasPrime 28 := by
   refine ⟨5, by decide, ?_⟩
   rw [nth_prime_at (n := 28) (by decide +kernel : Nat.Prime 107) rank_107]
@@ -3735,7 +3214,6 @@ private theorem witness_28 : HasPrime 28 := by
   rw [evaluated]
   exact prime_77777107
 
-set_option maxRecDepth 10000 in
 private theorem witness_29 : HasPrime 29 := by
   refine ⟨1, by decide, ?_⟩
   rw [nth_prime_at (n := 29) (by decide +kernel : Nat.Prime 109) rank_109]
@@ -3743,7 +3221,6 @@ private theorem witness_29 : HasPrime 29 := by
   rw [evaluated]
   exact (by norm_num)
 
-set_option maxRecDepth 10000 in
 private theorem witness_30 : HasPrime 30 := by
   refine ⟨5, by decide, ?_⟩
   rw [nth_prime_at (n := 30) (by decide +kernel : Nat.Prime 113) rank_113]
@@ -3751,7 +3228,6 @@ private theorem witness_30 : HasPrime 30 := by
   rw [evaluated]
   exact prime_77777113
 
-set_option maxRecDepth 10000 in
 private theorem witness_31 : HasPrime 31 := by
   refine ⟨1, by decide, ?_⟩
   rw [nth_prime_at (n := 31) (by decide +kernel : Nat.Prime 127) rank_127]
@@ -3759,7 +3235,6 @@ private theorem witness_31 : HasPrime 31 := by
   rw [evaluated]
   exact (by norm_num)
 
-set_option maxRecDepth 10000 in
 private theorem witness_32 : HasPrime 32 := by
   refine ⟨5, by decide, ?_⟩
   rw [nth_prime_at (n := 32) (by decide +kernel : Nat.Prime 131) rank_131]
@@ -3767,7 +3242,6 @@ private theorem witness_32 : HasPrime 32 := by
   rw [evaluated]
   exact prime_77777131
 
-set_option maxRecDepth 10000 in
 private theorem witness_33 : HasPrime 33 := by
   refine ⟨2, by decide, ?_⟩
   rw [nth_prime_at (n := 33) (by decide +kernel : Nat.Prime 137) rank_137]
@@ -3775,7 +3249,6 @@ private theorem witness_33 : HasPrime 33 := by
   rw [evaluated]
   exact prime_77137
 
-set_option maxRecDepth 10000 in
 private theorem witness_34 : HasPrime 34 := by
   refine ⟨4, by decide, ?_⟩
   rw [nth_prime_at (n := 34) (by decide +kernel : Nat.Prime 139) rank_139]
@@ -3783,7 +3256,6 @@ private theorem witness_34 : HasPrime 34 := by
   rw [evaluated]
   exact prime_7777139
 
-set_option maxRecDepth 10000 in
 private theorem witness_35 : HasPrime 35 := by
   refine ⟨11, by decide, ?_⟩
   rw [nth_prime_at (n := 35) (by decide +kernel : Nat.Prime 149) rank_149]
@@ -3791,7 +3263,6 @@ private theorem witness_35 : HasPrime 35 := by
   rw [evaluated]
   exact prime_77777777777149
 
-set_option maxRecDepth 10000 in
 private theorem witness_36 : HasPrime 36 := by
   refine ⟨1, by decide, ?_⟩
   rw [nth_prime_at (n := 36) (by decide +kernel : Nat.Prime 151) rank_151]
@@ -3799,7 +3270,6 @@ private theorem witness_36 : HasPrime 36 := by
   rw [evaluated]
   exact (by norm_num)
 
-set_option maxRecDepth 10000 in
 private theorem witness_37 : HasPrime 37 := by
   refine ⟨10, by decide, ?_⟩
   rw [nth_prime_at (n := 37) (by decide +kernel : Nat.Prime 157) rank_157]
@@ -3807,7 +3277,6 @@ private theorem witness_37 : HasPrime 37 := by
   rw [evaluated]
   exact prime_7777777777157
 
-set_option maxRecDepth 10000 in
 private theorem witness_38 : HasPrime 38 := by
   refine ⟨36, by decide, ?_⟩
   rw [nth_prime_at (n := 38) (by decide +kernel : Nat.Prime 163) rank_163]
@@ -3815,7 +3284,6 @@ private theorem witness_38 : HasPrime 38 := by
   rw [evaluated]
   exact OrdinaryCurve38_0.prime
 
-set_option maxRecDepth 10000 in
 private theorem witness_39 : HasPrime 39 := by
   refine ⟨2, by decide, ?_⟩
   rw [nth_prime_at (n := 39) (by decide +kernel : Nat.Prime 167) rank_167]
@@ -3823,7 +3291,6 @@ private theorem witness_39 : HasPrime 39 := by
   rw [evaluated]
   exact prime_77167
 
-set_option maxRecDepth 10000 in
 private theorem witness_40 : HasPrime 40 := by
   refine ⟨3, by decide, ?_⟩
   rw [nth_prime_at (n := 40) (by decide +kernel : Nat.Prime 173) rank_173]
@@ -3831,7 +3298,6 @@ private theorem witness_40 : HasPrime 40 := by
   rw [evaluated]
   exact prime_777173
 
-set_option maxRecDepth 10000 in
 private theorem witness_41 : HasPrime 41 := by
   refine ⟨12, by decide, ?_⟩
   rw [nth_prime_at (n := 41) (by decide +kernel : Nat.Prime 179) rank_179]
@@ -3839,7 +3305,6 @@ private theorem witness_41 : HasPrime 41 := by
   rw [evaluated]
   exact prime_777777777777179
 
-set_option maxRecDepth 10000 in
 private theorem witness_42 : HasPrime 42 := by
   refine ⟨3, by decide, ?_⟩
   rw [nth_prime_at (n := 42) (by decide +kernel : Nat.Prime 181) rank_181]
@@ -3847,7 +3312,6 @@ private theorem witness_42 : HasPrime 42 := by
   rw [evaluated]
   exact prime_777181
 
-set_option maxRecDepth 10000 in
 private theorem witness_43 : HasPrime 43 := by
   refine ⟨2, by decide, ?_⟩
   rw [nth_prime_at (n := 43) (by decide +kernel : Nat.Prime 191) rank_191]
@@ -3855,7 +3319,6 @@ private theorem witness_43 : HasPrime 43 := by
   rw [evaluated]
   exact prime_77191
 
-set_option maxRecDepth 10000 in
 private theorem witness_44 : HasPrime 44 := by
   refine ⟨1, by decide, ?_⟩
   rw [nth_prime_at (n := 44) (by decide +kernel : Nat.Prime 193) rank_193]
@@ -3863,7 +3326,6 @@ private theorem witness_44 : HasPrime 44 := by
   rw [evaluated]
   exact (by norm_num)
 
-set_option maxRecDepth 10000 in
 private theorem witness_45 : HasPrime 45 := by
   refine ⟨5, by decide, ?_⟩
   rw [nth_prime_at (n := 45) (by decide +kernel : Nat.Prime 197) rank_197]
@@ -3871,7 +3333,6 @@ private theorem witness_45 : HasPrime 45 := by
   rw [evaluated]
   exact prime_77777197
 
-set_option maxRecDepth 10000 in
 private theorem witness_46 : HasPrime 46 := by
   refine ⟨3, by decide, ?_⟩
   rw [nth_prime_at (n := 46) (by decide +kernel : Nat.Prime 199) rank_199]
@@ -3879,7 +3340,6 @@ private theorem witness_46 : HasPrime 46 := by
   rw [evaluated]
   exact prime_777199
 
-set_option maxRecDepth 10000 in
 private theorem witness_47 : HasPrime 47 := by
   refine ⟨1, by decide, ?_⟩
   rw [nth_prime_at (n := 47) (by decide +kernel : Nat.Prime 211) rank_211]
@@ -3887,7 +3347,6 @@ private theorem witness_47 : HasPrime 47 := by
   rw [evaluated]
   exact (by norm_num)
 
-set_option maxRecDepth 10000 in
 private theorem witness_48 : HasPrime 48 := by
   refine ⟨4, by decide, ?_⟩
   rw [nth_prime_at (n := 48) (by decide +kernel : Nat.Prime 223) rank_223]
@@ -3895,7 +3354,6 @@ private theorem witness_48 : HasPrime 48 := by
   rw [evaluated]
   exact prime_7777223
 
-set_option maxRecDepth 10000 in
 private theorem witness_49 : HasPrime 49 := by
   refine ⟨6, by decide, ?_⟩
   rw [nth_prime_at (n := 49) (by decide +kernel : Nat.Prime 227) rank_227]
@@ -3903,7 +3361,6 @@ private theorem witness_49 : HasPrime 49 := by
   rw [evaluated]
   exact prime_777777227
 
-set_option maxRecDepth 10000 in
 private theorem witness_50 : HasPrime 50 := by
   refine ⟨1, by decide, ?_⟩
   rw [nth_prime_at (n := 50) (by decide +kernel : Nat.Prime 229) rank_229]
@@ -3911,7 +3368,6 @@ private theorem witness_50 : HasPrime 50 := by
   rw [evaluated]
   exact (by norm_num)
 
-set_option maxRecDepth 10000 in
 private theorem witness_51 : HasPrime 51 := by
   refine ⟨6, by decide, ?_⟩
   rw [nth_prime_at (n := 51) (by decide +kernel : Nat.Prime 233) rank_233]
@@ -3919,7 +3375,6 @@ private theorem witness_51 : HasPrime 51 := by
   rw [evaluated]
   exact prime_777777233
 
-set_option maxRecDepth 10000 in
 private theorem witness_52 : HasPrime 52 := by
   refine ⟨2, by decide, ?_⟩
   rw [nth_prime_at (n := 52) (by decide +kernel : Nat.Prime 239) rank_239]
@@ -3927,7 +3382,6 @@ private theorem witness_52 : HasPrime 52 := by
   rw [evaluated]
   exact prime_77239
 
-set_option maxRecDepth 10000 in
 private theorem witness_53 : HasPrime 53 := by
   refine ⟨3, by decide, ?_⟩
   rw [nth_prime_at (n := 53) (by decide +kernel : Nat.Prime 241) rank_241]
@@ -3935,7 +3389,6 @@ private theorem witness_53 : HasPrime 53 := by
   rw [evaluated]
   exact prime_777241
 
-set_option maxRecDepth 10000 in
 private theorem witness_54 : HasPrime 54 := by
   refine ⟨3, by decide, ?_⟩
   rw [nth_prime_at (n := 54) (by decide +kernel : Nat.Prime 251) rank_251]
@@ -3943,7 +3396,6 @@ private theorem witness_54 : HasPrime 54 := by
   rw [evaluated]
   exact prime_777251
 
-set_option maxRecDepth 10000 in
 private theorem witness_55 : HasPrime 55 := by
   refine ⟨12, by decide, ?_⟩
   rw [nth_prime_at (n := 55) (by decide +kernel : Nat.Prime 257) rank_257]
@@ -3951,7 +3403,6 @@ private theorem witness_55 : HasPrime 55 := by
   rw [evaluated]
   exact prime_777777777777257
 
-set_option maxRecDepth 10000 in
 private theorem witness_56 : HasPrime 56 := by
   refine ⟨2, by decide, ?_⟩
   rw [nth_prime_at (n := 56) (by decide +kernel : Nat.Prime 263) rank_263]
@@ -3959,7 +3410,6 @@ private theorem witness_56 : HasPrime 56 := by
   rw [evaluated]
   exact prime_77263
 
-set_option maxRecDepth 10000 in
 private theorem witness_57 : HasPrime 57 := by
   refine ⟨2, by decide, ?_⟩
   rw [nth_prime_at (n := 57) (by decide +kernel : Nat.Prime 269) rank_269]
@@ -3967,7 +3417,6 @@ private theorem witness_57 : HasPrime 57 := by
   rw [evaluated]
   exact prime_77269
 
-set_option maxRecDepth 10000 in
 private theorem witness_58 : HasPrime 58 := by
   refine ⟨4, by decide, ?_⟩
   rw [nth_prime_at (n := 58) (by decide +kernel : Nat.Prime 271) rank_271]
@@ -3975,7 +3424,6 @@ private theorem witness_58 : HasPrime 58 := by
   rw [evaluated]
   exact prime_7777271
 
-set_option maxRecDepth 10000 in
 private theorem witness_59 : HasPrime 59 := by
   refine ⟨3, by decide, ?_⟩
   rw [nth_prime_at (n := 59) (by decide +kernel : Nat.Prime 277) rank_277]
@@ -3983,7 +3431,6 @@ private theorem witness_59 : HasPrime 59 := by
   rw [evaluated]
   exact prime_777277
 
-set_option maxRecDepth 10000 in
 private theorem witness_60 : HasPrime 60 := by
   refine ⟨6, by decide, ?_⟩
   rw [nth_prime_at (n := 60) (by decide +kernel : Nat.Prime 281) rank_281]
@@ -3991,7 +3438,6 @@ private theorem witness_60 : HasPrime 60 := by
   rw [evaluated]
   exact prime_777777281
 
-set_option maxRecDepth 10000 in
 private theorem witness_61 : HasPrime 61 := by
   refine ⟨1, by decide, ?_⟩
   rw [nth_prime_at (n := 61) (by decide +kernel : Nat.Prime 283) rank_283]
@@ -3999,7 +3445,6 @@ private theorem witness_61 : HasPrime 61 := by
   rw [evaluated]
   exact (by norm_num)
 
-set_option maxRecDepth 10000 in
 private theorem witness_63 : HasPrime 63 := by
   refine ⟨1, by decide, ?_⟩
   rw [nth_prime_at (n := 63) (by decide +kernel : Nat.Prime 307) rank_307]
@@ -4007,7 +3452,6 @@ private theorem witness_63 : HasPrime 63 := by
   rw [evaluated]
   exact (by norm_num)
 
-set_option maxRecDepth 10000 in
 private theorem witness_64 : HasPrime 64 := by
   refine ⟨6, by decide, ?_⟩
   rw [nth_prime_at (n := 64) (by decide +kernel : Nat.Prime 311) rank_311]
@@ -4015,7 +3459,6 @@ private theorem witness_64 : HasPrime 64 := by
   rw [evaluated]
   exact prime_777777311
 
-set_option maxRecDepth 10000 in
 private theorem witness_65 : HasPrime 65 := by
   refine ⟨3, by decide, ?_⟩
   rw [nth_prime_at (n := 65) (by decide +kernel : Nat.Prime 313) rank_313]
@@ -4023,7 +3466,6 @@ private theorem witness_65 : HasPrime 65 := by
   rw [evaluated]
   exact prime_777313
 
-set_option maxRecDepth 10000 in
 private theorem witness_66 : HasPrime 66 := by
   refine ⟨2, by decide, ?_⟩
   rw [nth_prime_at (n := 66) (by decide +kernel : Nat.Prime 317) rank_317]
@@ -4031,7 +3473,6 @@ private theorem witness_66 : HasPrime 66 := by
   rw [evaluated]
   exact prime_77317
 
-set_option maxRecDepth 10000 in
 private theorem witness_67 : HasPrime 67 := by
   refine ⟨1, by decide, ?_⟩
   rw [nth_prime_at (n := 67) (by decide +kernel : Nat.Prime 331) rank_331]
@@ -4039,7 +3480,6 @@ private theorem witness_67 : HasPrime 67 := by
   rw [evaluated]
   exact (by norm_num)
 
-set_option maxRecDepth 10000 in
 private theorem witness_68 : HasPrime 68 := by
   refine ⟨4, by decide, ?_⟩
   rw [nth_prime_at (n := 68) (by decide +kernel : Nat.Prime 337) rank_337]
@@ -4047,7 +3487,6 @@ private theorem witness_68 : HasPrime 68 := by
   rw [evaluated]
   exact prime_7777337
 
-set_option maxRecDepth 10000 in
 private theorem witness_69 : HasPrime 69 := by
   refine ⟨2, by decide, ?_⟩
   rw [nth_prime_at (n := 69) (by decide +kernel : Nat.Prime 347) rank_347]
@@ -4055,7 +3494,6 @@ private theorem witness_69 : HasPrime 69 := by
   rw [evaluated]
   exact prime_77347
 
-set_option maxRecDepth 10000 in
 private theorem witness_70 : HasPrime 70 := by
   refine ⟨1, by decide, ?_⟩
   rw [nth_prime_at (n := 70) (by decide +kernel : Nat.Prime 349) rank_349]
@@ -4063,7 +3501,6 @@ private theorem witness_70 : HasPrime 70 := by
   rw [evaluated]
   exact (by norm_num)
 
-set_option maxRecDepth 10000 in
 private theorem witness_71 : HasPrime 71 := by
   refine ⟨3, by decide, ?_⟩
   rw [nth_prime_at (n := 71) (by decide +kernel : Nat.Prime 353) rank_353]
@@ -4071,7 +3508,6 @@ private theorem witness_71 : HasPrime 71 := by
   rw [evaluated]
   exact prime_777353
 
-set_option maxRecDepth 10000 in
 private theorem witness_72 : HasPrime 72 := by
   refine ⟨2, by decide, ?_⟩
   rw [nth_prime_at (n := 72) (by decide +kernel : Nat.Prime 359) rank_359]
@@ -4079,7 +3515,6 @@ private theorem witness_72 : HasPrime 72 := by
   rw [evaluated]
   exact prime_77359
 
-set_option maxRecDepth 10000 in
 private theorem witness_73 : HasPrime 73 := by
   refine ⟨141, by decide, ?_⟩
   rw [nth_prime_at (n := 73) (by decide +kernel : Nat.Prime 367) rank_367]
@@ -4087,7 +3522,6 @@ private theorem witness_73 : HasPrime 73 := by
   rw [evaluated]
   exact OrdinaryCurve73_0.prime
 
-set_option maxRecDepth 10000 in
 private theorem witness_74 : HasPrime 74 := by
   refine ⟨3, by decide, ?_⟩
   rw [nth_prime_at (n := 74) (by decide +kernel : Nat.Prime 373) rank_373]
@@ -4095,7 +3529,6 @@ private theorem witness_74 : HasPrime 74 := by
   rw [evaluated]
   exact prime_777373
 
-set_option maxRecDepth 10000 in
 private theorem witness_75 : HasPrime 75 := by
   refine ⟨7, by decide, ?_⟩
   rw [nth_prime_at (n := 75) (by decide +kernel : Nat.Prime 379) rank_379]
@@ -4103,7 +3536,6 @@ private theorem witness_75 : HasPrime 75 := by
   rw [evaluated]
   exact prime_7777777379
 
-set_option maxRecDepth 10000 in
 private theorem witness_76 : HasPrime 76 := by
   refine ⟨2, by decide, ?_⟩
   rw [nth_prime_at (n := 76) (by decide +kernel : Nat.Prime 383) rank_383]
@@ -4111,7 +3543,6 @@ private theorem witness_76 : HasPrime 76 := by
   rw [evaluated]
   exact prime_77383
 
-set_option maxRecDepth 10000 in
 private theorem witness_77 : HasPrime 77 := by
   refine ⟨3, by decide, ?_⟩
   rw [nth_prime_at (n := 77) (by decide +kernel : Nat.Prime 389) rank_389]
@@ -4119,7 +3550,6 @@ private theorem witness_77 : HasPrime 77 := by
   rw [evaluated]
   exact prime_777389
 
-set_option maxRecDepth 10000 in
 private theorem witness_78 : HasPrime 78 := by
   refine ⟨4, by decide, ?_⟩
   rw [nth_prime_at (n := 78) (by decide +kernel : Nat.Prime 397) rank_397]
@@ -4127,7 +3557,6 @@ private theorem witness_78 : HasPrime 78 := by
   rw [evaluated]
   exact prime_7777397
 
-set_option maxRecDepth 10000 in
 private theorem witness_79 : HasPrime 79 := by
   refine ⟨6, by decide, ?_⟩
   rw [nth_prime_at (n := 79) (by decide +kernel : Nat.Prime 401) rank_401]
@@ -4135,7 +3564,6 @@ private theorem witness_79 : HasPrime 79 := by
   rw [evaluated]
   exact prime_777777401
 
-set_option maxRecDepth 10000 in
 private theorem witness_80 : HasPrime 80 := by
   refine ⟨4, by decide, ?_⟩
   rw [nth_prime_at (n := 80) (by decide +kernel : Nat.Prime 409) rank_409]
@@ -4143,7 +3571,6 @@ private theorem witness_80 : HasPrime 80 := by
   rw [evaluated]
   exact prime_7777409
 
-set_option maxRecDepth 10000 in
 private theorem witness_81 : HasPrime 81 := by
   refine ⟨2, by decide, ?_⟩
   rw [nth_prime_at (n := 81) (by decide +kernel : Nat.Prime 419) rank_419]
@@ -4151,7 +3578,6 @@ private theorem witness_81 : HasPrime 81 := by
   rw [evaluated]
   exact prime_77419
 
-set_option maxRecDepth 10000 in
 private theorem witness_82 : HasPrime 82 := by
   refine ⟨3, by decide, ?_⟩
   rw [nth_prime_at (n := 82) (by decide +kernel : Nat.Prime 421) rank_421]
@@ -4159,7 +3585,6 @@ private theorem witness_82 : HasPrime 82 := by
   rw [evaluated]
   exact prime_777421
 
-set_option maxRecDepth 10000 in
 private theorem witness_83 : HasPrime 83 := by
   refine ⟨2, by decide, ?_⟩
   rw [nth_prime_at (n := 83) (by decide +kernel : Nat.Prime 431) rank_431]
@@ -4167,7 +3592,6 @@ private theorem witness_83 : HasPrime 83 := by
   rw [evaluated]
   exact prime_77431
 
-set_option maxRecDepth 10000 in
 private theorem witness_84 : HasPrime 84 := by
   refine ⟨1, by decide, ?_⟩
   rw [nth_prime_at (n := 84) (by decide +kernel : Nat.Prime 433) rank_433]
@@ -4175,7 +3599,6 @@ private theorem witness_84 : HasPrime 84 := by
   rw [evaluated]
   exact (by norm_num)
 
-set_option maxRecDepth 10000 in
 private theorem witness_85 : HasPrime 85 := by
   refine ⟨28, by decide, ?_⟩
   rw [nth_prime_at (n := 85) (by decide +kernel : Nat.Prime 439) rank_439]
@@ -4183,7 +3606,6 @@ private theorem witness_85 : HasPrime 85 := by
   rw [evaluated]
   exact OrdinaryCurve85_0.prime
 
-set_option maxRecDepth 10000 in
 private theorem witness_86 : HasPrime 86 := by
   refine ⟨5, by decide, ?_⟩
   rw [nth_prime_at (n := 86) (by decide +kernel : Nat.Prime 443) rank_443]
@@ -4191,7 +3613,6 @@ private theorem witness_86 : HasPrime 86 := by
   rw [evaluated]
   exact prime_77777443
 
-set_option maxRecDepth 10000 in
 private theorem witness_88 : HasPrime 88 := by
   refine ⟨1, by decide, ?_⟩
   rw [nth_prime_at (n := 88) (by decide +kernel : Nat.Prime 457) rank_457]
@@ -4199,7 +3620,6 @@ private theorem witness_88 : HasPrime 88 := by
   rw [evaluated]
   exact (by norm_num)
 
-set_option maxRecDepth 10000 in
 private theorem witness_89 : HasPrime 89 := by
   refine ⟨11, by decide, ?_⟩
   rw [nth_prime_at (n := 89) (by decide +kernel : Nat.Prime 461) rank_461]
@@ -4207,7 +3627,6 @@ private theorem witness_89 : HasPrime 89 := by
   rw [evaluated]
   exact prime_77777777777461
 
-set_option maxRecDepth 10000 in
 private theorem witness_90 : HasPrime 90 := by
   refine ⟨3, by decide, ?_⟩
   rw [nth_prime_at (n := 90) (by decide +kernel : Nat.Prime 463) rank_463]
@@ -4215,7 +3634,6 @@ private theorem witness_90 : HasPrime 90 := by
   rw [evaluated]
   exact prime_777463
 
-set_option maxRecDepth 10000 in
 private theorem witness_91 : HasPrime 91 := by
   refine ⟨9, by decide, ?_⟩
   rw [nth_prime_at (n := 91) (by decide +kernel : Nat.Prime 467) rank_467]
@@ -4223,7 +3641,6 @@ private theorem witness_91 : HasPrime 91 := by
   rw [evaluated]
   exact prime_777777777467
 
-set_option maxRecDepth 10000 in
 private theorem witness_92 : HasPrime 92 := by
   refine ⟨2, by decide, ?_⟩
   rw [nth_prime_at (n := 92) (by decide +kernel : Nat.Prime 479) rank_479]
@@ -4231,7 +3648,6 @@ private theorem witness_92 : HasPrime 92 := by
   rw [evaluated]
   exact prime_77479
 
-set_option maxRecDepth 10000 in
 private theorem witness_93 : HasPrime 93 := by
   refine ⟨1, by decide, ?_⟩
   rw [nth_prime_at (n := 93) (by decide +kernel : Nat.Prime 487) rank_487]
@@ -4239,7 +3655,6 @@ private theorem witness_93 : HasPrime 93 := by
   rw [evaluated]
   exact (by norm_num)
 
-set_option maxRecDepth 10000 in
 private theorem witness_94 : HasPrime 94 := by
   refine ⟨2, by decide, ?_⟩
   rw [nth_prime_at (n := 94) (by decide +kernel : Nat.Prime 491) rank_491]
@@ -4247,7 +3662,6 @@ private theorem witness_94 : HasPrime 94 := by
   rw [evaluated]
   exact prime_77491
 
-set_option maxRecDepth 10000 in
 private theorem witness_95 : HasPrime 95 := by
   refine ⟨1, by decide, ?_⟩
   rw [nth_prime_at (n := 95) (by decide +kernel : Nat.Prime 499) rank_499]
@@ -4255,7 +3669,6 @@ private theorem witness_95 : HasPrime 95 := by
   rw [evaluated]
   exact (by norm_num)
 
-set_option maxRecDepth 10000 in
 private theorem witness_96 : HasPrime 96 := by
   refine ⟨15, by decide, ?_⟩
   rw [nth_prime_at (n := 96) (by decide +kernel : Nat.Prime 503) rank_503]
@@ -4263,7 +3676,6 @@ private theorem witness_96 : HasPrime 96 := by
   rw [evaluated]
   exact prime_777777777777777503
 
-set_option maxRecDepth 10000 in
 private theorem witness_97 : HasPrime 97 := by
   refine ⟨2, by decide, ?_⟩
   rw [nth_prime_at (n := 97) (by decide +kernel : Nat.Prime 509) rank_509]
@@ -4271,7 +3683,6 @@ private theorem witness_97 : HasPrime 97 := by
   rw [evaluated]
   exact prime_77509
 
-set_option maxRecDepth 10000 in
 private theorem witness_98 : HasPrime 98 := by
   refine ⟨2, by decide, ?_⟩
   rw [nth_prime_at (n := 98) (by decide +kernel : Nat.Prime 521) rank_521]
@@ -4279,7 +3690,6 @@ private theorem witness_98 : HasPrime 98 := by
   rw [evaluated]
   exact prime_77521
 
-set_option maxRecDepth 10000 in
 private theorem witness_99 : HasPrime 99 := by
   refine ⟨1, by decide, ?_⟩
   rw [nth_prime_at (n := 99) (by decide +kernel : Nat.Prime 523) rank_523]
@@ -4287,7 +3697,6 @@ private theorem witness_99 : HasPrime 99 := by
   rw [evaluated]
   exact (by norm_num)
 
-set_option maxRecDepth 10000 in
 private theorem witness_100 : HasPrime 100 := by
   refine ⟨1, by decide, ?_⟩
   rw [nth_prime_at (n := 100) (by decide +kernel : Nat.Prime 541) rank_541]
@@ -4298,7 +3707,6 @@ private theorem witness_100 : HasPrime 100 := by
 end OMA.A113889Witnesses
 
 open OMA.A113889Witnesses in
-set_option maxHeartbeats 0 in
 theorem OMA.solution : OMA.R_oeis_a113889_R1_H1_R1.H1 := by
   intro n hlo hhi h62 h87
   interval_cases n <;> try contradiction

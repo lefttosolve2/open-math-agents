@@ -1,13 +1,11 @@
 import OMAReductions.R_mo_239499_R2_H1_R1
 import Mathlib
+set_option maxRecDepth 16384 in
+section
 
 /-!
 # The finite half-gcd range for MathOverflow 239499
 
-Lean proof by @dkkn96 of the finite step in @AndrewG179's half-gcd reduction.
-The original question is by Guest_2015, formalized by @bmander. The semiprime
-reduction is due to @wtho704. The restrictions on the prime factors modulo
-4 and 8 appear in @mattalldianhr's parent desk note 494894.
 
 A putative square forces k to be 2 modulo 4 and 2*k to divide n^2+3.
 The possible residues leave 18 exponents. Lucas certificates verify the
@@ -67,7 +65,6 @@ theorem half_gcd_constraints {k p q n : Nat} (hp : p.Prime) (hq : q.Prime)
     omega
   omega
 
-set_option maxRecDepth 16384 in
 private theorem residue_table : ∀ k : Fin 215, 6 < k.val → k.val % 4 = 2 →
     (∃ i : Fin (2*k.val), (i.val^2+3) % (2*k.val) = 0) →
     k.val ∈ ([14,26,38,42,62,74,78,86,98,114,122,134,146,158,182,186,194,206] : List Nat) := by
@@ -85,7 +82,6 @@ theorem possible_k {k p q n : Nat} (hk0 : 6 < k) (hk1 : k ≤ 214)
   change ((n % (2*k)) ^ 2 + 3) % (2*k) = 0
   have he := Nat.add_mod_eq_add_mod_right 3 (Nat.pow_mod n 2 (2*k)).symm
   exact he.trans (Nat.mod_eq_zero_of_dvd hd)
-
 
 end MO239499Residues
 
@@ -110,9 +106,9 @@ private theorem binpow_eq {M : Type*} [Monoid M] (n : ℕ) (a : M) :
 
 /-- A Lucas certificate with a list of the prime factors of n-1, with multiplicity. -/
 private theorem lucas (n a : ℕ) (f : List CertifiedPrime)
-    (hm : (vals f).prod = n-1)
-    (h₁ : npowBinRec (n-1) (a : ZMod n) = 1)
-    (h₂ : ∀ p ∈ vals f, npowBinRec ((n-1)/p) (a : ZMod n) ≠ 1) : n.Prime := by
+    (hm : (vals f).prod = n-1 := by decide +kernel)
+    (h₁ : npowBinRec (n-1) (a : ZMod n) = 1 := by decide +kernel)
+    (h₂ : ∀ p ∈ vals f, npowBinRec ((n-1)/p) (a : ZMod n) ≠ 1 := by decide +kernel) : n.Prime := by
   apply lucas_primality n (a : ZMod n)
   · simpa only [binpow_eq] using h₁
   · intro p hp hd
@@ -251,419 +247,315 @@ private theorem prime1483 : Nat.Prime 1483 := by decide +kernel
 
 private theorem prime1543 : Nat.Prime 1543 := 
   lucas 1543 5 [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨257, prime257⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime1613 : Nat.Prime 1613 := 
   lucas 1613 3 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨13, prime13⟩, ⟨31, prime31⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime1709 : Nat.Prime 1709 := 
   lucas 1709 3 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨7, prime7⟩, ⟨61, prime61⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime1951 : Nat.Prime 1951 := 
   lucas 1951 3 [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨5, prime5⟩, ⟨13, prime13⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime1973 : Nat.Prime 1973 := 
   lucas 1973 2 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨17, prime17⟩, ⟨29, prime29⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime2371 : Nat.Prime 2371 := 
   lucas 2371 2 [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨79, prime79⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime2503 : Nat.Prime 2503 := 
   lucas 2503 3 [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨139, prime139⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime2539 : Nat.Prime 2539 := 
   lucas 2539 2 [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨47, prime47⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime2621 : Nat.Prime 2621 := 
   lucas 2621 2 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨5, prime5⟩, ⟨131, prime131⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime2801 : Nat.Prime 2801 := 
   lucas 2801 3 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨5, prime5⟩, ⟨5, prime5⟩, ⟨7, prime7⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime2953 : Nat.Prime 2953 := 
   lucas 2953 13 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨41, prime41⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime3121 : Nat.Prime 3121 := 
   lucas 3121 7 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨13, prime13⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime3461 : Nat.Prime 3461 := 
   lucas 3461 2 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨5, prime5⟩, ⟨173, prime173⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime3851 : Nat.Prime 3851 := 
   lucas 3851 2 [⟨2, prime2⟩, ⟨5, prime5⟩, ⟨5, prime5⟩, ⟨7, prime7⟩, ⟨11, prime11⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime3881 : Nat.Prime 3881 := 
   lucas 3881 13 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨5, prime5⟩, ⟨97, prime97⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime3947 : Nat.Prime 3947 := 
   lucas 3947 2 [⟨2, prime2⟩, ⟨1973, prime1973⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime4027 : Nat.Prime 4027 := 
   lucas 4027 3 [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨11, prime11⟩, ⟨61, prime61⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime4657 : Nat.Prime 4657 := 
   lucas 4657 15 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨97, prime97⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime4733 : Nat.Prime 4733 := 
   lucas 4733 5 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨7, prime7⟩, ⟨13, prime13⟩, ⟨13, prime13⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime5233 : Nat.Prime 5233 := 
   lucas 5233 10 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨109, prime109⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime5303 : Nat.Prime 5303 := 
   lucas 5303 5 [⟨2, prime2⟩, ⟨11, prime11⟩, ⟨241, prime241⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime5419 : Nat.Prime 5419 := 
   lucas 5419 3 [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨43, prime43⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime5581 : Nat.Prime 5581 := 
   lucas 5581 6 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨31, prime31⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime5821 : Nat.Prime 5821 := 
   lucas 5821 6 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨97, prime97⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime7703 : Nat.Prime 7703 := 
   lucas 7703 5 [⟨2, prime2⟩, ⟨3851, prime3851⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime8191 : Nat.Prime 8191 := 
   lucas 8191 17 [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨7, prime7⟩, ⟨13, prime13⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime8681 : Nat.Prime 8681 := 
   lucas 8681 15 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨5, prime5⟩, ⟨7, prime7⟩, ⟨31, prime31⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime9929 : Nat.Prime 9929 := 
   lucas 9929 3 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨17, prime17⟩, ⟨73, prime73⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime10607 : Nat.Prime 10607 := 
   lucas 10607 5 [⟨2, prime2⟩, ⟨5303, prime5303⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime12503 : Nat.Prime 12503 := 
   lucas 12503 5 [⟨2, prime2⟩, ⟨7, prime7⟩, ⟨19, prime19⟩, ⟨47, prime47⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime12973 : Nat.Prime 12973 := 
   lucas 12973 14 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨23, prime23⟩, ⟨47, prime47⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime14449 : Nat.Prime 14449 := 
   lucas 14449 22 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨43, prime43⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime14831 : Nat.Prime 14831 := 
   lucas 14831 11 [⟨2, prime2⟩, ⟨5, prime5⟩, ⟨1483, prime1483⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime15727 : Nat.Prime 15727 := 
   lucas 15727 3 [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨2621, prime2621⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime21841 : Nat.Prime 21841 := 
   lucas 21841 11 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨7, prime7⟩, ⟨13, prime13⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime25391 : Nat.Prime 25391 := 
   lucas 25391 7 [⟨2, prime2⟩, ⟨5, prime5⟩, ⟨2539, prime2539⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime34283 : Nat.Prime 34283 := 
   lucas 34283 2 [⟨2, prime2⟩, ⟨61, prime61⟩, ⟨281, prime281⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime38767 : Nat.Prime 38767 := 
   lucas 38767 5 [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨13, prime13⟩, ⟨71, prime71⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime41201 : Nat.Prime 41201 := 
   lucas 41201 3 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨5, prime5⟩, ⟨5, prime5⟩, ⟨103, prime103⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime49477 : Nat.Prime 49477 := 
   lucas 49477 11 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨19, prime19⟩, ⟨31, prime31⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime68567 : Nat.Prime 68567 := 
   lucas 68567 5 [⟨2, prime2⟩, ⟨34283, prime34283⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime78941 : Nat.Prime 78941 := 
   lucas 78941 2 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨5, prime5⟩, ⟨3947, prime3947⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime83761 : Nat.Prime 83761 := 
   lucas 83761 11 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨349, prime349⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime101653 : Nat.Prime 101653 := 
   lucas 101653 5 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨43, prime43⟩, ⟨197, prime197⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime107843 : Nat.Prime 107843 := 
   lucas 107843 2 [⟨2, prime2⟩, ⟨7, prime7⟩, ⟨7703, prime7703⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime109097 : Nat.Prime 109097 := 
   lucas 109097 3 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨13, prime13⟩, ⟨1049, prime1049⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime109717 : Nat.Prime 109717 := 
   lucas 109717 5 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨41, prime41⟩, ⟨223, prime223⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime121369 : Nat.Prime 121369 := 
   lucas 121369 7 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨13, prime13⟩, ⟨389, prime389⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime131101 : Nat.Prime 131101 := 
   lucas 131101 17 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨5, prime5⟩, ⟨19, prime19⟩, ⟨23, prime23⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime148471 : Nat.Prime 148471 := 
   lucas 148471 3 [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨7, prime7⟩, ⟨7, prime7⟩, ⟨101, prime101⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime160969 : Nat.Prime 160969 := 
   lucas 160969 11 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨19, prime19⟩, ⟨353, prime353⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime162917 : Nat.Prime 162917 := 
   lucas 162917 2 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨13, prime13⟩, ⟨13, prime13⟩, ⟨241, prime241⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime174763 : Nat.Prime 174763 := 
   lucas 174763 17 [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨19, prime19⟩, ⟨73, prime73⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime185243 : Nat.Prime 185243 := 
   lucas 185243 2 [⟨2, prime2⟩, ⟨23, prime23⟩, ⟨4027, prime4027⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime215687 : Nat.Prime 215687 := 
   lucas 215687 5 [⟨2, prime2⟩, ⟨107843, prime107843⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime281651 : Nat.Prime 281651 := 
   lucas 281651 6 [⟨2, prime2⟩, ⟨5, prime5⟩, ⟨5, prime5⟩, ⟨43, prime43⟩, ⟨131, prime131⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime384773 : Nat.Prime 384773 := 
   lucas 384773 3 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨29, prime29⟩, ⟨31, prime31⟩, ⟨107, prime107⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime500177 : Nat.Prime 500177 := 
   lucas 500177 3 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨43, prime43⟩, ⟨727, prime727⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime525313 : Nat.Prime 525313 := 
   lucas 525313 5 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨19, prime19⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime593627 : Nat.Prime 593627 := 
   lucas 593627 2 [⟨2, prime2⟩, ⟨11, prime11⟩, ⟨11, prime11⟩, ⟨11, prime11⟩, ⟨223, prime223⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime631529 : Nat.Prime 631529 := 
   lucas 631529 3 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨78941, prime78941⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime658303 : Nat.Prime 658303 := 
   lucas 658303 6 [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨109717, prime109717⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime855739 : Nat.Prime 855739 := 
   lucas 855739 2 [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨13, prime13⟩, ⟨23, prime23⟩, ⟨53, prime53⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime1725497 : Nat.Prime 1725497 := 
   lucas 1725497 3 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨215687, prime215687⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime2852249 : Nat.Prime 2852249 := 
   lucas 2852249 3 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨7, prime7⟩, ⟨31, prime31⟩, ⟨31, prime31⟩, ⟨53, prime53⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime3456749 : Nat.Prime 3456749 := 
   lucas 3456749 3 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨31, prime31⟩, ⟨61, prime61⟩, ⟨457, prime457⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime5704499 : Nat.Prime 5704499 := 
   lucas 5704499 2 [⟨2, prime2⟩, ⟨2852249, prime2852249⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime15152453 : Nat.Prime 15152453 := 
   lucas 15152453 11 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨7, prime7⟩, ⟨41, prime41⟩, ⟨67, prime67⟩, ⟨197, prime197⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime17325013 : Nat.Prime 17325013 := 
   lucas 17325013 7 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨103, prime103⟩, ⟨107, prime107⟩, ⟨131, prime131⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime25173179 : Nat.Prime 25173179 := 
   lucas 25173179 2 [⟨2, prime2⟩, ⟨23, prime23⟩, ⟨31, prime31⟩, ⟨127, prime127⟩, ⟨139, prime139⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime36558773 : Nat.Prime 36558773 := 
   lucas 36558773 2 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨17, prime17⟩, ⟨43, prime43⟩, ⟨12503, prime12503⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime42875177 : Nat.Prime 42875177 := 
   lucas 42875177 3 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨41, prime41⟩, ⟨67, prime67⟩, ⟨1951, prime1951⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime184481113 : Nat.Prime 184481113 := 
   lucas 184481113 15 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨37, prime37⟩, ⟨83, prime83⟩, ⟨2503, prime2503⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime231769777 : Nat.Prime 231769777 := 
   lucas 231769777 5 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨37, prime37⟩, ⟨103, prime103⟩, ⟨181, prime181⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime311570027 : Nat.Prime 311570027 := 
   lucas 311570027 2 [⟨2, prime2⟩, ⟨29, prime29⟩, ⟨31, prime31⟩, ⟨149, prime149⟩, ⟨1163, prime1163⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime520379897 : Nat.Prime 520379897 := 
   lucas 520379897 3 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨103, prime103⟩, ⟨631529, prime631529⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime568210697 : Nat.Prime 568210697 := 
   lucas 568210697 3 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨83, prime83⟩, ⟨855739, prime855739⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime715827883 : Nat.Prime 715827883 := 
   lucas 715827883 5 [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨11, prime11⟩, ⟨31, prime31⟩, ⟨151, prime151⟩, ⟨331, prime331⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime916978591 : Nat.Prime 916978591 := 
   lucas 916978591 11 [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨11, prime11⟩, ⟨59, prime59⟩, ⟨5233, prime5233⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime2559066073 : Nat.Prime 2559066073 := 
   lucas 2559066073 15 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨19, prime19⟩, ⟨67, prime67⟩, ⟨83761, prime83761⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime3555339061 : Nat.Prime 3555339061 := 
   lucas 3555339061 6 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨7, prime7⟩, ⟨7, prime7⟩, ⟨7, prime7⟩, ⟨13, prime13⟩, ⟨97, prime97⟩, ⟨137, prime137⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime4959325597 : Nat.Prime 4959325597 := 
   lucas 4959325597 6 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨23, prime23⟩, ⟨97, prime97⟩, ⟨185243, prime185243⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime19707683773 : Nat.Prime 19707683773 := 
   lucas 19707683773 5 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨7, prime7⟩, ⟨7, prime7⟩, ⟨17, prime17⟩, ⟨281651, prime281651⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime275415303169 : Nat.Prime 275415303169 := 
   lucas 275415303169 7 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨19, prime19⟩, ⟨174763, prime174763⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime368140581013 : Nat.Prime 368140581013 := 
   lucas 368140581013 6 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨61, prime61⟩, ⟨12973, prime12973⟩, ⟨38767, prime38767⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime394563864677 : Nat.Prime 394563864677 := 
   lucas 394563864677 3 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨97, prime97⟩, ⟨14831, prime14831⟩, ⟨68567, prime68567⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime667055378149 : Nat.Prime 667055378149 := 
   lucas 667055378149 6 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨61, prime61⟩, ⟨251, prime251⟩, ⟨1049, prime1049⟩, ⟨3461, prime3461⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime1759217765581 : Nat.Prime 1759217765581 := 
   lucas 1759217765581 6 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨11, prime11⟩, ⟨31, prime31⟩, ⟨41, prime41⟩, ⟨43, prime43⟩, ⟨5419, prime5419⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime4981857697937 : Nat.Prime 4981857697937 := 
   lucas 4981857697937 5 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨7, prime7⟩, ⟨7, prime7⟩, ⟨127, prime127⟩, ⟨337, prime337⟩, ⟨148471, prime148471⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime5364759977671 : Nat.Prime 5364759977671 := 
   lucas 5364759977671 6 [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨37, prime37⟩, ⟨2801, prime2801⟩, ⟨1725497, prime1725497⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime7390441040441 : Nat.Prime 7390441040441 := 
   lucas 7390441040441 3 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨5, prime5⟩, ⟨593, prime593⟩, ⟨311570027, prime311570027⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime9739278030221 : Nat.Prime 9739278030221 := 
   lucas 9739278030221 3 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨5, prime5⟩, ⟨17, prime17⟩, ⟨17, prime17⟩, ⟨67, prime67⟩, ⟨2371, prime2371⟩, ⟨10607, prime10607⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime14780882080883 : Nat.Prime 14780882080883 := 
   lucas 14780882080883 2 [⟨2, prime2⟩, ⟨7390441040441, prime7390441040441⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime17637260034881 : Nat.Prime 17637260034881 := 
   lucas 17637260034881 3 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨5, prime5⟩, ⟨97, prime97⟩, ⟨568210697, prime568210697⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime649301712182209 : Nat.Prime 649301712182209 := 
   lucas 649301712182209 13 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨73, prime73⟩, ⟨15727, prime15727⟩, ⟨109097, prime109097⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime951088215727633 : Nat.Prime 951088215727633 := 
   lucas 951088215727633 5 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨31, prime31⟩, ⟨25391, prime25391⟩, ⟨25173179, prime25173179⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime8861085190774909 : Nat.Prime 8861085190774909 := 
   lucas 8861085190774909 6 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨13, prime13⟩, ⟨1543, prime1543⟩, ⟨2953, prime2953⟩, ⟨593627, prime593627⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime473000157711296729 : Nat.Prime 473000157711296729 := 
   lucas 473000157711296729 3 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨103, prime103⟩, ⟨107, prime107⟩, ⟨5364759977671, prime5364759977671⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime556338525912325157 : Nat.Prime 556338525912325157 := 
   lucas 556338525912325157 3 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨7, prime7⟩, ⟨11, prime11⟩, ⟨13, prime13⟩, ⟨37, prime37⟩, ⟨658303, prime658303⟩, ⟨5704499, prime5704499⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime4611545283086450689 : Nat.Prime 4611545283086450689 := 
   lucas 4611545283086450689 11 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨31, prime31⟩, ⟨151, prime151⟩, ⟨715827883, prime715827883⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime381364611866507317969 : Nat.Prime 381364611866507317969 := 
   lucas 381364611866507317969 11 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨79, prime79⟩, ⟨36558773, prime36558773⟩, ⟨916978591, prime916978591⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime9444732965601851473921 : Nat.Prime 9444732965601851473921 := 
   lucas 9444732965601851473921 23 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨7, prime7⟩, ⟨13, prime13⟩, ⟨19, prime19⟩, ⟨37, prime37⟩, ⟨73, prime73⟩, ⟨109, prime109⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime117070097457656623005977 : Nat.Prime 117070097457656623005977 := 
   lucas 117070097457656623005977 3 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨59, prime59⟩, ⟨103, prime103⟩, ⟨162917, prime162917⟩, ⟨14780882080883, prime14780882080883⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime604462909806215075725313 : Nat.Prime 604462909806215075725313 := 
   lucas 604462909806215075725313 3 [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨7, prime7⟩, ⟨79, prime79⟩, ⟨8191, prime8191⟩, ⟨121369, prime121369⟩]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 private def rows : List (ℕ × List CertifiedPrime) := [
   (14, [⟨5, prime5⟩, ⟨29, prime29⟩, ⟨113, prime113⟩]),
   (26, [⟨5, prime5⟩, ⟨53, prime53⟩, ⟨157, prime157⟩, ⟨1613, prime1613⟩]),

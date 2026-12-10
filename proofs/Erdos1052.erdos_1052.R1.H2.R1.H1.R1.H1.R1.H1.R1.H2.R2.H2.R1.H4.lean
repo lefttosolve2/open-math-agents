@@ -1,4 +1,6 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R2_H2_R1
+set_option maxHeartbeats 0 in
+section
 
 /-! The dyadic enumeration and original soundness argument are adapted from aroth01, PR 46524. Checked trial divisors, Mersenne cutoffs and separate numerical declarations accelerate the no-13 case. -/
 
@@ -8,7 +10,6 @@ namespace X1FastMers
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts path_bound tail_bound exists_child two_mul_le B_step B_anti
   B_nonneg one_add_le_B kernel_balance_one two_pow_of_no_odd_prime five_dvd_two_pow_add_one
   three_dvd_two_pow_add_one prime_dvd_prime_pow)
-
 
 -- Section 1. The checks, as functions that the kernel evaluates. They are written with the kernel's own
 -- arithmetic on numerals (`Nat.mul`, `Nat.beq`, ...) and avoid `Nat.log2`.
@@ -152,10 +153,8 @@ theorem mersKeep_prime {p : ℕ} (hp : p.Prime) : mersKeep p = true := by
   intro ⟨h1,h2⟩ eq
   rcases (Nat.dvd_prime hp).mp (Nat.dvd_of_mod_eq_zero eq) with h | h <;> omega
 
-set_option maxHeartbeats 0 in
 theorem mersenne_window_table : ((List.range' 2 126).filter (fun j => mersKeep (2^j-1))) =
     [2,3,5,7,13,17,19,31,61,89,107,127] := by decide +kernel
-
 
 def exps : List ℕ := [2,3,5,7,13,17,19,31,61,89,107,127]
 
@@ -213,9 +212,7 @@ theorem mersenne_floor {q L : ℕ} (prime : q.Prime) (low : L ≤ q) (power : �
   · have bound := Nat.pow_le_pow_right (by decide : 0 < 2) (by omega : 128 ≤ j)
     exact (lift_fallback L exps).trans (max_le low (by omega))
 
-
 def gapFloor (N S Pi : ℕ) := max N (2188*S / (4374*Pi-2188*S) + 1)
-
 
 def fastFloor (L : ℕ) : ℕ := if L ≤ 524287 then (if L ≤ 127 then (if L ≤ 7 then (if L ≤ 3 then (3) else (7)) else (if L ≤ 31 then (31) else (127))) else (if L ≤ 131071 then (if L ≤ 8191 then (8191) else (131071)) else (524287))) else (if L ≤ 618970019642690137449562111 then (if L ≤ 2305843009213693951 then (if L ≤ 2147483647 then (2147483647) else (2305843009213693951)) else (618970019642690137449562111)) else (if L ≤ 170141183460469231731687303715884105727 then (if L ≤ 162259276829213363391578010288127 then (162259276829213363391578010288127) else (170141183460469231731687303715884105727)) else (max L 340282366920938463463374607431768211455)))
 
@@ -487,13 +484,10 @@ theorem gen_nil (N w pw : ℕ) (acc : List ℕ) : gen N [] w pw acc =
 theorem gen_cons (N : ℕ) (e : ℕ × ℕ) (t : List (ℕ × ℕ)) (w pw : ℕ) (acc : List ℕ) : gen N (e :: t) w pw acc =
     cond (Nat.ble (e.1 * w) N) (gen N t (e.1 * w) (stepP N (e.1 * w) e.2 pw) (gen N t w pw acc))
       (gen N t w pw acc) := rfl
-theorem genZ_zero (N : ℕ) (OQ : List (ℕ × ℕ)) (S w pw : ℕ) (acc : List ℕ) : genZ N OQ S 0 w pw acc = acc := rfl
 theorem genZ_succ (N : ℕ) (OQ : List (ℕ × ℕ)) (S k w pw : ℕ) (acc : List ℕ) : genZ N OQ S (k + 1) w pw acc =
     cond (Nat.ble w N && !(Nat.beq (w * S % 3 ^ 8) 0))
       (genZ N OQ S k (3 * w) (stepP N (3 * w) 2 pw) (gen N OQ w pw acc)) acc := rfl
 theorem dead_eq (fu : ℕ) (F : List ℕ) (v : ℕ) : dead fu F v = (faster fu v || (isBad v || memB v F)) := rfl
-theorem firstLive_cons (fu : ℕ) (F : List ℕ) (v : ℕ) (r : List ℕ) :
-    firstLive fu F (v :: r) = cond (dead fu F v) (firstLive fu F r) (some (v, r)) := rfl
 theorem keepO_cons (y1 : ℕ) (e : ℕ × ℕ) (t : List (ℕ × ℕ)) :
     keepO y1 (e :: t) = cond (Nat.beq (y1 % e.1) 0) (keepO y1 t) (e :: keepO y1 t) := rfl
 theorem consO_eq {mark : ℕ} (y PN : ℕ) (OQ : List (ℕ × ℕ)) :
@@ -667,39 +661,6 @@ theorem memB_iff (v : ℕ) : ∀ l : List ℕ, memB v l = true ↔ v ∈ l
     · rintro (h | h)
       · exact Or.inl (h ▸ Nat.beq_refl v)
       · exact Or.inr h
-
-theorem firstLive_none (fu : ℕ) (F : List ℕ) :
-    ∀ l : List ℕ, firstLive fu F l = none → ∀ v ∈ l, dead fu F v = true
-  | [], _, v, hv => absurd hv List.not_mem_nil
-  | u :: r, h, v, hv => by
-    rw [firstLive_cons] at h
-    cases hd : dead fu F u
-    · rw [hd, cond_false] at h
-      exact absurd h (by simp)
-    · rw [hd, cond_true] at h
-      rcases List.mem_cons.mp hv with rfl | hv
-      · exact hd
-      · exact firstLive_none fu F r h v hv
-
-theorem firstLive_some (fu : ℕ) (F : List ℕ) : ∀ (l : List ℕ) (y : ℕ) (r : List ℕ),
-    firstLive fu F l = some (y, r) →
-    ∃ pre : List ℕ, l = pre ++ y :: r ∧ (∀ v ∈ pre, dead fu F v = true) ∧ dead fu F y = false
-  | [], y, r, h => by
-    have h0 : firstLive fu F [] = none := rfl
-    rw [h0] at h
-    exact absurd h (by simp)
-  | u :: t, y, r, h => by
-    rw [firstLive_cons] at h
-    cases hd : dead fu F u
-    · rw [hd, cond_false, Option.some.injEq, Prod.mk.injEq] at h
-      obtain ⟨rfl, rfl⟩ := h
-      exact ⟨[], rfl, fun v hv => absurd hv List.not_mem_nil, hd⟩
-    · rw [hd, cond_true] at h
-      obtain ⟨pre, hl, hpre, hy⟩ := firstLive_some fu F t y r h
-      refine ⟨u :: pre, by rw [hl]; rfl, fun v hv => ?_, hy⟩
-      rcases List.mem_cons.mp hv with rfl | hv
-      · exact hd
-      · exact hpre v hv
 
 theorem mem_keepO (y1 : ℕ) : ∀ (t : List (ℕ × ℕ)) (e : ℕ × ℕ), e ∈ keepO y1 t ↔ e ∈ t ∧ ¬ e.1 ∣ y1
   | [], e => by
@@ -1322,7 +1283,6 @@ theorem strict_prefix {mark m : ℕ} {P : Finset ℕ} (C : Ctx mark P m)
       _ = (2 ^ m + 1) * 2188 * ((∏ p ∈ P \ X.toFinset, (p + 1)) * succProd X) := by ring
   exact absurd E.symm (Nat.ne_of_lt key)
 
-
 theorem gap_floor {mark m : ℕ} {P : Finset ℕ} (C : Ctx mark P m)
     {X : List ℕ} (hXP : ∀ x ∈ X, x ∈ P) (hXn : X.Nodup) {q N : ℕ}
     (hq : q ∈ P) (out : q ∉ X) (lo : N ≤ q) : gapFloor N (succProd X) X.prod ≤ q := by
@@ -1341,7 +1301,6 @@ theorem gap_floor {mark m : ℕ} {P : Finset ℕ} (C : Ctx mark P m)
     have split : D+2188*succProd X=4374*X.prod := Nat.sub_add_cancel pref.le
     nlinarith only [whole,congrArg (q * ·) split]
   exact max_le lo (Nat.succ_le_of_lt ((Nat.div_lt_iff_lt_mul pos).mpr mass))
-
 
 theorem final_ineq {S Pi L T E : ℕ} (hL : 5 ≤ L) (hT : 5 ≤ T) (hPi : 0<Pi)
     (h : (2^64+1)*2188*S*(L+1)^E*(T+1)<2*2^64*2187*Pi*(L-1)^E*(T-3)) :
@@ -1752,7 +1711,6 @@ theorem inv_root {mark : ℕ} {m : ℕ} {P : Finset ℕ} (C : Ctx mark P m) {X :
     rw [pow_succ] at h1
     omega
 
-
 end X1FastMers
 
 /-! A terminal Fermat prime that has already been selected must still occur
@@ -1924,7 +1882,7 @@ def replay (mark : ℕ) (holes : List Key) (k : Key) :=
   X1Eager.search mark holes 768 true n pn fu f q s pi (X1Eager.front n pn fu f q s)
 
 theorem close {mark : ℕ} {holes : List Key} {k : Key} (hs : Covers mark holes)
-    (hn : 1 ≤ k.2.1) (hc : replay mark holes k = true) : Refutes mark k := by
+    (hc : replay mark holes k = true) (hn : 1 ≤ k.2.1 := by decide) : Refutes mark k := by
   rcases k with ⟨pi,n,s,pn,fu,f,q⟩
   intro m P C
   exact X1Eager.chunk_sound C holes (fun a b c d e g h mem => hs (a,b,c,d,e,g,h) mem C)
@@ -1936,9 +1894,8 @@ namespace X1C4P0M0
 open X1Compact X1FastMers
 
 def k1 : Key := (12608112055,23,20908523520,16,1,[23,137,547],[(7,4),(11,8),(19,16)])
-set_option maxHeartbeats 0 in
 theorem c1 : replay 0 [] k1 = true := by decide +kernel
-theorem d1 : Refutes 0 k1 := close (empty 0) (by decide) c1
+theorem d1 : Refutes 0 k1 := close (empty 0) c1
 
 theorem root {m : ℕ} {P : Finset ℕ} (C : Ctx 0 P m)
     (xp : ∀ u ∈ ([5, 7, 11, 19, 23, 137, 547] : List ℕ),u ∈ P)
@@ -1946,519 +1903,416 @@ theorem root {m : ℕ} {P : Finset ℕ} (C : Ctx 0 P m)
   d1 C [5, 7, 11, 19, 23, 137, 547] (inv_root C (N:=23) (fu:=1) xp (by decide) small (by decide) (by decide))
 end X1C4P0M0
 
-
 namespace X1C4P0M1
 open X1Compact X1FastMers
 
 def k44 : Key := (1439219069602456121017776815,2817,2875657139779259578177290240,2048,2,[],[(937,512),(487,256),(73,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c44 : replay 0 [] k44 = true := by decide +kernel
-theorem d44 : Refutes 0 k44 := close (empty 0) (by decide) c44
+theorem d44 : Refutes 0 k44 := close (empty 0) c44
 
 def k1048 : Key := (3360742414031358377967191808485,5633,6717535078524350374622150000640,4096,2,[],[(2143,2048),(1021,512),(487,256),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c1048 : replay 0 [] k1048 = true := by decide +kernel
-theorem d1048 : Refutes 0 k1048 := close (empty 0) (by decide) c1048
+theorem d1048 : Refutes 0 k1048 := close (empty 0) c1048
 
 def k2799 : Key := (95051154503018815238905487164060999089813558982703900280887416775615,720897,190014808609012580631556320262153661095307129846671815534293381283840,524288,3,[],[(524287,262144),(274423,262144),(131071,65536),(15583,8192),(16333,8192),(8191,4096),(5503,4096)])
-set_option maxHeartbeats 0 in
 theorem c2799 : replay 0 [] k2799 = true := by decide +kernel
-theorem d2799 : Refutes 0 k2799 := close (empty 0) (by decide) c2799
+theorem d2799 : Refutes 0 k2799 := close (empty 0) c2799
 
 def k2594 : Key := (660644462684716160332455796876572244648972296636354164615,180225,1320673430219401366255179449487334114643491550931525304320,131072,3,[],[(131071,65536),(34303,32768),(15583,8192),(16333,8192),(8191,4096),(5503,4096)])
-set_option maxHeartbeats 0 in
 theorem c2594 : replay 0 [k2799] k2594 = true := by decide +kernel
-theorem d2594 : Refutes 0 k2594 := close (add d2799 (empty 0)) (by decide) c2594
+theorem d2594 : Refutes 0 k2594 := close (add d2799 (empty 0)) c2594
 
 def k1921 : Key := (577313948056122163247157988938828064445,11265,1153902886872696219911508523992156733440,8192,2,[],[(8191,4096),(8167,4096),(5503,4096),(487,256),(67,64)])
-set_option maxHeartbeats 0 in
 theorem c1921 : replay 0 [k2594] k1921 = true := by decide +kernel
-theorem d1921 : Refutes 0 k1921 := close (add d2594 (empty 0)) (by decide) c1921
+theorem d1921 : Refutes 0 k1921 := close (add d2594 (empty 0)) c1921
 
 def k35 : Key := (1535986200216068432249495,705,3065732558400063516180480,512,2,[],[(487,256),(67,64),(73,64),(43,32),(7,4)])
-set_option maxHeartbeats 0 in
 theorem c35 : replay 0 [k44,k1048,k1921] k35 = true := by decide +kernel
-theorem d35 : Refutes 0 k35 := close (add d44 (add d1048 (add d1921 (empty 0)))) (by decide) c35
+theorem d35 : Refutes 0 k35 := close (add d44 (add d1048 (add d1921 (empty 0)))) c35
 
 def k6514 : Key := (77963656333943909152809575766794057255,22529,155851124822906828811320870405029232640,16384,2,[],[(8191,4096),(1951,1024),(2143,2048),(1201,1024),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c6514 : replay 0 [] k6514 = true := by decide +kernel
-theorem d6514 : Refutes 0 k6514 := close (empty 0) (by decide) c6514
+theorem d6514 : Refutes 0 k6514 := close (empty 0) c6514
 
 def k27 : Key := (3153975770464206226385,353,6282238849180458024960,256,2,[547],[(67,64),(73,64),(61,32),(43,32),(7,4)])
-set_option maxHeartbeats 0 in
 theorem c27 : replay 0 [k35,k6514] k27 = true := by decide +kernel
-theorem d27 : Refutes 0 k27 := close (add d35 (add d6514 (empty 0))) (by decide) c27
+theorem d27 : Refutes 0 k27 := close (add d35 (add d6514 (empty 0))) c27
 
 def k8662 : Key := (5706436813000241982776519350304603501776055,2883585,11407652248083852886183853226366281491415040,2097152,3,[],[(524287,262144),(31231,16384),(1783,1024),(541,512),(127,64),(73,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c8662 : replay 0 [] k8662 = true := by decide +kernel
-theorem d8662 : Refutes 0 k8662 := close (empty 0) (by decide) c8662
+theorem d8662 : Refutes 0 k8662 := close (empty 0) c8662
 
 def k9965 : Key := (214165843422314148746895858506009061256944149667045935,5767169,428135848270483275122127044732598393974647118805073920,4194304,3,[],[(524287,262144),(228223,131072),(74167,65536),(69247,65536),(61,32),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c9965 : replay 0 [] k9965 = true := by decide +kernel
-theorem d9965 : Refutes 0 k9965 := close (empty 0) (by decide) c9965
+theorem d9965 : Refutes 0 k9965 := close (empty 0) c9965
 
 def k12538 : Key := (419335209602706694792932252799679121046064818604256926171195,5767169,838286715542753655094823026482256076902338451801054359060480,4194304,3,[],[(4194271,2097152),(228223,131072),(138493,131072),(127,64),(73,64),(61,32),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c12538 : replay 0 [] k12538 = true := by decide +kernel
-theorem d12538 : Refutes 0 k12538 := close (empty 0) (by decide) c12538
+theorem d12538 : Refutes 0 k12538 := close (empty 0) c12538
 
 def k14809 : Key := (120346122381824489670741166354939013945168757429128844290956344815,5767169,240582182876200423163697697905922337484546538087867408786170839040,4194304,3,[],[(1048573,524288),(499711,262144),(131071,65536),(138493,131072),(1783,1024),(127,64),(73,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c14809 : replay 0 [] k14809 = true := by decide +kernel
-theorem d14809 : Refutes 0 k14809 := close (empty 0) (by decide) c14809
+theorem d14809 : Refutes 0 k14809 := close (empty 0) c14809
 
 def k14107 : Key := (438071935999754067764444336066706875984142125915,360449,875738977696059109422088415660054444446486364160,262144,3,[],[(131071,65536),(138493,131072),(1783,1024),(127,64),(73,64),(61,32),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c14107 : replay 0 [k14809] k14107 = true := by decide +kernel
-theorem d14107 : Refutes 0 k14107 := close (add d14809 (empty 0)) (by decide) c14107
+theorem d14107 : Refutes 0 k14107 := close (add d14809 (empty 0)) c14107
 
 def k12213 : Key := (438071935999754067764444336066706875984142125915,180225,875738977696059109422088415660054444446486364160,131072,3,[],[(131071,65536),(138493,131072),(1783,1024),(127,64),(73,64),(61,32),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c12213 : replay 0 [k12538,k14107] k12213 = true := by decide +kernel
-theorem d12213 : Refutes 0 k12213 := close (add d12538 (add d14107 (empty 0))) (by decide) c12213
+theorem d12213 : Refutes 0 k12213 := close (add d12538 (add d14107 (empty 0))) c12213
 
 def k16591 : Key := (3342249132147874569999804198233834150835365,180225,6681358167236779094101626706390796237537280,131072,3,[],[(138493,131072),(1783,1024),(127,64),(73,64),(61,32),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c16591 : replay 0 [] k16591 = true := by decide +kernel
-theorem d16591 : Refutes 0 k16591 := close (empty 0) (by decide) c16591
+theorem d16591 : Refutes 0 k16591 := close (empty 0) c16591
 
 def k19226 : Key := (3376617029439065969640286600357123048124411162602087320498813602698701012928527843629722385,2952790017,6750147571074659128052707908083412098896831656691443988419802662069194147278439076247633920,2147483648,5,[],[(1073733343,536870912),(16777183,8388608),(7995391,4194304),(100447,65536),(69247,65536),(1783,1024),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c19226 : replay 0 [] k19226 = true := by decide +kernel
-theorem d19226 : Refutes 0 k19226 := close (empty 0) (by decide) c19226
+theorem d19226 : Refutes 0 k19226 := close (empty 0) c19226
 
 def k20265 : Key := (93721429718674295786879045050032006232482736005577685051363634498619868585,46137345,187357185080288158834328789052321310654118306582315068278850589892028661760,33554432,4,[],[(16777183,8388608),(7995391,4194304),(4194271,2097152),(100447,65536),(69247,65536),(1783,1024),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c20265 : replay 0 [] k20265 = true := by decide +kernel
-theorem d20265 : Refutes 0 k20265 := close (empty 0) (by decide) c20265
+theorem d20265 : Refutes 0 k20265 := close (empty 0) c20265
 
 def k19036 : Key := (5586243514103308987383581918968876135670853444560847017724229061495,11534337,11167379762914214854789027112793262007147224860996640930852912496640,8388608,4,[],[(7995391,4194304),(4194271,2097152),(524287,262144),(100447,65536),(69247,65536),(1783,1024),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c19036 : replay 0 [k19226,k20265] k19036 = true := by decide +kernel
-theorem d19036 : Refutes 0 k19036 := close (add d19226 (add d20265 (empty 0))) (by decide) c19036
+theorem d19036 : Refutes 0 k19036 := close (add d19226 (add d20265 (empty 0))) c19036
 
 def k19030 : Key := (166580311092880174166460777534519557442009480973318295,2883585,333008203833156002140557549801772161110252329484943360,2097152,3,[],[(524287,262144),(131071,65536),(100447,65536),(69247,65536),(1783,1024),(127,64),(61,32)])
-set_option maxHeartbeats 0 in
 theorem c19030 : replay 0 [k19036] k19030 = true := by decide +kernel
-theorem d19030 : Refutes 0 k19030 := close (add d19036 (empty 0)) (by decide) c19030
+theorem d19030 : Refutes 0 k19030 := close (add d19036 (empty 0)) c19030
 
 def k18170 : Key := (317727334633283247851769693954875015863466919785,360449,635162742296516422539820766070885011883263262720,262144,3,[],[(131071,65536),(100447,65536),(69247,65536),(1783,1024),(127,64),(61,32)])
-set_option maxHeartbeats 0 in
 theorem c18170 : replay 0 [k19030] k18170 = true := by decide +kernel
-theorem d18170 : Refutes 0 k18170 := close (add d19030 (empty 0)) (by decide) c18170
+theorem d18170 : Refutes 0 k18170 := close (add d19030 (empty 0)) c18170
 
 def k25679 : Key := (35648318348598279302987013726723443267093987509260419765947550631280709838206611471708068566603414952546104000671100915,2952790017,71264051371735562880186673255556979136012090589555975903846669745913607300191185622457003521930300193015557531725987840,2147483648,5,[],[(2147483647,1073741824),(127926013,67108864),(57968893,33554432),(4194271,2097152),(2215903,2097152),(1048573,524288),(149503,131072),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c25679 : replay 0 [] k25679 = true := by decide +kernel
-theorem d25679 : Refutes 0 k25679 := close (empty 0) (by decide) c25679
+theorem d25679 : Refutes 0 k25679 := close (empty 0) c25679
 
 def k25107 : Key := (129762832679655022629966127369686409391337930554183813701235885894118407799988351752504256286705437265,92274689,259407049925961453878387297592120039755370522621881525574483232731069080113970207094193067838375198720,67108864,4,[],[(63963007,33554432),(57968893,33554432),(4194271,2097152),(2215903,2097152),(1048573,524288),(149503,131072),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c25107 : replay 0 [k25679] k25107 = true := by decide +kernel
-theorem d25107 : Refutes 0 k25107 := close (add d25679 (empty 0)) (by decide) c25107
+theorem d25107 : Refutes 0 k25107 := close (add d25679 (empty 0)) c25107
 
 def k24822 : Key := (129913470965679902083461377784887665093864417276880778147854739365,1441793,259707992178169942847094174677076358133129562510206428315794800640,1048576,3,[],[(1048573,524288),(499711,262144),(131071,65536),(149503,131072),(69247,65536),(1783,1024),(127,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c24822 : replay 0 [k25107] k24822 = true := by decide +kernel
-theorem d24822 : Refutes 0 k24822 := close (add d25107 (empty 0)) (by decide) c24822
+theorem d24822 : Refutes 0 k24822 := close (add d25107 (empty 0)) c24822
 
 def k24080 : Key := (472898042845279056652594149704179114325324747465,360449,945358500162257000989500675082247459547182530560,262144,3,[],[(131071,65536),(149503,131072),(69247,65536),(1783,1024),(127,64),(61,32),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c24080 : replay 0 [k24822] k24080 = true := by decide +kernel
-theorem d24080 : Refutes 0 k24080 := close (add d24822 (empty 0)) (by decide) c24080
+theorem d24080 : Refutes 0 k24080 := close (add d24822 (empty 0)) c24080
 
 def k23012 : Key := (472898042845279056652594149704179114325324747465,180225,945358500162257000989500675082247459547182530560,131072,3,[],[(131071,65536),(149503,131072),(69247,65536),(1783,1024),(127,64),(61,32),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c23012 : replay 0 [k24080] k23012 = true := by decide +kernel
-theorem d23012 : Refutes 0 k23012 := close (add d24080 (empty 0)) (by decide) c23012
+theorem d23012 : Refutes 0 k23012 := close (add d24080 (empty 0)) c23012
 
 def k29322 : Key := (823417589074162446175885107780732122457914304635,360449,1646068560341117414808866898116842988645143019520,262144,3,[],[(260317,131072),(131071,65536),(69247,65536),(127,64),(61,32),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c29322 : replay 0 [] k29322 = true := by decide +kernel
-theorem d29322 : Refutes 0 k29322 := close (empty 0) (by decide) c29322
+theorem d29322 : Refutes 0 k29322 := close (empty 0) c29322
 
 def k29057 : Key := (3163134136741597537524960366709558432441655,180225,6323299043251397962526090774041145785712640,131072,3,[],[(131071,65536),(69247,65536),(1783,1024),(127,64),(73,64),(61,32),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c29057 : replay 0 [k29322] k29057 = true := by decide +kernel
-theorem d29057 : Refutes 0 k29057 := close (add d29322 (empty 0)) (by decide) c29057
+theorem d29057 : Refutes 0 k29057 := close (add d29322 (empty 0)) c29057
 
 def k11085 : Key := (24132982404510513672169742862338415305,90113,48242943140040572834213949386910597120,65536,3,[],[(69247,65536),(1783,1024),(127,64),(73,64),(61,32),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c11085 : replay 0 [k12213,k16591,k18170,k23012,k29057] k11085 = true := by decide +kernel
-theorem d11085 : Refutes 0 k11085 := close (add d12213 (add d16591 (add d18170 (add d23012 (add d29057 (empty 0)))))) (by decide) c11085
+theorem d11085 : Refutes 0 k11085 := close (add d12213 (add d16591 (add d18170 (add d23012 (add d29057 (empty 0)))))) c11085
 
 def k31671 : Key := (25847631030879767607604853912386865105,90113,51670555204634490612984926613452881920,65536,3,[],[(74167,65536),(1783,1024),(541,512),(61,32),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c31671 : replay 0 [] k31671 = true := by decide +kernel
-theorem d31671 : Refutes 0 k31671 := close (empty 0) (by decide) c31671
+theorem d31671 : Refutes 0 k31671 := close (empty 0) c31671
 
 def k36453 : Key := (45679006119277333855978748057093569865,180225,91313814741962193312819009560437063680,131072,3,[],[(131071,65536),(1783,1024),(541,512),(127,64),(73,64),(61,32),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c36453 : replay 0 [] k36453 = true := by decide +kernel
-theorem d36453 : Refutes 0 k36453 := close (empty 0) (by decide) c36453
+theorem d36453 : Refutes 0 k36453 := close (empty 0) c36453
 
 def k33249 : Key := (348505818367734539722583546757815,90113,696669118819901987555076672061440,65536,3,[],[(1783,1024),(541,512),(127,64),(73,64),(61,32),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c33249 : replay 0 [k36453] k33249 = true := by decide +kernel
-theorem d33249 : Refutes 0 k33249 := close (add d36453 (empty 0)) (by decide) c33249
+theorem d33249 : Refutes 0 k33249 := close (add d36453 (empty 0)) c33249
 
 def k37927 : Key := (107913053432898077405415670087758776432635587295431095,5767169,215727415645074195283972256501311357090030730933698560,4194304,3,[],[(524287,262144),(499423,262144),(69247,65536),(223,128),(127,64),(73,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c37927 : replay 0 [] k37927 = true := by decide +kernel
-theorem d37927 : Refutes 0 k37927 := close (empty 0) (by decide) c37927
+theorem d37927 : Refutes 0 k37927 := close (empty 0) c37927
 
 def k40007 : Key := (441413998934623095896935138096311351097295,360449,882420010110673415223956821695948474286080,262144,3,[],[(74167,65536),(15607,8192),(541,512),(223,128),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c40007 : replay 0 [] k40007 = true := by decide +kernel
-theorem d40007 : Refutes 0 k40007 := close (empty 0) (by decide) c40007
+theorem d40007 : Refutes 0 k40007 := close (empty 0) c40007
 
 def k41934 : Key := (128081388231424179380809038488432195513170909629297116474297144855,5767169,256045670038807256628533078743715679542982830641704818261801041920,4194304,3,[],[(4194271,2097152),(524287,262144),(499423,262144),(149503,131072),(541,512),(223,128),(127,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c41934 : replay 0 [] k41934 = true := by decide +kernel
-theorem d41934 : Refutes 0 k41934 := close (empty 0) (by decide) c41934
+theorem d41934 : Refutes 0 k41934 := close (empty 0) c41934
 
 def k42909 : Key := (135337032381214783044921402125605732858261250269642243165989932855,5767169,270550320953488184373548056196181052665997437362601570980509777920,4194304,3,[],[(4431871,4194304),(524287,262144),(499423,262144),(131071,65536),(149503,131072),(223,128),(127,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c42909 : replay 0 [] k42909 = true := by decide +kernel
-theorem d42909 : Refutes 0 k42909 := close (empty 0) (by decide) c42909
+theorem d42909 : Refutes 0 k42909 := close (empty 0) c42909
 
 def k40921 : Key := (5951622674971659847330148692765129385,90113,11897583999982113785243728045733314560,65536,3,[],[(15607,8192),(541,512),(223,128),(127,64),(73,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c40921 : replay 0 [k41934,k42909] k40921 = true := by decide +kernel
-theorem d40921 : Refutes 0 k40921 := close (add d41934 (add d42909 (empty 0))) (by decide) c40921
+theorem d40921 : Refutes 0 k40921 := close (add d41934 (add d42909 (empty 0))) c40921
 
 def k47275 : Key := (46531049159332163454047058140830087210948572108281058931395891250221968984123580283772998325045,184549377,93019564788809647851923669727823381917379126241971430822208678978206952655811014770298894417920,134217728,4,[],[(116916223,67108864),(151887871,134217728),(33554167,16777216),(2215903,2097152),(524287,262144),(249727,131072),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c47275 : replay 0 [] k47275 = true := by decide +kernel
-theorem d47275 : Refutes 0 k47275 := close (empty 0) (by decide) c47275
+theorem d47275 : Refutes 0 k47275 := close (empty 0) c47275
 
 def k46507 : Key := (2620263536573417913738375490981045549108195527066711371032567730273412367725365,92274689,5238131839237723262551760914607579270420811787754090909273810585776919559536640,67108864,4,[],[(33554167,16777216),(2215903,2097152),(524287,262144),(249727,131072),(18541,16384),(223,128),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c46507 : replay 0 [k47275] k46507 = true := by decide +kernel
-theorem d46507 : Refutes 0 k46507 := close (add d47275 (empty 0)) (by decide) c46507
+theorem d46507 : Refutes 0 k46507 := close (add d47275 (empty 0)) c46507
 
 def k48845 : Key := (19940416213339708160107658209650801720217778634074567699019553805,2883585,39862592619286499432451447990681571293880101610791848296662958080,2097152,3,[],[(2373247,2097152),(524287,262144),(249727,131072),(131071,65536),(69247,65536),(223,128),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c48845 : replay 0 [] k48845 = true := by decide +kernel
-theorem d48845 : Refutes 0 k48845 := close (empty 0) (by decide) c48845
+theorem d48845 : Refutes 0 k48845 := close (empty 0) c48845
 
 def k50597 : Key := (19691489619914876670055201346886016567857440102206445,360449,39364846116568901803327931798009169496477123970334720,262144,3,[],[(306847,262144),(131071,65536),(69247,65536),(18541,16384),(1951,1024)])
-set_option maxHeartbeats 0 in
 theorem c50597 : replay 0 [] k50597 = true := by decide +kernel
-theorem d50597 : Refutes 0 k50597 := close (empty 0) (by decide) c50597
+theorem d50597 : Refutes 0 k50597 := close (empty 0) c50597
 
 def k46453 : Key := (64173642303541754262075892372700455171005224435,180225,128287771523910541386380005077462357572730224640,131072,3,[],[(131071,65536),(69247,65536),(18541,16384),(1951,1024),(223,128),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c46453 : replay 0 [k46507,k48845,k50597] k46453 = true := by decide +kernel
-theorem d46453 : Refutes 0 k46453 := close (add d46507 (add d48845 (add d50597 (empty 0)))) (by decide) c46453
+theorem d46453 : Refutes 0 k46453 := close (add d46507 (add d48845 (add d50597 (empty 0)))) c46453
 
 def k52108 : Key := (9575908053515304057557978075480564105,45057,19142243042513508545299878183268515840,32768,3,[],[(25111,16384),(1951,1024),(541,512),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c52108 : replay 0 [] k52108 = true := by decide +kernel
-theorem d52108 : Refutes 0 k52108 := close (empty 0) (by decide) c52108
+theorem d52108 : Refutes 0 k52108 := close (empty 0) c52108
 
 def k37699 : Key := (381343158516797581042490465353055,11265,762274730906081098490756538040320,8192,2,[],[(1951,1024),(541,512),(223,128),(127,64),(73,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c37699 : replay 0 [k37927,k40007,k40921,k46453,k52108] k37699 = true := by decide +kernel
-theorem d37699 : Refutes 0 k37699 := close (add d37927 (add d40007 (add d40921 (add d46453 (add d52108 (empty 0)))))) (by decide) c37699
+theorem d37699 : Refutes 0 k37699 := close (add d37927 (add d40007 (add d40921 (add d46453 (add d52108 (empty 0)))))) c37699
 
 def k53968 : Key := (203609401915412084131713676915794804432540134101654191715110408554345,1476395009,407032688725845203005525669553693531071838668617180343960031157288960,1073741824,4,[],[(4194271,2097152),(1048573,524288),(15493,8192),(9343,8192),(5503,4096),(4327,4096),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c53968 : replay 0 [] k53968 = true := by decide +kernel
-theorem d53968 : Refutes 0 k53968 := close (empty 0) (by decide) c53968
+theorem d53968 : Refutes 0 k53968 := close (empty 0) c53968
 
 def k53885 : Key := (88302618162462845789922554623608269353781979376445,360449,176523973616900904947658886986588204020076789104640,262144,3,[],[(131071,65536),(15493,8192),(9343,8192),(5503,4096),(4327,4096),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c53885 : replay 0 [k53968] k53885 = true := by decide +kernel
-theorem d53885 : Refutes 0 k53885 := close (add d53968 (empty 0)) (by decide) c53885
+theorem d53885 : Refutes 0 k53885 := close (add d53968 (empty 0)) c53885
 
 def k56901 : Key := (97121378885280501198010884072087957450192629008218595505,1441793,194153871496976286770165517189640786635930784057597624320,1048576,3,[],[(524221,262144),(18541,16384),(5503,4096),(4327,4096),(223,128),(61,32)])
-set_option maxHeartbeats 0 in
 theorem c56901 : replay 0 [] k56901 = true := by decide +kernel
-theorem d56901 : Refutes 0 k56901 := close (empty 0) (by decide) c56901
+theorem d56901 : Refutes 0 k56901 := close (empty 0) c56901
 
 def k58316 : Key := (92580460081039112386110470375179829318919327601004008955,1441793,185076207090692519990563064743314429328441469383181598720,1048576,3,[],[(499711,262144),(262111,131072),(18541,16384),(5503,4096),(4327,4096),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c58316 : replay 0 [] k58316 = true := by decide +kernel
-theorem d58316 : Refutes 0 k58316 := close (empty 0) (by decide) c58316
+theorem d58316 : Refutes 0 k58316 := close (empty 0) c58316
 
 def k59343 : Key := (230522040400012210174046712951811044634355386915058074324679045,5767169,460833299226829473240722688289512375370350227232206649494077440,4194304,3,[],[(2373247,2097152),(524287,262144),(262111,131072),(5503,4096),(4327,4096),(223,128),(61,32)])
-set_option maxHeartbeats 0 in
 theorem c59343 : replay 0 [] k59343 = true := by decide +kernel
-theorem d59343 : Refutes 0 k59343 := close (empty 0) (by decide) c59343
+theorem d59343 : Refutes 0 k59343 := close (empty 0) c59343
 
 def k60207 : Key := (238398604557066655043465466226654479645291828981535798407755195,5767169,476579218841763775085742763222008498202343217398535510703472640,4194304,3,[],[(2454337,2097152),(524287,262144),(262111,131072),(18541,16384),(4327,4096),(61,32)])
-set_option maxHeartbeats 0 in
 theorem c60207 : replay 0 [] k60207 = true := by decide +kernel
-theorem d60207 : Refutes 0 k60207 := close (empty 0) (by decide) c60207
+theorem d60207 : Refutes 0 k60207 := close (empty 0) c60207
 
 def k56884 : Key := (185268005069008111460645193672302249337955993766405,360449,370365744850418881256730005970067617604623201730560,262144,3,[],[(262111,131072),(18541,16384),(5503,4096),(4327,4096),(223,128),(61,32)])
-set_option maxHeartbeats 0 in
 theorem c56884 : replay 0 [k56901,k58316,k59343,k60207] k56884 = true := by decide +kernel
-theorem d56884 : Refutes 0 k56884 := close (add d56901 (add d58316 (add d59343 (add d60207 (empty 0))))) (by decide) c56884
+theorem d56884 : Refutes 0 k56884 := close (add d56901 (add d58316 (add d59343 (add d60207 (empty 0))))) c56884
 
 def k62597 : Key := (11382332140366775584210893451858408665277870623001611015468769356276418992558030264819774416656470959071955,1476395009,22754259935317043785838034981607099105891463331772316453364960748298588186640012325829935212697128963932160,1073741824,4,[],[(127926013,67108864),(78538783,67108864),(35446783,33554432),(1048447,524288),(1048573,524288),(18541,16384)])
-set_option maxHeartbeats 0 in
 theorem c62597 : replay 0 [] k62597 = true := by decide +kernel
-theorem d62597 : Refutes 0 k62597 := close (empty 0) (by decide) c62597
+theorem d62597 : Refutes 0 k62597 := close (empty 0) c62597
 
 def k62062 : Key := (203586196488980728046385280401986283343253027515052914496403672264785,1441793,406986107175915106507863464450785142465922199069917732816762238402560,1048576,3,[],[(1048447,524288),(1048573,524288),(499711,262144),(18541,16384),(5503,4096),(4327,4096),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c62062 : replay 0 [k62597] k62062 = true := by decide +kernel
-theorem d62062 : Refutes 0 k62062 := close (add d62597 (empty 0)) (by decide) c62062
+theorem d62062 : Refutes 0 k62062 := close (add d62597 (empty 0)) c62062
 
 def k64571 : Key := (194155482249667622613194580064512707597137278487099052232323045,1441793,388132937852659999683249312352571342094999684399878056118845440,1048576,3,[],[(1048447,524288),(524287,262144),(499711,262144),(18541,16384),(5503,4096),(4327,4096),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c64571 : replay 0 [] k64571 = true := by decide +kernel
-theorem d64571 : Refutes 0 k64571 := close (empty 0) (by decide) c64571
+theorem d64571 : Refutes 0 k64571 := close (empty 0) c64571
 
 def k62046 : Key := (706830331687751034716761958377566181266547355,360449,1413005680207006475311050260842951172035706880,262144,3,[],[(18541,16384),(8191,4096),(5503,4096),(4327,4096),(223,128),(61,32)])
-set_option maxHeartbeats 0 in
 theorem c62046 : replay 0 [k62062,k64571] k62046 = true := by decide +kernel
-theorem d62046 : Refutes 0 k62046 := close (add d62062 (add d64571 (empty 0))) (by decide) c62046
+theorem d62046 : Refutes 0 k62046 := close (add d62062 (add d64571 (empty 0))) c62046
 
 def k66544 : Key := (11574046945334467116663891096855042769265561933988124385,180225,23137350269914435413299545635106089077319504901523374080,131072,3,[],[(131071,65536),(74167,65536),(31231,16384),(8191,4096),(5503,4096),(4327,4096),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c66544 : replay 0 [] k66544 = true := by decide +kernel
-theorem d66544 : Refutes 0 k66544 := close (empty 0) (by decide) c66544
+theorem d66544 : Refutes 0 k66544 := close (empty 0) c66544
 
 def k67784 : Key := (1190605581626673456946183739932569408723129305,90113,2380055733158517216962286794663307680132628480,65536,3,[],[(31231,16384),(8191,4096),(5503,4096),(4327,4096),(223,128),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c67784 : replay 0 [] k67784 = true := by decide +kernel
-theorem d67784 : Refutes 0 k67784 := close (empty 0) (by decide) c67784
+theorem d67784 : Refutes 0 k67784 := close (empty 0) c67784
 
 def k70759 : Key := (5034041376798044689552639320044780366659437770949700851509905595,23068673,10063480796211133847544449249844990790516572362853734494733598720,16777216,4,[],[(16777183,8388608),(1048447,524288),(12553,8192),(4327,4096),(223,128),(127,64),(61,32)])
-set_option maxHeartbeats 0 in
 theorem c70759 : replay 0 [] k70759 = true := by decide +kernel
-theorem d70759 : Refutes 0 k70759 := close (empty 0) (by decide) c70759
+theorem d70759 : Refutes 0 k70759 := close (empty 0) c70759
 
 def k70401 : Key := (286187893368553132367332159223848773164696519749595,720897,572113583267477465009141517291758955277667228712960,524288,3,[],[(524287,262144),(12553,8192),(8191,4096),(4327,4096),(223,128),(127,64),(61,32)])
-set_option maxHeartbeats 0 in
 theorem c70401 : replay 0 [k70759] k70401 = true := by decide +kernel
-theorem d70401 : Refutes 0 k70401 := close (add d70759 (empty 0)) (by decide) c70401
+theorem d70401 : Refutes 0 k70401 := close (add d70759 (empty 0)) c70401
 
 def k69638 : Key := (545861128291476104437707132207834207532699685,360449,1091220060858683519380839380820768271022161920,262144,3,[],[(12553,8192),(8191,4096),(4327,4096),(223,128),(127,64),(61,32)])
-set_option maxHeartbeats 0 in
 theorem c69638 : replay 0 [k70401] k69638 = true := by decide +kernel
-theorem d69638 : Refutes 0 k69638 := close (add d70401 (empty 0)) (by decide) c69638
+theorem d69638 : Refutes 0 k69638 := close (add d70401 (empty 0)) c69638
 
 def k69401 : Key := (43484515915834948174755606803778714851645,11265,86922101390686914081634489471146110484480,8192,2,[],[(8191,4096),(6277,4096),(4327,4096),(223,128),(127,64),(61,32)])
-set_option maxHeartbeats 0 in
 theorem c69401 : replay 0 [k69638] k69401 = true := by decide +kernel
-theorem d69401 : Refutes 0 k69401 := close (add d69638 (empty 0)) (by decide) c69401
+theorem d69401 : Refutes 0 k69401 := close (add d69638 (empty 0)) c69401
 
 def k74024 : Key := (64724523211987561063683548569014582262055,11265,129372429976836337237781565724496536535040,8192,2,[],[(8191,4096),(9343,8192),(4327,4096),(223,128),(127,64),(61,32),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c74024 : replay 0 [] k74024 = true := by decide +kernel
-theorem d74024 : Refutes 0 k74024 := close (empty 0) (by decide) c74024
+theorem d74024 : Refutes 0 k74024 := close (empty 0) c74024
 
 def k53853 : Key := (195460358030137150713731658305,2817,390509595751066136521903964160,2048,2,[],[(541,512),(223,128),(127,64),(73,64),(61,32),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c53853 : replay 0 [k53885,k56884,k62046,k66544,k67784,k69401,k74024] k53853 = true := by decide +kernel
-theorem d53853 : Refutes 0 k53853 := close (add d53885 (add d56884 (add d62046 (add d66544 (add d67784 (add d69401 (add d74024 (empty 0)))))))) (by decide) c53853
+theorem d53853 : Refutes 0 k53853 := close (add d53885 (add d56884 (add d62046 (add d66544 (add d67784 (add d69401 (add d74024 (empty 0)))))))) c53853
 
 def k8485 : Key := (195460358030137150713731658305,1409,390509595751066136521903964160,1024,2,[],[(541,512),(223,128),(127,64),(73,64),(61,32),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c8485 : replay 0 [k8662,k9965,k11085,k31671,k33249,k37699,k53853] k8485 = true := by decide +kernel
-theorem d8485 : Refutes 0 k8485 := close (add d8662 (add d9965 (add d11085 (add d31671 (add d33249 (add d37699 (add d53853 (empty 0)))))))) (by decide) c8485
+theorem d8485 : Refutes 0 k8485 := close (add d8662 (add d9965 (add d11085 (add d31671 (add d33249 (add d37699 (add d53853 (empty 0)))))))) c8485
 
 def k77021 : Key := (895846477349023092833178269686198682854732074295005857165,1441793,1790873277689179766770496292161637869389506055781870469120,1048576,3,[],[(1397761,1048576),(131071,65536),(34687,32768),(15583,8192),(9343,8192),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c77021 : replay 0 [] k77021 = true := by decide +kernel
-theorem d77021 : Refutes 0 k77021 := close (empty 0) (by decide) c77021
+theorem d77021 : Refutes 0 k77021 := close (empty 0) c77021
 
 def k76989 : Key := (4889833355381954874781771086800637979145305715,90113,9775111063946215986625029787092797058271150080,65536,3,[],[(34687,32768),(15583,8192),(9343,8192),(5503,4096),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c76989 : replay 0 [k77021] k76989 = true := by decide +kernel
-theorem d76989 : Refutes 0 k76989 := close (add d77021 (empty 0)) (by decide) c76989
+theorem d76989 : Refutes 0 k76989 := close (add d77021 (empty 0)) c76989
 
 def k78890 : Key := (129917374436116152765501878748651059309255,45057,259709320475151593280567005533125728010240,32768,3,[],[(16381,8192),(5503,4096),(487,256),(271,256),(223,128),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c78890 : replay 0 [] k78890 = true := by decide +kernel
-theorem d78890 : Refutes 0 k78890 := close (empty 0) (by decide) c78890
+theorem d78890 : Refutes 0 k78890 := close (empty 0) c78890
 
 def k81014 : Key := (20723796374593235351363097010800704196204884257285358061971357881091450683792415,369098753,41428649405906225732311082301577302089704315425016744967643980408906972638740480,268435456,4,[],[(116916223,67108864),(67108351,33554432),(2096893,1048576),(74167,65536),(15583,8192),(5503,4096),(271,256)])
-set_option maxHeartbeats 0 in
 theorem c81014 : replay 0 [] k81014 = true := by decide +kernel
-theorem d81014 : Refutes 0 k81014 := close (empty 0) (by decide) c81014
+theorem d81014 : Refutes 0 k81014 := close (empty 0) c81014
 
 def k80252 : Key := (2641301463944977999728169752692654079282208096517669540419853855,23068673,5280188425935527510432824199241867888173435925669413016840437760,16777216,4,[],[(2096893,1048576),(131071,65536),(74167,65536),(15583,8192),(5503,4096),(271,256),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c80252 : replay 0 [k81014] k80252 = true := by decide +kernel
-theorem d80252 : Refutes 0 k80252 := close (add d81014 (empty 0)) (by decide) c80252
+theorem d80252 : Refutes 0 k80252 := close (add d81014 (empty 0)) c80252
 
 def k84636 : Key := (256028700680345505698538576205490010634172163745427414553092864720759124740659296647318006266879629365,188978561025,511823371467614458210872021874297608243801029123856253934375122949898838986420675337806825083224719360,137438953472,5,[],[(137422045183,68719476736),(2147483647,1073741824),(568328191,536870912),(607576063,536870912),(1994623,1048576),(131071,65536),(5503,4096),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c84636 : replay 0 [] k84636 = true := by decide +kernel
-theorem d84636 : Refutes 0 k84636 := close (empty 0) (by decide) c84636
+theorem d84636 : Refutes 0 k84636 := close (empty 0) c84636
 
 def k86067 : Key := (867565711478754341334464232019108406879617560628454794798757010121781723930253365,2952790017,1734338400455897059405079340927076368098479078770152528095991358938602996739604480,2147483648,5,[],[(568328191,536870912),(607576063,536870912),(1994623,1048576),(1048447,524288),(131071,65536),(5503,4096),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c86067 : replay 0 [] k86067 = true := by decide +kernel
-theorem d86067 : Refutes 0 k86067 := close (empty 0) (by decide) c86067
+theorem d86067 : Refutes 0 k86067 := close (empty 0) c86067
 
 def k83868 : Key := (867565711478754341334464232019108406879617560628454794798757010121781723930253365,1476395009,1734338400455897059405079340927076368098479078770152528095991358938602996739604480,1073741824,4,[],[(568328191,536870912),(607576063,536870912),(1994623,1048576),(1048447,524288),(131071,65536),(5503,4096),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c83868 : replay 0 [k84636,k86067] k83868 = true := by decide +kernel
-theorem d83868 : Refutes 0 k83868 := close (add d84636 (add d86067 (empty 0))) (by decide) c83868
+theorem d83868 : Refutes 0 k83868 := close (add d84636 (add d86067 (empty 0))) c83868
 
 def k88321 : Key := (1427912922038132271406591329156936202207850246773883840118890612255377355,738197505,2854520615966689990284211296590967033386093167044435325378439133077176320,536870912,4,[],[(568328191,536870912),(1994623,1048576),(1048447,524288),(131071,65536),(74167,65536),(5503,4096),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c88321 : replay 0 [] k88321 = true := by decide +kernel
-theorem d88321 : Refutes 0 k88321 := close (empty 0) (by decide) c88321
+theorem d88321 : Refutes 0 k88321 := close (empty 0) c88321
 
 def k82588 : Key := (2512479487469472144144599241174957309495580251400697876201060405,369098753,5022662356272289216798541812599307115466996166617114298244136960,268435456,4,[],[(1994623,1048576),(1048447,524288),(131071,65536),(74167,65536),(5503,4096),(271,256),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c82588 : replay 0 [k83868,k88321] k82588 = true := by decide +kernel
-theorem d82588 : Refutes 0 k82588 := close (add d83868 (add d88321 (empty 0))) (by decide) c82588
+theorem d82588 : Refutes 0 k82588 := close (add d83868 (add d88321 (empty 0))) c82588
 
 def k90791 : Key := (839107316394702546712927804004391637734374632610427345964681484701897760366833232195,1476395009,1677447621482874573536308377224097849347390679872740451058485407358465047898955448320,1073741824,4,[],[(607576063,536870912),(1994623,1048576),(1048573,524288),(524221,262144),(5503,4096),(271,256),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c90791 : replay 0 [] k90791 = true := by decide +kernel
-theorem d90791 : Refutes 0 k90791 := close (empty 0) (by decide) c90791
+theorem d90791 : Refutes 0 k90791 := close (empty 0) c90791
 
 def k92444 : Key := (784903112915207030393577660026113397968254838024739268355670190535178684971059874115,1476395009,1569088761686409136322824571282362943038340175642148685165012520674975004557794344960,1073741824,4,[],[(568328191,536870912),(1994623,1048576),(1048573,524288),(524221,262144),(74167,65536),(5503,4096),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c92444 : replay 0 [] k92444 = true := by decide +kernel
-theorem d92444 : Refutes 0 k92444 := close (empty 0) (by decide) c92444
+theorem d92444 : Refutes 0 k92444 := close (empty 0) c92444
 
 def k90347 : Key := (1381073691829598209027744076883410131538336513778073817836831871208688088765,369098753,2760884967125489942830118431433299270570656779317659971309346062978651258880,268435456,4,[],[(1994623,1048576),(1048573,524288),(524221,262144),(74167,65536),(5503,4096),(271,256),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c90347 : replay 0 [k90791,k92444] k90347 = true := by decide +kernel
-theorem d90347 : Refutes 0 k90347 := close (add d90791 (add d92444 (empty 0))) (by decide) c90347
+theorem d90347 : Refutes 0 k90347 := close (add d90791 (add d92444 (empty 0))) c90347
 
 def k80191 : Key := (9166184781177388334029873127321848370267262155,90113,18323824429832759118839539231893508876759203840,65536,3,[],[(74167,65536),(15583,8192),(8191,4096),(5503,4096),(271,256),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c80191 : replay 0 [k80252,k82588,k90347] k80191 = true := by decide +kernel
-theorem d80191 : Refutes 0 k80191 := close (add d80252 (add d82588 (add d90347 (empty 0)))) (by decide) c80191
+theorem d80191 : Refutes 0 k80191 := close (add d80252 (add d82588 (add d90347 (empty 0)))) c80191
 
 def k95196 : Key := (313446602263072598981143755033128117415419841111090389839755094285557171033739348743133416193042869507331482878719985,23622320129,626606690238510419073914229235340910060065921397849880654996566941223381464996612861897952284231751042221944225136640,4194304,5,[],[(4261412863,2147483648),(1256620927,1073741824),(255311743,134217728),(67108351,33554432),(524287,262144),(524221,262144),(149503,131072),(271,256)])
-set_option maxHeartbeats 0 in
 theorem c95196 : replay 0 [] k95196 = true := by decide +kernel
-theorem d95196 : Refutes 0 k95196 := close (empty 0) (by decide) c95196
+theorem d95196 : Refutes 0 k95196 := close (empty 0) c95196
 
 def k96931 : Key := (229263477511399597517046503036403978187638513286542188119164649605259065505351926587290895,369098753,458317388314547219530385303493779466179571826907553578966313114075097697267155358900551680,268435456,4,[],[(67108351,33554432),(9817351,8388608),(1994623,1048576),(524287,262144),(524221,262144),(149503,131072),(271,256),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c96931 : replay 0 [] k96931 = true := by decide +kernel
-theorem d96931 : Refutes 0 k96931 := close (empty 0) (by decide) c96931
+theorem d96931 : Refutes 0 k96931 := close (empty 0) c96931
 
 def k95141 : Key := (3416318149605547564669656434210460307505373113497337881527809401921663452963580145,46137345,6829513386270418613921338784981330880835396269417457591065760549075883986350243840,33554432,4,[],[(9817351,8388608),(1994623,1048576),(524287,262144),(524221,262144),(131071,65536),(149503,131072),(271,256),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c95141 : replay 0 [k95196,k96931] k95141 = true := by decide +kernel
-theorem d95141 : Refutes 0 k95141 := close (add d95196 (add d96931 (empty 0))) (by decide) c95141
+theorem d95141 : Refutes 0 k95141 := close (add d95196 (add d96931 (empty 0))) c95141
 
 def k95110 : Key := (174462932046298028406916756716436370236447024635802480618608519511865,1441793,348766174261384857915287511547723296212484499815439508835735259054080,1048576,3,[],[(524287,262144),(524221,262144),(131071,65536),(149503,131072),(15583,8192),(5503,4096),(271,256),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c95110 : replay 0 [k95141] k95110 = true := by decide +kernel
-theorem d95110 : Refutes 0 k95110 := close (add d95141 (empty 0)) (by decide) c95110
+theorem d95110 : Refutes 0 k95110 := close (add d95141 (empty 0)) c95110
 
 def k99916 : Key := (11812108239949654156196791159584976314610933163310034788839851546673846179725782869394809423678960434634840452537905,47244640257,23613419305685816521691729279647858554055625877074378130322682585288392904822271282779270510973293137474043730984960,34359738368,5,[],[(3558407431,2147483648),(2147477503,1073741824),(568328191,536870912),(2795521,2097152),(262111,131072),(131071,65536),(149503,131072)])
-set_option maxHeartbeats 0 in
 theorem c99916 : replay 0 [] k99916 = true := by decide +kernel
-theorem d99916 : Refutes 0 k99916 := close (empty 0) (by decide) c99916
+theorem d99916 : Refutes 0 k99916 := close (empty 0) c99916
 
 def k101496 : Key := (1345037247748644819897250499642595144709935092496243071404726216328100405437066298803825441568608124669906639259905308331934895,377957122049,2688845028164813114253417595357665683756113818374317256306052112170984602956212388521836648358507639059027705133163148570787840,274877906944,5,[],[(113869037791,68719476736),(2147483647,1073741824),(568328191,536870912),(2795521,2097152),(1048573,524288),(262111,131072),(131071,65536),(149503,131072)])
-set_option maxHeartbeats 0 in
 theorem c101496 : replay 0 [] k101496 = true := by decide +kernel
-theorem d101496 : Refutes 0 k101496 := close (empty 0) (by decide) c101496
+theorem d101496 : Refutes 0 k101496 := close (empty 0) c101496
 
 def k101190 : Key := (3319502407693547436954230585664717455127840106764205687667770742757142215639348843654468261194477025119495,2952790017,6635970533352248991322524416630134312359070524593410267582977642449006635221909528331268665966285144719360,2147483648,5,[],[(2147483647,1073741824),(568328191,536870912),(1994623,1048576),(2795521,2097152),(1048573,524288),(262111,131072),(131071,65536),(149503,131072),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c101190 : replay 0 [k101496] k101190 = true := by decide +kernel
-theorem d101190 : Refutes 0 k101190 := close (add d101496 (empty 0)) (by decide) c101190
+theorem d101190 : Refutes 0 k101190 := close (add d101496 (empty 0)) c101190
 
 def k103862 : Key := (2719843550937841042398164083149678319491542127337984807668638153981838134912823738780935,738197505,5437200942333392703565089789095326039472016641070487290136796262166302722450573450280960,536870912,4,[],[(1994623,1048576),(2795521,2097152),(1048573,524288),(262111,131072),(131071,65536),(149503,131072),(271,256),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c103862 : replay 0 [] k103862 = true := by decide +kernel
-theorem d103862 : Refutes 0 k103862 := close (empty 0) (by decide) c103862
+theorem d103862 : Refutes 0 k103862 := close (empty 0) c103862
 
 def k99842 : Key := (487775903389288461408046622954813253766417999826447441377563008369028365945,1441793,975105102016372505961242298906368444925201052828059734706176579602816696320,1048576,3,[],[(1397761,1048576),(1048573,524288),(262111,131072),(131071,65536),(149503,131072),(15583,8192),(271,256),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c99842 : replay 0 [k99916,k101190,k103862] k99842 = true := by decide +kernel
-theorem d99842 : Refutes 0 k99842 := close (add d99916 (add d101190 (add d103862 (empty 0)))) (by decide) c99842
+theorem d99842 : Refutes 0 k99842 := close (add d99916 (add d101190 (add d103862 (empty 0)))) c99842
 
 def k95086 : Key := (2421778480703611179104973899966922091671344606492045,180225,4841303313470567615948671165888999801941835319869440,131072,3,[],[(131071,65536),(149503,131072),(15583,8192),(8191,4096),(5503,4096),(271,256),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c95086 : replay 0 [k95110,k99842] k95086 = true := by decide +kernel
-theorem d95086 : Refutes 0 k95086 := close (add d95110 (add d99842 (empty 0))) (by decide) c95086
+theorem d95086 : Refutes 0 k95086 := close (add d95110 (add d99842 (empty 0))) c95086
 
 def k107066 : Key := (16198862101119115864597860243385899223904166515,180225,32382433336034939640067631407112851843039887360,131072,3,[],[(131071,65536),(15583,8192),(8191,4096),(5503,4096),(271,256),(223,128),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c107066 : replay 0 [] k107066 = true := by decide +kernel
-theorem d107066 : Refutes 0 k107066 := close (empty 0) (by decide) c107066
+theorem d107066 : Refutes 0 k107066 := close (empty 0) c107066
 
 def k109548 : Key := (2803769387377744389757354511815294051217638895621440357865,1441793,5604969643205002305961895106755015915188881764092508897280,1048576,3,[],[(1048447,524288),(524287,262144),(34687,32768),(18541,16384),(5503,4096),(487,256),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c109548 : replay 0 [] k109548 = true := by decide +kernel
-theorem d109548 : Refutes 0 k109548 := close (empty 0) (by decide) c109548
+theorem d109548 : Refutes 0 k109548 := close (empty 0) c109548
 
 def k108655 : Key := (2674211846071136061009621384595782191391304372678295,720897,5345968176967290991982334943416379176829830152847360,524288,3,[],[(524287,262144),(34687,32768),(18541,16384),(8191,4096),(5503,4096),(487,256),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c108655 : replay 0 [k109548] k108655 = true := by decide +kernel
-theorem d108655 : Refutes 0 k108655 := close (add d109548 (empty 0)) (by decide) c108655
+theorem d108655 : Refutes 0 k108655 := close (add d109548 (empty 0)) c108655
 
 def k78875 : Key := (7930979454008677905225680895467374355,11265,15853334176239262195126785834032824320,8192,2,[],[(8191,4096),(5503,4096),(487,256),(271,256),(223,128),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c78875 : replay 0 [k78890,k80191,k95086,k107066,k108655] k78875 = true := by decide +kernel
-theorem d78875 : Refutes 0 k78875 := close (add d78890 (add d80191 (add d95086 (add d107066 (add d108655 (empty 0)))))) (by decide) c78875
+theorem d78875 : Refutes 0 k78875 := close (add d78890 (add d80191 (add d95086 (add d107066 (add d108655 (empty 0)))))) c78875
 
 def k113072 : Key := (3861820700151626013229210198101045040638952991262707193662079479976136160975805493053918641641999970885,738197505,7720111391461498797707218276380164807574603132026720023688013379100318133464353766252490813367784570880,536870912,4,[],[(33554167,16777216),(17759743,16777216),(16777183,8388608),(1994623,1048576),(524221,262144),(6277,4096),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c113072 : replay 0 [] k113072 = true := by decide +kernel
-theorem d113072 : Refutes 0 k113072 := close (empty 0) (by decide) c113072
+theorem d113072 : Refutes 0 k113072 := close (empty 0) c113072
 
 def k112990 : Key := (4889869305473189482395168994412916419761889345,90113,9775111063946215986625029787092797058271150080,65536,3,[],[(34687,32768),(15583,8192),(8191,4096),(6277,4096),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c112990 : replay 0 [k113072] k112990 = true := by decide +kernel
-theorem d112990 : Refutes 0 k112990 := close (add d113072 (empty 0)) (by decide) c112990
+theorem d112990 : Refutes 0 k112990 := close (add d113072 (empty 0)) c112990
 
 def k112196 : Key := (9046476109905955153752789202407542945,11265,18082709294772908441316490091943690240,8192,2,[],[(8191,4096),(6277,4096),(487,256),(271,256),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c112196 : replay 0 [k112990] k112196 = true := by decide +kernel
-theorem d112196 : Refutes 0 k112196 := close (add d112990 (empty 0)) (by decide) c112196
+theorem d112196 : Refutes 0 k112196 := close (add d112990 (empty 0)) c112196
 
 def k112189 : Key := (175950451683321242879089311635,5633,351602735657786484543706890240,4096,2,[],[(487,256),(271,256),(223,128),(127,64),(73,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c112189 : replay 0 [k112196] k112189 = true := by decide +kernel
-theorem d112189 : Refutes 0 k112189 := close (add d112196 (empty 0)) (by decide) c112189
+theorem d112189 : Refutes 0 k112189 := close (add d112196 (empty 0)) c112189
 
 def k117559 : Key := (14700732625351283325461153426164725684646957771853616351608378795,23068673,29388025288346055279976665122555934950703206897768102621589012480,16777216,4,[],[(16777183,8388608),(16381,8192),(9343,8192),(4327,4096),(1201,1024),(487,256),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c117559 : replay 0 [] k117559 = true := by decide +kernel
-theorem d117559 : Refutes 0 k117559 := close (empty 0) (by decide) c117559
+theorem d117559 : Refutes 0 k117559 := close (empty 0) c117559
 
 def k117238 : Key := (102025900703774667916325840730058405458652216295,11265,203945674181374269257395329184108003614177361920,8192,2,[],[(8191,4096),(9343,8192),(4327,4096),(1201,1024),(487,256),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c117238 : replay 0 [k117559] k117238 = true := by decide +kernel
-theorem d117238 : Refutes 0 k117238 := close (add d117559 (empty 0)) (by decide) c117238
+theorem d117238 : Refutes 0 k117238 := close (add d117559 (empty 0)) c117238
 
 def k119181 : Key := (10920036466207285445395038074500525041063065,11265,21826377801945020254430150811655394222407680,8192,2,[],[(8191,4096),(4327,4096),(1201,1024),(487,256),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c119181 : replay 0 [] k119181 = true := by decide +kernel
-theorem d119181 : Refutes 0 k119181 := close (empty 0) (by decide) c119181
+theorem d119181 : Refutes 0 k119181 := close (empty 0) c119181
 
 def k117216 : Key := (1620154986448755010350635,353,3216506290780394508779520,256,2,[547],[(271,256),(127,64),(73,64),(61,32),(43,32),(7,4)])
-set_option maxHeartbeats 0 in
 theorem c117216 : replay 0 [k117238,k119181] k117216 = true := by decide +kernel
-theorem d117216 : Refutes 0 k117216 := close (add d117238 (add d119181 (empty 0))) (by decide) c117216
+theorem d117216 : Refutes 0 k117216 := close (add d117238 (add d119181 (empty 0))) c117216
 
 def k8467 : Key := (5978431684312749115685,177,11825390774927920988160,128,2,[547],[(127,64),(73,64),(61,32),(43,32),(7,4),(17,16)])
-set_option maxHeartbeats 0 in
 theorem c8467 : replay 0 [k8485,k76989,k78875,k112189,k117216] k8467 = true := by decide +kernel
-theorem d8467 : Refutes 0 k8467 := close (add d8485 (add d76989 (add d78875 (add d112189 (add d117216 (empty 0)))))) (by decide) c8467
+theorem d8467 : Refutes 0 k8467 := close (add d8485 (add d76989 (add d78875 (add d112189 (add d117216 (empty 0)))))) c8467
 
 def k7 : Key := (10571359809299135,45,20136413563453440,32,1,[137,547],[(31,16),(37,32),(43,32),(7,4),(17,16)])
-set_option maxHeartbeats 0 in
 theorem c7 : replay 0 [k27,k8467] k7 = true := by decide +kernel
-theorem d7 : Refutes 0 k7 := close (add d27 (add d8467 (empty 0))) (by decide) c7
+theorem d7 : Refutes 0 k7 := close (add d27 (add d8467 (empty 0))) c7
 
 def k1 : Key := (214337904935,23,376353423360,16,1,[23,137,547],[(7,4),(11,8),(17,16),(19,16)])
-set_option maxHeartbeats 0 in
 theorem c1 : replay 0 [k7] k1 = true := by decide +kernel
-theorem d1 : Refutes 0 k1 := close (add d7 (empty 0)) (by decide) c1
+theorem d1 : Refutes 0 k1 := close (add d7 (empty 0)) c1
 
 theorem root {m : ℕ} {P : Finset ℕ} (C : Ctx 0 P m)
     (xp : ∀ u ∈ ([5, 7, 11, 17, 19, 23, 137, 547] : List ℕ),u ∈ P)
@@ -2466,889 +2320,712 @@ theorem root {m : ℕ} {P : Finset ℕ} (C : Ctx 0 P m)
   d1 C [5, 7, 11, 17, 19, 23, 137, 547] (inv_root C (N:=23) (fu:=1) xp (by decide) small (by decide) (by decide))
 end X1C4P0M1
 
-
 namespace X1C4P17M1
 open X1Compact X1FastMers
 
 def k24 : Key := (34849576528590228820844172092965,5633,69650546789918964345248510115840,4096,2,[],[(3181,2048),(1951,1024),(1303,1024)])
-set_option maxHeartbeats 0 in
 theorem c24 : replay 17 [] k24 = true := by decide +kernel
-theorem d24 : Refutes 17 k24 := close (empty 17) (by decide) c24
+theorem d24 : Refutes 17 k24 := close (empty 17) c24
 
 def k1260 : Key := (3357749302148256352645,2817,6711708277661792993280,2048,2,[],[(127,64),(61,32),(37,32),(43,32),(41,32)])
-set_option maxHeartbeats 0 in
 theorem c1260 : replay 17 [] k1260 = true := by decide +kernel
-theorem d1260 : Refutes 17 k1260 := close (empty 17) (by decide) c1260
+theorem d1260 : Refutes 17 k1260 := close (empty 17) c1260
 
 def k4135 : Key := (1874524970167596089163205,2817,3743215587998805692252160,2048,2,[],[(487,256),(127,64),(47,32),(37,32),(43,32),(7,4)])
-set_option maxHeartbeats 0 in
 theorem c4135 : replay 17 [] k4135 = true := by decide +kernel
-theorem d4135 : Refutes 17 k4135 := close (empty 17) (by decide) c4135
+theorem d4135 : Refutes 17 k4135 := close (empty 17) c4135
 
 def k5841 : Key := (271156166923335194624138082868831262080626925878115,720897,542063675656674024603329826321875710357089319649280,524288,3,[],[(524287,262144),(131071,65536),(88873,65536),(8191,4096),(1951,1024),(127,64),(47,32)])
-set_option maxHeartbeats 0 in
 theorem c5841 : replay 17 [] k5841 = true := by decide +kernel
-theorem d5841 : Refutes 17 k5841 := close (empty 17) (by decide) c5841
+theorem d5841 : Refutes 17 k5841 := close (empty 17) c5841
 
 def k7182 : Key := (44399077171876653818823889274470315,90113,88755593947981014438262603272683520,65536,3,[],[(8191,4096),(1951,1024),(1201,1024),(127,64),(47,32),(37,32)])
-set_option maxHeartbeats 0 in
 theorem c7182 : replay 17 [] k7182 = true := by decide +kernel
-theorem d7182 : Refutes 17 k7182 := close (empty 17) (by decide) c7182
+theorem d7182 : Refutes 17 k7182 := close (empty 17) c7182
 
 def k5111 : Key := (5420470903659706240852629626965,5633,10834423089353151176545727938560,4096,2,[],[(1951,1024),(1201,1024),(127,64),(47,32),(37,32)])
-set_option maxHeartbeats 0 in
 theorem c5111 : replay 17 [k5841,k7182] k5111 = true := by decide +kernel
-theorem d5111 : Refutes 17 k5111 := close (add d5841 (add d7182 (empty 17))) (by decide) c5111
+theorem d5111 : Refutes 17 k5111 := close (add d5841 (add d7182 (empty 17))) c5111
 
 def k10106 : Key := (226153334144368620470625712153706471886254016187661155,184549377,452099941426539478730821087722633855083970468815831040,134217728,4,[],[(6152191,4194304),(524287,262144),(131071,65536),(37591,32768),(8191,4096),(601,512),(61,32)])
-set_option maxHeartbeats 0 in
 theorem c10106 : replay 17 [] k10106 = true := by decide +kernel
-theorem d10106 : Refutes 17 k10106 := close (empty 17) (by decide) c10106
+theorem d10106 : Refutes 17 k10106 := close (empty 17) c10106
 
 def k11131 : Key := (293909004521783795202921460553213536764562151067917155,46137345,587549324676834262638190920928482879576504896889815040,33554432,4,[],[(7995391,4194304),(524287,262144),(131071,65536),(37591,32768),(8191,4096),(751,512),(601,512)])
-set_option maxHeartbeats 0 in
 theorem c11131 : replay 17 [] k11131 = true := by decide +kernel
-theorem d11131 : Refutes 17 k11131 := close (empty 17) (by decide) c11131
+theorem d11131 : Refutes 17 k11131 := close (empty 17) c11131
 
 def k9583 : Key := (36759803807191392541393092664663121136234882205,5767169,73485993516869999949744918188937187767217029120,4194304,3,[],[(524287,262144),(131071,65536),(37591,32768),(8191,4096),(751,512),(601,512),(61,32)])
-set_option maxHeartbeats 0 in
 theorem c9583 : replay 17 [k10106,k11131] k9583 = true := by decide +kernel
-theorem d9583 : Refutes 17 k9583 := close (add d10106 (add d11131 (empty 17))) (by decide) c9583
+theorem d9583 : Refutes 17 k9583 := close (add d10106 (add d11131 (empty 17))) c9583
 
 def k12456 : Key := (154144078859650406314323739903660930712404451417508265,2883585,308147057579202993485550748085652547614780976665722880,2097152,3,[],[(2096893,1048576),(131071,65536),(37591,32768),(751,512),(601,512),(61,32)])
-set_option maxHeartbeats 0 in
 theorem c12456 : replay 17 [] k12456 = true := by decide +kernel
-theorem d12456 : Refutes 17 k12456 := close (empty 17) (by decide) c12456
+theorem d12456 : Refutes 17 k12456 := close (empty 17) c12456
 
 def k14218 : Key := (534930650302084451907393089523115165,180225,1069361948129808296649497325254737920,131072,3,[],[(37591,32768),(8191,4096),(751,512),(601,512),(61,32)])
-set_option maxHeartbeats 0 in
 theorem c14218 : replay 17 [] k14218 = true := by decide +kernel
-theorem d14218 : Refutes 17 k14218 := close (empty 17) (by decide) c14218
+theorem d14218 : Refutes 17 k14218 := close (empty 17) c14218
 
 def k16062 : Key := (233006793419576123802024421167270409456555,720897,465799489058620974556425736518612717404160,524288,3,[],[(524287,262144),(31231,16384),(8191,4096),(751,512),(601,512),(127,64),(37,32)])
-set_option maxHeartbeats 0 in
 theorem c16062 : replay 17 [] k16062 = true := by decide +kernel
-theorem d16062 : Refutes 17 k16062 := close (empty 17) (by decide) c16062
+theorem d16062 : Refutes 17 k16062 := close (empty 17) c16062
 
 def k17582 : Key := (14230285182678951129456335014315,90113,28446529797026183673374583029760,65536,3,[],[(8191,4096),(751,512),(601,512),(127,64),(61,32),(37,32)])
-set_option maxHeartbeats 0 in
 theorem c17582 : replay 17 [] k17582 = true := by decide +kernel
-theorem d17582 : Refutes 17 k17582 := close (empty 17) (by decide) c17582
+theorem d17582 : Refutes 17 k17582 := close (empty 17) c17582
 
 def k9174 : Key := (14230285182678951129456335014315,22529,28446529797026183673374583029760,16384,2,[],[(8191,4096),(751,512),(601,512),(127,64),(61,32),(37,32)])
-set_option maxHeartbeats 0 in
 theorem c9174 : replay 17 [k9583,k12456,k14218,k16062,k17582] k9174 = true := by decide +kernel
-theorem d9174 : Refutes 17 k9174 := close (add d9583 (add d12456 (add d14218 (add d16062 (add d17582 (empty 17)))))) (by decide) c9174
+theorem d9174 : Refutes 17 k9174 := close (add d9583 (add d12456 (add d14218 (add d16062 (add d17582 (empty 17)))))) c9174
 
 def k18712 : Key := (1508581879442244115282267828628290124682322615,45057,3015719140532882046637752542140095450190970880,32768,3,[],[(31231,16384),(37591,32768),(38461,32768),(751,512)])
-set_option maxHeartbeats 0 in
 theorem c18712 : replay 17 [] k18712 = true := by decide +kernel
-theorem d18712 : Refutes 17 k18712 := close (empty 17) (by decide) c18712
+theorem d18712 : Refutes 17 k18712 := close (empty 17) c18712
 
 def k5104 : Key := (2313325476531263346174715,705,4617655295031313579376640,512,2,[],[(601,512),(127,64),(61,32),(47,32),(37,32)])
-set_option maxHeartbeats 0 in
 theorem c5104 : replay 17 [k5111,k9174,k18712] k5104 = true := by decide +kernel
-theorem d5104 : Refutes 17 k5104 := close (add d5111 (add d9174 (add d18712 (empty 17)))) (by decide) c5104
+theorem d5104 : Refutes 17 k5104 := close (add d5111 (add d9174 (add d18712 (empty 17)))) c5104
 
 def k20869 : Key := (11154851498869813752752272481040399624563395,45057,22298904276639858939428137228064336935649280,32768,3,[],[(25447,16384),(8191,4096),(6823,4096),(751,512),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c20869 : replay 17 [] k20869 = true := by decide +kernel
-theorem d20869 : Refutes 17 k20869 := close (empty 17) (by decide) c20869
+theorem d20869 : Refutes 17 k20869 := close (empty 17) c20869
 
 def k20004 : Key := (7843590394693739230856827607245,5633,15674760193332054821974227025920,4096,2,[],[(3181,2048),(751,512),(853,512),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c20004 : replay 17 [k20869] k20004 = true := by decide +kernel
-theorem d20004 : Refutes 17 k20004 := close (add d20869 (empty 17)) (by decide) c20004
+theorem d20004 : Refutes 17 k20004 := close (add d20869 (empty 17)) c20004
 
 def k23176 : Key := (32590024991374007637350786903077894388615446939381705,360449,65149835816323555375148885866531751090218088037089280,262144,3,[],[(131071,65536),(54583,32768),(8191,4096),(6007,4096),(5503,4096),(127,64),(37,32)])
-set_option maxHeartbeats 0 in
 theorem c23176 : replay 17 [] k23176 = true := by decide +kernel
-theorem d23176 : Refutes 17 k23176 := close (empty 17) (by decide) c23176
+theorem d23176 : Refutes 17 k23176 := close (empty 17) c23176
 
 def k22360 : Key := (248644055446086530486154732191544234717179596855,90113,497053801088894312859717451984647759172196106240,65536,3,[],[(54583,32768),(8191,4096),(6007,4096),(5503,4096),(127,64),(37,32)])
-set_option maxHeartbeats 0 in
 theorem c22360 : replay 17 [k23176] k22360 = true := by decide +kernel
-theorem d22360 : Refutes 17 k22360 := close (add d23176 (empty 17)) (by decide) c22360
+theorem d22360 : Refutes 17 k22360 := close (add d23176 (empty 17)) c22360
 
 def k25948 : Key := (7126105928425933037934061076445632492195635,11265,14244380223241808665488203347194823216988160,8192,2,[],[(8191,4096),(9397,8192),(6823,4096),(5503,4096),(751,512)])
-set_option maxHeartbeats 0 in
 theorem c25948 : replay 17 [] k25948 = true := by decide +kernel
-theorem d25948 : Refutes 17 k25948 := close (empty 17) (by decide) c25948
+theorem d25948 : Refutes 17 k25948 := close (empty 17) c25948
 
 def k22066 : Key := (13569090833699983334613367595935,5633,27113098712790581313685149450240,4096,2,[],[(5503,4096),(751,512),(853,512),(127,64),(37,32)])
-set_option maxHeartbeats 0 in
 theorem c22066 : replay 17 [k22360,k25948] k22066 = true := by decide +kernel
-theorem d22066 : Refutes 17 k22066 := close (add d22360 (add d25948 (empty 17))) (by decide) c22066
+theorem d22066 : Refutes 17 k22066 := close (add d22360 (add d25948 (empty 17))) c22066
 
 def k27503 : Key := (31879431789336906530383081788866455,5633,63702225425701470796503258633338880,4096,2,[],[(3181,2048),(1951,1024),(1777,1024),(751,512)])
-set_option maxHeartbeats 0 in
 theorem c27503 : replay 17 [] k27503 = true := by decide +kernel
-theorem d27503 : Refutes 17 k27503 := close (empty 17) (by decide) c27503
+theorem d27503 : Refutes 17 k27503 := close (empty 17) c27503
 
 def k29026 : Key := (5639745094075014286320363715,2817,11259592488700407522294497280,2048,2,[],[(1951,1024),(751,512),(127,64),(37,32),(43,32),(7,4)])
-set_option maxHeartbeats 0 in
 theorem c29026 : replay 17 [] k29026 = true := by decide +kernel
-theorem d29026 : Refutes 17 k29026 := close (empty 17) (by decide) c29026
+theorem d29026 : Refutes 17 k29026 := close (empty 17) c29026
 
 def k19998 : Key := (3849127248804098745715,705,7670523745899191992320,512,2,[],[(127,64),(61,32),(47,32),(37,32),(43,32),(7,4)])
-set_option maxHeartbeats 0 in
 theorem c19998 : replay 17 [k20004,k22066,k27503,k29026] k19998 = true := by decide +kernel
-theorem d19998 : Refutes 17 k19998 := close (add d20004 (add d22066 (add d27503 (add d29026 (empty 17))))) (by decide) c19998
+theorem d19998 : Refutes 17 k19998 := close (add d20004 (add d22066 (add d27503 (add d29026 (empty 17))))) c19998
 
 def k31533 : Key := (44406053965303537893693089640962335,90113,88770119835536942702266028591677440,65536,3,[],[(7927,4096),(5503,4096),(223,128),(127,64),(73,64),(47,32)])
-set_option maxHeartbeats 0 in
 theorem c31533 : replay 17 [] k31533 = true := by decide +kernel
-theorem d31533 : Refutes 17 k31533 := close (empty 17) (by decide) c31533
+theorem d31533 : Refutes 17 k31533 := close (empty 17) c31533
 
 def k32887 : Key := (3403148987284757342150868713596022129185,180225,6803144199710589769458997792122737786880,131072,3,[],[(74167,65536),(8191,4096),(5503,4096),(991,512),(223,128),(47,32)])
-set_option maxHeartbeats 0 in
 theorem c32887 : replay 17 [] k32887 = true := by decide +kernel
-theorem d32887 : Refutes 17 k32887 := close (empty 17) (by decide) c32887
+theorem d32887 : Refutes 17 k32887 := close (empty 17) c32887
 
 def k34196 : Key := (736646988603320984766646314199307077414827245946675729182001865,23068673,1472620485256461184123613514708983605809638855468004054757539840,16777216,4,[],[(4194271,2097152),(745231,524288),(262111,131072),(149503,131072),(5503,4096),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c34196 : replay 17 [] k34196 = true := by decide +kernel
-theorem d34196 : Refutes 17 k34196 := close (empty 17) (by decide) c34196
+theorem d34196 : Refutes 17 k34196 := close (empty 17) c34196
 
 def k36704 : Key := (66380885969652993080310868739215448523287032432227527173178329386903936781183449904592422426502001237658105,1476395009,132701094471836164301267193986980350242539330836782662177630949460794036563952381665887924784428639175311360,1073741824,4,[],[(1073733343,536870912),(47694781,33554432),(1048447,524288),(1048573,524288),(149503,131072),(5503,4096),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c36704 : replay 17 [] k36704 = true := by decide +kernel
-theorem d36704 : Refutes 17 k36704 := close (empty 17) (by decide) c36704
+theorem d36704 : Refutes 17 k36704 := close (empty 17) c36704
 
 def k36014 : Key := (61822505934467374624791612473205508458618326088647437274543433254362425793815969729639309921757735,738197505,123588501012255203188760424661805371150455145813915100114121956019644702925377701286966761818685440,536870912,4,[],[(47694781,33554432),(33554167,16777216),(1048447,524288),(1048573,524288),(149503,131072),(5503,4096),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c36014 : replay 17 [k36704] k36014 = true := by decide +kernel
-theorem d36014 : Refutes 17 k36014 := close (add d36704 (empty 17)) (by decide) c36014
+theorem d36014 : Refutes 17 k36014 := close (add d36704 (empty 17)) c36014
 
 def k42527 : Key := (531976555464065304816074613686466615794137292562909068842868624219545,1441793,1063466189095637194173772302076082583991252127901944070755305044049920,1048576,3,[],[(770047,524288),(1397761,1048576),(1048447,524288),(524287,262144),(131071,65536),(149503,131072),(991,512),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c42527 : replay 17 [] k42527 = true := by decide +kernel
-theorem d42527 : Refutes 17 k42527 := close (empty 17) (by decide) c42527
+theorem d42527 : Refutes 17 k42527 := close (empty 17) c42527
 
 def k45331 : Key := (113976355639329587534654010443677280901953823513956143338643365797880846909479552179178635,23068673,227848513749062894789499108949665774559118402551434091906217185643326032611770530067906560,16777216,4,[],[(16777183,8388608),(4194271,2097152),(2029567,1048576),(2096893,1048576),(770047,524288),(149503,131072),(5503,4096),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c45331 : replay 17 [] k45331 = true := by decide +kernel
-theorem d45331 : Refutes 17 k45331 := close (empty 17) (by decide) c45331
+theorem d45331 : Refutes 17 k45331 := close (empty 17) c45331
 
 def k44851 : Key := (380591929138146868324466495836174149796808819650075419791272345,1441793,760834955518634212529581074657976525324949546419164400488284160,1048576,3,[],[(770047,524288),(1048447,524288),(524287,262144),(131071,65536),(149503,131072),(5503,4096),(991,512),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c44851 : replay 17 [k45331] k44851 = true := by decide +kernel
-theorem d44851 : Refutes 17 k44851 := close (add d45331 (empty 17)) (by decide) c44851
+theorem d44851 : Refutes 17 k44851 := close (add d45331 (empty 17)) c44851
 
 def k35489 : Key := (471406818314814032946529936112425687238421171559705,720897,942379357860616489514687903408688062290904261591040,524288,3,[],[(524287,262144),(131071,65536),(149503,131072),(8191,4096),(5503,4096),(991,512),(223,128),(127,64),(47,32)])
-set_option maxHeartbeats 0 in
 theorem c35489 : replay 17 [k36014,k42527,k44851] k35489 = true := by decide +kernel
-theorem d35489 : Refutes 17 k35489 := close (add d36014 (add d42527 (add d44851 (empty 17)))) (by decide) c35489
+theorem d35489 : Refutes 17 k35489 := close (add d36014 (add d42527 (add d44851 (empty 17)))) c35489
 
 def k33838 : Key := (899138865382536726919664107850138735536874215,180225,1797445979806168536214233214204193234044846080,131072,3,[],[(131071,65536),(149503,131072),(8191,4096),(5503,4096),(991,512),(223,128),(127,64),(47,32)])
-set_option maxHeartbeats 0 in
 theorem c33838 : replay 17 [k34196,k35489] k33838 = true := by decide +kernel
-theorem d33838 : Refutes 17 k33838 := close (add d34196 (add d35489 (empty 17))) (by decide) c33838
+theorem d33838 : Refutes 17 k33838 := close (add d34196 (add d35489 (empty 17))) c33838
 
 def k48148 : Key := (6859937479553346864826423143564470672665,180225,13713424528550480165208688462861581680640,131072,3,[],[(149503,131072),(8191,4096),(5503,4096),(991,512),(223,128),(127,64),(47,32)])
-set_option maxHeartbeats 0 in
 theorem c48148 : replay 17 [] k48148 = true := by decide +kernel
-theorem d48148 : Refutes 17 k48148 := close (empty 17) (by decide) c48148
+theorem d48148 : Refutes 17 k48148 := close (empty 17) c48148
 
 def k49247 : Key := (433257025883489804494988167621341279595178117084585515285,720897,866114081402593905292792423528876211117217344091995504640,524288,3,[],[(524287,262144),(524221,262144),(131071,65536),(5503,4096),(991,512),(223,128),(127,64),(73,64),(47,32)])
-set_option maxHeartbeats 0 in
 theorem c49247 : replay 17 [] k49247 = true := by decide +kernel
-theorem d49247 : Refutes 17 k49247 := close (empty 17) (by decide) c49247
+theorem d49247 : Refutes 17 k49247 := close (empty 17) c49247
 
 def k49242 : Key := (6014186105847619960266109093798376858905,180225,12022728353797681240730904953741660651520,131072,3,[],[(131071,65536),(8191,4096),(5503,4096),(991,512),(223,128),(127,64),(73,64),(47,32)])
-set_option maxHeartbeats 0 in
 theorem c49242 : replay 17 [k49247] k49242 = true := by decide +kernel
-theorem d49242 : Refutes 17 k49242 := close (add d49247 (empty 17)) (by decide) c49242
+theorem d49242 : Refutes 17 k49242 := close (add d49247 (empty 17)) c49242
 
 def k54104 : Key := (21216636032458838015326214375748570427562735955235,369098753,42413878198857545179679090695432057729769715793920,268435456,4,[],[(131071,65536),(149503,131072),(16381,8192),(7927,4096),(223,128),(127,64),(47,32),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c54104 : replay 17 [] k54104 = true := by decide +kernel
-theorem d54104 : Refutes 17 k54104 := close (empty 17) (by decide) c54104
+theorem d54104 : Refutes 17 k54104 := close (empty 17) c54104
 
 def k52459 : Key := (21216636032458838015326214375748570427562735955235,184549377,42413878198857545179679090695432057729769715793920,134217728,4,[],[(131071,65536),(149503,131072),(16381,8192),(7927,4096),(223,128),(127,64),(47,32),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c52459 : replay 17 [k54104] k52459 = true := by decide +kernel
-theorem d52459 : Refutes 17 k52459 := close (add d54104 (empty 17)) (by decide) c52459
+theorem d52459 : Refutes 17 k52459 := close (add d54104 (empty 17)) c52459
 
 def k55368 : Key := (22830613901166352236054052476351791538960219717161007805,720897,45640289131179975972100101687099392176269598691709419520,524288,3,[],[(524287,262144),(306847,262144),(131071,65536),(16381,8192),(7927,4096),(127,64),(73,64),(47,32)])
-set_option maxHeartbeats 0 in
 theorem c55368 : replay 17 [] k55368 = true := by decide +kernel
-theorem d55368 : Refutes 17 k55368 := close (empty 17) (by decide) c55368
+theorem d55368 : Refutes 17 k55368 := close (empty 17) c55368
 
 def k56615 : Key := (141914450094371604685700048666237937884609245,360449,283697280332683708661166863063410060799508480,262144,3,[],[(131071,65536),(16381,8192),(7927,4096),(223,128),(127,64),(73,64),(47,32),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c56615 : replay 17 [] k56615 = true := by decide +kernel
-theorem d56615 : Refutes 17 k56615 := close (empty 17) (by decide) c56615
+theorem d56615 : Refutes 17 k56615 := close (empty 17) c56615
 
 def k57729 : Key := (160627301092713749006627470992046737459162445,180225,321103343421354005981892075138673504294010880,131072,3,[],[(131071,65536),(18541,16384),(8191,4096),(7927,4096),(223,128),(47,32),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c57729 : replay 17 [] k57729 = true := by decide +kernel
-theorem d57729 : Refutes 17 k57729 := close (empty 17) (by decide) c57729
+theorem d57729 : Refutes 17 k57729 := close (empty 17) c57729
 
 def k59988 : Key := (81354649908777329295326594258500873995843017323327063379932773976586617380120415,92274689,162634933007949913606378602749386239561051366720574707914718028952417906762711040,67108864,4,[],[(67108351,33554432),(770047,524288),(1048573,524288),(262111,131072),(50221,32768),(7927,4096),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c59988 : replay 17 [] k59988 = true := by decide +kernel
-theorem d59988 : Refutes 17 k59988 := close (empty 17) (by decide) c59988
+theorem d59988 : Refutes 17 k59988 := close (empty 17) c59988
 
 def k59140 : Key := (2863655823628837330874858739681523787943916324415715445,360449,5724670063051876016412203849684844908880829416493547520,262144,3,[],[(262111,131072),(131071,65536),(50221,32768),(7927,4096),(223,128),(127,64),(47,32)])
-set_option maxHeartbeats 0 in
 theorem c59140 : replay 17 [k59988] k59140 = true := by decide +kernel
-theorem d59140 : Refutes 17 k59140 := close (add d59988 (empty 17)) (by decide) c59140
+theorem d59140 : Refutes 17 k59140 := close (add d59988 (empty 17)) c59140
 
 def k52185 : Key := (66096672365946080117615863574254495,11265,132122969057543356580116879764357120,8192,2,[],[(8191,4096),(7927,4096),(223,128),(127,64),(73,64),(47,32),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c52185 : replay 17 [k52459,k55368,k56615,k57729,k59140] k52185 = true := by decide +kernel
-theorem d52185 : Refutes 17 k52185 := close (add d52459 (add d55368 (add d56615 (add d57729 (add d59140 (empty 17)))))) (by decide) c52185
+theorem d52185 : Refutes 17 k52185 := close (add d52459 (add d55368 (add d56615 (add d57729 (add d59140 (empty 17)))))) c52185
 
 def k63611 : Key := (80793165585207565461379093268981958378016885232582366453335135,720897,161512354333540984623017716855537769558540238761416924814376960,524288,3,[],[(228223,131072),(131071,65536),(63463,32768),(16381,8192),(5503,4096),(127,64),(73,64),(47,32)])
-set_option maxHeartbeats 0 in
 theorem c63611 : replay 17 [] k63611 = true := by decide +kernel
-theorem d63611 : Refutes 17 k63611 := close (empty 17) (by decide) c63611
+theorem d63611 : Refutes 17 k63611 := close (empty 17) c63611
 
 def k64532 : Key := (878596794528780539902119492153821312491545108346742018694471528895748529338105738763715,23068673,1756390402777331519104627177087322047152361910647710304008704696618013140461061469634560,16777216,4,[],[(4194271,2097152),(770047,524288),(1397761,1048576),(1048573,524288),(63463,32768),(16381,8192),(1783,1024),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c64532 : replay 17 [] k64532 = true := by decide +kernel
-theorem d64532 : Refutes 17 k64532 := close (empty 17) (by decide) c64532
+theorem d64532 : Refutes 17 k64532 := close (empty 17) c64532
 
 def k64517 : Key := (354009743037325622138781337853686781691665104886809683745,360449,707692242417716737166195127837290423261971741628474327040,262144,3,[],[(131071,65536),(63463,32768),(16381,8192),(5503,4096),(1783,1024),(127,64),(73,64),(47,32)])
-set_option maxHeartbeats 0 in
 theorem c64517 : replay 17 [k64532] k64517 = true := by decide +kernel
-theorem d64517 : Refutes 17 k64517 := close (add d64532 (empty 17)) (by decide) c64517
+theorem d64517 : Refutes 17 k64517 := close (add d64532 (empty 17)) c64517
 
 def k62858 : Key := (2700900603774485753055834912785336052152383859792095,90113,5399263324109777352647362730692218195052884991672320,65536,3,[],[(63463,32768),(16381,8192),(5503,4096),(1783,1024),(127,64),(73,64),(47,32)])
-set_option maxHeartbeats 0 in
 theorem c62858 : replay 17 [k63611,k64517] k62858 = true := by decide +kernel
-theorem d62858 : Refutes 17 k62858 := close (add d63611 (add d64517 (empty 17))) (by decide) c62858
+theorem d62858 : Refutes 17 k62858 := close (add d63611 (add d64517 (empty 17))) c62858
 
 def k66829 : Key := (408336079176928424861928646698808289812900321966832185181837110301613800319808345,23068673,816298877640802041680844431836900977364093994030192385901058307992894516137820160,16777216,4,[],[(8123383,4194304),(524287,262144),(228223,131072),(131071,65536),(74167,65536),(16381,8192),(5503,4096),(47,32)])
-set_option maxHeartbeats 0 in
 theorem c66829 : replay 17 [] k66829 = true := by decide +kernel
-theorem d66829 : Refutes 17 k66829 := close (empty 17) (by decide) c66829
+theorem d66829 : Refutes 17 k66829 := close (empty 17) c66829
 
 def k68578 : Key := (42558665738690035974596771548545389473431509065,90113,85076000947147632557786504643454843612959866880,65536,3,[],[(16381,8192),(7933,4096),(5503,4096),(1783,1024),(127,64),(73,64),(47,32)])
-set_option maxHeartbeats 0 in
 theorem c68578 : replay 17 [] k68578 = true := by decide +kernel
-theorem d68578 : Refutes 17 k68578 := close (empty 17) (by decide) c68578
+theorem d68578 : Refutes 17 k68578 := close (empty 17) c68578
 
 def k69511 : Key := (400689496712963455227101201705952421668101013961683556945,180225,801002903119845180108386647561899586626997926582540042240,131072,3,[],[(131071,65536),(63463,32768),(18541,16384),(8191,4096),(5503,4096),(1783,1024),(47,32)])
-set_option maxHeartbeats 0 in
 theorem c69511 : replay 17 [] k69511 = true := by decide +kernel
-theorem d69511 : Refutes 17 k69511 := close (empty 17) (by decide) c69511
+theorem d69511 : Refutes 17 k69511 := close (empty 17) c69511
 
 def k71298 : Key := (1224865823785698899691120820096315934968874257654675276495,360449,2448599101207801462465362897879484121731324891493553930240,262144,3,[],[(262111,131072),(131071,65536),(13723,8192),(7933,4096),(5503,4096),(1783,1024),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c71298 : replay 17 [] k71298 = true := by decide +kernel
-theorem d71298 : Refutes 17 k71298 := close (empty 17) (by decide) c71298
+theorem d71298 : Refutes 17 k71298 := close (empty 17) c71298
 
 def k72415 : Key := (559154428594179010165310730118249068547566128106489556856006545,720897,1117794612085706680430653471515141831607885981091625928218378240,524288,3,[],[(524287,262144),(228223,131072),(131071,65536),(13723,8192),(8191,4096),(7933,4096),(5503,4096),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c72415 : replay 17 [] k72415 = true := by decide +kernel
-theorem d72415 : Refutes 17 k72415 := close (empty 17) (by decide) c72415
+theorem d72415 : Refutes 17 k72415 := close (empty 17) c72415
 
 def k71215 : Key := (35653047428853144721286337583828116704956998895,90113,71272313331623373777503478801536703317315420160,65536,3,[],[(13723,8192),(8191,4096),(7933,4096),(5503,4096),(1783,1024),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c71215 : replay 17 [k71298,k72415] k71215 = true := by decide +kernel
-theorem d71215 : Refutes 17 k71215 := close (add d71298 (add d72415 (empty 17))) (by decide) c71215
+theorem d71215 : Refutes 17 k71215 := close (add d71298 (add d72415 (empty 17))) c71215
 
 def k62847 : Key := (2598050530412675415090456721112593216130365,11265,5193260953921843032461635004483875205283840,8192,2,[],[(8191,4096),(7933,4096),(5503,4096),(1783,1024),(127,64),(73,64),(47,32)])
-set_option maxHeartbeats 0 in
 theorem c62847 : replay 17 [k62858,k66829,k68578,k69511,k71215] k62847 = true := by decide +kernel
-theorem d62847 : Refutes 17 k62847 := close (add d62858 (add d66829 (add d68578 (add d69511 (add d71215 (empty 17)))))) (by decide) c62847
+theorem d62847 : Refutes 17 k62847 := close (add d62858 (add d66829 (add d68578 (add d69511 (add d71215 (empty 17)))))) c62847
 
 def k76150 : Key := (81107347099876656290246637623276661770221269152276243252438065,360449,162139723506444290510515548836365527518761976710370567305297920,262144,3,[],[(262111,131072),(131071,65536),(63463,32768),(12553,8192),(1783,1024),(127,64),(47,32)])
-set_option maxHeartbeats 0 in
 theorem c76150 : replay 17 [] k76150 = true := by decide +kernel
-theorem d76150 : Refutes 17 k76150 := close (empty 17) (by decide) c76150
+theorem d76150 : Refutes 17 k76150 := close (empty 17) c76150
 
 def k77270 : Key := (37025714524594267067906581567664980555803745431528720582185125122415,720897,74017387840733635570067100441858278833061730726296774604612352081920,524288,3,[],[(524287,262144),(228223,131072),(131071,65536),(63463,32768),(12553,8192),(8191,4096),(127,64),(47,32)])
-set_option maxHeartbeats 0 in
 theorem c77270 : replay 17 [] k77270 = true := by decide +kernel
-theorem d77270 : Refutes 17 k77270 := close (empty 17) (by decide) c77270
+theorem d77270 : Refutes 17 k77270 := close (empty 17) c77270
 
 def k75904 : Key := (309438928926587042475312511200509180348101640725785042415,180225,618589471319299728782030387148873487359456937150418780160,131072,3,[],[(131071,65536),(63463,32768),(12553,8192),(8191,4096),(1783,1024),(127,64),(47,32)])
-set_option maxHeartbeats 0 in
 theorem c75904 : replay 17 [k76150,k77270] k75904 = true := by decide +kernel
-theorem d75904 : Refutes 17 k75904 := close (add d76150 (add d77270 (empty 17))) (by decide) c75904
+theorem d75904 : Refutes 17 k75904 := close (add d76150 (add d77270 (empty 17))) c75904
 
 def k75825 : Key := (7265637072704800871709688737985,5633,14517090385654567138113167032320,4096,2,[],[(3967,2048),(1783,1024),(127,64),(73,64),(47,32),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c75825 : replay 17 [k75904] k75825 = true := by decide +kernel
-theorem d75825 : Refutes 17 k75825 := close (add d75904 (empty 17)) (by decide) c75825
+theorem d75825 : Refutes 17 k75825 := close (add d75904 (empty 17)) c75825
 
 def k62816 : Key := (1027212171857080712811385,1409,2050751638903629136527360,1024,2,[],[(223,128),(127,64),(73,64),(47,32),(31,16),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c62816 : replay 17 [k62847,k75825] k62816 = true := by decide +kernel
-theorem d62816 : Refutes 17 k62816 := close (add d62847 (add d75825 (empty 17))) (by decide) c62816
+theorem d62816 : Refutes 17 k62816 := close (add d62847 (add d75825 (empty 17))) c62816
 
 def k31125 : Key := (1027212171857080712811385,705,2050751638903629136527360,512,2,[],[(223,128),(127,64),(73,64),(47,32),(31,16),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c31125 : replay 17 [k31533,k32887,k33838,k48148,k49242,k52185,k62816] k31125 = true := by decide +kernel
-theorem d31125 : Refutes 17 k31125 := close (add d31533 (add d32887 (add d33838 (add d48148 (add d49242 (add d52185 (add d62816 (empty 17)))))))) (by decide) c31125
+theorem d31125 : Refutes 17 k31125 := close (add d31533 (add d32887 (add d33838 (add d48148 (add d49242 (add d52185 (add d62816 (empty 17)))))))) c31125
 
 def k82699 : Key := (11707327992740008276765873788787261789694040316765,1441793,23403927481364310934570056075499532598206445649920,1048576,3,[],[(1048447,524288),(524287,262144),(15583,8192),(223,128),(257,256),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c82699 : replay 17 [] k82699 = true := by decide +kernel
-theorem d82699 : Refutes 17 k82699 := close (empty 17) (by decide) c82699
+theorem d82699 : Refutes 17 k82699 := close (empty 17) c82699
 
 def k84218 : Key := (870594979903778272254728911901880630749896075495,360449,1740389274895153095116778345385942045671617986560,262144,3,[],[(262111,131072),(131071,65536),(18541,16384),(487,256),(223,128),(257,256)])
-set_option maxHeartbeats 0 in
 theorem c84218 : replay 17 [] k84218 = true := by decide +kernel
-theorem d84218 : Refutes 17 k84218 := close (empty 17) (by decide) c84218
+theorem d84218 : Refutes 17 k84218 := close (empty 17) c84218
 
 def k84212 : Key := (3321474413144729798652971114916507245975545,180225,6639868738917535614991981845111792079994880,131072,3,[],[(131071,65536),(18541,16384),(8191,4096),(487,256),(223,128),(257,256)])
-set_option maxHeartbeats 0 in
 theorem c84212 : replay 17 [k84218] k84212 = true := by decide +kernel
-theorem d84212 : Refutes 17 k84212 := close (add d84218 (empty 17)) (by decide) c84212
+theorem d84212 : Refutes 17 k84212 := close (add d84218 (empty 17)) c84212
 
 def k82058 : Key := (1366756488866006144681230560006595,11265,2732077351144174321310912080773120,8192,2,[],[(8191,4096),(487,256),(223,128),(257,256),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c82058 : replay 17 [k82699,k84212] k82058 = true := by decide +kernel
-theorem d82058 : Refutes 17 k82058 := close (add d82699 (add d84212 (empty 17))) (by decide) c82058
+theorem d82058 : Refutes 17 k82058 := close (add d82699 (add d84212 (empty 17))) c82058
 
 def k81913 : Key := (342629898259647964569023035,353,683412983664634409747742720,256,2,[547],[(223,128),(257,256),(127,64),(73,64),(61,32)])
-set_option maxHeartbeats 0 in
 theorem c81913 : replay 17 [k82058] k81913 = true := by decide +kernel
-theorem d81913 : Refutes 17 k81913 := close (add d82058 (empty 17)) (by decide) c81913
+theorem d81913 : Refutes 17 k81913 := close (add d82058 (empty 17)) c81913
 
 def k88770 : Key := (1303863785529023607552637715215429594510118514623171734489014518305,11534337,2606535574016821336244223486394453106191196712186391710313186590720,8388608,4,[],[(10897687,8388608),(524287,262144),(262111,131072),(31231,16384),(5503,4096),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c88770 : replay 17 [] k88770 = true := by decide +kernel
-theorem d88770 : Refutes 17 k88770 := close (empty 17) (by decide) c88770
+theorem d88770 : Refutes 17 k88770 := close (empty 17) c88770
 
 def k91032 : Key := (639144672779785651133349240454789547958445,360449,1277696670286795764981738281919904764395520,262144,3,[],[(31231,16384),(8191,4096),(5503,4096),(1783,1024),(191,128),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c91032 : replay 17 [] k91032 = true := by decide +kernel
-theorem d91032 : Refutes 17 k91032 := close (empty 17) (by decide) c91032
+theorem d91032 : Refutes 17 k91032 := close (empty 17) c91032
 
 def k88182 : Key := (639144672779785651133349240454789547958445,180225,1277696670286795764981738281919904764395520,131072,3,[],[(31231,16384),(8191,4096),(5503,4096),(1783,1024),(191,128),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c88182 : replay 17 [k88770,k91032] k88182 = true := by decide +kernel
-theorem d88182 : Refutes 17 k88182 := close (add d88770 (add d91032 (empty 17))) (by decide) c88182
+theorem d88182 : Refutes 17 k88182 := close (add d88770 (add d91032 (empty 17))) c88182
 
 def k93471 : Key := (2682377490503643337699696400872521560003245,180225,5362136845793765833365983609368780650577920,131072,3,[],[(131071,65536),(8191,4096),(5503,4096),(1783,1024),(191,128),(127,64),(73,64),(61,32)])
-set_option maxHeartbeats 0 in
 theorem c93471 : replay 17 [] k93471 = true := by decide +kernel
-theorem d93471 : Refutes 17 k93471 := close (empty 17) (by decide) c93471
+theorem d93471 : Refutes 17 k93471 := close (empty 17) c93471
 
 def k92494 : Key := (20465072292907228431153316911235296595,90113,40909857527113081614425534129095311360,65536,3,[],[(8191,4096),(5503,4096),(1783,1024),(191,128),(127,64),(73,64),(61,32)])
-set_option maxHeartbeats 0 in
 theorem c92494 : replay 17 [k93471] k92494 = true := by decide +kernel
-theorem d92494 : Refutes 17 k92494 := close (add d93471 (empty 17)) (by decide) c92494
+theorem d92494 : Refutes 17 k92494 := close (add d93471 (empty 17)) c92494
 
 def k96006 : Key := (17775688037568483216900858673708051347929745145,90113,35534408377734768376766303884001563466834903040,65536,3,[],[(31231,16384),(16381,8192),(9343,8192),(1783,1024),(191,128),(127,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c96006 : replay 17 [] k96006 = true := by decide +kernel
-theorem d96006 : Refutes 17 k96006 := close (empty 17) (by decide) c96006
+theorem d96006 : Refutes 17 k96006 := close (empty 17) c96006
 
 def k95230 : Key := (454021944521470401859433858515,5633,907318149103410446132072939520,4096,2,[],[(1783,1024),(191,128),(127,64),(73,64),(61,32),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c95230 : replay 17 [k96006] k95230 = true := by decide +kernel
-theorem d95230 : Refutes 17 k95230 := close (add d96006 (empty 17)) (by decide) c95230
+theorem d95230 : Refutes 17 k95230 := close (add d96006 (empty 17)) c95230
 
 def k98218 : Key := (27206353216477558436085254716385623860755441305,90113,54387164840473534222399323293310688927238062080,65536,3,[],[(74167,65536),(16381,8192),(5503,4096),(1951,1024),(223,128),(191,128)])
-set_option maxHeartbeats 0 in
 theorem c98218 : replay 17 [] k98218 = true := by decide +kernel
-theorem d98218 : Refutes 17 k98218 := close (empty 17) (by decide) c98218
+theorem d98218 : Refutes 17 k98218 := close (empty 17) c98218
 
 def k99135 : Key := (366825585725154832150218489576032788986415,90113,733296904871016263380424486211178526146560,65536,3,[],[(16381,8192),(5503,4096),(1951,1024),(223,128),(191,128),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c99135 : replay 17 [] k99135 = true := by decide +kernel
-theorem d99135 : Refutes 17 k99135 := close (empty 17) (by decide) c99135
+theorem d99135 : Refutes 17 k99135 := close (empty 17) c99135
 
 def k101834 : Key := (3562069972773147550134895997109714026004475332030532088395,1441793,7120878515667219122377897126077080128413398082316790661120,1048576,3,[],[(1048447,524288),(131071,65536),(74167,65536),(15607,8192),(5503,4096),(223,128),(191,128)])
-set_option maxHeartbeats 0 in
 theorem c101834 : replay 17 [] k101834 = true := by decide +kernel
-theorem d101834 : Refutes 17 k101834 := close (empty 17) (by decide) c101834
+theorem d101834 : Refutes 17 k101834 := close (empty 17) c101834
 
 def k104069 : Key := (8901930919432477844024826193398716407490385942959065,180225,17795542035763689383974336134780319685409331551928320,131072,3,[],[(149503,131072),(170371,131072),(15607,8192),(8191,4096),(5503,4096),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c104069 : replay 17 [] k104069 = true := by decide +kernel
-theorem d104069 : Refutes 17 k104069 := close (empty 17) (by decide) c104069
+theorem d104069 : Refutes 17 k104069 := close (empty 17) c104069
 
 def k106549 : Key := (785855315381250385106354437934823782017088324712230431629146369626888118485,1441793,1570990753624144294820960702445406102403293402009525230081428099732172963840,1048576,3,[],[(1397761,1048576),(524287,262144),(524221,262144),(131071,65536),(170371,131072),(15607,8192),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c106549 : replay 17 [] k106549 = true := by decide +kernel
-theorem d106549 : Refutes 17 k106549 := close (empty 17) (by decide) c106549
+theorem d106549 : Refutes 17 k106549 := close (empty 17) c106549
 
 def k105488 : Key := (562224382695790185236499256979429088389995374539875151495245875100885,720897,1123932939673667115589750402747682439788242491933194084601976659640320,524288,3,[],[(524287,262144),(524221,262144),(131071,65536),(170371,131072),(15607,8192),(5503,4096),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c105488 : replay 17 [k106549] k105488 = true := by decide +kernel
-theorem d105488 : Refutes 17 k105488 := close (add d106549 (empty 17)) (by decide) c105488
+theorem d105488 : Refutes 17 k105488 := close (add d106549 (empty 17)) c105488
 
 def k107963 : Key := (2092953013440022074146756269647099465636744460953110175883932502391695344023655655,2883585,4183990685223876711796546651893312461597958607172989785353274662910506219769692160,2097152,3,[],[(2795521,2097152),(524287,262144),(499423,262144),(262111,131072),(131071,65536),(170371,131072),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c107963 : replay 17 [] k107963 = true := by decide +kernel
-theorem d107963 : Refutes 17 k107963 := close (empty 17) (by decide) c107963
+theorem d107963 : Refutes 17 k107963 := close (empty 17) c107963
 
 def k105040 : Key := (2045625705633611574504608524136731626596539786006168021255,360449,4089359004123258872821725977389185011184228569195867013120,262144,3,[],[(262111,131072),(131071,65536),(170371,131072),(15607,8192),(5503,4096),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c105040 : replay 17 [k105488,k107963] k105040 = true := by decide +kernel
-theorem d105040 : Refutes 17 k105040 := close (add d105488 (add d107963 (empty 17))) (by decide) c105040
+theorem d105040 : Refutes 17 k105040 := close (add d105488 (add d107963 (empty 17))) c105040
 
 def k109735 : Key := (7804425245921047092661538524276858379070469327903705,360449,15601571099847618090059691953780006299536948209909760,262144,3,[],[(131071,65536),(170371,131072),(15607,8192),(8191,4096),(5503,4096),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c109735 : replay 17 [] k109735 = true := by decide +kernel
-theorem d109735 : Refutes 17 k109735 := close (empty 17) (by decide) c109735
+theorem d109735 : Refutes 17 k109735 := close (empty 17) c109735
 
 def k111020 : Key := (1795065943554606307547425842332402746776519992412324501715,360449,3588474212619700975056578079282938017468169112348618915840,262144,3,[],[(262111,131072),(131071,65536),(149503,131072),(15607,8192),(5503,4096),(223,128),(191,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c111020 : replay 17 [] k111020 = true := by decide +kernel
-theorem d111020 : Refutes 17 k111020 := close (empty 17) (by decide) c111020
+theorem d111020 : Refutes 17 k111020 := close (empty 17) c111020
 
 def k113690 : Key := (1222053907872657031121202205791728101185256170692558935601941158485155,720897,2442983111486056442794362888756467053082990530306598931550265325649920,524288,3,[],[(524287,262144),(681487,524288),(499423,262144),(131071,65536),(149503,131072),(8191,4096),(5503,4096),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c113690 : replay 17 [] k113690 = true := by decide +kernel
-theorem d113690 : Refutes 17 k113690 := close (empty 17) (by decide) c113690
+theorem d113690 : Refutes 17 k113690 := close (empty 17) c113690
 
 def k115582 : Key := (729684669110373128368138266620646507543120626262263351362999133170888688605,1441793,1458700790015512461782635655214571420836708150004033254019836760890896547840,1048576,3,[],[(1048447,524288),(524287,262144),(388111,262144),(499423,262144),(131071,65536),(149503,131072),(5503,4096),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c115582 : replay 17 [] k115582 = true := by decide +kernel
-theorem d115582 : Refutes 17 k115582 := close (empty 17) (by decide) c115582
+theorem d115582 : Refutes 17 k115582 := close (empty 17) c115582
 
 def k113686 : Key := (6848495269388184042437844433588833535320989933319565,360449,13690613984173563114457094979561935422522315316920320,262144,3,[],[(131071,65536),(149503,131072),(15607,8192),(8191,4096),(5503,4096),(223,128),(191,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c113686 : replay 17 [k113690,k115582] k113686 = true := by decide +kernel
-theorem d113686 : Refutes 17 k113686 := close (add d113690 (add d115582 (empty 17))) (by decide) c113686
+theorem d113686 : Refutes 17 k113686 := close (add d113690 (add d115582 (empty 17))) c113686
 
 def k118847 : Key := (52250270993493480956411749613483024737134758515,180225,104451095460308556476265678249831660633257410560,131072,3,[],[(149503,131072),(15607,8192),(8191,4096),(5503,4096),(223,128),(191,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c118847 : replay 17 [] k118847 = true := by decide +kernel
-theorem d118847 : Refutes 17 k118847 := close (empty 17) (by decide) c118847
+theorem d118847 : Refutes 17 k118847 := close (empty 17) c118847
 
 def k119920 : Key := (3784859788203906179214077642856682941323035222666475540963918730688622039834774808911005,46137345,7566259711754397575263452409839983785328393862559601796117807820271306251227879765442560,33554432,4,[],[(9817351,8388608),(1048573,524288),(499423,262144),(524221,262144),(223087,131072),(131071,65536),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c119920 : replay 17 [] k119920 = true := by decide +kernel
-theorem d119920 : Refutes 17 k119920 := close (empty 17) (by decide) c119920
+theorem d119920 : Refutes 17 k119920 := close (empty 17) c119920
 
 def k119900 : Key := (2678580872288626029790924522507299061357521357747257487235,360449,5354676364143460048717237602680009072940783597332704788480,262144,3,[],[(223087,131072),(262111,131072),(131071,65536),(15607,8192),(5503,4096),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c119900 : replay 17 [k119920] k119900 = true := by decide +kernel
-theorem d119900 : Refutes 17 k119900 := close (add d119920 (empty 17)) (by decide) c119900
+theorem d119900 : Refutes 17 k119900 := close (add d119920 (empty 17)) c119900
 
 def k122146 : Key := (12006889116302725079412626116749515038337157063151405,360449,24002529782612511872970476236642083271806567799848960,262144,3,[],[(262111,131072),(131071,65536),(15607,8192),(5503,4096),(223,128),(191,128),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c122146 : replay 17 [] k122146 = true := by decide +kernel
-theorem d122146 : Refutes 17 k122146 := close (empty 17) (by decide) c122146
+theorem d122146 : Refutes 17 k122146 := close (empty 17) c122146
 
 def k119897 : Key := (45808413673225179711697052457735520593707082355,180225,91573563143284213897000046684783921651074990080,131072,3,[],[(131071,65536),(15607,8192),(8191,4096),(5503,4096),(223,128),(191,128),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c119897 : replay 17 [k119900,k122146] k119897 = true := by decide +kernel
-theorem d119897 : Refutes 17 k119897 := close (add d119900 (add d122146 (empty 17))) (by decide) c119897
+theorem d119897 : Refutes 17 k119897 := close (add d119900 (add d122146 (empty 17))) c119897
 
 def k103274 : Key := (349493127184695163016205357842204000837005,90113,698650841852449141670227406957885144432640,65536,3,[],[(15607,8192),(8191,4096),(5503,4096),(223,128),(191,128),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c103274 : replay 17 [k104069,k105040,k109735,k111020,k113686,k118847,k119897] k103274 = true := by decide +kernel
-theorem d103274 : Refutes 17 k103274 := close (add d104069 (add d105040 (add d109735 (add d111020 (add d113686 (add d118847 (add d119897 (empty 17)))))))) (by decide) c103274
+theorem d103274 : Refutes 17 k103274 := close (add d104069 (add d105040 (add d109735 (add d111020 (add d113686 (add d118847 (add d119897 (empty 17)))))))) c103274
 
 def k101560 : Key := (349493127184695163016205357842204000837005,45057,698650841852449141670227406957885144432640,32768,3,[],[(15607,8192),(8191,4096),(5503,4096),(223,128),(191,128),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c101560 : replay 17 [k101834,k103274] k101560 = true := by decide +kernel
-theorem d101560 : Refutes 17 k101560 := close (add d101834 (add d103274 (empty 17))) (by decide) c101560
+theorem d101560 : Refutes 17 k101560 := close (add d101834 (add d103274 (empty 17))) c101560
 
 def k126503 : Key := (320641221271957239348111735000050051450305,90113,640970350550340967262928611616737187594240,65536,3,[],[(12553,8192),(8191,4096),(1951,1024),(223,128),(191,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c126503 : replay 17 [] k126503 = true := by decide +kernel
-theorem d126503 : Refutes 17 k126503 := close (empty 17) (by decide) c126503
+theorem d126503 : Refutes 17 k126503 := close (empty 17) c126503
 
 def k126419 : Key := (496801353764099132937608220955,5633,992760665386691250476348866560,4096,2,[],[(1951,1024),(223,128),(191,128),(127,64),(73,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c126419 : replay 17 [k126503] k126419 = true := by decide +kernel
-theorem d126419 : Refutes 17 k126419 := close (add d126503 (empty 17)) (by decide) c126419
+theorem d126419 : Refutes 17 k126419 := close (add d126503 (empty 17)) c126419
 
 def k87912 : Key := (254639340729932923084371205,1409,508586406448100025858785280,1024,2,[],[(223,128),(191,128),(127,64),(73,64),(61,32),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c87912 : replay 17 [k88182,k92494,k95230,k98218,k99135,k101560,k126419] k87912 = true := by decide +kernel
-theorem d87912 : Refutes 17 k87912 := close (add d88182 (add d92494 (add d95230 (add d98218 (add d99135 (add d101560 (add d126419 (empty 17)))))))) (by decide) c87912
+theorem d87912 : Refutes 17 k87912 := close (add d88182 (add d92494 (add d95230 (add d98218 (add d99135 (add d101560 (add d126419 (empty 17)))))))) c87912
 
 def k128775 : Key := (58209917866266739613319232591089632321399335,180225,116365849921173551211015042032218045195223040,131072,3,[],[(15583,8192),(5503,4096),(1783,1024),(1531,1024),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c128775 : replay 17 [] k128775 = true := by decide +kernel
-theorem d128775 : Refutes 17 k128775 := close (empty 17) (by decide) c128775
+theorem d128775 : Refutes 17 k128775 := close (empty 17) c128775
 
 def k131304 : Key := (1399116061283833512859474352502532861261485212897081282941195,5767169,2796952726563966108216014905806517757648496125164705944698880,4194304,3,[],[(1048573,524288),(48991,32768),(8191,4096),(9343,8192),(1783,1024),(487,256),(127,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c131304 : replay 17 [] k131304 = true := by decide +kernel
-theorem d131304 : Refutes 17 k131304 := close (empty 17) (by decide) c131304
+theorem d131304 : Refutes 17 k131304 := close (empty 17) c131304
 
 def k132342 : Key := (1398947938870113377949820667190765994156840188528892294438105,5767169,2796616635793503499254095939783965585615369507003497720053760,4194304,3,[],[(1048447,524288),(524287,262144),(48991,32768),(9343,8192),(1783,1024),(487,256),(127,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c132342 : replay 17 [] k132342 = true := by decide +kernel
-theorem d132342 : Refutes 17 k132342 := close (empty 17) (by decide) c132342
+theorem d132342 : Refutes 17 k132342 := close (empty 17) c132342
 
 def k134407 : Key := (79818560670327213695526594547565585504045857243606673411958144295,360449,159563758771834135653441697940313940452870522591591565915387330560,262144,3,[],[(195967,131072),(228223,131072),(262111,131072),(131071,65536),(9343,8192),(487,256),(127,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c134407 : replay 17 [] k134407 = true := by decide +kernel
-theorem d134407 : Refutes 17 k134407 := close (empty 17) (by decide) c134407
+theorem d134407 : Refutes 17 k134407 := close (empty 17) c134407
 
 def k134403 : Key := (6808889570668315419011169242992950496443809807545,180225,13611339949193558080059314128066747580695802019840,131072,3,[],[(131071,65536),(8191,4096),(9343,8192),(1783,1024),(1531,1024),(487,256),(127,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c134403 : replay 17 [k134407] k134403 = true := by decide +kernel
-theorem d134403 : Refutes 17 k134403 := close (add d134407 (empty 17)) (by decide) c134403
+theorem d134403 : Refutes 17 k134403 := close (add d134407 (empty 17)) c134403
 
 def k133753 : Key := (51948101186901110230418393412676720986669895,90113,103846282571361984863733780884298306127134720,65536,3,[],[(8191,4096),(9343,8192),(1783,1024),(1531,1024),(487,256),(127,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c133753 : replay 17 [k134403] k133753 = true := by decide +kernel
-theorem d133753 : Refutes 17 k133753 := close (add d134403 (empty 17)) (by decide) c133753
+theorem d133753 : Refutes 17 k133753 := close (add d134403 (empty 17)) c133753
 
 def k137430 : Key := (2025816233293324684211611530254923397424528792911338445378931069685,23068673,4049780473373643115158298185248907083742035728730681647307654430720,16777216,4,[],[(3135487,2097152),(1994623,1048576),(228223,131072),(16381,8192),(127,64),(73,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c137430 : replay 17 [] k137430 = true := by decide +kernel
-theorem d137430 : Refutes 17 k137430 := close (empty 17) (by decide) c137430
+theorem d137430 : Refutes 17 k137430 := close (empty 17) c137430
 
 def k137359 : Key := (1419301984276009621299829769447641329540722691595,180225,2837291688794292265583402297409184768577702461440,131072,3,[],[(15583,8192),(16381,8192),(1783,1024),(1531,1024),(127,64),(73,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c137359 : replay 17 [k137430] k137359 = true := by decide +kernel
-theorem d137359 : Refutes 17 k137359 := close (add d137430 (empty 17)) (by decide) c137359
+theorem d137359 : Refutes 17 k137359 := close (add d137430 (empty 17)) c137359
 
 def k139888 : Key := (365217995142945218985670016508823404746805916106727357475037124461690766254656588915,23068673,730102102247403490935196088500271634250751351963143865848541415994414679668681605120,16777216,4,[],[(3135487,2097152),(4194271,2097152),(1048573,524288),(228223,131072),(18541,16384),(16381,8192),(487,256),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c139888 : replay 17 [] k139888 = true := by decide +kernel
-theorem d139888 : Refutes 17 k139888 := close (empty 17) (by decide) c139888
+theorem d139888 : Refutes 17 k139888 := close (empty 17) c139888
 
 def k139758 : Key := (26484513836023840272081077377053155699412023765319141999980449615,720897,52944735111751626983637088539307303559802890579051936959514542080,524288,3,[],[(524287,262144),(228223,131072),(131071,65536),(18541,16384),(16381,8192),(1531,1024),(487,256),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c139758 : replay 17 [k139888] k139758 = true := by decide +kernel
-theorem d139758 : Refutes 17 k139758 := close (add d139888 (empty 17)) (by decide) c139758
+theorem d139758 : Refutes 17 k139758 := close (add d139888 (empty 17)) c139758
 
 def k139503 : Key := (1688717069271738072804989010802073919721140950065,90113,3375838199026165759012284740667421969902961950720,65536,3,[],[(18541,16384),(16381,8192),(1783,1024),(1531,1024),(487,256),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c139503 : replay 17 [k139758] k139503 = true := by decide +kernel
-theorem d139503 : Refutes 17 k139503 := close (add d139758 (empty 17)) (by decide) c139503
+theorem d139503 : Refutes 17 k139503 := close (add d139758 (empty 17)) c139503
 
 def k142680 : Key := (132424349203372412912253075091526208806410498830621125255318055624486265,23068673,264727625517367427708290930323997669590751650881543887353053020170485760,16777216,4,[],[(16777183,8388608),(131071,65536),(50221,32768),(16381,8192),(1783,1024),(1531,1024),(487,256),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c142680 : replay 17 [] k142680 = true := by decide +kernel
-theorem d142680 : Refutes 17 k142680 := close (empty 17) (by decide) c142680
+theorem d142680 : Refutes 17 k142680 := close (empty 17) c142680
 
 def k142651 : Key := (91080150438042072855023408165798712028538965,22529,182064405081769267555403124833751589359452160,16384,2,[],[(16381,8192),(1783,1024),(1531,1024),(487,256),(127,64),(73,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c142651 : replay 17 [k142680] k142651 = true := by decide +kernel
-theorem d142651 : Refutes 17 k142651 := close (add d142680 (empty 17)) (by decide) c142651
+theorem d142651 : Refutes 17 k142651 := close (add d142680 (empty 17)) c142651
 
 def k147147 : Key := (121363588081655749049361606196910381275717410691556187283649872789427665,1441793,242616015190209913177382071966740148035091062367702958142483299649454080,1048576,3,[],[(1048447,524288),(1048573,524288),(131071,65536),(18541,16384),(15583,8192),(1783,1024),(1531,1024),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c147147 : replay 17 [] k147147 = true := by decide +kernel
-theorem d147147 : Refutes 17 k147147 := close (empty 17) (by decide) c147147
+theorem d147147 : Refutes 17 k147147 := close (empty 17) c147147
 
 def k148949 : Key := (115741668039951199439010546902228439293895046593376128589664117605,1441793,231377103752534311529164438529603202096457724841263428372707409920,1048576,3,[],[(1048447,524288),(524287,262144),(131071,65536),(18541,16384),(15583,8192),(1783,1024),(1531,1024),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c148949 : replay 17 [] k148949 = true := by decide +kernel
-theorem d148949 : Refutes 17 k148949 := close (empty 17) (by decide) c148949
+theorem d148949 : Refutes 17 k148949 := close (empty 17) c148949
 
 def k145739 : Key := (210559173102672518832655134738702788760952731637641445,180225,420923882258836186846794259753400135559227329562542080,131072,3,[],[(131071,65536),(18541,16384),(15583,8192),(8191,4096),(1783,1024),(1531,1024),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c145739 : replay 17 [k147147,k148949] k145739 = true := by decide +kernel
-theorem d145739 : Refutes 17 k145739 := close (add d147147 (add d148949 (empty 17))) (by decide) c145739
+theorem d145739 : Refutes 17 k145739 := close (add d147147 (add d148949 (empty 17))) c145739
 
 def k150840 : Key := (1606451260024509760608030264045462297235488640795,180225,3211394365378083700918535306956482967828577648640,131072,3,[],[(18541,16384),(15583,8192),(8191,4096),(1783,1024),(1531,1024),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c150840 : replay 17 [] k150840 = true := by decide +kernel
-theorem d150840 : Refutes 17 k150840 := close (empty 17) (by decide) c150840
+theorem d150840 : Refutes 17 k150840 := close (empty 17) c150840
 
 def k153043 : Key := (109265677719177407238428846384851877769368282264300845,180225,218430042714166272251458873952650235188734914860154880,131072,3,[],[(50221,32768),(15583,8192),(8191,4096),(1783,1024),(1531,1024),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c153043 : replay 17 [] k153043 = true := by decide +kernel
-theorem d153043 : Refutes 17 k153043 := close (empty 17) (by decide) c153043
+theorem d153043 : Refutes 17 k153043 := close (empty 17) c153043
 
 def k154325 : Key := (8059945529171104237589345878336275682789484973673517140280498737507193311167294530117365830773129335,23068673,16112522905606130924400367397865533081885563850244036303249713489800415218258807850359662716796272640,16777216,4,[],[(4194271,2097152),(1994623,1048576),(1048573,524288),(524221,262144),(195967,131072),(228223,131072),(25111,16384),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c154325 : replay 17 [] k154325 = true := by decide +kernel
-theorem d154325 : Refutes 17 k154325 := close (empty 17) (by decide) c154325
+theorem d154325 : Refutes 17 k154325 := close (empty 17) c154325
 
 def k153036 : Key := (2175696973759531017670473435113834407307068402945,45057,4349290006653782650062898210996181657216656343040,32768,3,[],[(25111,16384),(15583,8192),(8191,4096),(1783,1024),(1531,1024),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c153036 : replay 17 [k153043,k154325] k153036 = true := by decide +kernel
-theorem d153036 : Refutes 17 k153036 := close (add d153043 (add d154325 (empty 17))) (by decide) c153036
+theorem d153036 : Refutes 17 k153036 := close (add d153043 (add d154325 (empty 17))) c153036
 
 def k156351 : Key := (86643183216898212642685414165657855414243495,45057,173195683603607145988487504420045462616145920,32768,3,[],[(15583,8192),(8191,4096),(1783,1024),(1531,1024),(127,64),(73,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c156351 : replay 17 [] k156351 = true := by decide +kernel
-theorem d156351 : Refutes 17 k156351 := close (empty 17) (by decide) c156351
+theorem d156351 : Refutes 17 k156351 := close (empty 17) c156351
 
 def k137337 : Key := (5560109299679022822478689223234156158265,11265,11113686062859801462300276207651787898880,8192,2,[],[(8191,4096),(1783,1024),(1531,1024),(487,256),(127,64),(73,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c137337 : replay 17 [k137359,k139503,k142651,k145739,k150840,k153036,k156351] k137337 = true := by decide +kernel
-theorem d137337 : Refutes 17 k137337 := close (add d137359 (add d139503 (add d142651 (add d145739 (add d150840 (add d153036 (add d156351 (empty 17)))))))) (by decide) c137337
+theorem d137337 : Refutes 17 k137337 := close (add d137359 (add d139503 (add d142651 (add d145739 (add d150840 (add d153036 (add d156351 (empty 17)))))))) c137337
 
 def k130385 : Key := (678807141945919035829409012725449415,5633,1356651130720190608190951685504368640,4096,2,[],[(1783,1024),(1531,1024),(487,256),(127,64),(73,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c130385 : replay 17 [k131304,k132342,k133753,k137337] k130385 = true := by decide +kernel
-theorem d130385 : Refutes 17 k130385 := close (add d131304 (add d132342 (add d133753 (add d137337 (empty 17))))) (by decide) c130385
+theorem d130385 : Refutes 17 k130385 := close (add d131304 (add d132342 (add d133753 (add d137337 (empty 17))))) c130385
 
 def k159797 : Key := (3303260448175973850430729461556415133643477602259393867485050515,720897,6603480016278112889705327367563236516159869192188238427041300480,524288,3,[],[(524287,262144),(131071,65536),(149503,131072),(8191,4096),(6121,4096),(5503,4096),(487,256),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c159797 : replay 17 [] k159797 = true := by decide +kernel
-theorem d159797 : Refutes 17 k159797 := close (empty 17) (by decide) c159797
+theorem d159797 : Refutes 17 k159797 := close (empty 17) c159797
 
 def k159133 : Key := (6300481316866475519001480985712815945547910976734868244845,180225,12595138580852723864946989760519478828735102066399075368960,131072,3,[],[(131071,65536),(149503,131072),(8191,4096),(6121,4096),(5503,4096),(487,256),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c159133 : replay 17 [k159797] k159133 = true := by decide +kernel
-theorem d159133 : Refutes 17 k159133 := close (add d159797 (empty 17)) (by decide) c159133
+theorem d159133 : Refutes 17 k159133 := close (add d159797 (empty 17)) c159133
 
 def k163137 : Key := (48069224442221967628243326027212853686535625552066195,180225,96093281409093657416892927250057058935051743060295680,131072,3,[],[(149503,131072),(8191,4096),(6121,4096),(5503,4096),(487,256),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c163137 : replay 17 [] k163137 = true := by decide +kernel
-theorem d163137 : Refutes 17 k163137 := close (empty 17) (by decide) c163137
+theorem d163137 : Refutes 17 k163137 := close (empty 17) c163137
 
 def k164276 : Key := (1257723868635089266678427305818210689018706977826432183495866092733065,720897,2514294266614179347002887079359360107566154676443401055461524079902720,524288,3,[],[(524221,262144),(217201,131072),(131071,65536),(6121,4096),(5503,4096),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c164276 : replay 17 [] k164276 = true := by decide +kernel
-theorem d164276 : Refutes 17 k164276 := close (empty 17) (by decide) c164276
+theorem d164276 : Refutes 17 k164276 := close (empty 17) c164276
 
 def k165529 : Key := (985534364905084377994585085118259891530307628746348968271463874118053364285,2883585,1970167400903512802958246758142644247225340117304764278475688829060057661440,2097152,3,[],[(783487,524288),(524287,262144),(217201,131072),(262111,131072),(131071,65536),(5503,4096),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c165529 : replay 17 [] k165529 = true := by decide +kernel
-theorem d165529 : Refutes 17 k165529 := close (empty 17) (by decide) c165529
+theorem d165529 : Refutes 17 k165529 := close (empty 17) c165529
 
 def k166423 : Key := (4915137315630696211119118952998380076839908545813413019802824506127615903913733955,2883585,9825777453673491439429380054204603501976797265910474352126790555392096688479928320,2097152,3,[],[(2795521,2097152),(524287,262144),(217201,131072),(262111,131072),(131071,65536),(6121,4096),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c166423 : replay 17 [] k166423 = true := by decide +kernel
-theorem d166423 : Refutes 17 k166423 := close (empty 17) (by decide) c166423
+theorem d166423 : Refutes 17 k166423 := close (empty 17) c166423
 
 def k169154 : Key := (1647094202231889833007017701353847970946029776117386069191978687392885,720897,3292674255511708630619209482471874879747811615676893785690125914603520,524288,3,[],[(524287,262144),(284407,262144),(262111,131072),(131071,65536),(6121,4096),(5503,4096),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c169154 : replay 17 [] k169154 = true := by decide +kernel
-theorem d169154 : Refutes 17 k169154 := close (empty 17) (by decide) c169154
+theorem d169154 : Refutes 17 k169154 := close (empty 17) c169154
 
 def k168065 : Key := (3141588866845620496039416772404900314037978771393122601155433355,360449,6280277739547173749197405781692266234870551329950130053882839040,262144,3,[],[(284407,262144),(262111,131072),(131071,65536),(6121,4096),(5503,4096),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c168065 : replay 17 [k169154] k168065 = true := by decide +kernel
-theorem d168065 : Refutes 17 k168065 := close (add d169154 (empty 17)) (by decide) c168065
+theorem d168065 : Refutes 17 k168065 := close (add d169154 (empty 17)) c168065
 
 def k171378 : Key := (9153467438812032863572240500711084969458484525780687462115,360449,18298435426733554479573898156332618796546725432269450772480,262144,3,[],[(217201,131072),(131071,65536),(8191,4096),(6121,4096),(5503,4096),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c171378 : replay 17 [] k171378 = true := by decide +kernel
-theorem d171378 : Refutes 17 k171378 := close (empty 17) (by decide) c171378
+theorem d171378 : Refutes 17 k171378 := close (empty 17) c171378
 
 def k164269 : Key := (42142842062476843401145669222108024223914643697684115,180225,84246164523041014721659552657584270847168651450122240,131072,3,[],[(131071,65536),(8191,4096),(6121,4096),(5503,4096),(487,256),(223,128),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c164269 : replay 17 [k164276,k165529,k166423,k168065,k171378] k164269 = true := by decide +kernel
-theorem d164269 : Refutes 17 k164269 := close (add d164276 (add d165529 (add d166423 (add d168065 (add d171378 (empty 17)))))) (by decide) c164269
+theorem d164269 : Refutes 17 k164269 := close (add d164276 (add d165529 (add d166423 (add d168065 (add d171378 (empty 17)))))) c164269
 
 def k158429 : Key := (321526821817769326556947526318621390116155699565,45057,642747226890876882336880131970094839837407313920,32768,3,[],[(8191,4096),(6121,4096),(5503,4096),(487,256),(223,128),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c158429 : replay 17 [k159133,k163137,k164269] k158429 = true := by decide +kernel
-theorem d158429 : Refutes 17 k158429 := close (add d159133 (add d163137 (add d164269 (empty 17)))) (by decide) c158429
+theorem d158429 : Refutes 17 k158429 := close (add d159133 (add d163137 (add d164269 (empty 17)))) c158429
 
 def k173836 : Key := (8909028199423762535157884113085317799476539107385415,360449,17809807274137236877726985020064140733042804800880640,262144,3,[],[(18541,16384),(12241,8192),(5503,4096),(487,256),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c173836 : replay 17 [] k173836 = true := by decide +kernel
-theorem d173836 : Refutes 17 k173836 := close (empty 17) (by decide) c173836
+theorem d173836 : Refutes 17 k173836 := close (empty 17) c173836
 
 def k173742 : Key := (39253671324352255714436274730633791980973715,11265,78460354845077744425888687984630717753589760,8192,2,[],[(6121,4096),(5503,4096),(487,256),(223,128),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c173742 : replay 17 [k173836] k173742 = true := by decide +kernel
-theorem d173742 : Refutes 17 k173742 := close (add d173836 (empty 17)) (by decide) c173742
+theorem d173742 : Refutes 17 k173742 := close (add d173836 (empty 17)) c173742
 
 def k176920 : Key := (2153030137266771068908628708877514954850135517005192934361209595154022526901493115,11534337,4304091931720199483918031522345506954875788997243433027807858140656692171919851520,8388608,4,[],[(2795521,2097152),(1048447,524288),(524287,262144),(131071,65536),(15583,8192),(9343,8192),(3061,2048),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c176920 : replay 17 [] k176920 = true := by decide +kernel
-theorem d176920 : Refutes 17 k176920 := close (empty 17) (by decide) c176920
+theorem d176920 : Refutes 17 k176920 := close (empty 17) c176920
 
 def k177919 : Key := (2304578594217080664730209577395293344298419143720312931647110836497637218680627185,5767169,4607049859805120429219606733554105875381468634146020777769182557655656525023150080,4194304,3,[],[(1994623,1048576),(2096893,1048576),(524287,262144),(131071,65536),(9343,8192),(5503,4096),(3061,2048),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c177919 : replay 17 [] k177919 = true := by decide +kernel
-theorem d177919 : Refutes 17 k177919 := close (empty 17) (by decide) c177919
+theorem d177919 : Refutes 17 k177919 := close (empty 17) c177919
 
 def k179256 : Key := (4096042462313744719360860130447600605264779102172497938679169253491022316507975035,2883585,8188336536686102863862127360848496505656137216950850552109614626523407900748021760,2097152,3,[],[(1994623,1048576),(2795521,2097152),(524287,262144),(131071,65536),(8191,4096),(9343,8192),(3061,2048),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c179256 : replay 17 [] k179256 = true := by decide +kernel
-theorem d179256 : Refutes 17 k179256 := close (empty 17) (by decide) c179256
+theorem d179256 : Refutes 17 k179256 := close (empty 17) c179256
 
 def k175975 : Key := (525542629688629930804912557520345865379753652188150853987005445,720897,1050602668385312308816234703692680883165585199802571745824604160,524288,3,[],[(524287,262144),(131071,65536),(15583,8192),(8191,4096),(9343,8192),(5503,4096),(3061,2048),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c175975 : replay 17 [k176920,k177919,k179256] k175975 = true := by decide +kernel
-theorem d175975 : Refutes 17 k175975 := close (add d176920 (add d177919 (add d179256 (empty 17)))) (by decide) c175975
+theorem d175975 : Refutes 17 k175975 := close (add d176920 (add d177919 (add d179256 (empty 17)))) c175975
 
 def k175540 : Key := (490773582134196833527456418623571254346551658395,11265,981024189491727146121497542164091176648274083840,8192,2,[],[(8191,4096),(9343,8192),(5503,4096),(3061,2048),(487,256),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c175540 : replay 17 [k175975] k175540 = true := by decide +kernel
-theorem d175540 : Refutes 17 k175540 := close (add d175975 (empty 17)) (by decide) c175540
+theorem d175540 : Refutes 17 k175540 := close (add d175975 (empty 17)) c175540
 
 def k181650 : Key := (44774721952200455954845810736723298612497185,11265,89493842245166802235779284732469412437688320,8192,2,[],[(6277,4096),(6121,4096),(487,256),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c181650 : replay 17 [] k181650 = true := by decide +kernel
-theorem d181650 : Refutes 17 k181650 := close (empty 17) (by decide) c181650
+theorem d181650 : Refutes 17 k181650 := close (empty 17) c181650
 
 def k185017 : Key := (12657208688369914269624536002316532025551957394858079867771951639001243060914338915,23068673,25302845880157342137384494572808217437521784699762938919037779115092348461582909440,16777216,4,[],[(16777183,8388608),(4194271,2097152),(391711,262144),(8191,4096),(9343,8192),(487,256),(223,128),(127,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c185017 : replay 17 [] k185017 = true := by decide +kernel
-theorem d185017 : Refutes 17 k185017 := close (empty 17) (by decide) c185017
+theorem d185017 : Refutes 17 k185017 := close (empty 17) c185017
 
 def k184347 : Key := (754429911646664059730679220839191658429901932574621130840138755058059691005,5767169,1508170017099254686447051815895219211848769418024081926921572721327509340160,4194304,3,[],[(4194271,2097152),(524287,262144),(391711,262144),(8191,4096),(9343,8192),(487,256),(223,128),(127,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c184347 : replay 17 [k185017] k184347 = true := by decide +kernel
-theorem d184347 : Refutes 17 k184347 := close (add d185017 (empty 17)) (by decide) c184347
+theorem d184347 : Refutes 17 k184347 := close (add d185017 (empty 17)) c184347
 
 def k186380 : Key := (343078357392115290271127809633791816509613665637204846201321565,720897,685841552518069446451617266171362233892969781163165850596802560,524288,3,[],[(391711,262144),(131071,65536),(8191,4096),(9343,8192),(487,256),(223,128),(127,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c186380 : replay 17 [] k186380 = true := by decide +kernel
-theorem d186380 : Refutes 17 k186380 := close (empty 17) (by decide) c186380
+theorem d186380 : Refutes 17 k186380 := close (empty 17) c186380
 
 def k187550 : Key := (705668806011412263746682739101234383939706600640068079904195562515048144856722185,11534337,1410692488808759823757163351934773759394344145027889995982116545839183593461514240,8388608,4,[],[(2096893,1048576),(524287,262144),(699007,524288),(131071,65536),(12241,8192),(9343,8192),(487,256),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c187550 : replay 17 [] k187550 = true := by decide +kernel
-theorem d187550 : Refutes 17 k187550 := close (empty 17) (by decide) c187550
+theorem d187550 : Refutes 17 k187550 := close (empty 17) c187550
 
 def k189418 : Key := (504826094925300109375867809403868142611136785806442972098728534900110203255,1441793,1009189714683361694861765604597176423871307454393267280300568900895904890880,1048576,3,[],[(1048447,524288),(1048573,524288),(131071,65536),(12241,8192),(9343,8192),(487,256),(223,128),(127,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c189418 : replay 17 [] k189418 = true := by decide +kernel
-theorem d189418 : Refutes 17 k189418 := close (empty 17) (by decide) c189418
+theorem d189418 : Refutes 17 k189418 := close (empty 17) c189418
 
 def k190737 : Key := (386836446097881465556696250287371352288892212545163292162216728455371107195,1441793,773318733221166799003254839203167408526005600930484136729450196869327093760,1048576,3,[],[(803497,524288),(1048447,524288),(524287,262144),(131071,65536),(12241,8192),(487,256),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c190737 : replay 17 [] k190737 = true := by decide +kernel
-theorem d190737 : Refutes 17 k190737 := close (empty 17) (by decide) c190737
+theorem d190737 : Refutes 17 k190737 := close (empty 17) c190737
 
 def k184298 : Key := (875845604009372446194076269580869101224151646589462246915,360449,1750882159642976080517362925239365232346646978298254458880,262144,3,[],[(131071,65536),(12241,8192),(8191,4096),(9343,8192),(487,256),(223,128),(127,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c184298 : replay 17 [k184347,k186380,k187550,k189418,k190737] k184298 = true := by decide +kernel
-theorem d184298 : Refutes 17 k184298 := close (add d184347 (add d186380 (add d187550 (add d189418 (add d190737 (empty 17)))))) (by decide) c184298
+theorem d184298 : Refutes 17 k184298 := close (add d184347 (add d186380 (add d187550 (add d189418 (add d190737 (empty 17)))))) c184298
 
 def k183153 : Key := (875845604009372446194076269580869101224151646589462246915,180225,1750882159642976080517362925239365232346646978298254458880,131072,3,[],[(131071,65536),(12241,8192),(8191,4096),(9343,8192),(487,256),(223,128),(127,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c183153 : replay 17 [k184298] k183153 = true := by decide +kernel
-theorem d183153 : Refutes 17 k183153 := close (add d184298 (empty 17)) (by decide) c183153
+theorem d183153 : Refutes 17 k183153 := close (add d184298 (empty 17)) c183153
 
 def k193388 : Key := (1751484059116819290646867156702178063728541113131131516515,360449,3501336857821195575077568291170810697790865575986572820480,262144,3,[],[(262111,131072),(12241,8192),(9343,8192),(487,256),(223,128),(127,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c193388 : replay 17 [] k193388 = true := by decide +kernel
-theorem d193388 : Refutes 17 k193388 := close (empty 17) (by decide) c193388
+theorem d193388 : Refutes 17 k193388 := close (empty 17) c193388
 
 def k194341 : Key := (1451385440230407219642785664481344841002105437441369864365,360449,2901421408376874470829256149962162835664035163729381294080,262144,3,[],[(217201,131072),(12241,8192),(8191,4096),(9343,8192),(127,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c194341 : replay 17 [] k194341 = true := by decide +kernel
-theorem d194341 : Refutes 17 k194341 := close (empty 17) (by decide) c194341
+theorem d194341 : Refutes 17 k194341 := close (empty 17) c194341
 
 def k192419 : Key := (6682222642761346493076853534198023218134840251386365,180225,13358170773643311161173728372492715700886894060503040,131072,3,[],[(12241,8192),(8191,4096),(9343,8192),(487,256),(223,128),(127,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c192419 : replay 17 [k193388,k194341] k192419 = true := by decide +kernel
-theorem d192419 : Refutes 17 k192419 := close (add d193388 (add d194341 (empty 17))) (by decide) c192419
+theorem d192419 : Refutes 17 k192419 := close (add d193388 (add d194341 (empty 17))) c192419
 
 def k182567 : Key := (545888623704055754683183852152440423015671942765,11265,1091175524721721218850982549623649379258854277120,8192,2,[],[(8191,4096),(9343,8192),(6121,4096),(487,256),(223,128),(127,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c182567 : replay 17 [k183153,k192419] k182567 = true := by decide +kernel
-theorem d182567 : Refutes 17 k182567 := close (add d183153 (add d192419 (empty 17))) (by decide) c182567
+theorem d182567 : Refutes 17 k182567 := close (add d183153 (add d192419 (empty 17))) c182567
 
 def k196627 : Key := (217224175276508180563012695890602723940139470776703114155,360449,434247832952433435580909348612004842401796804834272215040,262144,3,[],[(18541,16384),(12241,8192),(16381,8192),(487,256),(223,128),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c196627 : replay 17 [] k196627 = true := by decide +kernel
-theorem d196627 : Refutes 17 k196627 := close (empty 17) (by decide) c196627
+theorem d196627 : Refutes 17 k196627 := close (empty 17) c196627
 
 def k197588 : Key := (3776136982657403743959335817351975678753981500117731770064323502135,180225,7548822210532712310720733505312937702692017672900691679257863127040,131072,3,[],[(131071,65536),(100447,65536),(24481,16384),(16381,8192),(487,256),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c197588 : replay 17 [] k197588 = true := by decide +kernel
-theorem d197588 : Refutes 17 k197588 := close (empty 17) (by decide) c197588
+theorem d197588 : Refutes 17 k197588 := close (empty 17) c197588
 
 def k199278 : Key := (144939585532621378804250476324657452702072357588695910734141132380549195429211918550855015205,11534337,289746659714677237547979477336449942378720323844125621426525124742126261438678185699589488640,8388608,4,[],[(11184127,8388608),(4194271,2097152),(1048573,524288),(149503,131072),(24481,16384),(16381,8192),(487,256),(223,128)])
-set_option maxHeartbeats 0 in
 theorem c199278 : replay 17 [] k199278 = true := by decide +kernel
-theorem d199278 : Refutes 17 k199278 := close (empty 17) (by decide) c199278
+theorem d199278 : Refutes 17 k199278 := close (empty 17) c199278
 
 def k199027 : Key := (2946658228791828167040695771171456582202633439819545925086870036422430505,720897,5890614919614176255945156358003362950353849394142895388479622761897000960,524288,3,[],[(524287,262144),(131071,65536),(149503,131072),(24481,16384),(16381,8192),(487,256),(223,128),(127,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c199027 : replay 17 [k199278] k199027 = true := by decide +kernel
-theorem d199027 : Refutes 17 k199027 := close (add d199278 (empty 17)) (by decide) c199027
+theorem d199027 : Refutes 17 k199027 := close (add d199278 (empty 17)) c199027
 
 def k197585 : Key := (286816516635790775490163087648877907598217700452212336855,90113,573360772642728689995244454358704700230869883289432227840,65536,3,[],[(24481,16384),(16381,8192),(487,256),(223,128),(127,64),(73,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c197585 : replay 17 [k197588,k199027] k197585 = true := by decide +kernel
-theorem d197585 : Refutes 17 k197585 := close (add d197588 (add d199027 (empty 17))) (by decide) c197585
+theorem d197585 : Refutes 17 k197585 := close (add d197588 (add d199027 (empty 17))) c197585
 
 def k201756 : Key := (294197522537532868891527523138391942228619936932948163505,90113,588115175337153944251310298907597109394559452216494653440,65536,3,[],[(25111,16384),(12241,8192),(16381,8192),(487,256),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c201756 : replay 17 [] k201756 = true := by decide +kernel
-theorem d201756 : Refutes 17 k201756 := close (empty 17) (by decide) c201756
+theorem d201756 : Refutes 17 k201756 := close (empty 17) c201756
 
 def k204904 : Key := (10691778974425735172150578957700389447939016317248789888175492577245,360449,21373700096101342414656960564461631751226817480829283998828949667840,262144,3,[],[(262111,131072),(149503,131072),(24481,16384),(15583,8192),(223,128),(127,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c204904 : replay 17 [] k204904 = true := by decide +kernel
-theorem d204904 : Refutes 17 k204904 := close (empty 17) (by decide) c204904
+theorem d204904 : Refutes 17 k204904 := close (empty 17) c204904
 
 def k208184 : Key := (1289165260292235436041620622959181910389339362106558535035463431486551601694325403721346836165,46137345,2577152049330440162527446613425749058513714357857499560640593226030191364979412490830248673280,33554432,4,[],[(22368253,16777216),(1048573,524288),(262111,131072),(131071,65536),(24481,16384),(15583,8192),(223,128),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c208184 : replay 17 [] k208184 = true := by decide +kernel
-theorem d208184 : Refutes 17 k208184 := close (empty 17) (by decide) c208184
+theorem d208184 : Refutes 17 k208184 := close (empty 17) c208184
 
 def k207269 : Key := (5153169617865331310227141406476580354635825165034133510102851981957630186168215,5767169,10301627160706862768515409309898383264459631002524021553019797135320407280189440,4194304,3,[],[(1048573,524288),(262111,131072),(131071,65536),(24481,16384),(15583,8192),(223,128),(127,64),(73,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c207269 : replay 17 [k208184] k207269 = true := by decide +kernel
-theorem d207269 : Refutes 17 k207269 := close (add d208184 (empty 17)) (by decide) c207269
+theorem d207269 : Refutes 17 k207269 := close (add d208184 (empty 17)) c207269
 
 def k210238 : Key := (41114316718405567501729991923511226221381694021192377265402809194165412437097407616515,5767169,82191020790809519651689141190493244774236486418744645164802986118712617577341444423680,4194304,3,[],[(4194271,2097152),(1994623,1048576),(524287,262144),(262111,131072),(24481,16384),(223,128),(127,64),(73,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c210238 : replay 17 [] k210238 = true := by decide +kernel
-theorem d210238 : Refutes 17 k210238 := close (empty 17) (by decide) c210238
+theorem d210238 : Refutes 17 k210238 := close (empty 17) c210238
 
 def k206513 : Key := (9373605626355026552971836916749147143072813306208679019371183103965,360449,18738586385623094719699253097610197699705702996891427067466476421120,262144,3,[],[(262111,131072),(131071,65536),(24481,16384),(15583,8192),(223,128),(127,64),(73,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c206513 : replay 17 [k207269,k210238] k206513 = true := by decide +kernel
-theorem d206513 : Refutes 17 k206513 := close (add d207269 (add d210238 (empty 17))) (by decide) c206513
+theorem d206513 : Refutes 17 k206513 := close (add d207269 (add d210238 (empty 17))) c206513
 
 def k212176 : Key := (6031965966132177665540833688097055618806907033817654972825381015506063439743645,1441793,12058409577229950110505949283212054115142694187963809766410453478262082916843520,1048576,3,[],[(1048447,524288),(524287,262144),(306847,262144),(131071,65536),(24481,16384),(15583,8192),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c212176 : replay 17 [] k212176 = true := by decide +kernel
-theorem d212176 : Refutes 17 k212176 := close (empty 17) (by decide) c212176
+theorem d212176 : Refutes 17 k212176 := close (empty 17) c212176
 
 def k206509 : Key := (35761969647801986765041669051467306381925265655423385586149315,180225,71490761146468283480722947051680952034648177103266645813493760,131072,3,[],[(131071,65536),(24481,16384),(15583,8192),(8191,4096),(223,128),(127,64),(73,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c206509 : replay 17 [k206513,k212176] k206509 = true := by decide +kernel
-theorem d206509 : Refutes 17 k206509 := close (add d206513 (add d212176 (empty 17))) (by decide) c206509
+theorem d206509 : Refutes 17 k206509 := close (add d206513 (add d212176 (empty 17))) c206509
 
 def k203787 : Key := (272844257294153449390343165547430830480619402121166280765,90113,545431222125765102239402367032477966572938362909444014080,65536,3,[],[(24481,16384),(15583,8192),(8191,4096),(223,128),(127,64),(73,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c203787 : replay 17 [k204904,k206509] k203787 = true := by decide +kernel
-theorem d203787 : Refutes 17 k203787 := close (add d204904 (add d206509 (empty 17))) (by decide) c203787
+theorem d203787 : Refutes 17 k203787 := close (add d204904 (add d206509 (empty 17))) c203787
 
 def k216095 : Key := (1272642418927109062548946435616565572854379218667502341243213450799002761009687069064889927657110363286142132116905673115,184549377,2544121513078681390275844425399083048998949837938528414400099112268954629520879801208497436201192968401202285379416227840,134217728,4,[],[(116916223,67108864),(67108351,33554432),(6267367,4194304),(1994623,1048576),(2096893,1048576),(524287,262144),(25111,16384),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c216095 : replay 17 [] k216095 = true := by decide +kernel
-theorem d216095 : Refutes 17 k216095 := close (empty 17) (by decide) c216095
+theorem d216095 : Refutes 17 k216095 := close (empty 17) c216095
 
 def k215806 : Key := (162201568835701755385244097301540291822220467211586217927002103209466220683149459822029068319974563449755,23068673,324254861313835465050129623198505809475394213597206008889849108869354542116242353480768670845961848750080,16777216,4,[],[(6267367,4194304),(1994623,1048576),(2096893,1048576),(524287,262144),(131071,65536),(25111,16384),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c215806 : replay 17 [k216095] k215806 = true := by decide +kernel
-theorem d215806 : Refutes 17 k215806 := close (add d216095 (empty 17)) (by decide) c215806
+theorem d215806 : Refutes 17 k215806 := close (add d216095 (empty 17)) c215806
 
 def k215482 : Key := (36682276860665646405659954722086333505842299982571652933041765,360449,73330446610167124204228194034875094661142268745087493246812160,262144,3,[],[(131071,65536),(25111,16384),(15583,8192),(12241,8192),(8191,4096),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c215482 : replay 17 [k215806] k215482 = true := by decide +kernel
-theorem d215482 : Refutes 17 k215482 := close (add d215806 (empty 17)) (by decide) c215482
+theorem d215482 : Refutes 17 k215482 := close (add d215806 (empty 17)) c215482
 
 def k214538 : Key := (279865697680384268111633807036539993635833250547959906715,90113,559466908341729158052278091696739918984544897041988321280,65536,3,[],[(25111,16384),(15583,8192),(12241,8192),(8191,4096),(223,128),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c214538 : replay 17 [k215482] k214538 = true := by decide +kernel
-theorem d214538 : Refutes 17 k214538 := close (add d215482 (empty 17)) (by decide) c214538
+theorem d214538 : Refutes 17 k214538 := close (add d215482 (empty 17)) c214538
 
 def k218609 : Key := (11145143470207648763953399189062163738434680042529565,45057,22278867009466755258532896292479289542232593861181440,32768,3,[],[(15583,8192),(12241,8192),(8191,4096),(223,128),(127,64),(73,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c218609 : replay 17 [] k218609 = true := by decide +kernel
-theorem d218609 : Refutes 17 k218609 := close (empty 17) (by decide) c218609
+theorem d218609 : Refutes 17 k218609 := close (empty 17) c218609
 
 def k196554 : Key := (58427552574553757324540709852557039817582355,11265,116778202560115712633880837930613161307668480,8192,2,[],[(8191,4096),(6121,4096),(487,256),(223,128),(127,64),(73,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c196554 : replay 17 [k196627,k197585,k201756,k203787,k214538,k218609] k196554 = true := by decide +kernel
-theorem d196554 : Refutes 17 k196554 := close (add d196627 (add d197585 (add d201756 (add d203787 (add d214538 (add d218609 (empty 17))))))) (by decide) c196554
+theorem d196554 : Refutes 17 k196554 := close (add d196627 (add d197585 (add d201756 (add d203787 (add d214538 (add d218609 (empty 17))))))) c196554
 
 def k158373 : Key := (380710679722893458120812682403505,2817,760454669686205497864883231784960,2048,2,[],[(1531,1024),(487,256),(223,128),(127,64),(73,64),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c158373 : replay 17 [k158429,k173742,k175540,k181650,k182567,k196554] k158373 = true := by decide +kernel
-theorem d158373 : Refutes 17 k158373 := close (add d158429 (add d173742 (add d175540 (add d181650 (add d182567 (add d196554 (empty 17))))))) (by decide) c158373
+theorem d158373 : Refutes 17 k158373 := close (add d158429 (add d173742 (add d175540 (add d181650 (add d182567 (add d196554 (empty 17))))))) c158373
 
 def k128744 : Key := (1333190265601743052797755,353,2648887533583854301347840,256,2,[547],[(223,128),(127,64),(73,64),(61,32),(43,32)])
-set_option maxHeartbeats 0 in
 theorem c128744 : replay 17 [k128775,k130385,k158373] k128744 = true := by decide +kernel
-theorem d128744 : Refutes 17 k128744 := close (add d128775 (add d130385 (add d158373 (empty 17)))) (by decide) c128744
+theorem d128744 : Refutes 17 k128744 := close (add d128775 (add d130385 (add d158373 (empty 17)))) c128744
 
 def k2772 : Key := (10571359809299135,45,20136413563453440,32,1,[137,547],[(31,16),(37,32),(43,32),(7,4)])
-set_option maxHeartbeats 0 in
 theorem c2772 : replay 17 [k4135,k5104,k19998,k31125,k81913,k87912,k128744] k2772 = true := by decide +kernel
-theorem d2772 : Refutes 17 k2772 := close (add d4135 (add d5104 (add d19998 (add d31125 (add d81913 (add d87912 (add d128744 (empty 17)))))))) (by decide) c2772
+theorem d2772 : Refutes 17 k2772 := close (add d4135 (add d5104 (add d19998 (add d31125 (add d81913 (add d87912 (add d128744 (empty 17)))))))) c2772
 
 def k1 : Key := (214337904935,23,376353423360,16,1,[23,137,547],[(7,4),(11,8),(19,16)])
-set_option maxHeartbeats 0 in
 theorem c1 : replay 17 [k24,k1260,k2772] k1 = true := by decide +kernel
-theorem d1 : Refutes 17 k1 := close (add d24 (add d1260 (add d2772 (empty 17)))) (by decide) c1
+theorem d1 : Refutes 17 k1 := close (add d24 (add d1260 (add d2772 (empty 17)))) c1
 
 theorem root {m : ℕ} {P : Finset ℕ} (C : Ctx 17 P m)
     (xp : ∀ u ∈ ([5, 7, 11, 17, 19, 23, 137, 547] : List ℕ),u ∈ P)
@@ -3356,14 +3033,12 @@ theorem root {m : ℕ} {P : Finset ℕ} (C : Ctx 17 P m)
   d1 C [5, 7, 11, 17, 19, 23, 137, 547] (inv_root C (N:=23) (fu:=1) xp (by decide) small (by decide) (by decide))
 end X1C4P17M1
 
-
 namespace X1C4P257M0
 open X1Compact X1FastMers
 
 def k1 : Key := (139332246319805,23,237353558999040,16,1,[23,43,137,257,547],[(7,4),(19,16)])
-set_option maxHeartbeats 0 in
 theorem c1 : replay 257 [] k1 = true := by decide +kernel
-theorem d1 : Refutes 257 k1 := close (empty 257) (by decide) c1
+theorem d1 : Refutes 257 k1 := close (empty 257) c1
 
 theorem root {m : ℕ} {P : Finset ℕ} (C : Ctx 257 P m)
     (xp : ∀ u ∈ ([5, 7, 11, 19, 23, 43, 137, 257, 547] : List ℕ),u ∈ P)
@@ -3371,109 +3046,88 @@ theorem root {m : ℕ} {P : Finset ℕ} (C : Ctx 257 P m)
   d1 C [5, 7, 11, 19, 23, 43, 137, 257, 547] (inv_root C (N:=23) (fu:=1) xp (by decide) small (by decide) (by decide))
 end X1C4P257M0
 
-
 namespace X1C4P257M1
 open X1Compact X1FastMers
 
 def k1056 : Key := (11166351749530503951812417593628730674696995,720897,22322449450391732288649562091300219560919040,524288,3,[],[(524287,262144),(15583,8192),(8191,4096),(223,128),(127,64),(73,64),(17,16)])
-set_option maxHeartbeats 0 in
 theorem c1056 : replay 257 [] k1056 = true := by decide +kernel
-theorem d1056 : Refutes 257 k1056 := close (empty 257) (by decide) c1056
+theorem d1056 : Refutes 257 k1056 := close (empty 257) c1056
 
 def k2590 : Key := (870594979903778272254728911901880630749896075495,360449,1740389274895153095116778345385942045671617986560,262144,3,[],[(262111,131072),(131071,65536),(18541,16384),(487,256),(223,128),(17,16)])
-set_option maxHeartbeats 0 in
 theorem c2590 : replay 257 [] k2590 = true := by decide +kernel
-theorem d2590 : Refutes 257 k2590 := close (empty 257) (by decide) c2590
+theorem d2590 : Refutes 257 k2590 := close (empty 257) c2590
 
 def k4864 : Key := (721427564009448456997223979130980290333134349545,720897,1442192769830366570647488440721971463359047925760,524288,3,[],[(217201,131072),(131071,65536),(18541,16384),(8191,4096),(17,16)])
-set_option maxHeartbeats 0 in
 theorem c4864 : replay 257 [] k4864 = true := by decide +kernel
-theorem d4864 : Refutes 257 k4864 := close (empty 257) (by decide) c4864
+theorem d4864 : Refutes 257 k4864 := close (empty 257) c4864
 
 def k5768 : Key := (3321474413144729798652971114916507245975545,360449,6639868738917535614991981845111792079994880,262144,3,[],[(131071,65536),(18541,16384),(8191,4096),(487,256),(223,128),(17,16)])
-set_option maxHeartbeats 0 in
 theorem c5768 : replay 257 [] k5768 = true := by decide +kernel
-theorem d5768 : Refutes 257 k5768 := close (empty 257) (by decide) c5768
+theorem d5768 : Refutes 257 k5768 := close (empty 257) c5768
 
 def k2584 : Key := (25341032060064619928534695813082277895,90113,50658178244915280265746931801695191040,65536,3,[],[(18541,16384),(8191,4096),(487,256),(223,128),(17,16)])
-set_option maxHeartbeats 0 in
 theorem c2584 : replay 257 [k2590,k4864,k5768] k2584 = true := by decide +kernel
-theorem d2584 : Refutes 257 k2584 := close (add d2590 (add d4864 (add d5768 (empty 257)))) (by decide) c2584
+theorem d2584 : Refutes 257 k2584 := close (add d2590 (add d4864 (add d5768 (empty 257)))) c2584
 
 def k152 : Key := (1366756488866006144681230560006595,11265,2732077351144174321310912080773120,8192,2,[],[(8191,4096),(487,256),(223,128),(127,64),(73,64),(17,16)])
-set_option maxHeartbeats 0 in
 theorem c152 : replay 257 [k1056,k2584] k152 = true := by decide +kernel
-theorem d152 : Refutes 257 k152 := close (add d1056 (add d2584 (empty 257))) (by decide) c152
+theorem d152 : Refutes 257 k152 := close (add d1056 (add d2584 (empty 257))) c152
 
 def k8079 : Key := (12995509217129373681558809236920091066642883975155,180225,25978823767259767510504852813620868097881543802880,131072,3,[],[(131071,65536),(8191,4096),(9343,8192),(1951,1024),(1783,1024),(1087,1024),(127,64)])
-set_option maxHeartbeats 0 in
 theorem c8079 : replay 257 [] k8079 = true := by decide +kernel
-theorem d8079 : Refutes 257 k8079 := close (empty 257) (by decide) c8079
+theorem d8079 : Refutes 257 k8079 := close (empty 257) c8079
 
 def k10928 : Key := (3070809844158973060347343557161079116768060049745,90113,6138758675175021566820488849258935770691676405760,65536,3,[],[(18541,16384),(15607,8192),(8191,4096),(1783,1024),(1087,1024)])
-set_option maxHeartbeats 0 in
 theorem c10928 : replay 257 [] k10928 = true := by decide +kernel
-theorem d10928 : Refutes 257 k10928 := close (empty 257) (by decide) c10928
+theorem d10928 : Refutes 257 k10928 := close (empty 257) c10928
 
 def k10294 : Key := (10612075714004166793038627673358823947635,11265,21211761127808132817079639445935918940160,8192,2,[],[(8191,4096),(1951,1024),(1783,1024),(1087,1024),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c10294 : replay 257 [k10928] k10294 = true := by decide +kernel
-theorem d10294 : Refutes 257 k10294 := close (add d10928 (empty 257)) (by decide) c10294
+theorem d10294 : Refutes 257 k10294 := close (add d10928 (empty 257)) c10294
 
 def k13045 : Key := (2136933422677548753313235403184351841761078615,90113,4271873594946699079456008619548946745870254080,65536,3,[],[(69247,65536),(16381,8192),(1021,512),(127,64),(61,32)])
-set_option maxHeartbeats 0 in
 theorem c13045 : replay 257 [] k13045 = true := by decide +kernel
-theorem d13045 : Refutes 257 k13045 := close (empty 257) (by decide) c13045
+theorem d13045 : Refutes 257 k13045 := close (empty 257) c13045
 
 def k13036 : Key := (1883864309136249587409830032867308445,11265,3765687155904296763009812101626593280,8192,2,[],[(8191,4096),(1021,512),(541,512),(127,64),(61,32)])
-set_option maxHeartbeats 0 in
 theorem c13036 : replay 257 [k13045] k13036 = true := by decide +kernel
-theorem d13036 : Refutes 257 k13036 := close (add d13045 (empty 257)) (by decide) c13036
+theorem d13036 : Refutes 257 k13036 := close (add d13045 (empty 257)) c13036
 
 def k16255 : Key := (419296985354907145881780038666946812704086380970878335,360449,838208589796919618879841366444207239329721609386721280,262144,3,[],[(262111,131072),(28663,16384),(4327,4096),(1951,1024),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c16255 : replay 257 [] k16255 = true := by decide +kernel
-theorem d16255 : Refutes 257 k16255 := close (empty 257) (by decide) c16255
+theorem d16255 : Refutes 257 k16255 := close (empty 257) c16255
 
 def k16241 : Key := (55810363214482230292272128590457244806549095,22529,111565112491805494545107193499842547506216960,16384,2,[],[(8191,4096),(3583,2048),(4327,4096),(1951,1024),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c16241 : replay 257 [k16255] k16241 = true := by decide +kernel
-theorem d16241 : Refutes 257 k16241 := close (add d16255 (empty 257)) (by decide) c16241
+theorem d16241 : Refutes 257 k16241 := close (add d16255 (empty 257)) c16241
 
 def k18904 : Key := (1574675345292292526228419451576318335,5633,3146670089180302774569842989030440960,4096,2,[],[(3583,2048),(1951,1024),(541,512),(127,64),(73,64)])
-set_option maxHeartbeats 0 in
 theorem c18904 : replay 257 [] k18904 = true := by decide +kernel
-theorem d18904 : Refutes 257 k18904 := close (empty 257) (by decide) c18904
+theorem d18904 : Refutes 257 k18904 := close (empty 257) c18904
 
 def k16134 : Key := (439485164748058198779910536303745,2817,877977145418611265225960655421440,2048,2,[],[(1951,1024),(541,512),(127,64),(73,64),(7,4)])
-set_option maxHeartbeats 0 in
 theorem c16134 : replay 257 [k16241,k18904] k16134 = true := by decide +kernel
-theorem d16134 : Refutes 257 k16134 := close (add d16241 (add d18904 (empty 257))) (by decide) c16134
+theorem d16134 : Refutes 257 k16134 := close (add d16241 (add d18904 (empty 257))) c16134
 
 def k12411 : Key := (225261488850875550374121238495,705,449783373677567246529692958720,512,2,[],[(541,512),(127,64),(73,64),(61,32),(7,4)])
-set_option maxHeartbeats 0 in
 theorem c12411 : replay 257 [k13036,k16134] k12411 = true := by decide +kernel
-theorem d12411 : Refutes 257 k12411 := close (add d13036 (add d16134 (empty 257))) (by decide) c12411
+theorem d12411 : Refutes 257 k12411 := close (add d13036 (add d16134 (empty 257))) c12411
 
 def k11 : Key := (1536456942868376522731045,177,3050950819931403614945280,128,2,[257,547],[(127,64),(73,64),(61,32),(7,4),(17,16)])
-set_option maxHeartbeats 0 in
 theorem c11 : replay 257 [k152,k8079,k10294,k12411] k11 = true := by decide +kernel
-theorem d11 : Refutes 257 k11 := close (add d152 (add d8079 (add d10294 (add d12411 (empty 257))))) (by decide) c11
+theorem d11 : Refutes 257 k11 := close (add d152 (add d8079 (add d10294 (add d12411 (empty 257))))) c11
 
 def k21184 : Key := (1201574530430945358583554387128785,90113,2402038972358796401092461424803840,65536,3,[],[(2143,2048),(1783,1024),(127,64),(61,32),(37,32)])
-set_option maxHeartbeats 0 in
 theorem c21184 : replay 257 [] k21184 = true := by decide +kernel
-theorem d21184 : Refutes 257 k21184 := close (empty 257) (by decide) c21184
+theorem d21184 : Refutes 257 k21184 := close (empty 257) c21184
 
 def k21160 : Key := (314468536758854981179788265,1409,628001120124258646795223040,1024,2,[],[(223,128),(127,64),(67,64),(61,32),(37,32)])
-set_option maxHeartbeats 0 in
 theorem c21160 : replay 257 [k21184] k21160 = true := by decide +kernel
-theorem d21160 : Refutes 257 k21160 := close (add d21184 (empty 257)) (by decide) c21160
+theorem d21160 : Refutes 257 k21160 := close (add d21184 (empty 257)) c21160
 
 def k1 : Key := (2368648187436685,23,4272364061982720,16,1,[23,43,137,257,547],[(7,4),(17,16),(19,16)])
-set_option maxHeartbeats 0 in
 theorem c1 : replay 257 [k11,k21160] k1 = true := by decide +kernel
-theorem d1 : Refutes 257 k1 := close (add d11 (add d21160 (empty 257))) (by decide) c1
+theorem d1 : Refutes 257 k1 := close (add d11 (add d21160 (empty 257))) c1
 
 theorem root {m : ℕ} {P : Finset ℕ} (C : Ctx 257 P m)
     (xp : ∀ u ∈ ([5, 7, 11, 17, 19, 23, 43, 137, 257, 547] : List ℕ),u ∈ P)
@@ -3481,10 +3135,8 @@ theorem root {m : ℕ} {P : Finset ℕ} (C : Ctx 257 P m)
   d1 C [5, 7, 11, 17, 19, 23, 43, 137, 257, 547] (inv_root C (N:=23) (fu:=1) xp (by decide) small (by decide) (by decide))
 end X1C4P257M1
 
-
 /-! Fermat divisors above the precision used by the small-prime windows. -/
 namespace X1Endpoint
-
 
 theorem high_seed_exists {a : ℕ} (ha : a ≠ 0) (ha20 : 2^20 ∣ a) :
     ∃ t q : ℕ, 20 ≤ t ∧ q.Prime ∧ q%3=2 ∧ q ∣ Nat.fermatNumber t ∧ q ∣ 2^a+1 := by
@@ -3507,11 +3159,8 @@ theorem high_seed_exists {a : ℕ} (ha : a ≠ 0) (ha20 : 2^20 ∣ a) :
   refine ⟨t,q,ht,hp,hm,hd,hd.trans ?_⟩
   simpa [Nat.fermatNumber, he, pow_mul] using hu.nat_add_dvd_pow_add_pow (2^2^t) 1
 
-
-
 open Finset
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts prime_dvd_prime_pow)
-set_option maxHeartbeats 3000000 in
 theorem residue_endpoint {a : ℕ} {P : Finset ℕ} (ha : 0 < a) (h20 : 2^20 ∣ a)
     (hP : ∀ p ∈ P,p.Prime ∧ p ≠ 2)
     (E : (2^a+1)*(1+3^7)*∏ p ∈ P,(p+1) = 2^(a+1)*3^7*∏ p ∈ P,p)
@@ -3554,41 +3203,6 @@ theorem support {a : ℕ} {P : Finset ℕ} (pp : ∀ p ∈ P,p.Prime ∧ p ≠ 2
     fun c cp h2 h3 => f6 c cp h2 (by simpa using h3),
     f8 547 (by norm_num) (by decide) (by decide) (by decide)⟩
 
-theorem erase_support {P : Finset ℕ} (D : Support P) (q : ℕ) (closed : ∀ p ∈ P,¬ q ∣ p+1) :
-    Support (P.erase q) := by
-  have sub := erase_subset q P
-  refine ⟨fun p hp => D.hP p (sub hp),fun h => D.hz (sub h),?_,?_,?_,fun p hp => D.hc p (sub hp)⟩
-  · intro c cp h2 h3 p hp dv
-    exact mem_erase.mpr ⟨fun e => closed p (sub hp) (e ▸ dv),D.s1 c cp h2 h3 p (sub hp) dv⟩
-  · intro c cp h2 h3 p hp r hr
-    exact D.s3 c cp h2 h3 p (sub hp) r (sub hr)
-  · intro c cp h2 h3 p hp
-    exact D.s6 c cp h2 h3 p (sub hp)
-
-def gain (P : Finset ℕ) : ℚ := ∏ p ∈ P,(1+1/(p:ℚ))
-
-theorem gain_pos (P : Finset ℕ) : 0 < gain P :=
-  prod_pos fun p _ => by positivity
-
-theorem gain_ratio {P : Finset ℕ} (D : Support P) :
-    gain P = (↑(∏ p ∈ P,(p+1)):ℚ)/↑(∏ p ∈ P,p) := by
-  have pos (p : ℕ) (hp : p ∈ P) : 0 < (p:ℚ) := by exact_mod_cast (D.hP p hp).1.pos
-  unfold gain
-  push_cast
-  rw [← prod_div_distrib]
-  exact prod_congr rfl fun p hp => by have := pos p hp; field_simp
-
-theorem mass_full {a : ℕ} {P : Finset ℕ} (D : Support P)
-    (E : (2^a+1)*(1+3^7)*(∏ p ∈ P,(p+1)) = 2^(a+1)*3^7*(∏ p ∈ P,p)) :
-    (1+1/(2:ℚ)^a)*(2188/2187)*gain P=2 := by
-  have den : (0:ℚ)<↑(∏ p ∈ P,p) := by exact_mod_cast (prod_pos (fun p hp => (D.hP p hp).1.pos) : 0 < ∏ p ∈ P,p)
-  have eq := congrArg (Nat.cast : ℕ → ℚ) E
-  simp only [Nat.cast_mul,Nat.cast_add,Nat.cast_pow,Nat.cast_ofNat,Nat.cast_one] at eq
-  rw [pow_succ (2:ℚ) a] at eq
-  rw [gain_ratio D]
-  field_simp
-  linarith only [eq]
-
 theorem expense {a : ℕ} {P : Finset ℕ} (D : Support P)
     (E : (2^a+1)*(1+3^7)*(∏ p ∈ P,(p+1)) = 2^(a+1)*3^7*(∏ p ∈ P,p)) :
     ¬3^8 ∣ (2^a+1)*∏ p ∈ P,(p+1) := by
@@ -3603,7 +3217,6 @@ theorem expense {a : ℕ} {P : Finset ℕ} (D : Support P)
     exact (by decide : ¬3∣2) k
   · obtain ⟨p,hp,dv⟩ := (Prime.dvd_finsetProd_iff Nat.prime_three.prime _).mp h
     exact D.hz (((Nat.prime_dvd_prime_iff_eq Nat.prime_three (D.hP p hp).1).mp dv) ▸ hp)
-
 
 end X1WindowFacts
 
@@ -3624,7 +3237,6 @@ theorem dvd257 {m : ℕ} (hm : m % 16 = 8) : 257 ∣ 2 ^ m + 1 := by
   rw [one_pow] at h
   rw [pow_mul]
   exact h
-
 
 theorem five_classes {a : ℕ}
     (hd : ∀ d, 10 ≤ d → d ≤ 257 → d ∉ ({11,13} : Finset ℕ) → a%(2*d) ≠ d)
@@ -3709,8 +3321,6 @@ theorem five_classes {a : ℕ}
     clear * - d19 e
     omega
   exact d20
-
-
 
 theorem solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R2_H2_R1.H4 := by
   refine ⟨261,?_⟩

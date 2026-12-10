@@ -80,137 +80,21 @@ def collision_auto {k : ℕ} (a : Fin k → ℕ) (hs : StrictMono a)
 end H4Cover
 
 namespace H4Cover
-open OMA.S_arxiv_2608_04760
-
-def collision_filtered {k : ℕ} (a : Fin k → ℕ) (hs : StrictMono a)
-    (P : List (Fin (k*k)))
-    (hn : (P.map fun p => (p.divNat, p.modNat)).Nodup)
-    (hv : ∀ p ∈ P, p.divNat < p.modNat)
-    (hb : (restrictedSumset (Finset.univ.image a)).card < P.length) :
-    ∃ r ∈ P.flatMap (fun p =>
-      (P.filter fun q => p.divNat < q.divNat ∧ q.modNat < p.modNat).map
-        (fun q => (p.divNat,q.divNat,q.modNat,p.modNat))),
-      a r.1+a r.2.2.2=a r.2.1+a r.2.2.1 := by
-  obtain ⟨p,hp,q,hq,hi,hj,he⟩ := collision_auto a hs
-    (P.map fun p => (p.divNat,p.modNat)) hn (by
-      intro p hp
-      obtain ⟨q,hq,rfl⟩ := List.mem_map.mp hp
-      exact hv q hq) (by simpa using hb)
-  obtain ⟨u,hu,rfl⟩ := List.mem_map.mp hp
-  obtain ⟨v,hv,rfl⟩ := List.mem_map.mp hq
-  refine ⟨(u.divNat,v.divNat,v.modNat,u.modNat), ?_, he⟩
-  apply List.mem_flatMap.mpr
-  refine ⟨u,hu,List.mem_map.mpr ⟨v,?_,rfl⟩⟩
-  exact List.mem_filter.mpr ⟨hv, by simpa using And.intro hi hj⟩
-
-end H4Cover
-
-namespace H4Cover
 
 -- Lemma 13 in gap coordinates, once the interval sums are supplied.
-def gap_collision (ai aj ah ax left right : ℤ)
-    (hl : left = aj-ai) (hr : right = ax-ah) :
-    ai+ax=aj+ah ↔ right-left=0 := by omega
-
-def gap_interval_collision (a : ℕ → ℤ) (i j h t : ℕ)
-    (hij : i ≤ j) (hht : h ≤ t) :
-    a i+a t=a j+a h ↔
-      (∑ q ∈ Finset.Ico h t, (a (q+1)-a q)) -
-        (∑ q ∈ Finset.Ico i j, (a (q+1)-a q)) = 0 := by
-  rw [Finset.sum_Ico_sub a hht, Finset.sum_Ico_sub a hij]
-  omega
-
 -- The four distinct indices can be labelled by four-element subsets.
-def candidate_count : ((Finset.range 8).powersetCard 4).card = 70 := by decide +kernel
-
-def common_divisor_gaps (a : ℕ → ℕ) (k d : ℕ) (hz : a 0 = 0)
-    (ha : ∀ i, i < k → a i ≤ a (i+1)) :
-    (∀ i, i ≤ k → d ∣ a i) ↔ (∀ i, i < k → d ∣ a (i+1)-a i) := by
-  constructor
-  · intro h i hi
-    exact Nat.dvd_sub (h (i+1) (by omega)) (h i (by omega))
-  · intro h i
-    induction i with
-    | zero => simp [hz]
-    | succ i ih =>
-      intro hi
-      have hp := ih (by omega)
-      have hd := Nat.dvd_add hp (h i (by omega))
-      have he : a i+(a (i+1)-a i) = a (i+1) := by
-        have := ha i (by omega)
-        omega
-      rwa [he] at hd
-
-def gap_gcd (a : ℕ → ℕ) (k : ℕ) (hz : a 0 = 0)
-    (ha : ∀ i, i < k → a i ≤ a (i+1)) :
-    ((Finset.range (k+1)).image a).gcd id =
-      (Finset.range k).gcd (fun i => a (i+1)-a i) := by
-  apply Nat.dvd_antisymm
-  · apply Finset.dvd_gcd_iff.mpr
-    intro i hi
-    have hi := Finset.mem_range.mp hi
-    exact Nat.dvd_sub
-      (Finset.gcd_dvd (Finset.mem_image.mpr ⟨i+1, Finset.mem_range.mpr (by omega), rfl⟩)
-        (f := id))
-      (Finset.gcd_dvd (Finset.mem_image.mpr ⟨i, Finset.mem_range.mpr (by omega), rfl⟩)
-        (f := id))
-  · apply Finset.dvd_gcd_iff.mpr
-    intro x hx
-    obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp hx
-    have h := (common_divisor_gaps a k
-      ((Finset.range k).gcd (fun i => a (i+1)-a i)) hz ha).mpr
-      (fun j hj => Finset.gcd_dvd (Finset.mem_range.mpr hj))
-    exact h i (by have := Finset.mem_range.mp hi; omega)
-
 -- Lemma 14: well-founded replay of the cover rule.
-def cover_induction {V : Type*} (height : V → ℕ) (I : V → Prop)
-    (step : ∀ u, I u → ∃ v, height v < height u ∧ I v) : ∀ u, ¬ I u := by
-  have h : ∀ n, ∀ u, height u = n → ¬ I u := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | h n ih =>
-      intro u hu hi
-      obtain ⟨v,hv,hvi⟩ := step u hi
-      exact ih (height v) (by omega) v rfl hvi
-  exact fun u => h (height u) u rfl
-
 -- Lemma 15: an integer linear witness preserves every annihilated row.
-def linear_witness {d m : ℕ} (g v : Fin d → ℤ)
-    (r : Fin m → Fin d → ℤ) (z : Fin m → ℤ) (D : ℤ) (hD : 0 < D)
-    (hc : ∀ j, D*v j = ∑ i, z i*r i j)
-    (hr : ∀ i, ∑ j, r i j*g j = 0) : ∑ j, v j*g j = 0 := by
-  have h : D*(∑ j, v j*g j) = 0 := by
-    calc
-      D*(∑ j, v j*g j) = ∑ j, (D*v j)*g j := by
-        simp only [Finset.mul_sum, mul_assoc]
-      _ = ∑ j, (∑ i, z i*r i j)*g j := by simp_rw [hc]
-      _ = ∑ i, z i*(∑ j, r i j*g j) := by
-        simp_rw [Finset.sum_mul, Finset.mul_sum, mul_assoc]
-        rw [Finset.sum_comm]
-      _ = 0 := by simp [hr]
-  exact (mul_eq_zero.mp h).resolve_left (ne_of_gt hD)
-
-def positive_rejection {d : ℕ} (g v : Fin d → ℤ)
-    (hg : ∀ i, 0 < g i) (hv : ∀ i, 0 ≤ v i) (hp : ∃ i, 0 < v i)
-    (hz : ∑ i, v i*g i = 0) : False := by
-  have h : 0 < ∑ i, v i*g i := by
-    apply Finset.sum_pos'
-    · intro i _
-      exact mul_nonneg (hv i) (hg i).le
-    · obtain ⟨i,hi⟩ := hp
-      exact ⟨i, Finset.mem_univ i, mul_pos hi (hg i)⟩
-  omega
-
 end H4Cover
 
 namespace H4Cover
 open OMA.S_arxiv_2608_04760 OMA.R_arxiv_2608_04760_R1
 private def collision_explicit {k : ℕ} (a : Fin k → ℕ) (hs : StrictMono a)
     (P : List (Fin k × Fin k)) (R : List (Fin k × Fin k × Fin k × Fin k))
-    (hn : P.Nodup) (hv : ∀ p ∈ P, p.1 < p.2)
-    (hc : P.all (fun p => P.all (fun q =>
-      decide ((p.1 < q.1 ∧ q.2 < p.2) → (p.1,q.1,q.2,p.2) ∈ R))) = true)
-    (hb : (restrictedSumset (Finset.univ.image a)).card < P.length) :
+    
+    
+    (hb : (restrictedSumset (Finset.univ.image a)).card < P.length) (hn : P.Nodup := by decide +kernel) (hv : ∀ p ∈ P, p.1 < p.2 := by decide +kernel) (hc : P.all (fun p => P.all (fun q =>
+      decide ((p.1 < q.1 ∧ q.2 < p.2) → (p.1,q.1,q.2,p.2) ∈ R))) = true := by decide +kernel) :
     ∃ r ∈ R, a r.1+a r.2.2.2=a r.2.1+a r.2.2.1 := by
   obtain ⟨p,hp,q,hq,hi,hj,he⟩ := collision_auto a hs P hn hv hb
   have hc := of_decide_eq_true (List.all_eq_true.mp (List.all_eq_true.mp hc p hp) q hq)
@@ -266,7 +150,7 @@ def n9 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e3
 def n5 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e39 : a 1+a 5=a 2+a 4) (e46 : a 1+a 6=a 3+a 4) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,7),(0,5),(0,6),(2,7),(1,6),(2,6),(3,7),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(1,2,6,7),(1,3,6,7),(1,4,6,7),(1,5,6,7),(2,3,6,7),(2,4,6,7),(2,5,6,7),(3,4,6,7),(3,5,6,7),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,6,7),(1,3,6,7),(1,4,6,7),(1,5,6,7),(2,3,6,7),(2,4,6,7),(2,5,6,7),(3,4,6,7),(3,5,6,7),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he | he | he
   · exact n6 a hs hz hg hl hb e35 e0 e5 e39 e46 (by linarith only [e39,e46,he])
@@ -304,7 +188,7 @@ def n13 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e
 def n10 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e39 : a 1+a 5=a 2+a 4) (e48 : a 1+a 6=a 3+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(0,5),(1,5),(2,7),(0,6),(1,6),(3,6),(3,7),(2,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(2,3,6,7),(2,4,6,7),(2,5,6,7),(0,1,5,6),(3,4,6,7),(3,5,6,7),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(2,3,6,7),(2,4,6,7),(2,5,6,7),(0,1,5,6),(3,4,6,7),(3,5,6,7),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he
   · exact n11 a hs hz hg hl hb e35 e0 e5 e39 e48 he
@@ -332,7 +216,7 @@ def n16 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e
 def n14 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e39 : a 1+a 5=a 2+a 4) (e67 : a 3+a 7=a 4+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,6),(0,3),(0,4),(1,6),(0,5),(1,5),(2,6),(2,5),(3,5),(3,6),(4,5),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,5,6),(0,2,5,6),(0,3,5,6),(0,4,5,6),(1,2,5,6),(1,3,5,6),(1,4,5,6),(2,3,5,6),(2,4,5,6),(3,4,5,6)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,5,6),(0,2,5,6),(0,3,5,6),(0,4,5,6),(1,2,5,6),(1,3,5,6),(1,4,5,6),(2,3,5,6),(2,4,5,6),(3,4,5,6)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he | he | he
   · exact n6 a hs hz hg hl hb e35 e0 e5 e39 (by linarith only [e0,e39,he]) (by linarith only [e35,e0,e67,he])
@@ -356,7 +240,7 @@ def n18 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e
 def n17 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e39 : a 1+a 5=a 2+a 4) (e68 : a 3+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,6),(0,5),(1,5),(2,6),(2,5),(3,5),(3,6),(4,5),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(1,2,5,6),(1,3,5,6),(1,4,5,6),(2,3,5,6),(2,4,5,6),(3,4,5,6),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,5,6),(1,3,5,6),(1,4,5,6),(2,3,5,6),(2,4,5,6),(3,4,5,6),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he
   · exact n7 a hs hz hg hl hb e35 e0 e5 e39 (by linarith only [e35,e0,e5,e39,he]) (by linarith only [e0,e35,e39,e5,e68,he])
@@ -370,7 +254,7 @@ def n17 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e
 def n4 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e39 : a 1+a 5=a 2+a 4) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,6),(0,5),(1,5),(2,6),(2,5),(3,5),(3,6),(3,7),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(1,2,5,6),(1,3,5,6),(2,3,5,6),(3,4,6,7),(3,5,6,7),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,5,6),(1,3,5,6),(2,3,5,6),(3,4,6,7),(3,5,6,7),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he
   · exact n5 a hs hz hg hl hb e35 e0 e5 e39 (by linarith only [e0,e35,e39,e5,he])
@@ -411,7 +295,7 @@ def n24 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e
 def n20 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e58 : a 2+a 6=a 3+a 5) (e45 : a 1+a 5=a 3+a 4) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(0,5),(1,6),(2,7),(1,5),(2,6),(3,7),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,4,5),(2,3,6,7),(2,4,6,7),(2,5,6,7),(3,4,6,7),(3,5,6,7),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,4,5),(2,3,6,7),(2,4,6,7),(2,5,6,7),(3,4,6,7),(3,5,6,7),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he
   · linarith only [h0,h1,h2,h3,h4,h5,h6,e35,e0,e5,e58,e45,he]
@@ -432,7 +316,7 @@ def n26 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e
 def n25 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e58 : a 2+a 6=a 3+a 5) (e67 : a 3+a 7=a 4+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,5),(0,3),(0,4),(1,5),(1,4),(2,4),(2,5),(3,4),(3,5),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,4,5),(0,2,4,5),(0,3,4,5),(1,2,4,5),(1,3,4,5),(2,3,4,5),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,4,5),(0,2,4,5),(0,3,4,5),(1,2,4,5),(1,3,4,5),(2,3,4,5),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he
   · exact n6 a hs hz hg hl hb e35 e0 e5 (by linarith only [e35,e5,he]) (by linarith only [e35,e5,e58,he]) (by linarith only [e35,e58,e67])
@@ -446,7 +330,7 @@ def n25 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e
 def n27 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e58 : a 2+a 6=a 3+a 5) (e68 : a 3+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,7),(1,4),(2,4),(1,6),(2,7),(3,4),(2,6),(3,6),(4,6),(4,7),(3,7),(5,7),(6,7)]
-    [(1,2,4,7),(1,3,4,7),(1,2,6,7),(1,3,6,7),(1,4,6,7),(1,2,4,6),(1,3,4,6),(2,3,4,7),(2,3,6,7),(2,4,6,7),(2,3,4,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,4,7),(1,3,4,7),(1,2,6,7),(1,3,6,7),(1,4,6,7),(1,2,4,6),(1,3,4,6),(2,3,4,7),(2,3,6,7),(2,4,6,7),(2,3,4,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he | he | he | he | he
   · linarith only [h0,h1,h2,h3,h4,h5,h6,e35,e0,e5,e58,e68,he]
@@ -465,7 +349,7 @@ def n27 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e
 def n28 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e58 : a 2+a 6=a 3+a 5) (e69 : a 4+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,5),(1,4),(2,4),(2,5),(2,7),(3,4),(2,6),(3,7),(3,6),(4,6),(4,7),(5,7),(6,7)]
-    [(1,2,4,5),(1,3,4,5),(2,3,4,5),(2,3,4,7),(2,3,6,7),(2,4,6,7),(2,3,4,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,4,5),(1,3,4,5),(2,3,4,5),(2,3,4,7),(2,3,6,7),(2,4,6,7),(2,3,4,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he
   · exact n6 a hs hz hg hl hb e35 e0 e5 he (by linarith only [e58,he]) (by linarith only [e58,e69,he])
@@ -480,7 +364,7 @@ def n28 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e
 def n19 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e58 : a 2+a 6=a 3+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,5),(1,4),(2,4),(2,5),(3,4),(3,5),(3,7),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(1,2,4,5),(1,3,4,5),(2,3,4,5),(3,4,6,7),(3,5,6,7),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,4,5),(1,3,4,5),(2,3,4,5),(3,4,6,7),(3,5,6,7),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he
   · exact n5 a hs hz hg hl hb e35 e0 e5 he (by linarith only [e58,he])
@@ -500,7 +384,7 @@ def n31 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e
 def n30 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e61 : a 2+a 6=a 4+a 5) (e67 : a 3+a 7=a 4+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,5),(1,4),(2,4),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(1,2,4,5),(1,3,4,5),(2,3,4,5),(3,4,5,6),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,4,5),(1,3,4,5),(2,3,4,5),(3,4,5,6),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n11 a hs hz hg hl hb e35 e0 e5 he (by linarith only [e35,e61]) (by linarith only [e0,e5,e67])
@@ -512,7 +396,7 @@ def n30 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e
 def n32 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e61 : a 2+a 6=a 4+a 5) (e68 : a 3+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(2,4),(2,5),(2,7),(3,4),(3,5),(3,6),(2,6),(4,6),(4,7),(3,7),(5,7),(6,7)]
-    [(2,3,4,5),(2,3,4,7),(2,3,5,7),(2,3,6,7),(2,4,6,7),(2,3,4,6),(2,3,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(2,3,4,5),(2,3,4,7),(2,3,5,7),(2,3,6,7),(2,4,6,7),(2,3,4,6),(2,3,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he
   · exact n12 a hs hz hg hl hb e35 e0 e5 (by linarith only [e35,e0,e5,he]) (by linarith only [e35,e61]) (by linarith only [e68,he])
@@ -534,7 +418,7 @@ def n34 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e
 def n33 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e61 : a 2+a 6=a 4+a 5) (e69 : a 4+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(2,4),(2,5),(2,7),(3,4),(3,5),(3,6),(3,7),(2,6),(4,6),(4,7),(5,7),(6,7)]
-    [(2,3,4,5),(2,3,4,7),(2,3,5,7),(2,3,6,7),(2,4,6,7),(3,4,6,7),(2,3,4,6),(2,3,5,6)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(2,3,4,5),(2,3,4,7),(2,3,5,7),(2,3,6,7),(2,4,6,7),(3,4,6,7),(2,3,4,6),(2,3,5,6)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he
   · exact n11 a hs hz hg hl hb e35 e0 e5 (by linarith only [e35,e0,e5,he]) (by linarith only [e35,e61]) (by linarith only [e69,he])
@@ -549,7 +433,7 @@ def n33 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e
 def n29 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e61 : a 2+a 6=a 4+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(2,4),(2,5),(3,4),(3,5),(3,6),(3,7),(2,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(2,3,4,5),(3,4,6,7),(3,5,6,7),(2,3,4,6),(2,3,5,6),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(2,3,4,5),(3,4,6,7),(3,5,6,7),(2,3,4,6),(2,3,5,6),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he
   · exact n10 a hs hz hg hl hb e35 e0 e5 (by linarith only [e35,e0,e5,he]) (by linarith only [e35,e61])
@@ -562,7 +446,7 @@ def n29 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e
 def n36 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e69 : a 4+a 7=a 5+a 6) (e19 : a 0+a 5=a 2+a 4) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(0,5),(2,5),(2,6),(1,5),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,4,5),(2,3,5,6),(2,4,5,6),(3,4,5,6),(3,4,5,7),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,4,5),(2,3,5,6),(2,4,5,6),(3,4,5,6),(3,4,5,7),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he
   · linarith only [h0,h1,h2,h3,h4,h5,h6,e35,e0,e5,e69,e19,he]
@@ -575,7 +459,7 @@ def n36 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e
 def n35 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e69 : a 4+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,5),(0,3),(0,4),(1,5),(1,4),(2,4),(2,5),(2,6),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,4,5),(0,2,4,5),(1,2,4,5),(2,3,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,4,5),(0,2,4,5),(1,2,4,5),(2,3,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n14 a hs hz hg hl hb e35 e0 e5 (by linarith only [e35,e5,he]) (by linarith only [e5,e69,he])
@@ -587,7 +471,7 @@ def n35 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e
 def n3 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,5),(1,4),(2,4),(2,5),(2,6),(3,5),(3,6),(4,5),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(1,2,4,5),(2,3,5,6),(2,4,5,6),(3,4,5,6),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,4,5),(2,3,5,6),(2,4,5,6),(3,4,5,6),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n4 a hs hz hg hl hb e35 e0 e5 he
@@ -606,7 +490,7 @@ def n40 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e55 : a 2+a 5=a 3+a 4) (
 def n39 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e55 : a 2+a 5=a 3+a 4) (e58 : a 2+a 6=a 3+a 5) (e69 : a 4+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,5),(1,4),(2,4),(2,5),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,3,4),(1,2,4,5),(3,4,5,6),(3,4,5,7),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(1,2,4,5),(3,4,5,6),(3,4,5,7),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n6 a hs hz hg hl hb e35 e0 he (by linarith only [e35,e0,e55,he]) (by linarith only [e35,e0,e55,e58,he]) (by linarith only [e0,e35,e55,e58,e69,he])
@@ -618,7 +502,7 @@ def n39 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e55 : a 2+a 5=a 3+a 4) (
 def n38 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e55 : a 2+a 5=a 3+a 4) (e58 : a 2+a 6=a 3+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,5),(1,4),(2,4),(2,5),(3,5),(3,6),(4,5),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,3,4),(1,2,4,5),(3,4,5,6),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(1,2,4,5),(3,4,5,6),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n5 a hs hz hg hl hb e35 e0 he (by linarith only [e35,e0,e55,he]) (by linarith only [e0,e35,e55,e58,he])
@@ -629,7 +513,7 @@ def n38 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e55 : a 2+a 5=a 3+a 4) (
 def n41 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e55 : a 2+a 5=a 3+a 4) (e69 : a 4+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,5),(1,4),(2,4),(2,6),(2,5),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,3,4),(1,2,4,5),(2,3,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(1,2,4,5),(2,3,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n14 a hs hz hg hl hb e35 e0 he (by linarith only [e35,e0,e55,he]) (by linarith only [e0,e55,e69,he])
@@ -640,7 +524,7 @@ def n41 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e55 : a 2+a 5=a 3+a 4) (
 def n37 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e55 : a 2+a 5=a 3+a 4) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,5),(1,4),(2,4),(2,6),(2,5),(3,5),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,3,4),(1,2,4,5),(2,3,5,6),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(1,2,4,5),(2,3,5,6),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n4 a hs hz hg hl hb e35 e0 he (by linarith only [e0,e35,e55,he])
@@ -658,7 +542,7 @@ def n45 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e65 : a 3+a 6=a 4+a 5) (
 def n44 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e65 : a 3+a 6=a 4+a 5) (e39 : a 1+a 5=a 2+a 4) (e67 : a 3+a 7=a 4+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,5),(0,3),(1,3),(1,4),(1,5),(2,5),(2,6),(3,4),(3,5),(3,6),(3,7),(4,7),(5,7),(6,7)]
-    [(0,1,3,4),(0,1,3,5),(0,1,4,5),(0,3,4,5),(1,3,4,5),(2,3,4,5),(2,3,4,6),(2,3,5,6)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(0,1,3,5),(0,1,4,5),(0,3,4,5),(1,3,4,5),(2,3,4,5),(2,3,4,6),(2,3,5,6)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he
   · exact n6 a hs hz hg hl hb e35 e0 he e39 (by linarith only [e0,e65,e39,he]) (by linarith only [e35,e0,e65,e67,he])
@@ -680,7 +564,7 @@ def n47 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e65 : a 3+a 6=a 4+a 5) (
 def n46 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e65 : a 3+a 6=a 4+a 5) (e39 : a 1+a 5=a 2+a 4) (e68 : a 3+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,7),(1,4),(1,5),(1,6),(2,6),(3,5),(3,6),(4,6),(4,7),(3,7),(5,7),(6,7)]
-    [(0,1,3,4),(1,2,6,7),(1,3,5,7),(1,3,6,7),(1,4,6,7),(1,3,5,6),(2,3,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(1,2,6,7),(1,3,5,7),(1,3,6,7),(1,4,6,7),(1,3,5,6),(2,3,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he
   · exact n7 a hs hz hg hl hb e35 e0 he e39 (by linarith only [e0,e65,e39,he]) (by linarith only [e0,e65,e39,e68,he])
@@ -695,7 +579,7 @@ def n46 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e65 : a 3+a 6=a 4+a 5) (
 def n43 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e65 : a 3+a 6=a 4+a 5) (e39 : a 1+a 5=a 2+a 4) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,4),(2,4),(2,5),(3,4),(3,5),(3,7),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,3,4),(2,3,4,5),(3,4,6,7),(3,5,6,7),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(2,3,4,5),(3,4,6,7),(3,5,6,7),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n5 a hs hz hg hl hb e35 e0 he e39 (by linarith only [e0,e65,e39,he])
@@ -707,7 +591,7 @@ def n43 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e65 : a 3+a 6=a 4+a 5) (
 def n48 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e65 : a 3+a 6=a 4+a 5) (e69 : a 4+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,5),(1,4),(2,4),(2,5),(2,6),(3,5),(3,7),(3,6),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,3,4),(1,2,4,5),(2,3,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(1,2,4,5),(2,3,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n28 a hs hz hg hl hb e35 e0 he (by linarith only [e0,e65,he]) e69
@@ -718,7 +602,7 @@ def n48 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e65 : a 3+a 6=a 4+a 5) (
 def n42 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e65 : a 3+a 6=a 4+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,5),(1,4),(2,4),(2,5),(2,6),(3,5),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,3,4),(1,2,4,5),(2,3,5,6),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(1,2,4,5),(2,3,5,6),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n19 a hs hz hg hl hb e35 e0 he (by linarith only [e0,e65,he])
@@ -736,7 +620,7 @@ def n52 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e69 : a 4+a 7=a 5+a 6) (
 def n51 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e69 : a 4+a 7=a 5+a 6) (e39 : a 1+a 5=a 2+a 4) (e6 : a 0+a 5=a 1+a 3) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,4),(2,4),(2,5),(2,7),(3,4),(3,5),(3,6),(4,5),(3,7),(4,7),(5,7),(6,7)]
-    [(0,1,3,4),(2,3,4,5),(2,3,4,7),(2,3,5,7),(2,3,6,7),(2,4,5,7),(3,4,5,6),(3,4,5,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(2,3,4,5),(2,3,4,7),(2,3,5,7),(2,3,6,7),(2,4,5,7),(3,4,5,6),(3,4,5,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he
   · linarith only [h0,h1,h2,h3,h4,h5,h6,e35,e0,e69,e39,e6,he]
@@ -751,7 +635,7 @@ def n51 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e69 : a 4+a 7=a 5+a 6) (
 def n50 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e69 : a 4+a 7=a 5+a 6) (e39 : a 1+a 5=a 2+a 4) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,5),(0,3),(1,3),(1,4),(1,5),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,3,4),(0,1,3,5),(0,1,4,5),(0,3,4,5),(1,3,4,5),(2,3,4,5),(3,4,5,6)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(0,1,3,5),(0,1,4,5),(0,3,4,5),(1,3,4,5),(2,3,4,5),(3,4,5,6)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he
   · exact n14 a hs hz hg hl hb e35 e0 he e39 (by linarith only [e35,e39,e69])
@@ -765,7 +649,7 @@ def n50 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e69 : a 4+a 7=a 5+a 6) (
 def n54 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e69 : a 4+a 7=a 5+a 6) (e58 : a 2+a 6=a 3+a 5) (e66 : a 3+a 7=a 4+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,5),(1,4),(1,6),(2,7),(3,4),(2,6),(3,6),(3,7),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,3,4),(1,3,4,5),(1,3,4,6),(2,3,4,7),(2,3,6,7),(2,4,6,7),(2,3,4,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(1,3,4,5),(1,3,4,6),(2,3,4,7),(2,3,6,7),(2,4,6,7),(2,3,4,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he
   · linarith only [h0,h1,h2,h3,h4,h5,h6,e35,e0,e69,e58,e66,he]
@@ -780,7 +664,7 @@ def n54 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e69 : a 4+a 7=a 5+a 6) (
 def n55 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e69 : a 4+a 7=a 5+a 6) (e58 : a 2+a 6=a 3+a 5) (e67 : a 3+a 7=a 4+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,5),(0,3),(1,3),(1,4),(1,5),(2,5),(1,6),(2,6),(3,6),(2,7),(3,7),(4,7),(5,7),(6,7)]
-    [(0,1,3,4),(0,1,3,5),(0,1,4,5),(1,2,5,6),(2,3,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(0,1,3,5),(0,1,4,5),(1,2,5,6),(2,3,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n6 a hs hz hg hl hb e35 e0 he (by linarith only [e35,e67,e69]) (by linarith only [e35,e58,e67,e69]) (by linarith only [e35,e58,e67])
@@ -792,7 +676,7 @@ def n55 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e69 : a 4+a 7=a 5+a 6) (
 def n53 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e69 : a 4+a 7=a 5+a 6) (e58 : a 2+a 6=a 3+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,4),(2,4),(2,5),(3,4),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,3,4),(2,3,4,5),(3,4,5,6),(3,4,5,7),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(2,3,4,5),(3,4,5,6),(3,4,5,7),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n28 a hs hz hg hl hb e35 e0 he e58 e69
@@ -804,7 +688,7 @@ def n53 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e69 : a 4+a 7=a 5+a 6) (
 def n49 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e69 : a 4+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,5),(1,4),(2,4),(2,5),(2,6),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,3,4),(1,2,4,5),(2,3,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(1,2,4,5),(2,3,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n35 a hs hz hg hl hb e35 e0 he e69
@@ -815,7 +699,7 @@ def n49 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) (e69 : a 4+a 7=a 5+a 6) :
 def n2 (e35 : a 1+a 4=a 2+a 3) (e0 : a 0+a 3=a 1+a 2) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,4),(2,4),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,3,4),(2,3,4,5),(3,4,5,6),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(2,3,4,5),(3,4,5,6),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n3 a hs hz hg hl hb e35 e0 he
@@ -847,7 +731,7 @@ def n62 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e39 : a 1+a 5=a 2+a 4) 
 def n59 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e39 : a 1+a 5=a 2+a 4) (e58 : a 2+a 6=a 3+a 5) (e1 : a 0+a 4=a 1+a 2) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(2,7),(1,6),(2,6),(3,7),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,5,6),(2,3,6,7),(2,4,6,7),(2,5,6,7),(3,4,6,7),(3,5,6,7),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,5,6),(2,3,6,7),(2,4,6,7),(2,5,6,7),(3,4,6,7),(3,5,6,7),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he
   · linarith only [h0,h1,h2,h3,h4,h5,h6,e35,e55,e39,e58,e1,he]
@@ -875,7 +759,7 @@ def n65 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e39 : a 1+a 5=a 2+a 4) 
 def n63 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e39 : a 1+a 5=a 2+a 4) (e58 : a 2+a 6=a 3+a 5) (e67 : a 3+a 7=a 4+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,2),(1,3),(1,4),(1,5),(1,6),(1,7),(2,7),(3,7),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(0,1,2,5),(0,1,3,5),(0,1,4,5),(0,1,2,6),(0,1,3,6),(0,1,4,6),(0,1,5,6)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(0,1,2,5),(0,1,3,5),(0,1,4,5),(0,1,2,6),(0,1,3,6),(0,1,4,6),(0,1,5,6)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he | he | he
   · exact n6 a hs hz hg hl hb e35 he (by linarith only [e35,e55,e39,he]) e39 (by linarith only [e39,e58]) (by linarith only [e35,e58,e67])
@@ -899,7 +783,7 @@ def n67 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e39 : a 1+a 5=a 2+a 4) 
 def n66 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e39 : a 1+a 5=a 2+a 4) (e58 : a 2+a 6=a 3+a 5) (e68 : a 3+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(0,5),(1,2),(1,3),(1,4),(1,5),(1,6),(2,6),(1,7),(2,7),(4,7),(3,7),(5,7),(6,7)]
-    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(0,1,2,5),(0,1,3,5),(0,1,4,5),(1,2,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(0,1,2,5),(0,1,3,5),(0,1,4,5),(1,2,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he
   · exact n7 a hs hz hg hl hb e35 he (by linarith only [e35,e55,e39,he]) e39 (by linarith only [e39,e58]) (by linarith only [e39,e58,e68])
@@ -913,7 +797,7 @@ def n66 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e39 : a 1+a 5=a 2+a 4) 
 def n58 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e39 : a 1+a 5=a 2+a 4) (e58 : a 2+a 6=a 3+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,2),(1,3),(1,4),(1,5),(1,6),(2,6),(3,7),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(3,4,6,7),(3,5,6,7),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(3,4,6,7),(3,5,6,7),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he
   · exact n5 a hs hz hg hl hb e35 he (by linarith only [e35,e55,e39,he]) e39 (by linarith only [e39,e58])
@@ -940,7 +824,7 @@ def n71 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e39 : a 1+a 5=a 2+a 4) 
 def n69 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e39 : a 1+a 5=a 2+a 4) (e67 : a 3+a 7=a 4+a 6) (e1 : a 0+a 4=a 1+a 2) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(0,5),(1,6),(1,4),(1,5),(2,6),(2,5),(3,5),(3,6),(4,5),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,4,5),(1,2,5,6),(1,3,5,6),(1,4,5,6),(2,3,5,6),(2,4,5,6),(3,4,5,6)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,4,5),(1,2,5,6),(1,3,5,6),(1,4,5,6),(2,3,5,6),(2,4,5,6),(3,4,5,6)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he
   · linarith only [h0,h1,h2,h3,h4,h5,h6,e35,e55,e39,e67,e1,he]
@@ -961,7 +845,7 @@ def n73 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e39 : a 1+a 5=a 2+a 4) 
 def n72 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e39 : a 1+a 5=a 2+a 4) (e67 : a 3+a 7=a 4+a 6) (e61 : a 2+a 6=a 4+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(0,5),(1,2),(1,3),(1,4),(1,5),(2,5),(1,6),(2,7),(2,6),(3,7),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(0,1,2,5),(0,1,3,5),(0,1,4,5),(1,2,5,6)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(0,1,2,5),(0,1,3,5),(0,1,4,5),(1,2,5,6)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he
   · exact n11 a hs hz hg hl hb e35 he (by linarith only [e35,e55,e39,he]) e39 (by linarith only [e35,e61]) (by linarith only [e35,e39,e55,e67])
@@ -975,7 +859,7 @@ def n72 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e39 : a 1+a 5=a 2+a 4) 
 def n68 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e39 : a 1+a 5=a 2+a 4) (e67 : a 3+a 7=a 4+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,2),(1,3),(1,4),(1,5),(2,6),(2,5),(3,5),(3,6),(4,5),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(2,3,5,6),(2,4,5,6),(3,4,5,6)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(2,3,5,6),(2,4,5,6),(3,4,5,6)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he
   · exact n14 a hs hz hg hl hb e35 he (by linarith only [e35,e55,e39,he]) e39 e67
@@ -995,7 +879,7 @@ def n76 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e39 : a 1+a 5=a 2+a 4) 
 def n75 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e39 : a 1+a 5=a 2+a 4) (e68 : a 3+a 7=a 5+a 6) (e61 : a 2+a 6=a 4+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,2),(1,3),(1,4),(1,5),(2,5),(1,6),(3,6),(2,6),(2,7),(4,7),(3,7),(5,7),(6,7)]
-    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(1,2,5,6),(2,3,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(1,2,5,6),(2,3,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n12 a hs hz hg hl hb e35 he (by linarith only [e35,e55,e39,he]) e39 (by linarith only [e35,e61]) (by linarith only [e55,e68])
@@ -1007,7 +891,7 @@ def n75 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e39 : a 1+a 5=a 2+a 4) 
 def n74 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e39 : a 1+a 5=a 2+a 4) (e68 : a 3+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,4),(1,5),(2,6),(2,5),(3,5),(3,6),(4,5),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,2,3),(2,3,5,6),(2,4,5,6),(3,4,5,6),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(2,3,5,6),(2,4,5,6),(3,4,5,6),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n17 a hs hz hg hl hb e35 he (by linarith only [e35,e55,e39,he]) e39 e68
@@ -1019,7 +903,7 @@ def n74 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e39 : a 1+a 5=a 2+a 4) 
 def n57 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e39 : a 1+a 5=a 2+a 4) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,4),(1,5),(2,6),(2,5),(3,5),(3,6),(3,7),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,2,3),(2,3,5,6),(3,4,6,7),(3,5,6,7),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(2,3,5,6),(3,4,6,7),(3,5,6,7),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n4 a hs hz hg hl hb e35 he (by linarith only [e35,e39,e55,he]) e39
@@ -1031,7 +915,7 @@ def n57 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e39 : a 1+a 5=a 2+a 4) 
 def n79 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e69 : a 4+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,5),(1,4),(2,4),(2,6),(2,5),(3,5),(3,7),(3,6),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,3,4),(1,2,4,5),(2,3,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(1,2,4,5),(2,3,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n6 a hs hz hg hl hb e35 e0 he (by linarith only [e35,e55,e0,he]) (by linarith only [e35,e55,e65]) (by linarith only [e35,e55,e65,e69])
@@ -1042,7 +926,7 @@ def n79 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e65 : a 3+a 6=a 4+a 5) 
 def n78 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,5),(1,4),(2,4),(2,6),(2,5),(3,5),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,3,4),(1,2,4,5),(2,3,5,6),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(1,2,4,5),(2,3,5,6),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n5 a hs hz hg hl hb e35 e0 he (by linarith only [e35,e55,e0,he]) (by linarith only [e35,e55,e65])
@@ -1053,7 +937,7 @@ def n78 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e65 : a 3+a 6=a 4+a 5) 
 def n80 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e65 : a 3+a 6=a 4+a 5) (e69 : a 4+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,5),(1,4),(2,4),(2,6),(2,5),(3,5),(3,7),(3,6),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(1,2,4,5),(2,3,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(1,2,4,5),(2,3,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n79 a hs hz hg hl hb e35 e55 e65 he e69
@@ -1064,7 +948,7 @@ def n80 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e65 : a 3+a 6=a 4+a 5) 
 def n77 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e65 : a 3+a 6=a 4+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,5),(1,4),(2,4),(2,6),(2,5),(3,5),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,2,3),(1,2,4,5),(2,3,5,6),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(1,2,4,5),(2,3,5,6),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n78 a hs hz hg hl hb e35 e55 e65 he
@@ -1089,7 +973,7 @@ def n85 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e69 : a 4+a 7=a 5+a 6) 
 def n83 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e69 : a 4+a 7=a 5+a 6) (e58 : a 2+a 6=a 3+a 5) (e66 : a 3+a 7=a 4+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,2),(1,3),(1,5),(1,4),(1,6),(2,5),(2,6),(3,6),(3,7),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(1,2,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(1,2,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n40 a hs hz hg hl hb e35 he e55 e58 e69 e66
@@ -1101,7 +985,7 @@ def n83 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e69 : a 4+a 7=a 5+a 6) 
 def n82 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e69 : a 4+a 7=a 5+a 6) (e58 : a 2+a 6=a 3+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,5),(1,4),(2,4),(2,5),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(1,2,4,5),(3,4,5,6),(3,4,5,7),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(1,2,4,5),(3,4,5,6),(3,4,5,7),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n39 a hs hz hg hl hb e35 he e55 e58 e69
@@ -1113,7 +997,7 @@ def n82 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e69 : a 4+a 7=a 5+a 6) 
 def n81 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e69 : a 4+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,5),(1,4),(2,4),(2,6),(2,5),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(1,2,4,5),(2,3,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(1,2,4,5),(2,3,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n41 a hs hz hg hl hb e35 he e55 e69
@@ -1124,7 +1008,7 @@ def n81 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) (e69 : a 4+a 7=a 5+a 6) 
 def n56 (e35 : a 1+a 4=a 2+a 3) (e55 : a 2+a 5=a 3+a 4) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,5),(1,4),(2,4),(2,5),(3,5),(3,6),(4,5),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,2,3),(1,2,4,5),(3,4,5,6),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(1,2,4,5),(3,4,5,6),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n37 a hs hz hg hl hb e35 he e55
@@ -1142,7 +1026,7 @@ def n90 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e39 : a 1+a 5=a 2+a 4) 
 def n89 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e39 : a 1+a 5=a 2+a 4) (e67 : a 3+a 7=a 4+a 6) (e1 : a 0+a 4=a 1+a 2) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,5),(0,4),(1,3),(1,4),(1,5),(2,5),(2,6),(3,4),(3,5),(3,6),(3,7),(4,7),(5,7),(6,7)]
-    [(0,1,3,5),(0,1,4,5),(0,3,4,5),(0,1,3,4),(1,3,4,5),(2,3,4,5),(2,3,4,6),(2,3,5,6)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,5),(0,1,4,5),(0,3,4,5),(0,1,3,4),(1,3,4,5),(2,3,4,5),(2,3,4,6),(2,3,5,6)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he
   · exact n60 a hs hz hg hl hb e35 (by linarith only [e1,he]) e39 (by linarith only [e35,e65,e39,e1,he]) e1 (by linarith only [e1,e35,e39,e65,e67,he])
@@ -1171,7 +1055,7 @@ def n93 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e39 : a 1+a 5=a 2+a 4) 
 def n91 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e39 : a 1+a 5=a 2+a 4) (e67 : a 3+a 7=a 4+a 6) (e5 : a 0+a 4=a 1+a 3) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,4),(2,4),(2,5),(2,6),(2,7),(3,4),(3,5),(3,6),(3,7),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(2,3,4,5),(2,3,4,6),(2,3,5,6),(2,3,4,7),(2,3,5,7),(2,3,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(2,3,4,5),(2,3,4,6),(2,3,5,6),(2,3,4,7),(2,3,5,7),(2,3,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he
   · exact n6 a hs hz hg hl hb e35 he e5 e39 (by linarith only [e65,e39,e5,he]) (by linarith only [e35,e65,e67,e5,he])
@@ -1192,7 +1076,7 @@ def n95 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e39 : a 1+a 5=a 2+a 4) 
 def n94 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e39 : a 1+a 5=a 2+a 4) (e67 : a 3+a 7=a 4+a 6) (e56 : a 2+a 6=a 3+a 4) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(0,5),(1,2),(1,3),(1,4),(1,5),(1,6),(2,6),(2,7),(3,6),(3,7),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(0,1,2,5),(0,1,3,5),(0,1,4,5),(2,3,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(0,1,2,5),(0,1,3,5),(0,1,4,5),(2,3,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he
   · exact n45 a hs hz hg hl hb e35 he e65 e39 e67 (by linarith only [e65,e56,he])
@@ -1206,7 +1090,7 @@ def n94 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e39 : a 1+a 5=a 2+a 4) 
 def n88 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e39 : a 1+a 5=a 2+a 4) (e67 : a 3+a 7=a 4+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,2),(1,3),(1,4),(2,4),(2,5),(2,6),(3,4),(3,5),(3,6),(3,7),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(2,3,4,5),(2,3,4,6),(2,3,5,6)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(2,3,4,5),(2,3,4,6),(2,3,5,6)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he
   · exact n44 a hs hz hg hl hb e35 he e65 e39 e67
@@ -1233,7 +1117,7 @@ def n99 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e39 : a 1+a 5=a 2+a 4) 
 def n97 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e39 : a 1+a 5=a 2+a 4) (e68 : a 3+a 7=a 5+a 6) (e56 : a 2+a 6=a 3+a 4) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,2),(1,3),(1,4),(2,4),(2,5),(3,4),(3,5),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(2,3,4,5),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(2,3,4,5),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n47 a hs hz hg hl hb e35 he e65 e39 e68 (by linarith only [e35,e68,e56])
@@ -1245,7 +1129,7 @@ def n97 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e39 : a 1+a 5=a 2+a 4) 
 def n96 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e39 : a 1+a 5=a 2+a 4) (e68 : a 3+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,4),(2,4),(2,5),(2,6),(3,4),(3,5),(3,6),(4,6),(4,7),(3,7),(5,7),(6,7)]
-    [(0,1,2,3),(2,3,4,5),(2,3,4,6),(2,3,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(2,3,4,5),(2,3,4,6),(2,3,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n46 a hs hz hg hl hb e35 he e65 e39 e68
@@ -1257,7 +1141,7 @@ def n96 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e39 : a 1+a 5=a 2+a 4) 
 def n87 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e39 : a 1+a 5=a 2+a 4) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,4),(2,4),(2,5),(3,4),(3,5),(3,7),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,2,3),(2,3,4,5),(3,4,6,7),(3,5,6,7),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(2,3,4,5),(3,4,6,7),(3,5,6,7),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n43 a hs hz hg hl hb e35 he e65 e39
@@ -1276,7 +1160,7 @@ def n103 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e58 : a 2+a 6=a 3+a 5)
 def n102 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e58 : a 2+a 6=a 3+a 5) (e67 : a 3+a 7=a 4+a 6) (e45 : a 1+a 5=a 3+a 4) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,2),(1,3),(1,4),(2,4),(2,5),(1,5),(2,6),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(1,2,4,5),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(1,2,4,5),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n21 a hs hz hg hl hb e35 he (by linarith only [e65,e58,he]) e58 e45 (by linarith only [e58,e67])
@@ -1288,7 +1172,7 @@ def n102 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e58 : a 2+a 6=a 3+a 5)
 def n101 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e58 : a 2+a 6=a 3+a 5) (e67 : a 3+a 7=a 4+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,5),(1,4),(2,4),(2,5),(3,4),(3,5),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,2,3),(1,2,4,5),(1,3,4,5),(2,3,4,5),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(1,2,4,5),(1,3,4,5),(2,3,4,5),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n25 a hs hz hg hl hb e35 he (by linarith only [e65,e58,he]) e58 e67
@@ -1300,7 +1184,7 @@ def n101 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e58 : a 2+a 6=a 3+a 5)
 def n104 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e58 : a 2+a 6=a 3+a 5) (e68 : a 3+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,4),(2,4),(2,5),(2,7),(3,4),(2,6),(3,6),(4,6),(4,7),(3,7),(5,7),(6,7)]
-    [(0,1,2,3),(2,3,4,5),(2,3,4,7),(2,3,6,7),(2,4,6,7),(2,3,4,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(2,3,4,5),(2,3,4,7),(2,3,6,7),(2,4,6,7),(2,3,4,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he
   · exact n27 a hs hz hg hl hb e35 he (by linarith only [e65,e58,he]) e58 e68
@@ -1321,7 +1205,7 @@ def n107 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e58 : a 2+a 6=a 3+a 5)
 def n106 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e58 : a 2+a 6=a 3+a 5) (e69 : a 4+a 7=a 5+a 6) (e63 : a 2+a 7=a 4+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,2),(1,3),(1,4),(2,4),(2,5),(1,5),(2,6),(3,7),(3,6),(2,7),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(1,2,4,5),(2,3,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(1,2,4,5),(2,3,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n22 a hs hz hg hl hb e35 he (by linarith only [e65,e58,he]) e58 (by linarith only [e35,e69,e63]) e63
@@ -1333,7 +1217,7 @@ def n106 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e58 : a 2+a 6=a 3+a 5)
 def n105 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e58 : a 2+a 6=a 3+a 5) (e69 : a 4+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,4),(2,4),(2,5),(2,7),(3,4),(2,6),(3,7),(3,6),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(2,3,4,5),(2,3,4,7),(2,3,6,7),(2,4,6,7),(2,3,4,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(2,3,4,5),(2,3,4,7),(2,3,6,7),(2,4,6,7),(2,3,4,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he
   · exact n28 a hs hz hg hl hb e35 he (by linarith only [e65,e58,he]) e58 e69
@@ -1347,7 +1231,7 @@ def n105 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e58 : a 2+a 6=a 3+a 5)
 def n100 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e58 : a 2+a 6=a 3+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,4),(2,4),(2,5),(3,4),(3,5),(3,7),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,2,3),(2,3,4,5),(3,4,6,7),(3,5,6,7),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(2,3,4,5),(3,4,6,7),(3,5,6,7),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n19 a hs hz hg hl hb e35 he (by linarith only [e65,e58,he]) e58
@@ -1359,7 +1243,7 @@ def n100 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e58 : a 2+a 6=a 3+a 5)
 def n108 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e69 : a 4+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,5),(1,4),(2,4),(2,5),(2,6),(3,5),(3,7),(3,6),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(1,2,4,5),(2,3,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(1,2,4,5),(2,3,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n48 a hs hz hg hl hb e35 he e65 e69
@@ -1370,7 +1254,7 @@ def n108 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) (e69 : a 4+a 7=a 5+a 6)
 def n86 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,5),(1,4),(2,4),(2,5),(2,6),(3,5),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,2,3),(1,2,4,5),(2,3,5,6),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(1,2,4,5),(2,3,5,6),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n42 a hs hz hg hl hb e35 he e65
@@ -1381,7 +1265,7 @@ def n86 (e35 : a 1+a 4=a 2+a 3) (e65 : a 3+a 6=a 4+a 5) : False := by
 def n111 (e35 : a 1+a 4=a 2+a 3) (e69 : a 4+a 7=a 5+a 6) (e39 : a 1+a 5=a 2+a 4) (e1 : a 0+a 4=a 1+a 2) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,5),(0,4),(1,3),(1,4),(1,5),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,3,5),(0,1,4,5),(0,3,4,5),(0,1,3,4),(1,3,4,5),(2,3,4,5),(3,4,5,6)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,5),(0,1,4,5),(0,3,4,5),(0,1,3,4),(1,3,4,5),(2,3,4,5),(3,4,5,6)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he
   · exact n69 a hs hz hg hl hb e35 (by linarith only [e1,he]) e39 (by linarith only [e35,e39,e69]) e1
@@ -1402,7 +1286,7 @@ def n114 (e35 : a 1+a 4=a 2+a 3) (e69 : a 4+a 7=a 5+a 6) (e39 : a 1+a 5=a 2+a 4)
 def n113 (e35 : a 1+a 4=a 2+a 3) (e69 : a 4+a 7=a 5+a 6) (e39 : a 1+a 5=a 2+a 4) (e5 : a 0+a 4=a 1+a 3) (e22 : a 0+a 6=a 2+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,6),(1,4),(1,5),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(1,2,5,6),(1,3,4,6),(1,3,5,6),(1,4,5,6),(1,3,4,5),(2,3,4,5),(3,4,5,6)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(1,2,5,6),(1,3,4,6),(1,3,5,6),(1,4,5,6),(1,3,4,5),(2,3,4,5),(3,4,5,6)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he
   · exact n11 a hs hz hg hl hb e35 he e5 e39 (by linarith only [e22,he]) (by linarith only [e35,e69,e39,e5,he])
@@ -1417,7 +1301,7 @@ def n113 (e35 : a 1+a 4=a 2+a 3) (e69 : a 4+a 7=a 5+a 6) (e39 : a 1+a 5=a 2+a 4)
 def n112 (e35 : a 1+a 4=a 2+a 3) (e69 : a 4+a 7=a 5+a 6) (e39 : a 1+a 5=a 2+a 4) (e5 : a 0+a 4=a 1+a 3) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,6),(1,2),(0,4),(1,6),(0,5),(1,5),(2,5),(2,6),(2,7),(3,6),(3,7),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(0,1,2,6),(0,1,5,6),(0,2,5,6),(0,1,2,4),(1,2,5,6),(0,1,2,5),(2,3,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(0,1,2,6),(0,1,5,6),(0,2,5,6),(0,1,2,4),(1,2,5,6),(0,1,2,5),(2,3,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he
   · exact n14 a hs hz hg hl hb e35 he e5 e39 (by linarith only [e35,e39,e69])
@@ -1432,7 +1316,7 @@ def n112 (e35 : a 1+a 4=a 2+a 3) (e69 : a 4+a 7=a 5+a 6) (e39 : a 1+a 5=a 2+a 4)
 def n110 (e35 : a 1+a 4=a 2+a 3) (e69 : a 4+a 7=a 5+a 6) (e39 : a 1+a 5=a 2+a 4) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,2),(1,3),(1,4),(2,4),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(2,3,4,5),(3,4,5,6)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(2,3,4,5),(3,4,5,6)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n50 a hs hz hg hl hb e35 he e69 e39
@@ -1444,7 +1328,7 @@ def n110 (e35 : a 1+a 4=a 2+a 3) (e69 : a 4+a 7=a 5+a 6) (e39 : a 1+a 5=a 2+a 4)
 def n116 (e35 : a 1+a 4=a 2+a 3) (e69 : a 4+a 7=a 5+a 6) (e58 : a 2+a 6=a 3+a 5) (e66 : a 3+a 7=a 4+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(1,2),(1,3),(1,5),(1,4),(2,4),(2,5),(2,7),(3,4),(2,6),(3,6),(3,7),(4,6),(4,7),(5,7),(6,7)]
-    [(1,2,4,5),(1,3,4,5),(2,3,4,5),(2,3,4,7),(2,3,6,7),(2,4,6,7),(2,3,4,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,4,5),(1,3,4,5),(2,3,4,5),(2,3,4,7),(2,3,6,7),(2,4,6,7),(2,3,4,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he
   · linarith only [h0,h1,h2,h3,h4,h5,h6,e35,e69,e58,e66,he]
@@ -1459,7 +1343,7 @@ def n116 (e35 : a 1+a 4=a 2+a 3) (e69 : a 4+a 7=a 5+a 6) (e58 : a 2+a 6=a 3+a 5)
 def n118 (e35 : a 1+a 4=a 2+a 3) (e69 : a 4+a 7=a 5+a 6) (e58 : a 2+a 6=a 3+a 5) (e67 : a 3+a 7=a 4+a 6) (e1 : a 0+a 4=a 1+a 2) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,5),(0,4),(1,3),(1,4),(1,5),(2,5),(1,6),(2,6),(3,6),(2,7),(3,7),(4,7),(5,7),(6,7)]
-    [(0,1,3,5),(0,1,4,5),(0,1,3,4),(1,2,5,6),(2,3,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,5),(0,1,4,5),(0,1,3,4),(1,2,5,6),(2,3,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n60 a hs hz hg hl hb e35 (by linarith only [e1,he]) (by linarith only [e35,e67,e69]) e58 e1 (by linarith only [e58,e67])
@@ -1471,7 +1355,7 @@ def n118 (e35 : a 1+a 4=a 2+a 3) (e69 : a 4+a 7=a 5+a 6) (e58 : a 2+a 6=a 3+a 5)
 def n119 (e35 : a 1+a 4=a 2+a 3) (e69 : a 4+a 7=a 5+a 6) (e58 : a 2+a 6=a 3+a 5) (e67 : a 3+a 7=a 4+a 6) (e5 : a 0+a 4=a 1+a 3) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,6),(1,2),(0,4),(0,5),(1,5),(2,5),(1,6),(2,6),(3,6),(2,7),(3,7),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(0,1,2,6),(0,1,5,6),(0,2,5,6),(0,1,2,4),(0,1,2,5),(1,2,5,6),(2,3,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(0,1,2,6),(0,1,5,6),(0,2,5,6),(0,1,2,4),(0,1,2,5),(1,2,5,6),(2,3,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he
   · exact n6 a hs hz hg hl hb e35 he e5 (by linarith only [e35,e67,e69]) (by linarith only [e35,e58,e67,e69]) (by linarith only [e35,e58,e67])
@@ -1486,7 +1370,7 @@ def n119 (e35 : a 1+a 4=a 2+a 3) (e69 : a 4+a 7=a 5+a 6) (e58 : a 2+a 6=a 3+a 5)
 def n117 (e35 : a 1+a 4=a 2+a 3) (e69 : a 4+a 7=a 5+a 6) (e58 : a 2+a 6=a 3+a 5) (e67 : a 3+a 7=a 4+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,2),(1,3),(1,4),(1,5),(2,5),(1,6),(2,6),(3,6),(2,7),(3,7),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(1,2,5,6),(2,3,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(1,2,5,6),(2,3,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n55 a hs hz hg hl hb e35 he e69 e58 e67
@@ -1498,7 +1382,7 @@ def n117 (e35 : a 1+a 4=a 2+a 3) (e69 : a 4+a 7=a 5+a 6) (e58 : a 2+a 6=a 3+a 5)
 def n115 (e35 : a 1+a 4=a 2+a 3) (e69 : a 4+a 7=a 5+a 6) (e58 : a 2+a 6=a 3+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,4),(2,4),(2,5),(3,4),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(2,3,4,5),(3,4,5,6),(3,4,5,7),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(2,3,4,5),(3,4,5,6),(3,4,5,7),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n53 a hs hz hg hl hb e35 he e69 e58
@@ -1510,7 +1394,7 @@ def n115 (e35 : a 1+a 4=a 2+a 3) (e69 : a 4+a 7=a 5+a 6) (e58 : a 2+a 6=a 3+a 5)
 def n109 (e35 : a 1+a 4=a 2+a 3) (e69 : a 4+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,5),(1,4),(2,4),(2,5),(2,6),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(1,2,4,5),(2,3,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(1,2,4,5),(2,3,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n49 a hs hz hg hl hb e35 he e69
@@ -1521,7 +1405,7 @@ def n109 (e35 : a 1+a 4=a 2+a 3) (e69 : a 4+a 7=a 5+a 6) : False := by
 def n1 (e35 : a 1+a 4=a 2+a 3) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,4),(2,4),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,2,3),(2,3,4,5),(3,4,5,6),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(2,3,4,5),(3,4,5,6),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n2 a hs hz hg hl hb e35 he
@@ -1553,7 +1437,7 @@ def n127 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (
 def n124 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e58 : a 2+a 6=a 3+a 5) (e36 : a 1+a 5=a 2+a 3) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(0,5),(1,5),(1,6),(2,7),(2,5),(2,6),(3,7),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(1,2,5,6),(2,3,6,7),(2,4,6,7),(2,5,6,7),(3,4,6,7),(3,5,6,7),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,5,6),(2,3,6,7),(2,4,6,7),(2,5,6,7),(3,4,6,7),(3,5,6,7),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he
   · linarith only [h0,h1,h2,h3,h4,h5,h6,e55,e0,e5,e58,e36,he]
@@ -1581,7 +1465,7 @@ def n130 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (
 def n128 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e58 : a 2+a 6=a 3+a 5) (e67 : a 3+a 7=a 4+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(1,5),(1,6),(1,7),(2,3),(2,4),(2,5),(2,6),(2,7),(3,7),(4,7),(5,7),(6,7)]
-    [(1,2,3,4),(1,2,3,5),(1,2,4,5),(1,2,3,6),(1,2,4,6),(1,2,5,6),(1,2,3,7),(1,2,4,7),(1,2,5,7),(1,2,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(1,2,3,5),(1,2,4,5),(1,2,3,6),(1,2,4,6),(1,2,5,6),(1,2,3,7),(1,2,4,7),(1,2,5,7),(1,2,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he | he | he
   · exact n6 a hs hz hg hl hb he e0 e5 (by linarith only [e55,e0,e5,he]) (by linarith only [e55,e0,e5,e58,he]) (by linarith only [e58,e67,he])
@@ -1605,7 +1489,7 @@ def n132 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (
 def n131 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e58 : a 2+a 6=a 3+a 5) (e68 : a 3+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(1,5),(1,6),(2,3),(2,4),(2,5),(2,6),(3,6),(2,7),(4,7),(3,7),(5,7),(6,7)]
-    [(1,2,3,4),(1,2,3,5),(1,2,4,5),(1,2,3,6),(1,2,4,6),(1,2,5,6),(2,3,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(1,2,3,5),(1,2,4,5),(1,2,3,6),(1,2,4,6),(1,2,5,6),(2,3,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he
   · exact n7 a hs hz hg hl hb he e0 e5 (by linarith only [e55,e0,e5,he]) (by linarith only [e55,e0,e5,e58,he]) (by linarith only [e0,e5,e55,e58,e68,he])
@@ -1619,7 +1503,7 @@ def n131 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (
 def n123 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e58 : a 2+a 6=a 3+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(1,5),(2,3),(2,4),(2,5),(2,6),(3,7),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(1,2,3,4),(1,2,3,5),(1,2,4,5),(3,4,6,7),(3,5,6,7),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(1,2,3,5),(1,2,4,5),(3,4,6,7),(3,5,6,7),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he
   · exact n5 a hs hz hg hl hb he e0 e5 (by linarith only [e55,e0,e5,he]) (by linarith only [e0,e5,e55,e58,he])
@@ -1646,7 +1530,7 @@ def n136 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (
 def n134 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e61 : a 2+a 6=a 4+a 5) (e67 : a 3+a 7=a 4+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,6),(0,3),(0,4),(0,5),(1,5),(2,3),(2,4),(2,5),(3,5),(3,6),(2,6),(3,7),(4,7),(5,7),(6,7)]
-    [(0,1,5,6),(0,2,3,6),(0,2,4,6),(0,2,5,6),(0,3,5,6),(0,2,3,4),(0,2,3,5),(0,2,4,5),(1,2,3,5),(1,2,4,5),(2,3,5,6)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,5,6),(0,2,3,6),(0,2,4,6),(0,2,5,6),(0,3,5,6),(0,2,3,4),(0,2,3,5),(0,2,4,5),(1,2,3,5),(1,2,4,5),(2,3,5,6)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he | he | he | he
   · linarith only [h0,h1,h2,h3,h4,h5,h6,e55,e0,e5,e61,e67,he]
@@ -1671,7 +1555,7 @@ def n138 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (
 def n137 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e61 : a 2+a 6=a 4+a 5) (e68 : a 3+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(1,5),(2,3),(2,4),(2,5),(3,5),(3,6),(2,6),(4,6),(4,7),(3,7),(5,7),(6,7)]
-    [(1,2,3,4),(1,2,3,5),(1,2,4,5),(2,3,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(1,2,3,5),(1,2,4,5),(2,3,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n12 a hs hz hg hl hb he e0 e5 (by linarith only [e55,e0,e5,he]) (by linarith only [e61,he]) (by linarith only [e55,e68])
@@ -1683,7 +1567,7 @@ def n137 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (
 def n133 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e61 : a 2+a 6=a 4+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(2,3),(2,4),(2,5),(3,5),(3,6),(3,7),(2,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(1,2,3,4),(3,4,6,7),(3,5,6,7),(2,3,5,6),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(3,4,6,7),(3,5,6,7),(2,3,5,6),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n10 a hs hz hg hl hb he e0 e5 (by linarith only [e55,e0,e5,he]) (by linarith only [e61,he])
@@ -1702,7 +1586,7 @@ def n141 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (
 def n140 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e69 : a 4+a 7=a 5+a 6) (e36 : a 1+a 5=a 2+a 3) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(1,7),(1,5),(2,4),(2,6),(2,5),(3,5),(2,7),(4,5),(3,7),(4,7),(5,7),(6,7)]
-    [(1,2,4,7),(1,2,6,7),(1,2,5,7),(1,3,5,7),(1,4,5,7),(1,2,4,5),(2,3,5,6),(2,4,5,6),(2,3,5,7),(2,4,5,7),(3,4,5,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,4,7),(1,2,6,7),(1,2,5,7),(1,3,5,7),(1,4,5,7),(1,2,4,5),(2,3,5,6),(2,4,5,6),(2,3,5,7),(2,4,5,7),(3,4,5,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he | he | he | he
   · linarith only [h0,h1,h2,h3,h4,h5,h6,e55,e0,e5,e69,e36,he]
@@ -1720,7 +1604,7 @@ def n140 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (
 def n139 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e69 : a 4+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(1,5),(2,3),(2,4),(2,6),(2,5),(3,5),(3,6),(4,5),(4,6),(4,7),(5,7),(6,7)]
-    [(1,2,3,4),(1,2,3,5),(1,2,4,5),(2,3,5,6),(2,4,5,6),(3,4,5,6)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(1,2,3,5),(1,2,4,5),(2,3,5,6),(2,4,5,6),(3,4,5,6)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he
   · exact n14 a hs hz hg hl hb he e0 e5 (by linarith only [e55,e0,e5,he]) (by linarith only [e0,e5,e55,e69])
@@ -1733,7 +1617,7 @@ def n139 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (
 def n122 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(2,3),(2,4),(2,6),(2,5),(3,5),(3,6),(4,5),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(1,2,3,4),(2,3,5,6),(2,4,5,6),(3,4,5,6),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(2,3,5,6),(2,4,5,6),(3,4,5,6),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n4 a hs hz hg hl hb he e0 e5 (by linarith only [e0,e5,e55,he])
@@ -1766,7 +1650,7 @@ def n147 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) 
 def n144 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) (e58 : a 2+a 6=a 3+a 5) (e15 : a 0+a 4=a 2+a 3) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(0,4),(1,5),(2,5),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,3,4),(3,4,5,6),(3,4,5,7),(3,4,6,7),(3,5,6,7),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(3,4,5,6),(3,4,5,7),(3,4,6,7),(3,5,6,7),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he
   · linarith only [h0,h1,h2,h3,h4,h5,h6,e55,e0,e39,e58,e15,he]
@@ -1779,7 +1663,7 @@ def n144 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) 
 def n148 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) (e58 : a 2+a 6=a 3+a 5) (e69 : a 4+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,4),(2,3),(2,4),(2,5),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,3,4),(0,2,3,4),(1,2,3,4),(3,4,5,6),(3,4,5,7),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(0,2,3,4),(1,2,3,4),(3,4,5,6),(3,4,5,7),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he
   · exact n6 a hs hz hg hl hb (by linarith only [e55,e0,e39,he]) e0 he e39 (by linarith only [e39,e58]) (by linarith only [e39,e58,e69])
@@ -1792,7 +1676,7 @@ def n148 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) 
 def n143 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) (e58 : a 2+a 6=a 3+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,4),(2,3),(2,4),(2,5),(3,5),(3,6),(4,5),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,3,4),(0,2,3,4),(1,2,3,4),(3,4,5,6),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(0,2,3,4),(1,2,3,4),(3,4,5,6),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n5 a hs hz hg hl hb (by linarith only [e55,e0,e39,he]) e0 he e39 (by linarith only [e39,e58])
@@ -1804,7 +1688,7 @@ def n143 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) 
 def n150 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) (e67 : a 3+a 7=a 4+a 6) (e46 : a 1+a 6=a 3+a 4) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(1,7),(2,3),(1,5),(1,6),(2,6),(3,6),(2,7),(3,7),(4,7),(5,6),(5,7),(6,7)]
-    [(1,2,3,4),(1,2,3,7),(1,2,6,7),(1,3,6,7),(1,5,6,7),(1,2,3,5),(1,2,3,6),(2,3,6,7),(2,5,6,7),(3,5,6,7),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(1,2,3,7),(1,2,6,7),(1,3,6,7),(1,5,6,7),(1,2,3,5),(1,2,3,6),(2,3,6,7),(2,5,6,7),(3,5,6,7),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he | he | he | he
   · exact n6 a hs hz hg hl hb he e0 (by linarith only [e55,e0,e39,he]) e39 e46 (by linarith only [e39,e67,e46,he])
@@ -1822,7 +1706,7 @@ def n150 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) 
 def n149 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) (e67 : a 3+a 7=a 4+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(1,6),(2,3),(1,5),(2,6),(2,7),(2,5),(3,6),(3,7),(4,7),(5,6),(5,7),(6,7)]
-    [(1,2,3,4),(1,2,3,6),(1,2,5,6),(1,2,3,5),(2,3,6,7),(2,5,6,7),(3,5,6,7),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(1,2,3,6),(1,2,5,6),(1,2,3,5),(2,3,6,7),(2,5,6,7),(3,5,6,7),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he
   · exact n14 a hs hz hg hl hb he e0 (by linarith only [e55,e0,e39,he]) e39 e67
@@ -1837,7 +1721,7 @@ def n149 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) 
 def n152 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) (e68 : a 3+a 7=a 5+a 6) (e46 : a 1+a 6=a 3+a 4) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,7),(0,3),(1,3),(1,4),(2,3),(2,4),(2,5),(3,5),(3,6),(4,5),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,3,7),(0,1,4,7),(0,2,3,7),(0,2,4,7),(0,2,5,7),(0,3,5,7),(0,3,6,7),(0,4,5,7),(0,4,6,7),(0,5,6,7),(1,2,3,4),(3,4,5,6),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,7),(0,1,4,7),(0,2,3,7),(0,2,4,7),(0,2,5,7),(0,3,5,7),(0,3,6,7),(0,4,5,7),(0,4,6,7),(0,5,6,7),(1,2,3,4),(3,4,5,6),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he
   · linarith only [h0,h1,h2,h3,h4,h5,h6,e55,e0,e39,e68,e46,he]
@@ -1857,7 +1741,7 @@ def n152 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) 
 def n151 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) (e68 : a 3+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(1,6),(1,7),(2,3),(1,5),(2,6),(2,5),(3,6),(2,7),(4,7),(3,7),(5,7),(6,7)]
-    [(1,2,3,4),(1,2,3,6),(1,2,5,6),(1,2,3,7),(1,2,6,7),(1,2,5,7),(1,3,6,7),(1,2,3,5),(2,3,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(1,2,3,6),(1,2,5,6),(1,2,3,7),(1,2,6,7),(1,2,5,7),(1,3,6,7),(1,2,3,5),(2,3,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he | he
   · exact n17 a hs hz hg hl hb he e0 (by linarith only [e55,e0,e39,he]) e39 e68
@@ -1880,7 +1764,7 @@ def n155 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) 
 def n154 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) (e69 : a 4+a 7=a 5+a 6) (e48 : a 1+a 6=a 3+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,4),(2,3),(2,4),(2,6),(2,5),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,3,4),(0,2,3,4),(1,2,3,4),(2,3,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(0,2,3,4),(1,2,3,4),(2,3,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n11 a hs hz hg hl hb (by linarith only [e55,e0,e39,he]) e0 he e39 e48 (by linarith only [e55,e69])
@@ -1892,7 +1776,7 @@ def n154 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) 
 def n153 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) (e69 : a 4+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(1,6),(2,3),(1,5),(2,6),(2,5),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7),(6,7)]
-    [(1,2,3,4),(1,2,3,6),(1,2,5,6),(1,3,5,6),(1,2,3,5),(2,3,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(1,2,3,6),(1,2,5,6),(1,3,5,6),(1,2,3,5),(2,3,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he
   · exact n14 a hs hz hg hl hb he e0 (by linarith only [e55,e0,e39,he]) e39 (by linarith only [e39,e69,he])
@@ -1906,7 +1790,7 @@ def n153 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) 
 def n142 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(2,3),(2,4),(2,6),(2,5),(3,5),(3,6),(3,7),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(1,2,3,4),(2,3,5,6),(3,4,6,7),(3,5,6,7),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(2,3,5,6),(3,4,6,7),(3,5,6,7),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n4 a hs hz hg hl hb he e0 (by linarith only [e0,e39,e55,he]) e39
@@ -1918,7 +1802,7 @@ def n142 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) 
 def n158 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e65 : a 3+a 6=a 4+a 5) (e39 : a 1+a 5=a 2+a 4) (e67 : a 3+a 7=a 4+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(1,6),(2,3),(1,5),(2,6),(2,7),(2,5),(3,6),(3,7),(4,7),(5,6),(5,7),(6,7)]
-    [(1,2,3,4),(1,2,3,6),(1,2,5,6),(1,2,3,5),(2,3,6,7),(2,5,6,7),(3,5,6,7),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(1,2,3,6),(1,2,5,6),(1,2,3,5),(2,3,6,7),(2,5,6,7),(3,5,6,7),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he
   · exact n6 a hs hz hg hl hb he e0 (by linarith only [e55,e0,e39,he]) e39 (by linarith only [e55,e65,he]) (by linarith only [e39,e55,e65,e67,he])
@@ -1933,7 +1817,7 @@ def n158 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e65 : a 3+a 6=a 4+a 5) 
 def n159 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e65 : a 3+a 6=a 4+a 5) (e39 : a 1+a 5=a 2+a 4) (e68 : a 3+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(1,6),(1,7),(2,3),(1,5),(2,6),(2,5),(3,6),(2,7),(4,7),(3,7),(5,7),(6,7)]
-    [(1,2,3,4),(1,2,3,6),(1,2,5,6),(1,2,3,7),(1,2,6,7),(1,2,5,7),(1,3,6,7),(1,2,3,5),(2,3,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(1,2,3,6),(1,2,5,6),(1,2,3,7),(1,2,6,7),(1,2,5,7),(1,3,6,7),(1,2,3,5),(2,3,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he | he
   · exact n7 a hs hz hg hl hb he e0 (by linarith only [e55,e0,e39,he]) e39 (by linarith only [e55,e65,he]) (by linarith only [e55,e65,e68,he])
@@ -1949,7 +1833,7 @@ def n159 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e65 : a 3+a 6=a 4+a 5) 
 def n160 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e65 : a 3+a 6=a 4+a 5) (e39 : a 1+a 5=a 2+a 4) (e69 : a 4+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(1,6),(2,3),(1,5),(2,6),(2,5),(3,5),(3,7),(3,6),(4,6),(4,7),(5,7),(6,7)]
-    [(1,2,3,4),(1,2,3,6),(1,2,5,6),(1,3,5,6),(1,2,3,5),(2,3,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(1,2,3,6),(1,2,5,6),(1,3,5,6),(1,2,3,5),(2,3,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he
   · exact n6 a hs hz hg hl hb he e0 (by linarith only [e55,e0,e39,he]) e39 (by linarith only [e55,e65,he]) (by linarith only [e55,e65,e69,he])
@@ -1963,7 +1847,7 @@ def n160 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e65 : a 3+a 6=a 4+a 5) 
 def n157 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e65 : a 3+a 6=a 4+a 5) (e39 : a 1+a 5=a 2+a 4) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(2,3),(2,4),(2,6),(2,5),(3,5),(3,7),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(1,2,3,4),(2,3,5,6),(3,4,6,7),(3,5,6,7),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(2,3,5,6),(3,4,6,7),(3,5,6,7),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n5 a hs hz hg hl hb he e0 (by linarith only [e55,e0,e39,he]) e39 (by linarith only [e55,e65,he])
@@ -1975,7 +1859,7 @@ def n157 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e65 : a 3+a 6=a 4+a 5) 
 def n161 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e65 : a 3+a 6=a 4+a 5) (e69 : a 4+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,4),(1,5),(2,4),(2,6),(2,5),(3,5),(3,7),(3,6),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,3,4),(1,2,4,5),(2,3,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(1,2,4,5),(2,3,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n128 a hs hz hg hl hb e55 e0 he (by linarith only [e0,e65,he]) (by linarith only [e55,e0,e69,he])
@@ -1986,7 +1870,7 @@ def n161 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e65 : a 3+a 6=a 4+a 5) 
 def n156 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e65 : a 3+a 6=a 4+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,4),(1,5),(2,4),(2,6),(2,5),(3,5),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,3,4),(1,2,4,5),(2,3,5,6),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(1,2,4,5),(2,3,5,6),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n123 a hs hz hg hl hb e55 e0 he (by linarith only [e0,e65,he])
@@ -1997,7 +1881,7 @@ def n156 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e65 : a 3+a 6=a 4+a 5) 
 def n164 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e69 : a 4+a 7=a 5+a 6) (e58 : a 2+a 6=a 3+a 5) (e66 : a 3+a 7=a 4+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,4),(1,5),(1,6),(2,4),(2,5),(2,6),(3,6),(3,7),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,3,4),(1,2,4,5),(1,2,4,6),(1,2,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(1,2,4,5),(1,2,4,6),(1,2,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · linarith only [h0,h1,h2,h3,h4,h5,h6,e55,e0,e69,e58,e66,he]
@@ -2009,7 +1893,7 @@ def n164 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e69 : a 4+a 7=a 5+a 6) 
 def n163 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e69 : a 4+a 7=a 5+a 6) (e58 : a 2+a 6=a 3+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,4),(1,5),(2,4),(2,5),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,3,4),(1,2,4,5),(3,4,5,6),(3,4,5,7),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(1,2,4,5),(3,4,5,6),(3,4,5,7),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n128 a hs hz hg hl hb e55 e0 he e58 (by linarith only [e55,e0,e69,he])
@@ -2021,7 +1905,7 @@ def n163 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e69 : a 4+a 7=a 5+a 6) 
 def n162 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e69 : a 4+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,4),(1,5),(2,4),(2,6),(2,5),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,3,4),(1,2,4,5),(2,3,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(1,2,4,5),(2,3,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n139 a hs hz hg hl hb e55 e0 he e69
@@ -2032,7 +1916,7 @@ def n162 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) (e69 : a 4+a 7=a 5+a 6) 
 def n121 (e55 : a 2+a 5=a 3+a 4) (e0 : a 0+a 3=a 1+a 2) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,4),(1,5),(2,4),(2,5),(3,5),(3,6),(4,5),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,3,4),(1,2,4,5),(3,4,5,6),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(1,2,4,5),(3,4,5,6),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n122 a hs hz hg hl hb e55 e0 he
@@ -2057,7 +1941,7 @@ def n170 (e55 : a 2+a 5=a 3+a 4) (e65 : a 3+a 6=a 4+a 5) (e58 : a 2+a 6=a 3+a 5)
 def n168 (e55 : a 2+a 5=a 3+a 4) (e65 : a 3+a 6=a 4+a 5) (e58 : a 2+a 6=a 3+a 5) (e67 : a 3+a 7=a 4+a 6) (e1 : a 0+a 4=a 1+a 2) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,4),(1,5),(1,6),(2,3),(2,4),(2,5),(2,6),(2,7),(3,7),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(1,2,3,4),(1,2,3,5),(1,2,4,5),(1,2,3,6),(1,2,4,6),(1,2,5,6)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(1,2,3,4),(1,2,3,5),(1,2,4,5),(1,2,3,6),(1,2,4,6),(1,2,5,6)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he
   · linarith only [h0,h1,h2,h3,h4,h5,h6,e55,e65,e58,e67,e1,he]
@@ -2078,7 +1962,7 @@ def n172 (e55 : a 2+a 5=a 3+a 4) (e65 : a 3+a 6=a 4+a 5) (e58 : a 2+a 6=a 3+a 5)
 def n171 (e55 : a 2+a 5=a 3+a 4) (e65 : a 3+a 6=a 4+a 5) (e58 : a 2+a 6=a 3+a 5) (e67 : a 3+a 7=a 4+a 6) (e40 : a 1+a 6=a 2+a 4) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(0,5),(1,2),(1,3),(1,4),(1,5),(1,6),(1,7),(2,6),(2,7),(3,7),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(0,1,2,5),(0,1,3,5),(0,1,4,5),(1,2,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(0,1,2,5),(0,1,3,5),(0,1,4,5),(1,2,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he
   · exact n125 a hs hz hg hl hb e55 he (by linarith only [e65,e58,he]) e58 (by linarith only [e65,e40]) (by linarith only [e58,e67])
@@ -2092,7 +1976,7 @@ def n171 (e55 : a 2+a 5=a 3+a 4) (e65 : a 3+a 6=a 4+a 5) (e58 : a 2+a 6=a 3+a 5)
 def n167 (e55 : a 2+a 5=a 3+a 4) (e65 : a 3+a 6=a 4+a 5) (e58 : a 2+a 6=a 3+a 5) (e67 : a 3+a 7=a 4+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,2),(1,3),(1,4),(1,5),(1,6),(2,4),(2,5),(2,6),(2,7),(3,7),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(1,2,4,5),(1,2,4,6),(1,2,5,6)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(1,2,4,5),(1,2,4,6),(1,2,5,6)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he
   · exact n128 a hs hz hg hl hb e55 he (by linarith only [e65,e58,he]) e58 e67
@@ -2112,7 +1996,7 @@ def n175 (e55 : a 2+a 5=a 3+a 4) (e65 : a 3+a 6=a 4+a 5) (e58 : a 2+a 6=a 3+a 5)
 def n174 (e55 : a 2+a 5=a 3+a 4) (e65 : a 3+a 6=a 4+a 5) (e58 : a 2+a 6=a 3+a 5) (e68 : a 3+a 7=a 5+a 6) (e40 : a 1+a 6=a 2+a 4) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,2),(1,3),(1,4),(1,5),(1,6),(2,5),(2,6),(3,6),(2,7),(4,7),(3,7),(5,7),(6,7)]
-    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(1,2,5,6),(2,3,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(1,2,5,6),(2,3,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n126 a hs hz hg hl hb e55 he (by linarith only [e65,e58,he]) e58 (by linarith only [e65,e40]) (by linarith only [e55,e68])
@@ -2124,7 +2008,7 @@ def n174 (e55 : a 2+a 5=a 3+a 4) (e65 : a 3+a 6=a 4+a 5) (e58 : a 2+a 6=a 3+a 5)
 def n173 (e55 : a 2+a 5=a 3+a 4) (e65 : a 3+a 6=a 4+a 5) (e58 : a 2+a 6=a 3+a 5) (e68 : a 3+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,4),(1,5),(1,6),(2,4),(2,5),(2,6),(3,6),(2,7),(4,7),(3,7),(5,7),(6,7)]
-    [(0,1,2,3),(1,2,4,5),(1,2,4,6),(1,2,5,6),(2,3,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(1,2,4,5),(1,2,4,6),(1,2,5,6),(2,3,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n131 a hs hz hg hl hb e55 he (by linarith only [e65,e58,he]) e58 e68
@@ -2136,7 +2020,7 @@ def n173 (e55 : a 2+a 5=a 3+a 4) (e65 : a 3+a 6=a 4+a 5) (e58 : a 2+a 6=a 3+a 5)
 def n166 (e55 : a 2+a 5=a 3+a 4) (e65 : a 3+a 6=a 4+a 5) (e58 : a 2+a 6=a 3+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,4),(1,5),(2,4),(2,5),(2,6),(3,7),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,2,3),(1,2,4,5),(3,4,6,7),(3,5,6,7),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(1,2,4,5),(3,4,6,7),(3,5,6,7),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n123 a hs hz hg hl hb e55 he (by linarith only [e65,e58,he]) e58
@@ -2148,7 +2032,7 @@ def n166 (e55 : a 2+a 5=a 3+a 4) (e65 : a 3+a 6=a 4+a 5) (e58 : a 2+a 6=a 3+a 5)
 def n177 (e55 : a 2+a 5=a 3+a 4) (e65 : a 3+a 6=a 4+a 5) (e69 : a 4+a 7=a 5+a 6) (e39 : a 1+a 5=a 2+a 4) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,4),(2,3),(2,4),(2,6),(2,5),(3,5),(3,7),(3,6),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(1,2,3,4),(2,3,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(1,2,3,4),(2,3,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n160 a hs hz hg hl hb e55 he e65 e39 e69
@@ -2159,7 +2043,7 @@ def n177 (e55 : a 2+a 5=a 3+a 4) (e65 : a 3+a 6=a 4+a 5) (e69 : a 4+a 7=a 5+a 6)
 def n176 (e55 : a 2+a 5=a 3+a 4) (e65 : a 3+a 6=a 4+a 5) (e69 : a 4+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,4),(1,5),(2,4),(2,6),(2,5),(3,5),(3,7),(3,6),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(1,2,4,5),(2,3,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(1,2,4,5),(2,3,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n161 a hs hz hg hl hb e55 he e65 e69
@@ -2170,7 +2054,7 @@ def n176 (e55 : a 2+a 5=a 3+a 4) (e65 : a 3+a 6=a 4+a 5) (e69 : a 4+a 7=a 5+a 6)
 def n165 (e55 : a 2+a 5=a 3+a 4) (e65 : a 3+a 6=a 4+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,4),(2,3),(2,4),(2,6),(2,5),(3,5),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,2,3),(1,2,3,4),(2,3,5,6),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(1,2,3,4),(2,3,5,6),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n156 a hs hz hg hl hb e55 he e65
@@ -2195,7 +2079,7 @@ def n183 (e55 : a 2+a 5=a 3+a 4) (e69 : a 4+a 7=a 5+a 6) (e58 : a 2+a 6=a 3+a 5)
 def n181 (e55 : a 2+a 5=a 3+a 4) (e69 : a 4+a 7=a 5+a 6) (e58 : a 2+a 6=a 3+a 5) (e39 : a 1+a 5=a 2+a 4) (e66 : a 3+a 7=a 4+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,2),(1,3),(1,4),(2,3),(2,4),(2,5),(2,6),(3,6),(3,7),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(0,2,3,4),(1,2,3,4),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(0,2,3,4),(1,2,3,4),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he
   · exact n145 a hs hz hg hl hb e55 he e39 e58 (by linarith only [e69,e58,e39,e66,he]) e66
@@ -2208,7 +2092,7 @@ def n181 (e55 : a 2+a 5=a 3+a 4) (e69 : a 4+a 7=a 5+a 6) (e58 : a 2+a 6=a 3+a 5)
 def n180 (e55 : a 2+a 5=a 3+a 4) (e69 : a 4+a 7=a 5+a 6) (e58 : a 2+a 6=a 3+a 5) (e39 : a 1+a 5=a 2+a 4) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,4),(2,3),(2,4),(2,5),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(1,2,3,4),(3,4,5,6),(3,4,5,7),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(1,2,3,4),(3,4,5,6),(3,4,5,7),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n148 a hs hz hg hl hb e55 he e39 e58 e69
@@ -2220,7 +2104,7 @@ def n180 (e55 : a 2+a 5=a 3+a 4) (e69 : a 4+a 7=a 5+a 6) (e58 : a 2+a 6=a 3+a 5)
 def n184 (e55 : a 2+a 5=a 3+a 4) (e69 : a 4+a 7=a 5+a 6) (e58 : a 2+a 6=a 3+a 5) (e66 : a 3+a 7=a 4+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,4),(1,5),(1,6),(2,4),(2,5),(2,6),(3,6),(3,7),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(1,2,4,5),(1,2,4,6),(1,2,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(1,2,4,5),(1,2,4,6),(1,2,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n164 a hs hz hg hl hb e55 he e69 e58 e66
@@ -2232,7 +2116,7 @@ def n184 (e55 : a 2+a 5=a 3+a 4) (e69 : a 4+a 7=a 5+a 6) (e58 : a 2+a 6=a 3+a 5)
 def n179 (e55 : a 2+a 5=a 3+a 4) (e69 : a 4+a 7=a 5+a 6) (e58 : a 2+a 6=a 3+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,4),(1,5),(2,4),(2,5),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(1,2,4,5),(3,4,5,6),(3,4,5,7),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(1,2,4,5),(3,4,5,6),(3,4,5,7),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n163 a hs hz hg hl hb e55 he e69 e58
@@ -2251,7 +2135,7 @@ def n188 (e55 : a 2+a 5=a 3+a 4) (e69 : a 4+a 7=a 5+a 6) (e67 : a 3+a 7=a 4+a 6)
 def n187 (e55 : a 2+a 5=a 3+a 4) (e69 : a 4+a 7=a 5+a 6) (e67 : a 3+a 7=a 4+a 6) (e61 : a 2+a 6=a 4+a 5) (e1 : a 0+a 4=a 1+a 2) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,4),(1,5),(2,3),(2,4),(2,5),(3,5),(3,6),(2,6),(3,7),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(1,2,3,4),(1,2,3,5),(1,2,4,5),(2,3,5,6)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(1,2,3,4),(1,2,3,5),(1,2,4,5),(2,3,5,6)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · linarith only [h0,h1,h2,h3,h4,h5,h6,e55,e69,e67,e61,e1,he]
@@ -2263,7 +2147,7 @@ def n187 (e55 : a 2+a 5=a 3+a 4) (e69 : a 4+a 7=a 5+a 6) (e67 : a 3+a 7=a 4+a 6)
 def n186 (e55 : a 2+a 5=a 3+a 4) (e69 : a 4+a 7=a 5+a 6) (e67 : a 3+a 7=a 4+a 6) (e61 : a 2+a 6=a 4+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,2),(1,3),(1,4),(1,5),(2,4),(2,5),(3,5),(3,6),(2,6),(3,7),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(1,2,4,5),(2,3,5,6)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(1,2,4,5),(2,3,5,6)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n134 a hs hz hg hl hb e55 he (by linarith only [e55,e67,e69,he]) e61 e67
@@ -2275,7 +2159,7 @@ def n186 (e55 : a 2+a 5=a 3+a 4) (e69 : a 4+a 7=a 5+a 6) (e67 : a 3+a 7=a 4+a 6)
 def n185 (e55 : a 2+a 5=a 3+a 4) (e69 : a 4+a 7=a 5+a 6) (e67 : a 3+a 7=a 4+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,4),(2,3),(2,4),(2,6),(2,5),(3,5),(3,6),(4,5),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(1,2,3,4),(2,3,5,6),(2,4,5,6),(3,4,5,6)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(1,2,3,4),(2,3,5,6),(2,4,5,6),(3,4,5,6)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n139 a hs hz hg hl hb e55 he (by linarith only [e55,e67,e69,he]) e69
@@ -2287,7 +2171,7 @@ def n185 (e55 : a 2+a 5=a 3+a 4) (e69 : a 4+a 7=a 5+a 6) (e67 : a 3+a 7=a 4+a 6)
 def n178 (e55 : a 2+a 5=a 3+a 4) (e69 : a 4+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,4),(2,3),(2,4),(2,6),(2,5),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(1,2,3,4),(2,3,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(1,2,3,4),(2,3,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n162 a hs hz hg hl hb e55 he e69
@@ -2298,7 +2182,7 @@ def n178 (e55 : a 2+a 5=a 3+a 4) (e69 : a 4+a 7=a 5+a 6) : False := by
 def n120 (e55 : a 2+a 5=a 3+a 4) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,4),(2,3),(2,4),(2,5),(3,5),(3,6),(4,5),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,2,3),(1,2,3,4),(3,4,5,6),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(1,2,3,4),(3,4,5,6),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n121 a hs hz hg hl hb e55 he
@@ -2316,7 +2200,7 @@ def n194 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (
 def n193 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e67 : a 3+a 7=a 4+a 6) (e43 : a 1+a 7=a 2+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(1,6),(2,3),(2,4),(2,5),(3,4),(2,6),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(1,2,3,4),(1,2,3,6),(1,2,4,6),(1,2,5,6),(1,3,4,6),(2,3,4,5),(2,3,4,6),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(1,2,3,6),(1,2,4,6),(1,2,5,6),(1,3,4,6),(2,3,4,5),(2,3,4,6),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he
   · linarith only [h0,h1,h2,h3,h4,h5,h6,e65,e0,e5,e67,e43,he]
@@ -2331,7 +2215,7 @@ def n193 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (
 def n192 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e67 : a 3+a 7=a 4+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,5),(0,3),(0,4),(1,4),(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(3,7),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,4,5),(1,2,5,6),(1,2,5,7),(1,2,6,7),(1,5,6,7),(2,5,6,7),(3,5,6,7),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,4,5),(1,2,5,6),(1,2,5,7),(1,2,6,7),(1,5,6,7),(2,5,6,7),(3,5,6,7),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he
   · exact n128 a hs hz hg hl hb (by linarith only [e0,he]) e0 e5 (by linarith only [e0,e5,e65]) e67
@@ -2346,7 +2230,7 @@ def n192 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (
 def n195 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e68 : a 3+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(2,3),(2,4),(2,5),(2,7),(3,4),(2,6),(3,6),(4,6),(4,7),(3,7),(5,7),(6,7)]
-    [(1,2,3,4),(2,3,4,5),(2,3,4,7),(2,3,6,7),(2,4,6,7),(2,3,4,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(2,3,4,5),(2,3,4,7),(2,3,6,7),(2,4,6,7),(2,3,4,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he
   · exact n27 a hs hz hg hl hb he e0 e5 (by linarith only [e0,e5,e65]) e68
@@ -2367,7 +2251,7 @@ def n198 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (
 def n197 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e69 : a 4+a 7=a 5+a 6) (e63 : a 2+a 7=a 4+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,5),(0,3),(0,4),(1,4),(2,3),(2,4),(2,5),(3,4),(3,5),(3,7),(3,6),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,4,5),(0,2,3,5),(0,2,4,5),(0,3,4,5),(0,2,3,4),(1,2,3,4),(2,3,4,5),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,4,5),(0,2,3,5),(0,2,4,5),(0,3,4,5),(0,2,3,4),(1,2,3,4),(2,3,4,5),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he
   · linarith only [h0,h1,h2,h3,h4,h5,h6,e65,e0,e5,e69,e63,he]
@@ -2382,7 +2266,7 @@ def n197 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (
 def n196 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e69 : a 4+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(2,3),(2,4),(2,5),(2,7),(3,4),(2,6),(3,7),(3,6),(4,6),(4,7),(5,7),(6,7)]
-    [(1,2,3,4),(2,3,4,5),(2,3,4,7),(2,3,6,7),(2,4,6,7),(2,3,4,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(2,3,4,5),(2,3,4,7),(2,3,6,7),(2,4,6,7),(2,3,4,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he
   · exact n28 a hs hz hg hl hb he e0 e5 (by linarith only [e0,e5,e65]) e69
@@ -2396,7 +2280,7 @@ def n196 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (
 def n191 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(2,3),(2,4),(2,5),(3,4),(3,5),(3,7),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(1,2,3,4),(2,3,4,5),(3,4,6,7),(3,5,6,7),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(2,3,4,5),(3,4,6,7),(3,5,6,7),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n19 a hs hz hg hl hb he e0 e5 (by linarith only [e0,e5,e65])
@@ -2408,7 +2292,7 @@ def n191 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) :
 def n201 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) (e67 : a 3+a 7=a 4+a 6) (e62 : a 2+a 7=a 4+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(1,7),(0,5),(1,5),(2,5),(1,6),(2,6),(2,7),(3,7),(4,7),(5,6),(5,7),(6,7)]
-    [(1,2,5,7),(1,2,6,7),(1,5,6,7),(0,1,4,5),(1,2,5,6),(2,5,6,7),(3,5,6,7),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,5,7),(1,2,6,7),(1,5,6,7),(0,1,4,5),(1,2,5,6),(2,5,6,7),(3,5,6,7),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he
   · exact n194 a hs hz hg hl hb e65 e0 (by linarith only [e0,e62,e65,e67]) e67 he (by linarith only [e39,e67,e62])
@@ -2423,7 +2307,7 @@ def n201 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) 
 def n200 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) (e67 : a 3+a 7=a 4+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(1,6),(2,3),(1,5),(2,5),(2,6),(2,7),(3,6),(3,7),(4,7),(5,6),(5,7),(6,7)]
-    [(1,2,3,4),(1,2,3,6),(1,2,5,6),(1,2,3,5),(2,3,6,7),(2,5,6,7),(3,5,6,7),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(1,2,3,6),(1,2,5,6),(1,2,3,5),(2,3,6,7),(2,5,6,7),(3,5,6,7),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he
   · exact n44 a hs hz hg hl hb he e0 e65 e39 e67
@@ -2438,7 +2322,7 @@ def n200 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) 
 def n203 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) (e68 : a 3+a 7=a 5+a 6) (e52 : a 1+a 7=a 4+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(0,5),(1,5),(2,5),(2,7),(1,6),(2,6),(3,6),(4,6),(4,7),(3,7),(5,7),(6,7)]
-    [(0,1,4,5),(2,3,6,7),(2,4,6,7),(1,2,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,4,5),(2,3,6,7),(2,4,6,7),(1,2,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n7 a hs hz hg hl hb (by linarith only [e65,e0,e68,e52,he]) e0 (by linarith only [e0,e39,e52,e65,e68]) e39 (by linarith only [e68,e52]) e52
@@ -2450,7 +2334,7 @@ def n203 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) 
 def n202 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) (e68 : a 3+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(1,6),(1,7),(2,3),(1,5),(2,5),(2,6),(3,6),(4,6),(4,7),(3,7),(5,7),(6,7)]
-    [(1,2,3,4),(1,2,3,6),(1,2,5,6),(1,2,3,7),(1,2,5,7),(1,2,6,7),(1,3,6,7),(1,4,6,7),(1,2,3,5),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(1,2,3,6),(1,2,5,6),(1,2,3,7),(1,2,5,7),(1,2,6,7),(1,3,6,7),(1,4,6,7),(1,2,3,5),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he | he | he
   · exact n46 a hs hz hg hl hb he e0 e65 e39 e68
@@ -2467,7 +2351,7 @@ def n202 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) 
 def n205 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) (e69 : a 4+a 7=a 5+a 6) (e56 : a 2+a 6=a 3+a 4) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(0,5),(1,6),(2,3),(1,5),(2,5),(2,6),(2,7),(3,7),(3,6),(4,6),(4,7),(5,7),(6,7)]
-    [(0,2,3,4),(0,2,3,5),(1,2,3,6),(1,2,5,6),(1,2,3,5),(2,3,6,7),(2,4,6,7),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,2,3,4),(0,2,3,5),(1,2,3,6),(1,2,5,6),(1,2,3,5),(2,3,6,7),(2,4,6,7),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he | he
   · linarith only [h0,h1,h2,h3,h4,h5,h6,e65,e0,e39,e69,e56,he]
@@ -2482,7 +2366,7 @@ def n205 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) 
 def n206 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) (e69 : a 4+a 7=a 5+a 6) (e58 : a 2+a 6=a 3+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(0,5),(1,5),(2,5),(2,7),(1,6),(2,6),(3,7),(3,6),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,4,5),(2,3,6,7),(2,4,6,7),(1,2,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,4,5),(2,3,6,7),(2,4,6,7),(1,2,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n6 a hs hz hg hl hb (by linarith only [e65,e0,e39,e58,he]) e0 (by linarith only [e65,e0,e58]) e39 (by linarith only [e39,e58]) (by linarith only [e39,e69,e58])
@@ -2494,7 +2378,7 @@ def n206 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) 
 def n204 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) (e69 : a 4+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(2,3),(2,4),(2,5),(2,6),(3,4),(3,5),(3,7),(3,6),(4,6),(4,7),(5,7),(6,7)]
-    [(1,2,3,4),(2,3,4,5),(2,3,4,6),(2,3,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(2,3,4,5),(2,3,4,6),(2,3,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n44 a hs hz hg hl hb he e0 e65 e39 (by linarith only [e39,e69,he])
@@ -2506,7 +2390,7 @@ def n204 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) 
 def n199 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(2,3),(2,4),(2,5),(3,4),(3,5),(3,7),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(1,2,3,4),(2,3,4,5),(3,4,6,7),(3,5,6,7),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(2,3,4,5),(3,4,6,7),(3,5,6,7),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n43 a hs hz hg hl hb he e0 e65 e39
@@ -2525,7 +2409,7 @@ def n210 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e69 : a 4+a 7=a 5+a 6) 
 def n209 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e69 : a 4+a 7=a 5+a 6) (e67 : a 3+a 7=a 4+a 6) (e59 : a 2+a 7=a 3+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,4),(1,5),(2,3),(2,4),(2,5),(2,6),(2,7),(3,6),(3,7),(4,7),(5,7),(6,7)]
-    [(0,1,3,4),(0,2,3,4),(1,2,3,4),(1,2,3,5),(1,2,4,5),(2,3,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(0,2,3,4),(1,2,3,4),(1,2,3,5),(1,2,4,5),(2,3,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he
   · linarith only [h0,h1,h2,h3,h4,h5,h6,e65,e0,e69,e67,e59,he]
@@ -2538,7 +2422,7 @@ def n209 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e69 : a 4+a 7=a 5+a 6) 
 def n208 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e69 : a 4+a 7=a 5+a 6) (e67 : a 3+a 7=a 4+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,4),(1,5),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,7),(5,7),(6,7)]
-    [(0,1,3,4),(1,2,4,5),(2,3,5,6),(2,3,5,7),(2,3,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(1,2,4,5),(2,3,5,6),(2,3,5,7),(2,3,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n128 a hs hz hg hl hb (by linarith only [e0,e69,e67,he]) e0 he (by linarith only [e65,e0,he]) e67
@@ -2550,7 +2434,7 @@ def n208 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e69 : a 4+a 7=a 5+a 6) 
 def n207 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e69 : a 4+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,4),(1,5),(2,4),(2,5),(2,6),(3,5),(3,7),(3,6),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,3,4),(1,2,4,5),(2,3,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(1,2,4,5),(2,3,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n196 a hs hz hg hl hb e65 e0 he e69
@@ -2561,7 +2445,7 @@ def n207 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) (e69 : a 4+a 7=a 5+a 6) 
 def n190 (e65 : a 3+a 6=a 4+a 5) (e0 : a 0+a 3=a 1+a 2) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,4),(1,5),(2,4),(2,5),(2,6),(3,5),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,3,4),(1,2,4,5),(2,3,5,6),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(1,2,4,5),(2,3,5,6),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n191 a hs hz hg hl hb e65 e0 he
@@ -2586,7 +2470,7 @@ def n216 (e65 : a 3+a 6=a 4+a 5) (e69 : a 4+a 7=a 5+a 6) (e67 : a 3+a 7=a 4+a 6)
 def n214 (e65 : a 3+a 6=a 4+a 5) (e69 : a 4+a 7=a 5+a 6) (e67 : a 3+a 7=a 4+a 6) (e59 : a 2+a 7=a 3+a 5) (e40 : a 1+a 6=a 2+a 4) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,2),(1,3),(1,4),(1,5),(1,6),(2,5),(2,6),(2,7),(3,6),(3,7),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(1,2,5,6),(2,3,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(0,1,2,4),(0,1,3,4),(1,2,5,6),(2,3,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n210 a hs hz hg hl hb e65 he e69 e67 e59 (by linarith only [e65,e40])
@@ -2598,7 +2482,7 @@ def n214 (e65 : a 3+a 6=a 4+a 5) (e69 : a 4+a 7=a 5+a 6) (e67 : a 3+a 7=a 4+a 6)
 def n213 (e65 : a 3+a 6=a 4+a 5) (e69 : a 4+a 7=a 5+a 6) (e67 : a 3+a 7=a 4+a 6) (e59 : a 2+a 7=a 3+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,4),(1,5),(1,6),(2,4),(2,5),(2,6),(2,7),(3,6),(3,7),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(1,2,4,5),(1,2,4,6),(1,2,5,6),(2,3,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(1,2,4,5),(1,2,4,6),(1,2,5,6),(2,3,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n209 a hs hz hg hl hb e65 he e69 e67 e59
@@ -2610,7 +2494,7 @@ def n213 (e65 : a 3+a 6=a 4+a 5) (e69 : a 4+a 7=a 5+a 6) (e67 : a 3+a 7=a 4+a 6)
 def n212 (e65 : a 3+a 6=a 4+a 5) (e69 : a 4+a 7=a 5+a 6) (e67 : a 3+a 7=a 4+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,4),(2,3),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(1,2,3,4),(2,3,5,6),(2,3,5,7),(2,3,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(1,2,3,4),(2,3,5,6),(2,3,5,7),(2,3,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n208 a hs hz hg hl hb e65 he e69 e67
@@ -2622,7 +2506,7 @@ def n212 (e65 : a 3+a 6=a 4+a 5) (e69 : a 4+a 7=a 5+a 6) (e67 : a 3+a 7=a 4+a 6)
 def n211 (e65 : a 3+a 6=a 4+a 5) (e69 : a 4+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,4),(2,3),(2,4),(2,5),(3,4),(3,5),(3,7),(3,6),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(1,2,3,4),(2,3,4,5),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(1,2,3,4),(2,3,4,5),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n207 a hs hz hg hl hb e65 he e69
@@ -2633,7 +2517,7 @@ def n211 (e65 : a 3+a 6=a 4+a 5) (e69 : a 4+a 7=a 5+a 6) : False := by
 def n189 (e65 : a 3+a 6=a 4+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,4),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(0,1,2,3),(1,2,3,4),(2,3,4,5),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(1,2,3,4),(2,3,4,5),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n190 a hs hz hg hl hb e65 he
@@ -2651,7 +2535,7 @@ def n222 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (
 def n221 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e66 : a 3+a 7=a 4+a 5) (e39 : a 1+a 5=a 2+a 4) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(1,6),(0,5),(1,5),(2,5),(2,6),(2,7),(3,6),(3,7),(4,6),(4,7),(5,7),(6,7)]
-    [(1,2,5,6),(0,1,4,5),(2,3,6,7),(2,4,6,7),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,5,6),(0,1,4,5),(2,3,6,7),(2,4,6,7),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n222 a hs hz hg hl hb e69 e0 e5 e66 e39 he
@@ -2663,7 +2547,7 @@ def n221 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (
 def n220 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (e66 : a 3+a 7=a 4+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,5),(0,3),(0,4),(1,4),(1,5),(2,4),(2,5),(2,6),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,4,5),(0,2,4,5),(1,2,4,5),(2,3,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,4,5),(0,2,4,5),(1,2,4,5),(2,3,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · linarith only [h0,h1,h2,h3,h4,h5,h6,e69,e0,e5,e66,he]
@@ -2675,7 +2559,7 @@ def n220 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) (
 def n219 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(5,7),(6,7)]
-    [(1,2,3,4),(2,3,4,5),(3,4,5,6),(3,4,5,7),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(2,3,4,5),(3,4,5,6),(3,4,5,7),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n35 a hs hz hg hl hb he e0 e5 e69
@@ -2687,7 +2571,7 @@ def n219 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e5 : a 0+a 4=a 1+a 3) :
 def n225 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) (e66 : a 3+a 7=a 4+a 5) (e42 : a 1+a 6=a 2+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(2,3),(2,4),(2,5),(2,6),(3,4),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7),(6,7)]
-    [(1,2,3,4),(2,3,4,5),(2,3,4,6),(2,3,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(2,3,4,5),(2,3,4,6),(2,3,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · linarith only [h0,h1,h2,h3,h4,h5,h6,e69,e0,e39,e66,e42,he]
@@ -2699,7 +2583,7 @@ def n225 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) 
 def n226 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) (e66 : a 3+a 7=a 4+a 5) (e60 : a 2+a 7=a 3+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,4),(2,3),(2,4),(2,6),(2,5),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,3,4),(0,2,3,4),(1,2,3,4),(2,3,5,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(0,2,3,4),(1,2,3,4),(2,3,5,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · linarith only [h0,h1,h2,h3,h4,h5,h6,e69,e0,e39,e66,e60,he]
@@ -2711,7 +2595,7 @@ def n226 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) 
 def n224 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) (e66 : a 3+a 7=a 4+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(1,6),(2,3),(1,5),(2,5),(2,6),(2,7),(3,6),(3,7),(4,6),(4,7),(5,7),(6,7)]
-    [(1,2,3,4),(1,2,3,6),(1,2,5,6),(1,2,3,5),(2,3,6,7),(2,4,6,7),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(1,2,3,6),(1,2,5,6),(1,2,3,5),(2,3,6,7),(2,4,6,7),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he
   · linarith only [h0,h1,h2,h3,h4,h5,h6,e69,e0,e39,e66,he]
@@ -2725,7 +2609,7 @@ def n224 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) 
 def n223 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(5,7),(6,7)]
-    [(1,2,3,4),(2,3,4,5),(3,4,5,6),(3,4,5,7),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(2,3,4,5),(3,4,5,6),(3,4,5,7),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n50 a hs hz hg hl hb he e0 e69 e39
@@ -2737,7 +2621,7 @@ def n223 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e39 : a 1+a 5=a 2+a 4) 
 def n229 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e58 : a 2+a 6=a 3+a 5) (e66 : a 3+a 7=a 4+a 5) (e42 : a 1+a 6=a 2+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(2,3),(2,4),(2,5),(2,7),(3,4),(2,6),(3,6),(3,7),(4,6),(4,7),(5,7),(6,7)]
-    [(1,2,3,4),(2,3,4,5),(2,3,4,7),(2,3,6,7),(2,4,6,7),(2,3,4,6),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(2,3,4,5),(2,3,4,7),(2,3,6,7),(2,4,6,7),(2,3,4,6),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he | he | he
   · linarith only [h0,h1,h2,h3,h4,h5,h6,e69,e0,e58,e66,e42,he]
@@ -2751,7 +2635,7 @@ def n229 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e58 : a 2+a 6=a 3+a 5) 
 def n228 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e58 : a 2+a 6=a 3+a 5) (e66 : a 3+a 7=a 4+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,4),(1,5),(1,6),(2,5),(2,7),(2,6),(3,6),(3,7),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,3,4),(1,2,5,6),(2,3,6,7),(2,4,6,7),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(1,2,5,6),(2,3,6,7),(2,4,6,7),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · linarith only [h0,h1,h2,h3,h4,h5,h6,e69,e0,e58,e66,he]
@@ -2770,7 +2654,7 @@ def n232 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e58 : a 2+a 6=a 3+a 5) 
 def n231 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e58 : a 2+a 6=a 3+a 5) (e67 : a 3+a 7=a 4+a 6) (e15 : a 0+a 4=a 2+a 3) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(1,6),(0,4),(0,5),(2,5),(1,5),(2,6),(3,6),(2,7),(3,7),(4,7),(5,7),(6,7)]
-    [(1,2,5,6),(0,1,3,4),(0,1,3,5),(0,1,4,5),(2,3,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,5,6),(0,1,3,4),(0,1,3,5),(0,1,4,5),(2,3,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n232 a hs hz hg hl hb e69 e0 e58 e67 e15 he
@@ -2782,7 +2666,7 @@ def n231 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e58 : a 2+a 6=a 3+a 5) 
 def n230 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e58 : a 2+a 6=a 3+a 5) (e67 : a 3+a 7=a 4+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,4),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(5,6),(5,7),(6,7)]
-    [(0,1,3,4),(0,2,3,4),(1,2,3,4),(2,3,4,5),(3,4,5,6)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(0,2,3,4),(1,2,3,4),(2,3,4,5),(3,4,5,6)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n128 a hs hz hg hl hb (by linarith only [e69,e0,e67,he]) e0 he e58 e67
@@ -2794,7 +2678,7 @@ def n230 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e58 : a 2+a 6=a 3+a 5) 
 def n227 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e58 : a 2+a 6=a 3+a 5) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(5,7),(6,7)]
-    [(1,2,3,4),(2,3,4,5),(3,4,5,6),(3,4,5,7),(3,4,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(2,3,4,5),(3,4,5,6),(3,4,5,7),(3,4,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n53 a hs hz hg hl hb he e0 e69 e58
@@ -2806,7 +2690,7 @@ def n227 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e58 : a 2+a 6=a 3+a 5) 
 def n234 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e67 : a 3+a 7=a 4+a 6) (e15 : a 0+a 4=a 2+a 3) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(0,4),(2,4),(2,5),(2,6),(2,7),(1,5),(3,5),(3,6),(3,7),(4,7),(5,7),(6,7)]
-    [(0,1,3,4),(2,3,5,6),(2,3,5,7),(2,3,6,7),(1,2,4,5)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(2,3,5,6),(2,3,5,7),(2,3,6,7),(1,2,4,5)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · linarith only [h0,h1,h2,h3,h4,h5,h6,e69,e0,e67,e15,he]
@@ -2818,7 +2702,7 @@ def n234 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e67 : a 3+a 7=a 4+a 6) 
 def n233 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e67 : a 3+a 7=a 4+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,4),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,3,4),(0,2,3,4),(1,2,3,4),(2,3,4,5),(3,4,5,6)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(0,2,3,4),(1,2,3,4),(2,3,4,5),(3,4,5,6)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he | he
   · exact n139 a hs hz hg hl hb (by linarith only [e0,e67,e69,he]) e0 he e69
@@ -2830,7 +2714,7 @@ def n233 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) (e67 : a 3+a 7=a 4+a 6) 
 def n218 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,4),(0,3),(1,3),(1,4),(1,5),(2,4),(2,5),(3,5),(3,6),(3,7),(2,6),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,3,4),(1,2,4,5),(3,4,6,7),(2,3,5,6)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,3,4),(1,2,4,5),(3,4,6,7),(2,3,5,6)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n219 a hs hz hg hl hb e69 e0 he
@@ -2841,7 +2725,7 @@ def n218 (e69 : a 4+a 7=a 5+a 6) (e0 : a 0+a 3=a 1+a 2) : False := by
 def n217 (e69 : a 4+a 7=a 5+a 6) : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,2),(1,3),(1,4),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(5,7),(6,7)]
-    [(0,1,2,3),(1,2,3,4),(2,3,4,5),(3,4,5,6)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(0,1,2,3),(1,2,3,4),(2,3,4,5),(3,4,5,6)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n218 a hs hz hg hl hb e69 he
@@ -2852,7 +2736,7 @@ def n217 (e69 : a 4+a 7=a 5+a 6) : False := by
 def n0 : False := by
   obtain ⟨h0,h1,h2,h3,h4,h5,h6⟩ := adjacent a hs
   have h := collision_explicit a hs [(0,1),(0,2),(1,2),(1,3),(1,4),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(5,6),(5,7),(6,7)]
-    [(1,2,3,4),(2,3,4,5),(3,4,5,6),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+    [(1,2,3,4),(2,3,4,5),(3,4,5,6),(4,5,6,7)] hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
   rcases h with he | he | he | he
   · exact n1 a hs hz hg hl hb he
@@ -2891,13 +2775,6 @@ theorem proposition16_base8 (A : Finset ℕ) (l : ℕ) (hc : A.card = 8)
   exact n0 a hs hz (by rwa [hA]) ht (by rw [hA]; omega)
 
 -- Corollary 17 at k = 8, in the requested H4 form.
-theorem base8 (A : Finset ℕ) (l : ℕ) (hc : A.card = 8)
-    (h0 : 0 ∈ A) (hl : l ∈ A) (_hb : ∀ a ∈ A, a ≤ l)
-    (hg : A.gcd id = 1) (hlarge : 2 * 8 ≤ l + 2)
-    (_hsecond : ∃ a ∈ A, a ≠ l ∧ 2 * 8 ≤ a + 4) :
-    3 * 8 - 7 ≤ (OMA.S_arxiv_2608_04760.restrictedSumset A).card := by
-  exact proposition16_base8 A l hc h0 hl hg (by omega)
-
 end H4Cover
 
 theorem OMA.solution : OMA.R_arxiv_2608_04760_R1_H4_R1_H2_R1.H1 := by
