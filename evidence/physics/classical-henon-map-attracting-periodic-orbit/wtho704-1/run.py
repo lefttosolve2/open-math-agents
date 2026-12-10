@@ -48,7 +48,7 @@ from fractions import Fraction
 import numpy as np
 
 # Target maximum excluded period (certifies theta in [0, 1/(P_MAX + 1)])
-P_MAX = 66
+P_MAX = 68
 
 # Exact int64 coordinate grid D = 2^22 (resolution 2.384e-7)
 D = 1 << 22
@@ -1088,30 +1088,23 @@ def dyadic_excludes(bl, bh, max_nodes=512):
             return lower, upper
         if not np.isfinite(approximate).all():
             return lower, upper
-        y = [[round(float(e) * matrix_scale) for e in row] for row in approximate]
-        f = [(10 * mid[(k+1) % period] - 3 * mid[(k-1) % period] - 10 * scale) * scale
-             + 14 * mid[k] ** 2 for k in range(period)]
-        disp = [(l-m, h-m) for l, h, m in zip(lower, upper, mid)]
-        lo_out, hi_out = [], []
+        # Symmetric dyadic secant bound. All entries of Y, m, d, and the
+        # matrix arithmetic below are Python integers; NumPy only schedules them.
+        y = np.array([[round(float(e) * matrix_scale) for e in row]
+                      for row in approximate], dtype=object)
+        m = np.array(mid, dtype=object)
+        radius = np.array([max(mk-lo, hi-mk) for lo, hi, mk in zip(lower, upper, mid)],
+                          dtype=object)
+        f = (10 * np.roll(m, -1) - 3 * np.roll(m, 1) - 10 * scale) * scale + 14 * m * m
         divisor = matrix_scale * scale
-        for i, row in enumerate(y):
-            base = mid[i] * divisor - sum(e * val for e, val in zip(row, f))
-            low = high = base
-            for k, e in enumerate(row):
-                # Use the exact secant 14*(x_k+m_k) for the quadratic remainder.
-                a = ((matrix_scale if i == k else 0) - 10 * row[(k-1) % period]
-                     + 3 * row[(k+1) % period]) * scale
-                e0 = a - 14 * e * (lower[k] + mid[k])
-                e1 = a - 14 * e * (upper[k] + mid[k])
-                pl, ph = product_bounds(e0, e1, *disp[k])
-                low += pl
-                high += ph
-            lo = max(lower[i], low // divisor)
-            hi = min(upper[i], ceil_div(high, divisor))
-            if lo > hi:
-                return None
-            lo_out.append(lo)
-            hi_out.append(hi)
+        base = m * divisor - y @ f
+        residual = (matrix_scale * np.eye(period, dtype=object) - 10 * np.roll(y, 1, axis=1)
+                    + 3 * np.roll(y, -1, axis=1)) * scale - 28 * y * m
+        spread = np.abs(residual) @ radius + 14 * (np.abs(y) @ (radius * radius))
+        lo_out = [max(lo, int(value) // divisor) for lo, value in zip(lower, base-spread)]
+        hi_out = [min(hi, ceil_div(int(value), divisor)) for hi, value in zip(upper, base+spread)]
+        if any(lo > hi for lo, hi in zip(lo_out, hi_out)):
+            return None
         return lo_out, hi_out
 
     stack = [([endpoint(v, False) for v in bl], [endpoint(v, True) for v in bh])]
@@ -1377,7 +1370,7 @@ def main():
 
     # --- Case 2: M_R + 1 <= p <= P_MAX (pure-bitmask LEFT |U|=21 + RIGHT M_R=49 MITM) ---
     U_LEN = 21
-    assert P_MAX - M_R <= U_LEN - 4
+    assert 0 < P_MAX - M_R <= U_LEN - 2
     t_u = time.time()
     cid = np.arange(len(c_words), dtype=np.int32)
     top19 = (c_words >> 6).astype(np.int64)
@@ -1390,10 +1383,14 @@ def main():
         cid = np.concatenate([cid[ok0], cid[ok1]])
         top19 = np.concatenate([k0[ok0] >> 1, k1[ok1] >> 1])
         u_bits = np.concatenate([u_bits[ok0], u_bits[ok1] | (1 << step)])
-    c_of_u = c_words[cid]
-    del cid, top19
+    # Sort the whole symbolic key once. Every shorter overlap is a prefix
+    # of this same nonnegative packed key, with G free trailing bits.
+    sorted_words = (c_words[cid] << U_LEN) | u_bits
+    del cid, top19, u_bits
+    sorted_words.sort()
+    extension_mask = (1 << U_LEN) - 1
     r_c = wU >> (M_R - 25)
-    print(f"[henon-sink] Built pure-bitmask LEFT |U|={U_LEN}: {len(u_bits):,} words in {time.time() - t_u:.2f}s", file=sys.stderr, flush=True)
+    print(f"[henon-sink] Built pure-bitmask LEFT |U|={U_LEN}: {len(sorted_words):,} words in {time.time() - t_u:.2f}s", file=sys.stderr, flush=True)
 
     BS = 8192
     R_CHUNK = 384
@@ -1402,27 +1399,22 @@ def main():
         G = p - M_R
         m = U_LEN - G
         mask_m = (1 << m) - 1
-        key_u = (c_of_u << m) | (u_bits >> (U_LEN - m))
         key_r = (r_c << m) | (wU & mask_m)
-        ord_u = np.argsort(key_u)
-        su = key_u[ord_u]
-        u_sorted = u_bits[ord_u]
-        del key_u, ord_u
 
         n_seam_p = 0
         iv_p = 0
         for r_st in range(0, NU, R_CHUNK):
             r_en = min(r_st + R_CHUNK, NU)
             kr_c = key_r[r_st:r_en]
-            lo = np.searchsorted(su, kr_c, side="left")
-            hi = np.searchsorted(su, kr_c, side="right")
+            lo = np.searchsorted(sorted_words, kr_c << G, side="left")
+            hi = np.searchsorted(sorted_words, (kr_c + 1) << G, side="left")
             counts = hi - lo
             tot = int(np.sum(counts))
             if tot == 0:
                 continue
             r_idx = np.repeat(np.arange(r_st, r_en, dtype=np.int32), counts)
             offsets = np.arange(tot, dtype=np.int64) - np.repeat(np.cumsum(counts) - counts, counts)
-            uu = u_sorted[np.repeat(lo, counts) + offsets]
+            uu = sorted_words[np.repeat(lo, counts) + offsets] & extension_mask
             stream = (((wU[r_idx] >> m) & ((1 << 19) - 1)) << U_LEN) | uu
             alive = np.ones(tot, dtype=bool)
             for k in range(G):
@@ -1456,7 +1448,6 @@ def main():
                 rem, ivc = eliminate_batch_union(fl, fh, bs, inA_U[ri], inB_U[ri], L0)
                 iv_p += ivc
                 assert rem == 0, f"Period p={p} left {rem} unresolved boxes!"
-        del su, u_sorted
         tot_cand += n_seam_p
         tot_iv += iv_p
         if p >= 50:
