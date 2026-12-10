@@ -16,14 +16,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a161817.main := by
     rw [show (j+1+1)/2=(j+1)/2 by omega]
     omega
   let s j := if j % 2 = 0 then t (j+k) else t j
-  have S j : s (j+1) = s j ↔ t j ≠ t (j+k) := by
-    simp only [s, Nat.add_right_comm j 1 k]
-    grind
+  have S j : s (j+1) = s j ↔ t j ≠ t (j+k) := by grind
   have E : ∀ j, n < j → j ≤ m → s j = s (n+1) := by
     apply Nat.le_induction
     · exact fun _ => rfl
-    · intro j a ih b
-      exact ((S _).2 (H _ a b)).trans (ih (by omega))
+    · grind
   have := E m h le_rfl
   dsimp only [s] at *
   grind

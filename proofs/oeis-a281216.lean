@@ -22,12 +22,8 @@ private theorem radius_plus (x y : ℤ) :
     radius (x + 1) y = if 0 ≤ x then radius x y + 1 else radius x y - 1 := by
   unfold radius
   split_ifs with hx
-  · have h := Int.natAbs_of_nonneg hx
-    have h' := Int.natAbs_of_nonneg (show 0 ≤ x + 1 by omega)
-    omega
-  · have h := Int.ofNat_natAbs_of_nonpos (show x ≤ 0 by omega)
-    have h' := Int.ofNat_natAbs_of_nonpos (show x + 1 ≤ 0 by omega)
-    omega
+  · omega
+  · omega
 
 private theorem radius_minus (x y : ℤ) :
     radius (x - 1) y = if x ≤ 0 then radius x y + 1 else radius x y - 1 := by
@@ -167,14 +163,8 @@ private theorem generating_function :
     have a₁ : a 1 = 3 := by decide
     have a₂ : a 2 = 4 := by decide
     have a₃ : a 3 = 14 := by decide
-    have a₄ : a 4 = 17 := by
-      have h := step 2
-      norm_num [a₂, low, profile] at h
-      exact h
-    have a₅ : a 5 = 59 := by
-      have h := step 3
-      norm_num [a₃, low, profile] at h
-      exact h
+    have a₄ : a 4 = 17 := by rfl
+    have a₅ : a 5 = 59 := by rfl
     interval_cases n <;>
       simp only [map_add, map_sub, coeff_C_mul, coeff_X_pow_mul', coeff_X, coeff_X_pow,
         coeff_one, A, coeff_mk] <;>

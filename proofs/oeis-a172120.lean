@@ -47,10 +47,7 @@ private lemma image_min {s : Finset ℕ} {f : ℕ → ℕ} {a : ℕ} (ha : a ∈
     exact WithTop.coe_le_coe.mp hh
   · intro h
     apply le_antisymm
-    · apply Finset.le_min
-      intro y hy
-      obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
-      exact WithTop.coe_le_coe.mpr (h x hx)
+    · simp_all
     · exact Finset.min_le (Finset.mem_image_of_mem f ha)
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a172120.main := by
@@ -79,10 +76,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a172120.main := by
   change (1 < t.card) ↔ _
   rw [Finset.one_lt_card]
   constructor
-  · rintro ⟨a, ha, b, hb, hab⟩
-    obtain ⟨ha', hqa⟩ := (ht a).mp ha
-    obtain ⟨hb', hqb⟩ := (ht b).mp hb
-    exact ⟨a, b, hab, ha', hb', fun x hx => ⟨hqa x hx, hqb x hx⟩⟩
-  · rintro ⟨a, b, hab, ha, hb, hq⟩
-    exact ⟨a, (ht a).mpr ⟨ha, fun x hx => (hq x hx).1⟩,
-      b, (ht b).mpr ⟨hb, fun x hx => (hq x hx).2⟩, hab⟩
+  · grind
+  · grind

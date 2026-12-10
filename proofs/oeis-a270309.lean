@@ -1,6 +1,6 @@
 import OMAStatements.S_oeis_a270309
--- Credit: @LordMike. Shortened from the proof by @zarnab222-dev.
 import Mathlib
+-- Credit: @LordMike. Shortened from the proof by @zarnab222-dev.
 open Finset
 
 
@@ -35,12 +35,8 @@ theorem OMA.row270309 (n : ℕ) : rowSum n = 2 * ∑ x ∈ Icc 1 n, t n x ^ 2 :=
   have hA : ∑ x ∈ (Icc 1 (2 * n)).filter (fun k => k ≤ n), T n x =
       ∑ x ∈ Icc 1 n, t n x ^ 2 := by
     apply sum_nbij' (fun k => k) (fun k => k)
-    · intro k hk
-      simp only [mem_filter, mem_Icc] at hk ⊢
-      omega
-    · intro k hk
-      simp only [mem_filter, mem_Icc] at hk ⊢
-      omega
+    · grind
+    · grind
     · intro k _
       rfl
     · intro k _
@@ -51,18 +47,10 @@ theorem OMA.row270309 (n : ℕ) : rowSum n = 2 * ∑ x ∈ Icc 1 n, t n x ^ 2 :=
   have hB : ∑ x ∈ (Icc 1 (2 * n)).filter (fun k => ¬ k ≤ n), T n x =
       ∑ x ∈ Icc 1 n, t n x ^ 2 := by
     apply sum_nbij' (fun k => 2 * n + 1 - k) (fun k => 2 * n + 1 - k)
-    · intro k hk
-      simp only [mem_filter, mem_Icc] at hk ⊢
-      omega
-    · intro k hk
-      simp only [mem_filter, mem_Icc] at hk ⊢
-      omega
-    · intro k hk
-      simp only [mem_filter, mem_Icc] at hk
-      omega
-    · intro k hk
-      simp only [mem_Icc] at hk
-      omega
+    · grind
+    · grind
+    · grind
+    · grind
     · intro k hk
       have h := (mem_filter.mp hk).2
       simp only [T, if_neg h]
@@ -100,15 +88,9 @@ theorem OMA.even270309 (m : ℕ) :
   have hA : ∑ x ∈ (Icc 1 (2 * m)).filter (fun k => k % 2 = 0), t (2 * m) x ^ 2 =
       ∑ x ∈ Icc 1 m, x ^ 2 := by
     apply sum_nbij' (fun k => k / 2) (fun x => 2 * x)
-    · intro k hk
-      simp only [mem_filter, mem_Icc] at hk ⊢
-      omega
-    · intro x hx
-      simp only [mem_filter, mem_Icc] at hx ⊢
-      omega
-    · intro k hk
-      simp only [mem_filter, mem_Icc] at hk
-      omega
+    · grind
+    · grind
+    · grind
     · intro x hx
       omega
     · intro k hk
@@ -117,22 +99,14 @@ theorem OMA.even270309 (m : ℕ) :
   have hB : ∑ x ∈ (Icc 1 (2 * m)).filter (fun k => ¬ k % 2 = 0), t (2 * m) x ^ 2 =
       ∑ x ∈ Icc 1 m, x ^ 2 := by
     apply sum_nbij' (fun k => m - (k - 1) / 2) (fun x => 2 * (m - x) + 1)
-    · intro k hk
-      simp only [mem_filter, mem_Icc] at hk ⊢
-      omega
-    · intro x hx
-      simp only [mem_filter, mem_Icc] at hx ⊢
-      omega
-    · intro k hk
-      simp only [mem_filter, mem_Icc] at hk
-      omega
-    · intro x hx
-      simp only [mem_Icc] at hx
-      omega
+    · grind
+    · grind
+    · grind
+    · grind
     · intro k hk
       have h2 := (mem_filter.mp hk).2
       simp only [t, if_pos h1, if_neg h2]
-      rw [Nat.mul_div_cancel_left m (by norm_num : 0 < 2)]
+      simp
   rw [hA, hB]
   ring
 

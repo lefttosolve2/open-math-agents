@@ -35,16 +35,7 @@ theorem S_eq (m : ℕ) (hm : 1 ≤ m) :
     S m = ∑ d ∈ m.divisors, ((moebius d : ℤ) : ℂ) *
         exp ((Real.pi : ℂ) * I / 15) ^ d := by
   unfold S
-  have hdiv : m.divisors = (Finset.Icc 1 m).filter (fun k => k ∣ m) := by
-    ext d
-    simp only [Nat.mem_divisors, Finset.mem_filter, Finset.mem_Icc]
-    constructor
-    · rintro ⟨hd, _⟩
-      have h1 : 0 < d := Nat.pos_of_dvd_of_pos hd (by omega)
-      have h2 : d ≤ m := Nat.le_of_dvd (by omega) hd
-      exact ⟨⟨by omega, h2⟩, hd⟩
-    · rintro ⟨_, hd⟩
-      exact ⟨hd, by omega⟩
+  have hdiv : m.divisors = (Finset.Icc 1 m).filter (fun k => k ∣ m) := by rfl
   rw [hdiv, Finset.sum_filter]
   apply Finset.sum_congr rfl
   intro k _
@@ -99,12 +90,9 @@ theorem zero6061 : MZero 6061 := by
   have h30 : z ^ 30 = 1 := by
     rw [← hz]
     exact z30
-  have e209 : z ^ 209 = z ^ 29 := by
-    rw [show (209 : ℕ) = 30 * 6 + 29 by norm_num, pow_add, pow_mul, h30, one_pow, one_mul]
-  have e319 : z ^ 319 = z ^ 19 := by
-    rw [show (319 : ℕ) = 30 * 10 + 19 by norm_num, pow_add, pow_mul, h30, one_pow, one_mul]
-  have e551 : z ^ 551 = z ^ 11 := by
-    rw [show (551 : ℕ) = 30 * 18 + 11 by norm_num, pow_add, pow_mul, h30, one_pow, one_mul]
+  have e209 : z ^ 209 = z ^ 29 := by grind
+  have e319 : z ^ 319 = z ^ 19 := by grind
+  have e551 : z ^ 551 = z ^ 11 := by grind
   have e6061 : z ^ 6061 = z ^ 1 := by
     rw [show (6061 : ℕ) = 30 * 202 + 1 by norm_num, pow_add, pow_mul, h30, one_pow, one_mul]
   rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_insert (by decide),

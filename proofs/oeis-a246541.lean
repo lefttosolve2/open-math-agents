@@ -19,8 +19,7 @@ lemma card_sqs_equiv {G H : Type*} [Group G] [Group H] [Fintype G] [Fintype H]
     constructor
     · rintro ⟨y, rfl⟩
       exact ⟨(e.symm y) ^ 2, ⟨_, rfl⟩, by simp [map_pow]⟩
-    · rintro ⟨g, ⟨x, rfl⟩, rfl⟩
-      exact ⟨e x, by simp [map_pow]⟩
+    · aesop
   rw [this, card_map]
 
 lemma card_sqs_prod {G H : Type*} [Group G] [Group H] [Fintype G] [Fintype H]
@@ -29,11 +28,8 @@ lemma card_sqs_prod {G H : Type*} [Group G] [Group H] [Fintype G] [Fintype H]
     ext ⟨g, h⟩
     simp only [sqs, mem_image, mem_univ, true_and, mem_product]
     constructor
-    · rintro ⟨⟨x, y⟩, hxy⟩
-      simp only [Prod.pow_mk, Prod.mk.injEq] at hxy
-      exact ⟨⟨x, hxy.1⟩, ⟨y, hxy.2⟩⟩
-    · rintro ⟨⟨x, hx⟩, ⟨y, hy⟩⟩
-      exact ⟨(x, y), by simp [hx, hy]⟩
+    · simp
+    · simp
   rw [this, card_product]
 
 lemma card_sqs_of_card_one (G : Type*) [Group G] [Fintype G] [DecidableEq G]
@@ -73,18 +69,13 @@ lemma two_mul_card_sqs_odd (p : ℕ) [hp : Fact p.Prime] (hp2 : p ≠ 2) :
           rw [← Units.val_pow_eq_pow_val, h, Units.val_pow_eq_pow_val]
         rcases sq_eq_sq_iff_eq_or_eq_neg.1 h' with h1 | h1
         · left; exact Units.ext h1
-        · right; exact Units.ext (by rw [h1, Units.val_neg])
-      · rintro (rfl | rfl)
-        · rfl
-        · exact neg_sq a
+        · aesop
+      · aesop
     rw [hset, card_pair hne]
   have hsum := card_eq_sum_card_image (fun g : (ZMod p)ˣ => g ^ 2) (univ : Finset (ZMod p)ˣ)
   rw [card_univ, hcard] at hsum
   rw [hsum, show image (fun g : (ZMod p)ˣ => g ^ 2) univ = sqs (ZMod p)ˣ from rfl,
     Finset.sum_congr rfl hfib, sum_const, smul_eq_mul, mul_comm]
-
-lemma card_sqs_two : (sqs (ZMod 2)ˣ).card = 1 :=
-  card_sqs_of_card_one _ (by rw [ZMod.card_units 2])
 
 lemma coprime_firstPrimesProd (k : ℕ) : Nat.Coprime (firstPrimesProd k) (Nat.nth Nat.Prime k) := by
   unfold firstPrimesProd
