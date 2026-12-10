@@ -1,0 +1,8 @@
+import OMAStatements.S_mo_238012
+import Mathlib
+
+theorem OMA.solution : type_of% @OMA.S_mo_238012.main := by
+  intro A
+  simp only [Matrix.det_fin_two]
+  revert A
+  decide +kernel
