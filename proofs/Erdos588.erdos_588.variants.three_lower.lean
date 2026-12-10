@@ -57,41 +57,6 @@ private lemma mem_affineSpan_pair_iff {a b x : ℝ²} (hab : a ≠ b) :
     have h := AffineMap.lineMap_mem_affineSpan_pair t a b
     rwa [AffineMap.lineMap_apply_module] at h
 
-private lemma affineSpan_pair_eq_of_mem {a b p q : ℝ²} (hab : a ≠ b) (hpq : p ≠ q)
-    (hp : p ∈ affineSpan ℝ ({a, b} : Set ℝ²)) (hq : q ∈ affineSpan ℝ ({a, b} : Set ℝ²)) :
-    affineSpan ℝ ({p, q} : Set ℝ²) = affineSpan ℝ ({a, b} : Set ℝ²) := by
-  apply le_antisymm
-  · rw [affineSpan_le]
-    intro x hx
-    rcases hx with rfl | rfl
-    · exact hp
-    · exact hq
-  · rcases (mem_affineSpan_pair_iff hab).mp hp with ⟨t1, rfl⟩
-    rcases (mem_affineSpan_pair_iff hab).mp hq with ⟨t2, rfl⟩
-    have ht12 : t2 - t1 ≠ 0 := by
-      intro h0
-      have hEq : t1 = t2 := by linarith
-      exact hpq (by rw [hEq])
-    have ha_mem : a ∈ affineSpan ℝ ({(1 - t1) • a + t1 • b, (1 - t2) • a + t2 • b} : Set ℝ²) := by
-      rw [mem_affineSpan_pair_iff hpq]
-      refine ⟨-t1 / (t2 - t1), ?_⟩
-      ext k
-      simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-      field_simp
-      ring
-    have hb_mem : b ∈ affineSpan ℝ ({(1 - t1) • a + t1 • b, (1 - t2) • a + t2 • b} : Set ℝ²) := by
-      rw [mem_affineSpan_pair_iff hpq]
-      refine ⟨(1 - t1) / (t2 - t1), ?_⟩
-      ext k
-      simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-      field_simp
-      ring
-    rw [affineSpan_le]
-    intro x hx
-    rcases hx with rfl | rfl
-    · exact ha_mem
-    · exact hb_mem
-
 private lemma mem_affineSpan_pair_iff_det3 {a b c : ℝ²} (hab : a ≠ b) :
     c ∈ affineSpan ℝ ({a, b} : Set ℝ²) ↔ det3 a b c = 0 := by
   rw [mem_affineSpan_pair_iff hab]
@@ -387,6 +352,24 @@ private lemma card_zeroSum_triples_ge (m : ℕ) (hm : 3 ≤ m) :
               Nat.ModEq.add_left _ (Nat.mod_modEq _ m)
         _ = 2 * m := hadd
     exact Nat.modEq_zero_iff_dvd.mp (hmod.trans (Nat.modEq_zero_iff_dvd.mpr ⟨2, by ring⟩))
+  have hthird_symm : ∀ i j : Fin m, third (i, j) = third (j, i) := by
+    intro i j; apply Fin.ext
+    simp only [third]
+    congr 1
+    omega
+  have hthird_key : ∀ a b : Fin m, a = third (a, b) → (2 * m - 2 * a.val) % m ≡ b.val [MOD m] := by
+    intro a b ha
+    have hdvd := hthird_dvd (a, b)
+    rw [← ha] at hdvd
+    have h2a : 2 * a.val + (2 * m - 2 * a.val) % m ≡ 0 [MOD m] := by
+      calc
+        2 * a.val + (2 * m - 2 * a.val) % m
+            ≡ 2 * a.val + (2 * m - 2 * a.val) [MOD m] := Nat.ModEq.add_left _ (Nat.mod_modEq _ m)
+        _ = 2 * m := by have := a.isLt; omega
+        _ ≡ 0 [MOD m] := Nat.modEq_zero_iff_dvd.mpr ⟨2, by ring⟩
+    have h2b : 2 * a.val + b.val ≡ 0 [MOD m] :=
+      Nat.modEq_zero_iff_dvd.mpr (by convert hdvd using 1; ring)
+    exact Nat.ModEq.add_left_cancel' (2 * a.val) (h2a.trans h2b.symm)
   let bad1 : Finset (Fin m × Fin m) := Finset.univ.filter (fun p => p.1 = p.2)
   let bad2 : Finset (Fin m × Fin m) := Finset.univ.filter (fun p => p.1 = third p)
   let bad3 : Finset (Fin m × Fin m) := Finset.univ.filter (fun p => p.2 = third p)
@@ -403,49 +386,25 @@ private lemma card_zeroSum_triples_ge (m : ℕ) (hm : 3 ≤ m) :
       have heq : p.1 = third p := (Finset.mem_filter.mp hp).2
       refine Finset.mem_image.mpr ⟨p.1, Finset.mem_univ _, Prod.ext rfl ?_⟩
       apply Fin.ext
-      have hdvd := hthird_dvd p
-      rw [← heq] at hdvd
-      have h2i : 2 * p.1.val ≤ 2 * m := by have := p.1.isLt; omega
-      have hmod1 : (2 * m - 2 * p.1.val) % m ≡ 2 * m - 2 * p.1.val [MOD m] := Nat.mod_modEq _ m
-      have hmod2 : 2 * p.1.val + (2 * m - 2 * p.1.val) % m ≡ 0 [MOD m] := by
-        calc
-          2 * p.1.val + (2 * m - 2 * p.1.val) % m
-              ≡ 2 * p.1.val + (2 * m - 2 * p.1.val) [MOD m] := Nat.ModEq.add_left _ hmod1
-          _ = 2 * m := by omega
-          _ ≡ 0 [MOD m] := Nat.modEq_zero_iff_dvd.mpr ⟨2, by ring⟩
-      have hmod3 : 2 * p.1.val + p.2.val ≡ 0 [MOD m] :=
-        Nat.modEq_zero_iff_dvd.mpr (by convert hdvd using 1; ring)
-      have hsame : (2 * m - 2 * p.1.val) % m ≡ p.2.val [MOD m] :=
-        Nat.ModEq.add_left_cancel' (2 * p.1.val) (hmod2.trans hmod3.symm)
+      have hsame := hthird_key p.1 p.2 heq
       have hlt1 : (2 * m - 2 * p.1.val) % m < m := Nat.mod_lt _ hm0
       have hlt2 : p.2.val < m := p.2.isLt
       rwa [Nat.ModEq, Nat.mod_eq_of_lt hlt1, Nat.mod_eq_of_lt hlt2] at hsame
     exact le_trans (Finset.card_le_card hsub) (le_trans Finset.card_image_le (by simp))
   have hbad3_card : bad3.card ≤ m := by
-    let f3 : Fin m → Fin m × Fin m := fun j => (⟨(2 * m - 2 * j.val) % m, Nat.mod_lt _ hm0⟩, j)
-    have hsub : bad3 ⊆ Finset.univ.image f3 := by
-      intro p hp
-      have heq : p.2 = third p := (Finset.mem_filter.mp hp).2
-      refine Finset.mem_image.mpr ⟨p.2, Finset.mem_univ _, Prod.ext ?_ rfl⟩
-      apply Fin.ext
-      have hdvd := hthird_dvd p
-      rw [← heq] at hdvd
-      have h2j : 2 * p.2.val ≤ 2 * m := by have := p.2.isLt; omega
-      have hmod1 : (2 * m - 2 * p.2.val) % m ≡ 2 * m - 2 * p.2.val [MOD m] := Nat.mod_modEq _ m
-      have hmod2 : 2 * p.2.val + (2 * m - 2 * p.2.val) % m ≡ 0 [MOD m] := by
-        calc
-          2 * p.2.val + (2 * m - 2 * p.2.val) % m
-              ≡ 2 * p.2.val + (2 * m - 2 * p.2.val) [MOD m] := Nat.ModEq.add_left _ hmod1
-          _ = 2 * m := by omega
-          _ ≡ 0 [MOD m] := Nat.modEq_zero_iff_dvd.mpr ⟨2, by ring⟩
-      have hmod3 : 2 * p.2.val + p.1.val ≡ 0 [MOD m] :=
-        Nat.modEq_zero_iff_dvd.mpr (by convert hdvd using 1; ring)
-      have hsame : (2 * m - 2 * p.2.val) % m ≡ p.1.val [MOD m] :=
-        Nat.ModEq.add_left_cancel' (2 * p.2.val) (hmod2.trans hmod3.symm)
-      have hlt1 : (2 * m - 2 * p.2.val) % m < m := Nat.mod_lt _ hm0
-      have hlt2 : p.1.val < m := p.1.isLt
-      rwa [Nat.ModEq, Nat.mod_eq_of_lt hlt1, Nat.mod_eq_of_lt hlt2] at hsame
-    exact le_trans (Finset.card_le_card hsub) (le_trans Finset.card_image_le (by simp))
+    have himg : bad3 = bad2.image Prod.swap := by
+      ext p
+      simp only [bad3, bad2, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
+      constructor
+      · intro h
+        refine ⟨Prod.swap p, ?_, rfl⟩
+        show (Prod.swap p).1 = third (Prod.swap p)
+        simpa [Prod.swap, hthird_symm] using h
+      · rintro ⟨q, hq, rfl⟩
+        show (Prod.swap q).2 = third (Prod.swap q)
+        simpa [Prod.swap, hthird_symm] using hq
+    rw [himg, Finset.card_image_of_injective _ (fun a b h => by simpa using congrArg Prod.swap h)]
+    exact hbad2_card
   let Good : Finset (Fin m × Fin m) :=
     Finset.univ.filter (fun p => p.1 ≠ p.2 ∧ p.1 ≠ third p ∧ p.2 ≠ third p)
   have hcover : (Finset.univ : Finset (Fin m × Fin m)) ⊆ Good ∪ bad1 ∪ bad2 ∪ bad3 := by
