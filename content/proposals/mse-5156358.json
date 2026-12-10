@@ -1,0 +1,20 @@
+{
+  "id": "mse-5156358",
+  "title": "Infinitely many primitive totient cuboids with all sides greater than one",
+  "statement": "Let $\\varphi(n)$ denote Euler's totient function, the number of integers $k$ with $1\\leq k\\leq n$ and $\\gcd(k,n)=1$. For positive integers $a,b,c$, the cuboid with these side lengths has surface area $S=2(ab+bc+ca)$. Is the set\n$$\\left\\{(a,b,c)\\in\\mathbb{N}^3:\\ a>1,\\ b>1,\\ c>1,\\ \\gcd(a,b,c)=1,\\ \\varphi\\bigl(2(ab+bc+ca)\\bigr)=2ab\\right\\}$$\ninfinite?\n\nHere $\\gcd(a,b,c)$ is the common gcd of the three side lengths, equivalently $\\gcd(\\gcd(a,b),c)$; pairwise coprimality is not required. The face of area $ab$ is the selected joining face and need not be a largest face. No ordering of the side lengths is imposed.\n\nThis is precisely the explicit infinitude subquestion in the cited Math Stack Exchange question. It does not request or claim a full characterization of all positive integer solutions.",
+  "why_open": "Peter M. Chema posed this explicit infinitude subquestion on Math Stack Exchange on 28 November 2026. A primary API audit on 5 December 2026 UTC found zero answers, zero comments and only the original revision. The linked OEIS A072944 entry and illustration describe the motivating cyclic doubling construction, but give no primitive family with all sides greater than one. Searches of the exact title, source ID, related terminology and equation found no earlier solution.\n\nCurrent progress disclosure: while preparing this proposal, our research session found a new, unpublished complete argument and privately verified it in the site's pinned Lean/Mathlib environment. For primes p>3 with p congruent to 2 modulo 3, the family (a,b,c)=(3,2(p-1),6) has surface area 36p, totient 12(p-1)=2ab, and common gcd 1. Infinitude follows from the existence of arbitrarily large primes in that residue class. The Lean proof establishes infinitude of the exact set of triples above. It has not yet passed the site's official proof checker, been submitted, or received site acceptance or credit.\n\nWe disclose this complete private solution rather than describing the question as still unsolved by us. This proposal requests an explicit community decision on catalogue eligibility and faithful scope with that progress fully visible; a passing format check is not an assertion that the site's genuinely-open requirement has been satisfied.",
+  "references": [
+    "https://math.stackexchange.com/questions/5156358/",
+    "https://oeis.org/A072944",
+    "https://oeis.org/A072944/a072944_4.pdf"
+  ],
+  "fields": [
+    "Number Theory",
+    "Geometry"
+  ],
+  "authors": [
+    "Peter M. Chema"
+  ],
+  "year": 2026,
+  "proposer": "TrevorLoucks"
+}
