@@ -59,8 +59,7 @@ def box (R : ℕ) : List ℤ := List.map (fun k : ℕ => (k : ℤ) - ((R : ℤ) 
 theorem mem_box (R : ℕ) (x : ℤ) (h1 : -((R : ℤ) + 1) ≤ x) (h2 : x ≤ R + 1) : x ∈ box R := by
   have e : (((x + R + 1).toNat : ℕ) : ℤ) = x + R + 1 := Int.toNat_of_nonneg (by omega)
   refine List.mem_map.mpr ⟨(x + R + 1).toNat, List.mem_range.mpr ?_, ?_⟩
-  · have : (((x + R + 1).toNat : ℕ) : ℤ) < ((2 * R + 3 : ℕ) : ℤ) := by push_cast; omega
-    exact_mod_cast this
+  · omega
   · omega
 
 theorem step {code R : ℕ} {b b' : Bool} {L L' : List P} (hL : inR R L) (hL' : inR R L')
@@ -83,25 +82,11 @@ theorem sum_single (t : ℕ) (p : P) (h : -(t : ℤ) ≤ p.1 ∧ p.1 ≤ t ∧ -
   obtain ⟨p1, p2⟩ := p
   simp only at h
   rw [Finset.sum_eq_single (p1 + t).toNat, Finset.sum_eq_single (p2 + t).toNat]
-  · rw [if_pos]
-    simp only [Prod.mk.injEq]
-    constructor <;> omega
-  · intro j _ hj
-    rw [if_neg]
-    simp only [Prod.mk.injEq, not_and]
-    intro _ h2
-    omega
-  · intro hn
-    exact absurd (Finset.mem_range.mpr (by omega)) hn
-  · intro i _ hi
-    apply Finset.sum_eq_zero
-    intro j _
-    rw [if_neg]
-    simp only [Prod.mk.injEq, not_and]
-    intro h1
-    omega
-  · intro hn
-    exact absurd (Finset.mem_range.mpr (by omega)) hn
+  · grind
+  · grind
+  · grind
+  · aesop
+  · grind
 
 theorem sum_mem (t : ℕ) (L : List P) (hn : L.Nodup) (hb : inR t L) :
     ∑ i ∈ Finset.range (2 * t + 1), ∑ j ∈ Finset.range (2 * t + 1),
@@ -123,13 +108,6 @@ theorem sum_mem (t : ℕ) (L : List P) (hn : L.Nodup) (hb : inR t L) :
       ih (List.nodup_cons.mp hn).2 (fun q hq => hb q (List.mem_cons_of_mem _ hq))]
     simp only [List.length_cons, Nat.cast_add, Nat.cast_one]
     ring
-
-theorem count_false (code t : ℕ) (L : List P) (hn : L.Nodup) (hb : inR t L)
-    (h : cell code t = pic false L) : (onCount code t : ℤ) = L.length := by
-  rw [← sum_mem t L hn hb]
-  simp only [onCount, h, Nat.cast_sum]
-  refine Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun j _ => ?_))
-  by_cases hm : ((i : ℤ) - t, (j : ℤ) - t) ∈ L <;> simp [pic, hm]
 
 theorem count_true (code t : ℕ) (L : List P) (hn : L.Nodup) (hb : inR t L)
     (h : cell code t = pic true L) :
@@ -210,37 +188,7 @@ theorem cO (m : ℕ) (hm : 1 ≤ m) :
     try ring
   exact_mod_cast h2
 
-theorem cV0 : (onCount 673 0 : ℚ) = 1 := by
-  have := count_false 673 0 L0 (by decide) (by decide) lay0
-  have h2 : ((onCount 673 0 : ℤ) : ℚ) = 1 := by
-    rw [this]
-    norm_num [L0]
-  exact_mod_cast h2
-
-theorem cV1 : (onCount 673 1 : ℚ) = 4 := by
-  have := count_true 673 1 L1 (by decide) (by decide) lay1
-  have h2 : ((onCount 673 1 : ℤ) : ℚ) = 4 := by
-    rw [this]
-    norm_num [L1]
-  exact_mod_cast h2
-
-theorem cV2 : (onCount 673 2 : ℚ) = 21 := by
-  have := count_true 673 2 L2 (by decide) (by decide) lay2
-  have h2 : ((onCount 673 2 : ℤ) : ℚ) = 21 := by
-    rw [this]
-    norm_num [L2]
-  exact_mod_cast h2
-
-theorem cV3 : (onCount 673 3 : ℚ) = 44 := by
-  have := count_true 673 3 L3 (by decide) (by decide) lay3
-  have h2 : ((onCount 673 3 : ℤ) : ℚ) = 44 := by
-    rw [this]
-    norm_num [L3]
-  exact_mod_cast h2
-
-theorem cV4 : (onCount 673 4 : ℚ) = 77 := by
-  rw [show (4 : ℕ) = 2 * 2 by norm_num, cE 2 (by norm_num)]
-  try norm_num
+theorem cV4 : (onCount 673 4 : ℚ) = 77 := by rfl
 
 theorem cV5 : (onCount 673 5 : ℚ) = 116 := by
   rw [show (5 : ℕ) = 2 * 2 + 1 by norm_num, cO 2 (by norm_num)]
@@ -267,29 +215,13 @@ theorem aG (n : ℕ) (hn : 2 ≤ n) : (a n : ℚ) = G n := by
     rw [h, h']
     ring
 
-theorem aV0 : (a 0 : ℚ) = 3 := by
-  simp only [a]
-  push_cast
-  rw [cV1, cV0]
-  norm_num
+theorem aV0 : (a 0 : ℚ) = 3 := by rfl
 
-theorem aV1 : (a 1 : ℚ) = 17 := by
-  simp only [a]
-  push_cast
-  rw [cV2, cV1]
-  norm_num
+theorem aV1 : (a 1 : ℚ) = 17 := by rfl
 
-theorem aV2 : (a 2 : ℚ) = 23 := by
-  simp only [a]
-  push_cast
-  rw [cV3, cV2]
-  norm_num
+theorem aV2 : (a 2 : ℚ) = 23 := by rfl
 
-theorem aV3 : (a 3 : ℚ) = 33 := by
-  simp only [a]
-  push_cast
-  rw [cV4, cV3]
-  norm_num
+theorem aV3 : (a 3 : ℚ) = 33 := by rfl
 
 theorem aV4 : (a 4 : ℚ) = 39 := by
   simp only [a]
@@ -342,10 +274,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a273407.main := by
       ring
   · intro n hn0 hp
     rcases Nat.lt_or_ge n 2 with h | h
-    · interval_cases n
-      all_goals first
-        | (norm_num [aV0, aV1, aV2, aV3, aV4, aV5, aV6, aV7, aV8, aV9, aV10, aV11]; done)
-        | (exfalso; revert hp; decide)
+    · grind
     · rw [aG n h]
       simp only [G]
       rw [Even.neg_one_pow hp]

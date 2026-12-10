@@ -16,8 +16,7 @@ private lemma positive_step {r : List ℚ} (h : ∀ i (hi : i < r.length), 0 < r
   simp only [step, List.getElem_zipWith, List.getElem_tail]
   exact div_pos (h _ _) (h _ _)
 
-private lemma reflect_triple (a b c : ℚ) : a/b/(b/c) = c/b/(b/a) := by
-  simp [div_eq_mul_inv, mul_comm, mul_left_comm]
+private lemma reflect_triple (a b c : ℚ) : a/b/(b/c) = c/b/(b/a) := by grind
 
 private lemma finish (k : ℕ) (r : List ℚ) (hl : r.length = 2*k+2)
     (hp : ∀ i (hi : i < r.length), 0 < r[i])
@@ -61,7 +60,7 @@ private def listed : List ℕ :=
 private lemma divisors_cube : (46656 : ℕ).divisors = ds := by
   change (2^6 * 3^6 : ℕ).divisors = _
   rw [Nat.divisors_mul, Nat.divisors_prime_pow Nat.prime_two, Nat.divisors_prime_pow Nat.prime_three]
-  simp [ds, Finset.map_eq_image]
+  rfl
 
 end OMA.S_oeis_a359493
 
@@ -92,7 +91,5 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a359493.main) := by
     have pos : ∀ d ∈ listed, 0 < d := by decide
     intro i hi
     simp only [row, List.getElem_map, Nat.cast_pos]
-    exact pos _ (List.getElem_mem _)
-  · intro i j hi hj hij
-    have he := List.getElem_reverse (l := step row) (i := i) (by simpa using hi)
-    simpa only [pal, show (step row).length-1-i = j by omega] using he
+    simp_all
+  · grind

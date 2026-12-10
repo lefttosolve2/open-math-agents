@@ -5,13 +5,10 @@ open OMA.S_mo_385053
 theorem OMA.solution : type_of% @OMA.S_mo_385053.main := by
   intro L _ s v hs hv hm δ hδ c d h
   by_cases hc : c = 0
-  · exact ⟨fun _ => Or.inl hc, fun _ => Or.inl hc⟩
+  · tauto
   have hsc : s c ≠ 0 := by simpa using hc
   have hn : s c * c ≠ 0 := mul_ne_zero hsc hc
-  have hd : d ≠ 0 := by
-    intro e
-    subst d
-    exact hn (by simpa using h)
+  have hd : d ≠ 0 := by grind
   let z := d / (s c * c)
   have hz : z + s z + 1 = 0 := by
     dsimp [z]

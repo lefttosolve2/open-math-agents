@@ -46,7 +46,7 @@ theorem trig (n : ℕ) :
       Real.sin_add_nat_mul_two_pi, Real.cos_pi_div_three, Real.cos_pi_div_six,
       Real.sin_pi_div_three, a0]
     push_cast
-    linear_combination (-1 / 9 : ℝ) * s
+    grind
   · have hA : (2 * ((3 * k + 1 : ℕ) : ℝ) + 1) * Real.pi / 3 =
         Real.pi + (k : ℝ) * (2 * Real.pi) := by
       push_cast; ring
@@ -68,12 +68,12 @@ theorem trig (n : ℕ) :
       Real.sin_add_nat_mul_two_pi, Real.cos_neg, Real.cos_add_pi, Real.cos_neg, Real.sin_neg,
       Real.cos_pi_div_three, Real.cos_pi_div_six, Real.sin_pi_div_three, a2]
     push_cast
-    linear_combination (1 / 9 : ℝ) * s
+    grind
 
 theorem astep (m : ℕ) : (a (m + 3) : ℤ) = a m + (if m % 3 = 1 then 0 else 1) := by
   unfold a S
   rw [show (m + 3) / 3 = m / 3 + 1 by omega, show (m + 3) % 3 = m % 3 by omega]
-  rcases (by omega : m % 3 = 0 ∨ m % 3 = 1 ∨ m % 3 = 2) with h | h | h <;> simp [h]
+  grind
 
 theorem rec (m : ℕ) : (a (m + 6) : ℤ) = 2 * a (m + 3) - a m := by
   have h1 := astep (m + 3)
@@ -118,12 +118,12 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a103627.main := by
       X ^ 1 + X ^ 3 - X ^ 4 + X ^ 5 := by
     ring
   rw [hD, hN]
-  have v0 : f 0 = 0 := by simp only [hfdef]; decide
-  have v1 : f 1 = 1 := by simp only [hfdef]; decide
-  have v2 : f 2 = 0 := by simp only [hfdef]; decide
-  have v3 : f 3 = 1 := by simp only [hfdef]; decide
-  have v4 : f 4 = 1 := by simp only [hfdef]; decide
-  have v5 : f 5 = 1 := by simp only [hfdef]; decide
+  have v0 : f 0 = 0 := by rfl
+  have v1 : f 1 = 1 := by rfl
+  have v2 : f 2 = 0 := by rfl
+  have v3 : f 3 = 1 := by rfl
+  have v4 : f 4 = 1 := by rfl
+  have v5 : f 5 = 1 := by rfl
   rcases Nat.lt_or_ge n 6 with h | h
   · simp only [mul_add, mul_sub, map_add, map_sub, coeff_mk_mul_C_X_pow, coeff_mk_mul_X_pow,
       coeff_X_pow]

@@ -129,11 +129,11 @@ lemma H_reachable_zero : ∀ v : Fin 18, H.Reachable v 0 := by
     | succ d ih =>
       intro v hv
       by_cases h0 : v = 0
-      · subst h0; exact SimpleGraph.Reachable.refl 0
+      · simp_all
       · obtain ⟨hadj, hlt⟩ := parent_step v h0
         exact SimpleGraph.Adj.reachable hadj |>.trans (ih (parentVert v) (by omega))
   intro v
-  exact haux 9 v (by revert v; decide)
+  tauto
 
 lemma H_connected : H.Connected := by
   refine ⟨fun u v => (H_reachable_zero u).trans (H_reachable_zero v).symm⟩
@@ -165,26 +165,7 @@ def lobeSym2 (i : Fin 13) : Sym2 (Fin 18) :=
 
 lemma lobeEdge_adj : ∀ i : Fin 13, HAdj (lobeEdge i).1 (lobeEdge i).2 = true := by decide
 
-lemma lobeEdge_lt : ∀ i : Fin 13, (lobeEdge i).1 < (lobeEdge i).2 := by decide
-
-lemma lobeEdge_inj : Function.Injective lobeEdge := by
-  intro i j h
-  revert i j h; decide
-
-lemma lobeSym2_inj : Function.Injective lobeSym2 := by
-  intro i j h
-  have hi := lobeEdge_lt i
-  have hj := lobeEdge_lt j
-  simp only [lobeSym2, Sym2.eq_iff] at h
-  rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · exact lobeEdge_inj (Prod.ext h1 h2)
-  · exfalso
-    have : (lobeEdge i).1 < (lobeEdge i).1 := by
-      calc (lobeEdge i).1 < (lobeEdge i).2 := hi
-        _ = (lobeEdge j).1 := h2
-        _ < (lobeEdge j).2 := hj
-        _ = (lobeEdge i).1 := h1.symm
-    exact lt_irrefl _ this
+lemma lobeSym2_inj : Function.Injective lobeSym2 := by decide
 
 /-- Two lobe edges are strongly compatible (can receive the same color in a strong edge coloring). -/
 def lobeCompat (i j : Fin 13) : Bool :=

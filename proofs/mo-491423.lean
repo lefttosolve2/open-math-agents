@@ -10,19 +10,18 @@ noncomputable def mo491423_V : Submodule ℝ (ℝ × ℝ) :=
 lemma mo491423_mem (v : ℝ × ℝ) : v ∈ mo491423_V ↔ v.2 = 0 := by
   simp [mo491423_V]
 
-lemma mo491423_norm (v : ℝ × ℝ) : ‖v‖ = max |v.1| |v.2| := by
-  rw [Prod.norm_def, Real.norm_eq_abs, Real.norm_eq_abs]
+lemma mo491423_norm (v : ℝ × ℝ) : ‖v‖ = max |v.1| |v.2| := by rfl
 
 lemma mo491423_unit (a b : ℝ) (ha : |a| = 1) (hb : |b| = 1) (hne : a ≠ b) : b = -a := by
   rcases abs_eq (zero_le_one) |>.mp ha with h1 | h1 <;>
     rcases abs_eq (zero_le_one) |>.mp hb with h2 | h2 <;>
-    · subst h1; subst h2; first | (exact absurd rfl hne) | norm_num
+    · grind
 
 lemma mo491423_qnorm (b : ℝ) :
     ‖(Submodule.Quotient.mk ((0 : ℝ), b) : (ℝ × ℝ) ⧸ mo491423_V)‖ = |b| := by
   apply le_antisymm
   · calc _ ≤ ‖((0 : ℝ), b)‖ := Submodule.Quotient.norm_mk_le _ _
-      _ = |b| := by rw [mo491423_norm]; simp
+      _ = |b| := by simp
   · apply le_of_forall_pos_lt_add
     intro ε hε
     obtain ⟨m, hm, hlt⟩ := Submodule.Quotient.norm_mk_lt
@@ -30,7 +29,7 @@ lemma mo491423_qnorm (b : ℝ) :
     have hsub : m - ((0 : ℝ), b) ∈ mo491423_V := (Submodule.Quotient.eq _).mp hm
     rw [mo491423_mem] at hsub
     have hm2 : m.2 = b := by simp at hsub; linarith
-    have : |b| ≤ ‖m‖ := by rw [mo491423_norm, hm2]; exact le_max_right _ _
+    have : |b| ≤ ‖m‖ := by aesop
     linarith
 
 lemma mo491423_rep (q : (ℝ × ℝ) ⧸ mo491423_V) :
@@ -47,22 +46,16 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_491423.main) := by
     refine ⟨fun ε hε => ⟨1, one_pos, fun x hx y hy hxy => ?_⟩⟩
     have hx2 : (x : ℝ × ℝ).2 = 0 := (mo491423_mem _).mp x.2
     have hy2 : (y : ℝ × ℝ).2 = 0 := (mo491423_mem _).mp y.2
-    have hxn : |(x : ℝ × ℝ).1| = 1 := by
-      have := hx; rw [Submodule.coe_norm, mo491423_norm, hx2] at this; simpa using this
-    have hyn : |(y : ℝ × ℝ).1| = 1 := by
-      have := hy; rw [Submodule.coe_norm, mo491423_norm, hy2] at this; simpa using this
+    have hxn : |(x : ℝ × ℝ).1| = 1 := by aesop
+    have hyn : |(y : ℝ × ℝ).1| = 1 := by aesop
     have hne : (x : ℝ × ℝ).1 ≠ (y : ℝ × ℝ).1 := by
       intro e
-      have : x = y := by
-        apply Subtype.ext; exact Prod.ext e (by rw [hx2, hy2])
+      have : x = y := by grind
       rw [this, sub_self, norm_zero] at hxy
       linarith
     have hyx := mo491423_unit _ _ hxn hyn hne
-    have : x + y = 0 := by
-      apply Subtype.ext
-      simp only [Submodule.coe_add, Submodule.coe_zero]
-      exact Prod.ext (by simp [hyx]) (by simp [hx2, hy2])
-    rw [this, norm_zero]; norm_num
+    have : x + y = 0 := by aesop
+    simp_all
   have hQ : UniformConvexSpace ((ℝ × ℝ) ⧸ mo491423_V) := by
     refine ⟨fun ε hε => ⟨1, one_pos, fun x hx y hy hxy => ?_⟩⟩
     obtain ⟨a, rfl⟩ := mo491423_rep x
@@ -77,10 +70,9 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_491423.main) := by
     rw [this, mo491423_qnorm]; norm_num
   have hX := h (ℝ × ℝ) mo491423_V hclosed hV hQ
   obtain ⟨δ, hδ, hδ'⟩ := hX.uniform_convex (ε := 1) one_pos
-  have h1 : ‖((1 : ℝ), (1 : ℝ))‖ = 1 := by rw [mo491423_norm]; simp
-  have h2 : ‖((1 : ℝ), (-1 : ℝ))‖ = 1 := by rw [mo491423_norm]; simp
-  have h3 : (1 : ℝ) ≤ ‖((1 : ℝ), (1 : ℝ)) - ((1 : ℝ), (-1 : ℝ))‖ := by
-    rw [Prod.mk_sub_mk, mo491423_norm]; norm_num
+  have h1 : ‖((1 : ℝ), (1 : ℝ))‖ = 1 := by simp
+  have h2 : ‖((1 : ℝ), (-1 : ℝ))‖ = 1 := by simp
+  have h3 : (1 : ℝ) ≤ ‖((1 : ℝ), (1 : ℝ)) - ((1 : ℝ), (-1 : ℝ))‖ := by norm_num
   have h4 := hδ' h1 h2 h3
   rw [Prod.mk_add_mk, mo491423_norm] at h4
   norm_num at h4

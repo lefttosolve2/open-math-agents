@@ -30,11 +30,8 @@ theorem fl (a : V → V) (hinj : Function.Injective a) (edge : ∀ i, a (finRota
     refine List.any_eq_true.mpr ⟨_, hj ▸ edge i, ?_⟩
     simp only [Bool.and_eq_true, Bool.not_eq_true']
     refine ⟨?_, ih _ (by simp; omega) _ fun v hv => ?_⟩
-    · simpa using fun hm => by obtain ⟨t, ht, he⟩ := pb _ hm; have := congrArg Fin.val (hinj he); simp at this; omega
-    · rcases List.mem_cons.mp hv with rfl | hv
-      · exact ⟨_, le_rfl, rfl⟩
-      · obtain ⟨t, ht, he⟩ := pb _ hv
-        exact ⟨t, by simp; omega, he⟩
+    · grind
+    · grind
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_opg_hamilton_cycle_in_small_d_diregular_graphs.main) := by
   intro claim

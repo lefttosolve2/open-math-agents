@@ -45,7 +45,7 @@ lemma im_natCast_mul (m : ℕ) (z : R) : ((m : R) * z).im = (m : ℤ) * z.im := 
 lemma dvd_iff (m : ℕ) (z : R) : (m : R) ∣ z ↔ (m : ℤ) ∣ z.re ∧ (m : ℤ) ∣ z.im := by
   constructor
   · rintro ⟨w, rfl⟩
-    exact ⟨⟨w.re, by simp⟩, ⟨w.im, by simp⟩⟩
+    simp
   · rintro ⟨⟨a, ha⟩, ⟨b, hb⟩⟩
     refine ⟨⟨a, b⟩, ?_⟩
     ext <;> simp [ha, hb]
@@ -55,10 +55,8 @@ lemma per_iff (m k : ℕ) (hk : 0 < k) :
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hk.ne'
   have e : Nat.fib (j + 1 + 1) = Nat.fib j + Nat.fib (j + 1) := Nat.fib_add_two (n := j)
   rw [phi_pow, dvd_iff, e]
-  have hre : ((⟨(Nat.fib j : ℤ), (Nat.fib (j + 1) : ℤ)⟩ : R) - 1).re = (Nat.fib j : ℤ) - 1 := by
-    simp [QuadraticAlgebra.re_sub, QuadraticAlgebra.re_one]
-  have him : ((⟨(Nat.fib j : ℤ), (Nat.fib (j + 1) : ℤ)⟩ : R) - 1).im = (Nat.fib (j + 1) : ℤ) := by
-    simp [QuadraticAlgebra.im_sub, QuadraticAlgebra.im_one]
+  have hre : ((⟨(Nat.fib j : ℤ), (Nat.fib (j + 1) : ℤ)⟩ : R) - 1).re = (Nat.fib j : ℤ) - 1 := by rfl
+  have him : ((⟨(Nat.fib j : ℤ), (Nat.fib (j + 1) : ℤ)⟩ : R) - 1).im = (Nat.fib (j + 1) : ℤ) := by rfl
   rw [hre, him]
   constructor
   · rintro ⟨h1, h2⟩
@@ -103,16 +101,12 @@ lemma per_mul {c : R} {a : ℕ} (ha : c ∣ φ ^ a - 1) (t : ℕ) : c ∣ φ ^ (
   rw [one_pow, ← pow_mul] at h
   exact dvd_trans ha h
 
-lemma phi_unit : (φ - 1) * φ = 1 := by
-  ext <;> simp [φ, QuadraticAlgebra.re_one, QuadraticAlgebra.im_one]
+lemma phi_unit : (φ - 1) * φ = 1 := by rfl
 
 lemma per_sub {c : R} {a b : ℕ} (ha : c ∣ φ ^ a - 1) (hab : c ∣ φ ^ (a + b) - 1) :
     c ∣ φ ^ b - 1 := by
   have hu : (φ - 1) ^ a * φ ^ a = 1 := by rw [← mul_pow, phi_unit, one_pow]
-  have e : φ ^ b - 1 = (φ - 1) ^ a * ((φ ^ (a + b) - 1) - (φ ^ a - 1)) := by
-    have e1 : (φ - 1) ^ a * ((φ ^ (a + b) - 1) - (φ ^ a - 1)) =
-        ((φ - 1) ^ a * φ ^ a) * (φ ^ b - 1) := by ring
-    rw [e1, hu, one_mul]
+  have e : φ ^ b - 1 = (φ - 1) ^ a * ((φ ^ (a + b) - 1) - (φ ^ a - 1)) := by grind
   rw [e]
   exact Dvd.dvd.mul_left (dvd_sub hab ha) _
 
@@ -146,12 +140,7 @@ lemma per_of_dvd {a b k : ℕ} (hab : a ∣ b) (h : (b : R) ∣ φ ^ k - 1) : (a
 lemma lift {p e k : ℕ} (he : 1 ≤ e) (h : ((p ^ e : ℕ) : R) ∣ φ ^ k - 1) :
     ((p ^ (e + 1) : ℕ) : R) ∣ φ ^ (p * k) - 1 := by
   obtain ⟨z, hz⟩ := h
-  have hφ : φ ^ k = 1 + (p : R) ^ e * z := by
-    have h1 : φ ^ k - 1 = (p : R) ^ e * z := by
-      rw [hz]
-      push_cast
-      ring
-    linear_combination h1
+  have hφ : φ ^ k = 1 + (p : R) ^ e * z := by grind
   obtain ⟨w, hw⟩ := sq_dvd_add_pow_sub_sub ((p : R) ^ e * z) 1 p
   simp only [one_pow, one_mul] at hw
   obtain ⟨e', rfl⟩ : ∃ e', e = e' + 1 := ⟨e - 1, by omega⟩
@@ -195,12 +184,7 @@ lemma no_lift {p e k : ℕ} (hp : p.Prime) (he : 1 ≤ e) (hcase : p ≠ 2 ∨ 2
     rw [hz]
     push_cast
     ring
-  have hφ : φ ^ k = 1 + (p : R) ^ e * z := by
-    have h1 : φ ^ k - 1 = (p : R) ^ e * z := by
-      rw [hz]
-      push_cast
-      ring
-    linear_combination h1
+  have hφ : φ ^ k = 1 + (p : R) ^ e * z := by grind
   have hexp : ∃ T : R, φ ^ (p * k) - 1 = (p : R) ^ (e + 1) * z + (p : R) ^ (e + 2) * T := by
     rcases hcase with hodd | he2
     · have hp3 : 3 ≤ p := by
@@ -238,8 +222,7 @@ lemma no_lift {p e k : ℕ} (hp : p.Prime) (he : 1 ≤ e) (hcase : p ≠ 2 ∨ 2
     rw [← Nat.cast_pow]
     exact im_natCast_mul _ z
   rw [hre, him] at h1
-  have hpe : ((p ^ (e + 1) : ℕ) : ℤ) ≠ 0 := by
-    exact_mod_cast (pow_pos hp.pos (e + 1)).ne'
+  have hpe : ((p ^ (e + 1) : ℕ) : ℤ) ≠ 0 := by aesop
   have hsplit : ((p ^ (e + 1 + 1) : ℕ) : ℤ) = ((p ^ (e + 1) : ℕ) : ℤ) * (p : ℤ) := by
     push_cast
     ring
@@ -249,30 +232,23 @@ lemma no_lift {p e k : ℕ} (hp : p.Prime) (he : 1 ≤ e) (hcase : p ≠ 2 ∨ 2
 lemma two_case (hne : ∃ k, 0 < k ∧ ((2 ^ 1 : ℕ) : R) ∣ φ ^ k - 1) :
     ¬ ((2 ^ (1 + 1 + 1) : ℕ) : R) ∣ φ ^ (2 * D (2 ^ 1)) - 1 := by
   have hd := D_spec hne
-  have e3 : φ ^ 3 = (⟨1, 2⟩ : R) := by
-    have h := phi_pow 2
-    norm_num at h
-    exact h
-  have e6 : φ ^ 6 = (⟨5, 8⟩ : R) := by
-    have h := phi_pow 5
-    norm_num at h
-    exact h
+  have e3 : φ ^ 3 = (⟨1, 2⟩ : R) := by rfl
+  have e6 : φ ^ 6 = (⟨5, 8⟩ : R) := by rfl
   have h3 : ((2 ^ 1 : ℕ) : R) ∣ φ ^ 3 - 1 := by
     rw [dvd_iff, e3]
-    simp [QuadraticAlgebra.re_sub, QuadraticAlgebra.re_one, QuadraticAlgebra.im_sub,
-      QuadraticAlgebra.im_one]
+    tauto
   have hD : D (2 ^ 1) = 1 ∨ D (2 ^ 1) = 3 := (Nat.dvd_prime Nat.prime_three).1 (D_dvd hne h3)
   rcases hD with h1 | h1
   · exfalso
     have h4 := hd.2
     rw [h1, pow_one, dvd_iff] at h4
     have h5 := h4.1
-    simp [φ, QuadraticAlgebra.re_sub, QuadraticAlgebra.re_one] at h5
+    tauto
   · rw [h1]
     intro h
     rw [show 2 * 3 = 6 from rfl, e6, dvd_iff] at h
     have h5 := h.1
-    simp [QuadraticAlgebra.re_sub, QuadraticAlgebra.re_one] at h5
+    tauto
 
 lemma main_ind {p : ℕ} (hp : p.Prime) (hW : D (p ^ 2) ≠ D p) (e : ℕ) (he : 1 ≤ e) :
     (∃ k, 0 < k ∧ ((p ^ e : ℕ) : R) ∣ φ ^ k - 1) ∧ D (p ^ e) = D p * p ^ (e - 1) ∧
@@ -314,11 +290,7 @@ lemma main_ind {p : ℕ} (hp : p.Prime) (hW : D (p ^ 2) ≠ D p) (e : ℕ) (he :
       exact (Nat.mul_dvd_mul_iff_left hd.1).1 h2
     have hDe' : D (p ^ (e + 1)) = p * D (p ^ e) := by
       rcases (Nat.dvd_prime hp).1 hcp with rfl | rfl
-      · exfalso
-        rw [mul_one] at hc
-        apply hnl
-        rw [← hc]
-        exact hd'.2
+      · grind
       · rw [hc, mul_comm]
     refine ⟨hne', ?_, ?_⟩
     · rw [hDe', hDe]
@@ -331,9 +303,7 @@ lemma main_ind {p : ℕ} (hp : p.Prime) (hW : D (p ^ 2) ≠ D p) (e : ℕ) (he :
       · have hp2 : p = 2 := by
           by_contra h
           exact hcase (Or.inl h)
-        have he1 : e = 1 := by
-          have h2e : ¬ 2 ≤ e := fun h => hcase (Or.inr h)
-          omega
+        have he1 : e = 1 := by omega
         subst hp2
         subst he1
         exact two_case hne
