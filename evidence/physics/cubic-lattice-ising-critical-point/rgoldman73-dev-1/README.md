@@ -24,8 +24,8 @@ submission. The exact critical coupling remains unknown.
 
 Run `python3.12 -I -B run.py`. Only the standard library and NumPy are needed.
 All accepting calculations use integers or rational numbers. There are no
-external files, network requests, stochastic estimates, or imported numerical
-certificates. The final line is an interval with exact decimal strings.
+external files, network requests or stochastic estimates. The inherited fixed
+allocation is embedded in the source and verified during each run. The final line is an interval with exact decimal strings.
 
 ## Sources and what changes
 
