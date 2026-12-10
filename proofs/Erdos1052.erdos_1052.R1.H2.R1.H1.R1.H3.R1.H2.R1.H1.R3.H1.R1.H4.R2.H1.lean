@@ -1,0 +1,22 @@
+import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3_R1_H2_R1_H1_R3_H1_R1_H4_R2
+
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H2.R1.H4.R3.H2.R3.H3.R1.H1.R1.H3.lean (via LTS Wiki)
+-- The statement of OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3_R1_H2_R1_H1_R3_H1_R1_H4_R2.H1 is identical to OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R3_H2_R3_H3_R1_H1_R1.H3, proved in that file;
+-- its proof is copied here unchanged, retargeted to this hypothesis.
+
+-- Reused from the merged proof file proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H3.R1.H2.R1.H1.R3.H1.R1.H2.R2.H1.lean of this repository (Apache 2.0), adapted to this identical step.
+import Mathlib
+
+/-!
+# Proof of `Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H3.R1.H2.R1.H1.R3.H1.R1.H2.R2.H1`
+
+Proves that every unitary perfect number satisfies `6 ≤ n` by ruling out `n ∈ {1, 2, 3, 4, 5}`.
+-/
+
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3_R1_H2_R1_H1_R3_H1_R1_H4_R2.H1 := by
+  intro n hup
+  by_contra hlt
+  have hle : n ≤ 5 := by omega
+  have hpos : 0 < n := hup.2
+  have hsum : ∑ i ∈ Erdos1052.properUnitaryDivisors n, i = n := hup.1
+  interval_cases n <;> exact absurd hsum (by decide)
