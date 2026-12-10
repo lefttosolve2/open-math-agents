@@ -1,9 +1,10 @@
 import OMAStatements.S_oeis_a325618
 import Mathlib
+set_option maxRecDepth 100000 in
+section
 
 /-! A descending factorial-denominator test excludes 137. The construction for larger
-integers is the one in @Volkopat's first proof (OMA PR 30803). -/
--- Credit: @vincentkoc (shorter proof); @Volkopat (first proof and positive direction).
+integers is the one in 's first proof (OMA PR 30803). -/
 
 namespace A325618P
 
@@ -56,7 +57,6 @@ private lemma possible_of_parts : ∀ (j : ℕ) (P : Multiset ℕ),
     simp only [possible, List.any_eq_true, List.mem_range, Bool.and_eq_true, decide_eq_true_eq]
     exact ⟨c, by omega, ⟨by omega, ⟨_, remD⟩⟩, by simpa [remM, remD] using ih Q hQ⟩
 
-set_option maxRecDepth 16384 in
 private lemma not137 : ¬ IsTerm 137 := by
   rintro ⟨p, hp⟩
   have bound (x) (hx : x ∈ p.parts) : x ≤ 137 := p.parts_sum ▸ Multiset.le_sum_of_mem hx
@@ -77,13 +77,12 @@ private lemma not137 : ¬ IsTerm 137 := by
 
 /- Every integer above 137 is a term. -/
 
-
 private def f (y : ℕ) : ℚ := 1 / (y.factorial : ℚ)
 
 private def Inv (L m : ℕ) : Prop :=
   ∃ Q : Multiset ℕ, (∀ x ∈ Q, 0 < x) ∧ L + Q.sum = m ∧ f L + (Q.map f).sum = 1
 
-private lemma term_of_inv {L m : ℕ} (hL : 0 < L) (h : Inv L m) : IsTerm m := by
+private lemma term_of_inv {L m : ℕ} (h : Inv L m) (hL : 0 < L := by norm_num) : IsTerm m := by
   obtain ⟨Q, hQ, hs, hr⟩ := h
   refine ⟨⟨L ::ₘ Q, ?_, ?_⟩, ?_⟩
   · intro i hi
@@ -96,7 +95,7 @@ private lemma term_of_inv {L m : ℕ} (hL : 0 < L) (h : Inv L m) : IsTerm m := b
     rw [Multiset.map_cons, Multiset.sum_cons]
     exact hr
 
-private lemma inv_step {L m : ℕ} (b c : ℕ) (hbc : b + c = L) (h : Inv L m) :
+private lemma inv_step {L m : ℕ} (b c : ℕ) (h : Inv L m) (hbc : b + c = L := by omega) :
     Inv (L + 1) (m + (L * L + L + 1) + b * (L * L + 3 * L + 3)) := by
   obtain ⟨Q, hQ, hs, hr⟩ := h
   refine ⟨Multiset.replicate c (L + 1) + Multiset.replicate (b * (L + 2)) (L + 2) + Q, ?_, ?_, ?_⟩
@@ -162,11 +161,10 @@ private lemma mk_sound : ∀ L m, (mk (L + 1)).testBit m = true → Inv (L + 1) 
     intro m h
     simp only [mk, Nat.succ_ne_zero, if_false] at h
     obtain ⟨b, hb, h1, h2⟩ := orS_sound _ _ _ _ m h
-    have := inv_step b (L + 1 - b) (by omega) (ih _ h2)
+    have := inv_step b (L + 1 - b) (ih _ h2)
     convert this using 1
     omega
 
-set_option maxRecDepth 100000 in
 private lemma bits7 : ∀ i, i < 556 → (mk 7).testBit (230 + i) = true := by decide
 
 private lemma inv7 (m : ℕ) (h1 : 230 ≤ m) (h2 : m ≤ 785) : Inv 7 m := by
@@ -191,12 +189,6 @@ private lemma w_ge : ∀ n, (n + 7) ^ 3 ≤ w n := by
     simp only [w]
     nlinarith [ih]
 
-private lemma lo_ge : ∀ n, 230 ≤ lo n := by
-  intro n
-  induction n with
-  | zero => simp [lo]
-  | succ n ih => simp only [lo]; omega
-
 private lemma Qn : ∀ n m, lo n ≤ m → m ≤ lo n + w n → Inv (n + 7) m := by
   intro n
   induction n with
@@ -213,14 +205,14 @@ private lemma Qn : ∀ n m, lo n ≤ m → m ≤ lo n + w n → Inv (n + 7) m :=
     by_cases hc : n + 7 ≤ e / t
     · have hLt : (n + 7) * t ≤ e :=
         le_trans (Nat.mul_le_mul_right t hc) (Nat.div_mul_le_self e t)
-      have := inv_step (n + 7) 0 (by omega) (ih (lo n + (e - (n + 7) * t)) (by omega) (by omega))
+      have := inv_step (n + 7) 0 (ih (lo n + (e - (n + 7) * t)) (by omega) (by omega))
       rw [← ht] at this
       convert this using 1
       omega
     · have htpos : 0 < t := by omega
       have hmod := Nat.mod_lt e htpos
       have hdm := Nat.div_add_mod e t
-      have := inv_step (e / t) (n + 7 - e / t) (by omega) (ih (lo n + e % t) (by omega) (by omega))
+      have := inv_step (e / t) (n + 7 - e / t) (ih (lo n + e % t) (by omega) (by omega))
       rw [← ht] at this
       convert this using 1
       have : t * (e / t) = e / t * t := Nat.mul_comm _ _
@@ -229,7 +221,7 @@ private lemma Qn : ∀ n m, lo n ≤ m → m ≤ lo n + w n → Inv (n + 7) m :=
 private lemma big : ∀ n m, 230 ≤ m → m ≤ lo n + w n → IsTerm m := by
   intro n
   induction n with
-  | zero => intro m h1 h2; exact term_of_inv (by norm_num) (Qn 0 m (by simpa [lo] using h1) h2)
+  | zero => intro m h1 h2; exact term_of_inv (Qn 0 m (by simpa [lo] using h1) h2)
   | succ n ih =>
     intro m h1 h2
     by_cases h : m ≤ lo n + w n
@@ -238,11 +230,10 @@ private lemma big : ∀ n m, 230 ≤ m → m ≤ lo n + w n → IsTerm m := by
         have := w_ge n
         have : (n + 7) * (n + 7) + (n + 7) + 1 ≤ (n + 7) ^ 3 := by nlinarith
         omega
-      exact term_of_inv (by omega) (Qn (n + 1) m (by simp only [lo]; omega) h2)
+      exact term_of_inv (Qn (n + 1) m (by simp only [lo]; omega) h2) (by omega)
 
 private def U : ℕ := mk 1 ||| mk 2 ||| mk 3 ||| mk 4 ||| mk 5 ||| mk 6 ||| mk 7
 
-set_option maxRecDepth 100000 in
 private lemma U_cover : ∀ m, 138 ≤ m → m < 230 →
     (U.testBit m = true ∨ m = 142 ∨ m = 143 ∨ m = 155 ∨ m = 167 ∨ m = 186 ∨ m = 198 ∨
       m = 229) := by decide
@@ -250,23 +241,23 @@ private lemma U_cover : ∀ m, 138 ≤ m → m < 230 →
 private lemma U_sound (m : ℕ) (h : U.testBit m = true) : IsTerm m := by
   simp only [U, Nat.testBit_lor, Bool.or_eq_true] at h
   rcases h with ((((((h | h) | h) | h) | h) | h) | h)
-  · exact term_of_inv (by norm_num) (mk_sound 0 m h)
-  · exact term_of_inv (by norm_num) (mk_sound 1 m h)
-  · exact term_of_inv (by norm_num) (mk_sound 2 m h)
-  · exact term_of_inv (by norm_num) (mk_sound 3 m h)
-  · exact term_of_inv (by norm_num) (mk_sound 4 m h)
-  · exact term_of_inv (by norm_num) (mk_sound 5 m h)
-  · exact term_of_inv (by norm_num) (mk_sound 6 m h)
+  · exact term_of_inv (mk_sound 0 m h)
+  · exact term_of_inv (mk_sound 1 m h)
+  · exact term_of_inv (mk_sound 2 m h)
+  · exact term_of_inv (mk_sound 3 m h)
+  · exact term_of_inv (mk_sound 4 m h)
+  · exact term_of_inv (mk_sound 5 m h)
+  · exact term_of_inv (mk_sound 6 m h)
 
 private lemma of_ms (m : ℕ) (P : Multiset ℕ) (hp : ∀ x ∈ P, 0 < x) (hs : P.sum = m)
     (hr : (P.map f).sum = 1) : IsTerm m :=
   ⟨⟨P, fun h => hp _ h, hs⟩, by unfold recipFactorialSum; exact hr⟩
 
 private lemma of5 (m c1 y1 c2 y2 c3 y3 c4 y4 c5 y5 : ℕ)
-    (hp : 0 < y1 ∧ 0 < y2 ∧ 0 < y3 ∧ 0 < y4 ∧ 0 < y5)
-    (hs : c1 * y1 + c2 * y2 + c3 * y3 + c4 * y4 + c5 * y5 = m)
+    (hp : 0 < y1 ∧ 0 < y2 ∧ 0 < y3 ∧ 0 < y4 ∧ 0 < y5 := by norm_num)
+    (hs : c1 * y1 + c2 * y2 + c3 * y3 + c4 * y4 + c5 * y5 = m := by norm_num)
     (hr : (c1 : ℚ) / y1.factorial + c2 / y2.factorial + c3 / y3.factorial + c4 / y4.factorial
-      + c5 / y5.factorial = 1) : IsTerm m := by
+      + c5 / y5.factorial = 1 := by norm_num [Nat.factorial]) : IsTerm m := by
   apply of_ms m (Multiset.replicate c1 y1 + Multiset.replicate c2 y2 + Multiset.replicate c3 y3
     + Multiset.replicate c4 y4 + Multiset.replicate c5 y5)
   · intro x hx
@@ -284,13 +275,13 @@ private theorem main' : ¬ IsTerm 137 ∧ ∀ m : ℕ, 137 < m → IsTerm m := b
   by_cases h230 : m < 230
   · rcases U_cover m (by omega) h230 with h | h | h | h | h | h | h | h
     · exact U_sound m h
-    · subst h; exact of5 142 1 2 1 3 3 4 25 5 0 1 (by norm_num) (by norm_num) (by norm_num [Nat.factorial])
-    · subst h; exact of5 143 2 3 14 4 9 5 6 6 0 1 (by norm_num) (by norm_num) (by norm_num [Nat.factorial])
-    · subst h; exact of5 155 1 2 7 4 25 5 0 1 0 1 (by norm_num) (by norm_num) (by norm_num [Nat.factorial])
-    · subst h; exact of5 167 1 3 16 4 20 5 0 1 0 1 (by norm_num) (by norm_num) (by norm_num [Nat.factorial])
-    · subst h; exact of5 186 1 2 7 4 24 5 6 6 0 1 (by norm_num) (by norm_num) (by norm_num [Nat.factorial])
-    · subst h; exact of5 198 1 3 16 4 19 5 6 6 0 1 (by norm_num) (by norm_num) (by norm_num [Nat.factorial])
-    · subst h; exact of5 229 1 2 7 4 24 5 5 6 7 7 (by norm_num) (by norm_num) (by norm_num [Nat.factorial])
+    · subst h; exact of5 142 1 2 1 3 3 4 25 5 0 1
+    · subst h; exact of5 143 2 3 14 4 9 5 6 6 0 1
+    · subst h; exact of5 155 1 2 7 4 25 5 0 1 0 1
+    · subst h; exact of5 167 1 3 16 4 20 5 0 1 0 1
+    · subst h; exact of5 186 1 2 7 4 24 5 6 6 0 1
+    · subst h; exact of5 198 1 3 16 4 19 5 6 6 0 1
+    · subst h; exact of5 229 1 2 7 4 24 5 5 6 7 7
   · exact big m m (by omega) (by
       have := w_ge m
       have : m + 7 ≤ (m + 7) ^ 3 := Nat.le_self_pow (by norm_num) _

@@ -4,13 +4,10 @@ import Mathlib
 theorem OMA.solution : type_of% @OMA.S_mo_467445.main := by
   intro X Γ
   refine ⟨?_, ?_, ?_⟩
-  · constructor
-    · intro h A hA hne
+  · constructor <;> (
+      intro h A hA hne
       obtain ⟨x, hxA, hx⟩ := h A hA hne
-      exact ⟨x, hxA, hx⟩
-    · intro h A hA hne
-      obtain ⟨x, hxA, hx⟩ := h A hA hne
-      exact ⟨x, hxA, hx⟩
+      exact ⟨x, hxA, hx⟩)
   · intro D hD x hx
     obtain ⟨y, hy1, hy2⟩ := hD {x} hx (Set.singleton_nonempty x)
     rw [Set.mem_singleton_iff] at hy1

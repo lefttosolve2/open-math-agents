@@ -1,4 +1,8 @@
 import OMAReductions.R_oeis_a357741_R2
+set_option maxHeartbeats 8000000 in
+section
+set_option maxRecDepth 10000 in
+section
 
 /-
 Factorization cancellation follows the merged reductions/oeis-a357741.R2.lean.
@@ -169,8 +173,8 @@ lemma smallPrime_spec {n : ℕ} (hc : n < 3200) : smallPrime n = true ↔ n.Prim
 def covers (a b : ℕ) (ps : List ℕ) : Prop :=
   ps.Nodup ∧ ∀ p, p ∈ ps ↔ a ≤ p ∧ p < b ∧ p.Prime
 
-lemma covers_join {a b c : ℕ} {xs ys : List ℕ} (ab : a ≤ b) (bc : b ≤ c)
-    (x : covers a b xs) (y : covers b c ys) : covers a c (xs ++ ys) := by
+lemma covers_join {a b c : ℕ} {xs ys : List ℕ}
+    (x : covers a b xs) (y : covers b c ys) (ab : a ≤ b := by decide) (bc : b ≤ c := by decide) : covers a c (xs ++ ys) := by
   obtain ⟨nd,mem⟩ := x
   obtain ⟨nd',mem'⟩ := y
   constructor
@@ -183,9 +187,9 @@ lemma covers_join {a b c : ℕ} {xs ys : List ℕ} (ab : a ≤ b) (bc : b ≤ c)
     rw [List.mem_append,mem,mem']
     grind
 
-lemma covers_leaf {a : ℕ} (ps : List ℕ) (hb : a+64 ≤ 3200) (nd : ps.Nodup)
-    (inrange : ps.all (fun p => decide (a ≤ p ∧ p < a+64)) = true)
-    (bits : ∀ i : Fin 64, ps.contains (a+i.val) = smallPrime (a+i.val)) :
+lemma covers_leaf {a : ℕ} (ps : List ℕ) (hb : a+64 ≤ 3200 := by decide) (nd : ps.Nodup := by decide)
+    (inrange : ps.all (fun p => decide (a ≤ p ∧ p < a+64)) = true := by decide)
+    (bits : ∀ i : Fin 64, ps.contains (a+i.val) = smallPrime (a+i.val) := by decide +kernel) :
     covers a (a+64) ps := by
   refine ⟨nd,?_⟩
   intro p
@@ -200,301 +204,301 @@ lemma covers_leaf {a : ℕ} (ps : List ℕ) (hb : a+64 ≤ 3200) (nd : ps.Nodup)
     tauto
 
 def primes0 : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61]
-lemma cover0 : covers 0 64 primes0 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover0 : covers 0 64 primes0 := covers_leaf _
 
 def primes1 : List ℕ := [67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127]
-lemma cover1 : covers 64 128 primes1 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover1 : covers 64 128 primes1 := covers_leaf _
 
 def primes2 : List ℕ := [131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191]
-lemma cover2 : covers 128 192 primes2 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover2 : covers 128 192 primes2 := covers_leaf _
 
 def primes3 : List ℕ := [193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251]
-lemma cover3 : covers 192 256 primes3 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover3 : covers 192 256 primes3 := covers_leaf _
 
 def primes4 : List ℕ := [257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317]
-lemma cover4 : covers 256 320 primes4 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover4 : covers 256 320 primes4 := covers_leaf _
 
 def primes5 : List ℕ := [331, 337, 347, 349, 353, 359, 367, 373, 379, 383]
-lemma cover5 : covers 320 384 primes5 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover5 : covers 320 384 primes5 := covers_leaf _
 
 def primes6 : List ℕ := [389, 397, 401, 409, 419, 421, 431, 433, 439, 443]
-lemma cover6 : covers 384 448 primes6 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover6 : covers 384 448 primes6 := covers_leaf _
 
 def primes7 : List ℕ := [449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509]
-lemma cover7 : covers 448 512 primes7 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover7 : covers 448 512 primes7 := covers_leaf _
 
 def primes8 : List ℕ := [521, 523, 541, 547, 557, 563, 569, 571]
-lemma cover8 : covers 512 576 primes8 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover8 : covers 512 576 primes8 := covers_leaf _
 
 def primes9 : List ℕ := [577, 587, 593, 599, 601, 607, 613, 617, 619, 631]
-lemma cover9 : covers 576 640 primes9 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover9 : covers 576 640 primes9 := covers_leaf _
 
 def primes10 : List ℕ := [641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701]
-lemma cover10 : covers 640 704 primes10 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover10 : covers 640 704 primes10 := covers_leaf _
 
 def primes11 : List ℕ := [709, 719, 727, 733, 739, 743, 751, 757, 761]
-lemma cover11 : covers 704 768 primes11 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover11 : covers 704 768 primes11 := covers_leaf _
 
 def primes12 : List ℕ := [769, 773, 787, 797, 809, 811, 821, 823, 827, 829]
-lemma cover12 : covers 768 832 primes12 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover12 : covers 768 832 primes12 := covers_leaf _
 
 def primes13 : List ℕ := [839, 853, 857, 859, 863, 877, 881, 883, 887]
-lemma cover13 : covers 832 896 primes13 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover13 : covers 832 896 primes13 := covers_leaf _
 
 def primes14 : List ℕ := [907, 911, 919, 929, 937, 941, 947, 953]
-lemma cover14 : covers 896 960 primes14 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover14 : covers 896 960 primes14 := covers_leaf _
 
 def primes15 : List ℕ := [967, 971, 977, 983, 991, 997, 1009, 1013, 1019, 1021]
-lemma cover15 : covers 960 1024 primes15 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover15 : covers 960 1024 primes15 := covers_leaf _
 
 def primes16 : List ℕ := [1031, 1033, 1039, 1049, 1051, 1061, 1063, 1069, 1087]
-lemma cover16 : covers 1024 1088 primes16 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover16 : covers 1024 1088 primes16 := covers_leaf _
 
 def primes17 : List ℕ := [1091, 1093, 1097, 1103, 1109, 1117, 1123, 1129, 1151]
-lemma cover17 : covers 1088 1152 primes17 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover17 : covers 1088 1152 primes17 := covers_leaf _
 
 def primes18 : List ℕ := [1153, 1163, 1171, 1181, 1187, 1193, 1201, 1213]
-lemma cover18 : covers 1152 1216 primes18 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover18 : covers 1152 1216 primes18 := covers_leaf _
 
 def primes19 : List ℕ := [1217, 1223, 1229, 1231, 1237, 1249, 1259, 1277, 1279]
-lemma cover19 : covers 1216 1280 primes19 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover19 : covers 1216 1280 primes19 := covers_leaf _
 
 def primes20 : List ℕ := [1283, 1289, 1291, 1297, 1301, 1303, 1307, 1319, 1321, 1327]
-lemma cover20 : covers 1280 1344 primes20 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover20 : covers 1280 1344 primes20 := covers_leaf _
 
 def primes21 : List ℕ := [1361, 1367, 1373, 1381, 1399]
-lemma cover21 : covers 1344 1408 primes21 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover21 : covers 1344 1408 primes21 := covers_leaf _
 
 def primes22 : List ℕ := [1409, 1423, 1427, 1429, 1433, 1439, 1447, 1451, 1453, 1459, 1471]
-lemma cover22 : covers 1408 1472 primes22 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover22 : covers 1408 1472 primes22 := covers_leaf _
 
 def primes23 : List ℕ := [1481, 1483, 1487, 1489, 1493, 1499, 1511, 1523, 1531]
-lemma cover23 : covers 1472 1536 primes23 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover23 : covers 1472 1536 primes23 := covers_leaf _
 
 def primes24 : List ℕ := [1543, 1549, 1553, 1559, 1567, 1571, 1579, 1583, 1597]
-lemma cover24 : covers 1536 1600 primes24 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover24 : covers 1536 1600 primes24 := covers_leaf _
 
 def primes25 : List ℕ := [1601, 1607, 1609, 1613, 1619, 1621, 1627, 1637, 1657, 1663]
-lemma cover25 : covers 1600 1664 primes25 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover25 : covers 1600 1664 primes25 := covers_leaf _
 
 def primes26 : List ℕ := [1667, 1669, 1693, 1697, 1699, 1709, 1721, 1723]
-lemma cover26 : covers 1664 1728 primes26 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover26 : covers 1664 1728 primes26 := covers_leaf _
 
 def primes27 : List ℕ := [1733, 1741, 1747, 1753, 1759, 1777, 1783, 1787, 1789]
-lemma cover27 : covers 1728 1792 primes27 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover27 : covers 1728 1792 primes27 := covers_leaf _
 
 def primes28 : List ℕ := [1801, 1811, 1823, 1831, 1847]
-lemma cover28 : covers 1792 1856 primes28 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover28 : covers 1792 1856 primes28 := covers_leaf _
 
 def primes29 : List ℕ := [1861, 1867, 1871, 1873, 1877, 1879, 1889, 1901, 1907, 1913]
-lemma cover29 : covers 1856 1920 primes29 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover29 : covers 1856 1920 primes29 := covers_leaf _
 
 def primes30 : List ℕ := [1931, 1933, 1949, 1951, 1973, 1979]
-lemma cover30 : covers 1920 1984 primes30 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover30 : covers 1920 1984 primes30 := covers_leaf _
 
 def primes31 : List ℕ := [1987, 1993, 1997, 1999, 2003, 2011, 2017, 2027, 2029, 2039]
-lemma cover31 : covers 1984 2048 primes31 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover31 : covers 1984 2048 primes31 := covers_leaf _
 
 def primes32 : List ℕ := [2053, 2063, 2069, 2081, 2083, 2087, 2089, 2099, 2111]
-lemma cover32 : covers 2048 2112 primes32 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover32 : covers 2048 2112 primes32 := covers_leaf _
 
 def primes33 : List ℕ := [2113, 2129, 2131, 2137, 2141, 2143, 2153, 2161]
-lemma cover33 : covers 2112 2176 primes33 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover33 : covers 2112 2176 primes33 := covers_leaf _
 
 def primes34 : List ℕ := [2179, 2203, 2207, 2213, 2221, 2237, 2239]
-lemma cover34 : covers 2176 2240 primes34 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover34 : covers 2176 2240 primes34 := covers_leaf _
 
 def primes35 : List ℕ := [2243, 2251, 2267, 2269, 2273, 2281, 2287, 2293, 2297]
-lemma cover35 : covers 2240 2304 primes35 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover35 : covers 2240 2304 primes35 := covers_leaf _
 
 def primes36 : List ℕ := [2309, 2311, 2333, 2339, 2341, 2347, 2351, 2357]
-lemma cover36 : covers 2304 2368 primes36 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover36 : covers 2304 2368 primes36 := covers_leaf _
 
 def primes37 : List ℕ := [2371, 2377, 2381, 2383, 2389, 2393, 2399, 2411, 2417, 2423]
-lemma cover37 : covers 2368 2432 primes37 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover37 : covers 2368 2432 primes37 := covers_leaf _
 
 def primes38 : List ℕ := [2437, 2441, 2447, 2459, 2467, 2473, 2477]
-lemma cover38 : covers 2432 2496 primes38 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover38 : covers 2432 2496 primes38 := covers_leaf _
 
 def primes39 : List ℕ := [2503, 2521, 2531, 2539, 2543, 2549, 2551, 2557]
-lemma cover39 : covers 2496 2560 primes39 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover39 : covers 2496 2560 primes39 := covers_leaf _
 
 def primes40 : List ℕ := [2579, 2591, 2593, 2609, 2617, 2621]
-lemma cover40 : covers 2560 2624 primes40 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover40 : covers 2560 2624 primes40 := covers_leaf _
 
 def primes41 : List ℕ := [2633, 2647, 2657, 2659, 2663, 2671, 2677, 2683, 2687]
-lemma cover41 : covers 2624 2688 primes41 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover41 : covers 2624 2688 primes41 := covers_leaf _
 
 def primes42 : List ℕ := [2689, 2693, 2699, 2707, 2711, 2713, 2719, 2729, 2731, 2741, 2749]
-lemma cover42 : covers 2688 2752 primes42 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover42 : covers 2688 2752 primes42 := covers_leaf _
 
 def primes43 : List ℕ := [2753, 2767, 2777, 2789, 2791, 2797, 2801, 2803]
-lemma cover43 : covers 2752 2816 primes43 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover43 : covers 2752 2816 primes43 := covers_leaf _
 
 def primes44 : List ℕ := [2819, 2833, 2837, 2843, 2851, 2857, 2861, 2879]
-lemma cover44 : covers 2816 2880 primes44 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover44 : covers 2816 2880 primes44 := covers_leaf _
 
 def primes45 : List ℕ := [2887, 2897, 2903, 2909, 2917, 2927, 2939]
-lemma cover45 : covers 2880 2944 primes45 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover45 : covers 2880 2944 primes45 := covers_leaf _
 
 def primes46 : List ℕ := [2953, 2957, 2963, 2969, 2971, 2999, 3001]
-lemma cover46 : covers 2944 3008 primes46 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover46 : covers 2944 3008 primes46 := covers_leaf _
 
 def primes47 : List ℕ := [3011, 3019, 3023, 3037, 3041, 3049, 3061, 3067]
-lemma cover47 : covers 3008 3072 primes47 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover47 : covers 3008 3072 primes47 := covers_leaf _
 
 def primes48 : List ℕ := [3079, 3083, 3089, 3109, 3119, 3121]
-lemma cover48 : covers 3072 3136 primes48 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover48 : covers 3072 3136 primes48 := covers_leaf _
 
 def primes49 : List ℕ := [3137, 3163, 3167, 3169, 3181, 3187, 3191]
-lemma cover49 : covers 3136 3200 primes49 := covers_leaf _ (by decide) (by decide) (by decide) (by decide +kernel)
+lemma cover49 : covers 3136 3200 primes49 := covers_leaf _
 
 def primesgroup1_3 := primes1 ++ primes2
-lemma covergroup1_3 : covers 64 192 primesgroup1_3 := covers_join (by decide) (by decide) cover1 cover2
+lemma covergroup1_3 : covers 64 192 primesgroup1_3 := covers_join cover1 cover2
 
 def primesgroup0_3 := primes0 ++ primesgroup1_3
-lemma covergroup0_3 : covers 0 192 primesgroup0_3 := covers_join (by decide) (by decide) cover0 covergroup1_3
+lemma covergroup0_3 : covers 0 192 primesgroup0_3 := covers_join cover0 covergroup1_3
 
 def primesgroup4_6 := primes4 ++ primes5
-lemma covergroup4_6 : covers 256 384 primesgroup4_6 := covers_join (by decide) (by decide) cover4 cover5
+lemma covergroup4_6 : covers 256 384 primesgroup4_6 := covers_join cover4 cover5
 
 def primesgroup3_6 := primes3 ++ primesgroup4_6
-lemma covergroup3_6 : covers 192 384 primesgroup3_6 := covers_join (by decide) (by decide) cover3 covergroup4_6
+lemma covergroup3_6 : covers 192 384 primesgroup3_6 := covers_join cover3 covergroup4_6
 
 def primesgroup0_6 := primesgroup0_3 ++ primesgroup3_6
-lemma covergroup0_6 : covers 0 384 primesgroup0_6 := covers_join (by decide) (by decide) covergroup0_3 covergroup3_6
+lemma covergroup0_6 : covers 0 384 primesgroup0_6 := covers_join covergroup0_3 covergroup3_6
 
 def primesgroup7_9 := primes7 ++ primes8
-lemma covergroup7_9 : covers 448 576 primesgroup7_9 := covers_join (by decide) (by decide) cover7 cover8
+lemma covergroup7_9 : covers 448 576 primesgroup7_9 := covers_join cover7 cover8
 
 def primesgroup6_9 := primes6 ++ primesgroup7_9
-lemma covergroup6_9 : covers 384 576 primesgroup6_9 := covers_join (by decide) (by decide) cover6 covergroup7_9
+lemma covergroup6_9 : covers 384 576 primesgroup6_9 := covers_join cover6 covergroup7_9
 
 def primesgroup10_12 := primes10 ++ primes11
-lemma covergroup10_12 : covers 640 768 primesgroup10_12 := covers_join (by decide) (by decide) cover10 cover11
+lemma covergroup10_12 : covers 640 768 primesgroup10_12 := covers_join cover10 cover11
 
 def primesgroup9_12 := primes9 ++ primesgroup10_12
-lemma covergroup9_12 : covers 576 768 primesgroup9_12 := covers_join (by decide) (by decide) cover9 covergroup10_12
+lemma covergroup9_12 : covers 576 768 primesgroup9_12 := covers_join cover9 covergroup10_12
 
 def primesgroup6_12 := primesgroup6_9 ++ primesgroup9_12
-lemma covergroup6_12 : covers 384 768 primesgroup6_12 := covers_join (by decide) (by decide) covergroup6_9 covergroup9_12
+lemma covergroup6_12 : covers 384 768 primesgroup6_12 := covers_join covergroup6_9 covergroup9_12
 
 def primesgroup0_12 := primesgroup0_6 ++ primesgroup6_12
-lemma covergroup0_12 : covers 0 768 primesgroup0_12 := covers_join (by decide) (by decide) covergroup0_6 covergroup6_12
+lemma covergroup0_12 : covers 0 768 primesgroup0_12 := covers_join covergroup0_6 covergroup6_12
 
 def primesgroup13_15 := primes13 ++ primes14
-lemma covergroup13_15 : covers 832 960 primesgroup13_15 := covers_join (by decide) (by decide) cover13 cover14
+lemma covergroup13_15 : covers 832 960 primesgroup13_15 := covers_join cover13 cover14
 
 def primesgroup12_15 := primes12 ++ primesgroup13_15
-lemma covergroup12_15 : covers 768 960 primesgroup12_15 := covers_join (by decide) (by decide) cover12 covergroup13_15
+lemma covergroup12_15 : covers 768 960 primesgroup12_15 := covers_join cover12 covergroup13_15
 
 def primesgroup16_18 := primes16 ++ primes17
-lemma covergroup16_18 : covers 1024 1152 primesgroup16_18 := covers_join (by decide) (by decide) cover16 cover17
+lemma covergroup16_18 : covers 1024 1152 primesgroup16_18 := covers_join cover16 cover17
 
 def primesgroup15_18 := primes15 ++ primesgroup16_18
-lemma covergroup15_18 : covers 960 1152 primesgroup15_18 := covers_join (by decide) (by decide) cover15 covergroup16_18
+lemma covergroup15_18 : covers 960 1152 primesgroup15_18 := covers_join cover15 covergroup16_18
 
 def primesgroup12_18 := primesgroup12_15 ++ primesgroup15_18
-lemma covergroup12_18 : covers 768 1152 primesgroup12_18 := covers_join (by decide) (by decide) covergroup12_15 covergroup15_18
+lemma covergroup12_18 : covers 768 1152 primesgroup12_18 := covers_join covergroup12_15 covergroup15_18
 
 def primesgroup19_21 := primes19 ++ primes20
-lemma covergroup19_21 : covers 1216 1344 primesgroup19_21 := covers_join (by decide) (by decide) cover19 cover20
+lemma covergroup19_21 : covers 1216 1344 primesgroup19_21 := covers_join cover19 cover20
 
 def primesgroup18_21 := primes18 ++ primesgroup19_21
-lemma covergroup18_21 : covers 1152 1344 primesgroup18_21 := covers_join (by decide) (by decide) cover18 covergroup19_21
+lemma covergroup18_21 : covers 1152 1344 primesgroup18_21 := covers_join cover18 covergroup19_21
 
 def primesgroup21_23 := primes21 ++ primes22
-lemma covergroup21_23 : covers 1344 1472 primesgroup21_23 := covers_join (by decide) (by decide) cover21 cover22
+lemma covergroup21_23 : covers 1344 1472 primesgroup21_23 := covers_join cover21 cover22
 
 def primesgroup23_25 := primes23 ++ primes24
-lemma covergroup23_25 : covers 1472 1600 primesgroup23_25 := covers_join (by decide) (by decide) cover23 cover24
+lemma covergroup23_25 : covers 1472 1600 primesgroup23_25 := covers_join cover23 cover24
 
 def primesgroup21_25 := primesgroup21_23 ++ primesgroup23_25
-lemma covergroup21_25 : covers 1344 1600 primesgroup21_25 := covers_join (by decide) (by decide) covergroup21_23 covergroup23_25
+lemma covergroup21_25 : covers 1344 1600 primesgroup21_25 := covers_join covergroup21_23 covergroup23_25
 
 def primesgroup18_25 := primesgroup18_21 ++ primesgroup21_25
-lemma covergroup18_25 : covers 1152 1600 primesgroup18_25 := covers_join (by decide) (by decide) covergroup18_21 covergroup21_25
+lemma covergroup18_25 : covers 1152 1600 primesgroup18_25 := covers_join covergroup18_21 covergroup21_25
 
 def primesgroup12_25 := primesgroup12_18 ++ primesgroup18_25
-lemma covergroup12_25 : covers 768 1600 primesgroup12_25 := covers_join (by decide) (by decide) covergroup12_18 covergroup18_25
+lemma covergroup12_25 : covers 768 1600 primesgroup12_25 := covers_join covergroup12_18 covergroup18_25
 
 def primesgroup0_25 := primesgroup0_12 ++ primesgroup12_25
-lemma covergroup0_25 : covers 0 1600 primesgroup0_25 := covers_join (by decide) (by decide) covergroup0_12 covergroup12_25
+lemma covergroup0_25 : covers 0 1600 primesgroup0_25 := covers_join covergroup0_12 covergroup12_25
 
 def primesgroup26_28 := primes26 ++ primes27
-lemma covergroup26_28 : covers 1664 1792 primesgroup26_28 := covers_join (by decide) (by decide) cover26 cover27
+lemma covergroup26_28 : covers 1664 1792 primesgroup26_28 := covers_join cover26 cover27
 
 def primesgroup25_28 := primes25 ++ primesgroup26_28
-lemma covergroup25_28 : covers 1600 1792 primesgroup25_28 := covers_join (by decide) (by decide) cover25 covergroup26_28
+lemma covergroup25_28 : covers 1600 1792 primesgroup25_28 := covers_join cover25 covergroup26_28
 
 def primesgroup29_31 := primes29 ++ primes30
-lemma covergroup29_31 : covers 1856 1984 primesgroup29_31 := covers_join (by decide) (by decide) cover29 cover30
+lemma covergroup29_31 : covers 1856 1984 primesgroup29_31 := covers_join cover29 cover30
 
 def primesgroup28_31 := primes28 ++ primesgroup29_31
-lemma covergroup28_31 : covers 1792 1984 primesgroup28_31 := covers_join (by decide) (by decide) cover28 covergroup29_31
+lemma covergroup28_31 : covers 1792 1984 primesgroup28_31 := covers_join cover28 covergroup29_31
 
 def primesgroup25_31 := primesgroup25_28 ++ primesgroup28_31
-lemma covergroup25_31 : covers 1600 1984 primesgroup25_31 := covers_join (by decide) (by decide) covergroup25_28 covergroup28_31
+lemma covergroup25_31 : covers 1600 1984 primesgroup25_31 := covers_join covergroup25_28 covergroup28_31
 
 def primesgroup32_34 := primes32 ++ primes33
-lemma covergroup32_34 : covers 2048 2176 primesgroup32_34 := covers_join (by decide) (by decide) cover32 cover33
+lemma covergroup32_34 : covers 2048 2176 primesgroup32_34 := covers_join cover32 cover33
 
 def primesgroup31_34 := primes31 ++ primesgroup32_34
-lemma covergroup31_34 : covers 1984 2176 primesgroup31_34 := covers_join (by decide) (by decide) cover31 covergroup32_34
+lemma covergroup31_34 : covers 1984 2176 primesgroup31_34 := covers_join cover31 covergroup32_34
 
 def primesgroup35_37 := primes35 ++ primes36
-lemma covergroup35_37 : covers 2240 2368 primesgroup35_37 := covers_join (by decide) (by decide) cover35 cover36
+lemma covergroup35_37 : covers 2240 2368 primesgroup35_37 := covers_join cover35 cover36
 
 def primesgroup34_37 := primes34 ++ primesgroup35_37
-lemma covergroup34_37 : covers 2176 2368 primesgroup34_37 := covers_join (by decide) (by decide) cover34 covergroup35_37
+lemma covergroup34_37 : covers 2176 2368 primesgroup34_37 := covers_join cover34 covergroup35_37
 
 def primesgroup31_37 := primesgroup31_34 ++ primesgroup34_37
-lemma covergroup31_37 : covers 1984 2368 primesgroup31_37 := covers_join (by decide) (by decide) covergroup31_34 covergroup34_37
+lemma covergroup31_37 : covers 1984 2368 primesgroup31_37 := covers_join covergroup31_34 covergroup34_37
 
 def primesgroup25_37 := primesgroup25_31 ++ primesgroup31_37
-lemma covergroup25_37 : covers 1600 2368 primesgroup25_37 := covers_join (by decide) (by decide) covergroup25_31 covergroup31_37
+lemma covergroup25_37 : covers 1600 2368 primesgroup25_37 := covers_join covergroup25_31 covergroup31_37
 
 def primesgroup38_40 := primes38 ++ primes39
-lemma covergroup38_40 : covers 2432 2560 primesgroup38_40 := covers_join (by decide) (by decide) cover38 cover39
+lemma covergroup38_40 : covers 2432 2560 primesgroup38_40 := covers_join cover38 cover39
 
 def primesgroup37_40 := primes37 ++ primesgroup38_40
-lemma covergroup37_40 : covers 2368 2560 primesgroup37_40 := covers_join (by decide) (by decide) cover37 covergroup38_40
+lemma covergroup37_40 : covers 2368 2560 primesgroup37_40 := covers_join cover37 covergroup38_40
 
 def primesgroup41_43 := primes41 ++ primes42
-lemma covergroup41_43 : covers 2624 2752 primesgroup41_43 := covers_join (by decide) (by decide) cover41 cover42
+lemma covergroup41_43 : covers 2624 2752 primesgroup41_43 := covers_join cover41 cover42
 
 def primesgroup40_43 := primes40 ++ primesgroup41_43
-lemma covergroup40_43 : covers 2560 2752 primesgroup40_43 := covers_join (by decide) (by decide) cover40 covergroup41_43
+lemma covergroup40_43 : covers 2560 2752 primesgroup40_43 := covers_join cover40 covergroup41_43
 
 def primesgroup37_43 := primesgroup37_40 ++ primesgroup40_43
-lemma covergroup37_43 : covers 2368 2752 primesgroup37_43 := covers_join (by decide) (by decide) covergroup37_40 covergroup40_43
+lemma covergroup37_43 : covers 2368 2752 primesgroup37_43 := covers_join covergroup37_40 covergroup40_43
 
 def primesgroup44_46 := primes44 ++ primes45
-lemma covergroup44_46 : covers 2816 2944 primesgroup44_46 := covers_join (by decide) (by decide) cover44 cover45
+lemma covergroup44_46 : covers 2816 2944 primesgroup44_46 := covers_join cover44 cover45
 
 def primesgroup43_46 := primes43 ++ primesgroup44_46
-lemma covergroup43_46 : covers 2752 2944 primesgroup43_46 := covers_join (by decide) (by decide) cover43 covergroup44_46
+lemma covergroup43_46 : covers 2752 2944 primesgroup43_46 := covers_join cover43 covergroup44_46
 
 def primesgroup46_48 := primes46 ++ primes47
-lemma covergroup46_48 : covers 2944 3072 primesgroup46_48 := covers_join (by decide) (by decide) cover46 cover47
+lemma covergroup46_48 : covers 2944 3072 primesgroup46_48 := covers_join cover46 cover47
 
 def primesgroup48_50 := primes48 ++ primes49
-lemma covergroup48_50 : covers 3072 3200 primesgroup48_50 := covers_join (by decide) (by decide) cover48 cover49
+lemma covergroup48_50 : covers 3072 3200 primesgroup48_50 := covers_join cover48 cover49
 
 def primesgroup46_50 := primesgroup46_48 ++ primesgroup48_50
-lemma covergroup46_50 : covers 2944 3200 primesgroup46_50 := covers_join (by decide) (by decide) covergroup46_48 covergroup48_50
+lemma covergroup46_50 : covers 2944 3200 primesgroup46_50 := covers_join covergroup46_48 covergroup48_50
 
 def primesgroup43_50 := primesgroup43_46 ++ primesgroup46_50
-lemma covergroup43_50 : covers 2752 3200 primesgroup43_50 := covers_join (by decide) (by decide) covergroup43_46 covergroup46_50
+lemma covergroup43_50 : covers 2752 3200 primesgroup43_50 := covers_join covergroup43_46 covergroup46_50
 
 def primesgroup37_50 := primesgroup37_43 ++ primesgroup43_50
-lemma covergroup37_50 : covers 2368 3200 primesgroup37_50 := covers_join (by decide) (by decide) covergroup37_43 covergroup43_50
+lemma covergroup37_50 : covers 2368 3200 primesgroup37_50 := covers_join covergroup37_43 covergroup43_50
 
 def primesgroup25_50 := primesgroup25_37 ++ primesgroup37_50
-lemma covergroup25_50 : covers 1600 3200 primesgroup25_50 := covers_join (by decide) (by decide) covergroup25_37 covergroup37_50
+lemma covergroup25_50 : covers 1600 3200 primesgroup25_50 := covers_join covergroup25_37 covergroup37_50
 
 def primesgroup0_50 := primesgroup0_25 ++ primesgroup25_50
-lemma covergroup0_50 : covers 0 3200 primesgroup0_50 := covers_join (by decide) (by decide) covergroup0_25 covergroup25_50
+lemma covergroup0_50 : covers 0 3200 primesgroup0_50 := covers_join covergroup0_25 covergroup25_50
 
 def primeList := primesgroup0_50
 lemma primeList_cover : covers 0 3200 primeList := covergroup0_50
@@ -721,7 +725,6 @@ lemma coarse_ok {a w r t : ℕ} (h : coarse a w r t = true) (s : safe a r)
   omega
 
 def flatPrimes : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 607, 613, 617, 619, 631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727, 733, 739, 743, 751, 757, 761, 769, 773, 787, 797, 809, 811, 821, 823, 827, 829, 839, 853, 857, 859, 863, 877, 881, 883, 887, 907, 911, 919, 929, 937, 941, 947, 953, 967, 971, 977, 983, 991, 997, 1009, 1013, 1019, 1021, 1031, 1033, 1039, 1049, 1051, 1061, 1063, 1069, 1087, 1091, 1093, 1097, 1103, 1109, 1117, 1123, 1129, 1151, 1153, 1163, 1171, 1181, 1187, 1193, 1201, 1213, 1217, 1223, 1229, 1231, 1237, 1249, 1259, 1277, 1279, 1283, 1289, 1291, 1297, 1301, 1303, 1307, 1319, 1321, 1327, 1361, 1367, 1373, 1381, 1399, 1409, 1423, 1427, 1429, 1433, 1439, 1447, 1451, 1453, 1459, 1471, 1481, 1483, 1487, 1489, 1493, 1499, 1511, 1523, 1531, 1543, 1549, 1553, 1559, 1567, 1571, 1579, 1583, 1597, 1601, 1607, 1609, 1613, 1619, 1621, 1627, 1637, 1657, 1663, 1667, 1669, 1693, 1697, 1699, 1709, 1721, 1723, 1733, 1741, 1747, 1753, 1759, 1777, 1783, 1787, 1789, 1801, 1811, 1823, 1831, 1847, 1861, 1867, 1871, 1873, 1877, 1879, 1889, 1901, 1907, 1913, 1931, 1933, 1949, 1951, 1973, 1979, 1987, 1993, 1997, 1999, 2003, 2011, 2017, 2027, 2029, 2039, 2053, 2063, 2069, 2081, 2083, 2087, 2089, 2099, 2111, 2113, 2129, 2131, 2137, 2141, 2143, 2153, 2161, 2179, 2203, 2207, 2213, 2221, 2237, 2239, 2243, 2251, 2267, 2269, 2273, 2281, 2287, 2293, 2297, 2309, 2311, 2333, 2339, 2341, 2347, 2351, 2357, 2371, 2377, 2381, 2383, 2389, 2393, 2399, 2411, 2417, 2423, 2437, 2441, 2447, 2459, 2467, 2473, 2477, 2503, 2521, 2531, 2539, 2543, 2549, 2551, 2557, 2579, 2591, 2593, 2609, 2617, 2621, 2633, 2647, 2657, 2659, 2663, 2671, 2677, 2683, 2687, 2689, 2693, 2699, 2707, 2711, 2713, 2719, 2729, 2731, 2741, 2749, 2753, 2767, 2777, 2789, 2791, 2797, 2801, 2803, 2819, 2833, 2837, 2843, 2851, 2857, 2861, 2879, 2887, 2897, 2903, 2909, 2917, 2927, 2939, 2953, 2957, 2963, 2969, 2971, 2999, 3001, 3011, 3019, 3023, 3037, 3041, 3049, 3061, 3067, 3079, 3083, 3089, 3109, 3119, 3121, 3137, 3163, 3167, 3169, 3181, 3187, 3191]
-set_option maxRecDepth 6000 in
 lemma flat_eq : flatPrimes = primeList := by decide +kernel
 
 -- A block starts at a with r earlier semiprimes and contains t more. Rank monotonicity
@@ -748,9 +751,6 @@ lemma advance {a r k t : ℕ} (s : safe a r) (hc : a+16*k ≤ 10000016 ∧ k < 6
 
 lemma initial : safe 0 0 := ⟨before_zero,by omega⟩
 
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private theorem complete : safe 10000016 1904330 := by
   have h0 : safe 512 157 := @advance 0 0 32 157 initial (by decide) (by decide +kernel)
   have h1 : safe 1024 304 := @advance 512 157 32 147 h0 (by decide) (by decide +kernel)

@@ -1,8 +1,6 @@
 import OMAStatements.S_oeis_a026122
 
 /-!
-Credit: @bnb9001. The generic walk-counting lemmas (X, ext, mem_X_succ, X_zero, X_pos, disj, xr0,
-xrp, T, T_symm, T_rel) are adapted from @hermitokatt's A026329 proof (PR 32216), as adapted in our
 A026327 proof (PR 43199). New here: the strict first-step recursion, the closed form
 a(n) = 2T(n-1,1) - T(n-1,3) - T(n-1,5), and the trinomial certificate for Mathar's recurrence.
 -/
@@ -57,14 +55,6 @@ theorem X_finite (k N h y : ℕ) : (X k N h y).Finite := by
   intro i
   have := step_le' k N h y s hs i
   have hi := i.isLt
-  omega
-
-theorem X_top (k L h y : ℕ) (hy : h + L < y) : X k (L + 1) h y = ∅ := by
-  ext s
-  simp only [Set.mem_empty_iff_false, iff_false]
-  intro hs
-  have e1 : s ⟨L, by omega⟩ ≤ h + L := step_le k (L + 1) h y s hs L (by omega)
-  rw [hs.2.1 ⟨L, by omega⟩ (by simp)] at e1
   omega
 
 theorem X_one (k h y : ℕ) : (X k 1 h y).ncard = if y = h then 1 else 0 := by
@@ -164,11 +154,6 @@ theorem disj (k L h y z w : ℕ) (hzw : z ≠ w) :
 /-- `x k L h y`: the number of walks of length `L` from `h` to `y`. -/
 noncomputable def x (k L h y : ℕ) : ℕ := (X k (L + 1) h y).ncard
 
-theorem x_len0 (k h y : ℕ) : x k 0 h y = if y = h then 1 else 0 := X_one k h y
-
-theorem x_top (k L h y : ℕ) (hy : h + L < y) : x k L h y = 0 := by
-  unfold x; rw [X_top k L h y hy, Set.ncard_empty]
-
 theorem xr0 (k L h : ℕ) (hk : k < L + 1) : x k (L + 1) h 0 = x k L h 0 + x k L h 1 := by
   unfold x
   rw [X_zero k L h hk, Set.ncard_union_eq (disj k L h 0 0 1 (by omega))
@@ -210,8 +195,6 @@ theorem T_symm (L : ℕ) : ∀ d, T L (-d) = T L d := by
     rw [T_succ, T_succ, show -d - 1 = -(d + 1) by ring, show -d + 1 = -(d - 1) by ring, ih, ih, ih]
     ring
 
-theorem T_symm' (L : ℕ) (d e : ℤ) (h : e = -d) : T L e = T L d := by rw [h, T_symm]
-
 /-- The row relation `(L+d+1) T(L,d+1) + d T(L,d) - (L-d+1) T(L,d-1) = 0`. -/
 theorem T_rel (L : ℕ) : ∀ d : ℤ,
     ((L : ℤ) + d + 1) * T L (d + 1) + d * T L d - ((L : ℤ) - d + 1) * T L (d - 1) = 0 := by
@@ -231,10 +214,6 @@ theorem T_rel (L : ℕ) : ∀ d : ℤ,
     rw [show d - 1 + 1 = d by ring, show d - 1 - 1 = d - 2 by ring] at hm
     push_cast
     linear_combination h1 + h0 + hm
-
-theorem T_rel' (L : ℕ) (d e f : ℤ) (he : e = d + 1) (hf : f = d - 1) :
-    ((L : ℤ) + d + 1) * T L e + d * T L d - ((L : ℤ) - d + 1) * T L f = 0 := by
-  subst he hf; exact T_rel L d
 
 /-- The reflection principle for Motzkin walks: `x 0 L h y = T(L, y-h) - T(L, y+h+2)`. -/
 
@@ -347,11 +326,9 @@ theorem c_deriv (M : ℕ) (j : ℤ) :
 theorem a_closed (L : ℕ) : a (L + 1) = 2 * T L 1 - T L 3 - T L 5 := by
   have hw : walks (L + 1) = X 1 (L + 1 + 1) 1 1 := by
     ext s
-    constructor
-    · rintro ⟨h0, hN, h1, h2⟩
-      exact ⟨h0, fun i hi => hN i (by omega), h1, h2⟩
-    · rintro ⟨h0, hN, h1, h2⟩
-      exact ⟨h0, fun i hi => hN i (by omega), h1, h2⟩
+    constructor <;> (
+      rintro ⟨h0, hN, h1, h2⟩
+      exact ⟨h0, fun i hi => hN i (by omega), h1, h2⟩)
   unfold a
   rw [hw]
   have := x1_closed L 1
