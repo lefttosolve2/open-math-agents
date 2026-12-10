@@ -58,16 +58,12 @@ private theorem fromProducts {G : Type*} [Nonempty G] (p : List G → G)
 private theorem ofGroup {G : Type*} [Group G] (p : List G → G)
     (hp : ∀ xs : List G, xs ≠ [] → p xs = xs.prod) : HasGroupProducts p := by
   constructor
-  · intro left block right hb
-    rw [hp _ (by simp [hb]), hp _ (by simp), hp _ hb]
-    simp [List.prod_append]
+  · simp_all
   · intro left right target _
     have hproduct (x : G) : p (left ++ x :: right) = left.prod * x * right.prod := by
       rw [hp _ (by simp), List.prod_append, List.prod_cons, mul_assoc]
     refine ⟨left.prod⁻¹ * target * right.prod⁻¹, ?_, ?_⟩
-    · change p (left ++ (left.prod⁻¹ * target * right.prod⁻¹) :: right) = target
-      rw [hproduct]
-      group
+    · simp_all
     · intro x hx
       change p (left ++ x :: right) = target at hx
       rw [hproduct] at hx

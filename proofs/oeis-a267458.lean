@@ -12,22 +12,10 @@ lemma cntAP (t : ℕ) (r lo hi : ℤ) (hr : r = 0 ∨ r = 1) (hlo : -(t : ℤ) �
   rw [← Int.card_Icc ((lo - r + 1) / 2) ((hi - r) / 2)]
   refine Finset.card_bij' (fun (j : ℕ) _ => ((j : ℤ) - t - r) / 2)
     (fun (k : ℤ) _ => (2 * k + r + t).toNat) ?_ ?_ ?_ ?_
-  · intro j hj
-    rw [Finset.mem_filter, Finset.mem_range] at hj
-    rw [Finset.mem_Icc]
-    omega
-  · intro k hk
-    rw [Finset.mem_Icc] at hk
-    rw [Finset.mem_filter, Finset.mem_range]
-    omega
-  · intro j hj
-    rw [Finset.mem_filter, Finset.mem_range] at hj
-    show (2 * (((j : ℤ) - t - r) / 2) + r + t).toNat = j
-    omega
-  · intro k hk
-    rw [Finset.mem_Icc] at hk
-    show ((((2 * k + r + t).toNat : ℕ) : ℤ) - t - r) / 2 = k
-    omega
+  · grind
+  · grind
+  · grind
+  · grind
 
 /-- Closed form of the rows of Rule 133. -/
 def Fb (t : ℕ) (i : ℤ) : Bool :=
@@ -102,31 +90,17 @@ lemma aC1 (n : ℕ) (h0 : 3 ≤ n) (hp : n % 2 = 1) : (a n : ℚ) = (0 : ℚ) * 
   rw [onQ1 n (by omega) hp]
   ring
 
-lemma av0 : (a 0 : ℚ) = 1 := by
-  have h : a 0 = 1 := by decide
-  rw [h]
-  norm_num
+lemma av0 : (a 0 : ℚ) = 1 := by rfl
 
-lemma av1 : (a 1 : ℚ) = 1 := by
-  have h : a 1 = 1 := by decide
-  rw [h]
-  norm_num
+lemma av1 : (a 1 : ℚ) = 1 := by rfl
 
-lemma av2 : (a 2 : ℚ) = 1 := by
-  rw [aC0 2 (by norm_num) (by norm_num)]
-  norm_num
+lemma av2 : (a 2 : ℚ) = 1 := by rfl
 
-lemma av3 : (a 3 : ℚ) = 1 := by
-  rw [aC1 3 (by norm_num) (by norm_num)]
-  norm_num
+lemma av3 : (a 3 : ℚ) = 1 := by rfl
 
-lemma av4 : (a 4 : ℚ) = 3 := by
-  rw [aC0 4 (by norm_num) (by norm_num)]
-  norm_num
+lemma av4 : (a 4 : ℚ) = 3 := by rfl
 
-lemma av5 : (a 5 : ℚ) = 3 := by
-  rw [aC1 5 (by norm_num) (by norm_num)]
-  norm_num
+lemma av5 : (a 5 : ℚ) = 3 := by rfl
 
 lemma rec_gen (m : ℕ) : (1 : ℚ) * (a (m + 6) : ℚ) + (-1 : ℚ) * (a (m + 5) : ℚ) + (-1 : ℚ) * (a (m + 4) : ℚ) + (1 : ℚ) * (a (m + 3) : ℚ) = 0 := by
   rcases (show m % 2 = 0 ∨ m % 2 = 1 by omega) with h | h

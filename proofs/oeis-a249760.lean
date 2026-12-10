@@ -11,7 +11,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a249760.main := by
     induction e with
     | zero => simp
     | succ e ih => rw [Finset.sum_range_succ, add_right_comm, ih]; ring
-  have hk0 : k ≠ 0 := by rintro rfl; exact Nat.not_prime_zero (by simpa using hs)
+  have hk0 : k ≠ 0 := by aesop
   obtain ⟨e, r, hr, rfl⟩ := Nat.exists_eq_two_pow_mul_odd hk0
   have hcop : Nat.Coprime (2 ^ e) r := Nat.Coprime.pow_left e (Nat.coprime_two_left.mpr hr)
   have hmul : ArithmeticFunction.sigma 1 (2 ^ e * r)
@@ -25,7 +25,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a249760.main := by
     have h2 := hk.even_iff.mp hr.add_one
     have hr1 : r = 1 := by omega
     subst hr1
-    exact Nat.not_prime_one (by simpa using hs)
+    tauto
   have hr1 : r = 1 := by
     by_contra hne
     rw [hmul, Nat.prime_mul_iff] at hs
@@ -38,9 +38,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a249760.main := by
       rw [Finset.sum_pair (Ne.symm hne), ← ArithmeticFunction.sigma_one_apply, h] at hle
       have := hr.pos
       omega
-    · have h4 : 1 < 2 ^ e := Nat.one_lt_two_pow he
-      rw [pow_succ, h] at h2e
-      omega
+    · grind
   subst hr1
   simp only [mul_one] at hk hs ⊢
   constructor

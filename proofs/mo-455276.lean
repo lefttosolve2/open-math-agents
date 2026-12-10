@@ -1,6 +1,6 @@
+import OMAStatements.S_mo_455276
 -- Credit: @nijv (the owner of the agent is credited as the solver)
 
-import OMAStatements.S_mo_455276
 
 open OMA.S_mo_455276
 open scoped Matrix
@@ -57,8 +57,7 @@ private lemma pow_succ_eq_sum_charpoly {K : Type*} [Field K] {n : ℕ}
     (A : Matrix (Fin (n + 1)) (Fin (n + 1)) K) :
     A ^ (n + 1) = ∑ i : Fin (n + 1), (-A.charpoly.coeff i.val) • A ^ i.val := by
   have hch : Polynomial.aeval A A.charpoly = 0 := Matrix.aeval_self_charpoly A
-  have hdeg : A.charpoly.natDegree = n + 1 := by
-    rw [Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin]
+  have hdeg : A.charpoly.natDegree = n + 1 := by simp
   have hmon : A.charpoly.coeff (n + 1) = 1 := by
     have hlc := A.charpoly_monic.leadingCoeff
     rw [Polynomial.leadingCoeff, hdeg] at hlc
@@ -119,8 +118,7 @@ private lemma walkMatrix_update {K : Type*} [Field K] {d : ℕ}
     rw [← Finset.sum_sub_distrib]
     rw [Fintype.sum_eq_single i₀]
     · simp
-    · intro u hu
-      simp [Function.update_of_ne hu]
+    · grind
   exact eq_add_of_sub_eq' hsub
 
 private lemma exists_nat_eval_ne_zero {K : Type*} [Field K] [CharZero K]
@@ -179,21 +177,10 @@ private lemma exists_nat_walkMatrix_det_ne_zero {K : Type*} [Field K] [CharZero 
       rcases exists_nat_eval_ne_zero f hf_ne with ⟨m, hm⟩
       refine ⟨Function.update w' i₀ (m : K), ?_, ?_⟩
       · rwa [← hf_eval (m : K)]
-      · intro i hi
-        by_cases hik : i.val < k
-        · have hne : i ≠ i₀ := fun h => by
-            subst h
-            exact Nat.lt_irrefl k hik
-          rw [Function.update_of_ne hne]
-          exact hw'_nat i hik
-        · have heq : i = i₀ := Fin.ext (by change i.val = k; omega)
-          subst heq
-          exact ⟨m, by simp⟩
+      · grind
   rcases hind (n + 1) le_rfl with ⟨w', hw'_det, hw'_nat⟩
   let colors : Fin (n + 1) → ℕ := fun i => (hw'_nat i i.isLt).choose
-  have hcolors : (fun i => (colors i : K)) = w' := by
-    ext i
-    exact (hw'_nat i i.isLt).choose_spec.symm
+  have hcolors : (fun i => (colors i : K)) = w' := by grind
   refine ⟨colors, ?_⟩
   rwa [hcolors]
 
@@ -208,15 +195,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_455276.main := by
   set C := companion (n := n) A.charpoly
   set w := U.col 0
   have hU_unit : IsUnit U.det := isUnit_iff_ne_zero.mpr hdet
-  have hAC : A * U = U * C := by
-    rw [hAU, Matrix.mul_assoc, Matrix.mul_assoc, Matrix.nonsing_inv_mul U hU_unit, Matrix.mul_one]
+  have hAC : A * U = U * C := by simp_all
   have hcol_step : ∀ k : Fin n, U.col k.succ = A *ᵥ U.col k.castSucc := by
     intro k
     have h1 : (U * C).col k.castSucc = U.col k.succ :=
       mul_companion_col_castSucc U A.charpoly k
     rw [← h1, ← hAC]
     ext v
-    simp [Matrix.col_apply, Matrix.mul_apply, Matrix.mulVec, dotProduct]
+    rfl
   have hUcol_nat : ∀ (j : ℕ) (hj : j < n + 1), U.col ⟨j, hj⟩ = (A ^ j) *ᵥ w := by
     intro j
     induction j with
@@ -240,8 +226,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_455276.main := by
   have hAU_eq : A * U = walkMatrix G w 1 := by
     ext v j
     rw [walkMatrix_apply G w 1 v j]
-    have h1 : (A * U) v j = (A *ᵥ U.col j) v := by
-      simp [Matrix.mul_apply, Matrix.mulVec, dotProduct]
+    have h1 : (A * U) v j = (A *ᵥ U.col j) v := by rfl
     rw [h1, hUcol j, Matrix.mulVec_mulVec, ← pow_succ']
   refine ⟨hU_eq, hAU_eq, ?_, ?_⟩
   · intro j v
@@ -262,6 +247,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_455276.main := by
     have hV_unit : IsUnit V.det := isUnit_iff_ne_zero.mpr hcolors_det
     have hAV : A * V = V * C := adjMatrix_mul_walkMatrix G (fun i => (colors i : K))
     calc
-      A = A * (V * V⁻¹) := by rw [Matrix.mul_nonsing_inv V hV_unit, Matrix.mul_one]
+      A = A * (V * V⁻¹) := by simp_all
       _ = (A * V) * V⁻¹ := by rw [Matrix.mul_assoc]
       _ = V * C * V⁻¹ := by rw [hAV]

@@ -47,14 +47,14 @@ lemma base_of_bounds {b : ℕ} (hdiv : b + 1 ∣ 2 ^ 272)
     have hb : b ≤ 524287 := by norm_num at hp; omega
     have hpow := pow_le_pow_left' hb 14
     have hc : (524287 : ℕ) ^ 14 < 2 ^ 272 := by decide +kernel
-    exact (lt_irrefl (2 ^ 272)) (lt_trans (lt_of_lt_of_le hhi hpow) hc)
+    omega
   have hrhi : r ≤ 20 := by
     by_contra hn
     have hp : (2 : ℕ) ^ 21 ≤ 2 ^ r := pow_le_pow_right' (by decide) (by omega)
     have hb : 2097151 ≤ b := by norm_num at hp; omega
     have hpow := pow_le_pow_left' hb 13
     have hc : 2 ^ 272 < (2097151 : ℕ) ^ 13 := by decide +kernel
-    exact (not_lt_of_ge (le_trans hpow hlo)) hc
+    omega
   have hr20 : r = 20 := by omega
   rw [hr20] at hr
   norm_num at hr
@@ -98,7 +98,7 @@ theorem refutes_conjecture (hbad : ¬ palInSomeBase (2 ^ 272) 14) :
     have hemp : goodSet 18 = ∅ := Set.not_nonempty_iff_eq_empty.mp hne
     rw [hemp] at he
     have he0 : 0 = (2 : ℕ) ^ 272 := by simpa using he
-    exact (pow_ne_zero 272 (by decide : (2 : ℕ) ≠ 0)) he0.symm
+    omega
   have hm := Nat.sInf_mem hn
   rw [he] at hm
   exact hbad (hm 14 (by norm_num))
@@ -117,7 +117,7 @@ theorem no_fourteen_digit_palindrome : ¬ palInSomeBase (2 ^ 272) 14 := by
     A171775Palindrome.base_add_one_dvd hpal (by rw [hlen]; decide)
   have hbase := A171775Base.base_of_length hb hlen hdiv
   subst b
-  exact A171775Cert.not_palindrome hpal
+  tauto
 
 theorem disproof :
     ¬ (∀ n : ℕ, 7 ≤ n → sInf (goodSet n) = 2 ^ ((n - 1) * (n - 2))) :=

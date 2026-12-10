@@ -6,10 +6,7 @@ namespace OMA.P293137
 open OMA.S_oeis_a293137
 
 lemma floor_eq (n : ℕ) : ⌊2 * Real.sqrt n⌋₊ = Nat.sqrt (4 * n) := by
-  have h : (2 : ℝ) * Real.sqrt n = Real.sqrt ((4 * n : ℕ) : ℝ) := by
-    rw [Nat.cast_mul, Real.sqrt_mul (by norm_num)]
-    congr 1
-    rw [show ((4 : ℕ) : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  have h : (2 : ℝ) * Real.sqrt n = Real.sqrt ((4 * n : ℕ) : ℝ) := by norm_num
   rw [h, Real.nat_floor_real_sqrt_eq_nat_sqrt]
 
 lemma a_eq (n : ℕ) : a n = Nat.sqrt (4 * n) - 1 := by
@@ -105,8 +102,7 @@ lemma exists_comp (n x y : ℕ) (hyx : y ≤ x)
     · exact (mem_up hi).1
     · omega
     · exact (mem_up hi).1
-  · simp only [List.sum_append, List.sum_cons, List.sum_reverse]
-    omega
+  · grind
   · show (up x ++ p :: (up y).reverse).length = x + 1 + y
     simp only [List.length_append, List.length_cons, List.length_reverse, length_up]
     omega
@@ -151,18 +147,13 @@ theorem sol : type_of% @OMA.S_oeis_a293137.main := by
           omega
       obtain ⟨c, hc1, hc2⟩ := exists_comp n x y hyx h
       unfold T
-      exact Finset.card_ne_zero_of_mem
-        (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hc1.trans hk.symm, hc2⟩)
+      aesop
   · intro k hk
     unfold T
     rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
     rintro c - ⟨hck, hsu⟩
     have hlen : c.blocks.length = k := hck
-    have hne : c.blocks ≠ [] := by
-      intro h
-      rw [h] at hlen
-      simp at hlen
-      omega
+    have hne : c.blocks ≠ [] := by grind
     have hb := su_bound c.blocks (fun x hx => c.blocks_pos hx) hne hsu
     rw [c.blocks_sum, hlen] at hb
     have : k + 1 ≤ Nat.sqrt (4 * n) := Nat.le_sqrt.mpr hb

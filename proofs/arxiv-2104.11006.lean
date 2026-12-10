@@ -16,7 +16,7 @@ private lemma fixF (x : W → ℚ) (hx : feasible 3 1 x) : x ∘ cyc = x := by
   funext w
   obtain ⟨a, b, c, d, hd⟩ := (by decide +kernel : ∀ w : W, ∃ a b c d : Fin 4, fl (fl (fl (fl w a) b) c) d = cyc w) w
   change x (cyc w) = x w; rw [← hd]
-  linarith [ed w a, ed (fl w a) b, ed (fl (fl w a) b) c, ed (fl (fl (fl w a) b) c) d]
+  grind
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_arxiv_2104_11006.main) := by
   intro h
@@ -26,7 +26,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_arxiv_2104_11006.main) := by
     rwa [he] at hx⟩⟩
   have hc : Nat.card (Wreath 4 2) = 384 := by
     rw [Nat.card_congr SemidirectProduct.equivProd, Nat.card_prod]
-    simp [Nat.card_eq_fintype_card, Fintype.card_pi, Fintype.card_perm]; rfl
+    aesop
   have hg : g ^ 384 = 1 := e.injective (by simpa using (hc ▸ pow_card_eq_one' : (e g) ^ 384 = 1))
   have ce : cyc ^ 384 = 1 := by simpa only [Subgroup.coe_pow, Subgroup.coe_one] using congrArg Subtype.val hg
   have p5 : cyc ^ 5 = 1 := Equiv.ext (by decide +kernel : ∀ v : W, (cyc ^ 5) v = v)

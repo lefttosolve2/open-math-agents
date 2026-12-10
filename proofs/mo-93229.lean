@@ -20,7 +20,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_93229.main := by
       have a := congrArg Prod.fst h
       have b := congrArg Prod.snd h
       simp [act,t] at a b
-      exact Prod.ext (by linear_combination -a / 2) (by linear_combination -b / 2)
+      grind
     · rintro rfl t
       simp [act]
   · intro neg he

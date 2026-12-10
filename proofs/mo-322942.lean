@@ -61,10 +61,10 @@ private noncomputable def gMap : {x y : TwoObj} → TwoHom x y → (gObj x ⟶ g
 private lemma gMap_comp {x y z : TwoObj} (f : TwoHom x y) (g : TwoHom y z) :
     gMap (twoComp f g) = gMap f ≫ gMap g := by
   cases f <;> cases g
-  · exact (Category.id_comp (𝟙 Z)).symm
-  · exact (Category.id_comp (0 : Z ⟶ Z0)).symm
-  · exact (Category.id_comp (𝟙 Z0)).symm
-  · exact (Category.comp_id (0 : Z ⟶ Z0)).symm
+  · rfl
+  · rfl
+  · rfl
+  · rfl
 
 private noncomputable def G : TwoObj ⥤ AddCommGrpCat.{0} where
   obj := gObj
@@ -100,10 +100,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_322942.main := by
     rw [Category.id_comp, Limits.zero_comp] at hc
     exact hc
   let j0 : P.FullSubcategory := ⟨.zero, rfl⟩
-  have hι0_i : coend.ι F' j0 ≫ i = 0 := by
-    dsimp only [i]
-    rw [coend.ι_desc]
-    exact hcond
+  have hι0_i : coend.ι F' j0 ≫ i = 0 := by aesop
   have hι0_zero : coend.ι F' j0 = 0 := by
     have := hmono
     exact Mono.right_cancellation _ _ (by simpa [zero_comp] using hι0_i)
