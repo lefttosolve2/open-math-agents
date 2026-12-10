@@ -51,15 +51,8 @@ private theorem mem_terms (x k : ℕ) :
   | succ k ih =>
     rw [terms_succ, List.mem_cons, ih]
     constructor
-    · rintro (h | h | ⟨i, hi, rfl⟩)
-      · exact Or.inr ⟨k + 1, le_rfl, h.symm⟩
-      · exact Or.inl h
-      · exact Or.inr ⟨i, by omega, rfl⟩
-    · rintro (h | ⟨i, hi, rfl⟩)
-      · exact Or.inr (Or.inl h)
-      · rcases eq_or_lt_of_le hi with rfl | hi
-        · exact Or.inl rfl
-        · exact Or.inr (Or.inr ⟨i, by omega, rfl⟩)
+    · grind
+    · grind
 
 private theorem a_injective : Function.Injective a := by
   have h : ∀ i j, i < j → a i ≠ a j := by
@@ -111,8 +104,7 @@ private theorem all_present (x : ℕ) (hx : 0 < x) : ∃ k, x ∈ terms k := by
     have hd : p ∣ C * r := (Nat.dvd_mul_right p _).trans (Nat.dvd_mul_right C r)
     intro hmem
     rcases (mem_terms _ _).1 hmem with he | ⟨i, _, he⟩
-    · have hs := List.le_sum_of_mem ((mem_terms 1 N).2 (Or.inl rfl))
-      omega
+    · simp_all
     · by_cases hi : N ≤ i
       · exact hp_free i hi (he ▸ hd)
       · have hs := List.le_sum_of_mem ((mem_terms (C * r) N).2
@@ -135,26 +127,20 @@ private theorem all_present (x : ℕ) (hx : 0 < x) : ∃ k, x ∈ terms k := by
         subst k
         have hg := (step (j + 1) (a_gt (j + 1))).2.2
         rw [terms_succ j, List.getD_cons_succ] at hg
-        obtain ⟨i, hei, hgi⟩ : ∃ i, (i = j ∨ i = j + 1) ∧ 1 < Nat.gcd (a (j + 2)) (a i) := by
-          rcases hg with hg | hg
-          · exact ⟨j + 1, Or.inr rfl, hg⟩
-          · exact ⟨j, Or.inl rfl, hg⟩
+        obtain ⟨i, hei, hgi⟩ : ∃ i, (i = j ∨ i = j + 1) ∧ 1 < Nat.gcd (a (j + 2)) (a i) := by aesop
         obtain ⟨r, hr, hdr⟩ := Nat.exists_prime_and_dvd (show
           Nat.gcd (a (j + 2)) (a i) ≠ 1 by omega)
         have hri := hdr.trans (Nat.gcd_dvd_right _ _)
         have hrk := hdr.trans (Nat.gcd_dvd_left _ _)
         by_cases he : q = r
-        · subst q
-          exact ih i (by rcases hei with rfl | rfl <;> omega) r hr hri
+        · grind
         have hcand : a (j + 2) ≤ C * r := by
           have hs := share hr.one_lt (Nat.dvd_mul_left r C) hri
             (by have := a_gt i; omega)
           apply least (j + 1) (C * r) (Nat.mul_pos (by omega) hr.pos)
             (unused r hr.one_lt _)
           rcases hei with he | he <;> subst i
-          · right
-            rw [terms_succ j, List.getD_cons_succ]
-            exact hs
+          · tauto
           · exact Or.inl hs
         have hmul := Nat.le_of_dvd (show 0 < a (j + 2) by have := a_gt (j + 2); omega)
           ((Nat.coprime_primes hq hr).2 he |>.mul_dvd_of_dvd_of_dvd hd hrk)
@@ -177,15 +163,15 @@ private theorem all_present (x : ℕ) (hx : 0 < x) : ∃ k, x ∈ terms k := by
         · obtain ⟨M, hM⟩ := h (b + 1) hb hprime
           refine ⟨max L M, fun k hk q hq hqp => ?_⟩
           rcases eq_or_lt_of_le hq with rfl | hlt
-          · exact hM k ((le_max_right _ _).trans hk)
-          · exact hL k ((le_max_left _ _).trans hk) q (by omega) hqp
+          · grind
+          · grind
         · exact ⟨L, fun k hk q hq hqp => hL k hk q (by
             by_contra! hh
             have he : q = b + 1 := by omega
             exact hprime (he ▸ hqp)) hqp⟩
     obtain ⟨L, hL⟩ := cutoff B le_rfl
     obtain ⟨q, hq, hd⟩ := Nat.exists_prime_and_dvd (ne_of_gt (a_gt L))
-    exact hL L le_rfl q (bounded L q hq hd) hq hd
+    grind
   obtain ⟨q, _, hq, hrec⟩ := recurrent
   have multiples (y : ℕ) (hy : 0 < y) (hd : q ∣ y) : ∃ k, y ∈ terms k := by
     by_contra! h
@@ -226,8 +212,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a256628.main := by
   refine ⟨?_, ?_, ?_⟩
   · intro n hn
     rcases cases_index n hn with rfl | ⟨k, rfl⟩
-    · rw [first_value]
-      exact (show (1 : ℕ) ≤ 1 from le_rfl)
+    · tauto
     · change 1 ≤ A251622 (k + 2)
       rw [later_value]
       exact (a_gt k).le
@@ -246,5 +231,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a256628.main := by
   · intro x hx
     obtain ⟨k, hk⟩ := all_present x (show 0 < x from hx)
     rcases (mem_terms x k).1 hk with rfl | ⟨i, _, hi⟩
-    · exact ⟨1, (show (1 : ℕ) ≤ 1 from le_rfl), first_value⟩
+    · aesop
     · exact ⟨i + 2, show 1 ≤ i + 2 by omega, (later_value i).trans hi⟩

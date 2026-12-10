@@ -45,15 +45,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_422099.main := by
     simp [x1, hδ.le, hε.le]
   have e22 : max ε (min |((x2 : ℝ)) - (x2 : ℝ)| δ) = ε := by
     simp [x2, hδ.le, hε.le]
-  have e01 : max ε (min |((x1 : ℝ)) - (x0 : ℝ)| δ) = ε := by
-    simp [x0, x1, abs_of_pos hε, hεδ.le]
-  have e12 : max ε (min |((x2 : ℝ)) - (x1 : ℝ)| δ) = ε := by
-    have : (2 * ε - ε) = ε := by ring
-    simp [x1, x2, this, abs_of_pos hε, hεδ.le]
-  have e02 : max ε (min |((x2 : ℝ)) - (x0 : ℝ)| δ) = min (2 * ε) δ := by
-    have : |2 * ε| = 2 * ε := abs_of_pos (by linarith)
-    simp only [x0, x2, sub_zero, this]
-    exact max_eq_right (le_min (by linarith) hεδ.le)
+  have e01 : max ε (min |((x1 : ℝ)) - (x0 : ℝ)| δ) = ε := by grind
+  have e12 : max ε (min |((x2 : ℝ)) - (x1 : ℝ)| δ) = ε := by grind
+  have e02 : max ε (min |((x2 : ℝ)) - (x0 : ℝ)| δ) = min (2 * ε) δ := by grind
   rw [e00, e11, e22, e01, e12, e02] at hnn
   have hm : ε < min (2 * ε) δ := lt_min (by linarith) hεδ
   have hlt : Real.log (δ / min (2 * ε) δ) < Real.log (δ / ε) := by

@@ -24,11 +24,11 @@ theorem E_apply {n : ℕ} (j k : Fin n) (x : Fin n → ℤ) : E j k x = x + Pi.s
 
 theorem E_ee_ne {n : ℕ} (j k t : Fin n) (h : t ≠ k) : E j k (ee n t) = ee n t := by
   rw [E_apply]
-  simp [ee, Pi.basisFun_apply, h]
+  simp_all
 
 theorem E_ee_k {n : ℕ} (j k : Fin n) : E j k (ee n k) = ee n k + ee n j := by
   rw [E_apply]
-  simp [ee, Pi.basisFun_apply]
+  simp
 
 /-- The basis of `⋀^i ℤ^n`. -/
 noncomputable abbrev B (n i : ℕ) : Module.Basis (Set.powersetCard (Fin n) i) ℤ (⋀[ℤ]^i (Fin n → ℤ)) :=
@@ -47,8 +47,8 @@ theorem keyA {n i : ℕ} (j k : Fin n) (hjk : j ≠ k) (I J : Set.powersetCard (
     have hR : (B n i).repr (ιMulti_family ℤ i (Pi.basisFun ℤ (Fin n)) K) I =
         if K = I then 1 else 0 := by
       split_ifs with h
-      · subst h; exact exteriorPower.basis_repr_self ℤ i _ K
-      · exact exteriorPower.basis_repr_ne ℤ i _ h
+      · simp_all
+      · simp_all
     rw [hR]
     by_cases hkK : k ∈ K.val
     · obtain ⟨p, hp⟩ := (mem_range_ofFinEmbEquiv_symm_iff_mem K k).mpr hkK
@@ -66,7 +66,7 @@ theorem keyA {n i : ℕ} (j k : Fin n) (hjk : j ≠ k) (I J : Set.powersetCard (
           apply E_ee_ne
           intro h
           apply ha
-          exact (ofFinEmbEquiv.symm K).injective (h.trans hp.symm)
+          aesop
       have hsplit : ιMulti_family ℤ i (⇑(E j k) ∘ ⇑(Pi.basisFun ℤ (Fin n))) K -
           ιMulti_family ℤ i (⇑(Pi.basisFun ℤ (Fin n))) K =
           ιMulti ℤ i (Function.update (⇑(Pi.basisFun ℤ (Fin n)) ∘ ⇑(ofFinEmbEquiv.symm K)) p
@@ -92,8 +92,7 @@ theorem keyA {n i : ℕ} (j k : Fin n) (hjk : j ≠ k) (I J : Set.powersetCard (
             rw [← h]
             exact hjK
           simp [this]
-        · rw [Function.update_self, Function.update_of_ne hqp]
-          simp [hq]
+        · grind
       · have hupd : Function.update (⇑(Pi.basisFun ℤ (Fin n)) ∘ ⇑(ofFinEmbEquiv.symm K)) p
             (ee n j) = ⇑(Pi.basisFun ℤ (Fin n)) ∘ Function.update (⇑(ofFinEmbEquiv.symm K)) p j := by
           rw [Function.comp_update]
@@ -106,16 +105,12 @@ theorem keyA {n i : ℕ} (j k : Fin n) (hjk : j ≠ k) (I J : Set.powersetCard (
             · intro a
               rw [hJ]
               by_cases ha : a = p
-              · subst ha
-                rw [Function.update_self]
-                exact Finset.mem_insert_self _ _
+              · grind
               · rw [Function.update_of_ne ha]
                 apply Finset.mem_insert_of_mem
                 rw [Finset.mem_erase]
                 refine ⟨?_, ?_⟩
-                · intro h
-                  apply ha
-                  exact (ofFinEmbEquiv.symm K).injective (h.trans hp.symm)
+                · aesop
                 · exact (mem_range_ofFinEmbEquiv_symm_iff_mem K _).mp ⟨a, rfl⟩
             · intro a b hab
               have hmem : ∀ c, (ofFinEmbEquiv.symm K) c ∈ K.val := fun c =>
@@ -128,7 +123,7 @@ theorem keyA {n i : ℕ} (j k : Fin n) (hjk : j ≠ k) (I J : Set.powersetCard (
                 rw [Function.update_self, Function.update_of_ne hb]
                 have hkb : k < (ofFinEmbEquiv.symm K) b := by
                   rw [← hp]
-                  exact (ofFinEmbEquiv.symm K).strictMono hab
+                  aesop
                 have hiff := H _ (hmem b) (hnek b hb)
                 have h1 : ¬ (ofFinEmbEquiv.symm K) b < j := fun h =>
                   absurd (hiff.mpr h) (not_lt.mpr hkb.le)
@@ -140,7 +135,7 @@ theorem keyA {n i : ℕ} (j k : Fin n) (hjk : j ≠ k) (I J : Set.powersetCard (
                   have hak : (ofFinEmbEquiv.symm K) a < k := by
                     rw [← hp]
                     exact (ofFinEmbEquiv.symm K).strictMono hab
-                  exact (H _ (hmem a) (hnek a ha)).mp hak
+                  grind
                 · rw [Function.update_of_ne ha, Function.update_of_ne hb]
                   exact (ofFinEmbEquiv.symm K).strictMono hab
           rw [hτ, if_pos rfl]
@@ -212,9 +207,8 @@ theorem exists_pair {n i : ℕ} (I : Set.powersetCard (Fin n) i) (hi : 0 < i) (h
       push Not at hjt
       have hjt' : j < t := lt_of_le_of_ne hjt (fun h => hj (h ▸ ht))
       have := Finset.min'_le _ t (Finset.mem_filter.mpr ⟨ht, hjt'⟩)
-      exact absurd htk' (not_lt.mpr this)
-    · intro htj
-      exact lt_trans htj hkmem.2
+      grind
+    · omega
   · refine ⟨j, I.val.max' hne, ?_, Finset.max'_mem _ _, hj, ?_⟩
     · intro h
       exact hj (h ▸ Finset.max'_mem _ _)
@@ -263,16 +257,12 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_441501.main) := by
   have h0 : OMA.P_mo_441501.Φ n i m v = 0 := by
     ext I
     obtain ⟨j, k, hjk, hkI, hjI, H⟩ := OMA.P_mo_441501.exists_pair I hi0 hin
-    have hJcard : (insert j (I.val.erase k)).card = i := by
-      have hj' : j ∉ I.val.erase k := fun h => hjI (Finset.mem_of_mem_erase h)
-      rw [Finset.card_insert_of_notMem hj', Finset.card_erase_of_mem hkI]
-      have : I.val.card = i := I.prop
-      omega
+    have hJcard : (insert j (I.val.erase k)).card = i := by aesop
     let J : Set.powersetCard (Fin n) i := ⟨insert j (I.val.erase k), hJcard⟩
     have hg := hinv ⟨Matrix.transvection j k 1, Matrix.det_transvection_of_ne j k hjk 1⟩
     have key := OMA.P_mo_441501.keyB (m := m) j k hjk I J hkI hjI rfl H v
     rw [Finsupp.zero_apply, ← key]
     have hact : TensorProduct.map (exteriorPower.map i (OMA.P_mo_441501.E j k)) LinearMap.id v
         = v := hg
-    rw [hact, sub_self, map_zero, Finsupp.zero_apply]
+    simp_all
   exact (OMA.P_mo_441501.Φ n i m).map_eq_zero_iff.mp h0

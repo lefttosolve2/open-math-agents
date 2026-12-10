@@ -34,9 +34,9 @@ private theorem next_eligible {L : List ℕ} (hL : 0 < L.getLastD 0) :
     exact ⟨x, (Nat.zero_le _).trans_lt hx, fun hm => hx.not_ge (List.le_sum_of_mem hm), hc, hw⟩
   by_cases hw : ω (L.getLastD 0) = 1
   · obtain ⟨x, hx, hc, hωx⟩ := omega_two_above L.sum _ hL
-    exact ⟨x, hx, hc, by rw [hωx, hw]; decide⟩
+    grind
   · obtain ⟨p, hp, hp', hc⟩ := prime_above L.sum _ hL
-    exact ⟨p, hp, hc, by rw [cardDistinctFactors_apply_prime hp']; exact Ne.symm hw⟩
+    aesop
 
 private noncomputable def tailTerm (n : ℕ) : ℕ := (terms n).getLastD 0
 
@@ -62,15 +62,8 @@ private theorem mem_terms (x n : ℕ) :
   | succ n ih =>
     rw [terms, List.mem_append, List.mem_singleton, ih, ← tailTerm_succ]
     constructor
-    · rintro ((h | ⟨j, hj, rfl⟩) | h)
-      · exact Or.inl h
-      · exact Or.inr ⟨j, hj.trans (Nat.le_succ n), rfl⟩
-      · exact Or.inr ⟨n + 1, le_rfl, h.symm⟩
-    · rintro (rfl | ⟨j, hj, he⟩)
-      · exact Or.inl (Or.inl rfl)
-      · rcases eq_or_lt_of_le hj with rfl | hlt
-        · exact Or.inr he.symm
-        · exact Or.inl (Or.inr ⟨j, Nat.le_of_lt_succ hlt, he⟩)
+    · grind
+    · grind
 
 private theorem tailTerm_ne_one (n : ℕ) : tailTerm n ≠ 1 := by
   cases n with
@@ -91,7 +84,7 @@ private theorem tailTerm_injective : Function.Injective tailTerm := by
   rcases lt_trichotomy i j with hij | hij | hij
   · exact (earlier_ne hij h).elim
   · exact hij
-  · exact (earlier_ne hij h.symm).elim
+  · grind
 
 private theorem terms_length (n : ℕ) : (terms n).length = n + 2 := by
   induction n with
@@ -106,10 +99,7 @@ private theorem getD_terms_stable {n m i : ℕ} (hnm : n ≤ m) (hi : i < (terms
   | succ m hm ih =>
     rw [terms, List.getD_append _ _ _ _ (by simp only [terms_length] at hi ⊢; omega), ih]
 
-private theorem a_one : a 1 = 1 := by
-  unfold a
-  rw [getD_terms_stable (n := 0) (by decide) (by decide)]
-  rfl
+private theorem a_one : a 1 = 1 := by rfl
 
 private theorem a_add_two (n : ℕ) : a (n + 2) = tailTerm n := by
   unfold a tailTerm
@@ -177,7 +167,7 @@ private theorem tailTerm_surjective {x : ℕ} (hx : 1 < x) : ∃ n, tailTerm n =
     by_cases hw : ω x = 1
     · obtain ⟨u, hu, huw, _⟩ :=
         omitted_two (c := 1) hox (by rw [hw]; decide) Nat.one_pos
-      exact ⟨u, hu, by rw [huw]; decide⟩
+      grind
     · exact ⟨x, hox, hw⟩
   obtain ⟨q, hqp, hq⟩ := omitted_prime hu huw
   have hqw : ω q = 1 := cardDistinctFactors_apply_prime hqp
@@ -243,6 +233,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a372974.main := by
   · intro m hm
     change 1 ≤ m at hm
     rcases eq_or_lt_of_le hm with rfl | hm'
-    · exact ⟨1, show 1 ≤ (1 : ℕ) from le_rfl, a_one⟩
+    · aesop
     · obtain ⟨k, hk⟩ := tailTerm_surjective hm'
       exact ⟨k + 2, by change 1 ≤ k + 2; omega, (a_add_two k).trans hk⟩

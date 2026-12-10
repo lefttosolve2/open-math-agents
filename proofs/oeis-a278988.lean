@@ -69,15 +69,12 @@ theorem std_snoc {n : ℕ} (v : Fin n → Fin 3) (x : Fin 3) :
     rw [Fin.exists_fin_succ']
     simp only [Fin.snoc_castSucc, Fin.snoc_last, Fin.castSucc_lt_castSucc_iff]
     constructor
-    · rintro (h | ⟨h, -⟩)
-      · exact h
-      · exact absurd h (not_lt.mpr (Fin.castSucc_lt_last i).le)
+    · grind
     · exact Or.inl
   · apply imp_congr_right
     intro _
     rw [Fin.exists_fin_succ']
-    simp only [Fin.snoc_castSucc, Fin.snoc_last, Fin.castSucc_lt_last, true_and,
-      lt_self_iff_false, false_and, or_false]
+    simp
 
 theorem ok_iff {n : ℕ} (v : Fin n → Fin 3) (x : Fin 3) :
     (x ≠ 0 → ∃ j, (v j : ℕ) + 1 = x) ↔ okc (st v) (x : ℕ) := by
@@ -85,14 +82,8 @@ theorem ok_iff {n : ℕ} (v : Fin n → Fin 3) (x : Fin 3) :
       ((x : ℕ) = 1 ∧ 0 < cnt v 0) ∨ ((x : ℕ) = 2 ∧ 0 < cnt v 1) := by
     rw [cnt_pos, cnt_pos]
     constructor
-    · rintro ⟨j, hj⟩
-      have hx := x.isLt
-      by_cases h : (v j : ℕ) = 0
-      · exact Or.inl ⟨by omega, j, Fin.ext (by rw [h]; rfl)⟩
-      · exact Or.inr ⟨by omega, j, Fin.ext (by have := (v j).isLt; simp only [Fin.val_one]; omega)⟩
-    · rintro (⟨hx, j, hj⟩ | ⟨hx, j, hj⟩)
-      · exact ⟨j, by rw [hj, hx]; rfl⟩
-      · exact ⟨j, by rw [hj, hx]; rfl⟩
+    · grind
+    · grind
   have B : x = 0 ↔ (x : ℕ) = 0 := Fin.ext_iff
   unfold okc st
   simp only [ne_eq, A, B]
@@ -116,7 +107,7 @@ theorem trans (n : ℕ) (s : ℕ × ℕ × ℕ) :
   let e : Fin 3 × (Fin n → Fin 3) ≃ (Fin (n + 1) → Fin 3) :=
     { toFun := fun p => Fin.snoc p.2 p.1
       invFun := fun w => (w (Fin.last n), Fin.init w)
-      left_inv := fun p => by simp [Fin.init_snoc, Fin.snoc_last]
+      left_inv := fun p => by simp
       right_inv := fun w => Fin.snoc_init_self w }
   unfold N
   rw [card_filter, ← e.sum_comp, Fintype.sum_prod_type]
@@ -127,20 +118,15 @@ theorem trans (n : ℕ) (s : ℕ × ℕ × ℕ) :
         then 1 else 0 := by
     intro t
     split_ifs with h
-    · rw [card_filter]
-      exact Finset.sum_congr rfl fun v _ => by simp [h]
+    · simp_all
     · simp [h]
   rw [Finset.sum_congr rfl fun t _ => hR t, Finset.sum_comm]
   refine Finset.sum_congr rfl fun v _ => ?_
   have hl : (e (x, v)) = (Fin.snoc v x : Fin (n + 1) → Fin 3) := rfl
   rw [hl, Finset.sum_eq_single (st v)]
   · simp only [std_snoc, ok_iff, st_snoc]
-    by_cases h1 : StdOrder v <;> by_cases h2 : okc (st v) (x : ℕ) <;>
-      by_cases h3 : step (st v) (x : ℕ) = s <;> simp [h1, h2, h3]
-  · intro t _ ht
-    rw [if_neg]
-    rintro ⟨-, -, h⟩
-    exact ht h.symm
+    grind
+  · grind
   · intro h
     exact absurd (st_mem v) h
 
@@ -199,11 +185,8 @@ theorem a_eq (n : ℕ) : a n = ∑ t ∈ T, if good t then N n t else 0 := by
     constructor
     · rintro ⟨⟨h1, -⟩, h2⟩
       exact ⟨h1, h2⟩
-    · rintro ⟨h1, h2⟩
-      exact ⟨⟨h1, h2 ▸ h⟩, h2⟩
-  · rw [card_eq_zero, filter_eq_empty_iff]
-    rintro w - ⟨⟨-, h1⟩, h2⟩
-    exact h (h2 ▸ h1)
+    · grind
+  · aesop
 
 
 theorem tr {s : ℕ × ℕ × ℕ} {r : ℕ} (n : ℕ) (h : N (n + 1) s = r := by
@@ -371,7 +354,7 @@ theorem closed_all (n : ℕ) (hn : 4 ≤ n) :
       all_goals (rw [hs010])
     · rw [tr_s012]
       push_cast
-      all_goals (rw [hs011, hs012]; ring)
+      grind
     · rw [tr_s020]
       push_cast
       all_goals simp
@@ -379,7 +362,7 @@ theorem closed_all (n : ℕ) (hn : 4 ≤ n) :
       all_goals (rw [hs020])
     · rw [tr_s022]
       push_cast
-      all_goals (rw [hs021, hs022]; ring)
+      grind
     · rw [tr_s100]
       all_goals (rw [hs000])
     · rw [tr_s101]
@@ -388,49 +371,49 @@ theorem closed_all (n : ℕ) (hn : 4 ≤ n) :
       all_goals (rw [hs002])
     · rw [tr_s110]
       push_cast
-      all_goals (rw [hs010, hs100]; ring)
+      grind
     · rw [tr_s111]
       push_cast
-      all_goals (rw [hs011, hs101, hs110]; ring)
+      grind
     · rw [tr_s112]
       push_cast
-      all_goals (rw [hs012, hs102, hs111, hs112]; ring)
+      grind
     · rw [tr_s120]
       push_cast
-      all_goals (rw [hs020, hs110, hs120]; ring)
+      grind
     · rw [tr_s121]
       push_cast
-      all_goals (rw [hs021, hs111, hs120, hs121]; ring)
+      grind
     · rw [tr_s122]
       push_cast
-      all_goals (rw [hs022, hs112, hs121, hs122]; ring)
+      grind
     · rw [tr_s200]
       push_cast
-      all_goals (rw [hs100, hs200]; ring)
+      grind
     · rw [tr_s201]
       push_cast
-      all_goals (rw [hs101, hs201]; ring)
+      grind
     · rw [tr_s202]
       push_cast
-      all_goals (rw [hs102, hs202]; ring)
+      grind
     · rw [tr_s210]
       push_cast
-      all_goals (rw [hs110, hs200, hs210]; ring)
+      grind
     · rw [tr_s211]
       push_cast
-      all_goals (rw [hs111, hs201, hs210, hs211]; ring)
+      grind
     · rw [tr_s212]
       push_cast
-      all_goals (rw [hs112, hs202, hs211, hs212]; ring)
+      grind
     · rw [tr_s220]
       push_cast
-      all_goals (rw [hs120, hs210, hs220]; ring)
+      grind
     · rw [tr_s221]
       push_cast
-      all_goals (rw [hs121, hs211, hs220, hs221]; ring)
+      grind
     · rw [tr_s222]
       push_cast
-      all_goals (rw [hs122, hs212, hs221, hs222]; ring)
+      grind
 
 theorem a_closed (n : ℕ) (hn : 4 ≤ n) : (a n : ℚ) =
     (2 * (3 + 3 ^ n) - 3 * (2 + 2 ^ n) * n + 6 * n ^ 2) / 12 := by
@@ -457,7 +440,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a278988.main := by
       ring
     exact_mod_cast h'
   refine ⟨fun n hn => ?_, fun n hn => ?_⟩
-  · rw [← hz n hn, Int.mul_ediv_cancel _ (by norm_num)]
+  · grind
   · obtain ⟨m, rfl⟩ : ∃ m, n = m + 10 := ⟨n - 10, by omega⟩
     rw [show m + 10 - 1 = m + 9 by omega, show m + 10 - 2 = m + 8 by omega,
       show m + 10 - 3 = m + 7 by omega, show m + 10 - 4 = m + 6 by omega,

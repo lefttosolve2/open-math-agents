@@ -2,20 +2,7 @@ import OMAStatements.S_mo_286718
 
 open OMA.S_mo_286718 MeasureTheory
 
-private lemma pair_error (a b : ℝ) : |a| + |b| = max |a+b| |a-b| := by
-  refine le_antisymm ?_ (max_le (abs_add_le a b) ?_)
-  · rcases le_total 0 a with ha | ha <;> rcases le_total 0 b with hb | hb
-    · simpa [abs_of_nonneg ha, abs_of_nonneg hb] using
-        (le_abs_self (a+b)).trans (le_max_left |a+b| |a-b|)
-    · simpa [abs_of_nonneg ha, abs_of_nonpos hb, sub_eq_add_neg] using
-        (le_abs_self (a-b)).trans (le_max_right |a+b| |a-b|)
-    · rw [abs_of_nonpos ha, abs_of_nonneg hb]
-      rw [show -a+b = -(a-b) by ring]
-      exact (neg_le_abs (a-b)).trans (le_max_right _ _)
-    · rw [abs_of_nonpos ha, abs_of_nonpos hb]
-      rw [show -a + -b = -(a+b) by ring]
-      exact (neg_le_abs (a+b)).trans (le_max_left _ _)
-  · simpa [sub_eq_add_neg] using abs_add_le a (-b)
+private lemma pair_error (a b : ℝ) : |a| + |b| = max |a+b| |a-b| := by grind
 
 private lemma dev_add {X : Type*} [MeasurableSpace X] {m : ℕ} {μ : Measure X}
     (x : Fin m → X) {f g : X → ℝ} (hf : Integrable f μ) (hg : Integrable g μ) :
@@ -72,7 +59,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_286718.main := by
     · rw [← dev_sub x hf hg, minus, dev_sub x hi hj]
       have := abs_add_le (deviation μ x fun y => bit (h y)) (-(deviation μ x fun y => bit (k y)))
       rw [← sub_eq_add_neg, abs_neg] at this
-      exact this.trans_lt (by linarith [hscalar h hh,hscalar k hk])
+      grind
   · intro X m H x d hd
     have hs := (Finset.card_le_card_shatterer (traces H x)).trans Finset.card_shatterer_le_sum_vcDim
     rw [Fintype.card_fin] at hs

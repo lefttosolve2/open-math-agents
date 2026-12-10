@@ -49,7 +49,7 @@ private theorem ancestor_step {ι : Type} {T : SimpleGraph ι}
     a ∈ (treePath hT y root).support := by
   by_cases h : depth hT root x ≤ depth hT root y
   · rw [path_cons_of_le hT hxy h, Walk.support_cons]
-    exact List.mem_cons_of_mem _ hax
+    grind
   · rw [path_cons_of_le hT hxy.symm (le_of_not_ge h), Walk.support_cons] at hax
     rcases List.mem_cons.mp hax with rfl | hax
     · exact (h hay).elim
@@ -64,7 +64,7 @@ private theorem ancestor_walk {ι : Type} {T : SimpleGraph ι}
   | @cons x y z h w ih =>
     intro hdepth ha
     apply ih
-    · exact fun u hu => hdepth u (List.mem_cons_of_mem _ hu)
+    · grind
     · exact ancestor_step hT h (hdepth y (List.mem_cons_of_mem _ w.start_mem_support)) ha
 
 private def TreeConvex {ι : Type} (T : SimpleGraph ι) (S : Set ι) : Prop :=
@@ -76,9 +76,7 @@ private theorem exists_apex {ι : Type} {T : SimpleGraph ι}
     (hc : TreeConvex T S) :
     ∃ a ∈ S, ∀ t ∈ S, a ∈ (treePath hT t root).support := by
   classical
-  have hex : ∃ n : ℕ, ∃ a ∈ S, depth hT root a = n := by
-    obtain ⟨a, ha⟩ := hne
-    exact ⟨depth hT root a, a, ha, rfl⟩
+  have hex : ∃ n : ℕ, ∃ a ∈ S, depth hT root a = n := by aesop
   obtain ⟨a, ha, he⟩ := Nat.find_spec hex
   refine ⟨a, ha, ?_⟩
   intro t ht
@@ -96,8 +94,7 @@ private theorem ancestor_between {ι : Type} {T : SimpleGraph ι}
     b ∈ (treePath hT t a).support := by
   classical
   by_cases he : b = a
-  · subst b
-    exact Walk.end_mem_support _
+  · simp_all
   let w := treePath hT t root
   change a ∈ w.support at ha
   change b ∈ w.support at hb
@@ -141,10 +138,7 @@ private theorem pack_and_hit {ι V : Type} {T : SimpleGraph ι}
     let F' := F.filter fun D => s ∉ bagUnion B D
     have hsub : F' ⊆ F := Finset.filter_subset _ _
     have hnot : C ∉ F' := fun h => (Finset.mem_filter.mp h).2 hs
-    have hsmall : F' ⊂ F := by
-      apply lt_of_le_of_ne hsub
-      intro he
-      exact hnot (he.symm ▸ hC)
+    have hsmall : F' ⊂ F := by grind
     obtain ⟨S, P, hcard, hP, hpairs, hhit⟩ :=
       ih F' hsmall (fun D hD => hF D (hsub hD))
     have hdis (D : Finset V) (hD : D ∈ P) : Disjoint C D := by
@@ -156,8 +150,7 @@ private theorem pack_and_hit {ι V : Type} {T : SimpleGraph ι}
       let d := apex ⟨D, hDF⟩
       have htC : t ∈ bagUnion B C := ⟨v, hvC, ht⟩
       have htD : t ∈ bagUnion B D := ⟨v, hvD, ht⟩
-      have hle : depth hT root d ≤ depth hT root s := by
-        simpa only [score, dif_pos hC, dif_pos hDF, s, d] using hmax D hDF
+      have hle : depth hT root d ≤ depth hT root s := by grind
       apply (Finset.mem_filter.mp hD').2
       exact (hF D hDF).2 t htD d (hm ⟨D, hDF⟩) _ (treePath_isPath hT t d) s
         (ancestor_between hT (ha ⟨D, hDF⟩ t htD) (ha ⟨C, hC⟩ t htC) hle)
@@ -165,20 +158,11 @@ private theorem pack_and_hit {ι V : Type} {T : SimpleGraph ι}
     · exact (Finset.card_insert_le _ _).trans (by
         rw [Finset.card_insert_of_notMem (fun h => hnot (hP h))]
         omega)
-    · intro D hD
-      rcases Finset.mem_insert.mp hD with rfl | hD
-      · exact hC
-      · exact hsub (hP hD)
+    · grind
     · rw [Finset.coe_insert]
       exact hpairs.insert fun D hD _ => hdis D hD
-    · intro D hD
-      by_cases hsD : s ∈ bagUnion B D
-      · exact ⟨s, Finset.mem_insert_self _ _, hsD⟩
-      · obtain ⟨t, ht, htD⟩ := hhit D (Finset.mem_filter.mpr ⟨hD, hsD⟩)
-        exact ⟨t, Finset.mem_insert_of_mem ht, htD⟩
-  · have hE : F = ∅ := Finset.not_nonempty_iff_eq_empty.mp hne
-    subst F
-    exact ⟨∅, ∅, by simp, by simp, by simp, by simp⟩
+    · grind
+  · simp_all
 
 private theorem bag_walk {ι V W : Type} {T : SimpleGraph ι} {G : SimpleGraph V}
     (hT : T.IsTree) (B : ι → Set V)
@@ -193,7 +177,7 @@ private theorem bag_walk {ι V W : Type} {T : SimpleGraph ι} {G : SimpleGraph V
   | @nil u =>
     intro hw s hs t ht
     refine ⟨treePath hT s t, fun x hx => ⟨f u, ?_, ?_⟩⟩
-    · exact hw u (Walk.start_mem_support (Walk.nil : H.Walk u u))
+    · tauto
     · exact hConv (f u) s hs t ht _ (treePath_isPath hT s t) x hx
   | @cons u v z e rest ih =>
     intro hw s hs t ht
@@ -261,9 +245,7 @@ theorem separator {V : Type} [Fintype V] (G : SimpleGraph V) (k : ℕ)
       X.card ≤ S.card * (k + 1) := Finset.card_biUnion_le_card_mul S bagFin _ (by
         intro s _
         simpa only [bagFin, ← Set.ncard_eq_toFinset_card] using hSize s)
-      _ ≤ (k + 1) * (m - 1) := by
-        rw [Nat.mul_comm S.card]
-        exact Nat.mul_le_mul_left _ hCount
+      _ ≤ (k + 1) * (m - 1) := by nlinarith
   · intro v hv
     let R := {w : V // w ∉ X}
     let H := G.induce {w : V | w ∉ X}

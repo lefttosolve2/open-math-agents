@@ -21,11 +21,11 @@ lemma coin_single (p : unitInterval) (b : Bool) :
   · rw [coin, bernoulliMeasure_apply_of_notMem_of_mem _ (measurableSet_singleton _) (by simp) (by simp)]
     apply ENNReal.coe_inj.mpr
     ext
-    simp [unitInterval.toNNReal, unitInterval.symm, Real.coe_toNNReal' , max_eq_left (sub_nonneg.mpr p.property.2)] <;> rfl
+    aesop
   · rw [coin, bernoulliMeasure_apply_of_mem_of_notMem _ (measurableSet_singleton _) (by simp) (by simp)]
     apply ENNReal.coe_inj.mpr
     ext
-    simp [unitInterval.toNNReal, Real.coe_toNNReal', max_eq_left p.property.1] <;> rfl
+    aesop
 
 lemma col_single (n : ℕ) (p : unitInterval) (a : Col n) :
     columnLaw n p {a} = ∏ i, ENNReal.ofReal (if a i then (p : ℝ) else 1-(p : ℝ)) := by
@@ -60,15 +60,13 @@ lemma marginal (n : ℕ) (θ : Param) :
     · congr 1
       cases a i <;> simp <;> ring
     · split <;> linarith [hp.1, hp.2]
-  · intro i hi
-    have hp := (bias θ).property
-    split <;> linarith [hp.1, hp.2]
+  · grind
 
 lemma probability (n : ℕ) (θ : Param) : IsProbabilityMeasure (law n θ) := by
   constructor
   have h := congrArg (fun μ : Measure (Col n) => μ univ) (marginal n θ)
   rw [Measure.map_apply (measurable_pi_apply _) MeasurableSet.univ, preimage_univ] at h
-  simpa only [measure_univ (μ := columnLaw n (bias θ))] using h
+  simp_all
 
 noncomputable def bit (b : Bool) : ℝ := if b then 1 else 0
 
@@ -95,8 +93,7 @@ lemma sumMean (n : ℕ) (p : unitInterval) :
         (measurable_of_finite bit).aestronglyMeasurable,
         (measurePreserving_eval _ i).map_eq, bitMean]
     simp [h]
-  · intro i hi
-    exact ((bitLp p).comp_measurePreserving (measurePreserving_eval _ i)).integrable (by norm_num)
+  · simp
 
 lemma risk (n : ℕ) (hn : 0 < n) (p : Mid) :
     (∫ x, (estimate x-p.val)^2 ∂law n (.inl p)) = p.val*(1-p.val)/n := by
@@ -129,7 +126,7 @@ lemma risk (n : ℕ) (hn : 0 < n) (p : Mid) :
       ext a
       field_simp
       <;> ring
-    _ = _ := by rw [hv]; field_simp <;> ring
+    _ = _ := by grind
 
 lemma heads (n : ℕ) : ∀ᵐ x ∂reference n, ∃ j : ℕ, x (j+1) = fun _ => true := by
   let A : Set (Col n) := {fun _ => true}
@@ -150,9 +147,7 @@ lemma heads (n : ℕ) : ∀ᵐ x ∂reference n, ∃ j : ℕ, x (j+1) = fun _ =>
     change columnLaw n half {fun _ => true} ≠ 0
     rw [col_single]
     simp [half, ENNReal.ofReal_eq_zero]
-  have hsum : (∑' j, reference n (s j)) = ⊤ := by
-    simp_rw [hmass]
-    exact ENNReal.tsum_const_eq_top_of_ne_zero hpos
+  have hsum : (∑' j, reference n (s j)) = ⊤ := by simp_all
   have h := (mem_ae_iff_prob_eq_one (MeasurableSet.measurableSet_limsup hs)).2
     (measure_limsup_eq_one hs hind hsum)
   filter_upwards [h] with x hx
