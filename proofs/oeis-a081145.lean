@@ -1,18 +1,6 @@
 import OMAStatements.S_oeis_a081145
 
-/-!
-# The Slater–Vélez difference permutation
 
-Slater and Vélez (*Pacific Journal of Mathematics* 71, 1977, Theorem 1)
-prove that the terms of the greedy sequence exhaust the positive integers.
-Floros (arXiv:2610.15860, Theorem 1) proves the same for successive absolute
-differences.
-
-A missing difference would pair sufficiently large ascending vertices
-with descending vertices by translation. The proof compares the resulting
-ascent count bound with a sum lower bound obtained from the two injective
-maps given by successors and differences.
--/
 namespace SlaterVelez
 
 open OMA.S_oeis_a081145
@@ -21,45 +9,45 @@ open scoped BigOperators
 private def delta (s : ℕ → ℕ) (i : ℕ) : ℤ :=
   |(s (i + 1) : ℤ) - s i|
 
-private theorem positive_values {s : ℕ → ℕ} (h1 : s 1 = 1)
+private theorem q7 {s : ℕ → ℕ} (h1 : s 1 = 1)
     (hr : ∀ n, 2 ≤ n → Rule s n) (i : ℕ) (hi : 1 ≤ i) : 0 < s i := by
   by_cases he : i = 1
   · rw [he, h1]
     decide
   · exact (hr i (by omega)).1.1
 
-private theorem value_neq {s : ℕ → ℕ} (hr : ∀ n, 2 ≤ n → Rule s n)
+private theorem qg {s : ℕ → ℕ} (hr : ∀ n, 2 ≤ n → Rule s n)
     {i j : ℕ} (hi : 1 ≤ i) (hij : i < j) : s i ≠ s j :=
   (hr j (by omega)).1.2.1 i hi hij
 
-private theorem values_injective {s : ℕ → ℕ} (hr : ∀ n, 2 ≤ n → Rule s n) :
+private theorem q6 {s : ℕ → ℕ} (hr : ∀ n, 2 ≤ n → Rule s n) :
     Set.InjOn s (Set.Ici 1) := by
   intro i hi j hj h
   rcases lt_trichotomy i j with hl | he | hg
-  · exact (value_neq hr hi hl h).elim
+  · exact (qg hr hi hl h).elim
   · exact he
-  · exact (value_neq hr hj hg h.symm).elim
+  · exact (qg hr hj hg h.symm).elim
 
-private theorem delta_positive {s : ℕ → ℕ} (hr : ∀ n, 2 ≤ n → Rule s n)
+private theorem qm {s : ℕ → ℕ} (hr : ∀ n, 2 ≤ n → Rule s n)
     {i : ℕ} (hi : 1 ≤ i) : 0 < delta s i := by
-  have hn : s i ≠ s (i+1) := value_neq hr hi (Nat.lt_succ_self i)
+  have hn : s i ≠ s (i+1) := qg hr hi (Nat.lt_succ_self i)
   apply abs_pos.mpr
   omega
 
-private theorem delta_neq {s : ℕ → ℕ} (hr : ∀ n, 2 ≤ n → Rule s n)
+private theorem qu {s : ℕ → ℕ} (hr : ∀ n, 2 ≤ n → Rule s n)
     {i j : ℕ} (hi : 1 ≤ i) (hij : i < j) : delta s j ≠ delta s i := by
   have h := (hr (j + 1) (by omega)).1.2.2 (i + 1) (by omega) (by omega)
   simpa only [delta, Nat.add_sub_cancel] using h
 
-private theorem differences_injective {s : ℕ → ℕ} (hr : ∀ n, 2 ≤ n → Rule s n) :
+private theorem q9 {s : ℕ → ℕ} (hr : ∀ n, 2 ≤ n → Rule s n) :
     Set.InjOn (delta s) (Set.Ici 1) := by
   intro i hi j hj h
   rcases lt_trichotomy i j with hl | he | hg
-  · exact (delta_neq hr hi hl h.symm).elim
+  · exact (qu hr hi hl h.symm).elim
   · exact he
-  · exact (delta_neq hr hj hg h).elim
+  · exact (qu hr hj hg h).elim
 
-private theorem pos_values_unbounded {s : ℕ → ℕ} (hi : Set.InjOn s (Set.Ici 1)) (B : ℕ) :
+private theorem qj {s : ℕ → ℕ} (hi : Set.InjOn s (Set.Ici 1)) (B : ℕ) :
     ∃ i, 1 ≤ i ∧ B < s i := by
   by_contra! h
   have hf : (Set.Ici (1 : ℕ)).Finite :=
@@ -68,8 +56,7 @@ private theorem pos_values_unbounded {s : ℕ → ℕ} (hi : Set.InjOn s (Set.Ic
   have hm := hM (show M + 1 ∈ Set.Ici (1 : ℕ) from by simp)
   exact Nat.not_succ_le_self M hm
 
-/-- The term-surjectivity argument of Slater and Vélez. -/
-private theorem values_surjective {s : ℕ → ℕ} (h1 : s 1 = 1)
+private theorem qo {s : ℕ → ℕ} (h1 : s 1 = 1)
     (hr : ∀ n, 2 ≤ n → Rule s n) :
     ∀ v : ℕ, 0 < v → ∃ i, 1 ≤ i ∧ s i = v := by
   classical
@@ -87,13 +74,13 @@ private theorem values_surjective {s : ℕ → ℕ} (h1 : s 1 = 1)
     let K := 1 + ∑ x ∈ Finset.Ico 1 v, f x
     have hK : 1 ≤ K := by dsimp [K]; omega
     have late (i : ℕ) (hi : K < i) : v < s i := by
-      have hpos := positive_values h1 hr i (by omega)
+      have hpos := q7 h1 hr i (by omega)
       by_contra! hb
       have hlt : s i < v := lt_of_le_of_ne hb (hmissing i (by omega))
       have hmem : s i ∈ Finset.Ico 1 v := Finset.mem_Ico.mpr ⟨hpos,hlt⟩
       have hsum : f (s i) ≤ ∑ x ∈ Finset.Ico 1 v, f x := Finset.single_le_sum (by omega) hmem
       have hfi := hf (s i) hmem
-      have he := values_injective hr (show f (s i) ∈ Set.Ici 1 from hfi.1)
+      have he := q6 hr (show f (s i) ∈ Set.Ici 1 from hfi.1)
           (show 1 ≤ i by omega) hfi.2
       dsimp [K] at hi
       omega
@@ -101,7 +88,7 @@ private theorem values_surjective {s : ℕ → ℕ} (h1 : s 1 = 1)
     let B := v + 1 + E
     have initial_bound {i : ℕ} (hi : i < K + 2) : s i ≤ E :=
       Finset.single_le_sum (by omega) (Finset.mem_range.mpr hi)
-    let hex := pos_values_unbounded (values_injective hr) B
+    let hex := qj (q6 hr) B
     let r := Nat.find hex
     have hr0 : 1 ≤ r ∧ B < s r := Nat.find_spec hex
     have hrK : K + 1 < r := by
@@ -141,17 +128,17 @@ namespace SlaterVelez
 
 open scoped BigOperators
 
-private abbrev initialSegment (X : ℕ) : Finset ℕ :=
+private abbrev q0 (X : ℕ) : Finset ℕ :=
   Finset.Icc 1 X
 
-private theorem card_prefix (X : ℕ) : (initialSegment X).card = X := by
-  simp [initialSegment]
+private theorem qe (X : ℕ) : (q0 X).card = X := by
+  simp [q0]
 
-private theorem sum_prefix (X : ℕ) :
-    2 * (∑ v ∈ initialSegment X, v) = X * (X + 1) := by
-  have hset : initialSegment X = (Finset.range (X + 1)).erase 0 := by
+private theorem qv (X : ℕ) :
+    2 * (∑ v ∈ q0 X, v) = X * (X + 1) := by
+  have hset : q0 X = (Finset.range (X + 1)).erase 0 := by
     ext i
-    simp [initialSegment]
+    simp [q0]
     omega
   rw [hset]
   have hsum := Finset.sum_erase_add (s := Finset.range (X + 1)) (f := fun v : ℕ => v)
@@ -159,7 +146,7 @@ private theorem sum_prefix (X : ℕ) :
   rw [add_zero] at hsum
   rw [hsum, mul_comm 2, Finset.sum_range_id_mul_two, Nat.add_sub_cancel, Nat.mul_comm]
 
-private theorem prefix_lower_sum (P : Finset ℕ) (m : ℕ)
+private theorem qh (P : Finset ℕ) (m : ℕ)
     (h : ∀ v ∈ P, m * (P.filter (· ≤ v)).card ≤ v) :
     m * P.card * (P.card + 1) ≤ 2 * ∑ v ∈ P, v := by
   revert h
@@ -187,85 +174,84 @@ private theorem prefix_lower_sum (P : Finset ℕ) (m : ℕ)
       _ = 2 * ∑ w ∈ P, w := by rw [← hsum]; ring
   · simp [Finset.not_nonempty_iff_eq_empty.mp hP]
 
-private theorem injective_sum_lower (Q : Finset ℕ) (f : ℕ → ℕ)
+private theorem qb (Q : Finset ℕ) (f : ℕ → ℕ)
     (hpos : ∀ x ∈ Q, 1 ≤ f x) (hinj : Set.InjOn f (Q : Set ℕ)) :
     Q.card * (Q.card + 1) ≤ 2 * ∑ v ∈ Q, f v := by
   let R := Q.image f
   have hc : R.card = Q.card := Finset.card_image_of_injOn hinj
   have hsum : (∑ x ∈ R, x) = ∑ x ∈ Q, f x := Finset.sum_image hinj
-  have h := prefix_lower_sum R 1 (fun v hv => by
+  have h := qh R 1 (fun v hv => by
     rw [one_mul]
     calc
-      (R.filter (· ≤ v)).card ≤ (initialSegment v).card := by
+      (R.filter (· ≤ v)).card ≤ (q0 v).card := by
         apply Finset.card_le_card
         intro w hw
         obtain ⟨hwr,hlt⟩ := Finset.mem_filter.mp hw
         obtain ⟨u,hu,rfl⟩ := Finset.mem_image.mp hwr
         exact Finset.mem_Icc.mpr ⟨hpos u hu,hlt⟩
-      _ = v := card_prefix v)
+      _ = v := qe v)
   rw [one_mul, hc, hsum] at h
   exact h
 
-private def ascents (g : ℕ → ℕ) (X : ℕ) : Finset ℕ :=
-  (initialSegment X).filter fun v => v < g v
+private def q5 (g : ℕ → ℕ) (X : ℕ) : Finset ℕ :=
+  (q0 X).filter fun v => v < g v
 
-private theorem ascents_subset {g : ℕ → ℕ} {X Y : ℕ} (h : X ≤ Y) :
-    ascents g X ⊆ ascents g Y := by
+private theorem qc {g : ℕ → ℕ} {X Y : ℕ} (h : X ≤ Y) :
+    q5 g X ⊆ q5 g Y := by
   intro v hv
   obtain ⟨hx,hv⟩ := Finset.mem_filter.mp hv
   obtain ⟨hp,hl⟩ := Finset.mem_Icc.mp hx
   exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hp,hl.trans h⟩,hv⟩
 
-private theorem enough_ascents {g : ℕ → ℕ}
+private theorem qs {g : ℕ → ℕ}
     (h : ∀ X, ∃ v, X < v ∧ v < g v) (C : ℕ) :
-    ∃ X, C ≤ (ascents g X).card := by
+    ∃ X, C ≤ (q5 g X).card := by
   induction C with
   | zero => exact ⟨0,Nat.zero_le _⟩
   | succ C ih =>
     obtain ⟨X,hX⟩ := ih
     obtain ⟨v,hv,hvg⟩ := h X
-    have hn : v ∉ ascents g X := by
+    have hn : v ∉ q5 g X := by
       intro hp
       exact hv.not_ge (Finset.mem_Icc.mp (Finset.mem_filter.mp hp).1).2
-    have hs : insert v (ascents g X) ⊆ ascents g v := by
+    have hs : insert v (q5 g X) ⊆ q5 g v := by
       intro u hu
       rcases Finset.mem_insert.mp hu with he | ha
       · subst u
         exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega,le_rfl⟩,hvg⟩
-      · exact ascents_subset hv.le ha
+      · exact qc hv.le ha
     have hc := Finset.card_le_card hs
     rw [Finset.card_insert_of_notMem hn] at hc
     exact ⟨v,by omega⟩
 
-/-- The ascending vertices have an unbounded surplus over half the prefix. -/
-private theorem no_ascent_bound (g d : ℕ → ℕ)
+private theorem qq (g d : ℕ → ℕ)
     (hup : ∀ X, ∃ v, X < v ∧ v < g v)
     (gpos : ∀ v, 1 ≤ v → 1 ≤ g v) (dpos : ∀ v, 1 ≤ v → 1 ≤ d v)
     (ginj : Set.InjOn g (Set.Ici 1)) (dinj : Set.InjOn d (Set.Ici 1))
     (gap : ∀ v, 1 ≤ v → g v + d v = v + (if v < g v then 2 * d v else 0))
-    (C : ℕ) (hbound : ∀ X, 2 * (ascents g X).card ≤ X + 2 * C) : False := by
+    (C : ℕ) (hbound : ∀ X, 2 * (q5 g X).card ≤ X + 2 * C) : False := by
   classical
-  obtain ⟨M,hM⟩ := enough_ascents hup C
-  let F := ascents g M
-  let A (X : ℕ) := ascents g X \ F
+  obtain ⟨M,hM⟩ := qs hup C
+  let F := q5 g M
+  let A (X : ℕ) := q5 g X \ F
   have A_density (X : ℕ) : 2 * (A X).card ≤ X := by
     rcases le_total M X with h | h
-    · have hsub : F ⊆ ascents g X := ascents_subset h
-      have hcard : (A X).card = (ascents g X).card - F.card := Finset.card_sdiff_of_subset hsub
+    · have hsub : F ⊆ q5 g X := qc h
+      have hcard : (A X).card = (q5 g X).card - F.card := Finset.card_sdiff_of_subset hsub
       have hc : C ≤ F.card := hM
       have hbound' := hbound X
       omega
-    · have hsub : ascents g X ⊆ F := ascents_subset h
+    · have hsub : q5 g X ⊆ F := qc h
       have hnil : A X = ∅ := Finset.sdiff_eq_empty_iff_subset.mpr hsub
       simp [hnil]
   let E := ∑ v ∈ F, 2 * d v
   let X := 2 * E + 1
   let P := A X
-  let Q := initialSegment X \ P
-  have hPsub : P ⊆ initialSegment X := fun v hv => (Finset.mem_filter.mp (Finset.mem_sdiff.mp hv).1).1
-  have hQsub : Q ⊆ initialSegment X := Finset.sdiff_subset
+  let Q := q0 X \ P
+  have hPsub : P ⊆ q0 X := fun v hv => (Finset.mem_filter.mp (Finset.mem_sdiff.mp hv).1).1
+  have hQsub : Q ⊆ q0 X := Finset.sdiff_subset
   have hP : P.card * (P.card + 1) ≤ ∑ v ∈ P, v := by
-    have h := prefix_lower_sum P 2 (fun v hv => by
+    have h := qh P 2 (fun v hv => by
       have hs : P.filter (· ≤ v) ⊆ A v := by
         intro w hw
         obtain ⟨hw,hle⟩ := Finset.mem_filter.mp hw
@@ -277,16 +263,16 @@ private theorem no_ascent_bound (g d : ℕ → ℕ)
     rw [Nat.mul_assoc] at h
     omega
   have hQpos {v : ℕ} (hv : v ∈ Q) : 1 ≤ v := (Finset.mem_Icc.mp (hQsub hv)).1
-  have hg := injective_sum_lower Q g (fun v hv => gpos v (hQpos hv))
+  have hg := qb Q g (fun v hv => gpos v (hQpos hv))
     (fun v hv w hw => ginj (hQpos hv) (hQpos hw))
-  have hd := injective_sum_lower Q d (fun v hv => dpos v (hQpos hv))
+  have hd := qb Q d (fun v hv => dpos v (hQpos hv))
     (fun v hv w hw => dinj (hQpos hv) (hQpos hw))
   have hE : ∑ v ∈ Q.filter (fun v => v < g v), 2 * d v ≤ E := by
     apply Finset.sum_le_sum_of_subset_of_nonneg
     · intro v hv
       obtain ⟨hv,hgv⟩ := Finset.mem_filter.mp hv
       obtain ⟨hmem,hn⟩ := Finset.mem_sdiff.mp hv
-      have hasc : v ∈ ascents g X := Finset.mem_filter.mpr ⟨hmem,hgv⟩
+      have hasc : v ∈ q5 g X := Finset.mem_filter.mpr ⟨hmem,hgv⟩
       by_contra! hh
       exact hn (Finset.mem_sdiff.mpr ⟨hasc,hh⟩)
     · intro v _ _
@@ -299,16 +285,16 @@ private theorem no_ascent_bound (g d : ℕ → ℕ)
     exact Nat.add_le_add_left hE _
   have hQ : Q.card * (Q.card + 1) ≤ (∑ v ∈ Q, v) + E := by omega
   have hc : P.card + Q.card = X := by
-    rw [← card_prefix X, Nat.add_comm]
+    rw [← qe X, Nat.add_comm]
     exact Finset.card_sdiff_add_card_eq_card hPsub
-  have hsum : (∑ v ∈ P, v) + (∑ v ∈ Q, v) = ∑ v ∈ initialSegment X, v := by
+  have hsum : (∑ v ∈ P, v) + (∑ v ∈ Q, v) = ∑ v ∈ q0 X, v := by
     rw [Nat.add_comm]
     exact Finset.sum_sdiff hPsub
-  have htot := sum_prefix X
+  have htot := qv X
   have hpoly : X * (X + 1) = (P.card + Q.card) * (P.card + Q.card + 1) := by rw [hc]
   rw [hpoly] at htot
   have hquad : P.card * (P.card + 1) + Q.card * (Q.card + 1) ≤
-      (∑ v ∈ initialSegment X, v) + E := by omega
+      (∑ v ∈ q0 X, v) + E := by omega
   have he : X = 2 * E + 1 := rfl
   zify at hc htot hquad he
   nlinarith [sq_nonneg ((P.card : ℤ) - Q.card)]
@@ -319,67 +305,67 @@ namespace SlaterVelez
 open OMA.S_oeis_a081145
 open scoped BigOperators
 
-private abbrev Visits (s : ℕ → ℕ) := ∀ v : ℕ, 0 < v → ∃ i, 1 ≤ i ∧ s i = v
+private abbrev qd (s : ℕ → ℕ) := ∀ v : ℕ, 0 < v → ∃ i, 1 ≤ i ∧ s i = v
 
-private noncomputable def occurrence {s : ℕ → ℕ} (hs : Visits s) (v : ℕ) : ℕ :=
+private noncomputable def q3 {s : ℕ → ℕ} (hs : qd s) (v : ℕ) : ℕ :=
   if hp : 0 < v then Classical.choose (hs v hp) else 0
 
-private theorem occurrence_spec {s : ℕ → ℕ} (hs : Visits s) {v : ℕ} (hv : 0 < v) :
-    1 ≤ occurrence hs v ∧ s (occurrence hs v) = v := by
-  simpa only [occurrence, dif_pos hv] using Classical.choose_spec (hs v hv)
+private theorem q2 {s : ℕ → ℕ} (hs : qd s) {v : ℕ} (hv : 0 < v) :
+    1 ≤ q3 hs v ∧ s (q3 hs v) = v := by
+  simpa only [q3, dif_pos hv] using Classical.choose_spec (hs v hv)
 
-private noncomputable def successor {s : ℕ → ℕ} (hs : Visits s) (v : ℕ) : ℕ :=
-  s (occurrence hs v + 1)
+private noncomputable def q1 {s : ℕ → ℕ} (hs : qd s) (v : ℕ) : ℕ :=
+  s (q3 hs v + 1)
 
-private noncomputable def vertexDist {s : ℕ → ℕ} (hs : Visits s) (v : ℕ) : ℕ :=
-  ((successor hs v : ℤ) - v).natAbs
+private noncomputable def q4 {s : ℕ → ℕ} (hs : qd s) (v : ℕ) : ℕ :=
+  ((q1 hs v : ℤ) - v).natAbs
 
-private theorem vertexDist_eq {s : ℕ → ℕ} (hs : Visits s) {v : ℕ} (hv : 0 < v) :
-    (vertexDist hs v : ℤ) = delta s (occurrence hs v) := by
-  rw [vertexDist, Int.natCast_natAbs, delta, successor]
-  exact congrArg (fun w : ℕ => |(s (occurrence hs v + 1) : ℤ) - w|)
-    (occurrence_spec hs hv).2.symm
+private theorem qf {s : ℕ → ℕ} (hs : qd s) {v : ℕ} (hv : 0 < v) :
+    (q4 hs v : ℤ) = delta s (q3 hs v) := by
+  rw [q4, Int.natCast_natAbs, delta, q1]
+  exact congrArg (fun w : ℕ => |(s (q3 hs v + 1) : ℤ) - w|)
+    (q2 hs hv).2.symm
 
-private theorem successor_inj {s : ℕ → ℕ} (hr : ∀ n, 2 ≤ n → Rule s n) (hs : Visits s) :
-    Set.InjOn (successor hs) (Set.Ici 1) := by
+private theorem qt {s : ℕ → ℕ} (hr : ∀ n, 2 ≤ n → Rule s n) (hs : qd s) :
+    Set.InjOn (q1 hs) (Set.Ici 1) := by
   intro v hv w hw he
-  have hv' := occurrence_spec hs (show 0 < v from hv)
-  have hw' := occurrence_spec hs (show 0 < w from hw)
-  have he' := values_injective hr (show 1 ≤ occurrence hs v + 1 by omega)
-    (show 1 ≤ occurrence hs w + 1 by omega) he
-  have hp : occurrence hs v = occurrence hs w := by omega
+  have hv' := q2 hs (show 0 < v from hv)
+  have hw' := q2 hs (show 0 < w from hw)
+  have he' := q6 hr (show 1 ≤ q3 hs v + 1 by omega)
+    (show 1 ≤ q3 hs w + 1 by omega) he
+  have hp : q3 hs v = q3 hs w := by omega
   exact hv'.2.symm.trans ((congrArg s hp).trans hw'.2)
 
-private theorem vertexDist_inj {s : ℕ → ℕ} (hr : ∀ n, 2 ≤ n → Rule s n) (hs : Visits s) :
-    Set.InjOn (vertexDist hs) (Set.Ici 1) := by
+private theorem qi {s : ℕ → ℕ} (hr : ∀ n, 2 ≤ n → Rule s n) (hs : qd s) :
+    Set.InjOn (q4 hs) (Set.Ici 1) := by
   intro v hv w hw he
-  have hv' := occurrence_spec hs (show 0 < v from hv)
-  have hw' := occurrence_spec hs (show 0 < w from hw)
+  have hv' := q2 hs (show 0 < v from hv)
+  have hw' := q2 hs (show 0 < w from hw)
   have hh := congrArg (fun m : ℕ => (m : ℤ)) he
-  rw [vertexDist_eq hs hv, vertexDist_eq hs hw] at hh
-  have hp := differences_injective hr hv'.1 hw'.1 hh
+  rw [qf hs hv, qf hs hw] at hh
+  have hp := q9 hr hv'.1 hw'.1 hh
   exact hv'.2.symm.trans ((congrArg s hp).trans hw'.2)
 
-private theorem vertexDist_pos {s : ℕ → ℕ} (hr : ∀ n, 2 ≤ n → Rule s n)
-    (hs : Visits s) {v : ℕ} (hv : 1 ≤ v) : 1 ≤ vertexDist hs v := by
-  have hd := delta_positive hr (occurrence_spec hs hv).1
-  rw [← vertexDist_eq hs hv] at hd
+private theorem qr {s : ℕ → ℕ} (hr : ∀ n, 2 ≤ n → Rule s n)
+    (hs : qd s) {v : ℕ} (hv : 1 ≤ v) : 1 ≤ q4 hs v := by
+  have hd := qm hr (q2 hs hv).1
+  rw [← qf hs hv] at hd
   omega
 
-private theorem vertexGap {s : ℕ → ℕ} (hs : Visits s) (v : ℕ) :
-    successor hs v + vertexDist hs v =
-      v + (if v < successor hs v then 2 * vertexDist hs v else 0) := by
-  have hcast : (vertexDist hs v : ℤ) = |(successor hs v : ℤ) - v| := by
-    rw [vertexDist, Int.natCast_natAbs]
-  by_cases h : v < successor hs v
+private theorem qw {s : ℕ → ℕ} (hs : qd s) (v : ℕ) :
+    q1 hs v + q4 hs v =
+      v + (if v < q1 hs v then 2 * q4 hs v else 0) := by
+  have hcast : (q4 hs v : ℤ) = |(q1 hs v : ℤ) - v| := by
+    rw [q4, Int.natCast_natAbs]
+  by_cases h : v < q1 hs v
   · rw [if_pos h]
-    rw [abs_of_nonneg (by omega : 0 ≤ (successor hs v : ℤ) - v)] at hcast
+    rw [abs_of_nonneg (by omega : 0 ≤ (q1 hs v : ℤ) - v)] at hcast
     omega
   · rw [if_neg h]
-    rw [abs_of_nonpos (by omega : (successor hs v : ℤ) - v ≤ 0)] at hcast
+    rw [abs_of_nonpos (by omega : (q1 hs v : ℤ) - v ≤ 0)] at hcast
     omega
 
-private theorem escape_bounded {f : ℕ → ℕ} (h : Set.InjOn f (Set.Ici 1)) (B : ℕ) :
+private theorem qk {f : ℕ → ℕ} (h : Set.InjOn f (Set.Ici 1)) (B : ℕ) :
     ∃ L : ℕ, 1 ≤ L ∧ ∀ v, L ≤ v → B < f v := by
   let P : Set ℕ := {v | 1 ≤ v ∧ f v ≤ B}
   have hf : P.Finite := Set.Finite.of_injOn (t := Set.Iic B)
@@ -391,10 +377,10 @@ private theorem escape_bounded {f : ℕ → ℕ} (h : Set.InjOn f (Set.Ici 1)) (
   have he : v ≤ M := hM (show v ∈ P from ⟨by omega,hn⟩)
   omega
 
-private theorem ascending_vertices_unbounded {s : ℕ → ℕ} (h1 : s 1 = 1)
-    (hr : ∀ n, 2 ≤ n → Rule s n) (hs : Visits s) (X : ℕ) :
-    ∃ v, X < v ∧ v < successor hs v := by
-  obtain ⟨L,hL,hlarge⟩ := escape_bounded (values_injective hr) X
+private theorem qa {s : ℕ → ℕ} (h1 : s 1 = 1)
+    (hr : ∀ n, 2 ≤ n → Rule s n) (hs : qd s) (X : ℕ) :
+    ∃ v, X < v ∧ v < q1 hs v := by
+  obtain ⟨L,hL,hlarge⟩ := qk (q6 hr) X
   have hidx : ∃ i, L ≤ i ∧ s i < s (i+1) := by
     by_contra! hn
     have small (t : ℕ) : s (L+t) + t ≤ s L := by
@@ -402,26 +388,26 @@ private theorem ascending_vertices_unbounded {s : ℕ → ℕ} (h1 : s 1 = 1)
       | zero => simp
       | succ t ih =>
         have hle := hn (L+t) (by omega)
-        have hne : s (L+t) ≠ s (L+t+1) := value_neq hr (by omega) (by omega)
+        have hne : s (L+t) ≠ s (L+t+1) := qg hr (by omega) (by omega)
         have he : L+(t+1) = L+t+1 := by omega
         rw [he]
         omega
     have := small (s L + 1)
     omega
   obtain ⟨i,hi,ha⟩ := hidx
-  have hpos := positive_values h1 hr i (by omega)
-  have hv := occurrence_spec hs hpos
-  have he := values_injective hr hv.1 (show 1 ≤ i by omega) hv.2
+  have hpos := q7 h1 hr i (by omega)
+  have hv := q2 hs hpos
+  have he := q6 hr hv.1 (show 1 ≤ i by omega) hv.2
   refine ⟨s i, hlarge i hi, ?_⟩
-  simpa only [successor, he] using ha
+  simpa only [q1, he] using ha
 
-private theorem greedy_le_of_unused_gap {s : ℕ → ℕ} (h1 : s 1 = 1)
+private theorem q8 {s : ℕ → ℕ} (h1 : s 1 = 1)
     (hr : ∀ n, 2 ≤ n → Rule s n) {h i j : ℕ} (hi : 1 ≤ i) (hij : i < j)
     (hmiss : ∀ k, 1 ≤ k → delta s k ≠ (h : ℤ))
     (hd : |(s j : ℤ) - s i| = (h : ℤ)) :
     s (i+1) ≤ s j := by
   apply (hr (i+1) (by omega)).2
-  refine ⟨positive_values h1 hr j (by omega), fun k hk hki => value_neq hr hk (by omega), ?_⟩
+  refine ⟨q7 h1 hr j (by omega), fun k hk hki => qg hr hk (by omega), ?_⟩
   intro k hk _
   rw [Nat.add_sub_cancel, hd]
   have he : k-1+1 = k := by omega
@@ -429,16 +415,16 @@ private theorem greedy_le_of_unused_gap {s : ℕ → ℕ} (h1 : s 1 = 1)
   rw [delta, he] at hno
   exact hno.symm
 
-private theorem translated_descent {s : ℕ → ℕ} (h1 : s 1 = 1)
-    (hr : ∀ n, 2 ≤ n → Rule s n) (hs : Visits s)
+private theorem qn {s : ℕ → ℕ} (h1 : s 1 = 1)
+    (hr : ∀ n, 2 ≤ n → Rule s n) (hs : qd s)
     {h v : ℕ} (hh : 0 < h) (hv : 0 < v)
     (hmiss : ∀ k, 1 ≤ k → delta s k ≠ (h : ℤ))
-    (hasc : v < successor hs v) (hlarge : h < vertexDist hs v) :
-    successor hs (v+h) < v+h := by
-  let i := occurrence hs v
-  let j := occurrence hs (v+h)
-  have hi : 1 ≤ i ∧ s i = v := occurrence_spec hs hv
-  have hj : 1 ≤ j ∧ s j = v+h := occurrence_spec hs (by omega)
+    (hasc : v < q1 hs v) (hlarge : h < q4 hs v) :
+    q1 hs (v+h) < v+h := by
+  let i := q3 hs v
+  let j := q3 hs (v+h)
+  have hi : 1 ≤ i ∧ s i = v := q2 hs hv
+  have hj : 1 ≤ j ∧ s j = v+h := q2 hs (by omega)
   have he : |(s j : ℤ) - s i| = (h : ℤ) := by
     rw [hi.2,hj.2,abs_of_nonneg (by omega)]
     omega
@@ -448,20 +434,20 @@ private theorem translated_descent {s : ℕ → ℕ} (h1 : s 1 = 1)
       intro he
       rw [he, hj.2] at hi
       omega
-    have hl := greedy_le_of_unused_gap h1 hr hi.1 (lt_of_le_of_ne hn hne) hmiss he
-    have hc : (vertexDist hs v : ℤ) = (successor hs v : ℤ) - v := by
-      rw [vertexDist, Int.natCast_natAbs, abs_of_nonneg (by omega)]
-    change successor hs v ≤ s j at hl
+    have hl := q8 h1 hr hi.1 (lt_of_le_of_ne hn hne) hmiss he
+    have hc : (q4 hs v : ℤ) = (q1 hs v : ℤ) - v := by
+      rw [q4, Int.natCast_natAbs, abs_of_nonneg (by omega)]
+    change q1 hs v ≤ s j at hl
     omega
   have he' : |(s i : ℤ) - s j| = (h : ℤ) := (abs_sub_comm _ _).trans he
-  have hle := greedy_le_of_unused_gap h1 hr hj.1 hlt hmiss he'
-  change successor hs (v+h) ≤ s i at hle
+  have hle := q8 h1 hr hj.1 hlt hmiss he'
+  change q1 hs (v+h) ≤ s i at hle
   omega
 
-private theorem translated_bound (g : ℕ → ℕ) {h L : ℕ}
+private theorem qp (g : ℕ → ℕ) {h L : ℕ}
     (hdown : ∀ v : ℕ, 1 ≤ v → L ≤ v → v < g v → g (v+h) < v+h) (X : ℕ) :
-    2 * (ascents g X).card ≤ X + 2*(L+h) := by
-  let P := (ascents g X).filter fun v => L ≤ v
+    2 * (q5 g X).card ≤ X + 2*(L+h) := by
+  let P := (q5 g X).filter fun v => L ≤ v
   let U := P.image (· + h)
   have hU : U.card = P.card := Finset.card_image_of_injOn (fun a _ b _ hab => by omega)
   have hp {v : ℕ} (hv : v ∈ P) :
@@ -475,7 +461,7 @@ private theorem translated_bound (g : ℕ → ℕ) {h L : ℕ}
     obtain ⟨w,hw,rfl⟩ := Finset.mem_image.mp hu
     have ht := hp hw
     exact (Nat.not_lt_of_ge (hdown w ht.1.1 ht.2.2 ht.2.1).le) (hp hv).2.1
-  have hsubset : P ∪ U ⊆ initialSegment (X+h) := by
+  have hsubset : P ∪ U ⊆ q0 (X+h) := by
     intro v hv
     rcases Finset.mem_union.mp hv with hp' | hu
     · obtain ⟨hpos,hx⟩ := (hp hp').1
@@ -484,23 +470,23 @@ private theorem translated_bound (g : ℕ → ℕ) {h L : ℕ}
       obtain ⟨hpos,hx⟩ := (hp hw).1
       exact Finset.mem_Icc.mpr ⟨by omega,by omega⟩
   have hc := Finset.card_le_card hsubset
-  rw [Finset.card_union_of_disjoint hdis, hU, card_prefix] at hc
-  have hsmall : ascents g X ⊆ P ∪ initialSegment L := by
+  rw [Finset.card_union_of_disjoint hdis, hU, qe] at hc
+  have hsmall : q5 g X ⊆ P ∪ q0 L := by
     intro v hv
     by_cases he : L ≤ v
     · exact Finset.mem_union.mpr (Or.inl (Finset.mem_filter.mpr ⟨hv,he⟩))
     · exact Finset.mem_union.mpr (Or.inr
         (Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp (Finset.mem_filter.mp hv).1).1, by omega⟩))
   have hcle := (Finset.card_le_card hsmall).trans (Finset.card_union_le _ _)
-  rw [card_prefix] at hcle
+  rw [qe] at hcle
   omega
 
-theorem difference_bijection (s : ℕ → ℕ) (h1 : s 1 = 1)
+theorem ql (s : ℕ → ℕ) (h1 : s 1 = 1)
     (hr : ∀ n, 2 ≤ n → Rule s n) :
     Set.BijOn (fun n => |(s (n + 1) : ℤ) - s n|) {n : ℕ | 1 ≤ n} {m : ℤ | 1 ≤ m} := by
-  have hv := values_surjective h1 hr
-  refine ⟨fun i hi => ?_, differences_injective hr, ?_⟩
-  · have h := delta_positive hr (show 1 ≤ i from hi)
+  have hv := qo h1 hr
+  refine ⟨fun i hi => ?_, q9 hr, ?_⟩
+  · have h := qm hr (show 1 ≤ i from hi)
     change 1 ≤ delta s i
     omega
   · intro m hm
@@ -513,17 +499,17 @@ theorem difference_bijection (s : ℕ → ℕ) (h1 : s 1 = 1)
       rw [hcast]
       intro he
       exact hn ⟨i,hi,he⟩
-    obtain ⟨L,_,hL⟩ := escape_bounded (vertexDist_inj hr hv) h
-    have hbound X := translated_bound (successor hv) (h := h) (L := L)
-      (fun v hv' hvL ha => translated_descent h1 hr hv hh hv' hmiss ha (hL v hvL)) X
-    exact no_ascent_bound (successor hv) (vertexDist hv)
-      (ascending_vertices_unbounded h1 hr hv)
-      (fun v _ => positive_values h1 hr (occurrence hv v+1) (by omega))
-      (fun _ h => vertexDist_pos hr hv h)
-      (successor_inj hr hv) (vertexDist_inj hr hv) (fun v _ => vertexGap hv v)
+    obtain ⟨L,_,hL⟩ := qk (qi hr hv) h
+    have hbound X := qp (q1 hv) (h := h) (L := L)
+      (fun v hv' hvL ha => qn h1 hr hv hh hv' hmiss ha (hL v hvL)) X
+    exact qq (q1 hv) (q4 hv)
+      (qa h1 hr hv)
+      (fun v _ => q7 h1 hr (q3 hv v+1) (by omega))
+      (fun _ h => qr hr hv h)
+      (qt hr hv) (qi hr hv) (fun v _ => qw hv v)
       (L+h) hbound
 
 end SlaterVelez
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a081145.main :=
-  SlaterVelez.difference_bijection
+  SlaterVelez.ql
