@@ -8,6 +8,7 @@ degree d >= 1 in more than d variables has a nontrivial zero).
 Proof.
 (A) Tsen-Lang for C(x_1, ..., x_m) (Lang's box count), copied below: forms of degree d in more than
     d ^ m variables over MvRatFunc (Fin m) C have a nontrivial zero; m = 1 gives C_1 for C(x).
+    The common nonzero zero over C is the root reduction's OMA.ZL.Artin2.exists_common_zero'.
 (B) Lang's norm-form argument. Let E / F be a field extension with an F-basis b_1, ..., b_r and Phi a
     form of degree d over E in N > d variables. Substitute v_j = sum_i x_(i, j) b_i with r N new
     variables over F. Applying the F-linear functionals e |-> (leftMulMatrix b e)_(i, k) to the
@@ -24,99 +25,6 @@ namespace TsenLang
 open MvPolynomial
 
 variable {k : Type*} [Field k]
-
-/-- Substitute `0` for the variables `X j` with `j < i`. -/
-noncomputable def kill (N i : ℕ) : MvPolynomial (Fin N) k →ₐ[k] MvPolynomial (Fin N) k :=
-  aeval fun j ↦ if (j : ℕ) < i then 0 else X j
-
-theorem kill_succ_comp (N i : ℕ) :
-    (kill (k := k) N (i + 1)).comp (kill N i) = kill N (i + 1) := by
-  apply MvPolynomial.algHom_ext
-  intro j
-  simp only [kill, AlgHom.comp_apply, aeval_X]
-  split_ifs with h1 h2 <;> simp_all
-  omega
-
-theorem ker_kill_le (N i : ℕ) :
-    RingHom.ker (kill (k := k) N i) ≤ RingHom.ker (kill (k := k) N (i + 1)) := by
-  intro f hf
-  rw [RingHom.mem_ker] at hf ⊢
-  rw [← kill_succ_comp, AlgHom.comp_apply]
-  erw [hf]
-  simp
-
-theorem height_ker_kill (N : ℕ) :
-    ∀ i ≤ N, (i : ℕ∞) ≤ (RingHom.ker (kill (k := k) N i)).height := by
-  intro i
-  induction i with
-  | zero => intro _; simp
-  | succ i ih =>
-    intro hi
-    have h1 := ih (by omega)
-    have : (RingHom.ker (kill (k := k) N i)).IsPrime := RingHom.ker_isPrime _
-    have : (RingHom.ker (kill (k := k) N (i + 1))).IsPrime := RingHom.ker_isPrime _
-    have hlt : RingHom.ker (kill (k := k) N i) < RingHom.ker (kill (k := k) N (i + 1)) := by
-      refine lt_of_le_of_ne (ker_kill_le N i) ?_
-      intro h
-      have hx : (X ⟨i, by omega⟩ : MvPolynomial (Fin N) k) ∈ RingHom.ker (kill (k := k) N (i + 1)) := by
-        rw [RingHom.mem_ker]; simp [kill]
-      rw [← h, RingHom.mem_ker] at hx
-      simp [kill, X_ne_zero] at hx
-    push_cast
-    exact (add_le_add_left h1 1).trans (Ideal.height_add_one_le_of_lt_of_isPrime hlt)
-
-theorem mem_ker_kill_N {N : ℕ} (f : MvPolynomial (Fin N) k) :
-    f ∈ RingHom.ker (kill (k := k) N N) ↔ constantCoeff f = 0 := by
-  have : kill (k := k) N N = aeval 0 := by
-    apply MvPolynomial.algHom_ext; intro j; simp [kill]
-  rw [RingHom.mem_ker, this, aeval_zero]
-  simp
-
-/-- Over an algebraically closed field, finitely many polynomials without constant term, fewer
-than the number of variables, have a common nonzero zero. -/
-theorem exists_common_zero [IsAlgClosed k] {N : ℕ} (s : Finset (MvPolynomial (Fin N) k))
-    (hs : s.card < N) (h0 : ∀ f ∈ s, constantCoeff f = 0) :
-    ∃ v : Fin N → k, v ≠ 0 ∧ ∀ f ∈ s, eval v f = 0 := by
-  by_contra hcon
-  push Not at hcon
-  set I : Ideal (MvPolynomial (Fin N) k) := Ideal.span (s : Set _)
-  set M := RingHom.ker (kill (k := k) N N)
-  have hM : M.IsPrime := RingHom.ker_isPrime _
-  have hIM : I ≤ M := by
-    rw [Ideal.span_le]
-    intro f hf
-    exact (mem_ker_kill_N f).mpr (h0 f hf)
-  -- every common zero of `I` is `0`
-  have hzero : ∀ v ∈ zeroLocus k I, v = 0 := by
-    intro v hv
-    by_contra hv0
-    obtain ⟨f, hf, hfv⟩ := hcon v hv0
-    exact hfv (by simpa [aeval_eq_eval] using (mem_zeroLocus_iff.mp hv) f (Ideal.subset_span hf))
-  have hMrad : M ≤ I.radical := by
-    rw [← vanishingIdeal_zeroLocus_eq_radical (K := k)]
-    intro f hf v hv
-    rw [hzero v hv]
-    have := (mem_ker_kill_N f).mp hf
-    simpa [aeval_zero] using this
-  have hmin : M ∈ I.minimalPrimes := by
-    refine ⟨⟨hM, hIM⟩, fun q hq hqM ↦ ?_⟩
-    exact hMrad.trans ((Ideal.IsPrime.radical_le_iff hq.1).mpr hq.2)
-  have h1 := Ideal.height_le_card_of_mem_minimalPrimes_span_finset hmin
-  have h2 := height_ker_kill (k := k) N N le_rfl
-  exact hs.not_ge (by exact_mod_cast h2.trans h1)
-
-theorem exists_common_zero' [IsAlgClosed k] {σ : Type*} [Fintype σ]
-    (s : Finset (MvPolynomial σ k)) (hs : s.card < Fintype.card σ)
-    (h0 : ∀ f ∈ s, constantCoeff f = 0) :
-    ∃ v : σ → k, v ≠ 0 ∧ ∀ f ∈ s, eval v f = 0 := by
-  classical
-  set e := Fintype.equivFin σ
-  obtain ⟨w, hw0, hw⟩ := exists_common_zero (s.image (rename e))
-    (lt_of_le_of_lt Finset.card_image_le (by simpa using hs)) (by simpa [constantCoeff_rename] using h0)
-  refine ⟨w ∘ e, fun h => hw0 (by ext j; simpa using congrFun h (e.symm j)), ?_⟩
-  · intro f hf
-    have := hw (rename e f) (Finset.mem_image_of_mem _ hf)
-    rwa [eval_rename] at this
 
 /-- Exponent vector of the monomial `∏ x_i ^ e_i`. -/
 noncomputable def expo {m : ℕ} (e : Fin m → ℕ) : Fin m →₀ ℕ := Finsupp.equivFunOnFinite.symm e
@@ -196,7 +104,7 @@ theorem lang_hom {m N : ℕ} (d r S : ℕ) (hd : 0 < d) (hS : 0 < S)
     intro f hf
     obtain ⟨e, -, rfl⟩ := Finset.mem_image.mp hf
     rw [← coeff_map, hmap0, coeff_zero]
-  obtain ⟨t, ht0, ht⟩ := exists_common_zero' (k := ℂ) eqs hcard h0
+  obtain ⟨t, ht0, ht⟩ := OMA.ZL.Artin2.exists_common_zero' (k := ℂ) eqs hcard h0
   let W : Fin N → MvPolynomial (Fin m) ℂ := fun j ↦ map (eval t) (V j)
   have hmapQ : map (eval t) Q = ∑ s ∈ T, p s * ∏ i, W i ^ s i := by
     have hc : (eval t).comp (C : ℂ →+* MvPolynomial U ℂ) = RingHom.id ℂ := by
