@@ -1,11 +1,6 @@
 import OMAStatements.S_arxiv_2512_16500
-import Mathlib
-
-namespace OMA.P_arxiv_2512_16500
-
 open OMA.S_arxiv_2512_16500
-
-theorem solution_main : type_of% @OMA.S_arxiv_2512_16500.main := by
+theorem OMA.solution : type_of% @OMA.S_arxiv_2512_16500.main := by
   intro X X' Y _ _ _ _ _ _ _ x0 x0' y0 k hk s
   ext v
   simp only [Set.mem_preimage, filtration, Set.mem_ofPred_eq]
@@ -23,8 +18,3 @@ theorem solution_main : type_of% @OMA.S_arxiv_2512_16500.main := by
         Function.surjInv_eq hk]
     rw [hfun] at e
     exact e
-
-end OMA.P_arxiv_2512_16500
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_2512_16500.main :=
-  OMA.P_arxiv_2512_16500.solution_main

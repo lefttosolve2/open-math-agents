@@ -1,11 +1,6 @@
 import OMAStatements.S_arxiv_2207_03642
-import Mathlib
-
-namespace OMA.P_arxiv_2207_03642
-
 open OMA.S_arxiv_2207_03642
-
-theorem solution_main : type_of% @OMA.S_arxiv_2207_03642.main := by
+theorem OMA.solution : type_of% @OMA.S_arxiv_2207_03642.main := by
   intro M J _ _ _ _ _ action σ τ hσ
   obtain ⟨hσc, hσm⟩ := hσ
   refine ⟨?_, ?_⟩
@@ -34,8 +29,3 @@ theorem solution_main : type_of% @OMA.S_arxiv_2207_03642.main := by
   · funext g x
     simp only [twist]
     group
-
-end OMA.P_arxiv_2207_03642
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_2207_03642.main :=
-  OMA.P_arxiv_2207_03642.solution_main

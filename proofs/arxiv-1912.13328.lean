@@ -1,17 +1,4 @@
 import OMAStatements.S_arxiv_1912_13328
-
-/-!
-Proof of the main theorem of arXiv:1912.13328 (r = 3 case of its Theorem 2), following the
-paper's greedy procedure: pick a remaining vertex v, put it in X, delete its colour class and its
-remaining neighbourhood. The colour class and the neighbourhood are both independent (the
-latter because the graph is triangle-free), so the deleted pieces give a proper colouring of the
-graph with 2 |X| colours, whence chi ≤ 2 |X|.
--/
-
-namespace OMA.P_arxiv_1912_13328
-
-open OMA.S_arxiv_1912_13328
-
 theorem greedy {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (c : V → ℕ) (h3 : G.CliqueFree 3) (hc : ∀ u v, G.Adj u v → c u ≠ c v) :
     ∀ W : Finset V, ∃ S : Finset V, S ⊆ W ∧ G.IsIndepSet (S : Set V) ∧
@@ -98,12 +85,7 @@ theorem greedy {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [Decid
                   have := hf' x hxW' y hyW' hxy
                   simp only [hx1, hy1, hx2, hy2, if_false]
                   omega
-
-theorem main_proof :
-    ∀ (V : Type) [Fintype V] (G : SimpleGraph V) (c : V → ℕ) (χ : ℕ),
-      G.CliqueFree 3 → (∀ u v, G.Adj u v → c u ≠ c v) → G.chromaticNumber = χ →
-      ∃ S : Finset V, G.IsIndepSet (S : Set V) ∧ Set.InjOn c (S : Set V) ∧
-        (χ + 1) / 2 ≤ S.card := by
+theorem OMA.solution : type_of% @OMA.S_arxiv_1912_13328.main := by
   intro V _ G c χ h3 hc hχ
   classical
   obtain ⟨S, -, hind, hinj, f, hflt, hf⟩ := greedy G c h3 hc Finset.univ
@@ -116,8 +98,3 @@ theorem main_proof :
   rw [hχ] at hle
   have : χ ≤ 2 * S.card := by exact_mod_cast hle
   omega
-
-end OMA.P_arxiv_1912_13328
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_1912_13328.main :=
-  OMA.P_arxiv_1912_13328.main_proof

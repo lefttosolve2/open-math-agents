@@ -1,10 +1,5 @@
 import OMAStatements.S_arxiv_2108_11612
-import Mathlib
-
-namespace OMA.P_arxiv_2108_11612
-
 open MeasureTheory ProbabilityTheory Real Set
-
 theorem const_eq (q : ℝ) :
     2 * ((√(2 * π))⁻¹ * ((1 / 2 : ℝ) ^ (-(q + 1) / 2) * (1 / 2))) =
       (2 : ℝ) ^ (q / 2) / √π := by
@@ -18,8 +13,7 @@ theorem const_eq (q : ℝ) :
     ring
   rw [e1, Real.sqrt_mul (by norm_num)]
   field_simp
-
-theorem solution_main : type_of% @OMA.S_arxiv_2108_11612.main := by
+theorem OMA.solution : type_of% @OMA.S_arxiv_2108_11612.main := by
   intro q hq
   have hq' : (-1 : ℝ) < q := by linarith
   rw [integral_gaussianReal_eq_integral_smul (by norm_num)]
@@ -38,8 +32,3 @@ theorem solution_main : type_of% @OMA.S_arxiv_2108_11612.main := by
     integral_rpow_mul_exp_neg_mul_rpow (by norm_num) hq' (by norm_num)]
   rw [← const_eq q]
   ring
-
-end OMA.P_arxiv_2108_11612
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_2108_11612.main :=
-  OMA.P_arxiv_2108_11612.solution_main

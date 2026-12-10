@@ -1,18 +1,6 @@
 import OMAReductions.R_Erdos101_erdos_101_R1_H2_R2_H2_R2
-import Mathlib
-
-/-!
-# Proof of `Erdos101.erdos_101.R1.H2.R2.H2.R1.H1`
-Irreducible factorization cover of any nonzero bivariate polynomial `F ∈ ℝ[X, Y]`
-of total degree `≤ d` by strong induction on `totalDegree F`.
-Credit: @DPS0340
--/
-
-namespace ScratchR1H2R2H2R1H1
-
 open EuclideanGeometry MvPolynomial
 open scoped Classical Finset
-
 private lemma isUnit_of_totalDegree_zero {F : MvPolynomial (Fin 2) ℝ}
     (hF : F ≠ 0) (hdeg : F.totalDegree = 0) : IsUnit F := by
   have hC : F = MvPolynomial.C (MvPolynomial.coeff 0 F) := by
@@ -35,7 +23,6 @@ private lemma isUnit_of_totalDegree_zero {F : MvPolynomial (Fin 2) ℝ}
     intro h0; apply hF; rw [hC, h0, map_zero]
   rw [hC]
   exact (isUnit_iff_ne_zero.mpr hc0).map MvPolynomial.C
-
 private lemma totalDegree_zero_of_isUnit {F : MvPolynomial (Fin 2) ℝ} (hu : IsUnit F) :
     F.totalDegree = 0 := by
   obtain ⟨G, hFG⟩ := hu.exists_right_inv
@@ -44,7 +31,6 @@ private lemma totalDegree_zero_of_isUnit {F : MvPolynomial (Fin 2) ℝ} (hu : Is
   have hmul := MvPolynomial.totalDegree_mul_of_isDomain hFne hGne
   rw [hFG, MvPolynomial.totalDegree_one] at hmul
   omega
-
 private lemma factor_cover :
     ∀ k : ℕ, ∀ F : MvPolynomial (Fin 2) ℝ, F ≠ 0 → F.totalDegree = k →
       ∃ C : Finset (MvPolynomial (Fin 2) ℝ), C.card ≤ k ∧
@@ -109,18 +95,9 @@ private lemma factor_cover :
             exact ⟨G, Finset.mem_union_left C₂ hG, hG0⟩
           · obtain ⟨G, hG, hG0⟩ := hC₂cov p hB0
             exact ⟨G, Finset.mem_union_right C₁ hG, hG0⟩
-
-theorem h1 :
-    ∀ d : ℕ, ∀ F : MvPolynomial (Fin 2) ℝ, F ≠ 0 → 4 ≤ F.totalDegree → F.totalDegree ≤ d →
-      ∃ C : Finset (MvPolynomial (Fin 2) ℝ), C.card ≤ d ∧
-        (∀ G ∈ C, Irreducible G ∧ 1 ≤ G.totalDegree ∧ G.totalDegree ≤ d ∧ G ∣ F) ∧
-        (∀ p : ℝ², eval (fun i => p i) F = 0 → ∃ G ∈ C, eval (fun i => p i) G = 0) := by
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R2_H2_R2.H1 := by
   intro d F hF _ hdegd
   obtain ⟨C, hcard, hprop, hcov⟩ := factor_cover F.totalDegree F hF rfl
   refine ⟨C, hcard.trans hdegd, fun G hG => ?_, hcov⟩
   obtain ⟨hi, h1, hle, hdvd⟩ := hprop G hG
   exact ⟨hi, h1, hle.trans hdegd, hdvd⟩
-
-end ScratchR1H2R2H2R1H1
-
-theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R2_H2_R2.H1 := ScratchR1H2R2H2R1H1.h1

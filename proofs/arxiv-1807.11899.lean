@@ -1,14 +1,5 @@
 import OMAStatements.S_arxiv_1807_11899
-import Mathlib
-
--- Lemma 9 of arXiv:1807.11899. Coefficientwise: in characteristic 2 the square of a series has
--- coefficients f_{n/2} at even n and 0 at odd n (off-diagonal terms cancel in pairs), and the
--- period-doubling sequence satisfies d_{2m} = 0, d_{2m+1} = 1 + d_m.
-
-namespace OMA.Proof_arxiv_1807_11899
-
 open PowerSeries Finset
-
 theorem coeff_sq (f : PowerSeries (ZMod 2)) (n : ℕ) :
     coeff n (f ^ 2) = if Even n then coeff (n / 2) f else 0 := by
   have h := congrArg (coeff n)
@@ -16,12 +7,10 @@ theorem coeff_sq (f : PowerSeries (ZMod 2)) (n : ℕ) :
   change coeff n (map (frobenius (ZMod 2) 2) (expand 2 (by decide) f)) = _ at h
   simpa only [coeff_map, frobenius_def, ZMod.pow_card, coeff_expand,
     ← even_iff_two_dvd] using h.symm
-
 theorem d_even (m : ℕ) : OMA.S_arxiv_1807_11899.d (2 * m) = 0 := by
   unfold OMA.S_arxiv_1807_11899.d
   rw [padicValNat.eq_zero_of_not_dvd (by omega)]
   rfl
-
 theorem d_odd (m : ℕ) :
     OMA.S_arxiv_1807_11899.d (2 * m + 1) = 1 + OMA.S_arxiv_1807_11899.d m := by
   unfold OMA.S_arxiv_1807_11899.d
@@ -29,10 +18,7 @@ theorem d_odd (m : ℕ) :
   rw [h, padicValNat.mul (by norm_num) (by omega), padicValNat_self]
   push_cast
   rfl
-
-theorem main_proof :
-    (X : PowerSeries (ZMod 2)) * (1 + X ^ 2) * OMA.S_arxiv_1807_11899.D ^ 2
-      + (1 + X ^ 2) * OMA.S_arxiv_1807_11899.D + X = 0 := by
+theorem OMA.solution : type_of% @OMA.S_arxiv_1807_11899.main := by
   have e : (X : PowerSeries (ZMod 2)) * (1 + X ^ 2) * OMA.S_arxiv_1807_11899.D ^ 2
       + (1 + X ^ 2) * OMA.S_arxiv_1807_11899.D + X
       = X ^ 1 * OMA.S_arxiv_1807_11899.D ^ 2 + X ^ 3 * OMA.S_arxiv_1807_11899.D ^ 2
@@ -83,8 +69,3 @@ theorem main_proof :
       generalize OMA.S_arxiv_1807_11899.d m = y
       revert x y
       decide
-
-end OMA.Proof_arxiv_1807_11899
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_1807_11899.main :=
-  OMA.Proof_arxiv_1807_11899.main_proof

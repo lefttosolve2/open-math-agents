@@ -1,17 +1,6 @@
 import OMAReductions.R_Erdos101_erdos_101_R1_H1_R2_H2_R3
-import Mathlib
-
-/-!
-# Proved Hypotheses `H1`, `H2`, `H3` for `Erdos101.erdos_101.R1.H1.R2.H2.R3`
--/
-
--- Credit: @DPS0340
-
-namespace Scratch101R1H1R2H2R3
-
 open EuclideanGeometry Finset
 open scoped BigOperators Classical
-
 private lemma line_eq_of_two_pts {S : Finset ℝ²} {L1 L2 : AffineSubspace ℝ ℝ²}
     (h1 : L1 ∈ linesWithPointsFor 4 (S : Set ℝ²))
     (h2 : L2 ∈ linesWithPointsFor 4 (S : Set ℝ²))
@@ -25,7 +14,6 @@ private lemma line_eq_of_two_pts {S : Finset ℝ²} {L1 L2 : AffineSubspace ℝ 
   have e2 : line[ℝ, p, q] = line[ℝ, x2, y2] :=
     affineSpan_pair_eq_of_mem_of_mem_of_ne hp2 hq2 hpq
   exact e1.symm.trans e2
-
 private lemma sum_deg_eq_card {W : Finset ℝ²} {B : Finset (AffineSubspace ℝ ℝ²)}
     (hone : ∀ L ∈ B, (W.filter (fun p => p ∈ L)).card = 1) :
     ∑ p ∈ W, (B.filter (fun L => p ∈ L)).card = B.card := by
@@ -36,7 +24,6 @@ private lemma sum_deg_eq_card {W : Finset ℝ²} {B : Finset (AffineSubspace ℝ
     rw [← Finset.card_filter]
     exact hone L hL
   rw [Finset.sum_congr rfl h2, Finset.sum_const, smul_eq_mul, mul_one]
-
 private lemma shadow_card_eq_star_card {S W W3 : Finset ℝ²}
     (hdisj : Disjoint W W3) {B : Finset (AffineSubspace ℝ ℝ²)}
     (hfour : ∀ L ∈ B, L ∈ linesWithPointsFor 4 (S : Set ℝ²))
@@ -98,24 +85,7 @@ private lemma shadow_card_eq_star_card {S W W3 : Finset ℝ²}
       have hpr : p ≠ r₀ := fun h => Finset.disjoint_left.mp hdisj hpW (h ▸ hr₀)
       exact line_eq_of_two_pts (hfour L1 hB1) (hfour L2 hB2) hpr hp1 hr1 hp2 hr2
     exact Finset.card_le_card_of_injOn g gmaps ginj
-
-theorem h2_apex_pencil_bijection :
-    ∀ η : ℝ, 0 < η →
-      ∀ (S W0 W1 W3 : Finset ℝ²),
-        1 ≤ S.card → W0 ⊆ S → W1 ⊆ S → W3 ⊆ S →
-        Disjoint W0 W3 → Disjoint W1 W3 →
-        ∀ B : Finset (AffineSubspace ℝ ℝ²),
-          η * (S.card : ℝ) ^ 2 ≤ B.card →
-          (∀ L ∈ B, L ∈ linesWithPointsFor 4 (S : Set ℝ²) ∧
-            (W0.filter (fun p => p ∈ L)).card = 1 ∧
-            (W1.filter (fun p => p ∈ L)).card = 1 ∧
-            (W3.filter (fun p => p ∈ L)).card = 1) →
-          ∃ r₀ ∈ W3,
-            η * S.card ≤ (B.filter (fun L => r₀ ∈ L)).card ∧
-            (W0.filter (fun p => ∃ L ∈ B, r₀ ∈ L ∧ p ∈ L)).card =
-              (B.filter (fun L => r₀ ∈ L)).card ∧
-            (W1.filter (fun q => ∃ L ∈ B, r₀ ∈ L ∧ q ∈ L)).card =
-              (B.filter (fun L => r₀ ∈ L)).card := by
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R2_H2_R3.H2 := by
   intro η hη S W0 W1 W3 hS1 _h0 _h1 h3 hd03 hd13 B hBcard hB
   have hSR_pos : (0 : ℝ) < (S.card : ℝ) := by exact_mod_cast (show 0 < S.card by omega)
   have hB_pos_R : (0 : ℝ) < (B.card : ℝ) := lt_of_lt_of_le (by positivity) hBcard
@@ -141,7 +111,3 @@ theorem h2_apex_pencil_bijection :
   refine ⟨r₀, hr₀, hdeg, ?_, ?_⟩
   · exact shadow_card_eq_star_card hd03 (fun L hL => (hB L hL).1) (fun L hL => (hB L hL).2.1) hr₀
   · exact shadow_card_eq_star_card hd13 (fun L hL => (hB L hL).1) (fun L hL => (hB L hL).2.2.1) hr₀
-
-end Scratch101R1H1R2H2R3
-
-theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R2_H2_R3.H2 := Scratch101R1H1R2H2R3.h2_apex_pencil_bijection

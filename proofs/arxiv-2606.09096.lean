@@ -1,11 +1,6 @@
 import OMAStatements.S_arxiv_2606_09096
-import Mathlib
-
-namespace OMA.P_arxiv_2606_09096
-
 open OMA.S_arxiv_2606_09096
-
-theorem solution_main : type_of% @OMA.S_arxiv_2606_09096.main := by
+theorem OMA.solution : type_of% @OMA.S_arxiv_2606_09096.main := by
   intro a n z ha
   have ha0 : (a : ℂ) ≠ 0 := by exact_mod_cast ha.ne'
   have hint : ∀ x : ℝ, intervalMode a n x * Complex.exp (Complex.I * z * x) =
@@ -35,8 +30,3 @@ theorem solution_main : type_of% @OMA.S_arxiv_2606_09096.main := by
     ring_nf
     simp only [Complex.I_sq]
     ring
-
-end OMA.P_arxiv_2606_09096
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_2606_09096.main :=
-  OMA.P_arxiv_2606_09096.solution_main

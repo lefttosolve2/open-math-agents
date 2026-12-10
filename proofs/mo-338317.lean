@@ -1,16 +1,4 @@
 import OMAStatements.S_mo_338317
-import Mathlib
-
--- Disproof at D = -3, m = 10: the sum is (10/1) + (10/3) = 2, but a form of discriminant -3 has
--- odd coefficients, so an even value forces both arguments even and the value is 0 mod 4.
--- Credit: @t1c1
--- Author: Thomas Ciszek
-
-namespace OMA.P_mo_338317
-open OMA.S_mo_338317
-
-/-- No binary quadratic form of discriminant `-3` takes the value `10`: its three coefficients are
-odd, so an even value forces both arguments even and the value into `4 ℤ`. -/
 lemma no_ten (A B C x y : ℤ) (hD : B ^ 2 - 4 * A * C = -3) :
     A * x ^ 2 + B * x * y + C * y ^ 2 ≠ 10 := by
   intro hv
@@ -34,9 +22,7 @@ lemma no_ten (A B C x y : ℤ) (hD : B ^ 2 - 4 * A * C = -3) :
   rcases Int.even_or_odd x with ⟨p, hp⟩ | ⟨p, hp⟩ <;>
     rcases Int.even_or_odd y with ⟨q, hq⟩ | ⟨q, hq⟩ <;>
     subst hp hq <;> ring_nf at hv <;> omega
-
-theorem solution : ¬ (∀ D : ℤ, D < 0 → D % 4 = 1 → ∀ m : ℤ, 0 < m →
-    (RepBySquareClass D m ↔ ∑ c ∈ Nat.divisors D.natAbs, jacobiSym m c ≠ 0)) := by
+theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_338317.main) := by
   intro h
   have hdiv : Nat.divisors (Int.natAbs (-3)) = {1, 3} := by decide
   have h3 : jacobiSym 10 3 = 1 := by
@@ -48,7 +34,3 @@ theorem solution : ¬ (∀ D : ℤ, D < 0 → D % 4 = 1 → ∀ m : ℤ, 0 < m �
   obtain ⟨a, B, C, -, -, hD, x, y, hv⟩ :=
     (h (-3) (by norm_num) (by norm_num) 10 (by norm_num)).mpr hsum
   exact no_ten (a ^ 2) B C x y hD hv
-
-end OMA.P_mo_338317
-
-theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_338317.main) := OMA.P_mo_338317.solution

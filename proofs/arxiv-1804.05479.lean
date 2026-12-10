@@ -1,10 +1,5 @@
 import OMAStatements.S_arxiv_1804_05479
-import Mathlib
-
-namespace OMA.P_arxiv_1804_05479
-
 open OMA.S_arxiv_1804_05479
-
 theorem er_neg (r u v : ℝ) (hr : r ≠ 0) (h : u ≠ v) :
     exitRatio (-r) u v = -1 - exitRatio r u v := by
   unfold exitRatio
@@ -32,8 +27,7 @@ theorem er_neg (r u v : ℝ) (hr : r ≠ 0) (h : u ≠ v) :
   rw [inv_sub_inv hB hA, div_div_eq_mul_div]
   field_simp
   ring
-
-theorem solution_main : type_of% @OMA.S_arxiv_1804_05479.main := by
+theorem OMA.solution : type_of% @OMA.S_arxiv_1804_05479.main := by
   intro x a b drift variance hbx hxa hd hv
   have hr : drift / variance ≠ 0 := div_ne_zero hd hv.ne'
   have hneg : -drift / variance = -(drift / variance) := neg_div _ _
@@ -49,8 +43,3 @@ theorem solution_main : type_of% @OMA.S_arxiv_1804_05479.main := by
     rw [hneg, er_neg _ _ _ hr hab, er_neg _ _ _ hr hax]
     field_simp
     ring
-
-end OMA.P_arxiv_1804_05479
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_1804_05479.main :=
-  OMA.P_arxiv_1804_05479.solution_main

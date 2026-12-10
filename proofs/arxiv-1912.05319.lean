@@ -1,14 +1,5 @@
 import OMAStatements.S_arxiv_1912_05319
-import Mathlib
-
--- Theorems 2 and 6 of arXiv:1912.05319. With delta = alpha - pi the new error is delta - sin delta,
--- bounded by |delta|^3/6. On (0, pi) the iteration increases and stays below pi, so it converges
--- to a fixed point of x + sin x, which must be pi; the general case reduces to this by 2 pi-periodicity.
-
-namespace OMA.Proof_arxiv_1912_05319
-
 open Filter Topology Real
-
 theorem cubic (α ε : ℝ) (h : |π - α| < ε) (_hε : ε < 1) :
     |π - (α + sin α)| < ε ^ 3 / 6 := by
   set δ := α - π with hδ
@@ -20,7 +11,6 @@ theorem cubic (α ε : ℝ) (h : |π - α| < ε) (_hε : ε < 1) :
   have h3 : |δ| ^ 3 < ε ^ 3 := pow_lt_pow_left₀ h2 (abs_nonneg _) (by norm_num)
   calc |δ - sin δ| ≤ |δ| ^ 3 / 6 := abs_sub_sin_le δ
     _ < ε ^ 3 / 6 := by linarith
-
 theorem limit_pos (a : ℕ → ℝ) (ha : ∀ k, a (k + 1) = a k + sin (a k))
     (h0 : 0 < a 0) (hπ : a 0 < π) : Tendsto a atTop (𝓝 π) := by
   have inv : ∀ k, 0 < a k ∧ a k < π := by
@@ -45,7 +35,6 @@ theorem limit_pos (a : ℕ → ℝ) (ha : ∀ k, a (k + 1) = a k + sin (a k))
   set L := ⨆ k, a k with hL
   have hL0 : a 0 ≤ L := le_ciSup bdd 0
   have hLπ : L ≤ π := ciSup_le fun k => (inv k).2.le
-  -- L is a fixed point of x ↦ x + sin x
   have ht1 : Tendsto (fun k => a (k + 1)) atTop (𝓝 L) := ht.comp (tendsto_add_atTop_nat 1)
   have ht2 : Tendsto (fun k => a k + sin (a k)) atTop (𝓝 (L + sin L)) :=
     ht.add ((continuous_sin.tendsto L).comp ht)
@@ -59,7 +48,6 @@ theorem limit_pos (a : ℕ → ℝ) (ha : ∀ k, a (k + 1) = a k + sin (a k))
     have := sin_pos_of_pos_of_lt_pi (by linarith) hlt
     linarith
   rw [← this]; exact ht
-
 theorem limit_neg (a : ℕ → ℝ) (ha : ∀ k, a (k + 1) = a k + sin (a k))
     (h0 : a 0 < 0) (hπ : -π < a 0) : Tendsto a atTop (𝓝 (-π)) := by
   have hb : ∀ k, (fun k => -a k) (k + 1) = (fun k => -a k) k + sin ((fun k => -a k) k) := by
@@ -68,7 +56,6 @@ theorem limit_neg (a : ℕ → ℝ) (ha : ∀ k, a (k + 1) = a k + sin (a k))
   have h2 := this.neg
   simp only [neg_neg] at h2
   exact h2
-
 theorem conv (a : ℕ → ℝ) (ha : ∀ k, a (k + 1) = a k + sin (a k))
     (hne : ∀ n : ℤ, a 0 ≠ 2 * π * n) :
     ∃ n : ℤ, Tendsto a atTop (𝓝 (π + 2 * π * n)) := by
@@ -93,7 +80,7 @@ theorem conv (a : ℕ → ℝ) (ha : ∀ k, a (k + 1) = a k + sin (a k))
   have hab : a = fun k => b k + 2 * π * n := by funext k; simp [hb]
   rcases lt_trichotomy (b 0) 0 with hlt | heq | hgt
   · rcases eq_or_lt_of_le hb0a with he | hlt'
-    · -- b is constantly -π
+    ·
       have hc : ∀ k, b k = -π := by
         intro k
         induction k with
@@ -114,16 +101,5 @@ theorem conv (a : ℕ → ℝ) (ha : ∀ k, a (k + 1) = a k + sin (a k))
     have h := (limit_pos b hbrec hgt hb0b).add_const (2 * π * n)
     rw [hab]
     exact h
-
-theorem main_proof :
-    (∀ α ε : ℝ, |Real.pi - α| < ε → ε < 1 →
-      |Real.pi - (α + Real.sin α)| < ε ^ 3 / 6) ∧
-    (∀ a : ℕ → ℝ, (∀ k, a (k + 1) = a k + Real.sin (a k)) →
-      (∀ n : ℤ, a 0 ≠ 2 * Real.pi * n) →
-      ∃ n : ℤ, Tendsto a atTop (𝓝 (Real.pi + 2 * Real.pi * n))) :=
+theorem OMA.solution : type_of% @OMA.S_arxiv_1912_05319.main :=
   ⟨cubic, conv⟩
-
-end OMA.Proof_arxiv_1912_05319
-
-open OMA.Proof_arxiv_1912_05319 in
-theorem OMA.solution : type_of% @OMA.S_arxiv_1912_05319.main := main_proof

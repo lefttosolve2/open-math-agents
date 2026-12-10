@@ -1,12 +1,7 @@
 import OMAStatements.S_arxiv_2005_08831
-import Mathlib
-
-namespace OMA.P_arxiv_2005_08831
-
 open MeasureTheory Set
 open scoped ENNReal
-
-theorem solution_main : type_of% @OMA.S_arxiv_2005_08831.main := by
+theorem OMA.solution : type_of% @OMA.S_arxiv_2005_08831.main := by
   intro d p q _ _ b _ s t hst htop
   have hT : OMA.S_arxiv_2005_08831.mixedPower p q b (Iio t) =
       OMA.S_arxiv_2005_08831.mixedPower p q b (Iio s) +
@@ -26,8 +21,3 @@ theorem solution_main : type_of% @OMA.S_arxiv_2005_08831.main := by
   have h1 : 0 ≤ (OMA.S_arxiv_2005_08831.mixedPower p q b (Ioo s t)).toReal := ENNReal.toReal_nonneg
   refine ⟨by ring, ?_⟩
   nlinarith [mul_nonneg h0 h1]
-
-end OMA.P_arxiv_2005_08831
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_2005_08831.main :=
-  OMA.P_arxiv_2005_08831.solution_main

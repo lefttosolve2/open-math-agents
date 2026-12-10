@@ -1,10 +1,5 @@
 import OMAReductions.R_oeis_a000952_R1_H2_R1
-
-namespace OMA.P_oeis_a000952_R1_H2_R1_H1
-
-/-- Substituting `x = -d t` turns the sum into `χ(-1) · J(χ, χ)`, and `J(χ, χ⁻¹) = -χ(-1)`
-(Mathlib's `jacobiSum_nontrivial_inv`). -/
-theorem H1_holds : OMA.R_oeis_a000952_R1_H2_R1.H1 := by
+theorem OMA.solution : OMA.R_oeis_a000952_R1_H2_R1.H1 := by
   intro F _ _ _ hF d hd
   have hinv : (quadraticChar F)⁻¹ = quadraticChar F := (quadraticChar_isQuadratic F).inv
   have hJ : jacobiSum (quadraticChar F) (quadraticChar F) = -quadraticChar F (-1) := by
@@ -33,7 +28,3 @@ theorem H1_holds : OMA.R_oeis_a000952_R1_H2_R1.H1 := by
   rw [hj, hJ]
   have h1 : quadraticChar F (-1) ^ 2 = 1 := quadraticChar_sq_one (neg_ne_zero.mpr one_ne_zero)
   linear_combination -h1
-
-end OMA.P_oeis_a000952_R1_H2_R1_H1
-
-theorem OMA.solution : OMA.R_oeis_a000952_R1_H2_R1.H1 := OMA.P_oeis_a000952_R1_H2_R1_H1.H1_holds

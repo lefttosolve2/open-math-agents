@@ -1,11 +1,6 @@
 import OMAStatements.S_arxiv_2609_28498
-import Mathlib
-
-namespace OMA.P_arxiv_2609_28498
-
 open OMA.S_arxiv_2609_28498
-
-theorem solution_main : type_of% @OMA.S_arxiv_2609_28498.main := by
+theorem OMA.solution : type_of% @OMA.S_arxiv_2609_28498.main := by
   intro x y r s ρ a t u hr hρ hx hy _ _ _ _
   set q : Coord := ![r, s, ρ, a] with hq
   have h1 : HasDerivAt x t (q 1) := by simpa [hq] using hx
@@ -33,8 +28,3 @@ theorem solution_main : type_of% @OMA.S_arxiv_2609_28498.main := by
   apply key
   ext i j
   fin_cases i <;> fin_cases j <;> simp [hq]
-
-end OMA.P_arxiv_2609_28498
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_2609_28498.main :=
-  OMA.P_arxiv_2609_28498.solution_main

@@ -1,17 +1,6 @@
 import OMAReductions.R_Erdos101_erdos_101_R3_H2_R1_H2_R3
-import Mathlib
-
-/-!
-# Rainbow Incidence Linear-Part-Size & Cauchy-Schwarz Cherry Energy Bounds
--/
-
--- Credit: @DPS0340
-
-namespace Scratch101RainbowCS
-
 open EuclideanGeometry Finset
 open scoped BigOperators Classical
-
 private lemma card_le_mul_of_rainbow
     {V0 V1 : Finset ℝ²} (hdisj : Disjoint V0 V1)
     {A : Finset (AffineSubspace ℝ ℝ²)}
@@ -49,7 +38,6 @@ private lemma card_le_mul_of_rainbow
   calc
     A.card ≤ (V0 ×ˢ V1).card := Finset.card_le_card_of_injOn f hmaps hinj
     _ = V0.card * V1.card := Finset.card_product V0 V1
-
 private lemma sum_deg_eq_card
     {W : Finset ℝ²} {A : Finset (AffineSubspace ℝ ℝ²)}
     (hone : ∀ L ∈ A, (W.filter (fun p => p ∈ L)).card = 1) :
@@ -62,20 +50,7 @@ private lemma sum_deg_eq_card
     rw [← Finset.card_filter]
     exact hone L hL
   rw [Finset.sum_congr rfl h2, Finset.sum_const, smul_eq_mul, mul_one]
-
-theorem h1_rainbow_cs :
-    ∀ η : ℝ, 0 < η → ∀ V V0 V1 : Finset ℝ²,
-      V0 ⊆ V → V1 ⊆ V → Disjoint V0 V1 →
-      ∀ A : Finset (AffineSubspace ℝ ℝ²),
-        η * (V.card : ℝ) ^ 2 ≤ A.card →
-        (∀ L ∈ A, (V0.filter (fun p => p ∈ L)).card = 1 ∧
-          (V1.filter (fun p => p ∈ L)).card = 1) →
-        (∀ L1 ∈ A, ∀ L2 ∈ A, ∀ p q : ℝ², p ≠ q →
-          p ∈ L1 → q ∈ L1 → p ∈ L2 → q ∈ L2 → L1 = L2) →
-        η * (V.card : ℝ) ≤ V0.card ∧
-        η * (V.card : ℝ) ≤ V1.card ∧
-        η ^ 2 * (V.card : ℝ) ^ 3 ≤
-          ∑ p ∈ V1, ((A.filter (fun L => p ∈ L)).card : ℝ) ^ 2 := by
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H2_R1_H2_R3.H1 := by
   intro η hη V V0 V1 hV0 hV1 hdisj A hA hrainbow huniq
   rcases Nat.eq_zero_or_pos V.card with hVzero | hVpos
   · have hV0z : V0.card = 0 := Nat.eq_zero_of_le_zero ((Finset.card_le_card hV0).trans hVzero.le)
@@ -132,7 +107,3 @@ theorem h1_rainbow_cs :
           mul_le_mul_of_nonneg_right hV1_le (Finset.sum_nonneg fun _ _ => sq_nonneg _)
     exact le_of_mul_le_mul_left hmul hVR_pos
   exact ⟨h0, h1, hcherry⟩
-
-end Scratch101RainbowCS
-
-theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H2_R1_H2_R3.H1 := Scratch101RainbowCS.h1_rainbow_cs

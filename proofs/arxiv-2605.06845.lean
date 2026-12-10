@@ -1,9 +1,5 @@
 import OMAStatements.S_arxiv_2605_06845
-import Mathlib
-
-namespace OMA.P_arxiv_2605_06845
-
-theorem solution_main : type_of% @OMA.S_arxiv_2605_06845.main := by
+theorem OMA.solution : type_of% @OMA.S_arxiv_2605_06845.main := by
   intro x y M hx hy hM hxy hex
   have hlogx : 1 ≤ M * Real.log x := by
     have h1 : 1 / M ≤ Real.log x := by
@@ -34,8 +30,3 @@ theorem solution_main : type_of% @OMA.S_arxiv_2605_06845.main := by
     apply mul_le_mul_of_nonneg_left hlyx
     positivity
   nlinarith
-
-end OMA.P_arxiv_2605_06845
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_2605_06845.main :=
-  OMA.P_arxiv_2605_06845.solution_main

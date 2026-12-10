@@ -1,11 +1,6 @@
 import OMAStatements.S_arxiv_1912_08783
-import Mathlib
-
-namespace OMA.P_arxiv_1912_08783
-
 open Coalgebra HopfAlgebra WithConv
-
-theorem solution_main : type_of% @OMA.S_arxiv_1912_08783.main := by
+theorem OMA.solution : type_of% @OMA.S_arxiv_1912_08783.main := by
   intro k H _ _ _ z
   rw [Semigroup.mem_center_iff]
   constructor
@@ -39,8 +34,3 @@ theorem solution_main : type_of% @OMA.S_arxiv_1912_08783.main := by
       _ = counit (R := k) h • z := by
           rw [← Finset.mul_sum, sum_mul_antipode_eq_algebraMap_counit, Algebra.smul_def,
             Algebra.commutes]
-
-end OMA.P_arxiv_1912_08783
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_1912_08783.main :=
-  OMA.P_arxiv_1912_08783.solution_main
