@@ -41,8 +41,7 @@ theorem g_s (j : ℕ) : ∀ r, g j r = true → P j
     · unfold ok at h
       split at h
       · cases h
-      · simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
-        exact ⟨_, _, Nat.succ_pos _, h.1, h.2⟩
+      · grind
     · exact g_s j r h
 
 theorem all_s : ∀ n, all n = true → ∀ j, 2 ≤ j → j < n → P j
@@ -64,10 +63,7 @@ theorem lo (k m : ℕ) (hk : 0 < k) (h : T 2143 + T k = T m) : 34321 ≤ m := by
   obtain ⟨r, rfl⟩ : ∃ r, m = k + r := ⟨m - k, by have := sm.lt_iff_lt.1 (show T k < T m by omega); omega⟩
   have hr : r * (2 * k + r + 1) = 4594592 := by
     have := tt k; have := tt (k + r); nlinarith
-  have hr1 : r < 2143 := by
-    by_contra hc
-    have := Nat.mul_le_mul (not_lt.1 hc) (le_refl (2 * k + r + 1))
-    omega
+  have hr1 : r < 2143 := by nlinarith
   have d := (by decide +kernel : ∀ r < 2143, 4594592 % r = 0 →
     (4594592 / r + r) % 2 = 1 → 68643 ≤ 4594592 / r + r) r hr1 (Nat.mod_eq_zero_of_dvd ⟨_, hr.symm⟩)
   rw [Nat.div_eq_of_eq_mul_right (by rcases r with _ | r <;> simp_all) hr.symm] at d

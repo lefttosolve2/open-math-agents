@@ -75,13 +75,7 @@ private theorem integral_vector_zero : (∫ i, vector i ∂law) = 0 := by
   rw [law, integral_smul_measure, integral_count, Fin.sum_univ_three,
     vector_zero_sum, smul_zero]
 
-private theorem integrable_vector : Integrable vector law := by
-  refine memLp_one_iff_integrable.1 ?_
-  have hs : AEStronglyMeasurable vector law :=
-    (SimpleFunc.ofFinite vector).stronglyMeasurable.aestronglyMeasurable
-  refine MemLp.of_bound hs (∑ i : Fin 3, ‖vector i‖) ?_
-  exact Filter.Eventually.of_forall fun i =>
-    Finset.single_le_sum (fun j _ => norm_nonneg (vector j)) (Finset.mem_univ i)
+private theorem integrable_vector : Integrable vector law := by simp
 
 private def badDraw : Fin 2 → Fin 3 := ![0, 1]
 
@@ -115,14 +109,7 @@ private theorem badDraw_not_memLp :
     filter_upwards [ae_restrict_mem (measurableSet_Ioo : MeasurableSet T)] with t ht
     exact (badDraw_formula t ht.1).symm
   have hInt := memLp_one_iff_integrable.1 ((hLp.ae_eq heq.symm).mono_exponent (by norm_num))
-  have hinv : IntegrableOn (fun t : ℝ => t⁻¹) T volume := by
-    change Integrable (fun t : ℝ => t⁻¹) (volume.restrict T)
-    have hdiff : ((fun t : ℝ => 1 + t⁻¹) - fun _ => 1) = fun t => t⁻¹ := by
-      funext t
-      change 1 + t⁻¹ - 1 = t⁻¹
-      ring
-    rw [← hdiff]
-    exact hInt.sub (integrable_const 1)
+  have hinv : IntegrableOn (fun t : ℝ => t⁻¹) T volume := by aesop
   have hinterval : IntervalIntegrable (fun t : ℝ => t⁻¹) volume 0 1 :=
     (intervalIntegrable_iff_integrableOn_Ioo_of_le (by norm_num)).2 hinv
   simp at hinterval

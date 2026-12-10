@@ -9,9 +9,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_287826.main := by
     rw [Matrix.mulVec_sub, Matrix.mulVec_smul, dotProduct_sub, dotProduct_smul, smul_eq_mul]
   constructor
   · intro h
-    have hx : C.mulVec x = a - Real.exp (θ ⬝ᵥ x) • b := by
-      have := sub_eq_zero.mp h
-      exact this.symm
+    have hx : C.mulVec x = a - Real.exp (θ ⬝ᵥ x) • b := by grind
     have hx2 : x = C⁻¹.mulVec (a - Real.exp (θ ⬝ᵥ x) • b) := by
       rw [← hx, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul C hC, Matrix.one_mulVec]
     have hs : θ ⬝ᵥ x = θ ⬝ᵥ C⁻¹.mulVec a - Real.exp (θ ⬝ᵥ x) * (θ ⬝ᵥ C⁻¹.mulVec b) := by
@@ -32,6 +30,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_287826.main := by
         div_self (Real.exp_pos w).ne', mul_one]
     have hs : θ ⬝ᵥ x = θ ⬝ᵥ C⁻¹.mulVec a - w := by
       rw [hx, key, hβ]
-    have hCx : C.mulVec x = a - Real.exp (θ ⬝ᵥ C⁻¹.mulVec a - w) • b := by
-      rw [hx, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv C hC, Matrix.one_mulVec]
+    have hCx : C.mulVec x = a - Real.exp (θ ⬝ᵥ C⁻¹.mulVec a - w) • b := by simp_all
     rw [hs, hCx, sub_self]
