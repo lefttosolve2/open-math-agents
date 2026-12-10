@@ -38,9 +38,7 @@ private lemma products {a b c cap : ℕ} (ht : transitions a b c cap)
     · simp
     obtain ⟨v,hv,hd⟩ := block hs
     let m := 2 ^ v.1
-    have hm : 1 < m := by
-      have hb : v = (1,0) ∨ v = (4,1) := by simpa [blocks] using hv
-      rcases hb with rfl | rfl <;> decide
+    have hm : 1 < m := by grind
     obtain ⟨ha,he,hcap,lo⟩ := ht t v hv
     let y := x / m
     have hy : Sparse y := by
@@ -50,14 +48,13 @@ private lemma products {a b c cap : ℕ} (ht : transitions a b c cap)
       omega
     have high := ih y (Nat.div_lt_self hx hm) hy ⟨_, Nat.lt_succ_of_le hcap⟩
     have expand (d s : ℕ) : d*x+s = (d*v.2+s) + m*(d*y) := by
-      have eq : x = v.2 + m*y := by rw [← hd]; exact (Nat.mod_add_div x m).symm
-      calc d*x+s = d*(v.2+m*y)+s := by rw [← eq]
-           _ = _ := by ring
+      have eq : x = v.2 + m*y := by grind
+      grind
     have hmpos : 0 < m := by omega
     suffices X : ((a*x) ^^^ (b*x+t.val)) % m = (c*x+t.val) % m ∧
         ((a*x) ^^^ (b*x+t.val)) / m = (c*x+t.val) / m by
       calc _ = _ := (Nat.mod_add_div _ m).symm
-           _ = _ := by rw [X.1,X.2,Nat.mod_add_div]
+           _ = _ := by grind
     rw [Nat.xor_mod_two_pow, Nat.xor_div_two_pow, ← Nat.add_zero (a*x),
       expand a 0, expand b, expand c]
     dsimp only [m] at hmpos ⊢

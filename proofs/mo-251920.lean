@@ -17,15 +17,9 @@ private lemma sum_idx_E {n k a b : ℕ} (x : R) (ha : 1 ≤ a) (hab : a < b) (hb
   rw [Finset.sum_eq_single r0]
   · simp [wVec, E, r0]
   · intro r _ hne
-    have hpair : ((r.1.1 : ℕ), (r.1.2 : ℕ)) ≠ (a, b) := by
-      intro hp
-      apply hne
-      apply Subtype.ext
-      ext <;> simp [r0]
-      · exact (Prod.ext_iff.mp hp).1
-      · exact (Prod.ext_iff.mp hp).2
+    have hpair : ((r.1.1 : ℕ), (r.1.2 : ℕ)) ≠ (a, b) := by grind
     simp [E, hpair]
-  · intro h; exact absurd (Finset.mem_univ r0) h
+  · simp
 
 private lemma sum_idx_E_add {n k a b c d : ℕ} (x y : R)
     (ha : 1 ≤ a) (hab : a < b) (hb : b ≤ n)
@@ -49,7 +43,7 @@ private lemma vecMul_w_K {n k l : ℕ} (hl1 : 1 ≤ l) (hln : l < n) (hlk : l �
   set j : ℕ := (c.1.2 : ℕ)
   have hi1 : 1 ≤ i := c.2.1
   have hij : i < j := c.2.2
-  have hjn : j ≤ n := by have := c.1.2.isLt; omega
+  have hjn : j ≤ n := by omega
   unfold img
   split_ifs with h1 h2 h3 h4 h5 h6
   · rw [sum_idx_E _ hl1 (by omega) (by omega), wNat_diag_zero hlk, zero_mul]
@@ -58,11 +52,8 @@ private lemma vecMul_w_K {n k l : ℕ} (hl1 : 1 ≤ l) (hln : l < n) (hlk : l �
     rw [h2.1]
     unfold wNat
     by_cases hi : i ≤ k <;> by_cases hkl : k < l
-    · have hkl1 : k < l + 1 := by omega
-      simp only [hi, hkl, hkl1, and_self, ↓reduceIte]
-      ring
-    · have hkl1 : ¬ k < l + 1 := by omega
-      simp [hkl, hkl1]
+    · grind
+    · grind
     · simp [hi]
     · simp [hi]
   · rw [sum_idx_E_add _ _ hi1 (by omega) (by omega) hl1 (by omega) (by omega)]
@@ -79,8 +70,7 @@ private lemma vecMul_w_K {n k l : ℕ} (hl1 : 1 ≤ l) (hln : l < n) (hlk : l �
       have hexp : k - (l + 1) + 1 = k - l := by omega
       rw [← pow_succ, hexp]
     · simp [hkj]
-    · have hl1k : ¬ l + 1 ≤ k := by omega
-      simp [hkl, hl1k]
+    · grind
     · simp [hkj]
   · rw [sum_idx_E_add _ _ hl1 (by omega) (by omega) (by omega) h5.2 (by omega)]
     rw [h5.1]
@@ -93,8 +83,7 @@ private lemma vecMul_w_K {n k l : ℕ} (hl1 : 1 ≤ l) (hln : l < n) (hlk : l �
       rw [hmul]
       ring
     · simp [hkj]
-    · have hlk : ¬ l ≤ k := by omega
-      simp [hl1k, hlk]
+    · grind
     · simp [hkj]
   · rw [sum_idx_E_add _ _ hi1 hij hjn hl1 (by omega) (by omega)]
     rw [wNat_diag_zero hlk, zero_mul, add_zero, mul_one]

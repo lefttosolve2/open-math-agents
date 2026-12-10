@@ -48,9 +48,7 @@ lemma set_step (Q : Measure E) [IsProbabilityMeasure Q] (g : E → ENNReal) {A A
   have ha0 : 0 ≤ Q.real A := measureReal_nonneg
   have haa : Q.real A ≤ Q.real A' := measureReal_mono hAA
   have key := real_step ha0 haa haF hF
-  have hc : 0 ≤ 1 / (1 - F) := by
-    have : 0 < 1 - F := by linarith
-    positivity
+  have hc : 0 ≤ 1 / (1 - F) := by positivity
   rw [hsplit, hconst, hm, ← ENNReal.ofReal_mul hc]
   calc ENNReal.ofReal (-Real.log (1 - Q.real A'))
       ≤ ENNReal.ofReal (-Real.log (1 - Q.real A) + 1 / (1 - F) * (Q.real A' - Q.real A)) :=
@@ -79,9 +77,7 @@ lemma ind (Q : Measure E) [IsProbabilityMeasure Q] (hQ : ∀ K : Set E, IsCompac
     refine set_step Q (dens Q) MeasurableSet.empty (hK.inter measurableSet_closedBall)
       (Set.empty_subset _) (Fb_lt Q hQ 0) (measureReal_mono Set.inter_subset_right) ?_ ?_
     · intro x hx
-      have h0 : ‖x‖ ≤ 0 := by
-        have := hx.1.2
-        simpa [mem_closedBall, dist_zero_right] using this
+      have h0 : ‖x‖ ≤ 0 := by simp_all
       simp only [dens, Nat.ceil_eq_zero.2 h0]
     · simp
   | succ j ih =>
@@ -90,12 +86,8 @@ lemma ind (Q : Measure E) [IsProbabilityMeasure Q] (hQ : ∀ K : Set E, IsCompac
       (Set.inter_subset_inter_right _ (closedBall_subset_closedBall (by push_cast; linarith)))
       (Fb_lt Q hQ (j + 1)) (measureReal_mono Set.inter_subset_right) ?_ ih
     intro x hx
-    have h1 : ‖x‖ ≤ ((j + 1 : ℕ) : ℝ) := by
-      have := hx.1.2
-      simpa [mem_closedBall, dist_zero_right] using this
-    have h2 : ¬ ‖x‖ ≤ (j : ℝ) := by
-      intro h
-      exact hx.2 ⟨hx.1.1, by simpa [mem_closedBall, dist_zero_right] using h⟩
+    have h1 : ‖x‖ ≤ ((j + 1 : ℕ) : ℝ) := by simp_all
+    have h2 : ¬ ‖x‖ ≤ (j : ℝ) := by simp_all
     have hc : ⌈‖x‖⌉₊ = j + 1 := by
       rw [Nat.ceil_eq_iff (Nat.succ_ne_zero j)]
       refine ⟨?_, h1⟩
@@ -118,7 +110,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_335229.main := by
       have hb : ∀ x ∈ closedBall (0 : EuclideanSpace ℝ (Fin d)) (n : ℝ),
           dens Q x ≤ ENNReal.ofReal (1 / (1 - Fb Q n)) := by
         intro x hx
-        have hx' : ‖x‖ ≤ (n : ℝ) := by simpa [mem_closedBall, dist_zero_right] using hx
+        have hx' : ‖x‖ ≤ (n : ℝ) := by simp_all
         have hcn : ⌈‖x‖⌉₊ ≤ n := Nat.ceil_le.2 hx'
         have hF : Fb Q ⌈‖x‖⌉₊ ≤ Fb Q n :=
           measureReal_mono (closedBall_subset_closedBall (by exact_mod_cast hcn))
@@ -139,4 +131,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_335229.main := by
     have := ind Q hQ K hK.isClosed.measurableSet n
     rw [Set.inter_eq_left.2 hKn] at this
     rw [withDensity_apply _ hK.isClosed.measurableSet]
-    simpa [measureReal_def] using this
+    tauto

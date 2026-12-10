@@ -70,10 +70,10 @@ private lemma flat_at_max {v : ℂ → ℝ} {a : ℂ}
   have ha : a ∈ ball a r := mem_ball_self hr
   have hnorm (z : ℂ) (hz : z ∈ ball a r) : ‖Complex.exp (F z)‖ = Real.exp (v z) := by
     rw [Complex.norm_exp]
-    exact congrArg Real.exp (hre hz)
+    grind
   have hmax : IsLocalMax (norm ∘ fun z ↦ Complex.exp (F z)) a := by
     filter_upwards [hm,ball_mem_nhds a hr] with z hzm hz
-    simpa [Function.comp_def,hnorm z hz,hnorm a ha] using Real.exp_le_exp.mpr hzm
+    simp_all
   have hd : ∀ᶠ z in 𝓝 a, DifferentiableAt ℂ (fun w ↦ Complex.exp (F w)) z := by
     filter_upwards [ball_mem_nhds a hr] with z hz using (hF z hz).differentiableAt.cexp
   filter_upwards [Complex.norm_eventually_eq_of_isLocalMax hd hmax,ball_mem_nhds a hr] with z he hz
@@ -136,18 +136,7 @@ private theorem halfdisk_estimate {u : ℂ → ℝ} (q M : ℝ) (hq : 0 < q) (hM
   have hv : ContinuousOn H K := (hc.mono hK).sub (continuousOn_const.mul (by
     unfold barrier
     fun_prop))
-  have hi {z : ℂ} (hz : z ∈ interior K) : 0 < z.im := by
-    have hz0 := (hK (interior_subset hz) : 0 ≤ z.im)
-    by_contra! h
-    obtain ⟨r,hr,hsub⟩ := Metric.mem_nhds_iff.mp (mem_interior_iff_mem_nhds.mp hz)
-    let w := z - (r/2 : ℝ) * I
-    have hdist : w ∈ ball z r := by
-      simp only [w,mem_ball,dist_eq_norm,sub_sub_cancel_left,norm_neg,norm_mul,Complex.norm_real,
-        Real.norm_eq_abs,Complex.norm_I,mul_one,abs_of_pos (half_pos hr)]
-      linarith
-    have hbad := (hK (hsub hdist) : 0 ≤ w.im)
-    simp [w, Complex.mul_im] at hbad
-    linarith
+  have hi {z : ℂ} (hz : z ∈ interior K) : 0 < z.im := by aesop
   have harmonic : HarmonicOnNhd H (interior K) := by
     intro z hz
     exact (hu z (hi hz)).sub ((harmonic_barrier a R z).const_smul (c := m))
@@ -167,7 +156,7 @@ private theorem halfdisk_estimate {u : ℂ → ℝ} (q M : ℝ) (hq : 0 < q) (hM
       have hnon : 0 ≤ barrier a R z := by
         rw [hbform,hz0]
         simpa using div_nonneg (sq_nonneg (z.re-a)) (sq_nonneg R)
-      exact sub_nonpos.mpr (hu0.trans_le (mul_nonneg hm hnon))
+      nlinarith
     · have hzy : 0 < z.im := lt_of_le_of_ne hyz (Ne.symm hz0)
       have hd : dist z (a : ℂ) = R := by
         apply hrad.eq_of_not_lt
@@ -178,17 +167,17 @@ private theorem halfdisk_estimate {u : ℂ → ℝ} (q M : ℝ) (hq : 0 < q) (hM
             ((isOpen_lt continuous_const Complex.continuous_im).mem_nhds hzy))
           (fun w hw ↦ ⟨ball_subset_closedBall hw.1, (show 0 ≤ w.im from (show 0 < w.im from hw.2).le)⟩))
       have hs := hsphere z hd
-      have hle : z.im ≤ R := by nlinarith [sq_nonneg (z.re-a)]
+      have hle : z.im ≤ R := by nlinarith
       have hge : 1 ≤ barrier a R z := by
         rw [hbform]
         field_simp
-        nlinarith [mul_nonneg hyz (sub_nonneg.mpr hle)]
+        nlinarith
       have huM : u z ≤ m := (growth z hyz).trans (mul_le_mul_of_nonneg_left
         (Real.rpow_le_rpow hyz hle hq.le) hM)
-      exact sub_nonpos.mpr (huM.trans (by simpa using mul_le_mul_of_nonneg_left hge hm))
+      nlinarith
   let p : ℂ := (a : ℂ) + y * I
-  have hpr : p.re = a := by simp [p,Complex.mul_re]
-  have hpi : p.im = y := by simp [p,Complex.mul_im]
+  have hpr : p.re = a := by aesop
+  have hpi : p.im = y := by aesop
   have hp : p ∈ K := by
     constructor
     · simpa [p,mem_closedBall,dist_eq_norm,Real.norm_eq_abs,abs_of_nonneg hy] using hyR
@@ -236,7 +225,7 @@ private lemma one_sided_growth {u : ℂ → ℝ} {α C : ℝ}
     refine (continuousOn_const.mul (Real.continuous_rpow_const (by linarith : 0 ≤ 1-α)).continuousOn).sub ?_
     apply hc.comp (by fun_prop)
     intro y hy
-    simpa [Complex.mul_im] using hy
+    simp_all
   have local_deriv (y : ℝ) (hy : 0 < y) : ∃ d : ℝ, HasDerivAt f d y ∧ 0 ≤ d := by
     obtain ⟨d,hdy,hle⟩ := hd z.re y hy
     have hh := ((Real.hasDerivAt_rpow_const (p := 1-α) (Or.inl hy.ne')).const_mul m).sub hdy
@@ -269,7 +258,7 @@ theorem vanishes {u : ℂ → ℝ} {α C : ℝ} (ha : 0 < α) (ha1 : α < 1) (hC
   have hd (a y : ℝ) (hy : 0 < y) :
       ∃ d : ℝ, HasDerivAt (fun t : ℝ ↦ u ((a : ℂ) + t * I)) d y ∧ ‖d‖ ≤ C*y^(-α) := by
     let p : ℂ := (a : ℂ) + y * I
-    have hp : p.im = y := by simp [p,Complex.mul_im]
+    have hp : p.im = y := by aesop
     have hh := (hu p (hp.trans_gt hy)).1.differentiableAt (by norm_num)
     have hline : HasDerivAt (fun t : ℝ ↦ (a : ℂ) + t * I) I y := by
       simpa using ((Complex.ofRealCLM.hasDerivAt (x := y)).mul_const I).const_add (a : ℂ)

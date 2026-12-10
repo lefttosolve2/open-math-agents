@@ -10,15 +10,13 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2011_01626.main := by
   let F := fun d : ℕ => Real.log ((A + 1) / (A - d))
   let D := fun r d : ℕ => (r : ℝ) - 1 + K / F d
   have hK : 0 < K := Real.log_pos ((one_lt_div (Nat.cast_pos.mpr (by omega))).mpr (by linarith))
-  have harg (d : ℕ) (hd : d < a) : 0 < A - d := by
-    have : (d : ℝ) < A := by dsimp [A]; exact_mod_cast hd
-    linarith
+  have harg (d : ℕ) (hd : d < a) : 0 < A - d := by aesop
   have hmono (d e : ℕ) (he : e < a) (hde : d < e) : F d < F e := by
     have hD : 0 < A - d := harg d (by omega)
     have hE := harg e he
     apply Real.log_lt_log (div_pos (by linarith) hD)
     apply div_lt_div_of_pos_left (by linarith) hE
-    linarith [show (d : ℝ) < e by exact_mod_cast hde]
+    simp_all
   have hbase (d : ℕ) (hd : d < a) : K ≤ F d := by
     rcases d.eq_zero_or_pos with rfl | h
     · simp [F, K]
@@ -38,7 +36,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2011_01626.main := by
       (1 - K / (K + ((r : ℝ) - 1) * F d)) ^ 2 / ((r : ℝ) - 1) * K = _
     by_cases h : r = 1
     · subst r
-      simp [D, hK.ne', hF0, div_div_eq_mul_div]
+      grind
     · have hR : ((r : ℝ) - 1) ≠ 0 := by
         have : (1 : ℝ) < r := by exact_mod_cast (by omega : 1 < r)
         linarith
@@ -57,13 +55,11 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2011_01626.main := by
   rw [div_le_div_iff₀ (hD r₁ d₁ hr₁ hd₁) (hD r₂ d₂ hr₂ hd₂),
     mul_le_mul_iff_right₀ hK]
   rcases lt_trichotomy r₂ r₁ with h | rfl | h
-  · simp [h, (horder r₂ r₁ d₂ d₁ h hd₂ hd₁).le]
+  · grind
   · simp only [lt_self_iff_false, true_and, false_or, D, add_le_add_iff_left]
     rw [div_le_div_iff₀ (hF d₂ hd₂) (hF d₁ hd₁), mul_le_mul_iff_right₀ hK]
     constructor
-    · intro h
-      by_contra! hd
-      exact (hmono d₂ d₁ hd₁ hd).not_ge h
+    · grind
     · intro h
       rcases h.eq_or_lt with rfl | h
       · rfl

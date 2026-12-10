@@ -16,7 +16,7 @@ theorem OMA.solution : type_of% @OMA.S_wp_property_b.main := by
     rcases le_total n Y'.card with h | h
     · obtain ⟨A, hA, hc⟩ := exists_subset_card_eq h
       obtain ⟨x, hx, hz⟩ := (hC A (by simp [hc])).2
-      exact Set.disjoint_left.mp hd (by simpa [Y'] using hA hx) hz
+      grind
     · obtain ⟨A, hA, hc⟩ := exists_subset_card_eq (show n ≤ Y'ᶜ.card by rw [card_compl, Fintype.card_fin]; omega)
       obtain ⟨x, hx, hy⟩ := (hC A (by simp [hc])).1
       exact (show x ∉ Y by simpa [Y'] using hA hx) hy

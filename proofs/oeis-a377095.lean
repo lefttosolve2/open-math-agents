@@ -17,11 +17,7 @@ private lemma residue {A H : ℚ⟦X⟧} (hA0 : constantCoeff A = 1) (hHA : H * 
     have h := congrArg (d⁄dX ℚ) hHA
     rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul, derivative_X] at h
     linear_combination h
-  have hHAsq : d⁄dX ℚ H * A ^ 2 = A - X * d⁄dX ℚ A := by
-    calc d⁄dX ℚ H * A ^ 2 = (d⁄dX ℚ H * A) * A := by ring
-      _ = (1 - H * d⁄dX ℚ A) * A := by linear_combination A * hHA'
-      _ = A - (H * A) * d⁄dX ℚ A := by ring
-      _ = A - X * d⁄dX ℚ A := by rw [hHA]
+  have hHAsq : d⁄dX ℚ H * A ^ 2 = A - X * d⁄dX ℚ A := by grind
   let T : ℚ⟦X⟧ := ∑ j ∈ Finset.range m, C (coeff j P) * X ^ j
   have hPT : X ^ m ∣ P - T := by
     rw [X_pow_dvd_iff]
@@ -30,8 +26,7 @@ private lemma residue {A H : ℚ⟦X⟧} (hA0 : constantCoeff A = 1) (hHA : H * 
     · simp [sub_self]
     · intro j _ hji
       simp [hji.symm]
-    · intro hi'
-      exact absurd (Finset.mem_range.mpr hi) hi'
+    · grind
   have hPT_subst : X ^ m ∣ (P - T).subst H := by
     obtain ⟨Q, hQ⟩ := hPT
     have hX_H : X ∣ H := X_dvd_iff.mpr hH0
@@ -72,8 +67,7 @@ private lemma residue {A H : ℚ⟦X⟧} (hA0 : constantCoeff A = 1) (hHA : H * 
             = (H * A) ^ (m - 1) * (d⁄dX ℚ H * A) := by
               conv_lhs => rhs; rw [show m = (m - 1) + 1 by omega, pow_succ A (m - 1)]
               rw [mul_pow]; ring
-          _ = X ^ (m - 1) * (1 - H * d⁄dX ℚ A) := by
-              rw [hHA]; linear_combination X ^ (m - 1) * hHA'
+          _ = X ^ (m - 1) * (1 - H * d⁄dX ℚ A) := by grind
       rw [hHA_m1, coeff_X_pow_mul', if_pos (le_refl _), Nat.sub_self,
         coeff_zero_eq_constantCoeff, map_sub, map_one, map_mul, hH0, zero_mul, sub_zero]
     · let s := m - 1 - j
@@ -124,8 +118,8 @@ private lemma sqrt_exists (A : ℚ⟦X⟧) (hA0 : constantCoeff A = 1) :
   set B0 := (PowerSeries.binomialSeries ℚ (1 / 2 : ℚ)).subst (A - 1)
   have hb : constantCoeff B0 ^ 2 = 1 := by rw [← map_pow, hB0, hA0]
   refine ⟨C (constantCoeff B0) * B0, ?_, ?_⟩
-  · rw [mul_pow, ← map_pow, hb, map_one, one_mul, hB0]
-  · rw [map_mul, constantCoeff_C, ← sq, hb]
+  · aesop
+  · aesop
 
 private lemma coeff_X_deriv (F : ℚ⟦X⟧) (m : ℕ) :
     coeff m (X * d⁄dX ℚ F) = (m : ℚ) * coeff m F := by
@@ -165,15 +159,9 @@ theorem key (A : ℚ⟦X⟧) (hA0 : constantCoeff A = 1) (hA1 : coeff 1 A = 1)
   have hHφ : H * φ = X := by
     rw [hH, mul_assoc, PowerSeries.inv_mul_cancel φ (by rw [hφ0]; exact one_ne_zero), mul_one]
   have hH0 : constantCoeff H = 0 := by simp [hH]
-  have hH1 : coeff 1 H = 1 := by
-    have hφi : constantCoeff φ⁻¹ = 1 := by
-      have := congrArg constantCoeff
-        (PowerSeries.inv_mul_cancel φ (by rw [hφ0]; exact one_ne_zero))
-      rw [map_mul, hφ0, mul_one, map_one] at this
-      exact this
-    rw [hH, coeff_succ_X_mul, coeff_zero_eq_constantCoeff, hφi]
+  have hH1 : coeff 1 H = 1 := by simp_all
   have hHs : HasSubst H := HasSubst.of_constantCoeff_zero' hH0
-  have hunit : IsUnit (coeff 1 H) := by rw [hH1]; exact isUnit_one
+  have hunit : IsUnit (coeff 1 H) := by grind
   set G := H.substInvOfIsUnit hunit with hG
   have hGs : HasSubst G := HasSubst.substInvOfIsUnit H hunit
   have hGH : G.subst H = X := subst_substInvOfIsUnit_left H hH0 hunit
@@ -210,7 +198,7 @@ theorem key (A : ℚ⟦X⟧) (hA0 : constantCoeff A = 1) (hA1 : coeff 1 A = 1)
     push_cast at hq ⊢
     rw [show (3 : ℚ⟦X⟧) * (X * (B ^ (3 * m) * d⁄dX ℚ B)) =
       C (3 : ℚ) * (X * (B ^ (3 * m) * d⁄dX ℚ B)) by rw [map_ofNat], coeff_C_mul]
-    linear_combination (-3 : ℚ) * hq
+    grind
   -- (b)
   have hb : ∀ k : ℕ, (3 * (k : ℚ) + 2) * coeff (k + 1) V = -coeff (k + 1) (B ^ (3 * k + 2)) := by
     intro k
@@ -228,7 +216,7 @@ theorem key (A : ℚ⟦X⟧) (hA0 : constantCoeff A = 1) (hA1 : coeff 1 A = 1)
     rw [show (3 : ℚ⟦X⟧) * (X * (B ^ (3 * k + 1) * d⁄dX ℚ B)) =
       C (3 : ℚ) * (X * (B ^ (3 * k + 1) * d⁄dX ℚ B)) by rw [map_ofNat], coeff_C_mul]
     push_cast at hq ⊢
-    linear_combination (-3 : ℚ) * hq
+    grind
   -- (c)
   set L := X * d⁄dX ℚ U * V with hL
   have hL0 : coeff 0 L = 0 := by
@@ -262,7 +250,7 @@ theorem key (A : ℚ⟦X⟧) (hA0 : constantCoeff A = 1) (hA1 : coeff 1 A = 1)
     rw [hU, hV, ← coe_substAlgHom hGs, ← map_mul, hBBi, map_one]
   have hdU : X * d⁄dX ℚ U = L * U := by
     rw [hL]
-    linear_combination (-(X * d⁄dX ℚ U)) * hUV
+    grind
   have hu0 : coeff 0 U = 1 := by
     have := ha 0
     simp only [Nat.cast_zero, mul_zero, zero_add, one_mul, pow_one] at this
@@ -303,7 +291,7 @@ theorem key (A : ℚ⟦X⟧) (hA0 : constantCoeff A = 1) (hA1 : coeff 1 A = 1)
     · simp [sk]
     · simp [sk]
     · simp only [sk]
-      split_ifs <;> first | (exfalso; omega) | norm_num
+      grind
   have hUm' : X * d⁄dX ℚ Um = Lm * Um := by
     ext n
     rw [coeff_X_deriv, hLm, hUm, ← map_mul, ← hdU, hr, coeff_rescale, coeff_rescale,
@@ -328,7 +316,7 @@ theorem key (A : ℚ⟦X⟧) (hA0 : constantCoeff A = 1) (hA1 : coeff 1 A = 1)
       rw [hP', map_zero] at this
       rw [coeff_one, if_neg (by omega)]
       have hk : ((k + 1 : ℕ) : ℚ) ≠ 0 := by positivity
-      exact (mul_eq_zero.mp this.symm).resolve_left hk
+      grind
   have hVm : V = Um * (1 - X ^ 2) := by
     calc V = V * P := by rw [hP1, mul_one]
       _ = (U * V) * Um * (1 - X ^ 2) := by rw [hP]; ring
