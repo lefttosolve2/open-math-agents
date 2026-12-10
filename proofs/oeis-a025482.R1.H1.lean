@@ -9,3 +9,4 @@ concrete numerals, and `simp` with them evaluates the whole chain. -/
 theorem OMA.solution : OMA.R_oeis_a025482_R1.H1 := by
   unfold OMA.R_oeis_a025482_R1.H1
   simp [OMA.S_oeis_a025482.a]
+-- re-check trigger
