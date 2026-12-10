@@ -24,7 +24,7 @@ lemma natDegree_sq_add_sq (f g : ℤ[X]) (h : (f ^ 2 + g ^ 2).natDegree = 0) :
     coeff_mul_add_eq_of_natDegree_le heq.ge heq.ge] at hc
   have hz : f.leadingCoeff = 0 := by
     change f.coeff f.natDegree = 0
-    nlinarith [sq_nonneg (g.coeff f.natDegree)]
+    nlinarith
   exact hf (by rw [leadingCoeff_eq_zero.mp hz]; simp)
 
 lemma sharp_key (a₁ a₂ a₃ a₄ m n r s : ℤ[X])
@@ -39,8 +39,7 @@ lemma sharp_key (a₁ a₂ a₃ a₄ m n r s : ℤ[X])
   have hid : C (4 : ℤ) * (a₁ ^ 2 + a₂ ^ 2) = C (m0 ^ 2 + s0 ^ 2) * (n ^ 2 + r ^ 2) := by
     have e4 : (C (4 : ℤ) : ℤ[X]) = 4 := by simp
     rw [e4, C_add, C_pow, C_pow]
-    linear_combination (2 * a₁ + C m0 * n + r * C s0) * (h1 + h2)
-      + (2 * a₂ + n * C s0 - C m0 * r) * (h4 - h3)
+    grind
   have hc := congrArg content hid
   rw [content_C_mul, content_C_mul, show normalize (4 : ℤ) = 4 by decide] at hc
   let c := (a₁ ^ 2 + a₂ ^ 2).content
@@ -59,14 +58,11 @@ lemma sharp_key (a₁ a₂ a₃ a₄ m n r s : ℤ[X])
     interval_cases m0 <;> interval_cases s0 <;> first | contradiction | (norm_num; done) | (norm_num at hd; omega)
   have two : (2 : ℤ[X]) ≠ 0 := two_ne_zero
   rcases he with h | h
-  · rw [h] at h1 h3
-    left
-    have hz : (2 : ℤ[X]) * (a₁ - a₄) = 0 := by linear_combination h1 + h2 - h3 - h4
-    exact sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_left two)
+  · grind
   · rw [h, map_neg] at h1 h3
     right
-    have hz : (2 : ℤ[X]) * (a₁ + a₄) = 0 := by linear_combination h1 + h2 + h3 + h4
-    exact eq_neg_of_add_eq_zero_left ((mul_eq_zero.mp hz).resolve_left two)
+    have hz : (2 : ℤ[X]) * (a₁ + a₄) = 0 := by grind
+    grind
 
 end OMA.P187311
 
@@ -83,7 +79,7 @@ theorem OMA.content_at_least_five :
   have hp0 : a₁ ^ 2 + a₂ ^ 2 ≠ 0 := by
     intro h
     rw [h, Polynomial.map_zero] at hirr
-    exact not_irreducible_zero hirr
+    simp_all
   have hprim : (a₁ ^ 2 + a₂ ^ 2).content ∈ Set.Ioo (0 : ℤ) 5 := by
     change 0 < _ ∧ _ < 5
     have hnn : 0 ≤ (a₁ ^ 2 + a₂ ^ 2).content :=
@@ -93,27 +89,19 @@ theorem OMA.content_at_least_five :
   have hxy : (a₁ - a₃) * (a₁ + a₃) = (a₄ - a₂) * (a₄ + a₂) := by linear_combination heq
   obtain ⟨m, n, ⟨r, hr⟩, ⟨s, hs⟩, hx⟩ :=
     exists_dvd_and_dvd_of_dvd_mul (Dvd.intro _ hxy)
-  have hmn : m * n ≠ 0 := by
-    rw [← hx]
-    exact sub_ne_zero.mpr h13
+  have hmn : m * n ≠ 0 := by grind
   have hm : m ≠ 0 := left_ne_zero_of_mul hmn
   have hn : n ≠ 0 := right_ne_zero_of_mul hmn
   have hy : a₁ + a₃ = r * s := by
     apply mul_left_cancel₀ hmn
-    calc m * n * (a₁ + a₃) = (a₁ - a₃) * (a₁ + a₃) := by rw [hx]
-      _ = (a₄ - a₂) * (a₄ + a₂) := hxy
-      _ = m * n * (r * s) := by rw [hr, hs]; ring
-  have hrs : r * s ≠ 0 := by
-    rw [← hy]
-    intro h
-    exact k13 (eq_neg_of_add_eq_zero_left h)
+    grind
+  have hrs : r * s ≠ 0 := by grind
   have hr0 : r ≠ 0 := left_ne_zero_of_mul hrs
   have hs0 : s ≠ 0 := right_ne_zero_of_mul hrs
   have hid : C (4 : ℤ) * (a₁ ^ 2 + a₂ ^ 2) = (m ^ 2 + s ^ 2) * (n ^ 2 + r ^ 2) := by
     have e4 : (C (4 : ℤ) : ℤ[X]) = 4 := by simp
     rw [e4]
-    linear_combination (2 * a₁ + m * n + r * s) * (hx + hy)
-      + (2 * a₂ + n * s - m * r) * (hs - hr)
+    grind
   have hinj : Function.Injective (Int.castRingHom ℚ) := Int.cast_injective
   have hQ := congrArg (Polynomial.map (Int.castRingHom ℚ)) hid
   rw [Polynomial.map_mul, Polynomial.map_mul, map_C] at hQ

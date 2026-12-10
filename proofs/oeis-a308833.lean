@@ -22,32 +22,29 @@ lemma OMA.a308833_comp {N : ℕ} (hodd : Odd N) (h1 : 1 < N) (hnp : ¬ N.Prime) 
   set a := N.minFac with ha
   have hap : a.Prime := Nat.minFac_prime (by omega)
   obtain ⟨b, hb⟩ : a ∣ N := Nat.minFac_dvd N
-  have ha2 : a ≠ 2 := by
-    intro h
-    have : 2 ∣ N := h ▸ Nat.minFac_dvd N
-    exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr this)
+  have ha2 : a ≠ 2 := by grind
   have ha3 : 3 ≤ a := by have := hap.two_le; omega
   have hb2 : 2 ≤ b := by
     rcases Nat.lt_or_ge b 2 with h | h
     · interval_cases b
       · omega
-      · rw [mul_one] at hb; exact absurd (hb ▸ hap) hnp
+      · grind
     · exact h
   have hab : a ≤ b := Nat.minFac_le_of_dvd hb2 (Dvd.intro_left _ hb.symm)
   rcases Nat.lt_or_ge a b with hlt | hge
   · rw [hb]
-    have h3b : 3 * b ≤ N := by rw [hb]; exact Nat.mul_le_mul_right b ha3
+    have h3b : 3 * b ≤ N := by nlinarith
     exact OMA.a308833_pair (by omega) hlt (by omega)
   · have hab' : a = b := le_antisymm hab hge
     rw [← hab'] at hb
-    have h3a : 3 * a ≤ N := by rw [hb]; exact Nat.mul_le_mul_right a ha3
+    have h3a : 3 * a ≤ N := by nlinarith
     have : a * (2 * a) ∣ Nat.factorial (N - 3) :=
       OMA.a308833_pair (by omega) (by omega) (by omega)
     exact (hb ▸ Dvd.intro (2 : ℕ) (by ring) : N ∣ a * (2 * a)).trans this
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a308833.main := by
   intro r hodd hr
-  have hr3 : 3 ≤ r := by obtain ⟨k, rfl⟩ := hodd; omega
+  have hr3 : 3 ≤ r := by grind
   have hT0 := OMA.a308833_T_mul r
   have hT1 := OMA.a308833_T_mul (r + 1)
   by_cases hp : (r + 2).Prime
@@ -74,7 +71,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a308833.main := by
         Nat.mul_dvd_mul_right h 6
       rw [hT1, mul_comm (Nat.factorial (r + 1))] at this
       exact (Dvd.intro ((r + 1) * (r + 3)) (by ring)).trans this
-    exact ⟨iff_of_false nA nB, iff_of_false nB (fun h => h.2 hp)⟩
+    grind
   · -- r + 2 composite: both are terms
     have hN : r + 2 ∣ Nat.factorial (r - 1) := by
       have := OMA.a308833_comp (N := r + 2) (by simpa [Nat.odd_add] using hodd) (by omega) hp
@@ -83,7 +80,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a308833.main := by
     -- r + 2 ≥ 9
     have hr7 : 7 ≤ r := by
       rcases (show r = 3 ∨ r = 5 ∨ 7 ≤ r by omega) with h | h | h
-      · subst h; exact absurd (by norm_num : Nat.Prime 5) hp
+      · simp_all
       · subst h; exact absurd (by norm_num : Nat.Prime 7) hp
       · exact h
     have A : OMA.S_oeis_a308833.IsTerm r := by
@@ -114,4 +111,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a308833.main := by
         exact Nat.mul_dvd_mul_left (r + 1) h23
       rw [← hT1] at this
       exact (Dvd.intro _ rfl).trans this
-    exact ⟨iff_of_true A B, iff_of_true B ⟨by omega, hp⟩⟩
+    grind

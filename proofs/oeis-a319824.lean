@@ -79,7 +79,7 @@ private lemma cast_lift_le (s x : ℕ) :
     (liftRank s x : ℚ) ≤ (x : ℚ) * (1 + 1 / ((s-1 : ℕ) : ℚ)) := by
   by_cases hs : s - 1 = 0
   · simp [liftRank, hs]
-  have hden : (0 : ℚ) < ((s-1 : ℕ) : ℚ) := by exact_mod_cast Nat.pos_of_ne_zero hs
+  have hden : (0 : ℚ) < ((s-1 : ℕ) : ℚ) := by positivity
   have hnat : ((x-1)/(s-1))*(s-1) ≤ x :=
     (Nat.div_mul_le_self _ _).trans (Nat.sub_le _ _)
   have hcast : (((x-1)/(s-1) : ℕ) : ℚ) * ((s-1 : ℕ) : ℚ) ≤ (x : ℚ) := by
@@ -121,7 +121,7 @@ private lemma weight_stage_step (k : ℕ) :
     _ ≤ (k:ℚ) * (1 + 1 / (3*(k:ℚ)+2))^3 := by gcongr
     _ ≤ _ := by
       field_simp
-      nlinarith [sq_nonneg (k:ℚ), Nat.cast_nonneg (α := ℚ) k]
+      nlinarith
 
 private lemma weight_stage_bound (k : ℕ) (hk : 12 ≤ k) :
     8 * (2 * sieveWeight (steps k))^3 ≤ 125 * (k:ℚ) := by
@@ -149,10 +149,10 @@ lemma lucky_upper (n : ℕ) (hn : 13 ≤ n) : 8*(lucky n)^3 ≤ 125*n^4 := by
   have hL : (lucky n : ℚ) ≤ (n:ℚ)*w := rv_le _ _
   have hpow := pow_le_pow_left₀ (Nat.cast_nonneg (α := ℚ) (lucky n)) hL 3
   have hw : 8*w^3 ≤ 125*((n-2:ℕ):ℚ) := weight_stage_bound _ hk
-  have hsub : ((n-2:ℕ):ℚ) ≤ (n:ℚ) := by exact_mod_cast Nat.sub_le n 2
+  have hsub : ((n-2:ℕ):ℚ) ≤ (n:ℚ) := by simp
   have hm := mul_le_mul_of_nonneg_left (hw.trans (mul_le_mul_of_nonneg_left hsub (by norm_num)))
     (show (0:ℚ) ≤ (n:ℚ)^3 by positivity)
-  have hfinal : (8:ℚ)*(lucky n:ℚ)^3 ≤ 125*(n:ℚ)^4 := by nlinarith only [hpow, hm]
+  have hfinal : (8:ℚ)*(lucky n:ℚ)^3 ≤ 125*(n:ℚ)^4 := by grind
   exact_mod_cast hfinal
 
 end A319824Proof
@@ -232,12 +232,8 @@ theorem subsetMask_spec (k x : ℕ) :
     rw [subsetMask, Nat.testBit_or, Nat.testBit_shiftLeft]
     simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, ih, attainable]
     constructor
-    · rintro (h | ⟨hx,h⟩)
-      · exact Or.inl h
-      · exact Or.inr ⟨x-u (k+1),h,by omega⟩
-    · rintro (h | ⟨y,h,rfl⟩)
-      · exact Or.inl h
-      · exact Or.inr ⟨by omega,by simpa using h⟩
+    · grind
+    · grind
 
 private def maskAt (k : ℕ) := subsetMask termAt k
 
@@ -266,8 +262,7 @@ theorem seed_interval : ∀ x, 374 ≤ x → x ≤ 3632 → attainable 20 x := b
   change (((maskAt 20 >>> 374) &&& (2 ^ 3259 - 1)).testBit (x - 374)) =
     (2 ^ 3259 - 1 : ℕ).testBit (x - 374) at h
   have hpos : x - 374 < 3259 := by omega
-  simpa only [Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one,
-    show 374 + (x - 374) = x by omega, decide_eq_true hpos, Bool.and_true] using h
+  simp_all
 
 private def smallMissing : Finset ℕ :=
   (Finset.range 374).filter (fun x => 0 < x ∧ (maskAt 20).testBit x = false)
@@ -276,8 +271,7 @@ theorem seed_exceptions : ∃ e : Finset ℕ, e.card = 98 ∧ IsGreatest (e : Se
     ∀ x ≤ 373, x ∈ e ↔ 0 < x ∧ ¬attainable 20 x := by
   refine ⟨smallMissing, ?_, ⟨?_, ?_⟩, ?_⟩
   · decide +kernel
-  · change 373 ∈ smallMissing
-    decide +kernel
+  · decide
   · intro x hx
     have hx' := (Finset.mem_filter.mp (show x ∈ smallMissing from hx)).1
     have := Finset.mem_range.mp hx'
@@ -286,7 +280,7 @@ theorem seed_exceptions : ∃ e : Finset ℕ, e.card = 98 ∧ IsGreatest (e : Se
     have h := mask_spec 20 (by decide) x
     have hlt : x < 374 := by omega
     simp only [smallMissing, Finset.mem_filter, Finset.mem_range, hlt, true_and]
-    cases hbit : (maskAt 20).testBit x <;> simp_all
+    grind
 
 end A319824Proof
 
@@ -319,10 +313,7 @@ private theorem indexed_upper (n : ℕ) (h : 21 ≤ n) :
       _ ≤ 125 ^ 3 * (125 * n ^ 4) ^ 4 :=
         Nat.mul_le_mul_left _ (Nat.pow_le_pow_left h1 4)
       _ = 5 ^ 21 * n ^ 16 := by ring
-  have h4 : 5 ^ 30 ≤ 2 ^ 21 * 22 ^ 9 * n ^ 2 := by
-    calc
-      5 ^ 30 ≤ 2 ^ 21 * 22 ^ 9 * 21 ^ 2 := by norm_num
-      _ ≤ _ := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left h 2)
+  have h4 : 5 ^ 30 ≤ 2 ^ 21 * 22 ^ 9 * n ^ 2 := by nlinarith
   have h5 : 2 ^ 21 * (5 * u n) ^ 9 ≤ 2 ^ 21 * (22 * n ^ 2) ^ 9 := by
     calc
       2 ^ 21 * (5 * u n) ^ 9 = 5 ^ 9 * (2 ^ 21 * (u n) ^ 9) := by ring
@@ -347,9 +338,7 @@ private theorem tail_overlaps {k : ℕ} (hk : 20 ≤ k) :
     u (k + 1) + 747 ≤ total k := by
   have hL := total_lower hk
   have hU := indexed_upper (k + 1) (by omega)
-  have hs : 44 * (k + 1) ^ 2 + 7470 + 75 * k ≤ 45 * k ^ 2 + 23560 := by
-    zify
-    nlinarith only [sq_nonneg (2 * (k : ℤ) - 163)]
+  have hs : 44 * (k + 1) ^ 2 + 7470 + 75 * k ≤ 45 * k ^ 2 + 23560 := by nlinarith
   nlinarith only [hL, hU, hs]
 
 private theorem covers_interval {k : ℕ} (hk : 20 ≤ k) :
@@ -414,7 +403,7 @@ theorem proof_main : exceptions.Finite ∧ exceptions.ncard = 98 ∧
       have hs : x ≤ 373 := by
         by_contra! hl
         exact hn (attainable_large x (by omega))
-      exact (he x hs).2 ⟨hx, fun ha => hn ⟨20, ha⟩⟩
+      grind
     · intro hx
       have hs : x ≤ 373 := hmax.2 hx
       obtain ⟨hp, ha⟩ := (he x hs).1 hx
@@ -430,4 +419,3 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a319824.main := by
   exact A319824Proof.proof_main
 
 -- Re-run after the statement of oeis-a319824 merged upstream.
-

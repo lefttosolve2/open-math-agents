@@ -131,8 +131,7 @@ theorem incr (n : ℕ) : Dz (n + 1) = Dz n - (2 * (fib n : ℤ) * fib n + (-1) ^
   have hC := cassini n
   unfold Dz
   rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ]
-  linear_combination ((fib (n + 1) : ℤ) ^ 2) * hS0 + ((fib n : ℤ) ^ 2) * hS1 -
-    ((fib n : ℤ) * fib (n + 1)) * hP - (1 - (fib n : ℤ) * fib (n + 1)) * hC
+  grind
 
 theorem P10 (n : ℕ) : ∑ i ∈ Finset.range n, (fib (i + 1) : ℤ) * (fib i : ℤ) =
     ∑ i ∈ Finset.range n, (fib i : ℤ) * (fib (i + 1) : ℤ) := by
@@ -151,15 +150,9 @@ theorem B_closed (k : ℕ) :
   induction k with
   | zero =>
     refine ⟨?_, ?_, ?_⟩
-    · show B 1 = 2 * (fib 0 : ℤ) * fib 0 + (-1) ^ 0
-      rw [show B 1 = 1 from rfl, fib_zero]
-      norm_num
-    · show B 2 = 2 * (fib 1 : ℤ) * fib 1 + (-1) ^ 1
-      rw [show B 2 = 1 from rfl, fib_one]
-      norm_num
-    · show B 3 = 2 * (fib 2 : ℤ) * fib 2 + (-1) ^ 2
-      rw [show B 3 = 3 from rfl, fib_two]
-      norm_num
+    · rfl
+    · rfl
+    · rfl
   | succ k ih =>
     obtain ⟨h1, h2, h3⟩ := ih
     refine ⟨h2, h3, ?_⟩

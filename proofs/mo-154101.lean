@@ -88,7 +88,7 @@ private theorem regions_exact {d m : ℕ} (a : Fin m → Point d) (b : Fin m →
   have hf : Function.Injective f := by
     intro S T h
     have he := (same_signs_iff_component a b (hwReg S) (hwReg T)).mpr (congrArg Subtype.val h)
-    exact Subtype.ext ((hwSigns S).symm.trans (he.trans (hwSigns T)))
+    grind
   have hSur : Function.Surjective f := by
     intro C
     obtain ⟨x, hx, hc⟩ := C.property
@@ -120,12 +120,12 @@ private theorem shattered_card_le {d m : ℕ} (a : Fin m → Point d) (b : Fin m
     calc
       _ ↔ (j : Fin m) ∈ s ∩ signs a b x := by simp [j.property, mem_signs]
       _ ↔ (j : Fin m) ∈ positive := by rw [hPos]
-      _ ↔ _ := by simp [positive, j.property]
+      _ ↔ _ := by grind
   have hyPos (j : s) : 0 < offset a b y j ↔ w j < 0 := by
     calc
       _ ↔ (j : Fin m) ∈ s ∩ signs a b y := by simp [j.property, mem_signs]
       _ ↔ (j : Fin m) ∈ negative := by rw [hNeg]
-      _ ↔ _ := by simp [negative, j.property]
+      _ ↔ _ := by grind
   have hxStrict (j : s) (h : w j ≠ 0) : 0 < w j * offset a b x j := by
     rcases lt_or_gt_of_ne h with h | h
     · have hNot : ¬0 < offset a b x j := fun h' => h.not_gt (hxPos j |>.mp h')
@@ -141,7 +141,7 @@ private theorem shattered_card_le {d m : ℕ} (a : Fin m → Point d) (b : Fin m
     by_cases h : w j < 0
     · exact mul_nonpos_of_nonpos_of_nonneg h.le ((hyPos j).mpr h).le
     · have hoff : offset a b y j ≤ 0 := le_of_not_gt fun h' => h ((hyPos j).mp h')
-      exact mul_nonpos_of_nonneg_of_nonpos (le_of_not_gt h) hoff
+      nlinarith
   have hStable (z : Point d) : (∑ j : s, w j * offset a b z j) = -(∑ j : s, w j * b j) := by
     have hZero : (∑ j : s, w j * ∑ k, a j k * z k) = 0 := by
       simp_rw [Finset.mul_sum]
@@ -167,8 +167,7 @@ private theorem regions_bound {d m : ℕ} (a : Fin m → Point d) (b : Fin m →
   have hsub : (feasibleSigns a b).shatterer ⊆ U := by
     intro s hs
     have h := shattered_card_le a b s (Finset.mem_shatterer.mp hs)
-    exact Finset.mem_biUnion.mpr ⟨s.card, Finset.mem_range.mpr (Nat.lt_succ_of_le h),
-      Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, rfl⟩⟩
+    aesop
   exact (Finset.card_le_card_shatterer _).trans ((Finset.card_le_card hsub).trans (by
     simpa [U, Finset.card_powersetCard] using
       (Finset.card_biUnion_le (s := Finset.range (d + 1))
@@ -202,9 +201,8 @@ private theorem induced_count {d : ℕ} (X : Finset (Point d)) :
     have hCount : T.card = d := hsFin.card_toFinset.trans (hcard.symm.trans hDim)
     have hTX : T ⊆ X := by
       intro x hx
-      exact hYX (hs (show x ∈ s by simpa [← hT] using hx))
-    exact Finset.mem_image.mpr ⟨T, Finset.mem_powersetCard.mpr ⟨hTX, hCount⟩,
-      (congrArg (affineSpan ℝ) hT).trans hSpan⟩
+      aesop
+    grind
   refine ⟨family.finite_toSet.subset hsub, ?_⟩
   calc
     (inducedHyperplanes X).ncard ≤ (family : Set (AffineSubspace ℝ (Point d))).ncard :=

@@ -24,8 +24,7 @@ theorem sum_multiples (f : ℕ → ℤ) (h d : ℕ) (hd : 0 < d) :
     refine ⟨⟨Nat.mul_pos hd (by omega), ?_⟩, dvd_mul_right d j⟩
     calc d * j ≤ d * (h / d) := Nat.mul_le_mul_left d hj.2
       _ ≤ h := Nat.mul_div_le h d
-  · intro j _ j' _ hjj
-    exact Nat.eq_of_mul_eq_mul_left hd hjj
+  · aesop
   · intro k hk
     rw [mem_filter, mem_Icc] at hk
     obtain ⟨⟨hk1, hk2⟩, j, rfl⟩ := hk
@@ -45,18 +44,13 @@ theorem sieve (f : ℕ → ℤ) (h : ℕ) (hh : 0 < h) :
       = ∑ d ∈ h.divisors, if d ∣ k then (moebius d : ℤ) * f k else 0 := by
     intro k hk
     rw [mem_Icc] at hk
-    have hg : Nat.gcd k h ≠ 0 := by
-      intro h0
-      rw [Nat.gcd_eq_zero_iff] at h0
-      omega
+    have hg : Nat.gcd k h ≠ 0 := by grind
     have hdiv : h.divisors.filter (fun d => d ∣ k) = (Nat.gcd k h).divisors := by
       ext d
       simp only [mem_filter, Nat.mem_divisors, Nat.dvd_gcd_iff]
       constructor
-      · rintro ⟨⟨h1, _⟩, h2⟩
-        exact ⟨⟨h2, h1⟩, hg⟩
-      · rintro ⟨⟨h2, h1⟩, _⟩
-        exact ⟨⟨h1, by omega⟩, h2⟩
+      · omega
+      · omega
     rw [← Finset.sum_filter, hdiv, ← Finset.sum_mul, sum_mu _ hg]
     split_ifs <;> simp
   rw [Finset.sum_filter, Finset.sum_congr rfl e1, Finset.sum_comm]
@@ -211,22 +205,18 @@ theorem odd_of_mem (v : ℕ) (hv : v ∈ V) : Odd v := by
     rw [hprod, hphi] at f2
     rw [hphi] at f1
     push_cast at f1 f2
-    have hh0 : (h : ℤ) ≠ 0 := by exact_mod_cast (by omega : h ≠ 0)
-    have hQ0 : (Q : ℤ) ≠ 0 := by exact_mod_cast hQpos.ne'
+    have hh0 : (h : ℤ) ≠ 0 := by omega
+    have hQ0 : (Q : ℤ) ≠ 0 := by omega
     have key : (m : ℤ) * (3 * v - 2 * h) = (-1) ^ h.primeFactors.card := by
       apply mul_left_cancel₀ hQ0
       apply mul_left_cancel₀ hh0
-      linear_combination -(3 * (v : ℤ)) * f1 + f2 + 6 * hvz
+      grind
     by_contra hodd
     rw [Nat.not_odd_iff_even] at hodd
-    have hev : Even ((m : ℤ) * (3 * v - 2 * h)) := by
-      apply Even.mul_left
-      apply Even.sub
-      · exact Even.mul_left (by exact_mod_cast hodd) _
-      · exact even_two_mul _
+    have hev : Even ((m : ℤ) * (3 * v - 2 * h)) := by grind
     rw [key] at hev
     have : Odd ((-1 : ℤ) ^ h.primeFactors.card) := Odd.pow (by decide)
-    exact (Int.not_even_iff_odd.2 this) hev
+    grind
 
 theorem V_infinite : V.Infinite := by
   apply Set.infinite_of_forall_exists_gt
@@ -235,18 +225,14 @@ theorem V_infinite : V.Infinite := by
     (by norm_num) (by norm_num)
   have hp3 : p % 3 = 2 := hmod
   refine ⟨(2 * p - 1) / 3, ⟨p, hp.one_le, ?_⟩, by omega⟩
-  have hv3 : 3 * (((2 * p - 1) / 3 : ℕ) : ℤ) = 2 * p - 1 := by
-    have : 3 * ((2 * p - 1) / 3) + 1 = 2 * p := by omega
-    have : (3 : ℤ) * ((2 * p - 1) / 3 : ℕ) + 1 = 2 * p := by exact_mod_cast this
-    linarith
+  have hv3 : 3 * (((2 * p - 1) / 3 : ℕ) : ℤ) = 2 * p - 1 := by omega
   generalize (2 * p - 1) / 3 = v at hv3
   have f1 := S1_formula p hp.two_le
   have f2 := S2_formula p hp.two_le
   rw [P_eq p hp.pos, hp.primeFactors, Finset.prod_singleton] at f2
   rw [Nat.totient_prime hp, Nat.cast_sub hp.one_le] at f1 f2
   push_cast at f1 f2
-  have : (6 : ℤ) * ((v : ℤ) * (S1 p : ℤ)) = 6 * (S2 p : ℤ) := by
-    linear_combination (3 * (v : ℤ)) * f1 - f2 + (p : ℤ) * ((p : ℤ) - 1) * hv3
+  have : (6 : ℤ) * ((v : ℤ) * (S1 p : ℤ)) = 6 * (S2 p : ℤ) := by grind
   have : (v : ℤ) * (S1 p : ℤ) = (S2 p : ℤ) := by linarith
   exact_mod_cast this
 

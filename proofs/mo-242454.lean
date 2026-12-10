@@ -95,27 +95,13 @@ private theorem sum_cases {m : ℕ} (k : ℕ) (A B : Finset (Fin m)) (hBA : B �
     intro d hd
     have hk := (mem_powersetCard.mp hd).2
     by_cases hB : d ⊆ B
-    · have hA := hB.trans hBA
-      simp [SA, SB, mem_powersetCard, hk, hB, hA]
-    · by_cases hA : d ⊆ A <;>
-        simp [SA, SB, mem_powersetCard, hk, hB, hA, hd]
+    · grind
+    · grind
   rw [show (draws m k) = U by rfl, sum_congr rfl heq, sum_add_distrib, sum_add_distrib]
   rw [← sum_filter, ← sum_filter, ← sum_filter]
-  have e₁ : U.filter (· ∈ SB) = SB := by
-    ext d
-    constructor
-    · exact fun h => (mem_filter.mp h).2
-    · exact fun h => mem_filter.mpr ⟨hAU (hBU h), h⟩
-  have e₂ : U.filter (· ∈ U \ SA) = U \ SA := by
-    ext d
-    constructor
-    · exact fun h => (mem_filter.mp h).2
-    · exact fun h => mem_filter.mpr ⟨(mem_sdiff.mp h).1, h⟩
-  have e₃ : U.filter (· ∈ SA \ SB) = SA \ SB := by
-    ext d
-    constructor
-    · exact fun h => (mem_filter.mp h).2
-    · exact fun h => mem_filter.mpr ⟨hAU (mem_sdiff.mp h).1, h⟩
+  have e₁ : U.filter (· ∈ SB) = SB := by grind
+  have e₂ : U.filter (· ∈ U \ SA) = U \ SA := by grind
+  have e₃ : U.filter (· ∈ SA \ SB) = SA \ SB := by grind
   rw [e₁, e₂, e₃]
   simp only [sum_const, nsmul_eq_mul, card_sdiff_of_subset hAU, card_sdiff_of_subset hBU]
   simp [U, draws, SA, SB, card_powersetCard]
@@ -183,8 +169,7 @@ private theorem recurrence_bound (m k : ℕ) {g : ℕ} (cs : List (Fin g))
       ih used (t+1) count hm (ht.trans (Nat.le_succ _))
     have hF : (A-B) * (D * recurrence m k (used+1) fresh cs) ≤ (A-B) * (D^cs.length * H) := by
       by_cases he : used = m
-      · have hz : A = B := by simp [A, B, he]
-        simp [hz]
+      · grind
       · exact Nat.mul_le_mul_left _ (ih _ _ _ (by omega) (by omega))
     have hW : D-A + (A-B) ≤ D := by omega
     have hH : (t + (c :: cs).length).choose (k+1) - t.choose (k+1) = t.choose k + H := by

@@ -107,7 +107,7 @@ theorem right (F : A ⥤ B) (T : Monad B) (a : Action T F)
         ext Y
         change (S.η.app (F.obj Y) ≫ θ.app (F.obj Y)) ≫ a.α.app Y = T.η.app (F.obj Y) ≫ a.α.app Y
         rw [Category.assoc, hf, b.unit, a.unit]
-      exact NatTrans.congr_app e X
+      grind
     have hm X : S.μ.app X ≫ θ.app X = S.map (θ.app X) ≫ θ.app (T.obj X) ≫ T.μ.app X := by
       have e : S.μ ≫ θ = whiskerRight θ S.toFunctor ≫ whiskerLeft T.toFunctor θ ≫ T.μ := by
         apply T.toFunctor.hom_ext_of_isRightKanExtension a.α
@@ -115,7 +115,7 @@ theorem right (F : A ⥤ B) (T : Monad B) (a : Action T F)
         change (S.μ.app (F.obj Y) ≫ θ.app (F.obj Y)) ≫ a.α.app Y =
           (S.map (θ.app (F.obj Y)) ≫ θ.app (T.obj (F.obj Y)) ≫ T.μ.app (F.obj Y)) ≫ a.α.app Y
         simp only [Category.assoc, hf, b.mult, a.mult, ← θ.naturality_assoc (a.α.app Y), ← Functor.map_comp_assoc]
-        erw [← θ.naturality_assoc (a.α.app Y), ← Functor.map_comp_assoc, hf]
+        grind
       exact NatTrans.congr_app e X
     let c : Action S T.forget := {
       α := {
@@ -180,7 +180,7 @@ theorem left (F : A ⥤ B) (T : Comonad B) (a : Coaction T F)
         ext Y
         change a.α.app Y ≫ θ.app (F.obj Y) ≫ S.ε.app (F.obj Y) = a.α.app Y ≫ T.ε.app (F.obj Y)
         rw [← Category.assoc, hf, b.counit, a.counit]
-      exact NatTrans.congr_app e X
+      grind
     have hm X : θ.app X ≫ S.δ.app X = T.δ.app X ≫ θ.app (T.obj X) ≫ S.map (θ.app X) := by
       have e : θ ≫ S.δ = T.δ ≫ whiskerLeft T.toFunctor θ ≫ whiskerRight θ S.toFunctor := by
         apply T.toFunctor.hom_ext_of_isLeftKanExtension a.α
@@ -189,14 +189,7 @@ theorem left (F : A ⥤ B) (T : Comonad B) (a : Coaction T F)
           a.α.app Y ≫ T.δ.app (F.obj Y) ≫ θ.app (T.obj (F.obj Y)) ≫ S.map (θ.app (F.obj Y))
         rw [← Category.assoc, hf, b.comult, ← Category.assoc, ← Category.assoc, a.comult]
         symm
-        calc
-          ((a.α.app Y ≫ T.map (a.α.app Y)) ≫ θ.app (T.obj (F.obj Y))) ≫ S.map (θ.app (F.obj Y)) =
-              a.α.app Y ≫ T.map (a.α.app Y) ≫ θ.app (T.obj (F.obj Y)) ≫ S.map (θ.app (F.obj Y)) :=
-            (Category.assoc _ _ _).trans (Category.assoc _ _ _)
-          _ = a.α.app Y ≫ θ.app (F.obj Y) ≫ S.map (a.α.app Y) ≫ S.map (θ.app (F.obj Y)) := by
-            erw [θ.naturality_assoc (a.α.app Y)]
-          _ = b.α.app Y ≫ S.map (b.α.app Y) := by
-            erw [← Functor.map_comp, hf, ← Category.assoc, hf]
+        grind
       exact NatTrans.congr_app e X
     let c : Coaction S T.forget := {
       α := {

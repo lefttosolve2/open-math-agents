@@ -18,12 +18,7 @@ private theorem dom {n : ℕ} (event : ℕ → Event n) (initial : ℕ) (j : Fin
     rcases event k with _ | i
     · simp only
       omega
-    · simp only
-      by_cases h : j = i
-      · subst h; simp; omega
-      · have : (some j = some i) = False := by simp [h]
-        simp [h]
-        omega
+    · grind
 
 theorem OMA.solution : type_of% @OMA.S_arxiv_2510_11015.main := by
   intro n event time _ _ hTime initial j t

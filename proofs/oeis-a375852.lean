@@ -48,7 +48,7 @@ theorem not_pure_13 (q : ℕ) : ¬ isPure (18 * q + 13) := by
 
 theorem pure_zero (n : ℕ) (h : n = 0) : isPure n := by
   subst h
-  exact fun N hN => absurd hN (Nat.not_lt_zero N)
+  tauto
 
 theorem pure_mem (n : ℕ) (h : isPure n) : n % 18 ∈ S := by
   obtain ⟨q, r, hr, rfl⟩ : ∃ q r, r < 18 ∧ n = 18 * q + r :=
@@ -91,10 +91,7 @@ theorem core (n : ℕ) (hn : 1 ≤ n) :
     isPure n ↔ ¬ ∃ i < n, (1 ≤ i ∧ isPure i) ∧
       ∃ j, 1 ≤ j ∧ T^[j] i = n ∧ ∀ l, 1 ≤ l → l ≤ j → i < T^[l] i := by
   constructor
-  · intro hp hex
-    unfold isPure at hp
-    obtain ⟨i, hi, -, j, -, hj, -⟩ := hex
-    exact hp i hi j hj
+  · tauto
   · intro h
     unfold isPure
     intro N hN k hk
@@ -117,8 +114,7 @@ theorem core (n : ℕ) (hn : 1 ≤ n) :
     have hK : T^[K] N0 = n := hPK
     have hK1 : 1 ≤ K := by
       rcases Nat.eq_zero_or_pos K with h0 | h0
-      · rw [h0, Function.iterate_zero_apply] at hK
-        omega
+      · simp_all
       · omega
     have hstay : ∀ l, 1 ≤ l → l ≤ K → N0 < T^[l] N0 := by
       intro l hl1 hlK
@@ -131,14 +127,9 @@ theorem core (n : ℕ) (hn : 1 ≤ n) :
         rcases Nat.lt_or_ge (T^[l] N0) N0 with h2 | h2
         · have h3 := hmin (T^[l] N0) ⟨K - l, hsplit⟩
           omega
-        · have heq : T^[l] N0 = N0 := le_antisymm hle' h2
-          rw [heq] at hsplit
-          have h3 := hKmin (K - l) hsplit
-          omega
-      · have hlK' : l = K := le_antisymm hlK hge
-        rw [hlK', hK] at hle'
-        omega
-    exact h ⟨N0, hN0n, ⟨hN01, hpure0⟩, K, hK1, hK, hstay⟩
+        · grind
+      · grind
+    grind
 
 theorem col_iff (blue : ℕ → Prop) (hb : IsColoring blue) (n : ℕ) :
     blue n ↔ (1 ≤ n ∧ isPure n) := by
@@ -150,11 +141,8 @@ theorem col_iff (blue : ℕ → Prop) (hb : IsColoring blue) (n : ℕ) :
     · rintro ⟨h1, h2⟩
       refine ⟨h1, (core n h1).2 ?_⟩
       rintro ⟨i, hi, ⟨hi1, hip⟩, hR⟩
-      exact h2 ⟨i, hi, (ih i hi).2 ⟨hi1, hip⟩, hR⟩
-    · rintro ⟨h1, hp⟩
-      refine ⟨h1, ?_⟩
-      rintro ⟨i, hi, hbi, hR⟩
-      exact (core n h1).1 hp ⟨i, hi, (ih i hi).1 hbi, hR⟩
+      grind
+    · tauto
 
 end H15A375852
 
@@ -164,8 +152,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a375852.main := by
   · unfold IsColoring
     intro n
     constructor
-    · rintro ⟨h1, hp⟩
-      exact ⟨h1, (core n h1).1 hp⟩
+    · tauto
     · rintro ⟨h1, hn⟩
       exact ⟨h1, (core n h1).2 hn⟩
   · intro blue hb
@@ -184,8 +171,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a375852.main := by
           rcases Nat.eq_zero_or_pos n with h | h
           · exact absurd (pure_zero n h) hp
           · omega
-        exact ⟨h1, Or.inl ⟨hS, fun h' => hp h'.2⟩⟩
-    · rintro (hp | ⟨_, ⟨hS, _⟩ | ⟨hS, _, hp⟩⟩)
-      · exact hmem hp
-      · exact hS
-      · exact absurd (hmem hp) hS
+        grind
+    · grind

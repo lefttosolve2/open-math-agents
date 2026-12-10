@@ -1,5 +1,5 @@
--- Credit: @zhibuzhibu
 import OMAStatements.S_mo_447180
+-- Credit: @zhibuzhibu
 
 namespace OMA.Work
 
@@ -9,12 +9,9 @@ theorem det_involution {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
   let W := (Module.End.eigenspace f 1)
   have hw : W ≤ W.comap f := by
     intro v hv
-    have hv' : f v = v := by
-      simpa using (Module.End.mem_eigenspace_iff.mp hv)
-    simpa [Submodule.mem_comap, hv'] using hv
-  have hr : f.restrict hw = (LinearMap.id : W →ₗ[K] W) := by
-    ext v
-    simpa using (Module.End.mem_eigenspace_iff.mp v.property)
+    have hv' : f v = v := by aesop
+    simp_all
+  have hr : f.restrict hw = (LinearMap.id : W →ₗ[K] W) := by aesop
   have hq : W.mapQ W f hw = (-1 : K) • (LinearMap.id : (V ⧸ W) →ₗ[K] (V ⧸ W)) := by
     apply LinearMap.ext
     intro x
@@ -86,9 +83,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_447180.main := by
   constructor
   · intro K V _ _ _ _ _ f r hf hd hp
     have hdet := OMA.Work.det_with_dimensions f r hf hd hp
-    exact ⟨hdet, fun he => hdet.trans he.neg_one_pow⟩
+    simp_all
   · refine ⟨?_, ?_, OMA.Work.transpose_det⟩
-    · intro X
-      exact Matrix.transpose_transpose X
-    · intro X Y
-      exact Matrix.transpose_mul X Y
+    · tauto
+    · simp
