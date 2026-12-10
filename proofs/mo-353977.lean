@@ -1,43 +1,61 @@
 import OMAStatements.S_mo_353977
-import Mathlib
 
-open Matrix Polynomial
+open Polynomial
 
 theorem OMA.solution : type_of% @OMA.S_mo_353977.main := by
   intro lower upper
-  let p : Polynomial ℂ := (X - C Complex.I) ^ 2
-  let t : ℝ := |lower 2 p| + |upper 2 p| + 2
+  let p0 : Polynomial ℂ := (X - C Complex.I) ^ 2
+  let L : ℝ := lower 2 p0
+  let U : ℝ := upper 2 p0
+  let t : ℝ := max (1 - L) (U - 1) + 1
   let A : Matrix (Fin 2) (Fin 2) ℝ := !![0, t; t, 0]
-  let B : Matrix (Fin 2) (Fin 2) ℝ := diagonal ![1 - t, 1 + t]
-  let M := A.map Complex.ofReal + Complex.I • B.map Complex.ofReal
-  have htrace : M.trace = 2 * Complex.I := by
-    simp [M, A, B, trace, Fin.sum_univ_two]
+  let B : Matrix (Fin 2) (Fin 2) ℝ := !![1 + t, 0; 0, 1 - t]
+  have hp : (A.map Complex.ofReal + Complex.I • B.map Complex.ofReal).charpoly = p0 := by
+    rw [Matrix.charpoly, Matrix.det_fin_two]
+    simp only [Matrix.charmatrix_apply, Matrix.diagonal_apply_eq,
+      Matrix.diagonal_apply_ne _ (by decide : (0 : Fin 2) ≠ 1),
+      Matrix.diagonal_apply_ne _ (by decide : (1 : Fin 2) ≠ 0),
+      zero_sub]
+    simp only [Matrix.add_apply, Matrix.map_apply, Matrix.smul_apply, smul_eq_mul,
+      A, B, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Complex.ofReal_zero, Complex.ofReal_add, Complex.ofReal_sub, Complex.ofReal_one,
+      zero_add, mul_zero, add_zero]
+    simp only [p0, map_mul, map_add, map_sub, map_one]
+    ring_nf
+    simp only [← map_pow, Complex.I_sq, map_neg, map_one]
     ring
-  have hdet : M.det = -1 := by
-    simp [M, A, B, det_fin_two]
-    linear_combination (1 - (t : ℂ) ^ 2) * Complex.I_mul_I
-  have hp : M.charpoly = p := by
-    rw [charpoly_fin_two, htrace, hdet]
-    dsimp only [p]
-    rw [map_mul, map_ofNat, map_neg, map_one]
-    have hI : C Complex.I * C Complex.I = (-1 : Polynomial ℂ) := by
-      rw [← map_mul, Complex.I_mul_I, map_neg, map_one]
-    linear_combination -hI
-  have hB : B.charpoly = (X - C (1 - t)) * (X - C (1 + t)) := by
-    simp [B, charpoly_diagonal, Fin.prod_univ_two]
-  refine ⟨2, A, B, ?_, isSymm_diagonal _, ?_⟩
-  · apply IsSymm.ext
-    intro i j
+  have hB : B.charpoly = (X - C (1 + t)) * (X - C (1 - t)) := by
+    rw [Matrix.charpoly, Matrix.det_fin_two]
+    simp only [Matrix.charmatrix_apply, Matrix.diagonal_apply_eq,
+      Matrix.diagonal_apply_ne _ (by decide : (0 : Fin 2) ≠ 1),
+      Matrix.diagonal_apply_ne _ (by decide : (1 : Fin 2) ≠ 0),
+      zero_sub]
+    simp [B]
+  refine ⟨2, A, B, ?_, ?_, ?_, ?_, ?_⟩
+  · ext i j
     fin_cases i <;> fin_cases j <;> rfl
-  change (∀ z : ℂ, M.charpoly.IsRoot z → 0 < z.im) ∧
-    (∃ x : ℝ, B.charpoly.IsRoot x ∧ x < lower 2 M.charpoly) ∧
-    (∃ y : ℝ, B.charpoly.IsRoot y ∧ upper 2 M.charpoly < y)
-  rw [hp, hB]
-  refine ⟨?_, ⟨1 - t, by simp [IsRoot], ?_⟩, ⟨1 + t, by simp [IsRoot], ?_⟩⟩
+  · ext i j
+    fin_cases i <;> fin_cases j <;> rfl
   · intro z hz
-    have h : z = Complex.I := sub_eq_zero.mp <| sq_eq_zero_iff.mp (by simpa [p, IsRoot] using hz)
-    simp [h]
-  · dsimp [t]
-    linarith [neg_abs_le (lower 2 p), abs_nonneg (upper 2 p)]
-  · dsimp [t]
-    linarith [le_abs_self (upper 2 p), abs_nonneg (lower 2 p)]
+    rw [hp] at hz
+    simp only [p0, Polynomial.IsRoot, Polynomial.eval_pow, Polynomial.eval_sub,
+      Polynomial.eval_X, Polynomial.eval_C] at hz
+    have hzi : z = Complex.I := sub_eq_zero.mp (sq_eq_zero_iff.mp hz)
+    rw [hzi]
+    norm_num
+  · refine ⟨1 - t, ?_, ?_⟩
+    · rw [hB]
+      simp [Polynomial.IsRoot]
+    · rw [hp]
+      have ht : 1 - L < t := by
+        have := le_max_left (1 - L) (U - 1)
+        linarith
+      linarith
+  · refine ⟨1 + t, ?_, ?_⟩
+    · rw [hB]
+      simp [Polynomial.IsRoot]
+    · rw [hp]
+      have ht : U - 1 < t := by
+        have := le_max_right (1 - L) (U - 1)
+        linarith
+      linarith
