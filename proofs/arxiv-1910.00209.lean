@@ -36,7 +36,6 @@ mutual
    cases h3
    cases h4
    rfl
- theorem k0:True:=True.intro
 end
 def extraMul (a b : Extra) : Extra :=
   ⟨a.x0+b.x0, a.x1+b.x1, a.y0+b.y0, a.y1+b.y1,
@@ -63,7 +62,6 @@ set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
  theorem extra_card : Fintype.card Extra = 32 := by decide +kernel
- theorem k1:True:=True.intro
 end
 def aS (h : Extra) : ZMod 105 :=
   (if h.x0 = 0 then 1 else 34) *
@@ -72,23 +70,20 @@ def aS (h : Extra) : ZMod 105 :=
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem actionScalar_one : aS 1 = 1 := by decide +kernel
- theorem k2:True:=True.intro
+ theorem zzaN : aS 1 = 1 := by decide +kernel
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem actionScalar_square : ∀ h : Extra, aS h * aS h = 1 := by
+ theorem zzai : ∀ h : Extra, aS h * aS h = 1 := by
    decide +kernel
- theorem k3:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem actionScalar_mul : ∀ h k : Extra,
+ theorem zzcd : ∀ h k : Extra,
      aS (h*k) = aS h * aS k := by
    decide +kernel
- theorem k4:True:=True.intro
 end
 abbrev Normal := Multiplicative (ZMod 105)
 def scalarAut (h : Extra) : MulAut Normal where
@@ -96,11 +91,11 @@ def scalarAut (h : Extra) : MulAut Normal where
   invFun a := Multiplicative.ofAdd (aS h * a.toAdd)
   left_inv a := by
     change Multiplicative.ofAdd (aS h * (aS h * a.toAdd)) = a
-    rw [← mul_assoc, actionScalar_square, one_mul]
+    rw [← mul_assoc, zzai, one_mul]
     rfl
   right_inv a := by
     change Multiplicative.ofAdd (aS h * (aS h * a.toAdd)) = a
-    rw [← mul_assoc, actionScalar_square, one_mul]
+    rw [← mul_assoc, zzai, one_mul]
     rfl
   map_mul' a b := by
     change Multiplicative.ofAdd (aS h * (a.toAdd+b.toAdd)) =
@@ -111,27 +106,26 @@ def action : Extra →* MulAut Normal where
   map_one' := by
     ext a
     change Multiplicative.ofAdd (aS 1*a.toAdd) = a
-    rw [actionScalar_one, one_mul]
+    rw [zzaN, one_mul]
     rfl
   map_mul' h k := by
     ext a
     change Multiplicative.ofAdd (aS (h*k)*a.toAdd) =
       Multiplicative.ofAdd (aS h*(aS k*a.toAdd))
-    rw [actionScalar_mul, mul_assoc]
+    rw [zzcd, mul_assoc]
 abbrev WG := Normal ⋊[action] Extra
 instance : Fintype WG :=
   Fintype.ofEquiv (Normal × Extra) SemidirectProduct.equivProd.symm
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem witnessGroup_card : Fintype.card WG = 3360 := by
+ theorem zu : Fintype.card WG = 3360 := by
    rw [Fintype.card_congr SemidirectProduct.equivProd]
    simp [Fintype.card_prod, extra_card, ZMod.card]
- theorem k5:True:=True.intro
 end
 instance : Nontrivial WG := by
   apply Fintype.one_lt_card_iff_nontrivial.mp
-  rw [witnessGroup_card]
+  rw [zu]
   decide
 end D5Character
 open scoped BigOperators
@@ -150,7 +144,7 @@ def evaluation {ι : Type} (representatives : ι → G) :
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem evaluation_injective {ι : Type} (representatives : ι → G)
+ theorem zzbn {ι : Type} (representatives : ι → G)
      (cover : ∀ g : G, ∃ i h, g = h * representatives i * h⁻¹) :
      Function.Injective (evaluation k G representatives) := by
    intro f q heq
@@ -161,17 +155,15 @@ mutual
      f.val (h * representatives i * h⁻¹) = f.val (representatives i) := f.property _ _
      _ = q.val (representatives i) := congrFun heq i
      _ = q.val (h * representatives i * h⁻¹) := (q.property _ _).symm
- theorem k6:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem finrank_classFunctions_le {ι : Type} [Fintype ι] (representatives : ι → G)
+ theorem zzar {ι : Type} [Fintype ι] (representatives : ι → G)
      (cover : ∀ g : G, ∃ i h, g = h * representatives i * h⁻¹) :
      Module.finrank k (classFunctions k G)   ≤   Fintype.card ι := by
    simpa using (evaluation k G representatives).finrank_le_finrank_of_injective
-     (evaluation_injective k G representatives cover)
- theorem k7:True:=True.intro
+     (zzbn k G representatives cover)
 end
 variable {k G}
 variable {V : Type} [AddCommGroup V] [Module k V] [FiniteDimensional k V]
@@ -192,14 +184,13 @@ def coefficient (ρ : Representation k G V) : classFunctions k G →ₗ[k] k whe
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem coefficient_character [Invertible (Nat.card G : k)]
+ theorem zza6 [Invertible (Nat.card G : k)]
      {W : Type} [AddCommGroup W] [Module k W] [FiniteDimensional k W]
      (ρ : Representation k G V) (σ : Representation k G W) :
      coefficient ρ (asClass σ) =
        (Module.finrank k (Representation.IntertwiningMap ρ σ) : k) := by
    simpa only [coefficient, asClass, LinearMap.coe_mk, AddHom.coe_mk] using
      Representation.card_inv_mul_sum_char_mul_char_eq_finrank ρ σ
- theorem k8:True:=True.intro
 end
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
 variable (spaces : ι → Type) [∀ i, AddCommGroup (spaces i)] [∀ i, Module k (spaces i)]
@@ -208,7 +199,7 @@ variable (ρ : ∀ i, Representation k G (spaces i))
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem complete_character_mem_subring [Invertible (Nat.card G : k)]
+ theorem zN [Invertible (Nat.card G : k)]
      (representatives : ι → G)
      (cover : ∀ g : G, ∃ i h, g = h * representatives i * h⁻¹)
      (orthogonal : ∀ i j, coefficient (ρ i) (asClass (ρ j)) = if j = i then 1 else 0)
@@ -222,7 +213,7 @@ mutual
      intro s weights hsum i hi
      have h := congrArg (coefficient (ρ i)) hsum
      simpa [family, map_sum, map_smul, orthogonal, hi] using h
-   have hdim := finrank_classFunctions_le k G representatives cover
+   have hdim := zzar k G representatives cover
    have hcard := independent.fintype_card_le_finrank
    have hspan : Submodule.span k (Set.range family) = ⊤ :=
      independent.span_eq_top_of_card_eq_finrank' (Nat.le_antisymm hcard hdim)
@@ -234,7 +225,7 @@ mutual
      simpa [B_apply, family, map_sum, map_smul, orthogonal] using h
    have coordinate_sigma (i : ι) : B.repr (asClass σ) i =
        (Module.finrank k (Representation.IntertwiningMap (ρ i) σ) : k) :=
-     (coordinate (asClass σ) i).trans (coefficient_character (ρ i) σ)
+     (coordinate (asClass σ) i).trans (zza6 (ρ i) σ)
    have expansion := congrArg (fun f : classFunctions k G => f.val g) (B.sum_repr (asClass σ))
    have expansion_value : σ.character g =
        ∑ i : ι, (B.repr (asClass σ) i) * (ρ i).character g := by
@@ -247,7 +238,6 @@ mutual
    apply S.sum_mem
    intro i _
    exact S.mul_mem (natCast_mem S _) (inS i g)
- theorem k9:True:=True.intro
 end
 end D5Character
 open scoped BigOperators
@@ -274,35 +264,32 @@ def monomialRepresentation
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem monomialLinear_matrix (p : I → I) (c : I → k) :
+ theorem zza0 (p : I → I) (c : I → k) :
      LinearMap.toMatrix (Pi.basisFun k I) (Pi.basisFun k I) (monomialLinear p c) =
        fun i j => if p i = j then c i else 0 := by
    ext i j
    simp [LinearMap.toMatrix_apply, monomialLinear, Pi.basisFun_apply, Pi.single_apply, eq_comm]
- theorem k10:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem monomialLinear_trace (p : I → I) (c : I → k) :
+ theorem zY (p : I → I) (c : I → k) :
      LinearMap.trace k (I → k) (monomialLinear p c) =
        ∑ i, if p i = i then c i else 0 := by
-   rw [LinearMap.trace_eq_matrix_trace k (Pi.basisFun k I),monomialLinear_matrix]
+   rw [LinearMap.trace_eq_matrix_trace k (Pi.basisFun k I),zza0]
    rfl
- theorem k11:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem monomialRepresentation_character
+ theorem zG
      (p : G → I → I) (c : G → I → k)
      (p_one : ∀ i, p 1 i = i) (c_one : ∀ i, c 1 i = 1)
      (p_mul : ∀ g h i, p (g*h) i = p h (p g i))
      (c_mul : ∀ g h i, c (g*h) i = c g i * c h (p g i)) (g : G) :
      (monomialRepresentation p c p_one c_one p_mul c_mul).character g =
        ∑ i, if p g i = i then c g i else 0 :=
-   monomialLinear_trace _ _
- theorem k12:True:=True.intro
+   zY _ _
 end
 end D5Character
 open scoped BigOperators
@@ -311,18 +298,17 @@ variable {k : Type} [Field k]
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem cyclicCharacter_injective {n : ℕ} [NeZero n] {z : k}
+ theorem zzas {n : ℕ} [NeZero n] {z : k}
      (primitive : IsPrimitiveRoot z n) :
      Function.Injective (AddChar.zmodChar n primitive.pow_eq_one) := by
    intro a b hab
    apply ZMod.val_injective n
    exact primitive.pow_inj (ZMod.val_lt a) (ZMod.val_lt b) hab
- theorem k13:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem cyclicCharacter_orthogonality {n : ℕ} [NeZero n]
+ theorem zT {n : ℕ} [NeZero n]
      (χ : AddChar (ZMod n) k) (injective : Function.Injective χ) (f q : ZMod n) :
      (∑ a : ZMod n, χ (a*f) * χ (-a*q)) = if f=q then (n : k) else 0 := by
    classical
@@ -344,7 +330,6 @@ mutual
        exact h (sub_eq_zero.mp this)
      simpa [ψ,AddChar.mulShift_apply,mul_comm] using
        (AddChar.sum_eq_ite ψ).trans (if_neg nonzero)
- theorem k14:True:=True.intro
 end
 variable {G I : Type} [Group G] [Fintype I] [DecidableEq I]
 variable (p : G → I → I) (c : G → I → k)
@@ -355,41 +340,38 @@ include p_one p_mul in
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem monomial_inverse_fixed (g : G) (i : I) :
+ theorem zn (g : G) (i : I) :
      p g⁻¹ i = i ↔ p g i = i := by
    have a : p g (p g⁻¹ i) = i := by simpa [p_one] using (p_mul g⁻¹ g i).symm
    have b : p g⁻¹ (p g i) = i := by simpa [p_one] using (p_mul g g⁻¹ i).symm
    constructor
    · intro h; simpa [h] using a
    · intro h; simpa [h] using b
- theorem k15:True:=True.intro
 end
 include p_one c_one p_mul c_mul in
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem monomial_inverse_coefficient (g : G) (i : I) (fixed : p g i = i) :
+ theorem z6 (g : G) (i : I) (fixed : p g i = i) :
      c g⁻¹ i = (c g i)⁻¹ := by
    apply eq_inv_of_mul_eq_one_left
    have h := c_mul g⁻¹ g i
-   rw [(monomial_inverse_fixed p p_one p_mul g i).mpr fixed] at h
+   rw [(zn p p_one p_mul g i).mpr fixed] at h
    simpa [c_one] using h.symm
- theorem k16:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem monomialRepresentation_character_inverse (g : G) :
+ theorem zo (g : G) :
      (monomialRepresentation p c p_one c_one p_mul c_mul).character g⁻¹ =
        ∑ i, if p g i = i then (c g i)⁻¹ else 0 := by
-   rw [monomialRepresentation_character]
+   rw [zG]
    apply Finset.sum_congr rfl
    intro i _
    by_cases h : p g i = i
-   · rw [if_pos h,if_pos ((monomial_inverse_fixed p p_one p_mul g i).mpr h)]
-     exact monomial_inverse_coefficient p c p_one c_one p_mul c_mul g i h
-   · rw [if_neg h,if_neg (mt (monomial_inverse_fixed p p_one p_mul g i).mp h)]
- theorem k17:True:=True.intro
+   · rw [if_pos h,if_pos ((zn p p_one p_mul g i).mpr h)]
+     exact z6 p c p_one c_one p_mul c_mul g i h
+   · rw [if_neg h,if_neg (mt (zn p p_one p_mul g i).mp h)]
 end
 end D5Character
 open scoped BigOperators
@@ -398,19 +380,18 @@ variable {k I J A : Type} [Field k] [Fintype I] [Fintype J] [Fintype A]
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem sum_products_reorder (u : A → I → k) (v : A → J → k) :
+ theorem zzbg (u : A → I → k) (v : A → J → k) :
      (∑ a, (∑ i,u a i)*(∑ j,v a j)) = ∑ i,∑ j,∑ a,u a i*v a j := by
    simp_rw [Finset.sum_mul,Finset.mul_sum]
    rw [Finset.sum_comm]
    apply Finset.sum_congr rfl
    intro i _
    exact Finset.sum_comm
- theorem k18:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem cyclic_pair_point (χ : AddChar (ZMod 105) k) (injective : Function.Injective χ)
+ theorem zzbW (χ : AddChar (ZMod 105) k) (injective : Function.Injective χ)
      (ψ : AddChar (ZMod 4) k) (active other : Prop) [Decidable active] [Decidable other]
      (f q : ZMod 105) (phase second : ZMod 4) :
      (∑ a : ZMod 105,
@@ -429,17 +410,16 @@ mutual
          ring
        rw [h]
        have hc : (∑ a : ZMod 105,χ (a*f)*χ (-(a*q))) = if f=q then (105 : k) else 0 := by
-         simpa only [neg_mul,Nat.cast_ofNat] using cyclicCharacter_orthogonality χ injective f q
+         simpa only [neg_mul,Nat.cast_ofNat] using zT χ injective f q
        rw [hc,← ψ.map_add_eq_mul]
        by_cases hq : f=q <;> simp [hq,sub_eq_add_neg]
      · simp [ha,hb]
    · simp [ha]
- theorem k19:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem sum_cyclic_monomial_products
+ theorem z3
      (χ : AddChar (ZMod 105) k) (injective : Function.Injective χ)
      (ψ : AddChar (ZMod 4) k) (active : I → Prop) (other : J → Prop)
      [DecidablePred active] [DecidablePred other]
@@ -448,14 +428,13 @@ mutual
        (∑ i,if active i then χ (a*f i)*ψ (phase i) else 0) *
        (∑ j,if other j then χ (-(a*q j))*ψ (-second j) else 0)) =
      105*(∑ i,∑ j,if active i ∧ other j ∧ f i=q j then ψ (phase i-second j) else 0) := by
-   rw [sum_products_reorder]
+   rw [zzbg]
    simp_rw [Finset.mul_sum]
    apply Finset.sum_congr rfl
    intro i _
    apply Finset.sum_congr rfl
    intro j _
-   exact cyclic_pair_point χ injective ψ _ _ _ _ _ _
- theorem k20:True:=True.intro
+   exact zzbW χ injective ψ _ _ _ _ _ _
 end
 end D5Character
 namespace D5Character.Dense
@@ -489,7 +468,6 @@ mutual
      cases q with
      | nil => simp [add,eval]
      | cons b q => simp only [add,eval,Int.cast_add,ih]; ring
- theorem k21:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
@@ -499,7 +477,6 @@ mutual
    induction p with
    | nil => simp [scale,eval]
    | cons b p ih => simp only [scale,List.map_cons,eval,Int.cast_mul] at *; rw [ih]; ring
- theorem k22:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
@@ -516,7 +493,6 @@ mutual
        simp only [Int.cast_zero,zero_add]
        rw [eval]
        ring
- theorem k23:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
@@ -525,7 +501,6 @@ mutual
    induction n with
    | zero => simp [pow,eval]
    | succ n ih => rw [pow,eval_mul,ih,pow_succ]; exact mul_comm _ _
- theorem k24:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
@@ -536,7 +511,6 @@ mutual
    | cons a p ih =>
      have h : a=0 ∧ isZero p=true := by simpa [isZero] using checked
      rw [eval,h.1,Int.cast_zero,zero_add,ih h.2,mul_zero]
- theorem k26:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
@@ -547,7 +521,6 @@ mutual
    simp only [eval_add,eval_scale,Int.cast_neg,Int.cast_one,neg_one_mul] at h
    rw [← sub_eq_add_neg] at h
    exact sub_eq_zero.mp h
- theorem k27:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
@@ -561,7 +534,6 @@ mutual
      root,zero_mul,neg_zero,add_zero] at h
    rw [← sub_eq_add_neg] at h
    exact sub_eq_zero.mp h
- theorem k28:True:=True.intro
 end
 end D5Character.Dense
 namespace D5Character.Dense
@@ -583,7 +555,6 @@ mutual
        have h := Int.natAbs_add_le a b
        have ht := ih q
        omega
- theorem k29:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
@@ -594,7 +565,6 @@ mutual
    | cons b p ih =>
      change (a*b).natAbs+weight (scale a p)=a.natAbs*(b.natAbs+weight p)
      rw [Int.natAbs_mul,ih,Nat.mul_add]
- theorem k30:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
@@ -615,7 +585,6 @@ mutual
        _   ≤   a.natAbs*weight q+weight (mul p q) := h
        _   ≤   a.natAbs*weight q+weight p*weight q := Nat.add_le_add_left ih _
        _ = (a.natAbs+weight p)*weight q := by rw [Nat.add_mul]
- theorem k31:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
@@ -644,12 +613,11 @@ mutual
        simpa only [az,zero_add] using hz
      have tail_zero : eval (base : ℤ) p=0 := (mul_eq_zero.mp product_zero).resolve_left base_ne
      simpa [isZero,az] using ih tail_small tail_zero
- theorem k32:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem weight_difference_le (p q modulus quotient : Poly) :
+ theorem zW (p q modulus quotient : Poly) :
      weight (add (add p (scale (-1) q)) (scale (-1) (mul modulus quotient)))   ≤  
        weight p+weight q+weight modulus*weight quotient := by
    have h1 := weight_add_le p (scale (-1) q)
@@ -657,7 +625,6 @@ mutual
    have h3 := weight_mul_le modulus quotient
    simp only [weight_scale,Int.natAbs_neg,Int.natAbs_one,Nat.one_mul] at h1 h2
    omega
- theorem k33:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
@@ -668,10 +635,9 @@ mutual
        eval (base : ℤ) modulus*eval (base : ℤ) quotient=0) :
      isZero (add (add p (scale (-1) q)) (scale (-1) (mul modulus quotient)))=true := by
    apply isZero_of_small_eval base positive _
-   · exact lt_of_le_of_lt (weight_difference_le p q modulus quotient) small
+   · exact lt_of_le_of_lt (zW p q modulus quotient) small
    · simpa only [eval_add,eval_scale,eval_mul,Int.cast_neg,Int.cast_one,
        neg_one_mul,sub_eq_add_neg] using encoded
- theorem k34:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
@@ -684,12 +650,11 @@ mutual
      isZero (add (add (mul p q) (scale (-1) r))
        (scale (-1) (mul modulus quotient)))=true := by
    apply isZero_of_small_eval base positive _
-   · have h1 := weight_difference_le (mul p q) r modulus quotient
+   · have h1 := zW (mul p q) r modulus quotient
      have h2 := weight_mul_le p q
      omega
    · simpa only [eval_add,eval_scale,eval_mul,Int.cast_neg,Int.cast_one,
        neg_one_mul,sub_eq_add_neg] using encoded
- theorem k35:True:=True.intro
 end
 def encodedModCheck (base : ℕ) (p q modulus quotient : Poly) : Bool :=
   decide (weight p+weight q+weight modulus*weight quotient< base ∧
@@ -717,7 +682,6 @@ mutual
    induction n with
    | zero => simp [monomial,eval]
    | succ n ih => simp only [monomial,eval,Int.cast_zero,zero_add,ih,pow_succ]; exact mul_comm _ _
- theorem k36:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
@@ -726,7 +690,6 @@ mutual
    induction ps with
    | nil => rfl
    | cons p ps ih => simp only [sum,eval_add,List.map_cons,List.sum_cons,ih]
- theorem k37:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
@@ -735,7 +698,6 @@ mutual
      eval z (combination basis coordinates) =
        (coordinates.map (fun p => (p.2 : R) * eval z basis[p.1]!)).sum := by
    simp only [combination,eval_sum,List.map_map,Function.comp_def,eval_scale]
- theorem k38:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
@@ -744,15 +706,13 @@ mutual
    induction p with
    | nil => simp [eval]
    | cons a p ih => simp [eval,ih]
- theorem k39:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem polynomial_coeff_intCast (a : ℤ) (n : ℕ) :
+ theorem zx (a : ℤ) (n : ℕ) :
      (a : Polynomial ℚ).coeff n = if n=0 then (a : ℚ) else 0 := by
    rw [← Polynomial.C_eq_intCast a,Polynomial.coeff_C]
- theorem k40:True:=True.intro
 end
 open Polynomial in
 set_option maxRecDepth 20000 in
@@ -764,9 +724,8 @@ mutual
    | nil => simp [eval]
    | cons a p ih =>
      cases n with
-     | zero => simp [eval,Polynomial.coeff_X_mul,polynomial_coeff_intCast]
-     | succ n => simp [eval,Polynomial.coeff_X_mul,polynomial_coeff_intCast,ih]
- theorem k41:True:=True.intro
+     | zero => simp [eval,Polynomial.coeff_X_mul,zx]
+     | succ n => simp [eval,Polynomial.coeff_X_mul,zx,ih]
 end
 open Polynomial in
 set_option maxRecDepth 20000 in
@@ -779,7 +738,6 @@ mutual
    rw [coeff_eval]
    have h : p[i]? = none := List.getElem?_eq_none (length.trans hi)
    simp [h]
- theorem k42:True:=True.intro
 end
 end D5Character.Dense
 namespace D5Character
@@ -795,17 +753,16 @@ def latticeStabilizer (L : Submodule ℤ R) : Subring R where
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem latticeStabilizer_subset (L : Submodule ℤ R) (one_mem : (1 : R) ∈ L)
+ theorem zzax (L : Submodule ℤ R) (one_mem : (1 : R) ∈ L)
      {x : R} (hx : x ∈ latticeStabilizer L) : x ∈ L := by
    simpa using hx 1 one_mem
- theorem k43:True:=True.intro
 end
 variable {I J : Type} (b : I → R) (generators : J → R)
 def integralLattice : Submodule ℤ R := Submodule.span ℤ (Set.range b)
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem generator_mem_latticeStabilizer
+ theorem zK
      (step : ∀ j i, generators j * b i ∈ integralLattice b) (j : J) :
      generators j ∈ latticeStabilizer (integralLattice b) := by
    have hle : integralLattice b   ≤  
@@ -815,7 +772,6 @@ mutual
      exact step j i
    intro y hy
    exact hle hy
- theorem k44:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
@@ -827,15 +783,14 @@ mutual
    have hle : Subring.closure (Set.range generators)   ≤   latticeStabilizer (integralLattice b) := by
      apply Subring.closure_le.mpr
      rintro _ ⟨j,rfl⟩
-     exact generator_mem_latticeStabilizer b generators step j
+     exact zK b generators step j
    intro x hx
-   exact latticeStabilizer_subset _ one_mem (hle hx)
- theorem k45:True:=True.intro
+   exact zzax _ one_mem (hle hx)
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem linearFunctional_integer_multiple_on_span {m : ℤ}
+ theorem zm {m : ℤ}
      (functional : R →ₗ[ℤ] ℚ)
      (multiple : ∀ i, ∃ z : ℤ, functional (b i) = m*z) :
      ∀ x ∈ integralLattice b, ∃ z : ℤ, functional x = m*z := by
@@ -858,7 +813,6 @@ mutual
      exact multiple i
    intro x hx
    exact hle hx
- theorem k46:True:=True.intro
 end
 end D5Character
 open Polynomial
@@ -872,7 +826,6 @@ set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
  theorem characterPolynomial_monic : characterPolynomial.Monic := cyclotomic.monic _ _
- theorem k47:True:=True.intro
 end
 instance : Module.Finite ℚ CF := characterPolynomial_monic.finite_adjoinRoot
 set_option maxRecDepth 20000 in
@@ -884,20 +837,17 @@ mutual
    change (cyclotomic 420 CF).eval fRoot = 0
    rw [← map_cyclotomic 420 (algebraMap ℚ CF),eval_map]
    exact h
- theorem k48:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
  theorem fieldRoot_pow : fRoot^420=1 := fieldRoot_primitive.pow_eq_one
- theorem k49:True:=True.intro
 end
 def complexEmbedding : CF →ₐ[ℚ] ℂ := IsAlgClosed.lift
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem complexEmbedding_injective : Function.Injective complexEmbedding := complexEmbedding.injective
- theorem k51:True:=True.intro
+ theorem zs : Function.Injective complexEmbedding := complexEmbedding.injective
 end
 def coefficientFunctional : ℚ[X] →ₗ[ℚ] ℚ :=
   -lcoeff ℚ 1 + lcoeff ℚ 11 + lcoeff ℚ 19 - lcoeff ℚ 29 + lcoeff ℚ 31 -
@@ -907,30 +857,27 @@ def fieldFunctional : CF →ₗ[ℚ] ℚ :=
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem root_normal_form : AdjoinRoot.modByMonicHom characterPolynomial_monic fRoot = X := by
+ theorem zzb2 : AdjoinRoot.modByMonicHom characterPolynomial_monic fRoot = X := by
    change X %ₘ characterPolynomial = X
    apply (modByMonic_eq_self_iff characterPolynomial_monic).mpr
    rw [characterPolynomial,degree_X,degree_cyclotomic]
    decide +kernel
- theorem k52:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem fieldFunctional_root : fieldFunctional fRoot = -1 := by
-   rw [fieldFunctional,LinearMap.comp_apply,root_normal_form]
+ theorem zzbm : fieldFunctional fRoot = -1 := by
+   rw [fieldFunctional,LinearMap.comp_apply,zzb2]
    simp [coefficientFunctional,lcoeff_apply,coeff_X]
- theorem k53:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem fieldFunctional_group_order : fieldFunctional ((3360 : CF)*fRoot) = -3360 := by
+ theorem zzae : fieldFunctional ((3360 : CF)*fRoot) = -3360 := by
    have h : (3360 : CF)*fRoot = (3360 : ℚ) • fRoot := by
      norm_num [Algebra.smul_def]
-   rw [h,map_smul,fieldFunctional_root]
+   rw [h,map_smul,zzbm]
    norm_num
- theorem k54:True:=True.intro
 end
 end D5Character
 namespace D5Character
@@ -942,13 +889,12 @@ def representationFromMatrix {n : ℕ} (ρ : G →* Matrix.GeneralLinearGroup (F
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem representationFromMatrix_character {n : ℕ}
+ theorem zh {n : ℕ}
      (ρ : G →* Matrix.GeneralLinearGroup (Fin n) k) (g : G) :
      (representationFromMatrix ρ).character g =
        Matrix.trace (ρ g : Matrix (Fin n) (Fin n) k) := by
    change LinearMap.trace k (Fin n → k) (Matrix.mulVecLin (ρ g : Matrix (Fin n) (Fin n) k)) = _
    exact Matrix.trace_toLin'_eq _
- theorem k55:True:=True.intro
 end
 def representationToMatrix {n : ℕ} (ρ : Representation k G (Fin n → k)) :
     G →* Matrix.GeneralLinearGroup (Fin n) k :=
@@ -956,7 +902,7 @@ def representationToMatrix {n : ℕ} (ρ : Representation k G (Fin n → k)) :
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem representationFromMatrix_toMatrix {n : ℕ} (ρ : Representation k G (Fin n → k)) :
+ theorem zA {n : ℕ} (ρ : Representation k G (Fin n → k)) :
      representationFromMatrix (representationToMatrix ρ) = ρ := by
    apply MonoidHom.ext
    intro g
@@ -964,15 +910,13 @@ mutual
      (Matrix.GeneralLinearGroup.toLin.symm (ρ.toHomUnits g))) : Module.End k (Fin n → k)) = ρ g
    rw [MulEquiv.apply_symm_apply]
    rfl
- theorem k56:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem representationToMatrix_trace {n : ℕ} (ρ : Representation k G (Fin n → k)) (g : G) :
+ theorem z4 {n : ℕ} (ρ : Representation k G (Fin n → k)) (g : G) :
      Matrix.trace (representationToMatrix ρ g : Matrix (Fin n) (Fin n) k) = ρ.character g := by
-   rw [← representationFromMatrix_character,representationFromMatrix_toMatrix]
- theorem k57:True:=True.intro
+   rw [← zh,zA]
 end
 end D5Character
 namespace D5Character
@@ -980,44 +924,40 @@ variable {k : Type} [Field k]
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem root_power105 (z : k) (h : z^420=1) : (z^4)^105=1 := by
+ theorem zzbL (z : k) (h : z^420=1) : (z^4)^105=1 := by
    simpa only [← pow_mul] using h
- theorem k58:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
  theorem root_power4 (z : k) (h : z^420=1) : (z^105)^4=1 := by
    simpa only [← pow_mul] using h
- theorem k59:True:=True.intro
 end
 def nRC (z : k) (h : z^420=1) : AddChar (ZMod 105) k :=
-  AddChar.zmodChar 105 (root_power105 z h)
+  AddChar.zmodChar 105 (zzbL z h)
 def pRC (z : k) (h : z^420=1) : AddChar (ZMod 4) k :=
   AddChar.zmodChar 4 (root_power4 z h)
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem scalar_root_word (z : k) (h : z^420=1) (a f : ZMod 105) (phase : ZMod 4) :
+ theorem zzb1 (z : k) (h : z^420=1) (a f : ZMod 105) (phase : ZMod 4) :
      nRC z h (a*f)*pRC z h phase =
        z^((4*a.val*f.val+105*phase.val)%420) := by
    unfold nRC pRC
    change (z^4)^((a*f).val)*(z^105)^phase.val = _
-   rw [ZMod.val_mul,← pow_eq_pow_mod (a.val*f.val) (root_power105 z h)]
+   rw [ZMod.val_mul,← pow_eq_pow_mod (a.val*f.val) (zzbL z h)]
    rw [← pow_mul,← pow_mul,← pow_add]
    simpa only [Nat.mul_assoc] using
      pow_eq_pow_mod (4*(a.val*f.val)+105*phase.val) h
- theorem k60:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem normalRootChar_injective (z : k) (primitive : IsPrimitiveRoot z 420) :
+ theorem zzaw (z : k) (primitive : IsPrimitiveRoot z 420) :
      Function.Injective (nRC z primitive.pow_eq_one) := by
    have hp : IsPrimitiveRoot (z^4) 105 :=
      IsPrimitiveRoot.pow (by decide : 0<420) primitive (by decide : 420=4*105)
-   exact cyclicCharacter_injective hp
- theorem k61:True:=True.intro
+   exact zzas hp
 end
 def gaussianReal (p : ZMod 4) : ℤ := (#[1,0,-1,0] : Array ℤ)[p.val]!
 def gaussianImag (p : ZMod 4) : ℤ := (#[0,1,0,-1] : Array ℤ)[p.val]!
@@ -1032,7 +972,6 @@ mutual
      omega
    rcases cases with h | h | h | h <;>
      simp [gaussianReal,gaussianImag,h,square,hc]
- theorem k62:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
@@ -1041,16 +980,14 @@ mutual
    have hp : IsPrimitiveRoot (z^210) 2 :=
      IsPrimitiveRoot.pow (by decide : 0<420) primitive (by decide : 420=210*2)
    simpa only [← pow_mul] using hp.eq_neg_one_of_two_right
- theorem k63:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem phaseRootChar_gaussian (z : k) (primitive : IsPrimitiveRoot z 420) (p : ZMod 4) :
+ theorem zzaP (z : k) (primitive : IsPrimitiveRoot z 420) (p : ZMod 4) :
      pRC z primitive.pow_eq_one p =
        (gaussianReal p : k)+(gaussianImag p : k)*z^105 := by
    exact gaussianValue (z^105) (iRoot_square z primitive) p
- theorem k64:True:=True.intro
 end
 end D5Character
 namespace D5Character
@@ -1064,16 +1001,14 @@ mutual
      rw [← map_pow,fieldRoot_pow,map_one]
    · intro n hn
      apply fieldRoot_primitive.dvd_of_pow_eq_one n
-     apply complexEmbedding_injective
+     apply zs
      simpa only [map_pow,map_one,cRoot] using hn
- theorem k65:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem complexRoot_integral : IsIntegral ℤ cRoot :=
+ theorem zzbq : IsIntegral ℤ cRoot :=
    complexRoot_primitive.isIntegral (by decide)
- theorem k66:True:=True.intro
 end
 end D5Character
 namespace D5Character.Dense
@@ -1090,7 +1025,6 @@ mutual
    | cons a p ih =>
      rw [compose,eval_add,eval_mul,ih]
      simp only [eval,mul_zero,add_zero]
- theorem k67:True:=True.intro
 end
 end D5Character.Dense
 open Polynomial
@@ -1103,7 +1037,6 @@ mutual
    induction p with
    | nil => simp [eval]
    | cons a p ih => simp [eval,ih]
- theorem k68:True:=True.intro
 end
 end D5Character.Dense
 namespace D5Character
@@ -1118,7 +1051,7 @@ def cp420 : ℤ[X] := Dense.eval X dc420
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem cp4_cyclotomic : cyclotomic 4 ℤ=cp4 := by
+ theorem zzbs : cyclotomic 4 ℤ=cp4 := by
    have h := cyclotomic_expand_eq_cyclotomic Nat.prime_two (by decide : 2 ∣ 2) ℤ
    rw [cyclotomic_two] at h
    have h4 : cyclotomic 4 ℤ=X^2+1 := by
@@ -1127,100 +1060,90 @@ mutual
    unfold cp4 dc4
    simp only [Dense.eval,Int.cast_one,Int.cast_zero,mul_zero,add_zero,zero_add,mul_one]
    ring
- theorem k69:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem chain12_checked :
+ theorem zzdJ :
      Dense.isZero (Dense.add (Dense.mul dc12 dc4)
        (Dense.scale (-1) (Dense.compose dc4 (Dense.pow [0,1] 3))))=true := by
    decide +kernel
- theorem k70:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
  theorem cp12_product : cp12*cp4=Polynomial.expand ℤ 3 cp4 := by
    have h := Dense.eq_of_certificate (X : ℤ[X]) (Dense.mul dc12 dc4)
-     (Dense.compose dc4 (Dense.pow [0,1] 3)) chain12_checked
+     (Dense.compose dc4 (Dense.pow [0,1] 3)) zzdJ
    have hx : Dense.eval (X : ℤ[X]) [0,1]=X := by simp [Dense.eval]
    rw [Dense.eval_mul,Dense.eval_compose,Dense.eval_pow,hx] at h
    simpa only [cp12,cp4,Dense.expand_eval] using h
- theorem k71:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem cp12_cyclotomic : cyclotomic 12 ℤ=cp12 := by
+ theorem zzbe : cyclotomic 12 ℤ=cp12 := by
    have h := cyclotomic_expand_eq_cyclotomic_mul (by decide : Nat.Prime 3)
      (by decide : ¬ 3 ∣ 4) ℤ
-   rw [cp4_cyclotomic] at h
-   have hn : cp4 ≠ 0 := by rw [← cp4_cyclotomic]; exact cyclotomic_ne_zero _ _
+   rw [zzbs] at h
+   have hn : cp4 ≠ 0 := by rw [← zzbs]; exact cyclotomic_ne_zero _ _
    exact mul_right_cancel₀ hn (h.symm.trans cp12_product.symm)
- theorem k72:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem chain60_checked :
+ theorem zzdI :
      Dense.isZero (Dense.add (Dense.mul dc60 dc12)
        (Dense.scale (-1) (Dense.compose dc12 (Dense.pow [0,1] 5))))=true := by
    decide +kernel
- theorem k73:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
  theorem cp60_product : cp60*cp12=Polynomial.expand ℤ 5 cp12 := by
    have h := Dense.eq_of_certificate (X : ℤ[X]) (Dense.mul dc60 dc12)
-     (Dense.compose dc12 (Dense.pow [0,1] 5)) chain60_checked
+     (Dense.compose dc12 (Dense.pow [0,1] 5)) zzdI
    have hx : Dense.eval (X : ℤ[X]) [0,1]=X := by simp [Dense.eval]
    rw [Dense.eval_mul,Dense.eval_compose,Dense.eval_pow,hx] at h
    simpa only [cp60,cp12,Dense.expand_eval] using h
- theorem k74:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem cp60_cyclotomic : cyclotomic 60 ℤ=cp60 := by
+ theorem zzbd : cyclotomic 60 ℤ=cp60 := by
    have h := cyclotomic_expand_eq_cyclotomic_mul (by decide : Nat.Prime 5)
      (by decide : ¬ 5 ∣ 12) ℤ
-   rw [cp12_cyclotomic] at h
-   have hn : cp12 ≠ 0 := by rw [← cp12_cyclotomic]; exact cyclotomic_ne_zero _ _
+   rw [zzbe] at h
+   have hn : cp12 ≠ 0 := by rw [← zzbe]; exact cyclotomic_ne_zero _ _
    exact mul_right_cancel₀ hn (h.symm.trans cp60_product.symm)
- theorem k75:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem chain420_checked :
+ theorem zzcc :
      Dense.isZero (Dense.add (Dense.mul dc420 dc60)
        (Dense.scale (-1) (Dense.compose dc60 (Dense.pow [0,1] 7))))=true := by
    decide +kernel
- theorem k76:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
  theorem cp420_product : cp420*cp60=Polynomial.expand ℤ 7 cp60 := by
    have h := Dense.eq_of_certificate (X : ℤ[X]) (Dense.mul dc420 dc60)
-     (Dense.compose dc60 (Dense.pow [0,1] 7)) chain420_checked
+     (Dense.compose dc60 (Dense.pow [0,1] 7)) zzcc
    have hx : Dense.eval (X : ℤ[X]) [0,1]=X := by simp [Dense.eval]
    rw [Dense.eval_mul,Dense.eval_compose,Dense.eval_pow,hx] at h
    simpa only [cp420,cp60,Dense.expand_eval] using h
- theorem k77:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem cp420_cyclotomic : cyclotomic 420 ℤ=cp420 := by
+ theorem zzca : cyclotomic 420 ℤ=cp420 := by
    have h := cyclotomic_expand_eq_cyclotomic_mul (by decide : Nat.Prime 7)
      (by decide : ¬ 7 ∣ 60) ℤ
-   rw [cp60_cyclotomic] at h
-   have hn : cp60 ≠ 0 := by rw [← cp60_cyclotomic]; exact cyclotomic_ne_zero _ _
+   rw [zzbd] at h
+   have hn : cp60 ≠ 0 := by rw [← zzbd]; exact cyclotomic_ne_zero _ _
    exact mul_right_cancel₀ hn (h.symm.trans cp420_product.symm)
- theorem k78:True:=True.intro
 end
 end D5Character
 namespace D5Character
@@ -1237,16 +1160,14 @@ def eF (i : Fin 32) : Extra :=
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem extraFromCode_extraCode : ∀ h, eF (eC h) = h := by
+ theorem za : ∀ h, eF (eC h) = h := by
    decide +kernel
- theorem k79:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem extraCode_extraFromCode : ∀ i, eC (eF i) = i := by
+ theorem zd : ∀ i, eC (eF i) = i := by
    decide +kernel
- theorem k80:True:=True.intro
 end
 structure MD where
   sizeMinusOne : ℕ
@@ -1493,20 +1414,6 @@ def mD (i : Fin 156) : MD where
   frequency := (mDLookup i).frequency
   permutation := (mDLookup i).permutation
   phase := (mDLookup i).phase
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 4000000 in
-mutual
- theorem all_model_sizes_match : ∀ i : Fin 156,modelSize i=(mDLookup i).sizeMinusOne := by decide +kernel
- theorem modelSizeSync : True := True.intro
-end
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 4000000 in
-mutual
- theorem model_lookup_preserved (i : Fin 156) : mD i=mDLookup i := by
-   unfold mD
-   rw [all_model_sizes_match i]
- theorem modelLookupSync : True := True.intro
-end
 abbrev ModelPosition (i : Fin 156) := Fin ((mD i).sizeMinusOne+1)
 end D5Character
 namespace D5Character
@@ -1520,18 +1427,16 @@ def generatorPhase (m : MD) (g : Fin 32) (i : Fin (m.sizeMinusOne+1)) : ZMod 4 :
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem generatorPermutation_sound (m : MD) (g : Fin 32) (i : Fin (m.sizeMinusOne+1)) :
+ theorem zr (m : MD) (g : Fin 32) (i : Fin (m.sizeMinusOne+1)) :
      pM m (eF g) i=generatorPermutation m g i := by
-   simp only [pM,generatorPermutation,extraCode_extraFromCode]
- theorem k87:True:=True.intro
+   simp only [pM,generatorPermutation,zd]
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem generatorPhase_sound (m : MD) (g : Fin 32) (i : Fin (m.sizeMinusOne+1)) :
+ theorem zzbl (m : MD) (g : Fin 32) (i : Fin (m.sizeMinusOne+1)) :
      pH m (eF g) i=generatorPhase m g i := by
-   simp only [pH,generatorPhase,extraCode_extraFromCode]
- theorem k88:True:=True.intro
+   simp only [pH,generatorPhase,zd]
 end
 end D5Character
 namespace D5Character
@@ -1545,9 +1450,8 @@ def rawActions : Array ℕ :=
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem raw_action_values : ∀ g : Fin 32,
+ theorem zzbP : ∀ g : Fin 32,
      (aS (eF g)).val=rawActions[g.val]! := by decide +kernel
- theorem k91:True:=True.intro
 end
 def rawFrequencyCheck (m : MD) : Bool :=
   (List.range 32).all (fun g => (List.range (m.sizeMinusOne+1)).all (fun i =>
@@ -1559,42 +1463,37 @@ mutual
  theorem raw_all {n : ℕ} {check : ℕ → Bool}
      (checked : (List.range n).all check=true) (i : Fin n) : check i.val=true :=
    List.all_eq_true.mp checked i.val (List.mem_range.mpr i.isLt)
- theorem k93:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem raw_generator_permutation (m : MD) (g : Fin 32)
+ theorem zg (m : MD) (g : Fin 32)
      (i : Fin (m.sizeMinusOne+1)) :
      (generatorPermutation m g i).val=rawPermutation m g.val i.val := rfl
- theorem k94:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem raw_generator_phase (m : MD) (g : Fin 32)
+ theorem zf (m : MD) (g : Fin 32)
      (i : Fin (m.sizeMinusOne+1)) :
      (generatorPhase m g i).val=rawPhase m g.val i.val := by
    simp only [generatorPhase,rawPhase,ZMod.val_natCast]
- theorem k95:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem raw_model_permutation (m : MD) (g : Fin 32)
+ theorem zzaX (m : MD) (g : Fin 32)
      (i : Fin (m.sizeMinusOne+1)) :
      (pM m (eF g) i).val=rawPermutation m g.val i.val := by
-   rw [generatorPermutation_sound]
+   rw [zr]
    rfl
- theorem k96:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem raw_model_frequency (m : MD) (i : Fin (m.sizeMinusOne+1)) :
+ theorem zk (m : MD) (i : Fin (m.sizeMinusOne+1)) :
      (fM m i).val=rawFrequency m i.val := by
    simp only [fM,rawFrequency,ZMod.val_natCast]
- theorem k98:True:=True.intro
 end
 end D5Character
 namespace D5Character
@@ -1604,13 +1503,12 @@ def rawUniformCheck (m : MD) : Bool :=
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem rawUniformCheck_sound (m : MD) (checked : rawUniformCheck m=true)
+ theorem zzaY (m : MD) (checked : rawUniformCheck m=true)
      (h : Fin 32) (x : Fin (m.sizeMinusOne+1)) :
      (generatorPermutation m h x=x) ↔ (generatorPermutation m h 0=0) := by
    have hx : (rawPermutation m h.val x.val=x.val) ↔ (rawPermutation m h.val 0=0) :=
      of_decide_eq_true (raw_all (raw_all checked h) x)
-   simpa only [Fin.ext_iff,raw_generator_permutation,Fin.val_zero] using hx
- theorem k100:True:=True.intro
+   simpa only [Fin.ext_iff,zg,Fin.val_zero] using hx
 end
 end D5Character
 namespace D5Character
@@ -1619,7 +1517,7 @@ def finiteBlockCheck (n width : ℕ) (check : ℕ → Bool) (block : ℕ) : Bool
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem checks_of_blocks {n width count : ℕ} (check : ℕ → Bool)
+ theorem zzaM {n width count : ℕ} (check : ℕ → Bool)
      (positive : 0< width) (coverage : n  ≤  count*width)
      (blocks : ∀ b : Fin count,finiteBlockCheck n width check b.val=true) :
      ∀ i : Fin n,check i.val=true := by
@@ -1631,7 +1529,6 @@ mutual
    have h := List.all_eq_true.mp (blocks ⟨i.val/width,hb⟩) (i.val%width)
      (List.mem_range.mpr (Nat.mod_lt _ positive))
    simpa only [he,if_pos i.isLt] using h
- theorem k101:True:=True.intro
 end
 end D5Character
 namespace D5Character.WordRelations
@@ -1666,15 +1563,14 @@ def Relations (v : ℕ → M) : Prop :=
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem evaluate_append (v : ℕ → M) (a b : List ℕ) :
+ theorem zzbc (v : ℕ → M) (a b : List ℕ) :
      evaluate v (a++b)=evaluate v a*evaluate v b := by
    simp only [evaluate,List.map_append,List.prod_append]
- theorem presentationSync0:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem rewrite_step_sound (v : ℕ → M) (valid : Relations v)
+ theorem zzbF (v : ℕ → M) (valid : Relations v)
      (w w' : List ℕ) (s : ℕ × ℕ) (checked : rewriteStep w s=some w') :
      evaluate v w=evaluate v w' := by
    unfold rewriteStep at checked
@@ -1691,18 +1587,17 @@ mutual
      calc
        evaluate v w=evaluate v (w.take s.1)*
            (evaluate v relLeft[s.2]!*evaluate v ((w.drop s.1).drop 2)) := by
-         exact (congrArg (evaluate v) decompose).trans (by simp only [evaluate_append])
+         exact (congrArg (evaluate v) decompose).trans (by simp only [zzbc])
        _=evaluate v (w.take s.1)*
            (evaluate v relRight[s.2]!*evaluate v ((w.drop s.1).drop 2)) := by
          rw [valid ⟨s.2,good.1⟩]
        _=evaluate v (w.take s.1++relRight[s.2]!++(w.drop s.1).drop 2) := by
-         simp only [evaluate_append,mul_assoc]
- theorem presentationSync1:True:=True.intro
+         simp only [zzbc,mul_assoc]
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem rewrite_run_sound (v : ℕ → M) (valid : Relations v)
+ theorem zzbO (v : ℕ → M) (valid : Relations v)
      (steps : List (ℕ × ℕ)) (w w' : List ℕ) (checked : rewriteRun w steps=some w') :
      evaluate v w=evaluate v w' := by
    induction steps generalizing w w' with
@@ -1714,29 +1609,26 @@ mutual
      | none => simp only [rewriteRun,step] at checked; contradiction
      | some u =>
        have tail : rewriteRun u rest=some w' := by simpa only [rewriteRun,step] using checked
-       exact (rewrite_step_sound v valid w u s step).trans (ih u w' tail)
- theorem presentationSync2:True:=True.intro
+       exact (zzbF v valid w u s step).trans (ih u w' tail)
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem all_word_certificates : ∀ n : Fin 160,
+ theorem zza7 : ∀ n : Fin 160,
      rewriteRun (canonicalWord (n.val/5)++[n.val%5]) wordCertificates[n.val]! =
        some (canonicalWord extraRightTable[n.val]!) := by decide +kernel
- theorem presentationSync3:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem evaluated_right_word (v : ℕ → M) (valid : Relations v) (n : Fin 160) :
+ theorem zzbo (v : ℕ → M) (valid : Relations v) (n : Fin 160) :
      evaluate v (canonicalWord (n.val/5))*v (n.val%5) =
        evaluate v (canonicalWord extraRightTable[n.val]!) := by
-   have h := rewrite_run_sound v valid wordCertificates[n.val]!
+   have h := zzbO v valid wordCertificates[n.val]!
      (canonicalWord (n.val/5)++[n.val%5]) (canonicalWord extraRightTable[n.val]!)
-     (all_word_certificates n)
+     (zza7 n)
    simpa only [evaluate,List.map_append,List.prod_append,List.map_cons,List.map_nil,List.prod_cons,
      List.prod_nil,mul_one] using h
- theorem presentationSync4:True:=True.intro
 end
 end D5Character.WordRelations
 
@@ -1748,30 +1640,26 @@ def extraGenNat (j : ℕ) : Extra :=
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem canonical_word_one : canonicalWord (eC (1 : Extra)).val=[] := by decide +kernel
- theorem presentationSync5:True:=True.intro
+ theorem zzbI : canonicalWord (eC (1 : Extra)).val=[] := by decide +kernel
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem canonical_generator_word : ∀ j : Fin 5,
+ theorem zzaz : ∀ j : Fin 5,
      canonicalWord (eC (extraGenNat j.val)).val=[j.val] := by decide +kernel
- theorem presentationSync6:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem canonical_group_decomposition : ∀ h : Extra,
+ theorem zU : ∀ h : Extra,
      evaluate extraGenNat (canonicalWord (eC h).val)=h := by decide +kernel
- theorem presentationSync7:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem extra_right_code : ∀ g : Fin 32,∀ j : Fin 5,
+ theorem zzb9 : ∀ g : Fin 32,∀ j : Fin 5,
      (eC (eF g*extraGenNat j.val)).val=extraRightTable[g.val*5+j.val]! := by
    decide +kernel
- theorem presentationSync8:True:=True.intro
 end
 variable {M : Type} [Monoid M]
 
@@ -1780,22 +1668,20 @@ def wordValue (v : ℕ → M) (h : Extra) : M := evaluate v (canonicalWord (eC h
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem wordValue_one (v : ℕ → M) : wordValue v 1=1 := by
-   simp only [wordValue,canonical_word_one,evaluate,List.map_nil,List.prod_nil]
- theorem presentationSync9:True:=True.intro
+ theorem zzbK (v : ℕ → M) : wordValue v 1=1 := by
+   simp only [wordValue,zzbI,evaluate,List.map_nil,List.prod_nil]
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem wordValue_generator (v : ℕ → M) (j : Fin 5) : wordValue v (extraGenNat j.val)=v j.val := by
-   simp only [wordValue,canonical_generator_word,evaluate,List.map_cons,List.map_nil,
+ theorem zzbu (v : ℕ → M) (j : Fin 5) : wordValue v (extraGenNat j.val)=v j.val := by
+   simp only [wordValue,zzaz,evaluate,List.map_cons,List.map_nil,
      List.prod_cons,List.prod_nil,mul_one]
- theorem presentationSync10:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem wordValue_right_generator (v : ℕ → M) (valid : Relations v)
+ theorem zzap (v : ℕ → M) (valid : Relations v)
      (g : Extra) (j : Fin 5) : wordValue v (g*extraGenNat j.val)=wordValue v g*v j.val := by
    let c : ℕ := (eC g).val
    have hc : c<32 := (eC g).isLt
@@ -1803,12 +1689,11 @@ mutual
    have hdiv : n.val/5=c := by dsimp [n];omega
    have hmod : n.val%5=j.val := by dsimp [n];omega
    have hcode : (eC (g*extraGenNat j.val)).val=extraRightTable[n.val]! := by
-     have h := extra_right_code (eC g) j
-     simpa only [extraFromCode_extraCode] using h
-   have h := evaluated_right_word v valid n
+     have h := zzb9 (eC g) j
+     simpa only [za] using h
+   have h := zzbo v valid n
    rw [hdiv,hmod,← hcode] at h
    exact h.symm
- theorem presentationSync11:True:=True.intro
 end
 def wordRightCompatible (v : ℕ → M) (h : Extra) : Prop :=
   ∀ g : Extra,wordValue v (g*h)=wordValue v g*wordValue v h
@@ -1817,7 +1702,7 @@ def wordRightSubmonoid (v : ℕ → M) : Submonoid Extra where
   carrier := wordRightCompatible v
   one_mem' := by
     intro g
-    rw [mul_one,wordValue_one,mul_one]
+    rw [mul_one,zzbK,mul_one]
   mul_mem' := by
     intro a b ha hb g
     calc
@@ -1830,31 +1715,29 @@ def wordRightSubmonoid (v : ℕ → M) : Submonoid Extra where
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem wordRightSubmonoid_generator (v : ℕ → M) (valid : Relations v) (j : Fin 5) :
+ theorem z2 (v : ℕ → M) (valid : Relations v) (j : Fin 5) :
      extraGenNat j.val ∈ wordRightSubmonoid v := by
    intro g
-   rw [wordValue_generator v j]
-   exact wordValue_right_generator v valid g j
- theorem presentationSync12:True:=True.intro
+   rw [zzbu v j]
+   exact zzap v valid g j
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem wordRightSubmonoid_all (v : ℕ → M) (valid : Relations v) (h : Extra) :
+ theorem zzaO (v : ℕ → M) (valid : Relations v) (h : Extra) :
      h ∈ wordRightSubmonoid v := by
-   rw [← canonical_group_decomposition h]
+   rw [← zU h]
    change ((canonicalWord (eC h).val).map extraGenNat).prod ∈ wordRightSubmonoid v
    apply Submonoid.list_prod_mem
    intro x hx
    obtain ⟨i,_,rfl⟩ := List.mem_map.mp hx
-   have hi := wordRightSubmonoid_generator v valid ⟨i%5,Nat.mod_lt _ (by decide)⟩
+   have hi := z2 v valid ⟨i%5,Nat.mod_lt _ (by decide)⟩
    simpa only [extraGenNat,Nat.mod_mod] using hi
- theorem presentationSync13:True:=True.intro
 end
 def extraWordHom (v : ℕ → M) (valid : Relations v) : Extra →* M where
   toFun := wordValue v
-  map_one' := wordValue_one v
-  map_mul' g h := wordRightSubmonoid_all v valid h g
+  map_one' := zzbK v
+  map_mul' g h := zzaO v valid h g
 
 end D5Character.WordRelations
 
@@ -1874,7 +1757,6 @@ mutual
    cases hp
    cases hc
    rfl
- theorem presentationSync15:True:=True.intro
 end
 def monoPairMul {I : Type} (a b : MonoPair I) : MonoPair I :=
   ⟨fun i => b.position (a.position i),fun i => a.phase i+b.phase (a.position i)⟩
@@ -1911,10 +1793,9 @@ def wordValuePair {I : Type} (v : ℕ → MonoPair I) (w : List ℕ) : MonoPair 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem wordValuePair_cons {I : Type} (v : ℕ → MonoPair I) (j : ℕ) (w : List ℕ) :
+ theorem zzbD {I : Type} (v : ℕ → MonoPair I) (j : ℕ) (w : List ℕ) :
      wordValuePair v (j::w)=monoPairMul (v j) (wordValuePair v w) := by
    simp only [wordValuePair,List.map_cons,List.prod_cons] <;> rfl
- theorem presentationSync16:True:=True.intro
 end
 def runPairWord {I : Type} (v : ℕ → MonoPair I) : List ℕ → I → I × ZMod 4
   | [],i => (i,0)
@@ -1924,18 +1805,17 @@ def runPairWord {I : Type} (v : ℕ → MonoPair I) : List ℕ → I → I × ZM
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem wordValuePair_run {I : Type} (v : ℕ → MonoPair I) (w : List ℕ) (i : I) :
+ theorem zzbN {I : Type} (v : ℕ → MonoPair I) (w : List ℕ) (i : I) :
      ((wordValuePair v w).position i,(wordValuePair v w).phase i)=runPairWord v w i := by
    induction w generalizing i with
    | nil => rfl
    | cons j w ih =>
-     rw [wordValuePair_cons]
+     rw [zzbD]
      change ((wordValuePair v w).position ((v j).position i),
        (v j).phase i+(wordValuePair v w).phase ((v j).position i)) =
          let t := runPairWord v w ((v j).position i)
          (t.1,(v j).phase i+t.2)
      rw [← ih ((v j).position i)]
- theorem presentationSync17:True:=True.intro
 end
 end D5Character
 
@@ -1955,7 +1835,7 @@ def rawPairWord (m : MD) : List ℕ → ℕ → ℕ × ℕ
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem rawRunPair_sound (m : MD) (w : List ℕ) (i : Fin (m.sizeMinusOne+1)) :
+ theorem zzb3 (m : MD) (w : List ℕ) (i : Fin (m.sizeMinusOne+1)) :
      ((runPairWord (pairGenerator m) w i).1.val,(runPairWord (pairGenerator m) w i).2.val)=
        rawPairWord m w i.val := by
    induction w generalizing i with
@@ -1965,27 +1845,25 @@ mutual
      have h := ih first
      have hp := congrArg Prod.fst h
      have hc := congrArg Prod.snd h
-     simp only [first,raw_generator_permutation] at hp hc
+     simp only [first,zg] at hp hc
      change ((runPairWord (pairGenerator m) w first).1.val,
        (generatorPhase m (pairGenCode j) i+(runPairWord (pairGenerator m) w first).2).val) =
          let t := rawPairWord m w (rawPermutation m (pairGenCode j).val i.val)
          (t.1,(rawPhase m (pairGenCode j).val i.val+t.2)%4)
      apply Prod.ext
      · exact hp
-     · rw [ZMod.val_add,raw_generator_phase]
+     · rw [ZMod.val_add,zf]
        rw [hc]
- theorem presentationSync18:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem rawPairWord_sound (m : MD) (w : List ℕ) (i : Fin (m.sizeMinusOne+1)) :
+ theorem zL (m : MD) (w : List ℕ) (i : Fin (m.sizeMinusOne+1)) :
      ((wordValuePair (pairGenerator m) w).position i |>.val,
        (wordValuePair (pairGenerator m) w).phase i |>.val)=rawPairWord m w i.val := by
    have h := congrArg (fun t : Fin (m.sizeMinusOne+1) × ZMod 4 => (t.1.val,t.2.val))
-     (wordValuePair_run (pairGenerator m) w i)
-   exact h.trans (rawRunPair_sound m w i)
- theorem presentationSync19:True:=True.intro
+     (zzbN (pairGenerator m) w i)
+   exact h.trans (zzb3 m w i)
 end
 def rawRelatorCheck (m : MD) : Bool :=
   (List.range 15).all (fun r => (List.range (m.sizeMinusOne+1)).all (fun i =>
@@ -1999,7 +1877,7 @@ def rawWordTableCheck (m : MD) : Bool :=
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem rawRelatorCheck_sound (m : MD) (checked : rawRelatorCheck m=true) :
+ theorem zO (m : MD) (checked : rawRelatorCheck m=true) :
      WordRelations.Relations (pairGenerator m) := by
    intro r
    have point (i : Fin (m.sizeMinusOne+1)) :
@@ -2011,8 +1889,8 @@ mutual
      have hi := List.all_eq_true.mp hr i.val (List.mem_range.mpr i.isLt)
      have same : rawPairWord m WordRelations.relLeft[r.val]! i.val=
          rawPairWord m WordRelations.relRight[r.val]! i.val := of_decide_eq_true hi
-     exact (rawPairWord_sound m WordRelations.relLeft[r.val]! i).trans
-       (same.trans (rawPairWord_sound m WordRelations.relRight[r.val]! i).symm)
+     exact (zL m WordRelations.relLeft[r.val]! i).trans
+       (same.trans (zL m WordRelations.relRight[r.val]! i).symm)
    apply MonoPair.ext
    · funext i
      apply Fin.ext
@@ -2020,12 +1898,11 @@ mutual
    · funext i
      apply ZMod.val_injective 4
      exact congrArg Prod.snd (point i)
- theorem presentationSync20:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem rawWordTableCheck_sound (m : MD) (checked : rawWordTableCheck m=true)
+ theorem zzaF (m : MD) (checked : rawWordTableCheck m=true)
      (h : Fin 32) :
      wordValuePair (pairGenerator m) (WordRelations.canonicalWord h.val)=
        (⟨generatorPermutation m h,generatorPhase m h⟩ : MonoPair (Fin (m.sizeMinusOne+1))) := by
@@ -2035,15 +1912,14 @@ mutual
        (rawPermutation m h.val i.val,rawPhase m h.val i.val) := by
      have hh := List.all_eq_true.mp checked h.val (List.mem_range.mpr h.isLt)
      have hi := List.all_eq_true.mp hh i.val (List.mem_range.mpr i.isLt)
-     exact (rawPairWord_sound m (WordRelations.canonicalWord h.val) i).trans (of_decide_eq_true hi)
+     exact (zL m (WordRelations.canonicalWord h.val) i).trans (of_decide_eq_true hi)
    apply MonoPair.ext
    · funext i
      apply Fin.ext
-     simpa only [raw_generator_permutation] using congrArg Prod.fst (point i)
+     simpa only [zg] using congrArg Prod.fst (point i)
    · funext i
      apply ZMod.val_injective 4
-     simpa only [raw_generator_phase] using congrArg Prod.snd (point i)
- theorem presentationSync21:True:=True.intro
+     simpa only [zf] using congrArg Prod.snd (point i)
 end
 end D5Character
 
@@ -2055,44 +1931,41 @@ def modelRowPair (m : MD) (h : Extra) : MonoPair (Fin (m.sizeMinusOne+1)) :=
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem modelRowPair_from_code (m : MD) (g : Fin 32) :
+ theorem zzaR (m : MD) (g : Fin 32) :
      modelRowPair m (eF g)=
        (⟨generatorPermutation m g,generatorPhase m g⟩ : MonoPair (Fin (m.sizeMinusOne+1))) := by
    apply MonoPair.ext
    · funext i
-     exact generatorPermutation_sound m g i
+     exact zr m g i
    · funext i
-     exact generatorPhase_sound m g i
- theorem presentationSync22:True:=True.intro
+     exact zzbl m g i
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem modelRowPair_hom (m : MD) (relators : rawRelatorCheck m=true)
+ theorem zzb5 (m : MD) (relators : rawRelatorCheck m=true)
      (rows : rawWordTableCheck m=true) (h : Extra) :
-     modelRowPair m h=WordRelations.extraWordHom (pairGenerator m) (rawRelatorCheck_sound m relators) h := by
-   have row := rawWordTableCheck_sound m rows (eC h)
+     modelRowPair m h=WordRelations.extraWordHom (pairGenerator m) (zO m relators) h := by
+   have row := zzaF m rows (eC h)
    have same : modelRowPair m h=
        (⟨generatorPermutation m (eC h),generatorPhase m (eC h)⟩ :
          MonoPair (Fin (m.sizeMinusOne+1))) := by
-     simpa only [extraFromCode_extraCode] using modelRowPair_from_code m (eC h)
+     simpa only [za] using zzaR m (eC h)
    exact same.trans row.symm
- theorem presentationSync23:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem rawFrequencyCheck_sound (m : MD) (frequency : rawFrequencyCheck m=true) :
+ theorem zzaG (m : MD) (frequency : rawFrequencyCheck m=true) :
      ∀ h i,fM m (pM m h i)=aS h*fM m i := by
    intro h i
    obtain ⟨g,rfl⟩ : ∃ g : Fin 32,eF g=h :=
-     ⟨eC h,extraFromCode_extraCode h⟩
+     ⟨eC h,za h⟩
    have hi : rawFrequency m (rawPermutation m g.val i.val)=
        (rawActions[g.val]!*rawFrequency m i.val)%105 :=
      of_decide_eq_true (raw_all (raw_all frequency g) i)
    apply ZMod.val_injective 105
-   simpa only [ZMod.val_mul,raw_action_values,raw_model_frequency,raw_model_permutation] using hi
- theorem presentationSync24:True:=True.intro
+   simpa only [ZMod.val_mul,zzbP,zk,zzaX] using hi
 end
 def presentationCheck (m : MD) : Bool :=
   rawRelatorCheck m && (rawWordTableCheck m && rawFrequencyCheck m)
@@ -2100,12 +1973,12 @@ def presentationCheck (m : MD) : Bool :=
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem valid_of_presentation (m : MD) (checked : presentationCheck m=true) : m.Valid := by
+ theorem zzaW (m : MD) (checked : presentationCheck m=true) : m.Valid := by
    have relators := (Bool.and_eq_true_iff.mp checked).1
    have rows := (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp checked).2).1
    have frequency := (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp checked).2).2
-   let hom := WordRelations.extraWordHom (pairGenerator m) (rawRelatorCheck_sound m relators)
-   have all_rows (h : Extra) : modelRowPair m h=hom h := modelRowPair_hom m relators rows h
+   let hom := WordRelations.extraWordHom (pairGenerator m) (zO m relators)
+   have all_rows (h : Extra) : modelRowPair m h=hom h := zzb5 m relators rows h
    have one : modelRowPair m 1=1 := (all_rows 1).trans hom.map_one
    have mul (h k : Extra) : modelRowPair m (h*k)=modelRowPair m h*modelRowPair m k := by
      calc
@@ -2113,7 +1986,7 @@ mutual
        _=hom h*hom k := hom.map_mul _ _
        _=modelRowPair m h*modelRowPair m k := by rw [← all_rows h,← all_rows k]
    unfold MD.Valid
-   refine ⟨?_,?_,?_,rawFrequencyCheck_sound m frequency⟩
+   refine ⟨?_,?_,?_,zzaG m frequency⟩
    · intro i
      exact ⟨congrArg (fun p : MonoPair (Fin (m.sizeMinusOne+1)) => p.position i) one,
        congrArg (fun p : MonoPair (Fin (m.sizeMinusOne+1)) => p.phase i) one⟩
@@ -2121,7 +1994,6 @@ mutual
      exact congrArg (fun p : MonoPair (Fin (m.sizeMinusOne+1)) => p.position i) (mul h k)
    · intro h k i
      exact congrArg (fun p : MonoPair (Fin (m.sizeMinusOne+1)) => p.phase i) (mul h k)
- theorem presentationSync25:True:=True.intro
 end
 end D5Character
 
@@ -2403,7 +2275,7 @@ end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem all_raw_model_checks (i : Fin 156) : rM i=true := by
+ theorem z0 (i : Fin 156) : rM i=true := by
    fin_cases i
    · exact m0
    · exact m1
@@ -2561,23 +2433,20 @@ mutual
    · exact m153
    · exact m154
    · exact m155
- theorem k102:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem all_model_uniform (i : Fin 156) (h : Fin 32) (x : ModelPosition i) :
+ theorem zzbY (i : Fin 156) (h : Fin 32) (x : ModelPosition i) :
      (generatorPermutation (mD i) h x=x) ↔
        (generatorPermutation (mD i) h 0=0) :=
-   rawUniformCheck_sound (mD i) (Bool.and_eq_true_iff.mp (all_raw_model_checks i)).2 h x
- theorem k104:True:=True.intro
+   zzaY (mD i) (Bool.and_eq_true_iff.mp (z0 i)).2 h x
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem all_models_valid (i : Fin 156) : (mD i).Valid :=
-   valid_of_presentation (mD i) (Bool.and_eq_true_iff.mp (all_raw_model_checks i)).1
- theorem presentationAllSync:True:=True.intro
+ theorem zV (i : Fin 156) : (mD i).Valid :=
+   zzaW (mD i) (Bool.and_eq_true_iff.mp (z0 i)).1
 end
 end D5Character
 namespace D5Character
@@ -2591,7 +2460,7 @@ def groupCode (g : WG) : Fin 3360 :=
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem groupFromNat_groupCode (g : WG) : groupFromNat (groupCode g).val=g := by
+ theorem zzaS (g : WG) : groupFromNat (groupCode g).val=g := by
    have he := (eC g.right).isLt
    have ha : (groupCode g).val/32=g.left.toAdd.val := by dsimp [groupCode]; omega
    have hb : (groupCode g).val%32=(eC g.right).val := by dsimp [groupCode]; omega
@@ -2602,8 +2471,7 @@ mutual
    · change eF ⟨(groupCode g).val%32,Nat.mod_lt _ (by decide)⟩=g.right
      have hi : (⟨(groupCode g).val%32,Nat.mod_lt _ (by decide)⟩ : Fin 32)=eC g.right :=
        Fin.ext hb
-     rw [hi,extraFromCode_extraCode]
- theorem k106:True:=True.intro
+     rw [hi,za]
 end
 def classCodesWords : Array ℕ := #[47011166576121763490150148268536680316438931368342157556779736307456218793270951843883812690179305540311756912819818208367667078976165486064615229563790948791804613487434686724479845421890598316214703594154377906624043654896947200,196007686058386974112998959618293385871673073918273320761706475832223336631964667845635182994033102778859413047785824695938802553611465893396912123521145316554072329190965964870687364033853502355547405748235499507407357604019048576,49361870682695481718715197964265010590063163304481907333951483488698427545079617307720403314916069920]
 def classCodes (n : ℕ) : ℕ := mdBits (classCodesWords[n/64]!) 12 (n%64)
@@ -2627,27 +2495,25 @@ def extraProductCode (h k : Fin 32) : Fin 32 :=
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem extra_product_code_sound : ∀ h k : Fin 32,
+ theorem zzay : ∀ h k : Fin 32,
      eF (extraProductCode h k)=eF h*eF k := by
    decide +kernel
- theorem k107:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem extra_action_code_sound : ∀ h : Fin 32,
+ theorem zzaI : ∀ h : Fin 32,
      (extraActionData[h.val]! : ZMod 105)=aS (eF h) := by
    decide +kernel
- theorem k108:True:=True.intro
 end
 def codedGroupProduct (n m : ℕ) : ℕ :=
   32*((n/32+extraActionData[n%32]!*(m/32))%105)+(extraProductData[n%32]!)[m%32]!%32
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem groupFromNat_codedProduct (n m : ℕ) :
+ theorem zv (n m : ℕ) :
      groupFromNat (codedGroupProduct n m)=groupFromNat n*groupFromNat m := by
-   have ha := extra_action_code_sound ⟨n%32,Nat.mod_lt _ (by decide)⟩
+   have ha := zzaI ⟨n%32,Nat.mod_lt _ (by decide)⟩
    have he : (extraProductData[n%32]!)[m%32]!%32<32 := Nat.mod_lt _ (by decide)
    have hq : codedGroupProduct n m/32=(n/32+extraActionData[n%32]!*(m/32))%105 := by
      unfold codedGroupProduct
@@ -2667,8 +2533,7 @@ mutual
          extraProductCode ⟨n%32,Nat.mod_lt _ (by decide)⟩ ⟨m%32,Nat.mod_lt _ (by decide)⟩ :=
        Fin.ext hr
      exact (congrArg eF hf).trans
-       (extra_product_code_sound ⟨n%32,Nat.mod_lt _ (by decide)⟩ ⟨m%32,Nat.mod_lt _ (by decide)⟩)
- theorem k109:True:=True.intro
+       (zzay ⟨n%32,Nat.mod_lt _ (by decide)⟩ ⟨m%32,Nat.mod_lt _ (by decide)⟩)
 end
 def coverCodeCheck (n : ℕ) : Bool :=
   decide (codedGroupProduct (coverConjugator (n)) (classCodes ((coverIndex n).val)) =
@@ -2679,11 +2544,10 @@ def normalWitnesses : Array ℕ := #[0,0,19,19,0,0,19,19,13,13,11,11,13,13,11,11
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem normal_parameters : ∀ h : Fin 32,
+ theorem zzaB : ∀ h : Fin 32,
      0 < normalPeriods[h.val]! ∧ normalPeriods[h.val]!  ≤  105 ∧
      (1-aS (eF h))*(normalWitnesses[h.val]! : ZMod 105)=
        (normalPeriods[h.val]! : ZMod 105) := by decide +kernel
- theorem ncSync0:True:=True.intro
 end
 def normalReductionCode (n : ℕ) : ℕ :=
   32*((n/32)%normalPeriods[n%32]!)+n%32
@@ -2695,7 +2559,7 @@ def normalConjugator (n : ℕ) : WG :=
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem groupFromNat_pair (a : ℕ) (h : Fin 32) :
+ theorem zzbU (a : ℕ) (h : Fin 32) :
      groupFromNat (32*a+h.val)=⟨Multiplicative.ofAdd (a : ZMod 105),eF h⟩ := by
    have hd : (32*a+h.val)/32=a := by omega
    have hm : (32*a+h.val)%32=h.val := by omega
@@ -2705,12 +2569,11 @@ mutual
      rw [hd]
    · change eF ⟨(32*a+h.val)%32,Nat.mod_lt _ (by decide)⟩=eF h
      exact congrArg eF (Fin.ext hm)
- theorem ncSync1:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem normal_reduction (n : ℕ) :
+ theorem zzb4 (n : ℕ) :
      groupFromNat n=normalConjugator n*groupFromNat (normalReductionCode n)*(normalConjugator n)⁻¹ := by
    let h : Fin 32 := ⟨n%32,Nat.mod_lt _ (by decide)⟩
    let a : ℕ := n/32
@@ -2719,7 +2582,7 @@ mutual
    let c : ZMod 105 := w*(a/d : ℕ)
    let u : WG := ⟨Multiplicative.ofAdd c,1⟩
    let r : WG := ⟨Multiplicative.ofAdd ((a%d : ℕ) : ZMod 105),eF h⟩
-   have cert : (1-aS (eF h))*w=(d : ZMod 105) := (normal_parameters h).2.2
+   have cert : (1-aS (eF h))*w=(d : ZMod 105) := (zzaB h).2.2
    have identity : (a : ZMod 105)=((a%d : ℕ) : ZMod 105)+
        (1-aS (eF h))*c := by
      calc
@@ -2731,13 +2594,13 @@ mutual
          rw [← cert]
          exact congrArg (fun t : ZMod 105 => ((a%d : ℕ) : ZMod 105)+t)
            (mul_assoc (1-aS (eF h)) w ((a/d : ℕ) : ZMod 105))
-   have reduced : groupFromNat (normalReductionCode n)=r := groupFromNat_pair (a%d) h
+   have reduced : groupFromNat (normalReductionCode n)=r := zzbU (a%d) h
    have conjugator : normalConjugator n=u := rfl
    have commute : groupFromNat n*u=u*r := by
      apply SemidirectProduct.ext
      · change Multiplicative.ofAdd ((a : ZMod 105)+aS (eF h)*c)=
          Multiplicative.ofAdd (c+aS 1*((a%d : ℕ) : ZMod 105))
-       rw [actionScalar_one,one_mul]
+       rw [zzaN,one_mul]
        apply congrArg Multiplicative.ofAdd
        rw [identity]
        ring
@@ -2748,24 +2611,22 @@ mutual
      _=(u*r)*u⁻¹ := congrArg (fun x => x*u⁻¹) commute
      _=normalConjugator n*groupFromNat (normalReductionCode n)*(normalConjugator n)⁻¹ := by
        rw [conjugator,reduced]
- theorem ncSync2:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem cover_code_point (n : ℕ) (checked : coverCodeCheck n=true) :
+ theorem zzcb (n : ℕ) (checked : coverCodeCheck n=true) :
      ∃ i : Fin 156,∃ u : WG,groupFromNat n=u*classRepresentative i*u⁻¹ := by
    have eq : codedGroupProduct (coverConjugator n) (classCodes (coverIndex n).val)=
        codedGroupProduct n (coverConjugator n) := of_decide_eq_true checked
    have h := congrArg groupFromNat eq
-   rw [groupFromNat_codedProduct,groupFromNat_codedProduct] at h
+   rw [zv,zv] at h
    let u := groupFromNat (coverConjugator n)
    change u*classRepresentative (coverIndex n)=groupFromNat n*u at h
    refine ⟨coverIndex n,u,?_⟩
    calc
      groupFromNat n=(groupFromNat n*u)*u⁻¹ := by simp only [mul_assoc,mul_inv_cancel,mul_one]
      _=(u*classRepresentative (coverIndex n))*u⁻¹ := congrArg (fun x => x*u⁻¹) h.symm
- theorem ncSync4:True:=True.intro
 end
 def reducedCoverCheck (h : ℕ) : Bool :=
   (List.range normalPeriods[h]!).all (fun a => coverCodeCheck (32*a+h))
@@ -2822,21 +2683,21 @@ set_option maxHeartbeats 4000000 in
 mutual
  theorem reducedCover24:reducedCoverCheck 24=true:=by decide +kernel
  theorem reducedCover25:reducedCoverCheck 25=true:=by decide +kernel
- theorem reducedCover26:reducedCoverCheck 26=true:=by decide +kernel
- theorem reducedCover27:reducedCoverCheck 27=true:=by decide +kernel
+ theorem zzdP:reducedCoverCheck 26=true:=by decide +kernel
+ theorem zzdO:reducedCoverCheck 27=true:=by decide +kernel
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem reducedCover28:reducedCoverCheck 28=true:=by decide +kernel
- theorem reducedCover29:reducedCoverCheck 29=true:=by decide +kernel
- theorem reducedCover30:reducedCoverCheck 30=true:=by decide +kernel
- theorem reducedCover31:reducedCoverCheck 31=true:=by decide +kernel
+ theorem zzdN:reducedCoverCheck 28=true:=by decide +kernel
+ theorem zzdM:reducedCoverCheck 29=true:=by decide +kernel
+ theorem zzdL:reducedCoverCheck 30=true:=by decide +kernel
+ theorem zzdK:reducedCoverCheck 31=true:=by decide +kernel
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem all_reduced_cover (h : Fin 32) : reducedCoverCheck h.val=true := by
+ theorem zzbX (h : Fin 32) : reducedCoverCheck h.val=true := by
    fin_cases h
    · exact reducedCover0
    · exact reducedCover1
@@ -2864,40 +2725,37 @@ mutual
    · exact reducedCover23
    · exact reducedCover24
    · exact reducedCover25
-   · exact reducedCover26
-   · exact reducedCover27
-   · exact reducedCover28
-   · exact reducedCover29
-   · exact reducedCover30
-   · exact reducedCover31
- theorem ncSync5:True:=True.intro
+   · exact zzdP
+   · exact zzdO
+   · exact zzdN
+   · exact zzdM
+   · exact zzdL
+   · exact zzdK
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem reduced_cover_point (h : Fin 32) (a : ℕ) (bound : a < normalPeriods[h.val]!) :
+ theorem zzby (h : Fin 32) (a : ℕ) (bound : a < normalPeriods[h.val]!) :
      coverCodeCheck (32*a+h.val)=true :=
-   List.all_eq_true.mp (all_reduced_cover h) a (List.mem_range.mpr bound)
- theorem ncSync6:True:=True.intro
+   List.all_eq_true.mp (zzbX h) a (List.mem_range.mpr bound)
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem conjugacy_cover : ∀ g : WG,∃ i h,g=h*classRepresentative i*h⁻¹ := by
+ theorem zzdH : ∀ g : WG,∃ i h,g=h*classRepresentative i*h⁻¹ := by
    intro g
    let n := (groupCode g).val
    let h : Fin 32 := ⟨n%32,Nat.mod_lt _ (by decide)⟩
    have checked : coverCodeCheck (normalReductionCode n)=true :=
-     reduced_cover_point h (n/32%normalPeriods[h.val]!) (Nat.mod_lt _ (normal_parameters h).1)
-   obtain ⟨i,v,hv⟩ := cover_code_point (normalReductionCode n) checked
+     zzby h (n/32%normalPeriods[h.val]!) (Nat.mod_lt _ (zzaB h).1)
+   obtain ⟨i,v,hv⟩ := zzcb (normalReductionCode n) checked
    refine ⟨i,normalConjugator n*v,?_⟩
    calc
-     g=groupFromNat n := (groupFromNat_groupCode g).symm
-     _=normalConjugator n*groupFromNat (normalReductionCode n)*(normalConjugator n)⁻¹ := normal_reduction n
+     g=groupFromNat n := (zzaS g).symm
+     _=normalConjugator n*groupFromNat (normalReductionCode n)*(normalConjugator n)⁻¹ := zzb4 n
      _=(normalConjugator n*v)*classRepresentative i*(normalConjugator n*v)⁻¹ := by
        rw [hv]
        simp only [mul_inv_rev,mul_assoc]
- theorem ncSync7:True:=True.intro
 end
 
 end D5Character
@@ -2909,22 +2767,20 @@ def modelFrequencyTag (f : ZMod 105) : ℕ := frequencyOrbitTags[f.val]!
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem all_model_frequency_tags : ∀ i : Fin 156,∀ x : ModelPosition i,
+ theorem zz : ∀ i : Fin 156,∀ x : ModelPosition i,
      modelFrequencyTag (fM (mD i) x)=(modelFamilyTags (i.val)) := by
    decide +kernel
- theorem k140:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem model_frequency_ne_of_family_ne (i j : Fin 156)
+ theorem zI (i j : Fin 156)
      (different : (modelFamilyTags (i.val)) ≠ (modelFamilyTags (j.val)))
      (x : ModelPosition i) (y : ModelPosition j) :
      fM (mD i) x ≠ fM (mD j) y := by
    intro equal
    apply different
-   rw [← all_model_frequency_tags i x,← all_model_frequency_tags j y,equal]
- theorem k141:True:=True.intro
+   rw [← zz i x,← zz j y,equal]
 end
 def eP (m : MD) (h : Fin 32) (i : Fin (m.sizeMinusOne+1)) :
     Fin (m.sizeMinusOne+1) :=
@@ -2934,18 +2790,16 @@ def eH (m : MD) (h : Fin 32) (i : Fin (m.sizeMinusOne+1)) : ZMod 4 :=
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem permutation_from_code (m : MD) (h : Fin 32) (i : Fin (m.sizeMinusOne+1)) :
+ theorem zQ (m : MD) (h : Fin 32) (i : Fin (m.sizeMinusOne+1)) :
      pM m (eF h) i=eP m h i := by
-   simp only [pM,eP,extraCode_extraFromCode]
- theorem k142:True:=True.intro
+   simp only [pM,eP,zd]
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem phase_from_code (m : MD) (h : Fin 32) (i : Fin (m.sizeMinusOne+1)) :
+ theorem zzba (m : MD) (h : Fin 32) (i : Fin (m.sizeMinusOne+1)) :
      pH m (eF h) i=eH m h i := by
-   simp only [pH,eH,extraCode_extraFromCode]
- theorem k143:True:=True.intro
+   simp only [pH,eH,zd]
 end
 def dataGaussianReal (p : ZMod 4) : ℤ := (#[1,0,-1,0] : Array ℤ)[p.val]!
 def dataGaussianImag (p : ZMod 4) : ℤ := (#[0,1,0,-1] : Array ℤ)[p.val]!
@@ -2965,7 +2819,7 @@ namespace D5Character
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem sum_uniform_permutations {H I J A R : Type}
+ theorem zw {H I J A R : Type}
      [Fintype H] [Fintype I] [Fintype J]
      [DecidableEq I] [DecidableEq J] [DecidableEq A] [AddCommMonoid R]
      (p : H → I → I) (q : H → J → J) (i0 : I) (j0 : J)
@@ -2987,16 +2841,14 @@ mutual
        simp [hq,qy]
    · have px (x : I) : p h x≠x := fun hx => hp ((uniform_p h x).mp hx)
      simp [hp,px]
- theorem k144:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem encoded_uniform (i : Fin 156) (h : Fin 32) (x : ModelPosition i) :
+ theorem zH (i : Fin 156) (h : Fin 32) (x : ModelPosition i) :
      (eP (mD i) h x=x) ↔
        (eP (mD i) h 0=0) := by
-   simpa only [eP,generatorPermutation] using all_model_uniform i h x
- theorem k145:True:=True.intro
+   simpa only [eP,generatorPermutation] using zzbY i h x
 end
 def fastGramReal (i j : Fin 156) : ℤ :=
   ∑ h : Fin 32,if eP (mD i) h 0=0 ∧
@@ -3015,26 +2867,24 @@ def fastGramImag (i j : Fin 156) : ℤ :=
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem gaussianGramReal_fast (i j : Fin 156) : gaussianGramReal i j=fastGramReal i j := by
-   exact sum_uniform_permutations
+ theorem zza2 (i j : Fin 156) : gaussianGramReal i j=fastGramReal i j := by
+   exact zw
      (eP (mD i)) (eP (mD j)) 0 0
      (fM (mD i)) (fM (mD j))
-     (encoded_uniform i) (encoded_uniform j)
+     (zH i) (zH j)
      (fun h x y => dataGaussianReal
        (eH (mD i) h x-eH (mD j) h y))
- theorem k146:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem gaussianGramImag_fast (i j : Fin 156) : gaussianGramImag i j=fastGramImag i j := by
-   exact sum_uniform_permutations
+ theorem zza3 (i j : Fin 156) : gaussianGramImag i j=fastGramImag i j := by
+   exact zw
      (eP (mD i)) (eP (mD j)) 0 0
      (fM (mD i)) (fM (mD j))
-     (encoded_uniform i) (encoded_uniform j)
+     (zH i) (zH j)
      (fun h x y => dataGaussianImag
        (eH (mD i) h x-eH (mD j) h y))
- theorem k147:True:=True.intro
 end
 end D5Character
 namespace D5Character
@@ -3045,7 +2895,7 @@ def rawNatSum (n : ℕ) (f : ℕ → ℤ) : ℤ := ((List.range n).map f).sum
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem rawNatSum_eq_fin (n : ℕ) (f : ℕ → ℤ) :
+ theorem zzaK (n : ℕ) (f : ℕ → ℤ) :
      rawNatSum n f = ∑ i : Fin n,f i.val := by
    induction n with
    | zero => simp [rawNatSum]
@@ -3054,7 +2904,6 @@ mutual
        List.sum_singleton,Fin.sum_univ_castSucc]
      change rawNatSum n f+f n=(∑ i : Fin n,f i.val)+f n
      rw [ih]
- theorem rawGramSync0:True:=True.intro
 end
 def rawGaussReal (a b : ℕ) : ℤ :=
   if (a+4-b)%4=0 then 1 else if (a+4-b)%4=2 then -1 else 0
@@ -3080,38 +2929,34 @@ def rawDataImag (p : ZMod 4) : ℤ := (#[0,1,0,-1] : Array ℤ)[p.val]!
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem raw_gauss_real_sound : ∀ a b : ZMod 4,
+ theorem zzbh : ∀ a b : ZMod 4,
      rawDataReal (a-b)=rawGaussReal a.val b.val := by decide +kernel
- theorem rawGramSync1:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem raw_gauss_imag_sound : ∀ a b : ZMod 4,
+ theorem zzbi : ∀ a b : ZMod 4,
      rawDataImag (a-b)=rawGaussImag a.val b.val := by decide +kernel
- theorem rawGramSync2:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem raw_fixed_iff (m : MD) (h : Fin 32) :
+ theorem zzbM (m : MD) (h : Fin 32) :
      (generatorPermutation m h 0=0) ↔ rawPermutation m h.val 0=0 := by
-   simp only [Fin.ext_iff,raw_generator_permutation,Fin.val_zero]
- theorem rawGramSync3:True:=True.intro
+   simp only [Fin.ext_iff,zg,Fin.val_zero]
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem raw_frequency_iff (m n : MD) (x : Fin (m.sizeMinusOne+1))
+ theorem zzaA (m n : MD) (x : Fin (m.sizeMinusOne+1))
      (y : Fin (n.sizeMinusOne+1)) :
      (fM m x=fM n y) ↔ rawFrequency m x.val=rawFrequency n y.val := by
    constructor
    · intro h
-     rw [← raw_model_frequency m x,← raw_model_frequency n y,h]
+     rw [← zk m x,← zk n y,h]
    · intro h
      apply ZMod.val_injective 105
-     simpa only [raw_model_frequency] using h
- theorem rawGramSync4:True:=True.intro
+     simpa only [zk] using h
 end
 def finiteRawGramReal (m n : MD) : ℤ :=
   ∑ h : Fin 32,if generatorPermutation m h 0=0 ∧ generatorPermutation n h 0=0 then
@@ -3128,44 +2973,42 @@ def finiteRawGramImag (m n : MD) : ℤ :=
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem rawGramReal_sound (m n : MD) : finiteRawGramReal m n=rawGramReal m n := by
+ theorem zzbQ (m n : MD) : finiteRawGramReal m n=rawGramReal m n := by
    unfold finiteRawGramReal rawGramReal
-   simp_rw [rawNatSum_eq_fin]
+   simp_rw [zzaK]
    apply Finset.sum_congr rfl
    intro h _
-   simp only [raw_fixed_iff]
+   simp only [zzbM]
    split_ifs
    · apply Finset.sum_congr rfl
      intro x _
      apply Finset.sum_congr rfl
      intro y _
-     simp only [raw_frequency_iff]
+     simp only [zzaA]
      split_ifs
-     · rw [raw_gauss_real_sound,raw_generator_phase,raw_generator_phase]
+     · rw [zzbh,zf,zf]
      · rfl
    · rfl
- theorem rawGramSync5:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem rawGramImag_sound (m n : MD) : finiteRawGramImag m n=rawGramImag m n := by
+ theorem zzbR (m n : MD) : finiteRawGramImag m n=rawGramImag m n := by
    unfold finiteRawGramImag rawGramImag
-   simp_rw [rawNatSum_eq_fin]
+   simp_rw [zzaK]
    apply Finset.sum_congr rfl
    intro h _
-   simp only [raw_fixed_iff]
+   simp only [zzbM]
    split_ifs
    · apply Finset.sum_congr rfl
      intro x _
      apply Finset.sum_congr rfl
      intro y _
-     simp only [raw_frequency_iff]
+     simp only [zzaA]
      split_ifs
-     · rw [raw_gauss_imag_sound,raw_generator_phase,raw_generator_phase]
+     · rw [zzbi,zf,zf]
      · rfl
    · rfl
- theorem rawGramSync6:True:=True.intro
 end
 end D5Character
 
@@ -3173,16 +3016,14 @@ namespace D5Character
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem fastGramReal_raw (i j : Fin 156) :
-     fastGramReal i j=rawGramReal (mD i) (mD j) := rawGramReal_sound (mD i) (mD j)
- theorem rawGramBridgeSync0:True:=True.intro
+ theorem zzb7 (i j : Fin 156) :
+     fastGramReal i j=rawGramReal (mD i) (mD j) := zzbQ (mD i) (mD j)
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem fastGramImag_raw (i j : Fin 156) :
-     fastGramImag i j=rawGramImag (mD i) (mD j) := rawGramImag_sound (mD i) (mD j)
- theorem rawGramBridgeSync1:True:=True.intro
+ theorem zzb8 (i j : Fin 156) :
+     fastGramImag i j=rawGramImag (mD i) (mD j) := zzbR (mD i) (mD j)
 end
 end D5Character
 
@@ -3203,8 +3044,7 @@ def gramFamilyFirst (i : Fin 156) : ℕ := gramFamilyStarts[(modelFamilyTags (i.
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem gram_family_first_le : ∀ i : Fin 156,gramFamilyFirst i  ≤  i.val := by decide +kernel
- theorem k148:True:=True.intro
+ theorem zZ : ∀ i : Fin 156,gramFamilyFirst i  ≤  i.val := by decide +kernel
 end
 def gramPairLocation (n : ℕ) : ℕ :=
   let i : Fin 156 := ⟨n/156%156,Nat.mod_lt _ (by decide)⟩
@@ -3494,7 +3334,7 @@ end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem all_gramCoverageCheck_blocks (i : Fin 156) : hC i=true := by
+ theorem zzac (i : Fin 156) : hC i=true := by
    fin_cases i
    · exact h0
    · exact h1
@@ -3652,22 +3492,21 @@ mutual
    · exact h153
    · exact h154
    · exact h155
- theorem k149:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem gram_pair_coverage (i j : Fin 156)
+ theorem zzbH (i j : Fin 156)
      (same : (modelFamilyTags (i.val)) = (modelFamilyTags (j.val))) (lower : j.val  ≤  i.val) :
      gramPairLocation (i.val*156+j.val)<708 ∧
        (gramPairs (gramPairLocation (i.val*156+j.val))) = i.val*156+j.val := by
-   have hi := gram_family_first_le i
-   have hj := gram_family_first_le j
+   have hi := zZ i
+   have hj := zZ j
    have hf : gramFamilyFirst i=gramFamilyFirst j := congrArg (fun t => gramFamilyStarts[t]!) same
    rw [← hf] at hj
    let k := j.val-gramFamilyFirst i
    have hk : k< i.val-gramFamilyFirst i+1 := by dsimp [k];omega
-   have hc := List.all_eq_true.mp (all_gramCoverageCheck_blocks i) k (List.mem_range.mpr hk)
+   have hc := List.all_eq_true.mp (zzac i) k (List.mem_range.mpr hk)
    have ht : gramRowStarts[i.val]!+k<708 ∧
        (gramPairs (gramRowStarts[i.val]!+k)) = i.val*156+(gramFamilyFirst i+k) :=
      of_decide_eq_true hc
@@ -3678,22 +3517,20 @@ mutual
    have he : gramFamilyFirst i+k=j.val := by dsimp [k];omega
    rw [hp]
    simpa only [he] using ht
- theorem k150:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem all_gramCoverageCheck (n : Fin 24336) : gramCoverageCheck n.val=true := by
+ theorem zza9 (n : Fin 24336) : gramCoverageCheck n.val=true := by
    by_cases hs : (modelFamilyTags (n.val/156%156)) = (modelFamilyTags (n.val%156)) ∧
        n.val%156  ≤  n.val/156%156
    · let i : Fin 156 := ⟨n.val/156%156,Nat.mod_lt _ (by decide)⟩
      let j : Fin 156 := ⟨n.val%156,Nat.mod_lt _ (by decide)⟩
-     have hc := gram_pair_coverage i j hs.1 hs.2
+     have hc := zzbH i j hs.1 hs.2
      have he : i.val*156+j.val=n.val := by dsimp [i,j];omega
      rw [he] at hc
      simpa only [gramCoverageCheck,if_pos hs,decide_eq_true_eq] using hc
    · simp only [gramCoverageCheck,if_neg hs]
- theorem k151:True:=True.intro
 end
 def selectedGramCheck (n : ℕ) : Bool := gramCheck (gramPairs (n))
 def gC (n : ℕ) : Bool := selectedGramCheck n
@@ -4543,7 +4380,7 @@ end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem all_selectedGramCheck (n : Fin 708) : selectedGramCheck n.val=true := by
+ theorem zza8 (n : Fin 708) : selectedGramCheck n.val=true := by
    change gC n.val=true
    fin_cases n
    · exact g0
@@ -5254,7 +5091,6 @@ mutual
    · exact g705
    · exact g706
    · exact g707
- theorem k152:True:=True.intro
 end
 end D5Character
 open scoped BigOperators
@@ -5266,17 +5102,16 @@ def modelScalar (m : MD) (χ : AddChar (ZMod 105) k) (ψ : AddChar (ZMod 4) k)
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem modelScalar_one (m : MD) (valid : m.Valid)
+ theorem zzdF (m : MD) (valid : m.Valid)
      (χ : AddChar (ZMod 105) k) (ψ : AddChar (ZMod 4) k) (i : Fin (m.sizeMinusOne+1)) :
      modelScalar m χ ψ 1 i = 1 := by
    change χ ((0 : ZMod 105)*fM m i) * ψ (pH m 1 i)=1
    rw [zero_mul,(valid.1 i).2,χ.map_zero_eq_one,ψ.map_zero_eq_one,one_mul]
- theorem k153:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem modelScalar_mul (m : MD) (valid : m.Valid)
+ theorem zzdG (m : MD) (valid : m.Valid)
      (χ : AddChar (ZMod 105) k) (ψ : AddChar (ZMod 4) k)
      (g h : WG) (i : Fin (m.sizeMinusOne+1)) :
      modelScalar m χ ψ (g*h) i =
@@ -5291,38 +5126,35 @@ mutual
        h.left.toAdd*(aS g.right*fM m i) := by ring
    rw [ha]
    ring
- theorem k154:True:=True.intro
 end
 def pR (m : MD) (valid : m.Valid)
     (χ : AddChar (ZMod 105) k) (ψ : AddChar (ZMod 4) k) :
     Representation k WG (Fin (m.sizeMinusOne+1) → k) :=
   monomialRepresentation
     (fun g => pM m g.right) (modelScalar m χ ψ)
-    (fun i => (valid.1 i).1) (modelScalar_one m valid χ ψ)
-    (fun g h i => valid.2.1 g.right h.right i) (modelScalar_mul m valid χ ψ)
+    (fun i => (valid.1 i).1) (zzdF m valid χ ψ)
+    (fun g h i => valid.2.1 g.right h.right i) (zzdG m valid χ ψ)
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem phaseRepresentation_character (m : MD) (valid : m.Valid)
+ theorem zl (m : MD) (valid : m.Valid)
      (χ : AddChar (ZMod 105) k) (ψ : AddChar (ZMod 4) k) (g : WG) :
      (pR m valid χ ψ).character g =
        ∑ i, if pM m g.right i = i then
          χ (g.left.toAdd*fM m i) * ψ (pH m g.right i) else 0 := by
-   exact monomialLinear_trace _ _
- theorem k155:True:=True.intro
+   exact zY _ _
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem phaseRepresentation_character_inverse (m : MD) (valid : m.Valid)
+ theorem zt (m : MD) (valid : m.Valid)
      (χ : AddChar (ZMod 105) k) (ψ : AddChar (ZMod 4) k) (g : WG) :
      (pR m valid χ ψ).character g⁻¹ =
        ∑ i, if pM m g.right i = i then
          χ (-(g.left.toAdd*fM m i)) * ψ (-pH m g.right i) else 0 := by
    unfold pR
-   rw [monomialRepresentation_character_inverse]
+   rw [zo]
    simp only [modelScalar,χ.map_neg_eq_inv,ψ.map_neg_eq_inv,mul_inv_rev,mul_comm]
- theorem k156:True:=True.intro
 end
 end D5Character
 open scoped BigOperators
@@ -5332,21 +5164,20 @@ def witnessCoordinates : WG ≃ ZMod 105 × Fin 32 where
   invFun p := ⟨Multiplicative.ofAdd p.1,eF p.2⟩
   left_inv g := by
     cases g
-    simp only [extraFromCode_extraCode]
+    simp only [za]
     rfl
   right_inv p := by
     cases p
-    simp only [extraCode_extraFromCode]
+    simp only [zd]
     rfl
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem sum_witness_coordinates {R : Type} [AddCommMonoid R] (f : WG → R) :
+ theorem zzaC {R : Type} [AddCommMonoid R] (f : WG → R) :
      (∑ g,f g) = ∑ h : Fin 32,∑ a : ZMod 105,
        f ⟨Multiplicative.ofAdd a,eF h⟩ := by
    rw [← witnessCoordinates.symm.sum_comp f,Fintype.sum_prod_type,Finset.sum_comm]
    rfl
- theorem k157:True:=True.intro
 end
 variable {k : Type} [Field k]
 set_option maxRecDepth 20000 in
@@ -5361,9 +5192,8 @@ mutual
    apply Finset.sum_congr rfl
    intro i _
    by_cases h : active i
-   · simpa only [if_pos h] using phaseRootChar_gaussian z primitive (phase i)
+   · simpa only [if_pos h] using zzaP z primitive (phase i)
    · simp [h]
- theorem k158:True:=True.intro
 end
 def gaussianDataReal (m n : MD) : ℤ :=
   ∑ h : Fin 32,∑ x : Fin (m.sizeMinusOne+1),∑ y : Fin (n.sizeMinusOne+1),
@@ -5384,7 +5214,7 @@ def gaussianDataImag (m n : MD) : ℤ :=
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem phase_character_pair_sum_data (z : k) (primitive : IsPrimitiveRoot z 420)
+ theorem zR (z : k) (primitive : IsPrimitiveRoot z 420)
      (m n : MD) (valid_i : m.Valid) (valid_j : n.Valid) :
      (∑ g : WG,
        (pR m valid_i
@@ -5392,8 +5222,8 @@ mutual
        (pR n valid_j
          (nRC z primitive.pow_eq_one) (pRC z primitive.pow_eq_one)).character g⁻¹) =
        105*((gaussianDataReal m n : k)+(gaussianDataImag m n : k)*z^105) := by
-   rw [sum_witness_coordinates]
-   simp_rw [phaseRepresentation_character_inverse,phaseRepresentation_character]
+   rw [zzaC]
+   simp_rw [zt,zl]
    simp only [toAdd_ofAdd]
    have point (h : Fin 32) :
        (∑ a : ZMod 105,
@@ -5408,9 +5238,9 @@ mutual
              fM m x=fM n y then
            pRC z primitive.pow_eq_one
              (eH m h x-eH n h y) else 0) := by
-     simpa only [permutation_from_code,phase_from_code] using
-       sum_cyclic_monomial_products
-         (nRC z primitive.pow_eq_one) (normalRootChar_injective z primitive)
+     simpa only [zQ,zzba] using
+       z3
+         (nRC z primitive.pow_eq_one) (zzaw z primitive)
          (pRC z primitive.pow_eq_one)
          (fun x => pM m (eF h) x=x)
          (fun y => pM n (eF h) y=y)
@@ -5427,13 +5257,12 @@ mutual
      (fun t => eH m t.1 t.2.1-eH n t.1 t.2.2)
    simpa only [Fintype.sum_prod_type,gaussianDataReal,gaussianDataImag,
      gaussianReal,gaussianImag,dataGaussianReal,dataGaussianImag] using h
- theorem genericPhaseSync:True:=True.intro
 end
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem phase_character_pair_sum (z : k) (primitive : IsPrimitiveRoot z 420)
+ theorem zzav (z : k) (primitive : IsPrimitiveRoot z 420)
      (i j : Fin 156) (valid_i : (mD i).Valid) (valid_j : (mD j).Valid) :
      (∑ g : WG,
        (pR (mD i) valid_i
@@ -5441,27 +5270,25 @@ mutual
        (pR (mD j) valid_j
          (nRC z primitive.pow_eq_one) (pRC z primitive.pow_eq_one)).character g⁻¹) =
        105*((gaussianGramReal i j : k)+(gaussianGramImag i j : k)*z^105) := by
-   exact phase_character_pair_sum_data z primitive (mD i) (mD j) valid_i valid_j
- theorem genericPhaseSpecializationSync:True:=True.intro
+   exact zR z primitive (mD i) (mD j) valid_i valid_j
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem gram_zero_of_family_ne (i j : Fin 156)
+ theorem zzaT (i j : Fin 156)
      (different : (modelFamilyTags (i.val)) ≠ (modelFamilyTags (j.val))) :
      gaussianGramReal i j=0 ∧ gaussianGramImag i j=0 := by
    have h (x : ModelPosition i) (y : ModelPosition j) :
        fM (mD i) x ≠ fM (mD j) y :=
-     model_frequency_ne_of_family_ne i j different x y
+     zI i j different x y
    simp [gaussianGramReal,gaussianGramImag,h]
- theorem k160:True:=True.intro
 end
 end D5Character
 namespace D5Character
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem gaussian_gram_checked_lower
+ theorem zq
      (checked : ∀ n : Fin 708,selectedGramCheck n.val=true) (i j : Fin 156)
      (lower : j.val  ≤  i.val) :
      gaussianGramReal i j=(if i=j then 32 else 0) ∧ gaussianGramImag i j=0 := by
@@ -5470,7 +5297,7 @@ mutual
      have hmod : (i.val*156+j.val)%156=j.val := by omega
      have hi : i.val%156=i.val := Nat.mod_eq_of_lt i.isLt
      have hn : i.val*156+j.val<24336 := by omega
-     have hc := all_gramCoverageCheck ⟨i.val*156+j.val,hn⟩
+     have hc := zza9 ⟨i.val*156+j.val,hn⟩
      simp only [gramCoverageCheck,hdiv,hmod,hi,if_pos (And.intro same lower)] at hc
      have pair : gramPairLocation (i.val*156+j.val)<708 ∧
          (gramPairs (gramPairLocation (i.val*156+j.val))) = i.val*156+j.val := of_decide_eq_true hc
@@ -5479,10 +5306,9 @@ mutual
      rw [pair.2] at h
      simp only [gramCheck,hdiv,hmod,hi,if_pos same] at h
      have hh := of_decide_eq_true h
-     simpa only [← fastGramReal_raw,← fastGramImag_raw,← gaussianGramReal_fast,← gaussianGramImag_fast] using hh
+     simpa only [← zzb7,← zzb8,← zza2,← zza3] using hh
    · have ne : i≠j := by intro e; subst j; exact same rfl
-     simpa only [if_neg ne] using gram_zero_of_family_ne i j same
- theorem k161:True:=True.intro
+     simpa only [if_neg ne] using zzaT i j same
 end
 end D5Character
 namespace D5Character
@@ -5529,13 +5355,12 @@ def encodedWordCheck (i : ℕ) : Bool :=
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem orderWord_of_encoded (i : ℕ) (checked : encodedWordCheck i=true) :
+ theorem zzbk (i : ℕ) (checked : encodedWordCheck i=true) :
      orderWordCheck i=true := by
    exact Dense.isZero_of_encoded_mod 1048576 (by decide) (orderWordPolynomial i)
      (Dense.combination oB orderWordCoordinates[i]!)
      orderModulus orderWordQuotients[i]!
      (of_decide_eq_true checked).1 (of_decide_eq_true checked).2
- theorem k163:True:=True.intro
 end
 end D5Character
 namespace D5Character
@@ -5544,26 +5369,22 @@ def orderWordCoordinatesCheck (n : ℕ) : Bool :=
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem order_field_checked : orderFieldCheck=true := by decide +kernel
- theorem k165:True:=True.intro
+ theorem zzbB : orderFieldCheck=true := by decide +kernel
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem order_dual_checked : ∀ i : Fin 96,orderDualCheck i.val=true := by decide +kernel
- theorem k167:True:=True.intro
+ theorem zzbG : ∀ i : Fin 96,orderDualCheck i.val=true := by decide +kernel
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem order_basis_lengths : ∀ i : Fin 96,oB[i.val]!.length  ≤  96 := by decide +kernel
- theorem k168:True:=True.intro
+ theorem zzbC : ∀ i : Fin 96,oB[i.val]!.length  ≤  96 := by decide +kernel
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem order_word_coordinates_checked : ∀ n : Fin 154,orderWordCoordinatesCheck n.val=true := by decide +kernel
- theorem k170:True:=True.intro
+ theorem zM : ∀ n : Fin 154,orderWordCoordinatesCheck n.val=true := by decide +kernel
 end
 end D5Character
 namespace D5Character
@@ -5755,7 +5576,7 @@ end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem all_encodedWordCheck_blocks (b : Fin 154) : finiteBlockCheck 154 1 encodedWordCheck b.val=true := by
+ theorem zzaf (b : Fin 154) : finiteBlockCheck 154 1 encodedWordCheck b.val=true := by
    change wC b.val=true
    fin_cases b
    · exact w0
@@ -5912,42 +5733,37 @@ mutual
    · exact w151
    · exact w152
    · exact w153
- theorem k174:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem all_encodedWordCheck : ∀ n : Fin 154,encodedWordCheck n.val=true :=
-   checks_of_blocks encodedWordCheck (by decide) (by decide) all_encodedWordCheck_blocks
- theorem k175:True:=True.intro
+ theorem zzbr : ∀ n : Fin 154,encodedWordCheck n.val=true :=
+   zzaM encodedWordCheck (by decide) (by decide) zzaf
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem all_orderWordCheck (n : Fin 154) : orderWordCheck n.val=true :=
-   orderWord_of_encoded n.val (all_encodedWordCheck n)
- theorem k176:True:=True.intro
+ theorem zzao (n : Fin 154) : orderWordCheck n.val=true :=
+   zzbk n.val (zzbr n)
 end
 end D5Character
 namespace D5Character
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem order_word_coordinate_bounds (w : Fin 154) :
+ theorem z5 (w : Fin 154) :
      ∀ p ∈ orderWordCoordinates[w.val]!,p.1<96 := by
-   have h := order_word_coordinates_checked w
+   have h := zM w
    intro p hp
    exact of_decide_eq_true (List.all_eq_true.mp h p hp)
- theorem k179:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem order_field_coordinate_bounds : ∀ p ∈ orderFieldCoordinates,p.1<96 := by
+ theorem zS : ∀ p ∈ orderFieldCoordinates,p.1<96 := by
    have h : orderFieldCoordinates.all (fun p => decide (p.1<96))=true := by decide +kernel
    intro p hp
    exact of_decide_eq_true (List.all_eq_true.mp h p hp)
- theorem k180:True:=True.intro
 end
 end D5Character
 namespace D5Character
@@ -5959,7 +5775,7 @@ def orderWordValue (z : R) (w : ℕ) : R := ((oW (w)).map (fun e => z^e)).sum
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem order_word_value (z : R) (root : Dense.eval z orderModulus=0)
+ theorem zzaL (z : R) (root : Dense.eval z orderModulus=0)
      (w : ℕ) (checked : orderWordCheck w=true) :
      orderWordValue z w = Dense.eval z (Dense.combination oB orderWordCoordinates[w]!) := by
    have h := Dense.eq_mod_of_certificate z (orderWordPolynomial w)
@@ -5967,24 +5783,22 @@ mutual
      root checked
    simp only [orderWordPolynomial,Dense.eval_sum,List.map_map,Function.comp_def,Dense.eval_monomial] at h
    exact h
- theorem k183:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem order_field_identity (z : R) (checked : orderFieldCheck=true) :
+ theorem zzbj (z : R) (checked : orderFieldCheck=true) :
      (6720 : R)*z=Dense.eval z (Dense.combination oB orderFieldCoordinates) := by
    have h := Dense.eq_of_certificate z (Dense.scale 6720 [0,1])
      (Dense.combination oB orderFieldCoordinates) checked
    have hx : Dense.eval z [0,1]=z := by simp [Dense.eval]
    rw [Dense.eval_scale,hx] at h
    simpa only [Int.cast_ofNat] using h
- theorem k184:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem combination_mem_subring (z : R) (S : Subring R) (coordinates : List (ℕ × ℤ))
+ theorem zE (z : R) (S : Subring R) (coordinates : List (ℕ × ℤ))
      (belongs : ∀ p ∈ coordinates,Dense.eval z oB[p.1]! ∈ S) :
      Dense.eval z (Dense.combination oB coordinates) ∈ S := by
    rw [Dense.eval_combination]
@@ -5996,7 +5810,6 @@ mutual
      apply S.add_mem
      · exact S.mul_mem (intCast_mem S p.2) (belongs p (List.mem_cons_self))
      · exact ih (fun q hq => belongs q (List.mem_cons_of_mem _ hq))
- theorem k185:True:=True.intro
 end
 end D5Character
 namespace D5Character
@@ -6027,24 +5840,22 @@ def quadraticOrder (S : Subring R) (z : R) (square : z*z ∈ S) : Subring R wher
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem subset_quadraticOrder (S : Subring R) (z : R) (square : z*z ∈ S) :
+ theorem zj (S : Subring R) (z : R) (square : z*z ∈ S) :
      (S : Set R) ⊆ quadraticOrder S z square := by
    intro x hx
    exact ⟨x,hx,0,S.zero_mem,by ring⟩
- theorem light66sync0:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem generator_mem_quadraticOrder (S : Subring R) (z : R) (square : z*z ∈ S) :
+ theorem zc (S : Subring R) (z : R) (square : z*z ∈ S) :
      z ∈ quadraticOrder S z square :=
    ⟨0,S.zero_mem,1,S.one_mem,by ring⟩
- theorem light66sync1:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem quadraticOrder_subset_span {I : Type} (S : Subring R) (z : R)
+ theorem ze {I : Type} (S : Subring R) (z : R)
      (square : z*z ∈ S) (b : I → R)
      (contained : (S : Set R) ⊆ Submodule.span ℤ (Set.range b)) :
      (quadraticOrder S z square : Set R) ⊆
@@ -6066,7 +5877,6 @@ mutual
    change ∃ a ∈ S, ∃ b ∈ S, x = a+z*b at hx
    obtain ⟨a,ha,c,hc,rfl⟩ := hx
    exact L.add_mem (lower (contained ha)) (multiply (contained hc))
- theorem light66sync2:True:=True.intro
 end
 end D5CharacterTower
 
@@ -6078,7 +5888,7 @@ variable {R : Type} [CommRing R]
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem cubic_generator_span (x : R) (relation : x^3=x^2+2*x-1) :
+ theorem zzbp (x : R) (relation : x^3=x^2+2*x-1) :
      (Subring.closure ({x} : Set R) : Set R) ⊆
        Submodule.span ℤ (Set.range (fun i : Fin 3 => x^i.val)) := by
    let b : Fin 3 → R := fun i => x^i.val
@@ -6104,7 +5914,6 @@ mutual
    have range : Set.range (fun _ : Unit => x)=({x} : Set R) := by ext y; simp
    rw [range] at bound
    exact bound
- theorem light66sync4:True:=True.intro
 end
 end D5CharacterTower
 namespace D5CharacterTower
@@ -6134,24 +5943,22 @@ def goldenOrder (S : Subring R) (z : R) (relation : z*z=z+1) : Subring R where
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem subset_goldenOrder (S : Subring R) (z : R) (relation : z*z=z+1) :
+ theorem zzbE (S : Subring R) (z : R) (relation : z*z=z+1) :
      (S : Set R) ⊆ goldenOrder S z relation := by
    intro x hx
    exact ⟨x,hx,0,S.zero_mem,by ring⟩
- theorem light66sync5:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem generator_mem_goldenOrder (S : Subring R) (z : R) (relation : z*z=z+1) :
+ theorem zzaq (S : Subring R) (z : R) (relation : z*z=z+1) :
      z ∈ goldenOrder S z relation :=
    ⟨0,S.zero_mem,1,S.one_mem,by ring⟩
- theorem light66sync6:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem goldenOrder_subset_span {I : Type} (S : Subring R) (z : R)
+ theorem zzaH {I : Type} (S : Subring R) (z : R)
      (relation : z*z=z+1) (b : I → R)
      (contained : (S : Set R) ⊆ Submodule.span ℤ (Set.range b)) :
      (goldenOrder S z relation : Set R) ⊆
@@ -6173,7 +5980,6 @@ mutual
    change ∃ a ∈ S, ∃ b ∈ S, x=a+z*b at hx
    obtain ⟨a,ha,c,hc,rfl⟩ := hx
    exact L.add_mem (lower (contained ha)) (multiply (contained hc))
- theorem light66sync7:True:=True.intro
 end
 end D5CharacterTower
 
@@ -6210,26 +6016,26 @@ mutual
    have g0 : g 0 ∈ S0 := Subring.subset_closure (Set.mem_singleton _)
    have ht : g 1*g 1=g 1+1 := by simpa only [pow_two] using golden
    let S1 := goldenOrder S0 (g 1) ht
-   have le01 : S0  ≤  S1 := subset_goldenOrder S0 (g 1) ht
-   have g1 : g 1 ∈ S1 := generator_mem_goldenOrder S0 (g 1) ht
+   have le01 : S0  ≤  S1 := zzbE S0 (g 1) ht
+   have g1 : g 1 ∈ S1 := zzaq S0 (g 1) ht
    have hu : g 2*g 2 ∈ S1 := by
      rw [← pow_two,sq2]
      exact S1.add_mem (natCast_mem S1 8) (S1.mul_mem (natCast_mem S1 4) (le01 g0))
    let S2 := quadraticOrder S1 (g 2) hu
-   have le12 : S1  ≤  S2 := subset_quadraticOrder S1 (g 2) hu
-   have g2 : g 2 ∈ S2 := generator_mem_quadraticOrder S1 (g 2) hu
+   have le12 : S1  ≤  S2 := zj S1 (g 2) hu
+   have g2 : g 2 ∈ S2 := zc S1 (g 2) hu
    have hv : g 3*g 3 ∈ S2 := by
      rw [← pow_two,sq3]
      exact S2.add_mem (S2.neg_mem (natCast_mem S2 12)) (S2.mul_mem (natCast_mem S2 4) (le12 g1))
    let S3 := quadraticOrder S2 (g 3) hv
-   have le23 : S2  ≤  S3 := subset_quadraticOrder S2 (g 3) hv
-   have g3 : g 3 ∈ S3 := generator_mem_quadraticOrder S2 (g 3) hv
+   have le23 : S2  ≤  S3 := zj S2 (g 3) hv
+   have g3 : g 3 ∈ S3 := zc S2 (g 3) hv
    have hw : g 4*g 4 ∈ S3 := by
      rw [← pow_two,sq4]
      exact S3.neg_mem (natCast_mem S3 12)
    let S4 := quadraticOrder S3 (g 4) hw
-   have le34 : S3  ≤  S4 := subset_quadraticOrder S3 (g 4) hw
-   have g4 : g 4 ∈ S4 := generator_mem_quadraticOrder S3 (g 4) hw
+   have le34 : S3  ≤  S4 := zj S3 (g 4) hw
+   have g4 : g 4 ∈ S4 := zc S3 (g 4) hw
    have g0_in4 : g 0 ∈ S4 := le34 (le23 (le12 (le01 g0)))
    have g1_in4 : g 1 ∈ S4 := le34 (le23 (le12 g1))
    have hz : g 5*g 5 ∈ S4 := by
@@ -6238,8 +6044,8 @@ mutual
        (S4.sub_mem (S4.mul_mem (natCast_mem S4 3) (S4.pow_mem g0_in4 2))
          (natCast_mem S4 12))
    let S5 := quadraticOrder S4 (g 5) hz
-   have le45 : S4  ≤  S5 := subset_quadraticOrder S4 (g 5) hz
-   have g5 : g 5 ∈ S5 := generator_mem_quadraticOrder S4 (g 5) hz
+   have le45 : S4  ≤  S5 := zj S4 (g 5) hz
+   have g5 : g 5 ∈ S5 := zc S4 (g 5) hz
    have generated_le : Subring.closure (Set.range g)  ≤  S5 := by
      apply Subring.closure_le.mpr
      rintro _ ⟨j,rfl⟩
@@ -6252,15 +6058,14 @@ mutual
      · exact g5
    have span0 : (S0 : Set R) ⊆
        Submodule.span ℤ (Set.range (fun a : Fin 3 => g 0^a.val)) :=
-     cubic_generator_span (g 0) cubic
-   have span1 := goldenOrder_subset_span S0 (g 1) ht _ span0
-   have span2 := quadraticOrder_subset_span S1 (g 2) hu _ span1
-   have span3 := quadraticOrder_subset_span S2 (g 3) hv _ span2
-   have span4 := quadraticOrder_subset_span S3 (g 4) hw _ span3
-   have span5 := quadraticOrder_subset_span S4 (g 5) hz _ span4
+     zzbp (g 0) cubic
+   have span1 := zzaH S0 (g 1) ht _ span0
+   have span2 := ze S1 (g 2) hu _ span1
+   have span3 := ze S2 (g 3) hv _ span2
+   have span4 := ze S3 (g 4) hw _ span3
+   have span5 := ze S4 (g 5) hz _ span4
    intro x hx
    exact span5 (generated_le hx)
- theorem light66sync8:True:=True.intro
 end
 def monomial (g : Fin 6 → R) (i : Fin 96) : R :=
   g 0^(i.val/32)*g 1^(i.val/16%2)*g 2^(i.val/8%2)*
@@ -6280,16 +6085,15 @@ def towerIndex (p : Index5) : Fin 96 :=
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem extendBasis_power {I : Type} (b : I → R) (z : R) (p : I × Fin 2) :
+ theorem zzbV {I : Type} (b : I → R) (z : R) (p : I × Fin 2) :
      extendBasis b z p=b p.1*z^p.2.val := by
    rcases p with ⟨i,t⟩
    fin_cases t <;> simp [extendBasis,mul_comm]
- theorem light66sync9:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem towerBasis_monomial (g : Fin 6 → R) (p : Index5) :
+ theorem zzbw (g : Fin 6 → R) (p : Index5) :
      towerBasis g p=monomial g (towerIndex p) := by
    have h0 := p.1.1.1.1.1.isLt
    have h1 := p.1.1.1.1.2.isLt
@@ -6303,8 +6107,7 @@ mutual
    have q3 : (towerIndex p).val/4%2=p.1.1.2.val := by dsimp only [towerIndex];omega
    have q4 : (towerIndex p).val/2%2=p.1.2.val := by dsimp only [towerIndex];omega
    have q5 : (towerIndex p).val%2=p.2.val := by dsimp only [towerIndex];omega
-   simp only [towerBasis,extendBasis_power,monomial,q0,q1,q2,q3,q4,q5]
- theorem light66sync10:True:=True.intro
+   simp only [towerBasis,zzbV,monomial,q0,q1,q2,q3,q4,q5]
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
@@ -6316,7 +6119,6 @@ mutual
    exact S.mul_mem (S.mul_mem (S.mul_mem (S.mul_mem
      (S.mul_mem (S.pow_mem (h 0) _) (S.pow_mem (h 1) _))
        (S.pow_mem (h 2) _)) (S.pow_mem (h 3) _)) (S.pow_mem (h 4) _)) (S.pow_mem (h 5) _)
- theorem light66sync11:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
@@ -6334,11 +6136,10 @@ mutual
        Submodule.span ℤ (Set.range b) := by
      apply Submodule.span_le.mpr
      rintro _ ⟨p,rfl⟩
-     rw [towerBasis_monomial,← basis]
+     rw [zzbw,← basis]
      exact Submodule.subset_span ⟨towerIndex p,rfl⟩
    intro x hx
    exact le (tower_bound g cubic golden sq2 sq3 sq4 sq5 hx)
- theorem light66sync12:True:=True.intro
 end
 end D5CharacterTower
 
@@ -6354,12 +6155,11 @@ set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
  theorem parent_smaller : ∀ i : Fin 96,i.val≠0 → (parent i).val< i.val := by decide +kernel
- theorem light66sync13:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem monomial_parent (g : Fin 6 → R) (i : Fin 96) (nonzero : i.val≠0) :
+ theorem zzdE (g : Fin 6 → R) (i : Fin 96) (nonzero : i.val≠0) :
      monomial g i=g (factor i)*monomial g (parent i) := by
    fin_cases i
    · exact False.elim (nonzero rfl)
@@ -6553,7 +6353,6 @@ mutual
      norm_num [monomial]; ring
    · change monomial g 95=g 5*monomial g 94
      norm_num [monomial]; ring
- theorem light66sync14:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
@@ -6577,10 +6376,9 @@ mutual
            b i=g (factor i)*b (parent i) := step i nonzero
            _=g (factor i)*monomial g (parent i) := by
              exact congrArg (fun x => g (factor i)*x) (ih (parent i).val smaller (parent i).isLt)
-           _=monomial g i := (monomial_parent g i nonzero).symm
+           _=monomial g i := (zzdE g i nonzero).symm
    intro i
    exact all i.val i.isLt
- theorem light66sync15:True:=True.intro
 end
 end D5CharacterTower
 
@@ -6623,15 +6421,14 @@ def evaluate (z : R) : Expr → R
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem evaluate_expand (z : R) (e : Expr) : Dense.eval z (expand e)=evaluate z e := by
+ theorem zzbb (z : R) (e : Expr) : Dense.eval z (expand e)=evaluate z e := by
    induction e <;> simp_all [expand,evaluate,Dense.eval,Dense.eval_add,Dense.eval_scale,
      Dense.eval_mul,Dense.eval_pow]
- theorem light66sync16:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem weight_power_le (p : Dense.Poly) (n : ℕ) :
+ theorem zzce (p : Dense.Poly) (n : ℕ) :
      Dense.weight (Dense.pow p n)  ≤  Dense.weight p^n := by
    induction n with
    | zero => simp [Dense.pow,Dense.weight]
@@ -6641,12 +6438,11 @@ mutual
          Dense.weight_mul_le p (Dense.pow p n)
        _  ≤  Dense.weight p*(Dense.weight p)^n := Nat.mul_le_mul_left _ ih
        _ = Dense.weight p^(n+1) := by rw [pow_succ];exact Nat.mul_comm _ _
- theorem light66sync17:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem weight_expand_le (e : Expr) : Dense.weight (expand e)  ≤  bound e := by
+ theorem zzbZ (e : Expr) : Dense.weight (expand e)  ≤  bound e := by
    induction e with
    | constant a => simp [expand,bound,Dense.weight]
    | polynomial p => exact le_rfl
@@ -6656,8 +6452,7 @@ mutual
      rw [Dense.weight_scale]
      exact Nat.mul_le_mul_left _ he
    | mul e f he hf => exact (Dense.weight_mul_le _ _).trans (Nat.mul_le_mul he hf)
-   | power e n he => exact (weight_power_le (expand e) n).trans (Nat.pow_le_pow_left he n)
- theorem light66sync18:True:=True.intro
+   | power e n he => exact (zzce (expand e) n).trans (Nat.pow_le_pow_left he n)
 end
 def check (base : ℕ) (e : Expr) (modulus quotient : Dense.Poly) : Bool :=
   decide (bound e+Dense.weight modulus*Dense.weight quotient < base ∧
@@ -6675,15 +6470,14 @@ mutual
    have weight_le : Dense.weight p  ≤  bound e+Dense.weight modulus*Dense.weight quotient := by
      have h := Dense.weight_add_le (expand e) (Dense.scale (-1) (Dense.mul modulus quotient))
      simp only [Dense.weight_scale,Int.natAbs_neg,Int.natAbs_one,Nat.one_mul] at h
-     exact h.trans (Nat.add_le_add (weight_expand_le e) (Dense.weight_mul_le modulus quotient))
+     exact h.trans (Nat.add_le_add (zzbZ e) (Dense.weight_mul_le modulus quotient))
    have encoded_zero : Dense.eval (base : ℤ) p=0 := by
-     simpa only [p,Dense.eval_add,evaluate_expand,Dense.eval_scale,Dense.eval_mul,
+     simpa only [p,Dense.eval_add,zzbb,Dense.eval_scale,Dense.eval_mul,
        Int.cast_neg,Int.cast_one,neg_one_mul,sub_eq_add_neg] using encoded
    have zero := Dense.isZero_of_small_eval base positive p (lt_of_le_of_lt weight_le small) encoded_zero
    have h := Dense.eval_eq_zero z p zero
-   simpa only [p,Dense.eval_add,evaluate_expand,Dense.eval_scale,Dense.eval_mul,
+   simpa only [p,Dense.eval_add,zzbb,Dense.eval_scale,Dense.eval_mul,
      root,zero_mul,Int.cast_neg,Int.cast_one,neg_one_mul,neg_zero,add_zero] using h
- theorem light66sync19:True:=True.intro
 end
 end D5EncodedExpression
 
@@ -6725,7 +6519,6 @@ mutual
      simpa [expression0,variableExpr,D5EncodedExpression.evaluate,value,
        sub_eq_add_neg,add_assoc] using h
    exact goal
- theorem light66sync20:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
@@ -6738,7 +6531,6 @@ mutual
      simpa [expression1,variableExpr,D5EncodedExpression.evaluate,value,
        sub_eq_add_neg,add_assoc] using h
    exact goal
- theorem light66sync21:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
@@ -6751,7 +6543,6 @@ mutual
      simpa [expression2,variableExpr,D5EncodedExpression.evaluate,value,
        sub_eq_add_neg,add_assoc] using h
    exact goal
- theorem light66sync22:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
@@ -6764,7 +6555,6 @@ mutual
      simpa [expression3,variableExpr,D5EncodedExpression.evaluate,value,
        sub_eq_add_neg,add_assoc] using h
    exact goal
- theorem light66sync23:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
@@ -6777,7 +6567,6 @@ mutual
      simpa [expression4,variableExpr,D5EncodedExpression.evaluate,value,
        sub_eq_add_neg,add_assoc] using h
    exact goal
- theorem light66sync24:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
@@ -6790,7 +6579,6 @@ mutual
      simpa [expression5,variableExpr,D5EncodedExpression.evaluate,value,
        sub_eq_add_neg,add_assoc] using h
    exact goal
- theorem light66sync25:True:=True.intro
 end
 end D5CharacterMonic
 
@@ -6824,139 +6612,139 @@ end
 mutual
  theorem parentChecked8:parentCheck 8=true:=by decide +kernel
  theorem parentChecked9:parentCheck 9=true:=by decide +kernel
- theorem parentChecked10:parentCheck 10=true:=by decide +kernel
- theorem parentChecked11:parentCheck 11=true:=by decide +kernel
+ theorem zzdD:parentCheck 10=true:=by decide +kernel
+ theorem zzdC:parentCheck 11=true:=by decide +kernel
 end
 mutual
- theorem parentChecked12:parentCheck 12=true:=by decide +kernel
- theorem parentChecked13:parentCheck 13=true:=by decide +kernel
- theorem parentChecked14:parentCheck 14=true:=by decide +kernel
- theorem parentChecked15:parentCheck 15=true:=by decide +kernel
+ theorem zzdB:parentCheck 12=true:=by decide +kernel
+ theorem zzdA:parentCheck 13=true:=by decide +kernel
+ theorem zzdz:parentCheck 14=true:=by decide +kernel
+ theorem zzdy:parentCheck 15=true:=by decide +kernel
 end
 mutual
- theorem parentChecked16:parentCheck 16=true:=by decide +kernel
- theorem parentChecked17:parentCheck 17=true:=by decide +kernel
- theorem parentChecked18:parentCheck 18=true:=by decide +kernel
- theorem parentChecked19:parentCheck 19=true:=by decide +kernel
+ theorem zzdx:parentCheck 16=true:=by decide +kernel
+ theorem zzdw:parentCheck 17=true:=by decide +kernel
+ theorem zzdv:parentCheck 18=true:=by decide +kernel
+ theorem zzdu:parentCheck 19=true:=by decide +kernel
 end
 mutual
- theorem parentChecked20:parentCheck 20=true:=by decide +kernel
- theorem parentChecked21:parentCheck 21=true:=by decide +kernel
- theorem parentChecked22:parentCheck 22=true:=by decide +kernel
- theorem parentChecked23:parentCheck 23=true:=by decide +kernel
+ theorem zzdt:parentCheck 20=true:=by decide +kernel
+ theorem zzds:parentCheck 21=true:=by decide +kernel
+ theorem zzdr:parentCheck 22=true:=by decide +kernel
+ theorem zzdq:parentCheck 23=true:=by decide +kernel
 end
 mutual
- theorem parentChecked24:parentCheck 24=true:=by decide +kernel
- theorem parentChecked25:parentCheck 25=true:=by decide +kernel
- theorem parentChecked26:parentCheck 26=true:=by decide +kernel
- theorem parentChecked27:parentCheck 27=true:=by decide +kernel
+ theorem zzdp:parentCheck 24=true:=by decide +kernel
+ theorem zzdo:parentCheck 25=true:=by decide +kernel
+ theorem zzdn:parentCheck 26=true:=by decide +kernel
+ theorem zzdm:parentCheck 27=true:=by decide +kernel
 end
 mutual
- theorem parentChecked28:parentCheck 28=true:=by decide +kernel
- theorem parentChecked29:parentCheck 29=true:=by decide +kernel
- theorem parentChecked30:parentCheck 30=true:=by decide +kernel
- theorem parentChecked31:parentCheck 31=true:=by decide +kernel
+ theorem zzdl:parentCheck 28=true:=by decide +kernel
+ theorem zzdk:parentCheck 29=true:=by decide +kernel
+ theorem zzdj:parentCheck 30=true:=by decide +kernel
+ theorem zzdi:parentCheck 31=true:=by decide +kernel
 end
 mutual
- theorem parentChecked32:parentCheck 32=true:=by decide +kernel
- theorem parentChecked33:parentCheck 33=true:=by decide +kernel
- theorem parentChecked34:parentCheck 34=true:=by decide +kernel
- theorem parentChecked35:parentCheck 35=true:=by decide +kernel
+ theorem zzdh:parentCheck 32=true:=by decide +kernel
+ theorem zzdg:parentCheck 33=true:=by decide +kernel
+ theorem zzdf:parentCheck 34=true:=by decide +kernel
+ theorem zzde:parentCheck 35=true:=by decide +kernel
 end
 mutual
- theorem parentChecked36:parentCheck 36=true:=by decide +kernel
- theorem parentChecked37:parentCheck 37=true:=by decide +kernel
- theorem parentChecked38:parentCheck 38=true:=by decide +kernel
- theorem parentChecked39:parentCheck 39=true:=by decide +kernel
+ theorem zzdd:parentCheck 36=true:=by decide +kernel
+ theorem zzdc:parentCheck 37=true:=by decide +kernel
+ theorem zzdb:parentCheck 38=true:=by decide +kernel
+ theorem zzda:parentCheck 39=true:=by decide +kernel
 end
 mutual
- theorem parentChecked40:parentCheck 40=true:=by decide +kernel
- theorem parentChecked41:parentCheck 41=true:=by decide +kernel
- theorem parentChecked42:parentCheck 42=true:=by decide +kernel
- theorem parentChecked43:parentCheck 43=true:=by decide +kernel
+ theorem zzc9:parentCheck 40=true:=by decide +kernel
+ theorem zzc8:parentCheck 41=true:=by decide +kernel
+ theorem zzc7:parentCheck 42=true:=by decide +kernel
+ theorem zzc6:parentCheck 43=true:=by decide +kernel
 end
 mutual
- theorem parentChecked44:parentCheck 44=true:=by decide +kernel
- theorem parentChecked45:parentCheck 45=true:=by decide +kernel
- theorem parentChecked46:parentCheck 46=true:=by decide +kernel
- theorem parentChecked47:parentCheck 47=true:=by decide +kernel
+ theorem zzc5:parentCheck 44=true:=by decide +kernel
+ theorem zzc4:parentCheck 45=true:=by decide +kernel
+ theorem zzc3:parentCheck 46=true:=by decide +kernel
+ theorem zzc2:parentCheck 47=true:=by decide +kernel
 end
 mutual
- theorem parentChecked48:parentCheck 48=true:=by decide +kernel
- theorem parentChecked49:parentCheck 49=true:=by decide +kernel
- theorem parentChecked50:parentCheck 50=true:=by decide +kernel
- theorem parentChecked51:parentCheck 51=true:=by decide +kernel
+ theorem zzc1:parentCheck 48=true:=by decide +kernel
+ theorem zzc0:parentCheck 49=true:=by decide +kernel
+ theorem zzcZ:parentCheck 50=true:=by decide +kernel
+ theorem zzcY:parentCheck 51=true:=by decide +kernel
 end
 mutual
- theorem parentChecked52:parentCheck 52=true:=by decide +kernel
- theorem parentChecked53:parentCheck 53=true:=by decide +kernel
- theorem parentChecked54:parentCheck 54=true:=by decide +kernel
- theorem parentChecked55:parentCheck 55=true:=by decide +kernel
+ theorem zzcX:parentCheck 52=true:=by decide +kernel
+ theorem zzcW:parentCheck 53=true:=by decide +kernel
+ theorem zzcV:parentCheck 54=true:=by decide +kernel
+ theorem zzcU:parentCheck 55=true:=by decide +kernel
 end
 mutual
- theorem parentChecked56:parentCheck 56=true:=by decide +kernel
- theorem parentChecked57:parentCheck 57=true:=by decide +kernel
- theorem parentChecked58:parentCheck 58=true:=by decide +kernel
- theorem parentChecked59:parentCheck 59=true:=by decide +kernel
+ theorem zzcT:parentCheck 56=true:=by decide +kernel
+ theorem zzcS:parentCheck 57=true:=by decide +kernel
+ theorem zzcR:parentCheck 58=true:=by decide +kernel
+ theorem zzcQ:parentCheck 59=true:=by decide +kernel
 end
 mutual
- theorem parentChecked60:parentCheck 60=true:=by decide +kernel
- theorem parentChecked61:parentCheck 61=true:=by decide +kernel
- theorem parentChecked62:parentCheck 62=true:=by decide +kernel
- theorem parentChecked63:parentCheck 63=true:=by decide +kernel
+ theorem zzcP:parentCheck 60=true:=by decide +kernel
+ theorem zzcO:parentCheck 61=true:=by decide +kernel
+ theorem zzcN:parentCheck 62=true:=by decide +kernel
+ theorem zzcM:parentCheck 63=true:=by decide +kernel
 end
 mutual
- theorem parentChecked64:parentCheck 64=true:=by decide +kernel
- theorem parentChecked65:parentCheck 65=true:=by decide +kernel
- theorem parentChecked66:parentCheck 66=true:=by decide +kernel
- theorem parentChecked67:parentCheck 67=true:=by decide +kernel
+ theorem zzcL:parentCheck 64=true:=by decide +kernel
+ theorem zzcK:parentCheck 65=true:=by decide +kernel
+ theorem zzcJ:parentCheck 66=true:=by decide +kernel
+ theorem zzcI:parentCheck 67=true:=by decide +kernel
 end
 mutual
- theorem parentChecked68:parentCheck 68=true:=by decide +kernel
- theorem parentChecked69:parentCheck 69=true:=by decide +kernel
- theorem parentChecked70:parentCheck 70=true:=by decide +kernel
- theorem parentChecked71:parentCheck 71=true:=by decide +kernel
+ theorem zzcH:parentCheck 68=true:=by decide +kernel
+ theorem zzcG:parentCheck 69=true:=by decide +kernel
+ theorem zzcF:parentCheck 70=true:=by decide +kernel
+ theorem zzcE:parentCheck 71=true:=by decide +kernel
 end
 mutual
- theorem parentChecked72:parentCheck 72=true:=by decide +kernel
- theorem parentChecked73:parentCheck 73=true:=by decide +kernel
- theorem parentChecked74:parentCheck 74=true:=by decide +kernel
- theorem parentChecked75:parentCheck 75=true:=by decide +kernel
+ theorem zzcD:parentCheck 72=true:=by decide +kernel
+ theorem zzcC:parentCheck 73=true:=by decide +kernel
+ theorem zzcB:parentCheck 74=true:=by decide +kernel
+ theorem zzcA:parentCheck 75=true:=by decide +kernel
 end
 mutual
- theorem parentChecked76:parentCheck 76=true:=by decide +kernel
- theorem parentChecked77:parentCheck 77=true:=by decide +kernel
- theorem parentChecked78:parentCheck 78=true:=by decide +kernel
- theorem parentChecked79:parentCheck 79=true:=by decide +kernel
+ theorem zzcz:parentCheck 76=true:=by decide +kernel
+ theorem zzcy:parentCheck 77=true:=by decide +kernel
+ theorem zzcx:parentCheck 78=true:=by decide +kernel
+ theorem zzcw:parentCheck 79=true:=by decide +kernel
 end
 mutual
- theorem parentChecked80:parentCheck 80=true:=by decide +kernel
- theorem parentChecked81:parentCheck 81=true:=by decide +kernel
- theorem parentChecked82:parentCheck 82=true:=by decide +kernel
- theorem parentChecked83:parentCheck 83=true:=by decide +kernel
+ theorem zzcv:parentCheck 80=true:=by decide +kernel
+ theorem zzcu:parentCheck 81=true:=by decide +kernel
+ theorem zzct:parentCheck 82=true:=by decide +kernel
+ theorem zzcs:parentCheck 83=true:=by decide +kernel
 end
 mutual
- theorem parentChecked84:parentCheck 84=true:=by decide +kernel
- theorem parentChecked85:parentCheck 85=true:=by decide +kernel
- theorem parentChecked86:parentCheck 86=true:=by decide +kernel
- theorem parentChecked87:parentCheck 87=true:=by decide +kernel
+ theorem zzcr:parentCheck 84=true:=by decide +kernel
+ theorem zzcq:parentCheck 85=true:=by decide +kernel
+ theorem zzcp:parentCheck 86=true:=by decide +kernel
+ theorem zzco:parentCheck 87=true:=by decide +kernel
 end
 mutual
- theorem parentChecked88:parentCheck 88=true:=by decide +kernel
- theorem parentChecked89:parentCheck 89=true:=by decide +kernel
- theorem parentChecked90:parentCheck 90=true:=by decide +kernel
- theorem parentChecked91:parentCheck 91=true:=by decide +kernel
+ theorem zzcn:parentCheck 88=true:=by decide +kernel
+ theorem zzcm:parentCheck 89=true:=by decide +kernel
+ theorem zzcl:parentCheck 90=true:=by decide +kernel
+ theorem zzck:parentCheck 91=true:=by decide +kernel
 end
 mutual
- theorem parentChecked92:parentCheck 92=true:=by decide +kernel
- theorem parentChecked93:parentCheck 93=true:=by decide +kernel
- theorem parentChecked94:parentCheck 94=true:=by decide +kernel
- theorem parentChecked95:parentCheck 95=true:=by decide +kernel
+ theorem zzcj:parentCheck 92=true:=by decide +kernel
+ theorem zzci:parentCheck 93=true:=by decide +kernel
+ theorem zzch:parentCheck 94=true:=by decide +kernel
+ theorem zzcg:parentCheck 95=true:=by decide +kernel
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem all_parent_checked (i : Fin 96) : parentCheck i=true := by
+ theorem zzbJ (i : Fin 96) : parentCheck i=true := by
    fin_cases i
    · exact parentChecked0
    · exact parentChecked1
@@ -6968,100 +6756,98 @@ mutual
    · exact parentChecked7
    · exact parentChecked8
    · exact parentChecked9
-   · exact parentChecked10
-   · exact parentChecked11
-   · exact parentChecked12
-   · exact parentChecked13
-   · exact parentChecked14
-   · exact parentChecked15
-   · exact parentChecked16
-   · exact parentChecked17
-   · exact parentChecked18
-   · exact parentChecked19
-   · exact parentChecked20
-   · exact parentChecked21
-   · exact parentChecked22
-   · exact parentChecked23
-   · exact parentChecked24
-   · exact parentChecked25
-   · exact parentChecked26
-   · exact parentChecked27
-   · exact parentChecked28
-   · exact parentChecked29
-   · exact parentChecked30
-   · exact parentChecked31
-   · exact parentChecked32
-   · exact parentChecked33
-   · exact parentChecked34
-   · exact parentChecked35
-   · exact parentChecked36
-   · exact parentChecked37
-   · exact parentChecked38
-   · exact parentChecked39
-   · exact parentChecked40
-   · exact parentChecked41
-   · exact parentChecked42
-   · exact parentChecked43
-   · exact parentChecked44
-   · exact parentChecked45
-   · exact parentChecked46
-   · exact parentChecked47
-   · exact parentChecked48
-   · exact parentChecked49
-   · exact parentChecked50
-   · exact parentChecked51
-   · exact parentChecked52
-   · exact parentChecked53
-   · exact parentChecked54
-   · exact parentChecked55
-   · exact parentChecked56
-   · exact parentChecked57
-   · exact parentChecked58
-   · exact parentChecked59
-   · exact parentChecked60
-   · exact parentChecked61
-   · exact parentChecked62
-   · exact parentChecked63
-   · exact parentChecked64
-   · exact parentChecked65
-   · exact parentChecked66
-   · exact parentChecked67
-   · exact parentChecked68
-   · exact parentChecked69
-   · exact parentChecked70
-   · exact parentChecked71
-   · exact parentChecked72
-   · exact parentChecked73
-   · exact parentChecked74
-   · exact parentChecked75
-   · exact parentChecked76
-   · exact parentChecked77
-   · exact parentChecked78
-   · exact parentChecked79
-   · exact parentChecked80
-   · exact parentChecked81
-   · exact parentChecked82
-   · exact parentChecked83
-   · exact parentChecked84
-   · exact parentChecked85
-   · exact parentChecked86
-   · exact parentChecked87
-   · exact parentChecked88
-   · exact parentChecked89
-   · exact parentChecked90
-   · exact parentChecked91
-   · exact parentChecked92
-   · exact parentChecked93
-   · exact parentChecked94
-   · exact parentChecked95
- theorem light66sync26:True:=True.intro
+   · exact zzdD
+   · exact zzdC
+   · exact zzdB
+   · exact zzdA
+   · exact zzdz
+   · exact zzdy
+   · exact zzdx
+   · exact zzdw
+   · exact zzdv
+   · exact zzdu
+   · exact zzdt
+   · exact zzds
+   · exact zzdr
+   · exact zzdq
+   · exact zzdp
+   · exact zzdo
+   · exact zzdn
+   · exact zzdm
+   · exact zzdl
+   · exact zzdk
+   · exact zzdj
+   · exact zzdi
+   · exact zzdh
+   · exact zzdg
+   · exact zzdf
+   · exact zzde
+   · exact zzdd
+   · exact zzdc
+   · exact zzdb
+   · exact zzda
+   · exact zzc9
+   · exact zzc8
+   · exact zzc7
+   · exact zzc6
+   · exact zzc5
+   · exact zzc4
+   · exact zzc3
+   · exact zzc2
+   · exact zzc1
+   · exact zzc0
+   · exact zzcZ
+   · exact zzcY
+   · exact zzcX
+   · exact zzcW
+   · exact zzcV
+   · exact zzcU
+   · exact zzcT
+   · exact zzcS
+   · exact zzcR
+   · exact zzcQ
+   · exact zzcP
+   · exact zzcO
+   · exact zzcN
+   · exact zzcM
+   · exact zzcL
+   · exact zzcK
+   · exact zzcJ
+   · exact zzcI
+   · exact zzcH
+   · exact zzcG
+   · exact zzcF
+   · exact zzcE
+   · exact zzcD
+   · exact zzcC
+   · exact zzcB
+   · exact zzcA
+   · exact zzcz
+   · exact zzcy
+   · exact zzcx
+   · exact zzcw
+   · exact zzcv
+   · exact zzcu
+   · exact zzct
+   · exact zzcs
+   · exact zzcr
+   · exact zzcq
+   · exact zzcp
+   · exact zzco
+   · exact zzcn
+   · exact zzcm
+   · exact zzcl
+   · exact zzck
+   · exact zzcj
+   · exact zzci
+   · exact zzch
+   · exact zzcg
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
  theorem unit_checked : Dense.isZero
      (Dense.add basisPolynomials[0]! (Dense.scale (-1) [1]))=true := by decide +kernel
- theorem light66sync27:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
@@ -7069,16 +6855,15 @@ mutual
  theorem unit_value (z : R) : basisValue z 0=1 := by
    have h := Dense.eq_of_certificate z basisPolynomials[0]! [1] unit_checked
    exact h.trans (by simp [Dense.eval])
- theorem light66sync28:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem parent_equation (z : R) (root : Dense.eval z modulus=0)
+ theorem zzcf (z : R) (root : Dense.eval z modulus=0)
      (i : Fin 96) (nonzero : i.val≠0) :
      basisValue z i=generatorValue z (D5CharacterTower.factor i)*
        basisValue z (D5CharacterTower.parent i) := by
-   have checked := all_parent_checked i
+   have checked := zzbJ i
    simp only [parentCheck,if_neg nonzero] at checked
    have decoded := Dense.isZero_of_encoded_product 1048576 (by decide)
      basisPolynomials[generatorIndices[(D5CharacterTower.factor i).val]!]!
@@ -7091,32 +6876,28 @@ mutual
      basisPolynomials[i.val]! modulus parentQuotients[i.val]! root decoded
    rw [Dense.eval_mul] at h
    exact h.symm
- theorem light66sync29:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem basis_monomial (z : R) (root : Dense.eval z modulus=0) (i : Fin 96) :
+ theorem zzbt (z : R) (root : Dense.eval z modulus=0) (i : Fin 96) :
      basisValue z i=D5CharacterTower.monomial (generatorValue z) i :=
    D5CharacterTower.basis_of_parent_equations (generatorValue z) (basisValue z)
-     (unit_value z) (parent_equation z root) i
- theorem light66sync30:True:=True.intro
+     (unit_value z) (zzcf z root) i
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem generators_match : ∀ j : Fin 6,
+ theorem zzb6 : ∀ j : Fin 6,
      basisPolynomials[generatorIndices[j.val]!]! = D5CharacterMonic.generators[j.val]! := by
    decide +kernel
- theorem light66sync31:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem generator_values_match (z : R) (j : Fin 6) :
+ theorem zb (z : R) (j : Fin 6) :
      generatorValue z j=D5CharacterMonic.value z j :=
-   congrArg (Dense.eval z) (generators_match j)
- theorem light66sync32:True:=True.intro
+   congrArg (Dense.eval z) (zzb6 j)
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
@@ -7125,23 +6906,21 @@ mutual
      (Subring.closure (Set.range (generatorValue z)) : Set R) ⊆
        Submodule.span ℤ (Set.range (basisValue z)) := by
    apply D5CharacterTower.tower_lattice_bound (generatorValue z) (basisValue z)
-   · simpa only [generator_values_match] using D5CharacterMonic.relation0 z root
-   · simpa only [generator_values_match] using D5CharacterMonic.relation1 z root
-   · simpa only [generator_values_match] using D5CharacterMonic.relation2 z root
-   · simpa only [generator_values_match] using D5CharacterMonic.relation3 z root
-   · simpa only [generator_values_match] using D5CharacterMonic.relation4 z root
-   · simpa only [generator_values_match] using D5CharacterMonic.relation5 z root
-   · exact basis_monomial z root
- theorem light66sync33:True:=True.intro
+   · simpa only [zb] using D5CharacterMonic.relation0 z root
+   · simpa only [zb] using D5CharacterMonic.relation1 z root
+   · simpa only [zb] using D5CharacterMonic.relation2 z root
+   · simpa only [zb] using D5CharacterMonic.relation3 z root
+   · simpa only [zb] using D5CharacterMonic.relation4 z root
+   · simpa only [zb] using D5CharacterMonic.relation5 z root
+   · exact zzbt z root
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
  theorem basis_in_generatedRing (z : R) (root : Dense.eval z modulus=0) (i : Fin 96) :
      basisValue z i ∈ Subring.closure (Set.range (generatorValue z)) := by
-   rw [basis_monomial z root]
+   rw [zzbt z root]
    exact D5CharacterTower.monomial_mem_generated _ _
- theorem light66sync34:True:=True.intro
 end
 end D5LightOrder
 namespace D5Character
@@ -7149,39 +6928,35 @@ variable {R : Type} [CommRing R]
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem light_modulus_match : D5CharacterMonic.modulus=orderModulus := by decide +kernel
- theorem light66sync35:True:=True.intro
+ theorem zzag : D5CharacterMonic.modulus=orderModulus := by decide +kernel
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem light_order_basis_in_generatedRing (z : R) (root : Dense.eval z orderModulus=0)
+ theorem zi (z : R) (root : Dense.eval z orderModulus=0)
      (i : Fin 96) : bV z i ∈ Subring.closure (Set.range (gV z)) := by
-   have root' : Dense.eval z D5LightOrder.modulus=0 := by simpa only [D5LightOrder.modulus,light_modulus_match] using root
+   have root' : Dense.eval z D5LightOrder.modulus=0 := by simpa only [D5LightOrder.modulus,zzag] using root
    exact D5LightOrder.basis_in_generatedRing z root' i
- theorem light66sync36:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem light_order_generatedRing_subset_lattice (z : R) (root : Dense.eval z orderModulus=0) :
+ theorem zp (z : R) (root : Dense.eval z orderModulus=0) :
      (Subring.closure (Set.range (gV z)) : Set R) ⊆ integralLattice (bV z) := by
-   have root' : Dense.eval z D5LightOrder.modulus=0 := by simpa only [D5LightOrder.modulus,light_modulus_match] using root
+   have root' : Dense.eval z D5LightOrder.modulus=0 := by simpa only [D5LightOrder.modulus,zzag] using root
    exact D5LightOrder.generatedRing_subset_lattice z root'
- theorem light66sync37:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem light_order_word_in_generatedRing (z : R) (root : Dense.eval z orderModulus=0)
+ theorem zB (z : R) (root : Dense.eval z orderModulus=0)
      (w : Fin 154) (checked : orderWordCheck w.val=true)
      (bounds : ∀ p ∈ orderWordCoordinates[w.val]!,p.1<96) :
      orderWordValue z w.val ∈ Subring.closure (Set.range (gV z)) := by
-   rw [order_word_value z root w.val checked]
-   apply combination_mem_subring
+   rw [zzaL z root w.val checked]
+   apply zE
    intro p hp
-   exact light_order_basis_in_generatedRing z root ⟨p.1,bounds p hp⟩
- theorem light66sync38:True:=True.intro
+   exact zi z root ⟨p.1,bounds p hp⟩
 end
 end D5Character
 
@@ -7190,15 +6965,14 @@ namespace D5Character
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem characterPolynomial_degree : characterPolynomial.degree=96 := by
+ theorem zzal : characterPolynomial.degree=96 := by
    rw [characterPolynomial,degree_cyclotomic]
    decide +kernel
- theorem k190:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem dense_root_normal_form (p : Dense.Poly) (length : p.length  ≤  96) :
+ theorem zzaV (p : Dense.Poly) (length : p.length  ≤  96) :
      AdjoinRoot.modByMonicHom characterPolynomial_monic (Dense.eval fRoot p) =
        Dense.eval (X : ℚ[X]) p := by
    have hm := Dense.map_eval (AdjoinRoot.mk characterPolynomial) (X : ℚ[X]) p
@@ -7206,57 +6980,53 @@ mutual
    change AdjoinRoot.mk characterPolynomial (Dense.eval (X : ℚ[X]) p) = Dense.eval fRoot p at hm
    rw [← hm,AdjoinRoot.modByMonicHom_mk]
    apply (modByMonic_eq_self_iff characterPolynomial_monic).mpr
-   rw [characterPolynomial_degree]
+   rw [zzal]
    exact Dense.degree_eval_lt p 96 length
- theorem k191:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem fieldFunctional_dense (p : Dense.Poly) (length : p.length  ≤  96) :
+ theorem zza4 (p : Dense.Poly) (length : p.length  ≤  96) :
      fieldFunctional (Dense.eval fRoot p) = (integerCoefficientFunctional p : ℚ) := by
-   rw [fieldFunctional,LinearMap.comp_apply,dense_root_normal_form p length]
+   rw [fieldFunctional,LinearMap.comp_apply,zzaV p length]
    simp only [coefficientFunctional,LinearMap.add_apply,LinearMap.sub_apply,
      LinearMap.neg_apply,lcoeff_apply,Dense.coeff_eval,integerCoefficientFunctional,
      Int.cast_add,Int.cast_sub,Int.cast_neg,List.getElem!_eq_getElem?_getD]
    rfl
- theorem k192:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem fieldFunctional_basis
+ theorem zza5
      (lengths : ∀ i : Fin 96,oB[i.val]!.length  ≤  96)
      (dual : ∀ i : Fin 96,orderDualCheck i.val=true) (i : Fin 96) :
      fieldFunctional (bV fRoot i)=if i.val=30 then 64 else 0 := by
-   rw [bV,fieldFunctional_dense _ (lengths i)]
+   rw [bV,zza4 _ (lengths i)]
    have h : integerCoefficientFunctional oB[i.val]! = (if i.val=30 then 64 else 0) :=
      of_decide_eq_true (dual i)
    rw [h]
    by_cases hi : i.val=30 <;> simp [hi]
- theorem k193:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem group_order_root_not_in_lattice
+ theorem zJ
      (lengths : ∀ i : Fin 96,oB[i.val]!.length  ≤  96)
      (dual : ∀ i : Fin 96,orderDualCheck i.val=true) :
      (3360 : CF)*fRoot ∉ integralLattice (bV fRoot) := by
    intro member
    have multiple (i : Fin 96) : ∃ z : ℤ,
        fieldFunctional (bV fRoot i)=(64 : ℚ)*z := by
-     rw [fieldFunctional_basis lengths dual i]
+     rw [zza5 lengths dual i]
      by_cases hi : i.val=30
      · exact ⟨1,by simp [hi]⟩
      · exact ⟨0,by simp [hi]⟩
-   obtain ⟨z,hz⟩ := linearFunctional_integer_multiple_on_span
+   obtain ⟨z,hz⟩ := zm
      (bV fRoot) (fieldFunctional.restrictScalars ℤ) multiple _ member
    change fieldFunctional ((3360 : CF)*fRoot)=(64 : ℚ)*z at hz
-   rw [fieldFunctional_group_order] at hz
+   rw [zzae] at hz
    have integral_equality : (-3360 : ℤ)=64*z := by exact_mod_cast hz
    omega
- theorem k194:True:=True.intro
 end
 end D5Character
 open Polynomial
@@ -7264,36 +7034,32 @@ namespace D5Character
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem order_modulus_is_dc420 : orderModulus=dc420 := by decide +kernel
- theorem k195:True:=True.intro
+ theorem zzaQ : orderModulus=dc420 := by decide +kernel
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem order_modulus_zero {k : Type} [Field k] [CharZero k]
+ theorem zF {k : Type} [Field k] [CharZero k]
      (z : k) (primitive : IsPrimitiveRoot z 420) : Dense.eval z orderModulus=0 := by
-   rw [order_modulus_is_dc420]
+   rw [zzaQ]
    have hm := Dense.map_eval (Polynomial.eval₂RingHom (Int.castRingHom k) z)
      (X : ℤ[X]) dc420
    simp only [Polynomial.coe_eval₂RingHom,Polynomial.eval₂_X] at hm
-   rw [← hm,← cp420,← cp420_cyclotomic]
+   rw [← hm,← cp420,← zzca]
    have hr := primitive.isRoot_cyclotomic (by decide : 0<420)
    simpa only [Polynomial.IsRoot,Polynomial.eval₂_eq_eval_map,Polynomial.map_cyclotomic] using hr
- theorem k196:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem field_order_modulus_zero : Dense.eval fRoot orderModulus=0 :=
-   order_modulus_zero fRoot fieldRoot_primitive
- theorem k197:True:=True.intro
+ theorem zy : Dense.eval fRoot orderModulus=0 :=
+   zF fRoot fieldRoot_primitive
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem complex_order_modulus_zero : Dense.eval cRoot orderModulus=0 :=
-   order_modulus_zero cRoot complexRoot_primitive
- theorem k198:True:=True.intro
+ theorem zzak : Dense.eval cRoot orderModulus=0 :=
+   zF cRoot complexRoot_primitive
 end
 end D5Character
 open scoped BigOperators
@@ -7309,36 +7075,32 @@ mutual
    | cons a l ih =>
      simp only [id] at ih ⊢
      cases a <;> simp [List.filterMap,ih]
- theorem k199:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem sum_options_ofFn {n : ℕ} (f : A → R) (q : Fin n → Option A) :
+ theorem zzb0 {n : ℕ} (f : A → R) (q : Fin n → Option A) :
      (((List.ofFn q).filterMap id).map f).sum = ∑ i,(q i).elim 0 f := by
    rw [sum_options,List.map_ofFn,List.sum_ofFn]
    rfl
- theorem k200:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem sum_options_ofFn_if {n : ℕ} (f : A → R) (q : Fin n → A)
+ theorem zzbx {n : ℕ} (f : A → R) (q : Fin n → A)
      (active : Fin n → Prop) [DecidablePred active] :
      (((List.ofFn (fun i => if active i then some (q i) else none)).filterMap id).map f).sum =
        ∑ i,if active i then f (q i) else 0 := by
-   rw [sum_options_ofFn]
+   rw [zzb0]
    apply Finset.sum_congr rfl
    intro i _
    by_cases h : active i <;> simp [h]
- theorem k201:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem sum_profile_perm (f : A → R) (p q : List A) (permutation : p.Perm q) :
+ theorem zzaJ (f : A → R) (p q : List A) (permutation : p.Perm q) :
      (p.map f).sum=(q.map f).sum := (permutation.map f).sum_eq
- theorem k202:True:=True.intro
 end
 end D5Character
 namespace D5Character
@@ -7369,20 +7131,18 @@ def profileWordCheck (n : ℕ) : Bool :=
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem profile_indices_bounded : ∀ i : Fin 156,∀ h : Fin 32,
+ theorem zC : ∀ i : Fin 156,∀ h : Fin 32,
      (modelProfileIndices (i.val) (h.val))<130 := by
    intro i h
    exact Nat.mod_lt _ (by decide)
- theorem k203:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem word_indices_bounded : ∀ p : Fin 130,∀ a : Fin 105,
+ theorem zzbf : ∀ p : Fin 130,∀ a : Fin 105,
      profileWordIndex p.val a.val<154 := by
    intro p a
    exact Nat.mod_lt _ (by decide)
- theorem k204:True:=True.intro
 end
 end D5Character
 namespace D5Character
@@ -7663,7 +7423,7 @@ end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem all_rowProfileCheck_blocks (b : Fin 156) : finiteBlockCheck 4992 32 rowProfileCheck b.val=true := by
+ theorem zzam (b : Fin 156) : finiteBlockCheck 4992 32 rowProfileCheck b.val=true := by
    change rC b.val=true
    fin_cases b
    · exact r0
@@ -7822,20 +7582,18 @@ mutual
    · exact r153
    · exact r154
    · exact r155
- theorem k205:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem all_rowProfileCheck : ∀ i : Fin 4992,rowProfileCheck i.val=true :=
-   checks_of_blocks rowProfileCheck (by decide) (by decide) all_rowProfileCheck_blocks
- theorem k206:True:=True.intro
+ theorem zzah : ∀ i : Fin 4992,rowProfileCheck i.val=true :=
+   zzaM rowProfileCheck (by decide) (by decide) zzam
 end
 end D5Character
 
 namespace D5Period
 /-- Reduce the normal-coordinate period before comparing character words. -/
-theorem phase_exponent_period (a f t p : ℕ) (period : 105 ∣ p*f) :
+theorem zzaZ (a f t p : ℕ) (period : 105 ∣ p*f) :
     (4*a*f+105*t)%420 = (4*(a%p)*f+105*t)%420 := by
   obtain ⟨k,hk⟩ := period
   have ha : a=a%p+p*(a/p) := (Nat.mod_add_div a p).symm
@@ -7848,13 +7606,13 @@ theorem phase_exponent_period (a f t p : ℕ) (period : 105 ∣ p*f) :
   rw [expression,Nat.add_mod]
   simp [Nat.mul_mod]
 
-theorem profile_word_period (a p : ℕ) (profile : List (ℕ × ℕ))
+theorem zzbz (a p : ℕ) (profile : List (ℕ × ℕ))
     (period : ∀ f ∈ profile,105 ∣ p*f.1) :
     profile.map (fun f => (4*a*f.1+105*f.2)%420) =
       profile.map (fun f => (4*(a%p)*f.1+105*f.2)%420) := by
   apply List.map_congr_left
   intro f hf
-  exact phase_exponent_period a f.1 f.2 p (period f hf)
+  exact zzaZ a f.1 f.2 p (period f hf)
 
 /-- A complete residue interval suffices for a periodic profile and target word. -/
 theorem perm_of_periodic_certificates (a p : ℕ) (positive : 0< p)
@@ -7863,7 +7621,7 @@ theorem perm_of_periodic_certificates (a p : ℕ) (positive : 0< p)
     (word_period : word a=word (a%p))
     (canonical : ∀ b< p,(profile.map (fun f => (4*b*f.1+105*f.2)%420)).Perm (word b)) :
     (profile.map (fun f => (4*a*f.1+105*f.2)%420)).Perm (word a) := by
-  rw [profile_word_period a p profile period,word_period]
+  rw [zzbz a p profile period,word_period]
   exact canonical (a%p) (Nat.mod_lt _ positive)
 end D5Period
 
@@ -7871,16 +7629,14 @@ namespace D5Character
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem profile_period_bounds : ∀ p : Fin 130,
+ theorem zP : ∀ p : Fin 130,
      0 < (profileWordPeriods (p.val)) ∧ (profileWordPeriods (p.val))  ≤  105 := by decide +kernel
- theorem periodBoundSync : True := True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem profile_frequency_period : ∀ p : Fin 130,∀ f ∈ (rawProfiles (p.val)),
+ theorem zzau : ∀ p : Fin 130,∀ f ∈ (rawProfiles (p.val)),
      105 ∣ (profileWordPeriods (p.val))*f.1 := by decide +kernel
- theorem periodFrequencySync : True := True.intro
 end
 def vC (p : ℕ) : Bool := (List.range (profileWordPeriods (p))).all (fun a =>
   decide ((rawProfileWord p (a : ZMod 105)).Perm (oW (profileWordIndex p a))))
@@ -8116,7 +7872,7 @@ end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem all_reduced_profile_checks (p : Fin 130) : vC p.val=true := by
+ theorem zzan (p : Fin 130) : vC p.val=true := by
    fin_cases p
    · exact v0
    · exact v1
@@ -8248,19 +8004,18 @@ mutual
    · exact v127
    · exact v128
    · exact v129
- theorem reducedAllSync : True := True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem all_profileWordCheck (n : Fin 13650) : profileWordCheck n.val=true := by
+ theorem z1 (n : Fin 13650) : profileWordCheck n.val=true := by
    let p : Fin 130 := ⟨n.val/105,by omega⟩
    let a : ℕ := n.val%105
    let t : ℕ := (profileWordPeriods (p.val))
    have ha : a < 105 := Nat.mod_lt _ (by decide)
-   have positive : 0 < t := (profile_period_bounds p).1
-   have bound : t  ≤  105 := (profile_period_bounds p).2
-   have hperiod : ∀ f ∈ (rawProfiles (p.val)),105 ∣ t*f.1 := profile_frequency_period p
+   have positive : 0 < t := (zP p).1
+   have bound : t  ≤  105 := (zP p).2
+   have hperiod : ∀ f ∈ (rawProfiles (p.val)),105 ∣ t*f.1 := zzau p
    have hindex : profileWordIndex p.val a=profileWordIndex p.val (a%t) := by
      unfold profileWordIndex
      change ((profileWordIndexCode p.val / 2^(8*(a%t)))%256)%154 =
@@ -8271,7 +8026,7 @@ mutual
        (((rawProfiles (p.val))).map (fun f => (4*c*f.1+105*f.2)%420)).Perm
          (oW (profileWordIndex p.val c)) := by
      have hlt : c < 105 := lt_of_lt_of_le hc bound
-     have checked := List.all_eq_true.mp (all_reduced_profile_checks p) c (List.mem_range.mpr hc)
+     have checked := List.all_eq_true.mp (zzan p) c (List.mem_range.mpr hc)
      have hp : (rawProfileWord p.val (c : ZMod 105)).Perm (oW (profileWordIndex p.val c)) :=
        of_decide_eq_true checked
      simpa only [rawProfileWord,ZMod.val_natCast,Nat.mod_eq_of_lt hlt] using hp
@@ -8281,7 +8036,6 @@ mutual
      simpa only [rawProfileWord,ZMod.val_natCast,Nat.mod_eq_of_lt ha] using h
    change decide ((rawProfileWord p.val (a : ZMod 105)).Perm (oW (profileWordIndex p.val a)))=true
    exact decide_eq_true hp
- theorem periodAllSync : True := True.intro
 end
 end D5Character
 
@@ -8290,7 +8044,7 @@ namespace D5Character
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem row_profile_permutation
+ theorem zzaD
      (checked : ∀ n : Fin 4992,rowProfileCheck n.val=true)
      (i : Fin 156) (h : Fin 32) :
      (rowProfile i h).Perm (rawProfiles ((modelProfileIndices (i.val) (h.val)))) := by
@@ -8301,12 +8055,11 @@ mutual
    have hc := checked ⟨i.val*32+h.val,hn⟩
    simp only [rowProfileCheck,hdiv,hmod,hfin] at hc
    exact of_decide_eq_true hc
- theorem k209:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem profile_word_permutation
+ theorem zzat
      (checked : ∀ n : Fin 13650,profileWordCheck n.val=true)
      (p : Fin 130) (a : ZMod 105) :
      (rawProfileWord p.val a).Perm (oW (profileWordIndex p.val a.val)) := by
@@ -8317,47 +8070,44 @@ mutual
    have hc := checked ⟨p.val*105+a.val,hn⟩
    simp only [profileWordCheck,hdiv,hmod] at hc
    simpa only [ZMod.natCast_zmod_val] using of_decide_eq_true hc
- theorem k210:True:=True.intro
 end
 variable {k : Type} [Field k]
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem phase_character_row (z : k) (root : z^420=1)
+ theorem zzbA (z : k) (root : z^420=1)
      (i : Fin 156) (valid : (mD i).Valid) (a : ZMod 105) (h : Fin 32) :
      (pR (mD i) valid (nRC z root) (pRC z root)).character
        ⟨Multiplicative.ofAdd a,eF h⟩ =
      ((rowProfile i h).map (fun f => z^((4*a.val*f.1+105*f.2)%420))).sum := by
-   rw [phaseRepresentation_character]
-   have hs := sum_options_ofFn_if
+   rw [zl]
+   have hs := zzbx
      (fun f : ℕ × ℕ => z^((4*a.val*f.1+105*f.2)%420))
      (fun x : ModelPosition i =>
        ((fM (mD i) x).val,(eH (mD i) h x).val))
      (fun x => eP (mD i) h x=x)
-   simpa only [rowProfile,permutation_from_code,phase_from_code,scalar_root_word z root,toAdd_ofAdd] using hs.symm
- theorem k211:True:=True.intro
+   simpa only [rowProfile,zQ,zzba,zzb1 z root,toAdd_ofAdd] using hs.symm
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem phase_character_word (z : k) (root : z^420=1)
+ theorem zX (z : k) (root : z^420=1)
      (row_checked : ∀ n : Fin 4992,rowProfileCheck n.val=true)
      (word_checked : ∀ n : Fin 13650,profileWordCheck n.val=true)
      (i : Fin 156) (valid : (mD i).Valid) (a : ZMod 105) (h : Fin 32) :
      (pR (mD i) valid (nRC z root) (pRC z root)).character
        ⟨Multiplicative.ofAdd a,eF h⟩ =
      orderWordValue z (profileWordIndex ((modelProfileIndices (i.val) (h.val))) a.val) := by
-   rw [phase_character_row]
-   let p : Fin 130 := ⟨(modelProfileIndices (i.val) (h.val)),profile_indices_bounded i h⟩
+   rw [zzbA]
+   let p : Fin 130 := ⟨(modelProfileIndices (i.val) (h.val)),zC i h⟩
    calc
      _ = ((rawProfiles (p.val)).map (fun f => z^((4*a.val*f.1+105*f.2)%420))).sum :=
-       sum_profile_perm _ _ _ (row_profile_permutation row_checked i h)
+       zzaJ _ _ _ (zzaD row_checked i h)
      _ = ((rawProfileWord p.val a).map (fun e => z^e)).sum := by
        simp only [rawProfileWord,List.map_map,Function.comp_def]
      _ = ((oW (profileWordIndex p.val a.val)).map (fun e => z^e)).sum :=
-       sum_profile_perm _ _ _ (profile_word_permutation word_checked p a)
+       zzaJ _ _ _ (zzat word_checked p a)
      _ = _ := rfl
- theorem k212:True:=True.intro
 end
 end D5Character
 namespace D5Character
@@ -8373,31 +8123,28 @@ def generatorNormal (j : Fin 6) : ZMod 105 := generatorNormalIndices[j.val]!
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem generator_word_indices : ∀ j : Fin 6,
+ theorem zzaU : ∀ j : Fin 6,
      profileWordIndex ((modelProfileIndices ((generatorCharacter j).val) ((generatorComplement j).val))) (generatorNormal j).val = generatorWordIndices[j.val]! := by
    decide +kernel
- theorem k213:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem generator_word_coordinates : ∀ j : Fin 6,
+ theorem zzaj : ∀ j : Fin 6,
      orderWordCoordinates[generatorWordIndices[j.val]!]! = [(orderGeneratorIndices[j.val]!,1)] := by
    decide +kernel
- theorem k214:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem generator_word_bounds : ∀ j : Fin 6,generatorWordIndices[j.val]!<154 := by
+ theorem zza1 : ∀ j : Fin 6,generatorWordIndices[j.val]!<154 := by
    decide +kernel
- theorem k215:True:=True.intro
 end
 variable {k : Type} [Field k] [CharZero k]
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem generator_is_character_value (z : k) (primitive : IsPrimitiveRoot z 420)
+ theorem zzaa (z : k) (primitive : IsPrimitiveRoot z 420)
      (row_checked : ∀ n : Fin 4992,rowProfileCheck n.val=true)
      (word_checked : ∀ n : Fin 13650,profileWordCheck n.val=true)
      (order_words : ∀ n : Fin 154,orderWordCheck n.val=true)
@@ -8406,14 +8153,13 @@ mutual
        (nRC z primitive.pow_eq_one) (pRC z primitive.pow_eq_one)).character
        ⟨Multiplicative.ofAdd (generatorNormal j),eF (generatorComplement j)⟩ =
          gV z j := by
-   rw [phase_character_word z primitive.pow_eq_one row_checked word_checked,
-     generator_word_indices j,
-     order_word_value z (order_modulus_zero z primitive) (generatorWordIndices[j.val]!)
-       (order_words ⟨generatorWordIndices[j.val]!,generator_word_bounds j⟩),
-     generator_word_coordinates j,Dense.eval_combination]
+   rw [zX z primitive.pow_eq_one row_checked word_checked,
+     zzaU j,
+     zzaL z (zF z primitive) (generatorWordIndices[j.val]!)
+       (order_words ⟨generatorWordIndices[j.val]!,zza1 j⟩),
+     zzaj j,Dense.eval_combination]
    simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,Int.cast_one,
      one_mul,add_zero,gV]
- theorem k216:True:=True.intro
 end
 end D5Character
 open scoped BigOperators
@@ -8432,27 +8178,25 @@ def listedRepresentation (valid : ∀ i : Fin 156,(mD i).Valid) (i : Fin 156) :
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem listed_value_is_matrix_value (valid : ∀ i : Fin 156,(mD i).Valid)
+ theorem z7 (valid : ∀ i : Fin 156,(mD i).Valid)
      (i : Fin 156) (g : WG) :
      (listedRepresentation valid i).character g ∈ matrixCharacterValues WG := by
    refine ⟨(mD i).sizeMinusOne+1,representationToMatrix (listedRepresentation valid i),g,?_⟩
-   exact (representationToMatrix_trace _ _).symm
- theorem k217:True:=True.intro
+   exact (z4 _ _).symm
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem mapped_order_word (w : ℕ) :
+ theorem zzbS (w : ℕ) :
      complexEmbedding (orderWordValue fRoot w)=orderWordValue cRoot w := by
    simp only [orderWordValue,map_list_sum,List.map_map,Function.comp_def,map_pow,cRoot]
- theorem k218:True:=True.intro
 end
 instance group_order_complex_invertible : Invertible (Nat.card WG : ℂ) :=
-  invertibleOfNonzero (by rw [Nat.card_eq_fintype_card,witnessGroup_card]; norm_num)
+  invertibleOfNonzero (by rw [Nat.card_eq_fintype_card,zu]; norm_num)
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem listed_coefficient_symmetric (valid : ∀ i : Fin 156,(mD i).Valid) (i j : Fin 156) :
+ theorem z8 (valid : ∀ i : Fin 156,(mD i).Valid) (i j : Fin 156) :
      coefficient (listedRepresentation valid i) (asClass (listedRepresentation valid j))=
        coefficient (listedRepresentation valid j) (asClass (listedRepresentation valid i)) := by
    change (Nat.card WG : ℂ)⁻¹ *
@@ -8469,19 +8213,18 @@ mutual
        apply Finset.sum_congr rfl
        intro g _
        rw [inv_inv,mul_comm]
- theorem k220:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem listed_orthogonal_of_le (valid : ∀ i : Fin 156,(mD i).Valid)
+ theorem zD (valid : ∀ i : Fin 156,(mD i).Valid)
      (gram : ∀ n : Fin 708,selectedGramCheck n.val=true) (i j : Fin 156) (order : i.val  ≤  j.val) :
      coefficient (listedRepresentation valid i) (asClass (listedRepresentation valid j)) =
        if j=i then 1 else 0 := by
    change (Nat.card WG : ℂ)⁻¹ *
      (∑ g : WG,(listedRepresentation valid j).character g *
        (listedRepresentation valid i).character g⁻¹) = _
-   rw [Nat.card_eq_fintype_card,witnessGroup_card]
+   rw [Nat.card_eq_fintype_card,zu]
    change (3360 : ℂ)⁻¹ *
      (∑ g : WG,
        (pR (mD j) (valid j)
@@ -8490,29 +8233,27 @@ mutual
        (pR (mD i) (valid i)
          (nRC cRoot complexRoot_primitive.pow_eq_one)
          (pRC cRoot complexRoot_primitive.pow_eq_one)).character g⁻¹)=_
-   rw [phase_character_pair_sum cRoot complexRoot_primitive j i (valid j) (valid i),
-     (gaussian_gram_checked_lower gram j i order).1,(gaussian_gram_checked_lower gram j i order).2]
+   rw [zzav cRoot complexRoot_primitive j i (valid j) (valid i),
+     (zq gram j i order).1,(zq gram j i order).2]
    by_cases h : j=i <;> simp [h] <;> norm_num
- theorem k221:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem listed_orthogonal (valid : ∀ i : Fin 156,(mD i).Valid)
+ theorem zzbT (valid : ∀ i : Fin 156,(mD i).Valid)
      (gram : ∀ n : Fin 708,selectedGramCheck n.val=true) (i j : Fin 156) :
      coefficient (listedRepresentation valid i) (asClass (listedRepresentation valid j))=
        if j=i then 1 else 0 := by
    by_cases order : i.val  ≤  j.val
-   · exact listed_orthogonal_of_le valid gram i j order
-   · rw [listed_coefficient_symmetric valid i j]
+   · exact zD valid gram i j order
+   · rw [z8 valid i j]
      have other : j.val  ≤  i.val := by omega
-     simpa only [eq_comm] using listed_orthogonal_of_le valid gram j i other
- theorem k222:True:=True.intro
+     simpa only [eq_comm] using zD valid gram j i other
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem listed_values_in_imageOrder
+ theorem zzad
      (valid : ∀ i : Fin 156,(mD i).Valid)
      (rows : ∀ n : Fin 4992,rowProfileCheck n.val=true)
      (words : ∀ n : Fin 13650,profileWordCheck n.val=true)
@@ -8521,25 +8262,24 @@ mutual
      (i : Fin 156) (g : WG) : (listedRepresentation valid i).character g ∈ imageOrder := by
    let h := eC g.right
    have hg : g=⟨g.left,eF h⟩ := by
-     rw [extraFromCode_extraCode]
+     rw [za]
    rw [hg]
    change (pR (mD i) (valid i)
      (nRC cRoot complexRoot_primitive.pow_eq_one)
      (pRC cRoot complexRoot_primitive.pow_eq_one)).character
        ⟨Multiplicative.ofAdd g.left.toAdd,eF h⟩ ∈ imageOrder
-   rw [phase_character_word cRoot complexRoot_primitive.pow_eq_one rows words]
-   let p : Fin 130 := ⟨(modelProfileIndices (i.val) (h.val)),profile_indices_bounded i h⟩
+   rw [zX cRoot complexRoot_primitive.pow_eq_one rows words]
+   let p : Fin 130 := ⟨(modelProfileIndices (i.val) (h.val)),zC i h⟩
    let w : Fin 154 := ⟨profileWordIndex p.val g.left.toAdd.val,
-     word_indices_bounded p ⟨g.left.toAdd.val,ZMod.val_lt _⟩⟩
+     zzbf p ⟨g.left.toAdd.val,ZMod.val_lt _⟩⟩
    exact Subring.mem_map.mpr ⟨orderWordValue fRoot w.val,
-     light_order_word_in_generatedRing fRoot field_order_modulus_zero
-       w (order_words w) (word_bounds w),mapped_order_word w.val⟩
- theorem k223:True:=True.intro
+     zB fRoot zy
+       w (order_words w) (word_bounds w),zzbS w.val⟩
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem characterOrder_le_imageOrder
+ theorem zzab
      (valid : ∀ i : Fin 156,(mD i).Valid)
      (cover : ∀ g : WG,∃ i h,g=h*classRepresentative i*h⁻¹)
      (gram : ∀ n : Fin 708,selectedGramCheck n.val=true)
@@ -8547,31 +8287,29 @@ mutual
      characterOrder  ≤  imageOrder := by
    apply Subring.closure_le.mpr
    rintro _ ⟨n,ρ,g,rfl⟩
-   have h := complete_character_mem_subring
+   have h := zN
      (fun i : Fin 156 => ModelPosition i → ℂ) (listedRepresentation valid)
-     classRepresentative cover (listed_orthogonal valid gram) imageOrder values
+     classRepresentative cover (zzbT valid gram) imageOrder values
      (representationFromMatrix ρ) g
-   simpa only [representationFromMatrix_character,SetLike.mem_coe] using h
- theorem k224:True:=True.intro
+   simpa only [zh,SetLike.mem_coe] using h
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem generators_in_characterOrder
+ theorem z9
      (valid : ∀ i : Fin 156,(mD i).Valid)
      (rows : ∀ n : Fin 4992,rowProfileCheck n.val=true)
      (words : ∀ n : Fin 13650,profileWordCheck n.val=true)
      (order_words : ∀ w : Fin 154,orderWordCheck w.val=true) (j : Fin 6) :
      gV cRoot j ∈ characterOrder := by
-   rw [← generator_is_character_value cRoot complexRoot_primitive rows words order_words valid j]
-   exact Subring.subset_closure (listed_value_is_matrix_value valid (generatorCharacter j)
+   rw [← zzaa cRoot complexRoot_primitive rows words order_words valid j]
+   exact Subring.subset_closure (z7 valid (generatorCharacter j)
      ⟨Multiplicative.ofAdd (generatorNormal j),eF (generatorComplement j)⟩)
- theorem k225:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem root_in_character_field
+ theorem zzaE
      (generators : ∀ j : Fin 6,gV cRoot j ∈ characterOrder)
      (field_checked : orderFieldCheck=true)
      (field_bounds : ∀ p ∈ orderFieldCoordinates,p.1<96) :
@@ -8582,10 +8320,10 @@ mutual
      rintro _ ⟨j,rfl⟩
      exact generators j
    have hb (i : Fin 96) : bV cRoot i ∈ characterOrder :=
-     hg (light_order_basis_in_generatedRing cRoot complex_order_modulus_zero i)
+     hg (zi cRoot zzak i)
    have hlarge : (6720 : ℂ)*cRoot ∈ characterOrder := by
-     rw [order_field_identity cRoot field_checked]
-     apply combination_mem_subring
+     rw [zzbj cRoot field_checked]
+     apply zE
      intro p hp
      exact hb ⟨p.1,field_bounds p hp⟩
    have hle : characterOrder  ≤  K.toSubring := by
@@ -8595,12 +8333,11 @@ mutual
    have he : (6720 : ℂ)⁻¹*((6720 : ℂ)*cRoot)=cRoot := by
      field_simp
    rwa [he] at h
- theorem k226:True:=True.intro
 end
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 mutual
- theorem witness_obstruction
+ theorem zzbv
      (order_le : characterOrder  ≤  imageOrder)
      (root_member : cRoot ∈ IntermediateField.adjoin ℚ (matrixCharacterValues WG))
      (lattice : (fieldOrder : Set CF) ⊆ integralLattice (bV fRoot))
@@ -8609,20 +8346,19 @@ mutual
        ∀ x ∈ {x : ℂ | x ∈ IntermediateField.adjoin ℚ (matrixCharacterValues WG) ∧
          IsIntegral ℤ x},(d : ℂ)*x ∈ characterOrder := by
    rintro ⟨d,hd,_,annihilates⟩
-   rw [witnessGroup_card] at hd
+   rw [zu] at hd
    obtain ⟨m,hm⟩ := hd
-   have hsmall := annihilates cRoot ⟨root_member,complexRoot_integral⟩
+   have hsmall := annihilates cRoot ⟨root_member,zzbq⟩
    have hbig : (3360 : ℂ)*cRoot ∈ characterOrder := by
      have h := characterOrder.mul_mem (natCast_mem characterOrder m) hsmall
      have hmC : (3360 : ℂ)=(d : ℂ)*(m : ℂ) := by exact_mod_cast hm
      simpa only [hmC,mul_assoc,mul_comm,mul_left_comm] using h
    obtain ⟨x,hx,he⟩ := Subring.mem_map.mp (order_le hbig)
    have xe : x=(3360 : CF)*fRoot := by
-     apply complexEmbedding_injective
+     apply zs
      simpa only [map_mul,map_ofNat,cRoot,AlgHom.toRingHom_eq_coe,AlgHom.coe_toRingHom] using he
    rw [xe] at hx
    exact outside (lattice hx)
- theorem k227:True:=True.intro
 end
 end D5Character
 set_option maxRecDepth 20000 in
@@ -8630,14 +8366,14 @@ set_option maxHeartbeats 4000000 in
 open D5Character in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_arxiv_1910_00209.main) := by
   intro assumed
-  have values := listed_values_in_imageOrder all_models_valid all_rowProfileCheck all_profileWordCheck
-    all_orderWordCheck order_word_coordinate_bounds
-  have inclusion := characterOrder_le_imageOrder all_models_valid conjugacy_cover all_selectedGramCheck values
-  have generators := generators_in_characterOrder all_models_valid all_rowProfileCheck all_profileWordCheck all_orderWordCheck
-  have root_member := root_in_character_field generators order_field_checked order_field_coordinate_bounds
-  have lattice := light_order_generatedRing_subset_lattice fRoot field_order_modulus_zero
-  have outside := group_order_root_not_in_lattice order_basis_lengths order_dual_checked
-  have obstruction := witness_obstruction inclusion root_member lattice outside
+  have values := zzad zV zzah z1
+    zzao z5
+  have inclusion := zzab zV zzdH zza8 values
+  have generators := z9 zV zzah z1 zzao
+  have root_member := zzaE generators zzbB zS
+  have lattice := zp fRoot zy
+  have outside := zJ zzbC zzbG
+  have obstruction := zzbv inclusion root_member lattice outside
   apply obstruction
   simpa only [OMA.S_arxiv_1910_00209.ringInt,OMA.S_arxiv_1910_00209.charValues,
     matrixCharacterValues,characterOrder] using assumed WG inferInstance
