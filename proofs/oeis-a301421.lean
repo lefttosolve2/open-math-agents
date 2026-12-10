@@ -35,7 +35,7 @@ def term {m : ℕ} (k : ℕ) (w : Fin m → ℚ) (μ : Fin m → ℕ) : ℚ :=
 theorem constantCoeff_P {m : ℕ} (w : Fin m → ℚ) : constantCoeff (P w) = 0 := by
   rw [P, map_sum]
   refine sum_eq_zero fun i _ => ?_
-  rw [map_mul, map_pow, constantCoeff_X, zero_pow (Nat.succ_ne_zero _), mul_zero]
+  simp
 
 theorem coeff_P_pow {m : ℕ} (w : Fin m → ℚ) (r k : ℕ) :
     coeff k (P w ^ r) =
@@ -51,8 +51,7 @@ theorem coeff_P_pow {m : ℕ} (w : Fin m → ℚ) (r k : ℕ) :
   rw [key, ← map_natCast (C : ℚ →+* ℚ⟦X⟧), ← mul_assoc, ← map_mul, coeff_C_mul_X_pow]
   by_cases h : weight μ = k
   · simp [h]
-  · have h' : ¬ k = weight μ := fun e => h e.symm
-    simp [h, h']
+  · grind
 
 theorem count_le_weight {m : ℕ} (μ : Fin m → ℕ) : count μ ≤ weight μ :=
   sum_le_sum fun _ _ => Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
@@ -69,7 +68,7 @@ theorem sum_monomials {m : ℕ} (k : ℕ) (f : (Fin m → ℕ) → ℚ) :
     intro μ hμ
     have h := (mem_filter.mp hμ).2
     have := count_le_weight μ
-    exact mem_range.mpr (by omega)
+    grind
   rw [← sum_fiberwise_of_maps_to hmaps]
   refine sum_congr rfl fun r _ => sum_congr ?_ fun _ _ => rfl
   ext μ
@@ -77,7 +76,7 @@ theorem sum_monomials {m : ℕ} (k : ℕ) (f : (Fin m → ℕ) → ℚ) :
   · intro h
     obtain ⟨h1, hr⟩ := mem_filter.mp h
     have h2 := (mem_filter.mp h1).2
-    exact mem_filter.mpr ⟨mem_piAntidiag.mpr ⟨hr, fun i _ => mem_univ i⟩, h2⟩
+    aesop
   · intro h
     obtain ⟨h1, h2⟩ := mem_filter.mp h
     have hr := (mem_piAntidiag.mp h1).1
@@ -142,7 +141,7 @@ theorem P_wu (m : ℕ) : P (wu m) = (1 + X) ^ m - 1 := by
       ((m.choose (j + 1) : ℕ) : ℚ⟦X⟧)) m]
   simp only [wu, one_pow, mul_one, pow_zero, Nat.choose_zero_right, Nat.cast_one, add_sub_cancel_right,
     map_natCast]
-  exact sum_congr rfl fun i _ => mul_comm _ _
+  grind
 
 theorem P_ws (m : ℕ) : P (ws m) = 1 - (1 - X) ^ m := by
   rw [P, sub_eq_neg_add 1 X, add_pow, sum_range_succ',
@@ -179,7 +178,7 @@ theorem sign_prod {m : ℕ} (k : ℕ) (μ : Fin m → ℕ) (h : weight μ = k) :
     have e : weight μ = ∑ i : Fin m, i.val * μ i + count μ := by
       unfold weight count
       rw [← sum_add_distrib]
-      exact sum_congr rfl fun i _ => by ring
+      grind
     omega
   simp only [ws, wu, mul_pow, prod_mul_distrib, ← pow_mul, prod_pow_eq_pow_sum]
   rw [hw, pow_add, pow_mul, neg_one_sq, one_pow, mul_one]
@@ -210,7 +209,7 @@ theorem meanCoeff_eq {m : ℕ} (k : ℕ) (μ : Fin m → ℕ) (hk : 0 < k) (h : 
     simp only [wu]
     ring
   · have hnn : 0 ≤ term k (wu m) μ / (m : ℚ) := div_nonneg (term_wu_nonneg k μ) (Nat.cast_nonneg m)
-    rw [e1, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul, abs_of_nonneg hnn]
+    simp_all
 
 theorem two_mul_a {m : ℕ} (k : ℕ) (hk : 0 < k) :
     2 * (m : ℚ) * a m k * (m : ℚ) = (m : ℚ) *
@@ -224,15 +223,13 @@ theorem two_mul_a {m : ℕ} (k : ℕ) (hk : 0 < k) :
     split_ifs with hp
     · rw [abs_of_pos hp]
       ring
-    · rw [abs_of_nonpos (not_lt.mp hp)]
-      ring
+    · grind
   rw [a, sum_filter, sum_congr rfl hterm, ← sum_add_distrib, mul_sum, mul_sum, sum_mul]
   refine sum_congr rfl fun μ _ => ?_
   rcases Nat.eq_zero_or_pos m with hm | hm
   · subst hm
     simp
-  · have : (m : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-    field_simp
+  · grind
 
 /-- The general theorem: for `M + 1` data, the series `sum_n a(n+1) X^n` times
 `(1 - X) (2 - (1+X)^(M+1))` is `1 - X (1+X)^M`. -/
@@ -264,7 +261,7 @@ theorem general (M : ℕ) :
     ring
   have es : (X * Gs) * (1 - P (ws (M + 1))) = X * derivative ℚ (P (ws (M + 1))) := by
     rw [dws, P_ws]
-    linear_combination X * (1 - X) ^ M * hs
+    grind
   have eu : (X * Gu) * (1 - P (wu (M + 1))) = X * derivative ℚ (P (wu (M + 1))) := by
     rw [dwu, P_wu]
     linear_combination X * hu
@@ -288,13 +285,13 @@ theorem general (M : ℕ) :
     intro h
     have h' := C_injective (h.trans (map_zero C).symm)
     have : (0 : ℚ) < (M : ℚ) + 1 := by positivity
-    exact absurd h' (ne_of_gt this)
+    grind
   have h2ne : (2 : ℚ⟦X⟧) ≠ 0 := by
     intro h
     have h' : (C (2 : ℚ) : ℚ⟦X⟧) = C 0 := by
       rw [map_ofNat, map_zero]
       exact h
-    exact two_ne_zero (C_injective h')
+    simp_all
   have hne : 2 * c * X * c ≠ 0 :=
     mul_ne_zero (mul_ne_zero (mul_ne_zero h2ne hc0) X_ne_zero) hc0
   apply mul_left_cancel₀ hne

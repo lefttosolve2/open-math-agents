@@ -13,6 +13,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a329178.main := by
     simp [x, pow_succ, mul_sub, sub_mul, mul_add, add_mul, ← mul_assoc, coeff_succ_mul_X, coeff_X,
       ← map_ofNat (C : ℤ →+* _), coeff_mul_C, -eq_intCast] <;>
     first | linarith [h n] | simp [a, sum_range_succ, padovan]
-  · intro n hn
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
-    exact h k
+  · grind

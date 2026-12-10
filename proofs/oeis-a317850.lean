@@ -32,12 +32,7 @@ theorem dfun_unit (a : ℤ) (h : (10 : ℤ) ∣ a - 2) : (10 : ℤ) ∣ 1 + 3 * 
         (Int.ModEq.mul (Int.ModEq.mul_left 16 (Int.ModEq.pow 3 (Int.ModEq.add_right 1 (Int.ModEq.pow 4 ha))))
           (Int.ModEq.pow 3 ha))))
     | gcongr
-  have h2 : 1 + 3 * dfun 2 ≡ 0 [ZMOD 10] := by
-    unfold dfun
-    first
-    | decide
-    | rfl
-    | (unfold Int.ModEq; norm_num)
+  have h2 : 1 + 3 * dfun 2 ≡ 0 [ZMOD 10] := by rfl
   exact Int.modEq_zero_iff_dvd.mp (h1.trans h2)
 
 /-- The lifting sequence: `aSeq 0 = 2` and `aSeq (k + 1) = aSeq k + 3 * gfun (aSeq k)`. -/
@@ -50,14 +45,8 @@ theorem aSeq_spec (k : ℕ) : (10 : ℤ) ^ (k + 1) ∣ gfun (aSeq k) ∧ (10 : �
   induction k with
   | zero =>
     refine ⟨?_, ?_⟩
-    · show (10 : ℤ) ^ (0 + 1) ∣ ((2 : ℤ) ^ 4 + 1) ^ 4 + 1 - 2
-      first
-      | norm_num
-      | decide
-    · show (10 : ℤ) ∣ (2 : ℤ) - 2
-      first
-      | norm_num
-      | decide
+    · decide
+    · tauto
   | succ k ih =>
     obtain ⟨h1, h2⟩ := ih
     have h10 : (10 : ℤ) ∣ gfun (aSeq k) := dvd_trans (dvd_pow_self (10 : ℤ) (Nat.succ_ne_zero k)) h1
@@ -72,10 +61,7 @@ theorem aSeq_spec (k : ℕ) : (10 : ℤ) ^ (k + 1) ∣ gfun (aSeq k) ∧ (10 : �
         ring
       rw [e, pow_succ]
       exact dvd_add (mul_dvd_mul h1 hD) (dvd_mul_of_dvd_left (mul_dvd_mul h1 h10) _)
-    · rw [e1]
-      have e : aSeq k + 3 * gfun (aSeq k) - 2 = (aSeq k - 2) + 3 * gfun (aSeq k) := by ring
-      rw [e]
-      exact dvd_add h2 (dvd_mul_of_dvd_right h10 3)
+    · omega
 
 /-- The 10-adic integer `x`, level `k`. -/
 def xs (k : ℕ) : ZMod (10 ^ k) := ((aSeq k : ℤ) : ZMod (10 ^ k))
@@ -102,7 +88,7 @@ theorem ys_compat : OMA.S_oeis_a317850.IsTenAdic ys := by
   unfold OMA.S_oeis_a317850.IsTenAdic at hx ⊢
   intro k
   unfold ys
-  rw [map_add, map_pow, map_one, hx k]
+  grind
 
 theorem xy_eq (k : ℕ) : xs k ^ 4 + 1 = ys k ∧ ys k ^ 4 + 1 = xs k := by
   refine ⟨rfl, ?_⟩
