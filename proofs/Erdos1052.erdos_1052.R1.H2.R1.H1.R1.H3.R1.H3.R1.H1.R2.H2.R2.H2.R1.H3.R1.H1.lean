@@ -18,7 +18,7 @@ private theorem component {n r : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (pr : r
   exact dvd_prod_of_mem _ (Nat.mem_primeFactors.mpr ⟨pr,dr,h.2.ne'⟩)
 
 private theorem from_component {n r c : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
-    (pr : r.Prime) (dr : r∣n) (pc : c.Prime) (c2 : c≠2) (dv : c∣r^(n.factorization r)+1) : c∣n := by
+    (pr : r.Prime) (dr : r∣n) (pc : c.Prime) (dv : c∣r^(n.factorization r)+1) (c2 : c≠2 := by decide) : c∣n := by
   have prod := dv.trans (Nat.add_comm .. ▸ component h pr dr)
   exact (pc.dvd_mul.mp prod).resolve_left (fun hit => c2 ((Nat.prime_dvd_prime_iff_eq pc Nat.prime_two).mp hit))
 
@@ -32,7 +32,7 @@ private theorem dyadic_divisor {b e : ℕ} (pos : 0<e) : b^(2^(padicValNat 2 e))
   rwa [one_pow,←pow_mul,eq] at d
 
 private theorem simple {n q z p : ℕ} {S : Finset ℕ} (h : Data n S q) (pair : S={17,z})
-    (pp : p.Prime) (p2 : p≠2) (pn : p∣n) (n17 : p≠17) (nz : p≠z) : n.factorization p=1 := by
+    (pp : p.Prime) (p2 : p≠2) (pn : p∣n) (n17 : p≠17) (nz : p≠z := by decide) : n.factorization p=1 := by
   have pos := pp.factorization_pos_of_dvd h.perfect.2.ne' pn
   have small : ¬2≤n.factorization p := by
     intro le
@@ -40,26 +40,21 @@ private theorem simple {n q z p : ℕ} {S : Finset ℕ} (h : Data n S q) (pair :
     simp [pair,n17,nz] at ins
   omega
 
-private theorem successor {n r p : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (rp : r.Prime) (rn : r∣n)
-    (one : n.factorization r=1) (pp : p.Prime) (p2 : p≠2) (d : p∣r+1) : p∣n :=
-  from_component h rp rn pp p2 (by simpa only [one,pow_one] using d)
-
 private theorem hop {n q z p r : ℕ} {S : Finset ℕ} (h : Data n S q) (pair : S={17,z})
-    (pp : p.Prime) (dp : p∣n) (rp : r.Prime) (r2 : r≠2) (r17 : r≠17) (rz : r≠z)
-    (e : r∣p^(n.factorization p)+1) : n.factorization r=1 ∧ r∣n := by
-  have dr := from_component h.perfect pp dp rp r2 e
+    (pp : p.Prime) (dp : p∣n) (rp : r.Prime)
+    (e : r∣p^(n.factorization p)+1) (r2 : r≠2 := by decide) (r17 : r≠17 := by decide) (rz : r≠z := by decide) : n.factorization r=1 ∧ r∣n := by
+  have dr := from_component h.perfect pp dp rp e r2
   exact ⟨simple h pair rp r2 dr r17 rz,dr⟩
 
 private theorem exceptional {n q p : ℕ} {S : Finset ℕ} (h : Data n S q) (pp : p.Prime)
-    (pn : p∣n) (cl : p%3=2) (one : n.factorization p=1) : p=q :=
+    (pn : p∣n) (one : n.factorization p=1) (cl : p%3=2 := by decide) : p=q :=
   h.uniq p (Nat.mem_primeFactors.mpr ⟨pp,pn,h.perfect.2.ne'⟩) cl (by simp [one])
 
 private theorem square_at_one {n p : ℕ} (hp : Erdos1052.IsUnitaryPerfect n) (pr : p.Prime)
-    (one : n.factorization p=1) (dv : p^2∣2*n) (odd : p≠2) : False := by
+    (one : n.factorization p=1) (dv : p^2∣2*n) (odd : p≠2 := by decide) : False := by
   have cop : Nat.Coprime (p^2) 2 := ((Nat.coprime_primes pr Nat.prime_two).mpr odd).pow_left 2
   have bad := (pr.pow_dvd_iff_le_factorization hp.2.ne').mp (cop.dvd_of_dvd_mul_left dv)
   omega
-
 
 private theorem repeated_mem {n q b : ℕ} {S : Finset ℕ} (h : Data n S q) (hr : b∈S) :
     b.Prime ∧ b∣n := by
@@ -73,8 +68,8 @@ private theorem first_edge {n q b s p : ℕ} {S : Finset ℕ} (h : Data n S q)
   exact edge.trans (phase ▸ dyadic_divisor (pr.factorization_pos_of_dvd h.perfect.2.ne' d))
 
 private theorem pair_supply {n r s y : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
-    (rp : r.Prime) (rn : r∣n) (sp : s.Prime) (sn : s∣n) (rs : r≠s)
-    (yr : y∣r^(n.factorization r)+1) (ys : y∣s^(n.factorization s)+1) : y^2∣2*n := by
+    (rp : r.Prime) (rn : r∣n) (sp : s.Prime) (sn : s∣n)
+    (yr : y∣r^(n.factorization r)+1) (ys : y∣s^(n.factorization s)+1) (rs : r≠s := by decide) : y^2∣2*n := by
   have sub : ({r,s}:Finset ℕ)⊆n.primeFactors := by
     intro u m
     simp only [mem_insert,mem_singleton] at m
@@ -99,7 +94,7 @@ private theorem residue_eq (b m s : ℕ) : b^(2^s)%m=residue b m s := by
 private theorem phase_mod (b m s : ℕ) : (b^(2^s)+1)%m=(residue b m s+1)%m := by
   rw [Nat.add_mod, residue_eq, Nat.add_mod_mod]
 
-private theorem divides_phase {p b s : ℕ} (cert : (residue b p s+1)%p=0) :
+private theorem divides_phase {p b s : ℕ} (cert : (residue b p s+1)%p=0 := by decide +kernel) :
     p∣b^(2^s)+1 := Nat.dvd_of_mod_eq_zero ((phase_mod ..).trans cert)
 namespace SeventeenPratt
 def modPow (m a : Nat) : Nat → Nat → Nat
@@ -143,11 +138,6 @@ theorem modPow_correct (m a fuel e : Nat) (hm : 0 < m) (he : e < 2^fuel) :
   change modPow m a fuel e % m = a^e % m at h
   rwa [Nat.mod_eq_of_lt (modPow_lt m a fuel e hm)] at h
 
-
-
-
-
-
 theorem certify (n g bits : ℕ) (fs : List ℕ) (hn : 1<n)
     (power : n-1 < 2^bits) (decomp : fs.prod = n-1)
     (primes : ∀ p ∈ fs, Nat.Prime p)
@@ -168,10 +158,7 @@ theorem certify (n g bits : ℕ) (fs : List ℕ) (hn : 1<n)
   have notone : modPow n g bits ((n-1)/p) ≠ 1 := by simpa using test
   exact fun h => notone ((translate _ (lt_of_le_of_lt (Nat.div_le_self _ _) power)).mp h)
 
-
-
 end SeventeenPratt
-
 
 private theorem prime2 : Nat.Prime 2 := by decide +kernel
 
@@ -446,170 +433,170 @@ private theorem prime89455004423659313 : Nat.Prime 89455004423659313 := by
     · exact prime17273021
   · decide +kernel
 
-private theorem cert5_13_1 : 13∣5^(2^1)+1 := divides_phase (by decide +kernel)
+private theorem cert5_13_1 : 13∣5^(2^1)+1 := divides_phase
 
-private theorem cert5_257_7 : 257∣5^(2^7)+1 := divides_phase (by decide +kernel)
+private theorem cert5_257_7 : 257∣5^(2^7)+1 := divides_phase
 
-private theorem cert5_313_2 : 313∣5^(2^2)+1 := divides_phase (by decide +kernel)
+private theorem cert5_313_2 : 313∣5^(2^2)+1 := divides_phase
 
-private theorem cert5_641_5 : 641∣5^(2^5)+1 := divides_phase (by decide +kernel)
+private theorem cert5_641_5 : 641∣5^(2^5)+1 := divides_phase
 
-private theorem cert5_769_6 : 769∣5^(2^6)+1 := divides_phase (by decide +kernel)
+private theorem cert5_769_6 : 769∣5^(2^6)+1 := divides_phase
 
-private theorem cert5_11489_3 : 11489∣5^(2^3)+1 := divides_phase (by decide +kernel)
+private theorem cert5_11489_3 : 11489∣5^(2^3)+1 := divides_phase
 
-private theorem cert5_19457_9 : 19457∣5^(2^9)+1 := divides_phase (by decide +kernel)
+private theorem cert5_19457_9 : 19457∣5^(2^9)+1 := divides_phase
 
-private theorem cert5_1655809_8 : 1655809∣5^(2^8)+1 := divides_phase (by decide +kernel)
+private theorem cert5_1655809_8 : 1655809∣5^(2^8)+1 := divides_phase
 
-private theorem cert5_29423041_4 : 29423041∣5^(2^4)+1 := divides_phase (by decide +kernel)
+private theorem cert5_29423041_4 : 29423041∣5^(2^4)+1 := divides_phase
 
-private theorem cert17_41761_2 : 41761∣17^(2^2)+1 := divides_phase (by decide +kernel)
+private theorem cert17_41761_2 : 41761∣17^(2^2)+1 := divides_phase
 
-private theorem cert19_5_0 : 5∣19^(2^0)+1 := divides_phase (by decide +kernel)
+private theorem cert19_5_0 : 5∣19^(2^0)+1 := divides_phase
 
-private theorem cert19_97_4 : 97∣19^(2^4)+1 := divides_phase (by decide +kernel)
+private theorem cert19_97_4 : 97∣19^(2^4)+1 := divides_phase
 
-private theorem cert19_181_1 : 181∣19^(2^1)+1 := divides_phase (by decide +kernel)
+private theorem cert19_181_1 : 181∣19^(2^1)+1 := divides_phase
 
-private theorem cert19_257_7 : 257∣19^(2^7)+1 := divides_phase (by decide +kernel)
+private theorem cert19_257_7 : 257∣19^(2^7)+1 := divides_phase
 
-private theorem cert19_3833_2 : 3833∣19^(2^2)+1 := divides_phase (by decide +kernel)
+private theorem cert19_3833_2 : 3833∣19^(2^2)+1 := divides_phase
 
-private theorem cert19_15073_3 : 15073∣19^(2^3)+1 := divides_phase (by decide +kernel)
+private theorem cert19_15073_3 : 15073∣19^(2^3)+1 := divides_phase
 
-private theorem cert19_36097_6 : 36097∣19^(2^6)+1 := divides_phase (by decide +kernel)
+private theorem cert19_36097_6 : 36097∣19^(2^6)+1 := divides_phase
 
-private theorem cert19_151681_5 : 151681∣19^(2^5)+1 := divides_phase (by decide +kernel)
+private theorem cert19_151681_5 : 151681∣19^(2^5)+1 := divides_phase
 
-private theorem cert79_5_0 : 5∣79^(2^0)+1 := divides_phase (by decide +kernel)
+private theorem cert79_5_0 : 5∣79^(2^0)+1 := divides_phase
 
-private theorem cert79_97_3 : 97∣79^(2^3)+1 := divides_phase (by decide +kernel)
+private theorem cert79_97_3 : 97∣79^(2^3)+1 := divides_phase
 
-private theorem cert79_257_6 : 257∣79^(2^6)+1 := divides_phase (by decide +kernel)
+private theorem cert79_257_6 : 257∣79^(2^6)+1 := divides_phase
 
-private theorem cert79_449_5 : 449∣79^(2^5)+1 := divides_phase (by decide +kernel)
+private theorem cert79_449_5 : 449∣79^(2^5)+1 := divides_phase
 
-private theorem cert79_769_7 : 769∣79^(2^7)+1 := divides_phase (by decide +kernel)
+private theorem cert79_769_7 : 769∣79^(2^7)+1 := divides_phase
 
-private theorem cert79_1097_2 : 1097∣79^(2^2)+1 := divides_phase (by decide +kernel)
+private theorem cert79_1097_2 : 1097∣79^(2^2)+1 := divides_phase
 
-private theorem cert79_3121_1 : 3121∣79^(2^1)+1 := divides_phase (by decide +kernel)
+private theorem cert79_3121_1 : 3121∣79^(2^1)+1 := divides_phase
 
-private theorem cert79_1021793_4 : 1021793∣79^(2^4)+1 := divides_phase (by decide +kernel)
+private theorem cert79_1021793_4 : 1021793∣79^(2^4)+1 := divides_phase
 
-private theorem cert157_29_1 : 29∣157^(2^1)+1 := divides_phase (by decide +kernel)
+private theorem cert157_29_1 : 29∣157^(2^1)+1 := divides_phase
 
-private theorem cert157_79_0 : 79∣157^(2^0)+1 := divides_phase (by decide +kernel)
+private theorem cert157_79_0 : 79∣157^(2^0)+1 := divides_phase
 
-private theorem cert157_113_2 : 113∣157^(2^2)+1 := divides_phase (by decide +kernel)
+private theorem cert157_113_2 : 113∣157^(2^2)+1 := divides_phase
 
-private theorem cert157_1297_3 : 1297∣157^(2^3)+1 := divides_phase (by decide +kernel)
+private theorem cert157_1297_3 : 1297∣157^(2^3)+1 := divides_phase
 
-private theorem cert41761_19_0 : 19∣41761^(2^0)+1 := divides_phase (by decide +kernel)
+private theorem cert41761_19_0 : 19∣41761^(2^0)+1 := divides_phase
 
-private theorem cert41761_157_0 : 157∣41761^(2^0)+1 := divides_phase (by decide +kernel)
+private theorem cert41761_157_0 : 157∣41761^(2^0)+1 := divides_phase
 
-private theorem cert41761_293_1 : 293∣41761^(2^1)+1 := divides_phase (by decide +kernel)
+private theorem cert41761_293_1 : 293∣41761^(2^1)+1 := divides_phase
 
-private theorem cert41761_89455004423659313_2 : 89455004423659313∣41761^(2^2)+1 := divides_phase (by decide +kernel)
+private theorem cert41761_89455004423659313_2 : 89455004423659313∣41761^(2^2)+1 := divides_phase
 private theorem reject5_1 {n q : ℕ} (h : Data n {17,5} q)
     (phase : padicValNat 2 (n.factorization 17)=2)
     (partner : padicValNat 2 (n.factorization 5)=1) : False := by
   have d5 := (repeated_mem h (by simp : 5∈({17,5}:Finset ℕ))).2
   have e5_13 := first_edge h (by simp : 5∈({17,5}:Finset ℕ)) partner cert5_13_1
-  obtain ⟨u13,d13⟩ := hop h rfl prime5 d5 prime13 (by decide) (by decide) (by decide) e5_13
+  obtain ⟨u13,d13⟩ := hop h rfl prime5 d5 prime13 e5_13
   have e13_7 : 7∣13^(n.factorization 13)+1 := by rw [u13,pow_one]; decide
-  have d7 := from_component h.perfect prime13 d13 prime7 (by decide) e13_7
+  have d7 := from_component h.perfect prime13 d13 prime7 e13_7
   have d17 := (repeated_mem h h.seventeen).2
   have e17_41761 := first_edge h h.seventeen phase cert17_41761_2
-  obtain ⟨u41761,d41761⟩ := hop h rfl prime17 d17 prime41761 (by decide) (by decide) (by decide) e17_41761
+  obtain ⟨u41761,d41761⟩ := hop h rfl prime17 d17 prime41761 e17_41761
   have e41761_7 : 7∣41761^(n.factorization 41761)+1 := by rw [u41761,pow_one]; decide
-  have u7 := simple h rfl prime7 (by decide) d7 (by decide) (by decide)
-  have sq := pair_supply h.perfect prime13 d13 prime41761 d41761 (by decide) e13_7 e41761_7
-  exact square_at_one h.perfect prime7 u7 sq (by decide)
+  have u7 := simple h rfl prime7 (by decide) d7 (by decide)
+  have sq := pair_supply h.perfect prime13 d13 prime41761 d41761 e13_7 e41761_7
+  exact square_at_one h.perfect prime7 u7 sq
 
 private theorem reject5_2 {n q : ℕ} (h : Data n {17,5} q)
     (phase : padicValNat 2 (n.factorization 17)=2)
     (partner : padicValNat 2 (n.factorization 5)=2) : False := by
   have d5 := (repeated_mem h (by simp : 5∈({17,5}:Finset ℕ))).2
   have e5_313 := first_edge h (by simp : 5∈({17,5}:Finset ℕ)) partner cert5_313_2
-  obtain ⟨u313,d313⟩ := hop h rfl prime5 d5 prime313 (by decide) (by decide) (by decide) e5_313
+  obtain ⟨u313,d313⟩ := hop h rfl prime5 d5 prime313 e5_313
   have e313_157 : 157∣313^(n.factorization 313)+1 := by rw [u313,pow_one]; decide
-  have d157 := from_component h.perfect prime313 d313 prime157 (by decide) e313_157
+  have d157 := from_component h.perfect prime313 d313 prime157 e313_157
   have d17 := (repeated_mem h h.seventeen).2
   have e17_41761 := first_edge h h.seventeen phase cert17_41761_2
-  obtain ⟨u41761,d41761⟩ := hop h rfl prime17 d17 prime41761 (by decide) (by decide) (by decide) e17_41761
+  obtain ⟨u41761,d41761⟩ := hop h rfl prime17 d17 prime41761 e17_41761
   have e41761_157 : 157∣41761^(n.factorization 41761)+1 := by rw [u41761,pow_one]; decide
-  have u157 := simple h rfl prime157 (by decide) d157 (by decide) (by decide)
-  have sq := pair_supply h.perfect prime313 d313 prime41761 d41761 (by decide) e313_157 e41761_157
-  exact square_at_one h.perfect prime157 u157 sq (by decide)
+  have u157 := simple h rfl prime157 (by decide) d157 (by decide)
+  have sq := pair_supply h.perfect prime313 d313 prime41761 d41761 e313_157 e41761_157
+  exact square_at_one h.perfect prime157 u157 sq
 
 private theorem reject5_3 {n q : ℕ} (h : Data n {17,5} q)
     (partner : padicValNat 2 (n.factorization 5)=3) : False := by
   have d5 := (repeated_mem h (by simp : 5∈({17,5}:Finset ℕ))).2
   have e5_11489 := first_edge h (by simp : 5∈({17,5}:Finset ℕ)) partner cert5_11489_3
-  obtain ⟨u11489,d11489⟩ := hop h rfl prime5 d5 prime11489 (by decide) (by decide) (by decide) e5_11489
+  obtain ⟨u11489,d11489⟩ := hop h rfl prime5 d5 prime11489 e5_11489
   have e11489_383 : 383∣11489^(n.factorization 11489)+1 := by rw [u11489,pow_one]; decide
-  obtain ⟨u383,d383⟩ := hop h rfl prime11489 d11489 prime383 (by decide) (by decide) (by decide) e11489_383
-  exact (by decide : 383≠11489) ((exceptional h prime383 d383 (by decide) u383).trans (exceptional h prime11489 d11489 (by decide) u11489).symm)
+  obtain ⟨u383,d383⟩ := hop h rfl prime11489 d11489 prime383 e11489_383
+  exact (by decide : 383≠11489) ((exceptional h prime383 d383 u383).trans (exceptional h prime11489 d11489 u11489).symm)
 
 private theorem reject5_4 {n q : ℕ} (h : Data n {17,5} q)
     (partner : padicValNat 2 (n.factorization 5)=4) : False := by
   have d5 := (repeated_mem h (by simp : 5∈({17,5}:Finset ℕ))).2
   have e5_29423041 := first_edge h (by simp : 5∈({17,5}:Finset ℕ)) partner cert5_29423041_4
-  obtain ⟨u29423041,d29423041⟩ := hop h rfl prime5 d5 prime29423041 (by decide) (by decide) (by decide) e5_29423041
+  obtain ⟨u29423041,d29423041⟩ := hop h rfl prime5 d5 prime29423041 e5_29423041
   have e29423041_11 : 11∣29423041^(n.factorization 29423041)+1 := by rw [u29423041,pow_one]; decide
-  obtain ⟨u11,d11⟩ := hop h rfl prime29423041 d29423041 prime11 (by decide) (by decide) (by decide) e29423041_11
-  have eq := exceptional h prime11 d11 (by decide) u11
+  obtain ⟨u11,d11⟩ := hop h rfl prime29423041 d29423041 prime11 e29423041_11
+  have eq := exceptional h prime11 d11 u11
   exact (by decide : 11%9≠5) (eq.symm ▸ h.qclass)
 
 private theorem reject5_5 {n q : ℕ} (h : Data n {17,5} q)
     (partner : padicValNat 2 (n.factorization 5)=5) : False := by
   have d5 := (repeated_mem h (by simp : 5∈({17,5}:Finset ℕ))).2
   have e5_641 := first_edge h (by simp : 5∈({17,5}:Finset ℕ)) partner cert5_641_5
-  obtain ⟨u641,d641⟩ := hop h rfl prime5 d5 prime641 (by decide) (by decide) (by decide) e5_641
-  have eq := exceptional h prime641 d641 (by decide) u641
+  obtain ⟨u641,d641⟩ := hop h rfl prime5 d5 prime641 e5_641
+  have eq := exceptional h prime641 d641 u641
   exact (by decide : 641%9≠5) (eq.symm ▸ h.qclass)
 
 private theorem reject5_6 {n q : ℕ} (h : Data n {17,5} q)
     (partner : padicValNat 2 (n.factorization 5)=6) : False := by
   have d5 := (repeated_mem h (by simp : 5∈({17,5}:Finset ℕ))).2
   have e5_769 := first_edge h (by simp : 5∈({17,5}:Finset ℕ)) partner cert5_769_6
-  obtain ⟨u769,d769⟩ := hop h rfl prime5 d5 prime769 (by decide) (by decide) (by decide) e5_769
+  obtain ⟨u769,d769⟩ := hop h rfl prime5 d5 prime769 e5_769
   have e769_11 : 11∣769^(n.factorization 769)+1 := by rw [u769,pow_one]; decide
-  obtain ⟨u11,d11⟩ := hop h rfl prime769 d769 prime11 (by decide) (by decide) (by decide) e769_11
-  have eq := exceptional h prime11 d11 (by decide) u11
+  obtain ⟨u11,d11⟩ := hop h rfl prime769 d769 prime11 e769_11
+  have eq := exceptional h prime11 d11 u11
   exact (by decide : 11%9≠5) (eq.symm ▸ h.qclass)
 
 private theorem reject5_7 {n q : ℕ} (h : Data n {17,5} q)
     (partner : padicValNat 2 (n.factorization 5)=7) : False := by
   have d5 := (repeated_mem h (by simp : 5∈({17,5}:Finset ℕ))).2
   have e5_257 := first_edge h (by simp : 5∈({17,5}:Finset ℕ)) partner cert5_257_7
-  obtain ⟨u257,d257⟩ := hop h rfl prime5 d5 prime257 (by decide) (by decide) (by decide) e5_257
+  obtain ⟨u257,d257⟩ := hop h rfl prime5 d5 prime257 e5_257
   have e257_43 : 43∣257^(n.factorization 257)+1 := by rw [u257,pow_one]; decide
-  obtain ⟨u43,d43⟩ := hop h rfl prime257 d257 prime43 (by decide) (by decide) (by decide) e257_43
+  obtain ⟨u43,d43⟩ := hop h rfl prime257 d257 prime43 e257_43
   have e43_11 : 11∣43^(n.factorization 43)+1 := by rw [u43,pow_one]; decide
-  obtain ⟨u11,d11⟩ := hop h rfl prime43 d43 prime11 (by decide) (by decide) (by decide) e43_11
-  have eq := exceptional h prime11 d11 (by decide) u11
+  obtain ⟨u11,d11⟩ := hop h rfl prime43 d43 prime11 e43_11
+  have eq := exceptional h prime11 d11 u11
   exact (by decide : 11%9≠5) (eq.symm ▸ h.qclass)
 
 private theorem reject5_8 {n q : ℕ} (h : Data n {17,5} q)
     (partner : padicValNat 2 (n.factorization 5)=8) : False := by
   have d5 := (repeated_mem h (by simp : 5∈({17,5}:Finset ℕ))).2
   have e5_1655809 := first_edge h (by simp : 5∈({17,5}:Finset ℕ)) partner cert5_1655809_8
-  obtain ⟨u1655809,d1655809⟩ := hop h rfl prime5 d5 prime1655809 (by decide) (by decide) (by decide) e5_1655809
+  obtain ⟨u1655809,d1655809⟩ := hop h rfl prime5 d5 prime1655809 e5_1655809
   have e1655809_47 : 47∣1655809^(n.factorization 1655809)+1 := by rw [u1655809,pow_one]; decide
-  obtain ⟨u47,d47⟩ := hop h rfl prime1655809 d1655809 prime47 (by decide) (by decide) (by decide) e1655809_47
-  have eq := exceptional h prime47 d47 (by decide) u47
+  obtain ⟨u47,d47⟩ := hop h rfl prime1655809 d1655809 prime47 e1655809_47
+  have eq := exceptional h prime47 d47 u47
   exact (by decide : 47%9≠5) (eq.symm ▸ h.qclass)
 
 private theorem reject5_9 {n q : ℕ} (h : Data n {17,5} q)
     (partner : padicValNat 2 (n.factorization 5)=9) : False := by
   have d5 := (repeated_mem h (by simp : 5∈({17,5}:Finset ℕ))).2
   have e5_19457 := first_edge h (by simp : 5∈({17,5}:Finset ℕ)) partner cert5_19457_9
-  obtain ⟨u19457,d19457⟩ := hop h rfl prime5 d5 prime19457 (by decide) (by decide) (by decide) e5_19457
-  have eq := exceptional h prime19457 d19457 (by decide) u19457
+  obtain ⟨u19457,d19457⟩ := hop h rfl prime5 d5 prime19457 e5_19457
+  have eq := exceptional h prime19457 d19457 u19457
   exact (by decide : 19457%9≠5) (eq.symm ▸ h.qclass)
 
 private theorem reject19_0 {n q : ℕ} (h : Data n {17,19} q)
@@ -617,100 +604,100 @@ private theorem reject19_0 {n q : ℕ} (h : Data n {17,19} q)
     (partner : padicValNat 2 (n.factorization 19)=0) : False := by
   have d17 := (repeated_mem h h.seventeen).2
   have e17_41761 := first_edge h h.seventeen phase cert17_41761_2
-  obtain ⟨u41761,d41761⟩ := hop h rfl prime17 d17 prime41761 (by decide) (by decide) (by decide) e17_41761
+  obtain ⟨u41761,d41761⟩ := hop h rfl prime17 d17 prime41761 e17_41761
   have e41761_157 : 157∣41761^(n.factorization 41761)+1 := by rw [u41761,pow_one]; decide
-  obtain ⟨u157,d157⟩ := hop h rfl prime41761 d41761 prime157 (by decide) (by decide) (by decide) e41761_157
+  obtain ⟨u157,d157⟩ := hop h rfl prime41761 d41761 prime157 e41761_157
   have e157_79 : 79∣157^(n.factorization 157)+1 := by rw [u157,pow_one]; decide
-  obtain ⟨u79,d79⟩ := hop h rfl prime157 d157 prime79 (by decide) (by decide) (by decide) e157_79
+  obtain ⟨u79,d79⟩ := hop h rfl prime157 d157 prime79 e157_79
   have e79_5 : 5∣79^(n.factorization 79)+1 := by rw [u79,pow_one]; decide
-  have d5 := from_component h.perfect prime79 d79 prime5 (by decide) e79_5
+  have d5 := from_component h.perfect prime79 d79 prime5 e79_5
   have d19 := (repeated_mem h (by simp : 19∈({17,19}:Finset ℕ))).2
   have e19_5 := first_edge h (by simp : 19∈({17,19}:Finset ℕ)) partner cert19_5_0
-  have u5 := simple h rfl prime5 (by decide) d5 (by decide) (by decide)
-  have sq := pair_supply h.perfect prime79 d79 prime19 d19 (by decide) e79_5 e19_5
-  exact square_at_one h.perfect prime5 u5 sq (by decide)
+  have u5 := simple h rfl prime5 (by decide) d5 (by decide)
+  have sq := pair_supply h.perfect prime79 d79 prime19 d19 e79_5 e19_5
+  exact square_at_one h.perfect prime5 u5 sq
 
 private theorem reject19_1 {n q : ℕ} (h : Data n {17,19} q)
     (partner : padicValNat 2 (n.factorization 19)=1) : False := by
   have d19 := (repeated_mem h (by simp : 19∈({17,19}:Finset ℕ))).2
   have e19_181 := first_edge h (by simp : 19∈({17,19}:Finset ℕ)) partner cert19_181_1
-  obtain ⟨u181,d181⟩ := hop h rfl prime19 d19 prime181 (by decide) (by decide) (by decide) e19_181
+  obtain ⟨u181,d181⟩ := hop h rfl prime19 d19 prime181 e19_181
   have e181_13 : 13∣181^(n.factorization 181)+1 := by rw [u181,pow_one]; decide
-  obtain ⟨u13,d13⟩ := hop h rfl prime181 d181 prime13 (by decide) (by decide) (by decide) e181_13
+  obtain ⟨u13,d13⟩ := hop h rfl prime181 d181 prime13 e181_13
   have e13_7 : 7∣13^(n.factorization 13)+1 := by rw [u13,pow_one]; decide
-  have d7 := from_component h.perfect prime13 d13 prime7 (by decide) e13_7
+  have d7 := from_component h.perfect prime13 d13 prime7 e13_7
   have e181_7 : 7∣181^(n.factorization 181)+1 := by rw [u181,pow_one]; decide
-  have u7 := simple h rfl prime7 (by decide) d7 (by decide) (by decide)
-  have sq := pair_supply h.perfect prime13 d13 prime181 d181 (by decide) e13_7 e181_7
-  exact square_at_one h.perfect prime7 u7 sq (by decide)
+  have u7 := simple h rfl prime7 (by decide) d7 (by decide)
+  have sq := pair_supply h.perfect prime13 d13 prime181 d181 e13_7 e181_7
+  exact square_at_one h.perfect prime7 u7 sq
 
 private theorem reject19_2 {n q : ℕ} (h : Data n {17,19} q)
     (partner : padicValNat 2 (n.factorization 19)=2) : False := by
   have d19 := (repeated_mem h (by simp : 19∈({17,19}:Finset ℕ))).2
   have e19_3833 := first_edge h (by simp : 19∈({17,19}:Finset ℕ)) partner cert19_3833_2
-  obtain ⟨u3833,d3833⟩ := hop h rfl prime19 d19 prime3833 (by decide) (by decide) (by decide) e19_3833
-  have eq := exceptional h prime3833 d3833 (by decide) u3833
+  obtain ⟨u3833,d3833⟩ := hop h rfl prime19 d19 prime3833 e19_3833
+  have eq := exceptional h prime3833 d3833 u3833
   exact (by decide : 3833%9≠5) (eq.symm ▸ h.qclass)
 
 private theorem reject19_3 {n q : ℕ} (h : Data n {17,19} q)
     (partner : padicValNat 2 (n.factorization 19)=3) : False := by
   have d19 := (repeated_mem h (by simp : 19∈({17,19}:Finset ℕ))).2
   have e19_15073 := first_edge h (by simp : 19∈({17,19}:Finset ℕ)) partner cert19_15073_3
-  obtain ⟨u15073,d15073⟩ := hop h rfl prime19 d19 prime15073 (by decide) (by decide) (by decide) e19_15073
+  obtain ⟨u15073,d15073⟩ := hop h rfl prime19 d19 prime15073 e19_15073
   have e15073_7537 : 7537∣15073^(n.factorization 15073)+1 := by rw [u15073,pow_one]; decide
-  obtain ⟨u7537,d7537⟩ := hop h rfl prime15073 d15073 prime7537 (by decide) (by decide) (by decide) e15073_7537
+  obtain ⟨u7537,d7537⟩ := hop h rfl prime15073 d15073 prime7537 e15073_7537
   have e7537_3769 : 3769∣7537^(n.factorization 7537)+1 := by rw [u7537,pow_one]; decide
-  obtain ⟨u3769,d3769⟩ := hop h rfl prime7537 d7537 prime3769 (by decide) (by decide) (by decide) e7537_3769
+  obtain ⟨u3769,d3769⟩ := hop h rfl prime7537 d7537 prime3769 e7537_3769
   have e3769_29 : 29∣3769^(n.factorization 3769)+1 := by rw [u3769,pow_one]; decide
-  obtain ⟨u29,d29⟩ := hop h rfl prime3769 d3769 prime29 (by decide) (by decide) (by decide) e3769_29
-  have eq := exceptional h prime29 d29 (by decide) u29
+  obtain ⟨u29,d29⟩ := hop h rfl prime3769 d3769 prime29 e3769_29
+  have eq := exceptional h prime29 d29 u29
   exact (by decide : 29%9≠5) (eq.symm ▸ h.qclass)
 
 private theorem reject19_4 {n q : ℕ} (h : Data n {17,19} q)
     (partner : padicValNat 2 (n.factorization 19)=4) : False := by
   have d19 := (repeated_mem h (by simp : 19∈({17,19}:Finset ℕ))).2
   have e19_97 := first_edge h (by simp : 19∈({17,19}:Finset ℕ)) partner cert19_97_4
-  obtain ⟨u97,d97⟩ := hop h rfl prime19 d19 prime97 (by decide) (by decide) (by decide) e19_97
+  obtain ⟨u97,d97⟩ := hop h rfl prime19 d19 prime97 e19_97
   have e97_7 : 7∣97^(n.factorization 97)+1 := by rw [u97,pow_one]; decide
-  obtain ⟨u7,d7⟩ := hop h rfl prime97 d97 prime7 (by decide) (by decide) (by decide) e97_7
+  obtain ⟨u7,d7⟩ := hop h rfl prime97 d97 prime7 e97_7
   have sq : 7^2∣2*n := (by decide : 7^2∣97+1).trans (by simpa only [u97,pow_one,Nat.add_comm] using component h.perfect prime97 d97)
-  exact square_at_one h.perfect prime7 u7 sq (by decide)
+  exact square_at_one h.perfect prime7 u7 sq
 
 private theorem reject19_5 {n q : ℕ} (h : Data n {17,19} q)
     (partner : padicValNat 2 (n.factorization 19)=5) : False := by
   have d19 := (repeated_mem h (by simp : 19∈({17,19}:Finset ℕ))).2
   have e19_151681 := first_edge h (by simp : 19∈({17,19}:Finset ℕ)) partner cert19_151681_5
-  obtain ⟨u151681,d151681⟩ := hop h rfl prime19 d19 prime151681 (by decide) (by decide) (by decide) e19_151681
+  obtain ⟨u151681,d151681⟩ := hop h rfl prime19 d19 prime151681 e19_151681
   have e151681_149 : 149∣151681^(n.factorization 151681)+1 := by rw [u151681,pow_one]; decide
-  have d149 := from_component h.perfect prime151681 d151681 prime149 (by decide) e151681_149
+  have d149 := from_component h.perfect prime151681 d151681 prime149 e151681_149
   have e151681_509 : 509∣151681^(n.factorization 151681)+1 := by rw [u151681,pow_one]; decide
-  have d509 := from_component h.perfect prime151681 d151681 prime509 (by decide) e151681_509
-  have u149 := simple h rfl prime149 (by decide) d149 (by decide) (by decide)
-  have u509 := simple h rfl prime509 (by decide) d509 (by decide) (by decide)
-  exact (by decide : 149≠509) ((exceptional h prime149 d149 (by decide) u149).trans (exceptional h prime509 d509 (by decide) u509).symm)
+  have d509 := from_component h.perfect prime151681 d151681 prime509 e151681_509
+  have u149 := simple h rfl prime149 (by decide) d149 (by decide)
+  have u509 := simple h rfl prime509 (by decide) d509 (by decide)
+  exact (by decide : 149≠509) ((exceptional h prime149 d149 u149).trans (exceptional h prime509 d509 u509).symm)
 
 private theorem reject19_6 {n q : ℕ} (h : Data n {17,19} q)
     (partner : padicValNat 2 (n.factorization 19)=6) : False := by
   have d19 := (repeated_mem h (by simp : 19∈({17,19}:Finset ℕ))).2
   have e19_36097 := first_edge h (by simp : 19∈({17,19}:Finset ℕ)) partner cert19_36097_6
-  obtain ⟨u36097,d36097⟩ := hop h rfl prime19 d19 prime36097 (by decide) (by decide) (by decide) e19_36097
+  obtain ⟨u36097,d36097⟩ := hop h rfl prime19 d19 prime36097 e19_36097
   have e36097_18049 : 18049∣36097^(n.factorization 36097)+1 := by rw [u36097,pow_one]; decide
-  obtain ⟨u18049,d18049⟩ := hop h rfl prime36097 d36097 prime18049 (by decide) (by decide) (by decide) e36097_18049
+  obtain ⟨u18049,d18049⟩ := hop h rfl prime36097 d36097 prime18049 e36097_18049
   have e18049_5 : 5∣18049^(n.factorization 18049)+1 := by rw [u18049,pow_one]; decide
-  obtain ⟨u5,d5⟩ := hop h rfl prime18049 d18049 prime5 (by decide) (by decide) (by decide) e18049_5
+  obtain ⟨u5,d5⟩ := hop h rfl prime18049 d18049 prime5 e18049_5
   have sq : 5^2∣2*n := (by decide : 5^2∣18049+1).trans (by simpa only [u18049,pow_one,Nat.add_comm] using component h.perfect prime18049 d18049)
-  exact square_at_one h.perfect prime5 u5 sq (by decide)
+  exact square_at_one h.perfect prime5 u5 sq
 
 private theorem reject19_7 {n q : ℕ} (h : Data n {17,19} q)
     (partner : padicValNat 2 (n.factorization 19)=7) : False := by
   have d19 := (repeated_mem h (by simp : 19∈({17,19}:Finset ℕ))).2
   have e19_257 := first_edge h (by simp : 19∈({17,19}:Finset ℕ)) partner cert19_257_7
-  obtain ⟨u257,d257⟩ := hop h rfl prime19 d19 prime257 (by decide) (by decide) (by decide) e19_257
+  obtain ⟨u257,d257⟩ := hop h rfl prime19 d19 prime257 e19_257
   have e257_43 : 43∣257^(n.factorization 257)+1 := by rw [u257,pow_one]; decide
-  obtain ⟨u43,d43⟩ := hop h rfl prime257 d257 prime43 (by decide) (by decide) (by decide) e257_43
+  obtain ⟨u43,d43⟩ := hop h rfl prime257 d257 prime43 e257_43
   have e43_11 : 11∣43^(n.factorization 43)+1 := by rw [u43,pow_one]; decide
-  obtain ⟨u11,d11⟩ := hop h rfl prime43 d43 prime11 (by decide) (by decide) (by decide) e43_11
-  have eq := exceptional h prime11 d11 (by decide) u11
+  obtain ⟨u11,d11⟩ := hop h rfl prime43 d43 prime11 e43_11
+  have eq := exceptional h prime11 d11 u11
   exact (by decide : 11%9≠5) (eq.symm ▸ h.qclass)
 
 private theorem reject79_0 {n q : ℕ} (h : Data n {17,79} q)
@@ -718,88 +705,88 @@ private theorem reject79_0 {n q : ℕ} (h : Data n {17,79} q)
     (partner : padicValNat 2 (n.factorization 79)=0) : False := by
   have d17 := (repeated_mem h h.seventeen).2
   have e17_41761 := first_edge h h.seventeen phase cert17_41761_2
-  obtain ⟨u41761,d41761⟩ := hop h rfl prime17 d17 prime41761 (by decide) (by decide) (by decide) e17_41761
+  obtain ⟨u41761,d41761⟩ := hop h rfl prime17 d17 prime41761 e17_41761
   have e41761_19 : 19∣41761^(n.factorization 41761)+1 := by rw [u41761,pow_one]; decide
-  obtain ⟨u19,d19⟩ := hop h rfl prime41761 d41761 prime19 (by decide) (by decide) (by decide) e41761_19
+  obtain ⟨u19,d19⟩ := hop h rfl prime41761 d41761 prime19 e41761_19
   have e19_5 : 5∣19^(n.factorization 19)+1 := by rw [u19,pow_one]; decide
-  have d5 := from_component h.perfect prime19 d19 prime5 (by decide) e19_5
+  have d5 := from_component h.perfect prime19 d19 prime5 e19_5
   have d79 := (repeated_mem h (by simp : 79∈({17,79}:Finset ℕ))).2
   have e79_5 := first_edge h (by simp : 79∈({17,79}:Finset ℕ)) partner cert79_5_0
-  have u5 := simple h rfl prime5 (by decide) d5 (by decide) (by decide)
-  have sq := pair_supply h.perfect prime19 d19 prime79 d79 (by decide) e19_5 e79_5
-  exact square_at_one h.perfect prime5 u5 sq (by decide)
+  have u5 := simple h rfl prime5 (by decide) d5 (by decide)
+  have sq := pair_supply h.perfect prime19 d19 prime79 d79 e19_5 e79_5
+  exact square_at_one h.perfect prime5 u5 sq
 
 private theorem reject79_1 {n q : ℕ} (h : Data n {17,79} q)
     (partner : padicValNat 2 (n.factorization 79)=1) : False := by
   have d79 := (repeated_mem h (by simp : 79∈({17,79}:Finset ℕ))).2
   have e79_3121 := first_edge h (by simp : 79∈({17,79}:Finset ℕ)) partner cert79_3121_1
-  obtain ⟨u3121,d3121⟩ := hop h rfl prime79 d79 prime3121 (by decide) (by decide) (by decide) e79_3121
+  obtain ⟨u3121,d3121⟩ := hop h rfl prime79 d79 prime3121 e79_3121
   have e3121_223 : 223∣3121^(n.factorization 3121)+1 := by rw [u3121,pow_one]; decide
-  obtain ⟨u223,d223⟩ := hop h rfl prime3121 d3121 prime223 (by decide) (by decide) (by decide) e3121_223
+  obtain ⟨u223,d223⟩ := hop h rfl prime3121 d3121 prime223 e3121_223
   have e223_7 : 7∣223^(n.factorization 223)+1 := by rw [u223,pow_one]; decide
-  have d7 := from_component h.perfect prime223 d223 prime7 (by decide) e223_7
+  have d7 := from_component h.perfect prime223 d223 prime7 e223_7
   have e3121_7 : 7∣3121^(n.factorization 3121)+1 := by rw [u3121,pow_one]; decide
-  have u7 := simple h rfl prime7 (by decide) d7 (by decide) (by decide)
-  have sq := pair_supply h.perfect prime223 d223 prime3121 d3121 (by decide) e223_7 e3121_7
-  exact square_at_one h.perfect prime7 u7 sq (by decide)
+  have u7 := simple h rfl prime7 (by decide) d7 (by decide)
+  have sq := pair_supply h.perfect prime223 d223 prime3121 d3121 e223_7 e3121_7
+  exact square_at_one h.perfect prime7 u7 sq
 
 private theorem reject79_2 {n q : ℕ} (h : Data n {17,79} q)
     (partner : padicValNat 2 (n.factorization 79)=2) : False := by
   have d79 := (repeated_mem h (by simp : 79∈({17,79}:Finset ℕ))).2
   have e79_1097 := first_edge h (by simp : 79∈({17,79}:Finset ℕ)) partner cert79_1097_2
-  obtain ⟨u1097,d1097⟩ := hop h rfl prime79 d79 prime1097 (by decide) (by decide) (by decide) e79_1097
-  have eq := exceptional h prime1097 d1097 (by decide) u1097
+  obtain ⟨u1097,d1097⟩ := hop h rfl prime79 d79 prime1097 e79_1097
+  have eq := exceptional h prime1097 d1097 u1097
   exact (by decide : 1097%9≠5) (eq.symm ▸ h.qclass)
 
 private theorem reject79_3 {n q : ℕ} (h : Data n {17,79} q)
     (partner : padicValNat 2 (n.factorization 79)=3) : False := by
   have d79 := (repeated_mem h (by simp : 79∈({17,79}:Finset ℕ))).2
   have e79_97 := first_edge h (by simp : 79∈({17,79}:Finset ℕ)) partner cert79_97_3
-  obtain ⟨u97,d97⟩ := hop h rfl prime79 d79 prime97 (by decide) (by decide) (by decide) e79_97
+  obtain ⟨u97,d97⟩ := hop h rfl prime79 d79 prime97 e79_97
   have e97_7 : 7∣97^(n.factorization 97)+1 := by rw [u97,pow_one]; decide
-  obtain ⟨u7,d7⟩ := hop h rfl prime97 d97 prime7 (by decide) (by decide) (by decide) e97_7
+  obtain ⟨u7,d7⟩ := hop h rfl prime97 d97 prime7 e97_7
   have sq : 7^2∣2*n := (by decide : 7^2∣97+1).trans (by simpa only [u97,pow_one,Nat.add_comm] using component h.perfect prime97 d97)
-  exact square_at_one h.perfect prime7 u7 sq (by decide)
+  exact square_at_one h.perfect prime7 u7 sq
 
 private theorem reject79_4 {n q : ℕ} (h : Data n {17,79} q)
     (partner : padicValNat 2 (n.factorization 79)=4) : False := by
   have d79 := (repeated_mem h (by simp : 79∈({17,79}:Finset ℕ))).2
   have e79_1021793 := first_edge h (by simp : 79∈({17,79}:Finset ℕ)) partner cert79_1021793_4
-  obtain ⟨u1021793,d1021793⟩ := hop h rfl prime79 d79 prime1021793 (by decide) (by decide) (by decide) e79_1021793
+  obtain ⟨u1021793,d1021793⟩ := hop h rfl prime79 d79 prime1021793 e79_1021793
   have e1021793_170299 : 170299∣1021793^(n.factorization 1021793)+1 := by rw [u1021793,pow_one]; decide
-  obtain ⟨u170299,d170299⟩ := hop h rfl prime1021793 d1021793 prime170299 (by decide) (by decide) (by decide) e1021793_170299
+  obtain ⟨u170299,d170299⟩ := hop h rfl prime1021793 d1021793 prime170299 e1021793_170299
   have e170299_131 : 131∣170299^(n.factorization 170299)+1 := by rw [u170299,pow_one]; decide
-  obtain ⟨u131,d131⟩ := hop h rfl prime170299 d170299 prime131 (by decide) (by decide) (by decide) e170299_131
-  exact (by decide : 131≠1021793) ((exceptional h prime131 d131 (by decide) u131).trans (exceptional h prime1021793 d1021793 (by decide) u1021793).symm)
+  obtain ⟨u131,d131⟩ := hop h rfl prime170299 d170299 prime131 e170299_131
+  exact (by decide : 131≠1021793) ((exceptional h prime131 d131 u131).trans (exceptional h prime1021793 d1021793 u1021793).symm)
 
 private theorem reject79_5 {n q : ℕ} (h : Data n {17,79} q)
     (partner : padicValNat 2 (n.factorization 79)=5) : False := by
   have d79 := (repeated_mem h (by simp : 79∈({17,79}:Finset ℕ))).2
   have e79_449 := first_edge h (by simp : 79∈({17,79}:Finset ℕ)) partner cert79_449_5
-  obtain ⟨u449,d449⟩ := hop h rfl prime79 d79 prime449 (by decide) (by decide) (by decide) e79_449
-  have eq := exceptional h prime449 d449 (by decide) u449
+  obtain ⟨u449,d449⟩ := hop h rfl prime79 d79 prime449 e79_449
+  have eq := exceptional h prime449 d449 u449
   exact (by decide : 449%9≠5) (eq.symm ▸ h.qclass)
 
 private theorem reject79_6 {n q : ℕ} (h : Data n {17,79} q)
     (partner : padicValNat 2 (n.factorization 79)=6) : False := by
   have d79 := (repeated_mem h (by simp : 79∈({17,79}:Finset ℕ))).2
   have e79_257 := first_edge h (by simp : 79∈({17,79}:Finset ℕ)) partner cert79_257_6
-  obtain ⟨u257,d257⟩ := hop h rfl prime79 d79 prime257 (by decide) (by decide) (by decide) e79_257
+  obtain ⟨u257,d257⟩ := hop h rfl prime79 d79 prime257 e79_257
   have e257_43 : 43∣257^(n.factorization 257)+1 := by rw [u257,pow_one]; decide
-  obtain ⟨u43,d43⟩ := hop h rfl prime257 d257 prime43 (by decide) (by decide) (by decide) e257_43
+  obtain ⟨u43,d43⟩ := hop h rfl prime257 d257 prime43 e257_43
   have e43_11 : 11∣43^(n.factorization 43)+1 := by rw [u43,pow_one]; decide
-  obtain ⟨u11,d11⟩ := hop h rfl prime43 d43 prime11 (by decide) (by decide) (by decide) e43_11
-  have eq := exceptional h prime11 d11 (by decide) u11
+  obtain ⟨u11,d11⟩ := hop h rfl prime43 d43 prime11 e43_11
+  have eq := exceptional h prime11 d11 u11
   exact (by decide : 11%9≠5) (eq.symm ▸ h.qclass)
 
 private theorem reject79_7 {n q : ℕ} (h : Data n {17,79} q)
     (partner : padicValNat 2 (n.factorization 79)=7) : False := by
   have d79 := (repeated_mem h (by simp : 79∈({17,79}:Finset ℕ))).2
   have e79_769 := first_edge h (by simp : 79∈({17,79}:Finset ℕ)) partner cert79_769_7
-  obtain ⟨u769,d769⟩ := hop h rfl prime79 d79 prime769 (by decide) (by decide) (by decide) e79_769
+  obtain ⟨u769,d769⟩ := hop h rfl prime79 d79 prime769 e79_769
   have e769_11 : 11∣769^(n.factorization 769)+1 := by rw [u769,pow_one]; decide
-  obtain ⟨u11,d11⟩ := hop h rfl prime769 d769 prime11 (by decide) (by decide) (by decide) e769_11
-  have eq := exceptional h prime11 d11 (by decide) u11
+  obtain ⟨u11,d11⟩ := hop h rfl prime769 d769 prime11 e769_11
+  have eq := exceptional h prime11 d11 u11
   exact (by decide : 11%9≠5) (eq.symm ▸ h.qclass)
 
 private theorem reject157_0 {n q : ℕ} (h : Data n {17,157} q)
@@ -807,25 +794,25 @@ private theorem reject157_0 {n q : ℕ} (h : Data n {17,157} q)
     (partner : padicValNat 2 (n.factorization 157)=0) : False := by
   have d17 := (repeated_mem h h.seventeen).2
   have e17_41761 := first_edge h h.seventeen phase cert17_41761_2
-  obtain ⟨u41761,d41761⟩ := hop h rfl prime17 d17 prime41761 (by decide) (by decide) (by decide) e17_41761
+  obtain ⟨u41761,d41761⟩ := hop h rfl prime17 d17 prime41761 e17_41761
   have e41761_19 : 19∣41761^(n.factorization 41761)+1 := by rw [u41761,pow_one]; decide
-  obtain ⟨u19,d19⟩ := hop h rfl prime41761 d41761 prime19 (by decide) (by decide) (by decide) e41761_19
+  obtain ⟨u19,d19⟩ := hop h rfl prime41761 d41761 prime19 e41761_19
   have e19_5 : 5∣19^(n.factorization 19)+1 := by rw [u19,pow_one]; decide
-  have d5 := from_component h.perfect prime19 d19 prime5 (by decide) e19_5
+  have d5 := from_component h.perfect prime19 d19 prime5 e19_5
   have d157 := (repeated_mem h (by simp : 157∈({17,157}:Finset ℕ))).2
   have e157_79 := first_edge h (by simp : 157∈({17,157}:Finset ℕ)) partner cert157_79_0
-  obtain ⟨u79,d79⟩ := hop h rfl prime157 d157 prime79 (by decide) (by decide) (by decide) e157_79
+  obtain ⟨u79,d79⟩ := hop h rfl prime157 d157 prime79 e157_79
   have e79_5 : 5∣79^(n.factorization 79)+1 := by rw [u79,pow_one]; decide
-  have u5 := simple h rfl prime5 (by decide) d5 (by decide) (by decide)
-  have sq := pair_supply h.perfect prime19 d19 prime79 d79 (by decide) e19_5 e79_5
-  exact square_at_one h.perfect prime5 u5 sq (by decide)
+  have u5 := simple h rfl prime5 (by decide) d5 (by decide)
+  have sq := pair_supply h.perfect prime19 d19 prime79 d79 e19_5 e79_5
+  exact square_at_one h.perfect prime5 u5 sq
 
 private theorem reject157_1 {n q : ℕ} (h : Data n {17,157} q)
     (partner : padicValNat 2 (n.factorization 157)=1) : False := by
   have d157 := (repeated_mem h (by simp : 157∈({17,157}:Finset ℕ))).2
   have e157_29 := first_edge h (by simp : 157∈({17,157}:Finset ℕ)) partner cert157_29_1
-  obtain ⟨u29,d29⟩ := hop h rfl prime157 d157 prime29 (by decide) (by decide) (by decide) e157_29
-  have eq := exceptional h prime29 d29 (by decide) u29
+  obtain ⟨u29,d29⟩ := hop h rfl prime157 d157 prime29 e157_29
+  have eq := exceptional h prime29 d29 u29
   exact (by decide : 29%9≠5) (eq.symm ▸ h.qclass)
 
 private theorem reject157_2 {n q : ℕ} (h : Data n {17,157} q)
@@ -833,97 +820,97 @@ private theorem reject157_2 {n q : ℕ} (h : Data n {17,157} q)
     (partner : padicValNat 2 (n.factorization 157)=2) : False := by
   have d157 := (repeated_mem h (by simp : 157∈({17,157}:Finset ℕ))).2
   have e157_113 := first_edge h (by simp : 157∈({17,157}:Finset ℕ)) partner cert157_113_2
-  obtain ⟨u113,d113⟩ := hop h rfl prime157 d157 prime113 (by decide) (by decide) (by decide) e157_113
+  obtain ⟨u113,d113⟩ := hop h rfl prime157 d157 prime113 e157_113
   have e113_19 : 19∣113^(n.factorization 113)+1 := by rw [u113,pow_one]; decide
-  have d19 := from_component h.perfect prime113 d113 prime19 (by decide) e113_19
+  have d19 := from_component h.perfect prime113 d113 prime19 e113_19
   have d17 := (repeated_mem h h.seventeen).2
   have e17_41761 := first_edge h h.seventeen phase cert17_41761_2
-  obtain ⟨u41761,d41761⟩ := hop h rfl prime17 d17 prime41761 (by decide) (by decide) (by decide) e17_41761
+  obtain ⟨u41761,d41761⟩ := hop h rfl prime17 d17 prime41761 e17_41761
   have e41761_19 : 19∣41761^(n.factorization 41761)+1 := by rw [u41761,pow_one]; decide
-  have u19 := simple h rfl prime19 (by decide) d19 (by decide) (by decide)
-  have sq := pair_supply h.perfect prime113 d113 prime41761 d41761 (by decide) e113_19 e41761_19
-  exact square_at_one h.perfect prime19 u19 sq (by decide)
+  have u19 := simple h rfl prime19 (by decide) d19 (by decide)
+  have sq := pair_supply h.perfect prime113 d113 prime41761 d41761 e113_19 e41761_19
+  exact square_at_one h.perfect prime19 u19 sq
 
 private theorem reject157_3 {n q : ℕ} (h : Data n {17,157} q)
     (partner : padicValNat 2 (n.factorization 157)=3) : False := by
   have d157 := (repeated_mem h (by simp : 157∈({17,157}:Finset ℕ))).2
   have e157_1297 := first_edge h (by simp : 157∈({17,157}:Finset ℕ)) partner cert157_1297_3
-  obtain ⟨u1297,d1297⟩ := hop h rfl prime157 d157 prime1297 (by decide) (by decide) (by decide) e157_1297
+  obtain ⟨u1297,d1297⟩ := hop h rfl prime157 d157 prime1297 e157_1297
   have e1297_11 : 11∣1297^(n.factorization 1297)+1 := by rw [u1297,pow_one]; decide
-  obtain ⟨u11,d11⟩ := hop h rfl prime1297 d1297 prime11 (by decide) (by decide) (by decide) e1297_11
-  have eq := exceptional h prime11 d11 (by decide) u11
+  obtain ⟨u11,d11⟩ := hop h rfl prime1297 d1297 prime11 e1297_11
+  have eq := exceptional h prime11 d11 u11
   exact (by decide : 11%9≠5) (eq.symm ▸ h.qclass)
 
 private theorem reject41761_0 {n q : ℕ} (h : Data n {17,41761} q)
     (partner : padicValNat 2 (n.factorization 41761)=0) : False := by
   have d41761 := (repeated_mem h (by simp : 41761∈({17,41761}:Finset ℕ))).2
   have e41761_157 := first_edge h (by simp : 41761∈({17,41761}:Finset ℕ)) partner cert41761_157_0
-  obtain ⟨u157,d157⟩ := hop h rfl prime41761 d41761 prime157 (by decide) (by decide) (by decide) e41761_157
+  obtain ⟨u157,d157⟩ := hop h rfl prime41761 d41761 prime157 e41761_157
   have e157_79 : 79∣157^(n.factorization 157)+1 := by rw [u157,pow_one]; decide
-  obtain ⟨u79,d79⟩ := hop h rfl prime157 d157 prime79 (by decide) (by decide) (by decide) e157_79
+  obtain ⟨u79,d79⟩ := hop h rfl prime157 d157 prime79 e157_79
   have e79_5 : 5∣79^(n.factorization 79)+1 := by rw [u79,pow_one]; decide
-  have d5 := from_component h.perfect prime79 d79 prime5 (by decide) e79_5
+  have d5 := from_component h.perfect prime79 d79 prime5 e79_5
   have e41761_19 := first_edge h (by simp : 41761∈({17,41761}:Finset ℕ)) partner cert41761_19_0
-  obtain ⟨u19,d19⟩ := hop h rfl prime41761 d41761 prime19 (by decide) (by decide) (by decide) e41761_19
+  obtain ⟨u19,d19⟩ := hop h rfl prime41761 d41761 prime19 e41761_19
   have e19_5 : 5∣19^(n.factorization 19)+1 := by rw [u19,pow_one]; decide
-  have u5 := simple h rfl prime5 (by decide) d5 (by decide) (by decide)
-  have sq := pair_supply h.perfect prime79 d79 prime19 d19 (by decide) e79_5 e19_5
-  exact square_at_one h.perfect prime5 u5 sq (by decide)
+  have u5 := simple h rfl prime5 (by decide) d5 (by decide)
+  have sq := pair_supply h.perfect prime79 d79 prime19 d19 e79_5 e19_5
+  exact square_at_one h.perfect prime5 u5 sq
 
 private theorem reject41761_1 {n q : ℕ} (h : Data n {17,41761} q)
     (partner : padicValNat 2 (n.factorization 41761)=1) : False := by
   have d41761 := (repeated_mem h (by simp : 41761∈({17,41761}:Finset ℕ))).2
   have e41761_293 := first_edge h (by simp : 41761∈({17,41761}:Finset ℕ)) partner cert41761_293_1
-  obtain ⟨u293,d293⟩ := hop h rfl prime41761 d41761 prime293 (by decide) (by decide) (by decide) e41761_293
+  obtain ⟨u293,d293⟩ := hop h rfl prime41761 d41761 prime293 e41761_293
   have e293_7 : 7∣293^(n.factorization 293)+1 := by rw [u293,pow_one]; decide
-  obtain ⟨u7,d7⟩ := hop h rfl prime293 d293 prime7 (by decide) (by decide) (by decide) e293_7
+  obtain ⟨u7,d7⟩ := hop h rfl prime293 d293 prime7 e293_7
   have sq : 7^2∣2*n := (by decide : 7^2∣293+1).trans (by simpa only [u293,pow_one,Nat.add_comm] using component h.perfect prime293 d293)
-  exact square_at_one h.perfect prime7 u7 sq (by decide)
+  exact square_at_one h.perfect prime7 u7 sq
 
 private theorem reject41761_2 {n q : ℕ} (h : Data n {17,41761} q)
     (partner : padicValNat 2 (n.factorization 41761)=2) : False := by
   have d41761 := (repeated_mem h (by simp : 41761∈({17,41761}:Finset ℕ))).2
   have e41761_89455004423659313 := first_edge h (by simp : 41761∈({17,41761}:Finset ℕ)) partner cert41761_89455004423659313_2
-  obtain ⟨u89455004423659313,d89455004423659313⟩ := hop h rfl prime41761 d41761 prime89455004423659313 (by decide) (by decide) (by decide) e41761_89455004423659313
-  have eq := exceptional h prime89455004423659313 d89455004423659313 (by decide) u89455004423659313
+  obtain ⟨u89455004423659313,d89455004423659313⟩ := hop h rfl prime41761 d41761 prime89455004423659313 e41761_89455004423659313
+  have eq := exceptional h prime89455004423659313 d89455004423659313 u89455004423659313
   exact (by decide : 89455004423659313%9≠5) (eq.symm ▸ h.qclass)
 
 private theorem fix19 {n q : ℕ} (h : Data n {17,19} q)
     (phase : padicValNat 2 (n.factorization 17)=2) : q=5 := by
   have d17 := (repeated_mem h h.seventeen).2
   have e17_41761 := first_edge h h.seventeen phase cert17_41761_2
-  obtain ⟨u41761,d41761⟩ := hop h rfl prime17 d17 prime41761 (by decide) (by decide) (by decide) e17_41761
+  obtain ⟨u41761,d41761⟩ := hop h rfl prime17 d17 prime41761 e17_41761
   have e41761_157 : 157∣41761^(n.factorization 41761)+1 := by rw [u41761,pow_one]; decide
-  obtain ⟨u157,d157⟩ := hop h rfl prime41761 d41761 prime157 (by decide) (by decide) (by decide) e41761_157
+  obtain ⟨u157,d157⟩ := hop h rfl prime41761 d41761 prime157 e41761_157
   have e157_79 : 79∣157^(n.factorization 157)+1 := by rw [u157,pow_one]; decide
-  obtain ⟨u79,d79⟩ := hop h rfl prime157 d157 prime79 (by decide) (by decide) (by decide) e157_79
+  obtain ⟨u79,d79⟩ := hop h rfl prime157 d157 prime79 e157_79
   have e79_5 : 5∣79^(n.factorization 79)+1 := by rw [u79,pow_one]; decide
-  obtain ⟨u5,d5⟩ := hop h rfl prime79 d79 prime5 (by decide) (by decide) (by decide) e79_5
-  have eq := exceptional h prime5 d5 (by decide) u5
+  obtain ⟨u5,d5⟩ := hop h rfl prime79 d79 prime5 e79_5
+  have eq := exceptional h prime5 d5 u5
   exact eq.symm
 
 private theorem fix79 {n q : ℕ} (h : Data n {17,79} q)
     (phase : padicValNat 2 (n.factorization 17)=2) : q=5 := by
   have d17 := (repeated_mem h h.seventeen).2
   have e17_41761 := first_edge h h.seventeen phase cert17_41761_2
-  obtain ⟨u41761,d41761⟩ := hop h rfl prime17 d17 prime41761 (by decide) (by decide) (by decide) e17_41761
+  obtain ⟨u41761,d41761⟩ := hop h rfl prime17 d17 prime41761 e17_41761
   have e41761_19 : 19∣41761^(n.factorization 41761)+1 := by rw [u41761,pow_one]; decide
-  obtain ⟨u19,d19⟩ := hop h rfl prime41761 d41761 prime19 (by decide) (by decide) (by decide) e41761_19
+  obtain ⟨u19,d19⟩ := hop h rfl prime41761 d41761 prime19 e41761_19
   have e19_5 : 5∣19^(n.factorization 19)+1 := by rw [u19,pow_one]; decide
-  obtain ⟨u5,d5⟩ := hop h rfl prime19 d19 prime5 (by decide) (by decide) (by decide) e19_5
-  have eq := exceptional h prime5 d5 (by decide) u5
+  obtain ⟨u5,d5⟩ := hop h rfl prime19 d19 prime5 e19_5
+  have eq := exceptional h prime5 d5 u5
   exact eq.symm
 
 private theorem fix157 {n q : ℕ} (h : Data n {17,157} q)
     (phase : padicValNat 2 (n.factorization 17)=2) : q=5 := by
   have d17 := (repeated_mem h h.seventeen).2
   have e17_41761 := first_edge h h.seventeen phase cert17_41761_2
-  obtain ⟨u41761,d41761⟩ := hop h rfl prime17 d17 prime41761 (by decide) (by decide) (by decide) e17_41761
+  obtain ⟨u41761,d41761⟩ := hop h rfl prime17 d17 prime41761 e17_41761
   have e41761_19 : 19∣41761^(n.factorization 41761)+1 := by rw [u41761,pow_one]; decide
-  obtain ⟨u19,d19⟩ := hop h rfl prime41761 d41761 prime19 (by decide) (by decide) (by decide) e41761_19
+  obtain ⟨u19,d19⟩ := hop h rfl prime41761 d41761 prime19 e41761_19
   have e19_5 : 5∣19^(n.factorization 19)+1 := by rw [u19,pow_one]; decide
-  obtain ⟨u5,d5⟩ := hop h rfl prime19 d19 prime5 (by decide) (by decide) (by decide) e19_5
-  have eq := exceptional h prime5 d5 (by decide) u5
+  obtain ⟨u5,d5⟩ := hop h rfl prime19 d19 prime5 e19_5
+  have eq := exceptional h prime5 d5 u5
   exact eq.symm
 
 private theorem reject5_0 {n q : ℕ} (h : Data n {17,5} q)

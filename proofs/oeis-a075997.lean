@@ -2,7 +2,7 @@ import OMAStatements.S_oeis_a075997
 
 namespace OMA.S_oeis_a075997
 
-lemma emod_helper (x b c : ℤ) (h0 : 0 ≤ x) (h1 : x < b) : (x + b * c) % b = x := by
+lemma emod_helper (x b c : ℤ) (h0 : 0 ≤ x := by linarith) (h1 : x < b := by linarith) : (x + b * c) % b = x := by
   rw [Int.add_mul_emod_self_left, Int.emod_eq_of_lt h0 h1]
 
 lemma f_eq (n k : ℕ) (hk : 0 < k) :
@@ -26,8 +26,8 @@ lemma f_eq (n k : ℕ) (hk : 0 < k) :
     rw [show (n : ℤ) + k + ((n : ℤ) - k) = 2 * u + (2 * k) * (2 * j) by rw [hn, hjz]; ring,
       show (n : ℤ) + k = (k + u) + (2 * k) * j by rw [hn, hjz]; ring,
       show (n : ℤ) - k = (k + u) + (2 * k) * (j - 1) by rw [hn, hjz]; ring,
-      emod_helper _ _ _ (by linarith) (by linarith), emod_helper _ _ _ (by linarith) (by linarith),
-      emod_helper _ _ _ (by linarith) (by linarith), ht]
+      emod_helper _ _ _, emod_helper _ _ _,
+      emod_helper _ _ _, ht]
     rw [if_pos (by intro h; linarith)]
     norm_num
   · have ht : t % 2 = 1 := by omega
@@ -35,8 +35,8 @@ lemma f_eq (n k : ℕ) (hk : 0 < k) :
     rw [show (n : ℤ) + k + ((n : ℤ) - k) = 2 * u + (2 * k) * (2 * j + 1) by rw [hn, hjz]; ring,
       show (n : ℤ) + k = u + (2 * k) * (j + 1) by rw [hn, hjz]; ring,
       show (n : ℤ) - k = u + (2 * k) * j by rw [hn, hjz]; ring,
-      emod_helper _ _ _ (by linarith) (by linarith), emod_helper _ _ _ (by linarith) (by linarith),
-      emod_helper _ _ _ (by linarith) (by linarith), ht]
+      emod_helper _ _ _, emod_helper _ _ _,
+      emod_helper _ _ _, ht]
     rw [if_neg (by intro h; apply h; ring)]
     norm_num
 
@@ -45,15 +45,11 @@ lemma alt_sum (m : ℕ) : ∑ k ∈ Finset.Icc 1 m, ((-1 : ℤ) ^ k) = -((m % 2 
   | zero => simp
   | succ m ih =>
     rw [Finset.sum_Icc_succ_top (by omega), ih]
-    rcases Nat.even_or_odd m with h | h
-    · rw [(h.add_one).neg_one_pow]
+    rcases Nat.even_or_odd m with h | h <;> (
+      rw [(h.add_one).neg_one_pow]
       obtain ⟨i, rfl⟩ := h
       push_cast
-      omega
-    · rw [(h.add_one).neg_one_pow]
-      obtain ⟨i, rfl⟩ := h
-      push_cast
-      omega
+      omega)
 
 lemma full_sum (n : ℕ) :
     ∑ k ∈ Finset.Icc 1 n, (-1 : ℤ) ^ k * ((n / k : ℕ) : ℤ) =
