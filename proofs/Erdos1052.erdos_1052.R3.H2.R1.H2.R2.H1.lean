@@ -1,5 +1,7 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R3_H2_R1_H2_R2
 import Mathlib
+set_option maxHeartbeats 4000000 in
+section
 
 /-!
 # Unitary perfect numbers with four, five or six distinct prime factors
@@ -145,7 +147,6 @@ theorem upi1052_part_cop (n p q : ℕ) (hp : p ∈ n.primeFactors) (hq : q ∈ n
     (hne : p ≠ q) : Nat.Coprime (p ^ n.factorization p) (q ^ n.factorization q) :=
   Nat.coprime_pow_primes _ _ (Nat.mem_primeFactors.1 hp).1 (Nat.mem_primeFactors.1 hq).1 hne
 
-set_option maxHeartbeats 4000000 in
 theorem upi1052_four_2 (b c d : ℕ) (hab : 2 < b) (hbc : b < c) (hcd : c < d)
     (cab : Nat.Coprime 2 b) (cac : Nat.Coprime 2 c) (cad : Nat.Coprime 2 d)
     (cbc : Nat.Coprime b c) (cbd : Nat.Coprime b d) (ccd : Nat.Coprime c d)
@@ -209,7 +210,6 @@ theorem upi1052_four_2 (b c d : ℕ) (hab : 2 < b) (hbc : b < c) (hcd : c < d)
     interval_cases c
     · exact absurd cac (by decide)
 
-set_option maxHeartbeats 4000000 in
 theorem upi1052_four_3 (b c d : ℕ) (hab : 3 < b) (hbc : b < c) (hcd : c < d)
     (cab : Nat.Coprime 3 b) (cac : Nat.Coprime 3 c) (cad : Nat.Coprime 3 d)
     (cbc : Nat.Coprime b c) (cbd : Nat.Coprime b d) (ccd : Nat.Coprime c d)
@@ -252,7 +252,6 @@ theorem upi1052_four_3 (b c d : ℕ) (hab : 3 < b) (hbc : b < c) (hcd : c < d)
       subst hd; exact absurd cad (by decide)
   · exact absurd cab (by decide)
 
-set_option maxHeartbeats 4000000 in
 theorem upi1052_four_4 (b c d : ℕ) (hab : 4 < b) (hbc : b < c) (hcd : c < d)
     (cab : Nat.Coprime 4 b) (cac : Nat.Coprime 4 c) (cad : Nat.Coprime 4 d)
     (cbc : Nat.Coprime b c) (cbd : Nat.Coprime b d) (ccd : Nat.Coprime c d)
@@ -276,7 +275,6 @@ theorem upi1052_four_4 (b c d : ℕ) (hab : 4 < b) (hbc : b < c) (hcd : c < d)
     interval_cases c
     · exact absurd cac (by decide)
 
-set_option maxHeartbeats 4000000 in
 theorem upi1052_four_5 (b c d : ℕ) (hab : 5 < b) (hbc : b < c) (hcd : c < d)
     (cab : Nat.Coprime 5 b) (cac : Nat.Coprime 5 c) (cad : Nat.Coprime 5 d)
     (cbc : Nat.Coprime b c) (cbd : Nat.Coprime b d) (ccd : Nat.Coprime c d)
@@ -291,10 +289,10 @@ theorem upi1052_four_5 (b c d : ℕ) (hab : 5 < b) (hbc : b < c) (hcd : c < d)
     nlinarith [ee, h, hp]
   omega
 
-theorem upi1052_four (a b c d : ℕ) (ha : 2 ≤ a) (hab : a < b) (hbc : b < c) (hcd : c < d)
+theorem upi1052_four (a b c d : ℕ)
     (cab : Nat.Coprime a b) (cac : Nat.Coprime a c) (cad : Nat.Coprime a d)
-    (cbc : Nat.Coprime b c) (cbd : Nat.Coprime b d) (ccd : Nat.Coprime c d)
-    (h : (1 + a) * (1 + b) * (1 + c) * (1 + d) = 2 * (a * b * c * d)) : False := by
+    (cbc : Nat.Coprime b c) (cbd : Nat.Coprime b d) (ccd : Nat.Coprime c d) (ha : 2 ≤ a := by omega) (hab : a < b := by omega) (hbc : b < c := by omega) (hcd : c < d := by omega)
+    (h : (1 + a) * (1 + b) * (1 + c) * (1 + d) = 2 * (a * b * c * d) := by linarith [h]) : False := by
   have ha5 : a ≤ 5 := by
     by_contra hh
     have e0 : 6 * (1 + a) ≤ 7 * a := by omega
@@ -310,7 +308,6 @@ theorem upi1052_four (a b c d : ℕ) (ha : 2 ≤ a) (hab : a < b) (hbc : b < c) 
   · exact upi1052_four_4 b c d hab hbc hcd cab cac cad cbc cbd ccd h
   · exact upi1052_four_5 b c d hab hbc hcd cab cac cad cbc cbd ccd h
 
-set_option maxHeartbeats 4000000 in
 theorem upi1052_four_any (a b c d : ℕ) (ha : 2 ≤ a) (hb : 2 ≤ b) (hc : 2 ≤ c) (hd : 2 ≤ d)
     (cab : Nat.Coprime a b) (cac : Nat.Coprime a c) (cad : Nat.Coprime a d)
     (cbc : Nat.Coprime b c) (cbd : Nat.Coprime b d) (ccd : Nat.Coprime c d)
@@ -339,29 +336,29 @@ theorem upi1052_four_any (a b c d : ℕ) (ha : 2 ≤ a) (hb : 2 ≤ b) (hc : 2 �
           · show False
             rcases Nat.lt_or_gt_of_ne ncd with o5 | o5
             · show False
-              exact upi1052_four a b c d (by omega) (by omega) (by omega) (by omega) cab cac cad cbc cbd ccd (by linarith [h])
+              exact upi1052_four a b c d cab cac cad cbc cbd ccd
             · show False
-              exact upi1052_four a b d c (by omega) (by omega) (by omega) (by omega) cab cad cac cbd cbc ccd.symm (by linarith [h])
+              exact upi1052_four a b d c cab cad cac cbd cbc ccd.symm
           · show False
             rcases Nat.lt_or_gt_of_ne ncd with o5 | o5
             · show False
               omega
             · show False
-              exact upi1052_four a d b c (by omega) (by omega) (by omega) (by omega) cad cab cac cbd.symm ccd.symm cbc (by linarith [h])
+              exact upi1052_four a d b c cad cab cac cbd.symm ccd.symm cbc
         · show False
           rcases Nat.lt_or_gt_of_ne nbd with o4 | o4
           · show False
             rcases Nat.lt_or_gt_of_ne ncd with o5 | o5
             · show False
-              exact upi1052_four a c b d (by omega) (by omega) (by omega) (by omega) cac cab cad cbc.symm ccd cbd (by linarith [h])
+              exact upi1052_four a c b d cac cab cad cbc.symm ccd cbd
             · show False
               omega
           · show False
             rcases Nat.lt_or_gt_of_ne ncd with o5 | o5
             · show False
-              exact upi1052_four a c d b (by omega) (by omega) (by omega) (by omega) cac cad cab ccd cbc.symm cbd.symm (by linarith [h])
+              exact upi1052_four a c d b cac cad cab ccd cbc.symm cbd.symm
             · show False
-              exact upi1052_four a d c b (by omega) (by omega) (by omega) (by omega) cad cac cab ccd.symm cbd.symm cbc.symm (by linarith [h])
+              exact upi1052_four a d c b cad cac cab ccd.symm cbd.symm cbc.symm
       · show False
         rcases Nat.lt_or_gt_of_ne nbc with o3 | o3
         · show False
@@ -377,7 +374,7 @@ theorem upi1052_four_any (a b c d : ℕ) (ha : 2 ≤ a) (hb : 2 ≤ b) (hc : 2 �
             · show False
               omega
             · show False
-              exact upi1052_four d a b c (by omega) (by omega) (by omega) (by omega) cad.symm cbd.symm ccd.symm cab cac cbc (by linarith [h])
+              exact upi1052_four d a b c cad.symm cbd.symm ccd.symm cab cac cbc
         · show False
           rcases Nat.lt_or_gt_of_ne nbd with o4 | o4
           · show False
@@ -391,7 +388,7 @@ theorem upi1052_four_any (a b c d : ℕ) (ha : 2 ≤ a) (hb : 2 ≤ b) (hc : 2 �
             · show False
               omega
             · show False
-              exact upi1052_four d a c b (by omega) (by omega) (by omega) (by omega) cad.symm ccd.symm cbd.symm cac cab cbc.symm (by linarith [h])
+              exact upi1052_four d a c b cad.symm ccd.symm cbd.symm cac cab cbc.symm
     · show False
       rcases Nat.lt_or_gt_of_ne nad with o2 | o2
       · show False
@@ -415,13 +412,13 @@ theorem upi1052_four_any (a b c d : ℕ) (ha : 2 ≤ a) (hb : 2 ≤ b) (hc : 2 �
           · show False
             rcases Nat.lt_or_gt_of_ne ncd with o5 | o5
             · show False
-              exact upi1052_four c a b d (by omega) (by omega) (by omega) (by omega) cac.symm cbc.symm ccd cab cad cbd (by linarith [h])
+              exact upi1052_four c a b d cac.symm cbc.symm ccd cab cad cbd
             · show False
               omega
           · show False
             rcases Nat.lt_or_gt_of_ne ncd with o5 | o5
             · show False
-              exact upi1052_four c a d b (by omega) (by omega) (by omega) (by omega) cac.symm ccd cbc.symm cad cab cbd.symm (by linarith [h])
+              exact upi1052_four c a d b cac.symm ccd cbc.symm cad cab cbd.symm
             · show False
               omega
       · show False
@@ -451,9 +448,9 @@ theorem upi1052_four_any (a b c d : ℕ) (ha : 2 ≤ a) (hb : 2 ≤ b) (hc : 2 �
           · show False
             rcases Nat.lt_or_gt_of_ne ncd with o5 | o5
             · show False
-              exact upi1052_four c d a b (by omega) (by omega) (by omega) (by omega) ccd cac.symm cbc.symm cad.symm cbd.symm cab (by linarith [h])
+              exact upi1052_four c d a b ccd cac.symm cbc.symm cad.symm cbd.symm cab
             · show False
-              exact upi1052_four d c a b (by omega) (by omega) (by omega) (by omega) ccd.symm cad.symm cbd.symm cac.symm cbc.symm cab (by linarith [h])
+              exact upi1052_four d c a b ccd.symm cad.symm cbd.symm cac.symm cbc.symm cab
   · show False
     rcases Nat.lt_or_gt_of_ne nac with o1 | o1
     · show False
@@ -465,9 +462,9 @@ theorem upi1052_four_any (a b c d : ℕ) (ha : 2 ≤ a) (hb : 2 ≤ b) (hc : 2 �
           · show False
             rcases Nat.lt_or_gt_of_ne ncd with o5 | o5
             · show False
-              exact upi1052_four b a c d (by omega) (by omega) (by omega) (by omega) cab.symm cbc cbd cac cad ccd (by linarith [h])
+              exact upi1052_four b a c d cab.symm cbc cbd cac cad ccd
             · show False
-              exact upi1052_four b a d c (by omega) (by omega) (by omega) (by omega) cab.symm cbd cbc cad cac ccd.symm (by linarith [h])
+              exact upi1052_four b a d c cab.symm cbd cbc cad cac ccd.symm
           · show False
             rcases Nat.lt_or_gt_of_ne ncd with o5 | o5
             · show False
@@ -497,13 +494,13 @@ theorem upi1052_four_any (a b c d : ℕ) (ha : 2 ≤ a) (hb : 2 ≤ b) (hc : 2 �
             · show False
               omega
             · show False
-              exact upi1052_four b d a c (by omega) (by omega) (by omega) (by omega) cbd cab.symm cbc cad.symm ccd.symm cac (by linarith [h])
+              exact upi1052_four b d a c cbd cab.symm cbc cad.symm ccd.symm cac
           · show False
             rcases Nat.lt_or_gt_of_ne ncd with o5 | o5
             · show False
               omega
             · show False
-              exact upi1052_four d b a c (by omega) (by omega) (by omega) (by omega) cbd.symm cad.symm ccd.symm cab.symm cbc cac (by linarith [h])
+              exact upi1052_four d b a c cbd.symm cad.symm ccd.symm cab.symm cbc cac
         · show False
           rcases Nat.lt_or_gt_of_ne nbd with o4 | o4
           · show False
@@ -527,7 +524,7 @@ theorem upi1052_four_any (a b c d : ℕ) (ha : 2 ≤ a) (hb : 2 ≤ b) (hc : 2 �
           · show False
             rcases Nat.lt_or_gt_of_ne ncd with o5 | o5
             · show False
-              exact upi1052_four b c a d (by omega) (by omega) (by omega) (by omega) cbc cab.symm cbd cac.symm ccd cad (by linarith [h])
+              exact upi1052_four b c a d cbc cab.symm cbd cac.symm ccd cad
             · show False
               omega
           · show False
@@ -541,7 +538,7 @@ theorem upi1052_four_any (a b c d : ℕ) (ha : 2 ≤ a) (hb : 2 ≤ b) (hc : 2 �
           · show False
             rcases Nat.lt_or_gt_of_ne ncd with o5 | o5
             · show False
-              exact upi1052_four c b a d (by omega) (by omega) (by omega) (by omega) cbc.symm cac.symm ccd cab.symm cbd cad (by linarith [h])
+              exact upi1052_four c b a d cbc.symm cac.symm ccd cab.symm cbd cad
             · show False
               omega
           · show False
@@ -557,29 +554,29 @@ theorem upi1052_four_any (a b c d : ℕ) (ha : 2 ≤ a) (hb : 2 ≤ b) (hc : 2 �
           · show False
             rcases Nat.lt_or_gt_of_ne ncd with o5 | o5
             · show False
-              exact upi1052_four b c d a (by omega) (by omega) (by omega) (by omega) cbc cbd cab.symm ccd cac.symm cad.symm (by linarith [h])
+              exact upi1052_four b c d a cbc cbd cab.symm ccd cac.symm cad.symm
             · show False
-              exact upi1052_four b d c a (by omega) (by omega) (by omega) (by omega) cbd cbc cab.symm ccd.symm cad.symm cac.symm (by linarith [h])
+              exact upi1052_four b d c a cbd cbc cab.symm ccd.symm cad.symm cac.symm
           · show False
             rcases Nat.lt_or_gt_of_ne ncd with o5 | o5
             · show False
               omega
             · show False
-              exact upi1052_four d b c a (by omega) (by omega) (by omega) (by omega) cbd.symm ccd.symm cad.symm cbc cab.symm cac.symm (by linarith [h])
+              exact upi1052_four d b c a cbd.symm ccd.symm cad.symm cbc cab.symm cac.symm
         · show False
           rcases Nat.lt_or_gt_of_ne nbd with o4 | o4
           · show False
             rcases Nat.lt_or_gt_of_ne ncd with o5 | o5
             · show False
-              exact upi1052_four c b d a (by omega) (by omega) (by omega) (by omega) cbc.symm ccd cac.symm cbd cab.symm cad.symm (by linarith [h])
+              exact upi1052_four c b d a cbc.symm ccd cac.symm cbd cab.symm cad.symm
             · show False
               omega
           · show False
             rcases Nat.lt_or_gt_of_ne ncd with o5 | o5
             · show False
-              exact upi1052_four c d b a (by omega) (by omega) (by omega) (by omega) ccd cbc.symm cac.symm cbd.symm cad.symm cab.symm (by linarith [h])
+              exact upi1052_four c d b a ccd cbc.symm cac.symm cbd.symm cad.symm cab.symm
             · show False
-              exact upi1052_four d c b a (by omega) (by omega) (by omega) (by omega) ccd.symm cbd.symm cad.symm cbc.symm cac.symm cab.symm (by linarith [h])
+              exact upi1052_four d c b a ccd.symm cbd.symm cad.symm cbc.symm cac.symm cab.symm
 
 theorem upi1052_main : ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n → n.primeFactors.card ≠ 4 := by
   intro n hn hk
@@ -605,7 +602,6 @@ theorem upi1052_main : ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n → n.primeFact
   have h2 : q ∉ ({r, s} : Finset ℕ) := by simp [hqr, hqs]
   rw [hP, Finset.prod_insert h1, Finset.prod_insert h2, Finset.prod_pair hrs] at hf hnp
   linarith [hf, hnp]
-
 
 /-- Loop over `q, q + 1, ...` with fuel: stops with `true` once `(q + 1) ^ k * D < N * q ^ k`,
 otherwise requires `f q`. -/
@@ -654,8 +650,8 @@ theorem upj1052_lp_sound (k N D : ℕ) (f : ℕ → Bool) : ∀ fuel q,
       · exact h.1
       · exact ih (q + 1) h.2 (by omega) x hlt hx
 
-theorem upj1052_key (j x N D P Q : ℕ) (hQ : 0 < Q) (h : (1 + x) * P * D = N * x * Q)
-    (hPQ : P * x ^ j ≤ (1 + x) ^ j * Q) : N * x ^ (j + 1) ≤ (x + 1) ^ (j + 1) * D := by
+theorem upj1052_key (j x N D P Q : ℕ) (h : (1 + x) * P * D = N * x * Q)
+    (hPQ : P * x ^ j ≤ (1 + x) ^ j * Q) (hQ : 0 < Q := by omega) : N * x ^ (j + 1) ≤ (x + 1) ^ (j + 1) * D := by
   apply Nat.le_of_mul_le_mul_right (c := Q) _ hQ
   calc N * x ^ (j + 1) * Q = (N * x * Q) * x ^ j := by ring
     _ = (1 + x) * P * D * x ^ j := by rw [h]
@@ -663,8 +659,8 @@ theorem upj1052_key (j x N D P Q : ℕ) (hQ : 0 < Q) (h : (1 + x) * P * D = N * 
     _ ≤ (1 + x) * D * ((1 + x) ^ j * Q) := Nat.mul_le_mul_left _ hPQ
     _ = (x + 1) ^ (j + 1) * D * Q := by ring
 
-theorem upj1052_strict (x N D P Q : ℕ) (hD : 0 < D) (hQP : Q < P)
-    (h : (1 + x) * P * D = N * x * Q) : (x + 1) * D < N * x := by
+theorem upj1052_strict (x N D P Q : ℕ) (hD : 0 < D)
+    (h : (1 + x) * P * D = N * x * Q) (hQP : Q < P := by omega) : (x + 1) * D < N * x := by
   by_contra hc
   rw [not_lt] at hc
   have h1 : N * x * Q ≤ (x + 1) * D * Q := Nat.mul_le_mul_right _ hc
@@ -673,7 +669,7 @@ theorem upj1052_strict (x N D P Q : ℕ) (hD : 0 < D) (hQP : Q < P)
   have h3 : (x + 1) * D * P = (1 + x) * P * D := by ring
   omega
 
-theorem upj1052_one (x y : ℕ) (h : x ≤ y) : (1 + y) * x ^ 1 ≤ (1 + x) ^ 1 * y := by
+theorem upj1052_one (x y : ℕ) (h : x ≤ y := by omega) : (1 + y) * x ^ 1 ≤ (1 + x) ^ 1 * y := by
   rw [pow_one, pow_one]; nlinarith
 
 theorem upj1052_pm (x P1 Q1 P2 Q2 i j : ℕ) (h1 : P1 * x ^ i ≤ (1 + x) ^ i * Q1)
@@ -733,9 +729,9 @@ theorem upj1052_L2_sound (a b c m N D : ℕ) (hL : upj1052_L2 a b c m N D = true
     (hm : 1 ≤ m) (hD : 0 < D) (d e : ℕ) (hmd : m ≤ d) (hde : d < e)
     (h : (1 + d) * (1 + e) * D = N * d * e) : upj1052_leaf a b c d e = true := by
   have hb : N * d ^ 2 ≤ (d + 1) ^ 2 * D :=
-    upj1052_key 1 d N D (1 + e) e (by omega) h (upj1052_one d e hde.le)
+    upj1052_key 1 d N D (1 + e) e h (upj1052_one d e hde.le)
   have hf := upj1052_lp_sound 2 N D _ 100000 m hL hm d hmd hb
-  have hs := upj1052_strict d N D (1 + e) e hD (by omega) h
+  have hs := upj1052_strict d N D (1 + e) e hD h
   simp only [upj1052_blt_true hs, cond_true] at hf
   exact upj1052_L1_sound a b c d (d + 1) (N * d) (D * (d + 1)) hf
     (Nat.mul_pos hD (by omega)) e hde (by omega) (by linarith)
@@ -746,10 +742,10 @@ theorem upj1052_L3_sound (a b m N D : ℕ) (hL : upj1052_L3 a b m N D = true)
     upj1052_leaf a b c d e = true := by
   have hQ : 0 < d * e := Nat.mul_pos (by omega) (by omega)
   have hPQ : (1 + d) * (1 + e) * c ^ 2 ≤ (1 + c) ^ 2 * (d * e) :=
-    upj1052_pm c _ _ _ _ 1 1 (upj1052_one c d hcd.le) (upj1052_one c e (by omega))
-  have hb : N * c ^ 3 ≤ (c + 1) ^ 3 * D := upj1052_key 2 c N D _ _ hQ h hPQ
+    upj1052_pm c _ _ _ _ 1 1 (upj1052_one c d hcd.le) (upj1052_one c e)
+  have hb : N * c ^ 3 ≤ (c + 1) ^ 3 * D := upj1052_key 2 c N D _ _ h hPQ hQ
   have hf := upj1052_lp_sound 3 N D _ 100000 m hL hm c hmc hb
-  have hs := upj1052_strict c N D _ _ hD (by nlinarith) h
+  have hs := upj1052_strict c N D _ _ hD h (by nlinarith)
   simp only [upj1052_blt_true hs, cond_true] at hf
   exact upj1052_L2_sound a b c (c + 1) (N * c) (D * (c + 1)) hf (by omega)
     (Nat.mul_pos hD (by omega)) d e hcd hde (by linarith)
@@ -762,13 +758,13 @@ theorem upj1052_L4_sound (a m N D : ℕ) (hL : upj1052_L4 a m N D = true)
   have hQ : 0 < c * d * e := Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (by omega)
   have hPQ : (1 + c) * (1 + d) * (1 + e) * b ^ 3 ≤ (1 + b) ^ 3 * (c * d * e) :=
     upj1052_pm b _ _ _ _ 2 1
-      (upj1052_pm b _ _ _ _ 1 1 (upj1052_one b c hbc.le) (upj1052_one b d (by omega)))
-      (upj1052_one b e (by omega))
-  have hb : N * b ^ 4 ≤ (b + 1) ^ 4 * D := upj1052_key 3 b N D _ _ hQ h hPQ
+      (upj1052_pm b _ _ _ _ 1 1 (upj1052_one b c hbc.le) (upj1052_one b d))
+      (upj1052_one b e)
+  have hb : N * b ^ 4 ≤ (b + 1) ^ 4 * D := upj1052_key 3 b N D _ _ h hPQ hQ
   have hf := upj1052_lp_sound 4 N D _ 100000 m hL hm b hmb hb
   have hlt : c * d * e < (1 + c) * (1 + d) * (1 + e) :=
     Nat.mul_lt_mul'' (Nat.mul_lt_mul'' (by omega) (by omega)) (by omega)
-  have hs := upj1052_strict b N D _ _ hD hlt h
+  have hs := upj1052_strict b N D _ _ hD h hlt
   simp only [upj1052_blt_true hs, cond_true] at hf
   exact upj1052_L3_sound a b (b + 1) (N * b) (D * (b + 1)) hf (by omega)
     (Nat.mul_pos hD (by omega)) c d e hbc hcd hde (by linarith)
@@ -784,24 +780,18 @@ theorem upj1052_L5_sound (a b c d e : ℕ) (ha : 2 ≤ a) (hab : a < b) (hbc : b
   have hPQ : (1 + b) * (1 + c) * (1 + d) * (1 + e) * a ^ 4 ≤ (1 + a) ^ 4 * (b * c * d * e) :=
     upj1052_pm a _ _ _ _ 3 1
       (upj1052_pm a _ _ _ _ 2 1
-        (upj1052_pm a _ _ _ _ 1 1 (upj1052_one a b hab.le) (upj1052_one a c (by omega)))
-        (upj1052_one a d (by omega)))
-      (upj1052_one a e (by omega))
-  have hb : 2 * a ^ 5 ≤ (a + 1) ^ 5 * 1 := upj1052_key 4 a 2 1 _ _ hQ h' hPQ
+        (upj1052_pm a _ _ _ _ 1 1 (upj1052_one a b hab.le) (upj1052_one a c))
+        (upj1052_one a d))
+      (upj1052_one a e)
+  have hb : 2 * a ^ 5 ≤ (a + 1) ^ 5 * 1 := upj1052_key 4 a 2 1 _ _ h' hPQ hQ
   have hf := upj1052_lp_sound 5 2 1 _ 100000 2 upj1052_L5_true (by omega) a ha hb
   have hlt : b * c * d * e < (1 + b) * (1 + c) * (1 + d) * (1 + e) :=
     Nat.mul_lt_mul'' (Nat.mul_lt_mul'' (Nat.mul_lt_mul'' (by omega) (by omega)) (by omega))
       (by omega)
-  have hs := upj1052_strict a 2 1 _ _ (by omega) hlt h'
+  have hs := upj1052_strict a 2 1 _ _ (by omega) h' hlt
   simp only [upj1052_blt_true hs, cond_true] at hf
   exact upj1052_L4_sound a (a + 1) (2 * a) (1 * (a + 1)) hf (by omega) (by omega)
     b c d e hab hbc hcd hde (by linarith)
-
-
-theorem upj1052_part_cop (n p q : ℕ) (hp : p ∈ n.primeFactors) (hq : q ∈ n.primeFactors)
-    (hne : p ≠ q) : Nat.Coprime (p ^ n.factorization p) (q ^ n.factorization q) :=
-  Nat.coprime_pow_primes _ _ (Nat.mem_primeFactors.1 hp).1 (Nat.mem_primeFactors.1 hq).1 hne
-
 
 theorem upj1052_sorted (a b c d e : ℕ) (ha : 2 ≤ a) (hab : a < b) (hbc : b < c)
     (hcd : c < d) (hde : d < e)
@@ -828,7 +818,7 @@ theorem upj1052_five : ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n → n.primeFact
   have hinj : Set.InjOn (fun p => p ^ n.factorization p) (n.primeFactors : Set ℕ) := by
     intro p hp q hq hpq
     by_contra hne
-    have hcop := upj1052_part_cop n p q hp hq hne
+    have hcop := upi1052_part_cop n p q hp hq hne
     simp only at hpq
     rw [hpq, Nat.coprime_self] at hcop
     have := upi1052_part_ge n q hq
@@ -844,7 +834,7 @@ theorem upj1052_five : ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n → n.primeFact
     intro x hx y hy hxy
     obtain ⟨p, hp, rfl⟩ := Finset.mem_image.1 hx
     obtain ⟨q, hq, rfl⟩ := Finset.mem_image.1 hy
-    exact upj1052_part_cop n p q hp hq (fun h => hxy (by rw [h]))
+    exact upi1052_part_cop n p q hp hq (fun h => hxy (by rw [h]))
   have h1 : ∏ x ∈ n.primeFactors.image (fun p => p ^ n.factorization p), (1 + x) = 2 * n := by
     rw [Finset.prod_image hinj]; exact hf
   have h2 : ∏ x ∈ n.primeFactors.image (fun p => p ^ n.factorization p), x = n := by
@@ -870,8 +860,6 @@ theorem upj1052_five : ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n → n.primeFact
     (by rw [h1, h2])
   rw [← h2, key]
 
-
-
 /-- Loop over `q, q + 1, ...` with fuel: stops with `true` once `(q + 1) ^ k * D < N * q ^ k`,
 otherwise requires `f q`. -/
 def upf1052_lp (k N D : ℕ) (f : ℕ → Bool) (fuel : ℕ) : ℕ → Bool :=
@@ -882,11 +870,6 @@ theorem upf1052_lp_succ (k N D : ℕ) (f : ℕ → Bool) (fuel q : ℕ) :
     upf1052_lp k N D f (fuel + 1) q =
       cond (Nat.blt ((q + 1) ^ k * D) (N * q ^ k)) true
         (f q && upf1052_lp k N D f fuel (q + 1)) := rfl
-
-theorem upf1052_ratio (k q x : ℕ) (h : q ≤ x) :
-    (x + 1) ^ k * q ^ k ≤ (q + 1) ^ k * x ^ k := by
-  rw [← mul_pow, ← mul_pow]
-  exact Nat.pow_le_pow_left (by nlinarith) k
 
 theorem upf1052_lp_sound (k N D : ℕ) (f : ℕ → Bool) : ∀ fuel q,
     upf1052_lp k N D f fuel q = true → 1 ≤ q →
@@ -899,7 +882,7 @@ theorem upf1052_lp_sound (k N D : ℕ) (f : ℕ → Bool) : ∀ fuel q,
     rw [upf1052_lp_succ] at h
     by_cases hc : (q + 1) ^ k * D < N * q ^ k
     · exfalso
-      have h1 := upf1052_ratio k q x hqx
+      have h1 := upj1052_ratio k q x hqx
       have hxk : 0 < x ^ k := Nat.pow_pos (by omega)
       have e1 : N * x ^ k * q ^ k ≤ (x + 1) ^ k * D * q ^ k := Nat.mul_le_mul_right _ hx
       have e2 : (x + 1) ^ k * D * q ^ k ≤ (q + 1) ^ k * D * x ^ k := by
@@ -918,37 +901,6 @@ theorem upf1052_lp_sound (k N D : ℕ) (f : ℕ → Bool) : ∀ fuel q,
       rcases Nat.eq_or_lt_of_le hqx with rfl | hlt
       · exact h.1
       · exact ih (q + 1) h.2 (by omega) x hlt hx
-
-theorem upf1052_key (j x N D P Q : ℕ) (hQ : 0 < Q) (h : (1 + x) * P * D = N * x * Q)
-    (hPQ : P * x ^ j ≤ (1 + x) ^ j * Q) : N * x ^ (j + 1) ≤ (x + 1) ^ (j + 1) * D := by
-  apply Nat.le_of_mul_le_mul_right (c := Q) _ hQ
-  calc N * x ^ (j + 1) * Q = (N * x * Q) * x ^ j := by ring
-    _ = (1 + x) * P * D * x ^ j := by rw [h]
-    _ = (1 + x) * D * (P * x ^ j) := by ring
-    _ ≤ (1 + x) * D * ((1 + x) ^ j * Q) := Nat.mul_le_mul_left _ hPQ
-    _ = (x + 1) ^ (j + 1) * D * Q := by ring
-
-theorem upf1052_strict (x N D P Q : ℕ) (hD : 0 < D) (hQP : Q < P)
-    (h : (1 + x) * P * D = N * x * Q) : (x + 1) * D < N * x := by
-  by_contra hc
-  rw [not_lt] at hc
-  have h1 : N * x * Q ≤ (x + 1) * D * Q := Nat.mul_le_mul_right _ hc
-  have h2 : (x + 1) * D * Q < (x + 1) * D * P :=
-    Nat.mul_lt_mul_of_pos_left hQP (Nat.mul_pos (by omega) hD)
-  have h3 : (x + 1) * D * P = (1 + x) * P * D := by ring
-  omega
-
-theorem upf1052_one (x y : ℕ) (h : x ≤ y) : (1 + y) * x ^ 1 ≤ (1 + x) ^ 1 * y := by
-  rw [pow_one, pow_one]; nlinarith
-
-theorem upf1052_pm (x P1 Q1 P2 Q2 i j : ℕ) (h1 : P1 * x ^ i ≤ (1 + x) ^ i * Q1)
-    (h2 : P2 * x ^ j ≤ (1 + x) ^ j * Q2) : P1 * P2 * x ^ (i + j) ≤ (1 + x) ^ (i + j) * (Q1 * Q2) := by
-  calc P1 * P2 * x ^ (i + j) = (P1 * x ^ i) * (P2 * x ^ j) := by ring
-    _ ≤ ((1 + x) ^ i * Q1) * ((1 + x) ^ j * Q2) := Nat.mul_le_mul h1 h2
-    _ = (1 + x) ^ (i + j) * (Q1 * Q2) := by ring
-
-theorem upf1052_blt_true {a b : ℕ} (h : a < b) : Nat.blt a b = true := by
-  rw [Nat.blt_eq]; exact h
 
 /-- Last part, from the linear equation `(1 + e) D = N e`: fails only for a part coprime to `P`. -/
 def upf1052_L1 (P m N D : ℕ) : Bool :=
@@ -979,7 +931,7 @@ theorem upf1052_L1_sound (P m N D : ℕ) (hL : upf1052_L1 P m N D = true)
   have hmod : D % (s + 1) = 0 := by rw [hDe]; exact Nat.mul_mod_right _ _
   have hc' : Nat.gcd e P = 1 := hc
   unfold upf1052_L1 at hL
-  rw [hs, hdiv, hmod, upf1052_blt_true hND, Nat.ble_eq_true_of_le hme, hc'] at hL
+  rw [hs, hdiv, hmod, upj1052_blt_true hND, Nat.ble_eq_true_of_le hme, hc'] at hL
   simp at hL
 
 theorem upf1052_lev_sound (k : ℕ) (g : ℕ → ℕ → ℕ → ℕ → Bool) (P m N D : ℕ)
@@ -989,7 +941,7 @@ theorem upf1052_lev_sound (k : ℕ) (g : ℕ → ℕ → ℕ → ℕ → Bool) (
   unfold upf1052_lev at hL
   have hf := upf1052_lp_sound k N D _ 100000 m hL hm x hmx hb
   have hc' : Nat.gcd x P = 1 := hc
-  simp only [hc', Nat.beq_refl, upf1052_blt_true hs, Bool.and_self, cond_true] at hf
+  simp only [hc', Nat.beq_refl, upj1052_blt_true hs, Bool.and_self, cond_true] at hf
   exact hf
 
 theorem upf1052_L2_sound (P m N D : ℕ) (hL : upf1052_L2 P m N D = true)
@@ -997,8 +949,8 @@ theorem upf1052_L2_sound (P m N D : ℕ) (hL : upf1052_L2 P m N D = true)
     (c1 : Nat.Coprime d P) (c2 : Nat.Coprime e (P * d))
     (h : (1 + d) * (1 + e) * D = N * d * e) : False := by
   have hb : N * d ^ 2 ≤ (d + 1) ^ 2 * D :=
-    upf1052_key 1 d N D (1 + e) e (by omega) h (upf1052_one d e hde.le)
-  have hs := upf1052_strict d N D (1 + e) e hD (by omega) h
+    upj1052_key 1 d N D (1 + e) e h (upj1052_one d e hde.le)
+  have hs := upj1052_strict d N D (1 + e) e hD h
   have hf := upf1052_lev_sound 2 upf1052_L1 P m N D hL hm d hmd hb c1 hs
   exact upf1052_L1_sound _ _ _ _ hf (Nat.mul_pos hD (by omega)) e hde
     (by linarith) c2
@@ -1009,9 +961,9 @@ theorem upf1052_L3_sound (P m N D : ℕ) (hL : upf1052_L3 P m N D = true)
     (h : (1 + c) * ((1 + d) * (1 + e)) * D = N * c * (d * e)) : False := by
   have hQ : 0 < d * e := Nat.mul_pos (by omega) (by omega)
   have hPQ : (1 + d) * (1 + e) * c ^ 2 ≤ (1 + c) ^ 2 * (d * e) :=
-    upf1052_pm c _ _ _ _ 1 1 (upf1052_one c d hcd.le) (upf1052_one c e (by omega))
-  have hb : N * c ^ 3 ≤ (c + 1) ^ 3 * D := upf1052_key 2 c N D _ _ hQ h hPQ
-  have hs := upf1052_strict c N D _ _ hD (by nlinarith) h
+    upj1052_pm c _ _ _ _ 1 1 (upj1052_one c d hcd.le) (upj1052_one c e)
+  have hb : N * c ^ 3 ≤ (c + 1) ^ 3 * D := upj1052_key 2 c N D _ _ h hPQ hQ
+  have hs := upj1052_strict c N D _ _ hD h (by nlinarith)
   have hf := upf1052_lev_sound 3 upf1052_L2 P m N D hL hm c hmc hb c1 hs
   exact upf1052_L2_sound _ _ _ _ hf (by omega) (Nat.mul_pos hD (by omega)) d e hcd hde
     c2 c3 (by linarith)
@@ -1023,13 +975,13 @@ theorem upf1052_L4_sound (P m N D : ℕ) (hL : upf1052_L4 P m N D = true)
     (h : (1 + b) * ((1 + c) * (1 + d) * (1 + e)) * D = N * b * (c * d * e)) : False := by
   have hQ : 0 < c * d * e := Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (by omega)
   have hPQ : (1 + c) * (1 + d) * (1 + e) * b ^ 3 ≤ (1 + b) ^ 3 * (c * d * e) :=
-    upf1052_pm b _ _ _ _ 2 1
-      (upf1052_pm b _ _ _ _ 1 1 (upf1052_one b c hbc.le) (upf1052_one b d (by omega)))
-      (upf1052_one b e (by omega))
-  have hb : N * b ^ 4 ≤ (b + 1) ^ 4 * D := upf1052_key 3 b N D _ _ hQ h hPQ
+    upj1052_pm b _ _ _ _ 2 1
+      (upj1052_pm b _ _ _ _ 1 1 (upj1052_one b c hbc.le) (upj1052_one b d))
+      (upj1052_one b e)
+  have hb : N * b ^ 4 ≤ (b + 1) ^ 4 * D := upj1052_key 3 b N D _ _ h hPQ hQ
   have hlt : c * d * e < (1 + c) * (1 + d) * (1 + e) :=
     Nat.mul_lt_mul'' (Nat.mul_lt_mul'' (by omega) (by omega)) (by omega)
-  have hs := upf1052_strict b N D _ _ hD hlt h
+  have hs := upj1052_strict b N D _ _ hD h hlt
   have hf := upf1052_lev_sound 4 upf1052_L3 P m N D hL hm b hmb hb c1 hs
   exact upf1052_L3_sound _ _ _ _ hf (by omega) (Nat.mul_pos hD (by omega)) c d e hbc hcd hde
     c2 c3 c4 (by linarith)
@@ -1044,16 +996,16 @@ theorem upf1052_L5_sound (P m N D : ℕ) (hL : upf1052_L5 P m N D = true)
   have hQ : 0 < c * d * e * f :=
     Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (by omega)) (by omega)
   have hPQ : (1 + c) * (1 + d) * (1 + e) * (1 + f) * b ^ 4 ≤ (1 + b) ^ 4 * (c * d * e * f) :=
-    upf1052_pm b _ _ _ _ 3 1
-      (upf1052_pm b _ _ _ _ 2 1
-        (upf1052_pm b _ _ _ _ 1 1 (upf1052_one b c hbc.le) (upf1052_one b d (by omega)))
-        (upf1052_one b e (by omega)))
-      (upf1052_one b f (by omega))
-  have hb : N * b ^ 5 ≤ (b + 1) ^ 5 * D := upf1052_key 4 b N D _ _ hQ h hPQ
+    upj1052_pm b _ _ _ _ 3 1
+      (upj1052_pm b _ _ _ _ 2 1
+        (upj1052_pm b _ _ _ _ 1 1 (upj1052_one b c hbc.le) (upj1052_one b d))
+        (upj1052_one b e))
+      (upj1052_one b f)
+  have hb : N * b ^ 5 ≤ (b + 1) ^ 5 * D := upj1052_key 4 b N D _ _ h hPQ hQ
   have hlt : c * d * e * f < (1 + c) * (1 + d) * (1 + e) * (1 + f) :=
     Nat.mul_lt_mul'' (Nat.mul_lt_mul'' (Nat.mul_lt_mul'' (by omega) (by omega)) (by omega))
       (by omega)
-  have hs := upf1052_strict b N D _ _ hD hlt h
+  have hs := upj1052_strict b N D _ _ hD h hlt
   have hf := upf1052_lev_sound 5 upf1052_L4 P m N D hL hm b hmb hb c1 hs
   exact upf1052_L4_sound _ _ _ _ hf (by omega) (Nat.mul_pos hD (by omega)) c d e f hbc hcd hde hef
     c2 c3 c4 c5 (by linarith)
@@ -1071,18 +1023,18 @@ theorem upf1052_L6_sound (P m N D : ℕ) (hL : upf1052_L6 P m N D = true)
       (by omega)) (by omega)
   have hPQ : (1 + b) * (1 + c) * (1 + d) * (1 + e) * (1 + f) * a ^ 5
       ≤ (1 + a) ^ 5 * (b * c * d * e * f) :=
-    upf1052_pm a _ _ _ _ 4 1
-      (upf1052_pm a _ _ _ _ 3 1
-        (upf1052_pm a _ _ _ _ 2 1
-          (upf1052_pm a _ _ _ _ 1 1 (upf1052_one a b hab.le) (upf1052_one a c (by omega)))
-          (upf1052_one a d (by omega)))
-        (upf1052_one a e (by omega)))
-      (upf1052_one a f (by omega))
-  have hb : N * a ^ 6 ≤ (a + 1) ^ 6 * D := upf1052_key 5 a N D _ _ hQ h hPQ
+    upj1052_pm a _ _ _ _ 4 1
+      (upj1052_pm a _ _ _ _ 3 1
+        (upj1052_pm a _ _ _ _ 2 1
+          (upj1052_pm a _ _ _ _ 1 1 (upj1052_one a b hab.le) (upj1052_one a c))
+          (upj1052_one a d))
+        (upj1052_one a e))
+      (upj1052_one a f)
+  have hb : N * a ^ 6 ≤ (a + 1) ^ 6 * D := upj1052_key 5 a N D _ _ h hPQ hQ
   have hlt : b * c * d * e * f < (1 + b) * (1 + c) * (1 + d) * (1 + e) * (1 + f) :=
     Nat.mul_lt_mul'' (Nat.mul_lt_mul'' (Nat.mul_lt_mul'' (Nat.mul_lt_mul'' (by omega)
       (by omega)) (by omega)) (by omega)) (by omega)
-  have hs := upf1052_strict a N D _ _ hD hlt h
+  have hs := upj1052_strict a N D _ _ hD h hlt
   have hf := upf1052_lev_sound 6 upf1052_L5 P m N D hL hm a hma hb c1 hs
   exact upf1052_L5_sound _ _ _ _ hf (by omega) (Nat.mul_pos hD (by omega)) b c d e f hab hbc hcd
     hde hef c2 c3 c4 c5 c6 (by linarith)
@@ -1105,11 +1057,6 @@ theorem upf1052_sorted (a b c d e f : ℕ) (ha : 2 ≤ a) (hab : a < b) (hbc : b
       cdf).mul_right cef)
     (by linarith)
 
-
-theorem upf1052_part_cop (n p q : ℕ) (hp : p ∈ n.primeFactors) (hq : q ∈ n.primeFactors)
-    (hne : p ≠ q) : Nat.Coprime (p ^ n.factorization p) (q ^ n.factorization q) :=
-  Nat.coprime_pow_primes _ _ (Nat.mem_primeFactors.1 hp).1 (Nat.mem_primeFactors.1 hq).1 hne
-
 theorem upf1052_six : ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n → n.primeFactors.card ≠ 6 := by
   intro n hn hc
   have hf := upi1052_formula n hn
@@ -1117,7 +1064,7 @@ theorem upf1052_six : ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n → n.primeFacto
   have hinj : Set.InjOn (fun p => p ^ n.factorization p) (n.primeFactors : Set ℕ) := by
     intro p hp q hq hpq
     by_contra hne
-    have hcop := upf1052_part_cop n p q hp hq hne
+    have hcop := upi1052_part_cop n p q hp hq hne
     simp only at hpq
     rw [hpq, Nat.coprime_self] at hcop
     have := upi1052_part_ge n q hq
@@ -1133,7 +1080,7 @@ theorem upf1052_six : ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n → n.primeFacto
     intro x hx y hy hxy
     obtain ⟨p, hp, rfl⟩ := Finset.mem_image.1 hx
     obtain ⟨q, hq, rfl⟩ := Finset.mem_image.1 hy
-    exact upf1052_part_cop n p q hp hq (fun h => hxy (by rw [h]))
+    exact upi1052_part_cop n p q hp hq (fun h => hxy (by rw [h]))
   have h1 : ∏ x ∈ n.primeFactors.image (fun p => p ^ n.factorization p), (1 + x) = 2 * n := by
     rw [Finset.prod_image hinj]; exact hf
   have h2 : ∏ x ∈ n.primeFactors.image (fun p => p ^ n.factorization p), x = n := by
@@ -1159,7 +1106,6 @@ theorem upf1052_six : ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n → n.primeFacto
     (hcp 1 5 (by decide)) (hcp 2 3 (by decide)) (hcp 2 4 (by decide)) (hcp 2 5 (by decide))
     (hcp 3 4 (by decide)) (hcp 3 5 (by decide)) (hcp 4 5 (by decide))
     (by rw [h1, h2])
-
 
 theorem upf1052_main : OMA.R_Erdos1052_erdos_1052_R3_H2_R1_H2_R2.H1 := by
   intro n hn h4 h6

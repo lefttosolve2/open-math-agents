@@ -1,5 +1,7 @@
 import OMAReductions.R_oeis_a128276_R1
 import Mathlib
+set_option maxRecDepth 100000 in
+section
 
 /-! For every product `a b c r q ≤ 2 * 10 ^ 9` of five increasing odd primes other than
 `(a, b, c) = (3, 5, 7)` a small prime divides `d + e` for some divisor pair of `2 a b c r q`.
@@ -299,7 +301,6 @@ theorem a128276h2_sieve_fold (q : ℕ) (hq : q.Prime) : ∀ (l : List ℕ) (acc 
     exact ih _ (fun x hx => hl x (List.mem_cons_of_mem _ hx))
       (a128276h2_sieveStep_keep acc p q (hl p ((by simp))) hq h)
 
-set_option maxRecDepth 100000 in
 theorem a128276h2_sp_ge : ∀ p ∈ a128276h2_sp, 2 ≤ p := by decide +kernel
 
 theorem a128276h2_S_prime (q : ℕ) (hq : q.Prime) (hqL : q ≤ a128276h2_L) : a128276h2_S.testBit q = true := by
@@ -538,715 +539,478 @@ theorem a128276h2_aloop_sound (a0 a1 b0 b1 c0 c1 a b c r q : ℕ) (h : a128276h2
   exact a128276h2_bloop_sound a b0 b1 c0 c1 b c r q hf' ha'.pos hb' hc hr hq hab h0 h1 hc0 hc1 hbc hcr hrq
     hne hb
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk0 : a128276h2_aloop 3 5 0 7 0 13 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk1 : a128276h2_aloop 3 5 0 7 13 17 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk2 : a128276h2_aloop 3 5 0 7 17 19 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk3 : a128276h2_aloop 3 5 0 7 19 23 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk4 : a128276h2_aloop 3 5 0 7 23 29 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk5 : a128276h2_aloop 3 5 0 7 29 31 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk6 : a128276h2_aloop 3 5 0 7 31 41 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk7 : a128276h2_aloop 3 5 0 7 41 47 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk8 : a128276h2_aloop 3 5 0 7 47 59 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk9 : a128276h2_aloop 3 5 0 7 59 67 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk10 : a128276h2_aloop 3 5 0 7 67 79 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk11 : a128276h2_aloop 3 5 0 7 79 97 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk12 : a128276h2_aloop 3 5 0 7 97 109 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk13 : a128276h2_aloop 3 5 0 7 109 137 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk14 : a128276h2_aloop 3 5 0 7 137 163 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk15 : a128276h2_aloop 3 5 0 7 163 193 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk16 : a128276h2_aloop 3 5 0 7 193 239 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk17 : a128276h2_aloop 3 5 0 7 239 307 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk18 : a128276h2_aloop 3 5 0 7 307 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk19 : a128276h2_aloop 3 5 7 11 0 13 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk20 : a128276h2_aloop 3 5 7 11 13 17 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk21 : a128276h2_aloop 3 5 7 11 17 19 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk22 : a128276h2_aloop 3 5 7 11 19 23 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk23 : a128276h2_aloop 3 5 7 11 23 31 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk24 : a128276h2_aloop 3 5 7 11 31 41 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk25 : a128276h2_aloop 3 5 7 11 41 47 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk26 : a128276h2_aloop 3 5 7 11 47 61 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk27 : a128276h2_aloop 3 5 7 11 61 73 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk28 : a128276h2_aloop 3 5 7 11 73 97 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk29 : a128276h2_aloop 3 5 7 11 97 113 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk30 : a128276h2_aloop 3 5 7 11 113 151 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk31 : a128276h2_aloop 3 5 7 11 151 193 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk32 : a128276h2_aloop 3 5 7 11 193 257 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk33 : a128276h2_aloop 3 5 7 11 257 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk34 : a128276h2_aloop 3 5 11 13 0 17 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk35 : a128276h2_aloop 3 5 11 13 17 23 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk36 : a128276h2_aloop 3 5 11 13 23 31 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk37 : a128276h2_aloop 3 5 11 13 31 43 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk38 : a128276h2_aloop 3 5 11 13 43 59 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk39 : a128276h2_aloop 3 5 11 13 59 73 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk40 : a128276h2_aloop 3 5 11 13 73 101 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk41 : a128276h2_aloop 3 5 11 13 101 137 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk42 : a128276h2_aloop 3 5 11 13 137 191 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk43 : a128276h2_aloop 3 5 11 13 191 313 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk44 : a128276h2_aloop 3 5 11 13 313 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk45 : a128276h2_aloop 3 5 13 17 0 23 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk46 : a128276h2_aloop 3 5 13 17 23 31 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk47 : a128276h2_aloop 3 5 13 17 31 43 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk48 : a128276h2_aloop 3 5 13 17 43 61 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk49 : a128276h2_aloop 3 5 13 17 61 83 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk50 : a128276h2_aloop 3 5 13 17 83 113 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk51 : a128276h2_aloop 3 5 13 17 113 173 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk52 : a128276h2_aloop 3 5 13 17 173 293 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk53 : a128276h2_aloop 3 5 13 17 293 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk54 : a128276h2_aloop 3 5 17 19 0 31 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk55 : a128276h2_aloop 3 5 17 19 31 43 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk56 : a128276h2_aloop 3 5 17 19 43 67 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk57 : a128276h2_aloop 3 5 17 19 67 97 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk58 : a128276h2_aloop 3 5 17 19 97 139 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk59 : a128276h2_aloop 3 5 17 19 139 251 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk60 : a128276h2_aloop 3 5 17 19 251 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk61 : a128276h2_aloop 3 5 19 23 0 37 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk62 : a128276h2_aloop 3 5 19 23 37 53 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk63 : a128276h2_aloop 3 5 19 23 53 73 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk64 : a128276h2_aloop 3 5 19 23 73 109 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk65 : a128276h2_aloop 3 5 19 23 109 191 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk66 : a128276h2_aloop 3 5 19 23 191 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk67 : a128276h2_aloop 3 5 23 29 0 43 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk68 : a128276h2_aloop 3 5 23 29 43 71 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk69 : a128276h2_aloop 3 5 23 29 71 109 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk70 : a128276h2_aloop 3 5 23 29 109 223 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk71 : a128276h2_aloop 3 5 23 29 223 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk72 : a128276h2_aloop 3 5 29 31 0 53 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk73 : a128276h2_aloop 3 5 29 31 53 89 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk74 : a128276h2_aloop 3 5 29 31 89 173 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk75 : a128276h2_aloop 3 5 29 31 173 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk76 : a128276h2_aloop 3 5 31 37 0 61 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk77 : a128276h2_aloop 3 5 31 37 61 107 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk78 : a128276h2_aloop 3 5 31 37 107 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk79 : a128276h2_aloop 3 5 37 41 0 73 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk80 : a128276h2_aloop 3 5 37 41 73 157 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk81 : a128276h2_aloop 3 5 37 41 157 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk82 : a128276h2_aloop 3 5 41 43 0 83 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk83 : a128276h2_aloop 3 5 41 43 83 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk84 : a128276h2_aloop 3 5 43 47 0 97 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk85 : a128276h2_aloop 3 5 43 47 97 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk86 : a128276h2_aloop 3 5 47 53 0 109 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk87 : a128276h2_aloop 3 5 47 53 109 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk88 : a128276h2_aloop 3 5 53 59 0 139 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk89 : a128276h2_aloop 3 5 53 59 139 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk90 : a128276h2_aloop 3 5 59 61 0 211 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk91 : a128276h2_aloop 3 5 59 61 211 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk92 : a128276h2_aloop 3 5 61 67 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk93 : a128276h2_aloop 3 5 67 71 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk94 : a128276h2_aloop 3 5 71 73 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk95 : a128276h2_aloop 3 5 73 83 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk96 : a128276h2_aloop 3 5 83 101 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk97 : a128276h2_aloop 3 5 101 2000000001 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk98 : a128276h2_aloop 5 7 0 11 0 13 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk99 : a128276h2_aloop 5 7 0 11 13 17 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk100 : a128276h2_aloop 5 7 0 11 17 23 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk101 : a128276h2_aloop 5 7 0 11 23 31 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk102 : a128276h2_aloop 5 7 0 11 31 43 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk103 : a128276h2_aloop 5 7 0 11 43 59 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk104 : a128276h2_aloop 5 7 0 11 59 73 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk105 : a128276h2_aloop 5 7 0 11 73 101 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk106 : a128276h2_aloop 5 7 0 11 101 137 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk107 : a128276h2_aloop 5 7 0 11 137 193 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk108 : a128276h2_aloop 5 7 0 11 193 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk109 : a128276h2_aloop 5 7 11 13 0 19 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk110 : a128276h2_aloop 5 7 11 13 19 31 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk111 : a128276h2_aloop 5 7 11 13 31 47 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk112 : a128276h2_aloop 5 7 11 13 47 71 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk113 : a128276h2_aloop 5 7 11 13 71 103 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk114 : a128276h2_aloop 5 7 11 13 103 163 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk115 : a128276h2_aloop 5 7 11 13 163 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk116 : a128276h2_aloop 5 7 13 17 0 29 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk117 : a128276h2_aloop 5 7 13 17 29 43 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk118 : a128276h2_aloop 5 7 13 17 43 67 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk119 : a128276h2_aloop 5 7 13 17 67 103 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk120 : a128276h2_aloop 5 7 13 17 103 179 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk121 : a128276h2_aloop 5 7 13 17 179 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk122 : a128276h2_aloop 5 7 17 19 0 37 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk123 : a128276h2_aloop 5 7 17 19 37 61 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk124 : a128276h2_aloop 5 7 17 19 61 103 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk125 : a128276h2_aloop 5 7 17 19 103 233 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk126 : a128276h2_aloop 5 7 17 19 233 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk127 : a128276h2_aloop 5 7 19 23 0 43 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk128 : a128276h2_aloop 5 7 19 23 43 73 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk129 : a128276h2_aloop 5 7 19 23 73 139 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk130 : a128276h2_aloop 5 7 19 23 139 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk131 : a128276h2_aloop 5 7 23 29 0 53 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk132 : a128276h2_aloop 5 7 23 29 53 101 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk133 : a128276h2_aloop 5 7 23 29 101 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk134 : a128276h2_aloop 5 7 29 31 0 67 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk135 : a128276h2_aloop 5 7 29 31 67 163 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk136 : a128276h2_aloop 5 7 29 31 163 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk137 : a128276h2_aloop 5 7 31 37 0 73 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk138 : a128276h2_aloop 5 7 31 37 73 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk139 : a128276h2_aloop 5 7 37 41 0 97 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk140 : a128276h2_aloop 5 7 37 41 97 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk141 : a128276h2_aloop 5 7 41 43 0 113 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk142 : a128276h2_aloop 5 7 41 43 113 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk143 : a128276h2_aloop 5 7 43 47 0 149 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk144 : a128276h2_aloop 5 7 43 47 149 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk145 : a128276h2_aloop 5 7 47 53 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk146 : a128276h2_aloop 5 7 53 59 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk147 : a128276h2_aloop 5 7 59 61 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk148 : a128276h2_aloop 5 7 61 71 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk149 : a128276h2_aloop 5 7 71 83 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk150 : a128276h2_aloop 5 7 83 2000000001 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk151 : a128276h2_aloop 7 11 0 13 0 23 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk152 : a128276h2_aloop 7 11 0 13 23 41 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk153 : a128276h2_aloop 7 11 0 13 41 67 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk154 : a128276h2_aloop 7 11 0 13 67 107 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk155 : a128276h2_aloop 7 11 0 13 107 227 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk156 : a128276h2_aloop 7 11 0 13 227 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk157 : a128276h2_aloop 7 11 13 17 0 29 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk158 : a128276h2_aloop 7 11 13 17 29 47 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk159 : a128276h2_aloop 7 11 13 17 47 83 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk160 : a128276h2_aloop 7 11 13 17 83 163 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk161 : a128276h2_aloop 7 11 13 17 163 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk162 : a128276h2_aloop 7 11 17 19 0 41 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk163 : a128276h2_aloop 7 11 17 19 41 73 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk164 : a128276h2_aloop 7 11 17 19 73 173 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk165 : a128276h2_aloop 7 11 17 19 173 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk166 : a128276h2_aloop 7 11 19 23 0 47 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk167 : a128276h2_aloop 7 11 19 23 47 101 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk168 : a128276h2_aloop 7 11 19 23 101 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk169 : a128276h2_aloop 7 11 23 29 0 61 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk170 : a128276h2_aloop 7 11 23 29 61 163 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk171 : a128276h2_aloop 7 11 23 29 163 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk172 : a128276h2_aloop 7 11 29 31 0 79 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk173 : a128276h2_aloop 7 11 29 31 79 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk174 : a128276h2_aloop 7 11 31 37 0 97 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk175 : a128276h2_aloop 7 11 31 37 97 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk176 : a128276h2_aloop 7 11 37 41 0 139 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk177 : a128276h2_aloop 7 11 37 41 139 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk178 : a128276h2_aloop 7 11 41 43 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk179 : a128276h2_aloop 7 11 43 47 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk180 : a128276h2_aloop 7 11 47 53 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk181 : a128276h2_aloop 7 11 53 61 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk182 : a128276h2_aloop 7 11 61 73 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk183 : a128276h2_aloop 7 11 73 2000000001 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk184 : a128276h2_aloop 11 13 0 17 0 37 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk185 : a128276h2_aloop 11 13 0 17 37 73 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk186 : a128276h2_aloop 11 13 0 17 73 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk187 : a128276h2_aloop 11 13 17 19 0 47 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk188 : a128276h2_aloop 11 13 17 19 47 113 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk189 : a128276h2_aloop 11 13 17 19 113 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk190 : a128276h2_aloop 11 13 19 23 0 61 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk191 : a128276h2_aloop 11 13 19 23 61 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk192 : a128276h2_aloop 11 13 23 29 0 79 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk193 : a128276h2_aloop 11 13 23 29 79 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk194 : a128276h2_aloop 11 13 29 31 0 113 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk195 : a128276h2_aloop 11 13 29 31 113 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk196 : a128276h2_aloop 11 13 31 37 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk197 : a128276h2_aloop 11 13 37 41 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk198 : a128276h2_aloop 11 13 41 43 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk199 : a128276h2_aloop 11 13 43 53 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk200 : a128276h2_aloop 11 13 53 71 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk201 : a128276h2_aloop 11 13 71 2000000001 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk202 : a128276h2_aloop 13 17 0 19 0 53 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk203 : a128276h2_aloop 13 17 0 19 53 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk204 : a128276h2_aloop 13 17 19 23 0 67 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk205 : a128276h2_aloop 13 17 19 23 67 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk206 : a128276h2_aloop 13 17 23 29 0 89 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk207 : a128276h2_aloop 13 17 23 29 89 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk208 : a128276h2_aloop 13 17 29 31 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk209 : a128276h2_aloop 13 17 31 37 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk210 : a128276h2_aloop 13 17 37 41 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk211 : a128276h2_aloop 13 17 41 47 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk212 : a128276h2_aloop 13 17 47 67 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk213 : a128276h2_aloop 13 17 67 2000000001 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk214 : a128276h2_aloop 17 19 0 23 0 79 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk215 : a128276h2_aloop 17 19 0 23 79 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk216 : a128276h2_aloop 17 19 23 29 0 137 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk217 : a128276h2_aloop 17 19 23 29 137 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk218 : a128276h2_aloop 17 19 29 31 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk219 : a128276h2_aloop 17 19 31 37 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk220 : a128276h2_aloop 17 19 37 43 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk221 : a128276h2_aloop 17 19 43 67 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk222 : a128276h2_aloop 17 19 67 2000000001 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk223 : a128276h2_aloop 19 23 0 29 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk224 : a128276h2_aloop 19 23 29 31 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk225 : a128276h2_aloop 19 23 31 41 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk226 : a128276h2_aloop 19 23 41 59 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk227 : a128276h2_aloop 19 23 59 2000000001 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk228 : a128276h2_aloop 23 29 0 31 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk229 : a128276h2_aloop 23 29 31 41 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk230 : a128276h2_aloop 23 29 41 71 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk231 : a128276h2_aloop 23 29 71 2000000001 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk232 : a128276h2_aloop 29 31 0 43 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk233 : a128276h2_aloop 29 31 43 2000000001 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk234 : a128276h2_aloop 31 37 0 2000000001 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk235 : a128276h2_aloop 37 47 0 2000000001 0 2000000001 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def a128276h2_chk236 : a128276h2_aloop 47 2000000001 0 2000000001 0 2000000001 = true := by decide +kernel
 
 theorem OMA.solution : OMA.R_oeis_a128276_R1.H2 := by

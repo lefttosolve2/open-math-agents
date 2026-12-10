@@ -1,50 +1,10 @@
 import OMAReductions.R_Erdos542_erdos_542_variants_only_two_R3_H3_R1
+open OMA.R_Erdos542_erdos_542_variants_only_two_R3_H3_R1 (inv_le_log_sub tail_le_log log_succ_sub_le_inv log_div_bound)
 
--- Credit: @trnrhx
 /-! Erdős 542, cutoff K = 7: weighted multiples j*a (j at most 6) with weights indexed by 5n/m give a sum of reciprocals at most 1 for n > 250000. -/
 open Finset
 
 namespace OMA.OnlyTwoK7
-
-lemma inv_le_log_sub {c : ℕ} (hc : 2 ≤ c) :
-    (1 : ℝ) / c ≤ Real.log c - Real.log ((c : ℝ) - 1) := by
-  have hc1 : (2 : ℝ) ≤ c := by exact_mod_cast hc
-  have hpos : (0 : ℝ) < (c : ℝ) - 1 := by linarith
-  have hcpos : (0 : ℝ) < c := by linarith
-  have h := Real.log_le_sub_one_of_pos (show (0 : ℝ) < ((c : ℝ) - 1) / c by positivity)
-  rw [Real.log_div hpos.ne' hcpos.ne'] at h
-  have e : ((c : ℝ) - 1) / c - 1 = -(1 / c) := by field_simp; ring
-  linarith
-
-lemma tail_le_log (m : ℕ) (_hm : 1 ≤ m) (n : ℕ) (hmn : m ≤ n) :
-    ∑ c ∈ Ioc m n, (1 : ℝ) / c ≤ Real.log n - Real.log m := by
-  induction n, hmn using Nat.le_induction with
-  | base => simp
-  | succ n hmn ih =>
-    rw [Finset.sum_Ioc_succ_top hmn]
-    have h := inv_le_log_sub (c := n + 1) (by omega)
-    push_cast at h ⊢
-    have e : ((n : ℝ) + 1 - 1) = n := by ring
-    rw [e] at h
-    linarith
-
-lemma log_succ_sub_le_inv {k : ℕ} (hk : 1 ≤ k) :
-    Real.log ((k : ℝ) + 1) - Real.log k ≤ 1 / k := by
-  have hkpos : (0 : ℝ) < k := by exact_mod_cast hk
-  have h := Real.log_le_sub_one_of_pos (show (0 : ℝ) < ((k : ℝ) + 1) / k by positivity)
-  rw [Real.log_div (by linarith) hkpos.ne'] at h
-  have e : ((k : ℝ) + 1) / k - 1 = 1 / k := by field_simp; ring
-  linarith
-
-lemma log_div_bound (x y : ℕ) (c : ℝ) (hx : 1 ≤ x) (hy : 1 ≤ y) (hc : 0 < c)
-    (hxy : (x : ℝ) ≤ c * ((y : ℝ) + 1)) :
-    Real.log x - Real.log y ≤ Real.log c + 1 / y := by
-  have hxpos : (0 : ℝ) < x := by exact_mod_cast hx
-  have h1 : Real.log x ≤ Real.log c + Real.log ((y : ℝ) + 1) := by
-    rw [← Real.log_mul hc.ne' (by positivity)]
-    exact Real.log_le_log hxpos hxy
-  have h2 := log_succ_sub_le_inv hy
-  linarith
 
 lemma piece (N p q : ℕ) (hp : 0 < p) (hpq : p < q) (hq : q ≤ N) :
     Real.log ((N / p : ℕ) : ℝ) - Real.log ((N / q : ℕ) : ℝ) ≤

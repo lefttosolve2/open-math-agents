@@ -19,46 +19,6 @@ open Filter Erdos785
 
 namespace E785
 
-/-- Zhang, Lemma 2.2: with unique representations from `n₀` on, two distinct pairs with the same
-difference `b - a` involve only elements below `n₀`. -/
-theorem diff_unique (A B : Set ℕ) (n₀ : ℕ)
-    (hr : ∀ n, n₀ ≤ n → ∃! p : ℕ × ℕ, p.1 ∈ A ∧ p.2 ∈ B ∧ p.1 + p.2 = n)
-    {a b a' b' : ℕ} (ha : a ∈ A) (hb : b ∈ B) (ha' : a' ∈ A) (hb' : b' ∈ B)
-    (hne : (a, b) ≠ (a', b')) (hdiff : (b : ℤ) - a = (b' : ℤ) - a') :
-    a < n₀ ∧ b < n₀ ∧ a' < n₀ ∧ b' < n₀ := by
-  have hsum : a + b' = a' + b := by omega
-  have hlt : a + b' < n₀ := by
-    by_contra hcon
-    obtain ⟨p, -, huniq⟩ := hr (a + b') (by omega)
-    have h1 : (a, b') = p := huniq (a, b') ⟨ha, hb', rfl⟩
-    have h2 : (a', b) = p := huniq (a', b) ⟨ha', hb, hsum.symm⟩
-    have h3 : (a, b') = (a', b) := h1.trans h2.symm
-    rw [Prod.mk.injEq] at h3
-    apply hne
-    rw [h3.1, h3.2]
-  omega
-
-/-- The board's limsup hypothesis gives an eventual linear bound with a constant in `(1, 3/2)`
-(the paper's (3.1), at natural arguments). -/
-theorem limsup_bound (A B : Set ℕ)
-    (h : limsup (fun x : ℕ => ((counting A x * counting B x : ℝ) / (x : ℝ) : EReal)) atTop
-      < ((3 / 2 : ℝ) : EReal)) :
-    ∃ κ : ℝ, 1 < κ ∧ κ < 3 / 2 ∧
-      ∀ᶠ x : ℕ in atTop, (counting A x * counting B x : ℝ) ≤ κ * x := by
-  obtain ⟨c, hc1, hc2⟩ := EReal.lt_iff_exists_real_btwn.mp h
-  have hc2' : c < 3 / 2 := EReal.coe_lt_coe_iff.mp hc2
-  have hk : (5 / 4 : ℝ) ≤ max c (5 / 4) := le_max_right _ _
-  refine ⟨max c (5 / 4), by linarith, max_lt hc2' (by norm_num), ?_⟩
-  have hlt : limsup (fun x : ℕ => ((counting A x * counting B x : ℝ) / (x : ℝ) : EReal)) atTop
-      < ((max c (5 / 4) : ℝ) : EReal) :=
-    lt_of_lt_of_le hc1 (EReal.coe_le_coe_iff.mpr (le_max_left _ _))
-  filter_upwards [eventually_lt_of_limsup_lt hlt, eventually_ge_atTop 1] with x hx hx1
-  have hx' : (counting A x * counting B x : ℝ) / (x : ℝ) < max c (5 / 4) :=
-    EReal.coe_lt_coe_iff.mp hx
-  have hxpos : (0 : ℝ) < x := by exact_mod_cast hx1
-  rw [div_lt_iff₀ hxpos] at hx'
-  exact hx'.le
-
 open Classical in
 /-- The number `r(n)` of pairs `(a, b) ∈ A × B` with `a + b = n`. -/
 noncomputable def fr_rep (A B : Set ℕ) (n : ℕ) : ℕ :=
@@ -525,27 +485,6 @@ lemma tail_count {A B : Set ℕ} {X w b : ℕ} (hw : w ≤ X) (hb : b ∈ initia
     · intro a _ a' _ he
       exact congrArg Prod.fst he
   omega
-
-/-- An integer margin in the strict upper density bound. -/
-lemma integer_bound {A B : Set ℕ} (ha : 0 ∉ A) (hb : 0 ∉ B) {κ : ℝ}
-    (hk : κ < 3 / 2)
-    (hc : ∀ᶠ x : ℕ in atTop, (counting A x * counting B x : ℝ) ≤ κ * x) :
-    ∃ D N : ℕ, 0 < D ∧ ∀ x ≥ N,
-      2 * D * ((initial A x).card * (initial B x).card) + x ≤ 3 * D * x := by
-  have hpos : 0 < 3 - 2 * κ := by linarith
-  obtain ⟨q, hq⟩ := exists_nat_gt (1 / (3 - 2 * κ))
-  have hq' := (div_lt_iff₀ hpos).mp hq
-  have hD : 0 < q := by
-    by_contra! hz
-    have hzero : q = 0 := by omega
-    norm_num [hzero] at hq'
-  obtain ⟨N, hN⟩ := eventually_atTop.1 hc
-  refine ⟨q, N, hD, fun x hx => ?_⟩
-  rw [initial_card ha, initial_card hb]
-  have hh := mul_le_mul_of_nonneg_left (hN x hx) (show 0 ≤ 2 * (q : ℝ) by positivity)
-  have hh' := mul_le_mul_of_nonneg_right hq'.le (show (0 : ℝ) ≤ x by positivity)
-  exact_mod_cast (show 2 * (q : ℝ) * (counting A x * counting B x : ℝ) + x ≤ 3 * q * x by
-    nlinarith only [hh, hh'])
 
 end ChenGap
 
