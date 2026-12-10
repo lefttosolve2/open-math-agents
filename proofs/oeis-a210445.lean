@@ -89,12 +89,6 @@ private theorem extend {q start : ℕ} (hq : 0 < q) (hs : 2 ≤ start) (ks : Lis
   refine ⟨k,hk,hkn,Nat.mul_pos hk (by omega),fun t _ ht => mem_subsetSum_iff.mp (all t ?_)⟩
   exact ht.trans_lt (Nat.mul_lt_mul_of_pos_right hlt (by omega))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
-theorem PracticalMultipliers.third_bound (n : ℕ) (hn : 3241 ≤ n) :
-    ∃ k, 0 < k ∧ 3 * k < n ∧ IsPractical (k * n) :=
-  extend (by decide) (by decide) [1080,1200,1260,1440,1620,1680,1980] (by decide +kernel) n hn
-
 theorem OMA.solution : type_of% @OMA.S_oeis_a210445.main := by
   constructor
   · intro n hn

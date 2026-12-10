@@ -7,13 +7,6 @@ open CategoryTheory MonoidalCategory Simplicial SSet
 
 abbrev P (m : ℕ) : SSet.{u} := Δ[m] ⊗ Δ[1]
 
-lemma delta_app {n k : ℕ} (j : Fin (n + 2)) (x : (Δ[n] : SSet.{u}) _⦋k⦌) (t : Fin (k + 1)) :
-    (stdSimplex.{u}.δ j).app _ x t = j.succAbove (x t) := rfl
-
-lemma map_app {n k l : ℕ} (f : ⦋l⦌ ⟶ ⦋k⦌) (y : (Δ[n] : SSet.{u}) _⦋k⦌) (t : Fin (l + 1)) :
-    (Δ[n] : SSet.{u}).map f.op y t = y (f.toOrderHom t) := rfl
-
-/-- vertex value function -/
 noncomputable def F {m n : ℕ} (h : P.{u} m ⟶ Δ[n]) (p : Fin (m + 1) × Fin 2) : Fin (n + 1) :=
   h.app _ (prodStdSimplex.objEquiv.symm (OrderHom.const (Fin 1) p)) 0
 
@@ -27,7 +20,6 @@ lemma app_eq {m n k : ℕ} (h : P.{u} m ⟶ Δ[n]) (z : (P.{u} m) _⦋k⦌) (t :
   rw [e]
   rw [NatTrans.naturality_apply]
   rfl
-
 
 lemma sa_val {n : ℕ} (p : Fin (n + 2)) (a : Fin (n + 1)) :
     (p.succAbove a).val = if a.val < p.val then a.val else a.val + 1 := by
@@ -51,7 +43,6 @@ lemma F_one {m : ℕ} (h : P.{u} m ⟶ Δ[m + 1]) (c : Fin (m + 2))
   rw [e2, ← NatTrans.comp_app_apply, hh] at e
   rw [← e]
   rfl
-
 
 lemma F_eq {m : ℕ} (h : P.{u} m ⟶ Δ[m + 1]) (c0 c1 : Fin (m + 2))
     (h0 : ι₀ ≫ h = stdSimplex.δ c0) (h1 : ι₁ ≫ h = stdSimplex.δ c1) (p : Fin (m + 1) × Fin 2) :
@@ -88,7 +79,6 @@ lemma hom_ext' {m : ℕ} (h1 h2 : P.{u} m ⟶ Δ[m + 1]) (e : ∀ p, F h1 p = F 
   apply SSet.stdSimplex.ext
   intro t
   exact (app_eq h1 z t).trans ((e _).trans (app_eq h2 z t).symm)
-
 
 lemma H0 {m : ℕ} (i j : Fin (m + 2)) (hij : i < j) :
     ι₀ ≫ H.{u} i j hij = stdSimplex.δ j := by
