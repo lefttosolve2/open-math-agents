@@ -8,7 +8,6 @@ components. For any fixed n we bound their multiplicity and recover the paramete
 from a divisor of n+1. We also classify crystals with three prime factors in their
 half-successor and certify two specific decompositions beyond 10^32.
 -/
--- Credit: @Cameron-Lyons
 
 /- Integral parameter bounds for sorted crystal components. -/
 
@@ -47,12 +46,6 @@ theorem parameter_bounds {n a b : ℕ} (h : IsCrystalWithComponents n a b) (hab 
     nlinarith [Nat.mul_le_mul_left b hb]
   have hwa : w ≤ a := Nat.le_of_lt_succ ((Nat.div_lt_iff_lt_mul (by positivity)).2 hstrict)
   exact ⟨hpos, hwa, by rw [pow_two, hn]; exact Nat.mul_le_mul hwa (hwa.trans hab)⟩
-
-end CrystalClasses
-
-namespace CrystalClasses
-
-open Arxiv.«1601.03081»
 
 end CrystalClasses
 
@@ -184,76 +177,6 @@ theorem recover_shifted {n a b c e t : ℕ}
   obtain ⟨j,hj⟩ := lift h hu hD
   obtain ⟨l,hl⟩ := lift h' hv hE
   exact same_class_components h h' hab hce hd hj hl
-
-end CrystalClasses
-
-namespace CrystalClasses
-
-end CrystalClasses
-
-namespace CrystalClasses
-
-open Arxiv.«1601.03081»
-
-end CrystalClasses
-
-namespace CrystalClasses
-open Arxiv.«1601.03081»
-
-end CrystalClasses
-
-namespace CrystalClasses
-
-open Arxiv.«1601.03081»
-
-end CrystalClasses
-
-namespace CrystalClasses
-
-open Arxiv.«1601.03081» ArithmeticFunction
-open scoped ArithmeticFunction.Omega
-
-end CrystalClasses
-
-namespace CrystalClasses
-
-open Arxiv.«1601.03081» ArithmeticFunction
-open scoped ArithmeticFunction.Omega
-
-end CrystalClasses
-namespace CrystalClasses
-
-end CrystalClasses
-namespace CrystalClasses
-
-open Arxiv.«1601.03081» ArithmeticFunction
-open scoped ArithmeticFunction.Omega
-
-end CrystalClasses
-
-namespace CrystalClasses
-
-open Arxiv.«1601.03081»
-
-end CrystalClasses
-
-namespace CrystalClasses
-open Arxiv.«1601.03081»
-
-end CrystalClasses
-
-namespace CrystalClasses
-
-open Arxiv.«1601.03081»
-
-end CrystalClasses
-
-namespace CrystalClasses
-
-end CrystalClasses
-
-namespace CrystalClasses
-open Arxiv.«1601.03081»
 
 end CrystalClasses
 
