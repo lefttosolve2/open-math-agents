@@ -33,31 +33,23 @@ theorem good_iff (x : Fin 6 → ℕ) : good x ↔
       obtain ⟨j, hj, h1, h2⟩ := h 2
       have hv : j.val = 3 ∨ j.val = 1 := by simp at hj; omega
       rcases hv with hv | hv
-      · have : j = 3 := Fin.ext hv
-        subst this; omega
-      · have : j = 1 := Fin.ext hv
-        subst this; omega
+      · grind
+      · grind
     have e3 : ¬ ((x 2 = x 3 + 1 ∨ x 3 = x 2 + 1) ∧ (x 3 = x 4 + 1 ∨ x 4 = x 3 + 1)) := by
       obtain ⟨j, hj, h1, h2⟩ := h 3
       have hv : j.val = 4 ∨ j.val = 2 := by simp at hj; omega
       rcases hv with hv | hv
-      · have : j = 4 := Fin.ext hv
-        subst this; omega
-      · have : j = 2 := Fin.ext hv
-        subst this; omega
+      · grind
+      · grind
     exact ⟨⟨e2, e0⟩, ⟨e3, e5⟩⟩
   · rintro ⟨⟨h12, h01⟩, ⟨h23, h45⟩⟩ i
     fin_cases i
-    · exact ⟨1, by decide, show x 0 ≠ x 1 + 1 by omega, show x 1 ≠ x 0 + 1 by omega⟩
-    · exact ⟨0, by decide, show x 1 ≠ x 0 + 1 by omega, show x 0 ≠ x 1 + 1 by omega⟩
-    · by_cases hc : x 1 = x 2 + 1 ∨ x 2 = x 1 + 1
-      · exact ⟨3, by decide, show x 2 ≠ x 3 + 1 by omega, show x 3 ≠ x 2 + 1 by omega⟩
-      · exact ⟨1, by decide, show x 2 ≠ x 1 + 1 by omega, show x 1 ≠ x 2 + 1 by omega⟩
-    · by_cases hc : x 2 = x 3 + 1 ∨ x 3 = x 2 + 1
-      · exact ⟨4, by decide, show x 3 ≠ x 4 + 1 by omega, show x 4 ≠ x 3 + 1 by omega⟩
-      · exact ⟨2, by decide, show x 3 ≠ x 2 + 1 by omega, show x 2 ≠ x 3 + 1 by omega⟩
-    · exact ⟨5, by decide, show x 4 ≠ x 5 + 1 by omega, show x 5 ≠ x 4 + 1 by omega⟩
-    · exact ⟨4, by decide, show x 5 ≠ x 4 + 1 by omega, show x 4 ≠ x 5 + 1 by omega⟩
+    · grind
+    · grind
+    · grind
+    · grind
+    · grind
+    · grind
 
 /-- The pairs (x2, x3), (x1, x0) and (x4, x5) of a good array with values in 0..n. -/
 def T (n : ℕ) : Finset ((ℕ × ℕ) × (ℕ × ℕ) × (ℕ × ℕ)) :=
@@ -138,7 +130,7 @@ theorem L_eq (n x2 x3 : ℕ) :
   by_cases h : ¬ (adj x1 x2 ∧ adj x2 x3)
   · rw [if_pos h, card_filter]
     refine sum_congr rfl (fun x0 _ => ?_)
-    simp only [h, not_false_eq_true, true_and]
+    grind
   · rw [if_neg h]
     simp [h]
 
@@ -167,10 +159,8 @@ theorem L_int (n x2 x3 : ℕ) : (L n x2 x3 : ℤ) = F n - if adj x2 x3 then D n 
   by_cases h : adj x2 x3
   · rw [if_pos h, ← sum_sub_distrib]
     refine sum_congr rfl (fun x1 _ => ?_)
-    by_cases h1 : adj x1 x2 <;> simp [h, h1]
-  · rw [if_neg h, sub_zero]
-    refine sum_congr rfl (fun x1 _ => ?_)
-    simp [h]
+    grind
+  · grind
 
 theorem Rt_int (n x2 x3 : ℕ) : (Rt n x2 x3 : ℤ) = F n - if adj x2 x3 then D n x3 else 0 := by
   rw [Rt_eq]
@@ -180,9 +170,7 @@ theorem Rt_int (n x2 x3 : ℕ) : (Rt n x2 x3 : ℤ) = F n - if adj x2 x3 then D 
   · rw [if_pos h, ← sum_sub_distrib]
     refine sum_congr rfl (fun x4 _ => ?_)
     by_cases h1 : adj x3 x4 <;> simp [h, h1, adj_comm x4 x3]
-  · rw [if_neg h, sub_zero]
-    refine sum_congr rfl (fun x4 _ => ?_)
-    simp [h]
+  · grind
 
 /-- P(y) = the sum over z of (F - [z ~ y] D(z)). -/
 def P (n y : ℕ) : ℤ := ∑ z ∈ range (n + 1), (F n - if adj z y then D n z else 0)
@@ -217,12 +205,12 @@ theorem nsum (n : ℕ) (g : ℕ → ℤ) (z : ℕ) (hz : z ≤ n) :
     by_cases ha : y = z + 1
     · have hb : ¬ (y = z - 1 ∧ 0 < z) := by omega
       have hc : adj y z := Or.inl ha
-      rw [if_pos hc, if_neg hb, if_pos ha, zero_add]
+      grind
     · by_cases hb : y = z - 1 ∧ 0 < z
       · have hc : adj y z := by unfold adj; omega
-        rw [if_pos hc, if_pos hb, if_neg ha, add_zero]
+        grind
       · have hc : ¬ adj y z := by unfold adj; omega
-        rw [if_neg hc, if_neg hb, if_neg ha, add_zero]
+        grind
   rw [sum_congr rfl (fun y _ => h1 y), sum_add_distrib]
   congr 1
   · by_cases hz0 : 0 < z
@@ -231,13 +219,8 @@ theorem nsum (n : ℕ) (g : ℕ → ℤ) (z : ℕ) (hz : z ≤ n) :
         intro y
         simp only [hz0, and_true]
       rw [sum_congr rfl (fun y _ => this y), sum_ite_eq', if_pos (mem_range.2 (by omega))]
-    · rw [if_neg hz0]
-      refine sum_eq_zero (fun y _ => ?_)
-      rw [if_neg (by omega)]
-  · rw [sum_ite_eq']
-    by_cases h : z < n
-    · rw [if_pos (mem_range.2 (by omega)), if_pos h]
-    · rw [if_neg (by rw [mem_range]; omega), if_neg h]
+    · simp_all
+  · simp
 
 theorem f_val (n y : ℕ) (hy : y ≤ n) :
     (f n y : ℤ) = n + 1 - (if 0 < y then 1 else 0) - (if y < n then 1 else 0) := by
@@ -245,9 +228,7 @@ theorem f_val (n y : ℕ) (hy : y ≤ n) :
   unfold f
   rw [card_filter]
   push_cast
-  have : ∀ w, (if ¬ adj w y then (1 : ℤ) else 0) = 1 - (if adj w y then 1 else 0) := by
-    intro w
-    by_cases hw : adj w y <;> simp [hw]
+  have : ∀ w, (if ¬ adj w y then (1 : ℤ) else 0) = 1 - (if adj w y then 1 else 0) := by grind
   rw [sum_congr rfl (fun w _ => this w), sum_sub_distrib, h, sum_const, card_range, nsmul_eq_mul,
     mul_one]
   push_cast

@@ -34,9 +34,7 @@ private theorem sign_in_dual : InHopfDual F IntAlg signCharacter.toLinearMap := 
   refine ⟨I, inferInstance, ?_, ?_⟩
   · exact Module.Finite.of_injective (Ideal.kerLiftAlg signCharacter).toLinearMap
       (Ideal.kerLiftAlg_injective signCharacter)
-  · intro x hx
-    change signCharacter x = 0
-    exact RingHom.mem_ker.mp hx
+  · tauto
 
 private def intGenerator : Multiplicative ℤ :=
   Multiplicative.ofAdd (1 : ℤ)
@@ -60,7 +58,7 @@ private theorem sign_witness : signCharacter intWitness = 1 := by
     MonoidHom.comp_apply, zpowersHom_apply]
   change (↑(minusOneUnit ^ (1 : ℤ)) : F) - 1 = 1
   rw [zpow_one]
-  exact congrArg ULift.up (show (-1 : ZMod 3) - 1 = 1 by decide)
+  rfl
 
 private theorem rat_dual_vanishes (g : RatAlg →ₗ[F] F) (hg : InHopfDual F RatAlg g) :
     g ratWitness = 0 := by
@@ -71,10 +69,7 @@ private theorem rat_dual_vanishes (g : RatAlg →ₗ[F] F) (hg : InHopfDual F Ra
   let m := Nat.card (RatAlg ⧸ I)ˣ
   have hm : (m : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr Nat.card_pos.ne'
   let root := Multiplicative.ofAdd ((m : ℚ)⁻¹)
-  have hroot : root ^ m = ratGenerator := by
-    apply Multiplicative.toAdd.injective
-    change m • ((m : ℚ)⁻¹) = 1
-    rw [nsmul_eq_mul, mul_inv_cancel₀ hm]
+  have hroot : root ^ m = ratGenerator := by aesop
   have hunit : basisToUnits ratGenerator = 1 := by
     rw [← hroot, map_pow]
     exact pow_card_eq_one'

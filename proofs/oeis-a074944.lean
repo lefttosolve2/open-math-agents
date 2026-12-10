@@ -26,9 +26,7 @@ private theorem count_lower (N : ℕ) (q : ℕ) (hq : 32 * q ≤ N) :
     apply card_le_card_of_injOn (fun p => 8 * p)
     · intro p hp
       exact (mem_filter.mp hp).2
-    · intro x _ y _ h
-      change 8 * x = 8 * y at h
-      omega
+    · simp
   have col (p : ℕ) (hp : p ∈ P) :
       q ≤ (S.filter fun n => 8 * p ∈ eligible n).card := by
     obtain ⟨hp2, hmem⟩ := mem_erase.mp hp
@@ -46,7 +44,7 @@ private theorem count_lower (N : ℕ) (q : ℕ) (hq : 32 * q ≤ N) :
           exact hpPrime.not_dvd_one (by simpa using Nat.dvd_sub hd' hd)
         · simpa using hd
       have hlo : q ≤ m j := by unfold m; omega
-      have hhi : 8 * m j ≤ N := by unfold m; split_ifs <;> omega
+      have hhi : 8 * m j ≤ N := by grind
       have hpos : 1 ≤ 8 * m j := by
         have hpge := hpPrime.two_le
         omega
@@ -110,7 +108,7 @@ private theorem total_lower :
   have hqN : 32 * q ≤ N := by dsimp [q]; omega
   have hq : (N : ℝ) ≤ 40 * (q : ℝ) := by
     exact_mod_cast (show N ≤ 40 * q by dsimp [q]; omega)
-  have hN0 : 0 < (N : ℝ) := by exact_mod_cast (show 0 < N by omega)
+  have hN0 : 0 < (N : ℝ) := by positivity
   have hq0 : 0 < (q : ℝ) := by linarith
   have hlog : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have hlogN : 0 < Real.log (N : ℝ) := Real.log_pos (by exact_mod_cast (show 1 < N by omega))
@@ -119,15 +117,12 @@ private theorem total_lower :
   have hc : (q : ℝ) * ((Nat.primesLE q).erase 2).card ≤ total N := by
     exact_mod_cast count_lower N q hqN
   have hb : Real.log 2 / 4 * (q : ℝ)^2 ≤ (total N : ℝ) * Real.log N := calc
-    _ ≤ (q : ℝ) * (((Nat.primesLE q).erase 2).card * Real.log q) := by
-      rw [show Real.log 2 / 4 * (q : ℝ)^2 = q * (Real.log 2 / 4 * q) by ring]
-      exact mul_le_mul_of_nonneg_left hprime hq0.le
+    _ ≤ (q : ℝ) * (((Nat.primesLE q).erase 2).card * Real.log q) := by nlinarith
     _ ≤ _ := by rw [← mul_assoc]; gcongr
   apply (div_le_iff₀ hlogN).mpr
   calc
     _ ≤ Real.log 2 / 8192 * (40 * (q : ℝ))^2 := by gcongr
-    _ ≤ Real.log 2 / 4 * (q : ℝ)^2 := by
-      nlinarith [mul_nonneg hlog.le (sq_nonneg (q : ℝ))]
+    _ ≤ Real.log 2 / 4 * (q : ℝ)^2 := by nlinarith
     _ ≤ _ := hb
 
 private theorem ratio_atTop :
@@ -138,13 +133,12 @@ private theorem ratio_atTop :
   have hwithin : Tendsto (fun N : ℕ => Real.log (N : ℝ)^2 / N) atTop (𝓝[>] 0) := by
     refine tendsto_nhdsWithin_iff.mpr ⟨log_ratio 2, ?_⟩
     filter_upwards [eventually_ge_atTop (2 : ℕ), hpos] with N hN hlog
-    have hN' : 0 < (N : ℝ) := by exact_mod_cast (show 0 < N by omega)
-    exact div_pos (pow_pos hlog _) hN'
-  have hscale : 0 < Real.log 2 / 8192 := by
-    exact div_pos (Real.log_pos (by norm_num)) (by norm_num)
+    have hN' : 0 < (N : ℝ) := by positivity
+    simp_all
+  have hscale : 0 < Real.log 2 / 8192 := by positivity
   refine tendsto_atTop_mono' _ ?_ ((tendsto_inv_nhdsGT_zero.comp hwithin).const_mul_atTop hscale)
   filter_upwards [eventually_ge_atTop (2 : ℕ), hpos, total_lower] with N hN hlog hb
-  have hN' : 0 < (N : ℝ) := by exact_mod_cast (show 0 < N by omega)
+  have hN' : 0 < (N : ℝ) := by positivity
   have hden := mul_pos hN' hlog
   apply (le_div_iff₀ hden).mpr
   have heq : (Real.log 2 / 8192) * (Real.log (N : ℝ)^2 / N)⁻¹ *
@@ -164,4 +158,3 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a074944.main := by
   rw [div_div]
   congr 1
   ring
-

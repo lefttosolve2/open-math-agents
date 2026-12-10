@@ -8,14 +8,14 @@ theorem OMA.pascalInt (m : ℕ) (hm : 1 ≤ m) (k : ℤ) :
   obtain ⟨p, rfl⟩ : ∃ p, m = p + 1 := ⟨m - 1, by omega⟩
   simp only [Nat.add_sub_cancel]
   rcases lt_trichotomy k 0 with h | h | h
-  · rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+  · grind
   · subst h
     simp
   · obtain ⟨j, rfl⟩ : ∃ j : ℕ, k = (j : ℤ) + 1 := ⟨(k - 1).toNat, by omega⟩
     rw [if_pos (by omega), if_pos (by omega), if_pos (by omega)]
     have h1 : ((j : ℤ) + 1).toNat = j + 1 := by omega
     have h2 : ((j : ℤ) + 1 - 1).toNat = j := by omega
-    rw [h1, h2, Nat.choose_succ_succ', add_comm]
+    grind
 
 theorem OMA.solution : type_of% @OMA.S_arxiv_2111_08812.main := by
   intro n l d

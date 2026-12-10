@@ -28,10 +28,8 @@ theorem bdd_of_entry (T : L2 →L[ℂ] L2) (a : ℕ → ℕ → ℝ) (ha : ∀ m
     have h := lp.norm_sum_single two_pos (fun n => ((v n : ℝ) : ℂ)) R
     simp only [ENNReal.toReal_ofNat, Real.rpow_two] at h
     rw [← hx] at h
-    have h2 : ∑ n ∈ R, v n ^ 2 = ‖x‖ ^ 2 := by
-      rw [h]; refine sum_congr rfl fun n _ => ?_
-      rw [Complex.norm_real, Real.norm_eq_abs, sq_abs]
-    rw [h2, Real.sqrt_sq (norm_nonneg _)]
+    have h2 : ∑ n ∈ R, v n ^ 2 = ‖x‖ ^ 2 := by simp_all
+    simp_all
   have hTx : ∀ m, T x m = ((∑ n ∈ R, a m n * v n : ℝ) : ℂ) := by
     intro m
     have h1 : T x = ∑ n ∈ R, ((v n : ℝ) : ℂ) • T (lp.single 2 n 1) := by
@@ -68,7 +66,7 @@ theorem bdd_interp (a b : ℕ → ℕ → ℝ) (ha : ∀ m n, 0 ≤ a m n) (hb :
   have hpq : (1 / t).HolderConjugate (1 / (1 - t)) := by
     rw [Real.holderConjugate_iff]
     refine ⟨one_lt_one_div ht0 ht1, ?_⟩
-    rw [one_div, one_div, inv_inv, inv_inv]; ring
+    simp
   have ha2 : ∀ m n, 0 ≤ a m n * u m * v n := fun m n =>
     mul_nonneg (mul_nonneg (ha _ _) (hu _)) (hv _)
   have hb2 : ∀ m n, 0 ≤ b m n * u m * v n := fun m n =>
@@ -178,7 +176,7 @@ theorem exists_op (c : ℕ → ℕ → ℝ) (hc : ∀ m n, 0 ≤ c m n) (K : ℝ
       by_contra hlt
       rw [not_le] at hlt
       have hpos : 0 < √s := lt_of_le_of_lt (mul_nonneg hK (norm_nonneg _)) hlt
-      nlinarith [mul_pos hpos (sub_pos.mpr hlt)]
+      nlinarith
     calc s = √s * √s := h4.symm
       _ ≤ (K * ‖x‖) * (K * ‖x‖) :=
           mul_le_mul h5 h5 (Real.sqrt_nonneg _) (mul_nonneg hK (norm_nonneg _))
@@ -197,7 +195,7 @@ theorem exists_op (c : ℕ → ℕ → ℝ) (hc : ∀ m n, 0 ≤ c m n) (K : ℝ
           = (∑' n, (c m n : ℂ) * x n) + ∑' n, (c m n : ℂ) * y n
         rw [← (hsumC x m).tsum_add (hsumC y m)]
         congr 1; funext n
-        rw [lp.coeFn_add, Pi.add_apply, mul_add]
+        aesop
       map_smul' := by
         intro r x
         apply lp.ext; funext m
@@ -216,7 +214,7 @@ theorem exists_op (c : ℕ → ℕ → ℝ) (hc : ∀ m n, 0 ≤ c m n) (K : ℝ
     rw [tsum_eq_single n]
     · rw [lp.single_apply_self, mul_one]
     · intro k hk
-      rw [lp.single_apply_ne _ _ _ hk, mul_zero]
+      simp_all
   · exact LinearMap.mkContinuous_norm_le _ hK _
 
 end OMA.P_mo_292348
@@ -227,13 +225,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_292348.main := by
   rcases ht0.eq_or_lt with h0 | h0
   · subst h0
     refine ⟨B, fun m n => ?_, ?_⟩
-    · rw [hB, Real.rpow_zero, one_mul, sub_zero, Real.rpow_one]
-    · rw [Real.rpow_zero, one_mul, sub_zero, Real.rpow_one]
+    · simp_all
+    · simp
   rcases ht1.eq_or_lt with h1 | h1
   · subst h1
     refine ⟨A, fun m n => ?_, ?_⟩
-    · rw [hA, sub_self, Real.rpow_zero, mul_one, Real.rpow_one]
-    · rw [sub_self, Real.rpow_zero, mul_one, Real.rpow_one]
+    · simp_all
+    · simp
   exact exists_op _
     (fun m n => mul_nonneg (Real.rpow_nonneg (ha m n) _) (Real.rpow_nonneg (hb m n) _))
     _ (mul_nonneg (Real.rpow_nonneg (norm_nonneg _) _) (Real.rpow_nonneg (norm_nonneg _) _))
