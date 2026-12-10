@@ -1,7 +1,6 @@
 import OMAReductions.R_oeis_a060318_R2
 
 -- Step oeis-a060318.R2.H1: hypothesis H1 of reduction oeis-a060318.R2
--- Credit: @ptc-prover-bot
 --
 -- Proof idea. Write the three exponents as a < b < c. Since n > 8, c is at least 6.
 -- Reducing modulo 729 = 3^6 (where 2 has order 486) fixes n mod 486 from the exponents
@@ -23,8 +22,8 @@ theorem pow_mod_period (x L m k : ℕ) (hm : 1 < m) (h : x ^ L % m = 1) :
 /-- The residue test at the prime `p`. -/
 abbrev G (p r A B C : ℕ) : Prop := 2 ^ r % p = (1 + 3 ^ A % p + 3 ^ B % p + 3 ^ C % p) % p
 
-theorem modp (p L n a b c : ℕ) (hp : 1 < p) (h2 : 2 ^ 486 % p = 1) (h3 : 3 ^ L % p = 1)
-    (h : 2 ^ n = 1 + 3 ^ a + 3 ^ b + 3 ^ c) : G p (n % 486) (a % L) (b % L) (c % L) := by
+theorem modp (p L n a b c : ℕ)
+    (h : 2 ^ n = 1 + 3 ^ a + 3 ^ b + 3 ^ c) (hp : 1 < p := by norm_num) (h2 : 2 ^ 486 % p = 1 := by decide +kernel) (h3 : 3 ^ L % p = 1 := by decide +kernel) : G p (n % 486) (a % L) (b % L) (c % L) := by
   unfold G
   rw [← pow_mod_period 2 486 p n hp h2, ← pow_mod_period 3 L p a hp h3,
     ← pow_mod_period 3 L p b hp h3, ← pow_mod_period 3 L p c hp h3, h]
@@ -56,7 +55,7 @@ theorem caseC : ∀ a ∈ List.range 6, ∀ b ∈ List.range 6, a < b → ∀ r 
   decide +kernel
 
 theorem core (n a b c : ℕ) (hab : a < b) (hbc : b < c) (hn : 9 ≤ n)
-    (h : 2 ^ n = 1 + 3 ^ a + 3 ^ b + 3 ^ c) : False := by
+    (h : 2 ^ n = 1 + 3 ^ a + 3 ^ b + 3 ^ c := by rw [h]; ring) : False := by
   have h512 : 2 ^ 9 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   have hc6 : 6 ≤ c := by
     by_contra hc
@@ -79,15 +78,15 @@ theorem core (n a b c : ℕ) (hab : a < b) (hbc : b < c) (hn : 9 ≤ n)
       refine caseC a (List.mem_range.mpr ha) b (List.mem_range.mpr hb) hab (n % 486)
         (List.mem_range.mpr hrn) h729.symm (c % 972)
         (List.mem_range.mpr (Nat.mod_lt _ (by norm_num))) ⟨?_, ?_, ?_, ?_, ?_⟩
-      · have := modp 7 972 n a b c (by norm_num) (by decide +kernel) (by decide +kernel) h
+      · have := modp 7 972 n a b c h
         rwa [Nat.mod_eq_of_lt (by omega : a < 972), Nat.mod_eq_of_lt (by omega : b < 972)] at this
-      · have := modp 19 972 n a b c (by norm_num) (by decide +kernel) (by decide +kernel) h
+      · have := modp 19 972 n a b c h
         rwa [Nat.mod_eq_of_lt (by omega : a < 972), Nat.mod_eq_of_lt (by omega : b < 972)] at this
-      · have := modp 73 972 n a b c (by norm_num) (by decide +kernel) (by decide +kernel) h
+      · have := modp 73 972 n a b c h
         rwa [Nat.mod_eq_of_lt (by omega : a < 972), Nat.mod_eq_of_lt (by omega : b < 972)] at this
-      · have := modp 163 972 n a b c (by norm_num) (by decide +kernel) (by decide +kernel) h
+      · have := modp 163 972 n a b c h
         rwa [Nat.mod_eq_of_lt (by omega : a < 972), Nat.mod_eq_of_lt (by omega : b < 972)] at this
-      · have := modp 487 972 n a b c (by norm_num) (by decide +kernel) (by decide +kernel) h
+      · have := modp 487 972 n a b c h
         rwa [Nat.mod_eq_of_lt (by omega : a < 972), Nat.mod_eq_of_lt (by omega : b < 972)] at this
     · -- a < 6 exact, b and c large
       rw [big b hb] at h729
@@ -99,20 +98,20 @@ theorem core (n a b c : ℕ) (hab : a < b) (hbc : b < c) (hn : 9 ≤ n)
         refine caseB2 (n % 486) (List.mem_range.mpr hrn) h729.symm (b % 324)
           (List.mem_range.mpr (Nat.mod_lt _ (by norm_num))) (c % 324)
           (List.mem_range.mpr (Nat.mod_lt _ (by norm_num))) ⟨?_, ?_, ?_, ?_⟩
-        · exact modp 7 324 n 2 b c (by norm_num) (by decide +kernel) (by decide +kernel) h
-        · exact modp 19 324 n 2 b c (by norm_num) (by decide +kernel) (by decide +kernel) h
-        · exact modp 73 324 n 2 b c (by norm_num) (by decide +kernel) (by decide +kernel) h
-        · exact modp 163 324 n 2 b c (by norm_num) (by decide +kernel) (by decide +kernel) h
+        · exact modp 7 324 n 2 b c h
+        · exact modp 19 324 n 2 b c h
+        · exact modp 73 324 n 2 b c h
+        · exact modp 163 324 n 2 b c h
       · have hmem : a ∈ ([0, 1, 3, 4, 5] : List ℕ) := by
           simp only [List.mem_cons, List.not_mem_nil, or_false]
           omega
         refine caseB36 a hmem (n % 486) hrn h729.symm (b % 36) (Nat.mod_lt _ (by norm_num))
           (c % 36) (Nat.mod_lt _ (by norm_num)) ⟨?_, ?_, ?_⟩
-        · have := modp 7 36 n a b c (by norm_num) (by decide +kernel) (by decide +kernel) h
+        · have := modp 7 36 n a b c h
           rwa [Nat.mod_eq_of_lt (by omega : a < 36)] at this
-        · have := modp 19 36 n a b c (by norm_num) (by decide +kernel) (by decide +kernel) h
+        · have := modp 19 36 n a b c h
           rwa [Nat.mod_eq_of_lt (by omega : a < 36)] at this
-        · have := modp 73 36 n a b c (by norm_num) (by decide +kernel) (by decide +kernel) h
+        · have := modp 73 36 n a b c h
           rwa [Nat.mod_eq_of_lt (by omega : a < 36)] at this
   · -- all three exponents large
     rw [big b (by omega), big a ha] at h729
@@ -123,8 +122,8 @@ theorem core (n a b c : ℕ) (hab : a < b) (hbc : b < c) (hn : 9 ≤ n)
       (List.mem_range.mpr (Nat.mod_lt _ (by norm_num))) (b % 18)
       (List.mem_range.mpr (Nat.mod_lt _ (by norm_num))) (c % 18)
       (List.mem_range.mpr (Nat.mod_lt _ (by norm_num)))
-      ⟨modp 7 18 n a b c (by norm_num) (by decide +kernel) (by decide +kernel) h,
-        modp 19 18 n a b c (by norm_num) (by decide +kernel) (by decide +kernel) h⟩
+      ⟨modp 7 18 n a b c h,
+        modp 19 18 n a b c h⟩
 
 theorem sorted (n x y z : ℕ) (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) (hn : 9 ≤ n)
     (h : 2 ^ n = 1 + (3 ^ x + 3 ^ y + 3 ^ z)) : False := by
@@ -132,12 +131,12 @@ theorem sorted (n x y z : ℕ) (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) (
     rcases lt_trichotomy x z with h3 | h3 | h3
   all_goals first
     | omega
-    | exact core n x y z h1 h2 hn (by rw [h]; ring)
-    | exact core n x z y h3 (by omega) hn (by rw [h]; ring)
-    | exact core n y x z h1 h3 hn (by rw [h]; ring)
-    | exact core n y z x h2 h3 hn (by rw [h]; ring)
-    | exact core n z x y h3 h1 hn (by rw [h]; ring)
-    | exact core n z y x h2 h1 hn (by rw [h]; ring)
+    | exact core n x y z h1 h2 hn
+    | exact core n x z y h3 (by omega) hn
+    | exact core n y x z h1 h3 hn
+    | exact core n y z x h2 h3 hn
+    | exact core n z x y h3 h1 hn
+    | exact core n z y x h2 h1 hn
 
 end OMA.A060318H1
 

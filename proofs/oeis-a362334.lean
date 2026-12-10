@@ -11,36 +11,30 @@ namespace OMA.D362334
 
 /-- Lucas test with the prime factors of `p - 1` listed in `L`. -/
 theorem luc (p : ℕ) (a : ZMod p) (L : List ℕ) (n : ℕ) (hL : ∀ r ∈ L, r.Prime)
-    (hp : p - 1 ∣ L.prod ^ n) (h1 : a ^ (p - 1) = 1)
-    (h2 : ∀ r ∈ L, a ^ ((p - 1) / r) ≠ 1) : p.Prime :=
+    (hp : p - 1 ∣ L.prod ^ n := by decide +kernel) (h1 : a ^ (p - 1) = 1 := by reduce_mod_char)
+    (h2 : ∀ r ∈ L, a ^ ((p - 1) / r) ≠ 1 := by intro r hr; fin_cases hr <;> norm_num <;> reduce_mod_char <;> decide) : p.Prime :=
   lucas_primality _ a h1 fun q hq hd => by
     obtain ⟨r, hr, hqr⟩ := (Prime.dvd_prod_iff hq.prime).1 (hq.prime.dvd_of_dvd_pow (hd.trans hp))
     rw [(Nat.prime_dvd_prime_iff_eq hq (hL r hr)).1 hqr]
     exact h2 r hr
 
 theorem p1 : Nat.Prime 2379865321 :=
-  luc _ 13 [2, 3, 5, 7, 44971] 3 (by intro r hr; fin_cases hr <;> norm_num) (by decide +kernel)
-    (by reduce_mod_char) (by intro r hr; fin_cases hr <;> norm_num <;> reduce_mod_char <;> decide)
+  luc _ 13 [2, 3, 5, 7, 44971] 3 (by intro r hr; fin_cases hr <;> norm_num)
 
 theorem p2 : Nat.Prime 28806181361 :=
-  luc _ 3 [2, 5, 11, 4561, 7177] 4 (by intro r hr; fin_cases hr <;> norm_num) (by decide +kernel)
-    (by reduce_mod_char) (by intro r hr; fin_cases hr <;> norm_num <;> reduce_mod_char <;> decide)
+  luc _ 3 [2, 5, 11, 4561, 7177] 4 (by intro r hr; fin_cases hr <;> norm_num)
 
 theorem p3 : Nat.Prime 184647622524011 :=
   luc _ 2 [2, 5, 641, 28806181361] 1 (by intro r hr; fin_cases hr <;> first | exact p2 | norm_num)
-    (by decide +kernel) (by reduce_mod_char)
-    (by intro r hr; fin_cases hr <;> norm_num <;> reduce_mod_char <;> decide)
 
 theorem hL : ∀ r ∈ [2, 3, 1002077, 2379865321, 184647622524011], r.Prime := by
   intro r hr; fin_cases hr <;> first | exact p1 | exact p3 | norm_num
 
 theorem pN : Nat.Prime 95115423529155146975568222527593 :=
-  luc _ 5 _ 3 hL (by decide +kernel) (by reduce_mod_char)
-    (by intro r hr; fin_cases hr <;> norm_num <;> reduce_mod_char <;> decide)
+  luc _ 5 _ 3 hL
 
 theorem pQ : Nat.Prime 47557711764577573487784111263797 :=
-  luc _ 5 _ 3 hL (by decide +kernel) (by reduce_mod_char)
-    (by intro r hr; fin_cases hr <;> norm_num <;> reduce_mod_char <;> decide)
+  luc _ 5 _ 3 hL
 
 /-- Totient bound from known prime factors and a coprime cofactor. -/
 theorem tb (ps : List ℕ) (r : ℕ) (hp : ∀ p ∈ ps, p.Prime) (hc : (ps ++ [r]).Pairwise Coprime) :

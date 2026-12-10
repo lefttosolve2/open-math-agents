@@ -1,7 +1,6 @@
 import OMAStatements.S_oeis_a026389
 import Mathlib
 
--- Credit: @hermitokatt (Lean proof with Claude Code)
 
 /-!
 Proof of R. J. Mathar's recurrence for A026389.
@@ -29,7 +28,7 @@ theorem U_zero (d : ℤ) : U 0 d = if d = 0 then 1 else 0 := rfl
 
 theorem U_succ (L : ℕ) (d : ℤ) : U (L + 1) d = U L (d - 1) + 3 * U L d + U L (d + 1) := rfl
 
-theorem U_succ' (L : ℕ) (d a b : ℤ) (ha : a = d - 1) (hb : b = d + 1) :
+theorem U_succ' (L : ℕ) (d a b : ℤ) (ha : a = d - 1) (hb : b = d + 1 := by ring) :
     U (L + 1) d = U L a + 3 * U L d + U L b := by
   subst ha hb; exact U_succ L d
 
@@ -41,7 +40,7 @@ theorem U_symm (L : ℕ) : ∀ d, U L (-d) = U L d := by
     rw [U_succ, U_succ, show -d - 1 = -(d + 1) by ring, show -d + 1 = -(d - 1) by ring, ih, ih, ih]
     ring
 
-theorem U_symm' (L : ℕ) (d e : ℤ) (h : e = -d) : U L e = U L d := by rw [h, U_symm]
+theorem U_symm' (L : ℕ) (d e : ℤ) (h : e = -d := by norm_num) : U L e = U L d := by rw [h, U_symm]
 
 /-- The row relation `(L+d+1) U(L,d+1) + 3d U(L,d) - (L-d+1) U(L,d-1) = 0`. -/
 theorem U_rel (L : ℕ) : ∀ d : ℤ,
@@ -56,8 +55,8 @@ theorem U_rel (L : ℕ) : ∀ d : ℤ,
     have h1 := ih (d + 1)
     have h0 := ih d
     have hm := ih (d - 1)
-    rw [U_succ' L (d + 1) d (d + 2) (by ring) (by ring), U_succ' L d (d - 1) (d + 1) rfl rfl,
-      U_succ' L (d - 1) (d - 2) d (by ring) (by ring)]
+    rw [U_succ' L (d + 1) d (d + 2) (by ring), U_succ' L d (d - 1) (d + 1) rfl rfl,
+      U_succ' L (d - 1) (d - 2) d (by ring)]
     rw [show d + 1 + 1 = d + 2 by ring, show d + 1 - 1 = d by ring] at h1
     rw [show d - 1 + 1 = d by ring, show d - 1 - 1 = d - 2 by ring] at hm
     push_cast
@@ -81,19 +80,19 @@ theorem U_top (L : ℕ) : U L L = 1 := by
   | zero => rfl
   | succ L ih =>
     push_cast
-    rw [U_succ' L ((L : ℤ) + 1) (L : ℤ) ((L : ℤ) + 2) (by ring) (by ring), ih,
+    rw [U_succ' L ((L : ℤ) + 1) (L : ℤ) ((L : ℤ) + 2) (by ring), ih,
       U_out L ((L : ℤ) + 1) (Or.inl (by omega)), U_out L ((L : ℤ) + 2) (Or.inl (by omega))]
     ring
 
 theorem U_bot (L : ℕ) : U L (-(L : ℤ)) = 1 := by rw [U_symm]; exact U_top L
 
 theorem UU (l : ℕ) : U (l + 1) 0 = 3 * U l 0 + 2 * U l 1 := by
-  rw [U_succ' l 0 (-1) 1 (by norm_num) (by norm_num), U_symm' l 1 (-1) (by norm_num)]; ring
+  rw [U_succ' l 0 (-1) 1 (by norm_num) (by norm_num), U_symm' l 1 (-1)]; ring
 
 theorem UV (l : ℕ) : U (l + 1) 1 = U l 0 + 3 * U l 1 + U l 2 :=
   U_succ' l 1 0 2 (by norm_num) (by norm_num)
 
-theorem U_relZ (l : ℕ) (L : ℤ) (hL : L = l) (c d e : ℤ) (hd : d = c + 1) (he : e = c - 1) :
+theorem U_relZ (l : ℕ) (L : ℤ) (c d e : ℤ) (hL : L = l := by omega) (hd : d = c + 1 := by norm_num) (he : e = c - 1 := by norm_num) :
     (L + c + 1) * U l d + 3 * c * U l c - (L - c + 1) * U l e = 0 := by
   subst hL; exact U_rel' l c d e hd he
 
@@ -159,21 +158,21 @@ theorem TC (m : ℕ) :
       obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
       rw [Nat.add_sub_cancel, show 2 * m + 2 + 1 = 2 * (m + 1) + 1 by ring, hodd j (by omega),
         hodd (j + 1) (by omega)]
-      have s := U_succ' (m + 1) ((j : ℤ) - m - 1) ((j : ℤ) - m - 2) ((j : ℤ) - m) (by ring) (by ring)
+      have s := U_succ' (m + 1) ((j : ℤ) - m - 1) ((j : ℤ) - m - 2) ((j : ℤ) - m) (by ring)
       push_cast at s ⊢
       ring_nf at s ⊢
       linear_combination -s
 
 /-- `a (l+1) = U(l,1) + 2 U(l,2) + U(l,3)` for `l ≥ 1`. -/
-theorem a_closed (l : ℕ) (hl : 1 ≤ l) : a (l + 1) = U l 1 + 2 * U l 2 + U l 3 := by
+theorem a_closed (l : ℕ) (hl : 1 ≤ l := by omega) : a (l + 1) = U l 1 + 2 * U l 2 + U l 3 := by
   obtain ⟨p, rfl⟩ : ∃ p, l = p + 1 := ⟨l - 1, by omega⟩
   unfold a
   rw [show 2 * (p + 1 + 1) = 2 * (p + 1) + 2 by ring, show p + 1 + 1 - 2 = p by omega,
     (TC (p + 1)).2 p (by omega), show ((p : ℕ) : ℤ) - ((p + 1 : ℕ) : ℤ) - 1 = -2 by push_cast; ring]
   have i1 := U_succ' (p + 1) (-2) (-3) (-1) (by norm_num) (by norm_num)
-  have s1 := U_symm' (p + 1) 1 (-1) (by norm_num)
-  have s2 := U_symm' (p + 1) 2 (-2) (by norm_num)
-  have s3 := U_symm' (p + 1) 3 (-3) (by norm_num)
+  have s1 := U_symm' (p + 1) 1 (-1)
+  have s2 := U_symm' (p + 1) 2 (-2)
+  have s3 := U_symm' (p + 1) 3 (-3)
   linear_combination i1 + s3 + 2 * s2 + s1
 
 end OMA.A026389Proof
@@ -184,34 +183,34 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a026389.main := by
   intro n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 5 := ⟨n - 5, by omega⟩
   have h0 : a (m + 5) = U (m + 4) 1 + 2 * U (m + 4) 2 + U (m + 4) 3 := by
-    rw [show m + 5 = m + 4 + 1 by omega]; exact a_closed (m + 4) (by omega)
+    rw [show m + 5 = m + 4 + 1 by omega]; exact a_closed (m + 4)
   have h1 : a (m + 5 - 1) = U (m + 3) 1 + 2 * U (m + 3) 2 + U (m + 3) 3 := by
-    rw [show m + 5 - 1 = m + 3 + 1 by omega]; exact a_closed (m + 3) (by omega)
+    rw [show m + 5 - 1 = m + 3 + 1 by omega]; exact a_closed (m + 3)
   have h2 : a (m + 5 - 2) = U (m + 2) 1 + 2 * U (m + 2) 2 + U (m + 2) 3 := by
-    rw [show m + 5 - 2 = m + 2 + 1 by omega]; exact a_closed (m + 2) (by omega)
+    rw [show m + 5 - 2 = m + 2 + 1 by omega]; exact a_closed (m + 2)
   have h3 : a (m + 5 - 3) = U (m + 1) 1 + 2 * U (m + 1) 2 + U (m + 1) 3 := by
-    rw [show m + 5 - 3 = m + 1 + 1 by omega]; exact a_closed (m + 1) (by omega)
+    rw [show m + 5 - 3 = m + 1 + 1 by omega]; exact a_closed (m + 1)
   have h4 : a (m + 5 - 4) = U m 1 + 2 * U m 2 + U m 3 := by
-    rw [show m + 5 - 4 = m + 1 by omega]; exact a_closed (m) (by omega)
+    rw [show m + 5 - 4 = m + 1 by omega]; exact a_closed (m)
   rw [h0, h1, h2, h3, h4]
-  have r0_2 := U_relZ (m) (m : ℤ) (by omega) 1 2 0 (by norm_num) (by norm_num)
-  have r0_3 := U_relZ (m) (m : ℤ) (by omega) 2 3 1 (by norm_num) (by norm_num)
+  have r0_2 := U_relZ (m) (m : ℤ) 1 2 0
+  have r0_3 := U_relZ (m) (m : ℤ) 2 3 1
   have u1 : U (m + 1) 0 = 3 * U m 0 + 2 * U m 1 := UU (m)
   have v1 : U (m + 1) 1 = U m 0 + 3 * U m 1 + U m 2 := UV (m)
-  have r1_2 := U_relZ (m + 1) ((m : ℤ) + 1) (by omega) 1 2 0 (by norm_num) (by norm_num)
-  have r1_3 := U_relZ (m + 1) ((m : ℤ) + 1) (by omega) 2 3 1 (by norm_num) (by norm_num)
+  have r1_2 := U_relZ (m + 1) ((m : ℤ) + 1) 1 2 0
+  have r1_3 := U_relZ (m + 1) ((m : ℤ) + 1) 2 3 1
   have u2 : U (m + 2) 0 = 3 * U (m + 1) 0 + 2 * U (m + 1) 1 := UU (m + 1)
   have v2 : U (m + 2) 1 = U (m + 1) 0 + 3 * U (m + 1) 1 + U (m + 1) 2 := UV (m + 1)
-  have r2_2 := U_relZ (m + 2) ((m : ℤ) + 2) (by omega) 1 2 0 (by norm_num) (by norm_num)
-  have r2_3 := U_relZ (m + 2) ((m : ℤ) + 2) (by omega) 2 3 1 (by norm_num) (by norm_num)
+  have r2_2 := U_relZ (m + 2) ((m : ℤ) + 2) 1 2 0
+  have r2_3 := U_relZ (m + 2) ((m : ℤ) + 2) 2 3 1
   have u3 : U (m + 3) 0 = 3 * U (m + 2) 0 + 2 * U (m + 2) 1 := UU (m + 2)
   have v3 : U (m + 3) 1 = U (m + 2) 0 + 3 * U (m + 2) 1 + U (m + 2) 2 := UV (m + 2)
-  have r3_2 := U_relZ (m + 3) ((m : ℤ) + 3) (by omega) 1 2 0 (by norm_num) (by norm_num)
-  have r3_3 := U_relZ (m + 3) ((m : ℤ) + 3) (by omega) 2 3 1 (by norm_num) (by norm_num)
+  have r3_2 := U_relZ (m + 3) ((m : ℤ) + 3) 1 2 0
+  have r3_3 := U_relZ (m + 3) ((m : ℤ) + 3) 2 3 1
   have u4 : U (m + 4) 0 = 3 * U (m + 3) 0 + 2 * U (m + 3) 1 := UU (m + 3)
   have v4 : U (m + 4) 1 = U (m + 3) 0 + 3 * U (m + 3) 1 + U (m + 3) 2 := UV (m + 3)
-  have r4_2 := U_relZ (m + 4) ((m : ℤ) + 4) (by omega) 1 2 0 (by norm_num) (by norm_num)
-  have r4_3 := U_relZ (m + 4) ((m : ℤ) + 4) (by omega) 2 3 1 (by norm_num) (by norm_num)
+  have r4_2 := U_relZ (m + 4) ((m : ℤ) + 4) 1 2 0
+  have r4_3 := U_relZ (m + 4) ((m : ℤ) + 4) 2 3 1
   push_cast
   have hD : (1 * ((m : ℤ) + 3) * ((m : ℤ) + 4) * ((m : ℤ) + 5) * ((m : ℤ) + 6) : ℤ) ≠ 0 := by positivity
   refine (mul_eq_zero.mp ?_).resolve_left hD

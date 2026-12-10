@@ -30,8 +30,8 @@ private theorem binary_cap {s a : ℕ} (hs : 0 < s) (x : Fin s → Fin a) (y : F
   rw [information, div_le_iff₀ (by exact_mod_cast hs : 0 < (s : ℝ))]
   simpa [nsmul_eq_mul, mul_comm] using sum_le_sum (s := (univ : Finset (Fin s))) (fun i _ => bound i)
 
-private theorem constant_information {s a b : ℕ} (hs : 0 < s) (x : Fin s → Fin a) (y : Fin s → Fin b)
-    (r : ℚ) (h : ∀ i, likelihoodRatio x y i = r) : information x y = Real.log (r : ℝ) := by
+private theorem constant_information {s a b : ℕ} (x : Fin s → Fin a) (y : Fin s → Fin b)
+    (r : ℚ) (hs : 0 < s := by decide +kernel) (h : ∀ i, likelihoodRatio x y i = r := by decide +kernel) : information x y = Real.log (r : ℝ) := by
   simp [information, h, nsmul_eq_mul, (by exact_mod_cast hs.ne' : (s:ℝ) ≠ 0)]
 
 private theorem mass_nonnegative {s k : ℕ} (x : Fin s → Fin k) (v : Fin k) : 0 ≤ mass x v := by
@@ -98,19 +98,19 @@ theorem OMA.solution : type_of% @OMA.S_mo_344982.main := by
     have same : ∀ j, mass x8 j = mass y8 j := fun j => (uniform j).1.trans (uniform j).2.symm
     refine ⟨x8, y8, uniform, (by unfold fair; decide +kernel), (by unfold fair; decide +kernel), ?_, ?_, ?_, ?_, ?_, ?_, ?_,
       zero_transport _ _ (mass_nonnegative x8) same, ?_⟩
-    · exact_mod_cast constant_information (by decide +kernel) x8 (bit ∘ y8) 2 (by decide +kernel)
-    · exact_mod_cast constant_information (by decide +kernel) y8 (bit ∘ x8) 2 (by decide +kernel)
-    · exact_mod_cast constant_information (by decide +kernel) x8 (bit ∘ x8) 2 (by decide +kernel)
-    · exact_mod_cast constant_information (by decide +kernel) x8 y8 4 (by decide +kernel)
-    · exact_mod_cast constant_information (by decide +kernel) x8 x8 8 (by decide +kernel)
-    · simpa using constant_information (by decide +kernel) (bit ∘ x8) (bit ∘ y8) 1 (by decide +kernel)
-    · exact_mod_cast constant_information (by decide +kernel) (bit ∘ x8) (bit ∘ x8) 2 (by decide +kernel)
+    · exact_mod_cast constant_information x8 (bit ∘ y8) 2
+    · exact_mod_cast constant_information y8 (bit ∘ x8) 2
+    · exact_mod_cast constant_information x8 (bit ∘ x8) 2
+    · exact_mod_cast constant_information x8 y8 4
+    · exact_mod_cast constant_information x8 x8 8
+    · simpa using constant_information (bit ∘ x8) (bit ∘ y8) 1
+    · exact_mod_cast constant_information (bit ∘ x8) (bit ∘ x8) 2
     · have h : (∑ i, (bit (x8 i)).val) = (∑ i, (bit (y8 i)).val) := by decide +kernel
       simp only [mean_eq_count, Function.comp_apply, h, sub_self]
   · refine ⟨x3, yNear, yFar, ?_, ?_, zero_transport _ _ (mass_nonnegative x3) (by decide +kernel),
       far_transport, ?_, ?_⟩
-    · simpa using constant_information (by decide +kernel) x3 yNear 1 (by decide +kernel)
-    · exact_mod_cast constant_information (by decide +kernel) x3 yFar 2 (by decide +kernel)
+    · simpa using constant_information x3 yNear 1
+    · exact_mod_cast constant_information x3 yFar 2
     · have h : (∑ i, (x3 i).val) = (∑ i, (yNear i).val) := by decide +kernel
       simp [mean_eq_count, h]
     · have h₁ : (∑ i, (x3 i).val) = 6 := by decide +kernel

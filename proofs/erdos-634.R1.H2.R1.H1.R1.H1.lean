@@ -94,12 +94,6 @@ theorem cornerAngle_sum (T : Tri) :
       EuclideanGeometry.angle_comm (V := Plane) (T.pts 2) (T.pts 1) (T.pts 0),
       EuclideanGeometry.angle_comm (V := Plane) (T.pts 0) (T.pts 2) (T.pts 1)]
   linarith [key]
-def HasAngleSums {N : ℕ} (D : Dissection N) (angleAt : Plane → Fin N → ℝ) : Prop :=
-  (∀ v ∈ interior D.target.carrier, ∑ i, angleAt v i = 2 * Real.pi) ∧
-  (∀ v ∈ frontier D.target.carrier, v ∉ Set.range D.target.pts →
-    ∑ i, angleAt v i = Real.pi) ∧
-  (∀ k : Fin 3, ∑ i, angleAt (D.target.pts k) i
-    = cornerAngle (D.target.pts (k + 1)) (D.target.pts k) (D.target.pts (k + 2)))
 theorem tile_subset_target (D : Dissection N) (j : Fin N) :
     (D.tile j).carrier ⊆ D.target.carrier := by
   rw [← D.covers]; exact Set.subset_iUnion (fun i => (D.tile i).carrier) j
@@ -1344,8 +1338,6 @@ theorem Tri.Congruent.dist_eq {T U : Tri} (h : T.Congruent U) :
 structure CongruentDissection (N : ℕ) extends Dissection N where
   model : Tri
   tiles_congruent : ∀ i, (tile i).Congruent model
-namespace CongruentDissection
-end CongruentDissection
 end Erdos634.Geometry
 end
 
@@ -1657,8 +1649,6 @@ end
 section
 namespace Erdos634.PlacementCompleteness
 open Erdos634.Geometry Erdos634.Geometry.Dissection Set MeasureTheory
-def unfilled {N : ℕ} (D : Dissection N) (S : Finset (Fin N)) : Set Plane :=
-  D.target.carrier \ ⋃ i ∈ S, (D.tile i).carrier
 end Erdos634.PlacementCompleteness
 namespace Erdos634.PlacementCompleteness
 open Erdos634.Geometry Erdos634.Geometry.Dissection Set MeasureTheory
@@ -2070,141 +2060,18 @@ structure GridChar (R : Type*) [CommRing R] where
   ψ : AddChar L R
   ψ_pi : ψ ⟨((Real.pi : ℝ) : Real.Angle), pi_mem⟩ = -1
   anchor : Real.Angle
-namespace GridChar
-end GridChar
-def signChar {A : Type*} [AddCommGroup A] (χ : A →+ ZMod 2) : AddChar A ℝ where
-  toFun x := if χ x = 0 then 1 else -1
-  map_zero_eq_one' := by simp
-  map_add_eq_mul' := by
-    intro a b
-    simp only [map_add]
-    have hcase : ∀ u : ZMod 2, u = 0 ∨ u = 1 := by decide
-    have h11 : (1 : ZMod 2) + 1 = 0 := by decide
-    have h10 : (1 : ZMod 2) ≠ 0 := by decide
-    rcases hcase (χ a) with h1 | h1 <;> rcases hcase (χ b) with h2 | h2 <;>
-      simp [h1, h2, h11, h10]
-theorem signChar_apply {A : Type*} [AddCommGroup A] (χ : A →+ ZMod 2) (x : A) :
-    signChar χ x = if χ x = 0 then 1 else -1 := rfl
-noncomputable def rangePre {A : Type*} [AddCommGroup A] (φ : A →+ Real.Angle) (x : φ.range) : A :=
-  Classical.choose (AddMonoidHom.mem_range.mp x.2)
-theorem rangePre_spec {A : Type*} [AddCommGroup A] (φ : A →+ Real.Angle) (x : φ.range) :
-    φ (rangePre φ x) = x :=
-  Classical.choose_spec (AddMonoidHom.mem_range.mp x.2)
-noncomputable def rangeChar {A : Type*} [AddCommGroup A] (φ : A →+ Real.Angle)
-    (χ : A →+ ZMod 2) (hker : ∀ a, φ a = 0 → χ a = 0) : φ.range →+ ZMod 2 where
-  toFun x := χ (rangePre φ x)
-  map_zero' := by
-    have h := rangePre_spec φ 0
-    exact hker _ (by rw [h]; rfl)
-  map_add' := by
-    intro x y
-    have hx := rangePre_spec φ x
-    have hy := rangePre_spec φ y
-    have hxy := rangePre_spec φ (x + y)
-    have h0 : φ (rangePre φ (x + y) - rangePre φ x - rangePre φ y) = 0 := by
-      rw [map_sub, map_sub, hxy, hx, hy, AddSubgroup.coe_add]
-      abel
-    have h1 := hker _ h0
-    rw [map_sub, map_sub] at h1
-    linear_combination h1
-theorem rangeChar_apply {A : Type*} [AddCommGroup A] (φ : A →+ Real.Angle)
-    (χ : A →+ ZMod 2) (hker : ∀ a, φ a = 0 → χ a = 0) (a : A) :
-    rangeChar φ χ hker ⟨φ a, AddMonoidHom.mem_range.mpr ⟨a, rfl⟩⟩ = χ a := by
-  show χ (rangePre φ ⟨φ a, _⟩) = χ a
-  have hs := rangePre_spec φ ⟨φ a, AddMonoidHom.mem_range.mpr ⟨a, rfl⟩⟩
-  have h0 : φ (rangePre φ ⟨φ a, AddMonoidHom.mem_range.mpr ⟨a, rfl⟩⟩ - a) = 0 := by
-    rw [map_sub, hs]; exact sub_self _
-  have h1 := hker _ h0
-  rw [map_sub] at h1
-  linear_combination h1
-noncomputable def GridChar.ofHom {A : Type*} [AddCommGroup A] (φ : A →+ Real.Angle)
-    (χ : A →+ ZMod 2) (hker : ∀ a, φ a = 0 → χ a = 0) (a₀ : A)
-    (hπ : φ a₀ = ((Real.pi : ℝ) : Real.Angle)) (hχ : χ a₀ = 1) (anchor : Real.Angle) :
-    GridChar ℝ where
-  L := φ.range
-  pi_mem := AddMonoidHom.mem_range.mpr ⟨a₀, hπ⟩
-  ψ := signChar (rangeChar φ χ hker)
-  ψ_pi := by
-    have h := rangeChar_apply φ χ hker a₀
-    have e : (⟨((Real.pi : ℝ) : Real.Angle), AddMonoidHom.mem_range.mpr ⟨a₀, hπ⟩⟩ : φ.range)
-        = ⟨φ a₀, AddMonoidHom.mem_range.mpr ⟨a₀, rfl⟩⟩ := Subtype.ext hπ.symm
-    rw [e, signChar_apply, h, hχ]
-    simp
-  anchor := anchor
 end Erdos634.Geometry
 end
 
 section
 open scoped Classical
 namespace Erdos634.Geometry
-noncomputable def rank2Map (θ : ℝ) : ℤ × ℤ →+ Real.Angle where
-  toFun p := p.1 • ((Real.pi : ℝ) : Real.Angle) + p.2 • ((θ : ℝ) : Real.Angle)
-  map_zero' := by simp
-  map_add' := by
-    intro p q
-    simp only [Prod.fst_add, Prod.snd_add, add_zsmul]
-    abel
-theorem rank2Map_apply (θ : ℝ) (j k : ℤ) :
-    rank2Map θ (j, k) = (((j : ℝ) * Real.pi + (k : ℝ) * θ : ℝ) : Real.Angle) := by
-  show j • ((Real.pi : ℝ) : Real.Angle) + k • ((θ : ℝ) : Real.Angle) = _
-  rw [Real.Angle.coe_add, ← Real.Angle.coe_zsmul, ← Real.Angle.coe_zsmul, zsmul_eq_mul,
-    zsmul_eq_mul]
-def rank2Par (b : ZMod 2) : ℤ × ℤ →+ ZMod 2 where
-  toFun p := (p.1 : ZMod 2) + b * (p.2 : ZMod 2)
-  map_zero' := by simp
-  map_add' := by
-    intro p q
-    simp only [Prod.fst_add, Prod.snd_add, Int.cast_add]
-    ring
-theorem rank2_ker (θ : ℝ) (hθ : ¬ ∃ r : ℚ, θ = (r : ℝ) * Real.pi) (b : ZMod 2) (p : ℤ × ℤ)
-    (hp : rank2Map θ p = 0) : rank2Par b p = 0 := by
-  obtain ⟨j, k⟩ := p
-  rw [rank2Map_apply, Real.Angle.coe_eq_zero_iff] at hp
-  obtain ⟨m, hm⟩ := hp
-  rw [zsmul_eq_mul] at hm
-  by_cases hk : k = 0
-  · subst hk
-    have h2 : ((j : ℝ) - 2 * m) * Real.pi = 0 := by
-      push_cast at hm
-      linear_combination (-1 : ℝ) * hm
-    have h3 : (j : ℝ) - 2 * m = 0 := (mul_eq_zero.mp h2).resolve_right Real.pi_ne_zero
-    have hj : j = 2 * m := by exact_mod_cast (sub_eq_zero.mp h3)
-    show (j : ZMod 2) + b * ((0 : ℤ) : ZMod 2) = 0
-    rw [hj]
-    push_cast
-    have h20 : (2 : ZMod 2) = 0 := by decide
-    rw [h20]
-    ring
-  · exfalso
-    apply hθ
-    have hk' : (k : ℝ) ≠ 0 := Int.cast_ne_zero.mpr hk
-    have h1 : (k : ℝ) * θ = (2 * m - j) * Real.pi := by
-      linear_combination (-1 : ℝ) * hm
-    refine ⟨((2 * m - j : ℤ) : ℚ) / (k : ℚ), ?_⟩
-    push_cast
-    rw [div_mul_eq_mul_div, eq_div_iff hk']
-    linear_combination h1
-noncomputable def GridChar.rank2 (θ : ℝ) (hθ : ¬ ∃ r : ℚ, θ = (r : ℝ) * Real.pi) (b : ZMod 2)
-    (anchor : Real.Angle) : GridChar ℝ :=
-  GridChar.ofHom (rank2Map θ) (rank2Par b) (rank2_ker θ hθ b) (1, 0)
-    (by rw [rank2Map_apply]; push_cast; rw [one_mul, zero_mul, add_zero])
-    (by show ((1 : ℤ) : ZMod 2) + b * ((0 : ℤ) : ZMod 2) = 1; push_cast; ring)
-    anchor
 end Erdos634.Geometry
 end
 
 section
 open scoped Classical
 namespace Erdos634.Geometry
-theorem theta_irr_of_alpha {α : ℝ} (hα : ¬ ∃ r : ℚ, α = (r : ℝ) * Real.pi) :
-    ¬ ∃ r : ℚ, α / 2 + Real.pi / 2 = (r : ℝ) * Real.pi := by
-  rintro ⟨r, hr⟩
-  apply hα
-  refine ⟨2 * r - 1, ?_⟩
-  push_cast
-  linear_combination 2 * hr
-noncomputable def chiPlus (α : ℝ) (hα : ¬ ∃ r : ℚ, α = (r : ℝ) * Real.pi) : GridChar ℝ :=
-  GridChar.rank2 (α / 2 + Real.pi / 2) (theta_irr_of_alpha hα) 0 0
 def Tri.ThreeAlphaData (T : Tri) (α β a b c : ℝ) : Prop :=
   ∃ σ : Equiv.Perm (Fin 3),
     T.angleAt (σ 0) = α ∧ T.oppLen (σ 0) = a ∧
@@ -2319,8 +2186,8 @@ namespace Erdos634.Draft.LemmaCShapes
 def TA (θ : Fin 3 → ℝ) (x y z : ℝ) : Prop :=
   ∃ σ : Equiv.Perm (Fin 3), θ (σ 0) = x ∧ θ (σ 1) = y ∧ θ (σ 2) = z
 theorem ta_of_idx (θ : Fin 3 → ℝ) (x y z : ℝ) (i j l : Fin 3)
-    (hij : i ≠ j) (hil : i ≠ l) (hjl : j ≠ l)
-    (hx : θ i = x) (hy : θ j = y) (hz : θ l = z) : TA θ x y z := by
+    (hij : i ≠ j := by decide) (hil : i ≠ l := by decide) (hjl : j ≠ l := by decide)
+    (hx : θ i = x := by linarith) (hy : θ j = y := by linarith) (hz : θ l = z := by linarith) : TA θ x y z := by
   have key : ∀ i j l : Fin 3, i ≠ j → i ≠ l → j ≠ l → Function.Bijective ![i, j, l] := by decide
   refine ⟨Equiv.ofBijective _ (key i j l hij hil hjl), ?_, ?_, ?_⟩
   · simpa using hx
@@ -2355,13 +2222,13 @@ theorem shapes_threeTwo (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → �
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 1 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 1 2)))))
         · 
           obtain e4 : Q 2 = 2 := by omega
           obtain e5 : R 2 = 0 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 0 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))
+          exact Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 0 2))))
       · 
         rcases (by omega : R 1 = 0 ∨ R 1 = 1 ∨ R 1 = 2) with e3 | e3 | e3
         · 
@@ -2369,19 +2236,19 @@ theorem shapes_threeTwo (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → �
           obtain e5 : R 2 = 2 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (ta_of_idx θ _ _ _ 0 1 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (ta_of_idx θ _ _ _ 0 1 2)))))
         · 
           obtain e4 : Q 2 = 1 := by omega
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 2 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))
+          exact Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 2 0))
         · 
           obtain e4 : Q 2 = 1 := by omega
           obtain e5 : R 2 = 0 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (ta_of_idx θ _ _ _ 0 2 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (ta_of_idx θ _ _ _ 0 2 1)))))
       · 
         rcases (by omega : R 1 = 0 ∨ R 1 = 1) with e3 | e3
         · 
@@ -2389,13 +2256,13 @@ theorem shapes_threeTwo (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → �
           obtain e5 : R 2 = 2 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 0 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))
+          exact Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 0 1))))
         · 
           obtain e4 : Q 2 = 0 := by omega
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 2 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 2 1)))))
     · 
       rcases (by omega : Q 1 = 0 ∨ Q 1 = 1 ∨ Q 1 = 2) with e2 | e2 | e2
       · 
@@ -2404,7 +2271,7 @@ theorem shapes_threeTwo (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → �
         obtain e5 : R 2 = 0 := by omega
         rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
         push_cast at h0 h1 h2
-        exact Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 1 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))
+        exact Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 1 2))))
       · 
         rcases (by omega : R 1 = 0 ∨ R 1 = 1) with e3 | e3
         · 
@@ -2412,20 +2279,20 @@ theorem shapes_threeTwo (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → �
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 1 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))
+          exact Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 1 2)))
         · 
           obtain e4 : Q 2 = 1 := by omega
           obtain e5 : R 2 = 0 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 2 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))
+          exact Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 2 1)))
       · 
         obtain e3 : R 1 = 0 := by omega
         obtain e4 : Q 2 = 0 := by omega
         obtain e5 : R 2 = 1 := by omega
         rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
         push_cast at h0 h1 h2
-        exact Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 2 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))
+        exact Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 2 1))))
     · 
       obtain e2 : Q 1 = 1 := by omega
       obtain e3 : R 1 = 0 := by omega
@@ -2433,7 +2300,7 @@ theorem shapes_threeTwo (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → �
       obtain e5 : R 2 = 0 := by omega
       rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
       push_cast at h0 h1 h2
-      exact Or.inl (ta_of_idx θ _ _ _ 1 2 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))
+      exact Or.inl (ta_of_idx θ _ _ _ 1 2 0)
   · 
     rcases (by omega : R 0 = 0 ∨ R 0 = 1 ∨ R 0 = 2) with e1 | e1 | e1
     · 
@@ -2445,19 +2312,19 @@ theorem shapes_threeTwo (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → �
           obtain e5 : R 2 = 2 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (ta_of_idx θ _ _ _ 1 0 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (ta_of_idx θ _ _ _ 1 0 2)))))
         · 
           obtain e4 : Q 2 = 1 := by omega
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 0 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))
+          exact Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 0 2)))
         · 
           obtain e4 : Q 2 = 1 := by omega
           obtain e5 : R 2 = 0 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inl (ta_of_idx θ _ _ _ 0 2 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))
+          exact Or.inl (ta_of_idx θ _ _ _ 0 2 1)
       · 
         rcases (by omega : R 1 = 0 ∨ R 1 = 1 ∨ R 1 = 2) with e3 | e3 | e3
         · 
@@ -2465,19 +2332,19 @@ theorem shapes_threeTwo (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → �
           obtain e5 : R 2 = 3 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inl (ta_of_idx θ _ _ _ 0 1 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))
+          exact Or.inl (ta_of_idx θ _ _ _ 0 1 2)
         · 
           obtain e4 : Q 2 = 0 := by omega
           obtain e5 : R 2 = 2 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 0 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))
+          exact Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 0 1)))
         · 
           obtain e4 : Q 2 = 0 := by omega
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (ta_of_idx θ _ _ _ 2 0 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (ta_of_idx θ _ _ _ 2 0 1)))))
     · 
       rcases (by omega : Q 1 = 0 ∨ Q 1 = 1) with e2 | e2
       · 
@@ -2487,13 +2354,13 @@ theorem shapes_threeTwo (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → �
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 2 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))
+          exact Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 2 1))
         · 
           obtain e4 : Q 2 = 1 := by omega
           obtain e5 : R 2 = 0 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 2 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))
+          exact Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 2 0)))
       · 
         rcases (by omega : R 1 = 0 ∨ R 1 = 1) with e3 | e3
         · 
@@ -2501,13 +2368,13 @@ theorem shapes_threeTwo (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → �
           obtain e5 : R 2 = 2 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 1 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))
+          exact Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 1 0)))
         · 
           obtain e4 : Q 2 = 0 := by omega
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 1 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))
+          exact Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 1 2))
     · 
       rcases (by omega : Q 1 = 0 ∨ Q 1 = 1) with e2 | e2
       · 
@@ -2516,14 +2383,14 @@ theorem shapes_threeTwo (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → �
         obtain e5 : R 2 = 0 := by omega
         rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
         push_cast at h0 h1 h2
-        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (ta_of_idx θ _ _ _ 1 2 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))))
+        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (ta_of_idx θ _ _ _ 1 2 0)))))
       · 
         obtain e3 : R 1 = 0 := by omega
         obtain e4 : Q 2 = 0 := by omega
         obtain e5 : R 2 = 1 := by omega
         rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
         push_cast at h0 h1 h2
-        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (ta_of_idx θ _ _ _ 2 1 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))))
+        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (ta_of_idx θ _ _ _ 2 1 0)))))
   · 
     rcases (by omega : R 0 = 0 ∨ R 0 = 1) with e1 | e1
     · 
@@ -2534,13 +2401,13 @@ theorem shapes_threeTwo (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → �
         obtain e5 : R 2 = 2 := by omega
         rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
         push_cast at h0 h1 h2
-        exact Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 1 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))
+        exact Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 1 0))))
       · 
         obtain e4 : Q 2 = 0 := by omega
         obtain e5 : R 2 = 1 := by omega
         rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
         push_cast at h0 h1 h2
-        exact Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 2 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))
+        exact Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 2 0))))
     · 
       obtain e2 : Q 1 = 0 := by omega
       obtain e3 : R 1 = 1 := by omega
@@ -2548,7 +2415,7 @@ theorem shapes_threeTwo (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → �
       obtain e5 : R 2 = 1 := by omega
       rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
       push_cast at h0 h1 h2
-      exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 2 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))))
+      exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 2 0)))))
 set_option maxHeartbeats 4000000 in
 theorem shapes_twoAlpha (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → ℕ)
     (hu : u = 2 * w) (hv : v = Real.pi - 3 * w)
@@ -2573,13 +2440,13 @@ theorem shapes_twoAlpha (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → �
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inl (ta_of_idx θ _ _ _ 0 1 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))
+          exact Or.inl (ta_of_idx θ _ _ _ 0 1 2)
         · 
           obtain e4 : Q 2 = 1 := by omega
           obtain e5 : R 2 = 0 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (ta_of_idx θ _ _ _ 0 2 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))
+          exact Or.inr (ta_of_idx θ _ _ _ 0 2 1)
       · 
         rcases (by omega : R 1 = 0 ∨ R 1 = 1) with e3 | e3
         · 
@@ -2587,13 +2454,13 @@ theorem shapes_twoAlpha (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → �
           obtain e5 : R 2 = 2 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (ta_of_idx θ _ _ _ 0 1 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))
+          exact Or.inr (ta_of_idx θ _ _ _ 0 1 2)
         · 
           obtain e4 : Q 2 = 0 := by omega
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inl (ta_of_idx θ _ _ _ 0 2 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))
+          exact Or.inl (ta_of_idx θ _ _ _ 0 2 1)
     · 
       rcases (by omega : Q 1 = 0 ∨ Q 1 = 1) with e2 | e2
       · 
@@ -2602,14 +2469,14 @@ theorem shapes_twoAlpha (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → �
         obtain e5 : R 2 = 0 := by omega
         rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
         push_cast at h0 h1 h2
-        exact Or.inr (ta_of_idx θ _ _ _ 1 2 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))
+        exact Or.inr (ta_of_idx θ _ _ _ 1 2 0)
       · 
         obtain e3 : R 1 = 0 := by omega
         obtain e4 : Q 2 = 0 := by omega
         obtain e5 : R 2 = 1 := by omega
         rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
         push_cast at h0 h1 h2
-        exact Or.inr (ta_of_idx θ _ _ _ 2 1 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))
+        exact Or.inr (ta_of_idx θ _ _ _ 2 1 0)
   · 
     rcases (by omega : R 0 = 0 ∨ R 0 = 1) with e1 | e1
     · 
@@ -2620,13 +2487,13 @@ theorem shapes_twoAlpha (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → �
         obtain e5 : R 2 = 2 := by omega
         rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
         push_cast at h0 h1 h2
-        exact Or.inr (ta_of_idx θ _ _ _ 1 0 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))
+        exact Or.inr (ta_of_idx θ _ _ _ 1 0 2)
       · 
         obtain e4 : Q 2 = 0 := by omega
         obtain e5 : R 2 = 1 := by omega
         rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
         push_cast at h0 h1 h2
-        exact Or.inr (ta_of_idx θ _ _ _ 2 0 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))
+        exact Or.inr (ta_of_idx θ _ _ _ 2 0 1)
     · 
       obtain e2 : Q 1 = 0 := by omega
       obtain e3 : R 1 = 1 := by omega
@@ -2634,7 +2501,7 @@ theorem shapes_twoAlpha (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → �
       obtain e5 : R 2 = 1 := by omega
       rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
       push_cast at h0 h1 h2
-      exact Or.inl (ta_of_idx θ _ _ _ 1 2 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))
+      exact Or.inl (ta_of_idx θ _ _ _ 1 2 0)
 set_option maxHeartbeats 4000000 in
 theorem shapes_right (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → ℕ)
     (hu : u = Real.pi / 2) (hw : w = Real.pi / 2 - v)
@@ -2659,7 +2526,7 @@ theorem shapes_right (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → ℕ)
         obtain e5 : R 2 = 0 := by omega
         rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
         push_cast at h0 h1 h2
-        exact Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 0 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))
+        exact Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 0 1))
       · 
         rcases (by omega : R 1 = 0 ∨ R 1 = 1) with e3 | e3
         · 
@@ -2667,20 +2534,20 @@ theorem shapes_right (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → ℕ)
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (ta_of_idx θ _ _ _ 2 1 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))
+          exact Or.inr (Or.inr (ta_of_idx θ _ _ _ 2 1 0))
         · 
           obtain e4 : Q 2 = 1 := by omega
           obtain e5 : R 2 = 0 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (ta_of_idx θ _ _ _ 1 2 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))
+          exact Or.inr (Or.inr (ta_of_idx θ _ _ _ 1 2 0))
       · 
         obtain e3 : R 1 = 0 := by omega
         obtain e4 : Q 2 = 0 := by omega
         obtain e5 : R 2 = 1 := by omega
         rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
         push_cast at h0 h1 h2
-        exact Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 0 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))
+        exact Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 0 2))
     · 
       obtain e2 : Q 1 = 1 := by omega
       obtain e3 : R 1 = 0 := by omega
@@ -2688,7 +2555,7 @@ theorem shapes_right (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → ℕ)
       obtain e5 : R 2 = 0 := by omega
       rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
       push_cast at h0 h1 h2
-      exact Or.inl (ta_of_idx θ _ _ _ 1 2 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))
+      exact Or.inl (ta_of_idx θ _ _ _ 1 2 0)
   · 
     rcases (by omega : R 0 = 0 ∨ R 0 = 1) with e1 | e1
     · 
@@ -2700,13 +2567,13 @@ theorem shapes_right (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → ℕ)
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (ta_of_idx θ _ _ _ 2 0 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))
+          exact Or.inr (Or.inr (ta_of_idx θ _ _ _ 2 0 1))
         · 
           obtain e4 : Q 2 = 1 := by omega
           obtain e5 : R 2 = 0 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inl (ta_of_idx θ _ _ _ 0 2 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))
+          exact Or.inl (ta_of_idx θ _ _ _ 0 2 1)
       · 
         rcases (by omega : R 1 = 0 ∨ R 1 = 1) with e3 | e3
         · 
@@ -2714,13 +2581,13 @@ theorem shapes_right (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → ℕ)
           obtain e5 : R 2 = 2 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inl (ta_of_idx θ _ _ _ 0 1 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))
+          exact Or.inl (ta_of_idx θ _ _ _ 0 1 2)
         · 
           obtain e4 : Q 2 = 0 := by omega
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (ta_of_idx θ _ _ _ 1 0 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))
+          exact Or.inr (Or.inr (ta_of_idx θ _ _ _ 1 0 2))
     · 
       rcases (by omega : Q 1 = 0 ∨ Q 1 = 1) with e2 | e2
       · 
@@ -2729,14 +2596,14 @@ theorem shapes_right (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → ℕ)
         obtain e5 : R 2 = 0 := by omega
         rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
         push_cast at h0 h1 h2
-        exact Or.inr (Or.inr (ta_of_idx θ _ _ _ 0 2 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))
+        exact Or.inr (Or.inr (ta_of_idx θ _ _ _ 0 2 1))
       · 
         obtain e3 : R 1 = 0 := by omega
         obtain e4 : Q 2 = 0 := by omega
         obtain e5 : R 2 = 1 := by omega
         rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
         push_cast at h0 h1 h2
-        exact Or.inr (Or.inr (ta_of_idx θ _ _ _ 0 1 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))
+        exact Or.inr (Or.inr (ta_of_idx θ _ _ _ 0 1 2))
   · 
     obtain e1 : R 0 = 0 := by omega
     obtain e2 : Q 1 = 0 := by omega
@@ -2745,7 +2612,7 @@ theorem shapes_right (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → ℕ)
     obtain e5 : R 2 = 1 := by omega
     rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
     push_cast at h0 h1 h2
-    exact Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 1 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))
+    exact Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 1 2))
 set_option maxHeartbeats 4000000 in
 theorem shapes_twoPiThree (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → ℕ)
     (hu : u = 2 * Real.pi / 3) (hv : v = Real.pi / 3 - w)
@@ -2779,13 +2646,13 @@ theorem shapes_twoPiThree (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → 
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 1 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))
+          exact Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 1 2))
         · 
           obtain e4 : Q 2 = 3 := by omega
           obtain e5 : R 2 = 0 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 1 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 1 2)))))))
       · 
         rcases (by omega : R 1 = 0 ∨ R 1 = 1 ∨ R 1 = 2) with e3 | e3 | e3
         · 
@@ -2793,19 +2660,19 @@ theorem shapes_twoPiThree (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → 
           obtain e5 : R 2 = 2 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (ta_of_idx θ _ _ _ 0 1 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (ta_of_idx θ _ _ _ 0 1 2))))))))))
         · 
           obtain e4 : Q 2 = 2 := by omega
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 1 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))
+          exact Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 1 2))))
         · 
           obtain e4 : Q 2 = 2 := by omega
           obtain e5 : R 2 = 0 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 2 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 2 1)))))))))
       · 
         rcases (by omega : R 1 = 0 ∨ R 1 = 1 ∨ R 1 = 2) with e3 | e3 | e3
         · 
@@ -2813,19 +2680,19 @@ theorem shapes_twoPiThree (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → 
           obtain e5 : R 2 = 2 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 1 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 1 2)))))))))
         · 
           obtain e4 : Q 2 = 1 := by omega
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 2 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))
+          exact Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 2 1))))
         · 
           obtain e4 : Q 2 = 1 := by omega
           obtain e5 : R 2 = 0 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (ta_of_idx θ _ _ _ 0 2 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (ta_of_idx θ _ _ _ 0 2 1))))))))))
       · 
         rcases (by omega : R 1 = 0 ∨ R 1 = 1) with e3 | e3
         · 
@@ -2833,13 +2700,13 @@ theorem shapes_twoPiThree (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → 
           obtain e5 : R 2 = 2 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 2 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 2 1)))))))
         · 
           obtain e4 : Q 2 = 0 := by omega
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 2 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))
+          exact Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 2 1))
     · 
       rcases (by omega : Q 1 = 0 ∨ Q 1 = 1 ∨ Q 1 = 2 ∨ Q 1 = 3) with e2 | e2 | e2 | e2
       · 
@@ -2848,7 +2715,7 @@ theorem shapes_twoPiThree (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → 
         obtain e5 : R 2 = 0 := by omega
         rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
         push_cast at h0 h1 h2
-        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 0 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))))))
+        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 0 2)))))))
       · 
         rcases (by omega : R 1 = 0 ∨ R 1 = 1) with e3 | e3
         · 
@@ -2856,13 +2723,13 @@ theorem shapes_twoPiThree (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → 
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 0 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 0 2))))))))))
         · 
           obtain e4 : Q 2 = 2 := by omega
           obtain e5 : R 2 = 0 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 2 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 2 1))))))
       · 
         rcases (by omega : R 1 = 0 ∨ R 1 = 1) with e3 | e3
         · 
@@ -2870,20 +2737,20 @@ theorem shapes_twoPiThree (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → 
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 1 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 1 2))))))
         · 
           obtain e4 : Q 2 = 1 := by omega
           obtain e5 : R 2 = 0 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 0 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 0 1))))))))))
       · 
         obtain e3 : R 1 = 0 := by omega
         obtain e4 : Q 2 = 0 := by omega
         obtain e5 : R 2 = 1 := by omega
         rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
         push_cast at h0 h1 h2
-        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 0 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))))))
+        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 0 1)))))))
     · 
       rcases (by omega : Q 1 = 1 ∨ Q 1 = 2) with e2 | e2
       · 
@@ -2892,14 +2759,14 @@ theorem shapes_twoPiThree (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → 
         obtain e5 : R 2 = 0 := by omega
         rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
         push_cast at h0 h1 h2
-        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 2 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))))))
+        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 2 0))))))))
       · 
         obtain e3 : R 1 = 0 := by omega
         obtain e4 : Q 2 = 1 := by omega
         obtain e5 : R 2 = 0 := by omega
         rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
         push_cast at h0 h1 h2
-        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 1 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))))))
+        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 1 0))))))))
   · 
     rcases (by omega : R 0 = 0 ∨ R 0 = 1 ∨ R 0 = 2 ∨ R 0 = 3) with e1 | e1 | e1 | e1
     · 
@@ -2911,19 +2778,19 @@ theorem shapes_twoPiThree (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → 
           obtain e5 : R 2 = 2 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (ta_of_idx θ _ _ _ 1 0 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (ta_of_idx θ _ _ _ 1 0 2))))))))))
         · 
           obtain e4 : Q 2 = 2 := by omega
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 1 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 1 2))))))))))
         · 
           obtain e4 : Q 2 = 2 := by omega
           obtain e5 : R 2 = 0 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 2 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 2 1))))))))
       · 
         rcases (by omega : R 1 = 0 ∨ R 1 = 1 ∨ R 1 = 2 ∨ R 1 = 3) with e3 | e3 | e3 | e3
         · 
@@ -2931,25 +2798,25 @@ theorem shapes_twoPiThree (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → 
           obtain e5 : R 2 = 3 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 1 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))
+          exact Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 1 2)))
         · 
           obtain e4 : Q 2 = 1 := by omega
           obtain e5 : R 2 = 2 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 1 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 1 2)))))
         · 
           obtain e4 : Q 2 = 1 := by omega
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 2 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 2 1)))))
         · 
           obtain e4 : Q 2 = 1 := by omega
           obtain e5 : R 2 = 0 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 2 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))
+          exact Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 2 1)))
       · 
         rcases (by omega : R 1 = 0 ∨ R 1 = 1 ∨ R 1 = 2) with e3 | e3 | e3
         · 
@@ -2957,19 +2824,19 @@ theorem shapes_twoPiThree (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → 
           obtain e5 : R 2 = 3 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 1 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 1 2))))))))
         · 
           obtain e4 : Q 2 = 0 := by omega
           obtain e5 : R 2 = 2 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 2 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 0 2 1))))))))))
         · 
           obtain e4 : Q 2 = 0 := by omega
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (ta_of_idx θ _ _ _ 2 0 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (ta_of_idx θ _ _ _ 2 0 1))))))))))
     · 
       rcases (by omega : Q 1 = 0 ∨ Q 1 = 1 ∨ Q 1 = 2) with e2 | e2 | e2
       · 
@@ -2979,13 +2846,13 @@ theorem shapes_twoPiThree (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → 
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 0 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))
+          exact Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 0 2))))
         · 
           obtain e4 : Q 2 = 2 := by omega
           obtain e5 : R 2 = 0 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 2 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 2 0))))))
       · 
         rcases (by omega : R 1 = 0 ∨ R 1 = 1 ∨ R 1 = 2) with e3 | e3 | e3
         · 
@@ -2993,7 +2860,7 @@ theorem shapes_twoPiThree (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → 
           obtain e5 : R 2 = 2 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 0 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 0 2)))))
         · 
           obtain e4 : Q 2 = 1 := by omega
           obtain e5 : R 2 = 1 := by omega
@@ -3005,7 +2872,7 @@ theorem shapes_twoPiThree (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → 
           obtain e5 : R 2 = 0 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 0 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 0 1)))))
       · 
         rcases (by omega : R 1 = 0 ∨ R 1 = 1) with e3 | e3
         · 
@@ -3013,13 +2880,13 @@ theorem shapes_twoPiThree (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → 
           obtain e5 : R 2 = 2 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 1 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 1 0))))))
         · 
           obtain e4 : Q 2 = 0 := by omega
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 0 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))
+          exact Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 0 1))))
     · 
       rcases (by omega : Q 1 = 0 ∨ Q 1 = 1 ∨ Q 1 = 2) with e2 | e2 | e2
       · 
@@ -3028,7 +2895,7 @@ theorem shapes_twoPiThree (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → 
         obtain e5 : R 2 = 0 := by omega
         rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
         push_cast at h0 h1 h2
-        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 2 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))))))))
+        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 2 0)))))))))
       · 
         rcases (by omega : R 1 = 0 ∨ R 1 = 1) with e3 | e3
         · 
@@ -3036,20 +2903,20 @@ theorem shapes_twoPiThree (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → 
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 2 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 2 0)))))
         · 
           obtain e4 : Q 2 = 1 := by omega
           obtain e5 : R 2 = 0 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 1 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 1 0)))))
       · 
         obtain e3 : R 1 = 0 := by omega
         obtain e4 : Q 2 = 0 := by omega
         obtain e5 : R 2 = 1 := by omega
         rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
         push_cast at h0 h1 h2
-        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 1 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))))))))
+        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 1 0)))))))))
     · 
       obtain e2 : Q 1 = 1 := by omega
       obtain e3 : R 1 = 0 := by omega
@@ -3057,7 +2924,7 @@ theorem shapes_twoPiThree (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → 
       obtain e5 : R 2 = 0 := by omega
       rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
       push_cast at h0 h1 h2
-      exact Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 2 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))
+      exact Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 2 0)))
   · 
     rcases (by omega : R 0 = 0 ∨ R 0 = 1 ∨ R 0 = 2) with e1 | e1 | e1
     · 
@@ -3069,19 +2936,19 @@ theorem shapes_twoPiThree (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → 
           obtain e5 : R 2 = 2 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 0 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 0 2)))))))))
         · 
           obtain e4 : Q 2 = 1 := by omega
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 0 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 0 2))))))
         · 
           obtain e4 : Q 2 = 1 := by omega
           obtain e5 : R 2 = 0 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 0 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 0 1))))))))
       · 
         rcases (by omega : R 1 = 0 ∨ R 1 = 1 ∨ R 1 = 2) with e3 | e3 | e3
         · 
@@ -3089,19 +2956,19 @@ theorem shapes_twoPiThree (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → 
           obtain e5 : R 2 = 3 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 0 2 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 0 2))))))))
         · 
           obtain e4 : Q 2 = 0 := by omega
           obtain e5 : R 2 = 2 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 0 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 0 1))))))
         · 
           obtain e4 : Q 2 = 0 := by omega
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 0 1 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 0 1)))))))))
     · 
       rcases (by omega : Q 1 = 0 ∨ Q 1 = 1) with e2 | e2
       · 
@@ -3111,13 +2978,13 @@ theorem shapes_twoPiThree (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → 
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 2 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))
+          exact Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 2 0))))
         · 
           obtain e4 : Q 2 = 1 := by omega
           obtain e5 : R 2 = 0 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 1 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 1 0))))))))))
       · 
         rcases (by omega : R 1 = 0 ∨ R 1 = 1) with e3 | e3
         · 
@@ -3125,13 +2992,13 @@ theorem shapes_twoPiThree (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → 
           obtain e5 : R 2 = 2 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 2 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))))))))
+          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 2 0))))))))))
         · 
           obtain e4 : Q 2 = 0 := by omega
           obtain e5 : R 2 = 1 := by omega
           rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
           push_cast at h0 h1 h2
-          exact Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 1 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))
+          exact Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 1 0))))
     · 
       rcases (by omega : Q 1 = 0 ∨ Q 1 = 1) with e2 | e2
       · 
@@ -3140,14 +3007,14 @@ theorem shapes_twoPiThree (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → 
         obtain e5 : R 2 = 0 := by omega
         rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
         push_cast at h0 h1 h2
-        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (ta_of_idx θ _ _ _ 1 2 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))))))))
+        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (ta_of_idx θ _ _ _ 1 2 0))))))))))
       · 
         obtain e3 : R 1 = 0 := by omega
         obtain e4 : Q 2 = 0 := by omega
         obtain e5 : R 2 = 1 := by omega
         rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
         push_cast at h0 h1 h2
-        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (ta_of_idx θ _ _ _ 2 1 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))))))))))
+        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (ta_of_idx θ _ _ _ 2 1 0))))))))))
   · 
     rcases (by omega : R 0 = 0 ∨ R 0 = 1) with e1 | e1
     · 
@@ -3158,13 +3025,13 @@ theorem shapes_twoPiThree (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → 
         obtain e5 : R 2 = 2 := by omega
         rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
         push_cast at h0 h1 h2
-        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 2 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))))))
+        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 2 0)))))))
       · 
         obtain e4 : Q 2 = 0 := by omega
         obtain e5 : R 2 = 1 := by omega
         rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
         push_cast at h0 h1 h2
-        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 1 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith))))))))
+        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (ta_of_idx θ _ _ _ 2 1 0)))))))
     · 
       obtain e2 : Q 1 = 0 := by omega
       obtain e3 : R 1 = 1 := by omega
@@ -3172,7 +3039,7 @@ theorem shapes_twoPiThree (θ : Fin 3 → ℝ) (u v w : ℝ) (P Q R : Fin 3 → 
       obtain e5 : R 2 = 1 := by omega
       rw [hP0, e0, e1] at h0; rw [hP1, e2, e3] at h1; rw [hP2, e4, e5] at h2
       push_cast at h0 h1 h2
-      exact Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 2 0 (by decide) (by decide) (by decide) (by linarith) (by linarith) (by linarith)))
+      exact Or.inr (Or.inl (ta_of_idx θ _ _ _ 1 2 0))
 end Erdos634.Draft.LemmaCShapes
 end
 
@@ -4489,7 +4356,6 @@ theorem equilateral_tile_irr {N : ℕ} (D : CongruentDissection N) (hEq : Equila
 end Erdos634.Draft.LaczFormal
 end
 
-
 /-! ## Bridge: cut data (Mathlib triangles) to a Bonfioli congruent dissection -/
 
 namespace OMA.E634S
@@ -4550,22 +4416,7 @@ noncomputable def mk {p : ℕ} (T : Tr) (Ts : Fin p → Tr)
     model := ofS (Ts t)
     tiles_congruent := fun i => congruent_of_cong (hc i t) }
 
-theorem target_angleAt {p : ℕ} (T : Tr) (Ts : Fin p → Tr)
-    (hc : ∀ i j, Congruent (Ts i).points (Ts j).points)
-    (hd : Pairwise (fun i j => Disjoint (Ts i).interior (Ts j).interior))
-    (hu : ⋃ i, (Ts i).closedInterior = T.closedInterior) (t : Fin p) (k : Fin 3) :
-    (mk T Ts hc hd hu t).target.angleAt k =
-      EuclideanGeometry.angle (T.points (k + 1)) (T.points k) (T.points (k + 2)) := rfl
-
-theorem model_angleAt {p : ℕ} (T : Tr) (Ts : Fin p → Tr)
-    (hc : ∀ i j, Congruent (Ts i).points (Ts j).points)
-    (hd : Pairwise (fun i j => Disjoint (Ts i).interior (Ts j).interior))
-    (hu : ⋃ i, (Ts i).closedInterior = T.closedInterior) (t : Fin p) (k : Fin 3) :
-    (mk T Ts hc hd hu t).model.angleAt k =
-      EuclideanGeometry.angle ((Ts t).points (k + 1)) ((Ts t).points k) ((Ts t).points (k + 2)) := rfl
-
 end OMA.E634S
-
 
 namespace OMA.E634H
 
@@ -4573,19 +4424,7 @@ theorem comp_vec {f : Fin 3 → ℝ} {σ : Equiv.Perm (Fin 3)} {x y z : ℝ} (h0
     (h1 : f (σ 1) = y) (h2 : f (σ 2) = z) : f ∘ σ = ![x, y, z] := by
   funext k; fin_cases k <;> simp [h0, h1, h2]
 
-theorem vec_comp {f : Fin 3 → ℝ} {σ : Equiv.Perm (Fin 3)} {x y z : ℝ} (h : f ∘ σ = ![x, y, z]) :
-    f (σ 0) = x ∧ f (σ 1) = y ∧ f (σ 2) = z :=
-  ⟨by simpa using congrFun h 0, by simpa using congrFun h 1, by simpa using congrFun h 2⟩
-
-theorem eq_vec {f : Fin 3 → ℝ} {x y z : ℝ} (h0 : f 0 = x) (h1 : f 1 = y) (h2 : f 2 = z) :
-    f = ![x, y, z] := by
-  funext k; fin_cases k <;> simp [h0, h1, h2]
-
-theorem vec_eq {f : Fin 3 → ℝ} {x y z : ℝ} (h : f = ![x, y, z]) : f 0 = x ∧ f 1 = y ∧ f 2 = z :=
-  ⟨by simp [h], by simp [h], by simp [h]⟩
-
 end OMA.E634H
-
 
 /-- Step H1 of erdos-634.R1.H2.R1.H1.R1: an equilateral target with a tile angle not in Q pi; the
 tile is (α, 2π/3 - α, π/3) or (α, π/3 - α, 2π/3) (Laczkovich 2012, Thm 3.3 (iv), (v)). -/

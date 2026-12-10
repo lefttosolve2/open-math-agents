@@ -21,26 +21,22 @@ theorem dv (s : Finset ℕ) (h : ∀ p ∈ s, p.Prime) :
 
 /-- Lucas test with the prime factors of `p - 1` listed in `L`. -/
 theorem luc (p : ℕ) (a : ZMod p) (L : List ℕ) (n : ℕ) (hL : ∀ r ∈ L, r.Prime)
-    (hp : p - 1 ∣ L.prod ^ n) (h1 : a ^ (p - 1) = 1)
-    (h2 : ∀ r ∈ L, a ^ ((p - 1) / r) ≠ 1) : p.Prime :=
+    (hp : p - 1 ∣ L.prod ^ n := by decide +kernel) (h1 : a ^ (p - 1) = 1 := by reduce_mod_char)
+    (h2 : ∀ r ∈ L, a ^ ((p - 1) / r) ≠ 1 := by intro r hr; fin_cases hr <;> norm_num <;> reduce_mod_char <;> decide) : p.Prime :=
   lucas_primality _ a h1 fun q hq hd => by
     obtain ⟨r, hr, hqr⟩ := (Prime.dvd_prod_iff hq.prime).1 (hq.prime.dvd_of_dvd_pow (hd.trans hp))
     rw [(Nat.prime_dvd_prime_iff_eq hq (hL r hr)).1 hqr]
     exact h2 r hr
 
 theorem p1 : Nat.Prime 72980831449 :=
-  luc _ 13 [2, 3, 7, 19, 37, 293] 3 (by intro r hr; fin_cases hr <;> norm_num) (by decide +kernel)
-    (by reduce_mod_char) (by intro r hr; fin_cases hr <;> norm_num <;> reduce_mod_char <;> decide)
+  luc _ 13 [2, 3, 7, 19, 37, 293] 3 (by intro r hr; fin_cases hr <;> norm_num)
 
 theorem p2 : Nat.Prime 188504318069161 :=
   luc _ 7 [2, 3, 5, 331, 1231, 1277, 3019] 3 (by intro r hr; fin_cases hr <;> norm_num)
-    (by decide +kernel) (by reduce_mod_char)
-    (by intro r hr; fin_cases hr <;> norm_num <;> reduce_mod_char <;> decide)
 
 theorem p3 : Nat.Prime 5311544912858221 :=
   luc _ 2 [2, 3, 5, 1213, 72980831449] 2
-    (by intro r hr; fin_cases hr <;> first | exact p1 | norm_num) (by decide +kernel)
-    (by reduce_mod_char) (by intro r hr; fin_cases hr <;> norm_num <;> reduce_mod_char <;> decide)
+    (by intro r hr; fin_cases hr <;> first | exact p1 | norm_num)
 
 theorem di : deriv 5116197822971235 = 5500049230927382 := by
   rw [show 5116197822971235 = ∏ p ∈ ({3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 163, 313} : Finset ℕ), p

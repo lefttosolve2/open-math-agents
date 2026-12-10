@@ -30,16 +30,16 @@ private theorem component {n p : ℕ} (h : Balance n) (hp : p.Prime) (hd : p ∣
   exact Finset.dvd_prod_of_mem (fun q => 1 + q ^ n.factorization q)
     (Nat.mem_primeFactors.mpr ⟨hp, hd, h.nz⟩)
 
-private theorem child {n p q : ℕ} (h : Balance n) (hp : p.Prime) (h2 : p ≠ 2)
-    (h3 : p ≠ 3) (hd : p ∣ n) (oddq : Nat.Coprime q 2) (edge : q ∣ 1+p) : q ∣ n := by
+private theorem child {n p q : ℕ} (h : Balance n) (hp : p.Prime)
+    (hd : p ∣ n) (h2 : p ≠ 2 := by decide) (h3 : p ≠ 3 := by decide) (oddq : Nat.Coprime q 2 := by decide) (edge : q ∣ 1+p := by decide) : q ∣ n := by
   have factor := component h hp hd
   rw [simple h hp h2 h3 hd, pow_one] at factor
   exact oddq.dvd_of_dvd_mul_left (edge.trans factor)
 
 private theorem collision {n p q : ℕ} (h : Balance n)
-    (hp : p.Prime) (p2 : p ≠ 2) (p3 : p ≠ 3) (dp : p ∣ n)
-    (hq : q.Prime) (q2 : q ≠ 2) (q3 : q ≠ 3) (dq : q ∣ n)
-    (ne : p ≠ q) (ep : 11 ∣ 1+p) (eq : 11 ∣ 1+q) : False := by
+    (dp : p ∣ n)
+    (dq : q ∣ n) (hp : p.Prime := by decide) (p2 : p ≠ 2 := by decide) (p3 : p ≠ 3 := by decide) (hq : q.Prime := by norm_num) (q2 : q ≠ 2 := by decide) (q3 : q ≠ 3 := by decide)
+    (ne : p ≠ q := by decide) (ep : 11 ∣ 1+p := by decide) (eq : 11 ∣ 1+q := by decide) : False := by
   have sub : ({p,q} : Finset ℕ) ⊆ n.primeFactors := by
     intro x hx
     simp only [Finset.mem_insert, Finset.mem_singleton] at hx
@@ -83,26 +83,24 @@ private theorem impossible {n k : ℕ} (h : Balance n) (hk : k ∈ ({67,103,107,
     (res : padicValNat 2 n % (16*k) = 8*k) : False := by
   have fromSeed {q : ℕ} := @seed n k q h
   have start43 (d257 : 257 ∣ n) : 43 ∣ n :=
-    child h (by decide : Nat.Prime 257) (by decide) (by decide) d257 (by decide) (by decide)
+    child h (by decide : Nat.Prime 257) d257
   simp only [Finset.mem_insert, Finset.mem_singleton] at hk
   rcases hk with rfl | rfl | rfl | rfl
   · have d43 := start43 (fromSeed (by decide) res (by decide) (by decide))
     have d4289 : 4289 ∣ n := fromSeed (by decide) res (by decide) (by decide)
-    exact collision h (by decide) (by decide) (by decide) d43 (by norm_num)
-      (by decide) (by decide) d4289 (by decide) (by decide) (by decide)
+    exact collision h d43
+      d4289
   · have d43 := start43 (fromSeed (by decide) res (by decide) (by decide))
     have d19777 : 19777 ∣ n := fromSeed (by decide) res (by decide) (by decide)
-    exact collision h (by decide) (by decide) (by decide) d43 (by norm_num)
-      (by decide) (by decide) d19777 (by decide) (by decide) (by decide)
+    exact collision h d43
+      d19777
   · have d43 := start43 (fromSeed (by decide) res (by decide) (by decide))
     have root : 1489441 ∣ n := fromSeed (by decide) res (by decide) (by decide)
-    have d744721 : 744721 ∣ n := child h (by norm_num) (by decide) (by decide) root
-      (by decide) (by decide)
-    exact collision h (by decide) (by decide) (by decide) d43 (by norm_num)
-      (by decide) (by decide) d744721 (by decide) (by decide) (by decide)
+    have d744721 : 744721 ∣ n := child h (by norm_num) root
+    exact collision h d43
+      d744721
   · have root : 59170049 ∣ n := fromSeed (by decide) res (by decide) (by decide)
-    have sq : 5^2 ∣ n := child h (by norm_num) (by decide) (by decide) root
-      (by decide) (by decide)
+    have sq : 5^2 ∣ n := child h (by norm_num) root
     exact (by decide : 5 ≠ 3) ((h.repeats 5).mp ⟨by decide, by decide, sq⟩)
 
 end FourResidues

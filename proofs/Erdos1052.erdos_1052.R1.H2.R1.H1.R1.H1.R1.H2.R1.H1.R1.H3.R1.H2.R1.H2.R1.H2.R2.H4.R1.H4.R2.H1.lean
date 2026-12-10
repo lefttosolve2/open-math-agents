@@ -12,24 +12,24 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 (two_pow_add_one_dvd_of_odd
 
 namespace OMA.Helpers
 
-theorem lcert {p : ℕ} (a : ZMod p) (L : List ℕ) (h : p - 1 = L.prod) (h1 : a ^ (p - 1) = 1)
-    (hL : ∀ q ∈ L, q.Prime) (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1) : p.Prime := by
+theorem lcert {p : ℕ} (a : ZMod p) (L : List ℕ)
+    (hL : ∀ q ∈ L, q.Prime := by norm_num) (h : p - 1 = L.prod := by norm_num) (h1 : a ^ (p - 1) = 1 := by reduce_mod_char) (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
   refine lucas_primality p a h1 fun q hq hd => ?_
   obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
   rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
   exact h2 x hx
 
 theorem prime_819892943 : Nat.Prime 819892943 :=
-  lcert 5 [2, 11, 3121, 11941] (by norm_num) (by reduce_mod_char) (by norm_num) (by simp; reduce_mod_char; decide)
+  lcert 5 [2, 11, 3121, 11941]
 
 theorem prime_1126551269 : Nat.Prime 1126551269 :=
-  lcert 2 [2, 2, 19, 131, 113153] (by norm_num) (by reduce_mod_char) (by norm_num) (by simp; reduce_mod_char; decide)
+  lcert 2 [2, 2, 19, 131, 113153]
 
 theorem prime_162572854498429799226432792434768268308737 : Nat.Prime 162572854498429799226432792434768268308737 :=
-  lcert 7 [2, 2, 2, 2, 2, 2, 2, 2, 3, 23, 67, 251, 2797, 23417, 9046459, 819892943, 1126551269] (by norm_num) (by reduce_mod_char) (by simp [prime_819892943, prime_1126551269] <;> norm_num) (by simp; reduce_mod_char; decide)
+  lcert 7 [2, 2, 2, 2, 2, 2, 2, 2, 3, 23, 67, 251, 2797, 23417, 9046459, 819892943, 1126551269] (by simp [prime_819892943, prime_1126551269] <;> norm_num)
 
 theorem prime_143430431 : Nat.Prime 143430431 :=
-  lcert 19 [2, 5, 11, 13, 19, 5279] (by norm_num) (by reduce_mod_char) (by norm_num) (by simp; reduce_mod_char; decide)
+  lcert 19 [2, 5, 11, 13, 19, 5279]
 
 /-- `a` is not an odd multiple of `2008` when a power of `3` is the only repeated odd prime power. -/
 theorem k_d2008 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
