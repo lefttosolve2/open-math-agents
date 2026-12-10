@@ -1,28 +1,17 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R3_H3_R2_H2_R2
 import Mathlib
 
-/-!
-# Step `H2` of the reduction `Erdos1052.erdos_1052.R2.H2.R2.H1.R3.H3.R2.H2.R2`
+-- Step Erdos1052.erdos_1052.R2.H1.R1.H1.R1.H1.R2.H3.R2.H2
+-- Credit: @dogaozden
 
-For `p ≡ 3 (mod 4)` and `Odd e`, write `e = 2 m + 1`: `p ^ e ≡ p * (p ^ 2) ^ m ≡ 3 (mod 4)`
-and `3 + 1 ≡ 0`, so `4 ∣ 1 + p ^ e`; the valuation is at least `2` by
-`Nat.Prime.pow_dvd_iff_le_factorization`.
--/
-
--- Credit: @TnzGit
+open Finset
+open scoped BigOperators
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R3_H3_R2_H2_R2.H2 := by
-  intro p e hp hp2 h3 he
-  obtain ⟨m, rfl⟩ := (odd_iff_exists_bit1 (α := ℕ)).2 he
-  rw [Nat.pow_add, Nat.pow_mul, Nat.pow_one]
-  have hsq : p ^ 2 % 4 = 1 := by
-    rw [Nat.pow_mod, h3]
-  have hk : (p ^ 2) ^ m % 4 = 1 := by
-    rw [Nat.pow_mod, hsq, Nat.one_pow]
-  have hsum : (1 + (p ^ 2) ^ m * p) % 4 = 0 := by
-    rw [Nat.add_mod, Nat.mul_mod, hk, h3]
-  have hn : 1 + (p ^ 2) ^ m * p ≠ 0 := by positivity
-  have hd : 2 ^ 2 ∣ 1 + (p ^ 2) ^ m * p := by
-    rw [show (2:ℕ) ^ 2 = 4 by norm_num]
-    exact Nat.dvd_of_mod_eq_zero hsum
-  exact (Nat.prime_two.pow_dvd_iff_le_factorization hn).mp hd
+  intro p e hp hp2 h4 he
+  obtain ⟨k, rfl⟩ := he
+  have hsq : p ^ 2 % 4 = 1 := by rw [Nat.pow_mod, h4]
+  have h1 : p ^ (2 * k + 1) % 4 = 3 := by
+    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod, hsq, one_pow, h4] <;> norm_num
+  have hd : 2 ^ 2 ∣ 1 + p ^ (2 * k + 1) := Nat.dvd_of_mod_eq_zero (by omega)
+  exact (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two (by positivity)).mp hd

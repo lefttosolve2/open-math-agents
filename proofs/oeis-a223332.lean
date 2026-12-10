@@ -319,7 +319,7 @@ lemma a_rec' (m : ℕ) : (a (m + 5) : ℚ) + 27 * a (m + 3) = 18 * a (m + 4) := 
     show m + 3 + 1 = m + 4 from rfl] at h
   exact_mod_cast h
 
-/-- Barker's g.f.: Sum_{n >= 1} a(n) x^n = x(64 - 909x + 1323x^2 - 54x^3)/(1 - 18x + 27x^2). -/
+/-- Controls: the entry's data a(1..13). -/
 theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) *
     (1 - 18 * X + 27 * X ^ 2) = X * (64 - 909 * X + 1323 * X ^ 2 - 54 * X ^ 3) := by
   set A := PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) with hA

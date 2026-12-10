@@ -1,25 +1,14 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H2_R1_H2_R2_H1_R2_H1_R3
 
--- Credit: @eltociear
--- factorization turns the product into a sum over P; each p with p ≡ 2 (mod 3) and odd e p has 3 ∣ 1 + p^(e p) (since 2^(2k+1) ≡ 2 mod 3), so that summand is at least 1, while the others are at least 0.
+-- Step Erdos1052.erdos_1052.R1.H2.R1.H1.R2.H2.R2.H2: hypothesis H2 of reduction Erdos1052.erdos_1052.R1.H2.R1.H1.R2.H2.R2
+-- Shorter proof (the first solve keeps its credit). Credit: @harrisonsmoove
+-- For p = 2 mod 3 and odd e, p + 1 divides p^e + 1 and 3 divides p + 1, so 3 to the number of such p divides the product; comparing 3-adic valuations gives the bound.
 
-namespace EltQ_Erdos1052_erdos_1052_R2_H2_R1_H2_R2_H1_R2_H1_R3
-
-theorem keyC : ∀ (P : Finset ℕ) (e : ℕ → ℕ), (P.filter (fun p => p % 3 = 2 ∧ Odd (e p))).card ≤
-    (∏ p ∈ P, (1 + p ^ e p)).factorization 3 := by
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R1_H2_R2_H1_R2_H1_R3.H2 := by
   intro P e
-  rw [Nat.factorization_prod (fun p _ => by positivity), Finsupp.finsetSum_apply,
-    Finset.card_eq_sum_ones, Finset.sum_filter]
-  refine Finset.sum_le_sum fun p _ => ?_
-  split_ifs with h
-  · obtain ⟨hp, k, hk⟩ := h
-    have h3 : 3 ∣ 1 + p ^ e p := by
-      apply Nat.dvd_of_mod_eq_zero
-      rw [Nat.add_mod, Nat.pow_mod, hp, hk, pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-      norm_num
-    exact (Nat.Prime.dvd_iff_one_le_factorization Nat.prime_three (by positivity)).mp h3
-  · exact Nat.zero_le _
-
-end EltQ_Erdos1052_erdos_1052_R2_H2_R1_H2_R2_H1_R2_H1_R3
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R1_H2_R2_H1_R2_H1_R3.H2 := EltQ_Erdos1052_erdos_1052_R2_H2_R1_H2_R2_H1_R2_H1_R3.keyC
+  refine (Nat.prime_three.pow_dvd_iff_le_factorization (by positivity)).1 ?_
+  rw [← Finset.prod_const]
+  refine (Finset.prod_dvd_prod_of_dvd _ _ fun p hp => ?_).trans
+    (Finset.prod_dvd_prod_of_subset _ _ _ (Finset.filter_subset _ P))
+  obtain ⟨-, h1, h2⟩ := Finset.mem_filter.1 hp
+  simpa [add_comm] using (by omega : 3 ∣ p + 1).trans (h2.nat_add_dvd_pow_add_pow p 1)
