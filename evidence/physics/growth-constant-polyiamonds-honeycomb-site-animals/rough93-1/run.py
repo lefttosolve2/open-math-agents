@@ -1,9 +1,12 @@
-"""Weighted upper certificate for fixed polyiamonds.
+"""Rational lower and upper certificates for fixed polyiamonds.
 
-Upper checker and witness by zainhash, PR 231581 at 799a790cdbc328a37a3835c90a441e776a6a1a94.
-This version increases the site weights and tests a smaller upper endpoint.
+The two checkers, catalogues and starting witnesses are from zainhash,
+PR 231581, commit 799a790cdbc328a37a3835c90a441e776a6a1a94.
+This version tests a larger lower endpoint and scales the upper site weights.
 """
+import base64
 import json
+import zlib
 from collections import Counter
 from fractions import Fraction
 from math import prod
@@ -833,15 +836,435 @@ WITNESS = [int(s) for s in """
 # Arithmetic for the accepted lower inequality is unsigned integer arithmetic.
 
 
+def initial_catalogue():
+    W = WIDTH
+    costs = np.frombuffer(zlib.decompress(base64.b85decode(COST_DATA)),
+                          dtype=np.uint8).reshape(W, -1, 5)
+    histories = costs.shape[1]
+    after = (5*np.arange(histories)[:, None] + np.arange(5)) % histories
+    change = (0, 0, 1, 0, -1)
+    # Min remaining catalogue cost, conditional on open arcs and recent digits.
+    lower = np.full((W+1, W+2, histories), 30000, dtype=np.int32)
+    lower[W, 0] = 0
+    for i in reversed(range(W)):
+        for depth in range(i+1):
+            for digit, inc in enumerate(change):
+                if depth == 0 and digit >= 3:
+                    continue
+                lower[i, depth] = np.minimum(
+                    lower[i, depth], costs[i, :, digit] + lower[i+1, depth+inc, after[:, digit]])
+    keys = np.zeros(1, dtype=np.uint64)
+    depths = np.zeros(1, dtype=np.int8)
+    ctx = np.zeros(1, dtype=np.int16)
+    budgets = np.array([COST_LIMIT], dtype=np.int16)
+    for i in range(W):
+        batches = [[], [], [], []]
+        for sl in chunks(len(keys)):
+            for digit, inc in enumerate(change):
+                d = depths[sl] + inc
+                h = after[ctx[sl], digit]
+                b = budgets[sl] - costs[i, ctx[sl], digit]
+                allow = (d >= 0) & ((depths[sl] > 0) | (digit < 3))
+                allow &= b >= lower[i+1, d, h]
+                batches[0].append(keys[sl][allow] | np.uint64(digit << (3*i)))
+                batches[1].append(d[allow])
+                batches[2].append(h[allow].astype(np.int16))
+                batches[3].append(b[allow])
+        keys, depths, ctx, budgets = (np.concatenate(items) for items in batches)
+        del batches
+    # All occupied masks with singleton blocks are also legal catalogue words.
+    masks = np.arange(1 << W, dtype=np.uint64)
+    single = np.zeros(len(masks), dtype=np.uint64)
+    for j in range(W):
+        single |= ((masks >> j) & 1) << (3*j)
+    return np.unique(np.concatenate((keys, single)))
+
+
+def labels_of(keys):
+    n = len(keys)
+    stack = np.zeros((n, WIDTH+1), dtype=np.int8)
+    rows = np.arange(n)
+    depth = np.zeros(n, dtype=np.int8)
+    labels = np.empty((n, WIDTH), dtype=np.int8)
+    for i in range(WIDTH):
+        d = (keys >> (3*i)) & 7
+        require(np.all(d <= 4) and np.all((d < 3) | (depth > 0)), 'ill-formed port word')
+        labels[:, i] = np.where(d == 0, 0, np.where(d < 3, i+1, stack[rows, depth]))
+        opening = d == 2
+        depth += opening
+        stack[rows[opening], depth[opening]] = i+1
+        depth -= (d == 4)
+    require(np.all(depth == 0), 'unclosed port block')
+    return labels
+
+
+def keys_of(labels):
+    n = len(labels)
+    used = np.zeros(n, dtype=np.uint32)
+    future = []
+    for col in labels.T[::-1]:
+        bit = np.uint32(1) << col.astype(np.uint32)
+        future.append((used & bit) != 0)
+        used |= bit
+    used[:] = 0
+    keys = np.zeros(n, dtype=np.uint64)
+    for j, col in enumerate(labels.T):
+        bit = np.uint32(1) << col.astype(np.uint32)
+        prev = (used & bit) != 0
+        nxt = future[-1-j]
+        d = np.where(col == 0, 0, np.where(prev, np.where(nxt, 3, 4), np.where(nxt, 2, 1)))
+        keys |= d.astype(np.uint64) << (3*j)
+        used |= bit
+    return keys
+
+
+def find_word(keys, word):
+    i = np.minimum(np.searchsorted(keys, word), len(keys)-1)
+    return np.where(keys[i] == word, i, 0).astype(np.int32)
+
+
+def exact_step(source, a, b):
+    """Join the two visible neighbors through A, append B, forget oldest contact."""
+    oldest, newest = source[:, 0], source[:, -1]
+    out = np.zeros_like(source)
+    out[:, :-1] = source[:, 1:]
+    if a:
+        block = np.where(oldest != 0, oldest, np.where(newest != 0, newest, WIDTH+1))
+        for col in out[:, :-1].T:
+            joined = (newest != 0) & (col == newest)
+            col[joined] = block[joined]
+        if b:
+            out[:, -1] = block
+        legal = np.any(out == block[:, None], axis=1)
+    else:
+        if b:
+            out[:, -1] = WIDTH + 1
+        legal = (oldest == 0) | np.any(out == oldest[:, None], axis=1)
+    return out, legal
+
+
+def make_catalogue():
+    # Include every exact one-pair continuation of the initial catalogue.
+    # This lets a prefix leave the score cutoff and return at the next pair.
+    initial = initial_catalogue()
+    missing = []
+    for sl in chunks(len(initial)):
+        src = labels_of(initial[sl])
+        for mode in range(4):
+            out, legal = exact_step(src, mode & 1, mode & 2)
+            words = keys_of(out[legal])
+            novel = words[find_word(initial, words) == 0]
+            if len(novel):
+                missing.append(novel)
+    return np.unique(np.concatenate([initial, *missing]))
+
+
+def choose_projection(labels, words, values):
+    # Propose several weaker words. The full graph is audited after selection.
+    n = len(labels)
+    code = keys_of(labels)
+    single = np.zeros(n, dtype=np.uint64)
+    for j, col in enumerate(labels.T):
+        single |= (col != 0).astype(np.uint64) << (3*j)
+    best = find_word(words, single)
+    best_value = values[best]
+    def offer(rows, proposal):
+        dst = find_word(words, proposal)
+        take = values[dst] > best_value[rows]
+        selected = rows[take]
+        best[selected] = dst[take]
+        best_value[selected] = values[dst[take]]
+    for j, col in enumerate(labels.T):
+        equal = labels == col[:, None]
+        equal[:, j] = False
+        rows = np.flatnonzero((col != 0) & np.any(equal, axis=1))
+        if not len(rows):
+            continue
+        trial = code[rows].copy()
+        before = np.any(equal[rows, :j], axis=1)
+        after = np.any(equal[rows, j+1:], axis=1)
+        if j:
+            take = before & ~after
+            pos = (3*(j-1-np.argmax(equal[rows[take], :j][:, ::-1], axis=1))).astype(np.uint64)
+            old = (trial[take] >> pos) & 7
+            trial[take] ^= (old ^ np.where(old == 2, 1, 4).astype(np.uint64)) << pos
+        if j+1 < WIDTH:
+            take = after & ~before
+            pos = (3*(j+1+np.argmax(equal[rows[take], j+1:], axis=1))).astype(np.uint64)
+            old = (trial[take] >> pos) & 7
+            trial[take] ^= (old ^ np.where(old == 4, 1, 2).astype(np.uint64)) << pos
+        erased = trial & np.uint64((2**64-1) ^ (7 << (3*j)))
+        offer(rows, erased)
+        offer(rows, erased | np.uint64(1 << (3*j)))
+    return best
+
+
+def make_graph(words):
+    n = len(words)
+    require(n < 2**31 and WIDTH < 21, 'state ID or packed word range')
+    g = np.zeros((4, n), dtype=np.int32)
+    rank = np.zeros(n, dtype=np.int32)
+    for sl in chunks(n):
+        src = labels_of(words[sl])
+        # More contacts and fewer separate blocks favor a simpler continuation.
+        blocks = np.sum(src == 1+np.arange(WIDTH), axis=1)
+        rank[sl] = 1 + (WIDTH-blocks)*1000 + np.sum(src != 0, axis=1)*20
+    rank[0] = 0
+    seed = int(find_word(words, np.array([1 << (3*(WIDTH-1))], dtype=np.uint64))[0])
+    require(seed > 0 and words[0] == 0, 'root and sink')
+    for sweep in range(2):
+        for sl in chunks(n):
+            source = labels_of(words[sl])
+            for q in range(4):
+                out, legal = exact_step(source, q & 1, q & 2)
+                dst = find_word(words, keys_of(out))
+                missing = np.flatnonzero(legal & (dst == 0))
+                if len(missing):
+                    proposed = choose_projection(out[missing], words, rank)
+                    if sweep:
+                        previous = g[q, sl][missing]
+                        proposed = np.where(rank[proposed] >= rank[previous], proposed, previous)
+                    dst[missing] = proposed
+                g[q, sl] = np.where(legal, dst, 0)
+        g[:, 0] = 0
+        if sweep == 0:
+            rank = propose_vector(g, seed, 14*WIDTH)
+    return g, seed
+
+
+def propose_vector(g, seed, steps, v=None):
+    # Floating-point numbers are search scores. Only integers reach the proof test.
+    if v is None:
+        v = np.ones(g.shape[1], dtype=np.float32)
+        v[0] = 0
+    z = np.float32(5000/14923)
+    for i in range(steps):
+        v = v[g[0]] + z*(v[g[1]] + v[g[2]] + z*v[g[3]])
+        if i % WIDTH == WIDTH-1:
+            require(np.isfinite(v[seed]) and v[seed] > 0, 'proposal scale')
+            v /= v[seed]
+    return v
+
+
+def audit_graph(words, g):
+    require(np.all(g[:, 0] == 0), 'sink')
+    for sl in chunks(len(words)):
+        source = labels_of(words[sl])
+        for q in range(4):
+            ids = g[q, sl]
+            keep = np.flatnonzero(ids != 0)
+            if not len(keep):
+                continue
+            exact, legal = exact_step(source[keep], q & 1, q & 2)
+            require(np.all(legal), 'edge loses a component')
+            weak = labels_of(words[ids[keep]])
+            require(np.all((weak == 0) | (exact != 0)), 'invented contact')
+            # A positive decoded label is the first position of that block plus one.
+            first = np.maximum(weak-1, 0)
+            origin = np.take_along_axis(exact, first, axis=1)
+            require(np.all((weak == 0) | (origin == exact)), 'invented connection')
+            present = np.zeros(len(keep), dtype=np.uint32)
+            retained = np.zeros_like(present)
+            for a, b in zip(exact.T, weak.T):
+                bit = np.uint32(1) << a.astype(np.uint32)
+                present |= np.where(a != 0, bit, np.uint32(0))
+                retained |= np.where(b != 0, bit, np.uint32(0))
+            require(np.array_equal(retained, present), 'unrepresented component')
+
+
+def check_dyadic(graph, seed, trial, endpoint):
+    """Test M x >= x using an integer grid chosen separately for each row."""
+    require(trial.dtype == np.float32, 'dyadic format')
+    bits = trial.view(np.uint32)
+    exp = ((bits >> 23) & 255).astype(np.int16)
+    require(np.all(bits < 2**31) and np.all(exp < 255), 'nonnegative finite dyadics')
+    sig = bits & np.uint32(2**23 - 1)
+    sig |= (exp != 0).astype(np.uint32) << 23
+    exp = np.maximum(exp, 1)
+    require(sig[0] == 0 and sig[seed] > 0, 'positive dyadic seed')
+    # x[j] = sig[j] * 2**(exp[j]-150), also for subnormals and zero.
+    p, q = endpoint.numerator, endpoint.denominator
+    require(4*(2**40)*max(p,q) < 2**64, 'dyadic product range')
+    for sl in chunks(len(bits)):
+        source = sig[sl].astype(np.uint64) << 12
+        vals = []
+        for edge in graph:
+            dst = edge[sl]
+            shift = 12 + exp[dst] - exp[sl]
+            # Capping a positive shift reduces the term. Every right shift of
+            # 31 or more gives zero since the significand has at most 24 bits.
+            left = np.clip(shift, 0, 16).astype(np.uint64)
+            right = np.clip(-shift, 0, 31).astype(np.uint64)
+            vals.append((sig[dst].astype(np.uint64) << left) >> right)
+        # All entries now use the source row's unit 2**(exp[i]-162).
+        rhs = vals[0] + ((vals[1] + vals[2] + (vals[3]*q)//p)*q)//p
+        if np.any(rhs < source):
+            return False
+    return True
+
+
+def find_witness(graph, seed, endpoint):
+    """Propose a dyadic vector and verify all its rows using integers."""
+    # Start with states which can reach the seed in at most 50 steps.
+    support = np.zeros(graph.shape[1], dtype=bool)
+    support[seed] = True
+    for _ in range(50):
+        support = (support | support[graph[0]] | support[graph[1]]
+                   | support[graph[2]] | support[graph[3]])
+    v = propose_vector(graph, seed, 29*WIDTH, support.astype(np.float32))
+    z = np.float32(float(1/endpoint))
+    for extra_laps in (0, 8, 12):
+        v = propose_vector(graph, seed, extra_laps*WIDTH, v)
+        # A sum over a complete revolution dampens rotational modes.
+        moving = v.copy()
+        trial = v.copy()
+        for _ in range(WIDTH-1):
+            moving = (moving[graph[0]] + z*(moving[graph[1]]
+                      + moving[graph[2]] + z*moving[graph[3]]))
+            trial += moving
+        if check_dyadic(graph, seed, trial, endpoint):
+            return True
+    return False
+
+
+def verify_lower():
+    words = make_catalogue()
+    graph, seed = make_graph(words)
+    audit_graph(words, graph)
+    del words
+    require(find_witness(graph, seed, LOWER), 'no certified lower row inequality')
+    return LOWER
+
+WIDTH = 17
+COST_LIMIT = 168
+LOWER = Fraction("2.98465")
+COST_DATA = (
+    'c-rlq*N^N*c87<Z7`vG>**WJl@n%U^y3(!|yV{ii?Slco`ptm<fB1I}d#2f~9!Ym>$P0t@Fwk6z6;7S>6{~8>w)S8DRWC|W'
+    'ic*xK6s0IdDN0d_Qj}*($=3h#KLyAA_kWi<L$Q!YQHoNOq7<blMJY;Aic*wwXt4D04A8LJsgtcJYs)vHbQSepzb#qzYAd+j'
+    '=BDx8ccNHdF7aT5QjVIsEqHM<wBNjuD^hnXse&8q@2kzZRxf#p?b(jgsHoFhNfLtg{VTywZtev)o=m-dU#Zk}UDZ@-9MzBK'
+    'g5%HE`u43<t52zoxI3AYY<DsjTz@>%S1UY-B2g~8D7D^7RgS%HEbpY6;77|{E$OJ*@qyMKiLwwj`+Xru2ZKu^FUM`&DtW0B'
+    '+nb$SQATTY*NeBe7=ja&+$cz`G*v2Et0l^%07Xt)T8^u%(O9VnK{M`E;%-A1{HC9})2UKXhfAs|T<rzNn=W~P#;aFStuYwX'
+    'WFbYVB;&eX_S=Tz$8n>qjW?1AS*<tapru<?(=yD4uGi(dZ7XukK&dwx_1wr!+iq0LZeY2UbXsqq&z8$#*Cu<as&#WK`0@Uh'
+    '#6EHRefc2v28s|wyBooY7E60Jm#PihmK0G(8-f$g<|W%t5-SLlD#@|VLRI`gm5z<uoi0Z1$Af`(Ce)`kFu&;Vg(CRgXbO=`'
+    '7LDy|Nvuy7Jm=%FV0)7V6lpRumrJQy4@1nkgHr1)Ri$b<2az1+JYH<7NmtVpYK^Cy=3ElO7R`Aw8dVL`vUFY7<Xqz(REpcs'
+    '=S%2S9Aj!7&+|&QHyoE7H;#=cl559tNNG#WRiF=sGAZ0}B%7v|S2){|m8yv*F?p7CY2>x;OjByMTi3I3j3!i7GMRq9)rzP}'
+    'u9;Rtr@<@wVkcKgBx}J7Na2EB-|Y1uM9Y#@2}01TL88?mtNKA!o+ry?%W>V$Z@d=7T3vmdT}?}yl2r1-IEGx>ZBd6Np;wuO'
+    'AH*I+olZ?ROqxMW`C~m?Icn>6$!(f}y;{RKCp#FYpYCtVUek2R*h4!>)QZ;c!(}v4lxABKk8^8}CrYK{w_I55pwTF~u^ZaH'
+    'uffh&War8DT5!YV4%RcC+M^LH%Ce+P?4__}`SeC?$7n<CbVUVXYBu3tY`<ohtkjyU8HS?Cq;UAJ6FYZZtyXe<H>f#oJ!erc'
+    'Nm(h|uJ7}YOC!hsk{^fRd1|fX_+Ie&LOiR=Znac6fHZ8E{M3oc@I9Vk+iFd7T}fqsRgSy5S@K$Tkom;%mc_okDfvyyEx7@F'
+    'm*;6!*dVD7iVB(L+^f@WtK?pTW+mx0biC%rZl|M`)!|we;i=aUyFXjQoaZZRyM@@3<Pauc=WGV>yZZ;&`CtgY8#UW)IGHIq'
+    'nc>JB4q+d*Eh{2*SL{vlc5W=UnUh(Io_`Wpk`yk(^#eo*KMXG`+@N8Wy`ByyH>sDk*$qY>wy$r?epk23Zel`OUcFN9bl|TN'
+    '6!^M&^;m(|?bgdBziS1Rbd35OczHOLdX0oABF^lt1uufuIniL~bUJb_q?V(eZkOH2^0*DHO>Ovbvsrdy!<KYIXP2SY4MSB~'
+    ';p+VBapb017ok#?BiZ(ehx2{74BPd*XB7_arY>Hp>IG(dT9pF{!3I+|EC+4FrD$Nm&(x(l6i%s`DCKzAFd#M4^?N;t9d=G}'
+    'aJMf99m6i$9z_tdUaMmqQpHB8Q~yrdXp~Dq(+Mld2zKr_oxr7k)5bd}oS$CbA*gTmf{V!M%w}@s5IIo<KUk9kSZ&Ph9-0^@'
+    'q$N;lDB+S+wA-~>ExCFOEONW6=97u(j9hp!Unqu=7dxvc9EEAZtkB_0AvFk=8-&!w+SuKTwR*QpaS(cif1}33@z@%TWR3<|'
+    'ccuPJm1RVsEE*WAJ!|`F!`hx}JxTJ~{uI=;d^`_U8*+VPb2yT6ZJ_bt2qDJz4cAq~lVn26B@-se1^V3WYG)Y($%@1KQ;a_^'
+    'QoE;03dWIXsL^gKs49m2e0GuAeN^=n)y${)z??5uaGR}`l_W?FklSRYMj60acMlfz+2t&msB<zwb6znmSmA{?D%LX(3TP;x'
+    'p@4=08VYDAprL?<0vZZvD4?N$h5{N2XegkefQAAZ3TP;xp@4=08VYDAprL?<0vi6cp`mQ)l*75ptvbCvg9d1#>#g^VZ@<k$'
+    'LnY}p48cpoj<eq@6=krLWLU-a_9f7OcA;F`o5toXC6GC2AY$>C8~ytF6dKm2(D1;}u)qI&XedRLGq{P@vTonX6}i8V6e!%?'
+    'o01p1337p?j|>0<9F1x!XZmt~dSd76Jwrn}ro6<0NTRNDeXUgF-ju2e_YZ)E^_~Z4eE3j6Ljes1G!)QKKtlly1vC`UP(VWg'
+    '4Fxn5&`>}_0SyH-6wpvWLjes1G!)QKKtlly{~w{j)Q1y5!(yw=Z$;?@8jypy-fGwQ^yw5DdUY5{8nm6=4mmX<=l=j2(1zo$'
+    'uN&KUXWNsgaeuMW_xoRghWY^-cDFCso|JG@YdVp$zd=+RZFzgr&1?83+ea<{_d&5y>-A6-`F5q%$wxJNIwNRkMcqo$r|n5C'
+    'KlK(1j%vI;X?F)`SnX(ld*l840vZm`kj?oXpeUX~17zg}tF3`K&qG6Zr72}MG#!(i{v#;v?p^{79w?RC(8*68p#hE0m(cc3'
+    '2aYEX4Ptw60u7TnW%}`a@e*iQXiCKm8|?gRjp>S^VYPli-p*Ayo?&w2)R(v1E6l1FfKuIHIx{De0vfW#ftHE9J+%}2_LW?b'
+    'hil5)(}%YuH?hN#m%;_m;()qX)Re0}iaeOB;xVM!n`_ecmftDIJ>3*M<gp%QuX2yq8Irr#2+Y^_lryaD#o`1Sf~Fk_E;-BL'
+    'kXBfxqAG;&NCYbhG8xx59Y?FFjw5NDy{g_x>TEZgoSsMRN)XqLT#!p!l7`$nN$?|0FNUI4R}<C7V@S1HZLTVLK}c2FJ*uj4'
+    'bbXZ2w~`?xazsGznQ;s%N|Kt!85vm3aNu6ugxzZvCj9j7HSGuuA+_+}UXkL+LX4ucJ6bK5!_DT@Mmy@2qmFJNR}S0Wd`@DY'
+    '%QCWz+gH3CL$T-DyuUw#23o8Mwm16qyEABD`<O4x`TPVL`pXkLUuP>5yPE<U3TP;xp@4=08VYDAprL?<0vZZvD4?N$h5{N2'
+    'XegkefQAAZem^vHhJc32N}Jz_k~+H=<*TUs{tH0Ec!4x(w$T9%HEp}C$yXDUCunFn+wBn=7JKq=I(^2EkO<ey%4m-VLF>&s'
+    'OyjG!$X=IAcRZHQ4ni;JobXoPA*WVn8-(q+w^-0YXykDIbgA!lQcX)!Q7QQ-wf^R0d(!F^Cy=Y_YTDQGAMX*J6(o?O5ujl_'
+    'eg+!gWW1IgI@>*cKi@Gl>>lX*xrd-0q#Us|wn2_+&69)BylsJ?p;Jlw$lLw47kjfApkcJh4niX{_hytKFSZN~_3^l-2rZOy'
+    'JRoA}Sbos!X^<7Y5w!N#sKs>Q;cPeaaGod0Rg2P4{3>1WqER_vX9=-;EcPK+)qHpjLj<t7@nY#tCTGxahkzSyw$^HM3Jt*;'
+    '4j^c^VIL>Z5GN<lFdVT(O{On`2A=cT2B0X4+H?)QN_w*y;(4~$0IqK*(Y6IqIf5ei$h3)_#N(V-XwEqfa^O=j=knv6Po}Up'
+    '$HA!b4hqmfdWAOh73)<KdgYN%w7tn3_|R$_@L{#1zY^g~PM~4N>G^anSyq1Vs_V)Mn>hb?Hq);jprIi?Lc?P9QfRO}-Gq0}'
+    'pn<k0ZIDa^^9=?#o|xk?Cq<IVF1!*o>$*(anYg!VkZo>3V)5Cf8m9HelXukAW?P~hE=@5h-R>ne5Q4bZtLkuqXAt*?c(|BS'
+    'HLq>>?q;Wy)#)|wlev9e_FA0Q!U1shI+*}pyC_P#tJSoV>=ij&+es?vi1@tehHeyTkLwJ{^#cO)<`x#USlNeM^l5ui+w?#u'
+    'ZtRdRQF$#RNP9h^d=GqSTA7MI(VYf6&q>JgeXUyZA}_3YL0;itk`jOyt`_kehJT@`L73lDWO7w*=trL~L^V9A${}WgzY5!>'
+    '01mWl`*sFDS`dgzh5S`H>62T6hvS754PvLn>*fJjpXtyR(9jM7tx|8bAjAkoLw9q~;F4nmH28;IVdP$Y`ZsO7rR_=4?w&TV'
+    '(mKO>Z{FQO?9FCP;hj!^h8a1s<=(h{3p*c8;CJIzrvoRmAp4lk&DjiZfYq|yROisJy5%%#y|4M9nioW~MJ^+VBCuK%U519P'
+    'jsbQI-`nmG4JOw#=j~T-NC{nzI9{to;~3*X2Sw|2wdzs2KqHNy!HFyI?K&vSja>5gnQ!--aO+^E2SCGY1{lqU)Kb`i!qHNg'
+    '+iYrOb-;^ftZ=F2S4`WqIoZ}o;n*{r1r{4TP{H(gQO*B_!YLT^uPB^`PUZ~93IeXmk3V1Gv@rSwN0BnLN<rHS%T8$fmg_=l'
+    'Q3Qp{D78lyn{@2ZC;4Uj;eys3;&~hK{IIDI9L0$+X-OUZ`(+y)zgdp^x*_;&KMCmHl)+kt*b_=(LWtdswmW;XIfDiug%e)i'
+    'n%56!(6GDC^7g^t1R8qdd`LBy8xE=4-Akasr$s>g(D!f8pkWWF4j0P|k)INJvA<S%d#k|&sju%jq+Z{?2pYJJ<<guj&Y)qw'
+    'KuApzGYpm5F`1C#^kn4y0SB+q=mpTwov4yzS{eMP#$d=oyqxg;1~l}jDq5V)pka~C$7V~bzu@zr-?zZ$)dCvmOoP$t0UCxg'
+    'ZE;Uu8r~5!^geu5vYg?Rvic>U0r~EJkK}HFLeS7)Xt1|i8IhAV_PW7rQ)w==Mk(mn0rX3Uv%F_#`St@e;+~*kwf3e{_HfD}'
+    'dv!gu;RKVFzW)H<zMwXe{%QqipvL|2j1tINz1=3)ha&d3dEeexy=LD&-&R|r6W=~s&>QXP6#4UPc4_35M`#FaBol|d&R(*<'
+    'MJjH&<m(bUO&J=b3>waFPdY$D2xu4(G_>HDrc?Fs-M|ayJ3s?v$iZ}FzM~bd*$e}uyrhy$=u1Q2aFJ)}B?K1!DsyvN4tj=F'
+    ';bjrSXoz*+m$GFMq?(PKsky$dmuW+BP)TRhcn2Oa6FYz4X}x+wf#o%e-KAxbI&GU)4$yEz5of!{$YJN6CuVL5UT?j{k8T$u'
+    'KY@m{sh;2x*bf#poBz_zmEW*)K*L}HhcaF;C~Aux&-rqRcs`obd4q+?(9mktvP-LY&MS^@(02ns!urkQoHs{WU3^+RJIr~9'
+    '<~&_2%BJIa7*)RGNG3?H(1yX#(C*+3KSCU|z2O8NuGuo0O+W)=l{o<Em(V~SZZZ>X=L8ypKtdMoxF9~~aw;zNR+?OOgF3Ip'
+    'i~4j)Ri*Rg3(hofRko`e{5=XOPIjgN9xh-i8jdq)a9uH5hpWV$IssPWAgd^r<Y(7Pe*+rgw$^y!4^8dRSpYvlMi#`wVby>)'
+    'qeM9WfhSBxql!Tghxw5HaA=@~-?rg7>y1*Og<r~E_YY;iW!T82?7$&A2hl%5L#uNF4U?%_A!vxJO++JFDGwaVceODsW_k&D'
+    '0fCto8fVK48emabE=tfq2dAFSO$-swgQVLn)2Bhm$~bV8X(|V3K-`k^XBs@t^xdH5`6mh&#WFzyvRCJs9PaEOg6VNpf%k$r'
+    'hkBo!X?Qws0BEoRTIBFd1Tk916%}6OpiEzfTSBX}kn$+@?HxgbU2-GGXCNYI5E&X&>TW#`CJYT8SZxTg`)xNwUWa6Rvgb1m'
+    'EBeSVT|xHqjm6N==>QriOu!7-@6Oi74g9V)o!4X`=?(^TaEk0>Jk6ltsk>*;V61PY%%W;hdJ<T&Qz<bJnK=0}Gz>}M2D%fi'
+    'R*jN2f8Z|-4{zY_k=FXaNRK`*9~G{Vrj5$60%VwtQYjc%LA5z$g|j_47W#_JLTug<H0;4l(QNLHMtR>}js`lEx&>C_HilzL'
+    'Ae;R@YkTe!_EU0K=U<Oe&2bt;skSeIQuALL01eXPr>!KpH1Y=Ct({lphK~RF3fI7Ra|yklraDB@apMvKq+50Z(=jcpaoB`F'
+    'AEYbsh$wYnx)I4wo89u4hC5Jd-yns{c0g2-2xA<y0(sV5zu80^Vb_Teok6KV*9k-VH*I`F%RA}an{4|4pkeP&?sJHowA|(g'
+    '8)Ad)jd}A5dev?tc=@D>PC(x#!tulc-BphhCHE&MUm8~1EJ@v+tww2{C(&xuuYAG=H1K|g6%hG7pkX+Mw#Th@n?L9?G+6Wj'
+    'ln^=Vt~l6a(4c3@_J%*+$J?7)n5a1<&{`cng9ZK|Z9jh1KY<1w;9_OYmrreQGU3k-&=5rmt<Y<kI?2f?G-R26JRTz_JQ?}Z'
+    'Ij?6^aj7@WpdqtO<FJ@Hp1cGarYF#_e4G!=Ie)br46JUKvG0(*at4r-)sqW<K|DXJ%JVVj7LhPz6i@yqC!J>>6wpvWLjes1'
+    'G!)QKKtlly1vC`UP(VWg4Fxp(D?mdN%H<A5b%KWa=A$TH#r=0*02=y3<n5!0{>?X1t#NaM2WylkXlR~5!(>rw?==-hXFAAe'
+    '&2oM59#$K6UcH6vui@d6)!LuUl<cD(OBc{E7?BH~>DP3*(E1i_q{HnN&@dQs?!(Z~;16!J`%@h3PPd+B&@fxpIukYT+@~u#'
+    'o6(&wgs`<(JO>Rr?M}#`A=?A#CClvzG$^$7^ciRv<+mr*d4~|+6mo!ui2p>xaKZy5XsGJTWlg#oqEwqJtzHg>x*0W_W(l%q'
+    'S>4=LBE;GXZBF70xe)}i$Ud=g>f7P}^hy~$b*in6roo@G*o|_1{+f?R+&yHQ+}&ik^5*lCZ>d4VJ2O`sXU7{bWAeMS71#}V'
+    '4`jFJG@BUt)0en2XmA*p{B$-~k>%ty)}lSaw9`p^&Uysj?+;*u!$~&hs~ev4%|@{O;TVmNrY2v7!aIIR>^$cc=dc$?);Ae6'
+    'OqaFxR8?W;2iI4hu2EIgU0}|et998THMFcVXds0{8^#)7(&+Xmq^8X#prJoR65VWO&;SQ;*!@Xc9dpUV0UAaV3E5m;;i8B_'
+    '>aXo}My9U<8vJ@AgP&Oj4b%AxoJ^mpvYo^2Nl0<n!_Ah+mPSNHgQ3OO_<%WOX3kpL*R&^}sPaJssOaV3{~LRw(w?Tt`Xe;d'
+    '`y<lb>?p}(QZemc?h1>N=`@45)A{(LpuwQ6NUlS-Cmpia=K7k_DEdP!w$BND9Rd>%&~SQt(qyVIG(@1(x<;oF{0tf<wAYzj'
+    '22={Ncf!fcA!yL)JPwPUpus7*@gp?!2GS!m#Fl%!J&6_WGBmiH>AQjG`gv13frjY!K!X8jc=7E?!KK@i7#f<k&)X><p+P!8'
+    'L)zy(MHm1rq|_mHO1xG(+LUf_D#^DeHJZ&QXt;EHQp=00fCi1+Yv>V3)Tevoa9%uLbM_C}Pv+Jwl6-wIs7ZWe3}!$l^~mqu'
+    '!tXZb6b+h#$plVjG|8ZvprL`3Q)2fj4VEW%zR93rwiJ`rNnq&@I1494PCK2;fn{26RQyrHjAk>v)L4<ff^UDQ1f%RAo8<<9'
+    'UTy&E#j73)x{-&5pg+({2o45(`%+WOequUA;??@>4kHhm`&+s^YA3kybjCY==@3n(K9zV(+TJuBhuavANxH56pyIc5qeh3I'
+    '*k#}iMHVj|mZMah4$C<bC^dinC{9S*LrNf@IYa{zY2?o|a8;P+7aW{Iw8|&+UKHu&QqYF3g?-(u*dFmVZSo95DVsrBJmZjR'
+    'MFYsMv3wv|wfDDxINhK#aW;>w0ca3;HL7viT~HR<2s^e{Z7%AR$yl@xONZ`0Ff{BS_K>cWjF)SM1|7jk$_~-^$eKBPTDPyE'
+    'R|8rci0KfG6U^}-8jWq*N7i^^wR31#Z)qJaU9J&WP82TN=>*0>0)F`@i4X)cM&zY=_d%>RW^_z2?T<#ZLkNf*PUrR#!R9C{'
+    'X}DD+k+zX$>F(|oYx{CjOWP`1f6CB#kt1q#yS%4TqR4f21_mRiHh{0z0?<Hh5X3<wPB59m-6SbN!(m$wuO|W;@*_X&DH@G0'
+    'Z_Gk@c4HRZX9;LHY!lMV;Ygv7`Vwg1t1)H$5gG{MXk8TfkQdSnhW&v}(9keVIWskeYVAo@n&Zgwvtaid@!Stic7<hpPRWE9'
+    '#PKCo;|KDE2L&_~&`>}_0SyH-6wpvWLjes1G!)QKKtlly1vC`UP(VWg4Fxn5&`>}_0SyH-6wpvWLjeu{;?Q7Qv4^ScB+k!2'
+    'i#6x(e^<-M;oiL}S#BqWd+4U_S6_)$=k;qmctBDA{AXFL_WK9LasKfSu?m?EJL)&zXjKtzJ&Sqv_uu1<sQc<h2;ytVK3&h_'
+    '^;#}-_++a^^}Q7D4%+V5UrSZz%^SSYnmpW<Y`+WN6!x0#W`hUgF&<E|tzBQs`5QJU6{k&XeRa9a--KXaU(-1H`<)Oq_uGrx'
+    'bU%HPMR78bGsozB{K!?!hRS%Xh{v6UAO|QlMYYS*?ZXzn`9>CNz1~42?qB{Q(IsM|9v!-G@&LWJZ!wPj9=+P2s9$}hRb>n-'
+    'vmX2XdpwA{cY9?t(rPjkFRROnW39s5bT971LnxQkFTQ}-+wFtcoll=g?48>!*kHRrPP3Xt5PKyPJMZ`n!_5qKzMKa4_n6wj'
+    '0MWVGfoJf-1@iWI(D&&gKLcriSfw5Db-K$e7u6OESX7WKrm&R!t#uY%yIAsrFf6%V5L||apqGgx)2mmnXwJv?cbTlb2(kh+'
+    'RI)iAplG+Za_u-D?)&#VQIo#9T4_~ynuDzDn;V|<>%9=A*SnGvrYZ7Nl{=o9Boyv2A1<Ana3&MH(d>`Muz+3)GfnB18<;+&'
+    'Gwfb9<dAuVqthW6`LL%!AM*QmI~@oyN_l60_hK@kt=CFTcAP^<aN);MRXQDhzSU+`Jzcrr-QBT=n+!06!wz}4wnxywhjOxv'
+    'Y&_PgD&EMn-Rk!>JZN9OjrceAw{um99tW{6mk?q?tQN)V74Rzzk>c<rdyis|qs@x1@^z3@iWGLVKg`dmA3s7?NUaX`@!<o>'
+    's=1t~vl$+Eo^lum-Al~SaM9G#R8h3MJEbN<rJlSGi+w(V+D>|u8gv6dLxpc+%5G^MjTBJ<DIMBC*dg`lc2w6@<)aLk9G=|}'
+    '%Xgh>ww+IF=~Coc1`SAUe)ok)|BGU0{ZlYTNu&MBS)PbaW-deh@=K*A4F-?y_5FKJiWXyKI8?-=?%H%u+w<-f!q&9+@0D5&'
+    '?kju4{q#v9u}=pScG?j8u<HXFDh^%9$~XKWlc5K&1&_Ri!_lBK+3jd=ax1eBKtm-vn?ZljPg^Wb?ELmNb20<9-#-Z~+(z1)'
+    '&k$JV7Z1y+fBKVJQ#PB-0w}O>9K6|R+pSua)5jg%nfDowFW>bdk4CDfA>39)c==3-?uQRb8GOE5((Q48pJX};$s^e?@CxtK'
+    'N4siG#;?aVDni^rNQ3-Dvf8JK(rVeYe3u%Bw^cPjTuvmJFY#j}!gRIr@5aq1|NK8LQWR-2EDF*^{|=6fM^4Fv`t{e4?)35R'
+    'ufopNvJiFlD`hrQYZ6>}_C|JzG2e81N#T-2leI6tP;(&_3a8LrVVgOz0gN3MA0iQ{P~<GL%Rt^fAJWpn(0}(1QEjy%g&QyE'
+    '4++lTmE&>Wrz;FCx^<1aTc1wzA=Rh)=q%nu1(4+xj-zwZ?)QZ-fi7M?(||S{f7<sxeyr6Tj)R@ae$W4gkT4nelt#h(penk&'
+    'QQPljQAUn_z$NN4W_2-!Z?9MBpyI(ec^qkfwL)lHud)T9vs=u48lW3Z2Hvragbq}I=;0HCR_Z2+On2vLA|J1-H=B7=^Z0;d'
+    'kc@|C$plzKt!BxD_slw+MlM`|vpIMM5;0w!IC?=y<*G2Ylle#%<V$8WwS%rd7)Vt<h{d3&LXIq}OubD?)sS<&WE~DworwJ~'
+    '=Ys)4DqkKCzJrg=Uq~25{J^#`AIcy7_fpmW_>Ztu|2ZpHe?z&t@_+j2r;_&b&+Ss<>#x853Wagu>gpZJHz-%f3jTp|CFno?'
+    '_~RESxd(qjxf1Lje)yr(`0>YE!MMM_r+oQ}>{Z~a<^=tp|HO}Pzx@`?e0}u_<?1T>@Zm$L@#zyD>~=eTgZ@0k)zu7ze?7MG'
+    '7UfE?@WvD+_W*D1t^{PHuS$*AuOBXr{H(h?O2I-u+9*Pf`cQ;t^L8$1|3j{-zo1+R#$W&XS3&>jr@o-$G52(fa&>is!oQx6'
+    '16lM}WYR)@{W^+-XFVL3*C@HFSdxPC{rBIO8bAE7W3h9)yaLA_j^<-sqDEQb1Y=iMF{CT#uV2pv17VE*w=2HLjzbZ@du)Tw'
+    '!$Vf6mGbKHnXCkd+NgIfufqw(KmXYk^hdoy@9wXzLg-aV|L(h<U_dzB-K<wM=ltujg7+wB9J5Cca}V|?k8}R^?R`myD9JsS'
+    'czJ`VTrfU;LgQ$I6(rNE2%{-A_WMpr$ISCk$tRR~&MBeDjhxj?u$IduiKTRW!2h3Mqtm4ZYP~e_v+ia>wAbqw{GEogs_szG'
+    'D~wz)zxZM(7<kNM%S??Fn*RPk?hRVsgsd={&u{#!syPaD7xFAMZg2Oc2HK<x4OuuUuacC|!+lx9e6WHX=i`s?aBom@-6a<W'
+    'u|s`W2FC~NkXTmFR&}O{NADw;-+VI>3^*s2#?jQy%$a``9JIs>Xt__O^ik{AMRN8Ai@1a&B;p_S|D(b_A{XdUs=PXQ=9V&9'
+    '*^t$lMX`s=(x~SO$DZS_9DoG#yYIdejKBR2+77+HMY&?*yjr0MCi~qlzx<M?n~nV{hN~&*n0G;k{qq0J^TCV#l)LBJ;Q9m$'
+    '4YOLDI{*hWU21H%o8J*w(1|Z$AD=#bI%^~IKGR>b!E2OX>h8yn9|hyP@796=ePmaVg$a@@S9*Mdy{O>h|2gy2JW&<v*VaWZ'
+    '`gR-QC>h<C+=TzXQ@9(sWSiVDdukTWxvX5s>TCwtI5~Cxy&*MII2$2V(Et8-1V}ulAkIr#*$fK$&p*$E2Bw<B6X_rn4znjf'
+    ';oupda0Ii5iK51NX3l1s6^?!OnYR_d!}Aik+KVAo|F?gel&G5={JE;DkmKOD-;O!lao)s1or50j82N>)4CpP7==cELUZQbS'
+    'P=ZO^lpByXYtC^2f<h|VK%3k~=0!uaA?W-4uw=lW@`(8BBPZKuGsspU0LJI!OY-*tpp*n~ef!yD;!KFgsy<(@&I~6@CM>uN'
+    '!Fd0EDj1kO77i;M?|?W<iVpViBGWjliW@r2Ic9)Pmpf<fzogLv6+z%=rhnKv+<yZ-;e-('
+)
+
 
 def main():
-    original_upper = Fraction("3.11475")
-    ratio = original_upper / UPPER
+    ratio = Fraction("3.11475") / UPPER
     for role, weight in SITE_WEIGHTS.items():
         numerator = weight * ratio.numerator
         SITE_WEIGHTS[role] = (numerator + ratio.denominator - 1) // ratio.denominator
-    verify_upper()
-    print(json.dumps({"interval": ["2.85", "3.114749"]}))
+    upper = verify_upper()
+    lower = verify_lower()
+    require(0 < lower <= upper, 'endpoint order')
+    print(json.dumps({"interval": [str(lower), str(upper)]}))
 
 
 if __name__ == "__main__":
