@@ -1,0 +1,21 @@
+{
+  "id": "araki-outerplanar-cist-obstruction",
+  "title": "Araki’s exact outerplanarity obstruction for completely independent spanning trees",
+  "statement": "For each integer k at least 4, there exists a 3-connected triangulated disc with a planar embedding having exactly k nonempty layers under repeated deletion of the vertices on the outer face, and with no pair of completely independent spanning trees.",
+  "why_open": "Araki proves existence at depth four in Theorem 5.1 and states the uniform assertion over all depths k at least four as Conjecture 6.2.",
+  "references": [
+    "https://arxiv.org/html/2606.12827#S6",
+    "https://arxiv.org/html/2606.12827#S1",
+    "https://arxiv.org/html/2606.12827#S2",
+    "https://houseofgraphs.org/graphs/1130"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Graph Theory"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Toru Araki"
+  ],
+  "year": 2026
+}
