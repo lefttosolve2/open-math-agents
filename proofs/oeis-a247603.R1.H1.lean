@@ -4,6 +4,10 @@ import Mathlib.Tactic.NormNum.Prime
 import Mathlib.NumberTheory.PrimeCounting
 import Mathlib
 import Mathlib.Tactic.FinCases
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 1000000 in
+section
 
 /-!
 # Prime counts certifying the finite range of OEIS A247603
@@ -22,7 +26,6 @@ and subtracts the surviving semiprimes. Each interval is checked in
 the kernel, including its endpoints. The largest argument is
 16,501,714,563, for which the count is 734,138,496.
 
-For @follperson, OpenAI Codex (gpt-6.2-astra) verified the factorizations,
 prime-prefix counts, and weighted sum certificates and assembled the
 proof. OpenAI Codex (gpt-6.1-sol) adapted Meissel's formula and its
 sieve computations and certified the semiprime corrections.
@@ -98,7 +101,6 @@ def witnesses : List (ℕ × ℕ × List (ℕ × ℕ)) := [
   (42, 117990, [(2, 1), (3, 3), (5, 1), (19, 1), (23, 1)])
 ]
 
-set_option maxRecDepth 8192 in
 /-- Each stored factorization reconstructs its witness and certifies its divisor sum. -/
 theorem table_valid : witnesses.all (fun (_, m, fs) => valid fs && decide ((factorValues fs).1 = m)) = true := by decide +kernel
 
@@ -226,7 +228,6 @@ theorem roughMask_bit (start width j : ℕ) (hj : j < width) (ds : List ℕ)
   cases he : (blockedMask start width ds).testBit j <;> simp_all
 
 end SunPrimePermutation
-
 
 namespace SunPrimeNumeric
 open Finset
@@ -458,7 +459,7 @@ def bases : ℕ → ℕ
   | 0 => initial 4096
   | i+1 => bases i + wordCount 14 (primeMask i % 2^width)
 
-theorem bases_correct (i : ℕ) (hi : i ≤ 27) : bases i = Nat.primeCounting (edge i) := by
+theorem bases_correct (i : ℕ) (hi : i ≤ 27 := by omega) : bases i = Nat.primeCounting (edge i) := by
   induction i with
   | zero => exact initial_correct (le_refl _)
   | succ i ih =>
@@ -468,8 +469,6 @@ theorem bases_correct (i : ℕ) (hi : i ≤ 27) : bases i = Nat.primeCounting (e
 
 def boundaries : List ℕ := [564, 23332, 43703, 63247, 82314, 101066, 119553, 137778, 155899, 173795, 191590, 209288, 226820, 244359, 261655, 278997, 296212, 313359, 330447, 347519, 364472, 381393, 398161, 415022, 431772, 448434, 465148, 481869]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 /-- Every tabulated count follows from the primality masks for the preceding blocks. -/
 def boundaries_checked : ∀ i : Fin 28, boundaries[i.val]! = bases i.val := by
   decide +kernel
@@ -488,7 +487,7 @@ theorem countAt_eq {v : ℕ} (hv : v ≤ 7000000) : countAt v = Nat.primeCountin
     have h1 : edge i ≤ v := by dsimp [i,edge,width]; omega
     have h2 : v-edge i ≤ width := by dsimp [i,edge,width]; omega
     change boundaries[i]! + _ = _
-    rw [boundaries_checked ⟨i, by omega⟩, bases_correct i (by omega), ← rank_at hi h2, Nat.add_sub_of_le h1]
+    rw [boundaries_checked ⟨i, by omega⟩, bases_correct i, ← rank_at hi h2, Nat.add_sub_of_le h1]
 
 end OrdinaryPrefix
 end
@@ -496,111 +495,84 @@ end
 section
 namespace A247603Certificate
 
-set_option maxRecDepth 8192 in
 def pi_10 : Nat.primeCounting 2020 = 306 :=
   (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
 
-set_option maxRecDepth 8192 in
 def pi_11 : Nat.primeCounting 4246 = 582 :=
   (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
 
-set_option maxRecDepth 8192 in
 def pi_12 : Nat.primeCounting 360 = 72 :=
   (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
 
-set_option maxRecDepth 8192 in
 def pi_13 : Nat.primeCounting 468 = 91 :=
   (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
 
-set_option maxRecDepth 8192 in
 def pi_14 : Nat.primeCounting 2436 = 360 :=
   (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
 
-set_option maxRecDepth 8192 in
 def pi_15 : Nat.primeCounting 161175 = 14784 :=
   (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
 
-set_option maxRecDepth 8192 in
 def pi_16 : Nat.primeCounting 26944 = 2954 :=
   (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
 
-set_option maxRecDepth 8192 in
 def pi_17 : Nat.primeCounting 47668 = 4914 :=
   (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
 
-set_option maxRecDepth 8192 in
 def pi_18 : Nat.primeCounting 29088 = 3162 :=
   (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
 
-set_option maxRecDepth 8192 in
 def pi_19 : Nat.primeCounting 760114 = 60984 :=
   (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
 
-set_option maxRecDepth 8192 in
 def pi_20 : Nat.primeCounting 135280 = 12600 :=
   (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
 
-set_option maxRecDepth 8192 in
 def pi_21 : Nat.primeCounting 20916 = 2352 :=
   (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
 
-set_option maxRecDepth 8192 in
 def pi_22 : Nat.primeCounting 127050 = 11904 :=
   (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
 
-set_option maxRecDepth 8192 in
 def pi_24 : Nat.primeCounting 479376 = 39960 :=
   (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
 
-set_option maxRecDepth 8192 in
 def pi_25 : Nat.primeCounting 281600 = 24564 :=
   (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
 
-set_option maxRecDepth 8192 in
 def pi_26 : Nat.primeCounting 115596 = 10920 :=
   (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
 
-set_option maxRecDepth 8192 in
 def pi_27 : Nat.primeCounting 752814 = 60450 :=
   (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
 
-set_option maxRecDepth 8192 in
 def pi_28 : Nat.primeCounting 135744 = 12648 :=
   (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
 
-set_option maxRecDepth 8192 in
 def pi_29 : Nat.primeCounting 941514 = 74304 :=
   (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
 
-set_option maxRecDepth 8192 in
 def pi_30 : Nat.primeCounting 4881360 = 340740 :=
   (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
 
-set_option maxRecDepth 8192 in
 def pi_33 : Nat.primeCounting 1018512 = 79856 :=
   (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
 
-set_option maxRecDepth 8192 in
 def pi_34 : Nat.primeCounting 494496 = 41106 :=
   (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
 
-set_option maxRecDepth 8192 in
 def pi_35 : Nat.primeCounting 2229360 = 164672 :=
   (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
 
-set_option maxRecDepth 8192 in
 def pi_36 : Nat.primeCounting 103680 = 9906 :=
   (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
 
-set_option maxRecDepth 8192 in
 def pi_38 : Nat.primeCounting 5137600 = 357399 :=
   (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
 
-set_option maxRecDepth 8192 in
 def pi_39 : Nat.primeCounting 5225688 = 363090 :=
   (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
 
-set_option maxRecDepth 8192 in
 def pi_42 : Nat.primeCounting 4955580 = 345600 :=
   (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
 
@@ -695,7 +667,7 @@ end
 section
 /-! Ordinary Legendre sieve, adapted from the general weighted sieve in
 `proofs/oeis-a321727.lean`, namespace SunPrimePermutation. The reusable proof
-architecture is by @Krgrocon, PR #27125; numerical data is generated separately. -/
+architecture is by , PR #27125; numerical data is generated separately. -/
 namespace OrdinaryPrimeCount
 open Finset
 
@@ -742,7 +714,6 @@ theorem rough_split (w : ℕ → ℤ) (hmul : ∀ a b, w (a*b) = w a * w b)
   change _ + _ = ∑ n ∈ roughNumbers d x, w n at parts
   omega
 
-
 theorem rough_terminal_set {x b : ℕ} (hx : 1 ≤ x) (hs : x < (b+1)^2) :
     roughNumbers (primorial b) x = insert 1 ((Nat.primesLE x).filter (fun n => b < n)) := by
   classical
@@ -784,7 +755,6 @@ theorem rough_terminal (w : ℕ → ℤ) {x b : ℕ} (hx : 1 ≤ x) (hb : b ≤ 
   rw [complement] at parts
   rw [roughSum, rough_terminal_set hx hs, sum_insert one, add_assoc, parts]
 
-
 def phiEval (w initial : ℕ → ℤ) : ℕ → ℕ → ℤ
   | 0, x => initial x
   | b+1, x =>
@@ -811,7 +781,6 @@ theorem phiEval_eq (w initial : ℕ → ℤ) (hm : ∀ a b, w (a*b) = w a*w b)
         simp only [primorial_eq_prod_primesLE, Nat.primesLE_succ, if_neg hp]
       rw [if_neg hp, inc]
 
-
 def phi (b x : ℕ) : ℤ := phiEval (fun _ => 1) (fun x => x) b x
 
 theorem one_prefix (x : ℕ) : roughSum (fun _ => (1 : ℤ)) 1 x = x := by
@@ -826,11 +795,6 @@ theorem terminal {x b : ℕ} (hx : 1 ≤ x) (hb : b ≤ x) (hs : x < (b+1)^2) :
   simp only [Finset.sum_const, nsmul_eq_mul, mul_one,
     Nat.primesLE_card_eq_primeCounting] at h
   rw [phi_eq]
-  omega
-
-theorem ordinary_count {x b : ℕ} (hx : 1 ≤ x) (hb : b ≤ x) (hs : x < (b+1)^2) :
-    (Nat.primeCounting x : ℤ) = phi b x + Nat.primeCounting b - 1 := by
-  have h := terminal hx hb hs
   omega
 
 end OrdinaryPrimeCount
@@ -926,14 +890,12 @@ theorem meissel_correction {x b r : ℕ} (hx : 1 ≤ x) (hbr : b ≤ r) (hr : r 
   rw [heq, hweight] at h
   omega
 
-
 end OrdinaryPrimeCount
 end
 
 section
 namespace OrdinaryPrimeCount
 open Finset
-lemma oneWeight_mul (a b : ℕ) : oneWeight (a*b) = oneWeight a * oneWeight b := by simp [oneWeight]
 def sieveStages (a : ℕ) : ℕ → List ℕ
   | 0 => []
   | k+1 => if a < k+1 ∧ (k+1).Prime then (k+1) :: sieveStages a k else sieveStages a k
@@ -997,7 +959,6 @@ theorem easy_leaf {p v : ℕ} (hp : p.Prime) (hv : 1 ≤ v) (hv2 : v < p^2) :
     have hu : oneWeight 1 = 1 := by decide
     omega
 
-
 abbrev SignedProduct := ℕ × ℤ
 
 def weighFront (terms : List SignedProduct) (f : ℕ → ℤ) : ℤ :=
@@ -1058,7 +1019,6 @@ theorem batch_formula (x cut a b : ℕ) (h : a ≤ b) :
       batchPhi oneWeight (phi a) (fun p => phi (p-1)) x cut (sieveStages a b) [(1,1)] := by
   rw [leaf_formula x cut a b h, batchPhi_eq]
   simp [weighFront]
-
 
 theorem stages_append {a k b : ℕ} (ha : a ≤ k) (hk : k ≤ b) :
     sieveStages a b = sieveStages k b ++ sieveStages a k := by
@@ -1172,8 +1132,6 @@ theorem phi_three_classes {x cut a b : ℕ} (hb : a ≤ b) :
   rw [start, ← batch_formula x cut a b hb] at doneAt
   exact doneAt
 
-
-
 end OrdinaryPrimeCount
 end
 
@@ -1203,13 +1161,6 @@ theorem mem_stages {a b q : ℕ} :
         have hn : q ≠ b+1 := by intro e; subst q; exact h ⟨h₁,h₃⟩
         exact ⟨h₁, by omega, h₃⟩
 
-theorem stages_nodup (a b : ℕ) : (sieveStages a b).Nodup := by
-  induction b with
-  | zero => simp [sieveStages]
-  | succ b ih =>
-    rw [sieveStages]
-    split_ifs <;> simp [ih, mem_stages]
-
 def fastStages (a b : ℕ) : List ℕ :=
   OrdinaryPrefix.ds2700.reverse.filter (fun q => decide (a < q ∧ q ≤ b))
 
@@ -1223,8 +1174,6 @@ theorem stages_desc (a b : ℕ) : (sieveStages a b).Pairwise (· > ·) := by
       exact ⟨fun q h => Nat.lt_succ_of_le (mem_stages.mp h).2.1, ih⟩
     · exact ih
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem primeList_chain : OrdinaryPrefix.ds2700.IsChain (· < ·) := by decide +kernel
 
 theorem fastStages_eq {a b : ℕ} (hb : b ≤ 2700) : sieveStages a b = fastStages a b := by
@@ -1237,7 +1186,6 @@ theorem fastStages_eq {a b : ℕ} (hb : b ≤ 2700) : sieveStages a b = fastStag
       OrdinaryPrefix.ds2700_correct, decide_eq_true_eq]
     exact ⟨fun h => ⟨⟨h.2.2, h.2.1.trans hb⟩, h.1, h.2.1⟩,
       fun h => ⟨h.2.1, h.2.2, h.1.1⟩⟩
-
 
 def fastTermsBefore (cut b p : ℕ) : List SignedProduct :=
   (fastStages p b).foldl (advanceTerms cut) [(1,1)]
@@ -1264,43 +1212,31 @@ section
 namespace A247603Certificate
 open OrdinaryPrimeCount
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 def ordinary_37 : ordinaryTotal 14466630 243 17 243 = 1105208 := by
   unfold ordinaryTotal
   rw [← fastTermsBefore_eq (by decide : 243 ≤ 2700)]
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 def ordinary_40 : ordinaryTotal 53273600 376 17 376 = 3408445 := by
   unfold ordinaryTotal
   rw [← fastTermsBefore_eq (by decide : 376 ≤ 2700)]
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 def ordinary_32 : ordinaryTotal 74938112 421 17 421 = 4523403 := by
   unfold ordinaryTotal
   rw [← fastTermsBefore_eq (by decide : 421 ≤ 2700)]
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 def ordinary_23 : ordinaryTotal 187021165 571 17 571 = 9848318 := by
   unfold ordinaryTotal
   rw [← fastTermsBefore_eq (by decide : 571 ≤ 2700)]
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 def ordinary_41 : ordinaryTotal 476487486 781 17 781 = 21601227 := by
   unfold ordinaryTotal
   rw [← fastTermsBefore_eq (by decide : 781 ≤ 2700)]
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 def ordinary_31 : ordinaryTotal 16501714563 2545 17 2545 = 414468121 := by
   unfold ordinaryTotal
   rw [← fastTermsBefore_eq (by decide : 2545 ≤ 2700)]
@@ -1314,11 +1250,11 @@ namespace A247603Certificate
 open OrdinaryPrimeCount
 
 theorem count_of_totals {x b r answer pb : ℕ} {o e h c : ℤ}
-    (bounds : 1 ≤ x ∧ 17 ≤ b ∧ b ≤ r ∧ r ≤ x ∧ r^2 ≤ x ∧ x < (r+1)^2 ∧ x < (b+1)^3)
+    
     (countB : Nat.primeCounting b = pb)
     (ordinary : ordinaryTotal x b 17 b = o) (easy : easyTotal x b 17 b = e)
-    (hard : hardTotal x b 17 b = h) (correction : semiprimeCorrection x b r = c)
-    (total : o + e + h + pb - 1 - c = (answer : ℤ)) : Nat.primeCounting x = answer := by
+    (hard : hardTotal x b 17 b = h) (correction : semiprimeCorrection x b r = c) (bounds : 1 ≤ x ∧ 17 ≤ b ∧ b ≤ r ∧ r ≤ x ∧ r^2 ≤ x ∧ x < (r+1)^2 ∧ x < (b+1)^3 := by decide)
+    (total : o + e + h + pb - 1 - c = (answer : ℤ) := by decide) : Nat.primeCounting x = answer := by
   obtain ⟨hx,ha,hbr,hr,hlo,hhi,hc⟩ := bounds
   have eqn := meissel_correction hx hbr hr hlo hhi hc
   rw [phi_three_classes (a := 17) (cut := b) ha, ordinary, easy, hard, correction,
@@ -1330,42 +1266,42 @@ theorem from_23 (easy : easyTotal 187021165 571 17 571 = 1171360)
     Nat.primeCounting 187021165 = 10399104 := by
   have hb : Nat.primeCounting 571 = 105 :=
     (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
-  exact count_of_totals (by decide) hb ordinary_23 easy hard corr (by decide)
+  exact count_of_totals hb ordinary_23 easy hard corr
 
 theorem from_31 (easy : easyTotal 16501714563 2545 17 2545 = 91642412)
     (hard : hardTotal 16501714563 2545 17 2545 = 681455050) (corr : semiprimeCorrection 16501714563 2545 128458 = 453427458) :
     Nat.primeCounting 16501714563 = 734138496 := by
   have hb : Nat.primeCounting 2545 = 372 :=
     (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
-  exact count_of_totals (by decide) hb ordinary_31 easy hard corr (by decide)
+  exact count_of_totals hb ordinary_31 easy hard corr
 
 theorem from_32 (easy : easyTotal 74938112 421 17 421 = 491313)
     (hard : hardTotal 74938112 421 17 421 = 1935172) (corr : semiprimeCorrection 74938112 421 8656 = 2559049) :
     Nat.primeCounting 74938112 = 4390920 := by
   have hb : Nat.primeCounting 421 = 82 :=
     (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
-  exact count_of_totals (by decide) hb ordinary_32 easy hard corr (by decide)
+  exact count_of_totals hb ordinary_32 easy hard corr
 
 theorem from_37 (easy : easyTotal 14466630 243 17 243 = 101331)
     (hard : hardTotal 14466630 243 17 243 = 258994) (corr : semiprimeCorrection 14466630 243 3803 = 527137) :
     Nat.primeCounting 14466630 = 938448 := by
   have hb : Nat.primeCounting 243 = 53 :=
     (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
-  exact count_of_totals (by decide) hb ordinary_37 easy hard corr (by decide)
+  exact count_of_totals hb ordinary_37 easy hard corr
 
 theorem from_40 (easy : easyTotal 53273600 376 17 376 = 350171)
     (hard : hardTotal 53273600 376 17 376 = 1281371) (corr : semiprimeCorrection 53273600 376 7298 = 1854600) :
     Nat.primeCounting 53273600 = 3185460 := by
   have hb : Nat.primeCounting 376 = 74 :=
     (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
-  exact count_of_totals (by decide) hb ordinary_40 easy hard corr (by decide)
+  exact count_of_totals hb ordinary_40 easy hard corr
 
 theorem from_41 (easy : easyTotal 476487486 781 17 781 = 2949957)
     (hard : hardTotal 476487486 781 17 781 = 15666677) (corr : semiprimeCorrection 476487486 781 21828 = 15037725) :
     Nat.primeCounting 476487486 = 25180272 := by
   have hb : Nat.primeCounting 781 = 137 :=
     (OrdinaryPrefix.countAt_eq (by decide)).symm.trans (by decide +kernel)
-  exact count_of_totals (by decide) hb ordinary_41 easy hard corr (by decide)
+  exact count_of_totals hb ordinary_41 easy hard corr
 
 end A247603Certificate
 end
@@ -1387,7 +1323,6 @@ theorem stage_sum (f : ℕ → ℤ) {a b : ℕ} (h : a ≤ b) :
     · have hh : a < b+1 ∧ (b+1).Prime := ⟨by omega, hp⟩
       simp [hh, ih]
     · simp [hp, ih]
-
 
 def leafQueries (x p : ℕ) (dc : ℕ × ℤ) : List (ℕ × ℤ) :=
   let v := x/dc.1
@@ -1433,33 +1368,6 @@ open OrdinaryPrefix SunPrimeNumeric
 
 def score (qs : List (ℕ × ℤ)) : ℤ :=
   (qs.map fun q => q.2 * (Nat.primeCounting q.1 : ℤ)).sum
-
-def localEval (qs : List (ℕ × ℤ)) (origin base t mask : ℕ) : ℤ :=
-  (qs.map fun q => q.2 * ((base + wordCount t (mask % 2^(q.1 - origin)) : ℕ) : ℤ)).sum
-
-theorem block_sound {i : ℕ} (hi : i < 27) (qs : List (ℕ × ℤ))
-    (inside : ∀ q ∈ qs, edge i ≤ q.1 ∧ q.1 ≤ edge i + width) :
-    localEval qs (edge i) boundaries[i]! 14 (primeMask i) = score qs := by
-  unfold score localEval
-  apply congrArg List.sum
-  apply List.map_congr_left
-  intro q hq
-  have ⟨lo,hu⟩ := inside q hq
-  have lew : q.1 - edge i ≤ width := by omega
-  rw [boundaries_checked ⟨i, by omega⟩, bases_correct _ (by omega), ← rank_at hi lew,
-    Nat.add_sub_of_le lo]
-
-theorem first_sound (qs : List (ℕ × ℤ)) (inside : ∀ q ∈ qs, 64 ≤ q.1 ∧ q.1 ≤ 4096) :
-    localEval qs 64 18 8 firstMask = score qs := by
-  unfold score localEval
-  apply congrArg List.sum
-  apply List.map_congr_left
-  intro q hq
-  have ⟨lo,hi⟩ := inside q hq
-  rw [← first_correct _ lo hi]
-
-theorem score_append (a b : List (ℕ × ℤ)) : score (a++b) = score a + score b := by
-  simp [score]
 
 end OrdinaryWeighted
 end
@@ -1596,7 +1504,6 @@ theorem packedPop_eq (s g x : ℕ) :
       apply lt_of_le_of_lt (sums_bound (fun j => Bool.toNat_le _) _ _)
       exact Nat.lt_two_pow_self
 
-
 open Finset
 
 theorem pack_mod (g : ℕ) (f : ℕ → ℕ) :
@@ -1647,11 +1554,6 @@ theorem fastCount_eq (g x : ℕ) (hg : 32*g < 4294967295) :
   rw [bits_card]
   apply Nat.mod_eq_of_lt
   exact lt_of_le_of_lt ((card_le_card (filter_subset _ _)).trans_eq (card_range _)) hg
-
-theorem fastCount_reference (x : ℕ) :
-    fastCount 8192 x = SunPrimeNumeric.wordCount 14 x := by
-  rw [fastCount_eq _ _ (by decide), SunPrimeNumeric.wordCount_eq _ _ (by decide)]
-  rfl
 
 end SunPrimePermutation.WordRank
 
@@ -1725,7 +1627,6 @@ theorem prefix_sound (x k : ℕ) (hk : k ≤ 262144) :
   exact ((congrArg (fun y => _ + y) hi).trans
     ((sum_range_add (f := bits x) (32*(k/32)) (k%32)).symm.trans
       (by rw [split]; exact bits_card x k))).trans (congrArg Finset.card eqSets)
-
 
 end SunPrimePermutation.WordRank
 
@@ -1908,7 +1809,7 @@ theorem fastAt_eq {i v : ℕ} (hi : i < 27)
   · rw [lookup_eq _ _ (by omega), first_rank (by omega), ← first_correct v (by omega) small]
   · obtain ⟨lo,hu⟩ := hv (by omega)
     have bound : v - edge i ≤ width := by omega
-    rw [lookup_eq _ _ bound, boundaries_checked ⟨i, by omega⟩, bases_correct _ (by omega),
+    rw [lookup_eq _ _ bound, boundaries_checked ⟨i, by omega⟩, bases_correct _,
       ← rank_at hi bound, Nat.add_sub_of_le lo]
 
 def fastScore (i : ℕ) (qs : List (ℕ × ℤ)) : ℤ :=
@@ -1974,11 +1875,6 @@ theorem run_sound {x b : ℕ} (hb : b ≤ 2700) (ps : List ℕ) {value : ℤ}
       · rw [if_neg hh] at h
         contradiction
 
-theorem complete {x b : ℕ} (hb : b ≤ 2700) (ha : 17 ≤ b) {value : ℤ}
-    (h : run x b (fastStages 17 b) = some value) : easyTotal x b 17 b = value := by
-  rw [easyTotal, ← stage_sum _ ha, fastStages_eq hb]
-  exact run_sound hb _ h
-
 end OrdinaryDirect
 end
 
@@ -1997,10 +1893,10 @@ theorem sum_pieces {x b : ℕ} (hb : b ≤ 2700) (pieces : List Piece)
     simp only [List.flatMap_cons,List.map_append,List.sum_append,List.map_cons,List.sum_cons]
     rw [run_sound hb _ (cert v (.head _)),ih (fun w hw => cert w (.tail _ hw))]
 
-theorem total_pieces {x b : ℕ} (hb : b ≤ 2700) (ha : 17 ≤ b) (pieces : List Piece)
-    (partition : pieces.flatMap Prod.fst = fastStages 17 b)
-    (checks : ∀ i : Fin pieces.length, run x b (pieces[i.val]'i.isLt).1 = some (pieces[i.val]'i.isLt).2)
-    {value : ℤ} (expected : (pieces.map Prod.snd).sum = value) :
+theorem total_pieces {x b : ℕ} (pieces : List Piece)
+    
+    (checks : ∀ i : Fin pieces.length, run x b (pieces[i.val]'i.isLt).1 = some (pieces[i.val]'i.isLt).2) (hb : b ≤ 2700 := by decide) (ha : 17 ≤ b := by decide) (partition : pieces.flatMap Prod.fst = fastStages 17 b := by decide +kernel)
+    {value : ℤ} (expected : (pieces.map Prod.snd).sum = value := by decide) :
     easyTotal x b 17 b = value := by
   rw [easyTotal, ← stage_sum _ ha, fastStages_eq hb, ← partition, ← expected]
   apply sum_pieces hb
@@ -2027,10 +1923,8 @@ private def pieces23 : List Piece := [
   ([73, 71, 67, 61, 59, 53, 47, 43, 41, 37, 31, 29], 12586),
   ([23, 19], 0)]
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 def easy_23 : easyTotal 187021165 571 17 571 = 1171360 := by
-  apply total_pieces (by decide) (by decide) pieces23 (by decide +kernel) _ (by decide)
+  apply total_pieces pieces23 _
   intro i
   fin_cases i <;> decide +kernel
 
@@ -2085,7 +1979,6 @@ theorem mask_rough_sum (w : ℕ → ℤ) (ps : List ℕ) (hs : ∀ p ∈ ps, p.P
     rw [sum_range_succ, ih, show start+(width+1) = (start+width)+1 by omega, rough_succ]
     rw [show start+1+width = start+width+1 by omega]
     omega
-
 
 def rankBits (t mask k : ℕ) : ℤ := wordCount t (mask % 2^k)
 
@@ -2149,50 +2042,9 @@ open Finset
 def evalPairs (cut : ℕ) (xs : List (ℕ × ℤ)) : ℤ :=
   (xs.map (fun z => z.2 * phi cut z.1)).sum
 
-def Span (cut lo hi : ℕ) (base stop : ℤ) (xs : List (ℕ × ℤ)) (total : ℤ) : Prop :=
-  phi cut lo = base → phi cut hi = stop ∧ evalPairs cut xs = total
-
-theorem segment {cut t s : ℕ} {ds : List ℕ} {base stop total : ℤ} {xs : List (ℕ × ℤ)}
-    (hd : ∀ q ∈ ds, q.Prime) (hprod : ds.prod = primorial cut) (ht : 2^t < 65535)
-    (hxs : ∀ z ∈ xs, s < z.1 ∧ z.1 ≤ s+16*2^t)
-    (hnum : cell t s ds base (xs.map (fun z => (z.1-s,z.2))) = (stop,total)) :
-    Span cut s (s+16*2^t) base stop xs total := by
-  intro hbase
-  have hoff : ∀ z ∈ xs.map (fun z => (z.1-s,z.2)), z.1 ≤ 16*2^t := by
-    intro z hz
-    obtain ⟨y,hy,rfl⟩:=List.mem_map.mp hz
-    have h :=hxs y hy
-    dsimp only
-    omega
-  have he := cell_eq t s cut ds base _ hd hprod hbase ht hoff
-  rw [hnum] at he
-  have he' : ((xs.map (fun z => (z.1-s,z.2))).map
-      (fun z => z.2 * phi cut (s+z.1))).sum = evalPairs cut xs := by
-    unfold evalPairs
-    rw [List.map_map]
-    apply congrArg List.sum
-    apply List.map_congr_left
-    intro z hz
-    dsimp only [Function.comp_apply]
-    rw [Nat.add_sub_of_le (hxs z hz).1.le]
-  rw [he'] at he
-  exact ⟨(congrArg Prod.fst he).symm,(congrArg Prod.snd he).symm⟩
-
-theorem span_join {cut s m e : ℕ} {a b c h k : ℤ} {xs ys : List (ℕ × ℤ)}
-    (left : Span cut s m a b xs h) (right : Span cut m e b c ys k) :
-    Span cut s e a c (xs++ys) (h+k) := by
-  intro ha
-  obtain ⟨hb,hx⟩ := left ha
-  obtain ⟨hc,hy⟩ := right hb
-  exact ⟨hc,by unfold evalPairs at *; simp [hx,hy]⟩
-
 theorem phi_zero (cut : ℕ) : phi cut 0 = 0 := by
   rw [phi_eq]
   simp [roughSum,roughNumbers]
-
-theorem eval_of_span {cut stop : ℕ} {last value : ℤ} {xs : List (ℕ × ℤ)}
-    (h : Span cut 0 stop 0 last xs value) : evalPairs cut xs = value :=
-  (h (phi_zero _)).2
 
 theorem hardRow_of_perm {x cut b p : ℕ} {xs : List (ℕ × ℤ)} {total : ℤ}
     (he : ((rowTerms cut b p).filter (fun dc => decide (p^2 ≤ x/dc.1)) |>.map
@@ -2248,7 +2100,6 @@ theorem trial_spec (cut : ℕ) (hc : cut ≤ 900) :
     rw [he] at hx
     rw [primorial_eq_prod_primesLE]
     simpa using hx.symm
-
 
 end OrdinaryPrimeCount
 end
@@ -2712,96 +2563,50 @@ end
 section
 namespace OrdinaryHardProof
 open OrdinaryPrimeCount OrdinaryHardData
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h23_113 : hardRow 187021165 571 571 113 = 1524 :=
   row_cert (qs:=qs23_113) (cs:=trace23_113) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h23_109 : hardRow 187021165 571 571 109 = 7782 :=
   row_cert (qs:=qs23_109) (cs:=trace23_109) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h23_107 : hardRow 187021165 571 571 107 = 12560 :=
   row_cert (qs:=qs23_107) (cs:=trace23_107) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h23_103 : hardRow 187021165 571 571 103 = 19032 :=
   row_cert (qs:=qs23_103) (cs:=trace23_103) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h23_101 : hardRow 187021165 571 571 101 = 25347 :=
   row_cert (qs:=qs23_101) (cs:=trace23_101) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h23_97 : hardRow 187021165 571 571 97 = 33550 :=
   row_cert (qs:=qs23_97) (cs:=trace23_97) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h23_89 : hardRow 187021165 571 571 89 = 50235 :=
   row_cert (qs:=qs23_89) (cs:=trace23_89) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h23_83 : hardRow 187021165 571 571 83 = 66997 :=
   row_cert (qs:=qs23_83) (cs:=trace23_83) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h23_79 : hardRow 187021165 571 571 79 = 82192 :=
   row_cert (qs:=qs23_79) (cs:=trace23_79) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h23_73 : hardRow 187021165 571 571 73 = 107059 :=
   row_cert (qs:=qs23_73) (cs:=trace23_73) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h23_71 : hardRow 187021165 571 571 71 = 120180 :=
   row_cert (qs:=qs23_71) (cs:=trace23_71) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h23_67 : hardRow 187021165 571 571 67 = 139016 :=
   row_cert (qs:=qs23_67) (cs:=trace23_67) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h23_61 : hardRow 187021165 571 571 61 = 161524 :=
   row_cert (qs:=qs23_61) (cs:=trace23_61) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h23_59 : hardRow 187021165 571 571 59 = 177229 :=
   row_cert (qs:=qs23_59) (cs:=trace23_59) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h23_53 : hardRow 187021165 571 571 53 = 210069 :=
   row_cert (qs:=qs23_53) (cs:=trace23_53) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h23_47 : hardRow 187021165 571 571 47 = 253642 :=
   row_cert (qs:=qs23_47) (cs:=trace23_47) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h23_43 : hardRow 187021165 571 571 43 = 298230 :=
   row_cert (qs:=qs23_43) (cs:=trace23_43) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h23_41 : hardRow 187021165 571 571 41 = 337145 :=
   row_cert (qs:=qs23_41) (cs:=trace23_41) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h23_37 : hardRow 187021165 571 571 37 = 403495 :=
   row_cert (qs:=qs23_37) (cs:=trace23_37) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h23_31 : hardRow 187021165 571 571 31 = 523847 :=
   row_cert (qs:=qs23_31) (cs:=trace23_31) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h23_29 : hardRow 187021165 571 571 29 = 614109 :=
   row_cert (qs:=qs23_29) (cs:=trace23_29) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h23_23 : hardRow 187021165 571 571 23 = 857198 :=
   row_cert (qs:=qs23_23) (cs:=trace23_23) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h23_19 : hardRow 187021165 571 571 19 = 1033872 :=
   row_cert (qs:=qs23_19) (cs:=trace23_19) (by decide) (by decide) (by decide +kernel)
 end OrdinaryHardProof
@@ -2962,8 +2767,6 @@ open OrdinaryPrimeCount
 def scores23 : List (ℕ × ℤ) := [(113, 1524), (109, 7782), (107, 12560), (103, 19032), (101, 25347), (97, 33550), (89, 50235), (83, 66997), (79, 82192), (73, 107059), (71, 120180), (67, 139016), (61, 161524), (59, 177229), (53, 210069), (47, 253642), (43, 298230), (41, 337145), (37, 403495), (31, 523847), (29, 614109), (23, 857198), (19, 1033872)]
 lemma scored23 : Scored 187021165 571 571 scores23 :=
   ⟨h23_113, ⟨h23_109, ⟨h23_107, ⟨h23_103, ⟨h23_101, ⟨h23_97, ⟨h23_89, ⟨h23_83, ⟨h23_79, ⟨h23_73, ⟨h23_71, ⟨h23_67, ⟨h23_61, ⟨h23_59, ⟨h23_53, ⟨h23_47, ⟨h23_43, ⟨h23_41, ⟨h23_37, ⟨h23_31, ⟨h23_29, ⟨h23_23, ⟨h23_19, True.intro⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def hard23 : hardTotal 187021165 571 17 571 = 5535834 :=
   hard_from_scores_fourth (r:=116) (xs:=scores23) (by decide) (by decide) (by decide) scored23
     (by decide +kernel) (by decide +kernel)
@@ -2973,22 +2776,6 @@ end
 section
 namespace OrdinaryCorrection
 open Finset OrdinaryPrimeCount
-
-def eval (x b r : ℕ) : ℤ :=
-  ∑ p ∈ Ioc b r, if p.Prime then
-    (OrdinaryPrefix.countAt (x / p) : ℤ) - OrdinaryPrefix.countAt (p - 1) else 0
-
-lemma eval_eq {x b r : ℕ} (hr : r ≤ 7000000) (hx : x / (b + 1) ≤ 7000000) :
-    eval x b r = semiprimeCorrection x b r := by
-  unfold eval semiprimeCorrection
-  apply sum_congr rfl
-  intro p hp
-  obtain ⟨hbp, hpr⟩ := mem_Ioc.mp hp
-  by_cases hprime : p.Prime
-  · rw [if_pos hprime, if_pos hprime, oneWeight, one_mul,
-      OrdinaryPrefix.countAt_eq ((Nat.div_le_div_left hbp (Nat.succ_pos b)).trans hx),
-      OrdinaryPrefix.countAt_eq (by omega), primeWeight_eq, primeWeight_eq]
-  · simp [hprime]
 
 end OrdinaryCorrection
 
@@ -3109,7 +2896,7 @@ lemma positiveQueries_sum {x b r : ℕ} (hr : r ≤ 129023) :
   rw [← he, List.sum_toFinset _ (intervalPrimes_nodup b r)]
   simp [positiveQueries,List.map_map,Function.comp_def]
 
-lemma correction_queries {x b r : ℕ} (hbr : b ≤ r) (hr : r ≤ 129023) :
+lemma correction_queries {x b r : ℕ} (hbr : b ≤ r := by decide) (hr : r ≤ 129023 := by decide) :
     OrdinaryPrimeCount.semiprimeCorrection x b r =
       ((positiveQueries x b r).map (fun v => (Nat.primeCounting v : ℤ))).sum -
       (triangle (Nat.primeCounting r) - triangle (Nat.primeCounting b)) := by
@@ -3208,8 +2995,8 @@ lemma chain_sum {x lo : ℕ} {cs : List Chunk} (h : chainCheck x lo cs = true) :
       rw [positiveQueries_append x lo c.hi (endAt c.hi cs) h.1.1 hl]
       simp only [List.map_append,List.sum_append,chunk_sum h.1.2,hs,total,Nat.cast_add]
 
-lemma prime_count_of_score {v c : ℕ} (hv : v ≤ 266240)
-    (h : OrdinaryWeighted.positiveScore 0 [v] = (c : ℤ)) : Nat.primeCounting v = c := by
+lemma prime_count_of_score {v c : ℕ} (hv : v ≤ 266240 := by decide)
+    (h : OrdinaryWeighted.positiveScore 0 [v] = (c : ℤ) := by decide +kernel) : Nat.primeCounting v = c := by
   have hs := OrdinaryWeighted.positiveScore_eq (i := 0) (by decide) [v] (by
     intro w hw hl
     simp only [List.mem_singleton] at hw
@@ -3223,32 +3010,14 @@ end
 
 section
 namespace OrdinaryCorrection
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c23_0 : chunkCheck 187021165 571 701 1 537307 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c23_1 : chunkCheck 187021165 701 2111 0 2607789 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c23_2 : chunkCheck 187021165 2111 3643 0 1273941 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c23_3 : chunkCheck 187021165 3643 5297 0 849341 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c23_4 : chunkCheck 187021165 5297 6961 0 637046 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c23_5 : chunkCheck 187021165 6961 8713 0 510508 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c23_6 : chunkCheck 187021165 8713 10453 0 426514 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c23_7 : chunkCheck 187021165 10453 12289 0 366109 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c23_8 : chunkCheck 187021165 12289 13675 0 244188 = true := by decide +kernel
 def rows23 : List Chunk := [
   ⟨701,1,537307⟩,
@@ -3265,16 +3034,12 @@ lemma positive_23 : ((positiveQueries 187021165 571 13675).map (fun v => (Nat.pr
     simp only [rows23,chainCheck,c23_0,c23_1,c23_2,c23_3,c23_4,c23_5,c23_6,c23_7,c23_8,Bool.and_true]
     decide
   exact (chain_sum h).2
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 lemma rank_23_b : Nat.primeCounting 571 = 105 :=
-  prime_count_of_score (by decide) (by decide +kernel)
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
+  prime_count_of_score
 lemma rank_23_r : Nat.primeCounting 13675 = 1614 :=
-  prime_count_of_score (by decide) (by decide +kernel)
+  prime_count_of_score
 theorem correction_23 : OrdinaryPrimeCount.semiprimeCorrection 187021165 571 13675 = 6156512 := by
-  rw [correction_queries (by decide) (by decide),positive_23,rank_23_r,rank_23_b]
+  rw [correction_queries,positive_23,rank_23_r,rank_23_b]
   decide
 end OrdinaryCorrection
 end
@@ -3316,10 +3081,8 @@ private def pieces31 : List Piece := [
   ([89, 83, 79, 73, 71, 67, 61, 59, 53, 47, 43, 41], 0),
   ([37, 31, 29, 23, 19], 0)]
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 def easy_31 : easyTotal 16501714563 2545 17 2545 = 91642412 := by
-  apply total_pieces (by decide) (by decide) pieces31 (by decide +kernel) _ (by decide)
+  apply total_pieces pieces31 _
   intro i
   fin_cases i <;> decide +kernel
 
@@ -3329,260 +3092,132 @@ end
 section
 namespace OrdinaryHardProof
 open OrdinaryPrimeCount OrdinaryHardData
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_353 : hardRow 16501714563 2545 2545 353 = 35672 :=
   row_cert (qs:=qs31_353) (cs:=trace31_353) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_349 : hardRow 16501714563 2545 2545 349 = 71683 :=
   row_cert (qs:=qs31_349) (cs:=trace31_349) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_347 : hardRow 16501714563 2545 2545 347 = 96184 :=
   row_cert (qs:=qs31_347) (cs:=trace31_347) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_337 : hardRow 16501714563 2545 2545 337 = 178799 :=
   row_cert (qs:=qs31_337) (cs:=trace31_337) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_331 : hardRow 16501714563 2545 2545 331 = 238300 :=
   row_cert (qs:=qs31_331) (cs:=trace31_331) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_317 : hardRow 16501714563 2545 2545 317 = 365503 :=
   row_cert (qs:=qs31_317) (cs:=trace31_317) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_313 : hardRow 16501714563 2545 2545 313 = 405037 :=
   row_cert (qs:=qs31_313) (cs:=trace31_313) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_311 : hardRow 16501714563 2545 2545 311 = 442486 :=
   row_cert (qs:=qs31_311) (cs:=trace31_311) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_307 : hardRow 16501714563 2545 2545 307 = 492182 :=
   row_cert (qs:=qs31_307) (cs:=trace31_307) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_293 : hardRow 16501714563 2545 2545 293 = 665332 :=
   row_cert (qs:=qs31_293) (cs:=trace31_293) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_283 : hardRow 16501714563 2545 2545 283 = 789840 :=
   row_cert (qs:=qs31_283) (cs:=trace31_283) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_281 : hardRow 16501714563 2545 2545 281 = 839685 :=
   row_cert (qs:=qs31_281) (cs:=trace31_281) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_277 : hardRow 16501714563 2545 2545 277 = 911539 :=
   row_cert (qs:=qs31_277) (cs:=trace31_277) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_271 : hardRow 16501714563 2545 2545 271 = 1012935 :=
   row_cert (qs:=qs31_271) (cs:=trace31_271) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_269 : hardRow 16501714563 2545 2545 269 = 1051698 :=
   row_cert (qs:=qs31_269) (cs:=trace31_269) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_263 : hardRow 16501714563 2545 2545 263 = 1164080 :=
   row_cert (qs:=qs31_263) (cs:=trace31_263) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_257 : hardRow 16501714563 2545 2545 257 = 1278364 :=
   row_cert (qs:=qs31_257) (cs:=trace31_257) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_251 : hardRow 16501714563 2545 2545 251 = 1408451 :=
   row_cert (qs:=qs31_251) (cs:=trace31_251) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_241 : hardRow 16501714563 2545 2545 241 = 1609043 :=
   row_cert (qs:=qs31_241) (cs:=trace31_241) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_239 : hardRow 16501714563 2545 2545 239 = 1679571 :=
   row_cert (qs:=qs31_239) (cs:=trace31_239) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_233 : hardRow 16501714563 2545 2545 233 = 1848643 :=
   row_cert (qs:=qs31_233) (cs:=trace31_233) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_229 : hardRow 16501714563 2545 2545 229 = 1956812 :=
   row_cert (qs:=qs31_229) (cs:=trace31_229) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_227 : hardRow 16501714563 2545 2545 227 = 2029473 :=
   row_cert (qs:=qs31_227) (cs:=trace31_227) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_223 : hardRow 16501714563 2545 2545 223 = 2174651 :=
   row_cert (qs:=qs31_223) (cs:=trace31_223) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_211 : hardRow 16501714563 2545 2545 211 = 2527078 :=
   row_cert (qs:=qs31_211) (cs:=trace31_211) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_199 : hardRow 16501714563 2545 2545 199 = 2923612 :=
   row_cert (qs:=qs31_199) (cs:=trace31_199) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_197 : hardRow 16501714563 2545 2545 197 = 3048453 :=
   row_cert (qs:=qs31_197) (cs:=trace31_197) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_193 : hardRow 16501714563 2545 2545 193 = 3236859 :=
   row_cert (qs:=qs31_193) (cs:=trace31_193) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_191 : hardRow 16501714563 2545 2545 191 = 3370114 :=
   row_cert (qs:=qs31_191) (cs:=trace31_191) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_181 : hardRow 16501714563 2545 2545 181 = 3714009 :=
   row_cert (qs:=qs31_181) (cs:=trace31_181) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_179 : hardRow 16501714563 2545 2545 179 = 3832272 :=
   row_cert (qs:=qs31_179) (cs:=trace31_179) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_173 : hardRow 16501714563 2545 2545 173 = 4048122 :=
   row_cert (qs:=qs31_173) (cs:=trace31_173) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_167 : hardRow 16501714563 2545 2545 167 = 4284778 :=
   row_cert (qs:=qs31_167) (cs:=trace31_167) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_163 : hardRow 16501714563 2545 2545 163 = 4487858 :=
   row_cert (qs:=qs31_163) (cs:=trace31_163) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_157 : hardRow 16501714563 2545 2545 157 = 4766649 :=
   row_cert (qs:=qs31_157) (cs:=trace31_157) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_151 : hardRow 16501714563 2545 2545 151 = 5074005 :=
   row_cert (qs:=qs31_151) (cs:=trace31_151) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_149 : hardRow 16501714563 2545 2545 149 = 5265690 :=
   row_cert (qs:=qs31_149) (cs:=trace31_149) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_139 : hardRow 16501714563 2545 2545 139 = 5787746 :=
   row_cert (qs:=qs31_139) (cs:=trace31_139) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_137 : hardRow 16501714563 2545 2545 137 = 6022802 :=
   row_cert (qs:=qs31_137) (cs:=trace31_137) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_131 : hardRow 16501714563 2545 2545 131 = 6464833 :=
   row_cert (qs:=qs31_131) (cs:=trace31_131) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_127 : hardRow 16501714563 2545 2545 127 = 6847780 :=
   row_cert (qs:=qs31_127) (cs:=trace31_127) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_113 : hardRow 16501714563 2545 2545 113 = 7921358 :=
   row_cert (qs:=qs31_113) (cs:=trace31_113) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_109 : hardRow 16501714563 2545 2545 109 = 8460031 :=
   row_cert (qs:=qs31_109) (cs:=trace31_109) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_107 : hardRow 16501714563 2545 2545 107 = 8879673 :=
   row_cert (qs:=qs31_107) (cs:=trace31_107) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_103 : hardRow 16501714563 2545 2545 103 = 9508070 :=
   row_cert (qs:=qs31_103) (cs:=trace31_103) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_101 : hardRow 16501714563 2545 2545 101 = 9996532 :=
   row_cert (qs:=qs31_101) (cs:=trace31_101) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_97 : hardRow 16501714563 2545 2545 97 = 10735201 :=
   row_cert (qs:=qs31_97) (cs:=trace31_97) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_89 : hardRow 16501714563 2545 2545 89 = 12083580 :=
   row_cert (qs:=qs31_89) (cs:=trace31_89) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_83 : hardRow 16501714563 2545 2545 83 = 13405357 :=
   row_cert (qs:=qs31_83) (cs:=trace31_83) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_79 : hardRow 16501714563 2545 2545 79 = 14590499 :=
   row_cert (qs:=qs31_79) (cs:=trace31_79) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_73 : hardRow 16501714563 2545 2545 73 = 16381864 :=
   row_cert (qs:=qs31_73) (cs:=trace31_73) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_71 : hardRow 16501714563 2545 2545 71 = 17499571 :=
   row_cert (qs:=qs31_71) (cs:=trace31_71) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_67 : hardRow 16501714563 2545 2545 67 = 19282927 :=
   row_cert (qs:=qs31_67) (cs:=trace31_67) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_61 : hardRow 16501714563 2545 2545 61 = 22070830 :=
   row_cert (qs:=qs31_61) (cs:=trace31_61) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_59 : hardRow 16501714563 2545 2545 59 = 23832514 :=
   row_cert (qs:=qs31_59) (cs:=trace31_59) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_53 : hardRow 16501714563 2545 2545 53 = 27765684 :=
   row_cert (qs:=qs31_53) (cs:=trace31_53) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_47 : hardRow 16501714563 2545 2545 47 = 31982551 :=
   row_cert (qs:=qs31_47) (cs:=trace31_47) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_43 : hardRow 16501714563 2545 2545 43 = 34817006 :=
   row_cert (qs:=qs31_43) (cs:=trace31_43) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_41 : hardRow 16501714563 2545 2545 41 = 36362924 :=
   row_cert (qs:=qs31_41) (cs:=trace31_41) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_37 : hardRow 16501714563 2545 2545 37 = 40231678 :=
   row_cert (qs:=qs31_37) (cs:=trace31_37) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_31 : hardRow 16501714563 2545 2545 31 = 45908718 :=
   row_cert (qs:=qs31_31) (cs:=trace31_31) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_29 : hardRow 16501714563 2545 2545 29 = 49095373 :=
   row_cert (qs:=qs31_29) (cs:=trace31_29) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_23 : hardRow 16501714563 2545 2545 23 = 56346426 :=
   row_cert (qs:=qs31_23) (cs:=trace31_23) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h31_19 : hardRow 16501714563 2545 2545 19 = 65848060 :=
   row_cert (qs:=qs31_19) (cs:=trace31_19) (by decide) (by decide) (by decide +kernel)
 end OrdinaryHardProof
@@ -3594,8 +3229,6 @@ open OrdinaryPrimeCount
 def scores31 : List (ℕ × ℤ) := [(353, 35672), (349, 71683), (347, 96184), (337, 178799), (331, 238300), (317, 365503), (313, 405037), (311, 442486), (307, 492182), (293, 665332), (283, 789840), (281, 839685), (277, 911539), (271, 1012935), (269, 1051698), (263, 1164080), (257, 1278364), (251, 1408451), (241, 1609043), (239, 1679571), (233, 1848643), (229, 1956812), (227, 2029473), (223, 2174651), (211, 2527078), (199, 2923612), (197, 3048453), (193, 3236859), (191, 3370114), (181, 3714009), (179, 3832272), (173, 4048122), (167, 4284778), (163, 4487858), (157, 4766649), (151, 5074005), (149, 5265690), (139, 5787746), (137, 6022802), (131, 6464833), (127, 6847780), (113, 7921358), (109, 8460031), (107, 8879673), (103, 9508070), (101, 9996532), (97, 10735201), (89, 12083580), (83, 13405357), (79, 14590499), (73, 16381864), (71, 17499571), (67, 19282927), (61, 22070830), (59, 23832514), (53, 27765684), (47, 31982551), (43, 34817006), (41, 36362924), (37, 40231678), (31, 45908718), (29, 49095373), (23, 56346426), (19, 65848060)]
 lemma scored31 : Scored 16501714563 2545 2545 scores31 :=
   ⟨h31_353, ⟨h31_349, ⟨h31_347, ⟨h31_337, ⟨h31_331, ⟨h31_317, ⟨h31_313, ⟨h31_311, ⟨h31_307, ⟨h31_293, ⟨h31_283, ⟨h31_281, ⟨h31_277, ⟨h31_271, ⟨h31_269, ⟨h31_263, ⟨h31_257, ⟨h31_251, ⟨h31_241, ⟨h31_239, ⟨h31_233, ⟨h31_229, ⟨h31_227, ⟨h31_223, ⟨h31_211, ⟨h31_199, ⟨h31_197, ⟨h31_193, ⟨h31_191, ⟨h31_181, ⟨h31_179, ⟨h31_173, ⟨h31_167, ⟨h31_163, ⟨h31_157, ⟨h31_151, ⟨h31_149, ⟨h31_139, ⟨h31_137, ⟨h31_131, ⟨h31_127, ⟨h31_113, ⟨h31_109, ⟨h31_107, ⟨h31_103, ⟨h31_101, ⟨h31_97, ⟨h31_89, ⟨h31_83, ⟨h31_79, ⟨h31_73, ⟨h31_71, ⟨h31_67, ⟨h31_61, ⟨h31_59, ⟨h31_53, ⟨h31_47, ⟨h31_43, ⟨h31_41, ⟨h31_37, ⟨h31_31, ⟨h31_29, ⟨h31_23, ⟨h31_19, True.intro⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def hard31 : hardTotal 16501714563 2545 17 2545 = 681455050 :=
   hard_from_scores_fourth (r:=358) (xs:=scores31) (by decide) (by decide) (by decide) scored31
     (by decide +kernel) (by decide +kernel)
@@ -3604,239 +3237,83 @@ end
 
 section
 namespace OrdinaryCorrection
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_0 : chunkCheck 16501714563 2545 2621 24 3936512 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_1 : chunkCheck 16501714563 2621 2731 23 7594475 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_2 : chunkCheck 16501714563 2731 2857 22 6496145 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_3 : chunkCheck 16501714563 2857 2971 21 5460906 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_4 : chunkCheck 16501714563 2971 3137 20 6354322 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_5 : chunkCheck 16501714563 3137 3307 19 6760054 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_6 : chunkCheck 16501714563 3307 3491 18 7810841 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_7 : chunkCheck 16501714563 3491 3697 17 9015566 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_8 : chunkCheck 16501714563 3697 3929 16 8818203 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_9 : chunkCheck 16501714563 3929 4177 15 8336931 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_10 : chunkCheck 16501714563 4177 4483 14 9471189 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_11 : chunkCheck 16501714563 4483 4831 13 10364791 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_12 : chunkCheck 16501714563 4831 5237 12 11047728 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_13 : chunkCheck 16501714563 5237 5711 11 11948367 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_14 : chunkCheck 16501714563 5711 6277 10 13007404 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_15 : chunkCheck 16501714563 6277 6977 9 14588044 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_16 : chunkCheck 16501714563 6977 7853 8 15617051 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_17 : chunkCheck 16501714563 7853 8971 7 18134166 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_18 : chunkCheck 16501714563 8971 10463 6 21150612 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_19 : chunkCheck 16501714563 10463 12329 5 21224112 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_20 : chunkCheck 16501714563 12329 12547 5 2647148 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_21 : chunkCheck 16501714563 12547 14423 4 18214821 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_22 : chunkCheck 16501714563 14423 15671 4 11795880 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_23 : chunkCheck 16501714563 15671 17579 3 14976371 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_24 : chunkCheck 16501714563 17579 19501 3 13553940 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_25 : chunkCheck 16501714563 19501 20873 3 8746936 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_26 : chunkCheck 16501714563 20873 22721 2 11679195 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_27 : chunkCheck 16501714563 22721 24671 2 10820551 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_28 : chunkCheck 16501714563 24671 26669 2 10045011 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_29 : chunkCheck 16501714563 26669 28619 2 9388841 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_30 : chunkCheck 16501714563 28619 30661 2 8810783 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_31 : chunkCheck 16501714563 30661 31223 2 2511655 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_32 : chunkCheck 16501714563 31223 33181 1 8152994 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_33 : chunkCheck 16501714563 33181 35149 1 7726966 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_34 : chunkCheck 16501714563 35149 37189 1 7326499 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_35 : chunkCheck 16501714563 37189 39233 1 6969627 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_36 : chunkCheck 16501714563 39233 41299 1 6640608 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_37 : chunkCheck 16501714563 41299 43271 1 6355681 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_38 : chunkCheck 16501714563 43271 45377 1 6085153 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_39 : chunkCheck 16501714563 45377 47527 1 5832268 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_40 : chunkCheck 16501714563 47527 49549 1 5602213 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_41 : chunkCheck 16501714563 49549 51631 1 5393970 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_42 : chunkCheck 16501714563 51631 53731 1 5194899 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_43 : chunkCheck 16501714563 53731 55837 1 5010145 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_44 : chunkCheck 16501714563 55837 57839 1 4847864 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_45 : chunkCheck 16501714563 57839 59929 1 4696518 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_46 : chunkCheck 16501714563 59929 61979 1 4195058 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_47 : chunkCheck 16501714563 61979 64081 0 4410853 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_48 : chunkCheck 16501714563 64081 66301 0 4278607 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_49 : chunkCheck 16501714563 66301 68447 0 4153811 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_50 : chunkCheck 16501714563 68447 70621 0 4033244 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_51 : chunkCheck 16501714563 70621 72689 0 3927699 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_52 : chunkCheck 16501714563 72689 74857 0 3822694 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_53 : chunkCheck 16501714563 74857 77047 0 3723036 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_54 : chunkCheck 16501714563 77047 79231 0 3630444 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_55 : chunkCheck 16501714563 79231 81307 0 3538520 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_56 : chunkCheck 16501714563 81307 83459 0 3457268 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_57 : chunkCheck 16501714563 83459 85703 0 3375000 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_58 : chunkCheck 16501714563 85703 87881 0 3296228 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_59 : chunkCheck 16501714563 87881 90073 0 3220250 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_60 : chunkCheck 16501714563 90073 92347 0 3150447 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_61 : chunkCheck 16501714563 92347 94441 0 3083415 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_62 : chunkCheck 16501714563 94441 96587 0 3020737 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_63 : chunkCheck 16501714563 96587 98897 0 2957087 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_64 : chunkCheck 16501714563 98897 101119 0 2898692 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_65 : chunkCheck 16501714563 101119 103333 0 2843504 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_66 : chunkCheck 16501714563 103333 105529 0 2787407 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_67 : chunkCheck 16501714563 105529 107843 0 2735716 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_68 : chunkCheck 16501714563 107843 109987 0 2683861 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_69 : chunkCheck 16501714563 109987 112261 0 2632558 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_70 : chunkCheck 16501714563 112261 114601 0 2585134 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_71 : chunkCheck 16501714563 114601 116827 0 2540771 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_72 : chunkCheck 16501714563 116827 119083 0 2496571 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_73 : chunkCheck 16501714563 119083 121291 0 2453898 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_74 : chunkCheck 16501714563 121291 123493 0 2412981 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_75 : chunkCheck 16501714563 123493 125717 0 2373883 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_76 : chunkCheck 16501714563 125717 128033 0 2335804 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c31_77 : chunkCheck 16501714563 128033 128458 0 445643 = true := by decide +kernel
 def rows31 : List Chunk := [
   ⟨2621,24,3936512⟩,
@@ -3922,16 +3399,12 @@ lemma positive_31 : ((positiveQueries 16501714563 2545 128458).map (fun v => (Na
     simp only [rows31,chainCheck,c31_0,c31_1,c31_2,c31_3,c31_4,c31_5,c31_6,c31_7,c31_8,c31_9,c31_10,c31_11,c31_12,c31_13,c31_14,c31_15,c31_16,c31_17,c31_18,c31_19,c31_20,c31_21,c31_22,c31_23,c31_24,c31_25,c31_26,c31_27,c31_28,c31_29,c31_30,c31_31,c31_32,c31_33,c31_34,c31_35,c31_36,c31_37,c31_38,c31_39,c31_40,c31_41,c31_42,c31_43,c31_44,c31_45,c31_46,c31_47,c31_48,c31_49,c31_50,c31_51,c31_52,c31_53,c31_54,c31_55,c31_56,c31_57,c31_58,c31_59,c31_60,c31_61,c31_62,c31_63,c31_64,c31_65,c31_66,c31_67,c31_68,c31_69,c31_70,c31_71,c31_72,c31_73,c31_74,c31_75,c31_76,c31_77,Bool.and_true]
     decide
   exact (chain_sum h).2
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 lemma rank_31_b : Nat.primeCounting 2545 = 372 :=
-  prime_count_of_score (by decide) (by decide +kernel)
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
+  prime_count_of_score
 lemma rank_31_r : Nat.primeCounting 128458 = 12026 :=
-  prime_count_of_score (by decide) (by decide +kernel)
+  prime_count_of_score
 theorem correction_31 : OrdinaryPrimeCount.semiprimeCorrection 16501714563 2545 128458 = 453427458 := by
-  rw [correction_queries (by decide) (by decide),positive_31,rank_31_r,rank_31_b]
+  rw [correction_queries,positive_31,rank_31_r,rank_31_b]
   decide
 end OrdinaryCorrection
 end
@@ -3949,10 +3422,8 @@ private def pieces32 : List Piece := [
   ([79, 73, 71, 67, 61, 59, 53, 47, 43, 41, 37, 31], 82831),
   ([29, 23, 19], 0)]
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 def easy_32 : easyTotal 74938112 421 17 421 = 491313 := by
-  apply total_pieces (by decide) (by decide) pieces32 (by decide +kernel) _ (by decide)
+  apply total_pieces pieces32 _
   intro i
   fin_cases i <;> decide +kernel
 
@@ -3962,72 +3433,38 @@ end
 section
 namespace OrdinaryHardProof
 open OrdinaryPrimeCount OrdinaryHardData
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h32_89 : hardRow 74938112 421 421 89 = 3089 :=
   row_cert (qs:=qs32_89) (cs:=trace32_89) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h32_83 : hardRow 74938112 421 421 83 = 9365 :=
   row_cert (qs:=qs32_83) (cs:=trace32_83) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h32_79 : hardRow 74938112 421 421 79 = 14632 :=
   row_cert (qs:=qs32_79) (cs:=trace32_79) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h32_73 : hardRow 74938112 421 421 73 = 22872 :=
   row_cert (qs:=qs32_73) (cs:=trace32_73) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h32_71 : hardRow 74938112 421 421 71 = 27678 :=
   row_cert (qs:=qs32_71) (cs:=trace32_71) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h32_67 : hardRow 74938112 421 421 67 = 36155 :=
   row_cert (qs:=qs32_67) (cs:=trace32_67) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h32_61 : hardRow 74938112 421 421 61 = 50225 :=
   row_cert (qs:=qs32_61) (cs:=trace32_61) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h32_59 : hardRow 74938112 421 421 59 = 58564 :=
   row_cert (qs:=qs32_59) (cs:=trace32_59) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h32_53 : hardRow 74938112 421 421 53 = 74698 :=
   row_cert (qs:=qs32_53) (cs:=trace32_53) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h32_47 : hardRow 74938112 421 421 47 = 90521 :=
   row_cert (qs:=qs32_47) (cs:=trace32_47) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h32_43 : hardRow 74938112 421 421 43 = 106994 :=
   row_cert (qs:=qs32_43) (cs:=trace32_43) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h32_41 : hardRow 74938112 421 421 41 = 121741 :=
   row_cert (qs:=qs32_41) (cs:=trace32_41) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h32_37 : hardRow 74938112 421 421 37 = 146679 :=
   row_cert (qs:=qs32_37) (cs:=trace32_37) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h32_31 : hardRow 74938112 421 421 31 = 191784 :=
   row_cert (qs:=qs32_31) (cs:=trace32_31) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h32_29 : hardRow 74938112 421 421 29 = 226206 :=
   row_cert (qs:=qs32_29) (cs:=trace32_29) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h32_23 : hardRow 74938112 421 421 23 = 317434 :=
   row_cert (qs:=qs32_23) (cs:=trace32_23) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h32_19 : hardRow 74938112 421 421 19 = 436535 :=
   row_cert (qs:=qs32_19) (cs:=trace32_19) (by decide) (by decide) (by decide +kernel)
 end OrdinaryHardProof
@@ -4039,8 +3476,6 @@ open OrdinaryPrimeCount
 def scores32 : List (ℕ × ℤ) := [(89, 3089), (83, 9365), (79, 14632), (73, 22872), (71, 27678), (67, 36155), (61, 50225), (59, 58564), (53, 74698), (47, 90521), (43, 106994), (41, 121741), (37, 146679), (31, 191784), (29, 226206), (23, 317434), (19, 436535)]
 lemma scored32 : Scored 74938112 421 421 scores32 :=
   ⟨h32_89, ⟨h32_83, ⟨h32_79, ⟨h32_73, ⟨h32_71, ⟨h32_67, ⟨h32_61, ⟨h32_59, ⟨h32_53, ⟨h32_47, ⟨h32_43, ⟨h32_41, ⟨h32_37, ⟨h32_31, ⟨h32_29, ⟨h32_23, ⟨h32_19, True.intro⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def hard32 : hardTotal 74938112 421 17 421 = 1935172 :=
   hard_from_scores_fourth (r:=93) (xs:=scores32) (by decide) (by decide) (by decide) scored32
     (by decide +kernel) (by decide +kernel)
@@ -4049,23 +3484,11 @@ end
 
 section
 namespace OrdinaryCorrection
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c32_0 : chunkCheck 74938112 421 1759 0 1518572 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c32_1 : chunkCheck 74938112 1759 3313 0 634030 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c32_2 : chunkCheck 74938112 3313 4931 0 406366 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c32_3 : chunkCheck 74938112 4931 6571 0 299463 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c32_4 : chunkCheck 74938112 6571 8297 0 238257 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c32_5 : chunkCheck 74938112 8297 8656 0 38466 = true := by decide +kernel
 def rows32 : List Chunk := [
   ⟨1759,0,1518572⟩,
@@ -4079,16 +3502,12 @@ lemma positive_32 : ((positiveQueries 74938112 421 8656).map (fun v => (Nat.prim
     simp only [rows32,chainCheck,c32_0,c32_1,c32_2,c32_3,c32_4,c32_5,Bool.and_true]
     decide
   exact (chain_sum h).2
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 lemma rank_32_b : Nat.primeCounting 421 = 82 :=
-  prime_count_of_score (by decide) (by decide +kernel)
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
+  prime_count_of_score
 lemma rank_32_r : Nat.primeCounting 8656 = 1077 :=
-  prime_count_of_score (by decide) (by decide +kernel)
+  prime_count_of_score
 theorem correction_32 : OrdinaryPrimeCount.semiprimeCorrection 74938112 421 8656 = 2559049 := by
-  rw [correction_queries (by decide) (by decide),positive_32,rank_32_r,rank_32_b]
+  rw [correction_queries,positive_32,rank_32_r,rank_32_b]
   decide
 end OrdinaryCorrection
 end
@@ -4103,10 +3522,8 @@ private def pieces37 : List Piece := [
   ([109, 107, 103, 101, 97, 89, 83, 79, 73, 71, 67, 61], 61295),
   ([59, 53, 47, 43, 41, 37, 31, 29, 23, 19], 24700)]
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 def easy_37 : easyTotal 14466630 243 17 243 = 101331 := by
-  apply total_pieces (by decide) (by decide) pieces37 (by decide +kernel) _ (by decide)
+  apply total_pieces pieces37 _
   intro i
   fin_cases i <;> decide +kernel
 
@@ -4116,44 +3533,24 @@ end
 section
 namespace OrdinaryHardProof
 open OrdinaryPrimeCount OrdinaryHardData
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h37_59 : hardRow 14466630 243 243 59 = 1042 :=
   row_cert (qs:=qs37_59) (cs:=trace37_59) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h37_53 : hardRow 14466630 243 243 53 = 4579 :=
   row_cert (qs:=qs37_53) (cs:=trace37_53) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h37_47 : hardRow 14466630 243 243 47 = 9406 :=
   row_cert (qs:=qs37_47) (cs:=trace37_47) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h37_43 : hardRow 14466630 243 243 43 = 13877 :=
   row_cert (qs:=qs37_43) (cs:=trace37_43) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h37_41 : hardRow 14466630 243 243 41 = 17146 :=
   row_cert (qs:=qs37_41) (cs:=trace37_41) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h37_37 : hardRow 14466630 243 243 37 = 22813 :=
   row_cert (qs:=qs37_37) (cs:=trace37_37) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h37_31 : hardRow 14466630 243 243 31 = 30217 :=
   row_cert (qs:=qs37_31) (cs:=trace37_31) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h37_29 : hardRow 14466630 243 243 29 = 36207 :=
   row_cert (qs:=qs37_29) (cs:=trace37_29) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h37_23 : hardRow 14466630 243 243 23 = 51648 :=
   row_cert (qs:=qs37_23) (cs:=trace37_23) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h37_19 : hardRow 14466630 243 243 19 = 72059 :=
   row_cert (qs:=qs37_19) (cs:=trace37_19) (by decide) (by decide) (by decide +kernel)
 end OrdinaryHardProof
@@ -4165,8 +3562,6 @@ open OrdinaryPrimeCount
 def scores37 : List (ℕ × ℤ) := [(59, 1042), (53, 4579), (47, 9406), (43, 13877), (41, 17146), (37, 22813), (31, 30217), (29, 36207), (23, 51648), (19, 72059)]
 lemma scored37 : Scored 14466630 243 243 scores37 :=
   ⟨h37_59, ⟨h37_53, ⟨h37_47, ⟨h37_43, ⟨h37_41, ⟨h37_37, ⟨h37_31, ⟨h37_29, ⟨h37_23, ⟨h37_19, True.intro⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def hard37 : hardTotal 14466630 243 17 243 = 258994 :=
   hard_from_scores_fourth (r:=61) (xs:=scores37) (by decide) (by decide) (by decide) scored37
     (by decide +kernel) (by decide +kernel)
@@ -4175,14 +3570,8 @@ end
 
 section
 namespace OrdinaryCorrection
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c37_0 : chunkCheck 14466630 243 1553 0 450272 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c37_1 : chunkCheck 14466630 1553 3049 0 161991 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c37_2 : chunkCheck 14466630 3049 3803 0 53152 = true := by decide +kernel
 def rows37 : List Chunk := [
   ⟨1553,0,450272⟩,
@@ -4193,16 +3582,12 @@ lemma positive_37 : ((positiveQueries 14466630 243 3803).map (fun v => (Nat.prim
     simp only [rows37,chainCheck,c37_0,c37_1,c37_2,Bool.and_true]
     decide
   exact (chain_sum h).2
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 lemma rank_37_b : Nat.primeCounting 243 = 53 :=
-  prime_count_of_score (by decide) (by decide +kernel)
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
+  prime_count_of_score
 lemma rank_37_r : Nat.primeCounting 3803 = 529 :=
-  prime_count_of_score (by decide) (by decide +kernel)
+  prime_count_of_score
 theorem correction_37 : OrdinaryPrimeCount.semiprimeCorrection 14466630 243 3803 = 527137 := by
-  rw [correction_queries (by decide) (by decide),positive_37,rank_37_r,rank_37_b]
+  rw [correction_queries,positive_37,rank_37_r,rank_37_b]
   decide
 end OrdinaryCorrection
 end
@@ -4219,10 +3604,8 @@ private def pieces40 : List Piece := [
   ([101, 97, 89, 83, 79, 73, 71, 67, 61, 59, 53, 47], 165134),
   ([43, 41, 37, 31, 29, 23, 19], 0)]
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 def easy_40 : easyTotal 53273600 376 17 376 = 350171 := by
-  apply total_pieces (by decide) (by decide) pieces40 (by decide +kernel) _ (by decide)
+  apply total_pieces pieces40 _
   intro i
   fin_cases i <;> decide +kernel
 
@@ -4232,68 +3615,36 @@ end
 section
 namespace OrdinaryHardProof
 open OrdinaryPrimeCount OrdinaryHardData
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h40_83 : hardRow 53273600 376 376 83 = 901 :=
   row_cert (qs:=qs40_83) (cs:=trace40_83) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h40_79 : hardRow 53273600 376 376 79 = 5301 :=
   row_cert (qs:=qs40_79) (cs:=trace40_79) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h40_73 : hardRow 53273600 376 376 73 = 10033 :=
   row_cert (qs:=qs40_73) (cs:=trace40_73) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h40_71 : hardRow 53273600 376 376 71 = 13103 :=
   row_cert (qs:=qs40_71) (cs:=trace40_71) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h40_67 : hardRow 53273600 376 376 67 = 19373 :=
   row_cert (qs:=qs40_67) (cs:=trace40_67) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h40_61 : hardRow 53273600 376 376 61 = 29540 :=
   row_cert (qs:=qs40_61) (cs:=trace40_61) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h40_59 : hardRow 53273600 376 376 59 = 34932 :=
   row_cert (qs:=qs40_59) (cs:=trace40_59) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h40_53 : hardRow 53273600 376 376 53 = 49267 :=
   row_cert (qs:=qs40_53) (cs:=trace40_53) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h40_47 : hardRow 53273600 376 376 47 = 61052 :=
   row_cert (qs:=qs40_47) (cs:=trace40_47) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h40_43 : hardRow 53273600 376 376 43 = 72319 :=
   row_cert (qs:=qs40_43) (cs:=trace40_43) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h40_41 : hardRow 53273600 376 376 41 = 82488 :=
   row_cert (qs:=qs40_41) (cs:=trace40_41) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h40_37 : hardRow 53273600 376 376 37 = 99676 :=
   row_cert (qs:=qs40_37) (cs:=trace40_37) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h40_31 : hardRow 53273600 376 376 31 = 130759 :=
   row_cert (qs:=qs40_31) (cs:=trace40_31) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h40_29 : hardRow 53273600 376 376 29 = 154724 :=
   row_cert (qs:=qs40_29) (cs:=trace40_29) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h40_23 : hardRow 53273600 376 376 23 = 217732 :=
   row_cert (qs:=qs40_23) (cs:=trace40_23) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h40_19 : hardRow 53273600 376 376 19 = 300171 :=
   row_cert (qs:=qs40_19) (cs:=trace40_19) (by decide) (by decide) (by decide +kernel)
 end OrdinaryHardProof
@@ -4305,8 +3656,6 @@ open OrdinaryPrimeCount
 def scores40 : List (ℕ × ℤ) := [(83, 901), (79, 5301), (73, 10033), (71, 13103), (67, 19373), (61, 29540), (59, 34932), (53, 49267), (47, 61052), (43, 72319), (41, 82488), (37, 99676), (31, 130759), (29, 154724), (23, 217732), (19, 300171)]
 lemma scored40 : Scored 53273600 376 376 scores40 :=
   ⟨h40_83, ⟨h40_79, ⟨h40_73, ⟨h40_71, ⟨h40_67, ⟨h40_61, ⟨h40_59, ⟨h40_53, ⟨h40_47, ⟨h40_43, ⟨h40_41, ⟨h40_37, ⟨h40_31, ⟨h40_29, ⟨h40_23, ⟨h40_19, True.intro⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def hard40 : hardTotal 53273600 376 17 376 = 1281371 :=
   hard_from_scores_fourth (r:=85) (xs:=scores40) (by decide) (by decide) (by decide) scored40
     (by decide +kernel) (by decide +kernel)
@@ -4315,20 +3664,10 @@ end
 
 section
 namespace OrdinaryCorrection
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c40_0 : chunkCheck 53273600 376 1699 0 1189492 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c40_1 : chunkCheck 53273600 1699 3251 0 479164 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c40_2 : chunkCheck 53273600 3251 4831 0 304751 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c40_3 : chunkCheck 53273600 4831 6491 0 224384 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c40_4 : chunkCheck 53273600 6491 7298 0 86093 = true := by decide +kernel
 def rows40 : List Chunk := [
   ⟨1699,0,1189492⟩,
@@ -4341,16 +3680,12 @@ lemma positive_40 : ((positiveQueries 53273600 376 7298).map (fun v => (Nat.prim
     simp only [rows40,chainCheck,c40_0,c40_1,c40_2,c40_3,c40_4,Bool.and_true]
     decide
   exact (chain_sum h).2
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 lemma rank_40_b : Nat.primeCounting 376 = 74 :=
-  prime_count_of_score (by decide) (by decide +kernel)
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
+  prime_count_of_score
 lemma rank_40_r : Nat.primeCounting 7298 = 930 :=
-  prime_count_of_score (by decide) (by decide +kernel)
+  prime_count_of_score
 theorem correction_40 : OrdinaryPrimeCount.semiprimeCorrection 53273600 376 7298 = 1854600 := by
-  rw [correction_queries (by decide) (by decide),positive_40,rank_40_r,rank_40_b]
+  rw [correction_queries,positive_40,rank_40_r,rank_40_b]
   decide
 end OrdinaryCorrection
 end
@@ -4372,10 +3707,8 @@ private def pieces41 : List Piece := [
   ([109, 107, 103, 101, 97, 89, 83, 79, 73, 71, 67, 61], 270262),
   ([59, 53, 47, 43, 41, 37, 31, 29, 23, 19], 0)]
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 8000000 in
 def easy_41 : easyTotal 476487486 781 17 781 = 2949957 := by
-  apply total_pieces (by decide) (by decide) pieces41 (by decide +kernel) _ (by decide)
+  apply total_pieces pieces41 _
   intro i
   fin_cases i <;> decide +kernel
 
@@ -4385,112 +3718,58 @@ end
 section
 namespace OrdinaryHardProof
 open OrdinaryPrimeCount OrdinaryHardData
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h41_139 : hardRow 476487486 781 781 139 = 14305 :=
   row_cert (qs:=qs41_139) (cs:=trace41_139) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h41_137 : hardRow 476487486 781 781 137 = 21620 :=
   row_cert (qs:=qs41_137) (cs:=trace41_137) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h41_131 : hardRow 476487486 781 781 131 = 35952 :=
   row_cert (qs:=qs41_131) (cs:=trace41_131) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h41_127 : hardRow 476487486 781 781 127 = 46004 :=
   row_cert (qs:=qs41_127) (cs:=trace41_127) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h41_113 : hardRow 476487486 781 781 113 = 83973 :=
   row_cert (qs:=qs41_113) (cs:=trace41_113) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h41_109 : hardRow 476487486 781 781 109 = 102204 :=
   row_cert (qs:=qs41_109) (cs:=trace41_109) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h41_107 : hardRow 476487486 781 781 107 = 113585 :=
   row_cert (qs:=qs41_107) (cs:=trace41_107) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h41_103 : hardRow 476487486 781 781 103 = 134535 :=
   row_cert (qs:=qs41_103) (cs:=trace41_103) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h41_101 : hardRow 476487486 781 781 101 = 150013 :=
   row_cert (qs:=qs41_101) (cs:=trace41_101) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h41_97 : hardRow 476487486 781 781 97 = 174253 :=
   row_cert (qs:=qs41_97) (cs:=trace41_97) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h41_89 : hardRow 476487486 781 781 89 = 224671 :=
   row_cert (qs:=qs41_89) (cs:=trace41_89) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h41_83 : hardRow 476487486 781 781 83 = 266379 :=
   row_cert (qs:=qs41_83) (cs:=trace41_83) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h41_79 : hardRow 476487486 781 781 79 = 292585 :=
   row_cert (qs:=qs41_79) (cs:=trace41_79) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h41_73 : hardRow 476487486 781 781 73 = 332084 :=
   row_cert (qs:=qs41_73) (cs:=trace41_73) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h41_71 : hardRow 476487486 781 781 71 = 358825 :=
   row_cert (qs:=qs41_71) (cs:=trace41_71) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h41_67 : hardRow 476487486 781 781 67 = 400132 :=
   row_cert (qs:=qs41_67) (cs:=trace41_67) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h41_61 : hardRow 476487486 781 781 61 = 463957 :=
   row_cert (qs:=qs41_61) (cs:=trace41_61) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h41_59 : hardRow 476487486 781 781 59 = 507299 :=
   row_cert (qs:=qs41_59) (cs:=trace41_59) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h41_53 : hardRow 476487486 781 781 53 = 598599 :=
   row_cert (qs:=qs41_53) (cs:=trace41_53) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h41_47 : hardRow 476487486 781 781 47 = 718754 :=
   row_cert (qs:=qs41_47) (cs:=trace41_47) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h41_43 : hardRow 476487486 781 781 43 = 839835 :=
   row_cert (qs:=qs41_43) (cs:=trace41_43) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h41_41 : hardRow 476487486 781 781 41 = 943851 :=
   row_cert (qs:=qs41_41) (cs:=trace41_41) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h41_37 : hardRow 476487486 781 781 37 = 1123469 :=
   row_cert (qs:=qs41_37) (cs:=trace41_37) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h41_31 : hardRow 476487486 781 781 31 = 1451153 :=
   row_cert (qs:=qs41_31) (cs:=trace41_31) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h41_29 : hardRow 476487486 781 781 29 = 1692968 :=
   row_cert (qs:=qs41_29) (cs:=trace41_29) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h41_23 : hardRow 476487486 781 781 23 = 2116839 :=
   row_cert (qs:=qs41_23) (cs:=trace41_23) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def h41_19 : hardRow 476487486 781 781 19 = 2458833 :=
   row_cert (qs:=qs41_19) (cs:=trace41_19) (by decide) (by decide) (by decide +kernel)
 end OrdinaryHardProof
@@ -4502,8 +3781,6 @@ open OrdinaryPrimeCount
 def scores41 : List (ℕ × ℤ) := [(139, 14305), (137, 21620), (131, 35952), (127, 46004), (113, 83973), (109, 102204), (107, 113585), (103, 134535), (101, 150013), (97, 174253), (89, 224671), (83, 266379), (79, 292585), (73, 332084), (71, 358825), (67, 400132), (61, 463957), (59, 507299), (53, 598599), (47, 718754), (43, 839835), (41, 943851), (37, 1123469), (31, 1451153), (29, 1692968), (23, 2116839), (19, 2458833)]
 lemma scored41 : Scored 476487486 781 781 scores41 :=
   ⟨h41_139, ⟨h41_137, ⟨h41_131, ⟨h41_127, ⟨h41_113, ⟨h41_109, ⟨h41_107, ⟨h41_103, ⟨h41_101, ⟨h41_97, ⟨h41_89, ⟨h41_83, ⟨h41_79, ⟨h41_73, ⟨h41_71, ⟨h41_67, ⟨h41_61, ⟨h41_59, ⟨h41_53, ⟨h41_47, ⟨h41_43, ⟨h41_41, ⟨h41_37, ⟨h41_31, ⟨h41_29, ⟨h41_23, ⟨h41_19, True.intro⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
 def hard41 : hardTotal 476487486 781 17 781 = 15666677 :=
   hard_from_scores_fourth (r:=147) (xs:=scores41) (by decide) (by decide) (by decide) scored41
     (by decide +kernel) (by decide +kernel)
@@ -4512,47 +3789,19 @@ end
 
 section
 namespace OrdinaryCorrection
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c41_0 : chunkCheck 476487486 781 887 2 792451 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c41_1 : chunkCheck 476487486 887 1789 1 3890622 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c41_2 : chunkCheck 476487486 1789 3331 0 3321853 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c41_3 : chunkCheck 476487486 3331 4951 0 2119900 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c41_4 : chunkCheck 476487486 4951 6607 0 1556812 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c41_5 : chunkCheck 476487486 6607 8353 0 1230933 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c41_6 : chunkCheck 476487486 8353 10091 0 1017804 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c41_7 : chunkCheck 476487486 10091 11933 0 868505 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c41_8 : chunkCheck 476487486 11933 13711 0 757076 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c41_9 : chunkCheck 476487486 13711 15551 0 670709 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c41_10 : chunkCheck 476487486 15551 17443 0 603617 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c41_11 : chunkCheck 476487486 17443 19417 0 547817 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c41_12 : chunkCheck 476487486 19417 21277 0 501788 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def c41_13 : chunkCheck 476487486 21277 21828 0 143650 = true := by decide +kernel
 def rows41 : List Chunk := [
   ⟨887,2,792451⟩,
@@ -4574,16 +3823,12 @@ lemma positive_41 : ((positiveQueries 476487486 781 21828).map (fun v => (Nat.pr
     simp only [rows41,chainCheck,c41_0,c41_1,c41_2,c41_3,c41_4,c41_5,c41_6,c41_7,c41_8,c41_9,c41_10,c41_11,c41_12,c41_13,Bool.and_true]
     decide
   exact (chain_sum h).2
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 lemma rank_41_b : Nat.primeCounting 781 = 137 :=
-  prime_count_of_score (by decide) (by decide +kernel)
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
+  prime_count_of_score
 lemma rank_41_r : Nat.primeCounting 21828 = 2448 :=
-  prime_count_of_score (by decide) (by decide +kernel)
+  prime_count_of_score
 theorem correction_41 : OrdinaryPrimeCount.semiprimeCorrection 476487486 781 21828 = 15037725 := by
-  rw [correction_queries (by decide) (by decide),positive_41,rank_41_r,rank_41_b]
+  rw [correction_queries,positive_41,rank_41_r,rank_41_b]
   decide
 end OrdinaryCorrection
 end

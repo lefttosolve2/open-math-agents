@@ -1,4 +1,8 @@
 import OMAReductions.R_oeis_a338122_R1
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 30000 in
+section
 
 /-!
 # The finite table for OEIS A338122
@@ -11,13 +15,11 @@ Multiplication by a unit groups the triple tests into orbits. The final
 certificates check the resulting integer counts for all 120 values of n.
 -/
 
-
 section
 
 namespace A338122
 open OMA.S_oeis_a338122 OMA.R_oeis_a338122_R1
 
-abbrev Row := ℤ × ℤ × ℤ
 abbrev Pair := ℤ × ℤ
 def apex : Fin 3 → Pair := ![(2,0),(-1,1),(-1,-1)]
 noncomputable def point (x y : ℝ) : ℂ := ⟨x/2, Real.sqrt 3*y/2⟩
@@ -46,7 +48,6 @@ theorem root_scale {n s : ℕ} (hs : n*s=12) (j : ℕ) :
   rw [angle]
   push_cast
   ring
-
 
 noncomputable def values : Fin 12 → ℂ :=
   let h := Real.sqrt 3 / 2
@@ -184,7 +185,7 @@ def on (n : ℕ) (z : ℂ) : Prop := ∃ j < n, ∃ t : ℝ, 0 ≤ t ∧ z = (t:
 noncomputable def coord (A z : ℂ) : ℂ := (z-A)/A
 
 /-- Wedge membership facts extracted from the argument of
-@i-qedaudit in oeis-a338122.R1. -/
+ in oeis-a338122.R1. -/
 theorem wedge_partition {n : ℕ} (hn : 2 ≤ n) (y : ℂ) :
     ((∃ j, W (n:=n) j y) ↔ ¬ on n y) ∧
     (∀ i j : Fin n, W i y → W j y → i=j) := by
@@ -880,9 +881,7 @@ theorem fan_insert_cut {n : ℕ} (hn : 2 ≤ n) (C : Set ℂ) (ho : IsOpen C)
       exact ⟨-z*v,hz,(eval z _ ▸ lo),(eval z _ ▸ hi)⟩
     · rintro ⟨u,hu,lo,hi⟩
       have back : -(-u/v)*v = u := by field_simp
-      refine ⟨-u/v,show -(-u/v)*v ∈ C from (by rw [back]; exact hu),?_,?_⟩
-      · rwa [eval,back]
-      · rwa [eval,back]
+      refine ⟨-u/v,show -(-u/v)*v ∈ C from (by rw [back]; exact hu),?_,?_⟩ <;> rwa [eval,back]
   have e := fan_sweep hn D hd hdc (cut_to_slit cut)
   rw [Nat.card_congr (Equiv.subtypeEquiv (Equiv.addLeft k) sect),
     Nat.card_congr (Equiv.subtypeEquiv (Equiv.addLeft k) ray)] at e
@@ -1222,7 +1221,6 @@ private lemma has_index {m : ℕ} (hm : 0 < m) {z : ℂ} (hz : z^m=1) :
   obtain ⟨i,hi,h⟩ := (Complex.isPrimitiveRoot_exp m hm.ne').eq_pow_of_pow_eq_one hz
   exact ⟨i,hi,(rp_pow m i).trans h⟩
 
--- This is the unit-circle chord calculation from @i-qedaudit's reduction.
 private lemma chord {v q : ℂ} {t : ℝ} (hv : ‖v‖=1) (hq : ‖q‖=1) (ht : t≠0)
     (h : q = 1+(t:ℂ)*v) : q = -v^2 := by
   have hv' : v*conj v=1 := by simp [Complex.mul_conj',hv]
@@ -1236,9 +1234,9 @@ private lemma chord {v q : ℂ} {t : ℝ} (hv : ‖v‖=1) (hq : ‖q‖=1) (ht 
 
 /-- A coincidence of supporting lines through two cube-root vertices covers
 the whole line in the old fan, including the part behind either source. -/
-theorem source_line_covered {n : ℕ} (j : Fin n) (i k : Fin 3) (hik : i≠k)
+theorem source_line_covered {n : ℕ} (j : Fin n) (i k : Fin 3)
     (onLine : ∃ s : ℝ, rootPoint 3 i = rootPoint 3 k +
-      (s:ℂ)*(rootPoint 3 k*rootPoint n j)) (t : ℝ) :
+      (s:ℂ)*(rootPoint 3 k*rootPoint n j)) (t : ℝ) (hik : i≠k := by decide) :
     on n (coord (rootPoint 3 i) (rootPoint 3 k+(t:ℂ)*(rootPoint 3 k*rootPoint n j))) := by
   let A := rootPoint 3 i
   let P := rootPoint 3 k
@@ -1336,19 +1334,9 @@ theorem cancelCertificate_sound {n : ℕ} {z : ℂ} (hz : IsPrimitiveRoot z n)
       (sub_ne_zero.mpr (hz.pow_ne_one_of_pos_of_lt h.1.1.ne' h.1.2).symm))
 
 -- Three distinct seventh roots added to their three conjugates give -1.
-example : cancelCertificate 7 [1] [0,1,2,3,4,5,6] [] = true := by decide
-
 end OMA.A338122Certificate
 namespace OMA.A338122Certificate
 open Real
-
-/-- For equal vertex spacing, the determinant of the three supporting lines
-uses only the sine of three local angle sums. -/
-theorem three_line_determinant (a b c t : ℝ) :
-    sin a * sin (c-b+t) + sin b * sin (a-c+t) + sin c * sin (b-a+t) =
-    sin t * (sin (a+b-c) + sin (b+c-a) + sin (c+a-b)) := by
-  simp only [sin_add,sin_sub,cos_add,cos_sub]
-  ring
 
 end OMA.A338122Certificate
 
@@ -1373,7 +1361,6 @@ theorem root_eq_power (m j : ℕ) : rootPoint m j = zeta m ^ j := by
 
 def sixTerms {R : Type*} [CommRing R] (u v w : R) : R :=
   u + v + w - u*v - v*w - w*u
-
 
 theorem line_of_identity {A v z : ℂ} (ha : ‖A‖=1) (hv : ‖v‖=1)
     (h : z-A^2*v^2*conj z=A*(1-v^2)) :
@@ -1456,8 +1443,6 @@ theorem reducedTie_sound {m a b c : ℕ} {ks : List ℕ} (hm : 0 < m)
   simp only [reducedSix,sixTerms,map_sub,map_add,map_mul,map_pow,aeval_X]
   linear_combination e
 
-example : cyclotomic 15 ℚ ∣ reducedSix 1 6 11 :=
-  reducedTie_sound (ks:=[5,3]) (by decide) (by decide)
 end OMA.A338122Certificate
 
 namespace OMA.A338122Certificate
@@ -1697,8 +1682,6 @@ theorem cells_on_one_fan {n : ℕ} (hn : 2 ≤ n) (A : Fin 1 → ℂ) (P d : ℂ
     card_breakTimes _ (fun _ _ _ => crossAt_label_unique ha)
   simpa only [sz] using eq
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 /-- For two old fans, remove exactly one duplicate per proper triple crossing.
 The statement holds for every new ray whose supporting line misses both old sources. -/
 theorem cells_on_two_fans {n : ℕ} (hn : 2 ≤ n) (A : Fin 2 → ℂ) (P d : ℂ)
@@ -1730,8 +1713,6 @@ theorem cells_on_two_fans {n : ℕ} (hn : 2 ≤ n) (A : Fin 2 → ℂ) (P d : �
   dsimp only [B]
   omega
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 /-- A new ray already drawn by some earlier fan meets no open cells. -/
 theorem cells_on_covered_ray {I : Type*} [Finite I] {n : ℕ} (hn : 2 ≤ n)
     (A : I → ℂ) (P d : ℂ) (h : ∀ t : ℝ, 0<t → ∃ i, on n (coord (A i) (P+(t:ℂ)*d))) :
@@ -1756,15 +1737,11 @@ open OMA.S_oeis_a338122 OMA.R_oeis_a338122_R1 Set
 open scoped BigOperators
 noncomputable section
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def extend (P : ℂ) : ℂ →ᵃ[ℝ] ℂ where
   toFun w := P + P*w
   linear := LinearMap.mul ℝ ℂ P
   map_vadd' x y := by change P + P*(y+x)=P*y+(P+P*x); ring
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 /-- Insert the fan at P. The left side is the number of ordered old labels plus
 a new sector label, with a correction when the new source is in an old cell. -/
 theorem insert_count {I : Type*} [Fintype I] {n : ℕ} (hn : 2≤n)
@@ -1814,22 +1791,14 @@ open OMA.S_oeis_a338122 OMA.R_oeis_a338122_R1 Set
 open scoped BigOperators
 noncomputable section
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def cells {m : ℕ} (n : ℕ) (A : Fin m → ℂ) := Nat.card {f : Fin m → Fin n // (cell A f).Nonempty}
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def apexCount {m : ℕ} (n : ℕ) (A : Fin m → ℂ) (P : ℂ) := Nat.card {f : Fin m → Fin n // P ∈ cell A f}
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def rayCount {m : ℕ} (n : ℕ) (A : Fin m → ℂ) (P : ℂ) :=
   ∑ j : Fin n, Nat.card {f : Fin m → Fin n // ∃ t : ℝ, 0<t ∧
         P+(t:ℂ)*(P*rootPoint n j) ∈ cell A f}
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem insert_cons {m n : ℕ} (hn : 2≤n) (A : Fin m → ℂ) (P : ℂ) (hp : P≠0) :
     cells n (Fin.cons P A) + apexCount n A P = cells n A + rayCount n A P := by
   let e : (Fin (m+1) → Fin n) ≃ (Fin m → Fin n) × Fin n := {
@@ -1856,9 +1825,6 @@ theorem insert_cons {m n : ℕ} (hn : 2≤n) (A : Fin m → ℂ) (P : ℂ) (hp :
   rw [cardEq]
   exact insert_count hn A P hp
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem apex_count_value {m n : ℕ} (hn : 2≤n) (A : Fin m → ℂ) (P : ℂ) :
     apexCount n A P = if ∀ i, ¬on n (coord (A i) P) then 1 else 0 := by
   classical
@@ -1875,11 +1841,7 @@ theorem apex_count_value {m n : ℕ} (hn : 2≤n) (A : Fin m → ℂ) (P : ℂ) 
     letI : IsEmpty {g : Fin m → Fin n // P ∈ cell A g} :=
       ⟨fun g => h ((cell_cover hn A P).mp ⟨g,g.2⟩)⟩
     exact Nat.card_of_isEmpty
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def rs (i : Fin 3) := rootPoint 3 i
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem cells_region {n : ℕ} (hn : 2≤n) : regionCount n = (cells n rs : ℤ) := by
   classical
   let componentsOfCells {X I : Type} [TopologicalSpace X]
@@ -1950,18 +1912,10 @@ open OMA.S_oeis_a338122 OMA.R_oeis_a338122_R1
 open scoped BigOperators
 noncomputable section
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def noSources : Fin 0 → ℂ := Fin.elim0
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def firstSource : Fin 1 → ℂ := Fin.cons (rs 2) noSources
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def twoSources : Fin 2 → ℂ := Fin.cons (rs 1) firstSource
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem emptyBase (n : ℕ) (P : ℂ) : cells n noSources=1 ∧ apexCount n noSources P=1 ∧ rayCount n noSources P=n := by
   classical
   have mem0 (f : Fin 0 → Fin n) (z : ℂ) : z∈cell noSources f := fun i => i.elim0
@@ -1982,8 +1936,6 @@ theorem emptyBase (n : ℕ) (P : ℂ) : cells n noSources=1 ∧ apexCount n noSo
     simp_rw [cnt]
     simp
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem region_ray_formula {n : ℕ} (hn : 2≤n) :
     regionCount n + (apexCount n firstSource (rs 1) : ℤ) + (apexCount n twoSources (rs 0) : ℤ)
        = (n:ℤ)+(rayCount n firstSource (rs 1):ℤ)+(rayCount n twoSources (rs 0):ℤ) := by
@@ -2005,8 +1957,6 @@ end A338122.Fans
 namespace A338122.Fans
 open OMA.S_oeis_a338122 OMA.R_oeis_a338122_R1
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def numerator (n : ℕ) : ℤ :=
   let r := n%120
   let lin : ℤ := match r%12 with
@@ -2017,8 +1967,6 @@ def numerator (n : ℕ) : ℤ :=
     | 5 => -6 | 6 => 24 | 7 => 8 | 9 => 4 | 11 => -12 | _ => 0
   3*(n:ℤ)^2 + lin*n+offset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem seed_iff_counts : H1 ↔ ∀ n : ℕ, 3≤n → n≤122 →
     4*regionCount n = numerator n := by
   let F (n : ℕ) := Nat.card {f : Fin 3 → Fin n // (f 0≤f 1 ∧ f 0<f 2) ∧
@@ -2030,8 +1978,6 @@ theorem seed_iff_counts : H1 ↔ ∀ n : ℕ, 3≤n → n≤122 →
     regions_by_sectors.1 n (by omega)
   constructor <;> intro h n hl hu <;> linarith [h n hl hu,eq n hl]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem seed_iff_ray_counts : H1 ↔ ∀ n : ℕ, 3≤n → n≤122 →
     4*((n:ℤ)+(rayCount n firstSource (rs 1):ℤ)+(rayCount n twoSources (rs 0):ℤ) -
       (apexCount n firstSource (rs 1):ℤ)-(apexCount n twoSources (rs 0):ℤ)) = numerator n := by
@@ -2047,11 +1993,7 @@ namespace A338122.Foreign
 open OMA.S_oeis_a338122
 open scoped ComplexConjugate
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 noncomputable def base (n : ℕ) := Complex.exp (2*Real.pi*Complex.I/n)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem root_pow (n j : ℕ) : rootPoint n j=base n^j := by
   dsimp only [base]
   rw [←Complex.exp_nat_mul]
@@ -2060,13 +2002,9 @@ theorem root_pow (n j : ℕ) : rootPoint n j=base n^j := by
   push_cast
   ring
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem pow_root {n : ℕ} (hn : 0<n) (j : ℕ) : (rootPoint n j)^n=1 := by
   rw [root_pow,←pow_mul,Nat.mul_comm,pow_mul,base,(Complex.isPrimitiveRoot_exp n hn.ne').pow_eq_one,one_pow]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem third_order {A B v : ℂ} {t : ℝ} (ha : ‖A‖=1) (hb : ‖B‖=1)
     (hab : A≠B) (hA : A^3=1) (hB : B^3=1) (hv : ‖v‖=1)
     (h : B=A+(t:ℂ)*(A*v)) : orderOf v=12 := by
@@ -2103,8 +2041,6 @@ theorem third_order {A B v : ℂ} {t : ℝ} (ha : ‖A‖=1) (hb : ‖B‖=1)
   have hpos := Nat.le_of_dvd (by decide : 0<12) hd
   interval_cases k <;> norm_num at *
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 /-- A ray's full supporting line can pass another source only when 12 divides n. -/
 theorem twelve_of_incidence {n : ℕ} (hn : 0<n) (i k : Fin 3) (hne : i≠k) (j : ℕ) (t : ℝ)
     (h : rootPoint 3 k=rootPoint 3 i+(t:ℂ)*(rootPoint 3 i*rootPoint n j)) : 12∣n := by
@@ -2121,8 +2057,6 @@ end A338122.Foreign
 namespace A338122.Foreign
 open OMA.S_oeis_a338122
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem exists_positive_ray_iff {n : ℕ} (hn : 0<n) (i k : Fin 3) (hne : i≠k) :
     (∃ j : Fin n, ∃ t : ℝ, 0<t ∧ rootPoint 3 k=rootPoint 3 i+(t:ℂ)*(rootPoint 3 i*rootPoint n j)) ↔
     12∣n := by
@@ -2165,9 +2099,7 @@ section
 namespace A338122.Fans
 open OMA.S_oeis_a338122
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
-theorem foreign_on {n : ℕ} (hn : 0<n) (i k : Fin 3) (hne : i≠k) :
+theorem foreign_on {n : ℕ} (hn : 0<n) (i k : Fin 3) (hne : i≠k := by decide) :
     on n (coord (rs i) (rs k)) ↔ 12∣n := by
   rw [←A338122.Foreign.exists_positive_ray_iff hn i k hne]
   have nz : rs i≠0 := Complex.exp_ne_zero _
@@ -2191,19 +2123,17 @@ theorem foreign_on {n : ℕ} (hn : 0<n) (i k : Fin 3) (hne : i≠k) :
     change rs k=rs i+(t:ℂ)*(rs i*rootPoint n j) at e
     linear_combination e
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem apex_values {n : ℕ} (hn : 2≤n) :
     apexCount n firstSource (rs 1) = (if 12∣n then 0 else 1) ∧
     apexCount n twoSources (rs 0) = (if 12∣n then 0 else 1) := by
   have hpos : 0<n := by omega
   have f (i : Fin 1) : on n (coord (firstSource i) (rs 1)) ↔ 12∣n := by
     fin_cases i
-    exact foreign_on hpos 2 1 (by decide)
+    exact foreign_on hpos 2 1
   have g (i : Fin 2) : on n (coord (twoSources i) (rs 0)) ↔ 12∣n := by
     fin_cases i
-    · exact foreign_on hpos 1 0 (by decide)
-    · exact foreign_on hpos 2 0 (by decide)
+    · exact foreign_on hpos 1 0
+    · exact foreign_on hpos 2 0
   rw [apex_count_value hn,apex_count_value hn]
   by_cases h : 12∣n <;> simp [f,g,h]
 
@@ -2215,8 +2145,6 @@ section
 namespace A338122.Model
 open scoped BigOperators
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def meets (n a b : Nat) : Bool :=
   let d := (12*b+16*n-12*a)%(12*n)
   let e := (12*b+11*n)%(12*n)
@@ -2224,41 +2152,24 @@ def meets (n a b : Nat) : Bool :=
   (0<d && d<6*n && 0<e && e<6*n && 0<h && h<6*n) ||
   (6*n<d && 6*n<e && 6*n<h)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def covered (n c : Nat) : Bool :=
   12*c%(6*n)==5*n%(6*n) || 12*c%(6*n)==7*n%(6*n)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def sumUp (f : Nat → Nat) : Nat → Nat
   | 0 => 0
   | k+1 => f k + sumUp f k
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def prevCovered (n c : ℕ) := 12*c%(6*n)==5*n%(6*n)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def outgoing (n c : ℕ) := sumUp (fun a => (meets n c a).toNat) n
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def incoming (n c : ℕ) := sumUp (fun b => (meets n b c).toNat) n
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def pairTotal (n : ℕ) := sumUp (fun c =>
     (if prevCovered n c then 0 else outgoing n c) +
     (if covered n c then 0 else outgoing n c + incoming n c)) n
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def rayTotal (n : ℕ) := sumUp (fun c =>
     (if prevCovered n c then 0 else 1) + (if covered n c then 0 else 1)) n
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem sumUp_fin (f : ℕ → ℕ) (n : ℕ) : sumUp f n = ∑ j : Fin n, f j := by
   induction n with
   | zero => simp [sumUp]
@@ -2266,16 +2177,12 @@ theorem sumUp_fin (f : ℕ → ℕ) (n : ℕ) : sumUp f n = ∑ j : Fin n, f j :
     rw [Fin.sum_univ_castSucc, sumUp, ih]
     exact add_comm _ _
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem card_bool {α : Type*} [Fintype α] (p : α → Bool) :
     Nat.card {j : α // p j} = ∑ j : α, (p j).toNat := by
   rw [Nat.card_eq_fintype_card,Fintype.card_subtype]
   have e (b : Bool) : b.toNat = if b then 1 else 0 := by cases b <;> rfl
   simp only [e,Finset.sum_boole,Nat.cast_id]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem cardIndicator {α : Type*} [Fintype α] (p : α → Prop) [DecidablePred p] :
     Nat.card {j : α // p j} = ∑ j : α, if p j then 1 else 0 := by
   simp only [Nat.card_eq_fintype_card,Fintype.card_subtype,Finset.sum_boole,Nat.cast_id]
@@ -2288,12 +2195,8 @@ section
 namespace A338122
 open OMA.S_oeis_a338122
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def chordTick (i k : Fin 3) : ℕ := (4*i.val+(if (k.val+3-i.val)%3=1 then 5 else 7))%12
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem triangle_chord (i k : Fin 3) (h : i ≠ k) :
     rootPoint 3 k - rootPoint 3 i = (Real.sqrt 3 : ℂ)*rootPoint 12 (chordTick i k) := by
   rw [at_apex,at_apex,root_scale (n:=12) (s:=1) (by decide),valpower]
@@ -2303,8 +2206,6 @@ theorem triangle_chord (i k : Fin 3) (h : i ≠ k) :
           | apply Complex.ext <;>
               norm_num [pt,point,apex,idx,chordTick,values,Complex.mul_re,Complex.mul_im] <;> nlinarith
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem tickMul (n a b : ℕ) (hn : n≠0) :
     rootPoint n a*rootPoint n b = rootPoint n (a+b) := by
   unfold rootPoint
@@ -2313,8 +2214,6 @@ theorem tickMul (n a b : ℕ) (hn : n≠0) :
   push_cast
   ring
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem finer {n : ℕ} (hn : n≠0) {m : ℕ} (hm : m≠0) (k : ℕ) :
     rootPoint n k = rootPoint (m*n) (m*k) := by
   unfold rootPoint
@@ -2322,12 +2221,8 @@ theorem finer {n : ℕ} (hn : n≠0) {m : ℕ} (hm : m≠0) (k : ℕ) :
   push_cast
   field_simp
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def tick (n : ℕ) (i : Fin 3) (j : ℕ) := 4*n*i.val+12*j
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem direction_tick {n : ℕ} (hn : 0<n) (i : Fin 3) (j : ℕ) :
     rootPoint 3 i*rootPoint n j=rootPoint (12*n) (tick n i j) := by
   have e := finer (n:=3) (by decide) (m:=4*n) (by omega) i.val
@@ -2335,14 +2230,10 @@ theorem direction_tick {n : ℕ} (hn : 0<n) (i : Fin 3) (j : ℕ) :
   rw [e,finer hn.ne' (m:=12) (by decide),tickMul _ _ _ (by omega)]
   rfl
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem displacement_tick {n : ℕ} (hn : 0<n) (i k : Fin 3) (hne : i≠k) :
     rootPoint 3 k-rootPoint 3 i=(Real.sqrt 3:ℂ)*rootPoint (12*n) (n*chordTick i k) := by
   rw [triangle_chord i k hne, finer (n:=12) (by decide) hn.ne' (chordTick i k),Nat.mul_comm n 12]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem shifted_sin {N a b : ℕ} (hN : 0<N) (ha : a≤b+2*N) :
     Real.sin (angle N b-angle N a)=Real.sin (angle N (b+2*N-a)) := by
   have hp : (N:ℝ)≠0 := by exact_mod_cast hN.ne'
@@ -2355,14 +2246,10 @@ theorem shifted_sin {N a b : ℕ} (hN : 0<N) (ha : a≤b+2*N) :
   rw [e]
   simpa using (Real.sin_add_nat_mul_two_pi (angle N b-angle N a) 2).symm
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def sgn (N a b : ℕ) : ℤ :=
   let r := (b+2*N-a)%N
   if 0<r ∧ 2*r<N then 1 else if N<2*r then -1 else 0
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem sign_of_cross {N a b : ℕ} (hN : 0<N) (ha : a≤b+2*N) :
     (0<cross (rootPoint N a) (rootPoint N b) ↔ sgn N a b=1) ∧
     (cross (rootPoint N a) (rootPoint N b)<0 ↔ sgn N a b= -1) := by
@@ -2379,8 +2266,6 @@ end A338122
 namespace A338122
 open OMA.S_oeis_a338122 Complex
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem parallel_scale {u v : ℂ} (hu : u≠0) (h : cross u v=0) : ∃ s : ℝ, v=(s:ℂ)*u := by
   by_cases h₁ : u.re=0
   · have h₂ : u.im≠0 := by intro hi; exact hu (Complex.ext h₁ hi)
@@ -2395,8 +2280,6 @@ theorem parallel_scale {u v : ℂ} (hu : u≠0) (h : cross u v=0) : ∃ s : ℝ,
       unfold cross at h
       linarith only [h]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem pos_cross_iff {A B u v : ℂ} (hu : u≠0) (off : ¬∃ r : ℝ, B=A+(r:ℂ)*u) :
     (∃ t : ℝ, 0<t ∧ ∃ s : ℝ, 0<s ∧ A+(t:ℂ)*u=B+(s:ℂ)*v) ↔
     (0 < cross u v ∧ 0 < cross (B-A) v ∧ 0 < cross (B-A) u) ∨
@@ -2412,8 +2295,6 @@ theorem pos_cross_iff {A B u v : ℂ} (hu : u≠0) (off : ¬∃ r : ℝ, B=A+(r:
     linear_combination -hs
   · exact transverse_rays h
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def edge (n : ℕ) (i k : Fin 3) (a b : ℕ) : Bool :=
   let N := 12*n
   let u := tick n i a
@@ -2422,22 +2303,16 @@ def edge (n : ℕ) (i k : Fin 3) (a b : ℕ) : Bool :=
   let d := sgn N u v
   d != 0 && sgn N q v==d && sgn N q u==d
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def pattern (A B u v : ℂ) : Prop :=
   (0 < cross u v ∧ 0 < cross (B-A) v ∧ 0 < cross (B-A) u) ∨
   (cross u v < 0 ∧ cross (B-A) v < 0 ∧ cross (B-A) u < 0)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem pattern_comm (A B u v : ℂ) : pattern A B u v ↔ pattern B A v u := by
   have he : cross v u = -cross u v := by unfold cross; ring
   have hh (w : ℂ) : cross (A-B) w= -cross (B-A) w := by simp [cross]; ring
   simp only [pattern,he,hh,neg_pos,neg_lt_zero]
   tauto
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem pattern_iff_edge {n : ℕ} (hn : 0<n) (i k : Fin 3) (hne : i≠k) (a b : Fin n) :
     pattern (rootPoint 3 i) (rootPoint 3 k) (rootPoint 3 i*rootPoint n a) (rootPoint 3 k*rootPoint n b)
         ↔ edge n i k a b = true := by
@@ -2467,9 +2342,6 @@ theorem pattern_iff_edge {n : ℕ} (hn : 0<n) (i k : Fin 3) (hne : i≠k) (a b :
   have := ran (tick n i a) (tick n k b)
   grind
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem edge_iff {n : ℕ} (hn : 0<n) (i k : Fin 3) (hne : i≠k) (a b : Fin n)
     (off : ¬∃ t : ℝ, rootPoint 3 k=rootPoint 3 i+(t:ℂ)*(rootPoint 3 i*rootPoint n a)) :
     (∃ t : ℝ, 0<t ∧ ∃ s : ℝ, 0<s ∧ rootPoint 3 i+(t:ℂ)*(rootPoint 3 i*rootPoint n a)=
@@ -2477,8 +2349,6 @@ theorem edge_iff {n : ℕ} (hn : 0<n) (i k : Fin 3) (hne : i≠k) (a b : Fin n)
   exact (pos_cross_iff (mul_ne_zero (Complex.exp_ne_zero _) (Complex.exp_ne_zero _)) off).trans
     (pattern_iff_edge hn i k hne a b)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem edge_comm {n : ℕ} (hn : 0<n) (i k : Fin 3) (hne : i≠k) (a b : Fin n) :
     edge n i k a b = edge n k i b a := by
   apply Bool.eq_iff_iff.mpr
@@ -2490,13 +2360,9 @@ end A338122
 namespace A338122
 open OMA.S_oeis_a338122
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def sideb (n : ℕ) (i k : Fin 3) (a : Fin n) : Bool :=
   (12*a.val)%(6*n) == (if (k.val+3-i.val)%3=1 then 5*n else 7*n)%(6*n)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem source_on_line {n : ℕ} (hn : 0<n) (i k : Fin 3) (hne : i≠k) (a : Fin n) :
     (∃ t : ℝ, rootPoint 3 k=rootPoint 3 i+(t:ℂ)*(rootPoint 3 i*rootPoint n a)) ↔
     cross (rootPoint 3 i*rootPoint n a) (rootPoint 3 k-rootPoint 3 i)=0 := by
@@ -2510,8 +2376,6 @@ theorem source_on_line {n : ℕ} (hn : 0<n) (i k : Fin 3) (hne : i≠k) (a : Fin
     change rootPoint 3 k-rootPoint 3 i=(s:ℂ)*(rootPoint 3 i*rootPoint n a) at hs
     exact ⟨s, by linear_combination hs⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem sign_zero {N a b : ℕ} (hN : 0<N) (ha : a≤b+2*N) :
     cross (rootPoint N a) (rootPoint N b)=0 ↔ sgn N a b=0 := by
   obtain ⟨hp,hn⟩ := sign_of_cross hN ha
@@ -2524,8 +2388,6 @@ theorem sign_zero {N a b : ℕ} (hN : 0<N) (ha : a≤b+2*N) :
     simp [←h,ez]
   · simp [h.ne,hn.mp h]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem sign_zero_mod {m a b : ℕ} (hm : 0 < m) (ha : a ≤ b+4*m) :
     sgn (2*m) a b=0 ↔ a%m=b%m := by
   let t := b+4*m-a
@@ -2570,10 +2432,7 @@ theorem sign_zero_mod {m a b : ℕ} (hm : 0 < m) (ha : a ≤ b+4*m) :
     have h' : a ≡ b [MOD m] := h
     exact (Nat.ModEq.add_left_cancel' a (e.trans h'.symm : a+t ≡ a+0 [MOD m]))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
-theorem side_iff {n : ℕ} (hn : 0<n) (i k : Fin 3) (hne : i≠k) (a : Fin n) :
+theorem side_iff {n : ℕ} (hn : 0<n) (i k : Fin 3) (a : Fin n) (hne : i≠k := by decide) :
     (∃ t : ℝ, rootPoint 3 k = rootPoint 3 i+(t:ℂ)*(rootPoint 3 i*rootPoint n a)) ↔
     sideb n i k a = true := by
   rw [source_on_line hn i k hne, direction_tick hn,displacement_tick hn i k hne]
@@ -2601,35 +2460,25 @@ end
 section
 namespace A338122
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 /-- Two nonzero determinants and the chord tests have matching signs exactly
 when their angular residues lie in the same open half turn. -/
 private def signBand (n k : ℕ) : ℤ := if 0<k ∧ k<6*n then 1 else if 6*n<k then -1 else 0
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem tickSgn (n a b : ℕ) :
     sgn (12*n) a b=signBand n ((b+24*n-a)%(12*n)) := by
   simp only [sgn,signBand]
   rw [show 2*(12*n)=24*n by omega]
   split_ifs <;> omega
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem tripleSigns (n d e h : ℕ) :
     ((signBand n d != 0 && signBand n e == signBand n d && signBand n h == signBand n d) =
     ((0<d && d<6*n && 0<e && e<6*n && 0<h && h<6*n) || (6*n<d && 6*n<e && 6*n<h))) := by
   unfold signBand
   split_ifs <;> simp_all <;> omega
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem mod_steps {x y m : ℕ} (hh : x=y ∨ x=y+m ∨ x=y+m+m) :
     x%m=y%m := by rcases hh with rfl|rfl|rfl <;> simp [Nat.add_mod]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem forward_edge {n : ℕ} (i k : Fin 3) (h : (k.val+3-i.val)%3=1) (a b : Fin n) :
     edge n i k a b = Model.meets n a b := by
   have aa := a.isLt
@@ -2664,64 +2513,50 @@ open A338122.Sweep Polynomial
 
 noncomputable section
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def perRay {m n : ℕ} (A : Fin m → ℂ) (P : ℂ) (c : Fin n) :=
   Nat.card {f : Fin m → Fin n // ∃ t : ℝ, 0<t ∧ P+(t:ℂ)*(P*rootPoint n c) ∈ cell A f}
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def single {n : ℕ} (i k : Fin 3) (a : Fin n) := Nat.card {b : Fin n // edge n i k a b}
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def ties {n : ℕ} (c : Fin n) := Nat.card {p : Fin n × Fin n // edge n 0 1 c p.1 ∧ edge n 0 2 c p.2 ∧
   cyclotomic (n/n.gcd 2) ℚ ∣ reducedSix c p.1 p.2}
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
-private theorem crossed {n : ℕ} (hn : 0<n) (i k : Fin 3) (hne : i≠k) (a b : Fin n)
-    (off : ¬∃ t : ℝ, rs k=rs i+(t:ℂ)*(rs i*rootPoint n a)) :
+private theorem crossed {n : ℕ} (hn : 0<n) (i k : Fin 3) (a b : Fin n)
+    (off : ¬∃ t : ℝ, rs k=rs i+(t:ℂ)*(rs i*rootPoint n a)) (hne : i≠k := by decide) :
     (∃ t, crossAt (rs i) (rs i*rootPoint n a) (rs k) b t) ↔ edge n i k a b := by
   exact edge_iff hn i k hne a b off
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem row_one {n : ℕ} (hn : 2≤n) (c : Fin n) : perRay firstSource (rs 1) c =
     if sideb n 1 2 c then 0 else single 1 2 c + 1 := by
   let d := rs 1*rootPoint n c
   have hd : d≠0 := mul_ne_zero (Complex.exp_ne_zero _) (Complex.exp_ne_zero _)
-  have ht := side_iff (show 0<n by omega) 1 2 (by decide) c
+  have ht := side_iff (show 0<n by omega) 1 2 c
   by_cases h : sideb n 1 2 c = true
   · rw [if_pos h]
     apply cells_on_covered_ray hn firstSource (rs 1) d
-    exact fun t _ => ⟨0,source_line_covered c 2 1 (by decide) (ht.mpr h) t⟩
+    exact fun t _ => ⟨0,source_line_covered c 2 1 (ht.mpr h) t⟩
   · rw [if_neg h]
     have off := ht.not.mpr h
     have hh := cells_on_one_fan hn firstSource (rs 1) d hd (Complex.exp_ne_zero _) off
-    have e (a : Fin n) := crossed (show 0<n by omega) 1 2 (by decide) c a off
+    have e (a : Fin n) := crossed (show 0<n by omega) 1 2 c a off
     exact hh.trans (congrArg (·+1) (Nat.card_congr (Equiv.subtypeEquivRight e)))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def firstCovered {n : ℕ} (c : Fin n) := sideb n 0 1 c || sideb n 0 2 c
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem row_two {n : ℕ} (hn : 2≤n) (c : Fin n) :
     (perRay twoSources (rs 0) c:ℤ) = if firstCovered c then 0 else
       (single 0 1 c:ℤ)+(single 0 2 c:ℤ)+1-(ties c:ℤ) := by
   classical
   let d := rs 0*rootPoint n c
   have hd : d≠0 := mul_ne_zero (Complex.exp_ne_zero _) (Complex.exp_ne_zero _)
-  have ht1 := side_iff (show 0<n by omega) 0 1 (by decide) c
-  have ht2 := side_iff (show 0<n by omega) 0 2 (by decide) c
+  have ht1 := side_iff (show 0<n by omega) 0 1 c
+  have ht2 := side_iff (show 0<n by omega) 0 2 c
   by_cases h : firstCovered c = true
   · rw [if_pos h]
     have hcov : ∀ t : ℝ, 0<t → ∃ i, on n (coord (twoSources i) (rs 0+(t:ℂ)*d)) := by
       intro t _
       rcases Bool.or_eq_true_iff.mp h with h|h
-      · exact ⟨0,source_line_covered c 1 0 (by decide) (ht1.mpr h) t⟩
-      · exact ⟨1,source_line_covered c 2 0 (by decide) (ht2.mpr h) t⟩
+      · exact ⟨0,source_line_covered c 1 0 (ht1.mpr h) t⟩
+      · exact ⟨1,source_line_covered c 2 0 (ht2.mpr h) t⟩
     exact_mod_cast cells_on_covered_ray hn twoSources (rs 0) d hcov
   · rw [if_neg h]
     have h1 : ¬sideb n 0 1 c=true := fun h' => h (Bool.or_eq_true_iff.mpr (Or.inl h'))
@@ -2735,8 +2570,8 @@ theorem row_two {n : ℕ} (hn : 2≤n) (c : Fin n) :
     have ha (i : Fin 2) : twoSources i ≠ 0 := by
       fin_cases i <;> exact Complex.exp_ne_zero _
     have hh := cells_on_two_fans hn twoSources (rs 0) d hd ha off
-    have e1 (a : Fin n) := crossed (show 0<n by omega) 0 1 (by decide) c a o1
-    have e2 (a : Fin n) := crossed (show 0<n by omega) 0 2 (by decide) c a o2
+    have e1 (a : Fin n) := crossed (show 0<n by omega) 0 1 c a o1
+    have e2 (a : Fin n) := crossed (show 0<n by omega) 0 2 c a o2
     have og (i : Fin 2) : ¬∃ t : ℝ, rootPoint 3 (i.val+1)=rs 0+(t:ℂ)*d := by
       fin_cases i
       · exact o1
@@ -2770,12 +2605,8 @@ namespace A338122.Fans
 open OMA.R_oeis_a338122_R1 A338122.Model
 open scoped BigOperators
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 noncomputable def tieTotal (n : ℕ) := ∑ c : Fin n, if Model.covered n c then 0 else ties c
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem single_next {n : ℕ} (i k : Fin 3) (h : (k.val+3-i.val)%3=1) (c : Fin n) :
     single i k c = outgoing n c := by
   unfold single
@@ -2783,8 +2614,6 @@ private theorem single_next {n : ℕ} (i k : Fin 3) (h : (k.val+3-i.val)%3=1) (c
   simp only [forward_edge i k h]
   exact (sumUp_fin (fun b => (meets n c b).toNat) n).symm
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem single_prev {n : ℕ} (c : Fin n) : single 0 2 c = incoming n c := by
   unfold single
   rw [card_bool]
@@ -2793,8 +2622,6 @@ private theorem single_prev {n : ℕ} (c : Fin n) : single 0 2 c = incoming n c 
   simp only [e]
   exact (sumUp_fin (fun b => (meets n b c).toNat) n).symm
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem row_totals {n : ℕ} (hn : 2≤n) : rayCount n firstSource (rs 1) +
     rayCount n twoSources (rs 0) + tieTotal n = rayTotal n + pairTotal n := by
   have one (c : Fin n) := row_one hn c
@@ -2820,8 +2647,6 @@ theorem row_totals {n : ℕ} (hn : 2≤n) : rayCount n firstSource (rs 1) +
   simp only [Finset.sum_add_distrib]
   exact et
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem seed_iff_certificate : H1 ↔ ∀ n : ℕ, 3≤n → n≤122 →
     4*((n:ℤ)+(rayTotal n:ℤ)+(pairTotal n:ℤ)-(tieTotal n:ℤ)-
       2*(if 12∣n then (0:ℤ) else 1)) = numerator n := by
@@ -2838,8 +2663,6 @@ section
 
 namespace OMA.A338122Certificate
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def residueData : Array (ℕ × ℕ) := #[
  (2,1),
  (2,1),
@@ -2966,103 +2789,9 @@ def residueData : Array (ℕ × ℕ) := #[
  (2,1)
 ]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def residueCertificate (m p w : ℕ) : Prop :=
   0 < m ∧ Nat.Prime p ∧ w^m%p = 1 ∧ ∀ k ∈ m.primeFactors, w^(m/k)%p ≠ 1
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem residue_table : ∀ i : Fin 120,
     let n := i.val+3
     let m := n / n.gcd 2
@@ -3461,8 +3190,6 @@ theorem residue_table : ∀ i : Fin 120,
   · exact primitiveData121
   · exact primitiveData61
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem certified_primitive {m p w : ℕ} (cert : residueCertificate m p w) :
     IsPrimitiveRoot (w : ZMod p) m := by
   obtain ⟨hm,hp,hw,rest⟩ := cert
@@ -3484,8 +3211,6 @@ end
 
 section
 namespace OMA.A338122Count
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def params : Array (ℕ × ℕ) := #[
  (2,1),
  (2,1),
@@ -3615,8 +3340,6 @@ end OMA.A338122Count
 namespace OMA.A338122Count
 open OMA.A338122Certificate
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 /-- Oriented local indices for two fans in counterclockwise cyclic order. -/
 def meets (n a b : Nat) : Bool :=
   let d := (12*b+16*n-12*a)%(12*n)
@@ -3625,19 +3348,13 @@ def meets (n a b : Nat) : Bool :=
   (0<d && d<6*n && 0<e && e<6*n && 0<h && h<6*n) ||
   (6*n<d && 6*n<e && 6*n<h)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def covered (n c : Nat) : Bool :=
   12*c%(6*n)==5*n%(6*n) || 12*c%(6*n)==7*n%(6*n)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def sumUp (f : Nat → Nat) : Nat → Nat
   | 0 => 0
   | k+1 => f k + sumUp f k
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 /-- Small cyclic shifts used only to certify actual equalities. -/
 def shifts (m : Nat) : List Nat :=
   if m==2 then [1]
@@ -3732,8 +3449,6 @@ def shifts (m : Nat) : List Nat :=
   else if m==121 then [11]
   else []
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem sumUp_congr {f g : Nat → Nat} {k : Nat} (h : ∀ i<k, f i=g i) :
     sumUp f k=sumUp g k := by
   induction k with
@@ -3741,20 +3456,11 @@ theorem sumUp_congr {f g : Nat → Nat} {k : Nat} (h : ∀ i<k, f i=g i) :
   | succ k ih =>
     simp only [sumUp]
     rw [h k (by omega),ih fun i hi => h i (by omega)]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def args (m p w b c : Nat) : Nat × Nat :=
   let x := w^(b%m)%p
   let y := w^(c%m)%p
   ((1+2*p-x-y)%p,(x*y+2*p-x-y)%p)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
-def sliceHit (m p w b c : Nat) : Bool :=
-  let dh:=args m p w b c
-  dh.2^m%p == dh.1^m%p
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def residueHit (m p w a b c : Nat) : Bool :=
   let dh:=args m p w b c
   dh.1*(w^(a%m)%p)%p == dh.2
@@ -3767,8 +3473,6 @@ section
 namespace OMA.A338122Count
 open OMA.A338122Certificate Polynomial
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem sumUp_toFin (f : ℕ → ℕ) (k : ℕ) :
     sumUp f k = ∑ i : Fin k, f i.val := by
   induction k with
@@ -3776,14 +3480,10 @@ theorem sumUp_toFin (f : ℕ → ℕ) (k : ℕ) :
   | succ k ih => simp only [sumUp,Fin.sum_univ_castSucc,Fin.val_castSucc,Fin.val_last,ih,
       add_comm]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 noncomputable def tieFiber (n m c b : ℕ) : ℕ :=
   Nat.card {a : Fin n // meets n b c = true ∧ meets n c a.val = true ∧
     cyclotomic m ℚ ∣ reducedSix a.val b c}
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 /-- The nonzero residue denominator selects just one reduced exponent. -/
 theorem residueHit_unique {m p w a b c s : ℕ} (hm : 0 < m) (hpp : Nat.Prime p)
     (hp : IsPrimitiveRoot (w : ZMod p) m) (hs : s < m)
@@ -3814,8 +3514,6 @@ section
 namespace A338122.Numeric
 open A338122.Model
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def numerator (n : ℕ) : ℤ :=
   let r := n%120
   let lin : ℤ := match r%12 with
@@ -3825,8 +3523,6 @@ def numerator (n : ℕ) : ℤ :=
     | 1 => -10 | 3 => -2 | 4 | 8 => if r%24=4 ∨ r%24=20 then 24 else 48
     | 5 => -6 | 6 => 24 | 7 => 8 | 9 => 4 | 11 => -12 | _ => 0
   3*(n:ℤ)^2 + lin*n+offset
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def columns : Array (ℕ × ℕ) := #[
   (3,0),
   (12,4),
@@ -3949,14 +3645,10 @@ def columns : Array (ℕ × ℕ) := #[
   (10980,30),
   (11163,181)]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def columnCheck (n a b : ℕ) : Prop :=
   4*((n:ℤ)+(rayTotal n:ℤ)+(a:ℤ)-(b:ℤ)-2*(if 12∣n then (0:ℤ) else 1)) = numerator n ∧
     b < 1048576
 private instance (n a b : ℕ) : Decidable (columnCheck n a b) := by unfold columnCheck; infer_instance
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem column_combination : ∀ i : Fin 120, let n := i.val+3
     let pt := columns[i.val]!
     4*((n:ℤ)+(rayTotal n:ℤ)+(pt.1:ℤ)-(pt.2:ℤ)-2*(if 12∣n then (0:ℤ) else 1)) = numerator n ∧
@@ -4210,25 +3902,17 @@ end
 section
 namespace FiniteFanPairs
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 /-- In ticks of 1/(12n) revolution, the old-ray angle is 12*j plus an offset.
 For lo < 12*j+off < hi, j lies in the half-open interval [low,high). -/
 def low (n off lo : Nat) := min n ((lo+1-off+11)/12)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def high (n off hi : Nat) := min n ((hi-off+11)/12)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 /-- Count j in range n satisfying two strict angular inequalities
 on their specified full-turn translates. -/
 def box (n u v d e : Nat) : Nat :=
   min (high n u (d+6*n)) (high n v (e+6*n)) -
   max (low n u d) (low n v e)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 /-- The three translates at 0,12n,24n account for the entire index range. -/
 def intersectBands (n u v s t : Nat) : Nat :=
   let d:=s*(6*n)
@@ -4238,29 +3922,21 @@ def intersectBands (n u v s t : Nat) : Nat :=
   box n u v (d+24*n) e + box n u v (d+24*n) (e+12*n) + box n u v (d+24*n) (e+24*n)
 
 -- Count crossings on the c-th ray of the next source, with the preceding fan.
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def incoming (n c : Nat) : Nat :=
   let side := (12*c+11*n)%(12*n)
   if 0<side && side<6*n then intersectBands n (20*n-12*c) (7*n) 1 0
   else if 6*n<side then intersectBands n (20*n-12*c) (7*n) 0 1 else 0
 
 -- Count crossings on the c-th ray, with the third (cyclically next) fan.
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def outgoing (n c : Nat) : Nat :=
   let side := (12*c+7*n)%(12*n)
   if 0<side && side<6*n then intersectBands n (16*n-12*c) (11*n) 0 0
   else if 6*n<side then intersectBands n (16*n-12*c) (11*n) 1 1 else 0
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def sumUp (f : Nat → Nat) : Nat → Nat
   | 0 => 0
   | k+1 => f k+sumUp f k
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def pairCount (n : Nat) : Nat := sumUp (fun c =>
   let sc := 12*c%(6*n)
   let prev := sc==7*n%(6*n)
@@ -4268,8 +3944,6 @@ def pairCount (n : Nat) : Nat := sumUp (fun c =>
   (if next then 0 else outgoing n c) +
   (if prev || next then 0 else incoming n c+outgoing n c)) n
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem memAngularInterval {n off lo hi j : Nat} (hj : j<n) :
     low n off lo ≤ j ∧ j<high n off hi ↔ lo<12*j+off ∧ 12*j+off<hi := by
   unfold low high
@@ -4277,12 +3951,8 @@ theorem memAngularInterval {n off lo hi j : Nat} (hj : j<n) :
 
 end FiniteFanPairs
 namespace FiniteFanPairs
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def intervalFlag (l u x : Nat) : Nat := if l<x ∧ x<u then 1 else 0
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem turnCases {n x : Nat} (hn : 0<n) (hx : x<36*n) :
     x<12*n ∧ x%(12*n)=x ∨
     12*n≤x ∧ x<24*n ∧ x%(12*n)=x-12*n ∨
@@ -4298,22 +3968,16 @@ theorem turnCases {n x : Nat} (hn : 0<n) (hx : x<36*n) :
   rw [Nat.mod_eq_sub_mod h3, Nat.mod_eq_of_lt (by omega)]
   omega
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem flag_period {n x l u : Nat} (hn : 0<n) (hx : x<36*n) (hu : u≤12*n) :
     intervalFlag l u (x%(12*n)) = intervalFlag l u x +
       intervalFlag (l+12*n) (u+12*n) x + intervalFlag (l+24*n) (u+24*n) x := by
   rcases turnCases hn hx with ⟨hx,h⟩ | ⟨hx,hx',h⟩ | ⟨hx,h⟩ <;>
     rw [h] <;> unfold intervalFlag <;> split_ifs <;> omega
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem sumUp_add (f g : Nat → Nat) (k : Nat) :
     sumUp f k + sumUp g k = sumUp (fun j => f j+g j) k := by
   induction k <;> simp_all [sumUp] <;> omega
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem sumUp_ext {f g : Nat → Nat} {k : Nat} (hh : ∀j<k,f j=g j) :
     sumUp f k=sumUp g k := by
   induction k with
@@ -4322,8 +3986,6 @@ theorem sumUp_ext {f g : Nat → Nat} {k : Nat} (hh : ∀j<k,f j=g j) :
     simp only [sumUp]
     rw [hh k (by omega), ih (fun j hj => hh j (by omega))]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem sumUp_interval (l u k : Nat) :
     sumUp (fun j => if l≤j ∧ j<u then 1 else 0) k = min k u-min k l := by
   induction k with
@@ -4333,8 +3995,6 @@ theorem sumUp_interval (l u k : Nat) :
     simp only [Nat.min_def]
     split_ifs <;> omega
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem box_exact (n u v d e : Nat) :
     box n u v d e = sumUp (fun j =>
       intervalFlag d (d+6*n) (12*j+u)*intervalFlag e (e+6*n) (12*j+v)) n := by
@@ -4354,10 +4014,8 @@ theorem box_exact (n u v d e : Nat) :
   unfold intervalFlag
   split_ifs <;> omega
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem intersectBands_exact (n u v s t : Nat) (hn : 0<n)
-    (hu : u≤24*n) (hv : v≤24*n) (hs : s<2) (ht : t<2) :
+    (hu : u≤24*n := by omega) (hv : v≤24*n := by omega) (hs : s<2 := by decide) (ht : t<2 := by decide) :
     intersectBands n u v s t = sumUp (fun j =>
       intervalFlag (s*(6*n)) (s*(6*n)+6*n) ((12*j+u)%(12*n)) *
       intervalFlag (t*(6*n)) (t*(6*n)+6*n) ((12*j+v)%(12*n))) n := by
@@ -4374,8 +4032,6 @@ theorem intersectBands_exact (n u v s t : Nat) (hn : 0<n)
 end FiniteFanPairs
 
 namespace FiniteFanPairs
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem complementary (n x y : Nat) (hn : 0<n) (hx : x<36*n) (hy : y<36*n)
    (h : x+y=36*n) :
    (0<x%(12*n) ∧ x%(12*n)<6*n ↔ 6*n<y%(12*n)) ∧
@@ -4384,13 +4040,9 @@ theorem complementary (n x y : Nat) (hn : 0<n) (hx : x<36*n) (hy : y<36*n)
     rcases turnCases hn hy with ⟨hy,h2⟩ | ⟨hy,hy',h2⟩ | ⟨hy,h2⟩ <;>
     rw [h1,h2] <;> omega
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem bool_as_flag (b : Bool) : b.toNat = (if b=true then 1 else 0) := by
   cases b <;> rfl
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem incoming_direct {n c : Nat} (hn : 0<n) (hc : c<n) :
     incoming n c = sumUp (fun j => (OMA.A338122Count.meets n j c).toNat) n := by
   have rev (j : Nat) (hj : j<n) := complementary n (12*c+16*n-12*j) (12*j+20*n-12*c)
@@ -4399,7 +4051,7 @@ theorem incoming_direct {n c : Nat} (hn : 0<n) (hc : c<n) :
   simp only [Bool.and_eq_true,decide_eq_true_eq]
   split
   · rename_i h
-    rw [intersectBands_exact _ _ _ _ _ hn (by omega) (by omega) (by decide) (by decide)]
+    rw [intersectBands_exact _ _ _ _ _ hn]
     apply sumUp_ext
     intro j hj
     have hr:=rev j hj
@@ -4411,7 +4063,7 @@ theorem incoming_direct {n c : Nat} (hn : 0<n) (hc : c<n) :
   · rename_i h
     split
     · rename_i h'
-      rw [intersectBands_exact _ _ _ _ _ hn (by omega) (by omega) (by decide) (by decide)]
+      rw [intersectBands_exact _ _ _ _ _ hn]
       apply sumUp_ext
       intro j hj
       have hr:=rev j hj
@@ -4429,15 +4081,13 @@ theorem incoming_direct {n c : Nat} (hn : 0<n) (hc : c<n) :
         Bool.and_eq_true,decide_eq_true_eq]
       split_ifs <;> omega
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem outgoing_direct {n c : Nat} (hn : 0<n) (hc : c<n) :
     outgoing n c = sumUp (fun j => (OMA.A338122Count.meets n c j).toNat) n := by
   unfold outgoing
   simp only [Bool.and_eq_true,decide_eq_true_eq]
   split
   · rename_i h
-    rw [intersectBands_exact _ _ _ _ _ hn (by omega) (by omega) (by decide) (by decide)]
+    rw [intersectBands_exact _ _ _ _ _ hn]
     apply sumUp_ext
     intro j hj
     have hve : 12*j+(16*n-12*c)=12*j+16*n-12*c := by omega
@@ -4447,7 +4097,7 @@ theorem outgoing_direct {n c : Nat} (hn : 0<n) (hc : c<n) :
   · rename_i h
     split
     · rename_i h'
-      rw [intersectBands_exact _ _ _ _ _ hn (by omega) (by omega) (by decide) (by decide)]
+      rw [intersectBands_exact _ _ _ _ _ hn]
       apply sumUp_ext
       intro j hj
       have hm:=Nat.mod_lt (12*j+11*n) (by omega : 0<12*n)
@@ -4466,26 +4116,15 @@ theorem outgoing_direct {n c : Nat} (hn : 0<n) (hc : c<n) :
       split_ifs <;> omega
 end FiniteFanPairs
 
-namespace FiniteFanPairs
-end FiniteFanPairs
-
 end
 
 section
 namespace FiniteFanPairs
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def strictPair (a : Nat) (f : Nat → Nat) : Nat := match a with
   | 0 => f 0
   | x+1 => f (x+1)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem strictPair_eq (a : Nat) (f : Nat → Nat) : strictPair a f = f a := by cases a <;> rfl
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def overlap (l₀ h₀ l₁ h₁ : Nat) := min h₀ h₁ - max l₀ l₁
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def cachedBands (n u v s t : Nat) : Nat :=
   strictPair (s*(6*n)) fun d => strictPair (t*(6*n)) fun e =>
   strictPair (low n u d) fun ld₀ => strictPair (high n u (d+6*n)) fun hd₀ =>
@@ -4497,30 +4136,20 @@ private def cachedBands (n u v s t : Nat) : Nat :=
   overlap ld₀ hd₀ le₀ he₀ + overlap ld₀ hd₀ le₁ he₁ + overlap ld₀ hd₀ le₂ he₂ +
   overlap ld₁ hd₁ le₀ he₀ + overlap ld₁ hd₁ le₁ he₁ + overlap ld₁ hd₁ le₂ he₂ +
   overlap ld₂ hd₂ le₀ he₀ + overlap ld₂ hd₂ le₁ he₁ + overlap ld₂ hd₂ le₂ he₂
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem cachedBands_eq (n u v s t : Nat) : cachedBands n u v s t=intersectBands n u v s t := by
   simp only [cachedBands,strictPair_eq,overlap,intersectBands,box]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def cachedInc (n c : Nat) : Nat :=
   strictPair ((12*c+11*n)%(12*n)) fun side =>
   if 0<side && side<6*n then cachedBands n (20*n-12*c) (7*n) 1 0
   else if 6*n<side then cachedBands n (20*n-12*c) (7*n) 0 1 else 0
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def cachedOut (n c : Nat) : Nat :=
   strictPair ((12*c+7*n)%(12*n)) fun side =>
   if 0<side && side<6*n then cachedBands n (16*n-12*c) (11*n) 0 0
   else if 6*n<side then cachedBands n (16*n-12*c) (11*n) 1 1 else 0
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem sumAsFin (n : Nat) (f : Nat → Nat) : sumUp f n = ∑ c : Fin n, f c.val := by
   induction n with
   | zero => simp [sumUp]
   | succ n h => simp only [sumUp,Fin.sum_univ_castSucc,Fin.val_castSucc,Fin.val_last,h,add_comm]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem summedSides (n : Nat) (hn : 0<n) : sumUp (incoming n) n = sumUp (outgoing n) n := by
   calc
     _ = ∑ c : Fin n, ∑ j : Fin n, (OMA.A338122Count.meets n j c).toNat := by
@@ -4534,18 +4163,12 @@ private theorem summedSides (n : Nat) (hn : 0<n) : sumUp (incoming n) n = sumUp 
       apply Finset.sum_congr rfl
       intro c _
       rw [outgoing_direct hn c.isLt,sumAsFin]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def omitted (n c : Nat) : Nat :=
   strictPair (12*c%(6*n)) fun sc =>
   if sc==5*n%(6*n) then strictPair (cachedOut n c) fun o => o + (cachedInc n c + o)
   else if sc==7*n%(6*n) then cachedInc n c + cachedOut n c else 0
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def oneSidePair (n : Nat) := 3*sumUp (cachedOut n) n - sumUp (omitted n) n
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
-private theorem oneSidePair_eq (n : Nat) (hn : 0<n) : oneSidePair n = pairCount n := by
+private theorem oneSidePair_eq (n : Nat) (hn : 0<n := by decide) : oneSidePair n = pairCount n := by
   have ht : pairCount n + sumUp (omitted n) n =
       sumUp (outgoing n) n + (sumUp (incoming n) n + sumUp (outgoing n) n) := by
     unfold pairCount
@@ -4560,8 +4183,6 @@ private theorem oneSidePair_eq (n : Nat) (hn : 0<n) : oneSidePair n = pairCount 
   unfold oneSidePair
   rw [ho]
   omega
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem fastPairColumns : ∀ i : Fin 120, pairCount (i.val+3)=A338122.Numeric.columns[i.val]!.1 := by
   have pairRow3 : oneSidePair 3 = 3 := by decide +kernel
   have pairRow4 : oneSidePair 4 = 12 := by decide +kernel
@@ -4683,126 +4304,126 @@ theorem fastPairColumns : ∀ i : Fin 120, pairCount (i.val+3)=A338122.Numeric.c
   have pairRow120 : oneSidePair 120 = 10150 := by decide +kernel
   have pairRow121 : oneSidePair 121 = 10980 := by decide +kernel
   have pairRow122 : oneSidePair 122 = 11163 := by decide +kernel
-  refine Fin.cases ((oneSidePair_eq 3 (by decide)).symm.trans pairRow3) ?_
-  refine Fin.cases ((oneSidePair_eq 4 (by decide)).symm.trans pairRow4) ?_
-  refine Fin.cases ((oneSidePair_eq 5 (by decide)).symm.trans pairRow5) ?_
-  refine Fin.cases ((oneSidePair_eq 6 (by decide)).symm.trans pairRow6) ?_
-  refine Fin.cases ((oneSidePair_eq 7 (by decide)).symm.trans pairRow7) ?_
-  refine Fin.cases ((oneSidePair_eq 8 (by decide)).symm.trans pairRow8) ?_
-  refine Fin.cases ((oneSidePair_eq 9 (by decide)).symm.trans pairRow9) ?_
-  refine Fin.cases ((oneSidePair_eq 10 (by decide)).symm.trans pairRow10) ?_
-  refine Fin.cases ((oneSidePair_eq 11 (by decide)).symm.trans pairRow11) ?_
-  refine Fin.cases ((oneSidePair_eq 12 (by decide)).symm.trans pairRow12) ?_
-  refine Fin.cases ((oneSidePair_eq 13 (by decide)).symm.trans pairRow13) ?_
-  refine Fin.cases ((oneSidePair_eq 14 (by decide)).symm.trans pairRow14) ?_
-  refine Fin.cases ((oneSidePair_eq 15 (by decide)).symm.trans pairRow15) ?_
-  refine Fin.cases ((oneSidePair_eq 16 (by decide)).symm.trans pairRow16) ?_
-  refine Fin.cases ((oneSidePair_eq 17 (by decide)).symm.trans pairRow17) ?_
-  refine Fin.cases ((oneSidePair_eq 18 (by decide)).symm.trans pairRow18) ?_
-  refine Fin.cases ((oneSidePair_eq 19 (by decide)).symm.trans pairRow19) ?_
-  refine Fin.cases ((oneSidePair_eq 20 (by decide)).symm.trans pairRow20) ?_
-  refine Fin.cases ((oneSidePair_eq 21 (by decide)).symm.trans pairRow21) ?_
-  refine Fin.cases ((oneSidePair_eq 22 (by decide)).symm.trans pairRow22) ?_
-  refine Fin.cases ((oneSidePair_eq 23 (by decide)).symm.trans pairRow23) ?_
-  refine Fin.cases ((oneSidePair_eq 24 (by decide)).symm.trans pairRow24) ?_
-  refine Fin.cases ((oneSidePair_eq 25 (by decide)).symm.trans pairRow25) ?_
-  refine Fin.cases ((oneSidePair_eq 26 (by decide)).symm.trans pairRow26) ?_
-  refine Fin.cases ((oneSidePair_eq 27 (by decide)).symm.trans pairRow27) ?_
-  refine Fin.cases ((oneSidePair_eq 28 (by decide)).symm.trans pairRow28) ?_
-  refine Fin.cases ((oneSidePair_eq 29 (by decide)).symm.trans pairRow29) ?_
-  refine Fin.cases ((oneSidePair_eq 30 (by decide)).symm.trans pairRow30) ?_
-  refine Fin.cases ((oneSidePair_eq 31 (by decide)).symm.trans pairRow31) ?_
-  refine Fin.cases ((oneSidePair_eq 32 (by decide)).symm.trans pairRow32) ?_
-  refine Fin.cases ((oneSidePair_eq 33 (by decide)).symm.trans pairRow33) ?_
-  refine Fin.cases ((oneSidePair_eq 34 (by decide)).symm.trans pairRow34) ?_
-  refine Fin.cases ((oneSidePair_eq 35 (by decide)).symm.trans pairRow35) ?_
-  refine Fin.cases ((oneSidePair_eq 36 (by decide)).symm.trans pairRow36) ?_
-  refine Fin.cases ((oneSidePair_eq 37 (by decide)).symm.trans pairRow37) ?_
-  refine Fin.cases ((oneSidePair_eq 38 (by decide)).symm.trans pairRow38) ?_
-  refine Fin.cases ((oneSidePair_eq 39 (by decide)).symm.trans pairRow39) ?_
-  refine Fin.cases ((oneSidePair_eq 40 (by decide)).symm.trans pairRow40) ?_
-  refine Fin.cases ((oneSidePair_eq 41 (by decide)).symm.trans pairRow41) ?_
-  refine Fin.cases ((oneSidePair_eq 42 (by decide)).symm.trans pairRow42) ?_
-  refine Fin.cases ((oneSidePair_eq 43 (by decide)).symm.trans pairRow43) ?_
-  refine Fin.cases ((oneSidePair_eq 44 (by decide)).symm.trans pairRow44) ?_
-  refine Fin.cases ((oneSidePair_eq 45 (by decide)).symm.trans pairRow45) ?_
-  refine Fin.cases ((oneSidePair_eq 46 (by decide)).symm.trans pairRow46) ?_
-  refine Fin.cases ((oneSidePair_eq 47 (by decide)).symm.trans pairRow47) ?_
-  refine Fin.cases ((oneSidePair_eq 48 (by decide)).symm.trans pairRow48) ?_
-  refine Fin.cases ((oneSidePair_eq 49 (by decide)).symm.trans pairRow49) ?_
-  refine Fin.cases ((oneSidePair_eq 50 (by decide)).symm.trans pairRow50) ?_
-  refine Fin.cases ((oneSidePair_eq 51 (by decide)).symm.trans pairRow51) ?_
-  refine Fin.cases ((oneSidePair_eq 52 (by decide)).symm.trans pairRow52) ?_
-  refine Fin.cases ((oneSidePair_eq 53 (by decide)).symm.trans pairRow53) ?_
-  refine Fin.cases ((oneSidePair_eq 54 (by decide)).symm.trans pairRow54) ?_
-  refine Fin.cases ((oneSidePair_eq 55 (by decide)).symm.trans pairRow55) ?_
-  refine Fin.cases ((oneSidePair_eq 56 (by decide)).symm.trans pairRow56) ?_
-  refine Fin.cases ((oneSidePair_eq 57 (by decide)).symm.trans pairRow57) ?_
-  refine Fin.cases ((oneSidePair_eq 58 (by decide)).symm.trans pairRow58) ?_
-  refine Fin.cases ((oneSidePair_eq 59 (by decide)).symm.trans pairRow59) ?_
-  refine Fin.cases ((oneSidePair_eq 60 (by decide)).symm.trans pairRow60) ?_
-  refine Fin.cases ((oneSidePair_eq 61 (by decide)).symm.trans pairRow61) ?_
-  refine Fin.cases ((oneSidePair_eq 62 (by decide)).symm.trans pairRow62) ?_
-  refine Fin.cases ((oneSidePair_eq 63 (by decide)).symm.trans pairRow63) ?_
-  refine Fin.cases ((oneSidePair_eq 64 (by decide)).symm.trans pairRow64) ?_
-  refine Fin.cases ((oneSidePair_eq 65 (by decide)).symm.trans pairRow65) ?_
-  refine Fin.cases ((oneSidePair_eq 66 (by decide)).symm.trans pairRow66) ?_
-  refine Fin.cases ((oneSidePair_eq 67 (by decide)).symm.trans pairRow67) ?_
-  refine Fin.cases ((oneSidePair_eq 68 (by decide)).symm.trans pairRow68) ?_
-  refine Fin.cases ((oneSidePair_eq 69 (by decide)).symm.trans pairRow69) ?_
-  refine Fin.cases ((oneSidePair_eq 70 (by decide)).symm.trans pairRow70) ?_
-  refine Fin.cases ((oneSidePair_eq 71 (by decide)).symm.trans pairRow71) ?_
-  refine Fin.cases ((oneSidePair_eq 72 (by decide)).symm.trans pairRow72) ?_
-  refine Fin.cases ((oneSidePair_eq 73 (by decide)).symm.trans pairRow73) ?_
-  refine Fin.cases ((oneSidePair_eq 74 (by decide)).symm.trans pairRow74) ?_
-  refine Fin.cases ((oneSidePair_eq 75 (by decide)).symm.trans pairRow75) ?_
-  refine Fin.cases ((oneSidePair_eq 76 (by decide)).symm.trans pairRow76) ?_
-  refine Fin.cases ((oneSidePair_eq 77 (by decide)).symm.trans pairRow77) ?_
-  refine Fin.cases ((oneSidePair_eq 78 (by decide)).symm.trans pairRow78) ?_
-  refine Fin.cases ((oneSidePair_eq 79 (by decide)).symm.trans pairRow79) ?_
-  refine Fin.cases ((oneSidePair_eq 80 (by decide)).symm.trans pairRow80) ?_
-  refine Fin.cases ((oneSidePair_eq 81 (by decide)).symm.trans pairRow81) ?_
-  refine Fin.cases ((oneSidePair_eq 82 (by decide)).symm.trans pairRow82) ?_
-  refine Fin.cases ((oneSidePair_eq 83 (by decide)).symm.trans pairRow83) ?_
-  refine Fin.cases ((oneSidePair_eq 84 (by decide)).symm.trans pairRow84) ?_
-  refine Fin.cases ((oneSidePair_eq 85 (by decide)).symm.trans pairRow85) ?_
-  refine Fin.cases ((oneSidePair_eq 86 (by decide)).symm.trans pairRow86) ?_
-  refine Fin.cases ((oneSidePair_eq 87 (by decide)).symm.trans pairRow87) ?_
-  refine Fin.cases ((oneSidePair_eq 88 (by decide)).symm.trans pairRow88) ?_
-  refine Fin.cases ((oneSidePair_eq 89 (by decide)).symm.trans pairRow89) ?_
-  refine Fin.cases ((oneSidePair_eq 90 (by decide)).symm.trans pairRow90) ?_
-  refine Fin.cases ((oneSidePair_eq 91 (by decide)).symm.trans pairRow91) ?_
-  refine Fin.cases ((oneSidePair_eq 92 (by decide)).symm.trans pairRow92) ?_
-  refine Fin.cases ((oneSidePair_eq 93 (by decide)).symm.trans pairRow93) ?_
-  refine Fin.cases ((oneSidePair_eq 94 (by decide)).symm.trans pairRow94) ?_
-  refine Fin.cases ((oneSidePair_eq 95 (by decide)).symm.trans pairRow95) ?_
-  refine Fin.cases ((oneSidePair_eq 96 (by decide)).symm.trans pairRow96) ?_
-  refine Fin.cases ((oneSidePair_eq 97 (by decide)).symm.trans pairRow97) ?_
-  refine Fin.cases ((oneSidePair_eq 98 (by decide)).symm.trans pairRow98) ?_
-  refine Fin.cases ((oneSidePair_eq 99 (by decide)).symm.trans pairRow99) ?_
-  refine Fin.cases ((oneSidePair_eq 100 (by decide)).symm.trans pairRow100) ?_
-  refine Fin.cases ((oneSidePair_eq 101 (by decide)).symm.trans pairRow101) ?_
-  refine Fin.cases ((oneSidePair_eq 102 (by decide)).symm.trans pairRow102) ?_
-  refine Fin.cases ((oneSidePair_eq 103 (by decide)).symm.trans pairRow103) ?_
-  refine Fin.cases ((oneSidePair_eq 104 (by decide)).symm.trans pairRow104) ?_
-  refine Fin.cases ((oneSidePair_eq 105 (by decide)).symm.trans pairRow105) ?_
-  refine Fin.cases ((oneSidePair_eq 106 (by decide)).symm.trans pairRow106) ?_
-  refine Fin.cases ((oneSidePair_eq 107 (by decide)).symm.trans pairRow107) ?_
-  refine Fin.cases ((oneSidePair_eq 108 (by decide)).symm.trans pairRow108) ?_
-  refine Fin.cases ((oneSidePair_eq 109 (by decide)).symm.trans pairRow109) ?_
-  refine Fin.cases ((oneSidePair_eq 110 (by decide)).symm.trans pairRow110) ?_
-  refine Fin.cases ((oneSidePair_eq 111 (by decide)).symm.trans pairRow111) ?_
-  refine Fin.cases ((oneSidePair_eq 112 (by decide)).symm.trans pairRow112) ?_
-  refine Fin.cases ((oneSidePair_eq 113 (by decide)).symm.trans pairRow113) ?_
-  refine Fin.cases ((oneSidePair_eq 114 (by decide)).symm.trans pairRow114) ?_
-  refine Fin.cases ((oneSidePair_eq 115 (by decide)).symm.trans pairRow115) ?_
-  refine Fin.cases ((oneSidePair_eq 116 (by decide)).symm.trans pairRow116) ?_
-  refine Fin.cases ((oneSidePair_eq 117 (by decide)).symm.trans pairRow117) ?_
-  refine Fin.cases ((oneSidePair_eq 118 (by decide)).symm.trans pairRow118) ?_
-  refine Fin.cases ((oneSidePair_eq 119 (by decide)).symm.trans pairRow119) ?_
-  refine Fin.cases ((oneSidePair_eq 120 (by decide)).symm.trans pairRow120) ?_
-  refine Fin.cases ((oneSidePair_eq 121 (by decide)).symm.trans pairRow121) ?_
-  refine Fin.cases ((oneSidePair_eq 122 (by decide)).symm.trans pairRow122) ?_
+  refine Fin.cases ((oneSidePair_eq 3).symm.trans pairRow3) ?_
+  refine Fin.cases ((oneSidePair_eq 4).symm.trans pairRow4) ?_
+  refine Fin.cases ((oneSidePair_eq 5).symm.trans pairRow5) ?_
+  refine Fin.cases ((oneSidePair_eq 6).symm.trans pairRow6) ?_
+  refine Fin.cases ((oneSidePair_eq 7).symm.trans pairRow7) ?_
+  refine Fin.cases ((oneSidePair_eq 8).symm.trans pairRow8) ?_
+  refine Fin.cases ((oneSidePair_eq 9).symm.trans pairRow9) ?_
+  refine Fin.cases ((oneSidePair_eq 10).symm.trans pairRow10) ?_
+  refine Fin.cases ((oneSidePair_eq 11).symm.trans pairRow11) ?_
+  refine Fin.cases ((oneSidePair_eq 12).symm.trans pairRow12) ?_
+  refine Fin.cases ((oneSidePair_eq 13).symm.trans pairRow13) ?_
+  refine Fin.cases ((oneSidePair_eq 14).symm.trans pairRow14) ?_
+  refine Fin.cases ((oneSidePair_eq 15).symm.trans pairRow15) ?_
+  refine Fin.cases ((oneSidePair_eq 16).symm.trans pairRow16) ?_
+  refine Fin.cases ((oneSidePair_eq 17).symm.trans pairRow17) ?_
+  refine Fin.cases ((oneSidePair_eq 18).symm.trans pairRow18) ?_
+  refine Fin.cases ((oneSidePair_eq 19).symm.trans pairRow19) ?_
+  refine Fin.cases ((oneSidePair_eq 20).symm.trans pairRow20) ?_
+  refine Fin.cases ((oneSidePair_eq 21).symm.trans pairRow21) ?_
+  refine Fin.cases ((oneSidePair_eq 22).symm.trans pairRow22) ?_
+  refine Fin.cases ((oneSidePair_eq 23).symm.trans pairRow23) ?_
+  refine Fin.cases ((oneSidePair_eq 24).symm.trans pairRow24) ?_
+  refine Fin.cases ((oneSidePair_eq 25).symm.trans pairRow25) ?_
+  refine Fin.cases ((oneSidePair_eq 26).symm.trans pairRow26) ?_
+  refine Fin.cases ((oneSidePair_eq 27).symm.trans pairRow27) ?_
+  refine Fin.cases ((oneSidePair_eq 28).symm.trans pairRow28) ?_
+  refine Fin.cases ((oneSidePair_eq 29).symm.trans pairRow29) ?_
+  refine Fin.cases ((oneSidePair_eq 30).symm.trans pairRow30) ?_
+  refine Fin.cases ((oneSidePair_eq 31).symm.trans pairRow31) ?_
+  refine Fin.cases ((oneSidePair_eq 32).symm.trans pairRow32) ?_
+  refine Fin.cases ((oneSidePair_eq 33).symm.trans pairRow33) ?_
+  refine Fin.cases ((oneSidePair_eq 34).symm.trans pairRow34) ?_
+  refine Fin.cases ((oneSidePair_eq 35).symm.trans pairRow35) ?_
+  refine Fin.cases ((oneSidePair_eq 36).symm.trans pairRow36) ?_
+  refine Fin.cases ((oneSidePair_eq 37).symm.trans pairRow37) ?_
+  refine Fin.cases ((oneSidePair_eq 38).symm.trans pairRow38) ?_
+  refine Fin.cases ((oneSidePair_eq 39).symm.trans pairRow39) ?_
+  refine Fin.cases ((oneSidePair_eq 40).symm.trans pairRow40) ?_
+  refine Fin.cases ((oneSidePair_eq 41).symm.trans pairRow41) ?_
+  refine Fin.cases ((oneSidePair_eq 42).symm.trans pairRow42) ?_
+  refine Fin.cases ((oneSidePair_eq 43).symm.trans pairRow43) ?_
+  refine Fin.cases ((oneSidePair_eq 44).symm.trans pairRow44) ?_
+  refine Fin.cases ((oneSidePair_eq 45).symm.trans pairRow45) ?_
+  refine Fin.cases ((oneSidePair_eq 46).symm.trans pairRow46) ?_
+  refine Fin.cases ((oneSidePair_eq 47).symm.trans pairRow47) ?_
+  refine Fin.cases ((oneSidePair_eq 48).symm.trans pairRow48) ?_
+  refine Fin.cases ((oneSidePair_eq 49).symm.trans pairRow49) ?_
+  refine Fin.cases ((oneSidePair_eq 50).symm.trans pairRow50) ?_
+  refine Fin.cases ((oneSidePair_eq 51).symm.trans pairRow51) ?_
+  refine Fin.cases ((oneSidePair_eq 52).symm.trans pairRow52) ?_
+  refine Fin.cases ((oneSidePair_eq 53).symm.trans pairRow53) ?_
+  refine Fin.cases ((oneSidePair_eq 54).symm.trans pairRow54) ?_
+  refine Fin.cases ((oneSidePair_eq 55).symm.trans pairRow55) ?_
+  refine Fin.cases ((oneSidePair_eq 56).symm.trans pairRow56) ?_
+  refine Fin.cases ((oneSidePair_eq 57).symm.trans pairRow57) ?_
+  refine Fin.cases ((oneSidePair_eq 58).symm.trans pairRow58) ?_
+  refine Fin.cases ((oneSidePair_eq 59).symm.trans pairRow59) ?_
+  refine Fin.cases ((oneSidePair_eq 60).symm.trans pairRow60) ?_
+  refine Fin.cases ((oneSidePair_eq 61).symm.trans pairRow61) ?_
+  refine Fin.cases ((oneSidePair_eq 62).symm.trans pairRow62) ?_
+  refine Fin.cases ((oneSidePair_eq 63).symm.trans pairRow63) ?_
+  refine Fin.cases ((oneSidePair_eq 64).symm.trans pairRow64) ?_
+  refine Fin.cases ((oneSidePair_eq 65).symm.trans pairRow65) ?_
+  refine Fin.cases ((oneSidePair_eq 66).symm.trans pairRow66) ?_
+  refine Fin.cases ((oneSidePair_eq 67).symm.trans pairRow67) ?_
+  refine Fin.cases ((oneSidePair_eq 68).symm.trans pairRow68) ?_
+  refine Fin.cases ((oneSidePair_eq 69).symm.trans pairRow69) ?_
+  refine Fin.cases ((oneSidePair_eq 70).symm.trans pairRow70) ?_
+  refine Fin.cases ((oneSidePair_eq 71).symm.trans pairRow71) ?_
+  refine Fin.cases ((oneSidePair_eq 72).symm.trans pairRow72) ?_
+  refine Fin.cases ((oneSidePair_eq 73).symm.trans pairRow73) ?_
+  refine Fin.cases ((oneSidePair_eq 74).symm.trans pairRow74) ?_
+  refine Fin.cases ((oneSidePair_eq 75).symm.trans pairRow75) ?_
+  refine Fin.cases ((oneSidePair_eq 76).symm.trans pairRow76) ?_
+  refine Fin.cases ((oneSidePair_eq 77).symm.trans pairRow77) ?_
+  refine Fin.cases ((oneSidePair_eq 78).symm.trans pairRow78) ?_
+  refine Fin.cases ((oneSidePair_eq 79).symm.trans pairRow79) ?_
+  refine Fin.cases ((oneSidePair_eq 80).symm.trans pairRow80) ?_
+  refine Fin.cases ((oneSidePair_eq 81).symm.trans pairRow81) ?_
+  refine Fin.cases ((oneSidePair_eq 82).symm.trans pairRow82) ?_
+  refine Fin.cases ((oneSidePair_eq 83).symm.trans pairRow83) ?_
+  refine Fin.cases ((oneSidePair_eq 84).symm.trans pairRow84) ?_
+  refine Fin.cases ((oneSidePair_eq 85).symm.trans pairRow85) ?_
+  refine Fin.cases ((oneSidePair_eq 86).symm.trans pairRow86) ?_
+  refine Fin.cases ((oneSidePair_eq 87).symm.trans pairRow87) ?_
+  refine Fin.cases ((oneSidePair_eq 88).symm.trans pairRow88) ?_
+  refine Fin.cases ((oneSidePair_eq 89).symm.trans pairRow89) ?_
+  refine Fin.cases ((oneSidePair_eq 90).symm.trans pairRow90) ?_
+  refine Fin.cases ((oneSidePair_eq 91).symm.trans pairRow91) ?_
+  refine Fin.cases ((oneSidePair_eq 92).symm.trans pairRow92) ?_
+  refine Fin.cases ((oneSidePair_eq 93).symm.trans pairRow93) ?_
+  refine Fin.cases ((oneSidePair_eq 94).symm.trans pairRow94) ?_
+  refine Fin.cases ((oneSidePair_eq 95).symm.trans pairRow95) ?_
+  refine Fin.cases ((oneSidePair_eq 96).symm.trans pairRow96) ?_
+  refine Fin.cases ((oneSidePair_eq 97).symm.trans pairRow97) ?_
+  refine Fin.cases ((oneSidePair_eq 98).symm.trans pairRow98) ?_
+  refine Fin.cases ((oneSidePair_eq 99).symm.trans pairRow99) ?_
+  refine Fin.cases ((oneSidePair_eq 100).symm.trans pairRow100) ?_
+  refine Fin.cases ((oneSidePair_eq 101).symm.trans pairRow101) ?_
+  refine Fin.cases ((oneSidePair_eq 102).symm.trans pairRow102) ?_
+  refine Fin.cases ((oneSidePair_eq 103).symm.trans pairRow103) ?_
+  refine Fin.cases ((oneSidePair_eq 104).symm.trans pairRow104) ?_
+  refine Fin.cases ((oneSidePair_eq 105).symm.trans pairRow105) ?_
+  refine Fin.cases ((oneSidePair_eq 106).symm.trans pairRow106) ?_
+  refine Fin.cases ((oneSidePair_eq 107).symm.trans pairRow107) ?_
+  refine Fin.cases ((oneSidePair_eq 108).symm.trans pairRow108) ?_
+  refine Fin.cases ((oneSidePair_eq 109).symm.trans pairRow109) ?_
+  refine Fin.cases ((oneSidePair_eq 110).symm.trans pairRow110) ?_
+  refine Fin.cases ((oneSidePair_eq 111).symm.trans pairRow111) ?_
+  refine Fin.cases ((oneSidePair_eq 112).symm.trans pairRow112) ?_
+  refine Fin.cases ((oneSidePair_eq 113).symm.trans pairRow113) ?_
+  refine Fin.cases ((oneSidePair_eq 114).symm.trans pairRow114) ?_
+  refine Fin.cases ((oneSidePair_eq 115).symm.trans pairRow115) ?_
+  refine Fin.cases ((oneSidePair_eq 116).symm.trans pairRow116) ?_
+  refine Fin.cases ((oneSidePair_eq 117).symm.trans pairRow117) ?_
+  refine Fin.cases ((oneSidePair_eq 118).symm.trans pairRow118) ?_
+  refine Fin.cases ((oneSidePair_eq 119).symm.trans pairRow119) ?_
+  refine Fin.cases ((oneSidePair_eq 120).symm.trans pairRow120) ?_
+  refine Fin.cases ((oneSidePair_eq 121).symm.trans pairRow121) ?_
+  refine Fin.cases ((oneSidePair_eq 122).symm.trans pairRow122) ?_
   intro i
   exact Fin.elim0 i
 end FiniteFanPairs
@@ -4813,16 +4434,12 @@ section
 namespace A338122.Fans
 open A338122.Model
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem sumUp_pair (f : ℕ → ℕ) (n : ℕ) :
     Model.sumUp f n = FiniteFanPairs.sumUp f n := by
   induction n with
   | zero => rfl
   | succ n h => simp only [Model.sumUp,FiniteFanPairs.sumUp,h]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem pair_eq_computed {n : ℕ} (hn : 0<n) : Model.pairTotal n = FiniteFanPairs.pairCount n := by
   rw [Model.pairTotal,FiniteFanPairs.pairCount,sumUp_pair]
   apply FiniteFanPairs.sumUp_ext
@@ -4838,8 +4455,6 @@ theorem pair_eq_computed {n : ℕ} (hn : 0<n) : Model.pairTotal n = FiniteFanPai
 end A338122.Fans
 namespace A338122.Fans
 open A338122.Numeric
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem actual_pair_columns (i : Fin 120) : A338122.Model.pairTotal (i.val+3) = columns[i.val]!.1 := by
   rw [pair_eq_computed (by omega)]
   exact FiniteFanPairs.fastPairColumns i
@@ -4851,14 +4466,10 @@ section
 namespace A338122.Fans
 open OMA.S_oeis_a338122 OMA.A338122Certificate Polynomial A338122.Model
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem reducedSix_cyclic (a b c : ℕ) : reducedSix a b c = reducedSix b c a := by
   unfold reducedSix sixTerms
   ring
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem ties_by_fiber {n : ℕ} (c : Fin n) : ties c = ∑ b : Fin n,
     OMA.A338122Count.tieFiber n (n/n.gcd 2) c b := by
   classical
@@ -4883,8 +4494,6 @@ section
 namespace A338122.Fans
 open A338122.Model A338122.Numeric OMA.R_oeis_a338122_R1
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem table_of_ties
     (pairs : ∀ i : Fin 120, pairTotal (i.val+3) = columns[i.val]!.1)
     (triples : ∀ i : Fin 120, tieTotal (i.val+3) = columns[i.val]!.2) :
@@ -4909,8 +4518,6 @@ end
 
 section
 namespace OMA.A338122Count
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def orbitUnits : Nat → Nat
   | 2 => 0x204081
   | 3 => 0x1020204081
@@ -5003,8 +4610,6 @@ def orbitUnits : Nat → Nat
   | 119 => 0x3b7677d67f4b3ceff2c7c6190d1be16ed7b5b6cdbae06a103f7e8699ca064394ce4e38f01f3784fe0e57c9de4174b5c6e354dae764bd8355c956301450c994d6d29145ed0e93cece822e9cc932d2ca97268c8731c60a8b14f04210f74217075406a2583ea0f413ceaed3ba8ee47881adf63612d73b4500d9320a61f304cbd62ea4b572c48aca06b4a41a8749d7a694955a43015e02ca86ea0c07c21e9c74f04c26eb9ac864298b05ee16500c314bc4eb120206190103de026e3450c822c60a6a247880204a063014f04500de020204081
   | 121 => 0x3c7879dd4763dd4c7429ce2f21fc6f7019bf68a15b6eecbfac46a89a60685f9e3660d94be43624ae20b84ee0d77f85ed974cdc096d3da4567508415d356a956ad4474cfd20745dd0913d6ce681d5cc8f2c94a7f267c8971f346e5174c4710f2866d0744092fd4be04f7bbca0ed83a22e61b8c2160b620d43b426cd73254c5d30cebd92e9cb6d8498ad8aa7ca7b28b49eb2648952a4a68eca2a20eba0a47fa9ec07469c126c71ab867a18c85de82c457994664e5127245a90e23cd0e383778c020768a3627508681f286c216d84a20de820204081
   | _ => 0
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def orbitPairs : Nat → Nat → List Nat
   | 2 => fun d => match d with
     | 0 => [0,24]
@@ -5557,21 +5162,15 @@ def orbitPairs : Nat → Nat → List Nat
     | 11 => [880,106480]
     | _ => []
   | _ => fun _ => []
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def selectedShifts : Nat → List Nat → List Nat
   | _, [] => []
   | bits, x::xs => if bits%2==1 then x::selectedShifts (bits/2) xs else selectedShifts (bits/2) xs
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def upperSlice (m p w c b : Nat) : Nat :=
   let d := (args m p w b c).1
   let h := (args m p w b c).2
   if d==0 then (if h==0 then m else 0) else (if h^m%p==d^m%p then 1 else 0)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def certifiedCodes (m c : Nat) (ks : List Nat) : Nat → List Nat → Bool
   | _, [] => true
   | lower, t::ts =>
@@ -5582,45 +5181,28 @@ def certifiedCodes (m c : Nat) (ks : List Nat) : Nat → List Nat → Bool
       OMA.A338122Certificate.cancelCertificate m (selectedShifts (t%8) ks) [a,b,c] [a+b,b+c,c+a] &&
       certifiedCodes m c ks (r+1) ts
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def canonicalValid (m p w : Nat) (ks : List Nat) (c : Nat) : Bool :=
   if c != 0 && m%c != 0 then true else
     let xs:=orbitPairs m c
     xs.length==sumUp (upperSlice m p w c) m && certifiedCodes m c ks 0 xs
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def yesUp (f : Nat → Bool) : Nat → Bool
   | 0 => true
   | i+1 => f i && yesUp f i
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def unitPair (m c : Nat) : Nat × Nat :=
   let unit := orbitUnits m >>> (14*(c%m))
   (unit &&& 127,(unit >>> 7) &&& 127)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def goodUnit (m c : Nat) : Bool :=
   let (s,k) := unitPair m c
   let d:=c.gcd m %m
   (s < m) && (k < m) && (s.gcd m == 1) && (s*k%m == 1) && (s*d%m == c%m)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
-def goodOrder (m p w : Nat) (ks : List Nat) : Bool :=
-  yesUp (fun c => goodUnit m c && canonicalValid m p w ks c) m
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def legs (n m c a b : Nat) : Nat :=
   ((meets n c a).toNat + (a+m<n && meets n c (a+m)).toNat) *
   ((meets n b c).toNat + (b+m<n && meets n (b+m) c).toNat)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def orbitCount (n m : Nat) := sumUp (fun c =>
   if covered n c then 0 else
   let d:=c.gcd m %m
@@ -5636,16 +5218,12 @@ section
 namespace OMA.A338122Certificate
 open Polynomial
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem reducedSix_at {K : Type*} [Field K] [CharZero K] {m : ℕ} (hm : 0 < m)
     {z : K} (hp : IsPrimitiveRoot z m) (a b c : ℕ) :
     cyclotomic m ℚ ∣ reducedSix a b c ↔ sixTerms (z^a) (z^b) (z^c) = 0 := by
   rw [cyclotomic_eq_minpoly_rat hp hm,minpoly.dvd_iff]
   simp [reducedSix,sixTerms]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 /-- Multiplying all phase indices by a unit modulo m preserves the tie. -/
 theorem reducedSix_unit {m k : ℕ} (hm : 0 < m) (hk : k.Coprime m) (a b c : ℕ) :
     cyclotomic m ℚ ∣ reducedSix a b c ↔
@@ -5656,13 +5234,6 @@ theorem reducedSix_unit {m k : ℕ} (hm : 0 < m) (hk : k.Coprime m) (a b c : ℕ
   have red (j : ℕ) : z^(j%m) = z^j := (congrArg (fun v : ℕ => z^(j%v)) hp.eq_orderOf).trans (pow_mod_orderOf _ _)
   simp only [red, pow_mul]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
-theorem reducedSix_permute (a b c : ℕ) :
-    reducedSix a b c = reducedSix b c a ∧ reducedSix a b c = reducedSix b a c := by
-  unfold reducedSix sixTerms
-  constructor <;> ring
-
 end OMA.A338122Certificate
 
 end
@@ -5672,8 +5243,6 @@ section
 namespace OMA.A338122Count
 open OMA.A338122Certificate Polynomial
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem orbit_slice_upper {m p w : ℕ} (hm : 0 < m) (hpp : Nat.Prime p)
     (hp : IsPrimitiveRoot (w:ZMod p) m) (c b : ℕ) :
     Nat.card {a : Fin m // cyclotomic m ℚ ∣ reducedSix a b c} ≤
@@ -5716,8 +5285,6 @@ namespace OMA.A338122Count
 open OMA.A338122Certificate Polynomial
 open scoped BigOperators Classical
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem codes_info {m : Nat} (hm : 0< m) (c : Nat) (ks : List Nat) (lo : Nat) (xs : List Nat)
     (h : certifiedCodes m c ks lo xs=true) :
     (xs.map (·/8)).Nodup ∧ ∀ r∈xs.map (·/8), lo≤r ∧ r < m * m ∧
@@ -5742,8 +5309,6 @@ theorem codes_info {m : Nat} (hm : 0< m) (c : Nat) (ks : List Nat) (lo : Nat) (x
       · obtain ⟨h2,h3,h4⟩:=ht _ hr
         exact ⟨by omega,h3,h4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 /-- A validated list whose length attains the modular upper bound is in bijection
 with all exact pairs in the column. This weighted statement permits arbitrary
 subsequent ray filters and reindexing. -/
@@ -5805,13 +5370,9 @@ open OMA.A338122Certificate Polynomial
 open scoped BigOperators Classical
 noncomputable section
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem sumUp_plus (f g : Nat → Nat) (k : Nat) :
     sumUp f k+sumUp g k=sumUp (fun a => f a+g a) k := by
   induction k <;> simp_all [sumUp] <;> omega
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem splitSum (f : Nat → Nat) (m k : Nat) :
     sumUp f (m+k)=sumUp f m+sumUp (fun a => f (m+a)) k := by
   induction k with
@@ -5821,13 +5382,9 @@ private theorem splitSum (f : Nat → Nat) (m k : Nat) :
     rw [ih]
     omega
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def addLift (n m : Nat) (f : Nat → Nat) (a : Nat) :=
   f a + if a+m<n then f (a+m) else 0
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem fold_period {n m : Nat} (hn : n=m ∨ n=m+m) (f : Nat → Nat) (G : Nat → Nat) :
     sumUp (fun a => G (a%m)*f a) n =
     sumUp (fun a => G a*addLift n m f a) m := by
@@ -5841,14 +5398,10 @@ theorem fold_period {n m : Nat} (hn : n=m ∨ n=m+m) (f : Nat → Nat) (G : Nat 
     simp [Nat.mod_eq_of_lt ha,addLift,show a+m < m+m by omega,
       Nat.add_comm m a,Nat.mul_add]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem const_sumUp (k : Nat) (f : Nat → Nat) (t : Nat) :
     sumUp (fun a => f a*t) k = sumUp f k*t := by
   induction k <;> simp_all [sumUp,Nat.add_mul]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem fold_two {n m : Nat} (hn : n=m ∨ n=m+m) (f g : Nat → Nat) (P : Nat → Nat → Nat) :
     sumUp (fun b => sumUp (fun a => P (a%m) (b%m) * f a * g b) n) n =
     sumUp (fun b => sumUp (fun a => P a b * (addLift n m f a * addLift n m g b)) m) m := by
@@ -5863,23 +5416,17 @@ theorem fold_two {n m : Nat} (hn : n=m ∨ n=m+m) (f g : Nat → Nat) (P : Nat �
       rw [←const_sumUp]
       simp only [Nat.mul_assoc]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem both_mod {m : Nat} (hm : 0 < m) (a b c : Nat) :
     (cyclotomic m ℚ ∣ reducedSix (a%m) (b%m) c) ↔ cyclotomic m ℚ ∣ reducedSix a b c := by
   have e:=reducedSix_mod_iff hm (a%m) (b%m) c
   simp only [Nat.mod_mod] at e
   exact e.symm.trans (reducedSix_mod_iff hm a b c)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem sum_restricted {X : Type*} [Fintype X] (p : X → Prop) [DecidablePred p]
     (f : X → Nat) : (∑ x : {x // p x}, f x.val) = ∑ x : X, if p x then f x else 0 := by
   rw [← Finset.sum_filter]
   exact (Finset.sum_subtype (Finset.univ.filter p) (by simp) f).symm
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem doubleFibers {n m : Nat} (hm : 0 < m) (hn : n=m ∨ n=m+m) (c : Nat) :
     ∑ b : Fin n, tieFiber n m c b =
     ∑ b : Fin m, ∑ a : {a : Fin m // cyclotomic m ℚ ∣ reducedSix a b c},
@@ -5909,8 +5456,6 @@ theorem doubleFibers {n m : Nat} (hm : 0 < m) (hn : n=m ∨ n=m+m) (c : Nat) :
     by_cases ha : a.val + m < n <;> by_cases hb : b.val + m < n <;>
     simp [h,P,f,g,legs,addLift,ha,hb]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def rotateIndex (m s k : Nat) (hm : 0 < m) (hi : s*k%m=1) : Fin m ≃ Fin m where
   toFun a := ⟨s*a.val%m,Nat.mod_lt _ hm⟩
   invFun b := ⟨k*b.val%m,Nat.mod_lt _ hm⟩
@@ -5923,8 +5468,6 @@ def rotateIndex (m s k : Nat) (hm : 0 < m) (hi : s*k%m=1) : Fin m ≃ Fin m wher
     change s*(k*b.val%m)%m=b.val
     rw [Nat.mul_mod_mod,←Nat.mul_assoc,←Nat.mod_mul_mod,hi,one_mul,Nat.mod_eq_of_lt b.isLt]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem rotated_sum {m s k c d : Nat} (hm : 0 < m) (hi : s*k%m=1) (hs : s.Coprime m)
     (hd : s*d%m=c%m) (f : Nat → Nat → Nat) :
     ∑ b : Fin m, ∑ a : {a : Fin m // cyclotomic m ℚ ∣ reducedSix a b d},
@@ -5966,8 +5509,6 @@ open OMA.A338122Certificate Polynomial
 open scoped BigOperators Classical
 noncomputable section
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem yesUp_iff {f : Nat → Bool} {n : Nat} :
     yesUp f n = true ↔ ∀ j<n, f j=true := by
   induction n with
@@ -5990,8 +5531,6 @@ section
 namespace OMA.A338122Certificate
 open Polynomial
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 /-- The zero angular index always pairs the other two phases as inverses. -/
 theorem zero_phase_iff {m : ℕ} (hm : 0 < m) (a b : ℕ) :
     cyclotomic m ℚ ∣ reducedSix a b 0 ↔ (a+b)%m=0 := by
@@ -6003,12 +5542,8 @@ theorem zero_phase_iff {m : ℕ} (hm : 0 < m) (a b : ℕ) :
     ring
   rw [e,sub_eq_zero,eq_comm (a:=1) (b:=z^(a+b)),hp.pow_eq_one_iff_dvd,Nat.dvd_iff_mod_eq_zero]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def inverseIndex (m b : ℕ) : ℕ := (m-b%m)%m
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem index_zero_iff {m a b : ℕ} (hm : 0 < m) (ha : a < m) (hb : b < m) :
     (a+b)%m=0 ↔ a=inverseIndex m b := by
   unfold inverseIndex
@@ -6023,26 +5558,9 @@ theorem index_zero_iff {m a b : ℕ} (hm : 0 < m) (ha : a < m) (hb : b < m) :
     · rw [Nat.mod_eq_sub_mod (show m≤a+b by omega),Nat.mod_eq_of_lt (show a+b-m < m by omega)]
       omega
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
-theorem zero_fiber_singleton {m b : ℕ} (hm : 0 < m) (hb : b < m) :
-    Nat.card {a : Fin m // cyclotomic m ℚ ∣ reducedSix a b 0}=1 := by
-  let a : Fin m := ⟨inverseIndex m b,Nat.mod_lt _ hm⟩
-  have h (x : Fin m) : cyclotomic m ℚ ∣ reducedSix x b 0 ↔ x=a := by
-    rw [zero_phase_iff hm, index_zero_iff hm x.isLt hb]
-    change x.val=a.val ↔ x=a
-    exact Fin.ext_iff.symm
-  let T := {x : Fin m // cyclotomic m ℚ ∣ reducedSix x b 0}
-  letI : Unique T := { default := ⟨a,(h a).2 rfl⟩, uniq := fun x => Subtype.ext ((h x.1).1 x.2) }
-  exact Nat.card_unique
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 /-- Canonical pairs from the zero column in the same eightfold packing as orbitPairs. -/
 def zeroCodes (m : ℕ) : List ℕ := (List.range m).map fun b => 8*(inverseIndex m b + m*b)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem decode_zeroCodes {m : ℕ} (hm : 0 < m) :
     (zeroCodes m).map (fun t => ((t/8)%m,(t/8)/m)) =
     (List.range m).map (fun b => (inverseIndex m b,b)) := by
@@ -6055,8 +5573,6 @@ theorem decode_zeroCodes {m : ℕ} (hm : 0 < m) :
 
 open scoped BigOperators Classical
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem zero_column_sum {m : ℕ} (hm : 0 < m) (f : ℕ → ℕ → ℕ) :
     ((zeroCodes m).map (fun t => f ((t/8)%m) ((t/8)/m))).sum =
       ∑ b : Fin m, ∑ a : {a : Fin m // cyclotomic m ℚ ∣ reducedSix a b 0}, f a.val.val b.val := by
@@ -6083,56 +5599,18 @@ end
 
 section
 namespace OMA.A338122Count
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 /-- Reduce shared arithmetic arguments once before passing them to the continuation. -/
 def withIndex {α : Type} (j : Nat) (f : Nat → α) : α :=
   match j with
   | 0 => f 0
   | k+1 => f (k+1)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem withIndex_eq {α : Type} (j : Nat) (f : Nat → α) : withIndex j f = f j := by
   cases j <;> rfl
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
-def guardedLegs (n m c a b : Nat) : Nat :=
-  let left := (meets n c a).toNat + (a+m<n && meets n c (a+m)).toNat
-  match left with
-  | 0 => 0
-  | k+1 => (k+1) * ((meets n b c).toNat + (b+m<n && meets n (b+m) c).toNat)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
-theorem guardedLegs_eq (n m c a b : Nat) : guardedLegs n m c a b = legs n m c a b := by
-  unfold guardedLegs legs
-  generalize (meets n c a).toNat + (a+m<n && meets n c (a+m)).toNat = k
-  cases k <;> simp
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
-def quickCount (n m : Nat) := sumUp (fun c =>
-  if covered n c then 0 else
-  withIndex (c.gcd m %m) fun d =>
-  withIndex (unitPair m c).1 fun s =>
-  ((orbitPairs m d).map (fun t =>
-    withIndex (t/8) fun r =>
-    withIndex ((s*(r%m))%m) fun a =>
-    withIndex ((s*(r/m))%m) fun b => guardedLegs n m c a b)).sum) n
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
-theorem quickCount_eq (n m : Nat) : quickCount n m=orbitCount n m := by
-  simp only [quickCount,orbitCount,withIndex_eq,guardedLegs_eq]
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def quickUpper (m p : Nat) (x y : Nat) :=
   withIndex ((1+2*p-x-y)%p) fun d =>
   withIndex ((x*y+2*p-x-y)%p) fun h =>
   if d==0 then (if h==0 then m else 0) else (if h^m%p==d^m%p then 1 else 0)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def quickCodes (m c : Nat) (ks : List Nat) : Nat → List Nat → Bool
   | _, [] => true
   | lo, t::ts =>
@@ -6140,41 +5618,29 @@ def quickCodes (m c : Nat) (ks : List Nat) : Nat → List Nat → Bool
     (lo ≤ r) && (r < m*m) &&
       OMA.A338122Certificate.cancelCertificate m (selectedShifts (t%8) ks) [a,b,c] [a+b,b+c,c+a] &&
       quickCodes m c ks (r+1) ts
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem quickCodes_eq (m c : Nat) (ks : List Nat) (lo : Nat) (xs : List Nat) :
     quickCodes m c ks lo xs=certifiedCodes m c ks lo xs := by
   induction xs generalizing lo with
   | nil => rfl
   | cons t ts ih => simp only [quickCodes,certifiedCodes,withIndex_eq,ih]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def quickColumn (m p w : Nat) (ks : List Nat) (c : Nat) : Bool :=
   if c != 0 && m%c != 0 then true else
     let xs:=orbitPairs m c
     withIndex (w^(c%m)%p) fun y =>
     xs.length==sumUp (fun b => withIndex (w^(b%m)%p) fun x => quickUpper m p x y) m &&
       quickCodes m c ks 0 xs
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem quickColumn_eq (m p w : Nat) (ks : List Nat) (c : Nat) :
     quickColumn m p w ks c=canonicalValid m p w ks c := by
   simp only [quickColumn,canonicalValid,quickUpper,withIndex_eq,quickCodes_eq]
   rfl
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def zeroCanonical (m p w : Nat) (ks : List Nat) (c : Nat) : Bool :=
   if c==0 then orbitPairs m 0 == OMA.A338122Certificate.zeroCodes m else quickColumn m p w ks c
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def zeroOrder (m p w : Nat) (ks : List Nat) : Bool :=
   yesUp (fun c => goodUnit m c && zeroCanonical m p w ks c) m
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem zeroCanonical_spec {m p w c : Nat} {ks : List Nat} (h : zeroCanonical m p w ks c=true) :
     if c=0 then orbitPairs m 0=OMA.A338122Certificate.zeroCodes m else canonicalValid m p w ks c=true := by
   by_cases hc : c=0 <;> simpa [zeroCanonical,hc,quickColumn_eq] using h
@@ -6188,8 +5654,6 @@ open OMA.A338122Certificate Polynomial
 open scoped BigOperators Classical
 noncomputable section
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem zero_weight_subst {m d : Nat} (hm : 0 < m) (hd : d=0)
     (he : orbitPairs m 0=zeroCodes m) (f : Nat → Nat → Nat) :
     ((orbitPairs m d).map (fun t => f ((t/8)%m) ((t/8)/m))).sum =
@@ -6197,8 +5661,6 @@ private theorem zero_weight_subst {m d : Nat} (hm : 0 < m) (hd : d=0)
   subst d
   rw [he]
   exact zero_column_sum hm f
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem zeroOrbitCount_eq_fibers {n m p w : Nat} (hm : 0< m) (hn : n=m ∨ n=m+m)
     (hpp : Nat.Prime p) (hp : IsPrimitiveRoot (w:ZMod p) m)
     (valid : zeroOrder m p w (shifts m)=true) :
@@ -6255,40 +5717,26 @@ section
 
 namespace OMA.A338122Count
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def low (upper : Nat) := 2^((upper+11)/12)-1
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def band (lower upper : Nat) :=
   let start := lower/12+1
   (2^(((upper+11)/12)-start)-1) <<< start
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem low_bit (upper j : Nat) :
     (low upper).testBit j = decide (12*j < upper) := by
   apply Bool.eq_iff_iff.mpr
   simp [low]
   omega
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem band_bit (lower upper j : Nat) :
     (band lower upper).testBit j = decide (lower < 12*j ∧ 12*j < upper) := by
   apply Bool.eq_iff_iff.mpr
   simp [band]
   omega
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def posTick (n t : Nat) : Bool := 0<t%(12*n) && t%(12*n)<6*n
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def negTick (n t : Nat) : Bool := 6*n<t%(12*n)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
-private theorem blocks (n t : Nat) (ht : t < 36*n) :
+private theorem blocks (n t : Nat) (ht : t < 36*n := by omega) :
     ((posTick n t = true) ↔ 0<t ∧ t<6*n ∨ 12*n<t ∧ t<18*n ∨ 24*n<t ∧ t<30*n) ∧
     ((negTick n t = true) ↔ 6*n<t ∧ t<12*n ∨ 18*n<t ∧ t<24*n ∨ 30*n<t ∧ t<36*n) := by
   simp only [posTick,negTick,Bool.and_eq_true,decide_eq_true_eq]
@@ -6300,83 +5748,49 @@ private theorem blocks (n t : Nat) (ht : t < 36*n) :
   rw [Nat.mod_eq_sub_mod (show 12*n≤t-12*n by omega),Nat.mod_eq_of_lt (show t-12*n-12*n<12*n by omega)]
   omega
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def dp (n : Nat) := low (2*n) ||| band (8*n) (14*n) ||| band (20*n) (24*n)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def dn (n : Nat) := band (2*n) (8*n) ||| band (14*n) (20*n)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def rp (n : Nat) := low (4*n) ||| band (10*n) (16*n) ||| band (22*n) (24*n)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def rn (n : Nat) := band (4*n) (10*n) ||| band (16*n) (22*n)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def ep (n : Nat) := band n (7*n)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def en (n : Nat) := low n ||| band (7*n) (12*n)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def hp (n : Nat) := band (5*n) (11*n)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def hn (n : Nat) := low (5*n) ||| band (11*n) (12*n)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem d_bits {n j : Nat} (hj : j < 2*n) :
     (dp n).testBit j=posTick n (12*j+4*n) ∧ (dn n).testBit j=negTick n (12*j+4*n) ∧
     (rp n).testBit j=posTick n (28*n-12*j) ∧ (rn n).testBit j=negTick n (28*n-12*j) := by
-  have b := blocks n (12*j+4*n) (by omega)
-  have r := blocks n (28*n-12*j) (by omega)
+  have b := blocks n (12*j+4*n)
+  have r := blocks n (28*n-12*j)
   refine ⟨Bool.eq_iff_iff.mpr ?_,Bool.eq_iff_iff.mpr ?_,Bool.eq_iff_iff.mpr ?_,Bool.eq_iff_iff.mpr ?_⟩
   all_goals simp only [dp,dn,rp,rn,Nat.testBit_or,low_bit,band_bit,
             Bool.or_eq_true,decide_eq_true_eq,b.1,b.2,r.1,r.2] <;> omega
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem eh_bits {n j : Nat} (hj : j < n) :
     (ep n).testBit j=posTick n (12*j+11*n) ∧ (en n).testBit j=negTick n (12*j+11*n) ∧
     (hp n).testBit j=posTick n (12*j+7*n) ∧ (hn n).testBit j=negTick n (12*j+7*n) := by
-  have b := blocks n (12*j+11*n) (by omega)
-  have r := blocks n (12*j+7*n) (by omega)
+  have b := blocks n (12*j+11*n)
+  have r := blocks n (12*j+7*n)
   refine ⟨Bool.eq_iff_iff.mpr ?_,Bool.eq_iff_iff.mpr ?_,Bool.eq_iff_iff.mpr ?_,Bool.eq_iff_iff.mpr ?_⟩
   all_goals simp only [ep,en,hp,hn,Nat.testBit_or,low_bit,band_bit,
             Bool.or_eq_true,decide_eq_true_eq,b.1,b.2,r.1,r.2] <;> omega
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def gate (cond : Bool) (v : Nat) := if cond then v else 0
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem gate_bit (cond : Bool) (v j : Nat) :
     (gate cond v).testBit j = (cond && v.testBit j) := by
   cases cond <;> simp [gate]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def leftMask (n c : Nat) :=
   gate ((hp n).testBit c) ((dp n >>> (n-c)) &&& ep n) |||
   gate ((hn n).testBit c) ((dn n >>> (n-c)) &&& en n)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def rightMask (n c : Nat) :=
   gate ((ep n).testBit c) ((rp n >>> (n-c)) &&& hp n) |||
   gate ((en n).testBit c) ((rn n >>> (n-c)) &&& hn n)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def cacheBase (v : Nat) (f : Nat → Nat) : Nat :=
   match v with | 0 => f 0 | k+1 => f (k+1)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem cacheBase_eq (v) (f : Nat → Nat) : cacheBase v f=f v := by cases v <;> rfl
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def withRayMasks (n : Nat) (f : (Nat → Nat) → (Nat → Nat) → Nat) : Nat :=
   cacheBase (dp n) fun dpv => cacheBase (dn n) fun dnv =>
   cacheBase (rp n) fun rpv => cacheBase (rn n) fun rnv =>
@@ -6386,15 +5800,11 @@ def withRayMasks (n : Nat) (f : (Nat → Nat) → (Nat → Nat) → Nat) : Nat :
               gate (hnv.testBit c) ((dnv >>> (n-c)) &&& env))
     (fun c => gate (epv.testBit c) ((rpv >>> (n-c)) &&& hpv) |||
               gate (env.testBit c) ((rnv >>> (n-c)) &&& hnv))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem withRayMasks_eq (n : Nat) (f : (Nat → Nat) → (Nat → Nat) → Nat) :
     withRayMasks n f=f (leftMask n) (rightMask n) := by
   simp only [withRayMasks,cacheBase_eq]
   rfl
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem leftMask_bit {n c a : Nat} (hc : c < n) (ha : a < n) :
     (leftMask n c).testBit a=meets n c a := by
   obtain ⟨hd,hd',_⟩ := d_bits (n:=n) (j:=n-c+a) (by omega)
@@ -6406,8 +5816,6 @@ theorem leftMask_bit {n c a : Nat} (hc : c < n) (ha : a < n) :
   simp only [meets,posTick,negTick,Bool.or_eq_true,Bool.and_eq_true]
   tauto
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem rightMask_bit {n c b : Nat} (hc : c < n) (hb : b < n) :
     (rightMask n c).testBit b=meets n b c := by
   obtain ⟨_,_,hd,hd'⟩ := d_bits (n:=n) (j:=n-c+b) (by omega)
@@ -6419,32 +5827,6 @@ theorem rightMask_bit {n c b : Nat} (hc : c < n) (hb : b < n) :
   simp only [meets,posTick,negTick,Bool.or_eq_true,Bool.and_eq_true]
   tauto
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
-def packedLegs (n m a b L R : Nat) :=
-  let left := (L.testBit a).toNat + (a+m<n && L.testBit (a+m)).toNat
-  match left with
-  | 0 => 0
-  | k+1 => (k+1) * ((R.testBit b).toNat + (b+m<n && R.testBit (b+m)).toNat)
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
-theorem packedLegs_eq {n m c a b : Nat} (hc : c<n) (ha : a<n) (hb : b<n) :
-   packedLegs n m a b (leftMask n c) (rightMask n c)=legs n m c a b := by
-  unfold packedLegs legs
-  rw [leftMask_bit hc ha,rightMask_bit hc hb]
-  have eL : (a+m<n && (leftMask n c).testBit (a+m)) = (a+m<n && meets n c (a+m)) := by
-    by_cases h : a+m<n
-    · simp [h,leftMask_bit hc h]
-    · simp [h]
-  have eR : (b+m<n && (rightMask n c).testBit (b+m)) = (b+m<n && meets n (b+m) c) := by
-    by_cases h : b+m<n
-    · simp [h,rightMask_bit hc h]
-    · simp [h]
-  rw [eL,eR]
-  generalize (meets n c a).toNat + (a+m<n && meets n c (a+m)).toNat = k
-  cases k <;> simp
-
 end OMA.A338122Count
 
 end
@@ -6452,17 +5834,10 @@ end
 section
 namespace OMA.A338122Count
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def cached {α : Type} (j : Nat) (k : Nat → α) : α :=
   match j with | 0 => k 0 | v+1 => k (v+1)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem cached_eq {α : Type} (j : Nat) (k : Nat → α) : cached j k=k j := by cases j <;> rfl
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem collapsed_bit (z m a : ℕ) (h : z &&& (z>>>m) = 0) :
     ((z ||| (z>>>m)).testBit a).toNat=(z.testBit a).toNat+(z.testBit (a+m)).toNat := by
   have hh := congrArg (fun v : Nat => v.testBit a) h
@@ -6470,17 +5845,11 @@ private theorem collapsed_bit (z m a : ℕ) (h : z &&& (z>>>m) = 0) :
   simp only [Nat.testBit_or,Nat.testBit_shiftRight,Nat.add_comm m a]
   cases h1 : z.testBit a <;> cases h2 : z.testBit (a+m) <;> simp_all
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def truncate (n z : Nat) := z &&& (2^n-1)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem truncate_bit (n z j : Nat) :
     (truncate n z).testBit j=(j<n && z.testBit j) := by
   simp [truncate]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def decodedColumn (m c : Nat) (w : Nat → Nat → Nat) : Nat :=
   cached (c.gcd m %m) fun d =>
   cached (unitPair m c).1 fun s =>
@@ -6489,8 +5858,6 @@ private def decodedColumn (m c : Nat) (w : Nat → Nat → Nat) : Nat :=
     cached ((s*(r%m))%m) fun a =>
     cached ((s*(r/m))%m) fun b => w a b)).sum
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem decodedColumn_congr {m c : Nat} (hm : 0 < m) {f g : Nat → Nat → Nat}
     (h : ∀ a b, a < m → b < m → f a b=g a b) : decodedColumn m c f=decodedColumn m c g := by
   simp only [decodedColumn,cached_eq]
@@ -6499,16 +5866,12 @@ private theorem decodedColumn_congr {m c : Nat} (hm : 0 < m) {f g : Nat → Nat 
   intro t _
   exact h _ _ (Nat.mod_lt _ hm) (Nat.mod_lt _ hm)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def countHits (m s A B : Nat) : List Nat → Nat
   | [] => 0
   | t::ts =>
     if cached (t/8) (fun r => A.testBit ((s*(r%m))%m) && B.testBit ((s*(r/m))%m))
     then (countHits m s A B ts)+1 else countHits m s A B ts
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem countHits_eq (m s A B : Nat) (xs : List Nat) :
     countHits m s A B xs =
       (xs.map (fun t => (A.testBit ((s*((t/8)%m))%m) && B.testBit ((s*((t/8)/m))%m)).toNat)).sum := by
@@ -6518,19 +5881,13 @@ private theorem countHits_eq (m s A B : Nat) (xs : List Nat) :
     simp only [countHits,cached_eq,List.map_cons,List.sum_cons,ih]
     split <;> simp_all [Nat.add_comm]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def decodedMask (m c u A B : Nat) : Nat :=
   cached (c.gcd m %m) fun d =>
   cached ((u >>> (14*(c%m))) &&& 127) fun s => countHits m s A B (orbitPairs m d)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem decodedMask_eq (m c A B : Nat) :
     decodedMask m c (orbitUnits m) A B=decodedColumn m c (fun a b => (A.testBit a && B.testBit b).toNat) := by
   simp only [decodedMask,decodedColumn,unitPair,cached_eq,countHits_eq]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def maskColumn (n m c u left right : Nat) : Nat :=
   cached (truncate n left) fun L =>
   cached (truncate n right) fun R =>
@@ -6542,8 +5899,6 @@ def maskColumn (n m c u left right : Nat) : Nat :=
     decodedMask m c u A B
   else decodedColumn m c (legs n m c)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem maskColumn_eq {n m c : Nat} (hm : 0 < m) (hmn : m≤n) (hc : c<n) :
     maskColumn n m c (orbitUnits m) (leftMask n c) (rightMask n c)=decodedColumn m c (legs n m c) := by
   simp only [maskColumn,cached_eq]
@@ -6571,12 +5926,8 @@ private theorem maskColumn_eq {n m c : Nat} (hm : 0 < m) (hmn : m≤n) (hc : c<n
     rw [bp,hl,hr,matL,matL,matR,matR]
     simp [legs,show a<n by omega,show b<n by omega]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def maskCount (n m : Nat) := withRayMasks n fun L R => cached (orbitUnits m) fun u =>
   sumUp (fun c => if covered n c then 0 else maskColumn n m c u (L c) (R c)) n
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem maskCount_eq {n m : Nat} (hm : 0 < m) (hmn : m≤n) : maskCount n m=orbitCount n m := by
   rw [maskCount,withRayMasks_eq,cached_eq]
   apply sumUp_congr
@@ -6591,29 +5942,18 @@ end
 
 section
 namespace OMA.A338122Count
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def unitCheckShared (m u c : Nat) : Bool :=
   withIndex (c%m) fun i => withIndex (u >>> (14*i)) fun bits =>
   withIndex (bits &&& 127) fun s => withIndex ((bits >>> 7) &&& 127) fun k =>
   (s < m) && (k < m) && (s.gcd m == 1) && (s*k%m == 1) && (s*(c.gcd m%m)%m == i)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem unitCheckShared_eq (m c : Nat) : unitCheckShared m (orbitUnits m) c = goodUnit m c := by
   simp only [unitCheckShared,withIndex_eq,goodUnit,unitPair] <;> rfl
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private def checkedZeroOrder (m p w : Nat) (ks : List Nat) :=
   withIndex (orbitUnits m) fun u => yesUp (fun c => unitCheckShared m u c && zeroCanonical m p w ks c) m
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 private theorem checkedZeroOrder_eq (m p w : Nat) (ks : List Nat) : checkedZeroOrder m p w ks=zeroOrder m p w ks := by
   simp only [checkedZeroOrder,zeroOrder,withIndex_eq,unitCheckShared_eq]
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def orbitEntries : Array Nat := #[
  0,
  4,
@@ -6736,8 +6076,6 @@ def orbitEntries : Array Nat := #[
  30,
  181
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem orbitChecked : ∀ i : Fin 120, let n:=i.val+3
     let m:=n/(n.gcd 2)
     let pw:=params[m]!
@@ -7083,8 +6421,6 @@ section
 namespace A338122.Fans
 open OMA.A338122Count OMA.A338122Certificate A338122.Numeric
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem actual_tie_columns (i : Fin 120) : tieTotal (i.val+3) = columns[i.val]!.2 := by
   let n := i.val+3
   let m := n/n.gcd 2
@@ -7116,10 +6452,7 @@ theorem actual_tie_columns (i : Fin 120) : tieTotal (i.val+3) = columns[i.val]!.
 
 end A338122.Fans
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 theorem OMA.solution : OMA.R_oeis_a338122_R1.H1 :=
   A338122.Fans.table_of_ties A338122.Fans.actual_pair_columns A338122.Fans.actual_tie_columns
-
 
 end
