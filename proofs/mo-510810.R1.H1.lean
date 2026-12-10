@@ -108,67 +108,6 @@ end EvenSection
 
 namespace EvenSection
 
-theorem lowOrigin {h : ℕ} (hh : 2 ≤ h)  :
-    Arc h (point h 0 0 0) (point h (2*(h:ℤ) - 1) (2*(h:ℤ) - 1) 0) := by
-  have hp : 0 < h := by omega
-  have r0 : Arc h (point h 0 0 0) (point h ((h:ℤ) - 1) ((h:ℤ) - 1) ((h:ℤ) - 1)) := by
-    apply stride hp 1 1 1 ((h:ℤ) - 1) (by omega) (by omega) (by omega) (by omega)
-    intro i hi hu
-    dsimp only
-    refine ⟨?_,?_,?_⟩
-    · refine ⟨by omega,by omega,by omega,by omega,?_⟩
-      exact Or.inr ⟨by unfold flag; omega, Or.inl (by omega)⟩
-    · refine ⟨by omega,by omega,by omega,by omega,?_⟩
-      exact Or.inr ⟨by unfold flag; omega, Or.inl (by omega)⟩
-    · refine ⟨by omega,by omega,by omega,by omega,?_⟩
-      exact Or.inr ⟨by unfold flag; omega, Or.inl (by omega)⟩
-  have r1 : Arc h (point h ((h:ℤ) - 1) ((h:ℤ) - 1) ((h:ℤ) - 1)) (point h (h:ℤ) ((h:ℤ) - 1) (h:ℤ)) := by
-    apply stride hp 1 0 1 1 (by omega) (by omega) (by omega) (by omega)
-    intro i hi hu
-    dsimp only
-    refine ⟨?_,?_,?_⟩
-    · refine ⟨by omega,by omega,by omega,by omega,?_⟩
-      exact Or.inr ⟨by unfold flag; omega, Or.inl (by omega)⟩
-    · refine ⟨by omega,by omega,by omega,by omega,?_⟩
-      exact Or.inl ⟨by unfold flag; omega, by omega⟩
-    · refine ⟨by omega,by omega,by omega,by omega,?_⟩
-      exact Or.inr ⟨by unfold flag; omega, Or.inl (by omega)⟩
-  have r2 : Arc h (point h (h:ℤ) ((h:ℤ) - 1) (h:ℤ)) (point h (h:ℤ) (h:ℤ) ((h:ℤ) + 1)) := by
-    apply stride hp 0 1 1 1 (by omega) (by omega) (by omega) (by omega)
-    intro i hi hu
-    dsimp only
-    refine ⟨?_,?_,?_⟩
-    · refine ⟨by omega,by omega,by omega,by omega,?_⟩
-      exact Or.inl ⟨by unfold flag; omega, by omega⟩
-    · refine ⟨by omega,by omega,by omega,by omega,?_⟩
-      exact Or.inr ⟨by unfold flag; omega, Or.inl (by omega)⟩
-    · refine ⟨by omega,by omega,by omega,by omega,?_⟩
-      exact Or.inr ⟨by unfold flag; omega, Or.inl (by omega)⟩
-  have r3 : Arc h (point h (h:ℤ) (h:ℤ) ((h:ℤ) + 1)) (point h (2*(h:ℤ) - 2) (2*(h:ℤ) - 2) (2*(h:ℤ) - 1)) := by
-    apply stride hp 1 1 1 ((h:ℤ) - 2) (by omega) (by omega) (by omega) (by omega)
-    intro i hi hu
-    dsimp only
-    refine ⟨?_,?_,?_⟩
-    · refine ⟨by omega,by omega,by omega,by omega,?_⟩
-      exact Or.inr ⟨by unfold flag; omega, Or.inl (by omega)⟩
-    · refine ⟨by omega,by omega,by omega,by omega,?_⟩
-      exact Or.inr ⟨by unfold flag; omega, Or.inl (by omega)⟩
-    · refine ⟨by omega,by omega,by omega,by omega,?_⟩
-      exact Or.inr ⟨by unfold flag; omega, Or.inl (by omega)⟩
-  have s0 : Arc h (point h (2*(h:ℤ) - 2) (2*(h:ℤ) - 2) (2*(h:ℤ) - 1)) (point h (2*(h:ℤ) - 2) (2*(h:ℤ) - 1) (2*(h:ℤ) - 1)) := by
-    apply single hp
-    refine ⟨by omega,by omega,by omega,by omega,Or.inr ⟨by unfold flag; omega,?_⟩⟩
-    exact Or.inl (by omega)
-  have s1 : Arc h (point h (2*(h:ℤ) - 2) (2*(h:ℤ) - 1) (2*(h:ℤ) - 1)) (point h (2*(h:ℤ) - 1) (2*(h:ℤ) - 1) (2*(h:ℤ) - 1)) := by
-    apply single hp
-    refine ⟨by omega,by omega,by omega,by omega,Or.inr ⟨by unfold flag; omega,?_⟩⟩
-    exact Or.inl (by omega)
-  have s2 : Arc h (point h (2*(h:ℤ) - 1) (2*(h:ℤ) - 1) (2*(h:ℤ) - 1)) (point h (2*(h:ℤ) - 1) (2*(h:ℤ) - 1) 0) := by
-    apply single hp
-    refine ⟨by omega,by omega,by omega,by omega,Or.inr ⟨by unfold flag; omega,?_⟩⟩
-    exact Or.inr ⟨by omega,by omega⟩
-  exact ((((((r0.trans r1).trans r2).trans r3).trans s0).trans s1).trans s2)
-
 theorem lowDiag {h : ℕ} (hh : 2 ≤ h) (x : ℤ) (hx : 0 < x) (xu : x < h) :
     Arc h (point h x x 0) (point h (2*(h:ℤ) - x - 1) (2*(h:ℤ) - x) 0) := by
   have hp : 0 < h := by omega
@@ -582,16 +521,6 @@ theorem align {h : ℕ} {a b c d A B C D : ℤ}
   subst A B C D
   exact p
 
-theorem corner {h : ℕ} (hh : 2 ≤ h)  :
-    Arc h (point h 0 0 0) (point h 1 0 0) := by
-  have e0 : Arc h (point h 0 0 0) (point h (2*(h:ℤ) - 1) (2*(h:ℤ) - 1) 0) := by
-    exact align (lowOrigin hh ) (by omega) (by omega) (by omega) (by omega)
-  have e1 : Arc h (point h (2*(h:ℤ) - 1) (2*(h:ℤ) - 1) 0) (point h (2*(h:ℤ) - 1) 1 0) := by
-    exact align (highGreater hh (2*(h:ℤ) - 1) (2*(h:ℤ) - 1) (by omega) (by omega) (by omega) (by omega)) (by omega) (by omega) (by omega) (by omega)
-  have e2 : Arc h (point h (2*(h:ℤ) - 1) 1 0) (point h 1 0 0) := by
-    exact align (highMiddle hh (2*(h:ℤ) - 1) 1 (by omega) (by omega) (by omega) (by omega) (by omega)) (by omega) (by omega) (by omega) (by omega)
-  exact align ((e0.trans e1).trans e2) (by omega) (by omega) (by omega) (by omega)
-
 theorem diagonal {h : ℕ} (hh : 2 ≤ h) (x : ℤ) (xl : 0 < x) (xu : x+1 < h) :
     Arc h (point h x x 0) (point h (x + 1) (x - 1) 0) := by
   have e0 : Arc h (point h x x 0) (point h (2*(h:ℤ) - x - 1) (2*(h:ℤ) - x) 0) := by
@@ -673,7 +602,6 @@ theorem lastEdge {h : ℕ} (hh : 2 ≤ h) (y : ℤ) (yl : 0 ≤ y) (yu : y+1 < h
   exact align e0 (by omega) (by omega) (by omega) (by omega)
 
 end EvenSection
-
 
 namespace EvenSection
 
@@ -767,7 +695,6 @@ theorem highBase {h : ℕ} (hh : 2 ≤ h) (x y : ℤ)
       (highLowBase hh _ _ (by omega) yu (by omega) (by omega))
 
 end EvenSection
-
 
 open Function OMA.S_mo_510810
 namespace EvenSection

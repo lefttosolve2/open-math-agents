@@ -101,10 +101,6 @@ private lemma summable_θ₄_norm {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
     Summable (fun n : ℤ => ‖(-1 : ℝ) ^ n * r ^ (n.natAbs ^ 2)‖) :=
   summable_norm_zpow_mul_pow_sq hr0 hr1 (by norm_num)
 
-private lemma summable_θ₄ {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
-    Summable (fun n : ℤ => (-1 : ℝ) ^ n * r ^ (n.natAbs ^ 2)) :=
-  (summable_θ₄_norm hr0 hr1).of_norm
-
 private lemma summable_θ₂_of {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1) :
     Summable (fun n : ℤ => s ^ ((2 * n + 1).natAbs ^ 2)) := by
   refine (summable_pow_natAbs hs0.le hs1).of_nonneg_of_le (fun _ => by positivity) (fun n => ?_)
@@ -571,11 +567,6 @@ private lemma θ₄_pos {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) : 0 < θ₄ r := b
   have h2 := tprod_one_sub_odd_pos hr0 hr1
   positivity
 
-private lemma A_pos {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) : 0 < A r := by
-  rw [A, (multipliable_one_add_odd hr0 hr1).tprod_div₀ (multipliable_one_sub_odd hr0 hr1)
-    (tprod_one_sub_odd_pos hr0 hr1).ne']
-  exact div_pos (tprod_one_add_odd_pos hr0 hr1) (tprod_one_sub_odd_pos hr0 hr1)
-
 private lemma A_sq_eq {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
     A r ^ 2 = θ₃ r / θ₄ r := by
   rw [A, (multipliable_one_add_odd hr0 hr1).tprod_div₀ (multipliable_one_sub_odd hr0 hr1)
@@ -823,105 +814,6 @@ private lemma euler_pentagonal {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
   ring
 
 /-! ### Part 3: 1D Poisson Summation & Modular Transformations -/
-
-private lemma θ₃_poisson {t : ℝ} (ht : 0 < t) :
-    θ₃ (Real.exp (-Real.pi * t)) = (Real.sqrt t)⁻¹ * θ₃ (Real.exp (-Real.pi / t)) := by
-  have hp := Real.tsum_exp_neg_mul_int_sq ht
-  have hcast : ∀ n : ℤ, ((n.natAbs ^ 2 : ℕ) : ℝ) = (n : ℝ) ^ 2 := by
-    intro n
-    rw [Nat.cast_pow]
-    have h1 : ((n.natAbs : ℕ) : ℝ) = |(n : ℝ)| := by
-      rw [← Int.cast_natCast, Int.natCast_natAbs, Int.cast_abs]
-    rw [h1, sq_abs]
-  have hlhs : θ₃ (Real.exp (-Real.pi * t)) = ∑' n : ℤ, Real.exp (-Real.pi * t * (n : ℝ) ^ 2) := by
-    rw [θ₃]; congr 1; ext n
-    rw [← Real.exp_nat_mul, hcast]; ring_nf
-  have hrhs : θ₃ (Real.exp (-Real.pi / t)) = ∑' n : ℤ, Real.exp (-Real.pi / t * (n : ℝ) ^ 2) := by
-    rw [θ₃]; congr 1; ext n
-    rw [← Real.exp_nat_mul, hcast]; ring_nf
-  rw [hlhs, hrhs, hp, one_div, Real.sqrt_eq_rpow]
-
-private lemma tsum_int_even_add_odd {f : ℤ → ℝ} (hf : Summable f) :
-    ∑' n : ℤ, f n = (∑' k : ℤ, f (2 * k)) + ∑' k : ℤ, f (2 * k + 1) := by
-  let S : Set ℤ := {n : ℤ | n % 2 = 0}
-  rw [← hf.tsum_subtype_add_tsum_subtype_compl S]
-  congr 1
-  · let e : ℤ ≃ S :=
-      { toFun := fun k => ⟨2 * k, by simp [S]⟩
-        invFun := fun x => x.1 / 2
-        left_inv := fun k => by dsimp; omega
-        right_inv := fun ⟨x, hx⟩ => by ext; dsimp; simp [S] at hx; omega }
-    exact (e.tsum_eq (fun x => f x.1)).symm
-  · let e : ℤ ≃ (Sᶜ : Set ℤ) :=
-      { toFun := fun k => ⟨2 * k + 1, by simp [S]⟩
-        invFun := fun x => (x.1 - 1) / 2
-        left_inv := fun k => by dsimp; omega
-        right_inv := fun ⟨x, hx⟩ => by ext; dsimp; simp [S] at hx; omega }
-    exact (e.tsum_eq (fun x => f x.1)).symm
-
-private lemma θ₂_of_eq_θ₃_sub {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1) :
-    θ₂_of s = θ₃ s - θ₃ (s ^ 4) := by
-  have h := tsum_int_even_add_odd (summable_θ₃ hs0 hs1)
-  have hev : (∑' k : ℤ, s ^ ((2 * k).natAbs ^ 2)) = θ₃ (s ^ 4) := by
-    rw [θ₃]; congr 1; ext k
-    rw [← pow_mul]; congr 1
-    have : (2 * k).natAbs = 2 * k.natAbs := by omega
-    rw [this]; ring
-  rw [← θ₃, hev, ← θ₂_of] at h
-  linarith
-
-private lemma θ₄_eq_two_mul_θ₃_sub {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
-    θ₄ r = 2 * θ₃ (r ^ 4) - θ₃ r := by
-  have h := tsum_int_even_add_odd (summable_θ₄ hr0 hr1)
-  have hev : (∑' k : ℤ, (-1 : ℝ) ^ (2 * k) * r ^ ((2 * k).natAbs ^ 2)) = θ₃ (r ^ 4) := by
-    rw [θ₃]; congr 1; ext k
-    have h1 : (-1 : ℝ) ^ (2 * k) = 1 := by rw [zpow_mul]; norm_num
-    rw [h1, one_mul, ← pow_mul]; congr 1
-    have : (2 * k).natAbs = 2 * k.natAbs := by omega
-    rw [this]; ring
-  have hodd : (∑' k : ℤ, (-1 : ℝ) ^ (2 * k + 1) * r ^ ((2 * k + 1).natAbs ^ 2)) = -θ₂_of r := by
-    rw [θ₂_of, ← tsum_neg]; congr 1; ext k
-    have h1 : (-1 : ℝ) ^ (2 * k + 1) = -1 := by
-      rw [zpow_add₀ (by norm_num), zpow_mul]; norm_num
-    rw [h1]; ring
-  rw [← θ₄, hev, hodd] at h
-  have h2 := θ₂_of_eq_θ₃_sub hr0 hr1
-  linarith
-
-private lemma θ₄_poisson {t : ℝ} (ht : 0 < t) :
-    θ₄ (Real.exp (-Real.pi * t)) = (Real.sqrt t)⁻¹ * θ₂_of (Real.exp (-Real.pi / (4 * t))) := by
-  have hr0 : 0 < Real.exp (-Real.pi * t) := Real.exp_pos _
-  have hr1 : Real.exp (-Real.pi * t) < 1 := by
-    rw [Real.exp_lt_one_iff]; nlinarith [Real.pi_pos]
-  have hs0 : 0 < Real.exp (-Real.pi / (4 * t)) := Real.exp_pos _
-  have hs1 : Real.exp (-Real.pi / (4 * t)) < 1 := by
-    rw [Real.exp_lt_one_iff]
-    have : 0 < 4 * t := by positivity
-    exact div_neg_of_neg_of_pos (neg_lt_zero.mpr Real.pi_pos) this
-  have hpow1 : (Real.exp (-Real.pi * t)) ^ 4 = Real.exp (-Real.pi * (4 * t)) := by
-    rw [← Real.exp_nat_mul]; congr 1; push_cast; ring
-  have hpow2 : (Real.exp (-Real.pi / (4 * t))) ^ 4 = Real.exp (-Real.pi / t) := by
-    rw [← Real.exp_nat_mul]; congr 1; push_cast; field_simp
-  rw [θ₄_eq_two_mul_θ₃_sub hr0 hr1, hpow1, θ₃_poisson (by positivity : 0 < 4 * t),
-    θ₃_poisson ht, θ₂_of_eq_θ₃_sub hs0 hs1, hpow2]
-  have hsq : Real.sqrt (4 * t) = 2 * Real.sqrt t := by
-    rw [Real.sqrt_mul (by norm_num), show Real.sqrt 4 = 2 by norm_num]
-  rw [hsq]
-  have hst : Real.sqrt t ≠ 0 := (Real.sqrt_pos.mpr ht).ne'
-  field_simp
-
-private lemma θ₂_poisson {t : ℝ} (ht : 0 < t) :
-    θ₂_of (Real.exp (-Real.pi * t / 4)) = (Real.sqrt t)⁻¹ * θ₄ (Real.exp (-Real.pi / t)) := by
-  have h := θ₄_poisson (inv_pos.mpr ht)
-  have h1 : -Real.pi * t⁻¹ = -Real.pi / t := by ring
-  have h2 : -Real.pi / (4 * t⁻¹) = -Real.pi * t / 4 := by field_simp
-  have h3 : (Real.sqrt t⁻¹)⁻¹ = Real.sqrt t := by
-    rw [Real.sqrt_inv, inv_inv]
-  rw [h1, h2, h3] at h
-  have hst : Real.sqrt t ≠ 0 := (Real.sqrt_pos.mpr ht).ne'
-  rw [h, ← mul_assoc, inv_mul_cancel₀ hst, one_mul]
-
-/-! ### Part 4: Schröter's Degree-11 Identity via 3 Exact Lattice Bijections -/
 
 private lemma summable_prod_norm_q {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
     Summable (fun p : ℤ × ℤ => q ^ (p.1.natAbs ^ 2 + 11 * p.2.natAbs ^ 2)) := by
@@ -1544,49 +1436,6 @@ private theorem schroter_11 {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1) :
     schroter_rhs_G6 hq0 hq1, schroter_G6_to_T hq0 hq1, ← schroter_bij1 (s ^ 4),
     ← schroter_bij2 s]
   ring
-
-private lemma algebra_finish {A1 B1 D1 x t : ℝ}
-    (hB1 : 0 < B1) (hD1 : 0 < D1) (hx : 0 < x)
-    (hA1_gt : 0 < A1 ^ 2 - 2 * B1 * D1)
-    (hcube : (A1 ^ 2 - 2 * B1 * D1) ^ 3 = 16 * A1 ^ 2 * B1 ^ 2 * D1 ^ 2)
-    (hx_sq : A1 ^ 2 = 2 * x ^ 2 * B1 * D1)
-    (ht : t ^ 3 - t ^ 2 - t - 1 = 0) : t = x := by
-  have hBD : 0 < B1 * D1 := mul_pos hB1 hD1
-  have hx_gt1 : 1 < x := by
-    have h1 : 0 < (2 * x ^ 2 - 2) * (B1 * D1) := by
-      have : A1 ^ 2 - 2 * B1 * D1 = (2 * x ^ 2 - 2) * (B1 * D1) := by rw [hx_sq]; ring
-      linarith
-    have h2 : 0 < 2 * x ^ 2 - 2 := pos_of_mul_pos_left h1 hBD.le
-    nlinarith
-  have hx_eq6 : (x ^ 2 - 1) ^ 3 = 4 * x ^ 2 := by
-    have hBD3 : (B1 * D1) ^ 3 ≠ 0 := (pow_pos hBD 3).ne'
-    apply mul_right_cancel₀ hBD3
-    have h1 : (A1 ^ 2 - 2 * B1 * D1) ^ 3 = 8 * ((x ^ 2 - 1) ^ 3 * (B1 * D1) ^ 3) := by
-      rw [hx_sq]; ring
-    have h2 : 16 * A1 ^ 2 * B1 ^ 2 * D1 ^ 2 = 8 * (4 * x ^ 2 * (B1 * D1) ^ 3) := by
-      rw [hx_sq]; ring
-    linarith
-  have hx_cubic : x ^ 3 - x ^ 2 - x - 1 = 0 := by
-    have hfac : (x ^ 3 - x ^ 2 - x - 1) * (x ^ 3 + x ^ 2 - x + 1) = 0 := by
-      linear_combination hx_eq6
-    have hpos : 0 < x ^ 3 + x ^ 2 - x + 1 := by nlinarith
-    rcases mul_eq_zero.mp hfac with h0 | h0
-    · exact h0
-    · linarith
-  have ht_gt1 : 1 < t := by
-    by_contra hle
-    push Not at hle
-    rcases le_or_gt t 0 with ht0 | ht0
-    · have : t ^ 3 - t ^ 2 - t - 1 < 0 := by nlinarith [sq_nonneg (t + 1 / 2), sq_nonneg t]
-      linarith
-    · have : t ^ 3 - t ^ 2 - t - 1 < 0 := by nlinarith [sq_nonneg t]
-      linarith
-  have htx : (t - x) * (t ^ 2 + t * x + x ^ 2 - t - x - 1) = 0 := by
-    linear_combination ht - hx_cubic
-  have hquad_pos : 0 < t ^ 2 + t * x + x ^ 2 - t - x - 1 := by nlinarith
-  rcases mul_eq_zero.mp htx with h0 | h0
-  · linarith
-  · linarith
 
 end Helpers
 

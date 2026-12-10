@@ -149,7 +149,6 @@ theorem highCoefficient_natChoose {s Δ k : Nat} (hk : 4 ≤ k) (hΔ : 2^s ∣ �
       (2^(k-1)*Nat.choose j k) % 2^(s+1) := by
   simpa only [binom_eq_natChoose] using highCoefficient hk hΔ j
 
-
 end FaulhaberH2
 end
 
@@ -177,16 +176,9 @@ theorem dyadic_pow_lift {x y : R} (h : (2:R) ∣ x-y) (s : ℕ) :
     rw [pow_succ, mul_comm (a+b)]
     exact mul_dvd_mul ih hs
 
-/-- Congruence x ≡ 1 (mod 2) lifts to x^(2^s) ≡ 1 (mod 2^(s+1)). -/
-theorem dyadic_pow_lift_one {x : R} (h : (2:R) ∣ x-1) (s : ℕ) :
-    (2:R)^(s+1) ∣ x^(2^s)-1 := by
-  simpa using dyadic_pow_lift h s
-
-/-- If an odd period divides 2^s*u, it already divides u. -/
 theorem remove_dyadic_from_period {d s u : ℕ} (ho : d.Coprime 2)
     (hd : d ∣ 2^s * u) : d ∣ u :=
   (ho.pow_right s).dvd_of_dvd_mul_left hd
-
 
 end FaulhaberH2
 end
@@ -241,10 +233,6 @@ end
 section
 namespace FaulhaberH2
 
-theorem lowChooseOne (j Δ : ℕ) : (j+Δ).choose 1 = j.choose 1 + Δ := by
-  simp
-
-/-- Exact, division-free formula for the change in twice the second coefficient. -/
 theorem lowChooseTwo {j : ℕ} (hj : 0 < j) (Δ : ℕ) :
     2*(j+Δ).choose 2 = 2*j.choose 2 + Δ*(2*j+Δ-1) := by
   induction Δ with
@@ -506,7 +494,6 @@ theorem bernoulli_duplication (n : ℕ) :
   · exact False.elim (hn hn')
   · exact (sub_eq_zero.mp hz).symm
 
-
 end H2Bernoulli
 end
 
@@ -545,17 +532,6 @@ theorem bernoulli_duplication_sum (n : ℕ) :
         C ((2 : ℚ)^k * _root_.bernoulli k * (n.choose k : ℚ)) * (1+X)^(n-k) := by
   rw [bernoulli_duplication, mul_add, bernoulli_scaled_half, bernoulli_scaled_half]
 
-/-- Evaluating the finite duplication in any commutative rational algebra. -/
-theorem bernoulli_duplication_aeval (n : ℕ) {A : Type*} [CommRing A] [Algebra ℚ A] (y : A) :
-    algebraMap ℚ A 2 * aeval y (Polynomial.bernoulli n) =
-      (∑ k ∈ range (n+1),
-        algebraMap ℚ A ((2 : ℚ)^k * _root_.bernoulli k * (n.choose k : ℚ)) * y^(n-k)) +
-      ∑ k ∈ range (n+1),
-        algebraMap ℚ A ((2 : ℚ)^k * _root_.bernoulli k * (n.choose k : ℚ)) * (1+y)^(n-k) := by
-  simpa only [map_mul, map_add, map_pow, map_sum, aeval_C, aeval_X, map_one]
-    using congrArg (fun p : ℚ[X] => aeval y p) (bernoulli_duplication_sum n)
-
-
 end H2Bernoulli
 end
 
@@ -581,7 +557,6 @@ theorem scaledBernoulli_recurrence (n : ℕ) :
   rw [hz] at h
   simp only [Nat.sub_self, pow_zero, Nat.choose_self, Nat.cast_one, mul_one, zero_add] at h
   linear_combination h
-
 
 end H2Bernoulli
 end
@@ -676,9 +651,6 @@ theorem twoResidue_ker : RingHom.ker twoResidue = Ideal.span ({(2:TwoLocal)} : S
   · rintro ⟨c,hc⟩
     rw [hc, map_mul, twoResidue_two, zero_mul]
 
-theorem twoResidue_surjective : Function.Surjective twoResidue :=
-  ZMod.ringHom_surjective twoResidue
-
 theorem twoLocal_unit_of_red_ne_zero {z : TwoLocal} (h : twoResidue z ≠ 0) : IsUnit z := by
   obtain ⟨⟨a,b⟩, rfl⟩ := IsLocalization.mk'_surjective twoPrime.primeCompl (S := TwoLocal) z
   apply (IsLocalization.AtPrime.isUnit_mk'_iff TwoLocal twoPrime a b).mpr
@@ -687,7 +659,6 @@ theorem twoLocal_unit_of_red_ne_zero {z : TwoLocal} (h : twoResidue z ≠ 0) : I
   apply h
   exact (IsLocalization.lift_mk'_spec res_units a 0 b).mpr (by
     simpa using (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr ha)
-
 
 end H2Bernoulli
 end
@@ -770,29 +741,6 @@ theorem twoResidue_bernoulliWeightedLocal_ge_two {k : ℕ} (hk : 2 ≤ k) :
   change twoResidue ((2:TwoLocal)^(l+1)*bernoulliScaledLocal (l+2)) = 0
   rw [map_mul,map_pow,twoResidue_two,zero_pow (by omega),zero_mul]
 
-theorem bernoulliScaledLocal_recurrence (n : ℕ) :
-    (1 - (2 : TwoLocal)^n) * bernoulliScaledLocal n =
-      ∑ k ∈ range n, bernoulliWeightedLocal k * (n.choose k : TwoLocal) := by
-  apply twoToRat_injective
-  simp only [map_mul,map_sub,map_one,map_pow,map_ofNat,twoToRat_bernoulliScaledLocal,map_sum,
-    twoToRat_bernoulliWeightedLocal,map_natCast]
-  exact scaledBernoulli_recurrence n
-
-/-- (2B_nmod 2 = 1-n mod 2) for (nge 2). -/
-theorem twoResidue_bernoulliScaledLocal (n : ℕ) (hn : 2 ≤ n) :
-    twoResidue (bernoulliScaledLocal n) = 1 - (n : ZMod 2) := by
-  have h := congrArg twoResidue (bernoulliScaledLocal_recurrence n)
-  simp only [map_mul,map_sub,map_one,map_pow,twoResidue_two,map_sum,map_natCast,
-    zero_pow (by omega : n ≠ 0),sub_zero,one_mul] at h
-  rw [h, show range n = range (2+(n-2)) by congr 1; omega, sum_range_add]
-  have hz : (∑ k ∈ range (n-2),
-      twoResidue (bernoulliWeightedLocal (2+k)) * (n.choose (2+k) : ZMod 2)) = 0 := by
-    refine sum_eq_zero fun k _ => ?_
-    rw [twoResidue_bernoulliWeightedLocal_ge_two (by omega), zero_mul]
-  rw [hz,add_zero]
-  simp [sum_range_succ, ZModModule.sub_eq_add, add_comm]
-
-
 end H2Bernoulli
 end
 
@@ -816,15 +764,6 @@ def bernoulliNumeratorLocal (n : ℕ) : TwoLocal[X] :=
     sum_add_distrib]
   exact (bernoulli_duplication_sum n).symm
 
-theorem coeff_bernoulliNumeratorLocal (n i : ℕ) :
-    (bernoulliNumeratorLocal n).coeff i =
-      if i ≤ n then bernoulliScaledLocal (n-i) * (n.choose i : TwoLocal) else 0 := by
-  apply twoToRat_injective
-  rw [← Polynomial.coeff_map, map_twoToRat_bernoulliNumeratorLocal, Polynomial.coeff_C_mul,
-    Polynomial.coeff_bernoulli]
-  split_ifs <;> simp [mul_assoc]
-
-/-- General mod-2 reduction of the lifted numerator; all terms with k≥2 vanish. -/
 theorem map_twoResidue_bernoulliNumeratorLocal (n : ℕ) (hn : 1 ≤ n) :
     (bernoulliNumeratorLocal n).map twoResidue =
       X^n+(1+X)^n + (n : (ZMod 2)[X]) * (X^(n-1)+(1+X)^(n-1)) := by
@@ -862,7 +801,6 @@ theorem map_twoResidue_bernoulliNumeratorLocal_odd (n : ℕ) (hn : 3 ≤ n) (ho 
     _ = X*(X+1)*X^(n-2) + (1+X)*((1+X)+1)*(1+X)^(n-2) := by ring
     _ = _ := by rw [htwo]; ring
 
-
 end H2Bernoulli
 end
 
@@ -897,13 +835,6 @@ def rootReduction (h : TwoLocal[X]) : RootLocal h →+* RootResidue h :=
     rootReduction h (2 : RootLocal h) = 0 := by
   rw [← map_ofNat (AdjoinRoot.of h), rootReduction_of, twoResidue_two, map_zero]
 
-theorem rootReduction_surjective (h : TwoLocal[X]) : Function.Surjective (rootReduction h) := by
-  intro z
-  obtain ⟨p,rfl⟩ := AdjoinRoot.mk_surjective z
-  obtain ⟨q,rfl⟩ := Polynomial.map_surjective twoResidue twoResidue_surjective p
-  exact ⟨AdjoinRoot.mk h q, rootReduction_mk h q⟩
-
-/-- The kernel of reduction is exactly the principal ideal generated by 2. -/
 theorem rootReduction_ker {h : TwoLocal[X]} (hh : h.Monic) :
     RingHom.ker (rootReduction h) = Ideal.span ({(2 : RootLocal h)} : Set (RootLocal h)) := by
   ext z
@@ -945,37 +876,6 @@ theorem root_sub_isUnit_of_eval_isUnit (h : TwoLocal[X]) (a : TwoLocal)
   rw [← he]
   exact (ha.map (AdjoinRoot.of h)).neg
 
-/-- In the residue quotient, a unit root-a forces the corresponding evaluation to be nonzero. -/
-theorem eval_ne_zero_of_root_sub_isUnit (h : (ZMod 2)[X]) (a : ZMod 2)
-    (ha : IsUnit (AdjoinRoot.root h - AdjoinRoot.of h a)) : h.eval a ≠ 0 := by
-  intro hz
-  let e : AdjoinRoot h →+* ZMod 2 := AdjoinRoot.lift (RingHom.id _) a (by simpa using hz)
-  have he := (ha.map e).ne_zero
-  apply he
-  simp [e]
-
-/-- Unit lifting for root minus a constant, by evaluation instead of general integral-ring theory. -/
-theorem root_sub_isUnit_of_reduction_isUnit (h : TwoLocal[X]) (a : TwoLocal)
-    (ha : IsUnit (AdjoinRoot.root (h.map twoResidue) -
-      AdjoinRoot.of (h.map twoResidue) (twoResidue a))) :
-    IsUnit (AdjoinRoot.root h - AdjoinRoot.of h a) := by
-  apply root_sub_isUnit_of_eval_isUnit
-  apply twoLocal_unit_of_red_ne_zero
-  rw [← Polynomial.eval_map_apply]
-  exact eval_ne_zero_of_root_sub_isUnit _ _ ha
-
-theorem root_isUnit_of_reduction_isUnit (h : TwoLocal[X])
-    (ha : IsUnit (AdjoinRoot.root (h.map twoResidue))) : IsUnit (AdjoinRoot.root h) := by
-  simpa using root_sub_isUnit_of_reduction_isUnit h 0 (by simpa using ha)
-
-theorem root_add_one_isUnit_of_reduction_isUnit (h : TwoLocal[X])
-    (ha : IsUnit (AdjoinRoot.root (h.map twoResidue) + 1)) :
-    IsUnit (AdjoinRoot.root h + 1) := by
-  simpa only [map_neg, map_one, sub_neg_eq_add] using
-    root_sub_isUnit_of_reduction_isUnit h (-1) (by
-      simpa only [map_neg, map_one, sub_neg_eq_add] using ha)
-
-/-- A positive-degree monic relation remains a nontrivial relation after reduction. -/
 theorem rootResidue_nontrivial {h : TwoLocal[X]} (hh : h.Monic) (hd : 0 < h.natDegree) :
     Nontrivial (RootResidue h) := by
   apply AdjoinRoot.nontrivial
@@ -1013,7 +913,6 @@ theorem root_not_dvd_two_pow_mul {h : TwoLocal[X]} (hh : h.Monic) (s : ℕ)
     rw [hy,pow_succ,mul_assoc]
   apply hx
   exact (rootReduction_zero_iff hh x).mpr ⟨y,root_mul_two_pow_injective hh s he⟩
-
 
 end H2Bernoulli
 end
@@ -1230,7 +1129,6 @@ theorem local_monic_common_factor {p q : TwoLocal[X]} (hp : p.Monic)
   exact ⟨h,hm,hm.natDegree_pos_of_not_isUnit nhu,
     local_dvd_of_monic_map_dvd hm (da.trans gp),
     local_dvd_of_monic_map_dvd hm (da.trans gq)⟩
-
 
 end
 end FaulhaberH2

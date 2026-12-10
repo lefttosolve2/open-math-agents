@@ -23,38 +23,6 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 def diagonalSumDet (U : unitary (Matrix n n ℂ)) (a b : n → ℂ) : ℂ :=
   (diagonal a + U.val * diagonal b * U.val.conjTranspose).det
 
-/-- Two unitarily diagonalized matrices have the diagonal-sum determinant
-of the relative change of basis. -/
-theorem det_sum_unitary_diagonals_eq_diagonalSumDet
-    (U₁ U₂ : unitary (Matrix n n ℂ)) (a b : n → ℂ) :
-    (U₁.val * diagonal a * star U₁.val + U₂.val * diagonal b * star U₂.val).det =
-      diagonalSumDet (star U₁ * U₂) a b := by
-  let X := U₁.val * diagonal a * star U₁.val
-  let Y := U₂.val * diagonal b * star U₂.val
-  have hU := Unitary.star_mul_self_of_mem U₁.prop
-  have hX : star U₁.val * X * U₁.val = diagonal a := by
-    calc
-      _ = (star U₁.val * U₁.val) * diagonal a * (star U₁.val * U₁.val) := by
-        dsimp only [X]
-        noncomm_ring
-      _ = _ := by rw [hU, one_mul, mul_one]
-  have hY : star U₁.val * Y * U₁.val =
-      (star U₁ * U₂).val * diagonal b * (star U₁ * U₂).val.conjTranspose := by
-    change star U₁.val * Y * U₁.val =
-      (star U₁.val * U₂.val) * diagonal b * (star U₁.val * U₂.val).conjTranspose
-    rw [← Matrix.star_eq_conjTranspose, star_mul, star_star]
-    dsimp only [Y]
-    noncomm_ring
-  have h : (star U₁.val * (X + Y) * U₁.val).det =
-      diagonalSumDet (star U₁ * U₂) a b := by
-    rw [mul_add, add_mul, hX, hY, diagonalSumDet]
-  have hd := congrArg Matrix.det hU
-  simp only [Matrix.det_mul, Matrix.det_one] at hd
-  change (X + Y).det = _
-  rw [← h, Matrix.det_mul, Matrix.det_mul]
-  linear_combination -(X + Y).det * hd
-
-/-- The squared absolute value of a minor, with its columns ordered by `e`. -/
 def minorSquare (U : unitary (Matrix n n ℂ)) (I J : Finset n) (e : I ≃ J) : ℝ :=
   ‖(U.val.submatrix Subtype.val (fun i => (e i).val)).det‖ ^ 2
 
@@ -220,19 +188,6 @@ theorem diagonalSumDet_eq_sum_of_minorSquare_eq_sum {ι : Type*} [Fintype ι]
   rw [Finset.sum_comm (s := Finset.univ (α := ι))]
   exact Finset.sum_congr rfl fun J _ => Finset.sum_congr rfl fun k _ => by ring
 
-/-- Convex-set membership for determinants passes from a finite family of
-unitaries to any unitary whose squared minors are their weighted average. -/
-theorem diagonalSumDet_mem_of_minorSquare_eq_sum {ι : Type*} [Fintype ι]
-    (U : unitary (Matrix n n ℂ)) (V : ι → unitary (Matrix n n ℂ)) (w : ι → ℝ)
-    (hw₀ : ∀ k, 0 ≤ w k) (hw₁ : ∑ k, w k = 1)
-    (h : ∀ (I J : Finset n) (e : I ≃ J),
-      minorSquare U I J e = ∑ k, w k * minorSquare (V k) I J e)
-    (a b : n → ℂ) {C : Set ℂ} (hC : Convex ℝ C)
-    (hV : ∀ k, diagonalSumDet (V k) a b ∈ C) : diagonalSumDet U a b ∈ C := by
-  rw [diagonalSumDet_eq_sum_of_minorSquare_eq_sum U V w h a b]
-  simpa only [Complex.real_smul] using
-    (hC.sum_mem (t := Finset.univ) (w := w) (fun k _ => hw₀ k) hw₁ (fun k _ => hV k))
-
 end
 
 end DeterminantalOrthogonal
@@ -352,52 +307,6 @@ theorem minorSquare_eq_sum_of_smallMinorSquare_eq_sum {ι : Type*} [Fintype ι]
     simp_rw [minorSquare_eq_compl _ I J e e']
     exact hsmall Iᶜ Jᶜ e' (by omega)
 
-/-- Determinants of diagonal sums in orders up to five respect any normalized
-mixture that matches the squared minors of sizes one and two. -/
-theorem diagonalSumDet_eq_sum_of_smallMinorSquare_eq_sum {ι : Type*} [Fintype ι]
-    (hn : Fintype.card n ≤ 5)
-    (U : unitary (Matrix n n ℂ)) (V : ι → unitary (Matrix n n ℂ)) (w : ι → ℝ)
-    (hw : ∑ k, w k = 1)
-    (h : ∀ (I J : Finset n) (e : I ≃ J), 1 ≤ I.card → I.card ≤ 2 →
-      minorSquare U I J e = ∑ k, w k * minorSquare (V k) I J e)
-    (a b : n → ℂ) :
-    diagonalSumDet U a b = ∑ k, (w k : ℂ) * diagonalSumDet (V k) a b :=
-  diagonalSumDet_eq_sum_of_minorSquare_eq_sum U V w
-    (minorSquare_eq_sum_of_smallMinorSquare_eq_sum hn U V w hw h) a b
-
-/-- Convex-set membership for determinants in orders up to five transfers
-through a convex mixture that matches squared minors of sizes one and two. -/
-theorem diagonalSumDet_mem_of_smallMinorSquare_eq_sum {ι : Type*} [Fintype ι]
-    (hn : Fintype.card n ≤ 5)
-    (U : unitary (Matrix n n ℂ)) (V : ι → unitary (Matrix n n ℂ)) (w : ι → ℝ)
-    (hw₀ : ∀ k, 0 ≤ w k) (hw₁ : ∑ k, w k = 1)
-    (h : ∀ (I J : Finset n) (e : I ≃ J), 1 ≤ I.card → I.card ≤ 2 →
-      minorSquare U I J e = ∑ k, w k * minorSquare (V k) I J e)
-    (a b : n → ℂ) {C : Set ℂ} (hC : Convex ℝ C)
-    (hV : ∀ k, diagonalSumDet (V k) a b ∈ C) : diagonalSumDet U a b ∈ C :=
-  diagonalSumDet_mem_of_minorSquare_eq_sum U V w hw₀ hw₁
-    (minorSquare_eq_sum_of_smallMinorSquare_eq_sum hn U V w hw₁ h) a b hC hV
-
-/-- The Marcus–de Oliveira conclusion for two unitarily diagonalized matrices
-follows from the conclusion for a convex family that matches the first- and
-second-order squared minors of the relative change of basis. -/
-theorem det_sum_unitary_diagonals_mem_convexHull_of_smallMinorSquare_eq_sum
-    {ι : Type*} [Fintype ι] (hn : Fintype.card n ≤ 5)
-    (U₁ U₂ : unitary (Matrix n n ℂ)) (V : ι → unitary (Matrix n n ℂ)) (w : ι → ℝ)
-    (hw₀ : ∀ k, 0 ≤ w k) (hw₁ : ∑ k, w k = 1)
-    (h : ∀ (I J : Finset n) (e : I ≃ J), 1 ≤ I.card → I.card ≤ 2 →
-      minorSquare (star U₁ * U₂) I J e = ∑ k, w k * minorSquare (V k) I J e)
-    (a b : n → ℂ)
-    (hV : ∀ k, diagonalSumDet (V k) a b ∈
-      convexHull ℝ { ∏ i, (a i + b (σ i)) | σ : Equiv.Perm n }) :
-    (U₁.val * diagonal a * star U₁.val + U₂.val * diagonal b * star U₂.val).det ∈
-      convexHull ℝ { ∏ i, (a i + b (σ i)) | σ : Equiv.Perm n } := by
-  rw [det_sum_unitary_diagonals_eq_diagonalSumDet]
-  exact diagonalSumDet_mem_of_smallMinorSquare_eq_sum hn (star U₁ * U₂) V w hw₀ hw₁ h a b
-    (convex_convexHull ℝ _) hV
-
-/-- In order four, at the second order it is enough to match those minors that
-include a fixed row. -/
 theorem smallMinorSquare_eq_sum_of_markedMinorSquare_eq_sum {ι : Type*} [Fintype ι]
     (hn : Fintype.card n = 4) (r : n)
     (U : unitary (Matrix n n ℂ)) (V : ι → unitary (Matrix n n ℂ)) (w : ι → ℝ)
@@ -432,19 +341,6 @@ theorem minorSquare_eq_sum_of_markedMinorSquare_eq_sum {ι : Type*} [Fintype ι]
   minorSquare_eq_sum_of_smallMinorSquare_eq_sum (by omega) U V w hw
     (smallMinorSquare_eq_sum_of_markedMinorSquare_eq_sum hn r U V w h) I J e
 
-/-- Order-four determinant membership transfers through a normalized convex
-mixture checking singleton minors and the two-minors through a fixed row. -/
-theorem diagonalSumDet_mem_of_markedMinorSquare_eq_sum {ι : Type*} [Fintype ι]
-    (hn : Fintype.card n = 4) (r : n)
-    (U : unitary (Matrix n n ℂ)) (V : ι → unitary (Matrix n n ℂ)) (w : ι → ℝ)
-    (hw₀ : ∀ k, 0 ≤ w k) (hw₁ : ∑ k, w k = 1)
-    (h : ∀ (I J : Finset n) (e : I ≃ J), (I.card = 1 ∨ I.card = 2 ∧ r ∈ I) →
-      minorSquare U I J e = ∑ k, w k * minorSquare (V k) I J e)
-    (a b : n → ℂ) {C : Set ℂ} (hC : Convex ℝ C)
-    (hV : ∀ k, diagonalSumDet (V k) a b ∈ C) : diagonalSumDet U a b ∈ C :=
-  diagonalSumDet_mem_of_minorSquare_eq_sum U V w hw₀ hw₁
-    (minorSquare_eq_sum_of_markedMinorSquare_eq_sum hn r U V w hw₁ h) a b hC hV
-
 end
 
 end DeterminantalOrthogonal
@@ -474,17 +370,6 @@ theorem realRowEffect_posSemidef {n : Type*} [Fintype n] (q : n → ℂ) :
   · simpa using Matrix.posSemidef_vecMulVec_self_star (fun j => (q j).re)
   · simpa using Matrix.posSemidef_vecMulVec_self_star (fun j => (q j).im)
 
-theorem realRowEffect_rank_le_two {n : Type*} [Fintype n] (q : n → ℂ) :
-    (realRowEffect q).rank ≤ 2 := by
-  let A : Matrix n (Fin 2) ℝ := Matrix.of (fun i j =>
-    if j = 0 then (q i).re else (q i).im)
-  have h : realRowEffect q = A * A.transpose := by
-    ext i j
-    simp [realRowEffect, A, Matrix.mul_apply, Fin.sum_univ_two, Matrix.vecMulVec_apply]
-  rw [h]
-  exact (Matrix.rank_mul_le_left A A.transpose).trans (Matrix.rank_le_card_width A)
-
-/-- Evaluation at a real quadratic form is linear in the matrix being tested. -/
 noncomputable def realFormEval {n : Type*} [Fintype n]
     (r : n → ℝ) : Matrix n n ℝ →ₗ[ℝ] ℝ where
   toFun E := r ⬝ᵥ (E *ᵥ r)
@@ -714,7 +599,6 @@ theorem orthonormal_plane_directions
   exact ⟨(by simpa [dotProduct_add, dotProduct_smul, hu, huv] using hx.symm),
     (by simpa [dotProduct_add, dotProduct_smul, hv, hvu] using hy.symm)⟩
 
-
 private theorem plane_directions_psd_bound {n : Type} [Fintype n]
     (u v : n → ℝ) (ρ x y : ℝ) (hxy : |x| + |y| ≤ ρ) :
     let P := Matrix.vecMulVec u u + Matrix.vecMulVec v v
@@ -781,7 +665,6 @@ theorem positive_plane_perturbation {n : Type} [Fintype n]
     simp only [T, neg_smul]
     abel
 
-
 /-- Three effects that are positive in two orthonormal directions each
 cannot be an extreme trace-one triple: a common small perturbation leaves
 the sum and all traces fixed, while preserving positivity in either sign. -/
@@ -831,7 +714,6 @@ theorem nonzero_effect_triple_perturbation
   · intro i
     exact positive_plane_perturbation (E i) (u i) (v i) ρ (ε * c i) (ε * d i)
       (hsmall i) (hE i)
-
 
 private theorem unitary_real_columns_dot {n : Type} [Fintype n] [DecidableEq n]
     (U : unitary (Matrix n n ℝ)) (i j : n) :
@@ -933,7 +815,6 @@ theorem rank_one_effect_is_projection {n : Type} [Fintype n] [DecidableEq n]
         congrArg (fun d => U.val * Matrix.diagonal d * star U.val) heq
       _ = _ := conjugated_single_diagonal U i.val
 
-
 /-- Three real PSD effects of rank at least two admit a common nonzero
 traceless perturbation in both signs. -/
 theorem nonzero_rank_two_triple_perturbation
@@ -1032,7 +913,6 @@ theorem other_effects_annihilate_projector {n m : Type}
     (Finset.mem_erase.mpr ⟨hj, Finset.mem_univ _⟩)
   apply ((hE j).dotProduct_mulVec_zero_iff u).mp
   simpa [f] using hj0
-
 
 end DeterminantalOrthogonal
 
@@ -1217,7 +1097,6 @@ theorem extreme_effect_triple_all_projectors (E : Fin 3 → M3)
   have h' : E j + P = E j + 0 := by simpa [hDj] using congrFun hED j
   exact (hPne (add_left_cancel h')).elim
 
-
 end DeterminantalOrthogonal
 
 /- Closed convex hull of real orthonormal-frame effects. -/
@@ -1226,7 +1105,6 @@ open Matrix Set
 open scoped BigOperators Matrix
 
 namespace DeterminantalOrthogonal
-
 
 /-- Effect triples obtained from the rows of a real orthogonal matrix. -/
 def realFrameEffects : Set (Fin 3 → M3) :=
@@ -1347,7 +1225,6 @@ theorem closure_convexHull_realFrameEffects :
   · rw [← closure_convexHull_extremePoints isCompact_traceOneEffects convex_traceOneEffects]
     exact closure_mono (convexHull_mono extreme_effects_subset_real_frames)
 
-
 end DeterminantalOrthogonal
 
 /- Finite mixtures of orthonormal-frame effects. -/
@@ -1356,7 +1233,6 @@ open Matrix Set
 open scoped BigOperators Matrix
 
 namespace DeterminantalOrthogonal
-
 
 private theorem sum_embedding_with_zeros {ι κ M : Type} [Fintype ι] [Fintype κ] [AddCommMonoid M]
     (e : ι ↪ κ) (f : κ → M) (hf : ∀ i, (¬∃ j, e j = i) → f i = 0) :
@@ -1474,7 +1350,6 @@ theorem exists_frame_mixture (E : Fin 3 → M3) (hE : E ∈ traceOneEffects) :
   choose x hx hx' using hz
   refine ⟨κ, hk, w, x, hw, hws, hx, fun i => ?_⟩
   simpa only [Finset.sum_apply, Pi.smul_apply, hx'] using (congrFun hsum i).symm
-
 
 end DeterminantalOrthogonal
 
@@ -1646,7 +1521,6 @@ theorem real_unitary_determinant_mixture_of_real_row
   obtain ⟨κ, hκ, V, w, hVreal, hw, hws, hm⟩ := real_unitary_minor_mixture_of_real_row U r hUr
   exact ⟨κ, hκ, V, w, hVreal, hw, hws, diagonalSumDet_eq_sum_of_minorSquare_eq_sum U V w hm⟩
 
-
 end DeterminantalOrthogonal
 
 /- Column phases can make any marked row real without changing a determinant
@@ -1740,16 +1614,6 @@ theorem exists_rephased_real_row {n : Type*} [Fintype n] [DecidableEq n]
       ∀ a b, diagonalSumDet V a b = diagonalSumDet U a b := by
   obtain ⟨V, hrow, hdet, _⟩ := exists_rephased_real_row_preserving_minors U r
   exact ⟨V, hrow, hdet⟩
-
-/-- The absolute values of the entries of a unitary row form a real unit
-vector. -/
-theorem unitary_row_sum_norm_sq {n : Type*} [Fintype n] [DecidableEq n]
-    (U : unitary (Matrix n n ℂ)) (r : n) : ∑ j, ‖U.val r j‖ ^ 2 = 1 := by
-  have h := congrArg (fun M : Matrix n n ℂ => M r r) (Unitary.mul_star_self_of_mem U.prop)
-  change (U.val * star U.val) r r = (1 : Matrix n n ℂ) r r at h
-  simp only [Matrix.star_eq_conjTranspose, Matrix.mul_apply, Matrix.conjTranspose_apply,
-    Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, Matrix.one_apply_eq] at h
-  exact_mod_cast h
 
 end
 
@@ -1938,7 +1802,6 @@ theorem orthogonal_support : H1 := by
   obtain ⟨κ, hκ, V, w, hV, hw, hws, hm⟩ :=
     real_unitary_determinant_mixture_of_real_row U' (fun j => ‖U.val 0 j‖) hu
   exact ⟨κ, hκ, V, w, hV, hw, hws, fun a b => (he a b).symm.trans (hm a b)⟩
-
 
 end DeterminantalOrthogonal
 

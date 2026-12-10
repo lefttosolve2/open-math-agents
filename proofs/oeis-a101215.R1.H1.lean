@@ -17,7 +17,6 @@ several proofs on main (for example proofs/Erdos980.erdos_980.variants.erdos_two
 -/
 section kitPNT
 
-
 open Complex MeasureTheory Filter Topology Set Asymptotics
 open scoped Interval
 
@@ -143,14 +142,6 @@ theorem RI_add {f g : ℂ → ℂ} {x0 x1 y0 y1 : ℝ} (hf : RIable f x0 x1 y0 y
   unfold RI
   rw [intervalIntegral.integral_add hf.1 hg.1, intervalIntegral.integral_add hf.2.1 hg.2.1,
     intervalIntegral.integral_add hf.2.2.1 hg.2.2.1, intervalIntegral.integral_add hf.2.2.2 hg.2.2.2]
-  ring
-
-theorem RI_sub {f g : ℂ → ℂ} {x0 x1 y0 y1 : ℝ} (hf : RIable f x0 x1 y0 y1)
-    (hg : RIable g x0 x1 y0 y1) :
-    RI (fun z => f z - g z) x0 x1 y0 y1 = RI f x0 x1 y0 y1 - RI g x0 x1 y0 y1 := by
-  unfold RI
-  rw [intervalIntegral.integral_sub hf.1 hg.1, intervalIntegral.integral_sub hf.2.1 hg.2.1,
-    intervalIntegral.integral_sub hf.2.2.1 hg.2.2.1, intervalIntegral.integral_sub hf.2.2.2 hg.2.2.2]
   ring
 
 theorem RI_const_mul (k : ℂ) (f : ℂ → ℂ) (x0 x1 y0 y1 : ℝ) :
@@ -1124,102 +1115,7 @@ lemma gap_cost {x y : ℕ} (hxy : x ≤ y)
     exact mem_filter.mpr ⟨mem_Ioc.mpr (mem_Icc.mp (mem_sdiff.mp hd).1),hp⟩
   · intro k _ _; exact vonMangoldt_nonneg
 
-lemma scaledLimit (a : ℕ) (ha : 0 < a) :
-    Tendsto (fun t : ℕ => psiAP (6 : ZMod 11) ((a : ℝ) * t ^ 2) / (t : ℝ)^2)
-      atTop (𝓝 ((a : ℝ) / 10)) := by
-  have H := tendsto_psiAP (6 : ZMod 11) (by decide)
-  rw [show (11:ℕ).totient = 10 by decide] at H
-  have hr : (0 : ℝ) < a := by exact_mod_cast ha
-  have ht : Tendsto (fun t : ℕ => (a : ℝ) * (t : ℝ)^2) atTop atTop :=
-    Filter.Tendsto.const_mul_atTop hr ((tendsto_pow_atTop (by decide : 2 ≠ 0)).comp tendsto_natCast_atTop_atTop)
-  convert (H.comp ht).mul_const (a : ℝ) using 1
-  · ext t
-    simp only [Function.comp_apply]
-    by_cases hz : t = 0
-    · simp [hz]
-    · field_simp
-  · push_cast
-    ring
-
-lemma intervalPrime (a b : ℕ) (ha : 0 < a) (hab : a < b) :
-    ∀ᶠ t : ℕ in atTop, ∃ p, a*t^2 < p ∧ p ≤ b*t^2 ∧ Nat.Prime p := by
-  obtain ⟨C,hC⟩ := Chebyshev.psi_sub_theta_le_mul_sqrt
-  let d := ((b : ℝ) - a) / 20
-  have hd : 0 < d := by
-    dsimp [d]
-    have : (a:ℝ) < b := by exact_mod_cast hab
-    linarith
-  have H := (scaledLimit b (by omega)).sub (scaledLimit a ha)
-  have hl : d < (b : ℝ)/10 - a/10 := by dsimp [d] at *; linarith
-  obtain ⟨M,hM⟩ := exists_nat_gt (C * Real.sqrt b / d)
-  filter_upwards [H.eventually_const_lt hl, eventually_ge_atTop (M+1)] with t ht hlarge
-  have htp : (0:ℝ) < t := by exact_mod_cast (show 0 < t by omega)
-  rw [← sub_div, lt_div_iff₀ (sq_pos_of_pos htp)] at ht
-  by_contra! h
-  have gap := gap_cost (x := a*t^2) (y := b*t^2) (Nat.mul_le_mul_right _ hab.le)
-    (fun p hx hy hp => (h p hx hy hp).elim)
-  push_cast at gap
-  have hs := hC ((b:ℝ)*t^2)
-  rw [Real.sqrt_mul (Nat.cast_nonneg _), Real.sqrt_sq htp.le] at hs
-  have hmt : (M:ℝ) < t := by exact_mod_cast (show M < t by omega)
-  have ht' := (div_lt_iff₀ hd).mp (lt_trans hM hmt)
-  nlinarith [mul_lt_mul_of_pos_right ht' htp]
-
-lemma suffix (N : ℕ) (hN : N % 10 = 1 ∨ N % 10 = 3 ∨ N % 10 = 7 ∨ N % 10 = 9) :
-    {n : ℕ | 1 ≤ n ∧ Nat.Prime (concat10 n N)}.Infinite := by
-  have hc : N.Coprime 10 := by
-    unfold Nat.Coprime
-    rw [Nat.gcd_comm, Nat.gcd_rec]
-    rcases hN with h|h|h|h <;> rw [h] <;> decide
-  let m := 10 ^ (if N = 0 then 1 else (Nat.digits 10 N).length)
-  have hm : 0 < m := by dsimp [m]; positivity
-  apply Set.infinite_iff_exists_gt.mpr
-  intro B
-  obtain ⟨p, hp, hpr, hres⟩ := Nat.forall_exists_prime_gt_and_modEq (N+B*m)
-    hm.ne' (hc.pow_right (if N = 0 then 1 else (Nat.digits 10 N).length))
-  have hle : N ≤ p := by omega
-  obtain ⟨k,hk⟩ := (Nat.modEq_iff_dvd' hle).mp hres.symm
-  have he : k*m+N = p := by rw [Nat.mul_comm]; omega
-  have hgt : B < k := by
-    by_contra! hh
-    have := Nat.mul_le_mul_right m hh
-    omega
-  refine ⟨k, ⟨by omega, ?_⟩, hgt⟩
-  change (k*m+N).Prime
-  rwa [he]
-
-lemma primePrefix (N : ℕ) (hN : 1 ≤ N) :
-    {n : ℕ | 1 ≤ n ∧ Nat.Prime (concat10 N n)}.Infinite := by
-  apply Set.infinite_iff_exists_gt.mpr
-  intro B
-  obtain ⟨T,hT⟩ := eventually_atTop.mp (intervalPrime (10*N+2) (10*N+8) (by omega) (by omega))
-  let k := max T B + 1
-  let t := 10^k
-  have hkt : k < t := Nat.lt_pow_self (by decide : 1 < 10)
-  have hkT : T ≤ k := Nat.le_succ_of_le (le_max_left _ _)
-  have hkB : B ≤ k := Nat.le_succ_of_le (le_max_right _ _)
-  obtain ⟨p,hlo,hhi,hp⟩ := hT t (by omega)
-  let n := p - N*10^(2*k+1)
-  have power : 10^(2*k+1) = 10*t^2 := by dsimp [t]; rw [pow_succ, mul_comm 2 k, pow_mul]; ring
-  have hr : N*10^(2*k+1) = 10*N*t^2 := by rw [power]; ring
-  have hn : p = 10*N*t^2+n := by dsimp [n]; rw [hr]; rw [add_mul] at hlo; omega
-  rw [add_mul] at hlo hhi
-  have hsq : 0 < t^2 := pow_pos (by omega) _
-  have hlen : (Nat.digits 10 n).length = 2*k+1 := by
-    have hu := (Nat.digits_length_le_iff (by decide : 1 < 10) n (k := 2*k+1)).mpr
-      (by rw [power]; omega)
-    have hl := (Nat.lt_digits_length_iff (by decide : 1 < 10) n (k := 2*k)).mpr
-      (by rw [mul_comm 2 k, pow_mul]; change t^2 ≤ n; omega)
-    omega
-  have ht2 : t ≤ t^2 := by nlinarith
-  refine ⟨n, ⟨by omega, ?_⟩, by omega⟩
-  have hn0 : n ≠ 0 := by omega
-  simpa [concat10, hn0, hlen, hr, ← hn] using hp
-
 end OMAproof
-
-theorem OMA.reusedParent : type_of% @OMA.S_oeis_a101215.main := by
-  exact ⟨OMAproof.suffix, OMAproof.primePrefix⟩
 
 namespace OMAproof
 

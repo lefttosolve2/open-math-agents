@@ -467,9 +467,6 @@ private instance : ChartedSpace E C where
     rwa [chart_symm, coord.symm_apply_apply, coe_repr] at hm
   chart_mem_atlas x := mem_range_self _
 
-private theorem chartAt_eq (x : C) :
-    chartAt E x = chart (repr x - 1 / 2) := rfl
-
 private theorem chartAt_symm (x : C) (y : E) :
     (chartAt E x).symm y = (coord.symm y : C) := rfl
 
@@ -512,15 +509,6 @@ private instance : IsManifold (𝓘(ℝ, E)) ∞ C := by
 
 private abbrev V := Bundle.Trivial C ℂ
 private abbrev S := SmoothSections 1 ℂ V
-
-private theorem smoothBundle : IsSmoothBundle 1 ℂ V := by
-  intro e e' he he'
-  have heq := Bundle.Trivial.eq_trivialization C ℂ e
-  have heq' := Bundle.Trivial.eq_trivialization C ℂ e'
-  subst e
-  subst e' 
-  simp only [Bundle.Trivial.trivialization.coordChangeL]
-  exact contMDiffOn_const
 
 private theorem smooth_iff (f : C → ℂ) :
     f ∈ S ↔ ContDiff ℝ ∞ (fun t : ℝ ↦ f (t : C)) := by
@@ -619,11 +607,6 @@ private def mode (n : ℤ) : S := ⟨fourier n, by
 private theorem mode_lift (n : ℤ) (t : ℝ) :
     lift (mode n).val t = Complex.exp (omega * n * t) := by
   simp [lift, mode, omega]
-
-private theorem mode_ne (n : ℤ) : mode n ≠ 0 := by
-  intro h
-  have := congrArg (fun u : S ↦ u.val 0) h
-  simp [mode] at this
 
 private abbrev eig := ZetaContinuation.shift
 
@@ -856,16 +839,6 @@ private theorem chart_measure (a : ℝ) :
   exact (volume_preserving_funUnique (Fin 1) ℝ).symm.measure_preimage
     (hs.inter e.open_target.measurableSet).nullMeasurableSet
 
-private theorem j_L2 : IsL2Realization μ j := by
-  refine ⟨j_injective, j_dense, ?_, ?_, j_inner⟩
-  · intro x
-    refine ⟨fun _ ↦ 1, contDiffOn_const, fun _ _ ↦ zero_lt_one, ?_⟩
-    simpa [chartAt_eq] using chart_measure (repr x - 1 / 2)
-  · intro x u v
-    simpa using
-      (contDiffOn_const (c := ⟪u, v⟫_ℂ) :
-        ContDiffOn ℝ ∞ (fun _ : E ↦ ⟪u, v⟫_ℂ) (chartAt E x).target)
-
 private theorem coord_symm_single (i : Fin 1) : coord.symm (Pi.single i 1) = 1 := by
   have : i = 0 := Subsingleton.elim _ _
   subst i
@@ -881,41 +854,6 @@ private theorem local_fderiv (u : S) (y : E) (i : Fin 1) :
     (hd.hasDerivAt.hasFDerivAt.comp y coord.symm.hasFDerivAt).fderiv]
   simp [coord_symm_single]
 
-private theorem A_elliptic : IsEllipticDifferential A := by
-  refine ⟨1, by decide, fun x ↦ ?_⟩
-  let coeff (k : Fin (1 + 1)) (_ : Fin k.val → Fin 1) (_ : E) : ℂ →L[ℂ] ℂ :=
-    (if k = 0 then (1 / 4 : ℂ) else omega⁻¹) • ContinuousLinearMap.id ℂ ℂ
-  refine ⟨coeff, fun _ _ ↦ contDiffOn_const, ?_, ?_⟩
-  · intro y hy u
-    have htr (p : C) : (trivializationAt ℂ V x).linearMapAt ℂ p = LinearMap.id :=
-      Bundle.Trivial.linearMapAt_trivialization ℂ C ℂ p
-    dsimp only
-    simp only [htr, LinearMap.id_apply, chartAt_symm]
-    let f := fun z : E ↦ u.val (coord.symm z : C)
-    change (A u).val (coord.symm y : C) =
-      ∑ k : Fin (1 + 1), ∑ i : Fin k.val → Fin 1,
-        coeff k i y (iteratedFDeriv ℝ k.val f y (fun j ↦ Pi.single (i j) 1))
-    rw [Fin.sum_univ_two]
-    simp only [Fintype.sum_unique, Fin.val_zero, Fin.val_one, Nat.reduceAdd,
-      iteratedFDeriv_zero_apply, iteratedFDeriv_one_apply]
-    unfold f
-    rw [local_fderiv, A_coe]
-    simp [coeff, lift, add_comm]
-  · intro y hy ξ hξ
-    have h : ξ 0 ≠ 0 := by
-      intro hz
-      apply hξ
-      funext i
-      rwa [show i = 0 from Subsingleton.elim _ _]
-    have hc : (ξ 0 : ℂ) * omega⁻¹ ≠ 0 := mul_ne_zero
-      (Complex.ofReal_ne_zero.mpr h) (inv_ne_zero omega_ne)
-    change Function.Bijective _
-    simp only [coeff, Fintype.sum_unique, Fin.prod_univ_one, smul_smul, show Fin.last 1 ≠ 0 from by decide, if_false]
-    exact (Equiv.mulLeft₀ _ hc).bijective
-
-private theorem A_selfAdjoint : HasSelfAdjointClosure j A :=
-  ZetaDiagonal.graph_closure A j fourierBasis mode eig j_mode mode_eigen A_sym
-
 private theorem A_repr (u : S) (n : ℤ) :
     fourierBasis.repr (j (A u)) n = (eig n : ℂ) * fourierBasis.repr (j u) n :=
   ZetaDiagonal.repr_eq A j fourierBasis mode eig j_mode mode_eigen (fun f ↦ A_sym f u) n
@@ -925,35 +863,6 @@ private theorem A_bijective : Function.Bijective A := by
   ext n
   apply mul_left_cancel₀ (Complex.ofReal_ne_zero.mpr (ZetaContinuation.shift_nonzero n))
   rw [← A_repr, ← A_repr, h]
-
-private theorem square_mode_eigen (n : ℤ) : (A * A) (mode n) = ((eig n ^ 2 : ℝ) : ℂ) • mode n := by
-  change A (A (mode n)) = _
-  rw [mode_eigen, map_smul, mode_eigen, smul_smul, Complex.ofReal_pow, pow_two]
-
-private theorem square_repr (u : S) (n : ℤ) :
-    fourierBasis.repr (j ((A * A) u)) n = ((eig n ^ 2 : ℝ) : ℂ) * fourierBasis.repr (j u) n := by
-  change fourierBasis.repr (j (A (A u))) n = _
-  rw [A_repr, A_repr, Complex.ofReal_pow, pow_two, mul_assoc]
-
-private theorem A_det :
-    HasZetaDeterminant A (Complex.exp (-deriv ZetaContinuation.ζ 0)) := by
-  let hs := ZetaDiagonal.spectral_sum A j fourierBasis mode eig j_mode j_injective mode_eigen
-    A_repr ZetaContinuation.shift_inj ZetaContinuation.shift_nonzero
-  refine ⟨A_bijective, (hs fun _ ↦ 0).1, ZetaContinuation.ζ, 1, 1, zero_lt_one, zero_lt_one,
-    fun s _ ↦ ZetaContinuation.ζ_meromorphic s, ZetaContinuation.ζ_analytic, ?_, rfl⟩
-  intro s h
-  exact (hs fun r ↦ (r : ℂ) ^ (-s)).2 _ (ZetaContinuation.ζ_sum h)
-
-private theorem square_det :
-    HasZetaDeterminant (A * A) (Complex.exp (-deriv ZetaContinuation.ζ₂ 0)) := by
-  let hs := ZetaDiagonal.spectral_sum (A * A) j fourierBasis mode (fun n ↦ eig n ^ 2)
-    j_mode j_injective square_mode_eigen square_repr ZetaContinuation.square_inj
-    (fun n ↦ pow_ne_zero _ (ZetaContinuation.shift_nonzero n))
-  refine ⟨A_bijective.comp A_bijective, (hs fun _ ↦ 0).1, ZetaContinuation.ζ₂, 1, 1,
-    zero_lt_one, zero_lt_one, fun s _ ↦ ZetaContinuation.ζ₂_meromorphic s,
-    ZetaContinuation.ζ₂_analytic, ?_, rfl⟩
-  intro s h
-  exact (hs fun r ↦ (r : ℂ) ^ (-s)).2 _ (ZetaContinuation.ζ₂_sum h)
 
 end OMA.ZetaCircle
 
@@ -1124,7 +1033,6 @@ private def lSections : LS.{uM,uF,uV} ≃ₗ[ℂ] S where
   map_add' f g := rfl
   map_smul' z f := rfl
 
-
 private def lhDown : LH.{uH} ≃ₗᵢ[ℂ] Hil := LinearIsometryEquiv.ulift ℂ Hil
 
 private def lj : LS.{uM,uF,uV} →ₗ[ℂ] LH.{uH} :=
@@ -1214,7 +1122,6 @@ private theorem lsquare_det :
     ZetaContinuation.ζ₂_analytic, ?_, rfl⟩
   intro s h
   exact (hs fun r ↦ (r : ℂ) ^ (-s)).2 _ (ZetaContinuation.ζ₂_sum h)
-
 
 private def lμ : Measure LC.{uM} :=
   μ.map (MeasurableEquiv.ulift.symm : C ≃ᵐ LC)

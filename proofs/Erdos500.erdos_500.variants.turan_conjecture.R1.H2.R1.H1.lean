@@ -128,24 +128,6 @@ Each four-set excludes the five assignments with zero or three edges. -/
 
 namespace W251Six
 
-def quads : List (ℕ × ℕ × ℕ × ℕ) := [
-    (0, 1, 2, 3),
-    (0, 1, 2, 4),
-    (0, 1, 2, 5),
-    (0, 1, 3, 4),
-    (0, 1, 3, 5),
-    (0, 1, 4, 5),
-    (0, 2, 3, 4),
-    (0, 2, 3, 5),
-    (0, 2, 4, 5),
-    (0, 3, 4, 5),
-    (1, 2, 3, 4),
-    (1, 2, 3, 5),
-    (1, 2, 4, 5),
-    (1, 3, 4, 5),
-    (2, 3, 4, 5)]
-
-/-- For each quadruple, the four corresponding indices in the triple list. -/
 def quadrupleIndices : List (ℕ × ℕ × ℕ × ℕ) := [
     (0, 1, 4, 10),
     (0, 2, 5, 11),
@@ -249,12 +231,6 @@ def edgeIndex (a b c : ℕ) : ℕ := tripleCodes.idxOf (tripleCode a b c)
 
 def edge (m a b c : ℕ) : ℕ := bit m (edgeIndex a b c)
 
-theorem quadruple_indices_spec :
-    quads.map (fun (a,b,c,d) =>
-      (edgeIndex a b c, edgeIndex a b d, edgeIndex a c d, edgeIndex b c d)) = quadrupleIndices := by
-  decide +kernel
-
-/-- A vertex relabeling acts on edges by relabeling the three vertices. -/
 def inducedBits (p : List ℕ) : List ℕ :=
   triples.map fun (a,b,c) => edgeIndex p[a]! p[b]! p[c]!
 
@@ -265,12 +241,6 @@ theorem actions_are_induced :
 def accepted (m : ℕ) : Bool :=
   !admissible m || !(bitPermutations.all (fun p => decide (m ≤ relabel m p))) ||
     representatives.contains m
-
-/-- Balanced interval subdivision bounds the depth of the checking recursion. -/
-def checkInterval : ℕ → ℕ → Bool
-  | 0, start => accepted start
-  | depth+1, start => checkInterval depth start &&
-      checkInterval depth (start + 2^depth)
 
 end W251Six
 
@@ -792,27 +762,6 @@ theorem card_collisions_le (k n : ℕ) :
     simp only [Nat.succ_sub_one]
     omega
 
-/-- Deleting tuples with repeated vertices changes a sum of weights in [0,1]
-by at most the number of ordered tuples in the collision bound. -/
-theorem sum_sub_injective_le (k n : ℕ) (w : (Fin k → Fin n) → ℝ)
-    (hw : ∀ f, 0 ≤ w f ∧ w f ≤ 1) :
-    |(∑ f, w f) - ∑ f ∈ injectiveMaps k n, w f| ≤
-      (k.choose 2 : ℝ) * (n : ℝ) ^ (k - 1) := by
-  classical
-  let bad := Finset.univ \ injectiveMaps k n
-  have split : (∑ f ∈ bad, w f) + (∑ f ∈ injectiveMaps k n, w f) = ∑ f, w f :=
-    Finset.sum_sdiff (Finset.subset_univ _)
-  have hnonneg : 0 ≤ ∑ f ∈ bad, w f := Finset.sum_nonneg (fun f _ => (hw f).1)
-  have hcard : (∑ f ∈ bad, w f) ≤ (bad.card : ℝ) := by
-    calc
-      _ ≤ ∑ _f ∈ bad, (1 : ℝ) := Finset.sum_le_sum (fun f _ => (hw f).2)
-      _ = _ := by simp
-  have hcoll : (bad.card : ℝ) ≤ (k.choose 2 : ℝ) * (n : ℝ) ^ (k - 1) := by
-    exact_mod_cast card_collisions_le k n
-  rw [show (∑ f, w f) - ∑ f ∈ injectiveMaps k n, w f = ∑ f ∈ bad, w f by linarith,
-    abs_of_nonneg hnonneg]
-  exact hcard.trans hcoll
-
 private theorem average_mixture_error (G B D C : ℝ)
     (hD : 0 < D) (hC : 0 ≤ C) (hG : 0 ≤ G) (hGD : G ≤ D)
     (hB : 0 ≤ B) (hBC : B ≤ C) :
@@ -886,42 +835,6 @@ theorem average_injective_error (k n : ℕ) (hk : k ≤ n) (hn : 0 < n)
 Each vertex is sampled with replacement. -/
 noncomputable def extensionAverage (k n : ℕ) (f : (Fin k → Fin n) → ℝ) : ℝ :=
   (∑ x, f x) / (n : ℝ) ^ k
-
-/-- Given the root, left and right extensions run through a Cartesian product.
-The average of a product factors, including when some of the spaces are empty. -/
-theorem independent_extensions {ρ : Type*} (r : ρ) (a b n : ℕ)
-    (f : ρ → (Fin a → Fin n) → ℝ) (g : ρ → (Fin b → Fin n) → ℝ) :
-    extensionAverage a n (fun x => extensionAverage b n (fun y => f r x * g r y)) =
-      extensionAverage a n (f r) * extensionAverage b n (g r) := by
-  unfold extensionAverage
-  simp_rw [← Finset.mul_sum]
-  simp only [div_eq_mul_inv, mul_assoc]
-  rw [← Finset.sum_mul]
-  ring
-
-/-- A product of two independent extensions with the same real statistic has
-nonnegative average at every root, with no sign assumption on the statistic. -/
-theorem independent_square_nonneg {ρ : Type*} (r : ρ) (k n : ℕ)
-    (f : ρ → (Fin k → Fin n) → ℝ) :
-    0 ≤ extensionAverage k n (fun x =>
-      extensionAverage k n (fun y => f r x * f r y)) := by
-  rw [independent_extensions r k k n f f]
-  exact mul_self_nonneg _
-
-/-- Splitting a single ordered sample into contiguous blocks is precisely
-iterated sampling. -/
-theorem extensionAverage_append (a b n : ℕ) (h : (Fin (a + b) → Fin n) → ℝ) :
-    extensionAverage (a + b) n h =
-      extensionAverage a n (fun x => extensionAverage b n (fun y => h (Fin.append x y))) := by
-  classical
-  have he := (Fin.appendEquiv (α := Fin n) a b).sum_comp h
-  rw [Fintype.sum_prod_type] at he
-  change (∑ x : Fin a → Fin n, ∑ y : Fin b → Fin n, h (Fin.append x y)) = _ at he
-  unfold extensionAverage
-  rw [← he, pow_add]
-  simp only [div_eq_mul_inv, mul_inv_rev]
-  rw [← Finset.sum_mul]
-  ring
 
 private theorem normalize_weight_sum {α : Type*} (s : Finset α) (w : α → ℝ)
     (L U : ℝ) (hLU : L < U) (hs : 0 < s.card) :
@@ -1014,11 +927,6 @@ theorem secondForm_eq_squares (x1 x2 x3 x4 x5 : ℝ) :
 theorem secondForm_nonneg (x1 x2 x3 x4 x5 : ℝ) : 0 ≤ secondForm x1 x2 x3 x4 x5 := by
   rw [secondForm_eq_squares]
   positivity
-
-/-- The second type also contributes the square of its antisymmetric flag. -/
-theorem secondWithSign_nonneg (g0 g1 g2 g3 g4 g5 : ℝ) :
-    0 ≤ g0 ^ 2 / 2 + secondForm g1 g2 g3 g4 g5 :=
-  add_nonneg (by positivity) (secondForm_nonneg g1 g2 g3 g4 g5)
 
 end W251Quadratic
 
@@ -1113,13 +1021,6 @@ theorem edge_product_upper {α : Type*} [Fintype α] [Nonempty α] (e : α → �
     _ ≤ _ := h
     _ = _ := by
       field_simp [hcard.ne']
-
-/-- An additive error for the certificate transfers to the global edge density. -/
-theorem density_of_certificate_error {α : Type*} [Fintype α] [Nonempty α]
-    (e : α → ℝ) (err flag : ℝ) (hflag : 0 ≤ flag)
-    (hcert : -err ≤ mean (fun v => (e v - 4 / 9) * (1 - e v)) - flag) :
-    4 / 9 ≤ mean e + 9 / 5 * err := by
-  linarith only [edge_product_upper e, hflag, hcert]
 
 end W251LocalEnergy
 
@@ -1228,20 +1129,6 @@ theorem four_root_average (n : ℕ) (g : (Fin 4 → Fin n) → Fin n → Fin n �
   funext r
   exact mean_product (fun p : Fin n × Fin n => g r p.1 p.2)
 
-/-- A nonnegative root mask preserves positivity of every conditional pair
-expectation. The root and its extensions may repeat vertices. -/
-theorem masked_four_root_nonneg (n : ℕ) (mask : (Fin 4 → Fin n) → ℝ)
-    (g : (Fin 4 → Fin n) → Fin n → Fin n → ℝ)
-    (hm : ∀ r, 0 ≤ mask r)
-    (hg : ∀ r, 0 ≤ mean (fun a : Fin n => mean (g r a))) :
-    0 ≤ extensionAverage 6 n (fun s => mask (root4 s) * g (root4 s) (s 4) (s 5)) := by
-  rw [four_root_average n (fun r a b => mask r * g r a b)]
-  apply mean_nonneg
-  intro r
-  simp_rw [mean_scale]
-  exact mul_nonneg (hm r) (hg r)
-
-/-- Conditional edge density at the root, with its other two vertices ordered. -/
 def rootedEdgeMean {V : Type*} [Fintype V] (e : V → V → V → ℝ) (v : V) : ℝ :=
   mean (fun p : V × V => e v p.1 p.2)
 
@@ -1513,11 +1400,6 @@ private def relabelEmbedding {k n : ℕ} (σ : Equiv.Perm (Fin k)) :
     intro i
     exact congrArg f (σ.symm_apply_apply i)
 
-/-- Relabeling positions preserves the total of any statistic on ordered samples. -/
-theorem sum_relabel {k n : ℕ} (w : (Fin k → Fin n) → ℝ) (σ : Equiv.Perm (Fin k)) :
-    (∑ f : Fin k → Fin n, w (f ∘ σ)) = ∑ f, w f :=
-  Equiv.sum_comp (relabel (n := n) σ) w
-
 private theorem sum_embeddings {k n : ℕ} (w : (Fin k → Fin n) → ℝ) :
     (∑ f ∈ injectiveMaps k n, w f) = ∑ e : Fin k ↪ Fin n, w e := by
   simp only [injectiveMaps, Finset.sum_map]
@@ -1555,29 +1437,11 @@ private theorem sum_symmetrize_of_invariant {k n : ℕ} (w : (Fin k → Fin n) �
   have hpos : (0 : ℝ) < k.factorial := by exact_mod_cast Nat.factorial_pos k
   field_simp [ne_of_gt hpos]
 
-/-- Symmetrization preserves the with-replacement expectation. -/
-theorem average_symmetrize {k n : ℕ} (w : (Fin k → Fin n) → ℝ) :
-    extensionAverage k n (symmetrize w) = extensionAverage k n w := by
-  unfold extensionAverage
-  rw [sum_symmetrize_of_invariant w Finset.univ (sum_relabel w)]
-
-/-- Symmetrization also preserves the without-replacement expectation. -/
 theorem injective_average_symmetrize {k n : ℕ} (w : (Fin k → Fin n) → ℝ) :
     (∑ f ∈ injectiveMaps k n, symmetrize w f) / (n.descFactorial k : ℝ) =
       (∑ f ∈ injectiveMaps k n, w f) / (n.descFactorial k : ℝ) := by
   rw [sum_symmetrize_of_invariant w (injectiveMaps k n) (sum_injective_relabel w)]
 
-/-- A pointwise nonnegative certificate on unlabeled configurations yields a
-nonnegative average of the original labeled expression on injective samples. -/
-theorem injective_average_nonneg {k n : ℕ} (w : (Fin k → Fin n) → ℝ)
-    (h : ∀ f, Function.Injective f → 0 ≤ symmetrize w f) :
-    0 ≤ (∑ f ∈ injectiveMaps k n, w f) / (n.descFactorial k : ℝ) := by
-  rw [← injective_average_symmetrize w]
-  exact div_nonneg (Finset.sum_nonneg fun f hf => h f (mem_injectiveMaps.mp hf))
-    (Nat.cast_nonneg _)
-
-/-- Transfer a pointwise lower bound checked on unlabeled injective samples
-to the fully independent sampling model, with the explicit collision loss. -/
 theorem with_replacement_lower {k n : ℕ} (hk : k ≤ n) (hn : 0 < n)
     (w : (Fin k → Fin n) → ℝ) (L U M : ℝ) (hLU : L < U)
     (hw : ∀ f, L ≤ w f ∧ w f ≤ U)

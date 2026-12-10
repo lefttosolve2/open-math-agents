@@ -107,58 +107,6 @@ theorem redSubsequence (r : ℝ → ℝ → ℝ → Prop)
 local instance : IsWellOrder (ℕ ⊕ₗ ℕ) (· < ·) :=
   inferInstanceAs (IsWellOrder (ℕ ⊕ ℕ) (Sum.Lex (· < · : ℕ → ℕ → Prop) (· < · : ℕ → ℕ → Prop)))
 
-private theorem blockType : typeLT (ℕ ⊕ₗ ℕ) = ω * 2 := by
-  change Ordinal.type (Sum.Lex (· < · : ℕ → ℕ → Prop) (· < · : ℕ → ℕ → Prop)) = ω * 2
-  rw [Ordinal.type_sum_lex, Ordinal.type_nat_lt, Ordinal.mul_two]
-
-/-- Under the no-blue-four hypothesis the mixed conditions alone suffice for a red copy of ω·2. -/
-theorem redOfMixed (r : ℝ → ℝ → ℝ → Prop)
-    (hs : ∀ x y z, x ≠ y → y ≠ z → x ≠ z →
-      (r x y z ↔ r y x z) ∧ (r x y z ↔ r x z y))
-    (hb : ¬ ∃ s : Set ℝ, #s = 4 ∧ s.Triplewise (fun x y z => ¬ r x y z))
-    (hm : ∃ a b : ℕ ↪o ℝ, (∀ i j, a i < b j) ∧
-      (∀ i j k, i < j → r (a i) (a j) (b k)) ∧
-      (∀ i j k, j < k → r (a i) (b j) (b k))) :
-    ∃ e : (Ordinal.omega0.{0} * 2).ToType ↪o ℝ, (Set.range e).Triplewise r := by
-  obtain ⟨a, b, hsep, h₁, h₂⟩ := hm
-  obtain ⟨f, hf⟩ := redSubsequence r hs hb a
-  obtain ⟨g, hg⟩ := redSubsequence r hs hb b
-  let u : ℕ ↪o ℝ := f.trans a
-  let w : ℕ ↪o ℝ := g.trans b
-  let v : ℕ ⊕ₗ ℕ → ℝ := Sum.elim u w
-  have hv : StrictMono v := by
-    rintro (i | i) (j | j) h
-    · exact u.strictMono (Sum.Lex.inl_lt_inl_iff.mp h)
-    · exact hsep _ _
-    · exact (Sum.Lex.not_inr_lt_inl h).elim
-    · exact w.strictMono (Sum.Lex.inr_lt_inr_iff.mp h)
-  have hall : Triplewise (fun i j k => r (v i) (v j) (v k)) := by
-    apply sortedTriplewise
-    · intro i j k hij hjk hik
-      exact hs _ _ _ (hv.injective.ne hij) (hv.injective.ne hjk) (hv.injective.ne hik)
-    · rintro (i | i) (j | j) (k | k) hij hjk
-      · have h := u.strictMono (Sum.Lex.inl_lt_inl_iff.mp hij)
-        have h' := u.strictMono (Sum.Lex.inl_lt_inl_iff.mp hjk)
-        exact hf ⟨i, rfl⟩ ⟨j, rfl⟩ ⟨k, rfl⟩ h.ne h'.ne (h.trans h').ne
-      · exact h₁ _ _ _ (f.strictMono (Sum.Lex.inl_lt_inl_iff.mp hij))
-      · exact (Sum.Lex.not_inr_lt_inl hjk).elim
-      · exact h₂ _ _ _ (g.strictMono (Sum.Lex.inr_lt_inr_iff.mp hjk))
-      · exact (Sum.Lex.not_inr_lt_inl hij).elim
-      · exact (Sum.Lex.not_inr_lt_inl hij).elim
-      · exact (Sum.Lex.not_inr_lt_inl hjk).elim
-      · have h := w.strictMono (Sum.Lex.inr_lt_inr_iff.mp hij)
-        have h' := w.strictMono (Sum.Lex.inr_lt_inr_iff.mp hjk)
-        exact hg ⟨i, rfl⟩ ⟨j, rfl⟩ ⟨k, rfl⟩ h.ne h'.ne (h.trans h').ne
-  obtain ⟨idx⟩ := Ordinal.type_le_iff'.mp
-    ((Ordinal.type_toType (ω * 2)).trans blockType.symm).le
-  let e : (Ordinal.omega0.{0} * 2).ToType ↪o ℝ := idx.orderEmbeddingOfLTEmbedding.trans (OrderEmbedding.ofStrictMono v hv)
-  refine ⟨e, ?_⟩
-  rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ _ ⟨k, rfl⟩ hij hjk hik
-  exact hall (ne_of_apply_ne v hij) (ne_of_apply_ne v hjk) (ne_of_apply_ne v hik)
-
-
-/-- If each member of an uncountable set accepts a filter-large set of indices, a single
-admissible index is accepted by uncountably many members. Only countably many indices occur. -/
 private theorem uncountableColumn {s : Set ℝ} (hs : ¬s.Countable) (U : Ultrafilter ℕ)
     {allow : ℕ → Prop} (hallow : ∀ᶠ n in U, allow n)
     (p : ℝ → ℕ → Prop) (hp : ∀ x ∈ s, ∀ᶠ n in U, p x n) :
@@ -1200,53 +1148,7 @@ theorem mixedOfBinary (binary : BinaryWithExceptions) (r : ℝ → ℝ → ℝ �
   obtain ⟨B,inc,sep,ord,blue⟩ := growingBlocks r (chooseBlock binary r sym hb noRows)
   exact noRows (rowsOfGrowing r sym hb B inc sep ord blue)
 
-theorem fromBinary (binary : BinaryWithExceptions) : type_of% @Erdos70.erdos_70.variants.omega_times_two_four := by
-  intro r sym
-  by_cases blue : ∃ s : Set ℝ, #s = 4 ∧ s.Triplewise (fun x y z => ¬ r x y z)
-  · exact Or.inr blue
-  · exact Or.inl (redOfMixed r sym blue (mixedOfBinary binary r sym blue))
-
-/-- The exact R2 selection obligation, with its three supplied antecedents. -/
-theorem roundTwoSelection :
-  ∀ (r : ℝ → ℝ → ℝ → Prop),
-    (∀ x y z, x ≠ y → y ≠ z → x ≠ z →
-      (r x y z ↔ r y x z) ∧ (r x y z ↔ r x z y)) →
-    (¬ ∃ s : Set ℝ, #s = 4 ∧ s.Triplewise (fun x y z => ¬ r x y z)) →
-    (∀ (U : Ultrafilter ℝ) (s : Set ℝ),
-      {x ∈ s | {y ∈ s | x < y ∧ ∀ᶠ w in U, r w x y}.Countable}.Countable) →
-    (∀ (a : ℕ ↪o ℝ) (s : Set ℝ), ¬s.Countable → ∃ e : ℕ ↪o ℕ, ∃ b : ℕ ↪o ℝ,
-      (∀ i, b i ∈ s) ∧ ∀ i j k, j < k → k ≤ i → r (a (e i)) (b j) (b k)) →
-    (∀ (b : ℕ ↪o ℝ) (U : Ultrafilter ℕ), (U : Filter ℕ) ≤ atTop → ∀ s : Set ℝ,
-      ¬s.Countable → (∀ x ∈ s, x < b 0) →
-      (∃ a : ℕ ↪o ℝ, ∃ e : ℕ ↪o ℕ, (∀ i, a i ∈ s) ∧ ∀ i j k, i < j → j < k →
-        r (a i) (a j) (b (e k)) ∧ r (a i) (b (e j)) (b (e k))) ∨
-      (∃ t ⊆ s, ¬t.Countable ∧ (s \ t).Countable ∧
-        t.Pairwise (fun x y => ∀ᶠ n in U, r x y (b n)))) →
-    ∃ a b : ℕ ↪o ℝ, (∀ i j, a i < b j) ∧
-      (∀ i j k, j < k → k ≤ i → r (a i) (b j) (b k)) ∧
-      ∀ c : Fin 5, ∀ f : ℕ ↪o ℕ, ∃ i j k, i < j ∧ j < k ∧
-        ![r (a (f i)) (a (f j)) (b (f k)), r (a (f i)) (a (f k)) (b (f j)),
-          r (a (f j)) (a (f k)) (b (f i)), r (a (f i)) (b (f j)) (b (f k)),
-          r (a (f j)) (b (f i)) (b (f k))] c := by
-  intro r sym hb _ _ _
-  obtain ⟨a,b,sep,hp,hq⟩ := mixedOfBinary binaryTheorem r sym hb
-  refine ⟨a,b,sep,fun i j k hjk _ => hq i j k hjk,?_⟩
-  intro c f
-  refine ⟨0,1,2,by decide,by decide,?_⟩
-  have h01 := f.strictMono (by decide : 0 < 1)
-  have h02 := f.strictMono (by decide : 0 < 2)
-  have h12 := f.strictMono (by decide : 1 < 2)
-  fin_cases c
-  · exact hp _ _ _ h01
-  · exact hp _ _ _ h02
-  · exact hp _ _ _ h12
-  · exact hq _ _ _ h12
-  · exact hq _ _ _ h02
-
 end OMA.Erdos70Rows
-
-theorem OMA.reusedParent : type_of% @Erdos70.erdos_70.variants.omega_times_two_four :=
-  OMA.Erdos70Rows.fromBinary OMA.Erdos70Rows.binaryTheorem
 
 theorem OMA.solution : OMA.R_Erdos70_erdos_70_variants_omega_times_two_four_R2.H2 := by
   intro r sym
