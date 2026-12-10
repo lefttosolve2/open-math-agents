@@ -5,8 +5,8 @@ open MeasureTheory
 theorem OMA.solution : type_of% @OMA.S_mo_395201.main := by
   rintro ⟨f, σ₀, h⟩
   obtain ⟨σ, hσ⟩ : ∃ σ, σ = max σ₀ 0 + 1 := ⟨_, rfl⟩
-  have hσ0 : σ₀ < σ := by linarith [le_max_left σ₀ 0]
-  have hσ1 : 1 ≤ σ := by linarith [le_max_right σ₀ 0]
+  have hσ0 : σ₀ < σ := by grind
+  have hσ1 : 1 ≤ σ := by grind
   -- On the line `Re s = σ` the Laplace transform is bounded by `C`.
   obtain ⟨C, hC⟩ : ∃ C, C = ∫ t in Set.Ioi (0 : ℝ), ‖Complex.exp (-((σ : ℂ) * t)) * f t‖ :=
     ⟨_, rfl⟩
@@ -32,7 +32,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_395201.main := by
     have h2 : ‖(⟨σ, T⟩ : ℂ) ^ (1 / 2 : ℂ)‖ ^ 2 = ‖(⟨σ, T⟩ : ℂ)‖ := by rw [← norm_pow, hsq]
     have h3 : ‖(⟨σ, T⟩ : ℂ)‖ ≤ |σ| + |T| := Complex.norm_le_abs_re_add_abs_im _
     rw [abs_of_nonneg (by linarith)] at h3
-    nlinarith [sq_nonneg (‖(⟨σ, T⟩ : ℂ) ^ (1 / 2 : ℂ)‖ - 1)]
+    nlinarith
   -- `|sin (σ + i T)| ≥ (e^T - e^{-T}) / 2`.
   have hsin : ∀ T, (Real.exp T - Real.exp (-T)) / 2 ≤ ‖Complex.sin ⟨σ, T⟩‖ := fun T => by
     have e1 : ‖Complex.sin ⟨σ, T⟩‖ = ‖Complex.exp (-(⟨σ, T⟩ : ℂ) * Complex.I)
@@ -52,4 +52,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_395201.main := by
   rw [abs_of_nonneg hT] at k3
   have k4 := Real.quadratic_le_exp_of_nonneg hT
   have k5 := Real.exp_le_one_iff.2 (by linarith : -(4 * C + 2 * (1 + σ)) ≤ 0)
-  nlinarith [mul_nonneg hC0 (by linarith : 0 ≤ σ), sq_nonneg σ]
+  nlinarith

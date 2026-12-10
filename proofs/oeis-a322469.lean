@@ -10,21 +10,7 @@ theorem prefixCount (L S : ℕ → ℕ) (h0 : S 0=0) (hs : ∀ i,S (i+1)=S i+L i
     (l6 : ∀ i,L (9*i+6)=4+L i) (l7 : ∀ i,L (9*i+7)=1) (l8 : ∀ i,L (9*i+8)=1)
     (R : ℕ → ℕ) (hr0 : R 0=0) (hr : ∀ k,R (k+1)=9*R k+6) :
     ∀ k, S (R k)+2*k=2*R k := by
-  have six (i : ℕ) : S (9*i+6)=S (9*i)+10 := by
-    have a := hs (9*i)
-    have b := hs (9*i+1)
-    have c := hs (9*i+2)
-    have d := hs (9*i+3)
-    have e := hs (9*i+4)
-    have f := hs (9*i+5)
-    change S (9*i+2) = _ at b
-    change S (9*i+3) = _ at c
-    change S (9*i+4) = _ at d
-    change S (9*i+5) = _ at e
-    change S (9*i+6) = _ at f
-    rw [l0] at a; rw [l1] at b; rw [l2] at c
-    rw [l3] at d; rw [l4] at e; rw [l5] at f
-    omega
+  have six (i : ℕ) : S (9*i+6)=S (9*i)+10 := by grind
   have nine (i : ℕ) : S (9*i)=S i+16*i := by
     induction i with
     | zero => simp
@@ -111,8 +97,7 @@ private lemma later_min (i k t : ℕ) (hi : 3^(2*k+1) ≤ 4*i+3) (ht : t ∈ row
     by_cases hv : 2*k ≤ v
     · exact le_trans (Nat.pow_le_pow_right (by decide : 0<2) hv) (by simpa using Nat.mul_le_mul_left (2^v) hu0)
     · obtain ⟨r,hr⟩ := Nat.exists_eq_add_of_le (by omega : v ≤ 2*k)
-      have ha : 3^(v+1)*3^r ≤ 3^(v+1)*u := by
-        simpa only [←pow_add,show v+1+r=2*k+1 by omega] using hi
+      have ha : 3^(v+1)*3^r ≤ 3^(v+1)*u := by grind
       have hb := Nat.le_of_mul_le_mul_left ha (by positivity)
       rw [hr,pow_add]
       exact Nat.mul_le_mul_left _ ((Nat.pow_le_pow_left (by decide : 2≤3) r).trans hb)
@@ -137,10 +122,7 @@ private lemma triple (i u : ℕ) (h : 4*i+3=3*u) (hu : ¬3 ∣ u) : L i=3 := by
 
 private lemma nine (i : ℕ) : L (9*i+6)=4+L i := by
   obtain ⟨v,u,hu,he⟩ := Nat.exists_eq_pow_mul_and_not_dvd (by omega : 4*i+3≠0) 3 (by decide)
-  have h : 4*(9*i+6)+3=3^(v+2)*u := by
-    calc
-      _ = 9*(4*i+3) := by ring
-      _ = _ := by rw [he,pow_add]; ring
+  have h : 4*(9*i+6)+3=3^(v+2)*u := by grind
   simp only [L,row,h,he,run_chain _ _ hu,chain_len]
   omega
 
@@ -211,27 +193,24 @@ private lemma get_persist (m n t : ℕ) (hmn : m ≤ n) (ht : t < S m) :
     · have hle : m ≤ n := by omega
       have hmono := S_mono hle
       change (rows n ++ row n)[t]?=_
-      rw [List.getElem?_append_left (by change t<S n; omega),ih hle]
+      grind
 
 private lemma special (k : ℕ) : a (pos k) = 4^k := by
   let r := R k
   have hpos : pos k=S r+(4*k+2) := position k
   have hidx : pos k-1=S r+(4*k+1) := by omega
   have hend := record_end k
-  have hlt : 4*k+1 < L r := by
-    by_contra! h
-    rw [List.getElem?_eq_none (by exact h)] at hend
-    contradiction
+  have hlt : 4*k+1 < L r := by grind
   have hle : r+1 ≤ pos k := by have := prefix_ge r; omega
   have ht : pos k-1 < S (r+1) := by
     change _ < (rows r ++ row r).length
-    simp only [List.length_append]; dsimp only [S,L] at hidx hlt; omega
+    grind
   unfold a
   rw [get_persist (r+1) (pos k) _ hle ht]
   change ((rows r ++ row r)[pos k-1]?).getD 0=_
   rw [List.getElem?_append_right (by change S r ≤ _; omega),
     show pos k-1-(rows r).length=4*k+1 by change pos k-1-S r=4*k+1; omega]
-  exact congrArg (fun o : Option ℕ => o.getD 0) hend
+  grind
 
 private lemma suffix_row (k n t : ℕ) (ht : S (R k) ≤ t) (hn : t<S n) :
     4^k ≤ ((rows n)[t]?).getD 0 := by
@@ -240,8 +219,7 @@ private lemma suffix_row (k n t : ℕ) (ht : S (R k) ≤ t) (hn : t<S n) :
   | succ n ih =>
     change 4^k ≤ ((rows n ++ row n)[t]?).getD 0
     by_cases htn : t<S n
-    · rw [List.getElem?_append_left htn]
-      exact ih htn
+    · grind
     · have hri : R k ≤ n := by
         by_contra! hri
         have hmon := S_mono (show n+1 ≤ R k from hri)

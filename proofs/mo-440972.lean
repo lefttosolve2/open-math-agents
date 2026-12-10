@@ -10,7 +10,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_440972.main := by
   intro n hn
   rw [← key n (Finset.mem_range.2 hn)]
   constructor
-  · rintro h ⟨a, ha, h1, h2⟩
-    exact h ⟨a, n - a, h1, h2, by have := Finset.mem_range.1 ha; omega⟩
+  · grind
   · rintro h ⟨a, b, h1, h2, rfl⟩
     exact h ⟨a, Finset.mem_range.2 (by omega), h1, by simpa using h2⟩

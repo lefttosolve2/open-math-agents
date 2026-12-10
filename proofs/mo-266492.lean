@@ -20,16 +20,8 @@ private abbrev VM := Multiplicative V
 private def translate (h : HM) : MulAut VM where
   toFun f := Multiplicative.ofAdd fun t => f.toAdd (t + h.toAdd)
   invFun f := Multiplicative.ofAdd fun t => f.toAdd (t - h.toAdd)
-  left_inv f := by
-    apply Multiplicative.toAdd.injective
-    funext t
-    change f.toAdd (t - h.toAdd + h.toAdd) = f.toAdd t
-    rw [sub_add_cancel]
-  right_inv f := by
-    apply Multiplicative.toAdd.injective
-    funext t
-    change f.toAdd (t + h.toAdd - h.toAdd) = f.toAdd t
-    rw [add_sub_cancel_right]
+  left_inv f := by simp
+  right_inv f := by simp
   map_mul' _ _ := rfl
 
 private def action : HM →* MulAut VM where
@@ -51,15 +43,13 @@ private def top (h : H) : G := SemidirectProduct.inr (Multiplicative.ofAdd h)
 
 private def diff (h : H) (f : V) : V := fun t => f t + f (t + h)
 
-private theorem hinv (h : HM) : h⁻¹ = h := by
-  exact Multiplicative.toAdd.injective (ZModModule.neg_eq_self h.toAdd)
+private theorem hinv (h : HM) : h⁻¹ = h := by aesop
 
-private theorem vinv (f : VM) : f⁻¹ = f := by
-  exact Multiplicative.toAdd.injective (ZModModule.neg_eq_self f.toAdd)
+private theorem vinv (f : VM) : f⁻¹ = f := by aesop
 
 private theorem bracket_right (x y : G) : (bracket x y).right = 1 := by
   change x.right⁻¹ * y.right⁻¹ * x.right * y.right = 1
-  rw [mul_right_comm, mul_assoc x.right⁻¹, inv_mul_cancel, mul_one, inv_mul_cancel]
+  simp
 
 private theorem bracket_base (f : V) (y : G) :
     bracket (base f) y = base (diff y.right.toAdd f) := by
@@ -72,15 +62,14 @@ private theorem bracket_base (f : V) (y : G) :
     change f t + y.left.toAdd (t + y.right.toAdd) + f (t + y.right.toAdd) +
       y.left.toAdd (t + y.right.toAdd) = f t + f (t + y.right.toAdd)
     rw [add_right_comm (f t + _) (f (t + y.right.toAdd)) (y.left.toAdd (t + y.right.toAdd))]
-    rw [add_assoc (f t), ZModModule.add_self, add_zero]
+    grind
   · exact bracket_right _ _
 
 private theorem double_diff (h : H) (f : V) : diff h (diff h f) = 0 := by
   funext t
   change f t + f (t + h) + (f (t + h) + f (t + h + h)) = 0
   rw [add_assoc t, ZModModule.add_self h, add_zero]
-  rw [← add_assoc (f t + f (t + h)), add_assoc (f t), ZModModule.add_self, add_zero,
-    ZModModule.add_self]
+  grind
 
 private theorem group_engel : engelThree G := by
   intro x y
@@ -89,7 +78,7 @@ private theorem group_engel : engelThree G := by
     · rfl
     · exact bracket_right x y
   rw [hb, bracket_base, bracket_base, double_diff]
-  exact (SemidirectProduct.inl : VM →* G).map_one
+  rfl
 
 private theorem bracket_top (a b : H) : bracket (top a) (top b) = 1 := by
   have h : Commute (top a) (top b) :=

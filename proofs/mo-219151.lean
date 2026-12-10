@@ -6,9 +6,7 @@ open MvPolynomial
 theorem h4z {n m : ℕ} (q : Fin m → MvPolynomial (Fin (n+1)) ℂ) (x : Fin (n+1) → ℂ) :
     x ∈ zeroLocus ℂ (Ideal.span (Set.range q)) ↔ ∀ j, eval x (q j) = 0 := by
   constructor
-  · intro h j
-    have := h (q j) (Ideal.subset_span ⟨j, rfl⟩)
-    simpa [MvPolynomial.coe_aeval_eq_eval] using this
+  · aesop
   · intro h p hp
     have hle : Ideal.span (Set.range q) ≤ vanishingIdeal ℂ ({x} : Set (Fin (n+1) → ℂ)) := by
       rw [Ideal.span_le]
@@ -17,8 +15,8 @@ theorem h4z {n m : ℕ} (q : Fin m → MvPolynomial (Fin (n+1)) ℂ) (x : Fin (n
       intro y hy
       rw [Set.mem_singleton_iff] at hy
       subst hy
-      simpa [MvPolynomial.coe_aeval_eq_eval] using h j
-    exact (mem_vanishingIdeal_iff.mp (hle hp)) x rfl
+      tauto
+    tauto
 
 theorem OMA.solution : type_of% @OMA.S_mo_219151.main := by
   intro n m q _

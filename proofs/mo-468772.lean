@@ -5,7 +5,7 @@ open OMA.S_mo_468772
 
 theorem OMA.solution : type_of% @OMA.S_mo_468772.main := by
   refine ⟨⟨Homeomorph.unitBall⟩, inferInstance, (convex_ball _ _).contractibleSpace ?_, ?_⟩
-  · exact ⟨0, Metric.mem_ball_self one_pos⟩
+  · simp
   · rintro ⟨e, he, -⟩
     have hb : Bornology.IsBounded (Set.range (fun z : ℂ => (e z : ℂ))) :=
       Metric.isBounded_ball.subset (by rintro _ ⟨z, rfl⟩; exact (e z).property)

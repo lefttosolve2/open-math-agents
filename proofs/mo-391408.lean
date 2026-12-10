@@ -6,7 +6,7 @@ theorem X391408sq (n : ℕ) : (μ n : ℤ) * μ n = if Squarefree n then 1 else 
   by_cases hs : Squarefree n
   · rw [if_pos hs, ArithmeticFunction.moebius_apply_of_squarefree hs, ← pow_add, ← two_mul, pow_mul]
     simp
-  · rw [if_neg hs, ArithmeticFunction.moebius_eq_zero_of_not_squarefree hs, zero_mul]
+  · simp_all
 
 open scoped ArithmeticFunction.Moebius in
 theorem OMA.solution : type_of% @OMA.S_mo_391408.main := by
@@ -21,7 +21,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_391408.main := by
       rw [← Finset.mul_sum, Finset.sum_erase_eq_sub hn, mul_sub, X391408sq]
     rw [Finset.sum_congr rfl h1, Finset.sum_sub_distrib, ← Finset.sum_mul, sq,
       Finset.sum_boole]
-  have hc : ((S.filter Squarefree).card : ℤ) ≤ S.card := by
-    exact_mod_cast Finset.card_filter_le _ _
+  have hc : ((S.filter Squarefree).card : ℤ) ≤ S.card := by grind
   have hc0 : (0 : ℤ) ≤ (S.filter Squarefree).card := by positivity
-  refine ⟨key, ?_, ?_⟩ <;> rw [key] <;> linarith
+  omega
