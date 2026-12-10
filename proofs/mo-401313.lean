@@ -14,7 +14,7 @@ private theorem noMass {n : ℕ} (a b : ℂ) (u v : U n) (t : ℝ) (ht : t < ‖
     have h := norm_sub_le (z • x) (b • v x)
     rw [← eq, norm_smul, norm_smul, norm_smul, u.norm_map, v.norm_map] at h
     have hpos := norm_pos_iff.mpr hx0
-    nlinarith [mul_pos (show 0 < ‖a‖ - ‖b‖ - ‖z‖ by linarith) hpos]
+    nlinarith
   unfold fraction
   change ((A.charpoly.roots.filter _).card : ℝ) / _ = 0
   rw [hempty]
@@ -23,10 +23,7 @@ private theorem noMass {n : ℕ} (a b : ℂ) (u v : U n) (t : ℝ) (ht : t < ‖
 theorem OMA.solution : type_of% @OMA.S_mo_401313.main := by
   intro Ω m μ hp a b hb hab t ht hgap u v
   let q := t^2 / (‖a‖^2 + ‖b‖^2)
-  have hq : 0 < q := by
-    dsimp [q]
-    have h := norm_pos_iff.mpr hb
-    positivity
+  have hq : 0 < q := by positivity
   change ¬ Tendsto (fun n => μ {ω | q / 2 < |fraction a b (u n ω) (v n ω) t - q|}) atTop (nhds 0)
   have hset (n : ℕ) : {ω | q / 2 < |fraction a b (u n ω) (v n ω) t - q|} = Set.univ := by
     ext ω

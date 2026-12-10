@@ -12,16 +12,14 @@ open OMA.S_oeis_a258903
 
 private lemma dvd_term {M n d e : ℕ} (hM : 0 < M) (hn : 2 * M + 4 ≤ n)
     (hde : d * e = n) (hd : 2 ≤ d) (he : 2 ≤ e) : M ∣ term 2 3 n (d, e) := by
-  have hsum : 2 * (d + e) ≤ n + 4 := by
-    have : 0 ≤ ((d : ℤ) - 2) * ((e : ℤ) - 2) := mul_nonneg (by omega) (by omega)
-    zify [← hde]; nlinarith
+  have hsum : 2 * (d + e) ≤ n + 4 := by nlinarith
   set j := ((d + e) / M + 1) * M
   have hlt : d + e < j := by
     have := Nat.div_add_mod (d + e) M; have := Nat.mod_lt (d + e) hM
-    dsimp [j]; rw [add_mul, one_mul, mul_comm]; omega
+    grind
   have hjn : j ≤ n := by
     have := Nat.div_mul_le_self (d + e) M
-    dsimp [j]; rw [add_mul, one_mul]; omega
+    grind
   have h1 : d.factorial * e.factorial ∣ (d + e).factorial :=
     ⟨(d + e).choose d, by
       have := Nat.choose_mul_factorial_mul_factorial (show d ≤ d + e by omega)
@@ -58,12 +56,12 @@ private lemma seq_modEq {M n : ℕ} (hM : 0 < M) (hn : 2 * M + 4 ≤ n) :
         by_contra h
         rcases (show de.1 = 0 ∨ de.1 = 1 by omega) with h0 | h1
         · rw [h0, zero_mul] at hmul; omega
-        · exact hne2 (Prod.ext h1 (by rwa [h1, one_mul] at hmul))
+        · grind
       have he2 : 2 ≤ de.2 := by
         by_contra h
         rcases (show de.2 = 0 ∨ de.2 = 1 by omega) with h0 | h1
         · rw [h0, mul_zero] at hmul; omega
-        · exact hne1 (Prod.ext (by rwa [h1, mul_one] at hmul) h1)
+        · grind
       exact dvd_term hM hn hmul hd2 he2
   rw [hsum]
   simpa using (Nat.ModEq.refl (2 * 3 ^ n + 3 * 2 ^ n)).add (Nat.modEq_zero_iff_dvd.mpr hdvd)

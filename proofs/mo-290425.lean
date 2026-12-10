@@ -30,7 +30,7 @@ theorem isOpen_zeroAt (n : ℕ) : IsOpen (zeroAt n) := by
     (ContinuousMap.isOpen_setOfPred_mapsTo (K := univ) isCompact_univ ho :
       IsOpen {f : CantorMaps | MapsTo f univ {x : X | x n = 0}}) using 1
   ext f
-  exact ⟨fun h t _ => h t, fun h t => h (mem_univ t)⟩
+  tauto
 
 def eraseCoordinate (f : CantorMaps) (n : ℕ) : CantorMaps :=
   ContinuousMap.pi fun i =>
@@ -80,8 +80,7 @@ theorem exists_small_fiber (f : CantorMaps) (n : ℕ) :
         ((continuous_apply n).comp f.continuous)).measurableSet
   have hmul : (2 : ℝ≥0∞) ^ n * mass a ≤ 1 := by
     calc
-      (2 : ℝ≥0∞) ^ n * mass a = ∑ _i : ZMod (2 ^ n), mass a := by
-        simp [Finset.sum_const, ZMod.card, nsmul_eq_mul]
+      (2 : ℝ≥0∞) ^ n * mass a = ∑ _i : ZMod (2 ^ n), mass a := by simp
       _ ≤ ∑ i : ZMod (2 ^ n), mass i := Finset.sum_le_sum fun _ hi => ha _ hi
       _ = 1 := hsum
   refine ⟨a, ?_⟩
@@ -107,7 +106,7 @@ theorem exists_full_translate (f : CantorMaps) (hf : ∀ N : ℕ, ∃ n ≥ N, �
   let bad (n : ℕ) : Set (ℕ → Bool) := {t | f t n = x n + 1}
   have hfinite : (∑' n, cantorMeasure (bad n)) ≠ ∞ := by
     refine ne_top_of_le_ne_top ?_ (ENNReal.tsum_le_tsum hxmass)
-    simpa only [ENNReal.tsum_geometric, ENNReal.one_sub_inv_two, inv_inv] using ENNReal.ofNat_ne_top
+    simp
   have hae : ∀ᵐ t ∂cantorMeasure, ∀ᶠ n in atTop, t ∉ bad n := ae_eventually_notMem hfinite
   refine ⟨x, ?_⟩
   have hfull : ∀ᵐ t ∂cantorMeasure, t ∈ f ⁻¹' ((fun a => a + x) '' B) := by
@@ -137,9 +136,6 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_290425.main) := by
       (dense_zeroAfter N)
   have := mapBaire
   obtain ⟨f, hf, hz⟩ := (dense_of_mem_residual (inter_mem h hzero)).nonempty
-  obtain ⟨x, hx⟩ := exists_full_translate f fun N => by
-    obtain ⟨n, hn⟩ := mem_iUnion.mp (mem_iInter.mp hz N)
-    obtain ⟨hN, hz⟩ := mem_iUnion.mp hn
-    exact ⟨n, hN, hz⟩
+  obtain ⟨x, hx⟩ := exists_full_translate f fun N => by aesop
   have he := hx.symm.trans (hf x)
   exact one_ne_zero he

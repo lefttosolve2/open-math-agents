@@ -35,11 +35,6 @@ lemma v_pow (g : G) (n : ℕ) : v (g ^ n) = n * v g := by
 lemma v_zpow (g : G) (n : ℤ) : v (g ^ n) = n * v g := by
   simp [v, ← zsmul_eq_mul]
 
-lemma v_inv (g : G) : v g⁻¹ = - v g := by
-  show Multiplicative.toAdd ((g : Multiplicative ℚ)⁻¹) = _
-  rw [toAdd_inv]
-  rfl
-
 lemma v_inj {g h : G} (e : v g = v h) : g = h := by
   apply Subtype.ext
   exact e
@@ -72,7 +67,7 @@ lemma pow_injective {p : ℕ} (hp : p ≠ 0) : Function.Injective (powMonoidHom 
   have := congrArg v hxy
   simp only [powMonoidHom_apply, v_pow] at this
   have hp' : (p : ℚ) ≠ 0 := by exact_mod_cast hp
-  exact mul_left_cancel₀ hp' this
+  grind
 
 lemma P_iso {p : ℕ} (hp : p ≠ 0) : Nonempty (G ≃* P p) := ⟨MonoidHom.ofInjective (pow_injective hp)⟩
 
@@ -100,12 +95,7 @@ lemma P_index_le {p : ℕ} (hp : Odd p) : Finite (G ⧸ P p) ∧ (P p).index ≤
     refine ⟨y, ?_⟩
     apply v_inj
     simp only [powMonoidHom_apply, v_pow, v_mul, v_mk, y]
-    have hinv : v (mkInt ((n0 % (p : ℤ)).toNat : ℕ))⁻¹ = - ((n0 % (p : ℤ) : ℤ) : ℚ) := by
-      rw [v_inv, v_mkInt]
-      have h' : (((n0 % (p : ℤ)).toNat : ℕ) : ℚ) = ((n0 % (p : ℤ) : ℤ) : ℚ) := by
-        exact_mod_cast Int.toNat_of_nonneg hr0
-      push_cast
-      rw [h']
+    have hinv : v (mkInt ((n0 % (p : ℤ)).toNat : ℕ))⁻¹ = - ((n0 % (p : ℤ) : ℤ) : ℚ) := by aesop
     rw [hinv, hk]
     have hdiv : (n0 % (p : ℤ) : ℤ) = n0 - p * (n0 / (p : ℤ)) := by
       rw [Int.emod_def]
@@ -115,11 +105,11 @@ lemma P_index_le {p : ℕ} (hp : Odd p) : Finite (G ⧸ P p) ∧ (P p).index ≤
     rw [hn0]
     push_cast
     field_simp
-    linear_combination (a : ℚ) * huw'
+    grind
   have hfin : Finite (G ⧸ P p) := Finite.of_surjective f hf
   refine ⟨hfin, ?_⟩
   have := Nat.card_le_card_of_surjective f hf
-  simpa [Subgroup.index] using this
+  aesop
 
 lemma key (H : Subgroup G) (hH : H.FiniteIndex) : Nonempty (G ≃* H) := by
   have hm : H.index ≠ 0 := hH.index_ne_zero
@@ -139,20 +129,14 @@ lemma key (H : Subgroup G) (hH : H.FiniteIndex) : Nonempty (G ≃* H) := by
   have heq : (P p).index = H.index := by omega
   have hrel := Subgroup.relIndex_mul_index hle
   rw [heq] at hrel
-  have h3 : (P p).relIndex H = 1 := by
-    have := (mul_eq_right₀ hm).mp hrel
-    exact this
+  have h3 : (P p).relIndex H = 1 := by simp_all
   have hHP : H ≤ P p := Subgroup.relIndex_eq_one.mp h3
   have : P p = H := le_antisymm hle hHP
   obtain ⟨φ⟩ := P_iso hp.pos.ne'
   exact ⟨φ.trans (MulEquiv.subgroupCongr this)⟩
 
 
-lemma mkInt_one_ne : mkInt 1 ≠ 1 := by
-  intro h
-  have := congrArg v h
-  rw [v_mkInt, v_one] at this
-  norm_num at this
+lemma mkInt_one_ne : mkInt 1 ≠ 1 := by tauto
 
 lemma G_infinite : Infinite G := by
   refine Infinite.of_injective (fun n : ℕ => mkInt n) ?_
@@ -196,11 +180,8 @@ lemma not_free (ι : Type) (f : G ≃* Multiplicative (ι →₀ ℤ)) : False :
     apply mkInt_one_ne
     apply f.injective
     rw [map_one]
-    exact congrArg Multiplicative.ofAdd h0
-  obtain ⟨i, hi⟩ : ∃ i, x i ≠ 0 := by
-    by_contra hc
-    push Not at hc
-    exact hx0 (Finsupp.ext hc)
+    tauto
+  obtain ⟨i, hi⟩ : ∃ i, x i ≠ 0 := by grind
   set k := (x i).natAbs
   obtain ⟨h, hh⟩ := half (mkInt 1) k
   have e1 : x = (2 ^ k : ℕ) • Multiplicative.toAdd (f h) := by
@@ -223,7 +204,7 @@ lemma not_atMost (X : Type) [Group X] (f : G ≃* X)
   have hsurj : Function.Surjective f.symm.toMonoidHom := f.symm.surjective
   have hne : ∀ p, Odd p → 3 ≤ p → L p ≠ ⊤ := by
     intro p hp h3 htop
-    have hm : f (mkInt 1) ∈ L p := by rw [htop]; exact Subgroup.mem_top _
+    have hm : f (mkInt 1) ∈ L p := by simp_all
     have : mkInt 1 ∈ P p := by simpa [L] using hm
     have hd := mem_P hp this
     have : (p : ℤ) ≤ 1 := Int.le_of_dvd one_pos hd
@@ -241,7 +222,7 @@ lemma not_atMost (X : Type) [Group X] (f : G ≃* X)
     intro a b hab
     apply Subtype.ext
     apply f.injective
-    exact congrArg Subtype.val hab
+    grind
   have h3 : Odd 3 := by decide
   have h5 : Odd 5 := by decide
   have heq := hX (L 3) (L 5) (hne 3 h3 le_rfl) (hne 5 h5 (by norm_num)) (hfi 3 h3) (hfi 5 h5)
@@ -278,16 +259,7 @@ lemma common (z y : G) (hz : z ≠ 1) (hy : y ≠ 1) : ∃ a b : ℤ, z ^ a = y 
     rw [v_zpow, v_zpow, hk, hl]
     push_cast
     field_simp
-  · intro h1
-    have := congrArg v h1
-    rw [v_zpow, hk, v_one] at this
-    have h2k : ((2 : ℚ) ^ k) ≠ 0 := by positivity
-    push_cast at this
-    have : (b : ℚ) * a = 0 := by rw [← this]; field_simp
-    have : b * a = 0 := by exact_mod_cast this
-    rcases mul_eq_zero.mp this with h | h
-    · exact hb h
-    · exact ha h
+  · simp_all
 
 lemma single_factor (I : Type) (H : I → Type) [∀ i, Group (H i)] (e : G ≃* ((i : I) → H i)) :
     ∃ i0 : I, Nonempty (G ≃* H i0) := by
@@ -306,20 +278,8 @@ lemma single_factor (I : Type) (H : I → Type) [∀ i, Group (H i)] (e : G ≃*
     set c := e (mkInt 1) i0
     set z := e.symm (Pi.mulSingle i0 c) with hz
     set y := e.symm (Pi.mulSingle j h) with hy
-    have hz1 : z ≠ 1 := by
-      intro h1
-      apply hi0
-      have := congrArg e h1
-      rw [hz, MulEquiv.apply_symm_apply, map_one] at this
-      have := congrFun this i0
-      simpa using this
-    have hy1 : y ≠ 1 := by
-      intro h1
-      apply hh
-      have := congrArg e h1
-      rw [hy, MulEquiv.apply_symm_apply, map_one] at this
-      have := congrFun this j
-      simpa using this
+    have hz1 : z ≠ 1 := by simp_all
+    have hy1 : y ≠ 1 := by simp_all
     obtain ⟨a, b, hab, hne⟩ := common z y hz1 hy1
     have e1 := congrFun (congrArg e hab) i0
     rw [map_zpow, map_zpow, hz, hy, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply] at e1
@@ -331,11 +291,8 @@ lemma single_factor (I : Type) (H : I → Type) [∀ i, Group (H i)] (e : G ≃*
     funext i
     rw [Pi.pow_apply]
     by_cases hi : i = i0
-    · subst hi
-      rw [Pi.mulSingle_eq_same]
-      exact e1
-    · rw [Pi.mulSingle_eq_of_ne hi, one_zpow]
-      rfl
+    · aesop
+    · simp_all
   refine ⟨i0, ⟨MulEquiv.ofBijective ((Pi.evalMonoidHom H i0).comp e.toMonoidHom) ⟨?_, ?_⟩⟩⟩
   · rw [injective_iff_map_eq_one]
     intro g hg

@@ -40,7 +40,7 @@ private theorem affine_position (a b t : ℝ) :
     have hh : HasDerivAt (fun q : ℝ => 1 - q) (-1) s := by
       have hsub := (hasDerivAt_const s (1 : ℝ)).sub (hasDerivAt_id s)
       change HasDerivAt (fun q : ℝ => 1 - q) (0 - 1) s at hsub
-      simpa only [zero_sub] using hsub
+      simp_all
     have hb := (hasDerivAt_id s).mul hh
     change HasDerivAt bump (1 * (1 - s) + s * (-1)) s at hb
     rw [show 1 * (1 - s) + s * (-1) = 1 - 2 * s by ring] at hb
@@ -104,25 +104,23 @@ private theorem cubic_attains (c d e f y : ℝ) (hc : 0 < c) :
   let L := |d| + |e| + |f - y|
   let M := 1 + L / c
   let p (a : ℝ) := c * a ^ 3 + d * a ^ 2 + e * a + f
-  have hL : 0 ≤ L := by dsimp only [L]; positivity
+  have hL : 0 ≤ L := by grind
   have hM : 1 ≤ M := le_add_of_nonneg_right (div_nonneg hL hc.le)
   have hM₀ : 0 ≤ M := zero_le_one.trans hM
-  have hM₂ : 1 ≤ M ^ 2 := by nlinarith [sq_nonneg (M - 1)]
-  have hMM : M ≤ M ^ 2 := by nlinarith only [mul_nonneg hM₀ (sub_nonneg.mpr hM)]
+  have hM₂ : 1 ≤ M ^ 2 := by nlinarith
+  have hMM : M ≤ M ^ 2 := by nlinarith
   have hcm : c * M = c + L := by
     dsimp [M]
     field_simp [hc.ne']
-  have hdom : L * M ^ 2 ≤ c * M ^ 3 := by
-    have h : L ≤ c * M := by linarith
-    nlinarith only [mul_le_mul_of_nonneg_right h (sq_nonneg M)]
+  have hdom : L * M ^ 2 ≤ c * M ^ 3 := by nlinarith
   have hdPos := mul_le_mul_of_nonneg_right (le_abs_self d) (sq_nonneg M)
   have hdNeg := mul_le_mul_of_nonneg_right (neg_le_abs d) (sq_nonneg M)
   have heNeg := (mul_le_mul_of_nonneg_right (neg_le_abs e) hM₀).trans
     (mul_le_mul_of_nonneg_left hMM (abs_nonneg e))
   have hfPos := (le_abs_self (f-y)).trans (le_mul_of_one_le_right (abs_nonneg (f-y)) hM₂)
   have hfNeg := (neg_le_abs (f-y)).trans (le_mul_of_one_le_right (abs_nonneg (f-y)) hM₂)
-  have hp₁ : p (-M) ≤ y := by dsimp only [p, L] at *; nlinarith only [hdom, hdPos, heNeg, hfPos]
-  have hp₂ : y ≤ p M := by dsimp only [p, L] at *; nlinarith only [hdom, hdNeg, heNeg, hfNeg]
+  have hp₁ : p (-M) ≤ y := by grind
+  have hp₂ : y ≤ p M := by grind
   have hpc : Continuous p := by dsimp only [p]; fun_prop
   obtain ⟨a, _, ha⟩ := intermediate_value_Icc (show -M ≤ M by linarith) hpc.continuousOn
     (show y ∈ Set.Icc (p (-M)) (p M) from ⟨hp₁, hp₂⟩)
@@ -158,12 +156,11 @@ private theorem radial_improvement (x y r : ℝ) (hxy : ¬ (x = 0 ∧ y = -1))
   have hQ : 0 < x ^ 2 + (y + 1) ^ 2 := by
     by_cases hx : x = 0
     · have hy : y + 1 ≠ 0 := fun h => hxy ⟨hx, by linarith⟩
-      exact add_pos_of_nonneg_of_pos (sq_nonneg x) (sq_pos_of_ne_zero hy)
-    · exact add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero hx) (sq_nonneg (y + 1))
+      positivity
+    · positivity
   unfold objective
   apply one_div_lt_one_div_of_lt (by positivity)
-  have hr : r ^ 2 < 1 := by
-    nlinarith only [mul_pos (sub_pos.mpr h₁) (show 0 < 1 + r by linarith)]
+  have hr : r ^ 2 < 1 := by nlinarith
   nlinarith only [mul_lt_mul_of_pos_right hr hQ]
 
 private theorem zero_control_value :
@@ -197,4 +194,3 @@ theorem OMA.solution : type_of% @OMA.S_mo_221383.main := by
     ControlTrapProof.objective_maximum, ControlTrapProof.radial_improvement, ControlTrapProof.zero_control_value, ControlTrapProof.local_trap⟩
   intro u hu t
   exact ⟨ControlTrapProof.position_deriv u hu t, ControlTrapProof.altitude_deriv u hu t⟩
-

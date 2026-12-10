@@ -31,12 +31,8 @@ theorem gen (H : Subgroup A5) (x y z : A5) (hx : x ∈ H) (hy : y ∈ H) (hz : z
     have := orderOf_dvd_natCard (⟨y, hy⟩ : H); rwa [Subgroup.orderOf_mk, o3] at this
   have d5 : 5 ∣ Nat.card H := by
     have := orderOf_dvd_natCard (⟨z, hz⟩ : H); rwa [Subgroup.orderOf_mk, o5] at this
-  have d30 : 30 ∣ Nat.card H := by
-    have d6 : 6 ∣ Nat.card H := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) d2 d3
-    exact Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) d6 d5
-  have hG : Nat.card A5 = 60 := by
-    rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-    decide
+  have d30 : 30 ∣ Nat.card H := by omega
+  have hG : Nat.card A5 = 60 := by aesop
   have hci := H.card_mul_index
   rw [hG] at hci
   have hi : H.index ∣ 2 := by
@@ -50,9 +46,7 @@ theorem gen (H : Subgroup A5) (x y z : A5) (hx : x ∈ H) (hy : y ∈ H) (hz : z
   · exact Subgroup.index_eq_one.1 h
   · haveI := Subgroup.normal_of_index_eq_two h
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal H inferInstance with hb | ht
-    · exfalso
-      rw [hb, Subgroup.index_bot, hG] at h
-      omega
+    · simp_all
     · exact ht
 
 end OMA.P215932

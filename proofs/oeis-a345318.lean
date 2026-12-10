@@ -66,9 +66,8 @@ lemma idx_ge (v : ℝ) : ∀ (s : List ℚ), s.Pairwise (· ≤ ·) → ∀ i : 
       simp only [List.length_cons] at hi
       have hj : j < t.length := by omega
       have h1 := ih hs.2 j hj hv
-      have hmem : t.getD j 0 ∈ t := by
-        rw [List.getD_eq_getElem _ _ hj]; exact List.getElem_mem hj
-      have : (a : ℝ) ≤ t.getD j 0 := by exact_mod_cast hs.1 _ hmem
+      have hmem : t.getD j 0 ∈ t := by grind
+      have : (a : ℝ) ≤ t.getD j 0 := by simp_all
       have hav : (a : ℝ) < v := by linarith
       rw [List.countP_cons]
       simp [hav, h1]
@@ -112,8 +111,8 @@ lemma countP_range' (n : ℕ) (p : ℕ → Bool) :
   simp only [List.mem_toFinset, List.mem_filter, List.mem_range'_1, Finset.mem_filter,
     Finset.mem_Icc]
   constructor
-  · rintro ⟨⟨h1, h2⟩, h3⟩; exact ⟨⟨h1, by omega⟩, h3⟩
-  · rintro ⟨⟨h1, h2⟩, h3⟩; exact ⟨⟨h1, by omega⟩, h3⟩
+  · grind
+  · grind
 
 /-- the median of the doubled squares -/
 lemma median_base (n : ℕ) (hn : 0 < n) :
@@ -140,28 +139,19 @@ lemma median_base (n : ℕ) (hn : 0 < n) :
   rw [hg _ (by omega), hg _ (by omega)]
   ring
 
-lemma n_ge (eps n : ℝ) (he : 0 < eps) (he2 : eps ≤ 1 / 2) (hn : 5 ≤ eps * n) : 10 ≤ n := by
-  have hnpos : 0 < n := by
-    by_contra h
-    simp only [not_le, not_lt] at h
-    nlinarith
-  nlinarith
+lemma n_ge (eps n : ℝ) (he : 0 < eps) (he2 : eps ≤ 1 / 2) (hn : 5 ≤ eps * n) : 10 ≤ n := by nlinarith
 
 lemma real_up (r eps n k M : ℝ) (hr : r ^ 2 = 3) (hr1 : 17 / 10 < r) (hr2 : r < 18 / 10)
     (he : 0 < eps) (he2 : eps ≤ 1 / 2) (hn : 5 ≤ eps * n) (hM1 : n ^ 2 / 2 ≤ M)
     (hM2 : M ≤ n ^ 2 / 2 + n + 1) (hk1 : ((r - 1) / 4 - eps / 5) * n ≤ k)
     (hk2 : k ≤ ((r + 1) / 4 + eps / 5) * n) : |2 * k ^ 2 - M| ≤ (r / 4 + eps) * n ^ 2 := by
   have hn0 := n_ge eps n he he2 hn
-  have A : 0 ≤ ((r - 1) / 4 - eps / 5) * n := by
-    have : 0 ≤ (r - 1) / 4 - eps / 5 := by linarith
-    positivity
+  have A : 0 ≤ ((r - 1) / 4 - eps / 5) * n := by nlinarith
   have k0 : 0 ≤ k := le_trans A hk1
   have h1 : k ^ 2 ≤ (((r + 1) / 4 + eps / 5) * n) ^ 2 := pow_le_pow_left₀ k0 hk2 2
   have h2 : (((r - 1) / 4 - eps / 5) * n) ^ 2 ≤ k ^ 2 := pow_le_pow_left₀ A hk1 2
-  have c1 : 2 * ((r + 1) / 4 + eps / 5) ^ 2 ≤ 1 / 2 + r / 4 + eps := by
-    nlinarith [mul_nonneg he.le (sub_nonneg.2 hr2.le), mul_nonneg he.le (sub_nonneg.2 he2)]
-  have c2 : 1 / 2 - r / 4 - 4 / 25 * eps ≤ 2 * ((r - 1) / 4 - eps / 5) ^ 2 := by
-    nlinarith [mul_nonneg he.le (sub_nonneg.2 hr2.le), sq_nonneg eps]
+  have c1 : 2 * ((r + 1) / 4 + eps / 5) ^ 2 ≤ 1 / 2 + r / 4 + eps := by nlinarith
+  have c2 : 1 / 2 - r / 4 - 4 / 25 * eps ≤ 2 * ((r - 1) / 4 - eps / 5) ^ 2 := by nlinarith
   have n2 : 0 ≤ n ^ 2 := sq_nonneg n
   have e1 : 5 * n ≤ eps * n ^ 2 := by nlinarith
   have d1 := mul_le_mul_of_nonneg_right c1 n2
@@ -179,21 +169,12 @@ lemma real_lo (r eps n k M : ℝ) (hr : r ^ 2 = 3) (hr1 : 17 / 10 < r) (hr2 : r 
   have e1 : 5 * n ≤ eps * n ^ 2 := by nlinarith
   rw [abs_lt] at hd
   constructor
+  · nlinarith
   · by_contra h
     simp only [not_le, not_lt] at h
-    have h1 : k ^ 2 < (((r - 1) / 4 + eps / 5) * n) ^ 2 := pow_lt_pow_left₀ h hk0 (by norm_num)
-    have c1 : 2 * ((r - 1) / 4 + eps / 5) ^ 2 ≤ 1 / 2 - r / 4 + eps := by
-      nlinarith [mul_nonneg he.le (sub_nonneg.2 hr2.le), mul_nonneg he.le (sub_nonneg.2 he2)]
-    have d1 := mul_le_mul_of_nonneg_right c1 n2
-    nlinarith
-  · by_contra h
-    simp only [not_le, not_lt] at h
-    have B : 0 ≤ ((r + 1) / 4 - eps / 5) * n := by
-      have : 0 ≤ (r + 1) / 4 - eps / 5 := by linarith
-      positivity
+    have B : 0 ≤ ((r + 1) / 4 - eps / 5) * n := by nlinarith
     have h1 : (((r + 1) / 4 - eps / 5) * n) ^ 2 < k ^ 2 := pow_lt_pow_left₀ h B (by norm_num)
-    have c2 : 1 / 2 + r / 4 - 14 / 25 * eps ≤ 2 * ((r + 1) / 4 - eps / 5) ^ 2 := by
-      nlinarith [mul_nonneg he.le (sub_nonneg.2 hr2.le), sq_nonneg eps]
+    have c2 : 1 / 2 + r / 4 - 14 / 25 * eps ≤ 2 * ((r + 1) / 4 - eps / 5) ^ 2 := by nlinarith
     have d2 := mul_le_mul_of_nonneg_right c2 n2
     nlinarith
 
@@ -235,15 +216,9 @@ lemma upper (n : ℕ) (eps : ℝ) (he : 0 < eps) (he2 : eps ≤ 1 / 2) (hn : 5 �
   simp only [List.length_map, List.length_range']
   set lo : ℝ := ((Real.sqrt 3 - 1) / 4 - eps / 5) * n with hlo
   set hi : ℝ := ((Real.sqrt 3 + 1) / 4 + eps / 5) * n with hhi
-  have hlo0 : 0 < lo := by
-    have : 0 < (Real.sqrt 3 - 1) / 4 - eps / 5 := by linarith
-    positivity
-  have hhi0 : 0 ≤ hi := by
-    have : 0 ≤ (Real.sqrt 3 + 1) / 4 + eps / 5 := by linarith
-    positivity
-  have hhin : hi ≤ n := by
-    have : (Real.sqrt 3 + 1) / 4 + eps / 5 ≤ 1 := by linarith
-    rw [hhi]; nlinarith
+  have hlo0 : 0 < lo := by nlinarith
+  have hhi0 : 0 ≤ hi := by grind
+  have hhin : hi ≤ n := by nlinarith
   have hsub : Finset.Icc ⌈lo⌉₊ ⌊hi⌋₊ ⊆ (Finset.Icc 1 n).filter (fun k =>
       ((fun x : ℚ => decide ((x : ℝ) ≤ (Real.sqrt 3 / 4 + eps) * (n : ℝ) ^ 2)) ∘
         ((fun x : ℚ => |x - median ((List.range' 1 n).map fun k : ℕ => 2 * (k : ℚ) ^ 2)|) ∘
@@ -287,12 +262,8 @@ lemma lower (n : ℕ) (eps : ℝ) (he : 0 < eps) (he2 : eps ≤ 1 / 2) (hn : 5 �
   simp only [List.length_map, List.length_range']
   set lo : ℝ := ((Real.sqrt 3 - 1) / 4 + eps / 5) * n with hlo
   set hi : ℝ := ((Real.sqrt 3 + 1) / 4 - eps / 5) * n with hhi
-  have hlo0 : 0 ≤ lo := by
-    have : 0 ≤ (Real.sqrt 3 - 1) / 4 + eps / 5 := by linarith
-    positivity
-  have hhi0 : 0 ≤ hi := by
-    have : 0 ≤ (Real.sqrt 3 + 1) / 4 - eps / 5 := by linarith
-    positivity
+  have hlo0 : 0 ≤ lo := by nlinarith
+  have hhi0 : 0 ≤ hi := by nlinarith
   have hsub : (Finset.Icc 1 n).filter (fun k =>
       ((fun x : ℚ => decide ((x : ℝ) < (Real.sqrt 3 / 4 - eps) * (n : ℝ) ^ 2)) ∘
         ((fun x : ℚ => |x - median ((List.range' 1 n).map fun k : ℕ => 2 * (k : ℚ) ^ 2)|) ∘
@@ -321,11 +292,7 @@ theorem final :
   rw [IsEquivalent, isLittleO_iff]
   intro c hc
   set eps : ℝ := min (c * (Real.sqrt 3 / 4)) (1 / 2) with heps
-  have he : 0 < eps := by
-    rw [heps]; apply lt_min
-    · have : 0 < Real.sqrt 3 / 4 := by linarith
-      positivity
-    · norm_num
+  have he : 0 < eps := by simp_all
   have he2 : eps ≤ 1 / 2 := min_le_right _ _
   have he3 : eps ≤ c * (Real.sqrt 3 / 4) := min_le_left _ _
   filter_upwards [eventually_ge_atTop ⌈5 / eps⌉₊] with n hn

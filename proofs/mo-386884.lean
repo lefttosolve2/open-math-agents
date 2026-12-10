@@ -86,7 +86,7 @@ private theorem unit_dist {V : Type} [Fintype V] [DecidableEq V] [Nonempty V]
     (G.Adj u v ↔ dist (unitPoint G u) (unitPoint G v) = 1) ∧
       0 < dist (unitPoint G u) (unitPoint G v) := by
   classical
-  have hcard : (0 : ℝ) < Fintype.card V := by exact_mod_cast Fintype.card_pos
+  have hcard : (0 : ℝ) < Fintype.card V := by positivity
   have hspos : 0 < Real.sqrt (2 * Fintype.card V : ℝ) := Real.sqrt_pos.2 (by positivity)
   have hs : (Real.sqrt (2 * Fintype.card V : ℝ))^2 = 2 * Fintype.card V := Real.sq_sqrt (by positivity)
   have heq : dist (unitPoint G u) (unitPoint G v)^2 * (2 * Fintype.card V : ℝ) =
@@ -100,19 +100,10 @@ private theorem unit_dist {V : Type} [Fintype V] [DecidableEq V] [Nonempty V]
   · simp only [hadj, if_true] at heq
     have hfac : (2 * (Fintype.card V : ℝ)) *
         (dist (unitPoint G u) (unitPoint G v)^2 - 1) = 0 := by nlinarith
-    have hd2 : dist (unitPoint G u) (unitPoint G v)^2 = 1 := by
-      have hh := (mul_eq_zero.mp hfac).resolve_left (by positivity)
-      linarith
+    have hd2 : dist (unitPoint G u) (unitPoint G v)^2 = 1 := by grind
     have hd : dist (unitPoint G u) (unitPoint G v) = 1 := by nlinarith
-    exact ⟨by simp [hadj, hd], by linarith⟩
-  · simp only [hadj, if_false] at heq
-    have hd : dist (unitPoint G u) (unitPoint G v) ≠ 1 := by intro h; rw [h] at heq; nlinarith
-    have hp : 0 < dist (unitPoint G u) (unitPoint G v) := by
-      by_contra hn
-      have hz : dist (unitPoint G u) (unitPoint G v) = 0 := by linarith
-      rw [hz] at heq
-      nlinarith
-    exact ⟨by simp [hadj, hd], hp⟩
+    grind
+  · grind
 
 theorem OMA.solution : type_of% @OMA.S_mo_386884.main := by
   intro V _ G
@@ -127,9 +118,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_386884.main := by
     · intro u v huv
       by_contra hne
       have hp := (unit_dist G u v hne).2
-      have hzero : dist (unitPoint G u) (unitPoint G v) = 0 := by
-        have he : unitPoint G u = unitPoint G v := Ψ.injective huv
-        rw [he, dist_self]
+      have hzero : dist (unitPoint G u) (unitPoint G v) = 0 := by simp_all
       linarith
     · intro u v huv
       rw [LinearIsometryEquiv.dist_map]
