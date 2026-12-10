@@ -134,11 +134,13 @@ theorem density_exists' (m : ℕ) (α : ℝ) : ∃ δ, Set.HasDensity
     exact ⟨d, h1, h2, (Nat.dvd_add_left (hdL d h2)).mpr h3⟩
 
 set_option maxHeartbeats 1000000 in
-/-- `δ`'s defining property, from `density_exists'` (needs the `Classical.epsilon`
-definition of #8550). -/
+/-- `δ`'s defining property, from `density_exists'`. Works for the `Classical.epsilon`
+definition of #8550 and for the earlier `choose` definition. -/
 theorem hasDensity_δ' (m : ℕ) (α : ℝ) : Set.HasDensity
     {n : ℕ | ∃ d, d ≡ 1 [MOD m] ∧ (d : ℝ) ∈ Set.Ioo 1 (exp (m ^ α)) ∧ d ∣ n} (Erdos697.δ m α) :=
-  (Erdos697.density_exists m α).choose_spec
+  by first
+    | exact Classical.epsilon_spec (density_exists' m α)
+    | exact (density_exists' m α).choose_spec
 
 end OMA.E697
 
