@@ -1,48 +1,44 @@
 import OMAStatements.S_mo_431492
 
--- Problem: mo-431492 (statement written in this run, statements/mo-431492.lean)
--- Credit: @julianibarz
-
 namespace MO431492
 
 abbrev K := ZMod 2
 abbrev Base := K × K
 abbrev Coeff := K × K × K
-abbrev Target := Multiplicative Base
+abbrev q0 := Multiplicative Base
 
--- These three bilinear terms record the two squares and the commutator.
 def cross (x y : Base) : Coeff := (x.1 * y.1, x.2 * y.2, x.1 * y.2)
 
-lemma cross_zero_left (x : Base) : cross 0 x = 0 := by simp [cross]
-lemma cross_zero_right (x : Base) : cross x 0 = 0 := by simp [cross]
+lemma q1 (x : Base) : cross 0 x = 0 := by simp [cross]
+lemma q2 (x : Base) : cross x 0 = 0 := by simp [cross]
 
-lemma cross_assoc (x y z : Base) :
+lemma q3 (x y z : Base) :
     cross x y + cross (x + y) z = cross y z + cross x (y + z) := by
   apply Prod.ext
   · simp only [cross, Prod.fst_add]
     ring
   · apply Prod.ext <;> simp only [cross, Prod.fst_add, Prod.snd_add] <;> ring
 
-structure Extension where
+structure q4 where
   base : Base
   extra : Coeff
 
-lemma Extension.extensional {x y : Extension}
+lemma q4.extensional {x y : q4}
     (hb : x.base = y.base) (he : x.extra = y.extra) : x = y := by
   cases x
   cases y
   congr
 
-instance : One Extension := ⟨⟨0, 0⟩⟩
-instance : Mul Extension :=
+instance : One q4 := ⟨⟨0, 0⟩⟩
+instance : Mul q4 :=
   ⟨fun x y => ⟨x.base + y.base, x.extra + y.extra + cross x.base y.base⟩⟩
-instance : Inv Extension :=
+instance : Inv q4 :=
   ⟨fun x => ⟨-x.base, -x.extra - cross (-x.base) x.base⟩⟩
 
-instance : Group Extension := Group.ofLeftAxioms
+instance : Group q4 := Group.ofLeftAxioms
   (by
     intro x y z
-    apply Extension.extensional
+    apply q4.extensional
     · exact add_assoc x.base y.base z.base
     · change (x.extra + y.extra + cross x.base y.base) + z.extra +
         cross (x.base + y.base) z.base =
@@ -52,79 +48,78 @@ instance : Group Extension := Group.ofLeftAxioms
           cross (x.base + y.base) z.base =
           x.extra + (y.extra + z.extra) +
             (cross x.base y.base + cross (x.base + y.base) z.base) by abel,
-        cross_assoc]
+        q3]
       abel)
   (by
     intro x
-    apply Extension.extensional
+    apply q4.extensional
     · exact zero_add x.base
     · change 0 + x.extra + cross 0 x.base = x.extra
-      rw [cross_zero_left, zero_add, add_zero])
+      rw [q1, zero_add, add_zero])
   (by
     intro x
-    apply Extension.extensional
+    apply q4.extensional
     · exact neg_add_cancel x.base
     · change -x.extra - cross (-x.base) x.base + x.extra +
         cross (-x.base) x.base = 0
       abel)
 
-def projection : Extension →* Target where
+def q5 : q4 →* q0 where
   toFun x := Multiplicative.ofAdd x.base
   map_one' := rfl
   map_mul' _ _ := rfl
 
-lemma extra_one : (1 : Extension).extra = 0 := rfl
+lemma q6 : (1 : q4).extra = 0 := rfl
 
-lemma extra_mul (x y : Extension) :
+lemma q7 (x y : q4) :
     (x * y).extra = x.extra + y.extra + cross x.base y.base := rfl
 
-def pairing (a b : Coeff) : K :=
+def q8 (a b : Coeff) : K :=
   a.1 * b.1 + a.2.1 * b.2.1 + a.2.2 * b.2.2
 
-lemma pairing_add (a x y : Coeff) :
-    pairing a (x + y) = pairing a x + pairing a y := by
-  simp only [pairing, Prod.fst_add, Prod.snd_add]
+lemma q9 (a x y : Coeff) :
+    q8 a (x + y) = q8 a x + q8 a y := by
+  simp only [q8, Prod.fst_add, Prod.snd_add]
   ring
 
-lemma pairing_sub (a b x : Coeff) :
-    pairing (a - b) x = pairing a x - pairing b x := by
-  simp only [pairing, Prod.fst_sub, Prod.snd_sub]
+lemma qa (a b x : Coeff) :
+    q8 (a - b) x = q8 a x - q8 b x := by
+  simp only [q8, Prod.fst_sub, Prod.snd_sub]
   ring
 
-def twisting (a : Coeff) (x y : Target) : K :=
-  pairing a (cross x.toAdd y.toAdd)
+def qb (a : Coeff) (x y : q0) : K :=
+  q8 a (cross x.toAdd y.toAdd)
 
-lemma twisting_one_left (a : Coeff) (x : Target) : twisting a 1 x = 0 := by
-  change pairing a (cross 0 x.toAdd) = 0
-  simp [cross_zero_left, pairing]
+lemma qc (a : Coeff) (x : q0) : qb a 1 x = 0 := by
+  change q8 a (cross 0 x.toAdd) = 0
+  simp [q1, q8]
 
-lemma twisting_one_right (a : Coeff) (x : Target) : twisting a x 1 = 0 := by
-  change pairing a (cross x.toAdd 0) = 0
-  simp [cross_zero_right, pairing]
+lemma qd (a : Coeff) (x : q0) : qb a x 1 = 0 := by
+  change q8 a (cross x.toAdd 0) = 0
+  simp [q2, q8]
 
--- A twisted evaluation vanishing on the relators vanishes on their normal closure.
-lemma zero_on_kernel {n : ℕ} {R : Set (FreeGroup (Fin n))}
-    (e : PresentedGroup R ≃* Target) (a : Coeff) (c : FreeGroup (Fin n) → K)
+lemma qe {n : ℕ} {R : Set (FreeGroup (Fin n))}
+    (e : PresentedGroup R ≃* q0) (a : Coeff) (c : FreeGroup (Fin n) → K)
     (h1 : c 1 = 0)
     (hm : ∀ x y, c (x * y) = c x + c y +
-      twisting a (e (PresentedGroup.mk R x)) (e (PresentedGroup.mk R y)))
+      qb a (e (PresentedGroup.mk R x)) (e (PresentedGroup.mk R y)))
     (hR : ∀ x ∈ R, c x = 0) (x : FreeGroup (Fin n))
     (hx : e (PresentedGroup.mk R x) = 1) : c x = 0 := by
-  let q : FreeGroup (Fin n) →* Target := e.toMonoidHom.comp (PresentedGroup.mk R)
-  change ∀ x y, c (x * y) = c x + c y + twisting a (q x) (q y) at hm
+  let q : FreeGroup (Fin n) →* q0 := e.toMonoidHom.comp (PresentedGroup.mk R)
+  change ∀ x y, c (x * y) = c x + c y + qb a (q x) (q y) at hm
   let N : Subgroup (FreeGroup (Fin n)) :=
     { carrier := {w | q w = 1 ∧ c w = 0}
       one_mem' := ⟨map_one q, h1⟩
       mul_mem' := by
         rintro u v ⟨hu, hcu⟩ ⟨hv, hcv⟩
         change q (u * v) = 1 ∧ c (u * v) = 0
-        exact ⟨by simp [hu, hv], by simp [hm, hu, hcu, hcv, twisting_one_left]⟩
+        exact ⟨by simp [hu, hv], by simp [hm, hu, hcu, hcv, qc]⟩
       inv_mem' := by
         rintro u ⟨hu, hcu⟩
         change q u⁻¹ = 1 ∧ c u⁻¹ = 0
         refine ⟨by simp [hu], ?_⟩
         have hh := hm u u⁻¹
-        simpa [h1, hu, hcu, twisting_one_left] using hh.symm }
+        simpa [h1, hu, hcu, qc] using hh.symm }
   let : N.Normal := ⟨by
     rintro u ⟨hu, hcu⟩ v
     change q (v * u * v⁻¹) = 1 ∧ c (v * u * v⁻¹) = 0
@@ -132,7 +127,7 @@ lemma zero_on_kernel {n : ℕ} {R : Set (FreeGroup (Fin n))}
     have hh := hm v v⁻¹
     rw [mul_inv_cancel, h1] at hh
     simpa only [hm (v * u) v⁻¹, hm v u, map_mul, hu, mul_one, hcu, add_zero,
-      twisting_one_right] using hh.symm⟩
+      qd] using hh.symm⟩
   have hle : Subgroup.normalClosure R ≤ N := Subgroup.normalClosure_le_normal (by
     intro r hr
     change e (PresentedGroup.mk R r) = 1 ∧ c r = 0
@@ -141,44 +136,43 @@ lemma zero_on_kernel {n : ℕ} {R : Set (FreeGroup (Fin n))}
   have hmem : x ∈ Subgroup.normalClosure R := (QuotientGroup.eq_one_iff x).mp hp
   exact (hle hmem).2
 
-def first : Target := Multiplicative.ofAdd (1, 0)
-def second : Target := Multiplicative.ofAdd (0, 1)
+def first : q0 := Multiplicative.ofAdd (1, 0)
+def qf : q0 := Multiplicative.ofAdd (0, 1)
 
-lemma first_sq : first * first = 1 := by decide
-lemma second_sq : second * second = 1 := by decide
+lemma qg : first * first = 1 := by decide
+lemma qh : qf * qf = 1 := by decide
 
-lemma target_cases : ∀ g : Target, g = 1 ∨ g = first ∨ g = second ∨ g = first * second := by
+lemma qi : ∀ g : q0, g = 1 ∨ g = first ∨ g = qf ∨ g = first * qf := by
   decide
 
--- Evaluate the squares and compare the two orders of multiplication of the base generators.
-lemma detect {F : Type} [Group F] (q : F →* Target)
+lemma detect {F : Type} [Group F] (q : F →* q0)
     (a : Coeff) (c : F → K)
-    (hm : ∀ x y, c (x * y) = c x + c y + twisting a (q x) (q y))
+    (hm : ∀ x y, c (x * y) = c x + c y + qb a (q x) (q y))
     (hk : ∀ x, q x = 1 → c x = 0)
-    (u v : F) (hu : q u = first) (hv : q v = second)
+    (u v : F) (hu : q u = first) (hv : q v = qf)
     (hcu : c u = 0) (hcv : c v = 0) : a = 0 ∧ ∀ x, c x = 0 := by
   have hconst (x y : F) (hxy : q x = q y) : c x = c y := by
     have hd : q (x⁻¹ * y) = 1 := by simp [hxy]
     have hh := hm x (x⁻¹ * y)
-    simpa [hd, hk _ hd, twisting_one_right] using hh.symm
+    simpa [hd, hk _ hd, qd] using hh.symm
   have hA : a.1 = 0 := by
-    have hs : q (u * u) = 1 := by rw [map_mul, hu, first_sq]
+    have hs : q (u * u) = 1 := by rw [map_mul, hu, qg]
     have hh := hm u u
     rw [hk _ hs, hcu, hu] at hh
-    simpa [twisting, first, cross, pairing] using hh.symm
+    simpa [qb, first, cross, q8] using hh.symm
   have hB : a.2.1 = 0 := by
-    have hs : q (v * v) = 1 := by rw [map_mul, hv, second_sq]
+    have hs : q (v * v) = 1 := by rw [map_mul, hv, qh]
     have hh := hm v v
     rw [hk _ hs, hcv, hv] at hh
-    simpa [twisting, second, cross, pairing] using hh.symm
+    simpa [qb, qf, cross, q8] using hh.symm
   have hC : a.2.2 = 0 := by
     have he := hconst (u * v) (v * u) (by simp [mul_comm])
     simp only [hm, hcu, hcv, zero_add, hu, hv] at he
-    simpa [twisting, first, second, cross, pairing] using he
+    simpa [qb, first, qf, cross, q8] using he
   have ha : a = 0 := Prod.ext hA (Prod.ext hB hC)
-  have huv : c (u * v) = 0 := by simp [hm, ha, pairing, twisting, hcu, hcv]
+  have huv : c (u * v) = 0 := by simp [hm, ha, q8, qb, hcu, hcv]
   refine ⟨ha, fun x => ?_⟩
-  rcases target_cases (q x) with h | h | h | h
+  rcases qi (q x) with h | h | h | h
   · exact hk x h
   · exact (hconst x u (h.trans hu.symm)).trans hcu
   · exact (hconst x v (h.trans hv.symm)).trans hcv
@@ -186,56 +180,56 @@ lemma detect {F : Type} [Group F] (q : F →* Target)
 
 open scoped BigOperators
 
-def generatorVector (n : ℕ) : FreeGroup (Fin n) →* Multiplicative (Fin n → K) :=
+def qj (n : ℕ) : FreeGroup (Fin n) →* Multiplicative (Fin n → K) :=
   FreeGroup.lift (fun i => Multiplicative.ofAdd (Pi.single i (1 : K)))
 
-def liftProjection {n : ℕ} (q : FreeGroup (Fin n) →* Target) :
-    FreeGroup (Fin n) →* Extension :=
+def qk {n : ℕ} (q : FreeGroup (Fin n) →* q0) :
+    FreeGroup (Fin n) →* q4 :=
   FreeGroup.lift (fun i => ⟨(q (FreeGroup.of i)).toAdd, 0⟩)
 
-lemma liftProjection_base {n : ℕ} (q : FreeGroup (Fin n) →* Target) (x : FreeGroup (Fin n)) :
-    (liftProjection q x).base = (q x).toAdd := by
-  have he : projection.comp (liftProjection q) = q := by
+lemma ql {n : ℕ} (q : FreeGroup (Fin n) →* q0) (x : FreeGroup (Fin n)) :
+    (qk q x).base = (q x).toAdd := by
+  have he : q5.comp (qk q) = q := by
     apply FreeGroup.ext_hom
     intro i
-    change projection (liftProjection q (FreeGroup.of i)) = _
-    rw [liftProjection, FreeGroup.lift_apply_of]
+    change q5 (qk q (FreeGroup.of i)) = _
+    rw [qk, FreeGroup.lift_apply_of]
     rfl
-  exact congrArg (fun f : FreeGroup (Fin n) →* Target => (f x).toAdd) he
+  exact congrArg (fun f : FreeGroup (Fin n) →* q0 => (f x).toAdd) he
 
-def evaluate {n : ℕ} (q : FreeGroup (Fin n) →* Target) (a : (Fin n → K) × Coeff)
+def qm {n : ℕ} (q : FreeGroup (Fin n) →* q0) (a : (Fin n → K) × Coeff)
     (x : FreeGroup (Fin n)) : K :=
-  (∑ i, a.1 i * (generatorVector n x).toAdd i) + pairing a.2 (liftProjection q x).extra
+  (∑ i, a.1 i * (qj n x).toAdd i) + q8 a.2 (qk q x).extra
 
-lemma evaluate_one {n : ℕ} (q : FreeGroup (Fin n) →* Target) (a : (Fin n → K) × Coeff) :
-    evaluate q a 1 = 0 := by
-  simp [evaluate, extra_one, pairing]
+lemma qn {n : ℕ} (q : FreeGroup (Fin n) →* q0) (a : (Fin n → K) × Coeff) :
+    qm q a 1 = 0 := by
+  simp [qm, q6, q8]
 
-lemma evaluate_mul {n : ℕ} (q : FreeGroup (Fin n) →* Target) (a : (Fin n → K) × Coeff)
+lemma qo {n : ℕ} (q : FreeGroup (Fin n) →* q0) (a : (Fin n → K) × Coeff)
     (x y : FreeGroup (Fin n)) :
-    evaluate q a (x * y) = evaluate q a x + evaluate q a y + twisting a.2 (q x) (q y) := by
-  unfold evaluate
-  rw [map_mul (generatorVector n), map_mul (liftProjection q), extra_mul, pairing_add,
-    pairing_add, liftProjection_base, liftProjection_base]
-  change (∑ i, a.1 i * ((generatorVector n x).toAdd i + (generatorVector n y).toAdd i)) +
+    qm q a (x * y) = qm q a x + qm q a y + qb a.2 (q x) (q y) := by
+  unfold qm
+  rw [map_mul (qj n), map_mul (qk q), q7, q9,
+    q9, ql, ql]
+  change (∑ i, a.1 i * ((qj n x).toAdd i + (qj n y).toAdd i)) +
     _ = _
   simp only [mul_add, Finset.sum_add_distrib]
-  unfold twisting
+  unfold qb
   abel
 
-lemma evaluate_sub {n : ℕ} (q : FreeGroup (Fin n) →* Target)
+lemma qp {n : ℕ} (q : FreeGroup (Fin n) →* q0)
     (a b : (Fin n → K) × Coeff) (x : FreeGroup (Fin n)) :
-    evaluate q (a - b) x = evaluate q a x - evaluate q b x := by
-  simp only [evaluate, Prod.fst_sub, Prod.snd_sub, Pi.sub_apply, sub_mul, Finset.sum_sub_distrib,
-    pairing_sub]
+    qm q (a - b) x = qm q a x - qm q b x := by
+  simp only [qm, Prod.fst_sub, Prod.snd_sub, Pi.sub_apply, sub_mul, Finset.sum_sub_distrib,
+    qa]
   abel
 
-lemma evaluate_of {n : ℕ} (q : FreeGroup (Fin n) →* Target) (a : (Fin n → K) × Coeff)
-    (i : Fin n) : evaluate q a (FreeGroup.of i) = a.1 i := by
+lemma qq {n : ℕ} (q : FreeGroup (Fin n) →* q0) (a : (Fin n → K) × Coeff)
+    (i : Fin n) : qm q a (FreeGroup.of i) = a.1 i := by
   classical
-  simp only [evaluate, generatorVector, liftProjection, FreeGroup.lift_apply_of]
-  change (∑ j, a.1 j * (Pi.single i (1 : K) : Fin n → K) j) + pairing a.2 0 = _
-  rw [show pairing a.2 0 = 0 by simp [pairing], add_zero, Finset.sum_eq_single i]
+  simp only [qm, qj, qk, FreeGroup.lift_apply_of]
+  change (∑ j, a.1 j * (Pi.single i (1 : K) : Fin n → K) j) + q8 a.2 0 = _
+  rw [show q8 a.2 0 = 0 by simp [q8], add_zero, Finset.sum_eq_single i]
   · simp
   · intro j _ hji
     simp [Pi.single_eq_of_ne hji]
@@ -246,34 +240,34 @@ end MO431492
 open MO431492 in
 theorem OMA.solution : type_of% @OMA.S_mo_431492.main := by
   classical
-  refine ⟨Target, inferInstance, inferInstance, ?_⟩
+  refine ⟨q0, inferInstance, inferInstance, ?_⟩
   intro n R hR ⟨e⟩
-  let q : FreeGroup (Fin n) →* Target := e.toMonoidHom.comp (PresentedGroup.mk R)
+  let q : FreeGroup (Fin n) →* q0 := e.toMonoidHom.comp (PresentedGroup.mk R)
   have hq : Function.Surjective q := e.surjective.comp (PresentedGroup.mk_surjective R)
   obtain ⟨u, hu⟩ := hq first
-  obtain ⟨v, hv⟩ := hq second
-  -- The relator values and two lift values determine all generator weights and twist coefficients.
+  obtain ⟨v, hv⟩ := hq qf
+
   let evaluations (a : (Fin n → K) × Coeff) : (R → K) × K × K :=
-    (fun r => evaluate q a r.val, evaluate q a u, evaluate q a v)
+    (fun r => qm q a r.val, qm q a u, qm q a v)
   have hinj : Function.Injective evaluations := by
     intro a b hab
     let d := a - b
-    have hd (x : FreeGroup (Fin n)) (hx : evaluate q a x = evaluate q b x) :
-        evaluate q d x = 0 := by
-      change evaluate q (a - b) x = 0
-      rw [evaluate_sub, hx, sub_self]
-    have hr (x : FreeGroup (Fin n)) (hx : x ∈ R) : evaluate q d x = 0 :=
+    have hd (x : FreeGroup (Fin n)) (hx : qm q a x = qm q b x) :
+        qm q d x = 0 := by
+      change qm q (a - b) x = 0
+      rw [qp, hx, sub_self]
+    have hr (x : FreeGroup (Fin n)) (hx : x ∈ R) : qm q d x = 0 :=
       hd x (congrFun (congrArg Prod.fst hab) ⟨x, hx⟩)
-    have hdu : evaluate q d u = 0 := hd u (congrArg (fun z => z.2.1) hab)
-    have hdv : evaluate q d v = 0 := hd v (congrArg (fun z => z.2.2) hab)
-    obtain ⟨hc, hz⟩ := detect q d.2 (evaluate q d) (evaluate_mul q d)
-      (zero_on_kernel e d.2 (evaluate q d) (evaluate_one q d) (evaluate_mul q d) hr)
+    have hdu : qm q d u = 0 := hd u (congrArg (fun z => z.2.1) hab)
+    have hdv : qm q d v = 0 := hd v (congrArg (fun z => z.2.2) hab)
+    obtain ⟨hc, hz⟩ := detect q d.2 (qm q d) (qo q d)
+      (qe e d.2 (qm q d) (qn q d) (qo q d) hr)
       u v hu hv hdu hdv
     have hd0 : d = 0 := by
       apply Prod.ext
       · funext i
         change d.1 i = 0
-        simpa only [evaluate_of] using hz (FreeGroup.of i)
+        simpa only [qq] using hz (FreeGroup.of i)
       · exact hc
     exact sub_eq_zero.mp hd0
   let : Fintype R := hR.fintype

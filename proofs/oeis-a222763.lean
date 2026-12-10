@@ -1,72 +1,71 @@
 import OMAStatements.S_oeis_a222763
-
 namespace OMA.A222763Aux
 
-def decode (b : Bool) : List ℕ → List Bool
+def q0 (b : Bool) : List ℕ → List Bool
   | [] => []
-  | x :: xs => List.replicate x b ++ decode (!b) xs
+  | x :: xs => List.replicate x b ++ q0 (!b) xs
 
-def runAux (b : Bool) (k : ℕ) : List Bool → List ℕ
+def q1 (b : Bool) (k : ℕ) : List Bool → List ℕ
   | [] => [k]
-  | c :: w => if b = c then runAux b (k+1) w else k :: runAux c 1 w
+  | c :: w => if b = c then q1 b (k+1) w else k :: q1 c 1 w
 
-def encode : List Bool → List ℕ
+def q2 : List Bool → List ℕ
   | [] => []
-  | b :: w => runAux b 1 w
+  | b :: w => q1 b 1 w
 
-theorem decode_runAux (b : Bool) (k : ℕ) (w : List Bool) :
-    decode b (runAux b k w) = List.replicate k b ++ w := by
+theorem q3 (b : Bool) (k : ℕ) (w : List Bool) :
+    q0 b (q1 b k w) = List.replicate k b ++ w := by
   induction w generalizing b k with
-  | nil => simp [runAux, decode]
+  | nil => simp [q1, q0]
   | cons c w ih =>
     by_cases h : b = c
     · subst c
-      simpa [runAux, List.replicate_add, List.append_assoc] using ih b (k+1)
+      simpa [q1, List.replicate_add, List.append_assoc] using ih b (k+1)
     · have hc : (!b) = c := by cases b <;> cases c <;> simp_all
-      simp [runAux, h, decode, hc, ih]
+      simp [q1, h, q0, hc, ih]
 
-theorem decode_encode {b : Bool} {w : List Bool} (h : w.head? = some b) :
-    decode b (encode w) = w := by
+theorem q4 {b : Bool} {w : List Bool} (h : w.head? = some b) :
+    q0 b (q2 w) = w := by
   cases w with
   | nil => simp at h
-  | cons c w => simp [encode, ← (by simpa using h : c = b), decode_runAux]
+  | cons c w => simp [q2, ← (by simpa using h : c = b), q3]
 
-theorem runAux_pos (b : Bool) (k : ℕ) (hk : 0 < k) (w : List Bool) :
-    ∀ x ∈ runAux b k w, 0 < x := by
+theorem q5 (b : Bool) (k : ℕ) (hk : 0 < k) (w : List Bool) :
+    ∀ x ∈ q1 b k w, 0 < x := by
   induction w generalizing b k with
-  | nil => simpa [runAux] using hk
+  | nil => simpa [q1] using hk
   | cons c w ih =>
     by_cases h : b = c
-    · simpa [runAux, h] using ih b (k+1) (by omega)
-    · simpa [runAux,h,hk] using ih c 1 (by omega)
+    · simpa [q1, h] using ih b (k+1) (by omega)
+    · simpa [q1,h,hk] using ih c 1 (by omega)
 
-theorem encode_pos (w : List Bool) : ∀ x ∈ encode w, 0 < x := by
+theorem q6 (w : List Bool) : ∀ x ∈ q2 w, 0 < x := by
   cases w with
-  | nil => simp [encode]
-  | cons b w => exact runAux_pos b 1 (by omega) w
+  | nil => simp [q2]
+  | cons b w => exact q5 b 1 (by omega) w
 
-theorem decode_length (b : Bool) (p : List ℕ) : (decode b p).length = p.sum := by
+theorem q7 (b : Bool) (p : List ℕ) : (q0 b p).length = p.sum := by
   induction p generalizing b with
-  | nil => simp [decode]
-  | cons x p ih => simp [decode, ih]
+  | nil => simp [q0]
+  | cons x p ih => simp [q0, ih]
 
-theorem encode_sum (w : List Bool) : (encode w).sum = w.length := by
+theorem q8 (w : List Bool) : (q2 w).sum = w.length := by
   cases w with
   | nil => rfl
   | cons b w =>
-    rw [← decode_length b, decode_encode (b:=b) (by rfl)]
+    rw [← q7 b, q4 (b:=b) (by rfl)]
 
-theorem runAux_replicate (b : Bool) (m k : ℕ) (w : List Bool) :
-    runAux b k (List.replicate m b ++ w) = runAux b (k+m) w := by
+theorem q9 (b : Bool) (m k : ℕ) (w : List Bool) :
+    q1 b k (List.replicate m b ++ w) = q1 b (k+m) w := by
   induction m generalizing k with
   | zero => simp
   | succ m ih =>
-    simp [List.replicate_succ, runAux, ih]
+    simp [List.replicate_succ, q1, ih]
     congr 1
     omega
 
-theorem runAux_decode (b : Bool) (k : ℕ) (p : List ℕ) (hp : ∀ x ∈ p, 0 < x) :
-    runAux b k (decode (!b) p) = k :: p := by
+theorem qa (b : Bool) (k : ℕ) (p : List ℕ) (hp : ∀ x ∈ p, 0 < x) :
+    q1 b k (q0 (!b) p) = k :: p := by
   induction p generalizing b k with
   | nil => rfl
   | cons x p ih =>
@@ -75,11 +74,11 @@ theorem runAux_decode (b : Bool) (k : ℕ) (p : List ℕ) (hp : ∀ x ∈ p, 0 <
     cases x with
     | zero => omega
     | succ x =>
-      simp [decode, List.replicate_succ, runAux, runAux_replicate, Nat.add_comm,
+      simp [q0, List.replicate_succ, q1, q9, Nat.add_comm,
         ← ih (!b) (x+1) hp']
 
-theorem encode_decode {b : Bool} {p : List ℕ} (h : ∀ x ∈ p, 0 < x) :
-    encode (decode b p) = p := by
+theorem qb {b : Bool} {p : List ℕ} (h : ∀ x ∈ p, 0 < x) :
+    q2 (q0 b p) = p := by
   cases p with
   | nil => rfl
   | cons x p =>
@@ -88,22 +87,22 @@ theorem encode_decode {b : Bool} {p : List ℕ} (h : ∀ x ∈ p, 0 < x) :
     cases x with
     | zero => omega
     | succ x =>
-      simp [decode, List.replicate_succ, encode, runAux_replicate, runAux_decode b _ _ hp',
+      simp [q0, List.replicate_succ, q2, q9, qa b _ _ hp',
         Nat.add_comm]
 
-theorem decode_head (b : Bool) (p : List ℕ) (hn : p ≠ [])
-    (hp : ∀ x ∈ p, 0 < x) : (decode b p).head? = some b := by
+theorem qc (b : Bool) (p : List ℕ) (hn : p ≠ [])
+    (hp : ∀ x ∈ p, 0 < x) : (q0 b p).head? = some b := by
   cases p with
   | nil => contradiction
   | cons x p =>
     have hx := hp x (by simp)
     cases x with
     | zero => omega
-    | succ x => simp [decode, List.replicate_succ]
+    | succ x => simp [q0, List.replicate_succ]
 
-theorem decode_last (b : Bool) (p : List ℕ) (hn : p ≠ [])
+theorem qd (b : Bool) (p : List ℕ) (hn : p ≠ [])
     (hp : ∀ x ∈ p, 0 < x) :
-    (decode b p).getLast? = some (if p.length % 2 = 1 then b else !b) := by
+    (q0 b p).getLast? = some (if p.length % 2 = 1 then b else !b) := by
   induction p generalizing b with
   | nil => contradiction
   | cons x p ih =>
@@ -111,25 +110,25 @@ theorem decode_last (b : Bool) (p : List ℕ) (hn : p ≠ [])
     have hp' : ∀ y ∈ p, 0 < y := fun y hy => hp y (by simp [hy])
     by_cases h : p = []
     · subst p
-      simp [decode, List.getLast?_replicate, Nat.ne_of_gt hx]
+      simp [q0, List.getLast?_replicate, Nat.ne_of_gt hx]
     · have ht := ih (!b) h hp'
-      simp only [decode, List.getLast?_append, ht, Option.some_or, List.length_cons]
+      simp only [q0, List.getLast?_append, ht, Option.some_or, List.length_cons]
       by_cases hpar : p.length % 2 = 1 <;> simp [hpar] <;> omega
 
-theorem decode_ends {b : Bool} {p : List ℕ} (hp : ∀ x ∈ p, 0 < x)
+theorem qe {b : Bool} {p : List ℕ} (hp : ∀ x ∈ p, 0 < x)
     (hodd : p.length % 2 = 1) :
-    (decode b p).head? = some b ∧ (decode b p).getLast? = some b := by
+    (q0 b p).head? = some b ∧ (q0 b p).getLast? = some b := by
   have hn : p ≠ [] := by rintro rfl; simp at hodd
-  exact ⟨decode_head b p hn hp, by simpa [hodd] using decode_last b p hn hp⟩
+  exact ⟨qc b p hn hp, by simpa [hodd] using qd b p hn hp⟩
 
-theorem encode_odd {b : Bool} {w : List Bool} (hh : w.head? = some b)
-    (hl : w.getLast? = some b) : (encode w).length % 2 = 1 := by
-  have hn : encode w ≠ [] := by
+theorem qf {b : Bool} {w : List Bool} (hh : w.head? = some b)
+    (hl : w.getLast? = some b) : (q2 w).length % 2 = 1 := by
+  have hn : q2 w ≠ [] := by
     intro h
-    have he := encode_sum w
+    have he := q8 w
     cases w <;> simp_all
-  have he := decode_last b (encode w) hn (encode_pos w)
-  rw [decode_encode hh, hl] at he
+  have he := qd b (q2 w) hn (q6 w)
+  rw [q4 hh, hl] at he
   by_contra h
   cases b <;> simp_all
 
@@ -138,44 +137,44 @@ end OMA.A222763Aux
 namespace OMA.A222763Aux
 open OMA.S_oeis_a222763
 
-def paintTail (b : Bool) : List Bool → List Bool
+def qg (b : Bool) : List Bool → List Bool
   | [] => []
-  | e :: es => (b != e) :: paintTail (b != e) es
+  | e :: es => (b != e) :: qg (b != e) es
 
-private theorem edge_cons (a b : Bool) (w : List Bool) :
+private theorem qh (a b : Bool) (w : List Bool) :
     edgeChanges (a :: b :: w) = (a != b) :: edgeChanges (b :: w) := rfl
 
-private theorem bne_cancel (a b : Bool) : (a != (a != b)) = b := by decide +revert
+private theorem qi (a b : Bool) : (a != (a != b)) = b := by decide +revert
 
-theorem paint_edges (b : Bool) (xs : List Bool) :
-    paintTail b (edgeChanges (b :: xs)) = xs := by
+theorem qj (b : Bool) (xs : List Bool) :
+    qg b (edgeChanges (b :: xs)) = xs := by
   induction xs generalizing b with
   | nil => rfl
-  | cons c cs ih => simp only [edge_cons, paintTail, bne_cancel, ih]
+  | cons c cs ih => simp only [qh, qg, qi, ih]
 
-theorem edges_paint (b : Bool) (es : List Bool) :
-    edgeChanges (b :: paintTail b es) = es := by
+theorem qk (b : Bool) (es : List Bool) :
+    edgeChanges (b :: qg b es) = es := by
   induction es generalizing b with
   | nil => rfl
-  | cons e es ih => simp only [paintTail, edge_cons, bne_cancel, ih]
+  | cons e es ih => simp only [qg, qh, qi, ih]
 
-def padded : List Bool → List Bool
+def ql : List Bool → List Bool
   | [] => [false]
   | b :: t => false :: (edgeChanges (b :: t) ++ [false])
 
-theorem padded_length (w : List Bool) : (padded w).length = w.length + 1 := by
+theorem qm (w : List Bool) : (ql w).length = w.length + 1 := by
   cases w with
   | nil => rfl
-  | cons b t => simp [padded, edgeChanges]
+  | cons b t => simp [ql, edgeChanges]
 
-theorem padded_ends (w : List Bool) :
-    (padded w).head? = some false ∧ (padded w).getLast? = some false := by
-  cases w <;> simp [padded, List.getLast?_cons]
+theorem qn (w : List Bool) :
+    (ql w).head? = some false ∧ (ql w).getLast? = some false := by
+  cases w <;> simp [ql, List.getLast?_cons]
 
-theorem padded_inj {w v : List Bool} (hw : w.head? ≠ some true)
-    (hv : v.head? ≠ some true) (h : padded w = padded v) : w = v := by
+theorem qo {w v : List Bool} (hw : w.head? ≠ some true)
+    (hv : v.head? ≠ some true) (h : ql w = ql v) : w = v := by
   have hl := congrArg List.length h
-  simp only [padded_length] at hl
+  simp only [qm] at hl
   cases w with
   | nil => simpa using hl.symm
   | cons b t =>
@@ -184,12 +183,12 @@ theorem padded_inj {w v : List Bool} (hw : w.head? ≠ some true)
     | cons c u =>
       cases b <;> cases c <;> simp_all only [List.head?_cons, ne_eq, not_true_eq_false,
         not_false_eq_true, List.cons.injEq, true_and]
-      have he : edgeChanges (false :: t) = edgeChanges (false :: u) := by simpa [padded] using h
-      simpa only [paint_edges] using congrArg (paintTail false) he
+      have he : edgeChanges (false :: t) = edgeChanges (false :: u) := by simpa [ql] using h
+      simpa only [qj] using congrArg (qg false) he
 
-theorem padded_surj {u : List Bool} (hf : u.head? = some false)
+theorem qp {u : List Bool} (hf : u.head? = some false)
     (hl : u.getLast? = some false) :
-    ∃ w, w.head? ≠ some true ∧ padded w = u := by
+    ∃ w, w.head? ≠ some true ∧ ql w = u := by
   cases u with
   | nil => simp at hf
   | cons b xs =>
@@ -199,21 +198,21 @@ theorem padded_surj {u : List Bool} (hf : u.head? = some false)
     | nil => exact ⟨[], by decide, rfl⟩
     | cons d ds =>
       obtain ⟨es, he⟩ := List.getLast?_eq_some_iff.mp (show (d :: ds).getLast? = _ from hl)
-      exact ⟨false :: paintTail false es, by simp, by simp [padded, edges_paint, he]⟩
+      exact ⟨false :: qg false es, by simp, by simp [ql, qk, he]⟩
 
-theorem zip_extra (a b : List Bool) (h : a.length = b.length) :
+theorem qq (a b : List Bool) (h : a.length = b.length) :
     List.zipWith (· || ·) (a ++ [false]) b = List.zipWith (· || ·) a b := by
   simpa using (List.zipWith_append (f := (· || ·)) (l₁' := [false]) (l₂' := []) h)
 
-theorem padded_hits (w : List Bool) :
-    (List.zipWith (· || ·) (padded w) (padded w).tail).count true = marked w := by
+theorem qr (w : List Bool) :
+    (List.zipWith (· || ·) (ql w) (ql w).tail).count true = marked w := by
   cases w with
   | nil => rfl
   | cons b t =>
     unfold marked
     let e := edgeChanges (b :: t)
     change (List.zipWith (· || ·) ((false :: e) ++ [false]) (e ++ [false])).count true = _
-    rw [zip_extra _ _ (by simp)]
+    rw [qq _ _ (by simp)]
 
 end OMA.A222763Aux
 
@@ -221,15 +220,15 @@ namespace OMA.A222763Aux
 
 open OMA.S_oeis_a222763
 
-theorem alternate_parity (p : List ℕ) : alternate p % 2 = (p.sum : ℤ) % 2 := by
+theorem qs (p : List ℕ) : alternate p % 2 = (p.sum : ℤ) % 2 := by
   induction p with
   | nil => rfl
   | cons x p ih =>
     simp only [alternate, List.sum_cons, Nat.cast_add]
     omega
 
-theorem comps_odd {n : ℕ} (c : Comps n) : c.val.length % 2 = 1 := by
-  have h := alternate_parity c.val
+theorem qt {n : ℕ} (c : Comps n) : c.val.length % 2 = 1 := by
+  have h := qs c.val
   rw [c.property.2.2, c.property.2.1] at h
   omega
 
@@ -238,41 +237,41 @@ end OMA.A222763Aux
 namespace OMA.A222763Aux
 open OMA.S_oeis_a222763
 
-def edgeCount (b : Bool) (w : List Bool) : ℕ :=
+def qu (b : Bool) (w : List Bool) : ℕ :=
   (List.zipWith (· || ·) (b :: w) w).count true
 
-theorem count_cons (b c : Bool) (w : List Bool) :
-    edgeCount b (c :: w) = (if b || c then 1 else 0) + edgeCount c w := by
-  cases b <;> cases c <;> simp [edgeCount, Nat.add_comm]
+theorem qv (b c : Bool) (w : List Bool) :
+    qu b (c :: w) = (if b || c then 1 else 0) + qu c w := by
+  cases b <;> cases c <;> simp [qu, Nat.add_comm]
 
-theorem count_zero_run (k : ℕ) (w : List Bool) :
-    edgeCount false (List.replicate k false ++ w) = edgeCount false w := by
+theorem qw (k : ℕ) (w : List Bool) :
+    qu false (List.replicate k false ++ w) = qu false w := by
   induction k with
   | zero => simp
-  | succ k ih => simp [List.replicate_succ, count_cons, ih]
+  | succ k ih => simp [List.replicate_succ, qv, ih]
 
-theorem count_one_run (k : ℕ) (w : List Bool) (b : Bool) :
-    edgeCount b (List.replicate (k+1) true ++ w) = k+1 + edgeCount true w := by
+theorem qx (k : ℕ) (w : List Bool) (b : Bool) :
+    qu b (List.replicate (k+1) true ++ w) = k+1 + qu true w := by
   induction k generalizing b with
-  | zero => simp [List.replicate_succ, count_cons]
+  | zero => simp [List.replicate_succ, qv]
   | succ k ih =>
-    rw [List.replicate_succ, List.cons_append, count_cons, ih]
+    rw [List.replicate_succ, List.cons_append, qv, ih]
     simp
     omega
 
-theorem count_ends (p : List ℕ) (hp : ∀ x ∈ p, 0 < x) (ho : p.length % 2 = 1) :
-    edgeCount true (decode false p) = 1 + edgeCount false (decode false p) := by
-  have hhead := (decode_ends (b := false) hp ho).1
-  cases hh : decode false p <;> simp_all [count_cons]
+theorem qy (p : List ℕ) (hp : ∀ x ∈ p, 0 < x) (ho : p.length % 2 = 1) :
+    qu true (q0 false p) = 1 + qu false (q0 false p) := by
+  have hhead := (qe (b := false) hp ho).1
+  cases hh : q0 false p <;> simp_all [qv]
 
-theorem count_runs (p : List ℕ) (hp : ∀ x ∈ p, 0 < x) (ho : p.length % 2 = 1) :
-    2 * (edgeCount false (decode false p) : ℤ) =
+theorem qz (p : List ℕ) (hp : ∀ x ∈ p, 0 < x) (ho : p.length % 2 = 1) :
+    2 * (qu false (q0 false p) : ℤ) =
       (p.sum : ℤ) - alternate p + (p.length : ℤ) - 1 := by
   induction p using List.twoStepInduction with
   | nil => simp at ho
   | singleton x =>
-    simp only [decode, count_zero_run]
-    simp [alternate, edgeCount]
+    simp only [q0, qw]
+    simp [alternate, qu]
   | cons_cons x y p ih _ =>
     have hy : 0 < y := hp y (by simp)
     have hp' : ∀ z ∈ p, 0 < z := fun z hz => hp z (by simp [hz])
@@ -282,52 +281,50 @@ theorem count_runs (p : List ℕ) (hp : ∀ x ∈ p, 0 < x) (ho : p.length % 2 =
     cases y with
     | zero => omega
     | succ y =>
-      simp only [decode, Bool.not_false, Bool.not_true, count_zero_run, count_one_run,
-        count_ends p hp' ho', List.sum_cons, List.length_cons, alternate, Nat.cast_add,
+      simp only [q0, Bool.not_false, Bool.not_true, qw, qx,
+        qy p hp' ho', List.sum_cons, List.length_cons, alternate, Nat.cast_add,
         Nat.cast_succ]
       omega
 
-theorem run_identity (p : List ℕ) (hp : ∀ x ∈ p, 0 < x) (ho : p.length % 2 = 1) :
-    2 * ((List.zipWith (· || ·) (decode false p) (decode false p).tail).count true : ℤ) =
+theorem qA (p : List ℕ) (hp : ∀ x ∈ p, 0 < x) (ho : p.length % 2 = 1) :
+    2 * ((List.zipWith (· || ·) (q0 false p) (q0 false p).tail).count true : ℤ) =
       (p.sum : ℤ) - alternate p + (p.length : ℤ) - 1 := by
-  have hh := count_runs p hp ho
-  have hhead := (decode_ends (b := false) hp ho).1
-  cases h : decode false p <;> simp_all [edgeCount]
+  have hh := qz p hp ho
+  have hhead := (qe (b := false) hp ho).1
+  cases h : q0 false p <;> simp_all [qu]
 
 end OMA.A222763Aux
 
 namespace OMA.A222763Aux
 open OMA.S_oeis_a222763
 
-/-- On a padded edge word, the balance condition on the composition
-is exactly the required number of marked cells. -/
-theorem encode_condition (n : ℕ) (w : List Bool) (hw : w.length = 2*n) :
-    alternate (encode (padded w)) = ((encode (padded w)).length : ℤ) ↔ marked w = n := by
-  obtain ⟨hf, hl⟩ := padded_ends w
-  have h := run_identity _ (encode_pos _) (encode_odd hf hl)
-  rw [decode_encode hf, padded_hits, encode_sum, padded_length, hw] at h
+theorem qB (n : ℕ) (w : List Bool) (hw : w.length = 2*n) :
+    alternate (q2 (ql w)) = ((q2 (ql w)).length : ℤ) ↔ marked w = n := by
+  obtain ⟨hf, hl⟩ := qn w
+  have h := qA _ (q6 _) (qf hf hl)
+  rw [q4 hf, qr, q8, qm, hw] at h
   omega
 
-def toComps (n : ℕ) (w : Arrays n) : Comps n :=
-  ⟨encode (padded w.val), encode_pos _, by rw [encode_sum, padded_length, w.property.1],
-    (encode_condition n w.val w.property.1).mpr w.property.2.2⟩
+def qC (n : ℕ) (w : Arrays n) : Comps n :=
+  ⟨q2 (ql w.val), q6 _, by rw [q8, qm, w.property.1],
+    (qB n w.val w.property.1).mpr w.property.2.2⟩
 
-theorem toComps_bijective (n : ℕ) : Function.Bijective (toComps n) := by
+theorem toComps_bijective (n : ℕ) : Function.Bijective (qC n) := by
   constructor
   · intro a b he
     apply Subtype.ext
-    apply padded_inj a.property.2.1 b.property.2.1
-    have h : encode (padded a.val) = encode (padded b.val) := congrArg Subtype.val he
-    simpa only [decode_encode (padded_ends a.val).1, decode_encode (padded_ends b.val).1]
-      using congrArg (decode false) h
+    apply qo a.property.2.1 b.property.2.1
+    have h : q2 (ql a.val) = q2 (ql b.val) := congrArg Subtype.val he
+    simpa only [q4 (qn a.val).1, q4 (qn b.val).1]
+      using congrArg (q0 false) h
   · intro p
-    obtain ⟨hf, hl⟩ := decode_ends (b := false) p.property.1 (comps_odd p)
-    obtain ⟨w, hw, hd⟩ := padded_surj hf hl
+    obtain ⟨hf, hl⟩ := qe (b := false) p.property.1 (qt p)
+    obtain ⟨w, hw, hd⟩ := qp hf hl
     have hlen := congrArg List.length hd
-    rw [padded_length, decode_length, p.property.2.1] at hlen
+    rw [qm, q7, p.property.2.1] at hlen
     have hwlen : w.length = 2*n := by omega
-    have he : encode (padded w) = p.val := by rw [hd, encode_decode p.property.1]
-    exact ⟨⟨w, hwlen, hw, (encode_condition n w hwlen).mp (he ▸ p.property.2.2)⟩, Subtype.ext he⟩
+    have he : q2 (ql w) = p.val := by rw [hd, qb p.property.1]
+    exact ⟨⟨w, hwlen, hw, (qB n w hwlen).mp (he ▸ p.property.2.2)⟩, Subtype.ext he⟩
 
 end OMA.A222763Aux
 
