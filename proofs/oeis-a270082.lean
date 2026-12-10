@@ -1,13 +1,12 @@
 import OMAStatements.S_oeis_a270082
-import Mathlib
 
+-- Multiplication by 1 ± X adds or subtracts the preceding coefficient.
+-- At degree 11 the recurrence makes the left side zero, unlike the numerator.
 open OMA.S_oeis_a270082 PowerSeries in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a270082.main) := by
   rintro ⟨r, h⟩
   generalize a = f at h r
-  rw [show ((1 - X) ^ 2 * (1 + X) ^ 2 * (1 + X ^ 2) : ℤ⟦X⟧) = 1 - X ^ 2 - X ^ 4 + X ^ 6 by ring] at h
   have h := congrArg (coeff 11) h
-  simp [mul_add, mul_sub, ← mul_assoc, coeff_mul_X_pow', coeff_X, ← map_ofNat (C : ℤ →+* _), -eq_intCast] at h
-  have := r 11 (by norm_num)
-  norm_num at this
-  linarith
+  simp [pow_succ, mul_add, mul_sub, ← mul_assoc, coeff_succ_mul_X, coeff_X,
+    ← map_ofNat (C : ℤ →+* _), -eq_intCast] at h
+  linarith [r 11 (by norm_num)]
