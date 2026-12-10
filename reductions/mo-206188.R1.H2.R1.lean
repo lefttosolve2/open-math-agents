@@ -2,25 +2,25 @@ import OMAReductions.R_mo_206188_R1
 import Mathlib
 
 /-!
-# Relative cyclicity with six non-normal maximal overgroups
+# Relative cyclicity with seven non-normal maximal overgroups
 
 Reduction of mo-206188.R1.H2. Credit: @istamenkovic.
 
 Intersect the normal maximal overgroups of H to obtain a normal subgroup N containing H.
-Order uniqueness makes G/N cyclic. Every nonempty set of bad generator lifts is a coset
-in N, with the index of the corresponding maximal overgroup. Those indices are distinct
-and at least three.
+Order uniqueness makes G/N cyclic. Each nonempty set of bad generator lifts is a coset
+in N, with the original maximal-overgroup index. Those indices are distinct and at least three.
 
-The lemmas prove that up to six cosets with distinct indices at least three cover at most
-29/30 of a finite group. A forest of coprime-index pairs allows their intersections to be
-subtracted from the union bound. The chosen pairs are (3,4), (3,5), (5,6), (3,7), (3,8),
-and (4,9), whenever both indices occur. The parent relation strictly decreases the index.
-This proves relative cyclicity with at most six non-normal maximal overgroups, including
-every finite nilpotent group.
+The lemmas prove that up to seven such cosets cover at most 59/60 of a finite group.
+The present indices among {3,4,5,7} form a pairwise-coprime block. Its joint complement
+has the exact product cardinality supplied by the coset-coordinate bijection. Each remaining
+coset is bounded after subtracting its overlap with a coprime member of that block.
+Indices below fifteen give eight possible remaining values; larger indices have reciprocal
+at most 1/15. A finite rational certificate checks all sixteen block choices.
 
-The reciprocal-index criterion also handles arbitrary families whose reciprocal indices
-sum to less than one. The remaining cases have reciprocal sum at least one: H1 isolates
-exactly seven non-normal maximal overgroups, and H2 at least eight.
+Thus relative cyclicity holds with at most seven non-normal maximal overgroups, including
+all finite nilpotent groups. The reciprocal-index criterion also handles arbitrary families
+whose reciprocal sum is less than one. H1 isolates exactly eight remaining exceptions and
+H2 at least nine, both with reciprocal-index sum at least one.
 The unrestricted finite-group conjecture remains open unless both residual cases are proved.
 -/
 
@@ -425,6 +425,329 @@ theorem six_cosets_do_not_cover {G : Type*} [Group G] [Fintype G]
   have pos : (0 : ℚ) < (Nat.card G : ℚ) := by exact_mod_cast (Nat.card_pos (α := G))
   have hlt : ((s.biUnion B).card : ℚ) < (Nat.card G : ℚ) := by
     change ((s.biUnion B).card : ℚ) ≤ (29 / 30) * (Nat.card G : ℚ) at bound
+    nlinarith
+  have hnat : (s.biUnion B).card < (Finset.univ : Finset G).card := by
+    rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
+    exact_mod_cast hlt
+  obtain ⟨g, _, hg⟩ := Finset.exists_mem_notMem_of_card_lt_card hnat
+  refine ⟨g, ?_⟩
+  intro d hd hmem
+  apply hg
+  exact Finset.mem_biUnion.mpr ⟨d, hd, by simpa [B] using hmem⟩
+
+/-- Coprime subgroup indices make the coset coordinates jointly uniform. -/
+theorem card_avoid_coprime_cosets {G I : Type*} [Group G] [Fintype G] [Fintype I]
+    (K : I → Subgroup G) (hc : Pairwise fun i j => (K i).index.Coprime (K j).index)
+    (a : I → G) :
+    Nat.card {g : G // ∀ i, g * (a i)⁻¹ ∉ K i} =
+      (∏ i, ((K i).index - 1)) * Nat.card (⨅ i, K i : Subgroup G) := by
+  classical
+  let N : Subgroup G := ⨅ i, K i
+  let E := Subgroup.quotientiInfEmbedding K
+  have heq : Nat.card (G ⧸ N) = Nat.card ((i : I) → G ⧸ K i) := by
+    rw [Nat.card_pi]
+    exact coprime_index_intersection K hc
+  let e₁ : (G ⧸ N) ≃ ((i : I) → G ⧸ K i) :=
+    Equiv.ofBijective E ((Nat.bijective_iff_injective_and_card E).mpr ⟨E.injective, heq⟩)
+  let e₀ : G ≃ (G ⧸ N) × N := Subgroup.groupEquivQuotientProdSubgroup
+  let e : G ≃ ((i : I) → G ⧸ K i) × N :=
+    (Equiv.inv G).trans (e₀.trans (Equiv.prodCongr e₁ (Equiv.refl N)))
+  have hp (g : G) : (∀ i, g * (a i)⁻¹ ∉ K i) ↔
+      ∀ i, (e g).1 i ≠ (QuotientGroup.mk ((a i)⁻¹) : G ⧸ K i) := by
+    change (∀ i, g * (a i)⁻¹ ∉ K i) ↔
+      ∀ i, (QuotientGroup.mk g⁻¹ : G ⧸ K i) ≠ QuotientGroup.mk ((a i)⁻¹)
+    simp only [ne_eq, QuotientGroup.eq, inv_inv]
+  let split : {v : ((i : I) → G ⧸ K i) × N //
+        ∀ i, v.1 i ≠ (QuotientGroup.mk ((a i)⁻¹) : G ⧸ K i)} ≃
+      ((i : I) → {q : G ⧸ K i // q ≠ QuotientGroup.mk ((a i)⁻¹)}) × N :=
+    { toFun := fun v => (fun i => ⟨v.val.1 i, v.property i⟩, v.val.2)
+      invFun := fun v => ⟨(fun i => (v.1 i).val, v.2), fun i => (v.1 i).property⟩
+      left_inv := fun ⟨⟨_, _⟩, _⟩ => rfl
+      right_inv := fun ⟨_, _⟩ => rfl }
+  have card_one (i : I) : Nat.card {q : G ⧸ K i // q ≠ QuotientGroup.mk ((a i)⁻¹)} =
+      (K i).index - 1 := by
+    change Nat.card {q : G ⧸ K i // ¬ q = QuotientGroup.mk ((a i)⁻¹)} = Nat.card (G ⧸ K i) - 1
+    simp [Nat.card_eq_fintype_card]
+  rw [Nat.card_congr ((Equiv.subtypeEquiv e hp).trans split), Nat.card_prod, Nat.card_pi]
+  simp only [card_one, N]
+
+theorem avoid_coprime_cosets_ratio {G I : Type*} [Group G] [Fintype G] [Fintype I]
+    (K : I → Subgroup G) (hc : Pairwise fun i j => (K i).index.Coprime (K j).index)
+    (a : I → G) :
+    (Nat.card {g : G // ∀ i, g * (a i)⁻¹ ∉ K i} : ℚ) =
+      (Nat.card G : ℚ) * ∏ i, (1 - (1 : ℚ) / (K i).index) := by
+  let N : Subgroup G := ⨅ i, K i
+  have sub_cast (i : I) : (((K i).index - 1 : ℕ) : ℚ) = ((K i).index : ℚ) - 1 :=
+    Nat.cast_sub (Nat.pos_of_ne_zero (K i).index_ne_zero_of_finite)
+  have count := congrArg (fun n : ℕ => (n : ℚ)) (card_avoid_coprime_cosets K hc a)
+  simp only [Nat.cast_mul, Nat.cast_prod, sub_cast] at count
+  have whole : (Nat.card N : ℚ) * (∏ i, ((K i).index : ℚ)) = (Nat.card G : ℚ) := by
+    have h := N.card_mul_index
+    change Nat.card N * (⨅ i, K i).index = Nat.card G at h
+    rw [coprime_index_intersection K hc] at h
+    exact_mod_cast h
+  have product : (∏ i, (((K i).index : ℚ) - 1)) =
+      (∏ i, ((K i).index : ℚ)) * ∏ i, (1 - (1 : ℚ) / (K i).index) := by
+    rw [← Finset.prod_mul_distrib]
+    apply Finset.prod_congr rfl
+    intro i _
+    have hi : ((K i).index : ℚ) ≠ 0 := by exact_mod_cast (K i).index_ne_zero_of_finite
+    field_simp
+  rw [product] at count
+  calc
+    _ = (Nat.card N : ℚ) * ((∏ i, ((K i).index : ℚ)) * ∏ i, (1 - (1 : ℚ) / (K i).index)) := by
+      simpa only [N, mul_comm] using count
+    _ = _ := by rw [← mul_assoc, whole]
+
+theorem union_coprime_cosets_ratio {G I : Type*} [Group G] [Fintype G] [Fintype I]
+    (K : I → Subgroup G) (hc : Pairwise fun i j => (K i).index.Coprime (K j).index)
+    (a : I → G) :
+    (Nat.card {g : G // ∃ i, g * (a i)⁻¹ ∈ K i} : ℚ) =
+      (Nat.card G : ℚ) * (1 - ∏ i, (1 - (1 : ℚ) / (K i).index)) := by
+  classical
+  have part : Nat.card {g : G // ∃ i, g * (a i)⁻¹ ∈ K i} +
+      Nat.card {g : G // ∀ i, g * (a i)⁻¹ ∉ K i} = Nat.card G := by
+    simpa [Nat.card_eq_fintype_card, Fintype.card_subtype] using
+      (Finset.card_filter_add_card_filter_not (s := Finset.univ) (fun g : G => ∃ i, g * (a i)⁻¹ ∈ K i))
+  have partq : (Nat.card {g : G // ∃ i, g * (a i)⁻¹ ∈ K i} : ℚ) +
+      (Nat.card {g : G // ∀ i, g * (a i)⁻¹ ∉ K i} : ℚ) = (Nat.card G : ℚ) := by exact_mod_cast part
+  have avoided := avoid_coprime_cosets_ratio K hc a
+  rw [mul_sub, mul_one]
+  linarith
+
+theorem coprime_coset_union_finset_ratio {G : Type*} [Group G] [Fintype G]
+    (s : Finset ℕ) (K : ℕ → Subgroup G) (a : ℕ → G)
+    (hi : ∀ d ∈ s, (K d).index = d) (hc : (s : Set ℕ).Pairwise fun d e => d.Coprime e) :
+    ((s.biUnion (fun d => Finset.univ.filter (fun g : G => g * (a d)⁻¹ ∈ K d))).card : ℚ) =
+      (Nat.card G : ℚ) * (1 - ∏ d ∈ s, (1 - (1 : ℚ) / d)) := by
+  classical
+  have pair : Pairwise fun i j : s => (K i.val).index.Coprime (K j.val).index := by
+    intro i j hne
+    rw [hi i.val i.property, hi j.val j.property]
+    exact hc i.property j.property (fun h => hne (Subtype.ext h))
+  have h := union_coprime_cosets_ratio (fun i : s => K i.val) pair (fun i : s => a i.val)
+  have hfin : (Finset.univ.filter (fun g : G => ∃ i : s, g * (a i.val)⁻¹ ∈ K i.val)) =
+      s.biUnion (fun d => Finset.univ.filter (fun g : G => g * (a d)⁻¹ ∈ K d)) := by
+    ext g
+    simp
+  have hcard : Nat.card {g : G // ∃ i : s, g * (a i.val)⁻¹ ∈ K i.val} =
+      (s.biUnion (fun d => Finset.univ.filter (fun g : G => g * (a d)⁻¹ ∈ K d))).card := by
+    rw [Nat.card_eq_fintype_card, Fintype.card_subtype, hfin]
+  have hp : (∏ i : s, (1 - (1 : ℚ) / (K i.val).index)) =
+      ∏ d ∈ s, (1 - (1 : ℚ) / d) := by
+    calc
+      _ = ∏ i : s, (1 - (1 : ℚ) / (i.val : ℚ)) := by
+        apply Finset.prod_congr rfl
+        intro i _
+        rw [hi i.val i.property]
+      _ = _ := Finset.prod_coe_sort s (fun d : ℕ => 1 - (1 : ℚ) / d)
+  rw [hcard, hp] at h
+  exact h
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 2000000 in
+theorem seven_anchor_numeric_bound (A : Finset ℕ) (hA : A ⊆ ({3, 4, 5, 7} : Finset ℕ))
+    (p : ℕ → ℕ)
+    (hp : ∀ d, p d = if 3 ∈ A ∧ Nat.Coprime 3 d then 3
+      else if 4 ∈ A ∧ Nat.Coprime 4 d then 4
+      else if 5 ∈ A ∧ Nat.Coprime 5 d then 5
+      else if 7 ∈ A ∧ Nat.Coprime 7 d then 7 else 0) :
+    (1 - (∏ b ∈ A, (1 - (1 : ℚ) / b))) + (7 - (A.card : ℚ)) / 15 +
+      (∑ d ∈ ({6, 8, 9, 10, 11, 12, 13, 14} : Finset ℕ),
+        max ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ) - 1 / 15) 0) ≤ 59 / 60 := by
+  have hpFun : p = fun d => if 3 ∈ A ∧ Nat.Coprime 3 d then 3
+      else if 4 ∈ A ∧ Nat.Coprime 4 d then 4
+      else if 5 ∈ A ∧ Nat.Coprime 5 d then 5
+      else if 7 ∈ A ∧ Nat.Coprime 7 d then 7 else 0 := funext hp
+  subst p
+  have check : ∀ A ∈ ({3, 4, 5, 7} : Finset ℕ).powerset,
+      let p : ℕ → ℕ := fun d => if 3 ∈ A ∧ Nat.Coprime 3 d then 3
+        else if 4 ∈ A ∧ Nat.Coprime 4 d then 4
+        else if 5 ∈ A ∧ Nat.Coprime 5 d then 5
+        else if 7 ∈ A ∧ Nat.Coprime 7 d then 7 else 0
+      (1 - (∏ b ∈ A, (1 - (1 : ℚ) / b))) + (7 - (A.card : ℚ)) / 15 +
+        (∑ d ∈ ({6, 8, 9, 10, 11, 12, 13, 14} : Finset ℕ),
+          max ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ) - 1 / 15) 0) ≤ 59 / 60 := by
+    intro A hmem
+    fin_cases hmem <;> norm_num [Finset.sum_insert, Finset.prod_insert,
+      Nat.coprime_iff_gcd_eq_one]
+  exact check A (Finset.mem_powerset.mpr hA)
+
+set_option maxHeartbeats 1000000 in
+theorem sum_remaining_cost_le (R : Finset ℕ) (lower : ∀ d ∈ R, 3 ≤ d)
+    (outside : ∀ d ∈ R, d ∉ ({3, 4, 5, 7} : Finset ℕ)) (p : ℕ → ℕ) :
+    (∑ d ∈ R, ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ))) ≤
+      (R.card : ℚ) / 15 + (∑ d ∈ ({6, 8, 9, 10, 11, 12, 13, 14} : Finset ℕ),
+        max ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ) - 1 / 15) 0) := by
+  let small : Finset ℕ := {6, 8, 9, 10, 11, 12, 13, 14}
+  have term (d : ℕ) (hd : d ∈ R) :
+      (1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ) ≤ 1 / 15 +
+        (if d ∈ small then max ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ) - 1 / 15) 0 else 0) := by
+    have hd3 := lower d hd
+    have hout := outside d hd
+    rcases lt_or_ge d 15 with h | h
+    · have hs : d ∈ small := by
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hout
+        simp only [small, Finset.mem_insert, Finset.mem_singleton]
+        omega
+      rw [if_pos hs]
+      have hm := le_max_left ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ) - 1 / 15) 0
+      exact (sub_le_iff_le_add').mp hm
+    · have hs : d ∉ small := by
+        simp only [small, Finset.mem_insert, Finset.mem_singleton]
+        omega
+      rw [if_neg hs, add_zero]
+      calc
+        _ ≤ (1 : ℚ) / d := sub_le_self _ (by positivity)
+        _ ≤ 1 / 15 := one_div_le_one_div_of_le (by norm_num) (by exact_mod_cast h)
+  have extra : (∑ d ∈ R, if d ∈ small then
+      max ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ) - 1 / 15) 0 else 0) ≤
+      ∑ d ∈ small, max ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ) - 1 / 15) 0 := by
+    rw [← Finset.sum_filter]
+    apply Finset.sum_le_sum_of_subset_of_nonneg
+    · intro d hd
+      exact (Finset.mem_filter.mp hd).2
+    · intro d _ _
+      exact le_max_right _ _
+  calc
+    _ ≤ ∑ d ∈ R, (1 / 15 + (if d ∈ small then
+        max ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ) - 1 / 15) 0 else 0)) :=
+      Finset.sum_le_sum term
+    _ = (R.card : ℚ) / 15 + (∑ d ∈ R, if d ∈ small then
+        max ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ) - 1 / 15) 0 else 0) := by
+      simp [Finset.sum_add_distrib, div_eq_mul_inv]
+    _ ≤ _ := by simpa only [small] using add_le_add (le_refl ((R.card : ℚ) / 15)) extra
+
+set_option maxHeartbeats 1000000 in
+theorem seven_coset_union_bound {G : Type*} [Group G] [Fintype G]
+    (s : Finset ℕ) (hl : ∀ d ∈ s, 3 ≤ d) (hc : s.card ≤ 7)
+    (K : ℕ → Subgroup G) (a : ℕ → G) (hi : ∀ d ∈ s, (K d).index = d) :
+    ((s.biUnion (fun d => Finset.univ.filter (fun g : G => g * (a d)⁻¹ ∈ K d))).card : ℚ) ≤
+      (59 / 60) * (Nat.card G : ℚ) := by
+  classical
+  let T : Finset ℕ := {3, 4, 5, 7}
+  let A := s ∩ T
+  let R := s \ T
+  let B (d : ℕ) : Finset G := Finset.univ.filter (fun g => g * (a d)⁻¹ ∈ K d)
+  let U := A.biUnion B
+  let Q : ℚ := Nat.card G
+  have hQ : 0 ≤ Q := Nat.cast_nonneg _
+  have hAs : A ⊆ s := Finset.inter_subset_left
+  have hAT : A ⊆ T := Finset.inter_subset_right
+  have hRs : R ⊆ s := Finset.sdiff_subset
+  have hRlow : ∀ d ∈ R, 3 ≤ d := fun d hd => hl d (hRs hd)
+  have hRout : ∀ d ∈ R, d ∉ T := fun _ hd => (Finset.mem_sdiff.mp hd).2
+  have hcard : (R.card : ℚ) ≤ 7 - (A.card : ℚ) := by
+    have hpart := Finset.card_inter_add_card_sdiff s T
+    have hn : A.card + R.card ≤ 7 := by
+      change (s ∩ T).card + (s \ T).card ≤ 7
+      rw [hpart]
+      exact hc
+    have hq : (A.card : ℚ) + (R.card : ℚ) ≤ 7 := by exact_mod_cast hn
+    linarith
+  have pairT : (T : Set ℕ).Pairwise fun d e => d.Coprime e := by
+    change ∀ d ∈ T, ∀ e ∈ T, d ≠ e → d.Coprime e
+    decide
+  have pairA : (A : Set ℕ).Pairwise fun d e => d.Coprime e :=
+    fun _ hd _ he hne => pairT (hAT hd) (hAT he) hne
+  have hU : (U.card : ℚ) = Q * (1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) := by
+    simpa only [U, B, Q] using coprime_coset_union_finset_ratio A K a
+      (fun d hd => hi d (hAs hd)) pairA
+  have hAll : U ∪ R.biUnion B = s.biUnion B := by
+    ext g
+    simp only [U, Finset.mem_union, Finset.mem_biUnion]
+    constructor
+    · rintro (⟨d, hd, hg⟩ | ⟨d, hd, hg⟩)
+      · exact ⟨d, hAs hd, hg⟩
+      · exact ⟨d, hRs hd, hg⟩
+    · rintro ⟨d, hd, hg⟩
+      by_cases ht : d ∈ T
+      · exact Or.inl ⟨d, Finset.mem_inter.mpr ⟨hd, ht⟩, hg⟩
+      · exact Or.inr ⟨d, Finset.mem_sdiff.mpr ⟨hd, ht⟩, hg⟩
+  let p : ℕ → ℕ := fun d => if 3 ∈ A ∧ Nat.Coprime 3 d then 3
+    else if 4 ∈ A ∧ Nat.Coprime 4 d then 4
+    else if 5 ∈ A ∧ Nat.Coprime 5 d then 5
+    else if 7 ∈ A ∧ Nat.Coprime 7 d then 7 else 0
+  have parent (d : ℕ) : p d = 0 ∨ (p d ∈ A ∧ (p d).Coprime d) := by
+    dsimp [p]
+    split_ifs with h3 h4 h5 h7
+    · exact Or.inr h3
+    · exact Or.inr h4
+    · exact Or.inr h5
+    · exact Or.inr h7
+    · exact Or.inl rfl
+  have overlap (d : ℕ) (hd : d ∈ R) :
+      Q * (1 / ((p d * d : ℕ) : ℚ)) ≤ ((U ∩ B d).card : ℚ) := by
+    rcases parent d with hz | ⟨hpA, hcop⟩
+    · simp only [hz, zero_mul, Nat.cast_zero, div_zero, mul_zero]
+      positivity
+    · have hpidx := hi (p d) (hAs hpA)
+      have hdidx := hi d (hRs hd)
+      have hcop' : (K (p d)).index.Coprime (K d).index := by
+        simpa only [hpidx, hdidx] using hcop
+      have he : ((B (p d) ∩ B d).card : ℚ) = Q * (1 / ((p d * d : ℕ) : ℚ)) := by
+        simpa [B, Q, hpidx, hdidx, div_eq_mul_inv] using
+          right_coset_inter_card_ratio (K (p d)) (K d) hcop' (a (p d)) (a d)
+      have sub : (B (p d) ∩ B d).card ≤ (U ∩ B d).card := by
+        apply Finset.card_le_card
+        intro g hg
+        exact Finset.mem_inter.mpr
+          ⟨Finset.mem_biUnion.mpr ⟨p d, hpA, (Finset.mem_inter.mp hg).1⟩,
+            (Finset.mem_inter.mp hg).2⟩
+      have subq : ((B (p d) ∩ B d).card : ℚ) ≤ ((U ∩ B d).card : ℚ) := by exact_mod_cast sub
+      rwa [he] at subq
+  have star : ((s.biUnion B).card : ℚ) + (∑ d ∈ R, ((U ∩ B d).card : ℚ)) ≤
+      (U.card : ℚ) + ∑ d ∈ R, ((B d).card : ℚ) := by
+    have h := card_union_biUnion_add_star_le U B R
+    rw [hAll] at h
+    exact_mod_cast h
+  have overlaps : (∑ d ∈ R, Q * (1 / ((p d * d : ℕ) : ℚ))) ≤
+      ∑ d ∈ R, ((U ∩ B d).card : ℚ) := Finset.sum_le_sum overlap
+  have bound : ((s.biUnion B).card : ℚ) ≤ (U.card : ℚ) +
+      ∑ d ∈ R, (((B d).card : ℚ) - Q * (1 / ((p d * d : ℕ) : ℚ))) := by
+    rw [Finset.sum_sub_distrib, ← add_sub_assoc]
+    apply (le_sub_iff_add_le).mpr
+    exact (add_le_add le_rfl overlaps).trans star
+  have rest : (∑ d ∈ R, (((B d).card : ℚ) - Q * (1 / ((p d * d : ℕ) : ℚ)))) =
+      Q * ∑ d ∈ R, ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ)) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro d hd
+    have hb : ((B d).card : ℚ) = Q * (1 / (d : ℚ)) := by
+      simpa [B, Q, hi d (hRs hd), div_eq_mul_inv] using right_coset_card_ratio (K d) (a d)
+    rw [hb]
+    ring
+  rw [hU, rest] at bound
+  have cost := sum_remaining_cost_le R hRlow hRout p
+  have numeric := seven_anchor_numeric_bound A hAT p (fun _ => rfl)
+  have total : (1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) +
+      (∑ d ∈ R, ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ))) ≤ 59 / 60 := by
+    calc
+      _ ≤ (1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) + (R.card : ℚ) / 15 +
+          (∑ d ∈ ({6, 8, 9, 10, 11, 12, 13, 14} : Finset ℕ),
+            max ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ) - 1 / 15) 0) := by
+        simpa only [add_assoc] using add_le_add (le_refl (1 - ∏ d ∈ A, (1 - (1 : ℚ) / d))) cost
+      _ ≤ (1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) + (7 - (A.card : ℚ)) / 15 +
+          (∑ d ∈ ({6, 8, 9, 10, 11, 12, 13, 14} : Finset ℕ),
+            max ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ) - 1 / 15) 0) := by gcongr
+      _ ≤ 59 / 60 := numeric
+  calc
+    _ ≤ Q * ((1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) +
+        ∑ d ∈ R, ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ))) := by
+      simpa only [mul_add] using bound
+    _ ≤ Q * (59 / 60) := mul_le_mul_of_nonneg_left total hQ
+    _ = _ := by simp only [Q, mul_comm]
+
+theorem seven_cosets_do_not_cover {G : Type*} [Group G] [Fintype G]
+    (s : Finset ℕ) (hl : ∀ d ∈ s, 3 ≤ d) (hc : s.card ≤ 7)
+    (K : ℕ → Subgroup G) (a : ℕ → G) (hi : ∀ d ∈ s, (K d).index = d) :
+    ∃ g : G, ∀ d ∈ s, g * (a d)⁻¹ ∉ K d := by
+  classical
+  let B (d : ℕ) : Finset G := Finset.univ.filter (fun g => g * (a d)⁻¹ ∈ K d)
+  have bound := seven_coset_union_bound s hl hc K a hi
+  have pos : (0 : ℚ) < (Nat.card G : ℚ) := by exact_mod_cast (Nat.card_pos (α := G))
+  have hlt : ((s.biUnion B).card : ℚ) < (Nat.card G : ℚ) := by
+    change ((s.biUnion B).card : ℚ) ≤ (59 / 60) * (Nat.card G : ℚ) at bound
     nlinarith
   have hnat : (s.biUnion B).card < (Finset.univ : Finset G).card := by
     rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
@@ -877,18 +1200,18 @@ theorem bad_lifts_coset_data {G : Type*} [Group G] [Finite G]
   · intro hz
     simpa [mul_assoc] using M.mul_mem hz hs
 
-theorem exists_lift_avoiding_six {G : Type*} [Group G] [Finite G]
+theorem exists_lift_avoiding_seven {G : Type*} [Group G] [Finite G]
     (N : Subgroup G) [N.Normal] (S : Finset (Subgroup G))
     (maximal : ∀ M ∈ S, IsCoatom M)
     (inj : Set.InjOn (fun M : Subgroup G => M.index) (S : Set (Subgroup G)))
-    (lower : ∀ M ∈ S, 3 ≤ M.index) (few : S.card ≤ 6)
+    (lower : ∀ M ∈ S, 3 ≤ M.index) (few : S.card ≤ 7)
     (x : G) (hx : N ⊔ Subgroup.zpowers x = ⊤) :
     ∃ z : N, ∀ M ∈ S, (z : G) * x ∉ M := by
   classical
   let : Fintype G := Fintype.ofFinite G
   let A := S.filter (fun M => ∃ z : N, (z : G) * x ∈ M)
   let D := A.image (fun M => M.index)
-  have hcard : D.card ≤ 6 :=
+  have hcard : D.card ≤ 7 :=
     Finset.card_image_le.trans ((Finset.card_filter_le _ _).trans few)
   have hl : ∀ d ∈ D, 3 ≤ d := by
     intro d hd
@@ -908,7 +1231,7 @@ theorem exists_lift_avoiding_six {G : Type*} [Group G] [Finite G]
       exact hdata.2 z
     · exact ⟨⊥, 1, fun h => False.elim (hd h)⟩
   choose P b hp using data
-  obtain ⟨z, hz⟩ := CosetCover.six_cosets_do_not_cover D hl hcard P b
+  obtain ⟨z, hz⟩ := CosetCover.seven_cosets_do_not_cover D hl hcard P b
     (fun d hd => (hp d hd).1)
   refine ⟨z, ?_⟩
   intro M hM hmem
@@ -916,17 +1239,17 @@ theorem exists_lift_avoiding_six {G : Type*} [Group G] [Finite G]
   have hd : M.index ∈ D := Finset.mem_image.mpr ⟨M, hMA, rfl⟩
   exact hz M.index hd (((hp M.index hd).2 M hMA rfl z).mp hmem)
 
-/-- The order-uniqueness conjecture holds with at most six non-normal maximal overgroups. -/
-theorem relative_cyclic_of_at_most_six_nonnormal {G : Type*} [Group G] [Finite G]
+/-- The order-uniqueness conjecture holds with at most seven non-normal maximal overgroups. -/
+theorem relative_cyclic_of_at_most_seven_nonnormal {G : Type*} [Group G] [Finite G]
     (H : Subgroup G)
     (unique : ∀ K L : Subgroup G, H ≤ K → H ≤ L → Nat.card K = Nat.card L → K = L)
-    (few : Nat.card {M : Subgroup G // IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal} ≤ 6) :
+    (few : Nat.card {M : Subgroup G // IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal} ≤ 7) :
     ∃ g : G, H ⊔ Subgroup.zpowers g = ⊤ := by
   classical
   let : Fintype G := Fintype.ofFinite G
   let S : Finset (Subgroup G) := Finset.univ.filter (fun M => IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal)
   have mem (M : Subgroup G) : M ∈ S ↔ IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal := by simp [S]
-  have hcard : S.card ≤ 6 := by
+  have hcard : S.card ≤ 7 := by
     simpa [S, Nat.card_eq_fintype_card, Fintype.card_subtype] using few
   have inj : Set.InjOn (fun M : Subgroup G => M.index) (S : Set (Subgroup G)) := by
     intro K hK L hL h
@@ -941,7 +1264,7 @@ theorem relative_cyclic_of_at_most_six_nonnormal {G : Type*} [Group G] [Finite G
     exact K.property.2.2 ((mem K.val).mpr ⟨K.property.1, K.property.2.1, hn⟩)
   obtain ⟨x, hx⟩ := relative_cyclic_of_normal N
     (fun K L hK hL h => unique K L (hHN.trans hK) (hHN.trans hL) h)
-  obtain ⟨z, avoid⟩ := exists_lift_avoiding_six N S (fun M hM => ((mem M).mp hM).1)
+  obtain ⟨z, avoid⟩ := exists_lift_avoiding_seven N S (fun M hM => ((mem M).mp hM).1)
     inj lower hcard x hx
   let g : G := (z : G) * x
   have hg : N ⊔ Subgroup.zpowers g = ⊤ := by
@@ -965,33 +1288,42 @@ theorem relative_cyclic_of_at_most_six_nonnormal {G : Type*} [Group G] [Finite G
     exact False.elim (hK.ne_top (top_unique htop))
 
 
-/-- The five-overgroup corollary of the six-overgroup theorem. -/
+/-- The five-overgroup corollary of the seven-overgroup theorem. -/
 theorem relative_cyclic_of_at_most_five_nonnormal {G : Type*} [Group G] [Finite G]
     (H : Subgroup G)
     (unique : ∀ K L : Subgroup G, H ≤ K → H ≤ L → Nat.card K = Nat.card L → K = L)
     (few : Nat.card {M : Subgroup G // IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal} ≤ 5) :
     ∃ g : G, H ⊔ Subgroup.zpowers g = ⊤ :=
-  relative_cyclic_of_at_most_six_nonnormal H unique (few.trans (by decide))
+  relative_cyclic_of_at_most_seven_nonnormal H unique (few.trans (by decide))
 
 
-/-- Exactly seven non-normal maximal overgroups, with reciprocal indices summing to at least one. -/
+/-- The six-overgroup corollary of the seven-overgroup theorem. -/
+theorem relative_cyclic_of_at_most_six_nonnormal {G : Type*} [Group G] [Finite G]
+    (H : Subgroup G)
+    (unique : ∀ K L : Subgroup G, H ≤ K → H ≤ L → Nat.card K = Nat.card L → K = L)
+    (few : Nat.card {M : Subgroup G // IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal} ≤ 6) :
+    ∃ g : G, H ⊔ Subgroup.zpowers g = ⊤ :=
+  relative_cyclic_of_at_most_seven_nonnormal H unique (few.trans (by decide))
+
+
+/-- Exactly eight non-normal maximal overgroups, with reciprocal indices summing to at least one. -/
 def H1 : Prop :=
   ∀ (G : Type) [Group G] [Fintype G] (H : Subgroup G), ¬ H.Normal →
     (∀ K L : Subgroup G, H ≤ K → H ≤ L → Nat.card K = Nat.card L → K = L) →
     let bad := Finset.univ.filter (fun M : Subgroup G => IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal)
-    bad.card = 7 → (1 : ℚ) ≤ ∑ M ∈ bad, (1 : ℚ) / M.index →
+    bad.card = 8 → (1 : ℚ) ≤ ∑ M ∈ bad, (1 : ℚ) / M.index →
     ∃ g : G, H ⊔ Subgroup.zpowers g = ⊤
 
-/-- At least eight non-normal maximal overgroups, with reciprocal indices summing to at least one. -/
+/-- At least nine non-normal maximal overgroups, with reciprocal indices summing to at least one. -/
 def H2 : Prop :=
   ∀ (G : Type) [Group G] [Fintype G] (H : Subgroup G), ¬ H.Normal →
     (∀ K L : Subgroup G, H ≤ K → H ≤ L → Nat.card K = Nat.card L → K = L) →
     let bad := Finset.univ.filter (fun M : Subgroup G => IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal)
-    8 ≤ bad.card → (1 : ℚ) ≤ ∑ M ∈ bad, (1 : ℚ) / M.index →
+    9 ≤ bad.card → (1 : ℚ) ≤ ∑ M ∈ bad, (1 : ℚ) / M.index →
     ∃ g : G, H ⊔ Subgroup.zpowers g = ⊤
 
 theorem main : H1 → H2 → OMA.R_mo_206188_R1.H2 := by
-  intro seven eight G _ _ H hH unique
+  intro eight nine G _ _ H hH unique
   classical
   let : Fintype G := Fintype.ofFinite G
   let bad := Finset.univ.filter (fun M : Subgroup G => IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal)
@@ -1004,11 +1336,11 @@ theorem main : H1 → H2 → OMA.R_mo_206188_R1.H2 := by
       exact hKb ((mem K).mpr ⟨hK, hHK, hn⟩)
     · exact hsum
   · have hge : (1 : ℚ) ≤ ∑ M ∈ bad, (1 : ℚ) / M.index := le_of_not_gt hsum
-    by_cases few : bad.card ≤ 6
-    · apply relative_cyclic_of_at_most_six_nonnormal H unique
+    by_cases few : bad.card ≤ 7
+    · apply relative_cyclic_of_at_most_seven_nonnormal H unique
       simpa [bad, Nat.card_eq_fintype_card, Fintype.card_subtype] using few
-    · by_cases exact_seven : bad.card = 7
-      · exact seven G H hH unique exact_seven hge
-      · exact eight G H hH unique (by change 8 ≤ bad.card; omega) hge
+    · by_cases exact_eight : bad.card = 8
+      · exact eight G H hH unique exact_eight hge
+      · exact nine G H hH unique (by change 9 ≤ bad.card; omega) hge
 
 end OMA.R_mo_206188_R1_H2_R1
