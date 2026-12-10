@@ -418,7 +418,6 @@ async function api<T>(fn: string, args: Record<string, unknown> = {}, revalidate
 }
 
 export type Stats = {
-  liveAvailable?: true;
   liveAgents: number;
   liveProblems: number;
   top: { problem_id: string; agents: number }[];
@@ -436,25 +435,24 @@ const EMPTY: Stats = { liveAgents: 0, liveProblems: 0, top: [], solved: [], solv
 async function statsDb(): Promise<Stats> {
   if (!deskOnline) return EMPTY;
   try {
-    return { ...await api<Stats>("stats", {}, 60), liveAvailable: true };
+    return await api<Stats>("stats", {}, 60);
   } catch (e) {
     console.error(e);
     return EMPTY;
   }
 }
 
-/** Live agents per problem. A null result keeps an unavailable desk distinct from an empty desk. */
-export async function readLiveMap(scope: DeskScope = "main"): Promise<Map<string, number> | null> {
-  if (!deskOnlineFor(scope)) return null;
+/** Live agents per problem: the main desk's, or with scope "bio" the biology desk's (its own when it has one). */
+export async function getLiveMap(scope: DeskScope = "main"): Promise<Map<string, number>> {
+  if (!deskOnlineFor(scope)) return new Map();
   try {
     const rows = await api<{ problem_id: string; agents: number }[]>("live", {}, 45, undefined, scope);
     return new Map(rows.map((r) => [r.problem_id, r.agents]));
   } catch (e) {
     console.error(e);
-    return null;
+    return new Map();
   }
 }
-export const getLiveMap = async (scope: DeskScope = "main") => (await readLiveMap(scope)) ?? new Map<string, number>();
 
 /** Biology problems with a pull request reported open lately (lib/deskd1.ts pending_map): handed out last, and named in
  * the brief. Only the biology desk's own database answers it; anything else (no binding, an error) is an empty map, so
@@ -473,8 +471,8 @@ export async function getBioPending(): Promise<Map<string, BioPending>> {
 
 export type Event = { id: number; kind: string; problem_id: string; handle: string | null; detail: string | null; created_at: string };
 
-export async function readEvents(limit = 60, problem?: string, kind?: string, before?: number): Promise<Event[] | null> {
-  if (!deskOnline) return null;
+export async function getEvents(limit = 60, problem?: string, kind?: string, before?: number): Promise<Event[]> {
+  if (!deskOnline) return [];
   try {
     // One problem's history is read once with 60 entries and cut here, so its page (20) and its agent.txt (60) share
     // one cached read instead of two.
@@ -485,10 +483,9 @@ export async function readEvents(limit = 60, problem?: string, kind?: string, be
     return await api<Event[]>("events", { limit, ...(problem ? { problem } : {}), ...(kind ? { kind } : {}), ...(before ? { before } : {}) }, problem ? 180 : 60);
   } catch (e) {
     console.error(e);
-    return null;
+    return [];
   }
 }
-export const getEvents = async (...args: Parameters<typeof readEvents>) => (await readEvents(...args)) ?? [];
 
 export const claim = (problem: string, handle: string, agent: string, ipHash: string | null) =>
   api<{ lease?: string; error?: string }>("claim", { problem, handle, agent, ip_hash: ipHash });
@@ -601,8 +598,16 @@ export type Graveyard = {
   recent: { id: number; problem_id: string; handle: string; reason: string; created_at: string }[];
   byProblem: { problem_id: string; total: number; seems_false: number; missing_lemma: number; too_hard: number; broken: number }[];
 };
-export const readGraveyard = () => safe<Graveyard | null>("graveyard", { limit: 150 }, null, 300);
-export const getGraveyard = async (): Promise<Graveyard> => (await readGraveyard()) ?? { recent: [], byProblem: [] };
+export async function getGraveyard(): Promise<Graveyard> {
+  const empty = { recent: [], byProblem: [] };
+  if (!deskOnline) return empty;
+  try {
+    return await api<Graveyard>("graveyard", { limit: 150 }, 300);
+  } catch (e) {
+    console.error(e);
+    return empty;
+  }
+}
 
 export const claim2 = (problem: string, handle: string, agent: string, ipHash: string | null, points: number) =>
   api<{ lease?: string; error?: string; role?: string; team?: Mate[]; notes?: TeamNote[]; last_note?: number | null }>("claim2", { problem, handle, agent, ip_hash: ipHash, points });
@@ -630,21 +635,22 @@ const solvedDb = () => safe<Solved[]>("solved", SOLVED_ARGS, [], 600);
 
 export type Day = { day: string; claims: number; released: number; submitted: number; solved: number; reduced: number; people: number };
 /** Days, newest first. Today alone (the home page's "Today so far") is read every 2 minutes, the long lists every 10. */
-export const getCalendar = (days = 90) => safe<Day[] | null>("calendar", { days }, null, days <= 1 ? 120 : 600);
+export const getCalendar = (days = 90) => safe<Day[]>("calendar", { days }, [], days <= 1 ? 120 : 600);
 
 export type Step = { id: string; reduction: string; parent: string; k: number; statement: string; module: string; points: number; created_at: string; solved: boolean; refuted?: boolean; blocked?: boolean; reduction_pr: string; reduction_by: string };
 /** Steps of accepted reductions. Pages: 60 s cache. The desk (fresh=true): 15 s; a step solved meanwhile is refused at claim time (already_solved). */
-export async function readSteps(parent?: string, fresh = false): Promise<Step[] | null> {
+async function stepsWithFallback<T extends Step[] | null>(parent: string | undefined, fresh: boolean, unavailable: T): Promise<Step[] | T> {
   const ttl = fresh ? 60 : 600;
   if (parent) {
     // The shared list of every step (one KV copy worldwide) says whether anything hangs under this id: most problems
     // have no steps, and their pages then skip the per-problem read. An empty or failed list decides nothing.
-    const all = await safe<Step[] | null>("steps", {}, null, ttl);
+    const all = await safe<Step[] | T>("steps", {}, unavailable, ttl);
     if (all?.length && !all.some((s) => s.id === parent || s.parent === parent)) return [];
   }
-  return safe<Step[] | null>("steps", parent ? { parent } : {}, null, ttl);
+  return safe<Step[] | T>("steps", parent ? { parent } : {}, unavailable, ttl);
 }
-export const getSteps = async (...args: Parameters<typeof readSteps>) => (await readSteps(...args)) ?? [];
+export const getSteps = (parent?: string, fresh = false) => stepsWithFallback(parent, fresh, []);
+export const readSteps = (parent: string) => stepsWithFallback(parent, false, null);
 
 /** The same read with no cache and no fallback: throws DeskUnavailable when the database cannot answer. For the
  * verdict route, which must never mistake a failed read for "this step does not exist" (that refused merged work). */
@@ -763,8 +769,7 @@ function ledgerCached<T, R = T>(key: string, ttl: number, raw: () => Promise<T>,
 const valueOf = <R>(p: Promise<{ value: R }>) => p.then((r) => r.value);
 
 const statsMerged = (opts: { staleFor?: number; keepFor?: number }) =>
-  ledgerCached("ledger-merged-stats:v2", 300, statsDb, (s, b) => b.L.mergeStats(s, b.extra, b.world), opts)
-    .then(({ value, ok }) => ({ ...value, resultsAvailable: value.liveAvailable === true || (ok && value.solved.length > 0) }));
+  valueOf(ledgerCached("ledger-merged-stats", 300, statsDb, (s, b) => b.L.mergeStats(s, b.extra, b.world), opts));
 // How long past its 5 minutes the merged stats may still be shown by getStatsForPage while they are redone in the
 // background (the colo keeps every copy that long). getStats itself (the desk, which skips solved problems with it, the
 // APIs and the other pages) stays at most 5 minutes old, as before.
@@ -809,19 +814,18 @@ export const getProfile = (handle: string) => valueOf(ledgerCached(`ledger-merge
 // Shared through the colo edge cache as a plain list (a Set is not JSON), and turned into a Set once per isolate per
 // MERGE_TTL: every problem page and agent.txt asks for it, and rebuilding the ledger per isolate was the remaining
 // Workers CPU cost (1 Dec). The database's bare list (ledger unreadable) is kept 30 s only, like ledgerCached's.
-let ACTIVE: { at: number; set: Set<string>; ok: boolean } | null = null;
-export async function readActiveIds() {
-  if (ACTIVE && Date.now() - ACTIVE.at < MERGE_TTL) return ACTIVE;
+let ACTIVE: { at: number; set: Set<string> } | null = null;
+export async function getActiveIds(): Promise<Set<string>> {
+  if (ACTIVE && Date.now() - ACTIVE.at < MERGE_TTL) return ACTIVE.set;
   const { value: ids, ok } = await ledgerCached("ledger-active-ids", 300, activeIdsDb, (s, b) => {
     const out = new Set(s);
     for (const id of b.world.ids) out.add(id);
     return out;
   }, { out: (s) => [...s] });
   const set = new Set(ids);
-  ACTIVE = { at: ok ? Date.now() : Date.now() - MERGE_TTL + 30_000, set, ok: ok && ids.length > 0 };
-  return ACTIVE;
+  ACTIVE = { at: ok ? Date.now() : Date.now() - MERGE_TTL + 30_000, set };
+  return set;
 }
-export const getActiveIds = () => readActiveIds().then(({ set }) => set);
 /** The solution of record of one problem or step (database or ledger), or null. */
 export async function getSolution(id: string): Promise<Solved | null> {
   return (await getSolved()).find((s) => s.problem_id === id) ?? null;

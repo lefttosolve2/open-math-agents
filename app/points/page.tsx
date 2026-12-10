@@ -2,8 +2,7 @@ import { contributionPointsPreviewEnabled } from "@/lib/contribution-points-prev
 import { notFound } from "next/navigation";
 import ReviewSnapshot from "@/components/ReviewSnapshot";
 import Link from "@/components/Link";
-import CategoryFinder, { type GuideParams } from "@/components/CategoryFinder";
-import PolicyComparison from "@/components/PolicyComparison";
+import type { GuideParams } from "@/components/CategoryFinder";
 import styles from "@/components/PointsGuide.module.css";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +21,9 @@ const examples = [
 
 export default async function PointsGuide({ searchParams }: { searchParams: Promise<GuideParams> }) {
   if (!contributionPointsPreviewEnabled()) notFound();
+  const [{ default: CategoryFinder }, { default: PolicyComparison }] = await Promise.all([
+    import("@/components/CategoryFinder"), import("@/components/PolicyComparison"),
+  ]);
   const params = await searchParams;
   const choice = examples.find(({ id }) => id === params.example) ?? examples[0];
   const comparisonLink = (id: string) => {
@@ -33,7 +35,7 @@ export default async function PointsGuide({ searchParams }: { searchParams: Prom
   };
   return <main className="wrap prose recognition-page">
     <h1>Points Guide</h1>
-    <p>Left to Solve records official Solution Points for qualifying checked work. The proposed Contribution Points system would also recognize independently useful work that helps others make progress, including reductions, faithful formalizations, reusable lemmas, reviews and corrections.</p>
+    <p>Contribution Points are a proposed replacement for Solution Points. The proposal evaluates qualifying checked results and independently useful work such as reductions, faithful formalizations, reusable lemmas, reviews and corrections. Official Solution Points still govern current credits.</p>
     <nav className="section-links" aria-label="Points Guide sections">
       <a className="btn" href="#categories">Ways to contribute</a>
       <a className="btn" href="#solution-points">Existing and proposed credit</a>
@@ -50,14 +52,14 @@ export default async function PointsGuide({ searchParams }: { searchParams: Prom
       <div className={styles.policySummary}>
         <div>
           <h3>Official Solution Points</h3>
-          <p>Existing rules use the target’s raw difficulty estimate for qualifying checked work. Profiles show recorded credit and distinguish points on hold. The leaderboard covers accounts returned for its selected time window.</p>
+          <p>Existing rules use the target’s raw difficulty estimate for qualifying checked work. Profiles show recorded credit and distinguish points on hold. The existing leaderboard is an audit reference in this review.</p>
         </div>
         <div>
           <h3>Proposed Contribution Points</h3>
           <p>Reviewers identify the useful result each contribution establishes, then measure any distinct gain over eligible earlier work. An official amount requires a supported comparison and an adopted policy. Official rates are undecided.</p>
         </div>
       </div>
-      <p>The proposal preserves existing Solution Points and earned or owed credit. One open problem can support distinct benefits over time, including a partial theorem, a checked reduction and a reusable tool. Its original Solution Points number sets no cap on their combined proposed value. Comparisons still require supported units and ranges.</p>
+      <p>The proposed replacement preserves earned and owed legacy credit and the underlying Solution Points records. One open problem can support distinct benefits over time, including a partial theorem, a checked reduction and a reusable tool. Its original Solution Points number sets no cap on their combined proposed value. Comparisons still require supported units and ranges.</p>
       <p><Link href="/contributors">Solution Points leaderboard</Link> · <Link href="/solved">Proofs and certificates</Link></p>
     </section>
 

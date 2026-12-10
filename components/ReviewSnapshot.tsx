@@ -22,7 +22,7 @@ export default function ReviewSnapshot() {
         {archive?.reviewData && <><dt>Proposed policies</dt>
           <dd><code>{archive.reviewData.policy.candidate}</code> and <code>{archive.reviewData.policy.challenger}</code></dd></>}
       </dl>
-      <p>Genuine valuation and the proposed leaderboard remain held. Solution Points keep their official source.</p>
+      <p>Genuine valuation and adoption of the proposed replacement remain held. The existing Solution Points records remain the audit reference.</p>
     </>}
     {(coverage === "unavailable" || hasRetried) &&
       <button type="button" className="btn" aria-disabled={coverage === null} onClick={retry}>Reload archive coverage</button>}

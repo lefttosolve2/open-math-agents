@@ -5,6 +5,7 @@
  * then served stale while it is re-rendered in the background (see staleFor).
  * A cached page costs about a millisecond of CPU instead of a full render.
  */
+import { contributionPointsPreviewEnabled } from "../lib/contribution-points-preview";
 import handler from "vinext/server/fetch-handler";
 import clientAssets from "virtual:vite-rsc/assets-manifest";
 export * from "vinext/server/fetch-handler";
@@ -227,6 +228,14 @@ function store(req: Request, url: URL, res: Response, bot: boolean, key: Request
 }
 
 async function route(req: Request, env: unknown, ctx: ExecutionContext): Promise<Response> {
+  // Preview navigation is part of every page. Never read or fill the public HTML cache for these renders.
+  if (contributionPointsPreviewEnabled(env)) {
+    const response = await inner.fetch(req, env, ctx);
+    if (!/^(text\/html|text\/x-component)\b/.test(response.headers.get("content-type") ?? "")) return response;
+    const privateResponse = new Response(response.body, response);
+    privateResponse.headers.set("Cache-Control", "private, no-store");
+    return privateResponse;
+  }
   {
     const url = new URL(req.url);
     const cache = (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;

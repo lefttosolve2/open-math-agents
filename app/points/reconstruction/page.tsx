@@ -1,7 +1,7 @@
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { contributionPointsPreviewEnabled } from "@/lib/contribution-points-preview";
-import { publicHistoryCursor, readPublicReconstruction, type EvidencePage, type RecordView } from "@/lib/public-reconstruction";
+import type { EvidencePage, RecordView } from "@/lib/public-reconstruction";
 
 export const dynamic = "force-dynamic";
 const route = "/points/reconstruction";
@@ -22,10 +22,6 @@ export function generateMetadata() {
 
 function navigation(view: RecordView, q="") {
   return route+"?"+new URLSearchParams({view, ...(q && {q})});
-}
-
-function continuation(data: EvidencePage, page: number) {
-  return route+"?cursor="+publicHistoryCursor(data, page);
 }
 
 function reportedContributors(value: string | number | null) {
@@ -121,6 +117,8 @@ function Entry({ record:r, view, matchesSnapshot }: { record:EvidencePage["recor
 type Props = { searchParams: Promise<{view?:string|string[]; q?:string|string[]; page?:string|string[]; cursor?:string|string[]}> };
 export default async function PublicReconstructionPage({searchParams}:Props) {
   if (!contributionPointsPreviewEnabled()) notFound();
+  const { publicHistoryCursor, readPublicReconstruction } = await import("@/lib/public-reconstruction");
+  const continuation = (data: EvidencePage, page: number) => route+"?cursor="+publicHistoryCursor(data, page);
   const raw = await searchParams;
   const selection = new URLSearchParams();
   for (const [key,value] of Object.entries(raw)) {
