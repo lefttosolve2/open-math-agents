@@ -25,18 +25,6 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.Tactic
 
--- Derived from the merged proof of Green87.green_87.variants.order.R2.H2 (copied below,
--- its solution theorem renamed to parent_main), reusing its lemmas eq54, large_tail,
--- scale_ratio and the Ford dyadic estimate.
-
-/-! Green 87. HymnOfLight. H2 follows from the dyadic ordered simplex bound of Ford. Includes both halves and needs only Mathlib. -/
-
-/-! # Green 87: a uniform Poisson subset-sum lower bound
-HymnOfLight. Based on Eberhard, Ford and Green, arXiv:1507.04465, Section 4.
-The central block collision estimate is transferred to the exact Poisson mass
-by applying the multinomial theorem twice in a count-vector algebra.
--/
-
 namespace EFG
 theorem boxes {k : ℕ} (f : Fin k → ℕ → ℝ) (s : Fin k → ℝ)
     (hp : ∀ j m, 0 ≤ f j m) (hs : ∀ j, HasSum (f j) (s j)) :
@@ -70,8 +58,6 @@ theorem wt_first (x : ℝ) : HasSum (fun n : ℕ ↦ (n : ℝ) * wt x n) x := by
 
 theorem wt_plus (x : ℝ) : HasSum (fun n : ℕ ↦ (1+(n:ℝ)) * wt x n) (1+x) := by
   simpa only [add_mul, one_mul] using (wt_sum x).add (wt_first x)
-end EFG
-namespace EFG
 noncomputable def rate {k : ℕ} (j : Fin k) : ℝ := 1 / (j.val + 1 : ℕ)
 noncomputable def weight {k : ℕ} (a : Fin k → ℕ) : ℝ := ∏ j, wt (rate j) (a j)
 def N {k : ℕ} (a : Fin k → ℕ) : ℕ :=
@@ -118,8 +104,6 @@ theorem mass_bounds (k : ℕ) :
     exact le_mul_of_one_le_left (weight_nonneg a) (by exact_mod_cast hn)
   · rw [← telesc, ← h1.tsum_eq]
     exact s.tsum_le_tsum hi h1.summable
-end EFG
-namespace EFG
 def L {k : ℕ} (a : Fin k → ℕ) : Finset ℕ :=
   Finset.univ.image (fun b : (j : Fin k) → Fin (a j + 1) ↦ ∑ j, (j.val+1)*(b j).val)
 
@@ -161,8 +145,6 @@ theorem grow (k : ℕ) : E (k+1) ≤ (1 + 1 / ((k+1:ℕ):ℝ)) * E k := by
   have hw : weight a = weight (fun j : Fin k ↦ a j.castSucc) * wt (1 / ((k+1:ℕ):ℝ)) (a (Fin.last k)) := by
     unfold weight; rw [Fin.prod_univ_castSucc]; rfl
   rw [hw]; dsimp [f,g]; ring
-end EFG
-namespace EFG
 theorem scale_antitone : Antitone (fun k : ℕ ↦ E k / ((k:ℝ)+1)) := by
   apply antitone_nat_of_succ_le
   intro k
@@ -188,8 +170,6 @@ theorem scale_ratio {l k : ℕ} (hl : 0 < l) (h : l ≤ k) :
     _ = (E k * ((l:ℝ)+1)) * l := by ring
     _ ≤ (E l * ((k:ℝ)+1)) * l := mul_le_mul_of_nonneg_right hh h₁.le
     _ ≤ _ := by nlinarith [mul_le_mul_of_nonneg_left h₃ hn]
-end EFG
-namespace EFG
 theorem weight_eq {k : ℕ} (a : Fin k → ℕ) :
     weight a = ∏ j : Fin k, Real.exp (-(1 / ((j.val+1:ℕ):ℝ))) /
       ((a j).factorial * (((j.val+1:ℕ):ℝ) ^ a j)) := by
@@ -201,64 +181,26 @@ open Finset
 noncomputable def layer {k : ℕ} (q : ℕ) : Finset (Fin k → ℕ) :=
   piAntidiag univ q
 
+open Real in
+theorem mem_layer {k q : ℕ} (a : Fin k → ℕ) : a ∈ layer q ↔ ∑ j, a j = q := by
+  simp [layer]
+
+theorem layer_hasSum {k : ℕ} (f : (Fin k → ℕ) → ℝ) (z : ℝ) (h : HasSum f z) :
+    HasSum (fun q ↦ ∑ a ∈ layer q, f a) z := by
+  classical
+  have h' := h.tsum_fiberwise (fun a : Fin k → ℕ ↦ ∑ i, a i)
+  convert (preTransparency := .instances) h' using 1
+  funext q
+  have hs : ((fun a : Fin k → ℕ ↦ ∑ i, a i) ⁻¹' {q}) = (↑(layer (k:=k) q) : Set (Fin k → ℕ)) := by
+    ext a; simp [mem_layer]
+  rw [hs]
+  exact (Finset.tsum_subtype (layer q) f).symm
+
 end EFG
 
 namespace Green87Blocks
-open Finset
-end Green87Blocks
-
-namespace Green87Blocks
-open Finset
-open Fin.NatCast
-variable {J : ℕ} [NeZero J]
-
-end Green87Blocks
-namespace Green87Blocks
-open Finset
-open Fin.NatCast
-variable {J : ℕ} [NeZero J]
-
-noncomputable def mass (b : Fin J → ℕ) : ℝ := (∏ j, ((b j).factorial:ℝ))⁻¹
-
-end Green87Blocks
-namespace Green87Blocks
-open Real
-end Green87Blocks
-namespace Green87Blocks
-open Finset Real Fin.NatCast
-
-end Green87Blocks
-
-namespace Green87Blocks
-open Finset
-variable {α : Type*} [Fintype α]
-
-end Green87Blocks
-namespace Green87Blocks
-open Finset
-
-end Green87Blocks
-namespace Green87Blocks
-open Real Finset
-
-end Green87Blocks
-namespace Green87Blocks
-open Real Finset
-open Fin.NatCast
-
-noncomputable def D : List ℕ → ℝ
-  | [] => 0
-  | b::bs => ((2:ℝ)^b/2) * (1+D bs)
-
-end Green87Blocks
-namespace Green87Blocks
-open Real Finset
-variable {J : ℕ} [NeZero J]
-
-end Green87Blocks
-namespace Green87Blocks
-open Finset
-
+open Finset AddMonoidAlgebra Real
+noncomputable section
 def reachable {k : ℕ} (a : Fin k → ℕ) : Finset ℕ :=
   univ.image (fun b : (j : Fin k) → Fin (a j+1) ↦ ∑ j, (j.val+1)*(b j).val)
 
@@ -306,10 +248,6 @@ theorem reachable_inc {k : ℕ} (a : Fin k → ℕ) (j : Fin k) :
       refine reachable_iff.mpr ⟨inc u j,fun i ↦ Nat.add_le_add_right (hu i) _,?_⟩
       simp [inc,mul_add,mul_ite,sum_add_distrib]
 
-end Green87Blocks
-namespace Green87Blocks
-open Finset
-
 theorem reachable_zero (k : ℕ) : reachable (fun _ : Fin k ↦ 0) = {0} := by
   ext z
   rw [reachable_iff]
@@ -320,14 +258,6 @@ theorem reachable_zero (k : ℕ) : reachable (fun _ : Fin k ↦ 0) = {0} := by
   · intro hz
     exact ⟨fun _ ↦ 0,fun _ ↦ le_rfl, by simpa using (mem_singleton.mp hz).symm⟩
 
-end Green87Blocks
-namespace Green87Blocks
-open Real Finset
-
-end Green87Blocks
-namespace Green87Blocks
-open Finset AddMonoidAlgebra
-noncomputable section
 abbrev P (k : ℕ) := AddMonoidAlgebra ℝ (Fin k → ℕ)
 def unitVec {k : ℕ} (j : Fin k) : Fin k → ℕ := fun i ↦ if i=j then 1 else 0
 def evalP {k : ℕ} (a : Fin k → ℕ) : P k →ₗ[ℝ] ℝ :=
@@ -349,11 +279,6 @@ theorem eval_const {k : ℕ} (a : Fin k → ℕ) (r : ℝ) (p : P k) :
   change evalP a (single 0 r * p) = _
   simpa using eval_shift a 0 r p
 
-end
-end Green87Blocks
-namespace Green87Blocks
-open Finset AddMonoidAlgebra
-noncomputable section
 theorem divided_multi {k n q : ℕ} (x : Fin n → P k) :
     C ((q.factorial:ℝ)⁻¹)*(∑ i, x i)^q =
     ∑ a ∈ piAntidiag univ q, C ((∏ i, ((a i).factorial:ℝ))⁻¹) * ∏ i, x i ^ a i := by
@@ -370,11 +295,6 @@ theorem divided_multi {k n q : ℕ} (x : Fin n → P k) :
   field_simp
   linarith
 
-end
-end Green87Blocks
-namespace Green87Blocks
-open Finset AddMonoidAlgebra Real
-noncomputable section
 theorem vector_mono {k : ℕ} (a : Fin k → ℕ) :
     ∑ j, a j • unitVec j = a := by
   funext i
@@ -389,10 +309,6 @@ theorem flat_eval {k : ℕ} (q : ℕ) (w : Fin k → ℝ) :
   simp only [single_pow,prod_single,vector_mono,eval_single,zero_add]
   change _ = (↑(reachable a).card:ℝ)*_
   ring
-end
-end Green87Blocks
-namespace Green87Blocks
-open Real Finset
 theorem weight_flat {k : ℕ} (a : Fin k → ℕ) :
     exp (harmonic k:ℝ)*EFG.weight a = (∏ j, (EFG.rate j)^(a j)) / ∏ j, ((a j).factorial:ℝ) := by
   have hr : ∑ j : Fin k, EFG.rate j = (harmonic k:ℝ) := by
@@ -400,34 +316,11 @@ theorem weight_flat {k : ℕ} (a : Fin k → ℕ) :
     exact Fin.sum_univ_eq_sum_range (fun n : ℕ ↦ ((n:ℝ)+1)⁻¹) k
   simp only [EFG.weight,EFG.wt,prod_mul_distrib,prod_div_distrib,← exp_sum,sum_neg_distrib,hr,← mul_assoc,← exp_add,add_neg_cancel,exp_zero,one_mul]
 
+end
 end Green87Blocks
-namespace Green87Blocks
-open Real
-end Green87Blocks
-namespace Green87Blocks
-open Real Asymptotics Filter
-end Green87Blocks
-open Real Asymptotics Filter
-namespace EFG
-open Finset Real
-theorem mem_layer {k q : ℕ} (a : Fin k → ℕ) : a ∈ layer q ↔ ∑ j, a j = q := by
-  simp [layer]
-
-theorem layer_hasSum {k : ℕ} (f : (Fin k → ℕ) → ℝ) (z : ℝ) (h : HasSum f z) :
-    HasSum (fun q ↦ ∑ a ∈ layer q, f a) z := by
-  classical
-  have h' := h.tsum_fiberwise (fun a : Fin k → ℕ ↦ ∑ i, a i)
-  convert (preTransparency := .instances) h' using 1
-  funext q
-  have hs : ((fun a : Fin k → ℕ ↦ ∑ i, a i) ⁻¹' {q}) = (↑(layer (k:=k) q) : Set (Fin k → ℕ)) := by
-    ext a; simp [mem_layer]
-  rw [hs]
-  exact (Finset.tsum_subtype (layer q) f).symm
-
-end EFG
 
 namespace Green87Upper
-open Real Finset MeasureTheory
+open Real Finset MeasureTheory Filter
 noncomputable section
 def H (n : ℕ) : ℝ := harmonic n
 theorem H_step (n : ℕ) : H (n+1) = H n + ((n:ℝ)+1)⁻¹ := by simp [H,harmonic_succ]
@@ -464,12 +357,6 @@ theorem cell_mass {k r} (hk : 0 < k) (a : Fin r → Fin k) :
   rw [ENNReal.toReal_ofReal (sub_nonneg.mpr (div_le_div_of_nonneg_right (H_mono (Nat.le_succ _)) (H_pos hk).le)),H_step]
   field_simp [(H_pos hk).ne']
   <;> ring
-end
-end Green87Upper
-
-namespace Green87Upper
-open Real Finset MeasureTheory
-noncomputable section
 def count {r} (a : Fin r → ℕ) : ℕ := (univ.image fun s : Finset (Fin r) ↦ ∑ i ∈ s, a i).card
 
 theorem subset_cut {r} (a : Fin r → ℕ) (s : Finset (Fin r)) :
@@ -554,12 +441,6 @@ theorem cut_cell {k r} (hk : 0 < k) (a : Fin r → Fin k) (x : Fin r → ℝ)
     _ ≤ ((exp 1*(1+∑ i ∈ pre j,(k:ℝ)^(x (σ i))))*2^(r-j.val))*2^j.val :=
       mul_le_mul_of_nonneg_right (hreal.trans (mul_le_mul_of_nonneg_right hb (by positivity))) (by positivity)
     _ = _ := by linear_combination (exp 1*(1+∑ i ∈ pre j,(k:ℝ)^(x (σ i))))*hpow
-end
-end Green87Upper
-
-namespace Green87Upper
-open Real Finset MeasureTheory
-noncomputable section
 def cube (r : ℕ) : Set (Fin r → ℝ) := Set.Icc 0 1
 def simplex (r : ℕ) : Set (Fin r → ℝ) := cube r ∩ {x | Monotone x}
 theorem simplex_closed (r : ℕ) : IsClosed (simplex r) := by
@@ -632,12 +513,8 @@ theorem lemma51 (k r : ℕ) (hk : 0 < k) :
         dsimp [C]; rw [mul_pow]; ring
   · exact fun σ _ ↦ hG σ
   · exact fun a _ ↦ hF a
-end
-end Green87Upper
-
-namespace Green87Upper
-open Finset Green87Blocks AddMonoidAlgebra Real
-noncomputable section
+section
+open Green87Blocks AddMonoidAlgebra
 def hist {k r} (a : Fin r → Fin k) := ∑ i, unitVec (a i)
 def sums {r} (v : Fin r → ℕ) := univ.image fun s : Finset (Fin r) ↦ ∑ i ∈ s, v i
 theorem sums_next {r} (v : Fin (r+1) → ℕ) :
@@ -701,11 +578,6 @@ theorem layer_eq (k r : ℕ) :
   field_simp at hh ⊢
   linarith
 end
-end Green87Upper
-
-namespace Green87Upper
-open Finset Real Filter
-noncomputable section
 theorem layer_upper (k r : ℕ) (hk : 0 < k) :
     (∑ a ∈ EFG.layer r, (EFG.N (k:=k) a:ℝ)*EFG.weight a) ≤
     exp 1 * exp (-H k) * (2*H k)^r * U k r := by
@@ -729,12 +601,6 @@ theorem expectation_upper (k : ℕ) (hk : 0 < k) (B : ℝ)
   apply sum_le_sum
   intro r _
   simpa [mul_assoc] using layer_upper k r hk
-end
-end Green87Upper
-
-namespace Green87Upper
-open Finset Real MeasureTheory Filter
-noncomputable section
 theorem ae_coords (r : ℕ) : ∀ᵐ x : Fin r → ℝ, Function.Injective x := by
   have H (i j : Fin r) (h : i ≠ j) : ∀ᵐ x : Fin r → ℝ, x i ≠ x j := by
     let l : (Fin r → ℝ) →ₗ[ℝ] ℝ := (LinearMap.proj i : (Fin r → ℝ) →ₗ[ℝ] ℝ) - (LinearMap.proj j : (Fin r → ℝ) →ₗ[ℝ] ℝ)
@@ -789,12 +655,6 @@ theorem simplex_vol (r : ℕ) : (r.factorial:ℝ) * volume.real (simplex r) = 1 
     rw [show ∫ x, G σ x = ∫ x, g x from (volume_measurePreserving_piCongrLeft (fun _ : Fin r ↦ ℝ) σ.symm).integral_comp (permute σ).measurableEmbedding g]
     simp [g,integral_indicator_const _ (simplex_closed r).measurableSet]
   simpa [hg',Fintype.card_perm,cube,Measure.real,Real.volume_Icc_pi] using h
-end
-end Green87Upper
-
-namespace Green87Upper
-open Finset Real MeasureTheory
-noncomputable section
 theorem U_nonneg (k r : ℕ) : 0 ≤ U k r := integral_nonneg fun _ ↦ integrand_nonneg _
 
 theorem U_le (k r : ℕ) (hk : 0 < k) : U k r ≤ 1 / (r.factorial : ℝ) := by
@@ -824,12 +684,6 @@ theorem eq54 (k : ℕ) (hk : 0 < k) :
   apply (simplex_summable k hk).sum_le_tsum
   intro r _
   exact mul_nonneg (by positivity) (U_nonneg k r)
-end
-end Green87Upper
-
-namespace Green87Upper
-open Real Finset
-noncomputable section
 def cutoff (k : ℕ) := Nat.clog 4 (k^20)
 theorem large_tail (k : ℕ) (hk : 0 < k) :
     (∑' n : ℕ, (2*H k)^(n+cutoff k) * U k (n+cutoff k)) ≤ exp 8 / (k:ℝ)^12 := by
@@ -872,268 +726,9 @@ theorem large_tail (k : ℕ) (hk : 0 < k) :
 end
 end Green87Upper
 
-namespace EFG
-open Real
-
-end EFG
-
-open Finset Real
-namespace EFG
-
-end EFG
-
-namespace Green87Ford
-open EFG Real Finset
-noncomputable section
-def G (n : ℕ) := (1+((n:ℝ)+1)^2)*(3/4:ℝ)^n
-def B := 2*∑' n, G n
-
-def F (m r : ℕ) (x : ℝ) := (1+((m:ℝ)-r)^2)*min ((2:ℝ)^r) (2^m)*x^r/(r+1).factorial
-
-end
-end Green87Ford
-
 namespace Green87Ford
 open Real Finset EFG Green87Upper
 noncomputable section
-/-- Dyadic specialization of Ford's simplex estimate, with a two-piece denominator. -/
-def Ford (D : ℝ) : Prop := ∀ m r : ℕ, r < cutoff (2^m) →
-  U (2^m) r ≤ D*(1+((m:ℝ)-r)^2)/(r+1).factorial * min 1 ((2:ℝ)^m/2^r)
-
-end
-end Green87Ford
-
-namespace Green87Ford
-open Real EFG Green87Upper
-end Green87Ford
-
-namespace Green87Ford
-open Real EFG Asymptotics Filter
-end Green87Ford
-
-namespace Green87Ford
-open Asymptotics Real Finset EFG Green87Upper MeasureTheory
-noncomputable section
-end
-end Green87Ford
-
-namespace Green87Level
-open Green87Upper Green87Ford Finset MeasureTheory Real
-noncomputable section
-def prefixMass (m : ℕ) {r : ℕ} (j : Fin (r+1)) (x : Fin r → ℝ) :=
-  ∑ i ∈ pre j, ((2^m:ℕ):ℝ)^(x i)
-def T (r m g : ℕ) := simplex r ∩ {x | ∀ j : Fin (r+1), 0 < j.val →
-  (2:ℝ)^j.val ≤ (2:ℝ)^g * prefixMass m j x}
-end
-end Green87Level
-
-namespace Green87Level
-open Green87Upper Green87Ford Finset Real MeasureTheory
-noncomputable section
-def p (j : ℕ) := ((j:ℝ)+6)^3
-def w (j : ℕ) := p j / (2:ℝ)^j
-end
-end Green87Level
-
-namespace Green87Level
-open Real Finset
-end Green87Level
-
-namespace Green87Level
-open Green87Upper Green87Ford Finset Real MeasureTheory
-noncomputable section
-end
-end Green87Level
-
-namespace Green87Level
-open Real Finset EFG Green87Upper Green87Ford
-noncomputable section
-end
-end Green87Level
-
-namespace Green87Level
-open Green87Upper Green87Ford Real Finset
-noncomputable section
-end
-end Green87Level
-
-namespace Green87Level
-open Green87Upper Green87Ford Finset Real MeasureTheory
-noncomputable section
-end
-end Green87Level
-
-namespace Green87Level
-open Green87Upper Real Finset
-noncomputable section
-end
-end Green87Level
-
-namespace Green87Level
-open Green87Upper Green87Ford MeasureTheory
-noncomputable section
-end
-end Green87Level
-
-namespace Green87Measure
-open Finset MeasureTheory Real Green87Upper Green87Level
-noncomputable section
-def S (r m u : ℕ) := simplex r ∩ {x | ∀ i : Fin r, (i.val:ℝ)+1 ≤ u+m*x i}
-def R (r m u b t : ℕ) := S r m u ∩ {x | ∃ i : Fin r, ∃ hb : b ≤ i.val,
-  u+m*x i ≤ (i.val:ℝ)+2 ∧
-  (i.val:ℝ)+1 ≤ u+t+m*x ⟨i.val-b,lt_of_le_of_lt (Nat.sub_le ..) i.isLt⟩}
-end
-end Green87Measure
-namespace Green87Measure
-open Finset Real
-noncomputable section
-end
-end Green87Measure
-namespace Green87Measure
-open Green87Level Finset Real
-noncomputable section
-def poly (r m u : ℕ) := ((u:ℝ)+1)*((u:ℝ)+1+m-r)^2
-end
-end Green87Measure
-namespace Green87Measure
-open Green87Upper Green87Level Finset Real MeasureTheory
-noncomputable section
-theorem rate (d n s : ℕ) (h : d-n ≤ s+4) :
-    (1:ℝ)/8^s ≤ 256/(4:ℝ)^(d-n) /2^s := by
-  apply (div_le_iff₀ (by positivity)).2
-  rw [div_div,div_mul_eq_mul_div,le_div_iff₀ (by positivity)]
-  have hh := pow_le_pow_right₀ (by norm_num : (1:ℝ)≤4) h
-  rw [pow_add] at hh
-  calc
-    _ ≤ ((4:ℝ)^s*4^4)*2^s := by simpa using mul_le_mul_of_nonneg_right hh (by positivity : (0:ℝ) ≤ 2^s)
-    _ = _ := by rw [show (8:ℝ)=4*2 by norm_num,mul_pow]; ring
-end
-end Green87Measure
-namespace Green87Measure
-open Green87Upper Green87Level Finset Real MeasureTheory
-noncomputable section
-end
-end Green87Measure
-namespace Green87Measure
-open Green87Upper Green87Level Green87Ford Real
-end Green87Measure
-open MeasureTheory Set Real
-namespace Green87Ball
-noncomputable section
-end
-end Green87Ball
-open MeasureTheory Set Real
-namespace Green87Ball
-noncomputable section
-end
-end Green87Ball
-open MeasureTheory Set Real Green87Measure
-namespace Green87Ball
-noncomputable section
-end
-end Green87Ball
-
-open MeasureTheory Set Real Green87Measure
-namespace Green87Ball
-noncomputable section
-def term (d : ℕ) (t : ℝ) := t^d/(d.factorial:ℝ)
-def evalP (a u : ℝ) : ℕ → ℕ → ℝ → ℝ
-  | 0,d,t => term d t
-  | r+1,d,t => evalP a u r (d+1) t -
-      evalP a u r 1 (max 0 (((r:ℝ)+1)*a-u)) * term d t
-end
-end Green87Ball
-
-open MeasureTheory Real Set
-namespace Green87Ball
-noncomputable section
-def P (a u : ℝ) (i : ℕ) := evalP a u i 0
-end
-end Green87Ball
-open Real Set MeasureTheory
-namespace Green87Ball
-end Green87Ball
-open MeasureTheory Set Real
-namespace Green87Ball
-noncomputable section
-end
-end Green87Ball
-open Green87Measure Green87Ball MeasureTheory Real Set
-namespace Green87Ball
-noncomputable section
-end
-end Green87Ball
-open MeasureTheory Real Set Green87Measure
-namespace Green87Ball
-noncomputable section
-end
-end Green87Ball
-
-section
-open Real Finset Green87Blocks
-namespace Green87Cluster
-noncomputable section
-def weight (p : ℕ) := 1/(((p:ℝ)+1)*sqrt ((p:ℝ)+1))
-end
-end Green87Cluster
-end
-
-section
-open Real Finset Green87Blocks
-namespace Green87Cluster
-noncomputable section
-end
-end Green87Cluster
-end
-
-section
-open MeasureTheory Set Green87Ball Real
-namespace Green87Cluster
-noncomputable section
-end
-end Green87Cluster
-end
-
-section
-open Green87Measure Green87Ball Green87Upper MeasureTheory Real Set
-namespace Green87Cluster
-noncomputable section
-end
-end Green87Cluster
-end
-
-section
-open Green87Measure Green87Ball Green87Upper MeasureTheory Real Set
-namespace Green87Cluster
-noncomputable section
-def factor (r m u b t : ℕ) := 65536*(b:ℝ)^2*poly r m u*((t:ℝ)+1)^b/b.factorial/(m:ℝ)^r
-end
-end Green87Cluster
-end
-
-section
-open Green87Measure Green87Ball Green87Upper MeasureTheory Real Set Finset
-namespace Green87Cluster
-noncomputable section
-end
-end Green87Cluster
-end
-
-section
-open MeasureTheory Real Finset Green87Measure
-namespace Green87Cluster
-noncomputable section
-end
-end Green87Cluster
-end
-
-/-! Step helpers: the finite simplex series at a dyadic size, bounded with the
-lemmas of the copied parent proof (eq54, large_tail, scale_ratio, Ford). -/
-
-namespace Green87Ford
-open Real Finset EFG Green87Upper
-noncomputable section
-
 def SerS (k : ℕ) : ℝ := (∑ r ∈ range (cutoff k), (2*H k)^r * U k r) + exp 8 / (k:ℝ)^12
 
 theorem SerS_nonneg (k : ℕ) : 0 ≤ SerS k := by
@@ -1185,10 +780,8 @@ theorem key2 (k : ℕ) (hk : 0 < k) :
       SerS (2^(Nat.log 2 k)) :=
   (scale_ratio (by positivity) (Nat.pow_log_le_self 2 hk.ne')).trans (key2' _ (by positivity))
 
-
 end
 end Green87Ford
-
 
 theorem OMA.solution : OMA.R_Green87_green_87_variants_order_R2_H2_R1.H2 := by
   unfold OMA.R_Green87_green_87_variants_order_R2_H2_R1.H2
