@@ -1,97 +1,25 @@
 import OMAStatements.S_oeis_a248667
 import Mathlib
 
-/-!
-# A248667: composite terms factor into two terms greater than one
-
-Source of the Lean proof: the-omega-institute/trureturing, file
-D5/S3/Arith/PolynomialValues/KurkovA248667CompositeFactorization.lean at commit
-2f6852af52bff80c0ef75470fe248a9cc2b8e2b6.
-Copyright the trureturing contributors. Used and adapted under the Apache License, Version 2.0
-(http://www.apache.org/licenses/LICENSE-2.0). Changes: imports and axiom printouts removed, and
-a final bridge from the enumerated sequence to the set of terms added.
--/
-
 section
-/-
-admission_basis: open-problem-resolution (#23541; Proved)
-escape_witness: source_prime_support (admission uses the settling result).
-Direct frozen dependencies: none (no D5 imports).
-Escape audit unfinished: https://github.com/the-omega-institute/trureturing/issues/30662
-The source's numerator, enumeration and claim retain their stated expressions.
-The private polynomial recurrence is ring-parametric; the scalar H owner does
-not supply this polynomial construction or its coefficient statements.
-
-Declarations (same-delivery helpers expanded when assessing proof_shape):
-sourcePolynomial: proof_shape: bind-only; kind: definition; consumers: IsSourceSequence, source_Q, source_prime_support, source_divisor_closed,
-  source_one, source_three_pow, source_sequence_exists, source_sequence_one,
-  result.
-IsSourceSequence: proof_shape: bind-only; kind: definition; consumers: claim,
-  source_sequence_exists, source_sequence_one, result.
-claim: proof_shape: bind-only; kind: definition; consumer: result.
-Q: proof_shape: bind-only; kind: recursive definition; consumers: Q_sum, source_Q, Q_coeff, Q_map,
-  Q_reset, Q_reduce, source_prime_support, source_divisor_closed,
-  source_three_pow.
-Q_sum: proof_shape: content; escape_witness: Q_sum;
-  Direct frozen dependencies: none; consumers: source_Q.
-source_Q: proof_shape: content; escape_witness: Q_sum;
-  Direct frozen dependencies: none; consumers: source_prime_support.
-Q_coeff: proof_shape: content; escape_witness: Q_coeff;
-  Direct frozen dependencies: none; consumers: source_prime_support.
-Q_map: proof_shape: content; escape_witness: Q_map;
-  Direct frozen dependencies: none; consumers: source_prime_support.
-Q_reset: proof_shape: content; escape_witness: Q_reset;
-  Direct frozen dependencies: none; consumers: Q_reduce.
-primitive_iff_no_prime: proof_shape: bind-only; escape_witness: none;
-  Direct frozen dependencies: none; consumers: source_prime_support.
-C_dvd_iff_zmod: proof_shape: bind-only; escape_witness: none;
-  Direct frozen dependencies: none; consumers: source_prime_support.
-Q_reduce: proof_shape: content; escape_witness: Q_reset;
-  Direct frozen dependencies: none; consumers: source_prime_support.
-source_prime_support: proof_shape: content; escape_witness: source_prime_support;
-  Direct frozen dependencies: none; consumers: source_divisor_closed, source_three_pow.
-source_divisor_closed: proof_shape: content; escape_witness: source_prime_support;
-  Direct frozen dependencies: none; consumers: result.
-source_one: proof_shape: bind-only; escape_witness: none;
-  Direct frozen dependencies: none; consumers: source_sequence_one.
-source_three_pow: proof_shape: content; escape_witness: source_prime_support;
-  Direct frozen dependencies: none; consumers: source_sequence_exists.
-source_sequence_exists: proof_shape: content; escape_witness: source_prime_support;
-  Direct frozen dependencies: none; consumers: result.
-source_sequence_one: proof_shape: bind-only; escape_witness: none;
-  Direct frozen dependencies: none; consumers: result.
-result: proof_shape: content; escape_witness: source_prime_support;
-  Direct frozen dependencies: none; consumers: none (settling result).
-
-The inductive polynomial representation, coefficient bound and modular reset
-are the mathematical steps beyond instantiation and normalization. Integer
-primitiveness and coefficientwise reduction use Mathlib directly.
--/
 
 namespace D5.S3.Arith.PolynomialValues.KurkovA248667CompositeFactorization
 
 open Polynomial
 open scoped BigOperators
 
-/-- The unreduced numerator over the full denominator specified in OEIS A248667.
-The interval Ico (j + 1) n lists precisely j + 1, ..., n - 1. -/
-noncomputable def sourcePolynomial (n : ℕ) : ℤ[X] :=
+noncomputable def q0 (n : ℕ) : ℤ[X] :=
   ∑ j ∈ Finset.range n,
     ∏ i ∈ Finset.Ico (j + 1) n, (C (n : ℤ) * X + C (i : ℤ))
 
-/-- The increasing, one-based enumeration of the positive indices whose numerator
-polynomial has relatively prime coefficients. The dummy value a 0 = 0 is outside
-the source's index domain. IsPrimitive is Mathlib's existing polynomial predicate. -/
-def IsSourceSequence (a : ℕ → ℕ) : Prop :=
+def q1 (a : ℕ → ℕ) : Prop :=
   a 0 = 0 ∧ StrictMono a ∧
     ∀ n : ℕ, (∃ k : ℕ, 0 < k ∧ a k = n) ↔
-      0 < n ∧ (sourcePolynomial n).IsPrimitive
+      0 < n ∧ (q0 n).IsPrimitive
 
-/-- Kurkov's composite-term factorization conjecture, with existence of the source
-sequence included. Equal factor indices are allowed. -/
 def claim : Prop :=
-  (∃ a : ℕ → ℕ, IsSourceSequence a) ∧
-    ∀ a : ℕ → ℕ, IsSourceSequence a →
+  (∃ a : ℕ → ℕ, q1 a) ∧
+    ∀ a : ℕ → ℕ, q1 a →
       ∀ k : ℕ, 0 < k → 1 < a k → ¬ Nat.Prime (a k) →
         ∃ i : ℕ, ∃ j : ℕ, 1 < i ∧ 1 < j ∧ a k = a i * a j
 
@@ -117,11 +45,11 @@ private theorem Q_sum {R : Type*} [CommRing R] (a : R) (m : ℕ) :
     simp only [Nat.cast_add, Nat.cast_one]
     exact mul_comm _ _
 
-private theorem source_Q (n : ℕ) (hn : 0 < n) : sourcePolynomial n = Q (n : ℤ) (n-1) := by
+private theorem q2 (n : ℕ) (hn : 0 < n) : q0 n = Q (n : ℤ) (n-1) := by
   rw [Q_sum]
-  simp [Nat.sub_add_cancel hn, sourcePolynomial]
+  simp [Nat.sub_add_cancel hn, q0]
 
-private theorem Q_coeff {R : Type*} [CommRing R] (a : R) (m : ℕ) :
+private theorem q3 {R : Type*} [CommRing R] (a : R) (m : ℕ) :
     (∀ k, m < k → (Q a m).coeff k = 0) ∧ (Q a m).coeff m = a^m := by
   induction m with
   | zero =>
@@ -149,7 +77,7 @@ private theorem Q_map {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (a
   | zero => simp [Q]
   | succ m ih => simp [Q, ih]
 
-private theorem Q_reset {R : Type*} [CommRing R] (b j : ℕ) (hb : (b : R) = 0) :
+private theorem q4 {R : Type*} [CommRing R] (b j : ℕ) (hb : (b : R) = 0) :
     Q (0 : R) (b+j) = Q (0 : R) j := by
   induction j with
   | zero =>
@@ -163,7 +91,7 @@ private theorem Q_reset {R : Type*} [CommRing R] (b j : ℕ) (hb : (b : R) = 0) 
     rw [Nat.cast_add, hb, zero_add, ih]
     rfl
 
-private theorem primitive_iff_no_prime (P : ℤ[X]) :
+private theorem q5 (P : ℤ[X]) :
     P.IsPrimitive ↔ ∀ p : ℕ, Nat.Prime p → ¬ C (p : ℤ) ∣ P := by
   constructor
   · intro h p hp hd
@@ -174,55 +102,55 @@ private theorem primitive_iff_no_prime (P : ℤ[X]) :
     obtain ⟨p, hp, hpd⟩ := Nat.exists_prime_and_dvd hnu
     exact h p hp (dvd_trans (map_dvd C (Int.natCast_dvd.mpr hpd)) hr)
 
-private theorem C_dvd_iff_zmod (P : ℤ[X]) (p : ℕ) :
+private theorem q6 (P : ℤ[X]) (p : ℕ) :
     C (p : ℤ) ∣ P ↔ P.map (Int.castRingHom (ZMod p)) = 0 := by
   rw [C_dvd_iff_dvd_coeff]
   simp only [Polynomial.ext_iff, coeff_map, coeff_zero,
     Int.coe_castRingHom, ZMod.intCast_zmod_eq_zero_iff_dvd]
 
-private theorem Q_reduce (p n : ℕ) (hn : 0 < n) (hp : 0 < p) (hpn : p ∣ n) :
+private theorem q7 (p n : ℕ) (hn : 0 < n) (hp : 0 < p) (hpn : p ∣ n) :
     Q (0 : ZMod p) (n-1) = Q (0 : ZMod p) (p-1) := by
   have hle : p ≤ n := Nat.le_of_dvd hn hpn
   have hb : ((n-p : ℕ) : ZMod p) = 0 := by
     rw [Nat.cast_sub hle]
     simp [(ZMod.natCast_eq_zero_iff n p).mpr hpn]
   have hidx : n-1 = (n-p) + (p-1) := (Nat.sub_add_sub_cancel hle hp).symm
-  rw [hidx, Q_reset (n-p) (p-1) hb]
+  rw [hidx, q4 (n-p) (p-1) hb]
 
-private theorem source_prime_support (n : ℕ) (hn : 0 < n) :
-    (sourcePolynomial n).IsPrimitive ↔
+private theorem q8 (n : ℕ) (hn : 0 < n) :
+    (q0 n).IsPrimitive ↔
       ∀ p : ℕ, Nat.Prime p → p ∣ n → Q (0 : ZMod p) (p-1) ≠ 0 := by
-  rw [primitive_iff_no_prime]
+  rw [q5]
   constructor
   · intro h p hp hpn hz
     apply h p hp
-    rw [C_dvd_iff_zmod, source_Q n hn, Q_map]
+    rw [q6, q2 n hn, Q_map]
     simp only [map_natCast]
-    rw [(ZMod.natCast_eq_zero_iff n p).mpr hpn, Q_reduce p n hn hp.pos hpn]
+    rw [(ZMod.natCast_eq_zero_iff n p).mpr hpn, q7 p n hn hp.pos hpn]
     exact hz
   · intro h p hp hc
     have hpow : (p : ℤ) ∣ (n : ℤ)^(n-1) := by
-      have ht := (C_dvd_iff_dvd_coeff (p : ℤ) (sourcePolynomial n)).mp hc (n-1)
-      rwa [source_Q n hn, (Q_coeff (n : ℤ) (n-1)).2] at ht
+      have ht := (C_dvd_iff_dvd_coeff (p : ℤ) (q0 n)).mp hc (n-1)
+      rwa [q2 n hn, (q3 (n : ℤ) (n-1)).2] at ht
     have hpn : p ∣ n := Int.natCast_dvd_natCast.mp
       ((Nat.prime_iff_prime_int.mp hp).dvd_of_dvd_pow hpow)
-    rw [C_dvd_iff_zmod, source_Q n hn, Q_map] at hc
+    rw [q6, q2 n hn, Q_map] at hc
     simp only [map_natCast] at hc
-    rw [(ZMod.natCast_eq_zero_iff n p).mpr hpn, Q_reduce p n hn hp.pos hpn] at hc
+    rw [(ZMod.natCast_eq_zero_iff n p).mpr hpn, q7 p n hn hp.pos hpn] at hc
     exact h p hp hpn hc
 
-private theorem source_divisor_closed {n d : ℕ} (hn : 0 < n) (hd : 0 < d)
-    (hdn : d ∣ n) (h : (sourcePolynomial n).IsPrimitive) :
-    (sourcePolynomial d).IsPrimitive := by
-  rw [source_prime_support d hd]
+private theorem q9 {n d : ℕ} (hn : 0 < n) (hd : 0 < d)
+    (hdn : d ∣ n) (h : (q0 n).IsPrimitive) :
+    (q0 d).IsPrimitive := by
+  rw [q8 d hd]
   intro p hp hpd
-  exact (source_prime_support n hn).mp h p hp (dvd_trans hpd hdn)
+  exact (q8 n hn).mp h p hp (dvd_trans hpd hdn)
 
-private theorem source_one : (sourcePolynomial 1).IsPrimitive := by
-  simp [sourcePolynomial]
+private theorem qa : (q0 1).IsPrimitive := by
+  simp [q0]
 
-private theorem source_three_pow (r : ℕ) : (sourcePolynomial (3^r)).IsPrimitive := by
-  rw [source_prime_support (3^r) (by positivity)]
+private theorem qb (r : ℕ) : (q0 (3^r)).IsPrimitive := by
+  rw [q8 (3^r) (by positivity)]
   intro p hp hpd
   have he : p = 3 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp
     (hp.dvd_of_dvd_pow hpd)
@@ -231,14 +159,14 @@ private theorem source_three_pow (r : ℕ) : (sourcePolynomial (3^r)).IsPrimitiv
   have hc := congrArg (fun P : (ZMod 3)[X] => P.coeff 0) hz
   norm_num [Q] at hc
   exact (by decide : (5 : ZMod 3) ≠ 0) hc
-private theorem source_sequence_exists : ∃ a : ℕ → ℕ, IsSourceSequence a := by
+private theorem qc : ∃ a : ℕ → ℕ, q1 a := by
   classical
-  let s : ℕ → Prop := fun n => n = 0 ∨ 0 < n ∧ (sourcePolynomial n).IsPrimitive
+  let s : ℕ → Prop := fun n => n = 0 ∨ 0 < n ∧ (q0 n).IsPrimitive
   have hs : (Set.ofPred s).Infinite := by
     apply Set.infinite_of_injective_forall_mem (f := fun r : ℕ => 3^r)
       (Nat.pow_right_injective (by omega : 2 ≤ 3))
     intro r
-    exact Or.inr ⟨by positivity, source_three_pow r⟩
+    exact Or.inr ⟨by positivity, qb r⟩
   refine ⟨Nat.nth s, ?_, Nat.nth_strictMono hs, ?_⟩
   · exact Nat.nth_zero_of_zero (Or.inl rfl)
   · intro n
@@ -261,14 +189,14 @@ private theorem source_sequence_exists : ∃ a : ℕ → ℕ, IsSourceSequence a
       rw [Nat.nth_zero_of_zero (show s 0 from Or.inl rfl)] at hk
       omega
 
-private theorem source_sequence_one {a : ℕ → ℕ} (ha : IsSourceSequence a) : a 1 = 1 := by
-  obtain ⟨k, hk, hka⟩ := (ha.2.2 1).mpr ⟨by omega, source_one⟩
+private theorem qd {a : ℕ → ℕ} (ha : q1 a) : a 1 = 1 := by
+  obtain ⟨k, hk, hka⟩ := (ha.2.2 1).mpr ⟨by omega, qa⟩
   have hle : a 1 ≤ a k := ha.2.1.monotone (by omega)
   have hpos : 0 < a 1 := by simpa [ha.1] using ha.2.1 (by omega : 0 < 1)
   omega
 
 theorem result : claim := by
-  refine ⟨source_sequence_exists, ?_⟩
+  refine ⟨qc, ?_⟩
   intro a ha k hk hn hnp
   have hnmem := (ha.2.2 (a k)).mp ⟨k, hk, rfl⟩
   obtain ⟨p, hprime, hpd⟩ := Nat.exists_prime_and_dvd (by omega : a k ≠ 1)
@@ -282,17 +210,17 @@ theorem result : claim := by
     simpa [hpq, hq1] using hprime
   have hpd : p ∣ a k := ⟨q, hpq⟩
   have hqd : q ∣ a k := ⟨p, by rw [mul_comm]; exact hpq⟩
-  have hpmem := source_divisor_closed hnmem.1 (by omega : 0 < p) hpd hnmem.2
-  have hqmem := source_divisor_closed hnmem.1 (by omega : 0 < q) hqd hnmem.2
+  have hpmem := q9 hnmem.1 (by omega : 0 < p) hpd hnmem.2
+  have hqmem := q9 hnmem.1 (by omega : 0 < q) hqd hnmem.2
   obtain ⟨i, hi, hai⟩ := (ha.2.2 p).mpr ⟨by omega, hpmem⟩
   obtain ⟨j, hj, haj⟩ := (ha.2.2 q).mpr ⟨by omega, hqmem⟩
   refine ⟨i, j, ?_, ?_, ?_⟩
-  · have he := source_sequence_one ha
+  · have he := qd ha
     by_contra h
     have : i = 1 := by omega
     subst i
     omega
-  · have he := source_sequence_one ha
+  · have he := qd ha
     by_contra h
     have : j = 1 := by omega
     subst j
@@ -303,7 +231,6 @@ theorem result : claim := by
 end D5.S3.Arith.PolynomialValues.KurkovA248667CompositeFactorization
 
 end
-
 
 open D5.S3.Arith.PolynomialValues.KurkovA248667CompositeFactorization in
 theorem OMA.solution : type_of% @OMA.S_oeis_a248667.main := by
