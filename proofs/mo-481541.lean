@@ -10,7 +10,7 @@ def localAtThree : AddSubgroup ℚ where
     rintro x y ⟨a, k, hx⟩ ⟨b, l, hy⟩
     refine ⟨a * (3 * l + 1) + b * (3 * k + 1), 3 * k * l + k + l, ?_⟩
     push_cast
-    linear_combination (3 * (l : ℚ) + 1) * hx + (3 * (k : ℚ) + 1) * hy
+    grind
   neg_mem' := by
     rintro x ⟨a, k, hx⟩
     exact ⟨-a, k, by simpa only [neg_mul, Int.cast_neg] using congrArg Neg.neg hx⟩
@@ -18,9 +18,7 @@ def localAtThree : AddSubgroup ℚ where
 def ofInt : ℤ →+ localAtThree where
   toFun a := ⟨a, ⟨a, 0, by simp⟩⟩
   map_zero' := by apply Subtype.ext; simp
-  map_add' a b := by apply Subtype.ext; exact Int.cast_add a b
-
-@[simp] theorem coe_ofInt (a : ℤ) : ((ofInt a : localAtThree) : ℚ) = (a : ℚ) := rfl
+  map_add' a b := by aesop
 
 def kernelMap : ℤ →+ ℤ × localAtThree where
   toFun a := (-3 * a, ofInt a)
@@ -80,18 +78,14 @@ theorem int_hom_at_one (h : localAtThree →+ ℤ) : h (ofInt 1) = 0 := by
   -- The image of 1 is divisible by 3 * |h(1)| + 1.
   let k : ℕ := (h (ofInt 1)).natAbs
   let b : ℤ := 3 * (k : ℤ) + 1
-  have hb : (b : ℚ) ≠ 0 := by
-    have hpos : (0 : ℚ) ≤ (k : ℚ) := by positivity
-    dsimp [b]
-    push_cast
-    linarith
+  have hb : (b : ℚ) ≠ 0 := by positivity
   let y : localAtThree := ⟨(b : ℚ)⁻¹, ⟨1, k, by
     simpa only [b, Int.cast_add, Int.cast_mul, Int.cast_natCast, Int.cast_ofNat, Int.cast_one]
       using inv_mul_cancel₀ hb⟩⟩
   have hy : b • y = ofInt 1 := by
     apply Subtype.ext
     change b • (b : ℚ)⁻¹ = 1
-    rw [zsmul_eq_mul, mul_inv_cancel₀ hb]
+    grind
   have hd : b ∣ h (ofInt 1) := by
     refine ⟨h y, ?_⟩
     rw [← hy, map_zsmul]
@@ -125,11 +119,7 @@ theorem no_section : ¬ ∃ s : localAtThree →+ ℤ × localAtThree,
 def embed : (ℤ × localAtThree) →+ (Fin 2 → ℚ) where
   toFun p := ![(p.1 : ℚ), (p.2 : ℚ)]
   map_zero' := by ext i; fin_cases i <;> rfl
-  map_add' p q := by
-    ext i
-    fin_cases i
-    · exact Int.cast_add p.1 q.1
-    · rfl
+  map_add' p q := by simp
 
 theorem embed_injective : Function.Injective embed := by
   intro p q h

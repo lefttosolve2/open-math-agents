@@ -21,28 +21,23 @@ lemma w1 : (1 : ℕ) ∈ {b : ℕ | ∃ V : Matrix (Fin 1) (Fin 3) ℤ,
     IndependentRows V ∧ (∀ r, KernelVec A (V r)) ∧
     (∀ r j, |V r j| ≤ (b : ℤ))} := by
   refine ⟨!![0,0,1], ⟨fun _ => 2, ?_, ?_⟩, ?_, ?_⟩
-  · intro i j _
-    exact Subsingleton.elim i j
-  · norm_num [Matrix.det_fin_one, Matrix.submatrix] <;> decide
+  · decide
+  · simp
   · intro r i
     fin_cases r
     fin_cases i
-    norm_num [A, Fin.sum_univ_three] <;> decide
-  · intro r j
-    fin_cases r
-    fin_cases j <;> decide
+    rfl
+  · decide
 
 lemma w2 : (5 : ℕ) ∈ {b : ℕ | ∃ V : Matrix (Fin 2) (Fin 3) ℤ,
     IndependentRows V ∧ (∀ r, KernelVec A (V r)) ∧
     (∀ r j, |V r j| ≤ (b : ℤ))} := by
   refine ⟨!![0,0,1;5,1,0], ⟨![2,1], ?_, ?_⟩, ?_, ?_⟩
-  · intro i j h
-    fin_cases i <;> fin_cases j <;> simp_all
-  · norm_num [Matrix.det_fin_two, Matrix.submatrix] <;> decide
+  · simp
+  · tauto
   · intro r i
     fin_cases r <;> fin_cases i <;> norm_num [A, Fin.sum_univ_three] <;> decide
-  · intro r j
-    fin_cases r <;> fin_cases j <;> decide
+  · decide
 
 lemma m1 : successiveMin A 1 = 1 := by
   unfold successiveMin
@@ -78,7 +73,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_280054.main) := by
   intro h
   have hr : IsFullRowRank A := by
     refine ⟨fun _ => 0, fun i j _ => Subsingleton.elim i j, ?_⟩
-    norm_num [A, Matrix.det_fin_one, Matrix.submatrix]
+    tauto
   have hg : IsMinorGCD A 1 := by
     refine ⟨by simp, ?_⟩
     intro e he
@@ -105,7 +100,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_280054.main) := by
     refine ⟨![0,0,1], ?_, ⟨2, by decide⟩, ?_⟩
     · intro i
       fin_cases i
-      norm_num [A, Fin.sum_univ_three] <;> decide
+      rfl
     · intro j
       fin_cases j <;> decide
   have hc2 := Real.sq_sqrt (show (0:ℝ) ≤ 26 by norm_num)

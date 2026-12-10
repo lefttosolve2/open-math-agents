@@ -19,14 +19,12 @@ private lemma pointwise (d e p q l t y : ℝ) (hd : 0 < d) (he : 0 < e) (hc : 0 
   have ha : 0 < a := by dsimp [a]; positivity
   have hb : 0 < b := by dsimp [b]; positivity
   have hc' : 0 < c := hc
-  have A : (d+y^2)*c^2+s^2 = a*c^2 := by dsimp [a]; field_simp; ring
-  have D : (e+(y-q)^2)*c^2+(s-p*c)^2 = b*c^2 := by dsimp [b]; field_simp; ring
+  have A : (d+y^2)*c^2+s^2 = a*c^2 := by grind
+  have D : (e+(y-q)^2)*c^2+(s-p*c)^2 = b*c^2 := by grind
   have H : Real.sqrt a-Real.sqrt b = ((d+y^2-e-(y-q)^2-p^2)*c+2*p*s)/(Real.sqrt (a*c^2)+Real.sqrt (b*c^2)) := by
     rw [Real.sqrt_mul ha.le, Real.sqrt_mul hb.le, Real.sqrt_sq hc'.le]
     apply (eq_div_iff (by positivity)).2
-    calc
-      _ = (a-b)*c := by nlinarith only [congrArg (fun z : ℝ => z*c) (Real.sq_sqrt ha.le), congrArg (fun z : ℝ => z*c) (Real.sq_sqrt hb.le)]
-      _ = _ := by dsimp [a,b]; field_simp; ring
+    grind
   unfold kernel compactKernel
   rw [Real.tan_eq_sin_div_cos]
   change |1/c^2| • (((1/a^(3/4:ℝ)/b^(3/4:ℝ):ℝ):ℂ)*_) = _

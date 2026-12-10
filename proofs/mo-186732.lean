@@ -31,7 +31,7 @@ lemma exists_φ : ∃ φ : X →ₗ[ℝ] ℝ, ∀ n, φ (e n) = n := by
   refine ⟨φ, fun n => ?_⟩
   have h := LinearMap.congr_fun hφ ((Module.Basis.span e_li) n)
   rw [LinearMap.comp_apply, Submodule.subtype_apply, ψ, Module.Basis.constr_basis] at h
-  rwa [Module.Basis.span_apply] at h
+  simp_all
 
 noncomputable def φ : X →ₗ[ℝ] ℝ := Classical.choose exists_φ
 lemma φ_e (n : ℕ) : φ (e n) = n := Classical.choose_spec exists_φ n
@@ -59,11 +59,7 @@ lemma graph_eq : {p : X × Y | p.2 = A p.1} = {p : X × Y | (p.2 : X × ℝ).1 =
   simp only [Set.mem_ofPred_eq]
   constructor
   · intro h; rw [h]; rfl
-  · intro h
-    apply Subtype.ext
-    have hg := (LinearMap.mem_graph_iff φ _).mp g.2
-    show (g : X × ℝ) = (x, φ x)
-    exact Prod.ext h (by rw [hg, h])
+  · aesop
 
 theorem solution : type_of% @OMA.S_mo_186732.main := by
   intro h

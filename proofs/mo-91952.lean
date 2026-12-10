@@ -6,9 +6,7 @@ open Set Filter Topology
 theorem OMA.solution : type_of% @OMA.S_mo_91952.main := by
   intro A B X G H tA tB gG gH mG mH a b p q ha hb hn hc hf hp hq hx e i he heq hei
   have eqp (u : A) : q (e u) = p u := congrFun heq u
-  have eb : e a = b := by
-    obtain ⟨h, hh⟩ := (hq b (e a)).1 (hx.symm.trans (eqp a).symm)
-    exact hh.symm.trans (hb h)
+  have eb : e a = b := by grind
   have hs : Function.Surjective i := by
     intro h
     let S : Set B := Set.range e
@@ -22,9 +20,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_91952.main := by
     obtain ⟨y, hy, hyb⟩ := Filter.Eventually.exists (Filter.Eventually.and hw' hn')
     obtain ⟨u, hu⟩ := hy.1
     obtain ⟨v, hv⟩ := hy.2
-    have huv : p u = p v := by
-      rw [← eqp u, ← eqp v, hu, hv]
-      exact (hq _ _).2 ⟨h, rfl⟩
+    have huv : p u = p v := by grind
     obtain ⟨g, hg⟩ := (hp u v).1 huv
     have heq' : i g • y = h • y := by
       rw [← hu, ← hei, hg, hv, hu]
