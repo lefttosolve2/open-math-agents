@@ -1,5 +1,9 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1
 import Mathlib
+set_option maxHeartbeats 2000000 in
+section
+set_option maxRecDepth 4096 in
+section
 
 -- Derived from the merged proof of Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1 for descendant step Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.R1.H2.R1.H1.
 
@@ -20,15 +24,15 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 (two_pow_add_one_dvd_of_odd
 -- theorems prime_<p> in reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.lean
 -- (lucas_primality and reduce_mod_char).
 
-theorem cast_ne_one_472 {p r : ℕ} (h1 : 1 < r) (h2 : r < p) : ((r : ℕ) : ZMod p) ≠ 1 := by
+theorem cast_ne_one_472 {p r : ℕ} (h1 : 1 < r := by norm_num) (h2 : r < p := by norm_num) : ((r : ℕ) : ZMod p) ≠ 1 := by
   intro h
   have h' : ((r : ℕ) : ZMod p) = ((1 : ℕ) : ZMod p) := by rw [h]; simp
   rw [ZMod.natCast_eq_natCast_iff'] at h'
   rw [Nat.mod_eq_of_lt h2, Nat.mod_eq_of_lt (lt_trans h1 h2)] at h'
   omega
 
-theorem lucas_branch {p a q m c : ℕ} (hq : q.Prime) (hd : (p - 1) / q = m)
-    (hc : (a : ZMod p) ^ m = c) (hne : (c : ZMod p) ≠ 1) :
+theorem lucas_branch {p a q m c : ℕ}
+    (hne : (c : ZMod p) ≠ 1) (hq : q.Prime := by norm_num) (hd : (p - 1) / q = m := by norm_num) (hc : (a : ZMod p) ^ m = c := by push_cast; reduce_mod_char) :
     (a : ZMod p) ^ ((p - 1) / q) ≠ 1 := by
   rw [hd]
   exact hc.trans_ne hne
@@ -44,28 +48,28 @@ theorem pr472_25342605037666235678081 : Nat.Prime 25342605037666235678081 := by
     rcases hx with rfl | rfl | rfl | rfl | rfl | rfl
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
-      exact lucas_branch (m := 12671302518833117839040) (c := 25342605037666235678080) (by norm_num) (by norm_num)
-        (by push_cast; reduce_mod_char) (cast_ne_one_472 (by norm_num) (by norm_num))
+      exact lucas_branch (m := 12671302518833117839040) (c := 25342605037666235678080)
+        (cast_ne_one_472)
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
-      exact lucas_branch (m := 5068521007533247135616) (c := 12045453840338671229439) (by norm_num) (by norm_num)
-        (by push_cast; reduce_mod_char) (cast_ne_one_472 (by norm_num) (by norm_num))
+      exact lucas_branch (m := 5068521007533247135616) (c := 12045453840338671229439)
+        (cast_ne_one_472)
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
-      exact lucas_branch (m := 429535678604512469120) (c := 25342605036566724050305) (by norm_num) (by norm_num)
-        (by push_cast; reduce_mod_char) (cast_ne_one_472 (by norm_num) (by norm_num))
+      exact lucas_branch (m := 429535678604512469120) (c := 25342605036566724050305)
+        (cast_ne_one_472)
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
-      exact lucas_branch (m := 606703335751268480) (c := 6111894263212213026581) (by norm_num) (by norm_num)
-        (by push_cast; reduce_mod_char) (cast_ne_one_472 (by norm_num) (by norm_num))
+      exact lucas_branch (m := 606703335751268480) (c := 6111894263212213026581)
+        (cast_ne_one_472)
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
-      exact lucas_branch (m := 364962125573038720) (c := 14472089964485463320930) (by norm_num) (by norm_num)
-        (by push_cast; reduce_mod_char) (cast_ne_one_472 (by norm_num) (by norm_num))
+      exact lucas_branch (m := 364962125573038720) (c := 14472089964485463320930)
+        (cast_ne_one_472)
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
-      exact lucas_branch (m := 109524257069440) (c := 20984638124727778467482) (by norm_num) (by norm_num)
-        (by push_cast; reduce_mod_char) (cast_ne_one_472 (by norm_num) (by norm_num))
+      exact lucas_branch (m := 109524257069440) (c := 20984638124727778467482)
+        (cast_ne_one_472)
 
 -- Section 2. The class a = 472 mod 944 is impossible, whatever the exponent e of 3.
 -- If a is an odd multiple of 472 then 2^472 + 1 divides 2^a + 1, so its prime factor P23 is a simple prime
@@ -112,8 +116,6 @@ theorem no_upn_472 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
 
 end S17E1052L472
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1.H1 := by
   refine ⟨0, ?_⟩
   intro n h hiff _ _ _ _ _ _ _ hc _ _

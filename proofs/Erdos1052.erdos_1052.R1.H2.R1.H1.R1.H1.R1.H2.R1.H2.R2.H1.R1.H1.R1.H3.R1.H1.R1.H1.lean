@@ -1,6 +1,9 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R2_H1_R1_H1_R1_H3_R1_H1_R1
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 10000 in
+section
 
--- Credit: @maxkrut
 
 /-!
 The frontier checker is adapted from AlfredMelson's PR 65066, which builds on
@@ -100,22 +103,6 @@ def memB (v : ℕ) : List ℕ → Bool
 /-- A candidate that needs no attention: zero, certainly not prime, known, or excluded. -/
 def dead (X Y : List ℕ) (v : ℕ) : Bool :=
   v == 0 || comp v || memB v X || memB v Y
-
-/-- The least member of a list, if any. -/
-def minOpt : List ℕ → Option ℕ
-  | [] => none
-  | v :: t => match minOpt t with
-    | none => some v
-    | some u => some (min v u)
-
-/-- The least member of `l` that is not dead, with the members of `l` above it (the candidates are looked at in
-increasing order, so that the expensive test `comp` is run on few of them). -/
-def firstLive (X Y : List ℕ) : ℕ → List ℕ → Option (ℕ × List ℕ)
-  | 0, _ => none
-  | f + 1, l => match minOpt l with
-    | none => none
-    | some v => if dead X Y v then firstLive X Y f (l.filter (fun u => u != v))
-      else some (v, l.filter (fun u => u != v))
 
 /-- The weight of `X` alone is already too large. -/
 def upOkA (Pi S : ℕ) : Bool := Nat.ble (2 * 1594323 * Pi) (1594324 * S)
@@ -266,37 +253,6 @@ theorem not_comp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : comp p = false := by
       rw [Bool.not_eq_false, Nat.blt_eq] at hb
       exact hlt hb
 
-theorem minOpt_none : ∀ l : List ℕ, minOpt l = none → l = []
-  | [], _ => rfl
-  | v :: t, h => by
-    unfold minOpt at h
-    split at h <;> exact absurd h (by simp)
-
-theorem minOpt_some : ∀ (l : List ℕ) (y : ℕ), minOpt l = some y → y ∈ l ∧ ∀ v ∈ l, y ≤ v
-  | [], y, h => by simp [minOpt] at h
-  | v :: t, y, h => by
-    unfold minOpt at h
-    split at h
-    · rename_i hn
-      have ht := minOpt_none t hn
-      rw [Option.some.injEq] at h
-      subst h
-      subst ht
-      exact ⟨List.mem_cons_self, fun w hw => by rw [List.mem_singleton.mp hw]⟩
-    · rename_i u hu
-      obtain ⟨hut, hmin⟩ := minOpt_some t u hu
-      rw [Option.some.injEq] at h
-      subst h
-      refine ⟨?_, fun w hw => ?_⟩
-      · rcases Nat.le_total v u with hvu | huv
-        · rw [Nat.min_eq_left hvu]
-          exact List.mem_cons_self
-        · rw [Nat.min_eq_right huv]
-          exact List.mem_cons_of_mem _ hut
-      · rcases List.mem_cons.mp hw with rfl | hw
-        · exact Nat.min_le_left _ _
-        · exact (Nat.min_le_right _ _).trans (hmin w hw)
-
 theorem memB_iff (v : ℕ) : ∀ l : List ℕ, memB v l = true ↔ v ∈ l
   | [] => by simp [memB]
   | x :: t => by
@@ -309,67 +265,6 @@ theorem memB_iff (v : ℕ) : ∀ l : List ℕ, memB v l = true ↔ v ∈ l
     · rintro (h | h)
       · exact Or.inl (h ▸ Nat.beq_refl v)
       · exact Or.inr h
-
-theorem dead_cons {X Y : List ℕ} {y v : ℕ} (h : dead X (y :: Y) v = false) : dead X Y v = false ∧ v ≠ y := by
-  unfold dead at h ⊢
-  rw [Bool.or_eq_false_iff, Bool.or_eq_false_iff, Bool.or_eq_false_iff] at h ⊢
-  have h2 : ¬ v ∈ y :: Y := fun hm => by
-    rw [(memB_iff v (y :: Y)).mpr hm] at h
-    exact absurd h.2 (by simp)
-  refine ⟨⟨h.1, ?_⟩, fun hvy => h2 (hvy ▸ List.mem_cons_self)⟩
-  by_contra hc
-  rw [Bool.not_eq_false, memB_iff] at hc
-  exact h2 (List.mem_cons_of_mem _ hc)
-
-theorem firstLive_some (X Y : List ℕ) : ∀ (f : ℕ) (l : List ℕ) (y : ℕ) (r : List ℕ),
-    firstLive X Y f l = some (y, r) →
-    y ∈ l ∧ dead X Y y = false ∧ (∀ v ∈ l, dead X Y v = false → y ≤ v) ∧
-      (∀ v ∈ l, dead X Y v = false → v ≠ y → v ∈ r) ∧ ∀ v ∈ r, v ∈ l
-  | 0, _, _, _, h => by simp [firstLive] at h
-  | f + 1, l, y, r, h => by
-    unfold firstLive at h
-    split at h
-    · exact absurd h (by simp)
-    · rename_i v hv
-      obtain ⟨hvl, hvmin⟩ := minOpt_some l v hv
-      split_ifs at h with hd
-      · obtain ⟨hy, hyd, hymin, hrest, hsub⟩ := firstLive_some X Y f _ y r h
-        have hne : ∀ w ∈ l, dead X Y w = false → (w != v) = true := fun w _ hwd => by
-          rw [bne_iff_ne]
-          rintro rfl
-          rw [hd] at hwd
-          exact absurd hwd (by simp)
-        exact ⟨(List.mem_filter.mp hy).1, hyd,
-          fun w hw hwd => hymin w (List.mem_filter.mpr ⟨hw, hne w hw hwd⟩) hwd,
-          fun w hw hwd hwy => hrest w (List.mem_filter.mpr ⟨hw, hne w hw hwd⟩) hwd hwy,
-          fun w hw => (List.mem_filter.mp (hsub w hw)).1⟩
-      · rw [Option.some.injEq, Prod.mk.injEq] at h
-        obtain ⟨rfl, rfl⟩ := h
-        exact ⟨hvl, by simpa using hd, fun w hw _ => hvmin w hw,
-          fun w hw _ hwy => List.mem_filter.mpr ⟨hw, by rw [bne_iff_ne]; exact hwy⟩,
-          fun w hw => (List.mem_filter.mp hw).1⟩
-
-theorem firstLive_none (X Y : List ℕ) : ∀ (f : ℕ) (l : List ℕ), l.length < f → firstLive X Y f l = none →
-    ∀ v ∈ l, dead X Y v = true
-  | 0, _, hf, _ => absurd hf (Nat.not_lt_zero _)
-  | f + 1, l, hf, h => by
-    unfold firstLive at h
-    split at h
-    · rename_i hn
-      rw [minOpt_none l hn]
-      intro v hv
-      exact absurd hv List.not_mem_nil
-    · rename_i v hv
-      obtain ⟨hvl, -⟩ := minOpt_some l v hv
-      split_ifs at h with hd
-      · have hlen : (l.filter (fun u => u != v)).length < l.length :=
-          List.length_filter_lt_length_iff_exists.mpr ⟨v, hvl, by simp⟩
-        have ih := firstLive_none X Y f _ (by omega) h
-        intro w hw
-        by_cases hwv : w = v
-        · rw [hwv]
-          exact hd
-        · exact ih w (List.mem_filter.mpr ⟨hw, by rw [bne_iff_ne]; exact hwv⟩)
 
 theorem dvd_of_primes {d D : ℕ} (hsq : ∀ c : ℕ, c.Prime → ¬ c * c ∣ d)
     (h : ∀ c : ℕ, c.Prime → c ∣ d → c ∣ D) : d ∣ D := by
@@ -413,9 +308,6 @@ theorem prod_mul_dvd {P : Finset ℕ} {X : List ℕ} (hXP : ∀ x ∈ X, x ∈ P
   rw [← succProd_eq hn, ← Finset.prod_union hdisj]
   exact Finset.prod_dvd_prod_of_subset _ _ _
     (Finset.union_subset hT fun x hx => hXP x (List.mem_toFinset.mp hx))
-
-theorem pow_mul_dvd {a b s : ℕ} (hab : a ≤ b) (h : 3 ^ (F.cap + 1) ∣ 3 ^ a * s) : 3 ^ (F.cap + 1) ∣ 3 ^ b * s :=
-  h.trans (Nat.mul_dvd_mul_right (pow_dvd_pow 3 hab) s)
 
 /-- The only `2 ^ i * w` in `(N, 2 * N)` is the one given by the binary logarithm of `N / w`. -/
 theorem pow_window {N w i t : ℕ} (hw : 0 < w) (hwN : w ≤ N) (ht : t = 2 ^ i * w) (h1 : N < t) (h2 : t < 2 * N) :
@@ -510,17 +402,6 @@ theorem cand_mem {m : ℕ} {P : Finset ℕ} (C : Ctx P m) {X Y : List ℕ} {N : 
       rw [Bool.not_eq_false, memB_iff] at hc
       exact hY p hc hp
 
-theorem extend {m : ℕ} {P : Finset ℕ} (C : Ctx P m) {X Y : List ℕ} {N N' : ℕ}
-    (h : St P X Y N) (hN' : N' < 2 * N) (hchk : ∀ v ∈ cands X N, dead X Y v = false → N' ≤ v) :
-    St P X Y N' := by
-  refine ⟨h.1, h.2.1, h.2.2.1, fun p hp hpN' => ?_⟩
-  by_cases hpN : p < N
-  · exact h.2.2.2 p hp hpN
-  by_contra hpX
-  obtain ⟨hc, hd⟩ := cand_mem C h hp hpN (by omega) hpX
-  have := hchk p hc hd
-  omega
-
 -- Section 5. The two contradictions.
 
 theorem up_kill {m : ℕ} {P : Finset ℕ} (C : Ctx P m) {X Y : List ℕ} {N : ℕ}
@@ -612,7 +493,6 @@ theorem final_ineq {S Pi N E : ℕ} (hN : 5 ≤ N) (hPi : 0 < Pi)
   rw [e, div_lt_iff₀ (by positivity)]
   linarith
 
-set_option maxRecDepth 8192 in
 theorem low_kill {m : ℕ} {P : Finset ℕ} (C : Ctx P m) {X Y : List ℕ} {N : ℕ}
     (h : St P X Y N) (hchk : lowOk X N = true) : False := by
   obtain ⟨hXP, hXn, -, hcl⟩ := h
@@ -834,7 +714,6 @@ theorem dyadic_order {p k : ℕ} [Fact p.Prime] {w : ZMod p}
 
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts prime_dvd_prime_pow exists_prime_mod3 three_dvd_two_pow_add_one)
 
-set_option maxHeartbeats 2000000 in
 theorem forced {P : Finset ℕ} {m : ℕ} (hm : 0 < m)
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (h3P : 3 ∉ P)
     (E : (2^m+1)*(1+3^13)*(∏p∈P,(p+1))=2^(m+1)*3^13*(∏p∈P,p))
@@ -885,7 +764,6 @@ theorem forced {P : Finset ℕ} {m : ℕ} (hm : 0 < m)
     exact hCongruence.symm
   exact ⟨q, sin q hq hq2 hn3 hb, hmod, hResidue, sout q hq hq2 hn3 hb⟩
 
-set_option maxHeartbeats 2000000 in
 theorem state {P : Finset ℕ} {m : ℕ} (hm : 0 < m)
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (h3P : 3 ∉ P)
     (E : (2^m+1)*(1+3^13)*(∏p∈P,(p+1))=2^(m+1)*3^13*(∏p∈P,p))
@@ -910,14 +788,12 @@ theorem state {P : Finset ℕ} {m : ℕ} (hm : 0 < m)
 
 end Thirteen773Seed
 
-
 namespace OMA.Thirteen773Frontier
 
 local instance : Cfg := uniformCfg
 
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts prime_dvd_prime_pow)
 
-set_option maxHeartbeats 2000000 in
 theorem makeContext {P : Finset ℕ} {m : ℕ} (hm : 512 ≤ m)
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (h3P : 3 ∉ P)
     (E : (2^m+1)*(1+3^13)*(∏ p ∈ P, (p+1)) = 2^(m+1)*3^13*(∏ p ∈ P, p))
@@ -1044,9 +920,7 @@ theorem multi_chunk {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     (chk : multi holes Y f X N (opens X) (succProd X) X.prod = true) : St P X Y N → False :=
   multi_sound C holes Y hh f X N _ _ _ rfl rfl rfl chk
 
-
 end
-
 
 end OMA.Thirteen773Frontier
 
@@ -1059,8 +933,6 @@ local instance : Cfg := uniformCfg
 def excluded : List ℕ := [3, 31, 257]
 
 def prefix1 : List ℕ := [197887, 27127, 3391, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified1 : multi [] excluded 1024 prefix1 197888
     (opens prefix1) (succProd prefix1) prefix1.prod = true := by decide +kernel
 theorem excluded1 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1068,8 +940,6 @@ theorem excluded1 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified1
 
 def prefix2 : List ℕ := [27127, 3391, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified2 : multi [] excluded 1024 prefix2 217017
     (opens prefix2) (succProd prefix2) prefix2.prod = true := by decide +kernel
 theorem excluded2 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1077,8 +947,6 @@ theorem excluded2 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified2
 
 def prefix3 : List ℕ := [27127, 3391, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified3 : multi [(prefix1, 197888), (prefix2, 217017)] excluded 1024 prefix3 27128
     (opens prefix3) (succProd prefix3) prefix3.prod = true := by decide +kernel
 theorem excluded3 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1091,8 +959,6 @@ theorem excluded3 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified3
 
 def prefix4 : List ℕ := [262111, 197887, 131071, 8191, 5087, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified4 : multi [] excluded 1024 prefix4 262112
     (opens prefix4) (succProd prefix4) prefix4.prod = true := by decide +kernel
 theorem excluded4 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1100,8 +966,6 @@ theorem excluded4 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified4
 
 def prefix5 : List ℕ := [197887, 131071, 8191, 5087, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified5 : multi [(prefix4, 262112)] excluded 1024 prefix5 197888
     (opens prefix5) (succProd prefix5) prefix5.prod = true := by decide +kernel
 theorem excluded5 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1113,8 +977,6 @@ theorem excluded5 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified5
 
 def prefix6 : List ℕ := [131071, 8191, 5087, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified6 : multi [(prefix5, 197888)] excluded 1024 prefix6 131072
     (opens prefix6) (succProd prefix6) prefix6.prod = true := by decide +kernel
 theorem excluded6 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1126,8 +988,6 @@ theorem excluded6 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified6
 
 def prefix7 : List ℕ := [8191, 5087, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified7 : multi [(prefix6, 131072)] excluded 1024 prefix7 32765
     (opens prefix7) (succProd prefix7) prefix7.prod = true := by decide +kernel
 theorem excluded7 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1139,8 +999,6 @@ theorem excluded7 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified7
 
 def prefix8 : List ℕ := [11743, 5087, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified8 : multi [] excluded 1024 prefix8 11744
     (opens prefix8) (succProd prefix8) prefix8.prod = true := by decide +kernel
 theorem excluded8 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1148,8 +1006,6 @@ theorem excluded8 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified8
 
 def prefix9 : List ℕ := [13567, 11743, 8191, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified9 : multi [] excluded 1024 prefix9 54269
     (opens prefix9) (succProd prefix9) prefix9.prod = true := by decide +kernel
 theorem excluded9 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1157,8 +1013,6 @@ theorem excluded9 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified9
 
 def prefix10 : List ℕ := [16381, 11743, 8191, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified10 : multi [] excluded 1024 prefix10 16382
     (opens prefix10) (succProd prefix10) prefix10.prod = true := by decide +kernel
 theorem excluded10 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1166,8 +1020,6 @@ theorem excluded10 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified10
 
 def prefix11 : List ℕ := [35227, 13567, 8807, 8191, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified11 : multi [] excluded 1024 prefix11 35228
     (opens prefix11) (succProd prefix11) prefix11.prod = true := by decide +kernel
 theorem excluded11 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1175,8 +1027,6 @@ theorem excluded11 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified11
 
 def prefix12 : List ℕ := [4194271, 3472771, 524287, 197887, 131071, 35227, 16381, 8807, 8191, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified12 : multi [] excluded 1024 prefix12 8388543
     (opens prefix12) (succProd prefix12) prefix12.prod = true := by decide +kernel
 theorem excluded12 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1184,8 +1034,6 @@ theorem excluded12 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified12
 
 def prefix13 : List ℕ := [8947657, 6945541, 3472771, 524287, 197887, 131071, 35227, 16381, 8807, 8191, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified13 : multi [] excluded 1024 prefix13 8947658
     (opens prefix13) (succProd prefix13) prefix13.prod = true := by decide +kernel
 theorem excluded13 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1193,8 +1041,6 @@ theorem excluded13 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified13
 
 def prefix14 : List ℕ := [3472771, 524287, 197887, 131071, 35227, 16381, 8807, 8191, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified14 : multi [(prefix13, 8947658), (prefix12, 8388543)] excluded 1024 prefix14 3472772
     (opens prefix14) (succProd prefix14) prefix14.prod = true := by decide +kernel
 theorem excluded14 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1207,8 +1053,6 @@ theorem excluded14 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified14
 
 def prefix15 : List ℕ := [524287, 197887, 131071, 35227, 16381, 8807, 8191, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified15 : multi [(prefix14, 3472772)] excluded 1024 prefix15 524288
     (opens prefix15) (succProd prefix15) prefix15.prod = true := by decide +kernel
 theorem excluded15 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1220,8 +1064,6 @@ theorem excluded15 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified15
 
 def prefix16 : List ℕ := [197887, 131071, 35227, 16381, 8807, 8191, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified16 : multi [(prefix15, 524288)] excluded 1024 prefix16 197888
     (opens prefix16) (succProd prefix16) prefix16.prod = true := by decide +kernel
 theorem excluded16 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1233,8 +1075,6 @@ theorem excluded16 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified16
 
 def prefix17 : List ℕ := [81937, 35227, 16381, 8807, 8191, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified17 : multi [] excluded 1024 prefix17 81938
     (opens prefix17) (succProd prefix17) prefix17.prod = true := by decide +kernel
 theorem excluded17 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1242,8 +1082,6 @@ theorem excluded17 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified17
 
 def prefix18 : List ℕ := [35227, 16381, 8807, 8191, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified18 : multi [(prefix17, 81938), (prefix16, 197888)] excluded 1024 prefix18 35228
     (opens prefix18) (succProd prefix18) prefix18.prod = true := by decide +kernel
 theorem excluded18 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1256,8 +1094,6 @@ theorem excluded18 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified18
 
 def prefix19 : List ℕ := [13567, 8807, 8191, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified19 : multi [(prefix11, 35228)] excluded 1024 prefix19 13568
     (opens prefix19) (succProd prefix19) prefix19.prod = true := by decide +kernel
 theorem excluded19 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1269,8 +1105,6 @@ theorem excluded19 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified19
 
 def prefix20 : List ℕ := [11743, 8191, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified20 : multi [(prefix10, 16382), (prefix9, 54269)] excluded 1024 prefix20 11744
     (opens prefix20) (succProd prefix20) prefix20.prod = true := by decide +kernel
 theorem excluded20 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1283,8 +1117,6 @@ theorem excluded20 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified20
 
 def prefix21 : List ℕ := [524287, 197887, 131071, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified21 : multi [] excluded 1024 prefix21 8388593
     (opens prefix21) (succProd prefix21) prefix21.prod = true := by decide +kernel
 theorem excluded21 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1292,8 +1124,6 @@ theorem excluded21 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified21
 
 def prefix22 : List ℕ := [524287, 197887, 131071, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified22 : multi [(prefix21, 8388593)] excluded 1024 prefix22 2097149
     (opens prefix22) (succProd prefix22) prefix22.prod = true := by decide +kernel
 theorem excluded22 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1305,8 +1135,6 @@ theorem excluded22 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified22
 
 def prefix23 : List ℕ := [536866807, 101318143, 67108351, 1244863, 786271, 197887, 131071, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified23 : multi [] excluded 1024 prefix23 536866808
     (opens prefix23) (succProd prefix23) prefix23.prod = true := by decide +kernel
 theorem excluded23 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1314,8 +1142,6 @@ theorem excluded23 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified23
 
 def prefix24 : List ℕ := [1244863, 786271, 197887, 131071, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified24 : multi [(prefix23, 536866808)] excluded 1024 prefix24 1244864
     (opens prefix24) (succProd prefix24) prefix24.prod = true := by decide +kernel
 theorem excluded24 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1327,8 +1153,6 @@ theorem excluded24 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified24
 
 def prefix25 : List ℕ := [197887, 131071, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified25 : multi [] excluded 1024 prefix25 791549
     (opens prefix25) (succProd prefix25) prefix25.prod = true := by decide +kernel
 theorem excluded25 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1336,8 +1160,6 @@ theorem excluded25 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified25
 
 def prefix26 : List ℕ := [6282943, 786271, 524221, 262111, 131071, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified26 : multi [] excluded 1024 prefix26 6282944
     (opens prefix26) (succProd prefix26) prefix26.prod = true := by decide +kernel
 theorem excluded26 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1345,8 +1167,6 @@ theorem excluded26 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified26
 
 def prefix27 : List ℕ := [9881107, 786271, 524287, 262111, 131071, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified27 : multi [] excluded 1024 prefix27 9881108
     (opens prefix27) (succProd prefix27) prefix27.prod = true := by decide +kernel
 theorem excluded27 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1354,8 +1174,6 @@ theorem excluded27 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified27
 
 def prefix28 : List ℕ := [6282943, 786271, 524287, 262111, 131071, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified28 : multi [] excluded 1024 prefix28 6282944
     (opens prefix28) (succProd prefix28) prefix28.prod = true := by decide +kernel
 theorem excluded28 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1363,8 +1181,6 @@ theorem excluded28 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified28
 
 def prefix29 : List ℕ := [4194271, 1048573, 524287, 262111, 131071, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified29 : multi [] excluded 1024 prefix29 4194272
     (opens prefix29) (succProd prefix29) prefix29.prod = true := by decide +kernel
 theorem excluded29 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1372,8 +1188,6 @@ theorem excluded29 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified29
 
 def prefix30 : List ℕ := [786271, 524287, 262111, 131071, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified30 : multi [(prefix28, 6282944), (prefix27, 9881108)] excluded 1024 prefix30 786272
     (opens prefix30) (succProd prefix30) prefix30.prod = true := by decide +kernel
 theorem excluded30 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1386,8 +1200,6 @@ theorem excluded30 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified30
 
 def prefix31 : List ℕ := [524287, 262111, 131071, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified31 : multi [(prefix30, 786272), (prefix29, 4194272)] excluded 1024 prefix31 524288
     (opens prefix31) (succProd prefix31) prefix31.prod = true := by decide +kernel
 theorem excluded31 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1400,8 +1212,6 @@ theorem excluded31 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified31
 
 def prefix32 : List ℕ := [524221, 262111, 131071, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified32 : multi [(prefix26, 6282944)] excluded 1024 prefix32 524222
     (opens prefix32) (succProd prefix32) prefix32.prod = true := by decide +kernel
 theorem excluded32 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1413,8 +1223,6 @@ theorem excluded32 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified32
 
 def prefix33 : List ℕ := [524287, 430783, 131071, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified33 : multi [] excluded 1024 prefix33 524288
     (opens prefix33) (succProd prefix33) prefix33.prod = true := by decide +kernel
 theorem excluded33 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1422,8 +1230,6 @@ theorem excluded33 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified33
 
 def prefix34 : List ℕ := [1048447, 786271, 524287, 372871, 131071, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified34 : multi [] excluded 1024 prefix34 1048448
     (opens prefix34) (succProd prefix34) prefix34.prod = true := by decide +kernel
 theorem excluded34 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1431,8 +1237,6 @@ theorem excluded34 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified34
 
 def prefix35 : List ℕ := [33554167, 4194271, 1048447, 745741, 524287, 372871, 131071, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified35 : multi [] excluded 1024 prefix35 536866673
     (opens prefix35) (succProd prefix35) prefix35.prod = true := by decide +kernel
 theorem excluded35 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1440,8 +1244,6 @@ theorem excluded35 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified35
 
 def prefix36 : List ℕ := [4194271, 1048447, 745741, 524287, 372871, 131071, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified36 : multi [(prefix35, 536866673)] excluded 1024 prefix36 4194272
     (opens prefix36) (succProd prefix36) prefix36.prod = true := by decide +kernel
 theorem excluded36 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1453,8 +1255,6 @@ theorem excluded36 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified36
 
 def prefix37 : List ℕ := [1073733343, 33554167, 4194271, 1048573, 745741, 524287, 372871, 131071, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified37 : multi [] excluded 1024 prefix37 1073733344
     (opens prefix37) (succProd prefix37) prefix37.prod = true := by decide +kernel
 theorem excluded37 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1462,8 +1262,6 @@ theorem excluded37 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified37
 
 def prefix38 : List ℕ := [303894127, 33554167, 4194271, 1048573, 745741, 524287, 372871, 131071, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified38 : multi [] excluded 1024 prefix38 303894128
     (opens prefix38) (succProd prefix38) prefix38.prod = true := by decide +kernel
 theorem excluded38 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1471,8 +1269,6 @@ theorem excluded38 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified38
 
 def prefix39 : List ℕ := [1048573, 745741, 524287, 372871, 131071, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified39 : multi [(prefix38, 303894128), (prefix37, 1073733344)] excluded 1024 prefix39 1048574
     (opens prefix39) (succProd prefix39) prefix39.prod = true := by decide +kernel
 theorem excluded39 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1485,8 +1281,6 @@ theorem excluded39 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified39
 
 def prefix40 : List ℕ := [786271, 524287, 372871, 131071, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified40 : multi [(prefix34, 1048448)] excluded 1024 prefix40 786272
     (opens prefix40) (succProd prefix40) prefix40.prod = true := by decide +kernel
 theorem excluded40 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1498,8 +1292,6 @@ theorem excluded40 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified40
 
 def prefix41 : List ℕ := [524287, 372871, 131071, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified41 : multi [(prefix40, 786272), (prefix39, 1048574), (prefix36, 4194272)] excluded 1024 prefix41 524288
     (opens prefix41) (succProd prefix41) prefix41.prod = true := by decide +kernel
 theorem excluded41 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1513,8 +1305,6 @@ theorem excluded41 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified41
 
 def prefix42 : List ℕ := [1048447, 786271, 524287, 131071, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified42 : multi [] excluded 1024 prefix42 1048448
     (opens prefix42) (succProd prefix42) prefix42.prod = true := by decide +kernel
 theorem excluded42 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1522,8 +1312,6 @@ theorem excluded42 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified42
 
 def prefix43 : List ℕ := [1048447, 524287, 131071, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified43 : multi [] excluded 1024 prefix43 1048448
     (opens prefix43) (succProd prefix43) prefix43.prod = true := by decide +kernel
 theorem excluded43 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1531,8 +1319,6 @@ theorem excluded43 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified43
 
 def prefix44 : List ℕ := [372871, 131071, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified44 : multi [(prefix41, 524288)] excluded 1024 prefix44 372872
     (opens prefix44) (succProd prefix44) prefix44.prod = true := by decide +kernel
 theorem excluded44 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1544,8 +1330,6 @@ theorem excluded44 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified44
 
 def prefix45 : List ℕ := [131071, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified45 : multi [(prefix44, 372872), (prefix43, 1048448), (prefix42, 1048448), (prefix33, 524288)] excluded 1024 prefix45 262143
     (opens prefix45) (succProd prefix45) prefix45.prod = true := by decide +kernel
 theorem excluded45 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1560,8 +1344,6 @@ theorem excluded45 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified45
 
 def prefix46 : List ℕ := [524287, 372871, 197887, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified46 : multi [] excluded 1024 prefix46 524288
     (opens prefix46) (succProd prefix46) prefix46.prod = true := by decide +kernel
 theorem excluded46 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1569,8 +1351,6 @@ theorem excluded46 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified46
 
 def prefix47 : List ℕ := [524221, 262111, 197887, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified47 : multi [] excluded 1024 prefix47 524222
     (opens prefix47) (succProd prefix47) prefix47.prod = true := by decide +kernel
 theorem excluded47 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1578,8 +1358,6 @@ theorem excluded47 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified47
 
 def prefix48 : List ℕ := [372871, 262111, 197887, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified48 : multi [] excluded 1024 prefix48 372872
     (opens prefix48) (succProd prefix48) prefix48.prod = true := by decide +kernel
 theorem excluded48 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1587,8 +1365,6 @@ theorem excluded48 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified48
 
 def prefix49 : List ℕ := [524287, 197887, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified49 : multi [] excluded 1024 prefix49 524288
     (opens prefix49) (succProd prefix49) prefix49.prod = true := by decide +kernel
 theorem excluded49 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1596,8 +1372,6 @@ theorem excluded49 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified49
 
 def prefix50 : List ℕ := [262111, 197887, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified50 : multi [(prefix47, 524222), (prefix48, 372872)] excluded 1024 prefix50 262112
     (opens prefix50) (succProd prefix50) prefix50.prod = true := by decide +kernel
 theorem excluded50 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1610,8 +1384,6 @@ theorem excluded50 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified50
 
 def prefix51 : List ℕ := [372871, 262111, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified51 : multi [] excluded 1024 prefix51 372872
     (opens prefix51) (succProd prefix51) prefix51.prod = true := by decide +kernel
 theorem excluded51 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1619,8 +1391,6 @@ theorem excluded51 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified51
 
 def prefix52 : List ℕ := [197887, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified52 : multi [(prefix50, 262112), (prefix49, 524288), (prefix46, 524288)] excluded 1024 prefix52 197888
     (opens prefix52) (succProd prefix52) prefix52.prod = true := by decide +kernel
 theorem excluded52 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1634,8 +1404,6 @@ theorem excluded52 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified52
 
 def prefix53 : List ℕ := [262111, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified53 : multi [(prefix51, 372872)] excluded 1024 prefix53 262112
     (opens prefix53) (succProd prefix53) prefix53.prod = true := by decide +kernel
 theorem excluded53 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1647,8 +1415,6 @@ theorem excluded53 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified53
 
 def prefix54 : List ℕ := [131071, 24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified54 : multi [(prefix45, 262143), (prefix32, 524222), (prefix31, 524288), (prefix25, 791549), (prefix24, 1244864), (prefix22, 2097149)] excluded 1024 prefix54 131072
     (opens prefix54) (succProd prefix54) prefix54.prod = true := by decide +kernel
 theorem excluded54 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1665,8 +1431,6 @@ theorem excluded54 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified54
 
 def prefix55 : List ℕ := [24571, 8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified55 : multi [(prefix54, 131072), (prefix52, 197888), (prefix53, 262112)] excluded 1024 prefix55 98285
     (opens prefix55) (succProd prefix55) prefix55.prod = true := by decide +kernel
 theorem excluded55 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1680,8 +1444,6 @@ theorem excluded55 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified55
 
 def prefix56 : List ℕ := [11743, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified56 : multi [] excluded 1024 prefix56 23487
     (opens prefix56) (succProd prefix56) prefix56.prod = true := by decide +kernel
 theorem excluded56 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1689,8 +1451,6 @@ theorem excluded56 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified56
 
 def prefix57 : List ℕ := [8191, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified57 : multi [(prefix55, 98285)] excluded 1024 prefix57 8192
     (opens prefix57) (succProd prefix57) prefix57.prod = true := by decide +kernel
 theorem excluded57 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1702,8 +1462,6 @@ theorem excluded57 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified57
 
 def prefix58 : List ℕ := [11743, 6143, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified58 : multi [(prefix56, 23487)] excluded 1024 prefix58 11744
     (opens prefix58) (succProd prefix58) prefix58.prod = true := by decide +kernel
 theorem excluded58 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1715,8 +1473,6 @@ theorem excluded58 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified58
 
 def prefix59 : List ℕ := [8191, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified59 : multi [(prefix20, 11744), (prefix19, 13568), (prefix18, 35228)] excluded 1024 prefix59 8192
     (opens prefix59) (succProd prefix59) prefix59.prod = true := by decide +kernel
 theorem excluded59 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1730,8 +1486,6 @@ theorem excluded59 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified59
 
 def prefix60 : List ℕ := [4637, 367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified60 : multi [] excluded 1024 prefix60 4638
     (opens prefix60) (succProd prefix60) prefix60.prod = true := by decide +kernel
 theorem excluded60 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1739,8 +1493,6 @@ theorem excluded60 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified60
 
 def prefix61 : List ℕ := [367, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified61 : multi [(prefix59, 8192), (prefix57, 8192), (prefix58, 11744)] excluded 1024 prefix61 5873
     (opens prefix61) (succProd prefix61) prefix61.prod = true := by decide +kernel
 theorem excluded61 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1754,8 +1506,6 @@ theorem excluded61 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified61
 
 def prefix62 : List ℕ := [4194271, 623851, 524287, 131071, 6781, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified62 : multi [] excluded 1024 prefix62 4194272
     (opens prefix62) (succProd prefix62) prefix62.prod = true := by decide +kernel
 theorem excluded62 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1763,8 +1513,6 @@ theorem excluded62 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified62
 
 def prefix63 : List ℕ := [50200543, 23928823, 2991103, 1568767, 1048573, 524287, 131071, 6781, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified63 : multi [] excluded 1024 prefix63 50200544
     (opens prefix63) (succProd prefix63) prefix63.prod = true := by decide +kernel
 theorem excluded63 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1772,8 +1520,6 @@ theorem excluded63 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified63
 
 def prefix64 : List ℕ := [23928823, 2991103, 1568767, 1048573, 524287, 131071, 6781, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified64 : multi [(prefix63, 50200544)] excluded 1024 prefix64 23928824
     (opens prefix64) (succProd prefix64) prefix64.prod = true := by decide +kernel
 theorem excluded64 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1785,8 +1531,6 @@ theorem excluded64 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified64
 
 def prefix65 : List ℕ := [4194271, 1568767, 1048573, 524287, 131071, 6781, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified65 : multi [] excluded 1024 prefix65 4194272
     (opens prefix65) (succProd prefix65) prefix65.prod = true := by decide +kernel
 theorem excluded65 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1794,8 +1538,6 @@ theorem excluded65 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified65
 
 def prefix66 : List ℕ := [2991103, 1568767, 1048573, 524287, 131071, 6781, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified66 : multi [(prefix64, 23928824)] excluded 1024 prefix66 2991104
     (opens prefix66) (succProd prefix66) prefix66.prod = true := by decide +kernel
 theorem excluded66 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1807,8 +1549,6 @@ theorem excluded66 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified66
 
 def prefix67 : List ℕ := [1048573, 524287, 131071, 6781, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified67 : multi [] excluded 1024 prefix67 2097147
     (opens prefix67) (succProd prefix67) prefix67.prod = true := by decide +kernel
 theorem excluded67 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1816,8 +1556,6 @@ theorem excluded67 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified67
 
 def prefix68 : List ℕ := [1048573, 524287, 131071, 6781, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified68 : multi [(prefix67, 2097147), (prefix66, 2991104), (prefix65, 4194272)] excluded 1024 prefix68 1048574
     (opens prefix68) (succProd prefix68) prefix68.prod = true := by decide +kernel
 theorem excluded68 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1831,8 +1569,6 @@ theorem excluded68 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified68
 
 def prefix69 : List ℕ := [524287, 131071, 6781, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified69 : multi [] excluded 1024 prefix69 1048575
     (opens prefix69) (succProd prefix69) prefix69.prod = true := by decide +kernel
 theorem excluded69 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1840,8 +1576,6 @@ theorem excluded69 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified69
 
 def prefix70 : List ℕ := [524287, 131071, 6781, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified70 : multi [(prefix68, 1048574), (prefix69, 1048575), (prefix62, 4194272)] excluded 1024 prefix70 524288
     (opens prefix70) (succProd prefix70) prefix70.prod = true := by decide +kernel
 theorem excluded70 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1855,8 +1589,6 @@ theorem excluded70 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified70
 
 def prefix71 : List ℕ := [197887, 6781, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified71 : multi [] excluded 1024 prefix71 395775
     (opens prefix71) (succProd prefix71) prefix71.prod = true := by decide +kernel
 theorem excluded71 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1864,8 +1596,6 @@ theorem excluded71 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified71
 
 def prefix72 : List ℕ := [433981, 216991, 6781, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified72 : multi [] excluded 1024 prefix72 433982
     (opens prefix72) (succProd prefix72) prefix72.prod = true := by decide +kernel
 theorem excluded72 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1873,8 +1603,6 @@ theorem excluded72 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified72
 
 def prefix73 : List ℕ := [131071, 6781, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified73 : multi [(prefix70, 524288)] excluded 1024 prefix73 131072
     (opens prefix73) (succProd prefix73) prefix73.prod = true := by decide +kernel
 theorem excluded73 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1886,8 +1614,6 @@ theorem excluded73 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified73
 
 def prefix74 : List ℕ := [197887, 6781, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified74 : multi [(prefix71, 395775)] excluded 1024 prefix74 197888
     (opens prefix74) (succProd prefix74) prefix74.prod = true := by decide +kernel
 theorem excluded74 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1899,8 +1625,6 @@ theorem excluded74 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified74
 
 def prefix75 : List ℕ := [216991, 6781, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified75 : multi [(prefix72, 433982)] excluded 1024 prefix75 216992
     (opens prefix75) (succProd prefix75) prefix75.prod = true := by decide +kernel
 theorem excluded75 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1912,8 +1636,6 @@ theorem excluded75 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified75
 
 def prefix76 : List ℕ := [6781, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified76 : multi [(prefix73, 131072), (prefix74, 197888), (prefix75, 216992)] excluded 1024 prefix76 108497
     (opens prefix76) (succProd prefix76) prefix76.prod = true := by decide +kernel
 theorem excluded76 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1927,8 +1649,6 @@ theorem excluded76 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified76
 
 def prefix77 : List ℕ := [27127, 8191, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified77 : multi [] excluded 1024 prefix77 108509
     (opens prefix77) (succProd prefix77) prefix77.prod = true := by decide +kernel
 theorem excluded77 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1936,8 +1656,6 @@ theorem excluded77 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified77
 
 def prefix78 : List ℕ := [262111, 197887, 131071, 94207, 8191, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified78 : multi [] excluded 1024 prefix78 262112
     (opens prefix78) (succProd prefix78) prefix78.prod = true := by decide +kernel
 theorem excluded78 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1945,8 +1663,6 @@ theorem excluded78 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified78
 
 def prefix79 : List ℕ := [47857153, 23928577, 2096893, 1048447, 524287, 197887, 131071, 98047, 94207, 8191, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified79 : multi [] excluded 1024 prefix79 47857154
     (opens prefix79) (succProd prefix79) prefix79.prod = true := by decide +kernel
 theorem excluded79 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1954,8 +1670,6 @@ theorem excluded79 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified79
 
 def prefix80 : List ℕ := [201053191, 111116287, 67108351, 16777183, 2096893, 1048447, 524287, 197887, 131071, 98047, 94207, 8191, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified80 : multi [] excluded 1024 prefix80 201053192
     (opens prefix80) (succProd prefix80) prefix80.prod = true := by decide +kernel
 theorem excluded80 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1963,8 +1677,6 @@ theorem excluded80 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified80
 
 def prefix81 : List ℕ := [111116287, 101318143, 67108351, 16777183, 2096893, 1048447, 524287, 197887, 131071, 98047, 94207, 8191, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified81 : multi [] excluded 1024 prefix81 111116288
     (opens prefix81) (succProd prefix81) prefix81.prod = true := by decide +kernel
 theorem excluded81 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1972,8 +1684,6 @@ theorem excluded81 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified81
 
 def prefix82 : List ℕ := [111116287, 67108351, 16777183, 2096893, 1048447, 524287, 197887, 131071, 98047, 94207, 8191, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified82 : multi [(prefix80, 201053192)] excluded 1024 prefix82 111116288
     (opens prefix82) (succProd prefix82) prefix82.prod = true := by decide +kernel
 theorem excluded82 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1985,8 +1695,6 @@ theorem excluded82 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified82
 
 def prefix83 : List ℕ := [99615751, 67108351, 16777183, 2096893, 1048447, 524287, 197887, 131071, 98047, 94207, 8191, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified83 : multi [] excluded 1024 prefix83 99615752
     (opens prefix83) (succProd prefix83) prefix83.prod = true := by decide +kernel
 theorem excluded83 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -1994,8 +1702,6 @@ theorem excluded83 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified83
 
 def prefix84 : List ℕ := [16777183, 2096893, 1048447, 524287, 197887, 131071, 98047, 94207, 8191, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified84 : multi [] excluded 1024 prefix84 67108733
     (opens prefix84) (succProd prefix84) prefix84.prod = true := by decide +kernel
 theorem excluded84 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2003,8 +1709,6 @@ theorem excluded84 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified84
 
 def prefix85 : List ℕ := [16777183, 2096893, 1048447, 524287, 197887, 131071, 98047, 94207, 8191, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified85 : multi [(prefix84, 67108733), (prefix82, 111116288), (prefix83, 99615752), (prefix81, 111116288)] excluded 1024 prefix85 16777184
     (opens prefix85) (succProd prefix85) prefix85.prod = true := by decide +kernel
 theorem excluded85 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2019,8 +1723,6 @@ theorem excluded85 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified85
 
 def prefix86 : List ℕ := [2096893, 1048447, 524287, 197887, 131071, 98047, 94207, 8191, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified86 : multi [(prefix85, 16777184), (prefix79, 47857154)] excluded 1024 prefix86 2096894
     (opens prefix86) (succProd prefix86) prefix86.prod = true := by decide +kernel
 theorem excluded86 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2033,8 +1735,6 @@ theorem excluded86 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified86
 
 def prefix87 : List ℕ := [524287, 197887, 131071, 98047, 94207, 8191, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified87 : multi [(prefix86, 2096894)] excluded 1024 prefix87 524288
     (opens prefix87) (succProd prefix87) prefix87.prod = true := by decide +kernel
 theorem excluded87 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2046,8 +1746,6 @@ theorem excluded87 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified87
 
 def prefix88 : List ℕ := [1073733343, 222232447, 202637311, 33554167, 4194271, 1736191, 524287, 524221, 262111, 131071, 98047, 94207, 8191, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified88 : multi [] excluded 1024 prefix88 2147466687
     (opens prefix88) (succProd prefix88) prefix88.prod = true := by decide +kernel
 theorem excluded88 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2055,8 +1753,6 @@ theorem excluded88 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified88
 
 def prefix89 : List ℕ := [1073733343, 222232447, 202637311, 33554167, 4194271, 1736191, 524287, 524221, 262111, 131071, 98047, 94207, 8191, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified89 : multi [(prefix88, 2147466687)] excluded 1024 prefix89 1073733344
     (opens prefix89) (succProd prefix89) prefix89.prod = true := by decide +kernel
 theorem excluded89 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2068,8 +1764,6 @@ theorem excluded89 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified89
 
 def prefix90 : List ℕ := [222232447, 202637311, 33554167, 4194271, 1736191, 524287, 524221, 262111, 131071, 98047, 94207, 8191, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified90 : multi [(prefix89, 1073733344)] excluded 1024 prefix90 222232448
     (opens prefix90) (succProd prefix90) prefix90.prod = true := by decide +kernel
 theorem excluded90 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2081,8 +1775,6 @@ theorem excluded90 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified90
 
 def prefix91 : List ℕ := [222232447, 33554167, 4194271, 1736191, 524287, 524221, 262111, 131071, 98047, 94207, 8191, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified91 : multi [] excluded 1024 prefix91 222232448
     (opens prefix91) (succProd prefix91) prefix91.prod = true := by decide +kernel
 theorem excluded91 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2090,8 +1782,6 @@ theorem excluded91 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified91
 
 def prefix92 : List ℕ := [99615751, 33554167, 4194271, 1736191, 524287, 524221, 262111, 131071, 98047, 94207, 8191, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified92 : multi [] excluded 1024 prefix92 99615752
     (opens prefix92) (succProd prefix92) prefix92.prod = true := by decide +kernel
 theorem excluded92 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2099,8 +1789,6 @@ theorem excluded92 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified92
 
 def prefix93 : List ℕ := [4194271, 1736191, 524287, 524221, 262111, 131071, 98047, 94207, 8191, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified93 : multi [(prefix92, 99615752), (prefix91, 222232448), (prefix90, 222232448)] excluded 1024 prefix93 4194272
     (opens prefix93) (succProd prefix93) prefix93.prod = true := by decide +kernel
 theorem excluded93 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2114,8 +1802,6 @@ theorem excluded93 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified93
 
 def prefix94 : List ℕ := [524221, 262111, 131071, 98047, 94207, 8191, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified94 : multi [(prefix93, 4194272)] excluded 1024 prefix94 524222
     (opens prefix94) (succProd prefix94) prefix94.prod = true := by decide +kernel
 theorem excluded94 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2127,8 +1813,6 @@ theorem excluded94 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified94
 
 def prefix95 : List ℕ := [262111, 131071, 98047, 94207, 8191, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified95 : multi [(prefix94, 524222)] excluded 1024 prefix95 262112
     (opens prefix95) (succProd prefix95) prefix95.prod = true := by decide +kernel
 theorem excluded95 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2140,8 +1824,6 @@ theorem excluded95 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified95
 
 def prefix96 : List ℕ := [197887, 98047, 94207, 8191, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified96 : multi [] excluded 1024 prefix96 197888
     (opens prefix96) (succProd prefix96) prefix96.prod = true := by decide +kernel
 theorem excluded96 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2149,8 +1831,6 @@ theorem excluded96 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified96
 
 def prefix97 : List ℕ := [131071, 98047, 94207, 8191, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified97 : multi [(prefix95, 262112), (prefix87, 524288)] excluded 1024 prefix97 131072
     (opens prefix97) (succProd prefix97) prefix97.prod = true := by decide +kernel
 theorem excluded97 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2163,8 +1843,6 @@ theorem excluded97 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified97
 
 def prefix98 : List ℕ := [131071, 94207, 8191, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified98 : multi [(prefix78, 262112)] excluded 1024 prefix98 131072
     (opens prefix98) (succProd prefix98) prefix98.prod = true := by decide +kernel
 theorem excluded98 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2176,8 +1854,6 @@ theorem excluded98 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified98
 
 def prefix99 : List ℕ := [197887, 131071, 98047, 8191, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified99 : multi [] excluded 1024 prefix99 197888
     (opens prefix99) (succProd prefix99) prefix99.prod = true := by decide +kernel
 theorem excluded99 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2185,8 +1861,6 @@ theorem excluded99 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified99
 
 def prefix100 : List ℕ := [131071, 98047, 8191, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified100 : multi [(prefix99, 197888)] excluded 1024 prefix100 131072
     (opens prefix100) (succProd prefix100) prefix100.prod = true := by decide +kernel
 theorem excluded100 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2198,8 +1872,6 @@ theorem excluded100 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified100
 
 def prefix101 : List ℕ := [131071, 8191, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified101 : multi [] excluded 1024 prefix101 131072
     (opens prefix101) (succProd prefix101) prefix101.prod = true := by decide +kernel
 theorem excluded101 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2207,8 +1879,6 @@ theorem excluded101 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified101
 
 def prefix102 : List ℕ := [94207, 8191, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified102 : multi [(prefix98, 131072), (prefix97, 131072), (prefix96, 197888)] excluded 1024 prefix102 94208
     (opens prefix102) (succProd prefix102) prefix102.prod = true := by decide +kernel
 theorem excluded102 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2222,8 +1892,6 @@ theorem excluded102 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified102
 
 def prefix103 : List ℕ := [98047, 8191, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified103 : multi [(prefix100, 131072)] excluded 1024 prefix103 98048
     (opens prefix103) (succProd prefix103) prefix103.prod = true := by decide +kernel
 theorem excluded103 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2235,8 +1903,6 @@ theorem excluded103 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified103
 
 def prefix104 : List ℕ := [6781, 3391, 383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified104 : multi [(prefix76, 108497)] excluded 1024 prefix104 6782
     (opens prefix104) (succProd prefix104) prefix104.prod = true := by decide +kernel
 theorem excluded104 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2248,8 +1914,6 @@ theorem excluded104 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified104
 
 def prefix105 : List ℕ := [383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified105 : multi [(prefix104, 6782), (prefix102, 94208), (prefix103, 98048), (prefix101, 131072), (prefix77, 108509)] excluded 1024 prefix105 3065
     (opens prefix105) (succProd prefix105) prefix105.prod = true := by decide +kernel
 theorem excluded105 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2265,8 +1929,6 @@ theorem excluded105 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified105
 
 def prefix106 : List ℕ := [127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified106 : multi [] excluded 1024 prefix106 509
     (opens prefix106) (succProd prefix106) prefix106.prod = true := by decide +kernel
 theorem excluded106 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2274,8 +1936,6 @@ theorem excluded106 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified106
 
 def prefix107 : List ℕ := [383, 127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified107 : multi [(prefix105, 3065)] excluded 1024 prefix107 384
     (opens prefix107) (succProd prefix107) prefix107.prod = true := by decide +kernel
 theorem excluded107 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2287,8 +1947,6 @@ theorem excluded107 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified107
 
 def prefix108 : List ℕ := [16777183, 4194271, 3135487, 652411, 524287, 131071, 16381, 8191, 1531, 383, 367, 211, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified108 : multi [] excluded 1024 prefix108 16777184
     (opens prefix108) (succProd prefix108) prefix108.prod = true := by decide +kernel
 theorem excluded108 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2296,8 +1954,6 @@ theorem excluded108 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified108
 
 def prefix109 : List ℕ := [4194271, 3135487, 652411, 524287, 131071, 16381, 8191, 1531, 383, 367, 211, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified109 : multi [(prefix108, 16777184)] excluded 1024 prefix109 4194272
     (opens prefix109) (succProd prefix109) prefix109.prod = true := by decide +kernel
 theorem excluded109 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2309,8 +1965,6 @@ theorem excluded109 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified109
 
 def prefix110 : List ℕ := [3135487, 652411, 524287, 131071, 16381, 8191, 1531, 383, 367, 211, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified110 : multi [(prefix109, 4194272)] excluded 1024 prefix110 3135488
     (opens prefix110) (succProd prefix110) prefix110.prod = true := by decide +kernel
 theorem excluded110 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2322,8 +1976,6 @@ theorem excluded110 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified110
 
 def prefix111 : List ℕ := [3135487, 1728511, 1048573, 524287, 131071, 16381, 8191, 1531, 383, 367, 211, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified111 : multi [] excluded 1024 prefix111 3135488
     (opens prefix111) (succProd prefix111) prefix111.prod = true := by decide +kernel
 theorem excluded111 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2331,8 +1983,6 @@ theorem excluded111 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified111
 
 def prefix112 : List ℕ := [1728511, 1048573, 524287, 131071, 16381, 8191, 1531, 383, 367, 211, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified112 : multi [(prefix111, 3135488)] excluded 1024 prefix112 1728512
     (opens prefix112) (succProd prefix112) prefix112.prod = true := by decide +kernel
 theorem excluded112 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2344,8 +1994,6 @@ theorem excluded112 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified112
 
 def prefix113 : List ℕ := [652411, 524287, 131071, 16381, 8191, 1531, 383, 367, 211, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified113 : multi [(prefix110, 3135488)] excluded 1024 prefix113 652412
     (opens prefix113) (succProd prefix113) prefix113.prod = true := by decide +kernel
 theorem excluded113 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2357,8 +2005,6 @@ theorem excluded113 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified113
 
 def prefix114 : List ℕ := [524287, 131071, 16381, 8191, 1531, 383, 367, 211, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified114 : multi [(prefix113, 652412), (prefix112, 1728512)] excluded 1024 prefix114 524288
     (opens prefix114) (succProd prefix114) prefix114.prod = true := by decide +kernel
 theorem excluded114 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2371,8 +2017,6 @@ theorem excluded114 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified114
 
 def prefix115 : List ℕ := [195967, 16381, 8191, 1531, 383, 367, 211, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified115 : multi [] excluded 1024 prefix115 195968
     (opens prefix115) (succProd prefix115) prefix115.prod = true := by decide +kernel
 theorem excluded115 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2380,8 +2024,6 @@ theorem excluded115 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified115
 
 def prefix116 : List ℕ := [154873, 16381, 8191, 1531, 383, 367, 211, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified116 : multi [] excluded 1024 prefix116 154874
     (opens prefix116) (succProd prefix116) prefix116.prod = true := by decide +kernel
 theorem excluded116 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2389,8 +2031,6 @@ theorem excluded116 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified116
 
 def prefix117 : List ℕ := [16381, 8191, 1531, 383, 367, 211, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified117 : multi [(prefix115, 195968), (prefix116, 154874), (prefix114, 524288)] excluded 1024 prefix117 16382
     (opens prefix117) (succProd prefix117) prefix117.prod = true := by decide +kernel
 theorem excluded117 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2404,8 +2044,6 @@ theorem excluded117 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified117
 
 def prefix118 : List ℕ := [383, 367, 211, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified118 : multi [(prefix117, 16382)] excluded 1024 prefix118 384
     (opens prefix118) (succProd prefix118) prefix118.prod = true := by decide +kernel
 theorem excluded118 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2417,8 +2055,6 @@ theorem excluded118 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified118
 
 def prefix119 : List ℕ := [131071, 107773, 94207, 53887, 6121, 3061, 1531, 421, 383, 211, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified119 : multi [] excluded 1024 prefix119 131072
     (opens prefix119) (succProd prefix119) prefix119.prod = true := by decide +kernel
 theorem excluded119 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2426,8 +2062,6 @@ theorem excluded119 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified119
 
 def prefix120 : List ℕ := [94207, 53887, 6121, 3061, 1531, 421, 383, 211, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified120 : multi [(prefix119, 131072)] excluded 1024 prefix120 94208
     (opens prefix120) (succProd prefix120) prefix120.prod = true := by decide +kernel
 theorem excluded120 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2439,8 +2073,6 @@ theorem excluded120 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified120
 
 def prefix121 : List ℕ := [53887, 6121, 3061, 1531, 421, 383, 211, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified121 : multi [(prefix120, 94208)] excluded 1024 prefix121 53888
     (opens prefix121) (succProd prefix121) prefix121.prod = true := by decide +kernel
 theorem excluded121 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2452,8 +2084,6 @@ theorem excluded121 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified121
 
 def prefix122 : List ℕ := [4505791, 4194271, 524287, 197887, 131071, 53887, 16381, 8191, 3061, 1531, 421, 383, 211, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified122 : multi [] excluded 1024 prefix122 18023165
     (opens prefix122) (succProd prefix122) prefix122.prod = true := by decide +kernel
 theorem excluded122 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2461,8 +2091,6 @@ theorem excluded122 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified122
 
 def prefix123 : List ℕ := [4505791, 4194271, 524287, 197887, 131071, 53887, 16381, 8191, 3061, 1531, 421, 383, 211, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified123 : multi [(prefix122, 18023165)] excluded 1024 prefix123 4505792
     (opens prefix123) (succProd prefix123) prefix123.prod = true := by decide +kernel
 theorem excluded123 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2474,8 +2102,6 @@ theorem excluded123 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified123
 
 def prefix124 : List ℕ := [197887, 131071, 53887, 16381, 8191, 3061, 1531, 421, 383, 211, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified124 : multi [(prefix123, 4505792)] excluded 1024 prefix124 197888
     (opens prefix124) (succProd prefix124) prefix124.prod = true := by decide +kernel
 theorem excluded124 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2487,8 +2113,6 @@ theorem excluded124 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified124
 
 def prefix125 : List ℕ := [53887, 16381, 8191, 3061, 1531, 421, 383, 211, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified125 : multi [(prefix124, 197888)] excluded 1024 prefix125 107775
     (opens prefix125) (succProd prefix125) prefix125.prod = true := by decide +kernel
 theorem excluded125 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2500,8 +2124,6 @@ theorem excluded125 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified125
 
 def prefix126 : List ℕ := [16381, 8191, 3061, 1531, 421, 383, 211, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified126 : multi [] excluded 1024 prefix126 131049
     (opens prefix126) (succProd prefix126) prefix126.prod = true := by decide +kernel
 theorem excluded126 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2509,8 +2131,6 @@ theorem excluded126 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified126
 
 def prefix127 : List ℕ := [16381, 8191, 3061, 1531, 421, 383, 211, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified127 : multi [(prefix126, 131049), (prefix125, 107775)] excluded 1024 prefix127 16382
     (opens prefix127) (succProd prefix127) prefix127.prod = true := by decide +kernel
 theorem excluded127 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2523,8 +2143,6 @@ theorem excluded127 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified127
 
 def prefix128 : List ℕ := [1531, 421, 383, 211, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified128 : multi [(prefix127, 16382), (prefix121, 53888)] excluded 1024 prefix128 1532
     (opens prefix128) (succProd prefix128) prefix128.prod = true := by decide +kernel
 theorem excluded128 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2537,8 +2155,6 @@ theorem excluded128 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified128
 
 def prefix129 : List ℕ := [211, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified129 : multi [(prefix118, 384), (prefix128, 1532)] excluded 1024 prefix129 212
     (opens prefix129) (succProd prefix129) prefix129.prod = true := by decide +kernel
 theorem excluded129 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2551,8 +2167,6 @@ theorem excluded129 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified129
 
 def prefix130 : List ℕ := [191, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified130 : multi [] excluded 1024 prefix130 192
     (opens prefix130) (succProd prefix130) prefix130.prod = true := by decide +kernel
 theorem excluded130 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2560,8 +2174,6 @@ theorem excluded130 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   multi_chunk context _ excluded (fun _ _ h => absurd h List.not_mem_nil) _ _ _ verified130
 
 def prefix131 : List ℕ := [127, 23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified131 : multi [(prefix106, 509), (prefix107, 384), (prefix60, 4638), (prefix61, 5873), (prefix3, 27128), (prefix8, 11744), (prefix7, 32765)] excluded 1024 prefix131 128
     (opens prefix131) (succProd prefix131) prefix131.prod = true := by decide +kernel
 theorem excluded131 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
@@ -2579,8 +2191,6 @@ theorem excluded131 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :
   ) _ _ _ verified131
 
 def prefix132 : List ℕ := [23, 53, 5, 7, 11, 13, 17, 19, 43, 103, 617, 773, 398581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem verified132 : multi [(prefix131, 128), (prefix129, 212), (prefix130, 192)] excluded 1024 prefix132 5
     (opens prefix132) (succProd prefix132) prefix132.prod = true := by decide +kernel
 theorem excluded132 {P : Finset ℕ} {m : ℕ} (context : Ctx P m) :

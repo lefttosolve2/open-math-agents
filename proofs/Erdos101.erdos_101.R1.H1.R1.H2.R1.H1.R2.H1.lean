@@ -1,17 +1,9 @@
 import OMAReductions.R_Erdos101_erdos_101_R1_H1_R1_H2_R1_H1_R2
 
-
-
 namespace ScratchR1H1R1H2R1H1
 
 open EuclideanGeometry MvPolynomial
 open scoped Classical
-
-private lemma line_eq_of_four_line {S : Finset ℝ²} {L : AffineSubspace ℝ ℝ²}
-    (hL : L ∈ linesWithPointsFor 4 (S : Set ℝ²)) {p q : ℝ²}
-    (hp : p ∈ L) (hq : q ∈ L) (hne : p ≠ q) : line[ℝ, p, q] = L := by
-  obtain ⟨⟨a, _, b, _, _, rfl⟩, _⟩ := hL
-  exact affineSpan_pair_eq_of_mem_of_mem_of_ne hp hq hne
 
 theorem r2_h1 :
     ∀ τ : ℝ, 0 < τ → ∃ N : ℕ,
@@ -34,8 +26,8 @@ theorem r2_h1 :
     intro L1 hL1 L2 hL2
     obtain ⟨hL1A, x1, hx1L, hx1ne, hx10⟩ := Finset.mem_filter.mp hL1
     obtain ⟨hL2A, x2, hx2L, hx2ne, hx20⟩ := Finset.mem_filter.mp hL2
-    have hL1eq : line[ℝ, p, x1] = L1 := line_eq_of_four_line (hA L1 hL1A).2.1 (hA L1 hL1A).1 hx1L hx1ne.symm
-    have hL2eq : line[ℝ, p, x2] = L2 := line_eq_of_four_line (hA L2 hL2A).2.1 (hA L2 hL2A).1 hx2L hx2ne.symm
+    have hL1eq : line[ℝ, p, x1] = L1 := OMA.R_Erdos101_erdos_101_R1.line_through (hA L1 hL1A).2.1 (hA L1 hL1A).1 hx1L hx1ne.symm
+    have hL2eq : line[ℝ, p, x2] = L2 := OMA.R_Erdos101_erdos_101_R1.line_through (hA L2 hL2A).2.1 (hA L2 hL2A).1 hx2L hx2ne.symm
     have hdy1 : x1 1 - p 1 ≠ 0 := by
       intro h0
       apply hx1ne
@@ -56,7 +48,7 @@ theorem r2_h1 :
         field_simp [hdy1]; ring
     have hx2_in : x2 ∈ line[ℝ, p, x1] := hx2_eq ▸ AffineMap.lineMap_mem_affineSpan_pair _ p x1
     have hx2L1 : x2 ∈ L1 := by rwa [← hL1eq]
-    have h21 : line[ℝ, p, x2] = L1 := line_eq_of_four_line (hA L1 hL1A).2.1 (hA L1 hL1A).1 hx2L1 hx2ne.symm
+    have h21 : line[ℝ, p, x2] = L1 := OMA.R_Erdos101_erdos_101_R1.line_through (hA L1 hL1A).2.1 (hA L1 hL1A).1 hx2L1 hx2ne.symm
     exact h21.symm.trans hL2eq
   let A' := A.filter (fun L => ¬ ∃ x ∈ L, x ≠ p ∧ x 0 = p 0)
   have hpart : V.card + A'.card = A.card := Finset.card_filter_add_card_filter_not _

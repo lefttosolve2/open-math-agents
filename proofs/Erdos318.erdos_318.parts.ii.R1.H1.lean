@@ -1,7 +1,8 @@
 import OMAReductions.R_Erdos318_erdos_318_parts_ii_R1
+set_option maxHeartbeats 2000000 in
+section
 
 -- Step Erdos318.erdos_318.parts.ii.R1.H1: hypothesis H1 of reduction Erdos318.erdos_318.parts.ii.R1
--- Credit: @iLc0
 
 /-!
 # Erdős 318 (ii), étape R1.H1 : le théorème « circle » de Larsen pour `D = Z \ E`
@@ -922,100 +923,6 @@ namespace OMA.E318H1R
 
 open Finset
 
-/-- Structure de `Z` et de `E`. -/
-theorem Zstruct (N : ℕ) (hN : 2 ≤ N) (B Q Z E : Finset ℕ)
-    (hB : B = ((range (N * 2 ^ N)).filter
-      (fun n => 0 < n ∧ ∀ p ∈ n.primeFactors, p ≤ N)).image (· ^ 2))
-    (hQ : Q = ((range (N * 2 ^ N)).filter (fun p => p.Prime ∧ N < p)).image (· ^ 2))
-    (hZ : Z = (B ×ˢ Q.powerset).image (fun x => x.1 * ∏ q ∈ x.2, q))
-    (hE : E = B.filter (· < N ^ 4)) :
-    (∀ z ∈ Z, IsSquare z ∧ 0 < z) ∧ E ⊆ Z ∧ 1 ∈ E ∧
-      (∀ e ∈ E, e = 1 ∨ ∃ d : ℕ, 2 ≤ d ∧ d + 1 ≤ N ^ 2 ∧ e = d ^ 2) ∧
-      (∀ d ∈ Z \ E, N ^ 2 < d) ∧ (Z \ E).Nonempty ∧
-      (∀ a : ℕ, 2 ≤ a → a ≤ N → a ^ 2 ∈ Z) := by
-  classical
-  have hpos : 0 < N := by omega
-  have hbound : N ^ 2 < N * 2 ^ N := by
-    simpa only [sq] using Nat.mul_lt_mul_of_pos_left
-      (show N < 2 ^ N from Nat.lt_two_pow_self) hpos
-  have hNsq : N < N ^ 2 := by nlinarith only [hN]
-  have hNfour : N ^ 2 < N ^ 4 := by
-    calc
-      N ^ 2 < (N ^ 2) ^ 2 := Nat.pow_lt_pow_left hNsq (by decide)
-      _ = N ^ 4 := by ring
-  have hBin {b : ℕ} : b ∈ B ↔ ∃ n : ℕ, n < N * 2 ^ N ∧ 0 < n ∧
-      (∀ p ∈ n.primeFactors, p ≤ N) ∧ n ^ 2 = b := by
-    rw [hB]
-    simp only [mem_image, mem_filter, mem_range]
-    constructor
-    · rintro ⟨n, ⟨hr, hn, hp⟩, heq⟩
-      exact ⟨n, hr, hn, hp, heq⟩
-    · rintro ⟨n, hr, hn, hp, heq⟩
-      exact ⟨n, ⟨hr, hn, hp⟩, heq⟩
-  have hQinfo {q : ℕ} (hq : q ∈ Q) : IsSquare q ∧ N ^ 2 < q := by
-    rw [hQ, mem_image] at hq
-    obtain ⟨p, hp, rfl⟩ := hq
-    exact ⟨⟨p, sq p⟩, Nat.pow_lt_pow_left (mem_filter.mp hp).2.2 (by decide)⟩
-  have hZin {z : ℕ} : z ∈ Z ↔ ∃ b ∈ B, ∃ s ⊆ Q, b * ∏ q ∈ s, q = z := by
-    rw [hZ, mem_image]
-    constructor
-    · rintro ⟨⟨b, s⟩, hbs, rfl⟩
-      exact ⟨b, (mem_product.mp hbs).1, s, mem_powerset.mp (mem_product.mp hbs).2, rfl⟩
-    · rintro ⟨b, hb, s, hs, rfl⟩
-      exact ⟨(b, s), mem_product.mpr ⟨hb, mem_powerset.mpr hs⟩, rfl⟩
-  have hBZ : B ⊆ Z := by
-    intro b hb
-    exact hZin.mpr ⟨b, hb, ∅, empty_subset _, by simp⟩
-  have hEin {e : ℕ} : e ∈ E ↔ e ∈ B ∧ e < N ^ 4 := by
-    rw [hE, mem_filter]
-  have hsmall {a : ℕ} (ha : 0 < a) (haN : a ≤ N) : a ^ 2 ∈ B :=
-    hBin.mpr ⟨a, haN.trans_lt (hNsq.trans hbound), ha,
-      fun _ hp => (Nat.le_of_mem_primeFactors hp).trans haN, rfl⟩
-  have hprod {s : Finset ℕ} (hs : s ⊆ Q) : 0 < ∏ q ∈ s, q :=
-    Finset.prod_pos fun q hq => (Nat.zero_le _).trans_lt (hQinfo (hs hq)).2
-  refine ⟨?_, fun e he => hBZ (hEin.mp he).1, ?_, ?_, ?_, ?_, ?_⟩
-  · intro z hz
-    obtain ⟨b, hb, s, hs, rfl⟩ := hZin.mp hz
-    obtain ⟨n, _, hn, _, rfl⟩ := hBin.mp hb
-    exact ⟨(show IsSquare (n ^ 2) from ⟨n, sq n⟩).mul
-      (Finset.isSquare_prod (fun q => q) fun q hq => (hQinfo (hs hq)).1),
-      Nat.mul_pos (pow_pos hn _) (hprod hs)⟩
-  · apply hEin.mpr
-    exact ⟨by simpa using hsmall (a := 1) (by decide) (by omega), by omega⟩
-  · intro e he
-    obtain ⟨hb, hlt⟩ := hEin.mp he
-    obtain ⟨n, _, hn, _, rfl⟩ := hBin.mp hb
-    by_cases h : n = 1
-    · left
-      simp [h]
-    · right
-      refine ⟨n, by omega, ?_, rfl⟩
-      by_contra! hle
-      have hge : N ^ 2 ≤ n := by omega
-      have hsq : (N ^ 2) ^ 2 ≤ n ^ 2 := Nat.pow_le_pow_left hge 2
-      nlinarith only [hsq, hlt]
-  · intro d hd
-    obtain ⟨hz, hne⟩ := mem_sdiff.mp hd
-    obtain ⟨b, hb, s, hs, rfl⟩ := hZin.mp hz
-    rcases s.eq_empty_or_nonempty with rfl | ⟨q, hq⟩
-    · simp only [prod_empty, mul_one] at hne ⊢
-      exact hNfour.trans_le (le_of_not_gt fun h => hne (hEin.mpr ⟨hb, h⟩))
-    · obtain ⟨n, _, hn, _, rfl⟩ := hBin.mp hb
-      have hdvd := Finset.dvd_prod_of_mem (fun t : ℕ => t) hq
-      have hle := Nat.le_of_dvd (hprod hs) hdvd
-      calc
-        N ^ 2 < q := (hQinfo (hs hq)).2
-        _ ≤ ∏ t ∈ s, t := hle
-        _ ≤ n ^ 2 * ∏ t ∈ s, t := Nat.le_mul_of_pos_left _ (pow_pos hn _)
-  · have hfour : N ^ 4 ∈ B := by
-      refine hBin.mpr ⟨N ^ 2, hbound, pow_pos hpos _, ?_, by ring⟩
-      intro p hp
-      rw [Nat.primeFactors_pow N (by decide : 2 ≠ 0)] at hp
-      exact Nat.le_of_mem_primeFactors hp
-    exact ⟨N ^ 4, mem_sdiff.mpr ⟨hBZ hfour, fun he => (lt_irrefl _) (hEin.mp he).2⟩⟩
-  · intro a ha haN
-    exact hBZ (hsmall (by omega) haN)
-
 /-- `m · w(T)` est entier quand `T ⊆ Z`, `m = ppcm Z`. -/
 theorem lcm_mul_sum_nat (Z T : Finset ℕ) (hT : T ⊆ Z) (hZ : ∀ z ∈ Z, 0 < z) :
     ∃ j : ℕ, ((Z.lcm id : ℕ) : ℝ) * ∑ t ∈ T, (1 : ℝ) / t = j := by
@@ -1163,7 +1070,7 @@ theorem circle_core :
   have hN₃ := (max_le_iff.mp hNs.1).2
   have hN₄ := (max_le_iff.mp hNs.2).1
   have hN' := (max_le_iff.mp hNs.2).2
-  obtain ⟨hz, hEZ, _, _, _, hne, _⟩ := Zstruct N hN' B Q Z E rfl rfl rfl rfl
+  obtain ⟨hz, hEZ, _, _, _, hne, _⟩ := OMA.E318H1A.a_Zstruct N hN' B Q Z E rfl rfl rfl rfl
   let D := Z \ E
   let m := Z.lcm id
   let q := ∑ t ∈ T, (1 : ℝ) / t - ∑ s ∈ S, (1 : ℝ) / s
@@ -1295,20 +1202,9 @@ namespace OMA.E318H1Mb
 
 open Finset
 
-lemma mb_phase (h d : ℕ) : 2 * Real.pi * Complex.I * ((h : ℂ) / d) =
-    ((2 * (Real.pi * ((h : ℝ) / d)) : ℝ) : ℂ) * Complex.I := by push_cast; ring
-
-lemma mb_sq (a x : ℝ) :
-    ‖(a : ℂ) + Complex.exp (((2 * (Real.pi * x) : ℝ) : ℂ) * Complex.I)‖ ^ 2 =
-      (a+1)^2 - 4*a*(Real.sin (Real.pi*x))^2 := by
-  rw [← Complex.normSq_eq_norm_sq, Complex.normSq_add, Complex.normSq_ofReal,
-    Complex.normSq_eq_norm_sq, Complex.norm_exp_ofReal_mul_I, Complex.re_ofReal_mul,
-    Complex.conj_re, Complex.exp_ofReal_mul_I_re, Real.cos_two_mul_eq_one_sub]
-  ring
-
 lemma mb_factor (α : ℝ) (h d : ℕ) (hα : 1 ≤ α) :
     ‖((α-1 : ℝ) : ℂ) + Complex.exp (2 * Real.pi * Complex.I * ((h : ℂ) / d))‖ ≤ α := by
-  rw [mb_phase]
+  rw [OMA.E318H1Ma.ma_phase]
   refine (norm_add_le _ _).trans ?_
   rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr hα),
     Complex.norm_exp_ofReal_mul_I]
@@ -1321,7 +1217,7 @@ lemma mb_good (α c : ℝ) (h d : ℕ) (hα : 101/100 ≤ α) (hα' : α ≤ 100
   let x := (h : ℝ)/d
   change c ≤ x at hx
   change x ≤ 1/2 at hx'
-  rw [mb_phase]
+  rw [OMA.E318H1Ma.ma_phase]
   have hs := Real.mul_le_sin (x := Real.pi*x) (mul_nonneg Real.pi_pos.le (hc.trans hx))
     (by nlinarith only [mul_nonneg (sub_nonneg.mpr hx') Real.pi_pos.le])
   rw [show 2 / Real.pi * (Real.pi * x) = 2*x by field_simp] at hs
@@ -1333,108 +1229,11 @@ lemma mb_good (α c : ℝ) (h d : ℕ) (hα : 101/100 ≤ α) (hα' : α ≤ 100
   have hα0 : 0 ≤ α := by linarith
   apply le_trans _ (mul_le_mul_of_nonneg_left (Real.add_one_le_exp (-(c^2/25))) hα0)
   apply (sq_le_sq₀ (norm_nonneg _) (mul_nonneg hα0 (by linarith))).mp
-  rw [mb_sq]
+  rw [OMA.E318H1Ma.ma_sq]
   nlinarith only [mul_nonneg (sub_nonneg.mpr hsq) (show 0 ≤ α-1 by linarith),
     mul_nonneg (sub_nonneg.mpr ha) (sq_nonneg c), sq_nonneg (α*c^2)]
 
-lemma mb_symm (a : ℝ) (m h d : ℕ) (hh : h ≤ m) (hd : d ∣ m) :
-    ‖(a : ℂ) + Complex.exp (2 * Real.pi * Complex.I * (((m-h : ℕ) : ℂ)/d))‖ =
-      ‖(a : ℂ) + Complex.exp (2 * Real.pi * Complex.I * ((h : ℂ)/d))‖ := by
-  by_cases hz : d = 0
-  · simp [hz]
-  rw [← Complex.norm_conj ((a : ℂ) + Complex.exp (2 * Real.pi * Complex.I * ((h : ℂ)/d)))]
-  congr 1
-  simp only [Nat.cast_sub hh, map_add, ← Complex.exp_conj, map_mul, map_div₀, map_ofNat,
-    Complex.conj_ofReal, Complex.conj_I, map_natCast]
-  congr 1
-  have he : 2 * Real.pi * Complex.I * (((m : ℂ) - h)/d) =
-      2 * Real.pi * (-Complex.I) * ((h : ℂ)/d) + (m / d : ℕ) * (2 * Real.pi * Complex.I) := by
-    rw [Nat.cast_div hd (by exact_mod_cast hz : (d : ℂ) ≠ 0)]; ring
-  rw [he, Complex.exp_add, Complex.exp_nat_mul_two_pi_mul_I, mul_one]
-
-lemma mb_prod (D G : Finset ℕ) (f : ℕ → ℂ) (α t : ℝ) (hα : 0 ≤ α) (hg : G ⊆ D)
-    (hall : ∀ d ∈ D, ‖f d‖ ≤ α) (hgood : ∀ d ∈ G, ‖f d‖ ≤ α * Real.exp (-t)) :
-    ‖∏ d ∈ D, f d‖ ≤ α ^ D.card * Real.exp (-(G.card*t)) := by
-  rw [norm_prod, ← Finset.prod_sdiff (f := fun d => ‖f d‖) hg]
-  calc
-    _ ≤ (∏ _d ∈ D \ G, α) * (∏ _d ∈ G, (α * Real.exp (-t))) := by
-      apply mul_le_mul
-      · exact prod_le_prod (fun _ _ => norm_nonneg _) fun d hd => hall d (mem_sdiff.mp hd).1
-      · exact prod_le_prod (fun _ _ => norm_nonneg _) hgood
-      · exact prod_nonneg fun _ _ => norm_nonneg _
-      · exact prod_nonneg fun _ _ => hα
-    _ = _ := by
-      rw [prod_const, prod_const, mul_pow, ← mul_assoc, ← pow_add,
-        card_sdiff_of_subset hg, Nat.sub_add_cancel (card_le_card hg), ← Real.exp_nat_mul]
-      congr 2; ring
-
 open Filter
-
-lemma mb_primes : ∀ᶠ y : ℕ in atTop,
-    (y : ℝ) / (2 * Real.log y) ≤ ((Nat.primesLE (8 * y) \ Nat.primesLE y).card : ℝ) := by
-  have he := (tendsto_natCast_atTop_atTop (R := ℝ)).eventually
-    (Chebyshev.eventually_primeCounting_le (ε := 1/10) (by norm_num))
-  filter_upwards [he, eventually_ge_atTop 32] with y hπ hy
-  rw [Nat.floor_natCast] at hπ
-  have hy' : 32 ≤ (y : ℝ) := by exact_mod_cast hy
-  have hpos : 0 < (y : ℝ) := by linarith
-  have hlog := Real.log_pos (by linarith : 1 < (y : ℝ))
-  have h8 := Real.log_pos (by linarith : 1 < 8 * (y : ℝ))
-  have h8le : Real.log (8 * (y : ℝ)) ≤ 2 * Real.log y := by
-    rw [Real.log_mul (by norm_num) hpos.ne']
-    linarith [Real.log_le_log (by norm_num : (0:ℝ) < 8) (by linarith : 8 ≤ (y:ℝ))]
-  have hsmall : Real.log (8 * (y : ℝ) + 1) ≤ y := by
-    calc
-      _ ≤ Real.log (18 * ((y : ℝ) / 2)) := Real.log_le_log (by positivity) (by linarith)
-      _ = Real.log 18 + Real.log ((y : ℝ) / 2) := Real.log_mul (by norm_num) (by positivity)
-      _ ≤ y := by linarith [Real.log_le_sub_one_of_pos (by positivity : 0 < (y:ℝ)/2),
-                              Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 18)]
-  have hlow := Chebyshev.pi_ge (8*y)
-  push_cast at hlow
-  have hkey := (div_le_iff₀ h8).mp hlow
-  have hprod := mul_le_mul_of_nonneg_left h8le
-    (by positivity : 0 ≤ (Nat.primeCounting (8*y) : ℝ))
-  have hlog2 : (5:ℝ)/8 ≤ Real.log 2 := by linarith [Real.log_two_gt_d9]
-  have hL : 2*(y:ℝ) ≤ Nat.primeCounting (8*y) * Real.log y := by
-    nlinarith [mul_le_mul_of_nonneg_right hlog2 hpos.le]
-  have hU := (le_div_iff₀ hlog).mp hπ
-  have hlog4 : Real.log 4 = 2 * Real.log 2 := by
-    rw [show (4:ℝ) = 2^2 by norm_num, Real.log_pow]; norm_num
-  have huc : Real.log 4 + 1/10 ≤ 3/2 := by rw [hlog4]; linarith [Real.log_two_lt_d9]
-  have hs : Nat.primesLE y ⊆ Nat.primesLE (8*y) := Nat.primesLE_mono (by omega)
-  have hc := Finset.card_le_card hs
-  simp only [Nat.primesLE_card_eq_primeCounting] at hc
-  rw [Finset.card_sdiff_of_subset hs]
-  simp only [Nat.primesLE_card_eq_primeCounting, Nat.cast_sub hc]
-  apply (div_le_iff₀ (by positivity)).mpr
-  nlinarith [mul_le_mul_of_nonneg_right huc hpos.le]
-
-lemma mb_square (N : ℕ) (B Q Z E : Finset ℕ)
-    (hB : B = ((range (N * 2 ^ N)).filter
-      (fun n => 0 < n ∧ ∀ p ∈ n.primeFactors, p ≤ N)).image (· ^ 2))
-    (hQ : Q = ((range (N * 2 ^ N)).filter (fun p => p.Prime ∧ N < p)).image (· ^ 2))
-    (hZ : Z = (B ×ˢ Q.powerset).image (fun x => x.1 * ∏ q ∈ x.2, q))
-    (hE : E = B.filter (· < N ^ 4)) {p : ℕ} (hp : p.Prime)
-    (hl : N < p) (hu : p < N * 2^N) : p^2 ∈ Z \ E := by
-  classical
-  have h1 : 1 ∈ B := by
-    rw [hB]
-    exact mem_image.mpr ⟨1, mem_filter.mpr ⟨mem_range.mpr (lt_trans hp.one_lt hu), by simp⟩, by simp⟩
-  have hq : p^2 ∈ Q := by
-    rw [hQ]
-    exact mem_image.mpr ⟨p, mem_filter.mpr ⟨mem_range.mpr hu, hp, hl⟩, rfl⟩
-  apply Finset.mem_sdiff.mpr
-  constructor
-  · rw [hZ]
-    exact mem_image.mpr ⟨(1,{p^2}), mem_product.mpr ⟨h1, mem_powerset.mpr (by simpa using hq)⟩, by simp⟩
-  · rw [hE]
-    intro he
-    have hb := (mem_filter.mp he).1
-    rw [hB] at hb
-    obtain ⟨n,hn,hnp⟩ := mem_image.mp hb
-    have heq : n = p := by simpa using hnp
-    subst n
-    exact hl.not_ge ((mem_filter.mp hn).2.2 p (by simp [hp.primeFactors]))
 
 lemma mb_growth : ∀ᶠ y : ℕ in atTop, ∀ N : ℕ, N ≤ y →
     409600 * Real.log (8 * (2 * (N:ℝ)^36 + 2)) ≤ (y:ℝ) / (2 * Real.log y) := by
@@ -1515,7 +1314,7 @@ lemma mb_geometry {N j : ℕ} (hl : N^2 < 2*j) (hu : j ≤ N^36)
 
 theorem plage_b_holds : OMA.E318H1R.H1 := by
   classical
-  obtain ⟨Y, hY⟩ := eventually_atTop.mp (mb_primes.and mb_growth)
+  obtain ⟨Y, hY⟩ := eventually_atTop.mp (OMA.E318H1Ma.ma_primes.and mb_growth)
   obtain ⟨K, hK⟩ := eventually_atTop.mp mb_power_growth
   refine ⟨max K Y, ?_⟩
   intro N hN B Q Z E m α hα hα'
@@ -1540,7 +1339,7 @@ theorem plage_b_holds : OMA.E318H1R.H1 := by
         ∀ d ∈ D, ‖f h d‖ = ‖f j d‖ := by
       rcases h3 with hl | hr
       · exact ⟨h,h1,hl,fun _ _ => rfl⟩
-      · refine ⟨m-h,h2,hr,fun d hd => (mb_symm _ _ _ _ hm ?_).symm⟩
+      · refine ⟨m-h,h2,hr,fun d hd => (OMA.E318H1Ma.ma_symm _ _ _ _ hm ?_).symm⟩
         exact dvd_lcm (f := id) (Finset.mem_sdiff.mp hd).1
     let y := Nat.sqrt (2*j)
     let P := Nat.primesLE (8*y) \ Nat.primesLE y
@@ -1552,8 +1351,8 @@ theorem plage_b_holds : OMA.E318H1R.H1 := by
       intro d hd
       obtain ⟨p,hp,rfl⟩ := mem_image.mp hd
       obtain ⟨hp',hpN,hpu,_⟩ := hgeo p hp
-      exact mb_square N B Q Z E rfl rfl rfl rfl hp' hpN hpu
-    apply (mb_prod D G (f h) α ((1/128)^2/25) ha hGD
+      exact OMA.E318H1Ma.ma_square N B Q Z E rfl rfl rfl rfl hp' hpN hpu
+    apply (OMA.E318H1Ma.ma_prod D G (f h) α ((1/128)^2/25) ha hGD
       (fun d _ => mb_factor _ _ _ (by linarith)) ?_).trans
     · have hk : 409600 * Real.log (8*L) ≤ (P.card:ℝ) := (hy.2 N hNy).trans hy.1
       have ht : -((G.card:ℝ) * ((1/128)^2/25)) ≤ -Real.log (8*L) := by
@@ -1581,160 +1380,7 @@ namespace OMA.E318H1Mc
 
 open Finset
 
-lemma mc_phase (h d : ℕ) : 2 * Real.pi * Complex.I * ((h : ℂ) / d) =
-    ((2 * (Real.pi * ((h : ℝ) / d)) : ℝ) : ℂ) * Complex.I := by push_cast; ring
-
-lemma mc_sq (a x : ℝ) :
-    ‖(a : ℂ) + Complex.exp (((2 * (Real.pi * x) : ℝ) : ℂ) * Complex.I)‖ ^ 2 =
-      (a+1)^2 - 4*a*(Real.sin (Real.pi*x))^2 := by
-  rw [← Complex.normSq_eq_norm_sq, Complex.normSq_add, Complex.normSq_ofReal,
-    Complex.normSq_eq_norm_sq, Complex.norm_exp_ofReal_mul_I, Complex.re_ofReal_mul,
-    Complex.conj_re, Complex.exp_ofReal_mul_I_re, Real.cos_two_mul_eq_one_sub]
-  ring
-
-lemma mc_factor (α : ℝ) (h d : ℕ) (hα : 1 ≤ α) :
-    ‖((α-1 : ℝ) : ℂ) + Complex.exp (2 * Real.pi * Complex.I * ((h : ℂ) / d))‖ ≤ α := by
-  rw [mc_phase]
-  refine (norm_add_le _ _).trans ?_
-  rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr hα),
-    Complex.norm_exp_ofReal_mul_I]
-  linarith
-  
-lemma mc_good (α c : ℝ) (h d : ℕ) (hα : 101/100 ≤ α) (hα' : α ≤ 100)
-    (hc : 0 ≤ c) (hx : c ≤ (h : ℝ)/d) (hx' : (h : ℝ)/d ≤ 1/2) :
-    ‖((α-1 : ℝ) : ℂ) + Complex.exp (2 * Real.pi * Complex.I * ((h : ℂ)/d))‖ ≤
-      α * Real.exp (-(c^2/25)) := by
-  let x := (h : ℝ)/d
-  change c ≤ x at hx
-  change x ≤ 1/2 at hx'
-  rw [mc_phase]
-  have hs := Real.mul_le_sin (x := Real.pi*x) (mul_nonneg Real.pi_pos.le (hc.trans hx))
-    (by nlinarith only [mul_nonneg (sub_nonneg.mpr hx') Real.pi_pos.le])
-  rw [show 2 / Real.pi * (Real.pi * x) = 2*x by field_simp] at hs
-  have hsq : (2*c)^2 ≤ Real.sin (Real.pi*x)^2 :=
-    pow_le_pow_left₀ (by positivity) (by linarith) _
-  have ha : α^2 ≤ 200*(α-1) := by
-    nlinarith only [mul_nonneg (sub_nonneg.mpr hα') (sub_nonneg.mpr hα), hα]
-  have hc2 : c^2 ≤ (1/2 : ℝ)^2 := pow_le_pow_left₀ hc (hx.trans hx') _
-  have hα0 : 0 ≤ α := by linarith
-  apply le_trans _ (mul_le_mul_of_nonneg_left (Real.add_one_le_exp (-(c^2/25))) hα0)
-  apply (sq_le_sq₀ (norm_nonneg _) (mul_nonneg hα0 (by linarith))).mp
-  rw [mc_sq]
-  nlinarith only [mul_nonneg (sub_nonneg.mpr hsq) (show 0 ≤ α-1 by linarith),
-    mul_nonneg (sub_nonneg.mpr ha) (sq_nonneg c), sq_nonneg (α*c^2)]
-
-lemma mc_symm (a : ℝ) (m h d : ℕ) (hh : h ≤ m) (hd : d ∣ m) :
-    ‖(a : ℂ) + Complex.exp (2 * Real.pi * Complex.I * (((m-h : ℕ) : ℂ)/d))‖ =
-      ‖(a : ℂ) + Complex.exp (2 * Real.pi * Complex.I * ((h : ℂ)/d))‖ := by
-  by_cases hz : d = 0
-  · simp [hz]
-  rw [← Complex.norm_conj ((a : ℂ) + Complex.exp (2 * Real.pi * Complex.I * ((h : ℂ)/d)))]
-  congr 1
-  simp only [Nat.cast_sub hh, map_add, ← Complex.exp_conj, map_mul, map_div₀, map_ofNat,
-    Complex.conj_ofReal, Complex.conj_I, map_natCast]
-  congr 1
-  have he : 2 * Real.pi * Complex.I * (((m : ℂ) - h)/d) =
-      2 * Real.pi * (-Complex.I) * ((h : ℂ)/d) + (m / d : ℕ) * (2 * Real.pi * Complex.I) := by
-    rw [Nat.cast_div hd (by exact_mod_cast hz : (d : ℂ) ≠ 0)]; ring
-  rw [he, Complex.exp_add, Complex.exp_nat_mul_two_pi_mul_I, mul_one]
-
-lemma mc_prod (D G : Finset ℕ) (f : ℕ → ℂ) (α t : ℝ) (hα : 0 ≤ α) (hg : G ⊆ D)
-    (hall : ∀ d ∈ D, ‖f d‖ ≤ α) (hgood : ∀ d ∈ G, ‖f d‖ ≤ α * Real.exp (-t)) :
-    ‖∏ d ∈ D, f d‖ ≤ α ^ D.card * Real.exp (-(G.card*t)) := by
-  rw [norm_prod, ← Finset.prod_sdiff (f := fun d => ‖f d‖) hg]
-  calc
-    _ ≤ (∏ _d ∈ D \ G, α) * (∏ _d ∈ G, (α * Real.exp (-t))) := by
-      apply mul_le_mul
-      · exact prod_le_prod (fun _ _ => norm_nonneg _) fun d hd => hall d (mem_sdiff.mp hd).1
-      · exact prod_le_prod (fun _ _ => norm_nonneg _) hgood
-      · exact prod_nonneg fun _ _ => norm_nonneg _
-      · exact prod_nonneg fun _ _ => hα
-    _ = _ := by
-      rw [prod_const, prod_const, mul_pow, ← mul_assoc, ← pow_add,
-        card_sdiff_of_subset hg, Nat.sub_add_cancel (card_le_card hg), ← Real.exp_nat_mul]
-      congr 2; ring
-
 open Filter
-
-lemma mc_primes : ∀ᶠ y : ℕ in atTop,
-    (y : ℝ) / (2 * Real.log y) ≤ ((Nat.primesLE (8 * y) \ Nat.primesLE y).card : ℝ) := by
-  have he := (tendsto_natCast_atTop_atTop (R := ℝ)).eventually
-    (Chebyshev.eventually_primeCounting_le (ε := 1/10) (by norm_num))
-  filter_upwards [he, eventually_ge_atTop 32] with y hπ hy
-  rw [Nat.floor_natCast] at hπ
-  have hy' : 32 ≤ (y : ℝ) := by exact_mod_cast hy
-  have hpos : 0 < (y : ℝ) := by linarith
-  have hlog := Real.log_pos (by linarith : 1 < (y : ℝ))
-  have h8 := Real.log_pos (by linarith : 1 < 8 * (y : ℝ))
-  have h8le : Real.log (8 * (y : ℝ)) ≤ 2 * Real.log y := by
-    rw [Real.log_mul (by norm_num) hpos.ne']
-    linarith [Real.log_le_log (by norm_num : (0:ℝ) < 8) (by linarith : 8 ≤ (y:ℝ))]
-  have hsmall : Real.log (8 * (y : ℝ) + 1) ≤ y := by
-    calc
-      _ ≤ Real.log (18 * ((y : ℝ) / 2)) := Real.log_le_log (by positivity) (by linarith)
-      _ = Real.log 18 + Real.log ((y : ℝ) / 2) := Real.log_mul (by norm_num) (by positivity)
-      _ ≤ y := by linarith [Real.log_le_sub_one_of_pos (by positivity : 0 < (y:ℝ)/2),
-                              Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 18)]
-  have hlow := Chebyshev.pi_ge (8*y)
-  push_cast at hlow
-  have hkey := (div_le_iff₀ h8).mp hlow
-  have hprod := mul_le_mul_of_nonneg_left h8le
-    (by positivity : 0 ≤ (Nat.primeCounting (8*y) : ℝ))
-  have hlog2 : (5:ℝ)/8 ≤ Real.log 2 := by linarith [Real.log_two_gt_d9]
-  have hL : 2*(y:ℝ) ≤ Nat.primeCounting (8*y) * Real.log y := by
-    nlinarith [mul_le_mul_of_nonneg_right hlog2 hpos.le]
-  have hU := (le_div_iff₀ hlog).mp hπ
-  have hlog4 : Real.log 4 = 2 * Real.log 2 := by
-    rw [show (4:ℝ) = 2^2 by norm_num, Real.log_pow]; norm_num
-  have huc : Real.log 4 + 1/10 ≤ 3/2 := by rw [hlog4]; linarith [Real.log_two_lt_d9]
-  have hs : Nat.primesLE y ⊆ Nat.primesLE (8*y) := Nat.primesLE_mono (by omega)
-  have hc := Finset.card_le_card hs
-  simp only [Nat.primesLE_card_eq_primeCounting] at hc
-  rw [Finset.card_sdiff_of_subset hs]
-  simp only [Nat.primesLE_card_eq_primeCounting, Nat.cast_sub hc]
-  apply (div_le_iff₀ (by positivity)).mpr
-  nlinarith [mul_le_mul_of_nonneg_right huc hpos.le]
-
-lemma mc_square (N : ℕ) (B Q Z E : Finset ℕ)
-    (hB : B = ((range (N * 2 ^ N)).filter
-      (fun n => 0 < n ∧ ∀ p ∈ n.primeFactors, p ≤ N)).image (· ^ 2))
-    (hQ : Q = ((range (N * 2 ^ N)).filter (fun p => p.Prime ∧ N < p)).image (· ^ 2))
-    (hZ : Z = (B ×ˢ Q.powerset).image (fun x => x.1 * ∏ q ∈ x.2, q))
-    (hE : E = B.filter (· < N ^ 4)) {p : ℕ} (hp : p.Prime)
-    (hl : N < p) (hu : p < N * 2^N) : p^2 ∈ Z \ E := by
-  classical
-  have h1 : 1 ∈ B := by
-    rw [hB]
-    exact mem_image.mpr ⟨1, mem_filter.mpr ⟨mem_range.mpr (lt_trans hp.one_lt hu), by simp⟩, by simp⟩
-  have hq : p^2 ∈ Q := by
-    rw [hQ]
-    exact mem_image.mpr ⟨p, mem_filter.mpr ⟨mem_range.mpr hu, hp, hl⟩, rfl⟩
-  apply Finset.mem_sdiff.mpr
-  constructor
-  · rw [hZ]
-    exact mem_image.mpr ⟨(1,{p^2}), mem_product.mpr ⟨h1, mem_powerset.mpr (by simpa using hq)⟩, by simp⟩
-  · rw [hE]
-    intro he
-    have hb := (mem_filter.mp he).1
-    rw [hB] at hb
-    obtain ⟨n,hn,hnp⟩ := mem_image.mp hb
-    have heq : n = p := by simpa using hnp
-    subst n
-    exact hl.not_ge ((mem_filter.mp hn).2.2 p (by simp [hp.primeFactors]))
-
-lemma mc_count {m k : ℕ} (S : Finset ℕ)
-    (hs : ∀ h ∈ S, h ≤ m ∧ (h ≤ k ∨ m-h ≤ k)) : S.card ≤ 2*k+2 := by
-  classical
-  have hh : S ⊆ range (k+1) ∪ (range (k+1)).image (m-·) := by
-    intro h hx
-    obtain ⟨hm, h1 | h2⟩ := hs h hx
-    · exact mem_union_left _ (mem_range.mpr (by omega))
-    · exact mem_union_right _ (mem_image.mpr ⟨m-h, mem_range.mpr (by omega), by omega⟩)
-  calc
-    _ ≤ _ := card_le_card hh
-    _ ≤ _ := card_union_le _ _
-    _ ≤ (range (k+1)).card + (range (k+1)).card := Nat.add_le_add_left card_image_le _
-    _ = _ := by simp; omega
 
 /- ## Plage (c) : lemmes propres (plan : `h1/plan-plage-c.md`)
 
@@ -1742,7 +1388,7 @@ lemma mc_count {m k : ℕ} (S : Finset ℕ)
 `Q_s = P_s.image (· ^ 2) ⊆ Q`, `Y = s²⁰`, `c = 1/(64¹² s⁴)`. -/
 
 /-- Facteur amorti : si `h` est loin (au moins `c·d`) de tout multiple de `d`, le facteur de `d`
-vaut au plus `α·exp(−c²/25)`. On se ramène à `r = h % d` ou `d − r` (`mc_symm`, `mc_good`). -/
+vaut au plus `α·exp(−c²/25)`. On se ramène à `r = h % d` ou `d − r` (`OMA.E318H1Ma.ma_symm`, `OMA.E318H1Mb.mb_good`). -/
 lemma mc_far (α c : ℝ) (h d : ℕ) (hα : 101/100 ≤ α) (hα' : α ≤ 100) (hd : 0 < d) (hc : 0 ≤ c)
     (hfar : ∀ k : ℕ, c * d ≤ |(h : ℝ) - k * d|) :
     ‖((α-1 : ℝ) : ℂ) + Complex.exp (2 * Real.pi * Complex.I * ((h : ℂ)/d))‖ ≤
@@ -1771,14 +1417,14 @@ lemma mc_far (α c : ℝ) (h d : ℕ) (hα : 101/100 ≤ α) (hα' : α ≤ 100)
   rw [hr2, abs_of_nonpos (by linarith)] at hk2
   rcases le_or_gt (2 * (h % d)) d with h2r | h2r
   · have h2rR : 2 * ((h % d : ℕ) : ℝ) ≤ d := by exact_mod_cast h2r
-    apply mc_good α c (h % d) d hα hα' hc
+    apply OMA.E318H1Mb.mb_good α c (h % d) d hα hα' hc
     · rw [le_div_iff₀ hdR]; linarith
     · rw [div_le_iff₀ hdR]; linarith
   · have h2rR : (d : ℝ) < 2 * ((h % d : ℕ) : ℝ) := by exact_mod_cast h2r
-    have hsym := mc_symm (α - 1) d (d - h % d) d (Nat.sub_le d _) (dvd_refl d)
+    have hsym := OMA.E318H1Ma.ma_symm (α - 1) d (d - h % d) d (Nat.sub_le d _) (dvd_refl d)
     rw [Nat.sub_sub_self hrd.le] at hsym
     rw [hsym]
-    apply mc_good α c (d - h % d) d hα hα' hc
+    apply OMA.E318H1Mb.mb_good α c (d - h % d) d hα hα' hc
     · rw [le_div_iff₀ hdR, Nat.cast_sub hrd.le]; linarith
     · rw [div_le_iff₀ hdR, Nat.cast_sub hrd.le]; linarith
 
@@ -2087,7 +1733,7 @@ lemma mc_key (N : ℕ) (B Q Z E : Finset ℕ)
 
 open Filter in
 /-- Croissance : pour `s` grand, `n_s ≥ 35` et `C(n_s/2, 11)·c²/25 ≥ 64 s log(16 s) + s + 3`
-(`n_s ≥ s/(2 log s)` par `mc_primes` ; `Nat.pow_le_choose`). -/
+(`n_s ≥ s/(2 log s)` par `OMA.E318H1Ma.ma_primes` ; `Nat.pow_le_choose`). -/
 lemma mc_growth : ∀ᶠ s : ℕ in atTop, 35 ≤ (Nat.primesLE (8 * s) \ Nat.primesLE s).card ∧
     64 * (s : ℝ) * Real.log (16 * s) + s + 3 ≤
       ((((Nat.primesLE (8 * s) \ Nat.primesLE s).card / 2).choose 11 : ℕ) : ℝ) *
@@ -2097,7 +1743,7 @@ lemma mc_growth : ∀ᶠ s : ℕ in atTop, 35 ≤ (Nat.primesLE (8 * s) \ Nat.pr
     ((isLittleO_log_rpow_rpow_atTop 1 (by norm_num : (0:ℝ) < 1)).bound (by norm_num : (0:ℝ) < 1/200))
   have he₂ := (tendsto_natCast_atTop_atTop (R := ℝ)).eventually
     ((isLittleO_log_rpow_rpow_atTop 12 (by norm_num : (0:ℝ) < 1)).bound (by norm_num : (0:ℝ) < 1))
-  filter_upwards [he₁,he₂,mc_primes,eventually_ge_atTop K,eventually_ge_atTop 16] with s h₁ h₂ hp hK hs
+  filter_upwards [he₁,he₂,OMA.E318H1Ma.ma_primes,eventually_ge_atTop K,eventually_ge_atTop 16] with s h₁ h₂ hp hK hs
   let n := (Nat.primesLE (8*s) \ Nat.primesLE s).card
   change (s:ℝ) / (2 * Real.log s) ≤ n at hp
   change 35 ≤ n ∧ _ ≤ ((n/2).choose 11 : ℝ) * _
@@ -2323,12 +1969,11 @@ lemma mc_series (N J : ℕ) (hN : 1 ≤ N) :
         linarith
     _ = 1 / 4 := by ring
 
-set_option maxHeartbeats 2000000 in
 /-- Assemblage. Échelles `s_j = 2^j·N`, `j ≤ J = N − 4` (`16 s_J = M₀`) ; `j(h)` = plus grand `j ≤ J`
 avec `s_j²⁰ < h*` (`Nat.findGreatest`). Si `j < J` : `V = Q.filter (· ≤ 64 s_j²)` (`mc_Rdvd`,
 `mc_Rge`, `mc_near`) ; si `j = J` : `V = Q ∪ B` (`mc_top_dvd`, `mc_near` avec `R = m`). Puis
-`mc_key`, `mc_far`, `mc_prod`, `mc_growth` : `‖∏‖ ≤ α^|D|·exp(−64 s log(16 s) − s − 3)`. Fibre de `j` :
-au plus `2(2s_j)²⁰ + 2` éléments si `j < J` (`mc_count`), au plus `m ≤ M₀^(4M₀)` si `j = J`
+`mc_key`, `mc_far`, `OMA.E318H1Ma.ma_prod`, `mc_growth` : `‖∏‖ ≤ α^|D|·exp(−64 s log(16 s) − s − 3)`. Fibre de `j` :
+au plus `2(2s_j)²⁰ + 2` éléments si `j < J` (`OMA.E318H1Mb.mb_count`), au plus `m ≤ M₀^(4M₀)` si `j = J`
 (`mc_mbound`), donc au plus `exp(64 s log(16 s))` ; `mc_series` conclut. -/
 theorem plage_c_holds : OMA.E318H1R.H2 := by
   classical
@@ -2398,7 +2043,7 @@ theorem plage_c_holds : OMA.E318H1R.H2 := by
           apply mc_near m (∏ q ∈ V, q) h M (x^20) hm _ (mc_Rdvd Q V hQ' hvq M hall) hlo _ hM
           · apply mc_Rdvd Q V hQ' hvq; intro q hq
             obtain ⟨p,hp,hpn,hpu,rfl⟩ := hQp q (hvq hq)
-            exact dvd_lcm (f := id) (mem_sdiff.mp (mc_square N B Q Z E rfl rfl rfl rfl hp hpn hpu)).1
+            exact dvd_lcm (f := id) (mem_sdiff.mp (OMA.E318H1Ma.ma_square N B Q Z E rfl rfl rfl rfl hp hpn hpu)).1
           · exact (Nat.mul_le_mul_left 2 (hub h hj')).trans (mc_Rge N Q rfl x hx hx8 hx2 hn)
       · have he : j = J := by omega
         have hX : N * 2^N = 16*x := by simpa only [x,he] using htop.symm
@@ -2417,13 +2062,13 @@ theorem plage_c_holds : OMA.E318H1R.H2 := by
           omega
     obtain ⟨G,hGD,hcard,hG⟩ := mc_key N B Q Z E rfl rfl rfl rfl x hx hx2 hx8 hn V hV hrange h hfar
     let c : ℝ := 1/(64^12 * (x:ℝ)^4)
-    apply (mc_prod D G (f h) α (c^2/25) ha hGD (fun d _ => mc_factor _ _ _ (by linarith))
+    apply (OMA.E318H1Ma.ma_prod D G (f h) α (c^2/25) ha hGD (fun d _ => OMA.E318H1Mb.mb_factor _ _ _ (by linarith))
       (fun d hd => mc_far _ _ _ _ hα hα' (hpos d (hGD hd)) (by dsimp [c]; positivity) (hG d hd))).trans
     apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (neg_le_neg (hgrow.trans ?_))) (pow_nonneg ha _)
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (by positivity)
   have hcard (j : ℕ) (hj : j ≤ J) : (S.filter (fun h => jf h = j)).card ≤ (16*s j)^(64*s j) := by
     by_cases hlt : j < J
-    · apply (mc_count (m := m) (k := (2*s j)^20) _ ?_).trans
+    · apply (OMA.E318H1Mb.mb_count (m := m) (k := (2*s j)^20) _ ?_).trans
       · have h1 : 1 ≤ (2*s j)^20 := one_le_pow₀ (by have := hNs j; omega) (n := 20)
         calc 2*(2*s j)^20+2 ≤ 4*(2*s j)^20 := by omega
              _ ≤ (16*s j)^21 := by

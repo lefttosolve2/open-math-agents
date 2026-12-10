@@ -17,34 +17,6 @@ open Finset
 
 -- Copied from reductions/Erdos1052.erdos_1052.R1.H2.R1.lean (Adam Carter), where it is
 -- `exists_prime_mod3`.
-theorem prime_mod3 : ∀ N : ℕ, N % 3 = 2 → ∃ p, p.Prime ∧ p ∣ N ∧ p % 3 = 2 := by
-  intro N
-  induction N using Nat.strong_induction_on with
-  | _ N ih =>
-    intro hN
-    have hN1 : N ≠ 1 := by omega
-    have hq := Nat.minFac_prime hN1
-    have hqd := Nat.minFac_dvd N
-    have h3 : N.minFac % 3 ≠ 0 := by
-      intro h
-      have : 3 ∣ N := (Nat.dvd_of_mod_eq_zero h).trans hqd
-      omega
-    by_cases h2 : N.minFac % 3 = 2
-    · exact ⟨_, hq, hqd, h2⟩
-    · have h1 : N.minFac % 3 = 1 := by omega
-      obtain ⟨k, hk⟩ := hqd
-      have hk2 : k % 3 = 2 := by
-        have : (N.minFac * k) % 3 = 2 := by rw [← hk]; exact hN
-        rw [Nat.mul_mod, h1] at this
-        omega
-      have hklt : k < N := by
-        have := hq.two_le
-        have hk0 : 0 < k := by omega
-        calc k < N.minFac * k := by nlinarith
-          _ = N := hk.symm
-      obtain ⟨p, hp, hpd, hp2⟩ := ih k hklt hk2
-      exact ⟨p, hp, hpd.trans (Dvd.intro_left _ hk.symm), hp2⟩
-
 theorem kernel (u e : ℕ) (S : Finset ℕ) (he : Even e) (he0 : 0 < e)
     (hS : ∀ q ∈ S, q.Prime ∧ q ≠ 2 ∧ q ≠ 5 ∧ q ≠ 17)
     (huniq : ∃! q, q ∈ S ∧ 3 ∣ 1 + q)
@@ -111,7 +83,7 @@ theorem kernel (u e : ℕ) (S : Finset ℕ) (he : Even e) (he0 : 0 < e)
     rw [hN', Nat.mul_mod, Nat.mul_mod 2 p, hp3] at h
     norm_num at h
     omega
-  obtain ⟨r, hr, hrN, hr3⟩ := prime_mod3 N' hN3
+  obtain ⟨r, hr, hrN, hr3⟩ := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.exists_prime_mod3 N' hN3
   have hr2 : r ≠ 2 := by
     rintro rfl
     obtain ⟨t, ht⟩ := hrN

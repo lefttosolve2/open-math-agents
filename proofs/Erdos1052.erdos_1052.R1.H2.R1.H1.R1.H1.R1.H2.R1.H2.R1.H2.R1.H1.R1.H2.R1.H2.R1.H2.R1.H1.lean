@@ -1,8 +1,9 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1_H2_R1_H2_R1
 import Mathlib
+set_option maxRecDepth 100000 in
+section
 
 -- Step Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.R1.H1
--- Credit: @joaonevess
 -- The class is empty, so A = 0 suffices: since padicValNat 2 n % 1136 = 568,
 -- 2^568 + 1 divides 2^(padicValNat 2 n) + 1. The 14-digit prime p = 80377573236449
 -- divides 2^568 + 1, forcing p into the simple odd prime set P. Then 5^2 = 25 divides
@@ -13,9 +14,8 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 (two_pow_add_one_dvd_of_odd
 
 namespace OMA.Helpers
 
-
-theorem lucas_branch {p a q m c : ℕ} (hq : q.Prime) (hd : (p - 1) / q = m)
-    (hc : (a : ZMod p) ^ m = c) (hne : (c : ZMod p) ≠ 1) :
+theorem lucas_branch {p a q m c : ℕ}
+    (hne : (c : ZMod p) ≠ 1) (hq : q.Prime := by norm_num) (hd : (p - 1) / q = m := by norm_num) (hc : (a : ZMod p) ^ m = c := by push_cast; reduce_mod_char) :
     (a : ZMod p) ^ ((p - 1) / q) ≠ 1 := by
   rw [hd]
   exact hc.trans_ne hne
@@ -31,30 +31,29 @@ private theorem prime_1861971211 : Nat.Prime 1861971211 := by
     rcases hx with rfl | rfl | rfl | rfl | rfl | rfl
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
-      exact lucas_branch (m := 930985605) (c := 1861971210) (by norm_num) (by norm_num)
-        (by push_cast; reduce_mod_char) (zmod_ne_one (by norm_num))
+      exact lucas_branch (m := 930985605) (c := 1861971210)
+        (zmod_ne_one (by norm_num))
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
-      exact lucas_branch (m := 620657070) (c := 651160036) (by norm_num) (by norm_num)
-        (by push_cast; reduce_mod_char) (zmod_ne_one (by norm_num))
+      exact lucas_branch (m := 620657070) (c := 651160036)
+        (zmod_ne_one (by norm_num))
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
-      exact lucas_branch (m := 372394242) (c := 1375540459) (by norm_num) (by norm_num)
-        (by push_cast; reduce_mod_char) (zmod_ne_one (by norm_num))
+      exact lucas_branch (m := 372394242) (c := 1375540459)
+        (zmod_ne_one (by norm_num))
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
-      exact lucas_branch (m := 169270110) (c := 1290529909) (by norm_num) (by norm_num)
-        (by push_cast; reduce_mod_char) (zmod_ne_one (by norm_num))
+      exact lucas_branch (m := 169270110) (c := 1290529909)
+        (zmod_ne_one (by norm_num))
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
-      exact lucas_branch (m := 80955270) (c := 859788676) (by norm_num) (by norm_num)
-        (by push_cast; reduce_mod_char) (zmod_ne_one (by norm_num))
+      exact lucas_branch (m := 80955270) (c := 859788676)
+        (zmod_ne_one (by norm_num))
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
-      exact lucas_branch (m := 22770) (c := 1094264837) (by norm_num) (by norm_num)
-        (by push_cast; reduce_mod_char) (zmod_ne_one (by norm_num))
+      exact lucas_branch (m := 22770) (c := 1094264837)
+        (zmod_ne_one (by norm_num))
 
-set_option maxRecDepth 100000 in
 private theorem prime_80377573236449 : Nat.Prime 80377573236449 := by
   refine lucas_primality 80377573236449 (3 : ZMod 80377573236449) ?_ (fun q hq hd => ?_)
   · rw [show 80377573236449 - 1 = 80377573236448 from by norm_num]
@@ -66,20 +65,20 @@ private theorem prime_80377573236449 : Nat.Prime 80377573236449 := by
     rcases hx with rfl | rfl | rfl | rfl
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
-      exact lucas_branch (m := 40188786618224) (c := 80377573236448) (by norm_num) (by norm_num)
-        (by push_cast; reduce_mod_char) (zmod_ne_one (by norm_num))
+      exact lucas_branch (m := 40188786618224) (c := 80377573236448)
+        (zmod_ne_one (by norm_num))
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
-      exact lucas_branch (m := 4230398591392) (c := 44610553433601) (by norm_num) (by norm_num)
-        (by push_cast; reduce_mod_char) (zmod_ne_one (by norm_num))
+      exact lucas_branch (m := 4230398591392) (c := 44610553433601)
+        (zmod_ne_one (by norm_num))
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
-      exact lucas_branch (m := 1132078496288) (c := 19877791231134) (by norm_num) (by norm_num)
-        (by push_cast; reduce_mod_char) (zmod_ne_one (by norm_num))
+      exact lucas_branch (m := 1132078496288) (c := 19877791231134)
+        (zmod_ne_one (by norm_num))
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq prime_1861971211).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
-      exact lucas_branch (m := 43168) (c := 49244952705766) (by norm_num) (by norm_num)
-        (by push_cast; reduce_mod_char) (zmod_ne_one (by norm_num))
+      exact lucas_branch (m := 43168) (c := 49244952705766)
+        (zmod_ne_one (by norm_num))
 
 private theorem k_d568 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
     (E : (2 ^ m + 1) * (1 + 3 ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * 3 ^ e * ∏ p ∈ P, p)

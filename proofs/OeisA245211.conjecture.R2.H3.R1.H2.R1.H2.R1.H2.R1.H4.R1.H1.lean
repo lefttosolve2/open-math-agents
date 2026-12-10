@@ -1,6 +1,10 @@
 import OMAReductions.R_OeisA245211_conjecture_R2_H3_R1_H2_R1_H2_R1_H2_R1_H4_R1
 import Mathlib
 import Mathlib.Dynamics.PeriodicPts.Lemmas
+set_option maxHeartbeats 8000000 in
+section
+set_option maxRecDepth 8192 in
+section
 
 /-!
 # Squarefree fixed points with 209 or 221 prime factors
@@ -17,7 +21,6 @@ return to minus one with unused product one is absent.
 
 The cycle extraction is adapted from the sibling reduction `.H4.R2`.
 The prime allocation, Lucas certificate verifier and modular-walk argument
-are adapted from the published 119-position proof `.H4.R2.H1` by @n1stal (PR #175486). The factor certificates and state tables here cover 209 and 221.
 -/
 
 namespace Counts209221
@@ -407,8 +410,6 @@ private def certificates : List Certificate := [
   ⟨100312324870490010897892907, 2, [2, 223, 224915526615448454928011]⟩,
   ⟨4507513575406446515845401458366741487526913, 3, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 13, 17, 198559429879, 100312324870490010897892907]⟩]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem certificates_valid : checkAll certificates [] = true := by decide +kernel
 theorem certified {factors : List ℕ}
     (h : factors.all (fun p => (certificates.map Certificate.prime).contains p) = true) :
@@ -416,7 +417,6 @@ theorem certified {factors : List ℕ}
   intro p hp
   apply checkAll_sound certificates [] (by simp) certificates_valid
   simpa only [List.contains_eq_mem, decide_eq_true_eq] using (List.all_eq_true.mp h p hp)
-
 
 end Counts209221
 
@@ -932,7 +932,6 @@ private theorem mem_divisors {ι : Type*} [DecidableEq ι] (pos : Fin primes.len
       (∏ j : Fin 6, if b j then primes[j] else 1) ∈ divisors := by decide
   simpa [tokenMultiplier, flags] using enumerated flags
 
-
 private def allowed (r : ℕ) (s : State) : Prop := r ∈ divisors ∧ s ∈ states r
 
 private def closedRow (r : ℕ) (s : State) : Bool :=
@@ -940,260 +939,132 @@ private def closedRow (r : ℕ) (s : State) : Bool :=
     !(decide (d ∣ r) && live (advance d s)) ||
       (divisors.contains (r / d) && (states (r / d)).contains (advance d s))
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s0 : (states 1).all (closedRow 1) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s1 : (states 3).all (closedRow 3) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s2 : (states 419).all (closedRow 419) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s3 : (states 683).all (closedRow 683) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s4 : (states 1257).all (closedRow 1257) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s5 : (states 2049).all (closedRow 2049) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s6 : (states 174763).all (closedRow 174763) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s7 : (states 286177).all (closedRow 286177) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s8 : (states 524289).all (closedRow 524289) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s9 : (states 858531).all (closedRow 858531) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s10 : (states 73225697).all (closedRow 73225697) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s11 : (states 119363129).all (closedRow 119363129) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s12 : (states 219677091).all (closedRow 219677091) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s13 : (states 358089387).all (closedRow 358089387) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s14 : (states 50013151051).all (closedRow 50013151051) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s15 : (states 150039453153).all (closedRow 150039453153) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s16 : (states 3410623284654639440707).all (closedRow 3410623284654639440707) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s17 : (states 10231869853963918322121).all (closedRow 10231869853963918322121) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s18 : (states 1429051156270293925656233).all (closedRow 1429051156270293925656233) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s19 : (states 2329455703419118738002881).all (closedRow 2329455703419118738002881) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s20 : (states 4287153468810881776968699).all (closedRow 4287153468810881776968699) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s21 : (states 6988367110257356214008643).all (closedRow 6988367110257356214008643) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s22 : (states 596050757096098752576277441).all (closedRow 596050757096098752576277441) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s23 : (states 976041939732610751223207139).all (closedRow 976041939732610751223207139) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s24 : (states 1788152271288296257728832323).all (closedRow 1788152271288296257728832323) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s25 : (states 2928125819197832253669621417).all (closedRow 2928125819197832253669621417) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s26 : (states 249745267223265377329460247779).all (closedRow 249745267223265377329460247779) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s27 : (states 407102667096635448009597492203).all (closedRow 407102667096635448009597492203) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s28 : (states 749235801669796131988380743337).all (closedRow 749235801669796131988380743337) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s29 : (states 1221308001289906344028792476609).all (closedRow 1221308001289906344028792476609) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s30 : (states 1607792018780394024095514317003).all (closedRow 1607792018780394024095514317003) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s31 : (states 4823376056341182072286542951009).all (closedRow 4823376056341182072286542951009) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s32 : (states 170576017513490252716021349233057).all (closedRow 170576017513490252716021349233057) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s33 : (states 511728052540470758148064047699171).all (closedRow 511728052540470758148064047699171) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s34 : (states 673664855868985096096020498824257).all (closedRow 673664855868985096096020498824257) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s35 : (states 1098121948827009118457236278513049).all (closedRow 1098121948827009118457236278513049) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s36 : (states 2020994567606955288288061496472771).all (closedRow 2020994567606955288288061496472771) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s37 : (states 3294365846481027355371708835539147).all (closedRow 3294365846481027355371708835539147) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s38 : (states 280982556578118000833004368582395289).all (closedRow 280982556578118000833004368582395289) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s39 : (states 460113096558516820633582000696967531).all (closedRow 460113096558516820633582000696967531) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s40 : (states 842947669734354002499013105747185867).all (closedRow 842947669734354002499013105747185867) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s41 : (states 1380339289675550461900746002090902593).all (closedRow 1380339289675550461900746002090902593) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s42 : (states 117731691206231442349028830436023626091).all (closedRow 117731691206231442349028830436023626091) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s43 : (states 191911086142854594568941983741775982387).all (closedRow 191911086142854594568941983741775982387) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s44 : (states 353195073618694327047086491308070878273).all (closedRow 353195073618694327047086491308070878273) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s45 : (states 575733258428563783706825951225327947161).all (closedRow 575733258428563783706825951225327947161) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s46 : (states 80410745093856075124386691187804136620153).all (closedRow 80410745093856075124386691187804136620153) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s47 : (states 241232235281568225373160073563412409860459).all (closedRow 241232235281568225373160073563412409860459) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s48 : (states 5483572896134301209222193753716761471882355020441121).all (closedRow 5483572896134301209222193753716761471882355020441121) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s49 : (states 16450718688402903627666581261150284415647065061323363).all (closedRow 16450718688402903627666581261150284415647065061323363) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s50 : (states 2297617043480272206664099182807323056718706753564829699).all (closedRow 2297617043480272206664099182807323056718706753564829699) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s51 : (states 3745280288059727725898758333788548085295648478961285643).all (closedRow 3745280288059727725898758333788548085295648478961285643) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s52 : (states 6892851130440816619992297548421969170156120260694489097).all (closedRow 6892851130440816619992297548421969170156120260694489097) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s53 : (states 11235840864179183177696275001365644255886945436883856929).all (closedRow 11235840864179183177696275001365644255886945436883856929) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s54 : (states 958325650047118882227298246980802385110576010437351629323).all (closedRow 958325650047118882227298246980802385110576010437351629323) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s55 : (states 1569272440697025917151579741857401647738876712684778684417).all (closedRow 1569272440697025917151579741857401647738876712684778684417) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s56 : (states 2874976950141356646681894740942407155331728031312054887969).all (closedRow 2874976950141356646681894740942407155331728031312054887969) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s57 : (states 4707817322091077751454739225572204943216630138054336053251).all (closedRow 4707817322091077751454739225572204943216630138054336053251) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s58 : (states 401538447369742811653237965484956199361331348373250332686337).all (closedRow 401538447369742811653237965484956199361331348373250332686337) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s59 : (states 654536418982182196561244702687888029030523415128711162827609).all (closedRow 654536418982182196561244702687888029030523415128711162827609) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s60 : (states 1204615342109228434959713896454868598083994045119750998059011).all (closedRow 1204615342109228434959713896454868598083994045119750998059011) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s61 : (states 1963609256946546589683734108063664087091570245386133488482827).all (closedRow 1963609256946546589683734108063664087091570245386133488482827) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s62 : (states 274250759553534340359161530426225084163789310938929977224768171).all (closedRow 274250759553534340359161530426225084163789310938929977224768171) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s63 : (states 822752278660603021077484591278675252491367932816789931674304513).all (closedRow 822752278660603021077484591278675252491367932816789931674304513) = true := by decide +kernel
 
 private theorem closed {r : ℕ} (hr : r ∈ divisors) : (states r).all (closedRow r) = true := by
@@ -1271,7 +1142,6 @@ private theorem next_mem {r d : ℕ} {s : State} (h : allowed r s)
   simpa [hl,hdiv,allowed] using H
 
 private theorem initial : allowed total base := by unfold allowed; decide
-set_option maxRecDepth 8192 in
 private theorem final_bad : ¬ allowed 1 base := by unfold allowed; decide
 
 private def unitRun (k : ℕ) (s : State) : Bool :=
@@ -1289,8 +1159,6 @@ private theorem unitRun_sound (f : ℕ → State) (k : ℕ)
     rw [← h 0 (by omega)]
     exact ih (fun i => f (i+1)) (fun i => hl _) (fun j hj => h (j+1) (by omega))
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4000000 in
 private theorem unitRun_base : ∀ s : State, unitRun 19 s = true → s = base := by
   have explicit : ∀ a : ZMod 3, ∀ b : ZMod 5, ∀ c : ZMod 11, ∀ e : ZMod 19,
       unitRun 19 (a,b,c,e) = true → (a,b,c,e) = base := by decide
@@ -2009,7 +1877,6 @@ private theorem mem_divisors {ι : Type*} [DecidableEq ι] (pos : Fin primes.len
       (∏ j : Fin 6, if b j then primes[j] else 1) ∈ divisors := by decide
   simpa [tokenMultiplier, flags] using enumerated flags
 
-
 private def allowed (r : ℕ) (s : State) : Prop := r ∈ divisors ∧ s ∈ states r
 
 private def closedRow (r : ℕ) (s : State) : Bool :=
@@ -2017,260 +1884,132 @@ private def closedRow (r : ℕ) (s : State) : Bool :=
     !(decide (d ∣ r) && live (advance d s)) ||
       (divisors.contains (r / d) && (states (r / d)).contains (advance d s))
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s0 : (states 1).all (closedRow 1) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s1 : (states 3).all (closedRow 3) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s2 : (states 443).all (closedRow 443) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s3 : (states 1329).all (closedRow 1329) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s4 : (states 2731).all (closedRow 2731) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s5 : (states 8193).all (closedRow 8193) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s6 : (states 43691).all (closedRow 43691) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s7 : (states 131073).all (closedRow 131073) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s8 : (states 1209833).all (closedRow 1209833) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s9 : (states 3629499).all (closedRow 3629499) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s10 : (states 19355113).all (closedRow 19355113) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s11 : (states 58065339).all (closedRow 58065339) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s12 : (states 119320121).all (closedRow 119320121) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s13 : (states 357960363).all (closedRow 357960363) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s14 : (states 52858813603).all (closedRow 52858813603) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s15 : (states 158576440809).all (closedRow 158576440809) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s16 : (states 4714692062809).all (closedRow 4714692062809) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s17 : (states 14144076188427).all (closedRow 14144076188427) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s18 : (states 2088608583824387).all (closedRow 2088608583824387) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s19 : (states 6265825751473161).all (closedRow 6265825751473161) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s20 : (states 12875824023531379).all (closedRow 12875824023531379) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s21 : (states 38627472070594137).all (closedRow 38627472070594137) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s22 : (states 205989610916188019).all (closedRow 205989610916188019) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s23 : (states 617968832748564057).all (closedRow 617968832748564057) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s24 : (states 5703990042424400897).all (closedRow 5703990042424400897) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s25 : (states 17111970127273202691).all (closedRow 17111970127273202691) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s26 : (states 91253397635871292417).all (closedRow 91253397635871292417) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s27 : (states 273760192907613877251).all (closedRow 273760192907613877251) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s28 : (states 562557627412109479889).all (closedRow 562557627412109479889) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s29 : (states 1687672882236328439667).all (closedRow 1687672882236328439667) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s30 : (states 249213028943564499590827).all (closedRow 249213028943564499590827) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s31 : (states 747639086830693498772481).all (closedRow 747639086830693498772481) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s32 : (states 4507513575406446515845401458366741487526913).all (closedRow 4507513575406446515845401458366741487526913) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s33 : (states 13522540726219339547536204375100224462580739).all (closedRow 13522540726219339547536204375100224462580739) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s34 : (states 1996828513905055806519512846056466478974422459).all (closedRow 1996828513905055806519512846056466478974422459) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s35 : (states 5990485541715167419558538538169399436923267377).all (closedRow 5990485541715167419558538538169399436923267377) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s36 : (states 12310019574435005434773791382799571002435999403).all (closedRow 12310019574435005434773791382799571002435999403) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s37 : (states 36930058723305016304321374148398713007307998209).all (closedRow 36930058723305016304321374148398713007307998209) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s38 : (states 196937775623083054723801435117501302331538355883).all (closedRow 196937775623083054723801435117501302331538355883) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s39 : (states 590813326869249164171404305352503906994615067649).all (closedRow 590813326869249164171404305352503906994615067649) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s40 : (states 5453338671474707407604789582580209954079147735529).all (closedRow 5453338671474707407604789582580209954079147735529) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s41 : (states 16360016014424122222814368747740629862237443206587).all (closedRow 16360016014424122222814368747740629862237443206587) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s42 : (states 87243434601025793242644035757053076932871491656169).all (closedRow 87243434601025793242644035757053076932871491656169) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s43 : (states 261730303803077379727932107271159230798614474968507).all (closedRow 261730303803077379727932107271159230798614474968507) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s44 : (states 537837065226639822450701719305896056667431249916473).all (closedRow 537837065226639822450701719305896056667431249916473) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s45 : (states 1613511195679919467352105157917688170002293749749419).all (closedRow 1613511195679919467352105157917688170002293749749419) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s46 : (states 238261819895401441345660861652511953103672043712997539).all (closedRow 238261819895401441345660861652511953103672043712997539) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s47 : (states 714785459686204324036982584957535859311016131138992617).all (closedRow 714785459686204324036982584957535859311016131138992617) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s48 : (states 21251538476972590294387686706283829355867902595873878617).all (closedRow 21251538476972590294387686706283829355867902595873878617) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s49 : (states 63754615430917770883163060118851488067603707787621635851).all (closedRow 63754615430917770883163060118851488067603707787621635851) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s50 : (states 9414431545298857500413745210883736404649480849972128227331).all (closedRow 9414431545298857500413745210883736404649480849972128227331) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s51 : (states 28243294635896572501241235632651209213948442549916384681993).all (closedRow 28243294635896572501241235632651209213948442549916384681993) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s52 : (states 58037951580612144093972772394861137970875241989331562503027).all (closedRow 58037951580612144093972772394861137970875241989331562503027) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s53 : (states 174113854741836432281918317184583413912625725967994687509081).all (closedRow 174113854741836432281918317184583413912625725967994687509081) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s54 : (states 928500967597409442552092419884246788387224532316325630655347).all (closedRow 928500967597409442552092419884246788387224532316325630655347) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s55 : (states 2785502902792228327656277259652740365161673596948976891966041).all (closedRow 2785502902792228327656277259652740365161673596948976891966041) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s56 : (states 25710812550211179833629938170923484121097732201273882188840961).all (closedRow 25710812550211179833629938170923484121097732201273882188840961) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s57 : (states 77132437650633539500889814512770452363293196603821646566522883).all (closedRow 77132437650633539500889814512770452363293196603821646566522883) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s58 : (states 411325928645652383050576942008721327255540467816132254380318721).all (closedRow 411325928645652383050576942008721327255540467816132254380318721) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s59 : (states 1233977785936957149151730826026163981766621403448396763140956163).all (closedRow 1233977785936957149151730826026163981766621403448396763140956163) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s60 : (states 2535736142508525187609764398703877979085510197755885297319752657).all (closedRow 2535736142508525187609764398703877979085510197755885297319752657) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s61 : (states 7607208427525575562829293196111633937256530593267655891959257971).all (closedRow 7607208427525575562829293196111633937256530593267655891959257971) = true := by rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s62 : (states 1123331111131276658111125628625817944734881017605857186712650427051).all (closedRow 1123331111131276658111125628625817944734881017605857186712650427051) = true := by decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem s63 : (states 3369993333393829974333376885877453834204643052817571560137951281153).all (closedRow 3369993333393829974333376885877453834204643052817571560137951281153) = true := by decide +kernel
 
 private theorem closed {r : ℕ} (hr : r ∈ divisors) : (states r).all (closedRow r) = true := by
@@ -2348,7 +2087,6 @@ private theorem next_mem {r d : ℕ} {s : State} (h : allowed r s)
   simpa [hl,hdiv,allowed] using H
 
 private theorem initial : allowed total base := by unfold allowed; decide
-set_option maxRecDepth 8192 in
 private theorem final_bad : ¬ allowed 1 base := by unfold allowed; decide
 
 private def unitRun (k : ℕ) (s : State) : Bool :=
@@ -2366,8 +2104,6 @@ private theorem unitRun_sound (f : ℕ → State) (k : ℕ)
     rw [← h 0 (by omega)]
     exact ih (fun i => f (i+1)) (fun i => hl _) (fun j hj => h (j+1) (by omega))
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4000000 in
 private theorem unitRun_base : ∀ s : State, unitRun 19 s = true → s = base := by
   have explicit : ∀ a : ZMod 3, ∀ b : ZMod 5, ∀ c : ZMod 13, ∀ e : ZMod 19,
       unitRun 19 (a,b,c,e) = true → (a,b,c,e) = base := by decide
@@ -2460,7 +2196,6 @@ theorem obstruction (primes_prime : ∀ p ∈ primes, Nat.Prime p) (d : Fin 221 
 end Case221
 
 end Counts209221
-
 
 theorem OMA.solution : OMA.R_OeisA245211_conjecture_R2_H3_R1_H2_R1_H2_R1_H2_R1_H4_R1.H1 :=
   Counts209221.join
