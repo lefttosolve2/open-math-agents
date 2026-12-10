@@ -11,8 +11,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_469852.main := by
     rw [hc] at h
     exact (smul_eq_zero.mp h.symm).resolve_right hv
   · intro a
-    let f : L →ₗ[ℂ] ℂ := a • p
-    have hzero (x y : L) : f ⁅x,y⁆ = 0 := by simp [f, hp]
+    let f := a • p
     let T := (LinearMap.lsmul ℂ ℂ).comp f
     let ρ : L →ₗ⁅ℂ⁆ Module.End ℂ ℂ :=
       LieHom.mk T (by
@@ -20,14 +19,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_469852.main := by
         apply LinearMap.ext
         intro v
         change f ⁅x,y⁆ * v = f x * (f y * v) - f y * (f x * v)
-        rw [hzero]
-        ring)
+        simp [f, hp] <;> ring)
     refine ⟨ρ, f.comp H.incl.toLinearMap, ?_, ?_, ?_, ?_⟩
     · change f c = a
       simp [f, hn]
     · rintro h ⟨x,y,he⟩
       change f (h : L) = 0
-      rw [he, hzero]
+      rw [he]; simp [f, hp]
     · intro h v
       rfl
     · intro W _
