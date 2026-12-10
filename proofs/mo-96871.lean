@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_96871
-
 open CategoryTheory Opposite OMA.S_mo_96871
 
 noncomputable section
@@ -15,7 +14,7 @@ namespace Extension
 
 variable {G A B N : Type} [Monoid G] [MulAction G A]
 
-def multiply (x y : Extension G A) : Extension G A :=
+def q0 (x y : Extension G A) : Extension G A :=
   match x, y with
   | .groupElt g, .groupElt h => .groupElt (g * h)
   | .groupElt g, .atom a => .atom (g • a)
@@ -23,55 +22,55 @@ def multiply (x y : Extension G A) : Extension G A :=
   | _, _ => .zero
 
 instance : Monoid (Extension G A) where
-  mul := multiply
+  mul := q0
   one := groupElt 1
   one_mul x := by
-    change multiply (groupElt 1) x = x
-    cases x <;> simp [multiply]
+    change q0 (groupElt 1) x = x
+    cases x <;> simp [q0]
   mul_one x := by
-    change multiply x (groupElt 1) = x
-    cases x <;> simp [multiply]
+    change q0 x (groupElt 1) = x
+    cases x <;> simp [q0]
   mul_assoc x y z := by
-    change multiply (multiply x y) z = multiply x (multiply y z)
-    cases x <;> cases y <;> cases z <;> simp [multiply, mul_assoc, mul_smul]
+    change q0 (q0 x y) z = q0 x (q0 y z)
+    cases x <;> cases y <;> cases z <;> simp [q0, mul_assoc, mul_smul]
 
-lemma unit_mul_atom (g : G) (a : A) : (groupElt g * atom a : Extension G A) = atom (g • a) := rfl
+lemma q1 (g : G) (a : A) : (groupElt g * atom a : Extension G A) = atom (g • a) := rfl
 
-def mapAtomsFun (f : A → B) (x : Extension G A) : Extension G B :=
+def q2 (f : A → B) (x : Extension G A) : Extension G B :=
   match x with
   | .groupElt g => .groupElt g
   | .atom a => .atom (f a)
   | .zero => .zero
 
-def mapAtoms [MulAction G B] (f : A → B) (hf : ∀ (g : G) (a : A), f (g • a) = g • f a) :
+def q3 [MulAction G B] (f : A → B) (hf : ∀ (g : G) (a : A), f (g • a) = g • f a) :
     Extension G A →* Extension G B where
-  toFun := mapAtomsFun f
+  toFun := q2 f
   map_one' := rfl
   map_mul' x y := by
-    change mapAtomsFun f (multiply x y) = multiply (mapAtomsFun f x) (mapAtomsFun f y)
-    cases x <;> cases y <;> simp [mapAtomsFun, multiply, hf]
+    change q2 f (q0 x y) = q0 (q2 f x) (q2 f y)
+    cases x <;> cases y <;> simp [q2, q0, hf]
 
 local instance trivialAction (X : Type) : MulAction PUnit X where
   smul _ x := x
   one_smul _ := rfl
   mul_smul _ _ _ := rfl
 
-def quotientFun (f : A → B) (x : Extension G A) : Extension PUnit B :=
+def q4 (f : A → B) (x : Extension G A) : Extension PUnit B :=
   match x with
   | .groupElt _ => .groupElt PUnit.unit
   | .atom a => .atom (f a)
   | .zero => .zero
 
-def quotientMap (f : A → B) (hf : ∀ (g : G) (a : A), f (g • a) = f a) :
+def q5 (f : A → B) (hf : ∀ (g : G) (a : A), f (g • a) = f a) :
     Extension G A →* Extension PUnit B where
-  toFun := quotientFun f
+  toFun := q4 f
   map_one' := rfl
   map_mul' x y := by
-    change quotientFun f (multiply x y) = multiply (quotientFun f x) (quotientFun f y)
-    cases x <;> cases y <;> first | rfl | simp [quotientFun, multiply, hf]
+    change q4 f (q0 x y) = q0 (q4 f x) (q4 f y)
+    cases x <;> cases y <;> first | rfl | simp [q4, q0, hf]
 
-lemma quotientMap_surjective (f : A → B) (hf : ∀ (g : G) (a : A), f (g • a) = f a)
-    (hs : Function.Surjective f) : Function.Surjective (quotientMap f hf) := by
+lemma q6 (f : A → B) (hf : ∀ (g : G) (a : A), f (g • a) = f a)
+    (hs : Function.Surjective f) : Function.Surjective (q5 f hf) := by
   intro b
   cases b with
   | groupElt u => cases u; exact ⟨groupElt 1, rfl⟩
@@ -80,18 +79,18 @@ lemma quotientMap_surjective (f : A → B) (hf : ∀ (g : G) (a : A), f (g • a
     exact ⟨atom a, rfl⟩
   | zero => exact ⟨zero, rfl⟩
 
-lemma respects_quotient [Monoid N] (f : A → B) (hf : ∀ (g : G) (a : A), f (g • a) = f a)
+lemma q7 [Monoid N] (f : A → B) (hf : ∀ (g : G) (a : A), f (g • a) = f a)
     (orbit : ∀ a b, f a = f b → ∃ g : G, g • a = b)
     (F : Extension G A →* N) (hF : ∀ g, F (groupElt g) = 1)
-    {x y : Extension G A} (h : quotientMap f hf x = quotientMap f hf y) :
+    {x y : Extension G A} (h : q5 f hf x = q5 f hf y) :
     F x = F y := by
-  change quotientFun f x = quotientFun f y at h
-  cases x <;> cases y <;> simp [quotientFun, hF] at h ⊢
+  change q4 f x = q4 f y at h
+  cases x <;> cases y <;> simp [q4, hF] at h ⊢
   case atom.atom a b =>
     obtain ⟨g, hg⟩ := orbit a b h
-    rw [← hg, ← unit_mul_atom g a, map_mul, hF, one_mul]
+    rw [← hg, ← q1 g a, map_mul, hF, one_mul]
 
-lemma lift_surjection [Monoid N] {M Q : Type} [Monoid M] [Monoid Q]
+lemma q8 [Monoid N] {M Q : Type} [Monoid M] [Monoid Q]
     (q : M →* Q) (hq : Function.Surjective q) (f : M →* N)
     (hf : ∀ {a b}, q a = q b → f a = f b) :
     ∃! k : Q →* N, k.comp q = f := by
@@ -116,12 +115,12 @@ lemma lift_surjection [Monoid N] {M Q : Type} [Monoid M] [Monoid Q]
   obtain ⟨a, rfl⟩ := hq x
   exact (DFunLike.congr_fun hg a).trans (DFunLike.congr_fun hk a).symm
 
-lemma quotientMap_cokernel [Monoid N] (f : A → B) (hf : ∀ (g : G) (a : A), f (g • a) = f a)
+lemma q9 [Monoid N] (f : A → B) (hf : ∀ (g : G) (a : A), f (g • a) = f a)
     (hs : Function.Surjective f) (orbit : ∀ a b, f a = f b → ∃ g : G, g • a = b)
     (F : Extension G A →* N) (hF : ∀ g, F (groupElt g) = 1) :
-    ∃! k : Extension PUnit B →* N, k.comp (quotientMap f hf) = F :=
-  lift_surjection (quotientMap f hf) (quotientMap_surjective f hf hs) F
-    (fun h => respects_quotient f hf orbit F hF h)
+    ∃! k : Extension PUnit B →* N, k.comp (q5 f hf) = F :=
+  q8 (q5 f hf) (q6 f hf hs) F
+    (fun h => q7 f hf orbit F hF h)
 
 end Extension
 
@@ -145,7 +144,7 @@ def monoid (D : ActionDiagram G) : SimplicialMonoid where
   map {m n} α := by
     letI := D.actions m
     letI := D.actions n
-    exact MonCat.ofHom (Extension.mapAtoms (D.atoms.map α) (D.commute α))
+    exact MonCat.ofHom (Extension.q3 (D.atoms.map α) (D.commute α))
   map_id n := by
     letI := D.actions n
     apply MonCat.Hom.ext
@@ -184,7 +183,7 @@ def hom {D E : ActionDiagram G} (f : D.atoms ⟶ E.atoms)
   app n := by
     letI := D.actions n
     letI := E.actions n
-    exact MonCat.ofHom (Extension.mapAtoms (f.app n) (hf n))
+    exact MonCat.ofHom (Extension.q3 (f.app n) (hf n))
   naturality {m n} α := by
     ext x
     cases x <;> try rfl
@@ -206,7 +205,7 @@ def quotient {D : ActionDiagram G} {X : SSet.{0}} (f : D.atoms ⟶ X)
     D.monoid ⟶ (trivial PUnit X).monoid where
   app n := by
     letI := D.actions n
-    exact MonCat.ofHom (Extension.quotientMap (f.app n) (hf n))
+    exact MonCat.ofHom (Extension.q5 (f.app n) (hf n))
   naturality {m n} α := by
     ext x
     cases x <;> try rfl
@@ -217,7 +216,7 @@ def quotient {D : ActionDiagram G} {X : SSet.{0}} (f : D.atoms ⟶ X)
 
 end ActionDiagram
 
-lemma action_quotient_cokernel {G : Type} [Monoid G] {D : ActionDiagram G} {X : SSet.{0}}
+lemma qa {G : Type} [Monoid G] {D : ActionDiagram G} {X : SSet.{0}}
     (f : D.atoms ⟶ X) (hf : ∀ n g a, f.app n (D.invariant n g a) = f.app n a)
     (hs : ∀ n, Function.Surjective (f.app n))
     (orbit : ∀ n a b, f.app n a = f.app n b → ∃ g, D.invariant n g a = b) :
@@ -225,13 +224,13 @@ lemma action_quotient_cokernel {G : Type} [Monoid G] {D : ActionDiagram G} {X : 
   let q := D.quotient f hf
   have hq (n : SimplexCategoryᵒᵖ) : Function.Surjective (q.app n) := by
     letI := D.actions n
-    exact Extension.quotientMap_surjective (f.app n) (hf n) (hs n)
+    exact Extension.q6 (f.app n) (hf n) (hs n)
   refine ⟨fun _ _ => rfl, ?_⟩
   intro T H hH
   have ex (n : SimplexCategoryᵒᵖ) :
       ∃ k : (ActionDiagram.trivial PUnit X).monoid.obj n ⟶ T.obj n, q.app n ≫ k = H.app n := by
     letI := D.actions n
-    obtain ⟨k, hk, -⟩ := Extension.quotientMap_cokernel (f.app n) (hf n) (hs n) (orbit n)
+    obtain ⟨k, hk, -⟩ := Extension.q9 (f.app n) (hf n) (hs n) (orbit n)
       (H.app n).hom (hH n)
     exact ⟨MonCat.ofHom k, by ext a; exact DFunLike.congr_fun hk a⟩
   choose k hk using ex
@@ -257,32 +256,32 @@ lemma action_quotient_cokernel {G : Type} [Monoid G] {D : ActionDiagram G} {X : 
   obtain ⟨a, rfl⟩ := hq n b
   exact (ConcreteCategory.congr_hom (congrArg (fun z => z.app n) hw) a).trans (key n a).symm
 
-def configurations (G : Type) : SSet.{0} where
+def qb (G : Type) : SSet.{0} where
   obj n := (Fin (n.unop.len + 1) → G)
   map α := ↾fun a i => a (α.unop.toOrderHom i)
   map_id _ := rfl
   map_comp _ _ := rfl
 
-def configurationAction (G : Type) [Group G] : ActionDiagram G where
-  atoms := configurations G
+def qc (G : Type) [Group G] : ActionDiagram G where
+  atoms := qb G
   actions _ := {
     smul := fun g a i => g * a i
     one_smul := fun a => funext (fun i => one_mul (a i))
     mul_smul := fun g h a => funext (fun i => mul_assoc g h (a i)) }
   commute _ _ _ := rfl
 
-def trivialAtoms : SSet.{0} :=
+def qd : SSet.{0} :=
   (Functor.const (SimplexCategoryᵒᵖ)).obj PUnit
 
-def collapseAtoms (G : Type) : configurations G ⟶ trivialAtoms where
+def qe (G : Type) : qb G ⟶ qd where
   app _ := ↾fun _ => PUnit.unit
   naturality {m n} α := rfl
 
-def configurationSection (G : Type) [Group G] : trivialAtoms ⟶ configurations G where
+def qf (G : Type) [Group G] : qd ⟶ qb G where
   app _ := ↾fun _ _ => 1
   naturality {m n} α := rfl
 
-def orbitChain {G : Type} [Group G] {n : ℕ} (a : Fin (n + 1) → G) :
+def qg {G : Type} [Group G] {n : ℕ} (a : Fin (n + 1) → G) :
     ComposableArrows (SingleObj G) n where
   obj _ := SingleObj.star G
   map {i j} _ := (a j)⁻¹ * a i
@@ -291,37 +290,37 @@ def orbitChain {G : Type} [Group G] {n : ℕ} (a : Fin (n + 1) → G) :
     change (a k)⁻¹ * a i = ((a k)⁻¹ * a j) * ((a j)⁻¹ * a i)
     group
 
-def orbitAtoms (G : Type) [Group G] : configurations G ⟶ nerve (SingleObj G) where
-  app _ := ↾fun a => orbitChain a
+def qh (G : Type) [Group G] : qb G ⟶ nerve (SingleObj G) where
+  app _ := ↾fun a => qg a
   naturality {m n} α := by
     ext a
     rfl
 
-lemma orbit_atoms_invariant {G : Type} [Group G] (n : SimplexCategoryᵒᵖ)
-    (g : G) (a : (configurations G).obj n) :
-    (orbitAtoms G).app n ((configurationAction G).invariant n g a) = (orbitAtoms G).app n a := by
-  change orbitChain (fun i => g * a i) = orbitChain a
-  refine CategoryTheory.Functor.ext (F := orbitChain (fun i => g * a i))
-    (G := orbitChain a) (fun _ => rfl) ?_
+lemma qi {G : Type} [Group G] (n : SimplexCategoryᵒᵖ)
+    (g : G) (a : (qb G).obj n) :
+    (qh G).app n ((qc G).invariant n g a) = (qh G).app n a := by
+  change qg (fun i => g * a i) = qg a
+  refine CategoryTheory.Functor.ext (F := qg (fun i => g * a i))
+    (G := qg a) (fun _ => rfl) ?_
   intro i j f
   change (g * a j)⁻¹ * (g * a i) = 1 * ((a j)⁻¹ * a i) * 1
   group
 
-lemma singleObj_eqToHom {G : Type} [Group G] {x y : SingleObj G} (h : x = y) :
+lemma qj {G : Type} [Group G] {x y : SingleObj G} (h : x = y) :
     (eqToHom h : G) = 1 := by cases h; rfl
 
-lemma orbit_atoms_surjective {G : Type} [Group G] (n : SimplexCategoryᵒᵖ) :
-    Function.Surjective ((orbitAtoms G).app n) := by
+lemma qk {G : Type} [Group G] (n : SimplexCategoryᵒᵖ) :
+    Function.Surjective ((qh G).app n) := by
   intro F
   change ComposableArrows (SingleObj G) n.unop.len at F
   let a : Fin (n.unop.len + 1) → G := fun i =>
     (F.map (homOfLE (show (0 : Fin (n.unop.len + 1)) ≤ i from Fin.zero_le i)) : G)⁻¹
   refine ⟨a, ?_⟩
-  change orbitChain a = F
-  refine CategoryTheory.Functor.ext (F := orbitChain a) (G := F)
+  change qg a = F
+  refine CategoryTheory.Functor.ext (F := qg a) (G := F)
     (fun _ => Subsingleton.elim _ _) ?_
   intro i j f
-  simp only [SingleObj.comp_as_mul, singleObj_eqToHom, one_mul, mul_one]
+  simp only [SingleObj.comp_as_mul, qj, one_mul, mul_one]
   have hc := F.map_comp (homOfLE (show (0 : Fin (n.unop.len + 1)) ≤ i from Fin.zero_le i)) f
   have he : (homOfLE (show (0 : Fin (n.unop.len + 1)) ≤ i from Fin.zero_le i)) ≫ f =
       homOfLE (show (0 : Fin (n.unop.len + 1)) ≤ j from Fin.zero_le j) :=
@@ -332,10 +331,10 @@ lemma orbit_atoms_surjective {G : Type} [Group G] (n : SimplexCategoryᵒᵖ) :
       (F.map f : G) * (F.map (homOfLE (Fin.zero_le i)) : G) := hc
   simp only [a, inv_inv, hx, mul_inv_cancel_right]
 
-lemma orbit_atoms_fiber {G : Type} [Group G] (n : SimplexCategoryᵒᵖ)
-    (a b : (configurations G).obj n)
-    (h : (orbitAtoms G).app n a = (orbitAtoms G).app n b) :
-    ∃ g, (configurationAction G).invariant n g a = b := by
+lemma ql {G : Type} [Group G] (n : SimplexCategoryᵒᵖ)
+    (a b : (qb G).obj n)
+    (h : (qh G).app n a = (qh G).app n b) :
+    ∃ g, (qc G).invariant n g a = b := by
   refine ⟨b 0 * (a 0)⁻¹, ?_⟩
   funext i
   have he : (a i)⁻¹ * a 0 = (b i)⁻¹ * b 0 := by
@@ -347,18 +346,18 @@ lemma orbit_atoms_fiber {G : Type} [Group G] (n : SimplexCategoryᵒᵖ)
     _ = b 0 * ((b i)⁻¹ * b 0)⁻¹ := by rw [he]
     _ = b i := by group
 
-def terminalMap (X : SSet.{0}) : X ⟶ trivialAtoms where
+def qm (X : SSet.{0}) : X ⟶ qd where
   app _ := ↾fun _ => PUnit.unit
   naturality {m n} α := rfl
 
-def orbitPoint (G : Type) [Group G] : trivialAtoms ⟶ nerve (SingleObj G) :=
-  configurationSection G ≫ orbitAtoms G
+def qn (G : Type) [Group G] : qd ⟶ nerve (SingleObj G) :=
+  qf G ≫ qh G
 
-def includeAtoms {G : Type} [Monoid G] (D : ActionDiagram G) : D.atoms ⟶ underlying D.monoid where
+def qo {G : Type} [Monoid G] (D : ActionDiagram G) : D.atoms ⟶ underlying D.monoid where
   app _ := ↾Extension.atom
   naturality {m n} α := rfl
 
-def projectAtoms {G : Type} [Monoid G] (D : ActionDiagram G) (p : trivialAtoms ⟶ D.atoms) :
+def qp {G : Type} [Monoid G] (D : ActionDiagram G) (p : qd ⟶ D.atoms) :
     underlying D.monoid ⟶ D.atoms where
   app n := ↾fun x => match x with
     | .groupElt _ => p.app n PUnit.unit
@@ -369,8 +368,8 @@ def projectAtoms {G : Type} [Monoid G] (D : ActionDiagram G) (p : trivialAtoms �
     cases x <;> try rfl
     all_goals exact ConcreteCategory.congr_hom (p.naturality α) PUnit.unit
 
-lemma atom_retract {G : Type} [Monoid G] (D : ActionDiagram G) (p : trivialAtoms ⟶ D.atoms) :
-    includeAtoms D ≫ projectAtoms D p = 𝟙 D.atoms := by
+lemma qq {G : Type} [Monoid G] (D : ActionDiagram G) (p : qd ⟶ D.atoms) :
+    qo D ≫ qp D p = 𝟙 D.atoms := by
   ext n a
   rfl
 
@@ -379,66 +378,66 @@ lemma SimplicialHomotopic.refl {X Y : SSet.{0}} (f : X ⟶ Y) : SimplicialHomoto
     fun m n α x _ => (ConcreteCategory.congr_hom (f.naturality α) x).symm,
     fun _ _ => rfl, fun _ _ => rfl⟩
 
-def M : ActionDiagram C₂ := configurationAction C₂
-def K : ActionDiagram C₂ := ActionDiagram.trivial C₂ trivialAtoms
+def M : ActionDiagram C₂ := qc C₂
+def K : ActionDiagram C₂ := ActionDiagram.trivial C₂ qd
 def Q : ActionDiagram PUnit := ActionDiagram.trivial PUnit (nerve (SingleObj C₂))
-def R : ActionDiagram PUnit := ActionDiagram.trivial PUnit trivialAtoms
+def R : ActionDiagram PUnit := ActionDiagram.trivial PUnit qd
 
-def collapse : M.monoid ⟶ K.monoid :=
-  ActionDiagram.hom (collapseAtoms C₂) (fun _ _ _ => rfl)
+def qr : M.monoid ⟶ K.monoid :=
+  ActionDiagram.hom (qe C₂) (fun _ _ _ => rfl)
 
-def quotientM : M.monoid ⟶ Q.monoid :=
-  ActionDiagram.quotient (orbitAtoms C₂) orbit_atoms_invariant
+def qs : M.monoid ⟶ Q.monoid :=
+  ActionDiagram.quotient (qh C₂) qi
 
-def quotientK : K.monoid ⟶ R.monoid :=
-  ActionDiagram.quotient (𝟙 trivialAtoms) (fun _ _ _ => rfl)
+def qt : K.monoid ⟶ R.monoid :=
+  ActionDiagram.quotient (𝟙 qd) (fun _ _ _ => rfl)
 
-def quotientCollapse : Q.monoid ⟶ R.monoid :=
-  ActionDiagram.hom (terminalMap (nerve (SingleObj C₂))) (fun _ _ _ => rfl)
+def qu : Q.monoid ⟶ R.monoid :=
+  ActionDiagram.hom (qm (nerve (SingleObj C₂))) (fun _ _ _ => rfl)
 
-lemma quotientM_isCokernel : isCokernel M.groupInclusion quotientM :=
-  action_quotient_cokernel (D := M) (X := nerve (SingleObj C₂))
-    (orbitAtoms C₂) orbit_atoms_invariant orbit_atoms_surjective orbit_atoms_fiber
+lemma qv : isCokernel M.groupInclusion qs :=
+  qa (D := M) (X := nerve (SingleObj C₂))
+    (qh C₂) qi qk ql
 
-lemma quotientK_isCokernel : isCokernel K.groupInclusion quotientK :=
-  action_quotient_cokernel (𝟙 trivialAtoms) (fun _ _ _ => rfl)
+lemma qw : isCokernel K.groupInclusion qt :=
+  qa (𝟙 qd) (fun _ _ _ => rfl)
     (fun _ b => ⟨b, rfl⟩) (fun _ a b h => ⟨1, h⟩)
 
-lemma collapse_restricts : M.groupInclusion ≫ collapse = K.groupInclusion := by
+lemma qx : M.groupInclusion ≫ qr = K.groupInclusion := by
   ext n g
   rfl
 
-lemma groupInclusion_injective {G : Type} [Monoid G] (D : ActionDiagram G)
+lemma qy {G : Type} [Monoid G] (D : ActionDiagram G)
     (n : SimplexCategoryᵒᵖ) : Function.Injective (D.groupInclusion.app n) := by
   intro a b h
   exact Extension.groupElt.inj h
 
-lemma cokernel_square : quotientM ≫ quotientCollapse = collapse ≫ quotientK := by
+lemma qz : qs ≫ qu = qr ≫ qt := by
   ext n x
   cases x <;> rfl
 
-def collapseSection : underlying K.monoid ⟶ underlying M.monoid where
-  app n := ↾Extension.mapAtomsFun ((configurationSection C₂).app n)
+def qA : underlying K.monoid ⟶ underlying M.monoid where
+  app n := ↾Extension.q2 ((qf C₂).app n)
   naturality {m n} α := by
     ext x
     cases x <;> rfl
 
-lemma section_right : collapseSection ≫ underlyingMap collapse = 𝟙 (underlying K.monoid) := by
+lemma qB : qA ≫ underlyingMap qr = 𝟙 (underlying K.monoid) := by
   ext n x
   cases x with
   | groupElt g => rfl
   | atom a => cases a; rfl
   | zero => rfl
 
-def contract (n : SimplexCategoryᵒᵖ) (x : (underlying M.monoid).obj n)
+def qC (n : SimplexCategoryᵒᵖ) (x : (underlying M.monoid).obj n)
     (s : Fin (n.unop.len + 1) →o Fin 2) : (underlying M.monoid).obj n :=
   match x with
   | .groupElt g => .groupElt g
   | .atom a => .atom fun i => if s i = 0 then 1 else a i
   | .zero => .zero
 
-lemma collapse_homotopy_equiv : SimplicialHomotopyEquiv (underlyingMap collapse) := by
-  refine ⟨collapseSection, ⟨contract, ?_, ?_, ?_⟩, ?_⟩
+lemma qD : SimplicialHomotopyEquiv (underlyingMap qr) := by
+  refine ⟨qA, ⟨qC, ?_, ?_, ?_⟩, ?_⟩
   · intro m n α x s
     cases x <;> rfl
   · intro n x
@@ -457,10 +456,10 @@ lemma collapse_homotopy_equiv : SimplicialHomotopyEquiv (underlyingMap collapse)
       change Extension.atom (fun i => if (1 : Fin 2) = 0 then 1 else a i) =
         (Extension.atom a : Extension C₂ (Fin (n.unop.len + 1) → C₂))
       simp
-  · rw [section_right]
+  · rw [qB]
     exact SimplicialHomotopic.refl _
 
-lemma groupReflection_not_surjective : ¬ Function.Surjective groupReflection := by
+lemma qE : ¬ Function.Surjective groupReflection := by
   let d : FreeGroup PUnit →* Multiplicative ℤ := FreeGroup.lift fun _ => Multiplicative.ofAdd 1
   have hn (l : FreeMonoid PUnit) : 0 ≤ Multiplicative.toAdd (d (groupReflection l)) := by
     unfold groupReflection
@@ -482,26 +481,26 @@ lemma groupReflection_not_surjective : ¬ Function.Surjective groupReflection :=
   rw [hd] at hh
   norm_num at hh
 
-def quotientAtomsToPointNerve : Q.atoms ⟶ nerve (SingleObj PUnit) :=
-  terminalMap Q.atoms ≫ orbitPoint PUnit
+def qF : Q.atoms ⟶ nerve (SingleObj PUnit) :=
+  qm Q.atoms ≫ qn PUnit
 
-def pointNerveToCollapsedQuotient : nerve (SingleObj PUnit) ⟶ underlying R.monoid :=
-  terminalMap _ ≫ includeAtoms R
+def qG : nerve (SingleObj PUnit) ⟶ underlying R.monoid :=
+  qm _ ≫ qo R
 
-lemma quotientCollapse_on_atoms :
-    includeAtoms Q ≫ underlyingMap quotientCollapse =
-      quotientAtomsToPointNerve ≫ pointNerveToCollapsedQuotient := by
+lemma qH :
+    qo Q ≫ underlyingMap qu =
+      qF ≫ qG := by
   ext n x
   rfl
 
-lemma quotientCollapse_losesLoop : losesLoop (underlyingMap quotientCollapse) := by
+lemma qI : losesLoop (underlyingMap qu) := by
   let X : SSet.{0} := nerve (SingleObj C₂)
   let Y : SSet.{0} := nerve (SingleObj PUnit)
-  let i : X ⟶ underlying Q.monoid := includeAtoms Q
-  let p : underlying Q.monoid ⟶ X := projectAtoms Q (orbitPoint C₂)
-  let q : underlying Q.monoid ⟶ underlying R.monoid := underlyingMap quotientCollapse
-  let j : X ⟶ Y := quotientAtomsToPointNerve
-  let k : Y ⟶ underlying R.monoid := pointNerveToCollapsedQuotient
+  let i : X ⟶ underlying Q.monoid := qo Q
+  let p : underlying Q.monoid ⟶ X := qp Q (qn C₂)
+  let q : underlying Q.monoid ⟶ underlying R.monoid := underlyingMap qu
+  let j : X ⟶ Y := qF
+  let k : Y ⟶ underlying R.monoid := qG
   let H := SSet.hoFunctor.{0}
   let I : H.obj X ≅ Cat.of (SingleObj C₂) :=
     (CategoryTheory.nerveFunctorCompHoFunctorIso).app (Cat.of (SingleObj C₂))
@@ -509,7 +508,7 @@ lemma quotientCollapse_losesLoop : losesLoop (underlyingMap quotientCollapse) :=
     (CategoryTheory.nerveFunctorCompHoFunctorIso).app (Cat.of (SingleObj PUnit))
   let F : Cat.of (SingleObj C₂) ⟶ H.obj (underlying Q.monoid) := I.inv ≫ H.map i
   let U : H.obj (underlying Q.monoid) ⟶ Cat.of (SingleObj C₂) := H.map p ≫ I.hom
-  have hip : i ≫ p = 𝟙 X := atom_retract Q (orbitPoint C₂)
+  have hip : i ≫ p = 𝟙 X := qq Q (qn C₂)
   have hr : H.map i ≫ H.map p = 𝟙 (H.obj X) :=
     (H.map_comp i p).symm.trans ((congrArg H.map hip).trans (H.map_id X))
   have hretract : F ≫ U = 𝟙 _ := by
@@ -525,7 +524,7 @@ lemma quotientCollapse_losesLoop : losesLoop (underlyingMap quotientCollapse) :=
     I.inv ≫ H.map j ≫ I'.hom
   let B : Cat.of (SingleObj PUnit) ⟶ H.obj (underlying R.monoid) :=
     I'.inv ≫ H.map k
-  have hiq : i ≫ q = j ≫ k := quotientCollapse_on_atoms
+  have hiq : i ≫ q = j ≫ k := qH
   have ha : H.map i ≫ H.map q = H.map j ≫ H.map k :=
     (H.map_comp i q).symm.trans ((congrArg H.map hiq).trans (H.map_comp j k))
   have hfactor : F ≫ H.map q = A ≫ B := by
@@ -545,8 +544,8 @@ lemma quotientCollapse_losesLoop : losesLoop (underlyingMap quotientCollapse) :=
   · intro h
     apply hab
     exact F.toFunctor.map_injective (congrArg Iso.hom h)
-  · change (F ≫ SSet.hoFunctor.map (underlyingMap quotientCollapse)).toFunctor.mapIso a =
-      (F ≫ SSet.hoFunctor.map (underlyingMap quotientCollapse)).toFunctor.mapIso b
+  · change (F ≫ SSet.hoFunctor.map (underlyingMap qu)).toFunctor.mapIso a =
+      (F ≫ SSet.hoFunctor.map (underlyingMap qu)).toFunctor.mapIso b
     change (F ≫ H.map q).toFunctor.mapIso a = (F ≫ H.map q).toFunctor.mapIso b
     rw [hfactor]
     have h : A.toFunctor.mapIso a = A.toFunctor.mapIso b := by
@@ -561,7 +560,7 @@ open CokernelExample
 set_option maxHeartbeats 600000 in
 theorem OMA.solution : type_of% @OMA.S_mo_96871.main := by
   exact ⟨⟨M.monoid, K.monoid, Q.monoid, R.monoid, M.groupInclusion, K.groupInclusion,
-    collapse, quotientM, quotientK, quotientCollapse,
-    groupInclusion_injective M, groupInclusion_injective K, collapse_restricts,
-    collapse_homotopy_equiv, quotientM_isCokernel, quotientK_isCokernel, cokernel_square,
-    quotientCollapse_losesLoop⟩, groupReflection_not_surjective⟩
+    qr, qs, qt, qu,
+    qy M, qy K, qx,
+    qD, qv, qw, qz,
+    qI⟩, qE⟩
