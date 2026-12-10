@@ -16,7 +16,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_409103.main := by
     rw [fl] at p
     change fderiv ℝ (fun x : E => ρ t x • -x) 0 = _ at D
     rw [D] at p
-    simpa [Fin.sum_univ_two, EuclideanSpace.single_apply, two_mul, neg_add_rev] using p
+    simp_all
   let F := fun t : ℝ => ρ t 0 * Real.exp (2*t)
   have H (t : ℝ) (ht : 0 ≤ t) : HasDerivAt F 0 t := by
     have q := (eqn t ht).mul (((hasDerivAt_id t).const_mul 2).exp)
@@ -30,4 +30,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_409103.main := by
   change ρ 0 0 * Real.exp (2*0) = ρ t 0 * Real.exp (2*t) at k
   simp only [mul_zero, Real.exp_zero, mul_one] at k
   rw [k, mul_assoc, ← Real.exp_add]
-  simp [show 2*t + -2*t = 0 by ring]
+  simp

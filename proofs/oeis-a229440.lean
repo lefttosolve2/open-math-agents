@@ -136,28 +136,14 @@ lemma q_single (b0 b1 : Bool) (r : R) : Q b0 b1 [r] ↔ okT b0 b1 r := by
   rw [pall_cons_nil, c0_cons, c1_cons]
   have h0 := c_nil0; have h1 := c_nil1
   constructor
-  · rintro ⟨h, h0', h1'⟩
-    refine ⟨h, fun hb => ?_, fun hb => ?_⟩
-    · rcases h0' hb with h' | h' <;> [exact h'.le; exact h'.1.le]
-    · rcases h1' hb with h' | h' <;> [exact h'.le; exact h'.1.le]
-  · rintro ⟨h, h0', h1'⟩
-    refine ⟨h, fun hb => ?_, fun hb => ?_⟩
-    · rcases lt_or_eq_of_le (h0' hb) with h' | h' <;> [exact Or.inl h'; exact Or.inr ⟨h', h0⟩]
-    · rcases lt_or_eq_of_le (h1' hb) with h' | h' <;> [exact Or.inl h'; exact Or.inr ⟨h', h1⟩]
+  · grind
+  · grind
 
 lemma aux (b : Bool) (x y : Fin 3) (C : Prop) :
     (b = true → (x < y ∨ (x = y ∧ C))) ↔ (b = true → x ≤ y) ∧ ((b && decide (x = y)) = true → C) := by
   cases b
   · simp
-  · simp only [true_imp_iff, Bool.true_and, decide_eq_true_eq]
-    constructor
-    · rintro (h | ⟨h, hc⟩)
-      · exact ⟨h.le, fun he => absurd he h.ne⟩
-      · exact ⟨h.le, fun _ => hc⟩
-    · rintro ⟨h, hc⟩
-      rcases lt_or_eq_of_le h with h' | h'
-      · exact Or.inl h'
-      · exact Or.inr ⟨h', hc h'⟩
+  · grind
 
 lemma q_cons (b0 b1 : Bool) (r s : R) (m : List R) :
     Q b0 b1 (r :: s :: m) ↔ (okT b0 b1 r ∧ adj r s) ∧
@@ -181,7 +167,7 @@ lemma f_succ (b0 b1 : Bool) (n : ℕ) (r : R) :
   simp only [q_cons, adj_iff]
   split_ifs with h
   · congr 1; ext m; simp [h]
-  · simp only [Finset.card_eq_zero, Finset.filter_eq_empty_iff]; intro m _ hm; exact h hm.1
+  · simp_all
 
 /-- Closed forms. -/
 def T00 : Fin 3 → Fin 3 → Fin 3 → ℚ → ℚ :=
@@ -246,7 +232,7 @@ theorem full :
     · obtain ⟨m, rfl⟩ : ∃ m, k = m + 7 := ⟨k - 7, by omega⟩
       simp only [show m + 7 - 1 = m + 6 by omega, show m + 7 - 2 = m + 5 by omega, show m + 7 - 3 = m + 4 by omega, show m + 7 - 4 = m + 3 by omega, show m + 7 - 5 = m + 2 by omega, show m + 7 - 6 = m + 1 by omega, show m + 7 - 7 = m + 0 by omega, show 1 ≤ m + 7 by omega, show 2 ≤ m + 7 by omega, show 3 ≤ m + 7 by omega, show 4 ≤ m + 7 by omega, show 5 ≤ m + 7 by omega, show 6 ≤ m + 7 by omega, show 7 ≤ m + 7 by omega, if_true, show m + 7 ≠ 0 by omega, show m + 7 ≠ 1 by omega, show m + 7 ≠ 2 by omega, show m + 7 ≠ 3 by omega, show m + 7 ≠ 4 by omega, show m + 7 ≠ 5 by omega, show m + 7 ≠ 6 by omega, if_false, av, coeff_C]
       try simp only [show ∀ i, m + 7 ≠ i → (if m + 7 = i then (1 : ℚ) else 0) = 0 from fun i h => if_neg h]
-      first | (push_cast; ring) | (simp; push_cast; ring) | simp
+      grind
   · obtain ⟨m, rfl⟩ : ∃ m, n = m + 8 := ⟨n - 8, by omega⟩
     simp only [show m + 8 - 1 = m + 6 + 1 by omega, show m + 8 - 2 = m + 5 + 1 by omega, show m + 8 - 3 = m + 4 + 1 by omega, show m + 8 - 4 = m + 3 + 1 by omega, show m + 8 - 5 = m + 2 + 1 by omega, show m + 8 - 6 = m + 1 + 1 by omega, show m + 8 - 7 = m + 0 + 1 by omega, show m + 8 = m + 7 + 1 by omega]
     have : ((a (m + 7 + 1) : ℤ) : ℚ) = 7 * (a (m + 6 + 1) : ℚ) - 21 * (a (m + 5 + 1) : ℚ) + 35 * (a (m + 4 + 1) : ℚ) - 35 * (a (m + 3 + 1) : ℚ) + 21 * (a (m + 2 + 1) : ℚ) - 7 * (a (m + 1 + 1) : ℚ) + 1 * (a (m + 0 + 1) : ℚ) := by

@@ -20,13 +20,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_407027.main := by
     let a : ℝ := (n : ℝ) + 1
     let d : ℝ := (a*x+1)^2 + (a*y)^2
     change C / a ≤ Real.sqrt (y/d) * Real.exp (-4 * Real.pi * k * (y/d))
-    have ha : 1 ≤ a := by dsimp [a]; linarith [Nat.cast_nonneg (α := ℝ) n]
+    have ha : 1 ≤ a := by grind
     have ha' : 0 < a := by linarith
     have hd : 0 < d := by dsimp [d]; positivity
     have hlow : y^2 ≤ d := by
-      have h : y ≤ a*y := by nlinarith [mul_nonneg (sub_nonneg.mpr ha) hy.le]
+      have h : y ≤ a*y := by simp_all
       dsimp [d]
-      nlinarith [mul_nonneg (sub_nonneg.mpr h) (show 0 ≤ a*y+y by positivity), sq_nonneg (a*x+1)]
+      nlinarith
     have hab : |a*x+1| ≤ a*(|x|+1) := by
       calc
         _ ≤ |a*x| + |(1:ℝ)| := abs_add_le ..

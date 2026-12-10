@@ -38,20 +38,10 @@ theorem notwo (n : ℕ) : ∑ a : Fin (n + 1), ∑ b : Fin (n + 1), ∑ c : Fin 
             = if d = c then 0 else 1 := by
           intro d
           by_cases hd : d = c
-          · subst hd; rw [if_pos rfl, if_pos (by tauto)]
-          · rw [if_neg hd, if_neg]; intro h; rcases h with h | h | h
-            · exact h1 h
-            · exact hd h.2.symm
-            · exact hd h.2.symm
+          · grind
+          · grind
         rw [Finset.sum_congr rfl (fun d _ => this d), sum_ite_fin, if_neg h1, if_pos h2]; push_cast; ring
-      · have : ∀ d : Fin (n + 1), (if (a = b ∧ b = c) ∨ (b = c ∧ c = d) ∨ (a = b ∧ c = d) then (0 : ℚ) else 1)
-            = 1 := by
-          intro d; rw [if_neg]; intro h; rcases h with h | h | h
-          · exact h1 h
-          · exact h2 (Or.inl h.1)
-          · exact h2 (Or.inr h.1)
-        rw [Finset.sum_congr rfl (fun d _ => this d), if_neg h1, if_neg h2]
-        simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]; push_cast; ring
+      · simp_all
   have hc : ∀ a b : Fin (n + 1), ∑ c : Fin (n + 1),
       (if a = b ∧ b = c then (0 : ℚ) else if b = c ∨ a = b then (n : ℚ) else (n : ℚ) + 1) =
       if a = b then (n : ℚ) * n else (n : ℚ) + n * (n + 1) := by
@@ -62,15 +52,13 @@ theorem notwo (n : ℕ) : ∑ a : Fin (n + 1), ∑ b : Fin (n + 1), ∑ c : Fin 
           = if c = a then (0 : ℚ) else (n : ℚ) := by
         intro c; by_cases h : c = a
         · subst h; simp
-        · have : ¬ a = c := fun e => h e.symm
-          simp [this, h]
+        · grind
       rw [Finset.sum_congr rfl (fun c _ => this c), sum_ite_fin, if_pos rfl]; push_cast; ring
     · have : ∀ c : Fin (n + 1), (if a = b ∧ b = c then (0 : ℚ) else if b = c ∨ a = b then (n : ℚ) else (n : ℚ) + 1)
           = if c = b then (n : ℚ) else (n : ℚ) + 1 := by
         intro c; by_cases h : c = b
         · subst h; simp [hab]
-        · have : ¬ b = c := fun e => h e.symm
-          simp [this, hab, h]
+        · grind
       rw [Finset.sum_congr rfl (fun c _ => this c), sum_ite_fin, if_neg hab]; push_cast; ring
   have hb : ∀ a : Fin (n + 1), ∑ b : Fin (n + 1), (if a = b then (n : ℚ) * n else n + n * (n + 1)) =
       n * n + n * (n + n * (n + 1)) := by
@@ -79,8 +67,7 @@ theorem notwo (n : ℕ) : ∑ a : Fin (n + 1), ∑ b : Fin (n + 1), ∑ c : Fin 
         if b = a then (n : ℚ) * n else n + n * (n + 1) := by
       intro b; by_cases h : b = a
       · subst h; simp
-      · have : ¬ a = b := fun e => h e.symm
-        simp [this, h]
+      · grind
     rw [Finset.sum_congr rfl (fun b _ => this b), sum_ite_fin]; push_cast; ring
   simp only [hd, hc, hb, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
   push_cast; ring
@@ -99,7 +86,7 @@ theorem pairs (n : ℕ) (hn : 1 ≤ n) : ∑ a ∈ range (n + 1), ∑ c ∈ rang
       rw [sum_range_succ]
       congr 1
       by_cases h : a = k - 1
-      · rw [if_pos (Or.inl (by omega)), if_pos h]
+      · grind
       · rw [if_neg (by omega), if_neg h]
     rw [sum_range_succ, Finset.sum_congr rfl e1, sum_add_distrib, ih,
       Finset.sum_ite_eq' (range (k + 1)) (k - 1) (fun _ => (1 : ℚ)), if_pos (mem_range.2 (by omega))]
@@ -109,7 +96,7 @@ theorem pairs (n : ℕ) (hn : 1 ≤ n) : ∑ a ∈ range (n + 1), ∑ c ∈ rang
         intro c hc
         have := mem_range.1 hc
         by_cases h : c = k
-        · rw [if_pos (Or.inr (by omega)), if_pos h]
+        · grind
         · rw [if_neg (by omega), if_neg h]
       rw [Finset.sum_congr rfl this, Finset.sum_ite_eq' (range (k + 1 + 1)) k (fun _ => (1 : ℚ)),
         if_pos (mem_range.2 (by omega))]
@@ -138,9 +125,8 @@ theorem ap_total (n : ℕ) (hn : 1 ≤ n) : ∑ a : Fin (n + 1), ∑ b : Fin (n 
         intro d
         by_cases hd : d = c
         · subst hd; simp [hb]
-        · have : ¬ c = d := fun e => hd e.symm
-          simp [this, hd]
-      rw [Finset.sum_congr rfl (fun d _ => this d), Finset.sum_ite_eq' univ c, if_pos (mem_univ c)]
+        · grind
+      simp_all
     · rw [if_neg hb]; simp [hb]
   have : ∀ a : Fin (n + 1), ∑ b : Fin (n + 1), ∑ c : Fin (n + 1), ∑ d : Fin (n + 1),
       (if a = b ∧ c = d ∧ (c.val = a.val + 2 ∨ a.val = c.val + 1) then (1 : ℚ) else 0) =

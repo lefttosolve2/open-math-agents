@@ -39,17 +39,8 @@ theorem core (k j : ℕ) :
   have e3 : ∑ i ∈ Icc 1 (k + 1), i * 2 ^ i * (k + 1).choose i * (j + 1).choose i =
       ∑ i ∈ range (j + k + 1 + 1), i * 2 ^ i * (k + 1).choose i * (j + 1).choose i := by
     apply sum_subset
-    · intro i hi
-      rw [mem_Icc] at hi
-      rw [mem_range]
-      omega
-    · intro i _ hni
-      rw [mem_Icc] at hni
-      rcases Nat.eq_zero_or_pos i with h0 | hpos
-      · subst h0
-        simp
-      · rw [Nat.choose_eq_zero_of_lt (by omega : k + 1 < i)]
-        simp
+    · grind
+    · grind
   rw [e1, e2, e3, sum_range_succ', sum_range_succ' _ (j + k + 1),
     sum_range_succ' _ (j + k + 1)]
   -- the summands after the shift
@@ -74,9 +65,7 @@ theorem core (k j : ℕ) :
       2 * ∑ i ∈ range (j + k + 1), j.choose (i + 1) * k.choose (i + 1) * 2 ^ (i + 1) + 2 := by
     have hA := sum_range_succ (fun i => 2 ^ (i + 1) * k.choose i * j.choose i) (j + k + 1)
     have hB := sum_range_succ' (fun i => 2 ^ (i + 1) * k.choose i * j.choose i) (j + k + 1)
-    have hz : 2 ^ (j + k + 1 + 1) * k.choose (j + k + 1) * j.choose (j + k + 1) = 0 := by
-      rw [Nat.choose_eq_zero_of_lt (by omega : j < j + k + 1)]
-      simp
+    have hz : 2 ^ (j + k + 1 + 1) * k.choose (j + k + 1) * j.choose (j + k + 1) = 0 := by grind
     simp only [hz, Nat.add_zero] at hA
     rw [← hA, hB, mul_sum]
     congr 1
@@ -101,10 +90,8 @@ theorem M_coeff_zero (m : ℕ) : (M (m + 1)).coeff 0 = 0 := by
   rw [coeff_zero_eq_eval_zero, M, if_neg (by omega), eval_finsetSum]
   apply sum_eq_zero
   intro i hi
-  have hi1 : i ≠ 0 := by
-    have := (Finset.mem_Icc.mp hi).1
-    omega
-  rw [eval_mul, descPochhammer_eval_zero, if_neg hi1, mul_zero]
+  have hi1 : i ≠ 0 := by grind
+  simp_all
 
 theorem M_eval (m j : ℕ) : (M (m + 1)).eval (j : ℚ) =
     (m.factorial : ℚ) * ∑ i ∈ Icc 1 (m + 1),
@@ -114,7 +101,7 @@ theorem M_eval (m j : ℕ) : (M (m + 1)).eval (j : ℚ) =
   intro i _
   rw [eval_mul, eval_C, descPochhammer_eval_eq_descFactorial, Nat.descFactorial_eq_factorial_mul_choose,
     show m + 1 - 1 = m by omega]
-  have hf : (i.factorial : ℚ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos i).ne'
+  have hf : (i.factorial : ℚ) ≠ 0 := by positivity
   push_cast
   field_simp
 
@@ -127,8 +114,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a113413.main := by
   have hnk : k + (j + 1) - k = j + 1 := by omega
   rw [hnk]
   set x : ℚ := ((j + 1 : ℕ) : ℚ) with hx
-  have hx0 : x ≠ 0 := by rw [hx]; exact_mod_cast (Nat.succ_ne_zero j)
-  have hk0 : (k.factorial : ℚ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos k).ne'
+  have hx0 : x ≠ 0 := by grind
+  have hk0 : (k.factorial : ℚ) ≠ 0 := by positivity
   -- the sum as an evaluation of M(k+1)
   have hre : ∑ i ∈ Icc 2 (k + 2), A137513 (k + 2) i * x ^ (i - 2) =
       ∑ l ∈ range (k + 1), (M (k + 1)).coeff (l + 1) * x ^ l := by

@@ -20,7 +20,7 @@ private def tag (n : ℕ) (x : Fin (n + 1)) : Fin 3 :=
 
 private theorem tag_low {n} (x : Fin (n + 1)) : tag n x = 0 ↔ x.val = 0 := by
   unfold tag
-  split_ifs <;> simp_all +decide
+  grind
 
 private theorem tag_high {n} (hn : 0 < n) (x : Fin (n + 1)) :
     tag n x = 1 ↔ x.val = n := by
@@ -37,9 +37,7 @@ private def letters (n : ℕ) (c : Fin 3) := univ.filter fun x => tag n x = c
 
 private theorem card_letters {n} (hn : 0 < n) (c : Fin 3) :
     (letters n c).card = if c = 2 then n - 1 else 1 := by
-  have h : Fin.last n ≠ 0 := by
-    intro e
-    exact (Nat.ne_of_gt hn) (congrArg Fin.val e)
+  have h : Fin.last n ≠ 0 := by grind
   have low : letters n 0 = {0} := by
     ext x
     simp [letters, tag_low]
@@ -48,17 +46,12 @@ private theorem card_letters {n} (hn : 0 < n) (c : Fin 3) :
     simp [letters, tag_high hn, Fin.ext_iff]
   have middle : letters n 2 = (univ.erase 0).erase (Fin.last n) := by
     ext x
-    have last : x.val = n ↔ x = Fin.last n := by
-      constructor
-      · intro e
-        exact Fin.ext e
-      · rintro rfl
-        rfl
+    have last : x.val = n ↔ x = Fin.last n := by grind
     simp [letters, tag_interior, last, and_comm]
   fin_cases c
-  · simpa +decide using congrArg card low
-  · simpa +decide using congrArg card high
-  · simp +decide [middle, card_erase_of_mem, h]
+  · grind
+  · grind
+  · simp_all
 
 private abbrev validWords (m : ℕ) : Finset (Fin m → Fin 3) :=
   univ.filter fun w => ∀ i j : Fin m, j.val = i.val + 1 →
@@ -96,11 +89,6 @@ private def populations (j : Fin 5) : ℕ :=
 -- This finite calculation ranges over the 3^4 tag words only.
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 2000000 in
-private theorem tag_populations : ∀ j : Fin 5,
-    ((validWords 4).filter fun w => interiorNumber w = j).card = populations j := by
-  intro j
-  fin_cases j <;> decide
-
 private theorem count_shifted (n : ℕ) (hn : 0 < n) :
     a n = 2 + 12 * (n - 1) + 18 * (n - 1) ^ 2 + 8 * (n - 1) ^ 3 + (n - 1) ^ 4 := by
   rw [card_words n hn]
@@ -111,8 +99,7 @@ private theorem count_shifted (n : ℕ) (hn : 0 < n) :
       symm
       exact Finset.sum_fiberwise_of_maps_to' (fun _ _ => mem_univ _)
         (fun j : Fin 5 => (n - 1) ^ j.val)
-    _ = ∑ j : Fin 5, populations j * (n - 1) ^ j.val := by
-      simp only [sum_const, Nat.nsmul_eq_mul, tag_populations]
+    _ = ∑ j : Fin 5, populations j * (n - 1) ^ j.val := by aesop
     _ = _ := by
       norm_num [Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, populations]
       ring

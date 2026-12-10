@@ -26,16 +26,14 @@ lemma W_succ (L y : ℕ) :
       have := hs i.castSucc
       rw [Fin.succ_castSucc] at this
       exact this
-    · rw [← hl]; exact Fin.snoc_init_self s
+    · aesop
   · rintro ⟨t, ⟨h0, hl, hs⟩, rfl⟩
     refine ⟨?_, ?_, ?_⟩
-    · have : (0 : Fin (L+2)) = Fin.castSucc (0 : Fin (L+1)) := rfl
-      rw [this, Fin.snoc_castSucc]; exact h0
+    · tauto
     · simp
     · intro i
       refine Fin.lastCases ?_ (fun j => ?_) i
-      · simp only [Fin.succ_last, Fin.snoc_last, Fin.snoc_castSucc]
-        omega
+      · aesop
       · rw [Fin.succ_castSucc, Fin.snoc_castSucc, Fin.snoc_castSucc]
         exact hs j
 
@@ -46,7 +44,7 @@ lemma W_zero (y : ℕ) : W 0 (· = y) = if y = 3 then {fun _ => 3} else ∅ := b
     simp only [W, Set.mem_ofPred_eq, Set.mem_singleton_iff]
     constructor
     · rintro ⟨h0, -, -⟩; funext i; fin_cases i; exact h0
-    · rintro rfl; exact ⟨rfl, rfl, fun i => i.elim0⟩
+    · grind
   · simp only [W, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
     rintro ⟨h0, hl, -⟩
     have : s (Fin.last 0) = s 0 := rfl
@@ -63,21 +61,12 @@ lemma W_count : ∀ L y, (W L (· = y)).Finite ∧ (W L (· = y)).ncard = N L y
         W L (· = y+1) ∪ (if y = 0 then ∅ else W L (· = y-1)) := by
       ext s
       by_cases h : y = 0
-      · simp only [h, if_true, Set.union_empty]
-        simp only [W, Set.mem_ofPred_eq]
-        constructor
-        · rintro ⟨a, b, c⟩; exact ⟨a, by omega, c⟩
-        · rintro ⟨a, b, c⟩; exact ⟨a, by omega, c⟩
+      · grind
       · simp only [h, if_false]
         simp only [W, Set.mem_ofPred_eq, Set.mem_union]
         constructor
-        · rintro ⟨a, b, c⟩
-          rcases b with b | b
-          · exact Or.inl ⟨a, b, c⟩
-          · exact Or.inr ⟨a, by omega, c⟩
-        · rintro (⟨a, b, c⟩ | ⟨a, b, c⟩)
-          · exact ⟨a, Or.inl b, c⟩
-          · exact ⟨a, Or.inr (by omega), c⟩
+        · grind
+        · grind
     have inj : Function.Injective (fun t : Fin (L+1) → ℕ => (Fin.snoc t y : Fin (L+2) → ℕ)) := by
       intro a b h
       have := congrArg Fin.init h
@@ -102,7 +91,7 @@ lemma cz_neg (L : ℕ) (k : ℤ) (h : k < 0) : cz L k = 0 := by simp [cz]; omega
 
 lemma cz_big (L : ℕ) (k : ℤ) (h : (L:ℤ) < k) : cz L k = 0 := by
   unfold cz
-  rw [if_pos (by omega), Nat.choose_eq_zero_of_lt (by omega)]; simp
+  grind
 
 lemma cz_pascal (L : ℕ) (k : ℤ) : cz (L+1) k = cz L k + cz L (k-1) := by
   rcases lt_trichotomy k 0 with h | h | h
@@ -122,8 +111,7 @@ lemma cz_symm (L : ℕ) (k : ℤ) : cz L k = cz L (L - k) := by
   · rw [cz_big _ _ h', cz_neg _ _ (by omega)]
   obtain ⟨m, rfl⟩ : ∃ m : ℕ, k = (m:ℤ) := ⟨k.toNat, by omega⟩
   unfold cz
-  rw [if_pos (by omega), if_pos (by omega), show ((m:ℤ)).toNat = m by omega,
-    show ((L:ℤ) - m).toNat = L - m by omega, Nat.choose_symm (by omega)]
+  simp_all
 
 lemma N_closed : ∀ L : ℕ, ∀ k : ℤ, 0 ≤ 3 + 2*k - L →
     (N L (3 + 2*k - L).toNat : ℤ) = cz L k - cz L (k+4)
@@ -149,7 +137,7 @@ lemma N_closed : ∀ L : ℕ, ∀ k : ℤ, 0 ≤ 3 + 2*k - L →
       rw [this]; ring
     · have e2 : (3 + 2*k - ((L:ℤ)+1)).toNat - 1 = (3 + 2*(k-1) - L).toNat := by omega
       rw [e2, N_closed L (k-1) (by push_cast at hk; omega)]
-      rw [show k - 1 + 4 = k + 4 - 1 by ring]; ring
+      grind
 lemma alg (j : ℕ) : ((j:ℚ)+10) * ((Nat.choose (2*j+12) (j+6) : ℚ) - Nat.choose (2*j+12) (j+10))
    - 6*((j:ℚ)+8) * ((Nat.choose (2*j+10) (j+5) : ℚ) - Nat.choose (2*j+10) (j+9))
    + 4*(2*(j:ℚ)+11) * ((Nat.choose (2*j+8) (j+4) : ℚ) - Nat.choose (2*j+8) (j+8)) = 0 := by
@@ -181,8 +169,7 @@ lemma a_eq (n : ℕ) : (a n : ℤ) = (Nat.choose (2*n) n : ℤ) - Nat.choose (2*
   rw [show (3 + 2*(n:ℤ) - ((2*n:ℕ):ℤ)).toNat = 3 by push_cast; omega] at this
   rw [this]
   unfold cz
-  rw [if_pos (by omega), if_pos (by omega), show ((n:ℤ)).toNat = n by omega,
-    show ((n:ℤ)+4).toNat = n+4 by omega]
+  rfl
 
 theorem solution_main :
     ∀ n : ℕ, 2 ≤ n →

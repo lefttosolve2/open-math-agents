@@ -47,9 +47,7 @@ private theorem desc_one : ∀ l : List ℕ, descents l = 1 →
         pairwise_of_descents_zero _ (by omega)⟩
     · obtain ⟨u, v, huv, hu, hv, pu, pv⟩ := desc_one (b :: t) (by omega)
       obtain ⟨c, u', rfl⟩ := exists_cons_of_ne_nil hu
-      have hc : c = b := by
-        simp only [cons_append, cons.injEq] at huv
-        exact huv.1.symm
+      have hc : c = b := by grind
       subst hc
       refine ⟨a :: c :: u', v, by rw [huv]; rfl, by simp, hv, ?_, pv⟩
       refine List.Pairwise.cons ?_ pu
@@ -117,9 +115,7 @@ private theorem upbound : ∀ (l : List ℕ) (M : ℕ), l.Pairwise (· < ·) →
         have h2 : a < b := rel_of_pairwise_cons hp (by simp)
         simp only [getElem_cons_zero, length_cons] at h1 ⊢
         omega
-    · have := ih j (by simpa using h)
-      simp only [getElem_cons_succ, length_cons]
-      omega
+    · grind
 
 /-- The derangement with one descent attached to `s ⊆ {2, ..., n-1}`. -/
 private def g (n : ℕ) (s : Finset ℕ) : List ℕ :=
@@ -138,39 +134,17 @@ private theorem g_mem (n : ℕ) (hn : 2 ≤ n) (s : Finset ℕ) (hs : s ⊆ Fins
     (g n s).Perm (range' 1 n) ∧ IsDerangement (g n s) ∧ descents (g n s) = 1 := by
   set A := insert n s with hAdef
   set B := Finset.Icc 1 n \ A with hBdef
-  have hA : ∀ x ∈ A, 2 ≤ x ∧ x ≤ n := by
-    intro x hx
-    rcases mem_insert.1 hx with rfl | hx
-    · exact ⟨hn, le_rfl⟩
-    · have := mem_Ico.1 (hs hx)
-      omega
+  have hA : ∀ x ∈ A, 2 ≤ x ∧ x ≤ n := by grind
   have hnA : n ∈ A := mem_insert_self n s
-  have hB : ∀ x ∈ B, 1 ≤ x ∧ x < n := by
-    intro x hx
-    rw [hBdef, mem_sdiff, mem_Icc] at hx
-    have : x ≠ n := fun h => hx.2 (h ▸ hnA)
-    omega
-  have h1B : 1 ∈ B := by
-    rw [hBdef, mem_sdiff, mem_Icc]
-    refine ⟨⟨le_rfl, by omega⟩, fun h => ?_⟩
-    have := hA 1 h
-    omega
+  have hB : ∀ x ∈ B, 1 ≤ x ∧ x < n := by grind
+  have h1B : 1 ∈ B := by grind
   have hperm : (g n s).Perm (range' 1 n) := by
     rw [perm_ext_iff_of_nodup]
     · intro x
       simp only [g, ← hAdef, ← hBdef, mem_append, mem_sort, mem_range'_1]
       constructor
-      · rintro (h | h)
-        · have := hA x h
-          omega
-        · have := hB x h
-          omega
-      · intro h
-        by_cases hx : x ∈ A
-        · exact Or.inl hx
-        · right
-          rw [hBdef, mem_sdiff, mem_Icc]
-          exact ⟨by omega, hx⟩
+      · grind
+      · grind
     · rw [g, nodup_append]
       refine ⟨sort_nodup _ _, sort_nodup _ _, ?_⟩
       intro a ha b hb hab
@@ -211,8 +185,7 @@ private theorem exists_g (n : ℕ) (hn : 2 ≤ n) (w : List ℕ) (hperm : w.Perm
   have ndv' : v.Pairwise (· ≠ ·) := ndv
   have plu : u.Pairwise (· < ·) := (pu.and ndu').imp (fun h => lt_of_le_of_ne h.1 h.2)
   have plv : v.Pairwise (· < ·) := (pv.and ndv').imp (fun h => lt_of_le_of_ne h.1 h.2)
-  have hmem : ∀ x, x ∈ u ++ v ↔ 1 ≤ x ∧ x < 1 + n := fun x => by
-    rw [hperm.mem_iff, mem_range'_1]
+  have hmem : ∀ x, x ∈ u ++ v ↔ 1 ≤ x ∧ x < 1 + n := fun x => by grind
   have hlen : u.length + v.length = n := by
     have := hperm.length_eq
     simpa using this
@@ -255,13 +228,10 @@ private theorem exists_g (n : ℕ) (hn : 2 ≤ n) (w : List ℕ) (hperm : w.Perm
       ext x
       rw [mem_sdiff, mem_Icc, mem_toFinset, mem_toFinset]
       constructor
-      · rintro ⟨h1, h2⟩
-        rcases mem_append.1 ((hmem x).2 ⟨h1.1, by omega⟩) with h | h
-        · exact absurd h h2
-        · exact h
+      · grind
       · intro h
         have := (hmem x).1 (mem_append_right _ h)
-        exact ⟨⟨this.1, by omega⟩, fun h' => disj x h' x h rfl⟩
+        grind
     have hsv : v.toFinset.sort = v := (toFinset_sort (· ≤ ·) ndv).2 pv
     rw [g, hins, hsu, hcomp, hsv]
 
@@ -281,16 +251,8 @@ private theorem prefix_nil (n : ℕ) (A C : Finset ℕ) (z : List ℕ) (hnA : n 
 
 private theorem g_inj (n : ℕ) (s t : Finset ℕ) (hs : s ⊆ Finset.Ico 2 n)
     (ht : t ⊆ Finset.Ico 2 n) (h : g n s = g n t) : s = t := by
-  have hle : ∀ (r : Finset ℕ), r ⊆ Finset.Ico 2 n → ∀ x ∈ insert n r, x ≤ n := by
-    intro r hr x hx
-    rcases mem_insert.1 hx with rfl | hx
-    · exact le_rfl
-    · have := mem_Ico.1 (hr hx)
-      omega
-  have hnot : ∀ (r : Finset ℕ), r ⊆ Finset.Ico 2 n → n ∉ r := by
-    intro r hr hn
-    have := mem_Ico.1 (hr hn)
-    omega
+  have hle : ∀ (r : Finset ℕ), r ⊆ Finset.Ico 2 n → ∀ x ∈ insert n r, x ≤ n := by grind
+  have hnot : ∀ (r : Finset ℕ), r ⊆ Finset.Ico 2 n → n ∉ r := by grind
   have key : insert n s = insert n t := by
     unfold g at h
     rcases append_eq_append_iff.1 h with ⟨as, h1, _⟩ | ⟨bs, h1, _⟩
@@ -323,16 +285,8 @@ private theorem sum_first (c : ℕ) : ∀ k a, a + k = c →
       rw [mem_powerset] at ht
       rw [insert_comm, sort_insert (· ≤ ·)]
       · rfl
-      · intro b hb
-        rcases mem_insert.1 hb with rfl | hb
-        · omega
-        · have := mem_Ico.1 (ht hb)
-          omega
-      · intro hb
-        rcases mem_insert.1 hb with hb | hb
-        · omega
-        · have := mem_Ico.1 (ht hb)
-          omega
+      · grind
+      · grind
     rw [sum_congr rfl h2, sum_const, card_powerset, card_Ico,
       smul_eq_mul]
     have hk : c - (a + 1) = k := by omega

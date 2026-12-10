@@ -33,10 +33,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_418720.main := by
     apply le_antisymm
     · rw [Ideal.span_le]
       rintro _ ⟨f, hf, rfl⟩
-      have : homF w f = MvPolynomial.C ((RatFunc.X : F k) ^ deg w f) * σ (liftF f) := by
-        show _ = _ * subst w (RatFunc.X : F k)⁻¹ (liftF f)
-        rw [subst_lift, ← mul_assoc, ← MvPolynomial.C_mul,
-          mul_inv_cancel₀ (pow_ne_zero _ RatFunc.X_ne_zero), MvPolynomial.C_1, one_mul]
+      have : homF w f = MvPolynomial.C ((RatFunc.X : F k) ^ deg w f) * σ (liftF f) := by rfl
       rw [this]
       exact Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨liftF f, ⟨f, hf, rfl⟩, rfl⟩)
     · rw [Ideal.span_le]

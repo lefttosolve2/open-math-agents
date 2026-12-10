@@ -38,8 +38,7 @@ private lemma row_abs {n : ℕ} (a : Fin n → ℝ) (ha : ∀ i, a i=1 ∨ a i= 
     have h := mul_nonneg (mul_nonneg (abs_nonneg t) (sq_nonneg (|t|-2*s)))
       (show 0 ≤ |t|+4*s by positivity)
     by_cases ht : 0 ≤ t
-    · rw [abs_of_nonneg ht] at h ⊢
-      linarith
+    · grind
     · rw [abs_of_neg (lt_of_not_ge ht)] at h ⊢
       linarith
   have hall := Finset.sum_le_sum (s := (univ:Finset (Fin n → Bool))) (fun ε _ => hpoint (row a ε))
@@ -72,7 +71,7 @@ lemma sign_lower {n : ℕ} (A : Fin n → Fin n → ℝ) (hA : ∀ i j, A i j=1 
     simp_rw [mul_assoc]
     rw [← mul_sum]
     change |row (A i) ε|=x i*row (A i) ε
-    by_cases hi : 0 ≤ row (A i) ε <;> simp [x,hi,abs_of_nonneg,abs_of_neg,lt_of_not_ge]
+    grind
 end OMA.S_mo_210790
 
 namespace OMA.S_mo_210790
@@ -132,11 +131,7 @@ private lemma had_sym (k : ℕ) : ∃ H : Sq (2^k), H.IsHadamard ∧ H.IsSymm :=
   | zero =>
     change ∃ H : Sq 1,H.IsHadamard ∧ H.IsSymm
     refine ⟨(1 : Sq 1),⟨?_,?_,?_⟩,Matrix.isSymm_one⟩
-    · intro i j
-      have h : i=j := Subsingleton.elim _ _
-      change (1 : Matrix (Fin 1) (Fin 1) ℝ) i j ∈ unitary ℝ
-      rw [Matrix.one_apply,if_pos h]
-      exact one_mem _
+    · simp
     · simp
     · simp
   | succ k ih =>
@@ -173,7 +168,7 @@ private lemma had_bilin {n : ℕ} {H : Sq n} (h : H.IsHadamard) {x y : V n} (hx 
   apply abs_le_of_sq_le_sq _ (by positivity)
   change (∑ i,x i*(H *ᵥ y) i)^2 ≤ _
   calc _ ≤ _ := hCS.trans hupper
-       _ = _ := by rw [mul_pow,Real.sq_sqrt (Nat.cast_nonneg n)]; ring
+       _ = _ := by grind
 private lemma diag_bound {n : ℕ} (d x : V n) (hd : ∀ i,|d i| ≤ 1) (hx : cube x) :
     |∑ i,d i*x i^2| ≤ (n:ℝ) := by
   apply (Finset.abs_sum_le_sum_abs _ _).trans
@@ -219,19 +214,16 @@ lemma optimal_examples (k : ℕ) (s : ℝ) (hs : s=0 ∨ s=1) :
     have hdet := hH.det_ne_zero (by simp)
     simpa using H.rank_of_isUnit (H.isUnit_iff_isUnit_det.mpr (isUnit_iff_ne_zero.mpr hdet))
   · intro x y hx hy
-    have hp : ∀ i : Fin n,|s|≤1 := fun _ => by rcases hs with h|h <;> norm_num [h]
+    have hp : ∀ i : Fin n,|s|≤1 := fun _ => by grind
     have hq : ∀ i : Fin n,|-s|≤1 := fun i => by simpa using hp i
     have hl := pure_bound hH hp hx
     have hr := pure_bound hH hq hy
     have hb := had_bilin hH hx hy
-    have ht : (n:ℝ)≤(n:ℝ)*Real.sqrt n := by
-      have hroot : (1:ℝ) ≤ Real.sqrt n := by simpa using Real.sqrt_le_sqrt hn'
-      simpa using mul_le_mul_of_nonneg_left hroot (Nat.cast_nonneg n)
+    have ht : (n:ℝ)≤(n:ℝ)*Real.sqrt n := by simp_all
     change |pureForm H (fun _ => s) x + pureForm H (fun _ => -s) y + x ⬝ᵥ (H *ᵥ y)| ≤
         5*(n:ℝ)*Real.sqrt n
     apply abs_le.mpr
-    constructor <;> linarith [(abs_le.mp hl).1,(abs_le.mp hl).2,(abs_le.mp hr).1,(abs_le.mp hr).2,
-      (abs_le.mp hb).1,(abs_le.mp hb).2]
+    grind
 end OMA.S_mo_210790
 
 open OMA.S_mo_210790

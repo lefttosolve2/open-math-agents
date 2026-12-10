@@ -95,7 +95,7 @@ private theorem jump_zero_or_one {f : ℕ → ℕ} (hf : Recurrence f) (hz : f 0
         · exact Or.inl (after_rise_flat hf hn ht)
         · have hnext := after_two_rises hf hn ht
           have hindex := (hle (f n)).trans (hle n)
-          rcases ih (f (f n)) (Nat.lt_succ_of_le hindex) with hu | hu <;> omega
+          grind
 
 -- The four jumps along the orbit of n cannot be 0, 0, 1, 1 in that order.
 private theorem four_jump_constraint {f : ℕ → ℕ} (hf : Recurrence f) (hz : f 0 = 0)
@@ -135,9 +135,7 @@ private theorem root_bounds {c : ℝ} (hc : 1 - 2 * c + c ^ 2 - c ^ 3 = 0) :
   have hq (t : ℝ) : 0 < 2 - c - t + c ^ 2 + c * t + t ^ 2 := by
     nlinarith [sq_nonneg (c + t - 2 / 3), sq_nonneg (c - t)]
   constructor
-  · by_contra! h
-    have := mul_nonneg (sub_nonneg.mpr h) (hq (569 / 1000)).le
-    nlinarith only [this, hc]
+  · nlinarith
   · by_contra! h
     have := mul_nonneg (sub_nonneg.mpr h) (hq (571 / 1000)).le
     nlinarith only [this, hc]
@@ -160,28 +158,18 @@ private theorem error_bound {c u v r₀ r₁ r₂ r₃ : ℝ}
     |(5 * c - 5 * c ^ 2 - 1) * u + (3 - 5 * c) * v +
       (c * r₀ + (2 * c - 1) * r₁ + (3 * c - 2) * r₂ + (5 * c - 3) * r₃)| < 1 := by
   obtain ⟨cl, cu⟩ := root_bounds hc
-  have hA : 0 ≤ 5 * c - 5 * c ^ 2 - 1 := by
-    nlinarith [mul_nonneg (show 0 ≤ c - 1 / 2 by linarith) (show 0 ≤ 3 / 5 - c by linarith)]
-  have hA' : 5 * c - 5 * c ^ 2 - 1 ≤ 1 / 4 := by nlinarith [sq_nonneg (c - 1 / 2)]
+  have hA : 0 ≤ 5 * c - 5 * c ^ 2 - 1 := by nlinarith
+  have hA' : 5 * c - 5 * c ^ 2 - 1 ≤ 1 / 4 := by nlinarith
   have hB : 0 ≤ 3 - 5 * c := by linarith
   have hB' : 3 - 5 * c ≤ 4 / 25 := by linarith
   -- The digit constraint bounds the four correction terms between 8c - 5 and c.
-  have high : c * r₀ + (2 * c - 1) * r₁ + (3 * c - 2) * r₂ + (5 * c - 3) * r₃ ≤ c := by
-    nlinarith only [
-      mul_nonneg (show 0 ≤ 1 - c by linarith) (sub_nonneg.mpr h₀.2),
-      mul_nonneg (show 0 ≤ 2 * c - 1 by linarith) (sub_nonneg.mpr hpat),
-      mul_nonneg hB h₂.1, mul_nonneg (show 0 ≤ 4 - 7 * c by linarith) h₃.1]
-  have low : 8 * c - 5 ≤ c * r₀ + (2 * c - 1) * r₁ + (3 * c - 2) * r₂ + (5 * c - 3) * r₃ := by
-    nlinarith only [mul_nonneg (show 0 ≤ c by linarith) h₀.1,
-      mul_nonneg (show 0 ≤ 2 * c - 1 by linarith) h₁.1,
-      mul_nonneg (show 0 ≤ 2 - 3 * c by linarith) (sub_nonneg.mpr h₂.2),
-      mul_nonneg hB (sub_nonneg.mpr h₃.2)]
+  have high : c * r₀ + (2 * c - 1) * r₁ + (3 * c - 2) * r₂ + (5 * c - 3) * r₃ ≤ c := by nlinarith
+  have low : 8 * c - 5 ≤ c * r₀ + (2 * c - 1) * r₁ + (3 * c - 2) * r₂ + (5 * c - 3) * r₃ := by nlinarith
   obtain ⟨ul, uu⟩ := abs_lt.mp hu
   obtain ⟨vl, vu⟩ := abs_lt.mp hv
   apply abs_lt.mpr
   constructor
-  · linarith only [low, cl, hA', hB', mul_le_mul_of_nonneg_left ul.le hA,
-      mul_le_mul_of_nonneg_left vl.le hB]
+  · nlinarith
   · linarith only [high, cu, hA', hB', mul_le_mul_of_nonneg_left uu.le hA,
       mul_le_mul_of_nonneg_left vu.le hB]
 
