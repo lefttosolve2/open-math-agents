@@ -19,7 +19,8 @@ pairs. Thus changing only two prime exponents cannot produce a collision.
 Counting joint divisors for three increasing exponents then shows that any
 collision requires a prime fourth power in each input. Grouping ordered divisor
 pairs by their reduced ratio gives a further bound that uses the common order
-of those ratios in both inputs.
+of those ratios in both inputs. Exact divisor counts in each prime direction
+exclude five families of exponent changes with any common coprime factor.
 
 Credit: @sknowledge1
 -/
@@ -44,7 +45,16 @@ def H1 : Prop := ∀ m n : ℕ, 0 < m → 0 < n → ¬m ∣ n → ¬n ∣ m →
       let centre (v q : ℕ) : ℤ := (v.divisors.card : ℤ) * (v.divisors.card + 1) * (v.factorization q : ℤ)
       let s := (pairs m).image key ∪ (pairs n).image key
       |centre n p - centre m p| ≤ ∑ z ∈ s, |multiplicity n z - multiplicity m z| *
-        |(z.1.factorization p : ℤ) - z.2.factorization p|) → a m ≠ a n
+        |(z.1.factorization p : ℤ) - z.2.factorization p|) →
+    (∀ (c p : ℕ) (l : List (ℕ × ℕ × ℕ)),
+      let number (xs : List (ℕ × ℕ × ℕ)) (e : ℕ × ℕ × ℕ → ℕ) := (xs.map (fun t => t.1 ^ e t)).prod
+      let shape (q : ℕ) (t : ℕ × ℕ × ℕ) := (t.2.1, t.2.2, decide (t.1=q))
+      (∀ t ∈ l, t.1.Prime) → (l.map Prod.fst).Nodup → p.Prime → c ≠ 0 → ¬p ∣ c →
+      c.Coprime (number l (fun t => t.2.1)) → c.Coprime (number l (fun t => t.2.2)) →
+      l.map (shape p) ∈ [[(2,3,true),(3,4,false),(3,2,false),(4,3,false)],
+        [(2,3,true),(4,5,false),(4,3,false),(4,3,false)], [(3,4,true),(3,4,false),(4,3,false),(4,3,false)],
+        [(5,6,true),(5,3,false),(2,3,false)], [(6,7,false),(5,6,true),(3,2,false)]] →
+      m = c * number l (fun t => t.2.1) → n ≠ c * number l (fun t => t.2.2)) → a m ≠ a n
 
 /-- Separate unequal divisor counts within the remaining window. -/
 def H2 : Prop := ∀ m n : ℕ, 0 < m → 0 < n → ¬m ∣ n → ¬n ∣ m →
@@ -61,7 +71,16 @@ def H2 : Prop := ∀ m n : ℕ, 0 < m → 0 < n → ¬m ∣ n → ¬n ∣ m →
       let centre (v q : ℕ) : ℤ := (v.divisors.card : ℤ) * (v.divisors.card + 1) * (v.factorization q : ℤ)
       let s := (pairs m).image key ∪ (pairs n).image key
       |centre n p - centre m p| ≤ ∑ z ∈ s, |multiplicity n z - multiplicity m z| *
-        |(z.1.factorization p : ℤ) - z.2.factorization p|) → a m ≠ a n
+        |(z.1.factorization p : ℤ) - z.2.factorization p|) →
+    (∀ (c p : ℕ) (l : List (ℕ × ℕ × ℕ)),
+      let number (xs : List (ℕ × ℕ × ℕ)) (e : ℕ × ℕ × ℕ → ℕ) := (xs.map (fun t => t.1 ^ e t)).prod
+      let shape (q : ℕ) (t : ℕ × ℕ × ℕ) := (t.2.1, t.2.2, decide (t.1=q))
+      (∀ t ∈ l, t.1.Prime) → (l.map Prod.fst).Nodup → p.Prime → c ≠ 0 → ¬p ∣ c →
+      c.Coprime (number l (fun t => t.2.1)) → c.Coprime (number l (fun t => t.2.2)) →
+      l.map (shape p) ∈ [[(2,3,true),(3,4,false),(3,2,false),(4,3,false)],
+        [(2,3,true),(4,5,false),(4,3,false),(4,3,false)], [(3,4,true),(3,4,false),(4,3,false),(4,3,false)],
+        [(5,6,true),(5,3,false),(2,3,false)], [(6,7,false),(5,6,true),(3,2,false)]] →
+      m = c * number l (fun t => t.2.1) → n ≠ c * number l (fun t => t.2.2)) → a m ≠ a n
 
 
 theorem pair_identity (S : Finset ℕ) (f : ℕ → ℕ) :
@@ -1412,6 +1431,55 @@ theorem fourth_power_free_input {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
   · exact small_side hm.ne' hn.ne' eq ht free mn nm supp
   · exact two_big hn.ne' hm.ne' eq.symm ht free nm mn supp.symm
 
+theorem centred_valuation {n p : ℕ} (hn : n ≠ 0) (hp : p.Prime) :
+    4 * ((a n).factorization p : ℤ) =
+      (n.divisors.card : ℤ) * (n.divisors.card + 1) * (n.factorization p : ℤ) -
+      ∑ x ∈ n.divisors, ∑ y ∈ n.divisors, (if x ≤ y then (y.factorization p : ℤ) - x.factorization p else (x.factorization p : ℤ) - y.factorization p) := by
+  let tilt (p x y : ℕ) : ℤ :=
+    if x ≤ y then (y.factorization p : ℤ) - x.factorization p
+    else (x.factorization p : ℤ) - y.factorization p
+  change 4 * ((a n).factorization p : ℤ) = _ - ∑ x ∈ n.divisors, ∑ y ∈ n.divisors, tilt p x y
+  let D := n.divisors
+  let f (d : ℕ) : ℤ := d.factorization p
+  have dr : 2 * (∑ x ∈ n.divisors, x.factorization p) =
+      n.divisors.card * n.factorization p := by
+    let c := ordCompl[p] n
+    let e := n.factorization p
+    have h : p^e*c=n := Nat.ordProj_mul_ordCompl_eq_self n p
+    have nd : ¬p ∣ c := Nat.not_dvd_ordCompl hp hn
+    have ds := diag_sum hp nd e
+    have dc := row_card hp nd e
+    rw [h] at ds dc
+    rw [ds, dc]
+    dsimp only [e]
+    ring
+  have diag : 2 * (∑ x ∈ D, f x) = (D.card : ℤ)*f n := by
+    dsimp only [D, f]
+    exact_mod_cast dr
+  have pn := pair_identity D (fun x => x.factorization p)
+  change 2 * (∑ x ∈ n.divisors, ∑ y ∈ n.divisors,
+    if x ≤ y then x.factorization p else 0) = _ at pn
+  rw [← prefix_weight] at pn
+  have pair : 2*((a n).factorization p : ℤ) =
+      (∑ x ∈ D, ∑ y ∈ D, f (min x y)) + ∑ x ∈ D, f x := by
+    dsimp only [f]
+    exact_mod_cast pn
+  have cell (x y : ℕ) : tilt p x y = f x + f y - 2 * f (min x y) := by
+    rcases le_total x y with h|h
+    · rw [min_eq_left h]; simp only [tilt, if_pos h]; dsimp [f]; ring
+    · rw [min_eq_right h]; dsimp only [tilt]
+      split_ifs with h'
+      · have := le_antisymm h h'; subst y; ring
+      · dsimp [f]; ring
+  have sumTilt : (∑ x ∈ D, ∑ y ∈ D, tilt p x y) =
+      2 * D.card * (∑ x ∈ D, f x) - 2 * (∑ x ∈ D, ∑ y ∈ D, f (min x y)) := by
+    simp only [cell, sum_sub_distrib, sum_add_distrib, ← mul_sum, sum_const,
+      nsmul_eq_mul]
+    ring
+  change _ = (D.card : ℤ) * (D.card + 1) * f n - _
+  rw [show n.divisors = D from rfl, sumTilt]
+  nlinarith only [pair,diag,congrArg (fun x : ℤ => (D.card : ℤ)*x) diag]
+
 /- A collision bounds the difference of the centred prime exponents by the
 weighted difference of the two divisor-ratio histograms. -/
 set_option maxHeartbeats 1800000 in
@@ -1431,47 +1499,7 @@ theorem collision_necessary {m n p : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (hp : p.
   have centred {n p : ℕ} (hn : n ≠ 0) (hp : p.Prime) :
       4 * ((a n).factorization p : ℤ) =
         (n.divisors.card : ℤ) * (n.divisors.card + 1) * (n.factorization p : ℤ) -
-        ∑ x ∈ n.divisors, ∑ y ∈ n.divisors, tilt p x y := by
-    let D := n.divisors
-    let f (d : ℕ) : ℤ := d.factorization p
-    have dr : 2 * (∑ x ∈ n.divisors, x.factorization p) =
-        n.divisors.card * n.factorization p := by
-      let c := ordCompl[p] n
-      let e := n.factorization p
-      have h : p^e*c=n := Nat.ordProj_mul_ordCompl_eq_self n p
-      have nd : ¬p ∣ c := Nat.not_dvd_ordCompl hp hn
-      have ds := diag_sum hp nd e
-      have dc := row_card hp nd e
-      rw [h] at ds dc
-      rw [ds, dc]
-      dsimp only [e]
-      ring
-    have diag : 2 * (∑ x ∈ D, f x) = (D.card : ℤ)*f n := by
-      dsimp only [D, f]
-      exact_mod_cast dr
-    have pn := pair_identity D (fun x => x.factorization p)
-    change 2 * (∑ x ∈ n.divisors, ∑ y ∈ n.divisors,
-      if x ≤ y then x.factorization p else 0) = _ at pn
-    rw [← prefix_weight] at pn
-    have pair : 2*((a n).factorization p : ℤ) =
-        (∑ x ∈ D, ∑ y ∈ D, f (min x y)) + ∑ x ∈ D, f x := by
-      dsimp only [f]
-      exact_mod_cast pn
-    have cell (x y : ℕ) : tilt p x y = f x + f y - 2 * f (min x y) := by
-      rcases le_total x y with h|h
-      · rw [min_eq_left h]; simp only [tilt, if_pos h]; dsimp [f]; ring
-      · rw [min_eq_right h]; dsimp only [tilt]
-        split_ifs with h'
-        · have := le_antisymm h h'; subst y; ring
-        · dsimp [f]; ring
-    have sumTilt : (∑ x ∈ D, ∑ y ∈ D, tilt p x y) =
-        2 * D.card * (∑ x ∈ D, f x) - 2 * (∑ x ∈ D, ∑ y ∈ D, f (min x y)) := by
-      simp only [cell, sum_sub_distrib, sum_add_distrib, ← mul_sum, sum_const,
-        nsmul_eq_mul]
-      ring
-    change _ = (D.card : ℤ) * (D.card + 1) * f n - _
-    rw [show n.divisors = D from rfl, sumTilt]
-    nlinarith only [pair,diag,congrArg (fun x : ℤ => (D.card : ℤ)*x) diag]
+        ∑ x ∈ n.divisors, ∑ y ∈ n.divisors, tilt p x y := centred_valuation hn hp
   have tilt_scale {c x y : ℕ} (hc : c ≠ 0) (hx : x ≠ 0) (hy : y ≠ 0) (p : ℕ) :
       tilt p (c*x) (c*y) = tilt p x y := by
     simp only [tilt, Nat.mul_le_mul_left_iff (Nat.pos_of_ne_zero hc),
@@ -1520,6 +1548,445 @@ theorem collision_necessary {m n p : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (hp : p.
     · rfl
   rw [t]
 
+open scoped Pointwise
+
+/- Reduced divisor-ratio multiplicities separate five exponent patterns at arbitrary
+distinct primes, even after multiplication by any common coprime factor. -/
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 10000000 in
+theorem avoids_profiles {m n : ℕ} (eq : a m = a n) :
+    ∀ (c p : ℕ) (l : List (ℕ × ℕ × ℕ)),
+      let number (xs : List (ℕ × ℕ × ℕ)) (e : ℕ × ℕ × ℕ → ℕ) := (xs.map (fun t => t.1 ^ e t)).prod
+      let shape (q : ℕ) (t : ℕ × ℕ × ℕ) := (t.2.1, t.2.2, decide (t.1=q))
+      (∀ t ∈ l, t.1.Prime) → (l.map Prod.fst).Nodup → p.Prime → c ≠ 0 → ¬p ∣ c →
+      c.Coprime (number l (fun t => t.2.1)) → c.Coprime (number l (fun t => t.2.2)) →
+      l.map (shape p) ∈ [[(2,3,true),(3,4,false),(3,2,false),(4,3,false)],
+        [(2,3,true),(4,5,false),(4,3,false),(4,3,false)], [(3,4,true),(3,4,false),(4,3,false),(4,3,false)],
+        [(5,6,true),(5,3,false),(2,3,false)], [(6,7,false),(5,6,true),(3,2,false)]] →
+      m = c * number l (fun t => t.2.1) → n ≠ c * number l (fun t => t.2.2) := by
+  intro c p l number shape pr nd hp hc pc cm cn profile hm hn
+  let tilt (p x y : ℕ) : ℤ :=
+    if x ≤ y then (y.factorization p : ℤ) - x.factorization p
+    else (x.factorization p : ℤ) - y.factorization p
+  have centred {n p : ℕ} (hn : n ≠ 0) (hp : p.Prime) :
+      4 * ((a n).factorization p : ℤ) =
+        (n.divisors.card : ℤ) * (n.divisors.card + 1) * (n.factorization p : ℤ) -
+        ∑ x ∈ n.divisors, ∑ y ∈ n.divisors, tilt p x y := centred_valuation hn hp
+  let key (z : ℕ × ℕ) : ℕ × ℕ :=
+    (z.1 / z.1.gcd z.2, z.2 / z.1.gcd z.2)
+  let pairs (n : ℕ) := n.divisors ×ˢ n.divisors
+  let multiplicity (n : ℕ) (z : ℕ × ℕ) : ℤ :=
+    ((pairs n).filter (fun u => key u = z)).card
+  have tilt_scale {c x y : ℕ} (hc : c ≠ 0) (hx : x ≠ 0) (hy : y ≠ 0) (p : ℕ) :
+      tilt p (c*x) (c*y) = tilt p x y := by
+    simp only [tilt, Nat.mul_le_mul_left_iff (Nat.pos_of_ne_zero hc),
+      Nat.factorization_mul hc hx, Nat.factorization_mul hc hy, Finsupp.add_apply, Nat.cast_add]
+    split <;> ring
+  let centre (n p : ℕ) : ℤ :=
+    (n.divisors.card : ℤ) * (n.divisors.card + 1) * (n.factorization p : ℤ)
+  have product_sum {c n : ℕ} (co : c.Coprime n) (f : ℕ → ℤ) :
+      ∑ x ∈ (c*n).divisors, f x =
+      ∑ u ∈ c.divisors, ∑ v ∈ n.divisors, f (u*v) := by
+    have im := (Nat.divisors_mul c n).trans Finset.mul_def
+    have inj : Set.InjOn (fun z : ℕ × ℕ => z.1*z.2) (c.divisors ×ˢ n.divisors : Finset _) :=
+      Finset.card_image_iff.mp (by
+      rw [← im, co.card_divisors_mul, card_product])
+    rw [im, sum_image inj]
+    exact sum_product' _ _ (fun u v => f (u*v))
+  let term (p c d : ℕ) (z : ℕ × ℕ) : ℤ :=
+    if c*z.1 ≤ d*z.2 then (z.2.factorization p : ℤ) - z.1.factorization p
+    else (z.1.factorization p : ℤ) - z.2.factorization p
+  have term_original {p c d x y : ℕ} (hc : c ≠ 0) (hd : d ≠ 0)
+      (pc : ¬p ∣ c) (pd : ¬p ∣ d) (hx : x ≠ 0) (hy : y ≠ 0) :
+      tilt p (c*x) (d*y) = term p c d (key (x,y)) := by
+    let z := key (x,y)
+    let g := x.gcd y
+    have e : g * z.1 = x := Nat.mul_div_cancel' (Nat.gcd_dvd_left _ _)
+    have f : g * z.2 = y := Nat.mul_div_cancel' (Nat.gcd_dvd_right _ _)
+    have gz : g ≠ 0 := (Nat.gcd_pos_of_pos_left y (Nat.pos_of_ne_zero hx)).ne'
+    have za : z.1 ≠ 0 := fun h => hx (by rw [← e,h,mul_zero])
+    have zb : z.2 ≠ 0 := fun h => hy (by rw [← f,h,mul_zero])
+    have h := tilt_scale gz (mul_ne_zero hc za) (mul_ne_zero hd zb) p
+    rw [mul_left_comm g c, e, mul_left_comm g d, f] at h
+    rw [h]
+    simp only [tilt, term, Nat.factorization_mul hc za, Nat.factorization_mul hd zb,
+      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd pc,
+      Nat.factorization_eq_zero_of_not_dvd pd, zero_add, z]
+  have row {p c d n : ℕ} (hc : c ≠ 0) (hd : d ≠ 0) (pc : ¬p ∣ c) (pd : ¬p ∣ d)
+      (s : Finset (ℕ × ℕ)) (cover : ∀ u ∈ pairs n, key u ∈ s) :
+      (∑ x ∈ n.divisors, ∑ y ∈ n.divisors, tilt p (c*x) (d*y)) =
+      ∑ z ∈ s, multiplicity n z * term p c d z := by
+    have grouped := sum_fiberwise_of_maps_to' cover (term p c d)
+    simp only [sum_const,nsmul_eq_mul] at grouped
+    rw [show (∑ z ∈ s, multiplicity n z * term p c d z) = _ from grouped, ← sum_product']
+    refine sum_congr rfl fun z hz => ?_
+    exact term_original hc hd pc pd (Nat.pos_of_mem_divisors (mem_product.mp hz).1).ne'
+      (Nat.pos_of_mem_divisors (mem_product.mp hz).2).ne'
+  have expand {p c n : ℕ} (co : c.Coprime n) (pc : ¬p ∣ c)
+      (s : Finset (ℕ × ℕ)) (cover : ∀ u ∈ pairs n, key u ∈ s) :
+      (∑ x ∈ (c*n).divisors, ∑ y ∈ (c*n).divisors, tilt p x y) =
+      ∑ d ∈ c.divisors, ∑ e ∈ c.divisors, ∑ z ∈ s, multiplicity n z * term p d e z := by
+    rw [product_sum co]
+    simp_rw [product_sum co]
+    refine sum_congr rfl fun d hd => ?_
+    rw [sum_comm]
+    refine sum_congr rfl fun e he => ?_
+    exact row (Nat.pos_of_mem_divisors hd).ne' (Nat.pos_of_mem_divisors he).ne'
+      (fun h => pc (h.trans (Nat.dvd_of_mem_divisors hd)))
+      (fun h => pc (h.trans (Nat.dvd_of_mem_divisors he))) s cover
+  let distance (m n p : ℕ) : ℤ :=
+    let s := (pairs m).image key ∪ (pairs n).image key
+    ∑ z ∈ s, |multiplicity n z - multiplicity m z| *
+        |(z.1.factorization p : ℤ) - z.2.factorization p|
+  have common_bound {m n c p : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (hc : c ≠ 0)
+      (cm : c.Coprime m) (cn : c.Coprime n) (hp : p.Prime) (pc : ¬p ∣ c)
+      (eq : a (c*m) = a (c*n)) :
+      |centre (c*n) p - centre (c*m) p| ≤ (c.divisors.card : ℤ)^2 * distance m n p := by
+    let s := (pairs m).image key ∪ (pairs n).image key
+    have M := centred (mul_ne_zero hc hm) hp
+    have N := centred (mul_ne_zero hc hn) hp
+    rw [eq, expand cm pc s (fun u h => mem_union_left _ (mem_image_of_mem key h))] at M
+    rw [expand cn pc s (fun u h => mem_union_right _ (mem_image_of_mem key h))] at N
+    let diff (z : ℕ × ℕ) := multiplicity n z - multiplicity m z
+    have e : centre (c*n) p - centre (c*m) p =
+        ∑ i ∈ c.divisors, ∑ j ∈ c.divisors, ∑ z ∈ s, diff z * term p i j z := by
+      simp only [centre, diff, sub_mul, sum_sub_distrib]
+      omega
+    have rowBound (i j : ℕ) :
+        |∑ z ∈ s, diff z * term p i j z| ≤ distance m n p := by
+      apply (abs_sum_le_sum_abs _ _).trans
+      apply sum_le_sum
+      intro z hz
+      rw [abs_mul]
+      have exactAbs : |term p i j z| = |(z.1.factorization p : ℤ) - z.2.factorization p| := by
+        unfold term
+        split
+        · exact abs_sub_comm _ _
+        · rfl
+      rw [exactAbs]
+    rw [e]
+    apply (abs_sum_le_sum_abs _ _).trans
+    calc
+      _ ≤ ∑ _i ∈ c.divisors, ∑ _j ∈ c.divisors, distance m n p :=
+        sum_le_sum fun i _ => (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun j _ => rowBound i j)
+      _ = _ := by simp only [sum_const, nsmul_eq_mul]; ring
+  have separates {m n c p : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (hc : c ≠ 0)
+      (cm : c.Coprime m) (cn : c.Coprime n) (hp : p.Prime) (pc : ¬p ∣ c)
+      (quadratic : distance m n p <
+        (n.divisors.card : ℤ)^2*n.factorization p - (m.divisors.card : ℤ)^2*m.factorization p)
+      (linear : (m.divisors.card : ℤ)*m.factorization p ≤ (n.divisors.card : ℤ)*n.factorization p) :
+      a (c*m) ≠ a (c*n) := by
+    intro eq
+    have h := (le_abs_self _).trans (common_bound hm hn hc cm cn hp pc eq)
+    have cp : (0 : ℤ) < c.divisors.card := by exact_mod_cast divisor_count_pos hc
+    simp only [centre, cm.card_divisors_mul, cn.card_divisors_mul, Nat.cast_mul,
+      Nat.factorization_mul hc hm, Nat.factorization_mul hc hn, Finsupp.add_apply,
+      Nat.factorization_eq_zero_of_not_dvd pc, zero_add] at h
+    nlinarith only [h, mul_lt_mul_of_pos_left quadratic (sq_pos_of_pos cp),
+      mul_le_mul_of_nonneg_left linear cp.le]
+  have fibre {n u v : ℕ} (hn : n ≠ 0) (hu : u ≠ 0) (hv : v ≠ 0) (co : u.Coprime v) :
+      (pairs n).filter (fun z => key z = (u,v)) =
+      ((if u*v ∣ n then (n/(u*v)).divisors else ∅) : Finset ℕ).image
+        (fun k => (k*u, k*v)) := by
+    ext z
+    constructor
+    · intro h
+      obtain ⟨hz,hk⟩ := mem_filter.mp h
+      obtain ⟨hx,hy⟩ := mem_product.mp hz
+      let k := z.1.gcd z.2
+      have ex : k*u=z.1 := by
+        have h1 : z.1 / k = u := congrArg Prod.fst hk
+        rw [← h1]
+        exact Nat.mul_div_cancel' (Nat.gcd_dvd_left z.1 z.2)
+      have ey : k*v=z.2 := by
+        have h1 : z.2 / k = v := congrArg Prod.snd hk
+        rw [← h1]
+        exact Nat.mul_div_cancel' (Nat.gcd_dvd_right z.1 z.2)
+      have hkpos : 0 < k := Nat.gcd_pos_of_pos_left _ (Nat.pos_of_mem_divisors hx)
+      have kxn : k*u ∣ n := ex ▸ Nat.dvd_of_mem_divisors hx
+      have kyn : k*v ∣ n := ey ▸ Nat.dvd_of_mem_divisors hy
+      have kn : k ∣ n := (dvd_mul_right k u).trans kxn
+      obtain ⟨s,hs⟩ := kn
+      have us : u ∣ s := Nat.dvd_of_mul_dvd_mul_left hkpos (hs ▸ kxn)
+      have vs : v ∣ s := Nat.dvd_of_mul_dvd_mul_left hkpos (hs ▸ kyn)
+      obtain ⟨t,ht⟩ := co.mul_dvd_of_dvd_of_dvd us vs
+      have form : n = k*t*(u*v) := by rw [hs,ht]; ring
+      have uvn : u*v ∣ n := form ▸ dvd_mul_left _ _
+      rw [if_pos uvn]
+      refine mem_image.mpr ⟨k,?_,Prod.ext ex ey⟩
+      rw [form,Nat.mul_div_cancel _ (Nat.pos_of_ne_zero (mul_ne_zero hu hv))]
+      exact Nat.mem_divisors.mpr ⟨dvd_mul_right _ _, fun h => hn (by rw [form,h,zero_mul])⟩
+    · intro h
+      obtain ⟨k,hk,rfl⟩ := mem_image.mp h
+      split_ifs at hk with uvn
+      · obtain ⟨kd,hnz⟩ := Nat.mem_divisors.mp hk
+        have form : k*(u*v) ∣ n := by
+          rw [mul_comm k]
+          exact (Nat.dvd_div_iff_mul_dvd uvn).mp kd
+        have hx : k*u ∣ n := dvd_trans (by exact ⟨v,by ring⟩) form
+        have hy : k*v ∣ n := dvd_trans (by exact ⟨u,by ring⟩) form
+        have kp := Nat.pos_of_mem_divisors hk
+        refine mem_filter.mpr ⟨mem_product.mpr ⟨Nat.mem_divisors.mpr ⟨hx,hn⟩,
+          Nat.mem_divisors.mpr ⟨hy,hn⟩⟩,?_⟩
+        simp [key,Nat.gcd_mul_left,co.gcd_eq_one,Nat.mul_div_cancel_left _ kp]
+      · simp at hk
+  have count {n u v : ℕ} (hn : n ≠ 0) (hu : u ≠ 0) (hv : v ≠ 0) (co : u.Coprime v) :
+      multiplicity n (u,v) = if u*v ∣ n then ((n/(u*v)).divisors.card : ℤ) else 0 := by
+    unfold multiplicity
+    rw [fibre hn hu hv co, card_image_of_injective]
+    · split_ifs <;> simp
+    · intro x y e
+      exact Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hu) (congrArg Prod.fst e)
+  let keys (m n : ℕ) := (pairs m).image key ∪ (pairs n).image key
+  have key_props {n : ℕ} {z : ℕ × ℕ} (h : z ∈ (pairs n).image key) :
+      0 < z.1 ∧ 0 < z.2 ∧ z.1.Coprime z.2 ∧ z.1*z.2 ∣ n := by
+    obtain ⟨w,hw,rfl⟩ := mem_image.mp h
+    have q := mem_product.mp hw
+    have hx := Nat.pos_of_mem_divisors q.1
+    have hy := Nat.pos_of_mem_divisors q.2
+    have g := Nat.gcd_pos_of_pos_left w.2 hx
+    have ex : w.1.gcd w.2 * (key w).1 = w.1 := Nat.mul_div_cancel' (Nat.gcd_dvd_left _ _)
+    have ey : w.1.gcd w.2 * (key w).2 = w.2 := Nat.mul_div_cancel' (Nat.gcd_dvd_right _ _)
+    have co : (key w).1.Coprime (key w).2 := Nat.coprime_div_gcd_div_gcd g
+    refine ⟨Nat.pos_of_ne_zero (fun h => by rw [h,mul_zero] at ex; omega),
+      Nat.pos_of_ne_zero (fun h => by rw [h,mul_zero] at ey; omega), co, ?_⟩
+    exact co.mul_dvd_of_dvd_of_dvd
+      ((ex ▸ dvd_mul_left _ _).trans (Nat.dvd_of_mem_divisors q.1))
+      ((ey ▸ dvd_mul_left _ _).trans (Nat.dvd_of_mem_divisors q.2))
+  have no_second {u v p : ℕ} (co : u.Coprime v) (hp : p.Prime) (hu : p ∣ u) : ¬p ∣ v :=
+    fun hv => hp.not_dvd_one (co.gcd_eq_one ▸ Nat.dvd_gcd hu hv)
+  have splits_bound (s : Finset (ℕ × ℕ)) {d : ℕ}
+      (valid : ∀ z ∈ s, 0 < z.1 ∧ 0 < z.2 ∧ z.1.Coprime z.2) :
+      (s.filter (fun z => z.1*z.2=d)).card ≤ 2^d.primeFactors.card := by
+    rw [← card_powerset]
+    apply card_le_card_of_injOn (fun z : ℕ × ℕ => z.1.primeFactors)
+    · intro z h
+      obtain ⟨hz,hd⟩ := mem_filter.mp h
+      obtain ⟨ha,hb,_⟩ := valid z hz
+      rw [← hd, Nat.primeFactors_mul ha.ne' hb.ne']
+      exact mem_powerset.mpr subset_union_left
+    · intro z hz w hw eq
+      obtain ⟨az,dz⟩ := mem_filter.mp hz
+      obtain ⟨aw,dw⟩ := mem_filter.mp hw
+      obtain ⟨zx,zy,zc⟩ := valid z az
+      obtain ⟨wx,wy,wc⟩ := valid w aw
+      change z.1.primeFactors=w.1.primeFactors at eq
+      have ex : z.1=w.1 := by
+        apply Nat.eq_of_factorization_eq zx.ne' wx.ne'
+        intro p
+        by_cases hp : p ∈ z.1.primeFactors
+        · have wp : p ∈ w.1.primeFactors := eq ▸ hp
+          obtain ⟨pr,pz,_⟩ := Nat.mem_primeFactors.mp hp
+          have pw := (Nat.mem_primeFactors.mp wp).2.1
+          have h := congrArg (fun v : ℕ => v.factorization p) (dz.trans dw.symm)
+          simpa [Nat.factorization_mul zx.ne' zy.ne',Nat.factorization_mul wx.ne' wy.ne',
+            Nat.factorization_eq_zero_of_not_dvd (no_second zc pr pz),
+            Nat.factorization_eq_zero_of_not_dvd (no_second wc pr pw)] using h
+        · have wp : p ∉ w.1.primeFactors := eq ▸ hp
+          rw [← Nat.support_factorization, Finsupp.notMem_support_iff] at hp wp
+          rw [hp,wp]
+      exact Prod.ext ex (Nat.eq_of_mul_eq_mul_left wx (by simpa [ex] using dz.trans dw.symm))
+  let extensions (n d : ℕ) : ℤ := if d ∣ n then (n/d).divisors.card else 0
+  let cost (m n p : ℕ) : ℤ := ∑ d ∈ m.divisors ∪ n.divisors,
+    (2:ℤ)^d.primeFactors.card * d.factorization p * |extensions n d - extensions m d|
+  have cost_bound {m n p : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (hp : p.Prime) :
+      distance m n p ≤ cost m n p := by
+    let s := keys m n
+    let F (d : ℕ) : ℤ := (d.factorization p : ℤ) * |extensions n d - extensions m d|
+    have keyData (z) (hz : z ∈ s) : 0 < z.1 ∧ 0 < z.2 ∧ z.1.Coprime z.2 ∧
+        z.1*z.2 ∈ m.divisors ∪ n.divisors := by
+      rcases mem_union.mp hz with h|h
+      · obtain ⟨hu,hv,co,d⟩ := key_props h
+        exact ⟨hu,hv,co,mem_union_left _ (Nat.mem_divisors.mpr ⟨d,hm⟩)⟩
+      · obtain ⟨hu,hv,co,d⟩ := key_props h
+        exact ⟨hu,hv,co,mem_union_right _ (Nat.mem_divisors.mpr ⟨d,hn⟩)⟩
+    have reindex := sum_fiberwise_of_maps_to' (fun z (hz : z ∈ s) => (keyData z hz).2.2.2) F
+    have rewriteCost : distance m n p = ∑ z ∈ s, F (z.1*z.2) := by
+      apply sum_congr rfl
+      intro z hz
+      obtain ⟨u,v,co,_⟩ := keyData z hz
+      have coeff : |(z.1.factorization p : ℤ) - z.2.factorization p| =
+          ((z.1*z.2).factorization p : ℤ) := by
+        rw [Nat.factorization_mul u.ne' v.ne',Finsupp.add_apply,Nat.cast_add]
+        by_cases pp : p ∣ z.1
+        · simp [Nat.factorization_eq_zero_of_not_dvd (no_second co hp pp)]
+        · simp [Nat.factorization_eq_zero_of_not_dvd pp]
+      rw [coeff, count hn u.ne' v.ne' co, count hm u.ne' v.ne' co, mul_comm]
+    rw [rewriteCost, ← reindex]
+    apply sum_le_sum
+    intro d hd
+    simp only [sum_const,nsmul_eq_mul]
+    calc
+      _ ≤ (2:ℤ)^d.primeFactors.card * F d := by
+        apply mul_le_mul_of_nonneg_right
+        · exact_mod_cast splits_bound s (d:=d) (fun z hz => ⟨(keyData z hz).1,
+            (keyData z hz).2.1,(keyData z hz).2.2.1⟩)
+        · dsimp [F]; positivity
+      _ = _ := by dsimp [F]; ring
+  let ext (n d : ℕ) : ℕ := if d ∣ n then (n/d).divisors.card else 0
+  have row_ext {q n d : ℕ} (hq : q.Prime) (nn : n ≠ 0) (dn : d ≠ 0)
+      (qn : ¬q ∣ n) (qd : ¬q ∣ d) (a j : ℕ) :
+      ext (q^a*n) (q^j*d) = (a+1-j)*ext n d := by
+    have co := (hq.coprime_iff_not_dvd.mpr qd).pow_left a
+    have criterion : q^j*d ∣ q^a*n ↔ j ≤ a ∧ d ∣ n := by
+      constructor
+      · intro h
+        have hval := (Nat.factorization_le_iff_dvd (mul_ne_zero (pow_ne_zero _ hq.ne_zero) dn)
+          (mul_ne_zero (pow_ne_zero _ hq.ne_zero) nn)).mpr h q
+        rw [row_exp hq dn qd, row_exp hq nn qn] at hval
+        exact ⟨hval,co.symm.dvd_of_dvd_mul_left ((dvd_mul_left _ _).trans h)⟩
+      · rintro ⟨h,k⟩
+        exact Nat.mul_dvd_mul (pow_dvd_pow q h) k
+    by_cases jd : j ≤ a
+    · by_cases h : d ∣ n
+      · dsimp only [ext]; rw [if_pos (criterion.mpr ⟨jd,h⟩), if_pos h]
+        have hj : q^a*n = (q^(a-j)*(n/d)) * (q^j*d) := by
+          rw [show q^(a-j)*(n/d)*(q^j*d) = (q^(a-j)*q^j)*((n/d)*d) by ring,
+            ← pow_add,Nat.sub_add_cancel jd,Nat.div_mul_cancel h]
+        rw [hj, Nat.mul_div_cancel _ (Nat.mul_pos (pow_pos hq.pos _) (Nat.pos_of_ne_zero dn))]
+        have notD : ¬q ∣ n/d := fun hq' => qn (hq'.trans (Nat.div_dvd_of_dvd h))
+        rw [((hq.coprime_iff_not_dvd.mpr notD).pow_left _).card_divisors_mul,
+          Nat.divisors_prime_pow hq, card_map, card_range, show a+1-j=a-j+1 by omega]
+      · simp [ext,criterion,h]
+    · simp [ext,criterion,jd,show a+1-j=0 by omega]
+  have row_width {q d : ℕ} (hq : q.Prime) (dn : d ≠ 0) (qd : ¬q ∣ d) (j : ℕ) :
+      2^(q^j*d).primeFactors.card = (if j=0 then 1 else 2) * 2^d.primeFactors.card := by
+    cases j with
+    | zero => simp
+    | succ j =>
+      rw [Nat.primeFactors_mul (pow_ne_zero _ hq.ne_zero) dn,
+        Nat.primeFactors_prime_pow (Nat.succ_ne_zero j) hq]
+      simp [Finset.card_insert_of_notMem, Nat.mem_primeFactors,qd,pow_succ, mul_comm]
+  let cap (t : ℕ × ℕ × ℕ) := max t.2.1 t.2.2
+  have nonzero {l : List (ℕ × ℕ × ℕ)} (h : ∀ t ∈ l, t.1.Prime) (e) : number l e ≠ 0 := by
+    induction l with
+    | nil => simp [number]
+    | cons t l ih =>
+      change t.1^e t * number l e ≠ 0
+      exact mul_ne_zero (pow_ne_zero _ (h t (by simp)).ne_zero) (ih (fun x hx => h x (by simp [hx])))
+  have missing {q : ℕ} (hq : q.Prime) {l : List (ℕ × ℕ × ℕ)}
+      (h : ∀ t ∈ l, t.1.Prime) (absent : q ∉ l.map Prod.fst) (e) : ¬q ∣ number l e := by
+    induction l with
+    | nil => simp [number,hq.not_dvd_one]
+    | cons t l ih =>
+      have neq : q ≠ t.1 := fun e => absent (by simp [e])
+      change ¬q ∣ t.1^e t * number l e
+      exact fun d => (hq.dvd_mul.mp d).elim
+        (fun v => neq ((Nat.prime_dvd_prime_iff_eq hq (h t (by simp))).mp (hq.dvd_of_dvd_pow v)))
+        (ih (fun x hx => h x (by simp [hx])) (fun v => absent (by simp [v])))
+  let table (ls : List (ℕ × ℕ × Bool)) (f : ℕ → ℕ → ℕ → ℕ → ℤ) : ℤ :=
+    ls.foldr (fun (t : ℕ × ℕ × Bool) (next : (ℕ → ℕ → ℕ → ℕ → ℤ) → ℤ) g =>
+      ∑ j ∈ range (max t.1 t.2.1 + 1),
+        next (fun u v w k => g ((t.1+1-j)*u) ((t.2.1+1-j)*v) ((if j=0 then 1 else 2)*w)
+            ((if t.2.2 then j else 0)+k))) (fun g => g 1 1 1 0) f
+  have histogram (l : List (ℕ × ℕ × ℕ)) (pr : ∀ t ∈ l, t.1.Prime)
+      (nd : (l.map Prod.fst).Nodup) (p : ℕ) (f : ℕ → ℕ → ℕ → ℕ → ℤ) :
+      (∑ d ∈ (number l cap).divisors,
+        f (ext (number l (fun t => t.2.1)) d) (ext (number l (fun t => t.2.2)) d)
+          (2^d.primeFactors.card) (d.factorization p)) = table (l.map (shape p)) f := by
+    induction l generalizing f with
+    | nil => simp [number,ext,table]
+    | cons t l ih =>
+      let q := t.1
+      let A := number l (fun z => z.2.1)
+      let B := number l (fun z => z.2.2)
+      let L := number l cap
+      have qt : q.Prime := pr t (by simp)
+      have tail (x) (h : x ∈ l) := pr x (by simp [h])
+      have qL : ¬q ∣ L := missing qt tail nd.notMem cap
+      have qA : ¬q ∣ A := missing qt tail nd.notMem _
+      have qB : ¬q ∣ B := missing qt tail nd.notMem _
+      change (∑ d ∈ (q^(cap t)*L).divisors,
+        f (ext (q^t.2.1*A) d) (ext (q^t.2.2*B) d) (2^d.primeFactors.card) (d.factorization p)) = _
+      rw [product_sum ((qt.coprime_iff_not_dvd.mpr qL).pow_left _),Nat.sum_divisors_prime_pow qt]
+      change (∑ j ∈ range (cap t+1), _) = ∑ j ∈ range (cap t+1), _
+      refine sum_congr rfl fun j hj => ?_
+      change _ = table (l.map (shape p)) (fun u v w k =>
+        f ((t.2.1+1-j)*u) ((t.2.2+1-j)*v) ((if j=0 then 1 else 2)*w)
+          ((if decide (q=p) then j else 0)+k))
+      rw [← ih tail nd.of_cons]
+      apply sum_congr rfl
+      intro d hd
+      have dn := (Nat.pos_of_mem_divisors hd).ne'
+      have qd : ¬q ∣ d := fun h => qL (h.trans (Nat.dvd_of_mem_divisors hd))
+      have vp : (q^j*d).factorization p = (if decide (q=p) then j else 0)+d.factorization p := by
+        rw [Nat.factorization_mul (pow_ne_zero _ qt.ne_zero) dn, qt.factorization_pow]
+        simp [Finsupp.single_apply]
+      rw [row_ext qt (nonzero tail _) dn qA qd, row_ext qt (nonzero tail _) dn qB qd,
+        row_width qt dn qd,vp]
+  let weight (u v w k : ℕ) : ℤ := (w : ℤ)*k*|(v : ℤ)-u|
+  have divides {l : List (ℕ × ℕ × ℕ)} (e f : ℕ × ℕ × ℕ → ℕ)
+      (le : ∀ x ∈ l, e x ≤ f x) : number l e ∣ number l f := by
+    induction l with
+    | nil => simp [number]
+    | cons t l ih =>
+      exact Nat.mul_dvd_mul (pow_dvd_pow _ (le t (by simp))) (ih (fun x hx => le x (by simp [hx])))
+  have total_bound (l : List (ℕ × ℕ × ℕ)) (pr : ∀ t ∈ l, t.1.Prime)
+      (nd : (l.map Prod.fst).Nodup) {p : ℕ} (hp : p.Prime) :
+      distance (number l (fun t => t.2.1)) (number l (fun t => t.2.2)) p ≤
+        table (l.map (shape p)) weight := by
+    let A := number l (fun t => t.2.1)
+    let B := number l (fun t => t.2.2)
+    let L := number l cap
+    have la : A ∣ L := divides _ _ (fun t _ => le_max_left _ _)
+    have lb : B ∣ L := divides _ _ (fun t _ => le_max_right _ _)
+    have sup : A.divisors ∪ B.divisors ⊆ L.divisors :=
+      union_subset (Nat.divisors_subset_of_dvd (nonzero pr _) la)
+        (Nat.divisors_subset_of_dvd (nonzero pr _) lb)
+    apply (cost_bound (nonzero pr _) (nonzero pr _) hp).trans
+    rw [← histogram l pr nd p weight]
+    unfold cost
+    have castExt (n d : ℕ) : ((ext n d : ℕ) : ℤ) = extensions n d := by
+      unfold ext extensions
+      split <;> rfl
+    simp only [weight,Nat.cast_pow,Nat.cast_ofNat,castExt]
+    exact sum_le_sum_of_subset_of_nonneg sup (fun i hi ho => by positivity)
+  have cardNumber (l : List (ℕ × ℕ × ℕ)) (pr : ∀ t ∈ l, t.1.Prime)
+      (nd : (l.map Prod.fst).Nodup) (e) :
+      (number l e).divisors.card = (l.map (fun t => e t+1)).prod := by
+    induction l with
+    | nil => simp [number]
+    | cons t l ih =>
+      have hp := pr t (by simp)
+      have tail (x) (hx : x ∈ l) := pr x (by simp [hx])
+      change (t.1^e t*number l e).divisors.card = (e t+1)*(l.map (fun t => e t+1)).prod
+      rw [row_card hp (missing hp tail nd.notMem e), ih tail nd.of_cons, mul_comm]
+  have valNumber (l : List (ℕ × ℕ × ℕ)) (pr : ∀ t ∈ l, t.1.Prime) (e) (p : ℕ) :
+      (number l e).factorization p = (l.map (fun t => if t.1=p then e t else 0)).sum := by
+    induction l with
+    | nil => simp [number]
+    | cons t l ih =>
+      have hp := pr t (by simp)
+      have tail (x) (hx : x ∈ l) := pr x (by simp [hx])
+      change (t.1^e t*number l e).factorization p =
+        (if t.1=p then e t else 0) + (l.map (fun t => if t.1=p then e t else 0)).sum
+      simp only [Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) (nonzero tail _),
+        Finsupp.add_apply,hp.factorization_pow,Finsupp.single_apply,ih tail]
+  let passes (l : List (ℕ × ℕ × Bool)) : Prop :=
+    let A : ℤ := ((l.map (fun t => t.1+1)).prod : ℕ)
+    let B : ℤ := ((l.map (fun t => t.2.1+1)).prod : ℕ)
+    let a : ℤ := ((l.map (fun t => if t.2.2 then t.1 else 0)).sum : ℕ)
+    let b : ℤ := ((l.map (fun t => if t.2.2 then t.2.1 else 0)).sum : ℕ)
+    table l weight < B^2*b-A^2*a ∧ A*a ≤ B*b
+  have certificate (l : List (ℕ × ℕ × ℕ)) (pr : ∀ t ∈ l, t.1.Prime)
+      (nd : (l.map Prod.fst).Nodup) {p c : ℕ} (hp : p.Prime) (hc : c ≠ 0) (pc : ¬p ∣ c)
+      (cm : c.Coprime (number l (fun t => t.2.1))) (cn : c.Coprime (number l (fun t => t.2.2)))
+      (pass : passes (l.map (shape p))) :
+      a (c * number l (fun t => t.2.1)) ≠ a (c * number l (fun t => t.2.2)) := by
+    unfold passes at pass
+    simp only [List.map_map,Function.comp_def,shape, decide_eq_true_eq] at pass
+    apply separates (nonzero pr _) (nonzero pr _) hc cm cn hp pc
+    · apply (total_bound l pr nd hp).trans_lt
+      simp only [cardNumber l pr nd, valNumber l pr]
+      exact pass.1
+    · simp only [cardNumber l pr nd, valNumber l pr]
+      exact pass.2
+  subst m
+  subst n
+  apply certificate l pr nd hp hc pc cm cn _ eq
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at profile
+  rcases profile with h|h|h|h|h <;> rw [h] <;> dsimp only [passes, table, weight] <;> decide +kernel
+
 theorem ordered (h1 : H1) (h2 : H2) {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     (mn : ¬m ∣ n) (nm : ¬n ∣ m) (supp : m.primeFactors = n.primeFactors)
     (many : 3 ≤ m.primeFactors.card) (ht : m.divisors.card ≤ n.divisors.card)
@@ -1549,9 +2016,9 @@ theorem ordered (h1 : H1) (h2 : H2) {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
   have eb := fun (p : ℕ) (hp : p.Prime) => exponent_bound hm.ne' hn.ne' hp ht eq
   rcases lt_or_eq_of_le ht with lt|same
   · obtain ⟨p,hp,inc⟩ := increasing_prime hm.ne' hn.ne' nm
-    exact h2 m n hm hn mn nm supp many lt (count_band hm.ne' hn.ne' hp ht inc eq) mc nc eb changes (fun _ hp => collision_necessary hm.ne' hn.ne' hp eq) eq
+    exact h2 m n hm hn mn nm supp many lt (count_band hm.ne' hn.ne' hp ht inc eq) mc nc eb changes (fun _ hp => collision_necessary hm.ne' hn.ne' hp eq) (avoids_profiles eq) eq
   · exact h1 m n hm hn mn nm supp many same mc nc
-      (fun p hp => ⟨eb p hp, exponent_bound hn.ne' hm.ne' hp same.ge eq.symm⟩) changes (fun _ hp => collision_necessary hm.ne' hn.ne' hp eq) eq
+      (fun p hp => ⟨eb p hp, exponent_bound hn.ne' hm.ne' hp same.ge eq.symm⟩) changes (fun _ hp => collision_necessary hm.ne' hn.ne' hp eq) (avoids_profiles eq) eq
 
 theorem main : H1 → H2 → OMA.R_oeis_a220849_R1.H2 := by
   intro h1 h2 m n hm lt mn supp many _ _ eq
