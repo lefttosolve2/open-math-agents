@@ -9,24 +9,32 @@ import sys
 from fractions import Fraction as F
 from functools import lru_cache
 from math import isqrt
+from time import perf_counter
 
 SCALE = 1 << 96
 DELTA = F(1, 10000)
 
-# Certified parameters (N=48, K=10, BUFFER=16):
-R = F("328")
-STAGES = [
-    (("0.516100", "-0.332800", "0.085800", "-0.011310", "-0.000464", "-0.033373"), "19.65000", "0.0000", "0.00000", ("1.000000"), "0.000000", ("1.000000"), "0.000000", "0.134330"),
-    (("0.329532", "-0.233321", "0.039723", "-0.009601", "-0.013526", "-0.031901"), "14.04220", "89.2053", "0.14526", ("1.000000", "0.136767", "-1.379996", "-1.278794", "0.216201", "0.165157"), "24.047953", ("1.000000", "-0.100000", "1.100000", "-0.200000", "0.200000", "-0.200000"), "0.000000", "0.111959"),
-    (("0.283632", "-0.201905", "0.032607", "-0.015787", "-0.015023", "-0.014365"), "14.00000", "90.0000", "-0.01758", ("1.000000", "0.179095", "-1.145189", "-1.006594", "0.216201", "0.545087"), "28.792592", ("1.000000", "-0.100000", "1.100000", "-0.200000", "0.200000", "-0.200000"), "0.000000", "0.097900"),
-    (("0.242056", "-0.185581", "0.022822", "-0.015107", "-0.004182", "-0.007927"), "14.14354", "155.8664", "-0.01789", ("1.000000", "0.324148", "-0.793993", "-0.652601", "0.241040", "0.620958"), "31.985985", ("1.000000", "-0.100000", "1.100000", "-0.200000", "0.200000", "-0.200000"), "0.000000", "0.083203"),
-    (("0.212404", "-0.169645", "0.019291", "-0.018222", "0.000357", "0.001688"), "13.52491", "163.9518", "-0.00972", ("1.000000", "0.324148", "-0.793993", "-0.652601", "0.238780", "0.364225"), "33.054707", ("1.000000", "-0.100000", "1.100000", "-0.200000", "0.200000", "-0.200000"), "0.881174", "0.075408"),
-    (("0.202239", "-0.162151", "0.021698", "-0.014498", "0.003927", "0.006098"), "13.50000", "164.5482", "-0.00972", ("1.000000", "0.382911", "-0.793993", "-0.498122", "0.238780", "0.220166"), "33.863950", ("1.000000", "-0.100000", "1.100000", "-0.200000", "0.200000", "-0.200000"), "0.881174", "0.072338"),
-    (("0.200010", "-0.162442", "0.019945", "-0.011003", "0.011326", "0.007405"), "13.50000", "169.7550", "0.01961", ("1.000000", "0.382911", "-0.793993", "-0.438790", "0.217224", "0.220166"), "33.844041", ("1.000000", "-0.100000", "1.100000", "-0.200000", "0.200000", "-0.200000"), "0.881174", "0.071474"),
-    (("0.108680", "-0.086566", "0.008367", "-0.004012", "0.006360", "0.004020"), "9.41370", "175.1649", "0.12332", ("1.000000", "0.450000", "-0.614544", "-1.018956", "-0.030338", "0.004726"), "44.961154", ("1.000000", "-0.100000", "1.100000", "-0.200000", "0.200000", "-0.200000"), "4.699593", "0.057833"),
-    (("0.079492", "-0.065848", "0.005504", "-0.004707", "0.004815", "0.004335"), "10.00000", "175.1649", "0.07024", ("1.000000", "0.472744", "-0.614544", "-0.923092", "0.048066", "0.227171"), "48.344786", ("1.000000", "-0.100000", "1.100000", "-0.200000", "0.200000", "-0.200000"), "4.699593", "0.040019"),
-    (("0.039173", "-0.037291", "0.002798", "-0.004214", "0.003909", "0.004849"), "10.43015", "181.4669", "0.07024", ("1.000000", "0.463014", "-0.542870", "-1.097901", "-0.146593", "0.227171"), "49.838215", ("1.000000", "-0.100000", "1.100000", "-0.200000", "0.200000", "-0.200000"), "8.224287", "0.017841"),
-    (("0.000000", "0.000000", "0.000000", "0.000000", "0.000000", "0.000000"), "0.00000", "0.0000", "0.00000", ("1.000000", "0.450000", "-0.800000", "-1.050000", "-0.350000", "-0.070000"), "48.919866", ("1.000000", "-0.100000", "1.100000", "-0.200000", "0.200000", "-0.200000"), "5.874491", "0.000000"),
+R = F(300)
+CHAIN = [
+    {"w": ["0.516100", "-0.332800", "0.085800", "-0.011310", "-0.000464", "-0.033373"], "s": "19.65000", "h0": "0.0000", "c3": "0.00000", "p1": ["1.000000"], "h1": "0.000000", "p2": ["1.000000"], "h2": "0.000000", "out": "0.134330"},
+    {"w": ["0.34967615", "-0.03781813", "-0.15000000", "-0.15000000", "0.02935985", "0.14547302"], "s": "14.41153975", "h0": "11.29258286", "c3": "1.03202644", "p1": ["1.000000", "0.136767", "-1.379996", "-1.278794", "0.216201", "0.165157"], "h1": "6.90067665", "p2": ["1.000000", "-0.100000", "1.100000", "-0.200000", "0.200000", "-0.200000"], "h2": "0.000000", "out": "0.116", "re": 300},
+    {"w": ["0.2762308197", "-0.0488023565", "-0.3948533891", "0.2085560127", "0.2705961922", "-0.1983252331"], "s": "9.9339269110", "h0": "26.8449440398", "c3": "0.9925978189", "h1": "20.4165500715", "p1": ["1", "0.1628037255", "-1.4455257547", "-1.1229467583", "0.0287110412", "0.3413297886"], "h2": "0.0000000000", "p2": ["1", "0.0000000000", "0.0000000000", "0.0000000000", "0.0000000000", "0.0000000000"], "out": "0.1092000000"},
+    {"w": ["0.2393881723", "-0.0732911892", "-0.3489076814", "0.2335499864", "0.2644454727", "-0.2276585776"], "s": "8.3832700657", "h0": "37.0806949344", "c3": "0.9188084001", "h1": "26.7939165103", "p1": ["1", "0.1973934331", "-1.2772432260", "-1.0280861279", "-0.0085371920", "0.2932784860"], "h2": "0.0000000000", "p2": ["1", "0.0000000000", "0.0000000000", "0.0000000000", "0.0000000000", "0.0000000000"], "out": "0.1050000000"},
+    {"w": ["0.2166206692", "-0.0815062650", "-0.3195229629", "0.2405189036", "0.2564092300", "-0.2388593350"], "s": "7.6663551883", "h0": "43.1369087438", "c3": "0.8782120452", "h1": "30.3882409096", "p1": ["1", "0.2173655300", "-1.1813896560", "-0.9791524376", "-0.0303934489", "0.2882052690"], "h2": "0.0000000000", "p2": ["1", "0.0000000000", "0.0000000000", "0.0000000000", "0.0000000000", "0.0000000000"], "out": "0.1010000000"},
+    {"w": ["0.1989956058", "-0.0827262030", "-0.2974956635", "0.2396796621", "0.2478588286", "-0.2415682870"], "s": "7.2509959920", "h0": "47.2442684693", "c3": "0.8545969514", "h1": "32.9890799054", "p1": ["1", "0.2297612412", "-1.1054504646", "-0.9338707802", "-0.0422377097", "0.2703105813"], "h2": "0.0000000000", "p2": ["1", "0.0000000000", "0.0000000000", "0.0000000000", "0.0000000000", "0.0000000000"], "out": "0.0970000000"},
+    {"w": ["0.1885666679", "-0.1295299832", "-0.1060756343", "0.0884376408", "0.1214779587", "-0.0970748876"], "s": "7.0687100221", "h0": "49.9952247843", "c3": "0.8369777440", "h1": "34.7832898934", "p1": ["1", "0.2472764111", "-1.0337113444", "-0.9278560288", "-0.0671587783", "0.3054971710"], "h2": "0.0000000000", "p2": ["1", "0.0000000000", "0.0000000000", "0.0000000000", "0.0000000000", "0.0000000000"], "out": "0.0930000000"},
+    {"w": ["0.1778183918", "-0.1217487602", "-0.1024088104", "0.0883420616", "0.1195508502", "-0.0996720971"], "s": "7.0842389213", "h0": "51.6488182772", "c3": "0.8205867045", "h1": "36.0779935287", "p1": ["1", "0.2571937800", "-0.9760559300", "-0.8979674978", "-0.0766912683", "0.3026048093"], "h2": "0.0000000000", "p2": ["1", "0.0000000000", "0.0000000000", "0.0000000000", "0.0000000000", "0.0000000000"], "out": "0.0890000000"},
+    {"w": ["0.1694029120", "-0.1144666870", "-0.0993937045", "0.0879422824", "0.1175879669", "-0.1021312337"], "s": "7.2294053721", "h0": "52.4636330462", "c3": "0.8067328449", "h1": "36.9490445161", "p1": ["1", "0.2706325912", "-0.9256358174", "-0.8839168235", "-0.0810407156", "0.3083365690"], "h2": "0.0000000000", "p2": ["1", "0.0000000000", "0.0000000000", "0.0000000000", "0.0000000000", "0.0000000000"], "out": "0.0850000000"},
+    {"w": ["0.1625607867", "-0.1076619420", "-0.0974328613", "0.0868387270", "0.1159876780", "-0.1030544306"], "s": "7.4615156254", "h0": "52.6477620736", "c3": "0.7945775732", "h1": "37.5343323539", "p1": ["1", "0.2820374921", "-0.8764541905", "-0.8652564600", "-0.0913768307", "0.3196858642"], "h2": "0.0000000000", "p2": ["1", "0.0000000000", "0.0000000000", "0.0000000000", "0.0000000000", "0.0000000000"], "out": "0.0810000000"},
+    {"w": ["0.1563778214", "-0.0983023777", "-0.0986238498", "0.0815831581", "0.1142269417", "-0.0987224540"], "s": "7.7630799777", "h0": "52.0782423021", "c3": "0.7838421328", "h1": "37.8630859182", "p1": ["1", "0.2965257840", "-0.8311827881", "-0.8587281555", "-0.1039597020", "0.3360505512"], "h2": "0.0000000000", "p2": ["1", "0.0000000000", "0.0000000000", "0.0000000000", "0.0000000000", "0.0000000000"], "out": "0.0770000000"},
+    {"w": ["0.1467935313", "-0.0902417227", "-0.0957979321", "0.0803566912", "0.1121347314", "-0.1000731416"], "s": "7.9135858265", "h0": "51.9844804175", "c3": "0.7837234585", "h1": "38.3833525104", "p1": ["1", "0.3174762767", "-0.7626936364", "-0.8367409334", "-0.1058818161", "0.3504415573"], "h2": "0.0000000000", "p2": ["1", "0.0000000000", "0.0000000000", "0.0000000000", "0.0000000000", "0.0000000000"], "out": "0.0710000000"},
+    {"w": ["0.1393272141", "-0.0797594525", "-0.0969397374", "0.0750339196", "0.1102435527", "-0.0959320208"], "s": "8.4172458749", "h0": "50.1568501056", "c3": "0.7762947514", "h1": "38.3214706966", "p1": ["1", "0.3452112673", "-0.6888500946", "-0.8218536741", "-0.1222177003", "0.3778737566"], "h2": "0.0000000000", "p2": ["1", "0.0000000000", "0.0000000000", "0.0000000000", "0.0000000000", "0.0000000000"], "out": "0.0650000000"},
+    {"w": ["0.1322494789", "-0.0722377076", "-0.0958721584", "0.0728923233", "0.1084048340", "-0.0960504082"], "s": "8.8528043585", "h0": "47.3759534557", "c3": "0.7819123113", "h1": "38.0056323937", "p1": ["1", "0.3788206476", "-0.6213783991", "-0.8017550940", "-0.1201672117", "0.3885825222"], "h2": "0.0000000000", "p2": ["1", "0.0000000000", "0.0000000000", "0.0000000000", "0.0000000000", "0.0000000000"], "out": "0.0590000000"},
+    {"w": ["0.0361719637", "-0.0451363910", "-0.0307503447", "0.0472543127", "0.0748554776", "-0.0785091335"], "s": "6.0987118872", "h0": "65.1679903106", "c3": "0.6750269253", "h1": "56.4321436441", "p1": ["1", "0.1843257485", "-0.7988527287", "-0.7654231804", "0.0335125775", "0.1889830049"], "h2": "5.2936667340", "p2": ["1", "1.0499520370", "-1.3489311054", "-2.0214089460", "-0.6363510302", "-0.1970977403"], "out": "0.0540000000"},
+    {"w": ["0.0291970993", "-0.0614787649", "0.0558418571", "-0.0268173109", "0.0139034141", "-0.0068086268"], "s": "8.0587662614", "h0": "73.7674137631", "c3": "0.5141696957", "h1": "57.3469915695", "p1": ["1", "0.1846944151", "-0.7670733370", "-0.7550448472", "0.0338874320", "0.2355790169"], "h2": "6.2493731415", "p2": ["1", "1.0057729365", "-1.3736682419", "-2.2187033771", "-0.2120548547", "0.9972031832"], "out": "0.0490000000"},
+    {"w": ["0.0230751687", "-0.0529834029", "0.0542448900", "-0.0303477228", "0.0128382262", "-0.0042996671"], "s": "9.6669561668", "h0": "75.8502486295", "c3": "0.4214521494", "h1": "57.2816704509", "p1": ["1", "0.1940190994", "-0.7543334434", "-0.7810995952", "0.0032150177", "0.2089036318"], "h2": "6.6063925730", "p2": ["1", "0.9826341341", "-1.3281955301", "-2.2149598918", "-0.2099977168", "0.9956906679"], "out": "0.0440000000"},
+    {"w": ["0.0178895172", "-0.0439285919", "0.0511806279", "-0.0346532417", "0.0120739517", "-0.0006478273"], "s": "11.2756228289", "h0": "75.6696830867", "c3": "0.3351229157", "h1": "56.8006943983", "p1": ["1", "0.2098132520", "-0.7484655724", "-0.8223653677", "-0.0442218645", "0.1699699823"], "h2": "6.9249694960", "p2": ["1", "0.9430926994", "-1.2807861311", "-2.2143982317", "-0.2051977177", "0.9938072656"], "out": "0.0390000000"},
+    {"w": ["0.0000000000", "0.0000000000", "0.0000000000", "0.0000000000", "0.0000000000", "0.0000000000"], "s": "0.0000000000", "h0": "0.0000000000", "c3": "0.0000000000", "h1": "49.1354298322", "p1": ["1", "0.3194550391", "-0.5992933344", "-1.8141859910", "-0.9935076725", "0.0805714130"], "h2": "7.4213914767", "p2": ["1", "0.6088508541", "-0.9095232850", "-1.2790439962", "-0.0318349447", "-0.6262991913"], "out": "0.0000000000"},
 ]
 K = 10
 N = 48
@@ -98,6 +106,8 @@ ALPHA = PI * F(2000, 1659)
 # Exact rational octagon vertices enclosing the unit upper half-disk {x^2+y^2<=1, y>=0}:
 OCT_A = F(1083, 1000)
 OCT_B = F(766, 1000)
+OCT_RADIUS = F(1084, 1000)
+require(OCT_RADIUS**2 > max(OCT_A**2, 2*OCT_B**2), "octagon vertex radius")
 require((OCT_A * OCT_B) ** 2 > OCT_B ** 2 + (OCT_A - OCT_B) ** 2, "octagon half-disk enclosure")
 HALF_OCTAGON = (
     (OCT_A, F(0)),
@@ -331,6 +341,18 @@ def shear_weight(k, i, j, wpoly):
 
 
 @lru_cache(None)
+def odd_shear_imag(k, i, j, wpoly):
+    """Imaginary part of the Hermitian shear matrix for a real odd weight."""
+    phase = (j - i) % 4
+    if i == j or phase % 2:
+        return ZERO
+    m_ij = weighted(i, 1, j, 2, wpoly)
+    m_ji = weighted(j, 1, i, 2, wpoly)
+    sign = 1 if phase == 0 else -1
+    return (sign * k * ALPHA) * (m_ji - m_ij) * F(1, 2)
+
+
+@lru_cache(None)
 def rank_rows(k, re, profile):
     pp = [p * ((-1) ** (n - 2) if k < 0 else 1) for n, p in enumerate(profile, 2)]
     rows = {}
@@ -542,7 +564,7 @@ def head_checks(re, ks, W_poly, slope_w, s, h0, c3_psi, m0, psi0_slope,
                 p1, h1, m1, strain1, p2, h2, m2, strain2, endpoints,
                 constant, delta):
     edge1 = re * m1 * strain1 if h1 else F(0)
-    edge2 = re * m2 * OCT_A * strain2 if h2 else F(0)
+    edge2 = re * m2 * OCT_RADIUS * strain2 if h2 else F(0)
     base_val = re * (1 + slope_w + 2 * m0 * psi0_slope) / 2 + s / 2 + delta
     norm = base_val + 3 * edge1 + 3 * edge2
     require(((K * ALPHA) * (K * ALPHA) - base_val - 2 * edge1 - 2 * edge2).lo > 0, "horizontal tail")
@@ -609,7 +631,7 @@ def head_checks(re, ks, W_poly, slope_w, s, h0, c3_psi, m0, psi0_slope,
                     z -= box(buf / F(2 * i + 1))
                 base_mat.add(idx_ki, idx_kj, z)
                 if re and k and m0:
-                    sw0 = shear_weight(k, i, j, psi0_d_frozen)
+                    sw0 = odd_shear_imag(k, i, j, psi0_d_frozen)
                     if sw0.lo or sw0.hi:
                         th0_terms.append((idx_ki, idx_kj, (-2 * re) * sw0))
             if m1 and re and k + 1 in indices:
@@ -628,20 +650,17 @@ def head_checks(re, ks, W_poly, slope_w, s, h0, c3_psi, m0, psi0_slope,
 
     pivs = []
     for th0, th2_re, th2_im in endpoints:
-        if th2_im != 0:
+        if th0 or th2_im:
             m = base_mat.clone_complex()
             if th0:
                 for u, v, w in th0_terms:
-                    m.add_real(u, v, th0 * w)
+                    m.add_complex(u, v, ZERO, th0 * w)
             if th2_re or th2_im:
                 for u, v, nb in th2_terms:
                     m.add_complex(u, v, th2_re * nb, (-th2_im) * nb)
             pivs.append(m.certify())
         else:
             m = base_mat.clone()
-            if th0:
-                for u, v, w in th0_terms:
-                    m.add(u, v, th0 * w)
             if th2_re:
                 for u, v, nb in th2_terms:
                     m.add(u, v, th2_re * nb)
@@ -649,98 +668,125 @@ def head_checks(re, ks, W_poly, slope_w, s, h0, c3_psi, m0, psi0_slope,
     return pivs
 
 
-def main():
-    require(K >= 3 and BUFFER >= 16 and N - BUFFER >= 16, "cutoff hypotheses")
-    require(ALPHA.hi < 4 * SCALE and PI.lo > 3 * SCALE, "pi range")
-    ks = [k for d in range(K - 1, 0, -1) for k in (-d, d)] + [0]
-    zero = F(0)
-    # Independent plain-energy verification through Re=177.2
-    piv_e = min(
-        head_checks(
-            F(886, 5), [k], [zero], zero, zero, zero, zero, zero, zero,
-            (F(1),), zero, zero, zero, (F(1),), zero, zero, zero, [(zero, zero, zero)], ZERO, DELTA
-        )[0]
-        for k in range(K)
-    )
-    print(f"Plain energy through Re=177.2, least integer pivot {piv_e}.", file=sys.stderr, flush=True)
+def parameters(data):
+    w, p1, p2 = (tuple(map(F, data[key])) for key in ("w", "p1", "p2"))
+    s, h0, c3, h1, h2, out = (F(data[key]) for key in ("s", "h0", "c3", "h1", "h2", "out"))
+    return w, s, h0, c3, p1, h1, p2, h2, out
 
-    incoming = zero
-    for num, st in enumerate(STAGES, 1):
-        w_coeffs, s, h0, c3_psi, p1, h1, p2, h2, out = st
-        w_coeffs = tuple(map(F, w_coeffs))
-        s, h0, c3_psi, h1, h2, out = map(F, (s, h0, c3_psi, h1, h2, out))
-        p1 = (F(p1),) if isinstance(p1, str) else tuple(map(F, p1))
-        p2 = (F(p2),) if isinstance(p2, str) else tuple(map(F, p2))
 
-        W_poly = build_W_poly(w_coeffs)
-        WP = deriv(W_poly)
-        slope_w = max_abs_on_unit_interval(freeze(WP)) if any(WP) else zero
+def root_up(interval):
+    require(interval.hi >= 0, "negative moment variance")
+    den = 10**9
+    root = F(1 + isqrt(interval.hi * den**2 // SCALE), den)
+    require((box(root*root)-interval).lo >= 0, "moment square root")
+    return root
 
+
+def divide_positive(num, denom):
+    require(denom.lo > 0, "positive denominator")
+    reciprocal = cert["Box"](box(F(SCALE,denom.hi)).lo, box(F(SCALE,denom.lo)).hi)
+    return num*reciprocal
+
+
+def verify_stage(data, re, incoming=None, preceding=None):
+    start = perf_counter()
+    require(re > 0, "positive Reynolds endpoint")
+    k, n, buffer = (cert[key] for key in ("K", "N", "BUFFER"))
+    require(k >= 3 and buffer >= 16 and n-buffer >= 16, "cutoff hypotheses")
+    require(cert["ALPHA"].hi < 4*SCALE and cert["PI"].lo > 3*SCALE, "pi range")
+    w, s, h0, c, p1, h1, p2, h2, out = parameters(data)
+    require(len(w) == 6 and 1 <= len(p1) <= 6 and 1 <= len(p2) <= 6, "polynomial degrees")
+    require(min(s, h0, h1, h2, out) >= 0, "parameter signs")
+    require((not (h0 or h1 or h2)) or incoming is not None, "corrections require incoming bound")
+    require((out and s and out > SLACK) or (not out and not s and not any(w) and not h0),
+            "absorption or decay stage")
+    require(not out or any(w), "nonzero absorption profile")
+
+    wpoly = cert["build_W_poly"](w)
+    w_slope = cert["max_abs_on_unit_interval"](cert["freeze"](cert["deriv"](wpoly))) if any(w) else QZERO
+    c_slope = cert["max_abs_on_unit_interval"](cert["freeze"]([QZERO,1-3*c/2,QZERO,5*c/2])) if h0 else QZERO
+    mass0 = chi_inner(c, c) if h0 else box(0)
+    m0 = h0*incoming*root_up(mass0) if h0 else QZERO
+    mass1, root1, strain1 = cert["profile_constants"](1, p1) if h1 else (box(0), QZERO, QZERO)
+    mass2, root2, strain2 = cert["profile_constants"](2, p2) if h2 else (box(0), QZERO, QZERO)
+    gamma = F(max((h1*mass1).hi, (h2*mass2).hi), SCALE)
+    require(gamma < 1, "coercivity")
+    m1, m2 = (h1*incoming*root1 if h1 else QZERO), (h2*incoming*root2 if h2 else QZERO)
+    if preceding is not None:
+        _, _, g0, cp, pp1, g1, pp2, g2, _ = parameters(preceding)
+        _, b, gp = bounds(preceding)
+        # 2 Q <= (1-gp) b^2 after entering the previous invariant sublevel.
+        level = (1-gp)*b*b
         if h0:
-            require(incoming > 0, "h0 requires incoming bound")
-            psi0_p = [zero, 1 - F(3, 2) * c3_psi, zero, F(5, 2) * c3_psi]
-            psi0_slope = max_abs_on_unit_interval(freeze(psi0_p))
-            norm_psi0 = basic(0, 1, 1)[0] - 2 * c3_psi * basic(0, 1, 3)[0] + c3_psi * c3_psi * basic(0, 3, 3)[0]
-            require(norm_psi0.lo > 0, "psi0 norm")
-            den = 10 ** 9
-            g0_root = F(1 + isqrt(norm_psi0.hi * den ** 2 // SCALE), den)
-            require((box(g0_root * g0_root) - norm_psi0).lo >= 0, "psi0 root")
-            m0 = h0 * incoming * g0_root
-        else:
-            psi0_slope = zero
-            m0 = zero
+            overlap = chi_inner(c, cp)
+            variance = mass0 - divide_positive(2*g0*overlap*overlap,1+2*g0*chi_inner(cp,cp))
+            m0 = min(m0, h0*root_up(level*variance))
+        if h1 or h2:
+            smaller = [m1, m2]
+            for mode, hh, pp, gm, pm, mass in ((1,h1,p1,g1,pp1,mass1),(2,h2,p2,g2,pp2,mass2)):
+                if hh:
+                    overlap = profile_inner(mode, pp, pm)
+                    pmass = cert["profile_constants"](mode, pm)[0] if gm else box(0)
+                    variance = mass + divide_positive(gm*overlap*overlap,1-gm*pmass)
+                    smaller[mode-1] = min(smaller[mode-1], hh*root_up((level/2)*variance))
+            m1, m2 = smaller
+    constant = box(s/2*((1-gamma)*(out-SLACK)**2-cert["norm2"](wpoly))) if out else box(0)
+    require(not out or constant.lo > 0, "positive forcing constant")
+    delta = cert["DELTA"] if not out else QZERO
+    ks = list(range(1-k,k))
+    vertices = [(u, m2*a, m2*b)
+                for u in ((-m0,m0) if m0 else (QZERO,))
+                for a,b in (cert["HALF_OCTAGON"] if m2 else [(QZERO,QZERO)])]
+    checks = []
+    for r, b0, b1, b2, endpoints in (
+        (QZERO,QZERO,QZERO,QZERO,[(QZERO,QZERO,QZERO)]), (re,m0,m1,m2,vertices)
+    ):
+        try:
+            pivots = cert["head_checks"](
+                r,ks,wpoly,w_slope,s,h0,c,b0,c_slope,p1,h1,b1,strain1,p2,h2,b2,strain2,
+                endpoints,constant,delta)
+        except ArithmeticError as error:
+            raise ArithmeticError(f"Re={r}: {error}") from error
+        checks.append(dict(re=str(r), vertices=len(pivots), min_integer_pivot=min(pivots)))
+    return dict(incoming=str(incoming) if incoming is not None else None, out=str(out),
+                gamma=str(gamma), theta=[str(m0),str(m1),str(m2)], constant_grid_lower=constant.lo,
+                checks=checks, K=k, N=n, buffer=buffer, seconds=perf_counter()-start)
 
-        gamma_hi = 0
-        if h1:
-            mass1, root1, strain1 = profile_constants(1, p1)
-            require((F(1) - h1 * mass1).lo > 0, "k=1 coercivity")
-            require(incoming > 0, "h1 requires incoming bound")
-            m1 = h1 * incoming * root1
-            gamma_hi = max(gamma_hi, (h1 * mass1).hi)
-        else:
-            mass1, root1, strain1, m1 = ZERO, zero, zero, zero
 
-        if h2:
-            mass2, root2, strain2 = profile_constants(2, p2)
-            require((F(1) - h2 * mass2).lo > 0, "k=2 coercivity")
-            require(incoming > 0, "h2 requires incoming bound")
-            m2 = h2 * incoming * root2
-            gamma_hi = max(gamma_hi, (h2 * mass2).hi)
-        else:
-            mass2, root2, strain2, m2 = ZERO, zero, zero, zero
-        gamma_box = Box(gamma_hi, gamma_hi)
+def chi_inner(c, d):
+    basic = cert["basic"]
+    return basic(0,1,1)[0]-(c+d)*basic(0,1,3)[0]+c*d*basic(0,3,3)[0]
 
-        delta = DELTA if not out else zero
-        constant = ZERO
-        if out:
-            require(s > 0 and out > F(1, 10 ** 6), "invalid outgoing radius")
-            constant = s / 2 * ((box(1) - gamma_box) * (out - F(1, 10 ** 6)) ** 2 - norm2(W_poly))
-            require(constant.lo > 0, "absorbing constant")
-        else:
-            require(num == len(STAGES) and s == 0 and not any(W_poly) and h0 == 0, "invalid decay stage")
 
-        # Check r=0 (one check; all nonlinear/theta terms vanish)
-        pivs = head_checks(
-            zero, ks, W_poly, slope_w, s, h0, c3_psi, zero, psi0_slope,
-            p1, h1, zero, strain1, p2, h2, zero, strain2,
-            [(zero, zero, zero)], constant, delta
-        )
-        # Check r=R across extremal theta0 in {-m0, m0} and upper-half-octagon vertices for theta2
-        th0_list = (-m0, m0) if m0 else (zero,)
-        th2_list = [(m2 * vx, m2 * vy) for vx, vy in HALF_OCTAGON] if m2 else [(zero, zero)]
-        endpoints = [(th0, th2_re, th2_im) for th0 in th0_list for th2_re, th2_im in th2_list]
-        pivs.extend(
-            head_checks(
-                R, ks, W_poly, slope_w, s, h0, c3_psi, m0, psi0_slope,
-                p1, h1, m1, strain1, p2, h2, m2, strain2,
-                endpoints, constant, delta
-            )
-        )
-        print(f"Stage {num} (out={out}): {len(pivs)} endpoint checks, min pivot {min(pivs)}.", file=sys.stderr, flush=True)
-        incoming = out
+def profile_inner(mode, a, b):
+    return sum((x*y*cert["basic"](mode,i,j)[0]
+                for i,x in enumerate(a,2) for j,y in enumerate(b,2)), box(0))
 
-    require(STAGES and incoming == 0, "missing final decay stage")
-    print(json.dumps({"interval": ["0", str(F(1, R))]}))
+
+def bounds(data):
+    _, _, _, _, p1, h1, p2, h2, out = parameters(data)
+    gamma = max((h*cert["profile_constants"](k,p)[0]).hi if h else 0
+                for k, p, h in ((1,p1,h1),(2,p2,h2)))
+    return h1 or h2, out, F(gamma,SCALE)
+
+
+
+cert = globals()
+QZERO = F(0)
+SLACK = F(1, 10**6)
+
+
+def main():
+    incoming, previous = None, None
+    for i, stage in enumerate(CHAIN,1):
+        outgoing = F(stage["out"])
+        require(bool(outgoing) == (i<len(CHAIN)), "final decay stage required")
+        require(incoming is None or outgoing < incoming, "decreasing radii")
+        status = verify_stage(stage,R,incoming,previous)
+        print(json.dumps({"stage":i,**status}),file=sys.stderr,flush=True)
+        previous, incoming = stage, outgoing
+    require(CHAIN and incoming == 0, "full chain required")
+    print(json.dumps({"interval":["0",str(1/R)]}))
 
 
 if __name__ == "__main__":

@@ -1,52 +1,83 @@
-# Global $L^2$ stability of 2D plane Couette flow through $Re=328$
+# Global stability of 2D plane Couette flow through \(Re=300\)
 
-The verifier certifies $\kappa(1659/1000)=1/Re_G(1659/1000)\in[0,1/328]$. Every finite-energy solenoidal disturbance of the Couette profile $(y,0)$, with streamwise period $L=1659/1000$ and homogeneous disturbance boundary conditions at $y=\pm1/2$, decays exponentially in $L^2$ for $0<Re\le328$.
+For the specified period \(L=1659/1000\), this certificate proves that every finite-energy disturbance converges exponentially to zero in \(L^2\) for each \(0<Re\le300\). In the full-gap normalization of the problem this gives \(\kappa(L)\in[0,1/300]\). [Problem statement and verification contract](https://lefttosolve.com/physics/p/couette-2d-global-stability-reynolds)
 
-This construction extends the shifted-energy and Legendre-tail certificate through Reynolds number 269.64 in [PR 222195](https://github.com/lefttosolve2/open-math-agents/pull/222195) by introducing corrections for the mean and second Fourier harmonic.
+## Functional and differential form
 
-## Domain, time, and kinetic energy
+Write \(r=Re\), \(\tau=t/r\), \(z=2y\), and \(\alpha=2\pi/L\). Use \(dx\,dy/L\) for kinetic energy \(E\). In mode \(k\ne0\) the disturbance is \(\mathbf u_k=(\psi_k',-ik\alpha\psi_k)\) with \(\psi_k=\psi_k'=0\) at the walls. The mean is \((U,0)\), and a prime denotes the derivative in \(y\). With \(P_n=P_n(2y)\) and \(I\) the primitive from the lower wall, use \(i^{n-2}IP_n\) for the mean and \(i^{n-2}I^2P_n\) for the streamfunction. Indices start at 1 and 2, respectively. Their derivatives span the mean-zero or zeroth- and first-moment-zero highest derivatives imposed by the wall conditions. Reality relates \(k\) to \(-k\). The matrix certificate permits independent complex coefficients.
 
-Write the disturbance as $\mathbf u=(u,v)$. With $\tau=t/Re$, it satisfies
-$$
-\partial_\tau\mathbf u=\Delta\mathbf u-Re\bigl(y\partial_x\mathbf u+(v,0)+(\mathbf u\cdot\nabla)\mathbf u+\nabla p\bigr),
-\qquad \nabla\cdot\mathbf u=0.
-$$
-Use the measure $dx\,dy/L$ on the periodic strip and $dy$ on the wall-normal interval. Set $z=2y$, $\alpha=2\pi/L$, and write $\mathbf u_k=(\partial_y\psi_k,-ik\alpha\psi_k)$ for $k>0$. Reality determines the negative modes. The zero mode is $(U,0)$. With $G_k=\|\nabla_k\psi_k\|_2^2=\|\partial_y\psi_k\|_2^2+(k\alpha)^2\|\psi_k\|_2^2$, the kinetic energy is
-$$
-E(U,\psi)=\tfrac12\|U\|_2^2+\sum_{k\ge1}G_k.
-$$
-The stage radii $b$ bound the velocity norm, so the shifted ball is $2E(U+W,\psi)\le b^2$.
+Each stage uses an odd wall profile \(W=z(1-z^2)\sum_{j=0}^5 w_j z^{2j}\). Define \(\chi=IP_1+c_3IP_3\) and \(a_0=\int\chi U\,dy\). For \(\ell=1,2\), the profile \(\phi_\ell\) is specified by its real coefficients in the phased streamfunction basis. Put \(V_\ell=(\phi_\ell',-i\ell\alpha\phi_\ell)\), \(a_\ell=\int\overline V_\ell\cdot\mathbf u_\ell\,dy\), and \(M_\ell=\|V_\ell\|_2^2\). The functional is
 
-The Legendre polynomials are evaluated at $z=2y$, so $\int_{-1/2}^{1/2}P_n(2y)^2\,dy=1/(2n+1)$. The primitive $I$ integrates in $y$. Mean flow basis functions use $IP_n$ for $n\ge1$ and streamfunction basis functions use $I^2P_n$ for $n\ge2$. These satisfy the mean Dirichlet and streamfunction clamped boundary conditions, respectively. The matrix coordinates use phases $i^{n-2}$, including for the mean block, with the corresponding reality constraints on the coefficients. Smooth positive-time solutions of the 2D equations justify the energy identities and extend the result to finite-energy initial disturbances.
+\[
+Q=E(U+W,\psi)+h_0a_0^2-h_1|a_1|^2-h_2|a_2|^2 .
+\]
 
-## Quadratic functionals and parameter bounds
+With \(\gamma\) an exact upper bound for \(\max(h_1M_1,h_2M_2)\), the code checks \(\gamma<1\). Cauchy–Schwarz and \(h_0\ge0\) then give \(Q\ge(1-\gamma)E(U+W,\psi)\).
 
-Each stage uses an odd wall profile $W(z)=z(1-z^2)\sum_{j=0}^5 w_jz^{2j}$. Define the real, even mean test function $\chi=IP_1+c_3IP_3$ and $a_0=\langle\chi,U\rangle_{L^2(dy)}$. Its physical derivative is $P_1+c_3P_3$. For $k=1,2$, let $\phi_k$ be the profile specified by the stage coefficients in the phased basis, $a_k=\langle\phi_k,\psi_k\rangle_{\nabla_k}$, and $M_k=\|\nabla_k\phi_k\|_2^2$. The inner product is conjugate linear in the first entry. The functional is
-$$
-Q=E(U+W,\psi)+h_0a_0^2-h_1|a_1|^2-h_2|a_2|^2.
-$$
-The verifier checks $h_k M_k<1$ for each active $k\ge1$. With $\gamma$ an upper bound on $\max(h_1M_1,h_2M_2)$, this gives $Q\ge(1-\gamma)E(U+W,\psi)$.
+The mean equation is \(U_\tau=U''-r\,\partial_y\overline{uv}_x\). The derivative of the positive rank correction contributes
 
-On the incoming ball of radius $b$ centered at $-W_{\mathrm{prev}}$, evenness of $\chi$ and oddness of $W_{\mathrm{prev}}$ give $|a_0|\le b\|\chi\|_2$. Cauchy–Schwarz gives $|a_k|\le b\sqrt{M_k/2}$ for $k=1,2$. Thus the nonlinear parameters $\theta_j=h_j a_j$ are bounded by the radii $m_j$ used in the code.
+\[
+(h_0a_0^2)_\tau=-2h_0a_0\int\chi' U'\,dy+2r\,\theta_0\int\chi'\overline{uv}_x\,dy,
+\qquad \theta_0=h_0a_0 .
+\]
 
-The matrix form is affine in $Re$ for fixed $\theta$, and affine in $\theta$ at fixed $Re$. The nonlinear coefficients contain products $Re\,\theta_j$, which vanish at $Re=0$. The verifier checks the zero-Reynolds endpoint and the relevant parameter vertices at $Re=328$, then interpolation in $Re$ covers every intermediate value. Translation makes $\theta_1$ real. A half-period translation flips its sign while fixing $\theta_0,\theta_2$, so checking $+m_1$ covers both endpoints and the intervening segment. The symmetry $(x,y,\mathbf u)\mapsto(-x,-y,-\mathbf u)$ sends $(\theta_0,\theta_1,\theta_2)$ to $(-\theta_0,\overline{\theta_1},\overline{\theta_2})$, so checks with both signs of $\theta_0$ and $\operatorname{Im}\theta_2\ge0$ suffice. The five vertices in `HALF_OCTAGON` enclose the upper half-disk after rescaling by $m_2$. The verifier tests the exact rational inequality placing each sloping edge outside the unit circle.
+For the last integral, writing \(\beta=k\alpha\) and \(B_{ij}=\int\chi'(IP_i)(I^2P_j)\,dy\), the entry in the phased Hermitian shear matrix is \(i\beta\,i^{j-i}(B_{ji}-B_{ij})/2\). For the odd weight \(\chi'\) the nonzero entries are imaginary. The form for \(-Q_\tau\) includes these entries with coefficient \(-2r\theta_0\).
 
-## Infinite-dimensional bounds and arithmetic
+The diffusion and linear Couette operator acting on each \(a_\ell\) give the two rank rows in the code. Integration by parts in the nonlinear term gives its contribution to \(-Q_\tau\) as
 
-The head cutoffs are $|k|<K=10$ and $n<N=48$, with a vertical buffer of 16 indices. The polynomial products have finite Legendre bandwidth. The low-mode rank corrections and mean forcing have support below the buffer. Thus the vertical tail only couples to the outer head shell through the lower-order terms. The dissipation blocks retain projected derivative contributions whose head and vertical-tail supports are disjoint, together with the diagonal highest-derivative dissipation.
+\[
+2r\operatorname{Re}\!\left(\theta_\ell\sum_k\int
+\overline{\mathbf u_{k+\ell}}\cdot S_\ell\mathbf u_k\,dy\right),
+\qquad \theta_\ell=h_\ell a_\ell .
+\]
 
-For the horizontal tail, dissipation dominates $(K\alpha)^2$ times the velocity norm squared. The verifier bounds shear and strain by interval arithmetic and requires their total quadratic-form bound, including the energy term, to be strictly smaller than $(K\alpha)^2$. Crossings between the horizontal head and tail are paid for by diagonal deductions on the head bands. For the vertical tail inside $|k|<K$, the primitive bounds give $\|\mathbf u_{\mathrm{tail}}\|_2\le\varepsilon(j)\|q_{\mathrm{tail}}\|_2$ for Legendre indices $n\ge j$, where $q$ is the highest wall-normal derivative represented in each block and
-$$
+Here \(S_\ell\) is the symmetrized gradient of \(V_\ell e^{i\ell\alpha x}\) with the exponential removed. Its diagonal is \(\pm i\ell\alpha\phi_\ell'\), and its off-diagonal entries are \((\phi_\ell''+(\ell\alpha)^2\phi_\ell)/2\). Reflection in \(y\) conjugates the neighbor integral because the phased velocity profiles transform to their negative conjugates and the strain transforms to its conjugate. The code applies a conjugate coordinate convention to \(\theta_2\), which preserves its allowed disk. The shifted energy contributes \(-r\int(1-W')\overline{uv}_x\,dy\) to \(Q_\tau\), in addition to diffusion and \(\int W''U\,dy\).
+
+## Bounds inherited from the preceding stage
+
+After a stage with parameters \(W_p,h_{0p},h_{1p},h_{2p},\gamma_p,b_p\), its invariant sublevel gives \(2Q_p\le A_p=(1-\gamma_p)b_p^2\). Coercivity gives the shifted velocity ball of radius \(b_p\). Evenness of \(\chi\) yields \(\langle\chi,W_p\rangle=0\). Thus the ball bounds \(|a_0|\le b_p\|\chi\|_2\) and \(|a_\ell|\le b_p\sqrt{M_\ell/2}\).
+
+The code also uses the exact quadratic metric of that sublevel. Put \(Z=U+W_p\). Its mean contribution to \(2Q_p\) is \(\|Z\|_2^2+2h_{0p}|\langle\chi_p,Z\rangle|^2\). Each harmonic pair contributes \(2(\|\mathbf u_\ell\|_2^2-h_{\ell p}|\langle V_{\ell p},\mathbf u_\ell\rangle|^2)\). The individual contributions are nonnegative. Applying Cauchy–Schwarz in these metrics and inverting a rank-one operator gives
+
+\[
+\begin{aligned}
+|a_0|^2 &\le A_p\left(\|\chi\|_2^2-
+\frac{2h_{0p}|\langle\chi,\chi_p\rangle|^2}
+     {1+2h_{0p}\|\chi_p\|_2^2}\right),\\
+|a_\ell|^2 &\le \frac{A_p}{2}\left(M_\ell+
+\frac{h_{\ell p}|\langle V_\ell,V_{\ell p}\rangle|^2}{1-h_{\ell p}M_{\ell p}}\right).
+\end{aligned}
+\]
+
+The smaller of the two enclosures for each moment is multiplied by its current \(h_j\) to give \(m_j\ge|\theta_j|\). The first stage has zero rank coefficients and applies on the entire phase space.
+
+For fixed \(\theta\) the form is affine in \(r\), and for fixed \(r\) it is affine in \(\theta\). All \(\theta\) terms vanish at \(r=0\). Translation makes \(\theta_1\) real, and a half-period translation flips its sign while fixing \(\theta_0,\theta_2\). Simultaneous reversal of \(x,y,\mathbf u\) maps \((\theta_0,\theta_1,\theta_2)\) to \((-\theta_0,\overline{\theta_1},\overline{\theta_2})\). Thus at \(r=300\) the code checks \(+m_1\), both endpoints of \(\theta_0\), and the vertices of a circumscribing upper half-octagon for \(\theta_2\). The sloping edges have squared distance strictly greater than 1 from the origin before scaling. The tail bound uses \(1084m_2/1000\), an exact upper bound for the moduli of all artificial vertices. Convexity and the symmetries cover the entire physical parameter set.
+
+## Tails and exact arithmetic
+
+The head is \(|k|<K=10,\ n<N=48\). For a horizontal mode, diffusion dominates \((k\alpha)^2\|\mathbf u_k\|_2^2\). Let \(C=s/2+\delta+r(1+\|W'\|_\infty+2m_0\|\chi'\|_\infty)/2\) bound the velocity terms acting within each mode. Let \(e_\ell=r\,m_\ell\sup_y\|S_\ell\|_F\), with the octagon radius factor for \(\ell=2\). Each edge contributes at most \(2e_\ell\|\mathbf u_k\|_2\|\mathbf u_{k+\ell}\|_2\). Young's inequality pays one \(e_\ell\|\mathbf u\|_2^2\) at each end. The code checks \((K\alpha)^2>C+2e_1+2e_2\) and makes the corresponding deductions on \(|k|=K-1\) and \(K-2\). Within the horizontal head the remaining lower-order operator, including the deductions, has norm at most \(C+3(e_1+e_2)\), denoted by \(B\).
+
+In the wall-normal direction, \(I^jP_n\) for \(j=1,2\) shifts Legendre index by at most \(j\). Multiplication by a polynomial of degree \(d\) shifts index by at most \(d\). The largest shear bandwidth is \(12+1+2=15\). The strain bandwidth is at most \(9+2+2=13\). The mean forcing and rank rows are supported strictly below \(N-16\). The projected derivative contributions to diffusion in the head, at indices below \(N-1\) for \(I\) and below \(N-2\) for \(I^2\), exclude the vertical tail. The highest-derivative dissipation is diagonal in the full basis.
+
+If highest derivatives \(q\) start at index \(j\), the associated velocities satisfy \(\|\mathbf u\|_2\le\varepsilon(j)\|q\|_2\) with
+
+\[
 \varepsilon(j)=\frac{1+4(K-1)/(2j-3)}{2j-1}.
-$$
-The code checks $\mathrm{norm}\,\varepsilon(N)^2<1/2$ and subtracts the Schur-complement bound $2(\mathrm{norm}\,\varepsilon(N)\varepsilon(N-16))^2/(2i+1)$ on the outer head shell.
+\]
 
-The computations use rational numbers and outward-rounded integer intervals on a grid of spacing $2^{-96}$. The symmetric and Hermitian eliminations charge the entrywise rounding error to the diagonal and require strictly positive pivots.
+For the first primitive, the orthonormal Legendre coefficients of each shift are bounded by \(1/[2(2j-1)]\). The second primitive applies the corresponding bound starting at \(j-1\). The estimate follows using \(\alpha<4\). The code checks \(B\varepsilon(N)^2<1/2\). Only the outer shell \(n\ge N-16\) of the head couples to the vertical tail. Completing the square pays for this coupling by deducting \(2[B\varepsilon(N)\varepsilon(N-16)]^2/(2n+1)\) from each shell diagonal.
 
-## Absorption and decay
+The verifier encloses \(\pi\) by the alternating Machin series and bounds polynomial suprema by interval Horner evaluation. It uses exact rationals and outward-rounded integer-grid intervals with grid \(2^{-96}\). In the finite head, absolute interval-entry errors are charged to the diagonal by row sums. Each elimination step likewise charges a diagonal correction covering the row sum of its Schur-complement rounding. Strict positivity of every remaining pivot proves positivity of the original form with all the stated tail deductions.
 
-The verifier separately checks plain kinetic energy dissipation through $Re=177.2$. The Orr threshold near $Re=269.648$ for $k=2$ marks the loss of plain kinetic energy dissipativity in that block. Above it some disturbances can have positive instantaneous energy growth.
+## Complete chain and decay
 
-For stages 1–10, put $q_*=(1-\gamma)(b_{\rm out}-10^{-6})^2/2$. In the equation for $Q$, the linear forcing comes from $W_{yy}+sW$, and $sQ$ contributes the constant $s\|W\|_2^2/2$. The augmented positive matrix bounds the forcing and gives $dQ/d\tau+sQ\le s q_*$ on the stage's incoming set. Since $q_*<(1-\gamma)b_{\rm out}^2/2$, every trajectory in that set enters the sublevel $Q\le(1-\gamma)b_{\rm out}^2/2$ in finite time. Intersecting the sublevel with the preceding invariant set gives the next invariant set. The coercivity estimate puts this intersection inside the shifted ball of radius $b_{\rm out}$, which supplies the parameter bounds for the next stage. The first stage needs no incoming radius since its rank corrections vanish.
+For each absorbing stage the augmented matrix verifies \(Q_\tau+sQ\le s q_*\), with \(s>0\) and \(q_*=(1-\gamma)(b-10^{-6})^2/2\). The forcing block is the pairing with \(-(W''+sW)/2\); the top-level constant is \(s(q_*-\|W\|_2^2/2)\). The augmented coordinate for the physical inequality is 1. This bound gives finite-time entry into \(Q\le(1-\gamma)b^2/2\) on the previously invariant set. At the boundary the derivative is strictly negative. Intersecting with the previous set gives the next invariant set and supplies its radius and moment bounds. The radii are
 
-Stage 10 gives $b_{\rm out}=0.017841$. On its invariant set, stage 11 uses $W=0$, $h_0=s=0$ and $\delta=10^{-4}$ to verify $dQ/d\tau\le-2\delta E\le-2\delta Q$. Coercivity then gives exponential velocity-norm decay. The final stdout is `{"interval": ["0", "1/328"]}`.
+\[
+0.134330,\ 0.116,\ 0.1092,\ 0.105,\ 0.101,\ 0.097,\ 0.093,\ 0.089,\ 0.085,\
+0.081,\ 0.077,\ 0.071,\ 0.065,\ 0.059,\ 0.054,\ 0.049,\ 0.044,\ 0.039.
+\]
+
+The last stage has \(W=0\), \(s=h_0=0\), and \(\delta=10^{-4}\). It certifies \(Q_\tau\le-2\delta E\le-2\delta Q\) on the last invariant set. Coercivity gives exponential \(L^2\) decay from entry onward, with time \(\tau=t/r\). The two-dimensional viscous equations smooth the Leray–Hopf solution at positive times, so the argument may start from any positive time for finite-energy initial data.
+
+Run `python3 -I run.py` with the standard library. The embedded rational parameters are checked deterministically. All stage reports go to stderr, and the final stdout is `{"interval":["0","1/300"]}`.
