@@ -26,14 +26,6 @@ def BestApproximation {n : ℕ} (m : Fin n → ℝ) (u : Fin n → ℤ) : Prop :
 def Confined {d : ℕ} (m : Fin (d + 1) → ℝ) : Prop :=
   ∀ u : Fin (d + 1) → ℤ, BestApproximation m u → u (Fin.last d) = 0
 
-def NonSingular {n : ℕ} (m : Fin n → ℝ) : Prop :=
-  ∃ δ : ℝ, 0 < δ ∧
-    ∀ T₀ : ℝ, ∃ T : ℝ, T₀ < T ∧ 0 < T ∧
-      ¬ ∃ q : ℕ, 0 < q ∧ (q : ℝ) < T ∧
-        ‖(fun i : Fin n => (((q : ℝ) * m i : ℝ) : UnitAddCircle))‖ <
-          δ / Real.rpow T (1 / (n : ℝ))
-
-
 lemma powerExists (b : ℕ) (hb : 1 < b) (k : ℕ) : ∃ n : ℕ, k ≤ b^n := by
   refine ⟨k, ?_⟩
   induction k with
@@ -300,17 +292,6 @@ lemma nd_mul (k : ℤ) (x : ℝ) : nearestIntDist ((k : ℝ)*x) ≤ |(k : ℝ)| 
 lemma int_abs_ge (k : ℤ) (hk : k ≠ 0) : 1 ≤ |(k : ℝ)| := by
   exact_mod_cast (show (1 : ℤ) ≤ |k| by rw [abs_eq_max_neg]; omega)
 
-lemma smallRat (r d : ℤ) (hd : 0 < (d : ℝ))
-    (h : nearestIntDist ((r : ℝ)/d) < 1 / (d : ℝ)) : d ∣ r := by
-  rw [nearestIntDist, UnitAddCircle.norm_eq, lt_div_iff₀ hd] at h
-  let k := round ((r : ℝ)/d)
-  have hr : |((r-k*d : ℤ) : ℝ)| < 1 := by
-    push_cast
-    rw [← div_mul_cancel₀ (r : ℝ) hd.ne', ← sub_mul, abs_mul, abs_of_pos hd]
-    exact h
-  have he : r-k*d = 0 := by by_contra hn; exact (not_lt_of_ge (int_abs_ge _ hn)) hr
-  exact ⟨k, by linarith [he, show k*d=d*k from mul_comm _ _]⟩
-
 lemma abs_dvd_small (d k : ℤ) (hd : 0 < (d : ℝ)) (h : |(k : ℝ)| < d) (hv : d ∣ k) : k = 0 := by
   obtain ⟨j, rfl⟩ := hv
   by_contra hn
@@ -387,74 +368,6 @@ lemma stageOutside {x y X Y a b g : ℝ} (d e A B : ℤ)
   have hs : 1/(4*y) ≤ 6*x*y^2/X := by linarith [show x*y*(2*y/X)+x*y*(4*y/X)=6*x*y^2/X by ring]
   have hs' := (div_le_div_iff₀ (by positivity : 0 < 4*y) Xp).mp hs
   nlinarith [show 0 < x*y^3 by positivity]
-
-lemma stageNon {x y X Y a b g : ℝ} (d e A B : ℤ)
-    (hx0 : x = d) (hy0 : y = e) (hx : 1 ≤ x) (hxy : x ≤ y)
-    (hX : 64*x*y^3 ≤ X) (hX' : X ≤ 192*x*y^3) (hY : 64*X ≤ Y)
-    (ha : 1/X ≤ a - A/x) (ha' : a - A/x ≤ 2/X)
-    (hb : 0 ≤ b - B/y) (hb' : b - B/y ≤ 2/Y)
-    (hd : IsCoprime d A) (he : IsCoprime e B) (hde : IsCoprime d e)
-    (hg : ∀ c : ℤ, c ≠ 0 → |(c : ℝ)| ≤ y → 1/(4*y) ≤ nearestIntDist ((x*y)*(c*g)))
-    (q : ℤ) (hq : 0 < (q : ℝ)) (hq' : (q : ℝ) < y^3)
-    (hqa : nearestIntDist (q*a) < (1/1024)/y) (hqb : nearestIntDist (q*b) < (1/1024)/y)
-    (hqg : nearestIntDist (q*g) < (1/1024)/y) : False := by
-  have xp : 0 < x := by linarith
-  have yp : 0 < y := by linarith
-  have Xp : 0 < X := lt_of_lt_of_le (by positivity) hX
-  have Yp : 0 < Y := by linarith
-  let E := a-A/x
-  let F := b-B/y
-  have Ep : 0 ≤ E := (by positivity : 0 ≤ 1/X).trans ha
-  have ht : 0 ≤ x*(q*E) := by positivity
-  have ht' : x*(q*E) ≤ 1/2 := by
-    apply (le_div_iff₀ (by norm_num : (0:ℝ)<2)).mpr
-    have t : 2 * (x*(q*E)) ≤ 4*x*y^3/X := calc
-      _ ≤ 2*(x*(y^3*(2/X))) := by gcongr
-      _ = _ := by ring
-    have t' : 4*x*y^3/X ≤ 1 := by apply (div_le_iff₀ Xp).mpr; nlinarith [show 0 ≤ x*y^3 by positivity]
-    linarith
-  have hscale : x*((q : ℝ)*a) = ((q*A : ℤ) : ℝ) + x*(q*E) := by push_cast; dsimp [E]; field_simp; ring
-  have hmul : nearestIntDist (x*((q : ℝ)*a)) ≤ x*nearestIntDist ((q : ℝ)*a) := by
-    rw [hx0]; have h : 0 ≤ (d : ℝ) := hx0 ▸ xp.le
-    simpa only [abs_of_nonneg h] using nd_mul d ((q : ℝ)*a)
-  rw [hscale, nd_int_add, nd_small (by rwa [abs_of_nonneg ht]), abs_of_nonneg ht] at hmul
-  have herr : (q : ℝ)*E < (1/1024)/y := lt_of_mul_lt_mul_left (hmul.trans_lt (mul_lt_mul_of_pos_left hqa xp)) xp.le
-  have hqE : (q : ℝ)/X < (1/1024)/y := (by simpa only [mul_one_div] using mul_le_mul_of_nonneg_left ha hq.le : (q : ℝ)/X ≤ (q : ℝ)*E).trans_lt herr
-  have hratA : nearestIntDist (((q*A : ℤ) : ℝ)/d) < 1/(d : ℝ) := by
-    rw [← hx0, Int.cast_mul, mul_div_assoc]
-    have h := nd_sub_le ((q : ℝ)*(A/x)) (q*a)
-    rw [show (q : ℝ)*(A/x)-q*a = -(q*E) by dsimp [E]; ring, abs_neg, abs_of_nonneg (by positivity : 0 ≤ (q : ℝ)*E)] at h
-    have hyx : 1/y ≤ 1/x := by gcongr
-    linarith [show (1:ℝ)/y = 1024*((1/1024)/y) by ring, show 0 < (1:ℝ)/y by positivity]
-  have hratB : nearestIntDist (((q*B : ℤ) : ℝ)/e) < 1/(e : ℝ) := by
-    rw [← hy0, Int.cast_mul, mul_div_assoc]
-    have h := nd_sub_le ((q : ℝ)*(B/y)) (q*b)
-    rw [show (q : ℝ)*(B/y)-q*b = -(q*F) by dsimp [F]; ring, abs_neg, abs_of_nonneg (mul_nonneg hq.le hb)] at h
-    have htF : F ≤ 1/X := by
-      refine hb'.trans ?_
-      apply (div_le_div_iff₀ Yp Xp).mpr
-      linarith
-    have hF : (q : ℝ)*F < (1/1024)/y := (by simpa only [mul_one_div] using mul_le_mul_of_nonneg_left htF hq.le : (q : ℝ)*F ≤ (q : ℝ)/X).trans_lt hqE
-    linarith [show (1:ℝ)/y = 1024*((1/1024)/y) by ring, show 0 < (1:ℝ)/y by positivity]
-  have hdivA := hd.dvd_of_dvd_mul_left (by simpa only [mul_comm q A] using smallRat _ _ (hx0 ▸ xp) hratA)
-  have hdivB := he.dvd_of_dvd_mul_left (by simpa only [mul_comm q B] using smallRat _ _ (hy0 ▸ yp) hratB)
-  obtain ⟨k, hk⟩ := hde.mul_dvd hdivA hdivB
-  have hqk : (q : ℝ) = x*y*k := by rw [hx0, hy0]; exact_mod_cast hk
-  have hkp : 0 < (k : ℝ) := by
-    rw [hqk] at hq
-    exact pos_of_mul_pos_right hq (by positivity)
-  have hkY : |(k : ℝ)| ≤ y := by
-    rw [abs_of_pos hkp]
-    have h₁ := (div_lt_div_iff₀ Xp yp).mp hqE
-    have h₂ : (q : ℝ)*y < (1/1024)*(192*x*y^3) := h₁.trans_le (by gcongr)
-    have h₃ : (q : ℝ)*y ≤ x*y^3 := h₂.le.trans (by nlinarith [show 0 ≤ x*y^3 by positivity])
-    rw [hqk] at h₃
-    apply le_of_mul_le_mul_left _ (show 0 < x*y^2 by positivity)
-    nlinarith
-  have h := hg k (by exact_mod_cast hkp.ne') hkY
-  rw [hqk] at hqg
-  rw [show x*y*(k*g)=x*y*k*g by ring] at h
-  linarith [show 1/(4*y) = 256*((1/1024)/y) by ring, show 0 < (1:ℝ)/(4*y) by positivity]
 
 lemma stagePlanar {x y X Y a b : ℝ} (d e A B u v : ℤ)
     (hx0 : x = d) (hy0 : y = e) (hx : 1 ≤ x) (hxy : x ≤ y)
@@ -589,14 +502,10 @@ lemma stageSelect (R : ℝ) (hR : 1 ≤ R) : ∃ i, D i ≤ R ∧ R < D (i+1) :=
   have hp : 0 < Nat.find h := by by_contra! hn; rw [show Nat.find h = 0 by omega, show D 0 = 1 by simp [D,dn]] at hs; linarith
   exact ⟨Nat.find h-1, le_of_not_gt (Nat.find_min h (by omega)), by rwa [show Nat.find h-1+1 = Nat.find h by omega]⟩
 
-lemma rpowCube (y : ℝ) (hy : 0 < y) : (y^3 : ℝ) ^ (1/(3:ℝ)) = y := by
-  rw [← Real.rpow_natCast, ← Real.rpow_mul hy.le]
-  norm_num
-
 noncomputable def alt (a b : ℝ) (i : ℕ) : ℝ := if i%2=0 then a else b
 
 lemma construction : ∃ a b g : ℝ, LinearIndependent ℚ (Fin.cons (1 : ℝ) ![a,b,g]) ∧
-    NonSingular ![a,b,g] ∧ Confined ![a,b,g] := by
+    Confined ![a,b,g] := by
   obtain ⟨a, ha⟩ := planar 0
   obtain ⟨b, hb⟩ := planar 1
   obtain ⟨g, hg⟩ := gamma
@@ -639,7 +548,7 @@ lemma construction : ∃ a b g : ℝ, LinearIndependent ℚ (Fin.cons (1 : ℝ) 
     calc
       _ ≤ D i * (2 / D (i+2)) := mul_le_mul_of_nonneg_left (hApp i).2 (D_pos i).le
       _ = _ := by ring
-  refine ⟨a,b,g,?_,?_,?_⟩
+  refine ⟨a,b,g,?_,?_⟩
   · apply li_of_int
     intro u v c hn
     obtain ⟨j, hj⟩ := exists_nat_gt (max |(u : ℝ)| (max |(v : ℝ)| |(c : ℝ)|))
@@ -666,34 +575,6 @@ lemma construction : ∃ a b g : ℝ, LinearIndependent ℚ (Fin.cons (1 : ℝ) 
       simp [h₁,h₂] at hn
     · exact (by have := D_pos i; have := D_pos (i+2); positivity : 0 ≤ 2*D i/D (i+2)).trans_lt
         (out' i u v c (hu.le.trans (D_step i)) hv.le hc hc')
-  · refine ⟨1/1024, by norm_num, fun T₀ => ?_⟩
-    obtain ⟨j,hj⟩ := exists_nat_gt T₀
-    let i := 2*j
-    let y := D (i+1)
-    have hy : 0 < y := D_pos _
-    have hy1 : 1 ≤ y := D_one _
-    have hT : T₀ < y^3 := by
-      have h := D_big (i+1)
-      push_cast at h
-      have h' : (j : ℝ) ≤ y := by dsimp [i,y] at h ⊢; push_cast at h; linarith
-      have h'' : y ≤ y^3 := by
-        calc y = y^1 := by ring
-             _ ≤ _ := by gcongr; decide
-      linarith
-    refine ⟨y^3,hT,by positivity,?_⟩
-    rintro ⟨q,hq,hq',hn⟩
-    have hpow : Real.rpow (y^3) (1/((3 : ℕ) : ℝ)) = y := by norm_num; exact rpowCube y hy
-    change _ < (1/1024) / Real.rpow (y^3) (1/((3 : ℕ) : ℝ)) at hn
-    rw [hpow] at hn
-    have hc (j : Fin 3) : nearestIntDist ((q : ℝ)*(![a,b,g] : Fin 3 → ℝ) j) < (1/1024)/y :=
-      (norm_le_pi_norm _ j).trans_lt hn
-    have hi : i%2=0 := by dsimp [i]; omega
-    have hqa : nearestIntDist (((q : ℕ) : ℝ)*alt a b i) < (1/1024)/y := by rw [(hE i hi).1]; exact hc 0
-    have hqb : nearestIntDist (((q : ℕ) : ℝ)*alt a b (i+1)) < (1/1024)/y := by rw [(hE i hi).2]; exact hc 1
-    exact stageNon _ _ (num i) (num (i+1)) (D_cast i) (D_cast (i+1)) (D_one i) (D_step i)
-      (D_bounds i).1 (D_bounds i).2 (D_grow (i+2)) (hApp i).1 (hApp i).2 (hApp0 (i+1)) (hApp (i+1)).2
-      (num_coprime i) (num_coprime (i+1)) (dn_coprime i) (hgam i) (q : ℤ)
-      (by exact_mod_cast hq) (by exact_mod_cast hq') (by simpa using hqa) (by simpa using hqb) (by simpa using hc 2)
   · intro u hu
     change u 2 = 0
     by_contra hc
@@ -728,7 +609,7 @@ end Mo195475
 
 open Mo195475 in
 theorem OMA.solution : type_of% @OMA.S_mo_195475.main := by
-  obtain ⟨a, b, g, hl, _, hc⟩ := construction
+  obtain ⟨a, b, g, hl, hc⟩ := construction
   refine ⟨2, ![a,b,g], hl, fun u hu => hc u ⟨hu.1, ?_⟩⟩
   intro v hv huv
   have hsq : sqLength v ≤ sqLength u := by
