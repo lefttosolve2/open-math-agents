@@ -1893,126 +1893,96 @@ private lemma solve_triple {n p3 p4 p5 p6 p6min k A ku1 ku2 ku3 ku4 ku5 A1_1 A1_
   exact pseudoperfect_of_bridge hm400 hA1 hA39 hMlt hp6 (hp6min23.trans hp6ge) hcop he6
     ha' hdef_m hdef_prev hcov_m hdense hp6_le hdeltaM
 
--- Kernel-verified certificates for all 10 triples
 set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
-private lemma case1_base : checkBaseDivs 13 17 19 7 9 [2, 5, 6, 7, 8] = true := by decide +kernel
-private lemma case1_r1 : checkResInterval 11 13 17 19 false 3 11 3 = true := by decide +kernel
-private lemma case1_r2 : checkResInterval 3 13 17 19 true 6 25 11 = true := by decide +kernel
-private lemma case1_r3 : checkResInterval 3 11 17 19 true 7 36 13 = true := by decide +kernel
-private lemma case1_r4 : checkResInterval 3 11 13 19 true 6 19 17 = true := by decide +kernel
-private lemma case1_r5 : checkResInterval 3 11 13 17 true 8 36 19 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
-private lemma case1_c5 : check5 13 17 19 23 9 [2, 5, 6, 7, 8] 60 2 1 1 1 1 false false false false false = true := by decide +kernel
+private lemma q0 :
+  checkBaseDivs 13 17 19 7 9 [2, 5, 6, 7, 8] = true ∧
+  checkBaseDivs 13 17 23 7 20 [2, 5, 6, 7, 8, 19] = true ∧
+  checkBaseDivs 13 17 29 8 36 [2, 5, 6, 7, 8, 19, 35] = true ∧
+  checkBaseDivs 13 17 31 7 20 [2, 5, 6, 7, 8, 19] = true ∧
+  checkBaseDivs 13 17 37 8 36 [2, 5, 6, 7, 8, 19, 35] = true ∧
+  checkBaseDivs 13 19 23 7 19 [2, 5, 6, 7, 8, 18] = true ∧
+  checkBaseDivs 13 19 29 7 19 [2, 5, 6, 7, 8, 18] = true ∧
+  checkBaseDivs 13 19 31 8 39 [2, 5, 6, 7, 8, 18, 38] = true ∧
+  checkBaseDivs 13 23 29 8 32 [2, 5, 6, 7, 8, 18, 19, 31] = true ∧
+  checkBaseDivs 17 19 23 10 26 [2, 5, 6, 7, 8, 16, 25] = true := by decide +kernel
 
 set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
-private lemma case2_base : checkBaseDivs 13 17 23 7 20 [2, 5, 6, 7, 8, 19] = true := by decide +kernel
-private lemma case2_r1 : checkResInterval 11 13 17 23 false 3 11 3 = true := by decide +kernel
-private lemma case2_r2 : checkResInterval 3 13 17 23 true 8 59 11 = true := by decide +kernel
-private lemma case2_r3 : checkResInterval 3 11 17 23 true 6 26 13 = true := by decide +kernel
-private lemma case2_r4 : checkResInterval 3 11 13 23 true 8 42 17 = true := by decide +kernel
-private lemma case2_r5 : checkResInterval 3 11 13 17 true 8 36 23 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
-private lemma case2_c5 : check5 13 17 23 29 20 [2, 5, 6, 7, 8, 19] 60 2 1 1 1 1 false false false false false = true := by decide +kernel
+private lemma q1 :
+  checkResInterval 11 13 17 19 false 3 11 3 = true ∧
+  checkResInterval 11 13 17 23 false 3 11 3 = true ∧
+  checkResInterval 11 13 17 29 false 3 11 3 = true ∧
+  checkResInterval 11 13 17 31 false 3 11 3 = true ∧
+  checkResInterval 11 13 17 37 false 3 11 3 = true ∧
+  checkResInterval 11 13 19 23 false 3 11 3 = true ∧
+  checkResInterval 11 13 19 29 false 3 11 3 = true ∧
+  checkResInterval 11 13 19 31 false 3 11 3 = true ∧
+  checkResInterval 11 13 23 29 false 3 11 3 = true ∧
+  checkResInterval 11 17 19 23 false 4 17 3 = true := by decide +kernel
 
 set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
-private lemma case3_base : checkBaseDivs 13 17 29 8 36 [2, 5, 6, 7, 8, 19, 35] = true := by decide +kernel
-private lemma case3_r1 : checkResInterval 11 13 17 29 false 3 11 3 = true := by decide +kernel
-private lemma case3_r2 : checkResInterval 3 13 17 29 true 7 45 11 = true := by decide +kernel
-private lemma case3_r3 : checkResInterval 3 11 17 29 true 7 36 13 = true := by decide +kernel
-private lemma case3_r4 : checkResInterval 3 11 13 29 true 7 36 17 = true := by decide +kernel
-private lemma case3_r5 : checkResInterval 3 11 13 17 true 8 36 29 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
-private lemma case3_c5 : check5 13 17 29 31 36 [2, 5, 6, 7, 8, 19, 35] 60 2 1 1 1 1 false false false false false = true := by decide +kernel
+private lemma q2 :
+  checkResInterval 3 13 17 19 true 6 25 11 = true ∧
+  checkResInterval 3 13 17 23 true 8 59 11 = true ∧
+  checkResInterval 3 13 17 29 true 7 45 11 = true ∧
+  checkResInterval 3 13 17 31 true 7 51 11 = true ∧
+  checkResInterval 3 13 17 37 true 7 46 11 = true ∧
+  checkResInterval 3 13 19 23 true 8 51 11 = true ∧
+  checkResInterval 3 13 19 29 true 7 51 11 = true ∧
+  checkResInterval 3 13 19 31 true 7 47 11 = true ∧
+  checkResInterval 3 13 23 29 true 8 68 11 = true ∧
+  checkResInterval 3 17 19 23 true 8 66 11 = true := by decide +kernel
 
 set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
-private lemma case4_base : checkBaseDivs 13 17 31 7 20 [2, 5, 6, 7, 8, 19] = true := by decide +kernel
-private lemma case4_r1 : checkResInterval 11 13 17 31 false 3 11 3 = true := by decide +kernel
-private lemma case4_r2 : checkResInterval 3 13 17 31 true 7 51 11 = true := by decide +kernel
-private lemma case4_r3 : checkResInterval 3 11 17 31 true 7 26 13 = true := by decide +kernel
-private lemma case4_r4 : checkResInterval 3 11 13 31 true 7 40 17 = true := by decide +kernel
-private lemma case4_r5 : checkResInterval 3 11 13 17 true 8 36 31 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
-private lemma case4_c5 : check5 13 17 31 37 20 [2, 5, 6, 7, 8, 19] 60 2 1 1 1 1 false false false false false = true := by decide +kernel
+private lemma q3 :
+  checkResInterval 3 11 17 19 true 7 36 13 = true ∧
+  checkResInterval 3 11 17 23 true 6 26 13 = true ∧
+  checkResInterval 3 11 17 29 true 7 36 13 = true ∧
+  checkResInterval 3 11 17 31 true 7 26 13 = true ∧
+  checkResInterval 3 11 17 37 true 7 40 13 = true ∧
+  checkResInterval 3 11 19 23 true 6 26 13 = true ∧
+  checkResInterval 3 11 19 29 true 7 36 13 = true ∧
+  checkResInterval 3 11 19 31 true 8 50 13 = true ∧
+  checkResInterval 3 11 23 29 true 6 32 13 = true ∧
+  checkResInterval 3 11 19 23 true 8 51 17 = true := by decide +kernel
 
 set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
-private lemma case5_base : checkBaseDivs 13 17 37 8 36 [2, 5, 6, 7, 8, 19, 35] = true := by decide +kernel
-private lemma case5_r1 : checkResInterval 11 13 17 37 false 3 11 3 = true := by decide +kernel
-private lemma case5_r2 : checkResInterval 3 13 17 37 true 7 46 11 = true := by decide +kernel
-private lemma case5_r3 : checkResInterval 3 11 17 37 true 7 40 13 = true := by decide +kernel
-private lemma case5_r4 : checkResInterval 3 11 13 37 true 7 40 17 = true := by decide +kernel
-private lemma case5_r5 : checkResInterval 3 11 13 17 true 8 36 37 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
-private lemma case5_c5 : check5 13 17 37 41 36 [2, 5, 6, 7, 8, 19, 35] 60 2 1 1 1 1 false false false false false = true := by decide +kernel
+private lemma q4 :
+  checkResInterval 3 11 13 19 true 6 19 17 = true ∧
+  checkResInterval 3 11 13 23 true 8 42 17 = true ∧
+  checkResInterval 3 11 13 29 true 7 36 17 = true ∧
+  checkResInterval 3 11 13 31 true 7 40 17 = true ∧
+  checkResInterval 3 11 13 37 true 7 40 17 = true ∧
+  checkResInterval 3 11 13 23 true 8 42 19 = true ∧
+  checkResInterval 3 11 13 29 true 7 36 19 = true ∧
+  checkResInterval 3 11 13 31 true 7 40 19 = true ∧
+  checkResInterval 3 11 13 29 true 7 36 23 = true ∧
+  checkResInterval 3 11 17 23 true 8 59 19 = true := by decide +kernel
 
 set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
-private lemma case6_base : checkBaseDivs 13 19 23 7 19 [2, 5, 6, 7, 8, 18] = true := by decide +kernel
-private lemma case6_r1 : checkResInterval 11 13 19 23 false 3 11 3 = true := by decide +kernel
-private lemma case6_r2 : checkResInterval 3 13 19 23 true 8 51 11 = true := by decide +kernel
-private lemma case6_r3 : checkResInterval 3 11 19 23 true 6 26 13 = true := by decide +kernel
-private lemma case6_r4 : checkResInterval 3 11 13 23 true 8 42 19 = true := by decide +kernel
-private lemma case6_r5 : checkResInterval 3 11 13 19 true 8 39 23 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
-private lemma case6_c5 : check5 13 19 23 29 19 [2, 5, 6, 7, 8, 18] 60 2 1 1 1 1 false false false false false = true := by decide +kernel
+private lemma q5 :
+  checkResInterval 3 11 13 17 true 8 36 19 = true ∧
+  checkResInterval 3 11 13 17 true 8 36 23 = true ∧
+  checkResInterval 3 11 13 17 true 8 36 29 = true ∧
+  checkResInterval 3 11 13 17 true 8 36 31 = true ∧
+  checkResInterval 3 11 13 17 true 8 36 37 = true ∧
+  checkResInterval 3 11 13 19 true 8 39 23 = true ∧
+  checkResInterval 3 11 13 19 true 8 39 29 = true ∧
+  checkResInterval 3 11 13 19 true 8 39 31 = true ∧
+  checkResInterval 3 11 13 23 true 8 42 29 = true ∧
+  checkResInterval 3 11 17 19 true 8 59 23 = true := by decide +kernel
 
 set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
-private lemma case7_base : checkBaseDivs 13 19 29 7 19 [2, 5, 6, 7, 8, 18] = true := by decide +kernel
-private lemma case7_r1 : checkResInterval 11 13 19 29 false 3 11 3 = true := by decide +kernel
-private lemma case7_r2 : checkResInterval 3 13 19 29 true 7 51 11 = true := by decide +kernel
-private lemma case7_r3 : checkResInterval 3 11 19 29 true 7 36 13 = true := by decide +kernel
-private lemma case7_r4 : checkResInterval 3 11 13 29 true 7 36 19 = true := by decide +kernel
-private lemma case7_r5 : checkResInterval 3 11 13 19 true 8 39 29 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
-private lemma case7_c5 : check5 13 19 29 31 19 [2, 5, 6, 7, 8, 18] 60 2 1 1 1 1 false false false false false = true := by decide +kernel
-
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
-private lemma case8_base : checkBaseDivs 13 19 31 8 39 [2, 5, 6, 7, 8, 18, 38] = true := by decide +kernel
-private lemma case8_r1 : checkResInterval 11 13 19 31 false 3 11 3 = true := by decide +kernel
-private lemma case8_r2 : checkResInterval 3 13 19 31 true 7 47 11 = true := by decide +kernel
-private lemma case8_r3 : checkResInterval 3 11 19 31 true 8 50 13 = true := by decide +kernel
-private lemma case8_r4 : checkResInterval 3 11 13 31 true 7 40 19 = true := by decide +kernel
-private lemma case8_r5 : checkResInterval 3 11 13 19 true 8 39 31 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
-private lemma case8_c5 : check5 13 19 31 37 39 [2, 5, 6, 7, 8, 18, 38] 60 2 1 1 1 1 false false false false false = true := by decide +kernel
-
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
-private lemma case9_base : checkBaseDivs 13 23 29 8 32 [2, 5, 6, 7, 8, 18, 19, 31] = true := by decide +kernel
-private lemma case9_r1 : checkResInterval 11 13 23 29 false 3 11 3 = true := by decide +kernel
-private lemma case9_r2 : checkResInterval 3 13 23 29 true 8 68 11 = true := by decide +kernel
-private lemma case9_r3 : checkResInterval 3 11 23 29 true 6 32 13 = true := by decide +kernel
-private lemma case9_r4 : checkResInterval 3 11 13 29 true 7 36 23 = true := by decide +kernel
-private lemma case9_r5 : checkResInterval 3 11 13 23 true 8 42 29 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
-private lemma case9_c5 : check5 13 23 29 31 32 [2, 5, 6, 7, 8, 18, 19, 31] 60 2 1 1 1 1 false false false false false = true := by decide +kernel
-
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
-private lemma case10_base : checkBaseDivs 17 19 23 10 26 [2, 5, 6, 7, 8, 16, 25] = true := by decide +kernel
-private lemma case10_r1 : checkResInterval 11 17 19 23 false 4 17 3 = true := by decide +kernel
-private lemma case10_r2 : checkResInterval 3 17 19 23 true 8 66 11 = true := by decide +kernel
-private lemma case10_r3 : checkResInterval 3 11 19 23 true 8 51 17 = true := by decide +kernel
-private lemma case10_r4 : checkResInterval 3 11 17 23 true 8 59 19 = true := by decide +kernel
-private lemma case10_r5 : checkResInterval 3 11 17 19 true 8 59 23 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
-private lemma case10_c5 : check5 17 19 23 29 26 [2, 5, 6, 7, 8, 16, 25] 60 2 1 1 1 1 false false false false false = true := by decide +kernel
+private lemma q6 :
+  check5 13 17 19 23 9 [2, 5, 6, 7, 8] 60 2 1 1 1 1 false false false false false = true ∧
+  check5 13 17 23 29 20 [2, 5, 6, 7, 8, 19] 60 2 1 1 1 1 false false false false false = true ∧
+  check5 13 17 29 31 36 [2, 5, 6, 7, 8, 19, 35] 60 2 1 1 1 1 false false false false false = true ∧
+  check5 13 17 31 37 20 [2, 5, 6, 7, 8, 19] 60 2 1 1 1 1 false false false false false = true ∧
+  check5 13 17 37 41 36 [2, 5, 6, 7, 8, 19, 35] 60 2 1 1 1 1 false false false false false = true ∧
+  check5 13 19 23 29 19 [2, 5, 6, 7, 8, 18] 60 2 1 1 1 1 false false false false false = true ∧
+  check5 13 19 29 31 19 [2, 5, 6, 7, 8, 18] 60 2 1 1 1 1 false false false false false = true ∧
+  check5 13 19 31 37 39 [2, 5, 6, 7, 8, 18, 38] 60 2 1 1 1 1 false false false false false = true ∧
+  check5 13 23 29 31 32 [2, 5, 6, 7, 8, 18, 19, 31] 60 2 1 1 1 1 false false false false false = true ∧
+  check5 17 19 23 29 26 [2, 5, 6, 7, 8, 16, 25] 60 2 1 1 1 1 false false false false false = true := by decide +kernel
 
 theorem h4_main :
     ∀ n < 10 ^ 21, Odd n → n.Abundant → (∀ d ∈ n.properDivisors, d.Deficient) →
@@ -2024,45 +1994,35 @@ theorem h4_main :
     ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
     ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
   · have hp6ge := next_prime_ge 20 23 hp6 (by omega) (by intro k h1 h2; interval_cases k <;> decide)
-    exact solve_triple (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      (by decide) hp6ge (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      case1_base case1_r1 case1_r2 case1_r3 case1_r4 case1_r5 case1_c5 hn ha hprim h3 hs hp6 h56
+    refine solve_triple ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp6ge ?_ ?_ ?_ ?_ ?_ ?_ ?_
+      q0.1 q1.1 q2.1 q3.1 q4.1 q5.1 q6.1 hn ha hprim h3 hs hp6 h56 <;> decide
   · have hp6ge := next_prime_ge 24 29 hp6 (by omega) (by intro k h1 h2; interval_cases k <;> decide)
-    exact solve_triple (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      (by decide) hp6ge (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      case2_base case2_r1 case2_r2 case2_r3 case2_r4 case2_r5 case2_c5 hn ha hprim h3 hs hp6 h56
+    refine solve_triple ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp6ge ?_ ?_ ?_ ?_ ?_ ?_ ?_
+      q0.2.1 q1.2.1 q2.2.1 q3.2.1 q4.2.1 q5.2.1 q6.2.1 hn ha hprim h3 hs hp6 h56 <;> decide
   · have hp6ge := next_prime_ge 30 31 hp6 (by omega) (by intro k h1 h2; interval_cases k <;> decide)
-    exact solve_triple (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      (by decide) hp6ge (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      case3_base case3_r1 case3_r2 case3_r3 case3_r4 case3_r5 case3_c5 hn ha hprim h3 hs hp6 h56
+    refine solve_triple ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp6ge ?_ ?_ ?_ ?_ ?_ ?_ ?_
+      q0.2.2.1 q1.2.2.1 q2.2.2.1 q3.2.2.1 q4.2.2.1 q5.2.2.1 q6.2.2.1 hn ha hprim h3 hs hp6 h56 <;> decide
   · have hp6ge := next_prime_ge 32 37 hp6 (by omega) (by intro k h1 h2; interval_cases k <;> decide)
-    exact solve_triple (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      (by decide) hp6ge (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      case4_base case4_r1 case4_r2 case4_r3 case4_r4 case4_r5 case4_c5 hn ha hprim h3 hs hp6 h56
+    refine solve_triple ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp6ge ?_ ?_ ?_ ?_ ?_ ?_ ?_
+      q0.2.2.2.1 q1.2.2.2.1 q2.2.2.2.1 q3.2.2.2.1 q4.2.2.2.1 q5.2.2.2.1 q6.2.2.2.1 hn ha hprim h3 hs hp6 h56 <;> decide
   · have hp6ge := next_prime_ge 38 41 hp6 (by omega) (by intro k h1 h2; interval_cases k <;> decide)
-    exact solve_triple (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      (by decide) hp6ge (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      case5_base case5_r1 case5_r2 case5_r3 case5_r4 case5_r5 case5_c5 hn ha hprim h3 hs hp6 h56
+    refine solve_triple ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp6ge ?_ ?_ ?_ ?_ ?_ ?_ ?_
+      q0.2.2.2.2.1 q1.2.2.2.2.1 q2.2.2.2.2.1 q3.2.2.2.2.1 q4.2.2.2.2.1 q5.2.2.2.2.1 q6.2.2.2.2.1 hn ha hprim h3 hs hp6 h56 <;> decide
   · have hp6ge := next_prime_ge 24 29 hp6 (by omega) (by intro k h1 h2; interval_cases k <;> decide)
-    exact solve_triple (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      (by decide) hp6ge (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      case6_base case6_r1 case6_r2 case6_r3 case6_r4 case6_r5 case6_c5 hn ha hprim h3 hs hp6 h56
+    refine solve_triple ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp6ge ?_ ?_ ?_ ?_ ?_ ?_ ?_
+      q0.2.2.2.2.2.1 q1.2.2.2.2.2.1 q2.2.2.2.2.2.1 q3.2.2.2.2.2.1 q4.2.2.2.2.2.1 q5.2.2.2.2.2.1 q6.2.2.2.2.2.1 hn ha hprim h3 hs hp6 h56 <;> decide
   · have hp6ge := next_prime_ge 30 31 hp6 (by omega) (by intro k h1 h2; interval_cases k <;> decide)
-    exact solve_triple (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      (by decide) hp6ge (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      case7_base case7_r1 case7_r2 case7_r3 case7_r4 case7_r5 case7_c5 hn ha hprim h3 hs hp6 h56
+    refine solve_triple ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp6ge ?_ ?_ ?_ ?_ ?_ ?_ ?_
+      q0.2.2.2.2.2.2.1 q1.2.2.2.2.2.2.1 q2.2.2.2.2.2.2.1 q3.2.2.2.2.2.2.1 q4.2.2.2.2.2.2.1 q5.2.2.2.2.2.2.1 q6.2.2.2.2.2.2.1 hn ha hprim h3 hs hp6 h56 <;> decide
   · have hp6ge := next_prime_ge 32 37 hp6 (by omega) (by intro k h1 h2; interval_cases k <;> decide)
-    exact solve_triple (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      (by decide) hp6ge (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      case8_base case8_r1 case8_r2 case8_r3 case8_r4 case8_r5 case8_c5 hn ha hprim h3 hs hp6 h56
+    refine solve_triple ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp6ge ?_ ?_ ?_ ?_ ?_ ?_ ?_
+      q0.2.2.2.2.2.2.2.1 q1.2.2.2.2.2.2.2.1 q2.2.2.2.2.2.2.2.1 q3.2.2.2.2.2.2.2.1 q4.2.2.2.2.2.2.2.1 q5.2.2.2.2.2.2.2.1 q6.2.2.2.2.2.2.2.1 hn ha hprim h3 hs hp6 h56 <;> decide
   · have hp6ge := next_prime_ge 30 31 hp6 (by omega) (by intro k h1 h2; interval_cases k <;> decide)
-    exact solve_triple (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      (by decide) hp6ge (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      case9_base case9_r1 case9_r2 case9_r3 case9_r4 case9_r5 case9_c5 hn ha hprim h3 hs hp6 h56
+    refine solve_triple ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp6ge ?_ ?_ ?_ ?_ ?_ ?_ ?_
+      q0.2.2.2.2.2.2.2.2.1 q1.2.2.2.2.2.2.2.2.1 q2.2.2.2.2.2.2.2.2.1 q3.2.2.2.2.2.2.2.2.1 q4.2.2.2.2.2.2.2.2.1 q5.2.2.2.2.2.2.2.2.1 q6.2.2.2.2.2.2.2.2.1 hn ha hprim h3 hs hp6 h56 <;> decide
   · have hp6ge := next_prime_ge 24 29 hp6 (by omega) (by intro k h1 h2; interval_cases k <;> decide)
-    exact solve_triple (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      (by decide) hp6ge (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      case10_base case10_r1 case10_r2 case10_r3 case10_r4 case10_r5 case10_c5 hn ha hprim h3 hs hp6 h56
+    refine solve_triple ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp6ge ?_ ?_ ?_ ?_ ?_ ?_ ?_
+      q0.2.2.2.2.2.2.2.2.2 q1.2.2.2.2.2.2.2.2.2 q2.2.2.2.2.2.2.2.2.2 q3.2.2.2.2.2.2.2.2.2 q4.2.2.2.2.2.2.2.2.2 q5.2.2.2.2.2.2.2.2.2 q6.2.2.2.2.2.2.2.2.2 hn ha hprim h3 hs hp6 h56 <;> decide
 
 end OMA.OddWeirdSixNo5No7
 
