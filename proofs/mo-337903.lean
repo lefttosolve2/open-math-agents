@@ -72,15 +72,15 @@ theorem adE_mem (i j : Fin 3) : Relations.adE ℤ A3 (i, j) ∈ Relations.toIdea
 
 theorem rel02 : ⁅EE 0, EE 2⁆ ∈ Relations.toIdeal ℤ A3 := by
   have h := adE_mem 0 2
-  simpa [Relations.adE, Function.uncurry, A3] using h
+  tauto
 
 theorem rel10 : ⁅EE 1, ⁅EE 1, EE 0⁆⁆ ∈ Relations.toIdeal ℤ A3 := by
   have h := adE_mem 1 0
-  simpa [Relations.adE, Function.uncurry, A3] using h
+  tauto
 
 theorem rel12 : ⁅EE 1, ⁅EE 1, EE 2⁆⁆ ∈ Relations.toIdeal ℤ A3 := by
   have h := adE_mem 1 2
-  simpa [Relations.adE, Function.uncurry, A3] using h
+  tauto
 
 def XX : FL := ⁅EE 1, ⁅EE 0, ⁅EE 1, EE 2⁆⁆⁆
 
@@ -99,7 +99,7 @@ theorem qXX : qm XX + qm XX = 0 := by
         exact LieSubmodule.Quotient.mk_eq_zero'.mpr rel10)
     (by rw [← LieSubmodule.Quotient.mk_bracket, ← LieSubmodule.Quotient.mk_bracket]
         exact LieSubmodule.Quotient.mk_eq_zero'.mpr rel12)
-  simpa only [XX, LieSubmodule.Quotient.mk_bracket] using h
+  tauto
 
 end
 

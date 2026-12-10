@@ -36,7 +36,7 @@ private theorem marked_count {n d : ℕ} (p : Nat.Partition n) (hd : 0 < d) :
     have he : n - (n - (j + 1) * d) = (j + 1) * d := by omega
     refine mem_filter.mpr ⟨mem_range.mpr (by omega), ?_⟩
     rw [he]
-    exact ⟨⟨j + 1, Nat.mul_comm _ _⟩, hm⟩
+    simp_all
   · intro i hi j hj h
     have hi' : i + 1 ≤ p.parts.count d := Nat.succ_le_of_lt (mem_range.mp hi)
     have hj' : j + 1 ≤ p.parts.count d := Nat.succ_le_of_lt (mem_range.mp hj)
@@ -44,22 +44,15 @@ private theorem marked_count {n d : ℕ} (p : Nat.Partition n) (hd : 0 < d) :
     have hb := Nat.mul_le_mul_right d hj'
     have hc := copies_mass (d := d) p
     have hm : (i + 1) * d = (j + 1) * d := by omega
-    have he : i + 1 = j + 1 := by
-      simpa only [Nat.mul_div_cancel _ hd] using congrArg (fun m : ℕ => m / d) hm
+    have he : i + 1 = j + 1 := by aesop
     omega
   · intro k hk
     obtain ⟨hk, hkd, hkc⟩ := mem_filter.mp hk
     have hk' : k < n := mem_range.mp hk
     let j := (n - k) / d
     have he : j * d = n - k := Nat.div_mul_cancel hkd
-    have hj : 0 < j := by
-      by_contra! h
-      simp [Nat.eq_zero_of_le_zero h] at he
-      omega
-    have hj' : j ≤ p.parts.count d := by
-      calc
-        j ≤ (p.parts.count d * d) / d := Nat.div_le_div_right hkc
-        _ = p.parts.count d := Nat.mul_div_cancel _ hd
+    have hj : 0 < j := by grind
+    have hj' : j ≤ p.parts.count d := by nlinarith
     refine ⟨j - 1, mem_range.mpr (by omega), ?_⟩
     rw [Nat.sub_add_cancel (show 1 ≤ j by omega), he]
     omega
@@ -137,9 +130,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a339258.main := by
           have hdvd := Nat.dvd_of_mem_divisors hd
           have hpos := Nat.pos_of_mem_divisors hd
           have hle := Nat.le_of_dvd (show 0 < n - k by omega) hdvd
-          exact mem_filter.mpr ⟨mem_Icc.mpr ⟨hpos, by omega⟩, hdvd⟩
-        · intro hd
-          exact Nat.mem_divisors.mpr ⟨(mem_filter.mp hd).2, by omega⟩
+          grind
+        · grind
       rw [← sum_filter, ← hdivisors]
       simp [Nat.mul_comm]
     _ = ∑ d ∈ Icc 1 n, ∑ k ∈ range n, if d ∣ n - k then A000041 k else 0 := sum_comm

@@ -7,10 +7,7 @@ open scoped ContDiff
 private theorem aff_smooth (a b : ℝ) : ContDiff ℝ ∞ (fun x : ℝ => a * x + b) :=
   (contDiff_const.mul contDiff_id).add contDiff_const
 
-private theorem aff_deriv (a b : ℝ) : deriv (fun x : ℝ => a * x + b) = fun _ => a := by
-  funext x
-  have h := ((hasDerivAt_id x).const_mul a).add_const b
-  simpa using h.deriv
+private theorem aff_deriv (a b : ℝ) : deriv (fun x : ℝ => a * x + b) = fun _ => a := by simp
 
 private theorem aff_preserves (a b : ℝ) (ha : a ≠ 0) :
     Preserves Set.univ (fun x => a * x + b) := by
@@ -24,7 +21,7 @@ private theorem jet_family (k : ℕ) (x : ℝ) :
   change Continuous (fun a : ℝ => iteratedDeriv i.val (fun t => a * t) x)
   rcases i.val with _ | n
   · simp only [iteratedDeriv_zero]
-    exact continuous_id.mul continuous_const
+    fun_prop
   · rw [show (fun a : ℝ => iteratedDeriv (n+1) (fun t => a * t) x) =
           fun a => iteratedDeriv n (fun _ : ℝ => a) x by
         funext a
@@ -65,7 +62,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_238666.main := by
         · change a * j.1 + (j.2 0 - a * j.1) = j.2 0
           ring
         · change iteratedDeriv 1 (fun x => a * x + b) j.1 = a
-          rw [iteratedDeriv_one, aff_deriv]
+          simp
   refine ⟨?_, hg, ?_, ?_, ?_⟩
   · intro x y
     refine ⟨fun t => 1 * t + (y-x), aff_preserves 1 _ one_ne_zero, ?_⟩

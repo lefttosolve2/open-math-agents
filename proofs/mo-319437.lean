@@ -2,13 +2,10 @@ import OMAStatements.S_mo_319437
 import Mathlib
 open OMA.S_mo_319437
 variable {K : Type*} [Field K] [CharP K 3]
-private theorem two : (2:K) ≠ 0 := by
-  intro e
-  have e' := CharP.cast_eq_zero K 3
-  exact one_ne_zero (by linear_combination e' - e)
+private theorem two : (2:K) ≠ 0 := by grind
 private theorem conic (q : Params K) (hd : q.a ≠ q.b) (x : K) :
     q.a^3*(c q+x)^2-q.b^3*(c q+q.w*x)^2+(c q+x)-(c q+q.w*x)-q.a+q.b = x*(A q*x+B q) := by
-  have hc : q.a^3-q.b^3 = (q.a-q.b)^3 := by linear_combination (q.a*q.b*(q.a-q.b))*(CharP.cast_eq_zero K 3)
+  have hc : q.a^3-q.b^3 = (q.a-q.b)^3 := by grind
   have e : (q.a^3-q.b^3)*(c q)^2 = q.a-q.b := by
     rw [hc]; unfold c; field_simp [sub_ne_zero.mpr hd]
   unfold A B
@@ -46,7 +43,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_319437.main := by
     have ei : inverse p = q := by unfold inverse; rw [ea,eb,ex,ex',mul_div_cancel_right₀ _ hh]
     refine ⟨eqs q hd ha,?_,ei⟩
     change u p ≠ 0 ∧ v p ≠ 0 ∧ alpha p ≠ beta p ∧ u p ≠ gamma p ∧ A (inverse p) ≠ 0
-    exact ⟨eu ▸ hu, ev ▸ hv,ea ▸ eb ▸ hd,sub_ne_zero.mp (ex ▸ hh),ei ▸ ha⟩
+    grind
   · intro p hm hp
     obtain ⟨hu,hv,hd,hn,ha⟩ := hp
     let q := inverse p
@@ -62,11 +59,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_319437.main := by
     obtain ⟨e1,e2⟩ := hm
     rw [← ez,← ea] at e1
     rw [← er,← eb] at e2
-    have hy : 2*p.y=q.a^3*(u p)^2+u p-q.a := by apply mul_left_cancel₀ hu; linear_combination e1
-    have hz : 2*p.y=q.b^3*(v p)^2+v p-q.b := by apply mul_left_cancel₀ hv; linear_combination e2
+    have hy : 2*p.y=q.a^3*(u p)^2+u p-q.a := by grind
+    have hz : 2*p.y=q.b^3*(v p)^2+v p-q.b := by grind
     have he := conic q hd x
     rw [eu,ev] at he
-    have hzero : x*(A q*x+B q)=0 := by linear_combination hz-hy-he
+    have hzero : x*(A q*x+B q)=0 := by grind
     have hl := (mul_eq_zero.mp hzero).resolve_left hx
     have hh : h q = x := by apply (div_eq_iff ha).2; linear_combination -hl
     have hU : U q=u p := by unfold U; rw [hh,eu]

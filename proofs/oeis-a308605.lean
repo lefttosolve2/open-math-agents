@@ -10,7 +10,7 @@ def Practical (m : ℕ) : Prop := ∀ k, k ≤ sig m → k ∈ subsetSums m
 
 theorem mem_ss {m k : ℕ} : k ∈ subsetSums m ↔ ∃ s ⊆ m.divisors, ∑ d ∈ s, d = k := by
   unfold subsetSums
-  simp [Finset.mem_image, Finset.mem_powerset]
+  simp
 
 theorem le_sig {m k : ℕ} (h : k ∈ subsetSums m) : k ≤ sig m := by
   obtain ⟨s, hs, rfl⟩ := mem_ss.mp h
@@ -74,8 +74,7 @@ theorem step {m p : ℕ} (hm : 0 < m) (hp : p.Prime) (hpm : ¬ p ∣ m) (hpl : p
   refine ⟨s1 ∪ s2.map f, ?_, ?_⟩
   · intro x hx
     rcases Finset.mem_union.mp hx with hx | hx
-    · have := Nat.dvd_of_mem_divisors (hs1 hx)
-      exact Nat.mem_divisors.mpr ⟨dvd_mul_of_dvd_left this _, hm0⟩
+    · grind
     · rw [Finset.mem_map] at hx
       obtain ⟨y, hy, rfl⟩ := hx
       have := Nat.dvd_of_mem_divisors (hs2 hy)
@@ -93,7 +92,7 @@ theorem practical_one : Practical 1 := by
   rw [this] at hk
   rw [mem_ss]
   interval_cases k
-  · exact ⟨∅, Finset.empty_subset _, by simp⟩
+  · simp
   · exact ⟨{1}, by simp, by simp⟩
 
 theorem step_pow {m p : ℕ} (hm : 0 < m) (hp : p.Prime) (hpm : ¬ p ∣ m) (hpl : p ≤ sig m + 1)
@@ -110,7 +109,7 @@ theorem mB_fact (n B : ℕ) : (mB n B).factorization = n.factorization.filter (�
   apply Nat.prod_pow_factorization_eq_self
   intro p hp
   rw [Finsupp.support_filter, Finset.mem_filter] at hp
-  exact Nat.prime_of_mem_primeFactors hp.1
+  simp_all
 
 theorem mB_pos (n B : ℕ) : 0 < mB n B := by
   unfold mB
@@ -144,20 +143,14 @@ theorem mB_succ {n : ℕ} (B : ℕ) : mB n (B + 1) = mB n B * B ^ (n.factorizati
     simp only [Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
     by_cases hpB : p = B
     · subst hpB; simp
-    · have : B ≠ p := fun h => hpB h.symm
-      simp only [this, if_false, mul_zero, add_zero]
-      by_cases h1 : p < B
-      · simp [h1, show p < B + 1 by omega]
-      · simp [h1, show ¬ p < B + 1 by omega]
+    · grind
   · rw [Nat.factorization_eq_zero_of_not_prime n hB, pow_zero, mul_one]
     apply Nat.eq_of_factorization_eq (mB_pos n (B + 1)).ne' (mB_pos n B).ne'
     intro p
     rw [mB_fact, mB_fact, Finsupp.filter_apply, Finsupp.filter_apply]
     by_cases hpB : p = B
-    · subst hpB; simp [Nat.factorization_eq_zero_of_not_prime n hB]
-    · by_cases h1 : p < B
-      · simp [h1, show p < B + 1 by omega]
-      · simp [h1, show ¬ p < B + 1 by omega]
+    · simp_all
+    · grind
 
 def Good (n B : ℕ) : Prop := ∀ p ∈ n.primeFactors, p < B → p ≤ sig (mB n p) + 1
 
@@ -184,7 +177,7 @@ theorem practical_mB (n : ℕ) : ∀ B, Good n B → Practical (mB n B) := by
       rw [this, pow_zero, mul_one]; exact hP
 
 theorem dvd_mB {n e T : ℕ} (hn : n ≠ 0) (he : e ∣ n) (heT : e < T) : e ∣ mB n T := by
-  have he0 : e ≠ 0 := by rintro rfl; exact hn (zero_dvd_iff.mp he)
+  have he0 : e ≠ 0 := by aesop
   rw [← Nat.factorization_le_iff_dvd he0 (mB_pos n T).ne', mB_fact]
   intro p
   rw [Finsupp.filter_apply]
@@ -210,7 +203,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a308605.main := by
     · refine ⟨Nat.find h, ?_, ?_⟩
       · intro p hp hpT
         by_contra hc
-        exact Nat.find_min h hpT ⟨hp, by omega⟩
+        simp_all
       · intro e he hnd
         have hT := (Nat.find_spec h).2
         by_contra hc
