@@ -35,16 +35,13 @@ theorem ext_inj (L y : ℕ) : Function.Injective (ext L y) := by
   have := congrFun h ⟨i.val, by omega⟩
   simpa [ext, i.isLt] using this
 
-theorem abs_one {a b : ℤ} : |a - b| = 1 ↔ a = b + 1 ∨ a + 1 = b := by
-  rw [abs_eq zero_le_one]; omega
-
 theorem mem_W_succ (L y : ℕ) (s : Fin (L + 2) → ℕ) :
     s ∈ W (L + 2) y ↔ ∃ z t, t ∈ W (L + 1) z ∧ |(y : ℤ) - z| = 1 ∧ ext L y t = s := by
   constructor
   · rintro ⟨h0, hN, hs⟩
     refine ⟨s ⟨L, by omega⟩, fun i => s ⟨i.val, by omega⟩, ⟨?_, ?_, ?_⟩, ?_, ?_⟩
     · intro i hi; exact h0 _ hi
-    · intro i hi; exact congrArg s (Fin.ext (by simp at hi ⊢; omega))
+    · grind
     · intro i j hij; exact hs _ _ hij
     · have h1 := hs ⟨L, by omega⟩ ⟨L + 1, by omega⟩ rfl
       rw [hN ⟨L + 1, by omega⟩ (by simp)] at h1
@@ -56,15 +53,13 @@ theorem mem_W_succ (L y : ℕ) (s : Fin (L + 2) → ℕ) :
         exact (hN i (by omega)).symm
   · rintro ⟨z, t, ⟨h0, hN, hs⟩, hz, rfl⟩
     refine ⟨?_, ?_, ?_⟩
-    · intro i hi
-      simp only [ext, show i.val < L + 1 by omega, dite_true]
-      exact h0 _ hi
+    · aesop
     · intro i hi
       simp only [ext, show ¬ i.val < L + 1 by omega, dite_false]
     · intro i j hij
       by_cases hj : j.val < L + 1
       · simp only [ext, hj, show i.val < L + 1 by omega, dite_true]
-        exact hs ⟨i.val, by omega⟩ ⟨j.val, hj⟩ hij
+        grind
       · simp only [ext, hj, show i.val < L + 1 by omega, dite_true, dite_false]
         rw [hN ⟨i.val, by omega⟩ (by simp; omega)]
         exact hz
@@ -73,28 +68,16 @@ theorem W_zero (L : ℕ) : W (L + 2) 0 = ext L 0 '' W (L + 1) 1 := by
   ext s
   rw [mem_W_succ]
   constructor
-  · rintro ⟨z, t, ht, hz, rfl⟩
-    rw [abs_one] at hz
-    obtain rfl : z = 1 := by omega
-    exact ⟨t, ht, rfl⟩
-  · rintro ⟨t, ht, rfl⟩
-    exact ⟨1, t, ht, by norm_num, rfl⟩
+  · simp
+  · simp
 
 theorem W_pos (L y : ℕ) :
     W (L + 2) (y + 1) = ext L (y + 1) '' W (L + 1) (y + 2) ∪ ext L (y + 1) '' W (L + 1) y := by
   ext s
   rw [mem_W_succ]
   constructor
-  · rintro ⟨z, t, ht, hz, rfl⟩
-    rw [abs_one] at hz
-    rcases hz with hz | hz
-    · obtain rfl : z = y := by omega
-      exact Or.inr ⟨t, ht, rfl⟩
-    · obtain rfl : z = y + 2 := by omega
-      exact Or.inl ⟨t, ht, rfl⟩
-  · rintro (⟨t, ht, rfl⟩ | ⟨t, ht, rfl⟩)
-    · exact ⟨y + 2, t, ht, by rw [abs_one]; push_cast; omega, rfl⟩
-    · exact ⟨y, t, ht, by rw [abs_one]; push_cast; omega, rfl⟩
+  · grind
+  · grind
 
 theorem W_finite (L : ℕ) : ∀ y, (W (L + 1) y).Finite := by
   induction L with
@@ -151,10 +134,10 @@ theorem B_symm (L : ℕ) (k₁ k₂ : ℤ) (h : k₁ + k₂ = L) : B L k₁ = B 
       rw [B_nat, B_nat]
       exact_mod_cast Nat.choose_symm_of_eq_add (show L = t₁ + t₂ by omega)
     · simp only [B, h₁, h₂, if_true, if_false]
-      rw [Nat.choose_eq_zero_of_lt (by omega)]; simp
+      grind
   · by_cases h₂ : 0 ≤ k₂
     · simp only [B, h₁, h₂, if_true, if_false]
-      rw [Nat.choose_eq_zero_of_lt (by omega)]; simp
+      grind
     · simp [B, h₁, h₂]
 
 theorem B_zero (k : ℤ) : B 0 k = if k = 0 then 1 else 0 := by
@@ -162,7 +145,7 @@ theorem B_zero (k : ℤ) : B 0 k = if k = 0 then 1 else 0 := by
   · by_cases h2 : k = 0
     · subst h2; simp [B]
     · simp only [B, h1, h2, if_true, if_false]
-      rw [Nat.choose_eq_zero_of_lt (by omega)]; simp
+      grind
   · simp [B, h1, show k ≠ 0 by omega]
 
 /-- The reflection principle: walks of length `L` from `2` to `y`. -/
@@ -299,4 +282,3 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a026018.main := by
     rw [p3, p2, p1, s0, n3, n2, n1]
     field_simp
     ring
-

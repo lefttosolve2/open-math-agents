@@ -21,7 +21,7 @@ private theorem seed : IsTerm 130576327 := by
   refine ⟨by decide, fun f hf hd => ?_⟩
   have h := hf.dvd_of_dvd_pow (show f ∣ (7:ℕ)^3 from hd)
   have eq := (Nat.prime_dvd_prime_iff_eq hf (by decide : (7:ℕ).Prime)).mp h
-  exact eq ▸ (by decide : 7^2 ∣ (343:ℕ))
+  simp_all
 
 /-- If N is a term with N + 2 = k², then N(2N+3)² is a larger term. -/
 private theorem grow {n : ℕ} (h : IsTerm n) : ∃ m, IsTerm m ∧ n < m := by
@@ -31,7 +31,7 @@ private theorem grow {n : ℕ} (h : IsTerm n) : ∃ m, IsTerm m ∧ n < m := by
     rw [mul_pow, hc]
     ring
   refine ⟨n*(2*n+3)^2, ⟨powerful_times_square _ (by omega) ha, k*(2*n+1), ?_, by omega⟩, ?_⟩
-  · exact hk.trans (Nat.le_mul_of_pos_right k (by omega))
+  · grind
   · exact lt_mul_of_one_lt_right (by exact ha.1) (by nlinarith [ha.1])
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a395235.main := by
@@ -39,4 +39,3 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a395235.main := by
   obtain ⟨a, ha, hmax⟩ := h.exists_maximal ⟨_, seed⟩
   obtain ⟨b, hb, hlt⟩ := grow ha
   exact hlt.not_ge (hmax hb hlt.le)
-

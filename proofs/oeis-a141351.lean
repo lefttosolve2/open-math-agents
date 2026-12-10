@@ -6,6 +6,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a141351.main := by
   have r (j : ℕ) : ((j : ℤ) + 2) * catalan (j + 1) = 2 * (2 * j + 1) * catalan j := by
     have := Nat.succ_mul_centralBinom_succ j
     simp only [←succ_mul_catalan_eq_centralBinom] at this
-    exact_mod_cast Nat.eq_of_mul_eq_mul_left j.succ_pos (by ring_nf at this ⊢; linarith)
+    nlinarith
   linear_combination (norm := simp [OMA.S_oeis_a141351.a,add_assoc] <;> ring)
     r (k+3) - 2 * r (k+2) + r (k+1)

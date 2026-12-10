@@ -74,7 +74,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2107_10918.main := by
   have preserves (v : Vectors) (hv : v ∈ P) : actVector g v ∈ P := by
     change actVector g v ∈ (P : Set Vectors)
     rw [← hstable]
-    exact Set.mem_image_of_mem (actVector g) hv
+    tauto
   have hgx := preserves x hx
   have hgy := preserves y hyP
   have h₁ := pass (Γ := Γ) x (actVector g x) z y hy
@@ -88,9 +88,4 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2107_10918.main := by
     · rwa [hz, last_neg] at h
   rw [ho] at h₂
   have hs := swap_cancel (Γ := Γ) y x z
-  calc
-    symbol Γ x (actVector g x) z =
-        symbol Γ y (actVector g y) z + (symbol Γ y x z + symbol Γ x y z) := by
-      rw [h₁, h₂]
-      abel
-    _ = symbol Γ y (actVector g y) z := by rw [hs, add_zero]
+  grind

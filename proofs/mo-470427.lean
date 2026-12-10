@@ -22,9 +22,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_470427.main := by
         simp [h]
     have H : ∀ s : S, p (s * j u) = 0 := by
       refine Submodule.span_induction (p := fun x _ => ∀ s : S, p (s * x) = 0) ?_ ?_ ?_ ?_ hu
-      · intro x hx s
-        obtain ⟨y,hy,rfl⟩ := hx
-        exact vanish s y hy
+      · simp_all
       · intro s
         simp
       · intro x y _ _ hx hy s
@@ -34,7 +32,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_470427.main := by
     have hh := H (i 1)
     rw [hp] at hh
     apply (Submodule.Quotient.mk_eq_zero Q).mp
-    exact (Module.FaithfullyFlat.one_tmul_eq_zero_iff k _ (A := A) (Q.mkQ u)).mp hh
+    simp_all
   apply isNoetherian_iff.mpr
   apply (InvImage.wf F (isNoetherian_iff.mp hs)).mono
   intro I J h

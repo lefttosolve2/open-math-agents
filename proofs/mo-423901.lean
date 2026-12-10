@@ -13,4 +13,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_423901.main := by
     have h : w * q * w ∈ Pp := (hconj _).mpr ⟨q, hq, rfl⟩
     have hh := Pp.mul_mem (Pp.inv_mem hw) (Pp.mul_mem h (Pp.inv_mem hw))
     simpa [← mul_assoc] using hh
-  exact hproper ((sup_eq_right.mpr hle).symm.trans hgen)
+  simp_all

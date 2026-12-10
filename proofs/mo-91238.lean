@@ -11,9 +11,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_91238.main := by
     ring
   have posInt {d : ℕ} (hd : 0 < d) {r : ℚ} (hr : Multiple d r) : Multiple 1 r := by
     obtain ⟨k, rfl⟩ := hr
-    obtain ⟨j, hj⟩ : ∃ j, (k + 1) * d = j + 1 := by
-      have hprod : 0 < (k + 1) * d := Nat.mul_pos (Nat.succ_pos k) hd
-      exact ⟨(k + 1) * d - 1, (Nat.sub_add_cancel (by exact hprod)).symm⟩
+    obtain ⟨j, hj⟩ : ∃ j, (k + 1) * d = j + 1 := by simp_all
     refine ⟨j, ?_⟩
     simp only [Nat.cast_one, mul_one]
     exact_mod_cast hj
@@ -24,7 +22,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_91238.main := by
       change mark d r ≤ max (mark d a) (threshold d x)
       rcases List.mem_cons.mp hr with rfl | hp
       · exact le_max_left _ _
-      · exact (ih hp).trans (le_max_right _ _)
+      · grind
   constructor
   · intro d hd x
     let c := threshold d x
@@ -33,7 +31,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_91238.main := by
       by_contra hh
       have le := leCut d hr
       rw [mark, if_neg hh] at le
-      exact (not_lt_of_ge ((le_max_right 0 r).trans le)) h
+      grind
     have invariant : threshold d (upperShift d x) = c := by
       unfold upperShift threshold
       rw [List.map_map]
@@ -47,7 +45,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_91238.main := by
     have mono : StrictMono g := by
       intro a b hab
       dsimp [g, move]
-      split_ifs <;> linarith [show (0 : ℚ) ≤ d by positivity]
+      grind
     let l := x ++ upperShift d x
     have lgood {r : ℚ} (hr : r ∈ l) (h : c < r) : Multiple d r := by
       rcases List.mem_append.mp hr with hx | hx

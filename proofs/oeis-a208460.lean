@@ -22,9 +22,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a208460.main := by
           by_cases hxn : x = n
           · exact Or.inr hxn
           · exact Or.inl ⟨hx, lt_of_le_of_ne (Nat.le_of_dvd (by omega) hx) hxn⟩
-        · rintro (⟨hx, -⟩ | rfl)
-          · exact ⟨hx, by omega⟩
-          · exact ⟨dvd_refl _, by omega⟩
+        · aesop
       · rw [List.nodup_append]
         refine ⟨Finset.sort_nodup _ _, by simp, ?_⟩
         intro a ha b hb
@@ -35,11 +33,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a208460.main := by
     rw [Finset.length_sort]; omega
   have heq : kthDivisor n k = kthProperDivisor n k := by
     unfold kthDivisor kthProperDivisor
-    rw [hsort, List.getD_append _ _ _ _ hlen]
+    grind
   have hmem : kthProperDivisor n k ∈ Nat.properDivisors n := by
     unfold kthProperDivisor
     rw [List.getD_eq_getElem _ _ hlen, ← Finset.mem_sort (r := fun a b : ℕ => a ≤ b)]
-    exact List.getElem_mem hlen
+    simp
   rw [Nat.mem_properDivisors] at hmem
   rw [heq]
   exact Nat.dvd_sub hmem.1 (dvd_refl _)

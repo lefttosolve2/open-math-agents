@@ -17,8 +17,7 @@ private lemma coeff_le_eval_one (p : ℕ[X]) (i : ℕ) : p.coeff i ≤ p.eval 1 
   by_cases hi : i ∈ p.support
   · rw [Polynomial.eval_eq_sum, Polynomial.sum_def]
     simpa using (Finset.single_le_sum (f := p.coeff) (fun j _ => Nat.zero_le _) hi)
-  · rw [notMem_support_iff.mp hi]
-    exact Nat.zero_le _
+  · grind
 
 -- Recover base digits by reducing the evaluation modulo the base and removing its constant term.
 private lemma eval_injective_of_coeff_lt {base : ℕ} {p q : ℕ[X]}
@@ -61,25 +60,21 @@ private theorem colorable_of_degree_lt {V : Type} [Fintype V] [DecidableEq V]
           (G.mem_neighborFinset v u).mpr (mem_filter.mp hu).2
         have hcard := card_le_card hsub
         rw [G.card_neighborFinset_eq_degree] at hcard
-        exact (card_image_le.trans hcard).trans_lt (hdeg v)
+        grind
       obtain ⟨c, _, hc⟩ := exists_mem_notMem_of_card_lt_card hUsed
       refine ⟨Function.update f v c, ?_⟩
       intro a ha b hb hab
       rcases mem_insert.mp ha with hav | haS
       · subst a
         rcases mem_insert.mp hb with hbv | hbS
-        · subst b
-          exact (G.loopless.irrefl _ hab).elim
-        · have hcb : c ≠ f b := fun e =>
-            hc (mem_image.mpr ⟨b, mem_filter.mpr ⟨hbS, hab⟩, e.symm⟩)
-          simpa [Function.update_of_ne (ne_of_mem_of_not_mem hbS hv)] using hcb
+        · simp_all
+        · grind
       · rcases mem_insert.mp hb with hbv | hbS
         · subst b
           have hca : f a ≠ c := fun e =>
             hc (mem_image.mpr ⟨a, mem_filter.mpr ⟨haS, hab.symm⟩, e⟩)
-          simpa [Function.update_of_ne (ne_of_mem_of_not_mem haS hv)] using hca
-        · simpa [Function.update_of_ne (ne_of_mem_of_not_mem haS hv),
-            Function.update_of_ne (ne_of_mem_of_not_mem hbS hv)] using hf a haS b hbS hab
+          grind
+        · grind
   obtain ⟨f, hf⟩ := aux univ
   exact ⟨Coloring.mk f (fun h => hf _ (mem_univ _) _ (mem_univ _) h)⟩
 
@@ -104,7 +99,7 @@ private lemma distanceTwoColors {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRe
       intro w hw
       have h : H.Adj v w := (H.mem_neighborFinset v w).mp hw
       rcases h.2 with hvw | ⟨u, hvu, hwu⟩
-      · exact Finset.mem_union_left _ ((G.mem_neighborFinset v w).mpr hvw)
+      · aesop
       · exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr
           ⟨u, (G.mem_neighborFinset v u).mpr hvu, (G.mem_neighborFinset u w).mpr hwu.symm⟩)
     rw [← H.card_neighborFinset_eq_degree]
@@ -191,7 +186,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_169045.main := by
         apply_ite, Polynomial.eval_zero]
     have equalPolynomials : P u = P v := by
       apply eval_injective_of_coeff_lt (coeff_bound u) (coeff_bound v)
-      rwa [eval_incoming, eval_incoming]
+      grind
     have eval_negative (a b : Fin n) :
         (P a).eval₂ (Nat.castRingHom ℤ) (-(color b : ℤ)) =
           ∑ w ∈ incoming a, ((color a : ℤ) - (color b : ℤ)) ^ 2 *
@@ -214,7 +209,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_169045.main := by
         apply adjacent hab.symm
         apply Fin.ext
         change color b = color a
-        exact_mod_cast (sub_eq_zero.mp heq)
+        omega
       have hwzero : ((color w : ℤ) - (color a : ℤ)) ^ 2 = 0 :=
         (mul_eq_zero.mp hterm).resolve_left (pow_ne_zero _ center_ne)
       rw [pow_two, mul_eq_zero, or_self] at hwzero

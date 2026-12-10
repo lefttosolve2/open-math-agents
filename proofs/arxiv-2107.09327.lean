@@ -22,12 +22,12 @@ private lemma stepA_vadd (u v : Vec3) : stepA (vadd u v) = vadd (stepA u) (stepA
   rcases u with ⟨u0, u1, u2⟩
   rcases v with ⟨v0, v1, v2⟩
   simp only [stepA, vadd, Prod.mk.injEq]
-  exact ⟨trivial, by ring, by ring⟩
+  grind
 
 private lemma stepA_vneg (u : Vec3) : stepA (vneg u) = vneg (stepA u) := by
   rcases u with ⟨u0, u1, u2⟩
   simp only [stepA, vneg, Prod.mk.injEq]
-  exact ⟨trivial, by ring, by ring⟩
+  grind
 
 private lemma stepA_vzero : stepA vzero = vzero := by
   decide
@@ -96,9 +96,6 @@ private lemma powAZ_vzero (k : ZMod 13) : powAZ k vzero = vzero :=
 /-- The `[13, 3]_3` equidistant cyclic simplex code over `F_3`. -/
 private def cw (u : Vec3) (i : ZMod 13) : ZMod 3 := (powAZ i u).1
 
-private lemma cw_vzero (i : ZMod 13) : cw vzero i = 0 := by
-  simp only [cw, powAZ_vzero]; rfl
-
 private lemma cw_vadd (u v : Vec3) (i : ZMod 13) : cw (vadd u v) i = cw u i + cw v i := by
   simp only [cw, powAZ_vadd]; rfl
 
@@ -142,16 +139,14 @@ private def e39 : ZMod 13 × ZMod 3 ≃ Fin (13 * 3) where
     ext
     · have hdiv : (3 * i.val + x.val) / 3 = i.val := by omega
       simp [hdiv]
-    · have hmod : (3 * i.val + x.val) % 3 = x.val := by omega
-      simp [hmod]
+    · simp
   right_inv m := by
     have hm : m.val < 13 * 3 := m.isLt
     apply Fin.ext
     dsimp
     have h1 : ((m.val / 3 : ℕ) : ZMod 13).val = m.val / 3 := by
       rw [ZMod.val_natCast, Nat.mod_eq_of_lt (by omega)]
-    have h2 : ((m.val % 3 : ℕ) : ZMod 3).val = m.val % 3 := by
-      rw [ZMod.val_natCast, Nat.mod_eq_of_lt (by omega)]
+    have h2 : ((m.val % 3 : ℕ) : ZMod 3).val = m.val % 3 := by simp
     rw [h1, h2]
     omega
 
@@ -166,8 +161,7 @@ private def permPair (u : Vec3) (k : ZMod 13) : Equiv.Perm (ZMod 13 × ZMod 3) w
     rcases p with ⟨i, x⟩
     simp
 
-private lemma permPair_one : permPair vzero 0 = 1 := by
-  ext ⟨i, x⟩ <;> simp [permPair, cw_vzero]
+private lemma permPair_one : permPair vzero 0 = 1 := by decide
 
 private lemma permPair_mul (u₁ u₂ : Vec3) (k₁ k₂ : ZMod 13) :
     permPair u₁ k₁ * permPair u₂ k₂ = permPair (vadd u₂ (powAZ k₂ u₁)) (k₁ + k₂) := by
@@ -176,12 +170,6 @@ private lemma permPair_mul (u₁ u₂ : Vec3) (k₁ k₂ : ZMod 13) :
     ring
   · change x + cw u₂ i + cw u₁ (i + k₂) = x + cw (vadd u₂ (powAZ k₂ u₁)) i
     rw [cw_vadd, cw_shift, add_assoc]
-
-private lemma permPair_inv (u : Vec3) (k : ZMod 13) :
-    (permPair u k)⁻¹ = permPair (vneg (powAZ (-k) u)) (-k) := by
-  apply inv_eq_of_mul_eq_one_right
-  rw [permPair_mul, ← powAZ_vneg, ← powAZ_vadd, vadd_vneg_self, powAZ_vzero,
-      add_neg_cancel, permPair_one]
 
 private def perm39 (u : Vec3) (k : ZMod 13) : Equiv.Perm (Fin (13 * 3)) :=
   e39.symm.trans ((permPair u k).trans e39)
@@ -252,14 +240,14 @@ private lemma G39_transitive : IsTransitivePermGroup G39 := by
       · simp [permPair]
       · simp [permPair, cw_zero_at_0]
     rw [hp]
-    exact e39.apply_symm_apply w
+    grind
   intro v w
   rcases hfrom0 v with ⟨g₁, hg₁, hv⟩
   rcases hfrom0 w with ⟨g₂, hg₂, hw⟩
   refine ⟨g₂ * g₁⁻¹, G39.mul_mem hg₂ (G39.inv_mem hg₁), ?_⟩
   change g₂ (g₁⁻¹ v) = w
   rw [← hv]
-  exact (congrArg g₂ (Equiv.symm_apply_apply g₁ _)).trans hw
+  aesop
 
 private lemma stabilizerCard_G39_le : stabilizerCard G39 (e39 (0, 0)) ≤ 9 := by
   unfold stabilizerCard

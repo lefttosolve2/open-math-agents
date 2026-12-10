@@ -91,28 +91,18 @@ private theorem switches_connect {E : Type*} [DecidableEq E] (S T : Finset E) (h
       by_cases hSub : R ⊆ T
       · have he := Finset.eq_of_subset_of_card_le hSub hCard.ge
         subst R
-        exact Relation.ReflTransGen.refl
+        rfl
       · have hNSub : ¬T ⊆ R := fun hRev => hSub (Finset.Subset.antisymm hRev
           (Finset.eq_of_subset_of_card_le hRev hCard.le).symm.subset ▸ Finset.Subset.rfl)
-        obtain ⟨a, haR, haT⟩ : ∃ a ∈ R, a ∉ T := by simpa [Finset.subset_iff, not_forall] using hSub
-        obtain ⟨b, hbT, hbR⟩ : ∃ b ∈ T, b ∉ R := by simpa [Finset.subset_iff, not_forall] using hNSub
+        obtain ⟨a, haR, haT⟩ : ∃ a ∈ R, a ∉ T := by grind
+        obtain ⟨b, hbT, hbR⟩ : ∃ b ∈ T, b ∉ R := by grind
         let Q := insert b (R.erase a)
         have hStep : switchStep R Q := ⟨a, haR, b, hbR, rfl⟩
         have hQcard : Q.card = T.card := by
           rw [show Q = _ from rfl, Finset.card_insert_of_notMem (fun h => hbR (Finset.mem_of_mem_erase h))]
           simpa [hCard] using Finset.card_erase_add_one haR
-        have hDiff : Q \ T = (R \ T).erase a := by
-          ext x
-          simp only [Q, Finset.mem_sdiff, Finset.mem_insert, Finset.mem_erase]
-          constructor
-          · rintro ⟨h | h, hxT⟩
-            · exact (hxT (h.symm ▸ hbT)).elim
-            · exact ⟨h.1, h.2, hxT⟩
-          · rintro ⟨hne, hxR, hxT⟩
-            exact ⟨Or.inr ⟨hne,hxR⟩, hxT⟩
-        have hLt : (Q \ T).card < n := by
-          rw [hDiff, ← hn]
-          exact Finset.card_erase_lt_of_mem (Finset.mem_sdiff.mpr ⟨haR,haT⟩)
+        have hDiff : Q \ T = (R \ T).erase a := by aesop
+        have hLt : (Q \ T).card < n := by grind
         exact (Relation.ReflTransGen.single hStep).trans (ih _ hLt Q hQcard rfl)
   exact h _ S hc rfl
 

@@ -70,10 +70,7 @@ lemma W_zero (x : Fin 6) : W 0 x = 1 := by
 /-- Prepending x to an array of length n + 1. -/
 def consEmb (n : ℕ) (x : Fin 6) : (Fin (n + 1) → Fin 6) ↪ (Fin (n + 2) → Fin 6) where
   toFun g := Fin.cons x g
-  inj' g g' h := by
-    funext i
-    have := congrFun h i.succ
-    simpa using this
+  inj' g g' h := by simp_all
 
 lemma consEmb_apply (n : ℕ) (x : Fin 6) (g : Fin (n + 1) → Fin 6) :
     consEmb n x g = Fin.cons x g := rfl
@@ -100,12 +97,8 @@ lemma W_succ (n : ℕ) (x : Fin 6) :
   · congr 1
     ext g
     simp only [mem_filter, mem_univ, true_and]
-    constructor <;> rintro ⟨h, rfl⟩ <;> simp_all
-  · rw [card_eq_zero]
-    ext g
-    simp only [mem_filter, mem_univ, true_and, notMem_empty, iff_false]
-    rintro ⟨⟨hadj, _⟩, h0⟩
-    exact hxy (h0 ▸ hadj)
+    grind
+  · aesop
 
 lemma W_rec (n : ℕ) (x : Fin 6) : W (n + 2) x = 2 * W (n + 1) x + 4 * W n x := by
   induction n generalizing x with
@@ -130,10 +123,7 @@ lemma a_one : a 1 = 6 := by
   rw [a_succ]
   simp [W_zero]
 
-lemma a_two : a 2 = 18 := by
-  rw [a_succ]
-  simp only [W_succ, W_zero]
-  decide
+lemma a_two : a 2 = 18 := by rfl
 
 /-- Barker's g.f.: Sum_{n >= 1} a(n) x^n = 6x(1 + x)/(1 - 2x - 4x^2). -/
 theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * (1 - 2 * X - 4 * X ^ 2) =
