@@ -9,69 +9,6 @@ namespace OMA.Bugeaud32RoundOne
 open Polynomial
 open scoped BigOperators
 
-/-- Push one state from depth i to depth i+d using polynomial weights. -/
-private theorem commonDepth {T : Type*} [Fintype T] {k : ℕ} (hk : 0 < k)
-    (F : T → ℂ → ℂ) (tr : T → Fin k → T)
-    (step : ∀ s z, ‖z‖ < 1 → F s z = ∑ j : Fin k, z ^ j.val * F (tr s j) (z ^ k))
-    (d i : ℕ) (s : T) :
-    ∃ row : T → ℚ[X], ∀ z : ℂ, ‖z‖ < 1 →
-      F s (z ^ (k ^ i)) = ∑ t, aeval z (row t) * F t (z ^ (k ^ (i + d))) := by
-  classical
-  induction d generalizing i s with
-  | zero =>
-    refine ⟨fun t => if s = t then 1 else 0, ?_⟩
-    intro z _
-    simp [apply_ite]
-  | succ d ih =>
-    choose r hr using fun j : Fin k => ih (i + 1) (tr s j)
-    refine ⟨fun t => ∑ j : Fin k, X ^ (k ^ i * j.val) * r j t, ?_⟩
-    intro z hz
-    have hz' : ‖z ^ (k ^ i)‖ < 1 := by
-      rw [norm_pow]
-      exact pow_lt_one₀ (norm_nonneg _) hz (pow_pos hk _).ne'
-    rw [step s _ hz']
-    have hnext : (z ^ (k ^ i)) ^ k = z ^ (k ^ (i + 1)) := by
-      rw [← pow_mul, pow_succ]
-    simp_rw [hnext, fun j => hr j z hz, Finset.mul_sum]
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro t _
-    simp only [map_sum, map_mul, map_pow, aeval_X, Finset.sum_mul, pow_mul,
-      Nat.add_right_comm i 1 d, Nat.add_assoc, mul_assoc]
-
-/-- A scalar Mahler equation on the complex unit disk, in the form of (1.1). -/
-def ScalarEquation (k : ℕ) (f : ℂ → ℂ) : Prop :=
-  ∃ (n : ℕ) (p : Fin (n + 1) → ℚ[X]), (∃ i, p i ≠ 0) ∧
-    ∀ z : ℂ, ‖z‖ < 1 → ∑ i, aeval z (p i) * f (z ^ (k ^ i.val)) = 0
-
-theorem scalarEquation_of_system {T : Type*} [Fintype T] {k : ℕ} (hk : 0 < k)
-    (F : T → ℂ → ℂ) (tr : T → Fin k → T)
-    (step : ∀ s z, ‖z‖ < 1 → F s z = ∑ j : Fin k, z ^ j.val * F (tr s j) (z ^ k))
-    (s : T) : ScalarEquation k (F s) := by
-  classical
-  let N := Fintype.card T
-  choose r hr using fun i : Fin (N + 1) => commonDepth hk F tr step (N - i.val) i.val s
-  have hdep : ¬ LinearIndependent ℚ[X] r := by
-    intro hind
-    have h := hind.fintype_card_le_finrank
-    simp [N] at h
-  obtain ⟨p, hp, i, hi⟩ := Fintype.not_linearIndependent_iff.mp hdep
-  refine ⟨N, p, ⟨i, hi⟩, ?_⟩
-  intro z hz
-  have hrow (i : Fin (N + 1)) := hr i z hz
-  have heq (i : Fin (N + 1)) :
-      F s (z ^ (k ^ i.val)) = ∑ t, aeval z (r i t) * F t (z ^ (k ^ N)) := by
-    simpa [Nat.add_sub_of_le (Nat.le_of_lt_succ i.isLt)] using hrow i
-  simp_rw [heq, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  apply Finset.sum_eq_zero
-  intro t _
-  have hcol : ∑ j, p j * r j t = 0 := by
-    simpa [Finset.sum_apply] using congrFun hp t
-  have hval := congrArg (aeval z : ℚ[X] →ₐ[ℚ] ℂ) hcol
-  simp only [map_sum, map_mul, map_zero] at hval
-  simp_rw [← mul_assoc, ← Finset.sum_mul, hval, zero_mul]
-
 noncomputable def series (a : ℕ → ℕ) (z : ℂ) : ℂ := ∑' n, (a n : ℂ) * z ^ n
 
 theorem series_real (a : ℕ → ℕ) (x : ℝ) :
@@ -100,118 +37,6 @@ theorem analytic_series {a : ℕ → ℕ} {B : ℕ} (h : ∀ n, a n ≤ B) :
   change z ∈ Metric.eball (0 : ℂ) ((1 : NNReal) : ENNReal)
   simpa only [Metric.eball_coe, NNReal.coe_one] using hz
 
-private theorem complex_step {T : Type*} {k B : ℕ} (hk : 0 < k)
-    (a : T → ℕ → ℕ) (hb : ∀ t n, a t n ≤ B) (tr : T → Fin k → T)
-    (step : ∀ s (x : ℝ), |x| < 1 →
-      ∑' n, (a s n : ℝ) * x ^ n =
-        ∑ j : Fin k, x ^ j.val * ∑' n, (a (tr s j) n : ℝ) * (x ^ k) ^ n)
-    (s : T) (z : ℂ) (hz : ‖z‖ < 1) :
-    series (a s) z = ∑ j : Fin k, z ^ j.val * series (a (tr s j)) (z ^ k) := by
-  let g (w : ℂ) := ∑ j : Fin k, w ^ j.val * series (a (tr s j)) (w ^ k)
-  have hg : AnalyticOnNhd ℂ g (Metric.ball 0 1) := by
-    intro w hw
-    apply Finset.analyticAt_fun_sum
-    intro j _
-    have hw' : ‖w‖ < 1 := by simpa using hw
-    have hpow : w ^ k ∈ Metric.ball (0 : ℂ) 1 := by
-      simpa [norm_pow] using pow_lt_one₀ (norm_nonneg w) hw' hk.ne'
-    have hleft : AnalyticAt ℂ (fun u : ℂ => u ^ j.val) w := analyticAt_id.pow _
-    have hright : AnalyticAt ℂ (fun u : ℂ => u ^ k) w := analyticAt_id.pow _
-    exact hleft.mul ((analytic_series (hb (tr s j)) _ hpow).comp (f := fun u : ℂ => u ^ k) hright)
-  apply (analytic_series (hb s)).eqOn_of_preconnected_of_mem_closure hg
-    (convex_ball (0 : ℂ) 1).isPreconnected (Metric.mem_ball_self zero_lt_one) _ (by simpa using hz)
-  rw [Metric.mem_closure_iff]
-  intro ε hε
-  let x := min ε 1 / 2
-  have hx : 0 < x := by dsimp [x]; positivity
-  have hxε : x < ε := by dsimp [x]; linarith [min_le_left ε (1 : ℝ)]
-  have hx1 : x < 1 := by dsimp [x]; linarith [min_le_right ε (1 : ℝ)]
-  have hreal := congrArg Complex.ofReal (step s x (by rwa [abs_of_pos hx]))
-  refine ⟨(x : ℂ), ⟨?_, by simpa using hx.ne'⟩, ?_⟩
-  · change series (a s) (x : ℂ) = g (x : ℂ)
-    simpa [g, series_real, ← Complex.ofReal_pow, Complex.ofReal_sum, Complex.ofReal_mul]
-      using hreal
-  · simpa [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hx] using hxε
-
-/-- Coefficientwise descent for the rational linear constraints in AF Lemma 5.3.
-The rows can include every Taylor coefficient and any prescribed evaluation zeros. -/
-theorem descendConstraints {I J : Type*} [Fintype I]
-    (row : J → I → ℚ) (mark : I → ℚ) (w : I → ℂ)
-    (vanish : ∀ j, ∑ i, row j i • w i = 0)
-    (nonzero : ∑ i, mark i • w i ≠ 0) :
-    ∃ v : I → ℚ, (∀ j, ∑ i, row j i * v i = 0) ∧ ∑ i, mark i * v i = 1 := by
-  obtain ⟨L, hL⟩ := Module.Projective.exists_dual_eq_one ℚ nonzero
-  refine ⟨fun i => L (w i), fun j => ?_, ?_⟩
-  · simpa only [map_sum, map_smul, smul_eq_mul, map_zero] using congrArg L (vanish j)
-  · simpa only [map_sum, map_smul, smul_eq_mul] using hL
-
-/-- An algebraic rational linear combination of independent values including one
-equals the rational coefficient of one. -/
-theorem algebraic_combination {I : Type*} [Fintype I] (u : I → ℂ) (e : I) (he : u e = 1)
-    (hind : LinearIndependent (algebraicClosure ℚ ℂ) u) (c : I → ℚ) {x : ℂ}
-    (hx : x = ∑ i, (c i : ℂ) * u i) (halg : IsAlgebraic ℚ x) : x = (c e : ℂ) := by
-  classical
-  let K := algebraicClosure ℚ ℂ
-  let y : K := ⟨x, mem_algebraicClosure_iff.mpr halg⟩
-  let b (i : I) : K := if i = e then y else 0
-  have hb : ∑ i, b i • u i = x := by
-    rw [Finset.sum_eq_single e]
-    · simp [b, he, Algebra.smul_def, y]
-    · intro j _ hj
-      simp [b, hj]
-    · simp
-  have hc : ∑ i, (c i : K) • u i = x := by
-    simpa [Algebra.smul_def, K] using hx.symm
-  have hz : ∑ i, ((c i : K) - b i) • u i = 0 := by
-    simp_rw [sub_smul, Finset.sum_sub_distrib, hc, hb, sub_self]
-  have hy := Fintype.linearIndependent_iff.mp hind _ hz e
-  have hval : (c e : K) = y := sub_eq_zero.mp (by simpa [b] using hy)
-  exact (congrArg (fun v : K => (v : ℂ)) hval).symm
-
-/-- Transfer independence at a later orbit point back through polynomial transition rows. -/
-theorem value_of_orbit_basis {T I : Type*} [Fintype T] [Fintype I] {k : ℕ} (hk : 0 < k)
-    (F : T → ℂ → ℂ) (tr : T → Fin k → T)
-    (step : ∀ s z, ‖z‖ < 1 → F s z = ∑ j : Fin k, z ^ j.val * F (tr s j) (z ^ k))
-    (α : ℚ) (hα : ‖(α : ℂ)‖ < 1) (L : ℕ) (u : I → ℂ) (e : I) (he : u e = 1)
-    (hind : LinearIndependent (algebraicClosure ℚ ℂ) u) (c : T → I → ℚ)
-    (hs : ∀ t, F t ((α : ℂ) ^ k ^ L) = ∑ i, (c t i : ℂ) * u i) (s : T)
-    (ha : IsAlgebraic ℚ (F s α)) : ∃ q : ℚ, F s α = (q : ℂ) := by
-  obtain ⟨r, hr⟩ := commonDepth hk F tr step L 0 s
-  let w (i : I) : ℚ := ∑ t, (r t).eval α * c t i
-  refine ⟨w e, algebraic_combination u e he hind w ?_ ha⟩
-  have h := hr (α : ℂ) hα
-  simp only [pow_zero, pow_one, zero_add, hs, Finset.mul_sum] at h
-  rw [h, Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro i _
-  have hcast (t : T) : aeval (α : ℂ) (r t) = (((r t).eval α : ℚ) : ℂ) :=
-    aeval_algebraMap_apply_eq_algebraMap_eval α (r t)
-  simp only [w, Rat.cast_sum, Rat.cast_mul, Finset.sum_mul, hcast, mul_assoc]
-
-/-- Rational-point specialization of Adamczewski–Faverjon, Corollary 1.8. -/
-def RationalPointDichotomy : Prop :=
-  ∀ (k : ℕ), 2 ≤ k → ∀ (a : ℕ → ℕ),
-    HasFPowerSeriesOnBall (series a) (FormalMultilinearSeries.ofScalars ℂ (fun n => (a n : ℂ))) 0 1 →
-    ScalarEquation k (series a) → ∀ α : ℚ, 0 < α → α < 1 →
-      (∃ q : ℚ, (q : ℂ) = series a α) ∨ Transcendental ℚ (series a α)
-
-theorem h1_of_dichotomy (h : RationalPointDichotomy) :
-    OMA.R_Bugeaud32_adamczewski_faverjon_R1.H1 := by
-  classical
-  intro k B hk α hpos hlt a S ha hb hsys hirr
-  obtain ⟨tr, step⟩ := hsys
-  let seq (s : S) := s.val
-  have hB (s : S) := hb s.val s.property
-  have hstep := complex_step (by omega : 0 < k) seq hB tr step
-  have eqn := scalarEquation_of_system (by omega : 0 < k) (fun s => series (seq s)) tr
-    hstep (⟨a, ha⟩ : S)
-  have hd := h k hk a (series_expansion (hb a ha)) eqn α hpos hlt
-  rw [← Complex.ofReal_ratCast, series_real] at hd
-  rcases hd with ⟨q, hq⟩ | ht
-  · exact (hirr ⟨q, Complex.ofReal_injective (by simpa using hq)⟩).elim
-  · intro halg
-    exact ht (halg.algHom (IsScalarTower.toAlgHom ℚ ℝ ℂ))
-
 end OMA.Bugeaud32RoundOne
 
 namespace OMA.Bugeaud32RoundTwo
@@ -219,335 +44,13 @@ namespace OMA.Bugeaud32RoundTwo
 open Filter Polynomial
 open scoped BigOperators Classical
 
-abbrev Tail := Germ (atTop : Filter ℕ) ℂ
-
 def orbit (α : ℚ) (k n : ℕ) : ℚ := α ^ k ^ n
 
 theorem orbit_injective {α : ℚ} {k : ℕ} (ha : 0 < α) (hb : α < 1) (hk : 2 ≤ k) :
     Function.Injective (orbit α k) :=
   (pow_right_strictAnti₀ ha hb).injective.comp (pow_right_strictMono₀ (by omega : 1 < k)).injective
 
-theorem avoid_polynomial {x : ℕ → ℚ} (hx : Function.Injective x) {p : ℚ[X]} (hp : p ≠ 0) :
-    ∀ᶠ n in atTop, p.eval (x n) ≠ 0 :=
-  (hx.tendsto_cofinite.mono_left atTop_le_cofinite).eventually
-    (Polynomial.eventually_cofinite_not_isRoot hp)
-
 noncomputable def rv (r : RatFunc ℚ) (q : ℚ) : ℚ := r.eval (RingHom.id ℚ) q
-
-private theorem avoid_denom {x : ℕ → ℚ} (hx : Function.Injective x) (r : RatFunc ℚ) :
-    ∀ᶠ n in atTop, r.denom.eval₂ (RingHom.id ℚ) (x n) ≠ 0 := by
-  simpa using avoid_polynomial hx (RatFunc.denom_ne_zero r)
-
-/-- Rational functions act on tails by evaluating away from their finitely many poles. -/
-noncomputable def tailHom (x : ℕ → ℚ) (hx : Function.Injective x) : RatFunc ℚ →+* Tail where
-  toFun r := Germ.ofFun (fun n => (rv r (x n) : ℂ))
-  map_zero' := Germ.coe_eq.mpr (.of_forall (by simp [rv]))
-  map_one' := Germ.coe_eq.mpr (.of_forall (by simp [rv]))
-  map_add' r s := by
-    apply Germ.coe_eq.mpr
-    filter_upwards [avoid_denom hx r, avoid_denom hx s] with n hr hs
-    change (rv (r + s) (x n) : ℂ) = _ + _
-    simp [rv, RatFunc.eval_add (RingHom.id ℚ) (x n) hr hs]
-  map_mul' r s := by
-    apply Germ.coe_eq.mpr
-    filter_upwards [avoid_denom hx r, avoid_denom hx s] with n hr hs
-    change (rv (r * s) (x n) : ℂ) = _ * _
-    simp [rv, RatFunc.eval_mul (RingHom.id ℚ) (x n) hr hs]
-
-/-- A subfamily containing the distinguished coordinate, with coordinates for all rows. -/
-theorem basisRows {K V T : Type*} [Field K] [AddCommGroup V] [Module K V] [Fintype T]
-    (v : T → V) (e : T) (he : v e ≠ 0) :
-    ∃ (b : Finset T) (_ : e ∈ b), LinearIndependent K (fun i : b => v i) ∧
-      ∃ c : T → b → K, ∀ t, v t = ∑ i, c t i • v i := by
-  obtain ⟨b, _, hsub, hspan, hind⟩ :=
-    exists_linearIndepOn_extension ((linearIndepOn_singleton_iff K).mpr he : LinearIndepOn K v {e})
-      (Set.subset_univ _)
-  let B := b.toFinite.toFinset
-  have hB : (↑B : Set T) = b := Set.Finite.coe_toFinset _
-  have hlin : LinearIndepOn K v B := hB.symm ▸ hind
-  refine ⟨B, (show e ∈ (↑B : Set T) by rw [hB]; exact hsub rfl), hlin, ?_⟩
-  have h (t : T) : v t ∈ Submodule.span K (Set.range fun i : B => v i) := by
-    apply Submodule.span_mono _ (hspan ⟨t, Set.mem_univ _, rfl⟩)
-    rintro _ ⟨j, hj, rfl⟩
-    exact ⟨⟨j, (show j ∈ (↑B : Set T) from hB.symm ▸ hj)⟩, rfl⟩
-  choose c hc using fun t => (Submodule.mem_span_range_iff_exists_fun K).mp (h t)
-  exact ⟨c, fun t => (hc t).symm⟩
-
-/-- Independence of the output forces a square transition matrix to be invertible. -/
-theorem transitionUnit {K V I : Type*} [Field K] [AddCommGroup V] [Module K V] [Fintype I]
-    [DecidableEq I] {u w : I → V} (hind : LinearIndependent K u)
-    (D : Matrix I I K) (h : ∀ i, u i = ∑ j, D i j • w j) : IsUnit D := by
-  apply Matrix.linearIndependent_rows_iff_isUnit.mp
-  apply Fintype.linearIndependent_iff.mpr
-  intro c hc
-  apply Fintype.linearIndependent_iff.mp hind c
-  simp_rw [h, Finset.smul_sum, smul_smul]
-  rw [Finset.sum_comm]
-  apply Finset.sum_eq_zero
-  intro j _
-  have hz : ∑ i, c i * D i j = 0 := by
-    simpa [Finset.sum_apply, Matrix.row] using congrFun hc j
-  rw [← Finset.sum_smul, hz, zero_smul]
-
-end OMA.Bugeaud32RoundTwo
-
-namespace OMA.Bugeaud32RoundTwo
-
-open Filter Polynomial
-open scoped BigOperators Classical
-
-noncomputable def substPow (k : ℕ) (r : RatFunc ℚ) : RatFunc ℚ :=
-  algebraMap _ _ (expand ℚ k r.num) / algebraMap _ _ (expand ℚ k r.denom)
-
-theorem eval_substPow {x : ℕ → ℚ} (hx : Function.Injective x) {k : ℕ} (hk : 0 < k)
-    (r : RatFunc ℚ) : ∀ᶠ n in atTop, rv (substPow k r) (x n) = rv r (x n ^ k) := by
-  let s := substPow k r
-  have hd := (expand_ne_zero hk).2 (RatFunc.denom_ne_zero r)
-  have cross := (RatFunc.num_mul_eq_mul_denom_iff (x := s) (p := expand ℚ k r.num) hd).2 rfl
-  filter_upwards [avoid_polynomial hx hd, avoid_polynomial hx (RatFunc.denom_ne_zero s)]
-    with n hq hs
-  have eqn := congrArg (Polynomial.eval (x n)) cross
-  simp only [eval_mul, expand_eval] at eqn
-  rw [expand_eval] at hq
-  change s.num.eval (x n) / s.denom.eval (x n) = r.num.eval (x n ^ k) / r.denom.eval (x n ^ k)
-  exact (div_eq_div_iff hs hq).2 eqn
-
-/-- Pointwise rational linear combinations agree with the module operation on tails. -/
-private theorem tail_sum {I : Type*} [Fintype I] {x : ℕ → ℚ} (hx : Function.Injective x)
-    (c : I → RatFunc ℚ) (u : I → ℕ → ℂ) :
-    Germ.ofFun (l := atTop) (fun n => ∑ i, (rv (c i) (x n) : ℂ) * u i n) =
-      ∑ i, tailHom x hx (c i) * Germ.ofFun (u i) := by
-  let g := Germ.coeRingHom (R := ℂ) (atTop : Filter ℕ)
-  change g _ = ∑ i, g (fun n => (rv (c i) (x n) : ℂ) * u i n)
-  rw [← map_sum]
-  congr 1
-  funext n
-  simp
-
-/-- Rational independence of the germs along the orbit, expressed without a local module instance. -/
-def IndependentTail {I : Type*} [Fintype I] (x : ℕ → ℚ) (u : I → ℕ → ℂ) : Prop :=
-  ∀ c : I → RatFunc ℚ, (∀ᶠ n in atTop, ∑ i, (rv (c i) (x n) : ℂ) * u i n = 0) →
-    ∀ i, c i = 0
-
-/-- Select independent rows, express all original rows in them, and compute a square
-invertible system on those rows. All specialization identities hold on one common tail. -/
-theorem regularTailBasis {T : Type*} [Fintype T] {x : ℕ → ℚ} (hx : Function.Injective x)
-    {k : ℕ} (hk : 0 < k) (hnext : ∀ n, x (n+1) = x n ^ k)
-    (v : T → ℕ → ℂ) (e : T) (he : ∀ n, v e n = 1)
-    (A : Matrix T T (RatFunc ℚ))
-    (hA : ∀ᶠ n in atTop, ∀ t, v t n = ∑ j, (rv (A t j) (x n) : ℂ) * v j (n+1)) :
-    ∃ (b : Finset T) (_ : e ∈ b) (C : T → b → RatFunc ℚ) (D : Matrix b b (RatFunc ℚ)),
-      IsUnit D ∧ IndependentTail x (fun i : b => v i) ∧
-      ∀ᶠ n in atTop,
-        (∀ t, v t n = ∑ i : b, (rv (C t i) (x n) : ℂ) * v i n) ∧
-        (∀ t : b, v t n = ∑ i : b, (rv (D t i) (x n) : ℂ) * v i (n+1)) ∧
-        (∀ t i, (C t i).denom.eval (x n) ≠ 0) ∧
-        (∀ t i, (D t i).denom.eval (x n) ≠ 0 ∧ (D⁻¹ t i).denom.eval (x n) ≠ 0) := by
-  let := (tailHom x hx).toAlgebra
-  let V (t : T) : Tail := Germ.ofFun (v t)
-  have he' : V e = 1 := Germ.coe_eq.mpr (.of_forall he)
-  obtain ⟨b, heb, hi, C, hc⟩ := basisRows (K := RatFunc ℚ) V e (he' ▸ one_ne_zero)
-  let W (i : b) : Tail := Germ.ofFun (fun n => v i (n+1))
-  let S (t : T) (i : b) := substPow k (C t i)
-  let D : Matrix b b (RatFunc ℚ) := fun t i => ∑ j, A t j * S j i
-  have rep (t : T) : ∀ᶠ n in atTop, v t n = ∑ i : b, (rv (C t i) (x n) : ℂ) * v i n := by
-    apply Germ.coe_eq.mp
-    rw [tail_sum hx]
-    exact hc t
-  have shift (t : T) : (Germ.ofFun (l := atTop) (fun n => v t (n+1))) = ∑ i, S t i • W i := by
-    change _ = ∑ i, tailHom x hx _ * _
-    rw [← tail_sum hx (S t) (fun i n => v i (n+1))]
-    apply Germ.coe_eq.mpr
-    have hs := (tendsto_add_atTop_nat 1).eventually (rep t)
-    filter_upwards [hs, (eventually_all).2 (fun i : b => eval_substPow hx hk (C t i))] with n hn hn'
-    simpa only [S, hn', ← hnext] using hn
-  have red (t : b) : V t = ∑ i, D t i • W i := by
-    have orig : V t = ∑ j, A t j • (Germ.ofFun (l := atTop) (fun n => v j (n+1)) : Tail) := by
-      change _ = ∑ j, tailHom x hx _ * _
-      rw [← tail_sum hx (A t) (fun j n => v j (n+1))]
-      exact Germ.coe_eq.mpr (hA.mono fun n hn => hn t)
-    rw [orig]
-    simp_rw [shift, Finset.smul_sum, smul_smul]
-    rw [Finset.sum_comm]
-    simp only [D, Finset.sum_smul]
-  refine ⟨b, heb, C, D, transitionUnit hi D red, ?_, ?_⟩
-  · intro c h
-    apply Fintype.linearIndependent_iff.mp hi c
-    change ∑ i, tailHom x hx _ * _ = 0
-    rw [← tail_sum hx c (fun i : b => v i)]
-    exact Germ.coe_eq.mpr h
-  · have hd (t : b) : ∀ᶠ n in atTop, v t n = ∑ i : b, (rv (D t i) (x n) : ℂ) * v i (n+1) := by
-      apply Germ.coe_eq.mp
-      rw [tail_sum hx]
-      exact red t
-    filter_upwards [eventually_all.2 rep, eventually_all.2 hd,
-      eventually_all.2 fun t => eventually_all.2 fun i => avoid_denom hx (C t i),
-      eventually_all.2 fun t => eventually_all.2 fun i => (avoid_denom hx (D t i)).and
-        (avoid_denom hx (D⁻¹ t i))] with n h1 h2 h3 h4
-    exact ⟨h1, h2, h3, h4⟩
-
-end OMA.Bugeaud32RoundTwo
-
-namespace OMA.Bugeaud32RoundTwo
-
-open Filter Polynomial Bugeaud32RoundOne
-open scoped BigOperators Classical
-
-/-- The arithmetic input needed on an orbit tail. The selected rows are bounded
-natural-coefficient series; functional equations and absence of poles are required
-only on the common tail. -/
-def RegularTailLifting : Prop :=
-  ∀ (I : Type) [Fintype I] [DecidableEq I] (a : I → ℕ → ℕ) (B k : ℕ) (α : ℚ),
-    2 ≤ k → 0 < α → α < 1 → (∀ i n, a i n ≤ B) →
-    let x := orbit α k
-    let u := fun i n => series (a i) (x n)
-    ∀ D : Matrix I I (RatFunc ℚ), IsUnit D → IndependentTail x u →
-      (∀ᶠ n in atTop, (∀ i, u i n = ∑ j, (rv (D i j) (x n) : ℂ) * u j (n+1)) ∧
-        ∀ i j, (D i j).denom.eval (x n) ≠ 0 ∧ (D⁻¹ i j).denom.eval (x n) ≠ 0) →
-      ∃ᶠ n in atTop, LinearIndependent (algebraicClosure ℚ ℂ) (fun i => u i n)
-
-private def enlarge {T : Type*} (a : T → ℕ → ℕ) : Option T → ℕ → ℕ
-  | none => fun n => if n = 0 then 1 else 0
-  | some t => a t
-
-private theorem series_enlarge_none {T : Type*} (a : T → ℕ → ℕ) (z : ℂ) :
-    series (enlarge a none) z = 1 := by
-  simp [series, enlarge, apply_ite, ite_mul]
-
-private noncomputable def enlargedMatrix {T : Type*} {k : ℕ} (tr : T → Fin k → T) :
-    Matrix (Option T) (Option T) (RatFunc ℚ)
-  | none, none => 1
-  | none, some _ => 0
-  | some _, none => 0
-  | some s, some t => algebraMap ℚ[X] (RatFunc ℚ) (∑ j : Fin k,
-      if tr s j = t then X ^ j.val else 0)
-
-private theorem enlarged_step {T : Type*} [Fintype T] {k : ℕ} (a : T → ℕ → ℕ)
-    (tr : T → Fin k → T) (q : ℚ)
-    (h : ∀ s, series (a s) q = ∑ j : Fin k, (q : ℂ) ^ j.val * series (a (tr s j)) (q ^ k : ℚ)) :
-    ∀ t, series (enlarge a t) q = ∑ j : Option T, (rv (enlargedMatrix tr t j) q : ℂ) *
-      series (enlarge a j) (q ^ k : ℚ) := by
-  intro t
-  cases t with
-  | none => simp [Fintype.sum_option, enlargedMatrix, rv, series_enlarge_none]
-  | some s =>
-    simp only [Fintype.sum_option, enlargedMatrix, rv, RatFunc.eval_zero, Rat.cast_zero,
-      zero_mul, zero_add, RatFunc.eval_algebraMap, Algebra.algebraMap_self, RingHom.id_apply,
-      eval₂_id, eval_finsetSum, Rat.cast_sum, Finset.sum_mul]
-    rw [Finset.sum_comm]
-    simpa [enlarge, apply_ite, ite_mul] using h s
-
-theorem h1_of_regularTailLifting (lift : RegularTailLifting) :
-    OMA.R_Bugeaud32_adamczewski_faverjon_R1.H1 := by
-  classical
-  intro k B hk α hpos hlt a S ha hb hsys hirr halg
-  obtain ⟨tr, step⟩ := hsys
-  let seq (s : S) := s.val
-  let a' := enlarge seq
-  let x := orbit α k
-  let v := fun (s : Option S) (n : ℕ) => series (a' s) (x n)
-  have hk' : 0 < k := by omega
-  have hx : Function.Injective x := orbit_injective hpos hlt hk
-  have hn (n : ℕ) : x (n+1) = x n ^ k := by simp [x, orbit, pow_succ k, pow_mul]
-  have he (n : ℕ) : v none n = 1 := series_enlarge_none seq _
-  have hB (s : S) := hb s.val s.property
-  have hstep := Bugeaud32RoundOne.complex_step hk' seq hB tr step
-  have normx (n : ℕ) : ‖(x n : ℂ)‖ < 1 := by
-    have h1 := pow_lt_one₀ hpos.le hlt (pow_pos hk' n).ne'
-    have h2 := pow_nonneg hpos.le (k ^ n)
-    rw [← Complex.ofReal_ratCast, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by exact_mod_cast h2)]
-    exact_mod_cast h1
-  have hA (n : ℕ) (t : Option S) : v t n = ∑ j, (rv (enlargedMatrix tr t j) (x n) : ℂ) * v j (n+1) := by
-    dsimp only [v, a']
-    rw [hn]
-    exact enlarged_step seq tr (x n) (fun s => by simpa using hstep s _ (normx n)) t
-  obtain ⟨b, heb, C, D, hD, hi, htail⟩ := regularTailBasis hx hk' hn v none he
-    (enlargedMatrix tr) (.of_forall hA)
-  have hb' (i : b) (n : ℕ) : a' i n ≤ B + 1 := by
-    obtain ⟨t, _⟩ := i
-    cases t with
-    | none => simp [a', enlarge]; split <;> omega
-    | some t => exact (hB t n).trans (Nat.le_succ _)
-  let deq : DecidableEq (Option S) := fun i j => Classical.propDecidable (i = j)
-  have hfreq := @lift b _ (@Subtype.instDecidableEq _ _ deq) (fun i : b => a' i) (B+1) k α hk hpos hlt hb' D hD hi
-    (htail.mono fun _ h => ⟨h.2.1, h.2.2.2⟩)
-  obtain ⟨L, hL, hc⟩ := (hfreq.and_eventually htail).exists
-  let e : b := ⟨none, heb⟩
-  have hα : ‖(α : ℂ)‖ < 1 := by simpa [x, orbit] using normx 0
-  have ha' : IsAlgebraic ℚ (series a α) := by
-    rw [← Complex.ofReal_ratCast, series_real]
-    exact halg.algHom (IsScalarTower.toAlgHom ℚ ℝ ℂ)
-  obtain ⟨q, hq⟩ := value_of_orbit_basis hk' (fun s => series (seq s)) tr hstep α hα L
-    (fun i : b => v i L) e (he L) hL (fun s i => rv (C (some s) i) (x L))
-    (fun s => by simpa [v, x, orbit, a', enlarge, Rat.cast_pow] using hc.1 (some s))
-    (⟨a, ha⟩ : S) ha'
-  change series a α = _ at hq
-  rw [← Complex.ofReal_ratCast, series_real] at hq
-  exact hirr ⟨q, Complex.ofReal_injective (by simpa using hq.symm)⟩
-
-end OMA.Bugeaud32RoundTwo
-
-namespace OMA.Bugeaud32RoundTwo
-
-open scoped BigOperators Classical PowerSeries
-
-/-- Any complex linear relation among finitely many rational power series descends
-coefficientwise, preserving a chosen nonzero coefficient. Applied to the family of
-monomial shifts, this is descent for polynomial relations of any fixed degree. -/
-theorem descendSeries {J : Type*} [Fintype J] (f : J → PowerSeries ℚ) (w : J → ℂ)
-    (j₀ : J) (hw : w j₀ ≠ 0)
-    (h : ∑ j, PowerSeries.C (w j) * PowerSeries.map (algebraMap ℚ ℂ) (f j) = 0) :
-    ∃ c : J → ℚ, c j₀ = 1 ∧ ∑ j, PowerSeries.C (c j) * f j = 0 := by
-  let row (n : ℕ) (j : J) := (f j).coeff n
-  let mark (j : J) : ℚ := if j = j₀ then 1 else 0
-  have hz (n : ℕ) : ∑ j, row n j • w j = 0 := by
-    have hn := congrArg (PowerSeries.coeff (R := ℂ) n) h
-    simpa [row, Algebra.smul_def, mul_comm] using hn
-  obtain ⟨c, hc, hmark⟩ := Bugeaud32RoundOne.descendConstraints row mark w hz
-    (by simpa [mark, ite_smul] using hw)
-  refine ⟨c, by simpa [mark, ite_mul] using hmark, ?_⟩
-  ext n
-  simpa [row, mul_comm] using hc n
-
-/-- A bounded-height integer polynomial vector killing the first N Taylor
-coefficients. Its entries are indexed by the state and the monomial degree. -/
-theorem auxiliaryTaylorVector {I : Type*} [Fintype I] (f : I → PowerSeries ℤ)
-    (M N : ℕ) (hpos : 0 < N) (hdim : N < Fintype.card I * (M + 1)) :
-    let J := I × Fin (M + 1)
-    let g (j : J) := PowerSeries.X ^ j.2.val * f j.1
-    let A : Matrix (Fin N) J ℤ := fun n j => (g j).coeff n.val
-    ∃ c : J → ℤ, c ≠ 0 ∧ (∀ n < N, (∑ j, PowerSeries.C (c j) * g j).coeff n = 0) ∧
-      ‖c‖ ≤ ((Fintype.card J : ℝ) * max 1 (@norm _ Matrix.seminormedAddCommGroup.toNorm A)) ^
-        ((N : ℝ) / ((Fintype.card J : ℝ) - N)) := by
-  intro J g A
-  obtain ⟨c, hne, hzero, hbound⟩ := Int.Matrix.exists_ne_zero_int_vec_norm_le A
-    (by simpa [J] using hdim) (by simpa using hpos)
-  refine ⟨c, hne, ?_, by simpa using hbound⟩
-  intro n hn
-  have hc := congrFun hzero (⟨n, hn⟩ : Fin N)
-  rw [map_sum]
-  simp only [PowerSeries.coeff_C_mul]
-  simpa [Matrix.mulVec, dotProduct, A, mul_comm] using hc
-
-end OMA.Bugeaud32RoundTwo
-
-namespace OMA.Bugeaud32RoundTwo
-
-open Filter
-open scoped Topology
-
-/-- After clearing denominators, identities proved along an orbit tail are identities
-on the unit disk. -/
-theorem analytic_eq_of_orbit {z : ℂ} {k : ℕ} (hz : ‖z‖ < 1) (hne : z ≠ 0) (hk : 1 < k)
-    {f g : ℂ → ℂ} (hf : AnalyticOnNhd ℂ f (Metric.ball 0 1))
-    (hg : AnalyticOnNhd ℂ g (Metric.ball 0 1))
-    (h : ∀ᶠ n : ℕ in atTop, f (z ^ k ^ n) = g (z ^ k ^ n)) :
-    Set.EqOn f g (Metric.ball 0 1) := by
-  apply hf.eqOn_of_preconnected_of_mem_closure hg (convex_ball (0 : ℂ) 1).isPreconnected
-    (Metric.mem_ball_self zero_lt_one)
-  apply mem_closure_of_tendsto ((tendsto_pow_atTop_nhds_zero_of_norm_lt_one hz).comp
-    (tendsto_pow_atTop_atTop_of_one_lt hk))
-  exact h.mono fun n hn => ⟨hn, pow_ne_zero _ hne⟩
 
 end OMA.Bugeaud32RoundTwo
 
@@ -558,62 +61,6 @@ open scoped BigOperators Classical
 
 noncomputable def shiftedSeries (a : ℕ → ℕ) (d : ℕ) : PowerSeries ℚ :=
   PowerSeries.X ^ d * PowerSeries.mk (fun n => (a n : ℚ))
-
-private theorem shifted_hasSum {a : ℕ → ℕ} {B : ℕ} (hb : ∀ n, a n ≤ B)
-    (d : ℕ) {z : ℂ} (hz : ‖z‖ < 1) :
-    HasSum (fun n => ((shiftedSeries a d).coeff n : ℂ) * z ^ n) (z ^ d * series a z) := by
-  have hs : Summable (fun n => (a n : ℂ) * z ^ n) := by
-    apply Summable.of_norm_bounded ((summable_geometric_of_lt_one (norm_nonneg z) hz).mul_left (B : ℝ))
-    intro n
-    simp only [norm_mul, Complex.norm_natCast, norm_pow]
-    gcongr
-    exact_mod_cast hb n
-  apply (hasSum_nat_add_iff' d).mp
-  have head : ∑ n ∈ Finset.range d, ((shiftedSeries a d).coeff n : ℂ) * z ^ n = 0 := by
-    apply Finset.sum_eq_zero
-    intro n hn
-    simp [shiftedSeries, PowerSeries.coeff_X_pow_mul', (Finset.mem_range.mp hn).not_ge]
-  rw [head, sub_zero]
-  simpa [shiftedSeries, PowerSeries.coeff_X_pow_mul', pow_add, series, mul_left_comm,
-    mul_comm, mul_assoc] using hs.hasSum.mul_left (z ^ d)
-
-/-- Rational independence along the orbit rules out even complex polynomial relations
-among the power series, in coefficient form up to any prescribed degree. -/
-theorem independentShiftedSeries {I : Type*} [Fintype I] (a : I → ℕ → ℕ) {B : ℕ}
-    (hb : ∀ i n, a i n ≤ B) (x : ℕ → ℚ) (hx : ∀ n, ‖(x n : ℂ)‖ < 1)
-    (hi : IndependentTail x (fun i n => series (a i) (x n))) (M : ℕ)
-    (w : I × Fin (M + 1) → ℂ)
-    (hw : ∑ j, PowerSeries.C (w j) * PowerSeries.map (algebraMap ℚ ℂ)
-      (shiftedSeries (a j.1) j.2.val) = 0) : ∀ j, w j = 0 := by
-  intro j₀
-  by_contra hn
-  let g (j : I × Fin (M+1)) := shiftedSeries (a j.1) j.2.val
-  obtain ⟨c, hone, hc⟩ := descendSeries g w j₀ hn hw
-  let p (i : I) : ℚ[X] := ∑ d : Fin (M+1), Polynomial.monomial d.val (c (i,d))
-  have hz (m : ℕ) : ∑ j, c j * (g j).coeff m = 0 := by
-    have h := congrArg (PowerSeries.coeff m) hc
-    simpa only [map_sum, PowerSeries.coeff_C_mul, map_zero] using h
-  have hp (n : ℕ) : ∑ i, (rv (algebraMap _ (RatFunc ℚ) (p i)) (x n) : ℂ) *
-      series (a i) (x n) = 0 := by
-    let z : ℂ := x n
-    have hsum (j : I × Fin (M+1)) := (shifted_hasSum (hb j.1) j.2.val (hx n)).mul_left (c j : ℂ)
-    have h := hasSum_sum (s := Finset.univ) (fun j _ => hsum j)
-    have hcoeff (m : ℕ) : ∑ j, (c j : ℂ) * (((g j).coeff m : ℂ) * z ^ m) = 0 := by
-      simp_rw [← mul_assoc, ← Rat.cast_mul, ← Finset.sum_mul, ← Rat.cast_sum, hz, Rat.cast_zero,
-        zero_mul]
-    change HasSum (fun m => ∑ j, (c j : ℂ) * (((g j).coeff m : ℂ) * z ^ m)) _ at h
-    simp only [hcoeff] at h
-    have hs := h.unique hasSum_zero
-    simp only [rv, RatFunc.eval_algebraMap, Algebra.algebraMap_self, RingHom.id_apply, eval₂_id]
-    simp only [p, eval_finsetSum, eval_monomial, Rat.cast_sum, Finset.sum_mul, Rat.cast_mul,
-      Rat.cast_pow]
-    simpa [Fintype.sum_prod_type, mul_assoc, mul_left_comm, mul_comm, z] using hs
-  have hzero := hi _ (.of_forall hp) j₀.1
-  have hpoly : p j₀.1 = 0 := RatFunc.algebraMap_injective ℚ (by simpa using hzero)
-  have hval := congrArg (fun P : ℚ[X] => P.coeff j₀.2.val) hpoly
-  have hc0 : c j₀ = 0 := by
-    simpa [p, finsetSum_coeff, coeff_monomial, Fin.val_inj] using hval
-  exact one_ne_zero (hone.symm.trans hc0)
 
 end OMA.Bugeaud32RoundTwo
 
@@ -635,49 +82,9 @@ private theorem clear_row {I : Type*} [Fintype I] [DecidableEq I] (r : I → Rat
   simp only [eval_mul, rv, RatFunc.eval, eval₂_id, rowNum]
   field_simp [h]
 
-private theorem polyAnalytic (p : ℚ[X]) (z : ℂ) : AnalyticAt ℂ (fun w : ℂ => aeval w p) z := by
-  simp_rw [aeval_def, eval₂_eq_eval_map]
-  exact (p.map (algebraMap ℚ ℂ)).differentiable.analyticAt z
-
 private theorem norm_rat_lt {q : ℚ} (hp : 0 ≤ q) (hq : q < 1) : ‖(q : ℂ)‖ < 1 := by
   rw [← Complex.ofReal_ratCast, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by exact_mod_cast hp)]
   exact_mod_cast hq
-
-/-- A rational row on a tail yields the denominator-cleared functional equation everywhere
-in the disk, including at zeros of its common denominator. -/
-theorem diskRow_of_tail {I : Type*} [Fintype I] [DecidableEq I] (u : I → ℂ → ℂ) (i : I)
-    (hu : ∀ j, AnalyticOnNhd ℂ (u j) (Metric.ball 0 1)) (r : I → RatFunc ℚ)
-    {k : ℕ} {α : ℚ} (hk : 1 < k) (hp : 0 < α) (hq : α < 1)
-    (hs : ∀ᶠ n in atTop, u i (orbit α k n) =
-      ∑ j, (rv (r j) (orbit α k n) : ℂ) * u j (orbit α k (n+1))) :
-    ∀ z : ℂ, ‖z‖ < 1 → aeval z (rowDen r) * u i z =
-      ∑ j, aeval z (rowNum r j) * u j (z ^ k) := by
-  let f (z : ℂ) := aeval z (rowDen r) * u i z
-  let g (z : ℂ) := ∑ j, aeval z (rowNum r j) * u j (z ^ k)
-  have hf : AnalyticOnNhd ℂ f (Metric.ball 0 1) := fun z hz => (polyAnalytic _ z).mul (hu i z hz)
-  have hg : AnalyticOnNhd ℂ g (Metric.ball 0 1) := by
-    intro z hz
-    have hnorm : ‖z‖ < 1 := by simpa using hz
-    have hzk : z ^ k ∈ Metric.ball (0 : ℂ) 1 := by
-      simpa [norm_pow] using pow_lt_one₀ (norm_nonneg _) hnorm (by omega : k ≠ 0)
-    exact Finset.analyticAt_fun_sum _ fun j _ => (polyAnalytic _ z).mul
-      ((hu j _ hzk).comp (f := fun w : ℂ => w ^ k) (analyticAt_id.pow _))
-  have hinj := orbit_injective hp hq hk
-  have htail : ∀ᶠ n in atTop, f ((α : ℂ) ^ k ^ n) = g ((α : ℂ) ^ k ^ n) := by
-    filter_upwards [hs, eventually_all.2 (fun j => avoid_denom hinj (r j))] with n hn hd
-    let q := orbit α k n
-    have hnext : orbit α k (n+1) = q ^ k := by simp [q, orbit, pow_succ k, pow_mul]
-    have castp (p : ℚ[X]) : aeval (q : ℂ) p = ((p.eval q : ℚ) : ℂ) :=
-      aeval_algebraMap_apply_eq_algebraMap_eval q p
-    rw [show (α : ℂ) ^ k ^ n = (q : ℂ) by simp [q, orbit]]
-    dsimp only [f, g]
-    rw [hn, hnext, Rat.cast_pow, castp, Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [← mul_assoc, ← Rat.cast_mul, clear_row r q hd, castp]
-  intro z hz
-  exact analytic_eq_of_orbit (norm_rat_lt hp.le hq) (by exact_mod_cast hp.ne') hk hf hg htail
-    (by simpa using hz)
 
 end OMA.Bugeaud32RoundTwo
 
@@ -702,26 +109,6 @@ def RegularPointIndependence : Prop :=
       (∀ m i j, (D i j).denom.eval (orbit β k m) ≠ 0 ∧
         (D⁻¹ i j).denom.eval (orbit β k m) ≠ 0) →
       LinearIndependent (algebraicClosure ℚ ℂ) (fun i => series (a i) β)
-
-theorem tailLifting_of_regularPoint (h : RegularPointIndependence) : RegularTailLifting := by
-  intro I _ _ a B k α hk hp hq hb x u D hD hi hs
-  have xpos (n : ℕ) : 0 < x n := pow_pos hp _
-  have xlt (n : ℕ) : x n < 1 := pow_lt_one₀ hp.le hq (pow_pos (by omega : 0 < k) n).ne'
-  have hind := independentShiftedSeries a hb x (fun n => norm_rat_lt (xpos n).le (xlt n)) hi
-  have heq (i : I) := diskRow_of_tail (fun j => series (a j)) i (fun j => analytic_series (hb j))
-    (D i) hk hp hq (hs.mono fun _ hn => hn.1 i)
-  obtain ⟨L, hL⟩ := eventually_atTop.1 hs
-  apply Filter.Eventually.frequently
-  filter_upwards [eventually_ge_atTop L] with n hn
-  apply h I a B k (x n) hk (xpos n) (xlt n) hb hind D hD heq
-  intro m i j
-  have hcomp : orbit (x n) k m = x (n + m) := by simp [x, orbit, pow_add, pow_mul]
-  rw [hcomp]
-  exact (hL (n+m) (by omega)).2 i j
-
-theorem h1_of_regularPoint (h : RegularPointIndependence) :
-    OMA.R_Bugeaud32_adamczewski_faverjon_R1.H1 :=
-  h1_of_regularTailLifting (tailLifting_of_regularPoint h)
 
 end OMA.Bugeaud32RoundTwo
 
@@ -752,36 +139,6 @@ theorem liouville_height {K : Type*} [Field K] [NumberField K]
   calc
     (Height.mulHeight₁ y)⁻¹ ≤ (v y)⁻¹⁻¹ := inv_anti₀ (inv_pos.mpr (InfinitePlace.pos_iff.mpr hy)) hinv
     _ = v y := inv_inv _
-
-/-- Lower bound for a nonzero sum of algebraic terms in a fixed number field,
-with the individual heights as input. -/
-theorem liouville_sum {K I : Type*} [Field K] [NumberField K] (v : InfinitePlace K)
-    (s : Finset I) (hs : s.Nonempty) (b : I → K) (h : ∑ i ∈ s, b i ≠ 0) :
-    ((s.card : ℝ) ^ Height.totalWeight K * ∏ i ∈ s, Height.mulHeight₁ (b i))⁻¹ ≤
-      v (∑ i ∈ s, b i) :=
-  (inv_anti₀ (Height.mulHeight₁_pos _) (Height.mulHeight₁_sum_le hs b)).trans
-    (liouville_height v h)
-
-/-- A power series with coefficients bounded by B and first N coefficients zero
-is small on the disk, with the geometric tail bound used at iterated points. -/
-theorem small_value_of_initial_zeros (c : ℕ → ℂ) {B : ℝ} (hb : ∀ m, ‖c m‖ ≤ B)
-    (N : ℕ) (h0 : ∀ m < N, c m = 0) {z : ℂ} (hz : ‖z‖ < 1) :
-    ‖∑' m, c m * z ^ m‖ ≤ B * ‖z‖ ^ N / (1 - ‖z‖) := by
-  let t (m : ℕ) := c m * z ^ m
-  have bound (m : ℕ) : ‖t m‖ ≤ B * ‖z‖ ^ m := by
-    simpa [t, norm_mul] using mul_le_mul_of_nonneg_right (hb m) (pow_nonneg (norm_nonneg z) m)
-  have geom := summable_geometric_of_lt_one (norm_nonneg z) hz
-  have ht : Summable t := Summable.of_norm_bounded (geom.mul_left B) bound
-  have head : ∑ m ∈ Finset.range N, t m = 0 := Finset.sum_eq_zero fun m hm => by
-    simp [t, h0 m (Finset.mem_range.mp hm)]
-  change ‖∑' m, t m‖ ≤ _
-  rw [← ht.sum_add_tsum_nat_add N, head, zero_add]
-  have tailbound (m : ℕ) : ‖t (m + N)‖ ≤ (B * ‖z‖ ^ N) * ‖z‖ ^ m := by
-    simpa [pow_add, mul_assoc, mul_comm, mul_left_comm] using bound (m + N)
-  have hg := geom.mul_left (B * ‖z‖ ^ N)
-  have hnorm := Summable.of_nonneg_of_le (fun m => norm_nonneg (t (m+N))) tailbound hg
-  exact (norm_tsum_le_tsum_norm hnorm).trans ((hnorm.tsum_le_tsum tailbound hg).trans_eq
-    (by rw [tsum_mul_left, tsum_geometric_of_lt_one (norm_nonneg z) hz, div_eq_mul_inv]))
 
 end OMA.Bugeaud32RoundTwo
 
@@ -1188,23 +545,6 @@ theorem eventually_branch_of_separable (x : ℕ → ℂ) (hx : Function.Injectiv
       resultant_map_map, hz, map_zero]
   exact (resultant_eq_zero_iff.mp hmap).2 (by rwa [← derivative_map])
 
-/-- A finite family of algebraic entries in characteristic zero is polynomial in a
-single algebraic element, with coefficients in the original field. -/
-theorem primitiveCoordinates {F E J : Type*} [Field F] [CharZero F] [Field E] [Algebra F E]
-    [Finite J] (a : J → E) (ha : ∀ j, IsIntegral F (a j)) :
-    ∃ θ : E, IsIntegral F θ ∧ ∃ Q : J → F[X], ∀ j, a j = aeval θ (Q j) := by
-  classical
-  let L := IntermediateField.adjoin F (Set.range a)
-  let : FiniteDimensional F L := IntermediateField.finiteDimensional_adjoin
-    (by rintro _ ⟨j, rfl⟩; exact ha j)
-  let b := Field.powerBasisOfFiniteOfSeparable F L
-  refine ⟨(b.gen : E), b.isIntegral_gen.map L.val, ?_⟩
-  have rep (j : J) : ∃ Q : F[X], a j = aeval (b.gen : E) Q := by
-    have hmem : a j ∈ L := IntermediateField.subset_adjoin F _ (Set.mem_range_self j)
-    obtain ⟨q, hq⟩ := b.exists_eq_aeval' (⟨a j, hmem⟩ : L)
-    exact ⟨q, (congrArg L.val hq).trans (aeval_algHom_apply L.val b.gen q).symm⟩
-  exact ⟨fun j => (rep j).choose, fun j => (rep j).choose_spec⟩
-
 end OMA.Bugeaud32RoundThree
 
 namespace OMA.Bugeaud32RoundThree
@@ -1366,63 +706,6 @@ theorem eventually_analyticMatrix {E I : Type*} [Field E] [Algebra (RatFunc ℂ)
       (g := fun _ : ℂ => (1 : ℂ)) tendsto_const_nhds
     exact (Germ.coe_eq.mp hid).mono fun t ht => by simpa only [Pi.mul_apply, hvdet] using ht
   exact ⟨j, v, hbase, left_ne_zero_of_mul (he.trans_ne one_ne_zero), fun i l => hu (some (i,l))⟩
-
-end OMA.Bugeaud32RoundThree
-
-namespace OMA.Bugeaud32RoundThree
-
-open Filter
-open scoped Topology Classical
-
-/-- One-variable analytic relation matrices: at all sufficiently late orbit points
-the same matrix germ annihilates every relation and every forward transport of it.
-The entries are holomorphic at the center and the specialized matrix is invertible. -/
-theorem analyticOrbitRelations {I : Type*} [Fintype I] [DecidableEq I] {x : ℕ → ℂ}
-    (hx : Function.Injective x) {k : ℕ} (hk : 0 < k) (hs : ∀ n, x (n+1) = x n ^ k)
-    (D : Matrix I I (RatFunc ℂ)) (hu : IsUnit D)
-    (h : ∀ n i l, (D i l).denom.eval (x n) ≠ 0 ∧ (D⁻¹ i l).denom.eval (x n) ≠ 0) :
-    ∀ᶠ n in atTop, ∃ v : ℂ → Matrix I I ℂ, (v (x n)).det ≠ 0 ∧
-      (∀ i l, AnalyticAt ℂ (fun t => v t i l) (x n) ∧
-        ∃ q : Polynomial (RatFunc ℂ), q.Monic ∧
-          q.eval₂ (rationalGerm (x n)) (Germ.ofFun fun t => v t i l) = 0) ∧
-      ∀ p ∈ orbitIdeal x hx (orbitProduct x D), ∀ m : ℕ,
-        MvPolynomial.eval₂Hom (rationalGerm (x n))
-          (fun ij : I × I => Germ.ofFun (fun t => v t ij.1 ij.2)) ((transport k hk D)^[m] p) = 0 := by
-  obtain ⟨Φ, hΦ, heval⟩ := regularOrbitRelations hx hk hs D hu h
-  let a (ij : I × I) := Φ ij.1 ij.2
-  let L := IntermediateField.adjoin (RatFunc ℂ) (Set.range a)
-  let : FiniteDimensional (RatFunc ℂ) L := IntermediateField.finiteDimensional_adjoin
-    (fun y _ => Algebra.IsIntegral.isIntegral y)
-  let v₀ (ij : I × I) : L := ⟨a ij, IntermediateField.subset_adjoin _ _ (Set.mem_range_self ij)⟩
-  let M : Matrix I I L := Matrix.of fun i l => v₀ (i,l)
-  have hM : M.det ≠ 0 := by
-    intro hdet
-    have hh := congrArg L.val hdet
-    rw [L.val.map_det, map_zero] at hh
-    exact hΦ hh
-  have hzero (p : MatrixPoly I ℂ) (hp : p ∈ orbitIdeal x hx (orbitProduct x D)) (m : ℕ) :
-      MvPolynomial.aeval v₀ ((transport k hk D)^[m] p) = 0 := by
-    apply L.val.injective
-    rw [map_zero, MvPolynomial.map_aeval v₀ L.val.toRingHom]
-    exact heval p hp m
-  filter_upwards [eventually_analyticMatrix (Field.powerBasisOfFiniteOfSeparable (RatFunc ℂ) L)
-    M hM x hx] with n hn
-  obtain ⟨j,v,hj,hd,hv⟩ := hn
-  have halg (i l : I) : ∃ q : Polynomial (RatFunc ℂ), q.Monic ∧
-      q.eval₂ (rationalGerm (x n)) (Germ.ofFun fun t => v t i l) = 0 := by
-    let q := minpoly (RatFunc ℂ) (M i l)
-    refine ⟨q, minpoly.monic (Algebra.IsIntegral.isIntegral _), ?_⟩
-    have hroot : q.eval₂ (algebraMap (RatFunc ℂ) L) (M i l) = 0 := minpoly.aeval _ _
-    have hh := congrArg j hroot
-    rwa [Polynomial.hom_eval₂, hj, (hv i l).2, map_zero] at hh
-  refine ⟨v, hd, fun i l => ⟨(hv i l).1, halg i l⟩, fun p hp m => ?_⟩
-  have he := congrArg j (hzero p hp m)
-  rw [map_zero, MvPolynomial.map_aeval v₀ j, hj] at he
-  have eqv : (fun ij : I × I => j (v₀ ij)) =
-      (fun ij : I × I => (Germ.ofFun fun t => v t ij.1 ij.2 : PuncturedGerm (x n))) := by
-    funext ⟨i,l⟩
-    exact (hv i l).2
-  rwa [eqv] at he
 
 end OMA.Bugeaud32RoundThree
 
@@ -1687,19 +970,6 @@ theorem arithmeticMatrix_germs (Φ : Matrix I I (AlgebraicClosure (RatFunc K))) 
       PuncturedGerm (algebraMap K ℂ (x n)))) := funext fun ij => (hv ij.1 ij.2).2
   rwa [hu] at hh
 
-theorem arithmeticMatrix (Φ : Matrix I I (AlgebraicClosure (RatFunc K))) (hd : Φ.det ≠ 0)
-    (x : ℕ → K) (hx : Function.Injective x) :
-    ∀ᶠ n in atTop, ∃ v : ℂ → Matrix I I ℂ,
-      (v (algebraMap K ℂ (x n))).det ≠ 0 ∧
-      (∀ i l, AnalyticAt ℂ (fun t => v t i l) (algebraMap K ℂ (x n)) ∧
-        IsAlgebraic K (v (algebraMap K ℂ (x n)) i l)) ∧
-      ∀ p : MatrixPoly I K, MvPolynomial.aeval (fun ij : I × I => Φ ij.1 ij.2) p = 0 →
-        MvPolynomial.eval₂Hom ((rationalGerm (algebraMap K ℂ (x n))).comp extendRat)
-          (fun ij : I × I => Germ.ofFun (fun t => v t ij.1 ij.2)) p = 0 := by
-  filter_upwards [arithmeticMatrix_germs Φ hd x hx] with n hn
-  obtain ⟨v,hdet,hv,hp⟩ := hn
-  exact ⟨v,hdet,fun i j => ⟨(hv i j).1,(hv i j).2.1⟩,hp⟩
-
 end OMA.Bugeaud32RoundFour
 
 namespace OMA.Bugeaud32RoundFour
@@ -1732,48 +1002,6 @@ theorem diskProduct_shift {x : ℕ → K} {k : ℕ} (hs : ∀ n, x (n+1) = x n ^
     congr 1
     ext i l
     simp [RatFunc.eval, orbit_shift hs n m, ← map_pow, Polynomial.eval₂_at_apply]
-
-/-- The fixed number field contains both the specialized relation matrix and the
-normalization. The normalized product specializes correctly after every forward step. -/
-theorem arithmeticOrbitNormalization [NumberField K] {x : ℕ → K} (hx : Function.Injective x)
-    {k : ℕ} (hk : 0 < k) (hs : ∀ n, x (n+1) = x n ^ k)
-    (D : Matrix I I (RatFunc K)) (hu : IsUnit D)
-    (h : ∀ n i l, (D i l).denom.eval (x n) ≠ 0 ∧ (D⁻¹ i l).denom.eval (x n) ≠ 0) :
-    ∀ᶠ n in atTop, ∃ (L : IntermediateField K ℂ) (_ : FiniteDimensional ℚ L)
-      (U C : Matrix I I L) (v : ℂ → Matrix I I ℂ),
-      IsUnit U ∧ IsUnit C ∧ L.val.mapMatrix U = v (algebraMap K ℂ (x n)) ∧
-      C = (algebraMap K L).mapMatrix (orbitProduct x D n) * U⁻¹ ∧
-      (∀ i l, AnalyticAt ℂ (fun t => v t i l) (algebraMap K ℂ (x n))) ∧
-      (∀ p ∈ orbitIdeal x hx (orbitProduct x D), ∀ m : ℕ,
-        MvPolynomial.eval₂Hom ((rationalGerm (algebraMap K ℂ (x n))).comp extendRat)
-          (fun ij : I × I => Germ.ofFun (fun t => v t ij.1 ij.2)) ((transport k hk D)^[m] p) = 0) ∧
-      ∀ m, L.val.mapMatrix C * v (algebraMap K ℂ (x n)) *
-        diskProduct k D (algebraMap K ℂ (x n)) m =
-        (algebraMap K ℂ).mapMatrix (orbitProduct x D (n+m)) := by
-  obtain ⟨Φ,hΦ,he⟩ := regularOrbitRelations hx hk hs D hu h
-  filter_upwards [arithmeticMatrix Φ hΦ x hx] with n hn
-  obtain ⟨v,hd,hv,hrel⟩ := hn
-  let a (ij : I × I) := v (algebraMap K ℂ (x n)) ij.1 ij.2
-  let L := IntermediateField.adjoin K (Set.range a)
-  let : FiniteDimensional K L := IntermediateField.finiteDimensional_adjoin
-    (by rintro _ ⟨ij,rfl⟩; exact (hv ij.1 ij.2).2.isIntegral)
-  let U : Matrix I I L := Matrix.of fun i l =>
-    ⟨a (i,l), IntermediateField.subset_adjoin K _ (Set.mem_range_self (i,l))⟩
-  have hU : IsUnit U.det := by
-    apply isUnit_iff_ne_zero.mpr
-    intro hz
-    apply hd
-    exact (L.val.map_det U).symm.trans ((congrArg L.val hz).trans (map_zero _))
-  let A := (algebraMap K L).mapMatrix (orbitProduct x D n)
-  have hA : IsUnit A := ((orbitProduct x D n).isUnit_iff_isUnit_det.mpr
-    (orbitProduct_det x D hu h n).isUnit).map _
-  refine ⟨L, FiniteDimensional.trans ℚ K L, U, A * U⁻¹, v,
-    U.isUnit_iff_isUnit_det.mpr hU,
-    hA.mul (Matrix.isUnit_nonsing_inv_iff.mpr (U.isUnit_iff_isUnit_det.mpr hU)), rfl, rfl,
-    fun i l => (hv i l).1, fun p hp m => hrel _ (he p hp m), fun m => ?_⟩
-  change L.val.mapMatrix (A * U⁻¹) * L.val.mapMatrix U * _ = _
-  rw [← map_mul, Matrix.nonsing_inv_mul_cancel_right _ _ hU]
-  exact diskProduct_shift hs D n m
 
 end OMA.Bugeaud32RoundFour
 
@@ -2177,19 +1405,6 @@ private theorem degreeLT_rank (K : Type*) [Field K] (n : ℕ) :
     finrank K (degreeLT K n) = n := by
   simpa using Module.finrank_eq_card_basis (degreeLT.basis K n)
 
-/-- Independent vectors yield the exact number of independent input coefficients. -/
-theorem polyCombinations_rank {v : J → V} (hv : LinearIndependent (RatFunc K) v) (n : ℕ) :
-    finrank K (LinearMap.range (polyCombinations (K := K) v n)) = Fintype.card J * n := by
-  have hi : Function.Injective (polyCombinations (K := K) v n) := by
-    apply (injective_iff_map_eq_zero _).mpr
-    intro u hu
-    have hh := Fintype.linearIndependent_iff.mp hv _ hu
-    funext j
-    apply Subtype.ext
-    exact (FaithfulSMul.algebraMap_injective K[X] (RatFunc K)) ((hh j).trans (map_zero _).symm)
-  rw [LinearMap.finrank_range_of_inj hi]
-  simp [finrank_pi_fintype,degreeLT_rank]
-
 /-- A common denominator for the coordinates of the entire list bounds the
 dimension of the output by the rational-function rank times the truncation length,
 up to an additive constant independent of that length. -/
@@ -2552,23 +1767,6 @@ theorem translatedAuxiliary_independent [Fintype I] [DecidableEq I] [Nontrivial 
     intro i _
     exact mul_comm _ _
 
-theorem translatedAuxiliary [Fintype I] [DecidableEq I] [Nontrivial A]
-    (f : MvPolynomial (I × I) (RatFunc K) →ₐ[RatFunc K] A)
-    (C : Matrix I I (RatFunc K)) (hC : IsUnit C.det)
-    (F : PowerSeries (MvPolynomial (I × I) K)) (hF : ∀ n, (PowerSeries.coeff n F).totalDegree ≤ 1)
-    (d : ℕ) :
-    ∀ᶠ b : ℕ in Filter.atTop,
-      let s := Fintype.card (I × I)
-      let p := ((d+1)*(b+1))/(2*(2*s+1)^s)
-      ∃ (m : Fin (finrank (RatFunc K) (degreeImage f d)) → MvPolynomial (I × I) K)
-        (u : Fin (d+1) → Fin (finrank (RatFunc K) (degreeImage f d)) → degreeLT K (b+1)),
-        (∀ a, (m a).totalDegree ≤ d) ∧
-        (∃ j, seriesPolynomialEval f (auxiliaryPolynomial m (u j)) ≠ 0) ∧
-        seriesPolynomialEval (f.comp (leftSub C)) (PowerSeries.trunc p (auxiliarySeries m F u)) = 0 := by
-  filter_upwards [translatedAuxiliary_independent f C hC F hF d] with b hb
-  obtain ⟨m,u,hm,_,hs,ht⟩ := hb
-  exact ⟨m,u,hm,hs,ht⟩
-
 end OMA.Bugeaud32RoundFour
 
 namespace OMA.Bugeaud32RoundFour
@@ -2596,13 +1794,6 @@ theorem first_auxiliary_power {R : Type*} [CommRing R] {d : ℕ} (P : Fin (d+1) 
   by_cases hj : j < v
   · simp [hprev j hj]
   · rw [mul_assoc, ← pow_add, Nat.sub_add_cancel (le_of_not_gt hj : v.val ≤ j.val)]
-
-/-- A finite system of number-field coefficients has a single nonzero
-integral multiplier, simultaneously for all polynomials in an auxiliary tuple. -/
-theorem clear_auxiliary_integers {L J : Type*} [Field L] [NumberField L] [Finite J]
-    (c : J → L) : ∃ t : 𝓞 L, t ≠ 0 ∧ ∀ j, ∃ a : 𝓞 L, (a : L) = (t : L) * c j := by
-  obtain ⟨q,hq⟩ := IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors (𝓞 L)) c
-  exact ⟨q.val, nonZeroDivisors.ne_zero q.prop, fun j => hq j⟩
 
 end OMA.Bugeaud32RoundFour
 
@@ -2749,24 +1940,6 @@ theorem normalization_with_germs {x : ℕ → Qbar} (hx : Function.Injective x)
   change L.val.mapMatrix (A₀ * U⁻¹) * L.val.mapMatrix U * _ = _
   rw [← map_mul, Matrix.nonsing_inv_mul_cancel_right _ _ hU]
   exact diskProduct_shift hs D n m
-
-theorem normalization_over_algebraic_constants {x : ℕ → Qbar} (hx : Function.Injective x)
-    {k : ℕ} (hk : 0 < k) (hs : ∀ n, x (n+1) = x n ^ k)
-    (D : Matrix I I (RatFunc Qbar)) (hu : IsUnit D) (τ : I → Qbar)
-    (h : ∀ n i l, (D i l).denom.eval (x n) ≠ 0 ∧ (D⁻¹ i l).denom.eval (x n) ≠ 0) :
-    ∀ᶠ n in atTop, ∃ (L : IntermediateField ℚ ℂ) (_ : FiniteDimensional ℚ L)
-      (U C : Matrix I I L) (v : ℂ → Matrix I I ℂ),
-      (x 0 : ℂ) ∈ L ∧ (∀ i, (τ i : ℂ) ∈ L) ∧ IsUnit U ∧ IsUnit C ∧
-      L.val.mapMatrix U = v (x n) ∧
-      (∀ i l, AnalyticAt ℂ (fun t => v t i l) (x n : ℂ)) ∧
-      (∀ p ∈ orbitIdeal x hx (orbitProduct x D), ∀ m : ℕ,
-        MvPolynomial.eval₂Hom ((rationalGerm (x n : ℂ)).comp extendRat)
-          (fun ij : I × I => Germ.ofFun (fun t => v t ij.1 ij.2)) ((transport k hk D)^[m] p) = 0) ∧
-      ∀ m, L.val.mapMatrix C * v (x n) * diskProduct k D (x n) m =
-        (algebraMap Qbar ℂ).mapMatrix (orbitProduct x D (n+m)) := by
-  filter_upwards [normalization_with_germs hx hk hs D hu τ h] with n hn
-  obtain ⟨L,hL,U,C,v,hx₀,hτ,hU,hC,he,hv,_,hr,hp⟩ := hn
-  exact ⟨L,hL,U,C,v,hx₀,hτ,hU,hC,he,hv,hr,hp⟩
 
 end OMA.Bugeaud32RoundFour
 
@@ -3268,7 +2441,6 @@ theorem single_valued_algebraic_rational (S : Finset ℂ) (P : ℂ[X][X]) (hp : 
   exact ⟨leadingCoeff_ne_zero.mpr hp,N,fun z hz => (hGe z hz).symm.trans (hN z).symm⟩
 
 end OMA.Bugeaud32RoundFour
-
 
 namespace OMA.Bugeaud32RoundFive
 open Bugeaud32RoundThree Bugeaud32RoundFour Polynomial Filter
@@ -4140,243 +3312,6 @@ theorem common_primitive_for_iterates {F E I : Type*} [Field F] [CharZero F] [Fi
   exact ⟨p,(congrArg j hp).trans (aeval_algHom_apply j b.gen p).symm⟩
 
 end OMA.Bugeaud32RoundFive
-namespace OMA.Bugeaud32RoundFive
-
-open Filter Set Polynomial Bugeaud32RoundThree Bugeaud32RoundFour
-open scoped Topology Classical unitInterval
-
-/-- The open plane obtained by deleting the closed rightward ray from each point. -/
-def horizontalSlits (S : Finset ℂ) : Set ℂ :=
-  {z | ∀ c ∈ S, z.im ≠ c.im ∨ z.re < c.re}
-
-theorem isOpen_horizontalSlits (S : Finset ℂ) : IsOpen (horizontalSlits S) := by
-  have he : horizontalSlits S = ⋂ c : S, {z : ℂ | z.im ≠ c.val.im} ∪ {z | z.re < c.val.re} := by
-    ext z
-    simp [horizontalSlits]
-  rw [he]
-  exact isOpen_iInter_of_finite fun _ => (isOpen_ne_fun Complex.continuous_im continuous_const).union
-    (isOpen_lt Complex.continuous_re continuous_const)
-
-/-- Slide every point horizontally to a common vertical line to the left of all
-cuts, then slide vertically to its real point. Both segments remain in the domain. -/
-theorem horizontalSlits_contractible (S : Finset ℂ) : ContractibleSpace (horizontalSlits S) := by
-  obtain ⟨a, ha⟩ := (S.finite_toSet.image Complex.re).bddBelow
-  let x := a-1
-  have hx (c) (hc : c ∈ S) : x < Complex.re c := by
-    have hh := ha (Set.mem_image_of_mem Complex.re hc)
-    dsimp [x]; linarith
-  let Ω := horizontalSlits S
-  let axis (y : ℝ) : Ω := ⟨⟨x,y⟩,fun c hc => Or.inr (hx c hc)⟩
-  let proj : C(Ω,Ω) := ⟨fun z => axis z.val.im, by
-    apply Continuous.subtype_mk
-    simp only [Complex.mk_eq_add_mul_I]
-    fun_prop⟩
-  let center := axis 0
-  have h₁ : (ContinuousMap.id Ω).Homotopic proj := by
-    refine ⟨{ toFun := fun ⟨t,z⟩ => ⟨⟨(1-t.val)*z.val.re+t.val*x,z.val.im⟩,?_⟩
-              continuous_toFun := ?_, map_zero_left := ?_, map_one_left := ?_ }⟩
-    · intro c hc
-      rcases z.prop c hc with h|h
-      · exact Or.inl h
-      · apply Or.inr
-        change (1-t.val)*z.val.re+t.val*x < c.re
-        exact (convex_Iio (𝕜 := ℝ) c.re) h (hx c hc) (sub_nonneg.mpr t.prop.2) t.prop.1 (by ring)
-    · apply Continuous.subtype_mk
-      simp only [Complex.mk_eq_add_mul_I]
-      fun_prop
-    · intro z; apply Subtype.ext; apply Complex.ext <;> simp
-    · intro z; apply Subtype.ext; apply Complex.ext <;> simp [proj,axis]
-  have h₂ : proj.Homotopic (ContinuousMap.const Ω center) := by
-    refine ⟨{ toFun := fun ⟨t,z⟩ => axis ((1-t.val)*z.val.im)
-              continuous_toFun := ?_, map_zero_left := ?_, map_one_left := ?_ }⟩
-    · apply Continuous.subtype_mk
-      simp only [Complex.mk_eq_add_mul_I]
-      fun_prop
-    · intro z; simp [proj]
-    · intro z; simp [center]
-  exact (contractible_iff_id_nullhomotopic Ω).mpr ⟨center,h₁.trans h₂⟩
-
-abbrev RootGraph (P : ℂ[X][X]) := {u : ℂ × ℂ // biEval P u = 0}
-
-def rootProj (P : ℂ[X][X]) (u : RootGraph P) : ℂ := u.val.1
-
-/-- A continuous choice of a root of a locally split equation locally agrees
-with its unique sheet through the chosen root. -/
-private theorem sheet_eventually {A J : Type*} [TopologicalSpace A] [Finite J] (z : A)
-    (f : A → ℂ) (φ : J → A → ℂ) (hf : ContinuousAt f z) (hφ : ∀ i, ContinuousAt (φ i) z)
-    (hsep : Function.Injective (fun i => φ i z)) (i : J) (hi : φ i z = f z)
-    (hex : ∀ᶠ a in 𝓝 z, ∃ j, φ j a = f a) :
-    ∀ᶠ a in 𝓝 z, φ i a = f a := by
-  have h : ∀ᶠ a in 𝓝 z, ∀ j, j ≠ i → φ j a ≠ f a := by
-    apply eventually_all.mpr
-    intro j
-    by_cases he : j = i
-    · simp [he]
-    · have hne : φ j z - f z ≠ 0 := sub_ne_zero.mpr (hi ▸ hsep.ne he)
-      exact (((hφ j).sub hf).eventually_ne hne).mono fun a ha _ => sub_ne_zero.mp ha
-  filter_upwards [h,hex] with a ha he
-  obtain ⟨j,hj⟩ := he
-  exact (show j = i from by_contra fun h => ha j h hj) ▸ hj
-
-private theorem covering_of_sheets (P : ℂ[X][X]) (z : ℂ) (φ : Fin P.natDegree → ℂ → ℂ)
-    (hφ : ∀ᶠ t in 𝓝 z, (∀ i, AnalyticAt ℂ (φ i) t) ∧ Function.Injective (fun i => φ i t) ∧
-      ∀ w, biEval P (t,w) = 0 ↔ ∃ i, φ i t = w) :
-    IsEvenlyCovered (rootProj P) z (Fin P.natDegree) := by
-  obtain ⟨U,hU,ho,hz⟩ := mem_nhds_iff.mp hφ
-  let V := rootProj P ⁻¹' U
-  let b (v : V) := v.val.val.1
-  let w (v : V) := v.val.val.2
-  have hroot (v : V) : ∃ i, φ i (b v) = w v := ((hU v.prop).2.2 _).mp v.val.prop
-  let label (v : V) := (hroot v).choose
-  have hl (v : V) : φ (label v) (b v) = w v := (hroot v).choose_spec
-  have hlabel : Continuous label := by
-    apply continuous_iff_continuousAt.mpr
-    intro v
-    have hb : Continuous b := by unfold b; fun_prop
-    have hw : Continuous w := by unfold w; fun_prop
-    have hh := sheet_eventually v w (fun i x => φ i (b x)) hw.continuousAt
-      (fun i => ((hU v.prop).1 i).continuousAt.comp (f := b) hb.continuousAt)
-      (hU v.prop).2.1 (label v) (hl v) (.of_forall hroot)
-    apply (continuousAt_const (y := label v)).congr_of_eventuallyEq
-    exact hh.mono fun u hu => (hU u.prop).2.1 ((hl u).trans hu.symm)
-  let inv (u : U × Fin P.natDegree) : V :=
-    ⟨⟨(u.1.val,φ u.2 u.1.val),((hU u.1.prop).2.2 _).mpr ⟨u.2,rfl⟩⟩,u.1.prop⟩
-  refine ⟨inferInstance,U,hz,ho,ho.preimage (by fun_prop [rootProj]),⟨⟨
-    fun v => (⟨b v,v.prop⟩,label v),inv,?_,?_⟩,?_,?_⟩,fun _ => rfl⟩
-  · intro v
-    exact Subtype.ext (Subtype.ext (Prod.ext rfl (hl v)))
-  · intro u
-    apply Prod.ext
-    · rfl
-    · exact (hU u.1.prop).2.1 (hl (inv u))
-  · exact (Continuous.subtype_mk (by unfold b; fun_prop) _).prodMk hlabel
-  · apply continuous_prod_of_discrete_right.mpr
-    intro i
-    apply Continuous.subtype_mk
-    apply Continuous.subtype_mk
-    exact continuous_subtype_val.prodMk (continuous_iff_continuousAt.mpr fun u =>
-      ((hU u.prop).1 i).continuousAt.comp continuous_subtype_val.continuousAt)
-
-private def ordinaryPoint (P : ℂ[X][X]) (z : ℂ) : Prop := ∃ φ : Fin P.natDegree → ℂ → ℂ,
-  ∀ᶠ t in 𝓝 z, (∀ i, AnalyticAt ℂ (φ i) t) ∧ Function.Injective (fun i => φ i t) ∧
-    ∀ w, biEval P (t,w) = 0 ↔ ∃ i, φ i t = w
-
-private theorem ordinary_off_finite (P : ℂ[X][X]) (hd : 0 < P.natDegree)
-    (hr : P.resultant P.derivative ≠ 0) :
-    ∃ S : Finset ℂ, ∀ z ∉ S, ordinaryPoint P z := by
-  have hf : {z | ¬ordinaryPoint P z}.Finite :=
-    Filter.mem_cofinite.mp (ordinary_algebraic_branches P hd hr)
-  exact ⟨hf.toFinset, fun z hz => by simpa only [Set.Finite.mem_toFinset,Set.mem_ofPred_eq,not_not] using hz⟩
-
-/-- The projection of the algebraic root graph is a covering outside a finite set. -/
-theorem algebraic_root_covering (P : ℂ[X][X]) (hd : 0 < P.natDegree)
-    (hr : P.resultant P.derivative ≠ 0) :
-    ∃ S : Finset ℂ, IsCoveringMapOn (rootProj P) (↑S : Set ℂ)ᶜ := by
-  obtain ⟨S,hS⟩ := ordinary_off_finite P hd hr
-  exact ⟨S,fun z hz => by
-    obtain ⟨φ,hφ⟩ := hS z hz
-    exact (covering_of_sheets P z φ hφ).to_isEvenlyCovered_preimage⟩
-
-/-- Through each prescribed root there is a holomorphic branch on the whole slit plane. -/
-theorem slit_branch (P : ℂ[X][X]) (hd : 0 < P.natDegree)
-    (hr : P.resultant P.derivative ≠ 0) :
-    ∃ S : Finset ℂ, ∀ z₀ ∈ horizontalSlits S, ∀ w₀, biEval P (z₀,w₀) = 0 →
-      ∃ G : ℂ → ℂ, AnalyticOnNhd ℂ G (horizontalSlits S) ∧ G z₀ = w₀ ∧
-        ∀ z ∈ horizontalSlits S, biEval P (z,G z) = 0 := by
-  obtain ⟨S,hS⟩ := ordinary_off_finite P hd hr
-  let Ω := horizontalSlits S
-  have ho := isOpen_horizontalSlits S
-  have hex (z : Ω) : z.val ∉ S := fun h => (z.prop z.val h).elim (fun a => a rfl) (lt_irrefl _)
-  have cov : IsCoveringMapOn (rootProj P) (↑S : Set ℂ)ᶜ := by
-    intro z hz
-    obtain ⟨φ,hφ⟩ := hS z hz
-    exact (covering_of_sheets P z φ hφ).to_isEvenlyCovered_preimage
-  let : ContractibleSpace Ω := horizontalSlits_contractible S
-  let : LocallyPathConnectedSpace Ω := ho.locallyPathConnectedSpace
-  refine ⟨S,fun z₀ hz₀ w₀ hw₀ => ?_⟩
-  let zstart : Ω := ⟨z₀,hz₀⟩
-  let root : RootGraph P := ⟨(z₀,w₀),hw₀⟩
-  obtain ⟨F,⟨hbase,hproj⟩,-⟩ := cov.existsUnique_continuousMap_lifts
-    (⟨Subtype.val,continuous_subtype_val⟩ : C(Ω,ℂ)) (a₀ := zstart) (e₀ := root) rfl hex
-  let g (z : Ω) := (F z).val.2
-  have hg : Continuous g := (continuous_snd.comp continuous_subtype_val).comp F.continuous
-  let G (z : ℂ) := if h : z ∈ Ω then g ⟨z,h⟩ else 0
-  have hval (z : Ω) : G z.val = g z := dif_pos z.prop
-  have hroot (z : Ω) : biEval P (z.val,G z.val) = 0 := by
-    have he : (F z).val.1 = z.val := congrFun hproj z
-    rw [hval,← he]
-    exact (F z).prop
-  refine ⟨G,?_,(hval zstart).trans (congrArg (fun u : RootGraph P => u.val.2) hbase),
-    fun z hz => hroot ⟨z,hz⟩⟩
-  intro z hz
-  have hcg : ContinuousOn G Ω := continuousOn_iff_continuous_domRestrict.mpr
-    (hg.congr fun a => (hval a).symm)
-  obtain ⟨φ,hφ⟩ := hS z (hex ⟨z,hz⟩)
-  obtain ⟨i,hi⟩ := (hφ.self_of_nhds.2.2 _).mp (hroot ⟨z,hz⟩)
-  have hh := sheet_eventually z G φ ((hcg z hz).continuousAt (ho.mem_nhds hz))
-    (fun j => (hφ.self_of_nhds.1 j).continuousAt) hφ.self_of_nhds.2.1 i hi (by
-      filter_upwards [hφ,ho.mem_nhds hz] with t ht htΩ using (ht.2.2 _).mp (hroot ⟨t,htΩ⟩))
-  exact (hφ.self_of_nhds.1 i).congr hh
-
-end OMA.Bugeaud32RoundFive
-
-namespace OMA.Bugeaud32RoundFive
-open scoped Classical
-/-- A rotation makes the horizontal slit heights distinct on any finite set. -/
-theorem separate_slit_heights (S : Finset ℂ) :
-    ∃ u : ℂ, ‖u‖ = 1 ∧ Set.InjOn (fun z : ℂ => (u*z).im) (↑S : Set ℂ) := by
-  let V := (S ×ˢ S).image (fun a : ℂ × ℂ => (a.2.im-a.1.im)/(a.1.re-a.2.re))
-  obtain ⟨t,ht⟩ := V.finite_toSet.bddAbove
-  let θ := t+1
-  let v : ℂ := ⟨1,θ⟩
-  have hv : v ≠ 0 := fun h => one_ne_zero (congrArg Complex.re h)
-  refine ⟨v / (‖v‖ : ℂ),by simp [Complex.norm_real,norm_ne_zero_iff.mpr hv],?_⟩
-  intro a ha b hb he
-  have h (z : ℂ) : (v / (‖v‖ : ℂ) * z).im = (z.im+θ*z.re)/‖v‖ := by
-    rw [div_mul_eq_mul_div,Complex.div_ofReal_im]
-    simp [v,Complex.mul_im]
-  change (v / (‖v‖ : ℂ) * a).im = (v / (‖v‖ : ℂ) * b).im at he
-  rw [h,h] at he
-  have hEq := (div_left_inj' (norm_ne_zero_iff.mpr hv)).mp he
-  by_cases hr : a.re = b.re
-  · exact Complex.ext hr (by linarith [congrArg (θ * ·) hr])
-  have hm : (b.im-a.im)/(a.re-b.re) ∈ V :=
-    Finset.mem_image.mpr ⟨(a,b),Finset.mem_product.mpr ⟨ha,hb⟩,rfl⟩
-  have hθ : (b.im-a.im)/(a.re-b.re) = θ := (div_eq_iff (sub_ne_zero.mpr hr)).mpr (by linarith)
-  exact False.elim (by have := ht hm; rw [hθ] at this; dsimp [θ] at this; linarith)
-
-end OMA.Bugeaud32RoundFive
-
-namespace OMA.Bugeaud32RoundFive
-open Bugeaud32RoundFour
-open scoped Topology Classical unitInterval
-
-/-- Lift the specified access path backwards from a good root of its endpoint.
-The other endpoint of the lift is still in the unit disk. The exceptional
-images only have to be avoided in the interior and at the disk endpoint. -/
-theorem lift_access_to_good_root (S : Finset ℂ) {N : ℕ} (hN : S.card < N)
-    (γ : C(unitInterval,ℂ)) (hγ : ∀ t, γ t ≠ 0) (hstart : ‖γ 0‖ < 1)
-    (havoid : ∀ t ≠ 1, ∀ s ∈ S, γ t ≠ s^N) :
-    ∃ Γ : C(unitInterval,ℂ), (∀ t, (Γ t)^N = γ t) ∧ ‖Γ 0‖ < 1 ∧ ∀ t, Γ t ∉ S := by
-  obtain ⟨w,hw,hpow⟩ := power_fibre_escapes S (hγ 1) hN
-  let U := {z : ℂ // z ≠ 0}
-  let f : C(unitInterval,U) := ⟨fun t => ⟨γ (unitInterval.symm t),hγ _⟩,by fun_prop⟩
-  have hw' : w ≠ 0 := fun he => hγ 1 (hpow.symm.trans (by simp [he,show N ≠ 0 by omega]))
-  have hv : f 0 = (⟨w^N,pow_ne_zero _ hw'⟩ : U) := Subtype.ext (by simp [f,hpow])
-  obtain ⟨g,hg,hzero⟩ := (isCoveringMap_npow (𝕜 := ℂ) N (by exact_mod_cast (show N ≠ 0 by omega))).exists_path_lifts
-    f (⟨w,hw'⟩ : U) hv
-  let Γ : C(unitInterval,ℂ) := ⟨fun t => (g (unitInterval.symm t)).val,by fun_prop⟩
-  have hl (t) : (Γ t)^N = γ t := by
-    simpa [Γ,f] using congrArg Subtype.val (congrFun hg (unitInterval.symm t))
-  refine ⟨Γ,hl,?_,fun t ht => ?_⟩
-  · by_contra! hn
-    exact (not_lt_of_ge (one_le_pow₀ (n := N) hn)) (by simpa only [← norm_pow,hl] using hstart)
-  · by_cases he : t = 1
-    · subst t
-      simp [Γ,hzero,hw] at ht
-    · exact havoid t he (Γ t) ht (hl t).symm
-
-end OMA.Bugeaud32RoundFive
 
 namespace OMA.Bugeaud32RoundFive
 open Bugeaud32RoundOne Bugeaud32RoundThree Bugeaud32RoundFour Polynomial Filter Metric
@@ -5090,9 +4025,6 @@ theorem regularPoint_of_diskRegularity (reg : DiskRegularity) : RegularPointInde
     (reg I k B hk a ha D hD hstep _ hξ)
   exact Subtype.ext (congrFun hrow j)
 
-theorem h1_of_diskRegularity (reg : DiskRegularity) : OMA.R_Bugeaud32_adamczewski_faverjon_R1.H1 :=
-  h1_of_regularPoint (regularPoint_of_diskRegularity reg)
-
 end OMA.Bugeaud32RoundFive
 
 namespace OMA.Bugeaud32RoundFive
@@ -5204,121 +4136,6 @@ theorem regularity_change_center {U : Set ℂ} (hU : IsPreconnected U) {ξ η : 
 end OMA.Bugeaud32RoundFive
 
 namespace OMA.Bugeaud32RoundFive
-open Bugeaud32RoundThree Bugeaud32RoundFour Filter Set Polynomial
-open scoped Topology Classical
-
-theorem dense_horizontalSlits (S : Finset ℂ) : Dense (horizontalSlits S) := by
-  have him : IsOpenQuotientMap Complex.im := ⟨fun t => ⟨⟨0,t⟩,rfl⟩,Complex.continuous_im,Complex.isOpenMap_im⟩
-  induction S using Finset.induction_on with
-  | empty => simp [horizontalSlits]
-  | insert c S _ ih =>
-    let A := Complex.im ⁻¹' ({c.im} : Set ℝ)ᶜ
-    have hd : Dense A := him.dense_preimage_iff.mpr (dense_compl_singleton _)
-    apply (ih.inter_of_isOpen_right hd (isOpen_compl_singleton.preimage Complex.continuous_im)).mono
-    rintro z ⟨hs,hc⟩ t ht
-    rcases Finset.mem_insert.mp ht with rfl|ht
-    · exact Or.inl hc
-    · exact hs t ht
-
-/-- If the two sides agree with one analytic extension at each ordinary point
-on the cuts, those local extensions glue, and the original branch is rational. -/
-theorem rational_of_removable_slits (S : Finset ℂ) (P : ℂ[X][X]) (hP : P ≠ 0) (G : ℂ → ℂ)
-    (hG : AnalyticOnNhd ℂ G (horizontalSlits S))
-    (he : ∀ z ∈ horizontalSlits S, biEval P (z,G z) = 0)
-    (hcross : ∀ z ∉ S, z ∉ horizontalSlits S →
-      ∃ f : ℂ → ℂ, AnalyticAt ℂ f z ∧ f =ᶠ[𝓝[horizontalSlits S] z] G ∧ biEval P (z,f z) = 0) :
-    ∃ N : ℂ[X], ∀ z ∈ horizontalSlits S, P.leadingCoeff.eval z * G z = N.eval z := by
-  let Ω := horizontalSlits S
-  let U := (↑S : Set ℂ)ᶜ
-  have ho := isOpen_horizontalSlits S
-  have hU : IsOpen U := S.finite_toSet.isClosed.isOpen_compl
-  have hsub : Ω ⊆ U := fun z hz h => (hz z h).elim (fun e => e rfl) (lt_irrefl _)
-  let Q (z : ℂ) (f : ℂ → ℂ) := z ∈ U → AnalyticAt ℂ f z ∧ f =ᶠ[𝓝[Ω] z] G ∧ biEval P (z,f z) = 0
-  have hlocal (z : ℂ) : ∃ f : ℂ → ℂ, Q z f := by
-    by_cases hz : z ∈ U
-    · by_cases h : z ∈ Ω
-      · exact ⟨G,fun _ => ⟨hG z h,.rfl,he z h⟩⟩
-      · obtain ⟨f,hf⟩ := hcross z hz h
-        exact ⟨f,fun _ => hf⟩
-    · exact ⟨G,fun h => (hz h).elim⟩
-  choose f hf using hlocal
-  let g (z : ℂ) := f z z
-  have heq (z : ℂ) (hz : z ∈ U) : f z =ᶠ[𝓝 z] g := by
-    obtain ⟨V,hV,hVo,hzV⟩ := mem_nhds_iff.mp (eventually_nhdsWithin_iff.mp (hf z hz).2.1)
-    filter_upwards [hU.mem_nhds hz,hVo.mem_nhds hzV,(hf z hz).1.eventually_analyticAt] with w hw hwV han
-    have : NeBot (𝓝[Ω] w) := mem_closure_iff_nhdsWithin_neBot.mp (dense_horizontalSlits S w)
-    apply tendsto_nhds_unique_of_eventuallyEq (l := 𝓝[Ω] w) (han.continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
-      ((hf w hw).1.continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
-    apply EventuallyEq.trans _ (hf w hw).2.1.symm
-    filter_upwards [mem_nhdsWithin_of_mem_nhds (hVo.mem_nhds hwV),self_mem_nhdsWithin] with t ht htΩ using hV ht htΩ
-  obtain ⟨_,N,hN⟩ := single_valued_algebraic_rational S P hP g
-    (fun z hz => ((hf z hz).1.congr (heq z hz)).differentiableAt) (fun z hz => (hf z hz).2.2)
-  refine ⟨N,fun z hz => ?_⟩
-  have hv := ((hf z (hsub hz)).2.1.filter_mono (le_of_eq (nhdsWithin_eq_nhds.mpr (ho.mem_nhds hz)).symm)).self_of_nhds
-  exact (congrArg (P.leadingCoeff.eval z * ·) hv.symm).trans (hN z (hsub hz))
-
-end OMA.Bugeaud32RoundFive
-
-namespace OMA.Bugeaud32RoundFive
-open Bugeaud32RoundOne Bugeaud32RoundTwo Bugeaud32RoundThree Bugeaud32RoundFour
-open Polynomial Filter Metric IntermediateField Module
-open scoped Classical Topology BigOperators
-
-/-- An algebraic meromorphic germ at zero satisfying a scalar Mahler equation
-is rational. This is the remaining global branch assertion in scalar form. -/
-def AlgebraicMahlerRational : Prop :=
-  ∀ (k : ℕ) (hk : 2 ≤ k) (g : Mero 0), IsIntegral (RatFunc ℂ) g →
-    (∃ (d : ℕ) (c : Fin (d+1) → RatFunc ℂ), (∃ j, c j ≠ 0) ∧
-      ∑ j, c j • (meroPower k (by omega : 0 < k))^[j.val] g = 0) →
-    g ∈ (rationalMero 0).range
-
-/-- Finiteness of the actual algebraic subfield gives the scalar equation.
-Meromorphic uniqueness transfers the resulting rational identity from the
-origin to the later center where the auxiliary construction produced its relation. -/
-theorem diskRegularity_of_algebraicMahlerRational (h : AlgebraicMahlerRational) : DiskRegularity := by
-  intro I _ _ k B hk a ha D hD hstep ξ hξ
-  let F := RatFunc ℂ
-  let U := ball (0 : ℂ) 1
-  have hf (i : I) : MeromorphicOn (series (a i)) U := fun z hz => (analytic_series (ha i) z hz).meromorphicAt
-  have hξU : ξ ∈ U := by change ξ ∈ ball 0 1; rw [mem_ball_zero_iff]; linarith
-  apply regularity_change_center (convex_ball (0:ℂ) 1).isPreconnected (mem_ball_self one_pos)
-    hξU (fun i => series (a i)) hf
-  let f (i : I) := seriesMero (a i) (ha i)
-  let A := IntermediateField.adjoin F (Set.range f)
-  change ∀ y : A, IsIntegral F y → y ∈ (algebraMap F A).range
-  intro y hy
-  have hy' : IsIntegral F (y : Mero 0) := hy.map A.val
-  obtain ⟨θ,_,hθ,hrep⟩ := disk_field_iterates D hD (by omega : 0 < k) a ha hstep
-  let L := IntermediateField.adjoin F ({θ} : Set (Mero 0))
-  let : FiniteDimensional F L := IntermediateField.finiteDimensional_adjoin (by
-    rintro z (rfl : z = θ)
-    exact hθ)
-  let σ := meroPower k (by omega : 0 < k)
-  let m := finrank F L
-  have hmem (i : Fin (m+1)) : σ^[i.val] (y : Mero 0) ∈ L := by
-    obtain ⟨p,hp⟩ := hrep y y.prop hy' i.val
-    rw [show σ^[i.val] (y : Mero 0) = _ from hp]
-    let t : L := ⟨θ,subset_adjoin F _ (Set.mem_singleton _)⟩
-    change aeval (L.val t) p ∈ L
-    rw [aeval_algHom_apply]
-    exact (aeval t p).prop
-  let z (i : Fin (m+1)) : L := ⟨_,hmem i⟩
-  have hd : ¬LinearIndependent F z := by
-    intro hi
-    simpa [m] using hi.fintype_card_le_finrank
-  obtain ⟨c,hc,i,hi⟩ := Fintype.not_linearIndependent_iff.mp hd
-  obtain ⟨r,hr⟩ := h k hk y hy' ⟨m,c,⟨i,hi⟩,by
-    change ∑ j, c j • L.val (z j) = 0
-    simpa only [map_sum,map_smul,map_zero] using congrArg L.val hc⟩
-  exact ⟨r,Subtype.ext hr⟩
-
-theorem h1_of_algebraicMahlerRational (h : AlgebraicMahlerRational) :
-    OMA.R_Bugeaud32_adamczewski_faverjon_R1.H1 :=
-  h1_of_diskRegularity (diskRegularity_of_algebraicMahlerRational h)
-
-end OMA.Bugeaud32RoundFive
-
-namespace OMA.Bugeaud32RoundFive
 open Bugeaud32RoundThree Bugeaud32RoundFour Polynomial Filter
 open scoped Topology Classical
 
@@ -5349,62 +4166,6 @@ theorem primitive_polynomial {E : Type*} [Field E] [Algebra (RatFunc ℂ) E] {θ
   have hmap : (P.map e).resultant (P.derivative.map e) = 0 := by
     rw [natDegree_map_eq_of_injective hinj,natDegree_map_eq_of_injective hinj,resultant_map_map,hz,map_zero]
   exact (resultant_eq_zero_iff.mp hmap).2 (by rwa [← derivative_map])
-
-/-- Substituting a rational-polynomial expression in the primitive element
-preserves its transported equation on every ordinary local sheet. -/
-theorem polynomial_identity_on_sheet {F E U : Type*} [Field F] [Field E] [Algebra F E]
-    [Field U] [Algebra F U] (ρ : F →+* F) (σ : E →+* E)
-    (hs : σ.comp (algebraMap F E) = (algebraMap F E).comp ρ)
-    (P : F[X]) {g θ : E} (hg : aeval g P = 0) (Q : F[X]) (hQ : σ g = aeval θ Q)
-    {u : U} (hu : aeval u (minpoly F θ) = 0) :
-    aeval (aeval u Q) (P.map ρ) = 0 := by
-  have hz : aeval θ ((P.map ρ).comp Q) = 0 := by
-    rw [aeval_def,eval₂_comp',show Q.eval₂ (algebraMap F E) θ = aeval θ Q from rfl,← hQ]
-    rw [eval₂_map,← hs,← hom_eval₂]
-    exact (congrArg σ hg).trans (map_zero _)
-  obtain ⟨S,hS⟩ := minpoly.dvd F θ hz
-  have he := congrArg (aeval u) hS
-  rw [map_mul,hu,zero_mul] at he
-  simpa only [aeval_def,eval₂_comp'] using he
-
-end OMA.Bugeaud32RoundFive
-
-namespace OMA.Bugeaud32RoundFive
-open Bugeaud32RoundThree Bugeaud32RoundFour Polynomial Filter
-open scoped Topology Classical
-
-/-- Outside one finite set, every local sheet of the primitive element is a
-meromorphic germ satisfying its original minimal polynomial. The exceptional
-set depends only on the primitive element. -/
-theorem primitive_local_sheets {E : Type*} [Field E] [Algebra (RatFunc ℂ) E] {θ : E}
-    (hθ : IsIntegral (RatFunc ℂ) θ) :
-    ∃ (P : ℂ[X][X]) (S : Finset ℂ), 0 < P.natDegree ∧ P.resultant P.derivative ≠ 0 ∧
-      ∀ ξ ∉ S, ∃ φ : Fin P.natDegree → ℂ → ℂ, (∀ i, ∃ h : AnalyticAt ℂ (φ i) ξ,
-          aeval (meroOf (φ i) h.meromorphicAt) (minpoly (RatFunc ℂ) θ) = 0) ∧
-        ∀ᶠ z in 𝓝 ξ, Function.Injective (fun i => φ i z) ∧
-          ∀ w, biEval P (z,w) = 0 ↔ ∃ i, φ i z = w := by
-  obtain ⟨P,d,hd,hpoly,hdeg,hres⟩ := primitive_polynomial hθ
-  have h := ordinary_algebraic_branches P hdeg hres
-  let S := (mem_cofinite.mp h).toFinset
-  refine ⟨P,S,hdeg,hres,fun ξ hξ => ?_⟩
-  have hh : ξ ∈ {z | ∃ φ : Fin P.natDegree → ℂ → ℂ, ∀ᶠ t in 𝓝 z,
-      (∀ i, AnalyticAt ℂ (φ i) t) ∧ Function.Injective (fun i => φ i t) ∧
-        ∀ w, biEval P (t,w) = 0 ↔ ∃ i, φ i t = w} := by
-    exact not_not.mp (fun hn => hξ ((mem_cofinite.mp h).mem_toFinset.mpr hn))
-  obtain ⟨φ,hφ⟩ := hh
-  refine ⟨φ,fun i => ?_,hφ.mono fun z hz => hz.2⟩
-  let hi := hφ.self_of_nhds.1 i
-  let u := meroOf (φ i) hi.meromorphicAt
-  refine ⟨hi,?_⟩
-  have hroot : aeval u (P.map (algebraMap ℂ[X] (RatFunc ℂ))) = 0 := by
-    apply Subtype.ext
-    change (meroRing ξ).subtype ((P.map _).eval₂ (rationalMero ξ) u) = 0
-    rw [hom_eval₂]
-    apply (polynomial_branch_germ ξ (φ i) P).trans
-    apply Germ.coe_eq.mpr
-    exact (hφ.filter_mono nhdsWithin_le_nhds).mono fun t ht => (ht.2.2 _).mpr ⟨i,rfl⟩
-  rw [hpoly,map_mul,aeval_C] at hroot
-  exact (mul_eq_zero.mp hroot).resolve_left ((map_ne_zero (algebraMap (RatFunc ℂ) (Mero ξ))).mpr hd)
 
 end OMA.Bugeaud32RoundFive
 
@@ -5503,36 +4264,6 @@ theorem diskRegularity_of_primitiveDiskRationality (h : PrimitiveDiskRationality
   change rationalMero 0 (p.eval r) = y.val
   rw [hp,← hr]
   exact (aeval_algebraMap_apply_eq_algebraMap_eval r p).symm
-
-theorem h1_of_primitiveDiskRationality (h : PrimitiveDiskRationality) : OMA.R_Bugeaud32_adamczewski_faverjon_R1.H1 :=
-  h1_of_diskRegularity (diskRegularity_of_primitiveDiskRationality h)
-
-/-- Add all exceptional power images to the slits. The prescribed inverse
-power and primitive sheet lift together on the resulting domain. -/
-theorem slit_pullback_lifts (S T : Finset ℂ) {N : ℕ} (hN : N ≠ 0) (P : ℂ[X][X])
-    (hc : IsCoveringMapOn (rootProj P) (↑T : Set ℂ)ᶜ) :
-    let Ω := horizontalSlits (insert 0 (S ∪ T.image (fun z => z^N)))
-    ∀ (a : Ω) (w : ℂ), w^N = a.val → ∀ (b : RootGraph P), rootProj P b = w →
-      ∃ (R : C(Ω,ℂ)) (F : C(Ω,RootGraph P)), R a = w ∧ F a = b ∧
-        ∀ z, (R z)^N = z.val ∧ R z ∉ T ∧ rootProj P (F z) = R z := by
-  let V := insert (0:ℂ) (S ∪ T.image (fun z => z^N))
-  let Ω := horizontalSlits V
-  let : ContractibleSpace Ω := horizontalSlits_contractible V
-  let : LocallyPathConnectedSpace Ω := (isOpen_horizontalSlits V).locallyPathConnectedSpace
-  dsimp only
-  intro a w hw b hb
-  have hz (z : Ω) : z.val ∉ V := fun h => (z.prop _ h).elim (fun e => e rfl) (lt_irrefl _)
-  let j : C(Ω,ℂ) := ⟨Subtype.val,continuous_subtype_val⟩
-  obtain ⟨R,⟨hR,hp⟩,_⟩ := (isCoveringMapOn_npow (𝕜 := ℂ) N (by exact_mod_cast hN)).existsUnique_continuousMap_lifts
-    j (a₀ := a) (e₀ := w) hw (fun z h => hz z (by
-      rw [show z.val = 0 from h]
-      exact Finset.mem_insert_self 0 _))
-  have hpow (z : Ω) : (R z)^N = z.val := congrFun hp z
-  have havoid (z : Ω) : R z ∉ T := fun ha => hz z (Finset.mem_insert_of_mem
-    (Finset.mem_union_right _ (hpow z ▸ (Finset.mem_image_of_mem _ ha))))
-  obtain ⟨F,⟨hF,hf⟩,_⟩ := hc.existsUnique_continuousMap_lifts R (a₀ := a) (e₀ := b)
-    (hb.trans hR.symm) havoid
-  exact ⟨R,F,hR,hF,fun z => ⟨hpow z,havoid z,congrFun hf z⟩⟩
 
 end OMA.Bugeaud32RoundFive
 
@@ -5830,7 +4561,6 @@ theorem primitiveDiskRationality : PrimitiveDiskRationality := by
   exact ((congrArg (P.leadingCoeff.eval z * ·) hez).symm.trans (hN z hz)).symm
 
 end OMA.Bugeaud32RoundSix
-
 
 section Bugeaud32R1H1R1H2Bridge
 
