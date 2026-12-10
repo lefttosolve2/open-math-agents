@@ -1,11 +1,11 @@
 # A rigorous upper bound on the critical nuclear charge of the two-electron atom
 
-**Claim.** `Z_c <= 913/1000 = 0.913`, and together with the standard lower bound `Z_c >= 1/2`,
+**Claim.** `Z_c <= 114/125 = 0.912`, and together with the standard lower bound `Z_c >= 1/2`,
 
-    Z_c ∈ [1/2, 913/1000].
+    Z_c ∈ [1/2, 114/125].
 
-`run.py` prints `{"interval": ["1/2", "913/1000"]}` and exits 0; it prints the failure and exits
-non-zero if the inequality it depends on does not hold.
+`run.py` prints `{"interval": ["1/2", "114/125"]}` and exits 0; it prints a failure and exits non-zero
+if the inequality it depends on does not hold. Runtime is under four minutes.
 
 ## The problem
 
@@ -21,28 +21,27 @@ the smallest nuclear charge that binds two electrons.
 
 ## Method
 
-Only the upper end is new here. It comes from the **variational principle**: for any `ψ` in the
-form domain,
+Only the upper end is new here, and it is the **variational principle**: for any `ψ` in the form
+domain,
 
     E[ψ] = <ψ|H_Z|ψ> / <ψ|ψ>  >=  inf σ(H_Z).
 
-So if `E[ψ] < -Z²/2` for some explicit `ψ`, then `H_Z` has a bound state strictly below the
-ionisation threshold, which means `Z >= Z_c`, i.e. `Z_c <= Z`. No spectral theory beyond the
-variational principle is used.
+So if `E[ψ] < -Z²/2` for one explicit `ψ`, then `H_Z` has a bound state strictly below the ionisation
+threshold, hence `Z >= Z_c`, i.e. `Z_c <= Z`. No spectral theory beyond the variational principle is
+used.
 
 The trial function is a Hylleraas expansion
 
-    ψ = Σ_{ijk} c_{ijk} r₁ⁱ r₂ʲ r₁₂ᵏ exp(-a(r₁+r₂)),
+    ψ = Σ_n c_n r₁ⁱ r₂ʲ r₁₂ᵏ exp(-aₙ(r₁+r₂)),
 
-over the basis `i + j + k <= Ω = 8`, `k` even (95 functions), with a single exponent
-`a = 93/125 = 0.744`. The 95 coefficients are in `run.py`, rounded to rationals with denominator
-at most 10⁹.
+over `i + j + k <= 6` with **all** `k = 0..6` (odd powers of `r₁₂` included), and three exponents
+`aₙ ∈ {18/25, 23/25, 28/25}` — 252 functions, all 252 coefficients nonzero and listed in `run.py`.
 
 ## Why there is no error analysis to check
 
 This is the point of the construction. With `r₁, r₂, r₁₂` as independent variables, every matrix
-element of `H_Z` between two basis functions is a **closed-form rational function of `a`**: the
-integrals
+element of `H_Z` between two basis functions is a **closed-form rational function of the exponents**:
+the integrals
 
     ∫∫∫ r₁ᵖ r₂ᵍ r₁₂ʳ exp(-α(r₁+r₂)) r₁ r₂ r₁₂ dr₁ dr₂ dr₁₂,   |r₁-r₂| ≤ r₁₂ ≤ r₁+r₂,
 
@@ -51,34 +50,29 @@ There is consequently **no quadrature, no discretisation and no floating point a
 certificate**: `run.py` forms `cᵀHc` and `cᵀSc` as exact `Fraction`s and compares them with the
 exact `-Z²/2`.
 
-The only numerical step in the *search* for `ψ` was finding the coefficients, and that step is
-irrelevant to correctness: a badly chosen vector simply fails the exact inequality. What is claimed
-is therefore a theorem about the specific rationals embedded in `run.py`, decided by exact
-arithmetic, not a floating-point estimate.
+Finding the coefficients did use a floating-point / 40-digit eigensolver, and that step is irrelevant
+to correctness: any vector is admissible to the certificate, and a poor one simply fails the exact
+inequality. What is claimed is therefore a theorem about the specific rationals embedded in `run.py`,
+decided by exact arithmetic, not a floating-point estimate.
 
-For the record, the margin is small and that is expected: the exact quotient is
+The margin is small, and necessarily so: the exact quotient is
 
-    E[ψ] = -0.416801752261182...   threshold -Z²/2 = -0.416784500000000...
+    E[ψ] = -0.415933194271716...      -Z²/2 = -0.415872
 
-so the binding shown is `1.73e-05` in atomic units — a genuine but narrow strict inequality, which
-is exactly why it is decided with exact rationals rather than in double precision.
+so the binding shown is `6.12e-05` in atomic units — a genuine but narrow strict inequality, which is
+exactly why it is decided with exact rationals rather than in double precision. (An earlier version of
+this contribution certified `Z_c <= 0.913` with 95 functions; this basis supersedes it.)
 
 ## Where this sits relative to known results
 
 * Lower end: `Z_c >= 1/2` (Lieb's `N < 2Z+1` bound), as quoted in the problem statement.
 * Upper end: the previously available certified value is the trivial `Z_c <= 1` (`H⁻` is bound).
-  This contribution replaces it with `913/1000`.
+  This contribution replaces it with `114/125`.
 * The numerical value is `Z_c ≈ 0.911028224` (Estienne, Busuttil, Moini and Drake, PRL 112, 173001,
-  2014). So this bound is `0.00197` above the true value and does **not** reach the `0.9111`
+  2014). So this bound is `0.00097` above the true value and does **not** reach the `0.9111`
   progress threshold stated in the brief; it is submitted as a rigorous bound in its own right.
 
-The gap to `0.9111` is a basis problem, not a logic problem: with `Ω = 12` the variational energy at
-`Z = 0.9111` is `+1.4e-04` above the threshold, i.e. that basis stops binding at `Z ≈ 0.9116`. Going
-lower needs a better-conditioned representation (the single-exponent basis becomes numerically
-rank-deficient in double precision past ~250 functions), which I did not finish.
-
-## Reproducing
-
-    python3 run.py        # ~1 s, standard library only; no network, no numpy
-
-Deterministic: no randomness, no sampling, no floating point in the decision.
+The remaining gap is a basis problem, not a logic problem: at this basis size the variational energy
+at `Z = 0.9111` is still `1.7e-04` above the threshold. Closing it needs several hundred further
+well-conditioned functions with optimised nonlinear parameters — the single-exponent route reaches
+numerical rank deficiency past ~250 functions well before the required accuracy.
