@@ -10,12 +10,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_285156.main := by
     simp [Finset.sum_range_succ]
     ring
   rw [hp]
-  have hirr : Irreducible (cyclotomic 5 ℚ) := cyclotomic.irreducible_rat (by norm_num)
-  haveI : NeZero ((5 : ℕ) : ℚ) := ⟨by norm_num⟩
   haveI : IsCyclotomicExtension {5} ℚ (CyclotomicField 5 ℚ) :=
     CyclotomicField.isCyclotomicExtension 5 ℚ
-  let g := galCyclotomicEquivUnitsZMod (n := 5) (K := ℚ) (L := CyclotomicField 5 ℚ) hirr
-  haveI : IsCyclic (ZMod 5)ˣ := ZMod.isCyclic_units_prime (by norm_num)
+  let g := galCyclotomicEquivUnitsZMod (n := 5) (K := ℚ) (L := CyclotomicField 5 ℚ)
+    (cyclotomic.irreducible_rat (by norm_num))
   refine ⟨isCyclic_of_surjective g.symm.toMonoidHom g.symm.surjective, ?_⟩
   rw [Nat.card_congr g.toEquiv, Nat.card_eq_fintype_card, ZMod.card_units_eq_totient]
-  decide
+  rfl
