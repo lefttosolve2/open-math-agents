@@ -317,12 +317,192 @@ theorem attains_31 :
   intro j
   fin_cases j <;> decide +kernel
 
-/-- All eligible prime orders through 31, with no remaining assumptions. -/
-theorem small_prime_orders (p : ℕ) (prime : p.Prime) (lower : 5 ≤ p) (upper : p ≤ 31) :
+/-- A single forward simulation certifies all box/token visits. -/
+private theorem complete_of_bitmap {n : ℕ} (w : List (Fin n × Fin n)) :
+    let index : Fin n → Fin n → Fin (n * n) := fun i j => finProdFinEquiv (i, j)
+    let enter : ℕ → Fin n → Fin n → ℕ := fun mask i j => mask ||| 2 ^ (index i j).val
+    let initial : Vector (Fin n) n × ℕ :=
+      (Vector.ofFn id, (List.finRange n).foldl (fun m i => enter m i i) 0)
+    let move : (Vector (Fin n) n × ℕ) → Fin n × Fin n → Vector (Fin n) n × ℕ := fun state p =>
+      let next := state.1.swap p.1.val p.2.val p.1.isLt p.2.isLt
+      (next, enter (enter state.2 p.1 next[p.1.val]) p.2 next[p.2.val])
+    let simulate : List (Fin n × Fin n) → Vector (Fin n) n × ℕ := fun path => path.foldl move initial
+    w.all (fun p => decide (p.1.val ≠ p.2.val)) →
+      (simulate w).2 = 2 ^ (n * n) - 1 → Complete w := by
+  intro index enter initial move simulate valid mask
+  have index_injective {a b i j : Fin n}
+      (h : (index a b).val = (index i j).val) : a = i ∧ b = j := by
+    have p := finProdFinEquiv.injective (Fin.ext h : index a b = index i j)
+    exact Prod.mk.inj p
+  have enter_sound (mask : ℕ) (a b i j : Fin n) :
+      (enter mask a b).testBit (index i j).val →
+      mask.testBit (index i j).val ∨ (a = i ∧ b = j) := by
+    simp only [enter, Nat.testBit_or, Bool.or_eq_true, Nat.testBit_two_pow, decide_eq_true_eq]
+    exact fun h => h.imp_right index_injective
+  have initial_sound (i j : Fin n)
+      (h : (initial).2.testBit (index i j).val) : i = j := by
+    have claim (l : List (Fin n)) (mask : ℕ)
+        (old : mask.testBit (index i j).val → i = j) :
+        (l.foldl (fun m a => enter m a a) mask).testBit (index i j).val → i = j := by
+      induction l generalizing mask with
+      | nil => exact old
+      | cons a rest ih =>
+        apply ih
+        intro hit
+        rcases enter_sound mask a a i j hit with seen | ⟨eqi, eqj⟩
+        · exact old seen
+        · exact eqi.symm.trans eqj
+    apply claim (List.finRange n) 0 ?_ h
+    simp
+  have simulate_append (w : List (Fin n × Fin n)) (p : Fin n × Fin n) :
+      simulate (w ++ [p]) = move (simulate w) p := by simp [simulate, List.foldl_append]
+  have swap_vector (v : Vector (Fin n) n) (p : Fin n × Fin n) (i : Fin n) :
+      (v.swap p.1.val p.2.val p.1.isLt p.2.isLt)[i.val] =
+        v[(Equiv.swap p.1 p.2 i).val] := by
+    by_cases ha : i = p.1
+    · subst i
+      simp
+    by_cases hb : i = p.2
+    · subst i
+      simp
+    have pa : i.val ≠ p.1.val := fun h => ha (Fin.ext h)
+    have pb : i.val ≠ p.2.val := fun h => hb (Fin.ext h)
+    simpa only [Equiv.swap_apply_of_ne_of_ne ha hb] using (Vector.getElem_swap_of_ne
+      (xs := v) (hi := p.1.isLt) (hj := p.2.isLt) (hk := i.isLt) pa pb)
+  have state_sound (w : List (Fin n × Fin n)) (i : Fin n) :
+      (simulate w).1[i.val] = tokenAt w w.length i := by
+    induction w using List.reverseRecOn generalizing i with
+    | nil => simp [simulate, initial, tokenAt]
+    | append_singleton w p ih =>
+      rw [simulate_append]
+      change ((simulate w).1.swap p.1.val p.2.val p.1.isLt p.2.isLt)[i.val] = _
+      rw [swap_vector, ih]
+      simp only [tokenAt, List.take_length, List.foldl_append, List.foldl_cons, List.foldl_nil]
+  have visits_sound (w : List (Fin n × Fin n)) (i j : Fin n)
+      (seen : (simulate w).2.testBit (index i j).val) : ∃ t ≤ w.length, tokenAt w t i = j := by
+    induction w using List.reverseRecOn with
+    | nil =>
+      have eq := initial_sound i j seen
+      exact ⟨0, le_rfl, eq⟩
+    | append_singleton w p ih =>
+      rw [simulate_append] at seen
+      let next := (simulate (w ++ [p])).1
+      have hit : (enter (enter (simulate w).2 p.1 next[p.1.val]) p.2 next[p.2.val]).testBit
+          (index i j).val := by simpa only [next, simulate_append, move] using seen
+      have absorb (a : Fin n) (ha : a = i) (hj : next[a.val] = j) :
+          tokenAt (w ++ [p]) (w ++ [p]).length i = j := by
+        subst a
+        exact (state_sound (w ++ [p]) i).symm.trans hj
+      rcases enter_sound _ _ _ _ _ hit with earlier | ⟨ha, hj⟩
+      · rcases enter_sound _ _ _ _ _ earlier with old | ⟨ha, hj⟩
+        · obtain ⟨t, ht, transition⟩ := ih old
+          refine ⟨t, by simp; omega, ?_⟩
+          simpa only [tokenAt, List.take_append_of_le_length ht] using transition
+        · exact ⟨_, le_rfl, absorb _ ha hj⟩
+      · exact ⟨_, le_rfl, absorb _ ha hj⟩
+  refine ⟨?_, ?_⟩
+  · intro p hp eq
+    exact (of_decide_eq_true (List.all_eq_true.mp valid p hp)) (congrArg Fin.val eq)
+  · intro i j
+    have covered : (simulate w).2.testBit (index i j).val := by
+      rw [mask, Nat.testBit_two_pow_sub_one]
+      exact decide_eq_true (index i j).isLt
+    obtain ⟨t, ht, h⟩ := visits_sound w i j covered
+    exact ⟨⟨t, by omega⟩, h⟩
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+/-- The counting lower bound is attained at order 37. -/
+theorem attains_37 :
+    ∃ w : List (Fin 37 × Fin 37), w.length = (37 : ℕ).choose 2 ∧ Complete w := by
+  let w : List (Fin 37 × Fin 37) := [
+    (34, 35), (35, 36), (30, 31), (3, 4), (5, 3), (18, 19), (28, 31), (31, 29), (28, 27),
+    (28, 26), (25, 26), (30, 28), (5, 2), (2, 1), (6, 7), (5, 6), (4, 5), (9, 7),
+    (8, 9), (17, 18), (12, 13), (13, 15), (11, 10), (12, 11), (16, 15), (15, 18), (14, 16),
+    (27, 26), (24, 27), (23, 22), (24, 23), (25, 24), (20, 21), (21, 23), (19, 20), (22, 21),
+    (20, 21), (19, 18), (4, 3), (2, 0), (36, 0), (32, 33), (33, 34), (34, 35), (33, 29),
+    (30, 32), (29, 32), (15, 16), (17, 15), (31, 32), (36, 35), (1, 36), (1, 0), (1, 4),
+    (30, 31), (29, 31), (28, 29), (25, 26), (9, 10), (11, 8), (9, 8), (18, 17), (29, 27),
+    (14, 17), (16, 14), (16, 15), (13, 12), (14, 13), (6, 8), (6, 7), (6, 5), (33, 32),
+    (34, 32), (2, 4), (4, 5), (19, 20), (24, 23), (23, 21), (20, 22), (21, 22), (19, 18),
+    (20, 19), (11, 10), (11, 12), (12, 13), (16, 14), (14, 13), (17, 18), (19, 18), (12, 10),
+    (13, 12), (35, 34), (35, 36), (2, 3), (2, 1), (0, 2), (4, 2), (0, 36), (5, 7),
+    (6, 7), (15, 13), (15, 14), (33, 34), (11, 10), (10, 9), (8, 7), (7, 10), (22, 20),
+    (19, 20), (23, 22), (21, 23), (24, 22), (22, 25), (27, 26), (16, 15), (17, 15), (33, 32),
+    (31, 33), (17, 18), (8, 9), (10, 9), (1, 0), (2, 1), (27, 28), (28, 29), (30, 28),
+    (30, 32), (31, 30), (35, 0), (36, 35), (8, 6), (6, 7), (26, 25), (24, 25), (27, 26),
+    (26, 25), (24, 23), (24, 25), (29, 30), (27, 28), (29, 28), (27, 26), (31, 29), (30, 31),
+    (34, 0), (33, 34), (23, 22), (17, 16), (11, 9), (9, 8), (5, 4), (2, 4), (3, 5),
+    (19, 18), (24, 23), (21, 24), (26, 25), (25, 24), (28, 27), (27, 26), (12, 11), (12, 13),
+    (21, 20), (16, 15), (16, 14), (15, 13), (6, 5), (4, 5), (11, 10), (9, 10), (12, 11),
+    (7, 3), (6, 7), (8, 7), (35, 34), (31, 32), (33, 31), (34, 33), (36, 34), (32, 33),
+    (8, 9), (13, 14), (12, 13), (6, 8), (7, 6), (5, 3), (6, 3), (32, 31), (30, 32),
+    (33, 34), (0, 35), (0, 1), (36, 35), (0, 35), (18, 17), (20, 19), (18, 19), (18, 16),
+    (10, 11), (11, 12), (9, 10), (11, 10), (21, 23), (22, 21), (17, 16), (21, 20), (14, 12),
+    (12, 11), (13, 14), (15, 14), (8, 9), (9, 10), (10, 11), (17, 15), (16, 14), (28, 29),
+    (29, 30), (19, 20), (22, 20), (21, 22), (36, 4), (36, 2), (4, 3), (4, 5), (27, 28),
+    (23, 22), (22, 24), (14, 15), (13, 15), (12, 13), (26, 25), (24, 25), (1, 36), (0, 1),
+    (3, 2), (1, 2), (3, 0), (3, 35), (36, 3), (36, 34), (6, 8), (12, 11), (26, 27),
+    (26, 25), (16, 17), (17, 18), (1, 5), (6, 5), (5, 7), (29, 28), (27, 28), (30, 31),
+    (29, 30), (32, 33), (32, 31), (34, 33), (33, 32), (31, 30), (31, 32), (2, 3), (2, 4),
+    (0, 1), (2, 0), (24, 23), (24, 25), (17, 19), (19, 20), (19, 18), (18, 17), (22, 23),
+    (23, 21), (24, 23), (21, 20), (20, 19), (34, 35), (13, 14), (21, 22), (16, 18), (19, 18),
+    (15, 16), (28, 29), (26, 27), (25, 26), (24, 25), (26, 28), (28, 27), (35, 36), (1, 35),
+    (5, 4), (4, 3), (4, 7), (5, 7), (7, 6), (1, 0), (1, 36), (23, 22), (24, 23),
+    (21, 20), (19, 20), (22, 21), (33, 34), (35, 34), (8, 7), (9, 7), (20, 21), (32, 33),
+    (34, 33), (35, 36), (35, 34), (9, 10), (12, 13), (10, 12), (10, 11), (14, 15), (16, 17),
+    (18, 17), (15, 16), (29, 30), (31, 30), (32, 31), (20, 18), (19, 18), (8, 9), (9, 10),
+    (7, 8), (6, 8), (22, 23), (21, 22), (36, 2), (0, 2), (36, 35), (30, 27), (28, 29),
+    (28, 27), (30, 29), (2, 3), (5, 6), (3, 4), (26, 27), (25, 27), (24, 25), (1, 0),
+    (0, 2), (14, 13), (15, 14), (2, 5), (2, 3), (5, 4), (7, 5), (32, 33), (32, 29),
+    (30, 31), (31, 32), (30, 29), (17, 16), (17, 18), (8, 9), (7, 8), (6, 8), (16, 15),
+    (24, 23), (26, 25), (11, 9), (9, 8), (10, 11), (11, 12), (11, 13), (13, 14), (16, 17),
+    (19, 17), (18, 19), (19, 20), (21, 19), (26, 27), (28, 29), (26, 29), (27, 28), (25, 24),
+    (25, 26), (23, 22), (21, 22), (20, 21), (20, 19), (20, 18), (14, 15), (33, 34), (35, 34),
+    (33, 32), (31, 34), (33, 34), (31, 32), (15, 16), (36, 3), (3, 1), (2, 1), (1, 0),
+    (36, 1), (12, 13), (12, 11), (36, 35), (35, 34), (24, 22), (22, 21), (31, 30), (29, 28),
+    (28, 31), (17, 16), (17, 18), (13, 14), (15, 14), (10, 12), (13, 12), (14, 13), (10, 9),
+    (10, 11), (11, 12), (9, 6), (7, 6), (5, 6), (3, 4), (3, 6), (23, 24), (25, 24),
+    (27, 26), (25, 26), (27, 28), (25, 23), (24, 23), (22, 24), (36, 0), (35, 36), (33, 35),
+    (34, 33), (33, 32), (29, 30), (29, 28), (31, 30), (31, 32), (30, 33), (27, 26), (28, 27),
+    (7, 8), (6, 7), (16, 15), (23, 21), (20, 23), (22, 21), (15, 14), (17, 15), (16, 17),
+    (19, 18), (17, 18), (19, 20), (19, 18), (32, 33), (34, 32), (0, 2), (12, 13), (29, 30),
+    (31, 30), (28, 30), (29, 28), (5, 4), (5, 6), (3, 4), (1, 4), (2, 1), (0, 4),
+    (4, 5), (35, 0), (0, 36), (2, 0), (14, 13), (8, 5), (8, 7), (6, 7), (10, 9),
+    (8, 9), (11, 9), (24, 23), (27, 23), (27, 25), (28, 27), (16, 18), (16, 17), (20, 22),
+    (20, 19), (20, 21), (11, 10), (11, 12), (16, 15), (16, 14), (12, 13), (14, 13), (15, 14),
+    (12, 10), (13, 12), (11, 10), (8, 7), (9, 8), (8, 10), (1, 3), (4, 3), (23, 26),
+    (26, 25), (28, 26), (29, 26), (26, 27), (30, 29), (35, 34), (15, 16), (17, 15), (34, 33),
+    (31, 33), (31, 32), (32, 30), (19, 17), (19, 18), (24, 22), (24, 23), (24, 25), (22, 25),
+    (1, 36), (36, 0), (34, 36), (36, 35), (10, 6), (7, 6), (4, 5), (6, 5), (1, 2),
+    (2, 3), (1, 4), (3, 4), (5, 3), (7, 5), (6, 7), (10, 9), (7, 8), (9, 11),
+    (8, 9), (12, 9), (11, 12), (10, 11), (19, 20), (13, 15), (19, 15), (21, 22), (20, 21),
+    (21, 23), (25, 26), (26, 21), (27, 21), (21, 24), (25, 24), (36, 2), (0, 2), (1, 36),
+    (2, 35), (2, 3), (3, 0), (18, 20), (21, 20), (16, 17), (19, 17), (15, 16), (19, 18),
+    (7, 9), (7, 8), (29, 31), (29, 30), (32, 31), (32, 33), (5, 4), (13, 14), (11, 13),
+    (6, 9), (11, 9), (35, 33), (34, 35), (35, 32), (33, 32), (0, 1), (0, 35), (0, 36),
+    (6, 5), (7, 6), (7, 9), (20, 18), (17, 18), (30, 28), (28, 27), (28, 29), (2, 0),
+    (23, 22), (23, 24), (27, 24), (26, 27), (28, 26), (31, 33), (4, 3), (4, 1), (2, 3),
+    (33, 3), (13, 12), (16, 12), (12, 14), (23, 21), (23, 25), (20, 21), (22, 25), (24, 25),
+    (17, 14), (13, 17), (16, 14), (15, 14), (14, 18), (29, 30), (29, 31), (13, 18), (5, 1),
+    (36, 3), (3, 1), (1, 34), (2, 1), (5, 6), (4, 5), (3, 4), (6, 7), (4, 0),
+    (4, 34), (34, 36), (32, 31), (26, 25), (22, 26), (22, 23), (22, 20), (16, 19), (14, 16),
+    (25, 27), (24, 27), (31, 30), (29, 30), (30, 28), (30, 25), (13, 10), (10, 12), (8, 11),
+    (11, 10), (10, 6), (8, 10), (8, 12), (8, 11), (8, 9), (19, 22), (33, 35), (33, 32),
+    (34, 35), (32, 34), (34, 29), (1, 36), (35, 1), (0, 2), (0, 36), (14, 17), (15, 17)
+  ]
+  have size : w.length = 666 := rfl
+  have pairs : (37 : ℕ).choose 2 = 666 := by decide +kernel
+  have valid : w.all (fun p => decide (p.1.val ≠ p.2.val)) := by decide +kernel
+  refine ⟨w, size.trans pairs.symm, complete_of_bitmap w valid ?_⟩
+  decide +kernel
+
+/-- All eligible prime orders through 37, with no remaining assumptions. -/
+theorem small_prime_orders (p : ℕ) (prime : p.Prime) (lower : 5 ≤ p) (upper : p ≤ 37) :
     ∃ w : List (Fin p × Fin p), w.length = p.choose 2 ∧ Complete w := by
-  have known : p = 5 ∨ p = 7 ∨ p = 11 ∨ p = 13 ∨ p = 17 ∨ p = 19 ∨ p = 23 ∨ p = 29 ∨ p = 31 := by
+  have known : p = 5 ∨ p = 7 ∨ p = 11 ∨ p = 13 ∨ p = 17 ∨ p = 19 ∨ p = 23 ∨ p = 29 ∨ p = 31 ∨ p = 37 := by
     interval_cases p <;> revert prime <;> decide
-  rcases known with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases known with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact OMA.R_mo_510979_R1_H1_R1.attains_five
   · exact OMA.R_mo_510979_R1_H1_R1.attains_seven
   · exact attains_11
@@ -332,18 +512,19 @@ theorem small_prime_orders (p : ℕ) (prime : p.Prime) (lower : 5 ≤ p) (upper 
   · exact attains_23
   · exact attains_29
   · exact attains_31
+  · exact attains_37
 
 /-- The remaining primes with even target length. -/
-def H1 : Prop := ∀ p : ℕ, p.Prime → 33 ≤ p → p % 4 = 1 →
+def H1 : Prop := ∀ p : ℕ, p.Prime → 41 ≤ p → p % 4 = 1 →
   ∃ w : List (Fin p × Fin p), w.length = p.choose 2 ∧ Complete w
 
 /-- The remaining primes with odd target length. -/
-def H2 : Prop := ∀ p : ℕ, p.Prime → 35 ≤ p → p % 4 = 3 →
+def H2 : Prop := ∀ p : ℕ, p.Prime → 39 ≤ p → p % 4 = 3 →
   ∃ w : List (Fin p × Fin p), w.length = p.choose 2 ∧ Complete w
 
 theorem main : H1 → H2 → OMA.R_mo_510979_R1_H1_R1.H1 := by
   intro evenLength oddLength p prime odd lower
-  by_cases small : p ≤ 31
+  by_cases small : p ≤ 37
   · exact small_prime_orders p prime lower small
   obtain ⟨k, hk⟩ := odd
   by_cases firstResidue : p % 4 = 1
