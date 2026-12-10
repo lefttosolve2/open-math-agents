@@ -13,8 +13,8 @@ theorem OMA.a270129_step (t : ℕ) (i j : ℤ)
       (cell 89 t (i - 1) j).toNat + (cell 89 t i (j + 1)).toNat + (cell 89 t i (j - 1)).toNat)) = _
   rw [h0, h1, h2, h3, h4]
   rcases Nat.mod_two_eq_zero_or_one t with h | h
-  · rw [show (t + 1) % 2 = 1 by omega, h]; decide
-  · rw [show (t + 1) % 2 = 0 by omega, h]; decide
+  · grind
+  · grind
 
 /-- Outside the light cone the cells are in the background state, which blinks. -/
 theorem OMA.a270129_bg : ∀ t : ℕ, ∀ i j : ℤ,
@@ -70,49 +70,25 @@ theorem OMA.a270129_cntq (t : ℕ) (ht : 4 ≤ t) :
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
-theorem OMA.a270129_c0 : onCount 89 0 = 1 := by decide
-
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
-theorem OMA.a270129_c1 : onCount 89 1 = 4 := by decide
-
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
-theorem OMA.a270129_c2 : onCount 89 2 = 5 := by decide
-
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
-theorem OMA.a270129_c3 : onCount 89 3 = 44 := by decide
-
-theorem OMA.a270129_c4 : onCount 89 4 = 0 := by
-  rw [OMA.a270129_cnt 4 (by norm_num)]
-  norm_num
-
 theorem OMA.a270129_cf (n : ℕ) (hn : 4 ≤ n) :
     (a n : ℚ) = (2 * (n : ℚ) ^ 2 + 2 * (n : ℚ) + (1 / 2)) + (-1 : ℚ) ^ n * (-2 * (n : ℚ) ^ 2 - 2 * (n : ℚ) - (1 / 2)) := by
   unfold a
   push_cast
   rw [OMA.a270129_cntq n hn]
 
-theorem OMA.a270129_v0 : a 0 = 1 := by
-  unfold a
-  rw [OMA.a270129_c0]
-  norm_num
+theorem OMA.a270129_v0 : a 0 = 1 := by rfl
 
-theorem OMA.a270129_v1 : a 1 = 4 := by
-  unfold a
-  rw [OMA.a270129_c1]
-  norm_num
+theorem OMA.a270129_v1 : a 1 = 4 := by rfl
 
-theorem OMA.a270129_v2 : a 2 = 5 := by
-  unfold a
-  rw [OMA.a270129_c2]
-  norm_num
+theorem OMA.a270129_v2 : a 2 = 5 := by rfl
 
-theorem OMA.a270129_v3 : a 3 = 44 := by
-  unfold a
-  rw [OMA.a270129_c3]
-  norm_num
+theorem OMA.a270129_v3 : a 3 = 44 := by rfl
 
 set_option maxHeartbeats 1000000 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a270129.main := by
@@ -120,10 +96,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a270129.main := by
   have v1 := OMA.a270129_v1
   have v2 := OMA.a270129_v2
   have v3 := OMA.a270129_v3
-  have v4 : a 4 = 0 := by
-    have h := OMA.a270129_cf 4 (by norm_num)
-    have h2 : (a 4 : ℚ) = 0 := by rw [h]; norm_num
-    exact_mod_cast h2
+  have v4 : a 4 = 0 := by rfl
   have v5 : a 5 = 121 := by
     have h := OMA.a270129_cf 5 (by norm_num)
     have h2 : (a 5 : ℚ) = 121 := by rw [h]; norm_num

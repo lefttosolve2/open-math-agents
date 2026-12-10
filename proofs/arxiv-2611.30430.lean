@@ -40,11 +40,7 @@ theorem part4 (θ φ : ℝ) : DirectlyAdmissible θ φ ↔ InF θ φ ∨ InD₂ 
     rcases tri_pos h1 with ⟨a1, a2, a3⟩ | ⟨a1, a2, a3⟩ | ⟨a1, a2, a3⟩ | ⟨a1, a2, a3⟩ <;>
     rcases tri_pos h2 with ⟨b1, b2, b3⟩ | ⟨b1, b2, b3⟩ | ⟨b1, b2, b3⟩ | ⟨b1, b2, b3⟩ <;>
     rcases tri_pos h3 with ⟨c1, c2, c3⟩ | ⟨c1, c2, c3⟩ | ⟨c1, c2, c3⟩ | ⟨c1, c2, c3⟩ <;>
-    first
-      | (exfalso; linarith)
-      | (left; refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith)
-      | (right; left; refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith)
-      | (right; right; refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith)
+    grind
   · rintro (⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩)
     · refine ⟨mul_pos (mul_pos ?_ ?_) ?_, mul_pos (mul_pos ?_ ?_) ?_,
         mul_pos (mul_pos ?_ ?_) ?_⟩ <;> linarith
@@ -73,7 +69,7 @@ theorem heron_abs (a b c : ℝ) : heronQ |a| |b| |c| = heronQ a b c := by
     intro x y z
     unfold heronQ
     ring
-  rw [e, e, sq_abs, sq_abs, sq_abs]
+  grind
 
 theorem heron_iff {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) :
     IsNondegTriangle a b c ↔ 0 < heronQ a b c := by
@@ -88,14 +84,9 @@ theorem heron_iff {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) :
       · rw [← h0] at h
         simp at h
       · exact h0
-    have hxyz : 0 < (-a + b + c) * (a - b + c) * (a + b - c) := by
-      have e : (a + b + c) * (-a + b + c) * (a - b + c) * (a + b - c)
-          = (a + b + c) * ((-a + b + c) * (a - b + c) * (a + b - c)) := by ring
-      rw [e] at h
-      have h2 := div_pos h hs'
-      rwa [mul_div_cancel_left₀ _ hs'.ne'] at h2
+    have hxyz : 0 < (-a + b + c) * (a - b + c) * (a + b - c) := by nlinarith
     rcases tri_pos hxyz with ⟨x, y, z⟩ | ⟨x, y, z⟩ | ⟨x, y, z⟩ | ⟨x, y, z⟩
-    · exact ⟨by linarith, by linarith, by linarith, by linarith, by linarith, by linarith⟩
+    · grind
     · exfalso; linarith
     · exfalso; linarith
     · exfalso; linarith

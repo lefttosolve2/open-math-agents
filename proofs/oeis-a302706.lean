@@ -29,10 +29,7 @@ lemma test_pair (d : ℕ) :
   let m := d ^ 2 + 1
   have hm : d ≤ m := by dsimp [m]; nlinarith
   have hadd : m - d + (m + d) = 2 * m := by omega
-  have hsum : (m - d) ^ 2 + (m + d) ^ 2 = 2 * d ^ 2 + m * (2 * m) := by
-    have h : (m - d) + d = m := Nat.sub_add_cancel hm
-    nlinarith only [congrArg (fun x : ℕ => x ^ 2) h,
-      congrArg (fun x : ℕ => x * d) h]
+  have hsum : (m - d) ^ 2 + (m + d) ^ 2 = 2 * d ^ 2 + m * (2 * m) := by grind
   change ((m - d) ^ 2 + (m + d) ^ 2) % ((m - d) + (m + d)) = 2 * d ^ 2
   rw [hadd, hsum, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt]
   dsimp [m]
@@ -50,7 +47,7 @@ lemma maximum_lower (n : ℕ) (hn : 0 < n) : 2 * (n.sqrt - 1) ^ 2 ≤ a n := by
     apply Nat.sub_pos_of_lt
     dsimp [m]
     nlinarith
-  have hy : m + d ≤ n := by dsimp [m]; nlinarith only [hdn, Nat.zero_le d]
+  have hy : m + d ≤ n := by grind
   have hp : (m - d, m + d) ∈ pairs n := (mem_pairs n _).mpr ⟨hx, by omega, hy⟩
   have hle : ((m - d) ^ 2 + (m + d) ^ 2) % ((m - d) + (m + d)) ≤ a n :=
     Finset.le_sup (f := fun p : ℕ × ℕ => (p.1 ^ 2 + p.2 ^ 2) % (p.1 + p.2)) hp
@@ -80,21 +77,15 @@ lemma maximum_limit :
       simpa using hn')
     have hd : n.sqrt - 1 + 1 = n.sqrt := Nat.sub_add_cancel hs
     have hn0 : 0 < (n : ℝ) := by exact_mod_cast hn
-    have hs0 : 0 < (n.sqrt : ℝ) := by exact_mod_cast (show 0 < n.sqrt by omega)
+    have hs0 : 0 < (n.sqrt : ℝ) := by positivity
     have hdR : ((n.sqrt - 1 : ℕ) : ℝ) + 1 = (n.sqrt : ℝ) := by exact_mod_cast hd
     have hlo : (2 : ℝ) * (((n.sqrt - 1 : ℕ) : ℝ) ^ 2) ≤ (a n : ℝ) := by
       exact_mod_cast maximum_lower n hn
     have hsq : (n.sqrt : ℝ) ^ 2 ≤ (n : ℝ) := by exact_mod_cast Nat.sqrt_le' n
     have hhi : (n : ℝ) < ((n.sqrt : ℝ) + 1) ^ 2 := by
       exact_mod_cast (show n < (n.sqrt + 1) ^ 2 from Nat.lt_succ_sqrt' n)
-    have he : 2 * (n : ℝ) - (a n : ℝ) ≤ 8 * (n.sqrt : ℝ) := by
-      have hdEq : ((n.sqrt - 1 : ℕ) : ℝ) = (n.sqrt : ℝ) - 1 := by linarith only [hdR]
-      rw [hdEq] at hlo
-      nlinarith only [hlo, hhi]
-    have haux : (n.sqrt : ℝ) * (2 * (n : ℝ) - (a n : ℝ)) ≤ 4 * (2 * (n : ℝ)) := by
-      calc
-        _ ≤ (n.sqrt : ℝ) * (8 * (n.sqrt : ℝ)) := mul_le_mul_of_nonneg_left he hs0.le
-        _ ≤ _ := by nlinarith only [hsq]
+    have he : 2 * (n : ℝ) - (a n : ℝ) ≤ 8 * (n.sqrt : ℝ) := by nlinarith
+    have haux : (n.sqrt : ℝ) * (2 * (n : ℝ) - (a n : ℝ)) ≤ 4 * (2 * (n : ℝ)) := by nlinarith
     apply (le_div_iff₀ (show 0 < 2 * (n : ℝ) by positivity)).2
     apply (mul_le_mul_iff_right₀ hs0).1
     have heq : (n.sqrt : ℝ) * ((1 - (4 : ℝ) / (n.sqrt : ℝ)) * (2 * (n : ℝ))) =

@@ -42,15 +42,13 @@ private theorem endpoint_bound (g : ℝ → ℂ) {K b r : ℝ}
     r ^ b * ((1 + x ^ 2) ^ (-(1 / 2) : ℝ) * ‖g (r * x)‖ ^ 2) ≤
       K * (1 + x ^ 2) ^ (-(1 + b) / 2) := by
   have hx : 0 < 1 + x ^ 2 := by positivity
-  have hy : 1 ≤ 1 + (r * x) ^ 2 := by nlinarith [sq_nonneg (r * x)]
-  have hscale : r ^ 2 * (1 + x ^ 2) ≤ 1 + (r * x) ^ 2 := by
-    have h := pow_le_pow_left₀ hr.le hr' 2
-    linear_combination (norm := ring_nf) h <;> exact le_rfl
+  have hy : 1 ≤ 1 + (r * x) ^ 2 := by nlinarith
+  have hscale : r ^ 2 * (1 + x ^ 2) ≤ 1 + (r * x) ^ 2 := by nlinarith
   have hpow : r ^ b * (1 + x ^ 2) ^ (b / 2) ≤ 1 + (r * x) ^ 2 := by
     calc
       _ = (r ^ 2 * (1 + x ^ 2)) ^ (b / 2) := by
         rw [Real.mul_rpow (by positivity) hx.le, ← Real.rpow_natCast_mul hr.le]
-        rw [show (↑(2 : ℕ) : ℝ) * (b / 2) = b by push_cast; ring]
+        grind
       _ ≤ (1 + (r * x) ^ 2) ^ (b / 2) := Real.rpow_le_rpow (by positivity) hscale (by positivity)
       _ ≤ _ := by
         simpa only [Real.rpow_one] using Real.rpow_le_rpow_of_exponent_le hy (show b / 2 ≤ 1 by linarith)
@@ -67,9 +65,7 @@ private theorem exists_bump :
       (𝓕 ρ : 𝓢(ℝ, ℂ)) 0 = 1 := by
   let bump : ContDiffBump (0 : ℝ) := ⟨1 / 4, 1 / 2, by norm_num, by norm_num⟩
   let f : ℝ → ℂ := fun x => (bump.normed volume x : ℂ)
-  have hsupp : Function.support f = Function.support (bump.normed volume) := by
-    ext x
-    simp [f, Function.mem_support]
+  have hsupp : Function.support f = Function.support (bump.normed volume) := by aesop
   have hcompact : HasCompactSupport f := by
     unfold HasCompactSupport tsupport
     rw [hsupp]
@@ -105,11 +101,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_160761.main := by
     refine (continuous_const.add (continuous_id.pow 2)).rpow_const fun x => Or.inl ?_
     change 1 + x ^ 2 ≠ 0
     positivity
-  have hF_continuous (t r : ℝ) : Continuous (F t r) := by
-    have hg := g.continuous
-    unfold F
-    exact (hweight t).mul
-      ((hg.comp (continuous_const.mul continuous_id)).norm.pow 2)
+  have hF_continuous (t r : ℝ) : Continuous (F t r) := by fun_prop
   -- The squared norm of order s tends to the squared norm of the delta mass.
   let L : ℝ := ∫ x : ℝ, (1 + x ^ 2) ^ s
   have hL : 0 < L := by
@@ -118,7 +110,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_160761.main := by
     · exact weight_integrable hs
     · intro x
       positivity
-    · exact show (1 + (0 : ℝ) ^ 2) ^ s ≠ 0 by positivity
+    · positivity
   have htend : Tendsto (E s) (𝓝[>] (0 : ℝ)) (𝓝 L) := by
     unfold E L
     apply tendsto_integral_filter_of_dominated_convergence
@@ -128,16 +120,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_160761.main := by
       rw [Real.norm_eq_abs, abs_of_nonneg (hF_nonneg s r x)]
       have h : ‖g (r * x)‖ ^ 2 ≤ K := by
         calc
-          _ ≤ (1 + (r * x) ^ 2) * ‖g (r * x)‖ ^ 2 := by
-            nlinarith [mul_nonneg (sq_nonneg (r * x)) (sq_nonneg ‖g (r * x)‖)]
+          _ ≤ (1 + (r * x) ^ 2) * ‖g (r * x)‖ ^ 2 := by nlinarith
           _ ≤ _ := hdecay _
       exact (mul_le_mul_of_nonneg_left h (by positivity)).trans_eq (mul_comm _ _)
     · exact (weight_integrable hs).const_mul K
     · refine ae_of_all _ fun x => ?_
-      have h : Continuous (fun r : ℝ => F s r x) := by
-        have hg := g.continuous
-        unfold F
-        exact continuous_const.mul ((hg.comp (continuous_id.mul continuous_const)).norm.pow 2)
+      have h : Continuous (fun r : ℝ => F s r x) := by fun_prop
       have hzero : F s 0 x = (1 + x ^ 2) ^ s := by simp [F, g, hmass]
       rw [← hzero]
       exact h.continuousAt.continuousWithinAt
@@ -162,10 +150,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_160761.main := by
     have hws : tsupport w ⊆ Ioo (-r) r := by
       refine (closure_minimal ?_ (isClosed_Icc (a := -(r / 2)) (b := r / 2))).trans ?_
       · intro x hx
-        have hx' : x / r ∈ Function.support (ρ : ℝ → ℂ) := by
-          change ρ (x / r) ≠ 0
-          intro h
-          exact hx (by simp [w, h])
+        have hx' : x / r ∈ Function.support (ρ : ℝ → ℂ) := by aesop
         have hx'' := hsupport hx'
         rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_div, abs_of_pos hr, div_lt_iff₀ hr] at hx''
         have h := abs_lt.mp hx''

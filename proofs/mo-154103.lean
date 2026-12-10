@@ -15,10 +15,7 @@ theorem OMA.wind154103 (g : ℝ → ℝ) (hg : Continuous g) (h : ∀ t, ∃ m :
     rintro rfl
     linarith
   have h1 := key m1 hne
-  have htri : |(m1 : ℝ) - n| ≤ |g t - n| + |g t - m1| := by
-    have : (m1 : ℝ) - n = (g t - n) - (g t - m1) := by ring
-    rw [this]
-    exact abs_sub _ _
+  have htri : |(m1 : ℝ) - n| ≤ |g t - n| + |g t - m1| := by grind
   have h34 : 3 / 4 ≤ |g t - n| := by linarith
   have hcont : ContinuousOn (fun u => |g u - n|) (Set.uIcc 0 t) :=
     ((hg.sub continuous_const).abs).continuousOn
@@ -31,10 +28,7 @@ theorem OMA.wind154103 (g : ℝ → ℝ) (hg : Continuous g) (h : ∀ t, ∃ m :
     rintro rfl
     linarith
   have h2 := key m2 hne2
-  have htri2 : |(m2 : ℝ) - n| ≤ |g u - n| + |g u - m2| := by
-    have : (m2 : ℝ) - n = (g u - n) - (g u - m2) := by ring
-    rw [this]
-    exact abs_sub _ _
+  have htri2 : |(m2 : ℝ) - n| ≤ |g u - n| + |g u - m2| := by grind
   linarith
 
 theorem OMA.normle154103 (x : ℝ) (h : ‖(x : UnitAddCircle)‖ ≤ 1 / 4) :
@@ -45,11 +39,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_154103.main) := by
   intro H
   haveI : Fact ((0 : ℝ) < 1) := ⟨one_pos⟩
   let X := ↥(Set.Icc (1 : ℝ) 2) × UnitAddCircle
-  have hmk : Continuous (fun x : ℝ => (x : UnitAddCircle)) := by
-    first
-      | exact AddCircle.continuous_mk'
-      | exact continuous_quotient_mk'
-      | exact continuous_coinduced_rng
+  have hmk : Continuous (fun x : ℝ => (x : UnitAddCircle)) := by tauto
   let φ : Flow ℝ X :=
     { toFun := fun t p => (p.1, p.2 + ((p.1.1 * t : ℝ) : UnitAddCircle))
       cont' := by
@@ -93,7 +83,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_154103.main) := by
       intro t
       have := hself t
       rw [abs_mul, abs_of_pos (by linarith : (0 : ℝ) < x.1.1)] at this
-      nlinarith [abs_nonneg (t - s t)]
+      nlinarith
     obtain ⟨c, hc⟩ : ∃ c : ℝ, (c : UnitAddCircle) = y.2 - x.2 := QuotientAddGroup.mk_surjective _
     have hg2 : ∀ t, ∃ m : ℤ, |(x.1.1 * t - y.1.1 * s t - c) - m| ≤ 1 / 4 := by
       intro t
@@ -121,7 +111,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_154103.main) := by
       rw [e, hdT] at h3
       have h5 : |y.1.1 * (T - s T)| ≤ 1 / 2 := by
         rw [abs_mul, abs_of_pos (by linarith : (0 : ℝ) < y.1.1)]
-        nlinarith [abs_nonneg (T - s T)]
+        nlinarith
       have h6 := abs_le.1 h5
       have h7 := abs_le.1 h3
       have h8 := le_abs_self c

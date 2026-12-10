@@ -58,10 +58,7 @@ lemma regular_map {d m : ℕ} {D : Fin d → Derivation ℂ F F}
     apply Finset.prod_congr rfl
     intro k hk
     calc
-      _ = Matrix.det (f.mapMatrix (fun i j => D i (xs k j : F) : Matrix (Fin d) (Fin d) F)) := by
-        apply congrArg Matrix.det
-        ext i j
-        exact hE i (xs k j : F)
+      _ = Matrix.det (f.mapMatrix (fun i j => D i (xs k j : F) : Matrix (Fin d) (Fin d) F)) := by aesop
       _ = _ := (f.map_det _).symm
   | zero => simp
   | add x y hx hy ihx ihy =>
@@ -82,18 +79,15 @@ lemma general_type_map [FiniteDimensional F K] (h : IsOfGeneralType F) :
   choose E hE using fun i => extend_deriv (K := K) (D i)
   let f := algebraMap F K
   refine ⟨d, f ∘ t, E, ht.algebraMap_comp, ?_, m, hm, f a, f ∘ b, ?_, ?_, ?_, ?_⟩
-  · intro i j
-    change E i (f (t j)) = _
-    rw [hE, hD]
-    split <;> simp
-  · exact fun hz => ha (f.injective (hz.trans (map_zero f).symm))
+  · grind
+  · simp_all
   · exact regular_map hE hra
   · intro i
     exact regular_map hE (hrb i)
   · have h' := hab.map' (f := IsScalarTower.toAlgHom ℂ F K) f.injective
     convert h' using 1
     ext i
-    exact (map_div₀ f (b i) a).symm
+    aesop
 
 end OMA.P_mo_266863
 

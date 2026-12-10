@@ -13,11 +13,7 @@ lemma mo249660_difference {n m : ℕ} (E : Edges n m) (f : Label n m)
     apply Finset.mem_Icc.mpr
     have hi : min (f (E i).1) (f (E i).2) ≤ k ∧
         k < max (f (E i).1) (f (E i).2) := hs i
-    have hne : (f (E i).1).val ≠ (f (E i).2).val := by
-      intro he
-      have hf : f (E i).1 = f (E i).2 := Fin.ext he
-      rw [hf, min_self, max_self] at hi
-      exact (not_lt_of_ge hi.1) hi.2
+    have hne : (f (E i).1).val ≠ (f (E i).2).val := by grind
     have ha := (f (E i).1).isLt
     have hb := (f (E i).2).isLt
     unfold diff Nat.dist
@@ -36,7 +32,7 @@ lemma mo249660_difference {n m : ℕ} (E : Edges n m) (f : Label n m)
       simp
     have hinj := Finset.card_image_iff.mp hc
     intro i j hij
-    exact hinj (Finset.mem_univ i) (Finset.mem_univ j) hij
+    aesop
 
 lemma mo249660_alpha {n m : ℕ} (E : Edges n m) (f : Label n m) (k : Fin (m + 1)) :
     alpha E f k ↔
@@ -52,8 +48,7 @@ lemma mo249660_search {A : Type} [Fintype A] (q : A → Bool) :
   unfold search
   rw [decide_eq_true_eq]
   constructor
-  · rintro ⟨a, ha⟩
-    exact ⟨a, (Finset.mem_filter.mp ha).2⟩
+  · grind
   · rintro ⟨a, ha⟩
     exact ⟨a, Finset.mem_filter.mpr ⟨Finset.mem_univ a, ha⟩⟩
 
@@ -71,9 +66,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_249660.main := by
       intro B
       change B ∈ D ↔ ∃ t, translated E f p t = B
       rw [← hD]
-      simp only [Finset.mem_image, Finset.mem_univ, true_and]
+      simp
     · rintro ⟨f, k, p, hf, hD⟩
       obtain ⟨hi, hs, hd⟩ := (mo249660_alpha E f k).mp hf
       refine ⟨f, k, hi, hs, hd, p, p.injective, ?_⟩
       ext B
-      simpa only [Finset.mem_image, Finset.mem_univ, true_and] using (hD B).symm
+      grind
