@@ -21,13 +21,13 @@ os.environ["OMP_NUM_THREADS"] = "1"
 import numpy as np
 
 
-P = Fraction(83911, 131072)
+P = Fraction(5370305, 8388608)
 DEPTH = 18
 WAITING_ERROR = 2.0 ** -21
 DRIFT_SCALE = 1 << 29
 DRIFT_ERROR_TICKS = DRIFT_SCALE // (1 << 20)
 PREFIX_BITS = 22
-MAX_CORRECTION_STEPS = 32
+MAX_CORRECTION_STEPS = 56
 
 
 def load_cores():
@@ -227,8 +227,13 @@ class PrefixProjection:
         self.old = 2 * np.arange(self.size, dtype=np.int64) + 1
 
     def mix_up(self, low, high, numerator):
-        # The range check in step bounds the signed difference throughout.
-        return low + ((high-low)*numerator + self.denominator-1)//self.denominator
+        # Split the numerator at the halfway point of the dyadic denominator.
+        # Preserve the signed remainder so the division still rounds upward.
+        limb = 1 << ((self.denominator.bit_length() - 1) // 2)
+        delta = high - low
+        base, remainder = np.divmod(delta * (numerator // limb), limb)
+        tail = remainder * limb + delta * (numerator % limb)
+        return low + base + (tail + self.denominator - 1) // self.denominator
 
     def conditional_means(self, values):
         # The two rows carry the last selected old bit. Subsequent axes carry
@@ -249,7 +254,8 @@ class PrefixProjection:
 
     def step(self, values):
         spread = int(values.max()) - int(values.min())
-        assert (spread+1)*self.denominator < (1 << 62)
+        limb = 1 << ((self.denominator.bit_length() - 1) // 2)
+        assert (spread + 1) * limb + 2 * self.denominator < (1 << 62)
         # Maximize over all old parent bits beyond the known prefix for
         # each possible new position of the right edge.
         by_unknown = [self.conditional_means(values)]
