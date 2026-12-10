@@ -1,24 +1,5 @@
 import OMAStatements.S_mo_214503
-
-/-!
-# Proof of MathOverflow 214503 (Unique extension of the zero section on the doubled affine line)
-
-For `X ⟶ Spec ℤ` covered by two affine line charts `j₀, j₁ : line ⟶ X` with `j₀ ≫ p = lineProjection`
-and the generic origin `generic ≫ origin ≫ j₀` disjoint from `range j₁`:
-1. Existence: `origin ≫ j₀` is a section extending `generic ≫ origin ≫ j₀`, since
-   `origin ≫ lineProjection = 𝟙 base`.
-2. Uniqueness: Any section `s` with `generic ≫ s = generic ≫ origin ≫ j₀` maps the generic point
-   `generic η` (whose prime ideal is `⊥`) outside the open set `range j₁`. Since the closed set
-   `s ⁻¹' (range j₁)ᶜ` is `PrimeSpectrum.zeroLocus S` for some `S ⊆ ℤ` and contains `⊥`, every
-   element of `S` vanishes, so `s ⁻¹' range j₁ = ∅` and `range s ⊆ range j₀`. Lifting `s` through
-   `j₀` gives `t : base ⟶ line` with `generic ≫ t = generic ≫ origin`, and fullness/faithfulness
-   of `Scheme.Spec` forces `t = origin`.
--/
-
-namespace OMA.P_mo_214503
-
 open OMA.S_mo_214503 CategoryTheory AlgebraicGeometry Set
-
 private lemma origin_comp_lineProjection : origin ≫ lineProjection = 𝟙 base := by
   rw [origin, lineProjection, ← Spec.map_comp]
   have hcomp : CommRingCat.ofHom (Polynomial.C : ℤ →+* Polynomial ℤ) ≫
@@ -26,14 +7,7 @@ private lemma origin_comp_lineProjection : origin ≫ lineProjection = 𝟙 base
     ext x
     simp
   rw [hcomp, Spec.map_id]
-
-private theorem unique_zero_section :
-    ∀ (X : Scheme) (p : X ⟶ base) (j₀ j₁ : line ⟶ X)
-      [IsOpenImmersion j₀] [IsOpenImmersion j₁],
-      j₀ ≫ p = lineProjection →
-      range j₀ ∪ range j₁ = univ →
-      Disjoint (range (generic ≫ origin ≫ j₀)) (range j₁) →
-      ∃! s : base ⟶ X, s ≫ p = 𝟙 base ∧ generic ≫ s = generic ≫ origin ≫ j₀ := by
+theorem OMA.solution : type_of% @OMA.S_mo_214503.main := by
   intro X p j₀ j₁ _ _ hproj hcov hdisj
   refine ⟨origin ≫ j₀, ⟨?_, rfl⟩, ?_⟩
   · rw [Category.assoc, hproj, origin_comp_lineProjection]
@@ -111,8 +85,3 @@ private theorem unique_zero_section :
         simp
       rw [← hf_spec, hf_eq, horig_spec]
     rw [← ht_fac, ht_eq]
-
-end OMA.P_mo_214503
-
-theorem OMA.solution : type_of% @OMA.S_mo_214503.main :=
-  OMA.P_mo_214503.unique_zero_section

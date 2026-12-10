@@ -1,9 +1,5 @@
 import OMAStatements.S_mo_98861
-import Mathlib
 open OMA.S_mo_98861
-
-namespace OMA.P98861
-
 lemma key (k : ℕ) (hk : 1 ≤ k) : ∃ M, ∀ N color, M ≤ N → HasMonoWAP k N color := by
   haveI : Nonempty (Fin k) := ⟨⟨0, hk⟩⟩
   obtain ⟨ι, _, h⟩ := Combinatorics.Line.exists_mono_in_high_dimension (Fin k) Bool
@@ -44,10 +40,7 @@ lemma key (k : ℕ) (hk : 1 ≤ k) : ∃ M, ∀ N color, M ≤ N → HasMonoWAP 
     simp only [hij]
     have : (1 + (S + (i.val + 1) * m)) = (1 + (S + i.val * m)) + m := by ring
     omega
-
-theorem sol : ∀ k t : ℕ, 1 ≤ k → t ≤ (k - 1) / 2 →
-    ∃ B : ℕ, ∀ (N : ℕ) (color : ℕ → Bool) (b : Bool),
-      ¬ HasMonoWAP k N color → (starts N t color b).card ≤ B := by
+theorem OMA.solution : type_of% @OMA.S_mo_98861.main := by
   intro k t hk _
   obtain ⟨M, hM⟩ := key k hk
   refine ⟨M, fun N color b hN => ?_⟩
@@ -57,7 +50,3 @@ theorem sol : ∀ k t : ℕ, 1 ≤ k → t ≤ (k - 1) / 2 →
   calc (starts N t color b).card ≤ (Finset.Icc 1 N).card := Finset.card_le_card (Finset.filter_subset _ _)
     _ = N := by simp
     _ ≤ M := this
-
-end OMA.P98861
-
-theorem OMA.solution : type_of% @OMA.S_mo_98861.main := OMA.P98861.sol

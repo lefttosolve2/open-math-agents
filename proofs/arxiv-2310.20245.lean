@@ -1,10 +1,5 @@
 import OMAStatements.S_arxiv_2310_20245
-import Mathlib
-
-namespace OMA.P_arxiv_2310_20245
-
 open OMA.S_arxiv_2310_20245
-
 lemma deg_zero_of_not_inside {V E : Type*} (incident : E → V → Bool) (ins : V → Bool)
     (supp : ∀ e v, incident e v = true → ins v = true) (F : Finset E) (v : V)
     (hv : ¬ ins v = true) : degree incident F v = 0 := by
@@ -12,8 +7,7 @@ lemma deg_zero_of_not_inside {V E : Type*} (incident : E → V → Bool) (ins : 
   rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
   intro e _ he
   exact hv (supp e v he)
-
-theorem solution_main : type_of% @OMA.S_arxiv_2310_20245.main := by
+theorem OMA.solution : type_of% @OMA.S_arxiv_2310_20245.main := by
   intro V D K E _ _ t b inside residual incident supported bounded
   constructor
   · rintro ⟨d, star, hsum, hk⟩
@@ -47,8 +41,3 @@ theorem solution_main : type_of% @OMA.S_arxiv_2310_20245.main := by
       congr 1
       exact Finset.sum_congr rfl (fun k _ => hst k v)
     · exact ⟨F k, hFne k, hle k, fun v => (hst k v).symm⟩
-
-end OMA.P_arxiv_2310_20245
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_2310_20245.main :=
-  OMA.P_arxiv_2310_20245.solution_main

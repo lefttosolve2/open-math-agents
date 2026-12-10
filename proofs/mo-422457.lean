@@ -1,18 +1,5 @@
 import OMAStatements.S_mo_422457
-import Mathlib
-
-namespace OMA.S_mo_422457
-
-private theorem p_disproof :
-    ¬ (∀ (p : ℕ) [Fact p.Prime], Odd p →
-    ∀ (F : ℤ_[p] → PowerSeries ℤ_[p]),
-      (∑ α ∈ Polynomial.nthRootsFinset (p - 1) (1 : ℤ_[p]),
-        (F α).subst (PowerSeries.binomialSeries ℤ_[p] α - 1)) ∈
-          Ideal.span {(p : PowerSeries ℤ_[p])} →
-      ∀ α ∈ Polynomial.nthRootsFinset (p - 1) (1 : ℤ_[p]), ∃ c : ℤ_[p],
-        F α - (F (-α)).subst (PowerSeries.binomialSeries ℤ_[p] (-1 : ℤ_[p]) - 1) -
-            PowerSeries.C c ∈
-          Ideal.span {(p : PowerSeries ℤ_[p])}) := by
+theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_422457.main) := by
   classical
   intro H
   have : Fact (Nat.Prime 3) := ⟨by decide⟩
@@ -92,7 +79,3 @@ private theorem p_disproof :
     exact sub_eq_zero.mp hsub
   rw [h3z, zero_mul, h1z] at hmod
   exact one_ne_zero hmod
-
-end OMA.S_mo_422457
-
-theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_422457.main) := OMA.S_mo_422457.p_disproof

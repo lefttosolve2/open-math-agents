@@ -1,20 +1,8 @@
 import OMAStatements.S_mo_441965
-import Mathlib
-
--- Proof of both claims. If p(T) < u(T), take the last time s <= T with u(s) <= p(s). On (s, T] we
--- have u > p >= 0, so u' = h <= p' a.e. there, and the fundamental theorem of calculus for the
--- Lipschitz (hence absolutely continuous) function p - u gives p(T) - u(T) >= p(s) - u(s) >= 0.
--- Credit: @t1c1
--- Author: Thomas Ciszek
-
-namespace OMA.P_mo_441965
 open OMA.S_mo_441965
 open MeasureTheory Set
-
 lemma sol_adm {h : ℝ → ℝ} {a : ℝ} {u : ℝ → ℝ} (hu : IsSol h a u) : IsAdm h a u :=
   ⟨hu.1, hu.2.1, hu.2.2.1, hu.2.2.2.2⟩
-
-/-- A solution lies below every competitor. -/
 lemma sol_le_adm {h : ℝ → ℝ} {a : ℝ} {u p : ℝ → ℝ} (hu : IsSol h a u) (hp : IsAdm h a p)
     (T : ℝ) (hT : 0 ≤ T) : u T ≤ p T := by
   obtain ⟨⟨Ku, hKu⟩, -, -, hcomp, hu0⟩ := hu
@@ -31,7 +19,6 @@ lemma sol_le_adm {h : ℝ → ℝ} {a : ℝ} {u p : ℝ → ℝ} (hu : IsSol h a
   have hsS : s ∈ S := hcpt.sSup_mem ⟨0, h0S⟩
   have hs0 : 0 ≤ s := le_csSup hbdd h0S
   have hsT : s ≤ T := hsS.1.2
-  -- after s, u stays strictly above p
   have hgt : ∀ x ∈ Ioc s T, p x < u x := by
     intro x hx
     refine lt_of_not_ge fun hle => ?_
@@ -75,17 +62,9 @@ lemma sol_le_adm {h : ℝ → ℝ} {a : ℝ} {u p : ℝ → ℝ} (hu : IsSol h a
   rw [hftc] at hint
   have := hsS.2
   linarith
-
-theorem solution : ∀ (h : ℝ → ℝ), Measurable h → (∃ M, ∀ t, 0 ≤ t → |h t| ≤ M) →
-    ∀ (a : ℝ), 0 ≤ a →
-      (∀ u v, IsSol h a u → IsSol h a v → ∀ t, 0 ≤ t → u t = v t) ∧
-      (∀ u, IsSol h a u → ∀ T, 0 ≤ T → IsLeast {y | ∃ p, IsAdm h a p ∧ y = p T} (u T)) := by
+theorem OMA.solution : type_of% @OMA.S_mo_441965.main := by
   intro h _ _ a _
   refine ⟨fun u v hu hv t ht => le_antisymm (sol_le_adm hu (sol_adm hv) t ht)
     (sol_le_adm hv (sol_adm hu) t ht), fun u hu T hT => ⟨⟨u, sol_adm hu, rfl⟩, ?_⟩⟩
   rintro y ⟨p, hp, rfl⟩
   exact sol_le_adm hu hp T hT
-
-end OMA.P_mo_441965
-
-theorem OMA.solution : type_of% @OMA.S_mo_441965.main := OMA.P_mo_441965.solution

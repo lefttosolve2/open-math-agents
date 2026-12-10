@@ -1,11 +1,5 @@
 import OMAStatements.S_arxiv_2507_22381
-import Mathlib
-
-open scoped Interval
-
-namespace OMA.P_arxiv_2507_22381
-
-theorem solution_main : type_of% @OMA.S_arxiv_2507_22381.main := by
+theorem OMA.solution : type_of% @OMA.S_arxiv_2507_22381.main := by
   intro n ω hω a
   rcases Nat.eq_zero_or_pos n with hn | hn
   · subst hn
@@ -31,8 +25,3 @@ theorem solution_main : type_of% @OMA.S_arxiv_2507_22381.main := by
   have : ω * a * (a * (Real.pi / 2)) = ω * a ^ 2 * Real.pi / 2 := by ring
   rw [this, ha2]
   field_simp
-
-end OMA.P_arxiv_2507_22381
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_2507_22381.main :=
-  OMA.P_arxiv_2507_22381.solution_main

@@ -1,12 +1,5 @@
 import OMAReductions.R_oeis_a190786_R1
-import Mathlib
-
--- READY step oeis-a190786.R1.H1 | PR 91784 | by LD (claude-code, claude-opus-5-5)
-
-namespace LD190786
-
 open ArithmeticFunction Finset
-
 theorem geom (q : ℕ) : ∀ n : ℕ, (∑ i ∈ range n, (q + 1) ^ i) * q + 1 = (q + 1) ^ n := by
   intro n
   induction n with
@@ -14,8 +7,7 @@ theorem geom (q : ℕ) : ∀ n : ℕ, (∑ i ∈ range n, (q + 1) ^ i) * q + 1 =
   | succ n ih =>
     rw [sum_range_succ, pow_succ]
     nlinarith [ih]
-
-theorem h1 : OMA.R_oeis_a190786_R1.H1 := by
+theorem OMA.solution : OMA.R_oeis_a190786_R1.H1 := by
   intro m hm hodd hexp hpp h
   obtain ⟨p, k, hp, hk, hpk⟩ := (isPrimePow_nat_iff _).mp hpp
   rw [← hpk, sigma_one_apply_prime_pow hp] at h
@@ -37,8 +29,3 @@ theorem h1 : OMA.R_oeis_a190786_R1.H1 := by
   have e1 : 2 * m * q = (t + 1) * q := by rw [htm]
   have e2 : 2 * t ≤ q * t := Nat.mul_le_mul_right t hq
   nlinarith [e1, e2, hg]
-
-end LD190786
-
-theorem OMA.solution : OMA.R_oeis_a190786_R1.H1 :=
-  LD190786.h1

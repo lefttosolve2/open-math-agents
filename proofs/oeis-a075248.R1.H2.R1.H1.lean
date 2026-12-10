@@ -1,8 +1,5 @@
 import OMAReductions.R_oeis_a075248_R1_H2_R1
-
-namespace OMA.F1A075248
-
-theorem H1_holds : OMA.R_oeis_a075248_R1_H2_R1.H1 := by
+theorem OMA.solution : OMA.R_oeis_a075248_R1_H2_R1.H1 := by
   intro n d u v hn hd h5 hu hv hdk
   obtain ⟨m, hm⟩ := h5
   have hm5 : (n + d) / 5 = m := by omega
@@ -32,7 +29,3 @@ theorem H1_holds : OMA.R_oeis_a075248_R1_H2_R1.H1 := by
   zify at hm ha hb hk ⊢
   linear_combination (-(↑a * ↑b * ↑k ^ 2 : ℤ)) * hm + (-(↑a * ↑b * ↑k : ℤ)) * hk +
     (-(↑k * ↑a : ℤ)) * hb + (-(↑k * ↑b : ℤ)) * ha
-
-end OMA.F1A075248
-
-theorem OMA.solution : OMA.R_oeis_a075248_R1_H2_R1.H1 := OMA.F1A075248.H1_holds

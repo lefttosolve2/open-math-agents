@@ -1,28 +1,6 @@
 import OMAStatements.S_mo_190833
-
-/-!
-# Proof of OMA.S_mo_190833.main
-
-We construct the explicit `ℚ`-linear equivalence between `(G →₀ T M N) ⧸ LS H a b` and
-`T M N ⧸ RS H a b`.
-
-In the forward direction, `Finsupp.lsum ℚ fun g => (RS H a b).mkQ.comp (diag a b g)` maps
-`Finsupp.single g t` to `mkQ (diag a b g t)`. Both generators of `LS H a b` lie in its
-kernel: `inner` produces `diag a b h.val (diag a b g t) - diag a b g t ∈ RS H a b`, and
-`outer` vanishes by multiplicativity of `diag a b`.
-
-In the backward direction, `t ↦ (LS H a b).mkQ (Finsupp.single 1 t)` annihilates every
-generator `diag a b h.val t - t` of `RS H a b`, because inside `(G →₀ T M N) ⧸ LS H a b`
-we have `[1, diag a b h t] = [1 * h, t] = [h * 1, t] = [1, t]` via `outer` and `inner`.
-Both composites equal the identity on generators `Finsupp.single g t` and `t`.
--/
-
-namespace MO190833Proof
-
 open OMA.S_mo_190833
-
 universe u v w
-
 private lemma diag_one {G : Type u} {M : Type v} {N : Type w}
     [Group G] [AddCommGroup M] [Module ℚ M] [AddCommGroup N] [Module ℚ N]
     (a : Representation ℚ G M) (b : Representation ℚ G N) :
@@ -30,7 +8,6 @@ private lemma diag_one {G : Type u} {M : Type v} {N : Type w}
   dsimp [diag]
   rw [map_one, map_one]
   exact TensorProduct.map_id
-
 private lemma diag_mul {G : Type u} {M : Type v} {N : Type w}
     [Group G] [AddCommGroup M] [Module ℚ M] [AddCommGroup N] [Module ℚ N]
     (a : Representation ℚ G M) (b : Representation ℚ G N) (g k : G) :
@@ -38,7 +15,6 @@ private lemma diag_mul {G : Type u} {M : Type v} {N : Type w}
   dsimp [diag]
   rw [map_mul, map_mul]
   exact TensorProduct.map_comp _ _ _ _
-
 private lemma single_diag_sub_single_mem {G : Type u} {M : Type v} {N : Type w}
     [Group G] [AddCommGroup M] [Module ℚ M] [AddCommGroup N] [Module ℚ N]
     (H : Subgroup G) (a : Representation ℚ G M) (b : Representation ℚ G N)
@@ -47,13 +23,7 @@ private lemma single_diag_sub_single_mem {G : Type u} {M : Type v} {N : Type w}
   have hmem : Finsupp.single (g * k) t - Finsupp.single g (diag a b k t) ∈ LS H a b :=
     Submodule.subset_span (LRel.outer g k t)
   simpa using (LS H a b).neg_mem hmem
-
-theorem proof_main :
-    ∀ {G : Type u} {M : Type v} {N : Type w} [Group G] [AddCommGroup M] [Module ℚ M]
-      [AddCommGroup N] [Module ℚ N]
-      (H : Subgroup G) (a : Representation ℚ G M) (b : Representation ℚ G N),
-      ∃ e : ((G →₀ T M N) ⧸ LS H a b) ≃ₗ[ℚ] (T M N ⧸ RS H a b),
-        ∀ g t, e ((LS H a b).mkQ (Finsupp.single g t)) = (RS H a b).mkQ (diag a b g t) := by
+theorem OMA.solution : type_of% @OMA.S_mo_190833.main := by
   intro G M N _ _ _ _ _ H a b
   let fwdRaw : (G →₀ T M N) →ₗ[ℚ] (T M N ⧸ RS H a b) :=
     Finsupp.lsum ℚ fun g => (RS H a b).mkQ.comp (diag a b g)
@@ -106,7 +76,3 @@ theorem proof_main :
       rwa [one_mul] at hmem
   refine ⟨LinearEquiv.ofLinearMap fwd bwd hfb hbf, fun g t => ?_⟩
   simp [fwd, fwdRaw]
-
-end MO190833Proof
-
-theorem OMA.solution : type_of% @OMA.S_mo_190833.main := MO190833Proof.proof_main

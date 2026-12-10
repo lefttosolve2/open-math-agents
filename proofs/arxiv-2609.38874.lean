@@ -1,30 +1,6 @@
 import OMAStatements.S_arxiv_2609_38874
-import Mathlib
-
--- Proposition 3.1, case (1), of arXiv:2609.38874, with (19)-(21). The Jacobian at (1, 1) is
--- [[a, b], [1, -1]] with a = r p - r B q / (1 + B) - r X / Y - r and b = -(s r X / Y), where
--- Y = 1 - (s + 1) X; this is the chain rule with d/dx x^p = p at x = 1. Trace and determinant
--- are then identities of rational functions, and for p ≤ 1 every summand has a sign. A root of
--- the characteristic equation with nonnegative real part is excluded by its real and imaginary
--- parts.
-
-namespace OMA.Proof_arxiv_2609_38874
-
 open OMA.S_arxiv_2609_38874
-
-theorem main_proof : ∀ p q X B s r : ℝ, 0 < p → 0 ≤ q → 0 < X → X < 1 / (s + 1) → 0 ≤ B → 0 < s →
-    s < r → r < s + 1 →
-    field p q X B s r ![1, 1] = 0 ∧
-    ∃ J : Matrix (Fin 2) (Fin 2) ℝ,
-      HasFDerivAt (field p q X B s r) (LinearMap.toContinuousLinearMap (Matrix.toLin' J))
-        ![1, 1] ∧
-      J.trace = -(1 / ((1 + B) * (1 - (s + 1) * X))) *
-        (B * q * r * (1 - (s + 1) * X) +
-          r * (1 + B) * ((1 / r + 1 - p) * (1 - (s + 1) * X) + X)) ∧
-      J.det = r / ((1 + B) * (1 - (s + 1) * X)) *
-        (B * q * (1 - (s + 1) * X) + (B + 1) * (1 - p * (1 - (s + 1) * X))) ∧
-      (p ≤ 1 → J.trace < 0 ∧ 0 < J.det ∧
-        ∀ μ : ℂ, μ ^ 2 - (J.trace : ℂ) * μ + (J.det : ℂ) = 0 → μ.re < 0) := by
+theorem OMA.solution : type_of% @OMA.S_arxiv_2609_38874.main := by
   intro p q X B s r hp hq hX hX1 hB hs hsr hr1
   have hs1 : 0 < s + 1 := by linarith
   have hY : 0 < 1 - (s + 1) * X := by
@@ -146,8 +122,3 @@ theorem main_proof : ∀ p q X B s r : ℝ, 0 < p → 0 ≤ q → 0 < X → X < 
       rcases mul_eq_zero.mp this with h | h
       · linarith
       · exact hi h
-
-end OMA.Proof_arxiv_2609_38874
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_2609_38874.main := by
-  exact OMA.Proof_arxiv_2609_38874.main_proof

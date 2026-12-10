@@ -1,11 +1,6 @@
 import OMAStatements.S_arxiv_2311_04347
-import Mathlib
-
-namespace OMA.P_arxiv_2311_04347
-
 open MeasureTheory Set
-
-theorem solution_main : type_of% @OMA.S_arxiv_2311_04347.main := by
+theorem OMA.solution : type_of% @OMA.S_arxiv_2311_04347.main := by
   intro α scale s hα hscale hs
   have ha : 0 < ((α : ℂ) + s - 1).re := by
     simp only [Complex.sub_re, Complex.add_re, Complex.ofReal_re, Complex.one_re]
@@ -34,8 +29,3 @@ theorem solution_main : type_of% @OMA.S_arxiv_2311_04347.main := by
   have hp : (scale : ℂ) ^ (α : ℂ) ≠ 0 := by
     rw [Ne, Complex.cpow_eq_zero_iff]; tauto
   field_simp
-
-end OMA.P_arxiv_2311_04347
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_2311_04347.main :=
-  OMA.P_arxiv_2311_04347.solution_main

@@ -1,15 +1,4 @@
 import OMAReductions.R_opg_goldbergs_conjecture_R1
-
--- Step opg-goldbergs-conjecture.R1.H2: the counting lemma of the Goldberg-Seymour reduction.
--- Step of the reduction in PR #50422 by wispiANt.
--- Method: direct counting proof, no certificate and no computation. A colour missing at an end
--- of the uncoloured edge shows |U| is odd; every colour class has at least (|U| - 1) / 2 edges
--- inside U; summing over the k colours and adding the uncoloured edge gives the bound.
--- Source: Chen, Jing, Zang, arXiv:1901.10316v2, Theorem 2.2, (iv) implies (i)
--- (Stiebitz, Scheide, Toft, Favrholdt, Graph Edge Coloring, Theorem 1.4).
-
-namespace OMA.GoldbergH2
-
 theorem card_ends {V : Type} [Fintype V] [DecidableEq V] (z : Sym2 V) (h : ¬ z.IsDiag) :
     (Finset.univ.filter fun v => v ∈ z).card = 2 := by
   revert h
@@ -22,24 +11,7 @@ theorem card_ends {V : Type} [Fintype V] [DecidableEq V] (z : Sym2 V) (h : ¬ z.
     simp [Sym2.mem_iff]
   rw [hs]
   exact Finset.card_pair hpq
-
-theorem H2_statement :
-  ∀ (V E : Type) [Fintype V] [DecidableEq V] [Fintype E] (ends : E → Sym2 V),
-    (∀ e, ¬ (ends e).IsDiag) → ∀ k : ℕ,
-    (∀ v : V, (Finset.univ.filter fun e => v ∈ ends e).card + 1 ≤ k) →
-    ∀ (F : Finset E) (e : E), e ∈ F →
-    ∀ (U : Finset V) (ψ : E → Fin k),
-      (∀ a ∈ F, ∀ b ∈ F, a ≠ e → b ≠ e → a ≠ b →
-        (∃ v, v ∈ ends a ∧ v ∈ ends b) → ψ a ≠ ψ b) →
-      (∀ v ∈ ends e, v ∈ U) →
-      (∀ u ∈ U, ∀ v ∈ U, u ≠ v → ∀ α : Fin k,
-        (∃ a ∈ F, a ≠ e ∧ u ∈ ends a ∧ ψ a = α) ∨ (∃ a ∈ F, a ≠ e ∧ v ∈ ends a ∧ ψ a = α)) →
-      (∀ a ∈ F, a ≠ e → (∃ u ∈ U, u ∈ ends a) → (∃ w, w ∉ U ∧ w ∈ ends a) →
-        ∀ u ∈ U, ∃ b ∈ F, b ≠ e ∧ u ∈ ends b ∧ ψ b = ψ a) →
-      (∀ a ∈ F, ∀ b ∈ F, a ≠ e → b ≠ e → a ≠ b →
-        (∃ u ∈ U, u ∈ ends a) → (∃ w, w ∉ U ∧ w ∈ ends a) →
-        (∃ u ∈ U, u ∈ ends b) → (∃ w, w ∉ U ∧ w ∈ ends b) → ψ a ≠ ψ b) →
-      k * (U.card / 2) < (F.filter fun a => ∀ v : V, v ∈ ends a → v ∈ U).card := by
+theorem OMA.solution : OMA.R_opg_goldbergs_conjecture_R1.H2 := by
   intro V E _ _ _ ends hloop k hdeg F e he U ψ hprop heU helem hclosed hstrong
   classical
   obtain ⟨x, hx⟩ : ∃ x, x ∈ ends e := by
@@ -187,8 +159,3 @@ theorem H2_statement :
   rw [smul_eq_mul, Finset.card_univ, Fintype.card_fin] at hsum
   have hpos := Finset.card_pos.mpr ⟨e, heG⟩
   omega
-
-end OMA.GoldbergH2
-
-theorem OMA.solution : OMA.R_opg_goldbergs_conjecture_R1.H2 :=
-  OMA.GoldbergH2.H2_statement

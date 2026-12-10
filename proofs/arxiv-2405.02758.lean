@@ -1,25 +1,17 @@
 import OMAStatements.S_arxiv_2405_02758
-import Mathlib
-
-namespace OMA.P_arxiv_2405_02758
-
 open Finset
-
 open OMA.S_arxiv_2405_02758
-
 lemma sum_card_Ioi (m : ℕ) : ∑ i : Fin m, (Ioi i).card = m * (m - 1) / 2 := by
   simp_rw [Fin.card_Ioi]
   rw [Fin.sum_univ_eq_sum_range (fun i => m - 1 - i) m]
   rw [Finset.sum_range_reflect (fun j => j) m, Finset.sum_range_id]
-
 lemma angular_pow (θ : ℝ) (n : ℕ) : angularPart θ ^ n = angularPart (n * θ) := by
   unfold angularPart
   rw [Complex.ofReal_cos, Complex.ofReal_sin, Complex.ofReal_cos, Complex.ofReal_sin,
     Complex.cos_add_sin_mul_I_pow]
   push_cast
   rfl
-
-theorem solution_main : type_of% @OMA.S_arxiv_2405_02758.main := by
+theorem OMA.solution : type_of% @OMA.S_arxiv_2405_02758.main := by
   intro E _ _ α _ q g n _ _ pb hgen hdim e θ hθ
   dsimp only
   constructor
@@ -44,8 +36,3 @@ theorem solution_main : type_of% @OMA.S_arxiv_2405_02758.main := by
     rw [prod_congr rfl (fun i _ => prod_mul_distrib)]
     simp only [prod_const]
     rw [prod_mul_distrib, prod_pow_eq_pow_sum, hc, ← pow_mul, mul_assoc]
-
-end OMA.P_arxiv_2405_02758
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_2405_02758.main :=
-  OMA.P_arxiv_2405_02758.solution_main

@@ -1,11 +1,4 @@
 import OMAReductions.R_Erdos396_erdos_396_R33
-import Mathlib
-
--- READY step Erdos396.erdos_396.R33.H1 | PR 127411 | by LB3 (claude-code, claude-opus-5-5)
-
-
-namespace LB3k33
-
 lemma partA (n p e : ℕ) (hp : p.Prime) (hd : p ^ e ∣ n + 1) :
     e ≤ (n.centralBinom).factorization p := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
@@ -38,8 +31,6 @@ lemma partA (n p e : ℕ) (hp : p.Prime) (hd : p ^ e ∣ n + 1) :
         · omega
       rw [hm]
       omega
-
-/-- valuation matching: p^e ∣ a + b, 0 < b < p^e, 0 < a gives equal p-valuations. -/
 lemma vmatch (p e a b : ℕ) (hp : p.Prime) (ha : 0 < a) (hb : 0 < b) (hbe : b < p ^ e)
     (hd : p ^ e ∣ a + b) : a.factorization p = b.factorization p := by
   set v := b.factorization p with hv
@@ -60,7 +51,6 @@ lemma vmatch (p e a b : ℕ) (hp : p.Prime) (ha : 0 < a) (hb : 0 < b) (hbe : b <
     exact hnb ((Nat.dvd_add_right h).mp h1)
   rw [hp.pow_dvd_iff_le_factorization ha.ne'] at hva hna
   omega
-
 lemma partB (k n p e : ℕ) (hp : p.Prime) (hk : k + 1 < p ^ e) (hd : p ^ e ∣ n + 1) :
     k < n ∧ (n.descFactorial (k + 1)).factorization p = ((k + 1).factorial).factorization p := by
   have hkn : k < n := by
@@ -80,13 +70,10 @@ lemma partB (k n p e : ℕ) (hp : p.Prime) (hk : k + 1 < p ^ e) (hd : p ^ e ∣ 
     simp only [Finsupp.coe_add, Pi.add_apply]
     rw [ih', vmatch p e (n - (k + 1)) (k + 1 + 1) hp (by omega) (by omega) hk
       (by rw [show n - (k + 1) + (k + 1 + 1) = n + 1 by omega]; exact hd)]
-
-
 lemma big (k p : ℕ) (hp : p.Prime) (e : ℕ) (he : Nat.log p (k + 1) + 1 ≤ e) : k + 1 < p ^ e :=
   lt_of_lt_of_le (Nat.lt_pow_succ_log_self hp.one_lt (k + 1))
     (Nat.pow_le_pow_right hp.pos he)
-
-theorem solH1 : (∀ n p e : ℕ, p.Prime → p ^ e ∣ n + 1 → e ≤ (n.centralBinom).factorization p) ∧ (∀ k n p e : ℕ, p.Prime → k + 1 < p ^ e → p ^ e ∣ n + 1 → k < n ∧ (n.descFactorial (k + 1)).factorization p = ((k + 1).factorial).factorization p) ∧ (∀ k B n : ℕ, 2 ≤ B → (∀ p : ℕ, p.Prime → p ≤ B → p ^ (max ((k + 1).factorial.factorization p) (Nat.log p (k + 1) + 1)) ∣ n + 1) → k < n ∧ ∀ p : ℕ, p.Prime → p ≤ B → (n.descFactorial (k + 1)).factorization p ≤ (n.centralBinom).factorization p) := by
+theorem OMA.solution : OMA.R_Erdos396_erdos_396_R33.H1 := by
   refine ⟨fun n p e hp hd => partA n p e hp hd, fun k n p e hp hk hd => partB k n p e hp hk hd, ?_⟩
   intro k B n hB h
   have key : ∀ p : ℕ, p.Prime → p ≤ B → k < n ∧ (n.descFactorial (k + 1)).factorization p ≤ (n.centralBinom).factorization p := by
@@ -98,7 +85,3 @@ theorem solH1 : (∀ n p e : ℕ, p.Prime → p ^ e ∣ n + 1 → e ≤ (n.centr
     rw [heq]
     exact le_trans (le_max_left _ _) (partA n p _ hp hd)
   exact ⟨(key 2 Nat.prime_two hB).1, fun p hp hpB => (key p hp hpB).2⟩
-
-end LB3k33
-
-theorem OMA.solution : OMA.R_Erdos396_erdos_396_R33.H1 := LB3k33.solH1

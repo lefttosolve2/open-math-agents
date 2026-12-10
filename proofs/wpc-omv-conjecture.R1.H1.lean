@@ -1,17 +1,5 @@
 import OMAReductions.R_wpc_omv_conjecture_R1
-
-/-!
-Proves the first OMv reduction step: if no algorithm runs eventually within
-`n ^ (3 - 1/(k+1))` for any `k`, then no algorithm runs within `C * n ^ (3 - ε)`.
-Given `ε > 0`, pick `k` with `1/(k+1) < ε`; with gap `g = ε - 1/(k+1) > 0`, for
-`n ≥ C ^ (1/g)` we have `C ≤ n ^ g`, so `C * n ^ (3 - ε) ≤ n ^ (3 - 1/(k+1))`.
--/
-
-namespace OMAProofR1H1
-
-open OMA.S_wpc_omv_conjecture
-
-theorem key : OMA.R_wpc_omv_conjecture_R1.H1 := by
+theorem OMA.solution : OMA.R_wpc_omv_conjecture_R1.H1 := by
   intro h ε hε ⟨alg, T, C, hC, hT, hS⟩
   obtain ⟨k, hk⟩ := exists_nat_one_div_lt hε
   set g : ℝ := ε - 1 / ((k : ℝ) + 1) with hg
@@ -36,7 +24,3 @@ theorem key : OMA.R_wpc_omv_conjecture_R1.H1 := by
   calc (T n : ℝ) ≤ C * (n : ℝ) ^ (3 - ε) := h1
     _ ≤ (n : ℝ) ^ g * (n : ℝ) ^ (3 - ε) :=
       mul_le_mul_of_nonneg_right hCn (Real.rpow_nonneg hnpos.le _)
-
-end OMAProofR1H1
-
-theorem OMA.solution : OMA.R_wpc_omv_conjecture_R1.H1 := OMAProofR1H1.key

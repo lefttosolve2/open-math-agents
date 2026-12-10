@@ -1,32 +1,11 @@
 import OMAStatements.S_mo_468146
-import Mathlib
-
-/-!
-# Proof of mo-468146: Exact equivalence between set partitions and binary column vectors
-
-Establishes the explicit equivalence between valid `g`-block partitions of `S` of total cost
-`≤ D` and binary incidence vectors `x : Finset α → Bool` supported on `columns S` satisfying
-exact coverage, cardinality, and budget constraints.
--/
-
-namespace OMA.P_mo_468146
-
 open OMA.S_mo_468146
 open scoped BigOperators
-
 private lemma mem_columns_iff {α : Type*} [DecidableEq α] (S T : Finset α) :
     T ∈ columns S ↔ T.Nonempty ∧ T ⊆ S := by
   dsimp [columns]
   rw [Finset.mem_erase, Finset.mem_powerset, Finset.nonempty_iff_ne_empty, and_comm]
-
-theorem main_proof : ∀ {α : Type*} [DecidableEq α] (S : Finset α) (g : ℕ)
-    (z u : Finset α → ℝ) (D : ℝ),
-    ∃ e : {P // PartitionOK S g z D P} ≃ {x // BinaryOK S g z D x},
-      ∀ P, (∀ T, (e P).val T = true ↔ T ∈ P.val) ∧
-        (∑ T ∈ columns S, if (e P).val T = true then z T else 0) =
-          (∑ T ∈ P.val, z T) ∧
-        (∑ T ∈ columns S, if (e P).val T = true then u T else 0) =
-          (∑ T ∈ P.val, u T) := by
+theorem OMA.solution : type_of% @OMA.S_mo_468146.main := by
   classical
   intro α _ S g z u D
   have hP_sub : ∀ {P : Finset (Finset α)}, PartitionOK S g z D P → P ⊆ columns S := by
@@ -120,7 +99,3 @@ theorem main_proof : ∀ {α : Type*} [DecidableEq α] (S : Finset α) (g : ℕ)
   · simp [e]
   · exact hsum_ite_P P.2 z
   · exact hsum_ite_P P.2 u
-
-end OMA.P_mo_468146
-
-theorem OMA.solution : type_of% @OMA.S_mo_468146.main := OMA.P_mo_468146.main_proof

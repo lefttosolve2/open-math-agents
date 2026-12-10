@@ -1,9 +1,4 @@
 import OMAReductions.R_Erdos396_erdos_396_R11_H2_R2
-
-/-! Proof of Erdos396.erdos_396.R11.H2.R2.H2 via Legendre's formula. -/
-
-namespace OMA.P_Erdos396_erdos_396_R11_H2_R2_H2
-
 private lemma central_carries_eq (n p b : ℕ) (hp : p.Prime) (hb : 2 * n < p ^ b) :
     (Nat.centralBinom n).factorization p =
       ((Finset.Ico 1 b).filter (fun j => Odd ((2 * n) / p ^ j))).card := by
@@ -63,15 +58,6 @@ private lemma central_carries_eq (n p b : ℕ) (hp : p.Prime) (hb : 2 * n < p ^ 
       rcases hodd with ⟨m, hm⟩
       omega
   rw [Finset.sum_congr rfl hterm, Finset.sum_boole, Nat.cast_id]
-
-theorem h2_93766 :
-    ∀ n p b : ℕ, p.Prime → 2 * n < p ^ b →
-      n.centralBinom.factorization p ≤
-        ((Finset.Ico 1 b).filter (fun j => Odd ((2 * n) / p ^ j))).card := by
+theorem OMA.solution : OMA.R_Erdos396_erdos_396_R11_H2_R2.H2 := by
   intro n p b hp hb
   exact (central_carries_eq n p b hp hb).le
-
-end OMA.P_Erdos396_erdos_396_R11_H2_R2_H2
-
-theorem OMA.solution : OMA.R_Erdos396_erdos_396_R11_H2_R2.H2 :=
-  OMA.P_Erdos396_erdos_396_R11_H2_R2_H2.h2_93766

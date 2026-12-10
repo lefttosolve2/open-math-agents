@@ -1,15 +1,8 @@
 import OMAReductions.R_Erdos249_erdos_249_R1_H2_R1
-import Mathlib
-
-namespace Erdos249R1H2R1H1
-
 open scoped Nat
-
 private lemma sum_M4 : ∑ n ∈ Finset.range 5, φ n * 2 ^ (4 - n) = 18 := by decide
-
 private lemma sum_M5 : ∑ n ∈ Finset.range 6, φ n * 2 ^ (5 - n) = 40 := by decide
-
-private theorem solve_H1 : OMA.R_Erdos249_erdos_249_R1_H2_R1.H1 := by
+theorem OMA.solution : OMA.R_Erdos249_erdos_249_R1_H2_R1.H1 := by
   intro hcore p q hq
   by_cases hpq : p ≤ q
   · refine ⟨4, Or.inl ?_⟩
@@ -49,8 +42,3 @@ private theorem solve_H1 : OMA.R_Erdos249_erdos_249_R1_H2_R1.H1 := by
       · right
         have := Nat.mul_lt_mul_of_pos_left hlt hg_pos
         linarith
-
-end Erdos249R1H2R1H1
-
-theorem OMA.solution : OMA.R_Erdos249_erdos_249_R1_H2_R1.H1 :=
-  Erdos249R1H2R1H1.solve_H1

@@ -1,32 +1,19 @@
 import OMAStatements.S_mo_461857
-import Mathlib
-
-namespace P11j0Y461857
 open OMA.S_mo_461857
 open Polynomial
-
 open Polynomial
 noncomputable def H4 : Polynomial ℝ := X ^ 4 - C 6 * X ^ 2 + C 3
 noncomputable def H2 : Polynomial ℝ := X ^ 2 - C 1
 noncomputable def F (t : ℝ) : Polynomial ℝ :=
   C (Real.exp (-16 * t)) * H4 + C (6 * Real.exp (-4 * t)) * H2 + C 3
-
 theorem evalF (s x : ℝ) : (F s).eval x =
     Real.exp (-16 * s) * (x ^ 4 - 6 * x ^ 2 + 3) + 6 * Real.exp (-4 * s) * (x ^ 2 - 1) + 3 := by
   simp [F, H4, H2]
-
 theorem evalLL (t x : ℝ) : (operator (operator (F t))).eval x =
     16 * Real.exp (-16 * t) * (x ^ 4 - 6 * x ^ 2 + 3) + 24 * Real.exp (-4 * t) * (x ^ 2 - 1) := by
   simp [operator, F, H4, H2]
   ring
-
-theorem mainP :
-    ∃ F : ℝ → Polynomial ℝ,
-      (∀ t, (F t).natDegree ≤ 4) ∧
-      (∀ x : ℝ, 0 ≤ (F 0).eval x) ∧
-      (∀ t x : ℝ, HasDerivAt (fun s => (F s).eval x)
-        (-(operator (operator (F t))).eval x) t) ∧
-      ∃ t x : ℝ, 0 < t ∧ (F t).eval x < 0 := by
+theorem OMA.solution : type_of% @OMA.S_mo_461857.main := by
   refine ⟨F, ?_, ?_, ?_, ?_⟩
   · intro t
     unfold F H4 H2
@@ -62,7 +49,3 @@ theorem mainP :
     refine ⟨t, 0, htpos, ?_⟩
     rw [evalF, e4, e16]
     norm_num
-
-end P11j0Y461857
-
-theorem OMA.solution : type_of% @OMA.S_mo_461857.main := P11j0Y461857.mainP

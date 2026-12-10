@@ -1,29 +1,7 @@
 import OMAReductions.R_Erdos101_erdos_101_R1_H1_R2_H2_R3
-import Mathlib
-
-/-!
-# Proved Hypotheses `H1`, `H2`, `H3` for `Erdos101.erdos_101.R1.H1.R2.H2.R3`
--/
-
--- Credit: @DPS0340
-
-namespace Scratch101R1H1R2H2R3
-
 open EuclideanGeometry Finset
 open scoped BigOperators Classical
-
-theorem h1_four_part_saturation :
-    ∀ (S W0 W1 W2 W3 : Finset ℝ²),
-      W0 ⊆ S → W1 ⊆ S → W2 ⊆ S → W3 ⊆ S →
-      Disjoint W0 W1 → Disjoint W0 W2 → Disjoint W0 W3 →
-      Disjoint W1 W2 → Disjoint W1 W3 → Disjoint W2 W3 →
-      ∀ B : Finset (AffineSubspace ℝ ℝ²),
-        (∀ L ∈ B, L ∈ linesWithPointsFor 4 (S : Set ℝ²) ∧
-          (W0.filter (fun p => p ∈ L)).card = 1 ∧
-          (W1.filter (fun p => p ∈ L)).card = 1 ∧
-          (W2.filter (fun p => p ∈ L)).card = 1 ∧
-          (W3.filter (fun p => p ∈ L)).card = 1) →
-        ∀ L ∈ B, ∀ x ∈ S, x ∈ L → x ∈ W0 ∪ W1 ∪ W2 ∪ W3 := by
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R2_H2_R3.H1 := by
   intro S W0 W1 W2 W3 h0 h1 h2 h3 hd01 hd02 hd03 hd12 hd13 hd23 B hB L hL x hxS hxL
   obtain ⟨hfour, c0, c1, c2, c3⟩ := hB L hL
   set F0 := W0.filter (fun p => p ∈ L)
@@ -70,7 +48,3 @@ theorem h1_four_part_saturation :
       · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_filter.mp hx1).1))
     · exact Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_filter.mp hx2).1)
   · exact Finset.mem_union_right _ (Finset.mem_filter.mp hx3).1
-
-end Scratch101R1H1R2H2R3
-
-theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R2_H2_R3.H1 := Scratch101R1H1R2H2R3.h1_four_part_saturation
