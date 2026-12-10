@@ -13,6 +13,8 @@ import Mathlib.NumberTheory.Fermat
 /-! The unique odd prime which repeats to an odd exponent and is two modulo three
 must divide the Fermat number selected by the two-adic valuation of v₂(n).
 The balance and prime-source lemmas used here are due to @adammcarter. -/
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (fiber_bound zleaf_bound)
+
 namespace UnitaryFermatCore
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 (simple_of_unique_repeated)
@@ -23,75 +25,26 @@ private theorem table : ∀ q : Fin 2100, q.val%6=5 → 2^2048 % q.val = 1 →
 end UnitaryFermatCore
 
 -- Module OddFiveSeedBalance
-namespace OddFiveSeeds
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 (setup hK5)
-
-end OddFiveSeeds
 
 -- Module OddFiveSeedArithmetic
-namespace OddFiveSeeds
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (exists_quot_mod)
-
-end OddFiveSeeds
 
 -- Module OddFiveDivisorCount
 
-namespace OddFiveSeeds
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (prod_eq_two_mul two_dvd_of_isUnitaryPerfect)
-
-end OddFiveSeeds
-
 -- Module OddFivePolynomialTransfer
-namespace OddFiveSeeds
-open Polynomial
-
-end OddFiveSeeds
 
 -- Module OddFiveOrderCongruences
-namespace OddFiveSeeds
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts)
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 (setup hK5)
-
-end OddFiveSeeds
 
 -- Module OddFiveDoublePrimitive
-namespace OddFiveSeeds
-
-end OddFiveSeeds
 
 -- Module OddFiveWeightedBudget
-namespace OddFiveSeeds
-
-end OddFiveSeeds
 
 -- Module OddFivePrimitiveDivisors
 
-namespace OddFiveSeeds
-open Polynomial
-
-end OddFiveSeeds
-
 -- Module EvenFiveGenericOrders
 
-namespace EvenFiveOrders
-open Polynomial OddFiveSeeds
-
-end EvenFiveOrders
-
 -- Module EvenFiveCompanion
-namespace EvenFiveCompanion
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 (setup hK5)
-
-end EvenFiveCompanion
 
 -- Module EvenFiveFermatIndex
-namespace EvenFiveCompanion
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 (setup hK5)
-
-end EvenFiveCompanion
 
 -- Module EvenFiveCoreCertificate
 namespace EvenFiveCompanion
@@ -107,18 +60,8 @@ inductive ThreeChain : ℕ → Prop where
 end EvenFiveCompanion
 
 -- Module EvenFiveCoreFilters
-namespace EvenFiveCompanion
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 (setup hK5)
-
-end EvenFiveCompanion
 
 -- Module EvenFiveCoreModNine
-namespace EvenFiveCompanion
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 (setup hK5)
-
-end EvenFiveCompanion
 
 -- Module EvenFiveSourceBalance
 namespace EvenFiveSource
@@ -136,123 +79,6 @@ from the merged reduction Erdos1052.erdos_1052.R1.H2.R1.H1.R1. The
 rectangle bound below combines the two exponent directions for kernel 5. -/
 namespace FiveLeafProduct
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
-theorem geom_bound {z c v : ℕ} (hz : c + 1 ≤ z) : ∀ (n : ℕ) (T : Finset ℕ) (i : ℕ), T.card = n →
-    c + 2 ≤ v * z ^ i → (∀ j ∈ T, i ≤ j) →
-    ∏ j ∈ T, (((v : ℚ) * (z : ℚ) ^ j) / ((v : ℚ) * (z : ℚ) ^ j - (c : ℚ))) ≤
-      ((v : ℚ) * (z : ℚ) ^ i) / ((v : ℚ) * (z : ℚ) ^ i - ((c : ℚ) + 1)) := by
-  have hc0 : (0 : ℚ) ≤ c := Nat.cast_nonneg c
-  have hzq : (c : ℚ) + 1 ≤ z := by exact_mod_cast hz
-  have hz1 : (1 : ℚ) ≤ z := by linarith
-  have hv0 : (0 : ℚ) ≤ v := Nat.cast_nonneg v
-  intro n
-  induction n with
-  | zero =>
-    intro T i hT hi _
-    have hY : (c : ℚ) + 2 ≤ (v : ℚ) * (z : ℚ) ^ i := by exact_mod_cast hi
-    rw [Finset.card_eq_zero.mp hT, Finset.prod_empty, le_div_iff₀ (by linarith)]
-    linarith
-  | succ n ih =>
-    intro T i hcard hi hge
-    have hne : T.Nonempty := Finset.card_pos.mp (by omega)
-    obtain ⟨j0, hj0T, hj0min⟩ : ∃ q ∈ T, ∀ p ∈ T, q ≤ p :=
-      ⟨T.min' hne, Finset.min'_mem T hne, fun p hp => Finset.min'_le T p hp⟩
-    have hij0 : i ≤ j0 := hge j0 hj0T
-    have hzpos : 0 < z := by omega
-    have hi' : c + 2 ≤ v * z ^ (j0 + 1) :=
-      hi.trans (Nat.mul_le_mul_left v (Nat.pow_le_pow_right hzpos (by omega)))
-    have ih' := ih (T.erase j0) (j0 + 1) (by rw [Finset.card_erase_of_mem hj0T, hcard]; rfl)
-      hi'
-      (fun x hx => by
-        have h1 := hj0min x (Finset.mem_of_mem_erase hx)
-        have h2 := Finset.ne_of_mem_erase hx
-        omega)
-    have hY : (c : ℚ) + 2 ≤ (v : ℚ) * (z : ℚ) ^ i := by exact_mod_cast hi
-    have hYX : (v : ℚ) * (z : ℚ) ^ i ≤ (v : ℚ) * (z : ℚ) ^ j0 :=
-      mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hz1 hij0) hv0
-    have e : (v : ℚ) * (z : ℚ) ^ (j0 + 1) = (v : ℚ) * (z : ℚ) ^ j0 * z := by ring
-    rw [← Finset.mul_prod_erase T _ hj0T]
-    rw [e] at ih'
-    generalize (v : ℚ) * (z : ℚ) ^ j0 = X at ih' hYX ⊢
-    generalize (v : ℚ) * (z : ℚ) ^ i = Y at hY hYX ⊢
-    have hX0 : (0 : ℚ) ≤ X := by linarith
-    have hB0 : (0 : ℚ) ≤ X / (X - c) := div_nonneg hX0 (by linarith)
-    have hXz : X ≤ X * z := by nlinarith
-    calc X / (X - c) * ∏ x ∈ T.erase j0, ((v : ℚ) * (z : ℚ) ^ x / ((v : ℚ) * (z : ℚ) ^ x - c))
-        ≤ X / (X - c) * (X * z / (X * z - (c + 1))) := mul_le_mul_of_nonneg_left ih' hB0
-      _ ≤ X / (X - (c + 1)) := by
-          rw [div_mul_div_comm, div_le_div_iff₀ (mul_pos (by linarith) (by linarith)) (by linarith)]
-          nlinarith [mul_nonneg (mul_nonneg hX0 hX0) (by linarith : (0 : ℚ) ≤ (z : ℚ) - c - 1),
-            mul_nonneg hX0 (mul_nonneg hc0 (by linarith : (0 : ℚ) ≤ (c : ℚ) + 1))]
-      _ ≤ Y / (Y - (c + 1)) := by
-          rw [div_le_div_iff₀ (by linarith) (by linarith)]
-          nlinarith [mul_le_mul_of_nonneg_left hYX (by linarith : (0 : ℚ) ≤ (c : ℚ) + 1)]
-
-theorem fiber_bound {u : ℕ} (hu : 3 ≤ u) (Q : Finset ℕ)
-    (hQ : ∀ q ∈ Q, ∃ k, 1 ≤ k ∧ q + 1 = 2 ^ k * u) :
-    ∏ q ∈ Q, (((q : ℚ) + 1) / ((q : ℚ) - 1)) ≤ (u : ℚ) / ((u : ℚ) - 2) := by
-  obtain ⟨a, ha⟩ : ∃ a, a + 1 = 2 * u := ⟨2 * u - 1, by omega⟩
-  have htb := tail_bound Q.card Q a rfl (by omega)
-    (fun q hq => by
-      obtain ⟨k, hk, he⟩ := hQ q hq
-      have h2k : 2 ≤ 2 ^ k := by
-        have := Nat.pow_le_pow_right (show 0 < 2 by norm_num) hk
-        simpa using this
-      have : 2 * u ≤ 2 ^ k * u := Nat.mul_le_mul_right _ h2k
-      omega)
-    (fun q hq q' hq' hlt => by
-      obtain ⟨k, hk, he⟩ := hQ q hq
-      obtain ⟨k', hk', he'⟩ := hQ q' hq'
-      have hkk : k < k' := by
-        by_contra hcon
-        have : 2 ^ k' ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) (by omega)
-        have : 2 ^ k' * u ≤ 2 ^ k * u := Nat.mul_le_mul_right _ this
-        omega
-      have : 2 ^ (k + 1) ≤ 2 ^ k' := Nat.pow_le_pow_right (by norm_num) (by omega)
-      have : 2 ^ (k + 1) * u ≤ 2 ^ k' * u := Nat.mul_le_mul_right _ this
-      rw [pow_succ] at this
-      linarith)
-  refine htb.trans ?_
-  have haq : (a : ℚ) + 1 = 2 * (u : ℚ) := by exact_mod_cast ha
-  have huq : (3 : ℚ) ≤ (u : ℚ) := by exact_mod_cast hu
-  have e : (a : ℚ) = 2 * (u : ℚ) - 1 := by linarith
-  rw [e, div_le_div_iff₀ (by linarith) (by linarith)]
-  nlinarith
-
-theorem zleaf_bound {z : ℕ} (hz : 4 ≤ z) (i : ℕ) (hi : 1 ≤ i) (L : Finset ℕ)
-    (hL : ∀ q ∈ L, ∃ k j, 1 ≤ k ∧ i ≤ j ∧ q + 1 = 2 ^ k * z ^ j) :
-    ∏ q ∈ L, (((q : ℚ) + 1) / ((q : ℚ) - 1)) ≤ ((z : ℚ) ^ i) / ((z : ℚ) ^ i - 3) := by
-  choose! K J hKJ using hL
-  have hzi : ∀ j, i ≤ j → 4 ≤ z ^ j := fun j hj => by
-    calc 4 ≤ z := hz
-      _ = z ^ 1 := (pow_one z).symm
-      _ ≤ z ^ j := Nat.pow_le_pow_right (by omega) (by omega)
-  rw [← Finset.prod_fiberwise_of_maps_to (g := J) (t := L.image J)
-    (fun x hx => Finset.mem_image_of_mem _ hx)]
-  have hfib : ∀ j ∈ L.image J, ∏ q ∈ L.filter (fun q => J q = j),
-      (((q : ℚ) + 1) / ((q : ℚ) - 1)) ≤ ((z : ℚ) ^ j) / ((z : ℚ) ^ j - 2) := by
-    intro j hj
-    obtain ⟨q0, hq0, rfl⟩ := Finset.mem_image.mp hj
-    have h3 : 3 ≤ z ^ (J q0) := by have := hzi _ (hKJ q0 hq0).2.1; omega
-    have h := fiber_bound h3 (L.filter (fun q => J q = J q0)) (fun q hq => by
-      obtain ⟨hqL, hJ⟩ := Finset.mem_filter.mp hq
-      exact ⟨K q, (hKJ q hqL).1, by rw [← hJ]; exact (hKJ q hqL).2.2⟩)
-    push_cast at h
-    exact h
-  refine (Finset.prod_le_prod (fun j _ => Finset.prod_nonneg fun q hq => ?_) hfib).trans ?_
-  · obtain ⟨hk, hj, he⟩ := hKJ q (Finset.mem_filter.mp hq).1
-    have h1 : 2 ^ 1 ≤ 2 ^ K q := Nat.pow_le_pow_right (by norm_num) hk
-    have h2 : 1 ≤ z ^ J q := Nat.one_le_pow _ _ (by omega)
-    have h3 := Nat.mul_le_mul h1 h2
-    exact B_nonneg (by omega)
-  · have hg := geom_bound (z := z) (c := 2) (v := 1) (by omega) (L.image J).card (L.image J) i rfl
-      (by have := hzi i le_rfl; omega)
-      (fun j hj => by
-        obtain ⟨q0, hq0, rfl⟩ := Finset.mem_image.mp hj
-        exact (hKJ q0 hq0).2.1)
-    simp only [Nat.cast_one, one_mul, Nat.cast_ofNat] at hg
-    norm_num at hg ⊢
-    exact hg
-
 def envelope (q : ℕ) : ℚ := ((q:ℚ)+1)/((q:ℚ)-1)
 
 /-- A uniform tail for the two-exponent, summed over J possible five-exponents. -/
@@ -386,12 +212,6 @@ theorem leaf_in_table {q t a : ℕ} (pp : q.Prime) (pos : 0< t) (lo : t≤14)
 end FiveLeafProduct
 
 -- Module FiveLeafSource
-
-namespace FiveLeafProduct
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 (setup hK5)
-
-end FiveLeafProduct
 
 -- Module FiveLeafWeights
 
@@ -558,7 +378,6 @@ theorem mass_for_weight {n q : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
   exact abund.trans (by
     simpa only [tailFactor,mul_assoc] using mul_le_mul_of_nonneg_left rect
       (by positivity : (0:ℚ)≤(1+1/(2:ℚ)^padicValNat 2 n)*(1+1/(5:ℚ)^n.factorization 5)))
-
 
 def sparseTest (rows : List WeightRow) (q : ℕ) : ℚ :=
     (1+1/(2:ℚ)^16)*(1+1/(5:ℚ)^16)*(∏ p∈smallLeaves.erase q,sparseWeight rows p)*tailFactor

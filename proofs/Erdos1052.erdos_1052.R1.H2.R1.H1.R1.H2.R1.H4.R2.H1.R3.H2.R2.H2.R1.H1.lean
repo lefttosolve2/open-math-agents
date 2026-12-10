@@ -17,92 +17,9 @@ a nonmaximal ordinary factor satisfies the corresponding hypothesis of H1.
 
 -- uses note #323452
 
-/- Supplies from the published original-balance reduction (checker-991) and
-Fixed257ActualDivisorCount; merged here for a standalone Mathlib replay. -/
-/- Supply facts from the published original-balance reduction. -/
-namespace OriginalSupply
+/- The supplies from the published original-balance reduction (checker-991) are cited from the
+imported reduction R1.H2.R1; Fixed257ActualDivisorCount is merged here for a standalone Mathlib replay. -/
 open Finset
-theorem S_mem {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
-    (hK : ∀ c : ℕ, c.Prime → c ∣ K → c ∈ N)
-    (E : (2 ^ m + 1) * K' * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * K * ∏ p ∈ P, p)
-    {c : ℕ} (hc : c.Prime) (hc2 : c ≠ 2) (hcz : c ∉ N)
-    (hd : c ∣ (2 ^ m + 1) * K' * ∏ p ∈ P, (p + 1)) : c ∈ P := by
-  rw [E] at hd
-  rcases (Nat.Prime.dvd_mul hc).mp hd with h | h
-  · rcases (Nat.Prime.dvd_mul hc).mp h with h | h
-    · exact absurd ((Nat.prime_dvd_prime_iff_eq hc Nat.prime_two).mp (hc.dvd_of_dvd_pow h)) hc2
-    · exact absurd (hK c hc h) hcz
-  · obtain ⟨p, hp, hcp⟩ := (Prime.dvd_finsetProd_iff hc.prime _).mp h
-    rwa [(Nat.prime_dvd_prime_iff_eq hc (hP p hp).1).mp hcp]
-
-theorem S_sq {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
-    (hK : ∀ c : ℕ, c.Prime → c ∣ K → c ∈ N)
-    (E : (2 ^ m + 1) * K' * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * K * ∏ p ∈ P, p)
-    {c : ℕ} (hc : c.Prime) (hc2 : c ≠ 2) (hcz : c ∉ N) :
-    ¬ c * c ∣ (2 ^ m + 1) * K' * ∏ p ∈ P, (p + 1) := by
-  intro hd
-  have hcP : c ∈ P := S_mem hP hK E hc hc2 hcz ((dvd_mul_right c c).trans hd)
-  rw [E, ← Finset.mul_prod_erase P (fun p => p) hcP, mul_left_comm] at hd
-  have h1 : c ∣ 2 ^ (m + 1) * K * ∏ p ∈ P.erase c, p := Nat.dvd_of_mul_dvd_mul_left hc.pos hd
-  rcases (Nat.Prime.dvd_mul hc).mp h1 with h | h
-  · rcases (Nat.Prime.dvd_mul hc).mp h with h | h
-    · exact absurd ((Nat.prime_dvd_prime_iff_eq hc Nat.prime_two).mp (hc.dvd_of_dvd_pow h)) hc2
-    · exact absurd (hK c hc h) hcz
-  · obtain ⟨p, hp, hcp⟩ := (Prime.dvd_finsetProd_iff hc.prime _).mp h
-    have := (Nat.prime_dvd_prime_iff_eq hc (hP p (Finset.mem_of_mem_erase hp)).1).mp hcp
-    exact (Finset.ne_of_mem_erase hp) this.symm
-
-theorem facts {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
-    (hK : ∀ c : ℕ, c.Prime → c ∣ K → c ∈ N)
-    (E : (2 ^ m + 1) * K' * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * K * ∏ p ∈ P, p) :
-    (∀ c : ℕ, c.Prime → c ≠ 2 → c ∉ N → ∀ p ∈ P, c ∣ p + 1 → c ∈ P) ∧
-    (∀ c : ℕ, c.Prime → c ≠ 2 → c ∉ N → c ∣ 2 ^ m + 1 → c ∈ P) ∧
-    (∀ c : ℕ, c.Prime → c ≠ 2 → c ∉ N → ∀ p ∈ P, ∀ p' ∈ P, c ∣ p + 1 → c ∣ p' + 1 → p = p') ∧
-    (∀ c : ℕ, c.Prime → c ≠ 2 → c ∉ N → c ∣ 2 ^ m + 1 → ∀ p ∈ P, ¬ c ∣ p + 1) ∧
-    (∀ c : ℕ, c.Prime → c ≠ 2 → c ∉ N → ¬ c * c ∣ 2 ^ m + 1) ∧
-    (∀ c : ℕ, c.Prime → c ≠ 2 → c ∉ N → ∀ p ∈ P, ¬ c * c ∣ p + 1) ∧
-    (∀ c : ℕ, c.Prime → c ≠ 2 → c ∉ N → c ∣ K' → c ∈ P) ∧
-    (∀ c : ℕ, c.Prime → c ≠ 2 → c ∉ N → c ∣ K' → ∀ p ∈ P, ¬ c ∣ p + 1) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro c hc hc2 hcz p hp hd
-    exact S_mem hP hK E hc hc2 hcz
-      ((hd.trans (Finset.dvd_prod_of_mem (fun p => p + 1) hp)).mul_left _)
-  · intro c hc hc2 hcz hd
-    exact S_mem hP hK E hc hc2 hcz ((hd.mul_right _).mul_right _)
-  · intro c hc hc2 hcz p hp p' hp' hd hd'
-    by_contra hne
-    apply S_sq hP hK E hc hc2 hcz
-    have hsub : ({p, p'} : Finset ℕ) ⊆ P := by
-      intro x hx
-      rcases Finset.mem_insert.mp hx with rfl | hx
-      · exact hp
-      · rw [Finset.mem_singleton.mp hx]; exact hp'
-    have h1 : (p + 1) * (p' + 1) ∣ ∏ x ∈ P, (x + 1) := by
-      have := Finset.prod_dvd_prod_of_subset _ _ (fun x => x + 1) hsub
-      rwa [Finset.prod_pair hne] at this
-    exact ((mul_dvd_mul hd hd').trans h1).mul_left _
-  · intro c hc hc2 hcz hd p hp hd'
-    apply S_sq hP hK E hc hc2 hcz
-    have h := (mul_dvd_mul hd (hd'.trans (Finset.dvd_prod_of_mem (fun p => p + 1) hp))).mul_left K'
-    have e : K' * ((2 ^ m + 1) * ∏ p ∈ P, (p + 1)) = (2 ^ m + 1) * K' * ∏ p ∈ P, (p + 1) := by ring
-    rwa [e] at h
-  · intro c hc hc2 hcz hd
-    exact S_sq hP hK E hc hc2 hcz ((hd.mul_right _).mul_right _)
-  · intro c hc hc2 hcz p hp hd
-    exact S_sq hP hK E hc hc2 hcz
-      ((hd.trans (Finset.dvd_prod_of_mem (fun p => p + 1) hp)).mul_left _)
-  · intro c hc hc2 hcz hd
-    exact S_mem hP hK E hc hc2 hcz ((hd.mul_left _).mul_right _)
-  · intro c hc hc2 hcz hd p hp hd'
-    apply S_sq hP hK E hc hc2 hcz
-    have h := (mul_dvd_mul hd (hd'.trans (Finset.dvd_prod_of_mem (fun p => p + 1) hp))).mul_left
-      (2 ^ m + 1)
-    rwa [← mul_assoc] at h
-
-
-end OriginalSupply
-open Finset
-open OriginalSupply (facts S_sq)
 
 namespace Fixed257CanonicalFibre
 
@@ -129,7 +46,6 @@ private theorem fact_prod_primes {T : Finset ℕ} (hT : ∀ p∈T,p.Prime) (q : 
       simpa only [pow_one] using fact_pow_apply (hT p hp) 1 q
     _ = _ := Finset.sum_ite_eq' T q (fun _ => 1)
 
-
 /-- All ordinary shifts together spend exactly the repeat exponent less the seed charge. -/
 theorem all_charge {a e : ℕ} {P : Finset ℕ}
     (hP : ∀p∈P,p.Prime ∧ p≠2 ∧ p≠257)
@@ -153,7 +69,6 @@ theorem all_charge {a e : ℕ} {P : Finset ℕ}
     fact_pow_apply Nat.prime_two,fact_pow_apply (by norm_num : Nat.Prime 257),
     fact_prod_primes (fun p hp => (hP p hp).1) 257,if_neg no] at eq
   simpa using eq
-
 
 end Fixed257CanonicalFibre
 
@@ -239,29 +154,6 @@ theorem recurring_small_prime {M : ℕ} (large : 1<M) (oddM : Odd M) :
   by_cases h : lo≤x
   · exact ⟨x,h,by dsimp [x]; omega,transfer rem⟩
   · exact ⟨x+L,by dsimp [x]; omega,by omega,transfer (by simpa using rem)⟩
-
-/-- Every interior integer height between successive path primes is a
-dyadic multiple of the lower prime. This general arithmetic version
-allows that dyadic multiple to be supplied as C. -/
-theorem interpolate {M h k C : ℕ} (hk : 0<k) (hc : 0<C)
-    (step : binaryCeil M (h+k)+1 = 2^k*C) : binaryCeil M h=C := by
-  let A := 2^(h+k)/M
-  have high : A+2=2^k*C := step
-  have two : 2≤2^k := by
-    change 2^1≤2^k
-    exact Nat.pow_le_pow_right (by decide) hk
-  have one : C-1+1=C := by omega
-  have low : (C-1)*2^k+2^k=2^k*C := by
-    calc
-      (C-1)*2^k+2^k = (C-1+1)*2^k := by rw [Nat.add_mul,Nat.one_mul]
-      _ = _ := by rw [one,Nat.mul_comm]
-  have div : A/2^k=C-1 := Nat.div_eq_of_lt_le (by omega) (by rw [one,Nat.mul_comm]; omega)
-  have scale : A/2^k=2^h/M := by
-    dsimp [A]
-    rw [Nat.div_div_eq_div_mul, Nat.mul_comm M, ←Nat.div_div_eq_div_mul,
-      pow_add, Nat.mul_div_cancel _ (by omega : 0<2^k)]
-  unfold binaryCeil
-  omega
 
 /-- A segment all of whose prefixes are primes greater than 2M after
 removing powers of two has fewer than 2M² integer heights. -/
@@ -482,7 +374,6 @@ theorem root_bound {p cost M N H : ℕ} (path : Path p cost) (prime : p.Prime)
 
 end LargestChildPathBound
 
-
 /- Canonical largest-child paths in a subfactor of the binary seed.
 The supply and valuation identities come from Fixed257ActualDivisorCount
 and its public Erdős 1052 unitary-product ancestors. -/
@@ -578,7 +469,7 @@ theorem forest_of_balance {a e F : ℕ} {P : Finset ℕ}
   have core (r : ℕ) (rp : r.Prime) (rd : r∣257^e) : r∈({257}:Finset ℕ) :=
     mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq rp hz).mp (rp.dvd_of_dvd_pow rd))
   have excl {r : ℕ} (h : r≠257) : r∉({257}:Finset ℕ) := by simpa using h
-  obtain ⟨sh,rt,unique,free,rsq,csq,_,_⟩ := OriginalSupply.facts
+  obtain ⟨sh,rt,unique,free,rsq,csq,_,_⟩ := OMA.R_Erdos1052_erdos_1052_R1_H2_R1.facts
     (fun p hp => ⟨(hP p hp).1,(hP p hp).2.1⟩) core bal
   refine ⟨hP,?_,?_,?_,?_,Fixed257CanonicalFibre.all_charge hP bal he seed⟩
   · have nz : F≠0 := fun eq => f2 (by simp [eq])
@@ -747,7 +638,6 @@ theorem actual_spine (G : Forest P F e) (big : 1<F) :
 
 end LargestChildForest
 
-
 namespace LargestChildForest
 open Finset
 
@@ -804,7 +694,6 @@ theorem multiplier_odd {P : Finset ℕ} {e F : ℕ} (G : Forest P F e) (p : ℕ)
     (fun _ hr => (mem_filter.mp (Finset.mem_of_mem_erase hr)).1))
 
 end LargestChildForest
-
 
 namespace LargestChildForest
 open Finset

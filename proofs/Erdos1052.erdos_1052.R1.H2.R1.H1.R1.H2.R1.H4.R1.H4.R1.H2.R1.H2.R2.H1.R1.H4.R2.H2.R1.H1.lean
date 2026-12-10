@@ -19,6 +19,8 @@ idea of @Kay0k1's reductions for `z = 41` and `z = 53`), or one that contradicts
 New here: the evaluation for `z = 53` (3469 states).
 -/
 
+open OMA.Z53S (dvd_of_primes final_ineq pow_window prod_eq zfib)
+
 namespace OMA.P_Erdos1052_core_T8a
 
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts path_bound tail_bound exists_child two_mul_le B_step B_anti
@@ -330,16 +332,6 @@ theorem firstLive_none (X Y : List ℕ) : ∀ (f : ℕ) (l : List ℕ), l.length
           exact hd
         · exact ih w (List.mem_filter.mpr ⟨hw, by rw [bne_iff_ne]; exact hwv⟩)
 
-theorem dvd_of_primes {d D : ℕ} (hsq : ∀ c : ℕ, c.Prime → ¬ c * c ∣ d)
-    (h : ∀ c : ℕ, c.Prime → c ∣ d → c ∣ D) : d ∣ D := by
-  refine (Nat.dvd_iff_prime_pow_dvd_dvd D d).mpr fun c k hc hck => ?_
-  rcases k with _ | _ | k
-  · rw [pow_zero]
-    exact one_dvd _
-  · rw [zero_add, pow_one] at hck ⊢
-    exact h c hc hck
-  · exact absurd ((Dvd.intro (c ^ k) (by ring) : c * c ∣ c ^ (k + 1 + 1)).trans hck) (hsq c hc)
-
 theorem mem_opens {X : List ℕ} {c : ℕ} (hc : c ∈ X) (h5 : c ≠ 5)
     (h : ∀ x ∈ X, ¬ c ∣ x + 1) : c ∈ opens X := by
   refine List.mem_filter.mpr ⟨hc, ?_⟩
@@ -359,28 +351,6 @@ theorem opens_cons (y : ℕ) (X : List ℕ) : opens (y :: X) = opensCons y X (op
 
 theorem succProd_eq {X : List ℕ} (hn : X.Nodup) : ∏ x ∈ X.toFinset, (x + 1) = succProd X :=
   List.prod_toFinset _ hn
-
-theorem prod_eq {X : List ℕ} (hn : X.Nodup) : ∏ x ∈ X.toFinset, x = X.prod := by
-  rw [List.prod_toFinset _ hn, List.map_id']
-
-/-- The only `2 ^ i * w` in `(N, 2 * N)` is the one given by the binary logarithm of `N / w`. -/
-theorem pow_window {N w i t : ℕ} (hw : 0 < w) (hwN : w ≤ N) (ht : t = 2 ^ i * w) (h1 : N < t) (h2 : t < 2 * N) :
-    2 ^ (Nat.log2 (N / w) + 1) * w = t := by
-  have hq0 : N / w ≠ 0 := Nat.pos_iff_ne_zero.mp (Nat.div_pos hwN hw)
-  have hk1 : 2 ^ Nat.log2 (N / w) * w ≤ N :=
-    (Nat.mul_le_mul_right _ (Nat.log2_self_le hq0)).trans (Nat.div_mul_le_self _ _)
-  have hk2 : N < 2 ^ (Nat.log2 (N / w) + 1) * w := (Nat.div_lt_iff_lt_mul hw).mp Nat.lt_log2_self
-  have hgt : Nat.log2 (N / w) < i := by
-    by_contra hle
-    have h3 := Nat.mul_le_mul_right w (Nat.pow_le_pow_right (by norm_num : 0 < 2) (not_lt.mp hle))
-    omega
-  have hlt : i < Nat.log2 (N / w) + 2 := by
-    by_contra hge
-    have h3 := Nat.mul_le_mul_right w (Nat.pow_le_pow_right (by norm_num : 0 < 2) (not_lt.mp hge))
-    have e : 2 ^ (Nat.log2 (N / w) + 2) * w = 2 * (2 ^ (Nat.log2 (N / w) + 1) * w) := by ring
-    omega
-  have hi : i = Nat.log2 (N / w) + 1 := by omega
-  rw [ht, hi]
 
 -- Section 4. The window lemma: a simple prime of the window `[N, 2 * N - 1)` outside `X` is a candidate.
 
@@ -545,95 +515,6 @@ theorem weight_list : ∀ X : List ℕ, (∀ x ∈ X, 0 < x) →
     rw [List.map_cons, List.prod_cons, ih, List.map_cons, List.prod_cons, List.prod_cons]
     push_cast
     field_simp
-
-/-- The leaves `2 ^ k * z ^ j - 1` that are at least `N`: the fibers `j = i, ..., i + J - 1` one by one, the
-others together. -/
-theorem zfib {z N : ℕ} (hz : 4 ≤ z) (hN : 5 ≤ N) : ∀ (J i : ℕ) (L : Finset ℕ), 1 ≤ i →
-    (∀ q ∈ L, ∃ k j, 1 ≤ k ∧ i ≤ j ∧ q + 1 = 2 ^ k * z ^ j) → (∀ q ∈ L, N ≤ q) →
-    ∏ q ∈ L, (((q : ℚ) + 1) / ((q : ℚ) - 1)) ≤
-      (((N : ℚ) + 1) / ((N : ℚ) - 3)) ^ J * ((z : ℚ) ^ (i + J) / ((z : ℚ) ^ (i + J) - 3))
-  | 0, i, L, hi, hL, _ => by
-    rw [pow_zero, one_mul, add_zero]
-    exact zleaf_bound hz i hi L hL
-  | J + 1, i, L, hi, hL, hLN => by
-    classical
-    have hN5 : (5 : ℚ) ≤ N := by exact_mod_cast hN
-    have hT0 : (0 : ℚ) ≤ ((N : ℚ) + 1) / ((N : ℚ) - 3) := div_nonneg (by linarith) (by linarith)
-    have hsplit := Finset.prod_filter_mul_prod_filter_not L (fun q => ∃ k, q + 1 = 2 ^ k * z ^ i)
-      (fun q => ((q : ℚ) + 1) / ((q : ℚ) - 1))
-    have h1 : ∏ q ∈ L.filter (fun q => ∃ k, q + 1 = 2 ^ k * z ^ i), (((q : ℚ) + 1) / ((q : ℚ) - 1)) ≤
-        ((N : ℚ) + 1) / ((N : ℚ) - 3) := by
-      refine tail_bound _ _ N rfl (by omega) (fun q hq => hLN q (Finset.mem_filter.mp hq).1)
-        (fun q hq q' hq' hlt => ?_)
-      obtain ⟨k, hk⟩ := (Finset.mem_filter.mp hq).2
-      obtain ⟨k', hk'⟩ := (Finset.mem_filter.mp hq').2
-      have hzi : 0 < z ^ i := Nat.pos_of_ne_zero (by positivity)
-      have hkk : k < k' := by
-        by_contra hge
-        have := Nat.mul_le_mul_right (z ^ i) (Nat.pow_le_pow_right (by norm_num : 0 < 2) (not_lt.mp hge))
-        omega
-      have h3 : 2 ^ (k + 1) * z ^ i ≤ 2 ^ k' * z ^ i :=
-        Nat.mul_le_mul_right (z ^ i) (Nat.pow_le_pow_right (by norm_num : 0 < 2) hkk)
-      have e : 2 ^ (k + 1) * z ^ i = 2 * (2 ^ k * z ^ i) := by ring
-      omega
-    have h2 := zfib hz hN J (i + 1) (L.filter (fun q => ¬ ∃ k, q + 1 = 2 ^ k * z ^ i)) (by omega)
-      (fun q hq => by
-        obtain ⟨hqL, hne⟩ := Finset.mem_filter.mp hq
-        obtain ⟨k, j, hk, hj, hkj⟩ := hL q hqL
-        refine ⟨k, j, hk, ?_, hkj⟩
-        by_contra hlt
-        have hji : j = i := by omega
-        exact hne ⟨k, hji ▸ hkj⟩)
-      (fun q hq => hLN q (Finset.mem_filter.mp hq).1)
-    have h0 : (0 : ℚ) ≤ ∏ q ∈ L.filter (fun q => ¬ ∃ k, q + 1 = 2 ^ k * z ^ i),
-        (((q : ℚ) + 1) / ((q : ℚ) - 1)) := Finset.prod_nonneg fun q hq => by
-      have : (5 : ℚ) ≤ q := by exact_mod_cast hN.trans (hLN q (Finset.mem_filter.mp hq).1)
-      exact div_nonneg (by linarith) (by linarith)
-    rw [← hsplit]
-    calc (∏ q ∈ L.filter (fun q => ∃ k, q + 1 = 2 ^ k * z ^ i), (((q : ℚ) + 1) / ((q : ℚ) - 1))) *
-          ∏ q ∈ L.filter (fun q => ¬ ∃ k, q + 1 = 2 ^ k * z ^ i), (((q : ℚ) + 1) / ((q : ℚ) - 1))
-        ≤ (((N : ℚ) + 1) / ((N : ℚ) - 3)) * ((((N : ℚ) + 1) / ((N : ℚ) - 3)) ^ J *
-            ((z : ℚ) ^ (i + 1 + J) / ((z : ℚ) ^ (i + 1 + J) - 3))) := mul_le_mul h1 h2 h0 hT0
-      _ = (((N : ℚ) + 1) / ((N : ℚ) - 3)) ^ (J + 1) * ((z : ℚ) ^ (i + (J + 1)) / ((z : ℚ) ^ (i + (J + 1)) - 3)) := by
-          rw [pow_succ, show i + 1 + J = i + (J + 1) by ring]
-          ring
-
-theorem final_ineq {z S Pi N E J : ℕ} (hz : 4 ≤ z) (hN : 5 ≤ N) (hPi : 0 < Pi)
-    (h : (2 ^ 64 + 1) * (z ^ 32 + 1) * S * (N + 1) ^ (E + (J + 1)) * z ^ (J + 1) <
-      2 * 2 ^ 64 * z ^ 32 * Pi * (N - 1) ^ E * (N - 3) ^ (J + 1) * (z ^ (J + 1) - 3)) :
-    (1 + 1 / (2 : ℚ) ^ 64) * (((z : ℚ) ^ 32 + 1) / (z : ℚ) ^ 32) * ((S : ℚ) / Pi) *
-      (((N : ℚ) + 1) / ((N : ℚ) - 1)) ^ E *
-      ((((N : ℚ) + 1) / ((N : ℚ) - 3)) ^ (J + 1) * ((z : ℚ) ^ (J + 1) / ((z : ℚ) ^ (J + 1) - 3))) < 2 := by
-  obtain ⟨k, rfl⟩ : ∃ k, N = k + 3 := ⟨N - 3, by omega⟩
-  have hz3 : 3 < z ^ (J + 1) := lt_of_lt_of_le (by omega) (Nat.le_self_pow (by omega) z)
-  obtain ⟨w, hw⟩ : ∃ w, z ^ (J + 1) = w + 3 := ⟨z ^ (J + 1) - 3, by omega⟩
-  have e1 : k + 3 - 1 = k + 2 := by omega
-  have e3 : k + 3 - 3 = k := by omega
-  have ew : w + 3 - 3 = w := by omega
-  rw [e1, e3, hw, ew] at h
-  have hq := (Nat.cast_lt (α := ℚ)).mpr h
-  push_cast at hq
-  have hk : (0 : ℚ) < k := by exact_mod_cast (by omega : 0 < k)
-  have hwq : (0 : ℚ) < w := by exact_mod_cast (by omega : 0 < w)
-  have hPiq : (0 : ℚ) < Pi := by exact_mod_cast hPi
-  have hzq : (0 : ℚ) < z := by exact_mod_cast (by omega : 0 < z)
-  have hk2 : (0 : ℚ) < (k : ℚ) + 2 := by linarith
-  have hwz : ((z : ℚ)) ^ (J + 1) = w + 3 := by exact_mod_cast hw
-  have e : (1 + 1 / (2 : ℚ) ^ 64) * (((z : ℚ) ^ 32 + 1) / (z : ℚ) ^ 32) * ((S : ℚ) / Pi) *
-      ((((k + 3 : ℕ) : ℚ) + 1) / (((k + 3 : ℕ) : ℚ) - 1)) ^ E *
-      (((((k + 3 : ℕ) : ℚ) + 1) / (((k + 3 : ℕ) : ℚ) - 3)) ^ (J + 1) *
-        ((z : ℚ) ^ (J + 1) / ((z : ℚ) ^ (J + 1) - 3))) =
-      (((2 : ℚ) ^ 64 + 1) * ((z : ℚ) ^ 32 + 1) * S * ((k : ℚ) + 3 + 1) ^ (E + (J + 1)) * ((w : ℚ) + 3)) /
-        (2 ^ 64 * (z : ℚ) ^ 32 * Pi * ((k : ℚ) + 2) ^ E * (k : ℚ) ^ (J + 1) * w) := by
-    push_cast
-    have e4 : (k : ℚ) + 3 - 1 = k + 2 := by ring
-    have e5 : (k : ℚ) + 3 - 3 = k := by ring
-    have e6 : (w : ℚ) + 3 - 3 = w := by ring
-    rw [hwz, e4, e5, e6, div_pow, div_pow, pow_add]
-    field_simp
-    ring
-  rw [e, div_lt_iff₀ (by positivity)]
-  linarith
 
 theorem low_kill {z m K K' : ℕ} {P : Finset ℕ} (C : Ctx z P m K K') {X Y : List ℕ} {N : ℕ}
     (h : St P X Y N) (hchk : lowOk z X N = true) : False := by
@@ -914,7 +795,6 @@ theorem chunk_sound {z m K K' : ℕ} {P : Finset ℕ} (C : Ctx z P m K K') (hole
 theorem holes_ok {P : Finset ℕ} {L : List (List ℕ × List ℕ × ℕ)}
     (h : ∀ t ∈ L, St P t.1 t.2.1 t.2.2 → False) : ∀ X Y N, (X, Y, N) ∈ L → St P X Y N → False :=
   fun X Y N hm => h (X, Y, N) hm
-
 
 -- z = 53, excluded: [3391]; included by hypothesis: [7, 13, 127, 211, 421]; cores: [7, 13, 127, 211, 421, 3301, 8191, 16381]
 set_option maxHeartbeats 0 in
