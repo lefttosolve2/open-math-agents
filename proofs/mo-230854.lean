@@ -30,7 +30,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_230854.main := by
       by_cases hq : q ∈ π '' K
       · obtain ⟨x, hx, rfl⟩ := hq
         exact ⟨f₁ x, fun y hy h => (hfiber x y hx hy h.symm).trans_lt (half_lt_self hε)⟩
-      · exact ⟨0, fun x hx h => (hq ⟨x, hx, h⟩).elim⟩
+      · simp_all
     obtain ⟨c, hc⟩ := hcenter
     -- The cosets with a point of K outside the open ball form a closed set.
     let bad : Set (G ⧸ H) := π '' (K \ f₁ ⁻¹' Metric.ball c ε)
@@ -48,9 +48,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_230854.main := by
   obtain ⟨f, hf⟩ := exists_continuous_forall_mem_convex_of_local_const hconvex hlocal
   let f₂ := (BoundedContinuousFunction.mkOfCompact f).compContinuous ⟨π, hπ⟩
   refine ⟨f₂, ?_, ?_⟩
-  · intro g h
-    change f (π (g * (h : G))) = f (π g)
-    exact congrArg f (QuotientGroup.mk_mul_of_mem g h.property)
+  · aesop
   · intro g hg
     change ‖f (π g) - f₁ g‖ ≤ ε
     have h := hf (π g)

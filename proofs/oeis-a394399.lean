@@ -63,17 +63,8 @@ theorem fwd : ∀ k : ℕ, (k - 1).Prime ∧ (k + 1).Prime → Nat.gcd k (Arithm
   obtain ⟨m, hm | hm⟩ := sq_or_twice_sq_of_sigma_odd k hsig
   · exfalso
     subst hm
-    have hm2 : 2 ≤ m := by
-      by_contra h
-      push Not at h
-      interval_cases m <;> omega
-    have hfac : m ^ 2 - 1 = (m - 1) * (m + 1) := by
-      have : (m - 1) * (m + 1) = m ^ 2 - 1 := by
-        obtain ⟨t, rfl⟩ : ∃ t, m = t + 1 := ⟨m - 1, by omega⟩
-        simp only [Nat.add_sub_cancel]
-        ring_nf
-        omega
-      exact this.symm
+    have hm2 : 2 ≤ m := by nlinarith
+    have hfac : m ^ 2 - 1 = (m - 1) * (m + 1) := by grind
     rw [hfac] at hk1
     rcases Nat.prime_mul_iff.1 hk1 with ⟨_, h⟩ | ⟨_, h⟩
     · omega
@@ -90,9 +81,7 @@ lemma three_dvd_sigma_two_pow (t : ℕ) : 3 ∣ ArithmeticFunction.sigma 1 (2 ^ 
   | succ t ih =>
     rw [show 2 * (t + 1) + 1 + 1 = (2 * t + 1 + 1) + 1 + 1 by ring, Finset.sum_range_succ,
       Finset.sum_range_succ]
-    have : 3 ∣ 2 ^ (2 * t + 1 + 1) + 2 ^ (2 * t + 1 + 1 + 1) := by
-      rw [show 2 ^ (2 * t + 1 + 1) + 2 ^ (2 * t + 1 + 1 + 1) = 3 * 2 ^ (2 * t + 2) by ring]
-      exact dvd_mul_right _ _
+    have : 3 ∣ 2 ^ (2 * t + 1 + 1) + 2 ^ (2 * t + 1 + 1 + 1) := by omega
     rw [add_assoc]
     exact dvd_add ih this
 
@@ -128,9 +117,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a394399.main := by
         · right; nlinarith
       rcases hm1 with rfl | hm1
       · norm_num at hk1
-      · rcases this with h | h
-        · rcases h1 (by omega) with h | h <;> omega
-        · rcases h2 (by omega) with h | h <;> omega
+      · omega
     have h3 : 3 ∣ Nat.gcd (2 * m ^ 2) (ArithmeticFunction.sigma 1 (2 * m ^ 2)) :=
       Nat.dvd_gcd h3k (OMA.P_a394399.three_dvd_sigma m hm)
     exact ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).1 h3).symm

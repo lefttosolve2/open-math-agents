@@ -33,14 +33,10 @@ private theorem ringCell_radius {r k : ℕ} (hk : k < 8*r) :
     max |(ringCell r k).1| |(ringCell r k).2| = (r : ℤ) := by
   unfold ringCell
   split_ifs with h₂ h₄ h₆
-  · simp only [abs_of_nonneg (Int.natCast_nonneg r), max_eq_left_iff, abs_le]
-    omega
-  · simp only [abs_of_nonneg (Int.natCast_nonneg r), max_eq_right_iff, abs_le]
-    omega
-  · simp only [abs_neg, abs_of_nonneg (Int.natCast_nonneg r), max_eq_left_iff, abs_le]
-    omega
-  · simp only [abs_neg, abs_of_nonneg (Int.natCast_nonneg r), max_eq_right_iff, abs_le]
-    omega
+  · grind
+  · grind
+  · grind
+  · grind
 
 private theorem ringCell_injective {r k l : ℕ} (_hk : k < 8*r) (hl : l < 8*r)
     (h : ringCell r k = ringCell r l) : k = l := by
@@ -61,10 +57,7 @@ private theorem spiralCell_injective : Function.Injective spiralCell := by
     · obtain ⟨_,hlo,hhi⟩ := ring_bounds (Nat.pos_of_ne_zero h)
       rw [spiral_pos_eq (Nat.pos_of_ne_zero h)]
       exact ringCell_radius (by omega)
-  have hr : spiralRadius n = spiralRadius m := by
-    have hn := normRadius n
-    rw [he,normRadius] at hn
-    exact_mod_cast hn.symm
+  have hr : spiralRadius n = spiralRadius m := by grind
   by_cases hn : n = 0
   · by_contra he
     have hm : m ≠ 0 := by omega
@@ -97,9 +90,7 @@ private theorem neighbors_card (i N : ℕ) :
         intro j _ k _ he
         apply spiralCell_injective
         apply Prod.ext
-        · have h := congrArg Prod.fst he
-          dsimp [dx] at h
-          omega
+        · grind
         · have h := congrArg Prod.snd he
           dsimp [dy] at h
           omega)
@@ -153,11 +144,7 @@ private theorem eligible_exists (a : ℕ → ℕ) (n : ℕ) :
   let x := 1023456789 * 10^k
   have hpow := Nat.lt_two_pow_self (n := k)
   have hcomp : 2^k ≤ 10^k := Nat.pow_le_pow_left (by decide) _
-  have hscale : 10^k ≤ x := by
-    dsimp [x]
-    calc
-      10^k = 1 * 10^k := (one_mul _).symm
-      _ ≤ _ := Nat.mul_le_mul_right (10^k) (by decide)
+  have hscale : 10^k ≤ x := by omega
   refine ⟨x,universal_eligible ?_ ?_⟩
   · have hh := universal_prefix k 0 (pow_pos (by decide : (0 : ℕ) < 10) k)
     simp only [Nat.add_zero,x] at hh ⊢
@@ -211,8 +198,7 @@ private theorem lack_divmod {x d : ℕ} (hd : d ≠ 0) (h : d ∉ digits x) :
     · exact hd (by simpa [digits,he] using hz)
     · rw [digits,if_neg he,List.mem_toFinset] at hz
       exact h (List.mem_cons_of_mem _ hz)
-  · intro he
-    exact h (he ▸ List.mem_cons_self)
+  · grind
 
 private def Without (d k : ℕ) : Finset ℕ :=
   (range (10^k)).filter fun x => d ∉ digits x
@@ -225,8 +211,7 @@ private theorem without_card {d : ℕ} (hpos : d ≠ 0) (hd : d < 10) (k : ℕ) 
       (card_filter_le (s := range 1) (fun x => d ∉ digits x))
   | succ k ih =>
     let alphabet := (range 10).erase d
-    have hα : #alphabet = 9 := by
-      simp [alphabet,card_erase_of_mem (mem_range.mpr hd)]
+    have hα : #alphabet = 9 := by grind
     have h := card_le_card_of_injOn (fun x : ℕ => (x/10,x%10))
       (s := Without d (k+1)) (t := Without d k ×ˢ alphabet) (by
         intro x hx
@@ -263,12 +248,7 @@ private theorem seq_bound {n k : ℕ} (hn : n < 10^k) : seq n < 10^(k+10) := by
   obtain ⟨x,hx,rfl⟩ := mem_image.mp hv
   have hbound := (seq_greedy n).2 (universal_eligible (universal_prefix k x (mem_range.mp hx))
     (fun i hi he => hfresh (mem_image.mpr ⟨i,mem_range.mpr hi,he⟩)))
-  have hfw : f x < 10^(k+10) := by
-    have hsmall := mem_range.mp hx
-    dsimp [f]
-    rw [pow_add]
-    norm_num
-    omega
+  have hfw : f x < 10^(k+10) := by grind
   exact hbound.trans_lt hfw
 
 private theorem small_exception_set (m : ℕ) :

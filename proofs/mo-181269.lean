@@ -23,23 +23,18 @@ theorem bnd181 (s w l K : ℝ) (hs : 0 ≤ s) (hw : 0 < w) (hw1 : w ≤ 1) (hsw 
     have h2 : 4*(s*w)*w*(2*l^2+l) ≤ 4*(3*l) := mul_le_mul h1 hl2 hl20 (by norm_num)
     linarith
   have hB : 2*K*l*w ≤ 2*K*l := by nlinarith
-  have habs : |4*s*w^2*(2*l^2+l) - 2*K*l*w| ≤ 4*s*w^2*(2*l^2+l) + 2*K*l*w := by
-    rw [abs_le]; constructor <;> linarith
+  have habs : |4*s*w^2*(2*l^2+l) - 2*K*l*w| ≤ 4*s*w^2*(2*l^2+l) + 2*K*l*w := by grind
   have hsA : s*(4*s*w^2*(2*l^2+l)) ≤ 12*l := by
     have e : s*(4*s*w^2*(2*l^2+l)) = 4*((s*w)*(s*w))*(2*l^2+l) := by ring
     rw [e]
     have h1 : 4*((s*w)*(s*w)) ≤ 4 := by nlinarith
     have h2 : 4*((s*w)*(s*w))*(2*l^2+l) ≤ 4*(3*l) := mul_le_mul h1 hl2 hl20 (by norm_num)
     linarith
-  have hsB : s*(2*K*l*w) ≤ 2*K*l := by
-    have e : s*(2*K*l*w) = (2*(K*l))*(s*w) := by ring
-    rw [e]; nlinarith
+  have hsB : s*(2*K*l*w) ≤ 2*K*l := by nlinarith
   have hKl : K*l ≤ K := by nlinarith
   constructor
   · linarith
-  · calc s*|4*s*w^2*(2*l^2+l) - 2*K*l*w|
-        ≤ s*(4*s*w^2*(2*l^2+l) + 2*K*l*w) := mul_le_mul_of_nonneg_left habs hs
-      _ ≤ (12+2*K)*l := by nlinarith
+  · nlinarith
 
 theorem d2_181 (a s c : ℝ) (hpos : ∀ r : ℝ, 1 < a + (s + 2*c*r + r^2)) :
     iteratedDeriv 2 (fun r : ℝ => (Real.log (a + (s + 2*c*r + r^2)))⁻¹) 0 =
@@ -52,7 +47,7 @@ theorem d2_181 (a s c : ℝ) (hpos : ∀ r : ℝ, 1 < a + (s + 2*c*r + r^2)) :
     intro r
     have h := ((((hasDerivAt_id' r).const_mul (2*c)).const_add s).add
       ((hasDerivAt_id' r).pow 2)).const_add a
-    exact h.congr_deriv (by norm_num)
+    simp_all
   have hD : ∀ r : ℝ, HasDerivAt (fun r : ℝ => (Real.log (a + (s + 2*c*r + r^2)))⁻¹)
       (-((2*c + 2*r) / (a + (s + 2*c*r + r^2))) / (Real.log (a + (s + 2*c*r + r^2)))^2) r :=
     fun r => ((hQ r).log (hQne r)).inv (hLne r)
@@ -61,7 +56,7 @@ theorem d2_181 (a s c : ℝ) (hpos : ∀ r : ℝ, 1 < a + (s + 2*c*r + r^2)) :
     funext fun r => (hD r).deriv
   have hnum : HasDerivAt (fun r : ℝ => 2*c + 2*r) 2 0 := by
     have h := ((hasDerivAt_id' (0:ℝ)).const_mul 2).const_add (2*c)
-    exact h.congr_deriv (by norm_num)
+    grind
   have hdiv := (hnum.div (hQ 0) (hQne 0)).neg
   have hlog2 := ((hQ 0).log (hQne 0)).pow 2
   have hfin := hdiv.div hlog2 (pow_ne_zero 2 (hLne 0))
@@ -82,8 +77,7 @@ theorem aux181 : type_of% @OMA.S_mo_181269.main := by
   intro N _
   have hQ1 : ∀ x : EuclideanSpace ℝ (Fin N), Real.exp 1 ≤ Real.exp 1 + ‖x‖^2 := fun x => by
     have := sq_nonneg ‖x‖; linarith
-  have he1 : (1:ℝ) < Real.exp 1 := by
-    have := Real.add_one_lt_exp (one_ne_zero : (1:ℝ) ≠ 0); linarith
+  have he1 : (1:ℝ) < Real.exp 1 := by simp
   have hQpos : ∀ x : EuclideanSpace ℝ (Fin N), 0 < Real.exp 1 + ‖x‖^2 := fun x => by
     linarith [hQ1 x]
   have hL1 : ∀ x : EuclideanSpace ℝ (Fin N), 1 ≤ Real.log (Real.exp 1 + ‖x‖^2) := fun x =>
@@ -102,8 +96,7 @@ theorem aux181 : type_of% @OMA.S_mo_181269.main := by
       (2*((Real.log (Real.exp 1 + ‖x‖^2))⁻¹)^2 + (Real.log (Real.exp 1 + ‖x‖^2))⁻¹)
       - 2*(N:ℝ)*(Real.log (Real.exp 1 + ‖x‖^2))⁻¹*(Real.exp 1 + ‖x‖^2)⁻¹,
     fun x => (Real.log (Real.exp 1 + ‖x‖^2))⁻¹, ?_, ?_, ?_, hl, ?_, ?_, ?_⟩
-  · exact (((contDiff_const.mul hs).mul (hw.pow 2)).mul
-      ((contDiff_const.mul (hl.pow 2)).add hl)).sub ((contDiff_const.mul hl).mul hw)
+  · fun_prop
   · refine ⟨12 + 2*(N:ℝ), fun x => ?_⟩
     refine (bnd181 (‖x‖^2) _ _ (N:ℝ) (sq_nonneg _) (inv_pos.2 (hQpos x)) ?_ ?_
       (inv_pos.2 (by linarith [hL1 x])) ?_ (Nat.cast_nonneg N)).1
@@ -128,7 +121,7 @@ theorem aux181 : type_of% @OMA.S_mo_181269.main := by
     have hLpos : 0 < Real.log (Real.exp 1 + ‖x‖^2) := by linarith [hL1 x]
     rw [← div_eq_mul_inv, div_le_iff₀ hLpos]
     rw [div_le_iff₀ hε] at hlog
-    linarith [mul_comm ε (Real.log (Real.exp 1 + ‖x‖^2))]
+    grind
   · exact ⟨0, by simp⟩
   · intro x
     have key : ∀ i : Fin N, iteratedDeriv 2

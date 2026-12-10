@@ -26,12 +26,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a185966.main := by
     ring
   generalize hT1 : d⁄dX ℚ T = T1 at h1 h2 hθ2
   generalize hT2 : d⁄dX ℚ T1 = T2 at h2 hθ2
-  have hA : (1 - 2 * T + 3 * T ^ 2 + 2 * X * (1 - T)) ≠ 0 := by
-    intro h
-    have hc : constantCoeff T = 0 := by
-      rw [← coeff_zero_eq_constantCoeff_apply]; exact hT0
-    have h3 := congrArg (coeff 0) h
-    simp [hc, coeff_zero_eq_constantCoeff] at h3
+  have hA : (1 - 2 * T + 3 * T ^ 2 + 2 * X * (1 - T)) ≠ 0 := by grind
   have E1 : (1 - 2 * T + 3 * T ^ 2 + 2 * X * (1 - T)) ^ 3 * T2 =
       -4 * (1 - T) * (1 - 2 * T + 3 * T ^ 2 + 2 * X * (1 - T)) * (1 - T) ^ 2 -
         ((1 - T) ^ 2) ^ 2 * (6 * T - 2 - 2 * X) := by
@@ -72,9 +67,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a185966.main := by
   obtain ⟨j, rfl⟩ : ∃ j, n = j + 4 := ⟨n - 4, by omega⟩
   have key := congrArg (coeff (j + 5)) hLθ
   subst hT1
-  have hg : ∀ k, coeff k G = coeff (k + 1) T := by
-    intro k
-    rw [← hXG, coeff_succ_X_mul]
+  have hg : ∀ k, coeff k G = coeff (k + 1) T := by aesop
   simp only [map_add, coeff_C_mul, coeff_X_pow_mul', θc, coeff_X_pow] at key
   rw [show j + 5 = (j + 4) + 1 from rfl, coeff_succ_X_mul] at key
   simp only [map_add, coeff_C_mul, θc] at key

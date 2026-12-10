@@ -24,7 +24,7 @@ private theorem row_factor_pair {k s t n p q : ℕ}
     (s = 1 ∧ t = n) ∨ (s = p ∧ t = q) := by
   obtain ⟨_, hs, hst, _, hsemi⟩ := hentry
   by_cases hunit : s = 1
-  · exact Or.inl ⟨hunit, by simpa [hunit] using hprod⟩
+  · grind
   right
   have hspos : 1 < s := by omega
   have htpos : 1 < t := lt_of_lt_of_le hspos hst
@@ -61,9 +61,7 @@ private theorem odd_occurrence_rows {n : ℕ} (hn : Semiprime n) (hodd : Odd n) 
   have hnMod := Nat.odd_iff.mp hodd
   have hpInt : 1 < (p : ℤ) := by exact_mod_cast hp.one_lt
   have hqInt : 1 < (q : ℤ) := by exact_mod_cast hq.one_lt
-  have hgap : p + q < p * q + 1 := by
-    exact_mod_cast (show (p : ℤ) + q < (p : ℤ) * q + 1 by
-      nlinarith [mul_pos (sub_pos.mpr hpInt) (sub_pos.mpr hqInt)])
+  have hgap : p + q < p * q + 1 := by nlinarith
   have hsumLt : p + q < n + 1 := by simpa [hprod] using hgap
   let u := (p + q) / 2 - 1
   let v := (n - 1) / 2
@@ -108,10 +106,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a350419.main := by
     refine ⟨p, q, huEq.symm ▸ hu, hpq, huEq, ?_, ?_, ?_⟩
     · simpa only [huEq, hpq] using huv
     · simpa only [hpq] using hv
-    · intro j hj hjOccurs
-      rcases (hrows j).mp hjOccurs with hjEq | hjEq
-      · omega
-      · simpa only [hpq] using hjEq
+    · grind
   · intro v n hodd hsecond
     obtain ⟨s, t, hentry, hprod⟩ := hsecond.1
     have hn : Semiprime n := hprod ▸ hentry.2.2.2.2
@@ -121,9 +116,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a350419.main := by
     obtain ⟨j, hj, _⟩ := hsecond.2
     have hvEq : v = (n - 1) / 2 := by
       rcases (hrows v).mp hsecond.1 with hvEq | hvEq
-      · have hle := hfirst.2 j hj.2
-        have hlt := hj.1
-        omega
+      · grind
       · exact hvEq
     exact ⟨p, q, hp, hq, hpOdd, hqOdd, hpq, by simpa only [hvEq, hpq] using hv,
       by simpa only [hvEq] using huv, hu, hfirst⟩

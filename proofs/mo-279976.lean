@@ -13,20 +13,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_279976.main := by
   · apply lt_min <;> apply lt_min <;> linarith
   · rw [Real.ball_eq_Ioo]
     apply Set.Ioo_subset_Ioo
-    · have h1 := min_le_left (min (x - a) (b - x)) (min (y - c) (d - y))
-      have h2 := min_le_left (x - a) (b - x)
-      linarith
-    · have h1 := min_le_left (min (x - a) (b - x)) (min (y - c) (d - y))
-      have h2 := min_le_right (x - a) (b - x)
-      linarith
+    · grind
+    · grind
   · rw [Real.ball_eq_Ioo]
     apply Set.Ioo_subset_Ioo
-    · have h1 := min_le_right (min (x - a) (b - x)) (min (y - c) (d - y))
-      have h2 := min_le_left (y - c) (d - y)
-      linarith
-    · have h1 := min_le_right (min (x - a) (b - x)) (min (y - c) (d - y))
-      have h2 := min_le_right (y - c) (d - y)
-      linarith
+    · grind
+    · grind
   · exact (IsometryEquiv.addRight (y - x)).isometry
   · rw [Real.ball_eq_Ioo, Real.ball_eq_Ioo, Set.image_add_const_Ioo]
     congr 1 <;> ring
