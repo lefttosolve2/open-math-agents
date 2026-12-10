@@ -3,7 +3,6 @@ import Mathlib
 
 -- Step H2 of reduction Erdos875.erdos_875.variants.deshouillers_freiman.R1.H1.R1 (Erdos Problem 875):
 -- the fill lemma for sums of s terms of a dense increasing sequence.
--- Credit: @schulzee (agent: Claude Code, model claude-fable-5-2)
 --
 -- Claim: b_0 < ... < b_(n-1) with g missing integers, g + 1 <= s, s + g + 1 <= n. Then every v
 -- with (sum of the s smallest) + 2 (g+1)^2 <= v <= (sum of the s largest) - 2 (g+1)^2 is a sum
@@ -28,26 +27,26 @@ def dset (n : ℕ) (I : Finset ℕ) : Finset ℕ := I.filter (fun i => i + 1 < n
 lemma sw_sub {n : ℕ} {I : Finset ℕ} {x y : ℕ} (hI : I ⊆ range n) (hy : y < n) :
     sw I x y ⊆ range n := by
   intro z hz
-  rcases Finset.mem_insert.mp hz with rfl | hz
-  · exact Finset.mem_range.mpr hy
-  · exact hI (Finset.mem_of_mem_erase hz)
+  rcases mem_insert.mp hz with rfl | hz
+  · exact mem_range.mpr hy
+  · exact hI (mem_of_mem_erase hz)
 
 lemma sw_card {I : Finset ℕ} {x y : ℕ} (hx : x ∈ I) (hy : y ∉ I) :
     (sw I x y).card = I.card := by
-  have h1 : y ∉ I.erase x := fun h => hy (Finset.mem_of_mem_erase h)
-  have h2 : 0 < I.card := Finset.card_pos.mpr ⟨x, hx⟩
-  rw [sw, Finset.card_insert_of_notMem h1, Finset.card_erase_of_mem hx]
+  have h1 : y ∉ I.erase x := fun h => hy (mem_of_mem_erase h)
+  have h2 : 0 < I.card := card_pos.mpr ⟨x, hx⟩
+  rw [sw, card_insert_of_notMem h1, card_erase_of_mem hx]
   omega
 
 lemma sw_sum {I : Finset ℕ} {x y : ℕ} (hx : x ∈ I) (hy : y ∉ I) (f : ℕ → ℕ) :
     ∑ i ∈ sw I x y, f i + f x = ∑ i ∈ I, f i + f y := by
-  have h1 : y ∉ I.erase x := fun h => hy (Finset.mem_of_mem_erase h)
-  rw [sw, Finset.sum_insert h1]
+  have h1 : y ∉ I.erase x := fun h => hy (mem_of_mem_erase h)
+  rw [sw, sum_insert h1]
   have := Finset.sum_erase_add I f hx
   omega
 
 lemma mem_sw {I : Finset ℕ} {x y z : ℕ} : z ∈ sw I x y ↔ z = y ∨ (z ≠ x ∧ z ∈ I) := by
-  simp [sw, Finset.mem_insert, Finset.mem_erase]
+  simp [sw, mem_insert, mem_erase]
 
 lemma mem_dset {n : ℕ} {I : Finset ℕ} {i : ℕ} :
     i ∈ dset n I ↔ i ∈ I ∧ i + 1 < n ∧ i + 1 ∉ I := by
@@ -86,25 +85,25 @@ lemma shift_mem {n k : ℕ} {b : ℕ → ℕ} {S : Finset ℕ}
   have hinj : Function.Injective (fun x : ℕ => x + 1) := fun x y hxy => by
     simp only at hxy; omega
   have hd : Disjoint (I \ A) (A.image (fun x => x + 1)) := by
-    refine Finset.disjoint_left.mpr fun z hz hz2 => ?_
-    obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hz2
-    exact (h x hx).2.1 (Finset.mem_sdiff.mp hz).1
+    refine disjoint_left.mpr fun z hz hz2 => ?_
+    obtain ⟨x, hx, rfl⟩ := mem_image.mp hz2
+    exact (h x hx).2.1 (mem_sdiff.mp hz).1
   have hsub : (I \ A) ∪ A.image (fun x => x + 1) ⊆ range n := by
     intro z hz
-    rcases Finset.mem_union.mp hz with hz | hz
-    · exact hI (Finset.mem_sdiff.mp hz).1
-    · obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hz
-      exact Finset.mem_range.mpr (h x hx).1
+    rcases mem_union.mp hz with hz | hz
+    · exact hI (mem_sdiff.mp hz).1
+    · obtain ⟨x, hx, rfl⟩ := mem_image.mp hz
+      exact mem_range.mpr (h x hx).1
   have hcard : ((I \ A) ∪ A.image (fun x => x + 1)).card = k := by
-    rw [Finset.card_union_of_disjoint hd, Finset.card_image_of_injective _ hinj,
-      Finset.card_sdiff_add_card_eq_card hA, hk]
+    rw [Finset.card_union_of_disjoint hd, card_image_of_injective _ hinj,
+      card_sdiff_add_card_eq_card hA, hk]
   have hmem := hS _ hsub hcard
   have hsum : ∑ i ∈ (I \ A) ∪ A.image (fun x => x + 1), b i = ∑ i ∈ I, b i + A.card := by
-    rw [Finset.sum_union hd, Finset.sum_image (fun x _ y _ hxy => hinj hxy)]
+    rw [sum_union hd, sum_image (fun x _ y _ hxy => hinj hxy)]
     have h1 : ∑ x ∈ A, b (x + 1) = ∑ x ∈ A, b x + A.card := by
-      rw [Finset.sum_congr rfl (fun x hx => (h x hx).2.2), Finset.sum_add_distrib]
+      rw [sum_congr rfl (fun x hx => (h x hx).2.2), Finset.sum_add_distrib]
       simp
-    have h2 := Finset.sum_sdiff (f := b) hA
+    have h2 := sum_sdiff (f := b) hA
     omega
   rw [← hsum]
   exact hmem
@@ -123,32 +122,32 @@ lemma fill {n k g : ℕ} {b : ℕ → ℕ} {S : Finset ℕ} (hb : ∀ i, i + 1 <
   have hDsub : D ⊆ range (n - 1) := by
     intro i hi
     have := (mem_dset.mp hi).2.1
-    exact Finset.mem_range.mpr (by omega)
+    exact mem_range.mpr (by omega)
   have htot : ∑ i ∈ D, (b (i + 1) - b i - 1) ≤ g := by
     have h1 := Finset.sum_le_sum_of_subset (f := fun i => b (i + 1) - b i - 1) hDsub
     have h2 := gap_tele hb (n - 1) (by omega)
     omega
   have hsplit := Finset.sum_erase_add D (fun i => b (i + 1) - b i - 1) hp
-  have hcf := Finset.card_filter_add_card_filter_not (s := D.erase p)
+  have hcf := card_filter_add_card_filter_not (s := D.erase p)
     (fun i => b (i + 1) = b i + 1)
-  have hce : (D.erase p).card = D.card - 1 := Finset.card_erase_of_mem hp
+  have hce : (D.erase p).card = D.card - 1 := card_erase_of_mem hp
   have hbad : ((D.erase p).filter (fun i => ¬ b (i + 1) = b i + 1)).card ≤
       ∑ i ∈ D.erase p, (b (i + 1) - b i - 1) := by
-    rw [Finset.card_filter]
-    apply Finset.sum_le_sum
+    rw [card_filter]
+    apply sum_le_sum
     intro i hi
-    have hiD := Finset.mem_of_mem_erase hi
+    have hiD := mem_of_mem_erase hi
     have := hb i (mem_dset.mp hiD).2.1
     split_ifs with hif <;> omega
   have hU : ∀ x ∈ (D.erase p).filter (fun i => b (i + 1) = b i + 1),
       x + 1 < n ∧ x + 1 ∉ I ∧ b (x + 1) = b x + 1 := by
     intro x hx
     obtain ⟨hx1, hx2⟩ := Finset.mem_filter.mp hx
-    have hxD := mem_dset.mp (Finset.mem_of_mem_erase hx1)
+    have hxD := mem_dset.mp (mem_of_mem_erase hx1)
     exact ⟨hxD.2.1, hxD.2.2, hx2⟩
   have hUI : (D.erase p).filter (fun i => b (i + 1) = b i + 1) ⊆ I := by
     intro x hx
-    exact (mem_dset.mp (Finset.mem_of_mem_erase (Finset.mem_filter.mp hx).1)).1
+    exact (mem_dset.mp (mem_of_mem_erase (Finset.mem_filter.mp hx).1)).1
   have hUcard : b (p + 1) - b p - 1 ≤
       ((D.erase p).filter (fun i => b (i + 1) = b i + 1)).card := by omega
   intro v hv1 hv2
@@ -157,8 +156,8 @@ lemma fill {n k g : ℕ} {b : ℕ → ℕ} {S : Finset ℕ} (hb : ∀ i, i + 1 <
     exact hS _ (sw_sub hI hp1) ((sw_card hpI hp1I).trans hk)
   · have hj : v - ∑ i ∈ I, b i ≤
         ((D.erase p).filter (fun i => b (i + 1) = b i + 1)).card := by omega
-    obtain ⟨A, hA⟩ := Finset.powersetCard_nonempty.mpr hj
-    obtain ⟨hA1, hA2⟩ := Finset.mem_powersetCard.mp hA
+    obtain ⟨A, hA⟩ := powersetCard_nonempty.mpr hj
+    obtain ⟨hA1, hA2⟩ := mem_powersetCard.mp hA
     have := shift_mem hS hI hk (hA1.trans hUI) (fun x hx => hU x (hA1 hx))
     rw [hA2] at this
     have hv : ∑ i ∈ I, b i + (v - ∑ i ∈ I, b i) = v := by omega
@@ -170,7 +169,7 @@ lemma good_move {n R : ℕ} {I : Finset ℕ} (hR : R ≤ (dset n I).card) (hR1 :
     ((dset n I).card = R ∧ ∀ p ∈ dset n I, (∀ q, q + 1 = p → q ∉ I) ∧ (p + 2 < n → p + 2 ∈ I)) := by
   have hbase : ∀ p ∈ dset n I, (dset n I).erase p ⊆ dset n (sw I p (p + 1)) := by
     intro p _ i hi
-    obtain ⟨hne, hiD⟩ := Finset.mem_erase.mp hi
+    obtain ⟨hne, hiD⟩ := mem_erase.mp hi
     obtain ⟨h1, h2, h3⟩ := mem_dset.mp hiD
     refine mem_dset.mpr ⟨mem_sw.mpr (Or.inr ⟨hne, h1⟩), h2, ?_⟩
     intro h
@@ -179,10 +178,10 @@ lemma good_move {n R : ℕ} {I : Finset ℕ} (hR : R ≤ (dset n I).card) (hR1 :
     · exact h3 h.2
   by_cases hgt : R < (dset n I).card
   · left
-    obtain ⟨p, hp⟩ := Finset.card_pos.mp (show 0 < (dset n I).card by omega)
+    obtain ⟨p, hp⟩ := card_pos.mp (show 0 < (dset n I).card by omega)
     refine ⟨p, hp, ?_⟩
-    have h1 := Finset.card_le_card (hbase p hp)
-    rw [Finset.card_erase_of_mem hp] at h1
+    have h1 := card_le_card (hbase p hp)
+    rw [card_erase_of_mem hp] at h1
     omega
   · have heq : (dset n I).card = R := by omega
     by_cases hex : ∃ p ∈ dset n I, (∃ q, q + 1 = p ∧ q ∈ I) ∨ (p + 2 < n ∧ p + 2 ∉ I)
@@ -194,7 +193,7 @@ lemma good_move {n R : ℕ} {I : Finset ℕ} (hR : R ≤ (dset n I).card) (hR1 :
         rcases hcase with ⟨q, hq, hqI⟩ | ⟨h1, h2⟩
         · refine ⟨q, ?_, ?_⟩
           · intro h
-            have := (mem_dset.mp (Finset.mem_of_mem_erase h)).2.2
+            have := (mem_dset.mp (mem_of_mem_erase h)).2.2
             rw [hq] at this
             exact this hpI
           · refine mem_dset.mpr ⟨mem_sw.mpr (Or.inr ⟨by omega, hqI⟩), by omega, ?_⟩
@@ -204,7 +203,7 @@ lemma good_move {n R : ℕ} {I : Finset ℕ} (hR : R ≤ (dset n I).card) (hR1 :
             · exact h.1 hq
         · refine ⟨p + 1, ?_, ?_⟩
           · intro h
-            exact hp1I (mem_dset.mp (Finset.mem_of_mem_erase h)).1
+            exact hp1I (mem_dset.mp (mem_of_mem_erase h)).1
           · refine mem_dset.mpr ⟨mem_sw.mpr (Or.inl rfl), h1, ?_⟩
             intro h
             rcases mem_sw.mp h with h | h
@@ -213,11 +212,11 @@ lemma good_move {n R : ℕ} {I : Finset ℕ} (hR : R ≤ (dset n I).card) (hR1 :
       obtain ⟨x, hx1, hx2⟩ := key
       have hsub : insert x ((dset n I).erase p) ⊆ dset n (sw I p (p + 1)) := by
         intro z hz
-        rcases Finset.mem_insert.mp hz with rfl | hz
+        rcases mem_insert.mp hz with rfl | hz
         · exact hx2
         · exact hbase p hp hz
-      have h1 := Finset.card_le_card hsub
-      rw [Finset.card_insert_of_notMem hx1, Finset.card_erase_of_mem hp] at h1
+      have h1 := card_le_card hsub
+      rw [card_insert_of_notMem hx1, card_erase_of_mem hp] at h1
       omega
     · right
       refine ⟨heq, fun p hp => ⟨fun q hq hqI => hex ⟨p, hp, Or.inl ⟨q, hq, hqI⟩⟩, fun h1 => ?_⟩⟩
@@ -230,10 +229,10 @@ lemma terminal_form {n k R : ℕ} {I : Finset ℕ} (hI : I ⊆ range n) (hk : I.
     (hst : ∀ p ∈ dset n I, (∀ q, q + 1 = p → q ∉ I) ∧ (p + 2 < n → p + 2 ∈ I)) :
     ∃ d, d + 2 + (k - R) = n ∧ R ≤ k ∧
       I = (range R).image (fun i => d - 2 * i) ∪ Finset.Ico (d + 2) n := by
-  have hne : (dset n I).Nonempty := Finset.card_pos.mp (by omega)
-  obtain ⟨hdI, hd1, hd1I⟩ := mem_dset.mp (Finset.max'_mem _ hne)
-  have hmax : ∀ x ∈ dset n I, x ≤ (dset n I).max' hne := fun x hx => Finset.le_max' _ x hx
-  have hdD : (dset n I).max' hne ∈ dset n I := Finset.max'_mem _ hne
+  have hne : (dset n I).Nonempty := card_pos.mp (by omega)
+  obtain ⟨hdI, hd1, hd1I⟩ := mem_dset.mp (max'_mem _ hne)
+  have hmax : ∀ x ∈ dset n I, x ≤ (dset n I).max' hne := fun x hx => le_max' _ x hx
+  have hdD : (dset n I).max' hne ∈ dset n I := max'_mem _ hne
   generalize (dset n I).max' hne = d at hdI hd1 hd1I hmax hdD
   -- (1) everything from d + 2 on is in I
   have h1 : ∀ x, d + 2 ≤ x → x < n → x ∈ I := by
@@ -304,39 +303,39 @@ lemma terminal_form {n k R : ℕ} {I : Finset ℕ} (hI : I ⊆ range n) (hk : I.
       simp only at hxy; omega
     have hsub : (range ((d - p) / 2 + 1)).image (fun i => p + 2 * i) ⊆ dset n I := by
       intro z hz
-      obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hz
-      have := Finset.mem_range.mp hi
+      obtain ⟨i, hi, rfl⟩ := mem_image.mp hz
+      have := mem_range.mp hi
       exact h3 i p hp (by omega)
-    have := Finset.card_le_card hsub
-    rw [Finset.card_image_of_injective _ hinj, Finset.card_range, hc] at this
+    have := card_le_card hsub
+    rw [card_image_of_injective _ hinj, card_range, hc] at this
     omega
   have hDeq : dset n I = (range R).image (fun i => d - 2 * i) := by
-    apply Finset.eq_of_subset_of_card_le
+    apply eq_of_subset_of_card_le
     · intro p hp
       obtain ⟨j, hj, hpj⟩ := h4 p hp
-      exact Finset.mem_image.mpr ⟨j, Finset.mem_range.mpr hj, by omega⟩
+      exact mem_image.mpr ⟨j, mem_range.mpr hj, by omega⟩
     · rw [hc]
-      exact Finset.card_image_le.trans (by simp)
+      exact card_image_le.trans (by simp)
   have hIeq : I = dset n I ∪ Finset.Ico (d + 2) n := by
     ext x
     constructor
     · intro hx
       by_cases hxD : x ∈ dset n I
-      · exact Finset.mem_union_left _ hxD
-      · exact Finset.mem_union_right _
-          (Finset.mem_Ico.mpr ⟨h2 x hx hxD, Finset.mem_range.mp (hI hx)⟩)
+      · exact mem_union_left _ hxD
+      · exact mem_union_right _
+          (mem_Ico.mpr ⟨h2 x hx hxD, mem_range.mp (hI hx)⟩)
     · intro hx
-      rcases Finset.mem_union.mp hx with hx | hx
+      rcases mem_union.mp hx with hx | hx
       · exact (mem_dset.mp hx).1
-      · have := Finset.mem_Ico.mp hx
+      · have := mem_Ico.mp hx
         exact h1 x this.1 this.2
   have hdisj : Disjoint (dset n I) (Finset.Ico (d + 2) n) := by
-    refine Finset.disjoint_left.mpr fun x hx hx2 => ?_
+    refine disjoint_left.mpr fun x hx hx2 => ?_
     have := hmax x hx
-    have := (Finset.mem_Ico.mp hx2).1
+    have := (mem_Ico.mp hx2).1
     omega
   have hcard : k = R + (n - (d + 2)) := by
-    have := congrArg Finset.card hIeq
+    have := congrArg card hIeq
     rw [Finset.card_union_of_disjoint hdisj, hc, hk, Nat.card_Ico] at this
     exact this
   refine ⟨d, by omega, by omega, ?_⟩
@@ -353,9 +352,9 @@ def pset (k g : ℕ) : Finset ℕ :=
 
 lemma pset_disj (k g : ℕ) :
     Disjoint (range (k - g)) ((range g).image (fun u => k - g + 1 + 2 * u)) := by
-  refine Finset.disjoint_left.mpr fun x hx hx2 => ?_
-  obtain ⟨u, _, rfl⟩ := Finset.mem_image.mp hx2
-  have := Finset.mem_range.mp hx
+  refine disjoint_left.mpr fun x hx hx2 => ?_
+  obtain ⟨u, _, rfl⟩ := mem_image.mp hx2
+  have := mem_range.mp hx
   omega
 
 lemma pset_inj (k g : ℕ) : Function.Injective (fun u : ℕ => k - g + 1 + 2 * u) := fun x y hxy => by
@@ -363,72 +362,72 @@ lemma pset_inj (k g : ℕ) : Function.Injective (fun u : ℕ => k - g + 1 + 2 * 
 
 lemma pset_sum (k g : ℕ) (f : ℕ → ℕ) :
     ∑ i ∈ pset k g, f i = ∑ i ∈ range (k - g), f i + ∑ u ∈ range g, f (k - g + 1 + 2 * u) := by
-  rw [pset, Finset.sum_union (pset_disj k g),
-    Finset.sum_image (fun x _ y _ hxy => pset_inj k g hxy)]
+  rw [pset, sum_union (pset_disj k g),
+    sum_image (fun x _ y _ hxy => pset_inj k g hxy)]
 
 lemma pset_sub {n k g : ℕ} (h1 : g + 1 ≤ k) (h2 : k + g + 1 ≤ n) : pset k g ⊆ range n := by
   intro x hx
-  rcases Finset.mem_union.mp hx with hx | hx
-  · have := Finset.mem_range.mp hx
-    exact Finset.mem_range.mpr (by omega)
-  · obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hx
-    have := Finset.mem_range.mp hu
-    exact Finset.mem_range.mpr (by omega)
+  rcases mem_union.mp hx with hx | hx
+  · have := mem_range.mp hx
+    exact mem_range.mpr (by omega)
+  · obtain ⟨u, hu, rfl⟩ := mem_image.mp hx
+    have := mem_range.mp hu
+    exact mem_range.mpr (by omega)
 
 lemma pset_card {k g : ℕ} (h1 : g + 1 ≤ k) : (pset k g).card = k := by
   rw [pset, Finset.card_union_of_disjoint (pset_disj k g),
-    Finset.card_image_of_injective _ (pset_inj k g), Finset.card_range, Finset.card_range]
+    card_image_of_injective _ (pset_inj k g), card_range, card_range]
   omega
 
 lemma pset_dset {n k g : ℕ} (h1 : g + 1 ≤ k) (h2 : k + g + 1 ≤ n) :
     g + 1 ≤ (dset n (pset k g)).card := by
   have hnot : ∀ x, x ∈ pset k g → x < k - g ∨ ∃ u, u < g ∧ x = k - g + 1 + 2 * u := by
     intro x hx
-    rcases Finset.mem_union.mp hx with hx | hx
-    · exact Or.inl (Finset.mem_range.mp hx)
-    · obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hx
-      exact Or.inr ⟨u, Finset.mem_range.mp hu, rfl⟩
+    rcases mem_union.mp hx with hx | hx
+    · exact Or.inl (mem_range.mp hx)
+    · obtain ⟨u, hu, rfl⟩ := mem_image.mp hx
+      exact Or.inr ⟨u, mem_range.mp hu, rfl⟩
   have hsub : insert (k - g - 1) ((range g).image (fun u => k - g + 1 + 2 * u)) ⊆
       dset n (pset k g) := by
     intro x hx
-    rcases Finset.mem_insert.mp hx with rfl | hx
-    · refine mem_dset.mpr ⟨Finset.mem_union_left _ (Finset.mem_range.mpr (by omega)),
+    rcases mem_insert.mp hx with rfl | hx
+    · refine mem_dset.mpr ⟨mem_union_left _ (mem_range.mpr (by omega)),
         by omega, fun h => ?_⟩
       rcases hnot _ h with h | ⟨u, _, h⟩ <;> omega
-    · obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hx
-      have hu' := Finset.mem_range.mp hu
-      refine mem_dset.mpr ⟨Finset.mem_union_right _ (Finset.mem_image.mpr ⟨u, hu, rfl⟩),
+    · obtain ⟨u, hu, rfl⟩ := mem_image.mp hx
+      have hu' := mem_range.mp hu
+      refine mem_dset.mpr ⟨mem_union_right _ (mem_image.mpr ⟨u, hu, rfl⟩),
         by omega, fun h => ?_⟩
       rcases hnot _ h with h | ⟨u', _, h⟩ <;> omega
   have hni : k - g - 1 ∉ (range g).image (fun u => k - g + 1 + 2 * u) := by
     intro h
-    obtain ⟨u, _, hu⟩ := Finset.mem_image.mp h
+    obtain ⟨u, _, hu⟩ := mem_image.mp h
     omega
-  have := Finset.card_le_card hsub
-  rw [Finset.card_insert_of_notMem hni, Finset.card_image_of_injective _ (pset_inj k g),
-    Finset.card_range] at this
+  have := card_le_card hsub
+  rw [card_insert_of_notMem hni, card_image_of_injective _ (pset_inj k g),
+    card_range] at this
   exact this
 
 lemma qset_disj (n k g : ℕ) (_h1 : g + 1 ≤ k) (h2 : k + g + 1 ≤ n) :
     Disjoint ((range (g + 1)).image (fun i => (n + g - 1 - k) - 2 * i))
       (Finset.Ico (n + g + 1 - k) n) := by
-  refine Finset.disjoint_left.mpr fun x hx hx2 => ?_
-  obtain ⟨u, _, rfl⟩ := Finset.mem_image.mp hx
-  have := (Finset.mem_Ico.mp hx2).1
+  refine disjoint_left.mpr fun x hx hx2 => ?_
+  obtain ⟨u, _, rfl⟩ := mem_image.mp hx
+  have := (mem_Ico.mp hx2).1
   omega
 
 lemma qset_inj (n k g : ℕ) (h2 : k + g + 1 ≤ n) :
     ∀ x ∈ range (g + 1), ∀ y ∈ range (g + 1),
       (n + g - 1 - k) - 2 * x = (n + g - 1 - k) - 2 * y → x = y := by
   intro x hx y hy hxy
-  have := Finset.mem_range.mp hx
-  have := Finset.mem_range.mp hy
+  have := mem_range.mp hx
+  have := mem_range.mp hy
   omega
 
 lemma qset_sum (n k g : ℕ) (h1 : g + 1 ≤ k) (h2 : k + g + 1 ≤ n) (f : ℕ → ℕ) :
     ∑ i ∈ qset n k g, f i = ∑ i ∈ range (g + 1), f ((n + g - 1 - k) - 2 * i) +
       ∑ i ∈ Finset.Ico (n + g + 1 - k) n, f i := by
-  rw [qset, Finset.sum_union (qset_disj n k g h1 h2), Finset.sum_image (qset_inj n k g h2)]
+  rw [qset, sum_union (qset_disj n k g h1 h2), sum_image (qset_inj n k g h2)]
 
 /-- Middle phase in pointwise form: every number from the sum of `I` up to the sum of the
 terminal set is a sum. -/
@@ -449,7 +448,7 @@ lemma phaseB' {n k g : ℕ} {b : ℕ → ℕ} {S : Finset ℕ} (hb : ∀ i, i + 
       have hsumi := sw_sum hpI hp1I (fun j => j)
       have hbound : ∑ i ∈ sw I p (p + 1), i ≤ n * k := by
         calc ∑ i ∈ sw I p (p + 1), i ≤ ∑ _i ∈ sw I p (p + 1), n :=
-              Finset.sum_le_sum fun i hi => (Finset.mem_range.mp (hsub hi)).le
+              sum_le_sum fun i hi => (mem_range.mp (hsub hi)).le
           _ = k * n := by simp [hcard]
           _ = n * k := Nat.mul_comm _ _
       by_cases hle : v ≤ ∑ i ∈ sw I p (p + 1), b i
@@ -482,41 +481,41 @@ theorem fill_main (n s g : ℕ) (b : ℕ → ℕ) (hb : ∀ i, i + 1 < n → b i
     omega
   have hS : ∀ I : Finset ℕ, I ⊆ range n → I.card = s →
       ∑ i ∈ I, b i ∈ ((range n).powersetCard s).image (fun I => ∑ i ∈ I, b i) :=
-    fun I hI hc => Finset.mem_image.mpr ⟨I, Finset.mem_powersetCard.mpr ⟨hI, hc⟩, rfl⟩
+    fun I hI hc => mem_image.mpr ⟨I, mem_powersetCard.mpr ⟨hI, hc⟩, rfl⟩
   -- the start set is near the bottom
   have hP : ∑ i ∈ pset s g, b i ≤ ∑ i ∈ range s, b i + 2 * (g + 1) ^ 2 := by
     rw [pset_sum]
-    have e1 := Finset.sum_range_add b (s - g) g
+    have e1 := sum_range_add b (s - g) g
     rw [show s - g + g = s by omega] at e1
     have e2 : ∑ u ∈ range g, b (s - g + 1 + 2 * u) ≤ ∑ u ∈ range g, (b (s - g + u) + 2 * g) :=
-      Finset.sum_le_sum fun u hu => by
-        have hu' := Finset.mem_range.mp hu
+      sum_le_sum fun u hu => by
+        have hu' := mem_range.mp hu
         have := hdiff (s - g + u) (s - g + 1 + 2 * u) (by omega) (by omega)
         omega
-    rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, smul_eq_mul] at e2
+    rw [Finset.sum_add_distrib, sum_const, card_range, smul_eq_mul] at e2
     have e3 : g * (2 * g) ≤ 2 * (g + 1) ^ 2 := by nlinarith
     omega
   -- the terminal set is near the top
   have hQ : ∑ i ∈ Finset.Ico (n - s) n, b i ≤ ∑ i ∈ qset n s g, b i + 2 * (g + 1) ^ 2 := by
     rw [qset_sum n s g h1 h2]
-    have e1 := Finset.sum_Ico_consecutive b (show n - s ≤ n + g + 1 - s by omega)
+    have e1 := sum_Ico_consecutive b (show n - s ≤ n + g + 1 - s by omega)
       (show n + g + 1 - s ≤ n by omega)
-    have e2 := Finset.sum_Ico_eq_sum_range b (n - s) (n + g + 1 - s)
+    have e2 := sum_Ico_eq_sum_range b (n - s) (n + g + 1 - s)
     rw [show n + g + 1 - s - (n - s) = g + 1 by omega] at e2
-    have e3 := Finset.sum_range_reflect (fun j => b (n - s + j)) (g + 1)
+    have e3 := sum_range_reflect (fun j => b (n - s + j)) (g + 1)
     have e4 : ∑ j ∈ range (g + 1), b (n - s + (g + 1 - 1 - j)) ≤
         ∑ i ∈ range (g + 1), (b ((n + g - 1 - s) - 2 * i) + 2 * (g + 1)) :=
-      Finset.sum_le_sum fun j hj => by
-        have hj' := Finset.mem_range.mp hj
+      sum_le_sum fun j hj => by
+        have hj' := mem_range.mp hj
         have := hdiff ((n + g - 1 - s) - 2 * j) (n - s + (g + 1 - 1 - j)) (by omega) (by omega)
         omega
-    rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, smul_eq_mul] at e4
+    rw [Finset.sum_add_distrib, sum_const, card_range, smul_eq_mul] at e4
     have e5 : (g + 1) * (2 * (g + 1)) = 2 * (g + 1) ^ 2 := by ring
     omega
   have hmem := phaseB' hb (by omega) hg hS _ (pset s g) (pset_sub h1 h2) (pset_card h1)
     (pset_dset h1 h2) rfl v (by omega) (by omega)
-  obtain ⟨I, hI, hIs⟩ := Finset.mem_image.mp hmem
-  obtain ⟨hI1, hI2⟩ := Finset.mem_powersetCard.mp hI
+  obtain ⟨I, hI, hIs⟩ := mem_image.mp hmem
+  obtain ⟨hI1, hI2⟩ := mem_powersetCard.mp hI
   exact ⟨I, hI1, hI2, hIs⟩
 
 end OMA.P_Erdos875_DF_Fill

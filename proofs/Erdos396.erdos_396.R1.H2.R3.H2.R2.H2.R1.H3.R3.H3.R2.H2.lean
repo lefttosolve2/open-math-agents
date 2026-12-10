@@ -1,7 +1,6 @@
 import OMAReductions.R_Erdos396_erdos_396_R1_H2_R3_H2_R2_H2_R1_H3_R3_H3_R2
 import Mathlib
 
--- Credit: @DPS0340
 
 namespace OMA.Proof_Erdos396_Up76719_H2
 
@@ -9,23 +8,23 @@ open Finset
 open scoped BigOperators Classical
 
 private lemma small_digits_card (p : ℕ) (hp : 2 ≤ p) :
-    ((Finset.range p).filter (fun d => 2 * d < p)).card = (p + 1) / 2 := by
-  have heq : (Finset.range p).filter (fun d => 2 * d < p) = Finset.range ((p + 1) / 2) := by
-    ext d; simp only [Finset.mem_filter, Finset.mem_range]; omega
-  rw [heq, Finset.card_range]
+    ((range p).filter (fun d => 2 * d < p)).card = (p + 1) / 2 := by
+  have heq : (range p).filter (fun d => 2 * d < p) = range ((p + 1) / 2) := by
+    ext d; simp only [Finset.mem_filter, mem_range]; omega
+  rw [heq, card_range]
 
 private lemma sum_digit_weight (p : ℕ) (hp : 2 ≤ p) :
-    ∑ d ∈ Finset.range p, (if 2 * d < p then (2 : ℕ) else 1) = p + (p + 1) / 2 := by
-  have hterm : ∀ d ∈ Finset.range p,
+    ∑ d ∈ range p, (if 2 * d < p then (2 : ℕ) else 1) = p + (p + 1) / 2 := by
+  have hterm : ∀ d ∈ range p,
       (if 2 * d < p then (2 : ℕ) else 1) = 1 + if 2 * d < p then 1 else 0 := by
     intro d _; split_ifs <;> rfl
-  rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib, Finset.sum_const, Finset.card_range,
-    smul_eq_mul, mul_one, ← Finset.card_filter, small_digits_card p hp]
+  rw [sum_congr rfl hterm, Finset.sum_add_distrib, sum_const, card_range,
+    smul_eq_mul, mul_one, ← card_filter, small_digits_card p hp]
 
 private lemma weight_sum_eq (p : ℕ) (hp : 2 ≤ p) :
     ∀ K : ℕ,
-      ∑ r ∈ Finset.range (p ^ K),
-        ∏ t ∈ Finset.range K, (if 2 * ((r / p ^ t) % p) < p then (2 : ℕ) else 1) =
+      ∑ r ∈ range (p ^ K),
+        ∏ t ∈ range K, (if 2 * ((r / p ^ t) % p) < p then (2 : ℕ) else 1) =
       (p + (p + 1) / 2) ^ K := by
   intro K
   induction K with
@@ -34,27 +33,27 @@ private lemma weight_sum_eq (p : ℕ) (hp : 2 ≤ p) :
     have hp_pos : 0 < p := by omega
     -- Bijection (q, d) ∈ range (p^K) × range p ↦ p * q + d ∈ range (p^(K+1))
     have hbij :
-        ∑ r ∈ Finset.range (p ^ (K + 1)),
-          ∏ t ∈ Finset.range (K + 1), (if 2 * ((r / p ^ t) % p) < p then (2 : ℕ) else 1) =
-        ∑ q ∈ Finset.range (p ^ K), ∑ d ∈ Finset.range p,
+        ∑ r ∈ range (p ^ (K + 1)),
+          ∏ t ∈ range (K + 1), (if 2 * ((r / p ^ t) % p) < p then (2 : ℕ) else 1) =
+        ∑ q ∈ range (p ^ K), ∑ d ∈ range p,
           (if 2 * d < p then (2 : ℕ) else 1) *
-            ∏ t ∈ Finset.range K, (if 2 * ((q / p ^ t) % p) < p then (2 : ℕ) else 1) := by
+            ∏ t ∈ range K, (if 2 * ((q / p ^ t) % p) < p then (2 : ℕ) else 1) := by
       rw [← Finset.sum_product']
       symm
-      apply Finset.sum_bij (fun qd _ => p * qd.1 + qd.2)
+      apply sum_bij (fun qd _ => p * qd.1 + qd.2)
       · intro qd hqd
-        rcases Finset.mem_product.mp hqd with ⟨hq, hd⟩
-        have hq' := Finset.mem_range.mp hq
-        have hd' := Finset.mem_range.mp hd
-        rw [Finset.mem_range, pow_succ']
+        rcases mem_product.mp hqd with ⟨hq, hd⟩
+        have hq' := mem_range.mp hq
+        have hd' := mem_range.mp hd
+        rw [mem_range, pow_succ']
         have h1 : p * qd.1 + p = p * (qd.1 + 1) := by ring
         have h2 : p * (qd.1 + 1) ≤ p * p ^ K := Nat.mul_le_mul_left p (by omega)
         omega
       · intro a ha b hb heq
-        rcases Finset.mem_product.mp ha with ⟨_, ha2⟩
-        rcases Finset.mem_product.mp hb with ⟨_, hb2⟩
-        have ha2' := Finset.mem_range.mp ha2
-        have hb2' := Finset.mem_range.mp hb2
+        rcases mem_product.mp ha with ⟨_, ha2⟩
+        rcases mem_product.mp hb with ⟨_, hb2⟩
+        have ha2' := mem_range.mp ha2
+        have hb2' := mem_range.mp hb2
         have hdiv := congrArg (· / p) heq
         have hmod := congrArg (· % p) heq
         simp only [Nat.mul_add_div hp_pos, Nat.mul_add_mod,
@@ -62,19 +61,19 @@ private lemma weight_sum_eq (p : ℕ) (hp : 2 ≤ p) :
           Nat.mod_eq_of_lt ha2', Nat.mod_eq_of_lt hb2', add_zero] at hdiv hmod
         exact Prod.ext hdiv hmod
       · intro r hr
-        have hr' := Finset.mem_range.mp hr
-        refine ⟨(r / p, r % p), Finset.mem_product.mpr ⟨Finset.mem_range.mpr ?_, Finset.mem_range.mpr (Nat.mod_lt r hp_pos)⟩, ?_⟩
+        have hr' := mem_range.mp hr
+        refine ⟨(r / p, r % p), mem_product.mpr ⟨mem_range.mpr ?_, mem_range.mpr (Nat.mod_lt r hp_pos)⟩, ?_⟩
         · rw [pow_succ'] at hr'
           exact (Nat.div_lt_iff_lt_mul hp_pos).mpr (by rw [mul_comm]; exact hr')
         · exact Nat.div_add_mod r p
       · intro qd hqd
-        have hd' := Finset.mem_range.mp (Finset.mem_product.mp hqd).2
-        rw [Finset.prod_range_succ']
+        have hd' := mem_range.mp (mem_product.mp hqd).2
+        rw [prod_range_succ']
         have h0 : (p * qd.1 + qd.2) / p ^ 0 % p = qd.2 := by
           rw [pow_zero, Nat.div_one, Nat.mul_add_mod, Nat.mod_eq_of_lt hd']
         rw [h0, mul_comm]
         congr 1
-        apply Finset.prod_congr rfl
+        apply prod_congr rfl
         intro t _
         have hdiv : (p * qd.1 + qd.2) / p ^ (t + 1) = qd.1 / p ^ t := by
           rw [pow_succ', ← Nat.div_div_eq_div_mul, Nat.mul_add_div hp_pos,
@@ -82,13 +81,13 @@ private lemma weight_sum_eq (p : ℕ) (hp : 2 ≤ p) :
         rw [hdiv]
     rw [hbij]
     have hfactor :
-        ∑ q ∈ Finset.range (p ^ K), ∑ d ∈ Finset.range p,
+        ∑ q ∈ range (p ^ K), ∑ d ∈ range p,
           (if 2 * d < p then (2 : ℕ) else 1) *
-            ∏ t ∈ Finset.range K, (if 2 * ((q / p ^ t) % p) < p then (2 : ℕ) else 1) =
-        (∑ d ∈ Finset.range p, (if 2 * d < p then (2 : ℕ) else 1)) *
-          ∑ q ∈ Finset.range (p ^ K),
-            ∏ t ∈ Finset.range K, (if 2 * ((q / p ^ t) % p) < p then (2 : ℕ) else 1) := by
-      rw [Finset.sum_mul_sum, Finset.sum_comm]
+            ∏ t ∈ range K, (if 2 * ((q / p ^ t) % p) < p then (2 : ℕ) else 1) =
+        (∑ d ∈ range p, (if 2 * d < p then (2 : ℕ) else 1)) *
+          ∑ q ∈ range (p ^ K),
+            ∏ t ∈ range K, (if 2 * ((q / p ^ t) % p) < p then (2 : ℕ) else 1) := by
+      rw [sum_mul_sum, sum_comm]
     rw [hfactor, sum_digit_weight p hp, ih, pow_succ']
 
 private lemma pow_five_six_bound (C V : ℕ) :
@@ -149,39 +148,39 @@ private lemma single_prime_bound (p M : ℕ) (hp : p.Prime) (hM : 0 < M) :
   -- Part 1: High valuation (p^V ∣ m)
   let b_hi : Finset ℕ := (Finset.Icc 1 (X / p ^ V)).image (fun q => p ^ V * q)
   have hb_hi_card : 2 * M * b_hi.card ≤ X := by
-    have hc : b_hi.card ≤ X / p ^ V := Finset.card_image_le.trans (by simp [Nat.card_Icc])
+    have hc : b_hi.card ≤ X / p ^ V := card_image_le.trans (by simp [Nat.card_Icc])
     calc 2 * M * b_hi.card ≤ p ^ V * (X / p ^ V) := Nat.mul_le_mul h2M_le_pV hc
       _ ≤ X := Nat.mul_div_le X (p ^ V)
   -- Part 2: Low valuation (2 ≤ v < V)
-  let bad_r : Finset ℕ := (Finset.range (p ^ K)).filter fun r =>
-    ((Finset.range K).filter fun t => p ≤ 2 * ((r / p ^ t) % p)).card < V
+  let bad_r : Finset ℕ := (range (p ^ K)).filter fun r =>
+    ((range K).filter fun t => p ≤ 2 * ((r / p ^ t) % p)).card < V
   have hbad_r_card : 2 * M * V * bad_r.card ≤ X := by
     have hVK : V ≤ K := le_trans hVK₀ hK_ge
     have hweight_lb : 2 ^ (K - V) * bad_r.card ≤ (p + (p + 1) / 2) ^ K := by
       rw [← weight_sum_eq p hp2 K]
       calc 2 ^ (K - V) * bad_r.card
           = ∑ _r ∈ bad_r, 2 ^ (K - V) := by simp [mul_comm]
-        _ ≤ ∑ r ∈ bad_r, ∏ t ∈ Finset.range K, (if 2 * ((r / p ^ t) % p) < p then (2 : ℕ) else 1) := by
-            apply Finset.sum_le_sum; intro r hr
-            have hltV : ((Finset.range K).filter fun t => p ≤ 2 * ((r / p ^ t) % p)).card < V :=
+        _ ≤ ∑ r ∈ bad_r, ∏ t ∈ range K, (if 2 * ((r / p ^ t) % p) < p then (2 : ℕ) else 1) := by
+            apply sum_le_sum; intro r hr
+            have hltV : ((range K).filter fun t => p ≤ 2 * ((r / p ^ t) % p)).card < V :=
               (Finset.mem_filter.mp hr).2
-            let Ssmall := (Finset.range K).filter fun t => 2 * ((r / p ^ t) % p) < p
-            have hcomp : Ssmall.card + ((Finset.range K).filter fun t => p ≤ 2 * ((r / p ^ t) % p)).card = K := by
-              have hsplit := (Finset.range K).card_filter_add_card_filter_not
+            let Ssmall := (range K).filter fun t => 2 * ((r / p ^ t) % p) < p
+            have hcomp : Ssmall.card + ((range K).filter fun t => p ≤ 2 * ((r / p ^ t) % p)).card = K := by
+              have hsplit := (range K).card_filter_add_card_filter_not
                 (fun t => 2 * ((r / p ^ t) % p) < p)
-              have heq : (Finset.range K).filter (fun t => ¬ 2 * ((r / p ^ t) % p) < p) =
-                  (Finset.range K).filter (fun t => p ≤ 2 * ((r / p ^ t) % p)) := by
+              have heq : (range K).filter (fun t => ¬ 2 * ((r / p ^ t) % p) < p) =
+                  (range K).filter (fun t => p ≤ 2 * ((r / p ^ t) % p)) := by
                 ext t; simp only [Finset.mem_filter]; constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨h1, by omega⟩
-              rw [heq, Finset.card_range] at hsplit
+              rw [heq, card_range] at hsplit
               exact hsplit
             have hS_ge : K - V ≤ Ssmall.card := by omega
-            have hprod_eq : ∏ t ∈ Finset.range K, (if 2 * ((r / p ^ t) % p) < p then (2 : ℕ) else 1) =
+            have hprod_eq : ∏ t ∈ range K, (if 2 * ((r / p ^ t) % p) < p then (2 : ℕ) else 1) =
                 2 ^ Ssmall.card := by
-              rw [Finset.prod_ite, Finset.prod_const_one, mul_one, Finset.prod_const]
+              rw [prod_ite, prod_const_one, mul_one, prod_const]
             rw [hprod_eq]
             exact Nat.pow_le_pow_right (by norm_num) hS_ge
-        _ ≤ ∑ r ∈ Finset.range (p ^ K),
-              ∏ t ∈ Finset.range K, (if 2 * ((r / p ^ t) % p) < p then (2 : ℕ) else 1) :=
+        _ ≤ ∑ r ∈ range (p ^ K),
+              ∏ t ∈ range K, (if 2 * ((r / p ^ t) % p) < p then (2 : ℕ) else 1) :=
             Finset.sum_le_sum_of_subset (Finset.filter_subset _ _)
     have h3ps : 3 * (p + (p + 1) / 2) ≤ 5 * p := by omega
     have h6K_mul : 6 ^ K * bad_r.card ≤ 2 ^ V * p * 5 ^ K * X := by
@@ -208,15 +207,15 @@ private lemma single_prime_bound (p M : ℕ) (hp : p.Prime) (hM : 0 < M) :
     have hIco : (Finset.Ico 2 V).card ≤ V := by rw [Nat.card_Ico]; omega
     have hcard_lo : b_lo.card ≤ V * bad_r.card := by
       calc b_lo.card
-          ≤ ∑ v ∈ Finset.Ico 2 V, (bad_r.image (fun r => p ^ v * r)).card := Finset.card_biUnion_le
-        _ ≤ ∑ _v ∈ Finset.Ico 2 V, bad_r.card := Finset.sum_le_sum fun _ _ => Finset.card_image_le
+          ≤ ∑ v ∈ Finset.Ico 2 V, (bad_r.image (fun r => p ^ v * r)).card := card_biUnion_le
+        _ ≤ ∑ _v ∈ Finset.Ico 2 V, bad_r.card := sum_le_sum fun _ _ => card_image_le
         _ = (Finset.Ico 2 V).card * bad_r.card := by simp
         _ ≤ V * bad_r.card := Nat.mul_le_mul_right _ hIco
     calc 2 * M * b_lo.card ≤ 2 * M * (V * bad_r.card) := Nat.mul_le_mul_left _ hcard_lo
       _ = 2 * M * V * bad_r.card := by ring
       _ ≤ X := hbad_r_card
   refine ⟨b_hi ∪ b_lo, ?_, ?_⟩
-  · have hu := Finset.card_union_le b_hi b_lo
+  · have hu := card_union_le b_hi b_lo
     have h2 : 2 * (M * (b_hi ∪ b_lo).card) ≤ 2 * X := by
       calc 2 * (M * (b_hi ∪ b_lo).card) = 2 * M * (b_hi ∪ b_lo).card := by ring
         _ ≤ 2 * M * (b_hi.card + b_lo.card) := Nat.mul_le_mul_left _ hu
@@ -228,14 +227,14 @@ private lemma single_prime_bound (p M : ℕ) (hp : p.Prime) (hM : 0 < M) :
     let v := padicValNat p m
     have hv2 : 2 ≤ v := (padicValNat_dvd_iff_le hm_pos.ne').mp hp2_dvd
     by_cases hvV : V ≤ v
-    · apply Finset.mem_union_left
+    · apply mem_union_left
       have hpV_dvd : p ^ V ∣ m := (padicValNat_dvd_iff_le hm_pos.ne').mpr hvV
       obtain ⟨q, hq⟩ := hpV_dvd
-      refine Finset.mem_image.mpr ⟨q, Finset.mem_Icc.mpr ⟨?_, ?_⟩, hq.symm⟩
+      refine mem_image.mpr ⟨q, mem_Icc.mpr ⟨?_, ?_⟩, hq.symm⟩
       · by_contra h0; have : q = 0 := by omega
         rw [this, mul_zero] at hq; omega
       · exact (Nat.le_div_iff_mul_le (pow_pos hp.pos V)).mpr (by rw [mul_comm, ← hq]; exact hmX)
-    · apply Finset.mem_union_right
+    · apply mem_union_right
       let r := m / p ^ v
       have hr_mul : p ^ v * r = m := Nat.mul_div_cancel' pow_padicValNat_dvd
       have hr_pos : 0 < r := Nat.pos_of_ne_zero fun h0 => by
@@ -243,8 +242,8 @@ private lemma single_prime_bound (p M : ℕ) (hp : p.Prime) (hM : 0 < M) :
       have hr_lt_pK : r < p ^ K := lt_of_le_of_lt (Nat.div_le_self m (p ^ v)) (lt_of_le_of_lt hmX hX_lt_pK)
       -- Compare large digits in range K vs Ico 1 (Nat.log p r + 2)
       have hbad_r : r ∈ bad_r := by
-        refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hr_lt_pK, ?_⟩
-        have hsub : ((Finset.range K).filter fun t => p ≤ 2 * ((r / p ^ t) % p)) ⊆
+        refine Finset.mem_filter.mpr ⟨mem_range.mpr hr_lt_pK, ?_⟩
+        have hsub : ((range K).filter fun t => p ≤ 2 * ((r / p ^ t) % p)) ⊆
             ((Finset.Ico 1 (Nat.log p r + 2)).filter fun t => p ≤ 2 * ((r / p ^ (t - 1)) % p)).image (fun t => t - 1) := by
           intro t ht
           rcases Finset.mem_filter.mp ht with ⟨htK, hdig⟩
@@ -253,13 +252,13 @@ private lemma single_prime_bound (p M : ℕ) (hp : p.Prime) (hM : 0 < M) :
             rw [Nat.div_eq_of_lt (by omega : r < p ^ t)] at hdig
             simp at hdig; omega
           have ht_le_log : t ≤ Nat.log p r := Nat.le_log_of_pow_le hp.one_lt hpt_le
-          refine Finset.mem_image.mpr ⟨t + 1, Finset.mem_filter.mpr ⟨Finset.mem_Ico.mpr ⟨by omega, by omega⟩, ?_⟩, by omega⟩
+          refine mem_image.mpr ⟨t + 1, Finset.mem_filter.mpr ⟨mem_Ico.mpr ⟨by omega, by omega⟩, ?_⟩, by omega⟩
           simpa using hdig
-        have hle := (Finset.card_le_card hsub).trans Finset.card_image_le
+        have hle := (card_le_card hsub).trans card_image_le
         have hv_lt : v < V := by omega
         exact lt_trans (lt_of_le_of_lt hle hbad) hv_lt
-      exact Finset.mem_biUnion.mpr ⟨v, Finset.mem_Ico.mpr ⟨hv2, by omega⟩,
-        Finset.mem_image.mpr ⟨r, hbad_r, hr_mul⟩⟩
+      exact mem_biUnion.mpr ⟨v, mem_Ico.mpr ⟨hv2, by omega⟩,
+        mem_image.mpr ⟨r, hbad_r, hr_mul⟩⟩
 
 theorem solution_aux :
     OMA.R_Erdos396_erdos_396_R1_H2_R3_H2_R2_H2_R1_H3_R3_H3_R2.H2 := by
@@ -288,24 +287,24 @@ theorem solution_aux :
             padicValNat p m → m ∈ bp := by
     intro p hp
     have hBX : B_fn p hp ≤ X :=
-      le_trans (Finset.le_sup (f := fun q : {x // x ∈ Pr} => B_fn q.1 q.2) (Finset.mem_attach Pr ⟨p, hp⟩)) hX
+      le_trans (le_sup (f := fun q : {x // x ∈ Pr} => B_fn q.1 q.2) (mem_attach Pr ⟨p, hp⟩)) hX
     exact hB_fn p hp X hBX
   choose bp_fn hbp_card hbp_mem using hex_bp
   let b : Finset ℕ := Pr.attach.biUnion fun p => bp_fn p.1 p.2
   refine ⟨b, ?_, ?_⟩
-  · have hb_le : b.card ≤ ∑ p ∈ Pr.attach, (bp_fn p.1 p.2).card := Finset.card_biUnion_le
+  · have hb_le : b.card ≤ ∑ p ∈ Pr.attach, (bp_fn p.1 p.2).card := card_biUnion_le
     have hmul : (Pr.card + 1) * (A * b.card) ≤ (Pr.card + 1) * X := by
       calc (Pr.card + 1) * (A * b.card)
           = M * b.card := by dsimp only [M]; ring
         _ ≤ M * ∑ p ∈ Pr.attach, (bp_fn p.1 p.2).card := Nat.mul_le_mul_left M hb_le
-        _ = ∑ p ∈ Pr.attach, M * (bp_fn p.1 p.2).card := Finset.mul_sum _ _ _
-        _ ≤ ∑ _p ∈ Pr.attach, X := Finset.sum_le_sum fun p _ => hbp_card p.1 p.2
+        _ = ∑ p ∈ Pr.attach, M * (bp_fn p.1 p.2).card := mul_sum _ _ _
+        _ ≤ ∑ _p ∈ Pr.attach, X := sum_le_sum fun p _ => hbp_card p.1 p.2
         _ = Pr.card * X := by simp
         _ ≤ (Pr.card + 1) * X := Nat.mul_le_mul_right X (Nat.le_succ _)
     exact Nat.le_of_mul_le_mul_left hmul (Nat.succ_pos Pr.card)
   · intro m hm hmX p hp hpP hp2 hbad
-    have hpPr : p ∈ Pr := Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hp.pos, hpP⟩, hp⟩
-    exact Finset.mem_biUnion.mpr ⟨⟨p, hpPr⟩, Finset.mem_attach Pr ⟨p, hpPr⟩,
+    have hpPr : p ∈ Pr := Finset.mem_filter.mpr ⟨mem_Icc.mpr ⟨hp.pos, hpP⟩, hp⟩
+    exact mem_biUnion.mpr ⟨⟨p, hpPr⟩, mem_attach Pr ⟨p, hpPr⟩,
       hbp_mem p hpPr m hm hmX hp2 hbad⟩
 
 end OMA.Proof_Erdos396_Up76719_H2
