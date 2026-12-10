@@ -1,4 +1,6 @@
 import OMAReductions.R_arxiv_2402_01471_R2_H4_R1_H4_R1
+set_option maxHeartbeats 2400000 in
+section
 
 namespace H4Basic
 
@@ -97,7 +99,6 @@ lemma generated_gcd (A : Finset ℕ) (x y : ℕ) (hx : x ∈ A) (hy : y ∈ A)
     rw [he]
     exact Nat.dvd_add (dvd_mul_of_dvd_right (Nat.gcd_dvd_left x y) u)
       (dvd_mul_of_dvd_right (Nat.gcd_dvd_right x y) v)
-
 
 end H4Basic
 
@@ -495,7 +496,6 @@ lemma gap_bound (A : Finset ℕ) (n : ℕ) (hnpos : 0 < n)
     obtain ⟨_, hw1, hw2⟩ := Finset.mem_filter.mp hw
     exact nat_cyclic_missing A n w hA (hW w hw) hw1 hw2)
   rwa [hcW] at hh
-
 
 end H2Proof
 
@@ -1121,31 +1121,6 @@ lemma even_upper_neighbor (X : Finset ℕ) (d w : ℕ)
       have hx : d-y ∈ X := hfull (Finset.mem_Icc.mpr (by omega))
       exact Finset.mem_image.mpr ⟨d-y, hx, by omega⟩
 
-lemma even_neighbor_fibers (X : Finset ℕ) (d w : ℕ)
-    (hd : d+4=2*X.card) (hb : ∀ x ∈ X, x ≤ d)
-    (hw : 0 < w) (hwd : w < d) (hwX : w ∉ X)
-    (hm : w ∉ restrictedSumset X) (hm' : d+w ∉ restrictedSumset X) :
-    let D := (Finset.range (d+1) \ X).filter
-      (fun z => z ∈ restrictedSumset X ∧ d+z ∈ restrictedSumset X)
-    w%2=0 ∧ w-1 ∈ restrictedSumset X ∧ d+w+1 ∈ restrictedSumset X ∧
-    (w-1 ∉ X → (w-1 ∉ D ↔ Finset.Icc ((d+w)/2) d ⊆ X)) ∧
-    (w+1 ∉ X → (w+1 ∉ D ↔ Finset.Icc 0 (w/2) ⊆ X)) := by
-  classical
-  have hlo := even_lower_neighbor X d w hd hb hw (by omega) hwX hm hm'
-  have hhi := even_upper_neighbor X d w hd hb hw hwd hwX hm hm'
-  refine ⟨hlo.1, hlo.2, hhi.1, ?_, ?_⟩
-  · intro hn
-    have hh := even_upper_block X d w hd hb hwd hwX hm hm' hn
-    have he : d+(w-1)=d+w-1 := by omega
-    simpa only [Finset.mem_filter, Finset.mem_sdiff, Finset.mem_range,
-      show w-1 < d+1 by omega, hn, hlo.2, not_false_eq_true, true_and, he] using hh
-  · intro hn
-    have hh := hhi.2 hn
-    have hu : d+(w+1) ∈ restrictedSumset X := by simpa [Nat.add_assoc] using hhi.1
-    simp only [Finset.mem_filter, Finset.mem_sdiff, Finset.mem_range,
-      show w+1 < d+1 by omega, hn, hu, not_false_eq_true, true_and, and_true]
-    exact hh
-
 lemma prefix_split (C : Finset ℕ) (b d : ℕ) (hbd : b ≤ d) :
     (C ∩ Finset.Icc 0 b).card + (C ∩ Finset.Icc (b + 1) d).card =
       (C ∩ Finset.Icc 0 d).card := by
@@ -1183,7 +1158,6 @@ lemma interval_restricted_mem (C : Finset ℕ) (p r z : ℕ)
     have he : z - r + r = z := by omega
     exact he ▸ hh
 
-set_option maxHeartbeats 1600000 in
 lemma terminal_single_fiber (X : Finset ℕ) (m : ℕ) (hm : 7 ≤ m)
     (hcard : X.card=m+2) (hbound : ∀ z ∈ X, z ≤ 2*m)
     (hfinal : 2*m-1 ∈ X ∧ 2*m ∈ X)
@@ -1379,7 +1353,6 @@ lemma terminal_single_fiber (X : Finset ℕ) (m : ℕ) (hm : 7 ≤ m)
     · exact hfinal.1
     · exact hfinal.2
 
-set_option maxHeartbeats 2000000 in
 lemma two_even_fibers_impossible (X : Finset ℕ) (m w : ℕ) (hm : 7 ≤ m)
     (hcard : X.card=m+2) (hbound : ∀ z ∈ X, z ≤ 2*m)
     (hw : 4 ≤ w) (hwd : w ≤ 2*m-4)
@@ -1499,7 +1472,6 @@ lemma two_even_fibers_impossible (X : Finset ℕ) (m w : ℕ) (hm : 7 ≤ m)
   have hf := hD (2*a-3) (by omega) hbX hbR hbU
   omega
 
-set_option maxHeartbeats 800000 in
 lemma even_equality_reflected (X : Finset ℕ) (m : ℕ) (hm : 7 ≤ m)
     (hcard : X.card=m+2) (hbound : ∀ z ∈ X, z ≤ 2*m)
     (h0 : 0 ∈ X) (h1 : 1 ∈ X) (h2 : 2 ∈ X) (hfinal : 2*m-1 ∈ X ∧ 2*m ∈ X)
@@ -1641,77 +1613,6 @@ lemma even_boundary_equality (P : Finset ℕ) (p : ℕ) (hp : 9 ≤ p) (hcard : 
   · have hn : x ∉ P := fun h => hx (hb x h)
     simp only [hn, false_iff]
     omega
-
-lemma canonical_boundary_sums (p : ℕ) (hp : 9 ≤ p) :
-    restrictedSumset ({0,1} ∪ Finset.Icc (p-1) (2*p-4)) =
-      {1} ∪ Finset.Icc (p-1) (2*p-3) ∪ Finset.Icc (2*p-1) (4*p-9) := by
-  ext z
-  constructor
-  · intro hz
-    obtain ⟨a, ha, b, hb, hab, rfl⟩ := mem_restricted_lt.mp hz
-    simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, Finset.mem_Icc] at ha hb ⊢
-    omega
-  · intro hz
-    simp only [Finset.mem_union, Finset.mem_singleton, Finset.mem_Icc] at hz
-    rcases hz with (hz | hz) | hz
-    · subst z
-      exact add_mem_restrictedSumset (by simp) (by simp) (by omega : (0:ℕ) ≠ 1)
-    · by_cases hzl : z ≤ 2*p-4
-      · have hzP : z ∈ ({0,1} ∪ Finset.Icc (p-1) (2*p-4) : Finset ℕ) :=
-          Finset.mem_union_right _ (Finset.mem_Icc.mpr (by omega))
-        have hh := add_mem_restrictedSumset (by simp : 0 ∈ ({0,1} ∪ Finset.Icc (p-1) (2*p-4) : Finset ℕ)) hzP (by omega)
-        simpa using hh
-      · have he : z=1+(2*p-4) := by omega
-        rw [he]
-        exact add_mem_restrictedSumset (by simp) (Finset.mem_union_right _ (Finset.mem_Icc.mpr (by omega))) (by omega)
-    · exact interval_restricted_mem _ (p-1) (2*p-4) z
-        (fun x hxl hxu => Finset.mem_union_right _ (Finset.mem_Icc.mpr ⟨hxl,hxu⟩)) (by omega) (by omega)
-
-lemma canonical_boundary_attainment (p : ℕ) (hp : 9 ≤ p) :
-    let P := ({0,1} : Finset ℕ) ∪ Finset.Icc (p-1) (2*p-4)
-    P.card=p ∧ P.gcd id=1 ∧ (restrictedSumset P).card=3*p-7 ∧
-    ∀ z ∈ P, z ≠ 0 → z ≠ 1 → z ≠ p-1 → z ∈ restrictedSumset (P.erase 0) := by
-  classical
-  let P := ({0,1} : Finset ℕ) ∪ Finset.Icc (p-1) (2*p-4)
-  have hdis : Disjoint ({0,1} : Finset ℕ) (Finset.Icc (p-1) (2*p-4)) := by
-    rw [Finset.disjoint_left]
-    intro x hx hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    have := Finset.mem_Icc.mp hy
-    omega
-  have hcard : P.card=p := by
-    dsimp [P]
-    rw [Finset.card_union_of_disjoint hdis, Nat.card_Icc]
-    norm_num
-    omega
-  have hgcd : P.gcd id=1 := Nat.dvd_one.mp (Finset.gcd_dvd (show 1 ∈ P by simp [P]) (f := id))
-  have hrc : (restrictedSumset P).card=3*p-7 := by
-    rw [canonical_boundary_sums p hp]
-    have hdis1 : Disjoint ({1} : Finset ℕ) (Finset.Icc (p-1) (2*p-3)) := by
-      rw [Finset.disjoint_left]
-      intro x hx hy
-      have hx := Finset.mem_singleton.mp hx
-      have := Finset.mem_Icc.mp hy
-      omega
-    have hdis2 : Disjoint (({1} : Finset ℕ) ∪ Finset.Icc (p-1) (2*p-3)) (Finset.Icc (2*p-1) (4*p-9)) := by
-      rw [Finset.disjoint_left]
-      intro x hx hy
-      simp only [Finset.mem_union, Finset.mem_singleton, Finset.mem_Icc] at hx hy
-      omega
-    rw [Finset.card_union_of_disjoint hdis2, Finset.card_union_of_disjoint hdis1,
-      Finset.card_singleton, Nat.card_Icc, Nat.card_Icc]
-    omega
-  refine ⟨hcard, hgcd, hrc, ?_⟩
-  intro z hz hz0 hz1 hzp
-  change z ∈ P at hz
-  have hzI : p-1 ≤ z ∧ z ≤ 2*p-4 := by
-    simpa only [P, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, hz0, hz1,
-      false_or, Finset.mem_Icc] using hz
-  have h1 : 1 ∈ P.erase 0 := by simp [P]
-  have hzprev : z-1 ∈ P.erase 0 := Finset.mem_erase.mpr ⟨by omega,
-    Finset.mem_union_right _ (Finset.mem_Icc.mpr (by omega))⟩
-  have hh := add_mem_restrictedSumset h1 hzprev (by omega : 1 ≠ z-1)
-  convert hh using 1 <;> omega
 
 lemma periodic_gcd (n h : ℕ) (f : ZMod n → ℤ)
     (hp : Function.Periodic f (h : ZMod n)) :
@@ -1917,7 +1818,6 @@ lemma odd_constant_classes (n h : ℕ) [NeZero n] (f : ZMod n → ℤ) (u v : ZM
   have hh := periodic_residue n q F hFq x y hxy
   simpa only [F, if_neg hx, if_neg hy] using hh
 
-set_option maxHeartbeats 1000000 in
 lemma odd_two_missing_structure (n : ℕ) [NeZero n] (hodd : n%2=1)
     (B : Finset (ZMod n)) (hc : B.card=n/2+1) (u v : ZMod n) (huv : u ≠ v)
     (hu : ∀ x ∈ B, ∀ y ∈ B, x+y=u+u → x=y)
@@ -2055,7 +1955,6 @@ lemma odd_two_missing_structure (n : ℕ) [NeZero n] (hodd : n%2=1)
   simp only [C, Finset.mem_filter, Finset.mem_univ, true_and]
   rfl
 
-set_option maxHeartbeats 600000 in
 lemma odd_full_classes (n q : ℕ) [NeZero n] [NeZero q] (hqn : q ∣ n) (hqodd : q%2=1)
     (B : Finset (ZMod n)) (hc : B.card=n/2+1) (u : ZMod n)
     (hu : ∀ x ∈ B, ∀ y ∈ B, x+y=u+u → x=y)
@@ -2125,35 +2024,6 @@ lemma odd_full_classes (n q : ℕ) [NeZero n] [NeZero q] (hqn : q ∣ n) (hqodd 
   have hcount := Finset.card_union_of_disjoint hd
   rw [hunion, Finset.card_erase_of_mem (Finset.mem_univ c), Finset.card_univ, ZMod.card, hVc] at hcount
   refine ⟨U, by omega, hcU, hmem, hpair⟩
-
-lemma odd_progression_zero_internal (n : ℕ) [NeZero n] (hodd : n%2=1)
-    (B : Finset (ZMod n)) (hc : B.card=n/2+1) (u v : ZMod n) (huv : u ≠ v)
-    (hu : ∀ x ∈ B, ∀ y ∈ B, x+y=u+u → x=y)
-    (hv : ∀ x ∈ B, ∀ y ∈ B, x+y=v+v → x=y)
-    (h0 : 0 ∈ B) (hu0 : u+u ≠ 0) (hv0 : v+v ≠ 0)
-    (hq : n.gcd (v+v-(u+u)).val=1) :
-    ∃ i : ℕ, 1 ≤ i ∧ i < n/2 ∧ v+(i : ZMod n)*(v+v-(u+u))=0 := by
-  classical
-  have hs := odd_two_missing_structure n hodd B hc u v huv hu hv
-  dsimp only at hs
-  have he := hs.2.2.2.2.2.1
-  have hlast := hs.2.2.2.2.2.2
-  rw [hq, Nat.div_one] at he hlast
-  have hz : (0 : ZMod n) ∈ Finset.univ.filter (fun x : ZMod n => x.val%1=u.val%1 ∧ x ∈ B) := by
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, h0, and_true, ZMod.val_zero]
-    omega
-  rw [he] at hz
-  obtain ⟨i, hi, hiz⟩ := Finset.mem_image.mp hz
-  have hib := Finset.mem_range.mp hi
-  have hi0 : i ≠ 0 := by
-    intro h
-    simp only [h, Nat.cast_zero, zero_mul, add_zero] at hiz
-    exact hv0 (by rw [hiz]; simp)
-  have hilast : i ≠ n/2 := by
-    intro h
-    rw [h, ← nsmul_eq_mul, hlast] at hiz
-    exact hu0 (by rw [hiz]; simp)
-  exact ⟨i, by omega, by omega, hiz⟩
 
 lemma odd_boundary_equality (C : Finset ℕ) (L : ℕ) [NeZero L]
     (hk : 3 ≤ C.card) (h0 : 0 ∈ C) (hL : L ∈ C) (hbound : ∀ x ∈ C, x ≤ L)
@@ -2319,7 +2189,6 @@ lemma full_class_partial_sum (P : Finset ℕ) (n q r c u a b : ℕ)
   rw [hsum]
   exact add_mem_restrictedSumset hbP hzP hbz
 
-set_option maxHeartbeats 600000 in
 lemma generated_opposite_classes_impossible (P : Finset ℕ) (d g x y : ℕ)
     (hg : 1 < g) (hgodd : g%2=1) (hgd : g ∣ d) (hgdlt : g < d)
     (hd : d ∈ P) (hx : x ∈ P) (hy : y ∈ P) (hx0 : 0 < x) (hxy : x < y) (hy6 : 6 ≤ y)
@@ -2394,7 +2263,6 @@ lemma generated_opposite_classes_impossible (P : Finset ℕ) (d g x y : ℕ)
     omega
   exact ((hopp (a%g) (by omega) har).mp hamem) (hbe ▸ hbmem)
 
-set_option maxHeartbeats 600000 in
 lemma cyclic_closed_block (q : ℕ) [NeZero q] (U : Finset (ZMod q)) (s : (ZMod q)ˣ)
     (hcard : U.card < q)
     (hstep : ∀ x ∈ U, x ≠ 0 → x+(s : ZMod q) ∈ U) :
@@ -2451,7 +2319,6 @@ lemma cyclic_closed_block (q : ℕ) [NeZero q] (U : Finset (ZMod q)) (s : (ZMod 
   exact hinj i j (by have := Finset.mem_range.mp hi; omega)
     (by have := Finset.mem_range.mp hj; omega) he
 
-set_option maxHeartbeats 1000000 in
 lemma quotient_increment_coprime (P : Finset ℕ) (d q x y : ℕ) [NeZero q]
     (hqodd : q%2=1) (hqd : q ∣ d) (hqdt : q < d)
     (hd : d ∈ P) (hx : x ∈ P) (hy : y ∈ P) (hx0 : 0 < x) (hxy : x < y) (hy6 : 6 ≤ y)
@@ -2616,7 +2483,6 @@ lemma quotient_seven_certificate :
         (j : ZMod 7) ∈ ({-c,-2*c} : Finset (ZMod 7)) := by
   decide
 
-set_option maxHeartbeats 1800000 in
 lemma odd_quotient_obstruction (P : Finset ℕ) (d M : ℕ) (hM : 1 ≤ M)
     (hdbig : 3*(2*M+1) ≤ d) (c : ZMod (2*M+1)) (hcunit : IsUnit c)
     (U : Finset (ZMod (2*M+1))) (hUc : U.card=M) (hU0 : 0 ∈ U) (hcU : c ∉ U)
@@ -2812,7 +2678,6 @@ lemma odd_quotient_obstruction_general (P : Finset ℕ) (d q : ℕ) [NeZero q]
   exact odd_quotient_obstruction P d M (by omega) hdbig c hcunit U (by omega)
     hU0 hcU hstep hclass h1 h2 h3 hsparse hnot36
 
-set_option maxHeartbeats 2400000 in
 lemma odd_boundary_no_equality (P : Finset ℕ) (M x y : ℕ) (hM : 7 ≤ M)
     (hcard : P.card=M+2) (h0 : 0 ∈ P) (hd : 2*M+1 ∈ P) (hb : ∀ z ∈ P, z ≤ 2*M+1)
     (hfinal : 2*M-2 ∈ P ∧ 2*M-1 ∈ P) (hgap : 2*M ∉ P)
@@ -3015,42 +2880,6 @@ lemma boundary_equality_classification (P : Finset ℕ) (p d x y : ℕ)
     exact (odd_boundary_no_equality P (p-2) x y hM (by omega) h0 (by rwa [hdc])
       (by simpa only [hdc] using hb) hf hgap hx hy hx0 hxy hy6 hmin hnext hgen hgcd)
       (by simpa only [hcard] using heq)
-
-lemma cyclic_missing_fiber_iff (X : Finset ℕ) (d w : ℕ) [NeZero d]
-    (hb : ∀ z ∈ X, z ≤ d) (hw0 : 0 < w) (hwd : w < d) (hwX : w ∉ X) :
-    (w ∉ restrictedSumset X ∧ d+w ∉ restrictedSumset X) ↔
-      ∀ x ∈ (X.erase d).image (fun z : ℕ => (z : ZMod d)),
-      ∀ y ∈ (X.erase d).image (fun z : ℕ => (z : ZMod d)), x+y=(w : ZMod d) → x=y := by
-  constructor
-  · rintro ⟨hwR, hwU⟩
-    exact H2Proof.nat_cyclic_missing X d w hb hwd hwR hwU
-  · intro hmiss
-    have hboth (s : ℕ) (hs : s=w ∨ s=d+w) : s ∉ restrictedSumset X := by
-      intro hrepr
-      obtain ⟨a, ha, b, hbX, hab, he⟩ := mem_restricted.mp hrepr
-      have had := hb a ha
-      have hbd := hb b hbX
-      have haeq : a ≠ d := by
-        intro hae
-        rcases hs with hs | hs
-        · omega
-        · have hbw : b=w := by omega
-          exact hwX (hbw ▸ hbX)
-      have hbeq : b ≠ d := by
-        intro hbe
-        rcases hs with hs | hs
-        · omega
-        · have haw : a=w := by omega
-          exact hwX (haw ▸ ha)
-      have hcast : (a : ZMod d)+(b : ZMod d)=(w : ZMod d) := by
-        rw [← Nat.cast_add, he]
-        rcases hs with rfl | rfl
-        · rfl
-        · simp
-      have hh := hmiss (a : ZMod d) (Finset.mem_image.mpr ⟨a, Finset.mem_erase.mpr ⟨haeq,ha⟩,rfl⟩)
-        (b : ZMod d) (Finset.mem_image.mpr ⟨b, Finset.mem_erase.mpr ⟨hbeq,hbX⟩,rfl⟩) hcast
-      exact hab (H2Proof.cast_injective_below d (by omega) (by omega) hh)
-    exact ⟨hboth w (Or.inl rfl), hboth (d+w) (Or.inr rfl)⟩
 
 end H4Boundary
 

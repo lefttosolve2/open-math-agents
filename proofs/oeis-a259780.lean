@@ -1,5 +1,9 @@
 import OMAStatements.S_oeis_a259780
 import Mathlib
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 -- The general transfer proof below is by harryxo (open-math-agents PR #127108).
 -- We specialize it to width seven and certify the Hankel lower bound over F₃.
@@ -243,7 +247,6 @@ def transposeMove {k : ℕ} {s : Frontier k} (m : Moves s) : Moves (transpose s)
 theorem transpose_applyMove {k : ℕ} {s : Frontier k} (m : Moves s) :
     transpose (applyMove s m) = applyMove (transpose s) (transposeMove m) := rfl
 
-
 noncomputable def code {k : ℕ} (s : Finset (Slot k)) : ℕ :=
   (Fintype.equivFin (Finset (Slot k)) s).val
 
@@ -421,7 +424,6 @@ theorem matrix_sequence_recurrence {ι : Type*} [Fintype ι] [DecidableEq ι]
   simp only [neg_mul, Finset.sum_neg_distrib]
   omega
 
-
 def frontierEquiv (k : ℕ) :
     Frontier k ≃ {s : Finset (Slot k ⊕ Slot k) // s.card = k+1} where
   toFun s := ⟨s.val.1.disjSum s.val.2ᶜ, by
@@ -491,7 +493,6 @@ theorem card_symmetric (k : ℕ) :
     rw [Fintype.card_congr (splitSymmetric k), Fintype.card_sum, Fintype.card_congr (equalEquiv k)]
     simp [Fintype.card_finset]
   omega
-
 
 def selectedOK {k : ℕ} (s : Finset (Slot k)) (m : Option (Slot k)) : Prop :=
   (∀ i, m = some i → i ∈ s) ∧ (Fin.last k ∈ s → m = some (Fin.last k))
@@ -684,7 +685,6 @@ theorem pickedEdges_good {k : ℕ} {s : Frontier k} (m : Picks s) (n : ℕ) :
         (mem_vertices _ _ _).mpr (Or.inl ⟨i,m.2.prop.1 i hi,rfl⟩)⟩ <;>
         simp [edgeAllowed, recent, rightEdge, oldCoordinate] <;> omega
 
-
 theorem recent_cases {k n : ℕ} {s : Frontier k} (E : Completion s (n+1))
     {e : SquareEdge} (he : e ∈ E.val) (hr : recent e) :
     (∃ i ∈ s.val.1, e = leftEdge i) ∨ (∃ i ∈ s.val.2, e = rightEdge i) := by
@@ -864,7 +864,6 @@ theorem pickedEdges_inj {k : ℕ} {s : Frontier k} : Function.Injective (@picked
         have hz := (oldEmbedding k).injective (congrArg Prod.snd he)
         simp [hz]
 
-
 def shiftCoordinate : ℤ ≃ ℤ where
   toFun x := x-1
   invFun x := x+1
@@ -1003,7 +1002,6 @@ theorem right_cut {k n : ℕ} {s : Frontier k} (m : Picks s) :
   unfold cutVertices pickedEdges
   cases hr : m.1.val <;> cases hc : m.2.val <;>
     simp [hr,hc,leftEdge,rightEdge,image_union,union_comm]
-
 
 theorem image_filter_not {α β : Type*} [DecidableEq β] (E : Finset α) (P : α → Prop)
     [DecidablePred P] (f : α → β) (h : (E : Set α).InjOn f) :
@@ -1170,7 +1168,6 @@ noncomputable def assemble {k n : ℕ} (s : Frontier k)
     intro e he
     exact (edge_shift_iff k e).mp (hh.2.2.2.2 e he)
   exact matching_join (pickedEdges_good m n) ht
-
 
 theorem assemble_near {k n : ℕ} {s : Frontier k} (m : Picks s)
     (F : Completion (transferBoundary s m) n) :
@@ -1347,7 +1344,6 @@ theorem count_completion {k : ℕ} (s : Frontier k) (n : ℕ) :
           moveMatrix k (canonical (compulsory (canonical s).val)) t * f t
         rw [canonical_compulsory]
 
-
 def BandOK (k n : ℕ) (p : Equiv.Perm (Fin n)) : Prop :=
   ∀ i : Fin n, 1 ≤ Int.natAbs ((p i : ℤ) - (i : ℤ)) ∧
     Int.natAbs ((p i : ℤ) - (i : ℤ)) ≤ k+1
@@ -1480,7 +1476,6 @@ theorem completion_perm_card (k n : ℕ) :
 
 end OMA.P_oeis_a259776
 
-
 namespace A259780Upper
 
 open OMA.P_oeis_a259776
@@ -1533,7 +1528,6 @@ theorem upper_integer : ∃ c : Fin 1780 → ℤ, c 0 ≠ 0 ∧
   simpa only [←count_transfer] using hrec n
 
 end A259780Upper
-
 
 namespace A259780Rank
 
@@ -1657,7 +1651,6 @@ theorem hankel_det_ne_zero {K : Type*} [Field K] {d : Nat}
 
 end A259780Rank
 
-
 namespace A259780Minimal
 
 open scoped BigOperators
@@ -1769,7 +1762,6 @@ theorem det_hankel_rat_of_mod_three (a : Nat → Int) {d : Nat}
 
 end A259780Minimal
 
-
 namespace A259780Numeric
 open Polynomial
 
@@ -1808,16 +1800,6 @@ theorem small (n w i : Nat) : (decode n w).coeff i ≤ 3 := by
   · exact Nat.le_of_lt_succ (Nat.mod_lt _ (by decide : 0 < 4))
   · decide
 
-theorem mul_small (n w m v i : Nat) :
-    (decode n w * decode m v).coeff i ≤ (i+1)*9 := by
-  rw [coeff_mul]
-  calc
-    _ ≤ ∑ _x ∈ Finset.HasAntidiagonal.antidiagonal i, 9 := by
-      apply Finset.sum_le_sum
-      intro x _
-      exact Nat.mul_le_mul (small _ _ _) (small _ _ _)
-    _ = _ := by simp
-
 theorem eval_digit (p : ℕ[X]) (i : Nat) (h : ∀ j ≤ i, p.coeff j < 65536) :
     digit 65536 (p.eval 65536) i = p.coeff i := by
   induction i generalizing p
@@ -1847,7 +1829,6 @@ theorem agrees_spec {n a b : Nat} (h : agrees n a b = true) (i : Nat) (hi : i < 
     | zero => simpa [digit] using h.1
     | succ i => simpa [digit_succ] using ih h.2 i (by omega)
 
-
 noncomputable def modPoly (p : ℕ[X]) : (ZMod 3)[X] := p.map (Nat.castRingHom _)
 
 theorem mod_coeff {n : Nat} (p q : ℕ[X])
@@ -1876,13 +1857,10 @@ def bezoutNumeratorCode : Nat := 0x999054818955068aa0482aa65a196445149a54216082a
 namespace A259780Numeric
 open Polynomial
 
-set_option maxRecDepth 16384 in
 theorem concrete_agrees :
     agrees 3559 (spread 3560 momentCode * spread 1781 denominatorCode) (spread 1767 numeratorCode) = true ∧
     agrees 3560 (spread 1762 bezoutDenominatorCode * spread 1781 denominatorCode +
       spread 1776 bezoutNumeratorCode * spread 1767 numeratorCode) 1 = true := by decide +kernel
-
-
 
 private theorem conv_bound (p q : ℕ[X]) (hp : ∀ i, p.coeff i ≤ 3) (hq : ∀ i, q.coeff i ≤ 3)
     (i : Nat) : (p*q).coeff i ≤ (i+1)*9 := by
@@ -1892,8 +1870,6 @@ private theorem conv_bound (p q : ℕ[X]) (hp : ∀ i, p.coeff i ≤ 3) (hq : �
       exact Finset.sum_le_sum fun x _ => Nat.mul_le_mul (hp x.1) (hq x.2)
     _ = _ := by simp
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem rank_of_polys (d : Nat) (hd : 2 ≤ d) (cap : 2*d ≤ 3560) (S Q U A B : ℕ[X])
     (hs : ∀ i, S.coeff i ≤ 3) (hq : ∀ i, Q.coeff i ≤ 3) (hu : ∀ i, U.coeff i ≤ 3)
     (ha : ∀ i, A.coeff i ≤ 3) (hb : ∀ i, B.coeff i ≤ 3)
@@ -1940,8 +1916,6 @@ private theorem rank_of_polys (d : Nat) (hd : 2 ≤ d) (cap : 2*d ≤ 3560) (S Q
           coeff_one, if_neg (show i ≠ 0 by omega), map_zero]
     simpa only [L,modPoly,Polynomial.map_add,Polynomial.map_mul,Polynomial.map_one] using hL
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem rank_of_words (s q u a b : Nat) (top : digit 4 q 1780 = 1)
     (pade : agrees 3559 (spread 3560 s * spread 1781 q) (spread 1767 u) = true)
     (bez : agrees 3560 (spread 1762 a * spread 1781 q + spread 1776 b * spread 1767 u) 1 = true) :
@@ -1957,7 +1931,6 @@ private theorem rank_of_words (s q u a b : Nat) (top : digit 4 q 1780 = 1)
   · rw [eval_add, eval_mul, eval_mul, eval_decode, eval_decode, eval_decode, eval_decode]
     exact bez
 
-set_option maxRecDepth 16384 in
 theorem certified_rank :
     (A259780Rank.hankel 1780 (modPoly (decode 3560 momentCode)).coeff).det ≠ 0 :=
   rank_of_words momentCode denominatorCode numeratorCode bezoutDenominatorCode bezoutNumeratorCode
@@ -2001,7 +1974,6 @@ theorem from_moments
     exact A259780Minimal.order_ge_of_hankel _ (by simpa using hrat) b hglobal
 
 end A259780Finish
-
 
 namespace A259780Packed
 
@@ -2592,7 +2564,6 @@ def layoutOK (n : Nat) (pre : Layout) : Bool :=
   pre.swaps.all (swapMasksOK n) && pre.flips.all (flipMasksOK n) &&
     pre.moves.all (moveMasksOK n)
 
-set_option maxHeartbeats 0 in
 theorem layout7_ok : layoutOK 16384 (layout 7) = true := by decide +kernel
 
 theorem implements_layout (width : Nat)
@@ -2758,7 +2729,6 @@ namespace A259780Packed
 
 open OMA.P_oeis_a259776
 
-
 def single (i : Nat) : Vector := fun j => if j=i then 1 else 0
 
 def singleWord (i : Nat) : Nat := 1 <<< (3*i)
@@ -2859,7 +2829,6 @@ namespace A259780Packed
 
 open OMA.P_oeis_a259776
 open Classical
-
 
 def powerWord (pre : Layout) : Nat → Nat → Nat
   | 0, w => w
@@ -2964,200 +2933,8 @@ end A259780Packed
 
 namespace A259780Packed
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis0 : basisRange 0 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis1 : basisRange 512 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis2 : basisRange 1024 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis3 : basisRange 1536 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis4 : basisRange 2048 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis5 : basisRange 2560 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis6 : basisRange 3072 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis7 : basisRange 3584 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis8 : basisRange 4096 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis9 : basisRange 4608 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis10 : basisRange 5120 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis11 : basisRange 5632 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis12 : basisRange 6144 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis13 : basisRange 6656 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis14 : basisRange 7168 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis15 : basisRange 7680 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis16 : basisRange 8192 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis17 : basisRange 8704 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis18 : basisRange 9216 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis19 : basisRange 9728 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis20 : basisRange 10240 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis21 : basisRange 10752 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis22 : basisRange 11264 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis23 : basisRange 11776 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis24 : basisRange 12288 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis25 : basisRange 12800 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis26 : basisRange 13312 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis27 : basisRange 13824 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis28 : basisRange 14336 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis29 : basisRange 14848 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis30 : basisRange 15360 512 = true := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checkedBasis31 : basisRange 15872 512 = true := by
-  decide +kernel
-
 private theorem checkedBasisChunk (k : Fin 32) : basisRange (k.val*512) 512 = true := by
-  fin_cases k
-  · exact checkedBasis0
-  · exact checkedBasis1
-  · exact checkedBasis2
-  · exact checkedBasis3
-  · exact checkedBasis4
-  · exact checkedBasis5
-  · exact checkedBasis6
-  · exact checkedBasis7
-  · exact checkedBasis8
-  · exact checkedBasis9
-  · exact checkedBasis10
-  · exact checkedBasis11
-  · exact checkedBasis12
-  · exact checkedBasis13
-  · exact checkedBasis14
-  · exact checkedBasis15
-  · exact checkedBasis16
-  · exact checkedBasis17
-  · exact checkedBasis18
-  · exact checkedBasis19
-  · exact checkedBasis20
-  · exact checkedBasis21
-  · exact checkedBasis22
-  · exact checkedBasis23
-  · exact checkedBasis24
-  · exact checkedBasis25
-  · exact checkedBasis26
-  · exact checkedBasis27
-  · exact checkedBasis28
-  · exact checkedBasis29
-  · exact checkedBasis30
-  · exact checkedBasis31
+  fin_cases k <;> decide +kernel
 
 theorem checkedBasis {i : Nat} (hi : i < 16384) : basisCheck (layout 7) i = true := by
   let k : Fin 32 := ⟨i/512,by omega⟩
@@ -3171,8 +2948,6 @@ namespace A259780Packed
 open OMA.P_oeis_a259776
 open Classical
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem packedExact : moments 7 3560 = momentCode := by decide +kernel
 
 theorem moment_eq (i : Nat) (hi : i < 3560) :
