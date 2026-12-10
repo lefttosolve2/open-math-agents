@@ -67,16 +67,15 @@ theorem allBad_sound : ∀ m k (f g : ℕ → Fin 3), allBad m k f = true →
         unfold ext
         by_cases hxk : x = k + 1
         · subst hxk; simp [ha]
-        · simp only [hxk, if_false]; exact hg x hx1 (by omega)
+        · grind
       rcases Bool.or_eq_true _ _ ▸ hb' with hn | hr
       · have hn' : newB k (ext f k a) = false := by simpa using hn
         obtain ⟨x, h1, h2, e1, e2⟩ := newB_false hn'
         refine H x (k + 1 - x) h1 (by omega) (by omega) ⟨?_, ?_⟩
-        · rw [hag x h1 (by omega), hag (k + 1 - x) (by omega) (by omega)]; exact e1
-        · rw [show x + (k + 1 - x) = k + 1 by omega, hag (k + 1 - x) (by omega) (by omega),
-            hag (k + 1) (by omega) le_rfl, ← e1, e2]
+        · grind
+        · grind
       · refine ih (k + 1) (ext f k a) g hr hag ?_
-        rw [show k + 1 + m = k + (m + 1) by omega]; exact H
+        grind
     simp only [allBad, Bool.and_eq_true] at hb
     obtain ⟨⟨h0, h1⟩, h2⟩ := hb
     have hcases : ∀ a : Fin 3, a = 0 ∨ a = 1 ∨ a = 2 := by decide
@@ -90,9 +89,7 @@ theorem allBad14 : allBad 14 0 (fun _ => 0) = true := by decide +kernel
 theorem no_good14 (g : ℕ → Fin 3) : ¬ goodP 14 g :=
   allBad_sound 14 0 (fun _ => 0) g allBad14 (fun x h1 h2 => by omega)
 
-theorem sumFree_coe {s : Finset ℕ} (h : ∀ x ∈ s, ∀ y ∈ s, x + y ∉ s) : SumFree (s : Set ℕ) := by
-  intro x hx y hy hxy
-  exact h x (Finset.mem_coe.1 hx) y (Finset.mem_coe.1 hy) (Finset.mem_coe.1 hxy)
+theorem sumFree_coe {s : Finset ℕ} (h : ∀ x ∈ s, ∀ y ∈ s, x + y ∉ s) : SumFree (s : Set ℕ) := by tauto
 
 /-- [1, N] has no cover by three sumfree sets once N ≥ 14. -/
 theorem not_cover_ge14 {N : ℕ} (hN : 14 ≤ N) : ¬ CoverableBy (Set.Icc 1 N) 3 := by
@@ -110,11 +107,7 @@ theorem not_cover_ge14 {N : ℕ} (hN : 14 ≤ N) : ¬ CoverableBy (Set.Icc 1 N) 
     · by_cases h1' : z ∈ C 1
       · simp [h0, h1']
       · simp only [h0, h1', if_false]
-        have : i = 2 := by
-          fin_cases i
-          · exact absurd hi h0
-          · exact absurd hi h1'
-          · rfl
+        have : i = 2 := by grind
         subst this; exact hi
   apply no_good14 g
   intro x y hx hy hs ⟨e1, e2⟩
@@ -136,17 +129,17 @@ theorem cover13 : CoverableBy (Set.Icc 1 13) 3 := by
     · refine ⟨fun x hx => ?_, sumFree_coe (by decide)⟩
       have : 1 ≤ x ∧ x ≤ 13 := by
         have h : ∀ x ∈ P0, 1 ≤ x ∧ x ≤ 13 := by decide
-        exact h x (Finset.mem_coe.1 hx)
+        simp_all
       exact this
     · refine ⟨fun x hx => ?_, sumFree_coe (by decide)⟩
       have : 1 ≤ x ∧ x ≤ 13 := by
         have h : ∀ x ∈ P1, 1 ≤ x ∧ x ≤ 13 := by decide
-        exact h x (Finset.mem_coe.1 hx)
+        simp_all
       exact this
     · refine ⟨fun x hx => ?_, sumFree_coe (by decide)⟩
       have : 1 ≤ x ∧ x ≤ 13 := by
         have h : ∀ x ∈ P2, 1 ≤ x ∧ x ≤ 13 := by decide
-        exact h x (Finset.mem_coe.1 hx)
+        simp_all
       exact this
   · rintro x ⟨h1, h2⟩
     have h : ∀ x < 14, 1 ≤ x → x ∈ P0 ∨ x ∈ P1 ∨ x ∈ P2 := by decide

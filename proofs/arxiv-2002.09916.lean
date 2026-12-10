@@ -25,30 +25,15 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2002_09916.main := by
   refine ⟨single, ⟨computation⟩, fun c => ⟨?_, ?_⟩⟩
   · rintro ⟨s, a, ha, hcost⟩
     let buy (i : Item c) (j : Supplier c) : NNReal := if j = a i then 1 else 0
-    have rowSum (i : Item c) : ∑ j, buy i j = 1 := by
-      rw [Finset.sum_eq_single (a i)]
-      · simp [buy]
-      · intro j _ hj
-        simp [buy, hj]
-      · simp
-    have rowCost (i : Item c) : ∑ j, val (c.price i j) * buy i j = val (c.price i (a i)) := by
-      rw [Finset.sum_eq_single (a i)]
-      · simp [buy]
-      · intro j _ hj
-        simp [buy, hj]
-      · simp
+    have rowSum (i : Item c) : ∑ j, buy i j = 1 := by aesop
+    have rowCost (i : Item c) : ∑ j, val (c.price i j) * buy i j = val (c.price i (a i)) := by aesop
     refine ⟨fun _ => s, fun _ => buy,
       fun _ _ => 0, ?_, ?_, fun _ => rfl, ?_⟩
-    · intro t i j hj
-      have hne : j ≠ a i := fun h => hj (h.symm ▸ ha i)
-      exact if_neg hne
+    · grind
     · intro t i
       fin_cases t
       simp [single, Table.get, val] <;> exact rowSum i
-    · change (∑ t : Fin 1, ((∑ j ∈ s, val (c.setup j)) +
-        ∑ i : Item c, ((∑ j : Supplier c, val (c.price i j) * buy i j) +
-          val (0,0) * 0))) ≤ val c.budget
-      simpa only [Fin.sum_univ_one, mul_zero, add_zero, rowCost] using hcost
+    · simp_all
   · rintro ⟨s, x, stock, hs, hflow, hlast, hcost⟩
     have mass (i : Item c) : ∑ j, x 0 i j = 1 := by
       have h := hflow 0 i
@@ -62,7 +47,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2002_09916.main := by
       have h := mass 0
       rw [Finset.not_nonempty_iff_eq_empty] at hempty
       have hz (j : Supplier c) : x 0 0 j = 0 := hs 0 0 j (by rw [hempty]; simp)
-      simp only [hz, Finset.sum_const_zero, zero_ne_one] at h
+      simp_all
     have hmin (i : Item c) := Finset.exists_min_image (s 0) (fun j => val (c.price i j)) hn
     choose a ha hmin using hmin
     refine ⟨s 0, a, ha, ?_⟩

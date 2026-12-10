@@ -5,8 +5,7 @@ open OMA.S_mo_138313 Finset
 private theorem stopped {N n : ℕ} (hn : 0 < n) (S : Finset ℕ) :
     redFirst N n S ↔ n ≤ (S ∩ range (min N (2*n-1))).card := by
   let w := min N (2*n-1)
-  have hw : (range w \ S).card + (S ∩ range w).card = w := by
-    simpa [inter_comm] using card_sdiff_add_card_inter (range w) S
+  have hw : (range w \ S).card + (S ∩ range w).card = w := by grind
   constructor
   · rintro ⟨m, hm, hr, hb⟩
     by_cases h : m ≤ w
@@ -34,8 +33,8 @@ private theorem fiber {U P : Finset ℕ} (hP : P ⊆ U) {R j : ℕ} (hj : j ≤ 
     obtain ⟨has,hbs,_,_⟩ := hset ha hb
     have no (x : ℕ) (hx : x ∈ b) : x ∉ P := (mem_sdiff.mp (hbs hx)).2
     refine ⟨?_, ?_, ?_⟩
-    · ext x; simp only [mem_inter, mem_union]; grind
-    · ext x; simp only [mem_sdiff, mem_union]; grind
+    · grind
+    · grind
     · exact disjoint_left.mpr fun _ hx hy => no _ hy (has hx)
   calc
     _ = (L ×ˢ T).card := by
@@ -57,10 +56,10 @@ private theorem fiber {U P : Finset ℕ} (hP : P ⊆ U) {R j : ℕ} (hj : j ≤ 
           ⟨union_subset (has.trans hP) (hbs.trans sdiff_subset),
             by rw [card_union_of_disjoint hd, hca, hcb]; omega⟩, he ▸ hca⟩
       · intro S _
-        simpa [union_comm] using sdiff_union_inter S P
+        grind
       · rintro ⟨a,b⟩ hab
         obtain ⟨ha,hb⟩ := mem_product.mp hab
-        exact Prod.ext (rebuild ha hb).1 (rebuild ha hb).2.1
+        grind
     _ = _ := by simp [L, T, card_sdiff_of_subset hP]
 
 theorem OMA.solution : type_of% @OMA.S_mo_138313.main := by

@@ -74,10 +74,7 @@ private theorem projective_conjugate :
   have hz : π scalar2 = 1 := by
     apply (QuotientGroup.eq_one_iff _).mpr
     exact Matrix.SpecialLinearGroup.mem_center_iff.mpr ⟨2, by rw [Fintype.card_fin]; decide, rfl⟩
-  have he : Q * (scalar2 * block x) = block y * Q := by
-    apply Subtype.ext
-    ext i j
-    fin_cases i <;> fin_cases j <;> decide
+  have he : Q * (scalar2 * block x) = block y * Q := by decide
   have hp : π Q * projectiveBlock x = projectiveBlock y * π Q := by
     have h := congrArg π he
     simpa only [map_mul, hz, one_mul, projectiveBlock, MonoidHom.comp_apply] using h
@@ -91,9 +88,7 @@ private theorem x_offdiag_zero (A : SL3) (h : A * x = x * A) (i j : Fin 3) (hij 
   have he := congrArg (fun g : SL3 => g.val i j) h
   change (A.val * diagonal xdiag) i j = (diagonal xdiag * A.val) i j at he
   rw [Matrix.mul_diagonal, Matrix.diagonal_mul] at he
-  have hz : A.val i j * (xdiag j - xdiag i) = 0 := by
-    rw [mul_sub, mul_comm (A.val i j) (xdiag i), sub_eq_zero]
-    exact he
+  have hz : A.val i j * (xdiag j - xdiag i) = 0 := by grind
   exact (mul_eq_zero.mp hz).resolve_right (sub_ne_zero.mpr (fun hs => hij (hinj j i hs).symm))
 
 private theorem commuting_x_commute (A B : SL3) (hA : A * x = x * A) (hB : B * x = x * B) :
@@ -119,18 +114,9 @@ private def V : SL3 := SpecialLinearGroup.transvection
 
 private theorem not_automorphism_conjugate : ¬ ∃ t : MulAut SL3, t x = y := by
   rintro ⟨t, ht⟩
-  have hU : U * y = y * U := by
-    apply Subtype.ext
-    ext i j
-    fin_cases i <;> fin_cases j <;> decide
-  have hV : V * y = y * V := by
-    apply Subtype.ext
-    ext i j
-    fin_cases i <;> fin_cases j <;> decide
-  have huv : U * V ≠ V * U := by
-    intro he
-    have h := congrArg (fun A : SL3 => A.val 0 0) he
-    exact (by decide : (U * V).val 0 0 ≠ (V * U).val 0 0) h
+  have hU : U * y = y * U := by decide
+  have hV : V * y = y * V := by decide
+  have huv : U * V ≠ V * U := by tauto
   have htransport (A : SL3) (hA : A * y = y * A) :
       t.symm A * x = x * t.symm A := by
     apply t.injective

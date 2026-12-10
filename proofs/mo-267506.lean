@@ -28,9 +28,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_267506.main := by
     intro t ht
     have hm (e : ℝ) : Measurable (Q B C t e) := by
       unfold Q intervalIntegral
-      have hh : StronglyMeasurable (Function.uncurry (fun w s => C w * ((B (min (s+e) t) w - B s w) / e))) := by
-        apply Measurable.stronglyMeasurable
-        exact (hc.comp measurable_fst).mul (((hB.comp (((measurable_snd.add_const e).min measurable_const).prodMk measurable_fst)).sub (hB.comp (measurable_snd.prodMk measurable_fst))).div_const e)
+      have hh : StronglyMeasurable (Function.uncurry (fun w s => C w * ((B (min (s+e) t) w - B s w) / e))) := by fun_prop
       exact hh.integral_prod_right.measurable.sub hh.integral_prod_right.measurable
     intro d hd
     apply tendsto_iff_seq_tendsto.mpr

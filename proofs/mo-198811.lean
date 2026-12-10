@@ -55,10 +55,8 @@ lemma cls_eq_iff {u v : V} : cls u = cls v ↔ u.1 = v.1 ∧ u.2.1 = v.2.1 := by
   constructor
   · intro h
     have hv : 3 * u.1.val + u.2.1.val = 3 * v.1.val + v.2.1.val := congrArg Fin.val h
-    constructor <;> apply Fin.ext <;> omega
-  · rintro ⟨h1, h2⟩
-    apply Fin.ext
-    simp [cls, h1, h2]
+    omega
+  · aesop
 
 lemma adj_layer_eq {u v : V} (h : G.Adj u v) : u.2.2 = v.2.2 := by
   rcases h with ⟨_, h2, _, _⟩ | ⟨h1, h2, _, _, _⟩ |
@@ -70,9 +68,9 @@ lemma adj_cls_ne {u v : V} (h : G.Adj u v) : cls u ≠ cls v := by
   rcases h with ⟨_, _, _, h4⟩ | ⟨_, _, _, _, h5⟩ |
     ⟨_, _, _, _, h5⟩ | ⟨_, _, _, _, h5⟩
   · exact h4 h2
-  · rcases h5 with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> simp_all
-  · rcases h5 with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> simp_all
-  · rcases h5 with ⟨ha | ha, hb | hb⟩ | ⟨ha | ha, hb | hb⟩ <;> simp_all
+  · omega
+  · omega
+  · omega
 
 lemma cond3 {u v w : V} (huv : G.Adj u v) (huw : G.Adj u w) (hvw : v ≠ w) :
     cls v ≠ cls w := by
@@ -104,16 +102,10 @@ lemma card_class (c : Fin 12) :
   rw [hset]
   simp
 
-lemma degree_eq_two (v : V) : G.degree v = 2 := by
-  rcases v with ⟨i, j, t⟩
-  fin_cases i <;> fin_cases j <;> fin_cases t <;> decide
-
 lemma maxDegree_eq_two : G.maxDegree = 2 := by
   apply le_antisymm
-  · exact G.maxDegree_le_of_forall_degree_le 2 (fun v => le_of_eq (degree_eq_two v))
-  · calc
-      2 = G.degree (0, 0, 0) := (degree_eq_two (0, 0, 0)).symm
-      _ ≤ G.maxDegree := G.degree_le_maxDegree (0, 0, 0)
+  · rfl
+  · rfl
 
 lemma no_independent_transversal :
     ¬ ∃ c : Fin 12 → V, (∀ x, cls (c x) = x) ∧ ∀ x y, ¬ G.Adj (c x) (c y) := by

@@ -26,15 +26,7 @@ lemma OMA.monoimg330890 {α β : Type*} [DecidableEq α] [DecidableEq β] (k : �
   obtain ⟨b, hb⟩ := hmono
   refine ⟨b, fun e he hek => ?_⟩
   let e' := s.filter (fun a => g a ∈ e)
-  have himg : e'.image g = e := by
-    ext y
-    constructor
-    · intro hy
-      obtain ⟨a, ha, rfl⟩ := mem_image.mp hy
-      exact (mem_filter.mp ha).2
-    · intro hy
-      obtain ⟨a, ha, rfl⟩ := mem_image.mp (he hy)
-      exact mem_image.mpr ⟨a, mem_filter.mpr ⟨ha, hy⟩, rfl⟩
+  have himg : e'.image g = e := by grind
   have hcard : e'.card = k := by
     rw [← hek, ← himg, card_image_of_injOn (hinj.mono (fun a ha => (mem_filter.mp ha).1))]
   have := hb e' (filter_subset _ _) hcard
@@ -104,12 +96,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_330890.main := by
         intro a ha b hb hab
         by_contra hne
         apply hno {a, b} (mem_biUnion.mpr ⟨a.1, mem_univ _, mem_powersetCard.mpr ⟨?_, card_pair hne⟩⟩)
-        · exact insert_subset_iff.mpr ⟨ha, singleton_subset_iff.mpr hb⟩
-        · intro y hy
-          rcases mem_insert.mp hy with rfl | hy
-          · exact mem_product.mpr ⟨mem_singleton_self _, mem_univ _⟩
-          · rw [mem_singleton.mp hy]
-            exact mem_product.mpr ⟨mem_singleton.mpr hab.symm, mem_univ _⟩
+        · grind
+        · grind
       apply hc0 (s.image Prod.fst) (by rw [card_image_of_injOn hinj, hs1])
       exact OMA.monoimg330890 k c0 Prod.fst s hinj hsm
     calc (monoSets k n (fun e => c0 (e.image Prod.fst))).card
