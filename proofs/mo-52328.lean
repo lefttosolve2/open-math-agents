@@ -1,10 +1,9 @@
 import OMAStatements.S_mo_52328
 import Mathlib
 
-namespace OMA.H52328
 open OMA.S_mo_52328 FirstOrder FirstOrder.Language
 
-theorem X : type_of% @OMA.S_mo_52328.main := by
+theorem OMA.solution : type_of% @OMA.S_mo_52328.main := by
   intro L _ T _ _
   constructor
   · rintro ⟨A, hTA, hAs, e, rfl⟩
@@ -36,6 +35,3 @@ theorem X : type_of% @OMA.S_mo_52328.main := by
     · apply Set.inter_subset_inter_right
       intro φ hφ
       simp only [Finset.coe_biUnion, Set.mem_iUnion]; exact ⟨e, he, hφ⟩
-end OMA.H52328
-
-theorem OMA.solution : type_of% @OMA.S_mo_52328.main := OMA.H52328.X

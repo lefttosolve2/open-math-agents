@@ -1,14 +1,13 @@
 import OMAStatements.S_mo_402946
 import Mathlib
 
-namespace OMA.H402946
 open OMA.S_mo_402946
 
 lemma vort_single {n : ℕ} (A : J n) (c : Fin 4 → Fin n) (i j : Fin 4) :
     vort A (fun l => Pi.single (c l) 1) i j = A (Pi.single (c i) 1) (c j) - A (Pi.single (c j) 1) (c i) := by
   simp [vort, Pi.single_apply, Finset.sum_sub_distrib]
 
-theorem X : type_of% @OMA.S_mo_402946.main := by
+theorem OMA.solution : type_of% @OMA.S_mo_402946.main := by
   refine ⟨fun n hn F ⟨x, v, hv, _⟩ => ?_, fun n hn => ?_⟩
   · have := hv.fintype_card_le_finrank
     simp at this
@@ -51,6 +50,3 @@ theorem X : type_of% @OMA.S_mo_402946.main := by
       convert this using 1
       funext l
       simp [v]
-end OMA.H402946
-
-theorem OMA.solution : type_of% @OMA.S_mo_402946.main := OMA.H402946.X

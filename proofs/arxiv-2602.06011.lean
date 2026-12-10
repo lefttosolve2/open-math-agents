@@ -1,8 +1,6 @@
 import OMAStatements.S_arxiv_2602_06011
 import Mathlib
 
-namespace OMA.P_arxiv_2602_06011
-
 open OMA.S_arxiv_2602_06011
 
 lemma sum_sign_pow (n : ℕ) :
@@ -21,14 +19,9 @@ lemma prod_fiber {V C : Type*} [Fintype C] [DecidableEq C]
   refine Finset.prod_congr rfl (fun c _ => ?_)
   rw [Finset.prod_const]
 
-theorem solution_main : type_of% @OMA.S_arxiv_2602_06011.main := by
+theorem OMA.solution : type_of% @OMA.S_arxiv_2602_06011.main := by
   intro V C _ _ _ _ cluster A
   simp_rw [prod_fiber cluster A]
   rw [← Fintype.prod_sum (fun c b => sign b ^ (A.filter fun v => cluster v = c).card)]
   simp_rw [sum_sign_pow]
   rw [Fintype.prod_ite_zero, Finset.prod_const, Finset.card_univ]
-
-end OMA.P_arxiv_2602_06011
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_2602_06011.main :=
-  OMA.P_arxiv_2602_06011.solution_main

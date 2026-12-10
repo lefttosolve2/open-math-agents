@@ -2,15 +2,10 @@ import OMAReductions.R_Erdos396_erdos_396_R2_H2_R2_H2_R1_H2_R2_H2_R1
 
 open Finset
 
-namespace OMATplA6de
-
-
 section SqSieve
 open scoped Classical
 
-
-theorem f21 : ∀ p d : ℕ, 2 ≤ p → ((Finset.range (p ^ d)).filter
-    (fun c => ∀ r ∈ Finset.range d, 2 * ((c / p ^ r) % p) < p)).card ≤ ((p + 1) / 2) ^ d := by
+theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R2_H2_R1_H2_R2_H2_R1.H1 := by
   intro p d hp
   induction d with
   | zero => simp
@@ -52,18 +47,10 @@ theorem f21 : ∀ p d : ℕ, 2 ≤ p → ((Finset.range (p ^ d)).filter
 
 end SqSieve
 
-
 section Popcount
-
 
 end Popcount
 
 section KummerDigit
 
-
 end KummerDigit
-
-
-end OMATplA6de
-
-theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R2_H2_R1_H2_R2_H2_R1.H1 := OMATplA6de.f21

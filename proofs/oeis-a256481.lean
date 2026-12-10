@@ -7,7 +7,6 @@ Reducing the earlier counterexample modulo the product of the remaining odd
 primes other than 5 gives the 76-digit seed below. All ten digit recurrences
 then have a common period modulo the product M after the first digit. -/
 
-namespace A256481
 open OMA.S_oeis_a256481
 
 private def seed : ℕ :=
@@ -43,7 +42,7 @@ private lemma factors (d i : ℕ) (hd : d ≤ 9) :
       rw [(cycle d hd j).gcd_eq]
       exact ih j (by omega)
 
-theorem disproof : ¬ (type_of% @OMA.S_oeis_a256481.main) := by
+theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a256481.main) := by
   intro h
   apply (show ¬ 3 ∣ seed by decide)
   apply h
@@ -54,6 +53,3 @@ theorem disproof : ¬ (type_of% @OMA.S_oeis_a256481.main) := by
     unfold app
     nlinarith [Nat.one_le_pow (j+1) 10 (by decide)]
   rcases hp.eq_one_or_self_of_dvd _ (Nat.gcd_dvd_left _ M) with e | e <;> omega
-end A256481
-
-theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a256481.main) := A256481.disproof

@@ -3,8 +3,6 @@ import Mathlib
 
 open Finset Set Function
 
-namespace OMA.P_arxiv_2111_04401
-
 theorem tsupport_sub_aux {n : ℕ} (B : Fin n → ℝ → ℝ) (s : Finset (Fin n)) (g : ℝ → ℝ)
     (hg : ∀ x ∈ Set.Icc (0 : ℝ) 1, g x = ∑ i ∈ s, B i x) :
     tsupport ((Set.Icc 0 1).indicator g) ⊆
@@ -20,7 +18,7 @@ theorem tsupport_sub_aux {n : ℕ} (B : Fin n → ℝ → ℝ) (s : Finset (Fin 
     exact hne
   · exact absurd (Set.indicator_of_notMem hxI _) hx
 
-theorem solution_main : type_of% @OMA.S_arxiv_2111_04401.main := by
+theorem OMA.solution : type_of% @OMA.S_arxiv_2111_04401.main := by
   intro n m cells B smooth _hcells hP hC hsum
   simp only [OMA.S_arxiv_2111_04401.partitionWeight, OMA.S_arxiv_2111_04401.PolynomialOnCells] at hP ⊢
   choose P hPj using hP
@@ -49,8 +47,3 @@ theorem solution_main : type_of% @OMA.S_arxiv_2111_04401.main := by
   · exact tsupport_sub_aux B smoothᶜ _ hQ
   · intro x _
     ring
-
-end OMA.P_arxiv_2111_04401
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_2111_04401.main :=
-  OMA.P_arxiv_2111_04401.solution_main

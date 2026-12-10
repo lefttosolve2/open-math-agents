@@ -1,8 +1,6 @@
 import OMAStatements.S_arxiv_2102_06085
 import Mathlib
 
-namespace OMA.P_arxiv_2102_06085
-
 open MeasureTheory Set
 
 lemma image_good_null (T : ℝ) (e : ℝ → ℝ) (B : Set ℝ)
@@ -23,7 +21,7 @@ lemma image_bad_null (T : ℝ) (θ : NNReal) (e : ℝ → ℝ) (B : Set ℝ) (C 
   rw [mul_one, hB, mul_zero] at h1
   exact nonpos_iff_eq_zero.mp h1
 
-theorem solution_main : type_of% @OMA.S_arxiv_2102_06085.main := by
+theorem OMA.solution : type_of% @OMA.S_arxiv_2102_06085.main := by
   intro T θ e B hθ _ ⟨C, hC⟩ _ hBs hB hd t ht
   have hcont : ContinuousOn e (Set.Icc 0 T) := hC.continuousOn hθ
   have hnull : volume (e '' Set.Icc 0 T) = 0 := by
@@ -45,8 +43,3 @@ theorem solution_main : type_of% @OMA.S_arxiv_2102_06085.main := by
   have : |e t - e 0| = 0 := by
     simpa using hv
   linarith [abs_eq_zero.mp this]
-
-end OMA.P_arxiv_2102_06085
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_2102_06085.main :=
-  OMA.P_arxiv_2102_06085.solution_main

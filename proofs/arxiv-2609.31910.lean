@@ -1,8 +1,6 @@
 import OMAStatements.S_arxiv_2609_31910
 import Mathlib
 
-namespace OMA.P_arxiv_2609_31910
-
 open Polynomial
 
 theorem val_eval {F Γ : Type*} [Field F] [LinearOrderedCommGroupWithZero Γ]
@@ -21,7 +19,7 @@ theorem val_eval {F Γ : Type*} [Field F] [LinearOrderedCommGroupWithZero Γ]
     _ = v f ^ i := one_mul _
     _ < v f ^ G.natDegree := pow_lt_pow_right₀ hf hi
 
-theorem solution_main : type_of% @OMA.S_arxiv_2609_31910.main := by
+theorem OMA.solution : type_of% @OMA.S_arxiv_2609_31910.main := by
   intro F Γ _ _ v f hf
   refine ⟨?_, ?_⟩
   · intro G H hG hH hGl hHl
@@ -45,8 +43,3 @@ theorem solution_main : type_of% @OMA.S_arxiv_2609_31910.main := by
     rw [h2, map_zero] at h1
     have : v f ^ p.natDegree ≠ 0 := pow_ne_zero _ (ne_of_gt (lt_trans zero_lt_one hf))
     exact this h1.symm
-
-end OMA.P_arxiv_2609_31910
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_2609_31910.main :=
-  OMA.P_arxiv_2609_31910.solution_main
