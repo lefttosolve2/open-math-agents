@@ -71,30 +71,6 @@ lemma T_hit (M p a : ℕ) (hp : p < M) (ha : T M p a = M) : ∀ r, T M p (a + r)
   | zero => rw [Nat.add_zero, ha, T_zero M p hp]
   | succ r ih => rw [← Nat.add_assoc, T_rec M p _ hp, ih, ← T_rec M p _ hp]
 
-/-- A function that starts at `top` and starts over whenever it hits `top` hits it exactly at the
-multiples of some `t ≥ 1`. -/
-lemma hit_set (F : ℕ → ℕ) (top : ℕ) (h0 : F 0 = top)
-    (hh : ∀ a, F a = top → ∀ r, F (a + r) = F r) (hex : ∃ a, 0 < a ∧ F a = top) :
-    ∃ t, 0 < t ∧ ∀ q, F q = top ↔ t ∣ q := by
-  classical
-  let t := Nat.find hex
-  have ht : 0 < t ∧ F t = top := Nat.find_spec hex
-  have hmin : ∀ s, s < t → ¬ (0 < s ∧ F s = top) := fun s hs => Nat.find_min hex hs
-  have hmul : ∀ k r, F (t * k + r) = F r := by
-    intro k
-    induction k with
-    | zero => intro r; simp
-    | succ k ih =>
-      intro r
-      rw [show t * (k + 1) + r = t + (t * k + r) by ring, hh t ht.2, ih]
-  refine ⟨t, ht.1, fun q => ⟨fun hq => ?_, fun ⟨k, hk⟩ => ?_⟩⟩
-  · have e := hmul (q / t) (q % t)
-    rw [Nat.div_add_mod] at e
-    by_contra hd
-    have : q % t ≠ 0 := fun h => hd (Nat.dvd_of_mod_eq_zero h)
-    exact hmin (q % t) (Nat.mod_lt _ ht.1) ⟨Nat.pos_of_ne_zero this, e ▸ hq⟩
-  · rw [hk, ← Nat.add_zero (t * k), hmul, h0]
-
 lemma T_zero' (M p : ℕ) (hM : 0 < M) : T M p 0 = M := by
   by_cases hp : p < M
   · exact T_zero M p hp
@@ -105,7 +81,7 @@ lemma modfix (x M d : ℕ) (hM : 0 < M) (hd : d ∣ M) :
     ((x + M - 1) % M + 1) % d = (x + M) % d := by
   rw [Nat.add_mod, Nat.mod_mod_of_dvd _ hd, ← Nat.add_mod, show x + M - 1 + 1 = x + M by omega]
 
-lemma top_id (M x : ℕ) (h1 : 1 ≤ x) (h2 : x ≤ M) : (x + M - 1) % M + 1 = x := by
+lemma top_id (M x : ℕ) (h2 : x ≤ M) (h1 : 1 ≤ x := by omega) : (x + M - 1) % M + 1 = x := by
   rw [show x + M - 1 = (x - 1) + M by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
   omega
 
@@ -163,12 +139,12 @@ theorem LD (M : ℕ) (hM : 0 < M) (hL : Lv M) : ∀ k a, M - a = k → 1 ≤ a �
         rw [← T_rec M a c hA]
     · have hb : b = M := by omega
       have hac := T_in M a c hM
-      rw [hb, hL a ha1 haM, T_top M M (T M a c) le_rfl, top_id M _ hac.1 hac.2, T_top M M c le_rfl]
+      rw [hb, hL a ha1 haM, T_top M M (T M a c) le_rfl, top_id M _ hac.2 hac.1, T_top M M c le_rfl]
       apply T_cong M hM hL a ha1 haM
       rw [modfix c M M hM dvd_rfl, Nat.add_mod_right]
   · have ha : a = M := by omega
     have hbc := T_in M b c hM
-    rw [ha, T_top M M _ le_rfl, top_id M _ hbc.1 hbc.2, T_top M M b le_rfl, top_id M b hb1 hbM]
+    rw [ha, T_top M M _ le_rfl, top_id M _ hbc.2 hbc.1, T_top M M b le_rfl, top_id M b hbM hb1]
     apply T_cong M hM hL b hb1 hbM
     rw [T_top M M c le_rfl, modfix c M M hM dvd_rfl, Nat.add_mod_right]
 
@@ -184,11 +160,11 @@ lemma pi_eq (N x y : ℕ) (hN : 0 < N) (h1 : 1 ≤ y) (h2 : y ≤ N) (h : x % N 
     pi N x = y := by
   unfold pi
   rw [show x + N - 1 = x + (N - 1) by omega, Nat.add_mod, h, ← Nat.add_mod,
-    show y + (N - 1) = y + N - 1 by omega, top_id N y h1 h2]
+    show y + (N - 1) = y + N - 1 by omega, top_id N y h2 h1]
 
 lemma T_one (N y : ℕ) (hN : 0 < N) (h1 : 1 ≤ y) (h2 : y ≤ N) : T N y 1 % N = (y + 1) % N := by
   by_cases hy : y < N
-  · rw [T_rec N y 0 hy, T_zero N y hy, T_top N N _ le_rfl, top_id N (y + 1) (by omega) (by omega)]
+  · rw [T_rec N y 0 hy, T_zero N y hy, T_top N N _ le_rfl, top_id N (y + 1) (by omega)]
   · have : y = N := by omega
     subst this
     rw [T_top y y 1 le_rfl, show 1 + y - 1 = 0 + y by omega, Nat.add_mod_right, Nat.zero_mod,
@@ -258,7 +234,7 @@ lemma exists_hit (M p : ℕ) (hp : p < M) : ∃ a, 0 < a ∧ T M p a = M := by
           · subst hq0
             right
             rw [T_rec M p 0 hp, T_zero M p hp, T_top M M _ le_rfl,
-              top_id M (p + 1) (by omega) (by omega)]
+              top_id M (p + 1) (by omega)]
           · left
             exact ⟨q, by omega, by have := T_le M p q hp; omega⟩
   rcases claim (M + 1) with h | h
@@ -320,7 +296,7 @@ theorem laver_all : ∀ n, Lv (2 ^ n) := by
       · exact h
     · have : p = 2 * N := by omega
       subst this
-      rw [T_top _ _ _ le_rfl, top_id _ _ (by omega) le_rfl]
+      rw [T_top _ _ _ le_rfl, top_id _ _ le_rfl]
 
 open OMA.S_mo_223321
 

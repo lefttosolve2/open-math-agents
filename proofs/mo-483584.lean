@@ -60,9 +60,9 @@ theorem c_inf (a b : ℕ) (h : ((1 : ℤ) * a - 3 * b) ^ 2 < 1) : ¬ tree a b :=
   · subst hb
     exact Nat.not_prime_zero hp
 
-theorem wit (R r t : ℝ) (a b : ℕ) (c : ℝ) (htree : tree a b)
-    (hn : ((a ^ 2 + b ^ 2 : ℕ) : ℝ) ≤ R ^ 2) (hc : c ≤ r ^ 2)
-    (hq : ((a : ℝ) * t - b) ^ 2 ≤ c * (1 + t ^ 2)) :
+theorem wit (R r t : ℝ) (a b : ℕ) (c : ℝ)
+    (hc : c ≤ r ^ 2)
+    (hq : ((a : ℝ) * t - b) ^ 2 ≤ c * (1 + t ^ 2)) (htree : tree a b := by norm_num [tree]) (hn : ((a ^ 2 + b ^ 2 : ℕ) : ℝ) ≤ R ^ 2 := by norm_num; linarith) :
     ∃ a b : ℕ, tree a b ∧ (a:ℝ)^2+(b:ℝ)^2 ≤ R^2 ∧ ((a:ℝ)*t-b)^2 ≤ r^2*(1+t^2) := by
   refine ⟨a, b, htree, by push_cast at hn; exact hn, hq.trans ?_⟩
   exact mul_le_mul_of_nonneg_right hc (by positivity)
@@ -138,54 +138,54 @@ theorem OMA.solution : type_of% @OMA.S_mo_483584.main := by
   · rintro ⟨h2, hc⟩ t ht0 ht1
     unfold criticalSq at hc
     split_ifs at hc with h9 h17 h37 h101
-    · exact wit R r t 1 1 1 (by norm_num [tree]) (by norm_num; linarith) hc (by push_cast; nlinarith)
+    · exact wit R r t 1 1 1 hc (by push_cast; nlinarith)
     · rcases le_or_gt t (1 / 5) with h1 | h1
-      · exact wit R r t 3 0 _ (by norm_num [tree]) (by norm_num; linarith) hc
+      · exact wit R r t 3 0 _ hc
           (by push_cast; nlinarith [mul_nonneg ht0 (sub_nonneg.2 h1)])
       rcases le_or_gt t (1 / 2) with h3 | h3
-      · exact wit R r t 2 1 _ (by norm_num [tree]) (by norm_num; linarith) hc
+      · exact wit R r t 2 1 _ hc
           (by push_cast; nlinarith [mul_nonneg (sub_nonneg.2 h1.le) (sub_nonneg.2 h3)])
-      · exact wit R r t 1 1 _ (by norm_num [tree]) (by norm_num; linarith) hc
+      · exact wit R r t 1 1 _ hc
           (by push_cast; nlinarith [mul_nonneg (sub_nonneg.2 h3.le) (sub_nonneg.2 ht1)])
     · rcases le_or_gt t (1 / 7) with h1 | h1
-      · exact wit R r t 3 0 _ (by norm_num [tree]) (by norm_num; linarith) hc
+      · exact wit R r t 3 0 _ hc
           (by push_cast; nlinarith [mul_nonneg ht0 (sub_nonneg.2 h1)])
       rcases le_or_gt t (3 / 10) with h3 | h3
-      · exact wit R r t 4 1 _ (by norm_num [tree]) (by norm_num; linarith) hc
+      · exact wit R r t 4 1 _ hc
           (by push_cast; nlinarith [mul_nonneg (sub_nonneg.2 h1.le) (sub_nonneg.2 h3)])
       rcases le_or_gt t (3 / 5) with h5 | h5
-      · exact wit R r t 2 1 _ (by norm_num [tree]) (by norm_num; linarith) hc
+      · exact wit R r t 2 1 _ hc
           (by push_cast; nlinarith [mul_nonneg (sub_nonneg.2 h3.le) (sub_nonneg.2 h5)])
-      · exact wit R r t 1 1 _ (by norm_num [tree]) (by norm_num; linarith) hc
+      · exact wit R r t 1 1 _ hc
           (by push_cast; nlinarith [mul_nonneg (sub_nonneg.2 h5.le) (sub_nonneg.2 ht1)])
     · rcases le_or_gt t (1 / 9) with h1 | h1
-      · exact wit R r t 3 0 _ (by norm_num [tree]) (by norm_num; linarith) hc
+      · exact wit R r t 3 0 _ hc
           (by push_cast; nlinarith [mul_nonneg ht0 (sub_nonneg.2 h1)])
       rcases le_or_gt t (1 / 5) with h3 | h3
-      · exact wit R r t 6 1 _ (by norm_num [tree]) (by norm_num; linarith) hc
+      · exact wit R r t 6 1 _ hc
           (by push_cast; nlinarith [mul_nonneg (sub_nonneg.2 h1.le) (sub_nonneg.2 h3)])
       rcases le_or_gt t (1 / 3) with h5 | h5
-      · exact wit R r t 4 1 _ (by norm_num [tree]) (by norm_num; linarith) hc
+      · exact wit R r t 4 1 _ hc
           (by push_cast; nlinarith [mul_nonneg (sub_nonneg.2 h3.le) (sub_nonneg.2 h5)])
       rcases le_or_gt t (7 / 10) with h7 | h7
-      · exact wit R r t 2 1 _ (by norm_num [tree]) (by norm_num; linarith) hc
+      · exact wit R r t 2 1 _ hc
           (by push_cast; nlinarith [mul_nonneg (sub_nonneg.2 h5.le) (sub_nonneg.2 h7)])
-      · exact wit R r t 1 1 _ (by norm_num [tree]) (by norm_num; linarith) hc
+      · exact wit R r t 1 1 _ hc
           (by push_cast; nlinarith [mul_nonneg (sub_nonneg.2 h7.le) (sub_nonneg.2 ht1)])
     · rcases le_or_gt t (1 / 10) with h1 | h1
-      · exact wit R r t 3 0 _ (by norm_num [tree]) (by norm_num; linarith) hc
+      · exact wit R r t 3 0 _ hc
           (by push_cast; nlinarith [mul_nonneg ht0 (sub_nonneg.2 h1)])
       rcases le_or_gt t (1 / 8) with h3 | h3
-      · exact wit R r t 10 1 _ (by norm_num [tree]) (by norm_num; linarith) hc
+      · exact wit R r t 10 1 _ hc
           (by push_cast; nlinarith [mul_nonneg (sub_nonneg.2 h1.le) (sub_nonneg.2 h3)])
       rcases le_or_gt t (1 / 5) with h5 | h5
-      · exact wit R r t 6 1 _ (by norm_num [tree]) (by norm_num; linarith) hc
+      · exact wit R r t 6 1 _ hc
           (by push_cast; nlinarith [mul_nonneg (sub_nonneg.2 h3.le) (sub_nonneg.2 h5)])
       rcases le_or_gt t (1 / 3) with h7 | h7
-      · exact wit R r t 4 1 _ (by norm_num [tree]) (by norm_num; linarith) hc
+      · exact wit R r t 4 1 _ hc
           (by push_cast; nlinarith [mul_nonneg (sub_nonneg.2 h5.le) (sub_nonneg.2 h7)])
       rcases le_or_gt t (2 / 3) with h9' | h9'
-      · exact wit R r t 2 1 _ (by norm_num [tree]) (by norm_num; linarith) hc
+      · exact wit R r t 2 1 _ hc
           (by push_cast; nlinarith [mul_nonneg (sub_nonneg.2 h7.le) (sub_nonneg.2 h9')])
-      · exact wit R r t 1 1 _ (by norm_num [tree]) (by norm_num; linarith) hc
+      · exact wit R r t 1 1 _ hc
           (by push_cast; nlinarith [mul_nonneg (sub_nonneg.2 h9'.le) (sub_nonneg.2 ht1)])

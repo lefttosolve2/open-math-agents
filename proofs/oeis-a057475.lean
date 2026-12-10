@@ -1,4 +1,8 @@
 import OMAStatements.S_oeis_a057475
+set_option maxHeartbeats 4000000 in
+section
+set_option maxRecDepth 20000 in
+section
 
 /- Jon Perry's common-coprimes problem, OEIS A057475. The first disproof
 (#16448) found the missing value 49, and #177372 shortened it. We use
@@ -108,8 +112,6 @@ private lemma fast (x : ℕ) :
 
 def missing := [49,50,66,73,76,81,97,102,121,124,134,136,148,152,188,193,208,210,241,242,244,247]
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 20000 in
 private theorem blocks (i : Fin 128) : ∀ n ∈ List.range' (32*i.val) 32, count n ∉ missing := by
   fin_cases i <;> decide +kernel
 
@@ -126,18 +128,6 @@ theorem omitted (n : ℕ) : a n ∉ missing := by
     have bound : ∀ m ∈ missing, m ≤ 256 := by decide +kernel
     have := bound _ e
     omega
-
-/-- Two bits per value select a search interval for a preimage. The finite
-existence check verifies a witness inside the selected interval. -/
-private abbrev bands : ℕ := 0x3bf8238c389f86b2b1596ad40897a30d084e59c8a888f651650146454561008006051524859540411154050410050114010000000000000000000000000000000
-
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 20000 in
-theorem represented (i : Fin 257) (hi : i.val ∉ missing) : ∃ n, a n = i.val := by
-  suffices ∃ n ∈ List.range' (2*i.val-1+160*((bands >>> (2*i.val))%4)) 170, count n = i.val by
-    obtain ⟨n,_,e⟩ := this
-    exact ⟨n, (fast n).symm.trans e⟩
-  fin_cases i <;> first | exact (hi (by decide)).elim | decide +kernel
 
 end CommonCoprimes
 

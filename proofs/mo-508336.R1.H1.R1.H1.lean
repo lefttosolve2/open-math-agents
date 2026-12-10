@@ -9,11 +9,9 @@ The same cover proves that Phan's version forbidding only balanced mixed squares
 is equivalent to her first version. The translation-invariant example attains equality at zero variation.
 The middle-layer square argument builds on desk note 1022909.
 -/
--- Credit: @Cameron-Lyons
 -- uses note #1022909
 
 namespace MO508336
-
 
 open OMA.S_mo_508336 OMA.R_mo_508336_R1
 
@@ -69,7 +67,7 @@ end CyclicSquare
 namespace CyclicSquare
 end CyclicSquare
 
-/-! Mixed squares in the three-layer graph; uses @mwiederrecht's common-neighbor lemma. -/
+/-! Mixed squares in the three-layer graph; uses 's common-neighbor lemma. -/
 namespace CyclicSquare
 
 variable {N : ℕ} (H : SimpleGraph (Fin 3 × ZMod N))
@@ -196,47 +194,6 @@ theorem variation_bound (hH : H ≤ cyclicGraph A) (hf : (SimpleGraph.cycleGraph
     _ ≤ _ := by simpa [sum_add_distrib, ZMod.card, Nat.mul_add] using Nat.add_le_add_left hs (N*A.card)
 
 end CyclicVariation
-
-namespace CyclicSidonLift
-
-def label (N i : ℕ) := i + (2*N)*i^2
-
-end CyclicSidonLift
-namespace CyclicSidonLift
-
-end CyclicSidonLift
-
-namespace CyclicLift
-
-end CyclicLift
-
-namespace CyclicLift
-open OMA.S_mo_508336 OMA.R_mo_508336_R1
-
-end CyclicLift
-
-namespace CyclicLift
-open OMA.S_mo_508336
-
-end CyclicLift
-
-namespace CyclicTransfer
-open Finset OMA.S_mo_508336 OMA.R_mo_508336_R1 CyclicSquare
-open scoped Classical
-
-variable {M N : ℕ} [NeZero M] [NeZero N]
-
-end CyclicTransfer
-
-namespace CyclicBalanced
-open OMA.S_mo_508336 OMA.R_mo_508336_R1
-
-end CyclicBalanced
-
-namespace CyclicEquivalence
-open OMA.S_mo_508336 OMA.R_mo_508336_R1
-
-end CyclicEquivalence
 
 theorem low_variation_step : OMA.R_mo_508336_R1_H1_R1.H1 := by
   intro N _ A H hH hf
