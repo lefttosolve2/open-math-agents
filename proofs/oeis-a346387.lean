@@ -3,12 +3,9 @@ import OMAStatements.S_oeis_a346387
 -- Credit: @yongukpark
 
 /-!
-# A uniform permutation for Sun's reciprocal congruence
+# oeis-a346387
 
-Use the cycle `2, 3, …, p−3, 1, p−2, p−1`. The edges between successive
-integers telescope. The complete rational edge sum is
-`p² / (2 (p−1) (p−2))`, and its denominator is coprime to `p`.
-The modular proof works directly in `ZMod (p²)`, a ring with zero divisors.
+Shortened from the previously accepted proof by removing declarations it does not use.
 
 Source: Zhi-Wei Sun's 2021 conjecture in https://oeis.org/A346387.
 -/
