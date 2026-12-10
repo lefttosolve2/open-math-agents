@@ -1,4 +1,8 @@
 import OMAReductions.R_oeis_a130694_R1
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 12000 in
+section
 
 /-!
 A ten-bit mask records the digits actually seen in the first 120
@@ -7,7 +11,6 @@ in disjoint blocks. Counting below 169 is exact because those powers
 have fewer than 120 digits.
 
 The statement and cutoff are due to the A130694 formalization and the
-reduction by @LordMike. @HyperRamzey independently reported the finite
 observations on the desk. The mask computation and its connection to
 the registered digit predicate are checked here by Lean.
 -/
@@ -81,110 +84,68 @@ private theorem acceptsWithin {start len k : ℕ} (h : intervalCheck start len =
   have hj : k - start ∈ List.range len := List.mem_range.mpr (by omega)
   simpa only [Nat.add_sub_of_le hlo] using List.all_eq_true.mp hall (k - start) hj
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem smallCount : Nat.count (fun k => accepts k = true) 169 = 77 := by decide +kernel
 
 private def blockStart (q : ℕ) : ℕ := 169 + 512 * q
 private def blockLen (q : ℕ) : ℕ := min 512 (10001 - blockStart q)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem block_0 : intervalCheck (blockStart 0) (blockLen 0) = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem block_1 : intervalCheck (blockStart 1) (blockLen 1) = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem block_2 : intervalCheck (blockStart 2) (blockLen 2) = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem block_3 : intervalCheck (blockStart 3) (blockLen 3) = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem block_4 : intervalCheck (blockStart 4) (blockLen 4) = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem block_5 : intervalCheck (blockStart 5) (blockLen 5) = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem block_6 : intervalCheck (blockStart 6) (blockLen 6) = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem block_7 : intervalCheck (blockStart 7) (blockLen 7) = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem block_8 : intervalCheck (blockStart 8) (blockLen 8) = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem block_9 : intervalCheck (blockStart 9) (blockLen 9) = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem block_10 : intervalCheck (blockStart 10) (blockLen 10) = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem block_11 : intervalCheck (blockStart 11) (blockLen 11) = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem block_12 : intervalCheck (blockStart 12) (blockLen 12) = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem block_13 : intervalCheck (blockStart 13) (blockLen 13) = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem block_14 : intervalCheck (blockStart 14) (blockLen 14) = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem block_15 : intervalCheck (blockStart 15) (blockLen 15) = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem block_16 : intervalCheck (blockStart 16) (blockLen 16) = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem block_17 : intervalCheck (blockStart 17) (blockLen 17) = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem block_18 : intervalCheck (blockStart 18) (blockLen 18) = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem block_19 : intervalCheck (blockStart 19) (blockLen 19) = true := by
   decide +kernel
 

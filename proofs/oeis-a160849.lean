@@ -5,7 +5,6 @@ namespace OMA.A160849Proof
 
 open OMA.S_oeis_a160849 PowerSeries
 
-
 def Fn (t : ℕ) : ℤ := (1:ℤ) * secondDiff (t + 18) + (2:ℤ) * secondDiff (t + 17) + (4:ℤ) * secondDiff (t + 16) + (6:ℤ) * secondDiff (t + 15) + (8:ℤ) * secondDiff (t + 14) + (9:ℤ) * secondDiff (t + 13) + (9:ℤ) * secondDiff (t + 12) + (7:ℤ) * secondDiff (t + 11) + (4:ℤ) * secondDiff (t + 10) + (0:ℤ) * secondDiff (t + 9) + (-4:ℤ) * secondDiff (t + 8) + (-7:ℤ) * secondDiff (t + 7) + (-9:ℤ) * secondDiff (t + 6) + (-9:ℤ) * secondDiff (t + 5) + (-8:ℤ) * secondDiff (t + 4) + (-6:ℤ) * secondDiff (t + 3) + (-4:ℤ) * secondDiff (t + 2) + (-2:ℤ) * secondDiff (t + 1) + (-1:ℤ) * secondDiff (t + 0)
 
 lemma s_per (t : ℕ) : secondDiff (t + 840) = secondDiff t := by
@@ -95,8 +94,7 @@ lemma Fn_zero_fin : ∀ r : Fin 840, Fn r.val = 0 := by
 lemma Fn_zero (t : ℕ) : Fn t = 0 := by
   rw [Fn_per]; exact Fn_zero_fin ⟨t % 840, Nat.mod_lt _ (by norm_num)⟩
 
-
-lemma a_rec' (m j : ℕ) (hj : 3 ≤ j) :
+lemma a_rec' (m j : ℕ) (hj : 3 ≤ j := by norm_num) :
     a (m + (j + 1)) = 2 * a (m + j) - a (m + (j - 1)) + secondDiff (m + j) := by
   obtain ⟨k, hk⟩ : ∃ k, m + j = k + 3 := ⟨m + j - 3, by omega⟩
   have e1 : m + (j + 1) = k + 4 := by omega
@@ -105,51 +103,47 @@ lemma a_rec' (m j : ℕ) (hj : 3 ≤ j) :
   rfl
 
 lemma hG (m : ℕ) : a (m + 22) = - a (m + 20) + a (m + 17) + a (m + 16) + 2 * a (m + 15) + a (m + 14) + a (m + 13) - a (m + 11) - a (m + 10) - 2 * a (m + 9) - a (m + 8) - a (m + 7) + a (m + 4) + a (m + 2) := by
-  have r3 := a_rec' m 3 (by norm_num)
+  have r3 := a_rec' m 3
   simp only [Nat.reduceAdd, Nat.reduceSub] at r3
-  have r4 := a_rec' m 4 (by norm_num)
+  have r4 := a_rec' m 4
   simp only [Nat.reduceAdd, Nat.reduceSub] at r4
-  have r5 := a_rec' m 5 (by norm_num)
+  have r5 := a_rec' m 5
   simp only [Nat.reduceAdd, Nat.reduceSub] at r5
-  have r6 := a_rec' m 6 (by norm_num)
+  have r6 := a_rec' m 6
   simp only [Nat.reduceAdd, Nat.reduceSub] at r6
-  have r7 := a_rec' m 7 (by norm_num)
+  have r7 := a_rec' m 7
   simp only [Nat.reduceAdd, Nat.reduceSub] at r7
-  have r8 := a_rec' m 8 (by norm_num)
+  have r8 := a_rec' m 8
   simp only [Nat.reduceAdd, Nat.reduceSub] at r8
-  have r9 := a_rec' m 9 (by norm_num)
+  have r9 := a_rec' m 9
   simp only [Nat.reduceAdd, Nat.reduceSub] at r9
-  have r10 := a_rec' m 10 (by norm_num)
+  have r10 := a_rec' m 10
   simp only [Nat.reduceAdd, Nat.reduceSub] at r10
-  have r11 := a_rec' m 11 (by norm_num)
+  have r11 := a_rec' m 11
   simp only [Nat.reduceAdd, Nat.reduceSub] at r11
-  have r12 := a_rec' m 12 (by norm_num)
+  have r12 := a_rec' m 12
   simp only [Nat.reduceAdd, Nat.reduceSub] at r12
-  have r13 := a_rec' m 13 (by norm_num)
+  have r13 := a_rec' m 13
   simp only [Nat.reduceAdd, Nat.reduceSub] at r13
-  have r14 := a_rec' m 14 (by norm_num)
+  have r14 := a_rec' m 14
   simp only [Nat.reduceAdd, Nat.reduceSub] at r14
-  have r15 := a_rec' m 15 (by norm_num)
+  have r15 := a_rec' m 15
   simp only [Nat.reduceAdd, Nat.reduceSub] at r15
-  have r16 := a_rec' m 16 (by norm_num)
+  have r16 := a_rec' m 16
   simp only [Nat.reduceAdd, Nat.reduceSub] at r16
-  have r17 := a_rec' m 17 (by norm_num)
+  have r17 := a_rec' m 17
   simp only [Nat.reduceAdd, Nat.reduceSub] at r17
-  have r18 := a_rec' m 18 (by norm_num)
+  have r18 := a_rec' m 18
   simp only [Nat.reduceAdd, Nat.reduceSub] at r18
-  have r19 := a_rec' m 19 (by norm_num)
+  have r19 := a_rec' m 19
   simp only [Nat.reduceAdd, Nat.reduceSub] at r19
-  have r20 := a_rec' m 20 (by norm_num)
+  have r20 := a_rec' m 20
   simp only [Nat.reduceAdd, Nat.reduceSub] at r20
-  have r21 := a_rec' m 21 (by norm_num)
+  have r21 := a_rec' m 21
   simp only [Nat.reduceAdd, Nat.reduceSub] at r21
   have hF := Fn_zero (m + 3)
   simp only [Fn, add_assoc, Nat.reduceAdd] at hF
   linarith
-
-lemma a_small : a 0 = 0 ∧ a 1 = 1 ∧ a 2 = 83 ∧ a 3 = 164 ∧ a 4 = 299 ∧ a 5 = 454 ∧ a 6 = 673 ∧ a 7 = 894 ∧ a 8 = 1183 ∧ a 9 = 1492 ∧ a 10 = 1855 ∧ a 11 = 2218 ∧ a 12 = 2653 ∧ a 13 = 3102 ∧ a 14 = 3623 ∧ a 15 = 4148 ∧ a 16 = 4719 ∧ a 17 = 5310 ∧ a 18 = 5973 ∧ a 19 = 6638 ∧ a 20 = 7375 ∧ a 21 = 8124 ∧ a 22 = 8923 := by
-  decide +kernel
-
 
 def dl (i : ℕ) : ℤ := ([1, 0, 1, 0, 0, -1, -1, -2, -1, -1, 0, 1, 1, 2, 1, 1, 0, 0, -1, 0, -1] : List ℤ).getD i 0
 def nl (i : ℕ) : ℤ := ([0, 1, 83, 165, 382, 618, 971, 1264, 1607, 1756, 1873, 1738, 1571, 1228, 935, 600, 373, 174, 92, 19, 9, 9] : List ℤ).getD i 0
@@ -173,7 +167,6 @@ lemma big (m : ℕ) : ∑ i ∈ Finset.range 21, dl i * (if i ≤ m + 22 then (a
   rw [Finset.sum_congr rfl (fun i hi => by rw [if_pos (by have := Finset.mem_range.1 hi; omega)])]
   simp [Finset.sum_range_succ, dl]
   linarith
-
 
 lemma gf_proof :
     mk a * ((1-X)^3*(1+X)*(1-X+X^2)*(1+X^2)*(1+X+X^2)*(1+X+X^2+X^3+X^4)*(1+X+X^2+X^3+X^4+X^5+X^6) : PowerSeries ℤ) = X*(1 + 83*X + 165*X^2 + 382*X^3 + 618*X^4 + 971*X^5 + 1264*X^6 + 1607*X^7 + 1756*X^8 + 1873*X^9 + 1738*X^10 + 1571*X^11 + 1228*X^12 + 935*X^13 + 600*X^14 + 373*X^15 + 174*X^16 + 92*X^17 + 19*X^18 + 9*X^19 + 9*X^20) := by

@@ -86,21 +86,6 @@ private lemma prod_eq_two_mul_and_self {n : ℕ} (h : Erdos1052.IsUnitaryPerfect
     (fun S hS => hpf_pp S (Finset.mem_powerset.mp hS))
     (fun d hd => heq_pp d hd)).symm
 
-private lemma two_pow_add_one_dvd {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
-    (ha1 : 1 ≤ padicValNat 2 n) : 2 ^ padicValNat 2 n + 1 ∣ n := by
-  have hpos : 0 < n := hn.2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2dvd : 2 ∣ n := dvd_of_one_le_padicValNat ha1
-  have h2mem : 2 ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨Nat.prime_two, h2dvd, hpos.ne'⟩
-  have hbal := (prod_eq_two_mul_and_self hn).1
-  rw [← Finset.mul_prod_erase _ _ h2mem, Nat.factorization_def n Nat.prime_two] at hbal
-  have hdvd : 2 ^ padicValNat 2 n + 1 ∣ 2 * n := by
-    rw [← hbal, add_comm]
-    exact dvd_mul_right _ _
-  have hodd : Odd (2 ^ padicValNat 2 n + 1) :=
-    Even.add_one ((Nat.even_pow' (by omega)).mpr even_two)
-  exact (Nat.Coprime.symm (Nat.coprime_two_left.mpr hodd)).dvd_of_dvd_mul_left hdvd
-
 private lemma odd_abundancy {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     (ha1 : 1 ≤ padicValNat 2 n) :
     ∏ p ∈ n.primeFactors.erase 2, (1 + 1 / ((p ^ n.factorization p : ℕ) : ℚ)) =

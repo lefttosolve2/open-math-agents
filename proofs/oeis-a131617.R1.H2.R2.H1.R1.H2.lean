@@ -1,7 +1,10 @@
 import OMAReductions.R_oeis_a131617_R1_H2_R2_H1_R1
+set_option maxHeartbeats 200000000 in
+section
+set_option maxRecDepth 200000 in
+section
 
 -- Step oeis-a131617.R1.H2.R2.H1.R1.H2: hypothesis H2 of reduction oeis-a131617.R1.H2.R2.H1.R1
--- Credit: @AaronChapman (kernel certificate originally by @mohui666; modular helpers adapted from A131617.R1.H1 / TerryFYL / woud420)
 
 /-!
 The residue advances by one modular multiplication per exponent. A digit test
@@ -137,7 +140,6 @@ private theorem checkBlock_sound {start count j : ℕ} (hstart : start < 2^32)
   simp only [checkBlock,forceN_eq,modular_spec _ _ _ _ hstart] at h
   exact block_sound count start h j hj
 
-
 private def tile : ℕ → ℕ → Bool
   | 0, _ => true
   | groups + 1, start =>
@@ -156,84 +158,44 @@ private theorem tile_sound (groups start : ℕ) (hstart : start + 1000 * groups 
     · have := ih (start+1000) (by omega) h.2 (j-1000) (by omega)
       rwa [show start+1000+(j-1000) = start+j by omega] at this
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 200000000 in
 private theorem block00 : tile 25 1000500001 = true := by decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 200000000 in
 private theorem block01 : tile 25 1000525001 = true := by decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 200000000 in
 private theorem block02 : tile 25 1000550001 = true := by decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 200000000 in
 private theorem block03 : tile 25 1000575001 = true := by decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 200000000 in
 private theorem block04 : tile 25 1000600001 = true := by decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 200000000 in
 private theorem block05 : tile 25 1000625001 = true := by decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 200000000 in
 private theorem block06 : tile 25 1000650001 = true := by decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 200000000 in
 private theorem block07 : tile 25 1000675001 = true := by decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 200000000 in
 private theorem block08 : tile 25 1000700001 = true := by decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 200000000 in
 private theorem block09 : tile 25 1000725001 = true := by decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 200000000 in
 private theorem block10 : tile 25 1000750001 = true := by decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 200000000 in
 private theorem block11 : tile 25 1000775001 = true := by decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 200000000 in
 private theorem block12 : tile 25 1000800001 = true := by decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 200000000 in
 private theorem block13 : tile 25 1000825001 = true := by decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 200000000 in
 private theorem block14 : tile 25 1000850001 = true := by decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 200000000 in
 private theorem block15 : tile 25 1000875001 = true := by decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 200000000 in
 private theorem block16 : tile 25 1000900001 = true := by decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 200000000 in
 private theorem block17 : tile 25 1000925001 = true := by decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 200000000 in
 private theorem block18 : tile 25 1000950001 = true := by decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 200000000 in
 private theorem block19 : tile 25 1000975001 = true := by decide +kernel
 
 private theorem all_blocks (b : Fin 20) :

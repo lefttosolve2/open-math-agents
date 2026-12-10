@@ -1,4 +1,6 @@
 import OMAReductions.R_oeis_a063790_R1
+set_option maxHeartbeats 120000000 in
+section
 
 private def cover : ℕ → ℕ → ℕ
   | 0, a => a + 1
@@ -151,87 +153,66 @@ private theorem block_sound (b k a n : ℕ)
       (by omega) hb
       (Nat.dvd_mul_left (p + 2) p) hg
 
-set_option maxHeartbeats 20000000 in
 private theorem csmall : block 9 8 123 = true := by
   decide +kernel
 
-set_option maxHeartbeats 80000000 in
 private theorem c00 : block 11 10 256 = true := by
   decide +kernel
 
-set_option maxHeartbeats 80000000 in
 private theorem c01 : block 12 10 1280 = true := by
   decide +kernel
 
-set_option maxHeartbeats 80000000 in
 private theorem c02 : block 12 10 2304 = true := by
   decide +kernel
 
-set_option maxHeartbeats 80000000 in
 private theorem c03 : block 13 10 3328 = true := by
   decide +kernel
 
-set_option maxHeartbeats 80000000 in
 private theorem c04 : block 13 10 4352 = true := by
   decide +kernel
 
-set_option maxHeartbeats 80000000 in
 private theorem c05 : block 13 10 5376 = true := by
   decide +kernel
 
-set_option maxHeartbeats 80000000 in
 private theorem c06 : block 13 10 6400 = true := by
   decide +kernel
 
-set_option maxHeartbeats 100000000 in
 private theorem c07 : block 14 10 7424 = true := by
   decide +kernel
 
-set_option maxHeartbeats 100000000 in
 private theorem c08 : block 14 10 8448 = true := by
   decide +kernel
 
-set_option maxHeartbeats 100000000 in
 private theorem c09 : block 14 10 9472 = true := by
   decide +kernel
 
-set_option maxHeartbeats 100000000 in
 private theorem c10 : block 14 10 10496 = true := by
   decide +kernel
 
-set_option maxHeartbeats 100000000 in
 private theorem c11 : block 14 10 11520 = true := by
   decide +kernel
 
-set_option maxHeartbeats 100000000 in
 private theorem c12 : block 14 10 12544 = true := by
   decide +kernel
 
-set_option maxHeartbeats 100000000 in
 private theorem c13 : block 14 10 13568 = true := by
   decide +kernel
 
-set_option maxHeartbeats 100000000 in
 private theorem c14 : block 14 10 14592 = true := by
   decide +kernel
 
-set_option maxHeartbeats 120000000 in
 private theorem c15 : block 15 10 15616 = true := by
   decide +kernel
 
-set_option maxHeartbeats 120000000 in
 private theorem c16 : block 15 10 16640 = true := by
   decide +kernel
 
-set_option maxHeartbeats 120000000 in
 private theorem c17 : block 15 10 17664 = true := by
   decide +kernel
 
-set_option maxHeartbeats 120000000 in
 private theorem c18 : block 15 10 18688 = true := by
   decide +kernel
 
-set_option maxHeartbeats 120000000 in
 private theorem c19 : block 15 10 19712 = true := by
   decide +kernel
 

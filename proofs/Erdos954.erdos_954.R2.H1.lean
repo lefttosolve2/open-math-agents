@@ -1,6 +1,5 @@
 import OMAReductions.R_Erdos954_erdos_954_R2
 -- Step Erdos954.erdos_954.R2.H1: hypothesis H1 of reduction Erdos954.erdos_954.R2
--- Credit: @ehsanmok
 import Mathlib
 
 /-! Rosen's sequence is strictly increasing, the stage counts stabilise, the
@@ -11,7 +10,7 @@ then follows by cases on whether n+1 is a term. -/
 namespace OMA.S954
 open Finset Erdos954
 
-theorem aux_ne (k i : ℕ) (h : i ≠ k+2) : rosenAux (k+1) i = rosenAux k i := by
+theorem aux_ne (k i : ℕ) (h : i ≠ k+2 := by omega) : rosenAux (k+1) i = rosenAux k i := by
   show (if i = k + 2 then _ else _) = _
   rw [if_neg h]
 
@@ -23,13 +22,13 @@ theorem stab : ∀ k i, i ≤ k+1 → rosenAux k i = rosen i := by
     interval_cases i
     · rfl
     · show rosenAux 0 1 = rosenAux 1 1
-      rw [aux_ne 0 1 (by omega)]
+      rw [aux_ne 0 1]
   | succ k ih =>
     intro i hi
     by_cases h : i = k+2
     · subst h
       show rosenAux (k+1) (k+2) = rosenAux (k+2) (k+2)
-      rw [aux_ne (k+1) (k+2) (by omega)]
+      rw [aux_ne (k+1) (k+2)]
     · rw [aux_ne k i h]
       exact ih i (by omega)
 
@@ -57,7 +56,7 @@ theorem rec_succ (m : ℕ) : rosen (m+1) = sInf {n : ℕ | pairCount rosen m n <
     simp only [h0]
     have : rosen 1 = 1 := by
       show rosenAux 1 1 = 1
-      rw [aux_ne 0 1 (by omega)]
+      rw [aux_ne 0 1]
       rfl
     rw [this]
     symm
@@ -69,7 +68,7 @@ theorem rec_succ (m : ℕ) : rosen (m+1) = sInf {n : ℕ | pairCount rosen m n <
       omega
   | succ k =>
     show rosenAux (k+2) (k+2) = _
-    rw [aux_ne (k+1) (k+2) (by omega)]
+    rw [aux_ne (k+1) (k+2)]
     show (if k + 2 = k + 2 then sInf {n : ℕ | pairCount (rosenAux k) (k + 1) n < n}
       else rosenAux k (k+2)) = _
     rw [if_pos rfl]
@@ -155,22 +154,6 @@ theorem lt_succ' (m : ℕ) : rosen m < rosen (m+1) := by
 theorem smono : StrictMono rosen := strictMono_nat_of_lt_succ lt_succ'
 
 theorem idle (j : ℕ) : j ≤ rosen j := smono.le_apply
-
-theorem trunc (m M n : ℕ) (h : n < rosen (m+1)) (hM : m ≤ M) :
-    pairCount rosen M n = pairCount rosen m n := by
-  apply le_antisymm _ (mono_m rosen m M n hM)
-  unfold pairCount
-  apply card_le_card
-  intro p
-  simp only [mem_filter, mem_product, mem_range]
-  intro hp
-  refine ⟨⟨?_, ?_⟩, hp.2⟩
-  · by_contra hc
-    have : rosen (m+1) ≤ rosen p.1 := smono.monotone (by omega)
-    omega
-  · by_contra hc
-    have : rosen (m+1) ≤ rosen p.2 := smono.monotone (by omega)
-    omega
 
 theorem F1 (n : ℕ) : n ≤ solutionCount n := by
   have h := spec2 n n (by have := idle (n+1); omega)
