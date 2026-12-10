@@ -179,18 +179,6 @@ theorem isCoherent_tailCoupleRing (K : Type u) [Field K] : IsCoherent (TailCoupl
   rcases exists_idempotent_of_fg hI with ⟨e, he, rfl⟩
   exact finitePresentation_span_idempotent he
 
-/-- When `K = ZMod 2`, `TailCoupleRing (ZMod 2)` is a Boolean ring (`∀ r, r * r = r`). -/
-theorem isBoolean_tailCoupleRing_zmod2 (r : TailCoupleRing (ZMod 2)) : r * r = r := by
-  apply Subtype.ext; ext p
-  change r.1 p * r.1 p = r.1 p
-  rcases r.1 p with ⟨_ | _ | m, hm⟩
-  · rfl
-  · rfl
-  · exact absurd hm (by change ¬ m + 2 < 2; omega)
-
-/-! ### Part 2: The two idempotent-ideal inverse towers `(M_n, f_n)` and `(N_n, g_n)` -/
-
-/-- Idempotent `idem K b n` vanishing on `{(k, b) | k < n}` and equal to `1` elsewhere. -/
 def idem (K : Type u) [Field K] (b : Bool) (n : ℕ) : TailCoupleRing K :=
   ⟨fun p => if p.2 = b ∧ p.1 < n then 0 else 1,
     (Set.finite_lt_nat n).subset fun k hk => by
@@ -427,29 +415,6 @@ theorem not_lim1Zero_tensor (K : Type u) [Field K] :
 
 /-! ### Part 5: Main theorems and surjective-tower sharpness -/
 
-/-- General counterexample over any field `K` (even for finitely presented projective modules). -/
-theorem tailCoupleRing_counterexample (K : Type u) [Field K] :
-    IsCoherent (TailCoupleRing K) ∧
-    (∀ n, Module.FinitePresentation (TailCoupleRing K) (TowerMod K false n)) ∧
-    (∀ n, Module.Projective (TailCoupleRing K) (TowerMod K false n)) ∧
-    (∀ n, Module.Finite (TailCoupleRing K) (TowerMod K false n)) ∧
-    (∀ n, Module.Flat (TailCoupleRing K) (TowerMod K false n)) ∧
-    (∀ n, Module.FinitePresentation (TailCoupleRing K) (TowerMod K true n)) ∧
-    (∀ n, Module.Projective (TailCoupleRing K) (TowerMod K true n)) ∧
-    (∀ n, Module.Finite (TailCoupleRing K) (TowerMod K true n)) ∧
-    (∀ n, Module.Flat (TailCoupleRing K) (TowerMod K true n)) ∧
-    Lim1Zero (TowerMod K false) (towerMap K false) ∧
-    Lim1Zero (TowerMod K true) (towerMap K true) ∧
-    ¬ Lim1Zero (fun n => TowerMod K false n ⊗[TailCoupleRing K] TowerMod K true n)
-        (fun n => TensorProduct.map (towerMap K false n) (towerMap K true n)) :=
-  ⟨isCoherent_tailCoupleRing K,
-    fun _ => inferInstance, fun _ => inferInstance, fun _ => inferInstance, fun _ => inferInstance,
-    fun _ => inferInstance, fun _ => inferInstance, fun _ => inferInstance, fun _ => inferInstance,
-    lim1Zero_towerMod K false, lim1Zero_towerMod K true, not_lim1Zero_tensor K⟩
-
-/-- Universe-polymorphic disproof of MathOverflow 372953: `R¹ lim` vanishing for two inverse
-towers of finitely generated flat modules over a coherent commutative ring does not imply
-`R¹ lim` vanishing for their termwise tensor product. -/
 theorem mathoverflow_372953 :
     ¬ (∀ (R : Type u) [CommRing R], IsCoherent R →
       ∀ (M N : ℕ → Type u) [∀ n, AddCommGroup (M n)] [∀ n, Module R (M n)]
@@ -468,33 +433,6 @@ theorem mathoverflow_372953 :
       (fun _ => inferInstance) (fun _ => inferInstance)
       (towerMap K false) (towerMap K true)
       (lim1Zero_towerMod K false) (lim1Zero_towerMod K true))
-
-/-- Sharp contrast: if both transition families `f n` and `g n` are surjective, then the termwise
-tensor product tower `(M n ⊗[R] N n, TensorProduct.map (f n) (g n))` has vanishing `R¹ lim` over
-any commutative ring `R`. -/
-theorem lim1Zero_tensor_of_surjective {R : Type u} [CommRing R]
-    (M N : ℕ → Type u) [∀ n, AddCommGroup (M n)] [∀ n, Module R (M n)]
-    [∀ n, AddCommGroup (N n)] [∀ n, Module R (N n)]
-    (f : ∀ n, M (n + 1) →ₗ[R] M n) (g : ∀ n, N (n + 1) →ₗ[R] N n)
-    (hf : ∀ n, Function.Surjective (f n)) (hg : ∀ n, Function.Surjective (g n)) :
-    Lim1Zero (fun n => M n ⊗[R] N n) (fun n => TensorProduct.map (f n) (g n)) := by
-  have hfg : ∀ n, Function.Surjective (TensorProduct.map (f n) (g n)) := fun n z => by
-    refine TensorProduct.induction_on z ⟨0, map_zero _⟩ ?_ ?_
-    · intro m' n'
-      obtain ⟨m₁, rfl⟩ := hf n m'
-      obtain ⟨n₁, rfl⟩ := hg n n'
-      exact ⟨m₁ ⊗ₜ[R] n₁, rfl⟩
-    · rintro _ _ ⟨a, rfl⟩ ⟨b, rfl⟩
-      exact ⟨a + b, map_add _ a b⟩
-  intro y
-  let x : ∀ n, M n ⊗[R] N n := fun n =>
-    Nat.rec 0 (fun k xk => Classical.choose (hfg k (xk - y k))) n
-  refine ⟨x, funext fun n => ?_⟩
-  have hspec : TensorProduct.map (f n) (g n) (x (n + 1)) = x n - y n :=
-    Classical.choose_spec (hfg n (x n - y n))
-  change x n - TensorProduct.map (f n) (g n) (x (n + 1)) = y n
-  rw [hspec]
-  abel
 
 end Mathoverflow372953
 

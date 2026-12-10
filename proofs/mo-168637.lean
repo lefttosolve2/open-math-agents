@@ -54,11 +54,6 @@ theorem face_card (n : ℕ) : Fintype.card (Face n) = 2 * n + 1 := by
 theorem bits_card (n : ℕ) : Fintype.card (Bits n) = 2 ^ n := by
   simp [Bits]
 
-theorem state_card (n : ℕ) : Fintype.card (State n) = 2 ^ (n + 1) := by
-  change Fintype.card (Bool × Bits n) = _
-  rw [Fintype.card_prod, bits_card, pow_succ]
-  simp [Nat.mul_comm]
-
 noncomputable def step (n : ℕ) (f : State n → ℚ) (s : State n) : ℚ :=
   ((∑ a : Bool × Fin n, f (turn n (some a) s)) + f (turn n none s)) /
     (2 * (n : ℚ) + 1)
@@ -69,44 +64,6 @@ theorem step_eq_uniform (n : ℕ) (f : State n → ℚ) (s : State n) :
   push_cast
   simp [step, add_comm]
 
-/-- One transition chooses a uniformly random bounded face, including faces
-which act as the identity at the current state. -/
-noncomputable def kernel (n : ℕ) (s y : State n) : ℚ :=
-  (∑ a : Face n, if turn n a s = y then (1 : ℚ) else 0) /
-    (Fintype.card (Face n) : ℚ)
-
-theorem step_eq_kernel (n : ℕ) (f : State n → ℚ) (s : State n) :
-    step n f s = ∑ y : State n, kernel n s y * f y := by
-  classical
-  simp only [step_eq_uniform, kernel, div_mul_eq_mul_div, Finset.sum_mul,
-    ← Finset.sum_div]
-  congr 1
-  rw [Finset.sum_comm]
-  simp only [ite_mul, one_mul, zero_mul, Fintype.sum_ite_eq]
-
-theorem kernel_symm (n : ℕ) (s y : State n) : kernel n s y = kernel n y s := by
-  unfold kernel
-  congr 1
-  apply Finset.sum_congr rfl
-  intro a _
-  have h (x z : State n) (hx : turn n a x = z) : turn n a z = x := by
-    rw [← hx, turn_involutive n a x]
-  by_cases hx : turn n a s = y
-  · simp [hx, h s y hx]
-  · have hy : turn n a y ≠ s := fun hz => hx (h y s hz)
-    simp [hx, hy]
-
-theorem kernel_row_sum (n : ℕ) (s : State n) : ∑ y : State n, kernel n s y = 1 := by
-  have hd : (Fintype.card (Face n) : ℚ) ≠ 0 := by
-    rw [face_card]
-    positivity
-  have h := step_eq_kernel n (fun _ => 1) s
-  simp only [step_eq_uniform, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
-    mul_one, div_self hd] at h
-  exact h.symm
-
-/-- Backward recurrence for the probability of being in the event after the
-specified number of steps. -/
 noncomputable def prob (n : ℕ) (A : Finset (State n)) : ℕ → State n → ℚ
   | 0, s => if s ∈ A then 1 else 0
   | t + 1, s => step n (prob n A t) s
@@ -137,55 +94,6 @@ theorem prob_bounds (n : ℕ) (A : Finset (State n)) (t : ℕ) (s : State n) :
   induction t generalizing s with
   | zero => simp only [prob]; split <;> norm_num
   | succ t ih => exact step_bounds n _ s ih
-
-theorem turn_sum (n : ℕ) (a : Face n) (f : State n → ℚ) :
-    ∑ s : State n, f (turn n a s) = ∑ s : State n, f s := by
-  let e : State n ≃ State n :=
-    ⟨turn n a, turn n a, turn_involutive n a, turn_involutive n a⟩
-  exact e.sum_comp f
-
-theorem step_sum (n : ℕ) (f : State n → ℚ) :
-    ∑ s : State n, step n f s = ∑ s : State n, f s := by
-  have hd : (Fintype.card (Face n) : ℚ) ≠ 0 := by
-    rw [face_card]
-    positivity
-  simp only [step_eq_uniform, ← Finset.sum_div]
-  rw [Finset.sum_comm]
-  simp only [turn_sum, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-  exact mul_div_cancel_left₀ _ hd
-
-noncomputable def uniform (n : ℕ) (_ : State n) : ℚ := 1 / (2 : ℚ) ^ (n + 1)
-
-theorem uniform_total (n : ℕ) : ∑ s : State n, uniform n s = 1 := by
-  simp only [uniform, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
-    state_card, Nat.cast_pow, Nat.cast_ofNat, mul_one_div]
-  exact div_self (by positivity)
-
-theorem uniform_stationary (n : ℕ) : step n (uniform n) = uniform n := by
-  have hd : (Fintype.card (Face n) : ℚ) ≠ 0 := by
-    rw [face_card]
-    positivity
-  funext s
-  rw [step_eq_uniform]
-  simp only [uniform, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-  exact mul_div_cancel_left₀ _ hd
-
-theorem trueSheet_card (n : ℕ) : (trueSheet n).card = 2 ^ n := by
-  have h : trueSheet n = (Finset.univ : Finset (Bits n)).map
-      ⟨fun x => (true, x), fun _ _ h => congrArg Prod.snd h⟩ := by
-    ext ⟨b, x⟩
-    rw [Finset.mem_map]
-    simp only [trueSheet, Finset.mem_filter, Finset.mem_univ, true_and]
-    change (b = true) ↔ ∃ y : Bits n, (true, y) = (b, x)
-    cases b <;> simp
-  rw [h, Finset.card_map, Finset.card_univ, bits_card]
-
-theorem uniform_trueSheet (n : ℕ) : ∑ s ∈ trueSheet n, uniform n s = (1/2 : ℚ) := by
-  simp only [uniform, Finset.sum_const, nsmul_eq_mul, trueSheet_card, Nat.cast_pow,
-    Nat.cast_ofNat]
-  rw [pow_succ]
-  have h : (2 : ℚ) ^ n ≠ 0 := by positivity
-  field_simp
 
 theorem some_sum_false (n : ℕ) (a : Bool × Fin n) (f : State n → ℚ) :
     ∑ x : Bits n, f (turn n (some a) (false, x)) = ∑ x : Bits n, f (false, x) := by
@@ -258,19 +166,6 @@ theorem probTrue_exists_lt (n t : ℕ) (hn : 2 ≤ n) (ht : t ≤ 2 ^ (n - 2)) :
   simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, bits_card,
     Nat.cast_pow, Nat.cast_ofNat] at hs
   exact (not_lt_of_ge (hs.trans (probTrue_sum_false_le n t))) hm
-
-theorem probTrue_exists_le (n t : ℕ) (hn : 2 ≤ n) (ht : t ≤ 2 ^ (n - 2)) :
-    ∃ x : Bits n, probTrue n t (false, x) ≤ (1/4 : ℚ) := by
-  obtain ⟨x, hx⟩ := probTrue_exists_lt n t hn ht
-  exact ⟨x, hx.le⟩
-
-theorem event_total_variation_gt (n t : ℕ) (hn : 2 ≤ n) (ht : t ≤ 2 ^ (n - 2)) :
-    ∃ (s : State n) (A : Finset (State n)),
-      (1/4 : ℚ) < |prob n A t s - ∑ y ∈ A, uniform n y| := by
-  obtain ⟨x, hx⟩ := probTrue_exists_lt n t hn ht
-  change prob n (trueSheet n) t (false, x) < _ at hx
-  refine ⟨(false, x), trueSheet n, ?_⟩
-  rw [uniform_trueSheet, abs_of_neg] <;> linarith
 
 end OMA.S_mo_168637.DimerMix
 

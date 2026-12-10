@@ -143,7 +143,6 @@ lemma a0_P_eq_zero {n : ℕ} (hn : 2 ≤ n) : (phi (P n)).a0 = 0 := by
 
 lemma a1_P_eq_b (n : ℕ) : (phi (P n)).a1 = b n := phi_a1 (P n)
 
-lemma c_zero : c 0 = 0 := by simp [c, P_zero]
 lemma c_one : c 1 = 0 := by simp [c, P_one, phi_X]
 
 lemma sum_a2 {ι : Type*} [DecidableEq ι] (s : Finset ι) (F : ι → T3) :
@@ -319,7 +318,6 @@ decreasing_by
 
 noncomputable def g2 (n : ℕ) : ZMod 7 := if n = 0 then 0 else (2 : ZMod 7) ^ (n - 1) * c n
 
-lemma g2_zero : g2 0 = 0 := rfl
 lemma g2_one : g2 1 = 0 := by simp [g2, c_one]
 
 lemma g2_rec (n : ℕ) :
@@ -402,29 +400,17 @@ def SB (m : ℕ) : ZMod 7 := ∑ j ∈ Finset.range m, B (j + 1)
 
 def SA (m : ℕ) : ZMod 7 := ∑ j ∈ Finset.range m, A (j + 1)
 
-def E (m : ℕ) : ZMod 7 := ∑ j ∈ Finset.range m, A (2 * (j + 1))
-
-def O (m : ℕ) : ZMod 7 := ∑ j ∈ Finset.range m, A (2 * j + 1)
-
 noncomputable def S2 (n : ℕ) : ZMod 7 := ∑ j ∈ Finset.range n, g2 (j + 1)
 
 lemma B_zero : B 0 = 0 := rfl
 lemma B_succ (m : ℕ) : B (m + 1) = B m + f (m + 1) := Finset.sum_range_succ _ m
 
 lemma A_zero : A 0 = 0 := rfl
-lemma A_one : A 1 = 0 := by simp [A, f_zero]
-
 lemma SB_zero : SB 0 = 0 := rfl
 lemma SB_succ (m : ℕ) : SB (m + 1) = SB m + B (m + 1) := Finset.sum_range_succ _ m
 
 lemma SA_zero : SA 0 = 0 := rfl
 lemma SA_succ (m : ℕ) : SA (m + 1) = SA m + A (m + 1) := Finset.sum_range_succ _ m
-
-lemma E_zero : E 0 = 0 := rfl
-lemma E_succ (m : ℕ) : E (m + 1) = E m + A (2 * (m + 1)) := Finset.sum_range_succ _ m
-
-lemma O_zero : O 0 = 0 := rfl
-lemma O_succ (m : ℕ) : O (m + 1) = O m + A (2 * m + 1) := Finset.sum_range_succ _ m
 
 lemma S2_zero : S2 0 = 0 := rfl
 lemma S2_succ (n : ℕ) : S2 (n + 1) = S2 n + g2 (n + 1) := Finset.sum_range_succ _ n
@@ -566,21 +552,6 @@ lemma SB_two_mul (m : ℕ) : SB (2 * m) = (m : ZMod 7) * (m + 1) + SB m - 4 * B 
     push_cast
     linear_combination (B m + f (m + 1)) * z7
 
-lemma E_eq (m : ℕ) : E m = 4 * (m : ZMod 7) * (m + 1) + 2 * SA m := by
-  induction m with
-  | zero => simp [E_zero, SA_zero]
-  | succ m ih =>
-    rw [E_succ, ih, SA_succ, A_two_mul]
-    push_cast
-    have h8 : (4 : ZMod 7) * 2 = 1 := by decide
-    linear_combination (m + 1 : ZMod 7) * h8 + (-2 - 2 * (m : ZMod 7)) * z7
-
-lemma O_succ_eq (m : ℕ) : O (m + 1) = SB m := by
-  induction m with
-  | zero => simp [O_succ, O_zero, A_one, SB_zero]
-  | succ m ih =>
-    rw [O_succ, ih, SB_succ, A_two_mul_add_one]
-
 lemma SA_two_mul (m : ℕ) : SA (2 * m) = 4 * (m : ZMod 7) * (m + 1) + 2 * SA m + SB m - B m := by
   induction m with
   | zero => simp [SA_zero, SB_zero, B_zero]
@@ -634,40 +605,6 @@ lemma S2_two_mul (m : ℕ) :
     linear_combination (A m - B m - f (m + 1)) * z7
 
 -- 8 * m periodicity identities mod 7
-
-lemma B_eight_mul (m : ℕ) : B (8 * m) = B m := by
-  have h1 := B_two_mul m
-  have h2 := B_two_mul (2 * m)
-  have h4 := B_two_mul (4 * m)
-  rw [show 8 * m = 2 * (4 * m) by ring, h4, show 4 * m = 2 * (2 * m) by ring, h2, h1]
-  push_cast
-  linear_combination (4 * (m : ZMod 7) + 9 * B m) * z7
-
-lemma SB_eight_mul (m : ℕ) : SB (8 * m) = SB m := by
-  have h1 := SB_two_mul m
-  have h2 := SB_two_mul (2 * m)
-  have h4 := SB_two_mul (4 * m)
-  rw [show 8 * m = 2 * (4 * m) by ring, h4, show 4 * m = 2 * (2 * m) by ring, h2, h1,
-    B_two_mul (2 * m), B_two_mul m]
-  push_cast
-  linear_combination (3 * (m : ZMod 7) ^ 2 - 3 * (m : ZMod 7) - 12 * B m) * z7
-
-lemma A_eight_mul (m : ℕ) : A (8 * m) = A m + 5 * (m : ZMod 7) := by
-  have h1 := A_two_mul m
-  have h2 := A_two_mul (2 * m)
-  have h4 := A_two_mul (4 * m)
-  rw [show 8 * m = 2 * (4 * m) by ring, h4, show 4 * m = 2 * (2 * m) by ring, h2, h1]
-  push_cast
-  linear_combination ((m : ZMod 7) + A m) * z7
-
-lemma SA_eight_mul (m : ℕ) : SA (8 * m) = SA m - (m : ZMod 7) := by
-  have h1 := SA_two_mul m
-  have h2 := SA_two_mul (2 * m)
-  have h4 := SA_two_mul (4 * m)
-  rw [show 8 * m = 2 * (4 * m) by ring, h4, show 4 * m = 2 * (2 * m) by ring, h2, h1,
-    SB_two_mul (2 * m), SB_two_mul m, B_two_mul (2 * m), B_two_mul m]
-  push_cast
-  linear_combination (17 * (m : ZMod 7) ^ 2 + 6 * (m : ZMod 7) + SA m + SB m - 8 * B m) * z7
 
 lemma S2_eight_mul (m : ℕ) : S2 (8 * m) = S2 m + 3 * (m : ZMod 7) ^ 2 := by
   have h1 := S2_two_mul m

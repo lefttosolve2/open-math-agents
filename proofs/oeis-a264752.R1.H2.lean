@@ -309,7 +309,6 @@ theorem nagell (z M q : ℕ) (hq : q.Prime) (hq3 : 3 ≤ q) (hM : 2 ≤ M)
 
 end A264752H
 
-
 namespace A264752H
 
 open Finset
@@ -1240,31 +1239,6 @@ lemma square_case (s : ℕ) (hs : 4 ≤ s) (hse : Even s)
     have hS0 : (0 : ℤ) ≤ ∑ i ∈ range f, w ^ i * u ^ (f - 1 - i) := by linarith
     nlinarith [mul_le_mul_of_nonneg_left hwu hS0]
 
-lemma good_mod4 (n : ℕ) (h4 : n % 4 = 2) (h2 : 2 < n) : OMA.S_oeis_a264752.IsGood n := by
-  refine ⟨by omega, ?_, ?_⟩
-  · intro hp
-    have h2d : 2 ∣ n := by omega
-    rcases (Nat.dvd_prime hp).mp h2d with h | h <;> omega
-  · rintro ⟨m, e, he, rfl⟩
-    have h2m : 2 ∣ m := by
-      have : 2 ∣ m ^ e := by omega
-      exact Nat.prime_two.dvd_of_dvd_pow this
-    obtain ⟨c, rfl⟩ := h2m
-    have : 4 ∣ (2 * c) ^ e := by
-      rw [show e = 2 + (e - 2) by omega, pow_add]
-      exact Dvd.dvd.mul_right ⟨c ^ 2, by ring⟩ _
-    omega
-
-lemma bad_cases (n : ℕ) (hn : 1 < n) (h : ¬ OMA.S_oeis_a264752.IsGood n) :
-    n.Prime ∨ ∃ m e : ℕ, 2 ≤ e ∧ n = m ^ e := by
-  unfold OMA.S_oeis_a264752.IsGood at h
-  by_contra hc
-  push_neg at hc
-  apply h
-  refine ⟨hn, hc.1, ?_⟩
-  rintro ⟨m, e, he, hme⟩
-  exact hc.2 m e he hme
-
 theorem core (P : ℕ) (hP : 12 ≤ P) (h4 : P % 4 = 0) (hpow : ∃ m e : ℕ, 2 ≤ e ∧ P = m ^ e)
     (hlo : (P - 1).Prime ∨ ∃ x f : ℕ, 2 ≤ f ∧ P - 1 = x ^ f)
     (hhi : (P + 1).Prime ∨ ∃ y g : ℕ, 2 ≤ g ∧ P + 1 = y ^ g) : False := by
@@ -1344,87 +1318,8 @@ theorem core (P : ℕ) (hP : 12 ≤ P) (h4 : P % 4 = 0) (hpow : ∃ m e : ℕ, 2
       have := Nat.le_of_dvd (by norm_num) h2
       omega
 
-theorem window (k : ℕ) (hk : 11 ≤ k) :
-    OMA.S_oeis_a264752.IsGood k ∨ OMA.S_oeis_a264752.IsGood (k + 1) ∨
-      OMA.S_oeis_a264752.IsGood (k + 2) := by
-  by_contra hall
-  push_neg at hall
-  obtain ⟨h0, h1, h2⟩ := hall
-  have hk4 : k % 4 = 3 := by
-    have := Nat.mod_lt k (show 0 < 4 by norm_num)
-    by_contra hc
-    have : k % 4 = 0 ∨ k % 4 = 1 ∨ k % 4 = 2 := by omega
-    rcases this with h | h | h
-    · exact h2 (good_mod4 _ (by omega) (by omega))
-    · exact h1 (good_mod4 _ (by omega) (by omega))
-    · exact h0 (good_mod4 _ (by omega) (by omega))
-  have hpow : ∃ m e : ℕ, 2 ≤ e ∧ k + 1 = m ^ e := by
-    rcases bad_cases (k + 1) (by omega) h1 with hp | hp
-    · exfalso
-      have h2d : 2 ∣ k + 1 := by omega
-      rcases (Nat.dvd_prime hp).mp h2d with h | h <;> omega
-    · exact hp
-  have hlo := bad_cases k (by omega) h0
-  have hhi := bad_cases (k + 2) (by omega) h2
-  exact core (k + 1) (by omega) (by omega) hpow (by simpa using hlo) (by simpa using hhi)
-
-lemma good_ge (n : ℕ) (h : OMA.S_oeis_a264752.IsGood n) : 10 ≤ n ∨ n = 6 := by
-  obtain ⟨h1, h2, h3⟩ := h
-  by_contra hc
-  push_neg at hc
-  obtain ⟨hc1, hc2⟩ := hc
-  interval_cases n
-  · exact h2 Nat.prime_two
-  · exact h2 Nat.prime_three
-  · exact h3 ⟨2, 2, le_refl _, by norm_num⟩
-  · exact h2 Nat.prime_five
-  · exact hc2 rfl
-  · exact h2 (by norm_num)
-  · exact h3 ⟨2, 3, by norm_num, by norm_num⟩
-  · exact h3 ⟨3, 2, le_refl _, by norm_num⟩
-
-lemma good_infinite : (Set.ofPred OMA.S_oeis_a264752.IsGood).Infinite := by
-  apply Set.infinite_of_forall_exists_gt
-  intro n
-  exact ⟨4 * n + 6, good_mod4 _ (by omega) (by omega), by omega⟩
-
 end A264752H
 
-theorem OMA.reusedParent : type_of% @OMA.S_oeis_a264752.main := by
-  intro n hn
-  have hinf := A264752H.good_infinite
-  unfold OMA.S_oeis_a264752.a OMA.S_oeis_a264752.b
-  obtain ⟨j, rfl⟩ : ∃ j, n = j + 1 := ⟨n - 1, by omega⟩
-  simp only [Nat.add_sub_cancel]
-  have hj : 1 ≤ j := by omega
-  have hg : OMA.S_oeis_a264752.IsGood (Nat.nth OMA.S_oeis_a264752.IsGood j) :=
-    Nat.nth_mem_of_infinite hinf j
-  have h0 : OMA.S_oeis_a264752.IsGood (Nat.nth OMA.S_oeis_a264752.IsGood 0) :=
-    Nat.nth_mem_of_infinite hinf 0
-  have hlt0 : Nat.nth OMA.S_oeis_a264752.IsGood 0 < Nat.nth OMA.S_oeis_a264752.IsGood j :=
-    Nat.nth_strictMono hinf (by omega)
-  have hg10 : 10 ≤ Nat.nth OMA.S_oeis_a264752.IsGood j := by
-    rcases A264752H.good_ge _ hg with h | h
-    · exact h
-    · rcases A264752H.good_ge _ h0 with h' | h' <;> omega
-  have hlt1 : Nat.nth OMA.S_oeis_a264752.IsGood j < Nat.nth OMA.S_oeis_a264752.IsGood (j + 1) :=
-    Nat.nth_strictMono hinf (by omega)
-  obtain ⟨w, hw1, hw2, hw⟩ : ∃ w, Nat.nth OMA.S_oeis_a264752.IsGood j < w ∧
-      w ≤ Nat.nth OMA.S_oeis_a264752.IsGood j + 3 ∧ OMA.S_oeis_a264752.IsGood w := by
-    rcases A264752H.window (Nat.nth OMA.S_oeis_a264752.IsGood j + 1) (by omega) with h | h | h
-    · exact ⟨_, by omega, by omega, h⟩
-    · exact ⟨_, by omega, by omega, h⟩
-    · exact ⟨_, by omega, by omega, h⟩
-  have hle : Nat.nth OMA.S_oeis_a264752.IsGood (j + 1) ≤ w := by
-    by_contra hc
-    push_neg at hc
-    have := Nat.le_nth_of_lt_nth_succ hc hw
-    omega
-  omega
-
--- Step oeis-a264752.R1.H2 (reduction by @ptc-prover-bot): the parent proof above proves the needed
--- Catalan-type case as A264752H.core (a multiple of 4 that is a perfect power, with perfect-power
--- neighbours on both sides, is impossible); apply it to P = m^a = s + 1.
 theorem OMA.solution : OMA.R_oeis_a264752_R1.H2 := by
   intro m a s hm hme ha _ hs hy hz
   obtain ⟨y, c, hc, hyc⟩ := hy

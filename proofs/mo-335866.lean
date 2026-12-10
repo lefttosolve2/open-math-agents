@@ -198,12 +198,6 @@ lemma scottContinuous_pi_eval {ι : Type*} {α : ι → Type*} [∀ i, PartialOr
   intro d hd hdir a hlub
   exact isLUB_pi_of_directed hα hd hdir hlub i
 
-lemma scottContinuous_scottHom_eval {α β : Type*} [PartialOrder α] [PartialOrder β]
-    (hβ : DirectedComplete β) (x : α) :
-    ScottContinuous (fun f : ScottHom α β => f.1 x) := by
-  intro d hd hdir a hlub
-  exact isLUB_scottHom_eval hβ hd hdir hlub x
-
 lemma scottContinuous_scottHom_comp_left {α β γ : Type*} [PartialOrder α] [PartialOrder β]
     [PartialOrder γ] (hβ : DirectedComplete β) (g : ScottHom β γ) :
     ScottContinuous (fun f : ScottHom α β => (⟨g.1 ∘ f.1, scottContinuous_comp g.2 f.2⟩ : ScottHom α γ)) := by
@@ -462,62 +456,6 @@ lemma trans_e_left (m k : ℕ) (x : D m) : trans (m + 1) k ((ep m).e x) = trans 
     exact upTo_e_left m k h x
   · rw [trans_gt (by omega : k ≤ m), (ep m).pe]
 
-lemma upTo_comp {m n k : ℕ} (hm : m ≤ n) (hn : n ≤ k) (x : D m) :
-    upTo n k (upTo m n x) = upTo m k x := by
-  induction k with
-  | zero =>
-    have hm0 : m = 0 := by omega
-    have hn0 : n = 0 := by omega
-    subst hm0 hn0
-    simp [upTo_self]
-  | succ r ih =>
-    rcases eq_or_lt_of_le hn with rfl | hlt
-    · rw [upTo_self]
-    · rw [upTo_succ (by omega), upTo_succ (by omega), ih (by omega)]
-
-lemma trans_le_le {m n k : ℕ} (hm : m ≤ n) (hn : n ≤ k) (x : D m) :
-    trans n k (trans m n x) = trans m k x := by
-  rw [trans_of_le hm, trans_of_le hn, trans_of_le (hm.trans hn)]
-  exact upTo_comp hm hn x
-
-lemma trans_ge_ge {m n k : ℕ} (hm : m ≤ n) (hn : n ≤ k) (z : D k) :
-    trans n m (trans k n z) = trans k m z := by
-  induction k with
-  | zero =>
-    have hn0 : n = 0 := by omega
-    have hm0 : m = 0 := by omega
-    subst hn0 hm0
-    simp [trans_self]
-  | succ r ih =>
-    rcases eq_or_lt_of_le hn with rfl | hlt
-    · rw [trans_self]
-    · rw [trans_gt (by omega : n ≤ r), trans_gt (by omega : m ≤ r)]
-      exact ih (by omega) ((ep r).p z)
-
-lemma trans_succ_up (m n : ℕ) (h : m ≤ n) (G : D (m + 1)) (k : ℕ) :
-    ((trans (m + 1) (n + 1) G) k).1 = (trans m n) ∘ (G k).1 ∘ (trans n m) := by
-  induction n with
-  | zero =>
-    have hm0 : m = 0 := by omega
-    subst hm0
-    funext x
-    simp [trans_self]
-  | succ r ih =>
-    rcases eq_or_lt_of_le h with heq | hlt
-    · subst heq
-      funext x
-      simp [trans_self]
-    · have hm : m ≤ r := by omega
-      have ih' := ih hm
-      rw [trans_of_le (by omega : m + 1 ≤ r + 2), upTo_succ (by omega : m + 1 ≤ r + 1),
-        ← trans_of_le (by omega : m + 1 ≤ r + 1)]
-      funext x
-      change (ep r).e (((trans (m + 1) (r + 1) G) k).1 ((ep r).p x)) =
-        trans m (r + 1) ((G k).1 (trans (r + 1) m x))
-      rw [ih']
-      simp only [Function.comp_apply]
-      rw [trans_gt hm, trans_of_le (by omega : m ≤ r + 1), upTo_succ hm, ← trans_of_le hm]
-
 lemma trans_succ_dn (m n : ℕ) (h : m ≤ n) (H : D (n + 1)) (k : ℕ) :
     ((trans (n + 1) (m + 1) H) k).1 = (trans n m) ∘ (H k).1 ∘ (trans m n) := by
   induction n with
@@ -540,19 +478,6 @@ lemma trans_succ_dn (m n : ℕ) (h : m ≤ n) (H : D (n + 1)) (k : ℕ) :
       change trans r m ((ep r).p ((H k).1 ((ep r).e (trans m r x)))) =
         trans (r + 1) m ((H k).1 (trans m (r + 1) x))
       rw [← trans_gt hm, trans_of_le (by omega : m ≤ r + 1), upTo_succ hm, ← trans_of_le hm]
-
-lemma trans_le_ret_id {m n : ℕ} (h : m ≤ n) (x : D m) : trans n m (trans m n x) = x := by
-  induction n with
-  | zero =>
-    have hm0 : m = 0 := by omega
-    subst hm0
-    simp [trans_self]
-  | succ r ih =>
-    rcases eq_or_lt_of_le h with rfl | hlt
-    · simp [trans_self]
-    · rw [trans_of_le (by omega : m ≤ r + 1), upTo_succ (by omega : m ≤ r),
-        ← trans_of_le (by omega : m ≤ r), trans_gt (by omega : m ≤ r), (ep r).pe]
-      exact ih (by omega)
 
 lemma trans_ret_le_le {m n : ℕ} (h : m ≤ n) (y : D n) : trans m n (trans n m y) ≤ y := by
   induction n with

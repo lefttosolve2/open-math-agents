@@ -276,28 +276,6 @@ theorem ieval_sound (k : ℕ) (box : ℕ → Iv) (env : ℕ → ℝ) (hbox : ∀
       subst h
       exact mem_npow (iha A ha) n
 
-/-- decidable box check: `|e| ≤ M` on the box -/
-def boxOK (k : ℕ) (e : E) (box : ℕ → Iv) (M : ℚ) : Bool :=
-  match e.ieval k box with
-  | some J => decide (-M ≤ J.lo) && decide (J.hi ≤ M)
-  | none => false
-
-theorem boxOK_sound {k : ℕ} {e : E} {box : ℕ → Iv} {M : ℚ} (h : boxOK k e box M = true)
-    (env : ℕ → ℝ) (hbox : ∀ i, Iv.mem (env i) (box i)) : |e.eval env| ≤ M := by
-  unfold boxOK at h
-  cases hJ : e.ieval k box with
-  | none => simp [hJ] at h
-  | some J =>
-    simp only [hJ, Bool.and_eq_true, decide_eq_true_eq] at h
-    have hm := ieval_sound k box env hbox e J hJ
-    obtain ⟨h1, h2⟩ := h
-    unfold Iv.mem at hm
-    have h1' : ((-M : ℚ) : ℝ) ≤ (J.lo : ℝ) := by exact_mod_cast h1
-    have h2' : (J.hi : ℝ) ≤ (M : ℝ) := by exact_mod_cast h2
-    push_cast at h1'
-    rw [abs_le]
-    constructor <;> linarith [hm.1, hm.2]
-
 end WDG234IA
 
 namespace WDB234L3
@@ -338,9 +316,6 @@ lemma Mom0_pos {m n : ℕ} (hn : n ≤ m) (θ : ℝ) : 0 < Mom m n 0 θ := by
 /-- Mean, variance and third central moment of NCH(m,m,n;e^θ). -/
 noncomputable def mean (m n : ℕ) (θ : ℝ) : ℝ := Mom m n 1 θ / Mom m n 0 θ
 noncomputable def var (m n : ℕ) (θ : ℝ) : ℝ := Mom m n 2 θ / Mom m n 0 θ - mean m n θ * mean m n θ
-noncomputable def k3 (m n : ℕ) (θ : ℝ) : ℝ :=
-  Mom m n 3 θ / Mom m n 0 θ - 3 * mean m n θ * (Mom m n 2 θ / Mom m n 0 θ) + 2 * mean m n θ ^ 3
-
 lemma Mom1_eq {m n : ℕ} (hn : n ≤ m) (θ : ℝ) : Mom m n 1 θ = mean m n θ * Mom m n 0 θ := by
   have hz := (Mom0_pos hn θ).ne'
   unfold mean; field_simp
@@ -350,11 +325,6 @@ lemma Mom2_eq {m n : ℕ} (hn : n ≤ m) (θ : ℝ) :
   have hz := (Mom0_pos hn θ).ne'
   unfold var; field_simp; ring
 
-lemma Mom3_eq {m n : ℕ} (hn : n ≤ m) (θ : ℝ) :
-    Mom m n 3 θ = (k3 m n θ + 3 * mean m n θ * var m n θ + mean m n θ ^ 3) * Mom m n 0 θ := by
-  have hz := (Mom0_pos hn θ).ne'
-  unfold k3 var; field_simp; ring
-
 lemma hasDerivAt_mean {m n : ℕ} (hn : n ≤ m) (θ : ℝ) : HasDerivAt (mean m n) (var m n θ) θ := by
   have h0 : HasDerivAt (Mom m n 0) (Mom m n 1 θ) θ := hasDerivAt_Mom m n 0 θ
   have h1 : HasDerivAt (Mom m n 1) (Mom m n 2 θ) θ := hasDerivAt_Mom m n 1 θ
@@ -363,19 +333,6 @@ lemma hasDerivAt_mean {m n : ℕ} (hn : n ≤ m) (θ : ℝ) : HasDerivAt (mean m
   refine h.congr_deriv ?_
   unfold var mean
   field_simp
-
-lemma hasDerivAt_var {m n : ℕ} (hn : n ≤ m) (θ : ℝ) : HasDerivAt (var m n) (k3 m n θ) θ := by
-  have h0 : HasDerivAt (Mom m n 0) (Mom m n 1 θ) θ := hasDerivAt_Mom m n 0 θ
-  have h2 : HasDerivAt (Mom m n 2) (Mom m n 3 θ) θ := hasDerivAt_Mom m n 2 θ
-  have hz := (Mom0_pos hn θ).ne'
-  have hm := hasDerivAt_mean hn θ
-  have h := (h2.div h0 hz).sub (hm.mul hm)
-  refine h.congr_deriv ?_
-  unfold k3 var mean
-  field_simp
-  ring
-
-/-! ### Stein identities -/
 
 lemma choose_succ_mul (m k : ℕ) :
     ((k + 1 : ℕ) : ℝ) * (m.choose (k + 1) : ℝ) = ((m - k : ℕ) : ℝ) * (m.choose k : ℝ) := by
@@ -444,30 +401,6 @@ lemma stein1_raw {m n : ℕ} (hn : n ≤ m) (θ : ℝ) :
   rw [hl, hr]
   exact stein_gen hn (fun _ => 1) θ
 
-lemma stein2_raw {m n : ℕ} (hn : n ≤ m) (θ : ℝ) :
-    Mom m n 3 θ + ((m : ℝ) - n) * Mom m n 2 θ =
-      Real.exp θ * (Mom m n 3 θ + (1 - (m : ℝ) - n) * Mom m n 2 θ + ((m : ℝ) * n - m - n) * Mom m n 1 θ +
-        (m : ℝ) * n * Mom m n 0 θ) := by
-  have hl : Mom m n 3 θ + ((m : ℝ) - n) * Mom m n 2 θ =
-      ∑ x ∈ range (n + 1), (x : ℝ) * ((m : ℝ) - n + x) * (x : ℝ) * wt m n x * Real.exp (θ * x) := by
-    unfold Mom
-    rw [Finset.mul_sum, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl (fun x _ => ?_)
-    ring
-  have hr : Mom m n 3 θ + (1 - (m : ℝ) - n) * Mom m n 2 θ + ((m : ℝ) * n - m - n) * Mom m n 1 θ +
-        (m : ℝ) * n * Mom m n 0 θ =
-      ∑ x ∈ range (n + 1), ((m : ℝ) - x) * ((n : ℝ) - x) * ((x + 1 : ℕ) : ℝ) * wt m n x *
-        Real.exp (θ * x) := by
-    unfold Mom
-    rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib,
-      ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl (fun x _ => ?_)
-    push_cast
-    ring
-  rw [hl, hr]
-  exact stein_gen hn (fun y => (y : ℝ)) θ
-
-/-- Stein-1, normalised: `ω (ab + V) = x c + V` (`a = n - x`, `b = m - x`, `c = m - n + x`, `ω = e^θ`). -/
 lemma stein1 {m n : ℕ} (hn : n ≤ m) (θ : ℝ) :
     Real.exp θ * (((n : ℝ) - mean m n θ) * ((m : ℝ) - mean m n θ) + var m n θ) =
       mean m n θ * ((m : ℝ) - n + mean m n θ) + var m n θ := by
@@ -476,30 +409,6 @@ lemma stein1 {m n : ℕ} (hn : n ≤ m) (θ : ℝ) :
   rw [Mom1_eq hn, Mom2_eq hn] at h
   apply mul_left_cancel₀ hz
   linear_combination (-1 : ℝ) * h
-
-/-- Stein-2, normalised (third moment `E3 = k3 + 3 x V + x³`). -/
-lemma stein2 {m n : ℕ} (hn : n ≤ m) (θ : ℝ) :
-    (k3 m n θ + 3 * mean m n θ * var m n θ + mean m n θ ^ 3) + ((m : ℝ) - n) * (var m n θ + mean m n θ ^ 2) =
-      Real.exp θ * ((k3 m n θ + 3 * mean m n θ * var m n θ + mean m n θ ^ 3) +
-        (1 - (m : ℝ) - n) * (var m n θ + mean m n θ ^ 2) + ((m : ℝ) * n - m - n) * mean m n θ + (m : ℝ) * n) := by
-  have h := stein2_raw hn θ
-  have hz := (Mom0_pos hn θ).ne'
-  rw [Mom1_eq hn, Mom2_eq hn, Mom3_eq hn] at h
-  apply mul_left_cancel₀ hz
-  linear_combination h
-
-/-! ### Positivity and large-θ bounds -/
-
-lemma mean_pos {m n : ℕ} (hn1 : 1 ≤ n) (hn : n ≤ m) (θ : ℝ) : 0 < mean m n θ := by
-  unfold mean
-  apply div_pos _ (Mom0_pos hn θ)
-  unfold Mom
-  apply Finset.sum_pos'
-  · intro x _; have := wt_nonneg m n x; positivity
-  · refine ⟨n, Finset.self_mem_range_succ n, ?_⟩
-    have := wt_pos hn (le_refl n)
-    have : (0 : ℝ) < n := by exact_mod_cast hn1
-    positivity
 
 lemma n_sub_Mom {m n : ℕ} (θ : ℝ) :
     (n : ℝ) * Mom m n 0 θ - Mom m n 1 θ = ∑ x ∈ range (n + 1), ((n : ℝ) - x) * wt m n x * Real.exp (θ * x) := by

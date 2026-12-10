@@ -107,20 +107,6 @@ private theorem eq_add_of_sub_eq {X Y : A.toCat.Obj} {f g h : A.toCat.Hom X Y}
     (heq : A.sub f g = h) : f = A.add h g := by
   rw [← heq, sub_add_cancel]
 
-private theorem zeroObj_hom_to {X : A.toCat.Obj} (f : A.toCat.Hom X A.zeroObj) :
-    f = A.zero X A.zeroObj := by
-  calc f = A.toCat.comp (A.toCat.id A.zeroObj) f := (A.toCat.id_comp f).symm
-    _ = A.toCat.comp (A.zero A.zeroObj A.zeroObj) f := by rw [A.zeroObj_id]
-    _ = A.zero X A.zeroObj := zero_comp A f
-
-private theorem zeroObj_hom_from {X : A.toCat.Obj} (f : A.toCat.Hom A.zeroObj X) :
-    f = A.zero A.zeroObj X := by
-  calc f = A.toCat.comp f (A.toCat.id A.zeroObj) := (A.toCat.comp_id f).symm
-    _ = A.toCat.comp f (A.zero A.zeroObj A.zeroObj) := by rw [A.zeroObj_id]
-    _ = A.zero A.zeroObj X := comp_zero A f
-
-/-! #### Biproduct column, row, and 2x2 matrix constructors -/
-
 private def col {Z X Y : A.toCat.Obj} (a : A.toCat.Hom Z X) (b : A.toCat.Hom Z Y) :
     A.toCat.Hom Z (A.biprod X Y) :=
   A.add (A.toCat.comp (A.inl X Y) a) (A.toCat.comp (A.inr X Y) b)
@@ -146,18 +132,6 @@ private theorem snd_col {Z X Y : A.toCat.Obj} (a : A.toCat.Hom Z X) (b : A.toCat
   unfold col
   rw [A.comp_add_right, ← A.toCat.assoc, A.snd_inl, zero_comp,
     ← A.toCat.assoc, A.snd_inr, A.toCat.id_comp, A.zero_add]
-
-private theorem row_inl {X Y Z : A.toCat.Obj} (a : A.toCat.Hom X Z) (b : A.toCat.Hom Y Z) :
-    A.toCat.comp (row A a b) (A.inl X Y) = a := by
-  unfold row
-  rw [A.comp_add_left, A.toCat.assoc, A.fst_inl, A.toCat.comp_id,
-    A.toCat.assoc, A.snd_inl, comp_zero, add_zero]
-
-private theorem row_inr {X Y Z : A.toCat.Obj} (a : A.toCat.Hom X Z) (b : A.toCat.Hom Y Z) :
-    A.toCat.comp (row A a b) (A.inr X Y) = b := by
-  unfold row
-  rw [A.comp_add_left, A.toCat.assoc, A.fst_inr, comp_zero,
-    A.toCat.assoc, A.snd_inr, A.toCat.comp_id, A.zero_add]
 
 private theorem col_comp {W Z X Y : A.toCat.Obj}
     (a : A.toCat.Hom Z X) (b : A.toCat.Hom Z Y) (f : A.toCat.Hom W Z) :
@@ -299,41 +273,6 @@ private theorem fpHom_exact (B : AdditiveCat) {X Y : FpObj B} {m₁ m₂ : FpPre
     FpRel B m₁ m₂ := by
   let s : Setoid (FpPreHom B X Y) :=
     ⟨@FpRel B X Y, ⟨fpRel_refl B, fpRel_symm B, fpRel_trans B⟩⟩
-  exact Quotient.exact (s := s) heq
-
-private theorem adelmanRel_refl (A : AdditiveCat) {X Y : AdelmanObj A} (m : AdelmanPreHom A X Y) :
-    AdelmanRel A m m :=
-  ⟨A.zero X.objB Y.objA, A.zero X.objC Y.objB, by
-    rw [sub_self, comp_zero, zero_comp, A.zero_add]⟩
-
-private theorem adelmanRel_symm (A : AdditiveCat) {X Y : AdelmanObj A}
-    {m₁ m₂ : AdelmanPreHom A X Y} (h : AdelmanRel A m₁ m₂) : AdelmanRel A m₂ m₁ := by
-  rcases h with ⟨δ, ε, hβ⟩
-  refine ⟨A.neg δ, A.neg ε, ?_⟩
-  rw [comp_neg, neg_comp, ← neg_add, ← hβ, neg_sub]
-
-private theorem adelmanRel_trans (A : AdditiveCat) {X Y : AdelmanObj A}
-    {m₁ m₂ m₃ : AdelmanPreHom A X Y}
-    (h₁ : AdelmanRel A m₁ m₂) (h₂ : AdelmanRel A m₂ m₃) : AdelmanRel A m₁ m₃ := by
-  rcases h₁ with ⟨δ₁, ε₁, hβ₁⟩
-  rcases h₂ with ⟨δ₂, ε₂, hβ₂⟩
-  refine ⟨A.add δ₁ δ₂, A.add ε₁ ε₂, ?_⟩
-  rw [A.comp_add_right, A.comp_add_left]
-  have hre : A.add (A.add (A.toCat.comp Y.f δ₁) (A.toCat.comp Y.f δ₂))
-      (A.add (A.toCat.comp ε₁ X.g) (A.toCat.comp ε₂ X.g)) =
-      A.add (A.add (A.toCat.comp Y.f δ₁) (A.toCat.comp ε₁ X.g))
-        (A.add (A.toCat.comp Y.f δ₂) (A.toCat.comp ε₂ X.g)) := by
-    rw [A.add_assoc, ← A.add_assoc (A.toCat.comp Y.f δ₂),
-      A.add_comm (A.toCat.comp Y.f δ₂) (A.toCat.comp ε₁ X.g),
-      A.add_assoc (A.toCat.comp ε₁ X.g), ← A.add_assoc]
-  rw [hre, ← hβ₁, ← hβ₂, sub_trans]
-
-private theorem adelmanHom_exact (A : AdditiveCat) {X Y : AdelmanObj A}
-    {m₁ m₂ : AdelmanPreHom A X Y}
-    (heq : (Quot.mk (@AdelmanRel A X Y) m₁ : AdelmanHom A X Y) = Quot.mk (@AdelmanRel A X Y) m₂) :
-    AdelmanRel A m₁ m₂ := by
-  let s : Setoid (AdelmanPreHom A X Y) :=
-    ⟨@AdelmanRel A X Y, ⟨adelmanRel_refl A, adelmanRel_symm A, adelmanRel_trans A⟩⟩
   exact Quotient.exact (s := s) heq
 
 end QuotExact

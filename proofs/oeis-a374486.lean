@@ -323,29 +323,6 @@ theorem stable_iff (k : ℕ) : stable k ↔ 0 < k ∧ ∃ t, shiftCount t = k :=
     intro j hj
     exact ⟨j+t, (full_fiber_iff hk hj _).2 ⟨t, ht, rfl⟩⟩
 
-/-- For each positive target, the taxicab minimum is eventually absent or eventually j
-plus one constant. Here the same explicit starting index works in both cases. -/
-theorem stabilization_dichotomy (k : ℕ) (hk : 0 < k) :
-    (∀ j ≥ 24*k+21, ∀ n, multiplicity j n ≠ k) ∨
-    ∃ t₀ < 24*k+21, ∀ j ≥ 24*k+21, IsLeast {n | multiplicity j n = k} (j+t₀) := by
-  classical
-  by_cases h : ∃ t, shiftCount t = k
-  · have ht := Nat.find_spec h
-    have hsmall : Nat.find h < 24*k+21 := by
-      by_contra! hlarge
-      have := shift_large k (Nat.find h) hlarge
-      omega
-    refine Or.inr ⟨Nat.find h, hsmall, ?_⟩
-    intro j hj
-    refine ⟨(full_fiber_iff hk hj _).2 ⟨_, ht, rfl⟩, ?_⟩
-    intro n hn
-    obtain ⟨t, ht', rfl⟩ := (full_fiber_iff hk hj n).1 hn
-    exact Nat.add_le_add_left (Nat.find_min' h ht') j
-  · left
-    intro j hj n hn
-    obtain ⟨t, ht, _⟩ := (full_fiber_iff hk hj n).1 hn
-    exact h ⟨t, ht⟩
-
 end A374486
 
 namespace A374486
@@ -705,80 +682,6 @@ end A374486
 namespace A374486
 open Filter Asymptotics
 
-private theorem twelfth_interval {n : ℕ} (hn : 0 < n) :
-    ∃ s : ℕ, s^12 < n ∧ n ≤ (s+1)^12 := by
-  have h : ∃ k : ℕ, n ≤ k^12 := ⟨n, Nat.le_self_pow (by decide) _⟩
-  let j := Nat.find h
-  have hj : n ≤ j^12 := Nat.find_spec h
-  cases he : j with
-  | zero => simp [he] at hj; omega
-  | succ s =>
-    refine ⟨s, ?_, he ▸ hj⟩
-    by_contra! ge
-    have le : j ≤ s := Nat.find_min' h ge
-    omega
-
-private theorem listed_log_le {s n : ℕ} (hs : 1 ≤ s) (hn : n ≤ (s+1)^12) :
-    Real.log (listed n) ≤ 50000*(s : ℝ)^5 := by
-  have under : 15*(n-1) ≤ 15*(s+1)^12 := Nat.mul_le_mul_left _ ((Nat.sub_le _ _).trans hn)
-  have count := (nth_le_shiftCount (n-1)).trans (shiftCount_upper_twelfth under)
-  change listed n ≤ (16*((s+1)+1)^12)^(10*((s+1)+1)^4) at count
-  by_cases hz : listed n = 0
-  · simp [hz]
-  have spos : (1 : ℝ) ≤ (s : ℝ) := by exact_mod_cast hs
-  have s2 : (s : ℝ)+1+1 ≤ 3*s := by linarith only [spos]
-  have lb : Real.log (16*((s:ℝ)+1+1)^12) ≤ 60*s := by
-    rw [Real.log_mul (by norm_num) (by positivity), Real.log_pow]
-    have hu := Real.log_le_self (show (0:ℝ) ≤ 16 by norm_num)
-    have hv := Real.log_le_self (show 0 ≤ (s:ℝ)+1+1 by positivity)
-    norm_num at hu hv ⊢; linarith only [hu, hv, spos]
-  have expb : (10 : ℝ)*((s:ℝ)+1+1)^4 ≤ 810*s^4 := by
-    nlinarith only [pow_le_pow_left₀ (by positivity : 0 ≤ (s:ℝ)+1+1) s2 4]
-  have logb : 0 ≤ Real.log (16*((s:ℝ)+1+1)^12) :=
-    Real.log_nonneg (by nlinarith only [one_le_pow₀ (by linarith only [spos] : 1 ≤ (s:ℝ)+1+1) (n:=12)])
-  have cast_le := Nat.cast_le (α:=ℝ) |>.mpr count
-  have hh := Real.log_le_log (by exact_mod_cast Nat.pos_of_ne_zero hz) cast_le
-  push_cast at hh
-  rw [Real.log_pow] at hh
-  push_cast at hh
-  calc
-    _ ≤ _ := hh
-    _ ≤ (810*(s:ℝ)^4)*(60*s) := mul_le_mul expb lb logb (by positivity)
-    _ ≤ _ := by nlinarith only [show 0 ≤ (s:ℝ)^5 by positivity]
-
-/-- The logarithm of the actual one-based OEIS sequence is little-o of square root. -/
-theorem listed_log_littleO_sqrt :
-    (fun n : ℕ => Real.log (listed n)) =o[atTop] (fun n : ℕ => Real.sqrt n) := by
-  apply isLittleO_iff.mpr
-  intro c hc
-  obtain ⟨M,hM⟩ := exists_nat_gt (50000/c)
-  filter_upwards [eventually_ge_atTop ((M+2)^12)] with n hn
-  have hnpos : 0 < n := lt_of_lt_of_le (by positivity) hn
-  obtain ⟨s, hsn, hns⟩ := twelfth_interval hnpos
-  have hMs : M+2 ≤ s+1 := by
-    by_contra! hf
-    exact (Nat.pow_lt_pow_left hf (by decide : 12 ≠ 0)).not_ge (hn.trans hns)
-  have hs : 1 ≤ s := by omega
-  have hcc : (50000:ℝ) ≤ c*s := by
-    have hm : (M:ℝ) ≤ s := by exact_mod_cast (show M ≤ s by omega)
-    have := (div_lt_iff₀ hc).mp (hM.trans_le hm)
-    linarith
-  have hroot : (s:ℝ)^6 ≤ Real.sqrt n := by
-    have h0 : ((s^12 : ℕ) : ℝ) ≤ n := by exact_mod_cast hsn.le
-    apply le_trans _ (Real.sqrt_le_sqrt h0)
-    push_cast
-    rw [show (s:ℝ)^12 = ((s:ℝ)^6)^2 by ring, Real.sqrt_sq (by positivity)]
-  have hlog : 0 ≤ Real.log (listed n) := by
-    by_cases h0 : listed n = 0
-    · simp [h0]
-    · exact Real.log_nonneg (by exact_mod_cast (show 1 ≤ listed n by omega))
-  simp only [Real.norm_eq_abs, abs_of_nonneg hlog, abs_of_nonneg (Real.sqrt_nonneg _)]
-  calc
-    _ ≤ 50000*(s:ℝ)^5 := listed_log_le hs hns
-    _ ≤ (c*s)*(s:ℝ)^5 := mul_le_mul_of_nonneg_right hcc (by positivity)
-    _ = c*(s:ℝ)^6 := by ring
-    _ ≤ _ := mul_le_mul_of_nonneg_left hroot hc.le
-
 end A374486
 
 open OMA.S_oeis_a374486
@@ -883,7 +786,6 @@ theorem listed_no_oeis_fit :
   exact A374486.listed_no_oeis_fit
 
 end A374486PR89420
-
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a374486.main :=
   A374486PR89420.main

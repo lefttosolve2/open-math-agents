@@ -248,8 +248,6 @@ private def point (a : Color) (x : Tape) : Loop := (a, x)
 
 private def forward (x : Loop) : Loop := point red 0 * (point green 0 * (point blue 0 * x))
 
-private def backward (x : Loop) : Loop := point blue 0 * (point green 0 * (point red 0 * x))
-
 private lemma forward_color (x : Loop) : (forward x).1 = x.1 := by
   change red + (green + (blue + x.1)) = x.1
   have h : green + blue = red := by decide
@@ -274,11 +272,6 @@ private lemma forward_neutral (x : Tape) : forward (point 0 x) = point 0 (compre
     simp [product, point, hrr, twisted]
     rfl
   rw [forward, step₁, step₂, step₃]
-
-private lemma backward_forward (x : Loop) : backward (forward x) = x := by
-  change product (point blue 0) (product (point green 0) (product (point red 0)
-    (product (point red 0) (product (point green 0) (product (point blue 0) x))))) = x
-  simp only [product_cancel]
 
 private lemma continuous_left (a : Loop) : Continuous (fun x : Loop => a * x) :=
   continuous_const.mul continuous_id
@@ -384,83 +377,6 @@ private theorem no_left_invariant_probability :
       heq, tsub_self]
   exact ((first_clopen.isOpen.sdiff second_clopen.isClosed).measure_ne_zero μ
     first_diff_second_nonempty) hz
-
-private def marker (n : ℕ) : Tape := fun i => if i = n + 1 then 1 else 0
-
-private lemma compress_zero : compress (0 : Tape) = 0 := by
-  funext n
-  cases n <;> rfl
-
-private lemma compress_marker (n : ℕ) : compress (marker n) = marker (n + 1) := by
-  have h₀ : marker n 0 = 0 := by simp [marker]
-  simp only [compress, h₀, if_pos]
-  funext i
-  cases i with
-  | zero => simp [marker]
-  | succ i => simp [marker]
-
-private lemma marker_tendsto : Tendsto marker atTop (𝓝 (0 : Tape)) := by
-  apply tendsto_pi_nhds.mpr
-  intro i
-  apply Filter.Tendsto.congr' _ tendsto_const_nhds
-  filter_upwards [eventually_gt_atTop i] with n hn
-  have hne : i ≠ n + 1 := by omega
-  simp [marker, hne]
-
-private lemma backward_zero : backward (point 0 0) = point 0 0 := by
-  have h := backward_forward (point 0 0)
-  rwa [forward_neutral, compress_zero] at h
-
-private lemma backward_marker (n : ℕ) :
-    backward (point 0 (marker (n + 1))) = point 0 (marker n) := by
-  have h := backward_forward (point 0 (marker n))
-  rwa [forward_neutral, compress_marker] at h
-
-private lemma marker_reduce {E : SetRel Loop Loop}
-    (hleft : ∀ a x y : Loop, (x, y) ∈ E → (a * x, a * y) ∈ E) (n : ℕ)
-    (hn : (point 0 0, point 0 (marker n)) ∈ E) : (point 0 0, point 0 (marker 0)) ∈ E := by
-  induction n with
-  | zero => exact hn
-  | succ n ih =>
-    apply ih
-    have h := hleft (point blue 0) _ _ (hleft (point green 0) _ _ (hleft (point red 0) _ _ hn))
-    change (backward (point 0 0), backward (point 0 (marker (n + 1)))) ∈ E at h
-    simpa only [backward_zero, backward_marker] using h
-
-private theorem no_left_invariant_uniformity : ¬ HasLeftInvariantUniformity Loop := by
-  intro h
-  let U : SetRel Loop Loop := {p | p.1.2 1 = p.2.2 1}
-  have hc : UniformContinuous (fun x : Loop => x.2 1) :=
-    (uniformContinuous_pi.1 (uniformContinuous_snd : UniformContinuous (Prod.snd : Loop → Tape))) 1
-  have hdiag : {p : Bit × Bit | p.1 = p.2} ∈ 𝓤 Bit := by
-    change _ ∈ Filter.principal (SetRel.id : SetRel Bit Bit)
-    exact Filter.mem_principal.mpr Subset.rfl
-  have hU : U ∈ 𝓤 Loop := uniformContinuous_def.mp hc _ hdiag
-  obtain ⟨E, hE, hsub, hleft⟩ := h U hU
-  have ht : Tendsto (fun n => point 0 (marker n)) atTop (𝓝 (point 0 0)) :=
-    tendsto_const_nhds.prodMk_nhds marker_tendsto
-  obtain ⟨n, hn⟩ := (ht.eventually (mem_nhds_left (point 0 0) hE)).exists
-  have bad := hsub (marker_reduce hleft n hn)
-  change (0 : Bit) = 1 at bad
-  exact zero_ne_one bad
-
--- In particular, discrete finite loop quotients cannot separate the following two points.
-private theorem discrete_images_agree {D : Type*} [Mul D] [TopologicalSpace D]
-    [DiscreteTopology D] (f : Loop → D) (hf : Continuous f)
-    (hmul : ∀ x y : Loop, f (x * y) = f x * f y) :
-    f (point 0 0) = f (point 0 (marker 0)) := by
-  let E : SetRel Loop Loop := {p | f p.1 = f p.2}
-  have hleft (a x y : Loop) (hxy : (x, y) ∈ E) : (a * x, a * y) ∈ E := by
-    change f x = f y at hxy
-    change f (a * x) = f (a * y)
-    rw [hmul, hmul, hxy]
-  have ht : Tendsto (fun n => f (point 0 (marker n))) atTop (𝓝 (f (point 0 0))) :=
-    (hf.continuousAt (x := point 0 0)).tendsto.comp
-      (tendsto_const_nhds.prodMk_nhds marker_tendsto)
-  have hsing : {f (point 0 0)} ∈ 𝓝 (f (point 0 0)) :=
-    (isOpen_discrete _).mem_nhds (mem_singleton _)
-  obtain ⟨n, hn⟩ := (ht.eventually hsing).exists
-  exact marker_reduce hleft n (mem_singleton_iff.mp hn).symm
 
 theorem main_disproof : ¬ (type_of% @OMA.S_mo_409658.main) := by
   intro h
