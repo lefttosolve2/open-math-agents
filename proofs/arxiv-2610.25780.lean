@@ -1,6 +1,8 @@
 import OMAStatements.S_arxiv_2610_25780
 import Mathlib
 
+open OMA.S_arxiv_2610_25780
+
 open scoped InnerProductSpace
 
 /-- A function with zero right derivative within `Icc 0 T` is constant there. -/
@@ -20,15 +22,15 @@ theorem OMA.arxiv_2610_25780_const {E : Type*} [NormedAddCommGroup E] [NormedSpa
 theorem OMA.solution : type_of% @OMA.S_arxiv_2610_25780.main := by
   intro d N _ T _ A _ _ even symm radial s _ _ z ode
   -- antisymmetry of the pair term
-  have hF : ∀ (σ : OMA.S_arxiv_2610_25780.Velocity d → OMA.S_arxiv_2610_25780.Velocity d)
-      (w : Fin N → OMA.S_arxiv_2610_25780.Velocity d) (i j : Fin N),
+  have hF : ∀ (σ : Velocity d → Velocity d)
+      (w : Fin N → Velocity d) (i j : Fin N),
       A (w j - w i) (σ (w j) - σ (w i)) = -(A (w i - w j) (σ (w i) - σ (w j))) := by
     intro σ w i j
     rw [← neg_sub (w i) (w j), even, ← neg_sub (σ (w i)) (σ (w j)), map_neg]
-  have hsum : ∀ (σ : OMA.S_arxiv_2610_25780.Velocity d → OMA.S_arxiv_2610_25780.Velocity d)
-      (w : Fin N → OMA.S_arxiv_2610_25780.Velocity d), ∑ i, OMA.S_arxiv_2610_25780.force A σ w i = 0 := by
+  have hsum : ∀ (σ : Velocity d → Velocity d)
+      (w : Fin N → Velocity d), ∑ i, force A σ w i = 0 := by
     intro σ w
-    unfold OMA.S_arxiv_2610_25780.force
+    unfold force
     rw [← Finset.smul_sum]
     have hS : ∑ i, ∑ j, A (w i - w j) (σ (w i) - σ (w j)) = 0 := by
       have h1 : ∑ i, ∑ j, A (w i - w j) (σ (w i) - σ (w j)) =
@@ -44,10 +46,10 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2610_25780.main := by
         exact add_neg_cancel _
       exact (smul_eq_zero.mp h2).resolve_left two_ne_zero
     rw [hS, smul_zero]
-  have hinner : ∀ (σ : OMA.S_arxiv_2610_25780.Velocity d → OMA.S_arxiv_2610_25780.Velocity d)
-      (w : Fin N → OMA.S_arxiv_2610_25780.Velocity d), ∑ i, ⟪w i, OMA.S_arxiv_2610_25780.force A σ w i⟫_ℝ = 0 := by
+  have hinner : ∀ (σ : Velocity d → Velocity d)
+      (w : Fin N → Velocity d), ∑ i, ⟪w i, force A σ w i⟫_ℝ = 0 := by
     intro σ w
-    unfold OMA.S_arxiv_2610_25780.force
+    unfold force
     simp only [inner_smul_right, inner_sum]
     rw [← Finset.mul_sum]
     have hS : ∑ i, ∑ j, ⟪w i, A (w i - w j) (σ (w i) - σ (w j))⟫_ℝ = 0 := by
@@ -76,11 +78,11 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2610_25780.main := by
       linarith
     rw [hS, mul_zero]
   have hmean := OMA.arxiv_2610_25780_const (f := fun u => ∑ i, z u i)
-    (f' := fun t => ∑ i, OMA.S_arxiv_2610_25780.force A (s t) (z t) i)
+    (f' := fun t => ∑ i, force A (s t) (z t) i)
     (fun t ht => HasDerivWithinAt.fun_sum fun i _ => ode t ht i)
     (fun t _ => hsum _ _)
   have hen := OMA.arxiv_2610_25780_const (f := fun u => ∑ i, ‖z u i‖ ^ 2)
-    (f' := fun t => ∑ i, 2 * ⟪z t i, OMA.S_arxiv_2610_25780.force A (s t) (z t) i⟫_ℝ)
+    (f' := fun t => ∑ i, 2 * ⟪z t i, force A (s t) (z t) i⟫_ℝ)
     (fun t ht => HasDerivWithinAt.fun_sum fun i _ => (ode t ht i).norm_sq)
     (fun t _ => by rw [← Finset.mul_sum, hinner, mul_zero])
   intro t ht
