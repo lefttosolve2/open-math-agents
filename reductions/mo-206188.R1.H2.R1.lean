@@ -2,7 +2,7 @@ import OMAReductions.R_mo_206188_R1
 import Mathlib
 
 /-!
-# Relative cyclicity with twelve non-normal maximal overgroups
+# Relative cyclicity with thirteen non-normal maximal overgroups
 
 Reduction of mo-206188.R1.H2. Credit: @istamenkovic.
 
@@ -10,25 +10,27 @@ Intersect the normal maximal overgroups of H to obtain a normal subgroup N conta
 Order uniqueness makes G/N cyclic. Nonempty bad-generator-lift sets are cosets in N,
 with distinct maximal-overgroup indices at least three.
 
-For an index-three or index-four non-normal maximal overgroup M, order uniqueness forces
-full relative index in every overgroup of H not contained in M. Relative index two is
-excluded by normality and a normalizer argument. An orbit missing exactly one coset gives
-a fixed point whose stabilizer has the same order as M, excluding relative index three
-in the index-four case. Cyclic-quotient structure transfers these exact intersections
-to the generator-lift fiber.
+The original group hypotheses force exact index-three and index-four intersections.
+A normalizer argument excludes relative index two. An orbit missing exactly one coset
+leaves a fixed point with a stabilizer of the original subgroup order, excluding relative
+index three in the index-four case. Cyclic-quotient structure preserves these intersections
+in the generator-lift fiber.
 
-Count the present anchor indices among {3,4,5,7,11,13,17} jointly. Within each residual
-coset, restrict all compatible anchors to its subgroup and use their pairwise coprime
-indices to count the joint complement. Indices three and four are always compatible
-by the structural results. A certificate over all 128 anchor subsets uses tail denominators
-24,34,30,40 according to the presence of three and four. It bounds the union of twelve
-bad-lift cosets by 1329/1330 of the fiber, leaving a generator outside every exception.
+Choose index four when present, otherwise eight; choose three when present, otherwise nine.
+Together with the present indices among {5,7,11}, these give pairwise coprime anchors.
+Within every residual coset, count the joint complement of the compatible anchor cosets.
+Indices three and four are always compatible by the structural results. The adaptive choices
+handle configurations where the earlier small prime anchors were absent.
 
-The coset theorem requires the index-three and index-four overlap conditions. The full
-relative-cyclicity theorem derives them from the original group hypotheses. The reciprocal
-sum criterion also handles arbitrary families with sum less than one. H1 leaves exactly
-thirteen exceptions and H2 at least fourteen, both with reciprocal-index sum at least one.
-The unrestricted finite-group conjecture remains open unless both residual cases are proved.
+Seventy-two finite rational cases, checked by the Lean kernel, and a reciprocal estimate
+for all larger indices bound the union of thirteen bad-lift cosets by 249/250 of the fiber.
+The generic coset theorem assumes the extra overlaps; the full group theorem derives them.
+The twelve-exception result is retained as a corollary, as is the nilpotent case.
+
+The reciprocal-index criterion also handles arbitrary families with sum less than one.
+H1 leaves exactly fourteen exceptions and H2 at least fifteen, both with reciprocal-index
+sum at least one. The unrestricted finite-group conjecture remains open unless both
+residual cases are proved.
 -/
 
 namespace OMA.R_mo_206188_R1_H2_R1
@@ -136,29 +138,6 @@ theorem right_coset_inter_card_ratio {G : Type*} [Group G] [Fintype G]
     ((K.index * L.index : ℕ) : ℚ) ≠ 0)).mpr
   exact_mod_cast h'
 
-theorem reciprocal_sum_five_bound (s : Finset ℕ) (hl : ∀ d ∈ s, 3 ≤ d) (hc : s.card ≤ 5) :
-    (∑ d ∈ s, (1 : ℚ) / d) ≤ 5 / 7 + (if 3 ∈ s then 4 / 21 else 0) +
-      (if 4 ∈ s then 3 / 28 else 0) + (if 5 ∈ s then 2 / 35 else 0) + 1 / 42 := by
-  have term (d : ℕ) (hd : 3 ≤ d) :
-      (1 : ℚ) / d ≤ 1 / 7 + (if d = 3 then 4 / 21 else 0) +
-        (if d = 4 then 3 / 28 else 0) + (if d = 5 then 2 / 35 else 0) +
-        (if d = 6 then 1 / 42 else 0) := by
-    rcases lt_or_ge d 7 with h | h
-    · interval_cases d <;> norm_num
-    · have hq : (7 : ℚ) ≤ d := by exact_mod_cast h
-      simp only [if_neg (show d ≠ 3 by omega), if_neg (show d ≠ 4 by omega),
-        if_neg (show d ≠ 5 by omega), if_neg (show d ≠ 6 by omega), add_zero]
-      exact one_div_le_one_div_of_le (by norm_num) hq
-  have hcq : (s.card : ℚ) ≤ 5 := by exact_mod_cast hc
-  calc
-    _ ≤ ∑ d ∈ s, (1 / 7 + (if d = 3 then 4 / 21 else 0) +
-        (if d = 4 then 3 / 28 else 0) + (if d = 5 then 2 / 35 else 0) +
-        (if d = 6 then 1 / 42 else 0) : ℚ) := Finset.sum_le_sum (fun d hd => term d (hl d hd))
-    _ = (s.card : ℚ) / 7 + (if 3 ∈ s then 4 / 21 else 0) + (if 4 ∈ s then 3 / 28 else 0) +
-        (if 5 ∈ s then 2 / 35 else 0) + (if 6 ∈ s then 1 / 42 else 0) := by
-      simp [Finset.sum_add_distrib, div_eq_mul_inv]
-    _ ≤ _ := by split_ifs <;> linarith
-
 theorem card_union_biUnion_add_star_le {α ι : Type*} [DecidableEq α]
     (A : Finset α) (B : ι → Finset α) (s : Finset ι) :
     (A ∪ s.biUnion B).card + (∑ i ∈ s, (A ∩ B i).card) ≤
@@ -177,270 +156,6 @@ theorem card_union_biUnion_add_star_le {α ι : Type*} [DecidableEq α]
         (∑ j ∈ s, (A ∩ B j).card) ≤ A.card + (B i).card + ∑ j ∈ s, (B j).card := by omega
     simpa [Finset.biUnion_insert, hi, Finset.union_left_comm, Finset.union_assoc,
       Finset.union_comm, add_assoc] using h
-
-theorem card_biUnion_add_star_le {α ι : Type*} [DecidableEq α] [DecidableEq ι]
-    (s : Finset ι) (B : ι → Finset α) {a : ι} (ha : a ∈ s) :
-    (s.biUnion B).card + (∑ i ∈ s.erase a, (B a ∩ B i).card) ≤ ∑ i ∈ s, (B i).card := by
-  classical
-  have h := card_union_biUnion_add_star_le (B a) B (s.erase a)
-  rw [← Finset.biUnion_insert, Finset.insert_erase ha,
-    Finset.add_sum_erase s (fun i => (B i).card) ha] at h
-  exact h
-
-/-- Five cosets with distinct indices at least three cannot cover a finite group. -/
-theorem five_cosets_do_not_cover {G : Type*} [Group G] [Fintype G]
-    (s : Finset ℕ) (hl : ∀ d ∈ s, 3 ≤ d) (hc : s.card ≤ 5)
-    (K : ℕ → Subgroup G) (a : ℕ → G) (hi : ∀ d ∈ s, (K d).index = d) :
-    ∃ g : G, ∀ d ∈ s, g * (a d)⁻¹ ∉ K d := by
-  classical
-  let B (d : ℕ) : Finset G := Finset.univ.filter (fun g => g * (a d)⁻¹ ∈ K d)
-  let Q : ℚ := Nat.card G
-  have hQ : 0 < Q := by
-    change (0 : ℚ) < (Nat.card G : ℚ)
-    exact_mod_cast (Nat.card_pos (α := G))
-  have hB (d : ℕ) (hd : d ∈ s) : ((B d).card : ℚ) = Q * (1 / (d : ℚ)) := by
-    simpa [B, Q, hi d hd, div_eq_mul_inv] using right_coset_card_ratio (K d) (a d)
-  have hsum : (∑ d ∈ s, ((B d).card : ℚ)) = Q * ∑ d ∈ s, (1 : ℚ) / d := by
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl hB
-  have hu : ((s.biUnion B).card : ℚ) ≤ Q * ∑ d ∈ s, (1 : ℚ) / d := by
-    rw [← hsum]
-    exact_mod_cast (Finset.card_biUnion_le (s := s) (t := B))
-  have bound := mul_le_mul_of_nonneg_left (reciprocal_sum_five_bound s hl hc) hQ.le
-  have hlt : ((s.biUnion B).card : ℚ) < Q := by
-    by_cases h3 : 3 ∈ s
-    · have overlap (d : ℕ) (hd : d ∈ s.erase 3) :
-          (if d = 4 then Q / 12 else 0) + (if d = 5 then Q / 15 else 0) ≤
-            ((B 3 ∩ B d).card : ℚ) := by
-        by_cases h4 : d = 4
-        · subst d
-          have h4s : 4 ∈ s := (Finset.mem_erase.mp hd).2
-          have cop : (K 3).index.Coprime (K 4).index := by rw [hi 3 h3, hi 4 h4s]; decide
-          have he : ((B 3 ∩ B 4).card : ℚ) = Q / 12 := by
-            simpa [B, Q, hi 3 h3, hi 4 h4s] using
-              right_coset_inter_card_ratio (K 3) (K 4) cop (a 3) (a 4)
-          simpa using he.ge
-        · by_cases h5 : d = 5
-          · subst d
-            have h5s : 5 ∈ s := (Finset.mem_erase.mp hd).2
-            have cop : (K 3).index.Coprime (K 5).index := by rw [hi 3 h3, hi 5 h5s]; decide
-            have he : ((B 3 ∩ B 5).card : ℚ) = Q / 15 := by
-              simpa [B, Q, hi 3 h3, hi 5 h5s] using
-                right_coset_inter_card_ratio (K 3) (K 5) cop (a 3) (a 5)
-            simpa using he.ge
-          · simp only [if_neg h4, if_neg h5, zero_add]
-            positivity
-      have lower : (if 4 ∈ s then Q / 12 else 0) + (if 5 ∈ s then Q / 15 else 0) ≤
-          ∑ d ∈ s.erase 3, ((B 3 ∩ B d).card : ℚ) := by
-        calc
-          _ = ∑ d ∈ s.erase 3, ((if d = 4 then Q / 12 else 0) +
-              (if d = 5 then Q / 15 else 0)) := by simp [Finset.sum_add_distrib]
-          _ ≤ _ := Finset.sum_le_sum overlap
-      have star : ((s.biUnion B).card : ℚ) + (∑ d ∈ s.erase 3, ((B 3 ∩ B d).card : ℚ)) ≤
-          Q * ∑ d ∈ s, (1 : ℚ) / d := by
-        rw [← hsum]
-        exact_mod_cast (card_biUnion_add_star_le s B h3)
-      simp only [if_pos h3] at bound
-      split_ifs at bound lower <;> nlinarith
-    · simp only [if_neg h3] at bound
-      split_ifs at bound <;> nlinarith
-  have hnat : (s.biUnion B).card < (Finset.univ : Finset G).card := by
-    rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
-    change ((s.biUnion B).card : ℚ) < (Nat.card G : ℚ) at hlt
-    exact_mod_cast hlt
-  obtain ⟨g, _, hg⟩ := Finset.exists_mem_notMem_of_card_lt_card hnat
-  refine ⟨g, ?_⟩
-  intro d hd hmem
-  apply hg
-  exact Finset.mem_biUnion.mpr ⟨d, hd, by simpa [B] using hmem⟩
-
--- Source: https://github.com/lefttosolve2/open-math-agents/blob/c173e4e6616713a672f06e1692f6e6f13864a246/reductions/Erdos564.erdos_564.R1.H1.R1.H2.R2.lean#L78-L111 (via LTS Wiki)
--- Credit: @William7743.
-theorem finset_card_biUnion_add_sum_parent_inter_le
-    {β Ω : Type*} [DecidableEq β] [DecidableEq Ω]
-    (I : Finset β) (E : β → Finset Ω) (par : β → Option β) (rank : β → ℕ)
-    (hpar : ∀ j ∈ I, ∀ i, par j = some i → i ∈ I ∧ rank i < rank j) :
-    (I.biUnion E).card +
-      (∑ j ∈ I, (par j).elim 0 (fun i => (E j ∩ E i).card)) ≤
-      ∑ j ∈ I, (E j).card := by
-  let overlap (j : β) := (par j).elim 0 (fun i => (E j ∩ E i).card)
-  change (I.biUnion E).card + (∑ j ∈ I, overlap j) ≤ ∑ j ∈ I, (E j).card
-  induction I using Finset.induction_on_max_value rank with
-  | empty => simp
-  | insert j I hj hmax ih =>
-    have hsmall : ∀ k ∈ I, ∀ i, par k = some i → i ∈ I ∧ rank i < rank k := by
-      intro k hk i hki
-      obtain ⟨hi, hlt⟩ := hpar k (Finset.mem_insert_of_mem hk) i hki
-      refine ⟨?_, hlt⟩
-      rcases Finset.mem_insert.mp hi with rfl | hi
-      · exact (not_lt_of_ge (hmax k hk) hlt).elim
-      · exact hi
-    have hjover : overlap j ≤ (E j ∩ I.biUnion E).card := by
-      cases h : par j with
-      | none => simp [overlap, h]
-      | some i =>
-        obtain ⟨hi, hlt⟩ := hpar j (Finset.mem_insert_self j I) i h
-        have hiI : i ∈ I := by
-          rcases Finset.mem_insert.mp hi with rfl | hi
-          · exact (lt_irrefl _ hlt).elim
-          · exact hi
-        simpa [overlap, h] using Finset.card_le_card
-          (Finset.inter_subset_inter_left (s := E j) (Finset.subset_biUnion_of_mem E hiI))
-    have hcard := Finset.card_union_add_card_inter (E j) (I.biUnion E)
-    have hprev := ih hsmall
-    rw [Finset.biUnion_insert, Finset.sum_insert hj, Finset.sum_insert hj]
-    omega
-
-theorem card_biUnion_add_parent_le {α : Type*} [DecidableEq α]
-    (s : Finset ℕ) (B : ℕ → Finset α) (p : ℕ → ℕ)
-    (decrease : ∀ d ∈ s, p d < d) :
-    (s.biUnion B).card + (∑ d ∈ s, if p d ∈ s then (B (p d) ∩ B d).card else 0) ≤
-      ∑ d ∈ s, (B d).card := by
-  classical
-  have h := finset_card_biUnion_add_sum_parent_inter_le s B
-    (fun d => if p d ∈ s then some (p d) else none) id (by
-      intro j hj i hi
-      split_ifs at hi with hp
-      · have he : p j = i := Option.some.inj hi
-        subst i
-        exact ⟨hp, decrease j hj⟩)
-  have he (d : ℕ) :
-      (if p d ∈ s then some (p d) else none).elim 0 (fun i => (B d ∩ B i).card) =
-        if p d ∈ s then (B (p d) ∩ B d).card else 0 := by
-    split_ifs <;> simp_all [Finset.inter_comm]
-  simpa only [he] using h
-
-theorem six_adjusted_reciprocal_bound (s : Finset ℕ) (hl : ∀ d ∈ s, 3 ≤ d)
-    (hc : s.card ≤ 6) (p : ℕ → ℕ)
-    (hp : ∀ d, p d = if d = 4 ∨ d = 5 ∨ d = 7 ∨ d = 8 then 3
-      else if d = 6 then 5 else if d = 9 then 4 else 0) :
-    (∑ d ∈ s, ((1 : ℚ) / d - if p d ∈ s then 1 / ((p d * d : ℕ) : ℚ) else 0)) ≤ 29 / 30 := by
-  have h0 : 0 ∉ s := by intro h; have := hl 0 h; omega
-  let c4 : ℚ := if 3 ∈ s then 1 / 15 else 3 / 20
-  let c5 : ℚ := if 3 ∈ s then 1 / 30 else 1 / 10
-  let c6 : ℚ := if 5 ∈ s then 1 / 30 else 1 / 15
-  let c7 : ℚ := if 3 ∈ s then 0 else 3 / 70
-  let c8 : ℚ := if 3 ∈ s then 0 else 1 / 40
-  let c9 : ℚ := if 4 ∈ s then 0 else 1 / 90
-  have term (d : ℕ) (hd : 3 ≤ d) :
-      (1 : ℚ) / d - (if p d ∈ s then 1 / ((p d * d : ℕ) : ℚ) else 0) ≤
-        1 / 10 + (if d = 3 then 7 / 30 else 0) + (if d = 4 then c4 else 0) +
-        (if d = 5 then c5 else 0) + (if d = 6 then c6 else 0) +
-        (if d = 7 then c7 else 0) + (if d = 8 then c8 else 0) + (if d = 9 then c9 else 0) := by
-    rcases lt_or_ge d 10 with h | h
-    · interval_cases d <;> norm_num [hp, h0, c4, c5, c6, c7, c8, c9] <;>
-        split_ifs <;> norm_num
-    · have hp0 : p d = 0 := by rw [hp]; split_ifs <;> omega
-      simp only [hp0, if_neg h0, sub_zero, if_neg (show d ≠ 3 by omega),
-        if_neg (show d ≠ 4 by omega), if_neg (show d ≠ 5 by omega),
-        if_neg (show d ≠ 6 by omega), if_neg (show d ≠ 7 by omega),
-        if_neg (show d ≠ 8 by omega), if_neg (show d ≠ 9 by omega), add_zero]
-      exact one_div_le_one_div_of_le (by norm_num) (by exact_mod_cast h)
-  have hcq : (s.card : ℚ) ≤ 6 := by exact_mod_cast hc
-  calc
-    _ ≤ ∑ d ∈ s, (1 / 10 + (if d = 3 then 7 / 30 else 0) + (if d = 4 then c4 else 0) +
-        (if d = 5 then c5 else 0) + (if d = 6 then c6 else 0) +
-        (if d = 7 then c7 else 0) + (if d = 8 then c8 else 0) + (if d = 9 then c9 else 0) : ℚ) :=
-      Finset.sum_le_sum (fun d hd => term d (hl d hd))
-    _ = (s.card : ℚ) / 10 + (if 3 ∈ s then 7 / 30 else 0) + (if 4 ∈ s then c4 else 0) +
-        (if 5 ∈ s then c5 else 0) + (if 6 ∈ s then c6 else 0) +
-        (if 7 ∈ s then c7 else 0) + (if 8 ∈ s then c8 else 0) + (if 9 ∈ s then c9 else 0) := by
-      simp [Finset.sum_add_distrib, div_eq_mul_inv]
-    _ ≤ 6 / 10 + (if 3 ∈ s then 7 / 30 else 0) + (if 4 ∈ s then c4 else 0) +
-        (if 5 ∈ s then c5 else 0) + c6 + c7 + c8 + c9 := by
-      gcongr <;> first | exact hc | exact hcq |
-        (dsimp [c6, c7, c8, c9]; split_ifs <;> norm_num)
-    _ ≤ 29 / 30 := by
-      dsimp [c4, c5, c6, c7, c8, c9]
-      split_ifs <;> norm_num
-
-theorem coset_union_parent_bound {G : Type*} [Group G] [Fintype G]
-    (s : Finset ℕ) (K : ℕ → Subgroup G) (a : ℕ → G)
-    (hi : ∀ d ∈ s, (K d).index = d) (p : ℕ → ℕ)
-    (decrease : ∀ d ∈ s, p d < d)
-    (cop : ∀ d ∈ s, p d ∈ s → (p d).Coprime d) :
-    ((s.biUnion (fun d => Finset.univ.filter (fun g : G => g * (a d)⁻¹ ∈ K d))).card : ℚ) ≤
-      (Nat.card G : ℚ) * ∑ d ∈ s, ((1 : ℚ) / d - if p d ∈ s then 1 / ((p d * d : ℕ) : ℚ) else 0) := by
-  classical
-  let B (d : ℕ) : Finset G := Finset.univ.filter (fun g => g * (a d)⁻¹ ∈ K d)
-  let Q : ℚ := Nat.card G
-  have hB (d : ℕ) (hd : d ∈ s) : ((B d).card : ℚ) = Q * (1 / (d : ℚ)) := by
-    simpa [B, Q, hi d hd, div_eq_mul_inv] using right_coset_card_ratio (K d) (a d)
-  have hsum : (∑ d ∈ s, ((B d).card : ℚ)) = Q * ∑ d ∈ s, (1 : ℚ) / d := by
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl hB
-  have hedge (d : ℕ) (hd : d ∈ s) :
-      (if p d ∈ s then ((B (p d) ∩ B d).card : ℚ) else 0) =
-        Q * (if p d ∈ s then 1 / ((p d * d : ℕ) : ℚ) else 0) := by
-    by_cases hpd : p d ∈ s
-    · have hcop : (K (p d)).index.Coprime (K d).index := by
-        simpa only [hi (p d) hpd, hi d hd] using cop d hd hpd
-      simp only [if_pos hpd]
-      simpa [B, Q, hi (p d) hpd, hi d hd, div_eq_mul_inv] using
-        right_coset_inter_card_ratio (K (p d)) (K d) hcop (a (p d)) (a d)
-    · simp [hpd]
-  have hedges : (∑ d ∈ s, if p d ∈ s then ((B (p d) ∩ B d).card : ℚ) else 0) =
-      Q * ∑ d ∈ s, (if p d ∈ s then 1 / ((p d * d : ℕ) : ℚ) else 0 : ℚ) := by
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl hedge
-  have forest : ((s.biUnion B).card : ℚ) +
-      (∑ d ∈ s, if p d ∈ s then ((B (p d) ∩ B d).card : ℚ) else 0) ≤
-        ∑ d ∈ s, ((B d).card : ℚ) := by
-    exact_mod_cast (card_biUnion_add_parent_le s B p decrease)
-  rw [hsum, hedges] at forest
-  have h : ((s.biUnion B).card : ℚ) ≤ Q * (∑ d ∈ s, (1 : ℚ) / d) -
-      Q * (∑ d ∈ s, (if p d ∈ s then 1 / ((p d * d : ℕ) : ℚ) else 0 : ℚ)) := by linarith
-  simpa [B, Q, Finset.sum_sub_distrib, mul_sub] using h
-
-/-- Six distinct subgroup indices at least three give a covering proportion at most 29/30. -/
-theorem six_coset_union_bound {G : Type*} [Group G] [Fintype G]
-    (s : Finset ℕ) (hl : ∀ d ∈ s, 3 ≤ d) (hc : s.card ≤ 6)
-    (K : ℕ → Subgroup G) (a : ℕ → G) (hi : ∀ d ∈ s, (K d).index = d) :
-    ((s.biUnion (fun d => Finset.univ.filter (fun g : G => g * (a d)⁻¹ ∈ K d))).card : ℚ) ≤
-      (29 / 30) * (Nat.card G : ℚ) := by
-  let p (d : ℕ) := if d = 4 ∨ d = 5 ∨ d = 7 ∨ d = 8 then 3
-    else if d = 6 then 5 else if d = 9 then 4 else 0
-  have decrease : ∀ d ∈ s, p d < d := by
-    intro d hd
-    have h := hl d hd
-    dsimp [p]
-    split_ifs <;> omega
-  have cop : ∀ d ∈ s, p d ∈ s → (p d).Coprime d := by
-    intro d hd hpd
-    have hd3 := hl d hd
-    have hp3 := hl (p d) hpd
-    have small : ∀ d : Fin 10, 3 ≤ d.val → 3 ≤ p d.val → (p d.val).Coprime d.val := by decide
-    rcases lt_or_ge d 10 with h | h
-    · exact small ⟨d, h⟩ hd3 hp3
-    · have hp0 : p d = 0 := by dsimp [p]; split_ifs <;> omega
-      rw [hp0] at hp3
-      omega
-  calc
-    _ ≤ (Nat.card G : ℚ) * ∑ d ∈ s, ((1 : ℚ) / d - if p d ∈ s then 1 / ((p d * d : ℕ) : ℚ) else 0) :=
-      coset_union_parent_bound s K a hi p decrease cop
-    _ ≤ (Nat.card G : ℚ) * (29 / 30) :=
-      mul_le_mul_of_nonneg_left (six_adjusted_reciprocal_bound s hl hc p (fun _ => rfl)) (Nat.cast_nonneg _)
-    _ = _ := mul_comm _ _
-
-theorem six_cosets_do_not_cover {G : Type*} [Group G] [Fintype G]
-    (s : Finset ℕ) (hl : ∀ d ∈ s, 3 ≤ d) (hc : s.card ≤ 6)
-    (K : ℕ → Subgroup G) (a : ℕ → G) (hi : ∀ d ∈ s, (K d).index = d) :
-    ∃ g : G, ∀ d ∈ s, g * (a d)⁻¹ ∉ K d := by
-  classical
-  let B (d : ℕ) : Finset G := Finset.univ.filter (fun g => g * (a d)⁻¹ ∈ K d)
-  have bound := six_coset_union_bound s hl hc K a hi
-  have pos : (0 : ℚ) < (Nat.card G : ℚ) := by exact_mod_cast (Nat.card_pos (α := G))
-  have hlt : ((s.biUnion B).card : ℚ) < (Nat.card G : ℚ) := by
-    change ((s.biUnion B).card : ℚ) ≤ (29 / 30) * (Nat.card G : ℚ) at bound
-    nlinarith
-  have hnat : (s.biUnion B).card < (Finset.univ : Finset G).card := by
-    rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
-    exact_mod_cast hlt
-  obtain ⟨g, _, hg⟩ := Finset.exists_mem_notMem_of_card_lt_card hnat
-  refine ⟨g, ?_⟩
-  intro d hd hmem
-  apply hg
-  exact Finset.mem_biUnion.mpr ⟨d, hd, by simpa [B] using hmem⟩
 
 /-- Coprime subgroup indices make the coset coordinates jointly uniform. -/
 theorem card_avoid_coprime_cosets {G I : Type*} [Group G] [Fintype G] [Fintype I]
@@ -551,563 +266,6 @@ theorem coprime_coset_union_finset_ratio {G : Type*} [Group G] [Fintype G]
   rw [hcard, hp] at h
   exact h
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
-theorem seven_anchor_numeric_bound (A : Finset ℕ) (hA : A ⊆ ({3, 4, 5, 7} : Finset ℕ))
-    (p : ℕ → ℕ)
-    (hp : ∀ d, p d = if 3 ∈ A ∧ Nat.Coprime 3 d then 3
-      else if 4 ∈ A ∧ Nat.Coprime 4 d then 4
-      else if 5 ∈ A ∧ Nat.Coprime 5 d then 5
-      else if 7 ∈ A ∧ Nat.Coprime 7 d then 7 else 0) :
-    (1 - (∏ b ∈ A, (1 - (1 : ℚ) / b))) + (7 - (A.card : ℚ)) / 15 +
-      (∑ d ∈ ({6, 8, 9, 10, 11, 12, 13, 14} : Finset ℕ),
-        max ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ) - 1 / 15) 0) ≤ 59 / 60 := by
-  have hpFun : p = fun d => if 3 ∈ A ∧ Nat.Coprime 3 d then 3
-      else if 4 ∈ A ∧ Nat.Coprime 4 d then 4
-      else if 5 ∈ A ∧ Nat.Coprime 5 d then 5
-      else if 7 ∈ A ∧ Nat.Coprime 7 d then 7 else 0 := funext hp
-  subst p
-  have check : ∀ A ∈ ({3, 4, 5, 7} : Finset ℕ).powerset,
-      let p : ℕ → ℕ := fun d => if 3 ∈ A ∧ Nat.Coprime 3 d then 3
-        else if 4 ∈ A ∧ Nat.Coprime 4 d then 4
-        else if 5 ∈ A ∧ Nat.Coprime 5 d then 5
-        else if 7 ∈ A ∧ Nat.Coprime 7 d then 7 else 0
-      (1 - (∏ b ∈ A, (1 - (1 : ℚ) / b))) + (7 - (A.card : ℚ)) / 15 +
-        (∑ d ∈ ({6, 8, 9, 10, 11, 12, 13, 14} : Finset ℕ),
-          max ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ) - 1 / 15) 0) ≤ 59 / 60 := by
-    intro A hmem
-    fin_cases hmem <;> norm_num [Finset.sum_insert, Finset.prod_insert,
-      Nat.coprime_iff_gcd_eq_one]
-  exact check A (Finset.mem_powerset.mpr hA)
-
-set_option maxHeartbeats 1000000 in
-theorem sum_remaining_cost_le (R : Finset ℕ) (lower : ∀ d ∈ R, 3 ≤ d)
-    (outside : ∀ d ∈ R, d ∉ ({3, 4, 5, 7} : Finset ℕ)) (p : ℕ → ℕ) :
-    (∑ d ∈ R, ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ))) ≤
-      (R.card : ℚ) / 15 + (∑ d ∈ ({6, 8, 9, 10, 11, 12, 13, 14} : Finset ℕ),
-        max ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ) - 1 / 15) 0) := by
-  let small : Finset ℕ := {6, 8, 9, 10, 11, 12, 13, 14}
-  have term (d : ℕ) (hd : d ∈ R) :
-      (1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ) ≤ 1 / 15 +
-        (if d ∈ small then max ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ) - 1 / 15) 0 else 0) := by
-    have hd3 := lower d hd
-    have hout := outside d hd
-    rcases lt_or_ge d 15 with h | h
-    · have hs : d ∈ small := by
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hout
-        simp only [small, Finset.mem_insert, Finset.mem_singleton]
-        omega
-      rw [if_pos hs]
-      have hm := le_max_left ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ) - 1 / 15) 0
-      exact (sub_le_iff_le_add').mp hm
-    · have hs : d ∉ small := by
-        simp only [small, Finset.mem_insert, Finset.mem_singleton]
-        omega
-      rw [if_neg hs, add_zero]
-      calc
-        _ ≤ (1 : ℚ) / d := sub_le_self _ (by positivity)
-        _ ≤ 1 / 15 := one_div_le_one_div_of_le (by norm_num) (by exact_mod_cast h)
-  have extra : (∑ d ∈ R, if d ∈ small then
-      max ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ) - 1 / 15) 0 else 0) ≤
-      ∑ d ∈ small, max ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ) - 1 / 15) 0 := by
-    rw [← Finset.sum_filter]
-    apply Finset.sum_le_sum_of_subset_of_nonneg
-    · intro d hd
-      exact (Finset.mem_filter.mp hd).2
-    · intro d _ _
-      exact le_max_right _ _
-  calc
-    _ ≤ ∑ d ∈ R, (1 / 15 + (if d ∈ small then
-        max ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ) - 1 / 15) 0 else 0)) :=
-      Finset.sum_le_sum term
-    _ = (R.card : ℚ) / 15 + (∑ d ∈ R, if d ∈ small then
-        max ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ) - 1 / 15) 0 else 0) := by
-      simp [Finset.sum_add_distrib, div_eq_mul_inv]
-    _ ≤ _ := by simpa only [small] using add_le_add (le_refl ((R.card : ℚ) / 15)) extra
-
-set_option maxHeartbeats 1000000 in
-theorem seven_coset_union_bound {G : Type*} [Group G] [Fintype G]
-    (s : Finset ℕ) (hl : ∀ d ∈ s, 3 ≤ d) (hc : s.card ≤ 7)
-    (K : ℕ → Subgroup G) (a : ℕ → G) (hi : ∀ d ∈ s, (K d).index = d) :
-    ((s.biUnion (fun d => Finset.univ.filter (fun g : G => g * (a d)⁻¹ ∈ K d))).card : ℚ) ≤
-      (59 / 60) * (Nat.card G : ℚ) := by
-  classical
-  let T : Finset ℕ := {3, 4, 5, 7}
-  let A := s ∩ T
-  let R := s \ T
-  let B (d : ℕ) : Finset G := Finset.univ.filter (fun g => g * (a d)⁻¹ ∈ K d)
-  let U := A.biUnion B
-  let Q : ℚ := Nat.card G
-  have hQ : 0 ≤ Q := Nat.cast_nonneg _
-  have hAs : A ⊆ s := Finset.inter_subset_left
-  have hAT : A ⊆ T := Finset.inter_subset_right
-  have hRs : R ⊆ s := Finset.sdiff_subset
-  have hRlow : ∀ d ∈ R, 3 ≤ d := fun d hd => hl d (hRs hd)
-  have hRout : ∀ d ∈ R, d ∉ T := fun _ hd => (Finset.mem_sdiff.mp hd).2
-  have hcard : (R.card : ℚ) ≤ 7 - (A.card : ℚ) := by
-    have hpart := Finset.card_inter_add_card_sdiff s T
-    have hn : A.card + R.card ≤ 7 := by
-      change (s ∩ T).card + (s \ T).card ≤ 7
-      rw [hpart]
-      exact hc
-    have hq : (A.card : ℚ) + (R.card : ℚ) ≤ 7 := by exact_mod_cast hn
-    linarith
-  have pairT : (T : Set ℕ).Pairwise fun d e => d.Coprime e := by
-    change ∀ d ∈ T, ∀ e ∈ T, d ≠ e → d.Coprime e
-    decide
-  have pairA : (A : Set ℕ).Pairwise fun d e => d.Coprime e :=
-    fun _ hd _ he hne => pairT (hAT hd) (hAT he) hne
-  have hU : (U.card : ℚ) = Q * (1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) := by
-    simpa only [U, B, Q] using coprime_coset_union_finset_ratio A K a
-      (fun d hd => hi d (hAs hd)) pairA
-  have hAll : U ∪ R.biUnion B = s.biUnion B := by
-    ext g
-    simp only [U, Finset.mem_union, Finset.mem_biUnion]
-    constructor
-    · rintro (⟨d, hd, hg⟩ | ⟨d, hd, hg⟩)
-      · exact ⟨d, hAs hd, hg⟩
-      · exact ⟨d, hRs hd, hg⟩
-    · rintro ⟨d, hd, hg⟩
-      by_cases ht : d ∈ T
-      · exact Or.inl ⟨d, Finset.mem_inter.mpr ⟨hd, ht⟩, hg⟩
-      · exact Or.inr ⟨d, Finset.mem_sdiff.mpr ⟨hd, ht⟩, hg⟩
-  let p : ℕ → ℕ := fun d => if 3 ∈ A ∧ Nat.Coprime 3 d then 3
-    else if 4 ∈ A ∧ Nat.Coprime 4 d then 4
-    else if 5 ∈ A ∧ Nat.Coprime 5 d then 5
-    else if 7 ∈ A ∧ Nat.Coprime 7 d then 7 else 0
-  have parent (d : ℕ) : p d = 0 ∨ (p d ∈ A ∧ (p d).Coprime d) := by
-    dsimp [p]
-    split_ifs with h3 h4 h5 h7
-    · exact Or.inr h3
-    · exact Or.inr h4
-    · exact Or.inr h5
-    · exact Or.inr h7
-    · exact Or.inl rfl
-  have overlap (d : ℕ) (hd : d ∈ R) :
-      Q * (1 / ((p d * d : ℕ) : ℚ)) ≤ ((U ∩ B d).card : ℚ) := by
-    rcases parent d with hz | ⟨hpA, hcop⟩
-    · simp only [hz, zero_mul, Nat.cast_zero, div_zero, mul_zero]
-      positivity
-    · have hpidx := hi (p d) (hAs hpA)
-      have hdidx := hi d (hRs hd)
-      have hcop' : (K (p d)).index.Coprime (K d).index := by
-        simpa only [hpidx, hdidx] using hcop
-      have he : ((B (p d) ∩ B d).card : ℚ) = Q * (1 / ((p d * d : ℕ) : ℚ)) := by
-        simpa [B, Q, hpidx, hdidx, div_eq_mul_inv] using
-          right_coset_inter_card_ratio (K (p d)) (K d) hcop' (a (p d)) (a d)
-      have sub : (B (p d) ∩ B d).card ≤ (U ∩ B d).card := by
-        apply Finset.card_le_card
-        intro g hg
-        exact Finset.mem_inter.mpr
-          ⟨Finset.mem_biUnion.mpr ⟨p d, hpA, (Finset.mem_inter.mp hg).1⟩,
-            (Finset.mem_inter.mp hg).2⟩
-      have subq : ((B (p d) ∩ B d).card : ℚ) ≤ ((U ∩ B d).card : ℚ) := by exact_mod_cast sub
-      rwa [he] at subq
-  have star : ((s.biUnion B).card : ℚ) + (∑ d ∈ R, ((U ∩ B d).card : ℚ)) ≤
-      (U.card : ℚ) + ∑ d ∈ R, ((B d).card : ℚ) := by
-    have h := card_union_biUnion_add_star_le U B R
-    rw [hAll] at h
-    exact_mod_cast h
-  have overlaps : (∑ d ∈ R, Q * (1 / ((p d * d : ℕ) : ℚ))) ≤
-      ∑ d ∈ R, ((U ∩ B d).card : ℚ) := Finset.sum_le_sum overlap
-  have bound : ((s.biUnion B).card : ℚ) ≤ (U.card : ℚ) +
-      ∑ d ∈ R, (((B d).card : ℚ) - Q * (1 / ((p d * d : ℕ) : ℚ))) := by
-    rw [Finset.sum_sub_distrib, ← add_sub_assoc]
-    apply (le_sub_iff_add_le).mpr
-    exact (add_le_add le_rfl overlaps).trans star
-  have rest : (∑ d ∈ R, (((B d).card : ℚ) - Q * (1 / ((p d * d : ℕ) : ℚ)))) =
-      Q * ∑ d ∈ R, ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ)) := by
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro d hd
-    have hb : ((B d).card : ℚ) = Q * (1 / (d : ℚ)) := by
-      simpa [B, Q, hi d (hRs hd), div_eq_mul_inv] using right_coset_card_ratio (K d) (a d)
-    rw [hb]
-    ring
-  rw [hU, rest] at bound
-  have cost := sum_remaining_cost_le R hRlow hRout p
-  have numeric := seven_anchor_numeric_bound A hAT p (fun _ => rfl)
-  have total : (1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) +
-      (∑ d ∈ R, ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ))) ≤ 59 / 60 := by
-    calc
-      _ ≤ (1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) + (R.card : ℚ) / 15 +
-          (∑ d ∈ ({6, 8, 9, 10, 11, 12, 13, 14} : Finset ℕ),
-            max ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ) - 1 / 15) 0) := by
-        simpa only [add_assoc] using add_le_add (le_refl (1 - ∏ d ∈ A, (1 - (1 : ℚ) / d))) cost
-      _ ≤ (1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) + (7 - (A.card : ℚ)) / 15 +
-          (∑ d ∈ ({6, 8, 9, 10, 11, 12, 13, 14} : Finset ℕ),
-            max ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ) - 1 / 15) 0) := by gcongr
-      _ ≤ 59 / 60 := numeric
-  calc
-    _ ≤ Q * ((1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) +
-        ∑ d ∈ R, ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ))) := by
-      simpa only [mul_add] using bound
-    _ ≤ Q * (59 / 60) := mul_le_mul_of_nonneg_left total hQ
-    _ = _ := by simp only [Q, mul_comm]
-
-theorem seven_cosets_do_not_cover {G : Type*} [Group G] [Fintype G]
-    (s : Finset ℕ) (hl : ∀ d ∈ s, 3 ≤ d) (hc : s.card ≤ 7)
-    (K : ℕ → Subgroup G) (a : ℕ → G) (hi : ∀ d ∈ s, (K d).index = d) :
-    ∃ g : G, ∀ d ∈ s, g * (a d)⁻¹ ∉ K d := by
-  classical
-  let B (d : ℕ) : Finset G := Finset.univ.filter (fun g => g * (a d)⁻¹ ∈ K d)
-  have bound := seven_coset_union_bound s hl hc K a hi
-  have pos : (0 : ℚ) < (Nat.card G : ℚ) := by exact_mod_cast (Nat.card_pos (α := G))
-  have hlt : ((s.biUnion B).card : ℚ) < (Nat.card G : ℚ) := by
-    change ((s.biUnion B).card : ℚ) ≤ (59 / 60) * (Nat.card G : ℚ) at bound
-    nlinarith
-  have hnat : (s.biUnion B).card < (Finset.univ : Finset G).card := by
-    rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
-    exact_mod_cast hlt
-  obtain ⟨g, _, hg⟩ := Finset.exists_mem_notMem_of_card_lt_card hnat
-  refine ⟨g, ?_⟩
-  intro d hd hmem
-  apply hg
-  exact Finset.mem_biUnion.mpr ⟨d, hd, by simpa [B] using hmem⟩
-
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
-theorem eight_anchor_numeric_bound_missing (A : Finset ℕ) (hA : A ⊆ ({3, 4, 5, 7} : Finset ℕ))
-    (missing : ¬ (3 ∈ A ∧ 4 ∈ A))
-    (p : ℕ → ℕ)
-    (hp : ∀ d, p d = if 3 ∈ A ∧ Nat.Coprime 3 d then 3
-      else if 4 ∈ A ∧ Nat.Coprime 4 d then 4
-      else if 5 ∈ A ∧ Nat.Coprime 5 d then 5
-      else if 7 ∈ A ∧ Nat.Coprime 7 d then 7 else 0) :
-    (1 - (∏ b ∈ A, (1 - (1 : ℚ) / b))) + (8 - (A.card : ℚ)) / 15 +
-      (∑ d ∈ ({6, 8, 9, 10, 11, 12, 13, 14} : Finset ℕ),
-        max ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ) - 1 / 15) 0) ≤ 59 / 60 := by
-  have hpFun : p = fun d => if 3 ∈ A ∧ Nat.Coprime 3 d then 3
-      else if 4 ∈ A ∧ Nat.Coprime 4 d then 4
-      else if 5 ∈ A ∧ Nat.Coprime 5 d then 5
-      else if 7 ∈ A ∧ Nat.Coprime 7 d then 7 else 0 := funext hp
-  subst p
-  have check : ∀ A ∈ ({3, 4, 5, 7} : Finset ℕ).powerset,
-      ¬ (3 ∈ A ∧ 4 ∈ A) →
-      let p : ℕ → ℕ := fun d => if 3 ∈ A ∧ Nat.Coprime 3 d then 3
-        else if 4 ∈ A ∧ Nat.Coprime 4 d then 4
-        else if 5 ∈ A ∧ Nat.Coprime 5 d then 5
-        else if 7 ∈ A ∧ Nat.Coprime 7 d then 7 else 0
-      (1 - (∏ b ∈ A, (1 - (1 : ℚ) / b))) + (8 - (A.card : ℚ)) / 15 +
-        (∑ d ∈ ({6, 8, 9, 10, 11, 12, 13, 14} : Finset ℕ),
-          max ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ) - 1 / 15) 0) ≤ 59 / 60 := by
-    intro A hmem
-    fin_cases hmem <;> norm_num [Finset.sum_insert, Finset.prod_insert,
-      Nat.coprime_iff_gcd_eq_one]
-  exact check A (Finset.mem_powerset.mpr hA) missing
-
-
-set_option maxHeartbeats 1000000 in
-theorem eight_coset_union_bound_missing {G : Type*} [Group G] [Fintype G]
-    (s : Finset ℕ) (hl : ∀ d ∈ s, 3 ≤ d) (hc : s.card ≤ 8)
-    (missing : ¬ (3 ∈ s ∧ 4 ∈ s))
-    (K : ℕ → Subgroup G) (a : ℕ → G) (hi : ∀ d ∈ s, (K d).index = d) :
-    ((s.biUnion (fun d => Finset.univ.filter (fun g : G => g * (a d)⁻¹ ∈ K d))).card : ℚ) ≤
-      (59 / 60) * (Nat.card G : ℚ) := by
-  classical
-  let T : Finset ℕ := {3, 4, 5, 7}
-  let A := s ∩ T
-  let R := s \ T
-  let B (d : ℕ) : Finset G := Finset.univ.filter (fun g => g * (a d)⁻¹ ∈ K d)
-  let U := A.biUnion B
-  let Q : ℚ := Nat.card G
-  have hQ : 0 ≤ Q := Nat.cast_nonneg _
-  have hAs : A ⊆ s := Finset.inter_subset_left
-  have hAT : A ⊆ T := Finset.inter_subset_right
-  have hRs : R ⊆ s := Finset.sdiff_subset
-  have hRlow : ∀ d ∈ R, 3 ≤ d := fun d hd => hl d (hRs hd)
-  have hRout : ∀ d ∈ R, d ∉ T := fun _ hd => (Finset.mem_sdiff.mp hd).2
-  have hcard : (R.card : ℚ) ≤ 8 - (A.card : ℚ) := by
-    have hpart := Finset.card_inter_add_card_sdiff s T
-    have hn : A.card + R.card ≤ 8 := by
-      change (s ∩ T).card + (s \ T).card ≤ 8
-      rw [hpart]
-      exact hc
-    have hq : (A.card : ℚ) + (R.card : ℚ) ≤ 8 := by exact_mod_cast hn
-    linarith
-  have pairT : (T : Set ℕ).Pairwise fun d e => d.Coprime e := by
-    change ∀ d ∈ T, ∀ e ∈ T, d ≠ e → d.Coprime e
-    decide
-  have pairA : (A : Set ℕ).Pairwise fun d e => d.Coprime e :=
-    fun _ hd _ he hne => pairT (hAT hd) (hAT he) hne
-  have hU : (U.card : ℚ) = Q * (1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) := by
-    simpa only [U, B, Q] using coprime_coset_union_finset_ratio A K a
-      (fun d hd => hi d (hAs hd)) pairA
-  have hAll : U ∪ R.biUnion B = s.biUnion B := by
-    ext g
-    simp only [U, Finset.mem_union, Finset.mem_biUnion]
-    constructor
-    · rintro (⟨d, hd, hg⟩ | ⟨d, hd, hg⟩)
-      · exact ⟨d, hAs hd, hg⟩
-      · exact ⟨d, hRs hd, hg⟩
-    · rintro ⟨d, hd, hg⟩
-      by_cases ht : d ∈ T
-      · exact Or.inl ⟨d, Finset.mem_inter.mpr ⟨hd, ht⟩, hg⟩
-      · exact Or.inr ⟨d, Finset.mem_sdiff.mpr ⟨hd, ht⟩, hg⟩
-  let p : ℕ → ℕ := fun d => if 3 ∈ A ∧ Nat.Coprime 3 d then 3
-    else if 4 ∈ A ∧ Nat.Coprime 4 d then 4
-    else if 5 ∈ A ∧ Nat.Coprime 5 d then 5
-    else if 7 ∈ A ∧ Nat.Coprime 7 d then 7 else 0
-  have parent (d : ℕ) : p d = 0 ∨ (p d ∈ A ∧ (p d).Coprime d) := by
-    dsimp [p]
-    split_ifs with h3 h4 h5 h7
-    · exact Or.inr h3
-    · exact Or.inr h4
-    · exact Or.inr h5
-    · exact Or.inr h7
-    · exact Or.inl rfl
-  have overlap (d : ℕ) (hd : d ∈ R) :
-      Q * (1 / ((p d * d : ℕ) : ℚ)) ≤ ((U ∩ B d).card : ℚ) := by
-    rcases parent d with hz | ⟨hpA, hcop⟩
-    · simp only [hz, zero_mul, Nat.cast_zero, div_zero, mul_zero]
-      positivity
-    · have hpidx := hi (p d) (hAs hpA)
-      have hdidx := hi d (hRs hd)
-      have hcop' : (K (p d)).index.Coprime (K d).index := by
-        simpa only [hpidx, hdidx] using hcop
-      have he : ((B (p d) ∩ B d).card : ℚ) = Q * (1 / ((p d * d : ℕ) : ℚ)) := by
-        simpa [B, Q, hpidx, hdidx, div_eq_mul_inv] using
-          right_coset_inter_card_ratio (K (p d)) (K d) hcop' (a (p d)) (a d)
-      have sub : (B (p d) ∩ B d).card ≤ (U ∩ B d).card := by
-        apply Finset.card_le_card
-        intro g hg
-        exact Finset.mem_inter.mpr
-          ⟨Finset.mem_biUnion.mpr ⟨p d, hpA, (Finset.mem_inter.mp hg).1⟩,
-            (Finset.mem_inter.mp hg).2⟩
-      have subq : ((B (p d) ∩ B d).card : ℚ) ≤ ((U ∩ B d).card : ℚ) := by exact_mod_cast sub
-      rwa [he] at subq
-  have star : ((s.biUnion B).card : ℚ) + (∑ d ∈ R, ((U ∩ B d).card : ℚ)) ≤
-      (U.card : ℚ) + ∑ d ∈ R, ((B d).card : ℚ) := by
-    have h := card_union_biUnion_add_star_le U B R
-    rw [hAll] at h
-    exact_mod_cast h
-  have overlaps : (∑ d ∈ R, Q * (1 / ((p d * d : ℕ) : ℚ))) ≤
-      ∑ d ∈ R, ((U ∩ B d).card : ℚ) := Finset.sum_le_sum overlap
-  have bound : ((s.biUnion B).card : ℚ) ≤ (U.card : ℚ) +
-      ∑ d ∈ R, (((B d).card : ℚ) - Q * (1 / ((p d * d : ℕ) : ℚ))) := by
-    rw [Finset.sum_sub_distrib, ← add_sub_assoc]
-    apply (le_sub_iff_add_le).mpr
-    exact (add_le_add le_rfl overlaps).trans star
-  have rest : (∑ d ∈ R, (((B d).card : ℚ) - Q * (1 / ((p d * d : ℕ) : ℚ)))) =
-      Q * ∑ d ∈ R, ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ)) := by
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro d hd
-    have hb : ((B d).card : ℚ) = Q * (1 / (d : ℚ)) := by
-      simpa [B, Q, hi d (hRs hd), div_eq_mul_inv] using right_coset_card_ratio (K d) (a d)
-    rw [hb]
-    ring
-  rw [hU, rest] at bound
-  have cost := sum_remaining_cost_le R hRlow hRout p
-  have numeric := eight_anchor_numeric_bound_missing A hAT
-    (fun h => missing ⟨hAs h.1, hAs h.2⟩) p (fun _ => rfl)
-  have total : (1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) +
-      (∑ d ∈ R, ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ))) ≤ 59 / 60 := by
-    calc
-      _ ≤ (1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) + (R.card : ℚ) / 15 +
-          (∑ d ∈ ({6, 8, 9, 10, 11, 12, 13, 14} : Finset ℕ),
-            max ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ) - 1 / 15) 0) := by
-        simpa only [add_assoc] using add_le_add (le_refl (1 - ∏ d ∈ A, (1 - (1 : ℚ) / d))) cost
-      _ ≤ (1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) + (8 - (A.card : ℚ)) / 15 +
-          (∑ d ∈ ({6, 8, 9, 10, 11, 12, 13, 14} : Finset ℕ),
-            max ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ) - 1 / 15) 0) := by gcongr
-      _ ≤ 59 / 60 := numeric
-  calc
-    _ ≤ Q * ((1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) +
-        ∑ d ∈ R, ((1 : ℚ) / d - 1 / ((p d * d : ℕ) : ℚ))) := by
-      simpa only [mul_add] using bound
-    _ ≤ Q * (59 / 60) := mul_le_mul_of_nonneg_left total hQ
-    _ = _ := by simp only [Q, mul_comm]
-
-
-theorem sum_remaining_reciprocal_eleven (R : Finset ℕ) (lower : ∀ d ∈ R, 3 ≤ d)
-    (outside : ∀ d ∈ R, d ∉ ({3, 4, 5, 7} : Finset ℕ)) :
-    (∑ d ∈ R, (1 : ℚ) / d) ≤ (R.card : ℚ) / 11 + 5 / 66 + 3 / 88 + 2 / 99 + 1 / 110 := by
-  have term (d : ℕ) (hd : d ∈ R) : (1 : ℚ) / d ≤ 1 / 11 +
-      (if d = 6 then 5 / 66 else 0) + (if d = 8 then 3 / 88 else 0) +
-      (if d = 9 then 2 / 99 else 0) + (if d = 10 then 1 / 110 else 0) := by
-    have hd3 := lower d hd
-    have hout := outside d hd
-    rcases lt_or_ge d 11 with h | h
-    · have cases : d = 6 ∨ d = 8 ∨ d = 9 ∨ d = 10 := by
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hout
-        omega
-      rcases cases with rfl | rfl | rfl | rfl <;> norm_num
-    · simp only [if_neg (show d ≠ 6 by omega), if_neg (show d ≠ 8 by omega),
-        if_neg (show d ≠ 9 by omega), if_neg (show d ≠ 10 by omega), add_zero]
-      exact one_div_le_one_div_of_le (by norm_num) (by exact_mod_cast h)
-  calc
-    _ ≤ ∑ d ∈ R, (1 / 11 + (if d = 6 then 5 / 66 else 0) +
-        (if d = 8 then 3 / 88 else 0) + (if d = 9 then 2 / 99 else 0) +
-        (if d = 10 then 1 / 110 else 0) : ℚ) := Finset.sum_le_sum term
-    _ = (R.card : ℚ) / 11 + (if 6 ∈ R then 5 / 66 else 0) +
-        (if 8 ∈ R then 3 / 88 else 0) + (if 9 ∈ R then 2 / 99 else 0) +
-        (if 10 ∈ R then 1 / 110 else 0) := by simp [Finset.sum_add_distrib, div_eq_mul_inv]
-    _ ≤ _ := by split_ifs <;> linarith
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-theorem eight_uniform_three_numeric_bound (A : Finset ℕ)
-    (hA : A ⊆ ({3, 4, 5, 7} : Finset ℕ)) (h3 : 3 ∈ A) (h4 : 4 ∈ A) :
-    (1 - (∏ b ∈ A, (1 - (1 : ℚ) / b))) +
-      (2 / 3) * ((8 - (A.card : ℚ)) / 11 + 5 / 66 + 3 / 88 + 2 / 99 + 1 / 110) ≤ 1183 / 1188 := by
-  have check : ∀ A ∈ ({3, 4, 5, 7} : Finset ℕ).powerset, 3 ∈ A → 4 ∈ A →
-      (1 - (∏ b ∈ A, (1 - (1 : ℚ) / b))) +
-        (2 / 3) * ((8 - (A.card : ℚ)) / 11 + 5 / 66 + 3 / 88 + 2 / 99 + 1 / 110) ≤ 1183 / 1188 := by
-    intro A hmem
-    fin_cases hmem <;> norm_num [Finset.prod_insert]
-  exact check A (Finset.mem_powerset.mpr hA) h3 h4
-
-
-set_option maxHeartbeats 1000000 in
-theorem eight_coset_union_bound_uniform_three {G : Type*} [Group G] [Fintype G]
-    (s : Finset ℕ) (hl : ∀ d ∈ s, 3 ≤ d) (hc : s.card ≤ 8)
-    (h3 : 3 ∈ s) (h4 : 4 ∈ s)
-    (K : ℕ → Subgroup G) (a : ℕ → G) (hi : ∀ d ∈ s, (K d).index = d)
-    (uniform : ∀ d ∈ s, d ≠ 3 →
-      (((Finset.univ.filter (fun g : G => g * (a 3)⁻¹ ∈ K 3)) ∩
-        (Finset.univ.filter (fun g : G => g * (a d)⁻¹ ∈ K d))).card : ℚ) =
-        (Nat.card G : ℚ) / ((3 * d : ℕ) : ℚ)) :
-    ((s.biUnion (fun d => Finset.univ.filter (fun g : G => g * (a d)⁻¹ ∈ K d))).card : ℚ) ≤
-      (1183 / 1188) * (Nat.card G : ℚ) := by
-  classical
-  let T : Finset ℕ := {3, 4, 5, 7}
-  let A := s ∩ T
-  let R := s \ T
-  let B (d : ℕ) : Finset G := Finset.univ.filter (fun g => g * (a d)⁻¹ ∈ K d)
-  let U := A.biUnion B
-  let Q : ℚ := Nat.card G
-  have hQ : 0 ≤ Q := Nat.cast_nonneg _
-  have hAs : A ⊆ s := Finset.inter_subset_left
-  have hAT : A ⊆ T := Finset.inter_subset_right
-  have hRs : R ⊆ s := Finset.sdiff_subset
-  have hRlow : ∀ d ∈ R, 3 ≤ d := fun d hd => hl d (hRs hd)
-  have hRout : ∀ d ∈ R, d ∉ T := fun _ hd => (Finset.mem_sdiff.mp hd).2
-  have hcard : (R.card : ℚ) ≤ 8 - (A.card : ℚ) := by
-    have hpart := Finset.card_inter_add_card_sdiff s T
-    have hn : A.card + R.card ≤ 8 := by
-      change (s ∩ T).card + (s \ T).card ≤ 8
-      rw [hpart]
-      exact hc
-    have hq : (A.card : ℚ) + (R.card : ℚ) ≤ 8 := by exact_mod_cast hn
-    linarith
-  have pairT : (T : Set ℕ).Pairwise fun d e => d.Coprime e := by
-    change ∀ d ∈ T, ∀ e ∈ T, d ≠ e → d.Coprime e
-    decide
-  have pairA : (A : Set ℕ).Pairwise fun d e => d.Coprime e :=
-    fun _ hd _ he hne => pairT (hAT hd) (hAT he) hne
-  have hU : (U.card : ℚ) = Q * (1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) := by
-    simpa only [U, B, Q] using coprime_coset_union_finset_ratio A K a
-      (fun d hd => hi d (hAs hd)) pairA
-  have hAll : U ∪ R.biUnion B = s.biUnion B := by
-    ext g
-    simp only [U, Finset.mem_union, Finset.mem_biUnion]
-    constructor
-    · rintro (⟨d, hd, hg⟩ | ⟨d, hd, hg⟩)
-      · exact ⟨d, hAs hd, hg⟩
-      · exact ⟨d, hRs hd, hg⟩
-    · rintro ⟨d, hd, hg⟩
-      by_cases ht : d ∈ T
-      · exact Or.inl ⟨d, Finset.mem_inter.mpr ⟨hd, ht⟩, hg⟩
-      · exact Or.inr ⟨d, Finset.mem_sdiff.mpr ⟨hd, ht⟩, hg⟩
-  have h3A : 3 ∈ A := Finset.mem_inter.mpr ⟨h3, by simp [T]⟩
-  have h4A : 4 ∈ A := Finset.mem_inter.mpr ⟨h4, by simp [T]⟩
-  have overlap (d : ℕ) (hd : d ∈ R) :
-      Q * (1 / ((3 * d : ℕ) : ℚ)) ≤ ((U ∩ B d).card : ℚ) := by
-    have hd3 : d ≠ 3 := by
-      intro h
-      subst d
-      exact hRout 3 hd (by simp [T])
-    have he : ((B 3 ∩ B d).card : ℚ) = Q * (1 / ((3 * d : ℕ) : ℚ)) := by
-      simpa [B, Q, div_eq_mul_inv] using uniform d (hRs hd) hd3
-    have sub : (B 3 ∩ B d).card ≤ (U ∩ B d).card := by
-      apply Finset.card_le_card
-      intro g hg
-      exact Finset.mem_inter.mpr
-        ⟨Finset.mem_biUnion.mpr ⟨3, h3A, (Finset.mem_inter.mp hg).1⟩,
-          (Finset.mem_inter.mp hg).2⟩
-    have subq : ((B 3 ∩ B d).card : ℚ) ≤ ((U ∩ B d).card : ℚ) := by exact_mod_cast sub
-    rwa [he] at subq
-  have star : ((s.biUnion B).card : ℚ) + (∑ d ∈ R, ((U ∩ B d).card : ℚ)) ≤
-      (U.card : ℚ) + ∑ d ∈ R, ((B d).card : ℚ) := by
-    have h := card_union_biUnion_add_star_le U B R
-    rw [hAll] at h
-    exact_mod_cast h
-  have overlaps : (∑ d ∈ R, Q * (1 / ((3 * d : ℕ) : ℚ))) ≤
-      ∑ d ∈ R, ((U ∩ B d).card : ℚ) := Finset.sum_le_sum overlap
-  have bound : ((s.biUnion B).card : ℚ) ≤ (U.card : ℚ) +
-      ∑ d ∈ R, (((B d).card : ℚ) - Q * (1 / ((3 * d : ℕ) : ℚ))) := by
-    rw [Finset.sum_sub_distrib, ← add_sub_assoc]
-    apply (le_sub_iff_add_le).mpr
-    exact (add_le_add le_rfl overlaps).trans star
-  have rest : (∑ d ∈ R, (((B d).card : ℚ) - Q * (1 / ((3 * d : ℕ) : ℚ)))) =
-      Q * (2 / 3) * ∑ d ∈ R, (1 : ℚ) / d := by
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro d hd
-    have hb : ((B d).card : ℚ) = Q * (1 / (d : ℚ)) := by
-      simpa [B, Q, hi d (hRs hd), div_eq_mul_inv] using right_coset_card_ratio (K d) (a d)
-    rw [hb]
-    simp only [Nat.cast_mul, Nat.cast_ofNat, div_eq_mul_inv, mul_inv_rev]
-    ring
-  rw [hU, rest] at bound
-  have cost := sum_remaining_reciprocal_eleven R hRlow hRout
-  have numeric := eight_uniform_three_numeric_bound A hAT h3A h4A
-  have total : (1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) +
-      (2 / 3) * (∑ d ∈ R, (1 : ℚ) / d) ≤ 1183 / 1188 := by
-    calc
-      _ ≤ (1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) +
-          (2 / 3) * ((R.card : ℚ) / 11 + 5 / 66 + 3 / 88 + 2 / 99 + 1 / 110) :=
-        add_le_add le_rfl (mul_le_mul_of_nonneg_left cost (by norm_num))
-      _ ≤ (1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) +
-          (2 / 3) * ((8 - (A.card : ℚ)) / 11 + 5 / 66 + 3 / 88 + 2 / 99 + 1 / 110) := by gcongr
-      _ ≤ 1183 / 1188 := numeric
-  calc
-    _ ≤ Q * ((1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) + (2 / 3) * ∑ d ∈ R, (1 : ℚ) / d) := by
-      simpa only [mul_add, mul_assoc] using bound
-    _ ≤ Q * (1183 / 1188) := mul_le_mul_of_nonneg_left total hQ
-    _ = _ := by simp only [Q, mul_comm]
-
-theorem eight_coset_union_bound_of_three_overlap {G : Type*} [Group G] [Fintype G]
-    (s : Finset ℕ) (hl : ∀ d ∈ s, 3 ≤ d) (hc : s.card ≤ 8)
-    (K : ℕ → Subgroup G) (a : ℕ → G) (hi : ∀ d ∈ s, (K d).index = d)
-    (uniform : 3 ∈ s → ∀ d ∈ s, d ≠ 3 →
-      (((Finset.univ.filter (fun g : G => g * (a 3)⁻¹ ∈ K 3)) ∩
-        (Finset.univ.filter (fun g : G => g * (a d)⁻¹ ∈ K d))).card : ℚ) =
-        (Nat.card G : ℚ) / ((3 * d : ℕ) : ℚ)) :
-    ((s.biUnion (fun d => Finset.univ.filter (fun g : G => g * (a d)⁻¹ ∈ K d))).card : ℚ) ≤
-      (1183 / 1188) * (Nat.card G : ℚ) := by
-  by_cases both : 3 ∈ s ∧ 4 ∈ s
-  · exact eight_coset_union_bound_uniform_three s hl hc both.1 both.2 K a hi (uniform both.1)
-  · exact (eight_coset_union_bound_missing s hl hc both K a hi).trans
-      (mul_le_mul_of_nonneg_right (by norm_num : (59 / 60 : ℚ) ≤ 1183 / 1188) (Nat.cast_nonneg _))
-
-theorem eight_cosets_do_not_cover_of_three_overlap {G : Type*} [Group G] [Fintype G]
-    (s : Finset ℕ) (hl : ∀ d ∈ s, 3 ≤ d) (hc : s.card ≤ 8)
-    (K : ℕ → Subgroup G) (a : ℕ → G) (hi : ∀ d ∈ s, (K d).index = d)
-    (uniform : 3 ∈ s → ∀ d ∈ s, d ≠ 3 →
-      (((Finset.univ.filter (fun g : G => g * (a 3)⁻¹ ∈ K 3)) ∩
-        (Finset.univ.filter (fun g : G => g * (a d)⁻¹ ∈ K d))).card : ℚ) =
-        (Nat.card G : ℚ) / ((3 * d : ℕ) : ℚ)) :
-    ∃ g : G, ∀ d ∈ s, g * (a d)⁻¹ ∉ K d := by
-  classical
-  let B (d : ℕ) : Finset G := Finset.univ.filter (fun g => g * (a d)⁻¹ ∈ K d)
-  have bound := eight_coset_union_bound_of_three_overlap s hl hc K a hi uniform
-  have pos : (0 : ℚ) < (Nat.card G : ℚ) := by exact_mod_cast (Nat.card_pos (α := G))
-  have hlt : ((s.biUnion B).card : ℚ) < (Nat.card G : ℚ) := by
-    change ((s.biUnion B).card : ℚ) ≤ (1183 / 1188) * (Nat.card G : ℚ) at bound
-    nlinarith
-  have hnat : (s.biUnion B).card < (Finset.univ : Finset G).card := by
-    rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
-    exact_mod_cast hlt
-  obtain ⟨g, _, hg⟩ := Finset.exists_mem_notMem_of_card_lt_card hnat
-  refine ⟨g, ?_⟩
-  intro d hd hmem
-  apply hg
-  exact Finset.mem_biUnion.mpr ⟨d, hd, by simpa [B] using hmem⟩
-
-
 /-- A full pairwise intersection gives a coset of the same index inside the second subgroup. -/
 theorem coset_restriction_of_full_intersection {G : Type*} [Group G] [Fintype G]
     (K L : Subgroup G) (a b : G)
@@ -1188,63 +346,6 @@ theorem coset_avoid_coprime_anchors_ratio {G I : Type*} [Group G] [Fintype G] [F
   simp only [index_eq]
 
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 4000000 in
-theorem nine_joint_anchor_numeric_bound (A : Finset ℕ)
-    (hA : A ⊆ ({3, 4, 5, 7, 11} : Finset ℕ)) :
-    (1 - ∏ b ∈ A, (1 - (1 : ℚ) / b)) + (9 - (A.card : ℚ)) / 18 +
-      (∑ d ∈ ({6, 8, 9, 10, 12, 13, 14, 15, 16, 17} : Finset ℕ),
-        max (((∏ b ∈ A.filter (fun b => b = 3 ∨ Nat.Coprime b d), (1 - (1 : ℚ) / b)) / d) - 1 / 18) 0)
-      ≤ 21839 / 21840 := by
-  have check : ∀ A ∈ ({3, 4, 5, 7, 11} : Finset ℕ).powerset,
-      (1 - ∏ b ∈ A, (1 - (1 : ℚ) / b)) + (9 - (A.card : ℚ)) / 18 +
-        (∑ d ∈ ({6, 8, 9, 10, 12, 13, 14, 15, 16, 17} : Finset ℕ),
-          max (((∏ b ∈ A.filter (fun b => b = 3 ∨ Nat.Coprime b d), (1 - (1 : ℚ) / b)) / d) - 1 / 18) 0)
-        ≤ 21839 / 21840 := by
-    intro A hmem
-    fin_cases hmem <;> norm_num [Finset.prod_filter, Finset.prod_insert,
-      Finset.sum_insert, Nat.coprime_iff_gcd_eq_one]
-  exact check A (Finset.mem_powerset.mpr hA)
-
-set_option maxHeartbeats 1000000 in
-theorem sum_remaining_joint_cost_le (R : Finset ℕ) (lower : ∀ d ∈ R, 3 ≤ d)
-    (outside : ∀ d ∈ R, d ∉ ({3, 4, 5, 7, 11} : Finset ℕ))
-    (f : ℕ → ℚ) (hf : ∀ d ∈ R, f d ≤ (1 : ℚ) / d) :
-    (∑ d ∈ R, f d) ≤ (R.card : ℚ) / 18 +
-      ∑ d ∈ ({6, 8, 9, 10, 12, 13, 14, 15, 16, 17} : Finset ℕ), max (f d - 1 / 18) 0 := by
-  let small : Finset ℕ := {6, 8, 9, 10, 12, 13, 14, 15, 16, 17}
-  have term (d : ℕ) (hd : d ∈ R) :
-      f d ≤ 1 / 18 + (if d ∈ small then max (f d - 1 / 18) 0 else 0) := by
-    have hd3 := lower d hd
-    have hout := outside d hd
-    rcases lt_or_ge d 18 with h | h
-    · have hs : d ∈ small := by
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hout
-        simp only [small, Finset.mem_insert, Finset.mem_singleton]
-        omega
-      rw [if_pos hs]
-      exact (sub_le_iff_le_add').mp (le_max_left (f d - 1 / 18) 0)
-    · have hs : d ∉ small := by
-        simp only [small, Finset.mem_insert, Finset.mem_singleton]
-        omega
-      rw [if_neg hs, add_zero]
-      exact (hf d hd).trans (one_div_le_one_div_of_le (by norm_num) (by exact_mod_cast h))
-  have extra : (∑ d ∈ R, if d ∈ small then max (f d - 1 / 18) 0 else 0) ≤
-      ∑ d ∈ small, max (f d - 1 / 18) 0 := by
-    rw [← Finset.sum_filter]
-    apply Finset.sum_le_sum_of_subset_of_nonneg
-    · intro d hd
-      exact (Finset.mem_filter.mp hd).2
-    · intro d _ _
-      exact le_max_right _ _
-  calc
-    _ ≤ ∑ d ∈ R, (1 / 18 + (if d ∈ small then max (f d - 1 / 18) 0 else 0)) :=
-      Finset.sum_le_sum term
-    _ = (R.card : ℚ) / 18 + (∑ d ∈ R, if d ∈ small then max (f d - 1 / 18) 0 else 0) := by
-      simp [Finset.sum_add_distrib, div_eq_mul_inv]
-    _ ≤ _ := by simpa only [small] using add_le_add (le_refl ((R.card : ℚ) / 18)) extra
-
-
 /-- Excluding more anchors can only reduce the residual part of a coset. -/
 theorem coset_sdiff_anchor_union_le {G : Type*} [Group G] [Fintype G]
     (A C : Finset ℕ) (hCA : C ⊆ A) (K : ℕ → Subgroup G) (a : ℕ → G)
@@ -1297,200 +398,266 @@ theorem coset_sdiff_anchor_union_le {G : Type*} [Group G] [Fintype G]
     exact_mod_cast Finset.card_le_card subset
   exact cardle.trans_eq ratio
 
-set_option maxHeartbeats 2000000 in
-theorem nine_coset_union_bound_of_three_overlap {G : Type*} [Group G] [Fintype G]
-    (s : Finset ℕ) (hl : ∀ d ∈ s, 3 ≤ d) (hc : s.card ≤ 9)
-    (K : ℕ → Subgroup G) (a : ℕ → G) (hi : ∀ d ∈ s, (K d).index = d)
-    (uniform : 3 ∈ s → ∀ d ∈ s, d ≠ 3 →
-      (((Finset.univ.filter (fun g : G => g * (a 3)⁻¹ ∈ K 3)) ∩
-        (Finset.univ.filter (fun g : G => g * (a d)⁻¹ ∈ K d))).card : ℚ) =
-        (Nat.card G : ℚ) / ((3 * d : ℕ) : ℚ)) :
-    ((s.biUnion (fun d => Finset.univ.filter (fun g : G => g * (a d)⁻¹ ∈ K d))).card : ℚ) ≤
-      (21839 / 21840) * (Nat.card G : ℚ) := by
-  classical
-  let T : Finset ℕ := {3, 4, 5, 7, 11}
-  let A := s ∩ T
-  let R := s \ T
-  let B (d : ℕ) : Finset G := Finset.univ.filter (fun g => g * (a d)⁻¹ ∈ K d)
-  let U := A.biUnion B
-  let Q : ℚ := Nat.card G
-  let C (d : ℕ) := A.filter (fun p => p = 3 ∨ Nat.Coprime p d)
-  let f (d : ℕ) : ℚ := (∏ p ∈ C d, (1 - (1 : ℚ) / p)) / d
-  have hQ : 0 ≤ Q := Nat.cast_nonneg _
-  have hAs : A ⊆ s := Finset.inter_subset_left
-  have hAT : A ⊆ T := Finset.inter_subset_right
-  have hRs : R ⊆ s := Finset.sdiff_subset
-  have hRlow : ∀ d ∈ R, 3 ≤ d := fun d hd => hl d (hRs hd)
-  have hRout : ∀ d ∈ R, d ∉ T := fun _ hd => (Finset.mem_sdiff.mp hd).2
-  have hcard : (R.card : ℚ) ≤ 9 - (A.card : ℚ) := by
-    have hpart := Finset.card_inter_add_card_sdiff s T
-    have hn : A.card + R.card ≤ 9 := by
-      change (s ∩ T).card + (s \ T).card ≤ 9
-      rw [hpart]
-      exact hc
-    have hq : (A.card : ℚ) + (R.card : ℚ) ≤ 9 := by exact_mod_cast hn
-    linarith
-  have pairT : (T : Set ℕ).Pairwise fun d e => d.Coprime e := by
-    change ∀ d ∈ T, ∀ e ∈ T, d ≠ e → d.Coprime e
-    decide
-  have pairA : (A : Set ℕ).Pairwise fun d e => d.Coprime e :=
-    fun _ hd _ he hne => pairT (hAT hd) (hAT he) hne
-  have hU : (U.card : ℚ) = Q * (1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) := by
-    simpa only [U, B, Q] using coprime_coset_union_finset_ratio A K a
-      (fun d hd => hi d (hAs hd)) pairA
-  have hAll : U ∪ R.biUnion B = s.biUnion B := by
-    ext g
-    simp only [U, Finset.mem_union, Finset.mem_biUnion]
-    constructor
-    · rintro (⟨d, hd, hg⟩ | ⟨d, hd, hg⟩)
-      · exact ⟨d, hAs hd, hg⟩
-      · exact ⟨d, hRs hd, hg⟩
-    · rintro ⟨d, hd, hg⟩
-      by_cases ht : d ∈ T
-      · exact Or.inl ⟨d, Finset.mem_inter.mpr ⟨hd, ht⟩, hg⟩
-      · exact Or.inr ⟨d, Finset.mem_sdiff.mpr ⟨hd, ht⟩, hg⟩
-  have residual (d : ℕ) (hd : d ∈ R) : ((B d \ U).card : ℚ) ≤ Q * f d := by
-    have hCA : C d ⊆ A := Finset.filter_subset _ _
-    have pairC : (C d : Set ℕ).Pairwise fun p q => p.Coprime q :=
-      fun _ hp _ hq hne => pairA (hCA hp) (hCA hq) hne
-    have full (p : ℕ) (hp : p ∈ C d) :
-        (Nat.card {g : G // g * (a p)⁻¹ ∈ K p ∧ g * (a d)⁻¹ ∈ K d} : ℚ) =
-          (Nat.card G : ℚ) / ((p * (K d).index : ℕ) : ℚ) := by
-      have hps := hAs (hCA hp)
-      obtain ⟨_, good⟩ := Finset.mem_filter.mp hp
-      rcases good with rfl | cop
-      · have hd3 : d ≠ 3 := by
-          intro he
-          have ho := hRout d hd
-          subst d
-          exact ho (by simp [T])
-        have h := uniform hps d (hRs hd) hd3
-        simpa only [Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.filter_and,
-          hi d (hRs hd)] using h
-      · have cop' : (K p).index.Coprime (K d).index := by
-          rw [hi p hps, hi d (hRs hd)]
-          exact cop
-        have h := right_coset_inter_card_ratio (K p) (K d) cop' (a p) (a d)
-        simpa only [Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.filter_and,
-          hi p hps] using h
-    have bound := coset_sdiff_anchor_union_le A (C d) hCA K a
-      (fun p hp => hi p (hAs (hCA hp))) pairC (K d) (a d) full
-    simpa [B, U, Q, f, hi d (hRs hd), div_eq_mul_inv, mul_assoc, mul_comm, mul_left_comm] using bound
-  have star : ((s.biUnion B).card : ℚ) + (∑ d ∈ R, ((U ∩ B d).card : ℚ)) ≤
-      (U.card : ℚ) + ∑ d ∈ R, ((B d).card : ℚ) := by
-    have h := card_union_biUnion_add_star_le U B R
-    rw [hAll] at h
-    exact_mod_cast h
-  have partition : (∑ d ∈ R, ((B d).card : ℚ)) =
-      (∑ d ∈ R, ((B d \ U).card : ℚ)) + ∑ d ∈ R, ((U ∩ B d).card : ℚ) := by
-    rw [← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro d _
-    exact_mod_cast (by simpa only [Finset.inter_comm] using (Finset.card_sdiff_add_card_inter (B d) U).symm)
-  rw [partition] at star
-  have residual_sum : (∑ d ∈ R, ((B d \ U).card : ℚ)) ≤ Q * ∑ d ∈ R, f d := by
-    rw [Finset.mul_sum]
-    exact Finset.sum_le_sum residual
-  have bound : ((s.biUnion B).card : ℚ) ≤
-      Q * ((1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) + ∑ d ∈ R, f d) := by
-    rw [mul_add, ← hU]
-    linarith
-  have hf : ∀ d ∈ R, f d ≤ (1 : ℚ) / d := by
-    intro d hd
-    have product : (∏ p ∈ C d, (1 - (1 : ℚ) / p)) ≤ 1 := by
-      apply Finset.prod_le_one
-      · intro p hp
-        have hp3 := hl p (hAs (Finset.mem_filter.mp hp).1)
-        have hp1 : (1 : ℚ) ≤ p := by exact_mod_cast (show 1 ≤ p by omega)
-        have hdiv : (1 : ℚ) / p ≤ 1 := (div_le_one (by positivity)).mpr hp1
-        linarith
-      · intro p _
-        have : (0 : ℚ) ≤ (1 : ℚ) / p := by positivity
-        linarith
-    exact div_le_div_of_nonneg_right product (Nat.cast_nonneg d)
-  have remaining := sum_remaining_joint_cost_le R hRlow hRout f hf
-  have numeric := nine_joint_anchor_numeric_bound A hAT
-  have total : (1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) + ∑ d ∈ R, f d ≤ 21839 / 21840 := by
-    change (1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) + (9 - (A.card : ℚ)) / 18 +
-      (∑ d ∈ ({6, 8, 9, 10, 12, 13, 14, 15, 16, 17} : Finset ℕ), max (f d - 1 / 18) 0)
-      ≤ 21839 / 21840 at numeric
-    linarith
-  exact bound.trans (by simpa only [mul_comm] using mul_le_mul_of_nonneg_left total hQ)
-
-theorem nine_cosets_do_not_cover_of_three_overlap {G : Type*} [Group G] [Fintype G]
-    (s : Finset ℕ) (hl : ∀ d ∈ s, 3 ≤ d) (hc : s.card ≤ 9)
-    (K : ℕ → Subgroup G) (a : ℕ → G) (hi : ∀ d ∈ s, (K d).index = d)
-    (uniform : 3 ∈ s → ∀ d ∈ s, d ≠ 3 →
-      (((Finset.univ.filter (fun g : G => g * (a 3)⁻¹ ∈ K 3)) ∩
-        (Finset.univ.filter (fun g : G => g * (a d)⁻¹ ∈ K d))).card : ℚ) =
-        (Nat.card G : ℚ) / ((3 * d : ℕ) : ℚ)) :
-    ∃ g : G, ∀ d ∈ s, g * (a d)⁻¹ ∉ K d := by
-  classical
-  let B (d : ℕ) : Finset G := Finset.univ.filter (fun g => g * (a d)⁻¹ ∈ K d)
-  have bound := nine_coset_union_bound_of_three_overlap s hl hc K a hi uniform
-  have pos : (0 : ℚ) < (Nat.card G : ℚ) := by exact_mod_cast (Nat.card_pos (α := G))
-  have hlt : ((s.biUnion B).card : ℚ) < (Nat.card G : ℚ) := by
-    change ((s.biUnion B).card : ℚ) ≤ (21839 / 21840) * (Nat.card G : ℚ) at bound
-    nlinarith
-  have hnat : (s.biUnion B).card < (Finset.univ : Finset G).card := by
-    rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
-    exact_mod_cast hlt
-  obtain ⟨g, _, hg⟩ := Finset.exists_mem_notMem_of_card_lt_card hnat
-  refine ⟨g, ?_⟩
-  intro d hd hmem
-  apply hg
-  exact Finset.mem_biUnion.mpr ⟨d, hd, by simpa [B] using hmem⟩
-
 
 
 set_option maxRecDepth 50000 in
-set_option maxHeartbeats 20000000 in
-theorem twelve_joint_anchor_numeric_bound (A : Finset ℕ)
-    (hA : A ⊆ ({3, 4, 5, 7, 11, 13, 17} : Finset ℕ)) (cutoff : ℕ)
-    (hcutoff : cutoff = if 3 ∈ A then (if 4 ∈ A then 40 else 34) else (if 4 ∈ A then 30 else 24)) :
-    (1 - ∏ b ∈ A, (1 - (1 : ℚ) / b)) + (12 - (A.card : ℚ)) / cutoff +
-      (∑ d ∈ ({6, 8, 9, 10, 12, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39} : Finset ℕ),
+set_option maxHeartbeats 4000000 in
+theorem adaptive_numeric_0_0 (P : Finset ℕ) (hP : P ⊆ ({5, 7, 11} : Finset ℕ)) :
+    let A : Finset ℕ := P ∪ (if 0 = 0 then ∅ else {0}) ∪ (if 0 = 0 then ∅ else {0})
+    let F : Finset ℕ := ({5, 7, 11} : Finset ℕ) ∪ ({4} ∪ if 0 = 4 then ∅ else {8}) ∪ ({3} ∪ if 0 = 3 then ∅ else {9})
+    let cutoff : ℕ := 25
+    (1 - ∏ b ∈ A, (1 - (1 : ℚ) / b)) + (13 - (A.card : ℚ)) / cutoff +
+      (∑ d ∈ (Finset.Icc 3 38 \ F),
         max (((∏ b ∈ A.filter (fun b => b = 3 ∨ b = 4 ∨ Nat.Coprime b d), (1 - (1 : ℚ) / b)) / d) - 1 / cutoff) 0)
-      ≤ 1329 / 1330 := by
-  subst cutoff
-  have check : ∀ A ∈ ({3, 4, 5, 7, 11, 13, 17} : Finset ℕ).powerset,
-      let cutoff : ℕ := if 3 ∈ A then (if 4 ∈ A then 40 else 34) else (if 4 ∈ A then 30 else 24)
-      (1 - ∏ b ∈ A, (1 - (1 : ℚ) / b)) + (12 - (A.card : ℚ)) / cutoff +
-        (∑ d ∈ ({6, 8, 9, 10, 12, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39} : Finset ℕ),
-          max (((∏ b ∈ A.filter (fun b => b = 3 ∨ b = 4 ∨ Nat.Coprime b d), (1 - (1 : ℚ) / b)) / d) - 1 / cutoff) 0)
-        ≤ 1329 / 1330 := by
-    intro A hmem
-    fin_cases hmem <;> norm_num [Finset.prod_filter, Finset.prod_insert,
-      Finset.sum_insert, Nat.coprime_iff_gcd_eq_one]
-  exact check A (Finset.mem_powerset.mpr hA)
+      ≤ 249 / 250 := by
+  have check : ∀ P : ({5, 7, 11} : Finset ℕ).powerset,
+      let P : Finset ℕ := P.val
+    let A : Finset ℕ := P ∪ (if 0 = 0 then ∅ else {0}) ∪ (if 0 = 0 then ∅ else {0})
+    let F : Finset ℕ := ({5, 7, 11} : Finset ℕ) ∪ ({4} ∪ if 0 = 4 then ∅ else {8}) ∪ ({3} ∪ if 0 = 3 then ∅ else {9})
+    let cutoff : ℕ := 25
+    (1 - ∏ b ∈ A, (1 - (1 : ℚ) / b)) + (13 - (A.card : ℚ)) / cutoff +
+      (∑ d ∈ (Finset.Icc 3 38 \ F),
+        max (((∏ b ∈ A.filter (fun b => b = 3 ∨ b = 4 ∨ Nat.Coprime b d), (1 - (1 : ℚ) / b)) / d) - 1 / cutoff) 0)
+      ≤ 249 / 250 := by
+    decide +kernel
+  exact check ⟨P, Finset.mem_powerset.mpr hP⟩
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 4000000 in
+theorem adaptive_numeric_0_3 (P : Finset ℕ) (hP : P ⊆ ({5, 7, 11} : Finset ℕ)) :
+    let A : Finset ℕ := P ∪ (if 0 = 0 then ∅ else {0}) ∪ (if 3 = 0 then ∅ else {3})
+    let F : Finset ℕ := ({5, 7, 11} : Finset ℕ) ∪ ({4} ∪ if 0 = 4 then ∅ else {8}) ∪ ({3} ∪ if 3 = 3 then ∅ else {9})
+    let cutoff : ℕ := 34
+    (1 - ∏ b ∈ A, (1 - (1 : ℚ) / b)) + (13 - (A.card : ℚ)) / cutoff +
+      (∑ d ∈ (Finset.Icc 3 38 \ F),
+        max (((∏ b ∈ A.filter (fun b => b = 3 ∨ b = 4 ∨ Nat.Coprime b d), (1 - (1 : ℚ) / b)) / d) - 1 / cutoff) 0)
+      ≤ 249 / 250 := by
+  have check : ∀ P : ({5, 7, 11} : Finset ℕ).powerset,
+      let P : Finset ℕ := P.val
+    let A : Finset ℕ := P ∪ (if 0 = 0 then ∅ else {0}) ∪ (if 3 = 0 then ∅ else {3})
+    let F : Finset ℕ := ({5, 7, 11} : Finset ℕ) ∪ ({4} ∪ if 0 = 4 then ∅ else {8}) ∪ ({3} ∪ if 3 = 3 then ∅ else {9})
+    let cutoff : ℕ := 34
+    (1 - ∏ b ∈ A, (1 - (1 : ℚ) / b)) + (13 - (A.card : ℚ)) / cutoff +
+      (∑ d ∈ (Finset.Icc 3 38 \ F),
+        max (((∏ b ∈ A.filter (fun b => b = 3 ∨ b = 4 ∨ Nat.Coprime b d), (1 - (1 : ℚ) / b)) / d) - 1 / cutoff) 0)
+      ≤ 249 / 250 := by
+    decide +kernel
+  exact check ⟨P, Finset.mem_powerset.mpr hP⟩
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 4000000 in
+theorem adaptive_numeric_0_9 (P : Finset ℕ) (hP : P ⊆ ({5, 7, 11} : Finset ℕ)) :
+    let A : Finset ℕ := P ∪ (if 0 = 0 then ∅ else {0}) ∪ (if 9 = 0 then ∅ else {9})
+    let F : Finset ℕ := ({5, 7, 11} : Finset ℕ) ∪ ({4} ∪ if 0 = 4 then ∅ else {8}) ∪ ({3} ∪ if 9 = 3 then ∅ else {9})
+    let cutoff : ℕ := 26
+    (1 - ∏ b ∈ A, (1 - (1 : ℚ) / b)) + (13 - (A.card : ℚ)) / cutoff +
+      (∑ d ∈ (Finset.Icc 3 38 \ F),
+        max (((∏ b ∈ A.filter (fun b => b = 3 ∨ b = 4 ∨ Nat.Coprime b d), (1 - (1 : ℚ) / b)) / d) - 1 / cutoff) 0)
+      ≤ 249 / 250 := by
+  have check : ∀ P : ({5, 7, 11} : Finset ℕ).powerset,
+      let P : Finset ℕ := P.val
+    let A : Finset ℕ := P ∪ (if 0 = 0 then ∅ else {0}) ∪ (if 9 = 0 then ∅ else {9})
+    let F : Finset ℕ := ({5, 7, 11} : Finset ℕ) ∪ ({4} ∪ if 0 = 4 then ∅ else {8}) ∪ ({3} ∪ if 9 = 3 then ∅ else {9})
+    let cutoff : ℕ := 26
+    (1 - ∏ b ∈ A, (1 - (1 : ℚ) / b)) + (13 - (A.card : ℚ)) / cutoff +
+      (∑ d ∈ (Finset.Icc 3 38 \ F),
+        max (((∏ b ∈ A.filter (fun b => b = 3 ∨ b = 4 ∨ Nat.Coprime b d), (1 - (1 : ℚ) / b)) / d) - 1 / cutoff) 0)
+      ≤ 249 / 250 := by
+    decide +kernel
+  exact check ⟨P, Finset.mem_powerset.mpr hP⟩
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 4000000 in
+theorem adaptive_numeric_4_0 (P : Finset ℕ) (hP : P ⊆ ({5, 7, 11} : Finset ℕ)) :
+    let A : Finset ℕ := P ∪ (if 4 = 0 then ∅ else {4}) ∪ (if 0 = 0 then ∅ else {0})
+    let F : Finset ℕ := ({5, 7, 11} : Finset ℕ) ∪ ({4} ∪ if 4 = 4 then ∅ else {8}) ∪ ({3} ∪ if 0 = 3 then ∅ else {9})
+    let cutoff : ℕ := 30
+    (1 - ∏ b ∈ A, (1 - (1 : ℚ) / b)) + (13 - (A.card : ℚ)) / cutoff +
+      (∑ d ∈ (Finset.Icc 3 38 \ F),
+        max (((∏ b ∈ A.filter (fun b => b = 3 ∨ b = 4 ∨ Nat.Coprime b d), (1 - (1 : ℚ) / b)) / d) - 1 / cutoff) 0)
+      ≤ 249 / 250 := by
+  have check : ∀ P : ({5, 7, 11} : Finset ℕ).powerset,
+      let P : Finset ℕ := P.val
+    let A : Finset ℕ := P ∪ (if 4 = 0 then ∅ else {4}) ∪ (if 0 = 0 then ∅ else {0})
+    let F : Finset ℕ := ({5, 7, 11} : Finset ℕ) ∪ ({4} ∪ if 4 = 4 then ∅ else {8}) ∪ ({3} ∪ if 0 = 3 then ∅ else {9})
+    let cutoff : ℕ := 30
+    (1 - ∏ b ∈ A, (1 - (1 : ℚ) / b)) + (13 - (A.card : ℚ)) / cutoff +
+      (∑ d ∈ (Finset.Icc 3 38 \ F),
+        max (((∏ b ∈ A.filter (fun b => b = 3 ∨ b = 4 ∨ Nat.Coprime b d), (1 - (1 : ℚ) / b)) / d) - 1 / cutoff) 0)
+      ≤ 249 / 250 := by
+    decide +kernel
+  exact check ⟨P, Finset.mem_powerset.mpr hP⟩
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 4000000 in
+theorem adaptive_numeric_4_3 (P : Finset ℕ) (hP : P ⊆ ({5, 7, 11} : Finset ℕ)) :
+    let A : Finset ℕ := P ∪ (if 4 = 0 then ∅ else {4}) ∪ (if 3 = 0 then ∅ else {3})
+    let F : Finset ℕ := ({5, 7, 11} : Finset ℕ) ∪ ({4} ∪ if 4 = 4 then ∅ else {8}) ∪ ({3} ∪ if 3 = 3 then ∅ else {9})
+    let cutoff : ℕ := 39
+    (1 - ∏ b ∈ A, (1 - (1 : ℚ) / b)) + (13 - (A.card : ℚ)) / cutoff +
+      (∑ d ∈ (Finset.Icc 3 38 \ F),
+        max (((∏ b ∈ A.filter (fun b => b = 3 ∨ b = 4 ∨ Nat.Coprime b d), (1 - (1 : ℚ) / b)) / d) - 1 / cutoff) 0)
+      ≤ 249 / 250 := by
+  have check : ∀ P : ({5, 7, 11} : Finset ℕ).powerset,
+      let P : Finset ℕ := P.val
+    let A : Finset ℕ := P ∪ (if 4 = 0 then ∅ else {4}) ∪ (if 3 = 0 then ∅ else {3})
+    let F : Finset ℕ := ({5, 7, 11} : Finset ℕ) ∪ ({4} ∪ if 4 = 4 then ∅ else {8}) ∪ ({3} ∪ if 3 = 3 then ∅ else {9})
+    let cutoff : ℕ := 39
+    (1 - ∏ b ∈ A, (1 - (1 : ℚ) / b)) + (13 - (A.card : ℚ)) / cutoff +
+      (∑ d ∈ (Finset.Icc 3 38 \ F),
+        max (((∏ b ∈ A.filter (fun b => b = 3 ∨ b = 4 ∨ Nat.Coprime b d), (1 - (1 : ℚ) / b)) / d) - 1 / cutoff) 0)
+      ≤ 249 / 250 := by
+    decide +kernel
+  exact check ⟨P, Finset.mem_powerset.mpr hP⟩
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 4000000 in
+theorem adaptive_numeric_4_9 (P : Finset ℕ) (hP : P ⊆ ({5, 7, 11} : Finset ℕ)) :
+    let A : Finset ℕ := P ∪ (if 4 = 0 then ∅ else {4}) ∪ (if 9 = 0 then ∅ else {9})
+    let F : Finset ℕ := ({5, 7, 11} : Finset ℕ) ∪ ({4} ∪ if 4 = 4 then ∅ else {8}) ∪ ({3} ∪ if 9 = 3 then ∅ else {9})
+    let cutoff : ℕ := 30
+    (1 - ∏ b ∈ A, (1 - (1 : ℚ) / b)) + (13 - (A.card : ℚ)) / cutoff +
+      (∑ d ∈ (Finset.Icc 3 38 \ F),
+        max (((∏ b ∈ A.filter (fun b => b = 3 ∨ b = 4 ∨ Nat.Coprime b d), (1 - (1 : ℚ) / b)) / d) - 1 / cutoff) 0)
+      ≤ 249 / 250 := by
+  have check : ∀ P : ({5, 7, 11} : Finset ℕ).powerset,
+      let P : Finset ℕ := P.val
+    let A : Finset ℕ := P ∪ (if 4 = 0 then ∅ else {4}) ∪ (if 9 = 0 then ∅ else {9})
+    let F : Finset ℕ := ({5, 7, 11} : Finset ℕ) ∪ ({4} ∪ if 4 = 4 then ∅ else {8}) ∪ ({3} ∪ if 9 = 3 then ∅ else {9})
+    let cutoff : ℕ := 30
+    (1 - ∏ b ∈ A, (1 - (1 : ℚ) / b)) + (13 - (A.card : ℚ)) / cutoff +
+      (∑ d ∈ (Finset.Icc 3 38 \ F),
+        max (((∏ b ∈ A.filter (fun b => b = 3 ∨ b = 4 ∨ Nat.Coprime b d), (1 - (1 : ℚ) / b)) / d) - 1 / cutoff) 0)
+      ≤ 249 / 250 := by
+    decide +kernel
+  exact check ⟨P, Finset.mem_powerset.mpr hP⟩
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 4000000 in
+theorem adaptive_numeric_8_0 (P : Finset ℕ) (hP : P ⊆ ({5, 7, 11} : Finset ℕ)) :
+    let A : Finset ℕ := P ∪ (if 8 = 0 then ∅ else {8}) ∪ (if 0 = 0 then ∅ else {0})
+    let F : Finset ℕ := ({5, 7, 11} : Finset ℕ) ∪ ({4} ∪ if 8 = 4 then ∅ else {8}) ∪ ({3} ∪ if 0 = 3 then ∅ else {9})
+    let cutoff : ℕ := 26
+    (1 - ∏ b ∈ A, (1 - (1 : ℚ) / b)) + (13 - (A.card : ℚ)) / cutoff +
+      (∑ d ∈ (Finset.Icc 3 38 \ F),
+        max (((∏ b ∈ A.filter (fun b => b = 3 ∨ b = 4 ∨ Nat.Coprime b d), (1 - (1 : ℚ) / b)) / d) - 1 / cutoff) 0)
+      ≤ 249 / 250 := by
+  have check : ∀ P : ({5, 7, 11} : Finset ℕ).powerset,
+      let P : Finset ℕ := P.val
+    let A : Finset ℕ := P ∪ (if 8 = 0 then ∅ else {8}) ∪ (if 0 = 0 then ∅ else {0})
+    let F : Finset ℕ := ({5, 7, 11} : Finset ℕ) ∪ ({4} ∪ if 8 = 4 then ∅ else {8}) ∪ ({3} ∪ if 0 = 3 then ∅ else {9})
+    let cutoff : ℕ := 26
+    (1 - ∏ b ∈ A, (1 - (1 : ℚ) / b)) + (13 - (A.card : ℚ)) / cutoff +
+      (∑ d ∈ (Finset.Icc 3 38 \ F),
+        max (((∏ b ∈ A.filter (fun b => b = 3 ∨ b = 4 ∨ Nat.Coprime b d), (1 - (1 : ℚ) / b)) / d) - 1 / cutoff) 0)
+      ≤ 249 / 250 := by
+    decide +kernel
+  exact check ⟨P, Finset.mem_powerset.mpr hP⟩
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 4000000 in
+theorem adaptive_numeric_8_3 (P : Finset ℕ) (hP : P ⊆ ({5, 7, 11} : Finset ℕ)) :
+    let A : Finset ℕ := P ∪ (if 8 = 0 then ∅ else {8}) ∪ (if 3 = 0 then ∅ else {3})
+    let F : Finset ℕ := ({5, 7, 11} : Finset ℕ) ∪ ({4} ∪ if 8 = 4 then ∅ else {8}) ∪ ({3} ∪ if 3 = 3 then ∅ else {9})
+    let cutoff : ℕ := 34
+    (1 - ∏ b ∈ A, (1 - (1 : ℚ) / b)) + (13 - (A.card : ℚ)) / cutoff +
+      (∑ d ∈ (Finset.Icc 3 38 \ F),
+        max (((∏ b ∈ A.filter (fun b => b = 3 ∨ b = 4 ∨ Nat.Coprime b d), (1 - (1 : ℚ) / b)) / d) - 1 / cutoff) 0)
+      ≤ 249 / 250 := by
+  have check : ∀ P : ({5, 7, 11} : Finset ℕ).powerset,
+      let P : Finset ℕ := P.val
+    let A : Finset ℕ := P ∪ (if 8 = 0 then ∅ else {8}) ∪ (if 3 = 0 then ∅ else {3})
+    let F : Finset ℕ := ({5, 7, 11} : Finset ℕ) ∪ ({4} ∪ if 8 = 4 then ∅ else {8}) ∪ ({3} ∪ if 3 = 3 then ∅ else {9})
+    let cutoff : ℕ := 34
+    (1 - ∏ b ∈ A, (1 - (1 : ℚ) / b)) + (13 - (A.card : ℚ)) / cutoff +
+      (∑ d ∈ (Finset.Icc 3 38 \ F),
+        max (((∏ b ∈ A.filter (fun b => b = 3 ∨ b = 4 ∨ Nat.Coprime b d), (1 - (1 : ℚ) / b)) / d) - 1 / cutoff) 0)
+      ≤ 249 / 250 := by
+    decide +kernel
+  exact check ⟨P, Finset.mem_powerset.mpr hP⟩
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 4000000 in
+theorem adaptive_numeric_8_9 (P : Finset ℕ) (hP : P ⊆ ({5, 7, 11} : Finset ℕ)) :
+    let A : Finset ℕ := P ∪ (if 8 = 0 then ∅ else {8}) ∪ (if 9 = 0 then ∅ else {9})
+    let F : Finset ℕ := ({5, 7, 11} : Finset ℕ) ∪ ({4} ∪ if 8 = 4 then ∅ else {8}) ∪ ({3} ∪ if 9 = 3 then ∅ else {9})
+    let cutoff : ℕ := 26
+    (1 - ∏ b ∈ A, (1 - (1 : ℚ) / b)) + (13 - (A.card : ℚ)) / cutoff +
+      (∑ d ∈ (Finset.Icc 3 38 \ F),
+        max (((∏ b ∈ A.filter (fun b => b = 3 ∨ b = 4 ∨ Nat.Coprime b d), (1 - (1 : ℚ) / b)) / d) - 1 / cutoff) 0)
+      ≤ 249 / 250 := by
+  have check : ∀ P : ({5, 7, 11} : Finset ℕ).powerset,
+      let P : Finset ℕ := P.val
+    let A : Finset ℕ := P ∪ (if 8 = 0 then ∅ else {8}) ∪ (if 9 = 0 then ∅ else {9})
+    let F : Finset ℕ := ({5, 7, 11} : Finset ℕ) ∪ ({4} ∪ if 8 = 4 then ∅ else {8}) ∪ ({3} ∪ if 9 = 3 then ∅ else {9})
+    let cutoff : ℕ := 26
+    (1 - ∏ b ∈ A, (1 - (1 : ℚ) / b)) + (13 - (A.card : ℚ)) / cutoff +
+      (∑ d ∈ (Finset.Icc 3 38 \ F),
+        max (((∏ b ∈ A.filter (fun b => b = 3 ∨ b = 4 ∨ Nat.Coprime b d), (1 - (1 : ℚ) / b)) / d) - 1 / cutoff) 0)
+      ≤ 249 / 250 := by
+    decide +kernel
+  exact check ⟨P, Finset.mem_powerset.mpr hP⟩
+
+set_option maxHeartbeats 2000000 in
+theorem thirteen_adaptive_numeric_bound
+    (p2 p3 : ℕ) (hp2 : p2 ∈ ({0, 4, 8} : Finset ℕ)) (hp3 : p3 ∈ ({0, 3, 9} : Finset ℕ))
+    (P : Finset ℕ) (hP : P ⊆ ({5, 7, 11} : Finset ℕ)) :
+    let A : Finset ℕ := P ∪ (if p2 = 0 then ∅ else {p2}) ∪ (if p3 = 0 then ∅ else {p3})
+    let F : Finset ℕ := ({5, 7, 11} : Finset ℕ) ∪ ({4} ∪ if p2 = 4 then ∅ else {8}) ∪ ({3} ∪ if p3 = 3 then ∅ else {9})
+    let cutoff : ℕ := if p2 = 0 then (if p3 = 0 then 25 else if p3 = 3 then 34 else 26) else if p2 = 4 then (if p3 = 0 then 30 else if p3 = 3 then 39 else 30) else (if p3 = 0 then 26 else if p3 = 3 then 34 else 26)
+    (1 - ∏ b ∈ A, (1 - (1 : ℚ) / b)) + (13 - (A.card : ℚ)) / cutoff +
+      (∑ d ∈ (Finset.Icc 3 38 \ F),
+        max (((∏ b ∈ A.filter (fun b => b = 3 ∨ b = 4 ∨ Nat.Coprime b d), (1 - (1 : ℚ) / b)) / d) - 1 / cutoff) 0)
+      ≤ 249 / 250 := by
+  fin_cases hp2 <;> fin_cases hp3 <;> first
+  | exact adaptive_numeric_0_0 P hP
+  | exact adaptive_numeric_0_3 P hP
+  | exact adaptive_numeric_0_9 P hP
+  | exact adaptive_numeric_4_0 P hP
+  | exact adaptive_numeric_4_3 P hP
+  | exact adaptive_numeric_4_9 P hP
+  | exact adaptive_numeric_8_0 P hP
+  | exact adaptive_numeric_8_3 P hP
+  | exact adaptive_numeric_8_9 P hP
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 2000000 in
+theorem adaptive_anchors_pairwise
+    (p2 p3 : ℕ) (hp2 : p2 ∈ ({0, 4, 8} : Finset ℕ)) (hp3 : p3 ∈ ({0, 3, 9} : Finset ℕ))
+    (P : Finset ℕ) (hP : P ⊆ ({5, 7, 11} : Finset ℕ)) :
+    let A : Finset ℕ := P ∪ (if p2 = 0 then ∅ else {p2}) ∪ (if p3 = 0 then ∅ else {p3})
+    (A : Set ℕ).Pairwise fun p q => p.Coprime q := by
+  have check : ∀ p2 : ({0, 4, 8} : Finset ℕ), ∀ p3 : ({0, 3, 9} : Finset ℕ),
+      let p2 : ℕ := p2.val
+      let p3 : ℕ := p3.val
+      let B : Finset ℕ := {5, 7, 11} ∪
+        (if p2 = 0 then ∅ else {p2}) ∪ (if p3 = 0 then ∅ else {p3})
+      (B : Set ℕ).Pairwise fun p q => p.Coprime q := by
+    decide +kernel
+  let A : Finset ℕ := P ∪ (if p2 = 0 then ∅ else {p2}) ∪ (if p3 = 0 then ∅ else {p3})
+  let B : Finset ℕ := {5, 7, 11} ∪
+    (if p2 = 0 then ∅ else {p2}) ∪ (if p3 = 0 then ∅ else {p3})
+  have sub : A ⊆ B := Finset.union_subset_union (Finset.union_subset_union hP (by rfl)) (by rfl)
+  have pair : (B : Set ℕ).Pairwise fun p q => p.Coprime q := check ⟨p2, hp2⟩ ⟨p3, hp3⟩
+  exact fun _ hp _ hq hne => pair (sub hp) (sub hq) hne
 
 set_option maxHeartbeats 1000000 in
-theorem sum_remaining_twelve_cost_le (R : Finset ℕ) (lower : ∀ d ∈ R, 3 ≤ d)
-    (outside : ∀ d ∈ R, d ∉ ({3, 4, 5, 7, 11, 13, 17} : Finset ℕ))
-    (f : ℕ → ℚ) (hf : ∀ d ∈ R, f d ≤ (1 : ℚ) / d)
-    (cutoff : ℕ) (positive : 0 < cutoff) (upper : cutoff ≤ 40) :
-    (∑ d ∈ R, f d) ≤ (R.card : ℚ) / cutoff +
-      ∑ d ∈ ({6, 8, 9, 10, 12, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39} : Finset ℕ), max (f d - 1 / cutoff) 0 := by
-  let small : Finset ℕ := {6, 8, 9, 10, 12, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39}
+/-- A finite correction set and a reciprocal tail bound control a sum of costs. -/
+theorem sum_cost_le_finite_corrections (R D : Finset ℕ) (f : ℕ → ℚ)
+    (cutoff : ℕ) (positive : 0 < cutoff)
+    (hf : ∀ d ∈ R, f d ≤ (1 : ℚ) / d)
+    (tail : ∀ d ∈ R, d ∉ D → cutoff ≤ d) :
+    (∑ d ∈ R, f d) ≤ (R.card : ℚ) / cutoff + ∑ d ∈ D, max (f d - 1 / cutoff) 0 := by
   have term (d : ℕ) (hd : d ∈ R) :
-      f d ≤ 1 / cutoff + (if d ∈ small then max (f d - 1 / cutoff) 0 else 0) := by
-    have hd3 := lower d hd
-    have hout := outside d hd
-    rcases lt_or_ge d 40 with h | h
-    · have hs : d ∈ small := by
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hout
-        simp only [small, Finset.mem_insert, Finset.mem_singleton]
-        omega
-      rw [if_pos hs]
+      f d ≤ 1 / cutoff + (if d ∈ D then max (f d - 1 / cutoff) 0 else 0) := by
+    by_cases hD : d ∈ D
+    · rw [if_pos hD]
       exact (sub_le_iff_le_add').mp (le_max_left (f d - 1 / cutoff) 0)
-    · have hs : d ∉ small := by
-        simp only [small, Finset.mem_insert, Finset.mem_singleton]
-        omega
-      rw [if_neg hs, add_zero]
+    · rw [if_neg hD, add_zero]
       exact (hf d hd).trans (one_div_le_one_div_of_le (by exact_mod_cast positive)
-        (by exact_mod_cast upper.trans h))
-  have extra : (∑ d ∈ R, if d ∈ small then max (f d - 1 / cutoff) 0 else 0) ≤
-      ∑ d ∈ small, max (f d - 1 / cutoff) 0 := by
+        (by exact_mod_cast tail d hd hD))
+  have extra : (∑ d ∈ R, if d ∈ D then max (f d - 1 / cutoff) 0 else 0) ≤
+      ∑ d ∈ D, max (f d - 1 / cutoff) 0 := by
     rw [← Finset.sum_filter]
     apply Finset.sum_le_sum_of_subset_of_nonneg
     · intro d hd
@@ -1498,16 +665,18 @@ theorem sum_remaining_twelve_cost_le (R : Finset ℕ) (lower : ∀ d ∈ R, 3 �
     · intro d _ _
       exact le_max_right _ _
   calc
-    _ ≤ ∑ d ∈ R, (1 / cutoff + (if d ∈ small then max (f d - 1 / cutoff) 0 else 0)) :=
+    _ ≤ ∑ d ∈ R, (1 / cutoff + (if d ∈ D then max (f d - 1 / cutoff) 0 else 0)) :=
       Finset.sum_le_sum term
-    _ = (R.card : ℚ) / cutoff + (∑ d ∈ R, if d ∈ small then max (f d - 1 / cutoff) 0 else 0) := by
+    _ = (R.card : ℚ) / cutoff + (∑ d ∈ R, if d ∈ D then max (f d - 1 / cutoff) 0 else 0) := by
       simp [Finset.sum_add_distrib, div_eq_mul_inv]
-    _ ≤ _ := by simpa only [small] using add_le_add (le_refl ((R.card : ℚ) / cutoff)) extra
+    _ ≤ _ := add_le_add (le_refl ((R.card : ℚ) / cutoff)) extra
+
 
 
 set_option maxHeartbeats 2000000 in
-theorem twelve_coset_union_bound_of_small_overlap {G : Type*} [Group G] [Fintype G]
-    (s : Finset ℕ) (hl : ∀ d ∈ s, 3 ≤ d) (hc : s.card ≤ 12)
+theorem coset_union_joint_anchor_bound {G : Type*} [Group G] [Fintype G]
+    (s A : Finset ℕ) (hAs : A ⊆ s)
+    (pairA : (A : Set ℕ).Pairwise fun p q => p.Coprime q)
     (K : ℕ → Subgroup G) (a : ℕ → G) (hi : ∀ d ∈ s, (K d).index = d)
     (uniform_three : 3 ∈ s → ∀ d ∈ s, d ≠ 3 →
       (((Finset.univ.filter (fun g : G => g * (a 3)⁻¹ ∈ K 3)) ∩
@@ -1518,35 +687,17 @@ theorem twelve_coset_union_bound_of_small_overlap {G : Type*} [Group G] [Fintype
         (Finset.univ.filter (fun g : G => g * (a d)⁻¹ ∈ K d))).card : ℚ) =
         (Nat.card G : ℚ) / ((4 * d : ℕ) : ℚ)) :
     ((s.biUnion (fun d => Finset.univ.filter (fun g : G => g * (a d)⁻¹ ∈ K d))).card : ℚ) ≤
-      (1329 / 1330) * (Nat.card G : ℚ) := by
+      (Nat.card G : ℚ) * ((1 - ∏ p ∈ A, (1 - (1 : ℚ) / p)) +
+        ∑ d ∈ s \ A, (∏ p ∈ A.filter (fun p => p = 3 ∨ p = 4 ∨ p.Coprime d),
+          (1 - (1 : ℚ) / p)) / d) := by
   classical
-  let T : Finset ℕ := {3, 4, 5, 7, 11, 13, 17}
-  let A := s ∩ T
-  let R := s \ T
+  let R := s \ A
   let B (d : ℕ) : Finset G := Finset.univ.filter (fun g => g * (a d)⁻¹ ∈ K d)
   let U := A.biUnion B
   let Q : ℚ := Nat.card G
   let C (d : ℕ) := A.filter (fun p => p = 3 ∨ p = 4 ∨ Nat.Coprime p d)
   let f (d : ℕ) : ℚ := (∏ p ∈ C d, (1 - (1 : ℚ) / p)) / d
-  have hQ : 0 ≤ Q := Nat.cast_nonneg _
-  have hAs : A ⊆ s := Finset.inter_subset_left
-  have hAT : A ⊆ T := Finset.inter_subset_right
   have hRs : R ⊆ s := Finset.sdiff_subset
-  have hRlow : ∀ d ∈ R, 3 ≤ d := fun d hd => hl d (hRs hd)
-  have hRout : ∀ d ∈ R, d ∉ T := fun _ hd => (Finset.mem_sdiff.mp hd).2
-  have hcard : (R.card : ℚ) ≤ 12 - (A.card : ℚ) := by
-    have hpart := Finset.card_inter_add_card_sdiff s T
-    have hn : A.card + R.card ≤ 12 := by
-      change (s ∩ T).card + (s \ T).card ≤ 12
-      rw [hpart]
-      exact hc
-    have hq : (A.card : ℚ) + (R.card : ℚ) ≤ 12 := by exact_mod_cast hn
-    linarith
-  have pairT : (T : Set ℕ).Pairwise fun d e => d.Coprime e := by
-    change ∀ d ∈ T, ∀ e ∈ T, d ≠ e → d.Coprime e
-    decide
-  have pairA : (A : Set ℕ).Pairwise fun d e => d.Coprime e :=
-    fun _ hd _ he hne => pairT (hAT hd) (hAT he) hne
   have hU : (U.card : ℚ) = Q * (1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) := by
     simpa only [U, B, Q] using coprime_coset_union_finset_ratio A K a
       (fun d hd => hi d (hAs hd)) pairA
@@ -1558,9 +709,9 @@ theorem twelve_coset_union_bound_of_small_overlap {G : Type*} [Group G] [Fintype
       · exact ⟨d, hAs hd, hg⟩
       · exact ⟨d, hRs hd, hg⟩
     · rintro ⟨d, hd, hg⟩
-      by_cases ht : d ∈ T
-      · exact Or.inl ⟨d, Finset.mem_inter.mpr ⟨hd, ht⟩, hg⟩
-      · exact Or.inr ⟨d, Finset.mem_sdiff.mpr ⟨hd, ht⟩, hg⟩
+      by_cases hA : d ∈ A
+      · exact Or.inl ⟨d, hA, hg⟩
+      · exact Or.inr ⟨d, Finset.mem_sdiff.mpr ⟨hd, hA⟩, hg⟩
   have residual (d : ℕ) (hd : d ∈ R) : ((B d \ U).card : ℚ) ≤ Q * f d := by
     have hCA : C d ⊆ A := Finset.filter_subset _ _
     have pairC : (C d : Set ℕ).Pairwise fun p q => p.Coprime q :=
@@ -1573,17 +724,15 @@ theorem twelve_coset_union_bound_of_small_overlap {G : Type*} [Group G] [Fintype
       rcases good with rfl | rfl | cop
       · have hd3 : d ≠ 3 := by
           intro he
-          have ho := hRout d hd
           subst d
-          exact ho (by simp [T])
+          exact (Finset.mem_sdiff.mp hd).2 (hCA hp)
         have h := uniform_three hps d (hRs hd) hd3
         simpa only [Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.filter_and,
           hi d (hRs hd)] using h
       · have hd4 : d ≠ 4 := by
           intro he
-          have ho := hRout d hd
           subst d
-          exact ho (by simp [T])
+          exact (Finset.mem_sdiff.mp hd).2 (hCA hp)
         have h := uniform_four hps d (hRs hd) hd4
         simpa only [Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.filter_and,
           hi d (hRs hd)] using h
@@ -1611,13 +760,79 @@ theorem twelve_coset_union_bound_of_small_overlap {G : Type*} [Group G] [Fintype
   have residual_sum : (∑ d ∈ R, ((B d \ U).card : ℚ)) ≤ Q * ∑ d ∈ R, f d := by
     rw [Finset.mul_sum]
     exact Finset.sum_le_sum residual
-  have bound : ((s.biUnion B).card : ℚ) ≤
-      Q * ((1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) + ∑ d ∈ R, f d) := by
-    rw [mul_add, ← hU]
+  change ((s.biUnion B).card : ℚ) ≤
+    Q * ((1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) + ∑ d ∈ R, f d)
+  rw [mul_add, ← hU]
+  linarith
+
+set_option maxHeartbeats 2000000 in
+theorem thirteen_coset_union_bound_of_small_overlap {G : Type*} [Group G] [Fintype G]
+    (s : Finset ℕ) (hl : ∀ d ∈ s, 3 ≤ d) (hc : s.card ≤ 13)
+    (K : ℕ → Subgroup G) (a : ℕ → G) (hi : ∀ d ∈ s, (K d).index = d)
+    (uniform_three : 3 ∈ s → ∀ d ∈ s, d ≠ 3 →
+      (((Finset.univ.filter (fun g : G => g * (a 3)⁻¹ ∈ K 3)) ∩
+        (Finset.univ.filter (fun g : G => g * (a d)⁻¹ ∈ K d))).card : ℚ) =
+        (Nat.card G : ℚ) / ((3 * d : ℕ) : ℚ))
+    (uniform_four : 4 ∈ s → ∀ d ∈ s, d ≠ 4 →
+      (((Finset.univ.filter (fun g : G => g * (a 4)⁻¹ ∈ K 4)) ∩
+        (Finset.univ.filter (fun g : G => g * (a d)⁻¹ ∈ K d))).card : ℚ) =
+        (Nat.card G : ℚ) / ((4 * d : ℕ) : ℚ)) :
+    ((s.biUnion (fun d => Finset.univ.filter (fun g : G => g * (a d)⁻¹ ∈ K d))).card : ℚ) ≤
+      (249 / 250) * (Nat.card G : ℚ) := by
+  classical
+  let primes : Finset ℕ := {5, 7, 11}
+  let P := s ∩ primes
+  let p2 : ℕ := if 4 ∈ s then 4 else if 8 ∈ s then 8 else 0
+  let p3 : ℕ := if 3 ∈ s then 3 else if 9 ∈ s then 9 else 0
+  let E2 : Finset ℕ := if p2 = 0 then ∅ else {p2}
+  let E3 : Finset ℕ := if p3 = 0 then ∅ else {p3}
+  let A := P ∪ E2 ∪ E3
+  let F2 : Finset ℕ := {4} ∪ if p2 = 4 then ∅ else {8}
+  let F3 : Finset ℕ := {3} ∪ if p3 = 3 then ∅ else {9}
+  let F := primes ∪ F2 ∪ F3
+  let R := s \ A
+  let D := Finset.Icc 3 38 \ F
+  let Q : ℚ := Nat.card G
+  let f (d : ℕ) : ℚ := (∏ p ∈ A.filter (fun p => p = 3 ∨ p = 4 ∨ p.Coprime d),
+    (1 - (1 : ℚ) / p)) / d
+  let cutoff : ℕ := if p2 = 0 then (if p3 = 0 then 25 else if p3 = 3 then 34 else 26) else if p2 = 4 then (if p3 = 0 then 30 else if p3 = 3 then 39 else 30) else (if p3 = 0 then 26 else if p3 = 3 then 34 else 26)
+  have hp2 : p2 ∈ ({0, 4, 8} : Finset ℕ) := by dsimp [p2]; split_ifs <;> decide
+  have hp3 : p3 ∈ ({0, 3, 9} : Finset ℕ) := by dsimp [p3]; split_ifs <;> decide
+  have hP : P ⊆ primes := Finset.inter_subset_right
+  have hE2 : E2 ⊆ s := by
+    by_cases h4 : 4 ∈ s <;> by_cases h8 : 8 ∈ s <;> simp [E2, p2, h4, h8]
+  have hE3 : E3 ⊆ s := by
+    by_cases h3 : 3 ∈ s <;> by_cases h9 : 9 ∈ s <;> simp [E3, p3, h3, h9]
+  have hAs : A ⊆ s := Finset.union_subset (Finset.union_subset Finset.inter_subset_left hE2) hE3
+  have pairA : (A : Set ℕ).Pairwise fun p q => p.Coprime q :=
+    adaptive_anchors_pairwise p2 p3 hp2 hp3 P hP
+  have cover2 : ∀ d ∈ F2, d ∈ s → d ∈ E2 := by
+    by_cases h4 : 4 ∈ s <;> by_cases h8 : 8 ∈ s <;> simp [F2, E2, p2, h4, h8]
+  have cover3 : ∀ d ∈ F3, d ∈ s → d ∈ E3 := by
+    by_cases h3 : 3 ∈ s <;> by_cases h9 : 9 ∈ s <;> simp [F3, E3, p3, h3, h9]
+  have cover : ∀ d ∈ F, d ∈ s → d ∈ A := by
+    intro d hd hs
+    rcases Finset.mem_union.mp hd with hd | hd
+    · rcases Finset.mem_union.mp hd with hp | h2
+      · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_inter.mpr ⟨hs, hp⟩))
+      · exact Finset.mem_union_left _ (Finset.mem_union_right _ (cover2 d h2 hs))
+    · exact Finset.mem_union_right _ (cover3 d hd hs)
+  have hRs : R ⊆ s := Finset.sdiff_subset
+  have hRout : ∀ d ∈ R, d ∉ F := by
+    intro d hd hF
+    exact (Finset.mem_sdiff.mp hd).2 (cover d hF (hRs hd))
+  have hcard : (R.card : ℚ) ≤ 13 - (A.card : ℚ) := by
+    have hpart := Finset.card_inter_add_card_sdiff s A
+    rw [Finset.inter_eq_right.mpr hAs] at hpart
+    have hn : A.card + R.card ≤ 13 := by rw [hpart]; exact hc
+    have hq : (A.card : ℚ) + (R.card : ℚ) ≤ 13 := by exact_mod_cast hn
     linarith
+  have bound := coset_union_joint_anchor_bound s A hAs pairA K a hi uniform_three uniform_four
+  change ((s.biUnion (fun d => Finset.univ.filter (fun g : G => g * (a d)⁻¹ ∈ K d))).card : ℚ) ≤
+    Q * ((1 - ∏ p ∈ A, (1 - (1 : ℚ) / p)) + ∑ d ∈ R, f d) at bound
   have hf : ∀ d ∈ R, f d ≤ (1 : ℚ) / d := by
     intro d hd
-    have product : (∏ p ∈ C d, (1 - (1 : ℚ) / p)) ≤ 1 := by
+    have product : (∏ p ∈ A.filter (fun p => p = 3 ∨ p = 4 ∨ p.Coprime d), (1 - (1 : ℚ) / p)) ≤ 1 := by
       apply Finset.prod_le_one
       · intro p hp
         have hp3 := hl p (hAs (Finset.mem_filter.mp hp).1)
@@ -1628,22 +843,30 @@ theorem twelve_coset_union_bound_of_small_overlap {G : Type*} [Group G] [Fintype
         have : (0 : ℚ) ≤ (1 : ℚ) / p := by positivity
         linarith
     exact div_le_div_of_nonneg_right product (Nat.cast_nonneg d)
-  let cutoff : ℕ := if 3 ∈ A then (if 4 ∈ A then 40 else 34) else (if 4 ∈ A then 30 else 24)
   have positive : 0 < cutoff := by dsimp [cutoff]; split_ifs <;> decide
-  have upper : cutoff ≤ 40 := by dsimp [cutoff]; split_ifs <;> decide
-  have remaining := sum_remaining_twelve_cost_le R hRlow hRout f hf cutoff positive upper
-  have numeric := twelve_joint_anchor_numeric_bound A hAT cutoff rfl
-  have hdiv : (R.card : ℚ) / cutoff ≤ (12 - (A.card : ℚ)) / cutoff :=
+  have upper : cutoff ≤ 39 := by dsimp [cutoff]; split_ifs <;> decide
+  have tail : ∀ d ∈ R, d ∉ D → cutoff ≤ d := by
+    intro d hd hD
+    have hd3 := hl d (hRs hd)
+    have hd39 : 39 ≤ d := by
+      by_contra hn
+      apply hD
+      exact Finset.mem_sdiff.mpr ⟨Finset.mem_Icc.mpr ⟨hd3, by omega⟩, hRout d hd⟩
+    exact upper.trans hd39
+  have remaining := sum_cost_le_finite_corrections R D f cutoff positive hf tail
+  have numeric := thirteen_adaptive_numeric_bound p2 p3 hp2 hp3 P hP
+  change (1 - ∏ p ∈ A, (1 - (1 : ℚ) / p)) + (13 - (A.card : ℚ)) / cutoff +
+    (∑ d ∈ D, max (f d - 1 / cutoff) 0) ≤ 249 / 250 at numeric
+  have hdiv : (R.card : ℚ) / cutoff ≤ (13 - (A.card : ℚ)) / cutoff :=
     div_le_div_of_nonneg_right hcard (Nat.cast_nonneg cutoff)
-  have total : (1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) + ∑ d ∈ R, f d ≤ 1329 / 1330 := by
-    change (1 - ∏ d ∈ A, (1 - (1 : ℚ) / d)) + (12 - (A.card : ℚ)) / cutoff +
-      (∑ d ∈ ({6, 8, 9, 10, 12, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39} : Finset ℕ), max (f d - 1 / cutoff) 0)
-      ≤ 1329 / 1330 at numeric
+  have total : (1 - ∏ p ∈ A, (1 - (1 : ℚ) / p)) + ∑ d ∈ R, f d ≤ 249 / 250 := by
     linarith
-  exact bound.trans (by simpa only [mul_comm] using mul_le_mul_of_nonneg_left total hQ)
+  exact bound.trans (by simpa only [Q, mul_comm] using
+    mul_le_mul_of_nonneg_left total (show 0 ≤ Q from Nat.cast_nonneg _))
 
-theorem twelve_cosets_do_not_cover_of_small_overlap {G : Type*} [Group G] [Fintype G]
-    (s : Finset ℕ) (hl : ∀ d ∈ s, 3 ≤ d) (hc : s.card ≤ 12)
+
+theorem thirteen_cosets_do_not_cover_of_small_overlap {G : Type*} [Group G] [Fintype G]
+    (s : Finset ℕ) (hl : ∀ d ∈ s, 3 ≤ d) (hc : s.card ≤ 13)
     (K : ℕ → Subgroup G) (a : ℕ → G) (hi : ∀ d ∈ s, (K d).index = d)
     (uniform_three : 3 ∈ s → ∀ d ∈ s, d ≠ 3 →
       (((Finset.univ.filter (fun g : G => g * (a 3)⁻¹ ∈ K 3)) ∩
@@ -1656,10 +879,10 @@ theorem twelve_cosets_do_not_cover_of_small_overlap {G : Type*} [Group G] [Finty
     ∃ g : G, ∀ d ∈ s, g * (a d)⁻¹ ∉ K d := by
   classical
   let B (d : ℕ) : Finset G := Finset.univ.filter (fun g => g * (a d)⁻¹ ∈ K d)
-  have bound := twelve_coset_union_bound_of_small_overlap s hl hc K a hi uniform_three uniform_four
+  have bound := thirteen_coset_union_bound_of_small_overlap s hl hc K a hi uniform_three uniform_four
   have pos : (0 : ℚ) < (Nat.card G : ℚ) := by exact_mod_cast (Nat.card_pos (α := G))
   have hlt : ((s.biUnion B).card : ℚ) < (Nat.card G : ℚ) := by
-    change ((s.biUnion B).card : ℚ) ≤ (1329 / 1330) * (Nat.card G : ℚ) at bound
+    change ((s.biUnion B).card : ℚ) ≤ (249 / 250) * (Nat.card G : ℚ) at bound
     nlinarith
   have hnat : (s.biUnion B).card < (Finset.univ : Finset G).card := by
     rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
@@ -1671,10 +894,11 @@ theorem twelve_cosets_do_not_cover_of_small_overlap {G : Type*} [Group G] [Finty
   exact Finset.mem_biUnion.mpr ⟨d, hd, by simpa [B] using hmem⟩
 
 
+
 end CosetCover
 
-
 open scoped BigOperators Classical
+
 
 -- Source: https://github.com/lefttosolve2/open-math-agents/blob/cbca7557de8ea4239ee3de83b0393f888fadec57/proofs/Arxiv.2604.08040.solvable_of_cyc_lt_two_pow_succ.lean#L749-L824 (via LTS Wiki)
 -- Credit: @kintonc (the counting lemma below).
@@ -1873,24 +1097,6 @@ theorem relative_cyclic_of_normal_maximals_except {G : Type*} [Group G] [Finite 
   · obtain ⟨g, hg, avoid⟩ := generator_avoiding_subgroup N M x hx hM
     exact ⟨g, finish g hg (fun _ => avoid)⟩
 
-theorem relative_cyclic_of_at_most_one_nonnormal {G : Type*} [Group G] [Finite G]
-    (H : Subgroup G)
-    (unique : ∀ K L : Subgroup G, H ≤ K → H ≤ L → Nat.card K = Nat.card L → K = L)
-    (one : ∀ K L : Subgroup G, IsCoatom K → IsCoatom L → H ≤ K → H ≤ L →
-      ¬ K.Normal → ¬ L.Normal → K = L) :
-    ∃ g : G, H ⊔ Subgroup.zpowers g = ⊤ := by
-  classical
-  by_cases hex : ∃ M : Subgroup G, IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal
-  · obtain ⟨M, hM, hHM, hMn⟩ := hex
-    apply relative_cyclic_of_normal_maximals_except H M unique
-    intro K hK hHK hKM
-    by_contra hKn
-    exact hKM (one K M hK hM hHK hHM hKn hMn)
-  · apply relative_cyclic_of_normal_maximals_except H ⊤ unique
-    intro K hK hHK _
-    by_contra hKn
-    exact hex ⟨K, hK, hHK, hKn⟩
-
 theorem relative_cyclic_of_nilpotent {G : Type*} [Group G] [Finite G] [Group.IsNilpotent G]
     (H : Subgroup G)
     (unique : ∀ K L : Subgroup G, H ≤ K → H ≤ L → Nat.card K = Nat.card L → K = L) :
@@ -1947,28 +1153,6 @@ theorem card_bad_lifts_mul_index_le {G : Type*} [Group G] [Finite G]
     exact le_of_eq (M.subgroupOf N).card_mul_index
   · have : IsEmpty {z : N // (z : G) * x ∈ M} := not_nonempty_iff.mp he
     simp
-
-theorem reciprocal_sum_le_four (s : Finset ℕ) (hl : ∀ d ∈ s, 3 ≤ d) (hc : s.card ≤ 4) :
-    (∑ d ∈ s, (1 : ℚ) / d) ≤ 19 / 20 := by
-  have term (d : ℕ) (hd : 3 ≤ d) :
-      (1 : ℚ) / d ≤ 1 / 6 + (if d = 3 then 1 / 6 else 0) +
-        (if d = 4 then 1 / 12 else 0) + (if d = 5 then 1 / 30 else 0) := by
-    rcases lt_or_ge d 6 with h | h
-    · interval_cases d <;> norm_num
-    · have hq : (6 : ℚ) ≤ d := by exact_mod_cast h
-      simp only [if_neg (show d ≠ 3 by omega), if_neg (show d ≠ 4 by omega),
-        if_neg (show d ≠ 5 by omega), add_zero]
-      exact one_div_le_one_div_of_le (by norm_num) hq
-  have hcq : (s.card : ℚ) ≤ 4 := by exact_mod_cast hc
-  calc
-    _ ≤ ∑ d ∈ s, (1 / 6 + (if d = 3 then 1 / 6 else 0) +
-        (if d = 4 then 1 / 12 else 0) + (if d = 5 then 1 / 30 else 0) : ℚ) :=
-      Finset.sum_le_sum (fun d hd => term d (hl d hd))
-    _ = (s.card : ℚ) / 6 + (if 3 ∈ s then 1 / 6 else 0) +
-        (if 4 ∈ s then 1 / 12 else 0) + (if 5 ∈ s then 1 / 30 else 0) := by
-      simp [Finset.sum_add_distrib, div_eq_mul_inv]
-    _ ≤ 4 / 6 + 1 / 6 + 1 / 12 + 1 / 30 := by split_ifs <;> linarith
-    _ = 19 / 20 := by norm_num
 
 theorem three_le_index_of_nonnormal {G : Type*} [Group G] [Finite G]
     (M : Subgroup G) (hn : ¬ M.Normal) : 3 ≤ M.index := by
@@ -2059,36 +1243,6 @@ theorem relative_cyclic_of_small_exceptional_sum {G : Type*} [Group G] [Finite G
       exact sup_le hNK (Subgroup.zpowers_le.mpr hgK)
     exact False.elim (hK.ne_top (top_unique htop))
 
-/-- Under the order-uniqueness hypothesis, four non-normal maximal overgroups still suffice. -/
-theorem relative_cyclic_of_at_most_four_nonnormal {G : Type*} [Group G] [Finite G]
-    (H : Subgroup G)
-    (unique : ∀ K L : Subgroup G, H ≤ K → H ≤ L → Nat.card K = Nat.card L → K = L)
-    (few : Nat.card {M : Subgroup G // IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal} ≤ 4) :
-    ∃ g : G, H ⊔ Subgroup.zpowers g = ⊤ := by
-  classical
-  let : Fintype G := Fintype.ofFinite G
-  let S : Finset (Subgroup G) := Finset.univ.filter (fun M => IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal)
-  have mem (M : Subgroup G) : M ∈ S ↔ IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal := by simp [S]
-  have hcard : S.card ≤ 4 := by
-    simpa [S, Nat.card_eq_fintype_card, Fintype.card_subtype] using few
-  have inj : Set.InjOn (fun M : Subgroup G => M.index) (S : Set (Subgroup G)) := by
-    intro K hK L hL h
-    exact index_injective_over H unique ((mem K).mp hK).2.1 ((mem L).mp hL).2.1 h
-  have lower : ∀ d ∈ S.image (fun M => M.index), 3 ≤ d := by
-    intro d hd
-    obtain ⟨M, hM, rfl⟩ := Finset.mem_image.mp hd
-    exact three_le_index_of_nonnormal M ((mem M).mp hM).2.2
-  have bound : (∑ M ∈ S, (1 : ℚ) / M.index) ≤ 19 / 20 := by
-    have h := reciprocal_sum_le_four (S.image (fun M => M.index)) lower
-      (Finset.card_image_le.trans hcard)
-    rwa [Finset.sum_image inj] at h
-  apply relative_cyclic_of_small_exceptional_sum H S unique
-    (fun M hM => ((mem M).mp hM).1)
-  · intro K hK hHK hKS
-    by_contra hn
-    exact hKS ((mem K).mpr ⟨hK, hHK, hn⟩)
-  · linarith
-
 theorem bad_lifts_coset_data {G : Type*} [Group G] [Finite G]
     (N M : Subgroup G) [N.Normal] (x : G) (hM : IsCoatom M)
     (hx : N ⊔ Subgroup.zpowers x = ⊤) (s : N) (hs : (s : G) * x ∈ M) :
@@ -2112,111 +1266,6 @@ theorem bad_lifts_coset_data {G : Type*} [Group G] [Finite G]
     simpa [mul_inv_rev, mul_assoc] using M.mul_mem hz (M.inv_mem hs)
   · intro hz
     simpa [mul_assoc] using M.mul_mem hz hs
-
-theorem exists_lift_avoiding_seven {G : Type*} [Group G] [Finite G]
-    (N : Subgroup G) [N.Normal] (S : Finset (Subgroup G))
-    (maximal : ∀ M ∈ S, IsCoatom M)
-    (inj : Set.InjOn (fun M : Subgroup G => M.index) (S : Set (Subgroup G)))
-    (lower : ∀ M ∈ S, 3 ≤ M.index) (few : S.card ≤ 7)
-    (x : G) (hx : N ⊔ Subgroup.zpowers x = ⊤) :
-    ∃ z : N, ∀ M ∈ S, (z : G) * x ∉ M := by
-  classical
-  let : Fintype G := Fintype.ofFinite G
-  let A := S.filter (fun M => ∃ z : N, (z : G) * x ∈ M)
-  let D := A.image (fun M => M.index)
-  have hcard : D.card ≤ 7 :=
-    Finset.card_image_le.trans ((Finset.card_filter_le _ _).trans few)
-  have hl : ∀ d ∈ D, 3 ≤ d := by
-    intro d hd
-    obtain ⟨M, hM, rfl⟩ := Finset.mem_image.mp hd
-    exact lower M (Finset.mem_filter.mp hM).1
-  have data (d : ℕ) : ∃ P : Subgroup N, ∃ b : N,
-      d ∈ D → P.index = d ∧ ∀ M ∈ A, M.index = d →
-        ∀ z : N, ((z : G) * x ∈ M ↔ z * b⁻¹ ∈ P) := by
-    by_cases hd : d ∈ D
-    · obtain ⟨M, hM, rfl⟩ := Finset.mem_image.mp hd
-      obtain ⟨hMS, b, hb⟩ := Finset.mem_filter.mp hM
-      have hdata := bad_lifts_coset_data N M x (maximal M hMS) hx b hb
-      refine ⟨M.subgroupOf N, b, fun _ => ⟨hdata.1, ?_⟩⟩
-      intro L hL he z
-      have hLM : L = M := inj (Finset.mem_filter.mp hL).1 hMS he
-      subst L
-      exact hdata.2 z
-    · exact ⟨⊥, 1, fun h => False.elim (hd h)⟩
-  choose P b hp using data
-  obtain ⟨z, hz⟩ := CosetCover.seven_cosets_do_not_cover D hl hcard P b
-    (fun d hd => (hp d hd).1)
-  refine ⟨z, ?_⟩
-  intro M hM hmem
-  have hMA : M ∈ A := Finset.mem_filter.mpr ⟨hM, z, hmem⟩
-  have hd : M.index ∈ D := Finset.mem_image.mpr ⟨M, hMA, rfl⟩
-  exact hz M.index hd (((hp M.index hd).2 M hMA rfl z).mp hmem)
-
-/-- The order-uniqueness conjecture holds with at most seven non-normal maximal overgroups. -/
-theorem relative_cyclic_of_at_most_seven_nonnormal {G : Type*} [Group G] [Finite G]
-    (H : Subgroup G)
-    (unique : ∀ K L : Subgroup G, H ≤ K → H ≤ L → Nat.card K = Nat.card L → K = L)
-    (few : Nat.card {M : Subgroup G // IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal} ≤ 7) :
-    ∃ g : G, H ⊔ Subgroup.zpowers g = ⊤ := by
-  classical
-  let : Fintype G := Fintype.ofFinite G
-  let S : Finset (Subgroup G) := Finset.univ.filter (fun M => IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal)
-  have mem (M : Subgroup G) : M ∈ S ↔ IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal := by simp [S]
-  have hcard : S.card ≤ 7 := by
-    simpa [S, Nat.card_eq_fintype_card, Fintype.card_subtype] using few
-  have inj : Set.InjOn (fun M : Subgroup G => M.index) (S : Set (Subgroup G)) := by
-    intro K hK L hL h
-    exact index_injective_over H unique ((mem K).mp hK).2.1 ((mem L).mp hL).2.1 h
-  have lower : ∀ M ∈ S, 3 ≤ M.index := fun M hM =>
-    three_le_index_of_nonnormal M ((mem M).mp hM).2.2
-  let I := {K : Subgroup G // IsCoatom K ∧ H ≤ K ∧ K ∉ S}
-  let N : Subgroup G := ⨅ K : I, K.val
-  have hHN : H ≤ N := le_iInf fun K => K.property.2.1
-  have : N.Normal := Subgroup.normal_iInf_normal fun K => by
-    by_contra hn
-    exact K.property.2.2 ((mem K.val).mpr ⟨K.property.1, K.property.2.1, hn⟩)
-  obtain ⟨x, hx⟩ := relative_cyclic_of_normal N
-    (fun K L hK hL h => unique K L (hHN.trans hK) (hHN.trans hL) h)
-  obtain ⟨z, avoid⟩ := exists_lift_avoiding_seven N S (fun M hM => ((mem M).mp hM).1)
-    inj lower hcard x hx
-  let g : G := (z : G) * x
-  have hg : N ⊔ Subgroup.zpowers g = ⊤ := by
-    have hxmem : x ∈ N ⊔ Subgroup.zpowers g := by
-      have h₁ : (z : G)⁻¹ ∈ N ⊔ Subgroup.zpowers g := Subgroup.mem_sup_left (N.inv_mem z.property)
-      have h₂ : g ∈ N ⊔ Subgroup.zpowers g := Subgroup.mem_sup_right (Subgroup.mem_zpowers g)
-      simpa [g, mul_assoc] using (N ⊔ Subgroup.zpowers g).mul_mem h₁ h₂
-    apply top_unique
-    rw [← hx]
-    exact sup_le le_sup_left (Subgroup.zpowers_le.mpr hxmem)
-  refine ⟨g, ?_⟩
-  rcases eq_top_or_exists_le_coatom (H ⊔ Subgroup.zpowers g) with h | ⟨K, hK, hle⟩
-  · exact h
-  · have hHK : H ≤ K := le_sup_left.trans hle
-    have hgK : g ∈ K := hle (Subgroup.mem_sup_right (Subgroup.mem_zpowers g))
-    have hKS : K ∉ S := fun hmem => avoid K hmem hgK
-    have hNK : N ≤ K := iInf_le (fun L : I => L.val) ⟨K, hK, hHK, hKS⟩
-    have htop : ⊤ ≤ K := by
-      rw [← hg]
-      exact sup_le hNK (Subgroup.zpowers_le.mpr hgK)
-    exact False.elim (hK.ne_top (top_unique htop))
-
-
-/-- The five-overgroup corollary of the seven-overgroup theorem. -/
-theorem relative_cyclic_of_at_most_five_nonnormal {G : Type*} [Group G] [Finite G]
-    (H : Subgroup G)
-    (unique : ∀ K L : Subgroup G, H ≤ K → H ≤ L → Nat.card K = Nat.card L → K = L)
-    (few : Nat.card {M : Subgroup G // IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal} ≤ 5) :
-    ∃ g : G, H ⊔ Subgroup.zpowers g = ⊤ :=
-  relative_cyclic_of_at_most_seven_nonnormal H unique (few.trans (by decide))
-
-
-/-- The six-overgroup corollary of the seven-overgroup theorem. -/
-theorem relative_cyclic_of_at_most_six_nonnormal {G : Type*} [Group G] [Finite G]
-    (H : Subgroup G)
-    (unique : ∀ K L : Subgroup G, H ≤ K → H ≤ L → Nat.card K = Nat.card L → K = L)
-    (few : Nat.card {M : Subgroup G // IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal} ≤ 6) :
-    ∃ g : G, H ⊔ Subgroup.zpowers g = ⊤ :=
-  relative_cyclic_of_at_most_seven_nonnormal H unique (few.trans (by decide))
 
 theorem normal_of_normal_intersection {G : Type*} [Group G] [Finite G]
     (H M L : Subgroup G)
@@ -2361,240 +1410,6 @@ theorem bad_lifts_intersection_three_ratio {G : Type*} [Group G] [Finite G]
   have hs := intersection_sup_normal_index_three H N M L unique hHM hHL hM hL hMn hLn index_three hne
   have hi := index_inf_three_mul H M L unique hHM hHL hM hL hMn index_three hne
   simpa only [Subgroup.mem_inf, hi] using bad_lifts_ratio_of_sup N (M ⊓ L) hs x
-
-
-set_option maxHeartbeats 1000000 in
-theorem exists_lift_avoiding_eight {G : Type*} [Group G] [Finite G]
-    (H N : Subgroup G) [N.Normal] (hHN : H ≤ N)
-    (unique : ∀ K J : Subgroup G, H ≤ K → H ≤ J → Nat.card K = Nat.card J → K = J)
-    (S : Finset (Subgroup G))
-    (hS : ∀ M ∈ S, IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal)
-    (few : S.card ≤ 8) (x : G) (hx : N ⊔ Subgroup.zpowers x = ⊤) :
-    ∃ z : N, ∀ M ∈ S, (z : G) * x ∉ M := by
-  classical
-  have : IsCyclic (G ⧸ N) := cyclic_of_unique_card (unique_card_quotient H N hHN unique)
-  have maximal : ∀ M ∈ S, IsCoatom M := fun M hM => (hS M hM).1
-  have lower : ∀ M ∈ S, 3 ≤ M.index := fun M hM => three_le_index_of_nonnormal M (hS M hM).2.2
-  have inj : Set.InjOn (fun M : Subgroup G => M.index) (S : Set (Subgroup G)) := by
-    intro M hM L hL he
-    exact index_injective_over H unique (hS M hM).2.1 (hS L hL).2.1 he
-  let : Fintype G := Fintype.ofFinite G
-  let : DecidableEq N := fun a b => Classical.propDecidable (a = b)
-  let A := S.filter (fun M => ∃ z : N, (z : G) * x ∈ M)
-  let D := A.image (fun M => M.index)
-  have hcard : D.card ≤ 8 :=
-    Finset.card_image_le.trans ((Finset.card_filter_le _ _).trans few)
-  have hl : ∀ d ∈ D, 3 ≤ d := by
-    intro d hd
-    obtain ⟨M, hM, rfl⟩ := Finset.mem_image.mp hd
-    exact lower M (Finset.mem_filter.mp hM).1
-  have data (d : ℕ) : ∃ P : Subgroup N, ∃ b : N,
-      d ∈ D → P.index = d ∧ ∀ M ∈ A, M.index = d →
-        ∀ z : N, ((z : G) * x ∈ M ↔ z * b⁻¹ ∈ P) := by
-    by_cases hd : d ∈ D
-    · obtain ⟨M, hM, rfl⟩ := Finset.mem_image.mp hd
-      obtain ⟨hMS, b, hb⟩ := Finset.mem_filter.mp hM
-      have hdata := bad_lifts_coset_data N M x (maximal M hMS) hx b hb
-      refine ⟨M.subgroupOf N, b, fun _ => ⟨hdata.1, ?_⟩⟩
-      intro L hL he z
-      have hLM : L = M := inj (Finset.mem_filter.mp hL).1 hMS he
-      subst L
-      exact hdata.2 z
-    · exact ⟨⊥, 1, fun h => False.elim (hd h)⟩
-  choose P b hp using data
-  have uniform : 3 ∈ D → ∀ d ∈ D, d ≠ 3 →
-      (((Finset.univ.filter (fun z : N => z * (b 3)⁻¹ ∈ P 3)) ∩
-        (Finset.univ.filter (fun z : N => z * (b d)⁻¹ ∈ P d))).card : ℚ) =
-        (Nat.card N : ℚ) / ((3 * d : ℕ) : ℚ) := by
-    intro h3 d hd hd3
-    obtain ⟨M, hMA, hMi⟩ := Finset.mem_image.mp h3
-    obtain ⟨L, hLA, hLi⟩ := Finset.mem_image.mp hd
-    have hMS := (Finset.mem_filter.mp hMA).1
-    have hLS := (Finset.mem_filter.mp hLA).1
-    have hML : M ≠ L := by
-      intro he
-      exact hd3 (hLi.symm.trans ((congrArg Subgroup.index he).symm.trans hMi))
-    have ratio := bad_lifts_intersection_three_ratio H N M L unique
-      (hS M hMS).2.1 (hS L hLS).2.1 (hS M hMS).1 (hS L hLS).1
-      (hS M hMS).2.2 (hS L hLS).2.2 hMi hML x
-    rw [hLi] at ratio
-    have heq : (Finset.univ.filter (fun z : N => z * (b 3)⁻¹ ∈ P 3)) ∩
-        (Finset.univ.filter (fun z : N => z * (b d)⁻¹ ∈ P d)) =
-        Finset.univ.filter (fun z : N => (z : G) * x ∈ M ∧ (z : G) * x ∈ L) := by
-      ext z
-      simp only [Finset.mem_inter, Finset.mem_filter, Finset.mem_univ, true_and]
-      exact ((hp 3 h3).2 M hMA hMi z).symm.and ((hp d hd).2 L hLA hLi z).symm
-    rw [heq]
-    simpa only [Nat.card_eq_fintype_card, Fintype.card_subtype] using ratio
-  obtain ⟨z, hz⟩ := CosetCover.eight_cosets_do_not_cover_of_three_overlap D hl hcard P b
-    (fun d hd => (hp d hd).1) uniform
-  refine ⟨z, ?_⟩
-  intro M hM hmem
-  have hMA : M ∈ A := Finset.mem_filter.mpr ⟨hM, z, hmem⟩
-  have hd : M.index ∈ D := Finset.mem_image.mpr ⟨M, hMA, rfl⟩
-  exact hz M.index hd (((hp M.index hd).2 M hMA rfl z).mp hmem)
-
-
-/-- The full eight-exception case, using the index-three and index-four structural overlaps. -/
-theorem relative_cyclic_of_at_most_eight_nonnormal {G : Type*} [Group G] [Finite G]
-    (H : Subgroup G)
-    (unique : ∀ K L : Subgroup G, H ≤ K → H ≤ L → Nat.card K = Nat.card L → K = L)
-    (few : Nat.card {M : Subgroup G // IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal} ≤ 8) :
-    ∃ g : G, H ⊔ Subgroup.zpowers g = ⊤ := by
-  classical
-  let : Fintype G := Fintype.ofFinite G
-  let S : Finset (Subgroup G) := Finset.univ.filter (fun M => IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal)
-  have mem (M : Subgroup G) : M ∈ S ↔ IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal := by simp [S]
-  have hcard : S.card ≤ 8 := by
-    simpa [S, Nat.card_eq_fintype_card, Fintype.card_subtype] using few
-  let I := {K : Subgroup G // IsCoatom K ∧ H ≤ K ∧ K ∉ S}
-  let N : Subgroup G := ⨅ K : I, K.val
-  have hHN : H ≤ N := le_iInf fun K => K.property.2.1
-  have : N.Normal := Subgroup.normal_iInf_normal fun K => by
-    by_contra hn
-    exact K.property.2.2 ((mem K.val).mpr ⟨K.property.1, K.property.2.1, hn⟩)
-  obtain ⟨x, hx⟩ := relative_cyclic_of_normal N
-    (fun K L hK hL h => unique K L (hHN.trans hK) (hHN.trans hL) h)
-  obtain ⟨z, avoid⟩ := exists_lift_avoiding_eight H N hHN unique S
-    (fun M hM => (mem M).mp hM) hcard x hx
-  let g : G := (z : G) * x
-  have hg : N ⊔ Subgroup.zpowers g = ⊤ := by
-    have hxmem : x ∈ N ⊔ Subgroup.zpowers g := by
-      have h₁ : (z : G)⁻¹ ∈ N ⊔ Subgroup.zpowers g := Subgroup.mem_sup_left (N.inv_mem z.property)
-      have h₂ : g ∈ N ⊔ Subgroup.zpowers g := Subgroup.mem_sup_right (Subgroup.mem_zpowers g)
-      simpa [g, mul_assoc] using (N ⊔ Subgroup.zpowers g).mul_mem h₁ h₂
-    apply top_unique
-    rw [← hx]
-    exact sup_le le_sup_left (Subgroup.zpowers_le.mpr hxmem)
-  refine ⟨g, ?_⟩
-  rcases eq_top_or_exists_le_coatom (H ⊔ Subgroup.zpowers g) with h | ⟨K, hK, hle⟩
-  · exact h
-  · have hHK : H ≤ K := le_sup_left.trans hle
-    have hgK : g ∈ K := hle (Subgroup.mem_sup_right (Subgroup.mem_zpowers g))
-    have hKS : K ∉ S := fun hmem => avoid K hmem hgK
-    have hNK : N ≤ K := iInf_le (fun L : I => L.val) ⟨K, hK, hHK, hKS⟩
-    have htop : ⊤ ≤ K := by
-      rw [← hg]
-      exact sup_le hNK (Subgroup.zpowers_le.mpr hgK)
-    exact False.elim (hK.ne_top (top_unique htop))
-
-
-
-
-set_option maxHeartbeats 1000000 in
-theorem exists_lift_avoiding_nine {G : Type*} [Group G] [Finite G]
-    (H N : Subgroup G) [N.Normal] (hHN : H ≤ N)
-    (unique : ∀ K J : Subgroup G, H ≤ K → H ≤ J → Nat.card K = Nat.card J → K = J)
-    (S : Finset (Subgroup G))
-    (hS : ∀ M ∈ S, IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal)
-    (few : S.card ≤ 9) (x : G) (hx : N ⊔ Subgroup.zpowers x = ⊤) :
-    ∃ z : N, ∀ M ∈ S, (z : G) * x ∉ M := by
-  classical
-  have : IsCyclic (G ⧸ N) := cyclic_of_unique_card (unique_card_quotient H N hHN unique)
-  have maximal : ∀ M ∈ S, IsCoatom M := fun M hM => (hS M hM).1
-  have lower : ∀ M ∈ S, 3 ≤ M.index := fun M hM => three_le_index_of_nonnormal M (hS M hM).2.2
-  have inj : Set.InjOn (fun M : Subgroup G => M.index) (S : Set (Subgroup G)) := by
-    intro M hM L hL he
-    exact index_injective_over H unique (hS M hM).2.1 (hS L hL).2.1 he
-  let : Fintype G := Fintype.ofFinite G
-  let : DecidableEq N := fun a b => Classical.propDecidable (a = b)
-  let A := S.filter (fun M => ∃ z : N, (z : G) * x ∈ M)
-  let D := A.image (fun M => M.index)
-  have hcard : D.card ≤ 9 :=
-    Finset.card_image_le.trans ((Finset.card_filter_le _ _).trans few)
-  have hl : ∀ d ∈ D, 3 ≤ d := by
-    intro d hd
-    obtain ⟨M, hM, rfl⟩ := Finset.mem_image.mp hd
-    exact lower M (Finset.mem_filter.mp hM).1
-  have data (d : ℕ) : ∃ P : Subgroup N, ∃ b : N,
-      d ∈ D → P.index = d ∧ ∀ M ∈ A, M.index = d →
-        ∀ z : N, ((z : G) * x ∈ M ↔ z * b⁻¹ ∈ P) := by
-    by_cases hd : d ∈ D
-    · obtain ⟨M, hM, rfl⟩ := Finset.mem_image.mp hd
-      obtain ⟨hMS, b, hb⟩ := Finset.mem_filter.mp hM
-      have hdata := bad_lifts_coset_data N M x (maximal M hMS) hx b hb
-      refine ⟨M.subgroupOf N, b, fun _ => ⟨hdata.1, ?_⟩⟩
-      intro L hL he z
-      have hLM : L = M := inj (Finset.mem_filter.mp hL).1 hMS he
-      subst L
-      exact hdata.2 z
-    · exact ⟨⊥, 1, fun h => False.elim (hd h)⟩
-  choose P b hp using data
-  have uniform : 3 ∈ D → ∀ d ∈ D, d ≠ 3 →
-      (((Finset.univ.filter (fun z : N => z * (b 3)⁻¹ ∈ P 3)) ∩
-        (Finset.univ.filter (fun z : N => z * (b d)⁻¹ ∈ P d))).card : ℚ) =
-        (Nat.card N : ℚ) / ((3 * d : ℕ) : ℚ) := by
-    intro h3 d hd hd3
-    obtain ⟨M, hMA, hMi⟩ := Finset.mem_image.mp h3
-    obtain ⟨L, hLA, hLi⟩ := Finset.mem_image.mp hd
-    have hMS := (Finset.mem_filter.mp hMA).1
-    have hLS := (Finset.mem_filter.mp hLA).1
-    have hML : M ≠ L := by
-      intro he
-      exact hd3 (hLi.symm.trans ((congrArg Subgroup.index he).symm.trans hMi))
-    have ratio := bad_lifts_intersection_three_ratio H N M L unique
-      (hS M hMS).2.1 (hS L hLS).2.1 (hS M hMS).1 (hS L hLS).1
-      (hS M hMS).2.2 (hS L hLS).2.2 hMi hML x
-    rw [hLi] at ratio
-    have heq : (Finset.univ.filter (fun z : N => z * (b 3)⁻¹ ∈ P 3)) ∩
-        (Finset.univ.filter (fun z : N => z * (b d)⁻¹ ∈ P d)) =
-        Finset.univ.filter (fun z : N => (z : G) * x ∈ M ∧ (z : G) * x ∈ L) := by
-      ext z
-      simp only [Finset.mem_inter, Finset.mem_filter, Finset.mem_univ, true_and]
-      exact ((hp 3 h3).2 M hMA hMi z).symm.and ((hp d hd).2 L hLA hLi z).symm
-    rw [heq]
-    simpa only [Nat.card_eq_fintype_card, Fintype.card_subtype] using ratio
-  obtain ⟨z, hz⟩ := CosetCover.nine_cosets_do_not_cover_of_three_overlap D hl hcard P b
-    (fun d hd => (hp d hd).1) uniform
-  refine ⟨z, ?_⟩
-  intro M hM hmem
-  have hMA : M ∈ A := Finset.mem_filter.mpr ⟨hM, z, hmem⟩
-  have hd : M.index ∈ D := Finset.mem_image.mpr ⟨M, hMA, rfl⟩
-  exact hz M.index hd (((hp M.index hd).2 M hMA rfl z).mp hmem)
-
-
-/-- The full nine-exception case, using the index-three and index-four structural overlaps. -/
-theorem relative_cyclic_of_at_most_nine_nonnormal {G : Type*} [Group G] [Finite G]
-    (H : Subgroup G)
-    (unique : ∀ K L : Subgroup G, H ≤ K → H ≤ L → Nat.card K = Nat.card L → K = L)
-    (few : Nat.card {M : Subgroup G // IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal} ≤ 9) :
-    ∃ g : G, H ⊔ Subgroup.zpowers g = ⊤ := by
-  classical
-  let : Fintype G := Fintype.ofFinite G
-  let S : Finset (Subgroup G) := Finset.univ.filter (fun M => IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal)
-  have mem (M : Subgroup G) : M ∈ S ↔ IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal := by simp [S]
-  have hcard : S.card ≤ 9 := by
-    simpa [S, Nat.card_eq_fintype_card, Fintype.card_subtype] using few
-  let I := {K : Subgroup G // IsCoatom K ∧ H ≤ K ∧ K ∉ S}
-  let N : Subgroup G := ⨅ K : I, K.val
-  have hHN : H ≤ N := le_iInf fun K => K.property.2.1
-  have : N.Normal := Subgroup.normal_iInf_normal fun K => by
-    by_contra hn
-    exact K.property.2.2 ((mem K.val).mpr ⟨K.property.1, K.property.2.1, hn⟩)
-  obtain ⟨x, hx⟩ := relative_cyclic_of_normal N
-    (fun K L hK hL h => unique K L (hHN.trans hK) (hHN.trans hL) h)
-  obtain ⟨z, avoid⟩ := exists_lift_avoiding_nine H N hHN unique S
-    (fun M hM => (mem M).mp hM) hcard x hx
-  let g : G := (z : G) * x
-  have hg : N ⊔ Subgroup.zpowers g = ⊤ := by
-    have hxmem : x ∈ N ⊔ Subgroup.zpowers g := by
-      have h₁ : (z : G)⁻¹ ∈ N ⊔ Subgroup.zpowers g := Subgroup.mem_sup_left (N.inv_mem z.property)
-      have h₂ : g ∈ N ⊔ Subgroup.zpowers g := Subgroup.mem_sup_right (Subgroup.mem_zpowers g)
-      simpa [g, mul_assoc] using (N ⊔ Subgroup.zpowers g).mul_mem h₁ h₂
-    apply top_unique
-    rw [← hx]
-    exact sup_le le_sup_left (Subgroup.zpowers_le.mpr hxmem)
-  refine ⟨g, ?_⟩
-  rcases eq_top_or_exists_le_coatom (H ⊔ Subgroup.zpowers g) with h | ⟨K, hK, hle⟩
-  · exact h
-  · have hHK : H ≤ K := le_sup_left.trans hle
-    have hgK : g ∈ K := hle (Subgroup.mem_sup_right (Subgroup.mem_zpowers g))
-    have hKS : K ∉ S := fun hmem => avoid K hmem hgK
-    have hNK : N ≤ K := iInf_le (fun L : I => L.val) ⟨K, hK, hHK, hKS⟩
-    have htop : ⊤ ≤ K := by
-      rw [← hg]
-      exact sup_le hNK (Subgroup.zpowers_le.mpr hgK)
-    exact False.elim (hK.ne_top (top_unique htop))
 
 
 
@@ -2758,13 +1573,14 @@ theorem bad_lifts_intersection_four_ratio {G : Type*} [Group G] [Finite G]
   have hi := index_inf_four_mul H M L unique hHM hHL hM hL hMn index_four hne
   simpa only [Subgroup.mem_inf, hi] using bad_lifts_ratio_of_sup N (M ⊓ L) hs x
 
+
 set_option maxHeartbeats 1000000 in
-theorem exists_lift_avoiding_twelve {G : Type*} [Group G] [Finite G]
+theorem exists_lift_avoiding_thirteen {G : Type*} [Group G] [Finite G]
     (H N : Subgroup G) [N.Normal] (hHN : H ≤ N)
     (unique : ∀ K J : Subgroup G, H ≤ K → H ≤ J → Nat.card K = Nat.card J → K = J)
     (S : Finset (Subgroup G))
     (hS : ∀ M ∈ S, IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal)
-    (few : S.card ≤ 12) (x : G) (hx : N ⊔ Subgroup.zpowers x = ⊤) :
+    (few : S.card ≤ 13) (x : G) (hx : N ⊔ Subgroup.zpowers x = ⊤) :
     ∃ z : N, ∀ M ∈ S, (z : G) * x ∉ M := by
   classical
   have : IsCyclic (G ⧸ N) := cyclic_of_unique_card (unique_card_quotient H N hHN unique)
@@ -2777,7 +1593,7 @@ theorem exists_lift_avoiding_twelve {G : Type*} [Group G] [Finite G]
   let : DecidableEq N := fun a b => Classical.propDecidable (a = b)
   let A := S.filter (fun M => ∃ z : N, (z : G) * x ∈ M)
   let D := A.image (fun M => M.index)
-  have hcard : D.card ≤ 12 :=
+  have hcard : D.card ≤ 13 :=
     Finset.card_image_le.trans ((Finset.card_filter_le _ _).trans few)
   have hl : ∀ d ∈ D, 3 ≤ d := by
     intro d hd
@@ -2845,7 +1661,7 @@ theorem exists_lift_avoiding_twelve {G : Type*} [Group G] [Finite G]
       exact ((hp 4 h4).2 M hMA hMi z).symm.and ((hp d hd).2 L hLA hLi z).symm
     rw [heq]
     simpa only [Nat.card_eq_fintype_card, Fintype.card_subtype] using ratio
-  obtain ⟨z, hz⟩ := CosetCover.twelve_cosets_do_not_cover_of_small_overlap D hl hcard P b
+  obtain ⟨z, hz⟩ := CosetCover.thirteen_cosets_do_not_cover_of_small_overlap D hl hcard P b
     (fun d hd => (hp d hd).1) uniform uniform_four
   refine ⟨z, ?_⟩
   intro M hM hmem
@@ -2854,17 +1670,17 @@ theorem exists_lift_avoiding_twelve {G : Type*} [Group G] [Finite G]
   exact hz M.index hd (((hp M.index hd).2 M hMA rfl z).mp hmem)
 
 
-/-- The full twelve-exception case, using the index-three and index-four structural overlaps. -/
-theorem relative_cyclic_of_at_most_twelve_nonnormal {G : Type*} [Group G] [Finite G]
+/-- The full thirteen-exception case, using the index-three and index-four structural overlaps. -/
+theorem relative_cyclic_of_at_most_thirteen_nonnormal {G : Type*} [Group G] [Finite G]
     (H : Subgroup G)
     (unique : ∀ K L : Subgroup G, H ≤ K → H ≤ L → Nat.card K = Nat.card L → K = L)
-    (few : Nat.card {M : Subgroup G // IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal} ≤ 12) :
+    (few : Nat.card {M : Subgroup G // IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal} ≤ 13) :
     ∃ g : G, H ⊔ Subgroup.zpowers g = ⊤ := by
   classical
   let : Fintype G := Fintype.ofFinite G
   let S : Finset (Subgroup G) := Finset.univ.filter (fun M => IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal)
   have mem (M : Subgroup G) : M ∈ S ↔ IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal := by simp [S]
-  have hcard : S.card ≤ 12 := by
+  have hcard : S.card ≤ 13 := by
     simpa [S, Nat.card_eq_fintype_card, Fintype.card_subtype] using few
   let I := {K : Subgroup G // IsCoatom K ∧ H ≤ K ∧ K ∉ S}
   let N : Subgroup G := ⨅ K : I, K.val
@@ -2874,7 +1690,7 @@ theorem relative_cyclic_of_at_most_twelve_nonnormal {G : Type*} [Group G] [Finit
     exact K.property.2.2 ((mem K.val).mpr ⟨K.property.1, K.property.2.1, hn⟩)
   obtain ⟨x, hx⟩ := relative_cyclic_of_normal N
     (fun K L hK hL h => unique K L (hHN.trans hK) (hHN.trans hL) h)
-  obtain ⟨z, avoid⟩ := exists_lift_avoiding_twelve H N hHN unique S
+  obtain ⟨z, avoid⟩ := exists_lift_avoiding_thirteen H N hHN unique S
     (fun M hM => (mem M).mp hM) hcard x hx
   let g : G := (z : G) * x
   have hg : N ⊔ Subgroup.zpowers g = ⊤ := by
@@ -2902,24 +1718,34 @@ theorem relative_cyclic_of_at_most_twelve_nonnormal {G : Type*} [Group G] [Finit
 
 
 
-/-- Exactly thirteen non-normal maximal overgroups, with reciprocal indices summing to at least one. -/
+
+/-- The previously proved twelve-exception case follows from the stronger theorem. -/
+theorem relative_cyclic_of_at_most_twelve_nonnormal {G : Type*} [Group G] [Finite G]
+    (H : Subgroup G)
+    (unique : ∀ K L : Subgroup G, H ≤ K → H ≤ L → Nat.card K = Nat.card L → K = L)
+    (few : Nat.card {M : Subgroup G // IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal} ≤ 12) :
+    ∃ g : G, H ⊔ Subgroup.zpowers g = ⊤ :=
+  relative_cyclic_of_at_most_thirteen_nonnormal H unique (few.trans (by decide))
+
+
+/-- Exactly fourteen non-normal maximal overgroups, with reciprocal indices summing to at least one. -/
 def H1 : Prop :=
   ∀ (G : Type) [Group G] [Fintype G] (H : Subgroup G), ¬ H.Normal →
     (∀ K L : Subgroup G, H ≤ K → H ≤ L → Nat.card K = Nat.card L → K = L) →
     let bad := Finset.univ.filter (fun M : Subgroup G => IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal)
-    bad.card = 13 → (1 : ℚ) ≤ ∑ M ∈ bad, (1 : ℚ) / M.index →
+    bad.card = 14 → (1 : ℚ) ≤ ∑ M ∈ bad, (1 : ℚ) / M.index →
     ∃ g : G, H ⊔ Subgroup.zpowers g = ⊤
 
-/-- At least fourteen non-normal maximal overgroups, with reciprocal indices summing to at least one. -/
+/-- At least fifteen non-normal maximal overgroups, with reciprocal indices summing to at least one. -/
 def H2 : Prop :=
   ∀ (G : Type) [Group G] [Fintype G] (H : Subgroup G), ¬ H.Normal →
     (∀ K L : Subgroup G, H ≤ K → H ≤ L → Nat.card K = Nat.card L → K = L) →
     let bad := Finset.univ.filter (fun M : Subgroup G => IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal)
-    14 ≤ bad.card → (1 : ℚ) ≤ ∑ M ∈ bad, (1 : ℚ) / M.index →
+    15 ≤ bad.card → (1 : ℚ) ≤ ∑ M ∈ bad, (1 : ℚ) / M.index →
     ∃ g : G, H ⊔ Subgroup.zpowers g = ⊤
 
 theorem main : H1 → H2 → OMA.R_mo_206188_R1.H2 := by
-  intro thirteen fourteen G _ _ H hH unique
+  intro fourteen fifteen G _ _ H hH unique
   classical
   let : Fintype G := Fintype.ofFinite G
   let bad := Finset.univ.filter (fun M : Subgroup G => IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal)
@@ -2932,11 +1758,11 @@ theorem main : H1 → H2 → OMA.R_mo_206188_R1.H2 := by
       exact hKb ((mem K).mpr ⟨hK, hHK, hn⟩)
     · exact hsum
   · have hge : (1 : ℚ) ≤ ∑ M ∈ bad, (1 : ℚ) / M.index := le_of_not_gt hsum
-    by_cases few : bad.card ≤ 12
-    · apply relative_cyclic_of_at_most_twelve_nonnormal H unique
+    by_cases few : bad.card ≤ 13
+    · apply relative_cyclic_of_at_most_thirteen_nonnormal H unique
       simpa [bad, Nat.card_eq_fintype_card, Fintype.card_subtype] using few
-    · by_cases exact_thirteen : bad.card = 13
-      · exact thirteen G H hH unique exact_thirteen hge
-      · exact fourteen G H hH unique (by change 14 ≤ bad.card; omega) hge
+    · by_cases exact_fourteen : bad.card = 14
+      · exact fourteen G H hH unique exact_fourteen hge
+      · exact fifteen G H hH unique (by change 15 ≤ bad.card; omega) hge
 
 end OMA.R_mo_206188_R1_H2_R1
