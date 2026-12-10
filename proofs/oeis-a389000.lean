@@ -42,9 +42,7 @@ lemma sum_block (h a b : ℕ) (hb : b < 10 ^ h) :
       have : b = 0 := by simpa using hb
       simp [this, digitSum]
   | succ h ih =>
-      have hb' : b / 10 < 10 ^ h := by
-        apply (Nat.div_lt_iff_lt_mul (by decide : 0 < 10)).2
-        simpa [pow_succ] using hb
+      have hb' : b / 10 < 10 ^ h := by omega
       have heq : a * 10 ^ (h + 1) + b =
           (a * 10 ^ h + b / 10) * 10 + b % 10 := by
         have := Nat.mod_add_div b 10
@@ -71,9 +69,7 @@ lemma sum_bound (h k : ℕ) (hk : k < 10 ^ h) :
       have : k = 0 := by simpa using hk
       simp [this, digitSum]
   | succ h ih =>
-      have hq : k / 10 < 10 ^ h := by
-        apply (Nat.div_lt_iff_lt_mul (by decide : 0 < 10)).2
-        simpa [pow_succ] using hk
+      have hq : k / 10 < 10 ^ h := by omega
       obtain ⟨hbound, heq⟩ := ih _ hq
       have hr := Nat.mod_lt k (by decide : 0 < 10)
       have hdec := Nat.mod_add_div k 10
@@ -81,11 +77,7 @@ lemma sum_bound (h k : ℕ) (hk : k < 10 ^ h) :
       rw [sum_step]
       constructor
       · omega
-      · intro hs
-        have hmax : digitSum (k / 10) = 9 * h := by omega
-        have := heq hmax
-        rw [pow_succ]
-        omega
+      · omega
 
 lemma sum_pos (k : ℕ) (hk : 0 < k) : 0 < digitSum k := by
   induction k using Nat.strong_induction_on with
@@ -94,8 +86,7 @@ lemma sum_pos (k : ℕ) (hk : 0 < k) : 0 < digitSum k := by
       by_cases hq : k / 10 = 0
       · have := Nat.mod_add_div k 10
         omega
-      · have := ih (k / 10) (Nat.div_lt_self hk (by decide)) (by omega)
-        omega
+      · grind
 
 lemma candidate_sum (h : ℕ) : digitSum (2 * 10 ^ h - 1) = 9 * h + 1 := by
   have hp : 0 < (10 : ℕ) ^ h := by positivity
@@ -130,9 +121,7 @@ lemma below_candidate_sum (h k : ℕ) (hk : k < 2 * 10 ^ h - 1) :
     have hr' : k - 10 ^ h ≠ 10 ^ h - 1 := by omega
     have heq : k = 1 * 10 ^ h + (k - 10 ^ h) := by omega
     obtain ⟨hb, he⟩ := sum_bound h (k - 10 ^ h) hr
-    have hs : digitSum (k - 10 ^ h) < 9 * h := by
-      by_contra hc
-      exact hr' (he (by omega))
+    have hs : digitSum (k - 10 ^ h) < 9 * h := by omega
     rw [heq, sum_block _ _ _ hr, sum_small 1 (by decide)]
     omega
 

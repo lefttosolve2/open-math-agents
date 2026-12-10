@@ -29,31 +29,22 @@ private lemma lapF (N : ℕ) (c : ℝ) :
   · field_simp
     ring
 
-private lemma lin (k : ℝ) : deriv (fun s : ℝ => k * s) = fun _ => k := by
-  funext s
-  rw [deriv_const_mul_field']
-  beta_reduce
-  rw [deriv_id'']
-  ring
+private lemma lin (k : ℝ) : deriv (fun s : ℝ => k * s) = fun _ => k := by simp
 
 theorem OMA.solution : type_of% @OMA.S_arxiv_1808_09393.main := by
   intro N hN β c hc r hr
   have hN1 : (1 : ℝ) < N := by exact_mod_cast hN
   have hr0 : r ≠ 0 := hr.ne'
-  have hd : (12 * ((N : ℝ) - 1) * ((N : ℝ) + 1)) ≠ 0 := by
-    have : (0 : ℝ) < 12 * ((N : ℝ) - 1) * ((N : ℝ) + 1) := by
-      apply mul_pos (mul_pos (by norm_num) (by linarith)) (by linarith)
-    exact this.ne'
+  have hd : (12 * ((N : ℝ) - 1) * ((N : ℝ) + 1)) ≠ 0 := by positivity
   have key : radialLap N (radialLap N (fun s => (c * s) ^ 3)) r =
       ((N : ℝ) - 1) / r * (3 * c ^ 3 * ((N : ℝ) + 1)) := by
     rw [lapF]
     simp only [radialLap, lin, deriv_const]
     simp
   rw [key]
-  have hc' : c ^ 4 * (12 * ((N : ℝ) - 1) * ((N : ℝ) + 1)) = 1 := by
-    rw [hc, one_div, inv_mul_cancel₀ hd]
+  have hc' : c ^ 4 * (12 * ((N : ℝ) - 1) * ((N : ℝ) + 1)) = 1 := by grind
   have e : (c * r) ^ 2 * (((N : ℝ) - 1) / r * (3 * c ^ 3 * ((N : ℝ) + 1))) =
       c ^ 2 * r * ((N : ℝ) - 1) * (3 * c ^ 3 * ((N : ℝ) + 1)) := by
     field_simp
   rw [e]
-  linear_combination (c * r / 4) * hc'
+  grind

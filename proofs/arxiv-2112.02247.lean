@@ -11,4 +11,4 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2112_02247.main := by
   have hzero : (0 : ℝ) ∈ Set.Ioo (γ y t - γ x t) (γ y b - γ x b) :=
     ⟨sub_neg.mpr (lt_of_not_ge horder), by simpa only [hend] using sub_pos.mpr hxy⟩
   obtain ⟨s, hs, heq⟩ := intermediate_value_Ioo ht.2 hdiff hzero
-  exact hdisjoint y x hxy.ne' s ⟨ht.1.trans_lt hs.1, hs.2⟩ (sub_eq_zero.mp heq)
+  grind

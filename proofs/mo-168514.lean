@@ -25,8 +25,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_168514.main := by
   obtain ⟨ca, hca, ha⟩ := IsLocalization.integerNormalization_spec S a
   obtain ⟨cb, hcb, hb⟩ := IsLocalization.integerNormalization_spec S b
   have he : (cb : ℤ) • A * p + (ca : ℤ) • B * q = C ((ca : ℤ) * cb) := hinj <| by
-    have ha' : A.map φ = C (φ ca) * a := by change (IsLocalization.integerNormalization S a).map φ = _; rw [ha, Algebra.smul_def, Polynomial.algebraMap_apply]
-    have hb' : B.map φ = C (φ cb) * b := by change (IsLocalization.integerNormalization S b).map φ = _; rw [hb, Algebra.smul_def, Polynomial.algebraMap_apply]
+    have ha' : A.map φ = C (φ ca) * a := by aesop
+    have hb' : B.map φ = C (φ cb) * b := by aesop
     simp only [Polynomial.map_add, Polynomial.map_mul, Algebra.smul_def,
       Polynomial.algebraMap_apply, Polynomial.map_C, map_mul, ha', hb']
     linear_combination C (φ ca) * C (φ cb) * hab

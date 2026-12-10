@@ -7,9 +7,7 @@ group is torsion free. (The free group of rank two is the image of `Γ(2)` in `P
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_398568.main) := by
   rintro ⟨e⟩
-  have hmem : (-1 : Matrix.SpecialLinearGroup (Fin 2) ℤ) ∈ CongruenceSubgroup.Gamma 2 := by
-    rw [CongruenceSubgroup.Gamma_mem]
-    simp
+  have hmem : (-1 : Matrix.SpecialLinearGroup (Fin 2) ℤ) ∈ CongruenceSubgroup.Gamma 2 := by simp
   have hg2 : (⟨-1, hmem⟩ : CongruenceSubgroup.Gamma 2) ^ 2 = 1 := by
     apply Subtype.ext
     simp
@@ -23,4 +21,4 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_398568.main) := by
   have h4 : e.symm ⟨-1, hmem⟩ = 1 := (pow_eq_one_iff_left (by norm_num)).mp h3
   apply hg1
   have h5 := congrArg e h4
-  rwa [MulEquiv.apply_symm_apply, map_one] at h5
+  simp_all
