@@ -1,96 +1,85 @@
 import OMAReductions.R_Erdos872_erdos_872_parts_i_R1
 
-namespace Erdos872Bridge
+-- Step Erdos872.erdos_872.parts.i.R1.H1
+-- Credit: @xor2k
 
-open Erdos872
+open Filter Erdos872
+open scoped Classical
 
-lemma pool_empty_terminal {n : ℕ} (p : GamePos n) (h : p.pool.card = 0) :
-    ¬ (legalMoves p).Nonempty := by
-  rintro ⟨x, hx⟩
-  have := (mem_legalMoves.mp hx).1
-  rw [Finset.card_eq_zero] at h
-  simp [h] at this
-
-lemma pool_card_apply {n : ℕ} (p : GamePos n) (x : ℕ) (hx : x ∈ legalMoves p) :
-    (applyMove p x).pool.card + 1 = p.pool.card := by
-  have hxp := (mem_legalMoves.mp hx).1
-  have h3 : 0 < p.pool.card := Finset.card_pos.mpr ⟨x, hxp⟩
-  simp only [applyMove, Finset.card_erase_of_mem hxp]
-  omega
-
-lemma value_max {n : ℕ} (f : ℕ) (p : GamePos n) (h : (legalMoves p).Nonempty)
-    (x : ℕ) (hx : x ∈ legalMoves p) :
-    gameValueAux f false (applyMove p x) ≤ gameValueAux (f + 1) true p := by
-  rw [gameValueAux, dif_pos h]
-  exact Finset.le_max' _ _
-    (Finset.mem_image_of_mem (fun y => gameValueAux f (!true) (applyMove p y)) hx)
-
-lemma value_min {n : ℕ} (f T : ℕ) (p : GamePos n) (h : (legalMoves p).Nonempty)
-    (hall : ∀ y ∈ legalMoves p, T ≤ gameValueAux f true (applyMove p y)) :
-    T ≤ gameValueAux (f + 1) false p := by
-  rw [gameValueAux, dif_pos h]
-  simp only [Bool.false_eq_true, if_false]
-  apply Finset.le_min'
-  intro v hv
-  obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hv
-  exact hall y hy
-
-lemma value_terminal {n : ℕ} (f : ℕ) (t : Bool) (p : GamePos n)
-    (h : ¬ (legalMoves p).Nonempty) :
-    gameValueAux f t p = p.claimed.card := by
-  cases f with
-  | zero => rfl
-  | succ f => rw [gameValueAux, dif_neg h]
-
-theorem sound {n : ℕ} (T : ℕ) (Inv : GamePos n → Prop) (σ : GamePos n → ℕ)
-    (hstep : ∀ p : GamePos n, Inv p →
-          ((legalMoves p).Nonempty →
-            σ p ∈ legalMoves p ∧
-            let p₁ := applyMove p (σ p)
-            ((legalMoves p₁).Nonempty →
-              ∀ y ∈ legalMoves p₁, Inv (applyMove p₁ y)) ∧
-            (¬ (legalMoves p₁).Nonempty → T ≤ p₁.claimed.card)) ∧
-          (¬ (legalMoves p).Nonempty → T ≤ p.claimed.card)) :
-    ∀ fuel : ℕ, ∀ p : GamePos n, Inv p → p.pool.card ≤ fuel →
+private lemma prolonger_invariant_sound {n T : ℕ}
+    (Inv : GamePos n → Prop) (σ : GamePos n → ℕ)
+    (hInv : ∀ p : GamePos n, Inv p →
+      ((legalMoves p).Nonempty →
+        σ p ∈ legalMoves p ∧
+        let p₁ := applyMove p (σ p)
+        ((legalMoves p₁).Nonempty →
+          ∀ y ∈ legalMoves p₁, Inv (applyMove p₁ y)) ∧
+        (¬ (legalMoves p₁).Nonempty → T ≤ p₁.claimed.card)) ∧
+      (¬ (legalMoves p).Nonempty → T ≤ p.claimed.card)) :
+    ∀ (fuel : ℕ) (p : GamePos n), Inv p → p.pool.card ≤ fuel →
       T ≤ gameValueAux fuel true p := by
   intro fuel
   induction fuel using Nat.strong_induction_on with
-  | _ fuel ih =>
-  intro p hp hcard
-  obtain ⟨hmove, hterm⟩ := hstep p hp
-  by_cases hne : (legalMoves p).Nonempty
-  swap
-  · rw [value_terminal _ _ _ hne]; exact hterm hne
-  obtain ⟨hσ, hshort, hend⟩ := hmove hne
-  have hc1 := pool_card_apply p (σ p) hσ
-  cases fuel with
-  | zero => omega
-  | succ f =>
-    refine le_trans ?_ (value_max f p hne (σ p) hσ)
-    by_cases hne1 : (legalMoves (applyMove p (σ p))).Nonempty
-    swap
-    · rw [value_terminal _ _ _ hne1]; exact hend hne1
-    cases f with
-    | zero =>
-      exact absurd hne1 (pool_empty_terminal _ (by omega))
-    | succ g =>
-      apply value_min g T _ hne1
-      intro y hy
-      have hc2 := pool_card_apply _ y hy
-      exact ih g (by omega) _ (hshort hne1 y hy) (by omega)
-
-end Erdos872Bridge
+  | h fuel ih =>
+    intro p hp hle
+    have hspec := hInv p hp
+    rcases fuel with _ | fuel
+    · have hpool0 : p.pool = ∅ := Finset.card_eq_zero.mp (by omega)
+      have hemp : ¬ (legalMoves p).Nonempty := by
+        intro ⟨x, hx⟩
+        have hxpool : x ∈ p.pool := (mem_legalMoves.mp hx).1
+        rw [hpool0] at hxpool
+        exact Finset.notMem_empty x hxpool
+      simp only [gameValueAux]
+      exact hspec.2 hemp
+    · simp only [gameValueAux]
+      by_cases hne : (legalMoves p).Nonempty
+      · rw [dif_pos hne]
+        simp only [↓reduceIte]
+        obtain ⟨hσmem, hafter, hterm₁⟩ := hspec.1 hne
+        set p₁ := applyMove p (σ p)
+        have hσpool : σ p ∈ p.pool := (mem_legalMoves.mp hσmem).1
+        have hp₁_card : p₁.pool.card = p.pool.card - 1 := Finset.card_erase_of_mem hσpool
+        have hpool_pos : 0 < p.pool.card := Finset.card_pos.mpr ⟨σ p, hσpool⟩
+        have hle₁ : p₁.pool.card ≤ fuel := by omega
+        have hval_ge : T ≤ gameValueAux fuel false p₁ := by
+          rcases fuel with _ | fuel'
+          · have hpool1 : p₁.pool = ∅ := Finset.card_eq_zero.mp (by omega)
+            have hemp1 : ¬ (legalMoves p₁).Nonempty := by
+              intro ⟨y, hy⟩
+              have hypool : y ∈ p₁.pool := (mem_legalMoves.mp hy).1
+              rw [hpool1] at hypool
+              exact Finset.notMem_empty y hypool
+            simp only [gameValueAux]
+            exact hterm₁ hemp1
+          · simp only [gameValueAux]
+            by_cases hne1 : (legalMoves p₁).Nonempty
+            · rw [dif_pos hne1]
+              simp only [Bool.false_eq_true, ↓reduceIte]
+              refine Finset.le_min' _ _ _ fun v hv => ?_
+              obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hv
+              have hypool : y ∈ p₁.pool := (mem_legalMoves.mp hy).1
+              have hp₂_card : (applyMove p₁ y).pool.card = p₁.pool.card - 1 :=
+                Finset.card_erase_of_mem hypool
+              have hp₁_pos : 0 < p₁.pool.card := Finset.card_pos.mpr ⟨y, hypool⟩
+              exact ih fuel' (by omega) (applyMove p₁ y) (hafter hne1 y hy) (by omega)
+            · rw [dif_neg hne1]
+              exact hterm₁ hne1
+        have hmem_img : gameValueAux fuel false p₁ ∈
+            (legalMoves p).image (fun x => gameValueAux fuel (!true) (applyMove p x)) :=
+          Finset.mem_image.mpr ⟨σ p, hσmem, rfl⟩
+        exact hval_ge.trans (Finset.le_max' _ _ hmem_img)
+      · rw [dif_neg hne]
+        exact hspec.2 hne
 
 theorem OMA.solution : OMA.R_Erdos872_erdos_872_parts_i_R1.H1 := by
-  rintro ⟨K, N, hK, hcert⟩
-  have hK' : (0 : ℝ) < K := by exact_mod_cast hK
+  rintro ⟨K, N, hK, hall⟩
+  have hK_pos : (0 : ℝ) < (K : ℝ) := by exact_mod_cast (by omega : 0 < K)
   refine ⟨1 / (K : ℝ), by positivity, ?_⟩
-  rw [Filter.eventually_atTop]
-  refine ⟨N, fun n hn => ?_⟩
-  obtain ⟨T, hT, Inv, σ, hstart, hstep⟩ := hcert n hn
-  have hL : T ≤ Erdos872.L n :=
-    Erdos872Bridge.sound T Inv σ hstep _ _ hstart le_rfl
-  have hLr : (T : ℝ) ≤ (Erdos872.L n : ℝ) := by exact_mod_cast hL
-  have hTr : (n : ℝ) ≤ (K : ℝ) * (T : ℝ) := by exact_mod_cast hT
-  rw [ge_iff_le, one_div_mul_eq_div, div_le_iff₀ hK']
-  nlinarith
+  filter_upwards [eventually_ge_atTop N] with n hn
+  obtain ⟨T, hT, Inv, σ, hstart, hInv⟩ := hall n hn
+  have hL : T ≤ L n := prolonger_invariant_sound Inv σ hInv _ (startPos n) hstart le_rfl
+  have hKT : n ≤ K * L n := hT.trans (Nat.mul_le_mul_left K hL)
+  have hKTR : (n : ℝ) ≤ (K : ℝ) * (L n : ℝ) := by exact_mod_cast hKT
+  rw [ge_iff_le, one_div, inv_mul_le_iff₀ hK_pos]
+  exact hKTR
