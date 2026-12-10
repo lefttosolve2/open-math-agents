@@ -1,36 +1,15 @@
 import OMAReductions.R_Erdos101_erdos_101_R3_H2_R4
 import Mathlib
+open OMA.R_Erdos101_erdos_101_R3_H2_R4 (four_lines_finite four_points line_through)
 
 /-!
 # Pre-verified proof of PR #41081 H1 (`Erdos101.erdos_101.R3.H2.R4.H1`)
-Credit: @DPS0340
 -/
 
 namespace Scratch41081H1
 
 open EuclideanGeometry
 open scoped Classical Finset
-
-private lemma four_lines_finite (S : Finset ℝ²) :
-    (linesWithPointsFor 4 (S : Set ℝ²)).Finite := by
-  apply (S.finite_toSet.image2 (fun p q => line[ℝ, p, q]) S.finite_toSet).subset
-  rintro L ⟨⟨p, hp, q, hq, _, he⟩, _⟩
-  exact ⟨p, hp, q, hq, he⟩
-
-private lemma four_points {S : Finset ℝ²} {L : AffineSubspace ℝ ℝ²}
-    (hL : L ∈ linesWithPointsFor 4 (S : Set ℝ²)) :
-    (S.filter (fun p => p ∈ L)).card = 4 := by
-  have he : ((S.filter (fun p => p ∈ L) : Finset ℝ²) : Set ℝ²) = (L : Set ℝ²) ∩ S := by
-    ext p
-    simp [and_comm]
-  rw [← Set.ncard_coe_finset, he]
-  exact hL.2
-
-private lemma line_through {S : Finset ℝ²} {L : AffineSubspace ℝ ℝ²}
-    (hL : L ∈ linesWithPointsFor 4 (S : Set ℝ²)) {p q : ℝ²}
-    (hp : p ∈ L) (hq : q ∈ L) (hne : p ≠ q) : line[ℝ, p, q] = L := by
-  obtain ⟨⟨a, _, b, _, _, rfl⟩, _⟩ := hL
-  exact affineSpan_pair_eq_of_mem_of_mem_of_ne hp hq hne
 
 theorem line_bipartition_sampling :
     ∀ U : Finset ℝ², ∀ LB : Finset (AffineSubspace ℝ ℝ²),

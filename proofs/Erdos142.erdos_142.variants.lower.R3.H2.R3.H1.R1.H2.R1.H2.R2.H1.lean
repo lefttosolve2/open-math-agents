@@ -1,5 +1,6 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R3_H2_R3_H1_R1_H2_R1_H2_R2
 import Mathlib
+open OMA.R_Erdos142_erdos_142_variants_lower_R3 (card_le_r)
 
 /-!
 # Two lower bounds for `r k N` (step `H1`)
@@ -12,7 +13,6 @@ import Mathlib
   of `[1, N]` (`roth_le_r`).
 
 The lemmas `apFree_iff`, `exists_maximizer`, `card_le_r` are taken from the merged proof of
-`Erdos142.erdos_142.variants.lower.R1.H2.R2.H1.R1.H2.R3.H1` (credit: @DPS0340).
 -/
 
 namespace E142RLower
@@ -50,14 +50,6 @@ lemma apFree_iff {A : Set ℕ} {k : ℕ} (hk : 1 < k) :
       rw [hs] at hcard
       exact hk'.ne (by simpa using hcard)
     exact (hno ⟨a, d, hd, fun i hi => hsub (hmem i hi)⟩).elim
-
-lemma card_le_r {k N : ℕ} {S : Finset ℕ} (hS : S ⊆ Finset.Icc 1 N)
-    (hf : (S : Set ℕ).IsAPOfLengthFree k) : S.card ≤ r k N := by
-  unfold r Set.IsAPOfLengthFree.maxCard
-  refine le_csSup ?_ ⟨S, hS, hf, rfl⟩
-  refine ⟨N, ?_⟩
-  rintro _ ⟨U, hU, -, rfl⟩
-  simpa using Finset.card_le_card hU
 
 theorem roth_le_r (N : ℕ) : rothNumberNat N ≤ r 3 N := by
   classical

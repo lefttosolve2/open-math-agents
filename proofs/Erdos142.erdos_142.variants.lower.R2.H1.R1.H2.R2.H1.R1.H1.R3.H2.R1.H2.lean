@@ -1,31 +1,12 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R1_H1_R3_H2_R1
 import Mathlib.Combinatorics.Additive.AP.Three.Behrend
+open OMA.R_Erdos142_erdos_142_variants_lower_R2 (no_positive_step)
 
 /-! Finite differences are compressed into a short interval and blocked with a sphere coloring. The compression, sphere cover and pullback lemmas below are taken from the merged sibling reduction Erdos142.erdos_142.variants.lower.R2.H1.R1.H2.R2.H1.R3.H1.R1. -/
 
 namespace FiniteDifference
 
 open Erdos142 Real Finset
-
-lemma no_positive_step {A : Set ℕ} {k : ℕ} (hk : 1 < k) (hfree : A.IsAPOfLengthFree k) :
-    ¬ ∃ a d : ℕ, 0 < d ∧ ∀ i < k, a + i * d ∈ A := by
-  rintro ⟨a, d, hd, hmem⟩
-  let T := (Finset.range k).image fun i => a + i * d
-  have hcard : T.card = k := by
-    have hinj : Function.Injective (fun i : ℕ => a + i * d) := by
-      intro x y h
-      exact Nat.eq_of_mul_eq_mul_right hd (Nat.add_left_cancel h)
-    simp [T, Finset.card_image_of_injective _ hinj]
-  have hsub : (T : Set ℕ) ⊆ A := by
-    intro x hx
-    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hx
-    exact hmem i (Finset.mem_range.mp hi)
-  have hap' : (T : Set ℕ).IsAPOfLength k := by
-    refine ⟨a, d, by simp [hcard], ?_⟩
-    ext x
-    simp [T]
-  have hle := hfree (T : Set ℕ) hsub hap'
-  exact (not_le_of_gt hk) (by exact_mod_cast hle)
 
 private theorem free_of_three {A : Finset ℕ} (h : ThreeAPFree (A : Set ℕ)) :
     (A : Set ℕ).IsAPOfLengthFree 3 := by
@@ -247,7 +228,6 @@ theorem color_selected_steps (D : Finset ℕ) (positive : ∀ s ∈ D, 0 < s) {t
     ∃ c : ℕ → Fin k, ∀ a s, s ∈ D → c a = c (a+s) → c (a+s) = c (a+2*s) → False := by
   obtain ⟨h,tag,sep,below,mid⟩ := compress_steps D positive
   exact pull_back_midpoint_map (fun _ s => s ∈ D) h tag sep below mid budget B cover free
-
 
 private theorem capacity_scale (k : ℕ) (hk : 8 ≤ k) : 4 * 8 ^ k ≤ 10 ^ k := by
   induction k, hk using Nat.le_induction with
