@@ -156,7 +156,10 @@ try {
       assert.equal((await page.request.get(on+next+'0')).status(),400);
       await open(page,on,'/points/reconstruction?view=receipts&q=review-no-member-184729');
       await page.getByText('0 records on page 1',{exact:false}).waitFor();
-      return {revision:first.revision,first:numbers[0],last:numbers.at(-1),revisionBound:true,invalid:400};
+      await open(page,on,'/points/reconstruction?q='+encodeURIComponent('雪'.repeat(45))+'&page=2');
+      await page.getByRole('link',{name:'Previous page'}).click();
+      await page.getByText('0 records on page 1',{exact:false}).waitFor();
+      return {revision:first.revision,first:numbers[0],last:numbers.at(-1),revisionBound:true,unicodeFilter:true,invalid:400};
     });
     await check('U11', 'The E01 shortening links its two immutable source files and remains unpriced', async () => {
       await open(page,on,'/points/reconstruction?view=comparisons&q=E01-180410');

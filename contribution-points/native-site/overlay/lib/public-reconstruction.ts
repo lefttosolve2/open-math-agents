@@ -43,7 +43,11 @@ export async function readPublicReconstruction(query: string): Promise<EvidenceP
     if (!revision || !revisionShape.test(revision) || decoded.size !== 4 || !view || q === null ||
         !page || !/^[1-9][0-9]{0,4}$/.test(page) || Number(page) > 20000) return "invalid";
     continuation = {revision,view,q,page:Number(page)};
-    query = "?" + new URLSearchParams({view,q,page});
+    const forwarded = new URLSearchParams();
+    if (view !== "receipts") forwarded.set("view", view);
+    if (q) forwarded.set("q", q);
+    if (page !== "1") forwarded.set("page", page);
+    query = forwarded.size ? "?" + forwarded.toString() : "";
   }
   if (query.length > 420) return "invalid";
   try {
