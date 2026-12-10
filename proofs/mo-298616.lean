@@ -10,7 +10,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_298616.main := by
   have hv x : HasDerivAt v (q x - p x * v x) x := by
     convert (((((continuous_iff_continuousAt.mpr fun y => (hM y).continuousAt).mul hq).integral_hasStrictDerivAt a x).hasDerivAt.const_add d).div (hM x) (hMn x)) using 1 <;> try rfl
     simp only [v, Pi.mul_apply]; field_simp [hMn x]
-  have hvc : Continuous v := continuous_iff_continuousAt.mpr fun x => (hv x).continuousAt
-  have hf : deriv f = v := funext fun x => ((hvc.integral_hasStrictDerivAt a x).hasDerivAt.const_add c).deriv
+  have hf : deriv f = v := funext fun x => (((continuous_iff_continuousAt.mpr fun x => (hv x).continuousAt).integral_hasStrictDerivAt a x).hasDerivAt.const_add c).deriv
   refine ⟨by simp [f], by simp [hf, v, M], fun x => ?_⟩
-  rw [hf, (hv x).deriv]; simp [p, q]; field_simp [hn x]; ring
+  simp [hf, (hv x).deriv, p, q]; field_simp [hn x]; ring
