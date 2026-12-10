@@ -46,9 +46,7 @@ theorem solve : ∃ (n : ℕ) (A : Matrix (Fin (n+1)) (Fin (n+1)) ℝ) (rho : �
   · intro z hz
     unfold eigen at hz
     rw [hdet] at hz
-    have hz2 : z = 1 / 2 := by
-      have := pow_eq_zero_iff (n := 2) (by norm_num) |>.1 hz
-      linear_combination this
+    have hz2 : z = 1 / 2 := by grind
     rw [hz2]
     norm_num
 

@@ -15,10 +15,7 @@ def f (n : ℕ) : ℕ := (11 * n + 3 * s n) / 2
 lemma not_sq {n r : ℕ} (hn : 0 < n) : r * r ≠ 13 * n * n := by
   intro h
   have hn' : n ≠ 0 := by omega
-  have hr : r ≠ 0 := by
-    rintro rfl
-    have : 0 < 13 * n * n := by positivity
-    omega
+  have hr : r ≠ 0 := by aesop
   have : Fact (Nat.Prime 13) := ⟨by norm_num⟩
   have h1 : padicValNat 13 (r * r) = padicValNat 13 (13 * n * n) := by rw [h]
   rw [padicValNat.mul hr hr, padicValNat.mul (by positivity) hn',
@@ -36,18 +33,11 @@ lemma s_spec {n : ℕ} (hn : 0 < n) :
   generalize 13 * n * n = N at *
   have h4 : r * r < N := lt_of_le_of_ne h1 h3
   split_ifs with h
-  · refine ⟨h, h4, ?_⟩
-    simp only [Nat.succ_eq_add_one] at h2
-    nlinarith
+  · grind
   · rcases r with _ | t
     · simp at h2
       omega
-    · simp only [Nat.succ_eq_add_one] at h2
-      refine ⟨by omega, ?_, ?_⟩
-      · simp only [Nat.add_sub_cancel]
-        nlinarith
-      · simp only [Nat.add_sub_cancel]
-        exact h2
+    · grind
 
 lemma s_unique {n t : ℕ} (hn : 0 < n) (hp : (t + n) % 2 = 0) (h1 : t * t < 13 * n * n)
     (h2 : 13 * n * n < (t + 2) * (t + 2)) : s n = t := by
@@ -76,11 +66,8 @@ lemma jlem {n : ℕ} (hn : 0 < n) :
   have h2' : 13 * (n : ℤ) * n < (s n + 2) * (s n + 2) := by exact_mod_cast h2
   refine ⟨3 * n * n + k * n - k * k, ?_, ?_, ?_⟩
   · rw [hk']; ring
-  · have : 4 * (3 * (n : ℤ) * n + k * n - k * k) = 13 * n * n - s n * s n := by rw [hk']; ring
-    linarith
-  · have : 4 * (3 * (n : ℤ) * n + k * n - k * k) = 13 * n * n - s n * s n := by rw [hk']; ring
-    have h3 : 4 * (3 * (n : ℤ) * n + k * n - k * k) < 4 * (s n + 1) := by nlinarith
-    linarith
+  · nlinarith
+  · nlinarith
 
 lemma f_pos {n : ℕ} (hn : 0 < n) : n < f n := by
   have := two_f hn
@@ -93,21 +80,12 @@ lemma two_sf {n : ℕ} (hn : 0 < n) : 2 * s (f n) = 11 * s n + 39 * n := by
   obtain ⟨j, hj, hj0, hjs⟩ := jlem hn
   have hfz : 2 * (f n : ℤ) = 11 * n + 3 * s n := by exact_mod_cast hf
   have htz : 2 * (t : ℤ) = 11 * s n + 39 * n := by exact_mod_cast ht
-  have key : 13 * (f n : ℤ) * f n - t * t = 4 * j := by
-    have : 4 * (13 * (f n : ℤ) * f n - t * t) = 4 * (13 * (n : ℤ) ^ 2 - (s n : ℤ) ^ 2) := by
-      linear_combination (13 * (2 * (f n : ℤ) + (11 * n + 3 * s n))) * hfz
-        - (2 * (t : ℤ) + (11 * s n + 39 * n)) * htz
-    linarith
-  have hst : (s n : ℤ) ≤ t := by
-    have : (0 : ℤ) ≤ s n := by positivity
-    have : (0 : ℤ) ≤ n := by positivity
-    linarith
+  have key : 13 * (f n : ℤ) * f n - t * t = 4 * j := by grind
+  have hst : (s n : ℤ) ≤ t := by omega
   have e : s (f n) = t := by
     apply s_unique (by have := f_pos hn; omega) (by omega)
-    · have : (t : ℤ) * t < 13 * f n * f n := by linarith
-      exact_mod_cast this
-    · have : 13 * (f n : ℤ) * f n < (t + 2) * (t + 2) := by nlinarith
-      exact_mod_cast this
+    · grind
+    · grind
   rw [e, ht]
 
 lemma f_zero : f 0 = 0 := by
@@ -150,21 +128,13 @@ lemma secondTerm_eq (n : ℕ) : secondTerm n = f n := by
   have h2f := two_f hn
   obtain ⟨m, hm⟩ : ∃ m : ℕ, s n + n = 2 * m := ⟨(s n + n) / 2, by omega⟩
   obtain ⟨x, hx⟩ : ∃ x : ℝ, x = Real.sqrt 13 * (n : ℝ) := ⟨_, rfl⟩
-  have hx2 : x * x = 13 * n * n := by
-    rw [hx]
-    nlinarith [Real.mul_self_sqrt (show (0 : ℝ) ≤ 13 by norm_num)]
+  have hx2 : x * x = 13 * n * n := by grind
   have hx0 : 0 ≤ x := by rw [hx]; positivity
   have hs0 : (0 : ℝ) ≤ s n := by positivity
   have h1' : (s n : ℝ) * s n < 13 * n * n := by exact_mod_cast h1
   have h2' : 13 * (n : ℝ) * n < (s n + 2) * (s n + 2) := by exact_mod_cast h2
-  have hsx : (s n : ℝ) < x := by
-    by_contra hc
-    push Not at hc
-    nlinarith
-  have hxs : x < s n + 2 := by
-    by_contra hc
-    push Not at hc
-    nlinarith
+  have hsx : (s n : ℝ) < x := by nlinarith
+  have hxs : x < s n + 2 := by nlinarith
   have hm' : (s n : ℝ) + n = 2 * m := by exact_mod_cast hm
   have hf' : 2 * (f n : ℝ) = 11 * n + 3 * s n := by exact_mod_cast h2f
   have e1 : (1 + Real.sqrt 13) / 2 * (n : ℝ) = (x - s n) / 2 + ((m : ℤ) : ℝ) := by
@@ -203,8 +173,8 @@ lemma seed_bound (g : ℕ) : ∃ B, ∀ r, r < g → seed r < B := by
     obtain ⟨B, hB⟩ := ih
     refine ⟨max B (seed g + 1), fun r hr => ?_⟩
     rcases Nat.lt_succ_iff_lt_or_eq.mp hr with h | rfl
-    · exact lt_of_lt_of_le (hB r h) (le_max_left _ _)
-    · exact lt_of_lt_of_le (Nat.lt_succ_self _) (le_max_right _ _)
+    · grind
+    · simp
 
 lemma not_image (B : ℕ) : ∀ m, f m ≠ f B + 1 := by
   intro m hm
@@ -352,4 +322,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a120862.main := by
     rw [hjj] at hj' hle
     rw [entry_eq]
     refine ⟨(s (f^[h] (seed g)) : ℤ) + 1 - j, by linarith, ?_⟩
-    linear_combination (-1 : ℤ) * hj'
+    grind

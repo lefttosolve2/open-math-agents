@@ -41,8 +41,7 @@ lemma cell_zero (code : ℕ) : cell code 0 = pat false [(0, 0)] := by
   rw [cell]
   by_cases h : i = 0 ∧ j = 0
   · simp [h]
-  · have h' : ¬ ((i, j) = ((0 : ℤ), (0 : ℤ))) := fun e => h (Prod.mk.injEq _ _ _ _ |>.mp e)
-    simp [h, h']
+  · simp
 
 lemma step_pat (code : ℕ) (b b' : Bool) (L L' : List (ℤ × ℤ)) (hL : inBox L) (hL' : inBox L')
     (hr : code.testBit (b.toNat + 2 * (b.toNat + b.toNat + b.toNat + b.toNat)) = b')
@@ -71,30 +70,10 @@ lemma count_single (t : ℕ) (p : ℤ × ℤ)
     · rw [if_pos]
       rw [e1, e2]
       simp
-    · intro j _ hj
-      rw [if_neg]
-      intro heq
-      apply hj
-      have h2 := (Prod.mk.injEq _ _ _ _ |>.mp heq).2
-      omega
-    · intro hn
-      exfalso
-      apply hn
-      rw [Finset.mem_range]
-      omega
-  · intro i _ hi
-    apply Finset.sum_eq_zero
-    intro j _
-    rw [if_neg]
-    intro heq
-    apply hi
-    have h1 := (Prod.mk.injEq _ _ _ _ |>.mp heq).1
-    omega
-  · intro hn
-    exfalso
-    apply hn
-    rw [Finset.mem_range]
-    omega
+    · grind
+    · grind
+  · aesop
+  · grind
 
 lemma count_mem (t : ℕ) (L : List (ℤ × ℤ)) (hn : L.Nodup)
     (hb : ∀ p ∈ L, -(t : ℤ) ≤ p.1 ∧ p.1 ≤ t ∧ -(t : ℤ) ≤ p.2 ∧ p.2 ≤ t) :
@@ -110,15 +89,8 @@ lemma count_mem (t : ℕ) (L : List (ℤ × ℤ)) (hn : L.Nodup)
         (if (((i : ℤ) - t, (j : ℤ) - t) ∈ L) then 1 else 0) := by
       intro i j
       by_cases h1 : ((i : ℤ) - t, (j : ℤ) - t) = p
-      · have h2 : ((i : ℤ) - t, (j : ℤ) - t) ∉ L := by rw [h1]; exact hp
-        rw [if_pos (by rw [h1]; exact List.mem_cons_self), if_pos h1, if_neg h2]
-      · by_cases h3 : ((i : ℤ) - t, (j : ℤ) - t) ∈ L
-        · rw [if_pos (List.mem_cons_of_mem _ h3), if_neg h1, if_pos h3]
-        · rw [if_neg (by
-            intro hm
-            rcases List.mem_cons.mp hm with h4 | h4
-            · exact h1 h4
-            · exact h3 h4), if_neg h1, if_neg h3]
+      · grind
+      · grind
     simp only [e, Finset.sum_add_distrib]
     rw [count_single t p (hb p List.mem_cons_self),
       ih hn' (fun q hq => hb q (List.mem_cons_of_mem _ hq))]
@@ -248,13 +220,8 @@ lemma r261_per (m : ℕ) : cell 261 (2 * m) = pat false L1 ∧ cell 261 (2 * m +
     exact r261_step01
 
 lemma stage_odd_ge1 (n : ℕ) (hn : 0 < n) : ∃ m : ℕ, 2 ^ n - 1 = 2 * m + 1 := by
-  have h1 : 2 ≤ 2 ^ n := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  have h2 : 2 ^ n % 2 = 0 := by
-    obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-    rw [pow_succ]
-    omega
+  have h1 : 2 ≤ 2 ^ n := by grind
+  have h2 : 2 ^ n % 2 = 0 := by grind
   exact ⟨(2 ^ n - 2) / 2, by omega⟩
 
 /-! ### Exact formulas -/
@@ -271,10 +238,7 @@ lemma a_closed (n : ℕ) (hn : 1 < n) : (a n : ℤ) = 2 ^ (n + 2) * (2 ^ n - 1) 
   have hcast : ((a n : ℕ) : ℤ) + 1 = (2 * ((2 ^ n - 1 : ℕ) : ℤ) + 1) ^ 2 := by
     unfold a aOf
     exact_mod_cast hcnt
-  have hsub : ((2 ^ n - 1 : ℕ) : ℤ) = (2 : ℤ) ^ n - 1 := by
-    rw [Nat.cast_sub hpow]
-    push_cast
-    rfl
+  have hsub : ((2 ^ n - 1 : ℕ) : ℤ) = (2 : ℤ) ^ n - 1 := by simp
   rw [hsub] at hcast
   rw [pow_add]
   norm_num
@@ -283,27 +247,19 @@ lemma a_closed (n : ℕ) (hn : 1 < n) : (a n : ℤ) = 2 ^ (n + 2) * (2 ^ n - 1) 
 lemma a0_val : a 0 = 1 :=
   onCount_false 657 0 L1 1 rfl (by decide) (by decide) (fam_0 657)
 
-lemma a1_val : a 1 = 4 := by
-  have h := onCount_true 657 1 L5 5 rfl (by decide) (by decide) (fam_1 657 (Or.inl rfl))
-  unfold a aOf
-  simpa using (by omega : onCount 657 1 = 4)
+lemma a1_val : a 1 = 4 := by rfl
 
 lemma a261_0_val : aOf 261 0 = 1 :=
   onCount_false 261 0 L1 1 rfl (by decide) (by decide) r261_0
 
-lemma a261_1_val : aOf 261 1 = 8 := by
-  have h := onCount_true 261 1 L1 1 rfl (by decide) (by decide) (r261_per 0).2
-  unfold aOf
-  simpa using (by omega : onCount 261 1 = 8)
+lemma a261_1_val : aOf 261 1 = 8 := by rfl
 
 lemma a_diff_261 (n : ℕ) : a n ≠ aOf 261 n ↔ n = 1 := by
   rcases n with _ | _ | k
   · simp [a0_val, a261_0_val]
   · simp [a1_val, a261_1_val]
   · obtain ⟨m, hm⟩ := stage_odd_ge1 (k + 2) (by omega)
-    have hge4 : 4 ≤ 2 ^ (k + 2) := by
-      calc 4 = 2 ^ 2 := by norm_num
-        _ ≤ 2 ^ (k + 2) := Nat.pow_le_pow_right (by norm_num) (by omega)
+    have hge4 : 4 ≤ 2 ^ (k + 2) := by grind
     have hcell657 : cell 657 (2 ^ (k + 2) - 1) = pat true L1 :=
       fam_ge3 657 (Or.inl rfl) (2 ^ (k + 2) - 1) (by omega)
     have hcell261 : cell 261 (2 ^ (k + 2) - 1) = pat true L1 := by

@@ -3,7 +3,7 @@ import Mathlib
 open OMA.S_mo_212624
 private theorem contL {f g : ℝ → ℝ} (hf : Continuous (deriv f)) (hg : Continuous (deriv g)) {p : ℝ → ℝ × ℝ} (hp : Continuous p) : Continuous (L f g p) := by
   unfold L
-  apply Continuous.prodMk <;> apply intervalIntegral.continuous_primitive <;> intro a b <;> apply Continuous.intervalIntegrable <;> fun_prop
+  fun_prop
 private theorem addL {f g : ℝ → ℝ} (hf : Continuous (deriv f)) (hg : Continuous (deriv g)) {p q : ℝ → ℝ × ℝ} (hp : Continuous p) (hq : Continuous q) : L f g (p+q) = L f g p + L f g q := by
   funext t
   apply Prod.ext <;> simp only [L, Pi.add_apply, Prod.fst_add, Prod.snd_add] <;> rw [← intervalIntegral.integral_add] <;> first | (apply intervalIntegral.integral_congr; intro s _; dsimp; ring) | (apply Continuous.intervalIntegrable; fun_prop)
@@ -15,7 +15,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_212624.main := by
   have cf := hf.continuous_deriv (by norm_num)
   have cg := hg.continuous_deriv (by norm_num)
   let a : Profile := fun t => (f t,1-f t)
-  have ha : P 0 = a := by funext t; exact Prod.ext (hbase t).1 (hbase t).2
+  have ha : P 0 = a := by grind
   have ca : Continuous a := hf.continuous.prodMk (continuous_const.sub hf.continuous)
   have cp (n) : Continuous (P n) := by
     cases n with
@@ -45,4 +45,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_212624.main := by
     induction n with
     | zero => simpa using ha
     | succ n ih => rw [step, ih, addL cf cg (aux n _ ca) (cs n), sumL, Function.iterate_succ_apply' (L f g) n a, Finset.sum_range_succ']; simp only [Function.iterate_zero_apply]; abel
-  exact fun n t => congrFun (eqn n) t
+  grind

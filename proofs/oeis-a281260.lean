@@ -83,13 +83,11 @@ theorem main : ∀ m n : ℕ, m < n →
       = ∑ i ∈ range (p + 1), (Nat.choose (m + p + 1 + 1 - (i + 1)) m : ℚ)
           * N m (m + p + 1) (i + 1) * c (m + p + 1 + 1 - m - (i + 1)) := by
     refine Finset.sum_nbij' (fun k => k - 1) (fun i => i + 1) ?_ ?_ ?_ ?_ ?_
-    · intro k hk; simp only [mem_Icc] at hk; simp only [mem_range]; omega
-    · intro i hi; simp only [mem_range] at hi; simp only [mem_Icc]; omega
-    · intro k hk; simp only [mem_Icc] at hk; omega
+    · simp
+    · simp
+    · grind
     · intro i hi; simp
-    · intro k hk; simp only [mem_Icc] at hk
-      have : k - 1 + 1 = k := by omega
-      rw [this]
+    · grind
   rw [s1, ← Finset.sum_range_reflect]
   have s2 : ∀ d ∈ range (p + 1),
       (Nat.choose (m + p + 1 + 1 - (p + 1 - 1 - d + 1)) m : ℚ)

@@ -10,10 +10,7 @@ private def ok (n : ℕ) : Bool := n != 3 * 2 ^ Nat.log 2 (n / 3)
 private theorem ok_iff (n : ℕ) : ok n = true ↔ allowed n := by
   simp [ok, allowed]
   constructor
-  · intro h k hk
-    apply h
-    subst n
-    rw [show 3 * 2 ^ k / 3 = 2 ^ k by omega, Nat.log_pow (by decide : 1 < 2)]
+  · aesop
   · intro h
     exact h _
 
@@ -56,24 +53,13 @@ private theorem count_eq (n : ℕ) : count n = c n := by
   congr 1
   unfold c
   refine Finset.card_bij (fun p _ => (p.1, p.2, n - p.1 - p.2)) ?_ ?_ ?_
-  · intro p hp
-    simp only [mem_filter, hs] at hp
-    simp only [mem_filter, mem_product, mem_range]
-    exact ⟨⟨by omega, by omega, by omega⟩, by omega, hp.2⟩
-  · intro p _ q _ h
-    cases p
-    cases q
-    simp only [Prod.mk.injEq] at h
-    obtain ⟨rfl, rfl, _⟩ := h
-    rfl
+  · grind
+  · grind
   · rintro ⟨x, y, z⟩ ht
     simp only [mem_filter, mem_product, mem_range] at ht
     refine ⟨⟨x, y⟩, ?_, ?_⟩
-    · simp only [mem_filter, hs]
-      obtain ⟨_, he, hx, hy, hz⟩ := ht
-      exact ⟨⟨by omega, by omega⟩, hx, hy, by rwa [show n - x - y = z by omega]⟩
-    · simp only [Prod.mk.injEq, true_and]
-      omega
+    · grind
+    · grind
 
 private theorem one_sub_X_coeff (A : PowerSeries ℤ) (n : ℕ) :
     coeff (n + 1) ((1 - X) * A) = coeff (n + 1) A - coeff n A := by

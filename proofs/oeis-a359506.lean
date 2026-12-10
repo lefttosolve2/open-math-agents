@@ -48,14 +48,14 @@ theorem fold_acc : ∀ (L : List ℕ) (c : ℕ),
 theorem clos (A B y c : ℕ) (hy : y = 0 ∨ y = A ∨ y = B ∨ y = A ^^^ B) (hc : c = A ∨ c = B) :
     c ^^^ y = 0 ∨ c ^^^ y = A ∨ c ^^^ y = B ∨ c ^^^ y = A ^^^ B := by
   rcases hc with hc | hc <;> rcases hy with hy | hy | hy | hy <;> rw [hc, hy]
-  · exact Or.inr (Or.inl (Nat.xor_zero A))
+  · simp
   · exact Or.inl (Nat.xor_self A)
   · exact Or.inr (Or.inr (Or.inr rfl))
-  · exact Or.inr (Or.inr (Or.inl (by rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor])))
-  · exact Or.inr (Or.inr (Or.inl (Nat.xor_zero B)))
-  · exact Or.inr (Or.inr (Or.inr (Nat.xor_comm B A)))
+  · simp
+  · simp
+  · grind
   · exact Or.inl (Nat.xor_self B)
-  · exact Or.inr (Or.inl (by rw [Nat.xor_comm A B, ← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]))
+  · simp
 
 theorem inv (w A B : ℕ) : ∀ L : List ℕ, (∀ b ∈ L, b / 2 ^ w = A ∨ b / 2 ^ w = B) →
     L.foldl (· ^^^ ·) 0 / 2 ^ w = 0 ∨ L.foldl (· ^^^ ·) 0 / 2 ^ w = A ∨
@@ -77,7 +77,7 @@ theorem le_last (l : List ℕ) (z : ℕ) (hp : l.Pairwise (· < ·)) (hl : l.get
   intro b hb
   rw [List.mem_append, List.mem_singleton] at hb
   rcases hb with hb | hb
-  · exact Nat.le_of_lt ((List.pairwise_append.mp hp).2.2 b hb z (List.mem_singleton.mpr rfl))
+  · grind
   · exact Nat.le_of_eq hb
 
 theorem not_good (n m w A B : ℕ) (h0 : n / 2 ^ w ≠ 0) (hA : n / 2 ^ w ≠ A)
@@ -93,10 +93,7 @@ theorem not_good (n m w A B : ℕ) (h0 : n / 2 ^ w ≠ 0) (hA : n / 2 ^ w ≠ A)
   have hinv := inv w A B L hL
   simp only [List.foldl_cons, Nat.zero_xor] at hf
   rw [fold_acc] at hf
-  have hX : L.foldl (· ^^^ ·) 0 = n := by
-    calc L.foldl (· ^^^ ·) 0 = n ^^^ (n ^^^ L.foldl (· ^^^ ·) 0) := by
-          rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
-      _ = n := by rw [hf, Nat.xor_zero]
+  have hX : L.foldl (· ^^^ ·) 0 = n := by simp_all
   rw [hX] at hinv
   rcases hinv with h | h | h | h
   · exact h0 h
@@ -114,19 +111,10 @@ theorem a_eq (n M : ℕ) (hg : Good n M)
   show sInf {m : ℕ | Good n m} = M
   omega
 
-theorem pw3 (a b c : ℕ) (h1 : a < b) (h2 : b < c) : [a, b, c].Pairwise (· < ·) := by
-  simp
-  omega
-
-theorem pw4 (a b c d : ℕ) (h1 : a < b) (h2 : b < c) (h3 : c < d) :
-    [a, b, c, d].Pairwise (· < ·) := by
-  simp
-  omega
-
 theorem a_zero : a 0 = 0 := by
   have hg : Good 0 0 := by
     refine ⟨[0], by simp, rfl, rfl, ?_⟩
-    simp only [List.foldl_cons, List.foldl_nil, Nat.xor_self]
+    rfl
   have h := Nat.sInf_le (show 0 ∈ {m : ℕ | Good 0 m} from hg)
   show sInf {m : ℕ | Good 0 m} = 0
   omega
@@ -153,7 +141,7 @@ theorem val (n : ℕ) (hn : 0 < n) :
       refine ⟨w, hN', a_eq n (n + (2 ^ w + 1)) ?_ ?_⟩
       · unfold Good
         refine ⟨[n, 2 ^ w * 2 + (2 ^ w - 1), n + (2 ^ w + 1)], ?_, rfl, rfl, ?_⟩
-        · exact pw3 n (2 ^ w * 2 + (2 ^ w - 1)) (n + (2 ^ w + 1)) (by omega) (by omega)
+        · grind
         · have hA : n = 2 ^ w * 1 + (2 ^ w - 1) := by omega
           have hC : n + (2 ^ w + 1) = 2 ^ w * 3 := by omega
           show 0 ^^^ n ^^^ (2 ^ w * 2 + (2 ^ w - 1)) ^^^ (n + (2 ^ w + 1)) = 0
@@ -184,8 +172,7 @@ theorem val (n : ℕ) (hn : 0 < n) :
     · unfold Good
       refine ⟨[n, n + 1, 2 ^ (v + 1) * (q + 1) + (2 ^ v - 1), n + (2 ^ (v + 1) + 1)],
         ?_, rfl, rfl, ?_⟩
-      · exact pw4 n (n + 1) (2 ^ (v + 1) * (q + 1) + (2 ^ v - 1))
-          (n + (2 ^ (v + 1) + 1)) (by omega) (by omega) (by omega)
+      · grind
       · have hn : n = 2 ^ (v + 1) * q + (2 ^ v - 1) := by omega
         have hn1 : n + 1 = 2 ^ (v + 1) * q + 2 ^ v := by omega
         have hm : n + (2 ^ (v + 1) + 1) = 2 ^ (v + 1) * (q + 1) + 2 ^ v := by omega
@@ -199,8 +186,7 @@ theorem val (n : ℕ) (hn : 0 < n) :
             Nat.xor_self (q + 1), Nat.mul_zero, Nat.zero_add]
         show 0 ^^^ n ^^^ (n + 1) ^^^ (2 ^ (v + 1) * (q + 1) + (2 ^ v - 1)) ^^^
           (n + (2 ^ (v + 1) + 1)) = 0
-        rw [Nat.zero_xor, hm, hn1, hn, hx1, Nat.xor_assoc ((2 ^ v - 1) ^^^ 2 ^ v), hx2,
-          Nat.xor_self]
+        grind
     · intro k hk
       have hdiv : n / 2 ^ v = 2 * q := by
         have r3 : 2 * q * 2 ^ v + 2 ^ v = 2 ^ v * (2 * q + 1) := by ring
@@ -214,10 +200,7 @@ theorem val (n : ℕ) (hn : 0 < n) :
         exact hm2
       refine not_good n k v (2 * q + 1) (2 * q + 2) (by rw [hdiv]; omega)
         (by rw [hdiv]; omega) (by rw [hdiv]; omega) ?_ ?_
-      · rw [hdiv]
-        intro h
-        rw [← h] at hpar
-        omega
+      · omega
       · intro b hb1 hb2
         have r4 : (2 * q + 1) * 2 ^ v = 2 ^ v * (2 * q + 1) := by ring
         have r5 : (2 * q + 3) * 2 ^ v = 2 ^ v * (2 * q + 1) + 2 * 2 ^ v := by ring
@@ -233,10 +216,7 @@ theorem part1 (n : ℕ) (hn : 1 < n) : n + 3 ≤ a n := by
   rcases val n (by omega) with ⟨w, hw, ha⟩ | ⟨v, q, hq, hv, ha⟩
   · rw [ha]
     omega
-  · rw [ha]
-    have e1 : 2 ^ (v + 1) = 2 * 2 ^ v := by ring
-    have hP : 0 < 2 ^ v := Nat.two_pow_pos v
-    omega
+  · grind
 
 theorem part2 (n : ℕ) (hn : 0 < n) : a (4 * n) = 4 * n + 3 := by
   rcases val (4 * n) (by omega) with ⟨w, hw, ha⟩ | ⟨v, q, hq, hv, ha⟩

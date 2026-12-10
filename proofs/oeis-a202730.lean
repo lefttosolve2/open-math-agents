@@ -8,13 +8,6 @@ namespace A202730Proof
 
 open Finset OMA.S_oeis_a202730
 
-private theorem mem_rows_iff (r : Row) :
-    r ∈ rows ↔ isAscent [r.1,r.2.1,r.2.2] = true := by
-  rcases r with ⟨x,y,z⟩
-  simp only [rows, mem_insert, mem_singleton, Prod.mk.injEq, isAscent, follows,
-    Bool.and_true, Bool.and_eq_true, decide_eq_true_eq]
-  split_ifs <;> omega
-
 private theorem cons_mem_words {r : Row} {l : List Row} {n : ℕ} :
     r :: l ∈ words (n+1) ↔ r ∈ rows ∧ l ∈ words n := by
   rw [words, mem_map]
@@ -23,8 +16,7 @@ private theorem cons_mem_words {r : Row} {l : List Row} {n : ℕ} :
     change s :: k = r :: l at he
     obtain ⟨rfl,rfl⟩ := List.cons.inj he
     exact mem_product.mp hm
-  · intro h
-    exact ⟨⟨r,l⟩, mem_product.mpr h, rfl⟩
+  · aesop
 
 private theorem mem_words_iff (l : List Row) (n : ℕ) :
     l ∈ words n ↔ l.length = n ∧ ∀ r ∈ l, r ∈ rows := by
@@ -40,12 +32,6 @@ private theorem mem_words_iff (l : List Row) (n : ℕ) :
       rw [cons_mem_words, ih]
       simp only [List.length_cons, Nat.add_right_cancel_iff, List.mem_cons, forall_eq_or_imp]
       tauto
-
-private theorem mem_arrays_iff (l : List Row) (n : ℕ) :
-    l ∈ arrays n ↔ l.length = n ∧
-      (∀ r ∈ l, isAscent [r.1,r.2.1,r.2.2] = true) ∧ condition n l = true := by
-  rw [arrays, mem_filter, mem_words_iff]
-  simp only [mem_rows_iff, and_assoc]
 
 private theorem words_count (n : ℕ) : (words n).card = 5^n := by
   induction n with
@@ -86,8 +72,7 @@ private theorem filtered_prepend (F : Finset Row) (G : Finset (List Row)) (r : R
     change s :: k = r :: l at he
     obtain ⟨rfl,rfl⟩ := List.cons.inj he
     exact mem_product.mp hm
-  · intro h
-    exact ⟨⟨r,l⟩, mem_product.mpr h, rfl⟩
+  · aesop
 
 private theorem accepted_succ (n : ℕ) : accepted (n+1) =
     (oneRows ×ˢ words n).map prepend ∪ (zeroRows ×ˢ accepted n).map prepend := by
@@ -124,7 +109,7 @@ private theorem accepted_closed (n : ℕ) :
     push_cast
     calc
       _ = 6*(5 : ℤ)^n + 2*(3*(accepted n).card : ℤ) := by ring
-      _ = _ := by rw [ih, pow_succ, pow_succ]; ring
+      _ = _ := by omega
 
 private def top : Row := (0,0,0)
 private def bottom : Row := (0,1,2)
@@ -149,16 +134,16 @@ private theorem follows_terminal (l : List Row) (hr : ∀ r ∈ l, r ∈ rows) :
     have htail : ∀ r ∈ xs, r ∈ rows := fun v hv => hr v (by simp [hv])
     have hz : r.2.2 = 0 ∨ r.2.2 = 1 ∨ r.2.2 = 2 := by omega
     rcases hz with h | h | h
-    · simpa [hasFirstOne, List.map_cons, follows, h] using ih htail
+    · aesop
     · have hsmall : ∀ v ∈ xs.map (fun r => r.2.2) ++ [2], v ≤ 2 := by
         intro v hv
         rcases List.mem_append.mp hv with hv | hv
         · obtain ⟨r,hr₁,rfl⟩ := List.mem_map.mp hv
           exact (row_fields (htail r hr₁)).2.2
-        · exact le_of_eq (List.mem_singleton.mp hv)
+        · grind
       have hf := follows_of_small _ 1 1 2 (by decide) hsmall
       simp [hasFirstOne, List.map_cons, follows, h, hf]
-    · simp [hasFirstOne, List.map_cons, follows, h]
+    · aesop
 
 private def framed : List Row ↪ List Row :=
   ⟨fun l => top :: (l ++ [bottom]), by
@@ -190,7 +175,7 @@ private theorem framed_condition (n : ℕ) (hn : 1 ≤ n) (l : List Row)
   have he : (framed l).getLast?.map (fun r => r.2.2) = some (min (n+2) 3 - 1) := by
     change ((top :: l) ++ [bottom]).getLast?.map (fun r => r.2.2) = _
     rw [List.getLast?_append_cons]
-    simp [bottom, min_eq_right (show 3 ≤ n+2 by omega)]
+    aesop
   simp only [condition, hf, hs, he, decide_true, Bool.true_and, Bool.and_true]
   change isAscent (0 :: (l ++ [bottom]).map (fun r => r.2.2)) = true ↔ _
   simpa [isAscent, bottom] using follows_terminal l hr
@@ -232,10 +217,7 @@ private theorem array_frame (n : ℕ) (hn : 1 ≤ n) : arrays (n+2) = (accepted 
       have htail : tail ∈ rows := hrows tail (by rw [← ht]; simp)
       have hend := condition_end hc
       rw [← ht] at hend
-      have hz : tail.2.2 = 2 := by
-        change ((top :: xs) ++ [tail]).getLast?.map (fun r => r.2.2) = _ at hend
-        rw [List.getLast?_append_cons] at hend
-        simpa [min_eq_right (show 3 ≤ n+2 by omega)] using hend
+      have hz : tail.2.2 = 2 := by grind
       have hbottom := bottom_unique htail hz
       have heq : framed xs = top :: rest := by
         change top :: (xs ++ [bottom]) = top :: rest
@@ -244,9 +226,7 @@ private theorem array_frame (n : ℕ) (hn : 1 ≤ n) : arrays (n+2) = (accepted 
         rw [← ht] at hlen
         simp at hlen
         omega
-      have hrows' : ∀ r ∈ xs, r ∈ rows := by
-        intro r hr
-        exact hrows r (by rw [← ht]; simp [hr])
+      have hrows' : ∀ r ∈ xs, r ∈ rows := by grind
       refine mem_map.mpr ⟨xs, ?_, heq⟩
       rw [accepted, mem_filter, mem_words_iff]
       refine ⟨⟨hlen',hrows'⟩, (framed_condition n hn xs hrows').mp ?_⟩
@@ -292,10 +272,7 @@ theorem linear_recurrence (n : ℕ) (hn : 3 ≤ n) :
 private theorem a_zero : a 0 = 0 := by decide
 private theorem a_one : a 1 = 1 := by decide
 private theorem a_two : a 2 = 2 := by decide
-private theorem a_three : a 3 = 2 := by
-  have h := closed_formula 3 (by decide)
-  norm_num at h
-  omega
+private theorem a_three : a 3 = 2 := by rfl
 private theorem a_four : a 4 = 14 := by
   have h := closed_formula 4 (by decide)
   norm_num at h
