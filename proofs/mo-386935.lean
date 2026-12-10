@@ -13,7 +13,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_386935.main := by
     · subst hij
       simp [A, B, Matrix.hadamard_apply]
       ring
-    · simp [A, B, Matrix.hadamard_apply, hij]
+    · aesop
   rw [hdecomp]
   have h1 : (1 : Matrix n n ℝ).PosSemidef := Matrix.PosSemidef.one
   exact ((hA.hadamard hB).add ((h1.hadamard hB).smul ha)).add ((hA.hadamard h1).smul hb)

@@ -5,9 +5,7 @@ private theorem no_powerset_injection (R : Type) (f : Set R → R) (hf : Functio
     False := by
   let D : Set R := {r | ∃ s : Set R, f s = r ∧ r ∉ s}
   by_cases h : f D ∈ D
-  · obtain ⟨s, he, hn⟩ : ∃ s : Set R, f s = f D ∧ f D ∉ s := h
-    cases hf he
-    exact hn (show f D ∈ D from ⟨D, rfl, hn⟩)
+  · grind
   · exact h (show f D ∈ D from ⟨D, rfl, h⟩)
 
 theorem OMA.solution : type_of% @OMA.S_mo_208963.main := by
@@ -36,9 +34,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_208963.main := by
       simpa [hpS] using hs
   · refine ⟨fun g => ?_⟩
     have hp_cast : (0, (p : F)) = (p : S × F) := Prod.ext hpS.symm rfl
-    have hp_image : g (0, (p : F)) ≠ 0 := by
-      rw [hp_cast, map_natCast]
-      exact_mod_cast (ne_of_gt hp)
+    have hp_image : g (0, (p : F)) ≠ 0 := by aesop
     have hcorner : g (0, (1 : F)) ≠ 0 := by
       intro he
       have hm : ((0 : S), (p : F)) = (0, (1 : F)) * (0, (p : F)) :=

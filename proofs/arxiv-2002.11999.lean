@@ -24,8 +24,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2002_11999.main := by
         · omega
         · rw [if_neg (by omega)]; omega
         · omega
-    · rintro ⟨x, y, ⟨hx, hy⟩, h1, h2, h3⟩
-      split_ifs at h2 with hxy <;> omega
+    · grind
   have hinj : Set.InjOn (OMA.P2002.g b) ((Set.Iic a) ×ˢ (Set.Iic b)) := by
     rintro ⟨x, y⟩ ⟨hx, hy⟩ ⟨x', y'⟩ ⟨hx', hy'⟩ h
     simp only [OMA.P2002.g, Prod.mk.injEq, Set.mem_Iic] at h hx hy hx' hy'

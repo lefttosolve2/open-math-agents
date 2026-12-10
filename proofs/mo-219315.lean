@@ -37,17 +37,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_219315.main := by
     simp only [Finset.coe_range, Set.mem_Iio] at hi hj
     have h1 : (r i : ℂ) = r j := mul_right_cancel₀ hw0 hij
     have h2 : r i = r j := by exact_mod_cast h1
-    have h3 : c i = c j := by
-      have : r i ^ n = r j ^ n := by rw [h2]
-      rw [hrn i hi, hrn j hj] at this
-      linarith
+    have h3 : c i = c j := by grind
     have h4 : θ i = θ j := Real.injOn_cos ⟨(hθ i hi).1.le, (hθ i hi).2.le⟩
       ⟨(hθ j hj).1.le, (hθ j hj).2.le⟩ h3
     simp only [hθdef] at h4
-    have h5 : (2 * (i : ℝ) + 1) = 2 * j + 1 := by
-      have hpi := Real.pi_pos
-      field_simp at h4
-      nlinarith [h4]
+    have h5 : (2 * (i : ℝ) + 1) = 2 * j + 1 := by grind
     have : (i : ℝ) = j := by linarith
     exact_mod_cast this
   · intro z hz
@@ -57,8 +51,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_219315.main := by
     rw [eval_comp]
     simp only [eval_sub, eval_pow, eval_X, eval_one]
     rw [mul_pow, hw, mul_one, ← Complex.ofReal_pow, hrn j hj]
-    have : ((1 + c j : ℝ) : ℂ) - 1 = Complex.cos (θ j : ℂ) := by
-      rw [← Complex.ofReal_cos]; push_cast; simp [hcdef]
+    have : ((1 + c j : ℝ) : ℂ) - 1 = Complex.cos (θ j : ℂ) := by simp_all
     rw [this, Polynomial.Chebyshev.T_complex_cos]
     have hk0 : ((k : ℤ) : ℂ) * (θ j : ℂ) = ((k * θ j : ℝ) : ℂ) := by push_cast; ring
     rw [hk0, ← Complex.ofReal_cos]

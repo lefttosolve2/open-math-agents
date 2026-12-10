@@ -32,9 +32,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_452703.main := by
       apply Quotient.sound
       obtain ⟨H⟩ := h.map g
       refine ⟨{ toFun := H, continuous_toFun := H.continuous, map_zero_left := ?_, map_one_left := ?_, prop' := ?_ }⟩
-      · intro t
-        exact (H.map_zero_left t).trans (hgf _)
-      · intro t
-        exact (H.map_one_left t).trans (hgf _)
-      · intro t x hx
-        exact (H.prop' t x hx).trans (hgf _)
+      · simp_all
+      · simp_all
+      · aesop

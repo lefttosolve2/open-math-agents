@@ -31,7 +31,7 @@ def F : C ⥤ C where
   map_comp f g := by
     ext ⟨n⟩ : 2
     cases n
-    · exact (Category.id_comp (𝟙 (ModuleCat.of ℚ PUnit))).symm
+    · rfl
     · rfl
 
 instance : F.Faithful where
@@ -44,10 +44,7 @@ instance : F.Full where
     refine ⟨Discrete.natTrans (fun n => g.app ⟨n.as + 1⟩), ?_⟩
     ext ⟨n⟩ : 2
     cases n
-    · apply ModuleCat.hom_ext
-      apply LinearMap.ext
-      intro x
-      exact Subsingleton.elim (α := PUnit) _ _
+    · rfl
     · rfl
 
 end OMA.P477217

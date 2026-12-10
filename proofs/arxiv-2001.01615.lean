@@ -20,11 +20,7 @@ theorem hq2aux_2001_g : Tendsto (fun θ : ℝ => (θ - Real.sin θ) / θ ^ 2) (�
   have h3 : |θ ^ 3| = |θ| ^ 3 := abs_pow θ 3
   have h5 : |θ| ^ 5 ≤ |θ| ^ 3 := pow_le_pow_of_le_one ht hθ (by norm_num)
   have hsq : θ ^ 2 = |θ| ^ 2 := (sq_abs θ).symm
-  have tri : |θ - Real.sin θ| ≤ |Real.sin θ - (θ - θ ^ 3 / 6)| + |θ ^ 3| / 6 := by
-    have := abs_add_le (-(Real.sin θ - (θ - θ ^ 3 / 6))) (θ ^ 3 / 6)
-    rw [abs_neg, abs_div, show |(6:ℝ)| = 6 by norm_num] at this
-    calc |θ - Real.sin θ| = |-(Real.sin θ - (θ - θ ^ 3 / 6)) + θ ^ 3 / 6| := by ring_nf
-      _ ≤ _ := this
+  have tri : |θ - Real.sin θ| ≤ |Real.sin θ - (θ - θ ^ 3 / 6)| + |θ ^ 3| / 6 := by grind
   rw [hsq]
   nlinarith
 

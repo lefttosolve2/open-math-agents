@@ -19,7 +19,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_489883.main := by
             right_inv := fun f => by funext i; simp
             map_add' := fun a b => by funext i; simp [Preadditive.comp_add] },
           fun a i => rfl, fun a i => rfl, fun a b i => ?_, fun a b i => ?_⟩
-  · simp only [AddEquiv.coe_mk, Equiv.coe_fn_mk]
-    rw [hP, Category.assoc]
-  · simp only [AddEquiv.coe_mk, Equiv.coe_fn_mk]
-    rw [hS, Category.assoc]
+  · simp_all
+  · simp_all

@@ -11,8 +11,7 @@ private theorem support {S : Sig} {n} {P : Rel n} (h : Def S P) : ∃ F : Finset
     constructor
     · intro hx
       rw [hx, h a (by simp)]
-    · intro hx
-      exact g.injective (hx.trans (h a (by simp)).symm)
+    · aesop
   | atom i => exact ⟨∅, fun g hg _ => hg i⟩
   | sub _ f ih => obtain ⟨F,hF⟩ := ih; exact ⟨F, fun g hg h x => hF g hg h (x ∘ f)⟩
   | conj _ _ ih ik =>
@@ -24,7 +23,7 @@ private theorem support {S : Sig} {n} {P : Rel n} (h : Def S P) : ∃ F : Finset
     refine ⟨F, fun g hg h x => ?_⟩
     have e (a : ℚ) : g ∘ Fin.cons a x = Fin.cons (g a) (g ∘ x) := by ext i; refine Fin.cases ?_ (fun j => ?_) i <;> rfl
     constructor
-    · rintro ⟨a,ha⟩; exact ⟨g a, e a ▸ (hF g hg h _).mp ha⟩
+    · grind
     · rintro ⟨b,hb⟩; obtain ⟨a,rfl⟩ := g.surjective b; exact ⟨a,(hF g hg h _).mpr (e a ▸ hb)⟩
 theorem OMA.solution : type_of% @OMA.S_mo_409257.main := by
   classical
