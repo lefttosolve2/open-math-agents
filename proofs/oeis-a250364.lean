@@ -1,41 +1,29 @@
 import OMAStatements.S_oeis_a250364
 
-/-!
-# Direct proof of OEIS A250364 (Colin Barker conjectures)
-
-We count arrays `y : Fin 6 → Fin (n + 1)` failing `AtMostThrice` by partitioning them according to
-the unique value `v` attained at least 4 times and its fiber `S = {j | value y j = v}`. Since
-`|Fin 6| = 6 < 4 + 4`, at most one value can appear 4 or more times in any array, making these
-fibers pairwise disjoint. Summing over `S` for each fixed `v` depends only on the cardinality
-`k = |{j : Fin 6 | j + 1 ≤ v ≤ j + 1 + n}|`, yielding `a 1 = 64`, `a 2 = 729`, `a 3 = 4048`, and
-the exact degree-6 polynomial `a n = n^6 + 6*n^5 + 15*n^4 + 5*n^3 + 57*n^2 + 13*n + 1` for all
-`n ≥ 4`. Both the generating-function product identity and the 7th-order recurrence for `n > 10`
-follow immediately.
--/
 
 namespace OMA.A250364Proof
 
 open PowerSeries OMA.S_oeis_a250364
 
-private def activeSet (n v : ℕ) : Finset (Fin 6) :=
+private def q0 (n v : ℕ) : Finset (Fin 6) :=
   Finset.univ.filter fun j : Fin 6 => j.val + 1 ≤ v ∧ v ≤ j.val + 1 + n
 
-private def coordSet (n : ℕ) (S : Finset (Fin 6)) (v : ℕ) (j : Fin 6) : Finset (Fin (n + 1)) :=
+private def q7 (n : ℕ) (S : Finset (Fin 6)) (v : ℕ) (j : Fin 6) : Finset (Fin (n + 1)) :=
   Finset.univ.filter fun x : Fin (n + 1) => j.val + 1 + x.val = v ↔ j ∈ S
 
-private def coordCount (n : ℕ) (S : Finset (Fin 6)) (v : ℕ) (j : Fin 6) : ℕ :=
+private def q1 (n : ℕ) (S : Finset (Fin 6)) (v : ℕ) (j : Fin 6) : ℕ :=
   if j ∈ S then
-    if j ∈ activeSet n v then 1 else 0
+    if j ∈ q0 n v then 1 else 0
   else
-    if j ∈ activeSet n v then n else n + 1
+    if j ∈ q0 n v then n else n + 1
 
 private def fiber (n : ℕ) (S : Finset (Fin 6)) (v : ℕ) : Finset (Fin 6 → Fin (n + 1)) :=
   Finset.univ.filter fun y => ∀ j : Fin 6, value y j = v ↔ j ∈ S
 
-private def heavySubsets : Finset (Finset (Fin 6)) :=
+private def q3 : Finset (Finset (Fin 6)) :=
   Finset.univ.filter fun S : Finset (Fin 6) => 4 ≤ S.card
 
-private def badArrays (n : ℕ) : Finset (Fin 6 → Fin (n + 1)) :=
+private def q6 (n : ℕ) : Finset (Fin 6 → Fin (n + 1)) :=
   Finset.univ.filter fun y => ¬ AtMostThrice y
 
 private def g (n k : ℕ) : ℕ :=
@@ -48,9 +36,9 @@ private def g (n k : ℕ) : ℕ :=
 private def poly (n : ℕ) : ℕ :=
   n ^ 6 + 6 * n ^ 5 + 15 * n ^ 4 + 5 * n ^ 3 + 57 * n ^ 2 + 13 * n + 1
 
-private lemma card_a_add_badArrays (n : ℕ) :
-    a n + (badArrays n).card = (n + 1) ^ 6 := by
-  unfold a badArrays
+private lemma q5 (n : ℕ) :
+    a n + (q6 n).card = (n + 1) ^ 6 := by
+  unfold a q6
   rw [← Finset.card_union_of_disjoint]
   · have hunion :
         (Finset.univ.filter fun y : Fin 6 → Fin (n + 1) => AtMostThrice y) ∪
@@ -65,11 +53,11 @@ private lemma card_a_add_badArrays (n : ℕ) :
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at h1 h2
     exact h2 h1
 
-private lemma card_coordSet (n : ℕ) (S : Finset (Fin 6)) (v : ℕ) (j : Fin 6) :
-    (coordSet n S v j).card = coordCount n S v j := by
-  by_cases hA : j ∈ activeSet n v
+private lemma qi (n : ℕ) (S : Finset (Fin 6)) (v : ℕ) (j : Fin 6) :
+    (q7 n S v j).card = q1 n S v j := by
+  by_cases hA : j ∈ q0 n v
   · have hrange : j.val + 1 ≤ v ∧ v ≤ j.val + 1 + n := by
-      simpa [activeSet] using hA
+      simpa [q0] using hA
     let x0 : Fin (n + 1) := ⟨v - (j.val + 1), by omega⟩
     have hx0 : ∀ x : Fin (n + 1), j.val + 1 + x.val = v ↔ x = x0 := by
       intro x
@@ -81,47 +69,47 @@ private lemma card_coordSet (n : ℕ) (S : Finset (Fin 6)) (v : ℕ) (j : Fin 6)
         dsimp [x0]
         omega
     by_cases hS : j ∈ S
-    · have hset : coordSet n S v j = {x0} := by
+    · have hset : q7 n S v j = {x0} := by
         ext x
-        simp [coordSet, hS, hx0]
-      simp [hset, coordCount, hS, hA]
-    · have hset : coordSet n S v j = Finset.univ.erase x0 := by
+        simp [q7, hS, hx0]
+      simp [hset, q1, hS, hA]
+    · have hset : q7 n S v j = Finset.univ.erase x0 := by
         ext x
-        simp [coordSet, hS, hx0]
+        simp [q7, hS, hx0]
       rw [hset, Finset.card_erase_of_mem (Finset.mem_univ x0)]
-      simp [coordCount, hS, hA]
+      simp [q1, hS, hA]
   · have hno : ∀ x : Fin (n + 1), j.val + 1 + x.val ≠ v := by
       intro x
       have hxlt : x.val < n + 1 := x.isLt
-      simp only [activeSet, Finset.mem_filter, Finset.mem_univ, true_and] at hA
+      simp only [q0, Finset.mem_filter, Finset.mem_univ, true_and] at hA
       omega
     by_cases hS : j ∈ S
-    · have hset : coordSet n S v j = ∅ := by
+    · have hset : q7 n S v j = ∅ := by
         ext x
-        simp [coordSet, hS, hno x]
-      simp [hset, coordCount, hS, hA]
-    · have hset : coordSet n S v j = Finset.univ := by
+        simp [q7, hS, hno x]
+      simp [hset, q1, hS, hA]
+    · have hset : q7 n S v j = Finset.univ := by
         ext x
-        simp [coordSet, hS, hno x]
-      simp [hset, coordCount, hS, hA]
+        simp [q7, hS, hno x]
+      simp [hset, q1, hS, hA]
 
-private lemma fiber_eq_piFinset (n : ℕ) (S : Finset (Fin 6)) (v : ℕ) :
-    fiber n S v = Fintype.piFinset (coordSet n S v) := by
+private lemma qh (n : ℕ) (S : Finset (Fin 6)) (v : ℕ) :
+    fiber n S v = Fintype.piFinset (q7 n S v) := by
   ext y
   rw [fiber, Finset.mem_filter, Fintype.mem_piFinset]
-  simp only [Finset.mem_univ, true_and, coordSet, Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and, q7, Finset.mem_filter]
   rfl
 
-private lemma card_fiber (n : ℕ) (S : Finset (Fin 6)) (v : ℕ) :
-    (fiber n S v).card = ∏ j : Fin 6, coordCount n S v j := by
-  rw [fiber_eq_piFinset, Fintype.card_piFinset]
-  exact Finset.prod_congr rfl fun j _ => card_coordSet n S v j
+private lemma qj (n : ℕ) (S : Finset (Fin 6)) (v : ℕ) :
+    (fiber n S v).card = ∏ j : Fin 6, q1 n S v j := by
+  rw [qh, Fintype.card_piFinset]
+  exact Finset.prod_congr rfl fun j _ => qi n S v j
 
-private lemma badArrays_eq_biUnion (n : ℕ) :
-    badArrays n = (Finset.range (n + 7) ×ˢ heavySubsets).biUnion fun p => fiber n p.2 p.1 := by
+private lemma qd (n : ℕ) :
+    q6 n = (Finset.range (n + 7) ×ˢ q3).biUnion fun p => fiber n p.2 p.1 := by
   ext y
-  simp only [badArrays, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_biUnion,
-    Finset.mem_product, Finset.mem_range, heavySubsets, fiber]
+  simp only [q6, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_biUnion,
+    Finset.mem_product, Finset.mem_range, q3, fiber]
   constructor
   · intro hnot
     unfold AtMostThrice at hnot
@@ -150,14 +138,14 @@ private lemma badArrays_eq_biUnion (n : ℕ) :
     rw [hfilt] at this
     omega
 
-private lemma pairwiseDisjoint_fiber (n : ℕ) :
-    Set.PairwiseDisjoint (↑(Finset.range (n + 7) ×ˢ heavySubsets) : Set (ℕ × Finset (Fin 6)))
+private lemma qb (n : ℕ) :
+    Set.PairwiseDisjoint (↑(Finset.range (n + 7) ×ˢ q3) : Set (ℕ × Finset (Fin 6)))
       fun p => fiber n p.2 p.1 := by
   intro p₁ hp₁ p₂ hp₂ hne
   dsimp only [Function.onFun]
   rw [Finset.disjoint_left]
   intro y hy₁ hy₂
-  simp only [Finset.mem_coe, Finset.mem_product, heavySubsets, Finset.mem_filter,
+  simp only [Finset.mem_coe, Finset.mem_product, q3, Finset.mem_filter,
     Finset.mem_univ, true_and] at hp₁ hp₂
   simp only [fiber, Finset.mem_filter, Finset.mem_univ, true_and] at hy₁ hy₂
   have hinter : (p₁.2 ∩ p₂.2).Nonempty := by
@@ -178,65 +166,65 @@ private lemma pairwiseDisjoint_fiber (n : ℕ) :
     rw [← hy₁ i, ← hy₂ i, hv]
   exact hne (Prod.ext hv hS)
 
-private lemma card_badArrays_eq_double_sum (n : ℕ) :
-    (badArrays n).card =
-      ∑ v ∈ Finset.range (n + 7), ∑ S ∈ heavySubsets, ∏ j : Fin 6, coordCount n S v j := by
-  rw [badArrays_eq_biUnion, Finset.card_biUnion (pairwiseDisjoint_fiber n), Finset.sum_product]
+private lemma q9 (n : ℕ) :
+    (q6 n).card =
+      ∑ v ∈ Finset.range (n + 7), ∑ S ∈ q3, ∏ j : Fin 6, q1 n S v j := by
+  rw [qd, Finset.card_biUnion (qb n), Finset.sum_product]
   refine Finset.sum_congr rfl fun v _ => Finset.sum_congr rfl fun S _ => ?_
-  exact card_fiber n S v
+  exact qj n S v
 
-private lemma prod_coordCount_of_subset (n v : ℕ) {S : Finset (Fin 6)}
-    (hSA : S ⊆ activeSet n v) :
-    ∏ j : Fin 6, coordCount n S v j =
-      n ^ ((activeSet n v).card - S.card) * (n + 1) ^ (6 - (activeSet n v).card) := by
-  set A := activeSet n v
+private lemma qa (n v : ℕ) {S : Finset (Fin 6)}
+    (hSA : S ⊆ q0 n v) :
+    ∏ j : Fin 6, q1 n S v j =
+      n ^ ((q0 n v).card - S.card) * (n + 1) ^ (6 - (q0 n v).card) := by
+  set A := q0 n v
   rw [← Finset.prod_mul_prod_compl A, ← Finset.prod_sdiff hSA]
-  have hS_prod : ∏ j ∈ S, coordCount n S v j = 1 := by
+  have hS_prod : ∏ j ∈ S, q1 n S v j = 1 := by
     refine Finset.prod_eq_one fun j hj => ?_
-    have hjA : j ∈ activeSet n v := hSA hj
-    simp [coordCount, hj, hjA]
-  have hdiff_prod : ∏ j ∈ A \ S, coordCount n S v j = n ^ (A.card - S.card) := by
-    have hcongr : ∏ j ∈ A \ S, coordCount n S v j = ∏ _j ∈ A \ S, n := by
+    have hjA : j ∈ q0 n v := hSA hj
+    simp [q1, hj, hjA]
+  have hdiff_prod : ∏ j ∈ A \ S, q1 n S v j = n ^ (A.card - S.card) := by
+    have hcongr : ∏ j ∈ A \ S, q1 n S v j = ∏ _j ∈ A \ S, n := by
       refine Finset.prod_congr rfl fun j hj => ?_
       rw [Finset.mem_sdiff] at hj
-      have hjA : j ∈ activeSet n v := hj.1
-      simp [coordCount, hj.2, hjA]
+      have hjA : j ∈ q0 n v := hj.1
+      simp [q1, hj.2, hjA]
     rw [hcongr, Finset.prod_const]
     have hcard : (A \ S).card + S.card = A.card := Finset.card_sdiff_add_card_eq_card hSA
     congr 1
     omega
-  have hcompl_prod : ∏ j ∈ Aᶜ, coordCount n S v j = (n + 1) ^ (6 - A.card) := by
-    have hcongr : ∏ j ∈ Aᶜ, coordCount n S v j = ∏ _j ∈ Aᶜ, (n + 1) := by
+  have hcompl_prod : ∏ j ∈ Aᶜ, q1 n S v j = (n + 1) ^ (6 - A.card) := by
+    have hcongr : ∏ j ∈ Aᶜ, q1 n S v j = ∏ _j ∈ Aᶜ, (n + 1) := by
       refine Finset.prod_congr rfl fun j hj => ?_
       rw [Finset.mem_compl] at hj
-      have hjA : j ∉ activeSet n v := hj
+      have hjA : j ∉ q0 n v := hj
       have hjS : j ∉ S := fun h => hj (hSA h)
-      simp [coordCount, hjA, hjS]
+      simp [q1, hjA, hjS]
     rw [hcongr, Finset.prod_const, Finset.card_compl, Fintype.card_fin]
   rw [hS_prod, hdiff_prod, hcompl_prod, mul_one]
 
-private lemma prod_coordCount_of_not_subset (n v : ℕ) {S : Finset (Fin 6)}
-    (hnot : ¬ S ⊆ activeSet n v) :
-    ∏ j : Fin 6, coordCount n S v j = 0 := by
+private lemma q8 (n v : ℕ) {S : Finset (Fin 6)}
+    (hnot : ¬ S ⊆ q0 n v) :
+    ∏ j : Fin 6, q1 n S v j = 0 := by
   obtain ⟨j, hjS, hjA⟩ := Finset.not_subset.mp hnot
-  exact Finset.prod_eq_zero (Finset.mem_univ j) (by simp [coordCount, hjS, hjA])
+  exact Finset.prod_eq_zero (Finset.mem_univ j) (by simp [q1, hjS, hjA])
 
-private lemma sum_heavySubsets_eq_g (n v : ℕ) :
-    ∑ S ∈ heavySubsets, ∏ j : Fin 6, coordCount n S v j = g n (activeSet n v).card := by
-  set A := activeSet n v
+private lemma qc (n v : ℕ) :
+    ∑ S ∈ q3, ∏ j : Fin 6, q1 n S v j = g n (q0 n v).card := by
+  set A := q0 n v
   have hfilter :
-      ∑ S ∈ heavySubsets, ∏ j : Fin 6, coordCount n S v j =
-        ∑ S ∈ heavySubsets.filter (· ⊆ A), ∏ j : Fin 6, coordCount n S v j := by
+      ∑ S ∈ q3, ∏ j : Fin 6, q1 n S v j =
+        ∑ S ∈ q3.filter (· ⊆ A), ∏ j : Fin 6, q1 n S v j := by
     symm
     refine Finset.sum_filter_of_ne fun S _ hne => ?_
     by_contra hnot
-    exact hne (prod_coordCount_of_not_subset n v hnot)
+    exact hne (q8 n v hnot)
   rw [hfilter]
   have hunion :
-      heavySubsets.filter (· ⊆ A) =
+      q3.filter (· ⊆ A) =
         (A.powersetCard 4 ∪ A.powersetCard 5) ∪ A.powersetCard 6 := by
     ext S
-    simp only [heavySubsets, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union,
+    simp only [q3, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union,
       Finset.mem_powersetCard]
     constructor
     · rintro ⟨h4, hSA⟩
@@ -263,15 +251,15 @@ private lemma sum_heavySubsets_eq_g (n v : ℕ) :
     omega
   rw [hunion, Finset.sum_union hdisj456, Finset.sum_union hdisj45]
   have hsum_r : ∀ r : ℕ,
-      ∑ S ∈ A.powersetCard r, ∏ j : Fin 6, coordCount n S v j =
+      ∑ S ∈ A.powersetCard r, ∏ j : Fin 6, q1 n S v j =
         A.card.choose r * (n ^ (A.card - r) * (n + 1) ^ (6 - A.card)) := by
     intro r
     have hcongr :
-        ∑ S ∈ A.powersetCard r, ∏ j : Fin 6, coordCount n S v j =
+        ∑ S ∈ A.powersetCard r, ∏ j : Fin 6, q1 n S v j =
           ∑ _S ∈ A.powersetCard r, (n ^ (A.card - r) * (n + 1) ^ (6 - A.card)) := by
       refine Finset.sum_congr rfl fun S hS => ?_
       rw [Finset.mem_powersetCard] at hS
-      rw [prod_coordCount_of_subset n v hS.1, hS.2]
+      rw [qa n v hS.1, hS.2]
     rw [hcongr, Finset.sum_const, Finset.card_powersetCard, smul_eq_mul]
   rw [hsum_r 4, hsum_r 5, hsum_r 6]
   have hk : A.card ≤ 6 := by
@@ -289,164 +277,164 @@ private lemma sum_heavySubsets_eq_g (n v : ℕ) :
   · change 15 * (n ^ 2 * (n + 1) ^ 0) + 6 * (n ^ 1 * (n + 1) ^ 0) + 1 * (n ^ 0 * (n + 1) ^ 0) = _
     ring
 
-private lemma card_badArrays_eq_sum_g (n : ℕ) :
-    (badArrays n).card = ∑ v ∈ Finset.range (n + 7), g n (activeSet n v).card := by
-  rw [card_badArrays_eq_double_sum]
-  exact Finset.sum_congr rfl fun v _ => sum_heavySubsets_eq_g n v
+private lemma q4 (n : ℕ) :
+    (q6 n).card = ∑ v ∈ Finset.range (n + 7), g n (q0 n v).card := by
+  rw [q9]
+  exact Finset.sum_congr rfl fun v _ => qc n v
 
 private lemma a_one : a 1 = 64 := by
-  have h1 := card_a_add_badArrays 1
-  have h2 : (badArrays 1).card = 0 := by
-    rw [card_badArrays_eq_sum_g]
+  have h1 := q5 1
+  have h2 : (q6 1).card = 0 := by
+    rw [q4]
     decide
   omega
 
 private lemma a_two : a 2 = 729 := by
-  have h1 := card_a_add_badArrays 2
-  have h2 : (badArrays 2).card = 0 := by
-    rw [card_badArrays_eq_sum_g]
+  have h1 := q5 2
+  have h2 : (q6 2).card = 0 := by
+    rw [q4]
     decide
   omega
 
-private lemma a_three : a 3 = 4048 := by
-  have h1 := card_a_add_badArrays 3
-  have h2 : (badArrays 3).card = 48 := by
-    rw [card_badArrays_eq_sum_g]
+private lemma ql : a 3 = 4048 := by
+  have h1 := q5 3
+  have h2 : (q6 3).card = 48 := by
+    rw [q4]
     decide
   omega
 
-private lemma activeSet_card_low (m : ℕ) :
-    (activeSet (m + 4) 0).card = 0 ∧
-    (activeSet (m + 4) 1).card = 1 ∧
-    (activeSet (m + 4) 2).card = 2 ∧
-    (activeSet (m + 4) 3).card = 3 ∧
-    (activeSet (m + 4) 4).card = 4 ∧
-    (activeSet (m + 4) 5).card = 5 := by
+private lemma qg (m : ℕ) :
+    (q0 (m + 4) 0).card = 0 ∧
+    (q0 (m + 4) 1).card = 1 ∧
+    (q0 (m + 4) 2).card = 2 ∧
+    (q0 (m + 4) 3).card = 3 ∧
+    (q0 (m + 4) 4).card = 4 ∧
+    (q0 (m + 4) 5).card = 5 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · have h : activeSet (m + 4) 0 = ∅ := by
-      ext j; fin_cases j <;> simp [activeSet]
+  · have h : q0 (m + 4) 0 = ∅ := by
+      ext j; fin_cases j <;> simp [q0]
     simp [h]
-  · have h : activeSet (m + 4) 1 = {0} := by
-      ext j; fin_cases j <;> simp [activeSet]
+  · have h : q0 (m + 4) 1 = {0} := by
+      ext j; fin_cases j <;> simp [q0]
     simp [h]
-  · have h : activeSet (m + 4) 2 = {0, 1} := by
+  · have h : q0 (m + 4) 2 = {0, 1} := by
       ext j
-      (fin_cases j <;> simp [activeSet])
+      (fin_cases j <;> simp [q0])
       omega
     simp [h]
-  · have h : activeSet (m + 4) 3 = {0, 1, 2} := by
-      ext j; fin_cases j <;> simp [activeSet] <;> omega
+  · have h : q0 (m + 4) 3 = {0, 1, 2} := by
+      ext j; fin_cases j <;> simp [q0] <;> omega
     simp [h]
-  · have h : activeSet (m + 4) 4 = {0, 1, 2, 3} := by
-      ext j; fin_cases j <;> simp [activeSet] <;> omega
+  · have h : q0 (m + 4) 4 = {0, 1, 2, 3} := by
+      ext j; fin_cases j <;> simp [q0] <;> omega
     simp [h]
-  · have h : activeSet (m + 4) 5 = {0, 1, 2, 3, 4} := by
-      ext j; fin_cases j <;> simp [activeSet] <;> omega
+  · have h : q0 (m + 4) 5 = {0, 1, 2, 3, 4} := by
+      ext j; fin_cases j <;> simp [q0] <;> omega
     simp [h]
 
-private lemma activeSet_card_mid (m t : ℕ) (ht : t < m) :
-    (activeSet (m + 4) (6 + t)).card = 6 := by
-  have h : activeSet (m + 4) (6 + t) = Finset.univ := by
+private lemma qf (m t : ℕ) (ht : t < m) :
+    (q0 (m + 4) (6 + t)).card = 6 := by
+  have h : q0 (m + 4) (6 + t) = Finset.univ := by
     ext j
-    fin_cases j <;> simp [activeSet] <;> omega
+    fin_cases j <;> simp [q0] <;> omega
   simp [h]
 
-private lemma activeSet_card_high (m : ℕ) :
-    (activeSet (m + 4) (6 + m)).card = 5 ∧
-    (activeSet (m + 4) (6 + m + 1)).card = 4 ∧
-    (activeSet (m + 4) (6 + m + 2)).card = 3 ∧
-    (activeSet (m + 4) (6 + m + 3)).card = 2 ∧
-    (activeSet (m + 4) (6 + m + 4)).card = 1 := by
+private lemma qe (m : ℕ) :
+    (q0 (m + 4) (6 + m)).card = 5 ∧
+    (q0 (m + 4) (6 + m + 1)).card = 4 ∧
+    (q0 (m + 4) (6 + m + 2)).card = 3 ∧
+    (q0 (m + 4) (6 + m + 3)).card = 2 ∧
+    (q0 (m + 4) (6 + m + 4)).card = 1 := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · have h : activeSet (m + 4) (6 + m) = {1, 2, 3, 4, 5} := by
-      ext j; fin_cases j <;> simp [activeSet] <;> omega
+  · have h : q0 (m + 4) (6 + m) = {1, 2, 3, 4, 5} := by
+      ext j; fin_cases j <;> simp [q0] <;> omega
     simp [h]
-  · have h : activeSet (m + 4) (6 + m + 1) = {2, 3, 4, 5} := by
-      ext j; fin_cases j <;> simp [activeSet] <;> omega
+  · have h : q0 (m + 4) (6 + m + 1) = {2, 3, 4, 5} := by
+      ext j; fin_cases j <;> simp [q0] <;> omega
     simp [h]
-  · have h : activeSet (m + 4) (6 + m + 2) = {3, 4, 5} := by
-      ext j; fin_cases j <;> simp [activeSet] <;> omega
+  · have h : q0 (m + 4) (6 + m + 2) = {3, 4, 5} := by
+      ext j; fin_cases j <;> simp [q0] <;> omega
     simp [h]
-  · have h : activeSet (m + 4) (6 + m + 3) = {4, 5} := by
-      ext j; fin_cases j <;> simp [activeSet] <;> omega
+  · have h : q0 (m + 4) (6 + m + 3) = {4, 5} := by
+      ext j; fin_cases j <;> simp [q0] <;> omega
     simp [h]
-  · have h : activeSet (m + 4) (6 + m + 4) = {5} := by
-      ext j; fin_cases j <;> simp [activeSet] <;> omega
+  · have h : q0 (m + 4) (6 + m + 4) = {5} := by
+      ext j; fin_cases j <;> simp [q0] <;> omega
     simp [h]
 
-private lemma a_add_four (m : ℕ) : a (m + 4) = poly (m + 4) := by
+private lemma qk (m : ℕ) : a (m + 4) = poly (m + 4) := by
   have hbad :
-      (badArrays (m + 4)).card =
+      (q6 (m + 4)).card =
         2 * (m + 5) ^ 2 + 2 * (5 * (m + 4) + 1) * (m + 5) +
           m * (15 * (m + 4) ^ 2 + 6 * (m + 4) + 1) := by
-    rw [card_badArrays_eq_sum_g]
+    rw [q4]
     have hsplit : m + 4 + 7 = 6 + m + 5 := by omega
     rw [hsplit, Finset.sum_range_add, Finset.sum_range_add]
-    have hlow := activeSet_card_low m
-    have hhigh := activeSet_card_high m
+    have hlow := qg m
+    have hhigh := qe m
     have h1 :
-        ∑ v ∈ Finset.range 6, g (m + 4) (activeSet (m + 4) v).card =
+        ∑ v ∈ Finset.range 6, g (m + 4) (q0 (m + 4) v).card =
           (m + 5) ^ 2 + (5 * (m + 4) + 1) * (m + 5) := by
       simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add]
       rw [hlow.1, hlow.2.1, hlow.2.2.1, hlow.2.2.2.1, hlow.2.2.2.2.1, hlow.2.2.2.2.2]
       simp [g]
     have h2 :
-        ∑ t ∈ Finset.range m, g (m + 4) (activeSet (m + 4) (6 + t)).card =
+        ∑ t ∈ Finset.range m, g (m + 4) (q0 (m + 4) (6 + t)).card =
           m * (15 * (m + 4) ^ 2 + 6 * (m + 4) + 1) := by
       have hcongr :
-          ∑ t ∈ Finset.range m, g (m + 4) (activeSet (m + 4) (6 + t)).card =
+          ∑ t ∈ Finset.range m, g (m + 4) (q0 (m + 4) (6 + t)).card =
             ∑ _t ∈ Finset.range m, (15 * (m + 4) ^ 2 + 6 * (m + 4) + 1) := by
         refine Finset.sum_congr rfl fun t ht => ?_
         rw [Finset.mem_range] at ht
-        rw [activeSet_card_mid m t ht]
+        rw [qf m t ht]
         rfl
       rw [hcongr, Finset.sum_const, Finset.card_range, smul_eq_mul]
     have h3 :
-        ∑ t ∈ Finset.range 5, g (m + 4) (activeSet (m + 4) (6 + m + t)).card =
+        ∑ t ∈ Finset.range 5, g (m + 4) (q0 (m + 4) (6 + m + t)).card =
           (5 * (m + 4) + 1) * (m + 5) + (m + 5) ^ 2 := by
       simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add, add_zero]
       rw [hhigh.1, hhigh.2.1, hhigh.2.2.1, hhigh.2.2.2.1, hhigh.2.2.2.2]
       simp [g]
     rw [h1, h2, h3]
     ring
-  have htot := card_a_add_badArrays (m + 4)
-  have hpoly : poly (m + 4) + (badArrays (m + 4)).card = (m + 4 + 1) ^ 6 := by
+  have htot := q5 (m + 4)
+  have hpoly : poly (m + 4) + (q6 (m + 4)).card = (m + 4 + 1) ^ 6 := by
     rw [hbad]
     unfold poly
     ring
   omega
 
-private lemma a_eq_poly {n : ℕ} (hn : 4 ≤ n) : a n = poly n := by
+private lemma q2 {n : ℕ} (hn : 4 ≤ n) : a n = poly n := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hn
   rw [add_comm]
-  exact a_add_four m
+  exact qk m
 
 private lemma recurrence (n : ℕ) (hn : 10 < n) :
     (a n : ℤ) = 7 * a (n - 1) - 21 * a (n - 2) + 35 * a (n - 3) - 35 * a (n - 4)
       + 21 * a (n - 5) - 7 * a (n - 6) + a (n - 7) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 11 := ⟨n - 11, by omega⟩
-  have h0 : a (m + 11) = poly (m + 11) := a_eq_poly (by omega)
+  have h0 : a (m + 11) = poly (m + 11) := q2 (by omega)
   have h1 : a (m + 11 - 1) = poly (m + 10) := by
     have : m + 11 - 1 = m + 10 := by omega
-    rw [this]; exact a_eq_poly (by omega)
+    rw [this]; exact q2 (by omega)
   have h2 : a (m + 11 - 2) = poly (m + 9) := by
     have : m + 11 - 2 = m + 9 := by omega
-    rw [this]; exact a_eq_poly (by omega)
+    rw [this]; exact q2 (by omega)
   have h3 : a (m + 11 - 3) = poly (m + 8) := by
     have : m + 11 - 3 = m + 8 := by omega
-    rw [this]; exact a_eq_poly (by omega)
+    rw [this]; exact q2 (by omega)
   have h4 : a (m + 11 - 4) = poly (m + 7) := by
     have : m + 11 - 4 = m + 7 := by omega
-    rw [this]; exact a_eq_poly (by omega)
+    rw [this]; exact q2 (by omega)
   have h5 : a (m + 11 - 5) = poly (m + 6) := by
     have : m + 11 - 5 = m + 6 := by omega
-    rw [this]; exact a_eq_poly (by omega)
+    rw [this]; exact q2 (by omega)
   have h6 : a (m + 11 - 6) = poly (m + 5) := by
     have : m + 11 - 6 = m + 5 := by omega
-    rw [this]; exact a_eq_poly (by omega)
+    rw [this]; exact q2 (by omega)
   have h7 : a (m + 11 - 7) = poly (m + 4) := by
     have : m + 11 - 7 = m + 4 := by omega
-    rw [this]; exact a_eq_poly (by omega)
+    rw [this]; exact q2 (by omega)
   rw [h0, h1, h2, h3, h4, h5, h6, h7]
   unfold poly
   push_cast
@@ -476,14 +464,14 @@ private lemma gf_identity :
   simp only [map_sub, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul',
     PowerSeries.coeff_X_pow, F, PowerSeries.coeff_mk]
   by_cases hk : k ≤ 10
-  · have h4 : a 4 = 15365 := by rw [a_eq_poly (by omega)]; unfold poly; norm_num
-    have h5 : a 5 = 45866 := by rw [a_eq_poly (by omega)]; unfold poly; norm_num
-    have h6 : a 6 = 115963 := by rw [a_eq_poly (by omega)]; unfold poly; norm_num
-    have h7 : a 7 = 259106 := by rw [a_eq_poly (by omega)]; unfold poly; norm_num
-    have h8 : a 8 = 526505 := by rw [a_eq_poly (by omega)]; unfold poly; norm_num
-    have h9 : a 9 = 992530 := by rw [a_eq_poly (by omega)]; unfold poly; norm_num
-    have h10 : a 10 = 1760831 := by rw [a_eq_poly (by omega)]; unfold poly; norm_num
-    interval_cases k <;> simp [a_one, a_two, a_three, h4, h5, h6, h7, h8, h9, h10] <;> norm_num
+  · have h4 : a 4 = 15365 := by rw [q2 (by omega)]; unfold poly; norm_num
+    have h5 : a 5 = 45866 := by rw [q2 (by omega)]; unfold poly; norm_num
+    have h6 : a 6 = 115963 := by rw [q2 (by omega)]; unfold poly; norm_num
+    have h7 : a 7 = 259106 := by rw [q2 (by omega)]; unfold poly; norm_num
+    have h8 : a 8 = 526505 := by rw [q2 (by omega)]; unfold poly; norm_num
+    have h9 : a 9 = 992530 := by rw [q2 (by omega)]; unfold poly; norm_num
+    have h10 : a 10 = 1760831 := by rw [q2 (by omega)]; unfold poly; norm_num
+    interval_cases k <;> simp [a_one, a_two, ql, h4, h5, h6, h7, h8, h9, h10] <;> norm_num
   · have hk10 : 10 < k := by omega
     have hrec :
         (a k : ℚ) =
