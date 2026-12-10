@@ -1,6 +1,6 @@
 import FormalConjectures.ErdosProblems.«1101»
 
--- Credit: @MrSeizy
+-- Credit: @PetrouilFan
 /-!
 The prime-pool construction follows the argument recorded in the selection notes for the
 Erdős Problem 1101 discussion at https://www.erdosproblems.com/forum/thread/1101.
@@ -447,7 +447,7 @@ private theorem card_prefix (d a L : ℕ) (hd : 0 < d) :
   nlinarith
 
 -- The quotient-map count also appears in the Erdős 208 log-bound reduction
--- step Erdos208.erdos_208.variants.log_bound.R1.H1 by @caa1982.
+-- step Erdos208.erdos_208.variants.log_bound.R1.H1 (same counting idea).
 private theorem card_multiples (p a L : ℕ) (hp : 0 < p) :
     (#{b ∈ Ioc a (a+L) | p ∣ b} : ℝ) ≤ (L : ℝ) / p + 1 := by
   let s := (Ioc a (a+L)).filter fun b => p ∣ b
