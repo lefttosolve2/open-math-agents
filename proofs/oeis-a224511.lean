@@ -105,11 +105,7 @@ lemma fixed_unique (t : ℕ) : ∃! x : ℤ, D t x = x := by
   have hb : -(t : ℤ) ≤ y ∧ y ≤ t := by simpa only [hy] using D_bounds t y
   exact eq_of_bounded_congr t y (iter t n) hb (iter_bounds t n) (hc n)
 
-lemma quadratic_nonneg (x : ℤ) : 0 ≤ x ^ 2 + x := by
-  by_cases h : 0 ≤ x
-  · nlinarith [sq_nonneg x]
-  · have hx : x ≤ -1 := by omega
-    nlinarith
+lemma quadratic_nonneg (x : ℤ) : 0 ≤ x ^ 2 + x := by nlinarith
 
 def G (x : ℤ) : ℕ := (x ^ 2).toNat ^^^ (x ^ 2 + x).toNat
 
@@ -135,7 +131,7 @@ lemma G_fixed (t : ℕ) (x : ℤ) : G x = t ↔ D t x = x := by
       rw [ha] at hs'
       linarith
     unfold G
-    rw [← he, Nat.xor_xor_cancel_left]
+    grind
 
 lemma G_unique (t : ℕ) : ∃! x : ℤ, G x = t := by
   obtain ⟨x, hx, hu⟩ := fixed_unique t
@@ -144,10 +140,6 @@ lemma G_unique (t : ℕ) : ∃! x : ℤ, G x = t := by
 def encode : ℤ → ℕ
   | Int.ofNat h => 2 * h
   | Int.negSucc h => 2 * h + 1
-
-lemma encode_injective : Function.Injective encode := by
-  intro x y h
-  cases x <;> cases y <;> simp_all [encode] <;> omega
 
 lemma encode_surjective : Function.Surjective encode := by
   intro i
@@ -165,23 +157,18 @@ lemma F_encode (x : ℤ) :
   cases x with
   | ofNat h =>
     change (2 * h) ^ 2 ^^^ (2 * h + 1) ^ 2 = 4 * G (h : ℤ) + 1
-    have hg : G (h : ℤ) = h ^ 2 ^^^ (h ^ 2 + h) := by
-      simp only [G, ← Nat.cast_pow, ← Nat.cast_add, Int.toNat_natCast]
+    have hg : G (h : ℤ) = h ^ 2 ^^^ (h ^ 2 + h) := by rfl
     rw [hg]
     rw [show (2 * h) ^ 2 = 4 * h ^ 2 by ring,
       show (2 * h + 1) ^ 2 = 4 * (h ^ 2 + h) + 1 by ring]
     exact xor_four _ _
   | negSucc h =>
-    have ha : (Int.negSucc h) ^ 2 = (((h + 1) ^ 2 : ℕ) : ℤ) := by
-      simp only [Int.negSucc_eq, Nat.cast_pow, Nat.cast_add, Nat.cast_one]
-      ring
-    have hb : (Int.negSucc h) ^ 2 + Int.negSucc h = ((h ^ 2 + h : ℕ) : ℤ) := by
-      simp only [Int.negSucc_eq, Nat.cast_add, Nat.cast_pow]
-      ring
+    have ha : (Int.negSucc h) ^ 2 = (((h + 1) ^ 2 : ℕ) : ℤ) := by rfl
+    have hb : (Int.negSucc h) ^ 2 + Int.negSucc h = ((h ^ 2 + h : ℕ) : ℤ) := by grind
     have hg : G (Int.negSucc h) = (h + 1) ^ 2 ^^^ (h ^ 2 + h) := by
       unfold G
       rw [hb, ha]
-      simp only [Int.toNat_natCast]
+      rfl
     rw [hg]
     change (2 * h + 1) ^ 2 ^^^ (2 * h + 1 + 1) ^ 2 = _
     rw [show (2 * h + 1) ^ 2 = 4 * (h ^ 2 + h) + 1 by ring,

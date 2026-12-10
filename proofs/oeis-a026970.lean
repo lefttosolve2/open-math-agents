@@ -28,10 +28,6 @@ theorem T_mid (n k : ℕ) (h1 : 2 ≤ k) (h2 : k + 2 ≤ n) : T n k = T (n - 1) 
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   rw [T, if_neg (by omega), if_neg (by omega), if_neg (by omega), Nat.add_sub_cancel]
 
-theorem T_gt : ∀ n k : ℕ, n < k → T n k = 0
-  | 0, k, h => by simp [T]; omega
-  | n + 1, k, h => by rw [T, if_neg (by omega), if_pos h]
-
 theorem T_sym : ∀ n k : ℕ, k ≤ n → T n (n - k) = T n k
   | 0, k, h => by simp at h; subst h; rfl
   | n + 1, k, h => by
@@ -105,17 +101,13 @@ theorem S_closed : ∀ n : ℕ, 1 ≤ n → 3 * (S n : ℤ) = 2 ^ (n + 2) - 3 - 
     have hf : (3 * (m + 4) - 1) / 2 = (3 * (m + 3) - 1) / 2 + (if m % 2 = 0 then 1 else 2) := by
       split_ifs with h <;> omega
     rw [hf] at hr
-    have hr' : (S (m + 4) : ℤ) = 2 * S (m + 3) + 2 * (if m % 2 = 0 then 1 else 2) - 2 := by
-      have := congrArg (fun x : ℕ => (x : ℤ)) hr
-      push_cast at this
-      split_ifs at this ⊢ <;> linarith
+    have hr' : (S (m + 4) : ℤ) = 2 * S (m + 3) + 2 * (if m % 2 = 0 then 1 else 2) - 2 := by omega
     rw [hr']
     rcases Nat.even_or_odd m with ⟨j, hj⟩ | ⟨j, hj⟩
     · subst hj
       rw [if_pos (by omega)]
       have : ((-1 : ℤ) ^ (j + j + 4)) = 1 := by rw [show j + j + 4 = 2 * (j + 2) by ring, pow_mul]; norm_num
-      have h2 : ((-1 : ℤ) ^ (j + j + 3)) = -1 := by
-        rw [show j + j + 3 = 2 * (j + 1) + 1 by ring, pow_succ, pow_mul]; norm_num
+      have h2 : ((-1 : ℤ) ^ (j + j + 3)) = -1 := by grind
       rw [this]; rw [h2] at ih
       rw [show j + j + 4 + 2 = (j + j + 3 + 2) + 1 by ring, pow_succ]
       linarith
@@ -123,8 +115,7 @@ theorem S_closed : ∀ n : ℕ, 1 ≤ n → 3 * (S n : ℤ) = 2 ^ (n + 2) - 3 - 
       rw [if_neg (by omega)]
       have : ((-1 : ℤ) ^ (2 * j + 1 + 4)) = -1 := by
         rw [show 2 * j + 1 + 4 = 2 * (j + 2) + 1 by ring, pow_succ, pow_mul]; norm_num
-      have h2 : ((-1 : ℤ) ^ (2 * j + 1 + 3)) = 1 := by
-        rw [show 2 * j + 1 + 3 = 2 * (j + 2) by ring, pow_mul]; norm_num
+      have h2 : ((-1 : ℤ) ^ (2 * j + 1 + 3)) = 1 := by grind
       rw [this]; rw [h2] at ih
       rw [show 2 * j + 1 + 4 + 2 = (2 * j + 1 + 3 + 2) + 1 by ring, pow_succ]
       linarith
@@ -197,12 +188,12 @@ theorem key : mk (fun n => (a n : ℚ)) *
     simp only [map_ofNat]
     ring
   rw [e1, e2]
-  have v1 : (a 1 : ℚ) = 3 := by rw [a_closed 1 (by norm_num)]; norm_num
-  have v2 : (a 2 : ℚ) = 8 := by rw [a_closed 2 (by norm_num)]; norm_num
-  have v3 : (a 3 : ℚ) = 25 := by rw [a_closed 3 (by norm_num)]; norm_num
-  have v4 : (a 4 : ℚ) = 60 := by rw [a_closed 4 (by norm_num)]; norm_num
-  have v5 : (a 5 : ℚ) = 147 := by rw [a_closed 5 (by norm_num)]; norm_num
-  have v6 : (a 6 : ℚ) = 336 := by rw [a_closed 6 (by norm_num)]; norm_num
+  have v1 : (a 1 : ℚ) = 3 := by rfl
+  have v2 : (a 2 : ℚ) = 8 := by rfl
+  have v3 : (a 3 : ℚ) = 25 := by rfl
+  have v4 : (a 4 : ℚ) = 60 := by rfl
+  have v5 : (a 5 : ℚ) = 147 := by rfl
+  have v6 : (a 6 : ℚ) = 336 := by rfl
   ext n
   simp only [F, map_add, map_sub, coeff_C_mul, coeff_mk,
     coeff_X_pow_mul', coeff_X_pow]
