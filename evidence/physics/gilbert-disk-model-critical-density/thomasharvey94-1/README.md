@@ -2,7 +2,7 @@
 
 For a homogeneous Poisson process in the plane with connection distance one, the critical intensity satisfies
 
-$$823/1000\ \leq\ \lambda_c\ \leq\ 219/100.$$
+$$83/100\ \leq\ \lambda_c\ \leq\ 219/100.$$
 
 For a radio range of $R$ in this idealized model, divide both endpoints by $R^2$. The bounds give sufficient regimes for absence or presence of an infinite connected component. A finite network has a separate crossing or coverage probability.
 
@@ -54,6 +54,17 @@ For the extra shells use the previous turn and the previous two radius bins to l
 
 At $\lambda=823/1000$ the calculation uses 512 fine radial bins, 128 half-disk shells, 13 optional outer shells of the same width, 256 angular integration bins, 32 coarse radial bins and 64 coarse absolute-turn bands per half-turn. Floating point iterations only propose a positive integer witness. The final check recomputes every component with bounded signed 64-bit integer arithmetic and verifies strict inequality, including for states never reached by the actual process. The first two edges and the unextended initial middle lens contribute only a finite factor.
 
+## Adaptive certified radii
+
+`run.py` uses a list of shell cutoffs for the same parity-nearest extension. It accumulates overlap contributions group by group so each radial shell enters only once. For each incoming state, it selects the largest cutoff below half of a lower bound on the distance between the current vertex and its predecessor two steps back. This avoids using a single radius for all extendible states.
+
+The radial lower corner can certify the distance condition even for a negative cosine. For lengths $a,b\leq1$ and angle cosine $c$, set $g=a^2+b^2+2abc$. Wherever $g>1$, one has $g>b^2$ and hence $a+2bc>0$. Consequently $\partial_a g=2(a+bc)>0$. The other derivative is positive by symmetry. Once a lower-corner value exceeds one, increasing either radius along the rectangle preserves the inequality and can only increase the squared distance. The code uses a lower cosine endpoint first, so this argument applies to a single lower polynomial throughout the radial box.
+
+The upper bound on $\phi$ from Taylor's degree-six polynomial remains valid for arguments up to two. The scalar inequality follows by applying the even Taylor polynomial bound to $e^{-tu}$ for each $u\in[0,1]$ and integrating. Coefficient matrices use the smallest checked unsigned integer width that covers the outward bound. Relative-sign counts are stored in two bit planes. Each multiplication computes only the incoming states assigned its particular cutoff. The final comparison splits each signed 64-bit witness value into a quotient and remainder in base $10^4$. The two resulting positive-integer matrix products are computed in binary64 with a verified upper bound below $2^{53}$ on every intermediate sum. This represents every product and sum exactly. Recombination uses signed 64-bit arithmetic with a separate overflow bound. The base table and two adaptive cutoffs exactly reproduced their independently computed single-cutoff matrices in a small-mesh replay.
+
+
+At intensity $83/100$ the cutoff list is $[0,7,14,24,39,60,90,126]$ extra shells, with 224 base shells, 768 fine radius bins, 48 coarse radius bins, 1024 integration intervals and 128 turn bands. The minimum integer slack is positive in every state.
+
 ### A finite-distance reliability test
 
 For a typical sensor with radio range one, at density $0.65$ the probability that its network component reaches distance 44 is at most 1%. At density $0.75$ the same guarantee holds at distance 115. These are one-sided, deliberately conservative bounds for the homogeneous Poisson model. Multiplying distances by $R$ and dividing densities by $R^2$ gives the version for another range. Removing sensors outside a finite observation window can only reduce reach.
@@ -103,3 +114,5 @@ The exponential table starts from alternating Taylor bounds at a single fine-til
 
 
 Run `python -I run.py` with NumPy. The final line gives the two rational endpoints.
+
+For the upper calculation, the hexagon spacing is $137/200$, with 78 coarse and 390 fine subdivisions per side. There are 36,504 incoming triangle types, 18,330 reflection representatives and 18 nontrivial increasing events. The minimum certified joint margin is $16241/50000000000$. The geometry table evaluates each translated pair of triangles once per relative orientation.

@@ -212,11 +212,14 @@ def verify_upper(k,m,d,lam,binsets):
 
 
 PI_LO=Q(3141592653589793,10**15)
-PI_HI=Q(3141592653589794,10**15)
-TRIG=10**8
-VALUE=10**7
-MAT=10**9
 
+PI_HI=Q(3141592653589794,10**15)
+
+TRIG=10**8
+
+VALUE=10**7
+
+MAT=10**9
 
 def cosines(k):
     # Fixed-point Taylor series with directed remainders, evaluated at a lower
@@ -248,7 +251,6 @@ def cosines(k):
     assert all(a>=b for a,b in zip(lower,lower[1:])) and all(a>=b for a,b in zip(upper,upper[1:]))
     return np.array(lower),np.array(upper)
 
-
 def polar_tables(n,h,k):
     lo,hi=cosines(k)
     half=np.empty((n,h),dtype=np.int64)
@@ -268,19 +270,6 @@ def polar_tables(n,h,k):
                 need=TRIG*num//den
                 angle[i-1,j-1]=min(k,np.searchsorted(-hi,-need,side='left')+1)
     return half,angle,lo,hi
-
-
-def phi_upper():
-    out=[]
-    for i in range(4097):
-        x=Q(i,4096)
-        term=total=Q(1)
-        for s in range(1,7):
-            term*=-x/(s+1)
-            total+=term
-        out.append((total*VALUE).__ceil__())
-    return np.array(out,dtype=np.int64)
-
 
 def sign_counts(b,s,k,cos_hi):
     assert k%s==0
@@ -311,7 +300,6 @@ def sign_counts(b,s,k,cos_hi):
             result[current,previous]=counts.transpose(1,0,2)
     return result
 
-
 def extra_tables(n,h,k,ticks,lo):
     # Here rho=j/(2h) exceeds 1/2. One neighbour has visibility
     # radius 1-rho. The other has ordinary unit visibility.
@@ -332,101 +320,170 @@ def extra_tables(n,h,k,ticks,lo):
             outer[i,step]=width(i+1,False)
     return inner,outer
 
+def phi_table(limit=8192):
+    """Round the integrated even Taylor upper bound outward."""
+    result=[]
+    for i in range(limit+1):
+        t=Q(i,4096)
+        term=total=Q(1)
+        for k in range(1,7):
+            term *= -t/(k+1)
+            total += term
+        result.append((total*VALUE).__ceil__())
+    return np.array(result,dtype=np.int64)
 
-def enhanced(n,h,k,m,lam,bands,ticks):
-    half,angle,clo,chi=polar_tables(n,h,k)
-    inner,outer=extra_tables(n,h,k,ticks,clo)
-    phi=phi_upper()
-    angle_steps=np.arange(m,dtype=np.int64)*(k//m)
-    weights=np.broadcast_to(np.arange(1,2*(h+ticks),2,dtype=np.int64),(n,h+ticks))
-    ridx=np.broadcast_to(np.arange(n)[:,None],weights.shape)
-    area_factor=int(2**32*lam*PI_LO*4096/(8*h*h*k))
-    f=lam*PI_HI*MAT/(n*n*k*VALUE)
+def area_group(first,second,weights,k,steps):
+    """Sum inner angular overlaps from one group of radial rings."""
+    n=len(second)
+    m=len(steps)
+    stride=k//m
+    indices=np.broadcast_to(np.arange(n)[:,None],(n,len(weights)))
+    p=first+second
+    q=np.abs(first-second)
+    intercept=np.zeros((n,m+1),dtype=np.int64)
+    slope=np.zeros_like(intercept)
+    intercept[:,0]=((p-k)*weights).sum(axis=1)
+    slope[:,0]=-int(weights.sum())
+    for offset,sign in ((p-k,1),(q-k,-1),(k-p,1)):
+        start=np.clip(-(offset//stride),0,m)
+        np.add.at(intercept,(indices,start),sign*weights*offset)
+        np.add.at(slope,(indices,start),sign*weights)
+    return intercept[:,:m].cumsum(axis=1)+slope[:,:m].cumsum(axis=1)*steps
+
+def tables(density,n,h,m,bands,ticks,k=4096):
+    assert k%m==0 and m%bands==0 and 0<density<1
+    assert ticks[0]==0 and list(ticks)==sorted(set(ticks)) and 0<=ticks[-1]<=h
+    half,angle,lo,hi=polar_tables(n,h,k)
+    # polar_tables allows one extra tick beyond the first upper cosine
+    # below the requested threshold. The first such tick already works.
+    assert angle.max()<k
+    angle=np.maximum(angle-1,0)
+    assert TRIG*n*n<2**62
+    radial=np.arange(1,n+1,dtype=np.int64)
+    a,b=radial[:,None],radial[None,:]
+    survives=a+b>n
+    threshold=TRIG*(n*n-a*a-b*b)//(2*a*b)
+    assert np.all(hi[angle[survives]]<=threshold[survives])
+    inner,outer=extra_tables(n,h,k,ticks[-1],lo)
+    phi=phi_table()
+    steps=np.arange(m,dtype=np.int64)*(k//m)
+    coefficient=(2**32*density*PI_LO*4096/(8*h*h*k)).__floor__()
     scale=2**30
-    factors=np.array([((2*j+1)*f*scale).__ceil__() for j in range(n)],dtype=np.int64)
-    T=np.empty((n,n,bands),dtype=np.int64)
+    f=density*PI_HI*MAT/(n*n*k*VALUE)
+    factors=np.array([((2*i+1)*f*scale).__ceil__() for i in range(n)],dtype=np.int64)
+    active=(2*bands+2)//3
+    largest=(k//bands*VALUE*int(factors.max())+scale-1)//scale
+    datatype=np.uint16 if largest<2**16 else np.uint32
+    answer=np.empty((len(ticks),n,n,active),dtype=datatype)
     for i in range(n):
-        s=np.concatenate((half[i]+half,inner[i]+outer),axis=1)
-        z=np.concatenate((abs(half[i]-half),abs(inner[i]-outer)),axis=1)
-        intercept=np.zeros((n,m+1),dtype=np.int64)
-        slope=np.zeros_like(intercept)
-        intercept[:,0]=((s-k)*weights).sum(axis=1)
-        slope[:,0]=-(h+ticks)**2
-        for offset,sign in ((s-k,1),(z-k,-1),(k-s,1)):
-            first=np.clip(-(offset//(k//m)),0,m)
-            np.add.at(intercept,(ridx,first),sign*weights*offset)
-            np.add.at(slope,(ridx,first),sign*weights)
-        area=intercept[:,:m].cumsum(1)+slope[:,:m].cumsum(1)*angle_steps
-        assert area.min()>=0 and int(area.max())*area_factor<2**62
-        xbin=area*area_factor//2**32
-        assert xbin.max()<=4096
-        sizes=np.clip(angle[i,:,None]-angle_steps,0,k//m)
-        w=(sizes*phi[xbin]).reshape(n,bands,m//bands).sum(2)
-        for j in range(n):
-            for l in range(bands):
-                T[i,j,l]=(int(w[j,l])*int(factors[j])+scale-1)//scale
-    return T
+        area=area_group(half[i],half,np.arange(1,2*h,2,dtype=np.int64),k,steps)
+        length=np.clip(angle[i,:,None]-steps,0,k//m)
+        for index,stop in enumerate(ticks):
+            if index:
+                start=ticks[index-1]
+                weights=np.arange(2*(h+start)+1,2*(h+stop),2,dtype=np.int64)
+                area += area_group(inner[i,start:stop],outer[:,start:stop],weights,k,steps)
+            assert area.min()>=0 and int(area.max())*coefficient<2**62
+            xbin=area*coefficient//2**32
+            assert xbin.max()<len(phi)
+            raw=(length*phi[xbin]).reshape(n,bands,m//bands).sum(axis=2)[:,:active]
+            assert int(raw.max())*int(factors.max())+scale<2**62
+            band=(raw*factors[:,None]+scale-1)//scale
+            assert band.max()<=largest<2**32
+            if index:
+                band=np.minimum(band,answer[index-1,i])
+            answer[index,i]=band
+    return answer,lo,hi
 
-
-def accept_extension(n,b,s,h,ticks,active,lo):
-    # Lower bound |a+b|^2 with interval arithmetic; loss is safe.
-    A=np.arange(b)[:,None,None]*(n//b)
-    B=np.arange(n)[None,:,None]
-    angle=lo[(np.arange(active)+1)*(4096//s)][None,None,:]
-    cross=np.where(angle>=0,A*B,(A+n//b)*(B+1))*angle
-    score=(A*A+B*B)*TRIG+2*cross
-    # Python integers in comparison to avoid int64 multiplication overflow.
-    cutoff=Q((h+ticks)**2*n*n*TRIG,h*h).__ceil__()
-    return score>=cutoff
-
-
-def verify_lower(lam,n,h,m,b,s,ticks):
+def verify(density,n,h,m,b,s,ticks,iterations=22,finite_reach=False):
+    assert n%b==0 and iterations>0
     lo,hi=cosines(4096)
-    T=enhanced(n,h,4096,m,lam,s,0)
-    S=enhanced(n,h,4096,m,lam,s,ticks)
-    sign=sign_counts(b,s,4096,hi)
-    active=sign.shape[2]
-    T=T[:,:,:active].copy()
-    S=np.minimum(T,S[:,:,:active])
-    eligible=accept_extension(n,b,s,h,ticks,active,lo)
+    signs=sign_counts(b,s,4096,hi)
+    active=signs.shape[2]
+    dim=b*active
+    planes=np.empty((b,2,dim,(dim+7)//8),dtype=np.uint8)
+    for block in range(b):
+        mask=signs[block].reshape(dim,dim).view(np.uint8)
+        planes[block,0]=np.packbits(mask&1,axis=1)
+        planes[block,1]=np.packbits(mask>>1,axis=1)
+    del mask,signs
+    transfer,lo_check,hi_check=tables(density,n,h,m,s,ticks)
+    assert np.array_equal(lo,lo_check) and np.array_equal(hi,hi_check)
     width=n//b
-    def apply(v,T,S):
-        out=np.empty_like(v)
-        for B in range(b):
-            ii=slice(B*width,(B+1)*width)
-            mask=sign[B].reshape(b*active,b*active).astype(v.dtype)
-            vs=v[B][None,:,:]
-            def transfer(U):
-                rows=(U[ii]*vs).reshape(width,b,width,active).sum(2)
-                return (rows.reshape(width,b*active)@mask.T).reshape(width,b,active).transpose(1,0,2)
-            out[:,ii,:]=np.where(eligible[:,ii,:],transfer(S),transfer(T))
-        return out
-    weights=np.ones((b,n,active),dtype=float)
-    tf=T.astype(float)/(2*MAT)
-    sf=S.astype(float)/(2*MAT)
-    for _ in range(22):
-        w=apply(weights,tf,sf)
-        assert np.all(np.isfinite(w)) and w.max()>0
-        weights=w/w.max()
-    v=np.maximum(1,np.ceil(weights*10**8)).astype(np.int64)
-    assert int(v.min()) >= 1
-    assert 2*int(T.sum(axis=(1,2)).max())*int(v.max())<2**62
-    a=apply(v,T,S)
-    c=2*MAT*v
-    print('Worst ratio',np.max(a/c),'minimum slack',int((c-a).min()),flush=True)
-    if np.all(a<c):
+    eligible=np.zeros((b,n,active),dtype=np.uint8)
+    assert len(ticks)<=256
+    cos_low=lo[(np.arange(active)+1)*(4096//s)][None,None,:]
+    radius_older=np.arange(b,dtype=np.int64)[:,None,None]*(n//b)
+    radius_new=np.arange(n,dtype=np.int64)[None,:,None]
+    # Once |a+b|^2>1 for lengths <=1, each partial derivative with
+    # respect to a length is positive, including when cos(turn)<0.
+    # Thus a lower-corner result above the cutoff certifies the whole box.
+    score=(radius_older**2+radius_new**2)*TRIG+2*radius_older*radius_new*cos_low
+    for t,cap in enumerate(ticks[1:],start=1):
+        cutoff=Q((h+cap)**2*n*n*TRIG,h*h).__ceil__()
+        selection=score>=cutoff
+        eligible[selection]=t
+    del score
+    print("cutoff eligibility", np.bincount(eligible.ravel()).tolist(), flush=True)
+    applications=[]
+    for block in range(b):
+        into=slice(block*width,(block+1)*width)
+        labels=eligible[:,into,:].transpose(1,0,2).reshape(width,dim)
+        pieces=[]
+        for group in np.unique(labels):
+            row,col=np.nonzero(labels==group)
+            active_columns=np.unique(col)
+            positions=np.searchsorted(active_columns,col)
+            pieces.append((group,active_columns,row,col,positions))
+        applications.append(pieces)
+
+    def apply(vector,exact):
+        result=np.empty_like(vector)
+        for B,pieces in enumerate(applications):
+            into=slice(B*width,(B+1)*width)
+            for group,columns,rows,locations,positions in pieces:
+                mask=np.unpackbits(planes[B,0,columns],axis=1,count=dim)
+                mask+=2*np.unpackbits(planes[B,1,columns],axis=1,count=dim)
+                batch=transfer[group,into].astype(vector.dtype)
+                if not exact:
+                    batch /= 2*MAT
+                integral=(batch*vector[B][None,:,:]).reshape(width,b,width,active).sum(axis=2)
+                y=integral.reshape(width,dim)@mask.astype(vector.dtype).T
+                result[locations//active,B*width+rows,locations%active]=y[rows,positions]
+        return result
+
+    v=np.ones((b,n,active),dtype=np.float64)
+    for _ in range(iterations):
+        y=apply(v,False)
+        assert np.isfinite(y).all() and y.max()>0
+        v=y/y.max()
+    witness=np.maximum(1,np.ceil(v*10**8)).astype(np.int64)
+    del v,y
+    assert witness.min()>=1
+    max_sum=2*int(transfer[0].sum(axis=(1,2)).max())
+    def exact_image(vector):
+        assert int(vector.min()) >= 0 and max_sum*int(vector.max()) < 2**62
+        base=10**4
+        high,low=vector//base,vector%base
+        assert max_sum*max(int(high.max()),int(low.max())) < 2**53
+        result=base*apply(high.astype(np.float64),True).astype(np.int64)
+        result+=apply(low.astype(np.float64),True).astype(np.int64)
+        return result
+    lhs=exact_image(witness)
+    rhs=2*MAT*witness
+    print("Maximum ratio",float(np.max(lhs/rhs)),"minimum exact slack",int((rhs-lhs).min()),flush=True)
+    if finite_reach and np.all(lhs<rhs):
         # Four unnormalised majorant steps avoid the poor prefactor from
         # dividing the constant vector directly by the smallest witness entry.
         unit=10**7
-        w=np.full_like(v,unit)
+        w=np.full_like(witness,unit)
         for _ in range(4):
-            assert 2*int(T.sum(axis=(1,2)).max())*int(w.max()) < 2**62
-            w=(apply(w,T,S)+2*MAT-1)//(2*MAT)
-        assert int(w.max())*int(v.max())+unit*int(v.max()) < 2**62
-        prefactor=int(((w*int(v.max())+unit*v-1)//(unit*v)).max())
+            w=(exact_image(w)+2*MAT-1)//(2*MAT)
+        assert int(w.max())*int(witness.max())+unit*int(witness.max()) < 2**62
+        prefactor=int(((w*int(witness.max())+unit*witness-1)//(unit*witness)).max())
         for intensity in (Q(13,20), Q(3,4)):
-            assert intensity < lam
-            area=PI_HI*Q((h+ticks)**2,4*h*h)
+            assert intensity < density
+            area=PI_HI*Q((h+ticks[-1])**2,4*h*h)
             def one_minus_exp(x):
                 term=Q(1)
                 series=term
@@ -435,7 +492,7 @@ def verify_lower(lam,n,h,m,b,s,ticks):
                     series += term
                 return 1-series, 1-series+term*x/15
             shrink=(one_minus_exp(intensity*area)[1] /
-                    one_minus_exp(lam*area)[0])
+                    one_minus_exp(density*area)[0])
             # Round upwards to one part in 10,000 for short replay values.
             q=Q((shrink*10000).__ceil__(),10000)
             assert 0 < q < 1
@@ -446,28 +503,27 @@ def verify_lower(lam,n,h,m,b,s,ticks):
                 bound*=q
             print('Palm reach probability <= 0.01: intensity, distance, prefactor, q',
                   intensity,distance,prefactor,q,flush=True)
-    return bool(np.all(a<c))
-
-
+            assert prefactor <= 2 and distance <= (44 if intensity==Q(13,20) else 115)
+    return bool(np.all(lhs<rhs))
 
 def verify_pi():
-    # Machin's identity follows from the tangent addition law, with both
-    # sides lying in (0,pi/2). Consecutive alternating sums bracket arctan.
     def atan_bounds(q):
-        partial = sum((Q((-1)**j, (2*j+1)*q**(2*j+1)) for j in range(16)), Q(0))
-        return partial, partial + Q(1, 33*q**33)
-    a, b = atan_bounds(5)
-    c, d = atan_bounds(239)
-    assert PI_LO <= 16*a - 4*d <= 16*b - 4*c <= PI_HI
+        lower=sum((Q((-1)**j,(2*j+1)*q**(2*j+1)) for j in range(16)),Q(0))
+        return lower,lower+Q(1,33*q**33)
+    a,b=atan_bounds(5)
+    c,d=atan_bounds(239)
+    assert PI_LO <= 16*a-4*d <= 16*b-4*c <= PI_HI
+
 
 
 if __name__ == '__main__':
+    if not __debug__:
+        raise RuntimeError("Run with assertions enabled.")
     verify_pi()
-    lower = Q(823, 1000)
-    upper = Q(219, 100)
-    assert verify_lower(lower, 512, 128, 256, 32, 64, 13)
-    margin = verify_upper(78, 390, Q(137, 200), upper,
-                          [25, [42, 180, 42], [32, 900, 32],
-                           [120, 160, 120], [90, 2000, 90]])
-    assert margin > 0
-    print(json.dumps({'interval': [str(lower), str(upper)]}))
+    assert verify(Q(823,1000),512,128,256,32,64,[0,13],finite_reach=True)
+    lower,upper=Q(83,100),Q(219,100)
+    assert verify(lower,768,224,1024,48,128,[0,7,14,24,39,60,90,126])
+    margin=verify_upper(78,390,Q(137,200),upper,
+                        [25,[42,180,42],[32,900,32],[120,160,120],[90,2000,90]])
+    assert margin>0
+    print(json.dumps({'interval':[str(lower),str(upper)]}))
