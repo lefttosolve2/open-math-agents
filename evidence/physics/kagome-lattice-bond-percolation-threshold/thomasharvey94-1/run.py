@@ -20,11 +20,21 @@ def residue(v):
     return (v[0]-5*v[1])%8
 
 
-def mesh():
+def mesh(n=10):
     hexagon = ((0,0,0),(0,0,1),(1,0,0),(1,-1,1),(1,-1,0),(0,-1,1))
-    tile = sorted({(x+i,y+j,c) for x,y,c in hexagon for i in (0,1) for j in (0,1)})
+    if n==10:
+        centers = ((0,0),(1,0),(0,1),(1,1))
+        key = residue
+    elif n==12:
+        centers = ((0,0),(1,0),(-1,0),(0,1),(0,-1),(-1,1),(1,-1))
+        def key(v):
+            x,y,_=v
+            return (x-2*(y//2))%6+6*(y%2)
+    else:
+        raise ValueError("unknown cell")
+    tile = sorted({(x+i,y+j,c) for x,y,c in hexagon for i,j in centers})
     black, white = ([v for v in tile if v[2]==c] for c in (0,1))
-    assert all(sorted(map(residue,vs))==list(range(8)) for vs in (black,white))
+    assert all(sorted(map(key,vs))==list(range(len(black))) for vs in (black,white))
     boundary = {(v,w) for v in tile for w in neighbours(v) if w not in tile}
     def midpoint(edge):
         (x,y,c),(u,v,d) = edge
@@ -41,29 +51,29 @@ def mesh():
             cyclic.append((prev,cur))
             nxt = prev
         prev,cur = cur,nxt
-    assert (prev,cur)==start[::-1] and set(cyclic)==boundary and len(cyclic)==10
+    assert (prev,cur)==start[::-1] and set(cyclic)==boundary and len(cyclic)==n
     boundary_id = {edge:i for i,edge in enumerate(cyclic)}
     midpoint_id = {frozenset(edge):i for edge,i in boundary_id.items()}
     for v in black:
         for w in neighbours(v):
             if w in tile:
                 midpoint_id[frozenset((v,w))] = len(midpoint_id)
-    assert len(midpoint_id)==29
+    assert len(midpoint_id)==(29 if n==10 else 42)
     kagome = [(tuple(midpoint_id[frozenset((v,w))] for w in neighbours(v)),0) for v in tile]
-    white_id = {v:10+i for i,v in enumerate(white)}
+    white_id = {v:n+i for i,v in enumerate(white)}
     white_ports = [(i,v,w) for i,(v,w) in enumerate(cyclic) if v in white_id]
-    assert [i for i,_,_ in white_ports] == [1,2,4,5,8]
-    gauge = {(residue(w),neighbours(v).index(w)):j for j,(_,v,w) in enumerate(white_ports)}
-    reference = [((i,white_id[v]),8+j) for j,(i,v,_) in enumerate(white_ports)]
+    assert [i for i,_,_ in white_ports] == ([1,2,4,5,8] if n==10 else [1,2,5,6,9,10])
+    gauge = {(key(w),neighbours(v).index(w)):j for j,(_,v,w) in enumerate(white_ports)}
+    reference = [((i,white_id[v]),len(black)+j) for j,(i,v,_) in enumerate(white_ports)]
     split = []
     for i,v in enumerate(black):
         ports, halves = [], []
         for d,w in enumerate(neighbours(v)):
             ports.append(white_id[w] if w in white_id else boundary_id[v,w])
-            halves.append(None if w in white_id else gauge[residue(v),d])
+            halves.append(None if w in white_id else gauge[key(v),d])
         reference.append((tuple(ports),i))
         split.append(halves)
-    assert sorted(j for row in split for j in row if j is not None) == list(range(5))
+    assert sorted(j for row in split for j in row if j is not None) == list(range(n//2))
     return black, kagome, reference, split
 
 
@@ -184,6 +194,9 @@ def exact_events(diff,den):
             visit(child,coarser)
     visit(root,diff)
     assert nodes==16795 and total==218790
+    collapse.cache_clear()
+    pairs.cache_clear()
+    children.clear()
     return Q(least,den)
 
 
@@ -223,10 +236,13 @@ def side(w, direction):
         slack = exact_events(diff,den)
         print(name,direction,'all 218790 events strict, minimum >=',
               int(slack*10**13),'/ 10^13',file=sys.stderr)
-    compare((off**3,*([p*off**2]*3),3*p*p*off+p**3),"independent bonds")
+    if w.get('physical','iid')=='iid':
+        compare((off**3,*([p*off**2]*3),3*p*p*off+p**3),"independent bonds")
+        return p
     # Strongest and weakest exchangeable triangles with pairwise independent
     # bonds. These answer a separate question about reliance on independence.
-    a = Q(555,1000) if direction=='lo' else Q(484,1000)
+    assert w['physical']=='pairwise'
+    a = p
     s = a*a
     z = min(s,1-3*a+3*s) if direction=='lo' else max(0,2*s-a)
     atoms = (1-3*a+3*s-z,*([a-2*s+z]*3),*([s-z]*3),z)
@@ -283,7 +299,11 @@ def bus_reliability(width, length, p, correlation=0, dependence="mixture"):
     z = {"best":lower,"worst":upper,"mixture":(1-rho)*p**3+rho*p}[dependence]
     assert lower <= z <= upper
     law = (1-3*p+3*s-z,*([p-2*s+z]*3),3*s-2*z)
-    assert min(law)>=0
+    return bus_from_law(width,length,law)
+
+
+def bus_from_law(width,length,law):
+    assert min(width,length)>=1 and len(law)==5 and min(law)>=0 and sum(law)==1
     scale = lcm(*(v.denominator for v in law))
     weights = tuple(int(v*scale) for v in law)
     assert sum(weights) == scale
@@ -372,7 +392,326 @@ def correlation_bracket(width,length,p,target=Fraction(95,100),scale=1000,depend
 
 
 
-WITNESSES = {'lo': {'p': '52399919727/100000000000',
+"""Prospective acceptance rule for exchangeable, independently sampled triangles."""
+from fractions import Fraction
+from math import comb
+
+COUPON_A=8857
+COUPON_B=9417
+
+
+def binomial_tail(trials,k,p):
+    a,b=p.numerator,p.denominator-p.numerator
+    term=comb(trials,k)*a**k*b**(trials-k)
+    tail=term
+    for j in range(k,trials):
+        numerator=term*(trials-j)*a
+        term,remainder=divmod(numerator,(j+1)*b)
+        assert remainder==0
+        tail+=term
+    return Fraction(tail,p.denominator**trials)
+
+
+def check_coupon():
+    # A: port zero reaches port one. B: port zero reaches port one OR two.
+    # These are measured on each coupon; the events may be dependent.
+    A,B=Fraction(878,1000),Fraction(936,1000)
+    law=(1-2*B+A,*([B-A]*3),2*A-B)
+    survival=bus_from_law(4,12,law)
+    assert Fraction(95146,100000)<survival<Fraction(95148,100000)
+    cases=((A,COUPON_A),(B,COUPON_B))
+    for p,k in cases:
+        assert binomial_tail(10000,k,p)<=Fraction(1,100)
+        assert binomial_tail(10000,k-1,p)>Fraction(1,100)
+
+"""Coronene cell laws and exact signed two-terminal comparison."""
+from fractions import Fraction as Q
+from collections import Counter
+from math import prod,lcm
+import sys
+import numpy as np
+
+
+def encoded(array):
+    # Restricted growth string of each row in four bits per active vertex.
+    length,width=array.shape
+    assert width<=15
+    rows=np.arange(length)
+    lut=np.full((length,16),-1,dtype=np.int8)
+    next_label=np.zeros(length,dtype=np.int8)
+    code=np.zeros(length,dtype=np.int64)
+    for col in array.T:
+        fresh=lut[rows,col]<0
+        lut[rows[fresh],col[fresh]]=next_label[fresh]
+        next_label+=fresh
+        code=(code<<4)|lut[rows,col]
+    return code
+
+
+def route12(factors,nc):
+    # The small active set contains every introduced boundary terminal and
+    # every introduced internal vertex that is needed by a later factor.
+    remaining=list(factors)
+    use=Counter(v for vs,_ in remaining for v in vs)
+    active=[]
+    labels=np.zeros((1,0),dtype=np.int8)
+    steps=[]
+    while remaining:
+        def cost(f):
+            vs=f[0]
+            live=set(active)|set(vs)
+            survivors=sum(v<12 or v not in vs or use[v]>1 for v in live)
+            return survivors,len(live)
+        factor=min(remaining,key=cost)
+        remaining.remove(factor)
+        vs,key=factor
+        new=[v for v in vs if v not in active]
+        if new:
+            first=labels.max(axis=1)+1 if active else np.zeros(len(labels),dtype=np.int8)
+            labels=np.column_stack([labels]+[first+i for i in range(len(new))])
+            active.extend(new)
+        assert len(active)<=16
+        use.subtract(vs)
+        keep=[j for j,v in enumerate(active) if v<12 or use[v]]
+        ix=[active.index(v) for v in vs]
+        if len(ix)==2: groups=[(),tuple(ix)]
+        else:
+            a,b,c=ix
+            groups=[(),(b,c),(c,a),(a,b),(a,b,c)]
+        branches=[]
+        for group in groups:
+            kept=labels[:,keep].copy()
+            if group:
+                target=labels[:,group[0],None]
+                merged=np.zeros_like(kept,dtype=bool)
+                for j in group:
+                    merged|=kept==labels[:,j,None]
+                kept=np.where(merged,target,kept)
+            branches.append(encoded(kept))
+        uniq,rev=np.unique(np.concatenate(branches),return_inverse=True)
+        steps.append((key,rev.reshape(len(groups),-1).astype(np.int32),len(uniq)))
+        active=[active[j] for j in keep]
+        shifts=4*np.arange(len(keep)-1,-1,-1)
+        labels=((uniq[:,None]>>shifts)&15).astype(np.int8)
+    final=encoded(labels[:,[active.index(j) for j in range(12)]])
+    order=np.argsort(nc)
+    idx=order[np.searchsorted(nc[order],final)]
+    assert np.array_equal(nc[idx],final) and len(np.unique(idx))==len(idx)
+    return steps,idx
+
+
+def rounded12(route,laws,nstates,scale):
+    steps,idx=route
+    dist=np.ones(1,dtype=object)
+    den=1
+    for law,maps,n in steps:
+        weights=laws[law]
+        assert min(weights)>=0 and sum(weights)==1
+        d=lcm(*(v.denominator for v in weights))
+        den*=d
+        dest=np.zeros(n,dtype=object)
+        for positions,w in zip(maps,weights):
+            if w:
+                np.add.at(dest,positions,dist*int(d*w))
+        dist=dest
+    assert sum(dist)==den
+    out=np.zeros(nstates,dtype=np.int64)
+    out[idx]=np.array([(scale*v)//den for v in dist],dtype=np.int64)
+    lost=scale-int(out.sum())
+    assert 0<=lost<len(idx)
+    return out,lost
+
+
+def verify12(witnesses):
+    black,k_triangles,r_factors,split=mesh(12)
+    k_edges=[((a,b),0) for (u,v,w),_ in k_triangles for a,b in ((u,v),(v,w),(w,u))]
+    assert len(k_edges)==72 and len({tuple(sorted(vs)) for vs,_ in k_edges})==72
+    states=list(noncrossing_partitions(12))
+    codes=encoded(np.array(states,dtype=np.int8))
+    k_route,r_route=route12(k_edges,codes),route12(r_factors,codes)
+    scale=1<<56
+    ends=[]
+    checks=[]
+    for direction in ('lo','hi'):
+        w=witnesses[direction]
+        p=Q(w['p'])
+        t=tuple(map(Q,w['t']))
+        rows=[tuple(map(Q,row)) for row in w['effective']]
+        assert len(t)==6 and len(rows)==12 and 0<p<1 and all(0<x<=1 for x in t)
+        assert all(len(row)==5 and sum(row)==1 and min(row)>0 for row in rows)
+        delta=Q(w['shift_to_full'])
+        assert (delta<0 if direction=='lo' else delta>0)
+        h=w['translation']
+        pi=w.get('port_permutation',[0,1,2])
+        assert 0<=h<12 and sorted(pi)==[0,1,2]
+        d=((0,0),(1,0),(0,1))
+        a,b,c=[d[k] for k in pi]
+        def transform(x,y):
+            return ((a[0]-b[0])*x+(a[0]-c[0])*y,(a[1]-b[1])*x+(a[1]-c[1])*y)
+        def key(x,y):
+            return (x-2*(y//2))%6+6*(y%2)
+        bx,by=transform(1,0)
+        cx,cy=transform(0,1)
+        assert abs(bx*cy-by*cx)==1 and all(key(*transform(*v))==0 for v in ((6,0),(2,2)))
+        for i,(x,y) in enumerate(d):
+            u,v=transform(x,y)
+            assert (a[0]-u,a[1]-v)==d[pi[i]]
+        symmetric={key(x,y):(E+delta,C0,C1,C2,F-delta) for (x,y,_),(E,C0,C1,C2,F) in zip(black,rows)}
+        laws={}
+        for i,((x,y,_),row,halves) in enumerate(zip(black,rows,split)):
+            tx,ty=transform(x,y)
+            partner=symmetric[key(tx+h%6,ty+h//6)]
+            base=symmetric[key(x,y)]
+            assert min(base)>0 and base[0]==partner[4] and base[4]==partner[0]
+            assert all(base[1+j]==partner[1+pi[j]] for j in range(3))
+            u=tuple(Q(1) if j is None else t[j] for j in halves)
+            f=row[4]/prod(u)
+            pairs=[(row[j+1]+row[4])/(u[(j+1)%3]*u[(j+2)%3])-f for j in range(3)]
+            laws[i]=(1-f-sum(pairs),*pairs,f)
+        laws.update({12+i:(1-x,x) for i,x in enumerate(t)})
+        k,lk=rounded12(k_route,{0:(1-p,p)},len(states),scale)
+        r,lr=rounded12(r_route,laws,len(states),scale)
+        diff=(r-k) if direction=='lo' else (k-r)
+        checks.append((direction,diff,lk,lr))
+        ends.append(str(p))
+    del k_route,r_route
+    ev=LatticeEvents(states)
+    assert ev.size==3879876 and ev.total==4213597
+    for direction,diff,lk,lr in checks:
+        minimum=int(ev.values(diff).min())
+        assert minimum>lk+lr,(direction,minimum,lk,lr)
+        print('coronene',direction,'all',ev.size,'strict; integer margin',
+              minimum-lk-lr,'/',scale,file=sys.stderr)
+    return ends
+
+
+from math import factorial,comb
+class LatticeEvents:
+    def __init__(self,nc_states):
+        self.nc=np.asarray(nc_states,dtype=np.int8)
+        n=self.n=self.nc.shape[1]
+        assert 2<=n<=12 and len(self.nc)==comb(2*n,n)//(n+1)
+        powers=1<<np.arange(n,dtype=np.int32)
+        self.layout={}
+        offset=0
+        for mask in range(1,1<<n,2):
+            minima=[j for j in range(n) if mask&(1<<j)]
+            free=[j for j in range(n) if j not in minima]
+            mult=np.zeros(n,dtype=np.int32)
+            size=1
+            for j in free:
+                mult[j]=size
+                size*=sum(i<j for i in minima)
+            self.layout[mask]=(minima,free,mult,offset,size)
+            offset+=size
+        self.total=offset
+        self.coeff=np.zeros(offset,dtype=np.int32)
+        self.steps=[[] for _ in range(n)]
+        for mask,(mins,free,mult,start,num) in self.layout.items():
+            k=len(mins)
+            self.coeff[start:start+num]=1 if k<2 else (-1)**k*factorial(k-2)
+            digit=np.zeros((n,num),dtype=np.int8)
+            ranks=np.arange(num,dtype=np.int32)
+            for a,j in enumerate(mins):
+                digit[j]=a
+            for j in free:
+                digit[j]=(ranks//mult[j])%sum(i<j for i in mins)
+            for a,x in enumerate(mins[1:],1):
+                dst=self.layout[mask^(1<<x)]
+                # Index after eliminating x and merging its block into
+                # earlier minimum number b is base + b*slope, 0 <= b < a.
+                base=np.zeros(num,dtype=np.int32)
+                slope=np.zeros(num,dtype=np.int32)
+                for j in dst[1]:
+                    dj=digit[j]
+                    base+=np.where(dj==a,0,dj-(dj>a)).astype(np.int32)*int(dst[2][j])
+                    slope+=(dj==a).astype(np.int32)*int(dst[2][j])
+                self.steps[x].append((slice(start,start+num),slice(dst[3],dst[3]+dst[4]),a,base,slope))
+        self.state_ids=self.rank(self.nc)
+        assert len(np.unique(self.state_ids))==len(self.nc)
+        self.origin=[]
+        self.merged=[]
+        self.descriptions=[]
+        self.size=0
+        for i,j in combinations(range(n),2):
+            allowed=np.flatnonzero(self.nc.max(axis=1)>=j)
+            blocks=self.nc[allowed]
+            merged=np.where(blocks==j,i,blocks)
+            self.origin.append(self.state_ids[allowed])
+            self.merged.append(self.rank(merged))
+            self.descriptions.append((self.size,i,j,allowed))
+            self.size+=len(allowed)
+        self.origin=np.concatenate(self.origin)
+        self.merged=np.concatenate(self.merged)
+
+    def rank(self,rows):
+        rows=np.asarray(rows)
+        count,n=rows.shape
+        seen=np.full((count,n),-1,dtype=np.int8)
+        masks=np.zeros(count,dtype=np.int32)
+        digits=np.empty_like(rows)
+        rank=np.zeros(count,dtype=np.int8)
+        axis=np.arange(count)
+        for j,col in enumerate(rows.T):
+            fresh=seen[axis,col]<0
+            seen[axis[fresh],col[fresh]]=rank[fresh]
+            rank+=fresh
+            masks|=fresh.astype(np.int32)<<j
+            digits[:,j]=seen[axis,col]
+        all_mult=np.zeros((1<<n,n),dtype=np.int32)
+        starts=np.zeros(1<<n,dtype=np.int32)
+        for mask,(_,_,mult,start,_) in self.layout.items():
+            all_mult[mask]=mult
+            starts[mask]=start
+        return starts[masks]+np.einsum('ij,ij->i',digits,all_mult[masks],dtype=np.int32)
+
+    def values(self,diff):
+        diff=np.asarray(diff)
+        is_int=np.issubdtype(diff.dtype,np.integer)
+        if is_int and sum(abs(int(x)) for x in diff)*self.n >= 1<<62:
+            raise ValueError("component sums cannot be decoded uniquely")
+        h=np.zeros(self.total,dtype=np.int64 if is_int else np.float64)
+        h[self.state_ids]=diff
+        # Ascending elimination leaves only one path between any comparable
+        # partitions: each deleted minimum attaches to its final minimum.
+        for group in self.steps:
+            for sl,out,choices,base,slope in group:
+                dest=base
+                target=h[out]
+                incoming=h[sl]
+                for j in range(choices):
+                    np.add.at(target,dest,incoming)
+                    if j+1<choices:
+                        dest=dest+slope
+        h*=self.coeff
+        for group in reversed(self.steps):
+            for sl,out,choices,base,slope in group:
+                dest=base
+                parent=h[out]
+                for j in range(choices):
+                    h[sl]+=parent[dest]
+                    if j+1<choices:
+                        dest=dest+slope
+        return diff.sum()+h[self.merged]-h[self.origin]
+
+
+
+def check_strip():
+    for w,l in ((1,1),(1,2),(2,1)):
+        assert brute(w,l,Q(3,7))==bus_reliability(w,l,Q(3,7))
+    assert all(bracket(w,12)==bounds for w,bounds in
+               ((2,(868,869)),(3,(792,793)),(4,(740,741))))
+    assert correlation_bracket(3,12,Q(4,5))==(27,28)
+    for w,bounds in ((3,(5,6)),(4,(143,144))):
+        assert correlation_bracket(w,12,Q(4,5),dependence='worst')==bounds
+    for w,low,high in ((3,87575,95353),(4,96870,99062)):
+        minimum=bus_reliability(w,12,Q(4,5),Q(1,10),'worst')
+        maximum=bus_reliability(w,12,Q(4,5),Q(1,10),'best')
+        assert low<minimum*100000<low+1 and high-1<maximum*100000<high
+
+
+
+REFERENCE10 = {'lo': {'p': '52399919727/100000000000',
         't': ['40440357007/50000000000',
               '8076561861/10000000000',
               '40382809301/50000000000',
@@ -418,7 +757,10 @@ WITNESSES = {'lo': {'p': '52399919727/100000000000',
                        '14402452393/100000000000',
                        '7201226199/50000000000',
                        '1418680001/5000000000']],
+        'physical': 'iid',
         'reflection_residue': 6,
+        'translation': 6,
+        'port_permutation': [0, 1, 2],
         'shift_to_full': '-1/100000000'},
  'hi': {'p': '52489935329/100000000000',
         't': ['10083219321/12500000000',
@@ -466,23 +808,270 @@ WITNESSES = {'lo': {'p': '52399919727/100000000000',
                        '712056479/5000000000',
                        '2848225923/20000000000',
                        '5736827789/20000000000']],
+        'physical': 'iid',
         'reflection_residue': 6,
+        'translation': 6,
+        'port_permutation': [0, 1, 2],
         'shift_to_full': '1/100000000'}}
 
-def check_strip():
-    for w,l in ((1,1),(1,2),(2,1)):
-        assert brute(w,l,Q(3,7))==bus_reliability(w,l,Q(3,7))
-    assert all(bracket(w,12)==bounds for w,bounds in
-               ((2,(868,869)),(3,(792,793)),(4,(740,741))))
-    assert correlation_bracket(3,12,Q(4,5))==(27,28)
-    for w,bounds in ((3,(5,6)),(4,(143,144))):
-        assert correlation_bracket(w,12,Q(4,5),dependence='worst')==bounds
-    for w,low,high in ((3,87575,95353),(4,96870,99062)):
-        minimum=bus_reliability(w,12,Q(4,5),Q(1,10),'worst')
-        maximum=bus_reliability(w,12,Q(4,5),Q(1,10),'best')
-        assert low<minimum*100000<low+1 and high-1<maximum*100000<high
+PAIRWISE = {'lo': {'p': '283/500',
+        't': ['82134754517/100000000000',
+              '1004411433/1250000000',
+              '80352914633/100000000000',
+              '82134754141/100000000000',
+              '80180705003/100000000000'],
+        'effective': [['10237919413/50000000000',
+                       '5265792533/25000000000',
+                       '3798515393/20000000000',
+                       '18992577/100000000',
+                       '20475837077/100000000000'],
+                      ['41669936911/200000000000',
+                       '4939147537/25000000000',
+                       '5004154279/25000000000',
+                       '742274313/4000000000',
+                       '41669932911/200000000000'],
+                      ['20475839077/100000000000',
+                       '5265792533/25000000000',
+                       '3798515393/20000000000',
+                       '18992577/100000000',
+                       '10237918413/50000000000'],
+                      ['4942621039/25000000000',
+                       '19505737697/100000000000',
+                       '19724911891/100000000000',
+                       '19724911923/100000000000',
+                       '21273954333/100000000000'],
+                      ['35592345561/200000000000',
+                       '19775187229/100000000000',
+                       '22316234547/100000000000',
+                       '11158117301/50000000000',
+                       '35592341683/200000000000'],
+                      ['41669937287/200000000000',
+                       '4939147561/25000000000',
+                       '4639214387/25000000000',
+                       '20016616921/100000000000',
+                       '41669933287/200000000000'],
+                      ['35592345683/200000000000',
+                       '19775187229/100000000000',
+                       '22316234547/100000000000',
+                       '11158117301/50000000000',
+                       '35592341561/200000000000'],
+                      ['21273956333/100000000000',
+                       '19505737697/100000000000',
+                       '19724911891/100000000000',
+                       '19724911923/100000000000',
+                       '4942620539/25000000000']],
+        'physical': 'pairwise',
+        'reflection_residue': 6,
+        'translation': 6,
+        'port_permutation': [0, 1, 2],
+        'shift_to_full': '-1/100000000'},
+ 'hi': {'p': '237/500',
+        't': ['79620469467/100000000000',
+              '79913098869/100000000000',
+              '39956549457/50000000000',
+              '39810235121/50000000000',
+              '80400354869/100000000000'],
+        'effective': [['18094890827/50000000000',
+                       '8229192633/100000000000',
+                       '4847810699/50000000000',
+                       '605976369/6250000000',
+                       '36189782411/100000000000'],
+                      ['70715817817/200000000000',
+                       '8950366061/100000000000',
+                       '10101649859/100000000000',
+                       '10232164263/100000000000',
+                       '70715821817/200000000000'],
+                      ['36189780411/100000000000',
+                       '8229192633/100000000000',
+                       '4847810699/50000000000',
+                       '605976369/6250000000',
+                       '18094891827/50000000000'],
+                      ['18760464929/50000000000',
+                       '10568798883/100000000000',
+                       '67883199/800000000',
+                       '4242699957/50000000000',
+                       '3493947147/10000000000'],
+                      ['72887207763/200000000000',
+                       '10788954687/100000000000',
+                       '8161918583/100000000000',
+                       '4080959287/50000000000',
+                       '72887208549/200000000000'],
+                      ['35357909031/100000000000',
+                       '8950365787/100000000000',
+                       '2046432871/20000000000',
+                       '2525412449/25000000000',
+                       '35357911031/100000000000'],
+                      ['72887204549/200000000000',
+                       '10788954687/100000000000',
+                       '8161918583/100000000000',
+                       '4080959287/50000000000',
+                       '72887211763/200000000000'],
+                      ['3493946947/10000000000',
+                       '10568798883/100000000000',
+                       '67883199/800000000',
+                       '4242699957/50000000000',
+                       '18760465929/50000000000']],
+        'physical': 'pairwise',
+        'reflection_residue': 6,
+        'translation': 6,
+        'port_permutation': [0, 1, 2],
+        'shift_to_full': '1/100000000'}}
 
+CORONENE = {'lo': {'p': '26204722713/50000000000',
+        't': ['40369422993/50000000000',
+              '40369203923/50000000000',
+              '80854524627/100000000000',
+              '80784590859/100000000000',
+              '80784179903/100000000000',
+              '40427375509/50000000000'],
+        'effective': [['56879966989/200000000000',
+                       '14446734537/100000000000',
+                       '14337535889/100000000000',
+                       '577698139/4000000000',
+                       '56666585209/200000000000'],
+                      ['11378413007/40000000000',
+                       '722279313/5000000000',
+                       '286611629/2000000000',
+                       '3613874181/25000000000',
+                       '56644606097/200000000000'],
+                      ['5792429127/20000000000',
+                       '14107830589/100000000000',
+                       '6938656367/50000000000',
+                       '14098766819/100000000000',
+                       '28953944223/100000000000'],
+                      ['28217558501/100000000000',
+                       '14428174111/100000000000',
+                       '14702783871/100000000000',
+                       '1804240877/12500000000',
+                       '28217556501/100000000000'],
+                      ['28953946223/100000000000',
+                       '14107830589/100000000000',
+                       '6938656367/50000000000',
+                       '14098766819/100000000000',
+                       '5792428727/20000000000'],
+                      ['56765905823/200000000000',
+                       '7186686829/50000000000',
+                       '7237951557/50000000000',
+                       '2876963881/20000000000',
+                       '56765901823/200000000000'],
+                      ['56644610097/200000000000',
+                       '722279313/5000000000',
+                       '286611629/2000000000',
+                       '3613874181/25000000000',
+                       '11378412207/40000000000'],
+                      ['56666589209/200000000000',
+                       '14446734537/100000000000',
+                       '14337535889/100000000000',
+                       '577698139/4000000000',
+                       '56879962989/200000000000'],
+                      ['56765798871/200000000000',
+                       '449539067/3125000000',
+                       '3618851623/25000000000',
+                       '14373546493/100000000000',
+                       '56765794871/200000000000'],
+                      ['14210496487/50000000000',
+                       '14342104913/100000000000',
+                       '14474191829/100000000000',
+                       '7171009667/50000000000',
+                       '568413819/2000000000'],
+                      ['5753900549/20000000000',
+                       '3517384599/25000000000',
+                       '3580266283/25000000000',
+                       '7035196491/50000000000',
+                       '5753900149/20000000000'],
+                      ['568413859/2000000000',
+                       '14342104913/100000000000',
+                       '14474191829/100000000000',
+                       '7171009667/50000000000',
+                       '14210495487/50000000000']],
+        'physical': 'iid',
+        'reflection_residue': 0,
+        'translation': 0,
+        'port_permutation': [0, 1, 2],
+        'shift_to_full': '-1/100000000'},
+ 'hi': {'p': '52476107531/100000000000',
+        't': ['8084625181/10000000000',
+              '8084625181/10000000000',
+              '8070546103/10000000000',
+              '40412677099/50000000000',
+              '40412677099/50000000000',
+              '8070546103/10000000000'],
+        'effective': [['57032284643/200000000000',
+                       '3560171069/25000000000',
+                       '179315039/1250000000',
+                       '14257343427/100000000000',
+                       '57281253711/200000000000'],
+                      ['57032284643/200000000000',
+                       '14257343427/100000000000',
+                       '179315039/1250000000',
+                       '3560171069/25000000000',
+                       '57281253711/200000000000'],
+                      ['2920733403/10000000000',
+                       '3433861147/25000000000',
+                       '3528610191/25000000000',
+                       '3433861147/25000000000',
+                       '2920733603/10000000000'],
+                      ['14148110711/50000000000',
+                       '7298079669/50000000000',
+                       '22211307/156250000',
+                       '7298079669/50000000000',
+                       '14148111711/50000000000'],
+                      ['2920733403/10000000000',
+                       '3433861147/25000000000',
+                       '3528610191/25000000000',
+                       '3433861147/25000000000',
+                       '2920733603/10000000000'],
+                      ['1427235389/5000000000',
+                       '2876265581/20000000000',
+                       '14225140343/100000000000',
+                       '894007137/6250000000',
+                       '1427235489/5000000000'],
+                      ['57281249711/200000000000',
+                       '14257343427/100000000000',
+                       '179315039/1250000000',
+                       '3560171069/25000000000',
+                       '57032288643/200000000000'],
+                      ['57281249711/200000000000',
+                       '3560171069/25000000000',
+                       '179315039/1250000000',
+                       '14257343427/100000000000',
+                       '57032288643/200000000000'],
+                      ['1427235389/5000000000',
+                       '894007137/6250000000',
+                       '14225140343/100000000000',
+                       '2876265581/20000000000',
+                       '1427235489/5000000000'],
+                      ['57029948023/200000000000',
+                       '3591655603/25000000000',
+                       '14236805153/100000000000',
+                       '3591655603/25000000000',
+                       '57029952023/200000000000'],
+                      ['29045137337/100000000000',
+                       '881360373/6250000000',
+                       '1370619139/10000000000',
+                       '881360373/6250000000',
+                       '29045139337/100000000000'],
+                      ['57029948023/200000000000',
+                       '3591655603/25000000000',
+                       '14236805153/100000000000',
+                       '3591655603/25000000000',
+                       '57029952023/200000000000']],
+        'physical': 'iid',
+        'reflection_residue': 0,
+        'translation': 0,
+        'port_permutation': [0, 1, 2],
+        'shift_to_full': '1/100000000'}}
 
 if __name__=='__main__':
+    import gc
     check_strip()
-    print(json.dumps({'interval':[str(side(WITNESSES[k],k)) for k in ('lo','hi')]}))
+    check_coupon()
+    refined=list(map(Q,verify12(CORONENE)))
+    gc.collect()
+    base=[]
+    for k in ('lo','hi'):
+        side(PAIRWISE[k],k)
+        gc.collect()
+        base.append(side(REFERENCE10[k],k))
+        gc.collect()
+    print(json.dumps({'interval':[str(max(base[0],refined[0])),str(min(base[1],refined[1]))]}))
