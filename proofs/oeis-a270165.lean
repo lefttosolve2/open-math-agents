@@ -248,10 +248,6 @@ theorem cellEO (k : ℕ) : cell 107 (2 * (4 + k)) = FE (4 + k) ∧
     funext x y
     exact stepE (4 + (k + 1)) (by omega) x y
 
-theorem cellE (m : ℕ) (hm : 4 ≤ m) : cell 107 (2 * m) = FE m := by
-  obtain ⟨k, rfl⟩ : ∃ k, m = 4 + k := ⟨m - 4, by omega⟩
-  exact (cellEO k).1
-
 theorem cellO (m : ℕ) (hm : 4 ≤ m) : cell 107 (2 * m + 1) = FO m := by
   obtain ⟨k, rfl⟩ : ∃ k, m = 4 + k := ⟨m - 4, by omega⟩
   exact (cellEO k).2
@@ -318,27 +314,13 @@ theorem sqN (t k p : ℕ) (hk : k ≤ t) (hp : p < 2) :
     show (1 + 1) % 2 = 0 by norm_num] <;>
     rcases key with ⟨k0, k1⟩ | ⟨k0, k1⟩ <;> rw [k0, k1] <;> ring_nf <;> omega
 
-theorem sqZ (t k p : ℕ) (hk : k ≤ t) (hp : p < 2) :
+theorem sqZ (t k p : ℕ) (hk : k ≤ t := by omega) (hp : p < 2 := by norm_num) :
     ∑ i ∈ Finset.range (2 * t + 1), ∑ j ∈ Finset.range (2 * t + 1), (if RP t k p i j then (1 : ℤ) else 0) =
       2 * (k : ℤ) ^ 2 + 2 * k + 1 - p := by
   have h := congrArg (fun z : ℕ => (z : ℤ)) (sqN t k p hk hp)
   simp only [Nat.cast_sum, Nat.cast_ite, Nat.cast_one, Nat.cast_zero] at h
   rw [h]
   push_cast [show p ≤ 2 * k ^ 2 + 2 * k + 1 by omega]
-  ring
-
-theorem cntE (m : ℕ) (hm : 4 ≤ m) : (onCount 107 (2 * m) : ℤ) = 2 * (m : ℤ) ^ 2 + 2 * m := by
-  have hs : (onCount 107 (2 * m) : ℤ) = ∑ i ∈ Finset.range (2 * (2 * m) + 1), ∑ j ∈ Finset.range (2 * (2 * m) + 1),
-      ((if RP (2 * m) m 0 i j then (1 : ℤ) else 0) - (if RP (2 * m) 0 0 i j then (1 : ℤ) else 0)) := by
-    simp only [onCount, cellE m hm, Nat.cast_sum]
-    refine Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun j _ => ?_))
-    simp only [FE, Bx, RP, decide_eq_true_eq]
-    push_cast
-    split_ifs <;> omega
-  rw [hs]
-  simp only [Finset.sum_sub_distrib]
-  rw [sqZ _ _ _ (by omega) (by norm_num), sqZ _ _ _ (by omega) (by norm_num)]
-  push_cast
   ring
 
 theorem cntO (m : ℕ) (hm : 4 ≤ m) :
@@ -356,15 +338,10 @@ theorem cntO (m : ℕ) (hm : 4 ≤ m) :
     split_ifs <;> omega
   rw [hs]
   simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_const, Finset.card_range]
-  rw [sqZ _ _ _ (by omega) (by norm_num), sqZ _ _ _ (by omega) (by norm_num),
-    sqZ _ _ _ (by omega) (by norm_num), sqZ _ _ _ (by omega) (by norm_num)]
+  rw [sqZ _ _ _, sqZ _ _ _,
+    sqZ _ _ _, sqZ _ _ _]
   push_cast [show 1 ≤ m by omega]
   ring
-
-theorem cE (m : ℕ) (hm : 4 ≤ m) : (onCount 107 (2 * m) : ℚ) = 2 * (m : ℚ) ^ 2 + 2 * m := by
-  have h := congrArg (fun z : ℤ => (z : ℚ)) (cntE m hm)
-  push_cast at h
-  exact h
 
 theorem cO (m : ℕ) (hm : 4 ≤ m) :
     (onCount 107 (2 * m + 1) : ℚ) = (4 * (m : ℚ) + 3) ^ 2 - (2 * (m : ℚ) ^ 2 + 2 * m) := by
@@ -386,16 +363,12 @@ theorem cV1 : (onCount 107 1 : ℚ) = 5 := by
     norm_num [L1]
   exact_mod_cast h2
 
-
 theorem cV3 : (onCount 107 3 : ℚ) = 41 := by
   have := count_true 107 3 L3 (by decide) (by decide) lay3
   have h2 : ((onCount 107 3 : ℤ) : ℚ) = 41 := by
     rw [this]
     norm_num [L3]
   exact_mod_cast h2
-
-
-
 
 theorem cV7 : (onCount 107 7 : ℚ) = 197 := by
   have := count_true 107 7 L7 (by decide) (by decide) lay7
@@ -404,21 +377,13 @@ theorem cV7 : (onCount 107 7 : ℚ) = 197 := by
     norm_num [L7]
   exact_mod_cast h2
 
-
-
-
-
-
-
-
-
 def G (n : ℕ) : ℚ := 14 * (4 : ℚ) ^ (n - 1) - 3 * (2 : ℚ) ^ n + 1
 
 theorem four_pow (j : ℕ) : (4 : ℚ) ^ j = ((2 : ℚ) ^ j) ^ 2 := by
   rw [← pow_mul, mul_comm, pow_mul]
   norm_num
 
-theorem aG (n : ℕ) (hn : 4 ≤ n) : (a n : ℚ) = G n := by
+theorem aG (n : ℕ) (hn : 4 ≤ n := by norm_num) : (a n : ℚ) = G n := by
   obtain ⟨j, rfl⟩ : ∃ j, n = j + 1 := ⟨n - 1, by omega⟩
   have hp : 1 ≤ 2 ^ j := Nat.one_le_two_pow
   have hq : 2 ^ 3 ≤ 2 ^ j := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -453,55 +418,55 @@ theorem aV3 : (a 3 : ℚ) = 197 := by
   exact_mod_cast cV7
 
 theorem aV4 : (a 4 : ℚ) = 849 := by
-  rw [aG 4 (by norm_num)]
+  rw [aG 4]
   norm_num [G]
 
 theorem aV5 : (a 5 : ℚ) = 3489 := by
-  rw [aG 5 (by norm_num)]
+  rw [aG 5]
   norm_num [G]
 
 theorem aV6 : (a 6 : ℚ) = 14145 := by
-  rw [aG 6 (by norm_num)]
+  rw [aG 6]
   norm_num [G]
 
 theorem aV7 : (a 7 : ℚ) = 56961 := by
-  rw [aG 7 (by norm_num)]
+  rw [aG 7]
   norm_num [G]
 
 theorem aV8 : (a 8 : ℚ) = 228609 := by
-  rw [aG 8 (by norm_num)]
+  rw [aG 8]
   norm_num [G]
 
 theorem aV9 : (a 9 : ℚ) = 915969 := by
-  rw [aG 9 (by norm_num)]
+  rw [aG 9]
   norm_num [G]
 
 theorem aV10 : (a 10 : ℚ) = 3666945 := by
-  rw [aG 10 (by norm_num)]
+  rw [aG 10]
   norm_num [G]
 
 theorem aV11 : (a 11 : ℚ) = 14673921 := by
-  rw [aG 11 (by norm_num)]
+  rw [aG 11]
   norm_num [G]
 
 theorem aV12 : (a 12 : ℚ) = 58707969 := by
-  rw [aG 12 (by norm_num)]
+  rw [aG 12]
   norm_num [G]
 
 theorem aV13 : (a 13 : ℚ) = 234856449 := by
-  rw [aG 13 (by norm_num)]
+  rw [aG 13]
   norm_num [G]
 
 theorem aV14 : (a 14 : ℚ) = 939474945 := by
-  rw [aG 14 (by norm_num)]
+  rw [aG 14]
   norm_num [G]
 
 theorem aV15 : (a 15 : ℚ) = 3757998081 := by
-  rw [aG 15 (by norm_num)]
+  rw [aG 15]
   norm_num [G]
 
 theorem aV16 : (a 16 : ℚ) = 15032188929 := by
-  rw [aG 16 (by norm_num)]
+  rw [aG 16]
   norm_num [G]
 
 end OMA.CA_a270165

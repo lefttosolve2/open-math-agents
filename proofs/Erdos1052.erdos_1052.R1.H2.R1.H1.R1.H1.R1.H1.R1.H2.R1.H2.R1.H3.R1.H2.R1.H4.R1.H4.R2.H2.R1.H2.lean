@@ -12,24 +12,24 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 (two_pow_add_one_dvd_of_odd
 
 namespace OMA.Helpers
 
-theorem lcert {p : ℕ} (a : ZMod p) (L : List ℕ) (h : p - 1 = L.prod) (h1 : a ^ (p - 1) = 1)
-    (hL : ∀ q ∈ L, q.Prime) (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1) : p.Prime := by
+theorem lcert {p : ℕ} (a : ZMod p) (L : List ℕ)
+    (hL : ∀ q ∈ L, q.Prime) (h : p - 1 = L.prod := by norm_num) (h1 : a ^ (p - 1) = 1 := by reduce_mod_char) (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
   refine lucas_primality p a h1 fun q hq hd => ?_
   obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
   rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
   exact h2 x hx
 
 theorem prime_150366613 : Nat.Prime 150366613 :=
-  lcert 2 [2, 2, 3, 11, 1139141] (by norm_num) (by reduce_mod_char) (by norm_num) (by simp; reduce_mod_char; decide)
+  lcert 2 [2, 2, 3, 11, 1139141] (by norm_num)
 
 theorem prime_3308065487 : Nat.Prime 3308065487 :=
-  lcert 10 [2, 11, 150366613] (by norm_num) (by reduce_mod_char) (by simp [prime_150366613] <;> norm_num) (by simp; reduce_mod_char; decide)
+  lcert 10 [2, 11, 150366613] (by simp [prime_150366613] <;> norm_num)
 
 theorem prime_19848392923 : Nat.Prime 19848392923 :=
-  lcert 2 [2, 3, 3308065487] (by norm_num) (by reduce_mod_char) (by simp [prime_3308065487] <;> norm_num) (by simp; reduce_mod_char; decide)
+  lcert 2 [2, 3, 3308065487] (by simp [prime_3308065487] <;> norm_num)
 
 theorem prime_66158065584378473947201 : Nat.Prime 66158065584378473947201 :=
-  lcert 31 [2, 2, 2, 2, 2, 2, 3, 3, 5, 5, 137, 563, 3001, 19848392923] (by norm_num) (by reduce_mod_char) (by simp [prime_19848392923] <;> norm_num) (by simp; reduce_mod_char; decide)
+  lcert 31 [2, 2, 2, 2, 2, 2, 3, 3, 5, 5, 137, 563, 3001, 19848392923] (by simp [prime_19848392923] <;> norm_num)
 
 /-- `a` is not an odd multiple of `4504` when a power of `3` is the only repeated odd prime power. -/
 theorem k_d4504 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)

@@ -24,24 +24,24 @@ lemma mem_rng (lo hi x : ℤ) (h1 : lo - 1 ≤ x) (h2 : x ≤ hi + 1) : x ∈ rn
     omega
 
 lemma st_far (b : Bool) (lo hi : ℤ) (L : List ℤ) (hL : inBox lo hi L) (u : ℤ)
-    (h : ¬(lo ≤ u ∧ u ≤ hi)) : st b L u = b := by
+    (h : ¬(lo ≤ u ∧ u ≤ hi) := by omega) : st b L u = b := by
   unfold st
   have hm : u ∉ L := fun hm => h (hL _ hm)
   simp [hm]
 
 open OMA.S_oeis_a267261 in
 lemma step_st (rule : ℕ) (lo hi : ℤ) (b b' : Bool) (L L' : List ℤ)
-    (hL : inBox lo hi L) (hL' : inBox lo hi L')
-    (hr : ruleOut rule b b b = b')
-    (hbox : ∀ x ∈ rng lo hi, stp rule (st b L) x = st b' L' x) :
+    (hL : inBox lo hi L := by unfold inBox; decide) (hL' : inBox lo hi L' := by unfold inBox; decide)
+    (hr : ruleOut rule b b b = b' := by decide)
+    (hbox : ∀ x ∈ rng lo hi, stp rule (st b L) x = st b' L' x := by decide) :
     stp rule (st b L) = st b' L' := by
   funext x
   by_cases h : lo - 1 ≤ x ∧ x ≤ hi + 1
   · exact hbox x (mem_rng lo hi x h.1 h.2)
-  · rw [st_far b' lo hi L' hL' x (by omega)]
+  · rw [st_far b' lo hi L' hL' x]
     unfold stp
-    rw [st_far b lo hi L hL x (by omega), st_far b lo hi L hL (x - 1) (by omega),
-      st_far b lo hi L hL (x + 1) (by omega)]
+    rw [st_far b lo hi L hL x, st_far b lo hi L hL (x - 1),
+      st_far b lo hi L hL (x + 1)]
     exact hr
 
 open OMA.S_oeis_a267261 in
@@ -152,8 +152,8 @@ lemma on_of_state (rule t : ℕ) (b : Bool) (c : ℤ) (L : List ℤ)
 
 open OMA.S_oeis_a267261 in
 lemma on_of_state0 (rule t : ℕ) (b : Bool) (L : List ℤ)
-    (hs : cell rule t = st b L) (hnd : L.Nodup)
-    (hbox : ∀ p ∈ L, -(t : ℤ) ≤ p ∧ p ≤ t) :
+    (hs : cell rule t = st b L) (hnd : L.Nodup := by decide)
+    (hbox : ∀ p ∈ L, -(t : ℤ) ≤ p ∧ p ≤ t := by decide) :
     (onCount rule t : ℤ) = if b then (2 * (t : ℤ) + 1) - (L.length : ℤ) else (L.length : ℤ) := by
   refine on_of_state rule t b 0 L ?_ hnd ?_
   · rw [hs]
@@ -163,36 +163,35 @@ lemma on_of_state0 (rule t : ℕ) (b : Bool) (L : List ℤ)
     have := hbox p hp
     omega
 
-
 open OMA.S_oeis_a267261 in
 lemma step0 : stp 111 (st false [0]) = st true [1] :=
-  step_st 111 (0) (1) false true _ _ (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+  step_st 111 (0) (1) false true _ _
 
 open OMA.S_oeis_a267261 in
 lemma step1 : stp 111 (st true [1]) = st false [0, 1, 2] :=
-  step_st 111 (0) (2) true false _ _ (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+  step_st 111 (0) (2) true false _ _
 
 open OMA.S_oeis_a267261 in
 lemma step2 : stp 111 (st false [0, 1, 2]) = st true [1, 3] :=
-  step_st 111 (0) (3) false true _ _ (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+  step_st 111 (0) (3) false true _ _
 
 open OMA.S_oeis_a267261 in
 lemma step3 : stp 111 (st true [1, 3]) = st false [0, 1, 2, 3, 4] :=
-  step_st 111 (0) (4) true false _ _ (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+  step_st 111 (0) (4) true false _ _
 
 open OMA.S_oeis_a267261 in
 lemma step4 : stp 111 (st false [0, 1, 2, 3, 4]) = st true [1, 2, 3, 5] :=
-  step_st 111 (0) (5) false true _ _ (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+  step_st 111 (0) (5) false true _ _
 
 open OMA.S_oeis_a267261 in
 lemma stepP0 : stp 111 (st true [1, 2, 3, 5]) = st false [0, 2, 3, 4, 5, 6] :=
-  step_st 111 (0) (6) true false _ _ (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+  step_st 111 (0) (6) true false _ _
 
 open OMA.S_oeis_a267261 in
 lemma stepPlast : stp 111 (st false [0, 2, 3, 4, 5, 6]) = st true (([1, 2, 3, 5] : List ℤ).map (fun x => x + (2))) := by
   have e : (([1, 2, 3, 5] : List ℤ).map (fun x => x + (2)) : List ℤ) = ([3, 4, 5, 7] : List ℤ) := by decide
   rw [e]
-  exact step_st 111 (0) (7) false true _ _ (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+  exact step_st 111 (0) (7) false true _ _
 
 open OMA.S_oeis_a267261 in
 lemma s0 : cell 111 0 = st false [0] := cell_zero 111
@@ -253,7 +252,7 @@ lemma per (m : ℕ) : (cell 111 (5 + 2 * m) = fun i => st true [1, 2, 3, 5] (i -
     exact ⟨h0, h1⟩
 
 open OMA.S_oeis_a267261 in
-lemma onC1 (t : ℕ) (h0 : 5 ≤ t) (hp : t % 2 = 1) : (onCount 111 t : ℤ) = 2 * (t : ℤ) + 1 - 4 := by
+lemma onC1 (t : ℕ) (h0 : 5 ≤ t) (hp : t % 2 = 1 := by norm_num) : (onCount 111 t : ℤ) = 2 * (t : ℤ) + 1 - 4 := by
   obtain ⟨m, rfl⟩ : ∃ m, t = 5 + 2 * m := ⟨(t - 5) / 2, by omega⟩
   rw [on_of_state 111 (5 + 2 * m) true ((2) * (m : ℤ)) [1, 2, 3, 5] (per m).1 (by decide) (by
     intro q hq
@@ -262,7 +261,7 @@ lemma onC1 (t : ℕ) (h0 : 5 ≤ t) (hp : t % 2 = 1) : (onCount 111 t : ℤ) = 2
   simp
 
 open OMA.S_oeis_a267261 in
-lemma onC0 (t : ℕ) (h0 : 6 ≤ t) (hp : t % 2 = 0) : (onCount 111 t : ℤ) = 6 := by
+lemma onC0 (t : ℕ) (h0 : 6 ≤ t) (hp : t % 2 = 0 := by norm_num) : (onCount 111 t : ℤ) = 6 := by
   obtain ⟨m, rfl⟩ : ∃ m, t = 5 + 2 * m + 1 := ⟨(t - 6) / 2, by omega⟩
   rw [on_of_state 111 (5 + 2 * m + 1) false ((2) * (m : ℤ)) [0, 2, 3, 4, 5, 6] (per m).2 (by decide) (by
     intro q hq
@@ -272,62 +271,58 @@ lemma onC0 (t : ℕ) (h0 : 6 ≤ t) (hp : t % 2 = 0) : (onCount 111 t : ℤ) = 6
 
 open OMA.S_oeis_a267261 in
 lemma ov0 : (onCount 111 0 : ℤ) = 1 := by
-  rw [on_of_state0 111 0 false [0] s0 (by decide) (by decide)]
+  rw [on_of_state0 111 0 false [0] s0]
   simp
 
 open OMA.S_oeis_a267261 in
 lemma ov1 : (onCount 111 1 : ℤ) = 2 := by
-  rw [on_of_state0 111 1 true [1] s1 (by decide) (by decide)]
+  rw [on_of_state0 111 1 true [1] s1]
   simp
 
 open OMA.S_oeis_a267261 in
 lemma ov2 : (onCount 111 2 : ℤ) = 3 := by
-  rw [on_of_state0 111 2 false [0, 1, 2] s2 (by decide) (by decide)]
+  rw [on_of_state0 111 2 false [0, 1, 2] s2]
   simp
 
 open OMA.S_oeis_a267261 in
 lemma ov3 : (onCount 111 3 : ℤ) = 5 := by
-  rw [on_of_state0 111 3 true [1, 3] s3 (by decide) (by decide)]
+  rw [on_of_state0 111 3 true [1, 3] s3]
   simp
 
 open OMA.S_oeis_a267261 in
 lemma ov4 : (onCount 111 4 : ℤ) = 5 := by
-  rw [on_of_state0 111 4 false [0, 1, 2, 3, 4] s4 (by decide) (by decide)]
+  rw [on_of_state0 111 4 false [0, 1, 2, 3, 4] s4]
   simp
 
 open OMA.S_oeis_a267261 in
 lemma ov5 : (onCount 111 5 : ℤ) = 7 :=
-  (onC1 5 (by norm_num) (by norm_num)).trans (by norm_num)
+  (onC1 5 (by norm_num)).trans (by norm_num)
 
 open OMA.S_oeis_a267261 in
 lemma ov6 : (onCount 111 6 : ℤ) = 6 :=
-  (onC0 6 (by norm_num) (by norm_num)).trans (by norm_num)
+  (onC0 6 (by norm_num)).trans (by norm_num)
 
 open OMA.S_oeis_a267261 in
 lemma ov7 : (onCount 111 7 : ℤ) = 11 :=
-  (onC1 7 (by norm_num) (by norm_num)).trans (by norm_num)
+  (onC1 7 (by norm_num)).trans (by norm_num)
 
 open OMA.S_oeis_a267261 in
 lemma ov8 : (onCount 111 8 : ℤ) = 6 :=
-  (onC0 8 (by norm_num) (by norm_num)).trans (by norm_num)
+  (onC0 8 (by norm_num)).trans (by norm_num)
 
 open OMA.S_oeis_a267261 in
 lemma ov9 : (onCount 111 9 : ℤ) = 15 :=
-  (onC1 9 (by norm_num) (by norm_num)).trans (by norm_num)
+  (onC1 9 (by norm_num)).trans (by norm_num)
 
 open OMA.S_oeis_a267261 in
-lemma ov10 : (onCount 111 10 : ℤ) = 6 :=
-  (onC0 10 (by norm_num) (by norm_num)).trans (by norm_num)
-
-open OMA.S_oeis_a267261 in
-lemma aC0 (n : ℕ) (h0 : 6 ≤ n) (hp : n % 2 = 0) : (a n : ℚ) = (0 : ℚ) * (n : ℚ) ^ 3 + (0 : ℚ) * (n : ℚ) ^ 2 + (2 : ℚ) * (n : ℚ) + (-5 : ℚ) := by
+lemma aC0 (n : ℕ) (h0 : 6 ≤ n) (hp : n % 2 = 0 := by omega) : (a n : ℚ) = (0 : ℚ) * (n : ℚ) ^ 3 + (0 : ℚ) * (n : ℚ) ^ 2 + (2 : ℚ) * (n : ℚ) + (-5 : ℚ) := by
   unfold a
   rw [onC0 n (by omega) (by omega)]
   push_cast
   ring
 
 open OMA.S_oeis_a267261 in
-lemma aC1 (n : ℕ) (h0 : 5 ≤ n) (hp : n % 2 = 1) : (a n : ℚ) = (0 : ℚ) * (n : ℚ) ^ 3 + (0 : ℚ) * (n : ℚ) ^ 2 + (0 : ℚ) * (n : ℚ) + (4 : ℚ) := by
+lemma aC1 (n : ℕ) (h0 : 5 ≤ n) (hp : n % 2 = 1 := by omega) : (a n : ℚ) = (0 : ℚ) * (n : ℚ) ^ 3 + (0 : ℚ) * (n : ℚ) ^ 2 + (0 : ℚ) * (n : ℚ) + (4 : ℚ) := by
   unfold a
   rw [onC1 n (by omega) (by omega)]
   push_cast
@@ -396,14 +391,14 @@ lemma av9 : (a 9 : ℚ) = 4 := by
 open OMA.S_oeis_a267261 in
 lemma rec_gen (m : ℕ) : (1 : ℚ) * (a (m + 10) : ℚ) + (-2 : ℚ) * (a (m + 8) : ℚ) + (1 : ℚ) * (a (m + 6) : ℚ) = 0 := by
   rcases (show m % 2 = 0 ∨ m % 2 = 1 by omega) with h | h
-  · rw [aC0 (m + 10) (by omega) (by omega),
-      aC0 (m + 8) (by omega) (by omega),
-      aC0 (m + 6) (by omega) (by omega)]
+  · rw [aC0 (m + 10) (by omega),
+      aC0 (m + 8) (by omega),
+      aC0 (m + 6) (by omega)]
     push_cast
     ring
-  · rw [aC1 (m + 10) (by omega) (by omega),
-      aC1 (m + 8) (by omega) (by omega),
-      aC1 (m + 6) (by omega) (by omega)]
+  · rw [aC1 (m + 10) (by omega),
+      aC1 (m + 8) (by omega),
+      aC1 (m + 6) (by omega)]
     push_cast
     ring
 
