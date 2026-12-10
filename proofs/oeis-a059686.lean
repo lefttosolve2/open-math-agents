@@ -15,7 +15,7 @@ theorem disproof : ¬ (type_of% @OMA.S_oeis_a059686.main) := by
     exact Nat.not_prime_one)
   obtain ⟨hp, hd⟩ := hf 1 le_rfl le_rfl
   have h1 : f 1 = 1 := Nat.dvd_one.mp (by simpa using hd)
-  exact Nat.not_prime_one (h1 ▸ hp)
+  aesop
 
 end A059686
 

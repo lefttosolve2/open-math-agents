@@ -25,11 +25,11 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2007_15496.main := by
   refine ⟨?_, ?_, ?_⟩
   · unfold IsAssignment
     simp only [OMA.sum_eq z grid μ O]
-    exact forall_congr' fun q => add_le_add_iff_left _
+    simp
   · intro i
     simp [rank]
   · intro i j
     have hdir : ∀ v : Point d, direction (O v) = O (direction v) := by
       intro v
       simp [direction, map_smul]
-    rw [hdir, hdir, LinearIsometryEquiv.inner_map_map]
+    simp_all

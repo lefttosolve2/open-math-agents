@@ -18,14 +18,14 @@ private def proj : D →+ C where
 
 private theorem cyclicExt : Extension C D C := by
   refine ⟨incl, proj, ?_, ?_, ?_⟩
-  · unfold Function.Injective; decide
-  · unfold Function.Surjective; decide
+  · decide
+  · decide
   · decide
 
 private theorem prodExt : Extension C (C × C) C := by
   refine ⟨AddMonoidHom.inl C C, AddMonoidHom.snd C C, ?_, ?_, ?_⟩
-  · unfold Function.Injective; decide
-  · unfold Function.Surjective; decide
+  · decide
+  · tauto
   · decide
 
 private instance hFin (G : Type) [AddGroup G] [Fintype G] [DecidableEq G] :

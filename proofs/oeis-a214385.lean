@@ -35,7 +35,7 @@ lemma ext_mono {j N : ℕ} (e : Fin j ↪o Fin N) : StrictMono (ext e) := by
   intro x y hxy
   unfold ext
   split_ifs with hx hy hy
-  · exact e.strictMono (show (⟨x, hx⟩ : Fin j) < ⟨y, hy⟩ from hxy)
+  · simp_all
   · have := (e ⟨x, hx⟩).isLt
     omega
   · omega
@@ -72,12 +72,9 @@ lemma fiber_card {L : ℕ} (P : (Fin L → ℕ) → Prop) [DecidablePred P]
     · ext y
       simp only [mem_image, mem_univ, true_and]
       constructor
-      · rintro ⟨i, rfl⟩
-        exact S.orderEmbOfFin_mem rfl (r i)
+      · aesop
       · intro hy
-        have hy' : y ∈ Set.range e := by
-          rw [he, S.range_orderEmbOfFin rfl]
-          exact hy
+        have hy' : y ∈ Set.range e := by simp_all
         obtain ⟨k, rfl⟩ := hy'
         obtain ⟨i, hi⟩ := hs k
         exact ⟨i, by rw [hi]⟩
@@ -87,9 +84,7 @@ lemma fiber_card {L : ℕ} (P : (Fin L → ℕ) → Prop) [DecidablePred P]
   · intro x hx
     simp only [mem_filter, mem_univ, true_and] at hx
     obtain ⟨hp, himg⟩ := hx
-    have hmem : ∀ i, x i ∈ S := fun i => by
-      rw [← himg]
-      exact mem_image_of_mem x (mem_univ i)
+    have hmem : ∀ i, x i ∈ S := fun i => by grind
     set r : Fin L → Fin S.card := fun i => (S.orderIsoOfFin rfl).symm ⟨x i, hmem i⟩ with hr
     have hxr : ∀ i, e (r i) = x i := by
       intro i
@@ -99,9 +94,7 @@ lemma fiber_card {L : ℕ} (P : (Fin L → ℕ) → Prop) [DecidablePred P]
     simp only [mem_filter, mem_univ, true_and]
     refine ⟨?_, ?_⟩
     · intro k
-      have hk : e k ∈ univ.image x := by
-        rw [himg]
-        exact S.orderEmbOfFin_mem rfl k
+      have hk : e k ∈ univ.image x := by simp_all
       obtain ⟨i, -, hi⟩ := mem_image.mp hk
       exact ⟨i, e.injective (by rw [hxr, hi])⟩
     · have h := hP (ext e) (ext_mono e) (fun i => (r i : ℕ))
@@ -124,25 +117,15 @@ theorem rank_decomp {L : ℕ} (P : (Fin L → ℕ) → Prop) [DecidablePred P]
           surjCount P S.card := fun S _ => by
       rw [filter_filter]
       exact fiber_card P hP S
-    have hmaps : ∀ S ∈ T, S.card ∈ range (L + 1) := by
-      intro S hS
-      simp only [hT, mem_filter, mem_univ, true_and] at hS
-      exact mem_range.mpr (Nat.lt_succ_of_le hS)
+    have hmaps : ∀ S ∈ T, S.card ∈ range (L + 1) := by grind
     rw [sum_congr rfl hfib, ← sum_fiberwise_of_maps_to hmaps (fun S => surjCount P S.card)]
     refine sum_congr rfl (fun j hj => ?_)
     have hc : ∀ S ∈ T.filter (fun S => S.card = j), surjCount P S.card = surjCount P j :=
-      fun S hS => by rw [(mem_filter.mp hS).2]
+      fun S hS => by grind
     rw [sum_congr rfl hc, sum_const, smul_eq_mul]
     congr 1
-    have hset : T.filter (fun S => S.card = j) = powersetCard j univ := by
-      ext S
-      simp only [hT, mem_filter, mem_univ, true_and, mem_powersetCard_univ]
-      constructor
-      · rintro ⟨-, h⟩
-        exact h
-      · intro h
-        exact ⟨by rw [h]; exact Nat.lt_succ_iff.mp (mem_range.mp hj), h⟩
-    rw [hset, card_powersetCard, card_univ, Fintype.card_fin]
+    have hset : T.filter (fun S => S.card = j) = powersetCard j univ := by grind
+    simp_all
   · intro x _
     simp only [hT, coe_filter, mem_univ, true_and, Set.mem_ofPred_eq]
     calc (univ.image x).card ≤ (univ : Finset (Fin L)).card := card_image_le
@@ -310,27 +293,13 @@ theorem gf :
     coeff_C_mul]
   rcases n with _ | _ | _ | _ | _ | _ | _ | _ | m
   · simp
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1, v2]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1, v2, v3]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1, v2, v3, v4]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1, v2, v3, v4, v5]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1, v2, v3, v4, v5, v6]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1, v2, v3, v4, v5, v6, v7]
-    all_goals norm_num
+  · grind
+  · grind
+  · grind
+  · grind
+  · grind
+  · grind
+  · grind
   · simp only [show ¬ (m + 8 = 0) by omega,
       show 1 ≤ m + 8 by omega,
       show m + 8 - 1 = m + 7 by omega,

@@ -14,11 +14,8 @@ theorem T_aux (m c d n : ℕ) (hm : 0 < m) (hc : c ≤ m) (hd : 4 * c ≤ (d + 1
       _ = n / m + 1 := Nat.add_div_right n hm
   have key : (n / m + 3 * ((n + c) / m)) * m ≤ 4 * n + d * m := by
     rcases Nat.lt_or_ge (n / m) ((n + c) / m) with h | h
-    · have e : (n + c) / m = n / m + 1 := by omega
-      rw [e] at hk ⊢
-      nlinarith
-    · have := Nat.mul_le_mul_right m h
-      nlinarith
+    · nlinarith
+    · nlinarith
   have : n / m + 3 * ((n + c) / m) ≤ (4 * n + d * m) / m :=
     (Nat.le_div_iff_mul_le hm).mpr key
   rwa [Nat.add_mul_div_right _ _ hm] at this
@@ -71,9 +68,7 @@ theorem pow2 : ∀ m, 0 < m → (padicValNat 2 m.factorial + 1 = m ↔ ∃ k, m 
         rcases k with _ | k
         · have : 2 * q = 1 := by simp at hk
           omega
-        · have : q = 2 ^ k := by rw [pow_succ] at hk; omega
-          have := (ih q (by omega) hq).mpr ⟨k, this⟩
-          omega
+        · grind
     · rw [padicValNat_factorial_mul_add q (by norm_num), padicValNat_factorial_mul]
       constructor
       · intro h
@@ -84,8 +79,7 @@ theorem pow2 : ∀ m, 0 < m → (padicValNat 2 m.factorial + 1 = m ↔ ∃ k, m 
         exact ⟨0, by simp [this]⟩
       · rintro ⟨k, hk⟩
         rcases k with _ | k
-        · have : q = 0 := by simp at hk; omega
-          subst this; simp
+        · simp_all
         · rw [pow_succ] at hk; omega
 
 theorem gen (c K n : ℕ) (hc : c ≤ 2) (hK : K ≠ 0) (hc1 : 1 ≤ c)
@@ -113,7 +107,7 @@ theorem gen (c K n : ℕ) (hc : c ≤ 2) (hK : K ≠ 0) (hc1 : 1 ≤ c)
     · exact oddp p c K n h3 hc hK (hodd p hp h3)
   refine ⟨hdvd, ?_⟩
   obtain ⟨a, ha⟩ := hdvd
-  have ha0 : a ≠ 0 := by rintro rfl; rw [mul_zero] at ha; exact hx ha
+  have ha0 : a ≠ 0 := by grind
   rw [ha, Nat.mul_div_cancel_left _ (Nat.pos_of_ne_zero hy)]
   have e := congrArg (padicValNat 2) ha
   rw [padicValNat.mul hy ha0, ex, ey] at e
@@ -149,11 +143,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a361034.main := by
   rw [a, (gen 2 2520 n le_rfl (by norm_num) (by norm_num) hodd (by rw [h2])).2,
     pow2 (n + 2) (by omega)]
   constructor
-  · rintro ⟨k, hk⟩
-    rcases k with _ | k
-    · simp at hk
-    · exact ⟨k + 1, by omega, by omega⟩
-  · rintro ⟨k, hk1, hk⟩
-    refine ⟨k, ?_⟩
-    have : 2 ^ 1 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk1
-    omega
+  · grind
+  · grind
