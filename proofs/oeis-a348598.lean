@@ -21,14 +21,12 @@ lemma rB (k : ℕ) (h : k ^ 2 + 1 < 42437) : k < 206 := by
     omega
   omega
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 lemma nE :
     ∀ i : Fin 206, let p := i.val ^ 2 + 1
       17 < p → p.minFac = p → ∀ j : Fin 206, let q := j.val ^ 2 + 1
         17 < q → p % q = 17 → q.minFac ≠ q := by decide +kernel
 
-lemma w : qualifies 17 42437 101 := ⟨⟨Nat.prime_def_minFac.mpr ⟨by decide, by decide +kernel⟩, 206, rfl⟩,
+lemma w : qualifies 17 42437 101 := ⟨⟨Nat.prime_def_minFac.2 ⟨by decide, by decide +kernel⟩, 206, rfl⟩,
     by decide, ⟨by decide, 10, rfl⟩, by decide, by decide⟩
 
 lemma lW (p q : ℕ) (h : qualifies 17 p q) : 42437 ≤ p := by

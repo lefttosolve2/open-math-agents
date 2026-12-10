@@ -1,6 +1,4 @@
 import OMAStatements.S_oeis_a381363
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Tactic
 
 open Finset PowerSeries
 

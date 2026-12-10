@@ -15,8 +15,6 @@ private theorem next_eq (L : List ℕ) (m : ℕ)
   change sInf S = m
   exact le_antisymm (Nat.sInf_le h) (le_of_not_gt (fun lt => minimal ⟨_,lt⟩ hm))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 theorem OMA.solution : OMA.R_oeis_a305884_R1.H1 := by
   have h1 : next [] = 1 := next_eq _ _ (by decide +kernel) (by decide +kernel)
   have h2 : next [1] = 1 := next_eq _ _ (by decide +kernel) (by decide +kernel)

@@ -1,14 +1,10 @@
 import OMAStatements.S_mo_471242
-import Mathlib
 open OMA.S_mo_471242
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem coeff : ∀ (i j : I) (q : Q),
     C i j q + C j i q = if i = j then 2 * phi (idx q) else 0 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
 theorem OMA.solution : type_of% @OMA.S_mo_471242.main := by
   intro A u hu
   obtain ⟨hφ, hsk⟩ := hu

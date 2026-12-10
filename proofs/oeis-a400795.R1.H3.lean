@@ -1,6 +1,4 @@
 import OMAReductions.R_oeis_a400795_R1
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic.Ring
 
 /-!
 Verifies the explicit witness in H3 of the accepted reduction.

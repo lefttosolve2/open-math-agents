@@ -22,8 +22,6 @@ private instance (s : ℕ) : Decidable (valid s) := by
   unfold valid
   infer_instance
 
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 1000000 in
 private theorem checkedBlocks (b : ℕ) (hb : b < 41) :
     ∀ r : Fin 25, valid (b * 25 + r.val) := by
   interval_cases b <;> decide +kernel

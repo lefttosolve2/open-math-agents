@@ -1,9 +1,7 @@
 import OMAStatements.S_mo_201078
-import Mathlib
 
 open OMA.S_mo_201078
 
-set_option maxHeartbeats 2000000 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_201078.main) := by
   intro H
   let q : Cochain ℚ ℚ := LinearMap.mul ℚ ℚ
@@ -24,7 +22,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_201078.main) := by
   have hl : ∀ i, i ≤ 1 → m i = p i := by
     intro i hi
     interval_cases i <;> simp [m,p]
-  have hb := (H ℚ ℚ 1 m p hc hm hp hl).mp he
+  have hb := (H ℚ ℚ 1 m p hc hm hp hl).1 he
   obtain ⟨f,hf⟩ := hb
   have hh := hf 1 1
   norm_num [m,p,q] at hh

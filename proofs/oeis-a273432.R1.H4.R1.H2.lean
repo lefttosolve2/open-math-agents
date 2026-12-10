@@ -20,12 +20,10 @@ private def search (n s : ℕ) : Bool :=
 private theorem witness {n s : ℕ} (h : search n s = true) :
     ∃ A B W : ℕ, A^2 + 3*B^2 + 6*W^2 + 2*s^2 = 6*n ∧
       A ≤ B ∧ (A % 3 = s % 3 ∨ A ≤ 2*s) := by
-  obtain ⟨W, _, row⟩ := List.any_eq_true.mp h
-  obtain ⟨j, _, hit⟩ := List.any_eq_true.mp row
+  obtain ⟨W, _, row⟩ := List.any_eq_true.1 h
+  obtain ⟨j, _, hit⟩ := List.any_eq_true.1 row
   exact ⟨_, _, W, of_decide_eq_true hit⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked : ∀ b : Fin 256, ∀ a : Fin 3,
     search (if a.val = 1 then 4*(8*b.val+5) else 8*b.val+5)
       (if a.val = 2 then 2 else 1) = true := by
