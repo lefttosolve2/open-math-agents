@@ -1,4 +1,8 @@
 import OMAStatements.S_mo_482721
+set_option maxHeartbeats 4000000 in
+section
+set_option maxRecDepth 10000 in
+section
 
 open OMA.S_mo_482721
 
@@ -13,23 +17,15 @@ def E : F := ![0,2,1]
 def H : F := ![0,2,2]
 def J : F := ![1,1,2]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 lemma sel₁ : selected 3 [2,1,0] [0,2,1] = {A,B,C,D,J} := by decide
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 lemma sel₂ : selected 3 [2,1,0] [1,0,2] = {A,B,C,E,H} := by decide
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 lemma zero_charge (T : F) (hs : semistandard T = true)
     (hw : weight T ≠ [1,1,1]) : charge T = 0 := by
   revert T
   decide
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 lemma unique_charge (T : F) (hs : semistandard T = true)
     (hw : weight T = [1,1,1]) (hc : charge T = 1) : T = E := by
   revert T
@@ -38,7 +34,7 @@ lemma unique_charge (T : F) (hs : semistandard T = true)
 lemma nonmixed (Γ : Equiv.Perm F)
     (hs : ∀ T, semistandard (Γ T) = semistandard T)
     (hw : ∀ T, semistandard T = true → weight (Γ T) = weight T)
-    (T : F) (hT : semistandard T = true) (hn : weight T ≠ [1,1,1]) :
+    (T : F) (hT : semistandard T = true := by decide) (hn : weight T ≠ [1,1,1] := by decide) :
     charge (Γ T) = 0 := by
   apply zero_charge
   · rw [hs, hT]
@@ -59,16 +55,14 @@ end OMA.P_mo_482721
 
 open OMA.P_mo_482721
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_482721.main) := by
   intro h
   obtain ⟨Γ, hs, hw, he⟩ := h 3 [2,1,0] (by decide) (by decide)
-  have ha := nonmixed Γ hs hw A (by decide) (by decide)
-  have hb := nonmixed Γ hs hw B (by decide) (by decide)
-  have hc := nonmixed Γ hs hw C (by decide) (by decide)
-  have hh := nonmixed Γ hs hw H (by decide) (by decide)
-  have hj := nonmixed Γ hs hw J (by decide) (by decide)
+  have ha := nonmixed Γ hs hw A
+  have hb := nonmixed Γ hs hw B
+  have hc := nonmixed Γ hs hw C
+  have hh := nonmixed Γ hs hw H
+  have hj := nonmixed Γ hs hw J
   have h₁ := he [0,2,1] [1,1,1] 1 (by decide)
   have h₂ := he [1,0,2] [1,1,1] 1 (by decide)
   rw [sel₁] at h₁

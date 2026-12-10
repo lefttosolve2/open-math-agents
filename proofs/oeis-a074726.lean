@@ -1,4 +1,6 @@
 import OMAStatements.S_oeis_a074726
+set_option maxRecDepth 2000 in
+section
 
 /- For F₃₇₂ = 144 * c, the block of divisors divisible by c has sum 403 * c.
    All other divisors together sum to less than c, too little to balance that odd block.
@@ -43,9 +45,9 @@ private theorem prime_mem_of_dvd_prod {q : ℕ} (hq : q.Prime) (l : List ℕ)
     · exact List.mem_cons.mpr (Or.inr (ih (fun r hr => hp r (by simp [hr])) h))
 
 private theorem prime_from_certificate {p : ℕ} (a : ℕ) (l : List ℕ)
-    (hlim : p - 1 < 2 ^ 64) (hp1 : 1 < p) (hprod : l.prod = p - 1)
-    (hp : ∀ r ∈ l, r.Prime) (hfull : mpow p a 64 (p - 1) = 1)
-    (hpart : ∀ r ∈ l, mpow p a 64 ((p - 1) / r) ≠ 1) : p.Prime := by
+    
+    (hp : ∀ r ∈ l, r.Prime)
+    (hpart : ∀ r ∈ l, mpow p a 64 ((p - 1) / r) ≠ 1) (hlim : p - 1 < 2 ^ 64 := by decide) (hp1 : 1 < p := by decide) (hprod : l.prod = p - 1 := by decide) (hfull : mpow p a 64 (p - 1) = 1 := by rfl) : p.Prime := by
   apply lucas_primality p (a : ZMod p)
   · rw [← mpow_cast p a 64 (p - 1) hlim, hfull, Nat.cast_one]
   · intro q hq hqd
@@ -66,9 +68,8 @@ private theorem prime_2 : Nat.Prime 2 := by norm_num
 
 private theorem prime_151 : Nat.Prime 151 := by norm_num
 
-set_option maxRecDepth 2000 in
 private theorem prime_2417 : Nat.Prime 2417 := by
-  refine prime_from_certificate 3 [2, 2, 2, 2, 151] (by decide) (by decide) (by decide) ?_ (by rfl) ?_
+  refine prime_from_certificate 3 [2, 2, 2, 2, 151] ?_ ?_
   · intro r hr
     have h : r = 2 ∨ r = 151 := by simpa using hr
     rcases h with rfl | rfl
@@ -85,9 +86,8 @@ private theorem prime_7 : Nat.Prime 7 := by norm_num
 
 private theorem prime_31 : Nat.Prime 31 := by norm_num
 
-set_option maxRecDepth 2000 in
 private theorem prime_63799 : Nat.Prime 63799 := by
-  refine prime_from_certificate 6 [2, 3, 7, 7, 7, 31] (by decide) (by decide) (by decide) ?_ (by rfl) ?_
+  refine prime_from_certificate 6 [2, 3, 7, 7, 7, 31] ?_ ?_
   · intro r hr
     have h : r = 2 ∨ r = 3 ∨ r = 7 ∨ r = 31 := by simpa using hr
     rcases h with rfl | rfl | rfl | rfl
@@ -106,9 +106,8 @@ private theorem prime_19 : Nat.Prime 19 := by norm_num
 
 private theorem prime_29 : Nat.Prime 29 := by norm_num
 
-set_option maxRecDepth 2000 in
 private theorem prime_1103 : Nat.Prime 1103 := by
-  refine prime_from_certificate 5 [2, 19, 29] (by decide) (by decide) (by decide) ?_ (by rfl) ?_
+  refine prime_from_certificate 5 [2, 19, 29] ?_ ?_
   · intro r hr
     have h : r = 2 ∨ r = 19 ∨ r = 29 := by simpa using hr
     rcases h with rfl | rfl | rfl
@@ -120,9 +119,8 @@ private theorem prime_1103 : Nat.Prime 1103 := by
     rcases h with rfl | rfl | rfl
     all_goals decide
 
-set_option maxRecDepth 2000 in
 private theorem prime_2207 : Nat.Prime 2207 := by
-  refine prime_from_certificate 5 [2, 1103] (by decide) (by decide) (by decide) ?_ (by rfl) ?_
+  refine prime_from_certificate 5 [2, 1103] ?_ ?_
   · intro r hr
     have h : r = 2 ∨ r = 1103 := by simpa using hr
     rcases h with rfl | rfl
@@ -133,9 +131,8 @@ private theorem prime_2207 : Nat.Prime 2207 := by
     rcases h with rfl | rfl
     all_goals decide
 
-set_option maxRecDepth 2000 in
 private theorem prime_3010349 : Nat.Prime 3010349 := by
-  refine prime_from_certificate 2 [2, 2, 11, 31, 2207] (by decide) (by decide) (by decide) ?_ (by rfl) ?_
+  refine prime_from_certificate 2 [2, 2, 11, 31, 2207] ?_ ?_
   · intro r hr
     have h : r = 2 ∨ r = 11 ∨ r = 31 ∨ r = 2207 := by simpa using hr
     rcases h with rfl | rfl | rfl | rfl
@@ -152,9 +149,8 @@ private theorem prime_97 : Nat.Prime 97 := by norm_num
 
 private theorem prime_113 : Nat.Prime 113 := by norm_num
 
-set_option maxRecDepth 2000 in
 private theorem prime_7459 : Nat.Prime 7459 := by
-  refine prime_from_certificate 2 [2, 3, 11, 113] (by decide) (by decide) (by decide) ?_ (by rfl) ?_
+  refine prime_from_certificate 2 [2, 3, 11, 113] ?_ ?_
   · intro r hr
     have h : r = 2 ∨ r = 3 ∨ r = 11 ∨ r = 113 := by simpa using hr
     rcases h with rfl | rfl | rfl | rfl
@@ -167,9 +163,8 @@ private theorem prime_7459 : Nat.Prime 7459 := by
     rcases h with rfl | rfl | rfl | rfl
     all_goals decide
 
-set_option maxRecDepth 2000 in
 private theorem prime_15917507 : Nat.Prime 15917507 := by
-  refine prime_from_certificate 2 [2, 11, 97, 7459] (by decide) (by decide) (by decide) ?_ (by rfl) ?_
+  refine prime_from_certificate 2 [2, 11, 97, 7459] ?_ ?_
   · intro r hr
     have h : r = 2 ∨ r = 11 ∨ r = 97 ∨ r = 7459 := by simpa using hr
     rcases h with rfl | rfl | rfl | rfl
@@ -186,9 +181,8 @@ private theorem prime_13 : Nat.Prime 13 := by norm_num
 
 private theorem prime_131 : Nat.Prime 131 := by norm_num
 
-set_option maxRecDepth 2000 in
 private theorem prime_1049 : Nat.Prime 1049 := by
-  refine prime_from_certificate 3 [2, 2, 2, 131] (by decide) (by decide) (by decide) ?_ (by rfl) ?_
+  refine prime_from_certificate 3 [2, 2, 2, 131] ?_ ?_
   · intro r hr
     have h : r = 2 ∨ r = 131 := by simpa using hr
     rcases h with rfl | rfl
@@ -199,9 +193,8 @@ private theorem prime_1049 : Nat.Prime 1049 := by
     rcases h with rfl | rfl
     all_goals decide
 
-set_option maxRecDepth 2000 in
 private theorem prime_35510749 : Nat.Prime 35510749 := by
-  refine prime_from_certificate 6 [2, 2, 3, 7, 13, 31, 1049] (by decide) (by decide) (by decide) ?_ (by rfl) ?_
+  refine prime_from_certificate 6 [2, 2, 3, 7, 13, 31, 1049] ?_ ?_
   · intro r hr
     have h : r = 2 ∨ r = 3 ∨ r = 7 ∨ r = 13 ∨ r = 31 ∨ r = 1049 := by simpa using hr
     rcases h with rfl | rfl | rfl | rfl | rfl | rfl
@@ -222,9 +215,8 @@ private theorem prime_47 : Nat.Prime 47 := by norm_num
 
 private theorem prime_61 : Nat.Prime 61 := by norm_num
 
-set_option maxRecDepth 2000 in
 private theorem prime_3020733700601 : Nat.Prime 3020733700601 := by
-  refine prime_from_certificate 13 [2, 2, 2, 5, 5, 7, 11, 31, 47, 61, 2207] (by decide) (by decide) (by decide) ?_ (by rfl) ?_
+  refine prime_from_certificate 13 [2, 2, 2, 5, 5, 7, 11, 31, 47, 61, 2207] ?_ ?_
   · intro r hr
     have h : r = 2 ∨ r = 5 ∨ r = 7 ∨ r = 11 ∨ r = 31 ∨ r = 47 ∨ r = 61 ∨ r = 2207 := by simpa using hr
     rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -241,9 +233,8 @@ private theorem prime_3020733700601 : Nat.Prime 3020733700601 := by
     rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     all_goals decide
 
-set_option maxRecDepth 2000 in
 private theorem prime_4531100550901 : Nat.Prime 4531100550901 := by
-  refine prime_from_certificate 2 [2, 2, 3, 5, 5, 7, 11, 31, 47, 61, 2207] (by decide) (by decide) (by decide) ?_ (by rfl) ?_
+  refine prime_from_certificate 2 [2, 2, 3, 5, 5, 7, 11, 31, 47, 61, 2207] ?_ ?_
   · intro r hr
     have h : r = 2 ∨ r = 3 ∨ r = 5 ∨ r = 7 ∨ r = 11 ∨ r = 31 ∨ r = 47 ∨ r = 61 ∨ r = 2207 := by simpa using hr
     rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -267,9 +258,8 @@ private theorem prime_17 : Nat.Prime 17 := by norm_num
 
 private theorem prime_53 : Nat.Prime 53 := by norm_num
 
-set_option maxRecDepth 2000 in
 private theorem prime_6361 : Nat.Prime 6361 := by
-  refine prime_from_certificate 19 [2, 2, 2, 3, 5, 53] (by decide) (by decide) (by decide) ?_ (by rfl) ?_
+  refine prime_from_certificate 19 [2, 2, 2, 3, 5, 53] ?_ ?_
   · intro r hr
     have h : r = 2 ∨ r = 3 ∨ r = 5 ∨ r = 53 := by simpa using hr
     rcases h with rfl | rfl | rfl | rfl
@@ -282,9 +272,8 @@ private theorem prime_6361 : Nat.Prime 6361 := by
     rcases h with rfl | rfl | rfl | rfl
     all_goals decide
 
-set_option maxRecDepth 2000 in
 private theorem prime_8713 : Nat.Prime 8713 := by
-  refine prime_from_certificate 5 [2, 2, 2, 3, 3, 11, 11] (by decide) (by decide) (by decide) ?_ (by rfl) ?_
+  refine prime_from_certificate 5 [2, 2, 2, 3, 3, 11, 11] ?_ ?_
   · intro r hr
     have h : r = 2 ∨ r = 3 ∨ r = 11 := by simpa using hr
     rcases h with rfl | rfl | rfl
@@ -296,9 +285,8 @@ private theorem prime_8713 : Nat.Prime 8713 := by
     rcases h with rfl | rfl | rfl
     all_goals decide
 
-set_option maxRecDepth 2000 in
 private theorem prime_557633 : Nat.Prime 557633 := by
-  refine prime_from_certificate 3 [2, 2, 2, 2, 2, 2, 8713] (by decide) (by decide) (by decide) ?_ (by rfl) ?_
+  refine prime_from_certificate 3 [2, 2, 2, 2, 2, 2, 8713] ?_ ?_
   · intro r hr
     have h : r = 2 ∨ r = 8713 := by simpa using hr
     rcases h with rfl | rfl
@@ -309,9 +297,8 @@ private theorem prime_557633 : Nat.Prime 557633 := by
     rcases h with rfl | rfl
     all_goals decide
 
-set_option maxRecDepth 2000 in
 private theorem prime_361804558327 : Nat.Prime 361804558327 := by
-  refine prime_from_certificate 6 [2, 3, 17, 6361, 557633] (by decide) (by decide) (by decide) ?_ (by rfl) ?_
+  refine prime_from_certificate 6 [2, 3, 17, 6361, 557633] ?_ ?_
   · intro r hr
     have h : r = 2 ∨ r = 3 ∨ r = 17 ∨ r = 6361 ∨ r = 557633 := by simpa using hr
     rcases h with rfl | rfl | rfl | rfl | rfl
@@ -325,9 +312,8 @@ private theorem prime_361804558327 : Nat.Prime 361804558327 := by
     rcases h with rfl | rfl | rfl | rfl | rfl
     all_goals decide
 
-set_option maxRecDepth 2000 in
 private theorem prime_10854136749811 : Nat.Prime 10854136749811 := by
-  refine prime_from_certificate 3 [2, 3, 5, 361804558327] (by decide) (by decide) (by decide) ?_ (by rfl) ?_
+  refine prime_from_certificate 3 [2, 3, 5, 361804558327] ?_ ?_
   · intro r hr
     have h : r = 2 ∨ r = 3 ∨ r = 5 ∨ r = 361804558327 := by simpa using hr
     rcases h with rfl | rfl | rfl | rfl
@@ -340,9 +326,8 @@ private theorem prime_10854136749811 : Nat.Prime 10854136749811 := by
     rcases h with rfl | rfl | rfl | rfl
     all_goals decide
 
-set_option maxRecDepth 2000 in
 private theorem prime_859886421593527043 : Nat.Prime 859886421593527043 := by
-  refine prime_from_certificate 6 [2, 11, 13, 277, 10854136749811] (by decide) (by decide) (by decide) ?_ (by rfl) ?_
+  refine prime_from_certificate 6 [2, 11, 13, 277, 10854136749811] ?_ ?_
   · intro r hr
     have h : r = 2 ∨ r = 11 ∨ r = 13 ∨ r = 277 ∨ r = 10854136749811 := by simpa using hr
     rcases h with rfl | rfl | rfl | rfl | rfl
@@ -355,7 +340,6 @@ private theorem prime_859886421593527043 : Nat.Prime 859886421593527043 := by
     have h : r = 2 ∨ r = 11 ∨ r = 13 ∨ r = 277 ∨ r = 10854136749811 := by simpa using hr
     rcases h with rfl | rfl | rfl | rfl | rfl
     all_goals decide
-
 
 private theorem sum_dvd_block {m c : ℕ} (hm : m ≠ 0) (hc : c ≠ 0) :
     (∑ d ∈ (c * m).divisors.filter (fun d => c ∣ d), d) =
@@ -426,7 +410,7 @@ private theorem sigma_prime_val {p : ℕ} (hp : p.Prime) : sigma 1 p = 1 + p := 
     sigma 1 p = sigma 1 (p ^ 1) := by rw [pow_one]
     _ = 1 + p := by rw [sigma_one_apply_prime_pow hp]; simp [Finset.sum_range_succ]
 
-private theorem sigma_mul_prime {p m : ℕ} (hp : p.Prime) (hc : p.Coprime m) :
+private theorem sigma_mul_prime {p m : ℕ} (hp : p.Prime) (hc : p.Coprime m := by decide) :
     sigma 1 (p * m) = (1 + p) * sigma 1 m := by
   rw [isMultiplicative_sigma.map_mul_of_coprime hc, sigma_prime_val hp]
 
@@ -437,7 +421,7 @@ private theorem sigma_stage_7 : sigma 1 3896231838594719926832941515743 = 389623
   calc
     sigma 1 3896231838594719926832941515743 = sigma 1 (4531100550901 * 859886421593527043) :=
       congrArg (sigma 1) (show (3896231838594719926832941515743 : ℕ) = 4531100550901 * 859886421593527043 by rfl)
-    _ = (1 + 4531100550901) * sigma 1 859886421593527043 := sigma_mul_prime prime_4531100550901 (by decide)
+    _ = (1 + 4531100550901) * sigma 1 859886421593527043 := sigma_mul_prime prime_4531100550901
     _ = (1 + 4531100550901) * 859886421593527044 := congrArg ((1 + 4531100550901) * ·) sigma_stage_8
     _ = _ := rfl
 
@@ -445,7 +429,7 @@ private theorem sigma_stage_6 : sigma 1 1176947882019766646004122738276055849006
   calc
     sigma 1 11769478820197666460041227382760558490061543 = sigma 1 (3020733700601 * 3896231838594719926832941515743) :=
       congrArg (sigma 1) (show (11769478820197666460041227382760558490061543 : ℕ) = 3020733700601 * 3896231838594719926832941515743 by rfl)
-    _ = (1 + 3020733700601) * sigma 1 3896231838594719926832941515743 := sigma_mul_prime prime_3020733700601 (by decide)
+    _ = (1 + 3020733700601) * sigma 1 3896231838594719926832941515743 := sigma_mul_prime prime_3020733700601
     _ = (1 + 3020733700601) * 3896231838595579817785635593688 := congrArg ((1 + 3020733700601) * ·) sigma_stage_7
     _ = _ := rfl
 
@@ -453,7 +437,7 @@ private theorem sigma_stage_5 : sigma 1 4179430082448554640482425552411371196403
   calc
     sigma 1 417943008244855464048242555241137119640394448025707 = sigma 1 (35510749 * 11769478820197666460041227382760558490061543) :=
       congrArg (sigma 1) (show (417943008244855464048242555241137119640394448025707 : ℕ) = 35510749 * 11769478820197666460041227382760558490061543 by rfl)
-    _ = (1 + 35510749) * sigma 1 11769478820197666460041227382760558490061543 := sigma_mul_prime prime_35510749 (by decide)
+    _ = (1 + 35510749) * sigma 1 11769478820197666460041227382760558490061543 := sigma_mul_prime prime_35510749
     _ = (1 + 35510749) * 11769478820204160193459467864079801513000176 := congrArg ((1 + 35510749) * ·) sigma_stage_6
     _ = _ := rfl
 
@@ -461,7 +445,7 @@ private theorem sigma_stage_4 : sigma 1 6652610759338544562976149210748686789835
   calc
     sigma 1 6652610759338544562976149210748686789835816109210327352449 = sigma 1 (15917507 * 417943008244855464048242555241137119640394448025707) :=
       congrArg (sigma 1) (show (6652610759338544562976149210748686789835816109210327352449 : ℕ) = 15917507 * 417943008244855464048242555241137119640394448025707 by rfl)
-    _ = (1 + 15917507) * sigma 1 417943008244855464048242555241137119640394448025707 := sigma_mul_prime prime_15917507 (by decide)
+    _ = (1 + 15917507) * sigma 1 417943008244855464048242555241137119640394448025707 := sigma_mul_prime prime_15917507
     _ = (1 + 15917507) * 417943020014564881589890798454371811577770999892000 := congrArg ((1 + 15917507) * ·) sigma_stage_5
     _ = _ := rfl
 
@@ -469,7 +453,7 @@ private theorem sigma_stage_3 : sigma 1 2002668014676402828661068780042809852909
   calc
     sigma 1 20026680146764028286610687800428098529095459188545199735117494701 = sigma 1 (3010349 * 6652610759338544562976149210748686789835816109210327352449) :=
       congrArg (sigma 1) (show (20026680146764028286610687800428098529095459188545199735117494701 : ℕ) = 3010349 * 6652610759338544562976149210748686789835816109210327352449 by rfl)
-    _ = (1 + 3010349) * sigma 1 6652610759338544562976149210748686789835816109210327352449 := sigma_mul_prime prime_3010349 (by decide)
+    _ = (1 + 3010349) * sigma 1 6652610759338544562976149210748686789835816109210327352449 := sigma_mul_prime prime_3010349
     _ = (1 + 3010349) * 6652611364625996619226139503523850945763662512948909136000 := congrArg ((1 + 3010349) * ·) sigma_stage_4
     _ = _ := rfl
 
@@ -477,7 +461,7 @@ private theorem sigma_stage_2 : sigma 1 1277682166683398240657475270979512258057
   calc
     sigma 1 1277682166683398240657475270979512258057761200769995197900761044429099 = sigma 1 (63799 * 20026680146764028286610687800428098529095459188545199735117494701) :=
       congrArg (sigma 1) (show (1277682166683398240657475270979512258057761200769995197900761044429099 : ℕ) = 63799 * 20026680146764028286610687800428098529095459188545199735117494701 by rfl)
-    _ = (1 + 63799) * sigma 1 20026680146764028286610687800428098529095459188545199735117494701 := sigma_mul_prime prime_63799 (by decide)
+    _ = (1 + 63799) * sigma 1 20026680146764028286610687800428098529095459188545199735117494701 := sigma_mul_prime prime_63799
     _ = (1 + 63799) * 20026688621501868922687409054433024694579641445855748617557600000 := congrArg ((1 + 63799) * ·) sigma_stage_3
     _ = _ := rfl
 
@@ -485,7 +469,7 @@ private theorem sigma_stage_1 : sigma 1 3088157796873773547669117729957481127725
   calc
     sigma 1 3088157796873773547669117729957481127725608822261078393326139444385132283 = sigma 1 (2417 * 1277682166683398240657475270979512258057761200769995197900761044429099) :=
       congrArg (sigma 1) (show (3088157796873773547669117729957481127725608822261078393326139444385132283 : ℕ) = 2417 * 1277682166683398240657475270979512258057761200769995197900761044429099 by rfl)
-    _ = (1 + 2417) * sigma 1 1277682166683398240657475270979512258057761200769995197900761044429099 := sigma_mul_prime prime_2417 (by decide)
+    _ = (1 + 2417) * sigma 1 1277682166683398240657475270979512258057761200769995197900761044429099 := sigma_mul_prime prime_2417
     _ = (1 + 2417) * 1277702734051819237267456697672826975514181124245596761800174880000000 := congrArg ((1 + 2417) * ·) sigma_stage_2
     _ = _ := rfl
 
@@ -493,7 +477,7 @@ private theorem sigma_stage_0 : sigma 1 1720103892858691866051698575586316988143
   calc
     sigma 1 1720103892858691866051698575586316988143164113999420665082659670522518681631 = sigma 1 (557 * 3088157796873773547669117729957481127725608822261078393326139444385132283) :=
       congrArg (sigma 1) (show (1720103892858691866051698575586316988143164113999420665082659670522518681631 : ℕ) = 557 * 3088157796873773547669117729957481127725608822261078393326139444385132283 by rfl)
-    _ = (1 + 557) * sigma 1 3088157796873773547669117729957481127725608822261078393326139444385132283 := sigma_mul_prime prime_557 (by decide)
+    _ = (1 + 557) * sigma 1 3088157796873773547669117729957481127725608822261078393326139444385132283 := sigma_mul_prime prime_557
     _ = (1 + 557) * 3089485210937298915712710294972895626793289958425852970032822859840000000 := congrArg ((1 + 557) * ·) sigma_stage_1
     _ = _ := rfl
 
