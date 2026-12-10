@@ -10,8 +10,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_287075.main := by
     have hc : Summable (fun _ : ℕ => ‖T.val (0,0)‖ ^ 2) := by simpa [Function.comp_def, diag] using h
     have hz := (summable_const_iff (β := ℕ) _).1 hc
     by_cases hij : i = j
-    · subst j
-      simpa [diag] using (show T.val (0,0) = 0 by simpa using hz)
+    · simp_all
     · simpa [hij] using comm j j i j
   have sub : Subsingleton HSIntertwiner := ⟨fun x y => Subtype.ext (funext (fun ⟨i,j⟩ => (vanish x i j).trans (vanish y i j).symm))⟩
   refine ⟨sub, ?_⟩

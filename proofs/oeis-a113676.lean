@@ -41,8 +41,7 @@ private theorem prefix_step (k : Nat) :
   | zero => exact ⟨⟨[2], rfl⟩, by decide⟩
   | succ k ih =>
     obtain ⟨⟨ys, he⟩, hlt⟩ := ih
-    have hlen : L (k + 1) = L k + ys.length := by
-      simpa only [List.length_append] using (congrArg List.length he).symm
+    have hlen : L (k + 1) = L k + ys.length := by grind
     have hsum : 0 < ys.sum := by
       cases ys with
       | nil => simp at hlen; omega
@@ -88,13 +87,10 @@ private theorem segment_suffix {k : Nat} {xs ys : List Nat}
   apply List.ext_getElem
   · simp [OMA.S_oeis_a113676.segment]
   · intro i hi hj
-    have hb : xs.length + i < L k := by
-      change xs.length + i < (levinePrefix k).length
-      rw [← h, List.length_append]
-      omega
+    have hb : xs.length + i < L k := by grind
     simp only [OMA.S_oeis_a113676.segment, List.getElem_map, List.getElem_range]
     rw [golomb_get k _ hb]
-    simp [← h, List.getElem_append_right]
+    grind
 
 private theorem state_split (k : Nat) :
     (state k).1 = L k ∧ levinePrefix k ++ (state k).2 = levinePrefix (k + 1) := by
@@ -103,8 +99,7 @@ private theorem state_split (k : Nat) :
   | succ k ih =>
     obtain ⟨hstart, hsplit⟩ := ih
     obtain ⟨ys, hy⟩ := (prefix_step (k + 1)).1
-    have hend : L k + (state k).2.length = L (k + 1) := by
-      simpa only [List.length_append] using congrArg List.length hsplit
+    have hend : L k + (state k).2.length = L (k + 1) := by grind
     have hsum : (state k).2.sum = ys.length := by
       have hs := congrArg List.sum hsplit
       have hl := congrArg List.length hy
@@ -142,10 +137,7 @@ private theorem deploy_last (s : Nat) (xs : List Nat) (hne : xs ≠ [])
 private theorem levine_length (k : Nat) : levine (k + 3) = L k := by
   change (deploy 1 (levinePrefix k)).getLastD 0 = L k
   have hk := index_lt k
-  have hne : levinePrefix k ≠ [] := by
-    intro he
-    change k < (levinePrefix k).length at hk
-    simp [he] at hk
+  have hne : levinePrefix k ≠ [] := by grind
   simp [deploy_last 1 _ hne (prefix_pos k)]
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a113676.main := by
@@ -168,4 +160,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a113676.main := by
       omega
     change (state k).2.getLastD 0 = (levinePrefix (k + 1)).getLastD 0
     rw [← hs]
-    simp [List.getLast?_append_of_ne_nil _ hne]
+    grind

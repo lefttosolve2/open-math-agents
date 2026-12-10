@@ -31,7 +31,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_126592.main := by
   classical
   rintro ⟨M,hM,hdet⟩
   let D := (Cardinal.mk Play).ord.ToType
-  have hc : Cardinal.mk D = Cardinal.mk Play := by simp [D, Cardinal.mk_toType]
+  have hc : Cardinal.mk D = Cardinal.mk Play := by aesop
   let e : D ≃ Play := Classical.choice (Cardinal.eq.mp hc)
   let k (d : D) := e d 0 % 2
   let s (d : D) : Strategy := fun l => e d (Encodable.encode l + 1)
@@ -39,25 +39,25 @@ theorem OMA.solution : type_of% @OMA.S_mo_126592.main := by
     let r : Play := fun n => match n with | 0 => i | m+1 => ((Encodable.decode (α := List ℕ) m).map t).getD 0
     obtain ⟨d, hd⟩ := e.surjective r
     refine ⟨d, ?_, ?_⟩
-    · simp [k, hd, r, Nat.mod_eq_of_lt hi]
+    · grind
     · funext l
       simp [s, hd, r]
   have small (d : D) : Cardinal.mk (Set.Iio d) < Cardinal.mk Play := by
     apply lt_of_lt_of_eq (Cardinal.mk_Iio_lt d ?_) hc
-    exact (congrArg Cardinal.ord hc).trans (Ordinal.type_toType _).symm
+    aesop
   let pick (d : D) (f : (b : D) → b < d → Play) := (fresh (k d) (Nat.mod_lt _ (by decide)) (s d) (fun b : Set.Iio d => f b b.property) (small d)).choose
   let p : D → Play := wellFounded_lt.fix pick
   have spec (d : D) : follows (k d) (s d) (p d) ∧ p d ∉ Set.range (fun b : Set.Iio d => p b) := by
     have eqn : p d = pick d (fun b _ => p b) := WellFounded.fix_eq _ _ _
     rw [eqn]
-    exact (fresh (k d) (Nat.mod_lt _ (by decide)) (s d) (fun b : Set.Iio d => p b) (small d)).choose_spec
+    grind
   have distinct (a b : D) (h : a < b) : p a ≠ p b := fun he => (spec b).2 ⟨⟨a,h⟩, he⟩
   have inj : Function.Injective p := by
     intro a b h
     rcases lt_trichotomy a b with hab|hab|hab
     · exact (distinct a b hab h).elim
     · exact hab
-    · exact (distinct b a hab h.symm).elim
+    · grind
   let A : Set Play := {x | ∃ d, k d = 1 ∧ p d = x}
   rcases hdet A (fun x _ => hM x) with ⟨t, ht⟩ | ⟨t, ht⟩
   · obtain ⟨d, hk, hs⟩ := onto 0 (by decide) t
@@ -71,4 +71,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_126592.main := by
   · obtain ⟨d, hk, hs⟩ := onto 1 (by decide) t
     have hf := (spec d).1
     rw [hk, hs] at hf
-    exact ht _ hf (Or.inl ⟨d,hk,rfl⟩)
+    grind

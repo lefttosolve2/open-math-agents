@@ -19,7 +19,7 @@ theorem s1 (x y : ℤ) : state 73 1 x y = if x.natAbs + y.natAbs ≤ 1 then fals
 
 theorem s2 (x y : ℤ) : state 73 2 x y = if x.natAbs + y.natAbs ≤ 1 then true else false := by
   rw [step, s1, s1, s1, s1, s1]
-  split_ifs <;> first | omega | decide
+  grind
 
 theorem s3 (x y : ℤ) : state 73 3 x y = if x.natAbs + y.natAbs = 0 ∨ x.natAbs + y.natAbs = 2 then false else true := by
   rw [step, s2, s2, s2, s2, s2]
@@ -54,11 +54,6 @@ theorem geo (n : ℕ) : ∑ i ∈ Finset.range n, (2 : ℤ) ^ i = 2 ^ n - 1 := b
   norm_num at this
   linarith
 
-theorem geo' (n : ℕ) : ∑ i ∈ Finset.range (n + 1), (2 : ℤ) ^ (n - i) = 2 ^ (n + 1) - 1 := by
-  rw [← geo (n + 1)]
-  have := Finset.sum_range_reflect (fun i => (2 : ℤ) ^ i) (n + 1)
-  simpa using this
-
 theorem ha (n : ℕ) (hn : 4 ≤ n) : a n = if n % 2 = 0 then 0 else 2 ^ (n + 1) - 1 := by
   unfold a digits
   simp only [st n hn]
@@ -72,8 +67,8 @@ theorem rec8 (n : ℕ) (hn : 7 < n) : a n = 5 * a (n - 2) - 4 * a (n - 4) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 8 := ⟨n - 8, by omega⟩
   rw [show m + 8 - 2 = m + 6 by omega, show m + 8 - 4 = m + 4 by omega]
   rcases Nat.mod_two_eq_zero_or_one m with h | h
-  · rw [if_pos (by omega), if_pos (by omega), if_pos (by omega)]; ring
-  · rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]; ring
+  · omega
+  · grind
 
 end P285650
 
@@ -83,17 +78,16 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a285650.main := by
   have v1 : a 1 = 1 := by decide +kernel
   have v2 : a 2 = 4 := by decide +kernel
   have v3 : a 3 = 3 := by decide +kernel
-  have v4 : a 4 = 0 := by rw [ha 4 (by norm_num)]; norm_num
-  have v5 : a 5 = 63 := by rw [ha 5 (by norm_num)]; norm_num
-  have v6 : a 6 = 0 := by rw [ha 6 (by norm_num)]; norm_num
-  have v7 : a 7 = 255 := by rw [ha 7 (by norm_num)]; norm_num
+  have v4 : a 4 = 0 := by rfl
+  have v5 : a 5 = 63 := by rfl
+  have v6 : a 6 = 0 := by rfl
+  have v7 : a 7 = 255 := by rfl
   refine ⟨?_, fun n h1 h2 => by rw [ha n (by omega)]; simp [h2],
     fun n h1 h2 => by rw [ha n (by omega)]; simp [h2]; skip, rec8⟩
   have hL : (PowerSeries.mk a * ((1 - X) * (1 + X) * (1 - 2 * X) * (1 + 2 * X)) : PowerSeries ℤ) =
       PowerSeries.mk a - C (5 : ℤ) * (PowerSeries.mk a * X ^ 2) + C (4 : ℤ) * (PowerSeries.mk a * X ^ 4) := by
     (try simp only [map_ofNat, pow_one]) <;> ring
-  have hR : (1 + X - X ^ 2 - 2 * X ^ 3 - 16 * X ^ 4 + 52 * X ^ 5 + 16 * X ^ 6 - 48 * X ^ 7 : PowerSeries ℤ) = 1 + X ^ 1 - X ^ 2 - C (2 : ℤ) * X ^ 3 - C (16 : ℤ) * X ^ 4 + C (52 : ℤ) * X ^ 5 + C (16 : ℤ) * X ^ 6 - C (48 : ℤ) * X ^ 7 := by
-    (try simp only [map_ofNat, pow_one]) <;> ring
+  have hR : (1 + X - X ^ 2 - 2 * X ^ 3 - 16 * X ^ 4 + 52 * X ^ 5 + 16 * X ^ 6 - 48 * X ^ 7 : PowerSeries ℤ) = 1 + X ^ 1 - X ^ 2 - C (2 : ℤ) * X ^ 3 - C (16 : ℤ) * X ^ 4 + C (52 : ℤ) * X ^ 5 + C (16 : ℤ) * X ^ 6 - C (48 : ℤ) * X ^ 7 := by simp
   rw [hL, hR]
   ext n
   simp only [map_sub, map_add, map_neg, coeff_mul_X_pow', coeff_C_mul, coeff_mk,
@@ -111,7 +105,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a285650.main := by
     simp only [show n + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 = n + 8 by omega] at *
     simp only [show 2 ≤ n + 8 by omega, show 4 ≤ n + 8 by omega, if_true]
     simp only [show n + 8 - 2 = n + 6 by omega, show n + 8 - 4 = n + 4 by omega] at *
-    have e : ∀ k : ℕ, k ≤ 7 → (n + 8 = k) = False := fun k hk => by simp only [eq_iff_iff, iff_false]; omega
+    have e : ∀ k : ℕ, k ≤ 7 → (n + 8 = k) = False := fun k hk => by aesop
     have e2 : ∀ k : ℕ, 1 ≤ k → k ≤ 7 → (n + 8 - k = 0) = False := fun k h1 h2 => by
       simp only [eq_iff_iff, iff_false]; omega
     have e3 : ∀ k : ℕ, k ≤ 8 → (k ≤ n + 8) = True := fun k hk => by simp only [eq_iff_iff, iff_true]; omega
@@ -123,4 +117,3 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a285650.main := by
       e2 7 (by omega) (by omega), e3 1 (by omega), e3 3 (by omega), e3 5 (by omega),
       e3 6 (by omega), e3 7 (by omega), e4, e5, if_false, if_true]
     linarith
-

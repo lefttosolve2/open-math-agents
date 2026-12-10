@@ -33,7 +33,7 @@ theorem O (n : ℕ) (h : Odd n) : (a n : ℚ) = (10 ^ (2 * n + 1) - 9 * 10 ^ ((3
   · ring
   · intro k _
     simp only [P]
-    split_ifs <;> first | (exfalso; omega) | contradiction | simp | (rw [show 2 * (2 * m + 1) - k = 3 * m + 1 by omega]; ring)
+    grind
 
 theorem E (n : ℕ) (h : Even n) (hn : 0 < n) : a n = 1100 * 10 ^ (3 * n / 2 - 3) := by
   obtain ⟨p, rfl⟩ : ∃ p, n = 2 * (p + 1) := ⟨n / 2 - 1, by have := Nat.even_iff.1 h; omega⟩
@@ -46,7 +46,7 @@ theorem E (n : ℕ) (h : Even n) (hn : 0 < n) : a n = 1100 * 10 ^ (3 * n / 2 - 3
     ring
   · intro k _ hk
     simp only [P]
-    split_ifs <;> first | (exfalso; omega) | contradiction | rfl
+    grind
   · intro h; simp at h; omega
   · intro h; simp at h; omega
 

@@ -43,19 +43,14 @@ theorem support (n : ℕ) :
       rcases h3 with h3 | h3
       · left; exact ⟨(n - k) / 2, by rw [Finset.mem_range]; omega, by omega⟩
       · right; omega
-    · rintro (⟨j, hj, rfl⟩ | rfl)
-      · rw [Finset.mem_range] at hj
-        refine ⟨by omega, by omega, by omega, Or.inl ?_⟩; omega
-      · refine ⟨by omega, by omega, by omega, Or.inr ?_⟩; omega
+    · grind
   · rw [or_iff_left (Finset.notMem_empty k)]
     constructor
     · rintro ⟨hk, h1, h2, h3⟩
       rcases h3 with h3 | h3
       · exact ⟨(n - k) / 2, by rw [Finset.mem_range]; omega, by omega⟩
       · exact ⟨n / 2, by rw [Finset.mem_range]; omega, by omega⟩
-    · rintro ⟨j, hj, rfl⟩
-      rw [Finset.mem_range] at hj
-      refine ⟨by omega, by omega, by omega, Or.inl ?_⟩; omega
+    · omega
 
 theorem a_eq (n : ℕ) :
     a n = (∑ j ∈ Finset.range (n / 2 + 1), 10 ^ (n + 2 * j)) +
@@ -70,7 +65,7 @@ theorem a_eq (n : ℕ) :
       rintro ⟨j, hj, hj0⟩
       rw [Finset.mem_range] at hj
       omega
-    · exact Finset.disjoint_empty_right _
+    · simp
   rw [Finset.sum_union hdisj]
   have hinj : Set.InjOn (fun j => n - 2 * j) (Finset.range (n / 2 + 1)) := by
     intro x hx y hy h
@@ -106,11 +101,11 @@ theorem closed_form (n : ℕ) :
     have g := geom (m + 1)
     have e1 : (10 : ℤ) ^ n = 100 ^ m := by rw [hm, ← two_mul, pow_mul]; norm_num
     have e2 : (100 : ℤ) ^ n = 100 ^ m * 100 ^ m := by rw [hm, pow_add]
-    have e3 : (-100 : ℤ) ^ n = 100 ^ m * 100 ^ m := by rw [Even.neg_pow ⟨m, hm⟩, e2]
+    have e3 : (-100 : ℤ) ^ n = 100 ^ m * 100 ^ m := by simp_all
     rw [e1, e2, e3]
     rw [pow_succ] at g
     push_cast
-    linear_combination 2 * (100 : ℤ) ^ m * g
+    grind
   · obtain ⟨m, hm⟩ := hod
     have h1 : n / 2 = m := by omega
     rw [h1, if_pos (by omega)]
@@ -126,7 +121,7 @@ theorem closed_form (n : ℕ) :
     push_cast
     rw [e4, e1, e2, e3]
     rw [pow_succ] at g
-    linear_combination 20 * (100 : ℤ) ^ m * g
+    grind
 
 /-- Barker's recurrence. -/
 theorem recurrence (n : ℕ) (hn : 2 < n) :
@@ -139,8 +134,7 @@ theorem recurrence (n : ℕ) (hn : 2 < n) :
   have c1 := closed_form (k + 1)
   have c0 := closed_form k
   simp only [pow_succ] at c3 c2 c1
-  have h : 198 * ((a (k + 3) : ℤ) - (10 * a (k + 2) + 10000 * a (k + 1) - 100000 * a k)) = 0 := by
-    linear_combination c3 - 10 * c2 - 10000 * c1 + 100000 * c0
+  have h : 198 * ((a (k + 3) : ℤ) - (10 * a (k + 2) + 10000 * a (k + 1) - 100000 * a k)) = 0 := by omega
   have := (mul_eq_zero.mp h).resolve_left (by norm_num)
   linarith
 
@@ -153,7 +147,7 @@ theorem gf : mk (fun n => (a n : ℤ)) * ((1 - 10 * X) * (1 - 100 * X) * (1 + 10
       A - C 10 * (A * X ^ 1) - C 10000 * (A * X ^ 2) + C 100000 * (A * X ^ 3) := by
     rw [map_ofNat C 10, map_ofNat C 10000, map_ofNat C 100000]; ring
   have hN : (1 + 100 * X - 1000 * X ^ 2 : PowerSeries ℤ) =
-      1 + C 100 * X ^ 1 - C 1000 * X ^ 2 := by rw [map_ofNat C 100, map_ofNat C 1000]; ring
+      1 + C 100 * X ^ 1 - C 1000 * X ^ 2 := by simp
   rw [hD, hN]
   ext n
   simp only [map_sub, map_add, coeff_C_mul, coeff_mul_X_pow', hA, coeff_mk, coeff_one,

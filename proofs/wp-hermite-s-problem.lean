@@ -11,7 +11,5 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_wp_hermite_s_problem.main) := by
   unfold OMA.S_wp_hermite_s_problem.IsCubicIrrational at h0
   have hbot : Algebra.adjoin ℚ ({0} : Set ℝ) = ⊥ :=
     le_antisymm (Algebra.adjoin_singleton_le (zero_mem (⊥ : Subalgebra ℚ ℝ))) bot_le
-  have h1 : Module.finrank ℚ (Algebra.adjoin ℚ ({0} : Set ℝ)) = 1 := by
-    rw [hbot]
-    exact Subalgebra.finrank_bot
+  have h1 : Module.finrank ℚ (Algebra.adjoin ℚ ({0} : Set ℝ)) = 1 := by simp
   grind

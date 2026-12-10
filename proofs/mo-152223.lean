@@ -27,16 +27,14 @@ private noncomputable def diskPuncturedHomeoCylinder :
     ⟨⟨(ur.2.1 : ℂ) * (ur.1 : ℂ), by
       have hu : ‖(ur.1 : ℂ)‖ = 1 := by
         have h := ur.1.2
-        rwa [Metric.mem_sphere, dist_zero_right] at h
+        simp
       simp only [Disk, Metric.mem_closedBall, dist_zero_right, norm_mul, Complex.norm_real,
         Real.norm_of_nonneg ur.2.2.1.le, hu, mul_one, ur.2.2.2]⟩,
      fun h => by
       have h0 : (ur.2.1 : ℂ) * (ur.1 : ℂ) = 0 := congrArg Subtype.val h
       have hu : (ur.1 : ℂ) ≠ 0 := by
         intro hz
-        have h1 : ‖(ur.1 : ℂ)‖ = 1 := by
-          have h' := ur.1.2
-          rwa [Metric.mem_sphere, dist_zero_right] at h'
+        have h1 : ‖(ur.1 : ℂ)‖ = 1 := by simp
         rw [hz, norm_zero] at h1
         norm_num at h1
       rcases mul_eq_zero.mp h0 with hr | hu0
@@ -52,7 +50,7 @@ private noncomputable def diskPuncturedHomeoCylinder :
   right_inv ur := by
     have hu : ‖(ur.1 : ℂ)‖ = 1 := by
       have h := ur.1.2
-      rwa [Metric.mem_sphere, dist_zero_right] at h
+      simp
     have hnorm : ‖(ur.2.1 : ℂ) * (ur.1 : ℂ)‖ = ur.2.1 := by
       rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg ur.2.2.1.le, hu, mul_one]
     ext
@@ -66,10 +64,8 @@ private noncomputable def diskPuncturedHomeoCylinder :
     refine Continuous.prodMk ?_ ?_
     · refine Continuous.subtype_mk ?_ _
       refine Continuous.div (continuous_subtype_val.comp continuous_subtype_val) ?_ ?_
-      · exact Complex.continuous_ofReal.comp (continuous_norm.comp
-          (continuous_subtype_val.comp continuous_subtype_val))
-      · intro z
-        exact Complex.ofReal_ne_zero.mpr (disk_ne_zero_norm z.2).1.ne'
+      · fun_prop
+      · aesop
     · exact Continuous.subtype_mk
         (continuous_norm.comp (continuous_subtype_val.comp continuous_subtype_val)) _
   continuous_invFun := by
@@ -106,12 +102,7 @@ private noncomputable def extendHomeoOfPunctured {X : Type*} [TopologicalSpace X
         Topology.IsInducing.subtypeVal
       have hFsub_comp : IsCompact Fsub := by
         rw [hind.isCompact_iff]
-        have himg : Subtype.val '' Fsub = F := by
-          ext z
-          simp only [Fsub, Set.mem_image, Set.mem_preimage]
-          constructor
-          · rintro ⟨⟨z', _⟩, hz', rfl⟩; exact hz'
-          · intro hz; exact ⟨⟨z, fun h => h0 (h ▸ hz)⟩, hz, rfl⟩
+        have himg : Subtype.val '' Fsub = F := by aesop
         rw [himg]
         exact hF_comp
       have hXsub_comp : IsCompact (e.symm '' Fsub) := hFsub_comp.image e.symm.continuous
@@ -125,10 +116,10 @@ private noncomputable def extendHomeoOfPunctured {X : Type*} [TopologicalSpace X
           dsimp only at hxx
           subst hxx
           have he : e ⟨x', hx'⟩ = z := (e.symm_apply_eq.mp hzx).symm
-          simpa [toFun, hx', he] using hzF
+          grind
         · intro hxF
           by_cases hx : x = p
-          · exfalso; subst hx; simp [toFun] at hxF; exact h0 hxF
+          · grind
           · refine ⟨⟨x, hx⟩, ⟨e ⟨x, hx⟩, ?_, e.symm_apply_apply _⟩, rfl⟩
             simpa [toFun, hx] using hxF
       rw [← heq_img]
@@ -141,10 +132,7 @@ private noncomputable def extendHomeoOfPunctured {X : Type*} [TopologicalSpace X
       intro U hU hpU
       simp only [toFun, dif_pos rfl] at hpU
       have hcl := hclosed_pre Uᶜ hU.isClosed_compl (by simp [hpU])
-      have hopen : IsOpen (toFun ⁻¹' U) := by
-        have h := hcl.isOpen_compl
-        rw [Set.preimage_compl, compl_compl] at h
-        exact h
+      have hopen : IsOpen (toFun ⁻¹' U) := by simp_all
       exact hopen.mem_nhds (by simp [toFun, hpU])
     · have hne_open : IsOpen {y : X | y ≠ p} := isOpen_ne
       have hcomp : ContinuousOn toFun {y : X | y ≠ p} := by

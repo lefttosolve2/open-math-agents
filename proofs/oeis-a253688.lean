@@ -13,8 +13,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a253688.main := by
     induction j with
     | zero => decide
     | succ j ih =>
-      have e1 : d (2*j+9) = 7 := by unfold d; split_ifs <;> omega
-      have e2 : d (2*j+10) = 5 := by unfold d; split_ifs <;> omega
+      have e1 : d (2*j+9) = 7 := by grind
+      have e2 : d (2*j+10) = 5 := by grind
       have s1 := sb (2*j+7)
       have s2 := sb (2*j+8)
       have t1 := sa (2*j+8)
@@ -23,17 +23,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a253688.main := by
       show b (2*j+9) = 30+12*(j+1) ∧ b (2*j+10) = 35+12*(j+1) ∧
         a (2*j+9) = 12*(j+1)^2+65*(j+1)+94 ∧ a (2*j+10) = 12*(j+1)^2+77*(j+1)+129
       refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
-  have h (k : ℕ) : (a (k+10) : ℤ) = 2 * a (k+9) - 2 * a (k+7) + a (k+6) := by
-    have e1 : d (k+10) = 5 + 2*((k+2) % 2) := D (k+2)
-    have e2 := D k
-    have := sa (k+9)
-    have := sa (k+8)
-    have := sa (k+7)
-    have := sa (k+6)
-    have := sb (k+8)
-    have := sb (k+6)
-    simp only [add_assoc, Nat.reduceAdd] at *
-    omega
+  have h (k : ℕ) : (a (k+10) : ℤ) = 2 * a (k+9) - 2 * a (k+7) + a (k+6) := by grind
   refine ⟨fun n hn => ?_, fun n hn => ?_, ?_⟩
   · obtain rfl | ⟨j, rfl | rfl⟩ : n = 6 ∨ ∃ j, n = 2*j+7 ∨ n = 2*j+8 := by
       rcases Nat.even_or_odd' n with ⟨j, rfl | rfl⟩
