@@ -1,135 +1,79 @@
 import OMAStatements.S_mo_382731
 import Mathlib
 
-namespace OMA.Aux382731
-open EuclideanGeometry
+namespace W208
 
-lemma angle_formula (P Q R : EuclideanSpace ℝ (Fin 3)) :
-    ∠ P Q R = Real.arccos (((P 0 - Q 0) * (R 0 - Q 0) + (P 1 - Q 1) * (R 1 - Q 1)
-      + (P 2 - Q 2) * (R 2 - Q 2)) /
-      (Real.sqrt ((P 0 - Q 0) ^ 2 + (P 1 - Q 1) ^ 2 + (P 2 - Q 2) ^ 2) *
-       Real.sqrt ((R 0 - Q 0) ^ 2 + (R 1 - Q 1) ^ 2 + (R 2 - Q 2) ^ 2))) := by
+abbrev E3 := EuclideanSpace ℝ (Fin 3)
+
+lemma ang (P Q R : E3) (a b c : ℝ) (h : inner ℝ (P - Q) (R - Q) = a)
+    (h1 : inner ℝ (P - Q) (P - Q) = b) (h2 : inner ℝ (R - Q) (R - Q) = c) :
+    EuclideanGeometry.angle P Q R = Real.arccos (a / (Real.sqrt b * Real.sqrt c)) := by
   unfold EuclideanGeometry.angle InnerProductGeometry.angle
-  congr 1
-  simp only [EuclideanSpace.norm_eq, PiLp.inner_apply, Fin.sum_univ_three, vsub_eq_sub,
-    PiLp.sub_apply, Real.norm_eq_abs, sq_abs, RCLike.inner_apply, conj_trivial]
-  ring_nf
+  rw [vsub_eq_sub, vsub_eq_sub, h, ← h1, ← h2, real_inner_self_eq_norm_sq,
+    real_inner_self_eq_norm_sq, Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq (norm_nonneg _)]
 
-noncomputable def A : EuclideanSpace ℝ (Fin 3) := !₂[0, 0, 0]
-noncomputable def B : EuclideanSpace ℝ (Fin 3) := !₂[1, 1, 0]
-noncomputable def C : EuclideanSpace ℝ (Fin 3) := !₂[1, 0, 2]
-noncomputable def D : EuclideanSpace ℝ (Fin 3) := !₂[0, 1, 2]
+noncomputable def pA : E3 := !₂[0, 0, 0]
+noncomputable def pB : E3 := !₂[1, 1, 0]
+noncomputable def pC : E3 := !₂[1, 0, 2]
+noncomputable def pD : E3 := !₂[0, 1, 2]
 
-lemma ang_BAC : ∠ B A C = Real.arccos ((Real.sqrt 2)⁻¹ * (Real.sqrt 5)⁻¹) := by
-  rw [angle_formula]
-  congr 1
-  simp [A, B, C, D] <;> (try norm_num) <;> (try ring_nf)
+lemma ip (x y : E3) : inner ℝ x y = x 0 * y 0 + x 1 * y 1 + x 2 * y 2 := by
+  simp [PiLp.inner_apply, Fin.sum_univ_three, mul_comm]
 
-lemma ang_CAD : ∠ C A D = Real.arccos (4 / 5) := by
-  rw [angle_formula]
-  congr 1
-  simp [A, B, C, D] <;> (try norm_num) <;> (try ring_nf)
+end W208
 
-lemma ang_DAB : ∠ D A B = Real.arccos ((Real.sqrt 2)⁻¹ * (Real.sqrt 5)⁻¹) := by
-  rw [angle_formula]
-  congr 1
-  simp [A, B, C, D] <;> (try norm_num) <;> (try ring_nf)
-
-lemma ang_ABC : ∠ A B C = Real.arccos ((Real.sqrt 2)⁻¹ * (Real.sqrt 5)⁻¹) := by
-  rw [angle_formula]
-  congr 1
-  simp [A, B, C, D] <;> (try norm_num) <;> (try ring_nf)
-
-lemma ang_CBD : ∠ C B D = Real.arccos (4 / 5) := by
-  rw [angle_formula]
-  congr 1
-  simp [A, B, C, D] <;> (try norm_num) <;> (try ring_nf)
-
-lemma ang_DBA : ∠ D B A = Real.arccos ((Real.sqrt 2)⁻¹ * (Real.sqrt 5)⁻¹) := by
-  rw [angle_formula]
-  congr 1
-  simp [A, B, C, D] <;> (try norm_num) <;> (try ring_nf)
-
-lemma ang_ACB : ∠ A C B = Real.arccos (4 / 5) := by
-  rw [angle_formula]
-  congr 1
-  simp [A, B, C, D] <;> (try norm_num) <;> (try ring_nf)
-
-lemma ang_BCD : ∠ B C D = Real.arccos ((Real.sqrt 2)⁻¹ * (Real.sqrt 5)⁻¹) := by
-  rw [angle_formula]
-  congr 1
-  simp [A, B, C, D] <;> (try norm_num) <;> (try ring_nf)
-
-lemma ang_DCA : ∠ D C A = Real.arccos ((Real.sqrt 2)⁻¹ * (Real.sqrt 5)⁻¹) := by
-  rw [angle_formula]
-  congr 1
-  simp [A, B, C, D] <;> (try norm_num) <;> (try ring_nf)
-
-lemma ang_ADB : ∠ A D B = Real.arccos (4 / 5) := by
-  rw [angle_formula]
-  congr 1
-  simp [A, B, C, D] <;> (try norm_num) <;> (try ring_nf)
-
-lemma ang_BDC : ∠ B D C = Real.arccos ((Real.sqrt 2)⁻¹ * (Real.sqrt 5)⁻¹) := by
-  rw [angle_formula]
-  congr 1
-  simp [A, B, C, D] <;> (try norm_num) <;> (try ring_nf)
-
-lemma ang_CDA : ∠ C D A = Real.arccos ((Real.sqrt 2)⁻¹ * (Real.sqrt 5)⁻¹) := by
-  rw [angle_formula]
-  congr 1
-  simp [A, B, C, D] <;> (try norm_num) <;> (try ring_nf)
-
-lemma ang_BCA : ∠ B C A = Real.arccos (4 / 5) := by
-  rw [angle_formula]
-  congr 1
-  simp [A, B, C, D] <;> (try norm_num) <;> (try ring_nf)
-
-lemma ang_CAB : ∠ C A B = Real.arccos ((Real.sqrt 2)⁻¹ * (Real.sqrt 5)⁻¹) := by
-  rw [angle_formula]
-  congr 1
-  simp [A, B, C, D] <;> (try norm_num) <;> (try ring_nf)
-
-lemma hBA : B ≠ A := by
-  intro h
-  have h0 := congrArg (fun v : EuclideanSpace ℝ (Fin 3) => v 0) h
-  simp [A, B] at h0
-
-lemma hsum : Real.arccos (4 / 5) + 2 * Real.arccos ((Real.sqrt 2)⁻¹ * (Real.sqrt 5)⁻¹)
-    = Real.pi := by
-  have h := EuclideanGeometry.angle_add_angle_add_angle_eq_pi C hBA
-  rw [ang_ABC, ang_BCA, ang_CAB] at h
-  linarith
-
-lemma ai : AffineIndependent ℝ ![A, B, C, D] := by
-  rw [affineIndependent_iff_of_fintype]
-  intro w hw hs
-  rw [Finset.weightedVSub_eq_weightedVSubOfPoint_of_sum_eq_zero _ w _ hw A,
-    Finset.weightedVSubOfPoint_apply] at hs
-  have h0 := congrArg (fun v : EuclideanSpace ℝ (Fin 3) => v 0) hs
-  have h1 := congrArg (fun v : EuclideanSpace ℝ (Fin 3) => v 1) hs
-  have h2 := congrArg (fun v : EuclideanSpace ℝ (Fin 3) => v 2) hs
-  simp [Fin.sum_univ_four, A, B, C, D] at h0 h1 h2 hw
-  intro i
-  fin_cases i <;> simp <;> linarith
-
-lemma hdist : dist A B ≠ dist A C := by
-  rw [EuclideanSpace.dist_eq, EuclideanSpace.dist_eq]
-  simp [Fin.sum_univ_three, A, B, C]
-  intro h
-  have h2 : (Real.sqrt (1 + 1)) ^ 2 = (Real.sqrt (1 + 2 ^ 2)) ^ 2 := by rw [h]
-  rw [Real.sq_sqrt (by norm_num), Real.sq_sqrt (by norm_num)] at h2
-  norm_num at h2
-
-end OMA.Aux382731
-
+open W208 EuclideanGeometry in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_382731.main) := by
-  intro hmain
-  have hs := OMA.Aux382731.hsum
-  have h := hmain OMA.Aux382731.A OMA.Aux382731.B OMA.Aux382731.C OMA.Aux382731.D
-    OMA.Aux382731.ai
-    (by rw [OMA.Aux382731.ang_BAC, OMA.Aux382731.ang_CAD, OMA.Aux382731.ang_DAB]; linarith)
-    (by rw [OMA.Aux382731.ang_ABC, OMA.Aux382731.ang_CBD, OMA.Aux382731.ang_DBA]; linarith)
-    (by rw [OMA.Aux382731.ang_ACB, OMA.Aux382731.ang_BCD, OMA.Aux382731.ang_DCA]; linarith)
-    (by rw [OMA.Aux382731.ang_ADB, OMA.Aux382731.ang_BDC, OMA.Aux382731.ang_CDA]; linarith)
-  exact OMA.Aux382731.hdist h.1
+  intro h
+  have hind : AffineIndependent ℝ ![pA, pB, pC, pD] := by
+    rw [affineIndependent_iff_of_fintype]
+    intro w hw hz
+    rw [Finset.weightedVSub_eq_weightedVSubOfPoint_of_sum_eq_zero _ _ _ hw (0 : E3),
+      Finset.weightedVSubOfPoint_apply] at hz
+    simp only [Fin.sum_univ_four, vsub_eq_sub, sub_zero] at hz hw
+    have e0 := congrArg (fun v : E3 => v 0) hz
+    have e1 := congrArg (fun v : E3 => v 1) hz
+    have e2 := congrArg (fun v : E3 => v 2) hz
+    simp [pA, pB, pC, pD] at e0 e1 e2
+    intro i
+    fin_cases i <;> simp <;> linarith
+  have t : ∠ pC pA pD + ∠ pA pD pC + ∠ pD pC pA = Real.pi := by
+    apply EuclideanGeometry.angle_add_angle_add_angle_eq_pi
+    intro e
+    have := congrArg (fun v : E3 => v 0) e
+    simp [pA, pC, pD] at this
+  have s25 : Real.sqrt 5 * Real.sqrt 2 = Real.sqrt 2 * Real.sqrt 5 := mul_comm _ _
+  have a1 : ∠ pB pA pC = Real.arccos (1 / (Real.sqrt 2 * Real.sqrt 5)) := by
+    apply ang <;> rw [ip] <;> simp [pA, pB, pC, pD] <;> norm_num
+  have a2 : ∠ pC pA pD = Real.arccos (4 / (Real.sqrt 5 * Real.sqrt 5)) := by
+    apply ang <;> rw [ip] <;> simp [pA, pB, pC, pD] <;> norm_num
+  have a3 : ∠ pD pA pB = Real.arccos (1 / (Real.sqrt 5 * Real.sqrt 2)) := by
+    apply ang <;> rw [ip] <;> simp [pA, pB, pC, pD] <;> norm_num
+  have b1 : ∠ pA pB pC = Real.arccos (1 / (Real.sqrt 2 * Real.sqrt 5)) := by
+    apply ang <;> rw [ip] <;> simp [pA, pB, pC, pD] <;> norm_num
+  have b2 : ∠ pC pB pD = Real.arccos (4 / (Real.sqrt 5 * Real.sqrt 5)) := by
+    apply ang <;> rw [ip] <;> simp [pA, pB, pC, pD] <;> norm_num
+  have b3 : ∠ pD pB pA = Real.arccos (1 / (Real.sqrt 5 * Real.sqrt 2)) := by
+    apply ang <;> rw [ip] <;> simp [pA, pB, pC, pD] <;> norm_num
+  have c1 : ∠ pA pC pB = Real.arccos (4 / (Real.sqrt 5 * Real.sqrt 5)) := by
+    apply ang <;> rw [ip] <;> simp [pA, pB, pC, pD] <;> norm_num
+  have c2 : ∠ pB pC pD = Real.arccos (1 / (Real.sqrt 5 * Real.sqrt 2)) := by
+    apply ang <;> rw [ip] <;> simp [pA, pB, pC, pD] <;> norm_num
+  have c3 : ∠ pD pC pA = Real.arccos (1 / (Real.sqrt 2 * Real.sqrt 5)) := by
+    apply ang <;> rw [ip] <;> simp [pA, pB, pC, pD] <;> norm_num
+  have d1 : ∠ pA pD pB = Real.arccos (4 / (Real.sqrt 5 * Real.sqrt 5)) := by
+    apply ang <;> rw [ip] <;> simp [pA, pB, pC, pD] <;> norm_num
+  have d2 : ∠ pB pD pC = Real.arccos (1 / (Real.sqrt 5 * Real.sqrt 2)) := by
+    apply ang <;> rw [ip] <;> simp [pA, pB, pC, pD] <;> norm_num
+  have d3 : ∠ pC pD pA = Real.arccos (1 / (Real.sqrt 2 * Real.sqrt 5)) := by
+    apply ang <;> rw [ip] <;> simp [pA, pB, pC, pD] <;> norm_num
+  have d3' : ∠ pA pD pC = Real.arccos (1 / (Real.sqrt 2 * Real.sqrt 5)) := by
+    rw [EuclideanGeometry.angle_comm]; exact d3
+  rw [a2, d3', c3] at t
+  have r := h pA pB pC pD hind (by rw [a1, a2, a3, s25]; linarith)
+    (by rw [b1, b2, b3, s25]; linarith) (by rw [c1, c2, c3, s25]; linarith)
+    (by rw [d1, d2, d3, s25]; linarith)
+  have hd := r.1
+  rw [EuclideanSpace.dist_eq, EuclideanSpace.dist_eq] at hd
+  simp [Fin.sum_univ_three, pA, pB, pC, Real.dist_eq] at hd
+  norm_num at hd

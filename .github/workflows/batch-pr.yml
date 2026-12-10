@@ -279,9 +279,17 @@ jobs:
           SITE_REMOTE_WAVES: ${{ vars.SITE_REMOTE_WAVES || '0' }}
           SITE_REMOTE_ACCEPT: ${{ vars.SITE_REMOTE_ACCEPT || 'check' }}
           SITE_REMOTE_FAULT: ${{ vars.SITE_REMOTE_FAULT || 'defer' }}
+          # a land-mode claim's waves (tools/site_batch_remote.sh): every SITE_WAVE_SECONDS, and when the server has nothing
+          # in flight once SITE_WAVE_MIN_SECONDS passed since the last (variables; defaults 150 and 0: as before). Fewer,
+          # bigger [site] pushes leave the shared push gap's slots to the batch groups (9 Dec: the lanes took 19-21 of 24)
+          BATCH_WAVE_SECONDS: ${{ vars.SITE_WAVE_SECONDS || '150' }}
+          SITE_WAVE_MIN_SECONDS: ${{ vars.SITE_WAVE_MIN_SECONDS || '0' }}
           # the open-batch list shared between the jobs (tools/batch_lib.sh shared_open_batches): the repository variable
           # BATCH_LIST_SHARE=0 turns it off (each job lists by itself, as before) if its tags stay unreadable
           BATCH_LIST_SHARE: ${{ vars.BATCH_LIST_SHARE || '1' }}
+          BATCH_BLOCKERS_FIRST: ${{ vars.BATCH_BLOCKERS_FIRST || '1' }}   # (0: blockers first off, tools/batch_pr.sh)
+          BATCH_BLOCKERS_PER_PASS: ${{ vars.BATCH_BLOCKERS_PER_PASS || '4' }}
+          BATCH_BLOCKERS_SHARE: ${{ vars.BATCH_BLOCKERS_SHARE || '50' }}   # (percent of a pass blockers may start in)
         run: |
           set -o pipefail
           date +%s > "$RUNNER_TEMP/work-start"

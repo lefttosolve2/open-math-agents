@@ -1,4526 +1,777 @@
 import OMAReductions.R_oeis_a209312_R1
 import Mathlib
 
-/-!
-Proof of `OMA.R_oeis_a209312_R1.H1` (`2 < n ≤ 3000` case of OEIS A209312).
+/-! Step H1 of oeis-a209312.R1: for `2 < n ≤ 3000` some practical `p < n` has `n - p` and `n + p`
+both prime or both practical. For each `n` the file gives `p`. Primality is checked by trial
+division (`isPB`, sound by `Nat.prime_def_le_sqrt`). Practicality is checked from the exact list of
+divisors in increasing order: every divisor is at most one plus the sum of the earlier ones
+(`condOk`), which gives every `k ≤ σ(m)` as a sum of distinct divisors (`reach_gen`); the list is
+complete because each `d ≤ √m` dividing `m` has `d` and `m / d` in it. -/
 
-For each `3 ≤ n ≤ 3000`, we exhibit a certified practical number `p < n` such that either
-`n - p` and `n + p` are both certified prime (using trial division up to `53`, valid up to
-`3480 < 59^2`), or `n - p` and `n + p` are both certified practical via Stewart's
-prime-power factorization criterion (`practical_mul_prime_pow`).
--/
-
-namespace OeisA209312H1
+namespace OMA.A209312H1
 
 open OMA.S_oeis_a209312
 
-private def sp0 : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19]
-private def sp1 : List ℕ := [23, 29, 31, 37, 41, 43, 47, 53]
-private def smallPrimes : List ℕ := sp0 ++ sp1
+def isPB (n : ℕ) : Bool :=
+  decide (2 ≤ n) && (List.range' 2 (Nat.sqrt n - 1)).all (fun d => n % d != 0)
 
-private def firstDiv (ps : List ℕ) (m : ℕ) : Option ℕ :=
-  match ps with
-  | [] => none
-  | p :: rest => if m % p = 0 then some p else firstDiv rest m
+theorem isPB_sound (n : ℕ) (h : isPB n = true) : n.Prime := by
+  rw [Nat.prime_def_le_sqrt]
+  simp only [isPB, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range'_1,
+    bne_iff_ne, ne_eq] at h
+  obtain ⟨h2, h⟩ := h
+  exact ⟨h2, fun m hm hms hdvd => h m ⟨hm, by omega⟩ (Nat.mod_eq_zero_of_dvd hdvd)⟩
 
-private def isPrimeFast (m : ℕ) : Bool :=
-  if m ≤ 1 then false
-  else
-    match firstDiv smallPrimes m with
-    | none => true
-    | some p => p == m
+def condOk : ℕ → List ℕ → Bool
+  | _, [] => true
+  | S, d :: ds => decide (d ≤ S + 1) && condOk (S + d) ds
 
-private def isPrime120 (q : ℕ) : Bool :=
-  Nat.ble 2 q && Nat.ble q 120 &&
-  match firstDiv [2, 3, 5, 7] q with
-  | none => true
-  | some p => p == q
-
-private lemma sp0_prime : ∀ p ∈ sp0, Nat.Prime p := by decide
-private lemma sp1_prime : ∀ p ∈ sp1, Nat.Prime p := by decide
-private lemma smallPrimes_prime : ∀ p ∈ smallPrimes, Nat.Prime p := by
-  intro p hp
-  rcases List.mem_append.mp hp with h | h
-  · exact sp0_prime p h
-  · exact sp1_prime p h
-
-private lemma small4_prime : ∀ p ∈ ([2, 3, 5, 7] : List ℕ), Nat.Prime p := by decide
-private lemma small4_le10 : ∀ d : ℕ, 2 ≤ d → d ≤ 10 → Nat.Prime d → d ∈ ([2, 3, 5, 7] : List ℕ) := by decide
-
-private def checkSmallSpan (lo : ℕ) : ℕ → Bool
-  | 0 => true
-  | n + 1 =>
-    let d := lo + n
-    (!(firstDiv [2, 3, 5, 7, 11] d).isNone || (d ∈ smallPrimes)) && checkSmallSpan lo n
-
-private lemma smallSpan0 : checkSmallSpan 12 25 = true := by rfl
-private lemma smallSpan1 : checkSmallSpan 37 22 = true := by rfl
-
-private lemma firstDiv_none {ps : List ℕ} {m : ℕ} (h : firstDiv ps m = none) :
-    ∀ p ∈ ps, ¬ p ∣ m := by
-  induction ps with
-  | nil => intro p hp; simp at hp
-  | cons q rest ih =>
-    by_cases hq : m % q = 0
-    · simp [firstDiv, hq] at h
-    · simp only [firstDiv, hq, ↓reduceIte] at h
-      intro p hp
-      rcases List.mem_cons.mp hp with rfl | hp_rest
-      · exact fun hd => hq (Nat.dvd_iff_mod_eq_zero.mp hd)
-      · exact ih h p hp_rest
-
-private lemma firstDiv_some {ps : List ℕ} {m p : ℕ} (h : firstDiv ps m = some p) :
-    p ∈ ps ∧ p ∣ m := by
-  induction ps with
-  | nil => simp [firstDiv] at h
-  | cons q rest ih =>
-    by_cases hq : m % q = 0
-    · simp only [firstDiv, hq, ↓reduceIte, Option.some.injEq] at h
-      subst h
-      exact ⟨List.mem_cons_self, Nat.dvd_of_mod_eq_zero hq⟩
-    · simp only [firstDiv, hq, ↓reduceIte] at h
-      obtain ⟨hm, hd⟩ := ih h
-      exact ⟨List.mem_cons_of_mem _ hm, hd⟩
-
-private lemma checkSmallSpan_spec : ∀ lo n d : ℕ,
-    checkSmallSpan lo n = true → lo ≤ d → d < lo + n →
-    (firstDiv [2, 3, 5, 7, 11] d = none → d ∈ smallPrimes) := by
-  intro lo n
-  induction n with
-  | zero => intro d _ h1 h2; omega
-  | succ n ih =>
-    intro d hchk h1 h2 hnone
-    simp only [checkSmallSpan, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true',
-      decide_eq_true_eq] at hchk
-    by_cases hd : d = lo + n
-    · subst hd
-      rcases hchk.1 with hnot | hmem
-      · simp [hnone] at hnot
-      · exact hmem
-    · exact ih d hchk.2 h1 (by omega) hnone
-
-private lemma smallPrimes_le11 : ∀ d : ℕ, 2 ≤ d → d ≤ 11 → Nat.Prime d → d ∈ smallPrimes := by decide
-
-private lemma smallPrimes_complete : ∀ d : ℕ, 2 ≤ d → d ≤ 58 → Nat.Prime d → d ∈ smallPrimes := by
-  intro d hd2 hd58 hp
-  by_cases h11 : d ≤ 11
-  · exact smallPrimes_le11 d hd2 h11 hp
-  · have hnone : firstDiv [2, 3, 5, 7, 11] d = none := by
-      cases hfd : firstDiv [2, 3, 5, 7, 11] d with
-      | none => rfl
-      | some p =>
-        obtain ⟨hmem, hdvd⟩ := firstDiv_some hfd
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
-        rcases hp.eq_one_or_self_of_dvd p hdvd with h1 | heq
-        · rcases hmem with rfl | rfl | rfl | rfl | rfl <;> omega
-        · rcases hmem with rfl | rfl | rfl | rfl | rfl <;> omega
-    by_cases s0 : d < 37
-    · exact checkSmallSpan_spec 12 25 d smallSpan0 (by omega) s0 hnone
-    · exact checkSmallSpan_spec 37 22 d smallSpan1 (by omega) (by omega) hnone
-
-private lemma isPrimeFast_sound {m : ℕ} (hm : m ≤ 3480) (h : isPrimeFast m = true) :
-    m.Prime := by
-  by_cases hm1 : m ≤ 1
-  · simp [isPrimeFast, hm1] at h
-  · simp only [isPrimeFast, show ¬ m ≤ 1 by omega, ↓reduceIte] at h
-    cases hfd : firstDiv smallPrimes m with
-    | none =>
-      have hno := firstDiv_none hfd
-      by_contra hnp
-      have hp : m.minFac.Prime := Nat.minFac_prime (by omega)
-      have hsq : m.minFac ^ 2 ≤ m := Nat.minFac_sq_le_self (by omega) hnp
-      have hle : m.minFac ≤ 58 := by
-        by_contra hgt
-        have h59 : 59 ≤ m.minFac := by omega
-        have : 59 ^ 2 ≤ m.minFac ^ 2 := Nat.pow_le_pow_left h59 2
-        omega
-      exact hno m.minFac (smallPrimes_complete m.minFac hp.two_le hle hp) (Nat.minFac_dvd m)
-    | some p =>
-      rw [hfd] at h
-      simp only [beq_iff_eq] at h
-      obtain ⟨hmem, _⟩ := firstDiv_some hfd
-      rw [← h]
-      exact smallPrimes_prime p hmem
-
-private lemma isPrime120_sound {q : ℕ} (h : isPrime120 q = true) : q.Prime := by
-  simp only [isPrime120, Bool.and_eq_true, Nat.ble_eq] at h
-  rcases h with ⟨⟨hq2, hq120⟩, hrest⟩
-  cases hfd : firstDiv [2, 3, 5, 7] q with
-  | none =>
-    have hno := firstDiv_none hfd
-    by_contra hnp
-    have hp : q.minFac.Prime := Nat.minFac_prime (by omega)
-    have hsq : q.minFac ^ 2 ≤ q := Nat.minFac_sq_le_self (by omega) hnp
-    have hle : q.minFac ≤ 10 := by
-      by_contra hgt
-      have h11 : 11 ≤ q.minFac := by omega
-      have : 11 ^ 2 ≤ q.minFac ^ 2 := Nat.pow_le_pow_left h11 2
-      omega
-    exact hno q.minFac (small4_le10 q.minFac hp.two_le hle hp) (Nat.minFac_dvd q)
-  | some p =>
-    rw [hfd] at hrest
-    simp only [beq_iff_eq] at hrest
-    obtain ⟨hmem, _⟩ := firstDiv_some hfd
-    rw [← hrest]
-    exact small4_prime p hmem
-
-private def geomSum (p : ℕ) : ℕ → ℕ
-  | 0 => 1
-  | e + 1 => geomSum p e + p ^ (e + 1)
-
-private lemma geomSum_eq (p e : ℕ) : geomSum p e = ∑ i ∈ Finset.range (e + 1), p ^ i := by
-  induction e with
-  | zero => simp [geomSum]
-  | succ e ih => rw [geomSum, Finset.sum_range_succ, ih]
-
-private lemma geomSum_succ_alt (p n : ℕ) : geomSum p (n + 1) = 1 + p * geomSum p n := by
-  induction n with
-  | zero => simp [geomSum]
-  | succ n ih =>
-    calc
-      geomSum p (n + 2) = geomSum p (n + 1) + p ^ (n + 2) := rfl
-      _ = (1 + p * geomSum p n) + p * p ^ (n + 1) := by rw [ih]; ring
-      _ = 1 + p * (geomSum p n + p ^ (n + 1)) := by ring
-      _ = 1 + p * geomSum p (n + 1) := by rfl
-
-private lemma pow_le_geom_succ (p S n : ℕ) (hp : p ≤ S + 1) :
-    p ^ (n + 1) ≤ S * geomSum p n + 1 := by
-  induction n with
-  | zero => simpa [geomSum] using hp
-  | succ n ih =>
-    calc
-      p ^ (n + 2) = p * p ^ (n + 1) := by ring
-      _ ≤ p * (S * geomSum p n + 1) := Nat.mul_le_mul_left p ih
-      _ = S * (p * geomSum p n) + p := by ring
-      _ ≤ S * (p * geomSum p n) + (S + 1) := by omega
-      _ = S * (1 + p * geomSum p n) + 1 := by ring
-      _ = S * geomSum p (n + 1) + 1 := by rw [geomSum_succ_alt]
-
-private lemma practical_one : Practical 1 := by
-  refine ⟨by decide, fun k hk => ?_⟩
-  have hsum : (∑ d ∈ (1 : ℕ).divisors, d) = 1 := by decide
-  rw [hsum] at hk
-  rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hk with rfl | rfl
-  · exact ⟨∅, Finset.empty_subset _, by simp⟩
-  · exact ⟨{1}, by simp, by simp⟩
-
-private def layer (m p n : ℕ) : Finset ℕ :=
-  (Finset.range (n + 1)).biUnion fun i => m.divisors.image (· * p ^ i)
-
-private lemma layer_subset {m p e n : ℕ} (hm : 0 < m) (hp : p.Prime) (hne : n ≤ e) :
-    layer m p n ⊆ (m * p ^ e).divisors := by
-  intro x hx
-  simp only [layer, Finset.mem_biUnion, Finset.mem_range, Finset.mem_image] at hx
-  rcases hx with ⟨i, hi, d, hd, rfl⟩
-  exact Nat.mem_divisors.mpr
-    ⟨mul_dvd_mul (Nat.dvd_of_mem_divisors hd) (Nat.pow_dvd_pow p (by omega)),
-     (Nat.mul_pos hm (pow_pos hp.pos e)).ne'⟩
-
-private lemma layer_disjoint {m p : ℕ} (hp : p.Prime) (hndvd : ¬ p ∣ m) (n : ℕ) :
-    Disjoint (layer m p n) (m.divisors.image (· * p ^ (n + 1))) := by
-  rw [Finset.disjoint_left]
-  intro x hx1 hx2
-  simp only [layer, Finset.mem_biUnion, Finset.mem_range, Finset.mem_image] at hx1 hx2
-  rcases hx1 with ⟨i, hi, d₁, hd₁, h1⟩
-  rcases hx2 with ⟨d₂, hd₂, h2⟩
-  have h_eq : d₁ * p ^ i = (d₂ * p ^ (n + 1 - i)) * p ^ i := by
-    calc
-      d₁ * p ^ i = x := h1
-      _ = d₂ * p ^ (n + 1) := h2.symm
-      _ = d₂ * (p ^ (n + 1 - i) * p ^ i) := by rw [← pow_add, Nat.sub_add_cancel (by omega)]
-      _ = (d₂ * p ^ (n + 1 - i)) * p ^ i := by ring
-  have hd_eq : d₁ = d₂ * p ^ (n + 1 - i) :=
-    Nat.eq_of_mul_eq_mul_right (pow_pos hp.pos i) h_eq
-  have hp_dvd_pow : p ∣ p ^ (n + 1 - i) := dvd_pow_self p (by omega)
-  have hp_dvd_d1 : p ∣ d₁ := hd_eq ▸ dvd_mul_of_dvd_right hp_dvd_pow d₂
-  exact hndvd (hp_dvd_d1.trans (Nat.dvd_of_mem_divisors hd₁))
-
-private lemma layer_covers {m p S : ℕ} (hm : Practical m) (hS : ∑ d ∈ m.divisors, d = S)
-    (hp : p.Prime) (hndvd : ¬ p ∣ m) (hle : p ≤ S + 1) :
-    ∀ n k : ℕ, k ≤ S * geomSum p n → ∃ s ⊆ layer m p n, ∑ x ∈ s, x = k := by
-  intro n
-  induction n with
-  | zero =>
-    intro k hk
-    have hkS : k ≤ S := by simpa [geomSum] using hk
-    obtain ⟨s, hs, hsum⟩ := hm.2 k (hS ▸ hkS)
-    refine ⟨s, fun x hx => ?_, hsum⟩
-    simp only [layer, Finset.mem_biUnion, Finset.mem_range, Finset.mem_image]
-    exact ⟨0, by omega, x, hs hx, by simp⟩
-  | succ n ih =>
-    intro k hk
-    let T := S * geomSum p n
-    let P := p ^ (n + 1)
-    have hP_pos : 0 < P := pow_pos hp.pos (n + 1)
-    have hT_eq : S * geomSum p (n + 1) = T + S * P := by
-      change S * (geomSum p n + P) = S * geomSum p n + S * P
-      ring
-    have hk' : k ≤ T + S * P := hT_eq ▸ hk
-    let q := min S (k / P)
-    let r := k - q * P
-    have hq_le : q ≤ S := min_le_left _ _
-    have hqp_le : q * P ≤ k := by
-      by_cases hdiv : k / P ≤ S
-      · have hq : q = k / P := min_eq_right hdiv
-        rw [hq]
-        exact Nat.div_mul_le_self k P
-      · have hq : q = S := min_eq_left (by omega)
-        rw [hq]
-        exact le_trans (Nat.mul_le_mul_right P (by omega : S ≤ k / P)) (Nat.div_mul_le_self k P)
-    have hpow_le : P ≤ T + 1 := pow_le_geom_succ p S n hle
-    have hr_le : r ≤ T := by
-      by_cases hdiv : k / P ≤ S
-      · have hq : q = k / P := min_eq_right hdiv
-        have hdm := Nat.div_add_mod k P
-        have hmod : k % P < P := Nat.mod_lt k hP_pos
-        dsimp [r]
-        rw [hq]
-        rw [mul_comm P (k / P)] at hdm
-        omega
-      · have hq : q = S := min_eq_left (by omega)
-        dsimp [r]
-        rw [hq]
-        omega
-    obtain ⟨s₀, hs₀, hsum₀⟩ := hm.2 q (hS ▸ hq_le)
-    obtain ⟨s₁, hs₁, hsum₁⟩ := ih r hr_le
-    let s₀' := s₀.image (· * P)
-    have hs₀' : s₀' ⊆ m.divisors.image (· * P) := Finset.image_subset_image hs₀
-    have hdisj : Disjoint s₁ s₀' := (layer_disjoint hp hndvd n).mono hs₁ hs₀'
-    refine ⟨s₁ ∪ s₀', ?_, ?_⟩
-    · intro x hx
-      rcases Finset.mem_union.mp hx with hx1 | hx0
-      · have hmem := hs₁ hx1
-        simp only [layer, Finset.mem_biUnion, Finset.mem_range, Finset.mem_image] at hmem ⊢
-        rcases hmem with ⟨i, hi, d, hd, hdx⟩
-        exact ⟨i, by omega, d, hd, hdx⟩
-      · have hmem := hs₀' hx0
-        simp only [layer, Finset.mem_biUnion, Finset.mem_range, Finset.mem_image] at hmem ⊢
-        rcases hmem with ⟨d, hd, hdx⟩
-        exact ⟨n + 1, by omega, d, hd, hdx⟩
-    · rw [Finset.sum_union hdisj, hsum₁]
-      have hinj : Function.Injective (· * P) := fun a b hab => Nat.eq_of_mul_eq_mul_right hP_pos hab
-      rw [Finset.sum_image (fun a _ b _ hab => hinj hab), ← Finset.sum_mul, hsum₀]
-      omega
-
-private lemma practical_mul_prime_pow {m p e S : ℕ} (hm : Practical m)
-    (hS : ∑ d ∈ m.divisors, d = S) (hp : p.Prime) (hndvd : ¬ p ∣ m) (hle : p ≤ S + 1) :
-    Practical (m * p ^ e) ∧ ∑ d ∈ (m * p ^ e).divisors, d = S * geomSum p e := by
-  have hcop : Nat.Coprime m (p ^ e) := (hp.coprime_iff_not_dvd.mpr hndvd).symm.pow_right e
-  have hsum : ∑ d ∈ (m * p ^ e).divisors, d = S * geomSum p e := by
-    rw [hcop.sum_divisors_mul, Nat.sum_divisors_prime_pow hp, hS, geomSum_eq]
-  refine ⟨⟨Nat.mul_pos hm.1 (pow_pos hp.pos e), fun k hk => ?_⟩, hsum⟩
-  obtain ⟨s, hs, hksum⟩ := layer_covers hm hS hp hndvd hle e k (hsum ▸ hk)
-  exact ⟨s, hs.trans (layer_subset hm.1 hp le_rfl), hksum⟩
-
-private def checkPracAux (m S : ℕ) : List (ℕ × ℕ) → ℕ → Bool
-  | [], target => m == target
-  | (p, e) :: rest, target =>
-    isPrime120 p && Nat.ble 1 e && !(m % p == 0) && Nat.ble p (S + 1) &&
-      checkPracAux (m * p ^ e) (S * geomSum p e) rest target
-
-private def checkPrac (target : ℕ) (cs : List (ℕ × ℕ)) : Bool :=
-  checkPracAux 1 1 cs target
-
-private lemma checkPracAux_sound : ∀ (cs : List (ℕ × ℕ)) (m S target : ℕ),
-    Practical m → (∑ d ∈ m.divisors, d = S) →
-    checkPracAux m S cs target = true → Practical target := by
-  intro cs
-  induction cs with
+theorem reach_gen : ∀ (l : List ℕ) (S : ℕ) (T : Finset ℕ),
+    (∀ k ≤ S, ∃ s ⊆ T, ∑ d ∈ s, d = k) → (∀ d ∈ l, d ∉ T) → l.Nodup → condOk S l = true →
+    ∀ k ≤ S + l.sum, ∃ s ⊆ T ∪ l.toFinset, ∑ d ∈ s, d = k := by
+  intro l
+  induction l with
   | nil =>
-    intro m S target hm _ h
-    simp only [checkPracAux, beq_iff_eq] at h
-    exact h ▸ hm
-  | cons pe rest ih =>
-    rcases pe with ⟨p, e⟩
-    intro m S target hm hS h
-    simp only [checkPracAux, Bool.and_eq_true, Bool.not_eq_true', Nat.ble_eq] at h
-    rcases h with ⟨⟨⟨⟨hp120, he1⟩, hmod⟩, hple⟩, hrest⟩
-    have hp : p.Prime := isPrime120_sound hp120
-    have hndvd : ¬ p ∣ m := fun hd => by simp [Nat.dvd_iff_mod_eq_zero.mp hd] at hmod
-    obtain ⟨hm', hS'⟩ := practical_mul_prime_pow hm hS hp hndvd hple (e := e)
-    exact ih (m * p ^ e) (S * geomSum p e) target hm' hS' hrest
+    intro S T hT _ _ _ k hk
+    obtain ⟨s, hs, hsum⟩ := hT k (by simpa using hk)
+    exact ⟨s, by simpa using hs, hsum⟩
+  | cons d ds ih =>
+    intro S T hT hdis hnd hc k hk
+    simp only [condOk, Bool.and_eq_true, decide_eq_true_eq] at hc
+    obtain ⟨hd, hc⟩ := hc
+    rw [List.nodup_cons] at hnd
+    have hT' : ∀ k ≤ S + d, ∃ s ⊆ insert d T, ∑ x ∈ s, x = k := by
+      intro k hk
+      by_cases hkS : k ≤ S
+      · obtain ⟨s, hs, hsum⟩ := hT k hkS
+        exact ⟨s, hs.trans (Finset.subset_insert _ _), hsum⟩
+      · obtain ⟨s, hs, hsum⟩ := hT (k - d) (by omega)
+        have hdn : d ∉ s := fun h => hdis d List.mem_cons_self (hs h)
+        refine ⟨insert d s, Finset.insert_subset_insert _ hs, ?_⟩
+        rw [Finset.sum_insert hdn, hsum]
+        omega
+    have hdis' : ∀ x ∈ ds, x ∉ insert d T := by
+      intro x hx hxT
+      rcases Finset.mem_insert.mp hxT with rfl | hxT
+      · exact hnd.1 hx
+      · exact hdis x (List.mem_cons_of_mem _ hx) hxT
+    obtain ⟨s, hs, hsum⟩ := ih (S + d) (insert d T) hT' hdis' hnd.2 hc k
+      (by simp only [List.sum_cons] at hk; omega)
+    refine ⟨s, ?_, hsum⟩
+    intro x hx
+    have := hs hx
+    simp only [Finset.mem_union, Finset.mem_insert, List.mem_toFinset, List.mem_cons] at this ⊢
+    tauto
 
-private lemma checkPrac_sound (target : ℕ) (cs : List (ℕ × ℕ))
-    (h : checkPrac target cs = true) : Practical target :=
-  checkPracAux_sound cs 1 1 target practical_one (by decide) h
+def divOk (q : ℕ) (l : List ℕ) : Bool :=
+  decide (0 < q) && l.all (fun d => decide (0 < d) && q % d == 0) &&
+    (List.range' 1 (Nat.sqrt q)).all (fun d => q % d != 0 || (decide (d ∈ l) && decide (q / d ∈ l))) &&
+    decide l.Nodup && condOk 0 l
 
-private inductive WitEntry where
-  | prime (p : ℕ) (cp : List (ℕ × ℕ))
-  | prac (p : ℕ) (cp ca cb : List (ℕ × ℕ))
+theorem practical_of (q : ℕ) (l : List ℕ) (h : divOk q l = true) : Practical q := by
+  simp only [divOk, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, beq_iff_eq,
+    Bool.or_eq_true, bne_iff_ne, ne_eq, List.mem_range'_1] at h
+  obtain ⟨⟨⟨⟨hq, hl⟩, hcomp⟩, hnd⟩, hc⟩ := h
+  have hsmall : ∀ e, 0 < e → e ≤ Nat.sqrt q → e ∣ q → e ∈ l ∧ q / e ∈ l := by
+    intro e he hes hdq
+    rcases hcomp e ⟨he, by omega⟩ with h | h
+    · exact absurd (Nat.mod_eq_zero_of_dvd hdq) h
+    · exact h
+  have hdivs : l.toFinset = q.divisors := by
+    ext d
+    simp only [List.mem_toFinset, Nat.mem_divisors]
+    constructor
+    · intro hd
+      exact ⟨Nat.dvd_of_mod_eq_zero (hl d hd).2, by omega⟩
+    · rintro ⟨hdq, -⟩
+      have hd0 : 0 < d := Nat.pos_of_ne_zero (by rintro rfl; simp at hdq; omega)
+      by_cases hds : d ≤ Nat.sqrt q
+      · exact (hsmall d hd0 hds hdq).1
+      · obtain ⟨e, he⟩ := hdq
+        have he0 : 0 < e := Nat.pos_of_ne_zero (by rintro rfl; simp at he; omega)
+        have hes : e ≤ Nat.sqrt q := by
+          by_contra hc
+          have h1 : q < (Nat.sqrt q + 1) * (Nat.sqrt q + 1) := Nat.lt_succ_sqrt q
+          have h2 : (Nat.sqrt q + 1) * (Nat.sqrt q + 1) ≤ d * e :=
+            Nat.mul_le_mul (by omega) (by omega)
+          rw [← he] at h2
+          omega
+        have hed : e ∣ q := ⟨d, by rw [he, Nat.mul_comm]⟩
+        have := (hsmall e he0 hes hed).2
+        rwa [he, Nat.mul_div_cancel _ he0] at this
+  refine ⟨hq, fun k hk => ?_⟩
+  rw [← hdivs] at hk ⊢
+  rw [List.sum_toFinset _ hnd] at hk
+  obtain ⟨s, hs, hsum⟩ := reach_gen l 0 ∅ (fun k hk => ⟨∅, by simp, by simp; omega⟩) (by simp) hnd
+    hc k (by simpa using hk)
+  exact ⟨s, by simpa using hs, hsum⟩
 
-private def checkWitEntry (n : ℕ) : WitEntry → Bool
-  | .prime p cp =>
-    Nat.ble (p + 1) n && Nat.ble (n + p) 3480 &&
-    checkPrac p cp && isPrimeFast (n - p) && isPrimeFast (n + p)
-  | .prac p cp ca cb =>
-    Nat.ble (p + 1) n &&
-    checkPrac p cp && checkPrac (n - p) ca && checkPrac (n + p) cb
 
-private lemma checkWitEntry_sound (n : ℕ) (w : WitEntry) (h : checkWitEntry n w = true) :
-    0 < a n := by
-  have hpos : ∃ p, P n p := by
-    cases w with
-    | prime p cp =>
-      simp only [checkWitEntry, Bool.and_eq_true, Nat.ble_eq] at h
-      rcases h with ⟨⟨⟨⟨hpn, hbd⟩, hcp⟩, ha⟩, hb⟩
-      refine ⟨p, checkPrac_sound p cp hcp, by omega, Or.inl ⟨?_, ?_⟩⟩
-      · exact isPrimeFast_sound (by omega) ha
-      · exact isPrimeFast_sound (by omega) hb
-    | prac p cp ca cb =>
-      simp only [checkWitEntry, Bool.and_eq_true, Nat.ble_eq] at h
-      rcases h with ⟨⟨⟨hpn, hcp⟩, hca⟩, hcb⟩
-      exact ⟨p, checkPrac_sound p cp hcp, by omega,
-        Or.inr ⟨checkPrac_sound (n - p) ca hca, checkPrac_sound (n + p) cb hcb⟩⟩
-  rcases hpos with ⟨p, hp⟩
-  have hfin : ({t : ℕ | P n t} : Set ℕ).Finite :=
-    (Finset.finite_toSet (Finset.range n)).subset fun t ht => Finset.mem_range.mpr ht.2.1
-  exact (Set.ncard_pos hfin).mpr ⟨p, hp⟩
+set_option maxRecDepth 100000 in
+def Q0 : List (ℕ × List ℕ) :=
+  [(1, [1]),
+   (2, [1, 2]),
+   (4, [1, 2, 4]),
+   (6, [1, 2, 3, 6]),
+   (8, [1, 2, 4, 8]),
+   (12, [1, 2, 3, 4, 6, 12]),
+   (16, [1, 2, 4, 8, 16]),
+   (18, [1, 2, 3, 6, 9, 18]),
+   (20, [1, 2, 4, 5, 10, 20]),
+   (24, [1, 2, 3, 4, 6, 8, 12, 24]),
+   (28, [1, 2, 4, 7, 14, 28]),
+   (30, [1, 2, 3, 5, 6, 10, 15, 30]),
+   (32, [1, 2, 4, 8, 16, 32]),
+   (36, [1, 2, 3, 4, 6, 9, 12, 18, 36]),
+   (40, [1, 2, 4, 5, 8, 10, 20, 40]),
+   (42, [1, 2, 3, 6, 7, 14, 21, 42]),
+   (48, [1, 2, 3, 4, 6, 8, 12, 16, 24, 48]),
+   (54, [1, 2, 3, 6, 9, 18, 27, 54]),
+   (56, [1, 2, 4, 7, 8, 14, 28, 56]),
+   (60, [1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60]),
+   (64, [1, 2, 4, 8, 16, 32, 64]),
+   (66, [1, 2, 3, 6, 11, 22, 33, 66]),
+   (72, [1, 2, 3, 4, 6, 8, 9, 12, 18, 24, 36, 72]),
+   (78, [1, 2, 3, 6, 13, 26, 39, 78]),
+   (80, [1, 2, 4, 5, 8, 10, 16, 20, 40, 80]),
+   (84, [1, 2, 3, 4, 6, 7, 12, 14, 21, 28, 42, 84]),
+   (88, [1, 2, 4, 8, 11, 22, 44, 88]),
+   (90, [1, 2, 3, 5, 6, 9, 10, 15, 18, 30, 45, 90]),
+   (96, [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 96]),
+   (100, [1, 2, 4, 5, 10, 20, 25, 50, 100]),
+   (104, [1, 2, 4, 8, 13, 26, 52, 104]),
+   (108, [1, 2, 3, 4, 6, 9, 12, 18, 27, 36, 54, 108]),
+   (112, [1, 2, 4, 7, 8, 14, 16, 28, 56, 112]),
+   (120, [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 24, 30, 40, 60, 120]),
+   (126, [1, 2, 3, 6, 7, 9, 14, 18, 21, 42, 63, 126]),
+   (128, [1, 2, 4, 8, 16, 32, 64, 128]),
+   (132, [1, 2, 3, 4, 6, 11, 12, 22, 33, 44, 66, 132]),
+   (140, [1, 2, 4, 5, 7, 10, 14, 20, 28, 35, 70, 140]),
+   (144, [1, 2, 3, 4, 6, 8, 9, 12, 16, 18, 24, 36, 48, 72, 144]),
+   (150, [1, 2, 3, 5, 6, 10, 15, 25, 30, 50, 75, 150]),
+   (156, [1, 2, 3, 4, 6, 12, 13, 26, 39, 52, 78, 156]),
+   (160, [1, 2, 4, 5, 8, 10, 16, 20, 32, 40, 80, 160]),
+   (162, [1, 2, 3, 6, 9, 18, 27, 54, 81, 162]),
+   (168, [1, 2, 3, 4, 6, 7, 8, 12, 14, 21, 24, 28, 42, 56, 84, 168]),
+   (176, [1, 2, 4, 8, 11, 16, 22, 44, 88, 176]),
+   (180, [1, 2, 3, 4, 5, 6, 9, 10, 12, 15, 18, 20, 30, 36, 45, 60, 90, 180]),
+   (192, [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 192]),
+   (196, [1, 2, 4, 7, 14, 28, 49, 98, 196]),
+   (198, [1, 2, 3, 6, 9, 11, 18, 22, 33, 66, 99, 198]),
+   (200, [1, 2, 4, 5, 8, 10, 20, 25, 40, 50, 100, 200]),
+   (204, [1, 2, 3, 4, 6, 12, 17, 34, 51, 68, 102, 204]),
+   (208, [1, 2, 4, 8, 13, 16, 26, 52, 104, 208]),
+   (210, [1, 2, 3, 5, 6, 7, 10, 14, 15, 21, 30, 35, 42, 70, 105, 210]),
+   (216, [1, 2, 3, 4, 6, 8, 9, 12, 18, 24, 27, 36, 54, 72, 108, 216]),
+   (220, [1, 2, 4, 5, 10, 11, 20, 22, 44, 55, 110, 220]),
+   (224, [1, 2, 4, 7, 8, 14, 16, 28, 32, 56, 112, 224]),
+   (228, [1, 2, 3, 4, 6, 12, 19, 38, 57, 76, 114, 228]),
+   (234, [1, 2, 3, 6, 9, 13, 18, 26, 39, 78, 117, 234]),
+   (240, [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 16, 20, 24, 30, 40, 48, 60, 80, 120, 240]),
+   (252, [1, 2, 3, 4, 6, 7, 9, 12, 14, 18, 21, 28, 36, 42, 63, 84, 126, 252]),
+   (256, [1, 2, 4, 8, 16, 32, 64, 128, 256]),
+   (260, [1, 2, 4, 5, 10, 13, 20, 26, 52, 65, 130, 260]),
+   (264, [1, 2, 3, 4, 6, 8, 11, 12, 22, 24, 33, 44, 66, 88, 132, 264]),
+   (270, [1, 2, 3, 5, 6, 9, 10, 15, 18, 27, 30, 45, 54, 90, 135, 270]),
+   (272, [1, 2, 4, 8, 16, 17, 34, 68, 136, 272]),
+   (276, [1, 2, 3, 4, 6, 12, 23, 46, 69, 92, 138, 276]),
+   (280, [1, 2, 4, 5, 7, 8, 10, 14, 20, 28, 35, 40, 56, 70, 140, 280]),
+   (288, [1, 2, 3, 4, 6, 8, 9, 12, 16, 18, 24, 32, 36, 48, 72, 96, 144, 288]),
+   (294, [1, 2, 3, 6, 7, 14, 21, 42, 49, 98, 147, 294]),
+   (300, [1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 25, 30, 50, 60, 75, 100, 150, 300]),
+   (304, [1, 2, 4, 8, 16, 19, 38, 76, 152, 304]),
+   (306, [1, 2, 3, 6, 9, 17, 18, 34, 51, 102, 153, 306]),
+   (308, [1, 2, 4, 7, 11, 14, 22, 28, 44, 77, 154, 308]),
+   (312, [1, 2, 3, 4, 6, 8, 12, 13, 24, 26, 39, 52, 78, 104, 156, 312]),
+   (320, [1, 2, 4, 5, 8, 10, 16, 20, 32, 40, 64, 80, 160, 320]),
+   (324, [1, 2, 3, 4, 6, 9, 12, 18, 27, 36, 54, 81, 108, 162, 324]),
+   (330, [1, 2, 3, 5, 6, 10, 11, 15, 22, 30, 33, 55, 66, 110, 165, 330]),
+   (336, [1, 2, 3, 4, 6, 7, 8, 12, 14, 16, 21, 24, 28, 42, 48, 56, 84, 112, 168, 336]),
+   (340, [1, 2, 4, 5, 10, 17, 20, 34, 68, 85, 170, 340]),
+   (342, [1, 2, 3, 6, 9, 18, 19, 38, 57, 114, 171, 342]),
+   (348, [1, 2, 3, 4, 6, 12, 29, 58, 87, 116, 174, 348]),
+   (352, [1, 2, 4, 8, 11, 16, 22, 32, 44, 88, 176, 352]),
+   (360, [1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36, 40, 45, 60, 72, 90, 120, 180, 360]),
+   (364, [1, 2, 4, 7, 13, 14, 26, 28, 52, 91, 182, 364]),
+   (368, [1, 2, 4, 8, 16, 23, 46, 92, 184, 368]),
+   (378, [1, 2, 3, 6, 7, 9, 14, 18, 21, 27, 42, 54, 63, 126, 189, 378]),
+   (380, [1, 2, 4, 5, 10, 19, 20, 38, 76, 95, 190, 380]),
+   (384, [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 384]),
+   (390, [1, 2, 3, 5, 6, 10, 13, 15, 26, 30, 39, 65, 78, 130, 195, 390]),
+   (392, [1, 2, 4, 7, 8, 14, 28, 49, 56, 98, 196, 392]),
+   (396, [1, 2, 3, 4, 6, 9, 11, 12, 18, 22, 33, 36, 44, 66, 99, 132, 198, 396]),
+   (400, [1, 2, 4, 5, 8, 10, 16, 20, 25, 40, 50, 80, 100, 200, 400]),
+   (408, [1, 2, 3, 4, 6, 8, 12, 17, 24, 34, 51, 68, 102, 136, 204, 408]),
+   (414, [1, 2, 3, 6, 9, 18, 23, 46, 69, 138, 207, 414]),
+   (416, [1, 2, 4, 8, 13, 16, 26, 32, 52, 104, 208, 416]),
+   (420, [1, 2, 3, 4, 5, 6, 7, 10, 12, 14, 15, 20, 21, 28, 30, 35, 42, 60, 70, 84, 105, 140, 210, 420]),
+   (432, [1, 2, 3, 4, 6, 8, 9, 12, 16, 18, 24, 27, 36, 48, 54, 72, 108, 144, 216, 432]),
+   (440, [1, 2, 4, 5, 8, 10, 11, 20, 22, 40, 44, 55, 88, 110, 220, 440]),
+   (448, [1, 2, 4, 7, 8, 14, 16, 28, 32, 56, 64, 112, 224, 448]),
+   (450, [1, 2, 3, 5, 6, 9, 10, 15, 18, 25, 30, 45, 50, 75, 90, 150, 225, 450]),
+   (456, [1, 2, 3, 4, 6, 8, 12, 19, 24, 38, 57, 76, 114, 152, 228, 456]),
+   (460, [1, 2, 4, 5, 10, 20, 23, 46, 92, 115, 230, 460]),
+   (462, [1, 2, 3, 6, 7, 11, 14, 21, 22, 33, 42, 66, 77, 154, 231, 462]),
+   (464, [1, 2, 4, 8, 16, 29, 58, 116, 232, 464]),
+   (468, [1, 2, 3, 4, 6, 9, 12, 13, 18, 26, 36, 39, 52, 78, 117, 156, 234, 468]),
+   (476, [1, 2, 4, 7, 14, 17, 28, 34, 68, 119, 238, 476]),
+   (480, [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 16, 20, 24, 30, 32, 40, 48, 60, 80, 96, 120, 160, 240, 480]),
+   (486, [1, 2, 3, 6, 9, 18, 27, 54, 81, 162, 243, 486]),
+   (496, [1, 2, 4, 8, 16, 31, 62, 124, 248, 496]),
+   (500, [1, 2, 4, 5, 10, 20, 25, 50, 100, 125, 250, 500]),
+   (504, [1, 2, 3, 4, 6, 7, 8, 9, 12, 14, 18, 21, 24, 28, 36, 42, 56, 63, 72, 84, 126, 168, 252, 504]),
+   (510, [1, 2, 3, 5, 6, 10, 15, 17, 30, 34, 51, 85, 102, 170, 255, 510]),
+   (512, [1, 2, 4, 8, 16, 32, 64, 128, 256, 512]),
+   (520, [1, 2, 4, 5, 8, 10, 13, 20, 26, 40, 52, 65, 104, 130, 260, 520]),
+   (522, [1, 2, 3, 6, 9, 18, 29, 58, 87, 174, 261, 522]),
+   (528, [1, 2, 3, 4, 6, 8, 11, 12, 16, 22, 24, 33, 44, 48, 66, 88, 132, 176, 264, 528]),
+   (532, [1, 2, 4, 7, 14, 19, 28, 38, 76, 133, 266, 532]),
+   (540, [1, 2, 3, 4, 5, 6, 9, 10, 12, 15, 18, 20, 27, 30, 36, 45, 54, 60, 90, 108, 135, 180, 270, 540]),
+   (544, [1, 2, 4, 8, 16, 17, 32, 34, 68, 136, 272, 544]),
+   (546, [1, 2, 3, 6, 7, 13, 14, 21, 26, 39, 42, 78, 91, 182, 273, 546]),
+   (552, [1, 2, 3, 4, 6, 8, 12, 23, 24, 46, 69, 92, 138, 184, 276, 552]),
+   (558, [1, 2, 3, 6, 9, 18, 31, 62, 93, 186, 279, 558]),
+   (560, [1, 2, 4, 5, 7, 8, 10, 14, 16, 20, 28, 35, 40, 56, 70, 80, 112, 140, 280, 560]),
+   (570, [1, 2, 3, 5, 6, 10, 15, 19, 30, 38, 57, 95, 114, 190, 285, 570]),
+   (576, [1, 2, 3, 4, 6, 8, 9, 12, 16, 18, 24, 32, 36, 48, 64, 72, 96, 144, 192, 288, 576]),
+   (580, [1, 2, 4, 5, 10, 20, 29, 58, 116, 145, 290, 580]),
+   (588, [1, 2, 3, 4, 6, 7, 12, 14, 21, 28, 42, 49, 84, 98, 147, 196, 294, 588]),
+   (594, [1, 2, 3, 6, 9, 11, 18, 22, 27, 33, 54, 66, 99, 198, 297, 594]),
+   (600, [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 24, 25, 30, 40, 50, 60, 75, 100, 120, 150, 200, 300, 600]),
+   (608, [1, 2, 4, 8, 16, 19, 32, 38, 76, 152, 304, 608]),
+   (612, [1, 2, 3, 4, 6, 9, 12, 17, 18, 34, 36, 51, 68, 102, 153, 204, 306, 612]),
+   (616, [1, 2, 4, 7, 8, 11, 14, 22, 28, 44, 56, 77, 88, 154, 308, 616]),
+   (620, [1, 2, 4, 5, 10, 20, 31, 62, 124, 155, 310, 620]),
+   (624, [1, 2, 3, 4, 6, 8, 12, 13, 16, 24, 26, 39, 48, 52, 78, 104, 156, 208, 312, 624]),
+   (630, [1, 2, 3, 5, 6, 7, 9, 10, 14, 15, 18, 21, 30, 35, 42, 45, 63, 70, 90, 105, 126, 210, 315, 630]),
+   (640, [1, 2, 4, 5, 8, 10, 16, 20, 32, 40, 64, 80, 128, 160, 320, 640]),
+   (644, [1, 2, 4, 7, 14, 23, 28, 46, 92, 161, 322, 644]),
+   (648, [1, 2, 3, 4, 6, 8, 9, 12, 18, 24, 27, 36, 54, 72, 81, 108, 162, 216, 324, 648]),
+   (660, [1, 2, 3, 4, 5, 6, 10, 11, 12, 15, 20, 22, 30, 33, 44, 55, 60, 66, 110, 132, 165, 220, 330, 660]),
+   (666, [1, 2, 3, 6, 9, 18, 37, 74, 111, 222, 333, 666]),
+   (672, [1, 2, 3, 4, 6, 7, 8, 12, 14, 16, 21, 24, 28, 32, 42, 48, 56, 84, 96, 112, 168, 224, 336, 672]),
+   (680, [1, 2, 4, 5, 8, 10, 17, 20, 34, 40, 68, 85, 136, 170, 340, 680]),
+   (684, [1, 2, 3, 4, 6, 9, 12, 18, 19, 36, 38, 57, 76, 114, 171, 228, 342, 684]),
+   (690, [1, 2, 3, 5, 6, 10, 15, 23, 30, 46, 69, 115, 138, 230, 345, 690]),
+   (696, [1, 2, 3, 4, 6, 8, 12, 24, 29, 58, 87, 116, 174, 232, 348, 696]),
+   (700, [1, 2, 4, 5, 7, 10, 14, 20, 25, 28, 35, 50, 70, 100, 140, 175, 350, 700]),
+   (702, [1, 2, 3, 6, 9, 13, 18, 26, 27, 39, 54, 78, 117, 234, 351, 702]),
+   (704, [1, 2, 4, 8, 11, 16, 22, 32, 44, 64, 88, 176, 352, 704]),
+   (714, [1, 2, 3, 6, 7, 14, 17, 21, 34, 42, 51, 102, 119, 238, 357, 714]),
+   (720, [1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 16, 18, 20, 24, 30, 36, 40, 45, 48, 60, 72, 80, 90, 120, 144, 180, 240, 360, 720]),
+   (726, [1, 2, 3, 6, 11, 22, 33, 66, 121, 242, 363, 726]),
+   (728, [1, 2, 4, 7, 8, 13, 14, 26, 28, 52, 56, 91, 104, 182, 364, 728]),
+   (736, [1, 2, 4, 8, 16, 23, 32, 46, 92, 184, 368, 736]),
+   (740, [1, 2, 4, 5, 10, 20, 37, 74, 148, 185, 370, 740]),
+   (744, [1, 2, 3, 4, 6, 8, 12, 24, 31, 62, 93, 124, 186, 248, 372, 744]),
+   (750, [1, 2, 3, 5, 6, 10, 15, 25, 30, 50, 75, 125, 150, 250, 375, 750]),
+   (756, [1, 2, 3, 4, 6, 7, 9, 12, 14, 18, 21, 27, 28, 36, 42, 54, 63, 84, 108, 126, 189, 252, 378, 756]),
+   (760, [1, 2, 4, 5, 8, 10, 19, 20, 38, 40, 76, 95, 152, 190, 380, 760]),
+   (768, [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 768]),
+   (780, [1, 2, 3, 4, 5, 6, 10, 12, 13, 15, 20, 26, 30, 39, 52, 60, 65, 78, 130, 156, 195, 260, 390, 780]),
+   (784, [1, 2, 4, 7, 8, 14, 16, 28, 49, 56, 98, 112, 196, 392, 784]),
+   (792, [1, 2, 3, 4, 6, 8, 9, 11, 12, 18, 22, 24, 33, 36, 44, 66, 72, 88, 99, 132, 198, 264, 396, 792]),
+   (798, [1, 2, 3, 6, 7, 14, 19, 21, 38, 42, 57, 114, 133, 266, 399, 798]),
+   (800, [1, 2, 4, 5, 8, 10, 16, 20, 25, 32, 40, 50, 80, 100, 160, 200, 400, 800]),
+   (810, [1, 2, 3, 5, 6, 9, 10, 15, 18, 27, 30, 45, 54, 81, 90, 135, 162, 270, 405, 810]),
+   (812, [1, 2, 4, 7, 14, 28, 29, 58, 116, 203, 406, 812]),
+   (816, [1, 2, 3, 4, 6, 8, 12, 16, 17, 24, 34, 48, 51, 68, 102, 136, 204, 272, 408, 816]),
+   (820, [1, 2, 4, 5, 10, 20, 41, 82, 164, 205, 410, 820]),
+   (828, [1, 2, 3, 4, 6, 9, 12, 18, 23, 36, 46, 69, 92, 138, 207, 276, 414, 828]),
+   (832, [1, 2, 4, 8, 13, 16, 26, 32, 52, 64, 104, 208, 416, 832]),
+   (840, [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 15, 20, 21, 24, 28, 30, 35, 40, 42, 56, 60, 70, 84, 105, 120, 140, 168, 210, 280, 420, 840]),
+   (858, [1, 2, 3, 6, 11, 13, 22, 26, 33, 39, 66, 78, 143, 286, 429, 858]),
+   (860, [1, 2, 4, 5, 10, 20, 43, 86, 172, 215, 430, 860]),
+   (864, [1, 2, 3, 4, 6, 8, 9, 12, 16, 18, 24, 27, 32, 36, 48, 54, 72, 96, 108, 144, 216, 288, 432, 864]),
+   (868, [1, 2, 4, 7, 14, 28, 31, 62, 124, 217, 434, 868]),
+   (870, [1, 2, 3, 5, 6, 10, 15, 29, 30, 58, 87, 145, 174, 290, 435, 870]),
+   (880, [1, 2, 4, 5, 8, 10, 11, 16, 20, 22, 40, 44, 55, 80, 88, 110, 176, 220, 440, 880]),
+   (882, [1, 2, 3, 6, 7, 9, 14, 18, 21, 42, 49, 63, 98, 126, 147, 294, 441, 882]),
+   (888, [1, 2, 3, 4, 6, 8, 12, 24, 37, 74, 111, 148, 222, 296, 444, 888]),
+   (896, [1, 2, 4, 7, 8, 14, 16, 28, 32, 56, 64, 112, 128, 224, 448, 896]),
+   (900, [1, 2, 3, 4, 5, 6, 9, 10, 12, 15, 18, 20, 25, 30, 36, 45, 50, 60, 75, 90, 100, 150, 180, 225, 300, 450, 900]),
+   (912, [1, 2, 3, 4, 6, 8, 12, 16, 19, 24, 38, 48, 57, 76, 114, 152, 228, 304, 456, 912]),
+   (918, [1, 2, 3, 6, 9, 17, 18, 27, 34, 51, 54, 102, 153, 306, 459, 918]),
+   (920, [1, 2, 4, 5, 8, 10, 20, 23, 40, 46, 92, 115, 184, 230, 460, 920]),
+   (924, [1, 2, 3, 4, 6, 7, 11, 12, 14, 21, 22, 28, 33, 42, 44, 66, 77, 84, 132, 154, 231, 308, 462, 924]),
+   (928, [1, 2, 4, 8, 16, 29, 32, 58, 116, 232, 464, 928]),
+   (936, [1, 2, 3, 4, 6, 8, 9, 12, 13, 18, 24, 26, 36, 39, 52, 72, 78, 104, 117, 156, 234, 312, 468, 936]),
+   (952, [1, 2, 4, 7, 8, 14, 17, 28, 34, 56, 68, 119, 136, 238, 476, 952]),
+   (960, [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 16, 20, 24, 30, 32, 40, 48, 60, 64, 80, 96, 120, 160, 192, 240, 320, 480, 960]),
+   (968, [1, 2, 4, 8, 11, 22, 44, 88, 121, 242, 484, 968]),
+   (972, [1, 2, 3, 4, 6, 9, 12, 18, 27, 36, 54, 81, 108, 162, 243, 324, 486, 972]),
+   (980, [1, 2, 4, 5, 7, 10, 14, 20, 28, 35, 49, 70, 98, 140, 196, 245, 490, 980]),
+   (984, [1, 2, 3, 4, 6, 8, 12, 24, 41, 82, 123, 164, 246, 328, 492, 984]),
+   (990, [1, 2, 3, 5, 6, 9, 10, 11, 15, 18, 22, 30, 33, 45, 55, 66, 90, 99, 110, 165, 198, 330, 495, 990]),
+   (992, [1, 2, 4, 8, 16, 31, 32, 62, 124, 248, 496, 992]),
+   (1000, [1, 2, 4, 5, 8, 10, 20, 25, 40, 50, 100, 125, 200, 250, 500, 1000]),
+   (1008, [1, 2, 3, 4, 6, 7, 8, 9, 12, 14, 16, 18, 21, 24, 28, 36, 42, 48, 56, 63, 72, 84, 112, 126, 144, 168, 252, 336, 504, 1008]),
+   (1014, [1, 2, 3, 6, 13, 26, 39, 78, 169, 338, 507, 1014]),
+   (1020, [1, 2, 3, 4, 5, 6, 10, 12, 15, 17, 20, 30, 34, 51, 60, 68, 85, 102, 170, 204, 255, 340, 510, 1020]),
+   (1024, [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024]),
+   (1026, [1, 2, 3, 6, 9, 18, 19, 27, 38, 54, 57, 114, 171, 342, 513, 1026]),
+   (1032, [1, 2, 3, 4, 6, 8, 12, 24, 43, 86, 129, 172, 258, 344, 516, 1032]),
+   (1036, [1, 2, 4, 7, 14, 28, 37, 74, 148, 259, 518, 1036]),
+   (1040, [1, 2, 4, 5, 8, 10, 13, 16, 20, 26, 40, 52, 65, 80, 104, 130, 208, 260, 520, 1040]),
+   (1044, [1, 2, 3, 4, 6, 9, 12, 18, 29, 36, 58, 87, 116, 174, 261, 348, 522, 1044]),
+   (1056, [1, 2, 3, 4, 6, 8, 11, 12, 16, 22, 24, 32, 33, 44, 48, 66, 88, 96, 132, 176, 264, 352, 528, 1056]),
+   (1064, [1, 2, 4, 7, 8, 14, 19, 28, 38, 56, 76, 133, 152, 266, 532, 1064]),
+   (1080, [1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 27, 30, 36, 40, 45, 54, 60, 72, 90, 108, 120, 135, 180, 216, 270, 360, 540, 1080]),
+   (1088, [1, 2, 4, 8, 16, 17, 32, 34, 64, 68, 136, 272, 544, 1088]),
+   (1092, [1, 2, 3, 4, 6, 7, 12, 13, 14, 21, 26, 28, 39, 42, 52, 78, 84, 91, 156, 182, 273, 364, 546, 1092]),
+   (1100, [1, 2, 4, 5, 10, 11, 20, 22, 25, 44, 50, 55, 100, 110, 220, 275, 550, 1100]),
+   (1104, [1, 2, 3, 4, 6, 8, 12, 16, 23, 24, 46, 48, 69, 92, 138, 184, 276, 368, 552, 1104]),
+   (1110, [1, 2, 3, 5, 6, 10, 15, 30, 37, 74, 111, 185, 222, 370, 555, 1110]),
+   (1116, [1, 2, 3, 4, 6, 9, 12, 18, 31, 36, 62, 93, 124, 186, 279, 372, 558, 1116]),
+   (1120, [1, 2, 4, 5, 7, 8, 10, 14, 16, 20, 28, 32, 35, 40, 56, 70, 80, 112, 140, 160, 224, 280, 560, 1120]),
+   (1122, [1, 2, 3, 6, 11, 17, 22, 33, 34, 51, 66, 102, 187, 374, 561, 1122]),
+   (1128, [1, 2, 3, 4, 6, 8, 12, 24, 47, 94, 141, 188, 282, 376, 564, 1128]),
+   (1134, [1, 2, 3, 6, 7, 9, 14, 18, 21, 27, 42, 54, 63, 81, 126, 162, 189, 378, 567, 1134]),
+   (1140, [1, 2, 3, 4, 5, 6, 10, 12, 15, 19, 20, 30, 38, 57, 60, 76, 95, 114, 190, 228, 285, 380, 570, 1140]),
+   (1144, [1, 2, 4, 8, 11, 13, 22, 26, 44, 52, 88, 104, 143, 286, 572, 1144]),
+   (1148, [1, 2, 4, 7, 14, 28, 41, 82, 164, 287, 574, 1148]),
+   (1152, [1, 2, 3, 4, 6, 8, 9, 12, 16, 18, 24, 32, 36, 48, 64, 72, 96, 128, 144, 192, 288, 384, 576, 1152]),
+   (1160, [1, 2, 4, 5, 8, 10, 20, 29, 40, 58, 116, 145, 232, 290, 580, 1160]),
+   (1176, [1, 2, 3, 4, 6, 7, 8, 12, 14, 21, 24, 28, 42, 49, 56, 84, 98, 147, 168, 196, 294, 392, 588, 1176]),
+   (1184, [1, 2, 4, 8, 16, 32, 37, 74, 148, 296, 592, 1184]),
+   (1188, [1, 2, 3, 4, 6, 9, 11, 12, 18, 22, 27, 33, 36, 44, 54, 66, 99, 108, 132, 198, 297, 396, 594, 1188]),
+   (1200, [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 16, 20, 24, 25, 30, 40, 48, 50, 60, 75, 80, 100, 120, 150, 200, 240, 300, 400, 600, 1200]),
+   (1204, [1, 2, 4, 7, 14, 28, 43, 86, 172, 301, 602, 1204]),
+   (1216, [1, 2, 4, 8, 16, 19, 32, 38, 64, 76, 152, 304, 608, 1216]),
+   (1218, [1, 2, 3, 6, 7, 14, 21, 29, 42, 58, 87, 174, 203, 406, 609, 1218]),
+   (1224, [1, 2, 3, 4, 6, 8, 9, 12, 17, 18, 24, 34, 36, 51, 68, 72, 102, 136, 153, 204, 306, 408, 612, 1224]),
+   (1230, [1, 2, 3, 5, 6, 10, 15, 30, 41, 82, 123, 205, 246, 410, 615, 1230]),
+   (1232, [1, 2, 4, 7, 8, 11, 14, 16, 22, 28, 44, 56, 77, 88, 112, 154, 176, 308, 616, 1232]),
+   (1240, [1, 2, 4, 5, 8, 10, 20, 31, 40, 62, 124, 155, 248, 310, 620, 1240]),
+   (1242, [1, 2, 3, 6, 9, 18, 23, 27, 46, 54, 69, 138, 207, 414, 621, 1242]),
+   (1248, [1, 2, 3, 4, 6, 8, 12, 13, 16, 24, 26, 32, 39, 48, 52, 78, 96, 104, 156, 208, 312, 416, 624, 1248]),
+   (1254, [1, 2, 3, 6, 11, 19, 22, 33, 38, 57, 66, 114, 209, 418, 627, 1254]),
+   (1260, [1, 2, 3, 4, 5, 6, 7, 9, 10, 12, 14, 15, 18, 20, 21, 28, 30, 35, 36, 42, 45, 60, 63, 70, 84, 90, 105, 126, 140, 180, 210, 252, 315, 420, 630, 1260]),
+   (1272, [1, 2, 3, 4, 6, 8, 12, 24, 53, 106, 159, 212, 318, 424, 636, 1272]),
+   (1280, [1, 2, 4, 5, 8, 10, 16, 20, 32, 40, 64, 80, 128, 160, 256, 320, 640, 1280]),
+   (1288, [1, 2, 4, 7, 8, 14, 23, 28, 46, 56, 92, 161, 184, 322, 644, 1288]),
+   (1290, [1, 2, 3, 5, 6, 10, 15, 30, 43, 86, 129, 215, 258, 430, 645, 1290]),
+   (1296, [1, 2, 3, 4, 6, 8, 9, 12, 16, 18, 24, 27, 36, 48, 54, 72, 81, 108, 144, 162, 216, 324, 432, 648, 1296]),
+   (1300, [1, 2, 4, 5, 10, 13, 20, 25, 26, 50, 52, 65, 100, 130, 260, 325, 650, 1300]),
+   (1302, [1, 2, 3, 6, 7, 14, 21, 31, 42, 62, 93, 186, 217, 434, 651, 1302]),
+   (1312, [1, 2, 4, 8, 16, 32, 41, 82, 164, 328, 656, 1312]),
+   (1316, [1, 2, 4, 7, 14, 28, 47, 94, 188, 329, 658, 1316]),
+   (1320, [1, 2, 3, 4, 5, 6, 8, 10, 11, 12, 15, 20, 22, 24, 30, 33, 40, 44, 55, 60, 66, 88, 110, 120, 132, 165, 220, 264, 330, 440, 660, 1320]),
+   (1326, [1, 2, 3, 6, 13, 17, 26, 34, 39, 51, 78, 102, 221, 442, 663, 1326]),
+   (1332, [1, 2, 3, 4, 6, 9, 12, 18, 36, 37, 74, 111, 148, 222, 333, 444, 666, 1332]),
+   (1344, [1, 2, 3, 4, 6, 7, 8, 12, 14, 16, 21, 24, 28, 32, 42, 48, 56, 64, 84, 96, 112, 168, 192, 224, 336, 448, 672, 1344]),
+   (1352, [1, 2, 4, 8, 13, 26, 52, 104, 169, 338, 676, 1352]),
+   (1360, [1, 2, 4, 5, 8, 10, 16, 17, 20, 34, 40, 68, 80, 85, 136, 170, 272, 340, 680, 1360]),
+   (1368, [1, 2, 3, 4, 6, 8, 9, 12, 18, 19, 24, 36, 38, 57, 72, 76, 114, 152, 171, 228, 342, 456, 684, 1368]),
+   (1372, [1, 2, 4, 7, 14, 28, 49, 98, 196, 343, 686, 1372]),
+   (1376, [1, 2, 4, 8, 16, 32, 43, 86, 172, 344, 688, 1376]),
+   (1380, [1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 23, 30, 46, 60, 69, 92, 115, 138, 230, 276, 345, 460, 690, 1380]),
+   (1386, [1, 2, 3, 6, 7, 9, 11, 14, 18, 21, 22, 33, 42, 63, 66, 77, 99, 126, 154, 198, 231, 462, 693, 1386]),
+   (1392, [1, 2, 3, 4, 6, 8, 12, 16, 24, 29, 48, 58, 87, 116, 174, 232, 348, 464, 696, 1392]),
+   (1400, [1, 2, 4, 5, 7, 8, 10, 14, 20, 25, 28, 35, 40, 50, 56, 70, 100, 140, 175, 200, 280, 350, 700, 1400]),
+   (1404, [1, 2, 3, 4, 6, 9, 12, 13, 18, 26, 27, 36, 39, 52, 54, 78, 108, 117, 156, 234, 351, 468, 702, 1404]),
+   (1408, [1, 2, 4, 8, 11, 16, 22, 32, 44, 64, 88, 128, 176, 352, 704, 1408]),
+   (1416, [1, 2, 3, 4, 6, 8, 12, 24, 59, 118, 177, 236, 354, 472, 708, 1416]),
+   (1428, [1, 2, 3, 4, 6, 7, 12, 14, 17, 21, 28, 34, 42, 51, 68, 84, 102, 119, 204, 238, 357, 476, 714, 1428]),
+   (1440, [1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 16, 18, 20, 24, 30, 32, 36, 40, 45, 48, 60, 72, 80, 90, 96, 120, 144, 160, 180, 240, 288, 360, 480, 720, 1440]),
+   (1452, [1, 2, 3, 4, 6, 11, 12, 22, 33, 44, 66, 121, 132, 242, 363, 484, 726, 1452]),
+   (1456, [1, 2, 4, 7, 8, 13, 14, 16, 26, 28, 52, 56, 91, 104, 112, 182, 208, 364, 728, 1456]),
+   (1458, [1, 2, 3, 6, 9, 18, 27, 54, 81, 162, 243, 486, 729, 1458]),
+   (1464, [1, 2, 3, 4, 6, 8, 12, 24, 61, 122, 183, 244, 366, 488, 732, 1464]),
+   (1470, [1, 2, 3, 5, 6, 7, 10, 14, 15, 21, 30, 35, 42, 49, 70, 98, 105, 147, 210, 245, 294, 490, 735, 1470]),
+   (1472, [1, 2, 4, 8, 16, 23, 32, 46, 64, 92, 184, 368, 736, 1472]),
+   (1476, [1, 2, 3, 4, 6, 9, 12, 18, 36, 41, 82, 123, 164, 246, 369, 492, 738, 1476]),
+   (1480, [1, 2, 4, 5, 8, 10, 20, 37, 40, 74, 148, 185, 296, 370, 740, 1480]),
+   (1484, [1, 2, 4, 7, 14, 28, 53, 106, 212, 371, 742, 1484]),
+   (1488, [1, 2, 3, 4, 6, 8, 12, 16, 24, 31, 48, 62, 93, 124, 186, 248, 372, 496, 744, 1488]),
+   (1496, [1, 2, 4, 8, 11, 17, 22, 34, 44, 68, 88, 136, 187, 374, 748, 1496]),
+   (1500, [1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 25, 30, 50, 60, 75, 100, 125, 150, 250, 300, 375, 500, 750, 1500]),
+   (1504, [1, 2, 4, 8, 16, 32, 47, 94, 188, 376, 752, 1504]),
+   (1512, [1, 2, 3, 4, 6, 7, 8, 9, 12, 14, 18, 21, 24, 27, 28, 36, 42, 54, 56, 63, 72, 84, 108, 126, 168, 189, 216, 252, 378, 504, 756, 1512]),
+   (1518, [1, 2, 3, 6, 11, 22, 23, 33, 46, 66, 69, 138, 253, 506, 759, 1518]),
+   (1520, [1, 2, 4, 5, 8, 10, 16, 19, 20, 38, 40, 76, 80, 95, 152, 190, 304, 380, 760, 1520]),
+   (1530, [1, 2, 3, 5, 6, 9, 10, 15, 17, 18, 30, 34, 45, 51, 85, 90, 102, 153, 170, 255, 306, 510, 765, 1530]),
+   (1536, [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512, 768, 1536]),
+   (1540, [1, 2, 4, 5, 7, 10, 11, 14, 20, 22, 28, 35, 44, 55, 70, 77, 110, 140, 154, 220, 308, 385, 770, 1540]),
+   (1548, [1, 2, 3, 4, 6, 9, 12, 18, 36, 43, 86, 129, 172, 258, 387, 516, 774, 1548]),
+   (1554, [1, 2, 3, 6, 7, 14, 21, 37, 42, 74, 111, 222, 259, 518, 777, 1554]),
+   (1560, [1, 2, 3, 4, 5, 6, 8, 10, 12, 13, 15, 20, 24, 26, 30, 39, 40, 52, 60, 65, 78, 104, 120, 130, 156, 195, 260, 312, 390, 520, 780, 1560]),
+   (1566, [1, 2, 3, 6, 9, 18, 27, 29, 54, 58, 87, 174, 261, 522, 783, 1566]),
+   (1568, [1, 2, 4, 7, 8, 14, 16, 28, 32, 49, 56, 98, 112, 196, 224, 392, 784, 1568]),
+   (1584, [1, 2, 3, 4, 6, 8, 9, 11, 12, 16, 18, 22, 24, 33, 36, 44, 48, 66, 72, 88, 99, 132, 144, 176, 198, 264, 396, 528, 792, 1584]),
+   (1590, [1, 2, 3, 5, 6, 10, 15, 30, 53, 106, 159, 265, 318, 530, 795, 1590]),
+   (1596, [1, 2, 3, 4, 6, 7, 12, 14, 19, 21, 28, 38, 42, 57, 76, 84, 114, 133, 228, 266, 399, 532, 798, 1596]),
+   (1600, [1, 2, 4, 5, 8, 10, 16, 20, 25, 32, 40, 50, 64, 80, 100, 160, 200, 320, 400, 800, 1600]),
+   (1620, [1, 2, 3, 4, 5, 6, 9, 10, 12, 15, 18, 20, 27, 30, 36, 45, 54, 60, 81, 90, 108, 135, 162, 180, 270, 324, 405, 540, 810, 1620]),
+   (1624, [1, 2, 4, 7, 8, 14, 28, 29, 56, 58, 116, 203, 232, 406, 812, 1624]),
+   (1632, [1, 2, 3, 4, 6, 8, 12, 16, 17, 24, 32, 34, 48, 51, 68, 96, 102, 136, 204, 272, 408, 544, 816, 1632]),
+   (1638, [1, 2, 3, 6, 7, 9, 13, 14, 18, 21, 26, 39, 42, 63, 78, 91, 117, 126, 182, 234, 273, 546, 819, 1638]),
+   (1640, [1, 2, 4, 5, 8, 10, 20, 40, 41, 82, 164, 205, 328, 410, 820, 1640]),
+   (1650, [1, 2, 3, 5, 6, 10, 11, 15, 22, 25, 30, 33, 50, 55, 66, 75, 110, 150, 165, 275, 330, 550, 825, 1650]),
+   (1656, [1, 2, 3, 4, 6, 8, 9, 12, 18, 23, 24, 36, 46, 69, 72, 92, 138, 184, 207, 276, 414, 552, 828, 1656])]
 
-private def checkWitSpan (lo : ℕ) : List WitEntry → Bool
-  | [] => true
-  | w :: ws => checkWitEntry lo w && checkWitSpan (lo + 1) ws
+set_option maxRecDepth 100000 in
+theorem Q0_ok : Q0.all (fun e => divOk e.1 e.2) = true := by
+  decide +kernel
 
-private lemma checkWitSpan_sound (lo : ℕ) (ws : List WitEntry)
-    (h : checkWitSpan lo ws = true) :
-    ∀ n, lo ≤ n → n < lo + ws.length → 0 < a n := by
-  induction ws generalizing lo with
-  | nil => intro n h1 h2; simp at h2; omega
+theorem mem_Q0 (q : ℕ) (h : q ∈ Q0.map (·.1)) : Practical q := by
+  obtain ⟨e, he, rfl⟩ := List.mem_map.mp h
+  exact practical_of e.1 e.2 (List.all_eq_true.mp Q0_ok e he)
+
+set_option maxRecDepth 100000 in
+def Q1 : List (ℕ × List ℕ) :=
+  [(1664, [1, 2, 4, 8, 13, 16, 26, 32, 52, 64, 104, 128, 208, 416, 832, 1664]),
+   (1672, [1, 2, 4, 8, 11, 19, 22, 38, 44, 76, 88, 152, 209, 418, 836, 1672]),
+   (1674, [1, 2, 3, 6, 9, 18, 27, 31, 54, 62, 93, 186, 279, 558, 837, 1674]),
+   (1680, [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 15, 16, 20, 21, 24, 28, 30, 35, 40, 42, 48, 56, 60, 70, 80, 84, 105, 112, 120, 140, 168, 210, 240, 280, 336, 420, 560, 840, 1680]),
+   (1692, [1, 2, 3, 4, 6, 9, 12, 18, 36, 47, 94, 141, 188, 282, 423, 564, 846, 1692]),
+   (1696, [1, 2, 4, 8, 16, 32, 53, 106, 212, 424, 848, 1696]),
+   (1700, [1, 2, 4, 5, 10, 17, 20, 25, 34, 50, 68, 85, 100, 170, 340, 425, 850, 1700]),
+   (1710, [1, 2, 3, 5, 6, 9, 10, 15, 18, 19, 30, 38, 45, 57, 90, 95, 114, 171, 190, 285, 342, 570, 855, 1710]),
+   (1716, [1, 2, 3, 4, 6, 11, 12, 13, 22, 26, 33, 39, 44, 52, 66, 78, 132, 143, 156, 286, 429, 572, 858, 1716]),
+   (1720, [1, 2, 4, 5, 8, 10, 20, 40, 43, 86, 172, 215, 344, 430, 860, 1720]),
+   (1722, [1, 2, 3, 6, 7, 14, 21, 41, 42, 82, 123, 246, 287, 574, 861, 1722]),
+   (1728, [1, 2, 3, 4, 6, 8, 9, 12, 16, 18, 24, 27, 32, 36, 48, 54, 64, 72, 96, 108, 144, 192, 216, 288, 432, 576, 864, 1728]),
+   (1736, [1, 2, 4, 7, 8, 14, 28, 31, 56, 62, 124, 217, 248, 434, 868, 1736]),
+   (1740, [1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 29, 30, 58, 60, 87, 116, 145, 174, 290, 348, 435, 580, 870, 1740]),
+   (1760, [1, 2, 4, 5, 8, 10, 11, 16, 20, 22, 32, 40, 44, 55, 80, 88, 110, 160, 176, 220, 352, 440, 880, 1760]),
+   (1764, [1, 2, 3, 4, 6, 7, 9, 12, 14, 18, 21, 28, 36, 42, 49, 63, 84, 98, 126, 147, 196, 252, 294, 441, 588, 882, 1764]),
+   (1768, [1, 2, 4, 8, 13, 17, 26, 34, 52, 68, 104, 136, 221, 442, 884, 1768]),
+   (1770, [1, 2, 3, 5, 6, 10, 15, 30, 59, 118, 177, 295, 354, 590, 885, 1770]),
+   (1776, [1, 2, 3, 4, 6, 8, 12, 16, 24, 37, 48, 74, 111, 148, 222, 296, 444, 592, 888, 1776]),
+   (1782, [1, 2, 3, 6, 9, 11, 18, 22, 27, 33, 54, 66, 81, 99, 162, 198, 297, 594, 891, 1782]),
+   (1792, [1, 2, 4, 7, 8, 14, 16, 28, 32, 56, 64, 112, 128, 224, 256, 448, 896, 1792]),
+   (1794, [1, 2, 3, 6, 13, 23, 26, 39, 46, 69, 78, 138, 299, 598, 897, 1794]),
+   (1800, [1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 25, 30, 36, 40, 45, 50, 60, 72, 75, 90, 100, 120, 150, 180, 200, 225, 300, 360, 450, 600, 900, 1800]),
+   (1806, [1, 2, 3, 6, 7, 14, 21, 42, 43, 86, 129, 258, 301, 602, 903, 1806]),
+   (1820, [1, 2, 4, 5, 7, 10, 13, 14, 20, 26, 28, 35, 52, 65, 70, 91, 130, 140, 182, 260, 364, 455, 910, 1820]),
+   (1824, [1, 2, 3, 4, 6, 8, 12, 16, 19, 24, 32, 38, 48, 57, 76, 96, 114, 152, 228, 304, 456, 608, 912, 1824]),
+   (1830, [1, 2, 3, 5, 6, 10, 15, 30, 61, 122, 183, 305, 366, 610, 915, 1830]),
+   (1836, [1, 2, 3, 4, 6, 9, 12, 17, 18, 27, 34, 36, 51, 54, 68, 102, 108, 153, 204, 306, 459, 612, 918, 1836]),
+   (1840, [1, 2, 4, 5, 8, 10, 16, 20, 23, 40, 46, 80, 92, 115, 184, 230, 368, 460, 920, 1840]),
+   (1848, [1, 2, 3, 4, 6, 7, 8, 11, 12, 14, 21, 22, 24, 28, 33, 42, 44, 56, 66, 77, 84, 88, 132, 154, 168, 231, 264, 308, 462, 616, 924, 1848]),
+   (1856, [1, 2, 4, 8, 16, 29, 32, 58, 64, 116, 232, 464, 928, 1856]),
+   (1860, [1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 31, 60, 62, 93, 124, 155, 186, 310, 372, 465, 620, 930, 1860]),
+   (1872, [1, 2, 3, 4, 6, 8, 9, 12, 13, 16, 18, 24, 26, 36, 39, 48, 52, 72, 78, 104, 117, 144, 156, 208, 234, 312, 468, 624, 936, 1872]),
+   (1880, [1, 2, 4, 5, 8, 10, 20, 40, 47, 94, 188, 235, 376, 470, 940, 1880]),
+   (1888, [1, 2, 4, 8, 16, 32, 59, 118, 236, 472, 944, 1888]),
+   (1900, [1, 2, 4, 5, 10, 19, 20, 25, 38, 50, 76, 95, 100, 190, 380, 475, 950, 1900]),
+   (1904, [1, 2, 4, 7, 8, 14, 16, 17, 28, 34, 56, 68, 112, 119, 136, 238, 272, 476, 952, 1904]),
+   (1908, [1, 2, 3, 4, 6, 9, 12, 18, 36, 53, 106, 159, 212, 318, 477, 636, 954, 1908]),
+   (1920, [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 16, 20, 24, 30, 32, 40, 48, 60, 64, 80, 96, 120, 128, 160, 192, 240, 320, 384, 480, 640, 960, 1920]),
+   (1932, [1, 2, 3, 4, 6, 7, 12, 14, 21, 23, 28, 42, 46, 69, 84, 92, 138, 161, 276, 322, 483, 644, 966, 1932]),
+   (1936, [1, 2, 4, 8, 11, 16, 22, 44, 88, 121, 176, 242, 484, 968, 1936]),
+   (1944, [1, 2, 3, 4, 6, 8, 9, 12, 18, 24, 27, 36, 54, 72, 81, 108, 162, 216, 243, 324, 486, 648, 972, 1944]),
+   (1950, [1, 2, 3, 5, 6, 10, 13, 15, 25, 26, 30, 39, 50, 65, 75, 78, 130, 150, 195, 325, 390, 650, 975, 1950]),
+   (1952, [1, 2, 4, 8, 16, 32, 61, 122, 244, 488, 976, 1952]),
+   (1960, [1, 2, 4, 5, 7, 8, 10, 14, 20, 28, 35, 40, 49, 56, 70, 98, 140, 196, 245, 280, 392, 490, 980, 1960]),
+   (1968, [1, 2, 3, 4, 6, 8, 12, 16, 24, 41, 48, 82, 123, 164, 246, 328, 492, 656, 984, 1968]),
+   (1974, [1, 2, 3, 6, 7, 14, 21, 42, 47, 94, 141, 282, 329, 658, 987, 1974]),
+   (1976, [1, 2, 4, 8, 13, 19, 26, 38, 52, 76, 104, 152, 247, 494, 988, 1976]),
+   (1980, [1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 15, 18, 20, 22, 30, 33, 36, 44, 45, 55, 60, 66, 90, 99, 110, 132, 165, 180, 198, 220, 330, 396, 495, 660, 990, 1980]),
+   (1984, [1, 2, 4, 8, 16, 31, 32, 62, 64, 124, 248, 496, 992, 1984]),
+   (1998, [1, 2, 3, 6, 9, 18, 27, 37, 54, 74, 111, 222, 333, 666, 999, 1998]),
+   (2000, [1, 2, 4, 5, 8, 10, 16, 20, 25, 40, 50, 80, 100, 125, 200, 250, 400, 500, 1000, 2000]),
+   (2010, [1, 2, 3, 5, 6, 10, 15, 30, 67, 134, 201, 335, 402, 670, 1005, 2010]),
+   (2016, [1, 2, 3, 4, 6, 7, 8, 9, 12, 14, 16, 18, 21, 24, 28, 32, 36, 42, 48, 56, 63, 72, 84, 96, 112, 126, 144, 168, 224, 252, 288, 336, 504, 672, 1008, 2016]),
+   (2024, [1, 2, 4, 8, 11, 22, 23, 44, 46, 88, 92, 184, 253, 506, 1012, 2024]),
+   (2028, [1, 2, 3, 4, 6, 12, 13, 26, 39, 52, 78, 156, 169, 338, 507, 676, 1014, 2028]),
+   (2040, [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 17, 20, 24, 30, 34, 40, 51, 60, 68, 85, 102, 120, 136, 170, 204, 255, 340, 408, 510, 680, 1020, 2040]),
+   (2046, [1, 2, 3, 6, 11, 22, 31, 33, 62, 66, 93, 186, 341, 682, 1023, 2046]),
+   (2048, [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048]),
+   (2052, [1, 2, 3, 4, 6, 9, 12, 18, 19, 27, 36, 38, 54, 57, 76, 108, 114, 171, 228, 342, 513, 684, 1026, 2052]),
+   (2058, [1, 2, 3, 6, 7, 14, 21, 42, 49, 98, 147, 294, 343, 686, 1029, 2058]),
+   (2064, [1, 2, 3, 4, 6, 8, 12, 16, 24, 43, 48, 86, 129, 172, 258, 344, 516, 688, 1032, 2064]),
+   (2070, [1, 2, 3, 5, 6, 9, 10, 15, 18, 23, 30, 45, 46, 69, 90, 115, 138, 207, 230, 345, 414, 690, 1035, 2070]),
+   (2072, [1, 2, 4, 7, 8, 14, 28, 37, 56, 74, 148, 259, 296, 518, 1036, 2072]),
+   (2080, [1, 2, 4, 5, 8, 10, 13, 16, 20, 26, 32, 40, 52, 65, 80, 104, 130, 160, 208, 260, 416, 520, 1040, 2080]),
+   (2088, [1, 2, 3, 4, 6, 8, 9, 12, 18, 24, 29, 36, 58, 72, 87, 116, 174, 232, 261, 348, 522, 696, 1044, 2088]),
+   (2100, [1, 2, 3, 4, 5, 6, 7, 10, 12, 14, 15, 20, 21, 25, 28, 30, 35, 42, 50, 60, 70, 75, 84, 100, 105, 140, 150, 175, 210, 300, 350, 420, 525, 700, 1050, 2100]),
+   (2106, [1, 2, 3, 6, 9, 13, 18, 26, 27, 39, 54, 78, 81, 117, 162, 234, 351, 702, 1053, 2106]),
+   (2112, [1, 2, 3, 4, 6, 8, 11, 12, 16, 22, 24, 32, 33, 44, 48, 64, 66, 88, 96, 132, 176, 192, 264, 352, 528, 704, 1056, 2112]),
+   (2120, [1, 2, 4, 5, 8, 10, 20, 40, 53, 106, 212, 265, 424, 530, 1060, 2120]),
+   (2124, [1, 2, 3, 4, 6, 9, 12, 18, 36, 59, 118, 177, 236, 354, 531, 708, 1062, 2124]),
+   (2128, [1, 2, 4, 7, 8, 14, 16, 19, 28, 38, 56, 76, 112, 133, 152, 266, 304, 532, 1064, 2128]),
+   (2130, [1, 2, 3, 5, 6, 10, 15, 30, 71, 142, 213, 355, 426, 710, 1065, 2130]),
+   (2142, [1, 2, 3, 6, 7, 9, 14, 17, 18, 21, 34, 42, 51, 63, 102, 119, 126, 153, 238, 306, 357, 714, 1071, 2142]),
+   (2156, [1, 2, 4, 7, 11, 14, 22, 28, 44, 49, 77, 98, 154, 196, 308, 539, 1078, 2156]),
+   (2160, [1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 16, 18, 20, 24, 27, 30, 36, 40, 45, 48, 54, 60, 72, 80, 90, 108, 120, 135, 144, 180, 216, 240, 270, 360, 432, 540, 720, 1080, 2160]),
+   (2176, [1, 2, 4, 8, 16, 17, 32, 34, 64, 68, 128, 136, 272, 544, 1088, 2176]),
+   (2178, [1, 2, 3, 6, 9, 11, 18, 22, 33, 66, 99, 121, 198, 242, 363, 726, 1089, 2178]),
+   (2184, [1, 2, 3, 4, 6, 7, 8, 12, 13, 14, 21, 24, 26, 28, 39, 42, 52, 56, 78, 84, 91, 104, 156, 168, 182, 273, 312, 364, 546, 728, 1092, 2184]),
+   (2190, [1, 2, 3, 5, 6, 10, 15, 30, 73, 146, 219, 365, 438, 730, 1095, 2190]),
+   (2196, [1, 2, 3, 4, 6, 9, 12, 18, 36, 61, 122, 183, 244, 366, 549, 732, 1098, 2196]),
+   (2200, [1, 2, 4, 5, 8, 10, 11, 20, 22, 25, 40, 44, 50, 55, 88, 100, 110, 200, 220, 275, 440, 550, 1100, 2200]),
+   (2208, [1, 2, 3, 4, 6, 8, 12, 16, 23, 24, 32, 46, 48, 69, 92, 96, 138, 184, 276, 368, 552, 736, 1104, 2208]),
+   (2214, [1, 2, 3, 6, 9, 18, 27, 41, 54, 82, 123, 246, 369, 738, 1107, 2214]),
+   (2220, [1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 37, 60, 74, 111, 148, 185, 222, 370, 444, 555, 740, 1110, 2220]),
+   (2226, [1, 2, 3, 6, 7, 14, 21, 42, 53, 106, 159, 318, 371, 742, 1113, 2226]),
+   (2232, [1, 2, 3, 4, 6, 8, 9, 12, 18, 24, 31, 36, 62, 72, 93, 124, 186, 248, 279, 372, 558, 744, 1116, 2232]),
+   (2240, [1, 2, 4, 5, 7, 8, 10, 14, 16, 20, 28, 32, 35, 40, 56, 64, 70, 80, 112, 140, 160, 224, 280, 320, 448, 560, 1120, 2240]),
+   (2244, [1, 2, 3, 4, 6, 11, 12, 17, 22, 33, 34, 44, 51, 66, 68, 102, 132, 187, 204, 374, 561, 748, 1122, 2244]),
+   (2250, [1, 2, 3, 5, 6, 9, 10, 15, 18, 25, 30, 45, 50, 75, 90, 125, 150, 225, 250, 375, 450, 750, 1125, 2250]),
+   (2256, [1, 2, 3, 4, 6, 8, 12, 16, 24, 47, 48, 94, 141, 188, 282, 376, 564, 752, 1128, 2256]),
+   (2262, [1, 2, 3, 6, 13, 26, 29, 39, 58, 78, 87, 174, 377, 754, 1131, 2262]),
+   (2268, [1, 2, 3, 4, 6, 7, 9, 12, 14, 18, 21, 27, 28, 36, 42, 54, 63, 81, 84, 108, 126, 162, 189, 252, 324, 378, 567, 756, 1134, 2268]),
+   (2280, [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 19, 20, 24, 30, 38, 40, 57, 60, 76, 95, 114, 120, 152, 190, 228, 285, 380, 456, 570, 760, 1140, 2280]),
+   (2288, [1, 2, 4, 8, 11, 13, 16, 22, 26, 44, 52, 88, 104, 143, 176, 208, 286, 572, 1144, 2288]),
+   (2296, [1, 2, 4, 7, 8, 14, 28, 41, 56, 82, 164, 287, 328, 574, 1148, 2296]),
+   (2300, [1, 2, 4, 5, 10, 20, 23, 25, 46, 50, 92, 100, 115, 230, 460, 575, 1150, 2300]),
+   (2304, [1, 2, 3, 4, 6, 8, 9, 12, 16, 18, 24, 32, 36, 48, 64, 72, 96, 128, 144, 192, 256, 288, 384, 576, 768, 1152, 2304]),
+   (2310, [1, 2, 3, 5, 6, 7, 10, 11, 14, 15, 21, 22, 30, 33, 35, 42, 55, 66, 70, 77, 105, 110, 154, 165, 210, 231, 330, 385, 462, 770, 1155, 2310]),
+   (2320, [1, 2, 4, 5, 8, 10, 16, 20, 29, 40, 58, 80, 116, 145, 232, 290, 464, 580, 1160, 2320]),
+   (2322, [1, 2, 3, 6, 9, 18, 27, 43, 54, 86, 129, 258, 387, 774, 1161, 2322]),
+   (2340, [1, 2, 3, 4, 5, 6, 9, 10, 12, 13, 15, 18, 20, 26, 30, 36, 39, 45, 52, 60, 65, 78, 90, 117, 130, 156, 180, 195, 234, 260, 390, 468, 585, 780, 1170, 2340]),
+   (2352, [1, 2, 3, 4, 6, 7, 8, 12, 14, 16, 21, 24, 28, 42, 48, 49, 56, 84, 98, 112, 147, 168, 196, 294, 336, 392, 588, 784, 1176, 2352]),
+   (2360, [1, 2, 4, 5, 8, 10, 20, 40, 59, 118, 236, 295, 472, 590, 1180, 2360]),
+   (2368, [1, 2, 4, 8, 16, 32, 37, 64, 74, 148, 296, 592, 1184, 2368]),
+   (2376, [1, 2, 3, 4, 6, 8, 9, 11, 12, 18, 22, 24, 27, 33, 36, 44, 54, 66, 72, 88, 99, 108, 132, 198, 216, 264, 297, 396, 594, 792, 1188, 2376]),
+   (2380, [1, 2, 4, 5, 7, 10, 14, 17, 20, 28, 34, 35, 68, 70, 85, 119, 140, 170, 238, 340, 476, 595, 1190, 2380]),
+   (2392, [1, 2, 4, 8, 13, 23, 26, 46, 52, 92, 104, 184, 299, 598, 1196, 2392]),
+   (2394, [1, 2, 3, 6, 7, 9, 14, 18, 19, 21, 38, 42, 57, 63, 114, 126, 133, 171, 266, 342, 399, 798, 1197, 2394]),
+   (2400, [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 16, 20, 24, 25, 30, 32, 40, 48, 50, 60, 75, 80, 96, 100, 120, 150, 160, 200, 240, 300, 400, 480, 600, 800, 1200, 2400]),
+   (2408, [1, 2, 4, 7, 8, 14, 28, 43, 56, 86, 172, 301, 344, 602, 1204, 2408]),
+   (2412, [1, 2, 3, 4, 6, 9, 12, 18, 36, 67, 134, 201, 268, 402, 603, 804, 1206, 2412]),
+   (2418, [1, 2, 3, 6, 13, 26, 31, 39, 62, 78, 93, 186, 403, 806, 1209, 2418]),
+   (2420, [1, 2, 4, 5, 10, 11, 20, 22, 44, 55, 110, 121, 220, 242, 484, 605, 1210, 2420]),
+   (2430, [1, 2, 3, 5, 6, 9, 10, 15, 18, 27, 30, 45, 54, 81, 90, 135, 162, 243, 270, 405, 486, 810, 1215, 2430]),
+   (2432, [1, 2, 4, 8, 16, 19, 32, 38, 64, 76, 128, 152, 304, 608, 1216, 2432]),
+   (2436, [1, 2, 3, 4, 6, 7, 12, 14, 21, 28, 29, 42, 58, 84, 87, 116, 174, 203, 348, 406, 609, 812, 1218, 2436]),
+   (2440, [1, 2, 4, 5, 8, 10, 20, 40, 61, 122, 244, 305, 488, 610, 1220, 2440]),
+   (2442, [1, 2, 3, 6, 11, 22, 33, 37, 66, 74, 111, 222, 407, 814, 1221, 2442]),
+   (2448, [1, 2, 3, 4, 6, 8, 9, 12, 16, 17, 18, 24, 34, 36, 48, 51, 68, 72, 102, 136, 144, 153, 204, 272, 306, 408, 612, 816, 1224, 2448]),
+   (2460, [1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 41, 60, 82, 123, 164, 205, 246, 410, 492, 615, 820, 1230, 2460]),
+   (2464, [1, 2, 4, 7, 8, 11, 14, 16, 22, 28, 32, 44, 56, 77, 88, 112, 154, 176, 224, 308, 352, 616, 1232, 2464]),
+   (2478, [1, 2, 3, 6, 7, 14, 21, 42, 59, 118, 177, 354, 413, 826, 1239, 2478]),
+   (2480, [1, 2, 4, 5, 8, 10, 16, 20, 31, 40, 62, 80, 124, 155, 248, 310, 496, 620, 1240, 2480]),
+   (2484, [1, 2, 3, 4, 6, 9, 12, 18, 23, 27, 36, 46, 54, 69, 92, 108, 138, 207, 276, 414, 621, 828, 1242, 2484]),
+   (2496, [1, 2, 3, 4, 6, 8, 12, 13, 16, 24, 26, 32, 39, 48, 52, 64, 78, 96, 104, 156, 192, 208, 312, 416, 624, 832, 1248, 2496]),
+   (2500, [1, 2, 4, 5, 10, 20, 25, 50, 100, 125, 250, 500, 625, 1250, 2500]),
+   (2508, [1, 2, 3, 4, 6, 11, 12, 19, 22, 33, 38, 44, 57, 66, 76, 114, 132, 209, 228, 418, 627, 836, 1254, 2508]),
+   (2520, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 15, 18, 20, 21, 24, 28, 30, 35, 36, 40, 42, 45, 56, 60, 63, 70, 72, 84, 90, 105, 120, 126, 140, 168, 180, 210, 252, 280, 315, 360, 420, 504, 630, 840, 1260, 2520]),
+   (2538, [1, 2, 3, 6, 9, 18, 27, 47, 54, 94, 141, 282, 423, 846, 1269, 2538]),
+   (2544, [1, 2, 3, 4, 6, 8, 12, 16, 24, 48, 53, 106, 159, 212, 318, 424, 636, 848, 1272, 2544]),
+   (2548, [1, 2, 4, 7, 13, 14, 26, 28, 49, 52, 91, 98, 182, 196, 364, 637, 1274, 2548]),
+   (2550, [1, 2, 3, 5, 6, 10, 15, 17, 25, 30, 34, 50, 51, 75, 85, 102, 150, 170, 255, 425, 510, 850, 1275, 2550]),
+   (2552, [1, 2, 4, 8, 11, 22, 29, 44, 58, 88, 116, 232, 319, 638, 1276, 2552]),
+   (2556, [1, 2, 3, 4, 6, 9, 12, 18, 36, 71, 142, 213, 284, 426, 639, 852, 1278, 2556]),
+   (2560, [1, 2, 4, 5, 8, 10, 16, 20, 32, 40, 64, 80, 128, 160, 256, 320, 512, 640, 1280, 2560]),
+   (2562, [1, 2, 3, 6, 7, 14, 21, 42, 61, 122, 183, 366, 427, 854, 1281, 2562]),
+   (2574, [1, 2, 3, 6, 9, 11, 13, 18, 22, 26, 33, 39, 66, 78, 99, 117, 143, 198, 234, 286, 429, 858, 1287, 2574]),
+   (2576, [1, 2, 4, 7, 8, 14, 16, 23, 28, 46, 56, 92, 112, 161, 184, 322, 368, 644, 1288, 2576]),
+   (2580, [1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 43, 60, 86, 129, 172, 215, 258, 430, 516, 645, 860, 1290, 2580]),
+   (2592, [1, 2, 3, 4, 6, 8, 9, 12, 16, 18, 24, 27, 32, 36, 48, 54, 72, 81, 96, 108, 144, 162, 216, 288, 324, 432, 648, 864, 1296, 2592]),
+   (2600, [1, 2, 4, 5, 8, 10, 13, 20, 25, 26, 40, 50, 52, 65, 100, 104, 130, 200, 260, 325, 520, 650, 1300, 2600]),
+   (2604, [1, 2, 3, 4, 6, 7, 12, 14, 21, 28, 31, 42, 62, 84, 93, 124, 186, 217, 372, 434, 651, 868, 1302, 2604]),
+   (2624, [1, 2, 4, 8, 16, 32, 41, 64, 82, 164, 328, 656, 1312, 2624]),
+   (2628, [1, 2, 3, 4, 6, 9, 12, 18, 36, 73, 146, 219, 292, 438, 657, 876, 1314, 2628]),
+   (2632, [1, 2, 4, 7, 8, 14, 28, 47, 56, 94, 188, 329, 376, 658, 1316, 2632]),
+   (2640, [1, 2, 3, 4, 5, 6, 8, 10, 11, 12, 15, 16, 20, 22, 24, 30, 33, 40, 44, 48, 55, 60, 66, 80, 88, 110, 120, 132, 165, 176, 220, 240, 264, 330, 440, 528, 660, 880, 1320, 2640]),
+   (2652, [1, 2, 3, 4, 6, 12, 13, 17, 26, 34, 39, 51, 52, 68, 78, 102, 156, 204, 221, 442, 663, 884, 1326, 2652]),
+   (2660, [1, 2, 4, 5, 7, 10, 14, 19, 20, 28, 35, 38, 70, 76, 95, 133, 140, 190, 266, 380, 532, 665, 1330, 2660]),
+   (2664, [1, 2, 3, 4, 6, 8, 9, 12, 18, 24, 36, 37, 72, 74, 111, 148, 222, 296, 333, 444, 666, 888, 1332, 2664]),
+   (2680, [1, 2, 4, 5, 8, 10, 20, 40, 67, 134, 268, 335, 536, 670, 1340, 2680]),
+   (2688, [1, 2, 3, 4, 6, 7, 8, 12, 14, 16, 21, 24, 28, 32, 42, 48, 56, 64, 84, 96, 112, 128, 168, 192, 224, 336, 384, 448, 672, 896, 1344, 2688]),
+   (2700, [1, 2, 3, 4, 5, 6, 9, 10, 12, 15, 18, 20, 25, 27, 30, 36, 45, 50, 54, 60, 75, 90, 100, 108, 135, 150, 180, 225, 270, 300, 450, 540, 675, 900, 1350, 2700]),
+   (2704, [1, 2, 4, 8, 13, 16, 26, 52, 104, 169, 208, 338, 676, 1352, 2704]),
+   (2706, [1, 2, 3, 6, 11, 22, 33, 41, 66, 82, 123, 246, 451, 902, 1353, 2706]),
+   (2720, [1, 2, 4, 5, 8, 10, 16, 17, 20, 32, 34, 40, 68, 80, 85, 136, 160, 170, 272, 340, 544, 680, 1360, 2720]),
+   (2728, [1, 2, 4, 8, 11, 22, 31, 44, 62, 88, 124, 248, 341, 682, 1364, 2728]),
+   (2730, [1, 2, 3, 5, 6, 7, 10, 13, 14, 15, 21, 26, 30, 35, 39, 42, 65, 70, 78, 91, 105, 130, 182, 195, 210, 273, 390, 455, 546, 910, 1365, 2730]),
+   (2736, [1, 2, 3, 4, 6, 8, 9, 12, 16, 18, 19, 24, 36, 38, 48, 57, 72, 76, 114, 144, 152, 171, 228, 304, 342, 456, 684, 912, 1368, 2736]),
+   (2744, [1, 2, 4, 7, 8, 14, 28, 49, 56, 98, 196, 343, 392, 686, 1372, 2744]),
+   (2752, [1, 2, 4, 8, 16, 32, 43, 64, 86, 172, 344, 688, 1376, 2752]),
+   (2754, [1, 2, 3, 6, 9, 17, 18, 27, 34, 51, 54, 81, 102, 153, 162, 306, 459, 918, 1377, 2754]),
+   (2760, [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 23, 24, 30, 40, 46, 60, 69, 92, 115, 120, 138, 184, 230, 276, 345, 460, 552, 690, 920, 1380, 2760]),
+   (2772, [1, 2, 3, 4, 6, 7, 9, 11, 12, 14, 18, 21, 22, 28, 33, 36, 42, 44, 63, 66, 77, 84, 99, 126, 132, 154, 198, 231, 252, 308, 396, 462, 693, 924, 1386, 2772]),
+   (2784, [1, 2, 3, 4, 6, 8, 12, 16, 24, 29, 32, 48, 58, 87, 96, 116, 174, 232, 348, 464, 696, 928, 1392, 2784]),
+   (2800, [1, 2, 4, 5, 7, 8, 10, 14, 16, 20, 25, 28, 35, 40, 50, 56, 70, 80, 100, 112, 140, 175, 200, 280, 350, 400, 560, 700, 1400, 2800]),
+   (2808, [1, 2, 3, 4, 6, 8, 9, 12, 13, 18, 24, 26, 27, 36, 39, 52, 54, 72, 78, 104, 108, 117, 156, 216, 234, 312, 351, 468, 702, 936, 1404, 2808]),
+   (2816, [1, 2, 4, 8, 11, 16, 22, 32, 44, 64, 88, 128, 176, 256, 352, 704, 1408, 2816]),
+   (2820, [1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 47, 60, 94, 141, 188, 235, 282, 470, 564, 705, 940, 1410, 2820]),
+   (2832, [1, 2, 3, 4, 6, 8, 12, 16, 24, 48, 59, 118, 177, 236, 354, 472, 708, 944, 1416, 2832]),
+   (2838, [1, 2, 3, 6, 11, 22, 33, 43, 66, 86, 129, 258, 473, 946, 1419, 2838]),
+   (2840, [1, 2, 4, 5, 8, 10, 20, 40, 71, 142, 284, 355, 568, 710, 1420, 2840]),
+   (2844, [1, 2, 3, 4, 6, 9, 12, 18, 36, 79, 158, 237, 316, 474, 711, 948, 1422, 2844]),
+   (2850, [1, 2, 3, 5, 6, 10, 15, 19, 25, 30, 38, 50, 57, 75, 95, 114, 150, 190, 285, 475, 570, 950, 1425, 2850]),
+   (2856, [1, 2, 3, 4, 6, 7, 8, 12, 14, 17, 21, 24, 28, 34, 42, 51, 56, 68, 84, 102, 119, 136, 168, 204, 238, 357, 408, 476, 714, 952, 1428, 2856]),
+   (2860, [1, 2, 4, 5, 10, 11, 13, 20, 22, 26, 44, 52, 55, 65, 110, 130, 143, 220, 260, 286, 572, 715, 1430, 2860]),
+   (2862, [1, 2, 3, 6, 9, 18, 27, 53, 54, 106, 159, 318, 477, 954, 1431, 2862]),
+   (2880, [1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 16, 18, 20, 24, 30, 32, 36, 40, 45, 48, 60, 64, 72, 80, 90, 96, 120, 144, 160, 180, 192, 240, 288, 320, 360, 480, 576, 720, 960, 1440, 2880]),
+   (2886, [1, 2, 3, 6, 13, 26, 37, 39, 74, 78, 111, 222, 481, 962, 1443, 2886]),
+   (2898, [1, 2, 3, 6, 7, 9, 14, 18, 21, 23, 42, 46, 63, 69, 126, 138, 161, 207, 322, 414, 483, 966, 1449, 2898]),
+   (2900, [1, 2, 4, 5, 10, 20, 25, 29, 50, 58, 100, 116, 145, 290, 580, 725, 1450, 2900]),
+   (2904, [1, 2, 3, 4, 6, 8, 11, 12, 22, 24, 33, 44, 66, 88, 121, 132, 242, 264, 363, 484, 726, 968, 1452, 2904]),
+   (2912, [1, 2, 4, 7, 8, 13, 14, 16, 26, 28, 32, 52, 56, 91, 104, 112, 182, 208, 224, 364, 416, 728, 1456, 2912]),
+   (2916, [1, 2, 3, 4, 6, 9, 12, 18, 27, 36, 54, 81, 108, 162, 243, 324, 486, 729, 972, 1458, 2916]),
+   (2920, [1, 2, 4, 5, 8, 10, 20, 40, 73, 146, 292, 365, 584, 730, 1460, 2920]),
+   (2928, [1, 2, 3, 4, 6, 8, 12, 16, 24, 48, 61, 122, 183, 244, 366, 488, 732, 976, 1464, 2928]),
+   (2940, [1, 2, 3, 4, 5, 6, 7, 10, 12, 14, 15, 20, 21, 28, 30, 35, 42, 49, 60, 70, 84, 98, 105, 140, 147, 196, 210, 245, 294, 420, 490, 588, 735, 980, 1470, 2940]),
+   (2944, [1, 2, 4, 8, 16, 23, 32, 46, 64, 92, 128, 184, 368, 736, 1472, 2944]),
+   (2952, [1, 2, 3, 4, 6, 8, 9, 12, 18, 24, 36, 41, 72, 82, 123, 164, 246, 328, 369, 492, 738, 984, 1476, 2952]),
+   (2960, [1, 2, 4, 5, 8, 10, 16, 20, 37, 40, 74, 80, 148, 185, 296, 370, 592, 740, 1480, 2960]),
+   (2964, [1, 2, 3, 4, 6, 12, 13, 19, 26, 38, 39, 52, 57, 76, 78, 114, 156, 228, 247, 494, 741, 988, 1482, 2964]),
+   (2968, [1, 2, 4, 7, 8, 14, 28, 53, 56, 106, 212, 371, 424, 742, 1484, 2968]),
+   (2970, [1, 2, 3, 5, 6, 9, 10, 11, 15, 18, 22, 27, 30, 33, 45, 54, 55, 66, 90, 99, 110, 135, 165, 198, 270, 297, 330, 495, 594, 990, 1485, 2970]),
+   (2976, [1, 2, 3, 4, 6, 8, 12, 16, 24, 31, 32, 48, 62, 93, 96, 124, 186, 248, 372, 496, 744, 992, 1488, 2976]),
+   (2982, [1, 2, 3, 6, 7, 14, 21, 42, 71, 142, 213, 426, 497, 994, 1491, 2982]),
+   (2988, [1, 2, 3, 4, 6, 9, 12, 18, 36, 83, 166, 249, 332, 498, 747, 996, 1494, 2988]),
+   (2992, [1, 2, 4, 8, 11, 16, 17, 22, 34, 44, 68, 88, 136, 176, 187, 272, 374, 748, 1496, 2992]),
+   (3000, [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 24, 25, 30, 40, 50, 60, 75, 100, 120, 125, 150, 200, 250, 300, 375, 500, 600, 750, 1000, 1500, 3000]),
+   (3008, [1, 2, 4, 8, 16, 32, 47, 64, 94, 188, 376, 752, 1504, 3008]),
+   (3016, [1, 2, 4, 8, 13, 26, 29, 52, 58, 104, 116, 232, 377, 754, 1508, 3016]),
+   (3040, [1, 2, 4, 5, 8, 10, 16, 19, 20, 32, 38, 40, 76, 80, 95, 152, 160, 190, 304, 380, 608, 760, 1520, 3040]),
+   (3100, [1, 2, 4, 5, 10, 20, 25, 31, 50, 62, 100, 124, 155, 310, 620, 775, 1550, 3100]),
+   (3160, [1, 2, 4, 5, 8, 10, 20, 40, 79, 158, 316, 395, 632, 790, 1580, 3160]),
+   (3200, [1, 2, 4, 5, 8, 10, 16, 20, 25, 32, 40, 50, 64, 80, 100, 128, 160, 200, 320, 400, 640, 800, 1600, 3200]),
+   (3220, [1, 2, 4, 5, 7, 10, 14, 20, 23, 28, 35, 46, 70, 92, 115, 140, 161, 230, 322, 460, 644, 805, 1610, 3220]),
+   (3224, [1, 2, 4, 8, 13, 26, 31, 52, 62, 104, 124, 248, 403, 806, 1612, 3224]),
+   (3248, [1, 2, 4, 7, 8, 14, 16, 28, 29, 56, 58, 112, 116, 203, 232, 406, 464, 812, 1624, 3248]),
+   (3256, [1, 2, 4, 8, 11, 22, 37, 44, 74, 88, 148, 296, 407, 814, 1628, 3256]),
+   (3320, [1, 2, 4, 5, 8, 10, 20, 40, 83, 166, 332, 415, 664, 830, 1660, 3320]),
+   (3332, [1, 2, 4, 7, 14, 17, 28, 34, 49, 68, 98, 119, 196, 238, 476, 833, 1666, 3332]),
+   (3380, [1, 2, 4, 5, 10, 13, 20, 26, 52, 65, 130, 169, 260, 338, 676, 845, 1690, 3380]),
+   (3388, [1, 2, 4, 7, 11, 14, 22, 28, 44, 77, 121, 154, 242, 308, 484, 847, 1694, 3388]),
+   (3500, [1, 2, 4, 5, 7, 10, 14, 20, 25, 28, 35, 50, 70, 100, 125, 140, 175, 250, 350, 500, 700, 875, 1750, 3500]),
+   (3520, [1, 2, 4, 5, 8, 10, 11, 16, 20, 22, 32, 40, 44, 55, 64, 80, 88, 110, 160, 176, 220, 320, 352, 440, 704, 880, 1760, 3520]),
+   (3536, [1, 2, 4, 8, 13, 16, 17, 26, 34, 52, 68, 104, 136, 208, 221, 272, 442, 884, 1768, 3536]),
+   (3700, [1, 2, 4, 5, 10, 20, 25, 37, 50, 74, 100, 148, 185, 370, 740, 925, 1850, 3700]),
+   (3752, [1, 2, 4, 7, 8, 14, 28, 56, 67, 134, 268, 469, 536, 938, 1876, 3752]),
+   (3784, [1, 2, 4, 8, 11, 22, 43, 44, 86, 88, 172, 344, 473, 946, 1892, 3784]),
+   (3800, [1, 2, 4, 5, 8, 10, 19, 20, 25, 38, 40, 50, 76, 95, 100, 152, 190, 200, 380, 475, 760, 950, 1900, 3800]),
+   (4100, [1, 2, 4, 5, 10, 20, 25, 41, 50, 82, 100, 164, 205, 410, 820, 1025, 2050, 4100]),
+   (4240, [1, 2, 4, 5, 8, 10, 16, 20, 40, 53, 80, 106, 212, 265, 424, 530, 848, 1060, 2120, 4240]),
+   (4312, [1, 2, 4, 7, 8, 11, 14, 22, 28, 44, 49, 56, 77, 88, 98, 154, 196, 308, 392, 539, 616, 1078, 2156, 4312]),
+   (4664, [1, 2, 4, 8, 11, 22, 44, 53, 88, 106, 212, 424, 583, 1166, 2332, 4664])]
+
+set_option maxRecDepth 100000 in
+theorem Q1_ok : Q1.all (fun e => divOk e.1 e.2) = true := by
+  decide +kernel
+
+theorem mem_Q1 (q : ℕ) (h : q ∈ Q1.map (·.1)) : Practical q := by
+  obtain ⟨e, he, rfl⟩ := List.mem_map.mp h
+  exact practical_of e.1 e.2 (List.all_eq_true.mp Q1_ok e he)
+
+def pq (q : ℕ) : Bool :=
+  decide (q ∈ Q0.map (·.1)) || decide (q ∈ Q1.map (·.1))
+
+theorem pq_sound (q : ℕ) (h : pq q = true) : Practical q := by
+  simp only [pq, Bool.or_eq_true, decide_eq_true_eq] at h
+  rcases h with (h | h)
+  · exact mem_Q0 q h
+  · exact mem_Q1 q h
+
+def ok (n p : ℕ) : Bool :=
+  decide (p < n) && pq p && ((isPB (n - p) && isPB (n + p)) || (pq (n - p) && pq (n + p)))
+
+def chk : ℕ → List ℕ → Bool
+  | _, [] => true
+  | n, p :: ws => ok n p && chk (n + 1) ws
+
+theorem ok_sound (n p : ℕ) (h : ok n p = true) : 0 < a n := by
+  simp only [ok, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h
+  obtain ⟨⟨hlt, hp⟩, hr⟩ := h
+  unfold a
+  have hfin : Set.Finite {t : ℕ | P n t} := (Set.finite_Iio n).subset (fun x hx => hx.2.1)
+  refine (Set.ncard_pos hfin).mpr ⟨p, pq_sound p hp, hlt, ?_⟩
+  rcases hr with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · exact Or.inl ⟨isPB_sound _ h1, isPB_sound _ h2⟩
+  · exact Or.inr ⟨pq_sound _ h1, pq_sound _ h2⟩
+
+theorem chk_sound : ∀ (ws : List ℕ) (n : ℕ), chk n ws = true → ∀ m, n ≤ m →
+    m < n + ws.length → 0 < a m := by
+  intro ws
+  induction ws with
+  | nil => intro n _ m h1 h2; simp at h2; omega
   | cons w ws ih =>
-    intro n h1 h2
-    simp only [checkWitSpan, Bool.and_eq_true] at h
-    simp only [List.length_cons] at h2
-    by_cases hcur : n = lo
-    · subst hcur; exact checkWitEntry_sound n w h.1
-    · exact ih (lo + 1) h.2 n (by omega) (by omega)
-
-private def wits0 : List WitEntry := [
-  .prac 1 [] [(2, 1)] [(2, 2)],
-  .prime 1 [],
-  .prime 2 [(2, 1)],
-  .prime 1 [],
-  .prime 4 [(2, 2)],
-  .prac 4 [(2, 2)] [(2, 2)] [(2, 2), (3, 1)],
-  .prime 2 [(2, 1)],
-  .prac 2 [(2, 1)] [(2, 3)] [(2, 2), (3, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prime 1 [],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 1)] [(2, 4)],
-  .prime 2 [(2, 1)],
-  .prac 4 [(2, 2)] [(2, 2), (3, 1)] [(2, 2), (5, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prime 1 [],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 4)] [(2, 3), (3, 1)],
-  .prime 2 [(2, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (5, 1)] [(2, 3), (3, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 2), (5, 1)] [(2, 2), (7, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 3), (3, 1)] [(2, 2), (7, 1)],
-  .prime 4 [(2, 2)]
-]
-
-private lemma wits0_ok : checkWitSpan 3 wits0 = true := by rfl
-
-private lemma wits0_len : wits0.length = 25 := by rfl
-
-private def wits1 : List WitEntry := [
-  .prac 4 [(2, 2)] [(2, 3), (3, 1)] [(2, 5)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prime 1 [],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 2), (7, 1)] [(2, 2), (3, 2)],
-  .prime 4 [(2, 2)],
-  .prac 2 [(2, 1)] [(2, 5)] [(2, 2), (3, 2)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 5)] [(2, 3), (5, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 2)] [(2, 3), (5, 1)],
-  .prime 2 [(2, 1)],
-  .prac 8 [(2, 3)] [(2, 5)] [(2, 4), (3, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prime 1 [],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (5, 1)] [(2, 4), (3, 1)],
-  .prime 2 [(2, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (7, 1)] [(2, 6)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 1), (7, 1)] [(2, 1), (3, 3)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (5, 1)] [(2, 4), (5, 1)],
-  .prime 8 [(2, 3)],
-  .prac 4 [(2, 2)] [(2, 4), (3, 1)] [(2, 3), (7, 1)]
-]
-
-private lemma wits1_ok : checkWitSpan 28 wits1 = true := by rfl
-
-private lemma wits1_len : wits1.length = 25 := by rfl
-
-private def wits2 : List WitEntry := [
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 4), (3, 1)] [(2, 2), (3, 1), (5, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 4), (3, 1)] [(2, 6)],
-  .prime 4 [(2, 2)],
-  .prac 2 [(2, 1)] [(2, 3), (7, 1)] [(2, 2), (3, 1), (5, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prime 1 [],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 1), (5, 1)] [(2, 6)],
-  .prime 4 [(2, 2)],
-  .prac 8 [(2, 3)] [(2, 3), (7, 1)] [(2, 3), (3, 2)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 1), (5, 1)] [(2, 3), (3, 2)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 6)] [(2, 3), (3, 2)],
-  .prime 2 [(2, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 3), (5, 1)] [(2, 2), (5, 2)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prime 1 [],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 54 [(2, 1), (3, 3)] [(2, 2), (5, 1)] [(2, 7)],
-  .prime 4 [(2, 2)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 2)] [(2, 4), (5, 1)],
-  .prime 6 [(2, 1), (3, 1)]
-]
-
-private lemma wits2_ok : checkWitSpan 53 wits2 = true := by rfl
-
-private lemma wits2_len : wits2.length = 25 := by rfl
-
-private def wits3 : List WitEntry := [
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (3, 2)] [(2, 2), (3, 1), (7, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 8 [(2, 3)] [(2, 3), (3, 2)] [(2, 3), (11, 1)],
-  .prime 2 [(2, 1)],
-  .prac 2 [(2, 1)] [(2, 4), (5, 1)] [(2, 2), (3, 1), (7, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 4), (5, 1)] [(2, 3), (11, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 1), (7, 1)] [(2, 3), (11, 1)],
-  .prime 16 [(2, 4)],
-  .prac 8 [(2, 3)] [(2, 4), (5, 1)] [(2, 5), (3, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 1), (7, 1)] [(2, 5), (3, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (11, 1)] [(2, 5), (3, 1)],
-  .prime 4 [(2, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (11, 1)] [(2, 2), (5, 2)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 3), (11, 1)] [(2, 3), (13, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 2 [(2, 1)] [(2, 5), (3, 1)] [(2, 2), (5, 2)],
-  .prime 2 [(2, 1)],
-  .prac 4 [(2, 2)] [(2, 5), (3, 1)] [(2, 3), (13, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prime 1 []
-]
-
-private lemma wits3_ok : checkWitSpan 78 wits3 = true := by rfl
-
-private lemma wits3_len : wits3.length = 25 := by rfl
-
-private def wits4 : List WitEntry := [
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 2), (5, 2)] [(2, 2), (3, 3)],
-  .prime 2 [(2, 1)],
-  .prac 2 [(2, 1)] [(2, 3), (13, 1)] [(2, 2), (3, 3)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prime 1 [],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 3)] [(2, 4), (7, 1)],
-  .prime 2 [(2, 1)],
-  .prac 8 [(2, 3)] [(2, 3), (13, 1)] [(2, 3), (3, 1), (5, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 3)] [(2, 3), (3, 1), (5, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 4), (7, 1)] [(2, 3), (3, 1), (5, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 78 [(2, 1), (3, 1), (13, 1)] [(2, 3), (5, 1)] [(2, 2), (7, 2)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 4), (7, 1)] [(2, 7)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 3), (13, 1)] [(2, 2), (5, 1), (7, 1)],
-  .prime 16 [(2, 4)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 1), (5, 1)] [(2, 7)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (3, 1), (5, 1)] [(2, 2), (3, 1), (11, 1)],
-  .prime 24 [(2, 3), (3, 1)]
-]
-
-private lemma wits4_ok : checkWitSpan 103 wits4 = true := by rfl
-
-private lemma wits4_len : wits4.length = 25 := by rfl
-
-private def wits5 : List WitEntry := [
-  .prac 16 [(2, 4)] [(2, 4), (7, 1)] [(2, 4), (3, 2)],
-  .prime 2 [(2, 1)],
-  .prac 2 [(2, 1)] [(2, 7)] [(2, 2), (3, 1), (11, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (3, 1), (5, 1)] [(2, 4), (3, 2)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 7)] [(2, 2), (5, 1), (7, 1)],
-  .prime 4 [(2, 2)],
-  .prac 4 [(2, 2)] [(2, 2), (3, 1), (11, 1)] [(2, 2), (5, 1), (7, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prime 1 [],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 3), (3, 1), (5, 1)] [(2, 5), (5, 1)],
-  .prime 32 [(2, 5)],
-  .prac 2 [(2, 1)] [(2, 2), (5, 1), (7, 1)] [(2, 4), (3, 2)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 2), (3, 1), (11, 1)] [(2, 2), (3, 1), (13, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 126 [(2, 1), (3, 2), (7, 1)] [(2, 2), (5, 1)] [(2, 4), (17, 1)],
-  .prime 16 [(2, 4)],
-  .prac 8 [(2, 3)] [(2, 2), (5, 1), (7, 1)] [(2, 2), (3, 1), (13, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prime 1 [],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 4), (3, 2)] [(2, 5), (5, 1)]
-]
-
-private lemma wits5_ok : checkWitSpan 128 wits5 = true := by rfl
-
-private lemma wits5_len : wits5.length = 25 := by rfl
-
-private def wits6 : List WitEntry := [
-  .prime 4 [(2, 2)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 4), (7, 1)] [(2, 2), (7, 2)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 1), (5, 2)] [(2, 1), (3, 4)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 1), (13, 1)] [(2, 5), (5, 1)],
-  .prime 8 [(2, 3)],
-  .prac 16 [(2, 4)] [(2, 4), (3, 2)] [(2, 4), (11, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 1), (13, 1)] [(2, 3), (3, 1), (7, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 4 [(2, 2)] [(2, 5), (5, 1)] [(2, 3), (3, 1), (7, 1)],
-  .prime 2 [(2, 1)],
-  .prac 54 [(2, 1), (3, 3)] [(2, 4), (7, 1)] [(2, 2), (5, 1), (11, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 5), (5, 1)] [(2, 4), (11, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (5, 1), (7, 1)] [(2, 3), (5, 2)],
-  .prime 8 [(2, 3)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 1), (7, 1)] [(2, 4), (11, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (3, 1), (7, 1)] [(2, 2), (3, 2), (5, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 16 [(2, 4)] [(2, 5), (5, 1)] [(2, 6), (3, 1)],
-  .prime 4 [(2, 2)]
-]
-
-private lemma wits6_ok : checkWitSpan 153 wits6 = true := by rfl
-
-private lemma wits6_len : wits6.length = 25 := by rfl
-
-private def wits7 : List WitEntry := [
-  .prac 2 [(2, 1)] [(2, 4), (11, 1)] [(2, 2), (3, 2), (5, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prime 1 [],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 2), (5, 1), (7, 1)] [(2, 5), (7, 1)],
-  .prime 16 [(2, 4)],
-  .prac 8 [(2, 3)] [(2, 4), (11, 1)] [(2, 6), (3, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 2), (5, 1)] [(2, 6), (3, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 2), (3, 2), (5, 1)] [(2, 2), (7, 2)],
-  .prime 8 [(2, 3)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 5), (5, 1)] [(2, 2), (5, 1), (11, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prime 1 [],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 2 [(2, 1)] [(2, 6), (3, 1)] [(2, 2), (7, 2)],
-  .prime 2 [(2, 1)],
-  .prac 4 [(2, 2)] [(2, 6), (3, 1)] [(2, 3), (5, 2)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prime 1 [],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 4 [(2, 2)] [(2, 2), (7, 2)] [(2, 2), (3, 1), (17, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 2 [(2, 1)] [(2, 3), (5, 2)] [(2, 2), (3, 1), (17, 1)]
-]
-
-private lemma wits7_ok : checkWitSpan 178 wits7 = true := by rfl
-
-private lemma wits7_len : wits7.length = 25 := by rfl
-
-private def wits8 : List WitEntry := [
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (5, 2)] [(2, 4), (13, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 1), (17, 1)] [(2, 4), (13, 1)],
-  .prime 16 [(2, 4)],
-  .prac 8 [(2, 3)] [(2, 3), (5, 2)] [(2, 3), (3, 3)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 1), (17, 1)] [(2, 3), (3, 3)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 4), (13, 1)] [(2, 3), (3, 3)],
-  .prime 16 [(2, 4)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 4), (13, 1)] [(2, 2), (5, 1), (11, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 8 [(2, 3)] [(2, 4), (13, 1)] [(2, 5), (7, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 3), (3, 3)] [(2, 2), (5, 1), (11, 1)],
-  .prime 8 [(2, 3)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 3)] [(2, 5), (7, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (5, 1), (11, 1)] [(2, 5), (7, 1)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 4 [(2, 2)] [(2, 2), (5, 1), (11, 1)] [(2, 2), (3, 1), (19, 1)],
-  .prime 2 [(2, 1)],
-  .prac 2 [(2, 1)] [(2, 5), (7, 1)] [(2, 2), (3, 1), (19, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)]
-]
-
-private lemma wits8_ok : checkWitSpan 203 wits8 = true := by rfl
-
-private lemma wits8_len : wits8.length = 25 := by rfl
-
-private def wits9 : List WitEntry := [
-  .prime 1 [],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 3), (5, 2)] [(2, 2), (5, 1), (13, 1)],
-  .prime 2 [(2, 1)],
-  .prac 8 [(2, 3)] [(2, 5), (7, 1)] [(2, 4), (3, 1), (5, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 1), (19, 1)] [(2, 4), (3, 1), (5, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 16 [(2, 4)] [(2, 2), (5, 1), (11, 1)] [(2, 2), (3, 2), (7, 1)],
-  .prime 4 [(2, 2)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (5, 1), (11, 1)] [(2, 8)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prime 1 [],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 5), (7, 1)] [(2, 2), (5, 1), (13, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 16 [(2, 4)] [(2, 2), (3, 1), (19, 1)] [(2, 2), (5, 1), (13, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 4), (3, 1), (5, 1)] [(2, 2), (3, 2), (7, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 4), (3, 1), (5, 1)] [(2, 8)],
-  .prime 8 [(2, 3)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (5, 1), (11, 1)] [(2, 3), (5, 1), (7, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 4), (3, 1), (5, 1)] [(2, 3), (3, 1), (11, 1)]
-]
-
-private lemma wits9_ok : checkWitSpan 228 wits9 = true := by rfl
-
-private lemma wits9_len : wits9.length = 25 := by rfl
-
-private def wits10 : List WitEntry := [
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 2), (7, 1)] [(2, 8)],
-  .prime 16 [(2, 4)],
-  .prac 4 [(2, 2)] [(2, 2), (3, 2), (7, 1)] [(2, 2), (5, 1), (13, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 8)] [(2, 2), (5, 1), (13, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 4 [(2, 2)] [(2, 8)] [(2, 3), (3, 1), (11, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (5, 1), (13, 1)] [(2, 3), (3, 1), (11, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 8)] [(2, 4), (17, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (5, 1), (13, 1)] [(2, 4), (17, 1)],
-  .prime 4 [(2, 2)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 1), (11, 1)] [(2, 4), (17, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prime 1 [],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 8 [(2, 3)] [(2, 3), (3, 1), (11, 1)] [(2, 3), (5, 1), (7, 1)],
-  .prime 4 [(2, 2)],
-  .prac 2 [(2, 1)] [(2, 4), (17, 1)] [(2, 2), (3, 1), (23, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 4), (17, 1)] [(2, 3), (5, 1), (7, 1)],
-  .prime 6 [(2, 1), (3, 1)]
-]
-
-private lemma wits10_ok : checkWitSpan 253 wits10 = true := by rfl
-
-private lemma wits10_len : wits10.length = 25 := by rfl
-
-private def wits11 : List WitEntry := [
-  .prac 2 [(2, 1)] [(2, 2), (3, 1), (23, 1)] [(2, 3), (5, 1), (7, 1)],
-  .prime 2 [(2, 1)],
-  .prac 8 [(2, 3)] [(2, 4), (17, 1)] [(2, 5), (3, 2)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prime 1 [],
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 4 [(2, 2)] [(2, 3), (5, 1), (7, 1)] [(2, 5), (3, 2)],
-  .prime 8 [(2, 3)],
-  .prac 66 [(2, 1), (3, 1), (11, 1)] [(2, 2), (5, 1), (11, 1)] [(2, 5), (11, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 2), (3, 1), (23, 1)] [(2, 2), (3, 1), (5, 2)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 4), (17, 1)] [(2, 2), (7, 1), (11, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (5, 1), (7, 1)] [(2, 4), (19, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 5), (3, 2)] [(2, 2), (3, 1), (5, 2)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 5), (3, 2)] [(2, 4), (19, 1)],
-  .prime 16 [(2, 4)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 8)] [(2, 2), (5, 1), (17, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 1), (7, 2)] [(2, 1), (3, 2), (17, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 1), (5, 2)] [(2, 4), (19, 1)]
-]
-
-private lemma wits11_ok : checkWitSpan 278 wits11 = true := by rfl
-
-private lemma wits11_len : wits11.length = 25 := by rfl
-
-private def wits12 : List WitEntry := [
-  .prime 64 [(2, 6)],
-  .prac 4 [(2, 2)] [(2, 2), (3, 1), (5, 2)] [(2, 2), (7, 1), (11, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 4), (19, 1)] [(2, 2), (7, 1), (11, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 4), (19, 1)] [(2, 3), (3, 1), (13, 1)],
-  .prime 2 [(2, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (7, 1), (11, 1)] [(2, 3), (3, 1), (13, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prime 1 [],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (7, 1), (11, 1)] [(2, 6), (5, 1)],
-  .prime 2 [(2, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 1), (13, 1)] [(2, 6), (5, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (3, 1), (13, 1)] [(2, 2), (3, 4)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 16 [(2, 4)] [(2, 4), (19, 1)] [(2, 4), (3, 1), (7, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 2 [(2, 1)] [(2, 6), (5, 1)] [(2, 2), (3, 4)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (3, 1), (13, 1)] [(2, 4), (3, 1), (7, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 54 [(2, 1), (3, 3)] [(2, 4), (17, 1)] [(2, 2), (5, 1), (19, 1)],
-  .prime 20 [(2, 2), (5, 1)]
-]
-
-private lemma wits12_ok : checkWitSpan 303 wits12 = true := by rfl
-
-private lemma wits12_len : wits12.length = 25 := by rfl
-
-private def wits13 : List WitEntry := [
-  .prac 8 [(2, 3)] [(2, 6), (5, 1)] [(2, 4), (3, 1), (7, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 4)] [(2, 4), (3, 1), (7, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 8 [(2, 3)] [(2, 2), (3, 4)] [(2, 2), (5, 1), (17, 1)],
-  .prime 16 [(2, 4)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 4), (19, 1)] [(2, 2), (7, 1), (13, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 1), (5, 1), (11, 1)] [(2, 1), (3, 2), (19, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 2 [(2, 1)] [(2, 4), (3, 1), (7, 1)] [(2, 2), (5, 1), (17, 1)],
-  .prime 8 [(2, 3)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 6), (5, 1)] [(2, 3), (3, 2), (5, 1)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 4), (3, 1), (7, 1)] [(2, 2), (3, 1), (29, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 2), (5, 1), (17, 1)] [(2, 2), (3, 1), (29, 1)],
-  .prime 8 [(2, 3)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (5, 1), (17, 1)] [(2, 5), (11, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prime 1 [],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 1), (29, 1)] [(2, 5), (11, 1)],
-  .prime 2 [(2, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 2), (5, 1), (17, 1)] [(2, 2), (7, 1), (13, 1)]
-]
-
-private lemma wits13_ok : checkWitSpan 328 wits13 = true := by rfl
-
-private lemma wits13_len : wits13.length = 25 := by rfl
-
-private def wits14 : List WitEntry := [
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 1), (29, 1)] [(2, 3), (3, 2), (5, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 4 [(2, 2)] [(2, 5), (11, 1)] [(2, 3), (3, 2), (5, 1)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 5), (11, 1)] [(2, 2), (7, 1), (13, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 8 [(2, 3)] [(2, 5), (11, 1)] [(2, 4), (23, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 3), (3, 2), (5, 1)] [(2, 2), (7, 1), (13, 1)],
-  .prime 4 [(2, 2)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 2), (5, 1)] [(2, 4), (23, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 2 [(2, 1)] [(2, 2), (7, 1), (13, 1)] [(2, 4), (23, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 16 [(2, 4)] [(2, 5), (11, 1)] [(2, 7), (3, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (5, 1), (17, 1)] [(2, 4), (5, 2)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 2), (7, 1), (13, 1)] [(2, 2), (5, 1), (19, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 4), (23, 1)] [(2, 2), (5, 1), (19, 1)],
-  .prime 8 [(2, 3)],
-  .prac 8 [(2, 3)] [(2, 4), (23, 1)] [(2, 7), (3, 1)],
-  .prime 24 [(2, 3), (3, 1)]
-]
-
-private lemma wits14_ok : checkWitSpan 353 wits14 = true := by rfl
-
-private lemma wits14_len : wits14.length = 25 := by rfl
-
-private def wits15 : List WitEntry := [
-  .prac 18 [(2, 1), (3, 2)] [(2, 3), (3, 2), (5, 1)] [(2, 2), (3, 2), (11, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 4), (23, 1)] [(2, 3), (7, 2)],
-  .prime 2 [(2, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (5, 1), (19, 1)] [(2, 7), (3, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 3), (7, 1)] [(2, 1), (3, 1), (5, 1), (13, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (5, 1), (19, 1)] [(2, 3), (7, 2)],
-  .prime 56 [(2, 3), (7, 1)],
-  .prac 4 [(2, 2)] [(2, 7), (3, 1)] [(2, 3), (7, 2)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 7), (3, 1)] [(2, 2), (3, 2), (11, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 8 [(2, 3)] [(2, 7), (3, 1)] [(2, 4), (5, 2)],
-  .prime 4 [(2, 2)],
-  .prac 2 [(2, 1)] [(2, 3), (7, 2)] [(2, 2), (3, 2), (11, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (7, 2)] [(2, 4), (5, 2)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 2), (11, 1)] [(2, 4), (5, 2)],
-  .prime 2 [(2, 1)],
-  .prac 8 [(2, 3)] [(2, 3), (7, 2)] [(2, 3), (3, 1), (17, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 2), (11, 1)] [(2, 3), (3, 1), (17, 1)]
-]
-
-private lemma wits15_ok : checkWitSpan 378 wits15 = true := by rfl
-
-private lemma wits15_len : wits15.length = 25 := by rfl
-
-private def wits16 : List WitEntry := [
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 4), (5, 2)] [(2, 3), (3, 1), (17, 1)],
-  .prime 4 [(2, 2)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 2), (7, 1), (13, 1)] [(2, 6), (7, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 4), (5, 2)] [(2, 5), (13, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (5, 1), (19, 1)] [(2, 3), (5, 1), (11, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 1), (17, 1)] [(2, 5), (13, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (3, 1), (17, 1)] [(2, 2), (3, 1), (5, 1), (7, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 16 [(2, 4)] [(2, 4), (5, 2)] [(2, 4), (3, 3)],
-  .prime 16 [(2, 4)],
-  .prac 2 [(2, 1)] [(2, 5), (13, 1)] [(2, 2), (3, 1), (5, 1), (7, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prime 1 [],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 2), (5, 1), (19, 1)] [(2, 4), (29, 1)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 5), (13, 1)] [(2, 4), (3, 3)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 1), (5, 1), (7, 1)] [(2, 4), (3, 3)],
-  .prime 6 [(2, 1), (3, 1)]
-]
-
-private lemma wits16_ok : checkWitSpan 403 wits16 = true := by rfl
-
-private lemma wits16_len : wits16.length = 25 := by rfl
-
-private def wits17 : List WitEntry := [
-  .prac 12 [(2, 2), (3, 1)] [(2, 5), (13, 1)] [(2, 3), (5, 1), (11, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 4), (5, 2)] [(2, 2), (5, 1), (23, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prime 1 [],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 3), (7, 2)] [(2, 2), (7, 1), (17, 1)],
-  .prime 4 [(2, 2)],
-  .prac 4 [(2, 2)] [(2, 4), (3, 3)] [(2, 3), (5, 1), (11, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (3, 1), (5, 1), (7, 1)] [(2, 3), (3, 1), (19, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 8 [(2, 3)] [(2, 4), (3, 3)] [(2, 6), (7, 1)],
-  .prime 2 [(2, 1)],
-  .prac 78 [(2, 1), (3, 1), (13, 1)] [(2, 2), (7, 1), (13, 1)] [(2, 3), (5, 1), (13, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (5, 1), (11, 1)] [(2, 6), (7, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 5), (13, 1)] [(2, 2), (7, 1), (17, 1)],
-  .prime 16 [(2, 4)],
-  .prac 8 [(2, 3)] [(2, 3), (5, 1), (11, 1)] [(2, 3), (3, 1), (19, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 4), (3, 3)] [(2, 2), (3, 2), (13, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 6), (7, 1)] [(2, 3), (3, 1), (19, 1)]
-]
-
-private lemma wits17_ok : checkWitSpan 428 wits17 = true := by rfl
-
-private lemma wits17_len : wits17.length = 25 := by rfl
-
-private def wits18 : List WitEntry := [
-  .prime 4 [(2, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 6), (7, 1)] [(2, 2), (5, 1), (23, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 2), (5, 2)] [(2, 1), (3, 1), (7, 1), (11, 1)],
-  .prime 84 [(2, 2), (3, 1), (7, 1)],
-  .prac 2 [(2, 1)] [(2, 3), (3, 1), (19, 1)] [(2, 2), (5, 1), (23, 1)],
-  .prime 2 [(2, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 1), (19, 1)] [(2, 4), (29, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prime 1 [],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 2), (5, 1), (23, 1)] [(2, 2), (3, 2), (13, 1)],
-  .prime 2 [(2, 1)],
-  .prac 2 [(2, 1)] [(2, 4), (29, 1)] [(2, 2), (3, 2), (13, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 2), (5, 1), (23, 1)] [(2, 2), (7, 1), (17, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 4), (29, 1)] [(2, 2), (7, 1), (17, 1)],
-  .prime 8 [(2, 3)],
-  .prac 4 [(2, 2)] [(2, 2), (3, 2), (13, 1)] [(2, 2), (7, 1), (17, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 2), (13, 1)] [(2, 5), (3, 1), (5, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 3), (3, 1), (19, 1)] [(2, 4), (31, 1)],
-  .prime 80 [(2, 4), (5, 1)]
-]
-
-private lemma wits18_ok : checkWitSpan 453 wits18 = true := by rfl
-
-private lemma wits18_len : wits18.length = 25 := by rfl
-
-private def wits19 : List WitEntry := [
-  .prac 2 [(2, 1)] [(2, 2), (7, 1), (17, 1)] [(2, 5), (3, 1), (5, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 16 [(2, 4)] [(2, 4), (29, 1)] [(2, 4), (31, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 4), (29, 1)] [(2, 2), (5, 3)],
-  .prime 4 [(2, 2)],
-  .prac 16 [(2, 4)] [(2, 2), (3, 2), (13, 1)] [(2, 2), (5, 3)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (3, 2), (13, 1)] [(2, 3), (3, 2), (7, 1)],
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 8 [(2, 3)] [(2, 5), (3, 1), (5, 1)] [(2, 4), (31, 1)],
-  .prime 2 [(2, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (5, 1), (23, 1)] [(2, 3), (5, 1), (13, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 5), (3, 1), (5, 1)] [(2, 3), (3, 2), (7, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (7, 1), (17, 1)] [(2, 9)],
-  .prime 4 [(2, 2)],
-  .prac 16 [(2, 4)] [(2, 5), (3, 1), (5, 1)] [(2, 9)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 4), (31, 1)] [(2, 2), (5, 3)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 4 [(2, 2)] [(2, 4), (31, 1)] [(2, 3), (3, 2), (7, 1)],
-  .prime 2 [(2, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (5, 3)] [(2, 3), (3, 2), (7, 1)]
-]
-
-private lemma wits19_ok : checkWitSpan 478 wits19 = true := by rfl
-
-private lemma wits19_len : wits19.length = 25 := by rfl
-
-private def wits20 : List WitEntry := [
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 8 [(2, 3)] [(2, 4), (31, 1)] [(2, 9)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (5, 3)] [(2, 9)],
-  .prime 16 [(2, 4)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 2), (7, 1)] [(2, 9)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 5), (3, 1), (5, 1)] [(2, 2), (3, 3), (5, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 3), (3, 2), (7, 1)] [(2, 3), (5, 1), (13, 1)],
-  .prime 56 [(2, 3), (7, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 4), (31, 1)] [(2, 2), (7, 1), (19, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 9)] [(2, 3), (5, 1), (13, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 2), (7, 1), (17, 1)] [(2, 4), (5, 1), (7, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 8 [(2, 3)] [(2, 9)] [(2, 4), (3, 1), (11, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prime 1 [],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (5, 1), (13, 1)] [(2, 4), (3, 1), (11, 1)],
-  .prime 16 [(2, 4)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (5, 1), (13, 1)] [(2, 2), (7, 1), (19, 1)],
-  .prime 36 [(2, 2), (3, 2)]
-]
-
-private lemma wits20_ok : checkWitSpan 503 wits20 = true := by rfl
-
-private lemma wits20_len : wits20.length = 25 := by rfl
-
-private def wits21 : List WitEntry := [
-  .prac 16 [(2, 4)] [(2, 9)] [(2, 5), (17, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 2 [(2, 1)] [(2, 4), (3, 1), (11, 1)] [(2, 2), (7, 1), (19, 1)],
-  .prime 32 [(2, 5)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (5, 1), (13, 1)] [(2, 5), (17, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 4), (3, 1), (11, 1)] [(2, 2), (3, 3), (5, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 2), (7, 1), (19, 1)] [(2, 2), (3, 3), (5, 1)],
-  .prime 80 [(2, 4), (5, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (7, 1), (19, 1)] [(2, 5), (17, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 4), (3, 1), (11, 1)] [(2, 3), (3, 1), (23, 1)],
-  .prime 78 [(2, 1), (3, 1), (13, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 3), (5, 1)] [(2, 5), (17, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 16 [(2, 4)] [(2, 4), (3, 1), (11, 1)] [(2, 4), (5, 1), (7, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 3), (5, 1)] [(2, 3), (3, 1), (23, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 5), (17, 1)] [(2, 3), (3, 1), (23, 1)],
-  .prime 8 [(2, 3)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 3), (5, 1), (13, 1)] [(2, 2), (5, 1), (29, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 1), (7, 1), (13, 1)] [(2, 1), (3, 2), (31, 1)]
-]
-
-private lemma wits21_ok : checkWitSpan 528 wits21 = true := by rfl
-
-private lemma wits21_len : wits21.length = 25 := by rfl
-
-private def wits22 : List WitEntry := [
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 54 [(2, 1), (3, 3)] [(2, 2), (5, 3)] [(2, 5), (19, 1)],
-  .prime 8 [(2, 3)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 1), (23, 1)] [(2, 4), (5, 1), (7, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 1), (3, 1), (7, 1), (13, 1)] [(2, 1), (3, 1), (5, 1), (19, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 16 [(2, 4)] [(2, 5), (17, 1)] [(2, 6), (3, 2)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 5), (17, 1)] [(2, 2), (5, 1), (29, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 2), (31, 1)] [(2, 1), (3, 1), (5, 1), (19, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 54 [(2, 1), (3, 3)] [(2, 9)] [(2, 2), (5, 1), (31, 1)],
-  .prime 4 [(2, 2)],
-  .prac 8 [(2, 3)] [(2, 4), (5, 1), (7, 1)] [(2, 6), (3, 2)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prime 1 [],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 28 [(2, 2), (7, 1)] [(2, 5), (17, 1)] [(2, 3), (3, 1), (5, 2)],
-  .prime 4 [(2, 2)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 2), (7, 1), (19, 1)] [(2, 3), (7, 1), (11, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 1), (3, 2), (31, 1)] [(2, 1), (3, 3), (11, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)]
-]
-
-private lemma wits22_ok : checkWitSpan 553 wits22 = true := by rfl
-
-private lemma wits22_len : wits22.length = 25 := by rfl
-
-private def wits23 : List WitEntry := [
-  .prac 2 [(2, 1)] [(2, 6), (3, 2)] [(2, 2), (5, 1), (29, 1)],
-  .prime 8 [(2, 3)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 4), (5, 1), (7, 1)] [(2, 3), (3, 1), (5, 2)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 6), (3, 2)] [(2, 2), (3, 1), (7, 2)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 4 [(2, 2)] [(2, 2), (5, 1), (29, 1)] [(2, 2), (3, 1), (7, 2)],
-  .prime 8 [(2, 3)],
-  .prac 54 [(2, 1), (3, 3)] [(2, 2), (7, 1), (19, 1)] [(2, 7), (5, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 6), (3, 2)] [(2, 3), (3, 1), (5, 2)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 4), (5, 1), (7, 1)] [(2, 2), (5, 1), (31, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 16 [(2, 4)] [(2, 6), (3, 2)] [(2, 5), (19, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 1), (7, 2)] [(2, 3), (3, 1), (5, 2)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 16 [(2, 4)] [(2, 2), (5, 1), (29, 1)] [(2, 2), (3, 2), (17, 1)],
-  .prime 4 [(2, 2)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (5, 1), (29, 1)] [(2, 3), (7, 1), (11, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prime 1 [],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 4), (5, 1), (7, 1)] [(2, 2), (7, 1), (23, 1)]
-]
-
-private lemma wits23_ok : checkWitSpan 578 wits23 = true := by rfl
-
-private lemma wits23_len : wits23.length = 25 := by rfl
-
-private def wits24 : List WitEntry := [
-  .prime 4 [(2, 2)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 1), (5, 2)] [(2, 5), (19, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (3, 1), (5, 2)] [(2, 2), (3, 2), (17, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 3), (3, 1), (5, 2)] [(2, 3), (7, 1), (11, 1)],
-  .prime 8 [(2, 3)],
-  .prac 2 [(2, 1)] [(2, 5), (19, 1)] [(2, 2), (3, 2), (17, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 4 [(2, 2)] [(2, 5), (19, 1)] [(2, 3), (7, 1), (11, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 2), (17, 1)] [(2, 3), (7, 1), (11, 1)],
-  .prime 2 [(2, 1)],
-  .prac 4 [(2, 2)] [(2, 2), (3, 2), (17, 1)] [(2, 2), (5, 1), (31, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prime 1 [],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (7, 1), (11, 1)] [(2, 4), (3, 1), (13, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (5, 1), (31, 1)] [(2, 4), (3, 1), (13, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 16 [(2, 4)] [(2, 5), (19, 1)] [(2, 7), (5, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 5), (19, 1)] [(2, 2), (7, 1), (23, 1)],
-  .prime 20 [(2, 2), (5, 1)]
-]
-
-private lemma wits24_ok : checkWitSpan 603 wits24 = true := by rfl
-
-private lemma wits24_len : wits24.length = 25 := by rfl
-
-private def wits25 : List WitEntry := [
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (7, 1), (11, 1)] [(2, 7), (5, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (3, 2), (17, 1)] [(2, 3), (3, 4)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 4), (3, 1), (13, 1)] [(2, 7), (5, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 234 [(2, 1), (3, 2), (13, 1)] [(2, 4), (5, 2)] [(2, 2), (7, 1), (31, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 4), (3, 1), (13, 1)] [(2, 3), (3, 4)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 162 [(2, 1), (3, 4)] [(2, 2), (7, 1), (17, 1)] [(2, 5), (5, 2)],
-  .prime 8 [(2, 3)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 2), (5, 1), (31, 1)] [(2, 2), (3, 1), (5, 1), (11, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prime 1 [],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 4 [(2, 2)] [(2, 7), (5, 1)] [(2, 3), (3, 4)],
-  .prime 2 [(2, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (7, 1), (23, 1)] [(2, 3), (3, 4)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 1), (3, 2), (5, 1), (7, 1)] [(2, 1), (3, 2), (37, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (5, 1), (31, 1)] [(2, 3), (5, 1), (17, 1)],
-  .prime 8 [(2, 3)],
-  .prac 8 [(2, 3)] [(2, 2), (7, 1), (23, 1)] [(2, 2), (3, 1), (5, 1), (11, 1)]
-]
-
-private lemma wits25_ok : checkWitSpan 628 wits25 = true := by rfl
-
-private lemma wits25_len : wits25.length = 25 := by rfl
-
-private def wits26 : List WitEntry := [
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (3, 4)] [(2, 2), (3, 1), (5, 1), (11, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 16 [(2, 4)] [(2, 7), (5, 1)] [(2, 5), (3, 1), (7, 1)],
-  .prime 4 [(2, 2)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 3), (7, 1), (11, 1)] [(2, 2), (5, 2), (7, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prime 1 [],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (7, 1), (23, 1)] [(2, 3), (5, 1), (17, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 16 [(2, 4)] [(2, 3), (3, 4)] [(2, 3), (5, 1), (17, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 1), (5, 1), (11, 1)] [(2, 5), (3, 1), (7, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 28 [(2, 2), (7, 1)] [(2, 7), (5, 1)] [(2, 3), (3, 1), (29, 1)],
-  .prime 8 [(2, 3)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 7), (5, 1)] [(2, 2), (5, 2), (7, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 2), (3, 1), (5, 1), (11, 1)] [(2, 2), (3, 2), (19, 1)],
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (7, 1), (23, 1)] [(2, 6), (11, 1)],
-  .prime 2 [(2, 1)],
-  .prac 4 [(2, 2)] [(2, 5), (3, 1), (7, 1)] [(2, 3), (5, 1), (17, 1)],
-  .prime 24 [(2, 3), (3, 1)]
-]
-
-private lemma wits26_ok : checkWitSpan 653 wits26 = true := by rfl
-
-private lemma wits26_len : wits26.length = 25 := by rfl
-
-private def wits27 : List WitEntry := [
-  .prac 6 [(2, 1), (3, 1)] [(2, 5), (3, 1), (7, 1)] [(2, 2), (3, 2), (19, 1)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 2), (3, 1), (5, 1), (11, 1)] [(2, 2), (5, 2), (7, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 2 [(2, 1)] [(2, 3), (5, 1), (17, 1)] [(2, 2), (3, 2), (19, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 5), (3, 1), (7, 1)] [(2, 3), (3, 1), (29, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 2), (7, 1), (23, 1)] [(2, 3), (7, 1), (13, 1)],
-  .prime 4 [(2, 2)],
-  .prac 8 [(2, 3)] [(2, 3), (5, 1), (17, 1)] [(2, 3), (3, 1), (29, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 2), (19, 1)] [(2, 3), (3, 1), (29, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 8 [(2, 3)] [(2, 2), (3, 2), (19, 1)] [(2, 2), (5, 2), (7, 1)],
-  .prime 16 [(2, 4)],
-  .prac 234 [(2, 1), (3, 2), (13, 1)] [(2, 2), (5, 1), (23, 1)] [(2, 5), (29, 1)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 1), (5, 1), (23, 1)] [(2, 1), (3, 3), (13, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 2 [(2, 1)] [(2, 3), (3, 1), (29, 1)] [(2, 2), (5, 2), (7, 1)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 1), (29, 1)] [(2, 6), (11, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 2 [(2, 1)] [(2, 2), (5, 2), (7, 1)] [(2, 6), (11, 1)]
-]
-
-private lemma wits27_ok : checkWitSpan 678 wits27 = true := by rfl
-
-private lemma wits27_len : wits27.length = 25 := by rfl
-
-private def wits28 : List WitEntry := [
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 3), (5, 1), (17, 1)] [(2, 3), (7, 1), (13, 1)],
-  .prime 4 [(2, 2)],
-  .prac 126 [(2, 1), (3, 2), (7, 1)] [(2, 2), (5, 1), (29, 1)] [(2, 6), (13, 1)],
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 3), (13, 1)] [(2, 1), (3, 1), (7, 1), (17, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 3), (5, 1), (17, 1)] [(2, 2), (5, 1), (37, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 8 [(2, 3)] [(2, 6), (11, 1)] [(2, 4), (3, 2), (5, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 1), (3, 3), (13, 1)] [(2, 1), (3, 1), (11, 2)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 6), (11, 1)] [(2, 3), (7, 1), (13, 1)],
-  .prime 16 [(2, 4)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (5, 2), (7, 1)] [(2, 5), (23, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 1), (7, 1), (17, 1)] [(2, 1), (3, 1), (11, 2)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 6), (11, 1)] [(2, 2), (5, 1), (37, 1)],
-  .prime 4 [(2, 2)],
-  .prac 4 [(2, 2)] [(2, 4), (3, 2), (5, 1)] [(2, 3), (7, 1), (13, 1)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 1), (3, 3), (13, 1)] [(2, 1), (3, 1), (5, 3)],
-  .prime 84 [(2, 2), (3, 1), (7, 1)]
-]
-
-private lemma wits28_ok : checkWitSpan 703 wits28 = true := by rfl
-
-private lemma wits28_len : wits28.length = 25 := by rfl
-
-private def wits29 : List WitEntry := [
-  .prac 8 [(2, 3)] [(2, 4), (3, 2), (5, 1)] [(2, 5), (23, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (5, 2), (7, 1)] [(2, 3), (5, 1), (19, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (7, 1), (13, 1)] [(2, 5), (23, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (7, 1), (13, 1)] [(2, 2), (5, 1), (37, 1)],
-  .prime 8 [(2, 3)],
-  .prac 8 [(2, 3)] [(2, 3), (7, 1), (13, 1)] [(2, 3), (3, 1), (31, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 2 [(2, 1)] [(2, 5), (23, 1)] [(2, 2), (5, 1), (37, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 5), (23, 1)] [(2, 3), (3, 1), (31, 1)],
-  .prime 2 [(2, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (5, 1), (37, 1)] [(2, 3), (3, 1), (31, 1)],
-  .prime 66 [(2, 1), (3, 1), (11, 1)],
-  .prac 16 [(2, 4)] [(2, 3), (7, 1), (13, 1)] [(2, 3), (5, 1), (19, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 66 [(2, 1), (3, 1), (11, 1)] [(2, 3), (5, 1), (17, 1)] [(2, 2), (7, 1), (29, 1)],
-  .prime 4 [(2, 2)],
-  .prac 8 [(2, 3)] [(2, 2), (5, 1), (37, 1)] [(2, 2), (3, 3), (7, 1)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (3, 1), (31, 1)] [(2, 2), (3, 3), (7, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 8 [(2, 3)] [(2, 3), (3, 1), (31, 1)] [(2, 3), (5, 1), (19, 1)]
-]
-
-private lemma wits29_ok : checkWitSpan 728 wits29 = true := by rfl
-
-private lemma wits29_len : wits29.length = 25 := by rfl
-
-private def wits30 : List WitEntry := [
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 390 [(2, 1), (3, 1), (5, 1), (13, 1)] [(2, 2), (7, 1), (13, 1)] [(2, 3), (11, 1), (13, 1)],
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (3, 1), (31, 1)] [(2, 8), (3, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 3), (7, 1)] [(2, 3), (5, 1), (19, 1)],
-  .prime 2 [(2, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 2), (5, 1), (37, 1)] [(2, 2), (3, 1), (5, 1), (13, 1)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 3), (7, 1)] [(2, 8), (3, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (5, 1), (19, 1)] [(2, 8), (3, 1)],
-  .prime 4 [(2, 2)],
-  .prac 66 [(2, 1), (3, 1), (11, 1)] [(2, 2), (5, 2), (7, 1)] [(2, 6), (13, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 2), (3, 3), (7, 1)] [(2, 2), (3, 1), (5, 1), (13, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (5, 1), (37, 1)] [(2, 5), (5, 2)],
-  .prime 2 [(2, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (5, 1), (19, 1)] [(2, 4), (7, 2)],
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 8), (3, 1)] [(2, 2), (3, 1), (5, 1), (13, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 8 [(2, 3)] [(2, 8), (3, 1)] [(2, 4), (7, 2)],
-  .prime 20 [(2, 2), (5, 1)]
-]
-
-private lemma wits30_ok : checkWitSpan 753 wits30 = true := by rfl
-
-private lemma wits30_len : wits30.length = 25 := by rfl
-
-private def wits31 : List WitEntry := [
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 5), (23, 1)] [(2, 2), (5, 1), (41, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 8), (3, 1)] [(2, 3), (3, 2), (11, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 1), (5, 1), (13, 1)] [(2, 4), (7, 2)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 16 [(2, 4)] [(2, 8), (3, 1)] [(2, 5), (5, 2)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 1), (5, 1), (13, 1)] [(2, 3), (3, 2), (11, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 4 [(2, 2)] [(2, 4), (7, 2)] [(2, 3), (3, 2), (11, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 3), (5, 1), (19, 1)] [(2, 2), (5, 1), (41, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 8 [(2, 3)] [(2, 4), (7, 2)] [(2, 5), (5, 2)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 66 [(2, 1), (3, 1), (11, 1)] [(2, 3), (7, 1), (13, 1)] [(2, 2), (5, 1), (43, 1)],
-  .prime 112 [(2, 4), (7, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 2), (11, 1)] [(2, 5), (5, 2)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (3, 1), (5, 1), (13, 1)] [(2, 4), (3, 1), (17, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 16 [(2, 4)] [(2, 4), (7, 2)] [(2, 4), (3, 1), (17, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 4), (7, 2)] [(2, 2), (5, 1), (41, 1)]
-]
-
-private lemma wits31_ok : checkWitSpan 778 wits31 = true := by rfl
-
-private lemma wits31_len : wits31.length = 25 := by rfl
-
-private def wits32 : List WitEntry := [
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 1), (7, 1), (19, 1)] [(2, 1), (3, 4), (5, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 5), (5, 2)] [(2, 2), (7, 1), (29, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 5), (5, 2)] [(2, 4), (3, 1), (17, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prime 1 [],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 3), (3, 2), (11, 1)] [(2, 6), (13, 1)],
-  .prime 16 [(2, 4)],
-  .prac 2 [(2, 1)] [(2, 2), (7, 1), (29, 1)] [(2, 4), (3, 1), (17, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 2), (7, 1), (29, 1)] [(2, 2), (5, 1), (41, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 4), (3, 1), (17, 1)] [(2, 2), (5, 1), (41, 1)],
-  .prime 8 [(2, 3)],
-  .prac 8 [(2, 3)] [(2, 2), (7, 1), (29, 1)] [(2, 2), (3, 2), (23, 1)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prime 1 [],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 4 [(2, 2)] [(2, 2), (5, 1), (41, 1)] [(2, 2), (3, 2), (23, 1)],
-  .prime 2 [(2, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (5, 1), (41, 1)] [(2, 6), (13, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)]
-]
-
-private lemma wits32_ok : checkWitSpan 803 wits32 = true := by rfl
-
-private lemma wits32_len : wits32.length = 25 := by rfl
-
-private def wits33 : List WitEntry := [
-  .prime 1 [],
-  .prime 78 [(2, 1), (3, 1), (13, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 2), (23, 1)] [(2, 6), (13, 1)],
-  .prime 8 [(2, 3)],
-  .prac 32 [(2, 5)] [(2, 5), (5, 2)] [(2, 5), (3, 3)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 2), (23, 1)] [(2, 3), (3, 1), (5, 1), (7, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 6), (13, 1)] [(2, 3), (3, 1), (5, 1), (7, 1)],
-  .prime 16 [(2, 4)],
-  .prac 198 [(2, 1), (3, 2), (11, 1)] [(2, 7), (5, 1)] [(2, 2), (7, 1), (37, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 2), (5, 1), (41, 1)] [(2, 2), (5, 1), (43, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 198 [(2, 1), (3, 2), (11, 1)] [(2, 2), (7, 1), (23, 1)] [(2, 4), (5, 1), (13, 1)],
-  .prime 16 [(2, 4)],
-  .prac 16 [(2, 4)] [(2, 2), (3, 2), (23, 1)] [(2, 2), (5, 1), (43, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (3, 2), (23, 1)] [(2, 5), (3, 3)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 16 [(2, 4)] [(2, 6), (13, 1)] [(2, 5), (3, 3)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 6), (13, 1)] [(2, 2), (7, 1), (31, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (3, 1), (5, 1), (7, 1)] [(2, 5), (3, 3)]
-]
-
-private lemma wits33_ok : checkWitSpan 828 wits33 = true := by rfl
-
-private lemma wits33_len : wits33.length = 25 := by rfl
-
-private def wits34 : List WitEntry := [
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 2), (7, 1), (29, 1)] [(2, 7), (7, 1)],
-  .prime 2 [(2, 1)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 6), (13, 1)] [(2, 4), (5, 1), (11, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prime 1 [],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 3), (3, 1), (5, 1), (7, 1)] [(2, 4), (5, 1), (11, 1)],
-  .prime 2 [(2, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (5, 1), (43, 1)] [(2, 5), (3, 3)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 2), (5, 1), (43, 1)] [(2, 2), (7, 1), (31, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 5), (3, 3)] [(2, 2), (7, 1), (31, 1)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 28 [(2, 2), (7, 1)] [(2, 3), (3, 1), (5, 1), (7, 1)] [(2, 7), (7, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 1), (3, 1), (11, 1), (13, 1)] [(2, 1), (3, 2), (7, 2)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 5), (3, 3)] [(2, 4), (5, 1), (11, 1)],
-  .prime 64 [(2, 6)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (7, 1), (31, 1)] [(2, 4), (5, 1), (11, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 1), (5, 1), (29, 1)] [(2, 1), (3, 2), (7, 2)],
-  .prime 90 [(2, 1), (3, 2), (5, 1)]
-]
-
-private lemma wits34_ok : checkWitSpan 853 wits34 = true := by rfl
-
-private lemma wits34_len : wits34.length = 25 := by rfl
-
-private def wits35 : List WitEntry := [
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (5, 1), (43, 1)] [(2, 7), (7, 1)],
-  .prime 2 [(2, 1)],
-  .prac 16 [(2, 4)] [(2, 5), (3, 3)] [(2, 7), (7, 1)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prime 1 [],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 4), (5, 1), (11, 1)] [(2, 3), (3, 1), (37, 1)],
-  .prime 2 [(2, 1)],
-  .prac 66 [(2, 1), (3, 1), (11, 1)] [(2, 2), (5, 1), (41, 1)] [(2, 3), (7, 1), (17, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 4), (5, 1), (11, 1)] [(2, 7), (7, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (5, 1), (43, 1)] [(2, 3), (5, 1), (23, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 1), (37, 1)] [(2, 7), (7, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (3, 1), (37, 1)] [(2, 2), (3, 2), (5, 2)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 16 [(2, 4)] [(2, 4), (5, 1), (11, 1)] [(2, 4), (3, 1), (19, 1)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 2 [(2, 1)] [(2, 7), (7, 1)] [(2, 2), (3, 2), (5, 2)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (3, 1), (37, 1)] [(2, 4), (3, 1), (19, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 90 [(2, 1), (3, 2), (5, 1)] [(2, 2), (7, 1), (29, 1)] [(2, 5), (31, 1)]
-]
-
-private lemma wits35_ok : checkWitSpan 878 wits35 = true := by rfl
-
-private lemma wits35_len : wits35.length = 25 := by rfl
-
-private def wits36 : List WitEntry := [
-  .prime 16 [(2, 4)],
-  .prac 8 [(2, 3)] [(2, 7), (7, 1)] [(2, 4), (3, 1), (19, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 2), (5, 2)] [(2, 4), (3, 1), (19, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 7), (7, 1)] [(2, 3), (5, 1), (23, 1)],
-  .prime 2 [(2, 1)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 2), (7, 1), (31, 1)] [(2, 3), (7, 1), (17, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 2), (3, 2), (5, 2)] [(2, 2), (3, 1), (7, 1), (11, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 54 [(2, 1), (3, 3)] [(2, 2), (5, 1), (43, 1)] [(2, 3), (11, 2)],
-  .prime 4 [(2, 2)],
-  .prac 4 [(2, 2)] [(2, 4), (3, 1), (19, 1)] [(2, 3), (5, 1), (23, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 4), (3, 1), (19, 1)] [(2, 2), (3, 1), (7, 1), (11, 1)],
-  .prime 90 [(2, 1), (3, 2), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 4), (3, 1), (19, 1)] [(2, 5), (29, 1)],
-  .prime 100 [(2, 2), (5, 2)],
-  .prac 2 [(2, 1)] [(2, 3), (5, 1), (23, 1)] [(2, 2), (3, 1), (7, 1), (11, 1)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (5, 1), (23, 1)] [(2, 5), (29, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 1), (7, 1), (11, 1)] [(2, 5), (29, 1)],
-  .prime 20 [(2, 2), (5, 1)]
-]
-
-private lemma wits36_ok : checkWitSpan 903 wits36 = true := by rfl
-
-private lemma wits36_len : wits36.length = 25 := by rfl
-
-private def wits37 : List WitEntry := [
-  .prac 8 [(2, 3)] [(2, 3), (5, 1), (23, 1)] [(2, 3), (3, 2), (13, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 1), (7, 1), (11, 1)] [(2, 3), (3, 2), (13, 1)],
-  .prime 78 [(2, 1), (3, 1), (13, 1)],
-  .prac 4 [(2, 2)] [(2, 5), (29, 1)] [(2, 3), (3, 2), (13, 1)],
-  .prime 4 [(2, 2)],
-  .prac 66 [(2, 1), (3, 1), (11, 1)] [(2, 2), (7, 1), (31, 1)] [(2, 3), (5, 3)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 16 [(2, 4)] [(2, 3), (5, 1), (23, 1)] [(2, 3), (7, 1), (17, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 7), (7, 1)] [(2, 2), (5, 1), (7, 2)],
-  .prime 2 [(2, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 5), (29, 1)] [(2, 3), (7, 1), (17, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (3, 1), (7, 1), (11, 1)] [(2, 6), (3, 1), (5, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 3), (3, 2), (13, 1)] [(2, 3), (7, 1), (17, 1)],
-  .prime 8 [(2, 3)],
-  .prac 78 [(2, 1), (3, 1), (13, 1)] [(2, 2), (7, 1), (31, 1)] [(2, 10)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (3, 2), (13, 1)] [(2, 6), (3, 1), (5, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 3), (5, 1), (23, 1)] [(2, 2), (5, 1), (7, 2)],
-  .prime 32 [(2, 5)],
-  .prac 16 [(2, 4)] [(2, 3), (3, 2), (13, 1)] [(2, 3), (11, 2)]
-]
-
-private lemma wits37_ok : checkWitSpan 928 wits37 = true := by rfl
-
-private lemma wits37_len : wits37.length = 25 := by rfl
-
-private def wits38 : List WitEntry := [
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 3), (3, 2), (13, 1)] [(2, 2), (3, 5)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 4 [(2, 2)] [(2, 3), (7, 1), (17, 1)] [(2, 6), (3, 1), (5, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 78 [(2, 1), (3, 1), (13, 1)] [(2, 4), (5, 1), (11, 1)] [(2, 2), (7, 1), (37, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 3), (7, 1), (17, 1)] [(2, 3), (11, 2)],
-  .prime 78 [(2, 1), (3, 1), (13, 1)],
-  .prac 522 [(2, 1), (3, 2), (29, 1)] [(2, 3), (5, 1), (11, 1)] [(2, 2), (7, 1), (53, 1)],
-  .prime 56 [(2, 3), (7, 1)],
-  .prac 4 [(2, 2)] [(2, 6), (3, 1), (5, 1)] [(2, 3), (11, 2)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 6), (3, 1), (5, 1)] [(2, 2), (3, 5)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 16 [(2, 4)] [(2, 3), (7, 1), (17, 1)] [(2, 3), (3, 1), (41, 1)],
-  .prime 2 [(2, 1)],
-  .prac 2 [(2, 1)] [(2, 3), (11, 2)] [(2, 2), (3, 5)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 6), (3, 1), (5, 1)] [(2, 3), (3, 1), (41, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (11, 2)] [(2, 2), (5, 1), (7, 2)],
-  .prime 8 [(2, 3)],
-  .prac 4 [(2, 2)] [(2, 2), (3, 5)] [(2, 2), (5, 1), (7, 2)],
-  .prime 6 [(2, 1), (3, 1)]
-]
-
-private lemma wits38_ok : checkWitSpan 953 wits38 = true := by rfl
-
-private lemma wits38_len : wits38.length = 25 := by rfl
-
-private def wits39 : List WitEntry := [
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 5)] [(2, 3), (3, 1), (41, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (11, 2)] [(2, 5), (31, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (5, 1), (7, 2)] [(2, 3), (3, 1), (41, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 16 [(2, 4)] [(2, 3), (11, 2)] [(2, 3), (5, 3)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (5, 1), (7, 2)] [(2, 5), (31, 1)],
-  .prime 4 [(2, 2)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 1), (41, 1)] [(2, 5), (31, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (3, 5)] [(2, 4), (3, 2), (7, 1)],
-  .prime 72 [(2, 3), (3, 2)],
-  .prac 8 [(2, 3)] [(2, 3), (3, 1), (41, 1)] [(2, 3), (5, 3)],
-  .prime 16 [(2, 4)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 3), (7, 1), (17, 1)] [(2, 2), (7, 1), (37, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 4 [(2, 2)] [(2, 5), (31, 1)] [(2, 3), (5, 3)],
-  .prime 90 [(2, 1), (3, 2), (5, 1)],
-  .prac 378 [(2, 1), (3, 3), (7, 1)] [(2, 2), (5, 1), (31, 1)] [(2, 5), (43, 1)],
-  .prime 32 [(2, 5)],
-  .prac 8 [(2, 3)] [(2, 5), (31, 1)] [(2, 4), (3, 2), (7, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 1), (3, 2), (5, 1), (11, 1)] [(2, 1), (3, 1), (13, 2)]
-]
-
-private lemma wits39_ok : checkWitSpan 978 wits39 = true := by rfl
-
-private lemma wits39_len : wits39.length = 25 := by rfl
-
-private def wits40 : List WitEntry := [
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (5, 3)] [(2, 4), (3, 2), (7, 1)],
-  .prime 8 [(2, 3)],
-  .prac 306 [(2, 1), (3, 2), (17, 1)] [(2, 2), (5, 2), (7, 1)] [(2, 5), (41, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 16 [(2, 4)] [(2, 5), (31, 1)] [(2, 10)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (5, 1), (7, 2)] [(2, 4), (5, 1), (13, 1)],
-  .prime 2 [(2, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (5, 3)] [(2, 10)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 4), (3, 2), (7, 1)] [(2, 2), (3, 1), (5, 1), (17, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 4), (3, 2), (7, 1)] [(2, 10)],
-  .prime 4 [(2, 2)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 3), (5, 3)] [(2, 2), (7, 1), (37, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prime 1 [],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 1), (5, 1), (17, 1)] [(2, 10)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 16 [(2, 4)] [(2, 4), (3, 2), (7, 1)] [(2, 4), (5, 1), (13, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 1), (5, 1), (17, 1)] [(2, 3), (3, 1), (43, 1)],
-  .prime 6 [(2, 1), (3, 1)]
-]
-
-private lemma wits40_ok : checkWitSpan 1003 wits40 = true := by rfl
-
-private lemma wits40_len : wits40.length = 25 := by rfl
-
-private def wits41 : List WitEntry := [
-  .prac 4 [(2, 2)] [(2, 10)] [(2, 3), (3, 1), (43, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 10)] [(2, 2), (7, 1), (37, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prime 1 [],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 2 [(2, 1)] [(2, 3), (3, 1), (43, 1)] [(2, 2), (7, 1), (37, 1)],
-  .prime 4 [(2, 2)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 1), (43, 1)] [(2, 4), (5, 1), (13, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (7, 1), (37, 1)] [(2, 4), (5, 1), (13, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 4 [(2, 2)] [(2, 2), (7, 1), (37, 1)] [(2, 2), (3, 2), (29, 1)],
-  .prime 8 [(2, 3)],
-  .prac 2 [(2, 1)] [(2, 4), (5, 1), (13, 1)] [(2, 2), (3, 2), (29, 1)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (3, 1), (43, 1)] [(2, 5), (3, 1), (11, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 54 [(2, 1), (3, 3)] [(2, 5), (31, 1)] [(2, 2), (5, 2), (11, 1)],
-  .prime 16 [(2, 4)],
-  .prac 8 [(2, 3)] [(2, 4), (5, 1), (13, 1)] [(2, 5), (3, 1), (11, 1)],
-  .prime 168 [(2, 3), (3, 1), (7, 1)],
-  .prime 1 [],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 4), (5, 1), (13, 1)] [(2, 3), (7, 1), (19, 1)]
-]
-
-private lemma wits41_ok : checkWitSpan 1028 wits41 = true := by rfl
-
-private lemma wits41_len : wits41.length = 25 := by rfl
-
-private def wits42 : List WitEntry := [
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 234 [(2, 1), (3, 2), (13, 1)] [(2, 2), (5, 1), (41, 1)] [(2, 3), (7, 1), (23, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 3), (3, 1), (43, 1)] [(2, 3), (3, 3), (5, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 90 [(2, 1), (3, 2), (5, 1)] [(2, 3), (11, 2)] [(2, 2), (7, 1), (41, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 4 [(2, 2)] [(2, 5), (3, 1), (11, 1)] [(2, 3), (7, 1), (19, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prime 1 [],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 4), (5, 1), (13, 1)] [(2, 6), (17, 1)],
-  .prime 4 [(2, 2)],
-  .prac 234 [(2, 1), (3, 2), (13, 1)] [(2, 6), (13, 1)] [(2, 2), (5, 2), (13, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 5), (3, 1), (11, 1)] [(2, 3), (3, 3), (5, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 4), (5, 1), (13, 1)] [(2, 2), (5, 2), (11, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 3), (7, 1), (19, 1)] [(2, 3), (3, 3), (5, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 5), (3, 1), (11, 1)] [(2, 2), (3, 1), (7, 1), (13, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (7, 1), (19, 1)] [(2, 6), (17, 1)],
-  .prime 16 [(2, 4)]
-]
-
-private lemma wits42_ok : checkWitSpan 1053 wits42 = true := by rfl
-
-private lemma wits42_len : wits42.length = 25 := by rfl
-
-private def wits43 : List WitEntry := [
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 2), (7, 1), (37, 1)] [(2, 5), (5, 1), (7, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 5), (3, 1), (11, 1)] [(2, 4), (3, 1), (23, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 3), (7, 1), (19, 1)] [(2, 2), (5, 2), (11, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 3), (5, 1)] [(2, 6), (17, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (3, 3), (5, 1)] [(2, 2), (3, 1), (7, 1), (13, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 32 [(2, 5)] [(2, 5), (3, 1), (11, 1)] [(2, 5), (5, 1), (7, 1)],
-  .prime 2 [(2, 1)],
-  .prac 2 [(2, 1)] [(2, 6), (17, 1)] [(2, 2), (3, 1), (7, 1), (13, 1)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prime 1 [],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 6), (17, 1)] [(2, 2), (5, 2), (11, 1)],
-  .prime 2 [(2, 1)],
-  .prac 4 [(2, 2)] [(2, 2), (3, 1), (7, 1), (13, 1)] [(2, 2), (5, 2), (11, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 1), (7, 1), (13, 1)] [(2, 4), (3, 1), (23, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 3), (3, 3), (5, 1)] [(2, 5), (5, 1), (7, 1)],
-  .prime 8 [(2, 3)],
-  .prac 2 [(2, 1)] [(2, 2), (5, 2), (11, 1)] [(2, 4), (3, 1), (23, 1)]
-]
-
-private lemma wits43_ok : checkWitSpan 1078 wits43 = true := by rfl
-
-private lemma wits43_len : wits43.length = 25 := by rfl
-
-private def wits44 : List WitEntry := [
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 2), (3, 1), (7, 1), (13, 1)] [(2, 2), (3, 2), (31, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 3), (7, 1), (19, 1)] [(2, 2), (7, 1), (41, 1)],
-  .prime 16 [(2, 4)],
-  .prac 8 [(2, 3)] [(2, 2), (5, 2), (11, 1)] [(2, 2), (3, 2), (31, 1)],
-  .prime 78 [(2, 1), (3, 1), (13, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 4), (3, 1), (23, 1)] [(2, 2), (3, 2), (31, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 8 [(2, 3)] [(2, 4), (3, 1), (23, 1)] [(2, 5), (5, 1), (7, 1)],
-  .prime 4 [(2, 2)],
-  .prac 90 [(2, 1), (3, 2), (5, 1)] [(2, 10)] [(2, 2), (7, 1), (43, 1)],
-  .prime 66 [(2, 1), (3, 1), (11, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 1), (5, 1), (37, 1)] [(2, 1), (3, 1), (11, 1), (17, 1)],
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 2), (31, 1)] [(2, 5), (5, 1), (7, 1)],
-  .prime 32 [(2, 5)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 2), (5, 2), (11, 1)] [(2, 2), (3, 1), (5, 1), (19, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 2), (31, 1)] [(2, 3), (3, 1), (47, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 5), (5, 1), (7, 1)] [(2, 3), (3, 1), (47, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 90 [(2, 1), (3, 2), (5, 1)] [(2, 2), (7, 1), (37, 1)] [(2, 6), (19, 1)],
-  .prime 24 [(2, 3), (3, 1)]
-]
-
-private lemma wits44_ok : checkWitSpan 1103 wits44 = true := by rfl
-
-private lemma wits44_len : wits44.length = 25 := by rfl
-
-private def wits45 : List WitEntry := [
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 1), (11, 1), (17, 1)] [(2, 1), (3, 4), (7, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (5, 2), (11, 1)] [(2, 3), (5, 1), (29, 1)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 5), (5, 1), (7, 1)] [(2, 3), (11, 1), (13, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (3, 1), (47, 1)] [(2, 2), (3, 1), (5, 1), (19, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 8 [(2, 3)] [(2, 3), (3, 1), (47, 1)] [(2, 3), (11, 1), (13, 1)],
-  .prime 140 [(2, 2), (5, 1), (7, 1)],
-  .prac 270 [(2, 1), (3, 3), (5, 1)] [(2, 2), (7, 1), (31, 1)] [(2, 7), (11, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (3, 1), (47, 1)] [(2, 7), (3, 2)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 1), (5, 1), (19, 1)] [(2, 3), (11, 1), (13, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 4 [(2, 2)] [(2, 2), (3, 1), (5, 1), (19, 1)] [(2, 2), (7, 1), (41, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 2 [(2, 1)] [(2, 3), (11, 1), (13, 1)] [(2, 2), (7, 1), (41, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (11, 1), (13, 1)] [(2, 7), (3, 2)],
-  .prime 32 [(2, 5)],
-  .prac 2 [(2, 1)] [(2, 2), (7, 1), (41, 1)] [(2, 7), (3, 2)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prime 1 []
-]
-
-private lemma wits45_ok : checkWitSpan 1128 wits45 = true := by rfl
-
-private lemma wits45_len : wits45.length = 25 := by rfl
-
-private def wits46 : List WitEntry := [
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (7, 1), (41, 1)] [(2, 3), (5, 1), (29, 1)],
-  .prime 32 [(2, 5)],
-  .prac 4 [(2, 2)] [(2, 7), (3, 2)] [(2, 3), (5, 1), (29, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (3, 1), (5, 1), (19, 1)] [(2, 3), (3, 1), (7, 2)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 16 [(2, 4)] [(2, 3), (11, 1), (13, 1)] [(2, 3), (3, 1), (7, 2)],
-  .prime 32 [(2, 5)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 5), (5, 1), (7, 1)] [(2, 2), (7, 1), (43, 1)],
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 7), (3, 2)] [(2, 3), (3, 1), (7, 2)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (7, 1), (41, 1)] [(2, 5), (37, 1)],
-  .prime 4 [(2, 2)],
-  .prac 8 [(2, 3)] [(2, 3), (5, 1), (29, 1)] [(2, 3), (3, 1), (7, 2)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 7), (3, 2)] [(2, 2), (3, 3), (11, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (5, 1), (29, 1)] [(2, 5), (37, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 3), (11, 1), (13, 1)] [(2, 2), (7, 1), (43, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 7), (3, 2)] [(2, 4), (3, 1), (5, 2)],
-  .prime 24 [(2, 3), (3, 1)]
-]
-
-private lemma wits46_ok : checkWitSpan 1153 wits46 = true := by rfl
-
-private lemma wits46_len : wits46.length = 25 := by rfl
-
-private def wits47 : List WitEntry := [
-  .prac 198 [(2, 1), (3, 2), (11, 1)] [(2, 2), (5, 1), (7, 2)] [(2, 5), (43, 1)],
-  .prime 8 [(2, 3)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 1), (7, 2)] [(2, 5), (37, 1)],
-  .prime 78 [(2, 1), (3, 1), (13, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (3, 1), (7, 2)] [(2, 2), (3, 3), (11, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 32 [(2, 5)] [(2, 7), (3, 2)] [(2, 6), (19, 1)],
-  .prime 32 [(2, 5)],
-  .prac 2 [(2, 1)] [(2, 5), (37, 1)] [(2, 2), (3, 3), (11, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (3, 1), (7, 2)] [(2, 4), (3, 1), (5, 2)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 2), (7, 1), (41, 1)] [(2, 4), (7, 1), (11, 1)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 5), (37, 1)] [(2, 4), (3, 1), (5, 2)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 3), (11, 1)] [(2, 4), (3, 1), (5, 2)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 8 [(2, 3)] [(2, 2), (3, 3), (11, 1)] [(2, 2), (7, 1), (43, 1)],
-  .prime 4 [(2, 2)],
-  .prac 162 [(2, 1), (3, 4)] [(2, 2), (7, 1), (37, 1)] [(2, 4), (5, 1), (17, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 16 [(2, 4)] [(2, 5), (37, 1)] [(2, 6), (19, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 2 [(2, 1)] [(2, 4), (3, 1), (5, 2)] [(2, 2), (7, 1), (43, 1)]
-]
-
-private lemma wits47_ok : checkWitSpan 1178 wits47 = true := by rfl
-
-private lemma wits47_len : wits47.length = 25 := by rfl
-
-private def wits48 : List WitEntry := [
-  .prime 80 [(2, 4), (5, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 5), (37, 1)] [(2, 3), (3, 2), (17, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (3, 3), (11, 1)] [(2, 3), (3, 2), (17, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 4), (3, 1), (5, 2)] [(2, 6), (19, 1)],
-  .prime 8 [(2, 3)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (7, 1), (43, 1)] [(2, 6), (19, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 4), (3, 1), (5, 2)] [(2, 3), (3, 2), (17, 1)],
-  .prime 84 [(2, 2), (3, 1), (7, 1)],
-  .prac 66 [(2, 1), (3, 1), (11, 1)] [(2, 2), (7, 1), (41, 1)] [(2, 8), (5, 1)],
-  .prime 2 [(2, 1)],
-  .prac 16 [(2, 4)] [(2, 4), (3, 1), (5, 2)] [(2, 4), (7, 1), (11, 1)],
-  .prime 66 [(2, 1), (3, 1), (11, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (3, 3), (11, 1)] [(2, 5), (3, 1), (13, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 4 [(2, 2)] [(2, 6), (19, 1)] [(2, 3), (3, 2), (17, 1)],
-  .prime 8 [(2, 3)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (7, 1), (43, 1)] [(2, 3), (5, 1), (31, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 1), (7, 1), (29, 1)] [(2, 1), (3, 1), (5, 1), (41, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 126 [(2, 1), (3, 2), (7, 1)] [(2, 2), (5, 2), (11, 1)] [(2, 3), (13, 2)],
-  .prime 4 [(2, 2)]
-]
-
-private lemma wits48_ok : checkWitSpan 1203 wits48 = true := by rfl
-
-private lemma wits48_len : wits48.length = 25 := by rfl
-
-private def wits49 : List WitEntry := [
-  .prac 4 [(2, 2)] [(2, 3), (3, 2), (17, 1)] [(2, 4), (7, 1), (11, 1)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prime 1 [],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 8 [(2, 3)] [(2, 3), (3, 2), (17, 1)] [(2, 3), (5, 1), (31, 1)],
-  .prime 4 [(2, 2)],
-  .prac 306 [(2, 1), (3, 2), (17, 1)] [(2, 5), (29, 1)] [(2, 2), (5, 1), (7, 1), (11, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 4 [(2, 2)] [(2, 4), (7, 1), (11, 1)] [(2, 3), (5, 1), (31, 1)],
-  .prime 66 [(2, 1), (3, 1), (11, 1)],
-  .prac 78 [(2, 1), (3, 1), (13, 1)] [(2, 3), (5, 1), (29, 1)] [(2, 2), (7, 1), (47, 1)],
-  .prime 88 [(2, 3), (11, 1)],
-  .prac 8 [(2, 3)] [(2, 4), (7, 1), (11, 1)] [(2, 5), (3, 1), (13, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 1), (3, 1), (5, 1), (41, 1)] [(2, 1), (3, 1), (11, 1), (19, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (5, 1), (31, 1)] [(2, 5), (3, 1), (13, 1)],
-  .prime 32 [(2, 5)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 2), (7, 1), (43, 1)] [(2, 3), (7, 1), (23, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 3), (23, 1)] [(2, 1), (3, 1), (11, 1), (19, 1)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 66 [(2, 1), (3, 1), (11, 1)] [(2, 5), (37, 1)] [(2, 2), (7, 1), (47, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 4), (7, 1), (11, 1)] [(2, 3), (3, 1), (53, 1)]
-]
-
-private lemma wits49_ok : checkWitSpan 1228 wits49 = true := by rfl
-
-private lemma wits49_len : wits49.length = 25 := by rfl
-
-private def wits50 : List WitEntry := [
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 5), (3, 1), (13, 1)] [(2, 2), (3, 2), (5, 1), (7, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 16 [(2, 4)] [(2, 3), (5, 1), (31, 1)] [(2, 3), (3, 1), (53, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 6), (19, 1)] [(2, 2), (5, 2), (13, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 5), (3, 1), (13, 1)] [(2, 3), (3, 1), (53, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 558 [(2, 1), (3, 2), (31, 1)] [(2, 6), (11, 1)] [(2, 2), (5, 1), (7, 1), (13, 1)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 16 [(2, 4)] [(2, 5), (3, 1), (13, 1)] [(2, 8), (5, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 2), (5, 1), (7, 1)] [(2, 3), (3, 1), (53, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 5), (3, 1), (13, 1)] [(2, 3), (7, 1), (23, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 3), (5, 1), (31, 1)] [(2, 2), (5, 2), (13, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 1), (3, 1), (11, 1), (19, 1)] [(2, 1), (3, 1), (5, 1), (43, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 4), (7, 1), (11, 1)] [(2, 2), (7, 1), (47, 1)],
-  .prime 16 [(2, 4)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 1), (53, 1)] [(2, 8), (5, 1)],
-  .prime 84 [(2, 2), (3, 1), (7, 1)]
-]
-
-private lemma wits50_ok : checkWitSpan 1253 wits50 = true := by rfl
-
-private lemma wits50_len : wits50.length = 25 := by rfl
-
-private def wits51 : List WitEntry := [
-  .prime 1 [],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 8 [(2, 3)] [(2, 3), (3, 1), (53, 1)] [(2, 3), (7, 1), (23, 1)],
-  .prime 2 [(2, 1)],
-  .prac 78 [(2, 1), (3, 1), (13, 1)] [(2, 2), (7, 1), (43, 1)] [(2, 4), (5, 1), (17, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 8), (5, 1)] [(2, 3), (7, 1), (23, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 198 [(2, 1), (3, 2), (11, 1)] [(2, 6), (17, 1)] [(2, 2), (7, 1), (53, 1)],
-  .prime 4 [(2, 2)],
-  .prac 8 [(2, 3)] [(2, 8), (5, 1)] [(2, 4), (3, 4)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prime 1 [],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (7, 1), (23, 1)] [(2, 4), (3, 4)],
-  .prime 4 [(2, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (7, 1), (23, 1)] [(2, 2), (5, 2), (13, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 1), (5, 1), (43, 1)] [(2, 1), (3, 1), (7, 1), (31, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 4), (3, 4)] [(2, 2), (5, 2), (13, 1)],
-  .prime 2 [(2, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (7, 1), (23, 1)] [(2, 5), (41, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prime 1 []
-]
-
-private lemma wits51_ok : checkWitSpan 1278 wits51 = true := by rfl
-
-private lemma wits51_len : wits51.length = 25 := by rfl
-
-private def wits52 : List WitEntry := [
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 4), (3, 4)] [(2, 5), (41, 1)],
-  .prime 2 [(2, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (5, 2), (13, 1)] [(2, 5), (41, 1)],
-  .prime 120 [(2, 3), (3, 1), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 2), (5, 2), (13, 1)] [(2, 2), (7, 1), (47, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 162 [(2, 1), (3, 4)] [(2, 2), (7, 1), (41, 1)] [(2, 6), (23, 1)],
-  .prime 8 [(2, 3)],
-  .prac 32 [(2, 5)] [(2, 8), (5, 1)] [(2, 6), (3, 1), (7, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 5), (41, 1)] [(2, 2), (7, 1), (47, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 5), (41, 1)] [(2, 3), (3, 1), (5, 1), (11, 1)],
-  .prime 304 [(2, 4), (19, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (7, 1), (47, 1)] [(2, 3), (3, 1), (5, 1), (11, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prime 1 [],
-  .prime 108 [(2, 2), (3, 3)],
-  .prac 162 [(2, 1), (3, 4)] [(2, 3), (5, 1), (29, 1)] [(2, 2), (7, 1), (53, 1)],
-  .prime 4 [(2, 2)],
-  .prac 8 [(2, 3)] [(2, 2), (7, 1), (47, 1)] [(2, 2), (3, 2), (37, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (3, 1), (5, 1), (11, 1)] [(2, 2), (3, 2), (37, 1)],
-  .prime 96 [(2, 5), (3, 1)]
-]
-
-private lemma wits52_ok : checkWitSpan 1303 wits52 = true := by rfl
-
-private lemma wits52_len : wits52.length = 25 := by rfl
-
-private def wits53 : List WitEntry := [
-  .prac 16 [(2, 4)] [(2, 5), (41, 1)] [(2, 6), (3, 1), (7, 1)],
-  .prime 32 [(2, 5)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (5, 2), (13, 1)] [(2, 4), (5, 1), (17, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (3, 1), (5, 1), (11, 1)] [(2, 6), (3, 1), (7, 1)],
-  .prime 96 [(2, 5), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (7, 1), (47, 1)] [(2, 3), (13, 2)],
-  .prime 32 [(2, 5)],
-  .prac 16 [(2, 4)] [(2, 3), (3, 1), (5, 1), (11, 1)] [(2, 3), (13, 2)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 2), (37, 1)] [(2, 6), (3, 1), (7, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 3), (3, 1), (5, 1), (11, 1)] [(2, 4), (5, 1), (17, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 5), (41, 1)] [(2, 2), (7, 3)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 3), (3, 1), (5, 1), (11, 1)] [(2, 3), (3, 2), (19, 1)],
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (7, 1), (47, 1)] [(2, 5), (43, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 4 [(2, 2)] [(2, 6), (3, 1), (7, 1)] [(2, 3), (13, 2)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (3, 2), (37, 1)] [(2, 3), (3, 2), (19, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 6), (3, 1), (7, 1)] [(2, 4), (5, 1), (17, 1)]
-]
-
-private lemma wits53_ok : checkWitSpan 1328 wits53 = true := by rfl
-
-private lemma wits53_len : wits53.length = 25 := by rfl
-
-private def wits54 : List WitEntry := [
-  .prime 56 [(2, 3), (7, 1)],
-  .prac 54 [(2, 1), (3, 3)] [(2, 2), (5, 2), (13, 1)] [(2, 7), (11, 1)],
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 4 [(2, 2)] [(2, 3), (13, 2)] [(2, 4), (5, 1), (17, 1)],
-  .prime 66 [(2, 1), (3, 1), (11, 1)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 2), (7, 1), (47, 1)] [(2, 3), (5, 2), (7, 1)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 3), (13, 2)] [(2, 3), (3, 2), (19, 1)],
-  .prime 72 [(2, 3), (3, 2)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 6), (3, 1), (7, 1)] [(2, 2), (3, 1), (5, 1), (23, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 4 [(2, 2)] [(2, 4), (5, 1), (17, 1)] [(2, 3), (3, 2), (19, 1)],
-  .prime 64 [(2, 6)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 4), (5, 1), (17, 1)] [(2, 2), (7, 3)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 4), (5, 1), (17, 1)] [(2, 5), (43, 1)],
-  .prime 78 [(2, 1), (3, 1), (13, 1)],
-  .prac 2 [(2, 1)] [(2, 3), (3, 2), (19, 1)] [(2, 2), (7, 3)],
-  .prime 80 [(2, 4), (5, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 2), (19, 1)] [(2, 5), (43, 1)],
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 2 [(2, 1)] [(2, 2), (7, 3)] [(2, 5), (43, 1)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 2), (7, 3)] [(2, 2), (3, 1), (5, 1), (23, 1)],
-  .prime 4 [(2, 2)]
-]
-
-private lemma wits54_ok : checkWitSpan 1353 wits54 = true := by rfl
-
-private lemma wits54_len : wits54.length = 25 := by rfl
-
-private def wits55 : List WitEntry := [
-  .prac 2 [(2, 1)] [(2, 5), (43, 1)] [(2, 2), (3, 1), (5, 1), (23, 1)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (3, 2), (19, 1)] [(2, 4), (3, 1), (29, 1)],
-  .prime 78 [(2, 1), (3, 1), (13, 1)],
-  .prac 522 [(2, 1), (3, 2), (29, 1)] [(2, 2), (5, 1), (43, 1)] [(2, 4), (7, 1), (17, 1)],
-  .prime 16 [(2, 4)],
-  .prac 8 [(2, 3)] [(2, 5), (43, 1)] [(2, 4), (3, 1), (29, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 1), (5, 1), (23, 1)] [(2, 4), (3, 1), (29, 1)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 5), (43, 1)] [(2, 3), (5, 2), (7, 1)],
-  .prime 100 [(2, 2), (5, 2)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (7, 3)] [(2, 7), (11, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 2), (3, 1), (5, 1), (23, 1)] [(2, 2), (3, 3), (13, 1)],
-  .prime 66 [(2, 1), (3, 1), (11, 1)],
-  .prac 78 [(2, 1), (3, 1), (13, 1)] [(2, 2), (7, 1), (47, 1)] [(2, 6), (23, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 4 [(2, 2)] [(2, 4), (3, 1), (29, 1)] [(2, 3), (5, 2), (7, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 4), (3, 1), (29, 1)] [(2, 2), (3, 3), (13, 1)],
-  .prime 72 [(2, 3), (3, 2)],
-  .prac 8 [(2, 3)] [(2, 4), (3, 1), (29, 1)] [(2, 7), (11, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 2 [(2, 1)] [(2, 3), (5, 2), (7, 1)] [(2, 2), (3, 3), (13, 1)]
-]
-
-private lemma wits55_ok : checkWitSpan 1378 wits55 = true := by rfl
-
-private lemma wits55_len : wits55.length = 25 := by rfl
-
-private def wits56 : List WitEntry := [
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (5, 2), (7, 1)] [(2, 7), (11, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 3), (13, 1)] [(2, 7), (11, 1)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 3), (5, 2), (7, 1)] [(2, 3), (3, 1), (59, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 3), (13, 1)] [(2, 3), (3, 1), (59, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 7), (11, 1)] [(2, 3), (3, 1), (59, 1)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 2), (7, 3)] [(2, 4), (7, 1), (13, 1)],
-  .prime 96 [(2, 5), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 2), (3, 3), (13, 1)] [(2, 2), (3, 1), (7, 1), (17, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 66 [(2, 1), (3, 1), (11, 1)] [(2, 3), (13, 2)] [(2, 2), (7, 1), (53, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 3), (5, 2), (7, 1)] [(2, 5), (3, 2), (5, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (3, 1), (59, 1)] [(2, 2), (3, 1), (7, 1), (17, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 16 [(2, 4)] [(2, 7), (11, 1)] [(2, 5), (3, 2), (5, 1)],
-  .prime 2 [(2, 1)],
-  .prac 54 [(2, 1), (3, 3)] [(2, 2), (7, 3)] [(2, 3), (5, 1), (37, 1)],
-  .prime 54 [(2, 1), (3, 3)]
-]
-
-private lemma wits56_ok : checkWitSpan 1403 wits56 = true := by rfl
-
-private lemma wits56_len : wits56.length = 25 := by rfl
-
-private def wits57 : List WitEntry := [
-  .prime 1 [],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 54 [(2, 1), (3, 3)] [(2, 5), (43, 1)] [(2, 2), (7, 1), (53, 1)],
-  .prime 2 [(2, 1)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 7), (11, 1)] [(2, 4), (7, 1), (13, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 1), (7, 1), (17, 1)] [(2, 5), (3, 2), (5, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 3), (3, 1), (59, 1)] [(2, 4), (7, 1), (13, 1)],
-  .prime 56 [(2, 3), (7, 1)],
-  .prac 66 [(2, 1), (3, 1), (11, 1)] [(2, 2), (7, 3)] [(2, 5), (47, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 2), (3, 1), (7, 1), (17, 1)] [(2, 2), (3, 1), (11, 2)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 3), (5, 2), (7, 1)] [(2, 2), (7, 1), (53, 1)],
-  .prime 4 [(2, 2)],
-  .prac 28 [(2, 2), (7, 1)] [(2, 3), (3, 1), (59, 1)] [(2, 6), (23, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 5), (3, 2), (5, 1)] [(2, 2), (3, 1), (11, 2)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 5), (3, 2), (5, 1)] [(2, 4), (7, 1), (13, 1)],
-  .prime 2 [(2, 1)],
-  .prac 90 [(2, 1), (3, 2), (5, 1)] [(2, 4), (5, 1), (17, 1)] [(2, 2), (5, 1), (7, 1), (11, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prime 1 []
-]
-
-private lemma wits57_ok : checkWitSpan 1428 wits57 = true := by rfl
-
-private lemma wits57_len : wits57.length = 25 := by rfl
-
-private def wits58 : List WitEntry := [
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 1), (11, 2)] [(2, 4), (7, 1), (13, 1)],
-  .prime 4 [(2, 2)],
-  .prac 16 [(2, 4)] [(2, 5), (3, 2), (5, 1)] [(2, 6), (23, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 1), (11, 2)] [(2, 3), (3, 1), (61, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 4), (7, 1), (13, 1)] [(2, 3), (3, 1), (61, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 162 [(2, 1), (3, 4)] [(2, 2), (5, 2), (13, 1)] [(2, 3), (7, 1), (29, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 6)] [(2, 1), (3, 1), (5, 1), (7, 2)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 234 [(2, 1), (3, 2), (13, 1)] [(2, 4), (7, 1), (11, 1)] [(2, 2), (5, 2), (17, 1)],
-  .prime 16 [(2, 4)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 1), (61, 1)] [(2, 6), (23, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (3, 1), (61, 1)] [(2, 2), (3, 2), (41, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 3), (3, 1), (61, 1)] [(2, 3), (5, 1), (37, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 2 [(2, 1)] [(2, 6), (23, 1)] [(2, 2), (3, 2), (41, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 6), (23, 1)] [(2, 3), (5, 1), (37, 1)],
-  .prime 6 [(2, 1), (3, 1)]
-]
-
-private lemma wits58_ok : checkWitSpan 1453 wits58 = true := by rfl
-
-private lemma wits58_len : wits58.length = 25 := by rfl
-
-private def wits59 : List WitEntry := [
-  .prac 2 [(2, 1)] [(2, 2), (3, 2), (41, 1)] [(2, 3), (5, 1), (37, 1)],
-  .prime 8 [(2, 3)],
-  .prac 4 [(2, 2)] [(2, 2), (3, 2), (41, 1)] [(2, 2), (7, 1), (53, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prime 1 [],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (5, 1), (37, 1)] [(2, 4), (3, 1), (31, 1)],
-  .prime 2 [(2, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (7, 1), (53, 1)] [(2, 4), (3, 1), (31, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prime 1 [],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (7, 1), (53, 1)] [(2, 3), (11, 1), (17, 1)],
-  .prime 2 [(2, 1)],
-  .prac 4 [(2, 2)] [(2, 4), (3, 1), (31, 1)] [(2, 3), (11, 1), (17, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 4), (3, 1), (31, 1)] [(2, 2), (3, 1), (5, 3)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 8 [(2, 3)] [(2, 4), (3, 1), (31, 1)] [(2, 5), (47, 1)],
-  .prime 196 [(2, 2), (7, 2)],
-  .prac 2 [(2, 1)] [(2, 3), (11, 1), (17, 1)] [(2, 2), (3, 1), (5, 3)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (11, 1), (17, 1)] [(2, 5), (47, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 1), (5, 3)] [(2, 5), (47, 1)]
-]
-
-private lemma wits59_ok : checkWitSpan 1478 wits59 = true := by rfl
-
-private lemma wits59_len : wits59.length = 25 := by rfl
-
-private def wits60 : List WitEntry := [
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 3), (11, 1), (17, 1)] [(2, 3), (3, 3), (7, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 1), (5, 3)] [(2, 3), (3, 3), (7, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 5), (47, 1)] [(2, 3), (3, 3), (7, 1)],
-  .prime 100 [(2, 2), (5, 2)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 3), (5, 1), (37, 1)] [(2, 2), (5, 1), (7, 1), (11, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 5), (47, 1)] [(2, 4), (5, 1), (19, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 1386 [(2, 1), (3, 2), (7, 1), (11, 1)] [(2, 7)] [(2, 2), (5, 2), (29, 1)],
-  .prime 16 [(2, 4)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 3), (7, 1)] [(2, 4), (5, 1), (19, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (3, 1), (5, 3)] [(2, 9), (3, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 16 [(2, 4)] [(2, 5), (47, 1)] [(2, 9), (3, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 5), (47, 1)] [(2, 2), (5, 1), (7, 1), (11, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 1), (11, 1), (23, 1)] [(2, 1), (3, 2), (5, 1), (17, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 2), (7, 1), (53, 1)] [(2, 5), (7, 2)],
-  .prime 4 [(2, 2)]
-]
-
-private lemma wits60_ok : checkWitSpan 1503 wits60 = true := by rfl
-
-private lemma wits60_len : wits60.length = 25 := by rfl
-
-private def wits61 : List WitEntry := [
-  .prac 8 [(2, 3)] [(2, 4), (5, 1), (19, 1)] [(2, 9), (3, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 3), (3, 3), (7, 1)] [(2, 2), (3, 2), (43, 1)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 28 [(2, 2), (7, 1)] [(2, 5), (47, 1)] [(2, 3), (3, 1), (5, 1), (13, 1)],
-  .prime 80 [(2, 4), (5, 1)],
-  .prac 162 [(2, 1), (3, 4)] [(2, 2), (7, 3)] [(2, 5), (53, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 1), (3, 1), (11, 1), (23, 1)] [(2, 1), (3, 1), (7, 1), (37, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 9), (3, 1)] [(2, 2), (5, 1), (7, 1), (11, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 4), (5, 1), (19, 1)] [(2, 3), (3, 1), (5, 1), (13, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 9), (3, 1)] [(2, 2), (3, 2), (43, 1)],
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 4 [(2, 2)] [(2, 2), (5, 1), (7, 1), (11, 1)] [(2, 2), (3, 2), (43, 1)],
-  .prime 56 [(2, 3), (7, 1)],
-  .prac 342 [(2, 1), (3, 2), (19, 1)] [(2, 2), (7, 1), (43, 1)] [(2, 5), (59, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 9), (3, 1)] [(2, 3), (3, 1), (5, 1), (13, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 150 [(2, 1), (3, 1), (5, 2)] [(2, 3), (5, 2), (7, 1)] [(2, 2), (5, 2), (17, 1)],
-  .prime 2 [(2, 1)],
-  .prac 16 [(2, 4)] [(2, 9), (3, 1)] [(2, 5), (7, 2)]
-]
-
-private lemma wits61_ok : checkWitSpan 1528 wits61 = true := by rfl
-
-private lemma wits61_len : wits61.length = 25 := by rfl
-
-private def wits62 : List WitEntry := [
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 2), (43, 1)] [(2, 3), (3, 1), (5, 1), (13, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 84 [(2, 2), (3, 1), (7, 1)] [(2, 6), (23, 1)] [(2, 3), (5, 1), (41, 1)],
-  .prime 64 [(2, 6)],
-  .prac 342 [(2, 1), (3, 2), (19, 1)] [(2, 6), (19, 1)] [(2, 2), (5, 2), (19, 1)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 1), (7, 1), (37, 1)] [(2, 1), (3, 3), (29, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 78 [(2, 1), (3, 1), (13, 1)] [(2, 2), (7, 1), (53, 1)] [(2, 3), (5, 1), (41, 1)],
-  .prime 4 [(2, 2)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 1), (5, 1), (13, 1)] [(2, 5), (7, 2)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (3, 2), (43, 1)] [(2, 4), (3, 2), (11, 1)],
-  .prime 96 [(2, 5), (3, 1)],
-  .prac 28 [(2, 2), (7, 1)] [(2, 2), (5, 1), (7, 1), (11, 1)] [(2, 2), (3, 1), (7, 1), (19, 1)],
-  .prime 2 [(2, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (5, 1), (7, 1), (11, 1)] [(2, 6), (5, 2)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (3, 1), (5, 1), (13, 1)] [(2, 4), (3, 2), (11, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 90 [(2, 1), (3, 2), (5, 1)] [(2, 2), (7, 1), (53, 1)] [(2, 7), (13, 1)],
-  .prime 4 [(2, 2)],
-  .prac 8 [(2, 3)] [(2, 5), (7, 2)] [(2, 4), (3, 2), (11, 1)],
-  .prime 6 [(2, 1), (3, 1)]
-]
-
-private lemma wits62_ok : checkWitSpan 1553 wits62 = true := by rfl
-
-private lemma wits62_len : wits62.length = 25 := by rfl
-
-private def wits63 : List WitEntry := [
-  .prac 12 [(2, 2), (3, 1)] [(2, 1), (3, 3), (29, 1)] [(2, 1), (3, 1), (5, 1), (53, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 3), (3, 1), (5, 1), (13, 1)] [(2, 6), (5, 2)],
-  .prime 2 [(2, 1)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 2), (5, 1), (7, 1), (11, 1)] [(2, 3), (7, 1), (29, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 16 [(2, 4)] [(2, 5), (7, 2)] [(2, 6), (5, 2)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 234 [(2, 1), (3, 2), (13, 1)] [(2, 3), (13, 2)] [(2, 2), (5, 1), (7, 1), (13, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 84 [(2, 2), (3, 1), (7, 1)] [(2, 5), (47, 1)] [(2, 3), (11, 1), (19, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 4), (3, 2), (11, 1)] [(2, 2), (3, 1), (7, 1), (19, 1)],
-  .prime 108 [(2, 2), (3, 3)],
-  .prac 8 [(2, 3)] [(2, 4), (3, 2), (11, 1)] [(2, 6), (5, 2)],
-  .prime 100 [(2, 2), (5, 2)],
-  .prac 294 [(2, 1), (3, 1), (7, 2)] [(2, 2), (5, 2), (13, 1)] [(2, 5), (59, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 28 [(2, 2), (7, 1)] [(2, 5), (7, 2)] [(2, 3), (7, 1), (29, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 1), (7, 1), (19, 1)] [(2, 6), (5, 2)],
-  .prime 2 [(2, 1)],
-  .prac 32 [(2, 5)] [(2, 5), (7, 2)] [(2, 5), (3, 1), (17, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 4), (3, 2), (11, 1)] [(2, 2), (3, 4), (5, 1)]
-]
-
-private lemma wits63_ok : checkWitSpan 1578 wits63 = true := by rfl
-
-private lemma wits63_len : wits63.length = 25 := by rfl
-
-private def wits64 : List WitEntry := [
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 4), (3, 2), (11, 1)] [(2, 3), (7, 1), (29, 1)],
-  .prime 4 [(2, 2)],
-  .prac 66 [(2, 1), (3, 1), (11, 1)] [(2, 2), (5, 1), (7, 1), (11, 1)] [(2, 3), (11, 1), (19, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prime 1 [],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 90 [(2, 1), (3, 2), (5, 1)] [(2, 4), (5, 1), (19, 1)] [(2, 2), (5, 2), (17, 1)],
-  .prime 2 [(2, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 6), (5, 2)] [(2, 3), (7, 1), (29, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (3, 1), (7, 1), (19, 1)] [(2, 5), (3, 1), (17, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 16 [(2, 4)] [(2, 6), (5, 2)] [(2, 5), (3, 1), (17, 1)],
-  .prime 4 [(2, 2)],
-  .prac 78 [(2, 1), (3, 1), (13, 1)] [(2, 2), (5, 1), (7, 1), (11, 1)] [(2, 5), (53, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prime 1 [],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 4), (5, 1)] [(2, 3), (7, 1), (29, 1)],
-  .prime 4 [(2, 2)],
-  .prac 40 [(2, 3), (5, 1)] [(2, 4), (3, 2), (11, 1)] [(2, 7), (13, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 4), (5, 1)] [(2, 5), (3, 1), (17, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)]
-]
-
-private lemma wits64_ok : checkWitSpan 1603 wits64 = true := by rfl
-
-private lemma wits64_len : wits64.length = 25 := by rfl
-
-private def wits65 : List WitEntry := [
-  .prac 4 [(2, 2)] [(2, 3), (7, 1), (29, 1)] [(2, 5), (3, 1), (17, 1)],
-  .prime 8 [(2, 3)],
-  .prac 90 [(2, 1), (3, 2), (5, 1)] [(2, 2), (5, 1), (7, 1), (11, 1)] [(2, 3), (5, 1), (43, 1)],
-  .prime 78 [(2, 1), (3, 1), (13, 1)],
-  .prac 8 [(2, 3)] [(2, 3), (7, 1), (29, 1)] [(2, 3), (5, 1), (41, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 66 [(2, 1), (3, 1), (11, 1)] [(2, 5), (7, 2)] [(2, 2), (5, 2), (17, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 4 [(2, 2)] [(2, 5), (3, 1), (17, 1)] [(2, 3), (5, 1), (41, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (3, 4), (5, 1)] [(2, 3), (3, 2), (23, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 16 [(2, 4)] [(2, 3), (7, 1), (29, 1)] [(2, 3), (3, 2), (23, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 342 [(2, 1), (3, 2), (19, 1)] [(2, 2), (5, 2), (13, 1)] [(2, 6), (31, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 2), (7, 1), (13, 1)] [(2, 1), (3, 1), (5, 2), (11, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 330 [(2, 1), (3, 1), (5, 1), (11, 1)] [(2, 2), (7, 1), (47, 1)] [(2, 3), (13, 1), (19, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 3), (5, 1), (41, 1)] [(2, 3), (3, 2), (23, 1)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (3, 4), (5, 1)] [(2, 4), (3, 1), (5, 1), (7, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (5, 1), (41, 1)] [(2, 7), (13, 1)]
-]
-
-private lemma wits65_ok : checkWitSpan 1628 wits65 = true := by rfl
-
-private lemma wits65_len : wits65.length = 25 := by rfl
-
-private def wits66 : List WitEntry := [
-  .prime 16 [(2, 4)],
-  .prac 726 [(2, 1), (3, 1), (11, 2)] [(2, 5), (29, 1)] [(2, 2), (5, 1), (7, 1), (17, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 16 [(2, 4)] [(2, 3), (5, 1), (41, 1)] [(2, 3), (11, 1), (19, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 162 [(2, 1), (3, 4)] [(2, 3), (11, 1), (17, 1)] [(2, 2), (5, 1), (7, 1), (13, 1)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 2), (23, 1)] [(2, 7), (13, 1)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 1), (3, 1), (5, 2), (11, 1)] [(2, 1), (3, 3), (31, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 3), (3, 2), (23, 1)] [(2, 3), (11, 1), (19, 1)],
-  .prime 2 [(2, 1)],
-  .prac 126 [(2, 1), (3, 2), (7, 1)] [(2, 2), (5, 1), (7, 1), (11, 1)] [(2, 8), (7, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prime 1 [],
-  .prime 72 [(2, 3), (3, 2)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 3), (5, 1), (41, 1)] [(2, 2), (5, 2), (17, 1)],
-  .prime 88 [(2, 3), (11, 1)],
-  .prac 8 [(2, 3)] [(2, 7), (13, 1)] [(2, 4), (3, 1), (5, 1), (7, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 3), (3, 2), (23, 1)] [(2, 2), (3, 2), (47, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 4 [(2, 2)] [(2, 3), (11, 1), (19, 1)] [(2, 4), (3, 1), (5, 1), (7, 1)],
-  .prime 20 [(2, 2), (5, 1)]
-]
-
-private lemma wits66_ok : checkWitSpan 1653 wits66 = true := by rfl
-
-private lemma wits66_len : wits66.length = 25 := by rfl
-
-private def wits67 : List WitEntry := [
-  .prac 306 [(2, 1), (3, 2), (17, 1)] [(2, 2), (7, 3)] [(2, 6), (31, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 16 [(2, 4)] [(2, 7), (13, 1)] [(2, 5), (53, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 7), (13, 1)] [(2, 2), (5, 2), (17, 1)],
-  .prime 16 [(2, 4)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (11, 1), (19, 1)] [(2, 5), (53, 1)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 4), (3, 1), (5, 1), (7, 1)] [(2, 2), (3, 2), (47, 1)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 4), (3, 1), (5, 1), (7, 1)] [(2, 5), (53, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 150 [(2, 1), (3, 1), (5, 2)] [(2, 2), (5, 1), (7, 1), (11, 1)] [(2, 4), (5, 1), (23, 1)],
-  .prime 120 [(2, 3), (3, 1), (5, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 1), (3, 3), (31, 1)] [(2, 1), (3, 2), (5, 1), (19, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 2), (47, 1)] [(2, 5), (53, 1)],
-  .prime 2 [(2, 1)],
-  .prac 4 [(2, 2)] [(2, 2), (3, 2), (47, 1)] [(2, 2), (5, 2), (17, 1)],
-  .prime 90 [(2, 1), (3, 2), (5, 1)],
-  .prime 1 [],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 4), (3, 1), (5, 1), (7, 1)] [(2, 3), (5, 1), (43, 1)],
-  .prime 8 [(2, 3)],
-  .prac 198 [(2, 1), (3, 2), (11, 1)] [(2, 5), (47, 1)] [(2, 2), (5, 2), (19, 1)]
-]
-
-private lemma wits67_ok : checkWitSpan 1678 wits67 = true := by rfl
-
-private lemma wits67_len : wits67.length = 25 := by rfl
-
-private def wits68 : List WitEntry := [
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 2), (3, 2), (47, 1)] [(2, 2), (3, 1), (11, 1), (13, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 714 [(2, 1), (3, 1), (7, 1), (17, 1)] [(2, 5), (31, 1)] [(2, 2), (5, 1), (11, 2)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 2), (5, 2), (17, 1)] [(2, 2), (3, 1), (11, 1), (13, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (3, 2), (47, 1)] [(2, 6), (3, 3)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 16 [(2, 4)] [(2, 5), (53, 1)] [(2, 6), (3, 3)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 414 [(2, 1), (3, 2), (23, 1)] [(2, 2), (5, 2), (13, 1)] [(2, 4), (7, 1), (19, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 2), (5, 1), (19, 1)] [(2, 1), (3, 1), (7, 1), (41, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 1), (11, 1), (13, 1)] [(2, 3), (5, 1), (43, 1)],
-  .prime 112 [(2, 4), (7, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 2), (5, 2), (17, 1)] [(2, 2), (3, 1), (5, 1), (29, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prime 1 [],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (5, 1), (43, 1)] [(2, 6), (3, 3)],
-  .prime 16 [(2, 4)],
-  .prac 1026 [(2, 1), (3, 3), (19, 1)] [(2, 2), (5, 2), (7, 1)] [(2, 6), (43, 1)],
-  .prime 6 [(2, 1), (3, 1)]
-]
-
-private lemma wits68_ok : checkWitSpan 1703 wits68 = true := by rfl
-
-private lemma wits68_len : wits68.length = 25 := by rfl
-
-private def wits69 : List WitEntry := [
-  .prac 8 [(2, 3)] [(2, 3), (5, 1), (43, 1)] [(2, 3), (7, 1), (31, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (5, 2), (17, 1)] [(2, 5), (5, 1), (11, 1)],
-  .prime 200 [(2, 3), (5, 2)],
-  .prac 4 [(2, 2)] [(2, 6), (3, 3)] [(2, 3), (7, 1), (31, 1)],
-  .prime 180 [(2, 2), (3, 2), (5, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 6), (3, 3)] [(2, 2), (3, 1), (5, 1), (29, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 40 [(2, 3), (5, 1)] [(2, 5), (53, 1)] [(2, 4), (3, 1), (37, 1)],
-  .prime 4 [(2, 2)],
-  .prac 2 [(2, 1)] [(2, 3), (7, 1), (31, 1)] [(2, 2), (3, 1), (5, 1), (29, 1)],
-  .prime 72 [(2, 3), (3, 2)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 3), (5, 1), (43, 1)] [(2, 5), (5, 1), (11, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 78 [(2, 1), (3, 1), (13, 1)] [(2, 7), (13, 1)] [(2, 2), (5, 1), (7, 1), (13, 1)],
-  .prime 80 [(2, 4), (5, 1)],
-  .prac 16 [(2, 4)] [(2, 6), (3, 3)] [(2, 5), (5, 1), (11, 1)],
-  .prime 78 [(2, 1), (3, 1), (13, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 6), (3, 3)] [(2, 2), (3, 2), (7, 2)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (7, 1), (31, 1)] [(2, 5), (5, 1), (11, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 150 [(2, 1), (3, 1), (5, 2)] [(2, 6), (5, 2)] [(2, 2), (5, 2), (19, 1)],
-  .prime 150 [(2, 1), (3, 1), (5, 2)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 2), (3, 1), (5, 1), (29, 1)] [(2, 2), (3, 2), (7, 2)]
-]
-
-private lemma wits69_ok : checkWitSpan 1728 wits69 = true := by rfl
-
-private lemma wits69_len : wits69.length = 25 := by rfl
-
-private def wits70 : List WitEntry := [
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 270 [(2, 1), (3, 3), (5, 1)] [(2, 2), (7, 1), (53, 1)] [(2, 3), (11, 1), (23, 1)],
-  .prime 32 [(2, 5)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 3), (7, 1), (31, 1)] [(2, 4), (3, 1), (37, 1)],
-  .prime 90 [(2, 1), (3, 2), (5, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (3, 1), (5, 1), (29, 1)] [(2, 4), (3, 1), (37, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 32 [(2, 5)] [(2, 6), (3, 3)] [(2, 8), (7, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 2 [(2, 1)] [(2, 5), (5, 1), (11, 1)] [(2, 2), (3, 2), (7, 2)],
-  .prime 126 [(2, 1), (3, 2), (7, 1)],
-  .prac 4 [(2, 2)] [(2, 5), (5, 1), (11, 1)] [(2, 3), (13, 1), (17, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 2), (7, 2)] [(2, 3), (13, 1), (17, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 5), (5, 1), (11, 1)] [(2, 4), (3, 1), (37, 1)],
-  .prime 132 [(2, 2), (3, 1), (11, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 2), (7, 2)] [(2, 4), (3, 1), (37, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (13, 1), (17, 1)] [(2, 4), (3, 1), (37, 1)],
-  .prime 104 [(2, 3), (13, 1)],
-  .prac 1242 [(2, 1), (3, 3), (23, 1)] [(2, 2), (7, 1), (19, 1)] [(2, 3), (13, 1), (29, 1)],
-  .prime 156 [(2, 2), (3, 1), (13, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 1), (5, 1), (59, 1)] [(2, 1), (3, 4), (11, 1)],
-  .prime 24 [(2, 3), (3, 1)]
-]
-
-private lemma wits70_ok : checkWitSpan 1753 wits70 = true := by rfl
-
-private lemma wits70_len : wits70.length = 25 := by rfl
-
-private def wits71 : List WitEntry := [
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 3), (7, 1), (31, 1)] [(2, 2), (5, 1), (7, 1), (13, 1)],
-  .prime 32 [(2, 5)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (13, 1), (17, 1)] [(2, 8), (7, 1)],
-  .prime 168 [(2, 3), (3, 1), (7, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 1), (3, 1), (5, 1), (59, 1)] [(2, 1), (3, 1), (13, 1), (23, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 4), (3, 1), (37, 1)] [(2, 8), (7, 1)],
-  .prime 2 [(2, 1)],
-  .prac 414 [(2, 1), (3, 2), (23, 1)] [(2, 2), (7, 3)] [(2, 3), (5, 2), (11, 1)],
-  .prime 90 [(2, 1), (3, 2), (5, 1)],
-  .prime 1 [],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 5), (5, 1), (11, 1)] [(2, 2), (5, 1), (7, 1), (13, 1)],
-  .prime 32 [(2, 5)],
-  .prac 28 [(2, 2), (7, 1)] [(2, 2), (3, 2), (7, 2)] [(2, 2), (5, 1), (7, 1), (13, 1)],
-  .prime 84 [(2, 2), (3, 1), (7, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 1), (3, 4), (11, 1)] [(2, 1), (3, 1), (7, 1), (43, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 8), (7, 1)] [(2, 3), (3, 2), (5, 2)],
-  .prime 64 [(2, 6)],
-  .prac 594 [(2, 1), (3, 3), (11, 1)] [(2, 2), (7, 1), (43, 1)] [(2, 3), (13, 1), (23, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 1), (13, 1), (23, 1)] [(2, 1), (3, 1), (7, 1), (43, 1)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 486 [(2, 1), (3, 5)] [(2, 2), (7, 1), (47, 1)] [(2, 4), (11, 1), (13, 1)]
-]
-
-private lemma wits71_ok : checkWitSpan 1778 wits71 = true := by rfl
-
-private lemma wits71_len : wits71.length = 25 := by rfl
-
-private def wits72 : List WitEntry := [
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 36 [(2, 2), (3, 2)] [(2, 3), (13, 1), (17, 1)] [(2, 4), (5, 1), (23, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 1), (3, 4), (11, 1)] [(2, 1), (3, 1), (5, 1), (61, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 16 [(2, 4)] [(2, 8), (7, 1)] [(2, 5), (3, 1), (19, 1)],
-  .prime 140 [(2, 2), (5, 1), (7, 1)],
-  .prac 90 [(2, 1), (3, 2), (5, 1)] [(2, 3), (5, 1), (43, 1)] [(2, 2), (5, 2), (19, 1)],
-  .prime 78 [(2, 1), (3, 1), (13, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (3, 2), (5, 2)] [(2, 5), (3, 1), (19, 1)],
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 342 [(2, 1), (3, 2), (19, 1)] [(2, 6), (23, 1)] [(2, 2), (7, 2), (11, 1)],
-  .prime 32 [(2, 5)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 8), (7, 1)] [(2, 4), (5, 1), (23, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 1), (3, 1), (7, 1), (43, 1)] [(2, 1), (3, 1), (5, 1), (61, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 3), (3, 2), (5, 2)] [(2, 4), (5, 1), (23, 1)],
-  .prime 80 [(2, 4), (5, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (5, 1), (7, 1), (13, 1)] [(2, 5), (3, 1), (19, 1)],
-  .prime 90 [(2, 1), (3, 2), (5, 1)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 3), (3, 2), (5, 2)] [(2, 3), (3, 1), (7, 1), (11, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 126 [(2, 1), (3, 2), (7, 1)] [(2, 2), (5, 2), (17, 1)] [(2, 5), (61, 1)],
-  .prime 4 [(2, 2)]
-]
-
-private lemma wits72_ok : checkWitSpan 1803 wits72 = true := by rfl
-
-private lemma wits72_len : wits72.length = 25 := by rfl
-
-private def wits73 : List WitEntry := [
-  .prac 8 [(2, 3)] [(2, 2), (5, 1), (7, 1), (13, 1)] [(2, 2), (3, 3), (17, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 5), (3, 1), (19, 1)] [(2, 2), (3, 3), (17, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 5), (3, 1), (19, 1)] [(2, 4), (5, 1), (23, 1)],
-  .prime 56 [(2, 3), (7, 1)],
-  .prac 66 [(2, 1), (3, 1), (11, 1)] [(2, 3), (13, 1), (17, 1)] [(2, 2), (5, 2), (19, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 5), (3, 1), (19, 1)] [(2, 3), (3, 1), (7, 1), (11, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 3), (17, 1)] [(2, 4), (5, 1), (23, 1)],
-  .prime 8 [(2, 3)],
-  .prac 16 [(2, 4)] [(2, 5), (3, 1), (19, 1)] [(2, 6), (29, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 3), (17, 1)] [(2, 3), (3, 1), (7, 1), (11, 1)],
-  .prime 90 [(2, 1), (3, 2), (5, 1)],
-  .prac 4 [(2, 2)] [(2, 4), (5, 1), (23, 1)] [(2, 3), (3, 1), (7, 1), (11, 1)],
-  .prime 56 [(2, 3), (7, 1)],
-  .prac 54 [(2, 1), (3, 3)] [(2, 8), (7, 1)] [(2, 2), (5, 2), (19, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 4), (5, 1), (23, 1)] [(2, 6), (29, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (5, 1), (7, 1), (13, 1)] [(2, 3), (5, 1), (47, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 1), (7, 1), (11, 1)] [(2, 6), (29, 1)]
-]
-
-private lemma wits73_ok : checkWitSpan 1828 wits73 = true := by rfl
-
-private lemma wits73_len : wits73.length = 25 := by rfl
-
-private def wits74 : List WitEntry := [
-  .prime 120 [(2, 3), (3, 1), (5, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (3, 1), (7, 1), (11, 1)] [(2, 2), (3, 1), (5, 1), (31, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 16 [(2, 4)] [(2, 4), (5, 1), (23, 1)] [(2, 4), (3, 2), (13, 1)],
-  .prime 56 [(2, 3), (7, 1)],
-  .prac 2 [(2, 1)] [(2, 6), (29, 1)] [(2, 2), (3, 1), (5, 1), (31, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (3, 1), (7, 1), (11, 1)] [(2, 4), (3, 2), (13, 1)],
-  .prime 72 [(2, 3), (3, 2)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 2), (5, 1), (7, 1), (13, 1)] [(2, 4), (7, 1), (17, 1)],
-  .prime 16 [(2, 4)],
-  .prac 8 [(2, 3)] [(2, 6), (29, 1)] [(2, 4), (3, 2), (13, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 1), (5, 1), (31, 1)] [(2, 4), (3, 2), (13, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 6), (29, 1)] [(2, 3), (5, 1), (47, 1)],
-  .prime 2 [(2, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 4), (5, 1), (23, 1)] [(2, 2), (5, 2), (19, 1)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prime 1 [],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 558 [(2, 1), (3, 2), (31, 1)] [(2, 2), (7, 1), (47, 1)] [(2, 7), (19, 1)],
-  .prime 2 [(2, 1)],
-  .prac 4 [(2, 2)] [(2, 4), (3, 2), (13, 1)] [(2, 3), (5, 1), (47, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)]
-]
-
-private lemma wits74_ok : checkWitSpan 1853 wits74 = true := by rfl
-
-private lemma wits74_len : wits74.length = 25 := by rfl
-
-private def wits75 : List WitEntry := [
-  .prime 1 [],
-  .prime 120 [(2, 3), (3, 1), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 4), (3, 2), (13, 1)] [(2, 5), (59, 1)],
-  .prime 8 [(2, 3)],
-  .prac 510 [(2, 1), (3, 1), (5, 1), (17, 1)] [(2, 2), (7, 3)] [(2, 3), (13, 1), (23, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (5, 1), (47, 1)] [(2, 5), (59, 1)],
-  .prime 108 [(2, 2), (3, 3)],
-  .prac 66 [(2, 1), (3, 1), (11, 1)] [(2, 2), (5, 1), (7, 1), (13, 1)] [(2, 5), (61, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 16 [(2, 4)] [(2, 4), (3, 2), (13, 1)] [(2, 4), (7, 1), (17, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 4), (3, 2), (13, 1)] [(2, 2), (3, 2), (53, 1)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (5, 1), (47, 1)] [(2, 4), (7, 1), (17, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 5), (59, 1)] [(2, 2), (5, 2), (19, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 5), (59, 1)] [(2, 4), (7, 1), (17, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 78 [(2, 1), (3, 1), (13, 1)] [(2, 2), (5, 1), (7, 1), (13, 1)] [(2, 3), (13, 1), (19, 1)],
-  .prime 32 [(2, 5)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 3), (5, 1), (47, 1)] [(2, 7), (3, 1), (5, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (5, 2), (19, 1)] [(2, 4), (7, 1), (17, 1)]
-]
-
-private lemma wits75_ok : checkWitSpan 1878 wits75 = true := by rfl
-
-private lemma wits75_len : wits75.length = 25 := by rfl
-
-private def wits76 : List WitEntry := [
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 4 [(2, 2)] [(2, 2), (5, 2), (19, 1)] [(2, 2), (3, 2), (53, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 2 [(2, 1)] [(2, 4), (7, 1), (17, 1)] [(2, 2), (3, 2), (53, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 28 [(2, 2), (7, 1)] [(2, 3), (5, 1), (47, 1)] [(2, 4), (11, 2)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 90 [(2, 1), (3, 2), (5, 1)] [(2, 2), (5, 1), (7, 1), (13, 1)] [(2, 4), (5, 3)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 4), (7, 1), (17, 1)] [(2, 7), (3, 1), (5, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 2), (53, 1)] [(2, 7), (3, 1), (5, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 16 [(2, 4)] [(2, 2), (5, 2), (19, 1)] [(2, 2), (3, 1), (7, 1), (23, 1)],
-  .prime 16 [(2, 4)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (5, 2), (19, 1)] [(2, 4), (11, 2)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 2), (3, 2), (53, 1)] [(2, 2), (3, 1), (7, 1), (23, 1)],
-  .prime 90 [(2, 1), (3, 2), (5, 1)],
-  .prac 1302 [(2, 1), (3, 1), (7, 1), (31, 1)] [(2, 2), (5, 1), (31, 1)] [(2, 3), (13, 1), (31, 1)],
-  .prime 56 [(2, 3), (7, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 4), (7, 1), (17, 1)] [(2, 3), (3, 5)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 7), (3, 1), (5, 1)] [(2, 2), (3, 1), (7, 1), (23, 1)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)]
-]
-
-private lemma wits76_ok : checkWitSpan 1903 wits76 = true := by rfl
-
-private lemma wits76_len : wits76.length = 25 := by rfl
-
-private def wits77 : List WitEntry := [
-  .prac 8 [(2, 3)] [(2, 7), (3, 1), (5, 1)] [(2, 4), (11, 2)],
-  .prime 140 [(2, 2), (5, 1), (7, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (5, 2), (19, 1)] [(2, 3), (5, 1), (7, 2)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prime 1 [],
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 1), (7, 1), (23, 1)] [(2, 4), (11, 2)],
-  .prime 64 [(2, 6)],
-  .prac 16 [(2, 4)] [(2, 7), (3, 1), (5, 1)] [(2, 5), (61, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 1), (7, 1), (23, 1)] [(2, 3), (3, 5)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 4 [(2, 2)] [(2, 4), (11, 2)] [(2, 3), (3, 5)],
-  .prime 8 [(2, 3)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 2), (5, 2), (19, 1)] [(2, 6), (31, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 4), (11, 2)] [(2, 5), (61, 1)],
-  .prime 66 [(2, 1), (3, 1), (11, 1)],
-  .prac 126 [(2, 1), (3, 2), (7, 1)] [(2, 2), (5, 1), (7, 1), (13, 1)] [(2, 3), (7, 1), (37, 1)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 5)] [(2, 5), (61, 1)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prime 1 [],
-  .prime 78 [(2, 1), (3, 1), (13, 1)],
-  .prac 8 [(2, 3)] [(2, 3), (3, 5)] [(2, 3), (5, 1), (7, 2)]
-]
-
-private lemma wits77_ok : checkWitSpan 1928 wits77 = true := by rfl
-
-private lemma wits77_len : wits77.length = 25 := by rfl
-
-private def wits78 : List WitEntry := [
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 414 [(2, 1), (3, 2), (23, 1)] [(2, 2), (5, 1), (7, 1), (11, 1)] [(2, 6), (37, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 5), (61, 1)] [(2, 3), (5, 1), (7, 2)],
-  .prime 96 [(2, 5), (3, 1)],
-  .prac 198 [(2, 1), (3, 2), (11, 1)] [(2, 5), (5, 1), (11, 1)] [(2, 2), (7, 2), (11, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 8 [(2, 3)] [(2, 5), (61, 1)] [(2, 4), (3, 1), (41, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 1), (3, 1), (5, 2), (13, 1)] [(2, 1), (3, 1), (7, 1), (47, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (5, 1), (7, 2)] [(2, 4), (3, 1), (41, 1)],
-  .prime 32 [(2, 5)],
-  .prac 594 [(2, 1), (3, 3), (11, 1)] [(2, 2), (7, 3)] [(2, 9), (5, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 8 [(2, 3)] [(2, 3), (5, 1), (7, 2)] [(2, 3), (13, 1), (19, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 150 [(2, 1), (3, 1), (5, 2)] [(2, 2), (5, 1), (7, 1), (13, 1)] [(2, 3), (5, 1), (53, 1)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 4 [(2, 2)] [(2, 4), (3, 1), (41, 1)] [(2, 3), (13, 1), (19, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 4), (3, 1), (41, 1)] [(2, 2), (3, 2), (5, 1), (11, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 4), (3, 1), (41, 1)] [(2, 6), (31, 1)],
-  .prime 104 [(2, 3), (13, 1)]
-]
-
-private lemma wits78_ok : checkWitSpan 1953 wits78 = true := by rfl
-
-private lemma wits78_len : wits78.length = 25 := by rfl
-
-private def wits79 : List WitEntry := [
-  .prac 2 [(2, 1)] [(2, 3), (13, 1), (19, 1)] [(2, 2), (3, 2), (5, 1), (11, 1)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (13, 1), (19, 1)] [(2, 6), (31, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 2), (5, 1), (11, 1)] [(2, 6), (31, 1)],
-  .prime 4 [(2, 2)],
-  .prac 16 [(2, 4)] [(2, 4), (3, 1), (41, 1)] [(2, 4), (5, 3)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 1), (3, 1), (7, 1), (47, 1)] [(2, 1), (3, 3), (37, 1)],
-  .prime 126 [(2, 1), (3, 2), (7, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (13, 1), (19, 1)] [(2, 4), (5, 3)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 90 [(2, 1), (3, 2), (5, 1)] [(2, 2), (5, 2), (19, 1)] [(2, 5), (5, 1), (13, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 6), (31, 1)] [(2, 4), (5, 3)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 294 [(2, 1), (3, 1), (7, 2)] [(2, 2), (5, 2), (17, 1)] [(2, 4), (11, 1), (13, 1)],
-  .prime 2 [(2, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 3), (13, 1), (19, 1)] [(2, 5), (3, 2), (7, 1)],
-  .prime 66 [(2, 1), (3, 1), (11, 1)],
-  .prime 1 [],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 16 [(2, 4)] [(2, 6), (31, 1)] [(2, 5), (3, 2), (7, 1)],
-  .prime 2 [(2, 1)],
-  .prac 378 [(2, 1), (3, 3), (7, 1)] [(2, 3), (7, 1), (29, 1)] [(2, 2), (5, 1), (7, 1), (17, 1)]
-]
-
-private lemma wits79_ok : checkWitSpan 1978 wits79 = true := by rfl
-
-private lemma wits79_len : wits79.length = 25 := by rfl
-
-private def wits80 : List WitEntry := [
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 3), (37, 1)] [(2, 1), (3, 1), (5, 1), (67, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 150 [(2, 1), (3, 1), (5, 2)] [(2, 6), (29, 1)] [(2, 2), (7, 2), (11, 1)],
-  .prime 4 [(2, 2)],
-  .prac 8 [(2, 3)] [(2, 4), (5, 3)] [(2, 5), (3, 2), (7, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (3, 2), (5, 1), (11, 1)] [(2, 3), (3, 1), (5, 1), (17, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 4), (5, 3)] [(2, 3), (11, 1), (23, 1)],
-  .prime 16 [(2, 4)],
-  .prac 714 [(2, 1), (3, 1), (7, 1), (17, 1)] [(2, 2), (5, 2), (13, 1)] [(2, 3), (11, 1), (31, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 32 [(2, 5)] [(2, 6), (31, 1)] [(2, 11)],
-  .prime 66 [(2, 1), (3, 1), (11, 1)],
-  .prac 702 [(2, 1), (3, 3), (13, 1)] [(2, 2), (7, 1), (47, 1)] [(2, 5), (5, 1), (17, 1)],
-  .prime 8 [(2, 3)],
-  .prac 4 [(2, 2)] [(2, 5), (3, 2), (7, 1)] [(2, 3), (11, 1), (23, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 5), (3, 2), (7, 1)] [(2, 2), (3, 1), (13, 2)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 4), (5, 3)] [(2, 11)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 2 [(2, 1)] [(2, 3), (11, 1), (23, 1)] [(2, 2), (3, 1), (13, 2)],
-  .prime 54 [(2, 1), (3, 3)]
-]
-
-private lemma wits80_ok : checkWitSpan 2003 wits80 = true := by rfl
-
-private lemma wits80_len : wits80.length = 25 := by rfl
-
-private def wits81 : List WitEntry := [
-  .prime 1 [],
-  .prime 150 [(2, 1), (3, 1), (5, 2)],
-  .prac 126 [(2, 1), (3, 2), (7, 1)] [(2, 4), (7, 1), (17, 1)] [(2, 2), (7, 2), (11, 1)],
-  .prime 32 [(2, 5)],
-  .prac 8 [(2, 3)] [(2, 3), (11, 1), (23, 1)] [(2, 3), (3, 1), (5, 1), (17, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 1), (13, 2)] [(2, 3), (3, 1), (5, 1), (17, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (11, 1), (23, 1)] [(2, 11)],
-  .prime 104 [(2, 3), (13, 1)],
-  .prac 342 [(2, 1), (3, 2), (19, 1)] [(2, 5), (53, 1)] [(2, 2), (5, 1), (7, 1), (17, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 2), (3, 1), (13, 2)] [(2, 2), (3, 3), (19, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 378 [(2, 1), (3, 3), (7, 1)] [(2, 7), (13, 1)] [(2, 2), (5, 1), (11, 2)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 1), (5, 1), (17, 1)] [(2, 11)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (3, 1), (5, 1), (17, 1)] [(2, 2), (3, 3), (19, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 3), (11, 1), (23, 1)] [(2, 3), (7, 1), (37, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 2 [(2, 1)] [(2, 11)] [(2, 2), (3, 3), (19, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 1), (11, 1), (31, 1)] [(2, 1), (3, 1), (7, 3)]
-]
-
-private lemma wits81_ok : checkWitSpan 2028 wits81 = true := by rfl
-
-private lemma wits81_len : wits81.length = 25 := by rfl
-
-private def wits82 : List WitEntry := [
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 234 [(2, 1), (3, 2), (13, 1)] [(2, 2), (5, 1), (7, 1), (13, 1)] [(2, 4), (11, 1), (13, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 8 [(2, 3)] [(2, 11)] [(2, 4), (3, 1), (43, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 3), (19, 1)] [(2, 4), (3, 1), (43, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 11)] [(2, 3), (7, 1), (37, 1)],
-  .prime 8 [(2, 3)],
-  .prac 690 [(2, 1), (3, 1), (5, 1), (23, 1)] [(2, 2), (7, 3)] [(2, 6), (43, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 1), (7, 3)] [(2, 1), (3, 2), (5, 1), (23, 1)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 90 [(2, 1), (3, 2), (5, 1)] [(2, 3), (13, 1), (19, 1)] [(2, 2), (7, 2), (11, 1)],
-  .prime 64 [(2, 6)],
-  .prac 4 [(2, 2)] [(2, 4), (3, 1), (43, 1)] [(2, 3), (7, 1), (37, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (3, 3), (19, 1)] [(2, 3), (3, 2), (29, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 8 [(2, 3)] [(2, 4), (3, 1), (43, 1)] [(2, 5), (5, 1), (13, 1)],
-  .prime 56 [(2, 3), (7, 1)],
-  .prac 306 [(2, 1), (3, 2), (17, 1)] [(2, 3), (13, 1), (17, 1)] [(2, 2), (5, 1), (7, 1), (17, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (7, 1), (37, 1)] [(2, 5), (5, 1), (13, 1)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)]
-]
-
-private lemma wits82_ok : checkWitSpan 2053 wits82 = true := by rfl
-
-private lemma wits82_len : wits82.length = 25 := by rfl
-
-private def wits83 : List WitEntry := [
-  .prac 78 [(2, 1), (3, 1), (13, 1)] [(2, 4), (5, 3)] [(2, 2), (7, 2), (11, 1)],
-  .prime 100 [(2, 2), (5, 2)],
-  .prac 8 [(2, 3)] [(2, 3), (7, 1), (37, 1)] [(2, 3), (3, 2), (29, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prime 1 [],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 4 [(2, 2)] [(2, 5), (5, 1), (13, 1)] [(2, 3), (3, 2), (29, 1)],
-  .prime 2 [(2, 1)],
-  .prac 294 [(2, 1), (3, 1), (7, 2)] [(2, 8), (7, 1)] [(2, 2), (5, 1), (7, 1), (17, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prime 1 [],
-  .prime 72 [(2, 3), (3, 2)],
-  .prac 66 [(2, 1), (3, 1), (11, 1)] [(2, 3), (11, 1), (23, 1)] [(2, 2), (7, 2), (11, 1)],
-  .prime 8 [(2, 3)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 3), (7, 1), (37, 1)] [(2, 6), (3, 1), (11, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (3, 2), (29, 1)] [(2, 2), (3, 1), (5, 2), (7, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 16 [(2, 4)] [(2, 5), (5, 1), (13, 1)] [(2, 6), (3, 1), (11, 1)],
-  .prime 16 [(2, 4)],
-  .prac 198 [(2, 1), (3, 2), (11, 1)] [(2, 2), (5, 2), (19, 1)] [(2, 3), (7, 1), (41, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (3, 2), (29, 1)] [(2, 6), (3, 1), (11, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 54 [(2, 1), (3, 3)] [(2, 11)] [(2, 2), (7, 2), (11, 1)]
-]
-
-private lemma wits83_ok : checkWitSpan 2078 wits83 = true := by rfl
-
-private lemma wits83_len : wits83.length = 25 := by rfl
-
-private def wits84 : List WitEntry := [
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 16 [(2, 4)] [(2, 3), (3, 2), (29, 1)] [(2, 3), (5, 1), (53, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 1), (5, 2), (7, 1)] [(2, 6), (3, 1), (11, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 3), (3, 2), (29, 1)] [(2, 4), (7, 1), (19, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 210 [(2, 1), (3, 1), (5, 1), (7, 1)] [(2, 2), (5, 2), (19, 1)] [(2, 4), (5, 1), (29, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prime 1 [],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 3), (7, 1), (37, 1)] [(2, 2), (7, 2), (11, 1)],
-  .prime 16 [(2, 4)],
-  .prac 4 [(2, 2)] [(2, 6), (3, 1), (11, 1)] [(2, 3), (5, 1), (53, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 6), (3, 1), (11, 1)] [(2, 2), (3, 2), (59, 1)],
-  .prime 120 [(2, 3), (3, 1), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 6), (3, 1), (11, 1)] [(2, 4), (7, 1), (19, 1)],
-  .prime 8 [(2, 3)],
-  .prac 2 [(2, 1)] [(2, 3), (5, 1), (53, 1)] [(2, 2), (3, 2), (59, 1)],
-  .prime 84 [(2, 2), (3, 1), (7, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (5, 1), (53, 1)] [(2, 4), (7, 1), (19, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 2), (59, 1)] [(2, 4), (7, 1), (19, 1)],
-  .prime 16 [(2, 4)]
-]
-
-private lemma wits84_ok : checkWitSpan 2103 wits84 = true := by rfl
-
-private lemma wits84_len : wits84.length = 25 := by rfl
-
-private def wits85 : List WitEntry := [
-  .prac 28 [(2, 2), (7, 1)] [(2, 2), (3, 1), (5, 2), (7, 1)] [(2, 2), (7, 2), (11, 1)],
-  .prime 180 [(2, 2), (3, 2), (5, 1)],
-  .prime 1 [],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 108 [(2, 2), (3, 3)] [(2, 3), (11, 1), (23, 1)] [(2, 6), (5, 1), (7, 1)],
-  .prime 4 [(2, 2)],
-  .prac 234 [(2, 1), (3, 2), (13, 1)] [(2, 2), (5, 2), (19, 1)] [(2, 6), (37, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 1), (5, 1), (71, 1)] [(2, 1), (3, 2), (7, 1), (17, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 3), (5, 1), (53, 1)] [(2, 2), (7, 2), (11, 1)],
-  .prime 2 [(2, 1)],
-  .prac 16 [(2, 4)] [(2, 2), (3, 2), (59, 1)] [(2, 2), (7, 2), (11, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prime 1 [],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 16 [(2, 4)] [(2, 4), (7, 1), (19, 1)] [(2, 4), (3, 3), (5, 1)],
-  .prime 8 [(2, 3)],
-  .prac 1110 [(2, 1), (3, 1), (5, 1), (37, 1)] [(2, 2), (7, 1), (37, 1)] [(2, 3), (11, 1), (37, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 28 [(2, 2), (7, 1)] [(2, 3), (5, 1), (53, 1)] [(2, 7), (17, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 150 [(2, 1), (3, 1), (5, 2)] [(2, 4), (5, 3)] [(2, 2), (5, 2), (23, 1)],
-  .prime 88 [(2, 3), (11, 1)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 4), (7, 1), (19, 1)] [(2, 7), (17, 1)]
-]
-
-private lemma wits85_ok : checkWitSpan 2128 wits85 = true := by rfl
-
-private lemma wits85_len : wits85.length = 25 := by rfl
-
-private def wits86 : List WitEntry := [
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 1), (3, 1), (5, 1), (71, 1)] [(2, 1), (3, 2), (11, 2)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 28 [(2, 2), (7, 1)] [(2, 4), (7, 1), (19, 1)] [(2, 3), (3, 1), (7, 1), (13, 1)],
-  .prime 4 [(2, 2)],
-  .prac 2 [(2, 1)] [(2, 2), (7, 2), (11, 1)] [(2, 4), (3, 3), (5, 1)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 1), (3, 2), (7, 1), (17, 1)] [(2, 1), (3, 2), (11, 2)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 462 [(2, 1), (3, 1), (7, 1), (11, 1)] [(2, 2), (5, 2), (17, 1)] [(2, 6), (41, 1)],
-  .prime 80 [(2, 4), (5, 1)],
-  .prac 36 [(2, 2), (3, 2)] [(2, 4), (7, 1), (19, 1)] [(2, 3), (5, 2), (11, 1)],
-  .prime 78 [(2, 1), (3, 1), (13, 1)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 1), (3, 2), (7, 1), (17, 1)] [(2, 1), (3, 1), (5, 1), (73, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 8 [(2, 3)] [(2, 4), (3, 3), (5, 1)] [(2, 7), (17, 1)],
-  .prime 100 [(2, 2), (5, 2)],
-  .prac 210 [(2, 1), (3, 1), (5, 1), (7, 1)] [(2, 3), (5, 1), (7, 2)] [(2, 2), (5, 1), (7, 1), (17, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 4), (3, 3), (5, 1)] [(2, 3), (3, 1), (7, 1), (13, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 126 [(2, 1), (3, 2), (7, 1)] [(2, 11)] [(2, 2), (5, 2), (23, 1)],
-  .prime 32 [(2, 5)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 2), (7, 2), (11, 1)] [(2, 2), (3, 2), (61, 1)],
-  .prime 36 [(2, 2), (3, 2)]
-]
-
-private lemma wits86_ok : checkWitSpan 2153 wits86 = true := by rfl
-
-private lemma wits86_len : wits86.length = 25 := by rfl
-
-private def wits87 : List WitEntry := [
-  .prac 18 [(2, 1), (3, 2)] [(2, 4), (3, 3), (5, 1)] [(2, 2), (3, 2), (61, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 4 [(2, 2)] [(2, 7), (17, 1)] [(2, 3), (3, 1), (7, 1), (13, 1)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 198 [(2, 1), (3, 2), (11, 1)] [(2, 6), (31, 1)] [(2, 2), (5, 1), (7, 1), (17, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 2), (11, 2)] [(2, 1), (3, 1), (5, 1), (73, 1)],
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 234 [(2, 1), (3, 2), (13, 1)] [(2, 5), (61, 1)] [(2, 2), (5, 1), (11, 2)],
-  .prime 56 [(2, 3), (7, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 7), (17, 1)] [(2, 3), (5, 2), (11, 1)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (3, 1), (7, 1), (13, 1)] [(2, 2), (3, 2), (61, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 3), (3, 1), (7, 1), (13, 1)] [(2, 3), (5, 2), (11, 1)],
-  .prime 80 [(2, 4), (5, 1)],
-  .prac 306 [(2, 1), (3, 2), (17, 1)] [(2, 5), (59, 1)] [(2, 2), (5, 4)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (3, 1), (7, 1), (13, 1)] [(2, 5), (3, 1), (23, 1)],
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 2), (61, 1)] [(2, 3), (5, 2), (11, 1)],
-  .prime 88 [(2, 3), (11, 1)],
-  .prac 40 [(2, 3), (5, 1)] [(2, 4), (3, 3), (5, 1)] [(2, 6), (5, 1), (7, 1)],
-  .prime 72 [(2, 3), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 2), (61, 1)] [(2, 5), (3, 1), (23, 1)]
-]
-
-private lemma wits87_ok : checkWitSpan 2178 wits87 = true := by rfl
-
-private lemma wits87_len : wits87.length = 25 := by rfl
-
-private def wits88 : List WitEntry := [
-  .prime 66 [(2, 1), (3, 1), (11, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (5, 2), (11, 1)] [(2, 5), (3, 1), (23, 1)],
-  .prime 2 [(2, 1)],
-  .prac 2106 [(2, 1), (3, 4), (13, 1)] [(2, 2), (5, 2)] [(2, 3), (7, 2), (11, 1)],
-  .prime 66 [(2, 1), (3, 1), (11, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 2), (3, 2), (61, 1)] [(2, 2), (3, 1), (5, 1), (37, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 90 [(2, 1), (3, 2), (5, 1)] [(2, 3), (5, 1), (53, 1)] [(2, 2), (5, 2), (23, 1)],
-  .prime 32 [(2, 5)],
-  .prac 28 [(2, 2), (7, 1)] [(2, 3), (3, 1), (7, 1), (13, 1)] [(2, 6), (5, 1), (7, 1)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 5), (3, 1), (23, 1)] [(2, 2), (3, 1), (5, 1), (37, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 16 [(2, 4)] [(2, 3), (5, 2), (11, 1)] [(2, 3), (3, 2), (31, 1)],
-  .prime 4 [(2, 2)],
-  .prac 330 [(2, 1), (3, 1), (5, 1), (11, 1)] [(2, 5), (59, 1)] [(2, 2), (7, 2), (13, 1)],
-  .prime 78 [(2, 1), (3, 1), (13, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 3), (41, 1)] [(2, 1), (3, 1), (7, 1), (53, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 66 [(2, 1), (3, 1), (11, 1)] [(2, 2), (7, 2), (11, 1)] [(2, 4), (11, 1), (13, 1)],
-  .prime 16 [(2, 4)],
-  .prac 16 [(2, 4)] [(2, 5), (3, 1), (23, 1)] [(2, 6), (5, 1), (7, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 1), (5, 1), (37, 1)] [(2, 3), (3, 2), (31, 1)],
-  .prime 24 [(2, 3), (3, 1)]
-]
-
-private lemma wits88_ok : checkWitSpan 2203 wits88 = true := by rfl
-
-private lemma wits88_len : wits88.length = 25 := by rfl
-
-private def wits89 : List WitEntry := [
-  .prac 28 [(2, 2), (7, 1)] [(2, 3), (5, 2), (11, 1)] [(2, 4), (3, 1), (47, 1)],
-  .prime 8 [(2, 3)],
-  .prac 150 [(2, 1), (3, 1), (5, 2)] [(2, 5), (5, 1), (13, 1)] [(2, 2), (5, 1), (7, 1), (17, 1)],
-  .prime 78 [(2, 1), (3, 1), (13, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 2), (3, 1), (5, 1), (37, 1)] [(2, 2), (3, 1), (11, 1), (17, 1)],
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 666 [(2, 1), (3, 2), (37, 1)] [(2, 5), (7, 2)] [(2, 2), (5, 2), (29, 1)],
-  .prime 32 [(2, 5)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 2), (31, 1)] [(2, 6), (5, 1), (7, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prime 1 [],
-  .prime 108 [(2, 2), (3, 3)],
-  .prac 40 [(2, 3), (5, 1)] [(2, 3), (5, 2), (11, 1)] [(2, 3), (3, 1), (5, 1), (19, 1)],
-  .prime 2 [(2, 1)],
-  .prac 2 [(2, 1)] [(2, 6), (5, 1), (7, 1)] [(2, 2), (3, 1), (11, 1), (17, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (3, 2), (31, 1)] [(2, 4), (3, 1), (47, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 1254 [(2, 1), (3, 1), (11, 1), (19, 1)] [(2, 5), (31, 1)] [(2, 2), (5, 3), (7, 1)],
-  .prime 4 [(2, 2)],
-  .prac 8 [(2, 3)] [(2, 6), (5, 1), (7, 1)] [(2, 4), (3, 1), (47, 1)],
-  .prime 108 [(2, 2), (3, 3)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 1), (11, 1), (17, 1)] [(2, 4), (3, 1), (47, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 128 [(2, 7)] [(2, 2), (3, 2), (59, 1)] [(2, 2), (5, 1), (7, 1), (17, 1)]
-]
-
-private lemma wits89_ok : checkWitSpan 2228 wits89 = true := by rfl
-
-private lemma wits89_len : wits89.length = 25 := by rfl
-
-private def wits90 : List WitEntry := [
-  .prime 16 [(2, 4)],
-  .prac 126 [(2, 1), (3, 2), (7, 1)] [(2, 4), (7, 1), (19, 1)] [(2, 2), (5, 1), (7, 1), (17, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 2), (5, 3)] [(2, 1), (3, 1), (13, 1), (29, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 558 [(2, 1), (3, 2), (31, 1)] [(2, 2), (5, 2), (17, 1)] [(2, 8), (11, 1)],
-  .prime 8 [(2, 3)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 6), (5, 1), (7, 1)] [(2, 3), (3, 1), (5, 1), (19, 1)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 4), (3, 1), (47, 1)] [(2, 2), (3, 4), (7, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 6), (5, 1), (7, 1)] [(2, 4), (11, 1), (13, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 594 [(2, 1), (3, 3), (11, 1)] [(2, 3), (11, 1), (19, 1)] [(2, 2), (5, 1), (11, 1), (13, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prime 1 [],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 6), (5, 1), (7, 1)] [(2, 2), (5, 2), (23, 1)],
-  .prime 2 [(2, 1)],
-  .prac 16 [(2, 4)] [(2, 4), (3, 1), (47, 1)] [(2, 4), (11, 1), (13, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 4), (7, 1)] [(2, 3), (3, 1), (5, 1), (19, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 4), (3, 1), (47, 1)] [(2, 3), (7, 1), (41, 1)],
-  .prime 4 [(2, 2)]
-]
-
-private lemma wits90_ok : checkWitSpan 2253 wits90 = true := by rfl
-
-private lemma wits90_len : wits90.length = 25 := by rfl
-
-private def wits91 : List WitEntry := [
-  .prac 1242 [(2, 1), (3, 3), (23, 1)] [(2, 2), (7, 1), (37, 1)] [(2, 6), (5, 1), (11, 1)],
-  .prime 72 [(2, 3), (3, 2)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 4), (3, 1), (47, 1)] [(2, 8), (3, 2)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 126 [(2, 1), (3, 2), (7, 1)] [(2, 2), (7, 2), (11, 1)] [(2, 3), (7, 1), (43, 1)],
-  .prime 140 [(2, 2), (5, 1), (7, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 1), (5, 1), (19, 1)] [(2, 4), (11, 1), (13, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (3, 4), (7, 1)] [(2, 8), (3, 2)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 3), (3, 1), (5, 1), (19, 1)] [(2, 3), (7, 1), (41, 1)],
-  .prime 8 [(2, 3)],
-  .prac 90 [(2, 1), (3, 2), (5, 1)] [(2, 3), (5, 2), (11, 1)] [(2, 2), (5, 1), (7, 1), (17, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 4 [(2, 2)] [(2, 4), (11, 1), (13, 1)] [(2, 3), (7, 1), (41, 1)],
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 4), (11, 1), (13, 1)] [(2, 2), (5, 2), (23, 1)],
-  .prime 2 [(2, 1)],
-  .prac 8 [(2, 3)] [(2, 4), (11, 1), (13, 1)] [(2, 8), (3, 2)],
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 2 [(2, 1)] [(2, 3), (7, 1), (41, 1)] [(2, 2), (5, 2), (23, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (7, 1), (41, 1)] [(2, 8), (3, 2)],
-  .prime 8 [(2, 3)],
-  .prac 2 [(2, 1)] [(2, 2), (5, 2), (23, 1)] [(2, 8), (3, 2)]
-]
-
-private lemma wits91_ok : checkWitSpan 2278 wits91 = true := by rfl
-
-private lemma wits91_len : wits91.length = 25 := by rfl
-
-private def wits92 : List WitEntry := [
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 16 [(2, 4)] [(2, 4), (11, 1), (13, 1)] [(2, 4), (5, 1), (29, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 1026 [(2, 1), (3, 3), (19, 1)] [(2, 8), (5, 1)] [(2, 2), (7, 2), (17, 1)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (7, 1), (41, 1)] [(2, 4), (5, 1), (29, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prime 1 [],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 8), (3, 2)] [(2, 4), (5, 1), (29, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 234 [(2, 1), (3, 2), (13, 1)] [(2, 5), (5, 1), (13, 1)] [(2, 2), (7, 2), (13, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 1), (5, 1), (7, 1), (11, 1)] [(2, 1), (3, 3), (43, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 162 [(2, 1), (3, 4)] [(2, 2), (7, 2), (11, 1)] [(2, 4), (5, 1), (31, 1)],
-  .prime 32 [(2, 5)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 2), (5, 2), (23, 1)] [(2, 2), (3, 2), (5, 1), (13, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 8), (3, 2)] [(2, 2), (3, 2), (5, 1), (13, 1)],
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 28 [(2, 2), (7, 1)] [(2, 3), (7, 1), (41, 1)] [(2, 4), (3, 1), (7, 2)],
-  .prime 16 [(2, 4)],
-  .prac 1458 [(2, 1), (3, 6)] [(2, 2), (7, 1), (31, 1)] [(2, 3), (11, 1), (43, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)]
-]
-
-private lemma wits92_ok : checkWitSpan 2303 wits92 = true := by rfl
-
-private lemma wits92_len : wits92.length = 25 := by rfl
-
-private def wits93 : List WitEntry := [
-  .prac 24 [(2, 3), (3, 1)] [(2, 8), (3, 2)] [(2, 4), (3, 1), (7, 2)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (5, 2), (23, 1)] [(2, 3), (5, 1), (59, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 28 [(2, 2), (7, 1)] [(2, 8), (3, 2)] [(2, 3), (5, 1), (59, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 66 [(2, 1), (3, 1), (11, 1)] [(2, 2), (3, 4), (7, 1)] [(2, 5), (3, 1), (5, 2)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 16 [(2, 4)] [(2, 4), (5, 1), (29, 1)] [(2, 4), (3, 1), (7, 2)],
-  .prime 4 [(2, 2)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 3), (7, 1), (41, 1)] [(2, 2), (5, 1), (7, 1), (17, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prime 1 [],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 858 [(2, 1), (3, 1), (11, 1), (13, 1)] [(2, 2), (7, 1), (53, 1)] [(2, 7), (5, 2)],
-  .prime 4 [(2, 2)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 4), (5, 1), (29, 1)] [(2, 6), (37, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 2), (5, 1), (13, 1)] [(2, 4), (3, 1), (7, 2)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 28 [(2, 2), (7, 1)] [(2, 4), (5, 1), (29, 1)] [(2, 3), (3, 3), (11, 1)],
-  .prime 2 [(2, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 4), (5, 1), (29, 1)] [(2, 2), (5, 1), (7, 1), (17, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 1), (3, 1), (5, 1), (7, 1), (11, 1)] [(2, 1), (3, 2), (7, 1), (19, 1)]
-]
-
-private lemma wits93_ok : checkWitSpan 2328 wits93 = true := by rfl
-
-private lemma wits93_len : wits93.length = 25 := by rfl
-
-private def wits94 : List WitEntry := [
-  .prime 84 [(2, 2), (3, 1), (7, 1)],
-  .prac 54 [(2, 1), (3, 3)] [(2, 2), (5, 2), (23, 1)] [(2, 3), (7, 1), (43, 1)],
-  .prime 16 [(2, 4)],
-  .prac 4 [(2, 2)] [(2, 4), (3, 1), (7, 2)] [(2, 3), (5, 1), (59, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (3, 2), (5, 1), (13, 1)] [(2, 3), (3, 3), (11, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 4), (3, 1), (7, 2)] [(2, 6), (37, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 858 [(2, 1), (3, 1), (11, 1), (13, 1)] [(2, 5), (47, 1)] [(2, 2), (5, 1), (7, 1), (23, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (5, 1), (59, 1)] [(2, 6), (37, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 66 [(2, 1), (3, 1), (11, 1)] [(2, 2), (5, 2), (23, 1)] [(2, 7), (19, 1)],
-  .prime 16 [(2, 4)],
-  .prac 8 [(2, 3)] [(2, 3), (5, 1), (59, 1)] [(2, 3), (3, 3), (11, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (3, 2), (5, 1), (13, 1)] [(2, 5), (3, 1), (5, 2)],
-  .prime 132 [(2, 2), (3, 1), (11, 1)],
-  .prac 4 [(2, 2)] [(2, 6), (37, 1)] [(2, 3), (3, 3), (11, 1)],
-  .prime 16 [(2, 4)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 6), (37, 1)] [(2, 2), (5, 1), (7, 1), (17, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 16 [(2, 4)] [(2, 3), (5, 1), (59, 1)] [(2, 3), (13, 1), (23, 1)],
-  .prime 6 [(2, 1), (3, 1)]
-]
-
-private lemma wits94_ok : checkWitSpan 2353 wits94 = true := by rfl
-
-private lemma wits94_len : wits94.length = 25 := by rfl
-
-private def wits95 : List WitEntry := [
-  .prac 2 [(2, 1)] [(2, 3), (3, 3), (11, 1)] [(2, 2), (5, 1), (7, 1), (17, 1)],
-  .prime 2 [(2, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 6), (37, 1)] [(2, 3), (13, 1), (23, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prime 1 [],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 3), (3, 3), (11, 1)] [(2, 3), (13, 1), (23, 1)],
-  .prime 4 [(2, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (5, 1), (7, 1), (17, 1)] [(2, 3), (13, 1), (23, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (3, 3), (11, 1)] [(2, 5), (3, 1), (5, 2)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 3), (5, 1), (59, 1)] [(2, 2), (5, 1), (11, 2)],
-  .prime 2 [(2, 1)],
-  .prac 16 [(2, 4)] [(2, 3), (3, 3), (11, 1)] [(2, 3), (7, 1), (43, 1)],
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 3), (3, 3), (11, 1)] [(2, 2), (3, 2), (67, 1)],
-  .prime 108 [(2, 2), (3, 3)],
-  .prac 4 [(2, 2)] [(2, 3), (13, 1), (23, 1)] [(2, 5), (3, 1), (5, 2)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 462 [(2, 1), (3, 1), (7, 1), (11, 1)] [(2, 4), (11, 2)] [(2, 2), (5, 1), (11, 1), (13, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 8 [(2, 3)] [(2, 3), (13, 1), (23, 1)] [(2, 3), (7, 1), (43, 1)],
-  .prime 120 [(2, 3), (3, 1), (5, 1)],
-  .prac 918 [(2, 1), (3, 3), (17, 1)] [(2, 2), (7, 1), (53, 1)] [(2, 3), (5, 1), (83, 1)]
-]
-
-private lemma wits95_ok : checkWitSpan 2378 wits95 = true := by rfl
-
-private lemma wits95_len : wits95.length = 25 := by rfl
-
-private def wits96 : List WitEntry := [
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 4 [(2, 2)] [(2, 5), (3, 1), (5, 2)] [(2, 3), (7, 1), (43, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 5), (3, 1), (5, 2)] [(2, 2), (3, 2), (67, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 28 [(2, 2), (7, 1)] [(2, 2), (5, 1), (7, 1), (17, 1)] [(2, 2), (3, 1), (7, 1), (29, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 2 [(2, 1)] [(2, 3), (7, 1), (43, 1)] [(2, 2), (3, 2), (67, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 1), (3, 2), (7, 1), (19, 1)] [(2, 1), (3, 5), (5, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (7, 1), (43, 1)] [(2, 2), (5, 1), (11, 2)],
-  .prime 32 [(2, 5)],
-  .prac 4 [(2, 2)] [(2, 2), (3, 2), (67, 1)] [(2, 2), (5, 1), (11, 2)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 5), (3, 1), (5, 2)] [(2, 2), (3, 1), (7, 1), (29, 1)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (7, 1), (43, 1)] [(2, 7), (19, 1)],
-  .prime 128 [(2, 7)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 2), (5, 1), (7, 1), (17, 1)] [(2, 5), (7, 1), (11, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 1), (13, 1), (31, 1)] [(2, 1), (3, 5), (5, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (5, 1), (11, 2)] [(2, 7), (19, 1)],
-  .prime 220 [(2, 2), (5, 1), (11, 1)]
-]
-
-private lemma wits96_ok : checkWitSpan 2403 wits96 = true := by rfl
-
-private lemma wits96_len : wits96.length = 25 := by rfl
-
-private def wits97 : List WitEntry := [
-  .prac 8 [(2, 3)] [(2, 2), (5, 1), (11, 2)] [(2, 2), (3, 1), (7, 1), (29, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 1), (3, 1), (13, 1), (31, 1)] [(2, 1), (3, 1), (11, 1), (37, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 32 [(2, 5)] [(2, 5), (3, 1), (5, 2)] [(2, 5), (7, 1), (11, 1)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 2 [(2, 1)] [(2, 7), (19, 1)] [(2, 2), (3, 1), (7, 1), (29, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 7), (19, 1)] [(2, 3), (5, 1), (61, 1)],
-  .prime 66 [(2, 1), (3, 1), (11, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 1), (7, 1), (29, 1)] [(2, 3), (5, 1), (61, 1)],
-  .prime 2 [(2, 1)],
-  .prac 8 [(2, 3)] [(2, 7), (19, 1)] [(2, 4), (3, 2), (17, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 1), (7, 1), (29, 1)] [(2, 4), (3, 2), (17, 1)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (5, 1), (61, 1)] [(2, 4), (3, 2), (17, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 54 [(2, 1), (3, 3)] [(2, 3), (13, 1), (23, 1)] [(2, 2), (5, 4)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 2), (3, 1), (7, 1), (29, 1)] [(2, 2), (3, 1), (5, 1), (41, 1)],
-  .prime 72 [(2, 3), (3, 2)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (5, 1), (11, 2)] [(2, 4), (5, 1), (31, 1)],
-  .prime 80 [(2, 4), (5, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (5, 1), (61, 1)] [(2, 5), (7, 1), (11, 1)]
-]
-
-private lemma wits97_ok : checkWitSpan 2428 wits97 = true := by rfl
-
-private lemma wits97_len : wits97.length = 25 := by rfl
-
-private def wits98 : List WitEntry := [
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 4), (3, 2), (17, 1)] [(2, 2), (3, 1), (5, 1), (41, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 8 [(2, 3)] [(2, 4), (3, 2), (17, 1)] [(2, 5), (7, 1), (11, 1)],
-  .prime 16 [(2, 4)],
-  .prac 90 [(2, 1), (3, 2), (5, 1)] [(2, 6), (37, 1)] [(2, 2), (7, 2), (13, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 1), (3, 1), (11, 1), (37, 1)] [(2, 1), (3, 1), (7, 1), (59, 1)],
-  .prime 78 [(2, 1), (3, 1), (13, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 1), (5, 1), (41, 1)] [(2, 5), (7, 1), (11, 1)],
-  .prime 4 [(2, 2)],
-  .prac 16 [(2, 4)] [(2, 4), (3, 2), (17, 1)] [(2, 4), (5, 1), (31, 1)],
-  .prime 66 [(2, 1), (3, 1), (11, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 4), (3, 2), (17, 1)] [(2, 2), (3, 3), (23, 1)],
-  .prime 84 [(2, 2), (3, 1), (7, 1)],
-  .prac 28 [(2, 2), (7, 1)] [(2, 3), (5, 1), (61, 1)] [(2, 6), (3, 1), (13, 1)],
-  .prime 80 [(2, 4), (5, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 3), (5, 1), (61, 1)] [(2, 2), (5, 4)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 5), (7, 1), (11, 1)] [(2, 4), (5, 1), (31, 1)],
-  .prime 84 [(2, 2), (3, 1), (7, 1)],
-  .prac 1326 [(2, 1), (3, 1), (13, 1), (17, 1)] [(2, 2), (7, 1), (41, 1)] [(2, 3), (5, 2), (19, 1)],
-  .prime 2 [(2, 1)],
-  .prac 84 [(2, 2), (3, 1), (7, 1)] [(2, 3), (13, 1), (23, 1)] [(2, 9), (5, 1)],
-  .prime 54 [(2, 1), (3, 3)]
-]
-
-private lemma wits98_ok : checkWitSpan 2453 wits98 = true := by rfl
-
-private lemma wits98_len : wits98.length = 25 := by rfl
-
-private def wits99 : List WitEntry := [
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (3, 1), (5, 1), (41, 1)] [(2, 6), (3, 1), (13, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 16 [(2, 4)] [(2, 5), (7, 1), (11, 1)] [(2, 6), (3, 1), (13, 1)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 2 [(2, 1)] [(2, 4), (5, 1), (31, 1)] [(2, 2), (3, 3), (23, 1)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 2), (3, 1), (5, 1), (41, 1)] [(2, 2), (3, 1), (11, 1), (19, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 66 [(2, 1), (3, 1), (11, 1)] [(2, 2), (5, 1), (11, 2)] [(2, 3), (11, 1), (29, 1)],
-  .prime 64 [(2, 6)],
-  .prac 8 [(2, 3)] [(2, 4), (5, 1), (31, 1)] [(2, 6), (3, 1), (13, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 3), (23, 1)] [(2, 6), (3, 1), (13, 1)],
-  .prime 180 [(2, 2), (3, 2), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 2), (3, 3), (23, 1)] [(2, 2), (5, 4)],
-  .prime 56 [(2, 3), (7, 1)],
-  .prac 54 [(2, 1), (3, 3)] [(2, 3), (5, 1), (61, 1)] [(2, 2), (7, 2), (13, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 2), (3, 3), (23, 1)] [(2, 2), (3, 1), (11, 1), (19, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 6), (3, 1), (13, 1)] [(2, 2), (5, 4)],
-  .prime 32 [(2, 5)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 4), (5, 1), (31, 1)] [(2, 3), (3, 2), (5, 1), (7, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 6), (3, 1), (13, 1)] [(2, 2), (3, 1), (11, 1), (19, 1)]
-]
-
-private lemma wits99_ok : checkWitSpan 2478 wits99 = true := by rfl
-
-private lemma wits99_len : wits99.length = 25 := by rfl
-
-private def wits100 : List WitEntry := [
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 4 [(2, 2)] [(2, 2), (5, 4)] [(2, 2), (3, 1), (11, 1), (19, 1)],
-  .prime 88 [(2, 3), (11, 1)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 5), (7, 1), (11, 1)] [(2, 2), (7, 2), (13, 1)],
-  .prime 84 [(2, 2), (3, 1), (7, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 6), (3, 1), (13, 1)] [(2, 3), (3, 2), (5, 1), (7, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 90 [(2, 1), (3, 2), (5, 1)] [(2, 2), (5, 1), (11, 2)] [(2, 3), (5, 2), (13, 1)],
-  .prime 160 [(2, 5), (5, 1)],
-  .prac 32 [(2, 5)] [(2, 4), (5, 1), (31, 1)] [(2, 4), (3, 1), (53, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 1), (11, 1), (19, 1)] [(2, 3), (3, 2), (5, 1), (7, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 32 [(2, 5)] [(2, 2), (3, 3), (23, 1)] [(2, 2), (7, 2), (13, 1)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 342 [(2, 1), (3, 2), (19, 1)] [(2, 7), (17, 1)] [(2, 2), (5, 1), (11, 1), (13, 1)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 6), (3, 1), (13, 1)] [(2, 4), (3, 1), (53, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 702 [(2, 1), (3, 3), (13, 1)] [(2, 2), (5, 1), (7, 1), (13, 1)] [(2, 3), (13, 1), (31, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 2), (5, 4)] [(2, 2), (7, 2), (13, 1)],
-  .prime 66 [(2, 1), (3, 1), (11, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (3, 1), (11, 1), (19, 1)] [(2, 4), (3, 1), (53, 1)],
-  .prime 24 [(2, 3), (3, 1)]
-]
-
-private lemma wits100_ok : checkWitSpan 2503 wits100 = true := by rfl
-
-private lemma wits100_len : wits100.length = 25 := by rfl
-
-private def wits101 : List WitEntry := [
-  .prac 20 [(2, 2), (5, 1)] [(2, 2), (3, 1), (11, 1), (19, 1)] [(2, 2), (7, 2), (13, 1)],
-  .prime 88 [(2, 3), (11, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (5, 4)] [(2, 9), (5, 1)],
-  .prime 90 [(2, 1), (3, 2), (5, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (3, 2), (5, 1), (7, 1)] [(2, 4), (3, 1), (53, 1)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 126 [(2, 1), (3, 2), (7, 1)] [(2, 3), (7, 1), (43, 1)] [(2, 2), (5, 1), (7, 1), (19, 1)],
-  .prime 4 [(2, 2)],
-  .prac 16 [(2, 4)] [(2, 3), (3, 2), (5, 1), (7, 1)] [(2, 3), (11, 1), (29, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 3), (3, 2), (5, 1), (7, 1)] [(2, 2), (3, 2), (71, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 3), (3, 2), (5, 1), (7, 1)] [(2, 9), (5, 1)],
-  .prime 2 [(2, 1)],
-  .prac 162 [(2, 1), (3, 4)] [(2, 2), (5, 1), (7, 1), (17, 1)] [(2, 4), (13, 2)],
-  .prime 66 [(2, 1), (3, 1), (11, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 3), (47, 1)] [(2, 1), (3, 1), (5, 2), (17, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 4), (3, 1), (53, 1)] [(2, 2), (7, 2), (13, 1)],
-  .prime 4 [(2, 2)],
-  .prac 4 [(2, 2)] [(2, 4), (3, 1), (53, 1)] [(2, 3), (11, 1), (29, 1)],
-  .prime 72 [(2, 3), (3, 2)],
-  .prime 1 [],
-  .prime 162 [(2, 1), (3, 4)],
-  .prac 4 [(2, 2)] [(2, 2), (7, 2), (13, 1)] [(2, 2), (3, 2), (71, 1)]
-]
-
-private lemma wits101_ok : checkWitSpan 2528 wits101 = true := by rfl
-
-private lemma wits101_len : wits101.length = 25 := by rfl
-
-private def wits102 : List WitEntry := [
-  .prime 4 [(2, 2)],
-  .prac 2 [(2, 1)] [(2, 3), (11, 1), (29, 1)] [(2, 2), (3, 2), (71, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (11, 1), (29, 1)] [(2, 9), (5, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 2), (71, 1)] [(2, 9), (5, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 16 [(2, 4)] [(2, 4), (3, 1), (53, 1)] [(2, 4), (7, 1), (23, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 1), (3, 1), (5, 2), (17, 1)] [(2, 1), (3, 2), (11, 1), (13, 1)],
-  .prime 96 [(2, 5), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (11, 1), (29, 1)] [(2, 4), (7, 1), (23, 1)],
-  .prime 128 [(2, 7)],
-  .prac 66 [(2, 1), (3, 1), (11, 1)] [(2, 2), (5, 4)] [(2, 3), (7, 1), (47, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 1), (7, 1), (61, 1)] [(2, 1), (3, 2), (11, 1), (13, 1)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 90 [(2, 1), (3, 2), (5, 1)] [(2, 4), (5, 1), (31, 1)] [(2, 2), (5, 1), (7, 1), (19, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 3), (11, 1), (29, 1)] [(2, 5), (3, 4)],
-  .prime 126 [(2, 1), (3, 2), (7, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (3, 2), (71, 1)] [(2, 5), (3, 4)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 16 [(2, 4)] [(2, 9), (5, 1)] [(2, 5), (3, 4)],
-  .prime 56 [(2, 3), (7, 1)]
-]
-
-private lemma wits102_ok : checkWitSpan 2553 wits102 = true := by rfl
-
-private lemma wits102_len : wits102.length = 25 := by rfl
-
-private def wits103 : List WitEntry := [
-  .prac 2 [(2, 1)] [(2, 4), (7, 1), (23, 1)] [(2, 2), (3, 1), (5, 1), (43, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 9), (5, 1)] [(2, 3), (5, 2), (13, 1)],
-  .prime 78 [(2, 1), (3, 1), (13, 1)],
-  .prac 162 [(2, 1), (3, 4)] [(2, 2), (5, 1), (11, 2)] [(2, 3), (7, 3)],
-  .prime 80 [(2, 4), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 4), (7, 1), (23, 1)] [(2, 5), (3, 4)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 1), (5, 1), (43, 1)] [(2, 5), (3, 4)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 4), (7, 1), (23, 1)] [(2, 3), (5, 2), (13, 1)],
-  .prime 32 [(2, 5)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 2), (7, 2), (13, 1)] [(2, 3), (7, 1), (47, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prime 1 [],
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 306 [(2, 1), (3, 2), (17, 1)] [(2, 4), (11, 1), (13, 1)] [(2, 2), (5, 2), (29, 1)],
-  .prime 64 [(2, 6)],
-  .prac 4 [(2, 2)] [(2, 5), (3, 4)] [(2, 3), (5, 2), (13, 1)],
-  .prime 66 [(2, 1), (3, 1), (11, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 5), (3, 4)] [(2, 2), (3, 1), (7, 1), (31, 1)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 4), (7, 1), (23, 1)] [(2, 6), (41, 1)],
-  .prime 8 [(2, 3)],
-  .prac 2 [(2, 1)] [(2, 3), (5, 2), (13, 1)] [(2, 2), (3, 1), (7, 1), (31, 1)]
-]
-
-private lemma wits103_ok : checkWitSpan 2578 wits103 = true := by rfl
-
-private lemma wits103_len : wits103.length = 25 := by rfl
-
-private def wits104 : List WitEntry := [
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 2), (3, 1), (5, 1), (43, 1)] [(2, 2), (3, 2), (73, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 54 [(2, 1), (3, 3)] [(2, 3), (11, 1), (29, 1)] [(2, 2), (5, 1), (7, 1), (19, 1)],
-  .prime 56 [(2, 3), (7, 1)],
-  .prac 16 [(2, 4)] [(2, 5), (3, 4)] [(2, 6), (41, 1)],
-  .prime 78 [(2, 1), (3, 1), (13, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 5), (3, 4)] [(2, 2), (3, 2), (73, 1)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (5, 2), (13, 1)] [(2, 6), (41, 1)],
-  .prime 4 [(2, 2)],
-  .prac 66 [(2, 1), (3, 1), (11, 1)] [(2, 2), (7, 2), (13, 1)] [(2, 3), (5, 1), (67, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 2), (3, 1), (7, 1), (31, 1)] [(2, 2), (3, 2), (73, 1)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 42 [(2, 1), (3, 1), (7, 1)] [(2, 4), (7, 1), (23, 1)] [(2, 2), (5, 1), (7, 1), (19, 1)],
-  .prime 2 [(2, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 3), (5, 2), (13, 1)] [(2, 4), (3, 1), (5, 1), (11, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (3, 1), (7, 1), (31, 1)] [(2, 4), (3, 1), (5, 1), (11, 1)],
-  .prime 66 [(2, 1), (3, 1), (11, 1)],
-  .prac 64 [(2, 6)] [(2, 9), (5, 1)] [(2, 7), (3, 1), (7, 1)],
-  .prime 8 [(2, 3)],
-  .prac 2 [(2, 1)] [(2, 6), (41, 1)] [(2, 2), (3, 2), (73, 1)],
-  .prime 6 [(2, 1), (3, 1)]
-]
-
-private lemma wits104_ok : checkWitSpan 2603 wits104 = true := by rfl
-
-private lemma wits104_len : wits104.length = 25 := by rfl
-
-private def wits105 : List WitEntry := [
-  .prac 4 [(2, 2)] [(2, 6), (41, 1)] [(2, 3), (7, 1), (47, 1)],
-  .prime 78 [(2, 1), (3, 1), (13, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 2), (73, 1)] [(2, 3), (7, 1), (47, 1)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 6), (41, 1)] [(2, 4), (3, 1), (5, 1), (11, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 2), (73, 1)] [(2, 4), (3, 1), (5, 1), (11, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (7, 1), (47, 1)] [(2, 4), (3, 1), (5, 1), (11, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 90 [(2, 1), (3, 2), (5, 1)] [(2, 2), (7, 2), (13, 1)] [(2, 3), (11, 1), (31, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 2), (3, 2), (73, 1)] [(2, 2), (3, 1), (13, 1), (17, 1)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 6), (41, 1)] [(2, 2), (5, 1), (7, 1), (19, 1)],
-  .prime 64 [(2, 6)],
-  .prac 16 [(2, 4)] [(2, 2), (3, 2), (73, 1)] [(2, 2), (5, 1), (7, 1), (19, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 4), (3, 1), (5, 1), (11, 1)] [(2, 2), (3, 1), (13, 1), (17, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 16 [(2, 4)] [(2, 3), (7, 1), (47, 1)] [(2, 3), (3, 2), (37, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 150 [(2, 1), (3, 1), (5, 2)] [(2, 2), (5, 4)] [(2, 4), (5, 2), (7, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 4), (3, 1), (5, 1), (11, 1)] [(2, 3), (3, 2), (37, 1)]
-]
-
-private lemma wits105_ok : checkWitSpan 2628 wits105 = true := by rfl
-
-private lemma wits105_len : wits105.length = 25 := by rfl
-
-private def wits106 : List WitEntry := [
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 2010 [(2, 1), (3, 1), (5, 1), (67, 1)] [(2, 2), (7, 1), (23, 1)] [(2, 3), (11, 1), (53, 1)],
-  .prime 8 [(2, 3)],
-  .prac 4 [(2, 2)] [(2, 2), (3, 1), (13, 1), (17, 1)] [(2, 2), (5, 1), (7, 1), (19, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prime 1 [],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 4), (3, 1), (5, 1), (11, 1)] [(2, 3), (5, 1), (67, 1)],
-  .prime 2 [(2, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (5, 1), (7, 1), (19, 1)] [(2, 3), (3, 2), (37, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 4), (3, 1), (5, 1), (11, 1)] [(2, 7), (3, 1), (7, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 234 [(2, 1), (3, 2), (13, 1)] [(2, 7), (19, 1)] [(2, 2), (5, 2), (29, 1)],
-  .prime 4 [(2, 2)],
-  .prac 36 [(2, 2), (3, 2)] [(2, 3), (7, 1), (47, 1)] [(2, 4), (13, 2)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (3, 1), (13, 1), (17, 1)] [(2, 7), (3, 1), (7, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 3), (3, 2), (37, 1)] [(2, 3), (5, 1), (67, 1)],
-  .prime 16 [(2, 4)],
-  .prac 126 [(2, 1), (3, 2), (7, 1)] [(2, 2), (7, 2), (13, 1)] [(2, 4), (5, 2), (7, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (3, 2), (37, 1)] [(2, 7), (3, 1), (7, 1)],
-  .prime 6 [(2, 1), (3, 1)]
-]
-
-private lemma wits106_ok : checkWitSpan 2653 wits106 = true := by rfl
-
-private lemma wits106_len : wits106.length = 25 := by rfl
-
-private def wits107 : List WitEntry := [
-  .prac 522 [(2, 1), (3, 2), (29, 1)] [(2, 2), (7, 2), (11, 1)] [(2, 7), (5, 2)],
-  .prime 8 [(2, 3)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 2), (5, 1), (7, 1), (19, 1)] [(2, 2), (3, 3), (5, 2)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 3), (3, 2), (37, 1)] [(2, 2), (3, 3), (5, 2)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (5, 1), (67, 1)] [(2, 7), (3, 1), (7, 1)],
-  .prime 2 [(2, 1)],
-  .prac 306 [(2, 1), (3, 2), (17, 1)] [(2, 2), (5, 1), (7, 1), (17, 1)] [(2, 4), (11, 1), (17, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prime 1 [],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (5, 1), (7, 1), (19, 1)] [(2, 5), (5, 1), (17, 1)],
-  .prime 2 [(2, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (5, 1), (67, 1)] [(2, 4), (13, 2)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 7), (3, 1), (7, 1)] [(2, 2), (3, 3), (5, 2)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 7), (3, 1), (7, 1)] [(2, 4), (13, 2)],
-  .prime 80 [(2, 4), (5, 1)],
-  .prac 522 [(2, 1), (3, 2), (29, 1)] [(2, 7), (17, 1)] [(2, 2), (5, 1), (7, 1), (23, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 3), (5, 1), (67, 1)] [(2, 5), (5, 1), (17, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 3), (5, 2)] [(2, 4), (13, 2)]
-]
-
-private lemma wits107_ok : checkWitSpan 2678 wits107 = true := by rfl
-
-private lemma wits107_len : wits107.length = 25 := by rfl
-
-private def wits108 : List WitEntry := [
-  .prime 4 [(2, 2)],
-  .prac 16 [(2, 4)] [(2, 7), (3, 1), (7, 1)] [(2, 5), (5, 1), (17, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 54 [(2, 1), (3, 3)] [(2, 2), (3, 1), (13, 1), (17, 1)] [(2, 3), (3, 1), (5, 1), (23, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 7), (3, 1), (7, 1)] [(2, 3), (11, 1), (31, 1)],
-  .prime 2 [(2, 1)],
-  .prac 150 [(2, 1), (3, 1), (5, 2)] [(2, 9), (5, 1)] [(2, 2), (5, 1), (11, 1), (13, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prime 1 [],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 294 [(2, 1), (3, 1), (7, 2)] [(2, 2), (5, 1), (11, 2)] [(2, 6), (47, 1)],
-  .prime 4 [(2, 2)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 4), (13, 2)] [(2, 3), (11, 1), (31, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 1), (3, 1), (11, 1), (41, 1)] [(2, 1), (3, 1), (5, 1), (7, 1), (13, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 16 [(2, 4)] [(2, 4), (13, 2)] [(2, 4), (3, 2), (19, 1)],
-  .prime 8 [(2, 3)],
-  .prac 1518 [(2, 1), (3, 1), (11, 1), (23, 1)] [(2, 2), (7, 1), (43, 1)] [(2, 4), (5, 1), (53, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 4 [(2, 2)] [(2, 5), (5, 1), (17, 1)] [(2, 3), (11, 1), (31, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 1026 [(2, 1), (3, 3), (19, 1)] [(2, 2), (5, 2), (17, 1)] [(2, 3), (7, 1), (67, 1)],
-  .prime 40 [(2, 3), (5, 1)]
-]
-
-private lemma wits108_ok : checkWitSpan 2703 wits108 = true := by rfl
-
-private lemma wits108_len : wits108.length = 25 := by rfl
-
-private def wits109 : List WitEntry := [
-  .prac 8 [(2, 3)] [(2, 5), (5, 1), (17, 1)] [(2, 4), (3, 2), (19, 1)],
-  .prime 72 [(2, 3), (3, 2)],
-  .prime 1 [],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 4 [(2, 2)] [(2, 3), (11, 1), (31, 1)] [(2, 4), (3, 2), (19, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 234 [(2, 1), (3, 2), (13, 1)] [(2, 2), (5, 4)] [(2, 3), (7, 1), (53, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 3), (11, 1), (31, 1)] [(2, 3), (7, 3)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 78 [(2, 1), (3, 1), (13, 1)] [(2, 2), (5, 1), (7, 1), (19, 1)] [(2, 8), (11, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 4 [(2, 2)] [(2, 4), (3, 2), (19, 1)] [(2, 3), (7, 3)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 1), (3, 1), (5, 1), (7, 1), (13, 1)] [(2, 1), (3, 4), (17, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 4), (3, 2), (19, 1)] [(2, 6), (43, 1)],
-  .prime 4 [(2, 2)],
-  .prac 198 [(2, 1), (3, 2), (11, 1)] [(2, 2), (7, 2), (13, 1)] [(2, 7), (23, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (7, 3)] [(2, 6), (43, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 90 [(2, 1), (3, 2), (5, 1)] [(2, 2), (5, 1), (7, 1), (19, 1)] [(2, 3), (5, 1), (71, 1)],
-  .prime 2 [(2, 1)],
-  .prac 8 [(2, 3)] [(2, 3), (7, 3)] [(2, 3), (3, 1), (5, 1), (23, 1)]
-]
-
-private lemma wits109_ok : checkWitSpan 2728 wits109 = true := by rfl
-
-private lemma wits109_len : wits109.length = 25 := by rfl
-
-private def wits110 : List WitEntry := [
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 4), (3, 2), (19, 1)] [(2, 2), (3, 2), (7, 1), (11, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 4 [(2, 2)] [(2, 6), (43, 1)] [(2, 3), (3, 1), (5, 1), (23, 1)],
-  .prime 80 [(2, 4), (5, 1)],
-  .prac 210 [(2, 1), (3, 1), (5, 1), (7, 1)] [(2, 2), (7, 2), (13, 1)] [(2, 3), (7, 1), (53, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 4), (3, 2), (19, 1)] [(2, 5), (3, 1), (29, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 462 [(2, 1), (3, 1), (7, 1), (11, 1)] [(2, 2), (5, 2), (23, 1)] [(2, 3), (13, 1), (31, 1)],
-  .prime 56 [(2, 3), (7, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 3), (7, 3)] [(2, 5), (3, 1), (29, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (3, 1), (5, 1), (23, 1)] [(2, 2), (3, 2), (7, 1), (11, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 16 [(2, 4)] [(2, 6), (43, 1)] [(2, 5), (3, 1), (29, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 90 [(2, 1), (3, 2), (5, 1)] [(2, 3), (5, 1), (67, 1)] [(2, 2), (5, 1), (11, 1), (13, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (3, 1), (5, 1), (23, 1)] [(2, 5), (3, 1), (29, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 726 [(2, 1), (3, 1), (11, 2)] [(2, 11)] [(2, 2), (5, 3), (7, 1)],
-  .prime 104 [(2, 3), (13, 1)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 6), (43, 1)] [(2, 4), (5, 2), (7, 1)],
-  .prime 24 [(2, 3), (3, 1)]
-]
-
-private lemma wits110_ok : checkWitSpan 2753 wits110 = true := by rfl
-
-private lemma wits110_len : wits110.length = 25 := by rfl
-
-private def wits111 : List WitEntry := [
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 2), (7, 1), (11, 1)] [(2, 5), (3, 1), (29, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 3), (3, 1), (5, 1), (23, 1)] [(2, 4), (5, 2), (7, 1)],
-  .prime 260 [(2, 2), (5, 1), (13, 1)],
-  .prac 78 [(2, 1), (3, 1), (13, 1)] [(2, 4), (13, 2)] [(2, 2), (5, 1), (11, 1), (13, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 3), (3, 1), (5, 1), (23, 1)] [(2, 3), (3, 3), (13, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 126 [(2, 1), (3, 2), (7, 1)] [(2, 2), (5, 1), (7, 1), (19, 1)] [(2, 5), (7, 1), (13, 1)],
-  .prime 56 [(2, 3), (7, 1)],
-  .prac 28 [(2, 2), (7, 1)] [(2, 3), (3, 1), (5, 1), (23, 1)] [(2, 8), (11, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prime 1 [],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 8 [(2, 3)] [(2, 5), (3, 1), (29, 1)] [(2, 4), (5, 2), (7, 1)],
-  .prime 4 [(2, 2)],
-  .prac 66 [(2, 1), (3, 1), (11, 1)] [(2, 3), (11, 1), (31, 1)] [(2, 2), (5, 1), (11, 1), (13, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 5), (3, 1), (29, 1)] [(2, 3), (3, 3), (13, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 1302 [(2, 1), (3, 1), (7, 1), (31, 1)] [(2, 3), (11, 1), (17, 1)] [(2, 2), (5, 2), (41, 1)],
-  .prime 2 [(2, 1)],
-  .prac 16 [(2, 4)] [(2, 5), (3, 1), (29, 1)] [(2, 8), (11, 1)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prime 1 []
-]
-
-private lemma wits111_ok : checkWitSpan 2778 wits111 = true := by rfl
-
-private lemma wits111_len : wits111.length = 25 := by rfl
-
-private def wits112 : List WitEntry := [
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 4 [(2, 2)] [(2, 4), (5, 2), (7, 1)] [(2, 3), (3, 3), (13, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 54 [(2, 1), (3, 3)] [(2, 6), (43, 1)] [(2, 2), (5, 1), (11, 1), (13, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 4), (5, 2), (7, 1)] [(2, 8), (11, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 90 [(2, 1), (3, 2), (5, 1)] [(2, 5), (5, 1), (17, 1)] [(2, 2), (5, 2), (29, 1)],
-  .prime 8 [(2, 3)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 3), (13, 1)] [(2, 8), (11, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (3, 3), (13, 1)] [(2, 2), (3, 1), (5, 1), (47, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 16 [(2, 4)] [(2, 4), (5, 2), (7, 1)] [(2, 4), (3, 1), (59, 1)],
-  .prime 16 [(2, 4)],
-  .prac 2 [(2, 1)] [(2, 8), (11, 1)] [(2, 2), (3, 1), (5, 1), (47, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (3, 3), (13, 1)] [(2, 4), (3, 1), (59, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 78 [(2, 1), (3, 1), (13, 1)] [(2, 3), (7, 3)] [(2, 2), (5, 2), (29, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 8), (11, 1)] [(2, 4), (3, 1), (59, 1)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 1), (5, 1), (47, 1)] [(2, 4), (3, 1), (59, 1)],
-  .prime 24 [(2, 3), (3, 1)]
-]
-
-private lemma wits112_ok : checkWitSpan 2803 wits112 = true := by rfl
-
-private lemma wits112_len : wits112.length = 25 := by rfl
-
-private def wits113 : List WitEntry := [
-  .prac 12 [(2, 2), (3, 1)] [(2, 8), (11, 1)] [(2, 3), (5, 1), (71, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 4), (5, 2), (7, 1)] [(2, 2), (5, 1), (11, 1), (13, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 2), (3, 1), (5, 1), (47, 1)] [(2, 2), (3, 2), (79, 1)],
-  .prime 84 [(2, 2), (3, 1), (7, 1)],
-  .prac 414 [(2, 1), (3, 2), (23, 1)] [(2, 2), (5, 1), (11, 2)] [(2, 4), (7, 1), (29, 1)],
-  .prime 2 [(2, 1)],
-  .prac 4 [(2, 2)] [(2, 4), (3, 1), (59, 1)] [(2, 3), (5, 1), (71, 1)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 4), (3, 1), (59, 1)] [(2, 2), (3, 2), (79, 1)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 2), (3, 1), (5, 1), (47, 1)] [(2, 2), (5, 1), (11, 1), (13, 1)],
-  .prime 112 [(2, 4), (7, 1)],
-  .prac 2 [(2, 1)] [(2, 3), (5, 1), (71, 1)] [(2, 2), (3, 2), (79, 1)],
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 1), (11, 1), (43, 1)] [(2, 1), (3, 1), (5, 2), (19, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 486 [(2, 1), (3, 5)] [(2, 3), (5, 1), (59, 1)] [(2, 2), (7, 2), (17, 1)],
-  .prime 4 [(2, 2)],
-  .prac 8 [(2, 3)] [(2, 3), (5, 1), (71, 1)] [(2, 3), (3, 1), (7, 1), (17, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 2), (79, 1)] [(2, 3), (3, 1), (7, 1), (17, 1)],
-  .prime 120 [(2, 3), (3, 1), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 2), (3, 2), (79, 1)] [(2, 2), (5, 1), (11, 1), (13, 1)]
-]
-
-private lemma wits113_ok : checkWitSpan 2828 wits113 = true := by rfl
-
-private lemma wits113_len : wits113.length = 25 := by rfl
-
-private def wits114 : List WitEntry := [
-  .prime 56 [(2, 3), (7, 1)],
-  .prac 306 [(2, 1), (3, 2), (17, 1)] [(2, 2), (7, 2), (13, 1)] [(2, 3), (5, 1), (79, 1)],
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 1), (5, 2), (19, 1)] [(2, 1), (3, 3), (53, 1)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 2 [(2, 1)] [(2, 3), (3, 1), (7, 1), (17, 1)] [(2, 2), (5, 1), (11, 1), (13, 1)],
-  .prime 2 [(2, 1)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 3), (5, 1), (71, 1)] [(2, 6), (3, 2), (5, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 2), (3, 2), (79, 1)] [(2, 6), (3, 2), (5, 1)],
-  .prime 156 [(2, 2), (3, 1), (13, 1)],
-  .prac 48 [(2, 4), (3, 1)] [(2, 8), (11, 1)] [(2, 5), (7, 1), (13, 1)],
-  .prime 32 [(2, 5)],
-  .prac 234 [(2, 1), (3, 2), (13, 1)] [(2, 3), (7, 1), (47, 1)] [(2, 2), (5, 2), (31, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (3, 1), (7, 1), (17, 1)] [(2, 6), (3, 2), (5, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 3), (5, 1), (71, 1)] [(2, 2), (5, 2), (29, 1)],
-  .prime 140 [(2, 2), (5, 1), (7, 1)],
-  .prac 28 [(2, 2), (7, 1)] [(2, 2), (3, 2), (79, 1)] [(2, 2), (5, 2), (29, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 1), (3, 3), (53, 1)] [(2, 1), (3, 1), (13, 1), (37, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 36 [(2, 2), (3, 2)] [(2, 3), (5, 1), (71, 1)] [(2, 5), (7, 1), (13, 1)],
-  .prime 20 [(2, 2), (5, 1)]
-]
-
-private lemma wits114_ok : checkWitSpan 2853 wits114 = true := by rfl
-
-private lemma wits114_len : wits114.length = 25 := by rfl
-
-private def wits115 : List WitEntry := [
-  .prac 378 [(2, 1), (3, 3), (7, 1)] [(2, 2), (5, 4)] [(2, 3), (11, 1), (37, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 1), (3, 3), (53, 1)] [(2, 1), (3, 2), (7, 1), (23, 1)],
-  .prime 90 [(2, 1), (3, 2), (5, 1)],
-  .prac 450 [(2, 1), (3, 2), (5, 2)] [(2, 7), (19, 1)] [(2, 2), (7, 2), (17, 1)],
-  .prime 4 [(2, 2)],
-  .prac 28 [(2, 2), (7, 1)] [(2, 3), (3, 1), (7, 1), (17, 1)] [(2, 5), (7, 1), (13, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 3), (3, 1), (7, 1), (17, 1)] [(2, 2), (3, 6)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 28 [(2, 2), (7, 1)] [(2, 2), (5, 1), (11, 1), (13, 1)] [(2, 2), (3, 6)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (5, 1), (11, 1), (13, 1)] [(2, 3), (5, 1), (73, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 1), (13, 1), (37, 1)] [(2, 1), (3, 2), (7, 1), (23, 1)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 486 [(2, 1), (3, 5)] [(2, 3), (7, 1), (43, 1)] [(2, 2), (5, 1), (13, 2)],
-  .prime 8 [(2, 3)],
-  .prac 16 [(2, 4)] [(2, 6), (3, 2), (5, 1)] [(2, 5), (7, 1), (13, 1)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 18 [(2, 1), (3, 2)] [(2, 6), (3, 2), (5, 1)] [(2, 2), (3, 6)],
-  .prime 150 [(2, 1), (3, 1), (5, 2)],
-  .prac 20 [(2, 2), (5, 1)] [(2, 6), (3, 2), (5, 1)] [(2, 3), (5, 1), (73, 1)],
-  .prime 100 [(2, 2), (5, 2)],
-  .prac 2 [(2, 1)] [(2, 2), (5, 2), (29, 1)] [(2, 3), (3, 1), (11, 2)]
-]
-
-private lemma wits115_ok : checkWitSpan 2878 wits115 = true := by rfl
-
-private lemma wits115_len : wits115.length = 25 := by rfl
-
-private def wits116 : List WitEntry := [
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 24 [(2, 3), (3, 1)] [(2, 6), (3, 2), (5, 1)] [(2, 4), (3, 1), (61, 1)],
-  .prime 48 [(2, 4), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (5, 2), (29, 1)] [(2, 5), (7, 1), (13, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 1), (11, 2)] [(2, 5), (7, 1), (13, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (3, 1), (11, 2)] [(2, 2), (3, 6)],
-  .prime 60 [(2, 2), (3, 1), (5, 1)],
-  .prac 8 [(2, 3)] [(2, 3), (3, 1), (11, 2)] [(2, 3), (5, 1), (73, 1)],
-  .prime 4 [(2, 2)],
-  .prac 2 [(2, 1)] [(2, 5), (7, 1), (13, 1)] [(2, 2), (3, 6)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 5), (7, 1), (13, 1)] [(2, 3), (5, 1), (73, 1)],
-  .prime 84 [(2, 2), (3, 1), (7, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 6)] [(2, 3), (5, 1), (73, 1)],
-  .prime 100 [(2, 2), (5, 2)],
-  .prac 8 [(2, 3)] [(2, 5), (7, 1), (13, 1)] [(2, 4), (3, 1), (61, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 6)] [(2, 4), (3, 1), (61, 1)],
-  .prime 126 [(2, 1), (3, 2), (7, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (5, 1), (73, 1)] [(2, 4), (3, 1), (61, 1)],
-  .prime 28 [(2, 2), (7, 1)],
-  .prac 66 [(2, 1), (3, 1), (11, 1)] [(2, 2), (5, 1), (11, 1), (13, 1)] [(2, 4), (11, 1), (17, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)]
-]
-
-private lemma wits116_ok : checkWitSpan 2903 wits116 = true := by rfl
-
-private lemma wits116_len : wits116.length = 25 := by rfl
-
-private def wits117 : List WitEntry := [
-  .prac 12 [(2, 2), (3, 1)] [(2, 2), (3, 6)] [(2, 2), (3, 1), (5, 1), (7, 2)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 30 [(2, 1), (3, 1), (5, 1)] [(2, 2), (5, 2), (29, 1)] [(2, 4), (5, 1), (37, 1)],
-  .prime 80 [(2, 4), (5, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (5, 1), (73, 1)] [(2, 7), (23, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 4), (3, 1), (61, 1)] [(2, 2), (3, 1), (5, 1), (7, 2)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 8 [(2, 3)] [(2, 4), (3, 1), (61, 1)] [(2, 7), (23, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 78 [(2, 1), (3, 1), (13, 1)] [(2, 2), (5, 1), (11, 1), (13, 1)] [(2, 3), (13, 1), (29, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 4), (3, 1), (61, 1)] [(2, 3), (3, 2), (41, 1)],
-  .prime 108 [(2, 2), (3, 3)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 1), (5, 1), (7, 2)] [(2, 7), (23, 1)],
-  .prime 56 [(2, 3), (7, 1)],
-  .prac 16 [(2, 4)] [(2, 4), (3, 1), (61, 1)] [(2, 4), (5, 1), (37, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 1), (5, 1), (7, 2)] [(2, 3), (3, 2), (41, 1)],
-  .prime 90 [(2, 1), (3, 2), (5, 1)],
-  .prac 4 [(2, 2)] [(2, 7), (23, 1)] [(2, 3), (3, 2), (41, 1)],
-  .prime 88 [(2, 3), (11, 1)],
-  .prac 90 [(2, 1), (3, 2), (5, 1)] [(2, 2), (5, 1), (11, 1), (13, 1)] [(2, 5), (5, 1), (19, 1)],
-  .prime 12 [(2, 2), (3, 1)],
-  .prac 8 [(2, 3)] [(2, 7), (23, 1)] [(2, 4), (5, 1), (37, 1)]
-]
-
-private lemma wits117_ok : checkWitSpan 2928 wits117 = true := by rfl
-
-private lemma wits117_len : wits117.length = 25 := by rfl
-
-private def wits118 : List WitEntry := [
-  .prime 66 [(2, 1), (3, 1), (11, 1)],
-  .prac 54 [(2, 1), (3, 3)] [(2, 2), (5, 2), (29, 1)] [(2, 6), (47, 1)],
-  .prime 2 [(2, 1)],
-  .prac 4 [(2, 2)] [(2, 3), (3, 2), (41, 1)] [(2, 4), (5, 1), (37, 1)],
-  .prime 54 [(2, 1), (3, 3)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 3), (3, 2), (41, 1)] [(2, 2), (3, 1), (13, 1), (19, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prac 8 [(2, 3)] [(2, 3), (3, 2), (41, 1)] [(2, 3), (7, 1), (53, 1)],
-  .prime 8 [(2, 3)],
-  .prac 2 [(2, 1)] [(2, 4), (5, 1), (37, 1)] [(2, 2), (3, 1), (13, 1), (19, 1)],
-  .prime 6 [(2, 1), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 4), (5, 1), (37, 1)] [(2, 3), (7, 1), (53, 1)],
-  .prime 198 [(2, 1), (3, 2), (11, 1)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 1), (13, 1), (19, 1)] [(2, 3), (7, 1), (53, 1)],
-  .prime 4 [(2, 2)],
-  .prac 8 [(2, 3)] [(2, 4), (5, 1), (37, 1)] [(2, 5), (3, 1), (31, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prime 1 [],
-  .prime 288 [(2, 5), (3, 2)],
-  .prac 4 [(2, 2)] [(2, 3), (7, 1), (53, 1)] [(2, 5), (3, 1), (31, 1)],
-  .prime 64 [(2, 6)],
-  .prac 414 [(2, 1), (3, 2), (23, 1)] [(2, 9), (5, 1)] [(2, 2), (7, 1), (11, 2)],
-  .prime 36 [(2, 2), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 1), (3, 3), (5, 1), (11, 1)] [(2, 1), (3, 1), (7, 1), (71, 1)],
-  .prime 24 [(2, 3), (3, 1)]
-]
-
-private lemma wits118_ok : checkWitSpan 2953 wits118 = true := by rfl
-
-private lemma wits118_len : wits118.length = 25 := by rfl
-
-private def wits119 : List WitEntry := [
-  .prac 558 [(2, 1), (3, 2), (31, 1)] [(2, 2), (5, 1), (11, 2)] [(2, 4), (13, 1), (17, 1)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 3), (7, 1), (53, 1)] [(2, 4), (11, 1), (17, 1)],
-  .prime 18 [(2, 1), (3, 2)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 5), (3, 1), (31, 1)] [(2, 2), (3, 2), (83, 1)],
-  .prime 66 [(2, 1), (3, 1), (11, 1)],
-  .prac 8 [(2, 3)] [(2, 5), (3, 1), (31, 1)] [(2, 4), (11, 1), (17, 1)],
-  .prime 16 [(2, 4)],
-  .prac 234 [(2, 1), (3, 2), (13, 1)] [(2, 6), (43, 1)] [(2, 2), (5, 1), (7, 1), (23, 1)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 12 [(2, 2), (3, 1)] [(2, 5), (3, 1), (31, 1)] [(2, 3), (3, 1), (5, 3)],
-  .prime 72 [(2, 3), (3, 2)],
-  .prac 2 [(2, 1)] [(2, 2), (3, 2), (83, 1)] [(2, 4), (11, 1), (17, 1)],
-  .prime 20 [(2, 2), (5, 1)],
-  .prac 16 [(2, 4)] [(2, 5), (3, 1), (31, 1)] [(2, 6), (47, 1)],
-  .prime 30 [(2, 1), (3, 1), (5, 1)],
-  .prac 6 [(2, 1), (3, 1)] [(2, 2), (3, 2), (83, 1)] [(2, 3), (3, 1), (5, 3)],
-  .prime 24 [(2, 3), (3, 1)],
-  .prac 4 [(2, 2)] [(2, 4), (11, 1), (17, 1)] [(2, 3), (3, 1), (5, 3)],
-  .prime 40 [(2, 3), (5, 1)],
-  .prac 702 [(2, 1), (3, 3), (13, 1)] [(2, 3), (7, 1), (41, 1)] [(2, 2), (5, 2), (37, 1)],
-  .prime 42 [(2, 1), (3, 1), (7, 1)],
-  .prime 1 []
-]
-
-private lemma wits119_ok : checkWitSpan 2978 wits119 = true := by rfl
-
-private lemma wits119_len : wits119.length = 23 := by rfl
-
-private lemma group0_ok : ∀ n : ℕ, 3 ≤ n → n < 253 → 0 < a n := by
-  intro n hlo hhi
-  by_cases h0 : n < 28
-  · exact checkWitSpan_sound 3 wits0 wits0_ok n (by omega) (by rw [wits0_len]; omega)
-  by_cases h1 : n < 53
-  · exact checkWitSpan_sound 28 wits1 wits1_ok n (by omega) (by rw [wits1_len]; omega)
-  by_cases h2 : n < 78
-  · exact checkWitSpan_sound 53 wits2 wits2_ok n (by omega) (by rw [wits2_len]; omega)
-  by_cases h3 : n < 103
-  · exact checkWitSpan_sound 78 wits3 wits3_ok n (by omega) (by rw [wits3_len]; omega)
-  by_cases h4 : n < 128
-  · exact checkWitSpan_sound 103 wits4 wits4_ok n (by omega) (by rw [wits4_len]; omega)
-  by_cases h5 : n < 153
-  · exact checkWitSpan_sound 128 wits5 wits5_ok n (by omega) (by rw [wits5_len]; omega)
-  by_cases h6 : n < 178
-  · exact checkWitSpan_sound 153 wits6 wits6_ok n (by omega) (by rw [wits6_len]; omega)
-  by_cases h7 : n < 203
-  · exact checkWitSpan_sound 178 wits7 wits7_ok n (by omega) (by rw [wits7_len]; omega)
-  by_cases h8 : n < 228
-  · exact checkWitSpan_sound 203 wits8 wits8_ok n (by omega) (by rw [wits8_len]; omega)
-  exact checkWitSpan_sound 228 wits9 wits9_ok n (by omega) (by rw [wits9_len]; omega)
-
-private lemma group1_ok : ∀ n : ℕ, 253 ≤ n → n < 503 → 0 < a n := by
-  intro n hlo hhi
-  by_cases h0 : n < 278
-  · exact checkWitSpan_sound 253 wits10 wits10_ok n (by omega) (by rw [wits10_len]; omega)
-  by_cases h1 : n < 303
-  · exact checkWitSpan_sound 278 wits11 wits11_ok n (by omega) (by rw [wits11_len]; omega)
-  by_cases h2 : n < 328
-  · exact checkWitSpan_sound 303 wits12 wits12_ok n (by omega) (by rw [wits12_len]; omega)
-  by_cases h3 : n < 353
-  · exact checkWitSpan_sound 328 wits13 wits13_ok n (by omega) (by rw [wits13_len]; omega)
-  by_cases h4 : n < 378
-  · exact checkWitSpan_sound 353 wits14 wits14_ok n (by omega) (by rw [wits14_len]; omega)
-  by_cases h5 : n < 403
-  · exact checkWitSpan_sound 378 wits15 wits15_ok n (by omega) (by rw [wits15_len]; omega)
-  by_cases h6 : n < 428
-  · exact checkWitSpan_sound 403 wits16 wits16_ok n (by omega) (by rw [wits16_len]; omega)
-  by_cases h7 : n < 453
-  · exact checkWitSpan_sound 428 wits17 wits17_ok n (by omega) (by rw [wits17_len]; omega)
-  by_cases h8 : n < 478
-  · exact checkWitSpan_sound 453 wits18 wits18_ok n (by omega) (by rw [wits18_len]; omega)
-  exact checkWitSpan_sound 478 wits19 wits19_ok n (by omega) (by rw [wits19_len]; omega)
-
-private lemma group2_ok : ∀ n : ℕ, 503 ≤ n → n < 753 → 0 < a n := by
-  intro n hlo hhi
-  by_cases h0 : n < 528
-  · exact checkWitSpan_sound 503 wits20 wits20_ok n (by omega) (by rw [wits20_len]; omega)
-  by_cases h1 : n < 553
-  · exact checkWitSpan_sound 528 wits21 wits21_ok n (by omega) (by rw [wits21_len]; omega)
-  by_cases h2 : n < 578
-  · exact checkWitSpan_sound 553 wits22 wits22_ok n (by omega) (by rw [wits22_len]; omega)
-  by_cases h3 : n < 603
-  · exact checkWitSpan_sound 578 wits23 wits23_ok n (by omega) (by rw [wits23_len]; omega)
-  by_cases h4 : n < 628
-  · exact checkWitSpan_sound 603 wits24 wits24_ok n (by omega) (by rw [wits24_len]; omega)
-  by_cases h5 : n < 653
-  · exact checkWitSpan_sound 628 wits25 wits25_ok n (by omega) (by rw [wits25_len]; omega)
-  by_cases h6 : n < 678
-  · exact checkWitSpan_sound 653 wits26 wits26_ok n (by omega) (by rw [wits26_len]; omega)
-  by_cases h7 : n < 703
-  · exact checkWitSpan_sound 678 wits27 wits27_ok n (by omega) (by rw [wits27_len]; omega)
-  by_cases h8 : n < 728
-  · exact checkWitSpan_sound 703 wits28 wits28_ok n (by omega) (by rw [wits28_len]; omega)
-  exact checkWitSpan_sound 728 wits29 wits29_ok n (by omega) (by rw [wits29_len]; omega)
-
-private lemma group3_ok : ∀ n : ℕ, 753 ≤ n → n < 1003 → 0 < a n := by
-  intro n hlo hhi
-  by_cases h0 : n < 778
-  · exact checkWitSpan_sound 753 wits30 wits30_ok n (by omega) (by rw [wits30_len]; omega)
-  by_cases h1 : n < 803
-  · exact checkWitSpan_sound 778 wits31 wits31_ok n (by omega) (by rw [wits31_len]; omega)
-  by_cases h2 : n < 828
-  · exact checkWitSpan_sound 803 wits32 wits32_ok n (by omega) (by rw [wits32_len]; omega)
-  by_cases h3 : n < 853
-  · exact checkWitSpan_sound 828 wits33 wits33_ok n (by omega) (by rw [wits33_len]; omega)
-  by_cases h4 : n < 878
-  · exact checkWitSpan_sound 853 wits34 wits34_ok n (by omega) (by rw [wits34_len]; omega)
-  by_cases h5 : n < 903
-  · exact checkWitSpan_sound 878 wits35 wits35_ok n (by omega) (by rw [wits35_len]; omega)
-  by_cases h6 : n < 928
-  · exact checkWitSpan_sound 903 wits36 wits36_ok n (by omega) (by rw [wits36_len]; omega)
-  by_cases h7 : n < 953
-  · exact checkWitSpan_sound 928 wits37 wits37_ok n (by omega) (by rw [wits37_len]; omega)
-  by_cases h8 : n < 978
-  · exact checkWitSpan_sound 953 wits38 wits38_ok n (by omega) (by rw [wits38_len]; omega)
-  exact checkWitSpan_sound 978 wits39 wits39_ok n (by omega) (by rw [wits39_len]; omega)
-
-private lemma group4_ok : ∀ n : ℕ, 1003 ≤ n → n < 1253 → 0 < a n := by
-  intro n hlo hhi
-  by_cases h0 : n < 1028
-  · exact checkWitSpan_sound 1003 wits40 wits40_ok n (by omega) (by rw [wits40_len]; omega)
-  by_cases h1 : n < 1053
-  · exact checkWitSpan_sound 1028 wits41 wits41_ok n (by omega) (by rw [wits41_len]; omega)
-  by_cases h2 : n < 1078
-  · exact checkWitSpan_sound 1053 wits42 wits42_ok n (by omega) (by rw [wits42_len]; omega)
-  by_cases h3 : n < 1103
-  · exact checkWitSpan_sound 1078 wits43 wits43_ok n (by omega) (by rw [wits43_len]; omega)
-  by_cases h4 : n < 1128
-  · exact checkWitSpan_sound 1103 wits44 wits44_ok n (by omega) (by rw [wits44_len]; omega)
-  by_cases h5 : n < 1153
-  · exact checkWitSpan_sound 1128 wits45 wits45_ok n (by omega) (by rw [wits45_len]; omega)
-  by_cases h6 : n < 1178
-  · exact checkWitSpan_sound 1153 wits46 wits46_ok n (by omega) (by rw [wits46_len]; omega)
-  by_cases h7 : n < 1203
-  · exact checkWitSpan_sound 1178 wits47 wits47_ok n (by omega) (by rw [wits47_len]; omega)
-  by_cases h8 : n < 1228
-  · exact checkWitSpan_sound 1203 wits48 wits48_ok n (by omega) (by rw [wits48_len]; omega)
-  exact checkWitSpan_sound 1228 wits49 wits49_ok n (by omega) (by rw [wits49_len]; omega)
-
-private lemma group5_ok : ∀ n : ℕ, 1253 ≤ n → n < 1503 → 0 < a n := by
-  intro n hlo hhi
-  by_cases h0 : n < 1278
-  · exact checkWitSpan_sound 1253 wits50 wits50_ok n (by omega) (by rw [wits50_len]; omega)
-  by_cases h1 : n < 1303
-  · exact checkWitSpan_sound 1278 wits51 wits51_ok n (by omega) (by rw [wits51_len]; omega)
-  by_cases h2 : n < 1328
-  · exact checkWitSpan_sound 1303 wits52 wits52_ok n (by omega) (by rw [wits52_len]; omega)
-  by_cases h3 : n < 1353
-  · exact checkWitSpan_sound 1328 wits53 wits53_ok n (by omega) (by rw [wits53_len]; omega)
-  by_cases h4 : n < 1378
-  · exact checkWitSpan_sound 1353 wits54 wits54_ok n (by omega) (by rw [wits54_len]; omega)
-  by_cases h5 : n < 1403
-  · exact checkWitSpan_sound 1378 wits55 wits55_ok n (by omega) (by rw [wits55_len]; omega)
-  by_cases h6 : n < 1428
-  · exact checkWitSpan_sound 1403 wits56 wits56_ok n (by omega) (by rw [wits56_len]; omega)
-  by_cases h7 : n < 1453
-  · exact checkWitSpan_sound 1428 wits57 wits57_ok n (by omega) (by rw [wits57_len]; omega)
-  by_cases h8 : n < 1478
-  · exact checkWitSpan_sound 1453 wits58 wits58_ok n (by omega) (by rw [wits58_len]; omega)
-  exact checkWitSpan_sound 1478 wits59 wits59_ok n (by omega) (by rw [wits59_len]; omega)
-
-private lemma group6_ok : ∀ n : ℕ, 1503 ≤ n → n < 1753 → 0 < a n := by
-  intro n hlo hhi
-  by_cases h0 : n < 1528
-  · exact checkWitSpan_sound 1503 wits60 wits60_ok n (by omega) (by rw [wits60_len]; omega)
-  by_cases h1 : n < 1553
-  · exact checkWitSpan_sound 1528 wits61 wits61_ok n (by omega) (by rw [wits61_len]; omega)
-  by_cases h2 : n < 1578
-  · exact checkWitSpan_sound 1553 wits62 wits62_ok n (by omega) (by rw [wits62_len]; omega)
-  by_cases h3 : n < 1603
-  · exact checkWitSpan_sound 1578 wits63 wits63_ok n (by omega) (by rw [wits63_len]; omega)
-  by_cases h4 : n < 1628
-  · exact checkWitSpan_sound 1603 wits64 wits64_ok n (by omega) (by rw [wits64_len]; omega)
-  by_cases h5 : n < 1653
-  · exact checkWitSpan_sound 1628 wits65 wits65_ok n (by omega) (by rw [wits65_len]; omega)
-  by_cases h6 : n < 1678
-  · exact checkWitSpan_sound 1653 wits66 wits66_ok n (by omega) (by rw [wits66_len]; omega)
-  by_cases h7 : n < 1703
-  · exact checkWitSpan_sound 1678 wits67 wits67_ok n (by omega) (by rw [wits67_len]; omega)
-  by_cases h8 : n < 1728
-  · exact checkWitSpan_sound 1703 wits68 wits68_ok n (by omega) (by rw [wits68_len]; omega)
-  exact checkWitSpan_sound 1728 wits69 wits69_ok n (by omega) (by rw [wits69_len]; omega)
-
-private lemma group7_ok : ∀ n : ℕ, 1753 ≤ n → n < 2003 → 0 < a n := by
-  intro n hlo hhi
-  by_cases h0 : n < 1778
-  · exact checkWitSpan_sound 1753 wits70 wits70_ok n (by omega) (by rw [wits70_len]; omega)
-  by_cases h1 : n < 1803
-  · exact checkWitSpan_sound 1778 wits71 wits71_ok n (by omega) (by rw [wits71_len]; omega)
-  by_cases h2 : n < 1828
-  · exact checkWitSpan_sound 1803 wits72 wits72_ok n (by omega) (by rw [wits72_len]; omega)
-  by_cases h3 : n < 1853
-  · exact checkWitSpan_sound 1828 wits73 wits73_ok n (by omega) (by rw [wits73_len]; omega)
-  by_cases h4 : n < 1878
-  · exact checkWitSpan_sound 1853 wits74 wits74_ok n (by omega) (by rw [wits74_len]; omega)
-  by_cases h5 : n < 1903
-  · exact checkWitSpan_sound 1878 wits75 wits75_ok n (by omega) (by rw [wits75_len]; omega)
-  by_cases h6 : n < 1928
-  · exact checkWitSpan_sound 1903 wits76 wits76_ok n (by omega) (by rw [wits76_len]; omega)
-  by_cases h7 : n < 1953
-  · exact checkWitSpan_sound 1928 wits77 wits77_ok n (by omega) (by rw [wits77_len]; omega)
-  by_cases h8 : n < 1978
-  · exact checkWitSpan_sound 1953 wits78 wits78_ok n (by omega) (by rw [wits78_len]; omega)
-  exact checkWitSpan_sound 1978 wits79 wits79_ok n (by omega) (by rw [wits79_len]; omega)
-
-private lemma group8_ok : ∀ n : ℕ, 2003 ≤ n → n < 2253 → 0 < a n := by
-  intro n hlo hhi
-  by_cases h0 : n < 2028
-  · exact checkWitSpan_sound 2003 wits80 wits80_ok n (by omega) (by rw [wits80_len]; omega)
-  by_cases h1 : n < 2053
-  · exact checkWitSpan_sound 2028 wits81 wits81_ok n (by omega) (by rw [wits81_len]; omega)
-  by_cases h2 : n < 2078
-  · exact checkWitSpan_sound 2053 wits82 wits82_ok n (by omega) (by rw [wits82_len]; omega)
-  by_cases h3 : n < 2103
-  · exact checkWitSpan_sound 2078 wits83 wits83_ok n (by omega) (by rw [wits83_len]; omega)
-  by_cases h4 : n < 2128
-  · exact checkWitSpan_sound 2103 wits84 wits84_ok n (by omega) (by rw [wits84_len]; omega)
-  by_cases h5 : n < 2153
-  · exact checkWitSpan_sound 2128 wits85 wits85_ok n (by omega) (by rw [wits85_len]; omega)
-  by_cases h6 : n < 2178
-  · exact checkWitSpan_sound 2153 wits86 wits86_ok n (by omega) (by rw [wits86_len]; omega)
-  by_cases h7 : n < 2203
-  · exact checkWitSpan_sound 2178 wits87 wits87_ok n (by omega) (by rw [wits87_len]; omega)
-  by_cases h8 : n < 2228
-  · exact checkWitSpan_sound 2203 wits88 wits88_ok n (by omega) (by rw [wits88_len]; omega)
-  exact checkWitSpan_sound 2228 wits89 wits89_ok n (by omega) (by rw [wits89_len]; omega)
-
-private lemma group9_ok : ∀ n : ℕ, 2253 ≤ n → n < 2503 → 0 < a n := by
-  intro n hlo hhi
-  by_cases h0 : n < 2278
-  · exact checkWitSpan_sound 2253 wits90 wits90_ok n (by omega) (by rw [wits90_len]; omega)
-  by_cases h1 : n < 2303
-  · exact checkWitSpan_sound 2278 wits91 wits91_ok n (by omega) (by rw [wits91_len]; omega)
-  by_cases h2 : n < 2328
-  · exact checkWitSpan_sound 2303 wits92 wits92_ok n (by omega) (by rw [wits92_len]; omega)
-  by_cases h3 : n < 2353
-  · exact checkWitSpan_sound 2328 wits93 wits93_ok n (by omega) (by rw [wits93_len]; omega)
-  by_cases h4 : n < 2378
-  · exact checkWitSpan_sound 2353 wits94 wits94_ok n (by omega) (by rw [wits94_len]; omega)
-  by_cases h5 : n < 2403
-  · exact checkWitSpan_sound 2378 wits95 wits95_ok n (by omega) (by rw [wits95_len]; omega)
-  by_cases h6 : n < 2428
-  · exact checkWitSpan_sound 2403 wits96 wits96_ok n (by omega) (by rw [wits96_len]; omega)
-  by_cases h7 : n < 2453
-  · exact checkWitSpan_sound 2428 wits97 wits97_ok n (by omega) (by rw [wits97_len]; omega)
-  by_cases h8 : n < 2478
-  · exact checkWitSpan_sound 2453 wits98 wits98_ok n (by omega) (by rw [wits98_len]; omega)
-  exact checkWitSpan_sound 2478 wits99 wits99_ok n (by omega) (by rw [wits99_len]; omega)
-
-private lemma group10_ok : ∀ n : ℕ, 2503 ≤ n → n < 2753 → 0 < a n := by
-  intro n hlo hhi
-  by_cases h0 : n < 2528
-  · exact checkWitSpan_sound 2503 wits100 wits100_ok n (by omega) (by rw [wits100_len]; omega)
-  by_cases h1 : n < 2553
-  · exact checkWitSpan_sound 2528 wits101 wits101_ok n (by omega) (by rw [wits101_len]; omega)
-  by_cases h2 : n < 2578
-  · exact checkWitSpan_sound 2553 wits102 wits102_ok n (by omega) (by rw [wits102_len]; omega)
-  by_cases h3 : n < 2603
-  · exact checkWitSpan_sound 2578 wits103 wits103_ok n (by omega) (by rw [wits103_len]; omega)
-  by_cases h4 : n < 2628
-  · exact checkWitSpan_sound 2603 wits104 wits104_ok n (by omega) (by rw [wits104_len]; omega)
-  by_cases h5 : n < 2653
-  · exact checkWitSpan_sound 2628 wits105 wits105_ok n (by omega) (by rw [wits105_len]; omega)
-  by_cases h6 : n < 2678
-  · exact checkWitSpan_sound 2653 wits106 wits106_ok n (by omega) (by rw [wits106_len]; omega)
-  by_cases h7 : n < 2703
-  · exact checkWitSpan_sound 2678 wits107 wits107_ok n (by omega) (by rw [wits107_len]; omega)
-  by_cases h8 : n < 2728
-  · exact checkWitSpan_sound 2703 wits108 wits108_ok n (by omega) (by rw [wits108_len]; omega)
-  exact checkWitSpan_sound 2728 wits109 wits109_ok n (by omega) (by rw [wits109_len]; omega)
-
-private lemma group11_ok : ∀ n : ℕ, 2753 ≤ n → n < 3001 → 0 < a n := by
-  intro n hlo hhi
-  by_cases h0 : n < 2778
-  · exact checkWitSpan_sound 2753 wits110 wits110_ok n (by omega) (by rw [wits110_len]; omega)
-  by_cases h1 : n < 2803
-  · exact checkWitSpan_sound 2778 wits111 wits111_ok n (by omega) (by rw [wits111_len]; omega)
-  by_cases h2 : n < 2828
-  · exact checkWitSpan_sound 2803 wits112 wits112_ok n (by omega) (by rw [wits112_len]; omega)
-  by_cases h3 : n < 2853
-  · exact checkWitSpan_sound 2828 wits113 wits113_ok n (by omega) (by rw [wits113_len]; omega)
-  by_cases h4 : n < 2878
-  · exact checkWitSpan_sound 2853 wits114 wits114_ok n (by omega) (by rw [wits114_len]; omega)
-  by_cases h5 : n < 2903
-  · exact checkWitSpan_sound 2878 wits115 wits115_ok n (by omega) (by rw [wits115_len]; omega)
-  by_cases h6 : n < 2928
-  · exact checkWitSpan_sound 2903 wits116 wits116_ok n (by omega) (by rw [wits116_len]; omega)
-  by_cases h7 : n < 2953
-  · exact checkWitSpan_sound 2928 wits117 wits117_ok n (by omega) (by rw [wits117_len]; omega)
-  by_cases h8 : n < 2978
-  · exact checkWitSpan_sound 2953 wits118 wits118_ok n (by omega) (by rw [wits118_len]; omega)
-  exact checkWitSpan_sound 2978 wits119 wits119_ok n (by omega) (by rw [wits119_len]; omega)
-
-end OeisA209312H1
-
-open OeisA209312H1 OMA.S_oeis_a209312 in
-/-- Certified proof of `OMA.R_oeis_a209312_R1.H1` (`2 < n ≤ 3000`). -/
-theorem OMA.solution : OMA.R_oeis_a209312_R1.H1 := by
-  intro n hn3 hn3000
-  by_cases hg0 : n < 253
-  · exact group0_ok n (by omega) hg0
-  by_cases hg1 : n < 503
-  · exact group1_ok n (by omega) hg1
-  by_cases hg2 : n < 753
-  · exact group2_ok n (by omega) hg2
-  by_cases hg3 : n < 1003
-  · exact group3_ok n (by omega) hg3
-  by_cases hg4 : n < 1253
-  · exact group4_ok n (by omega) hg4
-  by_cases hg5 : n < 1503
-  · exact group5_ok n (by omega) hg5
-  by_cases hg6 : n < 1753
-  · exact group6_ok n (by omega) hg6
-  by_cases hg7 : n < 2003
-  · exact group7_ok n (by omega) hg7
-  by_cases hg8 : n < 2253
-  · exact group8_ok n (by omega) hg8
-  by_cases hg9 : n < 2503
-  · exact group9_ok n (by omega) hg9
-  by_cases hg10 : n < 2753
-  · exact group10_ok n (by omega) hg10
-  exact group11_ok n (by omega) (by omega)
+    intro n h m h1 h2
+    simp only [chk, Bool.and_eq_true] at h
+    rcases Nat.eq_or_lt_of_le h1 with e | e
+    · subst e; exact ok_sound _ w h.1
+    · exact ih (n + 1) h.2 m (by omega) (by simp at h2; omega)
+
+set_option maxRecDepth 100000 in
+def o0 : List ℕ :=
+  [1, 1, 2, 1, 4, 4, 2, 2, 6, 1, 6, 2, 2, 4, 6, 1, 12, 4, 2, 2, 6, 4, 6, 2, 4, 4, 12, 1, 12, 4, 4, 2, 6, 4, 6, 2, 2, 8, 12, 1, 24, 4, 2, 18, 6, 6, 12, 30, 8, 4, 6, 6, 12, 8, 4, 2, 12, 1, 18, 2, 4, 8, 6, 6, 6, 4, 2, 30, 12, 1, 6, 54, 4, 4, 6, 6, 18, 8, 2, 2, 24, 4, 12, 2, 16, 8, 18, 6, 12, 4, 4, 6, 6, 8, 30, 2, 2, 4, 12, 1, 6, 4, 2, 2, 6, 1, 30, 2, 2, 8, 24, 6, 12, 4, 20, 78, 12, 8, 18, 18, 16, 4, 12, 6, 24, 16, 2, 2, 18, 12, 6, 6, 4, 4, 30, 1, 12, 20, 32, 2, 6, 12, 6, 126, 16, 8, 18, 1, 12, 8, 4, 42, 18, 6, 6, 2, 8, 16, 12, 6, 36, 4, 2, 54, 30, 8, 12, 30, 8, 4, 6, 6, 18, 16, 4, 2, 12, 1, 18, 42, 16, 8, 6, 6, 6, 8, 8, 30, 42, 1, 30, 2, 2, 4, 30, 1, 42, 4, 28, 2, 24, 4, 6, 2, 16, 8, 18, 6, 12, 4, 16, 6, 18, 8, 6, 2, 8, 4, 30, 2, 60, 4, 2, 2, 30, 1, 48, 30, 2, 8, 6, 6, 6, 16, 4, 18, 12, 1, 30, 18, 20, 16, 6, 6, 24, 8, 8, 30, 12, 12, 24, 2, 16, 4, 6, 2, 18, 4, 20, 2, 6, 8, 42, 6, 4, 4, 12, 1, 42, 8, 4, 2, 6, 4, 6, 2, 2, 8, 12, 1, 54, 4, 8, 66, 6, 12, 18, 18, 20, 12, 24, 6, 12, 8, 16, 42, 18, 6, 30, 2, 64, 4, 12, 2, 24, 4, 2, 2, 42, 1, 36, 6, 2, 4, 36, 6, 12, 16, 28, 2, 30, 12, 12, 54, 20, 8, 18, 6, 18, 8, 16, 30, 18, 6, 30, 2, 8, 20, 48, 6, 6, 4, 8, 6, 36, 1, 18, 2, 2, 12, 6, 6, 18, 4, 40, 6, 42, 8, 12, 2, 4, 4, 18, 2, 30, 16, 20, 30, 12, 8, 6, 6, 8, 8, 24, 18, 30, 12, 2, 2, 36, 6, 12, 6, 56, 4, 30, 6, 18, 8, 4, 2, 6, 4, 24, 2, 2, 8, 18, 6, 6, 4, 4, 42, 24, 8, 12, 30, 28, 4, 30, 6, 6, 16, 16, 2, 30, 1, 12, 42, 40, 8, 6, 6, 6, 12, 20, 30, 12, 1, 24, 42, 4, 4, 6, 18, 18, 8, 2, 78, 24, 4, 12, 30, 16, 8, 18, 18, 12, 4, 4, 6, 6, 6, 84, 2, 2, 4, 18, 1, 24, 4, 2, 2, 24, 8, 30, 6, 8, 4, 6, 6, 12, 20, 80, 2, 12, 16, 18, 18, 4, 16, 6, 18, 54, 8, 2, 30, 12, 12, 6, 18, 4, 16, 6, 2, 42, 4, 2, 2]
+
+set_option maxRecDepth 100000 in
+theorem len0 : o0.length = 500 := rfl
+
+set_option maxRecDepth 100000 in
+theorem k0 : chk 3 o0 = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+def o1 : List ℕ :=
+  [54, 8, 18, 6, 16, 4, 48, 30, 12, 8, 56, 18, 6, 4, 30, 42, 28, 8, 42, 1, 24, 4, 16, 6, 36, 16, 42, 2, 32, 12, 24, 6, 12, 4, 80, 6, 18, 12, 78, 2, 20, 16, 24, 6, 24, 4, 8, 30, 42, 6, 54, 54, 8, 4, 36, 12, 12, 16, 40, 18, 6, 6, 42, 54, 4, 8, 48, 1, 30, 28, 4, 42, 12, 18, 30, 2, 8, 20, 12, 6, 36, 4, 8, 54, 30, 12, 12, 30, 28, 16, 6, 6, 18, 16, 4, 18, 42, 1, 30, 42, 4, 4, 12, 6, 6, 8, 8, 2, 42, 4, 6, 2, 2, 4, 24, 1, 12, 4, 20, 2, 24, 16, 6, 18, 20, 12, 12, 18, 12, 8, 20, 234, 18, 12, 6, 162, 8, 20, 42, 1, 30, 4, 2, 2, 6, 18, 42, 30, 8, 8, 6, 6, 36, 16, 4, 42, 18, 1, 30, 18, 20, 16, 12, 6, 6, 28, 8, 30, 12, 12, 54, 30, 2, 4, 24, 6, 48, 20, 20, 2, 36, 12, 24, 42, 4, 8, 12, 6, 18, 8, 16, 234, 48, 6, 36, 2, 40, 4, 18, 2, 30, 24, 4, 126, 54, 6, 18, 30, 28, 8, 30, 12, 24, 12, 16, 18, 42, 6, 12, 18, 4, 4, 48, 24, 84, 8, 28, 30, 12, 4, 6, 6, 8, 8, 36, 2, 12, 4, 2, 2, 66, 16, 6, 66, 4, 8, 48, 6, 18, 8, 20, 390, 54, 12, 30, 2, 2, 20, 60, 6, 6, 4, 4, 66, 6, 12, 18, 30, 2, 12, 54, 6, 36, 8, 20, 42, 18, 12, 30, 2, 40, 16, 12, 6, 36, 4, 20, 30, 18, 8, 36, 66, 112, 4, 24, 18, 12, 16, 28, 18, 6, 6, 18, 6, 20, 8, 12, 1, 42, 20, 16, 2, 6, 4, 6, 2, 8, 8, 60, 1, 36, 4, 2, 6, 30, 1, 78, 2, 8, 32, 6, 6, 24, 4, 16, 198, 18, 20, 12, 198, 16, 16, 18, 18, 36, 16, 28, 18, 12, 12, 24, 42, 2, 24, 30, 1, 48, 20, 2, 2, 24, 4, 12, 2, 40, 28, 12, 12, 12, 8, 64, 6, 12, 6, 90, 18, 2, 16, 60, 1, 24, 4, 2, 66, 24, 8, 30, 30, 28, 4, 36, 6, 12, 16, 40, 2, 12, 12, 18, 90, 16, 8, 24, 6, 30, 12, 2, 42, 30, 12, 6, 54, 4, 4, 30, 6, 90, 8, 100, 2, 60, 4, 42, 2, 20, 8, 18, 6, 78, 4, 4, 66, 6, 16, 30, 42, 2, 12, 12, 18, 24, 8, 8, 78, 6, 12, 42, 30, 32, 16, 24, 18, 36, 4, 20, 78, 12, 8, 78, 522, 56, 4, 12, 6, 30, 16, 2, 2, 42, 12, 36, 6, 8, 4, 6, 6, 12, 12, 28, 2, 30, 16, 48, 6, 4, 4, 42, 18, 72, 8, 16, 42, 18, 4, 90, 378, 32, 8, 18, 12]
+
+set_option maxRecDepth 100000 in
+theorem len1 : o1.length = 500 := rfl
+
+set_option maxRecDepth 100000 in
+theorem k1 : chk 503 o1 = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+def o2 : List ℕ :=
+  [6, 4, 8, 306, 24, 16, 12, 30, 2, 12, 36, 6, 6, 8, 4, 18, 42, 1, 12, 2, 40, 16, 6, 6, 6, 4, 20, 6, 18, 1, 36, 2, 4, 4, 24, 2, 30, 4, 8, 2, 60, 12, 6, 54, 16, 8, 168, 1, 12, 12, 40, 234, 6, 24, 6, 90, 28, 4, 30, 1, 24, 24, 4, 234, 36, 12, 18, 30, 20, 8, 24, 18, 12, 12, 16, 42, 18, 24, 12, 18, 20, 4, 24, 6, 36, 32, 2, 2, 60, 1, 24, 6, 2, 4, 6, 6, 30, 20, 8, 2, 6, 12, 12, 42, 16, 8, 78, 6, 18, 8, 4, 90, 66, 6, 54, 2, 32, 20, 30, 6, 6, 4, 28, 90, 24, 6, 42, 30, 40, 12, 30, 6, 18, 8, 140, 270, 42, 12, 12, 2, 20, 4, 36, 2, 24, 4, 32, 2, 42, 1, 60, 6, 32, 4, 6, 18, 42, 16, 32, 42, 54, 12, 36, 18, 4, 8, 18, 18, 42, 12, 20, 30, 12, 24, 24, 198, 8, 4, 78, 6, 30, 32, 32, 2, 6, 12, 60, 42, 40, 8, 30, 6, 42, 8, 4, 162, 18, 16, 30, 2, 80, 20, 12, 18, 6, 8, 8, 6, 18, 12, 84, 66, 2, 16, 66, 30, 18, 4, 8, 18, 6, 6, 12, 126, 4, 4, 48, 1, 18, 8, 4, 306, 42, 4, 66, 78, 88, 8, 18, 12, 6, 4, 32, 42, 30, 6, 48, 66, 28, 20, 24, 6, 24, 16, 20, 42, 30, 12, 30, 558, 40, 16, 36, 6, 30, 20, 20, 30, 12, 18, 24, 42, 16, 4, 84, 1, 42, 8, 2, 78, 6, 4, 6, 198, 4, 8, 12, 1, 12, 4, 4, 6, 6, 6, 6, 2, 2, 12, 18, 1, 24, 8, 2, 6, 120, 8, 12, 162, 8, 32, 6, 2, 12, 4, 304, 2, 42, 1, 108, 162, 4, 8, 36, 6, 96, 16, 32, 30, 30, 12, 96, 18, 32, 16, 30, 6, 42, 20, 20, 30, 24, 24, 54, 30, 20, 4, 60, 18, 30, 8, 56, 54, 54, 4, 66, 42, 40, 8, 72, 18, 36, 4, 64, 6, 6, 8, 78, 2, 80, 4, 54, 2, 48, 4, 4, 2, 60, 12, 78, 522, 16, 8, 24, 6, 60, 12, 100, 18, 18, 12, 66, 78, 28, 4, 30, 6, 72, 8, 28, 2, 30, 4, 24, 2, 40, 8, 42, 6, 12, 4, 40, 42, 96, 12, 36, 66, 20, 20, 12, 6, 24, 16, 2, 54, 54, 1, 30, 54, 2, 24, 6, 6, 12, 20, 56, 66, 12, 12, 12, 42, 4, 28, 6, 6, 24, 8, 2, 90, 42, 1, 6, 2, 4, 16, 24, 6, 12, 4, 28, 162, 24, 6, 6, 234, 16, 4, 18, 6, 12, 8, 20, 2, 24, 4, 6, 2, 8, 4, 30, 1, 60, 4, 2, 2, 6, 1, 42, 6, 2, 4, 6, 6, 36, 8, 196, 2, 12, 4, 30, 2]
+
+set_option maxRecDepth 100000 in
+theorem len2 : o2.length = 500 := rfl
+
+set_option maxRecDepth 100000 in
+theorem k2 : chk 1003 o2 = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+def o3 : List ℕ :=
+  [20, 8, 6, 6, 24, 4, 100, 30, 12, 8, 30, 1386, 16, 4, 6, 18, 30, 16, 28, 18, 30, 6, 42, 42, 4, 8, 30, 18, 48, 28, 80, 162, 24, 18, 6, 2, 28, 20, 18, 6, 54, 4, 56, 342, 24, 12, 18, 150, 2, 16, 30, 6, 12, 84, 64, 342, 48, 6, 18, 78, 4, 4, 6, 18, 96, 28, 2, 30, 12, 12, 6, 90, 4, 8, 6, 12, 30, 20, 2, 42, 24, 16, 36, 234, 20, 84, 18, 6, 108, 8, 100, 294, 12, 28, 30, 2, 2, 32, 18, 18, 6, 20, 4, 66, 6, 1, 12, 90, 2, 12, 6, 18, 6, 16, 4, 78, 18, 1, 42, 2, 4, 40, 12, 6, 30, 4, 8, 90, 78, 8, 24, 66, 28, 4, 30, 18, 18, 16, 28, 342, 24, 6, 18, 330, 20, 8, 48, 30, 42, 12, 16, 726, 42, 16, 36, 162, 40, 4, 48, 12, 6, 8, 2, 126, 30, 1, 72, 30, 88, 8, 36, 18, 18, 4, 20, 306, 42, 16, 12, 18, 16, 12, 48, 6, 60, 8, 20, 150, 120, 18, 30, 2, 2, 4, 90, 1, 42, 20, 8, 198, 6, 12, 36, 714, 40, 8, 12, 18, 12, 16, 20, 414, 6, 6, 24, 2, 112, 20, 12, 1, 24, 4, 16, 1026, 6, 8, 30, 30, 200, 4, 180, 6, 12, 40, 4, 2, 72, 20, 18, 78, 80, 16, 78, 18, 6, 12, 28, 150, 150, 12, 6, 270, 32, 20, 90, 18, 18, 32, 28, 2, 126, 4, 12, 2, 20, 8, 132, 6, 12, 4, 104, 1242, 156, 6, 24, 42, 32, 12, 168, 12, 6, 8, 2, 414, 90, 1, 12, 30, 32, 28, 84, 12, 6, 4, 64, 594, 12, 6, 60, 486, 20, 36, 18, 24, 24, 16, 140, 90, 78, 12, 54, 342, 32, 24, 6, 12, 42, 20, 80, 2, 90, 24, 36, 126, 4, 8, 18, 6, 30, 8, 56, 66, 12, 12, 36, 2, 8, 16, 30, 6, 90, 4, 56, 54, 24, 8, 18, 30, 20, 4, 120, 6, 24, 16, 56, 2, 12, 12, 72, 42, 16, 8, 42, 6, 6, 12, 2, 30, 60, 1, 6, 558, 2, 4, 30, 1, 120, 8, 8, 510, 6, 4, 108, 66, 20, 16, 12, 18, 60, 12, 20, 6, 6, 8, 36, 78, 32, 20, 12, 2, 30, 4, 28, 2, 6, 28, 42, 90, 40, 8, 36, 6, 36, 16, 16, 18, 12, 12, 90, 1302, 56, 20, 24, 6, 60, 8, 140, 30, 18, 1, 54, 2, 64, 16, 36, 6, 60, 4, 8, 42, 30, 8, 66, 126, 40, 4, 48, 1, 78, 8, 20, 414, 24, 4, 96, 198, 28, 8, 12, 12, 30, 4, 32, 594, 36, 8, 18, 150, 40, 4, 24, 6, 24, 8, 104, 2, 48, 4, 30, 2, 4, 16, 12, 12, 126, 12, 40, 90, 12, 8, 6, 294, 2, 20, 66, 1, 12, 16, 2, 378]
+
+set_option maxRecDepth 100000 in
+theorem len3 : o3.length = 500 := rfl
+
+set_option maxRecDepth 100000 in
+theorem k3 : chk 1503 o3 = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+def o4 : List ℕ :=
+  [24, 6, 6, 150, 4, 8, 30, 30, 18, 12, 16, 714, 12, 32, 66, 702, 8, 4, 18, 6, 6, 24, 28, 2, 54, 1, 150, 126, 32, 8, 6, 6, 18, 12, 104, 342, 42, 12, 12, 378, 40, 4, 18, 6, 36, 24, 20, 2, 12, 6, 36, 234, 28, 8, 30, 6, 30, 12, 8, 690, 24, 6, 48, 90, 64, 4, 30, 18, 18, 8, 56, 306, 6, 4, 60, 78, 100, 8, 18, 1, 30, 4, 2, 294, 24, 1, 72, 66, 8, 20, 6, 6, 42, 16, 16, 198, 12, 12, 12, 54, 40, 16, 6, 6, 24, 20, 20, 210, 30, 1, 24, 42, 16, 4, 36, 6, 120, 8, 8, 2, 84, 4, 12, 2, 16, 28, 180, 1, 48, 108, 4, 234, 6, 6, 6, 18, 2, 16, 12, 1, 60, 16, 8, 1110, 6, 28, 12, 150, 88, 24, 54, 24, 24, 28, 4, 2, 48, 18, 18, 462, 80, 36, 78, 24, 36, 8, 100, 210, 42, 12, 30, 126, 32, 20, 36, 18, 42, 4, 40, 198, 30, 6, 54, 234, 56, 12, 48, 6, 12, 8, 80, 306, 42, 12, 54, 2, 88, 40, 72, 6, 66, 4, 2, 2106, 66, 12, 30, 90, 32, 28, 60, 6, 36, 16, 4, 330, 78, 6, 18, 66, 16, 16, 12, 6, 24, 28, 8, 150, 78, 12, 54, 666, 32, 4, 30, 1, 108, 40, 2, 2, 30, 12, 6, 1254, 4, 8, 108, 6, 30, 128, 16, 126, 12, 6, 36, 558, 8, 20, 48, 6, 24, 24, 28, 594, 30, 1, 18, 30, 2, 16, 36, 6, 6, 20, 4, 1242, 72, 24, 12, 126, 140, 4, 12, 18, 6, 8, 8, 90, 18, 4, 54, 6, 2, 8, 54, 2, 12, 4, 8, 2, 6, 16, 36, 1026, 40, 12, 42, 1, 30, 8, 20, 234, 18, 6, 24, 162, 32, 20, 12, 18, 54, 28, 16, 1458, 30, 24, 18, 30, 20, 28, 24, 66, 42, 16, 4, 42, 42, 1, 30, 858, 4, 24, 6, 6, 36, 28, 2, 30, 42, 42, 84, 54, 16, 4, 24, 18, 12, 8, 20, 858, 30, 4, 18, 66, 16, 8, 12, 30, 132, 4, 16, 6, 18, 16, 6, 2, 2, 12, 30, 1, 6, 8, 4, 6, 6, 12, 48, 30, 2, 16, 54, 18, 108, 4, 20, 462, 18, 8, 120, 918, 20, 4, 6, 6, 30, 28, 28, 2, 12, 18, 24, 6, 32, 4, 6, 18, 48, 12, 128, 42, 24, 6, 42, 6, 220, 8, 12, 12, 42, 32, 40, 2, 12, 4, 66, 2, 2, 8, 18, 6, 60, 4, 28, 54, 30, 12, 72, 30, 80, 12, 6, 6, 18, 8, 16, 90, 18, 18, 78, 2, 4, 16, 66, 18, 84, 28, 80, 30, 60, 8, 84, 1326, 2, 84, 54, 18, 42, 16, 40, 2, 60, 24, 18, 66, 64, 8, 42, 6, 180, 8, 56, 54, 36, 12, 24, 2, 32, 20, 42, 6]
+
+set_option maxRecDepth 100000 in
+theorem len4 : o4.length = 500 := rfl
+
+set_option maxRecDepth 100000 in
+theorem k4 : chk 2003 o4 = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+def o5 : List ℕ :=
+  [36, 4, 88, 42, 84, 12, 42, 90, 160, 32, 36, 6, 42, 32, 40, 342, 60, 24, 18, 702, 20, 24, 66, 18, 24, 20, 88, 30, 90, 12, 60, 126, 4, 16, 6, 18, 18, 20, 2, 162, 66, 6, 6, 2, 4, 4, 72, 1, 162, 4, 4, 2, 24, 4, 36, 2, 20, 16, 18, 12, 96, 12, 128, 66, 24, 6, 48, 90, 20, 20, 126, 18, 18, 16, 56, 2, 30, 20, 78, 162, 80, 8, 6, 6, 30, 12, 32, 42, 42, 1, 54, 306, 64, 4, 66, 6, 48, 24, 8, 2, 54, 24, 12, 54, 56, 16, 78, 18, 60, 12, 4, 66, 6, 12, 60, 42, 2, 20, 12, 18, 66, 64, 8, 2, 6, 4, 78, 2, 40, 8, 24, 6, 42, 4, 20, 90, 18, 12, 48, 18, 64, 16, 12, 6, 30, 16, 28, 150, 42, 12, 6, 2010, 8, 4, 36, 1, 12, 20, 2, 2, 30, 24, 6, 234, 4, 36, 60, 18, 12, 8, 16, 126, 12, 12, 6, 522, 8, 20, 18, 18, 6, 4, 2, 306, 24, 1, 18, 30, 2, 12, 6, 6, 12, 8, 80, 522, 12, 20, 12, 2, 4, 16, 6, 54, 24, 20, 2, 150, 18, 1, 6, 294, 4, 12, 24, 12, 12, 16, 8, 1518, 30, 4, 6, 1026, 40, 8, 72, 1, 18, 4, 20, 234, 6, 8, 30, 78, 28, 4, 12, 12, 24, 8, 4, 198, 6, 4, 18, 90, 2, 8, 24, 18, 36, 4, 80, 210, 18, 24, 30, 462, 56, 20, 12, 6, 36, 16, 20, 90, 18, 12, 24, 726, 104, 24, 24, 6, 12, 20, 260, 78, 6, 24, 18, 126, 56, 28, 12, 1, 42, 8, 4, 66, 6, 12, 6, 1302, 2, 16, 60, 1, 54, 4, 28, 54, 30, 8, 42, 90, 8, 4, 24, 6, 18, 16, 16, 2, 18, 12, 30, 78, 20, 8, 36, 6, 24, 12, 28, 30, 12, 12, 84, 414, 2, 4, 60, 6, 48, 20, 112, 2, 54, 6, 12, 486, 4, 8, 12, 6, 120, 8, 56, 306, 54, 6, 60, 2, 2, 20, 18, 18, 156, 48, 32, 234, 30, 12, 18, 30, 140, 28, 30, 12, 42, 36, 20, 378, 18, 18, 90, 450, 4, 28, 24, 30, 30, 28, 28, 30, 12, 6, 60, 486, 8, 16, 60, 18, 150, 20, 100, 2, 6, 24, 48, 6, 20, 4, 30, 6, 60, 8, 4, 2, 12, 4, 84, 2, 100, 8, 18, 6, 126, 4, 28, 66, 30, 12, 42, 30, 80, 12, 6, 6, 18, 8, 20, 78, 30, 12, 108, 2, 56, 16, 18, 6, 90, 4, 88, 90, 12, 8, 66, 54, 2, 4, 54, 6, 42, 8, 8, 2, 6, 4, 198, 2, 4, 8, 30, 1, 288, 4, 64, 414, 36, 6, 24, 558, 40, 12, 18, 6, 66, 8, 16, 234, 24, 12, 72, 2, 20, 16, 30, 6, 24, 4, 40, 702, 42, 1]
+
+set_option maxRecDepth 100000 in
+theorem len5 : o5.length = 498 := rfl
+
+set_option maxRecDepth 100000 in
+theorem k5 : chk 2503 o5 = true := by
+  decide +kernel
+
+theorem step : OMA.R_oeis_a209312_R1.H1 := by
+  intro n h1 h2
+  by_cases e0 : n < 503
+  · exact chk_sound o0 3 k0 n (by omega) (by rw [len0]; omega)
+  by_cases e1 : n < 1003
+  · exact chk_sound o1 503 k1 n (by omega) (by rw [len1]; omega)
+  by_cases e2 : n < 1503
+  · exact chk_sound o2 1003 k2 n (by omega) (by rw [len2]; omega)
+  by_cases e3 : n < 2003
+  · exact chk_sound o3 1503 k3 n (by omega) (by rw [len3]; omega)
+  by_cases e4 : n < 2503
+  · exact chk_sound o4 2003 k4 n (by omega) (by rw [len4]; omega)
+  by_cases e5 : n < 3001
+  · exact chk_sound o5 2503 k5 n (by omega) (by rw [len5]; omega)
+  omega
+
+end OMA.A209312H1
+
+theorem OMA.solution : OMA.R_oeis_a209312_R1.H1 := OMA.A209312H1.step

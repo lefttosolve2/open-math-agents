@@ -1,166 +1,184 @@
 import OMAStatements.S_mo_237441
 import Mathlib
 
-def OMA.e4_237441 (α : Type) : (Fin 4 → α) ≃ α × α × α × α where
-  toFun f := (f 0, f 1, f 2, f 3)
-  invFun x := ![x.1, x.2.1, x.2.2.1, x.2.2.2]
-  left_inv f := by funext i; fin_cases i <;> rfl
-  right_inv x := rfl
+/-!
+# Counting the two kinds of ordered uniform-matroid symbols
 
-theorem OMA.sq_237441 {L : Type} [Fintype L] [DecidableEq L] :
-    Fintype.card {f : Fin 4 → L // f 0 ≠ f 2 ∧ f 0 ≠ f 3 ∧ f 1 ≠ f 2 ∧ f 1 ≠ f 3} =
-      Fintype.card L * ((Fintype.card L - 1) ^ 2 + (Fintype.card L - 1) * (Fintype.card L - 2) ^ 2) := by
-  rw [Fintype.card_congr ((OMA.e4_237441 L).subtypeEquiv
-    (p := fun f : Fin 4 → L => f 0 ≠ f 2 ∧ f 0 ≠ f 3 ∧ f 1 ≠ f 2 ∧ f 1 ≠ f 3)
-    (q := fun x : L × L × L × L => x.1 ≠ x.2.2.1 ∧ x.1 ≠ x.2.2.2 ∧ x.2.1 ≠ x.2.2.1 ∧ x.2.1 ≠ x.2.2.2)
-    (fun f => Iff.rfl))]
-  rw [Fintype.card_subtype, Finset.card_filter]
-  simp only [Fintype.sum_prod_type]
-  have hcnt : ∀ s : Finset L, (∑ c : L, if c ∉ s then 1 else 0) = Fintype.card L - s.card := by
-    intro s
-    rw [Finset.sum_boole, Nat.cast_id]
-    rw [show (Finset.univ.filter fun c : L => c ∉ s) = Finset.univ \ s by ext; simp]
-    exact Finset.card_univ_diff s
-  have inner : ∀ a b : L, (∑ c : L, ∑ e : L,
-      if a ≠ c ∧ a ≠ e ∧ b ≠ c ∧ b ≠ e then 1 else 0) =
-      (Fintype.card L - ({a, b} : Finset L).card) ^ 2 := by
-    intro a b
-    have h : ∀ c e : L, (if a ≠ c ∧ a ≠ e ∧ b ≠ c ∧ b ≠ e then 1 else 0) =
-        (if c ∉ ({a, b} : Finset L) then 1 else 0) * (if e ∉ ({a, b} : Finset L) then 1 else 0) := by
-      intro c e
-      simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      by_cases h1 : a = c <;> by_cases h2 : a = e <;> by_cases h3 : b = c <;> by_cases h4 : b = e <;>
-        simp_all [eq_comm]
-    simp_rw [h, ← Finset.sum_mul_sum, hcnt, sq]
-  simp_rw [inner]
-  have hb : ∀ a : L, (∑ b : L, (Fintype.card L - ({a, b} : Finset L).card) ^ 2) =
-      (Fintype.card L - 1) ^ 2 + (Fintype.card L - 1) * (Fintype.card L - 2) ^ 2 := by
-    intro a
-    rw [Fintype.sum_eq_add_sum_compl a]
-    have e1 : ({a, a} : Finset L).card = 1 := by simp
-    rw [e1]
-    have e2 : ∀ b ∈ ({a}ᶜ : Finset L), (Fintype.card L - ({a, b} : Finset L).card) ^ 2 =
-        (Fintype.card L - 2) ^ 2 := by
-      intro b hb
-      rw [Finset.card_pair]
-      simpa [eq_comm] using hb
-    rw [Finset.sum_congr rfl e2, Finset.sum_const, Finset.card_compl, Finset.card_singleton, smul_eq_mul]
-  simp_rw [hb]
-  rw [Finset.sum_const, Finset.card_univ, smul_eq_mul]
+For each fixed union of size d+2, classify a four-tuple by the exact set
+of local circuits it uses. Sorting those circuits gives a surjective tuple
+of ranks on at most four letters. The square-bracket multiplicities are
+2, 12, and 24 on two, three, and four letters. The round-bracket
+multiplicities are 2 and 3 on three and four letters.
+-/
 
-theorem OMA.sqf_237441 (d : ℕ) :
-    (d + 2) * ((d + 2 - 1) ^ 2 + (d + 2 - 1) * (d + 2 - 2) ^ 2) =
-      2 * (d + 2).choose 2 + 12 * (d + 2).choose 3 + 24 * (d + 2).choose 4 := by
-  rcases d with _ | n
-  · decide
-  · have h2 := Nat.descFactorial_eq_factorial_mul_choose (n + 3) 2
-    have h3 := Nat.descFactorial_eq_factorial_mul_choose (n + 3) 3
-    have h4 := Nat.descFactorial_eq_factorial_mul_choose (n + 3) 4
-    have d2 : (n + 3).descFactorial 2 = (n + 3) * (n + 2) := by
-      simp [Nat.descFactorial_succ]; ring
-    have d3 : (n + 3).descFactorial 3 = (n + 3) * (n + 2) * (n + 1) := by
-      simp [Nat.descFactorial_succ]; ring
-    have d4 : (n + 3).descFactorial 4 = (n + 3) * (n + 2) * (n + 1) * n := by
-      simp [Nat.descFactorial_succ]; ring
-    rw [d2] at h2; rw [d3] at h3; rw [d4] at h4
-    simp only [Nat.factorial, Nat.succ_eq_add_one] at h2 h3 h4
-    rw [show n + 1 + 2 = n + 3 by ring, show n + 3 - 1 = n + 2 by omega, show n + 3 - 2 = n + 1 by omega]
-    nlinarith [h2, h3, h4]
+namespace CrossRatioCount
+open Finset OMA.S_mo_237441
 
-theorem OMA.rsum_237441 (N : ℕ) :
-    (∑ a ∈ Finset.range N, a * ∑ c ∈ Finset.range a, c) = 2 * N.choose 3 + 3 * N.choose 4 := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    rw [Finset.sum_range_succ, ih, Finset.sum_range_id, ← Nat.choose_two_right,
-      Nat.choose_succ_succ' N 2, Nat.choose_succ_succ' N 3]
-    have h := Nat.choose_succ_right_eq N 2
-    rcases Nat.lt_or_ge N 2 with hN | hN
-    · have : N.choose 2 = 0 := Nat.choose_eq_zero_of_lt hN
-      have : N.choose 3 = 0 := Nat.choose_eq_zero_of_lt (by omega)
-      simp [*]
-    · obtain ⟨n, rfl⟩ : ∃ n, N = n + 2 := ⟨N - 2, by omega⟩
-      rw [show n + 2 - 2 = n by omega] at h
-      nlinarith [h]
+private def Valid {α : Type*} [LT α] (round : Bool) (f : Fin 4 → α) : Prop :=
+  if round then f 0 < f 1 ∧ f 2 < f 3 ∧ f 0 < f 2
+  else f 0 ≠ f 2 ∧ f 0 ≠ f 3 ∧ f 1 ≠ f 2 ∧ f 1 ≠ f 3
 
-theorem OMA.rfin_237441 (N : ℕ) :
-    Fintype.card {g : Fin 4 → Fin N // g 1 < g 0 ∧ g 3 < g 2 ∧ g 2 < g 0} =
-      ∑ a ∈ Finset.range N, a * ∑ c ∈ Finset.range a, c := by
-  rw [Fintype.card_congr ((OMA.e4_237441 (Fin N)).subtypeEquiv
-    (p := fun g : Fin 4 → Fin N => g 1 < g 0 ∧ g 3 < g 2 ∧ g 2 < g 0)
-    (q := fun x : Fin N × Fin N × Fin N × Fin N => x.2.1 < x.1 ∧ x.2.2.2 < x.2.2.1 ∧ x.2.2.1 < x.1)
-    (fun f => Iff.rfl))]
-  rw [Fintype.card_subtype, Finset.card_filter]
-  simp only [Fintype.sum_prod_type]
-  have hlt : ∀ a : Fin N, (Finset.univ.filter fun x : Fin N => x < a).card = a := by
-    intro a
-    rw [show (Finset.univ.filter fun x : Fin N => x < a) = Finset.Iio a by ext; simp]
-    exact Fin.card_Iio a
-  have hT : ∀ a : Fin N, (∑ c : Fin N, if c < a then (c : ℕ) else 0) = ∑ c ∈ Finset.range a, c := by
-    intro a
-    rw [← Finset.sum_filter, show (Finset.univ.filter fun x : Fin N => x < a) = Finset.Iio a by ext; simp]
-    refine (Finset.sum_map (Finset.Iio a) Fin.valEmbedding (fun x : ℕ => x)).symm.trans ?_
-    rw [Fin.map_valEmbedding_Iio, Nat.Iio_eq_range]
-  have inner : ∀ a b c : Fin N, (∑ e : Fin N, if b < a ∧ e < c ∧ c < a then 1 else 0) =
-      if b < a ∧ c < a then (c : ℕ) else 0 := by
-    intro a b c
-    by_cases h : b < a ∧ c < a
-    · rw [if_pos h]
-      simp only [h.1, h.2, true_and, and_true]
-      rw [Finset.sum_boole, Nat.cast_id, hlt]
-    · rw [if_neg h]
-      apply Finset.sum_eq_zero
-      intro e _
-      rw [if_neg]
-      tauto
-  simp_rw [inner]
-  have mid : ∀ a b : Fin N, (∑ c : Fin N, if b < a ∧ c < a then (c : ℕ) else 0) =
-      if b < a then ∑ c ∈ Finset.range a, c else 0 := by
-    intro a b
-    by_cases h : b < a
-    · simp only [h, true_and, if_true]
-      exact hT a
-    · simp [h]
-  simp_rw [mid]
-  have outer : ∀ a : Fin N, (∑ b : Fin N, if b < a then ∑ c ∈ Finset.range a, c else 0) =
-      (a : ℕ) * ∑ c ∈ Finset.range a, c := by
-    intro a
-    rw [← Finset.sum_filter, Finset.sum_const, hlt, smul_eq_mul]
-  simp_rw [outer]
-  exact Fin.sum_univ_eq_sum_range (fun a => a * ∑ c ∈ Finset.range a, c) N
+private instance {α : Type*} [LinearOrder α] (b : Bool) (f : Fin 4 → α) :
+    Decidable (Valid b f) := by unfold Valid; infer_instance
 
-theorem OMA.round_237441 {L : Type} [Fintype L] [DecidableEq L] (k : L → ℕ) (hk : Function.Injective k) :
-    Fintype.card {f : Fin 4 → L // k (f 0) < k (f 1) ∧ k (f 2) < k (f 3) ∧ k (f 0) < k (f 2)} =
-      2 * (Fintype.card L).choose 3 + 3 * (Fintype.card L).choose 4 := by
-  let _ : LinearOrder L := LinearOrder.lift' k hk
-  let e : Fin (Fintype.card L) ≃o L := Fintype.orderIsoFinOfCardEq L rfl
-  rw [← OMA.rsum_237441, ← OMA.rfin_237441]
-  apply Fintype.card_congr
-  refine Equiv.subtypeEquiv (Equiv.arrowCongr (Equiv.refl _) (e.symm.toEquiv.trans Fin.revPerm)) ?_
-  intro f
-  simp only [Equiv.arrowCongr_apply, Equiv.coe_refl, Function.comp_apply, Equiv.refl_symm,
-    id_eq, Equiv.trans_apply, Fin.revPerm_apply, Fin.rev_lt_rev]
-  change _ ↔ e.symm (f 0) < e.symm (f 1) ∧ e.symm (f 2) < e.symm (f 3) ∧ e.symm (f 0) < e.symm (f 2)
-  simp only [OrderIso.lt_iff_lt]
-  exact Iff.rfl
+private abbrev Pattern (b : Bool) (k : ℕ) :=
+  {f : Fin 4 → Fin k // Function.Surjective f ∧ Valid b f}
 
-theorem OMA.lc_237441 {m : ℕ} (d : ℕ) (S : Finset (Fin m)) (hS : S.card = d + 2) :
-    Fintype.card (OMA.S_mo_237441.LocalCircuit d S) = d + 2 := by
-  unfold OMA.S_mo_237441.LocalCircuit
-  rw [Fintype.card_subtype]
-  rw [show (Finset.univ.filter fun U : Finset (Fin m) => U ⊆ S ∧ U.card = d + 1) = S.powersetCard (d + 1) by
-    ext U; simp [Finset.mem_powersetCard]]
-  rw [Finset.card_powersetCard, hS, Nat.choose_succ_self_right]
+private def ranked (b : Bool) (k : ℕ) : Finset (Fin 4 → Fin k) :=
+  univ.filter fun f => (∀ y, ∃ i, f i = y) ∧ Valid b f
 
-theorem OMA.solution : type_of% @OMA.S_mo_237441.main := by
-  intro m d _ key hkey
+private def weight (b : Bool) (k : ℕ) : ℕ := (ranked b k).card
+
+private theorem weight_card (b : Bool) (k : ℕ) : Nat.card (Pattern b k) = weight b k := by
+  classical
+  have e : Pattern b k ≃ ↥(ranked b k) := Equiv.subtypeEquivRight fun g => by
+    simp only [ranked,mem_filter,mem_univ,true_and,Function.Surjective]
+  rw [Nat.card_congr e,Nat.card_eq_fintype_card,Fintype.card_coe]
+  rfl
+
+private theorem weight_large (b : Bool) {k : ℕ} (h : 4 < k) : weight b k = 0 := by
+  apply card_eq_zero.mpr
+  apply eq_empty_iff_forall_notMem.mpr
+  intro f hf
+  obtain ⟨sur,_⟩ := (mem_filter.mp hf).2
+  have := Fintype.card_le_of_surjective f sur
+  simp only [Fintype.card_fin] at this
+  omega
+
+private theorem square_weights (k : ℕ) : weight false k =
+    2*(if k=2 then 1 else 0) + 12*(if k=3 then 1 else 0) + 24*(if k=4 then 1 else 0) := by
+  by_cases h : k ≤ 4
+  · interval_cases k <;> decide +kernel
+  · rw [weight_large _ (by omega)]
+    simp [show k≠2 by omega,show k≠3 by omega,show k≠4 by omega]
+
+private theorem round_weights (k : ℕ) : weight true k =
+    2*(if k=3 then 1 else 0) + 3*(if k=4 then 1 else 0) := by
+  by_cases h : k ≤ 4
+  · interval_cases k <;> decide +kernel
+  · rw [weight_large _ (by omega)]
+    simp [show k≠3 by omega,show k≠4 by omega]
+
+section
+variable {α : Type*} [LinearOrder α] (b : Bool)
+
+private def decode (s : Finset α) (j : Fin s.card) : α := s.orderIsoOfFin rfl j
+
+private theorem decode_inj (s : Finset α) : Function.Injective (decode s) :=
+  Subtype.val_injective.comp (s.orderIsoOfFin rfl).injective
+
+private theorem decode_valid (s : Finset α) (f : Fin 4 → Fin s.card) :
+    Valid b (decode s ∘ f) ↔ Valid b f := by
+  have eqv : ∀ i j, decode s i = decode s j ↔ i = j := fun _ _ => (decode_inj s).eq_iff
+  have ord (i j : Fin s.card) : decode s i < decode s j ↔ i < j :=
+    (s.orderIsoOfFin rfl).lt_iff_lt
+  cases b <;> simp [Valid,eqv,ord]
+
+private def forget (p : Σ s : Finset α, Pattern b s.card) :
+    {f : Fin 4 → α // Valid b f} :=
+  ⟨decode p.1 ∘ p.2.val,(decode_valid b _ _).mpr p.2.property.2⟩
+
+private theorem footprint (s : Finset α) (p : Pattern b s.card) :
+    univ.image (forget b ⟨s,p⟩).val = s := by
+  ext x
   constructor
-  · rw [Nat.card_eq_fintype_card, Fintype.card_sigma]
-    rw [Finset.sum_congr rfl (fun S _ => by
-      rw [OMA.sq_237441, OMA.lc_237441 d S.val S.prop, OMA.sqf_237441 d])]
-    rw [Finset.sum_const, Finset.card_univ, Fintype.card_finset_len, Fintype.card_fin, smul_eq_mul]
-  · rw [Nat.card_eq_fintype_card, Fintype.card_sigma]
-    rw [Finset.sum_congr rfl (fun S _ => by
-      rw [OMA.round_237441 (fun U : OMA.S_mo_237441.LocalCircuit d S.val => key U.val)
-        (fun U V h => Subtype.ext (hkey h)), OMA.lc_237441 d S.val S.prop])]
-    rw [Finset.sum_const, Finset.card_univ, Fintype.card_finset_len, Fintype.card_fin, smul_eq_mul]
+  · intro hx
+    obtain ⟨i,_,rfl⟩ := mem_image.mp hx
+    exact ((s.orderIsoOfFin rfl) (p.val i)).property
+  · intro hx
+    obtain ⟨i,hi⟩ := p.property.1 ((s.orderIsoOfFin rfl).symm ⟨x,hx⟩)
+    refine mem_image.mpr ⟨i,mem_univ _,?_⟩
+    change (((s.orderIsoOfFin rfl) (p.val i) : s) : α) = x
+    simp [hi]
+
+private theorem forget_bijective : Function.Bijective (forget (α:=α) b) := by
+  constructor
+  · rintro ⟨s,f⟩ ⟨t,g⟩ eqv
+    have hs : s = t := (footprint b s f).symm.trans ((congrArg (fun z => univ.image z.val) eqv).trans (footprint b t g))
+    subst t
+    congr 1
+    apply Subtype.ext
+    funext i
+    exact decode_inj s (congrArg (fun z => z.val i) eqv)
+  · intro w
+    let s := univ.image w.val
+    have hi (i) : w.val i ∈ s := mem_image.mpr ⟨i,mem_univ _,rfl⟩
+    let f (i : Fin 4) := (s.orderIsoOfFin rfl).symm ⟨w.val i,hi i⟩
+    have out : decode s ∘ f = w.val := by funext i; simp [f,decode]
+    refine ⟨⟨s,⟨f,?_,(decode_valid b s f).mp (out.symm ▸ w.property)⟩⟩,Subtype.ext out⟩
+    intro j
+    obtain ⟨i,_,hi⟩ := mem_image.mp ((s.orderIsoOfFin rfl) j).property
+    refine ⟨i,?_⟩
+    apply (s.orderIsoOfFin rfl).injective
+    apply Subtype.ext
+    simpa [f] using hi
+
+variable [Fintype α]
+
+private theorem classified : Nat.card {f : Fin 4 → α // Valid b f} =
+    ∑ s : Finset α, weight b s.card := by
+  classical
+  rw [← Nat.card_congr (Equiv.ofBijective (forget b) (forget_bijective b)), Nat.card_sigma]
+  exact sum_congr rfl (fun s _ => weight_card b s.card)
+
+
+omit [LinearOrder α] in
+private theorem numberWithSize (k : ℕ) :
+    (∑ s : Finset α, if s.card = k then 1 else 0) = (Fintype.card α).choose k := by
+  classical
+  rw [sum_boole]
+  simpa only [Fintype.subtype_card,Nat.cast_id] using Fintype.card_finset_len (α:=α) k
+
+private theorem square_count : Nat.card {f : Fin 4 → α // Valid false f} =
+    2*(Fintype.card α).choose 2 + 12*(Fintype.card α).choose 3 + 24*(Fintype.card α).choose 4 := by
+  rw [classified]
+  simp only [square_weights, sum_add_distrib, ← mul_sum, numberWithSize]
+
+private theorem round_count : Nat.card {f : Fin 4 → α // Valid true f} =
+    2*(Fintype.card α).choose 3 + 3*(Fintype.card α).choose 4 := by
+  rw [classified]
+  simp only [round_weights, sum_add_distrib, ← mul_sum, numberWithSize]
+
+end
+
+private theorem local_card {m d : ℕ} (s : Support m d) :
+    Fintype.card (LocalCircuit d s.val) = d+2 := by
+  classical
+  let e : LocalCircuit d s.val ≃ ↥(s.val.powersetCard (d+1)) :=
+    Equiv.subtypeEquivRight fun t => mem_powersetCard.symm
+  rw [Fintype.card_congr e,Fintype.card_coe,card_powersetCard,s.property]
+  exact Nat.choose_succ_self_right (d+1)
+
+theorem count : type_of% @OMA.S_mo_237441.main := by
+  intro m d _ key inj
+  classical
+  have supportCard : Fintype.card (Support m d) = m.choose (d+2) := by
+    simp [Support,Fintype.card_finset_len]
+  let label (s : Support m d) (f : LocalCircuit d s.val) := key f.val
+  let ord (s : Support m d) : LinearOrder (LocalCircuit d s.val) :=
+    LinearOrder.lift' (label s) (fun _ _ h => Subtype.ext (inj h))
+  constructor
+  · unfold SquareSymbols
+    rw [Nat.card_sigma]
+    calc
+      _ = ∑ _s : Support m d, (2*(d+2).choose 2 + 12*(d+2).choose 3 + 24*(d+2).choose 4) := by
+        apply sum_congr rfl
+        intro s _
+        let _ := ord s
+        simpa [Valid,local_card s] using square_count (α:=LocalCircuit d s.val)
+      _ = _ := by simp [supportCard]
+  · unfold RoundSymbols
+    rw [Nat.card_sigma]
+    calc
+      _ = ∑ _s : Support m d, (2*(d+2).choose 3 + 3*(d+2).choose 4) := by
+        apply sum_congr rfl
+        intro s _
+        let _ := ord s
+        have h := @round_count (LocalCircuit d s.val) (ord s) _
+        rw [local_card] at h
+        exact h
+      _ = _ := by simp [supportCard]
+
+end CrossRatioCount
+
+theorem OMA.solution : type_of% @OMA.S_mo_237441.main := CrossRatioCount.count

@@ -105,12 +105,16 @@ setup() {
     "$fx/claim.json" "$fx/out" "$fx/result.json" "$fx/result.real" "$fx/jobstate" "$fx/gh.log" "$fx/evil"* "$fx/big" "$fx/runs.json" \
     "$fx/arts.json" "$fx/art.zip" "$fx/cancels" "$fx/land.out" "$fx/zip"
   git init -q --bare -b main "$fx/origin.git"; git init -q -b main "$fx/seed"
+  git -C "$fx/origin.git" config uploadpack.allowFilter true   # (partial clones as on GitHub: lazy reads exercised)
+  git -C "$fx/origin.git" config uploadpack.allowAnySHA1InWant true   # (a tree asked for by id, as GitHub allows: tree_ready)
   mkdir -p "$fx/seed/statements" "$fx/seed/proofs" "$fx/seed/data"; echo '{}' > "$fx/seed/data/catalog.json"
   echo "s2" > "$fx/seed/statements/s2.lean"; echo "s3" > "$fx/seed/statements/s3.lean"; echo "a long proof of s3" > "$fx/seed/proofs/s3.lean"
   git -C "$fx/seed" add -A && GIT_COMMITTER_DATE="2026-11-01T00:00:00Z" git -C "$fx/seed" commit -qm main
   git -C "$fx/seed" push -q "file://$fx/origin.git" main
-  local w; for w in claim work land; do
-    git clone -q --filter=blob:none --no-checkout "file://$fx/origin.git" "$fx/ws-$w" 2>/dev/null; git -C "$fx/ws-$w" checkout -q main
+  local w f; for w in claim work land; do
+    # (as the workflows: the claim and land jobs blob-less, the rented work job tree-less)
+    f=blob:none; [[ $w != work ]] || f=tree:0
+    git clone -q --filter=$f --no-checkout "file://$fx/origin.git" "$fx/ws-$w" 2>/dev/null; git -C "$fx/ws-$w" checkout -q main
   done
   mkdir -p "$fx/repo/tools"
   cp "$TOOLS/site_batch.sh" "$TOOLS/site_batch_remote.sh" "$TOOLS/site_split.sh" "$TOOLS/batch_lib.sh" "$TOOLS/leanfast.py" "$fx/repo/tools/"
