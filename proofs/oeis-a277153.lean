@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a277153
 import Mathlib
+set_option maxRecDepth 8000 in
+section
 namespace OMA.P_oeis_a277153
 
 def PN : Nat := 0x441401015041041101005044040101105004054104104404014110100404414010150410411010050440401011050040541041044040141101004048441001048041141001044040481001055041041101005044040101105004054104104404014110100404414010150410411010050440401011050040541041044040141202044040141101004044140101504104110100504404010110500405410410440401411010040441401015041041101005044040101105004054104104404014110100404444000115101004044140101504104110100504404010110500405410410440401411010040484410010480411410010440484410010480404414010150410411010050440401011050040541041044040141101004048140101504104110100504404010110500405410410440401411010040441401015041041041041201005044040101105004054104104404014110100504404010120504450040541041044040141101004044140101504104110100504404010110500405410410440401411010040441401015041041101005048081101005044040101105004094104104404014110100404444000211141001044045540441401015041041101005044040101105004054104104404014110100404414010150410411010050440401021110000444444004114110101504104110100504404010121104004120104504004110101104004144115401015041041101005044040101105004054104104404014110100404414010150410411010050440401011050040541041044040141101004044140101504104110100504404010110500405410410440401411010040441401015041041101005044040101105004054104104404014110100404414010150410411010050440401011110000
@@ -86,7 +88,6 @@ def chk4 : Bool := (List.range 44).all fun r =>
 theorem K2a : chk1 = true := by decide +kernel
 theorem K2b : chk2 = true := by decide +kernel
 theorem K4 : chk4 = true := by decide +kernel
-
 
 theorem W_lt {i : ℕ} (h : i < 2658) : W i = PT i := by
   rw [W]; simp [h]
@@ -178,7 +179,7 @@ theorem finT (m s : ℕ) (hm : 0 < m) (h1 : s < 2658) (h2 : s + 2*m ≤ 2701) :
   apply this
   simp only [le_min_iff]; omega
 
-theorem finW (m s : ℕ) (hm : 0 < m) (h1 : s < 2658) (h2 : s + 2*m ≤ 2701) :
+theorem finW (m s : ℕ) (hm : 0 < m) (h1 : s < 2658 := by omega) (h2 : s + 2*m ≤ 2701 := by omega) :
     ∃ j, j < 2*m ∧ W (s+j) ≠ W (s+j+7*m) := by
   obtain ⟨j, hj, h⟩ := finT m s hm h1 h2
   refine ⟨j, hj, ?_⟩
@@ -247,8 +248,8 @@ theorem finB (n c : ℕ) (hn : n < 2720) (hc : c < W n) : ∃ m, Wit W n c m := 
   · intro j hj1 hj2
     rw [W_eq_T _ (by omega), W_eq_T _ (by omega)]; exact h3 j hj1 hj2
 
-theorem W_of_V_some {i ρ x : ℕ} (hi : 2658 ≤ i) (hρ : ρ % 44 = (i - 2658) % 44)
-    (h : V ρ = some x) : W i = x := by
+theorem W_of_V_some {i ρ x : ℕ} (hi : 2658 ≤ i)
+    (h : V ρ = some x) (hρ : ρ % 44 = (i - 2658) % 44 := by omega) : W i = x := by
   unfold V at h
   split_ifs at h with h1
   rw [W_ns hi (by omega), ← hρ]
@@ -261,9 +262,9 @@ theorem W_of_V_none {i ρ : ℕ} (hi : 2658 ≤ i) (hρ : ρ % 44 = (i - 2658) %
   have e : i = 2658 + 44*((i-2658)/44) + 43 := by omega
   rw [e, W_spec]; omega
 
-theorem dm_sound {i1 i2 a b : ℕ} (h1 : 2658 ≤ i1) (h2 : 2658 ≤ i2)
+theorem dm_sound {i1 i2 a b : ℕ}
     (ha : a % 44 = (i1 - 2658) % 44) (hb : b % 44 = (i2 - 2658) % 44)
-    (h : dm a b = true) : W i1 ≠ W i2 := by
+    (h : dm a b = true) (h1 : 2658 ≤ i1 := by omega) (h2 : 2658 ≤ i2 := by omega) : W i1 ≠ W i2 := by
   unfold dm at h
   cases hA : V a with
   | none =>
@@ -272,24 +273,24 @@ theorem dm_sound {i1 i2 a b : ℕ} (h1 : 2658 ≤ i1) (h2 : 2658 ≤ i2)
     | some y =>
       rw [hA, hB] at h
       have := W_of_V_none h1 ha hA
-      have := W_of_V_some h2 hb hB
+      have := W_of_V_some h2 hB hb
       simp at h; omega
   | some x =>
     cases hB : V b with
     | none =>
       rw [hA, hB] at h
       have := W_of_V_none h2 hb hB
-      have := W_of_V_some h1 ha hA
+      have := W_of_V_some h1 hA ha
       simp at h; omega
     | some y =>
       rw [hA, hB] at h
-      have := W_of_V_some h2 hb hB
-      have := W_of_V_some h1 ha hA
+      have := W_of_V_some h2 hB hb
+      have := W_of_V_some h1 hA ha
       simp at h; omega
 
-theorem de_sound {i1 i2 a b : ℕ} (h1 : 2658 ≤ i1) (h2 : 2658 ≤ i2)
-    (ha : a % 44 = (i1 - 2658) % 44) (hb : b % 44 = (i2 - 2658) % 44)
-    (h : de a b = true) : W i1 = W i2 := by
+theorem de_sound {i1 i2 a b : ℕ}
+    
+    (h : de a b = true) (h1 : 2658 ≤ i1 := by omega) (h2 : 2658 ≤ i2 := by omega) (ha : a % 44 = (i1 - 2658) % 44 := by omega) (hb : b % 44 = (i2 - 2658) % 44 := by omega) : W i1 = W i2 := by
   unfold de at h
   cases hA : V a with
   | none => rw [hA] at h; simp at h
@@ -298,8 +299,8 @@ theorem de_sound {i1 i2 a b : ℕ} (h1 : 2658 ≤ i1) (h2 : 2658 ≤ i2)
     | none => rw [hA, hB] at h; simp at h
     | some y =>
       rw [hA, hB] at h
-      have := W_of_V_some h2 hb hB
-      have := W_of_V_some h1 ha hA
+      have := W_of_V_some h2 hB hb
+      have := W_of_V_some h1 hA ha
       simp at h; omega
 
 theorem chk1_spec (d : ℕ) (hd : d < 44) (hd0 : d ≠ 0) : ∃ r, r < 44 ∧ dm r (r+d) = true := by
@@ -363,46 +364,45 @@ theorem noPow : ∀ m, 0 < m → ∀ s, ∃ j, j < 2*m ∧ W (s+j) ≠ W (s+j+7*
         have e2 : 2657 + 7*(44*m') = 2658 + 44*(7*m'-1) + 43 := by omega
         rw [e1, e2, W_spec, W2657]
         omega
-      · exact finW _ s hm (by omega) (by omega)
+      · exact finW _ s hm
   · have hd : (7*m) % 44 ≠ 0 := by omega
     by_cases hs : 2658 ≤ s
     · by_cases hbig : 22 ≤ m
       · obtain ⟨r, hr, hdm⟩ := chk1_spec ((7*m)%44) (Nat.mod_lt _ (by norm_num)) hd
         refine ⟨(r + 44 - (s-2658)%44) % 44, by omega,
-          dm_sound (by omega) (by omega) ?_ ?_ hdm⟩
+          dm_sound ?_ ?_ hdm⟩
         · omega
         · omega
       · obtain ⟨j, hj, hdm⟩ := chk2_spec m ((s-2658)%44) (by omega) (by omega)
           (Nat.mod_lt _ (by norm_num))
-        refine ⟨j, hj, dm_sound (by omega) (by omega) ?_ ?_ hdm⟩
+        refine ⟨j, hj, dm_sound ?_ ?_ hdm⟩
         · omega
         · omega
     · by_cases hs2 : 2658 + 44 ≤ s + 2*m
       · obtain ⟨r, hr, hdm⟩ := chk1_spec ((7*m)%44) (Nat.mod_lt _ (by norm_num)) hd
-        refine ⟨2658 - s + r, by omega, dm_sound (by omega) (by omega) ?_ ?_ hdm⟩
+        refine ⟨2658 - s + r, by omega, dm_sound ?_ ?_ hdm⟩
         · omega
         · omega
-      · exact finW m s hm (by omega) (by omega)
+      · exact finW m s hm
 
-theorem loc_wit (n c : ℕ) (hn : 2720 ≤ n) (h : loc ((n-2658)%44) c = true) :
+theorem loc_wit (n c : ℕ) (h : loc ((n-2658)%44) c = true) (hn : 2720 ≤ n := by omega) :
     ∃ m, Wit W n c m := by
   unfold loc at h
   simp only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq] at h
   rcases h with ⟨hv, hd⟩ | ⟨⟨⟨hv, hd1⟩, hd2⟩, hd3⟩
-  · refine ⟨1, by norm_num, by omega, W_of_V_some (by omega) (by omega) hv, ?_⟩
+  · refine ⟨1, by norm_num, by omega, W_of_V_some (by omega) hv, ?_⟩
     intro j hj1 hj2
     have : j = 1 := by omega
     subst this
-    exact de_sound (by omega) (by omega) (by omega) (by omega) hd
-  · refine ⟨2, by norm_num, by omega, W_of_V_some (by omega) (by omega) hv, ?_⟩
+    exact de_sound hd
+  · refine ⟨2, by norm_num, by omega, W_of_V_some (by omega) hv, ?_⟩
     intro j hj1 hj2
     have : j = 1 ∨ j = 2 ∨ j = 3 := by omega
     rcases this with rfl | rfl | rfl
-    · exact de_sound (by omega) (by omega) (by omega) (by omega) hd1
-    · exact de_sound (by omega) (by omega) (by omega) (by omega) hd2
-    · exact de_sound (by omega) (by omega) (by omega) (by omega) hd3
+    · exact de_sound hd1
+    · exact de_sound hd2
+    · exact de_sound hd3
 
-set_option maxRecDepth 8000 in
 /-- (B): every smaller letter at position n closes a 9/7-power ending at n. -/
 theorem wit_all : ∀ n c, c < W n → ∃ m, Wit W n c m := by
   intro n
@@ -424,7 +424,7 @@ theorem wit_all : ∀ n c, c < W n → ∃ m, Wit W n c m := by
         rcases this with rfl | rfl
         · exact h43.1
         · exact h43.2
-      exact loc_wit _ c (by omega) hl
+      exact loc_wit _ c hl
     · obtain ⟨m', h0, h1, h2, h3⟩ := ih q (by omega) (c-2) (by omega)
       refine ⟨44*m', by omega, by omega, ?_, ?_⟩
       · have e : 2658+44*q+43 - 7*(44*m') = 2658 + 44*(q-7*m') + 43 := by omega
@@ -442,36 +442,14 @@ theorem wit_all : ∀ n c, c < W n → ∃ m, Wit W n c m := by
           rw [ha, hb, e]
   · have hc' : c < U ((n-2658)%44) := by rwa [W_ns (by omega) hr] at hc
     have hl := (chk4_spec ((n-2658)%44) (Nat.mod_lt _ (by norm_num))).2 hr c hc'
-    exact loc_wit n c (by omega) hl
+    exact loc_wit n c hl
 
 theorem W_rec (n : ℕ) : W (44*n + 2701) = W n + 2 := by
   have : 44*n + 2701 = 2658 + 44*n + 43 := by omega
   rw [this, W_spec]
 
-/-- Adapter: a power-free sequence that is never above W at the first difference equals W. -/
-theorem eq_W_of (a : ℕ → ℕ)
-    (ha : ∀ m, 0 < m → ∀ s, ∃ j, j < 2*m ∧ a (s+j) ≠ a (s+j+7*m))
-    (hle : ∀ n, (∀ i, i < n → a i = W i) → a n ≤ W n) : a = W := by
-  funext n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-  have h1 := hle n ih
-  by_contra hne
-  have hlt : a n < W n := by omega
-  obtain ⟨m, h0, h9, hc, hrun⟩ := wit_all n (a n) hlt
-  obtain ⟨j0, hj0, hbad⟩ := ha m h0 (n + 1 - 9*m)
-  apply hbad
-  by_cases hj : j0 = 2*m - 1
-  · have e1 : n + 1 - 9*m + j0 = n - 7*m := by omega
-    have e2 : n + 1 - 9*m + j0 + 7*m = n := by omega
-    rw [e2, e1, ih _ (by omega), hc]
-  · have e1 : n + 1 - 9*m + j0 = n - (2*m - 1 - j0) - 7*m := by omega
-    have e2 : n + 1 - 9*m + j0 + 7*m = n - (2*m - 1 - j0) := by omega
-    rw [e2, e1, ih _ (by omega), ih _ (by omega)]
-    exact (hrun _ (by omega) (by omega)).symm
-
 open OMA.S_oeis_a277153 in
-theorem getD_lt (n c i : ℕ) (h : i < n) : ((List.range n).map W ++ [c]).getD i 0 = W i := by
+theorem getD_lt (n c i : ℕ) (h : i < n := by omega) : ((List.range n).map W ++ [c]).getD i 0 = W i := by
   rw [List.getD_append _ _ _ _ (by simpa using h)]
   simp [List.getD_eq_getElem, h]
 
@@ -499,12 +477,12 @@ theorem has_of_lt (n c : ℕ) (hc : c < W n) : HasPow ((List.range n).map W ++ [
   obtain ⟨m, h0, h9, hw, hrun⟩ := wit_all n c hc
   refine ⟨m, n + 1 - 9*m, h0, by simp; omega, ?_⟩
   intro j hj
-  rw [getD_lt n c _ (by omega)]
+  rw [getD_lt n c _]
   by_cases hjl : j = 2*m - 1
   · have e2 : n + 1 - 9*m + j + 7*m = n := by omega
     have e1 : n + 1 - 9*m + j = n - 7*m := by omega
     rw [e2, getD_n, e1, hw]
-  · rw [getD_lt n c _ (by omega)]
+  · rw [getD_lt n c _]
     have e2 : n + 1 - 9*m + j + 7*m = n - (2*m - 1 - j) := by omega
     have e1 : n + 1 - 9*m + j = n - (2*m - 1 - j) - 7*m := by omega
     rw [e2, e1]

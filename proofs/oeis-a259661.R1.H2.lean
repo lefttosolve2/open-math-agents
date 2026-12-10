@@ -1,7 +1,6 @@
 import OMAReductions.R_oeis_a259661_R1
 import Mathlib
 
-
 /-!
 Rule 54 from a single cell: row `t` lives on `|i| ≤ t`; with `j = i + t`, an even row is ON exactly
 at `j ≡ 0 (mod 4)` and an odd row is OFF exactly at `j ≡ 3 (mod 4)`.  Hence the centre column is
@@ -79,12 +78,6 @@ lemma rec4 (m : ℕ) :
   have e3 := a_succ (m + 2)
   have e4 := a_succ (m + 3)
   split_ifs at e1 e2 e3 e4 <;> first | (exfalso; omega) | linarith
-
-theorem recurrence :
-    ∀ n > 3, a n = 11 * a (n - 1) - 11 * a (n - 2) + 11 * a (n - 3) - 10 * a (n - 4) := by
-  intro n hn
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
-  simpa using rec4 m
 
 open PowerSeries in
 theorem gf :

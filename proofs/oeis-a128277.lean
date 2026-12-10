@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a128277
 import Mathlib
+set_option maxRecDepth 4096 in
+section
 
 /-!
 The sixth value in the source, 1581262341, is below the cutoff in the first conjunct.
@@ -39,9 +41,9 @@ private lemma cast_residue (m a : ℕ) : ∀ k e, e < 2 ^ k →
     · rw [if_pos h, ← pow_succ, show e / 2 * 2 + 1 = e by omega]
     · rw [if_neg h, Nat.cast_one, mul_one, show e / 2 * 2 = e by omega]
 
-private lemma certify (p a : ℕ) (fs : List ℕ) (hfs : ∀ q ∈ fs, q.Prime)
+private lemma certify (p a : ℕ) (fs : List ℕ) (hfs : ∀ q ∈ fs, q.Prime := by intro q hq; fin_cases hq <;> norm_num)
     (h : fs.prod = p - 1 ∧ p - 1 < 2 ^ 32 ∧ residue p a 32 (p - 1) = 1 ∧
-      fs.all (fun q => decide (residue p a 32 ((p - 1) / q) % p ≠ 1 % p)) = true) :
+      fs.all (fun q => decide (residue p a 32 ((p - 1) / q) % p ≠ 1 % p)) = true := by decide) :
     p.Prime := by
   rcases h with ⟨hprod, hbound, hfull, hparts⟩
   apply lucas_primality p (a : ZMod p)
@@ -61,126 +63,81 @@ private lemma certify (p a : ℕ) (fs : List ℕ) (hfs : ∀ q ∈ fs, q.Prime)
 
 private lemma prime_178223 : Nat.Prime 178223 :=
   certify 178223 5 [2, 11, 8101]
-    (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide)
 
 private lemma prime_275167 : Nat.Prime 275167 :=
   certify 275167 5 [2, 3, 3, 15287]
-    (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide)
 
 private lemma prime_326467 : Nat.Prime 326467 :=
   certify 326467 2 [2, 3, 3, 7, 2591]
-    (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide)
 
 private lemma prime_481373 : Nat.Prime 481373 :=
   certify 481373 3 [2, 2, 17, 7079]
-    (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide)
 
 private lemma prime_266153 : Nat.Prime 266153 :=
   certify 266153 3 [2, 2, 2, 17, 19, 103]
-    (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide)
 
 private lemma prime_532307 : Nat.Prime 532307 :=
-  certify 532307 2 [2, 266153]
-    (by intro q hq; fin_cases hq <;> first
+  certify 532307 2 [2, 266153] (by intro q hq; fin_cases hq <;> first
       | exact prime_266153
       | norm_num)
-    (by decide)
 
 private lemma prime_793453 : Nat.Prime 793453 :=
   certify 793453 2 [2, 2, 3, 11, 6011]
-    (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide)
 
 private lemma prime_952753 : Nat.Prime 952753 :=
   certify 952753 5 [2, 2, 2, 2, 3, 23, 863]
-    (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide)
 
 private lemma prime_1580897 : Nat.Prime 1580897 :=
   certify 1580897 5 [2, 2, 2, 2, 2, 127, 389]
-    (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide)
 
 private lemma prime_6672467 : Nat.Prime 6672467 :=
   certify 6672467 2 [2, 17, 443, 443]
-    (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide)
 
 private lemma prime_2224037 : Nat.Prime 2224037 :=
   certify 2224037 2 [2, 2, 109, 5101]
-    (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide)
 
 private lemma prime_13344223 : Nat.Prime 13344223 :=
-  certify 13344223 3 [2, 3, 2224037]
-    (by intro q hq; fin_cases hq <;> first
+  certify 13344223 3 [2, 3, 2224037] (by intro q hq; fin_cases hq <;> first
       | exact prime_2224037
       | norm_num)
-    (by decide)
 
 private lemma prime_357431 : Nat.Prime 357431 :=
   certify 357431 7 [2, 5, 31, 1153]
-    (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide)
 
 private lemma prime_20016137 : Nat.Prime 20016137 :=
-  certify 20016137 5 [2, 2, 2, 7, 357431]
-    (by intro q hq; fin_cases hq <;> first
+  certify 20016137 5 [2, 2, 2, 7, 357431] (by intro q hq; fin_cases hq <;> first
       | exact prime_357431
       | norm_num)
-    (by decide)
 
 private lemma prime_40032037 : Nat.Prime 40032037 :=
   certify 40032037 2 [2, 2, 3, 3, 3, 11, 31, 1087]
-    (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide)
 
 private lemma prime_131771863 : Nat.Prime 131771863 :=
   certify 131771863 3 [2, 3, 3, 17, 17, 73, 347]
-    (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide)
 
 private lemma prime_527087453 : Nat.Prime 527087453 :=
-  certify 527087453 2 [2, 2, 131771863]
-    (by intro q hq; fin_cases hq <;> first
+  certify 527087453 2 [2, 2, 131771863] (by intro q hq; fin_cases hq <;> first
       | exact prime_131771863
       | norm_num)
-    (by decide)
 
 private lemma prime_1054174897 : Nat.Prime 1054174897 :=
   certify 1054174897 5 [2, 2, 2, 2, 3, 3, 17, 17, 73, 347]
-    (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide)
 
 private lemma prime_598963 : Nat.Prime 598963 :=
   certify 598963 7 [2, 3, 7, 13, 1097]
-    (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide)
 
 private lemma prime_71875561 : Nat.Prime 71875561 :=
-  certify 71875561 11 [2, 2, 2, 3, 5, 598963]
-    (by intro q hq; fin_cases hq <;> first
+  certify 71875561 11 [2, 2, 2, 3, 5, 598963] (by intro q hq; fin_cases hq <;> first
       | exact prime_598963
       | norm_num)
-    (by decide)
 
 private lemma prime_1581262343 : Nat.Prime 1581262343 :=
-  certify 1581262343 5 [2, 11, 71875561]
-    (by intro q hq; fin_cases hq <;> first
+  certify 1581262343 5 [2, 11, 71875561] (by intro q hq; fin_cases hq <;> first
       | exact prime_71875561
       | norm_num)
-    (by decide)
 
-set_option maxRecDepth 4096 in
 private lemma prime_3162524683 : Nat.Prime 3162524683 :=
   certify 3162524683 2 [2, 3, 79, 2003, 3331]
-    (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide)
 
 /-- Products obtained by choosing a sublist of the given factors. -/
 private def divisorCandidates : List ℕ → List ℕ
@@ -199,9 +156,7 @@ private lemma mem_divisorCandidates {ps : List ℕ}
     have hb' := ih (fun q hq => hp q (List.mem_cons_of_mem p hq)) hb
     rw [divisorCandidates, List.mem_flatMap]
     refine ⟨b, hb', ?_⟩
-    rcases (Nat.dvd_prime (hp p List.mem_cons_self)).mp ha with rfl | rfl
-    · simp
-    · simp
+    rcases (Nat.dvd_prime (hp p List.mem_cons_self)).mp ha with rfl | rfl <;> simp
 
 /-- The distinct sums of complementary divisors of twice the witness. -/
 private def pairSums : List ℕ :=

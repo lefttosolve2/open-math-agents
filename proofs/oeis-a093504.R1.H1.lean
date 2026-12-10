@@ -1,7 +1,6 @@
 import OMAReductions.R_oeis_a093504_R1
 
 -- Step oeis-a093504.R1.H1: hypothesis H1 of reduction oeis-a093504.R1
--- Credit: @goldjoshua81-dev
 -- H1 := ∀ x, (∃ k ≤ 500, b k = x ∧ Successive (b k) (b (k + 1))) ↔ x ∈ {2, 3, 23, 113}
 -- Proof: a computable copy bc of b (next-prime search with an exact one-gcd prime test, 400!) agrees with b for
 -- k ≤ 501; the kernel (decide +kernel) walks k ≤ 501 and checks, at each k, that the next prime after b k equals
@@ -62,28 +61,6 @@ theorem isPrB_complete {q : ℕ} (hq : q.Prime) (hl : q < 65536) : isPrB q = tru
   · simp only [h256, hl, if_true, if_false, Nat.beq_eq]
     rw [← hF1]; exact gcd_of_prime hq (by omega)
 
-theorem isPrB_iff {q : ℕ} (hl : q < 65536) : isPrB q = true ↔ q.Prime :=
-  ⟨isPrB_sound, fun h => isPrB_complete h hl⟩
-
-/-- Number of primes below `x` (by the test). -/
-def cntB : ℕ → ℕ
-  | 0 => 0
-  | k + 1 => cntB k + if isPrB k then 1 else 0
-
-theorem count_eq_cntB : ∀ x, x ≤ 65536 → Nat.count Nat.Prime x = cntB x
-  | 0, _ => by simp [cntB]
-  | k + 1, hx => by
-    rw [Nat.count_succ, cntB, count_eq_cntB k (by omega)]
-    congr 1
-    by_cases h : k.Prime
-    · simp [h, isPrB_complete h (by omega)]
-    · have : isPrB k = false := by
-        cases e : isPrB k
-        · rfl
-        · exact absurd (isPrB_sound e) h
-      simp [h, this]
-
-
 open OMA.S_oeis_a093504
 
 theorem isPrB_complete' {q : ℕ} (hq : q.Prime) (hl : q < 401 * 401) : isPrB q = true := by
@@ -143,14 +120,14 @@ theorem walk_sound : ∀ c k, walk k (bc k) c = true → ∀ j, j < c → stepOK
 
 theorem hwalk : walk 0 (bc 0) 502 = true := by decide +kernel
 
-theorem step (k : ℕ) (hk : k ≤ 501) : stepOK k (bc k) = true := by
+theorem step (k : ℕ) (hk : k ≤ 501 := by omega) : stepOK k (bc k) = true := by
   simpa using walk_sound 502 0 hwalk k (by omega)
 
 theorem b_eq : ∀ n, n ≤ 501 → b n = bc n
   | 0, _ => rfl
   | n + 1, hn => by
     have ih := b_eq n (by omega)
-    have hs := step n (by omega)
+    have hs := step n
     simp only [stepOK, Bool.and_eq_true, Nat.blt_eq] at hs
     obtain ⟨⟨⟨⟨⟨_, hb1⟩, _⟩, hw⟩, _⟩, _⟩ := hs
     obtain ⟨s1, s2, s3⟩ := srch_spec 100 (bc n + (n + 1))
@@ -167,7 +144,7 @@ theorem b_eq : ∀ n, n ≤ 501 → b n = bc n
 
 theorem succ_iff (k : ℕ) (hk : k ≤ 500) :
     Successive (bc k) (bc (k + 1)) ↔ bc k ∈ L := by
-  have hs := step k (by omega)
+  have hs := step k
   simp only [stepOK, Bool.and_eq_true, Nat.blt_eq] at hs
   obtain ⟨⟨⟨⟨⟨hv, hb1⟩, hb2⟩, hw⟩, hn⟩, hif⟩ := hs
   obtain ⟨t1, t2, t3⟩ := srch_spec 100 (bc k + 1)
