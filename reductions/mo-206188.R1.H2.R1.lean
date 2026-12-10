@@ -2,20 +2,23 @@ import OMAReductions.R_mo_206188_R1
 import Mathlib
 
 /-!
-# Relative cyclicity and non-normal maximal overgroups
+# Relative cyclicity and reciprocal indices of maximal overgroups
 
 Reduction of mo-206188.R1.H2. Credit: @istamenkovic.
 
-The lemmas below prove the conclusion when at most one maximal subgroup containing H
-is non-normal. In particular they settle every finite nilpotent group, even for non-normal H.
-Intersect the other maximal overgroups to obtain a normal subgroup N containing H.
-The order-uniqueness hypothesis makes G/N cyclic. A lift of its generator can be moved
-by an element of N to avoid one exceptional proper subgroup, while it already avoids
-all the other maximal overgroups.
+The lemmas prove the conclusion whenever the reciprocal indices of the non-normal
+maximal overgroups of H sum to less than one. Intersect the normal maximal overgroups
+to obtain a normal subgroup N containing H. Order uniqueness makes G/N cyclic.
+Among lifts of a quotient generator, a maximal subgroup of index d excludes at most
+1/d of the choices in N. A union bound therefore leaves a generating lift.
 
-H1 isolates exactly two non-normal maximal overgroups; H2 isolates at least three.
-The main theorem combines these residual cases with the proved sufficient condition.
-The full finite-group problem remains open unless both residual hypotheses are proved.
+Non-normal maximal subgroups have distinct indices at least three. Hence up to four
+exceptions give reciprocal sum at most 1/3 + 1/4 + 1/5 + 1/6 = 19/20 < 1.
+This also covers every finite nilpotent group, including non-normal H.
+
+The remaining cases have reciprocal sum at least one and at least five non-normal
+maximal overgroups. H1 isolates exactly five; H2 isolates at least six.
+The unrestricted finite-group conjecture remains open unless both are proved.
 -/
 
 namespace OMA.R_mo_206188_R1_H2_R1
@@ -245,39 +248,232 @@ theorem relative_cyclic_of_nilpotent {G : Type*} [Group G] [Finite G] [Group.IsN
   intro K hK _ _
   exact ((Group.isNilpotent_of_finite_tfae (G := G)).out 0 2 rfl rfl).mp inferInstance K hK
 
+theorem relIndex_eq_index_of_normal_sup {G : Type*} [Group G] [Finite G]
+    (N M : Subgroup G) [N.Normal] (hsup : M ⊔ N = ⊤) : M.relIndex N = M.index := by
+  have hn : N.relIndex M = N.index := by
+    rw [← Subgroup.relIndex_sup_right M N, hsup, Subgroup.relIndex_top_right]
+  have h₁ := Subgroup.relIndex_mul_index (H := M ⊓ N) (K := N) inf_le_right
+  have h₂ := Subgroup.relIndex_mul_index (H := N ⊓ M) (K := M) inf_le_right
+  rw [Subgroup.inf_relIndex_right] at h₁ h₂
+  rw [hn] at h₂
+  apply Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero N.index_ne_zero_of_finite)
+  calc
+    M.relIndex N * N.index = (M ⊓ N).index := h₁
+    _ = (N ⊓ M).index := by rw [inf_comm]
+    _ = N.index * M.index := h₂.symm
+    _ = M.index * N.index := Nat.mul_comm _ _
 
-/-- The residual case with exactly two non-normal maximal overgroups. -/
+/-- A maximal subgroup excludes at most the reciprocal of its index among generator lifts. -/
+theorem card_bad_lifts_mul_index_le {G : Type*} [Group G] [Finite G]
+    (N M : Subgroup G) [N.Normal] (x : G) (hM : IsCoatom M)
+    (hx : N ⊔ Subgroup.zpowers x = ⊤) :
+    Nat.card {z : N // (z : G) * x ∈ M} * M.index ≤ Nat.card N := by
+  classical
+  by_cases he : Nonempty {z : N // (z : G) * x ∈ M}
+  · let z₀ := Classical.choice he
+    have hn : ¬ N ≤ M := by
+      intro hNM
+      have hxM : x ∈ M := by
+        simpa [mul_assoc] using M.mul_mem (M.inv_mem (hNM z₀.val.property)) z₀.property
+      apply hM.ne_top
+      apply top_unique
+      rw [← hx]
+      exact sup_le hNM (Subgroup.zpowers_le.mpr hxM)
+    have hsup : M ⊔ N = ⊤ :=
+      hM.2 _ (lt_of_le_of_ne le_sup_left (fun h => hn (sup_eq_left.mp h.symm)))
+    have hcard : Nat.card {z : N // (z : G) * x ∈ M} = Nat.card (M.subgroupOf N) := by
+      apply Nat.card_congr
+      exact
+        { toFun := fun z => ⟨z.val * z₀.val⁻¹, by
+            change (z.val : G) * (z₀.val : G)⁻¹ ∈ M
+            simpa [mul_inv_rev, mul_assoc] using M.mul_mem z.property (M.inv_mem z₀.property)⟩
+          invFun := fun w => ⟨w.val * z₀.val, by
+            change (w.val : G) * (z₀.val : G) * x ∈ M
+            simpa [mul_assoc] using M.mul_mem w.property z₀.property⟩
+          left_inv := fun z => by apply Subtype.ext; simp
+          right_inv := fun w => by apply Subtype.ext; simp }
+    rw [hcard, ← relIndex_eq_index_of_normal_sup N M hsup]
+    exact le_of_eq (M.subgroupOf N).card_mul_index
+  · have : IsEmpty {z : N // (z : G) * x ∈ M} := not_nonempty_iff.mp he
+    simp
+
+theorem reciprocal_sum_le_four (s : Finset ℕ) (hl : ∀ d ∈ s, 3 ≤ d) (hc : s.card ≤ 4) :
+    (∑ d ∈ s, (1 : ℚ) / d) ≤ 19 / 20 := by
+  have term (d : ℕ) (hd : 3 ≤ d) :
+      (1 : ℚ) / d ≤ 1 / 6 + (if d = 3 then 1 / 6 else 0) +
+        (if d = 4 then 1 / 12 else 0) + (if d = 5 then 1 / 30 else 0) := by
+    rcases lt_or_ge d 6 with h | h
+    · interval_cases d <;> norm_num
+    · have hq : (6 : ℚ) ≤ d := by exact_mod_cast h
+      simp only [if_neg (show d ≠ 3 by omega), if_neg (show d ≠ 4 by omega),
+        if_neg (show d ≠ 5 by omega), add_zero]
+      exact one_div_le_one_div_of_le (by norm_num) hq
+  have hcq : (s.card : ℚ) ≤ 4 := by exact_mod_cast hc
+  calc
+    _ ≤ ∑ d ∈ s, (1 / 6 + (if d = 3 then 1 / 6 else 0) +
+        (if d = 4 then 1 / 12 else 0) + (if d = 5 then 1 / 30 else 0) : ℚ) :=
+      Finset.sum_le_sum (fun d hd => term d (hl d hd))
+    _ = (s.card : ℚ) / 6 + (if 3 ∈ s then 1 / 6 else 0) +
+        (if 4 ∈ s then 1 / 12 else 0) + (if 5 ∈ s then 1 / 30 else 0) := by
+      simp [Finset.sum_add_distrib, div_eq_mul_inv]
+    _ ≤ 4 / 6 + 1 / 6 + 1 / 12 + 1 / 30 := by split_ifs <;> linarith
+    _ = 19 / 20 := by norm_num
+
+theorem three_le_index_of_nonnormal {G : Type*} [Group G] [Finite G]
+    (M : Subgroup G) (hn : ¬ M.Normal) : 3 ≤ M.index := by
+  have h₀ := M.index_ne_zero_of_finite
+  have h₁ : M.index ≠ 1 := by
+    intro h
+    have htop := Subgroup.index_eq_one.mp h
+    subst M
+    exact hn inferInstance
+  have h₂ : M.index ≠ 2 := fun h => hn (M.normal_of_index_eq_two h)
+  omega
+
+theorem index_injective_over {G : Type*} [Group G] [Finite G]
+    (H : Subgroup G)
+    (unique : ∀ K L : Subgroup G, H ≤ K → H ≤ L → Nat.card K = Nat.card L → K = L)
+    {K L : Subgroup G} (hK : H ≤ K) (hL : H ≤ L) (hi : K.index = L.index) : K = L := by
+  apply unique K L hK hL
+  apply Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero K.index_ne_zero_of_finite)
+  rw [K.card_mul_index, hi, L.card_mul_index]
+
+theorem exists_generator_avoiding_of_reciprocal_lt {G : Type*} [Group G] [Finite G]
+    (N : Subgroup G) [N.Normal] (S : Finset (Subgroup G))
+    (hS : ∀ M ∈ S, IsCoatom M) (x : G) (hx : N ⊔ Subgroup.zpowers x = ⊤)
+    (small : (∑ M ∈ S, (1 : ℚ) / M.index) < 1) :
+    ∃ g : G, N ⊔ Subgroup.zpowers g = ⊤ ∧ ∀ M ∈ S, g ∉ M := by
+  classical
+  let : Fintype G := Fintype.ofFinite G
+  let B (M : Subgroup G) : Finset N := Finset.univ.filter (fun z => (z : G) * x ∈ M)
+  have bound (M : Subgroup G) (hM : M ∈ S) :
+      ((B M).card : ℚ) ≤ (Nat.card N : ℚ) * (1 / (M.index : ℚ)) := by
+    have h : (B M).card * M.index ≤ Nat.card N := by
+      simpa [B, Nat.card_eq_fintype_card, Fintype.card_subtype] using
+        card_bad_lifts_mul_index_le N M x (hS M hM) hx
+    have hq : ((B M).card : ℚ) * (M.index : ℚ) ≤ (Nat.card N : ℚ) := by exact_mod_cast h
+    have pos : (0 : ℚ) < M.index := by exact_mod_cast Nat.pos_of_ne_zero M.index_ne_zero_of_finite
+    simpa [div_eq_mul_inv] using (le_div_iff₀ pos).mpr hq
+  have hn : (0 : ℚ) < Nat.card N := by exact_mod_cast (Nat.card_pos (α := N))
+  have hcard : ((S.biUnion B).card : ℚ) < (Nat.card N : ℚ) := by
+    calc
+      _ ≤ ∑ M ∈ S, ((B M).card : ℚ) := by exact_mod_cast (Finset.card_biUnion_le (s := S) (t := B))
+      _ ≤ ∑ M ∈ S, (Nat.card N : ℚ) * (1 / (M.index : ℚ)) := Finset.sum_le_sum bound
+      _ = (Nat.card N : ℚ) * ∑ M ∈ S, (1 : ℚ) / M.index := by rw [Finset.mul_sum]
+      _ < (Nat.card N : ℚ) * 1 := mul_lt_mul_of_pos_left small hn
+      _ = (Nat.card N : ℚ) := mul_one _
+  have hlt : (S.biUnion B).card < (Finset.univ : Finset N).card := by
+    rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
+    exact_mod_cast hcard
+  obtain ⟨z, _, hz⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
+  refine ⟨(z : G) * x, ?_, ?_⟩
+  · have hxmem : x ∈ N ⊔ Subgroup.zpowers ((z : G) * x) := by
+      have h₁ : (z : G)⁻¹ ∈ N ⊔ Subgroup.zpowers ((z : G) * x) :=
+        Subgroup.mem_sup_left (N.inv_mem z.property)
+      have h₂ : (z : G) * x ∈ N ⊔ Subgroup.zpowers ((z : G) * x) :=
+        Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
+      simpa [mul_assoc] using (N ⊔ Subgroup.zpowers ((z : G) * x)).mul_mem h₁ h₂
+    apply top_unique
+    rw [← hx]
+    exact sup_le le_sup_left (Subgroup.zpowers_le.mpr hxmem)
+  · intro M hM hmem
+    apply hz
+    exact Finset.mem_biUnion.mpr ⟨M, hM, by simpa [B] using hmem⟩
+
+theorem relative_cyclic_of_small_exceptional_sum {G : Type*} [Group G] [Finite G]
+    (H : Subgroup G) (S : Finset (Subgroup G))
+    (unique : ∀ K L : Subgroup G, H ≤ K → H ≤ L → Nat.card K = Nat.card L → K = L)
+    (hS : ∀ M ∈ S, IsCoatom M)
+    (normal : ∀ K : Subgroup G, IsCoatom K → H ≤ K → K ∉ S → K.Normal)
+    (small : (∑ M ∈ S, (1 : ℚ) / M.index) < 1) :
+    ∃ g : G, H ⊔ Subgroup.zpowers g = ⊤ := by
+  classical
+  let I := {K : Subgroup G // IsCoatom K ∧ H ≤ K ∧ K ∉ S}
+  let N : Subgroup G := ⨅ K : I, K.val
+  have hHN : H ≤ N := le_iInf fun K => K.property.2.1
+  have : N.Normal := Subgroup.normal_iInf_normal fun K =>
+    normal K.val K.property.1 K.property.2.1 K.property.2.2
+  obtain ⟨x, hx⟩ := relative_cyclic_of_normal N
+    (fun K L hK hL h => unique K L (hHN.trans hK) (hHN.trans hL) h)
+  obtain ⟨g, hg, avoid⟩ := exists_generator_avoiding_of_reciprocal_lt N S hS x hx small
+  refine ⟨g, ?_⟩
+  rcases eq_top_or_exists_le_coatom (H ⊔ Subgroup.zpowers g) with h | ⟨K, hK, hle⟩
+  · exact h
+  · have hHK : H ≤ K := le_sup_left.trans hle
+    have hgK : g ∈ K := hle (Subgroup.mem_sup_right (Subgroup.mem_zpowers g))
+    have hKS : K ∉ S := fun hmem => avoid K hmem hgK
+    have hNK : N ≤ K := iInf_le (fun L : I => L.val) ⟨K, hK, hHK, hKS⟩
+    have htop : ⊤ ≤ K := by
+      rw [← hg]
+      exact sup_le hNK (Subgroup.zpowers_le.mpr hgK)
+    exact False.elim (hK.ne_top (top_unique htop))
+
+/-- Under the order-uniqueness hypothesis, four non-normal maximal overgroups still suffice. -/
+theorem relative_cyclic_of_at_most_four_nonnormal {G : Type*} [Group G] [Finite G]
+    (H : Subgroup G)
+    (unique : ∀ K L : Subgroup G, H ≤ K → H ≤ L → Nat.card K = Nat.card L → K = L)
+    (few : Nat.card {M : Subgroup G // IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal} ≤ 4) :
+    ∃ g : G, H ⊔ Subgroup.zpowers g = ⊤ := by
+  classical
+  let : Fintype G := Fintype.ofFinite G
+  let S : Finset (Subgroup G) := Finset.univ.filter (fun M => IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal)
+  have mem (M : Subgroup G) : M ∈ S ↔ IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal := by simp [S]
+  have hcard : S.card ≤ 4 := by
+    simpa [S, Nat.card_eq_fintype_card, Fintype.card_subtype] using few
+  have inj : Set.InjOn (fun M : Subgroup G => M.index) (S : Set (Subgroup G)) := by
+    intro K hK L hL h
+    exact index_injective_over H unique ((mem K).mp hK).2.1 ((mem L).mp hL).2.1 h
+  have lower : ∀ d ∈ S.image (fun M => M.index), 3 ≤ d := by
+    intro d hd
+    obtain ⟨M, hM, rfl⟩ := Finset.mem_image.mp hd
+    exact three_le_index_of_nonnormal M ((mem M).mp hM).2.2
+  have bound : (∑ M ∈ S, (1 : ℚ) / M.index) ≤ 19 / 20 := by
+    have h := reciprocal_sum_le_four (S.image (fun M => M.index)) lower
+      (Finset.card_image_le.trans hcard)
+    rwa [Finset.sum_image inj] at h
+  apply relative_cyclic_of_small_exceptional_sum H S unique
+    (fun M hM => ((mem M).mp hM).1)
+  · intro K hK hHK hKS
+    by_contra hn
+    exact hKS ((mem K).mpr ⟨hK, hHK, hn⟩)
+  · linarith
+
+
+/-- Exactly five non-normal maximal overgroups, with reciprocal indices summing to at least one. -/
 def H1 : Prop :=
-  ∀ (G : Type) [Group G] [Finite G] (H : Subgroup G), ¬ H.Normal →
+  ∀ (G : Type) [Group G] [Fintype G] (H : Subgroup G), ¬ H.Normal →
     (∀ K L : Subgroup G, H ≤ K → H ≤ L → Nat.card K = Nat.card L → K = L) →
-    let bad := fun K : Subgroup G => IsCoatom K ∧ H ≤ K ∧ ¬ K.Normal
-    (∃ M₁ M₂ : Subgroup G, M₁ ≠ M₂ ∧ bad M₁ ∧ bad M₂ ∧
-      ∀ K : Subgroup G, bad K → K = M₁ ∨ K = M₂) →
+    let bad := Finset.univ.filter (fun M : Subgroup G => IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal)
+    bad.card = 5 → (1 : ℚ) ≤ ∑ M ∈ bad, (1 : ℚ) / M.index →
     ∃ g : G, H ⊔ Subgroup.zpowers g = ⊤
 
-/-- The residual case with at least three non-normal maximal overgroups. -/
+/-- At least six non-normal maximal overgroups, with reciprocal indices summing to at least one. -/
 def H2 : Prop :=
-  ∀ (G : Type) [Group G] [Finite G] (H : Subgroup G), ¬ H.Normal →
+  ∀ (G : Type) [Group G] [Fintype G] (H : Subgroup G), ¬ H.Normal →
     (∀ K L : Subgroup G, H ≤ K → H ≤ L → Nat.card K = Nat.card L → K = L) →
-    let bad := fun K : Subgroup G => IsCoatom K ∧ H ≤ K ∧ ¬ K.Normal
-    (∃ M₁ M₂ M₃ : Subgroup G, M₁ ≠ M₂ ∧ M₁ ≠ M₃ ∧ M₂ ≠ M₃ ∧
-      bad M₁ ∧ bad M₂ ∧ bad M₃) →
+    let bad := Finset.univ.filter (fun M : Subgroup G => IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal)
+    6 ≤ bad.card → (1 : ℚ) ≤ ∑ M ∈ bad, (1 : ℚ) / M.index →
     ∃ g : G, H ⊔ Subgroup.zpowers g = ⊤
 
 theorem main : H1 → H2 → OMA.R_mo_206188_R1.H2 := by
-  intro two three G _ _ H hH unique
+  intro five six G _ _ H hH unique
   classical
-  let bad := fun K : Subgroup G => IsCoatom K ∧ H ≤ K ∧ ¬ K.Normal
-  by_cases hex : ∃ M₁ M₂ : Subgroup G, bad M₁ ∧ bad M₂ ∧ M₁ ≠ M₂
-  · obtain ⟨M₁, M₂, h₁, h₂, hne⟩ := hex
-    by_cases cover : ∀ K : Subgroup G, bad K → K = M₁ ∨ K = M₂
-    · exact two G H hH unique ⟨M₁, M₂, hne, h₁, h₂, cover⟩
-    · push Not at cover
-      obtain ⟨M₃, h₃, h₃₁, h₃₂⟩ := cover
-      exact three G H hH unique ⟨M₁, M₂, M₃, hne, h₃₁.symm, h₃₂.symm, h₁, h₂, h₃⟩
-  · apply relative_cyclic_of_at_most_one_nonnormal H unique
-    intro K L hK hL hHK hHL hKn hLn
-    by_contra hne
-    exact hex ⟨K, L, ⟨hK, hHK, hKn⟩, ⟨hL, hHL, hLn⟩, hne⟩
+  let : Fintype G := Fintype.ofFinite G
+  let bad := Finset.univ.filter (fun M : Subgroup G => IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal)
+  have mem (M : Subgroup G) : M ∈ bad ↔ IsCoatom M ∧ H ≤ M ∧ ¬ M.Normal := by simp [bad]
+  by_cases hsum : (∑ M ∈ bad, (1 : ℚ) / M.index) < 1
+  · apply relative_cyclic_of_small_exceptional_sum H bad unique
+      (fun M hM => ((mem M).mp hM).1)
+    · intro K hK hHK hKb
+      by_contra hn
+      exact hKb ((mem K).mpr ⟨hK, hHK, hn⟩)
+    · exact hsum
+  · have hge : (1 : ℚ) ≤ ∑ M ∈ bad, (1 : ℚ) / M.index := le_of_not_gt hsum
+    by_cases few : bad.card ≤ 4
+    · apply relative_cyclic_of_at_most_four_nonnormal H unique
+      simpa [bad, Nat.card_eq_fintype_card, Fintype.card_subtype] using few
+    · by_cases exact_five : bad.card = 5
+      · exact five G H hH unique exact_five hge
+      · exact six G H hH unique (by change 6 ≤ bad.card; omega) hge
 
 end OMA.R_mo_206188_R1_H2_R1
