@@ -1,22 +1,7 @@
 import OMAStatements.S_mo_123348
-import Mathlib
-
-namespace OMA.Aux_mo_123348
 open Polynomial
-
 noncomputable abbrev K := AlgebraicClosure ℚ
-
-theorem key : ¬ (∀ (k : Type) [Field k] [IsAlgClosed k]
-    (R : Type) [CommRing R] [IsDomain R] [Algebra k R] [Algebra.FiniteType k R]
-    (I : Ideal R) [I.IsPrime]
-    (A B C : Type)
-    [AddCommGroup A] [Module R A] [Module.Finite R A]
-    [AddCommGroup B] [Module R B] [Module.Finite R B]
-    [AddCommGroup C] [Module R C] [Module (R ⧸ I) C] [IsScalarTower R (R ⧸ I) C]
-    [Module.Finite (R ⧸ I) C] [Module.Projective (R ⧸ I) C]
-    (f : A →ₗ[R] B) (g : B →ₗ[R] C),
-    Function.Injective f → Function.Exact f g → Function.Surjective g →
-    Function.Injective (f.rTensor (R ⧸ I))) := by
+theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_123348.main) := by
   intro h
   let R := K[X]
   let I : Ideal R := Ideal.span {(X : K[X])}
@@ -51,6 +36,3 @@ theorem key : ¬ (∀ (k : Type) [Field k] [IsAlgClosed k]
   have h2 := this (h1.trans (map_zero _).symm)
   have h3 := congrArg (TensorProduct.lid R (R ⧸ I)) h2
   simp at h3
-end OMA.Aux_mo_123348
-
-theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_123348.main) := OMA.Aux_mo_123348.key
