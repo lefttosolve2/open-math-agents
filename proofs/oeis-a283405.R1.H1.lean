@@ -14,20 +14,16 @@ namespace Rule637
 
 open PowerSeries
 
-
 def step (s : ℤ → ℤ → Bool) (x y : ℤ) : Bool :=
   Nat.testBit 637 ((s x y).toNat + 2 * ((s (x - 1) y).toNat + (s (x + 1) y).toNat +
     (s x (y - 1)).toNat + (s x (y + 1)).toNat))
-
 
 def state : ℕ → ℤ → ℤ → Bool
   | 0 => fun x y => decide (x = 0 ∧ y = 0)
   | n + 1 => step (state n)
 
-
 def a (n : ℕ) : ℕ :=
   ∑ i ∈ Finset.range (n + 1), (state n (i : ℤ) 0).toNat * 10 ^ (n - i)
-
 
 section StripProof_S_oeis_a283405
 open Rule637
@@ -428,67 +424,6 @@ lemma state_eq_cfg (t : ℕ) : state t = evalBox (cfg t).2 t (cfg t).1 := by
           evalBox_out _ _ _ x (y - 1) (by omega),
           evalBox_out _ _ _ x (y + 1) (by omega)]
 
-def sumUp (f : ℕ → ℕ) : ℕ → ℕ
-  | 0 => 0
-  | k + 1 => sumUp f k + f k
-
-lemma sum_range_eq_sumUp (f : ℕ → ℕ) (k : ℕ) :
-    (∑ i ∈ Finset.range k, f i) = sumUp f k := by
-  induction k with
-  | zero => simp [sumUp]
-  | succ k ih => rw [Finset.sum_range_succ, ih, sumUp]
-
-def aFromCfg (t : ℕ) (c : Bool × List (List Bool)) : ℕ :=
-  sumUp (fun i => (evalBox c.2 t c.1 (i : ℤ) 0).toNat * 10 ^ (t - i)) (t + 1)
-
-lemma a_eq_aFromCfg (t : ℕ) : a t = aFromCfg t (cfg t) := by
-  unfold a aFromCfg
-  rw [state_eq_cfg, sum_range_eq_sumUp]
-
-def checkInitAux : ℕ → Bool × List (List Bool) → List ℕ → Bool
-  | _, _, [] => true
-  | t, c, v :: vs => (aFromCfg t c == v) && checkInitAux (t + 1) (nextCfg t c) vs
-
-lemma checkInitAux_ok (t : ℕ) (vals : List ℕ) (h : checkInitAux t (cfg t) vals = true) :
-    ∀ i, i < vals.length → a (t + i) = lookupL vals i 0 := by
-  induction vals generalizing t with
-  | nil => intro i hi; simp at hi
-  | cons v vs ih =>
-    simp only [checkInitAux, Bool.and_eq_true, beq_iff_eq] at h
-    intro i hi
-    cases i with
-    | zero =>
-      simp only [Nat.add_zero, lookupL]
-      rw [a_eq_aFromCfg]; exact h.1
-    | succ j =>
-      simp only [List.length_cons, Nat.succ_lt_succ_iff] at hi
-      simp only [lookupL]
-      have hj := ih (t + 1) h.2 j hi
-      have ht : t + (j + 1) = t + 1 + j := by omega
-      rw [ht]; exact hj
-
-def initList : List ℕ :=
-  [1, 1, 1,
-   1101, 10001, 11101,
-   110001, 1111101, 1110001,
-   1101111101, 10001110001, 11111111101,
-   111111110001, 1111111111101, 11111111110001,
-   111111111111101, 1111111111110001, 11111111111111101,
-   111111111111110001, 1111111111111111101, 11111111111111110001,
-   111111111111111111101, 1111111111111111110001, 11111111111111111111101,
-   111111111111111111110001, 1111111111111111111111101, 11111111111111111111110001,
-   111111111111111111111111101, 1111111111111111111111110001, 11111111111111111111111111101,
-   11111111111111111111111110001, 11111111111111111111111111111101, 111111111111111111111111111110001,
-   1111111111111111111111111111111101]
-
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 200000 in
-lemma init_ok : checkInitAux 0 (cfg 0) initList = true := by decide
-
-lemma initial_value (n : ℕ) (hn : n ≤ 33) : a n = lookupL initList n 0 := by
-  have h := checkInitAux_ok 0 initList init_ok n (by change n < 34; omega)
-  simpa using h
-
 -- 3. Moving right-front triangle T_5
 def evalTri (tr : List (List Bool)) (dx y : ℤ) : Bool :=
   if 0 ≤ dx ∧ dx ≤ 5 ∧ -dx ≤ y ∧ y ≤ dx then
@@ -663,7 +598,7 @@ lemma strip_hold (t : ℕ) (ht : 31 ≤ t) :
       · rw [← state_neg_x (31 + (k + 1)) x 0]
         exact hwlog (-x) (by omega) (by cases abs_cases x <;> omega)
 
--- 5. Telescopic difference, recurrence, and generating function
+-- 5. Telescopic difference and recurrence
 def tailVal (r : ℕ) : ℤ :=
   ∑ j ∈ Finset.range 4,
     ((evalTri (triSeq r) ((4 - 1 - j : ℕ) : ℤ) 0).toNat : ℤ) * 10 ^ (4 - 1 - j)
@@ -743,44 +678,6 @@ lemma rec_claim (n : ℕ) (hn : 33 < n) :
   rw [show n - 2 - 1 = n - 3 by omega] at h
   linarith
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1600000 in
-lemma gf_claim :
-    PowerSeries.mk (fun n => (a n : ℚ)) * ((X - 1) * (X + 1) * (10 * X - 1)) =
-      C (-11000000000000000000000000000000 : ℚ) * X ^ 33
-      + C (100000000000000000000000000000 : ℚ) * X ^ 32
-      + C (11000000000000000000000000000000 : ℚ) * X ^ 31
-      + C (-100000000000000000000000000000 : ℚ) * X ^ 30
-      + C (88900000000 : ℚ) * X ^ 13
-      + C (1010000000 : ℚ) * X ^ 12
-      + C (-89990000000 : ℚ) * X ^ 11
-      + C (-1000000000 : ℚ) * X ^ 10
-      + C (1090000000 : ℚ) * X ^ 9
-      + C (-10000000 : ℚ) * X ^ 8
-      + C (100000 : ℚ) * X ^ 7
-      + C (-90000 : ℚ) * X ^ 5
-      + C (-1000 : ℚ) * X ^ 4
-      + C (1100 : ℚ) * X ^ 3
-      + C (-10 : ℚ) * X ^ 2
-      + C (-9 : ℚ) * X ^ 1 + 1 := by
-  let s := PowerSeries.mk (fun n => (a n : ℚ))
-  have hring : s * ((X - 1) * (X + 1) * (10 * X - 1)) =
-      C (1 : ℚ) * (s * X ^ 0) + C (-10 : ℚ) * (s * X ^ 1) + C (-1 : ℚ) * (s * X ^ 2) + C (10 : ℚ) * (s * X ^ 3) := by
-    simp only [map_neg, map_one, map_ofNat]; ring
-  rw [hring]
-  ext n
-  simp only [map_add, coeff_C_mul]
-  simp only [coeff_mul_X_pow', coeff_X_pow, coeff_one, s, coeff_mk]
-  by_cases hn : n ≤ 33
-  · simp only [initial_value _ hn, initial_value (n-0) (by omega : n-0≤33),
-      initial_value (n-1) (by omega : n-1≤33), initial_value (n-2) (by omega : n-2≤33),
-      initial_value (n-3) (by omega : n-3≤33)]
-    interval_cases n <;> decide +kernel
-  · have hrec : (a n : ℚ) = 10 * a (n-1) + a (n-2) - 10 * a (n-3) := by
-      exact_mod_cast rec_claim n (by omega)
-    simp only [if_neg (show n ≠ 33 by omega), if_neg (show n ≠ 32 by omega), if_neg (show n ≠ 31 by omega), if_neg (show n ≠ 30 by omega), if_neg (show n ≠ 13 by omega), if_neg (show n ≠ 12 by omega), if_neg (show n ≠ 11 by omega), if_neg (show n ≠ 10 by omega), if_neg (show n ≠ 9 by omega), if_neg (show n ≠ 8 by omega), if_neg (show n ≠ 7 by omega), if_neg (show n ≠ 5 by omega), if_neg (show n ≠ 4 by omega), if_neg (show n ≠ 3 by omega), if_neg (show n ≠ 2 by omega), if_neg (show n ≠ 1 by omega), if_neg (show n ≠ 0 by omega), if_pos (show 0 ≤ n by omega), if_pos (show 1 ≤ n by omega), if_pos (show 2 ≤ n by omega), if_pos (show 3 ≤ n by omega), Nat.sub_zero, mul_zero, add_zero]
-    linarith
-
 end StripProof_S_oeis_a283405
 lemma cell_bridge (n : ℕ) (x y : ℤ) : OMA.S_oeis_a283405.cell 637 n x y = state n x y := by
   induction n generalizing x y with
@@ -800,18 +697,11 @@ lemma value_bridge (n : ℕ) : OMA.S_oeis_a283405.a n = (a n : ℤ) := by
   · simp [h]
   · simp [Bool.eq_false_iff.mpr h]
 
-
 end Rule637
 
 open Rule637
 
-theorem OMA.tgt_full : type_of% @OMA.S_oeis_a283405.main := by
+theorem OMA.solution : OMA.R_oeis_a283405_R1.H1 := by
+  intro n hn
   simp only [value_bridge, Int.cast_natCast]
-  refine ⟨?_, ?_⟩
-  · intro n hn
-    exact_mod_cast rec_claim n hn
-  · rw [gf_claim]
-    simp only [map_neg, map_ofNat, pow_one]
-    ring
-
-theorem OMA.solution : OMA.R_oeis_a283405_R1.H1 := OMA.tgt_full.1
+  exact_mod_cast rec_claim n hn
