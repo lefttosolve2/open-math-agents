@@ -1,49 +1,218 @@
 import OMAReductions.R_Erdos396_erdos_396_R2_H2_R3_H2_R1_H3_R1_H2_R2
 
--- Step Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R1.H2.R1.H2.R3.H1: hypothesis H1 of reduction Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R1.H2.R1.H2.R3
+open Finset
 
-/-! Induction on d. The map c to (c mod p, c / p) is injective. It sends the (d+1)-digit set into range((p+1)/2) times the d-digit set, since 2(c mod p) < p forces c mod p < (p+1)/2 and the digits of c/p are the higher digits of c. So each extra digit multiplies the count by at most (p+1)/2. -/
+namespace OMATplA6de
 
-theorem OMA.p5_step (p d : ℕ) (hp : 2 ≤ p)
-    {_i1 : DecidablePred fun c => ∀ r ∈ Finset.range (d + 1), 2 * ((c / p ^ r) % p) < p}
-    {_i2 : DecidablePred fun c => ∀ r ∈ Finset.range d, 2 * ((c / p ^ r) % p) < p} :
-    ((Finset.range (p ^ (d + 1))).filter
-        (fun c => ∀ r ∈ Finset.range (d + 1), 2 * ((c / p ^ r) % p) < p)).card ≤
-      ((p + 1) / 2) *
-        ((Finset.range (p ^ d)).filter (fun c => ∀ r ∈ Finset.range d, 2 * ((c / p ^ r) % p) < p)).card := by
-  have hp0 : 0 < p := by omega
-  calc _ ≤ ((Finset.range ((p + 1) / 2)) ×ˢ ((Finset.range (p ^ d)).filter
-          (fun c => ∀ r ∈ Finset.range d, 2 * ((c / p ^ r) % p) < p))).card := by
-        apply Finset.card_le_card_of_injOn (fun c => (c % p, c / p))
-        · intro c hc
-          have hc' := Finset.mem_coe.mp hc
-          rw [Finset.mem_filter, Finset.mem_range] at hc'
-          obtain ⟨hlt, hall⟩ := hc'
-          apply Finset.mem_coe.mpr
-          rw [Finset.mem_product, Finset.mem_filter, Finset.mem_range, Finset.mem_range]
-          refine ⟨?_, ?_, ?_⟩
-          · have h0 := hall 0 (by simp)
-            rw [pow_zero, Nat.div_one] at h0
-            show c % p < (p + 1) / 2
-            omega
-          · show c / p < p ^ d
-            rw [Nat.div_lt_iff_lt_mul hp0, ← pow_succ]
-            exact hlt
-          · intro r hr
-            have h1 := hall (r + 1) (by simp at hr ⊢; omega)
-            show 2 * ((c / p / p ^ r) % p) < p
-            rw [Nat.div_div_eq_div_mul, ← pow_succ']
-            exact h1
-        · intro a _ b _ hab
-          simp only [Prod.mk.injEq] at hab
-          rw [← Nat.mod_add_div a p, ← Nat.mod_add_div b p, hab.1, hab.2]
-    _ = _ := by rw [Finset.card_product, Finset.card_range]
 
-theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R3_H2_R1_H3_R1_H2_R2.H1 := by
+theorem sumVal (p L : ℕ) [Fact p.Prime] :
+    ∑ i ∈ range L, padicValNat p (i + 1) = padicValNat p L.factorial := by
+  induction L with
+  | zero => simp
+  | succ L ih =>
+    rw [sum_range_succ, ih, Nat.factorial_succ,
+      padicValNat.mul (Nat.succ_ne_zero L) (Nat.factorial_ne_zero L), add_comm]
+
+theorem padicValNat_sub_le_of_dvd_succ {p n i L : ℕ} (hp : p.Prime) (hi : i < n)
+    (hdvd : p ^ L ∣ n + 1) (hlt : padicValNat p (i + 1) < L) :
+    padicValNat p (n - i) ≤ padicValNat p (i + 1) := by
+  have : Fact p.Prime := ⟨hp⟩
+  set v := padicValNat p (i + 1)
+  by_contra hgt
+  have hv1 : v + 1 ≤ padicValNat p (n - i) := by omega
+  have hdvd_sub : p ^ (v + 1) ∣ n - i := by
+    rw [padicValNat_dvd_iff_le (by omega : n - i ≠ 0)]
+    exact hv1
+  have hdvd_n1 : p ^ (v + 1) ∣ n + 1 :=
+    (Nat.pow_dvd_pow p (by omega : v + 1 ≤ L)).trans hdvd
+  have hsum : (n - i) + (i + 1) = n + 1 := by omega
+  have hdvd_i1 : p ^ (v + 1) ∣ i + 1 :=
+    (Nat.dvd_add_right hdvd_sub).mp (hsum.symm ▸ hdvd_n1)
+  have hle : v + 1 ≤ padicValNat p (i + 1) :=
+    (padicValNat_dvd_iff_le (Nat.succ_ne_zero i)).mp hdvd_i1
+  omega
+
+theorem f5 : ∀ p k n : ℕ, p.Prime → k < n → p ^ (k + 1) ∣ n + 1 →
+    ∑ i ∈ range (k + 1), padicValNat p (n - i) ≤ k + 1 := by
+  intro p k n hp hkn hd
+  have : Fact p.Prime := ⟨hp⟩
+  have hterm : ∀ i ∈ range (k + 1), padicValNat p (n - i) ≤ padicValNat p (i + 1) := by
+    intro i hi
+    have hik : i ≤ k := Nat.lt_succ_iff.mp (mem_range.mp hi)
+    have hlt : padicValNat p (i + 1) < k + 1 := by
+      have h1 : p ^ padicValNat p (i + 1) ≤ i + 1 :=
+        Nat.le_of_dvd (Nat.succ_pos i) pow_padicValNat_dvd
+      have h2 : k + 1 < p ^ (k + 1) := Nat.lt_pow_self hp.one_lt
+      by_contra hc
+      push_neg at hc
+      have := Nat.pow_le_pow_right hp.pos hc
+      omega
+    exact padicValNat_sub_le_of_dvd_succ hp (by omega) hd hlt
+  calc ∑ i ∈ range (k + 1), padicValNat p (n - i)
+      ≤ ∑ i ∈ range (k + 1), padicValNat p (i + 1) := sum_le_sum hterm
+    _ = padicValNat p (k + 1).factorial := sumVal p (k + 1)
+    _ ≤ k + 1 := by
+      have h := sub_one_mul_padicValNat_factorial (p := p) (k + 1)
+      have hp1 : 1 ≤ p - 1 := by have := hp.two_le; omega
+      have : padicValNat p (k + 1).factorial ≤ (p - 1) * padicValNat p (k + 1).factorial :=
+        Nat.le_mul_of_pos_left _ hp1
+      omega
+
+section SqSieve
+open scoped Classical
+
+
+theorem f21 : ∀ p d : ℕ, 2 ≤ p → ((Finset.range (p ^ d)).filter
+    (fun c => ∀ r ∈ Finset.range d, 2 * ((c / p ^ r) % p) < p)).card ≤ ((p + 1) / 2) ^ d := by
   intro p d hp
   induction d with
   | zero => simp
   | succ d ih =>
-    calc _ ≤ _ := OMA.p5_step p d hp
-      _ ≤ (p + 1) / 2 * ((p + 1) / 2) ^ d := Nat.mul_le_mul_left _ ih
-      _ = ((p + 1) / 2) ^ (d + 1) := by rw [pow_succ']
+    have hp0 : 0 < p := by omega
+    set A := (range p).filter (fun a => 2 * a < p) with hA
+    set Sd := (range (p ^ d)).filter (fun c => ∀ r ∈ range d, 2 * ((c / p ^ r) % p) < p) with hSd
+    have hsub : (range (p ^ (d + 1))).filter (fun c => ∀ r ∈ range (d + 1), 2 * ((c / p ^ r) % p) < p)
+        ⊆ (A ×ˢ Sd).image (fun x => x.1 + p * x.2) := by
+      intro c hc
+      simp only [mem_filter, mem_range] at hc
+      obtain ⟨hcl, hcr⟩ := hc
+      rw [mem_image]
+      refine ⟨(c % p, c / p), ?_, ?_⟩
+      · simp only [mem_product, hA, hSd, mem_filter, mem_range]
+        refine ⟨⟨Nat.mod_lt _ hp0, ?_⟩, ?_, ?_⟩
+        · have := hcr 0 (by omega)
+          simpa using this
+        · rw [Nat.div_lt_iff_lt_mul hp0]
+          rw [pow_succ] at hcl
+          exact hcl
+        · intro r hr
+          have := hcr (r + 1) (by omega)
+          rwa [Nat.div_div_eq_div_mul, ← pow_succ']
+      · simp only
+        exact Nat.mod_add_div c p
+    have hAc : A.card ≤ (p + 1) / 2 := by
+      calc A.card ≤ (range ((p + 1) / 2)).card := by
+            apply card_le_card
+            intro a ha
+            simp only [hA, mem_filter, mem_range] at ha ⊢
+            omega
+        _ = (p + 1) / 2 := card_range _
+    calc _ ≤ ((A ×ˢ Sd).image (fun x => x.1 + p * x.2)).card := by convert card_le_card hsub
+      _ ≤ (A ×ˢ Sd).card := card_image_le
+      _ = A.card * Sd.card := card_product _ _
+      _ ≤ ((p + 1) / 2) * ((p + 1) / 2) ^ d := Nat.mul_le_mul hAc ih
+      _ = ((p + 1) / 2) ^ (d + 1) := by ring
+
+end SqSieve
+
+
+theorem f11 : ∀ p n : ℕ, p.Prime → (∃ r : ℕ, p ≤ 2 * (n / p ^ r % p)) →
+    ∃ j : ℕ, 1 ≤ j ∧ p ^ j ≤ 2 * (n % p ^ j) := by
+  intro p n _ ⟨r, hr⟩
+  refine ⟨r + 1, by omega, ?_⟩
+  rw [Nat.mod_pow_succ, pow_succ]
+  calc p ^ r * p = p * p ^ r := by ring
+    _ ≤ 2 * (n / p ^ r % p) * p ^ r := Nat.mul_le_mul_right _ hr
+    _ = 2 * (p ^ r * (n / p ^ r % p)) := by ring
+    _ ≤ 2 * (n % p ^ r + p ^ r * (n / p ^ r % p)) := Nat.mul_le_mul_left 2 (Nat.le_add_left _ _)
+
+section Popcount
+
+
+theorem pc_count_one_eq_sum : ∀ l : List ℕ, (∀ x ∈ l, x < 2) → l.count 1 = l.sum
+  | [], _ => rfl
+  | a :: l, h => by
+    have ha : a < 2 := h a (by simp)
+    have ih := pc_count_one_eq_sum l (fun x hx => h x (by simp [hx]))
+    rw [List.count_cons, List.sum_cons, ih]
+    interval_cases a <;> simp <;> omega
+
+theorem f18 : ∀ m : ℕ, (Nat.factorial m).factorization 2 + (Nat.digits 2 m).count 1 = m := by
+  intro m
+  haveI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have h := sub_one_mul_padicValNat_factorial (p := 2) m
+  have hle := Nat.digit_sum_le 2 m
+  have hc : (Nat.digits 2 m).count 1 = (Nat.digits 2 m).sum :=
+    pc_count_one_eq_sum _ (fun x hx => Nat.digits_lt_base (by norm_num) hx)
+  rw [Nat.factorization_def _ Nat.prime_two, hc]
+  simp only [show (2:ℕ) - 1 = 1 from rfl, one_mul] at h
+  omega
+
+
+end Popcount
+
+section KummerDigit
+
+
+theorem kd_aux (p n : ℕ) (hp : 0 < p) :
+    ∀ j : ℕ, (∀ r < j, 2 * ((n / p ^ r) % p) < p) → 2 * (n % p ^ j) < p ^ j := by
+  intro j
+  induction j with
+  | zero => intro _; simp [Nat.mod_one]
+  | succ j ih =>
+    intro h
+    have h1 : 2 * (n % p ^ j) < p ^ j := ih (fun r hr => h r (by omega))
+    have h2 : 2 * ((n / p ^ j) % p) < p := h j (by omega)
+    have e : n % p ^ (j + 1) = n % p ^ j + p ^ j * ((n / p ^ j) % p) := Nat.mod_pow_succ
+    have m : p ^ j * (2 * ((n / p ^ j) % p) + 1) ≤ p ^ j * p := Nat.mul_le_mul_left _ h2
+    have e2 : p ^ j * (2 * ((n / p ^ j) % p) + 1) = 2 * (p ^ j * ((n / p ^ j) % p)) + p ^ j := by ring
+    have e3 : p ^ (j + 1) = p ^ j * p := pow_succ p j
+    rw [e, e3]
+    omega
+
+theorem kd_carry_to_digit : ∀ p n : ℕ, p.Prime → (∃ j : ℕ, 1 ≤ j ∧ p ^ j ≤ 2 * (n % p ^ j)) →
+    (p ≤ 2 * (n % p) ∨ ∃ r : ℕ, 1 ≤ r ∧ p ≤ 2 * ((n / p ^ r) % p)) := by
+  intro p n hp ⟨j, _, hc⟩
+  by_contra hne
+  push Not at hne
+  obtain ⟨h0, hr⟩ := hne
+  have hall : ∀ r < j, 2 * ((n / p ^ r) % p) < p := by
+    intro r _
+    rcases Nat.eq_zero_or_pos r with rfl | hr1
+    · simpa using h0
+    · exact hr r hr1
+  have := kd_aux p n hp.pos j hall
+  omega
+
+
+theorem kd_digit_to_carry (p m s : ℕ) (hr : p ≤ 2 * (m / p ^ s % p)) : p ^ (s + 1) ≤ 2 * (m % p ^ (s + 1)) := by
+  rw [Nat.mod_pow_succ, pow_succ]
+  calc p ^ s * p = p * p ^ s := by ring
+    _ ≤ 2 * (m / p ^ s % p) * p ^ s := Nat.mul_le_mul_right _ hr
+    _ = 2 * (p ^ s * (m / p ^ s % p)) := by ring
+    _ ≤ 2 * (m % p ^ s + p ^ s * (m / p ^ s % p)) := Nat.mul_le_mul_left 2 (Nat.le_add_left _ _)
+
+theorem f20 : ∀ p n : ℕ, p.Prime → (p ∣ n.centralBinom ↔ ∃ r : ℕ, p ≤ 2 * ((n / p ^ r) % p)) := by
+  intro p n hp
+  haveI := Fact.mk hp
+  have hv : padicValNat p n.centralBinom =
+      ((Finset.Ico 1 (Nat.log p (2 * n) + 1)).filter (fun i => p ^ i ≤ n % p ^ i + (2 * n - n) % p ^ i)).card := by
+    rw [Nat.centralBinom_eq_two_mul_choose]
+    exact padicValNat_choose (by omega) (by omega)
+  have hsub : 2 * n - n = n := by omega
+  rw [hsub] at hv
+  rw [dvd_iff_padicValNat_ne_zero (Nat.centralBinom_ne_zero n), hv, Ne, Finset.card_eq_zero,
+    ← Ne, ← Finset.nonempty_iff_ne_empty]
+  constructor
+  · rintro ⟨i, hi⟩
+    rw [Finset.mem_filter, Finset.mem_Ico] at hi
+    have hc : p ^ i ≤ 2 * (n % p ^ i) := by rw [two_mul]; exact hi.2
+    rcases kd_carry_to_digit p n hp ⟨i, hi.1.1, hc⟩ with h0 | ⟨r, _, hr⟩
+    · exact ⟨0, by simpa using h0⟩
+    · exact ⟨r, hr⟩
+  · rintro ⟨r, hr⟩
+    have hc := kd_digit_to_carry p n r hr
+    have hle : 2 * (n % p ^ (r + 1)) ≤ 2 * n := Nat.mul_le_mul_left 2 (Nat.mod_le _ _)
+    have hlog := Nat.le_log_of_pow_le hp.one_lt (hc.trans hle)
+    refine ⟨r + 1, ?_⟩
+    rw [Finset.mem_filter, Finset.mem_Ico]
+    refine ⟨⟨by omega, by omega⟩, ?_⟩
+    rw [← two_mul]; exact hc
+
+
+end KummerDigit
+
+
+end OMATplA6de
+
+theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R3_H2_R1_H3_R1_H2_R2.H1 := OMATplA6de.f21
