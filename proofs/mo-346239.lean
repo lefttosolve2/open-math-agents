@@ -1,6 +1,8 @@
 import OMAStatements.S_mo_346239
 import Mathlib
 
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/c71c63c050d573f79be5ed4267d5c02c347d51f5/proofs/mo-346239.lean (via LTS Wiki)
+-- The gcd and integral kernel arguments below are from the incumbent proof.
 namespace MO346239
 
 open Matrix
@@ -176,69 +178,33 @@ lemma K_pd {n : ℕ} (x : Fin n → ℝ) (hx : x ≠ 0) : 0 < Q (K n) x := by
   push_cast
   positivity
 
-lemma K_psd {n : ℕ} : (K n).PosSemidef := by
-  rw [psd_iff]
-  exact ⟨K_herm n, fun x => G_hadamard_psd _ (G_hadamard_psd _ (G_hadamard_psd _ H_psd)) x⟩
-
-lemma Kpow_psd {n : ℕ} (m : ℕ) : (Matrix.of fun i j => K n i j ^ m).PosSemidef := by
-  induction m with
-  | zero =>
-    rw [psd_iff]
-    refine ⟨IsHermitian.ext fun i j => by simp, fun x => ?_⟩
-    have : Q (Matrix.of fun i j => K n i j ^ 0) x = (∑ i, x i) ^ 2 := by
-      simp only [Q, of_apply, pow_zero, mul_one, sq, Finset.sum_mul_sum]
-    rw [this]
-    positivity
-  | succ m ih =>
-    have : (Matrix.of fun i j => K n i j ^ (m + 1)) = K n ⊙ (Matrix.of fun i j => K n i j ^ m) := by
-      ext i j
-      simp [pow_succ, mul_comm]
-    rw [this]
-    exact K_psd.hadamard ih
-
-lemma Q_exp {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (x : Fin n → ℝ) :
-    Q (Matrix.of fun i j => Real.exp (A i j)) x =
-      ∑' m : ℕ, Q (Matrix.of fun i j => A i j ^ m) x / (m.factorial : ℝ) := by
-  have hexp : ∀ t : ℝ, Real.exp t = ∑' m : ℕ, t ^ m / (m.factorial : ℝ) := by
-    intro t
-    rw [Real.exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum_div]
-  have hs : ∀ i j, Summable (fun m : ℕ => x i * (A i j ^ m / (m.factorial : ℝ)) * x j) :=
-    fun i j => ((Real.summable_pow_div_factorial _).mul_left _).mul_right _
-  have h1 : ∀ m : ℕ, Q (Matrix.of fun i j => A i j ^ m) x / (m.factorial : ℝ) =
-      ∑ i, ∑ j, x i * (A i j ^ m / (m.factorial : ℝ)) * x j := by
-    intro m
-    simp only [Q, of_apply, Finset.sum_div]
-    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-    ring
-  simp_rw [h1]
-  simp only [Q, of_apply]
-  rw [Summable.tsum_finsetSum (fun i _ => summable_sum fun j _ => hs i j)]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Summable.tsum_finsetSum (fun j _ => hs i j)]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [hexp, ← Summable.tsum_mul_left _ (Real.summable_pow_div_factorial _),
-    ← Summable.tsum_mul_right _ ((Real.summable_pow_div_factorial _).mul_left _)]
-
-lemma E_pd {n : ℕ} (x : Fin n → ℝ) (hx : x ≠ 0) :
-    0 < Q (Matrix.of fun i j => Real.exp (K n i j)) x := by
-  rw [Q_exp]
-  have hnn : ∀ m : ℕ, 0 ≤ Q (Matrix.of fun i j => K n i j ^ m) x / (m.factorial : ℝ) := fun m =>
-    div_nonneg (((psd_iff _).mp (Kpow_psd m)).2 x) (Nat.cast_nonneg _)
-  have hsum : Summable fun m : ℕ => Q (Matrix.of fun i j => K n i j ^ m) x / (m.factorial : ℝ) := by
-    have : (fun m : ℕ => Q (Matrix.of fun i j => K n i j ^ m) x / (m.factorial : ℝ)) =
-        fun m => ∑ i, ∑ j, x i * (K n i j ^ m / (m.factorial : ℝ)) * x j := by
-      funext m
-      simp only [Q, of_apply, Finset.sum_div]
-      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-      ring
-    rw [this]
-    exact summable_sum fun i _ => summable_sum fun j _ =>
-      ((Real.summable_pow_div_factorial _).mul_left _).mul_right _
-  have h1 := hsum.le_tsum 1 (fun j _ => hnn j)
-  have h2 : Q (Matrix.of fun i j => K n i j ^ 1) x / ((1 : ℕ).factorial : ℝ) = Q (K n) x := by
-    simp [Q]
-  rw [h2] at h1
-  exact lt_of_lt_of_le (K_pd x hx) h1
+/-- Applying the real exponential entry by entry preserves strict positive definiteness. -/
+lemma exp_entries_posDef {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef) :
+    (Matrix.of fun i j => Real.exp (A i j)).PosDef := by
+  let P (m : ℕ) := Matrix.of fun i j => A i j ^ m
+  have hp (m : ℕ) : (P m).PosSemidef := by
+    induction m with
+    | zero =>
+      simpa [P, vecMulVec, star_trivial] using
+        (posSemidef_vecMulVec_self_star (fun _ : Fin n => (1 : ℝ)))
+    | succ m ih => simpa [P, pow_succ, hadamard] using ih.hadamard hA.posSemidef
+  refine (pd_iff _).2 ⟨IsHermitian.ext (fun i j => ?_), fun x hx => ?_⟩
+  · simpa using congrArg Real.exp (hA.isHermitian.apply i j)
+  · have entry (i j : Fin n) : HasSum (fun m : ℕ => x i * (A i j ^ m / m.factorial) * x j)
+        (x i * Real.exp (A i j) * x j) := by
+      rw [Real.exp_eq_exp_ℝ]
+      exact ((NormedSpace.expSeries_div_hasSum_exp (A i j)).mul_left (x i)).mul_right (x j)
+    have series : HasSum (fun m : ℕ => Q (P m) x / m.factorial)
+        (Q (Matrix.of fun i j => Real.exp (A i j)) x) := by
+      apply (hasSum_sum (s := Finset.univ) fun i _ =>
+        hasSum_sum (s := Finset.univ) fun j _ => entry i j).congr_fun
+      intro m
+      simp only [Q, P, of_apply, Finset.sum_div]
+      exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+    have lower := series.summable.le_tsum 1 (fun m _ =>
+      div_nonneg (((psd_iff _).1 (hp m)).2 x) (Nat.cast_nonneg m.factorial))
+    rw [series.tsum_eq] at lower
+    exact lt_of_lt_of_le (((pd_iff _).1 hA).2 x hx) (by simpa [P, Q] using lower)
 
 lemma Z_eq (n : ℕ) (i j : Fin n) :
     OMA.S_mo_346239.Z n i j = Real.exp (-1) * Real.exp (K n i j) := by
@@ -256,17 +222,10 @@ end MO346239
 open MO346239 in
 theorem OMA.solution : type_of% @OMA.S_mo_346239.main := by
   intro n
-  have hpd : (OMA.S_mo_346239.Z n).PosDef := by
-    rw [pd_iff]
-    refine ⟨Matrix.IsHermitian.ext fun i j => ?_, fun x hx => ?_⟩
-    · rw [star_trivial, Z_eq, Z_eq]
-      congr 2
-      simpa using ((K_herm n).apply j i).symm
-    · have : Q (OMA.S_mo_346239.Z n) x =
-          Real.exp (-1) * Q (Matrix.of fun i j => Real.exp (K n i j)) x := by
-        simp only [Q, Z_eq, Matrix.of_apply, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-        ring
-      rw [this]
-      exact mul_pos (Real.exp_pos _) (E_pd x hx)
-  exact ⟨hpd, hpd.isUnit⟩
+  have hK := (pd_iff _).2 ⟨K_herm n, @K_pd n⟩
+  have eqn : OMA.S_mo_346239.Z n = Real.exp (-1) • (Matrix.of fun i j => Real.exp (K n i j)) := by
+    ext i j
+    exact Z_eq n i j
+  rw [eqn]
+  have hZ := (exp_entries_posDef hK).smul (Real.exp_pos (-1))
+  exact ⟨hZ, hZ.isUnit⟩
