@@ -1,21 +1,5 @@
 import OMAReductions.R_Erdos101_erdos_101_R4_H2_R4_H2_R2_H2_R1
-import Mathlib
-
--- READY step Erdos101.erdos_101.R4.H2.R4.H2.R2.H2.R1.H1 | PR 95807 | by LB3 (claude-code, claude-opus-5-5)
-
-
-open EuclideanGeometry Finset
-open scoped BigOperators Classical
-
-namespace LB3markov
-
-theorem H1 : ∀ (α : ℝ) (n : ℕ) (S : Finset (ℝ² × ℝ²)) (w : ℝ² × ℝ² → ℕ),
-    0 < α → 0 < n →
-    (S.card : ℝ) ≤ (n : ℝ) ^ 2 →
-    (∀ x ∈ S, w x ≤ n) →
-    α * (n : ℝ) ^ 3 ≤ ∑ x ∈ S, (w x : ℝ) →
-    (α / 2) * (n : ℝ) ^ 2 ≤
-      ((S.filter (fun x => (α / 2) * (n : ℝ) ≤ (w x : ℝ))).card : ℝ) := by
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R4_H2_R4_H2_R2_H2_R1.H1 := by
   intro α n S w hα hn hS hw hsum
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   have hsplit := Finset.sum_filter_add_sum_filter_not S
@@ -42,7 +26,3 @@ theorem H1 : ∀ (α : ℝ) (n : ℕ) (S : Finset (ℝ² × ℝ²)) (w : ℝ² �
       ((S.filter (fun x => (α / 2) * (n : ℝ) ≤ (w x : ℝ))).card : ℝ) * n := by
     nlinarith
   exact le_of_mul_le_mul_right h5 hn'
-
-end LB3markov
-
-theorem OMA.solution : OMA.R_Erdos101_erdos_101_R4_H2_R4_H2_R2_H2_R1.H1 := LB3markov.H1

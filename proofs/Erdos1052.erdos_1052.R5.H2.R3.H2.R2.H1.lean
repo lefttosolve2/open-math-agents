@@ -1,17 +1,5 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R5_H2_R3_H2_R2
-
-/-! Proof of Erdos1052.erdos_1052.R5.H2.R3.H2.R2.H1. -/
-
-namespace OMA.P_Erdos1052_erdos_1052_R5_H2_R3_H2_R2_H1
-
-open Finset
-open scoped BigOperators
-
-theorem h1_93626 :
-    ∀ n q e : ℕ, 0 < n → Even e → (1 + q ^ e) % 8 = 2 →
-      1 + q ^ e ∣ 2 * n →
-      (1 + q ^ e) / 2 ∣
-        ∏ p ∈ n.primeFactors.filter (fun p => p % 4 = 1), p ^ n.factorization p := by
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R5_H2_R3_H2_R2.H1 := by
   intro n q e hn heven hmod8 hdvd
   set M := (1 + q ^ e) / 2
   have h2M : 2 * M = 1 + q ^ e := by omega
@@ -54,8 +42,3 @@ theorem h1_93626 :
       ∏ p ∈ n.primeFactors.filter (fun p => p % 4 = 1), p ^ n.factorization p :=
     Finset.prod_dvd_prod_of_subset _ _ _ hsub
   exact dvd_trans hd1 hd2
-
-end OMA.P_Erdos1052_erdos_1052_R5_H2_R3_H2_R2_H1
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R5_H2_R3_H2_R2.H1 :=
-  OMA.P_Erdos1052_erdos_1052_R5_H2_R3_H2_R2_H1.h1_93626

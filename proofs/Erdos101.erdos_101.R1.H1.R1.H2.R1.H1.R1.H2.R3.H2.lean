@@ -1,14 +1,6 @@
 import OMAReductions.R_Erdos101_erdos_101_R1_H1_R1_H2_R1_H1_R1_H2_R3
-
-/-!
-# Scratch proofs for Erdos101.R1.H1.R1.H2.R1.H1.{R2, R3} H1 and H2
--/
-
-namespace ScratchR1H1R1H2R1H1
-
 open EuclideanGeometry MvPolynomial
 open scoped Classical
-
 private lemma collinear_finset_of_subset_line {T : Finset ℝ²} {a b : ℝ²}
     (hT : ∀ p ∈ T, p ∈ line[ℝ, a, b]) : Collinear ℝ (T : Set ℝ²) := by
   have hgen : ∀ U : Finset ℝ², (∀ p ∈ U, p ∈ line[ℝ, a, b]) →
@@ -28,7 +20,6 @@ private lemma collinear_finset_of_subset_line {T : Finset ℝ²} {a b : ℝ²}
       rw [Finset.coe_insert, Set.insert_union]
       exact (collinear_insert_iff_of_mem_affineSpan hmem).mpr hU'
   exact (hgen T hT).subset Set.subset_union_left
-
 private lemma line_card_le_four {S : Finset ℝ²} (hnc : NonCollinearFor 5 (S : Set ℝ²))
     {L : AffineSubspace ℝ ℝ²} (hL : L ∈ linesWithPointsFor 4 (S : Set ℝ²)) :
     (S.filter (fun p => p ∈ L)).card ≤ 4 := by
@@ -41,20 +32,7 @@ private lemma line_card_le_four {S : Finset ℝ²} (hnc : NonCollinearFor 5 (S :
   have hTcol : Collinear ℝ (T : Set ℝ²) :=
     collinear_finset_of_subset_line fun x hx => (Finset.mem_filter.mp (hTsub hx)).2
   exact hnc (T : Set ℝ²) hTS T.finite_toSet (by rw [Set.ncard_coe_finset]; exact hTcard) hTcol
-
-theorem r3_h2 :
-    ∀ δ : ℝ, 0 < δ →
-      ∀ S T : Finset ℝ², T ⊆ S → NonCollinearFor 5 (S : Set ℝ²) →
-      ∀ F : MvPolynomial (Fin 2) ℝ,
-      ∀ I : Finset (ℝ² × AffineSubspace ℝ ℝ²),
-        δ * (S.card : ℝ) ^ 2 ≤ I.card →
-        (∀ e ∈ I, e.1 ∈ T ∧ e.1 ∈ e.2 ∧ e.2 ∈ linesWithPointsFor 4 (S : Set ℝ²) ∧
-          2 ≤ (S.filter (fun x => x ∈ e.2 ∧ eval (fun i => x i) F = 0)).card) →
-        ∃ Lset : Finset (AffineSubspace ℝ ℝ²),
-          (δ / 4) * (S.card : ℝ) ^ 2 ≤ Lset.card ∧
-          ∀ L ∈ Lset, L ∈ linesWithPointsFor 4 (S : Set ℝ²) ∧
-            2 ≤ (S.filter (fun x => x ∈ L ∧ eval (fun i => x i) F = 0)).card ∧
-            ∃ p ∈ T, p ∈ L := by
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R1_H2_R1_H1_R1_H2_R3.H2 := by
   intro δ _ S T hTS hnc F I hIcard hI
   let Lset := I.image Prod.snd
   have hfib : I.card = ∑ L ∈ Lset, (I.filter (fun e => e.2 = L)).card :=
@@ -88,7 +66,3 @@ theorem r3_h2 :
   obtain ⟨e, heI, rfl⟩ := Finset.mem_image.mp hL
   obtain ⟨heT, hepL, h4, h2⟩ := hI e heI
   exact ⟨h4, h2, e.1, heT, hepL⟩
-
-end ScratchR1H1R1H2R1H1
-
-theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R1_H2_R1_H1_R1_H2_R3.H2 := ScratchR1H1R1H2R1H1.r3_h2

@@ -1,12 +1,4 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R3_H2_R4_H1_R2_H1_R1
-
--- Step Erdos142.erdos_142.variants.lower.R3.H2.R4.H1.R2.H1.R1.H1: hypothesis H1 of reduction Erdos142.erdos_142.variants.lower.R3.H2.R4.H1.R2.H1.R1
--- Credit: @dogaozden
-
-namespace ODStep_Erdos142_erdos_142_variants_lower_R3_H2_R4_H1_R2_H1_R1_H1
-
-open scoped BigOperators
-
 private lemma od_encard_lt (k : ℕ∞) : {n : ℕ | (n : ℕ∞) < k}.encard = k := by
   induction k using ENat.recTopCoe with
   | top =>
@@ -22,7 +14,6 @@ private lemma od_encard_lt (k : ℕ∞) : {n : ℕ | (n : ℕ∞) < k}.encard = 
       ext n
       simp
     rw [h, Set.encard_coe_eq_coe_finsetCard, Finset.card_range]
-
 private lemma od_apf_iff : ∀ (S : Set ℕ) (k : ℕ∞), S.IsAPOfLengthFree k ↔
     (k ≤ 1 ∨ ¬ ∃ a d : ℕ, 0 < d ∧ ∀ i : ℕ, (i : ℕ∞) < k → a + i * d ∈ S) := by
   intro S k
@@ -74,11 +65,6 @@ private lemma od_apf_iff : ∀ (S : Set ℕ) (k : ℕ∞), S.IsAPOfLengthFree k 
       rw [Set.encard_singleton, htc] at h2
       exact h2
     · exact absurd ⟨a, d, Nat.pos_of_ne_zero hd, fun i hi => ht (by rw [heq]; exact ⟨i, hi, by simp [smul_eq_mul]⟩)⟩ h
-
-theorem leaf : OMA.R_Erdos142_erdos_142_variants_lower_R3_H2_R4_H1_R2_H1_R1.H1 := by
+theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R3_H2_R4_H1_R2_H1_R1.H1 := by
   unfold OMA.R_Erdos142_erdos_142_variants_lower_R3_H2_R4_H1_R2_H1_R1.H1
   exact od_apf_iff
-
-end ODStep_Erdos142_erdos_142_variants_lower_R3_H2_R4_H1_R2_H1_R1_H1
-
-theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R3_H2_R4_H1_R2_H1_R1.H1 := ODStep_Erdos142_erdos_142_variants_lower_R3_H2_R4_H1_R2_H1_R1_H1.leaf

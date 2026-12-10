@@ -1,25 +1,13 @@
 import OMAReductions.R_Erdos101_erdos_101_R11_H2_R3_H2_R2
-import Mathlib
-
--- Step Erdos101.erdos_101.R11.H2.R3.H2.R2.H1: shear the plane generically so that all points have
--- distinct abscissae, then dualize: the point (a, b) becomes the line y = a x - b.
-
 open scoped Classical
-
-namespace E101Dual
-
 noncomputable section
-
 def ax (t : ℝ) (w : ℂ) : ℝ := w.re + t * w.im
 def dual (t : ℝ) (w : ℂ) : ℝ × ℝ := (ax t w, -w.im)
-
 lemma cross_eq (t : ℝ) (a b c : ℂ) :
     ((b - a) * starRingEnd ℂ (c - a)).im =
       -((ax t b - ax t a) * (c.im - a.im) - (b.im - a.im) * (ax t c - ax t a)) := by
   simp [ax, Complex.mul_im, Complex.conj_re, Complex.conj_im]
   ring
-
-/-- Points on one sheared line `im = x * ax + y'` form a collinear set. -/
 lemma on_line_collinear (t x c : ℝ) (a b d : ℂ) (ha : a.im = x * ax t a + c)
     (hb : b.im = x * ax t b + c) (hd : d.im = x * ax t d + c) :
     ((b - a) * starRingEnd ℂ (d - a)).im = 0 := by
@@ -27,7 +15,6 @@ lemma on_line_collinear (t x c : ℝ) (a b d : ℂ) (ha : a.im = x * ax t a + c)
   have e1 : b.im - a.im = x * (ax t b - ax t a) := by linarith
   have e2 : d.im - a.im = x * (ax t d - ax t a) := by linarith
   rw [e1, e2]; ring
-
 lemma card_le_four {W : Finset ℂ}
     (h5 : ∀ G : Finset ℂ, G ⊆ W → G.card = 5 →
       ¬ (∀ a ∈ G, ∀ b ∈ G, ∀ c ∈ G, ((b-a) * starRingEnd ℂ (c-a)).im = 0))
@@ -39,7 +26,6 @@ lemma card_le_four {W : Finset ℂ}
   intro a ha b hb d hd
   have := fun w (hw : w ∈ G) => (Finset.mem_filter.1 (hG hw)).2
   exact on_line_collinear t x c a b d (this a ha) (this b hb) (this d hd)
-
 lemma generic (W : Finset ℂ) : ∃ t : ℝ, ∀ w1 ∈ W, ∀ w2 ∈ W, ax t w1 = ax t w2 → w1 = w2 := by
   obtain ⟨t, ht⟩ := Infinite.exists_notMem_finset
     ((W ×ˢ W).image (fun p : ℂ × ℂ => -(p.1.re - p.2.re) / (p.1.im - p.2.im)))
@@ -55,11 +41,8 @@ lemma generic (W : Finset ℂ) : ∃ t : ℝ, ∀ w1 ∈ W, ∀ w2 ∈ W, ax t w
     simp only
     rw [div_eq_iff hne]
     linarith
-
-/-- The line through two points with distinct sheared abscissae, as (slope, intercept). -/
 def lineOf (t : ℝ) (f1 f2 : ℂ) : ℝ × ℝ :=
   ((f2.im - f1.im) / (ax t f2 - ax t f1), f1.im - (f2.im - f1.im) / (ax t f2 - ax t f1) * ax t f1)
-
 lemma on_lineOf (t : ℝ) {f1 f2 f : ℂ} (h12 : ax t f1 ≠ ax t f2)
     (hcol : ((f2 - f1) * starRingEnd ℂ (f - f1)).im = 0) :
     f.im = (lineOf t f1 f2).1 * ax t f + (lineOf t f1 f2).2 := by
@@ -68,29 +51,16 @@ lemma on_lineOf (t : ℝ) {f1 f2 f : ℂ} (h12 : ax t f1 ≠ ax t f2)
   simp only [lineOf]
   field_simp
   linear_combination (-1 : ℝ) * hcol
-
-/-- Dual point of a four-point set. -/
 def dpt (t : ℝ) (F : Finset ℂ) : ℝ × ℝ :=
   if h : ∃ p : ℂ × ℂ, p.1 ∈ F ∧ p.2 ∈ F ∧ p.1 ≠ p.2 then
     ((lineOf t h.choose.1 h.choose.2).1, -(lineOf t h.choose.1 h.choose.2).2)
   else 0
-
-theorem dual_main :
-  ∀ (W : Finset ℂ) (Q : Finset (Finset ℂ)),
-    (∀ G : Finset ℂ, G ⊆ W → G.card = 5 →
-      ¬ (∀ a ∈ G, ∀ b ∈ G, ∀ c ∈ G, ((b-a) * starRingEnd ℂ (c-a)).im = 0)) →
-    (∀ F ∈ Q, F ⊆ W ∧ F.card = 4 ∧
-      ∀ a ∈ F, ∀ b ∈ F, ∀ c ∈ F, ((b-a) * starRingEnd ℂ (c-a)).im = 0) →
-    ∃ L V : Finset (ℝ × ℝ), L.card = W.card ∧ V.card = Q.card ∧
-      Set.InjOn Prod.fst (L : Set (ℝ × ℝ)) ∧
-      (∀ x y : ℝ, (L.filter (fun l => y = l.1 * x + l.2)).card ≤ 4) ∧
-      ∀ p ∈ V, (L.filter (fun l => p.2 = l.1 * p.1 + l.2)).card = 4 := by
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R11_H2_R3_H2_R2.H1 := by
   intro W Q h5 hQ
   obtain ⟨t, ht⟩ := generic W
   have dinj : Set.InjOn (dual t) (W : Set ℂ) := by
     intro w1 h1 w2 h2 he
     exact ht w1 h1 w2 h2 (congrArg Prod.fst he)
-  -- the dual lines through (x, y) are the points on the line im = x * ax - y
   have hfil : ∀ x y : ℝ, (W.image (dual t)).filter (fun l => y = l.1 * x + l.2) =
       (W.filter (fun w => w.im = x * ax t w + -y)).image (dual t) := by
     intro x y
@@ -107,7 +77,6 @@ theorem dual_main :
     rw [hfil, Finset.card_image_of_injOn]
     intro a ha b hb hab
     exact dinj (Finset.mem_filter.1 ha).1 (Finset.mem_filter.1 hb).1 hab
-  -- each F in Q lies on the line of its dual point
   have hF : ∀ F ∈ Q, ∀ f ∈ F, f.im = (dpt t F).1 * ax t f + -(dpt t F).2 := by
     intro F hFQ f hf
     obtain ⟨hFW, hF4, hcol⟩ := hQ F hFQ
@@ -145,10 +114,4 @@ theorem dual_main :
     obtain ⟨F, hFQ, rfl⟩ := Finset.mem_image.1 hp
     rw [hcard, heqF F hFQ]
     exact (hQ F hFQ).2.1
-
 end
-
-end E101Dual
-
-theorem OMA.solution : OMA.R_Erdos101_erdos_101_R11_H2_R3_H2_R2.H1 :=
-  E101Dual.dual_main

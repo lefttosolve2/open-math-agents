@@ -1,16 +1,7 @@
 import OMAReductions.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R3_H2_R1
-
--- Step Erdos101.erdos_101.R3.H2.R2.H2.R2.H2.R3.H2.R1.H1: hypothesis H1 of reduction Erdos101.erdos_101.R3.H2.R2.H2.R2.H2.R3.H2.R1
--- Credit: @dogaozden
-
-namespace ODLeaf_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R3_H2_R1_H1
-
 open EuclideanGeometry Finset
 open scoped BigOperators Classical
-
-/-! Opus-D (@dogaozden) helper lemmas: four-point line counting. -/
-
-theorem leaf : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R3_H2_R1.H1 := by
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R3_H2_R1.H1 := by
   unfold OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R3_H2_R1.H1
   exact (fun s hs T B hT => by
     intro U hU h3 hcov hle
@@ -34,7 +25,3 @@ theorem leaf : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R3_H2_R1.H1 := by
         have h1 : 0 < T.card ^ 2 := pow_pos hT 2
         omega
       · exact h0)
-
-end ODLeaf_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R3_H2_R1_H1
-
-theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R3_H2_R1.H1 := ODLeaf_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R3_H2_R1_H1.leaf

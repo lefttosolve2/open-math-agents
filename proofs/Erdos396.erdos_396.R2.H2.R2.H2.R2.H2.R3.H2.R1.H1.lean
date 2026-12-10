@@ -1,17 +1,5 @@
 import OMAReductions.R_Erdos396_erdos_396_R2_H2_R2_H2_R2_H2_R3_H2_R1
-import Mathlib
-
-/-!
-# Proof of Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R3.H2.R1.H1
-
-Credit: @DPS0340
--/
-
-namespace W22P_Erdos396_R2H2R2H2R2H2R3H2R1H1
-
-open scoped Classical
-
-theorem sol : OMA.R_Erdos396_erdos_396_R2_H2_R2_H2_R2_H2_R3_H2_R1.H1 := by
+theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R2_H2_R2_H2_R3_H2_R1.H1 := by
   intro p d hp
   classical
   induction d with
@@ -55,8 +43,3 @@ theorem sol : OMA.R_Erdos396_erdos_396_R2_H2_R2_H2_R2_H2_R3_H2_R1.H1 := by
         _ ≤ ((p + 1) / 2) * ((p + 1) / 2) ^ m := Nat.mul_le_mul_left _ hih
         _ = ((p + 1) / 2) ^ (m + 1) := by rw [pow_succ']
     convert hcard
-
-end W22P_Erdos396_R2H2R2H2R2H2R3H2R1H1
-
-theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R2_H2_R2_H2_R3_H2_R1.H1 :=
-  W22P_Erdos396_R2H2R2H2R2H2R3H2R1H1.sol

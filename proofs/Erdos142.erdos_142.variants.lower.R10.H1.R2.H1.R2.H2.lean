@@ -1,14 +1,6 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R10_H1_R2_H1_R2
-
-/-! Proof of Erdos142.erdos_142.variants.lower.R10.H1.R2.H1.R2.H2. -/
-
-namespace OMA.P_Erdos142_erdos_142_variants_lower_R10_H1_R2_H1_R2_H2
-
 open Real
-
-theorem h2_93181 :
-    ∀ x : ℕ, log ((x + 1 : ℕ) : ℝ) ^ 3 - log (x : ℝ) ^ 3 ≤
-      10 * ((Nat.log2 x : ℝ) + 1) ^ 2 / 2 ^ Nat.log2 x := by
+theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R10_H1_R2_H1_R2.H2 := by
   intro x
   by_cases hx : x = 0
   · subst hx
@@ -56,9 +48,3 @@ theorem h2_93181 :
     _ = 3 * m ^ 2 / (2 : ℝ) ^ Nat.log2 x := by ring
     _ ≤ 10 * m ^ 2 / (2 : ℝ) ^ Nat.log2 x := by
         exact div_le_div_of_nonneg_right (by nlinarith) (by positivity)
-
-
-end OMA.P_Erdos142_erdos_142_variants_lower_R10_H1_R2_H1_R2_H2
-
-theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R10_H1_R2_H1_R2.H2 :=
-  OMA.P_Erdos142_erdos_142_variants_lower_R10_H1_R2_H1_R2_H2.h2_93181

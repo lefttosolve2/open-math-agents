@@ -1,10 +1,4 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H2_R1_H2_R3_H2_R1_H2_R1
-
--- Step Erdos1052.erdos_1052.R2.H2.R1.H2.R3.H2.R1.H2.R1.H1: q | 2^a+1 exactly for odd multiples of half the order of 2 mod q; lifting the exponent for X^m+1 with m odd
-
-namespace OMA.P_Erdos1052_seedorder
-
--- q | 2^a + 1 exactly when a is an odd multiple of half the order of 2 modulo q.
 theorem part1 : ∀ q a₁ : ℕ, q.Prime → q ≠ 2 → q ∣ 2 ^ a₁ + 1 →
     ∃ d₀ : ℕ, 1 ≤ d₀ ∧ q ∣ 2 ^ d₀ + 1 ∧
       ∀ a : ℕ, q ∣ 2 ^ a + 1 ↔ ∃ m : ℕ, Odd m ∧ a = d₀ * m := by
@@ -88,8 +82,6 @@ theorem part1 : ∀ q a₁ : ℕ, q.Prime → q ≠ 2 → q ∣ 2 ^ a₁ + 1 →
     · exact ho
   · rintro ⟨m, hm, rfl⟩
     rw [pow_mul, hdm, hm.neg_one_pow]
-
--- Lifting the exponent for X^m + 1 with m odd.
 theorem part2 : ∀ p X m : ℕ, p.Prime → p ≠ 2 → 0 < X → p ∣ X + 1 → Odd m →
     (X ^ m + 1).factorization p = (X + 1).factorization p + m.factorization p := by
   intro p X m hp hp2 _ hd hm
@@ -102,15 +94,5 @@ theorem part2 : ∀ p X m : ℕ, p.Prime → p ≠ 2 → 0 < X → p ∣ X + 1 �
   rw [one_pow] at hl
   rw [Nat.factorization_def _ hp, Nat.factorization_def _ hp, Nat.factorization_def _ hp]
   exact hl
-
-theorem step : (∀ q a₁ : ℕ, q.Prime → q ≠ 2 → q ∣ 2 ^ a₁ + 1 →
-    ∃ d₀ : ℕ, 1 ≤ d₀ ∧ q ∣ 2 ^ d₀ + 1 ∧
-      ∀ a : ℕ, q ∣ 2 ^ a + 1 ↔ ∃ m : ℕ, Odd m ∧ a = d₀ * m) ∧
-  (∀ p X m : ℕ, p.Prime → p ≠ 2 → 0 < X → p ∣ X + 1 → Odd m →
-    (X ^ m + 1).factorization p = (X + 1).factorization p + m.factorization p) :=
-  ⟨part1, part2⟩
-
-end OMA.P_Erdos1052_seedorder
-
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R1_H2_R3_H2_R1_H2_R1.H1 :=
-  OMA.P_Erdos1052_seedorder.step
+  ⟨part1, part2⟩

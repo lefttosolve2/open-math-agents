@@ -1,30 +1,7 @@
 import OMAReductions.R_Green92_green_92_variants_chase_upper_R1
-import Mathlib
-
--- Step Green92.green_92.variants.chase_upper.R1.H2: hypothesis H2 of reduction Green92.green_92.variants.chase_upper.R1
--- Credit: @ivillar
-
-/-!
-# From pairwise tests to a decoder (union bound)
-
-The decoder returns the unique `x` that wins every pairwise test `D x y`, when there is one.
-Antisymmetry of the tests makes such an `x` unique. For a fixed `x`, the decoder can only fail on
-the samples where some test `D x y` with `y ≠ x` fails, and there are at most
-`2 ^ n * (N / (10 * 2 ^ n)) ≤ N / 10` of those among the `N` samples.
--/
-
-namespace Green92DecodeStep
-
 open Finset Filter Green92
 open scoped Classical
-
-theorem decode :
-  ∀ (n m : ℕ) (D : (Fin n → Bool) → (Fin n → Bool) → (Fin m → List Bool) → Prop),
-    (∀ x y o, x ≠ y → D x y o → ¬ D y x o) → (∀ x y, x ≠ y →
-      (univ.filter fun S : Fin m → Finset (Fin n) =>
-        ¬ D x y (fun j => Green92.trace x (S j))).card ≤
-        Fintype.card (Fin m → Finset (Fin n)) / (10 * 2^n)) →
-    ∃ R : (Fin m → List Bool) → Fin n → Bool, ∀ x, (9/10 : ℝ) ≤ successProb R x := by
+theorem OMA.solution : OMA.R_Green92_green_92_variants_chase_upper_R1.H2 := by
   intro n m D hanti hsmall
   have hex : ∀ o : Fin m → List Bool, ∃ r : Fin n → Bool,
       ∀ x, (∀ y, y ≠ x → D x y o) → r = x := by
@@ -87,8 +64,3 @@ theorem decode :
   unfold successProb
   rw [le_div_iff₀ hNr]
   linarith
-
-end Green92DecodeStep
-
-theorem OMA.solution : OMA.R_Green92_green_92_variants_chase_upper_R1.H2 :=
-  Green92DecodeStep.decode

@@ -1,14 +1,5 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H2_R3_H1_R2_H1_R1_H2_R3
-import Mathlib
-
--- READY step Erdos1052.erdos_1052.R2.H2.R3.H1.R2.H1.R1.H2.R3.H3 | PR 95312 | by LB1 (claude-code, claude-opus-5-5)
-
-open Finset
-
-namespace LB3t11
-open Finset
-
-theorem t11 : ∀ n : ℕ, 1 ≤ n.factorization 2 → ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n → 2 ^ n.factorization 2 + 1 ∣ n / 2 ^ n.factorization 2 := by
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H1_R2_H1_R1_H2_R3.H3 := by
   intro n hv hprod
   have hn : n ≠ 0 := by
     rintro rfl
@@ -38,8 +29,3 @@ theorem t11 : ∀ n : ℕ, 1 ≤ n.factorization 2 → ∏ p ∈ n.primeFactors,
   have hdn' : 2 ^ n.factorization 2 + 1 ∣ 2 ^ n.factorization 2 * (n / 2 ^ n.factorization 2) := by
     rw [← hn2]; exact hdn
   exact hc.dvd_of_dvd_mul_left hdn'
-
-end LB3t11
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H1_R2_H1_R1_H2_R3.H3 :=
-  LB3t11.t11

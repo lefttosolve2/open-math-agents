@@ -1,15 +1,4 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R7
-
--- Step Erdos142.erdos_142.variants.lower.R1.H2.R3.H1.R7.H1: hypothesis H1 of reduction Erdos142.erdos_142.variants.lower.R1.H2.R3.H1.R7
--- Credit: @dogaozden
-
-namespace ODStep_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R7_H1
-
-open EuclideanGeometry 
-open scoped BigOperators Classical
-
-/-! Opus-D (@dogaozden): basic facts about `Erdos142.r` (max AP-free subset of `[1, N]`). -/
-
 private lemma od_r_le {k N : ℕ} {S : Finset ℕ} (hS : S ⊆ Finset.Icc 1 N)
     (hf : (S : Set ℕ).IsAPOfLengthFree (k : ℕ∞)) : S.card ≤ Erdos142.r k N := by
   show S.card ≤ Set.IsAPOfLengthFree.maxCard k N
@@ -19,8 +8,7 @@ private lemma od_r_le {k N : ℕ} {S : Finset ℕ} (hS : S ⊆ Finset.Icc 1 N)
     rintro x ⟨T, hT, -, rfl⟩
     simpa using Finset.card_le_card hT
   · exact ⟨S, hS, hf, rfl⟩
-
-theorem leaf : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R7.H1 := by
+theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R7.H1 := by
   unfold OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R7.H1
   intro k N S hk hS hP
   classical
@@ -71,7 +59,3 @@ theorem leaf : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R7.H1 := by
     exact ⟨⟨⟨ha.1, ha.2⟩, by omega, by omega⟩, fun i hi => (Finset.mem_sdiff.mp (hall i hi)).1⟩
   have hr := od_r_le (Finset.sdiff_subset.trans hS) hfree
   omega
-
-end ODStep_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R7_H1
-
-theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R7.H1 := ODStep_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R7_H1.leaf
