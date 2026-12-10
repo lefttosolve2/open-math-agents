@@ -1,6 +1,7 @@
 import OMAReductions.R_mo_437727_R1
+set_option maxRecDepth 4096 in
+section
 
--- Credit: @sudaaa1
 /-! Home-prime iteration for the 47 initial values from 2 through 48.
 The lists below are certificates, not assumptions. The kernel checks every
 factorization, each decimal concatenation and the primality of every endpoint. -/
@@ -465,7 +466,6 @@ private def p862481 : CertifiedPrime :=
   lucas 862481 3 [p2, p2, p2, p2, p5, p10781] (by decide) (by decide) (by decide)
 private def p472551614939 : CertifiedPrime :=
   lucas 472551614939 2 [p2, p13, p13, p1621, p862481] (by decide) (by decide) (by decide)
-set_option maxRecDepth 4096 in
 private def p3318308475676071413 : CertifiedPrime :=
   lucas 3318308475676071413 2 [p2, p2, p1755527, p472551614939] (by decide) (by decide) (by decide)
 private def p16649 : CertifiedPrime :=
@@ -493,10 +493,8 @@ private def p17921 : CertifiedPrime :=
   lucas 17921 3 [p2, p2, p2, p2, p2, p2, p2, p2, p2, p5, p7] (by decide) (by decide) (by decide)
 private def p1051653891994613 : CertifiedPrime :=
   lucas 1051653891994613 2 [p2, p2, p89, p9421, p17497, p17921] (by decide) (by decide) (by decide)
-set_option maxRecDepth 4096 in
 private def p1540447897839221197819 : CertifiedPrime :=
   lucas 1540447897839221197819 2 [p2, p3, p3, p19, p4283, p1051653891994613] (by decide) (by decide) (by decide)
-set_option maxRecDepth 4096 in
 private def p6161791591356884791277 : CertifiedPrime :=
   lucas 6161791591356884791277 2 [p2, p2, p1540447897839221197819] (by decide) (by decide) (by decide)
 
@@ -508,11 +506,11 @@ private theorem finish (p : CertifiedPrime) : ReachesPrime p.val :=
 -- One certified row of a chain. Uniqueness of the sorted prime
 -- factorization identifies the list used by the original definition of step.
 private theorem link {x y : ℕ} (ps : List CertifiedPrime)
-    (product : (values ps).prod = x)
-    (ordered : (values ps).Pairwise (· ≤ ·))
-    (digits : (values ps).foldl
-      (fun acc p => acc * 10 ^ (Nat.digits 10 p).length + p) 0 = y)
-    (tail : ReachesPrime y) : ReachesPrime x := by
+    
+    
+    
+    (tail : ReachesPrime y) (product : (values ps).prod = x := by decide) (ordered : (values ps).Pairwise (· ≤ ·) := by decide) (digits : (values ps).foldl
+      (fun acc p => acc * 10 ^ (Nat.digits 10 p).length + p) 0 = y := by decide) : ReachesPrime x := by
   have perm := Nat.primeFactorsList_unique product (fun _ h => factors_are_prime ps h)
   have eqf : values ps = x.primeFactorsList :=
     perm.eq_of_sortedLE ordered.sortedLE (Nat.primeFactorsList_sorted x)
@@ -522,237 +520,237 @@ private theorem link {x y : ℕ} (ps : List CertifiedPrime)
 
 -- Each row gives the ascending factors and a previously certified tail.
 private theorem hit22 : ReachesPrime 22 :=
-  link [p2, p11] (by decide) (by decide) (by decide) (finish p211)
+  link [p2, p11] (finish p211)
 private theorem hit4 : ReachesPrime 4 :=
-  link [p2, p2] (by decide) (by decide) (by decide) hit22
+  link [p2, p2] hit22
 private theorem hit6 : ReachesPrime 6 :=
-  link [p2, p3] (by decide) (by decide) (by decide) (finish p23)
+  link [p2, p3] (finish p23)
 private theorem hit531832651281459 : ReachesPrime 531832651281459 :=
-  link [p3, p3, p3, p11, p139, p653, p3863, p5107] (by decide) (by decide) (by decide) (finish p3331113965338635107)
+  link [p3, p3, p3, p11, p139, p653, p3863, p5107] (finish p3331113965338635107)
 private theorem hit97130517917327 : ReachesPrime 97130517917327 :=
-  link [p53, p1832651281459] (by decide) (by decide) (by decide) hit531832651281459
+  link [p53, p1832651281459] hit531832651281459
 private theorem hit11613496501723 : ReachesPrime 11613496501723 :=
-  link [p97, p130517, p917327] (by decide) (by decide) (by decide) hit97130517917327
+  link [p97, p130517, p917327] hit97130517917327
 private theorem hit3347911118189 : ReachesPrime 3347911118189 :=
-  link [p11, p613, p496501723] (by decide) (by decide) (by decide) hit11613496501723
+  link [p11, p613, p496501723] hit11613496501723
 private theorem hit112084656339 : ReachesPrime 112084656339 :=
-  link [p3, p347, p911, p118189] (by decide) (by decide) (by decide) hit3347911118189
+  link [p3, p347, p911, p118189] hit3347911118189
 private theorem hit22931219729 : ReachesPrime 22931219729 :=
-  link [p11, p2084656339] (by decide) (by decide) (by decide) hit112084656339
+  link [p11, p2084656339] hit112084656339
 private theorem hit7149317941 : ReachesPrime 7149317941 :=
-  link [p229, p31219729] (by decide) (by decide) (by decide) hit22931219729
+  link [p229, p31219729] hit22931219729
 private theorem hit311123771 : ReachesPrime 311123771 :=
-  link [p7, p149, p317, p941] (by decide) (by decide) (by decide) hit7149317941
+  link [p7, p149, p317, p941] hit7149317941
 private theorem hit33371313 : ReachesPrime 33371313 :=
-  link [p3, p11123771] (by decide) (by decide) (by decide) hit311123771
+  link [p3, p11123771] hit311123771
 private theorem hit31941 : ReachesPrime 31941 :=
-  link [p3, p3, p3, p7, p13, p13] (by decide) (by decide) (by decide) hit33371313
+  link [p3, p3, p3, p7, p13, p13] hit33371313
 private theorem hit2337 : ReachesPrime 2337 :=
-  link [p3, p19, p41] (by decide) (by decide) (by decide) hit31941
+  link [p3, p19, p41] hit31941
 private theorem hit222 : ReachesPrime 222 :=
-  link [p2, p3, p37] (by decide) (by decide) (by decide) hit2337
+  link [p2, p3, p37] hit2337
 private theorem hit8 : ReachesPrime 8 :=
-  link [p2, p2, p2] (by decide) (by decide) (by decide) hit222
+  link [p2, p2, p2] hit222
 private theorem hit33 : ReachesPrime 33 :=
-  link [p3, p11] (by decide) (by decide) (by decide) (finish p311)
+  link [p3, p11] (finish p311)
 private theorem hit9 : ReachesPrime 9 :=
-  link [p3, p3] (by decide) (by decide) (by decide) hit33
+  link [p3, p3] hit33
 private theorem hit511 : ReachesPrime 511 :=
-  link [p7, p73] (by decide) (by decide) (by decide) (finish p773)
+  link [p7, p73] (finish p773)
 private theorem hit55 : ReachesPrime 55 :=
-  link [p5, p11] (by decide) (by decide) (by decide) hit511
+  link [p5, p11] hit511
 private theorem hit25 : ReachesPrime 25 :=
-  link [p5, p5] (by decide) (by decide) (by decide) hit55
+  link [p5, p5] hit55
 private theorem hit10 : ReachesPrime 10 :=
-  link [p2, p5] (by decide) (by decide) (by decide) hit25
+  link [p2, p5] hit25
 private theorem hit12 : ReachesPrime 12 :=
-  link [p2, p2, p3] (by decide) (by decide) (by decide) (finish p223)
+  link [p2, p2, p3] (finish p223)
 private theorem hit4771 : ReachesPrime 4771 :=
-  link [p13, p367] (by decide) (by decide) (by decide) (finish p13367)
+  link [p13, p367] (finish p13367)
 private theorem hit3337 : ReachesPrime 3337 :=
-  link [p47, p71] (by decide) (by decide) (by decide) hit4771
+  link [p47, p71] hit4771
 private theorem hit333 : ReachesPrime 333 :=
-  link [p3, p3, p37] (by decide) (by decide) (by decide) hit3337
+  link [p3, p3, p37] hit3337
 private theorem hit27 : ReachesPrime 27 :=
-  link [p3, p3, p3] (by decide) (by decide) (by decide) hit333
+  link [p3, p3, p3] hit333
 private theorem hit14 : ReachesPrime 14 :=
-  link [p2, p7] (by decide) (by decide) (by decide) hit27
+  link [p2, p7] hit27
 private theorem hit319 : ReachesPrime 319 :=
-  link [p11, p29] (by decide) (by decide) (by decide) (finish p1129)
+  link [p11, p29] (finish p1129)
 private theorem hit57 : ReachesPrime 57 :=
-  link [p3, p19] (by decide) (by decide) (by decide) hit319
+  link [p3, p19] hit319
 private theorem hit35 : ReachesPrime 35 :=
-  link [p5, p7] (by decide) (by decide) (by decide) hit57
+  link [p5, p7] hit57
 private theorem hit15 : ReachesPrime 15 :=
-  link [p3, p5] (by decide) (by decide) (by decide) hit35
+  link [p3, p5] hit35
 private theorem hit3116397 : ReachesPrime 3116397 :=
-  link [p3, p163, p6373] (by decide) (by decide) (by decide) (finish p31636373)
+  link [p3, p163, p6373] (finish p31636373)
 private theorem hit211101 : ReachesPrime 211101 :=
-  link [p3, p11, p6397] (by decide) (by decide) (by decide) hit3116397
+  link [p3, p11, p6397] hit3116397
 private theorem hit2222 : ReachesPrime 2222 :=
-  link [p2, p11, p101] (by decide) (by decide) (by decide) hit211101
+  link [p2, p11, p101] hit211101
 private theorem hit16 : ReachesPrime 16 :=
-  link [p2, p2, p2, p2] (by decide) (by decide) (by decide) hit2222
+  link [p2, p2, p2, p2] hit2222
 private theorem hit18 : ReachesPrime 18 :=
-  link [p2, p3, p3] (by decide) (by decide) (by decide) (finish p233)
+  link [p2, p3, p3] (finish p233)
 private theorem hit772688237874641409 : ReachesPrime 772688237874641409 :=
-  link [p3, p31, p8308475676071413] (by decide) (by decide) (by decide) (finish p3318308475676071413)
+  link [p3, p31, p8308475676071413] (finish p3318308475676071413)
 private theorem hit131723655857429041 : ReachesPrime 131723655857429041 :=
-  link [p7, p7, p2688237874641409] (by decide) (by decide) (by decide) hit772688237874641409
+  link [p7, p7, p2688237874641409] hit772688237874641409
 private theorem hit3333723311815403 : ReachesPrime 3333723311815403 :=
-  link [p13, p17, p23, p655857429041] (by decide) (by decide) (by decide) hit131723655857429041
+  link [p13, p17, p23, p655857429041] hit131723655857429041
 private theorem hit733914786213 : ReachesPrime 733914786213 :=
-  link [p3, p3, p3, p3, p7, p23, p31, p1815403] (by decide) (by decide) (by decide) hit3333723311815403
+  link [p3, p3, p3, p3, p7, p23, p31, p1815403] hit3333723311815403
 private theorem hit113610337981 : ReachesPrime 113610337981 :=
-  link [p7, p3391, p4786213] (by decide) (by decide) (by decide) hit733914786213
+  link [p7, p3391, p4786213] hit733914786213
 private theorem hit39713717791 : ReachesPrime 39713717791 :=
-  link [p11, p3610337981] (by decide) (by decide) (by decide) hit113610337981
+  link [p11, p3610337981] hit113610337981
 private theorem hit709273797 : ReachesPrime 709273797 :=
-  link [p3, p97, p137, p17791] (by decide) (by decide) (by decide) hit39713717791
+  link [p3, p97, p137, p17791] hit39713717791
 private theorem hit194122073 : ReachesPrime 194122073 :=
-  link [p709, p273797] (by decide) (by decide) (by decide) hit709273797
+  link [p709, p273797] hit709273797
 private theorem hit17194867 : ReachesPrime 17194867 :=
-  link [p19, p41, p22073] (by decide) (by decide) (by decide) hit194122073
+  link [p19, p41, p22073] hit194122073
 private theorem hit3312739 : ReachesPrime 3312739 :=
-  link [p17, p194867] (by decide) (by decide) (by decide) hit17194867
+  link [p17, p194867] hit17194867
 private theorem hit114651 : ReachesPrime 114651 :=
-  link [p3, p3, p12739] (by decide) (by decide) (by decide) hit3312739
+  link [p3, p3, p12739] hit3312739
 private theorem hit51161 : ReachesPrime 51161 :=
-  link [p11, p4651] (by decide) (by decide) (by decide) hit114651
+  link [p11, p4651] hit114651
 private theorem hit3355 : ReachesPrime 3355 :=
-  link [p5, p11, p61] (by decide) (by decide) (by decide) hit51161
+  link [p5, p11, p61] hit51161
 private theorem hit225 : ReachesPrime 225 :=
-  link [p3, p3, p5, p5] (by decide) (by decide) (by decide) hit3355
+  link [p3, p3, p5, p5] hit3355
 private theorem hit20 : ReachesPrime 20 :=
-  link [p2, p2, p5] (by decide) (by decide) (by decide) hit225
+  link [p2, p2, p5] hit225
 private theorem hit21 : ReachesPrime 21 :=
-  link [p3, p7] (by decide) (by decide) (by decide) (finish p37)
+  link [p3, p7] (finish p37)
 private theorem hit2223 : ReachesPrime 2223 :=
-  link [p3, p3, p13, p19] (by decide) (by decide) (by decide) (finish p331319)
+  link [p3, p3, p13, p19] (finish p331319)
 private theorem hit24 : ReachesPrime 24 :=
-  link [p2, p2, p2, p3] (by decide) (by decide) (by decide) hit2223
+  link [p2, p2, p2, p3] hit2223
 private theorem hit753 : ReachesPrime 753 :=
-  link [p3, p251] (by decide) (by decide) (by decide) (finish p3251)
+  link [p3, p251] (finish p3251)
 private theorem hit371 : ReachesPrime 371 :=
-  link [p7, p53] (by decide) (by decide) (by decide) hit753
+  link [p7, p53] hit753
 private theorem hit213 : ReachesPrime 213 :=
-  link [p3, p71] (by decide) (by decide) (by decide) hit371
+  link [p3, p71] hit371
 private theorem hit26 : ReachesPrime 26 :=
-  link [p2, p13] (by decide) (by decide) (by decide) hit213
+  link [p2, p13] hit213
 private theorem hit28 : ReachesPrime 28 :=
-  link [p2, p2, p7] (by decide) (by decide) (by decide) (finish p227)
+  link [p2, p2, p7] (finish p227)
 private theorem hit235 : ReachesPrime 235 :=
-  link [p5, p47] (by decide) (by decide) (by decide) (finish p547)
+  link [p5, p47] (finish p547)
 private theorem hit30 : ReachesPrime 30 :=
-  link [p2, p3, p5] (by decide) (by decide) (by decide) hit235
+  link [p2, p3, p5] hit235
 private theorem hit22222 : ReachesPrime 22222 :=
-  link [p2, p41, p271] (by decide) (by decide) (by decide) (finish p241271)
+  link [p2, p41, p271] (finish p241271)
 private theorem hit32 : ReachesPrime 32 :=
-  link [p2, p2, p2, p2, p2] (by decide) (by decide) (by decide) hit22222
+  link [p2, p2, p2, p2, p2] hit22222
 private theorem hit3783 : ReachesPrime 3783 :=
-  link [p3, p13, p97] (by decide) (by decide) (by decide) (finish p31397)
+  link [p3, p13, p97] (finish p31397)
 private theorem hit1743 : ReachesPrime 1743 :=
-  link [p3, p7, p83] (by decide) (by decide) (by decide) hit3783
+  link [p3, p7, p83] hit3783
 private theorem hit731 : ReachesPrime 731 :=
-  link [p17, p43] (by decide) (by decide) (by decide) hit1743
+  link [p17, p43] hit1743
 private theorem hit217 : ReachesPrime 217 :=
-  link [p7, p31] (by decide) (by decide) (by decide) hit731
+  link [p7, p31] hit731
 private theorem hit34 : ReachesPrime 34 :=
-  link [p2, p17] (by decide) (by decide) (by decide) hit217
+  link [p2, p17] hit217
 private theorem hit2233 : ReachesPrime 2233 :=
-  link [p7, p11, p29] (by decide) (by decide) (by decide) (finish p71129)
+  link [p7, p11, p29] (finish p71129)
 private theorem hit36 : ReachesPrime 36 :=
-  link [p2, p2, p3, p3] (by decide) (by decide) (by decide) hit2233
+  link [p2, p2, p3, p3] hit2233
 private theorem hit219 : ReachesPrime 219 :=
-  link [p3, p73] (by decide) (by decide) (by decide) (finish p373)
+  link [p3, p73] (finish p373)
 private theorem hit38 : ReachesPrime 38 :=
-  link [p2, p19] (by decide) (by decide) (by decide) hit219
+  link [p2, p19] hit219
 private theorem hit39 : ReachesPrime 39 :=
-  link [p3, p13] (by decide) (by decide) (by decide) (finish p313)
+  link [p3, p13] (finish p313)
 private theorem hit353639502807 : ReachesPrime 353639502807 :=
-  link [p3, p31, p41, p92745739] (by decide) (by decide) (by decide) (finish p3314192745739)
+  link [p3, p31, p41, p92745739] (finish p3314192745739)
 private theorem hit80910194019 : ReachesPrime 80910194019 :=
-  link [p3, p53639, p502807] (by decide) (by decide) (by decide) hit353639502807
+  link [p3, p53639, p502807] hit353639502807
 private theorem hit3313147049 : ReachesPrime 3313147049 :=
-  link [p809, p1019, p4019] (by decide) (by decide) (by decide) hit80910194019
+  link [p809, p1019, p4019] hit80910194019
 private theorem hit292675557 : ReachesPrime 292675557 :=
-  link [p3, p31, p3147049] (by decide) (by decide) (by decide) hit3313147049
+  link [p3, p31, p3147049] hit3313147049
 private theorem hit77591153 : ReachesPrime 77591153 :=
-  link [p29, p2675557] (by decide) (by decide) (by decide) hit292675557
+  link [p29, p2675557] hit292675557
 private theorem hit3333323 : ReachesPrime 3333323 :=
-  link [p7, p7, p59, p1153] (by decide) (by decide) (by decide) hit77591153
+  link [p7, p7, p59, p1153] hit77591153
 private theorem hit5589 : ReachesPrime 5589 :=
-  link [p3, p3, p3, p3, p3, p23] (by decide) (by decide) (by decide) hit3333323
+  link [p3, p3, p3, p3, p3, p23] hit3333323
 private theorem hit2225 : ReachesPrime 2225 :=
-  link [p5, p5, p89] (by decide) (by decide) (by decide) hit5589
+  link [p5, p5, p89] hit5589
 private theorem hit40 : ReachesPrime 40 :=
-  link [p2, p2, p2, p5] (by decide) (by decide) (by decide) hit2225
+  link [p2, p2, p2, p5] hit2225
 private theorem hit237 : ReachesPrime 237 :=
-  link [p3, p79] (by decide) (by decide) (by decide) (finish p379)
+  link [p3, p79] (finish p379)
 private theorem hit42 : ReachesPrime 42 :=
-  link [p2, p3, p7] (by decide) (by decide) (by decide) hit237
+  link [p2, p3, p7] hit237
 private theorem hit11607810553 : ReachesPrime 11607810553 :=
-  link [p2281, p5088913] (by decide) (by decide) (by decide) (finish p22815088913)
+  link [p2281, p5088913] (finish p22815088913)
 private theorem hit5412062381 : ReachesPrime 5412062381 :=
-  link [p11, p607, p810553] (by decide) (by decide) (by decide) hit11607810553
+  link [p11, p607, p810553] hit11607810553
 private theorem hit1115748121 : ReachesPrime 1115748121 :=
-  link [p541, p2062381] (by decide) (by decide) (by decide) hit5412062381
+  link [p541, p2062381] hit5412062381
 private theorem hit173229331 : ReachesPrime 173229331 :=
-  link [p11, p15748121] (by decide) (by decide) (by decide) hit1115748121
+  link [p11, p15748121] hit1115748121
 private theorem hit13113227 : ReachesPrime 13113227 :=
-  link [p173, p229, p331] (by decide) (by decide) (by decide) hit173229331
+  link [p173, p229, p331] hit173229331
 private theorem hit333463 : ReachesPrime 333463 :=
-  link [p13, p113, p227] (by decide) (by decide) (by decide) hit13113227
+  link [p13, p113, p227] hit13113227
 private theorem hit31167 : ReachesPrime 31167 :=
-  link [p3, p3, p3463] (by decide) (by decide) (by decide) hit333463
+  link [p3, p3, p3463] hit333463
 private theorem hit2211 : ReachesPrime 2211 :=
-  link [p3, p11, p67] (by decide) (by decide) (by decide) hit31167
+  link [p3, p11, p67] hit31167
 private theorem hit44 : ReachesPrime 44 :=
-  link [p2, p2, p11] (by decide) (by decide) (by decide) hit2211
+  link [p2, p2, p11] hit2211
 private theorem hit239727 : ReachesPrime 239727 :=
-  link [p3, p41, p1949] (by decide) (by decide) (by decide) (finish p3411949)
+  link [p3, p41, p1949] (finish p3411949)
 private theorem hit173753 : ReachesPrime 173753 :=
-  link [p239, p727] (by decide) (by decide) (by decide) hit239727
+  link [p239, p727] hit239727
 private theorem hit33337 : ReachesPrime 33337 :=
-  link [p17, p37, p53] (by decide) (by decide) (by decide) hit173753
+  link [p17, p37, p53] hit173753
 private theorem hit567 : ReachesPrime 567 :=
-  link [p3, p3, p3, p3, p7] (by decide) (by decide) (by decide) hit33337
+  link [p3, p3, p3, p3, p7] hit33337
 private theorem hit335 : ReachesPrime 335 :=
-  link [p5, p67] (by decide) (by decide) (by decide) hit567
+  link [p5, p67] hit567
 private theorem hit45 : ReachesPrime 45 :=
-  link [p3, p3, p5] (by decide) (by decide) (by decide) hit335
+  link [p3, p3, p5] hit335
 private theorem hit46 : ReachesPrime 46 :=
-  link [p2, p23] (by decide) (by decide) (by decide) (finish p223)
+  link [p2, p23] (finish p223)
 private theorem hit467793678496358995643 : ReachesPrime 467793678496358995643 :=
-  link [p61, p61, p79, p1591356884791277] (by decide) (by decide) (by decide) (finish p6161791591356884791277)
+  link [p61, p61, p79, p1591356884791277] (finish p6161791591356884791277)
 private theorem hit314912354898161457127 : ReachesPrime 314912354898161457127 :=
-  link [p467, p79367, p8496358995643] (by decide) (by decide) (by decide) hit467793678496358995643
+  link [p467, p79367, p8496358995643] hit467793678496358995643
 private theorem hit83599633943011938251 : ReachesPrime 83599633943011938251 :=
-  link [p31, p49123, p54898161457127] (by decide) (by decide) (by decide) hit314912354898161457127
+  link [p31, p49123, p54898161457127] hit314912354898161457127
 private theorem hit35957822911130063089 : ReachesPrime 35957822911130063089 :=
-  link [p835996339, p43011938251] (by decide) (by decide) (by decide) hit83599633943011938251
+  link [p835996339, p43011938251] hit83599633943011938251
 private theorem hit2345832952795526741 : ReachesPrime 2345832952795526741 :=
-  link [p359, p5782291, p1130063089] (by decide) (by decide) (by decide) hit35957822911130063089
+  link [p359, p5782291, p1130063089] hit35957822911130063089
 private theorem hit311251223678242069 : ReachesPrime 311251223678242069 :=
-  link [p23, p4583, p2952795526741] (by decide) (by decide) (by decide) hit2345832952795526741
+  link [p23, p4583, p2952795526741] hit2345832952795526741
 private theorem hit33753671034726207 : ReachesPrime 33753671034726207 :=
-  link [p3, p11251223678242069] (by decide) (by decide) (by decide) hit311251223678242069
+  link [p3, p11251223678242069] hit311251223678242069
 private theorem hit231481703946591 : ReachesPrime 231481703946591 :=
-  link [p3, p3, p7, p53, p67, p1034726207] (by decide) (by decide) (by decide) hit33753671034726207
+  link [p3, p3, p7, p53, p67, p1034726207] hit33753671034726207
 private theorem hit11171098771087 : ReachesPrime 11171098771087 :=
-  link [p23, p1481, p7039, p46591] (by decide) (by decide) (by decide) hit231481703946591
+  link [p23, p1481, p7039, p46591] hit231481703946591
 private theorem hit19431093517 : ReachesPrime 19431093517 :=
-  link [p11, p17, p109, p877, p1087] (by decide) (by decide) (by decide) hit11171098771087
+  link [p11, p17, p109, p877, p1087] hit11171098771087
 private theorem hit313199401 : ReachesPrime 313199401 :=
-  link [p19, p43, p109, p3517] (by decide) (by decide) (by decide) hit19431093517
+  link [p19, p43, p109, p3517] hit19431093517
 private theorem hit3112161 : ReachesPrime 3112161 :=
-  link [p3, p13, p199, p401] (by decide) (by decide) (by decide) hit313199401
+  link [p3, p13, p199, p401] hit313199401
 private theorem hit71313 : ReachesPrime 71313 :=
-  link [p3, p11, p2161] (by decide) (by decide) (by decide) hit3112161
+  link [p3, p11, p2161] hit3112161
 private theorem hit22223 : ReachesPrime 22223 :=
-  link [p71, p313] (by decide) (by decide) (by decide) hit71313
+  link [p71, p313] hit71313
 private theorem hit48 : ReachesPrime 48 :=
-  link [p2, p2, p2, p2, p3] (by decide) (by decide) (by decide) hit22223
+  link [p2, p2, p2, p2, p3] hit22223
 
 private theorem covers : OMA.R_mo_437727_R1.H1 := by
   intro x hx hmax

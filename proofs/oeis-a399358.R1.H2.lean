@@ -1,6 +1,5 @@
 import OMAReductions.R_oeis_a399358_R1
 import Mathlib
--- Credit: @sturdy4days. The binomial point-count reduction is by @SantaDemolisher.
 /-
 The two independent arithmetic inputs are the binomial congruence of Hudson and Williams
 (Trans. AMS 281 (1984), equation (9.1), with normalization (4.4)), and a cubic character
@@ -104,7 +103,7 @@ namespace OMA.JacobiBinomial
 
 variable {p : ℕ} [Fact p.Prime]
 
-private theorem power_sum (g : (ZMod p)ˣ) (hg : orderOf g = p - 1) {m : ℕ} (hm : 0 < m) :
+private theorem power_sum (g : (ZMod p)ˣ) (hg : orderOf g = p - 1) {m : ℕ} (hm : 0 < m := by omega) :
     (∑ a : ZMod p, a ^ m) = if (p - 1) ∣ m then -1 else 0 := by
   classical
   by_cases hd : (p - 1) ∣ m
@@ -151,7 +150,7 @@ private theorem binomial_sum (g : (ZMod p)ˣ) (hg : orderOf g = p - 1) {e n : �
       rw [sum_comm]
       apply sum_congr rfl
       intro j _
-      rw [← mul_sum, power_sum g hg (by omega)]
+      rw [← mul_sum, power_sum g hg]
 
 /-- The norm identities bound both cross products in absolute value by the prime. -/
 private theorem rep_unique {x y X Y : ℤ} (h : (p : ℤ) = x ^ 2 + 3 * y ^ 2)
@@ -422,10 +421,10 @@ private theorem jacobi_congruence (p x y : ℕ) (hp : p.Prime) (h6 : p % 6 = 1)
       · exact Nat.not_dvd_of_pos_of_lt (by omega) (by omega) hd
   -- counting the classes: the two nontrivial classes have equal size
   have hpw1 : (∑ a : ZMod p, a ^ (2 * k)) = 0 := by
-    rw [power_sum g hg (by omega), if_neg]
+    rw [power_sum g hg, if_neg]
     exact Nat.not_dvd_of_pos_of_lt (by omega) (by omega)
   have hpw2 : (∑ a : ZMod p, a ^ (4 * k)) = 0 := by
-    rw [power_sum g hg (by omega), if_neg]
+    rw [power_sum g hg, if_neg]
     exact Nat.not_dvd_of_pos_of_lt (by omega) (by omega)
   have hcount (w : ZMod p) (hw : 1 + w + w ^ 2 = 0) (e : ℕ)
       (hpe : ∀ a ∈ S, a ^ e = w ^ (i a)) (he0 : e ≠ 0) (hpw : (∑ a : ZMod p, a ^ e) = 0) :
@@ -548,81 +547,9 @@ The reduction is by sturdy4days; the binomial point-count reduction is by SantaD
 open Finset
 
 namespace OMA.CubicSeven
+open Sol_0.OMA.JacobiBinomial (power_sum binomial_sum cubic_relation sum_weighted)
 
 variable {p : ℕ} [Fact p.Prime]
-
-private theorem power_sum (g : (ZMod p)ˣ) (hg : orderOf g = p - 1) {m : ℕ} (hm : 0 < m) :
-    (∑ a : ZMod p, a ^ m) = if (p - 1) ∣ m then -1 else 0 := by
-  classical
-  by_cases hd : (p - 1) ∣ m
-  · rw [if_pos hd, sum_eq_sum_sdiff_singleton_add (mem_univ (0 : ZMod p))]
-    have h (a : ZMod p) (ha : a ∈ (univ : Finset (ZMod p)) \ {0}) : a ^ m = 1 := by
-      have h0 : a ≠ 0 := by simpa using ha
-      obtain ⟨k, rfl⟩ := hd
-      rw [pow_mul, ZMod.pow_card_sub_one_eq_one h0, one_pow]
-    rw [sum_congr rfl h, zero_pow hm.ne', add_zero, sum_const, nsmul_eq_mul, mul_one,
-      card_sdiff_of_subset (subset_univ _), card_singleton, card_univ, ZMod.card,
-      Nat.cast_sub (Fact.out : p.Prime).one_le, Nat.cast_one, ZMod.natCast_self, zero_sub]
-  · rw [if_neg hd]
-    have hg' : (g : ZMod p) ^ m ≠ 1 := by
-      intro he
-      apply hd
-      rw [← hg, orderOf_dvd_iff_pow_eq_one]
-      apply Units.ext
-      simpa using he
-    have hs := Equiv.sum_comp (Equiv.mulLeft₀ (g : ZMod p) g.ne_zero) (fun a : ZMod p => a ^ m)
-    simp only [Equiv.mulLeft₀_apply, mul_pow, ← mul_sum] at hs
-    have he : ((g : ZMod p) ^ m - 1) * (∑ a : ZMod p, a ^ m) = 0 := by
-      rw [sub_mul, one_mul, hs, sub_self]
-    exact (mul_eq_zero.mp he).resolve_left (sub_ne_zero.mpr hg')
-
-private theorem binomial_sum (g : (ZMod p)ˣ) (hg : orderOf g = p - 1) {e n : ℕ} (he : 0 < e) :
-    (∑ a : ZMod p, a ^ e * (1 - a) ^ n) =
-      ∑ j ∈ range (n + 1), (-1 : ZMod p) ^ j * (n.choose j : ZMod p) *
-        (if (p - 1) ∣ e + j then -1 else 0) := by
-  have expand (t : ZMod p) : (1 - t) ^ n =
-      ∑ j ∈ range (n + 1), (-1 : ZMod p) ^ j * t ^ j * (n.choose j : ZMod p) := by
-    rw [show 1 - t = (-1 : ZMod p) * t + 1 by ring, add_pow]
-    simp only [mul_pow, one_pow, mul_one]
-  calc
-    _ = ∑ a : ZMod p, ∑ j ∈ range (n + 1),
-        ((-1 : ZMod p) ^ j * (n.choose j : ZMod p)) * a ^ (e + j) := by
-      apply sum_congr rfl
-      intro a _
-      rw [expand, mul_sum]
-      apply sum_congr rfl
-      intro j _
-      rw [pow_add]
-      ring
-    _ = _ := by
-      rw [sum_comm]
-      apply sum_congr rfl
-      intro j _
-      rw [← mul_sum, power_sum g hg (by omega)]
-
-private theorem cubic_relation {R : Type*} [CommRing R] {w : R} (h₃ : w ^ 3 = 1)
-    (hw : IsUnit (w - 1)) : 1 + w + w ^ 2 = 0 := by
-  apply hw.mul_right_inj.mp
-  linear_combination h₃
-
-/-- Grouping a weighted sum of cube roots of unity by the exponent class. -/
-private theorem sum_weighted {α R : Type*} [CommRing R] (s : Finset α)
-    (i : α → ℕ) (hi : ∀ a ∈ s, i a < 3) (t : α → ℤ) (z : R) (hz : 1 + z + z ^ 2 = 0) :
-    (∑ a ∈ s, (t a : R) * z ^ (i a)) =
-      (((∑ a ∈ s.filter (fun a => i a = 0), t a) - (∑ a ∈ s.filter (fun a => i a = 2), t a) : ℤ) : R) +
-      (((∑ a ∈ s.filter (fun a => i a = 1), t a) - (∑ a ∈ s.filter (fun a => i a = 2), t a) : ℤ) : R) * z := by
-  rw [← sum_fiberwise_of_maps_to (t := range 3) (g := i) (fun a ha => mem_range.mpr (hi a ha))]
-  simp only [sum_range_succ, sum_range_zero, zero_add]
-  have hk (k : ℕ) : (∑ a ∈ s.filter (fun a => i a = k), (t a : R) * z ^ (i a)) =
-      ((∑ a ∈ s.filter (fun a => i a = k), t a : ℤ) : R) * z ^ k := by
-    rw [Int.cast_sum, sum_mul]
-    apply sum_congr rfl
-    intro a ha
-    rw [(mem_filter.mp ha).2]
-  rw [hk 0, hk 1, hk 2]
-  push_cast
-  linear_combination (∑ a ∈ s.filter (fun a => i a = 2), (t a : R)) * hz
-
 
 private theorem cube_class {u : ℕ} (hpu : p = 3 * u + 1) (g : (ZMod p)ˣ)
     (hgen : ∀ a, a ∈ Subgroup.zpowers g) (x : ZMod p) (hx : x ≠ 0) :

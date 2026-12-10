@@ -1,5 +1,9 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1
 import Mathlib
+set_option maxHeartbeats 2000000 in
+section
+set_option maxRecDepth 4096 in
+section
 
 -- Derived from the merged proof of Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H2.R1.H1.R1.H1 for descendant step Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H2.
 
@@ -25,8 +29,8 @@ theorem cast_ne_one_424 {p r : ℕ} (h1 : 1 < r) (h2 : r < p) : ((r : ℕ) : ZMo
   rw [Nat.mod_eq_of_lt h2, Nat.mod_eq_of_lt (lt_trans h1 h2)] at h'
   omega
 
-private lemma zpow_ne_one {p a e : ℕ} (r : ℕ) (hr1 : 1 < r) (hrp : r < p)
-    (h : (a : ZMod p) ^ e = ((r : ℕ) : ZMod p)) : (a : ZMod p) ^ e ≠ 1 := by
+private lemma zpow_ne_one {p a e : ℕ} (r : ℕ) (hr1 : 1 < r := by norm_num) (hrp : r < p := by norm_num)
+    (h : (a : ZMod p) ^ e = ((r : ℕ) : ZMod p) := by push_cast; reduce_mod_char) : (a : ZMod p) ^ e ≠ 1 := by
   rw [h]
   exact cast_ne_one_424 hr1 hrp
 
@@ -42,23 +46,23 @@ theorem pr424_212312431 : Nat.Prime 212312431 := by
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (212312431 - 1) / 2 = 106156215 from by norm_num]
-      exact zpow_ne_one 212312430 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 212312430
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (212312431 - 1) / 3 = 70770810 from by norm_num]
-      exact zpow_ne_one 46745482 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 46745482
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (212312431 - 1) / 5 = 42462486 from by norm_num]
-      exact zpow_ne_one 112203156 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 112203156
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (212312431 - 1) / 11 = 19301130 from by norm_num]
-      exact zpow_ne_one 190459739 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 190459739
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (212312431 - 1) / 214457 = 990 from by norm_num]
-      exact zpow_ne_one 111031079 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 111031079
 
 theorem pr424_7070469846317 : Nat.Prime 7070469846317 := by
   refine lucas_primality 7070469846317 (2 : ZMod 7070469846317) ?_ (fun q hq hd => ?_)
@@ -72,15 +76,15 @@ theorem pr424_7070469846317 : Nat.Prime 7070469846317 := by
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (7070469846317 - 1) / 2 = 3535234923158 from by norm_num]
-      exact zpow_ne_one 7070469846316 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 7070469846316
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (7070469846317 - 1) / 85819 = 82388164 from by norm_num]
-      exact zpow_ne_one 2028086298341 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 2028086298341
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (7070469846317 - 1) / 20597041 = 343276 from by norm_num]
-      exact zpow_ne_one 1261231781738 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 1261231781738
 
 theorem pr424_601209015715120237651 : Nat.Prime 601209015715120237651 := by
   refine lucas_primality 601209015715120237651 (3 : ZMod 601209015715120237651) ?_ (fun q hq hd => ?_)
@@ -94,31 +98,31 @@ theorem pr424_601209015715120237651 : Nat.Prime 601209015715120237651 := by
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (601209015715120237651 - 1) / 2 = 300604507857560118825 from by norm_num]
-      exact zpow_ne_one 601209015715120237650 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 601209015715120237650
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (601209015715120237651 - 1) / 3 = 200403005238373412550 from by norm_num]
-      exact zpow_ne_one 208699362360536816923 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 208699362360536816923
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (601209015715120237651 - 1) / 5 = 120241803143024047530 from by norm_num]
-      exact zpow_ne_one 183561958410759760693 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 183561958410759760693
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (601209015715120237651 - 1) / 127 = 4733929257599371950 from by norm_num]
-      exact zpow_ne_one 162595443773878829286 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 162595443773878829286
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (601209015715120237651 - 1) / 659 = 912305031434173350 from by norm_num]
-      exact zpow_ne_one 437114442174256247714 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 437114442174256247714
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (601209015715120237651 - 1) / 647617 = 928340385930450 from by norm_num]
-      exact zpow_ne_one 273199277502592778178 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 273199277502592778178
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (601209015715120237651 - 1) / 24649357 = 24390454311450 from by norm_num]
-      exact zpow_ne_one 565437235595257785447 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 565437235595257785447
 
 theorem pr424_4664179543917902803696459 : Nat.Prime 4664179543917902803696459 := by
   refine lucas_primality 4664179543917902803696459 (3 : ZMod 4664179543917902803696459) ?_ (fun q hq hd => ?_)
@@ -132,19 +136,19 @@ theorem pr424_4664179543917902803696459 : Nat.Prime 4664179543917902803696459 :=
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (4664179543917902803696459 - 1) / 2 = 2332089771958951401848229 from by norm_num]
-      exact zpow_ne_one 4664179543917902803696458 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 4664179543917902803696458
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (4664179543917902803696459 - 1) / 3 = 1554726514639300934565486 from by norm_num]
-      exact zpow_ne_one 4431804530639861743533523 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 4431804530639861743533523
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (4664179543917902803696459 - 1) / 431 = 10821762282872164277718 from by norm_num]
-      exact zpow_ne_one 479195859839325613602789 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 479195859839325613602789
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq pr424_601209015715120237651).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (4664179543917902803696459 - 1) / 601209015715120237651 = 7758 from by norm_num]
-      exact zpow_ne_one 2957475412287259385010462 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 2957475412287259385010462
 
 theorem pr424_59593691 : Nat.Prime 59593691 := by
   refine lucas_primality 59593691 (2 : ZMod 59593691) ?_ (fun q hq hd => ?_)
@@ -158,27 +162,27 @@ theorem pr424_59593691 : Nat.Prime 59593691 := by
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (59593691 - 1) / 2 = 29796845 from by norm_num]
-      exact zpow_ne_one 59593690 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 59593690
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (59593691 - 1) / 5 = 11918738 from by norm_num]
-      exact zpow_ne_one 49171830 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 49171830
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (59593691 - 1) / 13 = 4584130 from by norm_num]
-      exact zpow_ne_one 25248814 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 25248814
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (59593691 - 1) / 19 = 3136510 from by norm_num]
-      exact zpow_ne_one 28356725 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 28356725
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (59593691 - 1) / 23 = 2591030 from by norm_num]
-      exact zpow_ne_one 48240040 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 48240040
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (59593691 - 1) / 1049 = 56810 from by norm_num]
-      exact zpow_ne_one 39607565 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 39607565
 
 theorem pr424_4382485688481880477 : Nat.Prime 4382485688481880477 := by
   refine lucas_primality 4382485688481880477 (5 : ZMod 4382485688481880477) ?_ (fun q hq hd => ?_)
@@ -192,31 +196,31 @@ theorem pr424_4382485688481880477 : Nat.Prime 4382485688481880477 := by
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (4382485688481880477 - 1) / 2 = 2191242844240940238 from by norm_num]
-      exact zpow_ne_one 4382485688481880476 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 4382485688481880476
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (4382485688481880477 - 1) / 3 = 1460828562827293492 from by norm_num]
-      exact zpow_ne_one 3422165662953305734 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 3422165662953305734
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (4382485688481880477 - 1) / 7 = 626069384068840068 from by norm_num]
-      exact zpow_ne_one 4225191973113635244 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 4225191973113635244
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (4382485688481880477 - 1) / 47 = 93244376350678308 from by norm_num]
-      exact zpow_ne_one 4336032744025842514 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 4336032744025842514
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (4382485688481880477 - 1) / 97 = 45180264829710108 from by norm_num]
-      exact zpow_ne_one 3438854518538773461 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 3438854518538773461
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (4382485688481880477 - 1) / 3919 = 1118266314999204 from by norm_num]
-      exact zpow_ne_one 2150075225684356683 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 2150075225684356683
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq pr424_59593691).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (4382485688481880477 - 1) / 59593691 = 73539423636 from by norm_num]
-      exact zpow_ne_one 1771808721605507309 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 1771808721605507309
 
 theorem pr424_6542463879821190980177083 : Nat.Prime 6542463879821190980177083 := by
   refine lucas_primality 6542463879821190980177083 (2 : ZMod 6542463879821190980177083) ?_ (fun q hq hd => ?_)
@@ -230,23 +234,23 @@ theorem pr424_6542463879821190980177083 : Nat.Prime 6542463879821190980177083 :=
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (6542463879821190980177083 - 1) / 2 = 3271231939910595490088541 from by norm_num]
-      exact zpow_ne_one 6542463879821190980177082 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 6542463879821190980177082
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (6542463879821190980177083 - 1) / 3 = 2180821293273730326725694 from by norm_num]
-      exact zpow_ne_one 4880448871256950465659084 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 4880448871256950465659084
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (6542463879821190980177083 - 1) / 197 = 33210476547315690254706 from by norm_num]
-      exact zpow_ne_one 302695685126722405725548 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 302695685126722405725548
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (6542463879821190980177083 - 1) / 421 = 15540294251356748171442 from by norm_num]
-      exact zpow_ne_one 4937820784476567778409414 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 4937820784476567778409414
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq pr424_4382485688481880477).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (6542463879821190980177083 - 1) / 4382485688481880477 = 1492866 from by norm_num]
-      exact zpow_ne_one 1176302796529980036111856 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 1176302796529980036111856
 
 theorem pr424_143934205356066201563895827 : Nat.Prime 143934205356066201563895827 := by
   refine lucas_primality 143934205356066201563895827 (2 : ZMod 143934205356066201563895827) ?_ (fun q hq hd => ?_)
@@ -260,15 +264,15 @@ theorem pr424_143934205356066201563895827 : Nat.Prime 14393420535606620156389582
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (143934205356066201563895827 - 1) / 2 = 71967102678033100781947913 from by norm_num]
-      exact zpow_ne_one 143934205356066201563895826 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 143934205356066201563895826
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (143934205356066201563895827 - 1) / 11 = 13084927759642381960354166 from by norm_num]
-      exact zpow_ne_one 55979481405648323256157028 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 55979481405648323256157028
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq pr424_6542463879821190980177083).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (143934205356066201563895827 - 1) / 6542463879821190980177083 = 22 from by norm_num]
-      exact zpow_ne_one 4194304 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 4194304
 
 theorem pr424_205719441953 : Nat.Prime 205719441953 := by
   refine lucas_primality 205719441953 (3 : ZMod 205719441953) ?_ (fun q hq hd => ?_)
@@ -282,15 +286,15 @@ theorem pr424_205719441953 : Nat.Prime 205719441953 := by
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (205719441953 - 1) / 2 = 102859720976 from by norm_num]
-      exact zpow_ne_one 205719441952 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 205719441952
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (205719441953 - 1) / 2711 = 75883232 from by norm_num]
-      exact zpow_ne_one 4273560570 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 4273560570
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (205719441953 - 1) / 2371351 = 86752 from by norm_num]
-      exact zpow_ne_one 10834566385 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 10834566385
 
 theorem pr424_195748758767437 : Nat.Prime 195748758767437 := by
   refine lucas_primality 195748758767437 (5 : ZMod 195748758767437) ?_ (fun q hq hd => ?_)
@@ -304,23 +308,23 @@ theorem pr424_195748758767437 : Nat.Prime 195748758767437 := by
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (195748758767437 - 1) / 2 = 97874379383718 from by norm_num]
-      exact zpow_ne_one 195748758767436 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 195748758767436
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (195748758767437 - 1) / 3 = 65249586255812 from by norm_num]
-      exact zpow_ne_one 120526769730724 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 120526769730724
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (195748758767437 - 1) / 7 = 27964108395348 from by norm_num]
-      exact zpow_ne_one 2877082152497 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 2877082152497
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (195748758767437 - 1) / 77069 = 2539915644 from by norm_num]
-      exact zpow_ne_one 115110631963050 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 115110631963050
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (195748758767437 - 1) / 30237091 = 6473796 from by norm_num]
-      exact zpow_ne_one 31559865960517 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 31559865960517
 
 theorem pr424_248411481702484405280107514962673 : Nat.Prime 248411481702484405280107514962673 := by
   refine lucas_primality 248411481702484405280107514962673 (3 : ZMod 248411481702484405280107514962673) ?_ (fun q hq hd => ?_)
@@ -334,23 +338,23 @@ theorem pr424_248411481702484405280107514962673 : Nat.Prime 24841148170248440528
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (248411481702484405280107514962673 - 1) / 2 = 124205740851242202640053757481336 from by norm_num]
-      exact zpow_ne_one 248411481702484405280107514962672 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 248411481702484405280107514962672
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (248411481702484405280107514962673 - 1) / 31 = 8013273603305948557422823063312 from by norm_num]
-      exact zpow_ne_one 125685004432069299552140209654025 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 125685004432069299552140209654025
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (248411481702484405280107514962673 - 1) / 12437 = 19973585406648259651049892656 from by norm_num]
-      exact zpow_ne_one 158881411364395858723403588302510 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 158881411364395858723403588302510
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq pr424_205719441953).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (248411481702484405280107514962673 - 1) / 205719441953 = 1207525547144144528624 from by norm_num]
-      exact zpow_ne_one 162039476355389342845931287456077 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 162039476355389342845931287456077
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq pr424_195748758767437).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (248411481702484405280107514962673 - 1) / 195748758767437 = 1269032218986452656 from by norm_num]
-      exact zpow_ne_one 82746826219909353526367536393009 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 82746826219909353526367536393009
 
 theorem pr424_364952804762350789652056388335706085906866537730605804378200398905343501574125893607188953728622142057 : Nat.Prime 364952804762350789652056388335706085906866537730605804378200398905343501574125893607188953728622142057 := by
   refine lucas_primality 364952804762350789652056388335706085906866537730605804378200398905343501574125893607188953728622142057 (3 : ZMod 364952804762350789652056388335706085906866537730605804378200398905343501574125893607188953728622142057) ?_ (fun q hq hd => ?_)
@@ -364,31 +368,31 @@ theorem pr424_364952804762350789652056388335706085906866537730605804378200398905
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (364952804762350789652056388335706085906866537730605804378200398905343501574125893607188953728622142057 - 1) / 2 = 182476402381175394826028194167853042953433268865302902189100199452671750787062946803594476864311071028 from by norm_num]
-      exact zpow_ne_one 364952804762350789652056388335706085906866537730605804378200398905343501574125893607188953728622142056 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 364952804762350789652056388335706085906866537730605804378200398905343501574125893607188953728622142056
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (364952804762350789652056388335706085906866537730605804378200398905343501574125893607188953728622142057 - 1) / 7 = 52136114966050112807436626905100869415266648247229400625457199843620500224875127658169850532660306008 from by norm_num]
-      exact zpow_ne_one 140977355635381835397746221731343857484087283135211025585397593427251209458595145795894684322793232872 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 140977355635381835397746221731343857484087283135211025585397593427251209458595145795894684322793232872
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (364952804762350789652056388335706085906866537730605804378200398905343501574125893607188953728622142057 - 1) / 5527 = 66030903702252721123947238707383044310994488462204777343622290375491858435702170003109997056019928 from by norm_num]
-      exact zpow_ne_one 156217408828383077101151340471870967962812174570108162280623433553004400374279231289146385738690899516 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 156217408828383077101151340471870967962812174570108162280623433553004400374279231289146385738690899516
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq pr424_7070469846317).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (364952804762350789652056388335706085906866537730605804378200398905343501574125893607188953728622142057 - 1) / 7070469846317 = 51616485565305720947113204730506561587179698398146572052573595766761109204518715090402568 from by norm_num]
-      exact zpow_ne_one 228826689415993472713889302496673236495410271526416976457497352801052241061039660833777909411912755892 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 228826689415993472713889302496673236495410271526416976457497352801052241061039660833777909411912755892
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq pr424_4664179543917902803696459).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (364952804762350789652056388335706085906866537730605804378200398905343501574125893607188953728622142057 - 1) / 4664179543917902803696459 = 78245873969034875670994189602092672486010103126480843502372536930306091990584 from by norm_num]
-      exact zpow_ne_one 261372447142712292854085874862455917140419317201362705079677556281963646470909336259920953729318641857 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 261372447142712292854085874862455917140419317201362705079677556281963646470909336259920953729318641857
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq pr424_143934205356066201563895827).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (364952804762350789652056388335706085906866537730605804378200398905343501574125893607188953728622142057 - 1) / 143934205356066201563895827 = 2535552990059076420491866623995338069312226325690807747872610255237022740728 from by norm_num]
-      exact zpow_ne_one 327155927419138317860229558102077395597941553601250340724648146989712515951571429828964071957683402549 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 327155927419138317860229558102077395597941553601250340724648146989712515951571429828964071957683402549
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq pr424_248411481702484405280107514962673).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (364952804762350789652056388335706085906866537730605804378200398905343501574125893607188953728622142057 - 1) / 248411481702484405280107514962673 = 1469146282052472596606531577127038490077626268778505147100616691415272 from by norm_num]
-      exact zpow_ne_one 347044956744669673303292188724549952206217052067274530112408977000240487567117337354524693731428871039 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 347044956744669673303292188724549952206217052067274530112408977000240487567117337354524693731428871039
 
 theorem pr424_99335205800663868215396640964567095667094665346141013294320587365443384719802857319737050495099341955640963272958071602273 : Nat.Prime 99335205800663868215396640964567095667094665346141013294320587365443384719802857319737050495099341955640963272958071602273 := by
   refine lucas_primality 99335205800663868215396640964567095667094665346141013294320587365443384719802857319737050495099341955640963272958071602273 (3 : ZMod 99335205800663868215396640964567095667094665346141013294320587365443384719802857319737050495099341955640963272958071602273) ?_ (fun q hq hd => ?_)
@@ -402,27 +406,27 @@ theorem pr424_993352058006638682153966409645670956670946653461410132943205873654
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (99335205800663868215396640964567095667094665346141013294320587365443384719802857319737050495099341955640963272958071602273 - 1) / 2 = 49667602900331934107698320482283547833547332673070506647160293682721692359901428659868525247549670977820481636479035801136 from by norm_num]
-      exact zpow_ne_one 99335205800663868215396640964567095667094665346141013294320587365443384719802857319737050495099341955640963272958071602272 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 99335205800663868215396640964567095667094665346141013294320587365443384719802857319737050495099341955640963272958071602272
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (99335205800663868215396640964567095667094665346141013294320587365443384719802857319737050495099341955640963272958071602273 - 1) / 53 = 1874249166050261664441446055935228220133861610304547420647558252178177070184959572070510386699987584068697420244491917024 from by norm_num]
-      exact zpow_ne_one 99335205800663868215396640964567095667094665346141013294320585758505340460812581777774958153936739433437969490165236300897 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 99335205800663868215396640964567095667094665346141013294320585758505340460812581777774958153936739433437969490165236300897
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (99335205800663868215396640964567095667094665346141013294320587365443384719802857319737050495099341955640963272958071602273 - 1) / 281 = 353506070464995972296785199162160482801048631125056986812528780659940870888978139927889859413164917991604851505188866912 from by norm_num]
-      exact zpow_ne_one 41024497677428980007346070365059581404608568193818369653702192875299327800524295914584874792549269962158587088232957264000 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 41024497677428980007346070365059581404608568193818369653702192875299327800524295914584874792549269962158587088232957264000
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (99335205800663868215396640964567095667094665346141013294320587365443384719802857319737050495099341955640963272958071602273 - 1) / 2690041 = 36927022971272136080972981811268711394025096772183402890260998760035027243005908578990822257021116762027405259978592 from by norm_num]
-      exact zpow_ne_one 47969218666661893197763208890317879191471533406115370866494363609815182422786279022586902745140805255889661244336624126526 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 47969218666661893197763208890317879191471533406115370866494363609815182422786279022586902745140805255889661244336624126526
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq pr424_212312431).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (99335205800663868215396640964567095667094665346141013294320587365443384719802857319737050495099341955640963272958071602273 - 1) / 212312431 = 467872772841378601215284662086352803652343208043908711564423598755003585823021626650476488091737510912118769310112 from by norm_num]
-      exact zpow_ne_one 59568893495052870361560861394391923156745323240376467478463480901176150461956800811044577400637497766380935345066760776405 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 59568893495052870361560861394391923156745323240376467478463480901176150461956800811044577400637497766380935345066760776405
     · have h1 := (Nat.prime_dvd_prime_iff_eq hq pr424_364952804762350789652056388335706085906866537730605804378200398905343501574125893607188953728622142057).mp (hq.dvd_of_dvd_pow hqx)
       subst h1
       rw [show (99335205800663868215396640964567095667094665346141013294320587365443384719802857319737050495099341955640963272958071602273 - 1) / 364952804762350789652056388335706085906866537730605804378200398905343501574125893607188953728622142057 = 272186443026102406496 from by norm_num]
-      exact zpow_ne_one 73444681143067240831611707941278644735507798919102971178660511561445693866133963477445307299396776026426189301867371100388 (by norm_num) (by norm_num) (by push_cast; reduce_mod_char)
+      exact zpow_ne_one 73444681143067240831611707941278644735507798919102971178660511561445693866133963477445307299396776026426189301867371100388
 
 -- Section 2. The class a = 424 mod 848 is impossible.
 -- If a is an odd multiple of 424 then 2^424 + 1 divides 2^a + 1, so its prime factor P122 is a simple prime
@@ -469,9 +473,6 @@ theorem no_upn_424 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
 
 end S1E1052L424
 
-
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1.H2 := by
   refine ⟨0, ?_⟩
   intro n h hiff he _ _ _ _ _ _ _ _ hc

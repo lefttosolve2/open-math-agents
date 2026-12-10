@@ -11,9 +11,9 @@ open OMA.S_oeis_a380476
 
 private lemma nth_prime_step {k p q : ℕ}
     (hk : Nat.nth Nat.Prime k = p)
-    (hpq : p < q)
-    (hq : Nat.Prime q)
-    (hbetween : ∀ x, p < x → x < q → ¬ Nat.Prime x) :
+    
+    
+    (hbetween : ∀ x, p < x → x < q → ¬ Nat.Prime x := by intro x h1 h2; interval_cases x <;> norm_num) (hpq : p < q := by omega) (hq : Nat.Prime q := by norm_num) :
     Nat.nth Nat.Prime (k + 1) = q := by
   have hp : Nat.Prime p := hk ▸ Nat.nth_mem_of_infinite Nat.infinite_setOfPred_prime k
   have hcnt_p : Nat.count Nat.Prime p = k := by
@@ -41,63 +41,63 @@ private lemma nth_prime_step {k p q : ℕ}
 
 private lemma b0 : Nat.nth Nat.Prime 0 = 2 := Nat.nth_prime_zero_eq_two
 private lemma b1 : Nat.nth Nat.Prime 1 = 3 :=
-  nth_prime_step b0 (by omega) (by norm_num) (by intro x h1 h2; omega)
+  nth_prime_step b0 (by intro x h1 h2; omega)
 private lemma b2 : Nat.nth Nat.Prime 2 = 5 :=
-  nth_prime_step b1 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
+  nth_prime_step b1 (by intro x h1 h2; interval_cases x; norm_num)
 private lemma b3 : Nat.nth Nat.Prime 3 = 7 :=
-  nth_prime_step b2 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
+  nth_prime_step b2 (by intro x h1 h2; interval_cases x; norm_num)
 private lemma b4 : Nat.nth Nat.Prime 4 = 11 :=
-  nth_prime_step b3 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+  nth_prime_step b3
 private lemma b5 : Nat.nth Nat.Prime 5 = 13 :=
-  nth_prime_step b4 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
+  nth_prime_step b4 (by intro x h1 h2; interval_cases x; norm_num)
 private lemma b6 : Nat.nth Nat.Prime 6 = 17 :=
-  nth_prime_step b5 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+  nth_prime_step b5
 private lemma b7 : Nat.nth Nat.Prime 7 = 19 :=
-  nth_prime_step b6 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
+  nth_prime_step b6 (by intro x h1 h2; interval_cases x; norm_num)
 private lemma b8 : Nat.nth Nat.Prime 8 = 23 :=
-  nth_prime_step b7 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+  nth_prime_step b7
 private lemma b9 : Nat.nth Nat.Prime 9 = 29 :=
-  nth_prime_step b8 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+  nth_prime_step b8
 private lemma b10 : Nat.nth Nat.Prime 10 = 31 :=
-  nth_prime_step b9 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
+  nth_prime_step b9 (by intro x h1 h2; interval_cases x; norm_num)
 private lemma b11 : Nat.nth Nat.Prime 11 = 37 :=
-  nth_prime_step b10 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+  nth_prime_step b10
 private lemma b12 : Nat.nth Nat.Prime 12 = 41 :=
-  nth_prime_step b11 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+  nth_prime_step b11
 private lemma b13 : Nat.nth Nat.Prime 13 = 43 :=
-  nth_prime_step b12 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
+  nth_prime_step b12 (by intro x h1 h2; interval_cases x; norm_num)
 private lemma b14 : Nat.nth Nat.Prime 14 = 47 :=
-  nth_prime_step b13 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+  nth_prime_step b13
 private lemma b15 : Nat.nth Nat.Prime 15 = 53 :=
-  nth_prime_step b14 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+  nth_prime_step b14
 private lemma b16 : Nat.nth Nat.Prime 16 = 59 :=
-  nth_prime_step b15 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+  nth_prime_step b15
 private lemma b17 : Nat.nth Nat.Prime 17 = 61 :=
-  nth_prime_step b16 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
+  nth_prime_step b16 (by intro x h1 h2; interval_cases x; norm_num)
 private lemma b18 : Nat.nth Nat.Prime 18 = 67 :=
-  nth_prime_step b17 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+  nth_prime_step b17
 private lemma b19 : Nat.nth Nat.Prime 19 = 71 :=
-  nth_prime_step b18 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+  nth_prime_step b18
 private lemma b20 : Nat.nth Nat.Prime 20 = 73 :=
-  nth_prime_step b19 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
+  nth_prime_step b19 (by intro x h1 h2; interval_cases x; norm_num)
 private lemma b21 : Nat.nth Nat.Prime 21 = 79 :=
-  nth_prime_step b20 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+  nth_prime_step b20
 private lemma b22 : Nat.nth Nat.Prime 22 = 83 :=
-  nth_prime_step b21 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+  nth_prime_step b21
 private lemma b23 : Nat.nth Nat.Prime 23 = 89 :=
-  nth_prime_step b22 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+  nth_prime_step b22
 private lemma b24 : Nat.nth Nat.Prime 24 = 97 :=
-  nth_prime_step b23 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+  nth_prime_step b23
 private lemma b25 : Nat.nth Nat.Prime 25 = 101 :=
-  nth_prime_step b24 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+  nth_prime_step b24
 private lemma b26 : Nat.nth Nat.Prime 26 = 103 :=
-  nth_prime_step b25 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
+  nth_prime_step b25 (by intro x h1 h2; interval_cases x; norm_num)
 private lemma b27 : Nat.nth Nat.Prime 27 = 107 :=
-  nth_prime_step b26 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+  nth_prime_step b26
 private lemma b28 : Nat.nth Nat.Prime 28 = 109 :=
-  nth_prime_step b27 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
+  nth_prime_step b27 (by intro x h1 h2; interval_cases x; norm_num)
 private lemma b29 : Nat.nth Nat.Prime 29 = 113 :=
-  nth_prime_step b28 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+  nth_prime_step b28
 
 private lemma place_succ (j : ℕ) :
     place (j + 1) = place j * Nat.nth Nat.Prime j := by
@@ -439,7 +439,7 @@ private def witness : Finset ℕ := {p1, p2, p3, p4, p5}
 
 private def nVal : ℕ := 15708681581691956599944511148034831482650783986
 
-private lemma prime_dvd_prime_pow {q r k : ℕ} (hq : q.Prime) (hr : r.Prime) (h : q ∣ r ^ k) :
+private lemma prime_dvd_prime_pow {q r k : ℕ} (hq : q.Prime) (h : q ∣ r ^ k) (hr : r.Prime := by norm_num) :
     q = r :=
   (Nat.prime_dvd_prime_iff_eq hq hr).mp (hq.dvd_of_dvd_pow h)
 
@@ -460,9 +460,9 @@ private lemma prime_p3 : Nat.Prime p3 := by
         · rcases hq.dvd_mul.mp h with h | h7
           · rcases hq.dvd_mul.mp h with h | h5
             · rcases hq.dvd_mul.mp h with h2 | h3
-              · exact Or.inl (prime_dvd_prime_pow hq (by norm_num) h2)
+              · exact Or.inl (prime_dvd_prime_pow hq h2)
               · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp h3))
-            · exact Or.inr (Or.inr (Or.inl (prime_dvd_prime_pow hq (by norm_num) h5)))
+            · exact Or.inr (Or.inr (Or.inl (prime_dvd_prime_pow hq h5)))
           · exact Or.inr (Or.inr (Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp h7))))
         · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp h11)))))
       · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp h13)))))
@@ -485,7 +485,7 @@ private lemma prime_p4 : Nat.Prime p4 := by
           · rcases hq.dvd_mul.mp h with h | h7
             · rcases hq.dvd_mul.mp h with h | h5
               · rcases hq.dvd_mul.mp h with h2 | h3
-                · exact Or.inl (prime_dvd_prime_pow hq (by norm_num) h2)
+                · exact Or.inl (prime_dvd_prime_pow hq h2)
                 · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp h3))
               · exact Or.inr (Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp h5)))
             · exact Or.inr (Or.inr (Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp h7))))
@@ -518,7 +518,7 @@ private lemma hb5p5 : b4p5 ^ 65536 % p5 = b5p5 := by
 private lemma hb6p5 : b5p5 ^ 65536 % p5 = b6p5 := by
   rw [← powModAux_eq 17 b5p5 65536 p5 (by norm_num)]; decide
 
-private lemma pow_mod_p5 (e : ℕ) (he : e < 65536 ^ 7) :
+private lemma pow_mod_p5 (e : ℕ) (he : e < 65536 ^ 7 := by unfold p5; norm_num) :
     12 ^ e % p5 = evalPow65536 b0p5 b1p5 b2p5 b3p5 b4p5 b5p5 b6p5 e p5 :=
   evalPow65536_eq hb0p5 hb1p5 hb2p5 hb3p5 hb4p5 hb5p5 hb6p5 he
 
@@ -527,7 +527,7 @@ private lemma prime_p5 : Nat.Prime p5 := by
       2 * 3 ^ 2 * 5 * 7 ^ 3 * 11 * 13 * 17 * 19 * 23 * 29 * 31 * 37 * 41 := by norm_num
   refine pocklington (F := 44724788738499870) (a := 12) (by unfold p5; omega) (by omega)
     ⟨11674921180443217, by unfold p5; norm_num⟩ (by unfold p5; norm_num) ?_ ?_
-  · rw [pow_mod_p5 (p5 - 1) (by unfold p5; norm_num)]
+  · rw [pow_mod_p5 (p5 - 1)]
     decide
   · intro q hq hqF
     rw [hF] at hqF
@@ -546,9 +546,9 @@ private lemma prime_p5 : Nat.Prime p5 := by
                         · rcases hq.dvd_mul.mp h with h | h5
                           · rcases hq.dvd_mul.mp h with h2 | h3
                             · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp h2)
-                            · exact Or.inr (Or.inl (prime_dvd_prime_pow hq (by norm_num) h3))
+                            · exact Or.inr (Or.inl (prime_dvd_prime_pow hq h3))
                           · exact Or.inr (Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp h5)))
-                        · exact Or.inr (Or.inr (Or.inr (Or.inl (prime_dvd_prime_pow hq (by norm_num) h7))))
+                        · exact Or.inr (Or.inr (Or.inr (Or.inl (prime_dvd_prime_pow hq h7))))
                       · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp h11)))))
                     · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp h13))))))
                   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp h17)))))))
@@ -560,43 +560,43 @@ private lemma prime_p5 : Nat.Prime p5 := by
       · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp h41))))))))))))
     rcases hq_cases with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · have hx : 12 ^ ((p5 - 1) / 2) % p5 = 522158383333960400380558296881790 := by
-        rw [pow_mod_p5 _ (by unfold p5; norm_num)]; decide
+        rw [pow_mod_p5 _]; decide
       rw [hx]; exact coprime_of_mul_eq_add_one (u := 261079191666980200190279148440895) (v := 261079191666980200190279148440894) (by unfold p5; norm_num)
     · have hx : 12 ^ ((p5 - 1) / 3) % p5 = 276748324709369077921004141910575 := by
-        rw [pow_mod_p5 _ (by unfold p5; norm_num)]; decide
+        rw [pow_mod_p5 _]; decide
       rw [hx]; exact coprime_of_mul_eq_add_one (u := 81803352874863774153184718323738) (v := 43356463453060291729584222168021) (by unfold p5; norm_num)
     · have hx : 12 ^ ((p5 - 1) / 5) % p5 = 8017379945574256010534748185989 := by
-        rw [pow_mod_p5 _ (by unfold p5; norm_num)]; decide
+        rw [pow_mod_p5 _]; decide
       rw [hx]; exact coprime_of_mul_eq_add_one (u := 144536137763912108766814554886667) (v := 2219252183447190741914547775445) (by unfold p5; norm_num)
     · have hx : 12 ^ ((p5 - 1) / 7) % p5 = 408125782691590505141069662580612 := by
-        rw [pow_mod_p5 _ (by unfold p5; norm_num)]; decide
+        rw [pow_mod_p5 _]; decide
       rw [hx]; exact coprime_of_mul_eq_add_one (u := 133238462824087313221211751817379) (v := 104140915209487457781670732618648) (by unfold p5; norm_num)
     · have hx : 12 ^ ((p5 - 1) / 11) % p5 = 57598073238326276350941755817546 := by
-        rw [pow_mod_p5 _ (by unfold p5; norm_num)]; decide
+        rw [pow_mod_p5 _]; decide
       rw [hx]; exact coprime_of_mul_eq_add_one (u := 282463310252400152394309292385262) (v := 31157868858063180769023794953379) (by unfold p5; norm_num)
     · have hx : 12 ^ ((p5 - 1) / 13) % p5 = 384572094181969308719254315134965 := by
-        rw [pow_mod_p5 _ (by unfold p5; norm_num)]; decide
+        rw [pow_mod_p5 _]; decide
       rw [hx]; exact coprime_of_mul_eq_add_one (u := 188876465862546734152616927282128) (v := 139108401467514380980236271937601) (by unfold p5; norm_num)
     · have hx : 12 ^ ((p5 - 1) / 17) % p5 = 309342373007523315563556924412310 := by
-        rw [pow_mod_p5 _ (by unfold p5; norm_num)]; decide
+        rw [pow_mod_p5 _]; decide
       rw [hx]; exact coprime_of_mul_eq_add_one (u := 322056333933267908675252130379010) (v := 190795884468835924014259924878679) (by unfold p5; norm_num)
     · have hx : 12 ^ ((p5 - 1) / 19) % p5 = 439280257422726159985321798646990 := by
-        rw [pow_mod_p5 _ (by unfold p5; norm_num)]; decide
+        rw [pow_mod_p5 _]; decide
       rw [hx]; exact coprime_of_mul_eq_add_one (u := 385636490344808758750779697112704) (v := 324427419260485820914050213922305) (by unfold p5; norm_num)
     · have hx : 12 ^ ((p5 - 1) / 23) % p5 = 111254860493701090480882414683808 := by
-        rw [pow_mod_p5 _ (by unfold p5; norm_num)]; decide
+        rw [pow_mod_p5 _]; decide
       rw [hx]; exact coprime_of_mul_eq_add_one (u := 453226676449586598149034559625144) (v := 96567769990533212033556372888377) (by unfold p5; norm_num)
     · have hx : 12 ^ ((p5 - 1) / 29) % p5 = 22240989424400114563521964175548 := by
-        rw [pow_mod_p5 _ (by unfold p5; norm_num)]; decide
+        rw [pow_mod_p5 _]; decide
       rw [hx]; exact coprime_of_mul_eq_add_one (u := 267159353147012478131280523970876) (v := 11379475150879624801083955915181) (by unfold p5; norm_num)
     · have hx : 12 ^ ((p5 - 1) / 31) % p5 = 65487379338055243380888766269874 := by
-        rw [pow_mod_p5 _ (by unfold p5; norm_num)]; decide
+        rw [pow_mod_p5 _]; decide
       rw [hx]; exact coprime_of_mul_eq_add_one (u := 338665026148567663243942128055945) (v := 42474248702694736984877946302024) (by unfold p5; norm_num)
     · have hx : 12 ^ ((p5 - 1) / 37) % p5 = 312934141382312543919137351631276 := by
-        rw [pow_mod_p5 _ (by unfold p5; norm_num)]; decide
+        rw [pow_mod_p5 _]; decide
       rw [hx]; exact coprime_of_mul_eq_add_one (u := 247459358592911753612820663471401) (v := 148304584164385170658220644493214) (by unfold p5; norm_num)
     · have hx : 12 ^ ((p5 - 1) / 41) % p5 = 194284055217799716428479681108740 := by
-        rw [pow_mod_p5 _ (by unfold p5; norm_num)]; decide
+        rw [pow_mod_p5 _]; decide
       rw [hx]; exact coprime_of_mul_eq_add_one (u := 437105178658397299245265370894019) (v := 162637562427375154473912228384440) (by unfold p5; norm_num)
 
 private lemma witness_prime : ∀ p ∈ witness, Nat.Prime p := by

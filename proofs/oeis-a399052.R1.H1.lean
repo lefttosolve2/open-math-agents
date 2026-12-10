@@ -1,6 +1,10 @@
 import OMAReductions.R_oeis_a399052_R1
 import Mathlib.NumberTheory.LucasPrimality
 import Mathlib.Data.List.Prime
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 10000 in
+section
 
 /-!
 # Prime offsets for the first 40 odd primorials
@@ -661,8 +665,6 @@ private def witnesses : Array (ℕ × ℕ × ℕ) := #[
 private def entry (i : Fin 40) : ℕ × ℕ × ℕ :=
   (witnesses[i.val]?).getD (0, 0, 0)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem small_check : small.all (fun p => decide p.Prime) = true := by
   decide +kernel
 
@@ -676,240 +678,180 @@ private theorem known_extend {known : List ℕ} {block : List Row}
   intro p hp
   exact valid_sound hknown hblock p (by simpa using hp)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block1_check : valid small block1 = true := by
   decide +kernel
 
 private theorem known1_sound : ∀ p ∈ known1, p.Prime :=
   known_extend known0_sound block1_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block2_check : valid known1 block2 = true := by
   decide +kernel
 
 private theorem known2_sound : ∀ p ∈ known2, p.Prime :=
   known_extend known1_sound block2_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block3_check : valid known2 block3 = true := by
   decide +kernel
 
 private theorem known3_sound : ∀ p ∈ known3, p.Prime :=
   known_extend known2_sound block3_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block4_check : valid known3 block4 = true := by
   decide +kernel
 
 private theorem known4_sound : ∀ p ∈ known4, p.Prime :=
   known_extend known3_sound block4_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block5_check : valid known4 block5 = true := by
   decide +kernel
 
 private theorem known5_sound : ∀ p ∈ known5, p.Prime :=
   known_extend known4_sound block5_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block6_check : valid known5 block6 = true := by
   decide +kernel
 
 private theorem known6_sound : ∀ p ∈ known6, p.Prime :=
   known_extend known5_sound block6_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block7_check : valid known6 block7 = true := by
   decide +kernel
 
 private theorem known7_sound : ∀ p ∈ known7, p.Prime :=
   known_extend known6_sound block7_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block8_check : valid known7 block8 = true := by
   decide +kernel
 
 private theorem known8_sound : ∀ p ∈ known8, p.Prime :=
   known_extend known7_sound block8_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block9_check : valid known8 block9 = true := by
   decide +kernel
 
 private theorem known9_sound : ∀ p ∈ known9, p.Prime :=
   known_extend known8_sound block9_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block10_check : valid known9 block10 = true := by
   decide +kernel
 
 private theorem known10_sound : ∀ p ∈ known10, p.Prime :=
   known_extend known9_sound block10_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block11_check : valid known10 block11 = true := by
   decide +kernel
 
 private theorem known11_sound : ∀ p ∈ known11, p.Prime :=
   known_extend known10_sound block11_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block12_check : valid known11 block12 = true := by
   decide +kernel
 
 private theorem known12_sound : ∀ p ∈ known12, p.Prime :=
   known_extend known11_sound block12_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block13_check : valid known12 block13 = true := by
   decide +kernel
 
 private theorem known13_sound : ∀ p ∈ known13, p.Prime :=
   known_extend known12_sound block13_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block14_check : valid known13 block14 = true := by
   decide +kernel
 
 private theorem known14_sound : ∀ p ∈ known14, p.Prime :=
   known_extend known13_sound block14_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block15_check : valid known14 block15 = true := by
   decide +kernel
 
 private theorem known15_sound : ∀ p ∈ known15, p.Prime :=
   known_extend known14_sound block15_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block16_check : valid known15 block16 = true := by
   decide +kernel
 
 private theorem known16_sound : ∀ p ∈ known16, p.Prime :=
   known_extend known15_sound block16_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block17_check : valid known16 block17 = true := by
   decide +kernel
 
 private theorem known17_sound : ∀ p ∈ known17, p.Prime :=
   known_extend known16_sound block17_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block18_check : valid known17 block18 = true := by
   decide +kernel
 
 private theorem known18_sound : ∀ p ∈ known18, p.Prime :=
   known_extend known17_sound block18_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block19_check : valid known18 block19 = true := by
   decide +kernel
 
 private theorem known19_sound : ∀ p ∈ known19, p.Prime :=
   known_extend known18_sound block19_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block20_check : valid known19 block20 = true := by
   decide +kernel
 
 private theorem known20_sound : ∀ p ∈ known20, p.Prime :=
   known_extend known19_sound block20_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block21_check : valid known20 block21 = true := by
   decide +kernel
 
 private theorem known21_sound : ∀ p ∈ known21, p.Prime :=
   known_extend known20_sound block21_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block22_check : valid known21 block22 = true := by
   decide +kernel
 
 private theorem known22_sound : ∀ p ∈ known22, p.Prime :=
   known_extend known21_sound block22_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block23_check : valid known22 block23 = true := by
   decide +kernel
 
 private theorem known23_sound : ∀ p ∈ known23, p.Prime :=
   known_extend known22_sound block23_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block24_check : valid known23 block24 = true := by
   decide +kernel
 
 private theorem known24_sound : ∀ p ∈ known24, p.Prime :=
   known_extend known23_sound block24_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block25_check : valid known24 block25 = true := by
   decide +kernel
 
 private theorem known25_sound : ∀ p ∈ known25, p.Prime :=
   known_extend known24_sound block25_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block26_check : valid known25 block26 = true := by
   decide +kernel
 
 private theorem known26_sound : ∀ p ∈ known26, p.Prime :=
   known_extend known25_sound block26_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block27_check : valid known26 block27 = true := by
   decide +kernel
 
 private theorem known27_sound : ∀ p ∈ known27, p.Prime :=
   known_extend known26_sound block27_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block28_check : valid known27 block28 = true := by
   decide +kernel
 
 private theorem known28_sound : ∀ p ∈ known28, p.Prime :=
   known_extend known27_sound block28_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block29_check : valid known28 block29 = true := by
   decide +kernel
 
 private theorem known29_sound : ∀ p ∈ known29, p.Prime :=
   known_extend known28_sound block29_check
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem block30_check : valid known29 block30 = true := by
   decide +kernel
 
@@ -918,8 +860,6 @@ private theorem known30_sound : ∀ p ∈ known30, p.Prime :=
 
 private theorem certified_sound : ∀ p ∈ certified, p.Prime := known30_sound
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem witness_check : ∀ i : Fin 40,
     (entry i).1.Prime ∧ Nat.count Nat.Prime (entry i).1 = i.val ∧
     0 < (entry i).2.1 ∧ (entry i).2.1 % 2 = 0 ∧

@@ -1,4 +1,8 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R3_H4_R1_H1_R1_H1_R1_H2_R1
+set_option maxRecDepth 12000 in
+section
+set_option synthInstance.maxSize 8192 in
+section
 
 /- References:
 Branching reduction for the 19-branch in Erdős 1052 (2026), step_0 and step_1.
@@ -15,7 +19,6 @@ private abbrev Family := ℕ → ℕ → ℕ → ℕ → Finset ℕ → Prop
 
 private def value (k j : ℕ) (U : Finset ℕ) : ℕ :=
   2^k * 3^j * (∏ f ∈ U, f) - 1
-
 
 private def Charge (X : Finset ℕ) (z H c : ℕ) (cost : ℕ → ℚ)
     (rate : ℚ) (k : ℕ) : Prop :=
@@ -78,26 +81,22 @@ private theorem modulusSieve {b z H q : ℕ}
   rw [Nat.mod_eq_of_lt (lt_of_le_of_lt hhi upper)] at hm
   omega
 
-set_option maxRecDepth 12000 in
-private theorem mersenne7 (k : Fin 7) {z : ℕ} (hz : 32 ≤ z) :
+private theorem mersenne7 (k : Fin 7) {z : ℕ} (hz : 32 ≤ z := by decide) :
     let q := 2^k.val - 1; q < z ∨ ¬q.Prime ∨ q ∈ ({23,137,547} : Finset ℕ) := by
   have h : ∀ k : Fin 7, let q := 2^k.val - 1; q < 32 ∨ ¬q.Prime := by
     decide +kernel
   exact (h k).imp (fun hq => lt_of_lt_of_le hq hz) Or.inl
 
-set_option maxRecDepth 12000 in
-private theorem mersenne13 (k : Fin 13) {z : ℕ} (hz : 128 ≤ z) :
+private theorem mersenne13 (k : Fin 13) {z : ℕ} (hz : 128 ≤ z := by decide) :
     let q := 2^k.val - 1; q < z ∨ ¬q.Prime ∨ q ∈ ({23,137,547} : Finset ℕ) := by
   have h : ∀ k : Fin 13, let q := 2^k.val - 1; q < 128 ∨ ¬q.Prime := by
     decide +kernel
   exact (h k).imp (fun hq => lt_of_lt_of_le hq hz) Or.inl
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row0 : Step Branch 46 37 2 262144 {11, 13, 37} := by
   refine Or.inr ⟨74, 222, 7, (fun f => if f = 13 then (1 / 51 : ℚ) else (2 / 221 : ℚ)), (1 / 95 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne7 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne7 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -131,12 +130,10 @@ private theorem row0 : Step Branch 46 37 2 262144 {11, 13, 37} := by
       rw [hy, hc, hD, hX]
       exact Branch.s29
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row1 : Step Branch 45 43 2 1048576 {13, 37, 43} := by
   refine Or.inr ⟨104, 416, 7, (fun _ => (2 / 415 : ℚ)), (1 / 95 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne7 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne7 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -170,12 +167,10 @@ private theorem row1 : Step Branch 45 43 2 1048576 {13, 37, 43} := by
       rw [hy, hc, hD, hX]
       exact Branch.s22
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row2 : Step Branch 44 47 1 16777216 {13, 37, 43, 47} := by
   refine Or.inr ⟨104, 1040, 7, (fun f => if f = 47 then (1 / 375 : ℚ) else (2 / 1039 : ℚ)), (1 / 95 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne7 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne7 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -201,12 +196,10 @@ private theorem row2 : Step Branch 44 47 1 16777216 {13, 37, 43, 47} := by
       rw [hy, hc, hD, hX]
       exact Branch.s12
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row3 : Step Branch 43 73 1 33554432 {13, 43, 47, 73} := by
   refine Or.inr ⟨128, 512, 13, (fun _ => (2 / 511 : ℚ)), (1 / 95 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne13 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne13 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -232,12 +225,10 @@ private theorem row3 : Step Branch 43 73 1 33554432 {13, 43, 47, 73} := by
       rw [hy, hc, hD, hX]
       exact Branch.s11
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row4 : Step Branch 42 103 1 268435456 {43, 47, 73, 103} := by
   refine Or.inr ⟨128, 2048, 13, (fun f => if f = 47 then (1 / 375 : ℚ) else if f = 103 then (1 / 411 : ℚ) else (2 / 2047 : ℚ)), (1 / 95 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne13 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne13 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -259,12 +250,10 @@ private theorem row4 : Step Branch 42 103 1 268435456 {43, 47, 73, 103} := by
       rw [hy, hc, hD, hX]
       exact Branch.s5
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row5 : Step Branch 41 127 1 34359738368 {43, 47, 73, 103, 127} := by
   refine Or.inr ⟨384, 1536, 13, (fun f => if f = 47 then (1 / 375 : ℚ) else if f = 103 then (1 / 411 : ℚ) else (2 / 1535 : ℚ)), (31 / 23332 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne13 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne13 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -298,12 +287,10 @@ private theorem row5 : Step Branch 41 127 1 34359738368 {43, 47, 73, 103, 127} :
       rw [hy, hc, hD, hX]
       exact Branch.s10
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row6 : Step Branch 40 191 0 2199023255552 {43, 47, 73, 103, 127, 191} := by
   refine Or.inr ⟨752, 4512, 13, (fun f => if f = 103 then (1 / 411 : ℚ) else (2 / 4511 : ℚ)), (2 / 4511 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne13 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne13 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -325,90 +312,75 @@ private theorem row6 : Step Branch 40 191 0 2199023255552 {43, 47, 73, 103, 127,
       rw [hy, hc, hD, hX]
       exact Branch.s7
 
-set_option maxRecDepth 12000 in
 private theorem row7Charge0 :
     Charge {43, 73, 103, 127, 191, 751} 752 7520 0 (fun f => if f = 43 then (1 / 2751 : ℚ) else if f = 103 then (1 / 411 : ℚ) else if f = 751 then (1 / 3003 : ℚ) else (2 / 7519 : ℚ)) (2 / 7519 : ℚ) 0 := by
   unfold Charge
   decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem row7Charge1 :
     Charge {43, 73, 103, 127, 191, 751} 752 7520 0 (fun f => if f = 43 then (1 / 2751 : ℚ) else if f = 103 then (1 / 411 : ℚ) else if f = 751 then (1 / 3003 : ℚ) else (2 / 7519 : ℚ)) (2 / 7519 : ℚ) 1 := by
   unfold Charge
   decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem row7Charge2 :
     Charge {43, 73, 103, 127, 191, 751} 752 7520 0 (fun f => if f = 43 then (1 / 2751 : ℚ) else if f = 103 then (1 / 411 : ℚ) else if f = 751 then (1 / 3003 : ℚ) else (2 / 7519 : ℚ)) (2 / 7519 : ℚ) 2 := by
   unfold Charge
   decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem row7Charge3 :
     Charge {43, 73, 103, 127, 191, 751} 752 7520 0 (fun f => if f = 43 then (1 / 2751 : ℚ) else if f = 103 then (1 / 411 : ℚ) else if f = 751 then (1 / 3003 : ℚ) else (2 / 7519 : ℚ)) (2 / 7519 : ℚ) 3 := by
   unfold Charge
   decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem row7Charge4 :
     Charge {43, 73, 103, 127, 191, 751} 752 7520 0 (fun f => if f = 43 then (1 / 2751 : ℚ) else if f = 103 then (1 / 411 : ℚ) else if f = 751 then (1 / 3003 : ℚ) else (2 / 7519 : ℚ)) (2 / 7519 : ℚ) 4 := by
   unfold Charge
   decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem row7Charge5 :
     Charge {43, 73, 103, 127, 191, 751} 752 7520 0 (fun f => if f = 43 then (1 / 2751 : ℚ) else if f = 103 then (1 / 411 : ℚ) else if f = 751 then (1 / 3003 : ℚ) else (2 / 7519 : ℚ)) (2 / 7519 : ℚ) 5 := by
   unfold Charge
   decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem row7Charge6 :
     Charge {43, 73, 103, 127, 191, 751} 752 7520 0 (fun f => if f = 43 then (1 / 2751 : ℚ) else if f = 103 then (1 / 411 : ℚ) else if f = 751 then (1 / 3003 : ℚ) else (2 / 7519 : ℚ)) (2 / 7519 : ℚ) 6 := by
   unfold Charge
   decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem row7Charge7 :
     Charge {43, 73, 103, 127, 191, 751} 752 7520 0 (fun f => if f = 43 then (1 / 2751 : ℚ) else if f = 103 then (1 / 411 : ℚ) else if f = 751 then (1 / 3003 : ℚ) else (2 / 7519 : ℚ)) (2 / 7519 : ℚ) 7 := by
   unfold Charge
   decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem row7Charge8 :
     Charge {43, 73, 103, 127, 191, 751} 752 7520 0 (fun f => if f = 43 then (1 / 2751 : ℚ) else if f = 103 then (1 / 411 : ℚ) else if f = 751 then (1 / 3003 : ℚ) else (2 / 7519 : ℚ)) (2 / 7519 : ℚ) 8 := by
   unfold Charge
   decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem row7Charge9 :
     Charge {43, 73, 103, 127, 191, 751} 752 7520 0 (fun f => if f = 43 then (1 / 2751 : ℚ) else if f = 103 then (1 / 411 : ℚ) else if f = 751 then (1 / 3003 : ℚ) else (2 / 7519 : ℚ)) (2 / 7519 : ℚ) 9 := by
   unfold Charge
   decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem row7Charge10 :
     Charge {43, 73, 103, 127, 191, 751} 752 7520 0 (fun f => if f = 43 then (1 / 2751 : ℚ) else if f = 103 then (1 / 411 : ℚ) else if f = 751 then (1 / 3003 : ℚ) else (2 / 7519 : ℚ)) (2 / 7519 : ℚ) 10 := by
   unfold Charge
   decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem row7Charge11 :
     Charge {43, 73, 103, 127, 191, 751} 752 7520 0 (fun f => if f = 43 then (1 / 2751 : ℚ) else if f = 103 then (1 / 411 : ℚ) else if f = 751 then (1 / 3003 : ℚ) else (2 / 7519 : ℚ)) (2 / 7519 : ℚ) 11 := by
   unfold Charge
   decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem row7Charge12 :
     Charge {43, 73, 103, 127, 191, 751} 752 7520 0 (fun f => if f = 43 then (1 / 2751 : ℚ) else if f = 103 then (1 / 411 : ℚ) else if f = 751 then (1 / 3003 : ℚ) else (2 / 7519 : ℚ)) (2 / 7519 : ℚ) 12 := by
   unfold Charge
   decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row7 : Step Branch 39 751 0 35184372088832 {43, 73, 103, 127, 191, 751} := by
   refine Or.inr ⟨752, 7520, 13, (fun f => if f = 43 then (1 / 2751 : ℚ) else if f = 103 then (1 / 411 : ℚ) else if f = 751 then (1 / 3003 : ℚ) else (2 / 7519 : ℚ)), (2 / 7519 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne13 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne13 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -433,12 +405,10 @@ private theorem row7 : Step Branch 39 751 0 35184372088832 {43, 73, 103, 127, 19
     intro hk hlo hhi hy hn
     omega
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row8 : Step Branch 40 257 0 68719476736 {47, 73, 103, 127, 257} := by
   refine Or.inr ⟨258, 4128, 13, (fun f => if f = 47 then (1 / 375 : ℚ) else if f = 103 then (1 / 411 : ℚ) else if f = 257 then (1 / 2055 : ℚ) else (2 / 4127 : ℚ)), (2 / 4127 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne13 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne13 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -450,12 +420,10 @@ private theorem row8 : Step Branch 40 257 0 68719476736 {47, 73, 103, 127, 257} 
     intro hk hlo hhi hy hn
     omega
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row9 : Step Branch 40 281 0 68719476736 {43, 73, 103, 127, 281} := by
   refine Or.inr ⟨282, 2820, 13, (fun f => if f = 103 then (1 / 411 : ℚ) else if f = 281 then (1 / 561 : ℚ) else (2 / 2819 : ℚ)), (2 / 2819 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne13 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne13 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -467,12 +435,10 @@ private theorem row9 : Step Branch 40 281 0 68719476736 {43, 73, 103, 127, 281} 
     intro hk hlo hhi hy hn
     omega
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row10 : Step Branch 40 383 0 4398046511104 {43, 47, 73, 103, 127, 383} := by
   refine Or.inr ⟨384, 3840, 13, (fun f => if f = 47 then (1 / 375 : ℚ) else if f = 103 then (1 / 411 : ℚ) else if f = 383 then (1 / 765 : ℚ) else (2 / 3839 : ℚ)), (2 / 3839 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne13 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne13 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -484,12 +450,10 @@ private theorem row10 : Step Branch 40 383 0 4398046511104 {43, 47, 73, 103, 127
     intro hk hlo hhi hy hn
     omega
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row11 : Step Branch 42 127 1 4294967296 {13, 43, 47, 73, 127} := by
   refine Or.inr ⟨128, 1280, 13, (fun f => if f = 47 then (1 / 375 : ℚ) else (2 / 1279 : ℚ)), (1 / 95 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne13 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne13 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -501,12 +465,10 @@ private theorem row11 : Step Branch 42 127 1 4294967296 {13, 43, 47, 73, 127} :=
     intro hk hlo hhi hy hn
     omega
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row12 : Step Branch 43 103 1 134217728 {37, 43, 47, 103} := by
   refine Or.inr ⟨128, 384, 13, (fun _ => (2 / 383 : ℚ)), (1 / 95 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne13 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne13 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -528,12 +490,10 @@ private theorem row12 : Step Branch 43 103 1 134217728 {37, 43, 47, 103} := by
       rw [hy, hc, hD, hX]
       exact Branch.s13
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row13 : Step Branch 42 127 1 17179869184 {37, 43, 47, 103, 127} := by
   refine Or.inr ⟨128, 768, 13, (fun f => if f = 47 then (1 / 375 : ℚ) else (2 / 767 : ℚ)), (1 / 95 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne13 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne13 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -545,12 +505,10 @@ private theorem row13 : Step Branch 42 127 1 17179869184 {37, 43, 47, 103, 127} 
     intro hk hlo hhi hy hn
     omega
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row14 : Step Branch 44 71 0 8388608 {13, 37, 43, 71} := by
   refine Or.inr ⟨104, 312, 7, (fun f => if f = 71 then (1 / 141 : ℚ) else (2 / 311 : ℚ)), (2 / 311 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne7 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne7 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -576,12 +534,10 @@ private theorem row14 : Step Branch 44 71 0 8388608 {13, 37, 43, 71} := by
       rw [hy, hc, hD, hX]
       exact Branch.s18
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row15 : Step Branch 43 73 0 16777216 {13, 43, 71, 73} := by
   refine Or.inr ⟨104, 1040, 7, (fun f => if f = 71 then (1 / 141 : ℚ) else (2 / 1039 : ℚ)), (2 / 1039 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne7 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne7 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -603,12 +559,10 @@ private theorem row15 : Step Branch 43 73 0 16777216 {13, 43, 71, 73} := by
       rw [hy, hc, hD, hX]
       exact Branch.s16
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row16 : Step Branch 42 103 0 134217728 {43, 71, 73, 103} := by
   refine Or.inr ⟨128, 384, 13, (fun f => if f = 71 then (1 / 141 : ℚ) else (2 / 383 : ℚ)), (2 / 383 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne13 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne13 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -630,12 +584,10 @@ private theorem row16 : Step Branch 42 103 0 134217728 {43, 71, 73, 103} := by
       rw [hy, hc, hD, hX]
       exact Branch.s17
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row17 : Step Branch 41 127 0 17179869184 {43, 71, 73, 103, 127} := by
   refine Or.inr ⟨128, 768, 13, (fun f => if f = 71 then (1 / 141 : ℚ) else (2 / 767 : ℚ)), (2 / 767 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne13 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne13 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -647,12 +599,10 @@ private theorem row17 : Step Branch 41 127 0 17179869184 {43, 71, 73, 103, 127} 
     intro hk hlo hhi hy hn
     omega
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row18 : Step Branch 43 103 0 67108864 {37, 43, 71, 103} := by
   refine Or.inr ⟨104, 624, 7, (fun f => if f = 71 then (1 / 141 : ℚ) else (2 / 623 : ℚ)), (2 / 623 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne7 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne7 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -664,12 +614,10 @@ private theorem row18 : Step Branch 43 103 0 67108864 {37, 43, 71, 103} := by
     intro hk hlo hhi hy hn
     omega
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row19 : Step Branch 44 73 2 2097152 {13, 43, 73} := by
   refine Or.inr ⟨104, 1040, 7, (fun _ => (2 / 1039 : ℚ)), (1 / 95 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne7 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne7 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -691,12 +639,10 @@ private theorem row19 : Step Branch 44 73 2 2097152 {13, 43, 73} := by
       rw [hy, hc, hD, hX]
       exact Branch.s20
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row20 : Step Branch 43 103 2 16777216 {43, 73, 103} := by
   refine Or.inr ⟨128, 384, 13, (fun _ => (2 / 383 : ℚ)), (1 / 95 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne13 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne13 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -718,12 +664,10 @@ private theorem row20 : Step Branch 43 103 2 16777216 {43, 73, 103} := by
       rw [hy, hc, hD, hX]
       exact Branch.s21
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row21 : Step Branch 42 127 2 2147483648 {43, 73, 103, 127} := by
   refine Or.inr ⟨128, 1280, 13, (fun f => if f = 103 then (1 / 411 : ℚ) else (2 / 1279 : ℚ)), (1 / 95 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne13 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne13 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -735,12 +679,10 @@ private theorem row21 : Step Branch 42 127 2 2147483648 {43, 73, 103, 127} := by
     intro hk hlo hhi hy hn
     omega
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row22 : Step Branch 44 103 2 8388608 {37, 43, 103} := by
   refine Or.inr ⟨104, 624, 7, (fun _ => (2 / 623 : ℚ)), (1 / 95 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne7 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne7 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -752,12 +694,10 @@ private theorem row22 : Step Branch 44 103 2 8388608 {37, 43, 103} := by
     intro hk hlo hhi hy hn
     omega
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row23 : Step Branch 45 47 1 4194304 {11, 13, 37, 47} := by
   refine Or.inr ⟨74, 740, 7, (fun f => if f = 13 then (1 / 51 : ℚ) else (2 / 739 : ℚ)), (609 / 48035 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne7 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne7 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -779,12 +719,10 @@ private theorem row23 : Step Branch 45 47 1 4194304 {11, 13, 37, 47} := by
       rw [hy, hc, hD, hX]
       exact Branch.s24
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row24 : Step Branch 44 73 1 8388608 {11, 13, 47, 73} := by
   refine Or.inr ⟨104, 624, 7, (fun _ => (2 / 623 : ℚ)), (493 / 40495 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne7 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne7 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -806,12 +744,10 @@ private theorem row24 : Step Branch 44 73 1 8388608 {11, 13, 47, 73} := by
       rw [hy, hc, hD, hX]
       exact Branch.s25
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row25 : Step Branch 43 103 1 67108864 {11, 47, 73, 103} := by
   refine Or.inr ⟨128, 384, 13, (fun _ => (2 / 383 : ℚ)), (1 / 95 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne13 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne13 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -833,12 +769,10 @@ private theorem row25 : Step Branch 43 103 1 67108864 {11, 47, 73, 103} := by
       rw [hy, hc, hD, hX]
       exact Branch.s26
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row26 : Step Branch 42 127 1 8589934592 {11, 47, 73, 103, 127} := by
   refine Or.inr ⟨128, 512, 13, (fun _ => (2 / 511 : ℚ)), (381 / 33215 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne13 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne13 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -850,12 +784,10 @@ private theorem row26 : Step Branch 42 127 1 8589934592 {11, 47, 73, 103, 127} :
     intro hk hlo hhi hy hn
     omega
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row27 : Step Branch 45 71 0 2097152 {11, 13, 37, 71} := by
   refine Or.inr ⟨74, 222, 7, (fun f => if f = 13 then (1 / 51 : ℚ) else (2 / 221 : ℚ)), (2 / 221 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne7 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne7 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -877,12 +809,10 @@ private theorem row27 : Step Branch 45 71 0 2097152 {11, 13, 37, 71} := by
       rw [hy, hc, hD, hX]
       exact Branch.s28
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row28 : Step Branch 44 73 0 4194304 {11, 13, 71, 73} := by
   refine Or.inr ⟨74, 740, 7, (fun f => if f = 13 then (1 / 51 : ℚ) else if f = 71 then (1 / 141 : ℚ) else (2 / 739 : ℚ)), (2 / 739 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne7 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne7 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -894,12 +824,10 @@ private theorem row28 : Step Branch 44 73 0 4194304 {11, 13, 71, 73} := by
     intro hk hlo hhi hy hn
     omega
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row29 : Step Branch 45 73 2 524288 {11, 13, 73} := by
   refine Or.inr ⟨104, 312, 7, (fun _ => (2 / 311 : ℚ)), (1 / 95 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne7 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne7 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
@@ -921,12 +849,10 @@ private theorem row29 : Step Branch 45 73 2 524288 {11, 13, 73} := by
       rw [hy, hc, hD, hX]
       exact Branch.s30
 
-set_option maxRecDepth 12000 in
-set_option synthInstance.maxSize 8192 in
 private theorem row30 : Step Branch 44 103 2 4194304 {11, 73, 103} := by
   refine Or.inr ⟨104, 416, 7, (fun _ => (2 / 415 : ℚ)), (57 / 5395 : ℚ),
     by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, (fun k => mersenne7 k (by decide)), ?_, ?_, by decide +kernel, ?_⟩
+    by decide +kernel, (fun k => mersenne7 k), ?_, ?_, by decide +kernel, ?_⟩
   · intro j U hU
     dsimp only
     intro hj hlo hhi hm
