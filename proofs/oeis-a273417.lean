@@ -22,8 +22,7 @@ lemma mem_rng (r : ℕ) (x : ℤ) (h1 : -(r : ℤ) - 1 ≤ x) (h2 : x ≤ r + 1)
   refine ⟨(x + (r + 1)).toNat, ?_, ?_⟩
   · rw [List.mem_range]
     omega
-  · have h : (((x + (r + 1)).toNat : ℕ) : ℤ) = x + (r + 1) := Int.toNat_of_nonneg (by omega)
-    omega
+  · omega
 
 lemma inBox_mono (r t : ℤ) (h : r ≤ t) (L : List (ℤ × ℤ)) (hL : inBox r L) : inBox t L := by
   intro p hp
@@ -67,30 +66,10 @@ lemma count_one (t : ℕ) (p : ℤ × ℤ)
     · rw [if_pos]
       rw [h1, h2]
       simp
-    · intro j _ hj
-      rw [if_neg]
-      intro h
-      apply hj
-      have := (Prod.mk.inj h).2
-      omega
-    · intro h
-      exfalso
-      apply h
-      rw [Finset.mem_range]
-      omega
-  · intro i _ hi
-    apply Finset.sum_eq_zero
-    intro j _
-    rw [if_neg]
-    intro h
-    apply hi
-    have := (Prod.mk.inj h).1
-    omega
-  · intro h
-    exfalso
-    apply h
-    rw [Finset.mem_range]
-    omega
+    · grind
+    · grind
+  · aesop
+  · grind
 
 lemma count_fin (t : ℕ) (L : List (ℤ × ℤ)) (hnd : L.Nodup) (hbox : inBox t L) :
     (∑ i ∈ Finset.range (2 * t + 1), ∑ j ∈ Finset.range (2 * t + 1),
@@ -112,19 +91,8 @@ lemma count_fin (t : ℕ) (L : List (ℤ × ℤ)) (hnd : L.Nodup) (hbox : inBox 
       rw [← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun j _ => ?_
       by_cases hq : ((i : ℤ) - t, (j : ℤ) - t) = p
-      · have hq' : ((i : ℤ) - t, (j : ℤ) - t) ∉ L := hq ▸ hp
-        rw [if_pos (hq ▸ List.mem_cons_self), if_neg hq', if_pos hq]
-        norm_num
-      · by_cases hm : ((i : ℤ) - t, (j : ℤ) - t) ∈ L
-        · rw [if_pos (List.mem_cons_of_mem _ hm), if_pos hm, if_neg hq]
-          norm_num
-        · have hm' : ((i : ℤ) - t, (j : ℤ) - t) ∉ p :: L := by
-            intro h
-            rcases List.mem_cons.mp h with h | h
-            · exact hq h
-            · exact hm h
-          rw [if_neg hm', if_neg hm, if_neg hq]
-          norm_num
+      · grind
+      · grind
     rw [hsplit, h1, h2, List.length_cons]
     push_cast
     ring
@@ -219,17 +187,11 @@ lemma onE (t : ℕ) (h0 : 4 ≤ t) (hp : t % 2 = 0) : (onCount 705 t : ℤ) = (2
     (inBox_mono 1 _ (by omega) _ (by unfold inBox; decide))]
   simp
 
-lemma ov0 : (onCount 705 0 : ℤ) = 1 := by
-  rw [on_of_state 705 0 false [(0, 0)] s0 (by decide) (by unfold inBox; decide)]
-  simp
+lemma ov0 : (onCount 705 0 : ℤ) = 1 := by rfl
 
-lemma ov1 : (onCount 705 1 : ℤ) = 4 := by
-  rw [on_of_state 705 1 true [(-1, 0), (0, -1), (0, 0), (0, 1), (1, 0)] s1 (by decide) (by unfold inBox; decide)]
-  simp
+lemma ov1 : (onCount 705 1 : ℤ) = 4 := by rfl
 
-lemma ov2 : (onCount 705 2 : ℤ) = 21 := by
-  rw [on_of_state 705 2 true [(-1, -1), (-1, 1), (1, -1), (1, 1)] s2 (by decide) (by unfold inBox; decide)]
-  simp
+lemma ov2 : (onCount 705 2 : ℤ) = 21 := by rfl
 
 lemma ov3 : (onCount 705 3 : ℤ) = 41 :=
   (onO 3 (by norm_num) (by norm_num)).trans (by norm_num)
@@ -245,12 +207,6 @@ lemma ov6 : (onCount 705 6 : ℤ) = 160 :=
 
 lemma ov7 : (onCount 705 7 : ℤ) = 217 :=
   (onO 7 (by norm_num) (by norm_num)).trans (by norm_num)
-
-lemma ov8 : (onCount 705 8 : ℤ) = 280 :=
-  (onE 8 (by norm_num) (by norm_num)).trans (by norm_num)
-
-lemma ov9 : (onCount 705 9 : ℤ) = 353 :=
-  (onO 9 (by norm_num) (by norm_num)).trans (by norm_num)
 
 lemma aE (n : ℕ) (h0 : 4 ≤ n) (hp : n % 2 = 0) : (a n : ℚ) = (0 : ℚ) * (n : ℚ) ^ 3 + (4 : ℚ) * (n : ℚ) ^ 2 + (4 : ℚ) * (n : ℚ) + (-8 : ℚ) := by
   unfold a
@@ -345,7 +301,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a273417.main := by
         ring
   · intro n hn hpar
     rcases Nat.lt_or_ge n 4 with hs | hs
-    · interval_cases n <;> first | (exfalso; revert hpar; decide) | norm_num [av0, av1, av2, av3, av4, av5, av6, av7]
+    · grind
     · rcases Nat.mod_two_eq_zero_or_one n with h | h
       · have h1 : (-1 : ℚ) ^ n = 1 := Even.neg_one_pow (Nat.even_iff.mpr h)
         rw [aE n (by omega) h]

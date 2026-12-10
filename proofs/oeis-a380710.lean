@@ -31,12 +31,12 @@ theorem map_abs (F : PowerSeries ℤ) : map φ (absPS F) = map φ F := by
   ext n
   simp only [coeff_map, absPS, coeff_mk]
   rcases abs_choice (coeff n F) with h | h <;> rw [h]
-  simp [ZMod.neg_eq_self_mod_two]
+  simp
 
 theorem sq_rel (A : PowerSeries ℤ) (h : IsGF A) :
     (map φ A) ^ 2 = map φ A + X := by
   obtain ⟨B, hB, hA⟩ := h
-  have h1 : (map φ A) ^ 2 * map φ B = 1 := by rw [← map_pow, ← map_mul, hB, map_one]
+  have h1 : (map φ A) ^ 2 * map φ B = 1 := by grind
   have h2 : map φ A = 1 + X * map φ A * map φ B := by
     conv_lhs => rw [hA]
     rw [map_add, map_mul, map_mul, map_abs, map_one, map_X]
@@ -44,11 +44,6 @@ theorem sq_rel (A : PowerSeries ℤ) (h : IsGF A) :
     _ = map φ A * (1 + X * map φ A * map φ B) := by rw [← h2]
     _ = map φ A + X * ((map φ A) ^ 2 * map φ B) := by ring
     _ = map φ A + X := by rw [h1, mul_one]
-
-theorem coeff_zero_eq (A : PowerSeries ℤ) (h : IsGF A) : coeff 0 A = 1 := by
-  obtain ⟨B, _, hA⟩ := h
-  conv_lhs => rw [hA]
-  simp [mul_assoc]
 
 theorem rel (A : PowerSeries ℤ) (h : IsGF A) (n : ℕ) :
     ((coeff n A : ℤ) : ZMod 2) =
@@ -80,7 +75,7 @@ theorem parity (A : PowerSeries ℤ) (h : IsGF A) :
       · rintro ⟨k, hk⟩
         rcases k with _ | k
         · simp at hk
-        · exact ⟨k, by rw [pow_succ] at hk; omega⟩
+        · grind
     · rw [if_neg (by rw [Nat.not_even_iff_odd]; exact odd_two_mul_add_one m), zero_add]
       rcases m with _ | m
       · simp
@@ -110,8 +105,7 @@ theorem exists_gf : ∃ A, IsGF A := by
   have hc : constantCoeff (PowerSeries.mk c) = 1 := by
     rw [← coeff_zero_eq_constantCoeff_apply, coeff_mk]; simp [c]
   set A := invOfUnit (PowerSeries.mk c) 1 with hAdef
-  have hAD : A * PowerSeries.mk c = 1 := by
-    rw [mul_comm]; exact mul_invOfUnit (PowerSeries.mk c) 1 (by rw [hc]; rfl)
+  have hAD : A * PowerSeries.mk c = 1 := by simp_all
   refine ⟨A, (PowerSeries.mk c) ^ 2, ?_, ?_⟩
   · rw [← mul_pow, hAD, one_pow]
   · have := congrArg (A * ·) D_eq

@@ -18,7 +18,6 @@ open OMA.S_oeis_a336792
 
 theorem k8a : ∀ x y : ZMod 8, x ^ 2 + 1 ≠ 3 * y ^ 2 := by decide
 theorem k8b : ∀ x y : ZMod 8, x ^ 2 ≠ 3 * y ^ 2 + 2 := by decide
-theorem k8c : ∀ s t : ZMod 8, (2 * s + 1) ^ 2 ≠ 3 * (2 * t) ^ 2 + 1 → True := by decide
 theorem k8d : ∀ s t : ZMod 8, (2 * s) ^ 2 ≠ 3 * (2 * t) ^ 2 + 1 := by decide
 theorem k8e : ∀ s t : ZMod 8, (2 * s + 1) ^ 2 ≠ 3 * (2 * t + 1) ^ 2 + 1 := by decide
 theorem k8f : ∀ r : ZMod 8, r * r ≠ 3 := by decide
@@ -48,10 +47,7 @@ theorem solve : ∀ p : ℕ, p.Prime → p % 8 = 3 →
       have huv : x.natAbs ^ 2 = p * y.natAbs ^ 2 + 1 := by
         have h1 := Int.natAbs_pow_two x
         have h2 := Int.natAbs_pow_two y
-        have : ((x.natAbs ^ 2 : ℕ) : ℤ) = ((p * y.natAbs ^ 2 + 1 : ℕ) : ℤ) := by
-          push_cast
-          rw [sq_abs, sq_abs]
-          linarith
+        have : ((x.natAbs ^ 2 : ℕ) : ℤ) = ((p * y.natAbs ^ 2 + 1 : ℕ) : ℤ) := by grind
         exact_mod_cast this
       have h1 : 2 ≤ p * y.natAbs ^ 2 :=
         le_trans hp.two_le (Nat.le_mul_of_pos_right p (by positivity))
@@ -63,10 +59,7 @@ theorem solve : ∀ p : ℕ, p.Prime → p % 8 = 3 →
       omega
     · have h1 := Int.natAbs_pow_two x
       have h2 := Int.natAbs_pow_two y
-      have : ((x.natAbs ^ 2 : ℕ) : ℤ) = ((p * y.natAbs ^ 2 + 1 : ℕ) : ℤ) := by
-        push_cast
-        rw [sq_abs, sq_abs]
-        linarith
+      have : ((x.natAbs ^ 2 : ℕ) : ℤ) = ((p * y.natAbs ^ 2 + 1 : ℕ) : ℤ) := by grind
       exact_mod_cast this
   obtain ⟨hu1, v0, huv⟩ := Nat.find_spec hQ
   have hmin : ∀ u < Nat.find hQ, ¬ (1 < u ∧ ∃ v : ℕ, u ^ 2 = p * v ^ 2 + 1) :=
@@ -88,13 +81,11 @@ theorem solve : ∀ p : ℕ, p.Prime → p % 8 = 3 →
     have hc : Nat.Coprime (2 * r + 1) (2 * r + 3) := by
       have e : 2 * r + 3 = 2 + (2 * r + 1) := by ring
       rw [Nat.Coprime, e, Nat.gcd_add_self_right]
-      exact Nat.coprime_two_right.2 ⟨r, rfl⟩
+      simp
     have hdvd : p ∣ (2 * r + 1) * (2 * r + 3) := ⟨(2 * t + 1) ^ 2, h1⟩
     rcases (Nat.Prime.dvd_mul hp).1 hdvd with ⟨m, hm⟩ | ⟨m, hm⟩
     · -- p ∣ 2r+1: impossible mod 8
-      have h2 : m * (2 * r + 3) = (2 * t + 1) ^ 2 := by
-        apply Nat.eq_of_mul_eq_mul_left hp.pos
-        rw [← mul_assoc, ← hm, h1]
+      have h2 : m * (2 * r + 3) = (2 * t + 1) ^ 2 := by nlinarith
       have hc2 : Nat.Coprime m (2 * r + 3) :=
         Nat.Coprime.coprime_dvd_left ⟨p, by rw [hm, mul_comm]⟩ hc
       obtain ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ := sq_of_coprime_mul _ _ _ hc2 h2
@@ -104,9 +95,7 @@ theorem solve : ∀ p : ℕ, p.Prime → p % 8 = 3 →
       rw [hp8'] at this
       exact absurd this (k8b _ _)
     · -- p ∣ 2r+3: the solution
-      have h2 : (2 * r + 1) * m = (2 * t + 1) ^ 2 := by
-        apply Nat.eq_of_mul_eq_mul_left hp.pos
-        rw [mul_left_comm, ← hm, h1]
+      have h2 : (2 * r + 1) * m = (2 * t + 1) ^ 2 := by nlinarith
       have hc2 : Nat.Coprime (2 * r + 1) m :=
         Nat.Coprime.coprime_dvd_right ⟨p, by rw [hm, mul_comm]⟩ hc
       obtain ⟨⟨b, hb⟩, ⟨a, ha⟩⟩ := sq_of_coprime_mul _ _ _ hc2 h2
@@ -138,9 +127,7 @@ theorem solve : ∀ p : ℕ, p.Prime → p % 8 = 3 →
       have hb1 : 1 < b := by
         by_contra hc3
         push Not at hc3
-        have : b ^ 2 ≤ 1 := by
-          calc b ^ 2 ≤ 1 ^ 2 := Nat.pow_le_pow_left hc3 2
-            _ = 1 := by norm_num
+        have : b ^ 2 ≤ 1 := by aesop
         omega
       have hb2 : b < 2 * s + 1 := by
         have : b ≤ b ^ 2 := Nat.le_self_pow (by norm_num) b
