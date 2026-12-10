@@ -5,8 +5,6 @@ import OMAReductions.R_Green91_green_91_R1
 
 theorem OMA.solution : OMA.R_Green91_green_91_R1.H2 := by
   intro f hf
-  have h := hf.bound (show (0 : ℝ) < 1 / 100 by norm_num)
-  filter_upwards [h] with n hn
-  rw [Real.norm_eq_abs, Real.norm_eq_abs, Nat.abs_cast] at hn
-  have := le_abs_self (f n)
-  linarith
+  filter_upwards [hf.bound (by norm_num : (0 : ℝ) < 1 / 100)] with n hn
+  simp only [Real.norm_eq_abs, Nat.abs_cast] at hn
+  linarith [le_abs_self (f n)]
