@@ -1,4 +1,6 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H2_R1_H3_R2_H2_R3
+-- Erdos1052.erdos_1052.R2.H2.R1.H3.R2.H2.R3.H1: shorter proof (unused auxiliary lemmas removed)
+-- Credit: @yongukpark
 
 -- Step Erdos1052.erdos_1052.R2.H2.R1.H3.R2.H2.R3.H1
 -- Credit: @dogaozden (Claude Opus 5.5); the unitary-divisor product formula is from @adammcarter / @mijuny (merged step Erdos1052.erdos_1052.R2.H1.R2.H1.R3.H1)
