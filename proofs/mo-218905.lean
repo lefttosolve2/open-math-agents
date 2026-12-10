@@ -6,14 +6,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_218905.main := by
   intro k _ _ E _ hj hs
   obtain ⟨D, hD, hred, hv⟩ := hs 1
   let ρ := (TrivSqZeroExt.fstHom k k k).toRingHom
-  have h4 : D.c₄.fst = E.c₄ := by
-    change ρ D.c₄ = E.c₄
-    rw [← D.map_c₄ ρ, hred]
-  have h6 : D.c₆.fst = E.c₆ := by
-    change ρ D.c₆ = E.c₆
-    rw [← D.map_c₆ ρ, hred]
-  have squareZero (z : DualNumber k) (h : z.fst = 0) : z^2 = 0 := by
-    apply TrivSqZeroExt.ext <;> simp [pow_two, h, DualNumber.snd_mul]
+  have h4 : D.c₄.fst = E.c₄ := by aesop
+  have h6 : D.c₆.fst = E.c₆ := by aesop
+  have squareZero (z : DualNumber k) (h : z.fst = 0) : z^2 = 0 := by aesop
   have jDelta {A : Type} [CommRing A] (W : WeierstrassCurve A) [W.IsElliptic] :
       W.Δ * W.j = W.c₄^3 := by
     rw [WeierstrassCurve.j, ← mul_assoc, ← W.coe_Δ']

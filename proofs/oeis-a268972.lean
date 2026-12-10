@@ -19,8 +19,7 @@ def toRow (r : RF) : Row := (r 0, r 1)
 def rowEquiv : RF ≃ Row where
   toFun := toRow
   invFun := fun r => ![r.1, r.2]
-  left_inv := by
-    intro r; funext i; fin_cases i <;> rfl
+  left_inv := by decide
   right_inv := by
     intro r; rfl
 
@@ -34,7 +33,7 @@ lemma pairs_eq (m : ℕ) (x : Fin (m + 1) → RF) : pairsTotallingTwo m (Functio
   unfold pairsTotallingTwo tot
   simp only [Function.swap, Finset.card_filter, Fintype.sum_prod_type, Fin.sum_univ_two, h, ad, toRow,
     Finset.sum_add_distrib, Finset.sum_const_zero, zero_add]
-  first | ac_rfl | (simp only [← add_assoc]; rfl) | (simp only [← add_assoc]; congr 1 <;> (try congr 1) <;> (try congr 1) <;> (try congr 1) <;> rfl)
+  rfl
 
 lemma tot_snoc (m : ℕ) (x : Fin (m + 1) → RF) (z : RF) :
     tot (m + 1) (Fin.snoc (α := fun _ => RF) x z) =
@@ -82,18 +81,15 @@ lemma cnt_succ (m : ℕ) (s' : Row) (f' : ℕ) :
     rw [sum_row (fun r => if r = s' ∧ tot m x + ad (toRow (x (Fin.last m))) r + h r = f'
       then 1 else 0)]
     rw [Finset.sum_eq_single s', Finset.sum_ite_eq]
-    · simp only [Finset.mem_univ, if_true, true_and]
-      split_ifs <;> omega
+    · grind
     · intro b _ hb; simp [hb]
     · simp
   simp only [inner]
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl; intro s _
   split_ifs with hc
-  · apply Finset.sum_congr rfl; intro x _
-    split_ifs <;> simp_all
-  · apply Finset.sum_eq_zero; intro x _
-    split_ifs <;> simp_all
+  · grind
+  · simp_all
 
 def T (G : Row → ℕ × ℕ) (s : Row) : ℕ × ℕ :=
   (∑ r : Row, if ad r s + h s = 0 then (G r).1 else 0,
@@ -119,20 +115,8 @@ lemma cnt_eq (m : ℕ) (s : Row) : cnt m s 0 = (G m s).1 ∧ cnt m s 1 = (G m s)
     show cnt (m + 1) s 0 = (T (G m) s).1 ∧ cnt (m + 1) s 1 = (T (G m) s).2
     rw [T_fst, T_snd, cnt_succ, cnt_succ]
     constructor
-    · refine Finset.sum_congr rfl (fun r _ => ?_)
-      have h0 := (ih r).1
-      generalize ad r s + h s = c
-      rcases c with _ | c
-      · simpa using h0
-      · simp
-    · refine Finset.sum_congr rfl (fun r _ => ?_)
-      have h0 := (ih r).1
-      have h1 := (ih r).2
-      generalize ad r s + h s = c
-      rcases c with _ | _ | c
-      · simpa using h1
-      · simpa using h0
-      · simp
+    · grind
+    · grind
 
 lemma a_eq (m : ℕ) : a (m + 1) = ∑ s : Row, ((G m s).1 + (G m s).2) := by
   rw [show (∑ s : Row, ((G m s).1 + (G m s).2)) = ∑ s : Row, (cnt m s 0 + cnt m s 1) from
@@ -165,24 +149,16 @@ lemma G0 : G 0 = tab0 := by
   funext s; revert s; decide +kernel
 
 set_option maxRecDepth 200000 in
-lemma T0 : ∀ s, T tab0 s = tab1 s := by decide +kernel
-lemma G1 : G 1 = tab1 := by
-  funext s; show T (G 0) s = _; rw [G0]; exact T0 s
+lemma G1 : G 1 = tab1 := by decide
 
 set_option maxRecDepth 200000 in
-lemma T1 : ∀ s, T tab1 s = tab2 s := by decide +kernel
-lemma G2 : G 2 = tab2 := by
-  funext s; show T (G 1) s = _; rw [G1]; exact T1 s
+lemma G2 : G 2 = tab2 := by decide
 
 set_option maxRecDepth 200000 in
-lemma T2 : ∀ s, T tab2 s = tab3 s := by decide +kernel
-lemma G3 : G 3 = tab3 := by
-  funext s; show T (G 2) s = _; rw [G2]; exact T2 s
+lemma G3 : G 3 = tab3 := by decide
 
 set_option maxRecDepth 200000 in
-lemma T3 : ∀ s, T tab3 s = tab4 s := by decide +kernel
-lemma G4 : G 4 = tab4 := by
-  funext s; show T (G 3) s = _; rw [G3]; exact T3 s
+lemma G4 : G 4 = tab4 := by decide
 
 def Rel (V0 V1 V2 V3 V4 : Row → ℕ × ℕ) : Prop :=
   ∀ s, (V4 s).1 + 9 * (V2 s).1 = 6 * (V3 s).1 ∧ (V4 s).2 + 9 * (V2 s).2 = 6 * (V3 s).2
