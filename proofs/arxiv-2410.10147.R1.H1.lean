@@ -1,4 +1,8 @@
 import OMAReductions.R_arxiv_2410_10147_R1
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 section
 open OMA.S_arxiv_2410_10147
@@ -169,7 +173,6 @@ theorem rademacher_moments {n : ℕ} (a : Fin n → ℝ) :
       simp only [moment_succ_2, moment_succ_4, moment_succ_6, moment_succ_8, moment_succ_10, powerSum_succ,
         h2,h4,h6,h8,h10] <;> ring
 
-
 private noncomputable def poly (u : ℝ) : ℝ := (141075/524288)*u^0 + (211393/204800)*u^1 + ((-72607/216000))*u^2 + (9833/140625)*u^3 + ((-4768/703125))*u^4 + (63488/263671875)*u^5
 
 private noncomputable def ep (x y z v : ℝ) : ℝ := 503840768*v/263671875 + 1995392*x^2/3515625 - 28442624*x*y/17578125 - 31817557*x/337500000 + 2976112*y/5859375 - 19383808*z/17578125 + 7900084478647/9216000000000
@@ -289,7 +292,6 @@ private theorem ep_bound {x y z v : ℝ} (hx : 0<x) (hxy : x^2 ≤ y)
   calc ep x y z v ≤ ep x y z (41/100*z) := by unfold ep; linarith only [hv]
        _ ≤ ep x y (k^2*x) (41/100*(k^2*x)) := by unfold ep; linarith only [hzk]
        _ ≤ _ := b
-
 
 private theorem powerSum_cs {n : ℕ} (a : Fin n → ℝ) (i j : ℕ) :
     (powerSum a (i+j))^2 ≤ powerSum a (i*2)*powerSum a (j*2) := by
@@ -1184,64 +1186,44 @@ end
 section
 namespace YuHalfStability.Tile
 
-
-
 def row2 : Row := ⟨50374987,-2325,-339589116,-13163049,3743970,268158,0,431625,99985756⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem row2_mm {t s : ℝ} (ht : t ∈ Set.Icc 0 1) (hs : s ∈ Set.Icc 0 1) :
     0 ≤ mainReal row2 (-1:ℤ) (0:ℤ) 1 t s :=
   unit_sound row2 (-1) (0) 25 (by decide +kernel) ht hs
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem row2_mp {t s : ℝ} (ht : t ∈ Set.Icc 0 1) (hs : s ∈ Set.Icc 0 1) :
     0 ≤ mainReal row2 (0:ℤ) (-1:ℤ) 1 t s :=
   unit_sound row2 (0) (-1) 25 (by decide +kernel) ht hs
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem row2_pp {t s : ℝ} (ht : t ∈ Set.Icc 0 1) (hs : s ∈ Set.Icc 0 1) :
     0 ≤ mainReal row2 (1:ℤ) (0:ℤ) 1 t s :=
   unit_sound row2 (1) (0) 25 (by decide +kernel) ht hs
 
 def row6 : Row := ⟨51101959,-58318,-71166294,-15518331,6404967,1638238,0,374688,99818958⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem row6_mm {t s : ℝ} (ht : t ∈ Set.Icc 0 1) (hs : s ∈ Set.Icc 0 1) :
     0 ≤ mainReal row6 (-1:ℤ) (0:ℤ) 1 t s :=
   unit_sound row6 (-1) (0) 25 (by decide +kernel) ht hs
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem row6_mp {t s : ℝ} (ht : t ∈ Set.Icc 0 1) (hs : s ∈ Set.Icc 0 1) :
     0 ≤ mainReal row6 (0:ℤ) (-1:ℤ) 1 t s :=
   unit_sound row6 (0) (-1) 25 (by decide +kernel) ht hs
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem row6_pp {t s : ℝ} (ht : t ∈ Set.Icc 0 1) (hs : s ∈ Set.Icc 0 1) :
     0 ≤ mainReal row6 (1:ℤ) (0:ℤ) 1 t s :=
   unit_sound row6 (1) (0) 25 (by decide +kernel) ht hs
 
 def row11 : Row := ⟨53616606,-532504,-54180289,-20163654,13009286,5795492,-13,303995,98934690⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem row11_mm {t s : ℝ} (ht : t ∈ Set.Icc 0 1) (hs : s ∈ Set.Icc 0 1) :
     0 ≤ mainReal row11 (-1:ℤ) (0:ℤ) 1 t s :=
   unit_sound row11 (-1) (0) 25 (by decide +kernel) ht hs
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem row11_mp {t s : ℝ} (ht : t ∈ Set.Icc 0 1) (hs : s ∈ Set.Icc 0 1) :
     0 ≤ mainReal row11 (0:ℤ) (-1:ℤ) 1 t s :=
   unit_sound row11 (0) (-1) 25 (by decide +kernel) ht hs
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem row11_pp {t s : ℝ} (ht : t ∈ Set.Icc 0 1) (hs : s ∈ Set.Icc 0 1) :
     0 ≤ mainReal row11 (1:ℤ) (0:ℤ) 1 t s :=
   unit_sound row11 (1) (0) 25 (by decide +kernel) ht hs
@@ -1370,92 +1352,11 @@ def pp (l h : ℚ) : I := ⟨(1+l)/2,(1+h)/2⟩
 def B (l h : ℚ) : I := ⟨1-h^2/2,1-l^2/2⟩
 def E (l h : ℚ) : I := ⟨1/(2*(1-l^2/2)),1/(2*(1-h^2/2))⟩
 def weighted (X b e : I) := powI (plus (K (11/50)) (times (K (14/25)) (powI X b))) e
-def localTest (l h : ℚ) : Bool :=
-  let x:=pm l h
-  let y:=pp l h
-  let b:=B l h
-  let e:=E l h
-  decide ((root x).hi+(root y).hi≤(weighted x b e).lo+(weighted y b e).lo)
-
 noncomputable def localClaim (r : ℝ) : Prop :=
   let x:=(1-r)/2
   let y:=(1+r)/2
   let b:=1-r^2/2
   Real.sqrt x+Real.sqrt y ≤ (11/50+14/25*x^b)^((2*b)⁻¹)+(11/50+14/25*y^b)^((2*b)⁻¹)
-
-theorem local_sound (l h : ℚ) (hl : 0≤l) (hh : h≤1/2) {r : ℝ}
-    (hlr : (l:ℝ)≤r) (hrh : r≤h) (hc : localTest l h) : localClaim r := by
-  have hl' : (0:ℝ)≤l := by exact_mod_cast hl
-  have hh' : (h:ℝ)≤1/2 := by simpa using (Rat.cast_le (K:=ℝ)).2 hh
-  have hlh : l≤h := by exact_mod_cast (hlr.trans hrh)
-  have hr0 : 0≤r := hl'.trans hlr
-  have h2 := pow_le_pow_left₀ hr0 hrh 2
-  have h1 := pow_le_pow_left₀ hl' hlr 2
-  have hM : (h:ℝ)^2≤(1/2:ℝ)^2 := pow_le_pow_left₀ (hr0.trans hrh) hh' 2
-  let x:=(1-r)/2
-  let y:=(1+r)/2
-  let b:=1-r^2/2
-  let e:=(2*b)⁻¹
-  have hX : Holds (pm l h) x := by
-    unfold Holds pm; dsimp [x]; push_cast
-    exact ⟨by linarith only [hh],by linarith,by linarith⟩
-  have hY : Holds (pp l h) y := by
-    unfold Holds pp; dsimp [y]; push_cast
-    exact ⟨by linarith only [hl],by linarith,by linarith⟩
-  have hb : 0<b := by dsimp [b]; linarith
-  have hb0 : (0:ℚ)<1-h^2/2 := by
-    have h' : (0:ℝ)<1-(h:ℝ)^2/2 := by linarith
-    exact_mod_cast h'
-  have hb1 : (0:ℚ)<1-l^2/2 := by
-    have h' : (0:ℝ)<1-(l:ℝ)^2/2 := by linarith
-    exact_mod_cast h'
-  have hB : Holds (B l h) b := by
-    exact ⟨hb0.le,by push_cast [B]; dsimp [b]; linarith,by push_cast [B]; dsimp [b]; linarith⟩
-  have hE : Holds (E l h) e := by
-    constructor
-    · dsimp [E]; positivity
-    constructor
-    · dsimp [E,e]; push_cast; rw [one_div]
-      apply inv_anti₀ (by positivity)
-      dsimp [b]; linarith
-    · dsimp [E,e]; push_cast; rw [one_div]
-      apply inv_anti₀
-      · have : (0:ℝ)<1-(h:ℝ)^2/2 := by linarith
-        positivity
-      · dsimp [b]; linarith
-  have step {X w} (hw : Holds X w) (h0 : 0<w) (hup : w≤1) :
-      Holds (weighted X (B l h) (E l h)) ((11/50+14/25*w^b)^e) := by
-    have hP := holdsPow hw hB h0 hup
-    have hA:=holdsPlus (holdsK (11/50) (by norm_num)) (holdsTimes (holdsK (14/25) (by norm_num)) hP)
-    push_cast at hA
-    have hp0:=Real.rpow_nonneg h0.le b
-    have hp1:=Real.rpow_le_one h0.le hup hb.le
-    apply holdsPow hA hE <;> linarith
-  have hX' := step hX (by dsimp [x]; linarith) (by dsimp [x]; linarith)
-  have hY' := step hY (by dsimp [y]; linarith) (by dsimp [y]; linarith)
-  have cert : (root (pm l h)).hi+(root (pp l h)).hi ≤
-      (weighted (pm l h) (B l h) (E l h)).lo+(weighted (pp l h) (B l h) (E l h)).lo :=
-    of_decide_eq_true hc
-  have cert' : ((root (pm l h)).hi:ℝ)+(root (pp l h)).hi ≤
-      ((weighted (pm l h) (B l h) (E l h)).lo:ℝ)+(weighted (pp l h) (B l h) (E l h)).lo := by exact_mod_cast cert
-  exact (add_le_add (holdsRoot hX).2.2 (holdsRoot hY).2.2).trans (cert'.trans (add_le_add hX'.2.1 hY'.2.1))
-
-def localAll : ℕ → ℚ → ℚ → Bool
-  | 0,l,h => localTest l h
-  | k+1,l,h => localTest l h || (localAll k l ((l+h)/2) && localAll k ((l+h)/2) h)
-
-theorem localAll_sound (k : ℕ) (l h : ℚ) (hl : 0≤l) (hh : h≤1/2) {r : ℝ}
-    (hlr : (l:ℝ)≤r) (hrh : r≤h) (hc : localAll k l h) : localClaim r := by
-  induction k generalizing l h with
-  | zero => exact local_sound l h hl hh hlr hrh hc
-  | succ k ih =>
-    simp only [localAll,Bool.or_eq_true,Bool.and_eq_true] at hc
-    rcases hc with h0 | ⟨h0,h1⟩
-    · exact local_sound l h hl hh hlr hrh h0
-    · have hls : l≤h := by exact_mod_cast (hlr.trans hrh)
-      by_cases hm : r≤((l+h)/2:ℚ)
-      · exact ih _ _ hl (by linarith) hlr hm h0
-      · exact ih _ _ (by linarith) hh (le_of_not_ge hm) hrh h1
 
 end YuHalfStability.Scalar
 end
@@ -1750,17 +1651,10 @@ end
 
 section
 namespace YuHalfStability.Scalar.Data
+open YuHalfStability.Scalar (firstFloor restFloor totalFloor)
 open Tile
 def fastRef (l : ℚ) : ℚ :=
   ((root (K (1-l))).hi+(root (K (1+l))).hi)/2
-
-def firstFloor (r : Row) (l h : ℚ) := min (r.q*l^2+r.k*l) (r.q*h^2+r.k*h)
-def restFloor (r : Row) (h : ℚ) : ℚ :=
-  min (min 0 (r.l:ℚ)) (min (r.p*h^4+r.j*h^2+r.l) (r.q*h^6+r.k*h^3))
-def totalFloor (r : Row) (l h : ℚ) : ℚ :=
-  let t:=restFloor r h
-  let o:=firstFloor r l h
-  min t ((77*o+23*t)/100)
 
 def farTest (row : Row) (l h : ℚ) : Bool :=
   let q:=(srcRoot l h).lo
@@ -1776,88 +1670,46 @@ def scan (test : ℚ → ℚ → Bool) (start step : ℚ) : ℕ → Bool
   | 0 => true
   | k+1 => scan test start step k && test (start+k*step) (start+(k+1)*step)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem loc0 : scan fastTest (1/16) (7/8192) 24 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem loc1 : scan fastTest (85/1024) (7/4096) 56 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem loc2 : scan fastTest (183/1024) (7/2048) 66 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem loc3 : scan fastTest (207/512) (7/4096) 42 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem loc4 : scan fastTest (975/2048) (7/8192) 28 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem locEnd : fastTest (1/2) (1/2) = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem far0 : scan (farTest row2) (1/16) (7/4096) 4 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem far1 : scan (farTest row2) (71/1024) (7/2048) 8 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem far2 : scan (farTest row2) (99/1024) (7/1024) 5 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem far3 : scan (farTest row2) (67/512) (7/2048) 9 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem far4 : scan (farTest row2) (331/2048) (7/4096) 2 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem far5 : scan (farTest row6) (169/1024) (7/2048) 4 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem far6 : scan (farTest row6) (183/1024) (7/1024) 7 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem far7 : scan (farTest row6) (29/128) (7/512) 7 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem far8 : scan (farTest row6) (165/512) (7/1024) 6 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem far9 : scan (farTest row6) (93/256) (7/2048) 6 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem far10 : scan (farTest row11) (393/1024) (7/2048) 26 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem far11 : scan (farTest row11) (121/256) (7/4096) 12 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem far12 : scan (farTest row11) (505/1024) (7/8192) 6 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem far13 : scan (farTest row11) (2041/4096) (7/16384) 4 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem farEnd : farTest row11 (1/2) (1/2) = true := by decide +kernel
 
 end YuHalfStability.Scalar.Data
@@ -2166,7 +2018,6 @@ private theorem eig_rest (row : Row) (hp : row.p≤0) (hq : row.q≤0) (l h : �
     apply le_trans _ hw
     simp only [zero_pow,OfNat.ofNat_ne_zero,not_false_eq_true,mul_zero,zero_add,add_zero,← pow_mul]
     norm_num
-
 
 theorem spectral_floor {ι : Type*} [Fintype ι] (k : ι → ℕ) (w : ι → ℝ)
     (hw : ∀ i, 0≤w i) (hw0 : ∀ i, k i=0 → w i=0) (hs : ∑ i,w i=1)

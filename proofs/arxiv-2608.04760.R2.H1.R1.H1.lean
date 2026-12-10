@@ -1,6 +1,5 @@
 import OMAReductions.R_arxiv_2608_04760_R2_H1_R1
 
-
 -- Local copy of the restricted sumset in the A ×ˢ A form these proofs were written for. It is definitionally equal to
 -- OMA.S_arxiv_2608_04760.restrictedSumset (A ×ˢ A unfolds to A.product A); OMA.solution below meets the
 -- hypothesis of this problem through that definitional equality.
@@ -28,125 +27,6 @@ theorem mem_R {A : Finset ℕ} {s : ℕ} : s ∈ R A ↔ ∃ a ∈ A, ∃ b ∈ 
   constructor
   · rintro ⟨a, b, ⟨⟨ha, hb⟩, hab⟩, rfl⟩; exact ⟨a, ha, b, hb, hab, rfl⟩
   · rintro ⟨a, ha, b, hb, hab, rfl⟩; exact ⟨a, b, ⟨⟨ha, hb⟩, hab⟩, rfl⟩
-
-theorem R_mono {A B : Finset ℕ} (h : A ⊆ B) : R A ⊆ R B := by
-  intro s hs
-  obtain ⟨a, ha, b, hb, hab, rfl⟩ := mem_R.1 hs
-  exact mem_R.2 ⟨a, h ha, b, h hb, hab, rfl⟩
-
-/-- The second largest element is below `t`. -/
-def SecondMaxLt (A : Finset ℕ) (l t : ℕ) : Prop := ∀ a ∈ A, a ≠ l → a < t
-
-/-- Locally dense prefix in counting form: `a_i < 2i` for `1 ≤ i ≤ k − 2`. -/
-def LocallyDense (A : Finset ℕ) : Prop :=
-  ∀ i, 1 ≤ i → i + 2 ≤ A.card → i + 1 ≤ (A.filter (· < 2 * i)).card
-
-/-- Translation: shifting by `c` shifts the restricted sumset by `2c`. -/
-theorem R_add_const (A : Finset ℕ) (c : ℕ) :
-    R (A.image (· + c)) = (R A).image (· + 2 * c) := by
-  ext s
-  simp only [mem_R, mem_image]
-  constructor
-  · rintro ⟨_, ⟨a, ha, rfl⟩, _, ⟨b, hb, rfl⟩, hab, rfl⟩
-    refine ⟨a + b, ⟨a, ha, b, hb, fun h => hab (by rw [h]), rfl⟩, by ring⟩
-  · rintro ⟨_, ⟨a, ha, b, hb, hab, rfl⟩, rfl⟩
-    exact ⟨a + c, ⟨a, ha, rfl⟩, b + c, ⟨b, hb, rfl⟩, by omega, by ring⟩
-
-/-- Reflection of a normalized set: `a ↦ l − a`. -/
-theorem R_reflect (A : Finset ℕ) (l : ℕ) (hA : ∀ a ∈ A, a ≤ l) :
-    R (A.image (l - ·)) = (R A).image (2 * l - ·) := by
-  ext s
-  simp only [mem_R, mem_image]
-  constructor
-  · rintro ⟨_, ⟨a, ha, rfl⟩, _, ⟨b, hb, rfl⟩, hab, rfl⟩
-    have := hA a ha; have := hA b hb
-    exact ⟨a + b, ⟨a, ha, b, hb, fun h => hab (by rw [h]), rfl⟩, by omega⟩
-  · rintro ⟨_, ⟨a, ha, b, hb, hab, rfl⟩, rfl⟩
-    have := hA a ha; have := hA b hb
-    exact ⟨l - a, ⟨a, ha, rfl⟩, l - b, ⟨b, hb, rfl⟩, by omega, by omega⟩
-
-theorem card_R_reflect (A : Finset ℕ) (l : ℕ) (hA : ∀ a ∈ A, a ≤ l) :
-    (R (A.image (l - ·))).card = (R A).card := by
-  rw [R_reflect A l hA]
-  apply card_image_of_injOn
-  intro x hx y hy hxy
-  obtain ⟨a, ha, b, hb, -, rfl⟩ := mem_R.1 hx
-  obtain ⟨c, hc, d, hd, -, rfl⟩ := mem_R.1 hy
-  have := hA a ha; have := hA b hb; have := hA c hc; have := hA d hd
-  simp only at hxy
-  omega
-
-/-- Adding a new maximum `m` to a set with at least two elements adds at least two sums. -/
-theorem card_R_insert_max (A : Finset ℕ) (m : ℕ) (hm : ∀ a ∈ A, a < m) (h : 2 ≤ A.card) :
-    (R A).card + 2 ≤ (R (insert m A)).card := by
-  classical
-  have hne : A.Nonempty := card_pos.1 (by omega)
-  set x := A.max' hne with hx
-  have hxA : x ∈ A := max'_mem A hne
-  have hne' : (A.erase x).Nonempty := by
-    rw [← card_pos, card_erase_of_mem hxA]; omega
-  set y := (A.erase x).max' hne' with hy
-  have hyA' : y ∈ A.erase x := max'_mem _ hne'
-  have hyA : y ∈ A := mem_of_mem_erase hyA'
-  have hyx : y < x := by
-    have h1 : y ≤ x := le_max' A y hyA
-    have h2 : y ≠ x := ne_of_mem_erase hyA'
-    omega
-  -- every old sum is at most x + y
-  have hold : ∀ s ∈ R A, s ≤ x + y := by
-    intro s hs
-    obtain ⟨a, ha, b, hb, hab, rfl⟩ := mem_R.1 hs
-    have hax : a ≤ x := le_max' A a ha
-    have hbx : b ≤ x := le_max' A b hb
-    rcases lt_or_eq_of_le hax with hax' | hax'
-    · have hay : a ≤ y := le_max' _ a (mem_erase.2 ⟨by omega, ha⟩)
-      omega
-    · have hby : b ≤ y := le_max' _ b (mem_erase.2 ⟨by omega, hb⟩)
-      omega
-  have hsub : R A ∪ {m + y, m + x} ⊆ R (insert m A) := by
-    intro s hs
-    rcases mem_union.1 hs with hs | hs
-    · exact R_mono (subset_insert m A) hs
-    · simp only [mem_insert, mem_singleton] at hs
-      rcases hs with rfl | rfl
-      · exact mem_R.2 ⟨m, mem_insert_self m A, y, mem_insert_of_mem hyA, by have := hm y hyA; omega, rfl⟩
-      · exact mem_R.2 ⟨m, mem_insert_self m A, x, mem_insert_of_mem hxA, by have := hm x hxA; omega, rfl⟩
-  have hdisj : Disjoint (R A) {m + y, m + x} := by
-    rw [disjoint_left]
-    intro s hs hs'
-    have := hold s hs
-    have hmx := hm x hxA
-    simp only [mem_insert, mem_singleton] at hs'
-    rcases hs' with rfl | rfl <;> omega
-  have hpair : ({m + y, m + x} : Finset ℕ).card = 2 := by
-    rw [card_pair]; omega
-  calc (R A).card + 2 = (R A ∪ {m + y, m + x}).card := by
-        rw [card_union_of_disjoint hdisj, hpair]
-    _ ≤ _ := card_le_card hsub
-
-/-- The elementary bound `|R A| ≥ 2|A| − 3`. -/
-theorem card_R_ge (A : Finset ℕ) (h : 2 ≤ A.card) : 2 * A.card - 3 ≤ (R A).card := by
-  classical
-  induction hn : A.card generalizing A with
-  | zero => omega
-  | succ n ih =>
-    rcases Nat.lt_or_ge n 2 with hn2 | hn2
-    · -- |A| = 2: one sum
-      have h2 : A.card = 2 := by omega
-      obtain ⟨a, b, hab, rfl⟩ := card_eq_two.1 h2
-      have : a + b ∈ R {a, b} := mem_R.2 ⟨a, by simp, b, by simp, hab, rfl⟩
-      have := card_pos.2 ⟨_, this⟩
-      omega
-    · have hne : A.Nonempty := card_pos.1 (by omega)
-      set m := A.max' hne
-      have hmA : m ∈ A := max'_mem A hne
-      have hcard : (A.erase m).card = n := by rw [card_erase_of_mem hmA]; omega
-      have hlt : ∀ a ∈ A.erase m, a < m := fun a ha =>
-        lt_of_le_of_ne (le_max' A a (mem_of_mem_erase ha)) (ne_of_mem_erase ha)
-      have h1 := ih (A.erase m) (by omega) hcard
-      have h2 := card_R_insert_max (A.erase m) m hlt (by omega)
-      rw [insert_erase hmA] at h2
-      omega
 
 end OMA.FL
 
@@ -613,7 +493,6 @@ variable {G : Type*} [AddCommGroup G] (P : Set G) {w₁ w₂ : G}
   (AI₂ : ∀ x, x ∈ P → w₂ - x ∈ P → x + x = w₂)
   (CV₁ : ∀ x, x ∈ P ∨ w₁ - x ∈ P) (CV₂ : ∀ x, x ∈ P ∨ w₂ - x ∈ P)
   (h12 : w₁ ≠ w₂) (hn : 0 < addOrderOf (w₂ - w₁))
-
 
 lemma nsmul_d_eq_zero_iff (k : ℕ) : k • (w₂ - w₁) = 0 ↔ (addOrderOf (w₂ - w₁)) ∣ k :=
   addOrderOf_dvd_iff_nsmul_eq_zero.symm
@@ -1687,13 +1566,6 @@ theorem case1_double {A : Finset ℕ} {l : ℕ} (hA : ∀ a ∈ A, a ≤ l) (h0 
   · rw [hval _ hL₁l, hval _ (by omega)]; omega
   · rw [hval _ (by omega), hval _ (by omega)]; omega
   · rw [← Nat.cast_add]; exact hj₀
-
-/-- `case1_double` in the argument order of `Case1Stmt` (B2_Main); `7 < |A|` is not needed. -/
-theorem case1_stmt : ∀ (A : Finset ℕ) (l : ℕ), (∀ a ∈ A, a ≤ l) → 0 ∈ A → l ∈ A →
-    l + 4 = 2 * A.card → 7 < A.card → ∀ w₁ w₂ : ℕ, w₁ ∈ Wset A l → w₂ ∈ Wset A l → w₁ < w₂ →
-    (∀ v : ZMod l, v + v = (w₂ : ZMod l) → ∀ t : ℕ, v ≠ t • ((w₂ : ZMod l) - w₁)) →
-    ∃ x, x < l ∧ x ∉ A ∧ x ∈ R A ∧ x + l ∈ R A :=
-  fun _ _ hA h0 hl hlk _ _ _ h1 h2 hw hcase => case1_double hA h0 hl hlk h1 h2 hw hcase
 
 end OMA.FL.B2
 

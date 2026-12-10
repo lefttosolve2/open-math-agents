@@ -1,6 +1,7 @@
 import OMAReductions.R_oeis_a339185_R1_H1_R1
+set_option maxRecDepth 1000000 in
+section
 -- Step oeis-a339185.R1.H1.R1.H1: hypothesis H1 of reduction oeis-a339185.R1.H1.R1
--- Credit: @lennyRug
 -- Explicit witnesses for n = 3..8. The index of each prime is certified through a Boolean
 -- trial-division test pb (valid below 66^2) and a kernel evaluation of Nat.count; the number of
 -- prime factors of each sum comes from an explicit factorisation and Nat.primeFactorsList_unique.
@@ -53,127 +54,96 @@ lemma nthp (p k : ℕ) (hp : p < 4356) (hb : pb p = true)
   rw [← hc, ← count_eq p hp.le]
   exact Nat.nth_count ((pb_iff p hp).mp hb)
 
-set_option maxRecDepth 1000000 in
 lemma n2 : Nat.nth Nat.Prime 2 = 5 :=
   nthp 5 2 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n3 : Nat.nth Nat.Prime 3 = 7 :=
   nthp 7 3 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n4 : Nat.nth Nat.Prime 4 = 11 :=
   nthp 11 4 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n5 : Nat.nth Nat.Prime 5 = 13 :=
   nthp 13 5 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n12 : Nat.nth Nat.Prime 12 = 41 :=
   nthp 41 12 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n13 : Nat.nth Nat.Prime 13 = 43 :=
   nthp 43 13 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n14 : Nat.nth Nat.Prime 14 = 47 :=
   nthp 47 14 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n15 : Nat.nth Nat.Prime 15 = 53 :=
   nthp 53 15 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n16 : Nat.nth Nat.Prime 16 = 59 :=
   nthp 59 16 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n28 : Nat.nth Nat.Prime 28 = 109 :=
   nthp 109 28 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n29 : Nat.nth Nat.Prime 29 = 113 :=
   nthp 113 29 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n30 : Nat.nth Nat.Prime 30 = 127 :=
   nthp 127 30 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n31 : Nat.nth Nat.Prime 31 = 131 :=
   nthp 131 31 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n32 : Nat.nth Nat.Prime 32 = 137 :=
   nthp 137 32 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n33 : Nat.nth Nat.Prime 33 = 139 :=
   nthp 139 33 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n34 : Nat.nth Nat.Prime 34 = 149 :=
   nthp 149 34 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n103 : Nat.nth Nat.Prime 103 = 569 :=
   nthp 569 103 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n104 : Nat.nth Nat.Prime 104 = 571 :=
   nthp 571 104 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n105 : Nat.nth Nat.Prime 105 = 577 :=
   nthp 577 105 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n106 : Nat.nth Nat.Prime 106 = 587 :=
   nthp 587 106 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n107 : Nat.nth Nat.Prime 107 = 593 :=
   nthp 593 107 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n108 : Nat.nth Nat.Prime 108 = 599 :=
   nthp 599 108 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n109 : Nat.nth Nat.Prime 109 = 601 :=
   nthp 601 109 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n110 : Nat.nth Nat.Prime 110 = 607 :=
   nthp 607 110 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n582 : Nat.nth Nat.Prime 582 = 4253 :=
   nthp 4253 582 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n583 : Nat.nth Nat.Prime 583 = 4259 :=
   nthp 4259 583 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n584 : Nat.nth Nat.Prime 584 = 4261 :=
   nthp 4261 584 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n585 : Nat.nth Nat.Prime 585 = 4271 :=
   nthp 4271 585 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n586 : Nat.nth Nat.Prime 586 = 4273 :=
   nthp 4273 586 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n587 : Nat.nth Nat.Prime 587 = 4283 :=
   nthp 4283 587 (by norm_num) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 1000000 in
 lemma n588 : Nat.nth Nat.Prime 588 = 4289 :=
   nthp 4289 588 (by norm_num) (by decide +kernel) (by decide +kernel)
 
