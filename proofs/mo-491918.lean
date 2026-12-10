@@ -18,8 +18,7 @@ lemma Q1 {n m : ℕ} (hn : 0 < n) (σ : Fin n → Strategy m) (h : List (Fin m))
     (hlt : h.length < m) :
     finish hn σ h = finish hn σ (h ++ [σ (mover hn h) h]) := by
   unfold finish
-  have e : m - h.length = (m - (h ++ [σ (mover hn h) h]).length) + 1 := by
-    simp only [List.length_append, List.length_singleton]; omega
+  have e : m - h.length = (m - (h ++ [σ (mover hn h) h]).length) + 1 := by grind
   rw [e]; rfl
 
 lemma Q3 {n m : ℕ} (hn : 0 < n) (σ : Fin n → Strategy m) (h : List (Fin m))
@@ -45,12 +44,9 @@ lemma Q5 {n m : ℕ} (hn : 0 < n) (P : Fin n → Fin m → ℝ) (σ : Fin n → 
     have hlt : h.length < m := by omega
     by_cases hi : mover hn h = i
     · have ha : s h ∉ h := hs h hnd hlt
-      have hnd' : (h ++ [s h]).Nodup := by
-        simpa using List.Nodup.concat ha hnd
-      have hlen' : (h ++ [s h]).length ≤ m := by
-        simp only [List.length_append, List.length_singleton]; omega
-      have hk' : m - (h ++ [s h]).length = k := by
-        simp only [List.length_append, List.length_singleton]; omega
+      have hnd' : (h ++ [s h]).Nodup := by grind
+      have hlen' : (h ++ [s h]).length ≤ m := by grind
+      have hk' : m - (h ++ [s h]).length = k := by grind
       have step1 := ih (h ++ [s h]) hnd' hlen' hk'
       have step2 := h1 h hnd hlt (s h) ha
       rw [hi] at step2
@@ -60,12 +56,9 @@ lemma Q5 {n m : ℕ} (hn : 0 < n) (P : Fin n → Fin m → ℝ) (σ : Fin n → 
       rw [e]
       exact le_trans step1 step2
     · have ha : σ (mover hn h) h ∉ h := hleg _ h hnd hlt
-      have hnd' : (h ++ [σ (mover hn h) h]).Nodup := by
-        simpa using List.Nodup.concat ha hnd
-      have hlen' : (h ++ [σ (mover hn h) h]).length ≤ m := by
-        simp only [List.length_append, List.length_singleton]; omega
-      have hk' : m - (h ++ [σ (mover hn h) h]).length = k := by
-        simp only [List.length_append, List.length_singleton]; omega
+      have hnd' : (h ++ [σ (mover hn h) h]).Nodup := by grind
+      have hlen' : (h ++ [σ (mover hn h) h]).length ≤ m := by grind
+      have hk' : m - (h ++ [σ (mover hn h) h]).length = k := by grind
       have step1 := ih (h ++ [σ (mover hn h) h]) hnd' hlen' hk'
       rw [Q1 hn (Function.update σ i s) h hlt, Q1 hn σ h hlt]
       have e : Function.update σ i s (mover hn h) h = σ (mover hn h) h := by
@@ -173,10 +166,6 @@ lemma Q10 : IsSPNE (by decide : 0 < 3) Pex sig := by
       exact check3 x y z a hnd ha
   · rw [Q4 _ hm, Q4 _ hm]
 
-lemma envy : cnt (bundle (finish (by decide : 0 < 3) sig []) (0 : Fin 3)) <
-    cnt (bundle (finish (by decide : 0 < 3) sig []) (1 : Fin 3)) := by
-  decide +kernel
-
 end OMA.S_mo_491918
 
 open OMA.S_mo_491918 in
@@ -186,5 +175,4 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_491918.main) := by
     (by decide)
   have e0 : (⟨0, (by decide : 0 < 3)⟩ : Fin 3) = 0 := rfl
   rw [e0, Q0, Q0, Nat.cast_le] at h
-  exact absurd h (not_le.mpr envy)
-
+  tauto

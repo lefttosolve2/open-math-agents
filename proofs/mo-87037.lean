@@ -23,18 +23,12 @@ theorem mo87037_ext (p : ℕ) [Fact p.Prime] (A : Finset (ZMod p)) (hA : A.Nonem
     set U := (range i₀).biUnion (fun j => A.image (fun y => y + a j)) with hUdef
     by_cases hU : U = univ
     · exact ⟨i₀, a, hg, hU⟩
-    obtain ⟨t, ht⟩ : ∃ t, t ∉ U := by
-      by_contra hcon
-      push Not at hcon
-      exact hU (eq_univ_iff_forall.mpr hcon)
+    obtain ⟨t, ht⟩ : ∃ t, t ∉ U := by grind
     obtain ⟨x0, hx0⟩ := hA
     let b : ℕ → ZMod p := fun j => if j = i₀ then t - x0 else a j
     have hb : ∀ j < i₀, b j = a j := fun j hj => if_neg (by omega)
     have hbi : b i₀ = t - x0 := if_pos rfl
-    have hUb : (range i₀).biUnion (fun j => A.image (fun y => y + b j)) = U := by
-      apply biUnion_congr rfl
-      intro j hj
-      rw [hb j (mem_range.mp hj)]
+    have hUb : (range i₀).biUnion (fun j => A.image (fun y => y + b j)) = U := by grind
     have hU' : (range (i₀ + 1)).biUnion (fun j => A.image (fun y => y + b j)) =
         U ∪ A.image (fun y => y + (t - x0)) := by
       rw [range_add_one, biUnion_insert, hUb, hbi, union_comm]
@@ -46,15 +40,12 @@ theorem mo87037_ext (p : ℕ) [Fact p.Prime] (A : Finset (ZMod p)) (hA : A.Nonem
         simp only [mem_sdiff, mem_univ, true_and, mem_union, not_or, not_and,
           not_not]
         intro _
-        exact mem_image.mpr ⟨x0, hx0, by ring⟩
+        grind
       have := card_lt_card hlt
       omega
     · intro i hi
       by_cases hii : i < i₀
-      · obtain ⟨x, hx, hxj⟩ := hg i hii
-        refine ⟨x, hx, fun j hj => ?_⟩
-        rw [hb i hii, hb j (by omega)]
-        exact hxj j hj
+      · grind
       · have hi0 : i = i₀ := by omega
         subst hi0
         refine ⟨x0, hx0, fun j hj => ?_⟩
@@ -62,7 +53,7 @@ theorem mo87037_ext (p : ℕ) [Fact p.Prime] (A : Finset (ZMod p)) (hA : A.Nonem
         intro hmem
         apply ht
         rw [hUdef, mem_biUnion]
-        exact ⟨j, mem_range.mpr hj, hmem⟩
+        simp_all
 
 theorem OMA.solution : type_of% @OMA.S_mo_87037.main := by
   intro p _ A hA
@@ -75,5 +66,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_87037.main := by
    calc ((range k).biUnion (fun j => A.image (fun y => y + b j))).card
       ≤ ∑ j ∈ range k, (A.image (fun y => y + b j)).card := card_biUnion_le
     _ ≤ ∑ j ∈ range k, A.card := sum_le_sum (fun j _ => card_image_le)
-    _ = k * A.card := by rw [sum_const, card_range, smul_eq_mul]
+    _ = k * A.card := by simp
   omega

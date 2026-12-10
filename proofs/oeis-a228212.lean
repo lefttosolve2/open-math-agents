@@ -30,8 +30,7 @@ private lemma card_zeroSet (n : ℕ) : (zeroSet n).card = 3 ^ (2 + n) - 2 ^ (2 +
         exact Fin.ext (by omega)
       · intro z _
         refine ⟨fun i => ⟨(z i).val + 1, by omega⟩, ?_, ?_⟩
-        · simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_exists]
-          intro i; omega
+        · simp
         · funext i; exact Fin.ext (by simp)
     rw [hbij]
     simp [Fintype.card_pi]
@@ -56,14 +55,14 @@ private lemma image_eq_zeroSet (n : ℕ) :
     let y : Fin (n + 2) → Fin 3 := fun i => ⟨(x i).val - m, by omega⟩
     refine Finset.mem_image.mpr ⟨y, ?_, ?_⟩
     · simp only [zeroSet, Finset.mem_filter, Finset.mem_univ, true_and]
-      exact ⟨i₀, by dsimp [y]; omega⟩
+      grind
     · funext i
       simp only [secondDiff, y]
       have h0 := hm_le ⟨i.1, by omega⟩
       have h1 := hm_le ⟨i.1 + 1, by omega⟩
       have h2 := hm_le ⟨i.1 + 2, by omega⟩
       omega
-  · exact Finset.image_subset_image (Finset.filter_subset _ _)
+  · grind
 
 private lemma diff_linear (n : ℕ) (x y : Fin (n + 2) → Fin 3)
     (h : secondDiff n x = secondDiff n y) :
@@ -111,16 +110,8 @@ private lemma injOn_zeroSet (n : ℕ) (hn : 3 < n) :
     exact hi
   obtain ⟨i₀, hi₀⟩ := hx
   obtain ⟨j₀, hj₀⟩ := hy
-  have hc_ge : 0 ≤ c := by
-    have := hconst i₀
-    have hxi : (x i₀ : ℤ) = 0 := by exact_mod_cast hi₀
-    have hyi : (0 : ℤ) ≤ (y i₀ : ℤ) := Int.natCast_nonneg _
-    linarith
-  have hc_le : c ≤ 0 := by
-    have := hconst j₀
-    have hyj : (y j₀ : ℤ) = 0 := by exact_mod_cast hj₀
-    have hxj : (0 : ℤ) ≤ (x j₀ : ℤ) := Int.natCast_nonneg _
-    linarith
+  have hc_ge : 0 ≤ c := by grind
+  have hc_le : c ≤ 0 := by grind
   have hc0 : c = 0 := le_antisymm hc_le hc_ge
   funext i
   have hi := hconst i
