@@ -25,20 +25,17 @@ lemma mo251612_tendsto (f : ℂ → ℂ) (hf : Differentiable ℂ f) (hinj : Fun
     have : ∀ᶠ w in 𝓝[≠] (0 : ℂ), w ≠ 0 := self_mem_nhdsWithin
     filter_upwards [this] with w hw
     have h1 : DifferentiableAt ℂ f w⁻¹ := hf _
-    have h2 : f w⁻¹ - w0 ≠ 0 := by
-      intro h
-      have : f w⁻¹ = f 0 := by rw [← hw0]; exact sub_eq_zero.1 h
-      exact inv_ne_zero hw (hinj this)
+    have h2 : f w⁻¹ - w0 ≠ 0 := by grind
     have h3 : DifferentiableAt ℂ (fun w : ℂ => w⁻¹) w := differentiableAt_inv hw
     have h4 : DifferentiableAt ℂ (fun w : ℂ => f w⁻¹ - w0) w :=
       (h1.comp w h3).sub_const w0
-    exact (h4.inv (by simpa using h2))
+    simp_all
   have hψb : IsBoundedUnder (· ≤ ·) (𝓝[≠] (0 : ℂ)) fun z => ‖ψ z - ψ 0‖ := by
     refine ⟨1 / r, ?_⟩
     have h1 : ∀ᶠ w in 𝓝[≠] (0 : ℂ), ‖w‖ < 1 ∧ w ≠ 0 := by
       apply eventually_nhdsWithin_iff.2
       filter_upwards [Metric.ball_mem_nhds (0 : ℂ) one_pos] with w hw hne
-      exact ⟨by simpa using hw, hne⟩
+      simp_all
     rw [eventually_map]
     filter_upwards [h1] with w hw
     have h0 : ψ 0 = 0 := by simp [hψ, hφ, hw0]
@@ -68,7 +65,7 @@ lemma mo251612_tendsto (f : ℂ → ℂ) (hf : Differentiable ℂ f) (hinj : Fun
         exact this
       filter_upwards [this] with z hz h
       have : f z - w0 = 0 := by simpa [hφ] using h
-      exact hz (hinj (by rw [← hw0]; exact sub_eq_zero.1 this))
+      grind
     have h1 : Tendsto φ (cocompact ℂ) (𝓝[≠] 0) := by
       refine tendsto_nhdsWithin_iff.2 ⟨by simpa [hL0] using hφL, hφ0⟩
     have h2 : Tendsto (fun z => (φ z)⁻¹) (cocompact ℂ) (Bornology.cobounded ℂ) :=
@@ -94,13 +91,13 @@ lemma mo251612_tendsto (f : ℂ → ℂ) (hf : Differentiable ℂ f) (hinj : Fun
       rintro _ ⟨z, rfl⟩
       rw [Metric.mem_closedBall, dist_zero_right]
       by_cases hz : z ∈ K
-      · exact (hC z hz).trans (le_max_left _ _)
+      · grind
       · have := hKs hz
         simp only [Set.mem_ofPred_eq, dist_eq_norm] at this
         have h2 := norm_le_insert' (f z) (w0 + L⁻¹)
-        exact (by linarith : ‖f z‖ ≤ ‖w0 + L⁻¹‖ + 1).trans (le_max_right _ _)
+        grind
     have := hf.apply_eq_apply_of_bounded hb 0 1
-    exact absurd (hinj this) (by norm_num)
+    grind
 
 theorem OMA.solution : type_of% @OMA.S_mo_251612.main := by
   intro f hf hinj
