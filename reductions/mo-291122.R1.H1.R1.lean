@@ -9,9 +9,12 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Data.Int.Interval
+import Mathlib.LinearAlgebra.Eigenspace.Charpoly
+import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Minpoly
 
 /-!
-The rank-one family is empty. In rank two a Gram-preserving matrix of
+The odd-rank irreducible family is empty. In rank two a Gram-preserving matrix of
 unit determinant other than either scalar matrix has negative discriminant,
 so its trace is -1, 0, or 1. Negation converts trace -1 to trace 1.
 A shortest vector and its image form a basis, since rounding in their
@@ -21,7 +24,9 @@ prescribed inner product. Fixing every coordinate of the second vector
 except two leaves a line-circle intersection of at most two points.
 Counting the coordinate boxes gives the rank-two bound.
 
-The remaining hypotheses retain the original count in rank three and higher ranks.
+In odd rank the determinant identity forces eigenvalue 1. An irreducible
+minimal polynomial with that root forces the identity. The remaining
+hypotheses retain the original count in rank four and the larger even ranks.
 Source: https://mathoverflow.net/questions/291122/subgroups-of-mathbbzn-with-rotational-symmetries
 -/
 
@@ -735,33 +740,92 @@ theorem rank_two_bound (n : ℕ) (dimension : 2 < n) {X : ℝ} (lower : 1 ≤ X)
 
 end OMA.LatticeRankTwoCount
 
+
+
+namespace OMA.OddRankRotation
+
+open Matrix Polynomial
+
+/-- In odd dimension a determinant-one Gram isometry with irreducible
+rational minimal polynomial must be the identity. -/
+theorem rational_identity {m : ℕ} (odd : Odd m) (G U : Matrix (Fin m) (Fin m) ℚ)
+    (nondegenerate : G.det ≠ 0) (unitDet : U.det = 1)
+    (preserves : U.transpose * G * U = G) (irreducible : Irreducible (minpoly ℚ U)) : U = 1 := by
+  have split : U.transpose * G * (U - 1) = (1 - U.transpose) * G := by
+    rw [mul_sub, sub_mul, preserves, mul_one, one_mul]
+  have transposeDet : (1 - U.transpose).det = (1 - U).det := by
+    rw [← Matrix.det_transpose (1 - U), Matrix.transpose_sub, Matrix.transpose_one]
+  have determinant : G.det * (U - 1).det = G.det * (1 - U).det := by
+    have rel := congrArg Matrix.det split
+    simpa only [Matrix.det_mul, Matrix.det_transpose, unitDet, one_mul, transposeDet,
+      mul_comm (1 - U).det G.det] using rel
+  have sign : (U - 1).det = -(1 - U).det := by
+    rw [show U - 1 = -(1 - U) by abel, Matrix.det_neg, Fintype.card_fin, odd.neg_one_pow, neg_one_mul]
+  have vanishes : (1 - U).det = 0 := by
+    have equal := mul_left_cancel₀ nondegenerate determinant
+    linarith
+  have rootChar : U.charpoly.IsRoot 1 := by
+    simpa only [Polynomial.IsRoot, Matrix.eval_charpoly, map_one] using vanishes
+  have eigen : Module.End.HasEigenvalue U.toLin' (1 : ℚ) := by
+    rwa [Module.End.hasEigenvalue_iff_isRoot_charpoly, Matrix.charpoly_toLin']
+  have rootMin : (minpoly ℚ U).IsRoot 1 := by
+    simpa only [Matrix.minpoly_toLin'] using Module.End.isRoot_of_hasEigenvalue eigen
+  have degree : (minpoly ℚ U).natDegree = 1 := by
+    exact natDegree_eq_of_degree_eq_some (degree_eq_one_of_irreducible_of_root irreducible rootMin)
+  have polynomial := (minpoly.monic U.isIntegral).eq_X_add_C degree
+  have coefficient : (minpoly ℚ U).coeff 0 = -1 := by
+    change (minpoly ℚ U).eval 1 = 0 at rootMin
+    nth_rw 1 [polynomial] at rootMin
+    simp only [Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_C] at rootMin
+    linarith
+  have exactPolynomial : minpoly ℚ U = Polynomial.X - Polynomial.C 1 := by
+    exact polynomial.trans (by rw [coefficient, Polynomial.C_neg, sub_eq_add_neg])
+  have annihilates := minpoly.aeval ℚ U
+  rw [exactPolynomial] at annihilates
+  have zero : U - 1 = 0 := by simpa using annihilates
+  exact sub_eq_zero.mp zero
+
+/-- The same exclusion applies to integral Gram isometries after a rational base change. -/
+theorem integral_identity {m : ℕ} (odd : Odd m) (G U : Matrix (Fin m) (Fin m) ℤ)
+    (nondegenerate : G.det ≠ 0) (unitDet : U.det = 1)
+    (preserves : U.transpose * G * U = G)
+    (irreducible : Irreducible (minpoly ℚ (U.map fun x : ℤ => (x : ℚ)))) : U = 1 := by
+  let toQ := Int.castRingHom ℚ
+  have injective : Function.Injective (toQ.mapMatrix :
+      Matrix (Fin m) (Fin m) ℤ → Matrix (Fin m) (Fin m) ℚ) := Matrix.map_injective Int.cast_injective
+  have nondegenerateQ : (toQ.mapMatrix G).det ≠ 0 := by
+    rw [← RingHom.map_det]
+    change ((G.det : ℤ) : ℚ) ≠ 0
+    exact_mod_cast nondegenerate
+  have detQ : (toQ.mapMatrix U).det = 1 := by rw [← RingHom.map_det, unitDet, map_one]
+  have preservesQ : (toQ.mapMatrix U).transpose * toQ.mapMatrix G * toQ.mapMatrix U =
+      toQ.mapMatrix G := by
+    have cast := congrArg toQ.mapMatrix preserves
+    simpa only [map_mul, RingHom.mapMatrix_apply, Matrix.transpose_map] using cast
+  exact injective ((rational_identity odd (toQ.mapMatrix G) (toQ.mapMatrix U) nondegenerateQ detQ
+    preservesQ irreducible).trans (map_one toQ.mapMatrix).symm)
+
+
+end OMA.OddRankRotation
+
 namespace OMA.R_mo_291122_R1_H1_R1
 
 open Matrix OMA.S_mo_291122
 
-/-- A rank-one integral matrix with determinant one is the identity. -/
-private theorem rank_one_identity (U : Matrix (Fin 1) (Fin 1) ℤ) (determinant : U.det = 1) :
-    U = 1 := by
-  rw [Matrix.det_fin_one] at determinant
-  ext i j
-  fin_cases i
-  fin_cases j
-  simpa using determinant
-
-/-- The irreducible family in rank three. -/
+/-- The irreducible family in rank four. -/
 def H1 : Prop :=
-  ∀ n : ℕ, 3 < n →
+  ∀ n : ℕ, 4 < n →
     ∃ C X₀ : ℝ, 0 < C ∧ 1 ≤ X₀ ∧ ∀ X : ℝ, X₀ ≤ X →
       ∀ A : Set (AddSubgroup (Fin n → ℤ)),
-        A = {L | ∃ (B : Matrix (Fin n) (Fin 3) ℤ) (U : Matrix (Fin 3) (Fin 3) ℤ),
+        A = {L | ∃ (B : Matrix (Fin n) (Fin 4) ℤ) (U : Matrix (Fin 4) (Fin 4) ℤ),
           columnLattice B = L ∧ 0 < (gram B).det ∧ ((gram B).det : ℝ) ≤ X ^ 2 ∧
           U.det = 1 ∧ U ≠ 1 ∧ U ≠ -1 ∧ U.transpose * gram B * U = gram B ∧
           Irreducible (minpoly ℚ (U.map fun x : ℤ => (x : ℚ)))} →
         A.Finite ∧ (A.ncard : ℝ) ≤ C * X ^ (n - 1)
 
-/-- The irreducible family in ranks four and above. -/
+/-- The irreducible family in even ranks six and above. -/
 def H2 : Prop :=
-  ∀ n m : ℕ, 4 ≤ m → m < n →
+  ∀ n m : ℕ, 6 ≤ m → Even m → m < n →
     ∃ C X₀ : ℝ, 0 < C ∧ 1 ≤ X₀ ∧ ∀ X : ℝ, X₀ ≤ X →
       ∀ A : Set (AddSubgroup (Fin n → ℤ)),
         A = {L | ∃ (B : Matrix (Fin n) (Fin m) ℤ) (U : Matrix (Fin m) (Fin m) ℤ),
@@ -771,26 +835,29 @@ def H2 : Prop :=
         A.Finite ∧ (A.ncard : ℝ) ≤ C * X ^ (n - 1)
 
 theorem main : H1 → H2 → OMA.R_mo_291122_R1.H1 := by
-  intro rankThree larger n m mPositive mLess
-  by_cases hLarge : 4 ≤ m
-  · exact larger n m hLarge mLess
-  by_cases hThree : m = 3
-  · subst m
-    exact rankThree n mLess
-  have small : m = 1 ∨ m = 2 := by omega
-  rcases small with rfl | rfl
+  intro rankFour larger n m mPositive mLess
+  rcases Nat.even_or_odd m with even | odd
+  · by_cases two : m = 2
+    · subst m
+      refine ⟨4 * 18 ^ (n - 1), 1, by positivity, le_rfl, ?_⟩
+      intro X lower A definition
+      exact OMA.LatticeRankTwoCount.rank_two_bound n mLess lower A definition
+    by_cases four : m = 4
+    · subst m
+      exact rankFour n mLess
+    have big : 6 ≤ m := by
+      obtain ⟨k, hk⟩ := even
+      omega
+    exact larger n m big even mLess
   · refine ⟨1, 1, by norm_num, le_rfl, ?_⟩
     intro X lower A definition
     have empty : A = ∅ := by
       apply Set.eq_empty_iff_forall_notMem.mpr
       intro L seen
       rw [definition] at seen
-      obtain ⟨_, U, _, _, _, determinant, one, _, _, _⟩ := seen
-      exact one (rank_one_identity U determinant)
+      obtain ⟨B, U, _, positive, _, determinant, one, _, preserves, irreducible⟩ := seen
+      exact one (OMA.OddRankRotation.integral_identity odd (gram B) U positive.ne' determinant preserves irreducible)
     rw [empty]
     exact ⟨Set.finite_empty, by simpa using pow_nonneg (by linarith : 0 ≤ X) (n - 1)⟩
-  · refine ⟨4 * 18 ^ (n - 1), 1, by positivity, le_rfl, ?_⟩
-    intro X lower A definition
-    exact OMA.LatticeRankTwoCount.rank_two_bound n mLess lower A definition
 
 end OMA.R_mo_291122_R1_H1_R1
