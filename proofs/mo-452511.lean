@@ -32,5 +32,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_452511.main := by
     rw [MonoidalCategory.tensorHom_def, Category.assoc, D.par, ← Category.assoc, D.a_nat_u, Category.assoc, right, ← Category.assoc, nat, Category.assoc, red]
   · rintro ⟨i,c⟩ ⟨⟨hi,hc⟩, rest⟩
     congr
-    · funext x; apply (D.un _ _ _).injective; exact (hi x).trans (nice.1 x).symm
-    · funext x y z; apply (D.un _ _ _).injective; apply (cancel_epi (D.a _ _ x).hom).mp; exact (hc x y z).trans (nice.2 x y z).symm
+    · grind
+    · grind

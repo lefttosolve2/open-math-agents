@@ -11,8 +11,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_462715.main := by
   have hσa : ∀ x y, σ.toFun (x + y) = σ.toFun x + σ.toFun y := σ.map_add'
   have hmem : ∀ x, ∃ c, i c = s x - σ.toFun x := by
     intro x
-    have : s x - σ.toFun x ∈ π.ker := by
-      rw [AddMonoidHom.mem_ker, map_sub, hs, hσx, sub_self]
+    have : s x - σ.toFun x ∈ π.ker := by simp_all
     rw [← hrange] at this
     exact AddMonoidHom.mem_range.mp this
   choose b hb using hmem
