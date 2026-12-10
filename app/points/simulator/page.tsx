@@ -61,6 +61,14 @@ export default async function PolicySimulator({ searchParams }: {
         <PolicyComparison example={scenario.id} rules={policy} />
       </>}
     </section>
+    <section className={styles.anchor} aria-labelledby="genuine-comparisons">
+      <h2 id="genuine-comparisons">Separate genuine comparisons</h2>
+      <p>The calculator above shows exact fictional reference units before rounding. These read-only public measurements do not supply a points amount.</p>
+      <ul>
+        <li><Link href="/points/reconstruction?view=comparisons&q=E01-180410">Unpriced genuine proof shortening</Link></li>
+        <li><Link href="/points/reconstruction?view=comparisons&q=F03-164247">Genuine zero residual on the measured path-alignment axis</Link></li>
+      </ul>
+    </section>
     <section className={styles.anchor} id="assumptions">
       <h2>Policy assumptions</h2>
       <p>The evidence establishes which cases are supported and which are additional. A proposed pricing rule chooses what that measured improvement is worth in its own frame. Neither anchor is an official rate or evidence of usefulness across categories.</p>

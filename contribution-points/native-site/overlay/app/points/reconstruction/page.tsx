@@ -1,7 +1,7 @@
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { contributionPointsPreviewEnabled } from "@/lib/contribution-points-preview";
-import { readPublicReconstruction, type EvidencePage, type RecordView } from "@/lib/public-reconstruction";
+import { publicHistoryCursor, readPublicReconstruction, type EvidencePage, type RecordView } from "@/lib/public-reconstruction";
 
 export const dynamic = "force-dynamic";
 const route = "/points/reconstruction";
@@ -20,8 +20,12 @@ export function generateMetadata() {
   return { title:"Reconstructed public history", robots:{ index:false, follow:false } };
 }
 
-function navigation(view: RecordView, q="", page=1) {
-  return route+"?"+new URLSearchParams({view, ...(q && {q}), ...(page>1 && {page:String(page)})});
+function navigation(view: RecordView, q="") {
+  return route+"?"+new URLSearchParams({view, ...(q && {q})});
+}
+
+function continuation(data: EvidencePage, page: number) {
+  return route+"?cursor="+publicHistoryCursor(data, page);
 }
 
 function reportedContributors(value: string | number | null) {
@@ -101,6 +105,7 @@ function Entry({ record:r, view, matchesSnapshot }: { record:EvidencePage["recor
     <p>{r.before_count} → {r.after_count} on the {r.unit === "normalized-code-point" ? "normalized Unicode code-point" : r.unit} measure · measured difference {r.delta}</p>
     {matchesSnapshot && r.id === "E01-180410" && <p>Lexical shortening of the same declared disproof. Compare the exact <a href={`${github}/blob/${shorteningBefore}/${shorteningSource}`}>earlier proof file</a> and <a href={`${github}/blob/${shorteningAfter}/${shorteningSource}`}>later proof file</a>.</p>}
     <p>Unpriced genuine evidence. Pricing requires an eligible comparison, checked attempt, and applicable rule.</p>
+    {matchesSnapshot && r.id === "F03-164247" && <p>Zero residual on the measured path-alignment axis. The retained peer postimages are identical. Filing priority and any separate service effect remain unresolved.</p>}
     {r.pr_url && <p><a href={String(r.pr_url)}>Open public pull request</a></p>}
   </>;
   const contributors = reportedContributors(r.contributors);
@@ -113,13 +118,15 @@ function Entry({ record:r, view, matchesSnapshot }: { record:EvidencePage["recor
   </>;
 }
 
-type Props = { searchParams: Promise<{view?:string|string[]; q?:string|string[]; page?:string|string[]}> };
+type Props = { searchParams: Promise<{view?:string|string[]; q?:string|string[]; page?:string|string[]; cursor?:string|string[]}> };
 export default async function PublicReconstructionPage({searchParams}:Props) {
   if (!contributionPointsPreviewEnabled()) notFound();
   const raw = await searchParams;
   const selection = new URLSearchParams();
   for (const [key,value] of Object.entries(raw)) {
-    if (["view","q","page"].includes(key)) for (const val of [value ?? []].flat().slice(0,2)) selection.append(key,val.slice(0,101));
+    if ("cursor" in raw || ["view","q","page"].includes(key)) {
+      for (const val of [value ?? []].flat().slice(0,2)) selection.append(key,val.slice(0,key === "cursor" ? 700 : 101));
+    }
   }
   const query = selection.toString();
   const data = await readPublicReconstruction(query ? "?"+query : "");
@@ -174,9 +181,9 @@ export default async function PublicReconstructionPage({searchParams}:Props) {
       <p role="status">{data.records.length} records on page {data.page}{data.q ? " for "+data.q : ""}.</p>
       <ol className="recognition-list">{data.records.map(r=><li key={String(r.seq??r.git_row??r.item??r.id??r.sha??r.pr)}><Entry record={r} view={data.view} matchesSnapshot={reviewCheckpoint !== null}/></li>)}</ol>
       <nav className="section-links" aria-label="Evidence pages">
-        {data.page>1 && <Link className="btn" href={navigation(data.view,data.q,data.page-1)}>Previous page</Link>}
-        {data.hasNext && <Link className="btn" href={navigation(data.view,data.q,data.page+1)}>Next page</Link>}
+        {data.page>1 && <Link className="btn" href={continuation(data,data.page-1)}>Previous page</Link>}
+        {data.hasNext && <Link className="btn" href={continuation(data,data.page+1)}>Next page</Link>}
       </nav>
-    </> : <p role="status">{data === "invalid" ? "Choose an available view and valid page." : "This stage has no verified public reconstruction snapshot."} <Link href={route}>Return to the latest index</Link>.</p>}
+    </> : <p role="status">{data === "invalid" ? "Choose an available view and valid page. A continuation expires when the reviewed snapshot changes." : "This stage has no verified public reconstruction snapshot."} <Link href={route}>Return to the latest index</Link>.</p>}
   </main>;
 }

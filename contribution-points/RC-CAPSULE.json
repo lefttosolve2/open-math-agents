@@ -52,7 +52,7 @@
     "native-site/overlay/app/page.tsx": "d685a56ad4b129a2b4b07236a8485f61a6e337fbcc76004cbac23f14141c0c02",
     "native-site/overlay/app/points/history/page.tsx": "ed58bd0226f9d65a646e513545d39a66a073240ae3842c2efc0b19077d0d3cd6",
     "native-site/overlay/app/points/page.tsx": "e005423b26ffc3ddbfec1815c9272ee4eb18214458e8c361c444ded7f4f54b8e",
-    "native-site/overlay/app/points/simulator/page.tsx": "1ad6a7dfff6baa0975d7cba3cef8ac90a5d2b12128305833ab6a5f77eecb46ad",
+    "native-site/overlay/app/points/simulator/page.tsx": "7b1036a63dcba691b68cf4528fb272c540ecd5f41f5476f7e6df074e2eff180d",
     "native-site/overlay/app/programs/[source]/page.tsx": "c15111bccf509b50f91bd2ac89d9ee6979100df284ee2fc994dbdd6ac131d1fe",
     "native-site/overlay/app/programs/page.tsx": "1e51c4b2cf59d5abe54cbb84478dfe204ce8ba188fc199dd572448652a0ab661",
     "native-site/overlay/app/review/page.tsx": "3b99b1ccc8c53c0ba4ca0db38255975c01b23f064e4517d3fdc1567ed02accfc",

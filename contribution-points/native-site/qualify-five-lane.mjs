@@ -109,6 +109,20 @@ try {
       assert.equal(views[0].asOf,views[1].asOf); assert.deepEqual(views.map(v=>v.confirmed),[48,0]);
       return views;
     });
+    await check('U08', 'The fictional calculator and genuine measured evidence have distinct states', async () => {
+      await open(page,on,'/points/simulator?example=repeat');
+      await page.getByText('The measured effect stays the same, so the proposed change is zero.',{exact:false}).waitFor();
+      await open(page,on,'/points/simulator?example=outside-window');
+      assert.equal(await page.locator('#comparison td').filter({hasText:/^Held$/}).count(),2);
+      await open(page,on,'/points/simulator?example=unsupported');
+      await page.getByText('Choose an available rule set and evidence change to run a comparison.').waitFor();
+      const evidence=page.getByRole('region',{name:'Separate genuine comparisons'});
+      await evidence.getByRole('link',{name:'Unpriced genuine proof shortening'}).waitFor();
+      await evidence.getByRole('link',{name:/Genuine zero residual/}).click();
+      await page.getByText(/Zero residual on the measured path-alignment axis/i).first().waitFor();
+      await page.getByText(/Unpriced genuine evidence/i).first().waitFor();
+      return {fixtureRepeat:'zero',unresolvedWindow:'held',unknownInput:'refused',genuineResidual:'measured axis only'};
+    });
     await check('U09', 'Public reconstruction displays distinct source clocks and populations', async () => {
       await open(page,on,'/points/reconstruction');
       const body=await page.locator('main').textContent();
@@ -124,11 +138,25 @@ try {
       assert.equal(first.records.length,25);assert.equal(second.records.length,25);
       assert.deepEqual(numbers,Array.from({length:50},(_,i)=>79263-i));
       await open(page,on,'/points/reconstruction?view=receipts');
-      await page.getByRole('link',{name:'Next page'}).click();await page.getByText('25 records on page 2.',{exact:false}).waitFor();
+      const link=page.getByRole('link',{name:'Next page'});
+      const cursor=new URL(await link.getAttribute('href'),on).searchParams.get('cursor');
+      assert.ok(cursor);
+      const cursorPath='/api/public-reconstruction?cursor=';
+      const continued=await json(page,on+cursorPath+cursor);
+      assert.equal(continued.revision,first.revision);
+      assert.deepEqual(continued.records.map(r=>r.seq),second.records.map(r=>r.seq));
+      const stale=new URLSearchParams(Buffer.from(cursor,'base64url').toString('utf8'));
+      stale.set('revision','0'.repeat(64));
+      assert.equal((await page.request.get(on+cursorPath+Buffer.from(stale.toString()).toString('base64url'))).status(),400);
+      assert.equal((await page.request.get(on+cursorPath+cursor+'&view=versions')).status(),400);
+      await link.click();
+      await page.getByText('25 records on page 2.',{exact:false}).waitFor();
+      await page.getByRole('link',{name:'Previous page'}).click();
+      await page.getByText('25 records on page 1.',{exact:false}).waitFor();
       assert.equal((await page.request.get(on+next+'0')).status(),400);
       await open(page,on,'/points/reconstruction?view=receipts&q=review-no-member-184729');
       await page.getByText('0 records on page 1',{exact:false}).waitFor();
-      return {revision:first.revision,first:numbers[0],last:numbers.at(-1),continuation:'page=2',invalid:400};
+      return {revision:first.revision,first:numbers[0],last:numbers.at(-1),revisionBound:true,invalid:400};
     });
     await check('U11', 'The E01 shortening links its two immutable source files and remains unpriced', async () => {
       await open(page,on,'/points/reconstruction?view=comparisons&q=E01-180410');

@@ -26,7 +26,7 @@ The earlier [Category Replay](../../review-guide/CATEGORY-REPLAY.md) reported 17
 
 ## Review the upgraded history
 
-Open `/points/reconstruction` for the outcome watermark and separately witnessed Git and receipt cuts. Select **Published outcomes** for the public primary handle and any explicitly reported contributors. Select **Measured comparisons** and search `E01-180410` for the verified 620 → 588 lexical observation and links to the two exact proof files. Checker comparability, incumbent eligibility, useful residual and genuine priority remain separate evidence requirements.
+Open `/points/reconstruction` for the outcome watermark and separately witnessed Git and receipt cuts. Select **Published outcomes** for the public primary handle and any explicitly reported contributors. Select **Measured comparisons** and search `E01-180410` for the verified 620 → 588 lexical observation and links to the two exact proof files. Checker comparability, incumbent eligibility, useful residual and genuine priority remain separate evidence requirements. The simulator links the rate-free E01 shortening and the distinct F03 zero residual on the measured catalogue path-alignment axis. Current Next and Previous links carry a continuation bound to the exact snapshot revision, view, filter and page. Existing numbered page links still work.
 
 ## Re-run the supplemental browser checks
 
