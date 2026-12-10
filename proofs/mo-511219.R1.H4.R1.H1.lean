@@ -15,40 +15,6 @@ section
 
 namespace EarDistance
 
-theorem certify {V : Type*} (G : SimpleGraph V) (r : V) (p : V → ℤ)
-    (nonneg : ∀ v, 0 ≤ p v) (zero : p r=0)
-    (lip : ∀ x y, G.Adj x y → p y ≤ p x+1)
-    (desc : ∀ x, x≠r → ∃ y, G.Adj x y ∧ p y < p x) (x : V) :
-    G.Reachable r x ∧ (G.dist r x : ℤ)=p x := by
-  classical
-  have short (z : V) : ∃ w : G.Walk z r, w.length ≤ (p z).toNat := by
-    induction h : (p z).toNat using Nat.strong_induction_on generalizing z with
-    | h n ih =>
-      by_cases e : z=r
-      · subst z
-        exact ⟨.nil, by simp⟩
-      · obtain ⟨y,hy,less⟩ := desc z e
-        have small : (p y).toNat<n := by have := nonneg y; have := nonneg z; omega
-        obtain ⟨w,hw⟩ := ih _ small y rfl
-        refine ⟨.cons hy w, ?_⟩
-        simp only [SimpleGraph.Walk.length_cons]
-        omega
-  have lower {u v : V} (w : G.Walk u v) : p v ≤ p u+w.length := by
-    induction w with
-    | nil => simp
-    | cons h w ih =>
-      have e := lip _ _ h
-      simp only [SimpleGraph.Walk.length_cons,Nat.cast_add,Nat.cast_one]
-      omega
-  obtain ⟨w,hw⟩ := short x
-  have reach : G.Reachable r x := ⟨w.reverse⟩
-  obtain ⟨q,hq⟩ := reach.exists_walk_length_eq_dist
-  have lo := lower q
-  rw [zero,zero_add,hq] at lo
-  have hi := G.dist_le w.reverse
-  rw [SimpleGraph.Walk.length_reverse] at hi
-  exact ⟨reach,by have := nonneg x; omega⟩
-
 end EarDistance
 
 end
@@ -60,55 +26,8 @@ open scoped Classical
 namespace EarDistance
 
 def raw {n : ℕ} (U : Tri n) := (U.val.filter (fun d => d.1.val ≠ 0)).card
-def deg {n : ℕ} (j : Fin n) (U : Tri n) := (U.val.filter (fun d => d.1=j ∨ d.2=j)).card
-def score {n : ℕ} [NeZero n] (j : Fin n) (U : Tri n) : ℤ :=
-  (raw U : ℤ)+1-((if (0,j) ∈ U.val then 0 else 2-deg j U : ℕ) : ℤ)
 noncomputable def fan (n : ℕ) : Finset (Fin n × Fin n) :=
   Finset.univ.filter (fun d => IsDiag n d ∧ d.1.val=0)
-
-theorem fan_empty (n : ℕ) {S : Finset (Fin n × Fin n)} (h : S ⊆ fan n) :
-    S.filter (fun d => d.1.val ≠ 0)=∅ := by
-  apply Finset.filter_eq_empty_iff.mpr
-  intro d hd
-  exact not_not_intro (Finset.mem_filter.mp (h hd)).2.2
-
-theorem not_leftzero {n : ℕ} [NeZero n] {j l : Fin n} (hl : l.val+1=j.val)
-    (hj : IsDiag n (0,j)) : l.val≠0 := by
-  have h := hj.1
-  simp only [Fin.val_zero] at h
-  omega
-
-theorem nonnegative {n : ℕ} [NeZero n] {j l r : Fin n} (hl : l.val+1=j.val)
-    (hj : IsDiag n (0,j))
-    (ear : ∀ U : Tri n, (l,r)∈U.val ↔ deg j U=0) (U : Tri n) : 0 ≤ score j U := by
-  unfold score
-  by_cases hit : (0,j)∈U.val
-  · simp [hit]
-    positivity
-  · rw [if_neg hit]
-    by_cases zero : deg j U=0
-    · have d : 0 < raw U := Finset.card_pos.mpr
-        ⟨(l,r),Finset.mem_filter.mpr ⟨(ear U).mpr zero,not_leftzero hl hj⟩⟩
-      omega
-    · omega
-
-theorem at_near {n : ℕ} [NeZero n] {j l r : Fin n} (hl : l.val+1=j.val)
-    (hj : IsDiag n (0,j)) (T : Tri n) (root : T.val=insert (l,r) ((fan n).erase (0,j)))
-    (ear : (l,r)∈T.val ↔ deg j T=0) : score j T=0 := by
-  have hleft := not_leftzero hl hj
-  have hne : (0,j)≠(l,r) := by
-    intro he
-    have eq := congrArg (fun d : Fin n × Fin n => d.1.val) he
-    simp only [Fin.val_zero] at eq
-    exact hleft eq.symm
-  have miss : (0,j)∉T.val := by simp [root,hne]
-  have hdeg := ear.mp (by simp [root])
-  have hraw : raw T=1 := by
-    unfold raw
-    rw [root,Finset.filter_insert]
-    rw [if_pos hleft,fan_empty n (Finset.erase_subset _ _)]
-    simp
-  simp [score,hraw,hdeg,miss]
 
 end EarDistance
 
@@ -128,54 +47,6 @@ theorem filter_step {α : Type*} [DecidableEq α] (p : α → Prop) [DecidablePr
   · exact Finset.card_insert_of_notMem (fun hm => hd (Finset.mem_filter.mp hm).1)
   · simp
 
-theorem flip_bound {n : ℕ} [NeZero n] {U V : Tri n}
-    (B : Finset (Fin n × Fin n)) (d e : Fin n × Fin n)
-    (hu : U.val=insert d B) (hv : V.val=insert e B) (hd : d∉B) (he : e∉B)
-    (cross : Crosses d e)
-    (side : ∀ j : Fin n, IsDiag n (0,j) → (0,j)∉U.val → (0,j)∉V.val →
-      d.1.val=0 → e.1≠j ∧ e.2≠j) :
-    raw V ≤ raw U+1 ∧ ∀ j : Fin n, IsDiag n (0,j) → score j V ≤ score j U+1 := by
-  have ur : raw U = (B.filter (fun z => z.1.val≠0)).card + if d.1.val≠0 then 1 else 0 := by
-    unfold raw
-    rw [hu,filter_step _ hd]
-  have vr : raw V = (B.filter (fun z => z.1.val≠0)).card + if e.1.val≠0 then 1 else 0 := by
-    unfold raw
-    rw [hv,filter_step _ he]
-  have raw1 : raw V ≤ raw U+1 := by split_ifs at ur vr <;> omega
-  refine ⟨raw1,?_⟩
-  intro j hj
-  by_cases hit : (0,j)∈U.val
-  · simp only [score,if_pos hit]
-    split_ifs <;> omega
-  · by_cases entered : (0,j)∈V.val
-    · have hb : (0,j)∉B := by intro h; exact hit (hu ▸ Finset.mem_insert_of_mem h)
-      have eq : e=(0,j) := by have g := hv ▸ entered; simpa [hb,eq_comm] using g
-      have left : d.1.val≠0 := by
-        rw [eq] at cross
-        simp only [Crosses,Fin.lt_def,Fin.val_zero] at cross
-        omega
-      have drop : raw V+1=raw U := by simp [left,eq] at ur vr; omega
-      simp [score,hit,entered]
-      omega
-    · have ud : deg j U = (B.filter (fun z => z.1=j ∨ z.2=j)).card +
-          if d.1=j ∨ d.2=j then 1 else 0 := by unfold deg; rw [hu,filter_step _ hd]
-      have vd : deg j V = (B.filter (fun z => z.1=j ∨ z.2=j)).card +
-          if e.1=j ∨ e.2=j then 1 else 0 := by unfold deg; rw [hv,filter_step _ he]
-      have deg1 : deg j V≤deg j U+1 := by split_ifs at ud vd <;> omega
-      have joint : raw U<raw V → deg j V≤deg j U := by
-        intro inc
-        by_cases h : d.1.val=0
-        · obtain ⟨e1,e2⟩ := side j hj hit entered h
-          simp only [e1,e2,or_self,if_false,add_zero] at vd
-          split_ifs at ud <;> omega
-        · rw [if_pos h] at ur
-          split_ifs at vr <;> omega
-      simp only [score,if_neg hit,if_neg entered]
-      by_cases inc : raw U<raw V
-      · have := joint inc
-        omega
-      · omega
-
 end EarDistance
 
 end
@@ -188,57 +59,6 @@ namespace EarDistance
 
 theorem cross_sym {n : ℕ} {x y : Fin n × Fin n} (h : Crosses x y) : Crosses y x :=
   h.symm
-
-theorem side_cut {n : ℕ} [NeZero n] {d e g : Fin n × Fin n} {j : Fin n}
-    (hd : d.1.val=0) (hit : e.1=j ∨ e.2=j) (h : Crosses d e)
-    (hg : Crosses (0,j) g) : Crosses d g ∨ Crosses e g := by
-  rcases d with ⟨a,b⟩
-  rcases e with ⟨c,f⟩
-  rcases g with ⟨u,v⟩
-  simp only [Crosses, Fin.lt_def, Fin.val_zero, Fin.ext_iff] at *
-  omega
-
-theorem lip_of_size {n : ℕ} [NeZero n] (U V : Tri n) (ad : (assoc n).Adj U V)
-    (eqc : U.val.card=V.val.card) :
-    raw V ≤ raw U+1 ∧ ∀ j : Fin n, IsDiag n (0,j) → score j V ≤ score j U+1 := by
-  let B := U.val ∩ V.val
-  have h := Finset.card_sdiff_comm eqc
-  obtain ⟨ne,one | one⟩ := (SimpleGraph.fromRel_adj _ _ _).mp ad <;>
-    change _ = 1 at one
-  all_goals
-    have oneU : (U.val \ V.val).card=1 := by omega
-    have oneV : (V.val \ U.val).card=1 := by omega
-    obtain ⟨d,hd⟩ := Finset.card_eq_one.mp oneU
-    obtain ⟨e,he⟩ := Finset.card_eq_one.mp oneV
-    have dmem : d ∈ U.val \ V.val := hd ▸ Finset.mem_singleton_self d
-    have emem : e ∈ V.val \ U.val := he ▸ Finset.mem_singleton_self e
-    obtain ⟨du,dv⟩ := Finset.mem_sdiff.mp dmem
-    obtain ⟨ev,eu⟩ := Finset.mem_sdiff.mp emem
-    have hu : U.val=insert d B := by
-      change U.val=insert d (U.val ∩ V.val)
-      rw [←Finset.singleton_union, ←hd, Finset.sdiff_union_inter]
-    have hv : V.val=insert e B := by
-      change V.val=insert e (U.val ∩ V.val)
-      rw [Finset.inter_comm,←Finset.singleton_union, ←he, Finset.sdiff_union_inter]
-    have cross : Crosses d e := by
-      obtain ⟨z,hz,hcross⟩ := U.prop.2.2 e (V.prop.1 e ev) eu
-      rcases Finset.mem_insert.mp (hu ▸ hz) with rfl | bz
-      · exact cross_sym hcross
-      · exact False.elim (V.prop.2.1 e ev z (Finset.mem_inter.mp bz).2 hcross)
-    apply flip_bound B d e hu hv (fun z => dv (Finset.mem_inter.mp z).2)
-      (fun z => eu (Finset.mem_inter.mp z).1) cross
-    intro j hj miss _ old
-    have no : ¬ (e.1=j ∨ e.2=j) := by
-      intro hit
-      obtain ⟨g,gu,cg⟩ := U.prop.2.2 (0,j) hj miss
-      rcases Finset.mem_insert.mp (hu ▸ gu) with eq | bg
-      · subst g
-        simp only [Crosses,Fin.lt_def,Fin.val_zero, old] at cg
-        omega
-      · rcases side_cut old hit cross cg with a | b
-        · exact U.prop.2.1 d du g gu a
-        · exact V.prop.2.1 e ev g (Finset.mem_inter.mp bg).2 b
-    exact ⟨fun h => no (.inl h),fun h => no (.inr h)⟩
 
 end EarDistance
 
@@ -459,72 +279,6 @@ theorem only_spokes {n : ℕ} (U : Tri n) (z : raw U=0) : U.val=fan n := by
     simp only [Crosses,Fin.lt_def,fst,ef] at hc
     omega
 
-theorem near_is_adj {n : ℕ} [NeZero n] {j l r : Fin n} (hl : l.val+1=j.val)
-    (hj : IsDiag n (0,j)) (T U : Tri n) (root : T.val=insert (l,r) ((fan n).erase (0,j)))
-    (uf : U.val=fan n) : (assoc n).Adj U T := by
-  have hle := not_leftzero hl hj
-  have mem : (0,j)∈fan n := Finset.mem_filter.mpr ⟨Finset.mem_univ _,hj,rfl⟩
-  have neq : (0,j)≠(l,r) := by
-    intro eq
-    have h := congrArg (fun z : Fin n × Fin n => z.1.val) eq
-    exact hle h.symm
-  have miss : (0,j)∉T.val := by simp [root,neq]
-  have diff : U.val \ T.val = {(0,j)} := by
-    ext d
-    by_cases e : d=(0,j)
-    · subst d
-      simp [uf,mem,miss]
-    · simp [uf,root,e]
-      tauto
-  apply (SimpleGraph.fromRel_adj _ _ _).mpr
-  constructor
-  · intro eq
-    exact miss (eq ▸ uf ▸ mem)
-  · exact Or.inl (by rw [diff]; simp)
-
-theorem descending_from_moves {n : ℕ} [NeZero n] {j l r : Fin n} (hl : l.val+1=j.val)
-    (hj : IsDiag n (0,j)) (T : Tri n) (root : T.val=insert (l,r) ((fan n).erase (0,j)))
-    (ear : ∀ U : Tri n, (l,r)∈U.val ↔ deg j U=0)
-    (greedy : ∀ U : Tri n, 0<raw U → ∃ V, (assoc n).Adj U V ∧ raw V<raw U)
-    (keep : ∀ U : Tri n, U≠T → (l,r)∈U.val →
-      ∃ V, (assoc n).Adj U V ∧ (l,r)∈V.val ∧ raw V<raw U)
-    (add : ∀ U : Tri n, (0,j)∉U.val → deg j U=1 →
-      ∃ V, (assoc n).Adj U V ∧ (l,r)∈V.val ∧ raw V≤raw U)
-    (U : Tri n) (ne : U≠T) : ∃ V, (assoc n).Adj U V ∧ score j V<score j U := by
-  have forEar (V : Tri n) (mem : (l,r)∈V.val) : score j V=(raw V:ℤ)-1 := by
-    have zero := (ear V).mp mem
-    have missedSpoke : (0,j)∉V.val := by
-      intro hit
-      have pos : 0 < deg j V := Finset.card_pos.mpr
-        ⟨(0,j), Finset.mem_filter.mpr ⟨hit,Or.inr rfl⟩⟩
-      omega
-    simp [score,missedSpoke,zero]
-    omega
-  by_cases hasEar : (l,r)∈U.val
-  · obtain ⟨V,hv,hmem,hraw⟩ := keep U ne hasEar
-    exact ⟨V,hv,by rw [forEar V hmem,forEar U hasEar];omega⟩
-  · by_cases single : (0,j)∉U.val ∧ deg j U=1
-    · obtain ⟨V,hv,hmem,hraw⟩ := add U single.1 single.2
-      refine ⟨V,hv,?_⟩
-      rw [forEar V hmem]
-      simp [score,single.1,single.2]
-      omega
-    · have big : score j U=(raw U:ℤ)+1 := by
-        have nd : deg j U≠0 := fun x => hasEar ((ear U).mpr x)
-        by_cases hit : (0,j)∈U.val
-        · simp [score,hit]
-        · have other : deg j U≠1 := fun x => single ⟨hit,x⟩
-          simp [score,hit, show 2-deg j U=0 by omega]
-      by_cases z : raw U=0
-      · refine ⟨T,near_is_adj hl hj T U root (only_spokes U z),?_⟩
-        rw [big,z,at_near hl hj T root (ear T)]
-        decide
-      · obtain ⟨V,hv,small⟩ := greedy U (by omega)
-        refine ⟨V,hv,?_⟩
-        rw [big]
-        unfold score
-        split_ifs <;> omega
-
 end EarDistance
 
 end
@@ -533,31 +287,6 @@ section
 
 open OMA.S_mo_511219
 namespace EarDistance
-
-theorem crosses_short {n : ℕ} (j l r : Fin n) (hl : l.val+1=j.val) (hr : j.val+1=r.val)
-    {d : Fin n × Fin n} (hd : IsDiag n d) :
-    Crosses (l,r) d ↔ d.1=j ∨ d.2=j := by
-  rcases d with ⟨a,b⟩
-  simp only [Crosses, IsDiag, Fin.lt_def, Fin.ext_iff] at hd ⊢
-  omega
-
-theorem no_incident {n : ℕ} [NeZero n] (j l r : Fin n) (hl : l.val+1=j.val)
-    (hr : j.val+1=r.val) (hj : IsDiag n (0,j)) (U : Tri n) :
-    (l,r) ∈ U.val ↔ (U.val.filter (fun d => d.1=j ∨ d.2=j)).card=0 := by
-  classical
-  have short : IsDiag n (l,r) := by
-    have := hj.1
-    change l.val+2 ≤ r.val ∧ ¬(l.val=0 ∧ r.val+1=n)
-    simp only [Fin.val_zero] at this
-    omega
-  rw [Finset.card_eq_zero,Finset.filter_eq_empty_iff]
-  constructor
-  · intro ear d hd hit
-    exact U.prop.2.1 _ ear d hd ((crosses_short j l r hl hr (U.prop.1 d hd)).mpr hit)
-  · intro h
-    by_contra miss
-    obtain ⟨d,hd,hd'⟩ := U.prop.2.2 (l,r) short miss
-    exact h hd ((crosses_short j l r hl hr (U.prop.1 d hd)).mp hd')
 
 end EarDistance
 
@@ -617,80 +346,6 @@ theorem uniform {n : ℕ} [NeZero n] (U : Tri n) : U.val.card=(fan n).card := by
     · rw [only_spokes U z]
     · obtain ⟨V,_,small,hc⟩ := greedy U (by omega)
       exact hc.symm.trans (ih (raw V) (by omega) V rfl)
-
-theorem equal_of_included {n : ℕ} (U V : Tri n) (sub : U.val ⊆ V.val) : U=V := by
-  apply Subtype.ext
-  apply Finset.Subset.antisymm sub
-  intro d hd
-  by_contra miss
-  obtain ⟨e,he,hc⟩ := U.prop.2.2 d (V.prop.1 d hd) miss
-  exact V.prop.2.1 d hd e (sub he) hc
-
-theorem keep_ear {n : ℕ} [NeZero n] {j l r : Fin n} (hl : l.val+1=j.val)
-    (hr : j.val+1=r.val) (_hj : IsDiag n (0,j)) (T : Tri n)
-    (target : T.val=insert (l,r) ((fan n).erase (0,j)))
-    (U : Tri n) (ne : U≠T) (ear : (l,r)∈U.val) :
-    ∃ V, (assoc n).Adj U V ∧ (l,r)∈V.val ∧ raw V<raw U := by
-  let R := (U.val.filter (fun z => z.1.val≠0)).erase (l,r)
-  have ex : R.Nonempty := by
-    by_contra none
-    apply ne
-    apply equal_of_included U T
-    intro z hz
-    rw [target]
-    by_cases e : z=(l,r)
-    · exact e ▸ Finset.mem_insert_self ..
-    · apply Finset.mem_insert_of_mem
-      apply Finset.mem_erase.mpr
-      have zero : z.1.val=0 := by
-        by_contra nz
-        exact none ⟨z,Finset.mem_erase.mpr ⟨e,Finset.mem_filter.mpr ⟨hz,nz⟩⟩⟩
-      refine ⟨?_,Finset.mem_filter.mpr ⟨Finset.mem_univ _,U.prop.1 z hz,zero⟩⟩
-      intro eq
-      have cross := (crosses_short j l r hl hr (U.prop.1 z hz)).mpr (Or.inr (by rw [eq]))
-      exact U.prop.2.1 (l,r) ear z hz cross
-  obtain ⟨d,hd,w⟩ := Finset.exists_max_image R (fun z => z.2.val-z.1.val) ex
-  obtain ⟨ed,hd'⟩ := Finset.mem_erase.mp hd
-  obtain ⟨du,ld⟩ := Finset.mem_filter.mp hd'
-  have global (z) (hz : z∈U.val) (nz : z.1.val≠0) : z.2.val-z.1.val ≤ d.2.val-d.1.val := by
-    by_cases e : z=(l,r)
-    · subst z
-      have len := (U.prop.1 d du).1
-      change r.val-l.val ≤ d.2.val-d.1.val
-      omega
-    · exact w z (Finset.mem_erase.mpr ⟨e,Finset.mem_filter.mpr ⟨hz,nz⟩⟩)
-  obtain ⟨V,hv,hr,_,keep⟩ := do_spoke U du ld global
-  exact ⟨V,hv,keep _ ear ed.symm,hr⟩
-
-theorem add_ear {n : ℕ} [NeZero n] {j l r : Fin n} (hl : l.val+1=j.val)
-    (hr : j.val+1=r.val) (hj : IsDiag n (0,j)) (U : Tri n)
-    (miss : (0,j)∉U.val) (one : deg j U=1) :
-    ∃ V, (assoc n).Adj U V ∧ (l,r)∈V.val ∧ raw V≤raw U := by
-  obtain ⟨d,equal⟩ := Finset.card_eq_one.mp one
-  have dmem : d∈U.val.filter (fun z => z.1=j ∨ z.2=j) := equal ▸ Finset.mem_singleton_self _
-  obtain ⟨du,hit⟩ := Finset.mem_filter.mp dmem
-  have nz : d.1.val≠0 := by
-    intro z
-    have hz : d.1=0 := Fin.ext z
-    have jnz : j.val≠0 := by have := hj.1; simp only [Fin.val_zero] at this; omega
-    rcases hit with h | h
-    · exact jnz (h ▸ z)
-    · exact miss ((Prod.ext hz h : d=(0,j)) ▸ du)
-  have len := not_leftzero hl hj
-  have val : IsDiag n (l,r) := by change l.val+2 ≤ r.val ∧ ¬(l.val=0 ∧ r.val+1=n); omega
-  have conf (z) (hz : z∈U.val) : Crosses (l,r) z ↔ z=d := by
-    rw [crosses_short j l r hl hr (U.prop.1 z hz)]
-    constructor
-    · intro hit
-      have hz' : z∈U.val.filter (fun q => q.1=j ∨ q.2=j) := Finset.mem_filter.mpr ⟨hz,hit⟩
-      exact Finset.mem_singleton.mp (equal ▸ hz')
-    · rintro rfl
-      exact hit
-  obtain ⟨V,hv,res⟩ := exact_swap U du val conf
-  have om : (l,r)∉U.val := fun h => U.prop.2.1 _ h _ du ((conf d du).mpr rfl)
-  have t := (tally_swap du om res).2
-  simp only [if_pos nz,if_pos len] at t
-  exact ⟨V,hv,res ▸ Finset.mem_insert_self ..,by omega⟩
 
 end EarDistance
 
@@ -752,32 +407,6 @@ theorem exists_flip {n : ℕ} (U : Tri n) {e s : Fin n × Fin n} (ee : e∈U.val
   obtain ⟨f,ef,conf⟩:=alternative U ee seed
   obtain ⟨V,_,hv⟩:=exact_swap U ee (valid_of_cross ef.symm) conf
   exact ⟨V,ee,f,ef,hv⟩
-
-private theorem incident_noncross {n : ℕ} {j : Fin n} {f g : Fin n × Fin n}
-    (fj : f.1=j ∨ f.2=j) (gj : g.1=j ∨ g.2=j) : ¬Crosses f g := by
-  simp only [Crosses,Fin.lt_def,Fin.ext_iff] at *
-  omega
-
-theorem flip_unique_target {n : ℕ} {j l r : Fin n} (hl : l.val+1=j.val) (hr : j.val+1=r.val)
-    {U V W : Tri n} (mv : Flip (l,r) U V) (mw : Flip (l,r) U W) : V=W := by
-  obtain ⟨_,f,ef,vEq⟩:=mv
-  obtain ⟨_,g,eg,wEq⟩:=mw
-  have fj:=(crosses_short j l r hl hr (valid_of_cross ef.symm)).mp ef
-  have gj:=(crosses_short j l r hl hr (valid_of_cross eg.symm)).mp eg
-  have fV : f∈V.val:=vEq ▸ mem_insert_self ..
-  have fW : f∈W.val := by
-    by_contra missing
-    obtain ⟨t,tw,hit⟩:=W.prop.2.2 f (valid_of_cross ef.symm) missing
-    rw [wEq] at tw
-    rcases mem_insert.mp tw with rfl|rest
-    · exact incident_noncross fj gj hit
-    · exact V.prop.2.1 f fV t (vEq ▸ mem_insert_of_mem rest) hit
-  apply equal_of_included
-  intro t ht
-  rw [vEq] at ht
-  rcases mem_insert.mp ht with rfl|rest
-  · exact fW
-  · exact wEq ▸ mem_insert_of_mem rest
 
 end AssocMarked
 
@@ -947,12 +576,6 @@ def lift {a n : ℕ} (e : Fin a ↪o Fin n) : Diag a ↪ Diag n := e.toEmbedding
 @[simp] theorem lift_mk {a n : ℕ} (e : Fin a ↪o Fin n) (x y : Fin a) :
     lift e (x,y)=(e x,e y) := rfl
 
-theorem lift_cross {a n : ℕ} (e : Fin a ↪o Fin n) (x y : Diag a) :
-    Crosses (lift e x) (lift e y) ↔ Crosses x y := by
-  rcases x with ⟨p,q⟩
-  rcases y with ⟨r,s⟩
-  simp only [lift_mk,Crosses,e.lt_iff_lt]
-
 structure Frame (n a b : ℕ) where
   left : Fin a ↪o Fin n
   right : Fin b ↪o Fin n
@@ -973,125 +596,6 @@ structure Frame (n a b : ℕ) where
 namespace Frame
 
 variable {n a b : ℕ} (E : Frame n a b)
-
-def joined (A : Tri a) (B : Tri b) : Finset (Diag n) :=
-    E.walls ∪ (A.val.map (lift E.left)) ∪ (B.val.map (lift E.right))
-
-theorem mem_joined (A : Tri a) (B : Tri b) (d : Diag n) :
-    d ∈ E.joined A B ↔ d∈E.walls ∨ (∃x∈A.val,lift E.left x=d) ∨ (∃y∈B.val,lift E.right y=d) := by
-  simp only [joined,Finset.mem_union,Finset.mem_map,or_assoc]
-
-theorem joined_valid (A : Tri a) (B : Tri b) : IsTriangulation n (E.joined A B) := by
-  classical
-  refine ⟨?_,?_,?_⟩
-  · intro d hd
-    rcases (E.mem_joined A B d).mp hd with hw|⟨x,hx,rfl⟩|⟨y,hy,rfl⟩
-    · exact E.walls_ok _ hw
-    · exact E.left_ok _ (A.prop.1 _ hx)
-    · exact E.right_ok _ (B.prop.1 _ hy)
-  · intro d hd f hf
-    rw [E.mem_joined] at hd hf
-    rcases hd with hd|⟨x,hx,rfl⟩|⟨y,hy,rfl⟩ <;> rcases hf with hf|⟨u,hu,rfl⟩|⟨v,hv,rfl⟩
-    · exact E.walls_compat _ hd _ hf
-    · exact fun c => E.left_clear _ (A.prop.1 _ hu) _ hd c.symm
-    · exact fun c => E.right_clear _ (B.prop.1 _ hv) _ hd c.symm
-    · exact E.left_clear _ (A.prop.1 _ hx) _ hf
-    · exact fun c => A.prop.2.1 _ hx _ hu ((lift_cross ..).mp c)
-    · exact E.separated _ (A.prop.1 _ hx) _ (B.prop.1 _ hv)
-    · exact E.right_clear _ (B.prop.1 _ hy) _ hf
-    · exact fun c => E.separated _ (A.prop.1 _ hu) _ (B.prop.1 _ hy) c.symm
-    · exact fun c => B.prop.2.1 _ hy _ hv ((lift_cross ..).mp c)
-  · intro d hd missing
-    by_cases hit : ∃w∈E.walls,Crosses d w
-    · obtain ⟨w,hw,c⟩:=hit
-      exact ⟨w,(E.mem_joined ..).mpr (.inl hw),c⟩
-    have clear : ∀w∈E.walls,¬Crosses d w := fun w hw c => hit ⟨w,hw,c⟩
-    rw [E.mem_joined] at missing
-    rcases E.classes _ hd clear with hw|⟨x,hx,rfl⟩|⟨y,hy,rfl⟩
-    · exact False.elim (missing (.inl hw))
-    · obtain ⟨u,hu,c⟩:=A.prop.2.2 x hx (fun h => missing (.inr (.inl ⟨x,h,rfl⟩)))
-      exact ⟨_,(E.mem_joined ..).mpr (.inr (.inl ⟨u,hu,rfl⟩)),(lift_cross ..).mpr c⟩
-    · obtain ⟨v,hv,c⟩:=B.prop.2.2 y hy (fun h => missing (.inr (.inr ⟨y,h,rfl⟩)))
-      exact ⟨_,(E.mem_joined ..).mpr (.inr (.inr ⟨v,hv,rfl⟩)),(lift_cross ..).mpr c⟩
-
-noncomputable def restrict {v : ℕ} (e : Fin v ↪o Fin n) (T : Tri n) : Finset (Diag v) := by
-  classical
-  exact Finset.univ.filter (fun d => IsDiag v d ∧ lift e d∈T.val)
-
-theorem mem_restrict {v : ℕ} (e : Fin v ↪o Fin n) (T : Tri n) (x : Diag v) :
-     x∈restrict e T ↔ IsDiag v x ∧ lift e x∈T.val := by
-  classical
-  simp [restrict]
-
-theorem restrict_valid {v : ℕ} (e : Fin v ↪o Fin n) (T : Tri n) (_forced : E.walls⊆T.val)
-    (ok : ∀x,IsDiag v x → IsDiag n (lift e x))
-    (coverage : ∀x,IsDiag v x → ∀d∈T.val,Crosses (lift e x) d → ∃y,IsDiag v y ∧ lift e y=d) :
-    IsTriangulation v (restrict e T) := by
-  refine ⟨fun d hd => ((mem_restrict ..).mp hd).1,?_,?_⟩
-  · intro d hd f hf c
-    exact T.prop.2.1 _ ((mem_restrict ..).mp hd).2 _ ((mem_restrict ..).mp hf).2 ((lift_cross ..).mpr c)
-  · intro d hd om
-    obtain ⟨z,hz,c⟩:=T.prop.2.2 _ (ok _ hd) (fun h => om ((mem_restrict ..).mpr ⟨hd,h⟩))
-    obtain ⟨y,hy,rfl⟩:=coverage d hd z hz c
-    exact ⟨y,(mem_restrict ..).mpr ⟨hy,hz⟩,(lift_cross ..).mp c⟩
-
-theorem left_valid (T : Tri n) (forced : E.walls⊆T.val) :
-    IsTriangulation a (restrict E.left T) := by
-  apply E.restrict_valid E.left T forced E.left_ok
-  intro x hx d hd c
-  rcases E.classes d (T.prop.1 _ hd) (fun w hw => T.prop.2.1 _ hd _ (forced hw)) with hw|h|⟨y,hy,rfl⟩
-  · exact False.elim (E.left_clear _ hx _ hw c)
-  · exact h
-  · exact False.elim (E.separated _ hx _ hy c)
-
-theorem right_valid (T : Tri n) (forced : E.walls⊆T.val) :
-    IsTriangulation b (restrict E.right T) := by
-  apply E.restrict_valid E.right T forced E.right_ok
-  intro y hy d hd c
-  rcases E.classes d (T.prop.1 _ hd) (fun w hw => T.prop.2.1 _ hd _ (forced hw)) with hw|⟨x,hx,rfl⟩|h
-  · exact False.elim (E.right_clear _ hy _ hw c)
-  · exact False.elim (E.separated _ hx _ hy c.symm)
-  · exact h
-
-noncomputable def equiv : (Tri a × Tri b) ≃ {T : Tri n // E.walls⊆T.val} where
-  toFun P := ⟨⟨E.joined P.1 P.2,E.joined_valid ..⟩,fun d hd => (E.mem_joined ..).mpr (.inl hd)⟩
-  invFun T := (⟨restrict E.left T.1,E.left_valid _ T.2⟩,⟨restrict E.right T.1,E.right_valid _ T.2⟩)
-  left_inv P := by
-    apply Prod.ext <;> apply Subtype.ext <;> ext d
-    · change d∈restrict E.left ⟨E.joined P.1 P.2,_⟩ ↔ _
-      rw [mem_restrict E.left (show Tri n from ⟨_,E.joined_valid P.1 P.2⟩) d]
-      change IsDiag a d ∧ lift E.left d∈E.joined P.1 P.2 ↔ _
-      rw [E.mem_joined]
-      constructor
-      · rintro ⟨hd,hw|⟨x,hx,h⟩|⟨y,hy,h⟩⟩
-        · exact False.elim (E.left_no_wall _ hd hw)
-        · exact (lift E.left).injective h ▸ hx
-        · exact False.elim (E.disjoint _ hd _ (P.2.prop.1 _ hy) h.symm)
-      · exact fun h => ⟨P.1.prop.1 d h,.inr (.inl ⟨d,h,rfl⟩)⟩
-    · change d∈restrict E.right ⟨E.joined P.1 P.2,_⟩ ↔ _
-      rw [mem_restrict E.right (show Tri n from ⟨_,E.joined_valid P.1 P.2⟩) d]
-      change IsDiag b d ∧ lift E.right d∈E.joined P.1 P.2 ↔ _
-      rw [E.mem_joined]
-      constructor
-      · rintro ⟨hd,hw|⟨x,hx,h⟩|⟨y,hy,h⟩⟩
-        · exact False.elim (E.right_no_wall _ hd hw)
-        · exact False.elim (E.disjoint _ (P.1.prop.1 _ hx) _ hd h)
-        · exact (lift E.right).injective h ▸ hy
-      · exact fun h => ⟨P.2.prop.1 d h,.inr (.inr ⟨d,h,rfl⟩)⟩
-  right_inv T := by
-    apply Subtype.ext; apply Subtype.ext;ext d
-    change d∈E.joined _ _ ↔ d∈T.1.val
-    rw [E.mem_joined]
-    constructor
-    · rintro (hw | ⟨x,hx,rfl⟩ | ⟨y,hy,rfl⟩)
-      · exact T.2 hw
-      · exact ((mem_restrict ..).mp hx).2
-      · exact ((mem_restrict ..).mp hy).2
-    · intro hd
-      rcases E.classes d (T.1.prop.1 _ hd) (fun w hw => T.1.prop.2.1 _ hd _ (T.2 hw)) with hw|⟨x,hx,rfl⟩|⟨y,hy,rfl⟩
-      · exact .inl hw
-      · exact .inr (.inl ⟨x,(mem_restrict ..).mpr ⟨hx,hd⟩,rfl⟩)
-      · exact .inr (.inr ⟨y,(mem_restrict ..).mpr ⟨hy,hd⟩,rfl⟩)
 
 end Frame
 end AssocCuts
