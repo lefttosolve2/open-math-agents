@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_458991
-
 namespace OMA.X_mo_458991
 
 open Filter Set Polynomial Complex
@@ -14,7 +13,7 @@ def x (n : ℕ) : ℝ := ((n : ℝ) + 1)⁻¹
 
 lemma x_pos (n : ℕ) : 0 < x n := by unfold x; positivity
 
-lemma x_le_one (n : ℕ) : x n ≤ 1 := by
+lemma q0 (n : ℕ) : x n ≤ 1 := by
   unfold x
   rw [inv_le_one₀ (by positivity : 0 < (n : ℝ) + 1)]
   exact le_add_of_nonneg_left (Nat.cast_nonneg n)
@@ -32,13 +31,13 @@ lemma h_lim : Tendsto h atTop (𝓝 0) := by
 
 def delta (u : ℝ) : ℝ := -Real.log (1 - u) - u
 
-lemma delta_analytic : AnalyticAt ℝ delta 0 := by
+lemma q1 : AnalyticAt ℝ delta 0 := by
   unfold delta
   apply AnalyticAt.fun_sub _ analyticAt_id
   apply AnalyticAt.fun_neg
   exact (show AnalyticAt ℝ (fun u : ℝ => 1 - u) 0 by fun_prop).log (by norm_num)
 
-lemma delta_deriv : deriv delta 0 = 0 := by
+lemma q2 : deriv delta 0 = 0 := by
   have hsub : HasDerivAt (fun u : ℝ => 1 - u) (-1) 0 := by
     simpa using (hasDerivAt_id (0 : ℝ)).const_sub 1
   have hlog := (Real.hasDerivAt_log (x := (1 : ℝ) - 0) (by norm_num)).comp 0 hsub
@@ -46,15 +45,15 @@ lemma delta_deriv : deriv delta 0 = 0 := by
   change deriv delta 0 = _ at hh
   simpa only [Function.comp_def, sub_zero, inv_one, one_mul, neg_neg, sub_self] using hh
 
-lemma delta_base :
+lemma q3 :
     ∃ R : ℝ → ℝ, AnalyticAt ℝ R 0 ∧
       ∀ᶠ u in 𝓝 0, delta u = u ^ 2 * R u := by
-  obtain ⟨R, hR, he⟩ := delta_analytic.exists_eventuallyEq_sum_add_pow_mul 2
+  obtain ⟨R, hR, he⟩ := q1.exists_eventuallyEq_sum_add_pow_mul 2
   refine ⟨R, hR, ?_⟩
   filter_upwards [he] with u hu
-  simpa [Finset.sum_range_succ, iteratedDeriv_one, delta_deriv, delta, smul_eq_mul] using hu
+  simpa [Finset.sum_range_succ, iteratedDeriv_one, q2, delta, smul_eq_mul] using hu
 
-lemma delta_succ (n : ℕ) : h n - h (n + 1) = delta (x (n + 1)) := by
+lemma q4 (n : ℕ) : h n - h (n + 1) = delta (x (n + 1)) := by
   have hn : 0 < (n : ℝ) + 1 := by positivity
   have hn' : 0 < (n : ℝ) + 1 + 1 := by positivity
   have he : 1 - ((n : ℝ) + 1 + 1)⁻¹ = ((n : ℝ) + 1) / ((n : ℝ) + 1 + 1) := by
@@ -66,7 +65,7 @@ lemma delta_succ (n : ℕ) : h n - h (n + 1) = delta (x (n + 1)) := by
   rw [he, Real.log_div hn.ne' hn'.ne']
   ring
 
-lemma x_succ_change (n : ℕ) : x (n + 1) / (1 - x (n + 1)) = x n := by
+lemma q5 (n : ℕ) : x (n + 1) / (1 - x (n + 1)) = x n := by
   unfold x
   push_cast
   have hn : 0 < (n : ℝ) + 1 := by positivity
@@ -74,24 +73,24 @@ lemma x_succ_change (n : ℕ) : x (n + 1) / (1 - x (n + 1)) = x n := by
   field_simp
   ring
 
-def quotientShift (N : ℕ) (u : ℝ) : ℝ :=
+def q6 (N : ℕ) (u : ℝ) : ℝ :=
   (∑ k ∈ Finset.range N, (1 - u) ^ k) / (1 - u) ^ N
 
-lemma quotientShift_analytic (N : ℕ) : AnalyticAt ℝ (quotientShift N) 0 := by
-  unfold quotientShift
+lemma q7 (N : ℕ) : AnalyticAt ℝ (q6 N) 0 := by
+  unfold q6
   refine AnalyticAt.fun_div (Finset.analyticAt_fun_sum _ (fun i _ => by fun_prop)) ?_ ?_
   · fun_prop
   · simp
 
-lemma quotientShift_zero (N : ℕ) : quotientShift N 0 = N := by
-  simp [quotientShift]
+lemma q8 (N : ℕ) : q6 N 0 = N := by
+  simp [q6]
 
-lemma quotientShift_spec (N : ℕ) {u : ℝ} (hu : 1 - u ≠ 0) :
-    (u / (1 - u)) ^ N - u ^ N = u ^ (N + 1) * quotientShift N u := by
+lemma q9 (N : ℕ) {u : ℝ} (hu : 1 - u ≠ 0) :
+    (u / (1 - u)) ^ N - u ^ N = u ^ (N + 1) * q6 N u := by
   have hsum : (∑ i ∈ Finset.range N, (1 - u) ^ i) * u = 1 - (1 - u) ^ N := by
     have h := geom_sum_mul (1 - u) N
     linear_combination -h
-  unfold quotientShift
+  unfold q6
   rw [div_pow, pow_succ, ← mul_div_assoc]
   apply (eq_div_iff (pow_ne_zero _ hu)).2
   calc
@@ -100,13 +99,12 @@ lemma quotientShift_spec (N : ℕ) {u : ℝ} (hu : 1 - u ≠ 0) :
       ring
     _ = _ := by rw [← hsum]; ring
 
-lemma analytic_zero_factor {F : ℝ → ℝ} (ha : AnalyticAt ℝ F 0) (h0 : F 0 = 0) :
+lemma qa {F : ℝ → ℝ} (ha : AnalyticAt ℝ F 0) (h0 : F 0 = 0) :
     ∃ R : ℝ → ℝ, AnalyticAt ℝ R 0 ∧ ∀ᶠ u in 𝓝 0, F u = u * R u := by
   obtain ⟨R, hR, he⟩ := ha.exists_eventuallyEq_sum_add_pow_mul 1
   exact ⟨R, hR, by simpa [h0, smul_eq_mul] using he⟩
 
--- Each monomial of degree N changes the first remaining term of the discrete difference.
-lemma difference_expansion (N : ℕ) (hN : 1 ≤ N) :
+lemma qb (N : ℕ) (hN : 1 ≤ N) :
     ∃ P : ℝ[X], P.eval 0 = 0 ∧ ∃ R : ℝ → ℝ, AnalyticAt ℝ R 0 ∧
       ∀ᶠ u in 𝓝 0,
         delta u - (P.eval (u / (1 - u)) - P.eval u) = u ^ (N + 1) * R u := by
@@ -115,17 +113,17 @@ lemma difference_expansion (N : ℕ) (hN : 1 ≤ N) :
   | succ N ih =>
     by_cases hn : N = 0
     · subst N
-      obtain ⟨R, hR, he⟩ := delta_base
+      obtain ⟨R, hR, he⟩ := q3
       exact ⟨0, by simp, R, hR, by simpa using he⟩
     · obtain ⟨P, hP, R, hR, hdiff⟩ := ih (by omega)
       let c := R 0 / (N : ℝ)
-      let F (u : ℝ) := R u - c * quotientShift N u
+      let F (u : ℝ) := R u - c * q6 N u
       have hFa : AnalyticAt ℝ F 0 :=
-        hR.fun_sub (analyticAt_const.fun_mul (quotientShift_analytic N))
+        hR.fun_sub (analyticAt_const.fun_mul (q7 N))
       have hF0 : F 0 = 0 := by
         have hn' : (N : ℝ) ≠ 0 := by exact_mod_cast hn
-        simp [F, c, quotientShift_zero, div_mul_cancel₀ _ hn']
-      obtain ⟨S, hS, hS'⟩ := analytic_zero_factor hFa hF0
+        simp [F, c, q8, div_mul_cancel₀ _ hn']
+      obtain ⟨S, hS, hS'⟩ := qa hFa hF0
       refine ⟨P + C c * X ^ N, by simp [hP, zero_pow hn], S, hS, ?_⟩
       have hnear : ∀ᶠ u : ℝ in 𝓝 0, 1 - u ≠ 0 :=
         ((continuous_const.sub continuous_id).continuousAt (x := (0 : ℝ))).eventually_ne
@@ -135,10 +133,10 @@ lemma difference_expansion (N : ℕ) (hN : 1 ≤ N) :
       calc
         _ = delta u - (P.eval (u / (1 - u)) - P.eval u) -
             c * ((u / (1 - u)) ^ N - u ^ N) := by ring
-        _ = u ^ (N + 1) * F u := by rw [hu, quotientShift_spec N hne]; unfold F; ring
+        _ = u ^ (N + 1) * F u := by rw [hu, q9 N hne]; unfold F; ring
         _ = _ := by rw [hs, pow_succ]; ring
 
-lemma reciprocal_pow_step (N n : ℕ) (hN : 1 ≤ N) :
+lemma qc (N n : ℕ) (hN : 1 ≤ N) :
     x (n + 1) ^ (N + 1) ≤ x n ^ N - x (n + 1) ^ N := by
   have hn : 0 < (n : ℝ) + 1 := by positivity
   have hn' : 0 < (n : ℝ) + 1 + 1 := by positivity
@@ -162,11 +160,10 @@ lemma reciprocal_pow_step (N n : ℕ) (hN : 1 ≤ N) :
   have h₄ := mul_le_mul_of_nonneg_right hpk (x_pos (n + 1)).le
   nlinarith
 
--- Telescope the difference estimate and use the Euler–Mascheroni limit.
-lemma asymptotic_harmonic (N : ℕ) (hN : 1 ≤ N) :
+lemma qd (N : ℕ) (hN : 1 ≤ N) :
     ∃ P : ℝ[X], P.eval 0 = 0 ∧ ∃ C : ℝ, 0 ≤ C ∧
       ∀ᶠ n in atTop, ‖h n - P.eval (x n)‖ ≤ C * x n ^ N := by
-  obtain ⟨P, hP, R, hRa, hR⟩ := difference_expansion N hN
+  obtain ⟨P, hP, R, hRa, hR⟩ := qb N hN
   let E (n : ℕ) := h n - P.eval (x n)
   have hE : Tendsto E atTop (𝓝 0) := by
     have hp := (P.continuous.continuousAt (x := (0 : ℝ))).tendsto.comp x_lim
@@ -178,9 +175,9 @@ lemma asymptotic_harmonic (N : ℕ) (hN : 1 ≤ N) :
     filter_upwards [hx'.eventually hR] with n hn
     change delta (x (n + 1)) -
       (P.eval (x (n + 1) / (1 - x (n + 1))) - P.eval (x (n + 1))) = _ at hn
-    rw [x_succ_change] at hn
+    rw [q5] at hn
     rw [show E n - E (n + 1) = (h n - h (n + 1)) -
-      (P.eval (x n) - P.eval (x (n + 1))) by unfold E; ring, delta_succ]
+      (P.eval (x n) - P.eval (x (n + 1))) by unfold E; ring, q4]
     exact hn
   let C := ‖R 0‖ + 1
   have hC : 0 ≤ C := by dsimp [C]; positivity
@@ -191,7 +188,7 @@ lemma asymptotic_harmonic (N : ℕ) (hN : 1 ≤ N) :
     calc
       _ ≤ x (n + 1) ^ (N + 1) * C := mul_le_mul_of_nonneg_left hbₙ.le
         (pow_nonneg (x_pos _).le _)
-      _ ≤ _ := by rw [mul_comm]; exact mul_le_mul_of_nonneg_left (reciprocal_pow_step N n hN) hC
+      _ ≤ _ := by rw [mul_comm]; exact mul_le_mul_of_nonneg_left (qc N n hN) hC
   obtain ⟨m, hm⟩ := eventually_atTop.mp hh
   refine ⟨P, hP, C, hC, eventually_atTop.mpr ⟨m, ?_⟩⟩
   intro n hn
@@ -217,7 +214,7 @@ lemma asymptotic_harmonic (N : ℕ) (hN : 1 ≤ N) :
     simpa using ((tendsto_const_nhds (x := x n ^ N)).sub hxpow).const_mul C
   exact le_of_tendsto_of_tendsto' ht₁ ht₂ hk
 
-lemma eval_linear_bound (P : ℝ[X]) (hP : P.eval 0 = 0) :
+lemma qe (P : ℝ[X]) (hP : P.eval 0 = 0) :
     ∃ A : ℝ, 0 ≤ A ∧ ∀ t ∈ Icc (0 : ℝ) 1, ‖P.eval t‖ ≤ A * t := by
   obtain ⟨Q, hQ⟩ := (X_dvd_iff (f := P)).mpr ((coeff_zero_eq_eval_zero P).trans hP)
   let A := ∑ i ∈ Finset.range (Q.natDegree + 1), ‖Q.coeff i‖
@@ -230,35 +227,35 @@ lemma eval_linear_bound (P : ℝ[X]) (hP : P.eval 0 = 0) :
   rw [norm_mul, norm_pow, Real.norm_of_nonneg ht.1]
   exact mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ ht.1 ht.2)
 
-def partialExp (N : ℕ) (P : ℝ[X]) (t : ℝ) (z : ℂ) : ℂ :=
+def qf (N : ℕ) (P : ℝ[X]) (t : ℝ) (z : ℂ) : ℂ :=
   ∑ k ∈ Finset.range N, ((-z) * ((P.eval t : ℝ) : ℂ)) ^ k / (k.factorial : ℂ)
 
-def coefficient (N : ℕ) (P : ℝ[X]) (j : ℕ) (z : ℂ) : ℂ :=
+def qg (N : ℕ) (P : ℝ[X]) (j : ℕ) (z : ℂ) : ℂ :=
   ∑ k ∈ Finset.range N, ((-z) ^ k / (k.factorial : ℂ)) * ((P ^ k).coeff j : ℂ)
 
-lemma coefficient_diff (N : ℕ) (P : ℝ[X]) (j : ℕ) :
-    Differentiable ℂ (coefficient N P j) := by
-  unfold coefficient
+lemma qh (N : ℕ) (P : ℝ[X]) (j : ℕ) :
+    Differentiable ℂ (qg N P j) := by
+  unfold qg
   fun_prop
 
-def cutoff (N : ℕ) (P : ℝ[X]) := (N - 1) * P.natDegree + 1
+def qi (N : ℕ) (P : ℝ[X]) := (N - 1) * P.natDegree + 1
 
-lemma partialExp_expand (N : ℕ) (P : ℝ[X]) (t : ℝ) (z : ℂ) :
-    partialExp N P t z = ∑ j ∈ Finset.range (cutoff N P), coefficient N P j z * (t : ℂ) ^ j := by
-  unfold partialExp coefficient
+lemma qj (N : ℕ) (P : ℝ[X]) (t : ℝ) (z : ℂ) :
+    qf N P t z = ∑ j ∈ Finset.range (qi N P), qg N P j z * (t : ℂ) ^ j := by
+  unfold qf qg
   simp_rw [Finset.sum_mul]
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro k hk
-  have hd : (P ^ k).natDegree < cutoff N P := by
+  have hd : (P ^ k).natDegree < qi N P := by
     have h₁ : k ≤ N - 1 := by have := Finset.mem_range.mp hk; omega
-    unfold cutoff
+    unfold qi
     exact Nat.lt_succ_of_le (natDegree_pow_le.trans (Nat.mul_le_mul_right _ h₁))
   simp_rw [mul_pow, mul_div_right_comm, mul_assoc, ← Finset.mul_sum,
     ← Complex.ofReal_pow, ← Complex.ofReal_mul, ← Complex.ofReal_sum,
     ← Polynomial.eval_eq_sum_range' hd, eval_pow]
 
-lemma norm_exp_difference (u v : ℂ) :
+lemma qk (u v : ℂ) :
     ‖Complex.exp u - Complex.exp v‖ ≤
       Real.exp ‖v‖ * (‖u - v‖ * Real.exp ‖u - v‖) := by
   have he : Complex.exp u - Complex.exp v =
@@ -268,12 +265,11 @@ lemma norm_exp_difference (u v : ℂ) :
   apply mul_le_mul (Complex.norm_exp_le_exp_norm _) _ (norm_nonneg _) (Real.exp_pos _).le
   simpa using Complex.norm_exp_sub_sum_le_norm_mul_exp (u - v) 1
 
--- The exponential Taylor remainder is uniform on bounded sets of the parameter z.
-lemma exponential_bound {N : ℕ} {P : ℝ[X]} (hP : P.eval 0 = 0) {C : ℝ} (hC : 0 ≤ C)
+lemma ql {N : ℕ} {P : ℝ[X]} (hP : P.eval 0 = 0) {C : ℝ} (hC : 0 ≤ C)
     (happrox : ∀ᶠ n in atTop, ‖h n - P.eval (x n)‖ ≤ C * x n ^ N) {M : ℝ} (hM : 0 ≤ M) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ᶠ n in atTop, ∀ z : ℂ, ‖z‖ ≤ M →
-      ‖Complex.exp (-z * (h n : ℂ)) - partialExp N P (x n) z‖ ≤ B * x n ^ N := by
-  obtain ⟨A, hA, hbound⟩ := eval_linear_bound P hP
+      ‖Complex.exp (-z * (h n : ℂ)) - qf N P (x n) z‖ ≤ B * x n ^ N := by
+  obtain ⟨A, hA, hbound⟩ := qe P hP
   let B₁ := Real.exp (M * A) * (M * C * Real.exp (M * C))
   let B₂ := (M * A) ^ N * Real.exp (M * A)
   have hB₁ : 0 ≤ B₁ := by dsimp [B₁]; positivity
@@ -282,7 +278,7 @@ lemma exponential_bound {N : ℕ} {P : ℝ[X]} (hP : P.eval 0 = 0) {C : ℝ} (hC
   filter_upwards [happrox] with n hn z hz
   let u : ℂ := (-z) * (h n : ℂ)
   let v : ℂ := (-z) * ((P.eval (x n) : ℝ) : ℂ)
-  have hx₁ := x_le_one n
+  have hx₁ := q0 n
   have hx₀ := (x_pos n).le
   have hpow₁ := pow_le_one₀ hx₀ hx₁ (n := N)
   have hv : ‖v‖ ≤ M * A * x n := by
@@ -296,7 +292,7 @@ lemma exponential_bound {N : ℕ} {P : ℝ[X]} (hP : P.eval 0 = 0) {C : ℝ} (hC
     exact mul_le_mul hz hn (norm_nonneg _) hM
   have huv' : ‖u - v‖ ≤ M * C := huv.trans (mul_le_of_le_one_right (mul_nonneg hM hC) hpow₁)
   have h₁ : ‖Complex.exp u - Complex.exp v‖ ≤ B₁ * x n ^ N := by
-    refine (norm_exp_difference u v).trans ?_
+    refine (qk u v).trans ?_
     have he := mul_le_mul huv (Real.exp_le_exp.mpr huv') (Real.exp_pos _).le
       (mul_nonneg (mul_nonneg hM hC) (pow_nonneg hx₀ _))
     calc
@@ -304,7 +300,7 @@ lemma exponential_bound {N : ℕ} {P : ℝ[X]} (hP : P.eval 0 = 0) {C : ℝ} (hC
         mul_le_mul (Real.exp_le_exp.mpr hv') he (mul_nonneg (norm_nonneg _) (Real.exp_pos _).le)
           (Real.exp_pos _).le
       _ = _ := by unfold B₁; ring
-  have h₂ : ‖Complex.exp v - partialExp N P (x n) z‖ ≤ B₂ * x n ^ N := by
+  have h₂ : ‖Complex.exp v - qf N P (x n) z‖ ≤ B₂ * x n ^ N := by
     refine (Complex.norm_exp_sub_sum_le_norm_mul_exp v N).trans ?_
     calc
       _ ≤ (M * A * x n) ^ N * Real.exp (M * A) :=
@@ -314,66 +310,66 @@ lemma exponential_bound {N : ℕ} {P : ℝ[X]} (hP : P.eval 0 = 0) {C : ℝ} (hC
   exact (norm_sub_le_norm_sub_add_norm_sub (Complex.exp u) (Complex.exp v) _).trans
     (by rw [add_mul]; exact add_le_add h₁ h₂)
 
-def gammaFactor (z : ℂ) : ℂ := Complex.exp (-z * (Real.eulerMascheroniConstant : ℂ))
+def qm (z : ℂ) : ℂ := Complex.exp (-z * (Real.eulerMascheroniConstant : ℂ))
 
-def dirTerm (n : ℕ) (z : ℂ) : ℂ := Complex.exp (-z * (Real.log ((n : ℝ) + 1) : ℂ))
+def qn (n : ℕ) (z : ℂ) : ℂ := Complex.exp (-z * (Real.log ((n : ℝ) + 1) : ℂ))
 
-def originalTerm (n : ℕ) (z : ℂ) : ℂ := Complex.exp (-z * ((harmonic (n + 1) : ℚ) : ℂ))
+def qo (n : ℕ) (z : ℂ) : ℂ := Complex.exp (-z * ((harmonic (n + 1) : ℚ) : ℂ))
 
-lemma term_factor (n : ℕ) (z : ℂ) :
-    originalTerm n z = gammaFactor z * (dirTerm n z * Complex.exp (-z * (h n : ℂ))) := by
-  unfold originalTerm gammaFactor dirTerm h
+lemma qp (n : ℕ) (z : ℂ) :
+    qo n z = qm z * (qn n z * Complex.exp (-z * (h n : ℂ))) := by
+  unfold qo qm qn h
   rw [← Complex.exp_add, ← Complex.exp_add]
   congr 1
   push_cast
   ring
 
-lemma dirTerm_eq (n : ℕ) (z : ℂ) : dirTerm n z = 1 / ((n : ℂ) + 1) ^ z := by
+lemma qq (n : ℕ) (z : ℂ) : qn n z = 1 / ((n : ℂ) + 1) ^ z := by
   have hn : 0 < (n : ℝ) + 1 := by positivity
   have hn' : (n : ℂ) + 1 ≠ 0 := by exact_mod_cast hn.ne'
   rw [one_div, ← Complex.cpow_neg, Complex.cpow_def_of_ne_zero hn']
-  unfold dirTerm
+  unfold qn
   congr 1
   have hlog : Complex.log ((n : ℂ) + 1) = (Real.log ((n : ℝ) + 1) : ℂ) := by
     simpa only [Complex.ofReal_add, Complex.ofReal_natCast, Complex.ofReal_one] using
       (Complex.ofReal_log hn.le).symm
   rw [hlog, mul_comm]
 
-lemma dirTerm_norm (n : ℕ) (z : ℂ) : ‖dirTerm n z‖ = ((n : ℝ) + 1) ^ (-z.re) := by
-  unfold dirTerm
+lemma qr (n : ℕ) (z : ℂ) : ‖qn n z‖ = ((n : ℝ) + 1) ^ (-z.re) := by
+  unfold qn
   rw [Complex.norm_exp, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero,
     sub_zero, Complex.neg_re, Real.rpow_def_of_pos (by positivity)]
   congr 1
   ring
 
-lemma dirTerm_shift (n j : ℕ) (z : ℂ) :
-    dirTerm n z * (x n : ℂ) ^ j = dirTerm n (z + j) := by
+lemma qs (n j : ℕ) (z : ℂ) :
+    qn n z * (x n : ℂ) ^ j = qn n (z + j) := by
   have hn : (n : ℂ) + 1 ≠ 0 := by exact_mod_cast (show (n : ℝ) + 1 ≠ 0 by positivity)
-  simp only [dirTerm_eq, one_div, Complex.cpow_add _ _ hn, Complex.cpow_natCast, mul_inv,
+  simp only [qq, one_div, Complex.cpow_add _ _ hn, Complex.cpow_natCast, mul_inv,
     x, Complex.ofReal_inv, Complex.ofReal_add, Complex.ofReal_natCast, Complex.ofReal_one, inv_pow]
 
-def remainderTerm (N : ℕ) (P : ℝ[X]) (n : ℕ) (z : ℂ) : ℂ :=
-  dirTerm n z * (Complex.exp (-z * (h n : ℂ)) - partialExp N P (x n) z)
+def qt (N : ℕ) (P : ℝ[X]) (n : ℕ) (z : ℂ) : ℂ :=
+  qn n z * (Complex.exp (-z * (h n : ℂ)) - qf N P (x n) z)
 
-lemma remainderTerm_diff (N : ℕ) (P : ℝ[X]) (n : ℕ) :
-    Differentiable ℂ (remainderTerm N P n) := by
-  unfold remainderTerm dirTerm partialExp
+lemma qu (N : ℕ) (P : ℝ[X]) (n : ℕ) :
+    Differentiable ℂ (qt N P n) := by
+  unfold qt qn qf
   fun_prop
 
-def halfPlane (N : ℕ) : Set ℂ := {z | (1 : ℝ) - N < z.re}
+def qv (N : ℕ) : Set ℂ := {z | (1 : ℝ) - N < z.re}
 
-lemma halfPlane_open (N : ℕ) : IsOpen (halfPlane N) := isOpen_lt continuous_const Complex.continuous_re
+lemma qw (N : ℕ) : IsOpen (qv N) := isOpen_lt continuous_const Complex.continuous_re
 
-lemma halfPlane_convex (N : ℕ) : Convex ℝ (halfPlane N) := by
+lemma qx (N : ℕ) : Convex ℝ (qv N) := by
   change Convex ℝ (Complex.reCLM ⁻¹' Ioi ((1 : ℝ) - N))
   exact (convex_Ioi _).linear_preimage Complex.reCLM.toLinearMap
 
-lemma norm_remainder_dom {N : ℕ} {P : ℝ[X]} (hP : P.eval 0 = 0) {C : ℝ} (hC : 0 ≤ C)
+lemma qy {N : ℕ} {P : ℝ[X]} (hP : P.eval 0 = 0) {C : ℝ} (hC : 0 ≤ C)
     (happrox : ∀ᶠ n in atTop, ‖h n - P.eval (x n)‖ ≤ C * x n ^ N)
     {a M : ℝ} (ha : (1 : ℝ) - N < a) (hM : 0 ≤ M) :
     ∃ u : ℕ → ℝ, Summable u ∧ ∀ᶠ n in atTop,
-      ∀ z : ℂ, a ≤ z.re → ‖z‖ ≤ M → ‖remainderTerm N P n z‖ ≤ u n := by
-  obtain ⟨B, hB, hBound⟩ := exponential_bound hP hC happrox hM
+      ∀ z : ℂ, a ≤ z.re → ‖z‖ ≤ M → ‖qt N P n z‖ ≤ u n := by
+  obtain ⟨B, hB, hBound⟩ := ql hP hC happrox hM
   let u (n : ℕ) := B * ((n : ℝ) + 1) ^ (-a - N : ℝ)
   have hs : Summable u := by
     apply Summable.mul_left
@@ -383,10 +379,10 @@ lemma norm_remainder_dom {N : ℕ} {P : ℝ[X]} (hP : P.eval 0 = 0) {C : ℝ} (h
   refine ⟨u, hs, ?_⟩
   filter_upwards [hBound] with n hn z hz hzm
   have hn₀ : 0 < (n : ℝ) + 1 := by positivity
-  have hh : ‖dirTerm n z‖ ≤ ((n : ℝ) + 1) ^ (-a) := by
-    rw [dirTerm_norm]
+  have hh : ‖qn n z‖ ≤ ((n : ℝ) + 1) ^ (-a) := by
+    rw [qr]
     exact Real.rpow_le_rpow_of_exponent_le (by linarith [Nat.cast_nonneg (α := ℝ) n]) (by linarith)
-  rw [remainderTerm, norm_mul]
+  rw [qt, norm_mul]
   calc
     _ ≤ ((n : ℝ) + 1) ^ (-a) * (B * x n ^ N) :=
       mul_le_mul hh (hn z hzm) (norm_nonneg _) (Real.rpow_nonneg hn₀.le _)
@@ -396,14 +392,14 @@ lemma norm_remainder_dom {N : ℕ} {P : ℝ[X]} (hP : P.eval 0 = 0) {C : ℝ} (h
       rw [show -a - (N : ℝ) = -a + -N by ring, Real.rpow_add hn₀]
       ring
 
-def remainder (N : ℕ) (P : ℝ[X]) (z : ℂ) : ℂ := ∑' n : ℕ, remainderTerm N P n z
+def remainder (N : ℕ) (P : ℝ[X]) (z : ℂ) : ℂ := ∑' n : ℕ, qt N P n z
 
-lemma remainder_controls {N : ℕ} {P : ℝ[X]} (hP : P.eval 0 = 0) {C : ℝ} (hC : 0 ≤ C)
+lemma qz {N : ℕ} {P : ℝ[X]} (hP : P.eval 0 = 0) {C : ℝ} (hC : 0 ≤ C)
     (happrox : ∀ᶠ n in atTop, ‖h n - P.eval (x n)‖ ≤ C * x n ^ N) :
-    DifferentiableOn ℂ (remainder N P) (halfPlane N) ∧
-      ∀ z ∈ halfPlane N, Summable (fun n : ℕ => remainderTerm N P n z) := by
-  have hloc (z : ℂ) (hz : z ∈ halfPlane N) :
-      ∃ U ∈ 𝓝 z, IsOpen U ∧ HasSumUniformlyOn (remainderTerm N P) (remainder N P) U := by
+    DifferentiableOn ℂ (remainder N P) (qv N) ∧
+      ∀ z ∈ qv N, Summable (fun n : ℕ => qt N P n z) := by
+  have hloc (z : ℂ) (hz : z ∈ qv N) :
+      ∃ U ∈ 𝓝 z, IsOpen U ∧ HasSumUniformlyOn (qt N P) (remainder N P) U := by
     let a := ((1 : ℝ) - N + z.re) / 2
     let M := ‖z‖ + 1
     have hr : (1 : ℝ) - N < z.re := hz
@@ -414,7 +410,7 @@ lemma remainder_controls {N : ℕ} {P : ℝ[X]} (hP : P.eval 0 = 0) {C : ℝ} (h
     have hU : IsOpen U :=
       (isOpen_lt continuous_const Complex.continuous_re).inter (isOpen_lt continuous_norm continuous_const)
     have hzU : z ∈ U := ⟨ha', by dsimp [M]; linarith⟩
-    obtain ⟨u, hu, hBound⟩ := norm_remainder_dom hP hC happrox ha hM
+    obtain ⟨u, hu, hBound⟩ := qy hP hC happrox ha hM
     refine ⟨U, hU.mem_nhds hzU, hU, HasSumUniformlyOn.of_norm_le_summable_eventually hu ?_⟩
     rw [Nat.cofinite_eq_atTop]
     exact hBound.mono fun n hn w hw => hn w hw.1.le hw.2.le
@@ -424,7 +420,7 @@ lemma remainder_controls {N : ℕ} {P : ℝ[X]} (hP : P.eval 0 = 0) {C : ℝ} (h
     have hdiff : DifferentiableOn ℂ (remainder N P) U :=
       ((hasSumUniformlyOn_iff_tendstoUniformlyOn.mp hsum).tendstoLocallyUniformlyOn).differentiableOn
         (Eventually.of_forall fun s => DifferentiableOn.fun_sum fun n _ =>
-          (remainderTerm_diff N P n).differentiableOn) hU
+          (qu N P n).differentiableOn) hU
     exact (hdiff.differentiableAt hUz).differentiableWithinAt
   · intro z hz
     obtain ⟨U, hUz, _, hsum⟩ := hloc z hz
@@ -432,69 +428,69 @@ lemma remainder_controls {N : ℕ} {P : ℝ[X]} (hP : P.eval 0 = 0) {C : ℝ} (h
 
 def poles : Set ℂ := {z | ∃ j : ℕ, z = 1 - (j : ℂ)}
 
-def poleFactor (j : ℕ) (z : ℂ) : ℂ := z + (j : ℂ) - 1
+def qA (j : ℕ) (z : ℂ) : ℂ := z + (j : ℂ) - 1
 
-def denominator (d : ℕ) (z : ℂ) : ℂ :=
-  ∏ j ∈ Finset.range d, poleFactor j z
+def qB (d : ℕ) (z : ℂ) : ℂ :=
+  ∏ j ∈ Finset.range d, qA j z
 
-def numerator (N : ℕ) (P : ℝ[X]) (z : ℂ) : ℂ :=
-  gammaFactor z *
-    (remainder N P z * denominator (cutoff N P) z +
-      ∑ j ∈ Finset.range (cutoff N P), coefficient N P j z * riemannZeta₁ (z + j) *
-        (∏ k ∈ (Finset.range (cutoff N P)).erase j, poleFactor k z))
+def qC (N : ℕ) (P : ℝ[X]) (z : ℂ) : ℂ :=
+  qm z *
+    (remainder N P z * qB (qi N P) z +
+      ∑ j ∈ Finset.range (qi N P), qg N P j z * riemannZeta₁ (z + j) *
+        (∏ k ∈ (Finset.range (qi N P)).erase j, qA k z))
 
-def localValue (N : ℕ) (P : ℝ[X]) (z : ℂ) : ℂ :=
-  numerator N P z / denominator (cutoff N P) z
+def qD (N : ℕ) (P : ℝ[X]) (z : ℂ) : ℂ :=
+  qC N P z / qB (qi N P) z
 
-lemma denominator_diff (d : ℕ) : Differentiable ℂ (denominator d) := by
-  unfold denominator poleFactor
+lemma qE (d : ℕ) : Differentiable ℂ (qB d) := by
+  unfold qB qA
   fun_prop
 
-lemma poleFactor_ne {z : ℂ} (hz : z ∉ poles) (j : ℕ) : poleFactor j z ≠ 0 := by
+lemma qF {z : ℂ} (hz : z ∉ poles) (j : ℕ) : qA j z ≠ 0 := by
   intro he
   apply hz
   refine ⟨j, ?_⟩
-  unfold poleFactor at he
+  unfold qA at he
   linear_combination he
 
-lemma denominator_ne (d : ℕ) {z : ℂ} (hz : z ∉ poles) : denominator d z ≠ 0 :=
-  Finset.prod_ne_zero_iff.mpr fun j _ => poleFactor_ne hz j
+lemma qG (d : ℕ) {z : ℂ} (hz : z ∉ poles) : qB d z ≠ 0 :=
+  Finset.prod_ne_zero_iff.mpr fun j _ => qF hz j
 
-lemma not_pole_right {z : ℂ} (hz : 1 < z.re) : z ∉ poles := by
+lemma qH {z : ℂ} (hz : 1 < z.re) : z ∉ poles := by
   rintro ⟨j, he⟩
   rw [he, Complex.sub_re, Complex.one_re, Complex.natCast_re] at hz
   linarith [Nat.cast_nonneg (α := ℝ) j]
 
-lemma numerator_diff {N : ℕ} {P : ℝ[X]} (hr : DifferentiableOn ℂ (remainder N P) (halfPlane N)) :
-    DifferentiableOn ℂ (numerator N P) (halfPlane N) := by
-  unfold numerator
-  have hg : Differentiable ℂ gammaFactor := by unfold gammaFactor; fun_prop
-  have hp (s : Finset ℕ) : Differentiable ℂ (fun z : ℂ => ∏ k ∈ s, poleFactor k z) := by
-    unfold poleFactor
+lemma qI {N : ℕ} {P : ℝ[X]} (hr : DifferentiableOn ℂ (remainder N P) (qv N)) :
+    DifferentiableOn ℂ (qC N P) (qv N) := by
+  unfold qC
+  have hg : Differentiable ℂ qm := by unfold qm; fun_prop
+  have hp (s : Finset ℕ) : Differentiable ℂ (fun z : ℂ => ∏ k ∈ s, qA k z) := by
+    unfold qA
     fun_prop
   have hζ (j : ℕ) : Differentiable ℂ (fun z : ℂ => riemannZeta₁ (z + j)) :=
     differentiable_riemannZeta₁.comp (by fun_prop)
-  refine hg.differentiableOn.mul ((hr.mul (denominator_diff _).differentiableOn).add ?_)
+  refine hg.differentiableOn.mul ((hr.mul (qE _).differentiableOn).add ?_)
   exact DifferentiableOn.fun_sum fun j _ =>
-    (((coefficient_diff N P j).mul (hζ j)).mul (hp _)).differentiableOn
+    (((qh N P j).mul (hζ j)).mul (hp _)).differentiableOn
 
-lemma localValue_eq_zeta (N : ℕ) (P : ℝ[X]) {z : ℂ} (hz : z ∉ poles) :
-    localValue N P z = gammaFactor z *
-      (remainder N P z + ∑ j ∈ Finset.range (cutoff N P),
-        coefficient N P j z * riemannZeta (z + j)) := by
-  let d := cutoff N P
-  let D := denominator d z
-  have hD : D ≠ 0 := denominator_ne d hz
+lemma qJ (N : ℕ) (P : ℝ[X]) {z : ℂ} (hz : z ∉ poles) :
+    qD N P z = qm z *
+      (remainder N P z + ∑ j ∈ Finset.range (qi N P),
+        qg N P j z * riemannZeta (z + j)) := by
+  let d := qi N P
+  let D := qB d z
+  have hD : D ≠ 0 := qG d hz
   have hcross (j : ℕ) (hj : j ∈ Finset.range d) :
-      riemannZeta₁ (z + j) * (∏ k ∈ (Finset.range d).erase j, poleFactor k z) =
+      riemannZeta₁ (z + j) * (∏ k ∈ (Finset.range d).erase j, qA k z) =
         riemannZeta (z + j) * D := by
-    have hjz : z + (j : ℂ) ≠ 1 := sub_ne_zero.mp (poleFactor_ne hz j)
+    have hjz : z + (j : ℂ) ≠ 1 := sub_ne_zero.mp (qF hz j)
     rw [riemannZeta_eq_inv_sub_mul hjz]
-    unfold D denominator
-    rw [← Finset.mul_prod_erase (Finset.range d) (fun k => poleFactor k z) hj]
-    change _ = ((poleFactor j z)⁻¹ * _) * (poleFactor j z * _)
-    field_simp [poleFactor_ne hz j]
-  unfold localValue numerator
+    unfold D qB
+    rw [← Finset.mul_prod_erase (Finset.range d) (fun k => qA k z) hj]
+    change _ = ((qA j z)⁻¹ * _) * (qA j z * _)
+    field_simp [qF hz j]
+  unfold qD qC
   change _ / D = _
   apply (div_eq_iff hD).2
   rw [mul_assoc, add_mul, Finset.sum_mul]
@@ -504,91 +500,90 @@ lemma localValue_eq_zeta (N : ℕ) (P : ℝ[X]) {z : ℂ} (hz : z ∉ poles) :
   rw [mul_assoc, hcross j hj]
   ring
 
-lemma zeta_right_summable {s : ℂ} (hs : 1 < s.re) :
-    Summable (fun n : ℕ => dirTerm n s) := by
+lemma qK {s : ℂ} (hs : 1 < s.re) :
+    Summable (fun n : ℕ => qn n s) := by
   have h := (Complex.summable_one_div_nat_cpow (p := s)).mpr hs
-  simpa only [dirTerm_eq, Nat.cast_add, Nat.cast_one] using
+  simpa only [qq, Nat.cast_add, Nat.cast_one] using
     (summable_nat_add_iff (f := fun n : ℕ => 1 / (n : ℂ) ^ s) 1).mpr h
 
-lemma localValue_agrees {N : ℕ} {P : ℝ[X]}
-    (hr : ∀ z ∈ halfPlane N, Summable (fun n : ℕ => remainderTerm N P n z))
+lemma qL {N : ℕ} {P : ℝ[X]}
+    (hr : ∀ z ∈ qv N, Summable (fun n : ℕ => qt N P n z))
     {z : ℂ} (hz : 1 < z.re) :
-    localValue N P z = ∑' n : ℕ, originalTerm n z := by
-  have hhalf : z ∈ halfPlane N := by
+    qD N P z = ∑' n : ℕ, qo n z := by
+  have hhalf : z ∈ qv N := by
     change (1 : ℝ) - N < z.re
     linarith [Nat.cast_nonneg (α := ℝ) N]
-  let d := cutoff N P
-  let f (j n : ℕ) := coefficient N P j z * dirTerm n (z + j)
+  let d := qi N P
+  let f (j n : ℕ) := qg N P j z * qn n (z + j)
   have hz' (j : ℕ) : 1 < (z + (j : ℂ)).re := by
     rw [Complex.add_re, Complex.natCast_re]
     linarith [Nat.cast_nonneg (α := ℝ) j]
-  have hsum (j : ℕ) : Summable (f j) := (zeta_right_summable (hz' j)).mul_left _
-  have ht (j : ℕ) : coefficient N P j z * riemannZeta (z + j) = ∑' n : ℕ, f j n := by
+  have hsum (j : ℕ) : Summable (f j) := (qK (hz' j)).mul_left _
+  have ht (j : ℕ) : qg N P j z * riemannZeta (z + j) = ∑' n : ℕ, f j n := by
     rw [zeta_eq_tsum_one_div_nat_add_one_cpow (hz' j), ← tsum_mul_left]
-    simp [f, dirTerm_eq]
-  rw [localValue_eq_zeta N P (not_pole_right hz)]
-  change gammaFactor z * ((∑' n : ℕ, remainderTerm N P n z) +
-    ∑ j ∈ Finset.range d, coefficient N P j z * riemannZeta (z + j)) = _
+    simp [f, qq]
+  rw [qJ N P (qH hz)]
+  change qm z * ((∑' n : ℕ, qt N P n z) +
+    ∑ j ∈ Finset.range d, qg N P j z * riemannZeta (z + j)) = _
   simp_rw [ht]
   rw [← Summable.tsum_finsetSum (fun j _ => hsum j),
     ← (hr z hhalf).tsum_add (summable_sum (s := Finset.range d) (fun j _ => hsum j)), ← tsum_mul_left]
   apply tsum_congr
   intro n
-  rw [term_factor, remainderTerm, partialExp_expand, mul_sub, Finset.mul_sum]
-  have he : ∑ j ∈ Finset.range d, dirTerm n z * (coefficient N P j z * (x n : ℂ) ^ j) =
+  rw [qp, qt, qj, mul_sub, Finset.mul_sum]
+  have he : ∑ j ∈ Finset.range d, qn n z * (qg N P j z * (x n : ℂ) ^ j) =
       ∑ j ∈ Finset.range d, f j n := by
     apply Finset.sum_congr rfl
     intro j _
     unfold f
-    rw [← dirTerm_shift]
+    rw [← qs]
     ring
-  change gammaFactor z * (dirTerm n z * Complex.exp (-z * (h n : ℂ)) -
-    (∑ j ∈ Finset.range d, dirTerm n z * (coefficient N P j z * (x n : ℂ) ^ j)) +
+  change qm z * (qn n z * Complex.exp (-z * (h n : ℂ)) -
+    (∑ j ∈ Finset.range d, qn n z * (qg N P j z * (x n : ℂ) ^ j)) +
       (∑ j ∈ Finset.range d, f j n)) = _
   rw [he, sub_add_cancel]
 
-lemma halfPlane_mono {N M : ℕ} (h : N ≤ M) : halfPlane N ⊆ halfPlane M := by
+lemma qM {N M : ℕ} (h : N ≤ M) : qv N ⊆ qv M := by
   intro z hz
   change (1 : ℝ) - M < z.re
   have hz' : (1 : ℝ) - N < z.re := hz
   have h' : (N : ℝ) ≤ M := by exact_mod_cast h
   linarith
 
--- Cross multiplication cancels the possible poles before applying the analytic identity theorem.
-lemma localValue_compatible {N M : ℕ} {P Q : ℝ[X]}
-    (hp : DifferentiableOn ℂ (numerator N P) (halfPlane N))
-    (hq : DifferentiableOn ℂ (numerator M Q) (halfPlane M))
-    (hp' : ∀ z : ℂ, 1 < z.re → localValue N P z = ∑' n : ℕ, originalTerm n z)
-    (hq' : ∀ z : ℂ, 1 < z.re → localValue M Q z = ∑' n : ℕ, originalTerm n z)
-    {z : ℂ} (hz₁ : z ∈ halfPlane N) (hz₂ : z ∈ halfPlane M) (hz : z ∉ poles) :
-    localValue N P z = localValue M Q z := by
+lemma qN {N M : ℕ} {P Q : ℝ[X]}
+    (hp : DifferentiableOn ℂ (qC N P) (qv N))
+    (hq : DifferentiableOn ℂ (qC M Q) (qv M))
+    (hp' : ∀ z : ℂ, 1 < z.re → qD N P z = ∑' n : ℕ, qo n z)
+    (hq' : ∀ z : ℂ, 1 < z.re → qD M Q z = ∑' n : ℕ, qo n z)
+    {z : ℂ} (hz₁ : z ∈ qv N) (hz₂ : z ∈ qv M) (hz : z ∉ poles) :
+    qD N P z = qD M Q z := by
   let K := min N M
-  let f (w : ℂ) := numerator N P w * denominator (cutoff M Q) w
-  let g (w : ℂ) := numerator M Q w * denominator (cutoff N P) w
-  have hK (w : ℂ) (h₁ : w ∈ halfPlane N) (h₂ : w ∈ halfPlane M) : w ∈ halfPlane K := by
+  let f (w : ℂ) := qC N P w * qB (qi M Q) w
+  let g (w : ℂ) := qC M Q w * qB (qi N P) w
+  have hK (w : ℂ) (h₁ : w ∈ qv N) (h₂ : w ∈ qv M) : w ∈ qv K := by
     rcases Nat.le_total N M with h | h <;> simpa only [K, min_eq_left h, min_eq_right h]
-      using ‹w ∈ halfPlane _›
-  have hf : AnalyticOnNhd ℂ f (halfPlane K) :=
-    ((hp.mono (halfPlane_mono (min_le_left _ _))).mul (denominator_diff _).differentiableOn).analyticOnNhd
-      (halfPlane_open _)
-  have hg : AnalyticOnNhd ℂ g (halfPlane K) :=
-    ((hq.mono (halfPlane_mono (min_le_right _ _))).mul (denominator_diff _).differentiableOn).analyticOnNhd
-      (halfPlane_open _)
+      using ‹w ∈ qv _›
+  have hf : AnalyticOnNhd ℂ f (qv K) :=
+    ((hp.mono (qM (min_le_left _ _))).mul (qE _).differentiableOn).analyticOnNhd
+      (qw _)
+  have hg : AnalyticOnNhd ℂ g (qv K) :=
+    ((hq.mono (qM (min_le_right _ _))).mul (qE _).differentiableOn).analyticOnNhd
+      (qw _)
   have hn : ∀ᶠ w : ℂ in 𝓝 (2 : ℂ), 1 < w.re :=
     (isOpen_lt continuous_const Complex.continuous_re).mem_nhds (by norm_num : 1 < (2 : ℂ).re)
   have he : f =ᶠ[𝓝 (2 : ℂ)] g := by
     filter_upwards [hn] with w hw
     have he := (hp' w hw).trans (hq' w hw).symm
-    exact (div_eq_div_iff (denominator_ne _ (not_pole_right hw))
-      (denominator_ne _ (not_pole_right hw))).mp he
-  have h₂ : (2 : ℂ) ∈ halfPlane K := by
+    exact (div_eq_div_iff (qG _ (qH hw))
+      (qG _ (qH hw))).mp he
+  have h₂ : (2 : ℂ) ∈ qv K := by
     change (1 : ℝ) - K < (2 : ℂ).re
     norm_num
     linarith [Nat.cast_nonneg (α := ℝ) K]
-  have hall := hf.eqOn_of_preconnected_of_eventuallyEq hg (halfPlane_convex _).isPreconnected h₂ he
-  exact (div_eq_div_iff (denominator_ne _ hz) (denominator_ne _ hz)).2 (hall (hK z hz₁ hz₂))
+  have hall := hf.eqOn_of_preconnected_of_eventuallyEq hg (qx _).isPreconnected h₂ he
+  exact (div_eq_div_iff (qG _ hz) (qG _ hz)).2 (hall (hK z hz₁ hz₂))
 
-lemma finite_poles_in (N : ℕ) : (poles ∩ halfPlane N).Finite := by
+lemma qO (N : ℕ) : (poles ∩ qv N).Finite := by
   apply (Set.finite_range (fun j : Fin N => (1 : ℂ) - (j.val : ℂ))).subset
   rintro z ⟨⟨j, rfl⟩, hz⟩
   change (1 : ℝ) - N < ((1 : ℂ) - (j : ℂ)).re at hz
@@ -596,38 +591,38 @@ lemma finite_poles_in (N : ℕ) : (poles ∩ halfPlane N).Finite := by
   have hj : j < N := by exact_mod_cast (show (j : ℝ) < N by linarith)
   exact ⟨⟨j, hj⟩, rfl⟩
 
-lemma halfPlane_cover (z : ℂ) : ∃ n : ℕ, z ∈ halfPlane (n + 1) := by
+lemma qP (z : ℂ) : ∃ n : ℕ, z ∈ qv (n + 1) := by
   obtain ⟨n, hn⟩ := exists_nat_gt (-z.re)
   refine ⟨n, ?_⟩
   change (1 : ℝ) - ((n + 1 : ℕ) : ℝ) < z.re
   push_cast
   linarith
 
-lemma eventually_off_poles {N : ℕ} {z : ℂ} (hz : z ∈ halfPlane N) :
-    ∀ᶠ w in 𝓝[≠] z, w ∈ halfPlane N ∧ w ∉ poles := by
-  let A : Set ℂ := SDiff.sdiff (poles ∩ halfPlane N) ({z} : Set ℂ)
-  have hA : IsClosed A := ((finite_poles_in N).subset (sdiff_subset : A ⊆ _)).isClosed
+lemma qQ {N : ℕ} {z : ℂ} (hz : z ∈ qv N) :
+    ∀ᶠ w in 𝓝[≠] z, w ∈ qv N ∧ w ∉ poles := by
+  let A : Set ℂ := SDiff.sdiff (poles ∩ qv N) ({z} : Set ℂ)
+  have hA : IsClosed A := ((qO N).subset (sdiff_subset : A ⊆ _)).isClosed
   have hzA : z ∈ Aᶜ := by simp [A]
   have h₁ : ∀ᶠ w in 𝓝[≠] z, w ∈ Aᶜ :=
     nhdsWithin_le_nhds (hA.isOpen_compl.mem_nhds hzA)
-  have h₂ : ∀ᶠ w in 𝓝[≠] z, w ∈ halfPlane N :=
-    nhdsWithin_le_nhds ((halfPlane_open N).mem_nhds hz)
+  have h₂ : ∀ᶠ w in 𝓝[≠] z, w ∈ qv N :=
+    nhdsWithin_le_nhds ((qw N).mem_nhds hz)
   filter_upwards [h₁, h₂, (self_mem_nhdsWithin (a := z) (s := ({z} : Set ℂ)ᶜ))] with w hw hwh hwz
   exact ⟨hwh, fun hwp => hw ⟨⟨hwp, hwh⟩, hwz⟩⟩
 
-lemma eventually_off_poles_full {N : ℕ} {z : ℂ} (hz : z ∈ halfPlane N) (hzn : z ∉ poles) :
-    ∀ᶠ w in 𝓝 z, w ∈ halfPlane N ∧ w ∉ poles := by
-  have hA : IsClosed (poles ∩ halfPlane N) := (finite_poles_in N).isClosed
-  have hzA : z ∈ (poles ∩ halfPlane N)ᶜ := fun h => hzn h.1
-  filter_upwards [hA.isOpen_compl.mem_nhds hzA, (halfPlane_open N).mem_nhds hz] with w hw hwh
+lemma qR {N : ℕ} {z : ℂ} (hz : z ∈ qv N) (hzn : z ∉ poles) :
+    ∀ᶠ w in 𝓝 z, w ∈ qv N ∧ w ∉ poles := by
+  have hA : IsClosed (poles ∩ qv N) := (qO N).isClosed
+  have hzA : z ∈ (poles ∩ qv N)ᶜ := fun h => hzn h.1
+  filter_upwards [hA.isOpen_compl.mem_nhds hzA, (qw N).mem_nhds hz] with w hw hwh
   exact ⟨hwh, fun hwp => hw ⟨hwp, hwh⟩⟩
 
-lemma base_numerator_at_one (P : ℝ[X]) :
-    numerator 1 P 1 = Complex.exp (-(Real.eulerMascheroniConstant : ℂ)) := by
-  simp [numerator, gammaFactor, denominator, poleFactor, cutoff, coefficient]
+lemma qS (P : ℝ[X]) :
+    qC 1 P 1 = Complex.exp (-(Real.eulerMascheroniConstant : ℂ)) := by
+  simp [qC, qm, qB, qA, qi, qg]
 
-lemma base_denominator (P : ℝ[X]) (z : ℂ) : denominator (cutoff 1 P) z = z - 1 := by
-  simp [denominator, poleFactor, cutoff]
+lemma qT (P : ℝ[X]) (z : ℂ) : qB (qi 1 P) z = z - 1 := by
+  simp [qB, qA, qi]
 
 end
 
@@ -639,43 +634,43 @@ open scoped Topology
 open OMA.X_mo_458991 in
 theorem OMA.solution : type_of% @OMA.S_mo_458991.main := by
   classical
-  have hdata (n : ℕ) := asymptotic_harmonic (n + 1) (Nat.succ_pos _)
+  have hdata (n : ℕ) := qd (n + 1) (Nat.succ_pos _)
   choose P hP C hC happrox using hdata
-  have hn (n : ℕ) : DifferentiableOn ℂ (numerator (n + 1) (P n)) (halfPlane (n + 1)) :=
-    numerator_diff (remainder_controls (hP n) (hC n) (happrox n)).1
+  have hn (n : ℕ) : DifferentiableOn ℂ (qC (n + 1) (P n)) (qv (n + 1)) :=
+    qI (qz (hP n) (hC n) (happrox n)).1
   have ha (n : ℕ) (z : ℂ) (hz : 1 < z.re) :
-      localValue (n + 1) (P n) z = ∑' i : ℕ, originalTerm i z :=
-    localValue_agrees (remainder_controls (hP n) (hC n) (happrox n)).2 hz
-  choose k hk using halfPlane_cover
-  let F (z : ℂ) := localValue (k z + 1) (P (k z)) z
-  have heg (n : ℕ) (z : ℂ) (hz : z ∈ halfPlane (n + 1)) (hzn : z ∉ poles) :
-      F z = localValue (n + 1) (P n) z :=
-    localValue_compatible (hn (k z)) (hn n) (ha (k z)) (ha n) (hk z) hz hzn
-  have hweak {n : ℕ} {z : ℂ} (hz : z ∈ halfPlane (n + 1)) :
-      F =ᶠ[𝓝[≠] z] localValue (n + 1) (P n) :=
-    (eventually_off_poles hz).mono fun w hw => heg n w hw.1 hw.2
-  have hstrong {n : ℕ} {z : ℂ} (hz : z ∈ halfPlane (n + 1)) (hzn : z ∉ poles) :
-      F =ᶠ[𝓝 z] localValue (n + 1) (P n) :=
-    (eventually_off_poles_full hz hzn).mono fun w hw => heg n w hw.1 hw.2
+      qD (n + 1) (P n) z = ∑' i : ℕ, qo i z :=
+    qL (qz (hP n) (hC n) (happrox n)).2 hz
+  choose k hk using qP
+  let F (z : ℂ) := qD (k z + 1) (P (k z)) z
+  have heg (n : ℕ) (z : ℂ) (hz : z ∈ qv (n + 1)) (hzn : z ∉ poles) :
+      F z = qD (n + 1) (P n) z :=
+    qN (hn (k z)) (hn n) (ha (k z)) (ha n) (hk z) hz hzn
+  have hweak {n : ℕ} {z : ℂ} (hz : z ∈ qv (n + 1)) :
+      F =ᶠ[𝓝[≠] z] qD (n + 1) (P n) :=
+    (qQ hz).mono fun w hw => heg n w hw.1 hw.2
+  have hstrong {n : ℕ} {z : ℂ} (hz : z ∈ qv (n + 1)) (hzn : z ∉ poles) :
+      F =ᶠ[𝓝 z] qD (n + 1) (P n) :=
+    (qR hz hzn).mono fun w hw => heg n w hw.1 hw.2
   refine ⟨F, ?_, ?_, ?_, ?_⟩
   · intro z _
-    have hna := (hn (k z)).analyticOnNhd (halfPlane_open _) z (hk z)
-    have hda := (denominator_diff (cutoff (k z + 1) (P (k z)))).analyticAt z
+    have hna := (hn (k z)).analyticOnNhd (qw _) z (hk z)
+    have hda := (qE (qi (k z + 1) (P (k z)))).analyticAt z
     exact (hna.meromorphicAt.div hda.meromorphicAt).congr (hweak (hk z)).symm
   · intro z hz
     have hz' : z ∉ poles := hz.2
-    have hna := (hn (k z)).differentiableAt ((halfPlane_open _).mem_nhds (hk z))
-    have hda := (denominator_diff (cutoff (k z + 1) (P (k z)))).differentiableAt (x := z)
-    have hdiv := hna.div hda (denominator_ne _ hz')
+    have hna := (hn (k z)).differentiableAt ((qw _).mem_nhds (hk z))
+    have hda := (qE (qi (k z + 1) (P (k z)))).differentiableAt (x := z)
+    have hdiv := hna.div hda (qG _ hz')
     exact ((hstrong (hk z) hz').differentiableAt_iff.mpr hdiv).differentiableWithinAt
   · intro z hz
     exact ha (k z) z hz
-  · have h1 : (1 : ℂ) ∈ halfPlane (0 + 1) := by norm_num [halfPlane]
-    have ht := ((hn 0).continuousOn.continuousAt ((halfPlane_open _).mem_nhds h1)).tendsto
+  · have h1 : (1 : ℂ) ∈ qv (0 + 1) := by norm_num [qv]
+    have ht := ((hn 0).continuousOn.continuousAt ((qw _).mem_nhds h1)).tendsto
     have hh := ht.mono_left (nhdsWithin_le_nhds (s := ({(1 : ℂ)} : Set ℂ)ᶜ))
-    rw [base_numerator_at_one] at hh
+    rw [qS] at hh
     apply hh.congr'
     filter_upwards [hweak h1, (self_mem_nhdsWithin (a := (1 : ℂ)) (s := ({(1 : ℂ)} : Set ℂ)ᶜ))]
       with z hz hz₀
     have hz₁ : z ≠ 1 := hz₀
-    rw [hz, localValue, base_denominator, ← mul_div_assoc, mul_div_cancel_left₀ _ (sub_ne_zero.mpr hz₁)]
+    rw [hz, qD, qT, ← mul_div_assoc, mul_div_cancel_left₀ _ (sub_ne_zero.mpr hz₁)]
