@@ -27,3 +27,14 @@ The earlier [Category Replay](../../review-guide/CATEGORY-REPLAY.md) reported 17
 ## Review the upgraded history
 
 Open `/points/reconstruction` for the outcome watermark and separately witnessed Git and receipt cuts. Select **Published outcomes** for the public primary handle and any explicitly reported contributors. Select **Measured comparisons** and search `E01-180410` for the verified 620 → 588 lexical observation and links to the two exact proof files. Checker comparability, incumbent eligibility, useful residual and genuine priority remain separate evidence requirements.
+
+## Re-run the supplemental browser checks
+
+Use the reviewed, isolated native harness and run the existing `native-site/qualify-integrated-launch.mjs` exercise before the supplemental checker. Its positional inputs are the staged native app, output directory, flag-on loopback origin, flag-off loopback origin, partial loopback origin with history and without the fictional reader, protected loopback gateway, password-file path, and engine (`webkit` or `chromium`). The output directory must be writable by the test sandbox. Every URL passed to the checker must use `http://127.0.0.1` with an explicit port.
+
+```bash
+node native-site/qualify-five-lane.mjs "$APP" "$RECEIPTS" "$ON" "$OFF" \
+  "$PARTIAL" "$GATEWAY" "$PASSWORD_FILE" webkit normal
+```
+
+For the separate `history-unavailable` exercise, use an owned flag-on stage where the genuine history reader is unavailable and the signed fictional exercise is still current. The protected gateway and retained inputs stay private. The checker records its per-test browser observations without recording passwords.
