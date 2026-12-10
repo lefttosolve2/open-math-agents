@@ -1,108 +1,83 @@
 import OMAStatements.S_mo_510652
-import Mathlib
 
-open Complex
+/-!
+The composite factorial argument follows the proof in PR 176127. A primitive
+root of unity converts the factorial residue into a prime indicator.
+-/
 
-namespace OMA.P510652
+open Complex Finset
 
-theorem pair_dvd (x y m : ℕ) (hx : 0 < x) (hxy : x < y) (hy : y ≤ m) : x * y ∣ m.factorial := by
-  have h1 : x ∣ (y - 1).factorial := Nat.dvd_factorial hx (by omega)
-  have h2 : y * (y - 1).factorial = y.factorial := Nat.mul_factorial_pred (by omega)
-  have h3 : x * y ∣ y.factorial := by
-    rw [← h2, mul_comm x y]
-    exact Nat.mul_dvd_mul_left y h1
-  exact h3.trans (Nat.factorial_dvd_factorial hy)
+namespace OMA.Laurent
 
-theorem comp_dvd (k : ℕ) (hk : 5 ≤ k) (hp : ¬ k.Prime) : k ∣ (k - 1).factorial := by
-  obtain ⟨a, hak, ha2, hak'⟩ := Nat.exists_dvd_of_not_prime2 (by omega) hp
-  obtain ⟨b, rfl⟩ := hak
+private theorem pair_dvd (x y m : ℕ) (hx : 0 < x) (hxy : x < y) (hy : y ≤ m) :
+    x * y ∣ m.factorial := by
+  apply dvd_trans _ (Nat.factorial_dvd_factorial hy)
+  rw [← Nat.mul_factorial_pred (by omega : y ≠ 0), mul_comm x y]
+  exact Nat.mul_dvd_mul_left y (Nat.dvd_factorial hx (by omega))
+
+private theorem composite_dvd (k : ℕ) (hk : 5 ≤ k) (hp : ¬ k.Prime) :
+    k ∣ (k - 1).factorial := by
+  obtain ⟨a, ⟨b, rfl⟩, ha, hab⟩ := Nat.exists_dvd_of_not_prime2 (by omega) hp
   have hb : 2 ≤ b := by
-    by_contra h
-    interval_cases b <;> omega
-  rcases lt_trichotomy a b with h | h | h
-  · have : 2 * b ≤ a * b := Nat.mul_le_mul_right b ha2
+    by_contra! h
+    interval_cases b <;> simp_all
+  rcases lt_trichotomy a b with h | rfl | h
+  · have hmul := Nat.mul_le_mul_right b ha
     exact pair_dvd a b _ (by omega) h (by omega)
-  · subst h
-    have ha3 : 3 ≤ a := by nlinarith
-    have h1 : 2 * a + 1 ≤ a * a := by nlinarith
-    have h2 := pair_dvd a (2 * a) (a * a - 1) (by omega) (by omega) (by omega)
-    exact (Nat.mul_dvd_mul_left a (dvd_mul_left a 2)).trans h2
-  · have : 2 * a ≤ a * b := by nlinarith
-    have h2 := pair_dvd b a (a * b - 1) (by omega) h (by omega)
-    rw [mul_comm b a] at h2
-    exact h2
+  · have ha3 : 3 ≤ a := by nlinarith
+    have hmul := Nat.mul_le_mul_right a ha3
+    exact (Nat.mul_dvd_mul_left a (dvd_mul_left a 2)).trans
+      (pair_dvd a (2 * a) _ (by omega) (by omega) (by omega))
+  · have hmul := Nat.mul_le_mul_left a hb
+    simpa [mul_comm b a] using pair_dvd b a (a * b - 1) (by omega) h (by omega)
 
-theorem T_prime (k : ℕ) (hk : 5 ≤ k) (hp : k.Prime) :
-    (exp (2 * Real.pi * I * ((k - 1).factorial : ℂ) / k) - 1) /
-      (exp (-2 * Real.pi * I / k) - 1) = 1 := by
-  have := Fact.mk hp
-  have hw : (((k - 1).factorial + 1 : ℕ) : ZMod k) = 0 := by
-    push_cast
-    rw [ZMod.wilsons_lemma]
-    ring
-  rw [ZMod.natCast_eq_zero_iff] at hw
-  obtain ⟨m, hm⟩ := hw
-  have hk0 : (k : ℂ) ≠ 0 := by exact_mod_cast (by omega : k ≠ 0)
-  have hf : ((k - 1).factorial : ℂ) = (k : ℂ) * m - 1 := by
-    have := congrArg (Nat.cast : ℕ → ℂ) hm
-    push_cast at this
-    linear_combination this
+private noncomputable def term (k : ℕ) : ℂ :=
+  (exp (2 * Real.pi * I * ((k - 1).factorial : ℂ) / k) - 1) /
+    (exp (-2 * Real.pi * I / k) - 1)
+
+private theorem term_eq (k : ℕ) (hk : 5 ≤ k) :
+    term k = if k.Prime then 1 else 0 := by
+  let θ : ℂ := 2 * Real.pi * I / k
+  have root : IsPrimitiveRoot (exp θ) k := isPrimitiveRoot_exp _ (by omega)
   have harg : 2 * (Real.pi : ℂ) * I * ((k - 1).factorial : ℂ) / k =
-      (m : ℂ) * (2 * Real.pi * I) + (-2 * Real.pi * I / k) := by
-    rw [hf]
-    field_simp
+      ((k - 1).factorial : ℂ) * θ := by
+    dsimp [θ]
     ring
-  have hne : exp (-2 * Real.pi * I / k) ≠ 1 := by
-    intro h
-    rw [Complex.exp_eq_one_iff] at h
-    obtain ⟨j, hj⟩ := h
-    rw [div_eq_iff hk0] at hj
-    have h2 : ((j : ℂ) * k + 1) * (2 * Real.pi * I) = 0 := by
-      linear_combination (-1 : ℂ) * hj
-    rcases mul_eq_zero.mp h2 with h3 | h3
-    · have h4 : (j * (k : ℤ) + 1 : ℤ) = 0 := by exact_mod_cast h3
-      have h5 : (k : ℤ) ∣ 1 := ⟨-j, by linarith⟩
-      have h6 := Int.eq_one_of_dvd_one (by positivity) h5
-      omega
-    · exact Complex.two_pi_I_ne_zero h3
-  rw [harg, Complex.exp_add, Complex.exp_nat_mul_two_pi_mul_I, one_mul]
-  exact div_self (sub_ne_zero.mpr hne)
+  have hneg : -(2 : ℂ) * Real.pi * I / k = -θ := by simp [θ, neg_div]
+  rw [term, harg, exp_nat_mul, hneg, exp_neg]
+  by_cases hp : k.Prime
+  · have hd : k ∣ (k - 1).factorial + 1 := by
+      apply (ZMod.natCast_eq_zero_iff _ _).mp
+      rw [Nat.cast_add, Nat.cast_one, (Nat.prime_iff_fac_equiv_neg_one (by omega)).mp hp,
+        neg_add_cancel]
+    have hpow := (root.pow_eq_one_iff_dvd _).mpr hd
+    rw [pow_succ, mul_eq_one_iff_eq_inv₀ (exp_ne_zero θ)] at hpow
+    rw [if_pos hp, hpow, div_self]
+    simpa [sub_eq_zero] using root.ne_one (by omega)
+  · rw [if_neg hp, (root.pow_eq_one_iff_dvd _).mpr (composite_dvd k hk hp), sub_self, zero_div]
 
-theorem T_comp (k : ℕ) (hk : 5 ≤ k) (hp : ¬ k.Prime) :
-    (exp (2 * Real.pi * I * ((k - 1).factorial : ℂ) / k) - 1) /
-      (exp (-2 * Real.pi * I / k) - 1) = 0 := by
-  obtain ⟨m, hm⟩ := comp_dvd k hk hp
-  have hk0 : (k : ℂ) ≠ 0 := by exact_mod_cast (by omega : k ≠ 0)
-  have harg : 2 * (Real.pi : ℂ) * I * ((k - 1).factorial : ℂ) / k = (m : ℂ) * (2 * Real.pi * I) := by
-    rw [hm, div_eq_iff hk0]
-    push_cast
-    ring
-  rw [harg, Complex.exp_nat_mul_two_pi_mul_I, sub_self, zero_div]
+end OMA.Laurent
 
-end OMA.P510652
-
-open OMA.P510652 in
+open OMA.Laurent in
 theorem OMA.solution : type_of% @OMA.S_mo_510652.main := by
-  have key : ∀ n, 5 ≤ n → (Nat.primeCounting n : ℂ) = 2 + ∑ k ∈ Finset.Icc 5 n,
-      (exp (2 * Real.pi * I * ((k - 1).factorial : ℂ) / k) - 1) /
-        (exp (-2 * Real.pi * I / k) - 1) := by
-    intro n hn
-    induction n, hn using Nat.le_induction with
-    | base =>
-      rw [Finset.Icc_self, Finset.sum_singleton, T_prime 5 le_rfl (by norm_num),
-        show Nat.primeCounting 5 = 3 by decide]
-      norm_num
-    | succ n hn ih =>
-      rw [Finset.sum_Icc_succ_top (by omega), ← add_assoc, ← ih]
-      have hc : Nat.primeCounting (n + 1) = Nat.primeCounting n + if (n + 1).Prime then 1 else 0 := by
-        simp only [Nat.primeCounting, Nat.primeCounting']
-        rw [Nat.count_succ]
-      by_cases hp : (n + 1).Prime
-      · rw [T_prime _ (by omega) hp, hc, if_pos hp]
-        push_cast
-        ring
-      · rw [T_comp _ (by omega) hp, hc, if_neg hp]
-        push_cast
-        ring
   intro n hn
-  exact key n (by omega)
+  change (Nat.primeCounting n : ℂ) = 2 + ∑ k ∈ Icc 5 n, term k
+  have hsum : (∑ k ∈ Icc 5 n, term k) = ∑ k ∈ Icc 5 n, if k.Prime then 1 else 0 :=
+    sum_congr rfl fun k hk => term_eq k (mem_Icc.mp hk).1
+  have hset : n.primesLE = {2, 3} ∪ ((Icc 5 n).filter Nat.Prime) := by
+    ext k
+    simp only [Nat.mem_primesLE, mem_union, mem_insert, mem_singleton, mem_filter, mem_Icc]
+    rcases lt_or_ge k 5 with hk | hk
+    · interval_cases k <;> norm_num <;> omega
+    · have h2 : k ≠ 2 := by omega
+      have h3 : k ≠ 3 := by omega
+      simp [h2, h3, hk]
+  have hdis : Disjoint ({2, 3} : Finset ℕ) ((Icc 5 n).filter Nat.Prime) := by
+    rw [Finset.disjoint_left]
+    intro k h₁ h₂
+    have hk := (mem_Icc.mp (mem_filter.mp h₂).1).1
+    simp at h₁
+    omega
+  rw [hsum, sum_boole, ← Nat.primesLE_card_eq_primeCounting, hset, card_union_of_disjoint hdis,
+    Nat.cast_add]
+  norm_num
