@@ -1,0 +1,19 @@
+{
+  "id": "kagey-069-position-return",
+  "title": "First position return of a two-run circular robot walk",
+  "statement": "An $n$-robot travels in unit circular arcs of angle $2\\pi/n$, repeatedly taking $k$ clockwise steps followed by $j$ counterclockwise steps. For positive integers $n,k,j$, when does it first reach its original position at a positive step, regardless of its direction of travel? Determine when no such return occurs.",
+  "why_open": "Peter Kagey's Open Problem Collection, Problem 69, related question 10, asks what happens when the return condition ignores the robot's original orientation. Prior discussions compute an oriented turning number or address enclosed area and self-intersections. No earlier determination of the first position-only return was found.",
+  "references": [
+    "https://peterkagey.com/problems/069/",
+    "https://peterkagey.com/blog/2022/12/robot-walks/",
+    "https://math.stackexchange.com/questions/2767118/non-self-intersecting-robot-walks"
+  ],
+  "fields": [
+    "Geometry",
+    "Dynamical Systems"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "proposer": "JJYYY-JJY"
+}
