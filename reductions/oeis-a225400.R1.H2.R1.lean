@@ -1046,8 +1046,338 @@ private theorem witness_200 : ∃ m : ℕ, A225399 m = 200 := by
     rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
   · decide +kernel
 
-/-- Every count from 101 through 200 is realized. -/
-theorem checked_counts (n : ℕ) (lower : 100 < n) (upper : n ≤ 200) :
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_201 : ∃ m : ℕ, A225399 m = 201 := by
+  refine certified_witness 24635088878400 6 201
+    [(3, 3), (5, 2), (7, 1), (11, 1), (13, 1), (17, 1), (19, 1), (23, 1), (31, 1), (47, 1), (73, 1), (14747, 1), (1204409, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_202 : ∃ m : ℕ, A225399 m = 202 := by
+  refine certified_witness 288778089599 7 202
+    [(3, 5), (5, 2), (7, 2), (11, 1), (13, 1), (17, 1), (19, 1), (23, 1), (41, 1), (53, 1), (948091, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_203 : ∃ m : ℕ, A225399 m = 203 := by
+  refine certified_witness 4823346528000 8 203
+    [(3, 4), (5, 3), (7, 1), (11, 2), (13, 3), (17, 1), (19, 1), (29, 1), (37, 1), (89, 1), (156371, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_204 : ∃ m : ℕ, A225399 m = 204 := by
+  refine certified_witness 3163650890399 5 204
+    [(3, 4), (5, 2), (7, 1), (11, 1), (13, 1), (17, 1), (19, 1), (23, 1), (31, 1), (41, 1), (151, 1), (108221903, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_205 : ∃ m : ℕ, A225399 m = 205 := by
+  refine certified_witness 2248776129600 6 205
+    [(3, 3), (5, 2), (7, 2), (11, 1), (13, 1), (17, 1), (19, 1), (23, 1), (29, 1), (31, 1), (18803, 1), (133033, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_206 : ∃ m : ℕ, A225399 m = 206 := by
+  refine certified_witness 2577588773760 7 206
+    [(3, 3), (5, 1), (7, 1), (11, 2), (13, 1), (19, 1), (23, 1), (29, 1), (31, 1), (37, 1), (73, 1), (109, 1), (301901, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_207 : ∃ m : ℕ, A225399 m = 207 := by
+  refine certified_witness 2794557205439 6 207
+    [(3, 4), (5, 1), (7, 1), (11, 1), (13, 1), (17, 1), (19, 1), (23, 1), (37, 1), (41, 1), (71, 1), (79, 1), (4761629, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_208 : ∃ m : ℕ, A225399 m = 208 := by
+  refine certified_witness 79965325440 7 208
+    [(3, 4), (5, 1), (7, 1), (11, 1), (13, 1), (17, 1), (19, 1), (23, 1), (47, 1), (59, 1), (67, 1), (73, 1), (1223, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_209 : ∃ m : ℕ, A225399 m = 209 := by
+  refine certified_witness 12887347112639 6 209
+    [(3, 3), (5, 1), (7, 1), (11, 1), (13, 1), (17, 1), (19, 1), (23, 1), (37, 1), (47, 1), (73, 1), (89, 1), (103, 1), (2221259, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_210 : ∃ m : ℕ, A225399 m = 210 := by
+  refine certified_witness 1199133936000 7 210
+    [(3, 3), (5, 3), (7, 1), (11, 1), (13, 1), (17, 1), (23, 1), (29, 1), (31, 1), (47, 1), (59, 1), (3411389, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_211 : ∃ m : ℕ, A225399 m = 211 := by
+  refine certified_witness 24340905388799 8 211
+    [(3, 4), (5, 2), (7, 2), (11, 1), (13, 1), (17, 1), (19, 1), (29, 1), (41, 1), (47, 1), (6701, 1), (1348511, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_212 : ∃ m : ℕ, A225399 m = 212 := by
+  refine certified_witness 4890555109440 6 212
+    [(3, 3), (5, 1), (7, 1), (11, 1), (13, 1), (17, 1), (19, 1), (29, 1), (31, 1), (37, 1), (61, 1), (79, 1), (257, 1), (207833, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_213 : ∃ m : ℕ, A225399 m = 213 := by
+  refine certified_witness 4208774169600 10 213
+    [(3, 3), (5, 2), (7, 2), (11, 2), (13, 1), (17, 1), (19, 1), (23, 1), (71, 1), (79, 1), (163, 1), (48953, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_214 : ∃ m : ℕ, A225399 m = 214 := by
+  refine certified_witness 7607660860799 7 214
+    [(3, 2), (5, 2), (7, 1), (11, 1), (13, 1), (17, 1), (19, 2), (23, 1), (29, 1), (43, 1), (71, 1), (131, 1), (1226297, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_215 : ∃ m : ℕ, A225399 m = 215 := by
+  refine certified_witness 4823461843199 8 215
+    [(3, 2), (5, 2), (7, 2), (11, 1), (13, 1), (17, 1), (19, 1), (23, 1), (31, 1), (37, 1), (103, 1), (4733, 1), (13877, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_216 : ∃ m : ℕ, A225399 m = 216 := by
+  refine certified_witness 15923126419199 8 216
+    [(3, 2), (5, 2), (7, 1), (11, 1), (13, 1), (17, 1), (19, 1), (23, 1), (29, 1), (31, 1), (89, 1), (107, 1), (69141101, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_217 : ∃ m : ℕ, A225399 m = 217 := by
+  refine certified_witness 3923951391359 7 217
+    [(3, 2), (5, 1), (7, 3), (11, 1), (13, 1), (17, 1), (19, 1), (23, 1), (37, 1), (43, 1), (59, 1), (67, 1), (1166453, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_218 : ∃ m : ℕ, A225399 m = 218 := by
+  refine certified_witness 11014628985360 4 218
+    [(3, 3), (5, 1), (7, 2), (11, 1), (13, 2), (17, 1), (19, 1), (23, 1), (31, 1), (37, 1), (79, 1), (89, 1), (10291997, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_219 : ∃ m : ℕ, A225399 m = 219 := by
+  refine certified_witness 14365114283519 9 219
+    [(3, 5), (5, 1), (7, 1), (11, 1), (13, 1), (17, 1), (19, 1), (23, 1), (37, 1), (59, 1), (61, 1), (71, 1), (4718083, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_220 : ∃ m : ℕ, A225399 m = 220 := by
+  refine certified_witness 1765915351199 5 220
+    [(3, 2), (5, 2), (7, 2), (11, 1), (13, 1), (17, 1), (19, 1), (23, 1), (29, 1), (31, 1), (71, 1), (311, 1), (419147, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_221 : ∃ m : ℕ, A225399 m = 221 := by
+  refine certified_witness 5097176884799 6 221
+    [(3, 2), (5, 2), (7, 1), (11, 2), (13, 1), (17, 1), (19, 2), (31, 1), (37, 1), (47, 1), (61, 1), (89, 1), (91229, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_222 : ∃ m : ℕ, A225399 m = 222 := by
+  refine certified_witness 22005530426879 9 222
+    [(3, 3), (5, 1), (7, 1), (11, 1), (13, 1), (17, 1), (19, 1), (23, 1), (47, 1), (59, 1), (67, 1), (83, 1), (101, 1), (604883, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_223 : ∃ m : ℕ, A225399 m = 223 := by
+  refine certified_witness 35589326572800 8 223
+    [(3, 3), (5, 2), (7, 3), (11, 1), (13, 2), (17, 1), (19, 1), (31, 1), (43, 1), (79, 1), (163, 1), (2073361, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_224 : ∃ m : ℕ, A225399 m = 224 := by
+  refine certified_witness 2301688509120 6 224
+    [(3, 4), (5, 1), (7, 2), (11, 1), (13, 1), (17, 1), (19, 1), (23, 1), (29, 1), (43, 1), (73, 1), (131, 1), (329257, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_225 : ∃ m : ℕ, A225399 m = 225 := by
+  refine certified_witness 3724796275199 9 225
+    [(3, 4), (5, 2), (7, 1), (11, 1), (13, 1), (17, 1), (19, 1), (37, 1), (41, 1), (71, 1), (97, 1), (103, 1), (38461, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_226 : ∃ m : ℕ, A225399 m = 226 := by
+  refine certified_witness 19917731433600 7 226
+    [(3, 3), (5, 2), (7, 1), (11, 1), (13, 1), (17, 1), (19, 1), (23, 1), (31, 1), (37, 1), (89, 1), (401, 1), (15083557, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_227 : ∃ m : ℕ, A225399 m = 227 := by
+  refine certified_witness 15789026373120 9 227
+    [(3, 4), (5, 1), (7, 1), (11, 1), (13, 1), (19, 2), (23, 1), (29, 1), (31, 1), (43, 1), (47, 1), (61, 1), (1305151, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_228 : ∃ m : ℕ, A225399 m = 228 := by
+  refine certified_witness 1690956146879 6 228
+    [(3, 3), (5, 1), (7, 2), (11, 1), (13, 1), (17, 1), (19, 1), (23, 1), (29, 1), (31, 1), (53, 1), (367, 1), (363569, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_229 : ∃ m : ℕ, A225399 m = 229 := by
+  refine certified_witness 25499165852160 9 229
+    [(3, 3), (5, 1), (7, 2), (11, 1), (13, 1), (17, 1), (19, 1), (29, 2), (37, 1), (43, 1), (47, 1), (163, 1), (405473, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem witness_230 : ∃ m : ℕ, A225399 m = 230 := by
+  refine certified_witness 303848344799 5 230
+    [(3, 3), (5, 2), (7, 1), (11, 1), (13, 2), (17, 1), (23, 1), (29, 1), (37, 1), (41, 1), (47, 1), (107, 1), (3797, 1)]
+    (by decide +kernel) (by decide +kernel) ?_ ?_
+  · intro f hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+
+/-- Every count from 101 through 230 is realized. -/
+theorem checked_counts (n : ℕ) (lower : 100 < n) (upper : n ≤ 230) :
     ∃ m : ℕ, A225399 m = n := by
   interval_cases n
   · exact witness_101
@@ -1150,16 +1480,46 @@ theorem checked_counts (n : ℕ) (lower : 100 < n) (upper : n ≤ 200) :
   · exact witness_198
   · exact witness_199
   · exact witness_200
+  · exact witness_201
+  · exact witness_202
+  · exact witness_203
+  · exact witness_204
+  · exact witness_205
+  · exact witness_206
+  · exact witness_207
+  · exact witness_208
+  · exact witness_209
+  · exact witness_210
+  · exact witness_211
+  · exact witness_212
+  · exact witness_213
+  · exact witness_214
+  · exact witness_215
+  · exact witness_216
+  · exact witness_217
+  · exact witness_218
+  · exact witness_219
+  · exact witness_220
+  · exact witness_221
+  · exact witness_222
+  · exact witness_223
+  · exact witness_224
+  · exact witness_225
+  · exact witness_226
+  · exact witness_227
+  · exact witness_228
+  · exact witness_229
+  · exact witness_230
 
 /-- The remaining even divisor counts. -/
-def H1 : Prop := ∀ n : ℕ, 200 < n → Even n → ∃ m : ℕ, A225399 m = n
+def H1 : Prop := ∀ n : ℕ, 230 < n → Even n → ∃ m : ℕ, A225399 m = n
 
 /-- The remaining odd divisor counts. -/
-def H2 : Prop := ∀ n : ℕ, 200 < n → Odd n → ∃ m : ℕ, A225399 m = n
+def H2 : Prop := ∀ n : ℕ, 230 < n → Odd n → ∃ m : ℕ, A225399 m = n
 
 theorem main : H1 → H2 → OMA.R_oeis_a225400_R1.H2 := by
   intro evenTail oddTail n lower
-  by_cases upper : n ≤ 200
+  by_cases upper : n ≤ 230
   · exact checked_counts n lower upper
   · rcases Nat.even_or_odd n with he | ho
     · exact evenTail n (by omega) he
