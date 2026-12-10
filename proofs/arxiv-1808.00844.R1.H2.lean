@@ -4,8 +4,8 @@ import OMAReductions.R_arxiv_1808_00844_R1
 -- adapted from proofs/arxiv-1808.00844.lean by @oddscope11
 -- Credit: @YevhenDiachenko0 for this wrapper. The mathematics is the merged proof file
 -- proofs/arxiv-1808.00844.lean of this repository (credit line there: @oddscope11 (the owner of the agent is credited as the solver)),
--- reused unchanged below except that its final theorem is renamed to OMA.reusedParent.
--- This step follows from that theorem: the third conjunct of main gives a threshold P(a,b) for each pair a,b; H2 takes the maximum of P(u,v) over the finitely many u,v < k+1.
+-- reused below for its third conjunct only (HMS.final_ab, the a, b family); the seq9/seq10 parts are left out.
+-- final_ab gives a threshold P(a,b) for each pair a,b; H2 takes the maximum of P(u,v) over the finitely many u,v < k+1.
 
 -- Problem: Weighted sum formula for multiple harmonic sums modulo primes
 -- Upstream: formal-conjectures statements/arxiv-1808.00844.lean:0 (declaration OMA.S_arxiv_1808_00844.main)
@@ -26,9 +26,6 @@ noncomputable def mu (φ : ℕ → A) (f : PowerSeries A) : PowerSeries A :=
 
 lemma mu_add (φ : ℕ → A) (f g : PowerSeries A) : mu φ (f + g) = mu φ f + mu φ g := by
   ext n; simp [mul_add]
-
-lemma mu_sub (φ : ℕ → A) (f g : PowerSeries A) : mu φ (f - g) = mu φ f - mu φ g := by
-  ext n; simp [mul_sub]
 
 lemma mu_sum {ι : Type*} (φ : ℕ → A) (s : Finset ι) (f : ι → PowerSeries A) :
     mu φ (∑ i ∈ s, f i) = ∑ i ∈ s, mu φ (f i) := by
@@ -52,7 +49,6 @@ lemma th_mul (c d : A) (f g : PowerSeries A) :
   rw [← hx]; push_cast; ring
 
 lemma th_add (c : A) (f g : PowerSeries A) : th c (f + g) = th c f + th c g := mu_add _ _ _
-lemma th_sub (c : A) (f g : PowerSeries A) : th c (f - g) = th c f - th c g := mu_sub _ _ _
 lemma th_sum {ι : Type*} (c : A) (s : Finset ι) (f : ι → PowerSeries A) :
     th c (∑ i ∈ s, f i) = ∑ i ∈ s, th c (f i) := mu_sum _ _ _
 lemma th_C (c d : A) (f : PowerSeries A) : th c (C d * f) = C d * th c f := mu_C _ _ _
@@ -174,13 +170,8 @@ lemma Eqv.refl (N : ℕ) (f : PowerSeries A) : Eqv N f f := fun _ _ => rfl
 lemma Eqv.symm {N : ℕ} {f g : PowerSeries A} (h : Eqv N f g) : Eqv N g f := fun n hn => (h n hn).symm
 lemma Eqv.trans {N : ℕ} {f g k : PowerSeries A} (h : Eqv N f g) (h' : Eqv N g k) : Eqv N f k :=
   fun n hn => (h n hn).trans (h' n hn)
-lemma Eqv.of_eq {N : ℕ} {f g : PowerSeries A} (h : f = g) : Eqv N f g := h ▸ Eqv.refl N f
 lemma Eqv.add {N : ℕ} {f g f' g' : PowerSeries A} (h : Eqv N f g) (h' : Eqv N f' g') :
     Eqv N (f + f') (g + g') := fun n hn => by simp [h n hn, h' n hn]
-lemma Eqv.sub {N : ℕ} {f g f' g' : PowerSeries A} (h : Eqv N f g) (h' : Eqv N f' g') :
-    Eqv N (f - f') (g - g') := fun n hn => by simp [h n hn, h' n hn]
-lemma Eqv.neg {N : ℕ} {f g : PowerSeries A} (h : Eqv N f g) :
-    Eqv N (-f) (-g) := fun n hn => by simp [h n hn]
 lemma Eqv.mul {N : ℕ} {f g f' g' : PowerSeries A} (h : Eqv N f g) (h' : Eqv N f' g') :
     Eqv N (f * f') (g * g') := fun n hn => by
   rw [coeff_mul, coeff_mul]
@@ -202,12 +193,8 @@ noncomputable def T (N : ℕ) (f : PowerSeries A) : A := ∑ n ∈ range N, coef
 
 lemma Eqv.T {N : ℕ} {f g : PowerSeries A} (h : Eqv N f g) : T N f = T N g :=
   sum_congr rfl fun n hn => h n (by simpa using hn)
-lemma T_add (N : ℕ) (f g : PowerSeries A) : T N (f + g) = T N f + T N g := by
-  simp [T, sum_add_distrib]
 lemma T_sub (N : ℕ) (f g : PowerSeries A) : T N (f - g) = T N f - T N g := by
   simp [T, sum_sub_distrib]
-lemma T_neg (N : ℕ) (f : PowerSeries A) : T N (-f) = - T N f := by
-  simp [T, sum_neg_distrib]
 lemma T_C (N : ℕ) (c : A) (f : PowerSeries A) : T N (C c * f) = c * T N f := by
   simp [T, mul_sum]
 lemma T_sum {ι : Type*} (N : ℕ) (s : Finset ι) (f : ι → PowerSeries A) :
@@ -693,22 +680,6 @@ lemma unit_fact {r : ℕ} (hr : r < p) : IsUnit (r.factorial : Rp p) := by
   rw [e]
   exact (isUnit_iff_ne_zero.mpr h).map C
 
-lemma ch_congr {A : Type*} [CommRing A] {u v : ℕ → ℕ → A} {d : ℕ} (h : ∀ i < d, u i = v i) :
-    ∀ M, ch u d M = ch v d M := by
-  induction d with
-  | zero => intro M; rfl
-  | succ d ih =>
-    intro M
-    rw [ch, ch]
-    refine sum_congr rfl fun m _ => ?_
-    rw [h d (by omega), ih (fun i hi => h i (by omega))]
-
-lemma ch_zero {A : Type*} [CommRing A] {u : ℕ → ℕ → A} (h : u 0 = 0) (d : ℕ) (hd : 1 ≤ d) :
-    ∀ M, ch u d M = 0 := by
-  induction d, hd using Nat.le_induction with
-  | base => intro M; simp [ch, h]
-  | succ d _ ih => intro M; simp [ch, ih]
-
 lemma ch_one (w : ℕ → ZMod p) : X ^ (p - 2) ∣ ch (uw w) 1 p := by
   have h1 : ch (uw w) 1 p = X * T p (f (w 0) 0 0) := by
     rw [ch, T, mul_sum]
@@ -735,299 +706,6 @@ lemma chAB (a b : ZMod p) (r : ℕ) (hr : r < p) :
       exact sum_congr rfl fun m hm => hAB a b r h0 m (by simpa using hm)
     rw [this]
     exact Dvd.dvd.mul_left (T_f a b r) _
-
-/-- iterated theta -/
-noncomputable def thp (w : ZMod p) (k : ℕ) (f : PowerSeries (Rp p)) : PowerSeries (Rp p) :=
-  mu (fun n => ((n : Rp p) - C w * X) ^ k) f
-
-lemma thp_succ (w : ZMod p) (k : ℕ) (f : PowerSeries (Rp p)) :
-    thp w (k + 1) f = th (C w * X) (thp w k f) := by
-  rw [thp, thp, th_mu]; simp only [pow_succ']
-
-lemma thp_zero (w : ZMod p) (f : PowerSeries (Rp p)) : thp w 0 f = f := by
-  ext1 n; simp [thp]
-
-lemma thp_good (w : ZMod p) {D : ℕ} {f : PowerSeries (Rp p)} {e : Rp p} (h : Good D f e) (k : ℕ) :
-    Good (D + k) (thp w k f) (C ((-w) ^ k) * X ^ k * e) := by
-  induction k with
-  | zero => simpa [thp_zero] using h
-  | succ k ih =>
-    rw [thp_succ]
-    have e1 : C ((-w) ^ (k + 1)) * X ^ (k + 1) * e = -(C w * X * (C ((-w) ^ k) * X ^ k * e)) := by
-      rw [pow_succ, pow_succ, map_mul, map_neg]; ring
-    rw [e1]
-    exact ih.th w
-
-noncomputable def Fm (p : ℕ) [Fact p.Prime] (m : ℕ) : PowerSeries (Rp p) :=
-  mu (iota (m : ZMod p)) (L 1 ^ m * Q p)
-
-noncomputable def Gd (p : ℕ) [Fact p.Prime] (m n : ℕ) : PowerSeries (Rp p) :=
-  mu (iota ((m + n : ℕ) : ZMod p)) (Fm p m * (L 1 ^ n * Q p))
-
-lemma coeff0LQ (m : ℕ) : coeff 0 (L 1 ^ m * Q p) = 0 := by
-  have := coeff0Q (p := p)
-  simp only [coeff_zero_eq_constantCoeff, map_mul] at this ⊢
-  rw [this, mul_zero]
-
-lemma coeff0F (m : ℕ) : coeff 0 (Fm p m) = 0 := by rw [Fm, coeff_mu, coeff0LQ, mul_zero]
-
-lemma th_F (m : ℕ) : Eqv p (th (C (m : ZMod p) * X) (Fm p m)) (L 1 ^ m * Q p) := by
-  rw [Fm, th_mu]
-  intro n hn
-  rw [coeff_mu, iota_mul]
-  split_ifs with h
-  · rcases Nat.eq_zero_or_pos n with rfl | h1
-    · rw [coeff0LQ, mul_zero]
-    · exact absurd h (cast_ne h1.ne' hn)
-  · rw [one_mul]
-
-lemma addX (m n : ℕ) : C ((m + n : ℕ) : ZMod p) * X = C (m : ZMod p) * X + C (n : ZMod p) * X := by
-  push_cast; rw [map_add]; ring
-
-lemma FF (m n : ℕ) : Eqv p (Fm p m * Fm p n) (Gd p m n + Gd p n m) := by
-  have h0 : coeff 0 (Fm p m * Fm p n) = 0 := by
-    have := coeff0F (p := p) m
-    simp only [coeff_zero_eq_constantCoeff, map_mul] at this ⊢
-    rw [this, zero_mul]
-  have h1 : Eqv p (th (C ((m + n : ℕ) : ZMod p) * X) (Fm p m * Fm p n))
-      ((L 1 ^ m * Q p) * Fm p n + Fm p m * (L 1 ^ n * Q p)) := by
-    rw [addX, th_mul]
-    exact ((th_F m).mul (Eqv.refl _ _)).add ((th_F n).mul_left _)
-  have h2 := solve _ h0 h1
-  rw [mu_add] at h2
-  have e1 : mu (iota ((m + n : ℕ) : ZMod p)) (L 1 ^ m * Q p * Fm p n) = Gd p n m := by
-    rw [Gd, add_comm n m, mul_comm (Fm p n)]
-  rw [e1, add_comm] at h2
-  exact h2
-
-lemma thp_F (m n k : ℕ) (Z : PowerSeries (Rp p)) :
-    Eqv p (thp ((m + n : ℕ) : ZMod p) k (Fm p m * Z))
-      (Fm p m * thp (n : ZMod p) k Z + ∑ i ∈ range k, thp ((m + n : ℕ) : ZMod p) i
-        ((L 1 ^ m * Q p) * thp (n : ZMod p) (k - 1 - i) Z)) := by
-  induction k with
-  | zero => simp only [thp_zero, range_zero, sum_empty, add_zero]; exact Eqv.refl _ _
-  | succ k ih =>
-    rw [thp_succ]
-    refine (ih.th _).trans ?_
-    rw [th_add, th_sum, sum_range_succ', thp_succ]
-    rw [addX, th_mul, ← addX]
-    simp only [thp_zero, ← thp_succ]
-    have h1 := ((th_F (p := p) m).mul (Eqv.refl p (thp (n : ZMod p) k Z)))
-    have h2 := (h1.add (Eqv.refl p (Fm p m * thp (n : ZMod p) (k + 1) Z))).add
-      (Eqv.refl p (∑ i ∈ range k, thp ((m + n : ℕ) : ZMod p) (i + 1)
-        ((L 1 ^ m * Q p) * thp (n : ZMod p) (k - 1 - i) Z)))
-    refine h2.trans (Eqv.of_eq ?_)
-    have e : ∀ i, k + 1 - 1 - (i + 1) = k - 1 - i := fun i => by omega
-    simp only [e]
-    simp only [Nat.add_sub_cancel, Nat.sub_zero]
-    ring
-
-lemma key10 (m n : ℕ) : Eqv p (C (X * (X ^ (p - 1) - 1)) * (C (C ((m + n : ℕ) : ZMod p)) * Gd p m n -
-      C (C (n : ZMod p)) * (Fm p m * Fm p n)))
-    (- ∑ i ∈ range (p - 1), thp ((m + n : ℕ) : ZMod p) i
-        (Q p * (L 1 ^ m * thp (n : ZMod p) (p - 2 - i) (L 1 ^ n * Q p)))) := by
-  have h1 : Eqv p (C (X * (X ^ (p - 1) - 1)) * (C (C ((m + n : ℕ) : ZMod p)) * Gd p m n))
-      (Fm p m * (L 1 ^ n * Q p) - thp ((m + n : ℕ) : ZMod p) (p - 1) (Fm p m * (L 1 ^ n * Q p))) := by
-    intro k hk
-    rw [coeff_C_mul, coeff_C_mul, Gd, coeff_mu, map_sub, thp, coeff_mu]
-    rcases Nat.eq_zero_or_pos k with rfl | h0
-    · have : coeff 0 (Fm p m * (L 1 ^ n * Q p)) = 0 := by
-        have := coeff0F (p := p) m
-        simp only [coeff_zero_eq_constantCoeff, map_mul] at this ⊢
-        rw [this, zero_mul]
-      rw [this]; simp
-    · linear_combination (coeff k (Fm p m * (L 1 ^ n * Q p))) * scalar ((m + n : ℕ) : ZMod p) k h0 hk
-  have h2 : Eqv p (C (X * (X ^ (p - 1) - 1)) * (C (C (n : ZMod p)) * Fm p n))
-      (L 1 ^ n * Q p - thp (n : ZMod p) (p - 1) (L 1 ^ n * Q p)) := by
-    intro k hk
-    rw [coeff_C_mul, coeff_C_mul, Fm, coeff_mu, map_sub, thp, coeff_mu]
-    rcases Nat.eq_zero_or_pos k with rfl | h0
-    · rw [coeff0LQ]; simp
-    · linear_combination (coeff k (L 1 ^ n * Q p)) * scalar (n : ZMod p) k h0 hk
-  have h3 := (h1.sub (h2.mul_left (Fm p m))).trans ((Eqv.refl p (Fm p m * (L 1 ^ n * Q p))).sub
-    (thp_F m n (p - 1) (L 1 ^ n * Q p)) |>.sub (Eqv.refl p (Fm p m * (L 1 ^ n * Q p -
-      thp (n : ZMod p) (p - 1) (L 1 ^ n * Q p)))))
-  have e0 : ∀ i, p - 1 - 1 - i = p - 2 - i := fun i => by omega
-  have e1 : ∀ Z : PowerSeries (Rp p), L 1 ^ m * Q p * Z = Q p * (L 1 ^ m * Z) := fun Z => by ring
-  simp only [e0, e1] at h3
-  refine ((Eqv.of_eq ?_).trans h3).trans (Eqv.of_eq ?_)
-  · ring
-  · ring
-
-/-- binomial coefficient with sign -/
-noncomputable def bs (p r m : ℕ) : Rp p := (-1) ^ m * (r.choose m : Rp p)
-
-lemma bs_symm (r m : ℕ) (hm : m ≤ r) : bs p r (r - m) = (-1) ^ r * bs p r m := by
-  rw [bs, bs, Nat.choose_symm hm]
-  have : (-1 : Rp p) ^ r = (-1) ^ (r - m) * (-1) ^ m := by rw [← pow_add]; congr 1; omega
-  have h2 : (-1 : Rp p) ^ m * (-1) ^ m = 1 := by rw [← mul_pow]; simp
-  rw [this]
-  linear_combination (-(-1 : Rp p) ^ (r - m) * (r.choose m : Rp p)) * h2
-
-lemma W01 (j r : ℕ) : ∑ m ∈ range (r + 1), C (bs p r m) * (L 1 ^ m *
-    thp ((r - m : ℕ) : ZMod p) j (L 1 ^ (r - m) * Q p)) = C ((-1) ^ r) * W 0 1 j r := by
-  rw [← sum_range_reflect, W, G, mul_sum]
-  refine sum_congr rfl fun m hm => ?_
-  have hm' : m ≤ r := by simp at hm; omega
-  have e : r + 1 - 1 - m = r - m := by omega
-  have e2 : r - (r - m) = m := by omega
-  rw [e, e2, bs_symm r m hm', map_mul, thp, bs, mul_assoc]
-  congr 3
-  have e3 : ∀ n : ℕ, ((n : Rp p) - (C 0 * X + (m : Rp p) * (C 1 * X))) = (n : Rp p) - C (m : ZMod p) * X := by
-    intro n; simp
-  simp only [e3]
-
-noncomputable def Lam (p : ℕ) [Fact p.Prime] (r : ℕ) : PowerSeries (Rp p) :=
-  ∑ m ∈ range (r + 1), C (bs p r m) * (C (C (r : ZMod p)) * Gd p m (r - m) -
-      C (C ((r - m : ℕ) : ZMod p)) * (Fm p m * Fm p (r - m)))
-
-lemma thp_sum {ι : Type*} (w : ZMod p) (k : ℕ) (s : Finset ι) (f : ι → PowerSeries (Rp p)) :
-    thp w k (∑ i ∈ s, f i) = ∑ i ∈ s, thp w k (f i) := mu_sum _ _ _
-
-lemma thp_C (w : ZMod p) (k : ℕ) (c : Rp p) (f : PowerSeries (Rp p)) :
-    thp w k (C c * f) = C c * thp w k f := mu_C _ _ _
-
-lemma Lam_eqv (r : ℕ) : Eqv p (C (X * (X ^ (p - 1) - 1)) * Lam p r)
-    (- ∑ i ∈ range (p - 1), C ((-1) ^ r) * thp (r : ZMod p) i (Q p * W 0 1 (p - 2 - i) r)) := by
-  have h1 : Eqv p (C (X * (X ^ (p - 1) - 1)) * Lam p r) (∑ m ∈ range (r + 1), C (bs p r m) *
-      (- ∑ i ∈ range (p - 1), thp (r : ZMod p) i
-        (Q p * (L 1 ^ m * thp ((r - m : ℕ) : ZMod p) (p - 2 - i) (L 1 ^ (r - m) * Q p))))) := by
-    rw [Lam, mul_sum]
-    refine Eqv.sum _ fun m hm => ?_
-    have hm' : m ≤ r := by simp at hm; omega
-    have h := key10 (p := p) m (r - m)
-    have e : m + (r - m) = r := by omega
-    rw [e] at h
-    refine (Eqv.of_eq ?_).trans (h.mul_left (C (bs p r m)))
-    ring
-  refine h1.trans (Eqv.of_eq ?_)
-  simp only [mul_neg, sum_neg_distrib, mul_sum]
-  rw [sum_comm]
-  congr 1
-  refine sum_congr rfl fun i _ => ?_
-  rw [← thp_C, mul_left_comm, ← W01, mul_sum, thp_sum]
-  refine sum_congr rfl fun m _ => ?_
-  rw [← thp_C]
-  congr 1
-  ring
-
-lemma T_Lam (r : ℕ) : X ^ (p - 3 - r) ∣ T p (Lam p r) := by
-  rw [X_pow_dvd_iff]
-  intro k hk
-  have h1 := (Lam_eqv (p := p) r).T
-  rw [T_C, T_neg, T_sum] at h1
-  have h2 := congrArg (coeff (k + 1)) h1
-  rw [mul_assoc, coeff_succ_X_mul, sub_mul, one_mul, map_sub, coeff_X_pow_mul', if_neg (by omega), zero_sub,
-    map_neg, neg_inj, map_sum] at h2
-  rw [h2]
-  refine sum_eq_zero fun i hi => ?_
-  have hi' : i < p - 1 := by simpa using hi
-  rw [T_C]
-  have e : ((-1 : Rp p) ^ r) = C ((-1) ^ r) := by simp
-  rw [e, coeff_C_mul]
-  obtain ⟨c, hc, hc0⟩ := W_good (p := p) 0 1 (p - 2 - i) r
-  have h3 := thp_good (r : ZMod p) hc.Qmul i
-  have h4 : p - 2 - i + 1 + 1 + i = p := by omega
-  rw [h4] at h3
-  rw [h3.T (k + 1) (by omega)]
-  by_cases h : p - 2 - i < r
-  · rw [hc0 h]; simp
-  · have e1 : C ((-(r : ZMod p)) ^ i) * X ^ i * -(C c * X ^ (p - 2 - i - r)) =
-        C (-((-(r : ZMod p)) ^ i * c)) * X ^ (p - 2 - r) := by
-      have : p - 2 - r = i + (p - 2 - i - r) := by omega
-      rw [this, pow_add]; simp; ring
-    rw [e1, coeff_C_mul, coeff_X_pow, if_neg (by omega)]; simp
-
-lemma H_term (m : ℕ) : mu (fun n => C ((0 : ZMod p) + (m : ZMod p) * 1) * iota ((0 : ZMod p) + (m : ZMod p) * 1) n)
-      (L 1 ^ m * Q p) = C (C (m : ZMod p)) * Fm p m := by
-  rw [Fm, ← mu_C]
-  ext1 n
-  rw [coeff_mu, coeff_mu, coeff_C_mul, zero_add, mul_one]
-  ring
-
-lemma H_eq (r : ℕ) : ∑ m ∈ range (r + 1), C (bs p r m) * (C (C (m : ZMod p)) * Gd p m (r - m)) =
-    mu (iota (r : ZMod p)) (Q p * f 0 1 r) := by
-  rw [f, G, mul_sum, mu_sum]
-  refine sum_congr rfl fun m hm => ?_
-  have hm' : m ≤ r := by simp at hm; omega
-  rw [H_term, Gd, Nat.add_sub_cancel' hm', ← mu_C, ← mu_C, bs]
-  refine congrArg _ ?_
-  ring
-
-lemma Lam1 (r : ℕ) : Eqv p (Lam p r) (∑ m ∈ range (r + 1), C (bs p r m) * (C (C (m : ZMod p)) * Gd p m (r - m)) -
-      ∑ m ∈ range (r + 1), C (bs p r m) * (C (C ((r - m : ℕ) : ZMod p)) * Gd p (r - m) m)) := by
-  rw [Lam, ← sum_sub_distrib]
-  refine Eqv.sum _ fun m hm => ?_
-  have hm' : m ≤ r := by simp at hm; omega
-  rw [← mul_sub]
-  refine Eqv.mul_left _ ?_
-  refine ((Eqv.refl _ _).sub ((FF m (r - m)).mul_left _)).trans (Eqv.of_eq ?_)
-  have : (r : ZMod p) = (m : ZMod p) + ((r - m : ℕ) : ZMod p) := by rw [Nat.cast_sub hm']; ring
-  rw [this, map_add, map_add]; ring
-
-lemma Lam2 (r : ℕ) (hr : Odd r) :
-    ∑ m ∈ range (r + 1), C (bs p r m) * (C (C ((r - m : ℕ) : ZMod p)) * Gd p (r - m) m) =
-      - ∑ m ∈ range (r + 1), C (bs p r m) * (C (C (m : ZMod p)) * Gd p m (r - m)) := by
-  rw [← sum_range_reflect, ← sum_neg_distrib]
-  refine sum_congr rfl fun m hm => ?_
-  have hm' : m ≤ r := by simp at hm; omega
-  have e : r + 1 - 1 - m = r - m := by omega
-  have e2 : r - (r - m) = m := by omega
-  rw [e, e2, bs_symm r m hm', hr.neg_one_pow, neg_one_mul, map_neg, neg_mul]
-
-lemma Lam_odd (r : ℕ) (hr : Odd r) : Eqv p (Lam p r) (C 2 * mu (iota (r : ZMod p)) (Q p * f 0 1 r)) := by
-  refine (Lam1 r).trans (Eqv.of_eq ?_)
-  have e2 : (C (2 : Rp p) : PowerSeries (Rp p)) = 2 := map_ofNat C 2
-  rw [Lam2 r hr, sub_neg_eq_add, H_eq, e2, two_mul]
-
-def w10 (p r i : ℕ) : ZMod p := if i = 0 then 1 else if i = r + 1 then (r : ZMod p) else (i : ZMod p)
-
-lemma ch10 (r : ℕ) (hr : Odd r) (hrp : r < p) (hp2 : 2 < p) :
-    X ^ (p - 3 - r) ∣ ch (uw (w10 p r)) (r + 2) p := by
-  have hr1 : 1 ≤ r := hr.pos
-  have hu2 : IsUnit (2 : Rp p) := by
-    have := unit_fact (p := p) hp2
-    simpa using this
-  have h1 : X ^ (p - 3 - r) ∣ T p (mu (iota (r : ZMod p)) (Q p * f 0 1 r)) := by
-    have h := T_Lam (p := p) r
-    rw [(Lam_odd r hr).T, T_C, hu2.dvd_mul_left] at h
-    exact h
-  rw [← (unit_fact hrp).dvd_mul_left]
-  have hcong : ∀ M, ch (uw (w10 p r)) (r + 1) M = ch (uw (wB 0 1)) (r + 1) M := by
-    intro M
-    refine ch_congr (fun i hi => ?_) M
-    funext n
-    have : w10 p r i = wB 0 1 i := by
-      unfold w10 wB
-      split_ifs with h0 h1
-      · rfl
-      · omega
-      · simp
-    simp only [uw, this]
-  have h2 : (r.factorial : Rp p) * ch (uw (w10 p r)) (r + 2) p =
-      -(X ^ (r + 2) * C ((r : ZMod p) * ∏ i ∈ range r, (0 + ((i + 1 : ℕ) : ZMod p) * 1)) *
-        T p (mu (iota (r : ZMod p)) (Q p * f 0 1 r))) := by
-    rw [ch, T, mul_sum, mul_sum, ← sum_neg_distrib]
-    refine sum_congr rfl fun n hn => ?_
-    have hn' : n < p := by simpa using hn
-    rw [hcong, coeff_mu, coeff_Q_mul _ n hn', ch]
-    have e1 : uw (w10 p r) (r + 1) n = X * (C (r : ZMod p) * iota (r : ZMod p) n) := by
-      simp [uw, w10]
-    rw [e1]
-    have h3 : ∀ m ∈ range n, (r.factorial : Rp p) * (uw (wB 0 1) r m * ch (uw (wB 0 1)) r m) =
-        -(X ^ (r + 1) * C (∏ i ∈ range r, (0 + ((i + 1 : ℕ) : ZMod p) * 1)) * coeff m (f 0 1 r)) := by
-      intro m hm
-      have hm' : m < p := lt_trans (by simpa using hm) hn'
-      rw [← hAB 0 1 r hr1 m hm']
-      have h0 : uw (wA (0 : ZMod p) 1) 0 = 0 := by funext n; simp [uw, wA]
-      rw [ch_zero h0 r hr1]
-      ring
-    have h4 := sum_congr rfl h3
-    rw [← mul_sum, sum_neg_distrib, ← mul_sum] at h4
-    rw [map_mul]
-    linear_combination (X * (C (r : ZMod p) * iota (r : ZMod p) n)) * h4
-  rw [h2]
-  exact (Dvd.dvd.mul_left h1 _).neg_right
 
 end main4
 end HMS
@@ -1135,17 +813,6 @@ lemma star_dvd (u u' : ℕ → ℕ → A) (t : A) (d M : ℕ) (hu : ∀ i, 1 ≤
   refine (dvd_sum fun j hj => ?_).neg_right
   have hj' : j < d + 1 := by simpa using hj
   exact ((h (j + 1) (by omega) (by omega)).mul_right _).mul_left _
-
-lemma star_dvd0 (u : ℕ → ℕ → A) (t : A) (d M : ℕ)
-    (h : ∀ j, 1 ≤ j → j ≤ d + 1 → t ∣ ch u j M) :
-    t ∣ chs (fun i => u (d - i)) (d + 1) M := by
-  have h1 := star_dvd u (fun i => if i = 0 then 0 else u i) t d M
-    (fun i hi => by rw [if_neg (by omega)]) (fun j h1 h2 => by
-      rw [ch_zero (u := fun i => if i = 0 then 0 else u i) (by simp) j h1, sub_zero]; exact h j h1 h2)
-  have h2 : chs (fun i => (fun i => if i = 0 then 0 else u i) (d - i)) (d + 1) M = 0 := by
-    rw [chs]; simp
-  rw [h2, sub_zero] at h1
-  exact h1
 
 end star
 
@@ -1478,37 +1145,6 @@ lemma chs_final (a b : ZMod p) (r k : ℕ) (hk : k + r + 2 < p) :
   rw [map_sub, sub_eq_zero] at h2
   exact h2
 
-lemma chB_dvd (j : ℕ) (hj : j < p) : X ^ (p - 2 - j) ∣ ch (uw (wB (0 : ZMod p) 1)) (j + 1) p := by
-  have h1 := chAB (p := p) 0 1 j hj
-  have h0 : uw (wA (0 : ZMod p) 1) 0 = 0 := by funext n; simp [uw, wA]
-  rw [ch_zero h0 (j + 1) (by omega), zero_sub, dvd_neg] at h1
-  exact h1
-
-lemma chs10_final (r k : ℕ) (hr : Odd r) (hk : k + r + 3 < p) :
-    coeff k (chs (uw (w10 p r)) (r + 2) p) = 0 := by
-  have h1 := star_dvd0 (uw (w10 p r)) (X ^ (p - 3 - r)) (r + 1) p (fun j h1 h2 => by
-    obtain ⟨j, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
-    by_cases hj : j = r + 1
-    · subst hj; exact ch10 r hr (by omega) (by omega)
-    · have hcong : ch (uw (w10 p r)) (j + 1) p = ch (uw (wB 0 1)) (j + 1) p := by
-        refine ch_congr (fun i hi => ?_) p
-        funext n
-        have : w10 p r i = wB 0 1 i := by
-          unfold w10 wB
-          split_ifs with h0 h1
-          · rfl
-          · omega
-          · simp
-        simp only [uw, this]
-      rw [hcong]
-      exact (pow_dvd_pow X (by omega)).trans (chB_dvd j (by omega)))
-  rw [chs_rev] at h1
-  exact coeff_rescale_zero (coeff_of_dvd (p := p) (k := k) (by omega) h1)
-
-lemma ch10_final (r k : ℕ) (hr : Odd r) (hk : k + r + 3 < p) :
-    coeff k (ch (uw (w10 p r)) (r + 2) p) = 0 :=
-  coeff_of_dvd (by omega) (ch10 r hr (by omega) (by omega))
-
 lemma ratMod_cast (q : ℚ) : ratMod p q = (q : ZMod p) := by
   rw [ratMod, Rat.cast_def, div_eq_mul_inv]
 
@@ -1530,57 +1166,30 @@ lemma ratMod_lin (a b : ℚ) (i : ℕ) (ha : a.den < p) (hb : b.den < p) :
 
 end conn
 
-theorem final : ∀ (k r : ℕ) (hk : 1 ≤ k) (hr : 1 ≤ r),
-    (∃ P : ℕ, ∀ p : ℕ, p.Prime → P < p →
-        wsum p k (seq9 r) = 0 ∧ wsumStar p k (seq9 r) = 0) ∧
-    (Odd r → ∃ P : ℕ, ∀ p : ℕ, p.Prime → P < p →
-        wsum p k (seq10 r) = 0 ∧ wsumStar p k (seq10 r) = 0) ∧
-    (∀ a b : ℚ, ∃ P : ℕ, ∀ p : ℕ, p.Prime → P < p →
-        wsum p k (seqA a b r) = wsum p k (seqB a b r) ∧
-        wsumStar p k (seqA a b r) = wsumStar p k (seqB a b r)) := by
-  intro k r hk hr
-  refine ⟨⟨k + r + 2, ?_⟩, fun hodd => ⟨k + r + 3, ?_⟩, fun a b => ⟨k + r + 2 + a.den + b.den, ?_⟩⟩
-  · intro p hp hP
-    haveI : Fact p.Prime := ⟨hp⟩
-    have hW : ∀ i : Fin (r + 1), wB (0 : ZMod p) 1 i.val = ratMod p (seq9 r i) := by
-      intro i
-      unfold wB seq9
-      split_ifs <;> simp [ratMod]
-    have h0 : uw (wA (0 : ZMod p) 1) 0 = 0 := by funext n; simp [uw, wA]
-    constructor
-    · rw [wsum_eq _ _ hW, ← ch_final 0 1 r k (by omega), ch_zero h0 _ (by omega), map_zero]
-    · rw [wsumStar_eq _ _ hW, ← chs_final 0 1 r k (by omega)]
-      apply coeff_rescale_zero
-      rw [← chs_rev, chs]
-      simp [h0]
-  · intro p hp hP
-    haveI : Fact p.Prime := ⟨hp⟩
-    have hW : ∀ i : Fin (r + 2), w10 p r i.val = ratMod p (seq10 r i) := by
-      intro i
-      unfold w10 seq10
-      split_ifs <;> simp [ratMod]
-    exact ⟨by rw [wsum_eq _ _ hW, ch10_final r k hodd hP], by rw [wsumStar_eq _ _ hW, chs10_final r k hodd hP]⟩
-  · intro p hp hP
-    haveI : Fact p.Prime := ⟨hp⟩
-    have hA : ∀ i : Fin (r + 1), wA (ratMod p a) (ratMod p b) i.val = ratMod p (seqA a b r i) := by
-      intro i
-      rw [seqA, ratMod_lin a b _ (by omega) (by omega)]; rfl
-    have hB : ∀ i : Fin (r + 1), wB (ratMod p a) (ratMod p b) i.val = ratMod p (seqB a b r i) := by
-      intro i
-      unfold wB seqB
-      split_ifs
-      · rfl
-      · rw [ratMod_lin a b _ (by omega) (by omega)]
-    exact ⟨by rw [wsum_eq _ _ hA, wsum_eq _ _ hB, ch_final _ _ r k (by omega)],
-      by rw [wsumStar_eq _ _ hA, wsumStar_eq _ _ hB, chs_final _ _ r k (by omega)]⟩
+/-- The third part of the parent's final theorem (the a, b family), the only part this step needs. -/
+theorem final_ab (k r : ℕ) (hr : 1 ≤ r) (a b : ℚ) : ∃ P : ℕ, ∀ p : ℕ, p.Prime → P < p →
+    wsum p k (seqA a b r) = wsum p k (seqB a b r) ∧
+    wsumStar p k (seqA a b r) = wsumStar p k (seqB a b r) := by
+  refine ⟨k + r + 2 + a.den + b.den, ?_⟩
+  intro p hp hP
+  haveI : Fact p.Prime := ⟨hp⟩
+  have hA : ∀ i : Fin (r + 1), wA (ratMod p a) (ratMod p b) i.val = ratMod p (seqA a b r i) := by
+    intro i
+    rw [seqA, ratMod_lin a b _ (by omega) (by omega)]; rfl
+  have hB : ∀ i : Fin (r + 1), wB (ratMod p a) (ratMod p b) i.val = ratMod p (seqB a b r i) := by
+    intro i
+    unfold wB seqB
+    split_ifs
+    · rfl
+    · rw [ratMod_lin a b _ (by omega) (by omega)]
+  exact ⟨by rw [wsum_eq _ _ hA, wsum_eq _ _ hB, ch_final _ _ r k (by omega)],
+    by rw [wsumStar_eq _ _ hA, wsumStar_eq _ _ hB, chs_final _ _ r k (by omega)]⟩
 
 end HMS
 
-theorem OMA.reusedParent : type_of% @OMA.S_arxiv_1808_00844.main := HMS.final
-
 theorem OMA.solution : OMA.R_arxiv_1808_00844_R1.H2 := by
   intro k r hk hr
-  have h3 := fun a b : ℚ => (OMA.reusedParent k r hk hr).2.2 a b
+  have h3 := fun a b : ℚ => HMS.final_ab k r hr a b
   choose P hP using h3
   refine ⟨Finset.univ.sup (fun uv : Fin (k+1) × Fin (k+1) => P (uv.1.val : ℚ) (uv.2.val : ℚ)), ?_⟩
   intro p hp hPp u v
