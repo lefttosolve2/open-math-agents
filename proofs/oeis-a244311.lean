@@ -42,7 +42,7 @@ private lemma fwd (p : ℕ) (h2 : p < 1000) (h1 : 10 ≤ p) (hp : p.Prime) (ht :
   · exact absurd hp (aux_sound p 1000 2 le_rfl h)
   · exact absurd ht (aux_sound _ 2000 2 le_rfl h)
 
-private lemma pt (q : ℕ) (N : ℕ) (hN : transform q = N) (hq : q.Prime) (hN' : N.Prime) :
+private lemma pt (q : ℕ) (N : ℕ) (hN : transform q = N := by norm_num [transform]) (hq : q.Prime := by norm_num) (hN' : N.Prime := by norm_num) :
     q.Prime ∧ (transform q).Prime := ⟨hq, hN ▸ hN'⟩
 
 set_option maxRecDepth 100000 in
@@ -51,19 +51,19 @@ private lemma bwd (p : ℕ)
     p.Prime ∧ (transform p).Prime := by
   simp only [Finset.mem_insert, Finset.mem_singleton] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact pt 13 131 (by norm_num [transform]) (by norm_num) (by norm_num)
-  · exact pt 19 191 (by norm_num [transform]) (by norm_num) (by norm_num)
-  · exact pt 31 313 (by norm_num [transform]) (by norm_num) (by norm_num)
-  · exact pt 37 373 (by norm_num [transform]) (by norm_num) (by norm_num)
-  · exact pt 79 797 (by norm_num [transform]) (by norm_num) (by norm_num)
-  · exact pt 109 109101901 (by norm_num [transform]) (by norm_num) (by norm_num)
-  · exact pt 113 113111311 (by norm_num [transform]) (by norm_num) (by norm_num)
-  · exact pt 139 139131931 (by norm_num [transform]) (by norm_num) (by norm_num)
-  · exact pt 193 193191391 (by norm_num [transform]) (by norm_num) (by norm_num)
-  · exact pt 317 317313713 (by norm_num [transform]) (by norm_num) (by norm_num)
-  · exact pt 331 331333133 (by norm_num [transform]) (by norm_num) (by norm_num)
-  · exact pt 911 911919119 (by norm_num [transform]) (by norm_num) (by norm_num)
-  · exact pt 991 991999199 (by norm_num [transform]) (by norm_num) (by norm_num)
+  · exact pt 13 131
+  · exact pt 19 191
+  · exact pt 31 313
+  · exact pt 37 373
+  · exact pt 79 797
+  · exact pt 109 109101901
+  · exact pt 113 113111311
+  · exact pt 139 139131931
+  · exact pt 193 193191391
+  · exact pt 317 317313713
+  · exact pt 331 331333133
+  · exact pt 911 911919119
+  · exact pt 991 991999199
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a244311.main :=
   fun p h1 h2 => ⟨fun h => fwd p h2 h1 h.1 h.2, bwd p⟩

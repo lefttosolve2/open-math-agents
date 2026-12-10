@@ -46,19 +46,18 @@ def w (t j : ℕ) : ℕ := if cell 59 t ((j : ℤ) - t) = true then 1 else 0
 open OMA.S_oeis_a266725 in
 lemma onCount_w (t : ℕ) : onCount 59 t = ∑ j ∈ Finset.range (2 * t + 1), w t j := rfl
 
-lemma w_one (t j : ℕ) (h : F t ((j : ℤ) - t)) : w t j = 1 := by
+lemma w_one (t j : ℕ) (h : F t ((j : ℤ) - t) := by unfold F; omega) : w t j = 1 := by
   unfold w
   rw [if_pos ((cell_iff _ _).mpr h)]
 
-lemma w_zero (t j : ℕ) (h : ¬ F t ((j : ℤ) - t)) : w t j = 0 := by
+lemma w_zero (t j : ℕ) (h : ¬ F t ((j : ℤ) - t) := by unfold F; omega) : w t j = 0 := by
   unfold w
   rw [if_neg (fun hc => h ((cell_iff _ _).mp hc))]
 
-lemma w_congr (t t' j j' : ℕ) (h : F t ((j : ℤ) - t) ↔ F t' ((j' : ℤ) - t')) : w t j = w t' j' := by
+lemma w_congr (t t' j j' : ℕ) (h : F t ((j : ℤ) - t) ↔ F t' ((j' : ℤ) - t') := by unfold F; omega) : w t j = w t' j' := by
   by_cases hf : F t ((j : ℤ) - t)
   · rw [w_one t j hf, w_one t' j' (h.mp hf)]
   · rw [w_zero t j hf, w_zero t' j' (fun h' => hf (h.mpr h'))]
-
 
 lemma sum_cut (f g : ℕ → ℕ) (A N s1 s2 s3 : ℕ) (hA : A ≤ N)
     (h1 : ∀ j, j < A → f (s1 + j) = g j)
@@ -87,40 +86,40 @@ open OMA.S_oeis_a266725 in
 lemma oc0 : onCount 59 0 = 1 := by
   rw [onCount_w, show 2 * 0 + 1 = 1 from rfl]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero]
-  have v0 : w 0 0 = 1 := w_one _ _ (by unfold F; omega)
+  have v0 : w 0 0 = 1 := w_one _ _
   omega
 
 open OMA.S_oeis_a266725 in
 lemma oc1 : onCount 59 1 = 2 := by
   rw [onCount_w, show 2 * 1 + 1 = 3 from rfl]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero]
-  have v0 : w 1 0 = 1 := w_one _ _ (by unfold F; omega)
-  have v1 : w 1 1 = 0 := w_zero _ _ (by unfold F; omega)
-  have v2 : w 1 2 = 1 := w_one _ _ (by unfold F; omega)
+  have v0 : w 1 0 = 1 := w_one _ _
+  have v1 : w 1 1 = 0 := w_zero _ _
+  have v2 : w 1 2 = 1 := w_one _ _
   omega
 
 open OMA.S_oeis_a266725 in
 lemma oc2 : onCount 59 2 = 2 := by
   rw [onCount_w, show 2 * 2 + 1 = 5 from rfl]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero]
-  have v0 : w 2 0 = 0 := w_zero _ _ (by unfold F; omega)
-  have v1 : w 2 1 = 0 := w_zero _ _ (by unfold F; omega)
-  have v2 : w 2 2 = 1 := w_one _ _ (by unfold F; omega)
-  have v3 : w 2 3 = 1 := w_one _ _ (by unfold F; omega)
-  have v4 : w 2 4 = 0 := w_zero _ _ (by unfold F; omega)
+  have v0 : w 2 0 = 0 := w_zero _ _
+  have v1 : w 2 1 = 0 := w_zero _ _
+  have v2 : w 2 2 = 1 := w_one _ _
+  have v3 : w 2 3 = 1 := w_one _ _
+  have v4 : w 2 4 = 0 := w_zero _ _
   omega
 
 open OMA.S_oeis_a266725 in
 lemma oc3 : onCount 59 3 = 6 := by
   rw [onCount_w, show 2 * 3 + 1 = 7 from rfl]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero]
-  have v0 : w 3 0 = 1 := w_one _ _ (by unfold F; omega)
-  have v1 : w 3 1 = 1 := w_one _ _ (by unfold F; omega)
-  have v2 : w 3 2 = 1 := w_one _ _ (by unfold F; omega)
-  have v3 : w 3 3 = 1 := w_one _ _ (by unfold F; omega)
-  have v4 : w 3 4 = 0 := w_zero _ _ (by unfold F; omega)
-  have v5 : w 3 5 = 1 := w_one _ _ (by unfold F; omega)
-  have v6 : w 3 6 = 1 := w_one _ _ (by unfold F; omega)
+  have v0 : w 3 0 = 1 := w_one _ _
+  have v1 : w 3 1 = 1 := w_one _ _
+  have v2 : w 3 2 = 1 := w_one _ _
+  have v3 : w 3 3 = 1 := w_one _ _
+  have v4 : w 3 4 = 0 := w_zero _ _
+  have v5 : w 3 5 = 1 := w_one _ _
+  have v6 : w 3 6 = 1 := w_one _ _
   omega
 
 set_option maxHeartbeats 4000000 in
@@ -129,13 +128,13 @@ lemma ocstep0 (m : ℕ) : onCount 59 (2 + 2 * (m + 1)) = onCount 59 (2 + 2 * m) 
   rw [onCount_w, onCount_w]
   rw [show 2 * (2 + 2 * (m + 1)) + 1 = 3 + (2 * (2 + 2 * m) + 1) + 0 + 1 from by ring]
   rw [sum_cut (w (2 + 2 * (m + 1))) (w (2 + 2 * m)) (2 * (2 + 2 * m) + 1) (2 * (2 + 2 * m) + 1) 3 0 1 (by omega)
-    (fun j hj => w_congr _ _ _ _ (by unfold F; omega))
-    (fun j hj1 hj2 => w_congr _ _ _ _ (by unfold F; omega))]
+    (fun j hj => w_congr _ _ _ _)
+    (fun j hj1 hj2 => w_congr _ _ _ _)]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero]
-  have v1 : w (2 + 2 * (m + 1)) (0) = 0 := w_zero _ _ (by unfold F; omega)
-  have v2 : w (2 + 2 * (m + 1)) (1) = 0 := w_zero _ _ (by unfold F; omega)
-  have v3 : w (2 + 2 * (m + 1)) (2) = 0 := w_zero _ _ (by unfold F; omega)
-  have v4 : w (2 + 2 * (m + 1)) (3 + (2 * (2 + 2 * m) + 1) + 0 + 0) = 0 := w_zero _ _ (by unfold F; omega)
+  have v1 : w (2 + 2 * (m + 1)) (0) = 0 := w_zero _ _
+  have v2 : w (2 + 2 * (m + 1)) (1) = 0 := w_zero _ _
+  have v3 : w (2 + 2 * (m + 1)) (2) = 0 := w_zero _ _
+  have v4 : w (2 + 2 * (m + 1)) (3 + (2 * (2 + 2 * m) + 1) + 0 + 0) = 0 := w_zero _ _
   omega
 
 open OMA.S_oeis_a266725 in
@@ -152,13 +151,13 @@ lemma ocstep1 (m : ℕ) : onCount 59 (3 + 2 * (m + 1)) = onCount 59 (3 + 2 * m) 
   rw [onCount_w, onCount_w]
   rw [show 2 * (3 + 2 * (m + 1)) + 1 = 3 + (2 * (3 + 2 * m) + 1) + 0 + 1 from by ring]
   rw [sum_cut (w (3 + 2 * (m + 1))) (w (3 + 2 * m)) (2 * (3 + 2 * m) + 1) (2 * (3 + 2 * m) + 1) 3 0 1 (by omega)
-    (fun j hj => w_congr _ _ _ _ (by unfold F; omega))
-    (fun j hj1 hj2 => w_congr _ _ _ _ (by unfold F; omega))]
+    (fun j hj => w_congr _ _ _ _)
+    (fun j hj1 hj2 => w_congr _ _ _ _)]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero]
-  have v1 : w (3 + 2 * (m + 1)) (0) = 1 := w_one _ _ (by unfold F; omega)
-  have v2 : w (3 + 2 * (m + 1)) (1) = 1 := w_one _ _ (by unfold F; omega)
-  have v3 : w (3 + 2 * (m + 1)) (2) = 1 := w_one _ _ (by unfold F; omega)
-  have v4 : w (3 + 2 * (m + 1)) (3 + (2 * (3 + 2 * m) + 1) + 0 + 0) = 1 := w_one _ _ (by unfold F; omega)
+  have v1 : w (3 + 2 * (m + 1)) (0) = 1 := w_one _ _
+  have v2 : w (3 + 2 * (m + 1)) (1) = 1 := w_one _ _
+  have v3 : w (3 + 2 * (m + 1)) (2) = 1 := w_one _ _
+  have v4 : w (3 + 2 * (m + 1)) (3 + (2 * (3 + 2 * m) + 1) + 0 + 0) = 1 := w_one _ _
   omega
 
 open OMA.S_oeis_a266725 in
@@ -180,7 +179,6 @@ lemma ocO (m : ℕ) : (onCount 59 (2 + 2 * m + 1) : ℤ) = 6 + 4 * (m : ℤ) := 
   rw [show 2 + 2 * m + 1 = 3 + 2 * m from by ring, ocr1]
   push_cast
   ring
-
 
 open PowerSeries in
 lemma coeff_term (f : ℕ → ℚ) (c : ℚ) (k n : ℕ) :
@@ -205,7 +203,7 @@ lemma oc_eq (n : ℕ) (hn : 2 ≤ n) : (onCount 59 n : ℚ) = ((1 : ℚ) + (1 : 
     ring
 
 open OMA.S_oeis_a266725 in
-lemma a_eq (n : ℕ) (hn : 2 ≤ n) : (a n : ℚ) = (((1 : ℚ) / 4) + ((1 : ℚ) / 2) * (n : ℚ) + ((1 : ℚ) / 2) * (n : ℚ) ^ 2) + (-1 : ℚ) ^ n * ((-(1 : ℚ) / 4) + ((1 : ℚ) / 2) * (n : ℚ)) := by
+lemma a_eq (n : ℕ) (hn : 2 ≤ n := by omega) : (a n : ℚ) = (((1 : ℚ) / 4) + ((1 : ℚ) / 2) * (n : ℚ) + ((1 : ℚ) / 2) * (n : ℚ) ^ 2) + (-1 : ℚ) ^ n * ((-(1 : ℚ) / 4) + ((1 : ℚ) / 2) * (n : ℚ)) := by
   induction n, hn using Nat.le_induction with
   | base =>
     norm_num [a, Finset.sum_range_succ, oc0, oc1, oc2, oc3]
@@ -252,11 +250,6 @@ lemma av6 : (a 6 : ℚ) = 24 := by
   rw [a_eq 6 (by norm_num)]
   norm_num
 
-open OMA.S_oeis_a266725 in
-lemma av7 : (a 7 : ℚ) = 25 := by
-  rw [a_eq 7 (by norm_num)]
-  norm_num
-
 end CAOEISA266725Aux
 
 set_option maxHeartbeats 1600000 in
@@ -279,7 +272,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a266725.main := by
       · norm_num [av1, av2, av3, av4, av5, av6]
     · obtain ⟨m, rfl⟩ : ∃ m, n = m + 7 := ⟨n - 7, by omega⟩
       rw [show m + 7 - 1 = m + 6 from by omega, show m + 7 - 2 = m + 5 from by omega, show m + 7 - 3 = m + 4 from by omega, show m + 7 - 4 = m + 3 from by omega, show m + 7 - 5 = m + 2 from by omega]
-      rw [a_eq (m + 7) (by omega), a_eq (m + 6) (by omega), a_eq (m + 5) (by omega), a_eq (m + 4) (by omega), a_eq (m + 3) (by omega), a_eq (m + 2) (by omega)]
+      rw [a_eq (m + 7), a_eq (m + 6), a_eq (m + 5), a_eq (m + 4), a_eq (m + 3), a_eq (m + 2)]
       push_cast
       ring
   · have hD : (((1 - PowerSeries.X) ^ 3 * (1 + PowerSeries.X) ^ 2) : PowerSeries ℚ) =
@@ -306,6 +299,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a266725.main := by
       rw [if_pos (show 0 ≤ m + 7 from by omega), if_pos (show 1 ≤ m + 7 from by omega), if_pos (show 2 ≤ m + 7 from by omega), if_pos (show 3 ≤ m + 7 from by omega), if_pos (show 4 ≤ m + 7 from by omega), if_pos (show 5 ≤ m + 7 from by omega)]
       rw [if_neg (show ¬ (m + 7 = 1) from by omega), if_neg (show ¬ (m + 7 = 2) from by omega), if_neg (show ¬ (m + 7 = 3) from by omega), if_neg (show ¬ (m + 7 = 4) from by omega)]
       rw [show m + 7 - 0 = m + 7 from by omega, show m + 7 - 1 = m + 6 from by omega, show m + 7 - 2 = m + 5 from by omega, show m + 7 - 3 = m + 4 from by omega, show m + 7 - 4 = m + 3 from by omega, show m + 7 - 5 = m + 2 from by omega]
-      rw [a_eq (m + 7) (by omega), a_eq (m + 6) (by omega), a_eq (m + 5) (by omega), a_eq (m + 4) (by omega), a_eq (m + 3) (by omega), a_eq (m + 2) (by omega)]
+      rw [a_eq (m + 7), a_eq (m + 6), a_eq (m + 5), a_eq (m + 4), a_eq (m + 3), a_eq (m + 2)]
       push_cast
       ring

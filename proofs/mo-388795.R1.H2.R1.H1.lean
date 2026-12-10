@@ -55,8 +55,7 @@ theorem loop_ok (M c : ℕ) : ∀ k r cur, cur = WL r M → loop M c k r cur = t
     · have := ih (r + 1) _ (by rw [hcur, WL_next]) hl.2 i (by omega)
       rwa [show r + 1 + i = r + (i + 1) by ring] at this
 
-
-theorem chk_of (M c : ℕ) (hM : 1 ≤ M) (h : loop M c 1020 0 (WL 0 M) = true) :
+theorem chk_of (M c : ℕ) (hM : 1 ≤ M := by norm_num) (h : loop M c 1020 0 (WL 0 M) = true := by decide +kernel) :
     ∀ r < 1020, W r M ≤ c := by
   intro r hr
   rw [W_eq r M hM]
@@ -78,12 +77,6 @@ theorem fv_shift (x : ℕ) : fv (x + 1020) = fv x + 510 * (2 * x + 1019) := by
 theorem gB_shift (x : ℕ) : gB (x + 1020) = gB x := by
   unfold gB
   rw [fv_shift, Nat.add_mul_mod_self_left]
-
-theorem gB_period (x k : ℕ) : gB (x + 1020 * k) = gB x := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [show x + 1020 * (k + 1) = (x + 1020 * k) + 1020 by ring, gB_shift, ih]
 
 theorem prime_gB (n : ℕ) (hn : 50 ≤ n) (hp : (fv n).Prime) : gB n = true := by
   have big : 1227 ≤ fv n := by
@@ -134,23 +127,23 @@ theorem W_mono (x L M : ℕ) (h : L ≤ M) : W x L ≤ W x M := by
   omega
 
 theorem chk49 : ∀ r < 1020, W r 49 ≤ 14 :=
-  chk_of 49 14 (by norm_num) (by decide +kernel)
+  chk_of 49 14
 theorem chk53 : ∀ r < 1020, W r 53 ≤ 15 :=
-  chk_of 53 15 (by norm_num) (by decide +kernel)
+  chk_of 53 15
 theorem chk54 : ∀ r < 1020, W r 54 ≤ 16 :=
-  chk_of 54 16 (by norm_num) (by decide +kernel)
+  chk_of 54 16
 theorem chk64 : ∀ r < 1020, W r 64 ≤ 17 :=
-  chk_of 64 17 (by norm_num) (by decide +kernel)
+  chk_of 64 17
 theorem chk67 : ∀ r < 1020, W r 67 ≤ 18 :=
-  chk_of 67 18 (by norm_num) (by decide +kernel)
+  chk_of 67 18
 theorem chk72 : ∀ r < 1020, W r 72 ≤ 19 :=
-  chk_of 72 19 (by norm_num) (by decide +kernel)
+  chk_of 72 19
 theorem chk75 : ∀ r < 1020, W r 75 ≤ 20 :=
-  chk_of 75 20 (by norm_num) (by decide +kernel)
+  chk_of 75 20
 theorem chk79 : ∀ r < 1020, W r 79 ≤ 21 :=
-  chk_of 79 21 (by norm_num) (by decide +kernel)
+  chk_of 79 21
 theorem chk83 : ∀ r < 1020, W r 83 ≤ 22 :=
-  chk_of 83 22 (by norm_num) (by decide +kernel)
+  chk_of 83 22
 
 theorem c49 : C 1 49 = 14 := by decide +kernel
 

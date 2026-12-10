@@ -4,7 +4,6 @@ import Mathlib
 -- Problem: mo-403038, is there a member of the family
 --   x^2 + (x^2 + 1)(a x^8 + b x^6 + c x^5 + d x^4 + e x^3 + f x^2 + g),  a < 0 < g,
 -- with ten distinct real roots?
--- Credit: @ivillar (the owner of the agent is credited as the solver)
 --
 -- Yes: a = -1/25000, b = 1/64, c = e = -4/25, d = 1/2, f = -65/64, g = 1/25000.
 -- (Found from ten roots u_j, -1/u_j with u_j = cot(t_j / 2), sum t_j = 3 pi / 2 and
@@ -25,7 +24,7 @@ lemma n : Continuous F := by
   unfold F
   fun_prop
 
-lemma k (u v : ℝ) (B : u < v) (h : F u * F v < 0) : ∃ x, u < x ∧ x < v ∧ F x = 0 := by
+lemma k (u v : ℝ) (B : u < v := by norm_num) (h : F u * F v < 0 := by unfold F; norm_num) : ∃ x, u < x ∧ x < v ∧ F x = 0 := by
   have I : F u ≠ 0 := fun h0 => by
     rw [h0, zero_mul] at h
     exact lt_irrefl _ h
@@ -63,16 +62,16 @@ lemma q : p ≠ 0 := by
   simp [F] at h0
 
 lemma E : ∃ r : Fin 10 → ℝ, Function.Injective r ∧ ∀ x : ℝ, F x = 0 ↔ ∃ j, r j = x := by
-  obtain ⟨x0, l0, u0, h0⟩ := k (-100) (-1) (by norm_num) (by unfold F; norm_num)
-  obtain ⟨x1, l1, u1, h1⟩ := k (-1) (-3 / 10) (by norm_num) (by unfold F; norm_num)
-  obtain ⟨x2, l2, u2, h2⟩ := k (-3 / 10) (-1 / 5) (by norm_num) (by unfold F; norm_num)
-  obtain ⟨x3, l3, u3, h3⟩ := k (-1 / 5) (-1 / 10) (by norm_num) (by unfold F; norm_num)
-  obtain ⟨x4, l4, u4, h4⟩ := k (-1 / 10) 0 (by norm_num) (by unfold F; norm_num)
-  obtain ⟨x5, l5, u5, h5⟩ := k 0 1 (by norm_num) (by unfold F; norm_num)
-  obtain ⟨x6, l6, u6, h6⟩ := k 1 (33 / 10) (by norm_num) (by unfold F; norm_num)
-  obtain ⟨x7, l7, u7, h7⟩ := k (33 / 10) 5 (by norm_num) (by unfold F; norm_num)
-  obtain ⟨x8, l8, u8, h8⟩ := k 5 10 (by norm_num) (by unfold F; norm_num)
-  obtain ⟨x9, l9, u9, h9⟩ := k 10 100 (by norm_num) (by unfold F; norm_num)
+  obtain ⟨x0, l0, u0, h0⟩ := k (-100) (-1)
+  obtain ⟨x1, l1, u1, h1⟩ := k (-1) (-3 / 10)
+  obtain ⟨x2, l2, u2, h2⟩ := k (-3 / 10) (-1 / 5)
+  obtain ⟨x3, l3, u3, h3⟩ := k (-1 / 5) (-1 / 10)
+  obtain ⟨x4, l4, u4, h4⟩ := k (-1 / 10) 0
+  obtain ⟨x5, l5, u5, h5⟩ := k 0 1
+  obtain ⟨x6, l6, u6, h6⟩ := k 1 (33 / 10)
+  obtain ⟨x7, l7, u7, h7⟩ := k (33 / 10) 5
+  obtain ⟨x8, l8, u8, h8⟩ := k 5 10
+  obtain ⟨x9, l9, u9, h9⟩ := k 10 100
   obtain ⟨r, hr⟩ : ∃ r : Fin 10 → ℝ, r = ![x0, x1, x2, x3, x4, x5, x6, x7, x8, x9] := ⟨_, rfl⟩
   have w : StrictMono r := by
     intro i j G

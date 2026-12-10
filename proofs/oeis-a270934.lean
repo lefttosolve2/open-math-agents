@@ -19,7 +19,7 @@ def pat (s : Bool) (L : List (ℤ × ℤ)) : ℤ → ℤ → Bool :=
 def inBox (L : List (ℤ × ℤ)) : Prop := ∀ p ∈ L, -2 ≤ p.1 ∧ p.1 ≤ 2 ∧ -2 ≤ p.2 ∧ p.2 ≤ 2
 
 lemma pat_far (s : Bool) (L : List (ℤ × ℤ)) (hL : inBox L) (u v : ℤ)
-    (h : ¬(-2 ≤ u ∧ u ≤ 2 ∧ -2 ≤ v ∧ v ≤ 2)) : pat s L u v = s := by
+    (h : ¬(-2 ≤ u ∧ u ≤ 2 ∧ -2 ≤ v ∧ v ≤ 2) := by omega) : pat s L u v = s := by
   unfold pat
   have hm : (u, v) ∉ L := fun hm => h (hL _ hm)
   simp [hm]
@@ -31,18 +31,18 @@ lemma mem_five (x : ℤ) (h1 : -3 ≤ x) (h2 : x ≤ 3) : x ∈ five := by
   simp
   omega
 
-lemma step_pat (code : ℕ) (s s' : Bool) (L L' : List (ℤ × ℤ)) (hL : inBox L) (hL' : inBox L')
-    (hr : code.testBit (s.toNat + 2 * (s.toNat + s.toNat + s.toNat + s.toNat)) = s')
-    (hbox : ∀ x ∈ five, ∀ y ∈ five, step code (pat s L) x y = pat s' L' x y) :
+lemma step_pat (code : ℕ) (s s' : Bool) (L L' : List (ℤ × ℤ)) (hL : inBox L := by unfold inBox; decide) (hL' : inBox L' := by unfold inBox; decide)
+    (hr : code.testBit (s.toNat + 2 * (s.toNat + s.toNat + s.toNat + s.toNat)) = s' := by decide)
+    (hbox : ∀ x ∈ five, ∀ y ∈ five, step code (pat s L) x y = pat s' L' x y := by decide) :
     step code (pat s L) = pat s' L' := by
   funext x y
   by_cases h : (-3 ≤ x ∧ x ≤ 3) ∧ (-3 ≤ y ∧ y ≤ 3)
   · exact hbox x (mem_five x h.1.1 h.1.2) y (mem_five y h.2.1 h.2.2)
-  · rw [pat_far s' L' hL' x y (by omega)]
+  · rw [pat_far s' L' hL' x y]
     unfold step
-    rw [pat_far s L hL x y (by omega), pat_far s L hL (x + 1) y (by omega),
-      pat_far s L hL (x - 1) y (by omega), pat_far s L hL x (y + 1) (by omega),
-      pat_far s L hL x (y - 1) (by omega)]
+    rw [pat_far s L hL x y, pat_far s L hL (x + 1) y,
+      pat_far s L hL (x - 1) y, pat_far s L hL x (y + 1),
+      pat_far s L hL x (y - 1)]
     exact hr
 
 open OMA.S_oeis_a270934 in
@@ -146,29 +146,28 @@ lemma count_false (code t : ℕ) (ht : 2 ≤ t) (L : List (ℤ × ℤ)) (hnd : L
     · simp [h1]
   simp only [key]
 
-
 open OMA.S_oeis_a270934 in
 lemma s0 : cell 221 0 = pat false [(0, 0)] := cell_zero 221
 
 open OMA.S_oeis_a270934 in
 lemma s1 : cell 221 1 = pat true [(0, 0)] := by
   rw [show (1 : ℕ) = 0 + 1 from rfl, cell_succ, s0]
-  exact step_pat 221 false true _ _ (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+  exact step_pat 221 false true _ _
 
 open OMA.S_oeis_a270934 in
 lemma s2 : cell 221 2 = pat false [(-1, 0), (0, -1), (0, 1), (1, 0)] := by
   rw [show (2 : ℕ) = 1 + 1 from rfl, cell_succ, s1]
-  exact step_pat 221 true false _ _ (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+  exact step_pat 221 true false _ _
 
 open OMA.S_oeis_a270934 in
 lemma s3 : cell 221 3 = pat true [(-1, 0), (0, -1), (0, 0), (0, 1), (1, 0)] := by
   rw [show (3 : ℕ) = 2 + 1 from rfl, cell_succ, s2]
-  exact step_pat 221 false true _ _ (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+  exact step_pat 221 false true _ _
 
 open OMA.S_oeis_a270934 in
 lemma s4 : cell 221 4 = pat false [(-2, 0), (-1, 0), (0, -2), (0, -1), (0, 0), (0, 1), (0, 2), (1, 0), (2, 0)] := by
   rw [show (4 : ℕ) = 3 + 1 from rfl, cell_succ, s3]
-  exact step_pat 221 true false _ _ (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+  exact step_pat 221 true false _ _
 
 open OMA.S_oeis_a270934 in
 lemma sper (k : ℕ) : cell 221 (2 * k + 3) = pat true [(-1, 0), (0, -1), (0, 0), (0, 1), (1, 0)] ∧
@@ -178,13 +177,13 @@ lemma sper (k : ℕ) : cell 221 (2 * k + 3) = pat true [(-1, 0), (0, -1), (0, 0)
   | succ k ih =>
     have h1 : cell 221 (2 * (k + 1) + 3) = pat true [(-1, 0), (0, -1), (0, 0), (0, 1), (1, 0)] := by
       rw [show 2 * (k + 1) + 3 = (2 * k + 4) + 1 by ring, cell_succ, ih.2]
-      exact step_pat 221 false true _ _ (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+      exact step_pat 221 false true _ _
     refine ⟨h1, ?_⟩
     rw [show 2 * (k + 1) + 4 = (2 * (k + 1) + 3) + 1 by ring, cell_succ, h1]
-    exact step_pat 221 true false _ _ (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+    exact step_pat 221 true false _ _
 
 open OMA.S_oeis_a270934 in
-lemma on_big (n : ℕ) (hn : 3 ≤ n) :
+lemma on_big (n : ℕ) (hn : 3 ≤ n := by norm_num) :
     ((onCount 221 n : ℕ) : ℚ) = ((1 / 2 : ℚ) + ((-1) / 2 : ℚ) * (-1 : ℚ) ^ n) * (2 * (n : ℚ) + 1) ^ 2
       + ((2 / 1 : ℚ) + (7 / 1 : ℚ) * (-1 : ℚ) ^ n) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
@@ -227,35 +226,27 @@ lemma on_2 : ((onCount 221 2 : ℕ) : ℚ) = 4 := by
 
 open OMA.S_oeis_a270934 in
 lemma on_3 : ((onCount 221 3 : ℕ) : ℚ) = 44 := by
-  rw [on_big 3 (by norm_num)]; norm_num
+  rw [on_big 3]; norm_num
 
 open OMA.S_oeis_a270934 in
 lemma on_4 : ((onCount 221 4 : ℕ) : ℚ) = 9 := by
-  rw [on_big 4 (by norm_num)]; norm_num
+  rw [on_big 4]; norm_num
 
 open OMA.S_oeis_a270934 in
 lemma on_5 : ((onCount 221 5 : ℕ) : ℚ) = 116 := by
-  rw [on_big 5 (by norm_num)]; norm_num
+  rw [on_big 5]; norm_num
 
 open OMA.S_oeis_a270934 in
 lemma on_6 : ((onCount 221 6 : ℕ) : ℚ) = 9 := by
-  rw [on_big 6 (by norm_num)]; norm_num
+  rw [on_big 6]; norm_num
 
 open OMA.S_oeis_a270934 in
 lemma on_7 : ((onCount 221 7 : ℕ) : ℚ) = 220 := by
-  rw [on_big 7 (by norm_num)]; norm_num
+  rw [on_big 7]; norm_num
 
 open OMA.S_oeis_a270934 in
 lemma on_8 : ((onCount 221 8 : ℕ) : ℚ) = 9 := by
-  rw [on_big 8 (by norm_num)]; norm_num
-
-open OMA.S_oeis_a270934 in
-lemma on_9 : ((onCount 221 9 : ℕ) : ℚ) = 356 := by
-  rw [on_big 9 (by norm_num)]; norm_num
-
-open OMA.S_oeis_a270934 in
-lemma on_10 : ((onCount 221 10 : ℕ) : ℚ) = 9 := by
-  rw [on_big 10 (by norm_num)]; norm_num
+  rw [on_big 8]; norm_num
 
 open OMA.S_oeis_a270934 in
 lemma a_q (n : ℕ) : (a n : ℚ) = ((onCount 221 n : ℕ) : ℚ) := by
@@ -300,11 +291,7 @@ lemma a_8 : (a 8 : ℚ) = 9 := by
   rw [a_q, on_8]
 
 open OMA.S_oeis_a270934 in
-lemma a_9 : (a 9 : ℚ) = 356 := by
-  rw [a_q, on_9]
-
-open OMA.S_oeis_a270934 in
-lemma a_cl (n : ℕ) (hn : 3 ≤ n) : (a n : ℚ) = (5 + 13 * (-1 : ℚ) ^ n - 4 * (-1 + (-1 : ℚ) ^ n) * (n : ℚ) - 4 * (-1 + (-1 : ℚ) ^ n) * (n : ℚ) ^ 2) / 2 := by
+lemma a_cl (n : ℕ) (hn : 3 ≤ n := by omega) : (a n : ℚ) = (5 + 13 * (-1 : ℚ) ^ n - 4 * (-1 + (-1 : ℚ) ^ n) * (n : ℚ) - 4 * (-1 + (-1 : ℚ) ^ n) * (n : ℚ) ^ 2) / 2 := by
   have hge : 3 ≤ n := hn
   rw [a_q, on_big n (by omega)]
   ring
@@ -322,20 +309,20 @@ open OMA.S_oeis_a270934 A270934Aux in
 theorem OMA.solution : type_of% @OMA.S_oeis_a270934.main := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro n hn
-    refine (a_cl n (by omega)).trans ?_
+    refine (a_cl n).trans ?_
     ring
   · intro n hn hp
-    refine (a_cl n (by omega)).trans ?_
+    refine (a_cl n).trans ?_
     try rw [Even.neg_one_pow hp]
     ring
   · intro n hn hp
-    refine (a_cl n (by omega)).trans ?_
+    refine (a_cl n).trans ?_
     try rw [Odd.neg_one_pow hp]
     ring
   · intro n hn
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 9 := ⟨n - 9, by omega⟩
     simp only [show m + 9 - 2 = m + 7 by omega, show m + 9 - 4 = m + 5 by omega, show m + 9 - 6 = m + 3 by omega]
-    rw [a_cl (m + 9) (by omega), a_cl (m + 7) (by omega), a_cl (m + 5) (by omega), a_cl (m + 3) (by omega)]
+    rw [a_cl (m + 9), a_cl (m + 7), a_cl (m + 5), a_cl (m + 3)]
     push_cast
     ring
   · have hD : ((1 - PowerSeries.X) ^ 3 * (1 + PowerSeries.X) ^ 3 : PowerSeries ℚ) =
@@ -357,9 +344,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a270934.main := by
     · simp [a_0, a_1, a_2, a_3, a_4, a_5, a_6] <;> norm_num
     · simp [a_1, a_2, a_3, a_4, a_5, a_6, a_7] <;> norm_num
     · simp [a_2, a_3, a_4, a_5, a_6, a_7, a_8] <;> norm_num
-    · have f0 := a_cl (n + 9) (by omega)
-      have f2 := a_cl (n + 7) (by omega)
-      have f4 := a_cl (n + 5) (by omega)
-      have f6 := a_cl (n + 3) (by omega)
+    · have f0 := a_cl (n + 9)
+      have f2 := a_cl (n + 7)
+      have f4 := a_cl (n + 5)
+      have f6 := a_cl (n + 3)
       simp [f0, f2, f4, f6]
       ring

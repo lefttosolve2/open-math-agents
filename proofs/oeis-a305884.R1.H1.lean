@@ -5,9 +5,9 @@ open OMA.R_oeis_a305884_R1
 
 private theorem next_eq (L : List ℕ) (m : ℕ)
     (good : 0 < m ∧ IsSquare m ∧ ∀ T ∈ (L : Multiset ℕ).powerset,
-      T ≠ 0 → ¬ IsSquare (T.sum + m))
+      T ≠ 0 → ¬ IsSquare (T.sum + m) := by decide +kernel)
     (minimal : ∀ k : Fin m, ¬ (0 < k.val ∧ IsSquare k.val ∧
-      ∀ T ∈ (L : Multiset ℕ).powerset, T ≠ 0 → ¬ IsSquare (T.sum + k.val))) : next L = m := by
+      ∀ T ∈ (L : Multiset ℕ).powerset, T ≠ 0 → ¬ IsSquare (T.sum + k.val)) := by decide +kernel) : next L = m := by
   let S : Set ℕ := {k | 0 < k ∧ IsSquare k ∧ ∀ T ∈ (L : Multiset ℕ).powerset,
     T ≠ 0 → ¬ IsSquare (T.sum + k)}
   have h : m ∈ S := good
@@ -18,12 +18,12 @@ private theorem next_eq (L : List ℕ) (m : ℕ)
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 1000000 in
 theorem OMA.solution : OMA.R_oeis_a305884_R1.H1 := by
-  have h1 : next [] = 1 := next_eq _ _ (by decide +kernel) (by decide +kernel)
-  have h2 : next [1] = 1 := next_eq _ _ (by decide +kernel) (by decide +kernel)
-  have h3 : next [1,1] = 1 := next_eq _ _ (by decide +kernel) (by decide +kernel)
-  have h4 : next [1,1,1] = 4 := next_eq _ _ (by decide +kernel) (by decide +kernel)
-  have h5 : next [1,1,1,4] = 16 := next_eq _ _ (by decide +kernel) (by decide +kernel)
-  have h6 : next [1,1,1,4,16] = 25 := next_eq _ _ (by decide +kernel) (by decide +kernel)
-  have h7 : next [1,1,1,4,16,25] = 25 := next_eq _ _ (by decide +kernel) (by decide +kernel)
+  have h1 : next [] = 1 := next_eq _ _
+  have h2 : next [1] = 1 := next_eq _ _
+  have h3 : next [1,1] = 1 := next_eq _ _
+  have h4 : next [1,1,1] = 4 := next_eq _ _
+  have h5 : next [1,1,1,4] = 16 := next_eq _ _
+  have h6 : next [1,1,1,4,16] = 25 := next_eq _ _
+  have h7 : next [1,1,1,4,16,25] = 25 := next_eq _ _
   simp [H1, a, terms, List.getLastD, h1, h2, h3, h4, h5, h6, h7]
 

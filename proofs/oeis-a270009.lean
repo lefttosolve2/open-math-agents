@@ -3,13 +3,12 @@ import Mathlib
 
 namespace CAOEISA270009Aux
 
-
 def pat (b : Bool) (L : List (ℤ × ℤ)) : ℤ → ℤ → Bool := fun i j => if (i, j) ∈ L then !b else b
 
 def inBox (L : List (ℤ × ℤ)) : Prop := ∀ p ∈ L, -2 ≤ p.1 ∧ p.1 ≤ 2 ∧ -2 ≤ p.2 ∧ p.2 ≤ 2
 
 lemma pat_far (b : Bool) (L : List (ℤ × ℤ)) (hL : inBox L) (u v : ℤ)
-    (h : ¬(-2 ≤ u ∧ u ≤ 2 ∧ -2 ≤ v ∧ v ≤ 2)) : pat b L u v = b := by
+    (h : ¬(-2 ≤ u ∧ u ≤ 2 ∧ -2 ≤ v ∧ v ≤ 2) := by omega) : pat b L u v = b := by
   unfold pat
   have hm : (u, v) ∉ L := fun hm => h (hL _ hm)
   simp [hm]
@@ -41,18 +40,18 @@ lemma cell_zero (code : ℕ) : cell code 0 = pat false [(0, 0)] := by
   · have h' : ¬ ((i, j) = ((0 : ℤ), (0 : ℤ))) := fun e => h (Prod.mk.injEq _ _ _ _ |>.mp e)
     simp [h, h']
 
-lemma step_pat (code : ℕ) (b b' : Bool) (L L' : List (ℤ × ℤ)) (hL : inBox L) (hL' : inBox L')
-    (hr : code.testBit (b.toNat + 2 * (b.toNat + b.toNat + b.toNat + b.toNat)) = b')
-    (hbox : ∀ x ∈ seven, ∀ y ∈ seven, nxt code (pat b L) x y = pat b' L' x y) :
+lemma step_pat (code : ℕ) (b b' : Bool) (L L' : List (ℤ × ℤ)) (hL : inBox L := by unfold inBox; decide) (hL' : inBox L' := by unfold inBox; decide)
+    (hr : code.testBit (b.toNat + 2 * (b.toNat + b.toNat + b.toNat + b.toNat)) = b' := by decide)
+    (hbox : ∀ x ∈ seven, ∀ y ∈ seven, nxt code (pat b L) x y = pat b' L' x y := by decide) :
     nxt code (pat b L) = pat b' L' := by
   funext x y
   by_cases h : (-3 ≤ x ∧ x ≤ 3) ∧ (-3 ≤ y ∧ y ≤ 3)
   · exact hbox x (mem_seven x h.1.1 h.1.2) y (mem_seven y h.2.1 h.2.2)
-  · rw [pat_far b' L' hL' x y (by omega)]
+  · rw [pat_far b' L' hL' x y]
     unfold nxt
-    rw [pat_far b L hL x y (by omega), pat_far b L hL (x + 1) y (by omega),
-      pat_far b L hL (x - 1) y (by omega), pat_far b L hL x (y + 1) (by omega),
-      pat_far b L hL x (y - 1) (by omega)]
+    rw [pat_far b L hL x y, pat_far b L hL (x + 1) y,
+      pat_far b L hL (x - 1) y, pat_far b L hL x (y + 1),
+      pat_far b L hL x (y - 1)]
     exact hr
 
 lemma count_single (t : ℕ) (p : ℤ × ℤ)
@@ -158,7 +157,6 @@ lemma onCount_true (code t : ℕ) (L : List (ℤ × ℤ)) (c : ℕ) (hc : L.leng
   simp
   ring
 
-
 open PowerSeries in
 lemma coeff_term (f : ℕ → ℚ) (c : ℚ) (k n : ℕ) :
     coeff n (mk f * (C c * X ^ k)) = if k ≤ n then c * f (n - k) else 0 := by
@@ -171,23 +169,23 @@ lemma st0 : cell 5 0 = pat false [(0, 0)] := cell_zero 5
 open OMA.S_oeis_a270009 in
 lemma st1 : cell 5 1 = pat true [(0, 0)] := by
   rw [show (1 : ℕ) = 0 + 1 from rfl, cell_succ, st0]
-  exact step_pat 5 false true [(0, 0)] [(0, 0)] (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+  exact step_pat 5 false true [(0, 0)] [(0, 0)]
 
 open OMA.S_oeis_a270009 in
 lemma st2 : cell 5 2 = pat false [] := by
   rw [show (2 : ℕ) = 1 + 1 from rfl, cell_succ, st1]
-  exact step_pat 5 true false [(0, 0)] [] (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+  exact step_pat 5 true false [(0, 0)] []
 
 open OMA.S_oeis_a270009 in
 lemma st3 : cell 5 3 = pat true [] := by
   rw [show (3 : ℕ) = 2 + 1 from rfl, cell_succ, st2]
-  exact step_pat 5 false true [] [] (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+  exact step_pat 5 false true [] []
 
 lemma stepAB : nxt 5 (pat false []) = pat true [] :=
-  step_pat 5 false true [] [] (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+  step_pat 5 false true [] []
 
 lemma stepBA : nxt 5 (pat true []) = pat false [] :=
-  step_pat 5 true false [] [] (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+  step_pat 5 true false [] []
 
 open OMA.S_oeis_a270009 in
 lemma stP (m : ℕ) : cell 5 (2 + 2 * m) = pat false [] ∧
@@ -253,7 +251,7 @@ lemma oc_eq (n : ℕ) (hn : 2 ≤ n) : (onCount 5 n : ℚ) = (((1 : ℚ) / 2) + 
     ring
 
 open OMA.S_oeis_a270009 in
-lemma a_eq (n : ℕ) (hn : 2 ≤ n) : (a n : ℚ) = ((4 : ℚ) + (4 : ℚ) * (n : ℚ)) + (-1 : ℚ) ^ n * ((5 : ℚ) + (8 : ℚ) * (n : ℚ) + (4 : ℚ) * (n : ℚ) ^ 2) := by
+lemma a_eq (n : ℕ) (hn : 2 ≤ n := by omega) : (a n : ℚ) = ((4 : ℚ) + (4 : ℚ) * (n : ℚ)) + (-1 : ℚ) ^ n * ((5 : ℚ) + (8 : ℚ) * (n : ℚ) + (4 : ℚ) * (n : ℚ) ^ 2) := by
   unfold a
   push_cast
   rw [oc_eq n hn, oc_eq (n + 1) (by omega), pow_succ]
@@ -293,11 +291,6 @@ lemma av6 : (a 6 : ℚ) = 225 := by
   rw [a_eq 6 (by norm_num)]
   norm_num
 
-open OMA.S_oeis_a270009 in
-lemma av7 : (a 7 : ℚ) = -225 := by
-  rw [a_eq 7 (by norm_num)]
-  norm_num
-
 end CAOEISA270009Aux
 
 set_option maxHeartbeats 1600000 in
@@ -305,22 +298,22 @@ open OMA.S_oeis_a270009 CAOEISA270009Aux in
 theorem OMA.solution : type_of% @OMA.S_oeis_a270009.main := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro n hn
-    rw [a_eq n (by omega)]
+    rw [a_eq n]
     ring
   · intro n hn hp
     have hs : (-1 : ℚ) ^ n = 1 := hp.neg_one_pow
-    rw [a_eq n (by omega), hs]
+    rw [a_eq n, hs]
     ring
   · intro n hn hp
     have hs : (-1 : ℚ) ^ n = -1 := hp.neg_one_pow
-    rw [a_eq n (by omega), hs]
+    rw [a_eq n, hs]
     ring
   · intro n hn
     rcases Nat.lt_or_ge n 7 with h | h
     · omega
     · obtain ⟨m, rfl⟩ : ∃ m, n = m + 7 := ⟨n - 7, by omega⟩
       rw [show m + 7 - 1 = m + 6 from by omega, show m + 7 - 2 = m + 5 from by omega, show m + 7 - 3 = m + 4 from by omega, show m + 7 - 4 = m + 3 from by omega, show m + 7 - 5 = m + 2 from by omega]
-      rw [a_eq (m + 7) (by omega), a_eq (m + 6) (by omega), a_eq (m + 5) (by omega), a_eq (m + 4) (by omega), a_eq (m + 3) (by omega), a_eq (m + 2) (by omega)]
+      rw [a_eq (m + 7), a_eq (m + 6), a_eq (m + 5), a_eq (m + 4), a_eq (m + 3), a_eq (m + 2)]
       push_cast
       ring
   · have hD : (((1 - PowerSeries.X) ^ 2 * (1 + PowerSeries.X) ^ 3) : PowerSeries ℚ) =
@@ -347,6 +340,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a270009.main := by
       rw [if_pos (show 0 ≤ m + 7 from by omega), if_pos (show 1 ≤ m + 7 from by omega), if_pos (show 2 ≤ m + 7 from by omega), if_pos (show 3 ≤ m + 7 from by omega), if_pos (show 4 ≤ m + 7 from by omega), if_pos (show 5 ≤ m + 7 from by omega)]
       rw [if_neg (show ¬ (m + 7 = 0) from by omega), if_neg (show ¬ (m + 7 = 1) from by omega), if_neg (show ¬ (m + 7 = 2) from by omega), if_neg (show ¬ (m + 7 = 3) from by omega), if_neg (show ¬ (m + 7 = 4) from by omega), if_neg (show ¬ (m + 7 = 5) from by omega), if_neg (show ¬ (m + 7 = 6) from by omega)]
       rw [show m + 7 - 0 = m + 7 from by omega, show m + 7 - 1 = m + 6 from by omega, show m + 7 - 2 = m + 5 from by omega, show m + 7 - 3 = m + 4 from by omega, show m + 7 - 4 = m + 3 from by omega, show m + 7 - 5 = m + 2 from by omega]
-      rw [a_eq (m + 7) (by omega), a_eq (m + 6) (by omega), a_eq (m + 5) (by omega), a_eq (m + 4) (by omega), a_eq (m + 3) (by omega), a_eq (m + 2) (by omega)]
+      rw [a_eq (m + 7), a_eq (m + 6), a_eq (m + 5), a_eq (m + 4), a_eq (m + 3), a_eq (m + 2)]
       push_cast
       ring

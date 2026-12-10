@@ -38,20 +38,20 @@ def w (n j : ℕ) : ℤ :=
 open OMA.S_oeis_a267688 in
 lemma a_w (n : ℕ) : a n = ∑ j ∈ Finset.range (2 * n + 1), w n j := rfl
 
-lemma w_on (n j : ℕ) (h : p n ((j : ℤ) - (n : ℤ)) = true) : w n j = 10 ^ (2 * n - j) := by
+lemma w_on (n j : ℕ) (h : p n ((j : ℤ) - (n : ℤ)) = true := by unfold p; rw [decide_eq_true_eq]; omega) : w n j = 10 ^ (2 * n - j) := by
   unfold w
   rw [cellP, h]
   rfl
 
-lemma w_off (n j : ℕ) (h : p n ((j : ℤ) - (n : ℤ)) = false) : w n j = 0 := by
+lemma w_off (n j : ℕ) (h : p n ((j : ℤ) - (n : ℤ)) = false := by unfold p; rw [decide_eq_false_iff_not]; omega) : w n j = 0 := by
   unfold w
   rw [cellP, h]
   rfl
 
 lemma head2 (n : ℕ) (hn : 1 ≤ n) :
     ∑ x ∈ Finset.range 2, w (n + 2) x = 11 * 10 ^ (2 * n + 3) := by
-  rw [Finset.sum_range_succ, Finset.sum_range_one, w_on (n + 2) 0 (by unfold p; rw [decide_eq_true_eq]; omega),
-    w_on (n + 2) 1 (by unfold p; rw [decide_eq_true_eq]; omega), show 2 * (n + 2) - 0 = (2 * n + 3) + 1 by omega,
+  rw [Finset.sum_range_succ, Finset.sum_range_one, w_on (n + 2) 0,
+    w_on (n + 2) 1, show 2 * (n + 2) - 0 = (2 * n + 3) + 1 by omega,
     show 2 * (n + 2) - 1 = 2 * n + 3 by omega, pow_succ]
   ring
 
@@ -70,14 +70,14 @@ lemma main_even (n : ℕ) (hn : 1 ≤ n) (h : n % 2 = 0) :
       constructor <;> intro h' <;> omega
     rw [e, show 2 * (n + 2) - (2 + j) = (2 * n - j) + 2 by omega, pow_add]
     split_ifs <;> ring
-  rw [Finset.sum_congr rfl hm, w_off n (2 * n) (by unfold p; rw [decide_eq_false_iff_not]; omega), w_on (n + 2) (2 + 2 * n) (by unfold p; rw [decide_eq_true_eq]; omega)]
+  rw [Finset.sum_congr rfl hm, w_off n (2 * n), w_on (n + 2) (2 + 2 * n)]
   rw [show 2 * (n + 2) - (2 + 2 * n) = 2 by omega]
   norm_num
 
 lemma tail_even (n : ℕ) (hn : 1 ≤ n) (h : n % 2 = 0) :
     ∑ x ∈ Finset.range 2, w (n + 2) (2 + (2 * n + 1 + x)) = 0 := by
-  rw [Finset.sum_range_succ, Finset.sum_range_one, w_off (n + 2) (2 + (2 * n + 1 + 0)) (by unfold p; rw [decide_eq_false_iff_not]; omega),
-    w_off (n + 2) (2 + (2 * n + 1 + 1)) (by unfold p; rw [decide_eq_false_iff_not]; omega)]
+  rw [Finset.sum_range_succ, Finset.sum_range_one, w_off (n + 2) (2 + (2 * n + 1 + 0)),
+    w_off (n + 2) (2 + (2 * n + 1 + 1))]
   
   norm_num
 
@@ -103,14 +103,14 @@ lemma main_odd (n : ℕ) (hn : 1 ≤ n) (h : n % 2 = 1) :
       constructor <;> intro h' <;> omega
     rw [e, show 2 * (n + 2) - (2 + j) = (2 * n - j) + 2 by omega, pow_add]
     split_ifs <;> ring
-  rw [Finset.sum_congr rfl hm, w_off n (2 * n) (by unfold p; rw [decide_eq_false_iff_not]; omega), w_off (n + 2) (2 + 2 * n) (by unfold p; rw [decide_eq_false_iff_not]; omega)]
+  rw [Finset.sum_congr rfl hm, w_off n (2 * n), w_off (n + 2) (2 + 2 * n)]
   
   norm_num
 
 lemma tail_odd (n : ℕ) (hn : 1 ≤ n) (h : n % 2 = 1) :
     ∑ x ∈ Finset.range 2, w (n + 2) (2 + (2 * n + 1 + x)) = 10 := by
-  rw [Finset.sum_range_succ, Finset.sum_range_one, w_on (n + 2) (2 + (2 * n + 1 + 0)) (by unfold p; rw [decide_eq_true_eq]; omega),
-    w_off (n + 2) (2 + (2 * n + 1 + 1)) (by unfold p; rw [decide_eq_false_iff_not]; omega)]
+  rw [Finset.sum_range_succ, Finset.sum_range_one, w_on (n + 2) (2 + (2 * n + 1 + 0)),
+    w_off (n + 2) (2 + (2 * n + 1 + 1))]
   rw [show 2 * (n + 2) - (2 + (2 * n + 1 + 0)) = 1 by omega]
   norm_num
 
@@ -174,7 +174,7 @@ lemma aQ2 (m : ℕ) : ((a (2 * m + 1) : ℚ) = (110 * (100 : ℚ) ^ (2 * m + 1) 
       ring
 
 open OMA.S_oeis_a267688 in
-lemma aQ (n : ℕ) (hn : 1 ≤ n) : (a n : ℚ) = (110 * (100 : ℚ) ^ n - 10 * (10 : ℚ) ^ n - 55 - 45 * (-1 : ℚ) ^ n) / 99 := by
+lemma aQ (n : ℕ) (hn : 1 ≤ n := by omega) : (a n : ℚ) = (110 * (100 : ℚ) ^ n - 10 * (10 : ℚ) ^ n - 55 - 45 * (-1 : ℚ) ^ n) / 99 := by
   rcases Nat.even_or_odd n with he | ho
   · obtain ⟨m, rfl⟩ : ∃ m, n = 2 * m + 2 := ⟨(n - 2) / 2, by have := Nat.even_iff.mp he; omega⟩
     exact (aQ2 m).2
@@ -208,7 +208,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267688.main := by
   · intro n hn
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 5 := ⟨n - 5, by omega⟩
     simp only [show m + 5 - 1 = m + 4 by omega, show m + 5 - 2 = m + 3 by omega, show m + 5 - 3 = m + 2 by omega, show m + 5 - 4 = m + 1 by omega]
-    rw [aQ (m + 5) (by omega), aQ (m + 4) (by omega), aQ (m + 3) (by omega), aQ (m + 2) (by omega), aQ (m + 1) (by omega)]
+    rw [aQ (m + 5), aQ (m + 4), aQ (m + 3), aQ (m + 2), aQ (m + 1)]
     push_cast
     ring
   · have hD : ((1 - X) * (1 + X) * (1 - 10 * X) * (1 - 100 * X) : PowerSeries ℚ) =
@@ -226,10 +226,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267688.main := by
     · norm_num [e0, e1, e2]
     · norm_num [e0, e1, e2, e3]
     · norm_num [e0, e1, e2, e3, e4]
-    · have f1 := aQ (n + 1) (by omega)
-      have f2 := aQ (n + 2) (by omega)
-      have f3 := aQ (n + 3) (by omega)
-      have f4 := aQ (n + 4) (by omega)
-      have f5 := aQ (n + 5) (by omega)
+    · have f1 := aQ (n + 1)
+      have f2 := aQ (n + 2)
+      have f3 := aQ (n + 3)
+      have f4 := aQ (n + 4)
+      have f5 := aQ (n + 5)
       simp [show n + 5 - 1 = n + 4 by omega, show n + 5 - 2 = n + 3 by omega, show n + 5 - 3 = n + 2 by omega, show n + 5 - 4 = n + 1 by omega, f1, f2, f3, f4, f5]
       ring

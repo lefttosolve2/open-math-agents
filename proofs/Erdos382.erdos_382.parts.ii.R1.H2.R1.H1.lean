@@ -2,11 +2,10 @@ import OMAReductions.R_Erdos382_erdos_382_parts_ii_R1_H2_R1
 
 -- Independent finite witness: p = 1247209, product interval [p²-9, p²+3].
 -- Every integer in the interval has all prime factors ≤ p.
--- Credit: @jaredwilder
 
 private lemma small_divisor {q m bound : ℕ} (hq : q.Prime) (hd : q ∣ m)
-    (factors : List ℕ) (hfac : m = factors.prod)
-    (hsmall : ∀ a ∈ factors, 0 < a ∧ a ≤ bound) : q ≤ bound := by
+    (factors : List ℕ) (hfac : m = factors.prod := by norm_num)
+    (hsmall : ∀ a ∈ factors, 0 < a ∧ a ≤ bound := by decide) : q ≤ bound := by
   rw [hfac] at hd
   obtain ⟨a, ha, hqa⟩ := (hq.prime.dvd_prod_iff).1 hd
   exact (Nat.le_of_dvd (hsmall a ha).1 hqa).trans (hsmall a ha).2
@@ -38,19 +37,19 @@ private theorem independent_interval :
     have hmlo : 1555530289672 ≤ m := (Finset.mem_Icc.mp hm).1
     have hmhi : m ≤ 1555530289684 := (Finset.mem_Icc.mp hm).2
     interval_cases m
-    · exact small_divisor hq hqm [2,2,2,61,10223,311803] (by norm_num) (by decide)
-    · exact small_divisor hq hqm [223,69761,99991] (by norm_num) (by decide)
-    · exact small_divisor hq hqm [2,3,19,29,47,1933,5179] (by norm_num) (by decide)
-    · exact small_divisor hq hqm [5,5,23,3889,695621] (by norm_num) (by decide)
-    · exact small_divisor hq hqm [2,2,11,59,199,199,15131] (by norm_num) (by decide)
-    · exact small_divisor hq hqm [3,3,3,7,13,197,487,6599] (by norm_num) (by decide)
-    · exact small_divisor hq hqm [2,409,139487,13633] (by norm_num) (by decide)
-    · exact small_divisor hq hqm [1039,30881,48481] (by norm_num) (by decide)
-    · exact small_divisor hq hqm [2,2,2,2,3,5,157,331,124721] (by norm_num) (by decide)
-    · exact small_divisor hq hqm [1247209,1247209] (by norm_num) (by decide)
-    · exact small_divisor hq hqm [2,17,352589,129757] (by norm_num) (by decide)
-    · exact small_divisor hq hqm [3,41,97,3691,35323] (by norm_num) (by decide)
-    · exact small_divisor hq hqm [2,2,7,7,93103,85243] (by norm_num) (by decide)
+    · exact small_divisor hq hqm [2,2,2,61,10223,311803]
+    · exact small_divisor hq hqm [223,69761,99991]
+    · exact small_divisor hq hqm [2,3,19,29,47,1933,5179]
+    · exact small_divisor hq hqm [5,5,23,3889,695621]
+    · exact small_divisor hq hqm [2,2,11,59,199,199,15131]
+    · exact small_divisor hq hqm [3,3,3,7,13,197,487,6599]
+    · exact small_divisor hq hqm [2,409,139487,13633]
+    · exact small_divisor hq hqm [1039,30881,48481]
+    · exact small_divisor hq hqm [2,2,2,2,3,5,157,331,124721]
+    · exact small_divisor hq hqm [1247209,1247209]
+    · exact small_divisor hq hqm [2,17,352589,129757]
+    · exact small_divisor hq hqm [3,41,97,3691,35323]
+    · exact small_divisor hq hqm [2,2,7,7,93103,85243]
   have hmax : P.maxPrimeFac = 1247209 :=
     Nat.maxPrimeFac_eq_of_dvd_of_le P 1247209 hpos hp hdiv hbound
   unfold Erdos382.LargestPrimeRepeated
