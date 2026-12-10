@@ -1090,65 +1090,9 @@ end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
-open scoped Topology BigOperators ComplexConjugate
-namespace ThreeTorus
-namespace PassagePackets
-variable {ι : Type*} (F : PassagePackets ι)
-variable {F}
-end PassagePackets
-end ThreeTorus
-end
-end
-section
-noncomputable section
-open Set Function Filter MeasureTheory
-open scoped Topology BigOperators ComplexConjugate
-namespace ThreeTorus
-namespace PassagePackets
-variable {ι κ : Type*} (F : PassagePackets ι)
-end PassagePackets
-end ThreeTorus
-end
-end
-section
-noncomputable section
-open Set Function Filter MeasureTheory
-open scoped Topology BigOperators
-namespace ThreeTorus
-namespace PassagePackets
-variable {ι : Type*} (F : PassagePackets ι)
-end PassagePackets
-end ThreeTorus
-end
-end
-section
-noncomputable section
-open Set Function Filter MeasureTheory
-open scoped Topology BigOperators
-namespace ThreeTorus
-namespace PassagePackets
-variable {ι : Type*} (F : PassagePackets ι)
-end PassagePackets
-end ThreeTorus
-end
-end
-section
-noncomputable section
-open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
 namespace ThreeTorus
 universe u
-end ThreeTorus
-end
-end
-section
-noncomputable section
-open Set Function Filter MeasureTheory
-open scoped Topology BigOperators
-namespace ThreeTorus
-namespace PassagePackets
-variable {ι : Type*} (F : PassagePackets ι)
-end PassagePackets
 end ThreeTorus
 end
 end
@@ -1175,18 +1119,6 @@ open scoped Topology ComplexConjugate
 namespace ThreeTorus
 abbrev phaseHaar : Measure UnitAddCircle := AddCircle.haarAddCircle
 end ThreeTorus
-noncomputable section
-open MeasureTheory Complex
-open scoped BigOperators ComplexConjugate
-noncomputable section
-open MeasureTheory Complex
-open scoped Topology BigOperators ComplexConjugate
-namespace ThreeTorus
-variable {X : Type*} [MeasurableSpace X] {mu : Measure X} [SigmaFinite mu]
-variable [TopologicalSpace X] [CompactSpace X] [SecondCountableTopology X] [BorelSpace X] [IsFiniteMeasure mu]
-end ThreeTorus
-end
-end
 end
 end
 end
@@ -1314,17 +1246,6 @@ end OAI
 namespace OAI
 section
 noncomputable section
-open Set Function Filter MeasureTheory
-open scoped Topology BigOperators ComplexConjugate
-namespace ThreeTorus
-namespace PassagePackets
-variable {ι κ : Type*}
-end PassagePackets
-end ThreeTorus
-end
-end
-section
-noncomputable section
 open Set Function MeasureTheory
 open scoped Topology BigOperators
 namespace ThreeTorus
@@ -1420,110 +1341,8 @@ lemma exists_uniform_laurent {Ψ : UnitAddCircle → ℂ} (hΨ : Continuous Ψ)
 end ThreeTorus
 end
 end
-section
-noncomputable section
-open MeasureTheory Set Function Filter
-open scoped ENNReal NNReal Topology BigOperators ComplexConjugate
-namespace ThreeTorus
-section FinitePacket
-variable {ι : Type*} [Fintype ι] [MeasurableSpace ι] [MeasurableSingletonClass ι]
-end FinitePacket
-end ThreeTorus
-end
-end
-section
-noncomputable section
-open Set Function Filter MeasureTheory
-open scoped BigOperators ENNReal
-namespace ThreeTorus
-namespace PassagePackets
-variable {ι : Type*} [Fintype ι] (F : PassagePackets ι)
-end PassagePackets
-end ThreeTorus
-end
-end
-section
-noncomputable section
-open MeasureTheory Filter
-open scoped Topology
-namespace ThreeTorus
-variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-end ThreeTorus
-end
-end
-section
-noncomputable section
-open Set Function Filter MeasureTheory
-open scoped BigOperators ENNReal
-namespace ThreeTorus
-section
-variable {ι : Type*} [Fintype ι] [MeasurableSpace ι] [MeasurableSingletonClass ι]
-end
-end ThreeTorus
-end
-end
-section
-noncomputable section
-open Set Function Filter MeasureTheory
-open scoped BigOperators ENNReal
-namespace ThreeTorus
-namespace PassagePackets
-variable {ι κ : Type*} [Fintype ι] [Fintype κ]
-end PassagePackets
-end ThreeTorus
-end
-end
-section
-noncomputable section
-open Function Set MeasureTheory
-open scoped BigOperators ComplexConjugate ENNReal
-namespace ThreeTorus
-variable {ι : Type*} [Fintype ι]
-end ThreeTorus
-end
-end
-section
-noncomputable section
-open Set Function MeasureTheory
-open scoped BigOperators ComplexConjugate ENNReal
-namespace ThreeTorus
-variable {ι : Type} [Fintype ι] (F : PassagePackets ι)
-end ThreeTorus
-end
-end
 end OAI
 namespace OAI
-section
-noncomputable section
-open Set Function Filter MeasureTheory
-open scoped Topology BigOperators ENNReal
-namespace ThreeTorus
-variable {d : Type*} [Fintype d]
-end ThreeTorus
-end
-end
-section
-noncomputable section
-open Set Function MeasureTheory
-open scoped BigOperators ComplexConjugate
-namespace ThreeTorus
-namespace PassagePackets
-variable {ι κ : Type*} [Fintype ι] [Fintype κ]
-end PassagePackets
-end ThreeTorus
-end
-end
-section
-noncomputable section
-open Set Function Filter MeasureTheory
-open scoped BigOperators ComplexConjugate ENNReal
-namespace ThreeTorus
-namespace RealPacketFamily
-variable (F : RealPacketFamily)
-end RealPacketFamily
-end ThreeTorus
-end
-end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
@@ -1534,15 +1353,6 @@ lemma physicalDist_continuous_comp (α : Equiv.Perm TripleTorus) (hc : Continuou
     physicalDist (f ∘ α) (g ∘ α)=physicalDist f g := by
   unfold physicalDist physicalError
   exact congrArg Real.sqrt (hm.integral_comp (hc.measurableEmbedding α.injective) (fun x => ‖f x-g x‖^2))
-end ThreeTorus
-end
-end
-section
-noncomputable section
-open Set Function Filter MeasureTheory
-open scoped Topology BigOperators ComplexConjugate
-namespace ThreeTorus
-variable {d : Type*} [Fintype d]
 end ThreeTorus
 end
 end
@@ -1560,39 +1370,6 @@ end
 end
 end OAI
 namespace OAI
-section
-noncomputable section
-open MeasureTheory Set Function Filter
-open scoped ENNReal NNReal Topology BigOperators ComplexConjugate
-namespace ThreeTorus
-section FinitePacket
-variable {ι : Type*} [Fintype ι] [MeasurableSpace ι] [MeasurableSingletonClass ι]
-end FinitePacket
-end ThreeTorus
-end
-end
-section
-noncomputable section
-open MeasureTheory Set Function Filter
-open scoped ENNReal NNReal Topology BigOperators ComplexConjugate
-namespace ThreeTorus
-section FinitePacket
-variable {ι : Type*} [Fintype ι] [MeasurableSpace ι] [MeasurableSingletonClass ι]
-end FinitePacket
-end ThreeTorus
-end
-end
-section
-noncomputable section
-open Set Function Filter MeasureTheory
-open scoped Topology ENNReal NNReal BigOperators ComplexConjugate
-namespace ThreeTorus
-section Padding
-variable {ι : Type*} [Fintype ι] [MeasurableSpace ι] [MeasurableSingletonClass ι]
-end Padding
-end ThreeTorus
-end
-end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
@@ -1619,31 +1396,6 @@ end ColoredState
 end ThreeTorus
 end
 end
-section
-noncomputable section
-open Set Function Filter MeasureTheory
-open scoped Topology BigOperators ComplexConjugate ENNReal
-namespace ThreeTorus
-namespace MeasurablePackets
-variable (F : MeasurablePackets)
-end MeasurablePackets
-namespace ColoredState
-variable {n : ℕ} (C : ColoredState (Fin n))
-end ColoredState
-end ThreeTorus
-end
-end
-section
-noncomputable section
-open Set Function MeasureTheory
-open scoped BigOperators ComplexConjugate ENNReal
-namespace ThreeTorus
-namespace MeasurablePackets
-variable (F : MeasurablePackets)
-end MeasurablePackets
-end ThreeTorus
-end
-end
 end OAI
 namespace OAI
 section
@@ -1651,9 +1403,6 @@ noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators ComplexConjugate
 namespace ThreeTorus
-namespace ActualColoredBlocks
-variable {m : ℕ} {C E : ColoredState (Fin m)} {k : ℕ} {α : Equiv.Perm TripleTorus}
-end ActualColoredBlocks
 lemma integral_blockPreviousError_eq {m : ℕ} {p : Fin m → UnitAddCircle → ℝ}
     (hc : ∀ r, Continuous (p r)) (b : Fin m → ℂ) {A : UnitAddCircle → ℂ}
     (hA : Continuous A) (k : ℕ) :
