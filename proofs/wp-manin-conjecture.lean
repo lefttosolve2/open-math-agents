@@ -35,19 +35,10 @@ theorem prim2 (v : Fin 2 → ℤ) (h : Primitive v) (h0 : v 0 = 0) : (v 1).natAb
   rw [huniv] at h
   simpa [h0] using h
 
-theorem disproof_aux : ¬ (∀ (n d : ℕ), 1 ≤ d → d ≤ n →
-      ∀ F : MvPolynomial (Fin (n + 1)) ℚ, F.IsHomogeneous d →
-        (∀ z : Fin (n + 1) → ℂ, z ≠ 0 → evalC F z = 0 →
-          ∃ i, evalC (MvPolynomial.pderiv i F) z ≠ 0) →
-        (∀ G : MvPolynomial (Fin (n + 1)) ℚ, (∃ e : ℕ, G.IsHomogeneous e) →
-          (∀ v : Fin (n + 1) → ℤ, Primitive v → evalQ F v = 0 → evalQ G v = 0) →
-          (∀ z : Fin (n + 1) → ℂ, z ≠ 0 → evalC F z = 0 → evalC G z = 0)) →
-        ∃ ρ : ℕ, ∃ Gs : Set (MvPolynomial (Fin (n + 1)) ℚ),
-          (∀ g ∈ Gs, ∃ e : ℕ, g.IsHomogeneous e) ∧
-          (∃ v : Fin (n + 1) → ℤ, Primitive v ∧ evalQ F v = 0 ∧ (∀ g ∈ Gs, evalQ g v ≠ 0)) ∧
-          ∃ c : ℝ, 0 < c ∧
-            Asymptotics.IsEquivalent Filter.atTop (countFn F Gs (n + 1 - d))
-              (fun B : ℝ => c * B * (Real.log B) ^ (ρ - 1))) := by
+end OMA.S_wp_manin_conjecture
+
+open OMA.S_wp_manin_conjecture in
+theorem OMA.disproof : ¬ (type_of% @OMA.S_wp_manin_conjecture.main) := by
   intro h
   have hsmooth : ∀ z : Fin 2 → ℂ, z ≠ 0 → evalC (MvPolynomial.X 0 : MvPolynomial (Fin 2) ℚ) z = 0 →
       ∃ i, evalC (MvPolynomial.pderiv i (MvPolynomial.X 0 : MvPolynomial (Fin 2) ℚ)) z ≠ 0 := by
@@ -115,7 +106,3 @@ theorem disproof_aux : ¬ (∀ (n d : ℕ), 1 ≤ d → d ≤ n →
   obtain ⟨B, hB⟩ := (hu.eventually_ge_atTop 2).exists
   have := hbound B
   linarith
-
-end OMA.S_wp_manin_conjecture
-
-theorem OMA.disproof : ¬ (type_of% @OMA.S_wp_manin_conjecture.main) := OMA.S_wp_manin_conjecture.disproof_aux

@@ -1,7 +1,5 @@
 import OMAStatements.S_arxiv_1806_05271
 
-
-
 /-!
 A counterexample to Conjecture 1.5 of DeBiasio, Krueger and Sarkozy,
 Large monochromatic components in multicolored bipartite graphs,
@@ -22,7 +20,6 @@ with one vertex transferred between two right types.
 Credit: @MattGaiser. Statement formalization: @SudharsanAnimations, PR #71824.
 -/
 
-namespace D6Bip
 open Finset
 open OMA.S_arxiv_1806_05271
 
@@ -115,7 +112,6 @@ theorem fiber_count : ∀ (c : Fin 3) (a : Fin 4),
     (univ.filter (fun v : V => label v c = a)).card ≤ 26 := by
   decide +kernel
 
-
 theorem ncard_pred {α : Type*} [Fintype α] (P : α → Prop) [DecidablePred P] :
     {a | P a}.ncard = (univ.filter P).card := by
   classical
@@ -200,21 +196,9 @@ theorem component_bound (i : Fin 3) (C : (colorGraph G coloring i).ConnectedComp
     _ = (univ.filter (fun v : V => label v i = label u i)).card := ncard_pred _
     _ ≤ 26 := fiber_count i (label u i)
 
-
-theorem root_disproof : ¬ (
-    ∀ (r m n : ℕ) (H : SimpleGraph (Fin m ⊕ Fin n)), 3 ≤ r → 0 < m + n →
-      IsXYBipartite H →
-      (∀ x : Fin m, r * n < (r + 1) * degXY H x) →
-      (∀ y : Fin n, r * m < (r + 1) * degYX H y) →
-      ∀ c : H.edgeSet → Fin r, ∃ (i : Fin r) (C : (colorGraph H c i).ConnectedComponent),
-        m + n ≤ r * C.supp.ncard) := by
+theorem OMA.disproof : ¬ (type_of% @OMA.S_arxiv_1806_05271.main) := by
   intro hall
   obtain ⟨i,C,hC⟩ := hall 3 40 40 G (by omega) (by omega) bipartite
     left_degrees right_degrees coloring
   have hb := component_bound i C
   omega
-
-end D6Bip
-
-theorem OMA.disproof : ¬ (type_of% @OMA.S_arxiv_1806_05271.main) :=
-  D6Bip.root_disproof

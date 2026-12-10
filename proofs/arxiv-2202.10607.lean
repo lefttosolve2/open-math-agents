@@ -1,11 +1,7 @@
 import OMAStatements.S_arxiv_2202_10607
-import Mathlib
-
 -- Proposition 1, case 2(a) of arXiv:2202.10607. With Q(z) = (z - 1) P(z) = z^(q+1) - (1+δ) z^J + δ,
 -- the intermediate value theorem gives a negative real root r of Q, and R = -r satisfies
 -- R^(q+1) = (1+δ) R^J + δ. Any root z of P has |z|^(q+1) ≤ (1+δ) |z|^J + δ, which forces |z| ≤ R.
-
-namespace OMA.Proof_arxiv_2202_10607
 
 open OMA.S_arxiv_2202_10607
 
@@ -19,10 +15,7 @@ theorem key (J q : ℕ) (δ : ℝ) (hJq : J ≤ q) (z : ℂ) :
   have h2 := mul_geom_sum z J
   linear_combination h1 - (1 + (δ : ℂ)) * h2
 
-theorem main_proof : ∀ (J q : ℕ) (δ : ℝ), J < q → Odd J → Even q → 0 < δ →
-    ∃ r : ℝ, r < 0 ∧ P J q δ (r : ℂ) = 0 ∧
-      (∀ z : ℂ, P J q δ z = 0 → ‖z‖ ≤ -r) ∧
-      (∀ ρ : ℝ, 0 < ρ → P J q δ (ρ : ℂ) = 0 → ρ < -r) := by
+theorem OMA.solution : type_of% @OMA.S_arxiv_2202_10607.main := by
   intro J q δ hJq hJ hq hδ
   have hJ1 : 1 ≤ J := hJ.pos
   have hq1 : Odd (q + 1) := hq.add_one
@@ -107,8 +100,3 @@ theorem main_proof : ∀ (J q : ℕ) (δ : ℝ), J < q → Odd J → Even q → 
         exact Complex.ofReal_injective this
       rw [h] at hreal
       linarith
-
-end OMA.Proof_arxiv_2202_10607
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_2202_10607.main :=
-  OMA.Proof_arxiv_2202_10607.main_proof

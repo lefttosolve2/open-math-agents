@@ -1,12 +1,8 @@
 import OMAStatements.S_arxiv_2201_10878
-import Mathlib
-
 -- Genus 0 part of the Corollary in arXiv:2201.10878. The candidate n = [d = 1] - [d = 2]
 -- satisfies the recursion: reindexing by m = d/k, only m = 1 (weight 1/d) and, for even d,
 -- m = 2 (weight -2/d) contribute, giving (-1)^{d-1}/d. Conversely the k = 1 term of the
 -- recursion is g d itself, so by strong induction any solution agrees with n on d ≥ 1.
-
-namespace OMA.Proof_arxiv_2201_10878
 
 open Finset
 
@@ -40,10 +36,7 @@ lemma n_rel (d : ℕ) (hd : 1 ≤ d) :
       rw [he, show 2 * e + 1 - 1 = 2 * e by omega, pow_mul]
       simp
 
-theorem main_proof : ∀ g : ℕ → ℚ,
-    (∀ d : ℕ, 1 ≤ d →
-      ∑ k ∈ d.divisors, (k : ℚ)⁻¹ * g (d / k) = (-1) ^ (d - 1) / d) ↔
-    (g 1 = 1 ∧ g 2 = -1 ∧ ∀ d : ℕ, 3 ≤ d → g d = 0) := by
+theorem OMA.solution : type_of% @OMA.S_arxiv_2201_10878.main := by
   intro g
   constructor
   · intro hrel
@@ -81,8 +74,3 @@ theorem main_proof : ∀ g : ℕ → ℚ,
     · rw [h, h1]; simp [n]
     · rw [h, h2]; simp [n]
     · rw [h3 _ h]; simp [n, show d / k ≠ 1 by omega, show d / k ≠ 2 by omega]
-
-end OMA.Proof_arxiv_2201_10878
-
-open OMA.Proof_arxiv_2201_10878 in
-theorem OMA.solution : type_of% @OMA.S_arxiv_2201_10878.main := main_proof
