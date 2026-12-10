@@ -9,8 +9,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_284413.main := by
     rw [Matrix.mul_sub, trace_sub, ← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.trace_mul_comm (v * B) u, ← Matrix.mul_assoc]
   simp only [h]
   constructor
-  · rintro ⟨rfl,rfl⟩ A B
-    simp [sub_eq_add_neg]
+  · aesop
   · intro H
     constructor
     · ext i j

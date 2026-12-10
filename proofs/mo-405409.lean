@@ -14,7 +14,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_405409.main := by
       intro σ _
       rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with hσ | hσ
       · simp [hσ]
-      · simp [hσ, ZMod.neg_eq_self_mod_two]
+      · simp_all
     rw [hp, Int.cast_zero, hk] at h
     push_cast at h
     have htwo : (2 : ZMod 2) = 0 := by decide
@@ -26,4 +26,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_405409.main := by
       simpa only [Finset.abs_prod, Matrix.of_apply] using
         (Finset.abs_sum_le_sum_abs (fun σ : Equiv.Perm (Fin n) => ∏ i, A (σ i) i) Finset.univ)
     rw [h] at hle
-    exact abs_eq_zero.mp (le_antisymm hle (abs_nonneg _))
+    grind

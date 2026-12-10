@@ -19,7 +19,7 @@ lemma measurable_bin (K : ℕ) : Measurable (bin K) := by
 
 lemma measurable_snap (K : ℕ) : Measurable (snap K) := by
   unfold snap
-  fun_prop (disch := exact measurable_bin _)
+  fun_prop
 
 lemma tendsto_snap (u : ℝ) : Tendsto (fun K => snap K u) atTop (𝓝 |u|) := by
   have hl : ∀ᶠ K : ℕ in atTop, |u| ≤ (K:ℝ)+1 := by
@@ -33,7 +33,7 @@ lemma tendsto_snap (u : ℝ) : Tendsto (fun K => snap K u) atTop (𝓝 |u|) := b
     have hfloor : ⌊((K:ℝ)+1)*|u|⌋₊ ≤ (K+1)^2 := by
       apply Nat.floor_le_of_le
       push_cast
-      nlinarith [mul_le_mul_of_nonneg_left hK h.le]
+      nlinarith
     simp only [snap,bin,min_eq_left hfloor]
     have h1 := Nat.floor_le (show 0 ≤ ((K:ℝ)+1)*|u| by positivity)
     have h2 := Nat.lt_floor_add_one (((K:ℝ)+1)*|u|)
@@ -81,8 +81,7 @@ theorem integral_snap (μ : Measure α) {f h : α → ℝ} (hf : Integrable f μ
     unfold w snap
     congr 1
     ring
-  · intro j _ hj
-    simp [S,Set.indicator_of_notMem,hj.symm]
+  · aesop
   · simp
 
 end OMA.S_mo_386650
@@ -105,14 +104,12 @@ theorem fourier_cos {f : ℝ → ℝ} (hf : Integrable f) (he : ∀ x, f (-x) = 
   let phase (x : ℝ) := Complex.exp (((-(t*x) : ℝ) : ℂ) * Complex.I)
   have hi : Integrable (fun x => phase x * (f x : ℂ)) := by
     refine hf.ofReal.bdd_mul (c := 1) ?_ ?_
-    · exact (show Continuous phase by unfold phase; fun_prop).aestronglyMeasurable
+    · fun_prop
     · filter_upwards with x
       exact (Complex.norm_exp_ofReal_mul_I _).le
   have ho : (∫ x : ℝ, Real.sin (-(t*x)) * f x) = 0 := by
     let s := fun x : ℝ => Real.sin (-(t*x)) * f x
-    have h : ∀ x, s (-x) = -s x := by
-      intro x
-      simp only [s, he x, mul_neg, neg_neg, Real.sin_neg, neg_mul]
+    have h : ∀ x, s (-x) = -s x := by aesop
     have eq := integral_neg_eq_self (μ := volume) s
     change (∫ x : ℝ, s (-x)) = ∫ x : ℝ, s x at eq
     simp only [h, integral_neg] at eq
@@ -135,28 +132,6 @@ theorem fourier_cos {f : ℝ → ℝ} (hf : Integrable f) (he : ∀ x, f (-x) = 
     change (phase x * (f x : ℂ)).im = _
     simp only [phase, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, mul_zero, zero_add,
       Complex.exp_ofReal_mul_I_im]
-
-
-theorem mathlib_fourier_cos {f : ℝ → ℝ} (hf : Integrable f) (he : ∀ x, f (-x) = f x)
-    (ω : ℝ) :
-    FourierTransform.fourier (fun x => (f x : ℂ)) ω =
-      ((∫ x : ℝ, f x * Real.cos ((2 * Real.pi * ω) * |x|) : ℝ) : ℂ) := by
-  rw [Real.fourier_real_eq_integral_exp_smul, ← fourier_cos hf he]
-  apply integral_congr_ae
-  filter_upwards with x
-  simp only [smul_eq_mul]
-  rw [show -2 * Real.pi * x * ω = -(2 * Real.pi * ω * x) by ring]
-
-
-
-
-
-
-
-
-
-
-
 
 
 theorem radialWeight_integrable {f : ℝ → ℝ}
@@ -220,7 +195,7 @@ theorem count_criterion {n : ℕ} (D : Set ℝ) (hD : IsClosed D) (F : ℝ → �
     have hs : ∀ᶠ δ : ℝ in 𝓝 0, ∀ i j, i ≠ j → δ ≤ |x i - x j| := by
       refine eventually_all.mpr fun i => eventually_all.mpr fun j => ?_
       by_cases hij : i = j
-      · exact .of_forall fun _ h => (h hij).elim
+      · simp_all
       · have hp : 0 < |x i-x j| := abs_pos.mpr (sub_ne_zero.mpr (hxi.ne hij))
         filter_upwards [gt_mem_nhds hp] with δ hδ _
         exact hδ.le
@@ -244,7 +219,7 @@ theorem count_criterion {n : ℕ} (D : Set ℝ) (hD : IsClosed D) (F : ℝ → �
       have hpos : δ ≤ |x i-x j| :=
         le_of_tendsto_of_tendsto' tendsto_const_nhds ((ht i).sub (ht j)).abs fun k => hy2 (φ k) i j hne
       rw [hij, sub_self, abs_zero] at hpos
-      exact (not_le_of_gt hδ) hpos
+      grind
     · intro i
       refine ⟨hD.mem_of_tendsto (ht i) (.of_forall fun k => (hy1 (φ k) i).1), ?_⟩
       have htE := (he (B:ℝ)).comp hφ.tendsto_atTop
@@ -253,12 +228,9 @@ theorem count_criterion {n : ℕ} (D : Set ℝ) (hD : IsClosed D) (F : ℝ → �
         let v := y (φ k) i
         have ha := hb (B:ℝ) v (by simpa [v] using (hy1 (φ k) i).2.1) (φ k)
         have hb' := (hy1 (φ k) i).2.2
-        calc
-          |F v| = |F v - P (φ k) v + P (φ k) v| := by ring_nf
-          _ ≤ |F v-P (φ k) v| + |P (φ k) v| := abs_add_le _ _
-          _ ≤ _ := add_le_add ha hb'
+        grind
       have hend : |F (x i)| ≤ 0 + 0 := le_of_tendsto_of_tendsto' hlim (htE.add htE) hbound
-      exact abs_nonpos_iff.mp (by simpa using hend)
+      grind
 
 end OMA.S_mo_386650
 end
@@ -279,8 +251,7 @@ private lemma int_cos (hf : Integrable f μ) {g : α → ℝ} (hg : Measurable g
 theorem continuous_signal (hf : Integrable f μ) (hh : Measurable h) :
     Continuous (signal μ f h) := by
   apply continuous_of_dominated (bound := fun x => |f x|)
-  · intro t
-    exact (int_cos hf (measurable_const.mul hh.abs)).aestronglyMeasurable
+  · fun_prop
   · intro t
     filter_upwards with x
     simpa [Real.norm_eq_abs,abs_mul] using mul_le_mul_of_nonneg_left (Real.abs_cos_le_one (t*|h x|)) (abs_nonneg (f x))
@@ -288,9 +259,7 @@ theorem continuous_signal (hf : Integrable f μ) (hh : Measurable h) :
   · filter_upwards with x
     fun_prop
 
-private lemma cap_bound (u z : ℝ) : |min 2 (|u| * |z|)| ≤ 2 := by
-  rw [abs_of_nonneg (le_min (by norm_num) (by positivity))]
-  exact min_le_left _ _
+private lemma cap_bound (u z : ℝ) : |min 2 (|u| * |z|)| ≤ 2 := by grind
 
 private lemma int_err (hf : Integrable f μ) (hh : Measurable h) (B : ℝ) (K : ℕ) :
     Integrable (fun x => |f x| * min 2 (|B| * abs (snap K (h x)-|h x|))) μ := by

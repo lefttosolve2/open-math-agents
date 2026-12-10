@@ -39,18 +39,11 @@ private lemma eval_quartic_eq_zero_iff {R r : ℝ} (hr : 0 < r) (hrR : r < R)
   unfold onTorus
   constructor
   · intro h
-    have hsq : (dot q q + R ^ 2 - r ^ 2) ^ 2 = (2 * R * ρ) ^ 2 := by
-      have : 4 * R ^ 2 * (q.x ^ 2 + q.y ^ 2) = (2 * R * ρ) ^ 2 := by
-        rw [← hρ_sq]; ring
-      linarith
+    have hsq : (dot q q + R ^ 2 - r ^ 2) ^ 2 = (2 * R * ρ) ^ 2 := by grind
     have heq : dot q q + R ^ 2 - r ^ 2 = 2 * R * ρ := by
       nlinarith
     nlinarith [hdot_eq]
-  · intro h
-    have heq : dot q q + R ^ 2 - r ^ 2 = 2 * R * ρ := by
-      nlinarith [hdot_eq]
-    rw [heq, ← hρ_sq]
-    ring
+  · grind
 
 private lemma mayHit_of_onTorus {R r : ℝ} (hr : 0 < r) (hrR : r < R)
     {p d : Vec} (hd : 0 < dot d d) {t : ℝ} (ht : onTorus R r (atParam p d t)) :
@@ -73,21 +66,18 @@ private lemma mayHit_of_onTorus {R r : ℝ} (hr : 0 < r) (hrR : r < R)
   set a := dot d d
   set b := dot p d
   set disc := b ^ 2 - a * (dot p p - (R + r) ^ 2)
-  have hsq_le : (a * t + b) ^ 2 ≤ disc := by
-    have : a * dot q q ≤ a * (R + r) ^ 2 := mul_le_mul_of_nonneg_left hdot_le hd.le
-    nlinarith [hquad]
+  have hsq_le : (a * t + b) ^ 2 ≤ disc := by nlinarith
   have hdisc_nn : 0 ≤ disc := le_trans (sq_nonneg _) hsq_le
   refine ⟨hdisc_nn, ?_⟩
   have habs_le : |a * t + b| ≤ Real.sqrt disc := by
     rw [← Real.sqrt_sq_eq_abs]
-    exact Real.sqrt_le_sqrt hsq_le
+    simp_all
   have hident : a * p.z - b * d.z = a * q.z - (a * t + b) * d.z := by
     simp only [q, atParam]; ring
   rw [hident]
   calc |a * q.z - (a * t + b) * d.z|
       ≤ |a * q.z| + |(a * t + b) * d.z| := abs_sub _ _
-    _ = a * |q.z| + |a * t + b| * |d.z| := by
-        rw [abs_mul, abs_mul, abs_of_pos hd]
+    _ = a * |q.z| + |a * t + b| * |d.z| := by grind
     _ ≤ a * r + |d.z| * Real.sqrt disc := by
         have h1 : a * |q.z| ≤ a * r := mul_le_mul_of_nonneg_left hqz hd.le
         have h2 : |a * t + b| * |d.z| ≤ Real.sqrt disc * |d.z| :=

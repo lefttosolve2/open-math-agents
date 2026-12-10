@@ -45,7 +45,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_372806.main) := by
   simp only [map_mul, map_add, map_one, map_pow, aeval_X, aeval_C, map_multiset_prod,
     Multiset.map_map, Function.comp_def, map_sub] at e
   rw [hr, zero_mul] at e
-  have habs : 1 < |r| := by rw [abs_of_neg (by linarith)]; linarith
+  have habs : 1 < |r| := by grind
   have hfac : ∀ a ∈ A, (1 : ℝ) - r ^ a ≠ 0 := by
     intro a ha h0
     have h2 : r ^ a = 1 := (sub_eq_zero.mp h0).symm
@@ -53,11 +53,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_372806.main) := by
     rw [abs_pow] at h1
     have : 1 < |r| ^ a := one_lt_pow₀ habs (Nat.pos_iff_ne_zero.mp (hA a ha))
     linarith
-  have hprod : (A.map (fun a => (1 : ℝ) - r ^ a)).prod ≠ 0 := by
-    apply Multiset.prod_ne_zero
-    intro hmem
-    obtain ⟨a, ha, h0⟩ := Multiset.mem_map.mp hmem
-    exact hfac a ha h0
-  have hr0 : r ≠ 0 := by intro h0; rw [h0] at hr1; norm_num at hr1
+  have hprod : (A.map (fun a => (1 : ℝ) - r ^ a)).prod ≠ 0 := by simp_all
+  have hr0 : r ≠ 0 := by grind
   have hK' : (algebraMap ℤ ℝ K) ≠ 0 := by simpa using hK
-  exact (mul_ne_zero (mul_ne_zero hK' (pow_ne_zero _ hr0)) hprod) e.symm
+  simp_all
