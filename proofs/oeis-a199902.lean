@@ -4,8 +4,6 @@ namespace OMA.S_oeis_a199902
 
 open PowerSeries
 
-
-
 section ZeroSum
 
 open PowerSeries
@@ -271,7 +269,7 @@ theorem count_chain (K n : ℕ) (Rc : Fin 3 → Fin 3 → Prop) [DecidableRel Rc
 noncomputable def Mc (p q n : ℕ) : ℤ :=
   if p ≤ q * n then coeff (q * n - p) (Pn n ^ (p + q)) else 0
 
-lemma coeff_mono (p q z K n : ℕ) (hK : p + q + z = K) :
+lemma coeff_mono (p q z K n : ℕ) (hK : p + q + z = K := by norm_num) :
     coeff (K * n) (Gn n 1 ^ p * Gn n 2 ^ q * Gn n 0 ^ z) = Mc p q n := by
   have e : Gn n 1 ^ p * Gn n 2 ^ q * Gn n 0 ^ z =
       X ^ ((n * p + n * z) + p) * Pn n ^ (p + q) := by
@@ -376,7 +374,7 @@ lemma Mc_closed (p q n : ℕ) (hp : 1 ≤ p) (hq : 1 ≤ q) (hn : 1 ≤ n) :
     push_cast
     ring
 
-lemma Mc_zero_right (p n : ℕ) (hp : 1 ≤ p) : Mc p 0 n = 0 := by
+lemma Mc_zero_right (p n : ℕ) (hp : 1 ≤ p := by norm_num) : Mc p 0 n = 0 := by
   unfold Mc
   rw [if_neg (by omega)]
 
@@ -851,29 +849,29 @@ lemma M_4_3 (n : ℕ) (hn : 1 ≤ n) :
   ring
 
 /-- Hardin's polynomial, for n ≥ 1. -/
-theorem poly (n : ℕ) (hn : 1 ≤ n) : (a n : ℚ) = 151 / 180 * (n : ℚ) ^ 6 + 163 / 15 * (n : ℚ) ^ 5
+theorem poly (n : ℕ) (hn : 1 ≤ n := by omega) : (a n : ℚ) = 151 / 180 * (n : ℚ) ^ 6 + 163 / 15 * (n : ℚ) ^ 5
     + 377 / 9 * (n : ℚ) ^ 4 + 395 / 6 * (n : ℚ) ^ 3 + 7429 / 180 * (n : ℚ) ^ 2 + 93 / 10 * (n : ℚ)
     + 1 := by
   have h := a_coeff n
   rw [pattern (Gn n)] at h
   simp only [map_add, coeff_natCast_mul] at h
-  rw [coeff_mono 0 0 7 (6 + 1) n (by norm_num), coeff_mono 0 1 6 (6 + 1) n (by norm_num),
-    coeff_mono 0 2 5 (6 + 1) n (by norm_num), coeff_mono 0 3 4 (6 + 1) n (by norm_num),
-    coeff_mono 0 4 3 (6 + 1) n (by norm_num), coeff_mono 1 0 6 (6 + 1) n (by norm_num),
-    coeff_mono 1 1 5 (6 + 1) n (by norm_num), coeff_mono 1 2 4 (6 + 1) n (by norm_num),
-    coeff_mono 1 3 3 (6 + 1) n (by norm_num), coeff_mono 1 4 2 (6 + 1) n (by norm_num),
-    coeff_mono 2 0 5 (6 + 1) n (by norm_num), coeff_mono 2 1 4 (6 + 1) n (by norm_num),
-    coeff_mono 2 2 3 (6 + 1) n (by norm_num), coeff_mono 2 3 2 (6 + 1) n (by norm_num),
-    coeff_mono 2 4 1 (6 + 1) n (by norm_num), coeff_mono 3 0 4 (6 + 1) n (by norm_num),
-    coeff_mono 3 1 3 (6 + 1) n (by norm_num), coeff_mono 3 2 2 (6 + 1) n (by norm_num),
-    coeff_mono 3 3 1 (6 + 1) n (by norm_num), coeff_mono 3 4 0 (6 + 1) n (by norm_num),
-    coeff_mono 4 0 3 (6 + 1) n (by norm_num), coeff_mono 4 1 2 (6 + 1) n (by norm_num),
-    coeff_mono 4 2 1 (6 + 1) n (by norm_num), coeff_mono 4 3 0 (6 + 1) n (by norm_num)] at h
+  rw [coeff_mono 0 0 7 (6 + 1) n, coeff_mono 0 1 6 (6 + 1) n,
+    coeff_mono 0 2 5 (6 + 1) n, coeff_mono 0 3 4 (6 + 1) n,
+    coeff_mono 0 4 3 (6 + 1) n, coeff_mono 1 0 6 (6 + 1) n,
+    coeff_mono 1 1 5 (6 + 1) n, coeff_mono 1 2 4 (6 + 1) n,
+    coeff_mono 1 3 3 (6 + 1) n, coeff_mono 1 4 2 (6 + 1) n,
+    coeff_mono 2 0 5 (6 + 1) n, coeff_mono 2 1 4 (6 + 1) n,
+    coeff_mono 2 2 3 (6 + 1) n, coeff_mono 2 3 2 (6 + 1) n,
+    coeff_mono 2 4 1 (6 + 1) n, coeff_mono 3 0 4 (6 + 1) n,
+    coeff_mono 3 1 3 (6 + 1) n, coeff_mono 3 2 2 (6 + 1) n,
+    coeff_mono 3 3 1 (6 + 1) n, coeff_mono 3 4 0 (6 + 1) n,
+    coeff_mono 4 0 3 (6 + 1) n, coeff_mono 4 1 2 (6 + 1) n,
+    coeff_mono 4 2 1 (6 + 1) n, coeff_mono 4 3 0 (6 + 1) n] at h
   rw [Mc_zero_zero n, Mc_zero_left 1 n (by norm_num) hn,
     Mc_zero_left 2 n (by norm_num) hn, Mc_zero_left 3 n (by norm_num) hn,
-    Mc_zero_left 4 n (by norm_num) hn, Mc_zero_right 1 n (by norm_num),
-    Mc_zero_right 2 n (by norm_num), Mc_zero_right 3 n (by norm_num),
-    Mc_zero_right 4 n (by norm_num)] at h
+    Mc_zero_left 4 n (by norm_num) hn, Mc_zero_right 1 n,
+    Mc_zero_right 2 n, Mc_zero_right 3 n,
+    Mc_zero_right 4 n] at h
   have hq : (a n : ℚ) = ((a n : ℤ) : ℚ) := by norm_cast
   rw [hq, h]
   push_cast
@@ -881,9 +879,9 @@ theorem poly (n : ℕ) (hn : 1 ≤ n) : (a n : ℚ) = 151 / 180 * (n : ℚ) ^ 6 
     M_2_4 n hn, M_3_1 n hn, M_3_2 n hn, M_3_3 n hn, M_3_4 n hn, M_4_1 n hn, M_4_2 n hn, M_4_3 n hn]
   ring
 
-lemma val (n v : ℕ) (hn : 1 ≤ n) (h : 151 / 180 * (n : ℚ) ^ 6 + 163 / 15 * (n : ℚ) ^ 5
+lemma val (n v : ℕ) (hn : 1 ≤ n := by norm_num) (h : 151 / 180 * (n : ℚ) ^ 6 + 163 / 15 * (n : ℚ) ^ 5
     + 377 / 9 * (n : ℚ) ^ 4 + 395 / 6 * (n : ℚ) ^ 3 + 7429 / 180 * (n : ℚ) ^ 2 + 93 / 10 * (n : ℚ)
-    + 1 = v) : a n = v := by
+    + 1 = v := by norm_num) : a n = v := by
   have e := poly n hn
   rw [h] at e
   exact_mod_cast e
@@ -891,10 +889,10 @@ lemma val (n v : ℕ) (hn : 1 ≤ n) (h : 151 / 180 * (n : ℚ) ^ 6 + 163 / 15 *
 /-- The values a(1..7). -/
 theorem small : a 1 = 171 ∧ a 2 = 1783 ∧ a 3 = 8823 ∧ a 4 = 30199 ∧ a 5 = 82555 ∧ a 6 = 193689 ∧
     a 7 = 406575 :=
-  ⟨val 1 171 (by norm_num) (by norm_num), val 2 1783 (by norm_num) (by norm_num),
-    val 3 8823 (by norm_num) (by norm_num), val 4 30199 (by norm_num) (by norm_num),
-    val 5 82555 (by norm_num) (by norm_num), val 6 193689 (by norm_num) (by norm_num),
-    val 7 406575 (by norm_num) (by norm_num)⟩
+  ⟨val 1 171, val 2 1783,
+    val 3 8823, val 4 30199,
+    val 5 82555, val 6 193689,
+    val 7 406575⟩
 
 /-- Barker's recurrence, for n > 7. -/
 theorem recurrence (n : ℕ) (hn : 7 < n) :
@@ -905,9 +903,9 @@ theorem recurrence (n : ℕ) (hn : 7 < n) :
     - 6 = q + 2 by omega, show q + 8 - 7 = q + 1 by omega]
   apply Int.cast_injective (α := ℚ)
   push_cast
-  rw [poly (q + 8) (by omega), poly (q + 7) (by omega), poly (q + 6) (by omega),
-    poly (q + 5) (by omega), poly (q + 4) (by omega), poly (q + 3) (by omega),
-    poly (q + 2) (by omega), poly (q + 1) (by omega)]
+  rw [poly (q + 8), poly (q + 7), poly (q + 6),
+    poly (q + 5), poly (q + 4), poly (q + 3),
+    poly (q + 2), poly (q + 1)]
   push_cast
   ring
 
@@ -944,26 +942,6 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X
       + 8 = 5 by omega, show ¬ q + 8 = 6 by omega, show ¬ q + 8 = 7 by omega, if_true, if_false]
     rw [h]
     ring
-
-/-- Controls: the entry's terms a(1..26). -/
-theorem controls : a 1 = 171 ∧ a 2 = 1783 ∧ a 3 = 8823 ∧ a 4 = 30199 ∧ a 5 = 82555 ∧
-    a 6 = 193689 ∧ a 7 = 406575 ∧ a 8 = 783989 ∧ a 9 = 1413739 ∧ a 10 = 2414499 ∧ a 11 = 3942247 ∧
-    a 12 = 6197307 ∧ a 13 = 9431995 ∧ a 14 = 13958869 ∧ a 15 = 20159583 ∧ a 16 = 28494345 ∧
-    a 17 = 39511979 ∧ a 18 = 53860591 ∧ a 19 = 72298839 ∧ a 20 = 95707807 ∧ a 21 = 125103483 ∧
-    a 22 = 161649841 ∧ a 23 = 206672527 ∧ a 24 = 261673149 ∧ a 25 = 328344171 ∧ a 26 = 408584411 :=
-  ⟨val 1 171 (by norm_num) (by norm_num), val 2 1783 (by norm_num) (by norm_num),
-    val 3 8823 (by norm_num) (by norm_num), val 4 30199 (by norm_num) (by norm_num),
-    val 5 82555 (by norm_num) (by norm_num), val 6 193689 (by norm_num) (by norm_num),
-    val 7 406575 (by norm_num) (by norm_num), val 8 783989 (by norm_num) (by norm_num),
-    val 9 1413739 (by norm_num) (by norm_num), val 10 2414499 (by norm_num) (by norm_num),
-    val 11 3942247 (by norm_num) (by norm_num), val 12 6197307 (by norm_num) (by norm_num),
-    val 13 9431995 (by norm_num) (by norm_num), val 14 13958869 (by norm_num) (by norm_num),
-    val 15 20159583 (by norm_num) (by norm_num), val 16 28494345 (by norm_num) (by norm_num),
-    val 17 39511979 (by norm_num) (by norm_num), val 18 53860591 (by norm_num) (by norm_num),
-    val 19 72298839 (by norm_num) (by norm_num), val 20 95707807 (by norm_num) (by norm_num),
-    val 21 125103483 (by norm_num) (by norm_num), val 22 161649841 (by norm_num) (by norm_num),
-    val 23 206672527 (by norm_num) (by norm_num), val 24 261673149 (by norm_num) (by norm_num),
-    val 25 328344171 (by norm_num) (by norm_num), val 26 408584411 (by norm_num) (by norm_num)⟩
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :

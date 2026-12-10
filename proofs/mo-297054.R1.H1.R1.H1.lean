@@ -24,7 +24,6 @@ Architecture (pure-moduli 0-angle denominator-free Schur reduction):
      between 13 certified rational knots, each proved by exact integer 2D Bernstein certificates.
 -/
 
--- Credit: @carterleffen
 
 namespace Krzyz4
 
@@ -37,7 +36,7 @@ open OMA.R_mo_297054_R1_H1_R1 (dat dcongr zbase zstep dmul dmul2 lim_one)
 private lemma bern1_2 (t a b p : ℝ) (h0 : a ≤ t) (h1 : t ≤ b)
     (M : ℝ) (hM : 0 < M) (c0 c1 c2 : ℕ)
     (heq : M * p = (b - t) ^ 2 * (c0 : ℝ) + (b - t) * (t - a) * (c1 : ℝ) +
-      (t - a) ^ 2 * (c2 : ℝ)) : 0 ≤ p := by
+      (t - a) ^ 2 * (c2 : ℝ) := by push_cast; ring) : 0 ≤ p := by
   have ha : 0 ≤ t - a := sub_nonneg.2 h0
   have hb : 0 ≤ b - t := sub_nonneg.2 h1
   have hrhs : 0 ≤ M * p := by rw [heq]; positivity
@@ -46,7 +45,7 @@ private lemma bern1_2 (t a b p : ℝ) (h0 : a ≤ t) (h1 : t ≤ b)
 private lemma bern1_3 (t a b p : ℝ) (h0 : a ≤ t) (h1 : t ≤ b)
     (M : ℝ) (hM : 0 < M) (c0 c1 c2 c3 : ℕ)
     (heq : M * p = (b - t) ^ 3 * (c0 : ℝ) + (b - t) ^ 2 * (t - a) * (c1 : ℝ) +
-      (b - t) * (t - a) ^ 2 * (c2 : ℝ) + (t - a) ^ 3 * (c3 : ℝ)) : 0 ≤ p := by
+      (b - t) * (t - a) ^ 2 * (c2 : ℝ) + (t - a) ^ 3 * (c3 : ℝ) := by push_cast; ring) : 0 ≤ p := by
   have ha : 0 ≤ t - a := sub_nonneg.2 h0
   have hb : 0 ≤ b - t := sub_nonneg.2 h1
   have hrhs : 0 ≤ M * p := by rw [heq]; positivity
@@ -56,7 +55,7 @@ private lemma bern1_4 (t a b p : ℝ) (h0 : a ≤ t) (h1 : t ≤ b)
     (M : ℝ) (hM : 0 < M) (c0 c1 c2 c3 c4 : ℕ)
     (heq : M * p = (b - t) ^ 4 * (c0 : ℝ) + (b - t) ^ 3 * (t - a) * (c1 : ℝ) +
       (b - t) ^ 2 * (t - a) ^ 2 * (c2 : ℝ) + (b - t) * (t - a) ^ 3 * (c3 : ℝ) +
-      (t - a) ^ 4 * (c4 : ℝ)) : 0 ≤ p := by
+      (t - a) ^ 4 * (c4 : ℝ) := by push_cast; ring) : 0 ≤ p := by
   have ha : 0 ≤ t - a := sub_nonneg.2 h0
   have hb : 0 ≤ b - t := sub_nonneg.2 h1
   have hrhs : 0 ≤ M * p := by rw [heq]; positivity
@@ -125,7 +124,7 @@ private def PA_poly (U Q R sgn lam r0 y : ℝ) : ℝ :=
 private lemma pb_prune (U x y a c : ℝ) (hU : 0 ≤ U) (ha : 0 ≤ a) (hc : 0 ≤ c)
     (hx0 : a ≤ x) (hy0 : c ≤ y) (hy1 : y ≤ 1)
     (hB : x * (U + y) ^ 2 ≤ (1 - y) ^ 2)
-    (hcontra : (1 - c) ^ 2 < a * (U + c) ^ 2) : False := by
+    (hcontra : (1 - c) ^ 2 < a * (U + c) ^ 2 := by norm_num) : False := by
   have h1 : (U + c) ^ 2 ≤ (U + y) ^ 2 := by nlinarith
   have h2 : (1 - y) ^ 2 ≤ (1 - c) ^ 2 := by nlinarith
   nlinarith [mul_le_mul_of_nonneg_left h1 ha, mul_le_mul_of_nonneg_right hx0 (sq_nonneg (U + y))]
@@ -133,7 +132,7 @@ private lemma pb_prune (U x y a c : ℝ) (hU : 0 ≤ U) (ha : 0 ≤ a) (hc : 0 �
 private lemma pa_prune (U r0 y b d : ℝ) (hU : 0 ≤ U) (hr0 : 0 ≤ r0) (hy0 : 0 ≤ y)
     (hr1 : r0 ≤ b) (hy1 : y ≤ d)
     (hA : 1 - y ≤ r0 * (U + y))
-    (hcontra : b * (U + d) < 1 - d) : False := by
+    (hcontra : b * (U + d) < 1 - d := by norm_num) : False := by
   nlinarith [mul_le_mul_of_nonneg_left (show U + y ≤ U + d by linarith) hr0,
              mul_le_mul_of_nonneg_right hr1 (show 0 ≤ U + d by linarith)]
 
@@ -149,7 +148,7 @@ private lemma pb_box (U Q R W sgn th x y a b c d : ℝ)
       (b - x) * (x - a) * ((d - y) ^ 3 * (c10 : ℝ) + (d - y) ^ 2 * (y - c) * (c11 : ℝ) +
                            (d - y) * (y - c) ^ 2 * (c12 : ℝ) + (y - c) ^ 3 * (c13 : ℝ)) +
       (x - a) ^ 2 * ((d - y) ^ 3 * (c20 : ℝ) + (d - y) ^ 2 * (y - c) * (c21 : ℝ) +
-                     (d - y) * (y - c) ^ 2 * (c22 : ℝ) + (y - c) ^ 3 * (c23 : ℝ))) :
+                     (d - y) * (y - c) ^ 2 * (c22 : ℝ) + (y - c) ^ 3 * (c23 : ℝ)) := by simp only [PB_poly]; push_cast; ring) :
     PB_poly U Q R sgn 0 x y ≤ W := by
   have hnonneg := bern23 x y a b c d (W - PB_poly U Q R sgn th x y) hx0 hx1 hy0 hy1 M hM
     c00 c01 c02 c03 c10 c11 c12 c13 c20 c21 c22 c23 heq
@@ -178,7 +177,7 @@ private lemma pa_box (U Q R W sgn lam r0 y a b c d : ℝ)
       (b - r0) * (r0 - a) ^ 3 * ((d - y) ^ 3 * (c30 : ℝ) + (d - y) ^ 2 * (y - c) * (c31 : ℝ) +
                                  (d - y) * (y - c) ^ 2 * (c32 : ℝ) + (y - c) ^ 3 * (c33 : ℝ)) +
       (r0 - a) ^ 4 * ((d - y) ^ 3 * (c40 : ℝ) + (d - y) ^ 2 * (y - c) * (c41 : ℝ) +
-                      (d - y) * (y - c) ^ 2 * (c42 : ℝ) + (y - c) ^ 3 * (c43 : ℝ))) :
+                      (d - y) * (y - c) ^ 2 * (c42 : ℝ) + (y - c) ^ 3 * (c43 : ℝ)) := by simp only [PA_poly]; push_cast; ring) :
     PA_poly U Q R sgn 0 r0 y ≤ W := by
   have hnonneg := bern43 r0 y a b c d (W - PA_poly U Q R sgn lam r0 y) hr0 hr1 hy0 hy1 M hM
     c00 c01 c02 c03 c10 c11 c12 c13 c20 c21 c22 c23 c30 c31 c32 c33 c40 c41 c42 c43 heq
@@ -412,35 +411,35 @@ private lemma knot_mid (r0 r1 r2 : ℝ) (hr0a : 0 ≤ r0) (hr0b : r0 ≤ 1)
     have hy_ge : 0 ≤ y := hy0
     have hy_le : y ≤ 1 := hy1
     rcases le_total y (3 / 5) with hyL0 | hyR0
-    · exact pb_box (1 / 4) (11 / 8) (1 / 3) 1 1 0 x y 0 (1 / 3) 0 (3 / 5) hx0 hx1 hy0 hyL0 hx_le hy_ge (by norm_num) hB 1296 (by norm_num) 0 0 14580 14580 16875 29700 28215 7614 15250 31800 24330 2596 (by simp only [PB_poly]; push_cast; ring)
-    · exact pb_box (1 / 4) (11 / 8) (1 / 3) 1 1 1 x y 0 (1 / 3) (3 / 5) 1 hx0 hx1 hyR0 hy1 hx_le hy_ge (by norm_num) hB 192 (by norm_num) 378 22950 44550 20250 2691 38835 67725 28125 3626 21690 31350 11750 (by simp only [PB_poly]; push_cast; ring)
+    · exact pb_box (1 / 4) (11 / 8) (1 / 3) 1 1 0 x y 0 (1 / 3) 0 (3 / 5) hx0 hx1 hy0 hyL0 hx_le hy_ge (by norm_num) hB 1296 (by norm_num) 0 0 14580 14580 16875 29700 28215 7614 15250 31800 24330 2596
+    · exact pb_box (1 / 4) (11 / 8) (1 / 3) 1 1 1 x y 0 (1 / 3) (3 / 5) 1 hx0 hx1 hyR0 hy1 hx_le hy_ge (by norm_num) hB 192 (by norm_num) 378 22950 44550 20250 2691 38835 67725 28125 3626 21690 31350 11750
   · intro x y hx0 hx1 hy0 hy1 hB
     have hx_le : x ≤ 1 := hx1
     have hy_ge : 0 ≤ y := hy0
     have hy_le : y ≤ 1 := hy1
     rcases le_total y (1 / 2) with hyL0 | hyR0
-    · exact pb_box (1 / 4) (11 / 8) (1 / 3) 1 (-1) 0 x y (1 / 3) 1 0 (1 / 2) hx0 hx1 hy0 hyL0 hx_le hy_ge (by norm_num) hB 24 (by norm_num) 122 273 216 41 462 1107 756 39 288 864 864 288 (by simp only [PB_poly]; push_cast; ring)
+    · exact pb_box (1 / 4) (11 / 8) (1 / 3) 1 (-1) 0 x y (1 / 3) 1 0 (1 / 2) hx0 hx1 hy0 hyL0 hx_le hy_ge (by norm_num) hB 24 (by norm_num) 122 273 216 41 462 1107 756 39 288 864 864 288
     · rcases le_total x (2 / 3) with hxL1 | hxR1
-      · exact pb_box (1 / 4) (11 / 8) (1 / 3) 1 (-1) 1 x y (1 / 3) (2 / 3) (1 / 2) 1 hx0 hxL1 hyR0 hy1 hx_le hy_ge (by norm_num) hB 6 (by norm_num) 14 264 486 188 101 498 639 158 119 399 414 104 (by simp only [PB_poly]; push_cast; ring)
-      · exact False.elim (pb_prune (1 / 4) x y (2 / 3) (1 / 2) (by norm_num) (by norm_num) (by norm_num) hxR1 hyR0 hy_le hB (by norm_num))
+      · exact pb_box (1 / 4) (11 / 8) (1 / 3) 1 (-1) 1 x y (1 / 3) (2 / 3) (1 / 2) 1 hx0 hxL1 hyR0 hy1 hx_le hy_ge (by norm_num) hB 6 (by norm_num) 14 264 486 188 101 498 639 158 119 399 414 104
+      · exact False.elim (pb_prune (1 / 4) x y (2 / 3) (1 / 2) (by norm_num) (by norm_num) (by norm_num) hxR1 hyR0 hy_le hB)
   · intro r0 y hr0 hr1 hy0 hy1 hA
     have hr_ge : 0 ≤ r0 := hr0
     have hy_ge : 0 ≤ y := hy0
     rcases le_total y (1 / 2) with hyL0 | hyR0
-    · exact False.elim (pa_prune (1 / 4) r0 y (7 / 12) (1 / 2) (by norm_num) hr_ge hy_ge hr1 hyL0 hA (by norm_num))
+    · exact False.elim (pa_prune (1 / 4) r0 y (7 / 12) (1 / 2) (by norm_num) hr_ge hy_ge hr1 hyL0 hA)
     · rcases le_total y (3 / 4) with hyL1 | hyR1
-      · exact pa_box (1 / 4) (11 / 8) (1 / 3) 1 1 0 r0 y 0 (7 / 12) (1 / 2) (3 / 4) hr0 hr1 hyR0 hyL1 (by norm_num) hA 7203 (by norm_num) 2239488 6220800 6034176 2115072 6345216 17044992 16806528 6428160 5344704 12751776 12690432 5832000 1500768 1918944 1592280 1531296 396248 553194 416109 334118 (by simp only [PA_poly]; push_cast; ring)
-      · exact pa_box (1 / 4) (11 / 8) (1 / 3) 1 1 0 r0 y 0 (7 / 12) (3 / 4) 1 hr0 hr1 hyR1 hy1 (by norm_num) hA 7203 (by norm_num) 2115072 6656256 7464960 2985984 6428160 21762432 26956800 11943936 5832000 22301568 31974048 16053120 1531296 7595496 13925376 8218368 334118 1588599 2898174 1718648 (by simp only [PA_poly]; push_cast; ring)
+      · exact pa_box (1 / 4) (11 / 8) (1 / 3) 1 1 0 r0 y 0 (7 / 12) (1 / 2) (3 / 4) hr0 hr1 hyR0 hyL1 (by norm_num) hA 7203 (by norm_num) 2239488 6220800 6034176 2115072 6345216 17044992 16806528 6428160 5344704 12751776 12690432 5832000 1500768 1918944 1592280 1531296 396248 553194 416109 334118
+      · exact pa_box (1 / 4) (11 / 8) (1 / 3) 1 1 0 r0 y 0 (7 / 12) (3 / 4) 1 hr0 hr1 hyR1 hy1 (by norm_num) hA 7203 (by norm_num) 2115072 6656256 7464960 2985984 6428160 21762432 26956800 11943936 5832000 22301568 31974048 16053120 1531296 7595496 13925376 8218368 334118 1588599 2898174 1718648
   · intro r0 y hr0 hr1 hy0 hy1 hA
     have hr_ge : 0 ≤ r0 := by linarith
     have hy_ge : 0 ≤ y := hy0
     rcases le_total y (1 / 2) with hyL0 | hyR0
-    · exact pa_box (1 / 4) (11 / 8) (1 / 3) 1 (-1) 0 r0 y (4 / 7) 1 0 (1 / 2) hr0 hr1 hy0 hyL0 (by norm_num) hA 486 (by norm_num) 88976 166344 71403 11657 343112 640752 267666 31262 499800 997983 507150 77763 323792 755286 539196 132398 76832 230496 230496 76832 (by simp only [PA_poly]; push_cast; ring)
+    · exact pa_box (1 / 4) (11 / 8) (1 / 3) 1 (-1) 0 r0 y (4 / 7) 1 0 (1 / 2) hr0 hr1 hy0 hyL0 (by norm_num) hA 486 (by norm_num) 88976 166344 71403 11657 343112 640752 267666 31262 499800 997983 507150 77763 323792 755286 539196 132398 76832 230496 230496 76832
     · rcases le_total y (3 / 4) with hyL1 | hyR1
       · rcases le_total r0 (11 / 14) with hrL2 | hrR2
-        · exact pa_box (1 / 4) (11 / 8) (1 / 3) 1 (-1) 0 r0 y (4 / 7) (11 / 14) (1 / 2) (3 / 4) hr0 hrL2 hyR0 hyL1 (by norm_num) hA 243 (by norm_num) 746048 1072320 842640 657344 2492480 2363712 715920 1371584 3863856 3478824 28656 1130160 3426704 4851744 2102748 1094192 1319648 2706594 2003019 702248 (by simp only [PA_poly]; push_cast; ring)
-        · exact pa_box (1 / 4) (11 / 8) (1 / 3) 1 (-1) 0 r0 y (11 / 14) 1 (1 / 2) (3 / 4) hrR2 hr1 hyR0 hyL1 (by norm_num) hA 243 (by norm_num) 1319648 2706594 2003019 702248 7130480 16801008 13921404 4523792 14975184 39326616 35484624 11418960 14071232 39941664 38262336 12490688 4917248 14751744 14751744 4917248 (by simp only [PA_poly]; push_cast; ring)
-      · exact pa_box (1 / 4) (11 / 8) (1 / 3) 1 (-1) 0 r0 y (4 / 7) 1 (3 / 4) 1 hr0 hr1 hyR1 hy1 (by norm_num) hA 243 (by norm_num) 41084 193839 349368 205424 7112 163842 597408 471296 14700 33516 343098 358680 332024 897288 909636 356720 307328 921984 921984 307328 (by simp only [PA_poly]; push_cast; ring)
+        · exact pa_box (1 / 4) (11 / 8) (1 / 3) 1 (-1) 0 r0 y (4 / 7) (11 / 14) (1 / 2) (3 / 4) hr0 hrL2 hyR0 hyL1 (by norm_num) hA 243 (by norm_num) 746048 1072320 842640 657344 2492480 2363712 715920 1371584 3863856 3478824 28656 1130160 3426704 4851744 2102748 1094192 1319648 2706594 2003019 702248
+        · exact pa_box (1 / 4) (11 / 8) (1 / 3) 1 (-1) 0 r0 y (11 / 14) 1 (1 / 2) (3 / 4) hrR2 hr1 hyR0 hyL1 (by norm_num) hA 243 (by norm_num) 1319648 2706594 2003019 702248 7130480 16801008 13921404 4523792 14975184 39326616 35484624 11418960 14071232 39941664 38262336 12490688 4917248 14751744 14751744 4917248
+      · exact pa_box (1 / 4) (11 / 8) (1 / 3) 1 (-1) 0 r0 y (4 / 7) 1 (3 / 4) 1 hr0 hr1 hyR1 hy1 (by norm_num) hA 243 (by norm_num) 41084 193839 349368 205424 7112 163842 597408 471296 14700 33516 343098 358680 332024 897288 909636 356720 307328 921984 921984 307328
 
 private lemma knot_0 (r0 r1 r2 : ℝ) (hr0a : 0 ≤ r0) (hr0b : r0 ≤ 1)
     (hr1a : 0 ≤ r1) (hr1b : r1 ≤ 1) (hr2a : 0 ≤ r2) (hr2b : r2 ≤ 1) :
@@ -450,34 +449,34 @@ private lemma knot_0 (r0 r1 r2 : ℝ) (hr0a : 0 ≤ r0) (hr0b : r0 ≤ 1)
     have hx_le : x ≤ 1 := by linarith
     have hy_ge : 0 ≤ y := hy0
     have hy_le : y ≤ 1 := hy1
-    exact pb_box 1 3 1 (91 / 50) 1 (3 / 4) x y 0 (1 / 3) 0 1 hx0 hx1 hy0 hy1 hx_le hy_ge (by norm_num) hB 100 (by norm_num) 63 864 2214 738 576 1728 3528 876 438 1014 1614 338 (by simp only [PB_poly]; push_cast; ring)
+    exact pb_box 1 3 1 (91 / 50) 1 (3 / 4) x y 0 (1 / 3) 0 1 hx0 hx1 hy0 hy1 hx_le hy_ge (by norm_num) hB 100 (by norm_num) 63 864 2214 738 576 1728 3528 876 438 1014 1614 338
   · intro x y hx0 hx1 hy0 hy1 hB
     have hx_le : x ≤ 1 := hx1
     have hy_ge : 0 ≤ y := hy0
     have hy_le : y ≤ 1 := hy1
     rcases le_total x (2 / 3) with hxL0 | hxR0
-    · exact pb_box 1 3 1 (91 / 50) (-1) 1 x y (1 / 3) (2 / 3) 0 1 hx0 hxL0 hy0 hy1 hx_le hy_ge (by norm_num) hB 50 (by norm_num) 169 507 1107 369 538 1314 1614 138 319 807 807 69 (by simp only [PB_poly]; push_cast; ring)
-    · exact pb_box 1 3 1 (91 / 50) (-1) 1 x y (2 / 3) 1 0 1 hxR0 hx1 hy0 hy1 hx_le hy_ge (by norm_num) hB 50 (by norm_num) 319 807 807 69 738 1914 1614 138 369 1107 1107 369 (by simp only [PB_poly]; push_cast; ring)
+    · exact pb_box 1 3 1 (91 / 50) (-1) 1 x y (1 / 3) (2 / 3) 0 1 hx0 hxL0 hy0 hy1 hx_le hy_ge (by norm_num) hB 50 (by norm_num) 169 507 1107 369 538 1314 1614 138 319 807 807 69
+    · exact pb_box 1 3 1 (91 / 50) (-1) 1 x y (2 / 3) 1 0 1 hxR0 hx1 hy0 hy1 hx_le hy_ge (by norm_num) hB 50 (by norm_num) 319 807 807 69 738 1914 1614 138 369 1107 1107 369
   · intro r0 y hr0 hr1 hy0 hy1 hA
     have hr_ge : 0 ≤ r0 := hr0
     have hy_ge : 0 ≤ y := hy0
     rcases le_total y (1 / 2) with hyL0 | hyR0
-    · exact pa_box 1 3 1 (91 / 50) 1 0 r0 y 0 (7 / 12) 0 (1 / 2) hr0 hr1 hy0 hyL0 (by norm_num) hA 60025 (by norm_num) 7547904 20570112 17459712 4955904 25353216 65346048 51694848 14380416 30772224 71206272 48915072 13053024 17322816 34417248 18758448 4640616 3875704 7266612 3718362 952079 (by simp only [PA_poly]; push_cast; ring)
-    · exact pa_box 1 3 1 (91 / 50) 1 0 r0 y 0 (7 / 12) (1 / 2) 1 hr0 hr1 hyR0 hy1 (by norm_num) hA 60025 (by norm_num) 4955904 12275712 10202112 3400704 14380416 34587648 31131648 13602816 13053024 29403072 32182272 20404224 4640616 9085248 15070848 13602816 952079 1994112 3818112 3400704 (by simp only [PA_poly]; push_cast; ring)
+    · exact pa_box 1 3 1 (91 / 50) 1 0 r0 y 0 (7 / 12) 0 (1 / 2) hr0 hr1 hy0 hyL0 (by norm_num) hA 60025 (by norm_num) 7547904 20570112 17459712 4955904 25353216 65346048 51694848 14380416 30772224 71206272 48915072 13053024 17322816 34417248 18758448 4640616 3875704 7266612 3718362 952079
+    · exact pa_box 1 3 1 (91 / 50) 1 0 r0 y 0 (7 / 12) (1 / 2) 1 hr0 hr1 hyR0 hy1 (by norm_num) hA 60025 (by norm_num) 4955904 12275712 10202112 3400704 14380416 34587648 31131648 13602816 13053024 29403072 32182272 20404224 4640616 9085248 15070848 13602816 952079 1994112 3818112 3400704
   · intro r0 y hr0 hr1 hy0 hy1 hA
     have hr_ge : 0 ≤ r0 := by linarith
     have hy_ge : 0 ≤ y := hy0
     rcases le_total y (1 / 2) with hyL0 | hyR0
-    · exact pa_box 1 3 1 (91 / 50) (-1) 0 r0 y (4 / 7) 1 0 (1 / 2) hr0 hr1 hy0 hyL0 (by norm_num) hA 2025 (by norm_num) 453164 854592 443742 115739 1650656 2923368 1153068 135506 2362584 4353552 1795752 91434 1575056 3490368 2255568 443156 393764 1181292 1181292 393764 (by simp only [PA_poly]; push_cast; ring)
+    · exact pa_box 1 3 1 (91 / 50) (-1) 0 r0 y (4 / 7) 1 0 (1 / 2) hr0 hr1 hy0 hyL0 (by norm_num) hA 2025 (by norm_num) 453164 854592 443742 115739 1650656 2923368 1153068 135506 2362584 4353552 1795752 91434 1575056 3490368 2255568 443156 393764 1181292 1181292 393764
     · rcases le_total r0 (11 / 14) with hrL1 | hrR1
       · rcases le_total y (3 / 4) with hyL2 | hyR2
         · rcases le_total r0 (19 / 28) with hrL3 | hrR3
-          · exact pa_box 1 3 1 (91 / 50) (-1) 0 r0 y (4 / 7) (19 / 28) (1 / 2) (3 / 4) hr0 hrL3 hyR0 hyL2 (by norm_num) hA 2025 (by norm_num) 237033472 612258816 674351616 317923072 780479488 1853796864 1979998464 979401088 967794432 2042407296 2052588096 1082742432 548807488 996240864 890980464 510114088 124637272 196124916 145047666 89285047 (by simp only [PA_poly]; push_cast; ring)
-          · exact pa_box 1 3 1 (91 / 50) (-1) 0 r0 y (19 / 28) (11 / 14) (1 / 2) (3 / 4) hrR3 hrL1 hyR0 hyL2 (by norm_num) hA 2025 (by norm_num) 124637272 196124916 145047666 89285047 448290688 572758464 269400864 204166288 666244032 771960096 187849296 164899032 493401088 636939264 180113664 87321088 150988672 242366016 117626016 37738672 (by simp only [PA_poly]; push_cast; ring)
-        · exact pa_box 1 3 1 (91 / 50) (-1) 0 r0 y (4 / 7) (11 / 14) (3 / 4) 1 hr0 hrL1 hyR2 hy1 (by norm_num) hA 2025 (by norm_num) 19870192 77074176 108120576 52091392 42944368 178754304 278344704 146925568 22631352 112258656 222483456 138826752 1480468 15775104 64360704 53536768 2358667 6800376 14045376 10321792 (by simp only [PA_poly]; push_cast; ring)
+          · exact pa_box 1 3 1 (91 / 50) (-1) 0 r0 y (4 / 7) (19 / 28) (1 / 2) (3 / 4) hr0 hrL3 hyR0 hyL2 (by norm_num) hA 2025 (by norm_num) 237033472 612258816 674351616 317923072 780479488 1853796864 1979998464 979401088 967794432 2042407296 2052588096 1082742432 548807488 996240864 890980464 510114088 124637272 196124916 145047666 89285047
+          · exact pa_box 1 3 1 (91 / 50) (-1) 0 r0 y (19 / 28) (11 / 14) (1 / 2) (3 / 4) hrR3 hrL1 hyR0 hyL2 (by norm_num) hA 2025 (by norm_num) 124637272 196124916 145047666 89285047 448290688 572758464 269400864 204166288 666244032 771960096 187849296 164899032 493401088 636939264 180113664 87321088 150988672 242366016 117626016 37738672
+        · exact pa_box 1 3 1 (91 / 50) (-1) 0 r0 y (4 / 7) (11 / 14) (3 / 4) 1 hr0 hrL1 hyR2 hy1 (by norm_num) hA 2025 (by norm_num) 19870192 77074176 108120576 52091392 42944368 178754304 278344704 146925568 22631352 112258656 222483456 138826752 1480468 15775104 64360704 53536768 2358667 6800376 14045376 10321792
       · rcases le_total y (3 / 4) with hyL2 | hyR2
-        · exact pa_box 1 3 1 (91 / 50) (-1) 0 r0 y (11 / 14) 1 (1 / 2) (3 / 4) hrR1 hr1 hyR0 hyL2 (by norm_num) hA 2025 (by norm_num) 9436792 15147876 7351626 2358667 51566368 102157104 65705304 17388868 121071552 294418656 241322256 70356552 129165568 357861504 333165504 105292768 50401792 151205376 151205376 50401792 (by simp only [PA_poly]; push_cast; ring)
-        · exact pa_box 1 3 1 (91 / 50) (-1) 0 r0 y (11 / 14) 1 (3 / 4) 1 hrR1 hr1 hyR2 hy1 (by norm_num) hA 2025 (by norm_num) 2358667 6800376 14045376 10321792 17388868 38627904 48002304 29037568 70356552 180817056 173408256 65329152 105292768 298591104 288712704 96237568 50401792 151205376 151205376 50401792 (by simp only [PA_poly]; push_cast; ring)
+        · exact pa_box 1 3 1 (91 / 50) (-1) 0 r0 y (11 / 14) 1 (1 / 2) (3 / 4) hrR1 hr1 hyR0 hyL2 (by norm_num) hA 2025 (by norm_num) 9436792 15147876 7351626 2358667 51566368 102157104 65705304 17388868 121071552 294418656 241322256 70356552 129165568 357861504 333165504 105292768 50401792 151205376 151205376 50401792
+        · exact pa_box 1 3 1 (91 / 50) (-1) 0 r0 y (11 / 14) 1 (3 / 4) 1 hrR1 hr1 hyR2 hy1 (by norm_num) hA 2025 (by norm_num) 2358667 6800376 14045376 10321792 17388868 38627904 48002304 29037568 70356552 180817056 173408256 65329152 105292768 298591104 288712704 96237568 50401792 151205376 151205376 50401792
 
 private lemma knot_1_2 (r0 r1 r2 : ℝ) (hr0a : 0 ≤ r0) (hr0b : r0 ≤ 1)
     (hr1a : 0 ≤ r1) (hr1b : r1 ≤ 1) (hr2a : 0 ≤ r2) (hr2b : r2 ≤ 1) :
@@ -488,27 +487,27 @@ private lemma knot_1_2 (r0 r1 r2 : ℝ) (hr0a : 0 ≤ r0) (hr0b : r0 ≤ 1)
     have hy_ge : 0 ≤ y := hy0
     have hy_le : y ≤ 1 := hy1
     rcases le_total y (3 / 5) with hyL0 | hyR0
-    · exact pb_box (1 / 2) (1 / 2) (1 / 10) (11 / 10) 1 0 x y 0 (1 / 3) 0 (3 / 5) hx0 hx1 hy0 hyL0 hx_le hy_ge (by norm_num) hB 36 (by norm_num) 150 450 720 420 675 1500 1335 294 550 1300 1070 176 (by simp only [PB_poly]; push_cast; ring)
-    · exact pb_box (1 / 2) (1 / 2) (1 / 10) (11 / 10) 1 1 x y 0 (1 / 3) (3 / 5) 1 hx0 hx1 hyR0 hy1 hx_le hy_ge (by norm_num) hB 16 (by norm_num) 54 1710 3150 1350 933 5445 7875 3075 848 3620 4600 1700 (by simp only [PB_poly]; push_cast; ring)
+    · exact pb_box (1 / 2) (1 / 2) (1 / 10) (11 / 10) 1 0 x y 0 (1 / 3) 0 (3 / 5) hx0 hx1 hy0 hyL0 hx_le hy_ge (by norm_num) hB 36 (by norm_num) 150 450 720 420 675 1500 1335 294 550 1300 1070 176
+    · exact pb_box (1 / 2) (1 / 2) (1 / 10) (11 / 10) 1 1 x y 0 (1 / 3) (3 / 5) 1 hx0 hx1 hyR0 hy1 hx_le hy_ge (by norm_num) hB 16 (by norm_num) 54 1710 3150 1350 933 5445 7875 3075 848 3620 4600 1700
   · intro x y hx0 hx1 hy0 hy1 hB
     have hx_le : x ≤ 1 := hx1
     have hy_ge : 0 ≤ y := hy0
     have hy_le : y ≤ 1 := hy1
     rcases le_total y (1 / 2) with hyL0 | hyR0
-    · exact pb_box (1 / 2) (1 / 2) (1 / 10) (11 / 10) (-1) 0 x y (1 / 3) 1 0 (1 / 2) hx0 hx1 hy0 hyL0 hx_le hy_ge (by norm_num) hB 10 (by norm_num) 66 163 138 31 234 597 432 39 180 540 540 180 (by simp only [PB_poly]; push_cast; ring)
-    · exact False.elim (pb_prune (1 / 2) x y (1 / 3) (1 / 2) (by norm_num) (by norm_num) (by norm_num) hx0 hyR0 hy_le hB (by norm_num))
+    · exact pb_box (1 / 2) (1 / 2) (1 / 10) (11 / 10) (-1) 0 x y (1 / 3) 1 0 (1 / 2) hx0 hx1 hy0 hyL0 hx_le hy_ge (by norm_num) hB 10 (by norm_num) 66 163 138 31 234 597 432 39 180 540 540 180
+    · exact False.elim (pb_prune (1 / 2) x y (1 / 3) (1 / 2) (by norm_num) (by norm_num) (by norm_num) hx0 hyR0 hy_le hB)
   · intro r0 y hr0 hr1 hy0 hy1 hA
     have hr_ge : 0 ≤ r0 := hr0
     have hy_ge : 0 ≤ y := hy0
     rcases le_total y (1 / 2) with hyL0 | hyR0
-    · exact pa_box (1 / 2) (1 / 2) (1 / 10) (11 / 10) 1 0 r0 y 0 (7 / 12) 0 (1 / 2) hr0 hr1 hy0 hyL0 (by norm_num) hA 12005 (by norm_num) 912384 2322432 1804032 497664 3165696 7354368 4917888 1264896 4022784 8199072 4211712 949824 2362656 4283328 1667928 342576 583580 1111390 553265 150380 (by simp only [PA_poly]; push_cast; ring)
-    · exact pa_box (1 / 2) (1 / 2) (1 / 10) (11 / 10) 1 0 r0 y 0 (7 / 12) (1 / 2) 1 hr0 hr1 hyR0 hy1 (by norm_num) hA 12005 (by norm_num) 497664 1181952 1078272 497664 1264896 2671488 2861568 1990656 949824 1487232 2750112 3127104 342576 387528 1722528 2272896 150380 349015 702890 629180 (by simp only [PA_poly]; push_cast; ring)
+    · exact pa_box (1 / 2) (1 / 2) (1 / 10) (11 / 10) 1 0 r0 y 0 (7 / 12) 0 (1 / 2) hr0 hr1 hy0 hyL0 (by norm_num) hA 12005 (by norm_num) 912384 2322432 1804032 497664 3165696 7354368 4917888 1264896 4022784 8199072 4211712 949824 2362656 4283328 1667928 342576 583580 1111390 553265 150380
+    · exact pa_box (1 / 2) (1 / 2) (1 / 10) (11 / 10) 1 0 r0 y 0 (7 / 12) (1 / 2) 1 hr0 hr1 hyR0 hy1 (by norm_num) hA 12005 (by norm_num) 497664 1181952 1078272 497664 1264896 2671488 2861568 1990656 949824 1487232 2750112 3127104 342576 387528 1722528 2272896 150380 349015 702890 629180
   · intro r0 y hr0 hr1 hy0 hy1 hA
     have hr_ge : 0 ≤ r0 := by linarith
     have hy_ge : 0 ≤ y := hy0
     rcases le_total y (1 / 2) with hyL0 | hyR0
-    · exact pa_box (1 / 2) (1 / 2) (1 / 10) (11 / 10) (-1) 0 r0 y (4 / 7) 1 0 (1 / 2) hr0 hr1 hy0 hyL0 (by norm_num) hA 405 (by norm_num) 67660 128400 63225 17170 266728 520464 266574 63868 421008 914634 583884 147588 318304 810852 666792 194824 96040 288120 288120 96040 (by simp only [PA_poly]; push_cast; ring)
-    · exact pa_box (1 / 2) (1 / 2) (1 / 10) (11 / 10) (-1) 0 r0 y (4 / 7) 1 (1 / 2) 1 hr0 hr1 hyR0 hy1 (by norm_num) hA 405 (by norm_num) 17170 39795 81540 73600 63868 116634 220584 218848 147588 301644 350154 253428 194824 502152 481572 194824 96040 288120 288120 96040 (by simp only [PA_poly]; push_cast; ring)
+    · exact pa_box (1 / 2) (1 / 2) (1 / 10) (11 / 10) (-1) 0 r0 y (4 / 7) 1 0 (1 / 2) hr0 hr1 hy0 hyL0 (by norm_num) hA 405 (by norm_num) 67660 128400 63225 17170 266728 520464 266574 63868 421008 914634 583884 147588 318304 810852 666792 194824 96040 288120 288120 96040
+    · exact pa_box (1 / 2) (1 / 2) (1 / 10) (11 / 10) (-1) 0 r0 y (4 / 7) 1 (1 / 2) 1 hr0 hr1 hyR0 hy1 (by norm_num) hA 405 (by norm_num) 17170 39795 81540 73600 63868 116634 220584 218848 147588 301644 350154 253428 194824 502152 481572 194824 96040 288120 288120 96040
 
 private lemma knot_5_4 (r0 r1 r2 : ℝ) (hr0a : 0 ≤ r0) (hr0b : r0 ≤ 1)
     (hr1a : 0 ≤ r1) (hr1b : r1 ≤ 1) (hr2a : 0 ≤ r2) (hr2b : r2 ≤ 1) :
@@ -519,35 +518,35 @@ private lemma knot_5_4 (r0 r1 r2 : ℝ) (hr0a : 0 ≤ r0) (hr0b : r0 ≤ 1)
     have hy_ge : 0 ≤ y := hy0
     have hy_le : y ≤ 1 := hy1
     rcases le_total y (3 / 5) with hyL0 | hyR0
-    · exact pb_box (1 / 4) (141 / 100) (3 / 10) (101 / 100) 1 0 x y 0 (1 / 3) 0 (3 / 5) hx0 hx1 hy0 hyL0 hx_le hy_ge (by norm_num) hB 432 (by norm_num) 180 540 5400 5040 5985 10854 10233 2772 5330 11256 8682 1028 (by simp only [PB_poly]; push_cast; ring)
-    · exact pb_box (1 / 4) (141 / 100) (3 / 10) (101 / 100) 1 1 x y 0 (1 / 3) (3 / 5) 1 hx0 hx1 hyR0 hy1 hx_le hy_ge (by norm_num) hB 32 (by norm_num) 108 3960 7560 3420 507 6627 11421 4725 645 3723 5319 1985 (by simp only [PB_poly]; push_cast; ring)
+    · exact pb_box (1 / 4) (141 / 100) (3 / 10) (101 / 100) 1 0 x y 0 (1 / 3) 0 (3 / 5) hx0 hx1 hy0 hyL0 hx_le hy_ge (by norm_num) hB 432 (by norm_num) 180 540 5400 5040 5985 10854 10233 2772 5330 11256 8682 1028
+    · exact pb_box (1 / 4) (141 / 100) (3 / 10) (101 / 100) 1 1 x y 0 (1 / 3) (3 / 5) 1 hx0 hx1 hyR0 hy1 hx_le hy_ge (by norm_num) hB 32 (by norm_num) 108 3960 7560 3420 507 6627 11421 4725 645 3723 5319 1985
   · intro x y hx0 hx1 hy0 hy1 hB
     have hx_le : x ≤ 1 := hx1
     have hy_ge : 0 ≤ y := hy0
     have hy_le : y ≤ 1 := hy1
     rcases le_total y (1 / 2) with hyL0 | hyR0
-    · exact pb_box (1 / 4) (141 / 100) (3 / 10) (101 / 100) (-1) 0 x y (1 / 3) 1 0 (1 / 2) hx0 hx1 hy0 hyL0 hx_le hy_ge (by norm_num) hB 200 (by norm_num) 1066 2409 1920 377 4002 9639 6672 435 2556 7668 7668 2556 (by simp only [PB_poly]; push_cast; ring)
+    · exact pb_box (1 / 4) (141 / 100) (3 / 10) (101 / 100) (-1) 0 x y (1 / 3) 1 0 (1 / 2) hx0 hx1 hy0 hyL0 hx_le hy_ge (by norm_num) hB 200 (by norm_num) 1066 2409 1920 377 4002 9639 6672 435 2556 7668 7668 2556
     · rcases le_total x (2 / 3) with hxL1 | hxR1
-      · exact pb_box (1 / 4) (141 / 100) (3 / 10) (101 / 100) (-1) 1 x y (1 / 3) (2 / 3) (1 / 2) 1 hx0 hxL1 hyR0 hy1 hx_le hy_ge (by norm_num) hB 50 (by norm_num) 152 2292 4128 1588 932 4386 5526 1372 1067 3537 3648 928 (by simp only [PB_poly]; push_cast; ring)
-      · exact False.elim (pb_prune (1 / 4) x y (2 / 3) (1 / 2) (by norm_num) (by norm_num) (by norm_num) hxR1 hyR0 hy_le hB (by norm_num))
+      · exact pb_box (1 / 4) (141 / 100) (3 / 10) (101 / 100) (-1) 1 x y (1 / 3) (2 / 3) (1 / 2) 1 hx0 hxL1 hyR0 hy1 hx_le hy_ge (by norm_num) hB 50 (by norm_num) 152 2292 4128 1588 932 4386 5526 1372 1067 3537 3648 928
+      · exact False.elim (pb_prune (1 / 4) x y (2 / 3) (1 / 2) (by norm_num) (by norm_num) (by norm_num) hxR1 hyR0 hy_le hB)
   · intro r0 y hr0 hr1 hy0 hy1 hA
     have hr_ge : 0 ≤ r0 := hr0
     have hy_ge : 0 ≤ y := hy0
     rcases le_total y (1 / 2) with hyL0 | hyR0
-    · exact False.elim (pa_prune (1 / 4) r0 y (7 / 12) (1 / 2) (by norm_num) hr_ge hy_ge hr1 hyL0 hA (by norm_num))
+    · exact False.elim (pa_prune (1 / 4) r0 y (7 / 12) (1 / 2) (by norm_num) hr_ge hy_ge hr1 hyL0 hA)
     · rcases le_total y (3 / 4) with hyL1 | hyR1
-      · exact pa_box (1 / 4) (141 / 100) (3 / 10) (101 / 100) 1 0 r0 y 0 (7 / 12) (1 / 2) (3 / 4) hr0 hr1 hyR0 hyL1 (by norm_num) hA 60025 (by norm_num) 18994176 52835328 51280128 17957376 54203904 146022912 144035712 54895104 46332288 111545280 110935296 50294304 13438368 18589536 15669768 13495200 3631556 5533248 4325703 3048636 (by simp only [PA_poly]; push_cast; ring)
-      · exact pa_box (1 / 4) (141 / 100) (3 / 10) (101 / 100) 1 0 r0 y 0 (7 / 12) (3 / 4) 1 hr0 hr1 hyR1 hy1 (by norm_num) hA 60025 (by norm_num) 17957376 56464128 63203328 25214976 54895104 185334912 228621312 100859904 50294304 190830528 271335744 135371520 13495200 65301432 117852864 69023232 3048636 13966113 24814068 14521216 (by simp only [PA_poly]; push_cast; ring)
+      · exact pa_box (1 / 4) (141 / 100) (3 / 10) (101 / 100) 1 0 r0 y 0 (7 / 12) (1 / 2) (3 / 4) hr0 hr1 hyR0 hyL1 (by norm_num) hA 60025 (by norm_num) 18994176 52835328 51280128 17957376 54203904 146022912 144035712 54895104 46332288 111545280 110935296 50294304 13438368 18589536 15669768 13495200 3631556 5533248 4325703 3048636
+      · exact pa_box (1 / 4) (141 / 100) (3 / 10) (101 / 100) 1 0 r0 y 0 (7 / 12) (3 / 4) 1 hr0 hr1 hyR1 hy1 (by norm_num) hA 60025 (by norm_num) 17957376 56464128 63203328 25214976 54895104 185334912 228621312 100859904 50294304 190830528 271335744 135371520 13495200 65301432 117852864 69023232 3048636 13966113 24814068 14521216
   · intro r0 y hr0 hr1 hy0 hy1 hA
     have hr_ge : 0 ≤ r0 := by linarith
     have hy_ge : 0 ≤ y := hy0
     rcases le_total y (1 / 2) with hyL0 | hyR0
-    · exact pa_box (1 / 4) (141 / 100) (3 / 10) (101 / 100) (-1) 0 r0 y (4 / 7) 1 0 (1 / 2) hr0 hr1 hy0 hyL0 (by norm_num) hA 4050 (by norm_num) 754484 1421556 626685 106463 2921576 5508888 2382198 305186 4285344 8649774 4531716 740586 2809856 6614412 4799256 1200500 681884 2045652 2045652 681884 (by simp only [PA_poly]; push_cast; ring)
+    · exact pa_box (1 / 4) (141 / 100) (3 / 10) (101 / 100) (-1) 0 r0 y (4 / 7) 1 0 (1 / 2) hr0 hr1 hy0 hyL0 (by norm_num) hA 4050 (by norm_num) 754484 1421556 626685 106463 2921576 5508888 2382198 305186 4285344 8649774 4531716 740586 2809856 6614412 4799256 1200500 681884 2045652 2045652 681884
     · rcases le_total y (3 / 4) with hyL1 | hyR1
       · rcases le_total r0 (11 / 14) with hrL2 | hrR2
-        · exact pa_box (1 / 4) (141 / 100) (3 / 10) (101 / 100) (-1) 0 r0 y (4 / 7) (11 / 14) (1 / 2) (3 / 4) hr0 hrL2 hyR0 hyL1 (by norm_num) hA 2025 (by norm_num) 6813632 10607424 8575152 5956160 23393216 27046464 12796080 13533632 36718752 41727024 12152592 13114920 32184656 50766864 27307860 12196352 12138476 25852128 19861953 6866426 (by simp only [PA_poly]; push_cast; ring)
-        · exact pa_box (1 / 4) (141 / 100) (3 / 10) (101 / 100) (-1) 0 r0 y (11 / 14) 1 (1 / 2) (3 / 4) hrR2 hr1 hyR0 hyL1 (by norm_num) hA 2025 (by norm_num) 12138476 25852128 19861953 6866426 64923152 156050160 131587764 42735056 134934240 357576912 324992304 104731032 125697152 357927360 343702464 112295456 43640576 130921728 130921728 43640576 (by simp only [PA_poly]; push_cast; ring)
-      · exact pa_box (1 / 4) (141 / 100) (3 / 10) (101 / 100) (-1) 0 r0 y (4 / 7) 1 (3 / 4) 1 hr0 hr1 hyR1 hy1 (by norm_num) hA 2025 (by norm_num) 372260 1697613 2986296 1734368 202664 1760262 5338032 4035584 437178 1167768 3692052 3248112 3126788 8528352 8602440 3303776 2727536 8182608 8182608 2727536 (by simp only [PA_poly]; push_cast; ring)
+        · exact pa_box (1 / 4) (141 / 100) (3 / 10) (101 / 100) (-1) 0 r0 y (4 / 7) (11 / 14) (1 / 2) (3 / 4) hr0 hrL2 hyR0 hyL1 (by norm_num) hA 2025 (by norm_num) 6813632 10607424 8575152 5956160 23393216 27046464 12796080 13533632 36718752 41727024 12152592 13114920 32184656 50766864 27307860 12196352 12138476 25852128 19861953 6866426
+        · exact pa_box (1 / 4) (141 / 100) (3 / 10) (101 / 100) (-1) 0 r0 y (11 / 14) 1 (1 / 2) (3 / 4) hrR2 hr1 hyR0 hyL1 (by norm_num) hA 2025 (by norm_num) 12138476 25852128 19861953 6866426 64923152 156050160 131587764 42735056 134934240 357576912 324992304 104731032 125697152 357927360 343702464 112295456 43640576 130921728 130921728 43640576
+      · exact pa_box (1 / 4) (141 / 100) (3 / 10) (101 / 100) (-1) 0 r0 y (4 / 7) 1 (3 / 4) 1 hr0 hr1 hyR1 hy1 (by norm_num) hA 2025 (by norm_num) 372260 1697613 2986296 1734368 202664 1760262 5338032 4035584 437178 1167768 3692052 3248112 3126788 8528352 8602440 3303776 2727536 8182608 8182608 2727536
 
 private lemma knot_3_2 (r0 r1 r2 : ℝ) (hr0a : 0 ≤ r0) (hr0b : r0 ≤ 1)
     (hr1a : 0 ≤ r1) (hr1b : r1 ≤ 1) (hr2a : 0 ≤ r2) (hr2b : r2 ≤ 1) :
@@ -558,51 +557,51 @@ private lemma knot_3_2 (r0 r1 r2 : ℝ) (hr0a : 0 ≤ r0) (hr0b : r0 ≤ 1)
     have hy_ge : 0 ≤ y := hy0
     have hy_le : y ≤ 1 := hy1
     rcases le_total y (1 / 2) with hyL0 | hyR0
-    · exact pb_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) 1 0 x y 0 (1 / 3) 0 (1 / 2) hx0 hx1 hy0 hyL0 hx_le hy_ge (by norm_num) hB 25 (by norm_num) 162 486 711 387 774 1485 948 87 634 1344 886 76 (by simp only [PB_poly]; push_cast; ring)
+    · exact pb_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) 1 0 x y 0 (1 / 3) 0 (1 / 2) hx0 hx1 hy0 hyL0 hx_le hy_ge (by norm_num) hB 25 (by norm_num) 162 486 711 387 774 1485 948 87 634 1344 886 76
     · rcases le_total x (1 / 6) with hxL1 | hxR1
-      · exact pb_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) 1 (1 / 2) x y 0 (1 / 6) (1 / 2) 1 hx0 hxL1 hyR0 hy1 hx_le hy_ge (by norm_num) hB 50 (by norm_num) 396 9288 18288 8496 294 12384 24486 10296 350 5010 8845 3060 (by simp only [PB_poly]; push_cast; ring)
-      · exact pb_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) 1 (1 / 2) x y (1 / 6) (1 / 3) (1 / 2) 1 hxR1 hx1 hyR0 hy1 hx_le hy_ge (by norm_num) hB 50 (by norm_num) 350 5010 8845 3060 1106 7656 10894 1944 1208 4560 4696 144 (by simp only [PB_poly]; push_cast; ring)
+      · exact pb_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) 1 (1 / 2) x y 0 (1 / 6) (1 / 2) 1 hx0 hxL1 hyR0 hy1 hx_le hy_ge (by norm_num) hB 50 (by norm_num) 396 9288 18288 8496 294 12384 24486 10296 350 5010 8845 3060
+      · exact pb_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) 1 (1 / 2) x y (1 / 6) (1 / 3) (1 / 2) 1 hxR1 hx1 hyR0 hy1 hx_le hy_ge (by norm_num) hB 50 (by norm_num) 350 5010 8845 3060 1106 7656 10894 1944 1208 4560 4696 144
   · intro x y hx0 hx1 hy0 hy1 hB
     have hx_le : x ≤ 1 := hx1
     have hy_ge : 0 ≤ y := hy0
     have hy_le : y ≤ 1 := hy1
     rcases le_total y (1 / 2) with hyL0 | hyR0
-    · exact pb_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) (-1) (1 / 2) x y (1 / 3) 1 0 (1 / 2) hx0 hx1 hy0 hyL0 hx_le hy_ge (by norm_num) hB 100 (by norm_num) 84 119 336 151 1806 4419 3270 357 1710 5130 5130 1710 (by simp only [PB_poly]; push_cast; ring)
-    · exact False.elim (pb_prune (1 / 2) x y (1 / 3) (1 / 2) (by norm_num) (by norm_num) (by norm_num) hx0 hyR0 hy_le hB (by norm_num))
+    · exact pb_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) (-1) (1 / 2) x y (1 / 3) 1 0 (1 / 2) hx0 hx1 hy0 hyL0 hx_le hy_ge (by norm_num) hB 100 (by norm_num) 84 119 336 151 1806 4419 3270 357 1710 5130 5130 1710
+    · exact False.elim (pb_prune (1 / 2) x y (1 / 3) (1 / 2) (by norm_num) (by norm_num) (by norm_num) hx0 hyR0 hy_le hB)
   · intro r0 y hr0 hr1 hy0 hy1 hA
     have hr_ge : 0 ≤ r0 := hr0
     have hy_ge : 0 ≤ y := hy0
     rcases le_total y (1 / 2) with hyL0 | hyR0
-    · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) 1 0 r0 y 0 (7 / 12) 0 (1 / 2) hr0 hr1 hy0 hyL0 (by norm_num) hA 60025 (by norm_num) 4520448 11487744 8895744 2446848 15662592 36274176 24091776 6158592 19865088 39515040 18844416 3766464 11647392 19451328 4906680 79344 2857220 4890790 1616045 207100 (by simp only [PA_poly]; push_cast; ring)
+    · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) 1 0 r0 y 0 (7 / 12) 0 (1 / 2) hr0 hr1 hy0 hyL0 (by norm_num) hA 60025 (by norm_num) 4520448 11487744 8895744 2446848 15662592 36274176 24091776 6158592 19865088 39515040 18844416 3766464 11647392 19451328 4906680 79344 2857220 4890790 1616045 207100
     · rcases le_total y (3 / 4) with hyL1 | hyR1
       · rcases le_total r0 (7 / 24) with hrL2 | hrR2
-        · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) 1 0 r0 y 0 (7 / 24) (1 / 2) (3 / 4) hr0 hrL2 hyR0 hyL1 (by norm_num) hA 60025 (by norm_num) 313196544 840056832 773701632 255135744 1020542976 2682851328 2475491328 851198976 1181546496 3005051904 2777829120 1017194112 574007040 1379401152 1276675584 515740272 101266784 222281884 206533016 96887941 (by simp only [PA_poly]; push_cast; ring)
+        · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) 1 0 r0 y 0 (7 / 24) (1 / 2) (3 / 4) hr0 hrL2 hyR0 hyL1 (by norm_num) hA 60025 (by norm_num) 313196544 840056832 773701632 255135744 1020542976 2682851328 2475491328 851198976 1181546496 3005051904 2777829120 1017194112 574007040 1379401152 1276675584 515740272 101266784 222281884 206533016 96887941
         · rcases le_total r0 (7 / 16) with hrL3 | hrR3
-          · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) 1 0 r0 y (7 / 24) (7 / 16) (1 / 2) (3 / 4) hrR2 hrL3 hyR0 hyL1 (by norm_num) hA 60025 (by norm_num) 1620268544 3556510144 3304528256 1550207056 5129554944 10303851648 9613764864 5175320160 5935557888 10374653088 9762126912 6429921912 3014717184 4220144928 4053616704 3581751960 589905504 597971484 606623256 779221701 (by simp only [PA_poly]; push_cast; ring)
+          · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) 1 0 r0 y (7 / 24) (7 / 16) (1 / 2) (3 / 4) hrR2 hrL3 hyR0 hyL1 (by norm_num) hA 60025 (by norm_num) 1620268544 3556510144 3304528256 1550207056 5129554944 10303851648 9613764864 5175320160 5935557888 10374653088 9762126912 6429921912 3014717184 4220144928 4053616704 3581751960 589905504 597971484 606623256 779221701
           · rcases le_total y (5 / 8) with hyL4 | hyR4
-            · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) 1 0 r0 y (7 / 16) (7 / 12) (1 / 2) (5 / 8) hrR3 hr1 hyR0 hyL4 (by norm_num) hA 60025 (by norm_num) 4719244032 9470751984 7144565472 2573721945 13636214784 22708829952 14080407552 5719544784 16039895040 21680239104 9649087488 5050201824 10504372224 14508994560 7037288448 3702880512 3393126400 6104903680 4365148160 1813274880 (by simp only [PA_poly]; push_cast; ring)
-            · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) 1 0 r0 y (7 / 16) (7 / 12) (5 / 8) (3 / 4) hrR3 hr1 hyR4 hyL1 (by norm_num) hA 60025 (by norm_num) 2573721945 8297766198 11777153436 6233773608 5719544784 20236861152 35021737152 21216173184 5050201824 20652123456 43686311040 29125847808 3702880512 15179994624 30794406912 19987507200 1813274880 6514501120 10403609600 5862287360 (by simp only [PA_poly]; push_cast; ring)
-      · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) 1 0 r0 y 0 (7 / 12) (3 / 4) 1 hr0 hr1 hyR1 hy1 (by norm_num) hA 60025 (by norm_num) 15945984 47319552 50429952 19574784 42615936 139684608 172689408 78299136 30774816 128362752 204368256 111352320 4688760 43825488 102266496 66106368 2862445 15602230 29051000 16935840 (by simp only [PA_poly]; push_cast; ring)
+            · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) 1 0 r0 y (7 / 16) (7 / 12) (1 / 2) (5 / 8) hrR3 hr1 hyR0 hyL4 (by norm_num) hA 60025 (by norm_num) 4719244032 9470751984 7144565472 2573721945 13636214784 22708829952 14080407552 5719544784 16039895040 21680239104 9649087488 5050201824 10504372224 14508994560 7037288448 3702880512 3393126400 6104903680 4365148160 1813274880
+            · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) 1 0 r0 y (7 / 16) (7 / 12) (5 / 8) (3 / 4) hrR3 hr1 hyR4 hyL1 (by norm_num) hA 60025 (by norm_num) 2573721945 8297766198 11777153436 6233773608 5719544784 20236861152 35021737152 21216173184 5050201824 20652123456 43686311040 29125847808 3702880512 15179994624 30794406912 19987507200 1813274880 6514501120 10403609600 5862287360
+      · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) 1 0 r0 y 0 (7 / 12) (3 / 4) 1 hr0 hr1 hyR1 hy1 (by norm_num) hA 60025 (by norm_num) 15945984 47319552 50429952 19574784 42615936 139684608 172689408 78299136 30774816 128362752 204368256 111352320 4688760 43825488 102266496 66106368 2862445 15602230 29051000 16935840
   · intro r0 y hr0 hr1 hy0 hy1 hA
     have hr_ge : 0 ≤ r0 := by linarith
     have hy_ge : 0 ≤ y := hy0
     rcases le_total y (1 / 2) with hyL0 | hyR0
-    · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) (-1) 0 r0 y (4 / 7) 1 0 (1 / 2) hr0 hr1 hy0 hyL0 (by norm_num) hA 2025 (by norm_num) 331450 566538 185751 24088 1300096 2239608 708078 23716 2038596 3961062 1894536 258720 1528408 3650892 2716560 696976 456190 1368570 1368570 456190 (by simp only [PA_poly]; push_cast; ring)
+    · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) (-1) 0 r0 y (4 / 7) 1 0 (1 / 2) hr0 hr1 hy0 hyL0 (by norm_num) hA 2025 (by norm_num) 331450 566538 185751 24088 1300096 2239608 708078 23716 2038596 3961062 1894536 258720 1528408 3650892 2716560 696976 456190 1368570 1368570 456190
     · rcases le_total y (3 / 4) with hyL1 | hyR1
       · rcases le_total r0 (11 / 14) with hrL2 | hrR2
         · rcases le_total y (5 / 8) with hyL3 | hyR3
           · rcases le_total r0 (19 / 28) with hrL4 | hrR4
-            · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) (-1) 0 r0 y (4 / 7) (19 / 28) (1 / 2) (5 / 8) hr0 hrL4 hyR0 hyL3 (by norm_num) hA 2025 (by norm_num) 394657792 719130624 528003072 222327040 1281114112 1796597760 800016384 357252736 1815465984 2123762688 300887424 97357920 1405729792 1862655360 452444544 62085976 477891712 820365744 428116152 101367145 (by simp only [PA_poly]; push_cast; ring)
-            · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) (-1) 0 r0 y (19 / 28) (11 / 14) (1 / 2) (5 / 8) hrR4 hrL2 hyR0 hyL3 (by norm_num) hA 2025 (by norm_num) 477891712 820365744 428116152 101367145 2417403904 4700270592 2972484672 748851184 4850488320 10636608384 7861007808 2157653544 4404527104 10598292480 8673915648 2530895872 1494722560 3845594880 3361822080 1022439760 (by simp only [PA_poly]; push_cast; ring)
+            · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) (-1) 0 r0 y (4 / 7) (19 / 28) (1 / 2) (5 / 8) hr0 hrL4 hyR0 hyL3 (by norm_num) hA 2025 (by norm_num) 394657792 719130624 528003072 222327040 1281114112 1796597760 800016384 357252736 1815465984 2123762688 300887424 97357920 1405729792 1862655360 452444544 62085976 477891712 820365744 428116152 101367145
+            · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) (-1) 0 r0 y (19 / 28) (11 / 14) (1 / 2) (5 / 8) hrR4 hrL2 hyR0 hyL3 (by norm_num) hA 2025 (by norm_num) 477891712 820365744 428116152 101367145 2417403904 4700270592 2972484672 748851184 4850488320 10636608384 7861007808 2157653544 4404527104 10598292480 8673915648 2530895872 1494722560 3845594880 3361822080 1022439760
           · rcases le_total r0 (19 / 28) with hrL4 | hrR4
             · rcases le_total r0 (5 / 8) with hrL5 | hrR5
-              · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) (-1) 0 r0 y (4 / 7) (5 / 8) (5 / 8) (3 / 4) hr0 hrL5 hyR3 hyL1 (by norm_num) hA 2025 (by norm_num) 3557232640 12895346688 20400685056 11363319808 9972487168 36538693632 63869890560 38486941696 10012313472 36598060800 73557840384 48714925056 4435736368 15481856544 37451582784 27544359808 840390817 2532877326 7369331676 5955421192 (by simp only [PA_poly]; push_cast; ring)
-              · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) (-1) 0 r0 y (5 / 8) (19 / 28) (5 / 8) (3 / 4) hrR5 hrL4 hyR3 hyL1 (by norm_num) hA 2025 (by norm_num) 840390817 2532877326 7369331676 5955421192 2287390168 4781162064 21503070624 20099009728 3567274872 4495977360 25712303904 26378874816 3740436448 5123345472 16761091200 16413918976 1621874320 2881387488 5188910016 4180997248 (by simp only [PA_poly]; push_cast; ring)
-            · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) (-1) 0 r0 y (19 / 28) (11 / 14) (5 / 8) (3 / 4) hrR4 hrL2 hyR3 hyL1 (by norm_num) hA 2025 (by norm_num) 101367145 180086718 324306876 261312328 748851184 1520622432 1796546112 1084008064 2157653544 5084913456 5084419680 2239925568 2530895872 6511459584 6273380352 2343562240 1022439760 2772816480 2667583680 928696960 (by simp only [PA_poly]; push_cast; ring)
-        · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) (-1) 0 r0 y (11 / 14) 1 (1 / 2) (3 / 4) hrR2 hr1 hyR0 hyL1 (by norm_num) hA 2025 (by norm_num) 11677520 25054860 19914660 7255445 71309504 175923888 152787264 50447180 162777216 440407296 407476944 132228264 161391104 464153088 449072064 147133280 58392320 175176960 175176960 58392320 (by simp only [PA_poly]; push_cast; ring)
+              · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) (-1) 0 r0 y (4 / 7) (5 / 8) (5 / 8) (3 / 4) hr0 hrL5 hyR3 hyL1 (by norm_num) hA 2025 (by norm_num) 3557232640 12895346688 20400685056 11363319808 9972487168 36538693632 63869890560 38486941696 10012313472 36598060800 73557840384 48714925056 4435736368 15481856544 37451582784 27544359808 840390817 2532877326 7369331676 5955421192
+              · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) (-1) 0 r0 y (5 / 8) (19 / 28) (5 / 8) (3 / 4) hrR5 hrL4 hyR3 hyL1 (by norm_num) hA 2025 (by norm_num) 840390817 2532877326 7369331676 5955421192 2287390168 4781162064 21503070624 20099009728 3567274872 4495977360 25712303904 26378874816 3740436448 5123345472 16761091200 16413918976 1621874320 2881387488 5188910016 4180997248
+            · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) (-1) 0 r0 y (19 / 28) (11 / 14) (5 / 8) (3 / 4) hrR4 hrL2 hyR3 hyL1 (by norm_num) hA 2025 (by norm_num) 101367145 180086718 324306876 261312328 748851184 1520622432 1796546112 1084008064 2157653544 5084913456 5084419680 2239925568 2530895872 6511459584 6273380352 2343562240 1022439760 2772816480 2667583680 928696960
+        · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) (-1) 0 r0 y (11 / 14) 1 (1 / 2) (3 / 4) hrR2 hr1 hyR0 hyL1 (by norm_num) hA 2025 (by norm_num) 11677520 25054860 19914660 7255445 71309504 175923888 152787264 50447180 162777216 440407296 407476944 132228264 161391104 464153088 449072064 147133280 58392320 175176960 175176960 58392320
       · rcases le_total r0 (11 / 14) with hrL2 | hrR2
-        · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) (-1) 0 r0 y (4 / 7) (11 / 14) (3 / 4) 1 hr0 hrL2 hyR1 hy1 (by norm_num) hA 2025 (by norm_num) 5548496 30013920 55460352 32169728 8587856 66869472 152568576 98677760 3675864 53349984 155470176 111766656 7596380 39048264 89551488 61570304 7255445 23618010 32461560 16817120 (by simp only [PA_poly]; push_cast; ring)
-        · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) (-1) 0 r0 y (11 / 14) 1 (3 / 4) 1 hrR2 hr1 hyR1 hy1 (by norm_num) hA 2025 (by norm_num) 7255445 23618010 32461560 16817120 50447180 149895816 170140992 72966656 132228264 385892640 397238688 145955712 147133280 433727616 433464192 147693056 58392320 175176960 175176960 58392320 (by simp only [PA_poly]; push_cast; ring)
+        · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) (-1) 0 r0 y (4 / 7) (11 / 14) (3 / 4) 1 hr0 hrL2 hyR1 hy1 (by norm_num) hA 2025 (by norm_num) 5548496 30013920 55460352 32169728 8587856 66869472 152568576 98677760 3675864 53349984 155470176 111766656 7596380 39048264 89551488 61570304 7255445 23618010 32461560 16817120
+        · exact pa_box (1 / 2) (77 / 50) (7 / 50) (109 / 100) (-1) 0 r0 y (11 / 14) 1 (3 / 4) 1 hrR2 hr1 hyR1 hy1 (by norm_num) hA 2025 (by norm_num) 7255445 23618010 32461560 16817120 50447180 149895816 170140992 72966656 132228264 385892640 397238688 145955712 147133280 433727616 433464192 147693056 58392320 175176960 175176960 58392320
 
 private lemma knot_7_4 (r0 r1 r2 : ℝ) (hr0a : 0 ≤ r0) (hr0b : r0 ≤ 1)
     (hr1a : 0 ≤ r1) (hr1b : r1 ≤ 1) (hr2a : 0 ≤ r2) (hr2b : r2 ≤ 1) :
@@ -614,54 +613,54 @@ private lemma knot_7_4 (r0 r1 r2 : ℝ) (hr0a : 0 ≤ r0) (hr0b : r0 ≤ 1)
     have hy_le : y ≤ 1 := hy1
     rcases le_total y (1 / 2) with hyL0 | hyR0
     · rcases le_total x (1 / 6) with hxL1 | hxR1
-      · exact pb_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) 1 0 x y 0 (1 / 6) 0 (1 / 2) hx0 hxL1 hy0 hyL0 hx_le hy_ge (by norm_num) hB 100 (by norm_num) 5760 17280 19080 7560 13620 32526 27192 7086 8238 17769 12074 1543 (by simp only [PB_poly]; push_cast; ring)
-      · exact pb_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) 1 (1 / 4) x y (1 / 6) (1 / 3) 0 (1 / 2) hxR1 hx1 hy0 hyL0 hx_le hy_ge (by norm_num) hB 400 (by norm_num) 11202 21951 23796 6547 40428 76650 57816 6394 30288 62616 46368 6040 (by simp only [PB_poly]; push_cast; ring)
-    · exact pb_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) 1 (5 / 8) x y 0 (1 / 3) (1 / 2) 1 hx0 hx1 hyR0 hy1 hx_le hy_ge (by norm_num) hB 800 (by norm_num) 1620 34560 63360 25920 3729 42426 68565 19068 8870 34236 38862 8296 (by simp only [PB_poly]; push_cast; ring)
+      · exact pb_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) 1 0 x y 0 (1 / 6) 0 (1 / 2) hx0 hxL1 hy0 hyL0 hx_le hy_ge (by norm_num) hB 100 (by norm_num) 5760 17280 19080 7560 13620 32526 27192 7086 8238 17769 12074 1543
+      · exact pb_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) 1 (1 / 4) x y (1 / 6) (1 / 3) 0 (1 / 2) hxR1 hx1 hy0 hyL0 hx_le hy_ge (by norm_num) hB 400 (by norm_num) 11202 21951 23796 6547 40428 76650 57816 6394 30288 62616 46368 6040
+    · exact pb_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) 1 (5 / 8) x y 0 (1 / 3) (1 / 2) 1 hx0 hx1 hyR0 hy1 hx_le hy_ge (by norm_num) hB 800 (by norm_num) 1620 34560 63360 25920 3729 42426 68565 19068 8870 34236 38862 8296
   · intro x y hx0 hx1 hy0 hy1 hB
     have hx_le : x ≤ 1 := hx1
     have hy_ge : 0 ≤ y := hy0
     have hy_le : y ≤ 1 := hy1
     rcases le_total y (1 / 2) with hyL0 | hyR0
-    · exact pb_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) (-1) (1 / 2) x y (1 / 3) 1 0 (1 / 2) hx0 hx1 hy0 hyL0 hx_le hy_ge (by norm_num) hB 400 (by norm_num) 918 2001 2548 865 8298 20235 14076 939 7992 23976 23976 7992 (by simp only [PB_poly]; push_cast; ring)
-    · exact False.elim (pb_prune (3 / 4) x y (1 / 3) (1 / 2) (by norm_num) (by norm_num) (by norm_num) hx0 hyR0 hy_le hB (by norm_num))
+    · exact pb_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) (-1) (1 / 2) x y (1 / 3) 1 0 (1 / 2) hx0 hx1 hy0 hyL0 hx_le hy_ge (by norm_num) hB 400 (by norm_num) 918 2001 2548 865 8298 20235 14076 939 7992 23976 23976 7992
+    · exact False.elim (pb_prune (3 / 4) x y (1 / 3) (1 / 2) (by norm_num) (by norm_num) (by norm_num) hx0 hyR0 hy_le hB)
   · intro r0 y hr0 hr1 hy0 hy1 hA
     have hr_ge : 0 ≤ r0 := hr0
     have hy_ge : 0 ≤ y := hy0
     rcases le_total y (1 / 2) with hyL0 | hyR0
     · rcases le_total r0 (7 / 24) with hrL1 | hrR1
-      · exact False.elim (pa_prune (3 / 4) r0 y (7 / 24) (1 / 2) (by norm_num) hr_ge hy_ge hrL1 hyL0 hA (by norm_num))
+      · exact False.elim (pa_prune (3 / 4) r0 y (7 / 24) (1 / 2) (by norm_num) hr_ge hy_ge hrL1 hyL0 hA)
       · rcases le_total r0 (7 / 16) with hrL2 | hrR2
-        · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) 1 0 r0 y (7 / 24) (7 / 16) 0 (1 / 2) hrR1 hrL2 hy0 hyL0 (by norm_num) hA 120050 (by norm_num) 1696711104 3435623136 1722299760 347228528 6438132864 12450364224 5555751456 1015224096 9191327904 16955447760 6604141608 1053802152 5864288544 10341858384 3475001736 464557896 1414295964 2401569486 704866455 78921783 (by simp only [PA_poly]; push_cast; ring)
-        · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) 1 0 r0 y (7 / 16) (7 / 12) 0 (1 / 2) hrR2 hr1 hy0 hyL0 (by norm_num) hA 120050 (by norm_num) 1414295964 2401569486 704866455 78921783 5450079168 8870697504 2163929904 166816368 7948699776 12541965120 2670926112 160577568 5213187072 8119349760 1716520704 150786816 1300184064 2046930432 505212672 78274304 (by simp only [PA_poly]; push_cast; ring)
+        · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) 1 0 r0 y (7 / 24) (7 / 16) 0 (1 / 2) hrR1 hrL2 hy0 hyL0 (by norm_num) hA 120050 (by norm_num) 1696711104 3435623136 1722299760 347228528 6438132864 12450364224 5555751456 1015224096 9191327904 16955447760 6604141608 1053802152 5864288544 10341858384 3475001736 464557896 1414295964 2401569486 704866455 78921783
+        · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) 1 0 r0 y (7 / 16) (7 / 12) 0 (1 / 2) hrR2 hr1 hy0 hyL0 (by norm_num) hA 120050 (by norm_num) 1414295964 2401569486 704866455 78921783 5450079168 8870697504 2163929904 166816368 7948699776 12541965120 2670926112 160577568 5213187072 8119349760 1716520704 150786816 1300184064 2046930432 505212672 78274304
     · rcases le_total r0 (7 / 24) with hrL1 | hrR1
-      · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) 1 0 r0 y 0 (7 / 24) (1 / 2) 1 hr0 hrL1 hyR0 hy1 (by norm_num) hA 120050 (by norm_num) 84602880 187453440 145981440 59719680 265835520 551439360 448450560 238878720 293219712 545741568 491760000 364978944 133518384 203854416 233618880 252200448 21701783 22566963 44572902 66447772 (by simp only [PA_poly]; push_cast; ring)
+      · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) 1 0 r0 y 0 (7 / 24) (1 / 2) 1 hr0 hrL1 hyR0 hy1 (by norm_num) hA 120050 (by norm_num) 84602880 187453440 145981440 59719680 265835520 551439360 448450560 238878720 293219712 545741568 491760000 364978944 133518384 203854416 233618880 252200448 21701783 22566963 44572902 66447772
       · rcases le_total y (3 / 4) with hyL2 | hyR2
         · rcases le_total r0 (7 / 16) with hrL3 | hrR3
-          · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) 1 0 r0 y (7 / 24) (7 / 16) (1 / 2) (3 / 4) hrR1 hrL3 hyR0 hyL2 (by norm_num) hA 60025 (by norm_num) 1388914112 2805513984 2476994832 1242315360 4060896384 7162530816 6526906080 4161123648 4215208608 5760155520 5783256216 5345199504 1858231584 1412038656 2034911160 3214667088 315687132 10859184 303258897 788751270 (by simp only [PA_poly]; push_cast; ring)
+          · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) 1 0 r0 y (7 / 24) (7 / 16) (1 / 2) (3 / 4) hrR1 hrL3 hyR0 hyL2 (by norm_num) hA 60025 (by norm_num) 1388914112 2805513984 2476994832 1242315360 4060896384 7162530816 6526906080 4161123648 4215208608 5760155520 5783256216 5345199504 1858231584 1412038656 2034911160 3214667088 315687132 10859184 303258897 788751270
           · rcases le_total y (5 / 8) with hyL4 | hyR4
             · rcases le_total r0 (49 / 96) with hrL5 | hrR5
-              · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) 1 0 r0 y (7 / 16) (49 / 96) (1 / 2) (5 / 8) hrR3 hrL5 hyR0 hyL4 (by norm_num) hA 60025 (by norm_num) 40407952896 61306917120 40705237152 22696903728 123520896000 144266033664 77292491328 68022634464 145223343360 116046271872 37889054064 84108934152 82437004032 47224709760 9324919824 55759306296 20332058848 14153573904 8038433514 16980912083 (by simp only [PA_poly]; push_cast; ring)
-              · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) 1 0 r0 y (49 / 96) (7 / 12) (1 / 2) (5 / 8) hrR5 hr1 hyR0 hyL4 (by norm_num) hA 60025 (by norm_num) 20332058848 14153573904 8038433514 16980912083 80219466752 66003881472 54982548288 80087990368 138570731520 172383787008 174861939456 157094986368 118754312192 206136901632 219594559488 142690613248 40076443648 85619441664 91692048384 48707514368 (by simp only [PA_poly]; push_cast; ring)
-            · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) 1 0 r0 y (7 / 16) (7 / 12) (5 / 8) (3 / 4) hrR3 hr1 hyR4 hyL2 (by norm_num) hA 60025 (by norm_num) 1418556483 5967261576 10678050828 6310010160 2828603376 17486368128 38708756928 24762744576 4030084512 28428463872 63254740608 39897819648 5659448064 29430380544 54170397696 31069679616 3044219648 12534564864 18958838784 9628397568 (by simp only [PA_poly]; push_cast; ring)
-        · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) 1 0 r0 y (7 / 24) (7 / 12) (3 / 4) 1 hrR1 hr1 hyR2 hy1 (by norm_num) hA 60025 (by norm_num) 77644710 311056083 487832436 265791088 209561616 1060755144 1922219040 1117526912 241746768 1523383272 2998729440 1786091136 184576320 1153289376 2208753792 1283841536 75221856 380764848 645304128 349755136 (by simp only [PA_poly]; push_cast; ring)
+              · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) 1 0 r0 y (7 / 16) (49 / 96) (1 / 2) (5 / 8) hrR3 hrL5 hyR0 hyL4 (by norm_num) hA 60025 (by norm_num) 40407952896 61306917120 40705237152 22696903728 123520896000 144266033664 77292491328 68022634464 145223343360 116046271872 37889054064 84108934152 82437004032 47224709760 9324919824 55759306296 20332058848 14153573904 8038433514 16980912083
+              · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) 1 0 r0 y (49 / 96) (7 / 12) (1 / 2) (5 / 8) hrR5 hr1 hyR0 hyL4 (by norm_num) hA 60025 (by norm_num) 20332058848 14153573904 8038433514 16980912083 80219466752 66003881472 54982548288 80087990368 138570731520 172383787008 174861939456 157094986368 118754312192 206136901632 219594559488 142690613248 40076443648 85619441664 91692048384 48707514368
+            · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) 1 0 r0 y (7 / 16) (7 / 12) (5 / 8) (3 / 4) hrR3 hr1 hyR4 hyL2 (by norm_num) hA 60025 (by norm_num) 1418556483 5967261576 10678050828 6310010160 2828603376 17486368128 38708756928 24762744576 4030084512 28428463872 63254740608 39897819648 5659448064 29430380544 54170397696 31069679616 3044219648 12534564864 18958838784 9628397568
+        · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) 1 0 r0 y (7 / 24) (7 / 12) (3 / 4) 1 hrR1 hr1 hyR2 hy1 (by norm_num) hA 60025 (by norm_num) 77644710 311056083 487832436 265791088 209561616 1060755144 1922219040 1117526912 241746768 1523383272 2998729440 1786091136 184576320 1153289376 2208753792 1283841536 75221856 380764848 645304128 349755136
   · intro r0 y hr0 hr1 hy0 hy1 hA
     have hr_ge : 0 ≤ r0 := by linarith
     have hy_ge : 0 ≤ y := hy0
     rcases le_total y (1 / 2) with hyL0 | hyR0
     · rcases le_total r0 (11 / 14) with hrL1 | hrR1
-      · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) (-1) 0 r0 y (4 / 7) (11 / 14) 0 (1 / 2) hr0 hrL1 hy0 hyL0 (by norm_num) hA 1350 (by norm_num) 3140608 4931712 1194000 186096 12455104 19702848 4578384 257840 19084992 31888104 9552432 729720 13432336 24721824 10650540 1674852 3660868 7609554 4500879 1030943 (by simp only [PA_poly]; push_cast; ring)
-      · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) (-1) 0 r0 y (11 / 14) 1 0 (1 / 2) hrR1 hr1 hy0 hyL0 (by norm_num) hA 1350 (by norm_num) 3660868 7609554 4500879 1030943 15854608 36154608 25356492 6572692 26351808 66186456 53670288 15423240 19844608 54693408 49852992 15552992 5685568 17056704 17056704 5685568 (by simp only [PA_poly]; push_cast; ring)
+      · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) (-1) 0 r0 y (4 / 7) (11 / 14) 0 (1 / 2) hr0 hrL1 hy0 hyL0 (by norm_num) hA 1350 (by norm_num) 3140608 4931712 1194000 186096 12455104 19702848 4578384 257840 19084992 31888104 9552432 729720 13432336 24721824 10650540 1674852 3660868 7609554 4500879 1030943
+      · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) (-1) 0 r0 y (11 / 14) 1 0 (1 / 2) hrR1 hr1 hy0 hyL0 (by norm_num) hA 1350 (by norm_num) 3660868 7609554 4500879 1030943 15854608 36154608 25356492 6572692 26351808 66186456 53670288 15423240 19844608 54693408 49852992 15552992 5685568 17056704 17056704 5685568
     · rcases le_total y (3 / 4) with hyL1 | hyR1
       · rcases le_total r0 (11 / 14) with hrL2 | hrR2
         · rcases le_total y (5 / 8) with hyL3 | hyR3
           · rcases le_total r0 (19 / 28) with hrL4 | hrR4
-            · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) (-1) 0 r0 y (4 / 7) (19 / 28) (1 / 2) (5 / 8) hr0 hrL4 hyR0 hyL3 (by norm_num) hA 675 (by norm_num) 95281152 204472320 222365184 119439616 256569344 363454464 336842496 254197376 335336448 283060992 100458240 187656096 297740544 344262144 134330256 109997656 124142432 221724240 150101034 57760901 (by simp only [PA_poly]; push_cast; ring)
-            · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) (-1) 0 r0 y (19 / 28) (11 / 14) (1 / 2) (5 / 8) hrR4 hrL2 hyR0 hyL3 (by norm_num) hA 675 (by norm_num) 124142432 221724240 150101034 57760901 695398912 1429531776 1066478016 352089552 1528311552 3538869888 2896901520 913931784 1484447744 3732819456 3256260480 1024803968 527842816 1403298048 1277487648 405862416 (by simp only [PA_poly]; push_cast; ring)
+            · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) (-1) 0 r0 y (4 / 7) (19 / 28) (1 / 2) (5 / 8) hr0 hrL4 hyR0 hyL3 (by norm_num) hA 675 (by norm_num) 95281152 204472320 222365184 119439616 256569344 363454464 336842496 254197376 335336448 283060992 100458240 187656096 297740544 344262144 134330256 109997656 124142432 221724240 150101034 57760901
+            · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) (-1) 0 r0 y (19 / 28) (11 / 14) (1 / 2) (5 / 8) hrR4 hrL2 hyR0 hyL3 (by norm_num) hA 675 (by norm_num) 124142432 221724240 150101034 57760901 695398912 1429531776 1066478016 352089552 1528311552 3538869888 2896901520 913931784 1484447744 3732819456 3256260480 1024803968 527842816 1403298048 1277487648 405862416
           · rcases le_total r0 (19 / 28) with hrL4 | hrR4
-            · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) (-1) 0 r0 y (4 / 7) (19 / 28) (5 / 8) (3 / 4) hr0 hrL4 hyR3 hyL1 (by norm_num) hA 675 (by norm_num) 119439616 494272512 748286976 379719680 254197376 1188341760 2066452992 1156548608 187656096 1025478336 2133101184 1330201344 109997656 525655680 1126912992 733443968 57760901 196464372 314450916 180989120 (by simp only [PA_poly]; push_cast; ring)
-            · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) (-1) 0 r0 y (19 / 28) (11 / 14) (5 / 8) (3 / 4) hrR4 hrL2 hyR3 hyL1 (by norm_num) hA 675 (by norm_num) 57760901 196464372 314450916 180989120 352089552 1046059296 1388694336 714468992 913931784 2586689184 2918445216 1273276416 1024803968 2892563328 3005425152 1154580992 405862416 1157686848 1163696448 415702016 (by simp only [PA_poly]; push_cast; ring)
-        · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) (-1) 0 r0 y (11 / 14) 1 (1 / 2) (3 / 4) hrR2 hr1 hyR0 hyL1 (by norm_num) hA 675 (by norm_num) 4123772 9555216 8439741 3247672 26290768 67595472 61478340 20931736 61692960 170277744 160592208 52801224 62211968 180247872 175506240 57744736 22742272 68226816 68226816 22742272 (by simp only [PA_poly]; push_cast; ring)
-      · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) (-1) 0 r0 y (4 / 7) 1 (3 / 4) 1 hr0 hr1 hyR1 hy1 (by norm_num) hA 675 (by norm_num) 185410 937941 1586952 858896 33964 1002582 2797872 1914304 74382 528024 1781052 1422960 1532524 4313568 4338264 1591520 1421392 4264176 4264176 1421392 (by simp only [PA_poly]; push_cast; ring)
+            · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) (-1) 0 r0 y (4 / 7) (19 / 28) (5 / 8) (3 / 4) hr0 hrL4 hyR3 hyL1 (by norm_num) hA 675 (by norm_num) 119439616 494272512 748286976 379719680 254197376 1188341760 2066452992 1156548608 187656096 1025478336 2133101184 1330201344 109997656 525655680 1126912992 733443968 57760901 196464372 314450916 180989120
+            · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) (-1) 0 r0 y (19 / 28) (11 / 14) (5 / 8) (3 / 4) hrR4 hrL2 hyR3 hyL1 (by norm_num) hA 675 (by norm_num) 57760901 196464372 314450916 180989120 352089552 1046059296 1388694336 714468992 913931784 2586689184 2918445216 1273276416 1024803968 2892563328 3005425152 1154580992 405862416 1157686848 1163696448 415702016
+        · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) (-1) 0 r0 y (11 / 14) 1 (1 / 2) (3 / 4) hrR2 hr1 hyR0 hyL1 (by norm_num) hA 675 (by norm_num) 4123772 9555216 8439741 3247672 26290768 67595472 61478340 20931736 61692960 170277744 160592208 52801224 62211968 180247872 175506240 57744736 22742272 68226816 68226816 22742272
+      · exact pa_box (3 / 4) (141 / 100) (9 / 100) (6 / 5) (-1) 0 r0 y (4 / 7) 1 (3 / 4) 1 hr0 hr1 hyR1 hy1 (by norm_num) hA 675 (by norm_num) 185410 937941 1586952 858896 33964 1002582 2797872 1914304 74382 528024 1781052 1422960 1532524 4313568 4338264 1591520 1421392 4264176 4264176 1421392
 
 private lemma knot_2 (r0 r1 r2 : ℝ) (hr0a : 0 ≤ r0) (hr0b : r0 ≤ 1)
     (hr1a : 0 ≤ r1) (hr1b : r1 ≤ 1) (hr2a : 0 ≤ r2) (hr2b : r2 ≤ 1) :
@@ -672,49 +671,49 @@ private lemma knot_2 (r0 r1 r2 : ℝ) (hr0a : 0 ≤ r0) (hr0b : r0 ≤ 1)
     have hy_ge : 0 ≤ y := hy0
     have hy_le : y ≤ 1 := hy1
     rcases le_total y (1 / 2) with hyL0 | hyR0
-    · exact pb_box 1 (26 / 25) (9 / 25) (267 / 200) 1 (1 / 4) x y 0 (1 / 3) 0 (1 / 2) hx0 hx1 hy0 hyL0 hx_le hy_ge (by norm_num) hB 100 (by norm_num) 612 2736 4086 1737 2424 4824 3576 276 2124 4340 2908 192 (by simp only [PB_poly]; push_cast; ring)
-    · exact pb_box 1 (26 / 25) (9 / 25) (267 / 200) 1 (3 / 4) x y 0 (1 / 3) (1 / 2) 1 hx0 hx1 hyR0 hy1 hx_le hy_ge (by norm_num) hB 100 (by norm_num) 387 4536 7236 2412 2076 11280 15432 4728 1992 7844 9412 2860 (by simp only [PB_poly]; push_cast; ring)
+    · exact pb_box 1 (26 / 25) (9 / 25) (267 / 200) 1 (1 / 4) x y 0 (1 / 3) 0 (1 / 2) hx0 hx1 hy0 hyL0 hx_le hy_ge (by norm_num) hB 100 (by norm_num) 612 2736 4086 1737 2424 4824 3576 276 2124 4340 2908 192
+    · exact pb_box 1 (26 / 25) (9 / 25) (267 / 200) 1 (3 / 4) x y 0 (1 / 3) (1 / 2) 1 hx0 hx1 hyR0 hy1 hx_le hy_ge (by norm_num) hB 100 (by norm_num) 387 4536 7236 2412 2076 11280 15432 4728 1992 7844 9412 2860
   · intro x y hx0 hx1 hy0 hy1 hB
     have hx_le : x ≤ 1 := hx1
     have hy_ge : 0 ≤ y := hy0
     have hy_le : y ≤ 1 := hy1
     rcases le_total y (1 / 2) with hyL0 | hyR0
-    · exact pb_box 1 (26 / 25) (9 / 25) (267 / 200) (-1) (3 / 4) x y (1 / 3) 1 0 (1 / 2) hx0 hx1 hy0 hyL0 hx_le hy_ge (by norm_num) hB 100 (by norm_num) 131 485 1027 498 1974 5298 4374 750 1755 5265 5265 1755 (by simp only [PB_poly]; push_cast; ring)
-    · exact False.elim (pb_prune 1 x y (1 / 3) (1 / 2) (by norm_num) (by norm_num) (by norm_num) hx0 hyR0 hy_le hB (by norm_num))
+    · exact pb_box 1 (26 / 25) (9 / 25) (267 / 200) (-1) (3 / 4) x y (1 / 3) 1 0 (1 / 2) hx0 hx1 hy0 hyL0 hx_le hy_ge (by norm_num) hB 100 (by norm_num) 131 485 1027 498 1974 5298 4374 750 1755 5265 5265 1755
+    · exact False.elim (pb_prune 1 x y (1 / 3) (1 / 2) (by norm_num) (by norm_num) (by norm_num) hx0 hyR0 hy_le hB)
   · intro r0 y hr0 hr1 hy0 hy1 hA
     have hr_ge : 0 ≤ r0 := hr0
     have hy_ge : 0 ≤ y := hy0
     rcases le_total y (1 / 2) with hyL0 | hyR0
     · rcases le_total r0 (7 / 24) with hrL1 | hrR1
-      · exact False.elim (pa_prune 1 r0 y (7 / 24) (1 / 2) (by norm_num) hr_ge hy_ge hrL1 hyL0 hA (by norm_num))
-      · exact pa_box 1 (26 / 25) (9 / 25) (267 / 200) 1 0 r0 y (7 / 24) (7 / 12) 0 (1 / 2) hrR1 hr1 hy0 hyL0 (by norm_num) hA 60025 (by norm_num) 52996920 108242768 55044226 11168403 182467392 330768832 121389488 19589448 238261824 375697920 74089968 5652072 143710464 202509568 15018944 20640 34746240 49068800 6894880 2566320 (by simp only [PA_poly]; push_cast; ring)
+      · exact False.elim (pa_prune 1 r0 y (7 / 24) (1 / 2) (by norm_num) hr_ge hy_ge hrL1 hyL0 hA)
+      · exact pa_box 1 (26 / 25) (9 / 25) (267 / 200) 1 0 r0 y (7 / 24) (7 / 12) 0 (1 / 2) hrR1 hr1 hy0 hyL0 (by norm_num) hA 60025 (by norm_num) 52996920 108242768 55044226 11168403 182467392 330768832 121389488 19589448 238261824 375697920 74089968 5652072 143710464 202509568 15018944 20640 34746240 49068800 6894880 2566320
     · rcases le_total r0 (7 / 24) with hrL1 | hrR1
-      · exact pa_box 1 (26 / 25) (9 / 25) (267 / 200) 1 0 r0 y 0 (7 / 24) (1 / 2) 1 hr0 hrL1 hyR0 hy1 (by norm_num) hA 60025 (by norm_num) 47112192 99864576 66686976 22228992 144903168 283336704 189333504 88915968 156157056 270127872 195538176 144437760 69757776 99582336 96409344 111043584 11168403 11966192 22086700 32658936 (by simp only [PA_poly]; push_cast; ring)
+      · exact pa_box 1 (26 / 25) (9 / 25) (267 / 200) 1 0 r0 y 0 (7 / 24) (1 / 2) 1 hr0 hrL1 hyR0 hy1 (by norm_num) hA 60025 (by norm_num) 47112192 99864576 66686976 22228992 144903168 283336704 189333504 88915968 156157056 270127872 195538176 144437760 69757776 99582336 96409344 111043584 11168403 11966192 22086700 32658936
       · rcases le_total y (3 / 4) with hyL2 | hyR2
         · rcases le_total r0 (7 / 16) with hrL3 | hrR3
-          · exact pa_box 1 (26 / 25) (9 / 25) (267 / 200) 1 0 r0 y (7 / 24) (7 / 16) (1 / 2) (3 / 4) hrR1 hrL3 hyR0 hyL2 (by norm_num) hA 60025 (by norm_num) 1429555584 2910169664 2544777376 1246083696 4112835840 7577636736 7191106752 4462157856 4205786688 6629659488 7639606512 6322623912 1836267840 2282851296 3970477872 4257457416 311975064 314137764 969157386 1147659111 (by simp only [PA_poly]; push_cast; ring)
-          · exact pa_box 1 (26 / 25) (9 / 25) (267 / 200) 1 0 r0 y (7 / 16) (7 / 12) (1 / 2) (3 / 4) hrR3 hr1 hyR0 hyL2 (by norm_num) hA 60025 (by norm_num) 311975064 314137764 969157386 1147659111 659532672 230250816 3782781216 4923815472 675581184 471858048 7076516544 8321698080 658298880 1599194112 6734621184 6463940352 328488960 1036928000 2463685120 1915150080 (by simp only [PA_poly]; push_cast; ring)
-        · exact pa_box 1 (26 / 25) (9 / 25) (267 / 200) 1 0 r0 y (7 / 24) (7 / 12) (3 / 4) 1 hrR1 hr1 hyR2 hy1 (by norm_num) hA 60025 (by norm_num) 77880231 308232800 480254032 261271488 246248808 1214798848 2123871872 1201823232 374628168 2080240896 3732540288 2095925760 329205024 1749323776 2987502080 1611184128 119696880 564200960 885249280 450739200 (by simp only [PA_poly]; push_cast; ring)
+          · exact pa_box 1 (26 / 25) (9 / 25) (267 / 200) 1 0 r0 y (7 / 24) (7 / 16) (1 / 2) (3 / 4) hrR1 hrL3 hyR0 hyL2 (by norm_num) hA 60025 (by norm_num) 1429555584 2910169664 2544777376 1246083696 4112835840 7577636736 7191106752 4462157856 4205786688 6629659488 7639606512 6322623912 1836267840 2282851296 3970477872 4257457416 311975064 314137764 969157386 1147659111
+          · exact pa_box 1 (26 / 25) (9 / 25) (267 / 200) 1 0 r0 y (7 / 16) (7 / 12) (1 / 2) (3 / 4) hrR3 hr1 hyR0 hyL2 (by norm_num) hA 60025 (by norm_num) 311975064 314137764 969157386 1147659111 659532672 230250816 3782781216 4923815472 675581184 471858048 7076516544 8321698080 658298880 1599194112 6734621184 6463940352 328488960 1036928000 2463685120 1915150080
+        · exact pa_box 1 (26 / 25) (9 / 25) (267 / 200) 1 0 r0 y (7 / 24) (7 / 12) (3 / 4) 1 hrR1 hr1 hyR2 hy1 (by norm_num) hA 60025 (by norm_num) 77880231 308232800 480254032 261271488 246248808 1214798848 2123871872 1201823232 374628168 2080240896 3732540288 2095925760 329205024 1749323776 2987502080 1611184128 119696880 564200960 885249280 450739200
   · intro r0 y hr0 hr1 hy0 hy1 hA
     have hr_ge : 0 ≤ r0 := by linarith
     have hy_ge : 0 ≤ y := hy0
     rcases le_total y (1 / 2) with hyL0 | hyR0
     · rcases le_total r0 (11 / 14) with hrL1 | hrR1
       · rcases le_total r0 (19 / 28) with hrL2 | hrR2
-        · exact pa_box 1 (26 / 25) (9 / 25) (267 / 200) (-1) 0 r0 y (4 / 7) (19 / 28) 0 (1 / 2) hr0 hrL2 hy0 hyL0 (by norm_num) hA 675 (by norm_num) 21592320 30523136 4294912 1629696 85010432 119529984 13615872 3336320 126758400 180570432 21291264 2401632 84914112 124931744 19374352 1545720 21571880 33365136 7407882 856301 (by simp only [PA_poly]; push_cast; ring)
-        · exact pa_box 1 (26 / 25) (9 / 25) (267 / 200) (-1) 0 r0 y (19 / 28) (11 / 14) 0 (1 / 2) hrR2 hrL1 hy0 hyL0 (by norm_num) hA 675 (by norm_num) 21571880 33365136 7407882 856301 87660928 141989344 39888704 5304688 134998848 231743232 82834320 13678536 93353984 171255168 76109184 15123200 24442240 48133120 25759520 5898640 (by simp only [PA_poly]; push_cast; ring)
-      · exact pa_box 1 (26 / 25) (9 / 25) (267 / 200) (-1) 0 r0 y (11 / 14) 1 0 (1 / 2) hrR1 hr1 hy0 hyL0 (by norm_num) hA 675 (by norm_num) 1527640 3008320 1609970 368665 6662432 14692944 9805992 2533580 11219040 27723024 22024128 6313944 8583232 23532544 21315392 6640480 2497040 7491120 7491120 2497040 (by simp only [PA_poly]; push_cast; ring)
+        · exact pa_box 1 (26 / 25) (9 / 25) (267 / 200) (-1) 0 r0 y (4 / 7) (19 / 28) 0 (1 / 2) hr0 hrL2 hy0 hyL0 (by norm_num) hA 675 (by norm_num) 21592320 30523136 4294912 1629696 85010432 119529984 13615872 3336320 126758400 180570432 21291264 2401632 84914112 124931744 19374352 1545720 21571880 33365136 7407882 856301
+        · exact pa_box 1 (26 / 25) (9 / 25) (267 / 200) (-1) 0 r0 y (19 / 28) (11 / 14) 0 (1 / 2) hrR2 hrL1 hy0 hyL0 (by norm_num) hA 675 (by norm_num) 21571880 33365136 7407882 856301 87660928 141989344 39888704 5304688 134998848 231743232 82834320 13678536 93353984 171255168 76109184 15123200 24442240 48133120 25759520 5898640
+      · exact pa_box 1 (26 / 25) (9 / 25) (267 / 200) (-1) 0 r0 y (11 / 14) 1 0 (1 / 2) hrR1 hr1 hy0 hyL0 (by norm_num) hA 675 (by norm_num) 1527640 3008320 1609970 368665 6662432 14692944 9805992 2533580 11219040 27723024 22024128 6313944 8583232 23532544 21315392 6640480 2497040 7491120 7491120 2497040
     · rcases le_total r0 (11 / 14) with hrL1 | hrR1
       · rcases le_total r0 (19 / 28) with hrL2 | hrR2
         · rcases le_total y (3 / 4) with hyL3 | hyR3
           · rcases le_total y (5 / 8) with hyL4 | hyR4
-            · exact pa_box 1 (26 / 25) (9 / 25) (267 / 200) (-1) 0 r0 y (4 / 7) (19 / 28) (1 / 2) (5 / 8) hr0 hrL2 hyR0 hyL4 (by norm_num) hA 675 (by norm_num) 104300544 322408448 439204864 227362560 213524480 582862848 934381056 589282688 153704448 235731456 591120768 544016160 98926080 60983168 188468896 248600808 54803264 86986128 94035564 67094375 (by simp only [PA_poly]; push_cast; ring)
-            · exact pa_box 1 (26 / 25) (9 / 25) (267 / 200) (-1) 0 r0 y (4 / 7) (19 / 28) (5 / 8) (3 / 4) hr0 hrL2 hyR4 hyL3 (by norm_num) hA 675 (by norm_num) 227362560 924970496 1293939712 602597376 589282688 2601315072 3916730880 1928938496 544016160 2672976192 4399442304 2305404672 248600808 1303135952 2290317280 1257971136 67094375 308530686 515976372 279781736 (by simp only [PA_poly]; push_cast; ring)
-          · exact pa_box 1 (26 / 25) (9 / 25) (267 / 200) (-1) 0 r0 y (4 / 7) (19 / 28) (3 / 4) 1 hr0 hrL2 hyR3 hy1 (by norm_num) hA 675 (by norm_num) 75324672 354437120 555341824 282494976 241117312 1190873088 1935728640 1010212864 288175584 1493719680 2518065408 1347443712 157246392 842638208 1461744640 798541824 34972717 185760360 324564144 179018176 (by simp only [PA_poly]; push_cast; ring)
+            · exact pa_box 1 (26 / 25) (9 / 25) (267 / 200) (-1) 0 r0 y (4 / 7) (19 / 28) (1 / 2) (5 / 8) hr0 hrL2 hyR0 hyL4 (by norm_num) hA 675 (by norm_num) 104300544 322408448 439204864 227362560 213524480 582862848 934381056 589282688 153704448 235731456 591120768 544016160 98926080 60983168 188468896 248600808 54803264 86986128 94035564 67094375
+            · exact pa_box 1 (26 / 25) (9 / 25) (267 / 200) (-1) 0 r0 y (4 / 7) (19 / 28) (5 / 8) (3 / 4) hr0 hrL2 hyR4 hyL3 (by norm_num) hA 675 (by norm_num) 227362560 924970496 1293939712 602597376 589282688 2601315072 3916730880 1928938496 544016160 2672976192 4399442304 2305404672 248600808 1303135952 2290317280 1257971136 67094375 308530686 515976372 279781736
+          · exact pa_box 1 (26 / 25) (9 / 25) (267 / 200) (-1) 0 r0 y (4 / 7) (19 / 28) (3 / 4) 1 hr0 hrL2 hyR3 hy1 (by norm_num) hA 675 (by norm_num) 75324672 354437120 555341824 282494976 241117312 1190873088 1935728640 1010212864 288175584 1493719680 2518065408 1347443712 157246392 842638208 1461744640 798541824 34972717 185760360 324564144 179018176
         · rcases le_total y (3 / 4) with hyL3 | hyR3
-          · exact pa_box 1 (26 / 25) (9 / 25) (267 / 200) (-1) 0 r0 y (19 / 28) (11 / 14) (1 / 2) (3 / 4) hrR2 hrL1 hyR0 hyL3 (by norm_num) hA 675 (by norm_num) 6850408 1195308 24075942 34972717 42437504 31413952 91767392 122535344 109428288 161090016 208115568 184042440 120985600 239998464 245852928 143755264 47189120 109312960 105678560 47384720 (by simp only [PA_poly]; push_cast; ring)
-          · exact pa_box 1 (26 / 25) (9 / 25) (267 / 200) (-1) 0 r0 y (19 / 28) (11 / 14) (3 / 4) 1 hrR2 hrL1 hyR3 hy1 (by norm_num) hA 675 (by norm_num) 34972717 185760360 324564144 179018176 122535344 643444672 1134768512 633603584 184042440 896139072 1537137024 852628992 143755264 616678656 981649920 525641728 47384720 178629760 255215360 127800320 (by simp only [PA_poly]; push_cast; ring)
-      · exact pa_box 1 (26 / 25) (9 / 25) (267 / 200) (-1) 0 r0 y (11 / 14) 1 (1 / 2) 1 hrR1 hr1 hyR0 hy1 (by norm_num) hA 675 (by norm_num) 368665 602020 992420 998440 2533580 5395488 5871936 3768128 6313944 15859536 15393840 6642048 6640480 18527488 17956736 6344128 2497040 7491120 7491120 2497040 (by simp only [PA_poly]; push_cast; ring)
+          · exact pa_box 1 (26 / 25) (9 / 25) (267 / 200) (-1) 0 r0 y (19 / 28) (11 / 14) (1 / 2) (3 / 4) hrR2 hrL1 hyR0 hyL3 (by norm_num) hA 675 (by norm_num) 6850408 1195308 24075942 34972717 42437504 31413952 91767392 122535344 109428288 161090016 208115568 184042440 120985600 239998464 245852928 143755264 47189120 109312960 105678560 47384720
+          · exact pa_box 1 (26 / 25) (9 / 25) (267 / 200) (-1) 0 r0 y (19 / 28) (11 / 14) (3 / 4) 1 hrR2 hrL1 hyR3 hy1 (by norm_num) hA 675 (by norm_num) 34972717 185760360 324564144 179018176 122535344 643444672 1134768512 633603584 184042440 896139072 1537137024 852628992 143755264 616678656 981649920 525641728 47384720 178629760 255215360 127800320
+      · exact pa_box 1 (26 / 25) (9 / 25) (267 / 200) (-1) 0 r0 y (11 / 14) 1 (1 / 2) 1 hrR1 hr1 hyR0 hy1 (by norm_num) hA 675 (by norm_num) 368665 602020 992420 998440 2533580 5395488 5871936 3768128 6313944 15859536 15393840 6642048 6640480 18527488 17956736 6344128 2497040 7491120 7491120 2497040
 
 private lemma knot_5_2 (r0 r1 r2 : ℝ) (hr0a : 0 ≤ r0) (hr0b : r0 ≤ 1)
     (hr1a : 0 ≤ r1) (hr1b : r1 ≤ 1) (hr2a : 0 ≤ r2) (hr2b : r2 ≤ 1) :
@@ -724,30 +723,30 @@ private lemma knot_5_2 (r0 r1 r2 : ℝ) (hr0a : 0 ≤ r0) (hr0b : r0 ≤ 1)
     have hx_le : x ≤ 1 := by linarith
     have hy_ge : 0 ≤ y := hy0
     have hy_le : y ≤ 1 := hy1
-    exact pb_box (3 / 2) (1 / 2) (23 / 25) (69 / 40) 1 (5 / 8) x y 0 (1 / 3) 0 1 hx0 hx1 hy0 hy1 hx_le hy_ge (by norm_num) hB 800 (by norm_num) 720 6660 12060 1620 3315 11520 21795 2790 2534 6652 11102 1784 (by simp only [PB_poly]; push_cast; ring)
+    exact pb_box (3 / 2) (1 / 2) (23 / 25) (69 / 40) 1 (5 / 8) x y 0 (1 / 3) 0 1 hx0 hx1 hy0 hy1 hx_le hy_ge (by norm_num) hB 800 (by norm_num) 720 6660 12060 1620 3315 11520 21795 2790 2534 6652 11102 1784
   · intro x y hx0 hx1 hy0 hy1 hB
     have hx_le : x ≤ 1 := hx1
     have hy_ge : 0 ≤ y := hy0
     have hy_le : y ≤ 1 := hy1
     rcases le_total x (2 / 3) with hxL0 | hxR0
-    · exact pb_box (3 / 2) (1 / 2) (23 / 25) (69 / 40) (-1) 1 x y (1 / 3) (2 / 3) 0 1 hx0 hxL0 hy0 hy1 hx_le hy_ge (by norm_num) hB 200 (by norm_num) 521 2563 5963 2321 1874 6922 10022 2174 1169 3907 4607 869 (by simp only [PB_poly]; push_cast; ring)
-    · exact False.elim (pb_prune (3 / 2) x y (2 / 3) 0 (by norm_num) (by norm_num) (by norm_num) hxR0 hy0 hy_le hB (by norm_num))
+    · exact pb_box (3 / 2) (1 / 2) (23 / 25) (69 / 40) (-1) 1 x y (1 / 3) (2 / 3) 0 1 hx0 hxL0 hy0 hy1 hx_le hy_ge (by norm_num) hB 200 (by norm_num) 521 2563 5963 2321 1874 6922 10022 2174 1169 3907 4607 869
+    · exact False.elim (pb_prune (3 / 2) x y (2 / 3) 0 (by norm_num) (by norm_num) (by norm_num) hxR0 hy0 hy_le hB)
   · intro r0 y hr0 hr1 hy0 hy1 hA
     have hr_ge : 0 ≤ r0 := hr0
     have hy_ge : 0 ≤ y := hy0
     rcases le_total y (1 / 2) with hyL0 | hyR0
-    · exact pa_box (3 / 2) (1 / 2) (23 / 25) (69 / 40) 1 0 r0 y 0 (7 / 12) 0 (1 / 2) hr0 hr1 hy0 hyL0 (by norm_num) hA 60025 (by norm_num) 7153920 19388160 15759360 4043520 21358080 53360640 38240640 8916480 21150720 44105760 22988160 4605120 9312480 13914240 2729640 1104480 1924136 2575658 597283 570386 (by simp only [PA_poly]; push_cast; ring)
-    · exact pa_box (3 / 2) (1 / 2) (23 / 25) (69 / 40) 1 0 r0 y 0 (7 / 12) (1 / 2) 1 hr0 hr1 hyR0 hy1 (by norm_num) hA 60025 (by norm_num) 4043520 8501760 4872960 933120 8916480 15258240 7395840 3732480 4605120 4642560 7414560 11949120 1104480 3897240 16249440 16433280 570386 2825033 7031158 5401136 (by simp only [PA_poly]; push_cast; ring)
+    · exact pa_box (3 / 2) (1 / 2) (23 / 25) (69 / 40) 1 0 r0 y 0 (7 / 12) 0 (1 / 2) hr0 hr1 hy0 hyL0 (by norm_num) hA 60025 (by norm_num) 7153920 19388160 15759360 4043520 21358080 53360640 38240640 8916480 21150720 44105760 22988160 4605120 9312480 13914240 2729640 1104480 1924136 2575658 597283 570386
+    · exact pa_box (3 / 2) (1 / 2) (23 / 25) (69 / 40) 1 0 r0 y 0 (7 / 12) (1 / 2) 1 hr0 hr1 hyR0 hy1 (by norm_num) hA 60025 (by norm_num) 4043520 8501760 4872960 933120 8916480 15258240 7395840 3732480 4605120 4642560 7414560 11949120 1104480 3897240 16249440 16433280 570386 2825033 7031158 5401136
   · intro r0 y hr0 hr1 hy0 hy1 hA
     have hr_ge : 0 ≤ r0 := by linarith
     have hy_ge : 0 ≤ y := hy0
     rcases le_total y (1 / 2) with hyL0 | hyR0
     · rcases le_total r0 (11 / 14) with hrL1 | hrR1
-      · exact pa_box (3 / 2) (1 / 2) (23 / 25) (69 / 40) (-1) 0 r0 y (4 / 7) (11 / 14) 0 (1 / 2) hr0 hrL1 hy0 hyL0 (by norm_num) hA 2025 (by norm_num) 3629456 4921968 1212768 1095056 13286528 16737984 1230384 2169728 19261344 25083432 1476432 1624944 13248752 19963056 4691556 1447952 3629576 6654978 3214353 907076 (by simp only [PA_poly]; push_cast; ring)
-      · exact pa_box (3 / 2) (1 / 2) (23 / 25) (69 / 40) (-1) 0 r0 y (11 / 14) 1 0 (1 / 2) hrR1 hr1 hy0 hyL0 (by norm_num) hA 2025 (by norm_num) 3629576 6654978 3214353 907076 15787856 33276768 21023268 5808656 26878656 65024568 50471568 14707056 20920256 56998368 51235968 15981056 6184976 18554928 18554928 6184976 (by simp only [PA_poly]; push_cast; ring)
+      · exact pa_box (3 / 2) (1 / 2) (23 / 25) (69 / 40) (-1) 0 r0 y (4 / 7) (11 / 14) 0 (1 / 2) hr0 hrL1 hy0 hyL0 (by norm_num) hA 2025 (by norm_num) 3629456 4921968 1212768 1095056 13286528 16737984 1230384 2169728 19261344 25083432 1476432 1624944 13248752 19963056 4691556 1447952 3629576 6654978 3214353 907076
+      · exact pa_box (3 / 2) (1 / 2) (23 / 25) (69 / 40) (-1) 0 r0 y (11 / 14) 1 0 (1 / 2) hrR1 hr1 hy0 hyL0 (by norm_num) hA 2025 (by norm_num) 3629576 6654978 3214353 907076 15787856 33276768 21023268 5808656 26878656 65024568 50471568 14707056 20920256 56998368 51235968 15981056 6184976 18554928 18554928 6184976
     · rcases le_total r0 (11 / 14) with hrL1 | hrR1
-      · exact pa_box (3 / 2) (1 / 2) (23 / 25) (69 / 40) (-1) 0 r0 y (4 / 7) (11 / 14) (1 / 2) 1 hr0 hrL1 hyR0 hy1 (by norm_num) hA 2025 (by norm_num) 1095056 5357568 13211568 10123856 2169728 11787984 37853184 32625728 1624944 8273232 38677032 37999344 1447952 3996156 18572256 19494752 907076 2228103 4682478 4079576 (by simp only [PA_poly]; push_cast; ring)
-      · exact pa_box (3 / 2) (1 / 2) (23 / 25) (69 / 40) (-1) 0 r0 y (11 / 14) 1 (1 / 2) 1 hrR1 hr1 hyR0 hy1 (by norm_num) hA 2025 (by norm_num) 907076 2228103 4682478 4079576 5808656 13828668 18887568 13141856 14707056 37770768 39622968 18940656 15981056 44650368 43827168 15981056 6184976 18554928 18554928 6184976 (by simp only [PA_poly]; push_cast; ring)
+      · exact pa_box (3 / 2) (1 / 2) (23 / 25) (69 / 40) (-1) 0 r0 y (4 / 7) (11 / 14) (1 / 2) 1 hr0 hrL1 hyR0 hy1 (by norm_num) hA 2025 (by norm_num) 1095056 5357568 13211568 10123856 2169728 11787984 37853184 32625728 1624944 8273232 38677032 37999344 1447952 3996156 18572256 19494752 907076 2228103 4682478 4079576
+      · exact pa_box (3 / 2) (1 / 2) (23 / 25) (69 / 40) (-1) 0 r0 y (11 / 14) 1 (1 / 2) 1 hrR1 hr1 hyR0 hy1 (by norm_num) hA 2025 (by norm_num) 907076 2228103 4682478 4079576 5808656 13828668 18887568 13141856 14707056 37770768 39622968 18940656 15981056 44650368 43827168 15981056 6184976 18554928 18554928 6184976
 
 private lemma knot_13_4 (r0 r1 r2 : ℝ) (hr0a : 0 ≤ r0) (hr0b : r0 ≤ 1)
     (hr1a : 0 ≤ r1) (hr1b : r1 ≤ 1) (hr2a : 0 ≤ r2) (hr2b : r2 ≤ 1) :
@@ -757,28 +756,28 @@ private lemma knot_13_4 (r0 r1 r2 : ℝ) (hr0a : 0 ≤ r0) (hr0b : r0 ≤ 1)
     have hx_le : x ≤ 1 := by linarith
     have hy_ge : 0 ≤ y := hy0
     have hy_le : y ≤ 1 := hy1
-    exact pb_box (9 / 4) (37 / 8) (53 / 50) (14 / 5) 1 1 x y 0 (1 / 3) 0 1 hx0 hx1 hy0 hy1 hx_le hy_ge (by norm_num) hB 200 (by norm_num) 1440 6120 7470 990 4080 12465 15990 4005 2428 6634 8384 2578 (by simp only [PB_poly]; push_cast; ring)
+    exact pb_box (9 / 4) (37 / 8) (53 / 50) (14 / 5) 1 1 x y 0 (1 / 3) 0 1 hx0 hx1 hy0 hy1 hx_le hy_ge (by norm_num) hB 200 (by norm_num) 1440 6120 7470 990 4080 12465 15990 4005 2428 6634 8384 2578
   · intro x y hx0 hx1 hy0 hy1 hB
     have hx_le : x ≤ 1 := hx1
     have hy_ge : 0 ≤ y := hy0
     have hy_le : y ≤ 1 := hy1
-    exact False.elim (pb_prune (9 / 4) x y (1 / 3) 0 (by norm_num) (by norm_num) (by norm_num) hx0 hy0 hy_le hB (by norm_num))
+    exact False.elim (pb_prune (9 / 4) x y (1 / 3) 0 (by norm_num) (by norm_num) (by norm_num) hx0 hy0 hy_le hB)
   · intro r0 y hr0 hr1 hy0 hy1 hA
     have hr_ge : 0 ≤ r0 := hr0
     have hy_ge : 0 ≤ y := hy0
     rcases le_total y (1 / 2) with hyL0 | hyR0
-    · exact pa_box (9 / 4) (37 / 8) (53 / 50) (14 / 5) 1 0 r0 y 0 (7 / 12) 0 (1 / 2) hr0 hr1 hy0 hyL0 (by norm_num) hA 120050 (by norm_num) 23224320 65525760 56712960 15448320 71124480 191946240 157299840 41834880 74027520 177568560 127740960 33343920 34987680 65274240 34101240 9767880 7842296 13293013 6714263 2512796 (by simp only [PA_poly]; push_cast; ring)
-    · exact pa_box (9 / 4) (37 / 8) (53 / 50) (14 / 5) 1 0 r0 y 0 (7 / 12) (1 / 2) 1 hr0 hr1 hyR0 hy1 (by norm_num) hA 120050 (by norm_num) 15448320 35976960 24053760 4561920 41834880 93709440 64765440 18247680 33343920 72322560 66731760 36897120 9767880 24506040 46083840 37298880 2512796 8362513 16589513 11989046 (by simp only [PA_poly]; push_cast; ring)
+    · exact pa_box (9 / 4) (37 / 8) (53 / 50) (14 / 5) 1 0 r0 y 0 (7 / 12) 0 (1 / 2) hr0 hr1 hy0 hyL0 (by norm_num) hA 120050 (by norm_num) 23224320 65525760 56712960 15448320 71124480 191946240 157299840 41834880 74027520 177568560 127740960 33343920 34987680 65274240 34101240 9767880 7842296 13293013 6714263 2512796
+    · exact pa_box (9 / 4) (37 / 8) (53 / 50) (14 / 5) 1 0 r0 y 0 (7 / 12) (1 / 2) 1 hr0 hr1 hyR0 hy1 (by norm_num) hA 120050 (by norm_num) 15448320 35976960 24053760 4561920 41834880 93709440 64765440 18247680 33343920 72322560 66731760 36897120 9767880 24506040 46083840 37298880 2512796 8362513 16589513 11989046
   · intro r0 y hr0 hr1 hy0 hy1 hA
     have hr_ge : 0 ≤ r0 := by linarith
     have hy_ge : 0 ≤ y := hy0
     rcases le_total y (1 / 2) with hyL0 | hyR0
-    · exact pa_box (9 / 4) (37 / 8) (53 / 50) (14 / 5) (-1) 0 r0 y (4 / 7) 1 0 (1 / 2) hr0 hr1 hy0 hyL0 (by norm_num) hA 1350 (by norm_num) 305792 523576 270851 102017 1102024 1680672 442722 34174 1802808 3155649 1167474 5733 1575056 3679018 2632868 597506 557032 1671096 1671096 557032 (by simp only [PA_poly]; push_cast; ring)
+    · exact pa_box (9 / 4) (37 / 8) (53 / 50) (14 / 5) (-1) 0 r0 y (4 / 7) 1 0 (1 / 2) hr0 hr1 hy0 hyL0 (by norm_num) hA 1350 (by norm_num) 305792 523576 270851 102017 1102024 1680672 442722 34174 1802808 3155649 1167474 5733 1575056 3679018 2632868 597506 557032 1671096 1671096 557032
     · rcases le_total r0 (11 / 14) with hrL1 | hrR1
       · rcases le_total r0 (19 / 28) with hrL2 | hrR2
-        · exact pa_box (9 / 4) (37 / 8) (53 / 50) (14 / 5) (-1) 0 r0 y (4 / 7) (19 / 28) (1 / 2) 1 hr0 hrL2 hyR0 hy1 (by norm_num) hA 1350 (by norm_num) 26116352 87360256 170080256 121367552 80536192 246869376 530712576 412859392 93155472 242486016 596955216 517469472 50289752 98366056 288136256 284437952 11587222 15553941 52065891 58582522 (by simp only [PA_poly]; push_cast; ring)
-        · exact pa_box (9 / 4) (37 / 8) (53 / 50) (14 / 5) (-1) 0 r0 y (19 / 28) (11 / 14) (1 / 2) 1 hrR2 hrL1 hyR0 hy1 (by norm_num) hA 1350 (by norm_num) 11587222 15553941 52065891 58582522 42408024 26065472 128390872 184222224 69510288 25584264 117719064 216822288 59399776 40408128 65581728 118403776 20743392 25500176 24440176 27343392 (by simp only [PA_poly]; push_cast; ring)
-      · exact pa_box (9 / 4) (37 / 8) (53 / 50) (14 / 5) (-1) 0 r0 y (11 / 14) 1 (1 / 2) 1 hrR1 hr1 hyR0 hy1 (by norm_num) hA 1350 (by norm_num) 1296462 1593761 1527511 1708962 8132572 14074116 10132416 5707072 20561772 47000016 38135916 13285272 22605072 61092416 56016016 18077472 8912512 26737536 26737536 8912512 (by simp only [PA_poly]; push_cast; ring)
+        · exact pa_box (9 / 4) (37 / 8) (53 / 50) (14 / 5) (-1) 0 r0 y (4 / 7) (19 / 28) (1 / 2) 1 hr0 hrL2 hyR0 hy1 (by norm_num) hA 1350 (by norm_num) 26116352 87360256 170080256 121367552 80536192 246869376 530712576 412859392 93155472 242486016 596955216 517469472 50289752 98366056 288136256 284437952 11587222 15553941 52065891 58582522
+        · exact pa_box (9 / 4) (37 / 8) (53 / 50) (14 / 5) (-1) 0 r0 y (19 / 28) (11 / 14) (1 / 2) 1 hrR2 hrL1 hyR0 hy1 (by norm_num) hA 1350 (by norm_num) 11587222 15553941 52065891 58582522 42408024 26065472 128390872 184222224 69510288 25584264 117719064 216822288 59399776 40408128 65581728 118403776 20743392 25500176 24440176 27343392
+      · exact pa_box (9 / 4) (37 / 8) (53 / 50) (14 / 5) (-1) 0 r0 y (11 / 14) 1 (1 / 2) 1 hrR1 hr1 hyR0 hy1 (by norm_num) hA 1350 (by norm_num) 1296462 1593761 1527511 1708962 8132572 14074116 10132416 5707072 20561772 47000016 38135916 13285272 22605072 61092416 56016016 18077472 8912512 26737536 26737536 8912512
 
 private lemma knot_4 (r0 r1 r2 : ℝ) (hr0a : 0 ≤ r0) (hr0b : r0 ≤ 1)
     (hr1a : 0 ≤ r1) (hr1b : r1 ≤ 1) (hr2a : 0 ≤ r2) (hr2b : r2 ≤ 1) :
@@ -788,24 +787,24 @@ private lemma knot_4 (r0 r1 r2 : ℝ) (hr0a : 0 ≤ r0) (hr0b : r0 ≤ 1)
     have hx_le : x ≤ 1 := by linarith
     have hy_ge : 0 ≤ y := hy0
     have hy_le : y ≤ 1 := hy1
-    exact pb_box 3 11 (7 / 20) (9 / 2) 1 1 x y 0 (1 / 3) 0 1 hx0 hx1 hy0 hy1 hx_le hy_ge (by norm_num) hB 20 (by norm_num) 450 1530 1530 270 1020 2700 2580 540 563 1369 1289 323 (by simp only [PB_poly]; push_cast; ring)
+    exact pb_box 3 11 (7 / 20) (9 / 2) 1 1 x y 0 (1 / 3) 0 1 hx0 hx1 hy0 hy1 hx_le hy_ge (by norm_num) hB 20 (by norm_num) 450 1530 1530 270 1020 2700 2580 540 563 1369 1289 323
   · intro x y hx0 hx1 hy0 hy1 hB
     have hx_le : x ≤ 1 := hx1
     have hy_ge : 0 ≤ y := hy0
     have hy_le : y ≤ 1 := hy1
-    exact False.elim (pb_prune 3 x y (1 / 3) 0 (by norm_num) (by norm_num) (by norm_num) hx0 hy0 hy_le hB (by norm_num))
+    exact False.elim (pb_prune 3 x y (1 / 3) 0 (by norm_num) (by norm_num) (by norm_num) hx0 hy0 hy_le hB)
   · intro r0 y hr0 hr1 hy0 hy1 hA
     have hr_ge : 0 ≤ r0 := hr0
     have hy_ge : 0 ≤ y := hy0
-    exact pa_box 3 11 (7 / 20) (9 / 2) 1 0 r0 y 0 (7 / 12) 0 1 hr0 hr1 hy0 hy1 (by norm_num) hA 48020 (by norm_num) 1866240 5184000 3525120 622080 6013440 15897600 10229760 2488320 6842880 15177600 8409600 3732480 3604320 5044800 1547520 2488320 891833 1058599 416399 749333 (by simp only [PA_poly]; push_cast; ring)
+    exact pa_box 3 11 (7 / 20) (9 / 2) 1 0 r0 y 0 (7 / 12) 0 1 hr0 hr1 hy0 hy1 (by norm_num) hA 48020 (by norm_num) 1866240 5184000 3525120 622080 6013440 15897600 10229760 2488320 6842880 15177600 8409600 3732480 3604320 5044800 1547520 2488320 891833 1058599 416399 749333
   · intro r0 y hr0 hr1 hy0 hy1 hA
     have hr_ge : 0 ≤ r0 := by linarith
     have hy_ge : 0 ≤ y := hy0
     rcases le_total r0 (11 / 14) with hrL0 | hrR0
     · rcases le_total r0 (19 / 28) with hrL1 | hrR1
-      · exact pa_box 3 11 (7 / 20) (9 / 2) (-1) 0 r0 y (4 / 7) (19 / 28) 0 1 hr0 hrL1 hy0 hy1 (by norm_num) hA 1620 (by norm_num) 26475008 31947264 13361664 22926848 105394688 121979904 34289664 75880448 158688768 180434304 30334464 92402688 107172128 123364224 12523584 49585088 27402473 32978679 3165639 10169453 (by simp only [PA_poly]; push_cast; ring)
-      · exact pa_box 3 11 (7 / 20) (9 / 2) (-1) 0 r0 y (19 / 28) (11 / 14) 0 1 hrR1 hrL0 hy0 hy1 (by norm_num) hA 1620 (by norm_num) 27402473 32978679 3165639 10169453 112047656 140465208 12801528 31770536 173315352 231737256 31168296 38959032 120173984 174704352 38065632 24131744 31503248 50469744 16581744 6807248 (by simp only [PA_poly]; push_cast; ring)
-    · exact pa_box 3 11 (7 / 20) (9 / 2) (-1) 0 r0 y (11 / 14) 1 0 1 hrR0 hr1 hy0 hy1 (by norm_num) hA 1620 (by norm_num) 1968953 3154359 1036359 425453 8605688 16014264 7678104 2088968 14456568 31727304 20931624 5566008 11008928 28416864 23806944 7057568 3188528 9565584 9565584 3188528 (by simp only [PA_poly]; push_cast; ring)
+      · exact pa_box 3 11 (7 / 20) (9 / 2) (-1) 0 r0 y (4 / 7) (19 / 28) 0 1 hr0 hrL1 hy0 hy1 (by norm_num) hA 1620 (by norm_num) 26475008 31947264 13361664 22926848 105394688 121979904 34289664 75880448 158688768 180434304 30334464 92402688 107172128 123364224 12523584 49585088 27402473 32978679 3165639 10169453
+      · exact pa_box 3 11 (7 / 20) (9 / 2) (-1) 0 r0 y (19 / 28) (11 / 14) 0 1 hrR1 hrL0 hy0 hy1 (by norm_num) hA 1620 (by norm_num) 27402473 32978679 3165639 10169453 112047656 140465208 12801528 31770536 173315352 231737256 31168296 38959032 120173984 174704352 38065632 24131744 31503248 50469744 16581744 6807248
+    · exact pa_box 3 11 (7 / 20) (9 / 2) (-1) 0 r0 y (11 / 14) 1 0 1 hrR0 hr1 hy0 hy1 (by norm_num) hA 1620 (by norm_num) 1968953 3154359 1036359 425453 8605688 16014264 7678104 2088968 14456568 31727304 20931624 5566008 11008928 28416864 23806944 7057568 3188528 9565584 9565584 3188528
 
 private lemma knot_5 (r0 r1 r2 : ℝ) (hr0a : 0 ≤ r0) (hr0b : r0 ≤ 1)
     (hr1a : 0 ≤ r1) (hr1b : r1 ≤ 1) (hr2a : 0 ≤ r2) (hr2b : r2 ≤ 1) :
@@ -815,22 +814,22 @@ private lemma knot_5 (r0 r1 r2 : ℝ) (hr0a : 0 ≤ r0) (hr0b : r0 ≤ 1)
     have hx_le : x ≤ 1 := by linarith
     have hy_ge : 0 ≤ y := hy0
     have hy_le : y ≤ 1 := hy1
-    exact pb_box 4 23 (17 / 3) 10 1 1 x y 0 (1 / 3) 0 1 hx0 hx1 hy0 hy1 hx_le hy_ge (by norm_num) hB 3 (by norm_num) 216 675 648 162 450 1188 1044 252 217 531 447 109 (by simp only [PB_poly]; push_cast; ring)
+    exact pb_box 4 23 (17 / 3) 10 1 1 x y 0 (1 / 3) 0 1 hx0 hx1 hy0 hy1 hx_le hy_ge (by norm_num) hB 3 (by norm_num) 216 675 648 162 450 1188 1044 252 217 531 447 109
   · intro x y hx0 hx1 hy0 hy1 hB
     have hx_le : x ≤ 1 := hx1
     have hy_ge : 0 ≤ y := hy0
     have hy_le : y ≤ 1 := hy1
-    exact False.elim (pb_prune 4 x y (1 / 3) 0 (by norm_num) (by norm_num) (by norm_num) hx0 hy0 hy_le hB (by norm_num))
+    exact False.elim (pb_prune 4 x y (1 / 3) 0 (by norm_num) (by norm_num) (by norm_num) hx0 hy0 hy_le hB)
   · intro r0 y hr0 hr1 hy0 hy1 hA
     have hr_ge : 0 ≤ r0 := hr0
     have hy_ge : 0 ≤ y := hy0
-    exact pa_box 4 23 (17 / 3) 10 1 0 r0 y 0 (7 / 12) 0 1 hr0 hr1 hy0 hy1 (by norm_num) hA 7203 (by norm_num) 622080 1804032 1492992 373248 2198016 6272640 5246208 1492992 2861568 7528032 6187968 2070144 1716192 3775320 2856240 1154304 389743 759114 543939 249523 (by simp only [PA_poly]; push_cast; ring)
+    exact pa_box 4 23 (17 / 3) 10 1 0 r0 y 0 (7 / 12) 0 1 hr0 hr1 hy0 hy1 (by norm_num) hA 7203 (by norm_num) 622080 1804032 1492992 373248 2198016 6272640 5246208 1492992 2861568 7528032 6187968 2070144 1716192 3775320 2856240 1154304 389743 759114 543939 249523
   · intro r0 y hr0 hr1 hy0 hy1 hA
     have hr_ge : 0 ≤ r0 := by linarith
     have hy_ge : 0 ≤ y := hy0
     rcases le_total r0 (11 / 14) with hrL0 | hrR0
-    · exact pa_box 4 23 (17 / 3) 10 (-1) 0 r0 y (4 / 7) (11 / 14) 0 1 hr0 hrL0 hy0 hy1 (by norm_num) hA 243 (by norm_num) 728032 1434864 1046784 480928 2803648 5216016 3239328 1353856 4056576 7220520 3726288 1278816 2608720 4577484 2050680 498400 626383 1139574 526899 99883 (by simp only [PA_poly]; push_cast; ring)
-    · exact pa_box 4 23 (17 / 3) 10 (-1) 0 r0 y (11 / 14) 1 0 1 hrR0 hr1 hy0 hy1 (by norm_num) hA 243 (by norm_num) 626383 1139574 526899 99883 2402344 4539108 2164512 300664 3437448 7105392 4067784 685608 2162272 5202624 3918432 976864 499408 1498224 1498224 499408 (by simp only [PA_poly]; push_cast; ring)
+    · exact pa_box 4 23 (17 / 3) 10 (-1) 0 r0 y (4 / 7) (11 / 14) 0 1 hr0 hrL0 hy0 hy1 (by norm_num) hA 243 (by norm_num) 728032 1434864 1046784 480928 2803648 5216016 3239328 1353856 4056576 7220520 3726288 1278816 2608720 4577484 2050680 498400 626383 1139574 526899 99883
+    · exact pa_box 4 23 (17 / 3) 10 (-1) 0 r0 y (11 / 14) 1 0 1 hrR0 hr1 hy0 hy1 (by norm_num) hA 243 (by norm_num) 626383 1139574 526899 99883 2402344 4539108 2164512 300664 3437448 7105392 4067784 685608 2162272 5202624 3918432 976864 499408 1498224 1498224 499408
 
 private lemma knot_6 (r0 r1 r2 : ℝ) (hr0a : 0 ≤ r0) (hr0b : r0 ≤ 1)
     (hr1a : 0 ≤ r1) (hr1b : r1 ≤ 1) (hr2a : 0 ≤ r2) (hr2b : r2 ≤ 1) :
@@ -840,20 +839,20 @@ private lemma knot_6 (r0 r1 r2 : ℝ) (hr0a : 0 ≤ r0) (hr0b : r0 ≤ 1)
     have hx_le : x ≤ 1 := by linarith
     have hy_ge : 0 ≤ y := hy0
     have hy_le : y ≤ 1 := hy1
-    exact pb_box 5 39 17 (108 / 5) 1 1 x y 0 (1 / 3) 0 1 hx0 hx1 hy0 hy1 hx_le hy_ge (by norm_num) hB 5 (by norm_num) 882 2691 2601 747 1794 4872 4362 1194 827 2121 1821 487 (by simp only [PB_poly]; push_cast; ring)
+    exact pb_box 5 39 17 (108 / 5) 1 1 x y 0 (1 / 3) 0 1 hx0 hx1 hy0 hy1 hx_le hy_ge (by norm_num) hB 5 (by norm_num) 882 2691 2601 747 1794 4872 4362 1194 827 2121 1821 487
   · intro x y hx0 hx1 hy0 hy1 hB
     have hx_le : x ≤ 1 := hx1
     have hy_ge : 0 ≤ y := hy0
     have hy_le : y ≤ 1 := hy1
-    exact False.elim (pb_prune 5 x y (1 / 3) 0 (by norm_num) (by norm_num) (by norm_num) hx0 hy0 hy_le hB (by norm_num))
+    exact False.elim (pb_prune 5 x y (1 / 3) 0 (by norm_num) (by norm_num) (by norm_num) hx0 hy0 hy_le hB)
   · intro r0 y hr0 hr1 hy0 hy1 hA
     have hr_ge : 0 ≤ r0 := hr0
     have hy_ge : 0 ≤ y := hy0
-    exact pa_box 5 39 17 (108 / 5) 1 0 r0 y 0 (7 / 12) 0 1 hr0 hr1 hy0 hy1 (by norm_num) hA 12005 (by norm_num) 2239488 6614784 5992704 1721088 8353152 24523776 22519296 6884352 11622528 32541984 29625984 9620928 7349352 18630336 16158816 5473152 1636403 3853284 3203484 1111528 (by simp only [PA_poly]; push_cast; ring)
+    exact pa_box 5 39 17 (108 / 5) 1 0 r0 y 0 (7 / 12) 0 1 hr0 hr1 hy0 hy1 (by norm_num) hA 12005 (by norm_num) 2239488 6614784 5992704 1721088 8353152 24523776 22519296 6884352 11622528 32541984 29625984 9620928 7349352 18630336 16158816 5473152 1636403 3853284 3203484 1111528
   · intro r0 y hr0 hr1 hy0 hy1 hA
     have hr_ge : 0 ≤ r0 := by linarith
     have hy_ge : 0 ≤ y := hy0
-    exact pa_box 5 39 17 (108 / 5) (-1) 0 r0 y (4 / 7) 1 0 1 hr0 hr1 hy0 hy1 (by norm_num) hA 405 (by norm_num) 191348 453759 380499 132773 699062 1542156 1116276 324212 913458 1889244 1126314 207858 467852 971376 539196 56252 55223 165669 165669 55223 (by simp only [PA_poly]; push_cast; ring)
+    exact pa_box 5 39 17 (108 / 5) (-1) 0 r0 y (4 / 7) 1 0 1 hr0 hr1 hy0 hy1 (by norm_num) hA 405 (by norm_num) 191348 453759 380499 132773 699062 1542156 1116276 324212 913458 1889244 1126314 207858 467852 971376 539196 56252 55223 165669 165669 55223
 
 private lemma knot_15_2 (r0 r1 r2 : ℝ) (hr0a : 0 ≤ r0) (hr0b : r0 ≤ 1)
     (hr1a : 0 ≤ r1) (hr1b : r1 ≤ 1) (hr2a : 0 ≤ r2) (hr2b : r2 ≤ 1) :
@@ -863,20 +862,20 @@ private lemma knot_15_2 (r0 r1 r2 : ℝ) (hr0a : 0 ≤ r0) (hr0b : r0 ≤ 1)
     have hx_le : x ≤ 1 := by linarith
     have hy_ge : 0 ≤ y := hy0
     have hy_le : y ≤ 1 := hy1
-    exact pb_box (13 / 2) (141 / 2) (397 / 8) 68 1 0 x y 0 (1 / 3) 0 1 hx0 hx1 hy0 hy1 hx_le hy_ge (by norm_num) hB 8 (by norm_num) 4824 14472 14076 4428 8658 22956 19410 5064 3775 9313 7125 1555 (by simp only [PB_poly]; push_cast; ring)
+    exact pb_box (13 / 2) (141 / 2) (397 / 8) 68 1 0 x y 0 (1 / 3) 0 1 hx0 hx1 hy0 hy1 hx_le hy_ge (by norm_num) hB 8 (by norm_num) 4824 14472 14076 4428 8658 22956 19410 5064 3775 9313 7125 1555
   · intro x y hx0 hx1 hy0 hy1 hB
     have hx_le : x ≤ 1 := hx1
     have hy_ge : 0 ≤ y := hy0
     have hy_le : y ≤ 1 := hy1
-    exact False.elim (pb_prune (13 / 2) x y (1 / 3) 0 (by norm_num) (by norm_num) (by norm_num) hx0 hy0 hy_le hB (by norm_num))
+    exact False.elim (pb_prune (13 / 2) x y (1 / 3) 0 (by norm_num) (by norm_num) (by norm_num) hx0 hy0 hy_le hB)
   · intro r0 y hr0 hr1 hy0 hy1 hA
     have hr_ge : 0 ≤ r0 := hr0
     have hy_ge : 0 ≤ y := hy0
-    exact pa_box (13 / 2) (141 / 2) (397 / 8) 68 1 0 r0 y 0 (7 / 12) 0 1 hr0 hr1 hy0 hy1 (by norm_num) hA 19208 (by norm_num) 11280384 33675264 32431104 10202112 43863552 130733568 126821376 40808448 63908352 186225984 179498880 58644288 41775648 116302368 109245888 35671680 9497267 25629261 23611461 7679347 (by simp only [PA_poly]; push_cast; ring)
+    exact pa_box (13 / 2) (141 / 2) (397 / 8) 68 1 0 r0 y 0 (7 / 12) 0 1 hr0 hr1 hy0 hy1 (by norm_num) hA 19208 (by norm_num) 11280384 33675264 32431104 10202112 43863552 130733568 126821376 40808448 63908352 186225984 179498880 58644288 41775648 116302368 109245888 35671680 9497267 25629261 23611461 7679347
   · intro r0 y hr0 hr1 hy0 hy1 hA
     have hr_ge : 0 ≤ r0 := by linarith
     have hy_ge : 0 ≤ y := hy0
-    exact pa_box (13 / 2) (141 / 2) (397 / 8) 68 (-1) 0 r0 y (4 / 7) 1 0 1 hr0 hr1 hy0 hy1 (by norm_num) hA 216 (by norm_num) 369472 999912 924012 301404 1375528 3618888 3200736 984592 1821624 4677540 3951360 1126020 943936 2428440 2025072 551544 117649 352947 352947 117649 (by simp only [PA_poly]; push_cast; ring)
+    exact pa_box (13 / 2) (141 / 2) (397 / 8) 68 (-1) 0 r0 y (4 / 7) 1 0 1 hr0 hr1 hy0 hy1 (by norm_num) hA 216 (by norm_num) 369472 999912 924012 301404 1375528 3618888 3200736 984592 1821624 4677540 3951360 1126020 943936 2428440 2025072 551544 117649 352947 352947 117649
 
 private lemma iv0 (t r0 r1 r2 : ℝ) (h0 : 0 ≤ t) (h1 : t ≤ (1 / 2))
     (hr0a : 0 ≤ r0) (hr0b : r0 ≤ 1) (hr1a : 0 ≤ r1) (hr1b : r1 ≤ 1) (hr2a : 0 ≤ r2) (hr2b : r2 ≤ 1) :
@@ -886,22 +885,22 @@ private lemma iv0 (t r0 r1 r2 : ℝ) (h0 : 0 ≤ t) (h1 : t ≤ (1 / 2))
     (fun t h0 h1 => by rw [abs_of_nonneg (by linarith)]; linarith)
     (fun t h0 h1 => by
       have hneg : 0 ≤ ((1 / 2) - t) * 3 + (t - 0) * (1 / 2) + ((1 / 2) - 0) * (3 - 6 * t + 2 * t ^ 2) := by
-        exact bern1_2 t 0 (1 / 2) _ h0 h1 1 (by norm_num) 12 13 2 (by push_cast; ring)
+        exact bern1_2 t 0 (1 / 2) _ h0 h1 1 (by norm_num) 12 13 2
       have hpos : 0 ≤ ((1 / 2) - t) * 3 + (t - 0) * (1 / 2) - ((1 / 2) - 0) * (3 - 6 * t + 2 * t ^ 2) := by
-        exact bern1_2 t 0 (1 / 2) _ h0 h1 1 (by norm_num) 0 1 0 (by push_cast; ring)
+        exact bern1_2 t 0 (1 / 2) _ h0 h1 1 (by norm_num) 0 1 0
       rw [show ((1 / 2) - 0) * |3 - 6 * t + 2 * t ^ 2| = |((1 / 2) - 0) * (3 - 6 * t + 2 * t ^ 2)| by rw [abs_mul, abs_of_pos (show (0 : ℝ) < (1 / 2) - 0 by norm_num)]]
       exact abs_le.mpr ⟨by linarith, by linarith⟩)
     (fun t h0 h1 => by
       have hneg : 0 ≤ ((1 / 2) - t) * 1 + (t - 0) * (1 / 10) + ((1 / 2) - 0) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3) := by
-        exact bern1_3 t 0 (1 / 2) _ h0 h1 30 (by norm_num) 240 432 204 7 (by push_cast; ring)
+        exact bern1_3 t 0 (1 / 2) _ h0 h1 30 (by norm_num) 240 432 204 7
       have hpos : 0 ≤ ((1 / 2) - t) * 1 + (t - 0) * (1 / 10) - ((1 / 2) - 0) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3) := by
-        exact bern1_3 t 0 (1 / 2) _ h0 h1 30 (by norm_num) 0 72 84 17 (by push_cast; ring)
+        exact bern1_3 t 0 (1 / 2) _ h0 h1 30 (by norm_num) 0 72 84 17
       rw [show ((1 / 2) - 0) * |1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3| = |((1 / 2) - 0) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3)| by rw [abs_mul, abs_of_pos (show (0 : ℝ) < (1 / 2) - 0 by norm_num)]]
       exact abs_le.mpr ⟨by linarith, by linarith⟩)
     knot_0 knot_1_2
     (fun t h0 h1 => by
       have hp : 0 ≤ ((1 / 2) - 0) * (1839 / 5000) * (1 + (t - 0) + (t - 0) ^ 2 / 2 + (t - 0) ^ 3 / 6 + (t - 0) ^ 4 / 24) - t * (((1 / 2) - t) * (91 / 50) + (t - 0) * (11 / 10)) := by
-        exact bern1_4 t 0 (1 / 2) _ h0 h1 80000 (by norm_num) 235392 476864 278064 72008 36029 (by push_cast; ring)
+        exact bern1_4 t 0 (1 / 2) _ h0 h1 80000 (by norm_num) 235392 476864 278064 72008 36029
       linarith)
     t r0 r1 r2 h0 h1 hr0a hr0b hr1a hr1b hr2a hr2b
 
@@ -913,22 +912,22 @@ private lemma iv1 (t r0 r1 r2 : ℝ) (h0 : (1 / 2) ≤ t) (h1 : t ≤ (3 / 4))
     (fun t h0 h1 => by rw [abs_of_nonneg (by linarith)]; linarith)
     (fun t h0 h1 => by
       have hneg : 0 ≤ ((3 / 4) - t) * (1 / 2) + (t - (1 / 2)) * (11 / 8) + ((3 / 4) - (1 / 2)) * (3 - 6 * t + 2 * t ^ 2) := by
-        exact bern1_2 t (1 / 2) (3 / 4) _ h0 h1 2 (by norm_num) 8 15 8 (by push_cast; ring)
+        exact bern1_2 t (1 / 2) (3 / 4) _ h0 h1 2 (by norm_num) 8 15 8
       have hpos : 0 ≤ ((3 / 4) - t) * (1 / 2) + (t - (1 / 2)) * (11 / 8) - ((3 / 4) - (1 / 2)) * (3 - 6 * t + 2 * t ^ 2) := by
-        exact bern1_2 t (1 / 2) (3 / 4) _ h0 h1 2 (by norm_num) 0 15 14 (by push_cast; ring)
+        exact bern1_2 t (1 / 2) (3 / 4) _ h0 h1 2 (by norm_num) 0 15 14
       rw [show ((3 / 4) - (1 / 2)) * |3 - 6 * t + 2 * t ^ 2| = |((3 / 4) - (1 / 2)) * (3 - 6 * t + 2 * t ^ 2)| by rw [abs_mul, abs_of_pos (show (0 : ℝ) < (3 / 4) - (1 / 2) by norm_num)]]
       exact abs_le.mpr ⟨by linarith, by linarith⟩)
     (fun t h0 h1 => by
       have hneg : 0 ≤ ((3 / 4) - t) * (1 / 10) + (t - (1 / 2)) * (1 / 3) + ((3 / 4) - (1 / 2)) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3) := by
-        exact bern1_3 t (1 / 2) (3 / 4) _ h0 h1 60 (by norm_num) 56 92 106 65 (by push_cast; ring)
+        exact bern1_3 t (1 / 2) (3 / 4) _ h0 h1 60 (by norm_num) 56 92 106 65
       have hpos : 0 ≤ ((3 / 4) - t) * (1 / 10) + (t - (1 / 2)) * (1 / 3) - ((3 / 4) - (1 / 2)) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3) := by
-        exact bern1_3 t (1 / 2) (3 / 4) _ h0 h1 60 (by norm_num) 136 932 1366 575 (by push_cast; ring)
+        exact bern1_3 t (1 / 2) (3 / 4) _ h0 h1 60 (by norm_num) 136 932 1366 575
       rw [show ((3 / 4) - (1 / 2)) * |1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3| = |((3 / 4) - (1 / 2)) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3)| by rw [abs_mul, abs_of_pos (show (0 : ℝ) < (3 / 4) - (1 / 2) by norm_num)]]
       exact abs_le.mpr ⟨by linarith, by linarith⟩)
     knot_1_2 knot_mid
     (fun t h0 h1 => by
       have hp : 0 ≤ ((3 / 4) - (1 / 2)) * (1213 / 2000) * (1 + (t - (1 / 2)) + (t - (1 / 2)) ^ 2 / 2 + (t - (1 / 2)) ^ 3 / 6 + (t - (1 / 2)) ^ 4 / 24) - t * (((3 / 4) - t) * (11 / 10) + (t - (1 / 2)) * 1) := by
-        exact bern1_4 t (1 / 2) (3 / 4) _ h0 h1 192000 (by norm_num) 694272 1875456 2000832 1171792 353357 (by push_cast; ring)
+        exact bern1_4 t (1 / 2) (3 / 4) _ h0 h1 192000 (by norm_num) 694272 1875456 2000832 1171792 353357
       linarith)
     t r0 r1 r2 h0 h1 hr0a hr0b hr1a hr1b hr2a hr2b
 
@@ -941,23 +940,23 @@ private lemma iv2 (t r0 r1 r2 : ℝ) (h0 : (5 / 4) ≤ t) (h1 : t ≤ (3 / 2))
     (fun t h0 h1 => by
       have hneg : 0 ≤ ((3 / 2) - t) * (141 / 100) + (t - (5 / 4)) * (77 / 50) + ((3 / 2) - (5 / 4)) * (3 - 6 * t + 2 * t ^ 2) := by
         rcases le_total t (11 / 8) with htL0 | htR0
-        · exact bern1_2 t (5 / 4) (11 / 8) _ h0 htL0 50 (by norm_num) 28 8 5 (by push_cast; ring)
-        · exact bern1_2 t (11 / 8) (3 / 2) _ htR0 h1 50 (by norm_num) 5 12 32 (by push_cast; ring)
+        · exact bern1_2 t (5 / 4) (11 / 8) _ h0 htL0 50 (by norm_num) 28 8 5
+        · exact bern1_2 t (11 / 8) (3 / 2) _ htR0 h1 50 (by norm_num) 5 12 32
       have hpos : 0 ≤ ((3 / 2) - t) * (141 / 100) + (t - (5 / 4)) * (77 / 50) - ((3 / 2) - (5 / 4)) * (3 - 6 * t + 2 * t ^ 2) := by
-        exact bern1_2 t (5 / 4) (3 / 2) _ h0 h1 50 (by norm_num) 557 1190 608 (by push_cast; ring)
+        exact bern1_2 t (5 / 4) (3 / 2) _ h0 h1 50 (by norm_num) 557 1190 608
       rw [show ((3 / 2) - (5 / 4)) * |3 - 6 * t + 2 * t ^ 2| = |((3 / 2) - (5 / 4)) * (3 - 6 * t + 2 * t ^ 2)| by rw [abs_mul, abs_of_pos (show (0 : ℝ) < (3 / 2) - (5 / 4) by norm_num)]]
       exact abs_le.mpr ⟨by linarith, by linarith⟩)
     (fun t h0 h1 => by
       have hneg : 0 ≤ ((3 / 2) - t) * (3 / 10) + (t - (5 / 4)) * (7 / 50) + ((3 / 2) - (5 / 4)) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3) := by
-        exact bern1_3 t (5 / 4) (3 / 2) _ h0 h1 300 (by norm_num) 115 102 84 72 (by push_cast; ring)
+        exact bern1_3 t (5 / 4) (3 / 2) _ h0 h1 300 (by norm_num) 115 102 84 72
       have hpos : 0 ≤ ((3 / 2) - t) * (3 / 10) + (t - (5 / 4)) * (7 / 50) - ((3 / 2) - (5 / 4)) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3) := by
-        exact bern1_3 t (5 / 4) (3 / 2) _ h0 h1 300 (by norm_num) 2765 7002 5484 1272 (by push_cast; ring)
+        exact bern1_3 t (5 / 4) (3 / 2) _ h0 h1 300 (by norm_num) 2765 7002 5484 1272
       rw [show ((3 / 2) - (5 / 4)) * |1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3| = |((3 / 2) - (5 / 4)) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3)| by rw [abs_mul, abs_of_pos (show (0 : ℝ) < (3 / 2) - (5 / 4) by norm_num)]]
       exact abs_le.mpr ⟨by linarith, by linarith⟩)
     knot_5_4 knot_3_2
     (fun t h0 h1 => by
       have hp : 0 ≤ ((3 / 2) - (5 / 4)) * (321 / 250) * (1 + (t - (5 / 4)) + (t - (5 / 4)) ^ 2 / 2 + (t - (5 / 4)) ^ 3 / 6 + (t - (5 / 4)) ^ 4 / 24) - t * (((3 / 2) - t) * (101 / 100) + (t - (5 / 4)) * (109 / 100)) := by
-        exact bern1_4 t (5 / 4) (3 / 2) _ h0 h1 8000 (by norm_num) 11008 27904 27968 17968 7003 (by push_cast; ring)
+        exact bern1_4 t (5 / 4) (3 / 2) _ h0 h1 8000 (by norm_num) 11008 27904 27968 17968 7003
       linarith)
     t r0 r1 r2 h0 h1 hr0a hr0b hr1a hr1b hr2a hr2b
 
@@ -970,23 +969,23 @@ private lemma iv3 (t r0 r1 r2 : ℝ) (h0 : (3 / 2) ≤ t) (h1 : t ≤ (7 / 4))
     (fun t h0 h1 => by
       have hneg : 0 ≤ ((7 / 4) - t) * (77 / 50) + (t - (3 / 2)) * (141 / 100) + ((7 / 4) - (3 / 2)) * (3 - 6 * t + 2 * t ^ 2) := by
         rcases le_total t (13 / 8) with htL0 | htR0
-        · exact bern1_2 t (3 / 2) (13 / 8) _ h0 htL0 50 (by norm_num) 32 12 5 (by push_cast; ring)
-        · exact bern1_2 t (13 / 8) (7 / 4) _ htR0 h1 50 (by norm_num) 5 8 28 (by push_cast; ring)
+        · exact bern1_2 t (3 / 2) (13 / 8) _ h0 htL0 50 (by norm_num) 32 12 5
+        · exact bern1_2 t (13 / 8) (7 / 4) _ htR0 h1 50 (by norm_num) 5 8 28
       have hpos : 0 ≤ ((7 / 4) - t) * (77 / 50) + (t - (3 / 2)) * (141 / 100) - ((7 / 4) - (3 / 2)) * (3 - 6 * t + 2 * t ^ 2) := by
-        exact bern1_2 t (3 / 2) (7 / 4) _ h0 h1 50 (by norm_num) 608 1190 557 (by push_cast; ring)
+        exact bern1_2 t (3 / 2) (7 / 4) _ h0 h1 50 (by norm_num) 608 1190 557
       rw [show ((7 / 4) - (3 / 2)) * |3 - 6 * t + 2 * t ^ 2| = |((7 / 4) - (3 / 2)) * (3 - 6 * t + 2 * t ^ 2)| by rw [abs_mul, abs_of_pos (show (0 : ℝ) < (7 / 4) - (3 / 2) by norm_num)]]
       exact abs_le.mpr ⟨by linarith, by linarith⟩)
     (fun t h0 h1 => by
       have hneg : 0 ≤ ((7 / 4) - t) * (7 / 50) + (t - (3 / 2)) * (9 / 100) + ((7 / 4) - (3 / 2)) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3) := by
-        exact bern1_3 t (3 / 2) (7 / 4) _ h0 h1 300 (by norm_num) 72 876 1686 857 (by push_cast; ring)
+        exact bern1_3 t (3 / 2) (7 / 4) _ h0 h1 300 (by norm_num) 72 876 1686 857
       have hpos : 0 ≤ ((7 / 4) - t) * (7 / 50) + (t - (3 / 2)) * (9 / 100) - ((7 / 4) - (3 / 2)) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3) := by
-        exact bern1_3 t (3 / 2) (7 / 4) _ h0 h1 300 (by norm_num) 1272 2676 1386 7 (by push_cast; ring)
+        exact bern1_3 t (3 / 2) (7 / 4) _ h0 h1 300 (by norm_num) 1272 2676 1386 7
       rw [show ((7 / 4) - (3 / 2)) * |1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3| = |((7 / 4) - (3 / 2)) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3)| by rw [abs_mul, abs_of_pos (show (0 : ℝ) < (7 / 4) - (3 / 2) by norm_num)]]
       exact abs_le.mpr ⟨by linarith, by linarith⟩)
     knot_3_2 knot_7_4
     (fun t h0 h1 => by
       have hp : 0 ≤ ((7 / 4) - (3 / 2)) * (16487 / 10000) * (1 + (t - (3 / 2)) + (t - (3 / 2)) ^ 2 / 2 + (t - (3 / 2)) ^ 3 / 6 + (t - (3 / 2)) ^ 4 / 24) - t * (((7 / 4) - t) * (109 / 100) + (t - (3 / 2)) * (6 / 5)) := by
-        exact bern1_4 t (3 / 2) (7 / 4) _ h0 h1 960000 (by norm_num) 841728 1810944 1858368 1914608 1041943 (by push_cast; ring)
+        exact bern1_4 t (3 / 2) (7 / 4) _ h0 h1 960000 (by norm_num) 841728 1810944 1858368 1914608 1041943
       linarith)
     t r0 r1 r2 h0 h1 hr0a hr0b hr1a hr1b hr2a hr2b
 
@@ -999,23 +998,23 @@ private lemma iv4 (t r0 r1 r2 : ℝ) (h0 : (7 / 4) ≤ t) (h1 : t ≤ 2)
     (fun t h0 h1 => by
       have hneg : 0 ≤ (2 - t) * (141 / 100) + (t - (7 / 4)) * (26 / 25) + (2 - (7 / 4)) * (3 - 6 * t + 2 * t ^ 2) := by
         rcases le_total t (15 / 8) with htL0 | htR0
-        · exact bern1_2 t (7 / 4) (15 / 8) _ h0 htL0 50 (by norm_num) 28 8 5 (by push_cast; ring)
-        · exact bern1_2 t (15 / 8) 2 _ htR0 h1 50 (by norm_num) 5 12 32 (by push_cast; ring)
+        · exact bern1_2 t (7 / 4) (15 / 8) _ h0 htL0 50 (by norm_num) 28 8 5
+        · exact bern1_2 t (15 / 8) 2 _ htR0 h1 50 (by norm_num) 5 12 32
       have hpos : 0 ≤ (2 - t) * (141 / 100) + (t - (7 / 4)) * (26 / 25) - (2 - (7 / 4)) * (3 - 6 * t + 2 * t ^ 2) := by
-        exact bern1_2 t (7 / 4) 2 _ h0 h1 50 (by norm_num) 557 990 408 (by push_cast; ring)
+        exact bern1_2 t (7 / 4) 2 _ h0 h1 50 (by norm_num) 557 990 408
       rw [show (2 - (7 / 4)) * |3 - 6 * t + 2 * t ^ 2| = |(2 - (7 / 4)) * (3 - 6 * t + 2 * t ^ 2)| by rw [abs_mul, abs_of_pos (show (0 : ℝ) < 2 - (7 / 4) by norm_num)]]
       exact abs_le.mpr ⟨by linarith, by linarith⟩)
     (fun t h0 h1 => by
       have hneg : 0 ≤ (2 - t) * (9 / 100) + (t - (7 / 4)) * (9 / 25) + (2 - (7 / 4)) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3) := by
-        exact bern1_3 t (7 / 4) 2 _ h0 h1 300 (by norm_num) 857 4992 7488 3328 (by push_cast; ring)
+        exact bern1_3 t (7 / 4) 2 _ h0 h1 300 (by norm_num) 857 4992 7488 3328
       have hpos : 0 ≤ (2 - t) * (9 / 100) + (t - (7 / 4)) * (9 / 25) - (2 - (7 / 4)) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3) := by
-        exact bern1_3 t (7 / 4) 2 _ h0 h1 300 (by norm_num) 7 192 288 128 (by push_cast; ring)
+        exact bern1_3 t (7 / 4) 2 _ h0 h1 300 (by norm_num) 7 192 288 128
       rw [show (2 - (7 / 4)) * |1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3| = |(2 - (7 / 4)) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3)| by rw [abs_mul, abs_of_pos (show (0 : ℝ) < 2 - (7 / 4) by norm_num)]]
       exact abs_le.mpr ⟨by linarith, by linarith⟩)
     knot_7_4 knot_2
     (fun t h0 h1 => by
       have hp : 0 ≤ (2 - (7 / 4)) * (21169 / 10000) * (1 + (t - (7 / 4)) + (t - (7 / 4)) ^ 2 / 2 + (t - (7 / 4)) ^ 3 / 6 + (t - (7 / 4)) ^ 4 / 24) - t * ((2 - t) * (6 / 5) + (t - (7 / 4)) * (267 / 200)) := by
-        exact bern1_4 t (7 / 4) 2 _ h0 h1 960000 (by norm_num) 1038336 3721728 6926016 7178896 2957441 (by push_cast; ring)
+        exact bern1_4 t (7 / 4) 2 _ h0 h1 960000 (by norm_num) 1038336 3721728 6926016 7178896 2957441
       linarith)
     t r0 r1 r2 h0 h1 hr0a hr0b hr1a hr1b hr2a hr2b
 
@@ -1027,22 +1026,22 @@ private lemma iv5 (t r0 r1 r2 : ℝ) (h0 : 2 ≤ t) (h1 : t ≤ (5 / 2))
     (fun t h0 h1 => by rw [abs_of_nonpos (by linarith)]; linarith)
     (fun t h0 h1 => by
       have hneg : 0 ≤ ((5 / 2) - t) * (26 / 25) + (t - 2) * (1 / 2) + ((5 / 2) - 2) * (3 - 6 * t + 2 * t ^ 2) := by
-        exact bern1_2 t 2 (5 / 2) _ h0 h1 25 (by norm_num) 2 27 50 (by push_cast; ring)
+        exact bern1_2 t 2 (5 / 2) _ h0 h1 25 (by norm_num) 2 27 50
       have hpos : 0 ≤ ((5 / 2) - t) * (26 / 25) + (t - 2) * (1 / 2) - ((5 / 2) - 2) * (3 - 6 * t + 2 * t ^ 2) := by
-        exact bern1_2 t 2 (5 / 2) _ h0 h1 25 (by norm_num) 102 127 0 (by push_cast; ring)
+        exact bern1_2 t 2 (5 / 2) _ h0 h1 25 (by norm_num) 102 127 0
       rw [show ((5 / 2) - 2) * |3 - 6 * t + 2 * t ^ 2| = |((5 / 2) - 2) * (3 - 6 * t + 2 * t ^ 2)| by rw [abs_mul, abs_of_pos (show (0 : ℝ) < (5 / 2) - 2 by norm_num)]]
       exact abs_le.mpr ⟨by linarith, by linarith⟩)
     (fun t h0 h1 => by
       have hneg : 0 ≤ ((5 / 2) - t) * (9 / 25) + (t - 2) * (23 / 25) + ((5 / 2) - 2) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3) := by
-        exact bern1_3 t 2 (5 / 2) _ h0 h1 150 (by norm_num) 416 1884 2520 1027 (by push_cast; ring)
+        exact bern1_3 t 2 (5 / 2) _ h0 h1 150 (by norm_num) 416 1884 2520 1027
       have hpos : 0 ≤ ((5 / 2) - t) * (9 / 25) + (t - 2) * (23 / 25) - ((5 / 2) - 2) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3) := by
-        exact bern1_3 t 2 (5 / 2) _ h0 h1 150 (by norm_num) 16 84 120 77 (by push_cast; ring)
+        exact bern1_3 t 2 (5 / 2) _ h0 h1 150 (by norm_num) 16 84 120 77
       rw [show ((5 / 2) - 2) * |1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3| = |((5 / 2) - 2) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3)| by rw [abs_mul, abs_of_pos (show (0 : ℝ) < (5 / 2) - 2 by norm_num)]]
       exact abs_le.mpr ⟨by linarith, by linarith⟩)
     knot_2 knot_5_2
     (fun t h0 h1 => by
       have hp : 0 ≤ ((5 / 2) - 2) * (13591 / 5000) * (1 + (t - 2) + (t - 2) ^ 2 / 2 + (t - 2) ^ 3 / 6 + (t - 2) ^ 4 / 24) - t * (((5 / 2) - t) * (267 / 200) + (t - 2) * (69 / 40)) := by
-        exact bern1_4 t 2 (5 / 2) _ h0 h1 240000 (by norm_num) 92544 200448 324048 525656 323103 (by push_cast; ring)
+        exact bern1_4 t 2 (5 / 2) _ h0 h1 240000 (by norm_num) 92544 200448 324048 525656 323103
       linarith)
     t r0 r1 r2 h0 h1 hr0a hr0b hr1a hr1b hr2a hr2b
 
@@ -1054,28 +1053,28 @@ private lemma iv6 (t r0 r1 r2 : ℝ) (h0 : (5 / 2) ≤ t) (h1 : t ≤ (13 / 4))
     (fun t h0 h1 => by rw [abs_of_nonpos (by linarith)]; linarith)
     (fun t h0 h1 => by
       have hneg : 0 ≤ ((13 / 4) - t) * (1 / 2) + (t - (5 / 2)) * (37 / 8) + ((13 / 4) - (5 / 2)) * (3 - 6 * t + 2 * t ^ 2) := by
-        exact bern1_2 t (5 / 2) (13 / 4) _ h0 h1 6 (by norm_num) 8 73 74 (by push_cast; ring)
+        exact bern1_2 t (5 / 2) (13 / 4) _ h0 h1 6 (by norm_num) 8 73 74
       have hpos : 0 ≤ ((13 / 4) - t) * (1 / 2) + (t - (5 / 2)) * (37 / 8) - ((13 / 4) - (5 / 2)) * (3 - 6 * t + 2 * t ^ 2) := by
-        exact bern1_2 t (5 / 2) (13 / 4) _ h0 h1 2 (by norm_num) 0 3 0 (by push_cast; ring)
+        exact bern1_2 t (5 / 2) (13 / 4) _ h0 h1 2 (by norm_num) 0 3 0
       rw [show ((13 / 4) - (5 / 2)) * |3 - 6 * t + 2 * t ^ 2| = |((13 / 4) - (5 / 2)) * (3 - 6 * t + 2 * t ^ 2)| by rw [abs_mul, abs_of_pos (show (0 : ℝ) < (13 / 4) - (5 / 2) by norm_num)]]
       exact abs_le.mpr ⟨by linarith, by linarith⟩)
     (fun t h0 h1 => by
       have hneg : 0 ≤ ((13 / 4) - t) * (23 / 25) + (t - (5 / 2)) * (53 / 50) + ((13 / 4) - (5 / 2)) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3) := by
-        exact bern1_3 t (5 / 2) (13 / 4) _ h0 h1 2700 (by norm_num) 8216 28020 30042 9563 (by push_cast; ring)
+        exact bern1_3 t (5 / 2) (13 / 4) _ h0 h1 2700 (by norm_num) 8216 28020 30042 9563
       have hpos : 0 ≤ ((13 / 4) - t) * (23 / 25) + (t - (5 / 2)) * (53 / 50) - ((13 / 4) - (5 / 2)) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3) := by
         rcases le_total t (23 / 8) with htL0 | htR0
-        · exact bern1_3 t (5 / 2) (23 / 8) _ h0 htL0 2700 (by norm_num) 4928 6672 1260 191 (by push_cast; ring)
+        · exact bern1_3 t (5 / 2) (23 / 8) _ h0 htL0 2700 (by norm_num) 4928 6672 1260 191
         · rcases le_total t (49 / 16) with htL1 | htR1
-          · exact bern1_3 t (23 / 8) (49 / 16) _ htR0 htL1 2700 (by norm_num) 1528 1836 8538 8905 (by push_cast; ring)
-          · exact bern1_3 t (49 / 16) (13 / 4) _ htR1 h1 2700 (by norm_num) 8905 44892 74544 39232 (by push_cast; ring)
+          · exact bern1_3 t (23 / 8) (49 / 16) _ htR0 htL1 2700 (by norm_num) 1528 1836 8538 8905
+          · exact bern1_3 t (49 / 16) (13 / 4) _ htR1 h1 2700 (by norm_num) 8905 44892 74544 39232
       rw [show ((13 / 4) - (5 / 2)) * |1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3| = |((13 / 4) - (5 / 2)) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3)| by rw [abs_mul, abs_of_pos (show (0 : ℝ) < (13 / 4) - (5 / 2) by norm_num)]]
       exact abs_le.mpr ⟨by linarith, by linarith⟩)
     knot_5_2 knot_13_4
     (fun t h0 h1 => by
       have hp : 0 ≤ ((13 / 4) - (5 / 2)) * (2801 / 625) * (1 + (t - (5 / 2)) + (t - (5 / 2)) ^ 2 / 2 + (t - (5 / 2)) ^ 3 / 6 + (t - (5 / 2)) ^ 4 / 24) - t * (((13 / 4) - t) * (69 / 40) + (t - (5 / 2)) * (14 / 5)) := by
         rcases le_total t (23 / 8) with htL0 | htR0
-        · exact bern1_4 t (5 / 2) (23 / 8) _ h0 htL0 540000 (by norm_num) 3463168 7503360 4056576 262432 321675 (by push_cast; ring)
-        · exact bern1_4 t (23 / 8) (13 / 4) _ htR0 h1 540000 (by norm_num) 321675 2310968 10202184 15867360 7730096 (by push_cast; ring)
+        · exact bern1_4 t (5 / 2) (23 / 8) _ h0 htL0 540000 (by norm_num) 3463168 7503360 4056576 262432 321675
+        · exact bern1_4 t (23 / 8) (13 / 4) _ htR0 h1 540000 (by norm_num) 321675 2310968 10202184 15867360 7730096
       linarith)
     t r0 r1 r2 h0 h1 hr0a hr0b hr1a hr1b hr2a hr2b
 
@@ -1087,22 +1086,22 @@ private lemma iv7 (t r0 r1 r2 : ℝ) (h0 : (13 / 4) ≤ t) (h1 : t ≤ 4)
     (fun t h0 h1 => by rw [abs_of_nonpos (by linarith)]; linarith)
     (fun t h0 h1 => by
       have hneg : 0 ≤ (4 - t) * (37 / 8) + (t - (13 / 4)) * 11 + (4 - (13 / 4)) * (3 - 6 * t + 2 * t ^ 2) := by
-        exact bern1_2 t (13 / 4) 4 _ h0 h1 6 (by norm_num) 74 241 176 (by push_cast; ring)
+        exact bern1_2 t (13 / 4) 4 _ h0 h1 6 (by norm_num) 74 241 176
       have hpos : 0 ≤ (4 - t) * (37 / 8) + (t - (13 / 4)) * 11 - (4 - (13 / 4)) * (3 - 6 * t + 2 * t ^ 2) := by
-        exact bern1_2 t (13 / 4) 4 _ h0 h1 2 (by norm_num) 0 3 0 (by push_cast; ring)
+        exact bern1_2 t (13 / 4) 4 _ h0 h1 2 (by norm_num) 0 3 0
       rw [show (4 - (13 / 4)) * |3 - 6 * t + 2 * t ^ 2| = |(4 - (13 / 4)) * (3 - 6 * t + 2 * t ^ 2)| by rw [abs_mul, abs_of_pos (show (0 : ℝ) < 4 - (13 / 4) by norm_num)]]
       exact abs_le.mpr ⟨by linarith, by linarith⟩)
     (fun t h0 h1 => by
       have hneg : 0 ≤ (4 - t) * (53 / 50) + (t - (13 / 4)) * (7 / 20) + (4 - (13 / 4)) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3) := by
-        exact bern1_3 t (13 / 4) 4 _ h0 h1 2700 (by norm_num) 9563 23256 14448 80 (by push_cast; ring)
+        exact bern1_3 t (13 / 4) 4 _ h0 h1 2700 (by norm_num) 9563 23256 14448 80
       have hpos : 0 ≤ (4 - t) * (53 / 50) + (t - (13 / 4)) * (7 / 20) - (4 - (13 / 4)) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3) := by
-        exact bern1_3 t (13 / 4) 4 _ h0 h1 2700 (by norm_num) 613 456 2448 3280 (by push_cast; ring)
+        exact bern1_3 t (13 / 4) 4 _ h0 h1 2700 (by norm_num) 613 456 2448 3280
       rw [show (4 - (13 / 4)) * |1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3| = |(4 - (13 / 4)) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3)| by rw [abs_mul, abs_of_pos (show (0 : ℝ) < 4 - (13 / 4) by norm_num)]]
       exact abs_le.mpr ⟨by linarith, by linarith⟩)
     knot_13_4 knot_4
     (fun t h0 h1 => by
       have hp : 0 ≤ (4 - (13 / 4)) * (94877 / 10000) * (1 + (t - (13 / 4)) + (t - (13 / 4)) ^ 2 / 2 + (t - (13 / 4)) ^ 3 / 6 + (t - (13 / 4)) ^ 4 / 24) - t * ((4 - t) * (14 / 5) + (t - (13 / 4)) * (9 / 2)) := by
-        exact bern1_4 t (13 / 4) 4 _ h0 h1 8640000 (by norm_num) 7940096 21331456 44890944 71210192 42272287 (by push_cast; ring)
+        exact bern1_4 t (13 / 4) 4 _ h0 h1 8640000 (by norm_num) 7940096 21331456 44890944 71210192 42272287
       linarith)
     t r0 r1 r2 h0 h1 hr0a hr0b hr1a hr1b hr2a hr2b
 
@@ -1114,24 +1113,24 @@ private lemma iv8 (t r0 r1 r2 : ℝ) (h0 : 4 ≤ t) (h1 : t ≤ 5)
     (fun t h0 h1 => by rw [abs_of_nonpos (by linarith)]; linarith)
     (fun t h0 h1 => by
       have hneg : 0 ≤ (5 - t) * 11 + (t - 4) * 23 + (5 - 4) * (3 - 6 * t + 2 * t ^ 2) := by
-        exact bern1_2 t 4 5 _ h0 h1 1 (by norm_num) 22 66 46 (by push_cast; ring)
+        exact bern1_2 t 4 5 _ h0 h1 1 (by norm_num) 22 66 46
       have hpos : 0 ≤ (5 - t) * 11 + (t - 4) * 23 - (5 - 4) * (3 - 6 * t + 2 * t ^ 2) := by
-        exact bern1_2 t 4 5 _ h0 h1 1 (by norm_num) 0 2 0 (by push_cast; ring)
+        exact bern1_2 t 4 5 _ h0 h1 1 (by norm_num) 0 2 0
       rw [show (5 - 4) * |3 - 6 * t + 2 * t ^ 2| = |(5 - 4) * (3 - 6 * t + 2 * t ^ 2)| by rw [abs_mul, abs_of_pos (show (0 : ℝ) < 5 - 4 by norm_num)]]
       exact abs_le.mpr ⟨by linarith, by linarith⟩)
     (fun t h0 h1 => by
       have hneg : 0 ≤ (5 - t) * (7 / 20) + (t - 4) * (17 / 3) + (5 - 4) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3) := by
-        exact bern1_3 t 4 5 _ h0 h1 60 (by norm_num) 1 142 161 0 (by push_cast; ring)
+        exact bern1_3 t 4 5 _ h0 h1 60 (by norm_num) 1 142 161 0
       have hpos : 0 ≤ (5 - t) * (7 / 20) + (t - 4) * (17 / 3) - (5 - 4) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3) := by
-        exact bern1_3 t 4 5 _ h0 h1 60 (by norm_num) 41 622 1241 680 (by push_cast; ring)
+        exact bern1_3 t 4 5 _ h0 h1 60 (by norm_num) 41 622 1241 680
       rw [show (5 - 4) * |1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3| = |(5 - 4) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3)| by rw [abs_mul, abs_of_pos (show (0 : ℝ) < 5 - 4 by norm_num)]]
       exact abs_le.mpr ⟨by linarith, by linarith⟩)
     knot_4 knot_5
     (fun t h0 h1 => by
       have hp : 0 ≤ (5 - 4) * (40171 / 2000) * (1 + (t - 4) + (t - 4) ^ 2 / 2 + (t - 4) ^ 3 / 6 + (t - 4) ^ 4 / 24) - t * ((5 - t) * (9 / 2) + (t - 4) * 10) := by
         rcases le_total t (9 / 2) with htL0 | htR0
-        · exact bern1_4 t 4 (9 / 2) _ h0 htL0 48000 (by norm_num) 1601664 3943488 3092688 1082936 372243 (by push_cast; ring)
-        · exact bern1_4 t (9 / 2) 5 _ htR0 h1 48000 (by norm_num) 372243 1895008 5528904 7343808 3377840 (by push_cast; ring)
+        · exact bern1_4 t 4 (9 / 2) _ h0 htL0 48000 (by norm_num) 1601664 3943488 3092688 1082936 372243
+        · exact bern1_4 t (9 / 2) 5 _ htR0 h1 48000 (by norm_num) 372243 1895008 5528904 7343808 3377840
       linarith)
     t r0 r1 r2 h0 h1 hr0a hr0b hr1a hr1b hr2a hr2b
 
@@ -1143,22 +1142,22 @@ private lemma iv9 (t r0 r1 r2 : ℝ) (h0 : 5 ≤ t) (h1 : t ≤ 6)
     (fun t h0 h1 => by rw [abs_of_nonpos (by linarith)]; linarith)
     (fun t h0 h1 => by
       have hneg : 0 ≤ (6 - t) * 23 + (t - 5) * 39 + (6 - 5) * (3 - 6 * t + 2 * t ^ 2) := by
-        exact bern1_2 t 5 6 _ h0 h1 1 (by norm_num) 46 122 78 (by push_cast; ring)
+        exact bern1_2 t 5 6 _ h0 h1 1 (by norm_num) 46 122 78
       have hpos : 0 ≤ (6 - t) * 23 + (t - 5) * 39 - (6 - 5) * (3 - 6 * t + 2 * t ^ 2) := by
-        exact bern1_2 t 5 6 _ h0 h1 1 (by norm_num) 0 2 0 (by push_cast; ring)
+        exact bern1_2 t 5 6 _ h0 h1 1 (by norm_num) 0 2 0
       rw [show (6 - 5) * |3 - 6 * t + 2 * t ^ 2| = |(6 - 5) * (3 - 6 * t + 2 * t ^ 2)| by rw [abs_mul, abs_of_pos (show (0 : ℝ) < 6 - 5 by norm_num)]]
       exact abs_le.mpr ⟨by linarith, by linarith⟩)
     (fun t h0 h1 => by
       have hneg : 0 ≤ (6 - t) * (17 / 3) + (t - 5) * 17 + (6 - 5) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3) := by
-        exact bern1_3 t 5 6 _ h0 h1 3 (by norm_num) 0 10 11 0 (by push_cast; ring)
+        exact bern1_3 t 5 6 _ h0 h1 3 (by norm_num) 0 10 11 0
       have hpos : 0 ≤ (6 - t) * (17 / 3) + (t - 5) * 17 - (6 - 5) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3) := by
-        exact bern1_3 t 5 6 _ h0 h1 3 (by norm_num) 34 160 227 102 (by push_cast; ring)
+        exact bern1_3 t 5 6 _ h0 h1 3 (by norm_num) 34 160 227 102
       rw [show (6 - 5) * |1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3| = |(6 - 5) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3)| by rw [abs_mul, abs_of_pos (show (0 : ℝ) < 6 - 5 by norm_num)]]
       exact abs_le.mpr ⟨by linarith, by linarith⟩)
     knot_5 knot_6
     (fun t h0 h1 => by
       have hp : 0 ≤ (6 - 5) * (545981 / 10000) * (1 + (t - 5) + (t - 5) ^ 2 / 2 + (t - 5) ^ 3 / 6 + (t - 5) ^ 4 / 24) - t * ((6 - t) * 10 + (t - 5) * (108 / 5)) := by
-        exact bern1_4 t 5 6 _ h0 h1 240000 (by norm_num) 1103544 1197720 739668 4484276 4384765 (by push_cast; ring)
+        exact bern1_4 t 5 6 _ h0 h1 240000 (by norm_num) 1103544 1197720 739668 4484276 4384765
       linarith)
     t r0 r1 r2 h0 h1 hr0a hr0b hr1a hr1b hr2a hr2b
 
@@ -1170,24 +1169,24 @@ private lemma iv10 (t r0 r1 r2 : ℝ) (h0 : 6 ≤ t) (h1 : t ≤ (15 / 2))
     (fun t h0 h1 => by rw [abs_of_nonpos (by linarith)]; linarith)
     (fun t h0 h1 => by
       have hneg : 0 ≤ ((15 / 2) - t) * 39 + (t - 6) * (141 / 2) + ((15 / 2) - 6) * (3 - 6 * t + 2 * t ^ 2) := by
-        exact bern1_2 t 6 (15 / 2) _ h0 h1 1 (by norm_num) 52 143 94 (by push_cast; ring)
+        exact bern1_2 t 6 (15 / 2) _ h0 h1 1 (by norm_num) 52 143 94
       have hpos : 0 ≤ ((15 / 2) - t) * 39 + (t - 6) * (141 / 2) - ((15 / 2) - 6) * (3 - 6 * t + 2 * t ^ 2) := by
-        exact bern1_2 t 6 (15 / 2) _ h0 h1 1 (by norm_num) 0 3 0 (by push_cast; ring)
+        exact bern1_2 t 6 (15 / 2) _ h0 h1 1 (by norm_num) 0 3 0
       rw [show ((15 / 2) - 6) * |3 - 6 * t + 2 * t ^ 2| = |((15 / 2) - 6) * (3 - 6 * t + 2 * t ^ 2)| by rw [abs_mul, abs_of_pos (show (0 : ℝ) < (15 / 2) - 6 by norm_num)]]
       exact abs_le.mpr ⟨by linarith, by linarith⟩)
     (fun t h0 h1 => by
       have hneg : 0 ≤ ((15 / 2) - t) * 17 + (t - 6) * (397 / 8) + ((15 / 2) - 6) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3) := by
-        exact bern1_3 t 6 (15 / 2) _ h0 h1 2 (by norm_num) 0 9 10 0 (by push_cast; ring)
+        exact bern1_3 t 6 (15 / 2) _ h0 h1 2 (by norm_num) 0 9 10 0
       have hpos : 0 ≤ ((15 / 2) - t) * 17 + (t - 6) * (397 / 8) - ((15 / 2) - 6) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3) := by
-        exact bern1_3 t 6 (15 / 2) _ h0 h1 18 (by norm_num) 272 1257 1770 794 (by push_cast; ring)
+        exact bern1_3 t 6 (15 / 2) _ h0 h1 18 (by norm_num) 272 1257 1770 794
       rw [show ((15 / 2) - 6) * |1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3| = |((15 / 2) - 6) * (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3)| by rw [abs_mul, abs_of_pos (show (0 : ℝ) < (15 / 2) - 6 by norm_num)]]
       exact abs_le.mpr ⟨by linarith, by linarith⟩)
     knot_6 knot_15_2
     (fun t h0 h1 => by
       have hp : 0 ≤ ((15 / 2) - 6) * (1484131 / 10000) * (1 + (t - 6) + (t - 6) ^ 2 / 2 + (t - 6) ^ 3 / 6 + (t - 6) ^ 4 / 24) - t * (((15 / 2) - t) * (108 / 5) + (t - 6) * 68) := by
         rcases le_total t (27 / 4) with htL0 | htR0
-        · exact bern1_4 t 6 (27 / 4) _ h0 htL0 4320000 (by norm_num) 385292288 638202368 101360832 42998576 234619361 (by push_cast; ring)
-        · exact bern1_4 t (27 / 4) (15 / 2) _ htR0 h1 4320000 (by norm_num) 234619361 1833956312 5474234040 6759077600 2924252048 (by push_cast; ring)
+        · exact bern1_4 t 6 (27 / 4) _ h0 htL0 4320000 (by norm_num) 385292288 638202368 101360832 42998576 234619361
+        · exact bern1_4 t (27 / 4) (15 / 2) _ htR0 h1 4320000 (by norm_num) 234619361 1833956312 5474234040 6759077600 2924252048
       linarith)
     t r0 r1 r2 h0 h1 hr0a hr0b hr1a hr1b hr2a hr2b
 
@@ -1209,7 +1208,7 @@ private lemma pmid4 (t r0 r1 r2 : ℝ) (h0 : (3 / 4 : ℝ) ≤ t) (h1 : t ≤ (5
       have : 0 ≤ 4 - t := by linarith
       positivity
     have hr_hi : 0 ≤ 1 / 3 - (1 - 3 * t + 2 * t ^ 2 - t ^ 3 / 3) :=
-      bern1_3 t (3 / 4) (5 / 4) _ h0 h1 24 (by norm_num) 115 399 393 117 (by push_cast; ring)
+      bern1_3 t (3 / 4) (5 / 4) _ h0 h1 24 (by norm_num) 115 399 393 117
     exact abs_le.mpr ⟨by linarith, by linarith⟩
   have hs0 : 0 ≤ 1 - r0 ^ 2 := by nlinarith
   have hs1 : 0 ≤ 1 - r1 ^ 2 := by nlinarith

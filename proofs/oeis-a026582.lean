@@ -22,7 +22,6 @@ namespace OMA.S_oeis_a026582
 
 open Finset PowerSeries
 
-
 /-! ### The operator θ = X d/dX on rational power series -/
 
 /-- θ multiplies the n-th coefficient by n. -/
@@ -156,11 +155,6 @@ lemma W_sub_one_ne : W - 1 ≠ 0 := by
 
 /-! ### The array A026568 -/
 
-lemma T_big (i j : ℕ) (h : 2 * i < j) : T i j = 0 := by
-  cases i with
-  | zero => simp only [T]; rw [if_neg (by omega)]
-  | succ i => rw [T, if_pos h]
-
 lemma T_zero (i : ℕ) : T i 0 = 1 := by
   cases i with
   | zero => rfl
@@ -177,7 +171,7 @@ lemma T_one (i : ℕ) : T (i + 1) 1 = (i + 2) / 2 := by
 lemma T_top1 (i : ℕ) : T (i + 1) (2 * (i + 1) - 1) = (i + 2) / 2 := by
   rw [T, if_neg (by omega), if_neg (by omega), if_pos (Or.inr rfl)]
 
-lemma T_rec (i j : ℕ) (h1 : 2 ≤ j) (h2 : j ≤ 2 * i) :
+lemma T_rec (i j : ℕ) (h1 : 2 ≤ j) (h2 : j ≤ 2 * i := by omega) :
     T (i + 1) j = T i (j - 2) + T i j + (if (i + 1 + j) % 2 = 0 then T i (j - 1) else 0) := by
   rw [T, if_neg (by omega), if_neg (by omega), if_neg (by omega)]
   split_ifs <;> ring
@@ -205,7 +199,7 @@ lemma T_sym (i j : ℕ) (h : j ≤ 2 * i) : T i (2 * i - j) = T i j := by
         rw [show 2 * (i + 1) - j - 1 = 2 * i - (j - 1) by omega]
         exact ih (j - 1) (by omega)
       have hp : (i + 1 + (2 * (i + 1) - j)) % 2 = (i + 1 + j) % 2 := by omega
-      rw [T_rec i _ (by omega) (by omega), T_rec i j hj.1 hj.2, a1, a2, a3, hp]
+      rw [T_rec i _ (by omega), T_rec i j hj.1 hj.2, a1, a2, a3, hp]
       ring
     · subst hj
       rw [show 2 * (i + 1) - (2 * i + 1) = 1 by omega, T_one,
@@ -217,10 +211,10 @@ lemma T_sym (i j : ℕ) (h : j ≤ 2 * i) : T i (2 * i - j) = T i j := by
 /-- v(n, s) = T(n, n - s), the strings of the comment of A026568 that end at s (0 for s > n). -/
 def v (n s : ℕ) : ℕ := if s ≤ n then T n (n - s) else 0
 
-lemma v_big (n s : ℕ) (h : n < s) : v n s = 0 := by
+lemma v_big (n s : ℕ) (h : n < s := by omega) : v n s = 0 := by
   rw [v, if_neg (by omega)]
 
-lemma v_eqT (n s : ℕ) (h : s ≤ n) : v n s = T n (n - s) := by
+lemma v_eqT (n s : ℕ) (h : s ≤ n := by omega) : v n s = T n (n - s) := by
   rw [v, if_pos h]
 
 /-- The middle column: v(n+1, 0) = v(n, 0) + 2 v(n, 1), by the symmetry of the rows. -/
@@ -229,9 +223,9 @@ lemma v_edge (n : ℕ) : v (n + 1) 0 = v n 0 + 2 * v n 1 := by
   · decide
   · have hs := T_sym (n + 1) (n + 2) (by omega)
     rw [show 2 * (n + 1) - (n + 2) = n by omega] at hs
-    rw [v_eqT _ _ (by omega), v_eqT _ _ (by omega), v_eqT _ _ (by omega),
+    rw [v_eqT _ _, v_eqT _ _, v_eqT _ _,
       show n + 1 + 1 - 0 = n + 2 by omega, show n + 1 - 0 = n + 1 by omega,
-      show n + 1 - 1 = n by omega, T_rec (n + 1) (n + 2) (by omega) (by omega), if_pos (by omega),
+      show n + 1 - 1 = n by omega, T_rec (n + 1) (n + 2) (by omega), if_pos (by omega),
       show n + 2 - 2 = n by omega, show n + 2 - 1 = n + 1 by omega, ← hs]
     ring
 
@@ -239,20 +233,20 @@ lemma v_edge (n : ℕ) : v (n + 1) 0 = v n 0 + 2 * v n 1 := by
 lemma v_rec (n s : ℕ) (hs : 1 ≤ s) :
     v (n + 1) s = v n (s - 1) + v n (s + 1) + (if s % 2 = 0 then v n s else 0) := by
   rcases (show n + 1 < s ∨ s = n + 1 ∨ s = n ∨ s + 1 ≤ n by omega) with h | h | h | h
-  · rw [v_big _ _ h, v_big n (s - 1) (by omega), v_big n (s + 1) (by omega), v_big n s (by omega)]
+  · rw [v_big _ _ h, v_big n (s - 1), v_big n (s + 1), v_big n s]
     simp
   · subst h
     rw [v_eqT _ _ le_rfl, Nat.sub_self, T_zero, show n + 1 - 1 = n by omega, v_eqT n n le_rfl,
-      Nat.sub_self, T_zero, v_big n (n + 1 + 1) (by omega), v_big n (n + 1) (by omega)]
+      Nat.sub_self, T_zero, v_big n (n + 1 + 1), v_big n (n + 1)]
     simp
   · subst h
     obtain ⟨m, rfl⟩ : ∃ m, s = m + 1 := ⟨s - 1, by omega⟩
-    rw [v_eqT _ _ (by omega), show m + 1 + 1 - (m + 1) = 1 by omega, T_one, v_eqT _ _ (by omega),
+    rw [v_eqT _ _, show m + 1 + 1 - (m + 1) = 1 by omega, T_one, v_eqT _ _,
       show m + 1 - (m + 1 - 1) = 1 by omega, show m + 1 = m + 1 by rfl, T_one,
-      v_big _ (m + 1 + 1) (by omega), v_eqT _ (m + 1) le_rfl, Nat.sub_self, T_zero]
+      v_big _ (m + 1 + 1), v_eqT _ (m + 1) le_rfl, Nat.sub_self, T_zero]
     split_ifs with h <;> omega
-  · rw [v_eqT _ _ (by omega), v_eqT n (s - 1) (by omega), v_eqT n (s + 1) (by omega),
-      v_eqT n s (by omega), T_rec n (n + 1 - s) (by omega) (by omega),
+  · rw [v_eqT _ _, v_eqT n (s - 1), v_eqT n (s + 1),
+      v_eqT n s, T_rec n (n + 1 - s) (by omega),
       show (n + 1 + (n + 1 - s)) % 2 = s % 2 by omega, show n + 1 - s - 2 = n - (s + 1) by omega,
       show n + 1 - s - 1 = n - s by omega, show n + 1 - s = n - (s - 1) by omega]
     ring
@@ -273,7 +267,7 @@ lemma coeff_α (n m : ℕ) : (α n).coeff m = (v n (2 * m) : ℚ) := by
   split_ifs with h
   · rfl
   · rw [mem_range] at h
-    rw [v_big n (2 * m) (by omega)]
+    rw [v_big n (2 * m)]
     simp
 
 lemma coeff_β (n m : ℕ) : (β n).coeff m = (v n (2 * m + 1) : ℚ) := by
@@ -284,7 +278,7 @@ lemma coeff_β (n m : ℕ) : (β n).coeff m = (v n (2 * m + 1) : ℚ) := by
   split_ifs with h
   · rfl
   · rw [mem_range] at h
-    rw [v_big n (2 * m + 1) (by omega)]
+    rw [v_big n (2 * m + 1)]
     simp
 
 /-- The odd values: z beta_(n+1) = (z + 1) alpha_n - v(n, 0). -/
@@ -404,28 +398,6 @@ lemma edge : F 0 = 1 + X * (F 0 + F 1 + F 1) := by
     push_cast
     ring
 
-lemma vert_odd (k : ℕ) : F (2 * k + 1) = X * (F (2 * k) + F (2 * k + 2)) := by
-  ext n
-  rcases n with _ | m
-  · simp [F, v_big 0 (2 * k + 1) (by omega)]
-  · rw [coeff_succ_X_mul]
-    simp only [F, map_add, coeff_mk]
-    rw [v_rec m (2 * k + 1) (by omega), if_neg (by omega), show 2 * k + 1 - 1 = 2 * k by omega,
-      show 2 * k + 1 + 1 = 2 * k + 2 by omega]
-    push_cast
-    ring
-
-lemma vert_even (k : ℕ) : F (2 * k + 2) = X * (F (2 * k + 1) + F (2 * k + 3) + F (2 * k + 2)) := by
-  ext n
-  rcases n with _ | m
-  · simp [F, v_big 0 (2 * k + 2) (by omega)]
-  · rw [coeff_succ_X_mul]
-    simp only [F, map_add, coeff_mk]
-    rw [v_rec m (2 * k + 2) (by omega), if_pos (by omega), show 2 * k + 2 - 1 = 2 * k + 1 by omega,
-      show 2 * k + 2 + 1 = 2 * k + 3 by omega]
-    push_cast
-    ring
-
 /-- The middle column from the kernel identity: F_0 (2 X^2 W - (1 - X)(W - 1)) = W - 1. -/
 lemma hF0 : F 0 * (2 * X ^ 2 * W - (1 - X) * (W - 1)) = W - 1 := by
   linear_combination (-2 : ℚ⟦X⟧) * kernel - (W - 1) * edge
@@ -488,7 +460,7 @@ lemma half_eq (n : ℕ) :
     rw [← sum_range_reflect]
     refine sum_congr rfl (fun s hs => ?_)
     rw [mem_range] at hs
-    rw [v_eqT n s (by omega), show n + 1 - 1 - s = n - s by omega]
+    rw [v_eqT n s, show n + 1 - 1 - s = n - s by omega]
   have h2 : ∑ s ∈ range (n + 1), (v n s : ℚ) = ∑ s ∈ range (2 * (n + 1)), (v n s : ℚ) := by
     apply sum_subset
     · intro s hs
@@ -496,7 +468,7 @@ lemma half_eq (n : ℕ) :
       omega
     · intro s _ hs
       rw [mem_range] at hs
-      rw [v_big n s (by omega)]
+      rw [v_big n s]
       simp
   rw [h1]
   push_cast
