@@ -16,9 +16,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_135954.main := by
     have hc : ∀ t, HasDerivAt (fun t => y t * Real.exp (-t)) 0 t := by
       intro t
       have h1 := (hy t).mul ((hasDerivAt_neg t).exp)
-      exact h1.congr_deriv (by
-        show y t * Real.exp (-t) + y t * (Real.exp (-t) * -1) = 0
-        ring)
+      aesop
     have hconst : ∀ t, y t * Real.exp (-t) = y 0 * Real.exp (-0) := fun t =>
       is_const_of_deriv_eq_zero (fun t => (hc t).differentiableAt) (fun t => (hc t).deriv) t 0
     have h1 := hconst 1

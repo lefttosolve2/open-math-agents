@@ -28,7 +28,7 @@ theorem YB (n : ℕ) : ∃ M : ℝ, ∀ x, |iteratedDeriv n Real.smoothTransitio
       (Real.smoothTransition.contDiff (n := ⊤)).continuous_iteratedDeriv (k + 1) (by exact_mod_cast le_top)
     rw [iteratedDeriv_succ'] at hc ⊢
     obtain ⟨C, hC⟩ := hc.bounded_above_of_compact_support (YcsI _ YcsD k)
-    exact ⟨C, fun x => by simpa using hC x⟩
+    tauto
 
 noncomputable def Yw : ℝ → ℝ → ℝ := fun v t => Real.smoothTransition (1 - (t - v))
 
@@ -50,7 +50,7 @@ theorem Ycut : OMA.S_mo_441273.Cutoff 1 Yw := by
       funext t; unfold Yw; congr 1; ring
     rw [e, iteratedDeriv_comp_const_sub, one_pow, div_one, norm_smul, norm_pow, norm_neg,
       norm_one, one_pow, one_mul, Real.norm_eq_abs]
-    linarith [hM ((1 + v) - t), le_abs_self M]
+    grind
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_441273.main) := by
   intro H
@@ -60,7 +60,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_441273.main) := by
     unfold Yw; exact Real.smoothTransition.continuous.comp (by fun_prop)
   have hdiff : Differentiable ℝ (fun x => Yw x t) := by
     unfold Yw
-    exact ((Real.smoothTransition.contDiff (n := 1)).differentiable (by simp)).comp (by fun_prop)
+    fun_prop
   obtain ⟨c, hc, hdc⟩ := exists_deriv_eq_slope (fun x => Yw x t) (by linarith : t - 1 < t)
     hcont.continuousOn hdiff.differentiableOn
   have h0 : Yw (t - 1) t = 0 := Real.smoothTransition.zero_of_nonpos (by linarith)

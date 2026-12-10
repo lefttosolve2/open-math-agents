@@ -49,7 +49,7 @@ theorem R_of_reset {m x : ℕ} (hm : 0 < m) (hb : b m = step x m) (hg : Nat.gcd 
   have hdvd : Nat.gcd x m ∣ m := Nat.gcd_dvd_right x m
   rw [step_ne hg] at hb
   refine ⟨?_, ?_, ?_⟩
-  · rw [hb]; exact Nat.div_dvd_of_dvd hdvd
+  · simp_all
   · rw [hb]; exact Nat.div_lt_self hm (by omega)
   · rw [hb]
     intro h
@@ -61,19 +61,13 @@ theorem R_of_reset {m x : ℕ} (hm : 0 < m) (hb : b m = step x m) (hg : Nat.gcd 
 theorem small_facts {u : ℕ} (h : ¬ u ∣ 6) : 4 ≤ u ∧ u ≠ 6 ∨ u = 0 := by
   by_contra hc
   have h1 : u = 1 ∨ u = 2 ∨ u = 3 ∨ u = 6 := by omega
-  rcases h1 with h1 | h1 | h1 | h1 <;> (rw [h1] at h; exact h (by norm_num))
+  aesop
 
 theorem L2 {u m : ℕ} (hu : 4 ≤ u) (hd : u ∣ m) (hlt : 2 * u ≤ m) (hm : 300 < m) :
     ¬ m + 2 ∣ 6 * (u + (m + 1)) := by
   rintro ⟨k, hk⟩
-  have hk9 : k < 9 := by
-    by_contra hc
-    have : (m + 2) * 9 ≤ (m + 2) * k := Nat.mul_le_mul_left _ (by omega)
-    omega
-  have hk6 : 6 ≤ k := by
-    by_contra hc
-    have : (m + 2) * k ≤ (m + 2) * 5 := Nat.mul_le_mul_left _ (by omega)
-    omega
+  have hk9 : k < 9 := by nlinarith
+  have hk6 : 6 ≤ k := by nlinarith
   interval_cases k
   · omega
   · have h1 : u ∣ m + 8 := ⟨6, by omega⟩
@@ -88,14 +82,8 @@ theorem L2 {u m : ℕ} (hu : 4 ≤ u) (hd : u ∣ m) (hlt : 2 * u ≤ m) (hm : 3
 theorem L3 {u m : ℕ} (hu : 4 ≤ u) (hd : u ∣ m) (hlt : 2 * u ≤ m) (hm : 300 < m) :
     ¬ m + 3 ∣ 6 * (u + (m + 1) + (m + 2)) := by
   rintro ⟨k, hk⟩
-  have hk9 : k < 15 := by
-    by_contra hc
-    have : (m + 3) * 15 ≤ (m + 3) * k := Nat.mul_le_mul_left _ (by omega)
-    omega
-  have hk6 : 12 ≤ k := by
-    by_contra hc
-    have : (m + 3) * k ≤ (m + 3) * 11 := Nat.mul_le_mul_left _ (by omega)
-    omega
+  have hk9 : k < 15 := by nlinarith
+  have hk6 : 12 ≤ k := by nlinarith
   interval_cases k
   · omega
   · have h1 : u ∣ m + 21 := ⟨6, by omega⟩
@@ -110,14 +98,8 @@ theorem L3 {u m : ℕ} (hu : 4 ≤ u) (hd : u ∣ m) (hlt : 2 * u ≤ m) (hm : 3
 theorem L4 {u m : ℕ} (hu : 4 ≤ u) (hu6 : u ≠ 6) (hd : u ∣ m) (hlt : 2 * u ≤ m) (hm : 300 < m) :
     ¬ m + 4 ∣ 6 * (u + (m + 1) + (m + 2) + (m + 3)) := by
   rintro ⟨k, hk⟩
-  have hk9 : k < 21 := by
-    by_contra hc
-    have : (m + 4) * 21 ≤ (m + 4) * k := Nat.mul_le_mul_left _ (by omega)
-    omega
-  have hk6 : 17 ≤ k := by
-    by_contra hc
-    have : (m + 4) * k ≤ (m + 4) * 16 := Nat.mul_le_mul_left _ (by omega)
-    omega
+  have hk9 : k < 21 := by nlinarith
+  have hk6 : 17 ≤ k := by nlinarith
   interval_cases k
   · omega
   · omega
@@ -133,25 +115,16 @@ theorem L4 {u m : ℕ} (hu : 4 ≤ u) (hu6 : u ≠ 6) (hd : u ∣ m) (hlt : 2 * 
 theorem next_reset {m : ℕ} (hm : 300 < m) (h : R m) : R (m + 2) ∨ R (m + 3) ∨ R (m + 4) := by
   obtain ⟨hd, hlt, h6⟩ := h
   generalize hu : b m = u at hd hlt h6
-  have hu0 : u ≠ 0 := by
-    rintro rfl
-    have := Nat.eq_zero_of_zero_dvd hd
-    omega
+  have hu0 : u ≠ 0 := by aesop
   obtain ⟨hu4, hu6⟩ : 4 ≤ u ∧ u ≠ 6 := by
     rcases small_facts h6 with h1 | h1
     · exact h1
     · exact absurd h1 hu0
   have h2u : 2 * u ≤ m := by
     obtain ⟨d, rfl⟩ := hd
-    have hd2 : 2 ≤ d := by
-      by_contra hc
-      have hd1 : d = 0 ∨ d = 1 := by omega
-      rcases hd1 with rfl | rfl <;> omega
-    calc 2 * u = u * 2 := by ring
-      _ ≤ u * d := Nat.mul_le_mul_left u hd2
-  have g1 : Nat.gcd u (m + 1) = 1 := by
-    have hc : Nat.Coprime m (m + 1) := by simp
-    exact Nat.Coprime.coprime_dvd_left hd hc
+    have hd2 : 2 ≤ d := by nlinarith
+    nlinarith
+  have g1 : Nat.gcd u (m + 1) = 1 := by simp_all
   have b1 : b (m + 1) = u + (m + 1) := by rw [b_succ, hu, step_one g1]
   have b2 : b (m + 2) = step (u + (m + 1)) (m + 2) := by rw [← b1]; exact b_succ (m + 1)
   by_cases g2 : Nat.gcd (u + (m + 1)) (m + 2) = 1
@@ -172,12 +145,7 @@ theorem next_reset {m : ℕ} (hm : 300 < m) (h : R m) : R (m + 2) ∨ R (m + 3) 
       have e2 := no2 _ _ g2
       have e3 := no2 _ _ g3
       have e4 := no2 _ _ g4
-      have hpar : m % 2 = 1 → u % 2 = 1 := by
-        intro hm1
-        by_contra hc
-        have h1 : 2 ∣ u := Nat.dvd_of_mod_eq_zero (by omega)
-        have h2 : 2 ∣ m := h1.trans hd
-        omega
+      have hpar : m % 2 = 1 → u % 2 = 1 := by grind
       omega
     · right; left
       exact R_of_reset (by omega) b3 g3 (L3 hu4 hd h2u hm)
@@ -195,9 +163,9 @@ theorem exists_reset {m0 : ℕ} (h0 : 300 < m0) (hR : R m0) :
     · exact ⟨m, hm, by omega, h4, h3⟩
     · have h5 : n + 1 = m + 4 := by omega
       rcases next_reset h3 hm with h | h | h
-      · exact ⟨m + 2, h, by omega, by omega, by omega⟩
-      · exact ⟨m + 3, h, by omega, by omega, by omega⟩
-      · exact ⟨m + 4, h, by omega, by omega, by omega⟩
+      · grind
+      · grind
+      · grind
 
 /-- All products of sublists: contains every divisor of the product of a list of primes. -/
 def divs : List ℕ → List ℕ
@@ -240,7 +208,7 @@ theorem gcd_of_reset {k m : ℕ} (l : List ℕ) (hl : ∀ p ∈ l, p.Prime) (hpr
   rw [Bool.or_eq_true, Bool.or_eq_true, beq_iff_eq, beq_iff_eq, beq_iff_eq] at h1
   rcases h1 with (h1 | h1) | h1
   · omega
-  · exact absurd (Nat.dvd_of_mod_eq_zero h1) h6
+  · omega
   · rw [b_add k m (b m) rfl]; exact h1
 
 /-- A value `a N = 214` with `N ≤ (6/5)^213` contradicts the conjectured bound. -/
@@ -251,9 +219,7 @@ theorem contra {N : ℕ} (hN : 2 ≤ N) (hle : (N : ℝ) ≤ (6 / 5 : ℝ) ^ 213
   have ha : a N = 214 := hk (N - 1) (by omega)
   rw [ha] at hlt
   have hpos : 0 < Real.log (6 / 5) := Real.log_pos (by norm_num)
-  have hN0 : (0 : ℝ) < (N : ℝ) := by
-    have h0 : 0 < N := by omega
-    exact_mod_cast h0
+  have hN0 : (0 : ℝ) < (N : ℝ) := by positivity
   have h1 : Real.log (N : ℝ) ≤ 213 * Real.log (6 / 5) := by
     have e : (213 : ℝ) * Real.log (6 / 5) = Real.log ((6 / 5 : ℝ) ^ 213) := by
       rw [Real.log_pow]; norm_num
@@ -282,17 +248,13 @@ theorem prime_big : Nat.Prime 335476081 := by
   rw [Nat.prime_def_le_sqrt]
   refine ⟨by norm_num, fun d hd hs hdvd => ?_⟩
   have h1 : d * d ≤ 335476081 := (Nat.le_sqrt).1 hs
-  have h2 : d < 136 * 136 := by
-    by_contra hc
-    have h3 : 136 * 136 ≤ d := by omega
-    have h4 : 136 * 136 * (136 * 136) ≤ d * d := Nat.mul_le_mul h3 h3
-    omega
+  have h2 : d < 136 * 136 := by nlinarith
   have h5 := trial (d / 136) (by omega) (d % 136) (by omega)
   have h6 : 136 * (d / 136) + d % 136 = d := Nat.div_add_mod d 136
   rw [h6] at h5
   rcases h5 with h5 | h5
   · omega
-  · exact h5 (Nat.mod_eq_zero_of_dvd hdvd)
+  · omega
 
 theorem primes3 : ∀ p ∈ [3, 3, 733, 4129, 335476081], Nat.Prime p := by
   intro p hp
