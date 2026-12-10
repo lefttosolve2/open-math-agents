@@ -21,7 +21,7 @@ theorem big (k : ℕ) (hk : 1000 ≤ k) : ¬ (french k).Nodup := by
   rw [if_neg h0] at h
   split_ifs at h
   · exact (List.nodup_append.mp h).1
-  · exact (List.nodup_append.mp (List.nodup_append.mp h).1).2.1
+  · grind
 
 end OMA.P_oeis_a167509
 

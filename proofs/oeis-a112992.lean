@@ -24,8 +24,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a112992.main := by
     · simpa [J] using ⟨1, by simp [J]⟩
     simp at h2
     refine ⟨fun o => absurd o ?_, fun _ => ⟨_, rfl⟩⟩
-    rw [Int.not_odd_iff_even, Int.even_iff]; omega
+    grind
   · rw [show ⌈(2 : ℚ) ^ m / 3⌉ = J m by rw [Int.ceil_eq_iff]; push_cast; constructor <;> linarith]
     simp [show m ≠ 0 by rintro rfl; simp at e] at h2
     refine ⟨fun _ => ⟨_, rfl⟩, fun o => absurd o ?_⟩
-    rw [Int.not_even_iff_odd, Int.odd_iff]; omega
+    grind

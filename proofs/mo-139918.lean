@@ -16,11 +16,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_139918.main := by
   refine ⟨insert z S, Finset.subset_insert _ _, ?_, by simp [fresh]⟩
   intro x hx y hy hxy
   rcases Finset.mem_insert.mp hx with hxz | hxs
-  · subst x
-    rcases Finset.mem_insert.mp hy with hyz | hys
-    · exact (hxy hyz.symm).elim
-    · exact fun h => avoids y hys (symm _ _ h)
-  · rcases Finset.mem_insert.mp hy with hyz | hys
-    · subst y
-      exact avoids x hxs
-    · exact pack x hxs y hys hxy
+  · grind
+  · aesop
