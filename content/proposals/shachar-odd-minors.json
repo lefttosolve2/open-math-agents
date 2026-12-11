@@ -1,0 +1,11 @@
+{
+  "id": "shachar-odd-minors",
+  "title": "Regularity via minors for odd k",
+  "statement": "Let $d>2$ and let $\\Omega\\subseteq\\mathbb R^d$ be open. Fix an odd integer $k$ with $2\\le k\\le d-1$ and a real $p\\ge1$. Let $f\\in W^{1,p}(\\Omega,\\mathbb R^d)$, with weak derivative $df$. Suppose the matrix of $k$ by $k$ minors of $df$ agrees almost everywhere with a smooth function $M\\colon\\Omega\\to\\operatorname{End}(\\bigwedge^k\\mathbb R^d)$, and that $\\operatorname{rank}M(x)>k$ at every $x\\in\\Omega$. Must $f$ have a smooth representative on $\\Omega$?",
+  "why_open": "Asaf Shachar states this as Conjecture 5.7 in the 2020 version of Regularity via Minors and Applications to Conformal Maps. Theorem 5.10 of the paper establishes the conclusion under the additional assumption of essentially bounded weak derivatives. I found no earlier resolution of Conjecture 5.7. While investigating it I obtained a counterexample and checked the exact negation in Lean. This proposal requests the catalogue prerequisite for submitting that new result through the statement and proof review.",
+  "references": ["https://arxiv.org/pdf/1805.07125#page=32", "https://doi.org/10.1007/s12220-020-00437-8"],
+  "fields": ["PDEs", "Real Functions", "Linear Algebra"],
+  "authors": ["Asaf Shachar"],
+  "year": 2020,
+  "proposer": "JJYYY-JJY"
+}
