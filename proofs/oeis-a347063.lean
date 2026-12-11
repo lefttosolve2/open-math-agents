@@ -27,9 +27,7 @@ private theorem fits_subset (xs : List ℕ) (s : Finset ℕ) (hs : s ⊆ xs.toFi
     simp only [List.toFinset_cons] at hs
     by_cases hx : x ∈ s
     · right
-      have hsub : s.erase x ⊆ xs.toFinset := by
-        intro d hd
-        exact (mem_insert.mp (hs (mem_of_mem_erase hd))).resolve_left (ne_of_mem_erase hd)
+      have hsub : s.erase x ⊆ xs.toFinset := by grind
       have hc := card_erase_add_one hx
       have ht := sum_erase_add s id hx
       change (s.erase x).sum id + x = s.sum id at ht
@@ -37,10 +35,7 @@ private theorem fits_subset (xs : List ℕ) (s : Finset ℕ) (hs : s ⊆ xs.toFi
       rw [show s.card - 1 = (s.erase x).card by omega,
           show s.sum id - x = (s.erase x).sum id by omega]
       exact ih _ hsub
-    · left
-      apply ih
-      intro d hd
-      exact (mem_insert.mp (hs hd)).resolve_left (fun e => hx (e ▸ hd))
+    · grind
 
 private theorem factor_divisors (k : ℕ) :
     (2 ^ k * 23 ^ 2 * 13183).divisors =

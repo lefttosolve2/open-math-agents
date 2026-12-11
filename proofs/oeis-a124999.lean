@@ -41,12 +41,8 @@ theorem cyc_prod (A : Matrix (Fin k) (Fin k) ℤ) : ∀ (m : ℕ) (s : Fin (m + 
     congr 1
     refine Finset.prod_congr rfl fun i _ => ?_
     by_cases h : i.val + 1 < m + 1
-    · have h' : (i.succ).val + 1 < m + 1 + 1 := by simp; omega
-      rw [dif_pos h, dif_pos h']
-      rfl
-    · have h' : ¬ (i.succ).val + 1 < m + 1 + 1 := by simp; omega
-      rw [dif_neg h, dif_neg h']
-      rfl
+    · aesop
+    · aesop
 
 theorem card_eq_trace (A : Matrix (Fin k) (Fin k) ℤ) (R : Fin k → Fin k → Prop) [DecidableRel R]
     (hA : ∀ x y, A x y = if R x y then 1 else 0) (m : ℕ) :
@@ -77,7 +73,7 @@ theorem card_eq_trace (A : Matrix (Fin k) (Fin k) ℤ) (R : Fin k → Fin k → 
   · rw [dif_neg h]
     have : (i.val + 1) % (m + 1) = 0 := by
       have : i.val + 1 = m + 1 := by omega
-      rw [this]; exact Nat.mod_self _
+      simp_all
     simp only [this]
     rfl
 
@@ -97,23 +93,11 @@ set_option maxRecDepth 100000 in
 theorem Arec : A ^ 4 = (5 : ℤ) • A ^ 3 - A ^ 2 - (3 : ℤ) • A := by decide
 
 set_option maxRecDepth 100000 in
-theorem tr1 : Matrix.trace (A ^ 1) = 5 ∧ Matrix.trace (A ^ 2) = 23 ∧ Matrix.trace (A ^ 3) = 101 := by
-  decide
+theorem a1 : a 1 = 5 := by rfl
 
-theorem a1 : a 1 = 5 := by
-  have h := a_eq 0
-  rw [tr1.1] at h
-  exact_mod_cast h
+theorem a2 : a 2 = 23 := by rfl
 
-theorem a2 : a 2 = 23 := by
-  have h := a_eq 1
-  rw [tr1.2.1] at h
-  exact_mod_cast h
-
-theorem a3 : a 3 = 101 := by
-  have h := a_eq 2
-  rw [tr1.2.2] at h
-  exact_mod_cast h
+theorem a3 : a 3 = 101 := by rfl
 
 theorem rec (m : ℕ) : (a (m + 4) : ℤ) = 5 * a (m + 3) - a (m + 2) - 3 * a (m + 1) := by
   rw [a_eq (m + 3), a_eq (m + 2), a_eq (m + 1), a_eq m]
@@ -140,7 +124,7 @@ theorem closed : ∀ m : ℕ,
     · rw [a1]; push_cast; ring
     · rw [a2]; push_cast; linear_combination (-1 : ℝ) * e1 - e2
     · rw [a3]; push_cast
-      linear_combination (-(2 - Real.sqrt 7) - 4) * e1 + (-(2 + Real.sqrt 7) - 4) * e2
+      grind
   | succ m ih =>
     obtain ⟨h1, h2, h3⟩ := ih
     refine ⟨h2, h3, ?_⟩
@@ -175,7 +159,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a124999.main := by
           - 3 * OMA.S_oeis_a124999.a (m + 1) := by
       intro m; exact_mod_cast OMA.P124999.rec m
     rcases n with _ | _ | _ | _ | m
-    · simp [OMA.P124999.a0, coeff_X_pow]
+    · aesop
     · simp [OMA.P124999.a0, OMA.P124999.a1, coeff_X_pow, coeff_mul_X_pow']
     · simp [OMA.P124999.a0, OMA.P124999.a1, OMA.P124999.a2, coeff_X_pow,
         coeff_mul_X_pow']

@@ -17,13 +17,8 @@ private theorem mem_build {x n : ℕ} :
   | succ n ih =>
     rw [build, List.mem_cons, ih, ← a_succ]
     constructor
-    · rintro (rfl | ⟨i, hi, hn, rfl⟩)
-      · exact ⟨n + 1, by omega, by omega, rfl⟩
-      · exact ⟨i, hi, by omega, rfl⟩
-    · rintro ⟨i, hi, hn, he⟩
-      by_cases h : i = n + 1
-      · exact Or.inl (h ▸ he.symm)
-      · exact Or.inr ⟨i, hi, by omega, he⟩
+    · grind
+    · grind
 
 private def eligible (n x : ℕ) : Prop :=
   0 < x ∧ x ∉ build (n + 2) ∧ Nat.Coprime x (a (n + 2)) ∧ ¬ Nat.Coprime x (a (n + 1))
@@ -33,10 +28,7 @@ private theorem recurrence (n : ℕ) (hn : 1 ≤ n) :
   rw [a_succ, step, length_build, if_neg (by omega)]
   rfl
 
-private theorem first_terms : a 1 = 1 ∧ a 2 = 2 ∧ a 3 = 3 := by
-  have h (n : ℕ) (hn : n < 3) : a (n + 1) = n + 1 := by
-    rw [a_succ, step, length_build, if_pos hn]
-  exact ⟨h 0 (by decide), h 1 (by decide), h 2 (by decide)⟩
+private theorem first_terms : a 1 = 1 ∧ a 2 = 2 ∧ a 3 = 3 := by tauto
 
 private theorem eligible_exists {n : ℕ} (hp : 1 < a (n + 1)) (hv : 0 < a (n + 2))
     (hc : Nat.Coprime (a (n + 2)) (a (n + 1))) : ∃ x, eligible n x := by
@@ -50,14 +42,14 @@ private theorem eligible_exists {n : ℕ} (hp : 1 < a (n + 1)) (hv : 0 < a (n + 
   let x := a (n + 1) * k
   have hx : k ≤ x := by
     dsimp [x]
-    simpa using Nat.mul_le_mul_right k (show 1 ≤ a (n + 1) by omega)
+    nlinarith
   refine ⟨x, by omega, ?_, ?_, ?_⟩
   · intro hm
     have : x ≤ B := List.le_sum_of_mem hm
     omega
   · exact Nat.coprime_mul_iff_left.mpr
       ⟨hc.symm, (Nat.coprime_mul_left_add_left _ _ _).mpr (Nat.coprime_one_left _)⟩
-  · exact Nat.not_coprime_of_dvd_of_dvd hp (dvd_mul_right _ _) (dvd_refl _)
+  · aesop
 
 private theorem state (n : ℕ) (hn : 1 ≤ n) :
     1 < a (n + 1) ∧ 1 < a (n + 2) ∧ Nat.Coprime (a (n + 2)) (a (n + 1)) ∧
@@ -93,7 +85,7 @@ private theorem distinct {i j : ℕ} (hi : 1 ≤ i) (hij : i < j) : a i ≠ a j 
   intro h
   by_cases hj : j ≤ 3
   · obtain ⟨h1, h2, h3⟩ := first_terms
-    interval_cases j <;> interval_cases i <;> simp_all
+    grind
   · have he := chosen (n := j - 3) (by omega)
     have e : j - 3 + 3 = j := by omega
     rw [← e] at h
@@ -213,14 +205,12 @@ private theorem frequent_two : frequent 2 := by
     rw [show i - 1 + 1 = i by dsimp [K] at hi; omega] at hs
     obtain ⟨q, qq, hqa, hqi⟩ := Nat.Prime.not_coprime_iff_dvd.mp hs
     dsimp [K] at hi
-    have hqB : B < q := by
-      by_contra! hb
-      exact hM i (by omega) q hb qq hqi
+    have hqB : B < q := by grind
     have hu : 2 * q ∉ build (i + 1) := by
       intro hm
       obtain ⟨j, hj, _, hjq⟩ := mem_build.mp hm
       by_cases hjN : N ≤ j
-      · exact hN j hjN (hjq ▸ dvd_mul_right _ _)
+      · grind
       · have hb := List.le_sum_of_mem ((mem_build (n := N)).mpr ⟨j, hj, by omega, hjq⟩)
         change 2 * q ≤ B at hb
         omega
@@ -232,18 +222,11 @@ private theorem frequent_two : frequent 2 := by
     have hb := greedy_at (i := i) (by omega) (by omega) hu hc hd
     obtain ⟨k, hk⟩ := hqa
     have hk1 : k = 1 := by
-      have hkp : 0 < k := by
-        by_contra! hz
-        have : k = 0 := by omega
-        rw [this, mul_zero] at hk
-        exact (Nat.ne_of_gt he.1) hk
-      have hk2 : k ≤ 2 := by
-        by_contra! hh
-        have ht := Nat.mul_le_mul_left q (show 3 ≤ k by omega)
-        omega
+      have hkp : 0 < k := by grind
+      have hk2 : k ≤ 2 := by nlinarith
       by_contra! hh
       have e : k = 2 := by omega
-      exact hN (i + 2) (by omega) (hk ▸ e ▸ dvd_mul_left 2 q)
+      grind
     simpa [hk, hk1] using qq
   have pi := prime_late K le_rfl
   have pj := prime_late (K + 2) (by omega)
@@ -274,7 +257,7 @@ private theorem occurs_prime {p : ℕ} (pp : Nat.Prime p) : ∃ i ≥ 1, a i = p
 
 private theorem occurs (m : ℕ) (hm : 1 ≤ m) : ∃ i ≥ 1, a i = m := by
   by_cases e : m = 1
-  · exact ⟨1, le_rfl, first_terms.1.trans e.symm⟩
+  · tauto
   by_contra h
   have missing (n : ℕ) : m ∉ build n := by
     intro hm
@@ -329,9 +312,7 @@ private theorem step_eq {l : List ℕ} {x : ℕ} (hl : ¬ l.length < 3)
     ¬ Nat.Coprime y (l.getD 1 0)}) ⟨x, hx⟩
 
 private theorem seventh : a 7 = 15 := by
-  have hb3 : build 3 = [3, 2, 1] := by
-    rw [build, ← a_succ, first_terms.2.2, build, ← a_succ, first_terms.2.1,
-      build, ← a_succ, first_terms.1, build]
+  have hb3 : build 3 = [3, 2, 1] := by rfl
   have hb4 : build 4 = [4, 3, 2, 1] := by
     rw [build, hb3, step_eq (x := 4) (by decide) (by decide)]
     intro y hy
@@ -360,7 +341,7 @@ private theorem array_repeats :
     have hP : P 7 := by dsimp [P]; rw [hn, seventh]; exact ⟨by decide, hp⟩
     refine ⟨(n + 1, Nat.count P 7 + 1), by omega, by omega, ?_, ?_⟩
     · simpa only [T, Nat.add_sub_cancel] using Nat.nth_count hP
-    · simpa only [Nat.add_sub_cancel] using hn
+    · grind
   obtain ⟨w, hw₁, hw₂, hw, h3⟩ := appears 3 (by decide) (by decide)
   obtain ⟨v, hv₁, hv₂, hv, h5⟩ := appears 5 (by decide) (by decide)
   obtain ⟨u, _, hu⟩ := h 7 (by decide)

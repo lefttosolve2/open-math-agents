@@ -41,7 +41,7 @@ lemma null {n : ℕ} (S : Finset (MvPolynomial (Fin n) ℚ)) (g : MvPolynomial (
     apply hg
     intro p hp
     have := ha (map (algebraMap ℚ K) p) (Ideal.subset_span ⟨p, hp, rfl⟩)
-    rwa [aeval_map_algebraMap] at this
+    aesop
   rw [vanishingIdeal_zeroLocus_eq_radical] at hmem
   obtain ⟨k, hk⟩ := hmem
   have hle : I ≤ RingHom.ker (aeval x : MvPolynomial (Fin n) K →ₐ[K] ℂ) := by
@@ -62,15 +62,10 @@ lemma decomp {σ ι : Type*} (b : Module.Basis ι K ℂ) (f : MvPolynomial σ �
     intro m hm
     conv_lhs => rw [← b.linearCombination_repr (coeff m f)]
     rw [Finsupp.linearCombination_apply, Finsupp.sum]
-    have hsub : (b.repr (coeff m f)).support ⊆ T := by
-      intro i hi
-      exact Finset.mem_biUnion.mpr ⟨m, hm, hi⟩
+    have hsub : (b.repr (coeff m f)).support ⊆ T := by grind
     rw [Finset.sum_subset hsub]
-    · refine Finset.sum_congr rfl fun i _ => ?_
-      rw [Algebra.smul_def]
-      rfl
-    · intro i _ hi
-      rw [Finsupp.notMem_support_iff.mp hi, zero_smul]
+    · rfl
+    · simp_all
   have h1 := congrArg (eval x) (support_sum_monomial_coeff f)
   rw [map_sum] at h1
   simp only [eval_monomial] at h1
@@ -95,8 +90,7 @@ lemma decomp {σ ι : Type*} (b : Module.Basis ι K ℂ) (f : MvPolynomial σ �
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun i _ => ?_
         rw [Finset.mul_sum]
-    _ = 0 := by
-        simp only [h2, mul_zero, Finset.sum_const_zero]
+    _ = 0 := by simp_all
 
 end OMA.P_mo_156254
 
@@ -109,7 +103,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_156254.main := by
   rw [OMA.P_mo_156254.eval_G, hf, map_zero]
   · intro j
     exact mem_algebraicClosure_iff.mp (a j).2
-  · intro p hp
-    have h := congrArg (algebraMap OMA.P_mo_156254.K ℂ) (ha p hp)
-    rw [map_zero, ← MvPolynomial.aeval_algebraMap_apply] at h
-    exact h
+  · aesop

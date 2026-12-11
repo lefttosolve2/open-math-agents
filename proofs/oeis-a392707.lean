@@ -22,10 +22,7 @@ def toB : List ℕ → Multiset ℕ
   | [] => 0
   | a :: t => Multiset.replicate a (2 * t.length + 1) + toB t
 
-lemma sum_map_add_const (L : List ℕ) (c : ℕ) : (L.map (· + c)).sum = L.sum + L.length * c := by
-  induction L with
-  | nil => simp
-  | cons x L ih => simp only [List.map_cons, List.sum_cons, ih, List.length_cons]; ring
+lemma sum_map_add_const (L : List ℕ) (c : ℕ) : (L.map (· + c)).sum = L.sum + L.length * c := by simp
 
 lemma toQ_length : ∀ t : List ℕ, (toQ t).length = t.length
   | [] => rfl
@@ -62,22 +59,11 @@ lemma pw_cons_iff (a : ℕ) (L : List ℤ) :
   simp only [List.pairwise_cons, List.mem_cons, List.mem_map, List.pairwise_map,
     add_lt_add_iff_right]
   constructor
-  · rintro ⟨h0, h1, h2⟩
-    have ha : (0 : ℤ) < a := h0 a (Or.inl rfl)
-    refine ⟨by exact_mod_cast ha, fun y hy => ?_, h2⟩
-    have := h1 (y + a) ⟨y, hy, rfl⟩
-    linarith
-  · rintro ⟨ha, h1, h2⟩
-    have ha' : (0 : ℤ) < a := by exact_mod_cast ha
-    refine ⟨fun y hy => ?_, fun y hy => ?_, h2⟩
-    · rcases hy with rfl | ⟨z, hz, rfl⟩
-      · exact ha'
-      · have := h1 z hz; linarith
-    · obtain ⟨z, hz, rfl⟩ := hy
-      have := h1 z hz; linarith
+  · simp_all
+  · grind
 
 lemma cond_toQ : ∀ t : List ℕ, ((0 : ℤ) :: pas0 (toQ t)).Pairwise (· < ·) ↔ ∀ x ∈ t, 1 ≤ x
-  | [] => by simp [toQ, pas0, pas0Aux]
+  | [] => by decide
   | a :: t => by
     rw [toQ, pas0_cons, pw_cons_iff, cond_toQ t, List.forall_mem_cons]
     exact Iff.rfl
@@ -99,8 +85,7 @@ lemma toQ_pos (t : List ℕ) (ht : ∀ x ∈ t, 1 ≤ x) : ∀ x ∈ toQ t, 0 < 
     rw [toQ, List.mem_cons] at hx
     rcases hx with rfl | hx
     · exact ha
-    · obtain ⟨z, _, rfl⟩ := List.mem_map.mp hx
-      omega
+    · grind
 
 lemma toQ_inj : ∀ t u : List ℕ, toQ t = toQ u → t = u
   | [], [], _ => rfl
@@ -156,7 +141,7 @@ lemma toB_lt : ∀ (t : List ℕ), ∀ x ∈ toB t, x % 2 = 1 ∧ x < 2 * t.leng
     intro x hx
     simp only [toB, Multiset.mem_add, Multiset.mem_replicate] at hx
     rcases hx with ⟨_, rfl⟩ | hx
-    · simp only [List.length_cons]; omega
+    · grind
     · have := toB_lt t x hx; simp only [List.length_cons]; omega
 
 lemma mem_toB (t : List ℕ) (ht : ∀ y ∈ t, 1 ≤ y) (x : ℕ) :
@@ -168,11 +153,8 @@ lemma mem_toB (t : List ℕ) (ht : ∀ y ∈ t, 1 ≤ y) (x : ℕ) :
     rw [ih (fun y hy => ht y (List.mem_cons_of_mem a hy))]
     have := ht a (List.mem_cons_self ..)
     constructor
-    · rintro (⟨_, rfl⟩ | ⟨h1, h2⟩) <;> omega
-    · rintro ⟨h1, h2⟩
-      by_cases h : x = 2 * t.length + 1
-      · exact Or.inl ⟨by omega, h⟩
-      · exact Or.inr ⟨h1, by omega⟩
+    · omega
+    · omega
 
 lemma toB_inj_len : ∀ t u : List ℕ, t.length = u.length → toB t = toB u → t = u
   | [], [], _, _ => rfl
@@ -214,13 +196,8 @@ lemma mem_fromB (M : Multiset ℕ) : ∀ k x, x ∈ fromB M k ↔ ∃ i < k, x =
   | k + 1, x => by
     rw [fromB, List.mem_cons, mem_fromB M k x]
     constructor
-    · rintro (rfl | ⟨i, hi, rfl⟩)
-      · exact ⟨k, by omega, rfl⟩
-      · exact ⟨i, by omega, rfl⟩
-    · rintro ⟨i, hi, rfl⟩
-      by_cases h : i = k
-      · subst h; exact Or.inl rfl
-      · exact Or.inr ⟨i, by omega, rfl⟩
+    · grind
+    · grind
 
 lemma toB_fromB (M : Multiset ℕ) (hM : ∀ x ∈ M, x % 2 = 1) :
     ∀ k, toB (fromB M k) = M.filter (· < 2 * k)
@@ -235,8 +212,7 @@ lemma toB_fromB (M : Multiset ℕ) (hM : ∀ x ∈ M, x % 2 = 1) :
     by_cases hy : y ∈ M
     · have := hM y hy
       split_ifs <;> omega
-    · rw [Multiset.count_eq_zero.mpr hy]
-      split_ifs <;> omega
+    · simp_all
 
 lemma toB_dropWhile : ∀ L : List ℕ, toB (L.dropWhile (· = 0)) = toB L
   | [] => rfl

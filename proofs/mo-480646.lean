@@ -52,14 +52,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_480646.main := by
     simp [P, Q, i0, i1] at hev
   have hpderiv : ∑ i : Fin n, pderiv i P = 0 := by
     simp only [P, pderiv_pow, ← Finset.mul_sum]
-    have hsumQ : ∑ i : Fin n, pderiv i Q = 0 := by
-      have hterm : ∀ i : Fin n, pderiv i Q =
-          (if i = i0 then (1 : MvPolynomial (Fin n) ℂ) else 0) -
-          (if i = i1 then 1 else 0) := by
-        intro i
-        simp [Q, pderiv_X, Pi.single_apply, eq_comm]
-      simp_rw [hterm, Finset.sum_sub_distrib, Finset.sum_ite_eq', Finset.mem_univ, if_pos trivial,
-        sub_self]
+    have hsumQ : ∑ i : Fin n, pderiv i Q = 0 := by aesop
     rw [hsumQ, mul_zero]
   have hmap0 : tableauMap n k h0 ⟨P, hPhom⟩ = 0 := by
     apply Subtype.ext

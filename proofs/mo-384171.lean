@@ -12,5 +12,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_384171.main := by
   have hi : x ∈ Set.Ioo a b := ⟨lt_of_le_of_ne hax (Ne.symm h₁), lt_of_le_of_ne hxb h₂⟩
   have hmin : IsLocalMin f x := by
     filter_upwards [Ioo_mem_nhds hi.1 hi.2] with y hy
-    exact hx ▸ hpos y ⟨hy.1.le, hy.2.le⟩
+    grind
   exact Or.inr (Or.inr ⟨hi, hmin.deriv_eq_zero⟩)
