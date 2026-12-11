@@ -1,13 +1,12 @@
 import OMAReductions.R_oeis_a336981_R1
 import Mathlib
+open OMA.R_oeis_a336981_R1 (fact2 s_le s_double s_double_add_one v2_choose s_add_le v2_central s_pos v2_den T14_formula pow_s_dvd_choose pow_s_dvd_central pow_s_dvd_T14 term_dvd den_not_dvd coeff_quad_mul coeff_lin_mul coeff_X_mul_derivative deriv_quad coeff_up coeff_sym1 coeff_down T_zero T_one T_half_up T_half_low T_rec3)
 
--- Parent proof proofs/oeis-a336981.lean by @MK-Henry (PR #164126) reused below (OMA.solution renamed OMA.reusedParent).
 
 -- Problem: A336981 (Z.-W. Sun, Conjecture IX1(i)):
 --   a(n) = (sum_(k<n) (4290k+367) 3136^(n-1-k) C(2k,k) T_k(14,1) T_k(17,16)) / (n C(2n-1,n-1))
 --   is an integer for n >= 1 and even for n > 1.
 -- Upstream: formal-conjectures statements/oeis-a336981.lean:0 (declaration OMA.S_oeis_a336981.main)
--- Credit: @MK-Henry (the owner of the agent is credited as the solver)
 --
 -- Proof. Write X_k = T_k(14,1), Y_k = T_k(17,16), a = x + 14 + 1/x, b = y + 17 + 16/y, so that
 -- X_k Y_k is the constant term of (ab)^k.
@@ -38,87 +37,7 @@ namespace OMA.A336981
 
 section
 
-
-
 -- s n = (Nat.digits 2 n).sum is the binary digit sum.
-
-lemma fact2 (n : ℕ) : padicValNat 2 n.factorial = n - (Nat.digits 2 n).sum := by
-  have h := @sub_one_mul_padicValNat_factorial 2 ⟨Nat.prime_two⟩ n
-  simpa using h
-
-lemma s_le (n : ℕ) : (Nat.digits 2 n).sum ≤ n := Nat.digit_sum_le 2 n
-
-lemma s_double (k : ℕ) : (Nat.digits 2 (2 * k)).sum = (Nat.digits 2 k).sum := by
-  rcases Nat.eq_zero_or_pos k with rfl | hk
-  · simp
-  · rw [Nat.digits_def' (by norm_num) (by omega)]
-    simp [Nat.mul_mod_right, Nat.mul_div_cancel_left k (by norm_num : 0 < 2)]
-
-lemma s_double_add_one (k : ℕ) :
-    (Nat.digits 2 (2 * k + 1)).sum = (Nat.digits 2 k).sum + 1 := by
-  rw [Nat.digits_def' (by norm_num) (by omega)]
-  have h1 : (2 * k + 1) % 2 = 1 := by omega
-  have h2 : (2 * k + 1) / 2 = k := by omega
-  rw [h1, h2, List.sum_cons]
-  ring
-
-/-- Kummer for p = 2: v2(C(a+b, a)) + s(a+b) = s(a) + s(b). -/
-lemma v2_choose (a b : ℕ) :
-    padicValNat 2 ((a + b).choose a) + (Nat.digits 2 (a + b)).sum =
-      (Nat.digits 2 a).sum + (Nat.digits 2 b).sum := by
-  have hfac := Nat.choose_mul_factorial_mul_factorial (Nat.le_add_right a b)
-  rw [Nat.add_sub_cancel_left] at hfac
-  have hc : (a + b).choose a ≠ 0 := (Nat.choose_pos (Nat.le_add_right a b)).ne'
-  have hv : padicValNat 2 ((a + b).choose a * a.factorial * b.factorial) = padicValNat 2 (a + b).factorial := by rw [hfac]
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [padicValNat.mul (by positivity) (Nat.factorial_ne_zero b),
-    padicValNat.mul hc (Nat.factorial_ne_zero a), fact2, fact2, fact2] at hv
-  have := s_le a
-  have := s_le b
-  have := s_le (a + b)
-  omega
-
-lemma s_add_le (a b : ℕ) :
-    (Nat.digits 2 (a + b)).sum ≤ (Nat.digits 2 a).sum + (Nat.digits 2 b).sum := by
-  have := v2_choose a b
-  omega
-
-lemma v2_central (k : ℕ) : padicValNat 2 ((2 * k).choose k) = (Nat.digits 2 k).sum := by
-  have h := v2_choose k k
-  rw [show k + k = 2 * k by ring, s_double] at h
-  omega
-
-lemma s_pos : ∀ n : ℕ, 1 ≤ n → 1 ≤ (Nat.digits 2 n).sum := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    intro hn
-    rcases Nat.even_or_odd n with ⟨q, hq⟩ | ⟨q, hq⟩
-    · rw [show n = 2 * q by omega, s_double]
-      exact ih q (by omega) (by omega)
-    · rw [hq, s_double_add_one]
-      omega
-
-/-- v2 of the denominator n C(2n-1, n-1) is s(n-1). -/
-lemma v2_den (n : ℕ) (hn : 1 ≤ n) :
-    padicValNat 2 (n * (2 * n - 1).choose (n - 1)) = (Nat.digits 2 (n - 1)).sum := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hc : (2 * n - 1).choose (n - 1) ≠ 0 := (Nat.choose_pos (by omega)).ne'
-  rw [padicValNat.mul (by omega) hc]
-  -- v2(C(2n-1, n-1)) from Kummer with a = n-1, b = n
-  have h1 := v2_choose (n - 1) n
-  rw [show n - 1 + n = 2 * (n - 1) + 1 by omega, s_double_add_one] at h1
-  rw [show 2 * n - 1 = 2 * (n - 1) + 1 by omega]
-  -- v2(n) from n! = n (n-1)!
-  have h2 : padicValNat 2 n.factorial = padicValNat 2 n + padicValNat 2 (n - 1).factorial := by
-    rw [show n = (n - 1) + 1 by omega, Nat.factorial_succ, padicValNat.mul (by omega)
-      (Nat.factorial_ne_zero _)]
-    simp
-  rw [fact2, fact2] at h2
-  have := s_le n
-  have := s_le (n - 1)
-  have := s_pos n hn
-  omega
 
 end
 
@@ -126,125 +45,11 @@ section
 
 open OMA.S_oeis_a336981 Polynomial
 
-/-- T_k(14,1) = sum_i C(k,i) 12^(k-i) C(2i,i), from x^2 + 14x + 1 = (x+1)^2 + 12x. -/
-lemma T14_formula (k : ℕ) :
-    T k 14 1 = ∑ i ∈ Finset.range (k + 1), (k.choose i : ℤ) * 12 ^ (k - i) * ((2 * i).choose i : ℤ) := by
-  unfold T
-  have e : (X ^ 2 + C (14 : ℤ) * X + C 1 : ℤ[X]) = (X + 1) ^ 2 + C 12 * X := by
-    rw [show (C (14 : ℤ) : ℤ[X]) = C 2 + C 12 by rw [← C_add]; norm_num]
-    simp only [map_ofNat, C_1]
-    ring
-  rw [e, add_pow, finsetSum_coeff]
-  apply Finset.sum_congr rfl
-  intro i hi
-  have hik : i ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-  rw [show ((X + 1) ^ 2) ^ i * (C (12 : ℤ) * X) ^ (k - i) * ((k.choose i : ℕ) : ℤ[X]) =
-      C ((k.choose i : ℤ) * 12 ^ (k - i)) * (X + 1) ^ (2 * i) * X ^ (k - i) by
-    rw [← C_eq_natCast, mul_pow, ← pow_mul, ← C_pow, C_mul]; ring]
-  rw [coeff_mul_X_pow', if_pos (Nat.sub_le k i), coeff_C_mul, coeff_X_add_one_pow,
-    show k - (k - i) = i by omega]
-
-lemma pow_s_dvd_choose (k i : ℕ) (hik : i ≤ k) :
-    (2 : ℤ) ^ ((Nat.digits 2 i).sum + (Nat.digits 2 (k - i)).sum - (Nat.digits 2 k).sum) ∣
-      (k.choose i : ℤ) := by
-  have h := v2_choose i (k - i)
-  rw [show i + (k - i) = k by omega] at h
-  have hd : 2 ^ padicValNat 2 (k.choose i) ∣ k.choose i := pow_padicValNat_dvd
-  rw [show (Nat.digits 2 i).sum + (Nat.digits 2 (k - i)).sum - (Nat.digits 2 k).sum =
-    padicValNat 2 (k.choose i) by omega]
-  exact_mod_cast hd
-
-lemma pow_s_dvd_central (k : ℕ) : (2 : ℤ) ^ (Nat.digits 2 k).sum ∣ ((2 * k).choose k : ℤ) := by
-  have hd : 2 ^ padicValNat 2 ((2 * k).choose k) ∣ (2 * k).choose k := pow_padicValNat_dvd
-  rw [v2_central] at hd
-  exact_mod_cast hd
-
-/-- 2^s(k) divides T_k(14,1). -/
-lemma pow_s_dvd_T14 (k : ℕ) : (2 : ℤ) ^ (Nat.digits 2 k).sum ∣ T k 14 1 := by
-  rw [T14_formula]
-  apply Finset.dvd_sum
-  intro i hi
-  have hik : i ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-  have h1 := pow_s_dvd_choose k i hik
-  have h2 : (2 : ℤ) ^ (2 * (k - i)) ∣ 12 ^ (k - i) := by
-    rw [pow_mul]; exact pow_dvd_pow_of_dvd (by norm_num) _
-  have h3 := pow_s_dvd_central i
-  have hsum := v2_choose i (k - i)
-  rw [show i + (k - i) = k by omega] at hsum
-  have hsl := s_le (k - i)
-  have hex : (Nat.digits 2 k).sum ≤
-      ((Nat.digits 2 i).sum + (Nat.digits 2 (k - i)).sum - (Nat.digits 2 k).sum) +
-        2 * (k - i) + (Nat.digits 2 i).sum := by omega
-  calc (2 : ℤ) ^ (Nat.digits 2 k).sum
-      ∣ 2 ^ (((Nat.digits 2 i).sum + (Nat.digits 2 (k - i)).sum - (Nat.digits 2 k).sum) +
-        2 * (k - i) + (Nat.digits 2 i).sum) := pow_dvd_pow 2 hex
-    _ = 2 ^ ((Nat.digits 2 i).sum + (Nat.digits 2 (k - i)).sum - (Nat.digits 2 k).sum) *
-        2 ^ (2 * (k - i)) * 2 ^ (Nat.digits 2 i).sum := by rw [pow_add, pow_add]
-    _ ∣ (k.choose i : ℤ) * 12 ^ (k - i) * ((2 * i).choose i : ℤ) :=
-        mul_dvd_mul (mul_dvd_mul h1 h2) h3
-
-/-- Every summand of S(n) is divisible by 2^(s(n-1)+1) when n ≥ 2. -/
-lemma term_dvd (n k : ℕ) (hn : 2 ≤ n) (hk : k < n) :
-    (2 : ℤ) ^ ((Nat.digits 2 (n - 1)).sum + 1) ∣
-      ((4290 * k + 367) * 3136 ^ (n - 1 - k) * ((2 * k).choose k : ℤ) * T k 14 1 *
-        T k 17 16 : ℤ) := by
-  have h1 : (2 : ℤ) ^ (6 * (n - 1 - k)) ∣ 3136 ^ (n - 1 - k) := by
-    rw [pow_mul]; exact pow_dvd_pow_of_dvd (by norm_num) _
-  have h2 := pow_s_dvd_central k
-  have h3 := pow_s_dvd_T14 k
-  have hex : (Nat.digits 2 (n - 1)).sum + 1 ≤
-      6 * (n - 1 - k) + (Nat.digits 2 k).sum + (Nat.digits 2 k).sum := by
-    rcases Nat.lt_or_ge k (n - 1) with hlt | hge
-    · have hs := s_add_le k (n - 1 - k)
-      rw [show k + (n - 1 - k) = n - 1 by omega] at hs
-      have := s_le (n - 1 - k)
-      omega
-    · have hk1 : k = n - 1 := by omega
-      subst hk1
-      have := s_pos (n - 1) (by omega)
-      omega
-  calc (2 : ℤ) ^ ((Nat.digits 2 (n - 1)).sum + 1)
-      ∣ 2 ^ (6 * (n - 1 - k) + (Nat.digits 2 k).sum + (Nat.digits 2 k).sum) := pow_dvd_pow 2 hex
-    _ = 2 ^ (6 * (n - 1 - k)) * 2 ^ (Nat.digits 2 k).sum * 2 ^ (Nat.digits 2 k).sum := by
-        rw [pow_add, pow_add]
-    _ ∣ 3136 ^ (n - 1 - k) * ((2 * k).choose k : ℤ) * T k 14 1 :=
-        mul_dvd_mul (mul_dvd_mul h1 h2) h3
-    _ ∣ ((4290 * k + 367) * 3136 ^ (n - 1 - k) * ((2 * k).choose k : ℤ) * T k 14 1 *
-        T k 17 16 : ℤ) := by
-        apply Dvd.intro ((4290 * k + 367) * T k 17 16)
-        ring
-
 end
 
 section
 
 open OMA.S_oeis_a336981
-
-/-- If p^(v_p D) divides S, then p does not divide the denominator of S / D. -/
-lemma den_not_dvd {p : ℕ} (hp : p.Prime) {S : ℤ} {D : ℕ} (hD : 0 < D)
-    (h : (p : ℤ) ^ padicValNat p D ∣ S) : ¬ p ∣ ((S : ℚ) / (D : ℚ)).den := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨D', hD'⟩ : p ^ padicValNat p D ∣ D := pow_padicValNat_dvd
-  have key : ¬ p ^ (padicValNat p D + 1) ∣ D := pow_succ_padicValNat_not_dvd hD.ne'
-  generalize padicValNat p D = e at hD' key h
-  obtain ⟨S', hS'⟩ := h
-  have hnd : ¬ p ∣ D' := by
-    intro hd
-    apply key
-    rw [hD', pow_succ]
-    exact mul_dvd_mul_left _ hd
-  have hpe : (p : ℚ) ^ e ≠ 0 := pow_ne_zero _ (by exact_mod_cast hp.ne_zero)
-  have hq : (S : ℚ) / (D : ℚ) = (S' : ℚ) / (D' : ℚ) := by
-    rw [hS', hD']
-    push_cast
-    rw [mul_div_mul_left _ _ hpe]
-  rw [hq]
-  intro hdvd
-  have h1 : (((S' : ℚ) / (D' : ℚ)).den : ℤ) ∣ (D' : ℤ) := by
-    have := Rat.den_dvd S' D'
-    rwa [Rat.divInt_eq_div] at this
-  have h2 : (p : ℤ) ∣ (D' : ℤ) := dvd_trans (by exact_mod_cast hdvd) h1
-  exact hnd (by exact_mod_cast h2)
 
 theorem main_of
     (H : ∀ n p : ℕ, 1 ≤ n → p.Prime → p ≠ 2 → ¬ p ∣ (a n).den) :
@@ -333,127 +138,9 @@ open OMA.S_oeis_a336981 Polynomial
 
 -- Coefficients of powers of f = X^2 + bX + c: a toolkit.
 
-lemma coeff_quad_mul (b c : ℤ) (G : ℤ[X]) (m : ℕ) :
-    ((X ^ 2 + C b * X + C c) * G).coeff (m + 2) =
-      G.coeff m + b * G.coeff (m + 1) + c * G.coeff (m + 2) := by
-  rw [add_mul, add_mul, coeff_add, coeff_add, coeff_X_pow_mul, mul_assoc, coeff_C_mul, coeff_C_mul,
-    coeff_X_mul]
-
-lemma coeff_lin_mul (b : ℤ) (G : ℤ[X]) (m : ℕ) :
-    ((C 2 * X ^ 2 + C b * X) * G).coeff (m + 2) = 2 * G.coeff m + b * G.coeff (m + 1) := by
-  rw [add_mul, coeff_add, mul_assoc, mul_assoc, coeff_C_mul, coeff_C_mul, coeff_X_pow_mul,
-    coeff_X_mul]
-
-lemma coeff_X_mul_derivative (G : ℤ[X]) (m : ℕ) :
-    (X * derivative G).coeff m = m * G.coeff m := by
-  cases m with
-  | zero => simp
-  | succ k =>
-    rw [coeff_X_mul, coeff_derivative]
-    push_cast
-    ring
-
-lemma deriv_quad (b c : ℤ) :
-    derivative (X ^ 2 + C b * X + C c : ℤ[X]) = C 2 * X + C b := by
-  rw [derivative_add, derivative_add, derivative_X_pow, derivative_C_mul, derivative_X,
-    derivative_C]
-  norm_num
-
-/-- f^(n+1) = f * f^n, read off at the coefficient of X^(m+2). -/
-lemma coeff_up (b c : ℤ) (n m : ℕ) :
-    ((X ^ 2 + C b * X + C c : ℤ[X]) ^ (n + 1)).coeff (m + 2) =
-      ((X ^ 2 + C b * X + C c : ℤ[X]) ^ n).coeff m +
-        b * ((X ^ 2 + C b * X + C c : ℤ[X]) ^ n).coeff (m + 1) +
-        c * ((X ^ 2 + C b * X + C c : ℤ[X]) ^ n).coeff (m + 2) := by
-  rw [pow_succ', coeff_quad_mul]
-
-/-- The two neighbours of the central coefficient: [x^n] f^(n+1) = c [x^(n+2)] f^(n+1). -/
-lemma coeff_sym1 (b c : ℤ) (n : ℕ) :
-    ((X ^ 2 + C b * X + C c : ℤ[X]) ^ (n + 1)).coeff n =
-      c * ((X ^ 2 + C b * X + C c : ℤ[X]) ^ (n + 1)).coeff (n + 2) := by
-  have key : (X ^ 2 + C b * X + C c : ℤ[X]) *
-      (X * derivative ((X ^ 2 + C b * X + C c : ℤ[X]) ^ (n + 1))) =
-      C ((n + 1 : ℕ) : ℤ) *
-        ((C 2 * X ^ 2 + C b * X) * (X ^ 2 + C b * X + C c : ℤ[X]) ^ (n + 1)) := by
-    rw [derivative_pow, deriv_quad, Nat.add_sub_cancel, pow_succ]
-    ring
-  have h := congrArg (fun p => p.coeff (n + 2)) key
-  simp only [coeff_quad_mul, coeff_C_mul, coeff_lin_mul, coeff_X_mul_derivative] at h
-  push_cast at h
-  have h2 : ((n : ℤ) + 2) * (((X ^ 2 + C b * X + C c : ℤ[X]) ^ (n + 1)).coeff n -
-      c * ((X ^ 2 + C b * X + C c : ℤ[X]) ^ (n + 1)).coeff (n + 2)) = 0 := by
-    linear_combination (-1 : ℤ) * h
-  have hn : ((n : ℤ) + 2) ≠ 0 := by positivity
-  rcases mul_eq_zero.mp h2 with h3 | h3
-  · exact absurd h3 hn
-  · linarith
-
-/-- (n+1) d f^n = f' (f^(n+1))' - 4 (n+1) f^(n+1) with d = b^2 - 4c, coefficientwise. -/
-lemma coeff_down (b c : ℤ) (n m : ℕ) :
-    ((n : ℤ) + 1) * (b ^ 2 - 4 * c) * ((X ^ 2 + C b * X + C c : ℤ[X]) ^ n).coeff m =
-      (2 * (m : ℤ) - 4 * ((n : ℤ) + 1)) * ((X ^ 2 + C b * X + C c : ℤ[X]) ^ (n + 1)).coeff m +
-        b * ((m : ℤ) + 1) * ((X ^ 2 + C b * X + C c : ℤ[X]) ^ (n + 1)).coeff (m + 1) := by
-  have key : C (((n : ℤ) + 1) * (b ^ 2 - 4 * c)) * (X ^ 2 + C b * X + C c : ℤ[X]) ^ n =
-      C 2 * (X * derivative ((X ^ 2 + C b * X + C c : ℤ[X]) ^ (n + 1))) +
-        C b * derivative ((X ^ 2 + C b * X + C c : ℤ[X]) ^ (n + 1)) -
-        C (4 * ((n : ℤ) + 1)) * (X ^ 2 + C b * X + C c : ℤ[X]) ^ (n + 1) := by
-    rw [derivative_pow, deriv_quad, Nat.add_sub_cancel, pow_succ]
-    simp only [map_mul, map_sub, map_pow, map_add, map_one, map_ofNat, map_natCast, Nat.cast_add,
-      Nat.cast_one]
-    ring
-  have h := congrArg (fun p => p.coeff m) key
-  simp only [coeff_C_mul, coeff_add, coeff_sub, coeff_X_mul_derivative, coeff_derivative] at h
-  linear_combination h
-
-lemma T_zero (b c : ℤ) : T 0 b c = 1 := by
-  simp [T]
-
-lemma T_one (b c : ℤ) : T 1 b c = b := by
-  show ((X ^ 2 + C b * X + C c : ℤ[X]) ^ 1).coeff 1 = b
-  rw [pow_one, coeff_add, coeff_add, coeff_X_pow, coeff_C_mul, coeff_X_one, coeff_C]
-  norm_num
-
-/-- 2 c [x^(n+1)] f^n = T_(n+1) - b T_n. -/
-lemma T_half_up (b c : ℤ) (n : ℕ) :
-    2 * c * ((X ^ 2 + C b * X + C c : ℤ[X]) ^ n).coeff (n + 1) = T (n + 1) b c - b * T n b c := by
-  cases n with
-  | zero =>
-    rw [T_one, T_zero]
-    simp [coeff_one]
-  | succ k =>
-    have hU := coeff_up b c (k + 1) k
-    have hS := coeff_sym1 b c k
-    show 2 * c * ((X ^ 2 + C b * X + C c : ℤ[X]) ^ (k + 1)).coeff (k + 2) =
-      ((X ^ 2 + C b * X + C c : ℤ[X]) ^ (k + 1 + 1)).coeff (k + 2) -
-        b * ((X ^ 2 + C b * X + C c : ℤ[X]) ^ (k + 1)).coeff (k + 1)
-    linear_combination (-1 : ℤ) * hU - hS
-
-/-- 2 [x^n] f^(n+1) = T_(n+2) - b T_(n+1). -/
-lemma T_half_low (b c : ℤ) (n : ℕ) :
-    2 * ((X ^ 2 + C b * X + C c : ℤ[X]) ^ (n + 1)).coeff n = T (n + 2) b c - b * T (n + 1) b c := by
-  have hU := coeff_up b c (n + 1) n
-  have hS := coeff_sym1 b c n
-  show 2 * ((X ^ 2 + C b * X + C c : ℤ[X]) ^ (n + 1)).coeff n =
-    ((X ^ 2 + C b * X + C c : ℤ[X]) ^ (n + 1 + 1)).coeff (n + 2) -
-      b * ((X ^ 2 + C b * X + C c : ℤ[X]) ^ (n + 1)).coeff (n + 1)
-  linear_combination (-1 : ℤ) * hU + hS
-
-/-- The three-term recurrence (n+1) d T_n = (2n+3) b T_(n+1) - (n+2) T_(n+2). -/
-lemma T_rec3 (b c : ℤ) (n : ℕ) :
-    ((n : ℤ) + 1) * (b ^ 2 - 4 * c) * T n b c =
-      (2 * (n : ℤ) + 3) * b * T (n + 1) b c - ((n : ℤ) + 2) * T (n + 2) b c := by
-  have hD := coeff_down b c n n
-  have hL := T_half_low b c n
-  have e0 : T n b c = ((X ^ 2 + C b * X + C c : ℤ[X]) ^ n).coeff n := rfl
-  have e1 : T (n + 1) b c = ((X ^ 2 + C b * X + C c : ℤ[X]) ^ (n + 1)).coeff (n + 1) := rfl
-  rw [← e0, ← e1] at hD
-  linear_combination hD - ((n : ℤ) + 2) * hL
-
 end
 
 section
-
-
 
 -- The certificate identity, as pure algebra in a commutative ring with two derivations.
 
@@ -1191,7 +878,6 @@ end OMA.A336981
 theorem OMA.reusedParent : type_of% @OMA.S_oeis_a336981.main :=
   OMA.A336981.main_of (fun n p hn hp hp2 => OMA.A336981.odd_den n p hn hp hp2)
 
--- Step oeis-a336981.R1.H1 (reduction by @MK-Henry): by the parent's proved main statement a(n) is an integer,
 -- so its denominator is 1 and no prime divides it (same argument as the delivered R1.H2 wrapper).
 theorem OMA.solution : OMA.R_oeis_a336981_R1.H1 := by
   intro n p hn hp _ _ _

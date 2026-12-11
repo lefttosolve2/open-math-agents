@@ -1,8 +1,8 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R7_H2_R1
 import Mathlib
+open OMA.R_Erdos1052_erdos_1052_R7_H2_R1 (ppart_ne_zero factorization_ppart primeFactors_ppart prod_primeFactors_pow_self)
 
 -- Step Erdos1052.erdos_1052.R7.H2.R1.H1: hypothesis H1 of reduction Erdos1052.erdos_1052.R7.H2.R1
--- Credit: @Timochouk
 -- The product-formula lemmas below (mem_udiv ... prod_one_add_inv_eq_two, card_primeFactors_le)
 -- are copied from the merged reduction Erdos1052.erdos_1052.R9 (credit there), which is not in the
 -- import chain of this step.
@@ -70,28 +70,6 @@ lemma factorization_of_mem_udiv {n d : ℕ}
   · by_contra h'
     exact hp (Nat.support_factorization d ▸ Finsupp.mem_support_iff.mpr h')
 
-lemma ppart_ne_zero {n : ℕ} {S : Finset ℕ} (hS : S ⊆ n.primeFactors) :
-    ∏ p ∈ S, p ^ n.factorization p ≠ 0 :=
-  Finset.prod_ne_zero_iff.mpr fun _p hp =>
-    pow_ne_zero _ (Nat.prime_of_mem_primeFactors (hS hp)).ne_zero
-
-lemma factorization_ppart {n : ℕ} {S : Finset ℕ} (hS : S ⊆ n.primeFactors) (q : ℕ) :
-    (∏ p ∈ S, p ^ n.factorization p).factorization q = if q ∈ S then n.factorization q else 0 := by
-  rw [Nat.factorization_prod (fun p hp =>
-    pow_ne_zero _ (Nat.prime_of_mem_primeFactors (hS hp)).ne_zero), Finsupp.finsetSum_apply]
-  rw [Finset.sum_congr rfl (fun p hp => by
-    rw [(Nat.prime_of_mem_primeFactors (hS hp)).factorization_pow, Finsupp.single_apply])]
-  exact Finset.sum_ite_eq' S q _
-
-lemma primeFactors_ppart {n : ℕ} {S : Finset ℕ} (hS : S ⊆ n.primeFactors) :
-    (∏ p ∈ S, p ^ n.factorization p).primeFactors = S := by
-  ext q
-  rw [← Nat.support_factorization, Finsupp.mem_support_iff, factorization_ppart hS]
-  split_ifs with h
-  · simp only [h, iff_true]
-    exact Finsupp.mem_support_iff.mp (by rw [Nat.support_factorization]; exact hS h)
-  · simp [h]
-
 lemma ppart_mem_udiv {n : ℕ} (hn : n ≠ 0) {S : Finset ℕ} (hS : S ⊆ n.primeFactors) :
     (∏ p ∈ S, p ^ n.factorization p) ∈
       Finset.filter (fun d => Nat.Coprime d (n / d)) n.divisors := by
@@ -130,10 +108,6 @@ lemma sum_udiv_eq_prod {n : ℕ} (hn : n ≠ 0) :
     (fun S hS => primeFactors_ppart (Finset.mem_powerset.mp hS))
     (fun d hd => eq_ppart_of_mem_udiv hd)
 
-lemma prod_primeFactors_pow_self {n : ℕ} (hn : n ≠ 0) :
-    ∏ p ∈ n.primeFactors, p ^ n.factorization p = n :=
-  (eq_ppart_of_mem_udiv (self_mem_udiv hn)).symm
-
 /-- Balance equation: `∏ (1 + p ^ e) = 2 * n`. -/
 theorem prod_eq_two_mul {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) :
     ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n := by
@@ -163,7 +137,6 @@ theorem prod_one_add_inv_eq_two {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) :
   have hnR : (n : ℝ) ≠ 0 := by exact_mod_cast hn0
   field_simp [hnR]
 
-
 theorem card_primeFactors_le {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) :
     n.primeFactors.card ≤ padicValNat 2 n + 2 := by
   have hpos : 0 < n := h.2
@@ -190,7 +163,6 @@ theorem card_primeFactors_le {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) :
       ≤ (insert 2 (n.primeFactors.filter (fun p => p ≠ 2))).card := Finset.card_le_card hsub
     _ ≤ (n.primeFactors.filter (fun p => p ≠ 2)).card + 1 := Finset.card_insert_le _ _
     _ ≤ padicValNat 2 n + 2 := by omega
-
 
 /-- `F c = ∏_{i < c} (1 + 1/(6 i + 7))`. -/
 noncomputable def F (c : ℕ) : ℝ := ∏ i ∈ range c, (1 + 1 / ((6 * i + 7 : ℕ) : ℝ))
