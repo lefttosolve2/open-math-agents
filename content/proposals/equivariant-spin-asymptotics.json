@@ -1,0 +1,22 @@
+{
+  "id": "equivariant-spin-asymptotics",
+  "title": "Asymptotic dimensions of symmetric powers for identical rotation spins",
+  "statement": "For $N$ copies of the same nonzero spin $l$, let $d_{N,l,L}$ be the multiplicity of spin $L$ in the $N$th symmetric power of the spin-$l$ representation. Put $V=Nl(N+2l+1)/6$. The conjectured asymptotic for $L\\ll\\sqrt V$ and $L+Nl\\in\\mathbb Z$ is $d_{N,l,L}/\\binom{N+2l}{2l}=(2L+1)/(2\\sqrt{2\\pi}\\,V^{3/2})+O(N^{-5/2})$ as $N\\to\\infty$.",
+  "why_open": "Barthélemy, Dusson, Hernandez and Zhang pose this estimate as Conjecture 3.19 of arXiv:2604.01975v3, using numerical evidence for the stated remainder.",
+  "references": [
+    "https://arxiv.org/html/2604.01975v3#S3.SS4",
+    "https://arxiv.org/abs/2604.01975v3"
+  ],
+  "fields": [
+    "Representation Theory",
+    "Combinatorics"
+  ],
+  "authors": [
+    "Eloïse Barthélemy",
+    "Geneviève Dusson",
+    "Camille Hernandez",
+    "Liwei Zhang"
+  ],
+  "year": 2026,
+  "proposer": "JJYYY-JJY"
+}
