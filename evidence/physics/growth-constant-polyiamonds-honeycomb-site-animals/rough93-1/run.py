@@ -1037,7 +1037,7 @@ def propose_vector(g, seed, steps, v=None):
     if v is None:
         v = np.ones(g.shape[1], dtype=np.float32)
         v[0] = 0
-    z = np.float32(5000/14923)
+    z = np.float32(float(1/LOWER))
     for i in range(steps):
         v = v[g[0]] + z*(v[g[1]] + v[g[2]] + z*v[g[3]])
         if i % WIDTH == WIDTH-1:
@@ -1084,19 +1084,19 @@ def check_dyadic(graph, seed, trial, endpoint):
     require(sig[0] == 0 and sig[seed] > 0, 'positive dyadic seed')
     # x[j] = sig[j] * 2**(exp[j]-150), also for subnormals and zero.
     p, q = endpoint.numerator, endpoint.denominator
-    require(4*(2**40)*max(p,q) < 2**64, 'dyadic product range')
+    require(4*(2**42)*max(p,q) < 2**64, 'dyadic product range')
     for sl in chunks(len(bits)):
-        source = sig[sl].astype(np.uint64) << 12
+        source = sig[sl].astype(np.uint64) << 14
         vals = []
         for edge in graph:
             dst = edge[sl]
-            shift = 12 + exp[dst] - exp[sl]
+            shift = 14 + exp[dst] - exp[sl]
             # Capping a positive shift reduces the term. Every right shift of
             # 31 or more gives zero since the significand has at most 24 bits.
-            left = np.clip(shift, 0, 16).astype(np.uint64)
+            left = np.clip(shift, 0, 18).astype(np.uint64)
             right = np.clip(-shift, 0, 31).astype(np.uint64)
             vals.append((sig[dst].astype(np.uint64) << left) >> right)
-        # All entries now use the source row's unit 2**(exp[i]-162).
+        # All entries now use the source row's unit 2**(exp[i]-164).
         rhs = vals[0] + ((vals[1] + vals[2] + (vals[3]*q)//p)*q)//p
         if np.any(rhs < source):
             return False
@@ -1113,7 +1113,7 @@ def find_witness(graph, seed, endpoint):
                    | support[graph[2]] | support[graph[3]])
     v = propose_vector(graph, seed, 29*WIDTH, support.astype(np.float32))
     z = np.float32(float(1/endpoint))
-    for extra_laps in (0, 8, 12):
+    for extra_laps in (0, 8, 12, 10):
         v = propose_vector(graph, seed, extra_laps*WIDTH, v)
         # A sum over a complete revolution dampens rotational modes.
         moving = v.copy()
@@ -1137,7 +1137,7 @@ def verify_lower():
 
 WIDTH = 17
 COST_LIMIT = 168
-LOWER = Fraction("2.984675")
+LOWER = Fraction("2.98468")
 COST_DATA = (
     'c-rlq*N^N*c87<Z7`vG>**WJl@n%U^y3(!|yV{ii?Slco`ptm<fB1I}d#2f~9!Ym>$P0t@Fwk6z6;7S>6{~8>w)S8DRWC|W'
     'ic*xK6s0IdDN0d_Qj}*($=3h#KLyAA_kWi<L$Q!YQHoNOq7<blMJY;Aic*wwXt4D04A8LJsgtcJYs)vHbQSepzb#qzYAd+j'
