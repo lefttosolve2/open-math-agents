@@ -1,0 +1,17 @@
+{
+  "id": "minc-friedland-minc-radial-permanent-monotonicity",
+  "title": "Radial permanent monotonicity for doubly stochastic matrices of orders four through eight",
+  "statement": "For which integers $n$ with $4 \\le n \\le 8$ does the following hold? For every nonnegative real $n \\times n$ matrix $A$ with all row and column sums equal to one and at least one zero entry, and all $0 \\le s \\le t \\le 1$, we have $\\operatorname{per}((1-s)J_n+sA) \\le \\operatorname{per}((1-t)J_n+tA)$, where each entry of $J_n$ is $1/n$ and $\\operatorname{per}(B)=\\sum_{\\sigma\\in S_n}\\prod_{i=1}^n B_{i,\\sigma(i)}$, with $S_n$ the permutations of $\\{1,\\ldots,n\\}$.\n\nThis is a finite-order subquestion of the problem posed by Shmuel Friedland and Henryk Minc, recorded as Problem 8 by Minc and by Cheon and Wanless, and maintained by Yair Lavi in Minc's list.",
+  "why_open": "Lih and Wang established monotonicity in order three. Wanless gave a boundary counterexample at order 22, and Lavi reports boundary counterexamples in every order from nine on. Lavi also records positive results for particular support and symmetry classes, including order-five mixtures of at most four permutation matrices. These results leave the universal assertion at orders four through eight to be decided.",
+  "references": [
+    "https://yair-lavi.com/mincs-list/problem-8/",
+    "https://doi.org/10.1080/03081087808817241",
+    "https://doi.org/10.1016/j.laa.2005.02.030",
+    "https://doi.org/10.1090/S0002-9939-1981-0609645-5",
+    "https://doi.org/10.1016/S0024-3795%2898%2910177-5"
+  ],
+  "fields": ["Linear Algebra", "Combinatorics"],
+  "authors": ["Shmuel Friedland", "Henryk Minc"],
+  "year": 1978,
+  "proposer": "rpinho"
+}
