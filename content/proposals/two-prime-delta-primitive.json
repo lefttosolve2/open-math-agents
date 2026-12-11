@@ -1,0 +1,19 @@
+{
+  "id": "two-prime-delta-primitive",
+  "title": "Schvöllner's two-prime Δ-primitive conjecture",
+  "statement": "Let n = p^a q^b for distinct primes p and q and natural exponents a and b. For positive factors u and v with uv = n and u smaller than v, call v - u a positive gap of n. The Δ property asks for one positive gap equal to the sum of two positive gaps, with repeated summands allowed. Call n Δ-primitive if it has the Δ property and there are no integers k, m at least 2 with n = k^2 m and m having the Δ property. If n is Δ-primitive, then n is 24 or 40.",
+  "why_open": "Schvöllner poses the two-prime classification as Conjecture 5.14. The paper establishes the cases of prime powers and of one exponent equal to 1. The MathDB entry lists no solution. This submission proves the general implication.",
+  "references": [
+    "https://arxiv.org/html/2605.25264#S5",
+    "https://arxiv.org/abs/2605.25264",
+    "https://mathdb.com/p/374931/the-two-prime-primitive-number-conjecture"
+  ],
+  "fields": [
+    "Number Theory"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Victor N. Schvöllner"
+  ],
+  "year": 2026
+}
