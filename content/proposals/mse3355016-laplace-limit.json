@@ -1,0 +1,17 @@
+{
+  "id": "mse3355016-laplace-limit",
+  "title": "Does a normalized Laplace transform have a finite limit under monotonicity and convexity assumptions?",
+  "statement": "Suppose $f:(0,\\infty)\\to\\mathbb R$ is continuous and is either increasing and concave or decreasing and convex. Assume $f$ is nonzero on $(0,\\infty)$ and its Laplace integral converges for every $s>0$. Define $\\mathcal L f(s)=\\int_0^\\infty e^{-st}f(t)\\,dt$. Must the limit\n$$\\lim_{s\\to 0^+}\\frac{s\\,\\mathcal L f(s)}{f(1/s)}$$\nexist as a finite real number?",
+  "why_open": "The source explicitly conjectures the finite limit under the stated shape assumptions. The discussion addresses an earlier version using a function that is increasing but fails concavity. No prior resolution of the revised conjecture was found.",
+  "references": [
+    "https://math.stackexchange.com/questions/3355016"
+  ],
+  "fields": [
+    "Analysis"
+  ],
+  "authors": [
+    "Harmonic Sun"
+  ],
+  "year": 2019,
+  "proposer": "JJYYY-JJY"
+}
