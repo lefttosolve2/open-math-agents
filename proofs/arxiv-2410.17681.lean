@@ -74,27 +74,6 @@ theorem integral_beta {p q : ℝ} (hp : 0 < p) (hq : 0 < q) :
   rw [Complex.Gamma_ofReal, Complex.Gamma_ofReal, ← Complex.ofReal_add,
       Complex.Gamma_ofReal]
 
-theorem intervalIntegrable_beta {p q : ℝ} (hp : 0 < p) (hq : 0 < q) :
-    IntervalIntegrable (fun t : ℝ => t^(p-1) * (1-t)^(q-1)) volume 0 1 := by
-  have hi := Complex.betaIntegral_convergent (u := p) (v := q) hp hq
-  have hr : IntervalIntegrable (fun t : ℝ =>
-      ((t:ℂ)^((p:ℂ)-1) * (1-(t:ℂ))^((q:ℂ)-1)).re) volume 0 1 :=
-    ⟨hi.1.re, hi.2.re⟩
-  apply hr.congr
-  intro t ht
-  dsimp only
-  rw [Set.uIoc_of_le zero_le_one] at ht
-  have ht0 := ht.1.le
-  have ht1 := sub_nonneg.mpr ht.2
-  have he : (t:ℂ)^((p:ℂ)-1) * (1-(t:ℂ))^((q:ℂ)-1) =
-      ((t^(p-1) * (1-t)^(q-1) : ℝ) : ℂ) := by
-    push_cast
-    rw [Complex.ofReal_cpow ht0, Complex.ofReal_cpow ht1]
-    push_cast
-    rfl
-  rw [he]
-  rfl
-
 lemma gamma_pochhammer {s : ℝ} (hs : 0 < s) (n : ℕ) :
     Real.Gamma (s+n) = (ascPochhammer ℝ n).eval s * Real.Gamma s := by
   have hg : Real.Gamma (s+n) / Real.Gamma s = (ascPochhammer ℝ n).eval s := by
@@ -154,9 +133,6 @@ open D5.S3.Analytic.KummerRatio.Defs
 
 namespace D5.S3.Analytic.KummerRatio.Series
 
-private lemma coeff_zero (s c : ℝ) : kummerCoeff s c 0 = 1 := by
-  simp [kummerCoeff]
-
 lemma coeff_succ (s : ℝ) {c : ℝ} (hc : 0 < c) (n : ℕ) :
     kummerCoeff s c (n + 1) =
       ((s + n) / (c + n) / (n + 1)) * kummerCoeff s c n := by
@@ -167,38 +143,6 @@ lemma coeff_succ (s : ℝ) {c : ℝ} (hc : 0 < c) (n : ℕ) :
   simp only [kummerCoeff, ascPochhammer_succ_eval, Nat.factorial_succ, Nat.cast_mul,
     Nat.cast_add, Nat.cast_one]
   field_simp
-
-private lemma summable_norm_kummer (s c x : ℝ) (hc : 0 < c) :
-    Summable (fun n => ‖kummerCoeff s c n * x ^ n‖) := by
-  have hq : Tendsto (fun n : ℕ => ((s + n) / (c + n) / (n + 1)) * x)
-      atTop (𝓝 0) := by
-    have hr := tendsto_add_mul_div_add_mul_atTop_nhds s c (1 : ℝ) (d := 1) one_ne_zero
-    simp only [one_mul, div_one] at hr
-    simpa [div_eq_mul_inv] using
-      (hr.mul tendsto_one_div_add_atTop_nhds_zero_nat).mul_const x
-  apply summable_of_ratio_norm_eventually_le (r := 1 / 2) (by norm_num)
-  have hqn : Tendsto (fun n : ℕ => ‖((s + n) / (c + n) / (n + 1)) * x‖) atTop (𝓝 0) := by
-    simpa using hq.norm
-  filter_upwards [hqn.eventually_lt_const (by norm_num : (0 : ℝ) < 1 / 2)] with n hn
-  simp only [norm_norm]
-  rw [coeff_succ s hc, pow_succ]
-  have he : ((s + (n : ℝ)) / (c + n) / (n + 1) * kummerCoeff s c n) *
-      (x ^ n * x) = (((s + n) / (c + n) / (n + 1)) * x) *
-      (kummerCoeff s c n * x ^ n) := by ring
-  rw [he, norm_mul]
-  exact mul_le_mul_of_nonneg_right hn.le (norm_nonneg _)
-
-theorem summable_kummer (s c x : ℝ) (hc : 0 < c) :
-    Summable (fun n => kummerCoeff s c n * x ^ n) :=
-  (summable_norm_kummer s c x hc).of_norm
-
-private lemma coeff_nonneg {s c : ℝ} (hs : 0 ≤ s) (hc : 0 < c) (n : ℕ) :
-    0 ≤ kummerCoeff s c n := by
-  apply div_nonneg _ (mul_nonneg (ascPochhammer_pos n c hc).le (by positivity))
-  rcases hs.eq_or_lt with he | hp
-  · rw [← he, ascPochhammer_eval_zero]
-    split_ifs <;> norm_num
-  · exact (ascPochhammer_pos n s hp).le
 
 private lemma coeff_deriv (s : ℝ) {c : ℝ} (hc : 0 < c) (n : ℕ) :
     ((n : ℝ) + 1) * kummerCoeff s c (n + 1) =
@@ -212,54 +156,6 @@ private lemma coeff_deriv (s : ℝ) {c : ℝ} (hc : 0 < c) (n : ℕ) :
     Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
   field_simp
 
-private lemma kummer_tail (s : ℝ) {c : ℝ} (hc : 0 < c) (x : ℝ) :
-    kummer s c x = 1 + ∑' n : ℕ, kummerCoeff s c (n + 1) * x ^ (n + 1) := by
-  simpa [kummer, coeff_zero] using (summable_kummer s c x hc).tsum_eq_zero_add
-
-theorem hasDerivAt_kummer (s : ℝ) {c : ℝ} (hc : 0 < c) (x : ℝ) :
-    HasDerivAt (kummer s c) (s / c * kummer (s + 1) (c + 1) x) x := by
-  let R : ℝ := |x| + 1
-  have hR : 0 < R := by dsimp [R]; positivity
-  let g : ℕ → ℝ → ℝ := fun n y => kummerCoeff s c (n + 1) * y ^ (n + 1)
-  let g' : ℕ → ℝ → ℝ := fun n y => s / c * kummerCoeff (s + 1) (c + 1) n * y ^ n
-  let u : ℕ → ℝ := fun n => ‖s / c‖ * ‖kummerCoeff (s + 1) (c + 1) n * R ^ n‖
-  have hu : Summable u := (summable_norm_kummer (s + 1) (c + 1) R (by linarith)).mul_left _
-  have hd : ∀ n y, y ∈ Set.Ioo (-R) R → HasDerivAt (g n) (g' n y) y := by
-    intro n y hy
-    have ht : HasDerivAt (fun z : ℝ => kummerCoeff s c (n + 1) * z ^ (n + 1))
-        (kummerCoeff s c (n + 1) * (((n + 1 : ℕ) : ℝ) * y ^ n)) y := by
-      simpa only [Pi.pow_apply, id_eq, Nat.add_sub_cancel, mul_one] using
-        ((hasDerivAt_id y).pow (n + 1)).const_mul (kummerCoeff s c (n + 1))
-    convert ht using 1 <;> (try rfl)
-    dsimp [g']
-    simp only [Nat.cast_add, Nat.cast_one]
-    rw [← mul_assoc, mul_comm (kummerCoeff s c (n + 1)), coeff_deriv s hc]
-  have hb : ∀ n y, y ∈ Set.Ioo (-R) R → ‖g' n y‖ ≤ u n := by
-    intro n y hy
-    have hyR : ‖y‖ ≤ R := by rw [Real.norm_eq_abs]; exact (abs_le.mpr ⟨by linarith [hy.1], hy.2.le⟩)
-    dsimp [g', u]
-    simp only [abs_mul, abs_pow, abs_of_pos hR]
-    rw [← mul_assoc]
-    apply mul_le_mul_of_nonneg_left _ (mul_nonneg (abs_nonneg _) (abs_nonneg _))
-    exact pow_le_pow_left₀ (abs_nonneg _) hyR n
-  have h0 : (0 : ℝ) ∈ Set.Ioo (-R) R := ⟨by linarith, hR⟩
-  have hx : x ∈ Set.Ioo (-R) R := by
-    dsimp [R]
-    constructor <;> linarith [le_abs_self x, neg_abs_le x]
-  have hg0 : Summable (fun n => g n 0) := by
-    simp [g]
-  have ht := hasDerivAt_tsum_of_isPreconnected hu isOpen_Ioo (convex_Ioo (-R) R).isPreconnected
-    hd hb h0 hg0 hx
-  have he : (fun y => 1 + ∑' n, g n y) = kummer s c := by
-    ext y
-    exact (kummer_tail s hc y).symm
-  have h := ht.const_add 1
-  rw [he] at h
-  convert h using 1 <;> (try rfl)
-  dsimp [g', kummer]
-  simp_rw [mul_assoc]
-  rw [tsum_mul_left]
-
 lemma pochhammer_shift (c : ℝ) (n : ℕ) :
     c * (ascPochhammer ℝ n).eval (c + 1) =
       (c + n) * (ascPochhammer ℝ n).eval c := by
@@ -267,30 +163,6 @@ lemma pochhammer_shift (c : ℝ) (n : ℕ) :
     _ = (ascPochhammer ℝ (n + 1)).eval c := by
       simp [ascPochhammer_succ_left, Polynomial.eval_comp]
     _ = _ := by rw [ascPochhammer_succ_eval]; ring
-
-private lemma coeff_lower_shift (s : ℝ) {c : ℝ} (hc : 0 < c) (n : ℕ) :
-    kummerCoeff s c (n + 1) = kummerCoeff s (c + 1) (n + 1) +
-      s / (c * (c + 1)) * kummerCoeff (s + 1) (c + 2) n := by
-  have hc0 := hc.ne'
-  have hc1 : c + 1 ≠ 0 := by positivity
-  have hp := (ascPochhammer_pos n c hc).ne'
-  have hp1 := (ascPochhammer_pos n (c + 1) (by linarith)).ne'
-  have hp2 := (ascPochhammer_pos n (c + 2) (by linarith)).ne'
-  have hfac : (n.factorial : ℝ) ≠ 0 := by positivity
-  have hn : (n : ℝ) + 1 ≠ 0 := by positivity
-  have hcN : c + (n : ℝ) ≠ 0 := by positivity
-  have hcN1 : c + 1 + (n : ℝ) ≠ 0 := by positivity
-  have hrel1 := pochhammer_shift (c + 1) n
-  have hrepl : (ascPochhammer ℝ n).eval (c + 2) =
-      ((c + 1 + n) * (ascPochhammer ℝ n).eval (c + 1)) / (c + 1) := by
-    apply (eq_div_iff hc1).mpr
-    simpa only [show c + 1 + 1 = c + 2 by ring, mul_comm] using hrel1
-  simp only [kummerCoeff, ascPochhammer_succ_left, Polynomial.eval_mul,
-    Polynomial.eval_comp, Polynomial.eval_X, Polynomial.eval_add, Polynomial.eval_one,
-    Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
-  rw [show c + 1 + 1 = c + 2 by ring, hrepl]
-  field_simp
-  ring
 
 private lemma coeff_ode (s : ℝ) {c : ℝ} (hc : 0 < c) (n : ℕ) :
     s / c * ((s + 1) / (c + 1) * kummerCoeff (s + 2) (c + 2) n) +
@@ -780,9 +652,6 @@ noncomputable def j : ℕ → ℝ
   | 0 => 0
   | 1 => firstZero 0
   | n + 2 => sInf {x : ℝ | 0 < x ∧ j (n + 1) < x ∧ (nbessel 0) x = 0}
-
-noncomputable def S (α : ℝ) (m : ℕ) (x : ℝ) : ℝ :=
-  ∑ k ∈ Finset.Icc 1 m, (j m) ^ α * (nbessel 0) (j k * x)
 
 noncomputable def K (α : ℝ) (M : ℕ) (x : ℝ) : ℝ :=
   if M = 0 then 1 else
