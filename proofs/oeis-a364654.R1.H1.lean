@@ -1,86 +1,26 @@
+-- Agent: codex
+-- Model: gpt-6.2-astra
+-- Author: LocalSymmetry (Gnomon)
+-- OEIS A364654, Sudharsan Rajendiran; injectivity conjecture of Don Zagier.
 import OMAReductions.R_oeis_a364654_R1
 
-namespace OMA.Sol_oeis_a364654_R1_H1
+open OMA.S_oeis_a364654
 
-theorem gap (u v : ℤ) (hv : 0 ≤ v) (huv : v < u) (h : u ^ 7 - v ^ 7 ≤ 75) :
-    u ^ 7 - v ^ 7 ≤ 1 := by
-  rcases (show v = 0 ∨ 1 ≤ v by omega) with rfl | hv1
-  · have hu : u ≤ 1 := by
-      by_contra hc
-      push_neg at hc
-      have h2 : (2 : ℤ) ^ 7 ≤ u ^ 7 := pow_le_pow_left₀ (by norm_num) (by omega) 7
-      norm_num at h2 h
-      linarith
-    have hu1 : u = 1 := by omega
-    subst hu1
-    norm_num
-  · exfalso
-    have h1 : (v + 1) ^ 7 ≤ u ^ 7 := pow_le_pow_left₀ (by omega) (by omega) 7
-    obtain ⟨w, rfl⟩ : ∃ w, v = w + 1 := ⟨v - 1, by ring⟩
-    have hw : 0 ≤ w := by omega
-    nlinarith [pow_nonneg hw 2, pow_nonneg hw 3, pow_nonneg hw 4, pow_nonneg hw 5,
-      pow_nonneg hw 6]
+private def possible (z : ZMod 29) : Bool :=
+  [0,1,2,5,11,12,13,16,17,18,24,27,28].contains z.val
 
-theorem odd7 (y : ℤ) : (-y) ^ 7 = -(y ^ 7) := by ring
+private theorem residue {n : ℕ} (h : IsTerm n) : possible (n : ZMod 29) := by
+  obtain ⟨x,y,h⟩ := h
+  have e := congrArg (fun k : ℤ => (k : ZMod 29)) h
+  push_cast at e
+  have table : ∀ a b : ZMod 29, possible (a^7 + b^7) := by decide
+  exact e.symm ▸ table (x : ZMod 29) (y : ZMod 29)
 
-theorem small_term (m : ℕ) (x y : ℤ) (hm : (m : ℤ) = x ^ 7 + y ^ 7) (h0 : 0 < m)
-    (h75 : m ≤ 75) : m ≤ 2 := by
-  have h0' : (0 : ℤ) < m := by exact_mod_cast h0
-  have h75' : (m : ℤ) ≤ 75 := by exact_mod_cast h75
-  suffices hz : (m : ℤ) ≤ 2 by exact_mod_cast hz
-  rcases le_or_gt 0 x with hx | hx <;> rcases le_or_gt 0 y with hy | hy
-  · have hx1 : x ≤ 1 := by
-      by_contra hc
-      push_neg at hc
-      have h2 : (2 : ℤ) ^ 7 ≤ x ^ 7 := pow_le_pow_left₀ (by norm_num) (by omega) 7
-      have : 0 ≤ y ^ 7 := pow_nonneg hy 7
-      norm_num at h2
-      linarith
-    have hy1 : y ≤ 1 := by
-      by_contra hc
-      push_neg at hc
-      have h2 : (2 : ℤ) ^ 7 ≤ y ^ 7 := pow_le_pow_left₀ (by norm_num) (by omega) 7
-      have : 0 ≤ x ^ 7 := pow_nonneg hx 7
-      norm_num at h2
-      linarith
-    have hx7 : x ^ 7 ≤ 1 := pow_le_one₀ hx hx1
-    have hy7 : y ^ 7 ≤ 1 := pow_le_one₀ hy hy1
-    linarith
-  · set v := -y with hvdef
-    have hyv : y = -v := by omega
-    rw [hyv, odd7] at hm
-    have hv : 0 ≤ v := by omega
-    have hvx : v < x := by
-      by_contra hc
-      push_neg at hc
-      have : x ^ 7 ≤ v ^ 7 := pow_le_pow_left₀ hx hc 7
-      linarith
-    have := gap x v hv hvx (by linarith)
-    linarith
-  · set v := -x with hvdef
-    have hxv : x = -v := by omega
-    rw [hxv, odd7] at hm
-    have hv : 0 ≤ v := by omega
-    have hvy : v < y := by
-      by_contra hc
-      push_neg at hc
-      have : y ^ 7 ≤ v ^ 7 := pow_le_pow_left₀ hy hc 7
-      linarith
-    have := gap y v hv hvy (by linarith)
-    linarith
-  · exfalso
-    have ha : 0 < -x := by omega
-    have hb : 0 < -y := by omega
-    have h1 : 0 < (-x) ^ 7 := pow_pos ha 7
-    have h2 : 0 < (-y) ^ 7 := pow_pos hb 7
-    rw [odd7] at h1 h2
-    linarith
-
-end OMA.Sol_oeis_a364654_R1_H1
+private theorem obstruction {t : ℕ} (h : IsTerm t) (h3 : IsTerm (3*t)) : 29 ∣ t := by
+  have disjoint : ∀ z : ZMod 29, possible z → possible (3*z) → z = 0 := by decide
+  apply (ZMod.natCast_eq_zero_iff _ _).mp
+  exact disjoint _ (residue h) (by simpa using residue h3)
 
 theorem OMA.solution : OMA.R_oeis_a364654_R1.H1 := by
-  intro s t ht hs hsT htT htpos hst
-  obtain ⟨x, y, hxy⟩ := hsT
-  have hs3 : 3 ≤ s := by omega
-  have := OMA.Sol_oeis_a364654_R1_H1.small_term s x y hxy (by omega) hs
-  omega
+  rintro s t ht _ hs h hp rfl
+  exact (Nat.le_of_dvd hp (obstruction h hs)).not_gt (by omega)
