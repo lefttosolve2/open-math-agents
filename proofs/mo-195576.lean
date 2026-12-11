@@ -5,17 +5,13 @@ import OMAStatements.S_mo_195576
 -- `𝔽₃ˣ`, whose kernel contains every commutator, but `diag(1, -1)` has determinant `-1`.
 
 theorem OMA.solution : type_of% @OMA.S_mo_195576.main := by
-  have hsq : ∀ a : (ZMod 3)ˣ, a * a = 1 := by decide
   have hker : Subgroup.center (GL (Fin 2) (ZMod 3)) ≤
       (Matrix.GeneralLinearGroup.det : GL (Fin 2) (ZMod 3) →* (ZMod 3)ˣ).ker := by
     intro g hg
     rw [Matrix.GeneralLinearGroup.center_eq_range_scalar] at hg
     obtain ⟨a, rfl⟩ := hg
     rw [MonoidHom.mem_ker, Units.ext_iff, Matrix.GeneralLinearGroup.val_det_apply]
-    have := congrArg Units.val (hsq a)
-    simp only [Units.val_mul, Units.val_one] at this
     simp
-    clear this
     revert a
     decide
   let ψ := QuotientGroup.lift (Subgroup.center (GL (Fin 2) (ZMod 3)))
