@@ -1,0 +1,17 @@
+{
+  "id": "kagey-093-triangle-intersection",
+  "title": "Maximum sides in the intersection of a unit triangle and a unit regular polygon",
+  "statement": "import Mathlib\n\nnoncomputable section\n\nnamespace OMA.S_kagey_093_triangle_intersection\n\nabbrev Point := ℝ × ℝ\n\nabbrev Support := Point × ℝ\n\ndef dot (p q : Point) : ℝ := p.1 * q.1 + p.2 * q.2\n\ndef unit (a : ℝ) : Point := (Real.cos a, Real.sin a)\n\ndef halfAngle (n : ℕ) : ℝ := Real.pi / n\n\ndef radius (n : ℕ) : ℝ := (2 * Real.sin (halfAngle n))⁻¹\n\ndef apothem (n : ℕ) : ℝ := radius n * Real.cos (halfAngle n)\n\ndef angle (n : ℕ) (i : ℤ) : ℝ := (2*(i:ℝ)+1)*halfAngle n\n\ndef regular (n : ℕ) (center : Point) (turn : ℝ) (i : Fin n) : Support :=\n  let u := unit (angle n (i.val : ℤ) + turn)\n  (u, apothem n + dot u center)\n\ndef satisfies {ι : Type*} (L : ι → Support) (z : Point) : Prop :=\n  ∀ i, dot (L i).1 z ≤ (L i).2\n\ndef active {ι : Type*} (L : ι → Support) (i : ι) : Prop :=\n  ∃ p q, p ≠ q ∧ satisfies L p ∧ satisfies L q ∧\n    dot (L i).1 p = (L i).2 ∧ dot (L i).1 q = (L i).2\n\nopen Classical in\ndef sides {ι : Type*} [Fintype ι] (L : ι → Support) : ℕ :=\n  ((Finset.univ.filter (active L)).image L).card\n\ndef placement (m : ℕ) (center : Point) (turn : ℝ) :\n    Fin m ⊕ Fin 3 → Support :=\n  Sum.elim (regular m (0,0) 0) (regular 3 center turn)\n\ndef maximum (n : ℕ) : ℕ := if n = 3 then 6 else 5\n\ndef interior {ι : Type*} (L : ι → Support) : Prop :=\n  ∃ p, ∀ i, dot (L i).1 p < (L i).2\n\ntheorem main : ∀ (n : ℕ) (_hn : 3 ≤ n),\n    (∀ (center : Point) (turn : ℝ), sides (placement n center turn) ≤ maximum n) ∧\n    (∃ (center : Point) (turn : ℝ),\n      interior (placement n center turn) ∧ sides (placement n center turn) = maximum n) := by sorry\n\nend OMA.S_kagey_093_triangle_intersection\n",
+  "why_open": "This is the triangle case of the first related question in Peter Kagey’s Problem 93. The source gives examples and asks for the largest possible number of sides. Searches found no exact result covering the triangle and a unit regular polygon of arbitrary size.",
+  "references": [
+    "https://peterkagey.com/problems/093/"
+  ],
+  "fields": [
+    "Geometry",
+    "Convex & Discrete Geometry"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "proposer": "JJYYY-JJY"
+}
