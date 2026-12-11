@@ -1,0 +1,17 @@
+{
+  "id": "mse5069737-vexillary-covers",
+  "title": "An upward adjacent Bruhat cover preserving 2143-avoidance",
+  "statement": "Let $w\\in S_n$ avoid the pattern $2143$. If $w$ is different from the decreasing permutation $n(n-1)\\cdots1$, then there is an adjacent ascent $w(r)\\lt w(r+1)$ such that exchanging the two adjacent entries preserves $2143$-avoidance. In Bruhat order this exchange is an upward cover by a simple transposition.",
+  "why_open": "The source conjectures that every 2143-avoiding permutation other than the longest element has an upward cover by a simple transposition that preserves avoidance. The thread reports finite checks and has no answer. The proof uses the position and value order of the descents that can obstruct an ascent.",
+  "references": [
+    "https://math.stackexchange.com/questions/5069737"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Scorpio"
+  ],
+  "year": 2025
+}
