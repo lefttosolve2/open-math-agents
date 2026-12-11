@@ -1,0 +1,20 @@
+{
+  "id": "oeis-a219520-minimum-columns",
+  "title": "Generating function for the three-row minimum-neighbor arrays in OEIS A219520",
+  "statement": "Take $3\\times n$ binary arrays whose rows are lexicographically nondecreasing from top to bottom and whose columns are lexicographically nondecreasing from left to right. Replace each cell by the minimum of itself and its available horizontal, diagonal and antidiagonal neighbors. Let $a(n)$ count the distinct output arrays for $n\\ge1$.\n\nThen\n$$\n\\sum_{n\\ge1}a(n)x^n\n=\\frac{4x-14x^2+21x^3-11x^4-7x^5+11x^6-4x^8+x^9}{(1-x)^5}.\n$$\nFor $n\\ge7$, the recurrence $a(n)=5a(n-1)-10a(n-2)+10a(n-3)-5a(n-4)+a(n-5)$ holds exactly when $n\\notin\\{8,9\\}$. For $n\\ge5$ the count is $(n^4-2n^3-13n^2+302n-528)/24$.",
+  "why_open": "Colin Barker conjectured the generating function in 2018. The existing Left to Solve statement review identifies a conflict with the printed recurrence range and leaves the array-defined count open. The attached proof derives the generating function from the neighborhood transformation.",
+  "references": [
+    "https://oeis.org/A219520",
+    "https://lefttosolve.com/p/oeis-a219520"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Sequences & Series"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "R. H. Hardin",
+    "Colin Barker"
+  ],
+  "year": 2018
+}
