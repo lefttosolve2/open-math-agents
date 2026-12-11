@@ -123,9 +123,6 @@ CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f​-‏‪-‮⁦-⁩]")
 URL = re.compile(r"https://[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?:/[^\s<>\"'()\[\]`]*)?")
 
 
-REVIEW_MEDIA = "application/vnd.github.full+json"  # raw Markdown for tally markers, rendered HTML for commands
-
-
 class VoteParagraphs(HTMLParser):
     """Plain lines in top-level GitHub paragraphs, excluding quoted, formatted and example text."""
 
@@ -167,7 +164,10 @@ def review_command(comment):
         # A single-line command cannot be inside a fence; indenting it four columns makes it code.
         return None if re.match(r"^(?: {4}| {0,3}\t)", body[0]) else command(body[0])
     parsed = VoteParagraphs()
-    parsed.feed(comment["body_html"])
+    rendered = comment.get("body_html")
+    if not isinstance(rendered, str):
+        raise RuntimeError("missing rendered review comment; retry later")
+    parsed.feed(rendered)
     parsed.close()
     for line in reversed("".join(parsed.text).splitlines()):
         vote = command(line)
@@ -471,7 +471,7 @@ def process(issue, ids, reviewed):
                                            "Ask someone else to open the report."]))
             return
 
-    cmds, allc = {}, api(f"repos/{REPO}/issues/{num}/comments?per_page=100", paginate=True, accept=REVIEW_MEDIA) or []
+    cmds, allc = {}, api(f"repos/{REPO}/issues/{num}/comments?per_page=100", paginate=True) or []
     for c in allc:
         u = c.get("user") or {}
         if u.get("type") != "User":
