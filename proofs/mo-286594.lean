@@ -17,4 +17,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_286594.main := by
   obtain ⟨a, ha⟩ := hne
   rw [Finset.mem_inter, Finset.mem_image] at ha
   obtain ⟨has, b, hb, rfl⟩ := ha
-  exact ⟨bᶜ, has, b, hb, fun _ => Finset.mem_compl⟩
+  aesop

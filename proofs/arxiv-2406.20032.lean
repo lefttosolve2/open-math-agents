@@ -60,18 +60,14 @@ theorem graceful_exists (n : ℕ) :
   let e := S.orderEmbOfFin hcard
   have hmem : ∀ i, e i ∈ S := fun i => S.orderEmbOfFin_mem hcard i
   refine ⟨fun v => e v, ?_, ?_, ?_⟩
-  · intro v
-    have := hS (hmem v)
-    rw [mem_Icc] at this
-    exact this
-  · intro u v huv h
-    exact (SimpleGraph.top_adj u v).1 huv (e.injective h)
+  · grind
+  · simp
   · intro u w v huw hwv huv
     have h1 : u ≠ w := (SimpleGraph.top_adj u w).1 huw
     have h2 : w ≠ v := (SimpleGraph.top_adj w v).1 hwv
     have := hap (e u) (hmem _) (e w) (hmem _) (e v) (hmem _)
       (fun h => h1 (e.injective h)) (fun h => h2 (e.injective h)) (fun h => huv (e.injective h))
-    rwa [abs_sub_comm ((e w : ℕ) : ℤ)] at this
+    grind
 
 theorem upper (n : ℕ) : gracefulChromaticNumber (⊤ : SimpleGraph (Fin n)) ≤ a n :=
   Nat.sInf_le (graceful_exists n)
@@ -88,10 +84,7 @@ theorem lower (n : ℕ) : a n ≤ gracefulChromaticNumber (⊤ : SimpleGraph (Fi
     exact hp u v ((SimpleGraph.top_adj u v).2 huv) h
   apply Nat.sInf_le
   refine ⟨univ.image f, ?_, ?_, ?_⟩
-  · intro x hx
-    obtain ⟨v, -, rfl⟩ := mem_image.1 hx
-    rw [mem_Icc]
-    exact hr v
+  · grind
   · rw [card_image_of_injective _ hinj, card_univ, Fintype.card_fin]
   · intro i hi j hj l hl hij hjl hil
     obtain ⟨u, -, rfl⟩ := mem_image.1 hi
@@ -101,7 +94,7 @@ theorem lower (n : ℕ) : a n ≤ gracefulChromaticNumber (⊤ : SimpleGraph (Fi
     have hwv : w ≠ v := fun h => hjl (h ▸ rfl)
     have huv : u ≠ v := fun h => hil (h ▸ rfl)
     have := he u w v ((SimpleGraph.top_adj u w).2 huw) ((SimpleGraph.top_adj w v).2 hwv) huv
-    rwa [abs_sub_comm ((f u : ℕ) : ℤ)] at this
+    grind
 
 end OMA.P_arxiv_2406_20032
 

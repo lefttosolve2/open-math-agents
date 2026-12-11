@@ -14,7 +14,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_424839.main := by
         have e : v x ^ p = v x ^ (p - 1) * v x := by
           rw [← pow_succ]; congr 1; omega
         rw [e] at h1
-        exact (mul_eq_right₀ hv).mp h1
+        simp_all
       set u : Γˣ := Units.mk0 (v x) hv with hu
       have h3 : u ^ (p - 1) = 1 ^ (p - 1) := by
         rw [one_pow]; ext; simp [hu, h2]
@@ -24,8 +24,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_424839.main := by
     · intro h x
       by_cases hx : x = 0
       · simp [hx]
-      · have hx' : frobeniusEquiv K p x ≠ 0 := by simpa using hx
-        rw [h _ hx', h _ hx]
+      · simp_all
   · intro H
     obtain ⟨Γ, _, v, ⟨x, hx, hvx⟩, -⟩ := H (ZMod 2) (RingEquiv.refl _)
     apply hvx

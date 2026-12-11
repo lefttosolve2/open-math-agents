@@ -66,9 +66,8 @@ theorem P4_twelve (N : ℕ) : P4 (N + 12) = P4 N + P3 (N + 4) + P3 (N + 8) + P3 
     Finset.sum_range_succ', Finset.sum_range_succ']
   have h : ∑ d ∈ Finset.range (N / 4 + 1), P3 (N + 12 - 4 * (d + 1 + 1 + 1)) =
       ∑ d ∈ Finset.range (N / 4 + 1), P3 (N - 4 * d) :=
-    Finset.sum_congr rfl fun d _ => by rw [show N + 12 - 4 * (d + 1 + 1 + 1) = N - 4 * d by omega]
-  rw [h, show N + 12 - 4 * (0 + 1 + 1) = N + 4 by omega, show N + 12 - 4 * (0 + 1) = N + 8 by omega,
-    show N + 12 - 4 * 0 = N + 12 by omega]
+    Finset.sum_congr rfl fun d _ => by grind
+  grind
 
 theorem P4_closed48 (q : ℕ) :
     144 * P4 (12 * q + 4) = (12 * q + 4) ^ 3 + 15 * (12 * q + 4) ^ 2 + 72 * (12 * q + 4) + 128 ∧
@@ -100,15 +99,8 @@ theorem pow_mod (n : ℕ) (hn : 2 ≤ n) :
   | zero => omega
   | succ n ih =>
     rcases Nat.lt_or_ge n 2 with h | h
-    · obtain rfl : n = 1 := by omega
-      left
-      norm_num
-    · rw [pow_succ, pow_succ]
-      rcases ih h with ⟨h1, h2⟩ | ⟨h1, h2⟩
-      · right
-        exact ⟨by omega, by rw [h2]; norm_num⟩
-      · left
-        exact ⟨by omega, by rw [h2]; norm_num⟩
+    · grind
+    · omega
 
 theorem closed (n : ℕ) (hn : 2 ≤ n) :
     144 * (P4 (2 ^ n) : ℤ) = ((2 : ℤ) ^ n) ^ 3 + 15 * ((2 : ℤ) ^ n) ^ 2 + 72 * (2 : ℤ) ^ n + 120 +

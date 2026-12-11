@@ -75,7 +75,7 @@ private theorem refine (A B C x M : ℤ) (hA : 0 < A) (hB : 0 < B) (hC : 0 < C)
     rw [hz] at hdiff
     have hzdiv : P ∣ z ^ 2 := by
       have hh := dvd_add ((show P ∣ P ^ 2 by rw [pow_two]; exact dvd_mul_right P P).trans hdiff) hdiv
-      convert hh using 1 <;> (first | rfl | ring)
+      grind
     have hzz : P ∣ z :=
       (hP.dvd_mul.mp (by simpa only [pow_two] using hzdiv)).elim id id
     obtain ⟨j, hj⟩ := hzz
@@ -99,7 +99,7 @@ private theorem refine (A B C x M : ℤ) (hA : 0 < A) (hB : 0 < B) (hC : 0 < C)
       rw [hstep, pow_two, mul_dvd_mul_iff_left (ne_of_gt hPpos)] at hd
       have he := (hP.dvd_mul.mp hd).resolve_left hpM
       apply hpder
-      convert dvd_sub he (dvd_mul_left P (A * M)) using 1 <;> (first | rfl | ring)
+      simp_all
     have heq : x + M * (w + P) = r + M * P := by rw [mul_add, ← add_assoc, hr]
     exact finish (w + P) (by positivity) (heq.symm ▸ hnext) (heq.symm ▸ hnnext)
   · exact finish w hw (hr.symm ▸ hpr) (hr.symm ▸ h)
@@ -132,7 +132,7 @@ private theorem avoidEarlier (n : ℕ) (hn : 4 ≤ n) (h6 : n ≠ 6)
           omega
         · have hb2 : 2 ≤ b := by omega
           have ha3 : 3 ≤ a := by omega
-          nlinarith [mul_nonneg (show 0 ≤ a - 3 by omega) (show 0 ≤ b - 2 by omega)]
+          nlinarith
       let A := 4 * b * a
       let B := 4 * b * (a + 2)
       let C := (b + 2) ^ 2
@@ -141,7 +141,7 @@ private theorem avoidEarlier (n : ℕ) (hn : 4 ≤ n) (h6 : n ≠ 6)
           dsimp [A, B, C]
           ring
         rw [he]
-        exact mul_ne_zero (by positivity) (sub_ne_zero.mpr hab4)
+        positivity
       obtain ⟨u, v, hu, hv, hnew⟩ :=
         refine A B C x M (by dsimp [A]; positivity) (by dsimp [B]; positivity)
           (by dsimp [C]; positivity) hx hM hdisc
@@ -168,9 +168,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a176948.main := by
   obtain ⟨x, M, hx, _, hav⟩ := avoidEarlier n hn h6 n le_rfl
   let m := x.toNat + 1
   have hm : 1 ≤ m := by dsimp [m]; omega
-  have hmx : (m : ℤ) = x + 1 := by
-    dsimp [m]
-    rw [Int.toNat_of_nonneg hx]
+  have hmx : (m : ℤ) = x + 1 := by omega
   let N := (n - 2) * (m.choose 2) + m
   have hchooseNat : 2 * m.choose 2 = m * (m - 1) := by
     rw [Nat.choose_two_right]
@@ -180,8 +178,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a176948.main := by
   have hN : 2 * (N : ℤ) = twice n x := by
     dsimp [N, twice]
     push_cast [Nat.cast_sub (show 2 ≤ n by omega)]
-    linear_combination ((n : ℤ) - 2) * hchoose +
-      (((n : ℤ) - 2) * ((m : ℤ) + x) + 2) * hmx
+    grind
   refine ⟨N, ⟨m, hm, ?_⟩, ?_⟩
   · rw [hN, hmx]
     dsimp [twice]

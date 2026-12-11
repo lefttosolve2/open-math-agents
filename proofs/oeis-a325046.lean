@@ -15,9 +15,9 @@ private lemma choose_mul_symm (i j k : ℕ) :
   rw [Nat.choose_symm_of_eq_add (show i + j + k = (i + k) + j by omega)] at h2
   simp only [Nat.add_sub_cancel_left, show i + j + k - i = j + k by omega] at h1 h2
   calc
-    _ = (i + j + k).choose i * (j + k).choose j := by simpa [mul_comm] using h1
+    _ = (i + j + k).choose i * (j + k).choose j := by grind
     _ = (i + j + k).choose i * (j + k).choose k := by rw [Nat.choose_symm_add]
-    _ = _ := by simpa [Nat.add_right_comm, mul_comm] using h2.symm
+    _ = _ := by grind
 
 private lemma choose_diag_eq (i j : ℕ) :
     (i + j).choose i * (i + j + j).choose j = (i + 2 * j).choose i * (2 * j).choose j := by
@@ -36,7 +36,7 @@ private lemma even_central_choose (j : ℕ) (hj : 0 < j) : Even ((2 * j).choose 
     rw [hsub] at h
     exact h.symm
   rw [hsymm]
-  exact ⟨(2 * m + 1).choose m, rfl⟩
+  simp
 
 private lemma even_diag_term (i j : ℕ) (hj : 0 < j) :
     Even ((i + j).choose i * (i + j + j).choose j) := by
@@ -72,10 +72,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a325046.main := by
       · intro t ht
         simp only [S_off, coefficientTerms, mem_filter, mem_product, mem_range] at ht ⊢
         rcases ht with ⟨⟨⟨⟨hn, hi, hk⟩, hin, heq⟩, hne⟩, hlt⟩
-        have hsum_le : t.2.1 + t.2.2 ≤ N := by
-          have h1 : t.2.1 ≤ t.1 * (t.2.1 + 1) := by nlinarith
-          have h2 : t.2.2 ≤ (t.1 + 1) * t.2.2 := Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
-          omega
+        have hsum_le : t.2.1 + t.2.2 ≤ N := by grind
         refine ⟨⟨⟨⟨by omega, hi, by omega⟩, by omega, ?_⟩, by omega⟩, by omega⟩
         have hdecomp : t.1 = t.2.1 + (t.1 - t.2.1) := (Nat.add_sub_of_le hin).symm
         nlinarith
@@ -92,16 +89,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a325046.main := by
         rcases ht with ⟨⟨⟨⟨hn, hi, hk⟩, hin, heq⟩, hne⟩, hnlt⟩
         refine ⟨(t.2.1 + t.2.2, t.2.1, t.1 - t.2.1), ?_, ?_⟩
         · simp only [S_off, coefficientTerms, mem_filter, mem_product, mem_range]
-          have hsum_le : t.2.1 + t.2.2 ≤ N := by
-            have h1 : t.2.1 ≤ t.1 * (t.2.1 + 1) := by nlinarith
-            have h2 : t.2.2 ≤ (t.1 + 1) * t.2.2 := Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
-            omega
+          have hsum_le : t.2.1 + t.2.2 ≤ N := by omega
           refine ⟨⟨⟨⟨by omega, hi, by omega⟩, by omega, ?_⟩, by omega⟩, by omega⟩
           have hdecomp : t.1 = t.2.1 + (t.1 - t.2.1) := (Nat.add_sub_of_le hin).symm
           nlinarith
-        · rcases t with ⟨n, i, k⟩
-          dsimp at hin ⊢
-          ext <;> dsimp <;> omega
+        · grind
       · intro t ht
         simp only [S_off, coefficientTerms, mem_filter] at ht
         have hin : t.2.1 ≤ t.1 := ht.1.1.2.1
@@ -147,7 +139,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a325046.main := by
       by_contra hempty
       rw [Finset.not_nonempty_iff_eq_empty] at hempty
       rw [hempty, Finset.sum_empty] at hzero_odd
-      exact Nat.not_odd_zero hzero_odd
+      grind
     rcases hne with ⟨t, ht⟩
     simp only [S_zero, S_diag, coefficientTerms, mem_filter] at ht
     refine ⟨t.2.1, ?_⟩
@@ -172,7 +164,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a325046.main := by
       · rintro ⟨hn, hi, hk⟩
         rw [hn, hi, hk]
         have hmle : m ≤ m * (m + 1) := Nat.le_mul_of_pos_right m (Nat.succ_pos m)
-        refine ⟨⟨⟨⟨by omega, by omega, by omega⟩, le_rfl, by ring⟩, by omega⟩, rfl⟩
+        omega
     rw [hSzero, Finset.sum_singleton]
     have hf1 : f (m, m, 0) = 1 := by simp [f]
     rw [hf1]

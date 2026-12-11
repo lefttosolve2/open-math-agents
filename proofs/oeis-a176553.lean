@@ -73,8 +73,7 @@ theorem prime_isL (p : ℕ) (hp : p.Prime) (h : p % 3 = 1) : IsL (p : ℤ) := by
     rcases (Nat.dvd_prime hp).1 hkp with h1 | h1
     · rw [h1] at e; omega
     · rw [h1] at e; nlinarith
-  have hcard : Fintype.card (ZMod p) < Fintype.card (Fin (k + 1) × Fin (k + 1)) := by
-    rw [ZMod.card, Fintype.card_prod, Fintype.card_fin]; exact hk1
+  have hcard : Fintype.card (ZMod p) < Fintype.card (Fin (k + 1) × Fin (k + 1)) := by simp_all
   obtain ⟨⟨a, b⟩, ⟨c, d⟩, hne, hf⟩ := Fintype.exists_ne_map_eq_of_card_lt
     (fun ab : Fin (k + 1) × Fin (k + 1) =>
       ((ab.1.val : ℕ) : ZMod p) - z * ((ab.2.val : ℕ) : ZMod p)) hcard
@@ -83,48 +82,28 @@ theorem prime_isL (p : ℕ) (hp : p.Prime) (h : p % 3 = 1) : IsL (p : ℤ) := by
   obtain ⟨y, hy⟩ : ∃ y : ℤ, y = (b.val : ℤ) - d.val := ⟨_, rfl⟩
   have hxz : ((x : ℤ) : ZMod p) = z * ((y : ℤ) : ZMod p) := by
     rw [hx, hy]; push_cast; linear_combination hf
-  have hN : (((x ^ 2 + x * y + y ^ 2 : ℤ)) : ZMod p) = 0 := by
-    push_cast; rw [hxz]; linear_combination ((y : ℤ) : ZMod p) ^ 2 * hz
+  have hN : (((x ^ 2 + x * y + y ^ 2 : ℤ)) : ZMod p) = 0 := by grind
   have hdvd : (p : ℤ) ∣ x ^ 2 + x * y + y ^ 2 :=
     (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).1 hN
   have ha := a.isLt
   have hb := b.isLt
   have hc := c.isLt
   have hd := d.isLt
-  have hxy : x ≠ 0 ∨ y ≠ 0 := by
-    by_contra hcon
-    push Not at hcon
-    apply hne
-    have h1 : a = c := Fin.ext (by omega)
-    have h2 : b = d := Fin.ext (by omega)
-    rw [h1, h2]
-  have hx2 : x ^ 2 ≤ (k : ℤ) ^ 2 := by
-    have h1 : -(k : ℤ) ≤ x := by omega
-    have h2 : x ≤ k := by omega
-    nlinarith
-  have hy2 : y ^ 2 ≤ (k : ℤ) ^ 2 := by
-    have h1 : -(k : ℤ) ≤ y := by omega
-    have h2 : y ≤ k := by omega
-    nlinarith
-  have hkp : (k : ℤ) ^ 2 < p := by
-    have : k * k < p := lt_of_le_of_ne hk2 hk3
-    have : ((k * k : ℕ) : ℤ) < p := by exact_mod_cast this
-    push_cast at this
-    nlinarith
+  have hxy : x ≠ 0 ∨ y ≠ 0 := by grind
+  have hx2 : x ^ 2 ≤ (k : ℤ) ^ 2 := by nlinarith
+  have hy2 : y ^ 2 ≤ (k : ℤ) ^ 2 := by nlinarith
+  have hkp : (k : ℤ) ^ 2 < p := by grind
   have hpos : 0 < x ^ 2 + x * y + y ^ 2 := by
     rcases hxy with h0 | h0
     · have : 0 < x ^ 2 := by positivity
-      nlinarith [sq_nonneg (x + 2 * y)]
+      nlinarith
     · have : 0 < y ^ 2 := by positivity
-      nlinarith [sq_nonneg (2 * x + y)]
+      nlinarith
   have hlt : x ^ 2 + x * y + y ^ 2 < 3 * p := by
     nlinarith [sq_nonneg (x - y)]
   obtain ⟨c', hc'⟩ := hdvd
   have hppos : (0 : ℤ) < p := by exact_mod_cast hp.pos
-  have hc1 : 0 < c' := by
-    by_contra hneg
-    push Not at hneg
-    nlinarith
+  have hc1 : 0 < c' := by simp_all
   have hc3 : c' < 3 := by
     by_contra hneg
     push Not at hneg
@@ -170,8 +149,7 @@ theorem sum_mod3 (q : ℕ) (hq : q % 3 = 2) (n : ℕ) :
       Finset.sum_range_succ]
     have h3 : 3 ∣ 1 + q := by omega
     have he : q ^ (2 * n) + q ^ (2 * n + 1) = q ^ (2 * n) * (1 + q) := by ring
-    have hd : 3 ∣ q ^ (2 * n) + q ^ (2 * n + 1) := by
-      rw [he]; exact Dvd.dvd.mul_left h3 _
+    have hd : 3 ∣ q ^ (2 * n) + q ^ (2 * n + 1) := by grind
     omega
 
 theorem primepow_isL (q e : ℕ) (hq : q.Prime)
@@ -202,12 +180,7 @@ theorem sigma_isL : ∀ m : ℕ, 0 < m → ¬ 3 ∣ ArithmeticFunction.sigma 1 m
       exact ⟨1, 0, by norm_num⟩
     · obtain ⟨q, hq, hqm⟩ := Nat.exists_prime_and_dvd (by omega : m ≠ 1)
       obtain ⟨e, m', hm', hmeq⟩ := Nat.exists_eq_pow_mul_and_not_dvd hm.ne' q hq.ne_one
-      have he : e ≠ 0 := by
-        intro he
-        subst he
-        rw [pow_zero, one_mul] at hmeq
-        subst hmeq
-        exact hm' hqm
+      have he : e ≠ 0 := by aesop
       have hcop : Nat.Coprime (q ^ e) m' :=
         Nat.Coprime.pow_left e ((Nat.Prime.coprime_iff_not_dvd hq).2 hm')
       have hmul : ArithmeticFunction.sigma 1 (q ^ e * m') =
@@ -218,10 +191,7 @@ theorem sigma_isL : ∀ m : ℕ, 0 < m → ¬ 3 ∣ ArithmeticFunction.sigma 1 m
         fun hh => hs (Dvd.dvd.mul_right hh _)
       have hs2 : ¬ 3 ∣ ArithmeticFunction.sigma 1 m' :=
         fun hh => hs (Dvd.dvd.mul_left hh _)
-      have hm'pos : 0 < m' := by
-        rcases Nat.eq_zero_or_pos m' with h0 | h0
-        · rw [h0, mul_zero] at hmeq; omega
-        · exact h0
+      have hm'pos : 0 < m' := by grind
       have hqe : 1 < q ^ e := Nat.one_lt_pow he hq.one_lt
       have hlt : m' < m := by rw [hmeq]; nlinarith
       have h1 := primepow_isL q e hq hs1
@@ -273,8 +243,7 @@ theorem le_divConcat (m : ℕ) (hm : 0 < m) : m ≤ divConcat m := by
   rw [hf]
   simp [Nat.ofDigits_append, Nat.ofDigits_digits]
 
-theorem divConcat_two : divConcat 2 = 12 := by
-  norm_num [divConcat, List.range_succ, List.filter_cons, Nat.ofDigits_cons]
+theorem divConcat_two : divConcat 2 = 12 := by rfl
 
 end OMA.A176553
 

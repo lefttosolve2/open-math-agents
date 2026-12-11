@@ -53,13 +53,7 @@ lemma count_le (K M N : ℕ) (hK : 1 ≤ K) :
     (AA ∩ Set.Icc M N).ncard ≤ 4 ^ K + (N / K + 1 - M / K) := by
   classical
   set T := (Finset.Icc M N).filter (fun x => x ∈ AA ∧ 4 ^ K ≤ x) with hT
-  have hsub : AA ∩ Set.Icc M N ⊆ ((Finset.range (4 ^ K) ∪ T : Finset ℕ) : Set ℕ) := by
-    intro x hx
-    simp only [Finset.coe_union, Finset.coe_range, Set.mem_union, Set.mem_Iio, hT,
-      Finset.coe_filter, Finset.mem_Icc, Set.mem_ofPred_eq]
-    by_cases h : x < 4 ^ K
-    · exact Or.inl h
-    · exact Or.inr ⟨hx.2, hx.1, by omega⟩
+  have hsub : AA ∩ Set.Icc M N ⊆ ((Finset.range (4 ^ K) ∪ T : Finset ℕ) : Set ℕ) := by grind
   have hTc : T.card ≤ (Finset.Icc (M / K) (N / K)).card := by
     apply Finset.card_le_card_of_injOn (fun x => x / K)
     · intro x hx
@@ -75,7 +69,7 @@ lemma count_le (K M N : ℕ) (hK : 1 ≤ K) :
         Set.ncard_le_ncard hsub (Finset.finite_toSet _)
     _ = (Finset.range (4 ^ K) ∪ T).card := Set.ncard_coe_finset _
     _ ≤ (Finset.range (4 ^ K)).card + T.card := Finset.card_union_le _ _
-    _ ≤ 4 ^ K + (N / K + 1 - M / K) := by rw [Finset.card_range]; omega
+    _ ≤ 4 ^ K + (N / K + 1 - M / K) := by grind
 
 lemma zero_density : HasZeroUpperBanachDensity AA := by
   intro ε hε
@@ -135,7 +129,7 @@ lemma density_one : upperDensity (diffSet AA) = 1 := by
     rw [diff_full, ← Finset.coe_Icc, Set.ncard_coe_finset, Int.card_Icc]
     have : ((n : ℤ) + 1 - 1).toNat = n := by omega
     rw [this]
-    have : (n : ℝ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
+    have : (n : ℝ) ≠ 0 := by positivity
     field_simp
   rw [Filter.limsup_congr this, Filter.limsup_const]
 

@@ -59,14 +59,6 @@ theorem X_finite (k N h y : ℕ) : (X k N h y).Finite := by
   have hi := i.isLt
   omega
 
-theorem X_top (k L h y : ℕ) (hy : h + L < y) : X k (L + 1) h y = ∅ := by
-  ext s
-  simp only [Set.mem_empty_iff_false, iff_false]
-  intro hs
-  have e1 : s ⟨L, by omega⟩ ≤ h + L := step_le k (L + 1) h y s hs L (by omega)
-  rw [hs.2.1 ⟨L, by omega⟩ (by simp)] at e1
-  omega
-
 theorem X_one (k h y : ℕ) : (X k 1 h y).ncard = if y = h then 1 else 0 := by
   split_ifs with hy
   · have : X k 1 h y = {fun _ => h} := by
@@ -92,7 +84,7 @@ theorem mem_X_succ (k L h y : ℕ) (hk : k < L + 1) (s : Fin (L + 2) → ℕ) :
   · rintro ⟨h0, hN, h1, h2⟩
     refine ⟨s ⟨L, by omega⟩, fun i => s ⟨i.val, by omega⟩, ⟨?_, ?_, ?_, ?_⟩, ?_, ?_⟩
     · intro i hi; exact h0 _ hi
-    · intro i hi; exact congrArg s (Fin.ext (by simp at hi ⊢; omega))
+    · grind
     · intro i j hij hj; exact h1 _ _ hij hj
     · intro i j hij hj; exact h2 _ _ hij hj
     · have e := h2 ⟨L, by omega⟩ ⟨L + 1, by omega⟩ rfl hk
@@ -105,18 +97,16 @@ theorem mem_X_succ (k L h y : ℕ) (hk : k < L + 1) (s : Fin (L + 2) → ℕ) :
         exact (hN i (by omega)).symm
   · rintro ⟨z, t, ⟨h0, hN, h1, h2⟩, hz, rfl⟩
     refine ⟨?_, ?_, ?_, ?_⟩
-    · intro i hi
-      simp only [ext, show i.val < L + 1 by omega, dite_true]
-      exact h0 _ hi
+    · aesop
     · intro i hi
       simp only [ext, show ¬ i.val < L + 1 by omega, dite_false]
     · intro i j hij hj
       simp only [ext, show j.val < L + 1 by omega, show i.val < L + 1 by omega, dite_true]
-      exact h1 ⟨i.val, by omega⟩ ⟨j.val, by omega⟩ hij hj
+      grind
     · intro i j hij hj
       by_cases hjl : j.val < L + 1
       · simp only [ext, hjl, show i.val < L + 1 by omega, dite_true]
-        exact h2 ⟨i.val, by omega⟩ ⟨j.val, hjl⟩ hij hj
+        grind
       · simp only [ext, hjl, show i.val < L + 1 by omega, dite_true, dite_false]
         rw [hN ⟨i.val, by omega⟩ (by simp; omega)]
         exact hz
@@ -126,14 +116,8 @@ theorem X_zero (k L h : ℕ) (hk : k < L + 1) :
   ext s
   rw [mem_X_succ k L h 0 hk]
   constructor
-  · rintro ⟨z, t, ht, hz, rfl⟩
-    have : z = 0 ∨ z = 1 := by rw [abs_le] at hz; omega
-    rcases this with rfl | rfl
-    · exact Or.inl ⟨t, ht, rfl⟩
-    · exact Or.inr ⟨t, ht, rfl⟩
-  · rintro (⟨t, ht, rfl⟩ | ⟨t, ht, rfl⟩)
-    · exact ⟨0, t, ht, by rw [abs_le]; omega, rfl⟩
-    · exact ⟨1, t, ht, by rw [abs_le]; omega, rfl⟩
+  · grind
+  · grind
 
 theorem X_pos (k L h y : ℕ) (hk : k < L + 1) :
     X k (L + 2) h (y + 1) = ext L (y + 1) '' X k (L + 1) h y ∪
@@ -141,16 +125,8 @@ theorem X_pos (k L h y : ℕ) (hk : k < L + 1) :
   ext s
   rw [mem_X_succ k L h (y + 1) hk]
   constructor
-  · rintro ⟨z, t, ht, hz, rfl⟩
-    have : z = y ∨ z = y + 1 ∨ z = y + 2 := by rw [abs_le] at hz; omega
-    rcases this with rfl | rfl | rfl
-    · exact Or.inl (Or.inl ⟨t, ht, rfl⟩)
-    · exact Or.inl (Or.inr ⟨t, ht, rfl⟩)
-    · exact Or.inr ⟨t, ht, rfl⟩
-  · rintro ((⟨t, ht, rfl⟩ | ⟨t, ht, rfl⟩) | ⟨t, ht, rfl⟩)
-    · exact ⟨y, t, ht, by rw [abs_le]; omega, rfl⟩
-    · exact ⟨y + 1, t, ht, by rw [abs_le]; omega, rfl⟩
-    · exact ⟨y + 2, t, ht, by rw [abs_le]; omega, rfl⟩
+  · grind
+  · grind
 
 theorem disj (k L h y z w : ℕ) (hzw : z ≠ w) :
     Disjoint (ext L y '' X k (L + 1) h z) (ext L y '' X k (L + 1) h w) := by
@@ -163,11 +139,6 @@ theorem disj (k L h y z w : ℕ) (hzw : z ≠ w) :
 
 /-- `x k L h y`: the number of walks of length `L` from `h` to `y`. -/
 noncomputable def x (k L h y : ℕ) : ℕ := (X k (L + 1) h y).ncard
-
-theorem x_len0 (k h y : ℕ) : x k 0 h y = if y = h then 1 else 0 := X_one k h y
-
-theorem x_top (k L h y : ℕ) (hy : h + L < y) : x k L h y = 0 := by
-  unfold x; rw [X_top k L h y hy, Set.ncard_empty]
 
 theorem xr0 (k L h : ℕ) (hk : k < L + 1) : x k (L + 1) h 0 = x k L h 0 + x k L h 1 := by
   unfold x
@@ -210,8 +181,6 @@ theorem T_symm (L : ℕ) : ∀ d, T L (-d) = T L d := by
     rw [T_succ, T_succ, show -d - 1 = -(d + 1) by ring, show -d + 1 = -(d - 1) by ring, ih, ih, ih]
     ring
 
-theorem T_symm' (L : ℕ) (d e : ℤ) (h : e = -d) : T L e = T L d := by rw [h, T_symm]
-
 /-- The row relation `(L+d+1) T(L,d+1) + d T(L,d) - (L-d+1) T(L,d-1) = 0`. -/
 theorem T_rel (L : ℕ) : ∀ d : ℤ,
     ((L : ℤ) + d + 1) * T L (d + 1) + d * T L d - ((L : ℤ) - d + 1) * T L (d - 1) = 0 := by
@@ -232,10 +201,6 @@ theorem T_rel (L : ℕ) : ∀ d : ℤ,
     push_cast
     linear_combination h1 + h0 + hm
 
-theorem T_rel' (L : ℕ) (d e f : ℤ) (he : e = d + 1) (hf : f = d - 1) :
-    ((L : ℤ) + d + 1) * T L e + d * T L d - ((L : ℤ) - d + 1) * T L f = 0 := by
-  subst he hf; exact T_rel L d
-
 /-- The reflection principle for Motzkin walks: `x 0 L h y = T(L, y-h) - T(L, y+h+2)`. -/
 
 theorem mem_X_succ_strict (k L h y : ℕ) (hk : L + 1 ≤ k) (s : Fin (L + 2) → ℕ) :
@@ -244,7 +209,7 @@ theorem mem_X_succ_strict (k L h y : ℕ) (hk : L + 1 ≤ k) (s : Fin (L + 2) �
   · rintro ⟨h0, hN, h1, h2⟩
     refine ⟨s ⟨L, by omega⟩, fun i => s ⟨i.val, by omega⟩, ⟨?_, ?_, ?_, ?_⟩, ?_, ?_⟩
     · intro i hi; exact h0 _ hi
-    · intro i hi; exact congrArg s (Fin.ext (by simp at hi ⊢; omega))
+    · grind
     · intro i j hij hj; exact h1 _ _ hij hj
     · intro i j hij hj; exact h2 _ _ hij hj
     · have e := h1 ⟨L, by omega⟩ ⟨L + 1, by omega⟩ rfl hk
@@ -257,46 +222,33 @@ theorem mem_X_succ_strict (k L h y : ℕ) (hk : L + 1 ≤ k) (s : Fin (L + 2) �
         exact (hN i (by omega)).symm
   · rintro ⟨z, t, ⟨h0, hN, h1, h2⟩, hz, rfl⟩
     refine ⟨?_, ?_, ?_, ?_⟩
-    · intro i hi
-      simp only [ext, show i.val < L + 1 by omega, dite_true]
-      exact h0 _ hi
+    · aesop
     · intro i hi
       simp only [ext, show ¬ i.val < L + 1 by omega, dite_false]
     · intro i j hij hj
       by_cases hjl : j.val < L + 1
       · simp only [ext, hjl, show i.val < L + 1 by omega, dite_true]
-        exact h1 ⟨i.val, by omega⟩ ⟨j.val, hjl⟩ hij hj
+        grind
       · simp only [ext, hjl, show i.val < L + 1 by omega, dite_true, dite_false]
         rw [hN ⟨i.val, by omega⟩ (by simp; omega)]
         exact hz
-    · intro i j hij hj
-      exact absurd hj (by omega)
+    · omega
 
 theorem X_zero_strict (k L h : ℕ) (hk : L + 1 ≤ k) :
     X k (L + 2) h 0 = ext L 0 '' X k (L + 1) h 1 := by
   ext s
   rw [mem_X_succ_strict k L h 0 hk]
   constructor
-  · rintro ⟨z, t, ht, hz, rfl⟩
-    have : z = 1 := by rw [abs_eq (by norm_num)] at hz; omega
-    subst this
-    exact ⟨t, ht, rfl⟩
-  · rintro ⟨t, ht, rfl⟩
-    exact ⟨1, t, ht, by norm_num, rfl⟩
+  · simp
+  · simp
 
 theorem X_pos_strict (k L h y : ℕ) (hk : L + 1 ≤ k) :
     X k (L + 2) h (y + 1) = ext L (y + 1) '' X k (L + 1) h y ∪ ext L (y + 1) '' X k (L + 1) h (y + 2) := by
   ext s
   rw [mem_X_succ_strict k L h (y + 1) hk]
   constructor
-  · rintro ⟨z, t, ht, hz, rfl⟩
-    have : z = y ∨ z = y + 2 := by rw [abs_eq (by norm_num)] at hz; omega
-    rcases this with rfl | rfl
-    · exact Or.inl ⟨t, ht, rfl⟩
-    · exact Or.inr ⟨t, ht, rfl⟩
-  · rintro (⟨t, ht, rfl⟩ | ⟨t, ht, rfl⟩)
-    · exact ⟨y, t, ht, by push_cast; rw [abs_eq (by norm_num)]; omega, rfl⟩
-    · exact ⟨y + 2, t, ht, by push_cast; rw [abs_eq (by norm_num)]; omega, rfl⟩
+  · grind
+  · grind
 
 theorem x1_base (y : ℕ) : (x 1 1 1 y : ℤ) = (if y = 0 then 1 else 0) + (if y = 2 then 1 else 0) := by
   unfold x
@@ -311,7 +263,7 @@ theorem x1_base (y : ℕ) : (x 1 1 1 y : ℤ) = (if y = 0 then 1 else 0) + (if y
       X_one, X_one]
     rcases (show y = 1 ∨ y ≠ 1 by omega) with rfl | hy
     · simp
-    · simp [hy, show y + 1 ≠ 2 by omega, show y + 2 ≠ 1 by omega]
+    · simp
 
 theorem x1_closed : ∀ (L : ℕ) (y : ℕ),
     (x 1 (L + 1) 1 y : ℤ) = T L y - T L (y + 2) + T L (y - 2) - T L (y + 4) := by
@@ -345,13 +297,7 @@ theorem c_deriv (M : ℕ) (j : ℤ) :
   linear_combination h
 
 theorem a_closed (L : ℕ) : a (L + 1) = 2 * T L 1 - T L 3 - T L 5 := by
-  have hw : walks (L + 1) = X 1 (L + 1 + 1) 1 1 := by
-    ext s
-    constructor
-    · rintro ⟨h0, hN, h1, h2⟩
-      exact ⟨h0, fun i hi => hN i (by omega), h1, h2⟩
-    · rintro ⟨h0, hN, h1, h2⟩
-      exact ⟨h0, fun i hi => hN i (by omega), h1, h2⟩
+  have hw : walks (L + 1) = X 1 (L + 1 + 1) 1 1 := by rfl
   unfold a
   rw [hw]
   have := x1_closed L 1

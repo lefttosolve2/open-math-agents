@@ -14,15 +14,8 @@ open CategoryTheory Opposite OMA.S_mo_459760
 noncomputable def freeVert : SimplexCategory ⥤ ModuleCat.{0} ℤ where
   obj n := ModuleCat.of ℤ (Fin (n.len + 1) →₀ ℤ)
   map f := ModuleCat.ofHom (Finsupp.lmapDomain ℤ ℤ f.toOrderHom)
-  map_id n := by
-    ext1
-    rw [SimplexCategory.id_toOrderHom]
-    exact Finsupp.lmapDomain_id ℤ ℤ
-  map_comp f g := by
-    ext1
-    rw [SimplexCategory.comp_toOrderHom, ModuleCat.hom_comp, ModuleCat.hom_ofHom,
-      ModuleCat.hom_ofHom, ModuleCat.hom_ofHom]
-    exact Finsupp.lmapDomain_comp ℤ ℤ (SimplexCategory.Hom.toOrderHom f) (SimplexCategory.Hom.toOrderHom g)
+  map_id n := by simp
+  map_comp f g := by aesop
 
 noncomputable def M (G : Type) [Group G] : Simplices G ⥤ ModuleCat.{0} ℤ :=
   (CategoryOfElements.π (nerve (SingleObj G))).leftOp ⋙ freeVert

@@ -16,16 +16,14 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a324608.main := by
     | h m ih =>
       rcases Nat.even_or_odd' m with ⟨k, rfl | rfl⟩
       · rw [bit1, bit0]
-      · rw [show 2 * k + 1 + 1 = 2 * (k + 1) by omega, bit0, bit1]
-        have := ih k (by omega)
-        omega
+      · grind
   have step (p b c : ℕ) (hb : b ≤ 1) (hc : c ≤ 1) :
       ones (p + b) ≤ ones (2 * p + b + c) := by
     rcases (show b = 0 ∨ b = 1 by omega) with rfl | rfl
-    · simpa only [Nat.add_zero, appendBit _ _ hc] using Nat.le_add_right (ones p) c
+    · grind
     · rcases (show c = 0 ∨ c = 1 by omega) with rfl | rfl
-      · simpa only [Nat.add_zero, bit1] using carry p
-      · rw [show 2 * p + 1 + 1 = 2 * (p + 1) by omega, bit0]
+      · grind
+      · grind
   have next (q : List ℕ) : nextBit q ≤ 1 := by unfold nextBit; split <;> decide
   apply monotone_nat_of_le_succ
   intro n

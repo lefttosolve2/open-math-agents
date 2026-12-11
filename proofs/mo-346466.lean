@@ -77,9 +77,8 @@ private theorem erasedCount (h : Fin m → Fin n) (e : Fin m) (s : Finset (Fin n
   classical
   rw [Finset.filter_erase]
   by_cases hs : h e ∈ s
-  · rw [Finset.card_erase_of_mem (by simp [hs])]
-    simp [hs]
-  · simp [Finset.erase_eq_of_notMem (by simpa using hs : e ∉ Finset.univ.filter fun i => h i ∈ s), hs]
+  · grind
+  · simp_all
 
 private theorem slotCut (a b : Fin m → Fin n) (d : Fin n → ℕ) (q : Fin m ≃ Slot d)
     (hh : ∀ e, Endpoint a b e (q e).1) :
@@ -98,7 +97,7 @@ private theorem slotCut (a b : Fin m → Fin n) (d : Fin n → ℕ) (q : Fin m �
   · rintro ⟨hs, he⟩
     refine ⟨hs, fun e all => ?_⟩
     obtain ⟨s, hside, hle⟩ := (he e).2
-    exact (Nat.not_lt_of_ge hle) (all s hside)
+    grind
 
 private theorem hallIff (a b : Fin m → Fin n) (d : Fin n → ℕ) :
     (∀ I : Finset (Fin m), I.card ≤ (availableSlots a b d I).card) ↔
@@ -113,10 +112,7 @@ private theorem hallIff (a b : Fin m → Fin n) (d : Fin n → ℕ) :
     refine le_trans (h I) (le_of_eq (congrArg Finset.card ?_))
     ext z
     simp [availableSlots, r]
-  · intro h I
-    refine le_trans (T.mpr h I) (le_of_eq (congrArg Finset.card ?_))
-    ext z
-    simp [availableSlots, r]
+  · aesop
 
 end OMA.GraphCutProof
 
