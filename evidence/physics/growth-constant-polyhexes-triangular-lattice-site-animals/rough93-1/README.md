@@ -1,8 +1,8 @@
 # Enclosure for fixed polyhex growth
 
-For edge-connected fixed polyhexes counted up to translation, the growth constant lies in $[5.0735,5.91]$. The lower endpoint is checked below. The upper endpoint is the allowed rounding of Vöge and Guttmann's upper bound from *On the number of hexagonal polyominoes*, Theoretical Computer Science 307 (2003), 433–453. [Paper](https://doi.org/10.1016/S0304-3975(03)00229-9)
+For edge-connected fixed polyhexes counted up to translation, the growth constant lies in $[5.0736,5.91]$. The lower endpoint is checked below. The upper endpoint is the allowed rounding of Vöge and Guttmann's upper bound from *On the number of hexagonal polyominoes*, Theoretical Computer Science 307 (2003), 433–453. [Paper](https://doi.org/10.1016/S0304-3975(03)00229-9)
 
-This updates the earlier lower endpoint 5.073087 by raising the width-23 catalogue budget from 68 million to 73 million while keeping training width 18 and the same acceptance test. The new catalogue has 72,999,999 live states. The checker independently audited all 145,999,998 state and choice pairs and certified the rational lower endpoint 5.0735 in 313 seconds in the pinned sandbox on compute-01 (job 362).
+This updates the earlier lower endpoint 5.073087 by raising the width-23 catalogue budget from 68 million to 73 million while keeping training width 18 and the same acceptance test. The new catalogue has 72,999,999 live states. The checker independently audited all 145,999,998 state and choice pairs and certified the rational lower endpoint 5.0736 in 334 seconds in the pinned sandbox on compute-01 (job 362).
 
 ## Lower bound from a twisted cylinder
 

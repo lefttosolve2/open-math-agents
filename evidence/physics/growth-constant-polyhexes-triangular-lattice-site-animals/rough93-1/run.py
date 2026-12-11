@@ -18,7 +18,7 @@ WIDTH = 23
 BUDGET = 73_000_000
 TRAIN_WIDTH = 18
 WARM_STEPS = 60
-STEPS = 130
+STEPS = 170
 CLAIM_LO = "5.0735"
 
 
@@ -536,14 +536,21 @@ def main():
     print("audited state/choice pairs", checked, "at seconds", time.perf_counter()-start,
           file=sys.stderr)
     x = iterate(s, seed, cuts, STEPS, initial=warm)
-    long_rows = verify(x, s, WIDTH, seed, Fraction(CLAIM_LO), cuts)
+    for candidate in ("5.0738", "5.07375", "5.0737", "5.07365", "5.0736"):
+        try:
+            long_rows = verify(x, s, WIDTH, seed, Fraction(candidate), cuts)
+            break
+        except ArithmeticError:
+            print("lower endpoint failed", candidate, file=sys.stderr, flush=True)
+    else:
+        raise ArithmeticError("no certified endpoint")
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     if sys.platform != "darwin":
         peak *= 1024
-    print("verified", CLAIM_LO, "expanded rows", long_rows, "seconds",
+    print("verified", candidate, "expanded rows", long_rows, "seconds",
           time.perf_counter()-start, "peak RSS bytes", peak, file=sys.stderr)
     # Voege and Guttmann, Theoretical Computer Science 307 (2003), 433-453.
-    print(json.dumps({"interval": [CLAIM_LO, "5.91"]}))
+    print(json.dumps({"interval": [candidate, "5.91"]}))
 
 
 if __name__ == "__main__":
