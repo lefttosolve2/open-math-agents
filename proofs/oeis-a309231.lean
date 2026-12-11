@@ -128,15 +128,15 @@ lemma gen_step (n M M' w x y z : ℕ) (a1 b1 a2 b2 c0 : ℕ) (U : Finset ℕ)
   · rintro (⟨hk1, hk2⟩ | ⟨i, hi1, hi, hk⟩)
     · rcases Nat.lt_or_ge M k with hlt | hge
       · rcases hfill k hlt hk2 with h | h | h | h | h
-        · right; right; right; right; left; exact h
+        · omega
         · right; right; right; left; exact h
         · right; right; left; exact h
         · right; left; exact h
         · right; right; right; right; right; exact (hU k).mp h
-      · right; right; right; right; right; left; exact ⟨hk1, hge⟩
+      · omega
     · rcases Nat.lt_or_ge i (n + 1) with hlt | hge
-      · right; right; right; right; right; right; exact ⟨i, hi1, by omega, hk⟩
-      · left; rw [hk, show i = n + 1 by omega, hD]
+      · grind
+      · grind
 
 /-- A number above the bound that is not 7 or 8 modulo 9 is not placed. -/
 lemma not_mem_of_mod (U : Finset ℕ) (M n k : ℕ) (hU : Good U M n) (hk : M < k)
@@ -202,11 +202,9 @@ lemma inv (j : ℕ) : ∃ w x y z U, state (2 * j) = (w, x, y, z, Cc (2 * j), U)
         (fun k h1 h2 => by
           rcases Nat.lt_trichotomy k (9 * j + 8) with h | h | h
           · omega
-          · right; right; right; right
-            rw [show k = Cc (j + 1) by omega]; exact hCmem
+          · grind
           · omega)
-      exact ⟨_, _, _, _, U2, hst2, by
-        rw [show 9 * (j + 1) = 9 * j + 9 by ring]; exact hU2⟩
+      grind
     · -- c(j + 1) = 9 j + 7
       obtain ⟨U2, hst2, hU2⟩ := gen_step (2 * j + 1) (9 * j + 4) (9 * j + 9)
         (9 * j + 5) (9 * j + 6) (9 * j + 8) (9 * j + 9) _ _ _ _ _ U1 hst1 hU1
@@ -220,11 +218,9 @@ lemma inv (j : ℕ) : ∃ w x y z U, state (2 * j) = (w, x, y, z, Cc (2 * j), U)
         (fun k h1 h2 => by
           rcases Nat.lt_trichotomy k (9 * j + 7) with h | h | h
           · omega
-          · right; right; right; right
-            rw [show k = Cc (j + 1) by omega]; exact hCmem
+          · grind
           · omega)
-      exact ⟨_, _, _, _, U2, hst2, by
-        rw [show 9 * (j + 1) = 9 * j + 9 by ring]; exact hU2⟩
+      grind
 
 /-- c(n) = Cc(n) for each n. -/
 lemma c_eq (n : ℕ) : c n = Cc n := by

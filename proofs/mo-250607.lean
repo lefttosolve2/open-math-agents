@@ -8,7 +8,7 @@ open CategoryTheory CategoryTheory.Limits Opposite
   let l := Projective.factorThru i q
   have hl : l ≫ q = i := Projective.factorThru_comp i q
   let a := 𝟙 _ - q ≫ p ≫ l
-  have hd : d ≫ a = d := by simp [a, q, Preadditive.comp_sub, ← Category.assoc, cokernel.condition]
+  have hd : d ≫ a = d := by aesop
   let u := G.preimage a
   have hu : f.op ≫ u = f.op := by apply G.map_injective; simpa [u] using hd
   have h : u.unop ≫ f = f := congrArg Quiver.Hom.unop hu

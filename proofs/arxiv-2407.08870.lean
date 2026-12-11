@@ -57,9 +57,7 @@ lemma oneNearly_card_le {M : Finset (Sym2 V)} (h : IsOneNearly G M) :
     · subst hv
       simp only [if_true]
       omega
-    · simp only [hv, if_false]
-      have := hdv v hv
-      omega
+    · simp_all
   rw [Finset.sum_add_distrib, Finset.sum_ite_eq'] at hle
   simp only [Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_one, Finset.mem_univ,
     if_true] at hle
@@ -103,42 +101,23 @@ lemma mk_oneNearly {a b c : V} {M : Finset (Sym2 V)} (hab : G.Adj a b) (hbc : G.
     IsOneNearly G (insert s(a, b) (insert s(b, c) M)) ∧
       (insert s(a, b) (insert s(b, c) M)).card = M.card + 2 := by
   have h1 : s(b, c) ∉ M := fun h => (havoid _ h).2.1 (Sym2.mem_mk_left b c)
-  have h12 : s(a, b) ≠ s(b, c) := by
-    intro h
-    rcases Sym2.eq_iff.1 h with ⟨h1, _⟩ | ⟨h1, _⟩
-    · exact G.ne_of_adj hab h1
-    · exact hac h1
-  have h2 : s(a, b) ∉ insert s(b, c) M := by
-    rw [Finset.mem_insert, not_or]
-    exact ⟨h12, fun h => (havoid _ h).1 (Sym2.mem_mk_left a b)⟩
+  have h12 : s(a, b) ≠ s(b, c) := by grind
+  have h2 : s(a, b) ∉ insert s(b, c) M := by grind
   refine ⟨⟨?_, s(a, b), by simp, s(b, c), by simp, ⟨h12, b, by simp, by simp⟩, ?_⟩, ?_⟩
-  · intro e he
-    simp only [Finset.mem_insert] at he
-    rcases he with rfl | rfl | he
-    · exact hab
-    · exact hbc
-    · exact hME e he
+  · simp_all
   · rintro e he f hf ⟨hef, v, hve, hvf⟩
     simp only [Finset.mem_insert] at he hf
     rcases he with rfl | rfl | he <;> rcases hf with rfl | rfl | hf
     · exact absurd rfl hef
     · exact Or.inl ⟨rfl, rfl⟩
-    · rcases Sym2.mem_iff.1 hve with rfl | rfl
-      · exact absurd hvf (havoid f hf).1
-      · exact absurd hvf (havoid f hf).2.1
+    · grind
     · exact Or.inr ⟨rfl, rfl⟩
     · exact absurd rfl hef
-    · rcases Sym2.mem_iff.1 hve with rfl | rfl
-      · exact absurd hvf (havoid f hf).2.1
-      · exact absurd hvf (havoid f hf).2.2
-    · rcases Sym2.mem_iff.1 hvf with rfl | rfl
-      · exact absurd hve (havoid e he).1
-      · exact absurd hve (havoid e he).2.1
-    · rcases Sym2.mem_iff.1 hvf with rfl | rfl
-      · exact absurd hve (havoid e he).2.1
-      · exact absurd hve (havoid e he).2.2
-    · exact absurd hvf (hdisj e he f hf hef v hve)
-  · rw [Finset.card_insert_of_notMem h2, Finset.card_insert_of_notMem h1]
+    · grind
+    · grind
+    · grind
+    · grind
+  · grind
 
 lemma two_le_of_P3 {a b c : V} (hab : G.Adj a b) (hbc : G.Adj b c) (hac : a ≠ c) :
     2 ≤ alpha1 G := by
@@ -164,10 +143,7 @@ lemma faithful_of_card {M : Finset (Sym2 V)} (h : IsOneNearly G M)
   have hac : a ≠ c := by
     rintro rfl
     exact hne rfl
-  have mem3 : ∀ e ∈ (M.erase s(b, a)).erase s(b, c), e ∈ M ∧ e ≠ s(b, a) ∧ e ≠ s(b, c) := by
-    intro e he
-    exact ⟨Finset.mem_of_mem_erase (Finset.mem_of_mem_erase he),
-      Finset.ne_of_mem_erase (Finset.mem_of_mem_erase he), Finset.ne_of_mem_erase he⟩
+  have mem3 : ∀ e ∈ (M.erase s(b, a)).erase s(b, c), e ∈ M ∧ e ≠ s(b, a) ∧ e ≠ s(b, c) := by grind
   refine ⟨a, b, c, (M.erase s(b, a)).erase s(b, c), (G.mem_edgeSet.1 (hE _ he₁)).symm,
     G.mem_edgeSet.1 (hE _ he₂), hac, ?_, ?_, ?_, ?_⟩
   · intro e he
@@ -183,17 +159,14 @@ lemma faithful_of_card {M : Finset (Sym2 V)} (h : IsOneNearly G M)
       · rcases hpair e heM _ he₂ ⟨h2, x, hx, hx'⟩ with ⟨h, _⟩ | ⟨h, _⟩
         · exact h1 h
         · exact h2 h
-    exact ⟨fun h => key a h (Or.inl (by simp)), fun h => key b h (Or.inl (by simp)),
-      fun h => key c h (Or.inr (by simp))⟩
+    grind
   · intro e he f hf hef v hve hvf
     obtain ⟨heM, h1, h2⟩ := mem3 e he
     obtain ⟨hfM, -, -⟩ := mem3 f hf
     rcases hpair e heM f hfM ⟨hef, v, hve, hvf⟩ with ⟨h, _⟩ | ⟨h, _⟩
     · exact h1 h
     · exact h2 h
-  · have hm : s(b, c) ∈ M.erase s(b, a) := Finset.mem_erase.2 ⟨fun h => hne h.symm, he₂⟩
-    rw [Finset.card_erase_of_mem hm, Finset.card_erase_of_mem he₁]
-    omega
+  · grind
 
 lemma walk_noP3 (hD : ∀ b a c, G.Adj b a → G.Adj b c → a = c) {x y : V} (p : G.Walk x y) :
     x = y ∨ G.Adj x y := by
@@ -202,7 +175,7 @@ lemma walk_noP3 (hD : ∀ b a c, G.Adj b a → G.Adj b c → a = c) {x y : V} (p
   | cons h p ih =>
     rcases ih with rfl | h'
     · exact Or.inr h
-    · exact Or.inl (hD _ _ _ (G.adj_symm h) h')
+    · tauto
 
 lemma exists_P3 (hn : 3 ≤ Fintype.card V) (hconn : G.Connected) :
     ∃ a b c, G.Adj a b ∧ G.Adj b c ∧ a ≠ c := by
@@ -243,11 +216,7 @@ def NoThree (G : SimpleGraph V) : Prop :=
 
 lemma noThree_of (h : alpha1 G = 2) : NoThree G := by
   intro a b c u v hab hbc hac huv hua hub huc hva hvb hvc
-  have hne : ∀ x, x ≠ u → x ≠ v → x ∉ s(u, v) := by
-    intro x h1 h2 hx
-    rcases Sym2.mem_iff.1 hx with h | h
-    · exact h1 h
-    · exact h2 h
+  have hne : ∀ x, x ≠ u → x ≠ v → x ∉ s(u, v) := by grind
   obtain ⟨hM, hc⟩ := mk_oneNearly (M := {s(u, v)}) hab hbc hac
     (by simpa using huv)
     (by
@@ -322,7 +291,7 @@ lemma star_of_noThree (hconn : G.Connected) (hn : 5 ≤ Fintype.card V) (hH : No
       rintro rfl
       by_cases hwa' : w = a
       · exact hwa hwa'
-      · exact hwc (h3 w (G.adj_symm ht) hwa')
+      · tauto
     refine ⟨t, ht, ?_⟩
     by_contra hto
     rw [not_or] at hto
