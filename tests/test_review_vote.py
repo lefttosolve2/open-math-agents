@@ -390,6 +390,95 @@ class DecidableFirst(Base):
         self.assertEqual((skipped, n_now), (0, 1))
 
 
+class ProofLookup(Base):
+    def setUp(self):
+        super().setUp()
+        self.created = NOW - dt.timedelta(hours=40)
+        self.report = report(11, created=self.created, finding=rv.KIND_CONFIRM)
+        self.proof_path = f"repos/{rv.REPO}/contents/proofs/p-11.lean?ref=main"
+        qualifies = mock.patch.object(rv.pv, "qualifies", return_value=(True, "contributor"))
+        qualifies.start()
+        self.addCleanup(qualifies.stop)
+
+    def test_present_proof_proceeds_to_tally(self):
+        gh = GitHub([self.report], {11: ["alice"]})
+        with mock.patch.object(rv, "api", gh), mock.patch.object(rv, "comment") as tally:
+            rv.process(self.report, {"p-11"}, {})
+        self.assertIn(("GET", self.proof_path), gh.calls)
+        self.assertIn("Confirmations: 1/2 (@alice)", tally.call_args.args[1])
+
+    def test_confirmed_404_reports_missing_proof(self):
+        error = RuntimeError(f"GET {self.proof_path}: gh: Not Found (HTTP 404)")
+        with mock.patch.object(rv, "api", side_effect=error), mock.patch.object(rv, "comment") as tally:
+            self.assertIsNone(rv.process(self.report, {"p-11"}, {}))
+        self.assertIn("has no accepted proof on main", tally.call_args.args[1])
+
+    def test_temporary_proof_lookup_errors_leave_the_tally_in_place(self):
+        for message in (
+            "gh: You have exceeded a secondary rate limit (HTTP 403)",
+            "gh: Please retry in 404 seconds (HTTP 429)",
+            "gh: Bad Gateway (HTTP 502)",
+        ):
+            with self.subTest(error=message):
+                error = RuntimeError(f"GET {self.proof_path}: {message}")
+                with mock.patch.object(rv, "api", side_effect=error), mock.patch.object(rv, "comment") as tally:
+                    self.assertEqual(rv.process(self.report, {"p-11"}, {}), "retry")
+                tally.assert_not_called()
+
+    def test_settled_report_with_unreadable_proof_waits_to_record(self):
+        settled = report(11, created=self.created, finding=rv.KIND_SETTLED, comments=3)
+        gh = GitHub([settled], {11: ["alice", "bob"]})
+
+        def api(path, *args, **kwargs):
+            if path == self.proof_path:
+                raise RuntimeError(f"GET {path}: gh: Bad Gateway (HTTP 502)")
+            return gh(path, *args, **kwargs)
+
+        with mock.patch.object(rv, "api", api), mock.patch.object(rv, "comment") as tally:
+            self.assertEqual(rv.process(settled, {"p-11"}, {}), "retry")
+        tally.assert_not_called()
+        self.assertEqual(rv.PENDING, [])
+
+
+class EligibilityLookup(Base):
+    def test_failed_confirmation_lookup_keeps_the_tally(self):
+        for error in ("GET users/alice: HTTP 503", "GET search/issues: HTTP 504"):
+            with self.subTest(error=error):
+                review = report(11, created=NOW - dt.timedelta(hours=40), finding=rv.KIND_CONFIRM)
+                gh = GitHub([review], {11: ["alice"]})
+                with mock.patch.object(rv, "api", gh), mock.patch.object(rv, "comment") as tally, \
+                     mock.patch.object(rv.pv, "qualifies", return_value=(False, f"lookup failed ({error})")):
+                    self.assertEqual(rv.process(review, {"p-11"}, {}), "retry")
+                tally.assert_not_called()
+                self.assertNotIn("_votes", review)
+
+                with mock.patch.object(rv, "api", gh), mock.patch.object(rv, "comment") as tally, \
+                     mock.patch.object(rv.pv, "qualifies", return_value=(True, "contributor")):
+                    self.assertIsNone(rv.process(review, {"p-11"}, {}))
+                self.assertIn("Confirmations: 1/2 (@alice)", tally.call_args.args[1])
+
+    def test_failed_objection_lookup_holds_a_report_with_two_confirmations(self):
+        review = report(11, created=NOW - dt.timedelta(hours=40), finding=rv.KIND_CONFIRM)
+        gh = GitHub([review], {11: ["alice", "bob", "objector"]})
+
+        def api(path, *args, **kwargs):
+            result = gh(path, *args, **kwargs)
+            if path.startswith(f"repos/{rv.REPO}/issues/11/comments?"):
+                result[-1]["body"] = "/object the source says otherwise"
+            return result
+
+        with mock.patch.object(rv, "api", api), mock.patch.object(rv, "comment") as tally, \
+             mock.patch.object(rv.pv, "qualifies", side_effect=[
+                 (True, "contributor"), (True, "contributor"),
+                 (False, "lookup failed (GET users/objector: HTTP 503)"),
+             ]) as qualifies:
+            self.assertEqual(rv.process(review, {"p-11"}, {}), "retry")
+        qualifies.assert_any_call("objector", strict=False)
+        tally.assert_not_called()
+        self.assertNotIn("_votes", review)
+        self.assertEqual(rv.PENDING, [])
+
+
 class GroupedCommits(Base):
     """1 Dec: one commit per finding made ~90 pushes an hour to main. The findings of a pass go into one commit."""
 
