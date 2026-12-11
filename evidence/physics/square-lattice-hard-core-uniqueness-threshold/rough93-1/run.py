@@ -1,27 +1,9 @@
-"""Unified two-sided certified enclosure for the hard-core uniqueness threshold lambda_u(Z^2).
+"""Unified two-sided certified enclosure for the hard-core uniqueness threshold.
 
-Certifies lambda_u(Z^2) in [2.791, 5.234] = [2791/1000, 2617/500]:
-  1. Lower bound (lambda_u >= 2791/1000 = 2.791):
-     Uniform l_1 contraction (rho <= 1 - 2^{-16} = 65535/65536 < 1) for every
-     lambda' in (0, 2791/1000] on the relative-(Straight, Right, Left) Godsil-Weitz
-     telescoping self-avoiding-walk tree T_SAW, certified on lossless equitable
-     quotients at depths M = 14 (9,462 classes) and M = 16 (40,602 classes) using
-     24-round outward-rounded 50-digit mpmath.iv per-state reachable log-ratio
-     boxes [L_R(sigma), U_R(sigma)] on the boundary-reaching active tree A and
-     exact integer concave piecewise-linear Bellman-Perron potentials.
-  2. Upper bound (lambda_u <= 2617/500 = 5.234):
-     Exact finite-memory Peierls contour growth and rational geometric tail bound
-     in the framework of Blanca, Chen, Galvin, Randall, and Tetali (CPC 2019,
-     arXiv:1611.01115) at history window W = 34 (11,099,676 states), combining
-     the Hole-Filled No-Saddle Rule on (tilde{R}, C) (excluding 1x1 squares with
-     four label-0 corners) and 4-connectedness of tilde{R} and C (excluding
-     sealed finite K8-components of label-1 centers), with unweighted (s = 1)
-     exact int64 row verification A v <= (15801/10000) v and exact Fraction
-     Peierls series bound < 1/3.
-
-Floating-point operations are used strictly to propose candidate integer arrays;
-every proof inequality is verified in overflow-guarded int64, arbitrary-precision
-Python int / Fraction, and outward-rounded 50-digit mpmath.iv interval arithmetic.
+The lower endpoint 2.791 uses lossless Godsil-Weitz tree quotients, outward
+rounded interval bounds, and exact integer potential checks. The upper endpoint
+4.75562 uses the signed Manhattan contour automaton, exact integer block
+contraction, and a rational Peierls tail bound. See README.md for both proofs.
 """
 
 from array import array
@@ -1157,25 +1139,25 @@ import resource
 
 LOWER_BOUND_STR = "2.791"
 
-UPPER_BOUND_STR = "4.755645"
+UPPER_BOUND_STR = "4.75562"
 
-LAM_NUM = 4755645
+LAM_NUM = 475562
 
-LAM_DEN = 1000000
+LAM_DEN = 100000
 
 LOOP_LIMIT = 44
 
 WEIGHT_DEN = 100000
 
-RATE_NUM = 77445
+RATE_NUM = 774449
 
-RATE_DEN = 50000
+RATE_DEN = 500000
 
 SCALE_BITS = 38
 
 BLOCK_SIZE = 16
 
-MAX_STEPS = 160
+MAX_STEPS = 112
 
 CATALOGUE_PREFIX_DELTA = """
 a0000000000100100000000001k200200000000002i10000100000000100u10201s1020001q102000001l10000000000100u
@@ -2079,7 +2061,7 @@ def certify_block_contraction(straight, turn, power, w0, w1, w2, c, d,
             hi = min(lo + chunk, n_states)
             acc = w0_u * x[straight[lo:hi]] + w_lut[power[lo:hi]] * x[turn[lo:hi]]
             q_arr = acc // big_d
-            r_arr = acc % big_d
+            r_arr = acc - q_arr * big_d
             y[lo:hi] = q_arr * d_u + (r_arr * d_u + big_dm1) // big_d
         y[n_states] = 0
         x, y = y, x
@@ -2246,7 +2228,7 @@ def certify_refined_upper():
     return hi_frac
 
 if __name__ == "__main__":
-    lower = certify_lower_bound()
     upper = certify_refined_upper()
+    lower = certify_lower_bound()
     check(lower < upper, "endpoint order")
     print(json.dumps({"interval": [str(lower), str(upper)]}))
