@@ -1,7 +1,8 @@
 import OMAReductions.R_oeis_a201251_R1_H2_R1
+set_option maxRecDepth 100000 in
+section
 
 -- Step oeis-a201251.R1.H2.R1.H2
--- Credit: @shingokmg
 -- Method: kernel scan of r < 88799 with trial-division primality (verified table of primes below 300).
 
 namespace OMA.P_oeis_a201251_R1_H2_R1_H2
@@ -81,7 +82,7 @@ lemma chk_complete (m : ℕ) (hm : m.Prime) : ∀ L : List ℕ, (∀ p ∈ L, 2 
 
 def isP (m : ℕ) : Bool := decide (2 ≤ m) && decide (m < 90000) && chk m T
 
-lemma isP_iff (m : ℕ) (hb : m < 90000) : isP m = true ↔ m.Prime := by
+lemma isP_iff (m : ℕ) (hb : m < 90000 := by omega) : isP m = true ↔ m.Prime := by
   constructor
   · intro h
     simp only [isP, Bool.and_eq_true, decide_eq_true_eq] at h
@@ -95,13 +96,6 @@ lemma isP_iff (m : ℕ) (hb : m < 90000) : isP m = true ↔ m.Prime := by
   · intro hp
     simp only [isP, Bool.and_eq_true, decide_eq_true_eq]
     exact ⟨⟨hp.two_le, hb⟩, chk_complete m hp T T_two⟩
-
-lemma isP_sound (m : ℕ) (h : isP m = true) : m.Prime := by
-  have hb : m < 90000 := by
-    simp only [isP, Bool.and_eq_true, decide_eq_true_eq] at h; exact h.1.2
-  exact (isP_iff m hb).mp h
-
-
 
 def okR (r : ℕ) : Bool :=
   r == 5639 || !(isP r && isP (r + 2) && isP (r + 8) && isP (r + 12) && isP (r + 14) &&
@@ -119,31 +113,22 @@ lemma goFrom_sound : ∀ k a, goFrom a k = true → ∀ r, a ≤ r → r < a + k
     · exact h.1
     · exact goFrom_sound k (a + 1) h.2 r (by omega) (by omega)
 
-set_option maxRecDepth 100000 in
 lemma c0 : goFrom 0 10000 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c1 : goFrom 10000 10000 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c2 : goFrom 20000 10000 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c3 : goFrom 30000 10000 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c4 : goFrom 40000 10000 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c5 : goFrom 50000 10000 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c6 : goFrom 60000 10000 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c7 : goFrom 70000 10000 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 lemma c8 : goFrom 80000 8799 = true := by decide +kernel
 
 lemma all_ok (r : ℕ) (hr : r < 88799) : okR r = true := by
@@ -165,7 +150,7 @@ theorem OMA.solution : OMA.R_oeis_a201251_R1_H2_R1.H2 := by
   rcases h with h | h
   · exact h
   · exfalso
-    simp only [(isP_iff _ (by omega)).mpr p0, (isP_iff _ (by omega)).mpr p2, (isP_iff _ (by omega)).mpr p8,
-      (isP_iff _ (by omega)).mpr p12, (isP_iff _ (by omega)).mpr p14, (isP_iff _ (by omega)).mpr p18,
-      (isP_iff _ (by omega)).mpr p20] at h
+    simp only [(isP_iff _).mpr p0, (isP_iff _).mpr p2, (isP_iff _).mpr p8,
+      (isP_iff _).mpr p12, (isP_iff _).mpr p14, (isP_iff _).mpr p18,
+      (isP_iff _).mpr p20] at h
     simp at h

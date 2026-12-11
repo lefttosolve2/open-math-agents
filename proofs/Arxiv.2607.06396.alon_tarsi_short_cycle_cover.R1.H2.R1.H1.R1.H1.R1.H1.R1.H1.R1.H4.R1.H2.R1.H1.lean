@@ -11,16 +11,6 @@ import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Data.List.Perm.Basic
 import Mathlib.SetTheory.Cardinal.Finite
 
-namespace H1Disconnected
-open Finset SimpleGraph
-variable {V : Type*} [Fintype V] [DecidableEq V]
-variable (G : SimpleGraph V) [DecidableRel G.Adj]
-def Native (ss : List (Finset (Sym2 V))) : Prop :=
-  (∀ s ∈ ss, s ⊆ G.edgeFinset ∧ ∀ v, Even (s.filter (v ∈ ·)).card) ∧
-  (∀ e ∈ G.edgeFinset, ∃ s ∈ ss, e ∈ s)
-
-end H1Disconnected
-
 namespace H1Dispatch
 open SimpleGraph Finset
 
@@ -36,10 +26,6 @@ def NoTwoEven {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
   ¬ ∃ S T : Finset (Sym2 V), S ⊆ G.edgeFinset ∧ T ⊆ G.edgeFinset ∧ S ∪ T = G.edgeFinset ∧
     (∀ v, Even (S.filter (v ∈ ·)).card) ∧ (∀ v, Even (T.filter (v ∈ ·)).card)
-
-abbrev NativeCover {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
-  ∃ ss, H1Disconnected.Native G ss ∧ 5 * (ss.map Finset.card).sum ≤ 7 * G.edgeFinset.card
 
 end H1Dispatch
 
@@ -117,47 +103,7 @@ theorem cycleVertex_adj {V : Type*} {G : SimpleGraph V} {u : V}
     · rw [h, cycleVertex_succ p hc j]
       exact (p.toSubgraph_adj_getVert j.isLt).symm
 
-theorem orderedPentagon {V : Type*} {G : SimpleGraph V} {u : V}
-    (p : G.Walk u u) (hc : p.IsCycle) (hl : p.length = 5) :
-    ∃ f : Fin 5 ↪ V, Set.range f = p.toSubgraph.verts ∧
-      ∀ i j, p.toSubgraph.Adj (f i) (f j) ↔ j = i + 1 ∨ i = j + 1 := by
-  let e : Fin 5 ≃ Fin p.length := finCongr hl.symm
-  let f : Fin 5 ↪ V := e.toEmbedding.trans (cycleVertex p hc)
-  refine ⟨f, ?_, ?_⟩
-  · rw [← cycleVertex_range p hc]
-    ext v
-    constructor
-    · rintro ⟨i, rfl⟩
-      exact ⟨e i, rfl⟩
-    · rintro ⟨i, rfl⟩
-      obtain ⟨j, rfl⟩ := e.surjective i
-      exact ⟨j, rfl⟩
-  · intro i j
-    have hs (a : Fin 5) : polygonSucc (e a) = e (a+1) := by
-      apply Fin.ext
-      change (a.val+1) % p.length = (a+1).val
-      rw [hl]
-      simp [Fin.val_add]
-    change p.toSubgraph.Adj (cycleVertex p hc (e i)) (cycleVertex p hc (e j)) ↔ _
-    rw [cycleVertex_adj, hs i, hs j, e.injective.eq_iff, e.injective.eq_iff]
-
 end H1Prefix.CycleIndex
-
-namespace H1Prefix.FourSevenSeven
-open Finset SimpleGraph
-noncomputable def supportCut {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (S : Set V) : Finset (Sym2 V) := by
-  classical
-  exact G.edgeFinset.filter fun e => ∃ a b : V, e = s(a,b) ∧ a ∈ S ∧ b ∉ S
-
-def noSmallCyclicCut {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
-  ∀ S : Set V, (∃ (u : V) (p : G.Walk u u), p.IsCycle ∧ p.toSubgraph.verts ⊆ S) →
-    (∃ (v : V) (q : G.Walk v v), q.IsCycle ∧ q.toSubgraph.verts ⊆ Sᶜ) →
-    4 ≤ (supportCut G S).card
-
-end H1Prefix.FourSevenSeven
-
 
 namespace H1Dispatch
 
@@ -216,16 +162,7 @@ theorem triangleFree_h1_shapes (p : List Nat) (hs : p.sum ≤ 18) (he : p.sum % 
   have hlen : p.length ≤ 4 := by have hh := sum_at_least_of_each p 4 hk; omega
   exact List.mem_filter.mpr ⟨boundedParts_complete 4 4 18 p hlen hs hk hp,by simp [he,hn]⟩
 
-theorem dispatch_shape {P : List Nat → Prop} (p : List Nat) (hs : p.sum ≤ 18)
-    (he : p.sum % 2 = 0) (hk : ∀ k ∈ p, 4 ≤ k)
-    (hn : 2 ≤ (p.filter (fun k => k%2==1)).length)
-    (hp : p.Pairwise (· ≤ ·)) (branches : ∀ s ∈ shapeTable, P s) : P p :=
-  branches p (triangleFree_h1_shapes p hs he hk hn hp)
-
 end H1Dispatch
-
-
-
 
 namespace H1CoreFactorComponents
 open SimpleGraph
@@ -425,7 +362,6 @@ theorem core_sorted_factor_rings {V : Type*} [Fintype V] [DecidableEq V]
 
 end H1Dispatch
 
-
 namespace H1Dispatch
 open SimpleGraph Finset
 
@@ -472,10 +408,7 @@ def core_TwoActualRows {V : Type} [Fintype V] [DecidableEq V]
     S ∪ T = G.edgeFinset ∧ (∀ v, Even (S.filter (v∈·)).card) ∧
     (∀ v, Even (T.filter (v∈·)).card)
 
-
 end H1Dispatch
-
-
 
 namespace H1Dispatch
 open SimpleGraph Finset H1Prefix.CycleIndex
@@ -618,7 +551,6 @@ theorem core_actual_all_even_factor_two_rows {V : Type} [Fintype V] [DecidableEq
 
 end H1Dispatch
 
-
 namespace H1Dispatch
 open SimpleGraph Finset
 
@@ -647,7 +579,6 @@ theorem actual_factor_dispatch_no_two_even {V : Type} [Fintype V] [DecidableEq V
 
 end H1Dispatch
 
-
 namespace H1Dispatch
 open SimpleGraph Finset
 
@@ -668,11 +599,7 @@ theorem core_instantiate_small_factor {V : Type} [Fintype V] [DecidableEq V] [No
 
 end H1Dispatch
 
-
-
 open Finset SimpleGraph
-
-
 
 open Finset SimpleGraph
 
@@ -823,9 +750,7 @@ private theorem pm_avoids {V : Type} [Fintype V] (G : SimpleGraph V)
         rw [show H = G.deleteEdges {s(p,q)} by rfl, SimpleGraph.deleteEdges_adj]
         exact ⟨he, fun hf => hn (Set.mem_singleton_iff.mp hf)⟩
       rw [Sym2.eq_iff] at heq
-      rcases heq with ⟨h1,h2⟩ | ⟨h1,h2⟩
-      · exact mem_union_right _ (by rcases a with ⟨x,y⟩; simp_all)
-      · exact mem_union_right _ (by rcases a with ⟨x,y⟩; simp_all)
+      rcases heq with ⟨h1,h2⟩ | ⟨h1,h2⟩ <;> (exact mem_union_right _ (by rcases a with ⟨x,y⟩; simp_all))
   have hd : D.card ≤ 3 * U.ncard := by
     calc
       _ ≤ ∑ y ∈ U.toFinset, ((G.neighborFinset y).image (fun x => (x,y))).card :=
@@ -879,12 +804,8 @@ theorem main : OMA.R_Arxiv_2607_06396_alon_tarsi_short_cycle_cover_R1_H2_R1_H1_R
 
 end H1ShapeProofBank.H2
 
-
-
-
 open Finset SimpleGraph
 
--- Credit: @sovrana
 theorem OMA.solution : OMA.R_Arxiv_2607_06396_alon_tarsi_short_cycle_cover_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H4_R1_H2_R1.H1 := by
   intro V _ _ G _ hb hc he hNe hTri hN
   letI : Nonempty V := hNe

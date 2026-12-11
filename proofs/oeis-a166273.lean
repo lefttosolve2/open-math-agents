@@ -47,7 +47,7 @@ theorem f3 (N t : ℕ) : f N (3 * t) = -f N t := by
     show 4 * (3 : ℤ).natAbs = 12 from rfl, show (12 * N + 7) % 12 = 7 by omega]
   norm_num
 
-theorem f_neg (N a b : ℕ) (h : a + b = 12 * N + 7) : f N a = -f N b := by
+theorem f_neg (N a b : ℕ) (h : a + b = 12 * N + 7 := by omega) : f N a = -f N b := by
   unfold f
   have hm : (a : ℤ) % ((12 * N + 7 : ℕ) : ℤ) = (-(b : ℤ)) % ((12 * N + 7 : ℕ) : ℤ) := by
     rw [show (a : ℤ) = -b + ((12 * N + 7 : ℕ) : ℤ) by push_cast; omega, Int.add_emod_right]
@@ -82,11 +82,11 @@ theorem core (N : ℕ) : S4 N = A0 N + A1 N ∧ S6 N = S4 N + A2 N ∧
       refine Finset.sum_congr rfl fun t ht => ?_
       rw [Finset.mem_range] at ht
       show f N (2 * (2 * N + 1 - 1 - t) + 1) = _
-      rw [f_neg N (2 * (2 * N + 1 - 1 - t) + 1) (2 * (4 * N + 3 + t)) (by omega), f2]
+      rw [f_neg N (2 * (2 * N + 1 - 1 - t) + 1) (2 * (4 * N + 3 + t)), f2]
   · have e1 : ∀ t ∈ range (2 * N + 1), f N (3 * (2 * N + 1 - 1 - t) + 1) = f N (2 * N + 2 + t) :=
       fun t ht => by
         rw [Finset.mem_range] at ht
-        rw [f_neg N (3 * (2 * N + 1 - 1 - t) + 1) (3 * (2 * N + 2 + t)) (by omega), f3, neg_neg]
+        rw [f_neg N (3 * (2 * N + 1 - 1 - t) + 1) (3 * (2 * N + 2 + t)), f3, neg_neg]
     have e2 : ∀ t, f N (3 * t + 2) = -f N (4 * N + 3 + t) := fun t => by
       rw [← f_per N (3 * t + 2) (3 * (4 * N + 3 + t)) (by omega), f3]
     rw [h3, ← Finset.sum_range_reflect (fun t => f N (3 * t + 1)) (2 * N + 1),
@@ -94,20 +94,10 @@ theorem core (N : ℕ) : S4 N = A0 N + A1 N ∧ S6 N = S4 N + A2 N ∧
     simp only [f3, e2, Finset.sum_neg_distrib]
     ring
 
-theorem ev (N : ℕ) (h : N % 2 = 0) : S4 N = 2 * A0 N ∧ S6 N = A0 N := by
-  obtain ⟨a, b, c, d⟩ := core N
-  rw [c2, if_pos h] at c
-  constructor <;> linarith
-
 theorem od (N : ℕ) (h : N % 2 = 1) : S4 N = -2 * A0 N ∧ S6 N = -3 * A0 N := by
   obtain ⟨a, b, c, d⟩ := core N
   rw [c2, if_neg (by omega)] at c
   constructor <;> linarith
-
-theorem zi (n : ℕ) : S4 n = 0 ↔ S6 n = 0 := by
-  rcases Nat.mod_two_eq_zero_or_one n with h | h
-  · obtain ⟨a, b⟩ := ev n h; constructor <;> intro <;> linarith
-  · obtain ⟨a, b⟩ := od n h; constructor <;> intro <;> linarith
 
 theorem e6 (n : ℕ) :
     ∑ i ∈ range (2 * (3 * n + 1) + 2), jacobiSym i (4 * (3 * n + 1) + 3) = S6 n := by
