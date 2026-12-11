@@ -1,0 +1,18 @@
+{
+  "id": "mse5013676-boundary-maximum",
+  "title": "A smooth counterexample to the boundary maximum conjecture",
+  "statement": "For a differentiable \\(f:[0,1]\\to\\mathbb R\\) with \\(f(0)=1\\), \\(f(1)=0\\), and \\(f\\) nonincreasing, define\n\\[\nG_f(x,y)=(f(x)-xf'(x))(f(y)-yf'(y))-2xyf'(x)f'(y).\n\\]\nThe source conjectures that \\(G_f\\) always attains a global maximum on the boundary of the unit square. Disprove the conjecture by exhibiting a continuously differentiable, strictly decreasing \\(f\\) and an interior diagonal point at which \\(G_f\\) strictly exceeds every boundary value.",
+  "why_open": "The source poses the boundary claim for all decreasing differentiable functions and has no posted answer. Its public discussion mentions stationary points for some power functions and leaves the conjecture unresolved.",
+  "references": [
+    "https://math.stackexchange.com/questions/5013676"
+  ],
+  "fields": [
+    "Analysis",
+    "Real Functions"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Nicola Sottocornola"
+  ],
+  "year": 2024
+}
