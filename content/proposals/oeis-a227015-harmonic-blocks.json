@@ -1,0 +1,21 @@
+{
+  "id": "oeis-a227015-harmonic-blocks",
+  "title": "Closed form and generating functions for the harmonic means in A227015",
+  "statement": "Let $g(n)=n^3+n^2+n+1$. For $n\\ge1$ let $a(n)$ be the floor of the harmonic mean of every integer from $g(n-1)+1$ through $g(n)$, inclusive. Put $a(0)=0$ for the generating series.\n\nThe closed-form conjecture is equivalent to\n$$\na(n)=n^3-\\frac{n(n-1)}2+1+\\lfloor n/4\\rfloor+\\mathbf1_{\\{n=3\\}}\n\\quad(n\\ge1).\n$$\nThe ordinary and exponential generating-function conjectures, respectively, are\n$$\n\\sum_{n\\ge0}a(n)x^n=\n\\frac{2x+2x^2+8x^3+4x^4+5x^5+4x^6-2x^7+3x^8-3x^9+x^{10}}\n{(x-1)^4(1+x+x^2+x^3)}\n$$\nand\n$$\n\\sum_{n\\ge0} a(n)\\frac{x^n}{n!}\n=\\frac{e^{-x}}{24}\\left[e^x(6\\sin x+6\\cos x+4x^3-24)\n+e^{2x}(24x^3+60x^2+30x+15)+3\\right].\n$$\nThe associated recurrence is\n$$\na(n)=3a(n-1)-3a(n-2)+a(n-3)+a(n-4)-3a(n-5)+3a(n-6)-a(n-7).\n$$\nIts correct range is $n\\ge11$. It fails at each of the four preceding indices with a complete backward window, $n=7,8,9,10$.",
+  "why_open": "The OEIS entry labels the closed form and both generating functions as conjectural. The existing Left to Solve proof refutes the conjunction with the erroneous range of the recurrence. This formulation preserves the conjecture with the corrected range and gives independent targets for the identities about the defining harmonic means. The accompanying pull request provides complete proofs for review.",
+  "references": [
+    "https://oeis.org/A227015",
+    "https://lefttosolve.com/p/oeis-a227015",
+    "https://github.com/lefttosolve2/open-math-agents/pull/34846"
+  ],
+  "fields": [
+    "Sequences & Series",
+    "Number Theory"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Clark Kimberling",
+    "Franck Maminirina Ramaharo"
+  ],
+  "year": 2013
+}
