@@ -25,25 +25,17 @@ theorem modification382002 : ModificationClaim := by
       ← ENNReal.ofReal_mul (by norm_num), ← ENNReal.ofReal_add (by positivity) (by positivity)]
     apply ENNReal.ofReal_le_ofReal
     rw [h0, h1]
-    have := sq_le382002 (X' t ω) (Y' t ω) ((Y (t + h) ω - Y t ω) / h)
-    nlinarith [sq_nonneg ((Y (t + h) ω - Y t ω) / h - X' t ω),
-      sq_nonneg (X' t ω - (Y (t + h) ω - Y t ω) / h)]
-  have hlim : Tendsto (fun h : ℝ =>
-      2 * ∫⁻ ω, ENNReal.ofReal (((X (t + h) ω - X t ω) / h - X' t ω) ^ 2) ∂P +
-      2 * ∫⁻ ω, ENNReal.ofReal (((Y (t + h) ω - Y t ω) / h - Y' t ω) ^ 2) ∂P)
-      (𝓝[≠] 0) (𝓝 0) := by
-    have h1 := ENNReal.Tendsto.const_mul (hDX t) (Or.inr ENNReal.ofNat_ne_top : (0 : ENNReal) ≠ 0 ∨ (2 : ENNReal) ≠ ⊤)
-    have h2 := ENNReal.Tendsto.const_mul (hDY t) (Or.inr ENNReal.ofNat_ne_top : (0 : ENNReal) ≠ 0 ∨ (2 : ENNReal) ≠ ⊤)
-    simpa using h1.add h2
-  have hL : L = 0 := le_antisymm (ge_of_tendsto' hlim hbound) zero_le
+    exact sq_le382002 _ _ _
+  have hc : (0 : ENNReal) ≠ 0 ∨ (2 : ENNReal) ≠ ⊤ := Or.inr ENNReal.ofNat_ne_top
+  have hlim := (ENNReal.Tendsto.const_mul (hDX t) hc).add (ENNReal.Tendsto.const_mul (hDY t) hc)
+  have hL : L = 0 := le_antisymm (by simpa using ge_of_tendsto' hlim hbound) zero_le
   have hm : Measurable fun ω => ENNReal.ofReal ((X' t ω - Y' t ω) ^ 2) := by
     have := hX' t; have := hY' t
     fun_prop
   have hae := (lintegral_eq_zero_iff hm).1 hL
   filter_upwards [hae] with ω hω
   have h0 : (X' t ω - Y' t ω) ^ 2 ≤ 0 := ENNReal.ofReal_eq_zero.1 hω
-  have : X' t ω - Y' t ω = 0 := pow_eq_zero_iff (two_ne_zero) |>.1 (le_antisymm h0 (sq_nonneg _))
-  linarith
+  nlinarith [sq_nonneg (X' t ω - Y' t ω)]
 
 theorem not_indist382002 : ¬ IndistinguishableClaim := by
   intro h
@@ -61,16 +53,12 @@ theorem not_indist382002 : ¬ IndistinguishableClaim := by
     (fun _ => Filter.EventuallyEq.rfl)
     (fun t => by simp)
     (fun t => by
-      have h0 : ∫⁻ ω, ENNReal.ofReal (((0 - 0 : ℝ) / (0 : ℝ) - (if ω = t then (1 : ℝ) else 0)) ^ 2)
-          ∂(volume.restrict (Set.Icc (0 : ℝ) 1)) = 0 := by
-        rw [lintegral_congr_ae (g := fun _ => 0) ?_, lintegral_zero]
-        filter_upwards [hsing t] with ω hω
-        simp [hω]
-      simp only [sub_self, zero_div] at h0 ⊢
-      rw [show (fun _ : ℝ => ∫⁻ ω, ENNReal.ofReal ((0 - if ω = t then (1 : ℝ) else 0) ^ 2)
-          ∂(volume.restrict (Set.Icc (0 : ℝ) 1))) = fun _ => 0 from funext fun _ => by
-        simpa using h0]
-      exact tendsto_const_nhds)
+      apply tendsto_const_nhds.congr
+      intro h
+      symm
+      rw [lintegral_congr_ae (g := fun _ => 0) ?_, lintegral_zero]
+      filter_upwards [hsing t] with ω hω
+      simp [hω])
   obtain ⟨ω, hω⟩ := this.exists
   have := hω ω
   simp at this
