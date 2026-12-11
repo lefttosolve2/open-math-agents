@@ -3659,7 +3659,7 @@ def compute_certified_upper_bound():
     return P_hi
 
 
-def compute_certified_lower_bound(M_coarse=700, n_last_knots=600):
+def compute_certified_lower_bound(M_coarse=850, n_last_knots=700):
     """Certify P_lo <= P_* via Chen-Auffinger-Zeng / dual variational w===1 identity + Two-Sided Miracle ID4."""
     t_total = time.time()
     ts_rat = [Fraction(n, LOWER_Q) for n in LOWER_T_NUM]
@@ -3854,7 +3854,7 @@ def compute_certified_lower_bound(M_coarse=700, n_last_knots=600):
 def main():
     t_all = time.time()
     P_hi = compute_certified_upper_bound()
-    P_lo = compute_certified_lower_bound(M_coarse=700, n_last_knots=600)
+    P_lo = compute_certified_lower_bound(M_coarse=850, n_last_knots=700)
     assert np.isfinite(P_lo) and np.isfinite(P_hi) and 0.0 < P_lo < P_hi < 1.0
     lo_str, hi_str = float_to_outward_decimal(P_lo, P_hi, digits=12)
     w_exact = float(Fraction(hi_str) - Fraction(lo_str))

@@ -1,6 +1,6 @@
 # Certified Enclosure of the Sherrington–Kirkpatrick Ground-State Energy (Parisi Constant $P_*$)
 
-This adapts [PR 229324 by skippyssk](https://github.com/lefttosolve2/open-math-agents/pull/229324), commit 38803818faf481e241d0cbdb5a57c30da7e440b2 (Apache-2.0). The 40-step rational profile and interval recursions are the same. The upper grid spacing is halved, while the lower certificate is unchanged. Job 409 replayed the original enclosure in 511 seconds, and job 410 verified the narrower one in 594 seconds in the pinned network-disabled sandbox on compute-01.
+This adapts [PR 229324 by skippyssk](https://github.com/lefttosolve2/open-math-agents/pull/229324), commit 38803818faf481e241d0cbdb5a57c30da7e440b2 (Apache-2.0). The rational profiles and interval recursions are retained. The upper grid uses spacing $2^{-14}$. The lower calculation uses 850 bulk knots and 700 graded knots in the last interval.
 
 ## 1. Problem Statement and Certified Result
 
@@ -13,15 +13,15 @@ $$\partial_t \Psi_\gamma(t, x) + \frac{1}{2}\Big(\partial_{xx}\Psi_\gamma(t, x) 
 
 Running `run.py` on a single CPU core (Python 3.12 standard library + NumPy only; no `scipy`, no `mpmath`, no `math`/libm elementary functions) produces the certified two-sided enclosure:
 
-$$P_* \in \big[0.763166000803,\; 0.763166831799\big], \qquad \text{width} = 8.30996 \times 10^{-7} < 10^{-6},$$
+$$P_* \in \big[0.763166027062,\; 0.763166831799\big], \qquad \text{width} = 8.04737 \times 10^{-7} < 10^{-6},$$
 
 The interval meets the requested width. The claim uses the exact outward-rounded output of the verifier.
 
 | Component | Configuration | Certified Bound | 1-CPU Runtime (peak RAM: 240 MB) |
 | --- | --- | --- | --- |
-| Upper bound $P_* \le \mathcal{P}(\gamma_{40})$ | Rational $40$-RSB ($Q = 10^6$), $h = 2^{-14}$, $X_{\max} = 7.5$ | `0.763166831799` | Verified in job 553 |
-| Lower bound $P_{\mathrm{lo}} \le P_*$ | Rational $14$-RSB ($Q = 10^5$), $h = 3\cdot 2^{-14}$, $X_{\max} = 7.125$ | `0.763166000803` | Verified in job 553 |
-| **Combined enclosure (`claim.json`)** | Exact rational outward conversion (`Fraction`) | **`[0.763166000803, 0.763166831799]`** | **488 s in job 553** |
+| Upper bound $P_* \le \mathcal{P}(\gamma_{40})$ | Rational $40$-RSB ($Q = 10^6$), $h = 2^{-14}$, $X_{\max} = 7.5$ | `0.763166831799` | Verified in job 608 |
+| Lower bound $P_{\mathrm{lo}} \le P_*$ | Rational $14$-RSB ($Q = 10^5$), $h = 3\cdot 2^{-14}$, $X_{\max} = 7.125$ | `0.763166027062` | Verified in job 608 |
+| **Combined enclosure (`claim.json`)** | Exact rational outward conversion (`Fraction`) | **`[0.763166027062, 0.763166831799]`** | **540 s in job 608** |
 
 Every section below maps 1-to-1 to the numbered sections of `run.py` so a reviewer can verify every theorem and implementation detail line by line.
 
@@ -149,9 +149,9 @@ Applying Itô's formula to $(\Psi'')^2$, $(\Psi'')^3$, and $(\Psi''')^2$ on each
    $$B''(s) = \mathbb{E}[(\Psi'''')^2] + 6m_j^2\mathbb{E}[(\Psi'')^4] - 12m_j\mathbb{E}[\Psi''(\Psi''')^2] \ge -12m_j\widetilde{M}\,E(s) \ge -K\big(B'(s) + D_{[a,b]}\big), \qquad K := 12m_j\widetilde{M},$$
    because $g(s) := B'(s) + D_{[a,b]} = E(s) + (D_{[a,b]} - 2m_j C(s)) \ge E(s) \ge 0$! Hence $e^{Ks}(B'(s) + D_{[a,b]})$ is **monotone nondecreasing** on $[a, b]$.
 
-On each step $[t_j, t_{j+1}]$ partitioned into $n_j$ uniform subintervals $[u_q, u_{q+1}]$ (700 total coarse knots), `iv_trapz_ABC_coarse` computes rigorous $O(h_c^2)$ trapezoidal enclosures of $A(u_q), B(u_q), C(u_q)$ (with exact second-derivative trapezoidal remainders and certified exterior tails `M_ext_coarse[j]`). Applying the monotonicity of $e^{Ks}(B'(s)+D)$ via the Mean Value Theorem on $[u_{q-1}, u_{q+1}]$ (left-anchored slope lower bound $S_{\mathrm{lo}} \le B'(s)$) and $[u_q, u_{q+2}]$ (right-anchored slope upper bound $S_{\mathrm{hi}} \ge B'(s)$) encloses $B(s)$ on $[u_q, u_{q+1}]$ inside an exact piecewise-linear tube (`iv_int_tube_sq_up`), yielding an $O(\Delta u^4)$ certified upper bound `rem_bulk_hi` $\ge R_{\mathrm{bulk}}$.
+On each step $[t_j, t_{j+1}]$ partitioned into $n_j$ uniform subintervals $[u_q, u_{q+1}]$ (850 total coarse knots), `iv_trapz_ABC_coarse` computes rigorous $O(h_c^2)$ trapezoidal enclosures of $A(u_q), B(u_q), C(u_q)$ (with exact second-derivative trapezoidal remainders and certified exterior tails `M_ext_coarse[j]`). Applying the monotonicity of $e^{Ks}(B'(s)+D)$ via the Mean Value Theorem on $[u_{q-1}, u_{q+1}]$ (left-anchored slope lower bound $S_{\mathrm{lo}} \le B'(s)$) and $[u_q, u_{q+2}]$ (right-anchored slope upper bound $S_{\mathrm{hi}} \ge B'(s)$) encloses $B(s)$ on $[u_q, u_{q+1}]$ inside an exact piecewise-linear tube (`iv_int_tube_sq_up`), yielding an $O(\Delta u^4)$ certified upper bound `rem_bulk_hi` $\ge R_{\mathrm{bulk}}$.
 
-Finally, on the last interval $[t_{13}, 1 - 10^{-9}]$, `iv_compute_last_step_direct` directly integrates $\int_{t_{13}}^{1-10^{-9}} A(s)\sqrt{B(s)}\,ds$ on 600 graded knots uniform in $\sqrt{1 - s}$. At each knot $s_r$, $A(s_r), B(s_r), C(s_r)$ are enclosed on a 3-zone graded $x$-mesh resolving both the Gaussian peak $\sqrt{1 - s_r}$ and the $\tanh$ width $1/m_{13}$ using exact closed-form `iv_last_step_W_Z4_interval` chord bounds. On each subinterval $[s_r, s_{r+1}]$, Miracle Identity 4 provides a piecewise-linear lower envelope $b(u) \le B(s_r + u)$, concave $\sqrt{b(u)}$ is bounded below by its chord, and $A(s_r + u) = A(s_{r+1}) + m_{13}\int_u^{\Delta s} B(s_r + v)\,dv$ is accumulated right-to-left to certify `I_last_lo` $\le \int_{t_{13}}^{1-10^{-9}} A(s)\sqrt{B(s)}\,ds$.
+Finally, on the last interval $[t_{13}, 1 - 10^{-9}]$, `iv_compute_last_step_direct` directly integrates $\int_{t_{13}}^{1-10^{-9}} A(s)\sqrt{B(s)}\,ds$ on 700 graded knots uniform in $\sqrt{1 - s}$. At each knot $s_r$, $A(s_r), B(s_r), C(s_r)$ are enclosed on a 3-zone graded $x$-mesh resolving both the Gaussian peak $\sqrt{1 - s_r}$ and the $\tanh$ width $1/m_{13}$ using exact closed-form `iv_last_step_W_Z4_interval` chord bounds. On each subinterval $[s_r, s_{r+1}]$, Miracle Identity 4 provides a piecewise-linear lower envelope $b(u) \le B(s_r + u)$, concave $\sqrt{b(u)}$ is bounded below by its chord, and $A(s_r + u) = A(s_{r+1}) + m_{13}\int_u^{\Delta s} B(s_r + v)\,dv$ is accumulated right-to-left to certify `I_last_lo` $\le \int_{t_{13}}^{1-10^{-9}} A(s)\sqrt{B(s)}\,ds$.
 
 ---
 
