@@ -1,0 +1,17 @@
+{
+  "id": "mse3966780-subadditive-ratios",
+  "title": "Subadditivity does not give a uniform bound on input ratios",
+  "statement": "Let \\(f:[0,\\infty)\\to[0,\\infty)\\) be continuous, strictly increasing, and subadditive with \\(f(0)=0\\). The question asks whether \\(f(x)\\le\\alpha f(y)\\) implies \\(x\\le\\alpha y\\) for \\(0\\le\\alpha<1\\), and what additional condition gives that implication.\n\nConstruct such a function for which, at the fixed multiplier \\(\\alpha=3/4\\), no uniform \\(\\beta<1\\) gives \\(f(x)\\le\\alpha f(y)\\Rightarrow x\\le\\beta y\\). Prove that the bound with \\(\\beta=\\alpha\\) for all \\(0\\le\\alpha<1\\) is equivalent to \\(\\alpha f(y)\\le f(\\alpha y)\\) for all such \\(\\alpha\\) and all \\(y\\ge0\\).",
+  "why_open": "The source conjectures the scaling implication and has no posted proof or counterexample. The counterexample uses separated scales to disprove even a uniform bound with a larger multiplier.",
+  "references": [
+    "https://math.stackexchange.com/questions/3966780"
+  ],
+  "fields": [
+    "Real Functions"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "mark haokip"
+  ],
+  "year": 2020
+}
