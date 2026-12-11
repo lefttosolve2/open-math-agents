@@ -1,0 +1,18 @@
+{
+  "id": "mse4567487-exponential-positive-root",
+  "title": "Exact existence threshold for a positive root of a two-exponential equation",
+  "statement": "Let $0\\lt a\\lt1$ and $0\\lt b\\lt1/2$, and define $f(x)=2(1+a)^x-2^x(a^{bx}+a^{(1-b)x})$. Is there a positive real root if and only if $b\\lt(\\log(1+a)-\\log 2)/\\log a$?",
+  "why_open": "The source conjectures the threshold from numerical roots and a comparison of the largest exponential bases. No answer or comment supplies the threshold proof.",
+  "references": [
+    "https://math.stackexchange.com/questions/4567487"
+  ],
+  "fields": [
+    "Real Functions",
+    "Analysis"
+  ],
+  "authors": [
+    "Andreas"
+  ],
+  "year": 2022,
+  "proposer": "JJYYY-JJY"
+}
