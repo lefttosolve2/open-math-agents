@@ -1,0 +1,18 @@
+{
+  "id": "mse4701036-triangle-deficits",
+  "title": "Sharp lower bounds for the three triangle deficits",
+  "statement": "Let $a\\le b\\le c$ be the side lengths of a nondegenerate triangle, with semiperimeter $s$ and area $A$. The three deficits $a+b-c$, $c+a-b$, and $b+c-a$ are bounded below by $8A^2/s^3$, $16A^2/s^3$, and $18A^2/s^3$, respectively. The first inequality is strict. Equality in the second holds exactly for triangles similar to $(2,3,3)$, and equality in the third holds exactly for equilateral triangles.\n\nIf $a^2+b^2=c^2$, the respective lower bounds improve to $(6+4\\sqrt2)A^2/s^3$, $(11+5\\sqrt5)A^2/s^3$, and $(14+10\\sqrt2)A^2/s^3$. Equality in the first and third right-triangle bounds holds exactly when $a=b$. Equality in the middle right-triangle bound holds exactly when $(s-a)/s=(\\sqrt5-1)/2$.",
+  "why_open": "The original question gives experimental bounds for the middle and largest deficits and proposes three sharper constants for right triangles. It asks for proofs of the middle and largest general bounds. The accompanying proof settles the six inequalities and their nondegenerate equality cases.",
+  "references": [
+    "https://math.stackexchange.com/questions/4701036/conjecture-explicit-lower-bounds-for-triangle-inequalities",
+    "https://math.stackexchange.com/questions/4700151/does-every-triangle-satisfy-ab-c-ge-8s-sum-k-1-inftyc-k-left-fraca/4700238"
+  ],
+  "fields": [
+    "Geometry"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Nilotpal Kanti Sinha"
+  ],
+  "year": 2023
+}
