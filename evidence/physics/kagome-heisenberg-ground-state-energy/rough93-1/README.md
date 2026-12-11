@@ -1,8 +1,6 @@
-# A lower bound on the kagome Heisenberg energy
+# Certified kagome Heisenberg ground-state energy enclosure
 
-The enclosure is [-135067/300000, -81/200]. Its lower endpoint improves the pending -0.450225 by 1/600000. The upper endpoint is reproduced from the original exact tile calculation. The cluster, lattice averaging, and residual arithmetic are from Hrishikesh Huilgolkar's PR #241386 at commit `4f5dd2ca6df4755156fabf2cb661b19898982142`. [Original verifier and proof](https://github.com/lefttosolve2/open-math-agents/pull/241386)
-
-The verifier increases the cluster threshold by 1/1200000 and uses one numerical-library thread. The cluster and its coefficients are unchanged. A larger threshold, 29871/1200000, failed the numerical Cholesky proposal. The lower threshold 29866/1200000 passed the exact residual checks in the official sandbox on compute-01 in 363 seconds.
+The claimed interval is [-135067/300000, -8463/20000]. Both endpoints are in units of the nearest-neighbour coupling. The lower endpoint reuses the exact 18-site computation from this draft, adapted from [hrishikeshio PR 241386](https://github.com/lefttosolve2/open-math-agents/pull/241386) at commit 4f5dd2ca6df4755156fabf2cb661b19898982142. The new 24-site variational certificate improves the upper endpoint from -0.405 to -0.42315. The literature reports a tighter upper bound from larger DMRG tiles.
 
 ## 1. Lower Bound: $SU(2)$- and $D_3 \times \mathbb{Z}_2$-Reduced Dual Certificate via Exact Schur Assembly
 
@@ -32,19 +30,13 @@ $$e_0 \ge 2\lambda_0 - \frac{1}{2} = -\frac{135067}{300000}.$$
 
 ---
 
-## 2. Upper Bound: Exact Integer Tileable Singlet-Symmetry State ($e_0 \le -81/200$)
+## 2. Exact upper certificate on a 24-site tile
 
-Consider the $2 \times 3$ unit-cell kagome patch ($N = 18$ sites, $E_{\mathrm{in}} = 27$ internal nearest-neighbour bonds). Translated copies of this $2 \times 3$ rectangle tile $\Lambda_{6k}$ ($k \ge 1$) with pairwise disjoint site sets (`run.py` checks this partition explicitly on $\Lambda_6$, covering all $108$ sites).
+The kagome coordinates of Section 1 have three sites per cell. A site with coordinates $(u,v)$ has cell coordinates $(m,n)=(\lfloor u/2\rfloor,\lfloor v/2\rfloor)$ and sublattice $(u\bmod 2,v\bmod 2)$. The translations $(8,0)$ and $(2,1)$ in cell coordinates have index eight. The quotient label is $(m-2n)\bmod 8$. The program verifies that the 24 listed sites realize every pair of quotient label and valid sublattice once, hence these translates partition the plane. They also partition every periodic cell torus of side divisible by eight. Scanning the three positive nearest-neighbour displacements counts every internal bond once and gives 38 bonds.
 
-On this $18$-site patch we form a variational state
-$$|\psi\rangle = \sum_{s \in \mathcal{S}} c_s \bigl(|s\rangle - |\bar{s}\rangle\bigr), \qquad c_s \in \mathbb{Z} \setminus \{0\},$$
-where $|\mathcal{S}| = 8{,}000$ distinct bitmasks $s$ each have Hamming weight $9$ ($S_z = 0$) and $s < \bar{s} = s \oplus (2^{18}-1)$. By construction:
-- $S_z^{\mathrm{tot}} |\psi\rangle = 0$ $\implies$ $\langle \psi | \sigma_i^x | \psi \rangle = \langle \psi | \sigma_i^y | \psi \rangle = 0$ for every site $i$,
-- $\tau |\psi\rangle = -|\psi\rangle$ $\implies$ $\langle \psi | \sigma_i^z | \psi \rangle = -\langle \psi | \sigma_i^z | \psi \rangle = 0$ for every site $i$.
+On a tile, use the integer state $\psi=\sum_s c_s(|s\rangle+|\bar s\rangle)$ with 12 occupied bits and one representative per complement pair. The fixed magnetization forces the $x$ and $y$ spin expectations to vanish. Spin-flip invariance forces the $z$ expectation to vanish. Every intertile bond therefore has zero expectation on the product of translated tile states. The existence of the thermodynamic limit gives $e_0\le\langle\psi,H_{\rm tile}\psi\rangle/(24\langle\psi,\psi\rangle)$.
 
-Hence $\langle \psi | \mathbf{S}_i | \psi \rangle = \mathbf{0}$ on all $18$ sites, so on the product state $|\Psi_L\rangle = |\psi\rangle^{\otimes (L^2/6)}$ over $\Lambda_L$ ($6 \mid L$), **every bond crossing between distinct $2 \times 3$ tiles has exact expectation $\langle \mathbf{S}_i \cdot \mathbf{S}_j \rangle = \langle \mathbf{S}_i \rangle \cdot \langle \mathbf{S}_j \rangle = 0$**. Therefore,
-$$e_0 \le \frac{\langle \psi | H_{\mathrm{patch}} | \psi \rangle}{18\,\langle \psi | \psi \rangle} = \frac{\langle \psi | 4 H_{\mathrm{patch}} | \psi \rangle}{72\,\langle \psi | \psi \rangle},$$
-where $4 H_{\mathrm{patch}} = \sum_{\langle ij\rangle \in E_{\mathrm{in}}} (2 P_{ij} - I)$ is purely integer-valued. `run.py` computes both numerator and denominator in exact arbitrary-precision Python integers and certifies $e_0 \le -0.40502564 < -81/200 = -0.405$.
+The checker uses 64 floating-point Lanczos steps to propose a vector. It rounds and checks integer amplitudes $|c_s|\le8191$. Each bond of $4H_{\rm tile}=\sum(2P_{ij}-I)$ adds $c_s^2$ if the two bits agree, or $2c_sc_{s'}-c_s^2$ if they differ, with the swapped state $s'$ reduced to its complement representative. Both the full norm and full numerator have the same factor of two from complement pairs, so the final ratio uses the summed representative terms directly. The checker bounds the exact signed numerator accumulation by $3\cdot 38\binom{23}{12}8191^2<2^{63}$ and verifies the resulting rational energy against the upper endpoint. Any proposed integer vector passing the exact energy check certifies the inequality.
 
 ---
 
@@ -58,13 +50,10 @@ No floating-point value is trusted anywhere in the final certification (`run.py`
    $$R_{ii} - \sum_{j \ne i} |R_{ij}| > 0 \quad \forall i, \qquad R = S_L^2 A_b - L_{\mathrm{int}} L_{\mathrm{int}}^T.$$
    By Gershgorin's circle theorem, $R \succ 0$; since $L_{\mathrm{int}} L_{\mathrm{int}}^T \succeq 0$, $A_b \succ 0$ follows identically.
 4. **Sequential peak-RAM discipline:** Blocks are verified largest-first (`E1+`, `E1-`, `A1+`, `A1-`, `A2+`, `A2-`) and freed via `gc.collect()`, updating the Cholesky lower panel in `512`-row strips and recomputing orbit permutations on the fly from the $153$ pair transpositions. Measured single-core execution (`OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python -O run.py`): `178.83 s` wall time, `1319.2 MB` peak working set (well within the `600 s` / `2048 MB` limits).
-   - **Verified Gershgorin margins** ($\min_i(R_{ii}-\sum_{j\ne i}|R_{ij}|)$): `E1+`: `+401,315,392,762`; `E1-`: `+402,601,774,249`; `A1+`: `+237,408,620,001`; `A1-`: `+238,664,665,912`; `A2+`: `+618,967,558,602`; `A2-`: `+626,012,974,116`.
 
 ---
 
-## 4. Independent Verification & Falsification Tests
 
-- Independently verified the exact $p6m$-orbit averaging identity by brute-force summation over all $|G_6| = 432$ group elements on the actual $L = 6$ periodic kagome torus ($108$ sites, $216$ NN bonds): exact cancellation of all non-NN words and exact NN weight `1/2`.
-- Independently verified on `A1+` and `E1+` that our Schur-reduced `A32` assembly matches naive full-orbit `U_b^T M U_b` assembly with `0` integer discrepancy.
-- Independently verified in full $2^{18}$-state integer arithmetic that the $8{,}000$-pair `2x3` upper-bound state satisfies $\langle \psi | \sigma_i^\alpha | \psi \rangle = 0$ for all $i \in \{0,\dots,17\}$ and $\alpha \in \{x,y,z\}$.
-- Falsification check under `python -O`: perturbing `LAM0_NUM` upward to `1992/80000` causes verification to raise and exit with nonzero status.
+Run the evidence with the desk one-core, no-network checker.
+
+The official compute-01 sandbox replay reproduced both endpoints in 322 seconds (job 765). Its computed tile energy was -881158561763/2082327426576.
