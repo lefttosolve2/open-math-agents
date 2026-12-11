@@ -3,9 +3,7 @@ import Mathlib
 
 theorem OMA.solution : type_of% @OMA.S_arxiv_2304_11368.main := by
   intro k σ β hσ hβ
-  have hσ0 : 0 < σ := by
-    have : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-    linarith
+  have hσ0 : 0 < σ := by linarith [k.cast_nonneg (α := ℝ)]
   have hK0 : 0 < 2 * σ / β := by positivity
   refine ⟨2 ^ σ * (max 1 (2 * σ / β)) ^ σ, by positivity, ?_⟩
   intro m ε hm hε hε2 i ρ x hi hρ0 hρσ hx
@@ -13,39 +11,26 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2304_11368.main := by
   push_cast at hε2 hx ⊢
   have hM2 : (2 : ℝ) ≤ m := by exact_mod_cast hm
   have hiM : (i : ℝ) + 2 ≤ m := by exact_mod_cast hi
+  have hi0 : (0 : ℝ) ≤ i := i.cast_nonneg
   have hM0 : (0 : ℝ) < m := by linarith
-  have hε1 : ε ≤ 1 / 4 := by
-    have : (2 * (m : ℝ))⁻¹ ≤ 1 / 4 := by
-      rw [inv_le_comm₀ (by positivity) (by norm_num)]
-      linarith
-    linarith
+  have hε1 : ε ≤ 1 / 4 :=
+    hε2.trans (by rw [inv_le_comm₀ (by positivity) (by norm_num)]; linarith)
   set u := 1 - (1 - ε) * ((i : ℝ) + 1) / m with hu
   set w := 1 - (1 - ε) * (i : ℝ) / m with hw
   have hwu : w = u + (1 - ε) / m := by
     rw [hu, hw]
     ring
+  have hδ : 0 ≤ (1 - ε) / (m : ℝ) := div_nonneg (by linarith) hM0.le
+  have hδ1 : (1 - ε) / (m : ℝ) ≤ 1 / m := div_le_div_of_nonneg_right (by linarith) hM0.le
   have hu1 : 1 / (m : ℝ) ≤ u := by
     rw [hu, div_le_iff₀ hM0, sub_mul, div_mul_cancel₀ _ hM0.ne']
-    have hi0 : (0 : ℝ) ≤ i := Nat.cast_nonneg i
     nlinarith
   have hupos : 0 < u := lt_of_lt_of_le (by positivity) hu1
   have hule : u ≤ 1 := by
-    rw [hu]
-    have hi0 : (0 : ℝ) ≤ i := Nat.cast_nonneg i
-    have : 0 ≤ (1 - ε) * ((i : ℝ) + 1) / m := by
-      apply div_nonneg _ hM0.le
-      apply mul_nonneg <;> linarith
+    have : 0 ≤ (1 - ε) * ((i : ℝ) + 1) / m := div_nonneg (mul_nonneg (by linarith) (by linarith)) hM0.le
     linarith
-  have hw2 : w ≤ 2 * u := by
-    have : (1 - ε) / (m : ℝ) ≤ 1 / m := by
-      apply div_le_div_of_nonneg_right _ hM0.le
-      linarith
-    rw [hwu]
-    linarith
-  have hwpos : 0 < w := by
-    rw [hwu]
-    have : 0 ≤ (1 - ε) / (m : ℝ) := div_nonneg (by linarith) hM0.le
-    linarith
+  have hw2 : w ≤ 2 * u := by linarith
+  have hwpos : 0 < w := by linarith
   set q := ε * (2 * (m : ℝ))⁻¹ with hq
   have hq0 : 0 < q := by positivity
   set D := -(σ * ε / β) * Real.log u - -(σ * ε / β) * Real.log w with hDdef
@@ -63,27 +48,21 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2304_11368.main := by
           ring
       _ ≤ (σ * ε / β) * (1 / m / u) := by
           gcongr
-          linarith
       _ = (2 * σ / β) * q / u := by
           rw [hq]
           field_simp
-  have hD0 : 0 ≤ D := by
-    rw [hDdef]
-    linarith [hx.1, hx.2]
+  have hD0 : 0 ≤ D := by linarith [hx.1, hx.2]
   have hE : Real.exp (-β * x / ε) ≤ w ^ σ := by
     rw [Real.rpow_def_of_pos hwpos]
     apply Real.exp_le_exp.mpr
-    have hx1 : -(σ * ε / β) * Real.log w ≤ x := hx.1
     have h3 : -(σ * ε) * Real.log w ≤ β * x := by
-      have := mul_le_mul_of_nonneg_left hx1 hβ.le
+      have := mul_le_mul_of_nonneg_left hx.1 hβ.le
       rwa [show β * (-(σ * ε / β) * Real.log w) = -(σ * ε) * Real.log w by field_simp] at this
     rw [div_le_iff₀ hε]
     nlinarith
-  have hKmax : (2 * σ / β) ^ ρ ≤ (max 1 (2 * σ / β)) ^ σ := by
-    calc (2 * σ / β) ^ ρ ≤ (max 1 (2 * σ / β)) ^ ρ :=
-          Real.rpow_le_rpow hK0.le (le_max_right _ _) hρ0
-      _ ≤ (max 1 (2 * σ / β)) ^ σ :=
-          Real.rpow_le_rpow_of_exponent_le (le_max_left _ _) hρσ
+  have hKmax : (2 * σ / β) ^ ρ ≤ (max 1 (2 * σ / β)) ^ σ :=
+    (Real.rpow_le_rpow hK0.le (le_max_right _ _) hρ0).trans
+      (Real.rpow_le_rpow_of_exponent_le (le_max_left _ _) hρσ)
   have hu_pow : u ^ (σ - ρ) ≤ 1 := Real.rpow_le_one hupos.le hule (by linarith)
   calc D ^ ρ * Real.exp (-β * x / ε)
       ≤ ((2 * σ / β) * q / u) ^ ρ * (2 * u) ^ σ := by
