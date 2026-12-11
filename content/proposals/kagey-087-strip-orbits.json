@@ -1,0 +1,18 @@
+{
+  "id": "kagey-087-strip-orbits",
+  "title": "Counting strip triangulations up to rotations and reflections",
+  "statement": "For every positive integer n, count partitions of the 1 by n grid rectangle into nondegenerate triangles with lattice vertices, up to rotations and reflections of the rectangle. Unused lattice points are allowed. Let F(n) be the oriented count. Prove that the orbit count is (F(n) + 2*3^(n-1) + E(n))/4, where E(n) is 2*F(n/2) for even n and zero for odd n. The oriented count is R(n,n), where R(0,0)=1. When a+b>0, R(a,b) is the sum of R(i,b) over i from 0 to a-1 plus the sum of R(a,j) over j from 0 to b-1.",
+  "why_open": "This is the strip case of related question 1 in Peter Kagey's Problem 87. Kagey gives the 2 by 1 example, and the cited Code Golf discussion solves the oriented count for arbitrary length. Searches found no prior formula for the number up to the rotation and reflection action for arbitrary strip length.",
+  "references": [
+    "https://peterkagey.com/problems/087/",
+    "https://codegolf.stackexchange.com/questions/176646/partitioning-the-grid-into-triangles/176652"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Geometry"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "proposer": "JJYYY-JJY"
+}
