@@ -1,0 +1,18 @@
+{
+  "id": "mse3983516-analytic-matrix-openness",
+  "title": "Does multiplication by an almost everywhere full-rank analytic matrix define an open map?",
+  "statement": "Let $g:\\mathbb R^m\\to\\mathbb R^{n\\times k}$ be real analytic with $k\\ge n+1$. Suppose $g(x)$ has rank at least one everywhere and rank $n$ for Lebesgue-almost every $x$. Is the map $h(x,a)=g(x)a$ from $\\mathbb R^m\\times\\mathbb R^k$ to $\\mathbb R^n$ open? Does the conclusion hold under the additional hypothesis that the differential of $g$ has full rank almost everywhere?",
+  "why_open": "The post asks both the basic question and the version with a full-rank differential almost everywhere. The original discussion has no answers and no prior resolution of either version was found.",
+  "references": [
+    "https://math.stackexchange.com/questions/3983516"
+  ],
+  "fields": [
+    "Analysis",
+    "Linear Algebra"
+  ],
+  "authors": [
+    "trenta3"
+  ],
+  "year": 2021,
+  "proposer": "JJYYY-JJY"
+}
