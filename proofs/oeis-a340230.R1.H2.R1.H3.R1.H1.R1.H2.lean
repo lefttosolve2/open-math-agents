@@ -101,38 +101,6 @@ theorem odd_anchor {n : ℕ} (hn : n ≠ 0) (hodd : ¬ 2 ∣ n) (hB : n ≤ B) :
   simpa using (@check_sound oddCandidate oddPrimes 3 B 1 n (by decide) (by decide)
     hR hn hB (by decide))
 
-/-- Cases for a nonsquare odd start, using its odd last term. -/
-theorem even_tau_odd_start {q K : ℕ} (hq : q ≠ 0) (ho : ¬2 ∣ q) (hB : q ≤ B)
-    (hτ : q.divisors.card = 64*K) (hk : 2 ∣ K) :
-    K ∈ [2,4,6,8,10,12,14,16,18,20,24] := by
-  have h := odd_anchor hq ho hB
-  simp only [oddCandidate, decide_eq_true_eq, hτ] at h
-  simpa using h.1 (by omega)
-
-/-- Cases for a nonsquare even start. The offset five is odd and 3 divides K. -/
-theorem even_tau_even_start {q K : ℕ} (hq : q ≠ 0) (ho : ¬2 ∣ q) (hB : q ≤ B)
-    (hτ : q.divisors.card = 32*K) (hk : 6 ∣ K) :
-    K ∈ [6,12,18,24,30,36,42,48] := by
-  have h := odd_anchor hq ho hB
-  simp only [oddCandidate, decide_eq_true_eq, hτ] at h
-  simpa using h.2.1 (by omega)
-
-/-- Cases for odd divisor counts divisible by 3 at an odd start. -/
-theorem odd_tau_odd_start {q K : ℕ} (hq : q ≠ 0) (ho : ¬2 ∣ q) (hB : q ≤ B)
-    (hτ : q.divisors.card = 64*K) (hk : 3 ∣ K) (hk' : K%2 = 1) :
-    K ∈ [3,9,15,21] := by
-  have h := odd_anchor hq ho hB
-  simp only [oddCandidate, decide_eq_true_eq, hτ] at h
-  simpa using h.2.2.1 (by omega) (by simpa using hk')
-
-/-- Cases for odd divisor counts divisible by 3 at an even start. -/
-theorem odd_tau_even_start {q K : ℕ} (hq : q ≠ 0) (ho : ¬2 ∣ q) (hB : q ≤ B)
-    (hτ : q.divisors.card = 32*K) (hk : 3 ∣ K) (hk' : K%2 = 1) :
-    K ∈ [3,9,15,21,27,45] := by
-  have h := odd_anchor hq ho hB
-  simp only [oddCandidate, decide_eq_true_eq, hτ] at h
-  simpa using h.2.2.2 (by omega) (by simpa using hk')
-
 end A340230.AnchorClasses
 
 namespace A340230.AnchorClasses
@@ -184,38 +152,6 @@ theorem square_ne_five_mod_eight (r : ℕ) : (r*r)%8 ≠ 5 := by
   have h : r%8 < 8 := Nat.mod_lt _ (by decide)
   interval_cases (r % 8) <;> decide
 
-/-- The divisor count at the start of a seven-term run belongs to this
-specific finite list. -/
-theorem classes_of_run {m K : ℕ} (hm : 0 < m) (hB : m+6 ≤ B)
-    (h : ∀ i < 7, (m+i).divisors.card = 2^i * K) :
-    K ∈ [2,3,4,6,8,9,10,12,14,15,16,18,20,21,24,27,30,36,42,45,48] := by
-  have hK (hk : K%2 = 1) : m%8 ≠ 5 := by
-    have ht : m.divisors.card = K := by simpa using h 0 (by decide)
-    obtain ⟨r, hr⟩ := square_of_odd_tau (by omega : m ≠ 0) (ht ▸ hk)
-    rw [hr]
-    exact square_ne_five_mod_eight r
-  by_cases hodd : m%2 = 1
-  · have ho : ¬2 ∣ m+6 := by omega
-    have ht : (m+6).divisors.card = 64*K := by simpa using h 6 (by decide)
-    by_cases hk : 2 ∣ K
-    · have := even_tau_odd_start (by omega) ho hB ht hk
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at this ⊢
-      omega
-    · have hk' : K%2 = 1 := by omega
-      have := odd_tau_odd_start (by omega) ho hB ht (three_dvd_tau_start (hK hk') h) hk'
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at this ⊢
-      omega
-  · have ho : ¬2 ∣ m+5 := by omega
-    have ht : (m+5).divisors.card = 32*K := by simpa using h 5 (by decide)
-    have hd := three_dvd_tau_start (by omega : m%8 ≠ 5) h
-    by_cases hk : 2 ∣ K
-    · have := even_tau_even_start (by omega) ho (by omega) ht (by omega)
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at this ⊢
-      omega
-    · have := odd_tau_even_start (by omega) ho (by omega) ht hd (by omega)
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at this ⊢
-      omega
-
 end A340230.AnchorClasses
 end
 
@@ -250,18 +186,6 @@ theorem prime_of_two {n : ℕ} (h : n.divisors.card = 2) : n.Prime := by
   simp only [Finset.mem_insert, Finset.mem_singleton] at mem
   omega
 
-private theorem one_of_one {n : ℕ} (h : n.divisors.card = 1) : n = 1 := by
-  have hn : n ≠ 0 := by intro f; simp_all
-  by_contra f
-  have subset : ({1,n} : Finset ℕ) ⊆ n.divisors := by
-    intro d hd
-    rcases Finset.mem_insert.mp hd with rfl | hd
-    · simp [hn]
-    · obtain rfl := Finset.mem_singleton.mp hd
-      simp [hn]
-  have := Finset.card_le_card subset
-  simp [h, Ne.symm f] at this
-
 private theorem tau_pow_mul {p e u : ℕ} (hp : Nat.Prime p) (hu : ¬p ∣ u) :
     (p^e*u).divisors.card = (e+1)*u.divisors.card := by
   rw [((hp.coprime_iff_not_dvd.mpr hu).pow_left e).card_divisors_mul,
@@ -275,132 +199,6 @@ private theorem three_dvd_tau_four {n : ℕ} (h : n % 8 = 4) :
   calc
     3 ∣ (2^2*(n/4)).divisors.card := by rw [tau_pow_mul Nat.prime_two odd]; simp
     _ = n.divisors.card := by rw [←eq]
-
-/-- A factor with exact 2-adic valuation two would contribute three to its divisor count. -/
-theorem mod_eight {m : ℕ} (hr : Run m) (h : m.divisors.card = 2) : m % 8 = 5 := by
-  have ex (i : ℕ) (hi : i < 7) : (m+i)%8 ≠ 4 := by
-    intro hv
-    have ht := three_dvd_tau_four hv
-    rw [hr i hi, h] at ht
-    interval_cases i <;> norm_num at ht
-  have h0 := ex 0 (by decide)
-  have h1 := ex 1 (by decide)
-  have h2 := ex 2 (by decide)
-  have h3 := ex 3 (by decide)
-  have h4 := ex 4 (by decide)
-  have h5 := ex 5 (by decide)
-  have h6 := ex 6 (by decide)
-  omega
-
-/-- The first two required divisor counts give two simultaneous primes. -/
-theorem two_primes {m : ℕ} (hr : Run m) (h : m.divisors.card = 2) :
-    m.Prime ∧ ((m+1)/2).Prime := by
-  refine ⟨prime_of_two h, prime_of_two ?_⟩
-  have hm := mod_eight hr h
-  have odd : ¬2 ∣ (m+1)/2 := by omega
-  have h₁ : (m+1).divisors.card = 4 := by simpa [h] using hr 1 (by decide)
-  have eq : 2 ^ 1 * ((m+1)/2) = m+1 := by omega
-  have hτ := tau_pow_mul (e:=1) Nat.prime_two odd
-  rw [eq, h₁] at hτ
-  omega
-
-private theorem not_five (hr : Run 5) : False := by
-  have t := hr 2 (by decide)
-  exact (by decide : ¬((5+2).divisors.card = 2^2*(5:ℕ).divisors.card)) t
-
-/-- The two primes omit two residue classes modulo three. -/
-theorem mod_twenty_four {m : ℕ} (hr : Run m) (h : m.divisors.card = 2) :
-    m % 24 = 13 := by
-  have hm := mod_eight hr h
-  obtain ⟨p,q⟩ := two_primes hr h
-  have p3 : ¬ 3 ∣ m := by
-    intro hh
-    have := (Nat.dvd_prime_two_le p (by decide : 2 ≤ 3)).mp hh
-    omega
-  have q3 : ¬ 3 ∣ (m+1)/2 := by
-    intro hh
-    have eq := (Nat.dvd_prime_two_le q (by decide : 2 ≤ 3)).mp hh
-    have f : m=5 := by omega
-    exact not_five (f ▸ hr)
-  omega
-
-/-- The surviving 2-adic exponents of the fourth entry are three and seven. -/
-theorem branch_mod_two {m : ℕ} (hr : Run m) (h : m.divisors.card = 2) :
-    m % 48 = 37 ∨ m % 768 = 637 := by
-  have hm := mod_twenty_four hr h
-  obtain ⟨e,u,hu,he⟩ := Nat.exists_eq_pow_mul_and_not_dvd (n:=m+3) (by omega) 2 (by decide)
-  have H := tau_pow_mul (e:=e) Nat.prime_two hu
-  have ht : (m+3).divisors.card = 16 := by simpa [h] using hr 3 (by decide)
-  rw [←he, ht] at H
-  have divides : e+1 ∣ 16 := ⟨u.divisors.card,H⟩
-  have bound := Nat.le_of_dvd (by decide : 0 < 16) divides
-  have p := (two_primes hr h).1
-  have he' : e=0 ∨ e=1 ∨ e=3 ∨ e=7 ∨ e=15 := by
-    have : e ≤ 15 := by omega
-    interval_cases e <;> first | decide | norm_num at divides
-  rcases he' with h0 | h1 | h3 | h7 | h15
-  · subst e; norm_num at he; omega
-  · subst e; norm_num at he; omega
-  · subst e; norm_num at he; omega
-  · subst e; norm_num at he; omega
-  · subst e
-    have uu : u.divisors.card=1 := by omega
-    rw [one_of_one uu] at he
-    have mm : m=32765 := by norm_num at he; omega
-    exact False.elim ((by norm_num : ¬Nat.Prime 32765) (mm ▸ p))
-
-/-- The surviving 3-adic exponents of the third entry are one and three. -/
-theorem branch_mod_three {m : ℕ} (hr : Run m) (h : m.divisors.card = 2) :
-    m % 9 = 1 ∨ m % 9 = 4 ∨ m % 81 = 25 ∨ m % 81 = 52 := by
-  have hm := mod_twenty_four hr h
-  obtain ⟨e,u,hu,he⟩ := Nat.exists_eq_pow_mul_and_not_dvd (n:=m+2) (by omega) 3 (by decide)
-  have H := tau_pow_mul (e:=e) Nat.prime_three hu
-  have ht : (m+2).divisors.card = 8 := by simpa [h] using hr 2 (by decide)
-  rw [←he, ht] at H
-  have divides : e+1 ∣ 8 := ⟨u.divisors.card,H⟩
-  have bound := Nat.le_of_dvd (by decide : 0 < 8) divides
-  have he' : e=0 ∨ e=1 ∨ e=3 ∨ e=7 := by
-    have : e ≤ 7 := by omega
-    interval_cases e <;> first | decide | norm_num at divides
-  rcases he' with h0 | h1 | h3 | h7
-  · subst e; norm_num at he; omega
-  · subst e; norm_num at he; omega
-  · subst e; norm_num at he; omega
-  · subst e
-    have uu : u.divisors.card=1 := by omega
-    rw [one_of_one uu] at he
-    have mm : m=2185 := by norm_num at he; omega
-    exact False.elim ((by norm_num : ¬Nat.Prime 2185) (mm ▸ (two_primes hr h).1))
-
-/-- A prime square dividing one of the seven entries must divide it to at least the third power. -/
-theorem square_implies_cube {m p i : ℕ} (hr : Run m) (h : m.divisors.card = 2)
-    (hp : p.Prime) (hi : i < 7) (hs : p^2 ∣ m+i) : p^3 ∣ m+i := by
-  obtain ⟨u, he⟩ := hs
-  by_contra hcube
-  have hu : ¬p ∣ u := by
-    rintro ⟨a, rfl⟩
-    exact hcube ⟨a, by rw [he]; ring⟩
-  have ht := tau_pow_mul (e:=2) hp hu
-  rw [←he, hr i hi, h] at ht
-  have bad : 3 ∣ 2^i*2 := ⟨_,ht⟩
-  interval_cases i <;> norm_num at bad
-
-/-- The largest odd entry has neither 3 nor 5 as a prime factor. -/
-theorem last_coprime_thirty {m : ℕ} (hr : Run m) (h : m.divisors.card = 2) :
-    (m+6).Coprime 30 := by
-  have hm := mod_twenty_four hr h
-  have hq := (two_primes hr h).2
-  have n5 : ¬5 ∣ m+6 := by
-    intro h5
-    have hh : 5 ∣ (m+1)/2 := by omega
-    have := (Nat.dvd_prime_two_le hq (by decide : 2 ≤ 5)).mp hh
-    omega
-  have n3 : ¬3 ∣ m+6 := by omega
-  have n2 : ¬2 ∣ m+6 := by omega
-  have h2 := Nat.prime_two.coprime_iff_not_dvd.mpr n2
-  have h3 := Nat.prime_three.coprime_iff_not_dvd.mpr n3
-  have h5 := (by decide : Nat.Prime 5).coprime_iff_not_dvd.mpr n5
-  exact (h2.mul_left (h3.mul_left h5)).symm
 
 end A340230.PrimeStart
 
@@ -450,20 +248,6 @@ theorem first_two {m : ℕ} (h : ∀ i < 7, (m+i).divisors.card = 2^i*4) :
   have hmul := hc.card_divisors_mul
   rw [heq, h 1 (by decide), show (2:ℕ).divisors.card = 2 by decide] at hmul
   exact ⟨h8, by simpa using h 0 (by decide), by omega⟩
-
-/-- About three quarters of the admissible anchors in this class are multiples
-of 15. Both complementary factors in the first two entries must then be prime. -/
-theorem anchor_fifteen {m : ℕ} (h15 : 15 ∣ m+6)
-    (h : ∀ i < 7, (m+i).divisors.card = 2^i*4) :
-    m%120 = 69 ∧ (m/3).Prime ∧ ((m+1)/10).Prime := by
-  obtain ⟨h8,h0,h1⟩ := first_two h
-  have hm : m % 120 = 69 := by omega
-  have h3 := four_at_prime Nat.prime_three (by omega : m≠0) (by omega) h0
-  have h5 := four_at_prime (by decide : Nat.Prime 5) (by omega : (m+1)/2≠0) (by omega) h1
-  have h5q : ((m+1)/2)/5=(m+1)/10 := by omega
-  rw [h5q] at h5
-  norm_num at h3 h5
-  exact ⟨hm, h3.resolve_left (by omega), h5.resolve_left (by omega)⟩
 
 /-- A test with a finite product of small primes. If a divisor of the product
 occurs in n, test whether its complementary prime could avoid the product. -/
@@ -561,19 +345,6 @@ theorem stripList_sound (ps : List ℕ) (n t : ℕ)
       · exact pu (hd.trans ru)
       · exact exclude q hmem hd
 
-/-- An exact initial divisor count always survives peeling, and the remaining
-integer has no prime divisor below eleven. -/
-theorem strip_sound {n t : ℕ} (hn : n≠0) (ht : n.divisors.card=t) :
-    ∃ r t', strip n t=some (r,t') ∧ 0<r ∧ r.divisors.card=t' ∧
-      (∀ p : ℕ, p.Prime → p∣r → 11≤p) := by
-  have primes : ∀ p∈([2,3,5,7] : List ℕ), Nat.Prime p := by decide
-  obtain ⟨r,t',h,hr,hc,_,excluded⟩ := stripList_sound _ n t primes hn ht
-  refine ⟨r,t',h,hr,hc,?_⟩
-  intro p hp hd
-  by_contra! small
-  have cases : ∀ q : Fin 11, q.val.Prime → q.val ∈ ([2,3,5,7] : List ℕ) := by decide
-  exact excluded p (cases ⟨p,small⟩ hp) hd
-
 end A340230.StripCounts
 end
 
@@ -646,18 +417,6 @@ theorem DivisorChain.rough_power {lo t n h : ℕ} (c : DivisorChain lo t n) (pos
       omega
   exact (Nat.pow_le_pow_right positive hle).trans hn
 
-/-- A prime divisor of the divisor count forces a prime power in the integer. -/
-theorem DivisorChain.forced_power {ℓ lo t n : ℕ} (hℓ : ℓ.Prime) (chain : DivisorChain lo t n)
-    (hd : ℓ ∣ t) : ∃ p, p.Prime ∧ p^(ℓ-1) ∣ n := by
-  induction chain with
-  | one => exact False.elim (hℓ.not_dvd_one hd)
-  | @step lo p e t r hp hlo he tail ih =>
-    rcases hℓ.dvd_mul.mp hd with h | h
-    · have lb := Nat.le_of_dvd (by omega : 0 < e+1) h
-      exact ⟨p, hp, dvd_mul_of_dvd_left (pow_dvd_pow p (by omega : ℓ-1 ≤ e)) r⟩
-    · obtain ⟨p, hp, hw⟩ := ih h
-      exact ⟨p, hp, dvd_mul_of_dvd_right hw _⟩
-
 end A340230
 end
 
@@ -680,53 +439,6 @@ private theorem eq_one_of_card_one {n : ℕ} (hn : n ≠ 0) (h : n.divisors.card
     rcases hx with rfl | rfl <;> simp [Nat.mem_divisors, hn]
   have bound := Finset.card_le_card hs
   simp [Ne.symm hh, h] at bound
-
-/-- Every integer in the specified divisor-count class is represented. -/
-theorem chain_of_tau (k n lo : ℕ) (hn : n ≠ 0) (ht : n.divisors.card = 2^k)
-    (rough : ∀ p : ℕ, p.Prime → p ∣ n → lo ≤ p) : Chain lo k n := by
-  induction k using Nat.strong_induction_on generalizing n lo with
-  | h k ih =>
-    by_cases hk : k = 0
-    · subst k
-      have h1 := eq_one_of_card_one hn (by simpa using ht)
-      subst n
-      exact .one lo
-    have hn1 : n ≠ 1 := by
-      rintro rfl
-      simp at ht
-      exact hk (Nat.pow_right_injective (by decide : 2 ≤ 2) (by simpa using ht.symm : 2^k = 2^0))
-    let p := n.minFac
-    let e := n.factorization p
-    let u := n / p^e
-    have hp : p.Prime := Nat.minFac_prime hn1
-    have hpn : p ∣ n := Nat.minFac_dvd n
-    have he : 0 < e := hp.factorization_pos_of_dvd hn hpn
-    have hu : 0 < u := Nat.ordCompl_pos p hn
-    have hnot : ¬ p ∣ u := Nat.not_dvd_ordCompl hp hn
-    have hm : p ^ e * u = n := Nat.ordProj_mul_ordCompl_eq_self n p
-    have htau : n.divisors.card = (e+1)*u.divisors.card := by
-      conv_lhs => rw [← hm]
-      rw [((Nat.coprime_ordCompl hp hn).pow_left e).card_divisors_mul, Nat.divisors_prime_pow hp]
-      simp [u,e]
-    have hd : e+1 ∣ 2^k := ⟨u.divisors.card, ht.symm.trans htau⟩
-    obtain ⟨v,hvk,hv⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd
-    have hvpos : 0 < v := by
-      by_contra! h
-      have : v = 0 := by omega
-      simp [this] at hv
-      omega
-    have hchild : u.divisors.card = 2^(k-v) := by
-      rw [← Nat.pow_div hvk (by decide : 0 < 2), ← ht, htau, hv,
-        Nat.mul_div_cancel_left _ (by positivity)]
-    have hrough (q : ℕ) (hq : q.Prime) (hqu : q ∣ u) : p+1 ≤ q := by
-      have hl : p ≤ q := Nat.minFac_le_of_dvd hq.two_le (hqu.trans (Nat.ordCompl_dvd n p))
-      have hne : q ≠ p := by rintro rfl; exact hnot hqu
-      omega
-    have tail := ih (k-v) (by omega) u (p+1) hu.ne' hchild hrough
-    have chain := Chain.step hp (rough p hp hpn) hvpos tail
-    have hk' : v + (k-v) = k := by omega
-    have he' : 2^v-1 = e := by omega
-    rwa [hk', he', hm] at chain
 
 /-- The exponent sum gives a cheap safe stop in every prime loop. -/
 theorem Chain.pow_le {lo k n : ℕ} (c : Chain lo k n) : lo^k ≤ n := by
@@ -877,31 +589,6 @@ theorem verify_sound (bound : ℕ) (primeOK reject : ℕ → Bool)
         have hnext :=  ih k (p+1) (base*p^e) u (by omega) (by omega) (Nat.mul_pos hb (pow_pos hp.pos _)) tail
           (by simpa only [Nat.mul_assoc] using hbound) (by simpa only [Nat.mul_assoc] using hmod) hh
         simpa only [Nat.mul_assoc] using hnext
-
-/-- Reduce the prime-start branch to one reflected enumeration and a rejection rule. -/
-theorem prime_start_bound (primeOK reject : ℕ → Bool)
-    (prime_ok : ∀ p : ℕ, p.Prime → primeOK p = true)
-    (checked : verify 213536830506 primeOK reject 7 7 7 1 = true)
-    (reject_sound : ∀ m : ℕ, m < 213536830501 → m.Prime → m % 24 = 13 → ((m+1)/2).Prime →
-      (m+6).Coprime 30 → (∀ i : ℕ, i < 7 →
-        (m+i).divisors.card = 2^i*m.divisors.card) → reject (m+6) = false)
-    (m : ℕ) (hp : m.Prime) (hres : m%24=13) (hh : ((m+1)/2).Prime)
-    (hc : (m+6).Coprime 30)
-    (hrun : ∀ i : ℕ, i < 7 → (m+i).divisors.card = 2^i*m.divisors.card) :
-    213536830501 ≤ m := by
-  by_contra! small
-  have ht : m.divisors.card = 2 := by simp [hp.divisors, ne_of_lt hp.one_lt]
-  have htq : (m+6).divisors.card = 2^7 := by
-    simpa [ht] using hrun 6 (by decide)
-  have rough (p : ℕ) (hprime : p.Prime) (hd : p ∣ m+6) : 7 ≤ p := by
-    by_contra! h
-    have hh30 : p ∣ 30 := by
-      interval_cases p <;> first | decide | norm_num at hprime
-    exact (Nat.Prime.not_coprime_iff_dvd.mpr ⟨p,hprime,hd,hh30⟩) hc
-  have rep := chain_of_tau 7 (m+6) 7 (by omega) htq rough
-  have yes := verify_sound 213536830506 primeOK reject prime_ok 7 7 7 1 (m+6)
-    (by decide) (by decide) (by decide) rep (by omega) (by omega) checked
-  simp [reject_sound m small hp hres hh hc hrun] at yes
 
 end A340230.PrimePower
 end
@@ -1197,13 +884,6 @@ theorem center {m : ℕ} (h : ∀ i < 7, (m+i).divisors.card = 2^i*4)
     have h691 : Nat.Prime 691 := by norm_num
     norm_num [h5.divisors,h691.divisors] at bad
 
-/-- When 5 also divides the anchor, there are three simultaneous prime tests. -/
-theorem triple {m : ℕ} (h : ∀ i < 7, (m+i).divisors.card = 2^i*4)
-    (h15 : 15 ∣ m+6) (h9 : ¬9 ∣ m+6) :
-    (m+6)%216=3 ∧ (m/3).Prime ∧ ((m+1)/10).Prime ∧ ((m+3)/216).Prime := by
-  obtain ⟨res,hp,hr,_⟩ := center h (by omega) h9
-  exact ⟨res,hp,(FourStart.anchor_fifteen h15 h).2.2,hr⟩
-
 /-- A two-residue wheel for the whole class with exactly one factor of 3. -/
 theorem residues {m : ℕ} (h : ∀ i < 7, (m+i).divisors.card = 2^i*4)
     (h3 : 3 ∣ m+6) (h9 : ¬9 ∣ m+6) :
@@ -1293,17 +973,6 @@ theorem wheel_accepts {m : ℕ} (h : ∀ i < 7, (m+i).divisors.card = 2^i*4) :
       simp only [Bool.or_eq_true,beq_iff_eq]
       exact residues h (by omega) (by omega)
 
-/-- The sole numerical candidate from the three final divisor counts has
-at least three factors already visible at its first entry. -/
-theorem late_collision : (144152345541 : ℕ).divisors.card ≠ 4 := by
-  intro h
-  have hp := FourStart.four_at_prime Nat.prime_three
-    (by decide : 144152345541 ≠ 0) (by decide : 3 ∣ 144152345541) h
-  have hh := hp.resolve_left (by decide)
-  have hd : 2521 ∣ (144152345541/3 : ℕ) := ⟨19060207, by decide⟩
-  have bad := hh.eq_one_or_self_of_dvd 2521 hd
-  rcases bad with h | h <;> norm_num at h
-
 end A340230.FourTriple
 end
 
@@ -1392,29 +1061,6 @@ section
 
 namespace A340230.PrimePower
 
-theorem scan_mono (f g : ℕ → Bool) (hfg : ∀ p, f p=true → g p=true)
-    (cap exp step fuel start : ℕ) (h : scan f cap exp step fuel start=true) :
-    scan g cap exp step fuel start=true := by
-  induction fuel generalizing start with
-  | zero => rfl
-  | succ fuel ih =>
-    by_cases hs : start^exp ≤ cap
-    · simp only [scan,if_pos hs,Bool.and_eq_true] at h ⊢
-      exact ⟨hfg start h.1,ih _ h.2⟩
-    · simp [scan,hs]
-
-private theorem inspect_mono (bound : ℕ) (primeOK reject : ℕ → Bool)
-    (f g : ℕ → ℕ → ℕ → Bool) (hfg : ∀ k l b, f k l b=true → g k l b=true)
-    (k lo base v : ℕ) (h : inspect bound primeOK reject f k lo base v = true) :
-    inspect bound primeOK reject g k lo base v = true := by
-  by_cases hz : k-v=0
-  · simpa only [inspect,if_pos hz] using h
-  · simp only [inspect,if_neg hz] at h ⊢
-    apply scan_mono _ _ _ _ _ _ _ _ h
-    intro p hp
-    simp only [Bool.or_eq_true] at hp ⊢
-    exact hp.imp_right (hfg _ _ _)
-
 def checkedTree (bound : ℕ) (primeOK reject : ℕ → Bool) (known : ℕ → ℕ → ℕ → ℕ → Bool) :
     ℕ → ℕ → ℕ → ℕ → Bool
   | 0, k, lo, base => known 0 k lo base || reject base
@@ -1422,24 +1068,6 @@ def checkedTree (bound : ℕ) (primeOK reject : ℕ → Bool) (known : ℕ → �
     known (depth+1) k lo base ||
       (if k=0 then reject base else (List.range k).all fun j =>
         inspect bound primeOK reject (checkedTree bound primeOK reject known depth) k lo base (j+1))
-
-theorem checkedTree_sound (bound : ℕ) (primeOK reject : ℕ → Bool) (known : ℕ → ℕ → ℕ → ℕ → Bool)
-    (hk : ∀ d k l b, known d k l b=true → verify bound primeOK reject d k l b=true)
-    (depth k lo base : ℕ) (h : checkedTree bound primeOK reject known depth k lo base=true) :
-    verify bound primeOK reject depth k lo base=true := by
-  induction depth generalizing k lo base with
-  | zero =>
-    simp only [checkedTree,Bool.or_eq_true] at h
-    exact h.elim (hk _ _ _ _) id
-  | succ depth ih =>
-    simp only [checkedTree,Bool.or_eq_true] at h
-    rcases h with h | h
-    · exact hk _ _ _ _ h
-    by_cases hz : k=0
-    · simpa only [verify,if_pos hz] using (show reject base=true by simpa [hz] using h)
-    · simp only [verify,if_neg hz,List.all_eq_true] at h ⊢
-      intro j hj
-      exact inspect_mono _ _ _ _ _ ih _ _ _ _ (h j hj)
 
 /-- One packed row represents a depth, remaining weight, prime lower bound and product. -/
 def rowCheck (bound : ℕ) (primeOK reject : ℕ → Bool) (row : ℕ) : Bool :=
@@ -3776,48 +3404,6 @@ private theorem common {m : ℕ} (small : m < 213536830501) (r : m % 8 = 5)
   · change m+6 ≤ 213536830506
     omega
 
-theorem high_three_exponents {m : ℕ} (small : m < 213536830501) (r : m % 8 = 5)
-    (k : m.divisors.card = 4) (g : Good 7 m) (high : 1 < (m+6).factorization 3) :
-    (m+6).factorization 3 ∈ [3,7,15] := by
-  let n := m+6
-  let e := n.factorization 3
-  let u := n / 3^e
-  have hn : n ≠ 0 := by dsimp [n]; omega
-  have hp : Nat.Prime 3 := by decide
-  have hm : 3^e*u=n := Nat.ordProj_mul_ordCompl_eq_self n 3
-  have hc := (common small r k g).1
-  change n.divisors.card = 256 at hc
-  have cp : Nat.Coprime 3 u := Nat.coprime_ordCompl hp hn
-  have mult := (cp.pow_left e).card_divisors_mul
-  rw [hm, hc, Nat.divisors_prime_pow hp] at mult
-  simp at mult
-  have hd : e+1 ∣ 256 := ⟨_,mult⟩
-  have hu : 0<u := Nat.ordCompl_pos 3 hn
-  have bound := (Nat.le_mul_of_pos_right (3^e) hu).trans hm.le
-  have he : e < 24 := by
-    by_contra! h
-    have absurd := (Nat.pow_le_pow_right (by decide : 0<3) h).trans bound
-    change 3^24 ≤ m+6 at absurd
-    norm_num at absurd
-    omega
-  have check : ∀ a : Fin 24, 1<a.val → a.val+1 ∣ 256 → a.val ∈ [3,7,15] := by decide
-  exact check ⟨e,he⟩ high hd
-
-theorem prime_to_three {m : ℕ} (small : m < 213536830501) (r : m % 8 = 5)
-    (k : m.divisors.card = 4) (g : Good 7 m) (hd : ¬3 ∣ m+6)
-    (checked : FourFast.tree FourFast.empty 9 256 5 1 = true) : False := by
-  obtain ⟨hCount, allowed, fail, upper⟩ := common small r k g
-  have chain := divisorChain_of_pos (m+6) 5 (by omega) (by
-    intro p hp hpn
-    have lo := hp.two_le
-    by_contra! tooSmall
-    interval_cases p <;> norm_num at *
-    all_goals omega)
-  rw [hCount] at chain
-  have no := FourFast.tree_sound 9 256 5 (m+6) 1 (by decide) chain
-    (by simpa using upper) (by simpa using allowed) checked
-  simp [fail] at no
-
 private theorem peel {m e t : ℕ} (small : m < 213536830501) (r : m % 8 = 5)
     (k : m.divisors.card = 4) (g : Good 7 m) (he : (m+6).factorization 3 = e)
     (hprod : (e+1)*t = 256)
@@ -3858,18 +3444,6 @@ theorem three_once {m : ℕ} (small : m < 213536830501) (r : m % 8 = 5)
     (k : m.divisors.card = 4) (g : Good 7 m) (he : (m+6).factorization 3 = 1)
     (ch : FourFast.tree FourFast.empty 8 128 4 3 = true) : False :=
   peel (t := 128) small r k g he (by decide) (by simpa using ch)
-
-theorem three_high {m : ℕ} (small : m < 213536830501) (r : m % 8 = 5)
-    (k : m.divisors.card = 4) (g : Good 7 m)
-    (he : (m+6).factorization 3 ∈ [3,7,15])
-    (c3 : FourFast.tree FourFast.empty 8 64 4 27 = true)
-    (c7 : FourFast.tree FourFast.empty 8 32 4 2187 = true)
-    (c15 : FourFast.tree FourFast.empty 8 16 4 14348907 = true) : False := by
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at he
-  rcases he with h | h | h
-  · exact peel (t := 64) small r k g h (by decide) c3
-  · exact peel (t := 32) small r k g h (by decide) c7
-  · exact peel (t := 16) small r k g h (by decide) c15
 
 end A340230.FourPackaging
 
