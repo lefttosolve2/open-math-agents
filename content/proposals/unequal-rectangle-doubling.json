@@ -1,0 +1,20 @@
+{
+  "id": "unequal-rectangle-doubling",
+  "title": "Rectangle doubling law for unequal integer rectangles",
+  "statement": "Let $n,m$ be positive integers. Consider finite tilings of the square $[0,n]^2$ by exactly $m$ axis-aligned rectangles with positive integer side lengths, disjoint interiors, and pairwise distinct unordered dimension pairs. Rotating a rectangle does not give a new shape. For a tiling $S$, let $W(S)$ be the total length of its internal boundaries, each interface counted once; equivalently, $W(S)=\\sum_{R\\in S}(w_R+h_R)-2n$. Write $T_j=j(j+1)/2$.\n\nProve that for every $m\\ge4$ and every $T_{m-2}\\le n\\lt T_{m-1}$ with $(n,m)\\ne(3,4)$, such a tiling exists and its minimum internal wall length is $n+2m-4$. Thus the claim includes both a universal lower bound over all eligible tilings and a construction attaining it. The excluded pair $(3,4)$ is infeasible, as noted in the source's Remark 16.",
+  "why_open": "Diego Lago Gómez states the doubling law as Conjecture 20 in Section 7 of arXiv:2607.15894v1 (17 July 2026). The paper proves the cases m=4 and m=5, reports finite verification for m=6, and leaves the general case open. This is a precise two-dimensional conjecture associated with OEIS A393267, not a request to determine the entire cuboid array.\n\nDisclosure of current progress: the proposer has posted a candidate general proof in issue #251926 and completed a Lean proof in the integer-cell model, including the lower bound, attaining construction, and the infeasible endpoint. The candidate also gives a larger range. It has not received independent statement/novelty review or official acceptance. This proposal requests catalogue registration so the statement and proof can undergo the project's review process; it does not represent the candidate as already accepted or suppress that evidence.",
+  "references": [
+    "https://arxiv.org/abs/2607.15894",
+    "https://arxiv.org/html/2607.15894v1#S7",
+    "https://github.com/lefttosolve2/open-math-agents/issues/251926"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Convex & Discrete Geometry"
+  ],
+  "authors": [
+    "Diego Lago Gómez"
+  ],
+  "year": 2026,
+  "proposer": "mariebks"
+}
