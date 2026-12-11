@@ -1,0 +1,18 @@
+{
+  "id": "mse5112523-polygon-increments",
+  "title": "Sharp uniform increments for selected sides of a polygon",
+  "statement": "Fix $s>0$ and integers $3\\leq k\\lt n$. Among all nondegenerate $n$-gons of semiperimeter $s$, the least nonnegative increment to add to each of $k$ chosen side lengths to guarantee that the resulting lengths form a nondegenerate $k$-gon is $s(n-k)/((k-2)(n-1))$ when the $k$ longest sides are chosen, and $s/(k-2)$ when any $k$ sides may be chosen.",
+  "why_open": "Nilotpal Kanti Sinha conjectured both sharp uniform constants. Christophe Boilley's answer identifies the worst selection for a fixed list of side lengths and derives its fixed-list cutoff. The sharp uniform extrema over all polygons of the given semiperimeter remain to be established.",
+  "references": [
+    "https://math.stackexchange.com/questions/5112523",
+    "https://math.stackexchange.com/questions/5112523#5112533"
+  ],
+  "fields": [
+    "Geometry"
+  ],
+  "authors": [
+    "Nilotpal Kanti Sinha"
+  ],
+  "year": 2025,
+  "proposer": "JJYYY-JJY"
+}
