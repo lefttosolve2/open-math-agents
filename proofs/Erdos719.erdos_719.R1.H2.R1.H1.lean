@@ -10,6 +10,7 @@ same outside point b, so the family lies in an (r+2)-set U; then ceil((r+2)/2) s
 with pairs covering U, cover every (r+1)-subset of U.
 -/
 
+-- Erdős problem 719, reduction by @saphitv. The incumbent by @faddat (18ae1552a62826442380f0e26df6c91e3856efd1) supplies the star-or-top classification and face covering. LocalSymmetry replaces the union-cardinality argument by equality of two inclusions at the same cardinality. OpenAI Codex, gpt-6.2-astra.
 namespace E719
 
 open Finset
@@ -25,10 +26,7 @@ lemma pair_cover (U : Finset α) (r : ℕ) (hU : U.card = r + 2) :
   have hgU : ∀ j, g j ∈ U := fun j => (eq.symm _).2
   have hg_inj : ∀ j k, g j = g k → j % (r + 2) = k % (r + 2) := by
     intro j k h
-    have h1 := Subtype.ext h
-    have h2 := eq.symm.injective h1
-    have h3 := congrArg Fin.val h2
-    simpa using h3
+    exact congrArg Fin.val (eq.symm.injective (Subtype.ext h))
   have hgx : ∀ x ∈ U, ∃ j < r + 2, g j = x := by
     intro x hx
     refine ⟨(eq ⟨x, hx⟩).val, by simpa [hU] using (eq ⟨x, hx⟩).2, ?_⟩
@@ -40,11 +38,8 @@ lemma pair_cover (U : Finset α) (r : ℕ) (hU : U.card = r + 2) :
   let f : ℕ → Finset α := fun i => (U.erase (g (2 * i))).erase (g (2 * i + 1))
   have hne : ∀ i, g (2 * i) ≠ g (2 * i + 1) := by
     intro i h
-    have h1 := hg_inj _ _ h
-    have h2 : (2 * i) ≡ (2 * i + 1) [MOD (r + 2)] := h1
-    have h3 := (Nat.modEq_iff_dvd' (by omega)).mp h2
-    rw [show 2 * i + 1 - 2 * i = 1 by omega] at h3
-    have := Nat.le_of_dvd (by norm_num) h3
+    have d := (Nat.modEq_iff_dvd' (show 2*i ≤ 2*i+1 by omega)).mp (hg_inj _ _ h)
+    have := Nat.le_of_dvd (show 0 < 2*i+1-2*i by omega) d
     omega
   have hfcard : ∀ i, (f i).card = r := by
     intro i
@@ -102,19 +97,10 @@ lemma pair (r : ℕ) (A S T : Finset α) (hA : A.card = r + 1)
       rw [hb, mem_singleton] at hxb
       rw [hc, mem_singleton] at hxc
       exact absurd (hxb.symm.trans hxc) hbc
-  have hU : ((S ∩ A) ∪ (T ∩ A)).card ≤ r + 1 :=
-    (card_le_card (union_subset inter_subset_right inter_subset_right)).trans hA.le
-  have hU2 : ((S ∩ A) ∪ (T ∩ A)).card ≠ r := by
-    intro h
-    have e1 : S ∩ A = (S ∩ A) ∪ (T ∩ A) :=
-      eq_of_subset_of_card_le subset_union_left (by omega)
-    have e2 : T ∩ A = (S ∩ A) ∪ (T ∩ A) :=
-      eq_of_subset_of_card_le subset_union_right (by omega)
-    exact h1 (e1.trans e2.symm)
-  have hU3 : r ≤ ((S ∩ A) ∪ (T ∩ A)).card := le_trans hSA.1.ge (card_le_card subset_union_left)
-  have h4 := card_union_add_card_inter (S ∩ A) (T ∩ A)
-  have h5 := card_le_card hsub
-  omega
+  by_contra! h
+  exact h1 ((eq_of_subset_of_card_le (hsub.trans inter_subset_left)
+    (hSA.1 ▸ h)).symm.trans (eq_of_subset_of_card_le
+      (hsub.trans inter_subset_right) (hTA.1 ▸ h)))
 
 lemma structure_lemma (r : ℕ) (F : Finset (Finset α)) (hF : ∀ S ∈ F, S.card = r + 1)
     (hI : ∀ S ∈ F, ∀ T ∈ F, r ≤ (S ∩ T).card) (A : Finset α) (hAF : A ∈ F) :
