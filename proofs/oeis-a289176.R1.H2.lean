@@ -1,9 +1,12 @@
 import OMAReductions.R_oeis_a289176_R1
+set_option maxHeartbeats 1000000 in
+section
+set_option maxRecDepth 100000 in
+section
 
 /-!
 # OEIS A289176, étape R1.H2
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 Le mot est découpé en unités qui forment un arbre de Galton-Watson déterministe ; des
 contrôles finis sur 509 vues (décidés par le noyau) donnent les hypothèses d'un théorème de
@@ -15,16 +18,11 @@ renouvellement discret, d'où la densité des 1 et la convergence de a(n)/n.
 /-!
 # OEIS A289176 — existence du point fixe
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 Définitions recopiées à l'identique de l'énoncé du site.
 -/
 
 namespace OMA.S_oeis_a289176
-
-
-
-
 
 /-- Outil : si `s.dropLast <+: t`, alors `(l ++ s).dropLast <+: l ++ t`. -/
 theorem dropLast_append_prefix (l s t : List ℕ) (h : s.dropLast <+: t) :
@@ -346,14 +344,6 @@ theorem le_a (x : ℕ → ℕ) (h : {i | x i = 1}.Infinite) (n : ℕ) (hn : 1 �
     Nat.le_nth (fun hf => absurd hf h)
   omega
 
-/-- Moitié facile de la borne, pour le point fixe : si `m < 2`, alors `m - a(n)/n < 1`. -/
-theorem xfix_upper_bound (m : ℝ) (hm : m < 2) (n : ℕ) (hn : 1 ≤ n) :
-    m - (a xfix n : ℝ) / n < 1 := by
-  have hle : (n : ℝ) ≤ a xfix n := by exact_mod_cast le_a xfix xfix_ones_infinite n hn
-  have hpos : (0 : ℝ) < n := by exact_mod_cast hn
-  have : (1 : ℝ) ≤ (a xfix n : ℝ) / n := by rw [le_div_iff₀ hpos]; linarith
-  linarith
-
 /-! ## Borne a(n) ≤ 3n : certificat par automate fini
 
 Un automate fini (190 états, construit par `scripts/refine_bin.py` avec k = 10) reconnaît un
@@ -362,318 +352,15 @@ certifié par la relation de simulation `RR`), qui contient `00`, et dont tous l
 poids W = 3·#1 − longueur ≥ −2 (certifié par le potentiel `MP`). -/
 
 -- Données générées par scripts/gen_lean_cert.py (automate k = 10, scripts/refine_bin.py)
-def NS : ℕ := 190
-def D0 : List ℕ := [69, 121, 190, 190, 76, 190, 31, 190, 14, 165, 56, 190, 190, 78, 190, 122, 190, 190, 95, 182, 190, 190, 76, 12, 190, 190, 190, 190, 13, 35, 147, 190, 190, 190, 190, 190, 190, 190, 190, 190, 190, 53, 35, 41, 41, 190, 190, 75, 67, 75, 9, 190, 190, 8, 23, 190, 112, 59, 53, 83, 190, 69, 79, 129, 190, 35, 76, 74, 75, 36, 190, 75, 31, 190, 8, 5, 190, 58, 37, 53, 190, 190, 12, 190, 82, 190, 190, 190, 75, 28, 160, 190, 12, 131, 190, 190, 73, 190, 190, 190, 107, 126, 32, 76, 190, 151, 163, 14, 39, 186, 75, 41, 135, 58, 190, 190, 57, 190, 190, 104, 190, 101, 190, 1, 190, 67, 190, 85, 174, 98, 117, 190, 190, 114, 190, 190, 190, 190, 190, 130, 169, 179, 104, 190, 190, 99, 10, 98, 108, 190, 45, 134, 99, 182, 31, 100, 190, 35, 190, 155, 190, 127, 90, 190, 161, 190, 190, 190, 5, 60, 156, 27, 168, 79, 96, 58, 184, 106, 190, 178, 190, 164, 121, 92, 190, 190, 5, 9, 97, 188]
-def D1 : List ℕ := [190, 190, 42, 44, 87, 102, 72, 113, 55, 20, 190, 2, 190, 63, 128, 6, 33, 54, 29, 171, 3, 115, 190, 16, 21, 65, 183, 38, 132, 103, 145, 46, 146, 111, 49, 16, 189, 170, 143, 40, 87, 16, 42, 2, 190, 181, 94, 43, 22, 11, 11, 162, 103, 19, 103, 86, 159, 84, 46, 81, 30, 190, 103, 152, 120, 2, 2, 190, 173, 190, 25, 111, 42, 105, 190, 190, 91, 190, 190, 190, 124, 172, 24, 139, 18, 176, 50, 175, 52, 15, 70, 71, 70, 7, 52, 64, 26, 158, 93, 70, 140, 167, 190, 42, 138, 190, 16, 80, 190, 43, 48, 103, 190, 72, 34, 66, 190, 81, 47, 157, 62, 4, 144, 190, 187, 142, 116, 190, 190, 16, 190, 118, 180, 113, 51, 150, 77, 110, 88, 190, 133, 103, 2, 11, 68, 175, 109, 91, 190, 17, 190, 190, 154, 190, 190, 149, 84, 190, 136, 190, 148, 190, 175, 153, 24, 123, 177, 166, 34, 118, 190, 6, 113, 2, 89, 42, 190, 119, 19, 16, 125, 18, 185, 141, 89, 109, 137, 66, 190, 190]
-def MP : List ℤ := [(0), (6), (9), (10), (4), (1), (6), (4), (1), (6), (3), (8), (-1), (0), (0), (4), (3), (7), (3), (4), (8), (4), (13), (8), (2), (6), (2), (5), (1), (5), (4), (5), (2), (5), (4), (4), (-2), (-2), (7), (1), (3), (6), (7), (7), (12), (1), (5), (5), (11), (6), (7), (1), (9), (2), (9), (3), (2), (1), (3), (0), (2), (0), (8), (2), (4), (8), (8), (6), (7), (-1), (4), (7), (7), (-1), (5), (4), (3), (4), (-1), (7), (3), (1), (0), (-1), (1), (-1), (5), (5), (12), (2), (2), (5), (3), (2), (7), (2), (0), (-2), (0), (3), (2), (1), (3), (7), (8), (1), (6), (1), (2), (6), (9), (7), (1), (5), (5), (6), (2), (-1), (3), (9), (6), (2), (3), (7), (5), (7), (0), (0), (2), (1), (0), (1), (3), (6), (-1), (0), (2), (7), (10), (1), (4), (6), (9), (9), (5), (6), (4), (3), (3), (5), (2), (0), (4), (7), (6), (3), (-1), (11), (0), (4), (1), (1), (3), (5), (2), (5), (5), (3), (2), (3), (0), (6), (3), (9), (1), (5), (1), (7), (4), (5), (5), (3), (3), (4), (0), (5), (5), (7), (-1), (0)]
-def RR : List (ℕ × ℕ × ℕ) := [(0, 0, 0), (2, 42, 1), (2, 175, 1), (3, 22, 1), (4, 89, 1), (6, 133, 1), (6, 171, 1), (7, 19, 1), (8, 32, 0), (9, 110, 0), (11, 2, 1), (13, 174, 0), (15, 140, 1), (16, 52, 1), (16, 62, 1), (16, 111, 1), (16, 141, 1), (17, 72, 1), (18, 42, 1), (18, 72, 1), (19, 53, 0), (20, 48, 1), (21, 2, 1), (23, 94, 0), (24, 11, 1), (24, 65, 1), (25, 66, 1), (25, 142, 1), (26, 181, 1), (27, 86, 0), (29, 42, 1), (30, 89, 1), (31, 47, 0), (31, 49, 0), (31, 68, 0), (31, 109, 0), (31, 143, 0), (33, 103, 1), (34, 50, 1), (35, 33, 0), (35, 71, 0), (35, 88, 0), (35, 94, 0), (36, 188, 0), (37, 151, 0), (38, 50, 1), (39, 174, 0), (40, 89, 1), (41, 71, 0), (42, 42, 1), (42, 72, 1), (43, 87, 1), (45, 172, 0), (46, 11, 1), (46, 43, 1), (46, 173, 1), (47, 4, 1), (48, 157, 1), (49, 11, 1), (50, 43, 1), (51, 89, 1), (52, 42, 1), (54, 42, 1), (55, 146, 1), (56, 57, 0), (57, 162, 0), (58, 68, 0), (58, 109, 0), (60, 174, 0), (62, 42, 1), (63, 89, 1), (64, 52, 1), (65, 2, 1), (66, 2, 1), (66, 42, 1), (67, 71, 0), (67, 88, 0), (68, 66, 1), (70, 115, 1), (70, 125, 1), (71, 103, 1), (72, 6, 1), (72, 113, 1), (75, 3, 0), (75, 33, 0), (75, 166, 0), (76, 33, 0), (76, 183, 0), (79, 71, 0), (80, 146, 1), (81, 53, 0), (82, 25, 0), (83, 108, 0), (84, 175, 1), (86, 109, 1), (87, 15, 1), (88, 2, 1), (89, 100, 0), (90, 180, 0), (91, 111, 1), (91, 141, 1), (92, 21, 0), (93, 178, 0), (94, 2, 1), (95, 94, 0), (96, 45, 0), (99, 180, 0), (102, 53, 0), (102, 163, 0), (102, 165, 0), (103, 42, 1), (103, 103, 1), (104, 25, 0), (105, 161, 0), (106, 33, 0), (107, 32, 0), (109, 4, 1), (110, 119, 1), (111, 42, 1), (113, 171, 1), (114, 86, 0), (115, 42, 1), (118, 121, 0), (119, 154, 1), (120, 103, 1), (121, 174, 0), (122, 124, 0), (123, 74, 0), (124, 109, 1), (125, 145, 1), (126, 151, 0), (127, 32, 0), (128, 56, 0), (129, 183, 0), (130, 87, 0), (132, 60, 0), (133, 19, 1), (134, 184, 0), (135, 130, 0), (136, 19, 1), (137, 177, 1), (138, 65, 1), (140, 53, 0), (141, 29, 1), (142, 175, 1), (143, 11, 1), (144, 187, 1), (145, 15, 1), (146, 121, 0), (147, 183, 0), (148, 74, 0), (149, 113, 1), (152, 15, 1), (153, 53, 0), (155, 172, 0), (156, 162, 0), (158, 53, 0), (162, 15, 1), (164, 49, 0), (166, 63, 1), (167, 13, 0), (168, 86, 0), (171, 19, 1), (172, 19, 1), (173, 2, 1), (175, 6, 1), (176, 56, 0), (177, 152, 1), (179, 120, 0), (180, 30, 1), (181, 113, 1), (183, 18, 1), (185, 121, 0), (186, 166, 0), (187, 43, 1), (188, 136, 0)]
-
-def delta (q a : ℕ) : Option ℕ :=
-  if a = 0 then (if D0.getD q NS < NS then some (D0.getD q NS) else none)
-  else if a = 1 then (if D1.getD q NS < NS then some (D1.getD q NS) else none)
-  else none
-
-def run : ℕ → List ℕ → Option ℕ
-  | q, [] => some q
-  | q, a :: l => (delta q a).bind (fun q' => run q' l)
-
-theorem run_append (q : ℕ) (u v : List ℕ) :
-    run q (u ++ v) = (run q u).bind (fun q' => run q' v) := by
-  induction u generalizing q with
-  | nil => rfl
-  | cons a u ih =>
-    simp only [List.cons_append, run, ih, Option.bind_assoc]
-
-theorem run_append_isSome {q : ℕ} {u v : List ℕ} (h : (run q (u ++ v)).isSome) :
-    ∃ a, run q u = some a ∧ (run a v).isSome := by
-  rw [run_append] at h
-  cases hq : run q u with
-  | none => rw [hq] at h; simp at h
-  | some a => rw [hq] at h; exact ⟨a, rfl, by simpa using h⟩
-
-theorem run_prefix_isSome {q : ℕ} {u v : List ℕ} (hp : u <+: v) (h : (run q v).isSome) :
-    (run q u).isSome := by
-  obtain ⟨r, rfl⟩ := hp
-  obtain ⟨a, ha, _⟩ := run_append_isSome h
-  simp [ha]
-
-theorem run_dropLast_append {q b : ℕ} {l s : List ℕ} (hl : run q l = some b)
-    (hs : (run b s.dropLast).isSome) : (run q (l ++ s).dropLast).isSome := by
-  by_cases h : s = []
-  · subst h
-    simp only [List.append_nil]
-    exact run_prefix_isSome (List.dropLast_prefix l) (by simp [hl])
-  · rw [List.dropLast_append_of_ne_nil h, run_append, hl]
-    simpa using hs
-
-def patOK (qi qo : ℕ) (p img : List ℕ) (f' : ℕ) : Bool :=
-  match run qi p with
-  | none => true
-  | some a => match run qo img with
-    | none => false
-    | some b => RR.contains (a, b, f')
-
-def ok11 (qi qo : ℕ) : Bool :=
-  match run qi [1, 1] with
-  | none => true
-  | some _ => match delta qi 1, delta qo 1 with
-    | some a, some b => RR.contains (a, b, 1)
-    | _, _ => false
-
-def stepOK (qi qo f : ℕ) : Bool :=
-  (f == 1 || patOK qi qo [0, 0] [0, 0, 1, 0] 0) && (f == 1 || patOK qi qo [0, 1] [1, 0, 0] 0) &&
-    patOK qi qo [1, 0] [0, 1, 1] 0 && ok11 qi qo
-
-def checkR : Bool := RR.contains (0, 0, 0) && RR.all (fun t => stepOK t.1 t.2.1 t.2.2)
-
-set_option maxRecDepth 100000 in
-theorem checkR_eq : checkR = true := by decide +kernel
-
-theorem start_mem : (0, 0, 0) ∈ RR := by
-  have := checkR_eq; simp only [checkR, Bool.and_eq_true] at this; simpa using this.1
-
-theorem stepOK_of_mem {qi qo f : ℕ} (h : (qi, qo, f) ∈ RR) : stepOK qi qo f = true := by
-  have := checkR_eq
-  simp only [checkR, Bool.and_eq_true, List.all_eq_true] at this
-  exact this.2 _ h
-
-theorem patOK_spec {qi qo f' a : ℕ} {p img : List ℕ} (h : patOK qi qo p img f' = true)
-    (ha : run qi p = some a) : ∃ b, run qo img = some b ∧ (a, b, f') ∈ RR := by
-  unfold patOK at h
-  rw [ha] at h
-  cases hb : run qo img with
-  | none => rw [hb] at h; simp at h
-  | some b => rw [hb] at h; exact ⟨b, rfl, by simpa using h⟩
-
-theorem ok11_spec {qi qo : ℕ} (h : ok11 qi qo = true) (hr : (run qi [1, 1]).isSome) :
-    ∃ a b, delta qi 1 = some a ∧ delta qo 1 = some b ∧ (a, b, 1) ∈ RR := by
-  unfold ok11 at h
-  obtain ⟨c, hc⟩ := Option.isSome_iff_exists.1 hr
-  rw [hc] at h
-  cases ha : delta qi 1 with
-  | none => rw [ha] at h; simp at h
-  | some a =>
-    cases hb : delta qo 1 with
-    | none => rw [ha, hb] at h; simp at h
-    | some b => rw [ha, hb] at h; exact ⟨a, b, rfl, rfl, by simpa using h⟩
-
-theorem step_ne_nil : ∀ {u : List ℕ}, u ≠ [] → step u ≠ [] := by
-  intro u
-  induction u using step.induct with
-  | case1 t _ => intro _; simp [step]
-  | case2 t _ => intro _; simp [step]
-  | case3 t _ => intro _; simp [step]
-  | case4 x t h1 h2 h3 _ =>
-    intro _
-    cases t with
-    | nil => rcases x with _ | _ | x <;> simp [step]
-    | cons y t' =>
-      rcases x with _ | _ | x <;> rcases y with _ | _ | y <;> simp_all [step]
-  | case5 => intro h; exact absurd rfl h
-
-/-- Simulation : si `u` est reconnu depuis `qi` et `(qi, qo, f) ∈ RR`, alors
-`(step u).dropLast` est reconnu depuis `qo`. -/
-theorem sim : ∀ (u : List ℕ) (qi qo f : ℕ), (qi, qo, f) ∈ RR → (f = 1 → u.head? ≠ some 0) →
-    (∀ a ∈ u, a ≤ 1) → (run qi u).isSome → (run qo (step u).dropLast).isSome := by
-  intro u
-  induction u using step.induct with
-  | case1 t ih =>
-    intro qi qo f hR hf hbin hrun
-    have hf1 : (f == 1) = false := by
-      cases h : (f == 1)
-      · rfl
-      · exact absurd rfl (hf (by simpa using h))
-    have hok := stepOK_of_mem hR
-    simp only [stepOK, hf1, Bool.false_or, Bool.and_eq_true] at hok
-    obtain ⟨a, ha, hta⟩ := run_append_isSome (u := [0, 0]) (v := t) (by simpa using hrun)
-    obtain ⟨b, hb, hab⟩ := patOK_spec hok.1.1.1 ha
-    have := ih a b 0 hab (by simp) (fun c hc => hbin c (by simp [hc])) hta
-    rw [show step (0 :: 0 :: t) = [0, 0, 1, 0] ++ step t by simp [step]]
-    exact run_dropLast_append hb this
-  | case2 t ih =>
-    intro qi qo f hR hf hbin hrun
-    have hf1 : (f == 1) = false := by
-      cases h : (f == 1)
-      · rfl
-      · exact absurd rfl (hf (by simpa using h))
-    have hok := stepOK_of_mem hR
-    simp only [stepOK, hf1, Bool.false_or, Bool.and_eq_true] at hok
-    obtain ⟨a, ha, hta⟩ := run_append_isSome (u := [0, 1]) (v := t) (by simpa using hrun)
-    obtain ⟨b, hb, hab⟩ := patOK_spec hok.1.1.2 ha
-    have := ih a b 0 hab (by simp) (fun c hc => hbin c (by simp [hc])) hta
-    rw [show step (0 :: 1 :: t) = [1, 0, 0] ++ step t by simp [step]]
-    exact run_dropLast_append hb this
-  | case3 t ih =>
-    intro qi qo f hR hf hbin hrun
-    have hok := stepOK_of_mem hR
-    simp only [stepOK, Bool.and_eq_true] at hok
-    obtain ⟨a, ha, hta⟩ := run_append_isSome (u := [1, 0]) (v := t) (by simpa using hrun)
-    obtain ⟨b, hb, hab⟩ := patOK_spec hok.1.2 ha
-    have := ih a b 0 hab (by simp) (fun c hc => hbin c (by simp [hc])) hta
-    rw [show step (1 :: 0 :: t) = [0, 1, 1] ++ step t by simp [step]]
-    exact run_dropLast_append hb this
-  | case4 x t h1 h2 h3 ih =>
-    intro qi qo f hR hf hbin hrun
-    cases t with
-    | nil =>
-      have : step [x] = [x] := by rcases x with _ | _ | x <;> rfl
-      rw [this]; simp [run]
-    | cons y t' =>
-      have hx : x ≤ 1 := hbin x (by simp)
-      have hy : y ≤ 1 := hbin y (by simp)
-      have hx1 : x = 1 := by
-        by_contra hne
-        have hx0 : x = 0 := by omega
-        rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hy with hy0 | hy1
-        · exact h1 t' hx0 (by rw [hy0])
-        · exact h2 t' hx0 (by rw [hy1])
-      subst hx1
-      have hy1 : y = 1 := by
-        rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hy with hy0 | hy1
-        · exact absurd (by rw [hy0]) (h3 t' rfl)
-        · exact hy1
-      subst hy1
-      have hok := stepOK_of_mem hR
-      simp only [stepOK, Bool.and_eq_true] at hok
-      have h11 : (run qi [1, 1]).isSome :=
-        run_prefix_isSome (u := [1, 1]) (v := 1 :: 1 :: t') ⟨t', rfl⟩ hrun
-      obtain ⟨a, b, ha, hb, hab⟩ := ok11_spec hok.2 h11
-      have hrun' : (run a (1 :: t')).isSome := by
-        simpa [run, ha] using hrun
-      have := ih a b 1 hab (by simp) (fun c hc => hbin c (List.mem_cons_of_mem _ hc)) hrun'
-      rw [step_cons_cons 1 1 t' (by omega) (by omega) (by omega)]
-      rw [List.dropLast_cons_of_ne_nil (step_ne_nil (by simp))]
-      simpa [run, hb] using this
-  | case5 => intro qi qo f _ _ _ _; simp [step, run]
-
-theorem pre_acc (k : ℕ) : (run 0 (pre k)).isSome := by
-  induction k with
-  | zero => decide
-  | succ k ih => exact sim (pre k) 0 0 0 start_mem (by simp) (pre_binary k) ih
-
 /-! ### Potentiel -/
 
-def wt (a : ℕ) : ℤ := if a = 0 then -1 else 2
-
-def Wt : List ℕ → ℤ
-  | [] => 0
-  | a :: l => wt a + Wt l
-
-def checkM : Bool :=
-  (MP.getD 0 0 == 0) && (List.range NS).all (fun q =>
-    decide (-2 ≤ MP.getD q 0) && [0, 1].all (fun a => match delta q a with
-      | none => true
-      | some q' => decide (MP.getD q' 0 ≤ MP.getD q 0 + wt a)))
-
-set_option maxRecDepth 100000 in
-theorem checkM_eq : checkM = true := by decide +kernel
-
-theorem delta_lt {q a r : ℕ} (h : delta q a = some r) : r < NS := by
-  unfold delta at h
-  split_ifs at h with h0 h1 h2 h3 <;> simp_all <;> omega
-
-theorem delta_bin {q a r : ℕ} (h : delta q a = some r) : a = 0 ∨ a = 1 := by
-  unfold delta at h
-  split_ifs at h <;> simp_all
-
-theorem check_at {q : ℕ} (hq : q < NS) :
-    -2 ≤ MP.getD q 0 ∧ ∀ a r, delta q a = some r → MP.getD r 0 ≤ MP.getD q 0 + wt a := by
-  have := checkM_eq
-  simp only [checkM, Bool.and_eq_true, List.all_eq_true, List.mem_range, decide_eq_true_eq] at this
-  obtain ⟨h1, h2⟩ := this.2 q hq
-  refine ⟨h1, fun a r hr => ?_⟩
-  have := h2 a (by rcases delta_bin hr with rfl | rfl <;> simp)
-  rw [hr] at this
-  simpa using this
-
-theorem pot : ∀ (p : List ℕ) (q q' : ℕ), q < NS → run q p = some q' →
-    q' < NS ∧ MP.getD q' 0 ≤ MP.getD q 0 + Wt p := by
-  intro p
-  induction p with
-  | nil => intro q q' hq h; simp [run] at h; subst h; simp [Wt, hq]
-  | cons a p ih =>
-    intro q q' hq h
-    simp only [run] at h
-    cases hd : delta q a with
-    | none => rw [hd] at h; simp at h
-    | some r =>
-      rw [hd] at h
-      simp only [Option.bind_some] at h
-      have hr := delta_lt hd
-      obtain ⟨h1, h2⟩ := ih r q' hr h
-      have h3 := (check_at hq).2 a r hd
-      refine ⟨h1, ?_⟩
-      simp only [Wt]; linarith
-
-theorem MP_zero : MP.getD 0 0 = 0 := by
-  have := checkM_eq
-  simp only [checkM, Bool.and_eq_true] at this
-  simpa using this.1
-
-theorem Wt_eq (p : List ℕ) (hb : ∀ a ∈ p, a ≤ 1) :
-    Wt p = 3 * (p.count 1 : ℤ) - p.length := by
-  induction p with
-  | nil => simp [Wt]
-  | cons a p ih =>
-    have ha : a ≤ 1 := hb a (by simp)
-    have := ih (fun c hc => hb c (List.mem_cons_of_mem _ hc))
-    rcases Nat.le_one_iff_eq_zero_or_eq_one.1 ha with rfl | rfl <;>
-      simp [Wt, wt, List.count_cons, this] <;> ring
-
-/-- Tout préfixe d'un `pre k` a un poids W ≥ −2. -/
-theorem W_pre {k : ℕ} {p : List ℕ} (hp : p <+: pre k) :
-    -2 ≤ 3 * (p.count 1 : ℤ) - p.length := by
-  have hb : ∀ a ∈ p, a ≤ 1 := fun a ha => pre_binary k a (hp.subset ha)
-  obtain ⟨q', hq'⟩ := Option.isSome_iff_exists.1 (run_prefix_isSome hp (pre_acc k))
-  obtain ⟨h1, h2⟩ := pot p 0 q' (by decide) hq'
-  have h3 := (check_at h1).1
-  rw [MP_zero, Wt_eq p hb] at h2
-  linarith
-
-theorem count_xfix (k m : ℕ) (hm : m ≤ (pre k).length) :
-    Nat.count (fun i => xfix i = 1) m = ((pre k).take m).count 1 := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have hm' : m < (pre k).length := by omega
-    rw [Nat.count_succ, ih (by omega), List.take_succ, List.count_append,
-      List.getElem?_eq_getElem hm']
-    have hx := xfix_eq (k := k) hm'
-    rw [List.getElem?_eq_getElem hm'] at hx
-    have hx' : (pre k)[m] = xfix m := Option.some_inj.1 hx
-    simp [hx', List.count_singleton']
-
-/-- **a(n) ≤ 3n** pour le point fixe. -/
-theorem a_le_three_mul (n : ℕ) (hn : 1 ≤ n) : a xfix n ≤ 3 * n := by
-  have hlen : 3 * n ≤ (pre (3 * n)).length := by have := pre_length (3 * n); omega
-  have hW := W_pre (k := 3 * n) (List.take_prefix (3 * n) (pre (3 * n)))
-  rw [List.length_take, Nat.min_eq_left hlen] at hW
-  have hc : n ≤ ((pre (3 * n)).take (3 * n)).count 1 := by
-    have : (3 * n : ℤ) - 2 ≤ 3 * ((((pre (3 * n)).take (3 * n)).count 1 : ℕ) : ℤ) := by
-      push_cast at hW ⊢; linarith
-    omega
-  rw [← count_xfix (3 * n) (3 * n) hlen] at hc
-  have := Nat.nth_lt_of_lt_count (p := fun i => xfix i = 1) (n := 3 * n) (k := n - 1) (by omega)
-  unfold a
-  omega
-
-/-- L'autre borne de l'énoncé : pour tout m > 1 et n ≥ 1, −2 < m − a(n)/n. -/
-theorem xfix_lower_bound (m : ℝ) (hm : 1 < m) (n : ℕ) (hn : 1 ≤ n) :
-    -2 < m - (a xfix n : ℝ) / n := by
-  have hle : (a xfix n : ℝ) ≤ 3 * n := by exact_mod_cast a_le_three_mul n hn
-  have hpos : (0 : ℝ) < n := by exact_mod_cast hn
-  have : (a xfix n : ℝ) / n ≤ 3 := by rw [div_le_iff₀ hpos]; linarith
-  linarith
-
 end OMA.S_oeis_a289176
-
 
 -- ===== TreeSeq.lean =====
 
 /-!
 # OEIS A289176 — suite des sommets d'un arbre dont la racine est son propre premier enfant
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 Générations `gen k` : `gen 0 = [r]`, `gen (k+1) = (gen k).flatMap ch`. Si `ch r = r :: t0 :: t`,
 chaque génération est un préfixe de la suivante ; on lit la suite σ des sommets, et le nombre
@@ -763,8 +450,6 @@ theorem sig_mem (hr : ∃ t0 t, ch r = r :: t0 :: t)
   have := gen_getElem? hr hne i i hii
   exact List.mem_of_getElem? this
 
-theorem sig_zero (hr : ∃ t0 t, ch r = r :: t0 :: t) : sig ch r 0 = r := rfl
-
 /-- Nombre d'enfants des M premiers sommets. -/
 def cnt (ch' : S → List S) (r' : S) (M : ℕ) : ℕ := ∑ i ∈ range M, (ch' (sig ch' r' i)).length
 
@@ -809,37 +494,6 @@ theorem ch_sig (hr : ∃ t0 t, ch r = r :: t0 :: t)
     simp
   · rw [List.getElem?_eq_none (by omega), List.getElem?_eq_none (by simp; omega)]
 
-/-- **Faits de K1 sur c.** -/
-theorem cnt_props (hr : ∃ t0 t, ch r = r :: t0 :: t)
-    (hne : ∀ k, ∀ s ∈ gen ch r k, ch s ≠ []) (h3 : ∀ k, ∀ s ∈ gen ch r k, (ch s).length ≤ 3) :
-    cnt ch r 0 = 0 ∧ StrictMono (cnt ch r) ∧ (∀ m, cnt ch r (m + 1) ≤ cnt ch r m + 3) ∧
-      (∀ m, 1 ≤ m → m + 1 ≤ cnt ch r m) := by
-  have hc : ∀ m, cnt ch r (m + 1) = cnt ch r m + (ch (sig ch r m)).length := fun m => by
-    simp [cnt, sum_range_succ]
-  have h1 : ∀ m, 1 ≤ (ch (sig ch r m)).length := fun m =>
-    List.length_pos_iff.mpr (hne m _ (sig_mem hr hne m))
-  refine ⟨by simp [cnt], strictMono_nat_of_lt_succ (fun m => by rw [hc]; have := h1 m; omega),
-    fun m => by rw [hc]; have := h3 m _ (sig_mem hr hne m); omega, ?_⟩
-  intro m hm
-  induction m with
-  | zero => omega
-  | succ m ih =>
-    rcases Nat.eq_zero_or_pos m with rfl | hm0
-    · obtain ⟨t0, t, ht⟩ := hr
-      simp [cnt, sig_zero ⟨t0, t, ht⟩, ht]
-    · rw [hc]; have := ih hm0; have := h1 m; omega
-
-/-- La même chose en multiensembles, forme attendue par `Glue`. -/
-theorem ch_sig_multiset (hr : ∃ t0 t, ch r = r :: t0 :: t)
-    (hne : ∀ k, ∀ s ∈ gen ch r k, ch s ≠ []) (M : ℕ) :
-    ((ch (sig ch r M) : List S) : Multiset S) =
-      (Ico (cnt ch r M) (cnt ch r (M + 1))).val.map (sig ch r) := by
-  have hc : cnt ch r (M + 1) = cnt ch r M + (ch (sig ch r M)).length := by
-    simp [cnt, sum_range_succ]
-  rw [Nat.Ico_eq_range', hc, Nat.add_sub_cancel_left]
-  conv_lhs => rw [ch_sig hr hne M]
-  rfl
-
 theorem len_take_flatMap (L : List S) (hL : ∀ i < L.length, L[i]? = some (sig ch r i)) :
     ∀ M, M ≤ L.length → ((L.take M).flatMap ch).length = cnt ch r M
   | 0, _ => by simp [cnt]
@@ -848,37 +502,18 @@ theorem len_take_flatMap (L : List S) (hL : ∀ i < L.length, L[i]? = some (sig 
     rw [List.take_add_one, hL M (by omega), List.flatMap_append, List.length_append, ih]
     simp [cnt, Finset.sum_range_succ]
 
-/-- La génération k a `c^[k] 1` sommets. -/
-theorem gen_len_iter (hr : ∃ t0 t, ch r = r :: t0 :: t)
-    (hne : ∀ k, ∀ s ∈ gen ch r k, ch s ≠ []) : ∀ k, (gen ch r k).length = (cnt ch r)^[k] 1
-  | 0 => rfl
-  | k + 1 => by
-    rw [Function.iterate_succ_apply', ← gen_len_iter hr hne k]
-    have h := len_take_flatMap (gen ch r k) (gen_getElem? hr hne k) _ le_rfl
-    rw [List.take_length] at h
-    exact h
-
-theorem mem_gen_of_lt (hr : ∃ t0 t, ch r = r :: t0 :: t)
-    (hne : ∀ k, ∀ s ∈ gen ch r k, ch s ≠ []) (k i : ℕ) (hi : i < (cnt ch r)^[k] 1) :
-    sig ch r i ∈ gen ch r k := by
-  rw [← gen_len_iter hr hne k] at hi
-  exact List.mem_of_getElem? (gen_getElem? hr hne k i hi)
-
 end TreeSeq
-
 
 -- ===== Blocks.lean =====
 
 /-!
 # OEIS A289176 — blocs et lecture de `step`
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 Définition de `step` recopiée à l'identique de l'énoncé du site.
 -/
 
 namespace OMA.S_oeis_a289176
-
 
 /-- Les blocs de la lecture gauche-droite de `step` : A = 00, B = 01, C = 10, et `O x` pour une
 lettre recopiée seule (D = `O 1`, un 1 isolé). -/
@@ -951,158 +586,9 @@ theorem flatMap_word : ∀ u : List ℕ, (toks u).flatMap word = u := by
     rw [ht]; simp [word, ih]
   | case5 => simp [toks]
 
-/-- Cœur du lemme U, au niveau des lettres : une plage de q ≥ 1 uns suivie d'un 0, lue depuis
-une frontière de bloc, donne q − 1 blocs D puis un bloc C. -/
-theorem toks_ones_zero (w : List ℕ) : ∀ q : ℕ,
-    toks (List.replicate (q + 1) 1 ++ 0 :: w) = List.replicate q (Tok.O 1) ++ Tok.C :: toks w
-  | 0 => by simp [toks]
-  | q + 1 => by
-    have e : List.replicate (q + 1 + 1) 1 ++ 0 :: w = 1 :: (List.replicate (q + 1) 1 ++ 0 :: w) := by
-      simp [List.replicate_succ]
-    have e2 : List.replicate (q + 1) 1 ++ 0 :: w = 1 :: (List.replicate q 1 ++ 0 :: w) := by
-      simp [List.replicate_succ]
-    have step1 : toks (1 :: 1 :: (List.replicate q 1 ++ 0 :: w)) =
-        Tok.O 1 :: toks (1 :: (List.replicate q 1 ++ 0 :: w)) := by
-      simp [toks]
-    rw [e, e2, step1, ← e2, toks_ones_zero w q]
-    simp [List.replicate_succ]
-
-/-- Lecture d'une concaténation : si u se lit en blocs « complets » (sa lecture ne se termine pas
-par une lettre isolée qui pourrait s'apparier), la lecture de u ++ v est celle de u suivie de
-celle de v. On l'énonce pour u = mot d'une liste de blocs A, B, C. -/
-theorem toks_append_word : ∀ (ts : List Tok), (∀ t ∈ ts, t = .A ∨ t = .B ∨ t = .C) →
-    ∀ v : List ℕ, toks (ts.flatMap word ++ v) = ts ++ toks v := by
-  intro ts
-  induction ts with
-  | nil => intro _ v; simp
-  | cons t ts ih =>
-    intro h v
-    have ht := h t (by simp)
-    have hrest := ih (fun s hs => h s (by simp [hs]))
-    rcases ht with rfl | rfl | rfl <;> simp [word, toks, hrest v]
-
 /-! ## Lemme S au niveau des lettres -/
 
-/-- Mot d'une chaîne : chaque entrée r donne le bloc C suivi de r blocs D, soit 1 0 1^r. -/
-def chainW : List ℕ → List ℕ
-  | [] => []
-  | r :: rs => 1 :: 0 :: (List.replicate r 1 ++ chainW rs)
-
-/-- Image d'une chaîne : chaque bloc « 1 0 » devient « 0 1 1 », les 1 isolés sont recopiés. -/
-def chainImg : List ℕ → List ℕ
-  | [] => []
-  | r :: rs => 0 :: 1 :: 1 :: (List.replicate r 1 ++ chainImg rs)
-
-theorem step_one_one (t : List ℕ) : step (1 :: 1 :: t) = 1 :: step (1 :: t) := by
-  simp [step]
-
-theorem step_one_zero (t : List ℕ) : step (1 :: 0 :: t) = [0, 1, 1] ++ step t := by
-  simp [step]
-
-/-- Une plage de 1 suivie d'un 1 est recopiée. -/
-theorem step_ones (w : List ℕ) (hw : w.head? = some 1) : ∀ q : ℕ,
-    step (List.replicate q 1 ++ w) = List.replicate q 1 ++ step w
-  | 0 => by simp
-  | q + 1 => by
-    obtain ⟨w', rfl⟩ : ∃ w', w = 1 :: w' := by
-      cases w with
-      | nil => simp at hw
-      | cons a w' => simp at hw; exact ⟨w', by rw [hw]⟩
-    have e : List.replicate (q + 1) 1 ++ 1 :: w' = 1 :: (List.replicate q 1 ++ 1 :: w') := by
-      simp [List.replicate_succ]
-    rw [e]
-    have e2 : ∃ t, List.replicate q 1 ++ 1 :: w' = 1 :: t := by
-      cases q with
-      | zero => exact ⟨w', rfl⟩
-      | succ q => exact ⟨List.replicate q 1 ++ 1 :: w', by simp [List.replicate_succ]⟩
-    obtain ⟨t, ht⟩ := e2
-    rw [ht, step_one_one, ← ht, step_ones (1 :: w') (by simp) q]
-    simp [List.replicate_succ]
-
-/-- Image d'une chaîne terminée par une plage vide. -/
-theorem step_chain (v : List ℕ) : ∀ rs : List ℕ,
-    step (chainW (rs ++ [0]) ++ v) = chainImg (rs ++ [0]) ++ step v
-  | [] => by simp [chainW, chainImg, step_one_zero]
-  | r :: rs => by
-    have hc : (chainW (rs ++ [0]) ++ v).head? = some 1 := by
-      cases rs <;> simp [chainW]
-    have e : chainW (r :: rs ++ [0]) ++ v = 1 :: 0 :: (List.replicate r 1 ++ (chainW (rs ++ [0]) ++ v)) := by
-      simp [chainW]
-    rw [e, step_one_zero, step_ones _ hc, step_chain v rs]
-    simp [chainImg]
-
-/-- **Lemme S (lettres)** : tête 1^q suivie d'une chaîne. -/
-theorem step_head_chain (q : ℕ) (rs v : List ℕ) :
-    step (List.replicate q 1 ++ chainW (rs ++ [0]) ++ v) =
-      List.replicate q 1 ++ chainImg (rs ++ [0]) ++ step v := by
-  have hc : (chainW (rs ++ [0]) ++ v).head? = some 1 := by
-    cases rs <;> simp [chainW]
-  rw [List.append_assoc, step_ones _ hc, step_chain]
-  simp
-
-/-- Relecture en blocs de l'image : D^q, puis C, puis D^(r+1) C pour chaque plage r, puis la fin. -/
-theorem toks_head_chainImg (v : List ℕ) : ∀ (rs : List ℕ) (q : ℕ),
-    toks (List.replicate (q + 1) 1 ++ chainImg (rs ++ [0]) ++ v) =
-      List.replicate q (Tok.O 1) ++ Tok.C ::
-        (rs.flatMap (fun r => List.replicate (r + 1) (Tok.O 1) ++ [Tok.C]) ++ toks (1 :: 1 :: v))
-  | [], q => by
-    have e : List.replicate (q + 1) 1 ++ chainImg ([] ++ [0]) ++ v =
-        List.replicate (q + 1) 1 ++ 0 :: (1 :: 1 :: v) := by
-      simp [chainImg]
-    rw [e, toks_ones_zero]
-    simp
-  | r :: rs, q => by
-    have e : List.replicate (q + 1) 1 ++ chainImg (r :: rs ++ [0]) ++ v =
-        List.replicate (q + 1) 1 ++ 0 :: (List.replicate (r + 1 + 1) 1 ++ chainImg (rs ++ [0]) ++ v) := by
-      simp [chainImg, List.replicate_succ]
-    rw [e, toks_ones_zero, toks_head_chainImg v rs (r + 1)]
-    simp
-
 /-! ## Lemme R (recharges) au niveau des lettres -/
-
-theorem step_zero_one (t : List ℕ) : step (0 :: 1 :: t) = [1, 0, 0] ++ step t := by
-  simp [step]
-
-/-- Recharge, p = 0 : un bloc B suivi directement d'une chaîne. -/
-theorem step_B_chain (rs v : List ℕ) :
-    step (0 :: 1 :: (chainW (rs ++ [0]) ++ v)) = [1, 0, 0] ++ chainImg (rs ++ [0]) ++ step v := by
-  rw [step_zero_one, step_chain]; simp
-
-/-- Relecture de la recharge p = 0 : C, A, puis D^(r+1) C … (r = plage de gauche). -/
-theorem toks_recharge0 (r : ℕ) (rs v : List ℕ) :
-    toks ([1, 0, 0] ++ chainImg (r :: rs ++ [0]) ++ v) =
-      Tok.C :: Tok.A :: (List.replicate (r + 1) (Tok.O 1) ++ Tok.C ::
-        (rs.flatMap (fun r => List.replicate (r + 1) (Tok.O 1) ++ [Tok.C]) ++ toks (1 :: 1 :: v))) := by
-  have e : [1, 0, 0] ++ chainImg (r :: rs ++ [0]) ++ v =
-      1 :: 0 :: 0 :: 0 :: (List.replicate (r + 1 + 1) 1 ++ chainImg (rs ++ [0]) ++ v) := by
-    simp [chainImg, List.replicate_succ]
-  rw [e]
-  have u : ∀ X : List ℕ, toks (1 :: 0 :: 0 :: 0 :: X) = Tok.C :: Tok.A :: toks X := by
-    intro X; simp [toks]
-  rw [u, toks_head_chainImg v rs (r + 1)]
-
-/-- Recharge, p = 1 : un bloc B, un D, puis une chaîne. -/
-theorem step_B_D_chain (rs v : List ℕ) :
-    step (0 :: 1 :: 1 :: (chainW (rs ++ [0]) ++ v)) = [1, 0, 0, 1] ++ chainImg (rs ++ [0]) ++ step v := by
-  have hc : (chainW (rs ++ [0]) ++ v).head? = some 1 := by
-    cases rs <;> simp [chainW]
-  rw [step_zero_one]
-  have h1 := step_ones _ hc 1
-  simp only [List.replicate, List.cons_append, List.nil_append] at h1
-  rw [h1, step_chain]; simp
-
-/-- Relecture de la recharge p = 1 : C, B, B, puis D^r C … (r = plage de gauche). -/
-theorem toks_recharge1 (r : ℕ) (rs v : List ℕ) :
-    toks ([1, 0, 0, 1] ++ chainImg (r :: rs ++ [0]) ++ v) =
-      Tok.C :: Tok.B :: Tok.B :: (List.replicate r (Tok.O 1) ++ Tok.C ::
-        (rs.flatMap (fun r => List.replicate (r + 1) (Tok.O 1) ++ [Tok.C]) ++ toks (1 :: 1 :: v))) := by
-  have e : [1, 0, 0, 1] ++ chainImg (r :: rs ++ [0]) ++ v =
-      1 :: 0 :: 0 :: 1 :: 0 :: 1 :: (List.replicate (r + 1) 1 ++ chainImg (rs ++ [0]) ++ v) := by
-    simp [chainImg, List.replicate_succ]
-  rw [e]
-  have u : ∀ X : List ℕ, toks (1 :: 0 :: 0 :: 1 :: 0 :: 1 :: X) = Tok.C :: Tok.B :: Tok.B :: toks X := by
-    intro X; simp [toks]
-  rw [u, toks_head_chainImg v rs r]
 
 /-! ## Transducteur Θ (lecture des blocs de σ(T))
 
@@ -1158,9 +644,6 @@ def thetaL : ℕ → List Tok → ℕ → List Tok × ℕ
   | k, t :: t' :: ts, f =>
     ((th t k (fl t')).1 ++ (thetaL (th t k (fl t')).2 (t' :: ts) f).1,
       (thetaL (th t k (fl t')).2 (t' :: ts) f).2)
-
-theorem sigma_ne_nil (t : Tok) : sigma t ≠ [] := by
-  rcases t with _ | _ | _ | x <;> simp [sigma]
 
 theorem sigma_head (t : Tok) : ∃ r, sigma t = fl t :: r := by
   rcases t with _ | _ | _ | x <;> simp [sigma, fl]
@@ -1336,36 +819,6 @@ theorem unit_step (u v : List Tok) (hu : IsUnit u) (hv : IsUnit v) (m : List ℕ
 
 /-! ## Suites d'unités -/
 
-/-- Images successives d'une suite d'unités u₁ … u_k suivie de l'unité v. -/
-def imgs : List (List Tok) → List Tok → List Tok
-  | [], _ => []
-  | [u], v => img u (v.head?.getD .A)
-  | u :: u' :: r, v => img u (u'.head?.getD .A) ++ imgs (u' :: r) v
-
-/-- **Version liste de `unit_step`.** -/
-theorem units_step (v : List Tok) (hv : IsUnit v) : ∀ (us : List (List Tok)) (u : List Tok),
-    (∀ w ∈ u :: us, IsUnit w) → ∀ m : List ℕ,
-    toks ((((u :: us).flatten ++ v).flatMap sigma).drop (entry u) ++ m) =
-      imgs (u :: us) v ++ toks ((v.flatMap sigma).drop (entry v) ++ m)
-  | [], u, h, m => by
-    simpa [imgs] using unit_step u v (h u (by simp)) hv m
-  | u' :: r, u, h, m => by
-    have hu := h u (by simp)
-    have hu' := h u' (by simp)
-    have ih := units_step v hv r u' (fun w hw => h w (List.mem_cons_of_mem _ hw)) m
-    have e1 : ((u :: u' :: r).flatten ++ v).flatMap sigma =
-        (u ++ u').flatMap sigma ++ (r.flatten ++ v).flatMap sigma := by
-      simp [List.flatMap_append, List.append_assoc]
-    have e2 : ((u' :: r).flatten ++ v).flatMap sigma =
-        u'.flatMap sigma ++ (r.flatten ++ v).flatMap sigma := by
-      simp [List.flatMap_append, List.append_assoc]
-    have hle : entry u ≤ ((u ++ u').flatMap sigma).length := by
-      rw [List.flatMap_append, List.length_append]; have := entry_le u hu; omega
-    rw [e2, List.drop_append_of_le_length (entry_le u' hu'), List.append_assoc] at ih
-    rw [e1, List.drop_append_of_le_length hle, List.append_assoc,
-      unit_step u u' hu hu' ((r.flatten ++ v).flatMap sigma ++ m), ih]
-    simp only [imgs, List.append_assoc]
-
 /-! ## Découpage en unités -/
 
 def isAB : Tok → Bool
@@ -1410,25 +863,6 @@ theorem units_cons_shape (t : Tok) (w : List Tok) :
 theorem consU_append (t : Tok) (p : List Tok) (ps X : List (List Tok)) :
     consU t (p :: (ps ++ X)) = consU t (p :: ps) ++ X := by
   simp only [consU]; split <;> simp
-
-/-- **Découpage d'une concaténation.** -/
-theorem units_append (w' : List Tok) (hw' : headAB w' = true) :
-    ∀ (w : List Tok), w ≠ [] → (∀ t ∈ w.getLast?, isAB t = false) →
-    units (w ++ w') = units w ++ units w'
-  | [], h, _ => absurd rfl h
-  | [t], _, hl => by
-    rcases w' with _ | ⟨t', w'⟩
-    · simp [headAB] at hw'
-    · obtain ⟨p, ps, hp⟩ := units_cons_shape t' w'
-      simp only [headAB] at hw'
-      have ht : isAB t = false := hl t (by simp)
-      rw [List.singleton_append, units_cons, hp]
-      simp [consU, ht, headAB, hw', units, List.foldr]
-  | t :: t2 :: w, _, hl => by
-    have ih := units_append w' hw' (t2 :: w) (by simp) (by simpa using hl)
-    obtain ⟨p, ps, hp⟩ := units_cons_shape t2 w
-    rw [List.cons_append, units_cons, ih, units_cons (t := t), hp, List.cons_append,
-      consU_append]
 
 /-! ## Mots bien formés : leurs morceaux sont des unités -/
 
@@ -1688,23 +1122,6 @@ theorem headAB_append (X Y : List Tok) (hX : X ≠ []) : headAB (X ++ Y) = headA
 theorem headAB_ne_nil (X : List Tok) (h : headAB X = true) : X ≠ [] := by
   rintro rfl; simp [headAB] at h
 
-/-- **Les images d'une suite d'unités se découpent en la suite de leurs enfants.** -/
-theorem imgs_units (v : List Tok) (hv : IsUnit v) : ∀ (us : List (List Tok)) (u : List Tok),
-    (∀ w ∈ u :: us, IsUnit w) →
-    units (imgs (u :: us) v) = kidsL (u :: us) v ∧ headAB (imgs (u :: us) v) = true
-  | [], u, h => ⟨rfl, img_headAB u (h u (by simp)) _⟩
-  | u' :: r, u, h => by
-    have hu := h u (by simp)
-    have hu' := h u' (by simp)
-    obtain ⟨ih1, ih2⟩ := imgs_units v hv r u' (fun w hw => h w (List.mem_cons_of_mem _ hw))
-    have hn := unit_headD u' hu'
-    have hw := img_wf u hu _ hn
-    have hne := headAB_ne_nil _ (img_headAB u hu (u'.head?.getD .A))
-    have e : imgs (u :: u' :: r) v = img u (u'.head?.getD .A) ++ imgs (u' :: r) v := rfl
-    rw [e, units_append _ ih2 _ hne (by intro t ht; rw [hw.last] at ht; cases ht; rfl), ih1,
-      headAB_append _ _ hne]
-    exact ⟨rfl, img_headAB u hu _⟩
-
 /-! ## Unités maximales et contextes droits -/
 
 /-- Pas de montée « C/D puis A/B » entre deux blocs consécutifs. -/
@@ -1873,9 +1290,7 @@ theorem ctx_img (v : List Tok) (hv : IsUnit v) (hnr : v.IsChain (fun a b => noRi
       rcases j with _ | j
       · obtain ⟨Z, hZ⟩ : ∃ Z, (thetaL 0 (List.replicate 0 (.O 1) ++ .C :: r') (fl n)).1 =
             .B :: Z := by
-          rcases r' with _ | ⟨t2, r'⟩
-          · exact ⟨_, rfl⟩
-          · exact ⟨_, rfl⟩
+          rcases r' with _ | ⟨t2, r'⟩ <;> exact ⟨_, rfl⟩
         rw [hZ]; rfl
       · rw [thetaL_D0]
         rcases j with _ | j
@@ -2308,9 +1723,7 @@ theorem units_append_noAB (T : List Tok) (hT : ∀ t ∈ T, isAB t = false) :
       split
       · exact ⟨[[x]], last, rfl, rfl⟩
       · exact ⟨[], x :: last, rfl, rfl⟩
-    · refine ⟨consU x (q :: qs), last, ?_, ?_⟩
-      · rw [List.cons_append, consU_append]
-      · rw [List.cons_append, consU_append]
+    · refine ⟨consU x (q :: qs), last, ?_, ?_⟩ <;> rw [List.cons_append, consU_append]
 
 theorem chainT_noAB : ∀ rs : List ℕ, ∀ t ∈ chainT rs, isAB t = false
   | [] => by simp [chainT]
@@ -2399,67 +1812,13 @@ def alpha (s : State) : View :=
   viewOf (s.1.takeWhile isAB) ((runsAux (s.1.dropWhile isAB) 0 []).headD 0)
     ((runsAux (s.1.dropWhile isAB) 0 []).tail.dropLast) s.2
 
-/-- Successeur sur les classes (big reste big). -/
-def clS (x : ℕ) : ℕ := cl (x + 1)
-
-/-- **Enfants symboliques d'une vue** : liste des issues possibles (choix de la tête et de q
-quand ils sont « big »). Miroir de `scripts/views2f.py`. -/
-def vkidsF (A : View) : List (List View) :=
-  let two := A.R.1
-  let f := fl (two.headD .A)
-  let ps := if A.p = PP + 1 then [PP + 1, PP + 2, PP + 3] else [A.p]
-  let qs := if two = [.B, .O 1] ∧ A.R.2 = PP + 1 then [PP + 1, PP + 2, PP + 3] else [A.R.2]
-  ps.flatMap fun p =>
-    let g := if p = 0 then 0 else 1
-    let X := (aOut A.a g).1
-    let k := (aOut A.a g).2
-    -- (préfixe, classe de m, chaîne rs2 : exacte, ou longue avec classe de plage gauche)
-    let y : List Tok × ℕ × (Bool × List ℕ) :=
-      if 2 ≤ p + (1 - k) then
-        ([], cl (p - 1 - k), if A.lg then (true, [PP + 1]) else (false, A.rs.map (· + 1) ++ [1 + f]))
-      else
-        let plus := decide (k = 1 ∧ p = 0)
-        let pre := if plus then [] else [Tok.B]
-        if A.lg then
-          let lc := if p = 0 then A.rs.headD (PP + 1) else PP + 1
-          (pre, cl (if plus then lc + 1 else lc), (true, [PP + 1]))
-        else
-          match A.rs with
-          | [] => (pre, if plus then 1 + f else f, (false, []))
-          | r :: rs' => (pre, if plus then r + 1 else r, (false, rs'.map (· + 1) ++ [1 + f]))
-    let W := units (X ++ y.1)
-    let init := W.dropLast
-    let last := W.getLast?.getD []
-    let aW := last.takeWhile isAB
-    let c := last.length - aW.length
-    let m := y.2.1
-    let pH := if c = 0 then m else 0
-    let rsH : Bool × List ℕ :=
-      if c = 0 then y.2.2
-      else if y.2.2.1 then (true, [if 2 ≤ c then 0 else cl m])
-      else (false, List.replicate (c - 1) 0 ++ m :: y.2.2.2)
-    let chH : Bool × List ℕ := if rsH.1 then (true, if pH = 0 then rsH.2 else []) else chainV pH rsH.2
-    let ctxH : List Tok × ℕ :=
-      if 2 ≤ aW.length then (aW.take 2, 0)
-      else if aW = [.A] then ([.A, if 1 ≤ c ∨ pH = 0 then .C else .O 1], 0)
-      else if 1 ≤ c ∨ pH = 0 then ([.B, .C], 0) else ([.B, .O 1], cl pH)
-    let ctxs : List (List Tok × ℕ) := (init.drop 1).map (fun w => (w.take 2, 0)) ++ [ctxH]
-    let initV := (init.zip ctxs).map fun (w, cx) =>
-      (⟨w.takeWhile isAB, 0, false,
-        List.replicate (w.length - (w.takeWhile isAB).length - 1) 0, cx⟩ : View)
-    qs.map fun q =>
-      let Rn := nextCtx (two, q)
-      initV ++ [⟨aW, cl pH, chH.1, chH.2, (Rn.1, cl Rn.2)⟩]
-
 end OMA.S_oeis_a289176
-
 
 -- ===== Link.lean =====
 
 /-!
 # OEIS A289176 — raccord entre l'arbre des états et le point fixe x (R1)
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 À compiler après `FixedPoint.lean`, `TreeSeq.lean` et `Blocks.lean` (même espace de noms) :
 `bash scripts/lean_bundle.sh <sortie> FixedPoint.lean TreeSeq.lean Blocks.lean Link.lean -- …`.
@@ -2851,34 +2210,18 @@ theorem count_of_prefix (x : ℕ → ℕ) (L : List ℕ) (hL : ∀ i < L.length,
 
 /-- Longueur et nombre de 1 du mot d'un sommet. -/
 def lenX (s : Option State) : ℕ := ((unitOf s).flatMap word).length
-def oneX (s : Option State) : ℕ := ((unitOf s).flatMap word).count 1
-
 theorem sum_lenX (M : ℕ) : ∑ i ∈ Finset.range M, lenX (sx i) = (Yw M).length := by
   induction M with
   | zero => simp [Yw]
   | succ M ih => rw [Finset.sum_range_succ, ih, Yw_succ, List.length_append]; rfl
 
-theorem sum_oneX (M : ℕ) : ∑ i ∈ Finset.range M, oneX (sx i) = (Yw M).count 1 := by
-  induction M with
-  | zero => simp [Yw]
-  | succ M ih => rw [Finset.sum_range_succ, ih, Yw_succ, List.count_append]; rfl
-
-/-- **Identité de comptage** (hypothèse `hcount` de `Glue`). -/
-theorem hcount_x (M : ℕ) :
-    Nat.count (fun i => xfix i = 1) (∑ i ∈ Finset.range M, lenX (sx i)) =
-      ∑ i ∈ Finset.range M, oneX (sx i) := by
-  rw [sum_lenX, sum_oneX, count_of_prefix xfix (Yw M) (fun i hi => Yw_xfix M i hi) _ le_rfl,
-    List.take_length]
-
 end OMA.S_oeis_a289176
-
 
 -- ===== R2.lean =====
 
 /-!
 # OEIS A289176 — R2 : coordonnées des états et vues
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 À compiler après `Blocks.lean` (même espace de noms) :
 `bash scripts/lean_bundle.sh <sortie> Blocks.lean R2.lean -- …`.
@@ -2978,9 +2321,6 @@ theorem chainT_rep_append (l : List ℕ) : ∀ j : ℕ,
 theorem cl_zero : cl 0 = 0 := rfl
 
 theorem cl_cl (x : ℕ) : cl (cl x) = cl x := by simp [cl, PP]
-
-theorem alpha_clR (s : State) : alpha (s.1, clR s.2) = alpha s := by
-  simp [alpha, viewOf, clR, cl_cl]
 
 theorem pieceOK_spec (w : List Tok) (h : pieceOK w = true) :
     w = w.takeWhile isAB ++ List.replicate (w.length - (w.takeWhile isAB).length) .C ∧
@@ -3582,16 +2922,13 @@ theorem H_mkU (a : List Tok) (hab : ∀ t ∈ a, isAB t = true) (p : ℕ) (rs : 
           exact Ic_congr (by have := cl_eq_zero hcl; omega) rs2 hIc'
         · rw [hmy hc0]; exact hIc'
 
-
 end OMA.S_oeis_a289176
-
 
 -- ===== Size.lean =====
 
 /-!
 # OEIS A289176 — bornes de taille des unités (K3)
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 À compiler après `Blocks.lean` et `R2.lean`. Si p, les plages et la longueur de la chaîne sont
 ≤ B (B ≥ 18) et que la vue passe `chkV` et `szOK`, les enfants vérifient la même borne avec B + 1.
@@ -3727,7 +3064,6 @@ theorem size_mkU (a : List Tok) (hab : ∀ t ∈ a, isAB t = true) (p : ℕ) (rs
         omega
 
 end OMA.S_oeis_a289176
-
 
 -- ===== ViewsData.lean =====
 
@@ -4808,13 +4144,11 @@ def wts : List ℕ := [
 
 end OMA.S_oeis_a289176
 
-
 -- ===== Checks.lean =====
 
 /-!
 # OEIS A289176 — contrôles finis sur les 509 vues (`decide +kernel`)
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 À compiler après `Blocks.lean`, `R2.lean` et `ViewsData.lean`.
 -/
@@ -4825,17 +4159,13 @@ theorem closureG : ∀ A ∈ allV, ∀ o ∈ vkidsG A, ∀ c ∈ o, c ∈ allV :
 
 theorem chkV_all : ∀ A ∈ allV, chkV A = true := by decide +kernel
 
-theorem vkidsG_eq_F : ∀ A ∈ allV, vkidsG A = vkidsF A := by decide +kernel
-
 end OMA.S_oeis_a289176
-
 
 -- ===== CertDefs.lean =====
 
 /-!
 # OEIS A289176 — définitions des certificats finis sur les vues
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 À compiler après `Blocks.lean`, `R2.lean`, `ViewsData.lean`. Les contrôles `decide +kernel` sont
 dans `Certs.lean`.
@@ -4872,16 +4202,13 @@ def Cs : ℕ → List ℕ
   | 0 => stepC true []
   | n + 1 => stepC false (Cs n)
 
-
 end OMA.S_oeis_a289176
-
 
 -- ===== Tree.lean =====
 
 /-!
 # Arbres de substitution : décomposition par dernier ancêtre, équation de renouvellement
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 Cadre général : un type d'états S, une substitution `ch : S → Multiset S` (enfants), un état
 de référence s₀. Génération k : A k = gen^k L. Opérateur tabou τ M = (enfants de M) privés de s₀.
@@ -4912,77 +4239,6 @@ def N (L : Multiset S) (k : ℕ) : ℕ := (A ch L k).count s₀
 theorem gen_add (M M' : Multiset S) : gen ch (M + M') = gen ch M + gen ch M' := by
   simp [gen]
 
-theorem gen_nsmul (n : ℕ) (M : Multiset S) : gen ch (n • M) = n • gen ch M := by
-  induction n with
-  | zero => simp [gen]
-  | succ n ih => rw [succ_nsmul, gen_add, ih, succ_nsmul]
-
-theorem tau_add (M M' : Multiset S) : tau ch s₀ (M + M') = tau ch s₀ M + tau ch s₀ M' := by
-  simp [tau, gen_add]
-
-theorem tau_nsmul (n : ℕ) (M : Multiset S) : tau ch s₀ (n • M) = n • tau ch s₀ M := by
-  induction n with
-  | zero => simp [tau, gen]
-  | succ n ih => rw [succ_nsmul, tau_add, ih, succ_nsmul]
-
-theorem tau_sum {ι : Type*} (s : Finset ι) (f : ι → Multiset S) :
-    tau ch s₀ (∑ i ∈ s, f i) = ∑ i ∈ s, tau ch s₀ (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [tau, gen]
-  | insert a s ha ih => rw [sum_insert ha, sum_insert ha, tau_add, ih]
-
-theorem filter_eq_self_nsmul (M : Multiset S) :
-    M.filter (· = s₀) = M.count s₀ • {s₀} := by
-  rw [Multiset.filter_eq' M s₀, Multiset.nsmul_singleton]
-
-/-- Toute multiset se découpe en sa partie s₀ et le reste. -/
-theorem split_s0 (M : Multiset S) :
-    M = M.count s₀ • {s₀} + M.filter (· ≠ s₀) := by
-  rw [← filter_eq_self_nsmul]
-  exact (Multiset.filter_add_not (· = s₀) M).symm
-
-theorem A_succ (L : Multiset S) (k : ℕ) : A ch L (k + 1) = gen ch (A ch L k) := by
-  simp [A, Function.iterate_succ_apply']
-
-theorem gen_sum {ι : Type*} (s : Finset ι) (f : ι → Multiset S) :
-    gen ch (∑ i ∈ s, f i) = ∑ i ∈ s, gen ch (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [gen]
-  | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, gen_add, ih]
-
-/-- **Décomposition par dernier ancêtre s₀.** -/
-theorem decomp (L : Multiset S) : ∀ k,
-    A ch L k = N ch s₀ L k • {s₀} +
-      (∑ i ∈ Finset.range k, N ch s₀ L i • (tau ch s₀)^[k - i] {s₀}) +
-      (tau ch s₀)^[k] (L.filter (· ≠ s₀))
-  | 0 => by
-    simp only [A, Function.iterate_zero, id, N, Finset.range_zero, Finset.sum_empty, add_zero]
-    exact split_s0 s₀ L
-  | k + 1 => by
-    have ih := decomp L k
-    have h1 : A ch L (k + 1) = N ch s₀ L (k + 1) • {s₀} + tau ch s₀ (A ch L k) := by
-      unfold N tau
-      rw [A_succ]
-      exact split_s0 s₀ _
-    rw [h1, ih, tau_add, tau_add, tau_nsmul, tau_sum, Finset.sum_range_succ]
-    have e1 : (tau ch s₀)^[k + 1] (L.filter (· ≠ s₀)) =
-        tau ch s₀ ((tau ch s₀)^[k] (L.filter (· ≠ s₀))) := by
-      rw [Function.iterate_succ_apply']
-    have e2 : ∀ i ∈ Finset.range k, tau ch s₀ (N ch s₀ L i • (tau ch s₀)^[k - i] {s₀}) =
-        N ch s₀ L i • (tau ch s₀)^[k + 1 - i] {s₀} := by
-      intro i hi
-      have hik := Finset.mem_range.mp hi
-      rw [tau_nsmul]
-      have : k + 1 - i = (k - i) + 1 := by omega
-      rw [this, Function.iterate_succ_apply']
-    rw [Finset.sum_congr rfl e2, e1]
-    have e3 : (tau ch s₀)^[k + 1 - k] {s₀} = tau ch s₀ {s₀} := by
-      rw [show k + 1 - k = 1 by omega]; rfl
-    rw [e3]
-    abel
-
 /-- Noyau de premiers retours : g n = nombre de s₀ parmi les enfants de τ^(n−1) {s₀}. -/
 def g (n : ℕ) : ℕ := if n = 0 then 0 else (gen ch ((tau ch s₀)^[n - 1] {s₀})).count s₀
 
@@ -4990,96 +4246,13 @@ def g (n : ℕ) : ℕ := if n = 0 then 0 else (gen ch ((tau ch s₀)^[n - 1] {s�
 def b (L : Multiset S) (n : ℕ) : ℕ :=
   if n = 0 then L.count s₀ else (gen ch ((tau ch s₀)^[n - 1] (L.filter (· ≠ s₀)))).count s₀
 
-theorem g_succ (j : ℕ) : g ch s₀ (j + 1) = (gen ch ((tau ch s₀)^[j] {s₀})).count s₀ := by
-  simp [g]
-
-theorem count_gen_sum_nsmul (s : Finset ℕ) (c : ℕ → ℕ) (M : ℕ → Multiset S) :
-    (gen ch (∑ i ∈ s, c i • M i)).count s₀ = ∑ i ∈ s, c i * (gen ch (M i)).count s₀ := by
-  rw [gen_sum, Multiset.count_sum']
-  refine Finset.sum_congr rfl (fun i _ => ?_)
-  rw [gen_nsmul, Multiset.count_nsmul]
-
-/-- **Équation de renouvellement** (forme exacte de `Renewal.Hyp.eq`, avec g 0 = 0). -/
-theorem renewal_eq (L : Multiset S) (n : ℕ) :
-    N ch s₀ L n = b ch s₀ L n + ∑ j ∈ Finset.range (n + 1), g ch s₀ j * N ch s₀ L (n - j) := by
-  rcases n with _ | k
-  · simp [N, A, b, g]
-  · have hN : N ch s₀ L (k + 1) = (gen ch (A ch L k)).count s₀ := by
-      simp only [N, A_succ]
-    have hb : b ch s₀ L (k + 1) = (gen ch ((tau ch s₀)^[k] (L.filter (· ≠ s₀)))).count s₀ := by
-      simp [b]
-    have hswap : ∑ j ∈ Finset.range (k + 1 + 1), g ch s₀ j * N ch s₀ L (k + 1 - j) =
-        ∑ i ∈ Finset.range (k + 1 + 1), g ch s₀ (k + 1 - i) * N ch s₀ L i := by
-      rw [← Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun a c => g ch s₀ a * N ch s₀ L c),
-        ← Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun a c => g ch s₀ c * N ch s₀ L a)]
-      have := Finset.Nat.sum_antidiagonal_swap (n := k + 1)
-        (f := fun ij : ℕ × ℕ => g ch s₀ ij.2 * N ch s₀ L ij.1)
-      simpa using this
-    have hsum : ∑ i ∈ Finset.range k, N ch s₀ L i * (gen ch ((tau ch s₀)^[k - i] {s₀})).count s₀ =
-        ∑ i ∈ Finset.range k, g ch s₀ (k + 1 - i) * N ch s₀ L i := by
-      refine Finset.sum_congr rfl (fun i hi => ?_)
-      have hik := Finset.mem_range.mp hi
-      rw [show k + 1 - i = (k - i) + 1 by omega, g_succ, mul_comm]
-    have hz : g ch s₀ (k + 1 - (k + 1)) = 0 := by simp [g]
-    have h1 : g ch s₀ (k + 1 - k) = (gen ch {s₀}).count s₀ := by
-      rw [show k + 1 - k = 0 + 1 by omega, g_succ]; rfl
-    rw [hswap, Finset.sum_range_succ, Finset.sum_range_succ, hz, h1, hb, hN, decomp ch s₀ L k,
-      gen_add, gen_add, Multiset.count_add, Multiset.count_add, gen_nsmul, Multiset.count_nsmul,
-      count_gen_sum_nsmul, hsum]
-    ring
-
-/-- **Poids additifs** (nombre de lettres, de zéros…) : décomposition de W(A k). -/
-theorem weight_decomp (W : Multiset S →+ ℕ) (L : Multiset S) (k : ℕ) :
-    W (A ch L k) = N ch s₀ L k * W {s₀} +
-      ∑ i ∈ Finset.range k, N ch s₀ L i * W ((tau ch s₀)^[k - i] {s₀}) +
-      W ((tau ch s₀)^[k] (L.filter (· ≠ s₀))) := by
-  rw [decomp ch s₀ L k, _root_.map_add, _root_.map_add, _root_.map_nsmul, _root_.map_sum, smul_eq_mul]
-  congr 2
-  exact Finset.sum_congr rfl (fun i _ => by rw [_root_.map_nsmul, smul_eq_mul])
-
-/-- Poids réel d'une multiset. -/
-noncomputable def wt (V : S → ℝ) (M : Multiset S) : ℝ := (M.map V).sum
-
-theorem wt_add (V : S → ℝ) (M M' : Multiset S) : wt V (M + M') = wt V M + wt V M' := by
-  simp [wt]
-
-/-- Le poids de τ M est la somme des poids des τ {s}, s ∈ M. -/
-theorem wt_tau (V : S → ℝ) (M : Multiset S) :
-    wt V (tau ch s₀ M) = (M.map (fun s => wt V (tau ch s₀ {s}))).sum := by
-  induction M using Multiset.induction_on with
-  | empty => simp [wt, tau, gen]
-  | cons a M ih =>
-    rw [← Multiset.singleton_add, tau_add, wt_add, ih, Multiset.map_add, Multiset.sum_add,
-      Multiset.map_singleton, Multiset.sum_singleton]
-
-/-- **Certificat de croissance** : si chaque état vérifie wt(τ{s}) ≤ θ V(s) (V ≥ 0),
-alors wt(τ^n M) ≤ θ^n wt(M). -/
-theorem tau_iter_bound (V : S → ℝ) (θ : ℝ) (hθ : 0 ≤ θ)
-    (hcert : ∀ s, wt V (tau ch s₀ {s}) ≤ θ * V s) (M : Multiset S) :
-    ∀ n, wt V ((tau ch s₀)^[n] M) ≤ θ ^ n * wt V M
-  | 0 => by simp
-  | n + 1 => by
-    rw [Function.iterate_succ_apply', wt_tau, pow_succ]
-    have h1 : ((((tau ch s₀)^[n] M).map (fun s => wt V (tau ch s₀ {s})))).sum ≤
-        ((((tau ch s₀)^[n] M).map (fun s => θ * V s))).sum :=
-      Multiset.sum_map_le_sum_map _ _ (fun s _ => hcert s)
-    have h2 : ((((tau ch s₀)^[n] M).map (fun s => θ * V s))).sum = θ * wt V ((tau ch s₀)^[n] M) := by
-      rw [wt, Multiset.sum_map_mul_left]
-    have h3 := tau_iter_bound V θ hθ hcert M n
-    calc _ ≤ _ := h1
-      _ = θ * wt V ((tau ch s₀)^[n] M) := h2
-      _ ≤ θ * (θ ^ n * wt V M) := mul_le_mul_of_nonneg_left h3 hθ
-      _ = θ ^ n * θ * wt V M := by ring
-
 end Tree
-
 
 -- ===== Sound.lean =====
 
 /-!
 # OEIS A289176 — des vues à l'arbre concret : bons états, arbre tronqué, s₀
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 À compiler après `Blocks.lean`, `R2.lean`, `ViewsData.lean`, `CertDefs.lean`. Les résultats des
 contrôles finis (`Checks.lean`, `Certs.lean`) entrent ici comme hypothèses explicites.
@@ -5150,29 +4323,6 @@ def s0st : State := ([.B, .B, .A, .A, .C, .C], ([.A, .B], 0))
 /-- Le deuxième état de x (le même que `s1` de `Link.lean`). -/
 def st1 : State := ([.B, .O 1, .C], ([.B, .B], 0))
 
-theorem alpha_s0 : alpha s0st = vs0 := by decide
-
-theorem good_eq_s0 (s : State) (hs : goodB s = true) (h : alpha s = vs0) : s = s0st := by
-  obtain ⟨a, p, rs, h1, hab, hI, hv⟩ := good_spec s hs
-  obtain ⟨u, R⟩ := s
-  simp only at h1
-  subst h1
-  rw [alpha_mkU a hab p rs R] at h
-  by_cases hL : rs.length + 1 ≤ PP + 1
-  · have hc : chainV p rs = (false, rs) := by simp [chainV, hL]
-    simp only [viewOf, hc, vs0, View.mk.injEq] at h
-    obtain ⟨ha, hp, -, hrs, hR⟩ := h
-    have hp0 : p = 0 := by simp [cl, PP] at hp; omega
-    obtain ⟨R1, R2⟩ := R
-    simp only [Prod.mk.injEq] at hR
-    have hR2 : R2 = 0 := by have := hR.2; simp [cl, PP] at this; omega
-    subst ha hp0 hrs hR2
-    rw [hR.1]; rfl
-  · have hc : (chainV p rs).1 = true := by simp [chainV, hL]
-    simp only [viewOf, vs0, View.mk.injEq] at h
-    rw [hc] at h
-    simp at h
-
 /-- **Arbre tronqué** : la racine `none` porte A C et a pour enfants elle-même et st1 ; un bon
 état a ses `children`, un mauvais état n'en a pas. -/
 def chG : Option State → List (Option State)
@@ -5202,43 +4352,6 @@ structure CertHyp : Prop where
 
 theorem vidx_lt {v : View} (hv : v ∈ allV) : vidx v < allV.length := List.idxOf_lt_length_of_mem hv
 
-theorem vidx_inj {v w : View} (hv : v ∈ allV) (hw : w ∈ allV) (h : vidx v = vidx w) : v = w := by
-  simp only [vidx] at h
-  exact (List.idxOf_inj hv).mp h
-
-theorem vs0_mem (H : CertHyp) : vs0 ∈ allV := by
-  have := H.i0lt; rw [← H.vs0i] at this
-  exact List.idxOf_lt_length_iff.mp this
-
-/-- Pour un bon état c : c = s₀ ⇔ indice de sa vue = i0. -/
-theorem eq_s0_iff (H : CertHyp) (c : State) (hc : goodB c = true) :
-    c = s0st ↔ vidx (alpha c) = i0 := by
-  obtain ⟨_, _, _, _, _, _, hv⟩ := good_spec c hc
-  constructor
-  · rintro rfl; rw [alpha_s0, H.vs0i]
-  · intro h
-    rw [← H.vs0i] at h
-    exact good_eq_s0 c hc (vidx_inj hv (vs0_mem H) h)
-
-def goodO : Option State → Bool
-  | none => true
-  | some s => goodB s
-
-theorem chG_good (H : CertHyp) (x : Option State) (hx : goodO x = true) :
-    ∀ y ∈ chG x, goodO y = true := by
-  intro y hy
-  cases x with
-  | none =>
-    simp only [chG, List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at hy
-    rcases hy with rfl | rfl
-    · rfl
-    · exact H.good1
-  | some s =>
-    simp only [goodO] at hx
-    simp only [chG, hx, if_true, List.mem_map] at hy
-    obtain ⟨c, hc, rfl⟩ := hy
-    exact (good_children H.chk H.clos s hx).2.2 c hc
-
 /-- Indices des vues des enfants d'un bon état : une issue certifiée. -/
 theorem kids_idx (H : CertHyp) (s : State) (hs : goodB s = true) :
     alpha s ∈ allV ∧ ((children s).map (fun c => vidx (alpha c))) ∈ optIdx.getD (vidx (alpha s)) [] := by
@@ -5247,97 +4360,7 @@ theorem kids_idx (H : CertHyp) (s : State) (hs : goodB s = true) :
   rw [List.map_map] at this
   exact ⟨hv, this⟩
 
-theorem chG_len (H : CertHyp) (x : Option State) : (chG x).length ≤ 3 := by
-  cases x with
-  | none => simp [chG]
-  | some s =>
-    simp only [chG]
-    split_ifs with hs
-    · obtain ⟨hv, hk⟩ := kids_idx H s hs
-      have := H.len3 _ (vidx_lt hv) _ hk
-      simpa using this
-    · simp
-
 /-! ## Arbre tronqué en multiensembles, poids de croissance (K2) -/
-
-/-- Enfants en multiensemble. -/
-def chM (x : Option State) : Multiset (Option State) := (chG x : Multiset (Option State))
-
-def s0o : Option State := some s0st
-
-/-- Poids du certificat de croissance (réel). -/
-noncomputable def Vw : Option State → ℝ
-  | none => 3 * (wts.getD (vidx (alpha st1)) 0 : ℝ)
-  | some s => if goodB s then (wts.getD (vidx (alpha s)) 0 : ℝ) else 1
-
-theorem sum_filter_congr {α β : Type*} (l : List α) (p : α → Bool) (q : β → Bool) (f : α → β)
-    (w : α → ℝ) (u : β → ℝ) (hpq : ∀ a ∈ l, p a = q (f a)) (hw : ∀ a ∈ l, w a = u (f a)) :
-    ((l.filter p).map w).sum = (((l.map f).filter q).map u).sum := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    have ih' := ih (fun b hb => hpq b (by simp [hb])) (fun b hb => hw b (by simp [hb]))
-    simp only [List.filter_cons, List.map_cons, hpq a (by simp)]
-    split_ifs <;> simp [ih', hw a (by simp)]
-
-theorem tau_single (x : Option State) :
-    Tree.tau chM s0o {x} = ((chG x).filter (fun y => decide (y ≠ s0o)) : Multiset (Option State)) := by
-  simp [Tree.tau, Tree.gen, chM, Multiset.filter_coe]
-
-theorem wt_coe (l : List (Option State)) (V : Option State → ℝ) :
-    Tree.wt V (l : Multiset (Option State)) = (l.map V).sum := by
-  simp [Tree.wt]
-
-theorem k2_cert (H : CertHyp) (x : Option State) :
-    Tree.wt Vw (Tree.tau chM s0o {x}) ≤ (139 / 100 : ℝ) * Vw x := by
-  rw [tau_single, wt_coe]
-  cases x with
-  | none =>
-    have hf : ([none, some st1].filter (fun y => decide (y ≠ s0o))) = [none, some st1] := by
-      decide
-    simp only [chG]
-    rw [hf]
-    simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
-    have e1 : Vw (some st1) = (wts.getD (vidx (alpha st1)) 0 : ℝ) := by
-      simp only [Vw, H.good1, if_true]
-    have e0 : Vw none = 3 * (wts.getD (vidx (alpha st1)) 0 : ℝ) := rfl
-    rw [e1, e0]
-    have : (0 : ℝ) ≤ (wts.getD (vidx (alpha st1)) 0 : ℝ) := by positivity
-    linarith
-  | some s =>
-    simp only [chG]
-    by_cases hs : goodB s = true
-    · rw [if_pos hs, List.filter_map]
-      obtain ⟨hv, hk⟩ := kids_idx H s hs
-      have hgood := (good_children H.chk H.clos s hs).2.2
-      have e := sum_filter_congr (children s) ((fun y => decide (y ≠ s0o)) ∘ some)
-        (fun j => decide (j ≠ i0)) (fun c => vidx (alpha c)) (Vw ∘ some)
-        (fun j => (wts.getD j 0 : ℝ))
-        (fun c hc => by
-          have := eq_s0_iff H c (hgood c hc)
-          simp only [Function.comp, s0o, ne_eq, Option.some.injEq]
-          by_cases h1 : c = s0st
-          · simp [h1, alpha_s0, H.vs0i]
-          · have h2 : vidx (alpha c) ≠ i0 := fun h => h1 (this.mpr h)
-            simp [h1, h2])
-        (fun c hc => by simp [Vw, hgood c hc])
-      rw [List.map_map, e]
-      have hk2 := H.k2 _ (vidx_lt hv) _ hk
-      have hcast : ((((children s).map (fun c => vidx (alpha c))).filter (fun j => decide (j ≠ i0))).map
-          (fun j => (wts.getD j 0 : ℝ))).sum =
-          ((((((children s).map (fun c => vidx (alpha c))).filter (fun j => decide (j ≠ i0))).map
-            (fun j => wts.getD j 0)).sum : ℕ) : ℝ) := by
-        rw [Nat.cast_list_sum, List.map_map]; rfl
-      rw [hcast]
-      simp only [Vw, hs, if_true]
-      have : (100 : ℝ) * ((((((children s).map (fun c => vidx (alpha c))).filter
-          (fun j => decide (j ≠ i0))).map (fun j => wts.getD j 0)).sum : ℕ) : ℝ) ≤
-          139 * (wts.getD (vidx (alpha s)) 0 : ℝ) := by exact_mod_cast hk2
-      linarith
-    · rw [if_neg hs]
-      simp only [List.filter_nil, List.map_nil, List.sum_nil, Vw, hs]
-      norm_num
-
 
 /-! ## Cardinaux (K2 sous la forme de `Glue`) -/
 
@@ -5348,314 +4371,9 @@ theorem getD_le_sum : ∀ (l : List ℕ) (i : ℕ), l.getD i 0 ≤ l.sum
     have := getD_le_sum l i
     simp only [List.getD_cons_succ, List.sum_cons]; omega
 
-def Vbig : ℝ := 3 * (wts.sum : ℝ) + 1
-
-theorem W1_ge (H : CertHyp) : 1 ≤ (wts.getD (vidx (alpha st1)) 0 : ℝ) := by
-  obtain ⟨_, _, _, _, _, _, hv⟩ := good_spec st1 H.good1
-  exact_mod_cast H.wpos _ (vidx_lt hv)
-
-theorem Vw_ge_one (H : CertHyp) (x : Option State) : 1 ≤ Vw x := by
-  cases x with
-  | none => have := W1_ge H; simp only [Vw]; linarith
-  | some s =>
-    simp only [Vw]
-    split_ifs with hs
-    · obtain ⟨_, _, _, _, _, _, hv⟩ := good_spec s hs
-      exact_mod_cast H.wpos _ (vidx_lt hv)
-    · exact le_rfl
-
-theorem Vw_le (x : Option State) : Vw x ≤ Vbig := by
-  have h0 : (0 : ℝ) ≤ wts.sum := by positivity
-  cases x with
-  | none =>
-    simp only [Vw, Vbig]
-    have : (wts.getD (vidx (alpha st1)) 0 : ℝ) ≤ wts.sum := by exact_mod_cast getD_le_sum _ _
-    linarith
-  | some s =>
-    simp only [Vw, Vbig]
-    split_ifs
-    · have : (wts.getD (vidx (alpha s)) 0 : ℝ) ≤ wts.sum := by exact_mod_cast getD_le_sum _ _
-      linarith
-    · linarith
-
-theorem card_le_wt (H : CertHyp) (M : Multiset (Option State)) :
-    (Multiset.card M : ℝ) ≤ Tree.wt Vw M := by
-  induction M using Multiset.induction_on with
-  | empty => simp [Tree.wt]
-  | cons a M ih =>
-    have := Vw_ge_one H a
-    simp only [Tree.wt, Multiset.card_cons, Multiset.map_cons, Multiset.sum_cons] at ih ⊢
-    push_cast; linarith
-
-theorem wt_le_card (M : Multiset (Option State)) :
-    Tree.wt Vw M ≤ Vbig * (Multiset.card M : ℝ) := by
-  induction M using Multiset.induction_on with
-  | empty => simp [Tree.wt]
-  | cons a M ih =>
-    have := Vw_le a
-    simp only [Tree.wt, Multiset.card_cons, Multiset.map_cons, Multiset.sum_cons] at ih ⊢
-    push_cast; linarith
-
-theorem k2_bound (H : CertHyp) (M : Multiset (Option State)) (hM : Multiset.card M ≤ 1) (n : ℕ) :
-    (Multiset.card ((Tree.tau chM s0o)^[n] M) : ℝ) ≤ Vbig * (139 / 100 : ℝ) ^ n := by
-  have h1 := card_le_wt H ((Tree.tau chM s0o)^[n] M)
-  have h2 := Tree.tau_iter_bound chM s0o Vw (139 / 100) (by norm_num) (k2_cert H) M n
-  have h3 := wt_le_card M
-  have h4 : (Multiset.card M : ℝ) ≤ 1 := by exact_mod_cast hM
-  have hV : 0 ≤ Vbig := le_trans zero_le_one (le_trans (Vw_ge_one H none) (Vw_le none))
-  have hp : (0 : ℝ) ≤ (139 / 100 : ℝ) ^ n := by positivity
-  calc (Multiset.card ((Tree.tau chM s0o)^[n] M) : ℝ) ≤ _ := h1
-    _ ≤ _ := h2
-    _ ≤ (139 / 100 : ℝ) ^ n * (Vbig * (Multiset.card M : ℝ)) := mul_le_mul_of_nonneg_left h3 hp
-    _ ≤ (139 / 100 : ℝ) ^ n * (Vbig * 1) := by gcongr
-    _ = Vbig * (139 / 100 : ℝ) ^ n := by ring
-
 /-! ## Premiers retours en s₀ (K4, g(a) > 0, K5) -/
 
-def cntT (n : ℕ) (x : Option State) : ℕ :=
-  (Tree.gen chM ((Tree.tau chM s0o)^[n] {x})).count s0o
-
-theorem tauIter_zero : ∀ n, (Tree.tau chM s0o)^[n] 0 = 0
-  | 0 => rfl
-  | n + 1 => by
-    rw [Function.iterate_succ_apply]
-    have : Tree.tau chM s0o 0 = 0 := by simp [Tree.tau, Tree.gen]
-    rw [this, tauIter_zero n]
-
-theorem tauIter_add : ∀ (n : ℕ) (M M' : Multiset (Option State)),
-    (Tree.tau chM s0o)^[n] (M + M') = (Tree.tau chM s0o)^[n] M + (Tree.tau chM s0o)^[n] M'
-  | 0, _, _ => rfl
-  | n + 1, M, M' => by
-    rw [Function.iterate_succ_apply, Function.iterate_succ_apply, Function.iterate_succ_apply,
-      Tree.tau_add, tauIter_add n]
-
-theorem cnt_list (n : ℕ) : ∀ l : List (Option State),
-    (Tree.gen chM ((Tree.tau chM s0o)^[n] (l : Multiset (Option State)))).count s0o =
-      (l.map (cntT n)).sum
-  | [] => by simp [tauIter_zero, Tree.gen]
-  | a :: l => by
-    rw [← Multiset.cons_coe, ← Multiset.singleton_add, tauIter_add, Tree.gen_add,
-      Multiset.count_add, cnt_list n l]
-    simp [cntT]
-
-theorem cnt_zero (x : Option State) : cntT 0 x = (chM x).count s0o := by
-  simp [cntT, Tree.gen]
-
-theorem cnt_zero' (s : State) (hs : goodB s = true) :
-    cntT 0 (some s) = ((children s).filter (fun c => decide (c = s0st))).length := by
-  rw [cnt_zero, Multiset.count_eq_card_filter_eq]
-  simp only [chM, chG, hs, if_true, Multiset.filter_coe, Multiset.coe_card, List.filter_map,
-    List.length_map]
-  congr 1
-  apply List.filter_congr
-  intro c _
-  simp [s0o, eq_comm]
-
-theorem cnt_succ (n : ℕ) (x : Option State) :
-    cntT (n + 1) x = (((chG x).filter (fun y => decide (y ≠ s0o))).map (cntT n)).sum := by
-  rw [cntT, Function.iterate_succ_apply, tau_single, cnt_list]
-
-theorem minL_le : ∀ (l : List ℕ) (x : ℕ), x ∈ l → minL l ≤ x
-  | [], _, h => by simp at h
-  | [a], x, h => by simp at h; simp [minL, h]
-  | a :: b :: t, x, h => by
-    simp only [minL]
-    rcases List.mem_cons.mp h with rfl | h
-    · exact min_le_left _ _
-    · exact le_trans (min_le_right _ _) (minL_le (b :: t) x h)
-
-theorem getD_map_lt {α β : Type*} (l : List α) (f : α → β) (i : ℕ) (hi : i < l.length)
-    (d : β) (d' : α) : (l.map f).getD i d = f (l.getD i d') := by
-  rw [List.getD_eq_getElem _ _ (by simpa using hi), List.getD_eq_getElem _ _ hi]
-  simp
-
-theorem sum_ite_filter {α : Type*} (l : List α) (p : α → Bool) (f : α → ℕ) :
-    (l.map (fun c => if p c then 0 else f c)).sum = ((l.filter (fun c => !p c)).map f).sum := by
-  induction l with
-  | nil => simp
-  | cons a l ih => cases h : p a <;> simp [List.filter_cons, h, ih]
-
-theorem sum_ind {α : Type*} (l : List α) (p : α → Bool) :
-    (l.map (fun c => if p c then 1 else 0)).sum = (l.filter p).length := by
-  induction l with
-  | nil => simp
-  | cons a l ih => cases h : p a <;> simp [List.filter_cons, h, ih]; omega
-
-/-- Minorant des premiers retours par l'itération `Cs` sur les vues. -/
-theorem Cs_le (H : CertHyp) : ∀ n, ∀ s, goodB s = true →
-    (Cs n).getD (vidx (alpha s)) 0 ≤ cntT n (some s)
-  | 0, s, hs => by
-    obtain ⟨hv, hk⟩ := kids_idx H s hs
-    have hgood := (good_children H.chk H.clos s hs).2.2
-    have hi : vidx (alpha s) < optIdx.length := by rw [H.optlen]; exact vidx_lt hv
-    simp only [Cs, stepC]
-    rw [getD_map_lt _ _ _ hi _ []]
-    refine le_trans (minL_le _ _ (List.mem_map_of_mem hk)) (le_of_eq ?_)
-    simp only [if_true, List.map_map, Function.comp_def]
-    rw [cnt_zero' s hs]
-    have := sum_ind (children s) (fun c => decide (vidx (alpha c) = i0))
-    simp only [decide_eq_true_eq] at this
-    rw [this]
-    congr 1
-    apply List.filter_congr
-    intro c hc
-    simp [(eq_s0_iff H c (hgood c hc)).symm]
-  | n + 1, s, hs => by
-    obtain ⟨hv, hk⟩ := kids_idx H s hs
-    have hgood := (good_children H.chk H.clos s hs).2.2
-    have hi : vidx (alpha s) < optIdx.length := by rw [H.optlen]; exact vidx_lt hv
-    simp only [Cs, stepC]
-    rw [getD_map_lt _ _ _ hi _ []]
-    refine le_trans (minL_le _ _ (List.mem_map_of_mem hk)) ?_
-    simp only [Bool.false_eq_true, if_false, List.map_map, Function.comp_def]
-    rw [cnt_succ]
-    simp only [chG, hs, if_true, List.filter_map, List.map_map, Function.comp_def]
-    have h1 := sum_ite_filter (children s) (fun c => decide (vidx (alpha c) = i0))
-      (fun c => (Cs n).getD (vidx (alpha c)) 0)
-    simp only [decide_eq_true_eq] at h1
-    rw [h1]
-    have hf : (children s).filter (fun c => !decide (vidx (alpha c) = i0)) =
-        (children s).filter (fun c => decide (some c ≠ s0o)) := by
-      apply List.filter_congr
-      intro c hc
-      simp [s0o, (eq_s0_iff H c (hgood c hc)).symm]
-    rw [hf]
-    apply List.sum_le_sum
-    intro c hc
-    exact Cs_le H n c (hgood c (List.mem_of_mem_filter hc))
-
-/-- Somme partielle de G(7/10) depuis x. -/
-noncomputable def Fz (N : ℕ) (x : Option State) : ℝ :=
-  ∑ n ∈ Finset.range N, (cntT n x : ℝ) * (7 / 10 : ℝ) ^ (n + 1)
-
-theorem sum_list_swap {α : Type*} (L : List α) (t : Finset ℕ) (f : ℕ → α → ℝ) :
-    ∑ n ∈ t, (L.map (f n)).sum = (L.map (fun c => ∑ n ∈ t, f n c)).sum := by
-  induction L with
-  | nil => simp
-  | cons a L ih => simp [Finset.sum_add_distrib, ih]
-
-theorem Fz_succ (N : ℕ) (x : Option State) :
-    Fz (N + 1) x = 7 / 10 * (cntT 0 x : ℝ) +
-      7 / 10 * (((chG x).filter (fun y => decide (y ≠ s0o))).map (Fz N)).sum := by
-  rw [Fz, Finset.sum_range_succ']
-  have e : ∀ n, (cntT (n + 1) x : ℝ) * (7 / 10 : ℝ) ^ (n + 1 + 1) =
-      (((chG x).filter (fun y => decide (y ≠ s0o))).map
-        (fun c => 7 / 10 * ((cntT n c : ℝ) * (7 / 10 : ℝ) ^ (n + 1)))).sum := by
-    intro n
-    rw [cnt_succ, Nat.cast_list_sum, List.map_map, ← List.sum_map_mul_right]
-    congr 1
-    apply List.map_congr_left
-    intro c _
-    simp only [Function.comp_apply]
-    ring
-  simp_rw [e]
-  rw [sum_list_swap, ← List.sum_map_mul_left]
-  simp only [Fz, Finset.mul_sum]
-  ring
-
-theorem sum_ite_split {α : Type*} (l : List α) (p : α → Bool) (a : ℝ) (b : α → ℝ) :
-    (l.map (fun c => if p c then a else b c)).sum =
-      a * (l.filter p).length + ((l.filter (fun c => !p c)).map b).sum := by
-  induction l with
-  | nil => simp
-  | cons c l ih => cases h : p c <;> simp [List.filter_cons, h, ih] <;> ring
-
-theorem getD_rep0 : ∀ (n i : ℕ), (List.replicate n 0).getD i 0 = 0
-  | 0, i => by simp
-  | n + 1, 0 => by simp [List.replicate_succ]
-  | n + 1, i + 1 => by simp only [List.replicate_succ, List.getD_cons_succ]; exact getD_rep0 n i
-
-/-- Minorant de la somme partielle de G(7/10) par l'itération `Hs` sur les vues. -/
-theorem Hs_le (H : CertHyp) : ∀ N, ∀ s, goodB s = true →
-    ((Hs N).getD (vidx (alpha s)) 0 : ℝ) ≤ 10 ^ N * Fz N (some s)
-  | 0, s, hs => by
-    simp only [Hs, Fz, Finset.range_zero, Finset.sum_empty, mul_zero, pow_zero]
-    rw [getD_rep0]; simp
-  | N + 1, s, hs => by
-    obtain ⟨hv, hk⟩ := kids_idx H s hs
-    have hgood := (good_children H.chk H.clos s hs).2.2
-    have hi : vidx (alpha s) < optIdx.length := by rw [H.optlen]; exact vidx_lt hv
-    simp only [Hs, stepH]
-    rw [getD_map_lt _ _ _ hi _ []]
-    have hle := minL_le _ _ (List.mem_map_of_mem (f := fun o => (o.map fun j =>
-      if j = i0 then 7 * 10 ^ N else 7 * (Hs N).getD j 0).sum) hk)
-    refine le_trans (Nat.cast_le.mpr hle) ?_
-    rw [List.map_map, Nat.cast_list_sum, List.map_map]
-    have step : ∀ c ∈ children s, ((Nat.cast ∘ (fun j => if j = i0 then 7 * 10 ^ N else
-        7 * (Hs N).getD j 0) ∘ fun c => vidx (alpha c)) c : ℝ) ≤
-        (fun c => if decide (c = s0st) then (7 * 10 ^ N : ℝ) else 7 * 10 ^ N * Fz N (some c)) c := by
-      intro c hc
-      have hcs := eq_s0_iff H c (hgood c hc)
-      simp only [Function.comp_apply]
-      by_cases h : c = s0st
-      · rw [if_pos (hcs.mp h), if_pos (decide_eq_true h)]
-        push_cast; exact le_rfl
-      · have h' : vidx (alpha c) ≠ i0 := fun e => h (hcs.mpr e)
-        rw [if_neg h', if_neg (by simpa using h)]
-        have := Hs_le H N c (hgood c hc)
-        push_cast
-        rw [mul_assoc]
-        exact mul_le_mul_of_nonneg_left this (by norm_num)
-    refine le_trans (List.sum_le_sum step) (le_of_eq ?_)
-    rw [sum_ite_split, Fz_succ, cnt_zero' s hs]
-    simp only [chG, hs, if_true, List.filter_map, List.map_map, Function.comp_def]
-    have hf : (children s).filter (fun c => !decide (c = s0st)) =
-        (children s).filter (fun c => decide (some c ≠ s0o)) := by
-      apply List.filter_congr; intro c _; simp [s0o]
-    rw [hf]
-    have hl : ∀ (L : List State) (a b : ℝ), (L.map (fun c => Fz N (some c) * a * b)).sum =
-        (L.map (fun c => Fz N (some c))).sum * a * b := by
-      intro L a b; induction L with
-      | nil => simp
-      | cons d L ih => simp only [List.map_cons, List.sum_cons, ih]; ring
-    simp only [pow_succ]
-    ring_nf
-    simp only [hl]
-
 /-! ## Formes finales pour `Glue` : K4, g(9), g(10) > 0, K5 -/
-
-theorem g_succ_cnt (n : ℕ) : Tree.g chM s0o (n + 1) = cntT n s0o := Tree.g_succ chM s0o n
-
-theorem idx_s0 (H : CertHyp) : vidx (alpha s0st) = i0 := by rw [alpha_s0, H.vs0i]
-
-theorem k4_final (H : CertHyp) :
-    1 ≤ ∑ n ∈ Finset.range 25, (Tree.g chM s0o n : ℝ) * (7 / 10 : ℝ) ^ n := by
-  rw [Finset.sum_range_succ']
-  have hg0 : Tree.g chM s0o 0 = 0 := by simp [Tree.g]
-  simp only [hg0, Nat.cast_zero, zero_mul, add_zero, g_succ_cnt]
-  have h1 := Hs_le H 24 s0st H.good0
-  rw [idx_s0 H] at h1
-  have h2 : (10 : ℝ) ^ 24 ≤ ((Hs 24).getD i0 0 : ℝ) := by exact_mod_cast H.k4
-  have h3 : (1 : ℝ) ≤ Fz 24 (some s0st) := by
-    by_contra hc
-    push_neg at hc
-    have : (10 : ℝ) ^ 24 * Fz 24 (some s0st) < 10 ^ 24 := by
-      have hp : (0 : ℝ) < 10 ^ 24 := by positivity
-      nlinarith
-    linarith
-  simpa [Fz, s0o] using h3
-
-theorem ga_final (H : CertHyp) : 0 < Tree.g chM s0o 9 ∧ 0 < Tree.g chM s0o 10 := by
-  have h8 := Cs_le H 8 s0st H.good0
-  have h9 := Cs_le H 9 s0st H.good0
-  rw [idx_s0 H] at h8 h9
-  rw [g_succ_cnt, g_succ_cnt]
-  exact ⟨lt_of_lt_of_le H.ga.1 h8, lt_of_lt_of_le H.ga.2 h9⟩
-
-theorem k5_final (H : CertHyp) : 0 < Tree.b chM s0o {none} 8 := by
-  have hf : ({none} : Multiset (Option State)).filter (· ≠ s0o) = {none} := by
-    rw [Multiset.filter_singleton, if_pos (by simp [s0o])]
-  have hb : Tree.b chM s0o {none} 8 = cntT 7 none := by
-    unfold Tree.b
-    rw [if_neg (by norm_num), hf, show (8 : ℕ) - 1 = 7 from rfl]
-    rfl
-  rw [hb, cnt_succ]
-  have hl : (chG none).filter (fun y => decide (y ≠ s0o)) = [none, some st1] := by decide
-  rw [hl]
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
-  have := Cs_le H 6 st1 H.good1
-  have := H.k5
-  omega
 
 /-! ## K3 : tailles quadratiques -/
 
@@ -5763,11 +4481,7 @@ theorem lenS_bound (H : CertHyp) (B : ℕ) (s : State) (hs : SzS B s) :
   unfold lenS
   omega
 
-theorem s0_mkU : s0st.1 = mkU [.B, .B, .A, .A] 0 [0] := rfl
 theorem st1_mkU : st1.1 = mkU [.B] 1 [] := rfl
-
-theorem SzS_s0 (H : CertHyp) : SzS 18 s0st :=
-  SzS_of s0st H.good0 _ _ _ s0_mkU (by decide) 18 (by refine ⟨by omega, ?_, by simp⟩; simp)
 
 theorem SzS_st1 (H : CertHyp) : SzS 18 st1 :=
   SzS_of st1 H.good1 _ _ _ st1_mkU (by decide) 18 (by refine ⟨by omega, ?_, by simp⟩; simp)
@@ -5828,50 +4542,13 @@ theorem lenO_le (H : CertHyp) (k : ℕ) (x : Option State) (hx : PT k x) :
     simp only [lenO]
     omega
 
-/-- **K3** pour la suite σ. -/
-theorem k3_final (H : CertHyp) (k i : ℕ) (hi : i < (TreeSeq.cnt chG none)^[k] 1) :
-    (lenO (TreeSeq.sig chG none i) : ℝ) ≤ 1000 * ((k : ℝ) + 1) ^ 2 := by
-  have hm := TreeSeq.mem_gen_of_lt chG_root (chG_ne H) k i hi
-  have := lenO_le H k _ (PT_gen H k _ hm)
-  exact_mod_cast this
-
-/-- Les descendants tabous de s₀ à la profondeur n ont la taille n + 18. -/
-theorem PT_tau (H : CertHyp) : ∀ n, ∀ v ∈ (Tree.tau chM s0o)^[n] {s0o}, PT n v
-  | 0, v, hv => by
-    simp only [Function.iterate_zero, id, Multiset.mem_singleton] at hv
-    subst hv
-    exact SzS_s0 H
-  | n + 1, v, hv => by
-    rw [Function.iterate_succ_apply'] at hv
-    simp only [Tree.tau, Tree.gen, Multiset.mem_filter, Multiset.mem_bind] at hv
-    obtain ⟨⟨y, hy, hvy⟩, hne⟩ := hv
-    have hP := PT_tau H n y hy
-    cases y with
-    | none =>
-      simp only [chM, chG, Multiset.mem_coe, List.mem_cons, List.not_mem_nil, or_false] at hvy
-      rcases hvy with rfl | rfl
-      · trivial
-      · exact SzS_mono (by omega) (SzS_st1 H)
-    | some s =>
-      simp only [PT] at hP
-      simp only [chM, chG, hP.1, if_true, Multiset.mem_coe, List.mem_map] at hvy
-      obtain ⟨c, hc, rfl⟩ := hvy
-      exact SzS_children H (n + 18) (by omega) s hP c hc
-
-theorem k3s_final (H : CertHyp) (n : ℕ) (v : Option State)
-    (hv : v ∈ (Tree.tau chM s0o)^[n] {s0o}) : (lenO v : ℝ) ≤ 1000 * ((n : ℝ) + 1) ^ 2 := by
-  have := lenO_le H n v (PT_tau H n v hv)
-  exact_mod_cast this
-
 end OMA.S_oeis_a289176
-
 
 -- ===== Certs.lean =====
 
 /-!
 # OEIS A289176 — certificats finis sur les vues (K2, K4, g(a) > 0, ≤ 3 enfants)
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 À compiler après `Blocks.lean`, `R2.lean`, `ViewsData.lean`, `CertDefs.lean`. Données : `scripts/closure_gen.py`
 (paramètres θ = 139/100, z₁ = 7/10, profondeur 24 ; voir `scripts/certs.py`).
@@ -5912,13 +4589,11 @@ theorem ne_ok : ∀ i < allV.length, ∀ o ∈ optIdx.getD i [], o ≠ [] := by 
 
 end OMA.S_oeis_a289176
 
-
 -- ===== Renewal.lean =====
 
 /-!
 # Théorème de renouvellement discret (Erdős–Feller–Pollard)
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 Cadre : p, b, u : ℕ → ℝ, p 0 = 0, p ≥ 0, Σ p = 1, b ≥ 0 sommable, et
   u n = b n + Σ_{k ≤ n} p k · u (n − k).
@@ -5949,596 +4624,25 @@ structure Hyp : Prop where
 
 variable {p b u}
 
-theorem u_nonneg (h : Hyp p b u) : ∀ n, 0 ≤ u n := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    rw [h.eq n]
-    apply add_nonneg (h.bnn n)
-    apply sum_nonneg
-    intro k hk
-    rcases Nat.eq_zero_or_pos k with rfl | hk0
-    · simp [h.p0]
-    · exact mul_nonneg (h.pnn k) (ih (n - k) (by simp at hk; omega))
-
-theorem tail_succ (k : ℕ) : tail p k = tail p (k + 1) + p (k + 1) := by
-  simp [tail, sum_range_succ]; ring
-
-theorem tail_zero (h : Hyp p b u) : tail p 0 = 1 := by
-  simp [tail, h.p0]
-
-/-- Les sommes partielles de p sont ≤ 1. -/
-theorem partial_le_one (h : Hyp p b u) (n : ℕ) : ∑ j ∈ range n, p j ≤ 1 := by
-  have := sum_le_hasSum (range n) (fun j _ => h.pnn j) h.psum
-  simpa using this
-
-theorem partial_le_one' (h : Hyp p b u) (s : Finset ℕ) : ∑ j ∈ s, p j ≤ 1 :=
-  sum_le_hasSum s (fun j _ => h.pnn j) h.psum
-
-theorem tail_nonneg (h : Hyp p b u) (k : ℕ) : 0 ≤ tail p k := by
-  have := partial_le_one h (k + 1)
-  simp [tail]; linarith
-
-/-- **Identité des queues** : Σ_{k ≤ n} r_k u_{n−k} = Σ_{j ≤ n} b_j. -/
-theorem tail_identity (h : Hyp p b u) : ∀ n,
-    ∑ k ∈ range (n + 1), tail p k * u (n - k) = ∑ j ∈ range (n + 1), b j := by
-  intro n
-  induction n with
-  | zero =>
-    have e := h.eq 0
-    simp [h.p0] at e
-    simp [tail_zero h, e]
-  | succ n ih =>
-    -- S(n+1) = r_0 u_{n+1} + Σ_{k=1}^{n+1} r_k u_{n+1-k}
-    rw [sum_range_succ' (fun k => tail p k * u (n + 1 - k)), tail_zero h, one_mul]
-    rw [Nat.sub_zero, h.eq (n + 1), sum_range_succ' (fun k => p k * u (n + 1 - k)), h.p0, zero_mul,
-      add_zero]
-    rw [sum_range_succ (fun j => b j), ← ih]
-    have : ∀ k ∈ range (n + 1),
-        tail p (k + 1) * u (n + 1 - (k + 1)) + p (k + 1) * u (n + 1 - (k + 1)) =
-          tail p k * u (n - k) := by
-      intro k _
-      rw [tail_succ (p := p) k]
-      have : n + 1 - (k + 1) = n - k := by omega
-      rw [this]; ring
-    rw [← sum_congr rfl this, sum_add_distrib]
-    ring
-
-/-- **Borne** : u n ≤ Σ_{j ≤ n} b j. -/
-theorem u_le (h : Hyp p b u) (n : ℕ) : u n ≤ ∑ j ∈ range (n + 1), b j := by
-  rw [← tail_identity h n, sum_range_succ' (fun k => tail p k * u (n - k)), tail_zero h, one_mul]
-  have : 0 ≤ ∑ k ∈ range n, tail p (k + 1) * u (n - (k + 1)) :=
-    sum_nonneg (fun k _ => mul_nonneg (tail_nonneg h _) (u_nonneg h _))
-  simp only [Nat.sub_zero]; linarith
-
 /-! ## Propagation (forme quantitative) -/
-
-/-- La masse de p au-delà de T, restreinte à ]T, n], est ≤ tail p T. -/
-theorem sum_Ioc_le_tail (h : Hyp p b u) (T n : ℕ) :
-    ∑ i ∈ Ioc T n, p i ≤ tail p T := by
-  have hsub : ∑ i ∈ range (T + 1), p i + ∑ i ∈ Ioc T n, p i ≤ 1 := by
-    have hdisj : Disjoint (range (T + 1)) (Ioc T n) := by
-      rw [Finset.disjoint_left]; intro i hi hi'; simp at hi hi'; omega
-    rw [← sum_union hdisj]
-    exact partial_le_one' h _
-  simp [tail]; linarith
-
-/-- **Majoration découpée** de u n. -/
-theorem u_upper_split (h : Hyp p b u) {M L η : ℝ} {N0 T k n : ℕ}
-    (hM : ∀ m, u m ≤ M) (hL : ∀ m, N0 ≤ m → u m ≤ L + η) (hLη : 0 ≤ L + η)
-    (hk : k ≤ T) (hn : N0 + T ≤ n) :
-    u n ≤ b n + p k * u (n - k) + (1 - p k) * (L + η) + M * tail p T := by
-  rw [h.eq n]
-  have hT : T + 1 ≤ n + 1 := by omega
-  -- découpage range (n+1) = range (T+1) ∪ Ioc T n
-  have hsplit : range (n + 1) = range (T + 1) ∪ Ioc T n := by
-    ext i; simp; omega
-  have hdisj : Disjoint (range (T + 1)) (Ioc T n) := by
-    rw [Finset.disjoint_left]; intro i hi hi'; simp at hi hi'; omega
-  rw [hsplit, sum_union hdisj]
-  -- terme k sorti de range (T+1)
-  have hkmem : k ∈ range (T + 1) := by simp; omega
-  rw [← add_sum_erase _ _ hkmem]
-  -- termes i ≤ T, i ≠ k : u (n - i) ≤ L + η
-  have h1 : ∑ i ∈ (range (T + 1)).erase k, p i * u (n - i) ≤
-      (∑ i ∈ (range (T + 1)).erase k, p i) * (L + η) := by
-    rw [sum_mul]
-    apply sum_le_sum; intro i hi
-    have hi' : i ≤ T := by simp at hi; omega
-    exact mul_le_mul_of_nonneg_left (hL _ (by omega)) (h.pnn i)
-  have h2 : ∑ i ∈ (range (T + 1)).erase k, p i ≤ 1 - p k := by
-    have := partial_le_one' h (range (T + 1))
-    rw [← add_sum_erase _ _ hkmem] at this; linarith
-  have h3 : ∑ i ∈ Ioc T n, p i * u (n - i) ≤ M * tail p T := by
-    calc ∑ i ∈ Ioc T n, p i * u (n - i) ≤ ∑ i ∈ Ioc T n, p i * M :=
-          sum_le_sum (fun i _ => mul_le_mul_of_nonneg_left (hM _) (h.pnn i))
-      _ = (∑ i ∈ Ioc T n, p i) * M := by rw [sum_mul]
-      _ ≤ tail p T * M := by
-          apply mul_le_mul_of_nonneg_right (sum_Ioc_le_tail h T n)
-          exact le_trans (u_nonneg h 0) (hM 0)
-      _ = M * tail p T := by ring
-  have h4 : (∑ i ∈ (range (T + 1)).erase k, p i) * (L + η) ≤ (1 - p k) * (L + η) :=
-    mul_le_mul_of_nonneg_right h2 hLη
-  linarith
-
-/-- **Propagation** : si u n ≥ L − δ, alors p_k · u (n − k) ≥ p_k L − δ − b n − η − M · tail p T. -/
-theorem propagate (h : Hyp p b u) {M L η δ : ℝ} {N0 T k n : ℕ}
-    (hM : ∀ m, u m ≤ M) (hL : ∀ m, N0 ≤ m → u m ≤ L + η) (hL0 : 0 ≤ L) (hη : 0 ≤ η)
-    (hk : k ≤ T) (hn : N0 + T ≤ n) (hun : L - δ ≤ u n) :
-    p k * L - δ - b n - η - M * tail p T ≤ p k * u (n - k) := by
-  have := u_upper_split h hM hL (by linarith) hk hn
-  have hpk : p k ≤ 1 := by
-    have := partial_le_one' h {k}; simpa using this
-  nlinarith [h.pnn k]
 
 /-! ## Représentation de Frobenius et itération -/
 
-/-- Tout k ≥ a(a − 1) est somme de x copies de a et y copies de a + 1 (a ≥ 1). -/
-theorem frobenius_consecutive (a k : ℕ) (ha : 1 ≤ a) (hk : a * (a - 1) ≤ k) :
-    ∃ x y : ℕ, k = x * a + y * (a + 1) := by
-  set q := k / a with hq_def
-  set r := k % a with hr_def
-  have hr : r < a := Nat.mod_lt _ (by omega)
-  have hdiv : a * q + r = k := Nat.div_add_mod k a
-  have hqr : r ≤ q := by
-    by_contra hlt
-    push_neg at hlt
-    rcases Nat.lt_or_ge a 2 with ha2 | ha2
-    · have : a = 1 := by omega
-      subst this; omega
-    · obtain ⟨c, rfl⟩ : ∃ c, a = c + 2 := ⟨a - 2, by omega⟩
-      have hq' : q ≤ c := by omega
-      have hr' : r ≤ c + 1 := by omega
-      have : (c + 2) * q + r < (c + 2) * (c + 2 - 1) := by
-        have e : c + 2 - 1 = c + 1 := by omega
-        rw [e]; nlinarith
-      omega
-  refine ⟨q - r, r, ?_⟩
-  calc k = a * q + r := hdiv.symm
-    _ = ((q - r) + r) * a + r := by rw [Nat.sub_add_cancel hqr]; ring
-    _ = (q - r) * a + r * (a + 1) := by ring
-
-/-- Déficit après m pas : d ↦ (d + c) / pmin, itéré m fois. -/
-noncomputable def defi (pmin c : ℝ) : ℕ → ℝ → ℝ
-  | 0, d => d
-  | m + 1, d => defi pmin c m ((d + c) / pmin)
-
-theorem defi_nonneg (pmin c : ℝ) (hp : 0 < pmin) (hc : 0 ≤ c) : ∀ m d, 0 ≤ d → 0 ≤ defi pmin c m d
-  | 0, d, hd => hd
-  | m + 1, d, hd => defi_nonneg pmin c hp hc m _ (div_nonneg (by linarith) hp.le)
-
-/-- Un pas de propagation, sous forme de déficit. -/
-theorem propagate_step (h : Hyp p b u) {M L η β δ pmin : ℝ} {N0 T s n : ℕ}
-    (hM : ∀ m, u m ≤ M) (hL : ∀ m, N0 ≤ m → u m ≤ L + η) (hL0 : 0 ≤ L) (hη : 0 ≤ η)
-    (hβ : ∀ m, N0 ≤ m → b m ≤ β) (hpmin : 0 < pmin) (hδ : 0 ≤ δ)
-    (hs : s ≤ T) (hps : pmin ≤ p s) (hn : N0 + T ≤ n) (hun : L - δ ≤ u n) :
-    L - (δ + (β + η + M * tail p T)) / pmin ≤ u (n - s) := by
-  have hprop := propagate h hM hL hL0 hη hs hn hun
-  have hbn := hβ n (by omega)
-  have hMt : 0 ≤ M * tail p T :=
-    mul_nonneg (le_trans (u_nonneg h 0) (hM 0)) (tail_nonneg h T)
-  have hβ0 : 0 ≤ β := le_trans (h.bnn n) hbn
-  set X := δ + (β + η + M * tail p T) with hX
-  have hX0 : 0 ≤ X := by positivity
-  have hps0 : 0 < p s := lt_of_lt_of_le hpmin hps
-  -- p_s · u(n − s) ≥ p_s L − X
-  have h1 : p s * L - X ≤ p s * u (n - s) := by linarith
-  -- donc u(n − s) ≥ L − X / p_s ≥ L − X / pmin
-  have h2 : L - X / p s ≤ u (n - s) := by
-    have key : L - X / p s = (p s * L - X) / p s := by field_simp
-    rw [key, div_le_iff₀ hps0]; linarith
-  have h3 : X / p s ≤ X / pmin := div_le_div_of_nonneg_left hX0 hpmin hps
-  linarith
-
-/-- **Itération de la propagation** le long d'une liste de pas. -/
-theorem propagate_iter (h : Hyp p b u) {M L η β pmin : ℝ} {N0 T : ℕ}
-    (hM : ∀ m, u m ≤ M) (hL : ∀ m, N0 ≤ m → u m ≤ L + η) (hL0 : 0 ≤ L) (hη : 0 ≤ η)
-    (hβ : ∀ m, N0 ≤ m → b m ≤ β) (hpmin : 0 < pmin) :
-    ∀ (steps : List ℕ) (n : ℕ) (δ : ℝ), 0 ≤ δ → (∀ s ∈ steps, s ≤ T ∧ pmin ≤ p s) →
-      N0 + T + steps.sum ≤ n → L - δ ≤ u n →
-      L - defi pmin (β + η + M * tail p T) steps.length δ ≤ u (n - steps.sum)
-  | [], n, δ, _, _, _, hun => by simpa [defi] using hun
-  | s :: ss, n, δ, hδ, hst, hn, hun => by
-    have hs := hst s (by simp)
-    have hstep := propagate_step h hM hL hL0 hη hβ hpmin hδ hs.1 hs.2 (by simp at hn; omega) hun
-    have hβ0 : 0 ≤ β := le_trans (h.bnn N0) (hβ N0 le_rfl)
-    have hMt : 0 ≤ M * tail p T :=
-      mul_nonneg (le_trans (u_nonneg h 0) (hM 0)) (tail_nonneg h T)
-    have hδ' : 0 ≤ (δ + (β + η + M * tail p T)) / pmin := div_nonneg (by positivity) hpmin.le
-    have ih := propagate_iter h hM hL hL0 hη hβ hpmin ss (n - s) _ hδ'
-      (fun t ht => hst t (by simp [ht])) (by simp at hn; omega) hstep
-    have e : n - s - ss.sum = n - (s :: ss).sum := by simp; omega
-    rw [e] at ih
-    simpa [defi] using ih
-
 /-! ## Propagation pour la limite inférieure -/
 
-/-- **Minoration découpée** de u n. -/
-theorem u_lower_split (h : Hyp p b u) {E : ℝ} {N0 T k n : ℕ}
-    (hE : ∀ m, N0 ≤ m → E ≤ u m) (hE0 : 0 ≤ E) (hk : k ≤ T) (hn : N0 + T ≤ n) :
-    p k * u (n - k) + (1 - tail p T - p k) * E ≤ u n := by
-  rw [h.eq n]
-  have hsplit : range (n + 1) = range (T + 1) ∪ Ioc T n := by
-    ext i; simp; omega
-  have hdisj : Disjoint (range (T + 1)) (Ioc T n) := by
-    rw [Finset.disjoint_left]; intro i hi hi'; simp at hi hi'; omega
-  rw [hsplit, sum_union hdisj]
-  have hkmem : k ∈ range (T + 1) := by simp; omega
-  rw [← add_sum_erase _ _ hkmem]
-  have h1 : (∑ i ∈ (range (T + 1)).erase k, p i) * E ≤
-      ∑ i ∈ (range (T + 1)).erase k, p i * u (n - i) := by
-    rw [sum_mul]
-    apply sum_le_sum; intro i hi
-    have hi' : i ≤ T := by simp at hi; omega
-    exact mul_le_mul_of_nonneg_left (hE _ (by omega)) (h.pnn i)
-  have h2 : ∑ i ∈ (range (T + 1)).erase k, p i = 1 - tail p T - p k := by
-    have e := add_sum_erase (range (T + 1)) p hkmem
-    simp only [tail]; linarith
-  have h3 : 0 ≤ ∑ i ∈ Ioc T n, p i * u (n - i) :=
-    sum_nonneg (fun i _ => mul_nonneg (h.pnn i) (u_nonneg h _))
-  rw [h2] at h1
-  linarith [h.bnn n]
-
-/-- Un pas de propagation vers le bas : si u n ≤ η + δ, alors u (n − s) ≤ η + (δ + ζ + r_T η)/pmin. -/
-theorem propagate_step_low (h : Hyp p b u) {η ζ δ pmin : ℝ} {N0 T s n : ℕ}
-    (hE : ∀ m, N0 ≤ m → η - ζ ≤ u m) (hηζ : 0 ≤ η - ζ) (hζ : 0 ≤ ζ) (hpmin : 0 < pmin)
-    (hδ : 0 ≤ δ) (hs : s ≤ T) (hps : pmin ≤ p s) (hn : N0 + T ≤ n) (hun : u n ≤ η + δ) :
-    u (n - s) ≤ η + (δ + (ζ + tail p T * η)) / pmin := by
-  have hlow := u_lower_split h hE hηζ hs hn
-  have hps0 : 0 < p s := lt_of_lt_of_le hpmin hps
-  have ht0 := tail_nonneg h T
-  have hη0 : 0 ≤ η := by linarith
-  set X := δ + (ζ + tail p T * η) with hX
-  have hX0 : 0 ≤ X := by positivity
-  -- p_s u(n − s) ≤ p_s η + X
-  have h1 : p s * u (n - s) ≤ p s * η + X := by nlinarith
-  have h2 : u (n - s) ≤ η + X / p s := by
-    have key : η + X / p s = (p s * η + X) / p s := by field_simp
-    rw [key, le_div_iff₀ hps0]; linarith
-  have h3 : X / p s ≤ X / pmin := div_le_div_of_nonneg_left hX0 hpmin hps
-  linarith
-
-/-- **Itération de la propagation vers le bas.** -/
-theorem propagate_iter_low (h : Hyp p b u) {η ζ pmin : ℝ} {N0 T : ℕ}
-    (hE : ∀ m, N0 ≤ m → η - ζ ≤ u m) (hηζ : 0 ≤ η - ζ) (hζ : 0 ≤ ζ) (hpmin : 0 < pmin) :
-    ∀ (steps : List ℕ) (n : ℕ) (δ : ℝ), 0 ≤ δ → (∀ s ∈ steps, s ≤ T ∧ pmin ≤ p s) →
-      N0 + T + steps.sum ≤ n → u n ≤ η + δ →
-      u (n - steps.sum) ≤ η + defi pmin (ζ + tail p T * η) steps.length δ
-  | [], n, δ, _, _, _, hun => by simpa [defi] using hun
-  | s :: ss, n, δ, hδ, hst, hn, hun => by
-    have hs := hst s (by simp)
-    have hstep := propagate_step_low h hE hηζ hζ hpmin hδ hs.1 hs.2 (by simp at hn; omega) hun
-    have hη0 : 0 ≤ η := by linarith
-    have hδ' : 0 ≤ (δ + (ζ + tail p T * η)) / pmin :=
-      div_nonneg (by have := tail_nonneg h T; positivity) hpmin.le
-    have ih := propagate_iter_low h hE hηζ hζ hpmin ss (n - s) _ hδ'
-      (fun t ht => hst t (by simp [ht])) (by simp at hn; omega) hstep
-    have e : n - s - ss.sum = n - (s :: ss).sum := by simp; omega
-    rw [e] at ih
-    simpa [defi] using ih
-
 /-! ## Fenêtres -/
-
-theorem defi_le (pmin c : ℝ) (hp : 0 < pmin) (hp1 : pmin ≤ 1) (hc : 0 ≤ c) :
-    ∀ m d, 0 ≤ d → defi pmin c m d ≤ (d + m * c) / pmin ^ m
-  | 0, d, _ => by simp [defi]
-  | m + 1, d, hd => by
-    simp only [defi]
-    have hd' : 0 ≤ (d + c) / pmin := div_nonneg (by linarith) hp.le
-    have ih := defi_le pmin c hp hp1 hc m ((d + c) / pmin) hd'
-    have hmc : (m : ℝ) * c ≤ (m : ℝ) * c / pmin := le_div_self (by positivity) hp hp1
-    have hpm : 0 < pmin ^ m := pow_pos hp m
-    calc defi pmin c m ((d + c) / pmin) ≤ ((d + c) / pmin + m * c) / pmin ^ m := ih
-      _ ≤ ((d + c) / pmin + m * c / pmin) / pmin ^ m := by gcongr
-      _ = (d + ((m + 1 : ℕ) : ℝ) * c) / pmin ^ (m + 1) := by
-          rw [pow_succ]; push_cast; field_simp; ring
-
-/-- La borne (d + m c)/pmin^m croît avec m. -/
-theorem bound_mono (pmin c d : ℝ) (hp : 0 < pmin) (hp1 : pmin ≤ 1) (hc : 0 ≤ c) (hd : 0 ≤ d)
-    {m m' : ℕ} (hm : m ≤ m') : (d + m * c) / pmin ^ m ≤ (d + m' * c) / pmin ^ m' := by
-  have h1 : (d + m * c) ≤ (d + m' * c) := by
-    have : (m : ℝ) ≤ m' := by exact_mod_cast hm
-    nlinarith
-  have h2 : pmin ^ m' ≤ pmin ^ m := pow_le_pow_of_le_one hp.le hp1 hm
-  have h3 : 0 < pmin ^ m' := pow_pos hp m'
-  calc (d + m * c) / pmin ^ m ≤ (d + m * c) / pmin ^ m' :=
-        div_le_div_of_nonneg_left (by positivity) h3 h2
-    _ ≤ (d + m' * c) / pmin ^ m' := by gcongr
-
-/-- Liste de pas réalisant j = x·a + y·(a+1). -/
-theorem steps_of (a x y : ℕ) :
-    (List.replicate x a ++ List.replicate y (a + 1)).sum = x * a + y * (a + 1) ∧
-    (List.replicate x a ++ List.replicate y (a + 1)).length = x + y := by
-  simp [List.sum_replicate]
-
-/-- **Fenêtre vers le haut.** -/
-theorem window_up (h : Hyp p b u) {M L η β δ pmin : ℝ} {N0 T a K n : ℕ}
-    (hM : ∀ m, u m ≤ M) (hL : ∀ m, N0 ≤ m → u m ≤ L + η) (hL0 : 0 ≤ L) (hη : 0 ≤ η)
-    (hβ : ∀ m, N0 ≤ m → b m ≤ β) (hpmin : 0 < pmin) (hpmin1 : pmin ≤ 1)
-    (ha : 1 ≤ a) (hpa : pmin ≤ p a) (hpa1 : pmin ≤ p (a + 1)) (haT : a + 1 ≤ T) (hδ : 0 ≤ δ)
-    (hn : N0 + T + (a * (a - 1) + K) ≤ n) (hun : L - δ ≤ u n) :
-    ∀ j, a * (a - 1) ≤ j → j < a * (a - 1) + K →
-      L - (δ + (a * (a - 1) + K : ℕ) * (β + η + M * tail p T)) / pmin ^ (a * (a - 1) + K) ≤ u (n - j) := by
-  intro j hj1 hj2
-  obtain ⟨x, y, hxy⟩ := frobenius_consecutive a j ha hj1
-  obtain ⟨hsum, hlen⟩ := steps_of a x y
-  set steps := List.replicate x a ++ List.replicate y (a + 1)
-  have hst : ∀ s ∈ steps, s ≤ T ∧ pmin ≤ p s := by
-    intro s hs
-    simp [steps, List.mem_replicate] at hs
-    rcases hs with ⟨_, rfl⟩ | ⟨_, rfl⟩
-    · exact ⟨by omega, hpa⟩
-    · exact ⟨haT, hpa1⟩
-  have hβ0 : 0 ≤ β := le_trans (h.bnn N0) (hβ N0 le_rfl)
-  have hc : 0 ≤ β + η + M * tail p T := by
-    have := mul_nonneg (le_trans (u_nonneg h 0) (hM 0)) (tail_nonneg h T); linarith
-  have hit := propagate_iter h hM hL hL0 hη hβ hpmin steps n δ hδ hst
-    (by rw [hsum, ← hxy]; omega) hun
-  rw [hsum, ← hxy] at hit
-  rw [hlen] at hit
-  have hxyj : x + y ≤ a * (a - 1) + K := by
-    have : x + y ≤ j := by rw [hxy]; nlinarith
-    omega
-  have h1 := defi_le pmin _ hpmin hpmin1 hc (x + y) δ hδ
-  have h2 := bound_mono pmin _ δ hpmin hpmin1 hc hδ hxyj
-  push_cast at h1 h2 ⊢
-  linarith
-
-/-- **Fenêtre vers le bas.** -/
-theorem window_low (h : Hyp p b u) {η ζ δ pmin : ℝ} {N0 T a K n : ℕ}
-    (hE : ∀ m, N0 ≤ m → η - ζ ≤ u m) (hηζ : 0 ≤ η - ζ) (hζ : 0 ≤ ζ)
-    (hpmin : 0 < pmin) (hpmin1 : pmin ≤ 1)
-    (ha : 1 ≤ a) (hpa : pmin ≤ p a) (hpa1 : pmin ≤ p (a + 1)) (haT : a + 1 ≤ T) (hδ : 0 ≤ δ)
-    (hn : N0 + T + (a * (a - 1) + K) ≤ n) (hun : u n ≤ η + δ) :
-    ∀ j, a * (a - 1) ≤ j → j < a * (a - 1) + K →
-      u (n - j) ≤ η + (δ + (a * (a - 1) + K : ℕ) * (ζ + tail p T * η)) / pmin ^ (a * (a - 1) + K) := by
-  intro j hj1 hj2
-  obtain ⟨x, y, hxy⟩ := frobenius_consecutive a j ha hj1
-  obtain ⟨hsum, hlen⟩ := steps_of a x y
-  set steps := List.replicate x a ++ List.replicate y (a + 1)
-  have hst : ∀ s ∈ steps, s ≤ T ∧ pmin ≤ p s := by
-    intro s hs
-    simp [steps, List.mem_replicate] at hs
-    rcases hs with ⟨_, rfl⟩ | ⟨_, rfl⟩
-    · exact ⟨by omega, hpa⟩
-    · exact ⟨haT, hpa1⟩
-  have hη0 : 0 ≤ η := by linarith
-  have hc : 0 ≤ ζ + tail p T * η := by have := tail_nonneg h T; positivity
-  have hit := propagate_iter_low h hE hηζ hζ hpmin steps n δ hδ hst
-    (by rw [hsum, ← hxy]; omega) hun
-  rw [hsum, ← hxy, hlen] at hit
-  have hxyj : x + y ≤ a * (a - 1) + K := by
-    have : x + y ≤ j := by rw [hxy]; nlinarith
-    omega
-  have h1 := defi_le pmin _ hpmin hpmin1 hc (x + y) δ hδ
-  have h2 := bound_mono pmin _ δ hpmin hpmin1 hc hδ hxyj
-  push_cast at h1 h2 ⊢
-  linarith
 
 /-! ## Assemblage : le théorème de renouvellement -/
 
 open Filter Topology
 
-theorem tail_tendsto (h : Hyp p b u) : Tendsto (tail p) atTop (𝓝 0) := by
-  have h1 := (h.psum.tendsto_sum_nat.comp (tendsto_add_atTop_nat 1)).const_sub 1
-  rw [sub_self] at h1
-  refine h1.congr (fun k => ?_)
-  simp [tail, Function.comp_apply]
-
-/-- **Majoration** : si u ≤ L + η à partir d'un rang et u ≥ L − δ infiniment souvent,
-alors L · Σ_{k<K} r_k ≤ B. -/
-theorem upper_core (h : Hyp p b u) {M L B : ℝ} {a : ℕ}
-    (hM : ∀ m, u m ≤ M) (hB : ∀ n, ∑ j ∈ range (n + 1), b j ≤ B) (hL0 : 0 ≤ L)
-    (hev : ∀ η > 0, ∀ᶠ m in atTop, u m ≤ L + η)
-    (hfr : ∀ δ > 0, ∀ N, ∃ n ≥ N, L - δ ≤ u n)
-    (hb0 : Tendsto b atTop (𝓝 0))
-    (ha : 1 ≤ a) (hpa : 0 < p a) (hpa1 : 0 < p (a + 1)) (K : ℕ) :
-    L * ∑ k ∈ range K, tail p k ≤ B := by
-  obtain ⟨A, hA⟩ : ∃ A, a * (a - 1) = A := ⟨_, rfl⟩
-  have hS0 : 0 ≤ ∑ k ∈ range K, tail p k := sum_nonneg (fun k _ => tail_nonneg h k)
-  have hpmin0 : 0 < min (p a) (p (a + 1)) := lt_min hpa hpa1
-  have hpmin1 : min (p a) (p (a + 1)) ≤ 1 :=
-    le_trans (min_le_left _ _) (by simpa using partial_le_one' h {a})
-  have hpW : 0 < min (p a) (p (a + 1)) ^ (A + K) := pow_pos hpmin0 _
-  have hWr : (0:ℝ) ≤ ((A + K : ℕ) : ℝ) := Nat.cast_nonneg _
-  have key : ∀ ε > 0, (L - ε) * ∑ k ∈ range K, tail p k ≤ B := by
-    intro ε hε
-    obtain ⟨c, hc⟩ : ∃ c, c = ε * min (p a) (p (a + 1)) ^ (A + K) / 4 := ⟨_, rfl⟩
-    have hc0 : 0 < c := by rw [hc]; positivity
-    obtain ⟨c', hc'⟩ : ∃ c', c' = c / (((A + K : ℕ) : ℝ) + 1) := ⟨_, rfl⟩
-    have hc'0 : 0 < c' := by rw [hc']; positivity
-    have hWc' : ((A + K : ℕ) : ℝ) * c' ≤ c := by
-      have : (((A + K : ℕ) : ℝ) + 1) * c' = c := by rw [hc']; field_simp
-      nlinarith
-    obtain ⟨T1, hT1⟩ := eventually_atTop.mp
-      (((tail_tendsto h).const_mul M).eventually_lt_const (by rw [mul_zero]; exact hc'0))
-    have hT : M * tail p (max T1 (a + 1)) < c' := hT1 _ (le_max_left _ _)
-    have haT : a + 1 ≤ max T1 (a + 1) := le_max_right _ _
-    obtain ⟨N0, hN0⟩ := eventually_atTop.mp ((hev c' hc'0).and (hb0.eventually_lt_const hc'0))
-    obtain ⟨n, hn, hun⟩ := hfr c hc0 (N0 + max T1 (a + 1) + (A + K) + K)
-    have hwin := window_up h (K := K) (T := max T1 (a + 1)) hM (fun m hm => (hN0 m hm).1) hL0
-      hc'0.le (fun m hm => (hN0 m hm).2.le) hpmin0 hpmin1 ha (min_le_left _ _) (min_le_right _ _)
-      haT hc0.le (by rw [hA]; omega) hun
-    rw [hA] at hwin
-    have hnum : c + ((A + K : ℕ) : ℝ) * (c' + c' + M * tail p (max T1 (a + 1))) ≤
-        ε * min (p a) (p (a + 1)) ^ (A + K) := by
-      have h1 : ((A + K : ℕ) : ℝ) * (c' + c' + M * tail p (max T1 (a + 1))) ≤
-          ((A + K : ℕ) : ℝ) * (3 * c') := mul_le_mul_of_nonneg_left (by linarith) hWr
-      nlinarith
-    have hX : (c + ((A + K : ℕ) : ℝ) * (c' + c' + M * tail p (max T1 (a + 1)))) /
-        min (p a) (p (a + 1)) ^ (A + K) ≤ ε := by
-      rw [div_le_iff₀ hpW]; exact hnum
-    have hm : ∀ k ∈ range K, tail p k * (L - ε) ≤ tail p k * u (n - A - k) := by
-      intro k hk
-      rw [mem_range] at hk
-      have h1 := hwin (A + k) (by omega) (by omega)
-      have e : n - (A + k) = n - A - k := by omega
-      rw [e] at h1
-      exact mul_le_mul_of_nonneg_left (by linarith) (tail_nonneg h k)
-    have hsub : ∑ k ∈ range K, tail p k * u (n - A - k) ≤
-        ∑ k ∈ range (n - A + 1), tail p k * u (n - A - k) :=
-      sum_le_sum_of_subset_of_nonneg (by intro k hk; rw [mem_range] at hk ⊢; omega)
-        (fun k _ _ => mul_nonneg (tail_nonneg h k) (u_nonneg h _))
-    rw [tail_identity h (n - A)] at hsub
-    calc (L - ε) * ∑ k ∈ range K, tail p k = ∑ k ∈ range K, tail p k * (L - ε) := by
-          rw [mul_sum]; exact sum_congr rfl (fun k _ => by ring)
-      _ ≤ ∑ k ∈ range K, tail p k * u (n - A - k) := sum_le_sum hm
-      _ ≤ _ := hsub
-      _ ≤ B := hB _
-  apply le_of_forall_pos_le_add
-  intro e he
-  have hk := key (e / (∑ k ∈ range K, tail p k + 1)) (by positivity)
-  have h2 : e / (∑ k ∈ range K, tail p k + 1) * ∑ k ∈ range K, tail p k ≤ e := by
-    rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]; nlinarith
-  nlinarith
-
-/-- **Minoration** : si u ≥ ℓ − ζ à partir d'un rang et u ≤ ℓ + δ infiniment souvent,
-alors B ≤ ℓ · μ, où μ = Σ r_k. -/
-theorem lower_core (h : Hyp p b u) {M ℓ B μ : ℝ} {a : ℕ}
-    (hM : ∀ m, u m ≤ M) (hBt : Tendsto (fun n => ∑ j ∈ range (n + 1), b j) atTop (𝓝 B))
-    (hr : HasSum (tail p) μ) (hℓ0 : 0 ≤ ℓ)
-    (hev : ∀ ζ > 0, ∀ᶠ m in atTop, ℓ - ζ ≤ u m)
-    (hfr : ∀ δ > 0, ∀ N, ∃ n ≥ N, u n ≤ ℓ + δ)
-    (ha : 1 ≤ a) (hpa : 0 < p a) (hpa1 : 0 < p (a + 1)) :
-    B ≤ ℓ * μ := by
-  obtain ⟨A, hA⟩ : ∃ A, a * (a - 1) = A := ⟨_, rfl⟩
-  have hpmin0 : 0 < min (p a) (p (a + 1)) := lt_min hpa hpa1
-  have hpmin1 : min (p a) (p (a + 1)) ≤ 1 :=
-    le_trans (min_le_left _ _) (by simpa using partial_le_one' h {a})
-  have hM0 : 0 ≤ M := le_trans (u_nonneg h 0) (hM 0)
-  have hμS : ∀ K, ∑ k ∈ range K, tail p k ≤ μ :=
-    fun K => sum_le_hasSum _ (fun k _ => tail_nonneg h k) hr
-  have hμ0 : 0 ≤ μ := le_trans (by simp) (hμS 0)
-  apply le_of_forall_pos_le_add
-  intro e he
-  have hSt : Tendsto (fun K => M * (μ - ∑ k ∈ range K, tail p k)) atTop (𝓝 (M * (μ - μ))) :=
-    (hr.tendsto_sum_nat.const_sub μ).const_mul M
-  rw [sub_self, mul_zero] at hSt
-  obtain ⟨K, hK⟩ := (hSt.eventually_lt_const (by positivity : (0:ℝ) < e / 3)).exists
-  have hK' : M * (μ - ∑ k ∈ range K, tail p k) < e / 3 := hK
-  obtain ⟨ε, hε⟩ : ∃ ε, ε = e / (3 * (μ + 1)) := ⟨_, rfl⟩
-  have hε0 : 0 < ε := by rw [hε]; positivity
-  have hεμ : ε * μ ≤ e / 3 := by
-    have : ε * (3 * (μ + 1)) = e := by rw [hε]; field_simp
-    nlinarith
-  have hpW : 0 < min (p a) (p (a + 1)) ^ (A + K) := pow_pos hpmin0 _
-  have hWr : (0:ℝ) ≤ ((A + K : ℕ) : ℝ) := Nat.cast_nonneg _
-  obtain ⟨c, hc⟩ : ∃ c, c = ε * min (p a) (p (a + 1)) ^ (A + K) / 3 := ⟨_, rfl⟩
-  have hc0 : 0 < c := by rw [hc]; positivity
-  obtain ⟨c', hc'⟩ : ∃ c', c' = c / (((A + K : ℕ) : ℝ) + 1) := ⟨_, rfl⟩
-  have hc'0 : 0 < c' := by rw [hc']; positivity
-  have hWc' : ((A + K : ℕ) : ℝ) * c' ≤ c := by
-    have : (((A + K : ℕ) : ℝ) + 1) * c' = c := by rw [hc']; field_simp
-    nlinarith
-  obtain ⟨T1, hT1⟩ := eventually_atTop.mp
-    (((tail_tendsto h).mul_const ℓ).eventually_lt_const (by rw [zero_mul]; exact hc'0))
-  have hT : tail p (max T1 (a + 1)) * ℓ < c' := hT1 _ (le_max_left _ _)
-  have haT : a + 1 ≤ max T1 (a + 1) := le_max_right _ _
-  obtain ⟨N0, hN0⟩ := eventually_atTop.mp
-    ((hev c' hc'0).and (hBt.eventually_const_lt (by linarith : B - e / 3 < B)))
-  obtain ⟨n, hn, hun⟩ := hfr c hc0 (N0 + max T1 (a + 1) + (A + K) + K + A)
-  have hE : ∀ m, N0 ≤ m → ℓ - min c' ℓ ≤ u m := by
-    intro m hm
-    rcases le_total c' ℓ with hle | hle
-    · rw [min_eq_left hle]; exact (hN0 m hm).1
-    · rw [min_eq_right hle, sub_self]; exact u_nonneg h m
-  have hwin := window_low h (K := K) (T := max T1 (a + 1)) hE (sub_nonneg.mpr (min_le_right _ _))
-    (le_min hc'0.le hℓ0) hpmin0 hpmin1 ha (min_le_left _ _) (min_le_right _ _) haT hc0.le
-    (by rw [hA]; omega) hun
-  rw [hA] at hwin
-  have hnum : c + ((A + K : ℕ) : ℝ) * (min c' ℓ + tail p (max T1 (a + 1)) * ℓ) ≤
-      ε * min (p a) (p (a + 1)) ^ (A + K) := by
-    have h1 : ((A + K : ℕ) : ℝ) * (min c' ℓ + tail p (max T1 (a + 1)) * ℓ) ≤
-        ((A + K : ℕ) : ℝ) * (2 * c') :=
-      mul_le_mul_of_nonneg_left (by linarith [min_le_left c' ℓ]) hWr
-    nlinarith
-  have hX : (c + ((A + K : ℕ) : ℝ) * (min c' ℓ + tail p (max T1 (a + 1)) * ℓ)) /
-      min (p a) (p (a + 1)) ^ (A + K) ≤ ε := by
-    rw [div_le_iff₀ hpW]; exact hnum
-  obtain ⟨m, hm_def⟩ : ∃ m, m = n - A := ⟨_, rfl⟩
-  have hmN : N0 ≤ m := by omega
-  have hKm : K ≤ m + 1 := by omega
-  have hid := tail_identity h m
-  rw [← sum_range_add_sum_Ico (fun k => tail p k * u (m - k)) hKm] at hid
-  have hpart1 : ∑ k ∈ range K, tail p k * u (m - k) ≤ (ℓ + ε) * ∑ k ∈ range K, tail p k := by
-    rw [mul_sum]
-    apply sum_le_sum
-    intro k hk
-    rw [mem_range] at hk
-    have h1 := hwin (A + k) (by omega) (by omega)
-    have e' : n - (A + k) = m - k := by omega
-    rw [e'] at h1
-    rw [mul_comm (ℓ + ε)]
-    exact mul_le_mul_of_nonneg_left (by linarith) (tail_nonneg h k)
-  have hpart2 : ∑ k ∈ Ico K (m + 1), tail p k * u (m - k) ≤
-      M * (μ - ∑ k ∈ range K, tail p k) := by
-    have h1 : ∑ k ∈ Ico K (m + 1), tail p k * u (m - k) ≤ ∑ k ∈ Ico K (m + 1), tail p k * M :=
-      sum_le_sum (fun k _ => mul_le_mul_of_nonneg_left (hM _) (tail_nonneg h k))
-    have h2 : ∑ k ∈ range K, tail p k + ∑ k ∈ Ico K (m + 1), tail p k ≤ μ := by
-      rw [sum_range_add_sum_Ico _ hKm]; exact hμS _
-    rw [← sum_mul] at h1
-    nlinarith [mul_le_mul_of_nonneg_left
-      (by linarith : ∑ k ∈ Ico K (m + 1), tail p k ≤ μ - ∑ k ∈ range K, tail p k) hM0]
-  have hBm : B - e / 3 < ∑ j ∈ range (m + 1), b j := (hN0 m hmN).2
-  have hprod := mul_le_mul_of_nonneg_left (hμS K) (by linarith : 0 ≤ ℓ + ε)
-  nlinarith
-
-/-- **Théorème de renouvellement discret** (Erdős–Feller–Pollard), sous la forme :
-p ≥ 0, p 0 = 0, Σ p = 1, deux entiers consécutifs a, a + 1 dans le support de p (apériodicité),
-moyenne finie (Σ r_k < ∞), b ≥ 0 sommable. Alors u n → (Σ b) / (Σ r_k). -/
-theorem renewal (h : Hyp p b u) (hb : Summable b) (hr : Summable (tail p))
-    {a : ℕ} (ha : 1 ≤ a) (hpa : 0 < p a) (hpa1 : 0 < p (a + 1)) :
-    Tendsto u atTop (𝓝 ((∑' n, b n) / ∑' k, tail p k)) := by
-  set B := ∑' n, b n with hBdef
-  set μ := ∑' k, tail p k with hμdef
-  have hBn : ∀ n, ∑ j ∈ range (n + 1), b j ≤ B :=
-    fun n => sum_le_hasSum (range (n + 1)) (fun i _ => h.bnn i) hb.hasSum
-  have hM : ∀ m, u m ≤ B := fun m => (u_le h m).trans (hBn m)
-  have hμ1 : 1 ≤ μ := by
-    have := sum_le_hasSum (range 1) (fun i _ => tail_nonneg h i) hr.hasSum
-    simpa [tail_zero h] using this
-  have hbdd : IsBoundedUnder (· ≤ ·) atTop u := isBoundedUnder_of ⟨B, hM⟩
-  have hbdd' : IsBoundedUnder (· ≥ ·) atTop u := isBoundedUnder_of ⟨0, u_nonneg h⟩
-  have hco : IsCoboundedUnder (· ≤ ·) atTop u := hbdd'.isCoboundedUnder_le
-  have hco' : IsCoboundedUnder (· ≥ ·) atTop u := hbdd.isCoboundedUnder_ge
-  have hℓ0 : 0 ≤ liminf u atTop := le_liminf_of_le hco' (Eventually.of_forall (u_nonneg h))
-  have hℓL : liminf u atTop ≤ limsup u atTop := liminf_le_limsup hbdd hbdd'
-  have hup : limsup u atTop * μ ≤ B :=
-    le_of_tendsto' (hr.hasSum.tendsto_sum_nat.const_mul (limsup u atTop)) (fun K =>
-      upper_core h hM hBn (hℓ0.trans hℓL)
-        (fun η hη => (eventually_lt_of_limsup_lt (by linarith : limsup u atTop < limsup u atTop + η)
-          hbdd).mono (fun m hm => hm.le))
-        (fun δ hδ N => by
-          obtain ⟨n, hn, h'⟩ := (frequently_atTop.mp (frequently_lt_of_lt_limsup hco
-            (by linarith : limsup u atTop - δ < limsup u atTop))) N
-          exact ⟨n, hn, h'.le⟩)
-        hb.tendsto_atTop_zero ha hpa hpa1 K)
-  have hlow : B ≤ liminf u atTop * μ :=
-    lower_core h hM (hb.hasSum.tendsto_sum_nat.comp (tendsto_add_atTop_nat 1)) hr.hasSum hℓ0
-      (fun ζ hζ => (eventually_lt_of_lt_liminf (by linarith : liminf u atTop - ζ < liminf u atTop)
-        hbdd').mono (fun m hm => hm.le))
-      (fun δ hδ N => by
-        obtain ⟨n, hn, h'⟩ := (frequently_atTop.mp (frequently_lt_of_liminf_lt hco'
-          (by linarith : liminf u atTop < liminf u atTop + δ))) N
-        exact ⟨n, hn, h'.le⟩)
-      ha hpa hpa1
-  have hμ0 : 0 < μ := by linarith
-  have hprod := mul_le_mul_of_nonneg_right hℓL hμ0.le
-  have hLeq : limsup u atTop = B / μ := by
-    rw [eq_div_iff hμ0.ne']; linarith
-  have hℓeq : liminf u atTop = B / μ := by
-    rw [eq_div_iff hμ0.ne']; linarith
-  exact tendsto_of_liminf_eq_limsup hℓeq hLeq hbdd hbdd'
-
 end Renewal
-
 
 -- ===== Assembly.lean =====
 
 /-!
 # A289176, étape R1.H1 : assemblage analytique (sans combinatoire)
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 Référence : `notes/assemblage_H1.md`, § 3 à 5.
 
@@ -6553,521 +4657,22 @@ namespace Assembly
 
 open Finset Filter Topology
 
-/-- Convolution d'une suite sommable positive par une suite bornée qui tend vers 0. -/
-theorem conv_null (a e : ℕ → ℝ) (ha0 : ∀ i, 0 ≤ a i) (ha : Summable a) (M : ℝ)
-    (heM : ∀ n, |e n| ≤ M) (he : Tendsto e atTop (𝓝 0)) :
-    Tendsto (fun j => ∑ i ∈ range (j + 1), a i * |e (j - i)|) atTop (𝓝 0) := by
-  set F : ℕ → ℕ → ℝ := fun j i => if i ≤ j then a i * |e (j - i)| else 0 with hF
-  have hsum : ∀ j, ∑ i ∈ range (j + 1), a i * |e (j - i)| = ∑' i, F j i := by
-    intro j
-    rw [tsum_eq_sum (s := range (j + 1))]
-    · apply sum_congr rfl
-      intro i hi
-      simp only [hF, mem_range] at hi ⊢
-      rw [if_pos (by omega)]
-    · intro i hi
-      simp only [hF, mem_range] at hi ⊢
-      rw [if_neg (by omega)]
-  simp_rw [hsum]
-  have h0 : (0 : ℝ) = ∑' _ : ℕ, (0 : ℝ) := by simp
-  rw [h0]
-  refine tendsto_tsum_of_dominated_convergence (bound := fun i => a i * M)
-    (ha.mul_right M) ?_ ?_
-  · intro i
-    have hshift : Tendsto (fun j => e (j - i)) atTop (𝓝 0) :=
-      he.comp (tendsto_sub_atTop_nat i)
-    have habs : Tendsto (fun j => a i * |e (j - i)|) atTop (𝓝 0) := by
-      have := (hshift.abs).const_mul (a i)
-      simpa using this
-    refine habs.congr' ?_
-    filter_upwards [eventually_ge_atTop i] with j hj
-    simp [hF, hj]
-  · refine Eventually.of_forall (fun j i => ?_)
-    simp only [hF]
-    split_ifs
-    · rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (ha0 i), abs_abs]
-      exact mul_le_mul_of_nonneg_left (heM _) (ha0 i)
-    · simp only [norm_zero]
-      have hM : 0 ≤ M := (abs_nonneg _).trans (heM 0)
-      exact mul_nonneg (ha0 i) hM
-
-/-- Majoration de la queue d'une suite dominée par une suite géométrique. -/
-theorem tail_le_geom (f : ℕ → ℝ) (C r : ℝ) (hr0 : 0 ≤ r) (hr1 : r < 1)
-    (hf0 : ∀ i, 0 ≤ f i) (hf : ∀ i, f i ≤ C * r ^ i) (k : ℕ) :
-    ∑' i, f (i + k) ≤ C * r ^ k / (1 - r) := by
-  have hg : Summable (fun i : ℕ => C * r ^ k * r ^ i) :=
-    (summable_geometric_of_lt_one hr0 hr1).mul_left _
-  have hle : ∀ i, f (i + k) ≤ C * r ^ k * r ^ i := by
-    intro i
-    calc f (i + k) ≤ C * r ^ (i + k) := hf _
-      _ = C * r ^ k * r ^ i := by ring
-  calc ∑' i, f (i + k) ≤ ∑' i : ℕ, C * r ^ k * r ^ i :=
-        Summable.tsum_le_tsum hle (Summable.of_nonneg_of_le (fun i => hf0 _) hle hg) hg
-    _ = C * r ^ k / (1 - r) := by
-        rw [tsum_mul_left, tsum_geometric_of_lt_one hr0 hr1, div_eq_mul_inv]
-
-/-- **Lemme U** : convergence uniforme des convolutions. -/
-theorem uniform_conv {ι : Type*} (U : ℕ → ℝ) (L M : ℝ) (hU : Tendsto U atTop (𝓝 L))
-    (hUM : ∀ n, |U n - L| ≤ M) (β : ι → ℕ → ℝ) (C r : ℝ) (hC : 0 ≤ C) (hr0 : 0 ≤ r)
-    (hr1 : r < 1) (hβ0 : ∀ w i, 0 ≤ β w i) (hβ : ∀ w i, β w i ≤ C * r ^ i) :
-    ∀ ε > 0, ∃ J, ∀ j ≥ J, ∀ w,
-      |∑ i ∈ range (j + 1), β w i * U (j - i) - L * ∑' i, β w i| ≤ ε := by
-  have hgeom : Summable (fun i : ℕ => C * r ^ i) :=
-    (summable_geometric_of_lt_one hr0 hr1).mul_left C
-  have hsumβ : ∀ w, Summable (β w) := fun w =>
-    Summable.of_nonneg_of_le (hβ0 w) (hβ w) hgeom
-  -- borne uniforme indépendante de w
-  set g : ℕ → ℝ := fun j => ∑ i ∈ range (j + 1), C * r ^ i * |U (j - i) - L| +
-    |L| * (C * r ^ (j + 1) / (1 - r)) with hg
-  have hbound : ∀ j w,
-      |∑ i ∈ range (j + 1), β w i * U (j - i) - L * ∑' i, β w i| ≤ g j := by
-    intro j w
-    have hsplit := (hsumβ w).sum_add_tsum_nat_add (j + 1)
-    have heq : ∑ i ∈ range (j + 1), β w i * U (j - i) - L * ∑' i, β w i =
-        ∑ i ∈ range (j + 1), β w i * (U (j - i) - L) - L * ∑' i, β w (i + (j + 1)) := by
-      rw [← hsplit, mul_add, mul_sum]
-      simp only [mul_sub, sum_sub_distrib]
-      ring_nf
-    rw [heq]
-    have htail0 : 0 ≤ ∑' i, β w (i + (j + 1)) := tsum_nonneg (fun i => hβ0 w _)
-    have htail := tail_le_geom (β w) C r hr0 hr1 (hβ0 w) (hβ w) (j + 1)
-    calc |∑ i ∈ range (j + 1), β w i * (U (j - i) - L) - L * ∑' i, β w (i + (j + 1))|
-        ≤ |∑ i ∈ range (j + 1), β w i * (U (j - i) - L)| +
-            |L * ∑' i, β w (i + (j + 1))| := abs_sub _ _
-      _ ≤ ∑ i ∈ range (j + 1), C * r ^ i * |U (j - i) - L| +
-            |L| * (C * r ^ (j + 1) / (1 - r)) := by
-          gcongr with i hi
-          · refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun i _ => ?_)
-            rw [abs_mul, abs_of_nonneg (hβ0 w i)]
-            exact mul_le_mul_of_nonneg_right (hβ w i) (abs_nonneg _)
-          · rw [abs_mul, abs_of_nonneg htail0]
-            exact mul_le_mul_of_nonneg_left htail (abs_nonneg _)
-  -- g j → 0
-  have hg0 : Tendsto g atTop (𝓝 0) := by
-    have h1 : Tendsto (fun j => ∑ i ∈ range (j + 1), C * r ^ i * |U (j - i) - L|)
-        atTop (𝓝 0) := by
-      have := conv_null (fun i => C * r ^ i) (fun n => U n - L)
-        (fun i => mul_nonneg hC (pow_nonneg hr0 i)) hgeom M hUM
-        (by simpa using hU.sub_const L)
-      simpa using this
-    have h2 : Tendsto (fun j : ℕ => |L| * (C * r ^ (j + 1) / (1 - r))) atTop (𝓝 0) := by
-      have hp : Tendsto (fun j : ℕ => r ^ (j + 1)) atTop (𝓝 0) :=
-        (tendsto_pow_atTop_nhds_zero_of_lt_one hr0 hr1).comp (tendsto_add_atTop_nat 1)
-      have := ((hp.const_mul C).div_const (1 - r)).const_mul |L|
-      simpa using this
-    simpa [hg] using h1.add h2
-  intro ε hε
-  obtain ⟨J, hJ⟩ := (Metric.tendsto_atTop.mp hg0) ε hε
-  refine ⟨J, fun j hj w => (hbound j w).trans ?_⟩
-  have := hJ j hj
-  rw [Real.dist_eq, sub_zero] at this
-  exact (le_abs_self _).trans this.le
-
-/-- Version uniforme de `conv_null` : famille E_w bornée par M, tendant vers 0 uniformément. -/
-theorem uniform_conv_null {ι : Type*} (a : ℕ → ℝ) (ha0 : ∀ i, 0 ≤ a i) (ha : Summable a)
-    (E : ι → ℕ → ℝ) (M : ℝ) (hEM : ∀ w n, |E w n| ≤ M)
-    (hE : ∀ ε > 0, ∃ N, ∀ n ≥ N, ∀ w, |E w n| ≤ ε) :
-    ∀ ε > 0, ∃ J, ∀ j ≥ J, ∀ w, ∑ i ∈ range (j + 1), a i * |E w (j - i)| ≤ ε := by
-  intro ε hε
-  set A := ∑' i, a i with hA
-  have hA0 : 0 ≤ A := tsum_nonneg ha0
-  have hM0 : 0 ≤ M ∨ IsEmpty ι := by
-    by_cases h : Nonempty ι
-    · obtain ⟨w⟩ := h; exact Or.inl ((abs_nonneg _).trans (hEM w 0))
-    · exact Or.inr (not_nonempty_iff.mp h)
-  -- queue de a
-  have htail : Tendsto (fun I => ∑' i, a (i + I)) atTop (𝓝 0) := tendsto_sum_nat_add a
-  have hMp : 0 < |M| + 1 := by positivity
-  obtain ⟨I, hI⟩ := (Metric.tendsto_atTop.mp htail) (ε / 2 / (|M| + 1)) (by positivity)
-  obtain ⟨N, hN⟩ := hE (ε / 2 / (A + 1)) (by positivity)
-  refine ⟨I + N, fun j hj w => ?_⟩
-  have hIt := hI I le_rfl
-  rw [Real.dist_eq, sub_zero] at hIt
-  have hIt' : ∑' i, a (i + I) ≤ ε / 2 / (|M| + 1) := (le_abs_self _).trans hIt.le
-  rw [← sum_range_add_sum_Ico _ (show I ≤ j + 1 by omega)]
-  have h1 : ∑ i ∈ range I, a i * |E w (j - i)| ≤ ε / 2 := by
-    calc ∑ i ∈ range I, a i * |E w (j - i)| ≤ ∑ i ∈ range I, a i * (ε / 2 / (A + 1)) := by
-          apply sum_le_sum; intro i hi; simp at hi
-          exact mul_le_mul_of_nonneg_left (hN _ (by omega) w) (ha0 i)
-      _ = (∑ i ∈ range I, a i) * (ε / 2 / (A + 1)) := by rw [sum_mul]
-      _ ≤ A * (ε / 2 / (A + 1)) := by
-          gcongr; exact Summable.sum_le_tsum _ (fun i _ => ha0 i) ha
-      _ ≤ ε / 2 := by
-          rw [mul_div_assoc', div_le_iff₀ (by positivity)]; nlinarith
-  have h2 : ∑ i ∈ Ico I (j + 1), a i * |E w (j - i)| ≤ ε / 2 := by
-    calc ∑ i ∈ Ico I (j + 1), a i * |E w (j - i)| ≤ ∑ i ∈ Ico I (j + 1), a i * (|M| + 1) := by
-          apply sum_le_sum; intro i _
-          refine mul_le_mul_of_nonneg_left ?_ (ha0 i)
-          exact (hEM w _).trans ((le_abs_self M).trans (by linarith))
-      _ = (∑ k ∈ range (j + 1 - I), a (I + k)) * (|M| + 1) := by
-          rw [← sum_mul, sum_Ico_eq_sum_range]
-      _ ≤ (∑' k, a (k + I)) * (|M| + 1) := by
-          gcongr
-          simp_rw [add_comm I]
-          exact Summable.sum_le_tsum _ (fun i _ => ha0 _) ((summable_nat_add_iff I).mpr ha)
-      _ ≤ ε / 2 / (|M| + 1) * (|M| + 1) := by gcongr
-      _ = ε / 2 := by field_simp
-  linarith
-
-/-- **Poids** : si u_w → c_w uniformément et |u_w| ≤ B, et ℓ ≥ 0 sommable, alors
-Σ_{i ≤ j} u_w(i) ℓ(j − i) → c_w Σ ℓ uniformément en w. -/
-theorem uniform_weight {ι : Type*} (u : ι → ℕ → ℝ) (c : ι → ℝ) (B : ℝ)
-    (huB : ∀ w n, |u w n| ≤ B) (hcB : ∀ w, |c w| ≤ B)
-    (hu : ∀ ε > 0, ∃ N, ∀ n ≥ N, ∀ w, |u w n - c w| ≤ ε)
-    (ℓ : ℕ → ℝ) (hℓ0 : ∀ n, 0 ≤ ℓ n) (hℓ : Summable ℓ) :
-    ∀ ε > 0, ∃ J, ∀ j ≥ J, ∀ w,
-      |∑ i ∈ range (j + 1), u w i * ℓ (j - i) - c w * ∑' n, ℓ n| ≤ ε := by
-  intro ε hε
-  have hconv := uniform_conv_null ℓ hℓ0 hℓ (fun w n => u w n - c w) (2 * B)
-    (fun w n => (abs_sub _ _).trans (by linarith [huB w n, hcB w])) hu (ε / 2) (by positivity)
-  obtain ⟨J1, hJ1⟩ := hconv
-  have htail : Tendsto (fun k => ∑' n, ℓ (n + k)) atTop (𝓝 0) := tendsto_sum_nat_add ℓ
-  have hBp : 0 < |B| + 1 := by positivity
-  obtain ⟨J2, hJ2⟩ := (Metric.tendsto_atTop.mp htail) (ε / 2 / (|B| + 1)) (by positivity)
-  refine ⟨J1 + J2, fun j hj w => ?_⟩
-  -- réindexation : Σ_{i ≤ j} u i ℓ (j − i) = Σ_{n ≤ j} ℓ n u (j − n)
-  have hre : ∑ i ∈ range (j + 1), u w i * ℓ (j - i) =
-      ∑ n ∈ range (j + 1), ℓ n * u w (j - n) := by
-    rw [← sum_range_reflect]
-    apply sum_congr rfl; intro n hn; simp at hn
-    rw [mul_comm]; congr 2 <;> omega
-  have hsplit := hℓ.sum_add_tsum_nat_add (j + 1)
-  have heq : ∑ i ∈ range (j + 1), u w i * ℓ (j - i) - c w * ∑' n, ℓ n =
-      ∑ n ∈ range (j + 1), ℓ n * (u w (j - n) - c w) - c w * ∑' n, ℓ (n + (j + 1)) := by
-    rw [hre, ← hsplit, mul_add, mul_sum]
-    simp only [mul_sub, sum_sub_distrib]
-    ring_nf
-  rw [heq]
-  have hA := hJ1 j (by omega) w
-  have hT := hJ2 (j + 1) (by omega)
-  rw [Real.dist_eq, sub_zero] at hT
-  have hT0 : 0 ≤ ∑' n, ℓ (n + (j + 1)) := tsum_nonneg (fun n => hℓ0 _)
-  rw [abs_of_nonneg hT0] at hT
-  calc |∑ n ∈ range (j + 1), ℓ n * (u w (j - n) - c w) - c w * ∑' n, ℓ (n + (j + 1))|
-      ≤ ∑ n ∈ range (j + 1), ℓ n * |u w (j - n) - c w| + |c w| * ∑' n, ℓ (n + (j + 1)) := by
-        refine (abs_sub _ _).trans (add_le_add ?_ ?_)
-        · refine (abs_sum_le_sum_abs _ _).trans (le_of_eq ?_)
-          apply sum_congr rfl; intro n _; rw [abs_mul, abs_of_nonneg (hℓ0 n)]
-        · rw [abs_mul, abs_of_nonneg hT0]
-    _ ≤ ε / 2 + (|B| + 1) * (ε / 2 / (|B| + 1)) := by
-        exact add_le_add hA (mul_le_mul ((hcB w).trans ((le_abs_self B).trans (by linarith)))
-          hT.le hT0 (by positivity))
-    _ = ε := by field_simp; ring
-
 /-! ## § 4. Décomposition d'un préfixe (arithmétique des intervalles d'indices)
 
 `c m` est le nombre d'enfants des m premières unités de x (K1) : c 0 = 0,
 m < c(m+1) − c(m) + c(m) avec 1 ≤ c(m+1) − c(m) ≤ 3. Les descendants de profondeur j de
 l'unité ν occupent l'intervalle d'indices [c^[j] ν, c^[j] (ν+1)). -/
 
-section Prefix
-
-variable (c : ℕ → ℕ)
-
-/-- Contribution des descendants de profondeur j de l'unité ν. -/
-def piece (e : ℕ → ℝ) (j ν : ℕ) : ℝ := ∑ i ∈ Ico (c^[j] ν) (c^[j] (ν + 1)), e i
-
-theorem sum_pieces (hc0 : c 0 = 0) (hmono : Monotone c) (e : ℕ → ℝ) (j N : ℕ) :
-    ∑ ν ∈ range N, piece c e j ν = ∑ i ∈ range (c^[j] N), e i := by
-  have hm : Monotone (c^[j]) := hmono.iterate j
-  have h0 : c^[j] 0 = 0 := Function.iterate_fixed hc0 j
-  induction N with
-  | zero => simp [h0]
-  | succ N ih =>
-    rw [sum_range_succ, ih, piece, sum_range_add_sum_Ico _ (hm (Nat.le_succ N))]
-
-theorem prefix_bound (hc0 : c 0 = 0) (hmono : StrictMono c) (hstep : ∀ m, c (m + 1) ≤ c m + 3)
-    (e : ℕ → ℝ) (T : ℕ) (δ : ℕ → ℝ) (hδ0 : ∀ j, 0 ≤ δ j)
-    (hδ : ∀ j ν, c^[j] (ν + 1) ≤ T → |piece c e j ν| ≤ δ j) :
-    ∀ k M j, M < c^[k] 1 → c^[j] M ≤ T →
-      |∑ ν ∈ range M, piece c e j ν| ≤ 2 * ∑ l ∈ range k, δ (j + l) := by
-  have hmono' : Monotone c := hmono.monotone
-  have hge : ∀ m, m ≤ c m := fun m => hmono.le_apply
-  intro k
-  induction k with
-  | zero =>
-    intro M j hM _
-    simp at hM; subst hM; simp
-  | succ k ih =>
-    intro M j hM hT
-    set M' := Nat.findGreatest (fun m => c m ≤ M) M with hM'
-    have hcM' : c M' ≤ M := by
-      have := Nat.findGreatest_spec (P := fun m => c m ≤ M) (m := 0) (Nat.zero_le M)
-        (by simp [hc0])
-      simpa [hM'] using this
-    have hM'le : M' ≤ M := Nat.findGreatest_le M
-    have hlt : M < c (M' + 1) := by
-      by_contra hcon
-      push Not at hcon
-      by_cases h : M' + 1 ≤ M
-      · exact Nat.findGreatest_is_greatest (Nat.lt_succ_self M') h hcon
-      · have : M' = M := by omega
-        have := hge (M' + 1); omega
-    have hextra : M - c M' ≤ 2 := by have := hstep M'; omega
-    have hM'k : M' < c^[k] 1 := by
-      by_contra hcon
-      push Not at hcon
-      have h1 : c^[k + 1] 1 ≤ c M' := by
-        rw [Function.iterate_succ_apply']; exact hmono' hcon
-      omega
-    have hmj : Monotone (c^[j]) := hmono'.iterate j
-    -- découpage
-    rw [← sum_range_add_sum_Ico _ hcM']
-    have hfirst : ∑ ν ∈ range (c M'), piece c e j ν = ∑ ν ∈ range M', piece c e (j + 1) ν := by
-      rw [sum_pieces c hc0 hmono', sum_pieces c hc0 hmono', Function.iterate_succ_apply]
-    rw [hfirst]
-    have hT' : c^[j + 1] M' ≤ T := by
-      rw [Function.iterate_succ_apply]; exact (hmj hcM').trans hT
-    have hrec := ih M' (j + 1) hM'k hT'
-    have hsecond : |∑ ν ∈ Ico (c M') M, piece c e j ν| ≤ 2 * δ j := by
-      calc |∑ ν ∈ Ico (c M') M, piece c e j ν| ≤ ∑ ν ∈ Ico (c M') M, |piece c e j ν| :=
-            abs_sum_le_sum_abs _ _
-        _ ≤ ∑ ν ∈ Ico (c M') M, δ j := by
-            apply sum_le_sum; intro ν hν; simp at hν
-            exact hδ j ν ((hmj (by omega : ν + 1 ≤ M)).trans hT)
-        _ = ((M - c M' : ℕ) : ℝ) * δ j := by rw [sum_const, Nat.card_Ico, nsmul_eq_mul]
-        _ ≤ 2 * δ j := mul_le_mul_of_nonneg_right (by exact_mod_cast hextra) (hδ0 j)
-    calc |∑ ν ∈ range M', piece c e (j + 1) ν + ∑ ν ∈ Ico (c M') M, piece c e j ν|
-        ≤ |∑ ν ∈ range M', piece c e (j + 1) ν| + |∑ ν ∈ Ico (c M') M, piece c e j ν| :=
-          abs_add_le _ _
-      _ ≤ 2 * ∑ l ∈ range k, δ (j + 1 + l) + 2 * δ j := add_le_add hrec hsecond
-      _ = 2 * ∑ l ∈ range (k + 1), δ (j + l) := by
-          rw [sum_range_succ', add_zero]
-          simp only [add_assoc, add_comm 1]
-          ring_nf
-
-theorem iterate_one_ge (hgrow : ∀ m, 1 ≤ m → m + 1 ≤ c m) : ∀ k, k + 1 ≤ c^[k] 1 := by
-  intro k
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [Function.iterate_succ_apply']
-    have := hgrow (c^[k] 1) (by omega); omega
-
-/-- **§ 5 (abstrait)** : contrôle des pièces et minoration des générations ⇒ erreur relative
-négligeable sur les préfixes d'unités. -/
-theorem prefix_density (hc0 : c 0 = 0) (hmono : StrictMono c)
-    (hstep : ∀ m, c (m + 1) ≤ c m + 3) (hgrow : ∀ m, 1 ≤ m → m + 1 ≤ c m)
-    (e len : ℕ → ℝ) (hlen0 : ∀ i, 0 ≤ len i) (z θ C a : ℝ) (hz0 : 0 < z) (hz1 : z < 1) (hθ0 : 0 ≤ θ)
-    (hθz : θ * z < 1) (hC : 0 ≤ C) (ha : 0 < a) (ε : ℕ → ℝ) (hε0 : ∀ j, 0 ≤ ε j)
-    (hε : Tendsto ε atTop (𝓝 0))
-    (hpiece : ∀ k j ν, c^[j] (ν + 1) < c^[k] 1 →
-      |piece c e j ν| ≤ ε j / z ^ j + C * ((k : ℝ) + 1) ^ 2 * θ ^ j)
-    (hlow : ∀ k, a / z ^ k ≤ ∑ i ∈ range (c^[k] 1), len i) :
-    ∀ η > 0, ∃ M0, ∀ M ≥ M0, |∑ i ∈ range M, e i| ≤ η * ∑ i ∈ range M, len i := by
-  set θ' := max θ 1 with hθ'
-  have hθ'1 : 1 ≤ θ' := le_max_right _ _
-  have hθ'z : θ' * z < 1 := by
-    rcases le_total θ 1 with h | h
-    · have : θ' = 1 := max_eq_right h
-      rw [this]; linarith
-    · have : θ' = θ := max_eq_left h
-      rw [this]; exact hθz
-  have hr0 : 0 < θ' * z := by positivity
-  -- suite majorante
-  obtain ⟨Bε, hBε⟩ := hε.bddAbove_range
-  have hεB : ∀ n, |ε n| ≤ Bε := fun n => by
-    rw [abs_of_nonneg (hε0 n)]; exact hBε ⟨n, rfl⟩
-  set B : ℕ → ℝ := fun k => 2 * (∑ i ∈ range (k + 1), z ^ i * |ε (k - i)| +
-    C * ((k : ℝ) + 2) ^ 3 * (θ' * z) ^ k) with hB
-  have hB0 : Tendsto B atTop (𝓝 0) := by
-    have h1 := conv_null (fun i => z ^ i) ε (fun i => by positivity)
-      (summable_geometric_of_lt_one hz0.le hz1) Bε hεB hε
-    have h2 : Tendsto (fun k : ℕ => ((k : ℝ) + 2) ^ 3 * (θ' * z) ^ k) atTop (𝓝 0) := by
-      have h := tendsto_pow_const_mul_const_pow_of_lt_one 3 hr0.le hθ'z
-      have h' := ((tendsto_add_atTop_iff_nat 2).mpr h).const_mul ((θ' * z) ^ 2)⁻¹
-      refine (h'.congr fun k => ?_).trans (by simp)
-      push_cast
-      rw [pow_add]; field_simp
-    have := (h1.add (h2.const_mul C)).const_mul 2
-    simpa [hB, mul_assoc] using this
-  -- inégalité principale
-  have hmain : ∀ k M, c^[k] 1 ≤ M → M < c^[k + 1] 1 →
-      |∑ i ∈ range M, e i| ≤ B k / a * ∑ i ∈ range M, len i := by
-    intro k M hkM hMk
-    set δ : ℕ → ℝ := fun l => ε l / z ^ l + C * ((k : ℝ) + 2) ^ 2 * θ ^ l with hδ
-    have hδ0 : ∀ l, 0 ≤ δ l := fun l =>
-      add_nonneg (div_nonneg (hε0 l) (by positivity))
-        (mul_nonneg (mul_nonneg hC (by positivity)) (pow_nonneg hθ0 l))
-    have hpb := prefix_bound c hc0 hmono (fun m => hstep m) e M δ hδ0
-      (fun j ν hν => by
-        have := hpiece (k + 1) j ν (lt_of_le_of_lt hν hMk)
-        simpa [hδ, add_assoc, one_add_one_eq_two] using this)
-      (k + 1) M 0 hMk (by simp)
-    rw [sum_pieces c hc0 hmono.monotone] at hpb
-    simp only [Function.iterate_zero, id, zero_add] at hpb
-    -- z^k · Σ δ ≤ B k / 2
-    have hzk : 0 < z ^ k := by positivity
-    have hsumδ : z ^ k * (2 * ∑ l ∈ range (k + 1), δ l) ≤ B k := by
-      have hA : z ^ k * ∑ l ∈ range (k + 1), ε l / z ^ l ≤
-          ∑ i ∈ range (k + 1), z ^ i * |ε (k - i)| := by
-        rw [mul_sum, ← sum_range_reflect]
-        apply sum_le_sum; intro i hi; simp at hi
-        have hkl : k - (k + 1 - 1 - i) = i := by omega
-        have hl : k + 1 - 1 - i = k - i := by omega
-        rw [hl, abs_of_nonneg (hε0 _)]
-        have : z ^ k = z ^ i * z ^ (k - i) := by rw [← pow_add]; congr 1; omega
-        rw [this]; field_simp; rfl
-      have hT : z ^ k * ∑ l ∈ range (k + 1), C * ((k : ℝ) + 2) ^ 2 * θ ^ l ≤
-          C * ((k : ℝ) + 2) ^ 3 * (θ' * z) ^ k := by
-        rw [← mul_sum]
-        have hθl : ∀ l ∈ range (k + 1), θ ^ l ≤ θ' ^ k := by
-          intro l hl; simp at hl
-          calc θ ^ l ≤ θ' ^ l := pow_le_pow_left₀ hθ0 (le_max_left _ _) l
-            _ ≤ θ' ^ k := pow_le_pow_right₀ hθ'1 (by omega)
-        have hs : ∑ l ∈ range (k + 1), θ ^ l ≤ ((k : ℝ) + 2) * θ' ^ k := by
-          calc ∑ l ∈ range (k + 1), θ ^ l ≤ ∑ l ∈ range (k + 1), θ' ^ k := sum_le_sum hθl
-            _ = ((k : ℝ) + 1) * θ' ^ k := by simp
-            _ ≤ ((k : ℝ) + 2) * θ' ^ k := by gcongr; linarith
-        calc z ^ k * (C * ((k : ℝ) + 2) ^ 2 * ∑ l ∈ range (k + 1), θ ^ l)
-            ≤ z ^ k * (C * ((k : ℝ) + 2) ^ 2 * (((k : ℝ) + 2) * θ' ^ k)) := by gcongr
-          _ = C * ((k : ℝ) + 2) ^ 3 * (θ' * z) ^ k := by rw [mul_pow]; ring
-      have hsplit : ∑ l ∈ range (k + 1), δ l = ∑ l ∈ range (k + 1), ε l / z ^ l +
-          ∑ l ∈ range (k + 1), C * ((k : ℝ) + 2) ^ 2 * θ ^ l := by
-        rw [← sum_add_distrib]
-      rw [hsplit, hB]
-      nlinarith [hA, hT]
-    have hlen := hlow k
-    have hlenM : ∑ i ∈ range (c^[k] 1), len i ≤ ∑ i ∈ range M, len i :=
-      sum_le_sum_of_subset_of_nonneg (range_mono hkM) (fun i _ _ => hlen0 i)
-    have hBk0 : 0 ≤ B k :=
-      mul_nonneg zero_le_two (add_nonneg (sum_nonneg fun i _ => by positivity)
-        (mul_nonneg (mul_nonneg hC (by positivity)) (by positivity)))
-    have h1 : 2 * ∑ l ∈ range (k + 1), δ l ≤ B k / z ^ k := by
-      rw [le_div_iff₀ hzk]; linarith
-    calc |∑ i ∈ range M, e i| ≤ 2 * ∑ l ∈ range (k + 1), δ l := hpb
-      _ ≤ B k / z ^ k := h1
-      _ = B k / a * (a / z ^ k) := by field_simp
-      _ ≤ B k / a * ∑ i ∈ range M, len i := by
-          gcongr; exact hlen.trans hlenM
-  intro η hη
-  obtain ⟨K0, hK0⟩ := (Metric.tendsto_atTop.mp hB0) (η * a) (by positivity)
-  refine ⟨c^[K0] 1, fun M hM => ?_⟩
-  have hge := iterate_one_ge c hgrow
-  set k := Nat.findGreatest (fun k => c^[k] 1 ≤ M) M with hk
-  have hK0M : K0 ≤ M := by have := hge K0; omega
-  have hKk : K0 ≤ k := Nat.le_findGreatest hK0M hM
-  have hkM : c^[k] 1 ≤ M := by
-    have := Nat.findGreatest_spec (P := fun k => c^[k] 1 ≤ M) hK0M hM
-    simpa [hk] using this
-  have hMk : M < c^[k + 1] 1 := by
-    by_contra hcon
-    push Not at hcon
-    by_cases h : k + 1 ≤ M
-    · exact Nat.findGreatest_is_greatest (Nat.lt_succ_self k) h hcon
-    · have := hge (k + 1); omega
-  have hBk := hK0 k hKk
-  rw [Real.dist_eq, sub_zero] at hBk
-  have hBle : B k / a ≤ η := by
-    rw [div_le_iff₀ ha]; exact (le_abs_self _).trans hBk.le
-  have hsum0 : 0 ≤ ∑ i ∈ range M, len i := sum_nonneg fun i _ => hlen0 i
-  exact (hmain k M hkM hMk).trans (mul_le_mul_of_nonneg_right hBle hsum0)
-
-end Prefix
-
 /-! ## § 0. De la densité des 1 aux positions a(n)
 
 `aPos` est la définition `OMA.S_oeis_a289176.a` de l'énoncé du site, recopiée. -/
 
-/-- Position (indexée à partir de 1) du n-ième 1, comme dans l'énoncé du site. -/
-noncomputable def aPos (x : ℕ → ℕ) (n : ℕ) : ℕ := Nat.nth (fun i => x i = 1) (n - 1) + 1
-
-theorem limit_of_density (x : ℕ → ℕ) (hinf : (setOf fun i => x i = 1).Infinite) (ρ : ℝ)
-    (hρ : 0 < ρ)
-    (hd : Tendsto (fun N : ℕ => (Nat.count (fun i => x i = 1) N : ℝ) / N) atTop (𝓝 ρ)) :
-    Tendsto (fun n : ℕ => (aPos x n : ℝ) / n) atTop (𝓝 ρ⁻¹) := by
-  set p : ℕ → Prop := fun i => x i = 1
-  -- count p (aPos x n) = n pour n ≥ 1
-  have hcount : ∀ n, 1 ≤ n → Nat.count p (aPos x n) = n := by
-    intro n hn
-    simp only [aPos]
-    rw [Nat.count_succ, Nat.count_nth_of_infinite hinf, if_pos (Nat.nth_mem_of_infinite hinf _)]
-    omega
-  have hge : ∀ n, n ≤ aPos x n := by
-    intro n
-    simp only [aPos]
-    have := (Nat.nth_strictMono hinf).id_le (n - 1)
-    simp at this; omega
-  have htop : Tendsto (aPos x) atTop atTop :=
-    tendsto_atTop_mono hge tendsto_id
-  have hcomp := hd.comp htop
-  have hinv : Tendsto (fun n : ℕ => (n : ℝ) / aPos x n) atTop (𝓝 ρ) := by
-    refine hcomp.congr' ?_
-    filter_upwards [eventually_ge_atTop 1] with n hn
-    simp only [Function.comp]
-    rw [show Nat.count (fun i => x i = 1) (aPos x n) = n from hcount n hn]
-  have := hinv.inv₀ hρ.ne'
-  refine this.congr' ?_
-  filter_upwards [eventually_ge_atTop 1] with n hn
-  rw [inv_div]
-
-/-- Une équation de convolution u n = b n + Σ_{k ≤ n} p k · u (n − k), en séries formelles. -/
-theorem mk_eq_of_renewal (p b u : ℕ → ℝ)
-    (h : ∀ n, u n = b n + ∑ k ∈ range (n + 1), p k * u (n - k)) :
-    PowerSeries.mk u = PowerSeries.mk b + PowerSeries.mk p * PowerSeries.mk u := by
-  ext n
-  rw [map_add, PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-  simp only [PowerSeries.coeff_mk]
-  exact h n
-
-/-- **Convolution** : si U n = [n = 0] + Σ p k U(n − k) et u n = β n + Σ p k u(n − k),
-alors u n = Σ_{i ≤ n} β i · U (n − i). -/
-theorem conv_eq_of_renewal (p β u U : ℕ → ℝ)
-    (hU : ∀ n, U n = (if n = 0 then 1 else 0) + ∑ k ∈ range (n + 1), p k * U (n - k))
-    (hu : ∀ n, u n = β n + ∑ k ∈ range (n + 1), p k * u (n - k)) :
-    ∀ n, u n = ∑ i ∈ range (n + 1), β i * U (n - i) := by
-  have h1 := mk_eq_of_renewal p (fun n => if n = 0 then 1 else 0) U hU
-  have h2 := mk_eq_of_renewal p β u hu
-  have hδ : PowerSeries.mk (fun n : ℕ => if n = 0 then (1 : ℝ) else 0) = 1 := by
-    ext n; simp [PowerSeries.coeff_one]
-  rw [hδ] at h1
-  set P := PowerSeries.mk p
-  set Us := PowerSeries.mk U
-  set us := PowerSeries.mk u
-  set bs := PowerSeries.mk β
-  have e1 : Us * (1 - P) = 1 := by
-    calc Us * (1 - P) = Us - P * Us := by ring
-      _ = 1 := by rw [sub_eq_iff_eq_add]; exact h1
-  have e2 : us * (1 - P) = bs := by
-    calc us * (1 - P) = us - P * us := by ring
-      _ = bs := by rw [sub_eq_iff_eq_add]; exact h2
-  have key : us = bs * Us := by
-    calc us = us * (Us * (1 - P)) := by rw [e1, mul_one]
-      _ = (us * (1 - P)) * Us := by ring
-      _ = bs * Us := by rw [e2]
-  intro n
-  have := congrArg (PowerSeries.coeff n) key
-  rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at this
-  simpa [us, bs, Us, PowerSeries.coeff_mk] using this
-
-/-- La suite de renouvellement d'un noyau sous-stochastique reste dans [0, 1]. -/
-theorem renewal_seq_bounds (p U : ℕ → ℝ) (hp0 : p 0 = 0) (hpnn : ∀ k, 0 ≤ p k)
-    (hpsum : ∀ n, ∑ k ∈ range (n + 1), p k ≤ 1)
-    (hU : ∀ n, U n = (if n = 0 then 1 else 0) + ∑ k ∈ range (n + 1), p k * U (n - k)) :
-    ∀ n, 0 ≤ U n ∧ U n ≤ 1 := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    rcases Nat.eq_zero_or_pos n with rfl | hn
-    · rw [hU 0]; simp [hp0]
-    · rw [hU n, if_neg (by omega), zero_add]
-      have hterm : ∀ k ∈ range (n + 1), 0 ≤ p k * U (n - k) ∧ p k * U (n - k) ≤ p k := by
-        intro k hk
-        rcases Nat.eq_zero_or_pos k with rfl | hk0
-        · simp [hp0]
-        · have := ih (n - k) (by simp at hk; omega)
-          exact ⟨mul_nonneg (hpnn k) this.1, mul_le_of_le_one_right (hpnn k) this.2⟩
-      exact ⟨sum_nonneg fun k hk => (hterm k hk).1,
-        (sum_le_sum fun k hk => (hterm k hk).2).trans (hpsum n)⟩
-
 end Assembly
-
 
 -- ===== Glue.lean =====
 /-!
 # A289176, étape R1.H1 : raccord « arbre de renouvellement ⇒ hypothèses de `prefix_density` »
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 Ce fichier suppose `Tree.lean` et `Assembly.lean` (compilation par concaténation :
 `scripts/lean_bundle.sh`). Référence : `notes/assemblage_H1.md`, §§ 1 à 3.
@@ -7083,830 +4688,29 @@ open Finset Filter Topology Tree
 
 variable {S : Type*} [DecidableEq S] (ch : S → Multiset S) (s₀ : S)
 
-theorem wt_nsmul (V : S → ℝ) (n : ℕ) (M : Multiset S) : wt V (n • M) = n * wt V M := by
-  simp [wt, Multiset.map_nsmul, Multiset.sum_nsmul, nsmul_eq_mul]
-
-theorem wt_finset_sum {ι : Type*} (V : S → ℝ) (s : Finset ι) (f : ι → Multiset S) :
-    wt V (∑ i ∈ s, f i) = ∑ i ∈ s, wt V (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [wt]
-  | insert a s ha ih => rw [sum_insert ha, sum_insert ha, wt_add, ih]
-
-/-- **Décomposition des poids réels.** -/
-theorem wt_decomp (V : S → ℝ) (L : Multiset S) (k : ℕ) :
-    wt V (A ch L k) = ∑ i ∈ range (k + 1),
-        (N ch s₀ L i : ℝ) * wt V ((tau ch s₀)^[k - i] {s₀}) +
-      wt V ((tau ch s₀)^[k] (L.filter (· ≠ s₀))) := by
-  rw [decomp ch s₀ L k, wt_add, wt_add, wt_nsmul, wt_finset_sum, sum_range_succ]
-  simp only [wt_nsmul, Nat.sub_self, Function.iterate_zero, id]
-  ring
-
-/-- Réunion télescopique d'intervalles consécutifs. -/
-theorem bind_Ico (c : ℕ → ℕ) (hmono : Monotone c) (σ : ℕ → S) (a b : ℕ) (hab : a ≤ b) :
-    (Ico a b).val.bind (fun i => (Ico (c i) (c (i + 1))).val.map σ) =
-      (Ico (c a) (c b)).val.map σ := by
-  induction b, hab using Nat.le_induction with
-  | base => simp
-  | succ b hab ih =>
-    have hsplit : (Ico a (b + 1)).val = (Ico a b).val + {b} := by
-      have h := Multiset.Ico_add_Ico_eq_Ico hab (Nat.le_succ b)
-      simp only [Multiset.Ico] at h
-      rw [← h, Nat.Ico_succ_singleton, Finset.singleton_val]
-    have hsplit2 : (Ico (c a) (c (b + 1))).val =
-        (Ico (c a) (c b)).val + (Ico (c b) (c (b + 1))).val := by
-      have h := Multiset.Ico_add_Ico_eq_Ico (hmono hab) (hmono (Nat.le_succ b))
-      simp only [Multiset.Ico] at h
-      exact h.symm
-    rw [hsplit, Multiset.add_bind, ih, Multiset.singleton_bind, hsplit2, Multiset.map_add]
-
-/-- **K1 ⇒ descendants = intervalles d'indices.** -/
-theorem A_sigma (c : ℕ → ℕ) (hmono : Monotone c) (σ : ℕ → S)
-    (hK1 : ∀ M, ch (σ M) = (Ico (c M) (c (M + 1))).val.map σ) (ν : ℕ) :
-    ∀ j, A ch {σ ν} j = (Ico (c^[j] ν) (c^[j] (ν + 1))).val.map σ := by
-  intro j
-  induction j with
-  | zero =>
-    simp [A]
-  | succ j ih =>
-    rw [A_succ, ih, gen, Multiset.bind_map, Function.iterate_succ_apply',
-      Function.iterate_succ_apply']
-    simp_rw [hK1]
-    exact bind_Ico c hmono σ _ _ ((hmono.iterate j) (Nat.le_succ ν))
-
-theorem piece_eq_wt (c : ℕ → ℕ) (hmono : Monotone c) (σ : ℕ → S)
-    (hK1 : ∀ M, ch (σ M) = (Ico (c M) (c (M + 1))).val.map σ) (V : S → ℝ) (j ν : ℕ) :
-    Assembly.piece c (fun i => V (σ i)) j ν = wt V (A ch {σ ν} j) := by
-  rw [A_sigma ch c hmono σ hK1, Assembly.piece, wt, Multiset.map_map]
-  rfl
-
 /-! ## Bornes de comptage -/
-
-theorem card_gen_le (h3 : ∀ s, Multiset.card (ch s) ≤ 3) (M : Multiset S) :
-    Multiset.card (gen ch M) ≤ 3 * Multiset.card M := by
-  induction M using Multiset.induction_on with
-  | empty => simp [gen]
-  | cons a M ih =>
-    rw [← Multiset.singleton_add, gen_add, Multiset.card_add, Multiset.card_add]
-    simp only [gen, Multiset.singleton_bind, Multiset.card_singleton] at ih ⊢
-    have := h3 a; omega
-
-theorem tau_le_gen (M : Multiset S) : tau ch s₀ M ≤ gen ch M := Multiset.filter_le _ _
 
 theorem gen_mono {M M' : Multiset S} (h : M ≤ M') : gen ch M ≤ gen ch M' := by
   obtain ⟨T, rfl⟩ := Multiset.le_iff_exists_add.mp h
   rw [gen_add]; exact Multiset.le_add_right _ _
 
-theorem tau_iter_le_A (L : Multiset S) : ∀ k, (tau ch s₀)^[k] (L.filter (· ≠ s₀)) ≤ A ch L k
-  | 0 => by simp [A]
-  | k + 1 => by
-    rw [Function.iterate_succ_apply', A_succ]
-    exact (tau_le_gen ch s₀ _).trans (gen_mono ch (tau_iter_le_A L k))
-
-/-- Terme de bord : au plus 3 fois la taille de l'arbre tabou précédent. -/
-theorem b_le (h3 : ∀ s, Multiset.card (ch s) ≤ 3) (L : Multiset S) (n : ℕ) :
-    b ch s₀ L (n + 1) ≤ 3 * Multiset.card ((tau ch s₀)^[n] (L.filter (· ≠ s₀))) := by
-  simp only [b, Nat.add_sub_cancel, if_neg (Nat.succ_ne_zero n)]
-  exact (Multiset.count_le_card _ _).trans (card_gen_le ch h3 _)
-
-theorem g_le (h3 : ∀ s, Multiset.card (ch s) ≤ 3) (n : ℕ) :
-    g ch s₀ (n + 1) ≤ 3 * Multiset.card ((tau ch s₀)^[n] {s₀}) := by
-  rw [g_succ]
-  exact (Multiset.count_le_card _ _).trans (card_gen_le ch h3 _)
-
-theorem wt_le_card_mul (V : S → ℝ) (Q : ℝ) (M : Multiset S) (hQ : ∀ v ∈ M, V v ≤ Q) :
-    wt V M ≤ Multiset.card M * Q := by
-  have := Multiset.sum_map_le_sum_map V (fun _ => Q) hQ
-  simpa [wt, Multiset.map_const', Multiset.sum_replicate, nsmul_eq_mul] using this
-
-theorem wt_nonneg (V : S → ℝ) (hV : ∀ v, 0 ≤ V v) (M : Multiset S) : 0 ≤ wt V M :=
-  Multiset.sum_nonneg (fun x hx => by
-    obtain ⟨v, _, rfl⟩ := Multiset.mem_map.mp hx; exact hV v)
-
 /-! ## Équations réelles normalisées par zⁿ -/
-
-theorem wt_sub_smul (f h : S → ℝ) (ρ : ℝ) (M : Multiset S) :
-    wt (fun s => f s - ρ * h s) M = wt f M - ρ * wt h M := by
-  simp [wt, Multiset.sum_map_sub, Multiset.sum_map_mul_left]
-
-theorem ren_real (L : Multiset S) (z : ℝ) (n : ℕ) :
-    (N ch s₀ L n : ℝ) * z ^ n = (b ch s₀ L n : ℝ) * z ^ n +
-      ∑ k ∈ range (n + 1), ((g ch s₀ k : ℝ) * z ^ k) * ((N ch s₀ L (n - k) : ℝ) * z ^ (n - k)) := by
-  have h := congrArg (fun t : ℕ => (t : ℝ)) (renewal_eq ch s₀ L n)
-  simp only [Nat.cast_add, Nat.cast_sum, Nat.cast_mul] at h
-  rw [h, add_mul, sum_mul]
-  congr 1
-  apply sum_congr rfl; intro k hk; simp at hk
-  have : z ^ n = z ^ k * z ^ (n - k) := by rw [← pow_add]; congr 1; omega
-  rw [this]; ring
-
-theorem b_s0 (n : ℕ) : b ch s₀ {s₀} n = if n = 0 then 1 else 0 := by
-  rcases n with _ | n
-  · simp [b]
-  · have h0 : ∀ k, (tau ch s₀)^[k] (0 : Multiset S) = 0 := by
-      intro k; induction k with
-      | zero => rfl
-      | succ k ih => rw [Function.iterate_succ_apply', ih]; simp [tau, gen]
-    simp [b, Multiset.filter_singleton, h0, gen]
-
-theorem b_le_one_zero (w : S) : b ch s₀ {w} 0 ≤ 1 := by
-  simp only [b, if_pos rfl]
-  exact (Multiset.count_le_card _ _).trans (by simp)
-
-theorem wt_decomp_z (V : S → ℝ) (L : Multiset S) (z : ℝ) (k : ℕ) :
-    wt V (A ch L k) * z ^ k = ∑ i ∈ range (k + 1),
-        ((N ch s₀ L i : ℝ) * z ^ i) * (wt V ((tau ch s₀)^[k - i] {s₀}) * z ^ (k - i)) +
-      wt V ((tau ch s₀)^[k] (L.filter (· ≠ s₀))) * z ^ k := by
-  rw [wt_decomp ch s₀ V L k, add_mul, sum_mul]
-  congr 1
-  apply sum_congr rfl; intro i hi; simp at hi
-  have : z ^ k = z ^ i * z ^ (k - i) := by rw [← pow_add]; congr 1; omega
-  rw [this]; ring
-
-/-- Une suite positive finie de réels > 0 admet une borne inférieure > 0. -/
-theorem exists_pos_le (a : ℕ → ℝ) (ha : ∀ k, 0 < a k) : ∀ K, ∃ m > 0, ∀ k < K, m ≤ a k := by
-  intro K
-  induction K with
-  | zero => exact ⟨1, one_pos, fun k hk => absurd hk (Nat.not_lt_zero k)⟩
-  | succ K ih =>
-    obtain ⟨m, hm, hmk⟩ := ih
-    refine ⟨min m (a K), lt_min hm (ha K), fun k hk => ?_⟩
-    rcases Nat.lt_succ_iff_lt_or_eq.mp hk with h | rfl
-    · exact (min_le_left _ _).trans (hmk k h)
-    · exact min_le_right _ _
 
 /-! ## Théorème principal du raccord -/
 
-set_option maxHeartbeats 1000000 in
-/-- **Densité sur les préfixes d'unités**, sous K1 (arbre de x), K2 (croissance taboue),
-K3 (tailles), K4 (noyau p = g zⁿ de somme 1, suite de renouvellement U → L > 0) et K5. -/
-theorem units_density (σ : ℕ → S) (c : ℕ → ℕ) (hc0 : c 0 = 0) (hmono : StrictMono c)
-    (hstep : ∀ m, c (m + 1) ≤ c m + 3) (hgrow : ∀ m, 1 ≤ m → m + 1 ≤ c m)
-    (hK1 : ∀ M, ch (σ M) = (Ico (c M) (c (M + 1))).val.map σ)
-    (h3 : ∀ s, Multiset.card (ch s) ≤ 3)
-    (one len : S → ℝ) (hone0 : ∀ s, 0 ≤ one s) (honelen : ∀ s, one s ≤ len s)
-    (hlen0 : ∀ s, 0 < len s) (hone_s0 : 0 < one s₀)
-    (V θ C z L : ℝ) (hV : 0 ≤ V) (hθ1 : 1 ≤ θ) (hC : 0 ≤ C) (hz0 : 0 < z) (hθz : θ * z < 1)
-    (hK2 : ∀ ν n, (Multiset.card ((tau ch s₀)^[n] (({σ ν} : Multiset S).filter (· ≠ s₀))) : ℝ)
-      ≤ V * θ ^ n)
-    (hK2s : ∀ n, (Multiset.card ((tau ch s₀)^[n] {s₀}) : ℝ) ≤ V * θ ^ n)
-    (hK3 : ∀ k i, i < c^[k] 1 → len (σ i) ≤ C * ((k : ℝ) + 1) ^ 2)
-    (hK3s : ∀ n v, v ∈ (tau ch s₀)^[n] {s₀} → len v ≤ C * ((n : ℝ) + 1) ^ 2)
-    (hp : HasSum (fun n => (g ch s₀ n : ℝ) * z ^ n) 1)
-    (hL0 : 0 < L) (hU : Tendsto (fun n => (N ch s₀ {s₀} n : ℝ) * z ^ n) atTop (𝓝 L))
-    (hK5 : ∃ k, 0 < b ch s₀ {σ 0} k) :
-    ∃ ρ : ℝ, 0 < ρ ∧ (∃ a > 0, ∀ k, a / z ^ k ≤ ∑ i ∈ range (c^[k] 1), len (σ i)) ∧
-      ∀ η > 0, ∃ M0, ∀ M ≥ M0,
-      |∑ i ∈ range M, (one (σ i) - ρ * len (σ i))| ≤ η * ∑ i ∈ range M, len (σ i) := by
-  have hz1 : z < 1 := by nlinarith
-  set r := θ * z with hr
-  have hr0 : 0 ≤ r := by positivity
-  have hθ0 : 0 ≤ θ := by linarith
-  -- noyau et suite de renouvellement
-  set p : ℕ → ℝ := fun n => (g ch s₀ n : ℝ) * z ^ n with hpdef
-  have hp0 : p 0 = 0 := by simp [hpdef, g]
-  have hpnn : ∀ k, 0 ≤ p k := fun k => by positivity
-  have hpsum : ∀ n, ∑ k ∈ range (n + 1), p k ≤ 1 := fun n =>
-    sum_le_hasSum (range (n + 1)) (fun i _ => hpnn i) hp
-  set U : ℕ → ℝ := fun n => (N ch s₀ {s₀} n : ℝ) * z ^ n with hUdef
-  have hUeq : ∀ n, U n = (if n = 0 then 1 else 0) + ∑ k ∈ range (n + 1), p k * U (n - k) := by
-    intro n
-    have h := ren_real ch s₀ {s₀} z n
-    rw [b_s0] at h
-    simp only [hUdef, hpdef]
-    rw [h]
-    split_ifs with hn
-    · subst hn; simp
-    · simp
-  have hUb := Assembly.renewal_seq_bounds p U hp0 hpnn hpsum hUeq
-  have hL1 : L ≤ 1 := le_of_tendsto' hU (fun n => (hUb n).2)
-  have hUL : ∀ n, |U n - L| ≤ 1 := fun n => by
-    rw [abs_le]; constructor <;> linarith [(hUb n).1, (hUb n).2]
-  -- quantités par unité
-  set u : ℕ → ℕ → ℝ := fun ν n => (N ch s₀ {σ ν} n : ℝ) * z ^ n with hudef
-  set β : ℕ → ℕ → ℝ := fun ν n => (b ch s₀ {σ ν} n : ℝ) * z ^ n with hβdef
-  have hueq : ∀ ν n, u ν n = β ν n + ∑ k ∈ range (n + 1), p k * u ν (n - k) :=
-    fun ν n => ren_real ch s₀ {σ ν} z n
-  have huconv : ∀ ν n, u ν n = ∑ i ∈ range (n + 1), β ν i * U (n - i) :=
-    fun ν => Assembly.conv_eq_of_renewal p (β ν) (u ν) U hUeq (hueq ν)
-  have hβ0 : ∀ ν i, 0 ≤ β ν i := fun ν i => by positivity
-  set Cb : ℝ := 1 + 3 * V with hCb
-  have hCb0 : 0 ≤ Cb := by positivity
-  have hβle : ∀ ν i, β ν i ≤ Cb * r ^ i := by
-    intro ν i
-    rcases i with _ | n
-    · simp only [hβdef, pow_zero, mul_one]
-      have h1 : (b ch s₀ {σ ν} 0 : ℝ) ≤ 1 := by exact_mod_cast b_le_one_zero ch s₀ (σ ν)
-      linarith
-    · have hb : (b ch s₀ {σ ν} (n + 1) : ℝ) ≤
-          3 * (Multiset.card ((tau ch s₀)^[n] (({σ ν} : Multiset S).filter (· ≠ s₀))) : ℝ) := by
-        exact_mod_cast b_le ch s₀ h3 {σ ν} n
-      have hb2 : (b ch s₀ {σ ν} (n + 1) : ℝ) ≤ 3 * V * θ ^ (n + 1) := by
-        calc _ ≤ 3 * (Multiset.card ((tau ch s₀)^[n]
-              (({σ ν} : Multiset S).filter (· ≠ s₀))) : ℝ) := hb
-          _ ≤ 3 * (V * θ ^ n) := by gcongr; exact hK2 ν n
-          _ ≤ 3 * V * θ ^ (n + 1) := by
-              rw [pow_succ]
-              nlinarith [mul_nonneg (mul_nonneg hV (pow_nonneg hθ0 n)) (sub_nonneg.2 hθ1)]
-      simp only [hβdef]
-      calc (b ch s₀ {σ ν} (n + 1) : ℝ) * z ^ (n + 1) ≤ 3 * V * θ ^ (n + 1) * z ^ (n + 1) :=
-            mul_le_mul_of_nonneg_right hb2 (by positivity)
-        _ = 3 * V * r ^ (n + 1) := by rw [hr, mul_pow]; ring
-        _ ≤ Cb * r ^ (n + 1) := by
-            apply mul_le_mul_of_nonneg_right _ (by positivity); linarith
-  have hgeom : Summable (fun i : ℕ => Cb * r ^ i) :=
-    (summable_geometric_of_lt_one hr0 hθz).mul_left Cb
-  have hsumβ : ∀ ν, Summable (β ν) := fun ν =>
-    Summable.of_nonneg_of_le (hβ0 ν) (hβle ν) hgeom
-  set Bu : ℝ := Cb / (1 - r) with hBu
-  have htsumβ : ∀ ν, ∑' i, β ν i ≤ Bu := fun ν => by
-    calc ∑' i, β ν i ≤ ∑' i : ℕ, Cb * r ^ i := Summable.tsum_le_tsum (hβle ν) (hsumβ ν) hgeom
-      _ = Bu := by rw [tsum_mul_left, tsum_geometric_of_lt_one hr0 hθz, hBu, div_eq_mul_inv]
-  set cst : ℕ → ℝ := fun ν => L * ∑' i, β ν i with hcst
-  have hUconv := Assembly.uniform_conv U L 1 hU hUL β Cb r hCb0 hr0 hθz hβ0 hβle
-  have hu_unif : ∀ ε > 0, ∃ J, ∀ j ≥ J, ∀ ν, |u ν j - cst ν| ≤ ε := by
-    intro ε hε
-    obtain ⟨J, hJ⟩ := hUconv ε hε
-    exact ⟨J, fun j hj ν => by rw [huconv]; exact hJ j hj ν⟩
-  have hu_nonneg : ∀ ν n, 0 ≤ u ν n := fun ν n => by positivity
-  have hu_le : ∀ ν n, u ν n ≤ Bu := by
-    intro ν n
-    rw [huconv]
-    calc ∑ i ∈ range (n + 1), β ν i * U (n - i) ≤ ∑ i ∈ range (n + 1), β ν i :=
-          sum_le_sum fun i _ => mul_le_of_le_one_right (hβ0 ν i) (hUb _).2
-      _ ≤ ∑' i, β ν i := Summable.sum_le_tsum _ (fun i _ => hβ0 ν i) (hsumβ ν)
-      _ ≤ Bu := htsumβ ν
-  have huB : ∀ ν n, |u ν n| ≤ Bu := fun ν n => by
-    rw [abs_of_nonneg (hu_nonneg ν n)]; exact hu_le ν n
-  have hcB : ∀ ν, |cst ν| ≤ Bu := fun ν => by
-    have h0 : 0 ≤ ∑' i, β ν i := tsum_nonneg (hβ0 ν)
-    rw [abs_of_nonneg (by positivity)]
-    calc L * ∑' i, β ν i ≤ 1 * ∑' i, β ν i := by gcongr
-      _ ≤ Bu := by rw [one_mul]; exact htsumβ ν
-  -- poids de l'arbre de s₀
-  have hsq : Summable (fun n : ℕ => ((n : ℝ) + 1) ^ 2 * r ^ n) := by
-    have hn : ‖r‖ < 1 := by rw [Real.norm_eq_abs, abs_of_nonneg hr0]; exact hθz
-    have h2 := summable_pow_mul_geometric_of_norm_lt_one 2 hn
-    have h1 := summable_pow_mul_geometric_of_norm_lt_one 1 hn
-    have h0 := summable_geometric_of_lt_one hr0 hθz
-    have := (h2.add (h1.mul_left 2)).add h0
-    refine this.congr (fun n => ?_)
-    simp only [pow_one]; ring
-  set ℓ1 : ℕ → ℝ := fun n => wt one ((tau ch s₀)^[n] {s₀}) * z ^ n with hℓ1
-  set ℓL : ℕ → ℝ := fun n => wt len ((tau ch s₀)^[n] {s₀}) * z ^ n with hℓL
-  have hlen0' : ∀ v, 0 ≤ len v := fun v => (hlen0 v).le
-  have hℓ1nn : ∀ n, 0 ≤ ℓ1 n := fun n =>
-    mul_nonneg (wt_nonneg one hone0 _) (by positivity)
-  have hℓLnn : ∀ n, 0 ≤ ℓL n := fun n =>
-    mul_nonneg (wt_nonneg len hlen0' _) (by positivity)
-  have hwt_mono : ∀ M : Multiset S, wt one M ≤ wt len M := fun M =>
-    Multiset.sum_map_le_sum_map _ _ (fun v _ => honelen v)
-  have hℓ1L : ∀ n, ℓ1 n ≤ ℓL n := fun n =>
-    mul_le_mul_of_nonneg_right (hwt_mono _) (by positivity)
-  have hℓLle : ∀ n, ℓL n ≤ V * C * (((n : ℝ) + 1) ^ 2 * r ^ n) := by
-    intro n
-    have hw := wt_le_card_mul len (C * ((n : ℝ) + 1) ^ 2) _ (hK3s n)
-    have hQ : 0 ≤ C * ((n : ℝ) + 1) ^ 2 := by positivity
-    have hcard := hK2s n
-    calc ℓL n ≤ (V * θ ^ n) * (C * ((n : ℝ) + 1) ^ 2) * z ^ n := by
-          apply mul_le_mul_of_nonneg_right _ (by positivity)
-          exact hw.trans (mul_le_mul_of_nonneg_right hcard hQ)
-      _ = V * C * (((n : ℝ) + 1) ^ 2 * r ^ n) := by rw [hr, mul_pow]; ring
-  have hsumL : Summable ℓL :=
-    Summable.of_nonneg_of_le hℓLnn hℓLle (hsq.mul_left (V * C))
-  have hsum1 : Summable ℓ1 := Summable.of_nonneg_of_le hℓ1nn hℓ1L hsumL
-  set Λ1 := ∑' n, ℓ1 n with hΛ1
-  set ΛL := ∑' n, ℓL n with hΛL
-  have hℓL0 : ℓL 0 = len s₀ := by simp [hℓL, wt]
-  have hℓ10 : ℓ1 0 = one s₀ := by simp [hℓ1, wt]
-  have hΛL0 : 0 < ΛL := lt_of_lt_of_le (hℓL0 ▸ hlen0 s₀) (hsumL.le_tsum 0 (fun j _ => hℓLnn j))
-  have hΛ10 : 0 < Λ1 := lt_of_lt_of_le (hℓ10 ▸ hone_s0) (hsum1.le_tsum 0 (fun j _ => hℓ1nn j))
-  set ρ := Λ1 / ΛL with hρ
-  have hρ0 : 0 < ρ := div_pos hΛ10 hΛL0
-  have hρΛ : Λ1 - ρ * ΛL = 0 := by rw [hρ]; field_simp; ring
-  -- convergence uniforme des poids
-  have hw1 := Assembly.uniform_weight u cst Bu huB hcB hu_unif ℓ1 hℓ1nn hsum1
-  have hwL := Assembly.uniform_weight u cst Bu huB hcB hu_unif ℓL hℓLnn hsumL
-  set Y : ℕ → ℕ → ℝ := fun j ν =>
-    |∑ i ∈ range (j + 1), u ν i * ℓ1 (j - i) - cst ν * Λ1| +
-      ρ * |∑ i ∈ range (j + 1), u ν i * ℓL (j - i) - cst ν * ΛL| with hY
-  have hY0 : ∀ j ν, 0 ≤ Y j ν := fun j ν => by positivity
-  have hconv_abs : ∀ (ℓ : ℕ → ℝ), (∀ n, 0 ≤ ℓ n) → ∀ j ν,
-      |∑ i ∈ range (j + 1), u ν i * ℓ (j - i)| ≤ ∑ i ∈ range (j + 1), Bu * ℓ (j - i) := by
-    intro ℓ hℓ j ν
-    refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun i _ => ?_)
-    rw [abs_mul, abs_of_nonneg (hℓ _)]
-    exact mul_le_mul_of_nonneg_right (huB ν i) (hℓ _)
-  have hYbdd : ∀ j, BddAbove (Set.range (Y j)) := by
-    intro j
-    refine ⟨(∑ i ∈ range (j + 1), Bu * ℓ1 (j - i) + Bu * Λ1) +
-      ρ * (∑ i ∈ range (j + 1), Bu * ℓL (j - i) + Bu * ΛL), ?_⟩
-    rintro _ ⟨ν, rfl⟩
-    have hΛ1' : |cst ν * Λ1| ≤ Bu * Λ1 := by
-      rw [abs_mul, abs_of_pos hΛ10]; exact mul_le_mul_of_nonneg_right (hcB ν) hΛ10.le
-    have hΛL' : |cst ν * ΛL| ≤ Bu * ΛL := by
-      rw [abs_mul, abs_of_pos hΛL0]; exact mul_le_mul_of_nonneg_right (hcB ν) hΛL0.le
-    have a1 := (abs_sub _ _).trans (add_le_add (hconv_abs ℓ1 hℓ1nn j ν) hΛ1')
-    have a2 := (abs_sub _ _).trans (add_le_add (hconv_abs ℓL hℓLnn j ν) hΛL')
-    exact add_le_add a1 (mul_le_mul_of_nonneg_left a2 hρ0.le)
-  set ε : ℕ → ℝ := fun j => ⨆ ν, Y j ν with hεdef
-  have hYε : ∀ j ν, Y j ν ≤ ε j := fun j ν => le_ciSup (hYbdd j) ν
-  have hε0 : ∀ j, 0 ≤ ε j := fun j => (hY0 j 0).trans (hYε j 0)
-  have hε : Tendsto ε atTop (𝓝 0) := by
-    rw [Metric.tendsto_atTop]
-    intro δ hδ
-    obtain ⟨J1, hJ1⟩ := hw1 (δ / 4) (by positivity)
-    obtain ⟨J2, hJ2⟩ := hwL (δ / (4 * (ρ + 1))) (by positivity)
-    refine ⟨max J1 J2, fun j hj => ?_⟩
-    rw [Real.dist_eq, sub_zero, abs_of_nonneg (hε0 j)]
-    have hle : ε j ≤ δ / 2 := by
-      apply ciSup_le
-      intro ν
-      have e1 := hJ1 j (le_of_max_le_left hj) ν
-      have e2 := hJ2 j (le_of_max_le_right hj) ν
-      have e3 : ρ * (δ / (4 * (ρ + 1))) ≤ δ / 4 := by
-        rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]
-        nlinarith
-      calc Y j ν ≤ δ / 4 + ρ * (δ / (4 * (ρ + 1))) :=
-            add_le_add e1 (mul_le_mul_of_nonneg_left e2 hρ0.le)
-        _ ≤ δ / 2 := by linarith
-    linarith
-  -- borne sur les pièces
-  set f : S → ℝ := fun s => one s - ρ * len s with hf
-  set C' : ℝ := (1 + ρ) * V * C with hC'
-  have hC'0 : 0 ≤ C' := by positivity
-  have hmem : ∀ j ν v, v ∈ (tau ch s₀)^[j] (({σ ν} : Multiset S).filter (· ≠ s₀)) →
-      ∃ i, c^[j] ν ≤ i ∧ i < c^[j] (ν + 1) ∧ σ i = v := by
-    intro j ν v hv
-    have h1 := Multiset.mem_of_le (tau_iter_le_A ch s₀ {σ ν} j) hv
-    rw [A_sigma ch c hmono.monotone σ hK1] at h1
-    obtain ⟨i, hi, rfl⟩ := Multiset.mem_map.mp h1
-    rw [Finset.mem_val, Finset.mem_Ico] at hi
-    exact ⟨i, hi.1, hi.2, rfl⟩
-  have hpiece : ∀ k j ν, c^[j] (ν + 1) < c^[k] 1 →
-      |Assembly.piece c (fun i => one (σ i) - ρ * len (σ i)) j ν| ≤
-        ε j / z ^ j + C' * ((k : ℝ) + 1) ^ 2 * θ ^ j := by
-    intro k j ν hk
-    have hpw : Assembly.piece c (fun i => one (σ i) - ρ * len (σ i)) j ν =
-        wt f (A ch {σ ν} j) := piece_eq_wt ch c hmono.monotone σ hK1 f j ν
-    rw [hpw]
-    set M := (tau ch s₀)^[j] (({σ ν} : Multiset S).filter (· ≠ s₀)) with hM
-    have hdec := wt_decomp_z ch s₀ f {σ ν} z j
-    have hconvf : ∑ i ∈ range (j + 1), ((N ch s₀ {σ ν} i : ℝ) * z ^ i) *
-          (wt f ((tau ch s₀)^[j - i] {s₀}) * z ^ (j - i)) =
-        (∑ i ∈ range (j + 1), u ν i * ℓ1 (j - i) - cst ν * Λ1) -
-          ρ * (∑ i ∈ range (j + 1), u ν i * ℓL (j - i) - cst ν * ΛL) +
-          cst ν * (Λ1 - ρ * ΛL) := by
-      have : ∀ i ∈ range (j + 1), ((N ch s₀ {σ ν} i : ℝ) * z ^ i) *
-          (wt f ((tau ch s₀)^[j - i] {s₀}) * z ^ (j - i)) =
-          u ν i * ℓ1 (j - i) - ρ * (u ν i * ℓL (j - i)) := by
-        intro i _
-        simp only [hudef, hℓ1, hℓL, hf]
-        rw [wt_sub_smul]; ring
-      rw [sum_congr rfl this, sum_sub_distrib, ← mul_sum]; ring
-    rw [hρΛ, mul_zero, add_zero] at hconvf
-    have hconv_le : |∑ i ∈ range (j + 1), ((N ch s₀ {σ ν} i : ℝ) * z ^ i) *
-          (wt f ((tau ch s₀)^[j - i] {s₀}) * z ^ (j - i))| ≤ ε j := by
-      rw [hconvf]
-      refine ((abs_sub _ _).trans ?_).trans (hYε j ν)
-      simp only [hY, abs_mul, abs_of_pos hρ0]; rfl
-    have hzj : 0 < z ^ j := by positivity
-    have hwA : wt f (A ch {σ ν} j) = (∑ i ∈ range (j + 1), ((N ch s₀ {σ ν} i : ℝ) * z ^ i) *
-          (wt f ((tau ch s₀)^[j - i] {s₀}) * z ^ (j - i))) / z ^ j + wt f M := by
-      rw [div_add' _ _ _ hzj.ne', eq_div_iff hzj.ne']
-      exact hdec
-    rw [hwA]
-    refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
-    · rw [abs_div, abs_of_pos hzj]
-      exact div_le_div_of_nonneg_right hconv_le hzj.le
-    · -- queue : au plus V θ^j unités de taille ≤ C (k+1)²
-      have hQ : ∀ v ∈ M, len v ≤ C * ((k : ℝ) + 1) ^ 2 := by
-        intro v hv
-        obtain ⟨i, _, hi2, rfl⟩ := hmem j ν v hv
-        exact hK3 k i (lt_trans hi2 hk)
-      have hwL' := wt_le_card_mul len _ M hQ
-      have hcard := hK2 ν j
-      have h1 := wt_nonneg one hone0 M
-      have h2 := hwt_mono M
-      have hfM : wt f M = wt one M - ρ * wt len M := wt_sub_smul one len ρ M
-      have hQ0 : 0 ≤ C * ((k : ℝ) + 1) ^ 2 := by positivity
-      have hcQ : (Multiset.card M : ℝ) * (C * ((k : ℝ) + 1) ^ 2) ≤
-          V * θ ^ j * (C * ((k : ℝ) + 1) ^ 2) := mul_le_mul_of_nonneg_right hcard hQ0
-      have hT : wt len M ≤ V * θ ^ j * (C * ((k : ℝ) + 1) ^ 2) := hwL'.trans hcQ
-      have hT0 : 0 ≤ V * θ ^ j * (C * ((k : ℝ) + 1) ^ 2) := by positivity
-      have hρT := mul_le_mul_of_nonneg_left hT hρ0.le
-      have hρL := mul_nonneg hρ0.le (h1.trans h2)
-      have hρT0 := mul_nonneg hρ0.le hT0
-      have : C' * ((k : ℝ) + 1) ^ 2 * θ ^ j =
-          V * θ ^ j * (C * ((k : ℝ) + 1) ^ 2) + ρ * (V * θ ^ j * (C * ((k : ℝ) + 1) ^ 2)) := by
-        rw [hC']; ring
-      rw [hfM, abs_le, this]
-      constructor <;> linarith
-  -- borne inférieure sur la longueur des préfixes c^[k] 1
-  obtain ⟨k0, hk0⟩ := hK5
-  have hβpos : 0 < ∑' i, β 0 i := by
-    have : 0 < β 0 k0 := by
-      simp only [hβdef]; exact mul_pos (by exact_mod_cast hk0) (by positivity)
-    exact lt_of_lt_of_le this ((hsumβ 0).le_tsum k0 (fun j _ => hβ0 0 j))
-  set m := cst 0 * ΛL with hm
-  have hm0 : 0 < m := mul_pos (mul_pos hL0 hβpos) hΛL0
-  obtain ⟨J, hJ⟩ := hwL (m / 2) (by positivity)
-  have hcmono : ∀ k, c^[k] 0 < c^[k] 1 := fun k => (hmono.iterate k) Nat.zero_lt_one
-  set aa : ℕ → ℝ := fun k => wt len (A ch {σ 0} k) * z ^ k with haa
-  have haa_pos : ∀ k, 0 < aa k := by
-    intro k
-    apply mul_pos _ (by positivity)
-    rw [A_sigma ch c hmono.monotone σ hK1, wt, Multiset.map_map]
-    show 0 < ∑ i ∈ Ico (c^[k] 0) (c^[k] 1), len (σ i)
-    exact Finset.sum_pos (fun i _ => hlen0 _) (Finset.nonempty_Ico.2 (hcmono k))
-  obtain ⟨m', hm', hm'le⟩ := exists_pos_le aa haa_pos J
-  set a := min (m / 2) m' with ha
-  have ha0 : 0 < a := lt_min (by positivity) hm'
-  have hlow : ∀ k, a / z ^ k ≤ ∑ i ∈ range (c^[k] 1), len (σ i) := by
-    intro k
-    have hsum := Assembly.sum_pieces c hc0 hmono.monotone (fun i => len (σ i)) k 1
-    rw [sum_range_one] at hsum
-    rw [← hsum, piece_eq_wt ch c hmono.monotone σ hK1 len k 0]
-    have hzk : 0 < z ^ k := by positivity
-    rw [div_le_iff₀ hzk]
-    show a ≤ aa k
-    rcases lt_or_ge k J with hkJ | hkJ
-    · exact (min_le_right _ _).trans (hm'le k hkJ)
-    · have hdec := wt_decomp_z ch s₀ len {σ 0} z k
-      have htail : 0 ≤ wt len ((tau ch s₀)^[k] (({σ 0} : Multiset S).filter (· ≠ s₀))) * z ^ k :=
-        mul_nonneg (wt_nonneg len hlen0' _) hzk.le
-      have hJk := hJ k hkJ 0
-      rw [abs_le] at hJk
-      have hconv : ∑ i ∈ range (k + 1), ((N ch s₀ {σ 0} i : ℝ) * z ^ i) *
-          (wt len ((tau ch s₀)^[k - i] {s₀}) * z ^ (k - i)) =
-          ∑ i ∈ range (k + 1), u 0 i * ℓL (k - i) := rfl
-      have : aa k = ∑ i ∈ range (k + 1), u 0 i * ℓL (k - i) +
-          wt len ((tau ch s₀)^[k] (({σ 0} : Multiset S).filter (· ≠ s₀))) * z ^ k := by
-        rw [← hconv]; exact hdec
-      rw [this]
-      have : a ≤ m / 2 := min_le_left _ _
-      linarith [hJk.1]
-  exact ⟨ρ, hρ0, ⟨a, ha0, hlow⟩, Assembly.prefix_density c hc0 hmono hstep hgrow
-    (fun i => one (σ i) - ρ * len (σ i)) (fun i => len (σ i)) (fun i => hlen0' _)
-    z θ C' a hz0 hz1 hθ0 hθz hC'0 ha0 ε hε0 hε hpiece hlow⟩
-
 /-! ## Des unités aux lettres -/
-
-omit [DecidableEq S] in
-/-- Si x est la concaténation des mots des unités σ 0, σ 1, … (longueurs `lenN`, nombres de 1
-`oneN`), si la densité des 1 sur les préfixes d'unités tend vers ρ > 0 et si chaque unité est
-petite devant le préfixe qui la précède, alors a(n)/n → 1/ρ. -/
-theorem letters_limit (x : ℕ → ℕ) (σ : ℕ → S) (lenN oneN : S → ℕ)
-    (hlen1 : ∀ s, 1 ≤ lenN s) (hone_le : ∀ s, oneN s ≤ lenN s)
-    (hcount : ∀ M, Nat.count (fun i => x i = 1) (∑ i ∈ range M, lenN (σ i)) =
-      ∑ i ∈ range M, oneN (σ i))
-    (ρ : ℝ) (hρ : 0 < ρ)
-    (hdens : ∀ η > 0, ∃ M0, ∀ M ≥ M0, |∑ i ∈ range M, ((oneN (σ i) : ℝ) - ρ * lenN (σ i))| ≤
-      η * ∑ i ∈ range M, (lenN (σ i) : ℝ))
-    (hsmall : ∀ η > 0, ∃ M0, ∀ M ≥ M0, (lenN (σ M) : ℝ) ≤ η * ∑ i ∈ range M, (lenN (σ i) : ℝ)) :
-    Tendsto (fun n => (Assembly.aPos x n : ℝ) / n) atTop (𝓝 ρ⁻¹) := by
-  set Λ : ℕ → ℕ := fun M => ∑ i ∈ range M, lenN (σ i) with hΛ
-  have hΛsucc : ∀ M, Λ (M + 1) = Λ M + lenN (σ M) := fun M => sum_range_succ _ _
-  have hΛmono : StrictMono Λ := strictMono_nat_of_lt_succ (fun M => by
-    rw [hΛsucc]; have := hlen1 (σ M); omega)
-  have hΛge : ∀ M, M ≤ Λ M := fun M => hΛmono.id_le M
-  have hΛ0 : Λ 0 = 0 := by simp [hΛ]
-  have hloc : ∀ N, ∃ M, Λ M ≤ N ∧ N < Λ (M + 1) := by
-    intro N
-    have hex : ∃ M, N < Λ (M + 1) := ⟨N, by have := hΛge (N + 1); omega⟩
-    refine ⟨Nat.find hex, ?_, Nat.find_spec hex⟩
-    rcases h : Nat.find hex with _ | M'
-    · rw [hΛ0]; exact Nat.zero_le _
-    · have := Nat.find_min hex (show M' < Nat.find hex by omega)
-      exact not_lt.mp this
-  have hcnt_le : ∀ N M, Λ M ≤ N → N < Λ (M + 1) →
-      Nat.count (fun i => x i = 1) (Λ M) ≤ Nat.count (fun i => x i = 1) N ∧
-      Nat.count (fun i => x i = 1) N ≤ Nat.count (fun i => x i = 1) (Λ M) + lenN (σ M) := by
-    intro N M h1 h2
-    have a := Nat.count_monotone (fun i => x i = 1) h1
-    have b := Nat.count_monotone (fun i => x i = 1) h2.le
-    have c1 : Nat.count (fun i => x i = 1) (Λ (M + 1)) =
-        Nat.count (fun i => x i = 1) (Λ M) + oneN (σ M) := by
-      simp only [hΛ]; rw [hcount, hcount, sum_range_succ]
-    have := hone_le (σ M)
-    exact ⟨a, by omega⟩
-  have hd : Tendsto (fun N => (Nat.count (fun i => x i = 1) N : ℝ) / N) atTop (𝓝 ρ) := by
-    rw [Metric.tendsto_atTop]
-    intro δ hδ
-    obtain ⟨M1, hM1⟩ := hdens (δ / 4) (by positivity)
-    obtain ⟨M2, hM2⟩ := hsmall (δ / (4 * (1 + ρ))) (by positivity)
-    refine ⟨Λ (max M1 M2) + 1, fun N hN => ?_⟩
-    obtain ⟨M, h1, h2⟩ := hloc N
-    have hM : max M1 M2 ≤ M := by
-      by_contra hc
-      have := hΛmono.monotone (show M + 1 ≤ max M1 M2 by omega)
-      omega
-    have hNpos : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
-    obtain ⟨c1, c2⟩ := hcnt_le N M h1 h2
-    have c1' : (Nat.count (fun i => x i = 1) (Λ M) : ℝ) ≤ Nat.count (fun i => x i = 1) N := by
-      exact_mod_cast c1
-    have c2' : (Nat.count (fun i => x i = 1) N : ℝ) ≤
-        Nat.count (fun i => x i = 1) (Λ M) + lenN (σ M) := by exact_mod_cast c2
-    have h1' : (Λ M : ℝ) ≤ N := by exact_mod_cast h1
-    have h2' : (N : ℝ) ≤ Λ M + lenN (σ M) := by
-      have : N ≤ Λ M + lenN (σ M) := by rw [← hΛsucc]; exact h2.le
-      exact_mod_cast this
-    have hL : (Λ M : ℝ) = ∑ i ∈ range M, (lenN (σ i) : ℝ) := by simp [hΛ]
-    have hO : (Nat.count (fun i => x i = 1) (Λ M) : ℝ) = ∑ i ∈ range M, (oneN (σ i) : ℝ) := by
-      simp only [hΛ]; rw [hcount]; simp
-    have e1 := hM1 M (le_of_max_le_left hM)
-    have e2 := hM2 M (le_of_max_le_right hM)
-    rw [sum_sub_distrib, ← mul_sum, ← hO, ← hL, abs_le] at e1
-    rw [← hL] at e2
-    have hΛ0' : (0 : ℝ) ≤ Λ M := Nat.cast_nonneg _
-    have e2' : (1 + ρ) * (lenN (σ M) : ℝ) ≤ δ / 4 * Λ M := by
-      calc (1 + ρ) * (lenN (σ M) : ℝ) ≤ (1 + ρ) * (δ / (4 * (1 + ρ)) * Λ M) :=
-            mul_le_mul_of_nonneg_left e2 (by positivity)
-        _ = δ / 4 * Λ M := by field_simp
-    have f1 := mul_le_mul_of_nonneg_left h1' hρ.le
-    have f2 := mul_le_mul_of_nonneg_left h2' hρ.le
-    have f3 := mul_le_mul_of_nonneg_left h1' (show (0 : ℝ) ≤ δ / 4 by positivity)
-    rw [Real.dist_eq, abs_lt]
-    constructor
-    · rw [lt_sub_iff_add_lt, lt_div_iff₀ hNpos]; nlinarith
-    · rw [sub_lt_iff_lt_add, div_lt_iff₀ hNpos]; nlinarith
-  have hinf : (setOf fun i => x i = 1).Infinite := by
-    intro hfin
-    have hb : ∀ N, Nat.count (fun i => x i = 1) N ≤ hfin.toFinset.card :=
-      fun N => Nat.count_le_card hfin N
-    have h0 : Tendsto (fun N : ℕ => (Nat.count (fun i => x i = 1) N : ℝ) / N) atTop (𝓝 0) := by
-      apply squeeze_zero (g := fun N : ℕ => (hfin.toFinset.card : ℝ) / N) (fun N => by positivity)
-        (fun N => div_le_div_of_nonneg_right (by exact_mod_cast hb N) (Nat.cast_nonneg N))
-      exact tendsto_const_div_atTop_nhds_zero_nat _
-    have := tendsto_nhds_unique hd h0
-    linarith
-  exact Assembly.limit_of_density x hinf ρ hρ hd
-
-/-- Une unité est petite devant le préfixe qui la précède : taille ≤ C(k+1)² avant c^[k] 1, et
-préfixe c^[k] 1 de longueur ≥ a z^(−k). -/
-theorem small_of_bounds (c : ℕ → ℕ) (hgrow : ∀ m, 1 ≤ m → m + 1 ≤ c m) (len : ℕ → ℝ)
-    (hlen0 : ∀ i, 0 ≤ len i) (C z a : ℝ) (hz0 : 0 < z) (hz1 : z < 1) (ha : 0 < a)
-    (hK3 : ∀ k i, i < c^[k] 1 → len i ≤ C * ((k : ℝ) + 1) ^ 2)
-    (hlow : ∀ k, a / z ^ k ≤ ∑ i ∈ range (c^[k] 1), len i) :
-    ∀ η > 0, ∃ M0, ∀ M ≥ M0, len M ≤ η * ∑ i ∈ range M, len i := by
-  intro η hη
-  have hn : ‖z‖ < 1 := by rw [Real.norm_eq_abs, abs_of_pos hz0]; exact hz1
-  have hsq : Summable (fun n : ℕ => ((n : ℝ) + 1) ^ 2 * z ^ n) := by
-    have h2 := summable_pow_mul_geometric_of_norm_lt_one 2 hn
-    have h1 := summable_pow_mul_geometric_of_norm_lt_one 1 hn
-    have h0 := summable_geometric_of_lt_one hz0.le hz1
-    refine ((h2.add (h1.mul_left 2)).add h0).congr (fun n => ?_)
-    simp only [pow_one]; ring
-  have ht : Tendsto (fun j : ℕ => C * ((((j + 1 : ℕ) : ℝ) + 1) ^ 2 * z ^ (j + 1))) atTop (𝓝 0) := by
-    have := (hsq.tendsto_atTop_zero.comp (tendsto_add_atTop_nat 1)).const_mul C
-    simpa using this
-  obtain ⟨K, hK⟩ := eventually_atTop.1 ((tendsto_order.1 ht).2 (η * a * z) (by positivity))
-  have hge := Assembly.iterate_one_ge c hgrow
-  have hmonoK : Monotone (fun k => c^[k] 1) := monotone_nat_of_le_succ (fun k => by
-    simp only [Function.iterate_succ_apply']
-    have := hgrow (c^[k] 1) (by have := hge k; omega)
-    omega)
-  refine ⟨c^[K] 1, fun M hM => ?_⟩
-  have hex : ∃ k, M < c^[k] 1 := ⟨M, by have := hge M; omega⟩
-  have hk1 : Nat.find hex ≠ 0 := by
-    intro h0
-    have := Nat.find_spec hex
-    rw [h0, Function.iterate_zero_apply] at this
-    have := hge K
-    omega
-  obtain ⟨j, hj⟩ := Nat.exists_eq_succ_of_ne_zero hk1
-  have hMj : M < c^[j + 1] 1 := by have := Nat.find_spec hex; rwa [hj] at this
-  have hjM : c^[j] 1 ≤ M := not_lt.mp (Nat.find_min hex (by omega))
-  have hjK : K ≤ j := by
-    by_contra hc
-    have := hmonoK (show j + 1 ≤ K by omega)
-    simp only at this
-    omega
-  have hlenM := hK3 (j + 1) M hMj
-  have hsum : a / z ^ j ≤ ∑ i ∈ range M, len i :=
-    (hlow j).trans (sum_le_sum_of_subset_of_nonneg (range_mono hjM) (fun i _ _ => hlen0 i))
-  have hKj := hK j hjK
-  have hzj : 0 < z ^ j := by positivity
-  rw [pow_succ z j] at hKj
-  have hb : C * (((j + 1 : ℕ) : ℝ) + 1) ^ 2 * z ^ j < η * a := by
-    have : C * ((((j + 1 : ℕ) : ℝ) + 1) ^ 2 * (z ^ j * z)) =
-        (C * (((j + 1 : ℕ) : ℝ) + 1) ^ 2 * z ^ j) * z := by ring
-    rw [this] at hKj
-    exact lt_of_mul_lt_mul_right (by linarith) hz0.le
-  have hb' : C * (((j + 1 : ℕ) : ℝ) + 1) ^ 2 ≤ η * (a / z ^ j) := by
-    rw [mul_div_assoc', le_div_iff₀ hzj]; exact hb.le
-  calc len M ≤ C * (((j + 1 : ℕ) : ℝ) + 1) ^ 2 := hlenM
-    _ ≤ η * (a / z ^ j) := hb'
-    _ ≤ η * ∑ i ∈ range M, len i := mul_le_mul_of_nonneg_left hsum hη.le
-
-/-- **R1.H1 abstrait** : sous K1 à K5, et si x est la concaténation des mots des unités σ i,
-la limite de a(n)/n existe. -/
-theorem limit_exists (x : ℕ → ℕ) (σ : ℕ → S) (c : ℕ → ℕ) (hc0 : c 0 = 0) (hmono : StrictMono c)
-    (hstep : ∀ m, c (m + 1) ≤ c m + 3) (hgrow : ∀ m, 1 ≤ m → m + 1 ≤ c m)
-    (hK1 : ∀ M, ch (σ M) = (Ico (c M) (c (M + 1))).val.map σ)
-    (h3 : ∀ s, Multiset.card (ch s) ≤ 3)
-    (lenN oneN : S → ℕ) (hlen1 : ∀ s, 1 ≤ lenN s) (hone_le : ∀ s, oneN s ≤ lenN s)
-    (hone_s0 : 0 < oneN s₀)
-    (hcount : ∀ M, Nat.count (fun i => x i = 1) (∑ i ∈ range M, lenN (σ i)) =
-      ∑ i ∈ range M, oneN (σ i))
-    (V θ C z L : ℝ) (hV : 0 ≤ V) (hθ1 : 1 ≤ θ) (hC : 0 ≤ C) (hz0 : 0 < z) (hθz : θ * z < 1)
-    (hK2 : ∀ ν n, (Multiset.card ((tau ch s₀)^[n] (({σ ν} : Multiset S).filter (· ≠ s₀))) : ℝ)
-      ≤ V * θ ^ n)
-    (hK2s : ∀ n, (Multiset.card ((tau ch s₀)^[n] {s₀}) : ℝ) ≤ V * θ ^ n)
-    (hK3 : ∀ k i, i < c^[k] 1 → (lenN (σ i) : ℝ) ≤ C * ((k : ℝ) + 1) ^ 2)
-    (hK3s : ∀ n v, v ∈ (tau ch s₀)^[n] {s₀} → (lenN v : ℝ) ≤ C * ((n : ℝ) + 1) ^ 2)
-    (hp : HasSum (fun n => (g ch s₀ n : ℝ) * z ^ n) 1)
-    (hL0 : 0 < L) (hU : Tendsto (fun n => (N ch s₀ {s₀} n : ℝ) * z ^ n) atTop (𝓝 L))
-    (hK5 : ∃ k, 0 < b ch s₀ {σ 0} k) :
-    ∃ m : ℝ, Tendsto (fun n => (Assembly.aPos x n : ℝ) / n) atTop (𝓝 m) := by
-  have hz1 : z < 1 := by nlinarith
-  obtain ⟨ρ, hρ, ⟨a, ha, hlow⟩, hdens⟩ := units_density ch s₀ σ c hc0 hmono hstep hgrow hK1 h3
-    (fun s => (oneN s : ℝ)) (fun s => (lenN s : ℝ)) (fun s => Nat.cast_nonneg _)
-    (fun s => by exact_mod_cast hone_le s) (fun s => by have := hlen1 s; positivity)
-    (by exact_mod_cast hone_s0) V θ C z L hV hθ1 hC hz0 hθz hK2 hK2s hK3 hK3s hp hL0 hU hK5
-  have hsmall := small_of_bounds c hgrow (fun i => (lenN (σ i) : ℝ)) (fun i => Nat.cast_nonneg _)
-    C z a hz0 hz1 ha hK3 hlow
-  exact ⟨ρ⁻¹, letters_limit x σ lenN oneN hlen1 hone_le hcount ρ hρ hdens hsmall⟩
 
 /-! ## K4 : limite de la suite de renouvellement (via `Renewal.renewal`) -/
 
-/-- Si Σ g(n) zⁿ = 1, si la croissance taboue de s₀ est ≤ V θⁿ avec θz < 1 et si
-g(a), g(a+1) > 0 (apériodicité), alors N{s₀}(n) zⁿ → L > 0. Nécessite `Renewal.lean`. -/
-theorem renewal_limit (h3 : ∀ s, Multiset.card (ch s) ≤ 3) (V θ z : ℝ) (hV : 0 ≤ V)
-    (hθ1 : 1 ≤ θ) (hz0 : 0 < z) (hθz : θ * z < 1)
-    (hK2s : ∀ n, (Multiset.card ((tau ch s₀)^[n] {s₀}) : ℝ) ≤ V * θ ^ n)
-    (hp : HasSum (fun n => (g ch s₀ n : ℝ) * z ^ n) 1)
-    {a : ℕ} (ha : 1 ≤ a) (hga : 0 < g ch s₀ a) (hga1 : 0 < g ch s₀ (a + 1)) :
-    ∃ L : ℝ, 0 < L ∧ Tendsto (fun n => (N ch s₀ {s₀} n : ℝ) * z ^ n) atTop (𝓝 L) := by
-  have hz1 : z < 1 := by nlinarith
-  have hθ0 : 0 ≤ θ := by linarith
-  set r := θ * z with hr
-  have hr0 : 0 ≤ r := by positivity
-  set p : ℕ → ℝ := fun n => (g ch s₀ n : ℝ) * z ^ n with hpdef
-  set bb : ℕ → ℝ := fun n => if n = 0 then 1 else 0 with hbb
-  set U : ℕ → ℝ := fun n => (N ch s₀ {s₀} n : ℝ) * z ^ n with hUdef
-  have h : Renewal.Hyp p bb U := by
-    refine ⟨by simp [hpdef, g], fun k => by positivity, hp, fun n => by
-      simp only [hbb]; split_ifs <;> norm_num, fun n => ?_⟩
-    have e := ren_real ch s₀ {s₀} z n
-    rw [b_s0] at e
-    simp only [hUdef, hpdef, hbb]
-    rw [e]
-    split_ifs with hn
-    · subst hn; simp
-    · simp
-  -- borne géométrique sur p(n+1)
-  have hpb : ∀ n, p (n + 1) ≤ 3 * V * r ^ n := by
-    intro n
-    have hg : (g ch s₀ (n + 1) : ℝ) ≤ 3 * (Multiset.card ((tau ch s₀)^[n] {s₀}) : ℝ) := by
-      exact_mod_cast g_le ch s₀ h3 n
-    have hg2 : (g ch s₀ (n + 1) : ℝ) ≤ 3 * V * θ ^ n := by
-      have := hK2s n; nlinarith
-    have hzn : z ^ (n + 1) ≤ z ^ n := pow_le_pow_of_le_one hz0.le hz1.le (Nat.le_succ n)
-    simp only [hpdef]
-    calc (g ch s₀ (n + 1) : ℝ) * z ^ (n + 1) ≤ 3 * V * θ ^ n * z ^ (n + 1) :=
-          mul_le_mul_of_nonneg_right hg2 (by positivity)
-      _ ≤ 3 * V * θ ^ n * z ^ n := mul_le_mul_of_nonneg_left hzn (by positivity)
-      _ = 3 * V * r ^ n := by rw [hr, mul_pow]; ring
-  have hgeom : Summable (fun j : ℕ => r ^ j) := summable_geometric_of_lt_one hr0 hθz
-  have htail_eq : ∀ k, Renewal.tail p k = ∑' j, p (j + (k + 1)) := by
-    intro k
-    have := hp.summable.sum_add_tsum_nat_add (k + 1)
-    rw [hp.tsum_eq] at this
-    simp only [Renewal.tail]; linarith
-  have htail_le : ∀ k, Renewal.tail p k ≤ 3 * V * r ^ k * (1 - r)⁻¹ := by
-    intro k
-    rw [htail_eq]
-    have hle : ∀ j, p (j + (k + 1)) ≤ 3 * V * r ^ k * r ^ j := fun j => by
-      have := hpb (j + k)
-      rw [show j + (k + 1) = j + k + 1 by ring]
-      calc p (j + k + 1) ≤ 3 * V * r ^ (j + k) := this
-        _ = 3 * V * r ^ k * r ^ j := by rw [pow_add]; ring
-    have hs : Summable (fun j => 3 * V * r ^ k * r ^ j) := hgeom.mul_left _
-    calc ∑' j, p (j + (k + 1)) ≤ ∑' j, 3 * V * r ^ k * r ^ j :=
-          Summable.tsum_le_tsum hle ((summable_nat_add_iff (k + 1)).mpr hp.summable) hs
-      _ = 3 * V * r ^ k * (1 - r)⁻¹ := by rw [tsum_mul_left, tsum_geometric_of_lt_one hr0 hθz]
-  have hr : Summable (Renewal.tail p) := by
-    refine Summable.of_nonneg_of_le (fun k => Renewal.tail_nonneg h k) htail_le ?_
-    have := (hgeom.mul_left (3 * V)).mul_right (1 - r)⁻¹
-    simpa using this
-  have hb : Summable bb := (hasSum_ite_eq 0 (1 : ℝ)).summable
-  have hlim := Renewal.renewal h hb hr ha (by simp only [hpdef]; positivity)
-    (by simp only [hpdef]; positivity)
-  have hbsum : ∑' n, bb n = 1 := (hasSum_ite_eq 0 (1 : ℝ)).tsum_eq
-  have hμ : 0 < ∑' k, Renewal.tail p k := by
-    have h0 : Renewal.tail p 0 = 1 := Renewal.tail_zero h
-    exact lt_of_lt_of_le (by rw [h0]; norm_num)
-      (hr.le_tsum 0 (fun j _ => Renewal.tail_nonneg h j))
-  refine ⟨(∑' n, bb n) / ∑' k, Renewal.tail p k, ?_, hlim⟩
-  rw [hbsum]; exact div_pos one_pos hμ
-
-/-- **R1.H1 abstrait, forme finale** : K4 réduit à Σ g(n) zⁿ = 1 et g(a), g(a+1) > 0. -/
-theorem limit_exists' (x : ℕ → ℕ) (σ : ℕ → S) (c : ℕ → ℕ) (hc0 : c 0 = 0)
-    (hmono : StrictMono c)
-    (hstep : ∀ m, c (m + 1) ≤ c m + 3) (hgrow : ∀ m, 1 ≤ m → m + 1 ≤ c m)
-    (hK1 : ∀ M, ch (σ M) = (Ico (c M) (c (M + 1))).val.map σ)
-    (h3 : ∀ s, Multiset.card (ch s) ≤ 3)
-    (lenN oneN : S → ℕ) (hlen1 : ∀ s, 1 ≤ lenN s) (hone_le : ∀ s, oneN s ≤ lenN s)
-    (hone_s0 : 0 < oneN s₀)
-    (hcount : ∀ M, Nat.count (fun i => x i = 1) (∑ i ∈ range M, lenN (σ i)) =
-      ∑ i ∈ range M, oneN (σ i))
-    (V θ C z : ℝ) (hV : 0 ≤ V) (hθ1 : 1 ≤ θ) (hC : 0 ≤ C) (hz0 : 0 < z) (hθz : θ * z < 1)
-    (hK2 : ∀ ν n, (Multiset.card ((tau ch s₀)^[n] (({σ ν} : Multiset S).filter (· ≠ s₀))) : ℝ)
-      ≤ V * θ ^ n)
-    (hK2s : ∀ n, (Multiset.card ((tau ch s₀)^[n] {s₀}) : ℝ) ≤ V * θ ^ n)
-    (hK3 : ∀ k i, i < c^[k] 1 → (lenN (σ i) : ℝ) ≤ C * ((k : ℝ) + 1) ^ 2)
-    (hK3s : ∀ n v, v ∈ (tau ch s₀)^[n] {s₀} → (lenN v : ℝ) ≤ C * ((n : ℝ) + 1) ^ 2)
-    (hp : HasSum (fun n => (g ch s₀ n : ℝ) * z ^ n) 1)
-    {a : ℕ} (ha : 1 ≤ a) (hga : 0 < g ch s₀ a) (hga1 : 0 < g ch s₀ (a + 1))
-    (hK5 : ∃ k, 0 < b ch s₀ {σ 0} k) :
-    ∃ m : ℝ, Tendsto (fun n => (Assembly.aPos x n : ℝ) / n) atTop (𝓝 m) := by
-  obtain ⟨L, hL0, hU⟩ := renewal_limit ch s₀ h3 V θ z hV hθ1 hz0 hθz hK2s hp ha hga hga1
-  exact limit_exists ch s₀ x σ c hc0 hmono hstep hgrow hK1 h3 lenN oneN hlen1 hone_le hone_s0
-    hcount V θ C z L hV hθ1 hC hz0 hθz hK2 hK2s hK3 hK3s hp hL0 hU hK5
-
 /-! ## K4 : existence de z* (valeurs intermédiaires) -/
 
-omit [DecidableEq S] in
-/-- Si g(0) = 0, g(n+1) ≤ 3 V θⁿ, θ z₁ < 1 et une somme partielle de G(z₁) vaut au moins 1,
-alors il existe z* ∈ (0, z₁] avec Σ g(n) z*ⁿ = 1. -/
-theorem exists_root (gg : ℕ → ℕ) (V θ : ℝ) (hV : 0 ≤ V) (hθ1 : 1 ≤ θ)
-    (hg0 : gg 0 = 0) (hg : ∀ n, (gg (n + 1) : ℝ) ≤ 3 * V * θ ^ n)
-    (z1 : ℝ) (hz1 : 0 < z1) (hθz1 : θ * z1 < 1) (Nn : ℕ)
-    (hN : 1 ≤ ∑ n ∈ range Nn, (gg n : ℝ) * z1 ^ n) :
-    ∃ z, 0 < z ∧ z ≤ z1 ∧ HasSum (fun n => (gg n : ℝ) * z ^ n) 1 := by
-  have hθ0 : 0 ≤ θ := by linarith
-  set r := θ * z1 with hr
-  have hr0 : 0 ≤ r := by positivity
-  -- majorant sommable u n = g n z₁ⁿ
-  have hsu : Summable (fun n => (gg n : ℝ) * z1 ^ n) := by
-    rw [← summable_nat_add_iff 1]
-    refine Summable.of_nonneg_of_le (fun n => by positivity) (fun n => ?_)
-      ((summable_geometric_of_lt_one hr0 hθz1).mul_left (3 * V * z1))
-    calc (gg (n + 1) : ℝ) * z1 ^ (n + 1) ≤ 3 * V * θ ^ n * z1 ^ (n + 1) :=
-          mul_le_mul_of_nonneg_right (hg n) (by positivity)
-      _ = 3 * V * z1 * r ^ n := by rw [hr, mul_pow, pow_succ]; ring
-  set G : ℝ → ℝ := fun z => ∑' n, (gg n : ℝ) * z ^ n with hG
-  have hdom : ∀ n z, z ∈ Set.Icc 0 z1 → ‖(gg n : ℝ) * z ^ n‖ ≤ (gg n : ℝ) * z1 ^ n := by
-    intro n z hz
-    rw [Real.norm_eq_abs, abs_of_nonneg (by have := hz.1; positivity)]
-    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hz.1 hz.2 n) (Nat.cast_nonneg _)
-  have hcont : ContinuousOn G (Set.Icc 0 z1) :=
-    continuousOn_tsum (fun n => (continuous_const.mul (continuous_pow n)).continuousOn) hsu hdom
-  have hG0 : G 0 = 0 := by
-    simp only [hG]
-    rw [tsum_eq_single 0 (fun n hn => by simp [hn])]
-    simp [hg0]
-  have hGz1 : 1 ≤ G z1 :=
-    hN.trans (Summable.sum_le_tsum _ (fun i _ => by positivity) hsu)
-  obtain ⟨z, hz, hGz⟩ := intermediate_value_Icc hz1.le hcont ⟨by rw [hG0]; norm_num, hGz1⟩
-  have hz0 : z ≠ 0 := by rintro rfl; rw [hG0] at hGz; norm_num at hGz
-  have hsz : Summable (fun n => (gg n : ℝ) * z ^ n) :=
-    Summable.of_norm_bounded hsu (fun n => hdom n z hz)
-  refine ⟨z, lt_of_le_of_ne hz.1 (Ne.symm hz0), hz.2, ?_⟩
-  have := hsz.hasSum
-  rwa [show ∑' n, (gg n : ℝ) * z ^ n = 1 from hGz] at this
-
-/-- **R1.H1 abstrait, K4 réduit à un calcul fini** : une somme partielle
-Σ_(n<N) g(n) z₁ⁿ ≥ 1 avec θ z₁ < 1, et g(a), g(a+1) > 0. -/
-theorem limit_exists_fin (x : ℕ → ℕ) (σ : ℕ → S) (c : ℕ → ℕ) (hc0 : c 0 = 0)
-    (hmono : StrictMono c)
-    (hstep : ∀ m, c (m + 1) ≤ c m + 3) (hgrow : ∀ m, 1 ≤ m → m + 1 ≤ c m)
-    (hK1 : ∀ M, ch (σ M) = (Ico (c M) (c (M + 1))).val.map σ)
-    (h3 : ∀ s, Multiset.card (ch s) ≤ 3)
-    (lenN oneN : S → ℕ) (hlen1 : ∀ s, 1 ≤ lenN s) (hone_le : ∀ s, oneN s ≤ lenN s)
-    (hone_s0 : 0 < oneN s₀)
-    (hcount : ∀ M, Nat.count (fun i => x i = 1) (∑ i ∈ range M, lenN (σ i)) =
-      ∑ i ∈ range M, oneN (σ i))
-    (V θ C z1 : ℝ) (hV : 0 ≤ V) (hθ1 : 1 ≤ θ) (hC : 0 ≤ C) (hz1 : 0 < z1) (hθz1 : θ * z1 < 1)
-    (hK2 : ∀ ν n, (Multiset.card ((tau ch s₀)^[n] (({σ ν} : Multiset S).filter (· ≠ s₀))) : ℝ)
-      ≤ V * θ ^ n)
-    (hK2s : ∀ n, (Multiset.card ((tau ch s₀)^[n] {s₀}) : ℝ) ≤ V * θ ^ n)
-    (hK3 : ∀ k i, i < c^[k] 1 → (lenN (σ i) : ℝ) ≤ C * ((k : ℝ) + 1) ^ 2)
-    (hK3s : ∀ n v, v ∈ (tau ch s₀)^[n] {s₀} → (lenN v : ℝ) ≤ C * ((n : ℝ) + 1) ^ 2)
-    (Nn : ℕ) (hG1 : 1 ≤ ∑ n ∈ range Nn, (g ch s₀ n : ℝ) * z1 ^ n)
-    {a : ℕ} (ha : 1 ≤ a) (hga : 0 < g ch s₀ a) (hga1 : 0 < g ch s₀ (a + 1))
-    (hK5 : ∃ k, 0 < b ch s₀ {σ 0} k) :
-    ∃ m : ℝ, Tendsto (fun n => (Assembly.aPos x n : ℝ) / n) atTop (𝓝 m) := by
-  have hgb : ∀ n, (g ch s₀ (n + 1) : ℝ) ≤ 3 * V * θ ^ n := fun n => by
-    have h1 : (g ch s₀ (n + 1) : ℝ) ≤ 3 * (Multiset.card ((tau ch s₀)^[n] {s₀}) : ℝ) := by
-      exact_mod_cast g_le ch s₀ h3 n
-    have := hK2s n; linarith
-  obtain ⟨z, hz0, hzz1, hp⟩ := exists_root (g ch s₀) V θ hV hθ1 (by simp [g]) hgb z1 hz1 hθz1
-    Nn hG1
-  have hθz : θ * z < 1 := lt_of_le_of_lt (mul_le_mul_of_nonneg_left hzz1 (by linarith)) hθz1
-  exact limit_exists' ch s₀ x σ c hc0 hmono hstep hgrow hK1 h3 lenN oneN hlen1 hone_le hone_s0
-    hcount V θ C z hV hθ1 hC hz0 hθz hK2 hK2s hK3 hK3s hp ha hga hga1 hK5
-
 end Glue
-
 
 -- ===== Final.lean =====
 
 /-!
 # OEIS A289176 — branchement final : existence de lim a(n)/n (R1.H1)
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 Paquet : `FixedPoint.lean TreeSeq.lean Blocks.lean Link.lean R2.lean Size.lean ViewsData.lean
 CertDefs.lean Tree.lean Sound.lean Renewal.lean Assembly.lean Glue.lean Final.lean`.
@@ -7916,8 +4720,6 @@ Les contrôles finis entrent par `CertHyp` ; `Main.lean` les fournit (`Checks.le
 namespace OMA.S_oeis_a289176
 
 open Filter Topology
-
-theorem st1_eq : st1 = s1 := rfl
 
 theorem chG_eq_chP (H : CertHyp) (k : ℕ) (x : Option State) (hx : x ∈ TreeSeq.gen chG none k) :
     chG x = chP x := by
@@ -7968,71 +4770,18 @@ theorem lenO_sig (H : CertHyp) (i : ℕ) : lenO (TreeSeq.sig chG none i) = lenX 
     unfold lenS at this ⊢
     omega
 
-theorem limit_xfix (H : CertHyp) :
-    ∃ m : ℝ, Tendsto (fun n => (Assembly.aPos xfix n : ℝ) / n) atTop (𝓝 m) := by
-  have hr := chG_root
-  have hne := chG_ne H
-  have h3g : ∀ k, ∀ s ∈ TreeSeq.gen chG none k, (chG s).length ≤ 3 := fun _ s _ => chG_len H s
-  obtain ⟨hc0, hmono, hstep, hgrow⟩ := TreeSeq.cnt_props hr hne h3g
-  have hV : 0 ≤ Vbig := le_trans zero_le_one (le_trans (Vw_ge_one H none) (Vw_le none))
-  obtain ⟨hga, hga1⟩ := ga_final H
-  refine Glue.limit_exists_fin chM s0o xfix (TreeSeq.sig chG none) (TreeSeq.cnt chG none)
-    hc0 hmono hstep hgrow ?_ ?_ lenO oneX ?_ ?_ ?_ ?_ Vbig (139 / 100) 1000 (7 / 10) hV
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_ ?_ (k3_final H) (k3s_final H)
-    25 (k4_final H) (a := 9) (by norm_num) hga hga1 ⟨8, k5_final H⟩
-  · intro M
-    exact TreeSeq.ch_sig_multiset hr hne M
-  · intro s
-    simpa [chM] using chG_len H s
-  · intro s
-    cases s with
-    | none => simp [lenO]
-    | some s => simp [lenO]
-  · intro s
-    cases s with
-    | none => decide
-    | some s =>
-      simp only [lenO, oneX, unitOf]
-      have := List.count_le_length (a := 1) (l := s.1.flatMap word)
-      unfold lenS; omega
-  · decide
-  · intro M
-    have e1 : ∑ i ∈ Finset.range M, lenO (TreeSeq.sig chG none i) =
-        ∑ i ∈ Finset.range M, lenX (sx i) :=
-      Finset.sum_congr rfl (fun i _ => lenO_sig H i)
-    have e2 : ∑ i ∈ Finset.range M, oneX (TreeSeq.sig chG none i) =
-        ∑ i ∈ Finset.range M, oneX (sx i) :=
-      Finset.sum_congr rfl (fun i _ => by rw [sig_eq H i])
-    rw [e1, e2]
-    exact hcount_x M
-  · intro ν n
-    refine k2_bound H _ ?_ n
-    have := Multiset.card_le_card (Multiset.filter_le (· ≠ s0o) ({TreeSeq.sig chG none ν} : Multiset _))
-    simpa using this
-  · intro n
-    exact k2_bound H _ (by simp) n
-
 theorem fp_unique (x y : ℕ → ℕ) (hx : IsFixedPoint x) (hy : IsFixedPoint y) : x = y := by
   funext i
   obtain ⟨k, hk1, hk2⟩ := ((hx i).and (hy i)).exists
   exact Option.some.inj (hk1.symm.trans hk2)
 
-/-- **R1.H1** sous les contrôles finis : pour tout point fixe x, a(n)/n converge. -/
-theorem H1_of_cert (H : CertHyp) : ∀ x : ℕ → ℕ, IsFixedPoint x → ∃ m : ℝ,
-    Tendsto (fun n : ℕ => (a x n : ℝ) / n) atTop (𝓝 m) := by
-  intro x hx
-  rw [fp_unique x xfix hx isFixedPoint_xfix]
-  exact limit_xfix H
-
 end OMA.S_oeis_a289176
-
 
 -- ===== Main.lean =====
 
 /-!
 # OEIS A289176 — R1.H1 : la limite de a(n)/n existe
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 Paquet complet (`scripts/lean_bundle.sh`) : `FixedPoint.lean TreeSeq.lean Blocks.lean Link.lean
 R2.lean Size.lean ViewsData.lean Checks.lean CertDefs.lean Tree.lean Sound.lean Certs.lean
@@ -8062,20 +4811,13 @@ theorem certHyp : CertHyp where
   sz := sz_ok
   ne := ne_ok
 
-/-- **R1.H1** : pour tout point fixe x, a(n)/n a une limite. -/
-theorem H1_holds : ∀ x : ℕ → ℕ, IsFixedPoint x → ∃ m : ℝ,
-    Tendsto (fun n : ℕ => (a x n : ℝ) / n) atTop (𝓝 m) :=
-  H1_of_cert certHyp
-
 end OMA.S_oeis_a289176
-
 
 -- ===== H2Data.lean =====
 
 /-!
 # OEIS A289176 — données de R1.H2 : poids de croissance sur les vues
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 Généré par `scripts/h2_certs.py` (même ordre que `allV`). `wUp` : Σ_enfants ≤ (147/100)·poids ;
 `wLo` : Σ_enfants ≥ (13/9)·poids.
@@ -8174,13 +4916,11 @@ def wLo : List ℕ :=
 
 end OMA.S_oeis_a289176
 
-
 -- ===== H2Certs.lean =====
 
 /-!
 # OEIS A289176 — certificats finis de R1.H2 (`decide +kernel`)
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 -/
 
 namespace OMA.S_oeis_a289176
@@ -8197,13 +4937,11 @@ theorem lo_st1 : 1 ≤ wLo.getD (vidx (alpha st1)) 0 := by decide +kernel
 
 end OMA.S_oeis_a289176
 
-
 -- ===== H2Tree.lean =====
 
 /-!
 # OEIS A289176 — R1.H2 : croissance des générations de l'arbre des unités
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 À compiler après `Sound.lean` et `H2Data.lean`. Avec des poids entiers sur les vues (`wUp`,
 `wLo`), la longueur r k du mot de la génération k vérifie
@@ -8412,13 +5150,11 @@ theorem Wl_none_pos (H2 : H2Hyp) : 0 < Wl none := by
 
 end OMA.S_oeis_a289176
 
-
 -- ===== H2Link.lean =====
 
 /-!
 # OEIS A289176 — R1.H2 : de l'arbre au préfixe de x
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 À compiler après `Final.lean` et `H2Tree.lean`. Le mot de la génération k est le préfixe
 `Yw M_k` de x, et sa longueur R k = rG k vérifie R(k+1) = 2 R k − #1 + O(1).
@@ -8548,13 +5284,11 @@ theorem rec_bounds (H : CertHyp) (k : ℕ) :
 
 end OMA.S_oeis_a289176
 
-
 -- ===== H2Main.lean =====
 
 /-!
 # OEIS A289176 — R1.H2 : la limite m est dans [1,8 ; 1,9)
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 À compiler après `H2Link.lean`. Si a(n)/n → m, alors R k / #1(R k) → m (R k = longueur de la
 génération k), donc R(k+1)/R k → 2 − 1/m ; les bornes c (13/9)^k ≤ R k ≤ C k² (147/100)^k
@@ -8789,13 +5523,11 @@ theorem H2_core (H : CertHyp) (H2 : H2Hyp) (m : ℝ)
 
 end OMA.S_oeis_a289176
 
-
 -- ===== H2Final.lean =====
 
 /-!
 # OEIS A289176 — R1.H2 : toute limite de a(n)/n est dans [1,8 ; 1,9)
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 Paquet complet : celui de `Main.lean`, puis `H2Data.lean H2Certs.lean H2Tree.lean H2Link.lean
 H2Main.lean H2Final.lean`. Journal : `scripts/h2final.log`.
@@ -8820,6 +5552,5 @@ theorem H2_holds : ∀ (x : ℕ → ℕ) (m : ℝ), IsFixedPoint x →
   exact H2_core certHyp h2Hyp m hT
 
 end OMA.S_oeis_a289176
-
 
 theorem OMA.solution : OMA.R_oeis_a289176_R1.H2 := OMA.S_oeis_a289176.H2_holds

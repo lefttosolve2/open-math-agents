@@ -2,8 +2,6 @@ import OMAReductions.R_arxiv_2608_04760_R1_H4_R1_H2_R1
 namespace H4Base10
 open OMA.S_arxiv_2608_04760 OMA.R_arxiv_2608_04760_R1
 
-
-
 open OMA.S_arxiv_2608_04760 OMA.R_arxiv_2608_04760_R1
 
 -- Lemma 13: two different increasing pairs with equal sums are nested.
@@ -53,9 +51,6 @@ private def terminal (a v : Fin 10 → ℕ) (d : ℕ)
   subst a
   rcases hc with hc | hc <;> omega
 
-
-
-
 open OMA.S_arxiv_2608_04760 OMA.R_arxiv_2608_04760_R1
 private def collision_auto {k : ℕ} (a : Fin k → ℕ) (hs : StrictMono a)
     (P : List (Fin k × Fin k)) (hn : P.Nodup) (hv : ∀ p ∈ P, p.1 < p.2)
@@ -77,132 +72,12 @@ private def collision_auto {k : ℕ} (a : Fin k → ℕ) (hs : StrictMono a)
   · exact ⟨p,hp,q,hq,h.1,h.2,he⟩
   · exact ⟨q,hq,p,hp,h.1,h.2,he.symm⟩
 
-
-
-
 open OMA.S_arxiv_2608_04760
 
-private def collision_filtered {k : ℕ} (a : Fin k → ℕ) (hs : StrictMono a)
-    (P : List (Fin (k*k)))
-    (hn : (P.map fun p => (p.divNat, p.modNat)).Nodup)
-    (hv : ∀ p ∈ P, p.divNat < p.modNat)
-    (hb : (restrictedSumset (Finset.univ.image a)).card < P.length) :
-    ∃ r ∈ P.flatMap (fun p =>
-      (P.filter fun q => p.divNat < q.divNat ∧ q.modNat < p.modNat).map
-        (fun q => (p.divNat,q.divNat,q.modNat,p.modNat))),
-      a r.1+a r.2.2.2=a r.2.1+a r.2.2.1 := by
-  obtain ⟨p,hp,q,hq,hi,hj,he⟩ := collision_auto a hs
-    (P.map fun p => (p.divNat,p.modNat)) hn (by
-      intro p hp
-      obtain ⟨q,hq,rfl⟩ := List.mem_map.mp hp
-      exact hv q hq) (by simpa using hb)
-  obtain ⟨u,hu,rfl⟩ := List.mem_map.mp hp
-  obtain ⟨v,hv,rfl⟩ := List.mem_map.mp hq
-  refine ⟨(u.divNat,v.divNat,v.modNat,u.modNat), ?_, he⟩
-  apply List.mem_flatMap.mpr
-  refine ⟨u,hu,List.mem_map.mpr ⟨v,?_,rfl⟩⟩
-  exact List.mem_filter.mpr ⟨hv, by simpa using And.intro hi hj⟩
-
-
-
-
-
 -- Lemma 13 in gap coordinates, once the interval sums are supplied.
-private def gap_collision (ai aj ah ax left right : ℤ)
-    (hl : left = aj-ai) (hr : right = ax-ah) :
-    ai+ax=aj+ah ↔ right-left=0 := by omega
-
-private def gap_interval_collision (a : ℕ → ℤ) (i j h t : ℕ)
-    (hij : i ≤ j) (hht : h ≤ t) :
-    a i+a t=a j+a h ↔
-      (∑ q ∈ Finset.Ico h t, (a (q+1)-a q)) -
-        (∑ q ∈ Finset.Ico i j, (a (q+1)-a q)) = 0 := by
-  rw [Finset.sum_Ico_sub a hht, Finset.sum_Ico_sub a hij]
-  omega
-
 -- The four distinct indices can be labelled by four-element subsets.
-private def candidate_count : ((Finset.range 8).powersetCard 4).card = 70 := by decide +kernel
-
-private def common_divisor_gaps (a : ℕ → ℕ) (k d : ℕ) (hz : a 0 = 0)
-    (ha : ∀ i, i < k → a i ≤ a (i+1)) :
-    (∀ i, i ≤ k → d ∣ a i) ↔ (∀ i, i < k → d ∣ a (i+1)-a i) := by
-  constructor
-  · intro h i hi
-    exact Nat.dvd_sub (h (i+1) (by omega)) (h i (by omega))
-  · intro h i
-    induction i with
-    | zero => simp [hz]
-    | succ i ih =>
-      intro hi
-      have hp := ih (by omega)
-      have hd := Nat.dvd_add hp (h i (by omega))
-      have he : a i+(a (i+1)-a i) = a (i+1) := by
-        have := ha i (by omega)
-        omega
-      rwa [he] at hd
-
-private def gap_gcd (a : ℕ → ℕ) (k : ℕ) (hz : a 0 = 0)
-    (ha : ∀ i, i < k → a i ≤ a (i+1)) :
-    ((Finset.range (k+1)).image a).gcd id =
-      (Finset.range k).gcd (fun i => a (i+1)-a i) := by
-  apply Nat.dvd_antisymm
-  · apply Finset.dvd_gcd_iff.mpr
-    intro i hi
-    have hi := Finset.mem_range.mp hi
-    exact Nat.dvd_sub
-      (Finset.gcd_dvd (Finset.mem_image.mpr ⟨i+1, Finset.mem_range.mpr (by omega), rfl⟩)
-        (f := id))
-      (Finset.gcd_dvd (Finset.mem_image.mpr ⟨i, Finset.mem_range.mpr (by omega), rfl⟩)
-        (f := id))
-  · apply Finset.dvd_gcd_iff.mpr
-    intro x hx
-    obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp hx
-    have h := (common_divisor_gaps a k
-      ((Finset.range k).gcd (fun i => a (i+1)-a i)) hz ha).mpr
-      (fun j hj => Finset.gcd_dvd (Finset.mem_range.mpr hj))
-    exact h i (by have := Finset.mem_range.mp hi; omega)
-
 -- Lemma 14: well-founded replay of the cover rule.
-private def cover_induction {V : Type*} (height : V → ℕ) (I : V → Prop)
-    (step : ∀ u, I u → ∃ v, height v < height u ∧ I v) : ∀ u, ¬ I u := by
-  have h : ∀ n, ∀ u, height u = n → ¬ I u := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | h n ih =>
-      intro u hu hi
-      obtain ⟨v,hv,hvi⟩ := step u hi
-      exact ih (height v) (by omega) v rfl hvi
-  exact fun u => h (height u) u rfl
-
 -- Lemma 15: an integer linear witness preserves every annihilated row.
-private def linear_witness {d m : ℕ} (g v : Fin d → ℤ)
-    (r : Fin m → Fin d → ℤ) (z : Fin m → ℤ) (D : ℤ) (hD : 0 < D)
-    (hc : ∀ j, D*v j = ∑ i, z i*r i j)
-    (hr : ∀ i, ∑ j, r i j*g j = 0) : ∑ j, v j*g j = 0 := by
-  have h : D*(∑ j, v j*g j) = 0 := by
-    calc
-      D*(∑ j, v j*g j) = ∑ j, (D*v j)*g j := by
-        simp only [Finset.mul_sum, mul_assoc]
-      _ = ∑ j, (∑ i, z i*r i j)*g j := by simp_rw [hc]
-      _ = ∑ i, z i*(∑ j, r i j*g j) := by
-        simp_rw [Finset.sum_mul, Finset.mul_sum, mul_assoc]
-        rw [Finset.sum_comm]
-      _ = 0 := by simp [hr]
-  exact (mul_eq_zero.mp h).resolve_left (ne_of_gt hD)
-
-private def positive_rejection {d : ℕ} (g v : Fin d → ℤ)
-    (hg : ∀ i, 0 < g i) (hv : ∀ i, 0 ≤ v i) (hp : ∃ i, 0 < v i)
-    (hz : ∑ i, v i*g i = 0) : False := by
-  have h : 0 < ∑ i, v i*g i := by
-    apply Finset.sum_pos'
-    · intro i _
-      exact mul_nonneg (hv i) (hg i).le
-    · obtain ⟨i,hi⟩ := hp
-      exact ⟨i, Finset.mem_univ i, mul_pos hi (hg i)⟩
-  omega
-
-
-
 private def pair_count {k : ℕ} (a : Fin k → ℕ) (P : List (Fin (k*k)))
     (hv : ∀ p ∈ P, a p.divNat ≠ a p.modNat)
     (hn : (P.map fun p => a p.divNat+a p.modNat).Nodup) :
@@ -284,19 +159,6 @@ private def collision_explicit {k : ℕ} (a : Fin k → ℕ) (hs : StrictMono a)
   obtain ⟨p,hp,q,hq,hi,hj,he⟩ := collision_auto a hs P hn hv hb
   have hc := of_decide_eq_true (List.all_eq_true.mp (List.all_eq_true.mp hc p hp) q hq)
   exact ⟨(p.1,q.1,q.2,p.2),hc ⟨hi,hj⟩,he⟩
-
-private def pair_bound {k : ℕ} (a : Fin k → ℕ) (P : List (Fin k × Fin k))
-    (hv : ∀ p ∈ P, a p.1 ≠ a p.2)
-    (hn : (P.map fun p => a p.1+a p.2).Nodup) :
-    P.length ≤ (restrictedSumset (Finset.univ.image a)).card := by
-  have he : (P.map fun p => a p.1+a p.2).toFinset.card=P.length := by
-    rw [List.toFinset_card_of_nodup hn,List.length_map]
-  rw [← he]
-  apply Finset.card_le_card
-  intro s hs
-  obtain ⟨p,hp,rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hs)
-  exact add_mem_restrictedSumset (Finset.mem_image.mpr ⟨p.1,by simp,rfl⟩)
-    (Finset.mem_image.mpr ⟨p.2,by simp,rfl⟩) (hv p hp)
 
 section Nodes
 variable (a : Fin 10 → ℕ)
@@ -439,18 +301,7 @@ private def n13 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 1+a 3
   have h := collision_explicit a hs [(0,2),(0,3),(1,3),(1,4),(1,5),(1,6),(2,3),(2,4),(2,7),(2,5),(2,6),(3,7),(3,6),(3,8),(4,7),(4,8),(4,9),(5,8),(5,9),(6,8),(6,9),(7,9),(8,9)]
     [(1,2,3,4),(1,2,3,5),(1,2,4,5),(1,2,3,6),(1,2,4,6),(1,2,5,6),(2,3,6,7),(3,4,7,8),(4,5,8,9),(4,6,8,9),(5,6,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
+  rcases h with he | he | he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
 
 private def n12 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 1+a 3) (e3: a 5+a 9=a 6+a 7) (e4: a 0+a 5=a 1+a 4) (e5: a 4+a 9=a 5+a 7) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -475,32 +326,7 @@ private def n14 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 1+a 3
   have h := collision_explicit a hs [(0,8),(0,3),(0,4),(0,5),(1,5),(1,6),(2,6),(2,8),(2,7),(3,6),(3,8),(3,7),(3,9),(4,7),(4,8),(4,9),(5,7),(5,8),(5,9),(6,8),(6,9),(7,9),(8,9)]
     [(0,1,5,8),(0,1,6,8),(0,2,6,8),(0,2,7,8),(0,3,6,8),(0,3,7,8),(0,4,7,8),(0,5,7,8),(2,3,6,8),(2,3,7,8),(2,4,7,8),(2,5,7,8),(2,3,6,7),(3,4,7,8),(3,5,7,8),(3,4,7,9),(3,4,8,9),(3,5,7,9),(3,5,8,9),(3,6,8,9),(4,5,7,8),(4,5,7,9),(4,5,8,9),(4,6,8,9),(5,6,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
+  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
 
 private def n1 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 1+a 3) (e3: a 5+a 9=a 6+a 7) (e4: a 0+a 5=a 1+a 4) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -593,16 +419,7 @@ private def n22 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 1+a 3
   have h := collision_explicit a hs [(0,1),(0,2),(0,7),(0,3),(0,4),(1,7),(0,5),(0,6),(2,7),(1,6),(2,6),(3,7),(2,8),(3,8),(4,7),(4,8),(4,9),(5,8),(5,9),(6,8),(6,9),(7,9),(8,9)]
     [(0,1,6,7),(0,2,6,7),(1,2,6,7),(2,3,7,8),(2,4,7,8),(3,4,7,8),(4,5,8,9),(4,6,8,9),(5,6,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
+  rcases h with he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
 
 private def n24 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 1+a 3) (e3: a 5+a 9=a 6+a 7) (e4: a 0+a 5=a 2+a 3) (e5: a 4+a 9=a 5+a 7) (e6: a 2+a 7=a 3+a 6) (e7: a 3+a 8=a 4+a 7) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -671,20 +488,7 @@ private def n27 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 1+a 3
   have h := collision_explicit a hs [(0,2),(0,3),(0,4),(1,4),(1,6),(0,5),(1,5),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(4,8),(5,6),(5,7),(5,8),(5,9),(6,8),(6,9),(7,9),(8,9)]
     [(1,2,5,6),(1,3,4,6),(1,3,5,6),(1,4,5,6),(0,1,4,5),(0,3,4,5),(1,3,4,5),(2,3,4,5),(3,4,5,6),(4,5,6,7),(4,5,6,8),(4,5,7,8),(5,6,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
+  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
 
 private def n26 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 1+a 3) (e3: a 5+a 9=a 6+a 7) (e4: a 0+a 5=a 2+a 3) (e5: a 4+a 9=a 5+a 6) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -726,21 +530,7 @@ private def n29 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 1+a 3
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,6),(2,3),(0,5),(2,5),(2,6),(1,5),(3,5),(3,6),(3,7),(3,9),(4,6),(4,8),(4,7),(4,9),(5,9),(6,8),(6,9),(7,9),(8,9)]
     [(0,2,3,4),(1,2,3,6),(1,2,5,6),(1,3,5,6),(0,2,3,5),(2,3,5,6),(1,2,3,5),(3,4,6,7),(3,4,6,9),(3,4,8,9),(3,4,7,9),(3,6,8,9),(4,6,8,9),(5,6,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
+  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
 
 private def n32 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 1+a 3) (e3: a 5+a 9=a 6+a 7) (e4: a 0+a 5=a 2+a 4) (e5: a 4+a 9=a 5+a 7) (e6: a 3+a 8=a 4+a 7) (e7: a 3+a 7=a 4+a 6) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -817,23 +607,7 @@ private def n35 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 1+a 3
   have h := collision_explicit a hs [(0,2),(0,6),(0,3),(1,3),(1,4),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(4,8),(5,6),(5,7),(5,8),(6,7),(6,8),(7,8),(7,9),(8,9)]
     [(0,1,3,6),(0,1,4,6),(0,2,3,6),(0,2,4,6),(0,2,5,6),(0,3,4,6),(0,3,5,6),(0,4,5,6),(1,2,3,4),(2,3,4,5),(3,4,5,6),(4,5,6,7),(4,5,6,8),(4,5,7,8),(4,6,7,8),(5,6,7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
+  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
 
 private def n34 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 1+a 3) (e3: a 5+a 9=a 6+a 7) (e4: a 0+a 5=a 2+a 4) (e5: a 4+a 9=a 5+a 6) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -878,40 +652,7 @@ private def n37 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 1+a 3
   have h := collision_explicit a hs [(1,5),(1,6),(2,3),(2,4),(2,5),(2,6),(2,7),(2,9),(0,5),(3,5),(3,6),(3,7),(3,9),(4,5),(4,6),(4,8),(4,7),(4,9),(5,9),(6,8),(6,9),(7,9),(8,9)]
     [(1,2,3,5),(1,2,4,5),(1,2,3,6),(1,2,4,6),(1,2,5,6),(1,3,5,6),(1,4,5,6),(2,3,5,6),(2,4,5,6),(2,3,5,7),(2,3,6,7),(2,4,5,7),(2,4,6,7),(2,3,5,9),(2,3,6,9),(2,3,7,9),(2,4,5,9),(2,4,6,9),(2,4,8,9),(2,4,7,9),(2,6,8,9),(0,2,3,5),(0,2,4,5),(3,4,5,6),(3,4,5,7),(3,4,6,7),(3,4,5,9),(3,4,6,9),(3,4,8,9),(3,4,7,9),(3,6,8,9),(4,6,8,9),(5,6,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
+  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
 
 private def n38 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 1+a 3) (e3: a 5+a 9=a 6+a 7) (e4: a 0+a 5=a 3+a 4) (e5: a 4+a 9=a 5+a 7) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -919,17 +660,7 @@ private def n38 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 1+a 3
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,5),(2,3),(2,4),(2,5),(2,6),(0,5),(3,5),(3,6),(4,5),(4,6),(4,7),(4,8),(5,7),(5,8),(5,9),(6,8),(6,9),(7,9),(8,9)]
     [(0,2,3,4),(1,2,3,5),(1,2,4,5),(2,3,5,6),(2,4,5,6),(0,2,3,5),(0,2,4,5),(3,4,5,6),(4,5,7,8),(5,6,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
+  rcases h with he | he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
 
 private def n39 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 1+a 3) (e3: a 5+a 9=a 6+a 7) (e4: a 0+a 5=a 3+a 4) (e5: a 4+a 9=a 5+a 6) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -937,17 +668,7 @@ private def n39 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 1+a 3
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,5),(2,3),(2,4),(2,5),(0,5),(3,5),(3,6),(4,5),(4,6),(4,7),(4,8),(5,6),(5,7),(5,8),(5,9),(6,8),(6,9),(7,9),(8,9)]
     [(0,2,3,4),(1,2,3,5),(1,2,4,5),(0,2,3,5),(0,2,4,5),(3,4,5,6),(4,5,6,7),(4,5,6,8),(4,5,7,8),(5,6,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
+  rcases h with he | he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
 
 private def n36 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 1+a 3) (e3: a 5+a 9=a 6+a 7) (e4: a 0+a 5=a 3+a 4) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -1489,30 +1210,7 @@ private def n82 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 1+a 3
   have h := collision_explicit a hs [(0,6),(0,7),(0,3),(0,4),(0,5),(1,5),(2,6),(2,7),(2,5),(3,5),(3,6),(3,7),(3,8),(3,9),(4,7),(4,8),(4,9),(5,7),(6,7),(5,9),(6,9),(7,9),(8,9)]
     [(0,1,5,6),(0,2,5,6),(0,3,5,6),(0,1,5,7),(0,2,6,7),(0,2,5,7),(0,3,5,7),(0,3,6,7),(2,3,5,6),(2,3,5,7),(2,3,6,7),(3,4,7,8),(3,5,7,8),(3,6,7,8),(3,4,7,9),(3,4,8,9),(3,5,7,9),(3,6,7,9),(4,5,7,8),(4,6,7,8),(4,5,7,9),(4,6,7,9),(5,6,7,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
+  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
 
 private def n41 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 1+a 3) (e3: a 5+a 9=a 6+a 8) (e4: a 0+a 5=a 1+a 4) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -2281,30 +1979,7 @@ private def n130 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 1+a 
   have h := collision_explicit a hs [(0,3),(0,4),(1,5),(2,3),(2,4),(2,5),(2,6),(2,7),(2,9),(0,5),(0,6),(3,6),(3,7),(3,9),(1,6),(4,6),(4,8),(4,7),(4,9),(5,9),(6,9),(7,9),(8,9)]
     [(0,2,3,4),(1,2,3,5),(1,2,4,5),(2,3,6,7),(2,4,6,7),(2,3,6,9),(2,3,7,9),(2,4,6,9),(2,4,8,9),(2,4,7,9),(0,2,3,5),(0,2,4,5),(0,1,5,6),(0,2,3,6),(0,2,4,6),(0,2,5,6),(3,4,6,7),(3,4,6,9),(3,4,8,9),(3,4,7,9),(1,2,3,6),(1,2,4,6),(1,2,5,6)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
+  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
 
 private def n133 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 1+a 3) (e3: a 5+a 9=a 6+a 8) (e4: a 0+a 5=a 3+a 4) (e5: a 4+a 9=a 6+a 7) (e6: a 3+a 7=a 4+a 6) (e7: a 1+a 9=a 2+a 8) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -2348,35 +2023,7 @@ private def n134 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 1+a 
   have h := collision_explicit a hs [(1,5),(2,3),(2,4),(2,5),(2,6),(2,7),(2,8),(2,9),(0,5),(0,6),(3,6),(3,7),(3,8),(3,9),(1,6),(1,7),(4,7),(4,8),(4,9),(5,9),(6,9),(7,9),(8,9)]
     [(1,2,3,5),(1,2,4,5),(2,3,6,7),(2,3,6,8),(2,3,7,8),(2,4,7,8),(2,3,6,9),(2,3,7,9),(2,3,8,9),(2,4,7,9),(2,4,8,9),(0,2,3,5),(0,2,4,5),(0,1,5,6),(0,2,3,6),(0,2,4,6),(0,2,5,6),(3,4,7,8),(3,4,7,9),(3,4,8,9),(1,2,3,6),(1,2,4,6),(1,2,5,6),(1,2,3,7),(1,2,4,7),(1,2,5,7),(1,2,6,7),(1,3,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
+  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
 
 private def n131 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 1+a 3) (e3: a 5+a 9=a 6+a 8) (e4: a 0+a 5=a 3+a 4) (e5: a 4+a 9=a 6+a 7) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -2436,30 +2083,7 @@ private def n138 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 1+a 
   have h := collision_explicit a hs [(0,6),(0,3),(0,4),(1,5),(2,3),(2,4),(2,5),(0,5),(3,5),(3,6),(3,7),(3,8),(3,9),(4,5),(4,6),(4,7),(4,8),(4,9),(5,8),(5,9),(6,9),(7,9),(8,9)]
     [(0,1,5,6),(0,2,3,6),(0,2,4,6),(0,2,5,6),(0,3,5,6),(0,4,5,6),(0,2,3,4),(1,2,3,5),(1,2,4,5),(0,2,3,5),(0,2,4,5),(3,4,5,6),(3,4,5,7),(3,4,6,7),(3,4,5,8),(3,4,6,8),(3,4,7,8),(3,4,5,9),(3,4,6,9),(3,4,7,9),(3,4,8,9),(3,5,8,9),(4,5,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
+  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
 
 private def n135 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 1+a 3) (e3: a 5+a 9=a 6+a 8) (e4: a 0+a 5=a 3+a 4) (e5: a 4+a 9=a 5+a 7) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -2653,23 +2277,7 @@ private def n149 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 
   have h := collision_explicit a hs [(0,2),(0,7),(0,3),(1,3),(0,5),(0,6),(1,6),(0,4),(2,7),(2,6),(3,6),(3,7),(3,8),(4,6),(4,7),(4,8),(4,9),(5,8),(5,9),(6,8),(6,9),(7,9),(8,9)]
     [(0,1,3,7),(0,1,6,7),(0,2,6,7),(0,3,6,7),(0,4,6,7),(0,1,3,5),(0,1,3,6),(0,1,3,4),(2,3,6,7),(2,4,6,7),(3,4,6,7),(3,4,6,8),(3,4,7,8),(4,5,8,9),(4,6,8,9),(5,6,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
+  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
 
 private def n150 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 3) (e3: a 5+a 9=a 6+a 7) (e4: a 0+a 5=a 1+a 4) (e5: a 4+a 9=a 5+a 6) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -2677,30 +2285,7 @@ private def n150 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 
   have h := collision_explicit a hs [(1,3),(1,4),(1,5),(1,6),(0,4),(2,6),(2,8),(2,7),(3,6),(3,7),(3,8),(3,9),(4,6),(4,7),(4,8),(4,9),(5,7),(5,8),(5,9),(6,8),(6,9),(7,9),(8,9)]
     [(0,1,3,4),(2,3,6,8),(2,3,7,8),(2,4,6,8),(2,4,7,8),(2,5,7,8),(2,3,6,7),(2,4,6,7),(3,4,6,7),(3,4,6,8),(3,4,7,8),(3,5,7,8),(3,4,6,9),(3,4,7,9),(3,4,8,9),(3,5,7,9),(3,5,8,9),(3,6,8,9),(4,5,7,8),(4,5,7,9),(4,5,8,9),(4,6,8,9),(5,6,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
+  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
 
 private def n144 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 3) (e3: a 5+a 9=a 6+a 7) (e4: a 0+a 5=a 1+a 4) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -2720,23 +2305,7 @@ private def n152 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 
   have h := collision_explicit a hs [(0,2),(0,3),(1,3),(1,4),(1,6),(0,4),(0,5),(2,5),(2,6),(2,7),(2,9),(1,5),(3,5),(3,6),(3,8),(3,7),(3,9),(4,9),(5,9),(6,8),(6,9),(7,9),(8,9)]
     [(1,2,5,6),(1,3,5,6),(0,1,3,4),(0,1,3,5),(0,1,4,5),(2,3,5,6),(2,3,5,7),(2,3,6,7),(2,3,5,9),(2,3,6,9),(2,3,8,9),(2,3,7,9),(2,6,8,9),(3,6,8,9),(4,6,8,9),(5,6,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
+  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
 
 private def n153 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 3) (e3: a 5+a 9=a 6+a 7) (e4: a 0+a 5=a 2+a 4) (e5: a 4+a 9=a 5+a 7) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -2744,15 +2313,7 @@ private def n153 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(0,4),(0,5),(2,5),(2,6),(1,5),(1,6),(3,7),(3,6),(3,8),(4,7),(4,8),(4,9),(5,8),(5,9),(6,8),(6,9),(7,9),(8,9)]
     [(0,1,3,4),(0,1,3,5),(0,1,4,5),(1,2,5,6),(3,4,7,8),(4,5,8,9),(4,6,8,9),(5,6,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
+  rcases h with he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
 
 private def n154 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 3) (e3: a 5+a 9=a 6+a 7) (e4: a 0+a 5=a 2+a 4) (e5: a 4+a 9=a 5+a 6) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -2760,18 +2321,7 @@ private def n154 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 
   have h := collision_explicit a hs [(0,2),(0,3),(1,3),(1,4),(0,4),(2,4),(2,5),(1,5),(3,5),(3,6),(3,8),(3,7),(4,6),(4,7),(4,8),(4,9),(5,7),(5,8),(5,9),(6,8),(6,9),(7,9),(8,9)]
     [(0,1,3,4),(1,2,4,5),(3,4,6,8),(3,4,7,8),(3,5,7,8),(3,4,6,7),(4,5,7,8),(4,5,7,9),(4,5,8,9),(4,6,8,9),(5,6,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
+  rcases h with he | he | he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
 
 private def n151 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 3) (e3: a 5+a 9=a 6+a 7) (e4: a 0+a 5=a 2+a 4) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -2791,35 +2341,7 @@ private def n156 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 
   have h := collision_explicit a hs [(1,4),(1,5),(1,6),(1,7),(1,9),(0,4),(2,4),(2,5),(2,6),(0,5),(3,5),(3,6),(3,7),(3,8),(3,9),(2,7),(4,8),(4,9),(5,9),(6,8),(6,9),(7,9),(8,9)]
     [(1,2,4,5),(1,2,4,6),(1,2,5,6),(1,3,5,6),(1,2,4,7),(1,2,5,7),(1,2,6,7),(1,3,5,7),(1,3,6,7),(1,2,4,9),(1,2,5,9),(1,2,6,9),(1,3,5,9),(1,3,6,9),(1,3,7,9),(1,3,8,9),(1,2,7,9),(1,4,8,9),(1,6,8,9),(2,3,5,6),(0,1,4,5),(0,2,4,5),(3,4,8,9),(3,6,8,9),(2,3,5,7),(2,3,6,7),(4,6,8,9),(5,6,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
+  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
 
 private def n157 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 3) (e3: a 5+a 9=a 6+a 7) (e4: a 0+a 5=a 3+a 4) (e5: a 4+a 9=a 5+a 7) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -2827,18 +2349,7 @@ private def n157 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 
   have h := collision_explicit a hs [(0,2),(0,3),(1,3),(1,4),(1,5),(1,6),(0,4),(2,4),(2,5),(0,5),(3,5),(3,6),(2,6),(4,6),(4,7),(4,8),(5,7),(5,8),(5,9),(6,8),(6,9),(7,9),(8,9)]
     [(1,2,4,5),(1,2,4,6),(1,2,5,6),(1,3,5,6),(0,1,3,4),(0,1,3,5),(0,1,4,5),(0,2,4,5),(2,3,5,6),(4,5,7,8),(5,6,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
+  rcases h with he | he | he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
 
 private def n158 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 3) (e3: a 5+a 9=a 6+a 7) (e4: a 0+a 5=a 3+a 4) (e5: a 4+a 9=a 5+a 6) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -2846,21 +2357,7 @@ private def n158 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 
   have h := collision_explicit a hs [(0,3),(1,3),(1,4),(1,5),(0,4),(2,4),(2,5),(2,6),(0,5),(3,5),(3,7),(2,7),(4,6),(4,7),(4,8),(4,9),(5,7),(5,8),(5,9),(6,8),(6,9),(7,9),(8,9)]
     [(1,2,4,5),(0,1,3,4),(2,3,5,6),(0,1,3,5),(0,1,4,5),(0,2,4,5),(3,4,6,7),(2,3,5,7),(2,4,6,7),(4,5,7,8),(4,5,7,9),(4,5,8,9),(4,6,8,9),(5,6,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
+  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
 
 private def n155 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 3) (e3: a 5+a 9=a 6+a 7) (e4: a 0+a 5=a 3+a 4) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -3099,21 +2596,7 @@ private def n176 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 
   have h := collision_explicit a hs [(0,1),(0,2),(0,6),(0,3),(1,3),(0,5),(1,5),(0,4),(2,6),(2,5),(3,5),(3,6),(3,7),(3,8),(4,6),(4,7),(4,8),(4,9),(6,7),(5,9),(6,9),(7,9),(8,9)]
     [(0,1,3,6),(0,1,5,6),(0,2,5,6),(0,3,5,6),(0,1,3,5),(0,1,3,4),(2,3,5,6),(3,4,6,7),(3,4,6,8),(3,4,7,8),(3,6,7,8),(4,6,7,8),(4,6,7,9),(5,6,7,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
+  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
 
 private def n177 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 3) (e3: a 5+a 9=a 6+a 8) (e4: a 0+a 5=a 1+a 4) (e5: a 4+a 9=a 5+a 6) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -3121,27 +2604,7 @@ private def n177 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 
   have h := collision_explicit a hs [(0,3),(1,3),(1,4),(1,5),(0,4),(2,6),(2,7),(2,5),(3,5),(3,6),(3,7),(3,8),(4,5),(4,6),(4,7),(4,8),(4,9),(5,7),(6,7),(5,9),(6,9),(7,9),(8,9)]
     [(0,1,3,4),(2,3,5,6),(2,4,5,6),(2,3,5,7),(2,3,6,7),(2,4,5,7),(2,4,6,7),(3,4,5,6),(3,4,5,7),(3,4,6,7),(3,4,5,8),(3,4,6,8),(3,4,7,8),(3,5,7,8),(3,6,7,8),(4,5,7,8),(4,6,7,8),(4,5,7,9),(4,6,7,9),(5,6,7,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
+  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
 
 private def n160 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 3) (e3: a 5+a 9=a 6+a 8) (e4: a 0+a 5=a 1+a 4) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -3161,18 +2624,7 @@ private def n180 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 
   have h := collision_explicit a hs [(0,2),(0,3),(1,3),(1,4),(0,4),(0,5),(2,5),(2,6),(2,7),(1,5),(1,6),(3,8),(3,6),(3,7),(4,8),(4,7),(5,7),(5,8),(6,7),(6,8),(6,9),(7,9),(8,9)]
     [(0,1,3,4),(0,1,3,5),(0,1,4,5),(2,3,6,7),(1,2,5,6),(3,4,7,8),(3,5,7,8),(3,6,7,8),(4,5,7,8),(4,6,7,8),(5,6,7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
+  rcases h with he | he | he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
 
 private def n179 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 3) (e3: a 5+a 9=a 6+a 8) (e4: a 0+a 5=a 2+a 4) (e5: a 4+a 9=a 5+a 8) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -3247,16 +2699,7 @@ private def n185 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(0,4),(0,5),(2,5),(2,6),(2,7),(2,8),(2,9),(1,5),(1,6),(1,7),(3,7),(3,8),(3,9),(4,9),(5,9),(6,9),(7,9),(8,9)]
     [(0,1,3,4),(0,1,3,5),(0,1,4,5),(2,3,7,8),(2,3,7,9),(2,3,8,9),(1,2,5,6),(1,2,5,7),(1,2,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
+  rcases h with he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
 
 private def n181 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 3) (e3: a 5+a 9=a 6+a 8) (e4: a 0+a 5=a 2+a 4) (e5: a 4+a 9=a 6+a 7) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -3350,17 +2793,7 @@ private def n190 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(0,4),(2,4),(2,5),(1,5),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(4,8),(4,9),(5,7),(6,7),(5,9),(6,9),(7,9),(8,9)]
     [(0,1,3,4),(1,2,4,5),(3,4,5,6),(3,4,5,7),(3,4,6,7),(4,5,7,8),(4,6,7,8),(4,5,7,9),(4,6,7,9),(5,6,7,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
+  rcases h with he | he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
 
 private def n178 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 3) (e3: a 5+a 9=a 6+a 8) (e4: a 0+a 5=a 2+a 4) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -3380,33 +2813,7 @@ private def n192 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 
   have h := collision_explicit a hs [(1,3),(1,4),(1,5),(1,6),(1,7),(1,9),(0,4),(2,4),(2,5),(0,5),(0,6),(3,6),(3,7),(3,8),(3,9),(2,6),(2,7),(4,8),(4,9),(5,9),(6,9),(7,9),(8,9)]
     [(1,2,4,5),(1,2,4,6),(1,2,5,6),(1,2,4,7),(1,2,5,7),(1,3,6,7),(1,2,6,7),(1,2,4,9),(1,2,5,9),(1,3,6,9),(1,3,7,9),(1,3,8,9),(1,2,6,9),(1,2,7,9),(1,4,8,9),(0,1,3,4),(0,1,3,5),(0,1,4,5),(0,2,4,5),(0,1,3,6),(0,1,4,6),(0,1,5,6),(0,2,4,6),(0,2,5,6),(3,4,8,9),(2,3,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
+  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
 
 private def n194 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 3) (e3: a 5+a 9=a 6+a 8) (e4: a 0+a 5=a 3+a 4) (e5: a 4+a 9=a 6+a 7) (e6: a 5+a 8=a 6+a 7) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -3414,37 +2821,7 @@ private def n194 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 
   have h := collision_explicit a hs [(1,5),(1,6),(1,7),(1,8),(1,9),(0,4),(2,4),(2,5),(0,5),(0,6),(0,7),(3,7),(3,8),(3,9),(2,6),(2,7),(2,8),(2,9),(4,9),(5,9),(6,9),(7,9),(8,9)]
     [(1,2,4,5),(1,2,4,6),(1,2,5,6),(1,2,4,7),(1,2,5,7),(1,2,6,7),(1,2,4,8),(1,2,5,8),(1,3,7,8),(1,2,6,8),(1,2,7,8),(1,2,4,9),(1,2,5,9),(1,3,7,9),(1,3,8,9),(1,2,6,9),(1,2,7,9),(1,2,8,9),(0,2,4,5),(0,1,5,6),(0,2,4,6),(0,2,5,6),(0,1,5,7),(0,1,6,7),(0,2,4,7),(0,2,5,7),(0,2,6,7),(2,3,7,8),(2,3,7,9),(2,3,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
+  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
 
 private def n193 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 3) (e3: a 5+a 9=a 6+a 8) (e4: a 0+a 5=a 3+a 4) (e5: a 4+a 9=a 6+a 7) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -3473,24 +2850,7 @@ private def n196 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 
   have h := collision_explicit a hs [(1,3),(1,4),(1,5),(0,4),(2,4),(2,5),(2,6),(0,5),(3,5),(3,6),(3,7),(3,8),(3,9),(2,7),(2,8),(4,7),(4,8),(4,9),(5,8),(5,9),(6,9),(7,9),(8,9)]
     [(1,2,4,5),(0,1,3,4),(2,3,5,6),(0,1,3,5),(0,1,4,5),(0,2,4,5),(3,4,7,8),(3,4,7,9),(3,4,8,9),(3,5,8,9),(2,3,5,7),(2,3,6,7),(2,3,5,8),(2,3,6,8),(2,3,7,8),(2,4,7,8),(4,5,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
+  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,e6,he]
 
 private def n195 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 3) (e3: a 5+a 9=a 6+a 8) (e4: a 0+a 5=a 3+a 4) (e5: a 4+a 9=a 5+a 7) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
@@ -3522,17 +2882,7 @@ private def n197 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 
   have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(1,5),(0,4),(2,4),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(4,8),(4,9),(5,7),(6,7),(5,9),(6,9),(7,9),(8,9)]
     [(1,2,4,5),(1,3,4,5),(0,1,3,4),(2,3,4,5),(3,4,5,6),(4,5,7,8),(4,6,7,8),(4,5,7,9),(4,6,7,9),(5,6,7,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
   simp only [List.exists_mem_cons_iff, List.not_mem_nil, false_and, exists_false, or_false] at h
-  rcases h with he | he | he | he | he | he | he | he | he | he
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
-  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
+  rcases h with he | he | he | he | he | he | he | he | he | he <;> linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,e0,e1,e2,e3,e4,e5,he]
 
 private def n191 (e0: a 0+a 3=a 1+a 2) (e1: a 6+a 9=a 7+a 8) (e2: a 0+a 4=a 2+a 3) (e3: a 5+a 9=a 6+a 8) (e4: a 0+a 5=a 3+a 4) : False := by
   obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := id H
