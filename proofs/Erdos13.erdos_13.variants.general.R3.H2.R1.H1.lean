@@ -1,7 +1,6 @@
 import OMAReductions.R_Erdos13_erdos_13_variants_general_R3_H2_R1
 import Mathlib
 
-
 /-! Bedert's Erdős 13 theorem, vendored from plby/lean-proofs (Apache-2.0) and adapted to the OMA step. -/
 
 /-
@@ -9,7 +8,6 @@ Copyright (c) 2023 Mantas Bakšys, Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mantas Bakšys, Yaël Dillies
 -/
-
 
 /-!
 # Stabilizer of a finset
@@ -21,13 +19,11 @@ This file defines the stabilizer of a finset of a group as a finset.
 * `Finset.mulStab`: The stabilizer of a **nonempty** finset as a finset.
 -/
 
-
 open Function MulAction
 open scoped Pointwise
 
 namespace Finset
 variable {ι α : Type*}
-
 
 section Group
 variable [Group α] [DecidableEq α] {s t : Finset α} {a : α}
@@ -43,8 +39,6 @@ lemma mem_mulStab (hs : s.Nonempty) : a ∈ s.mulStab ↔ a • s = s := by
   rw [mulStab, mem_filter, mem_div, and_iff_right_of_imp]
   obtain ⟨b, hb⟩ := hs
   exact fun h ↦ ⟨_, by rw [← h]; exact smul_mem_smul_finset hb, _, hb, mul_div_cancel_right _ _⟩
-
-lemma mulStab_subset_div : s.mulStab ⊆ s / s := filter_subset _ _
 
 lemma mulStab_subset_div_right (ha : a ∈ s) : s.mulStab ⊆ s / {a} := by
   refine fun b hb ↦ mem_div.2 ⟨_, ?_, _, mem_singleton_self _, mul_div_cancel_right _ _⟩
@@ -116,11 +110,6 @@ lemma mul_subset_right_iff (ht : t.Nonempty) : s * t ⊆ t ↔ s ⊆ t.mulStab :
   simp_rw [← smul_eq_mul, ← biUnion_smul_finset, biUnion_subset,
     ← mem_mulStab_iff_smul_finset_subset ht, subset_iff]
 
-lemma mul_subset_right : s ⊆ t.mulStab → s * t ⊆ t := by
-  obtain rfl | ht := t.eq_empty_or_nonempty
-  · simp
-  · exact (mul_subset_right_iff ht).2
-
 lemma smul_mulStab (ha : a ∈ s.mulStab) : a • s.mulStab = s.mulStab := by
   obtain rfl | hs := s.eq_empty_or_nonempty
   · simp
@@ -148,11 +137,6 @@ end Group
 
 variable [CommGroup α] [DecidableEq α] {s t : Finset α} {a : α}
 
-lemma mulStab_subset_div_left (ha : a ∈ s) : s.mulStab ⊆ {a} / s := by
-  refine fun b hb ↦ mem_div.2 ⟨_, mem_singleton_self _, _, ?_, div_div_cancel _ _⟩
-  rw [mem_mulStab ⟨a, ha⟩] at hb
-  rwa [← hb, ← inv_smul_mem_iff, smul_eq_mul, inv_mul_eq_div] at ha
-
 lemma subset_mulStab_mul_right (hs : s.Nonempty) : t.mulStab ⊆ (s * t).mulStab := by
   rw [mul_comm]; exact subset_mulStab_mul_left hs
 
@@ -169,8 +153,6 @@ lemma smul_finset_mulStab_subset (ha : a ∈ s) : a • s.mulStab ⊆ s :=
 
 lemma mul_subset_left_iff (hs : s.Nonempty) : s * t ⊆ s ↔ t ⊆ s.mulStab := by
   rw [mul_comm, mul_subset_right_iff hs]
-
-lemma mul_subset_left : t ⊆ s.mulStab → s * t ⊆ s := by rw [mul_comm]; exact mul_subset_right
 
 @[simp]
 lemma mulStab_idem (s : Finset α) : s.mulStab.mulStab = s.mulStab := by
@@ -224,15 +206,6 @@ lemma card_mulStab_dvd_card_mul_mulStab (s t : Finset α) : #t.mulStab ∣ #(s *
   card_dvd_card_smul_right <|
     t.pairwiseDisjoint_smul_finset_mulStab.subset <| Set.image_subset_range _ _
 
-lemma card_mulStab_dvd_card (s : Finset α) : #s.mulStab ∣ #s := by
-  simpa only [mul_mulStab] using s.card_mulStab_dvd_card_mul_mulStab s
-
-lemma card_mulStab_le_card : #s.mulStab ≤ #s := by
-  obtain rfl | hs := s.eq_empty_or_nonempty
-  · rfl
-  · exact Nat.le_of_dvd hs.card_pos s.card_mulStab_dvd_card
-
-/-- A fintype instance for the stabilizer of a nonempty finset `s` in terms of `s.mulStab`. -/
 private def fintypeStabilizerOfMulStab (hs : s.Nonempty) : Fintype (stabilizer α s) where
   elems := s.mulStab.attach.map
     ⟨Subtype.map id fun _ ↦ (mem_mulStab hs).1, Subtype.map_injective _ injective_id⟩
@@ -285,97 +258,6 @@ lemma card_mul_card_eq_mulStab_card_mul_coe (s t : Finset α) :
   rw [preimage_image_quotientMk_mulStabilizer] at temp
   simpa [-coe_mul] using Fintype.card_congr temp
 
-/-- A version of Lagrange's theorem. -/
-lemma card_mulStab_mul_card_image_coe (s t : Finset α) :
-    #(s * t).mulStab *
-      #(((s.image ((↑) : α → α ⧸ stabilizer α (↑(s * t) : Set α)) : Finset (α ⧸ stabilizer α (↑(s * t) : Set α)))) * ((t.image ((↑) : α → α ⧸ stabilizer α (↑(s * t) : Set α)) : Finset (α ⧸ stabilizer α (↑(s * t) : Set α))))) =
-        #(s * t) := by
-  obtain rfl | hs := s.eq_empty_or_nonempty
-  · simp
-  obtain rfl | ht := t.eq_empty_or_nonempty
-  · simp
-  let this := QuotientGroup.preimageMkEquivSubgroupProdSet (stabilizer α (↑(s * t) : Set α))
-    (((Set.image ((↑) : α → α ⧸ stabilizer α (↑(s * t) : Set α)) s)) * ((Set.image ((↑) : α → α ⧸ stabilizer α (↑(s * t) : Set α)) t)))
-  have image_coe_mul :
-    ((Set.image ((↑) : α → α ⧸ stabilizer α (↑(s * t) : Set α)) (↑(s * t) : Set α))) =
-      ((Set.image ((↑) : α → α ⧸ stabilizer α (↑(s * t) : Set α)) s)) * ((Set.image ((↑) : α → α ⧸ stabilizer α (↑(s * t) : Set α)) t)) := by
-    simpa [coe_mul] using Set.image_mul (QuotientGroup.mk' (stabilizer α (↑(s * t) : Set α)))
-  rw [← image_coe_mul, preimage_image_quotientMk_mulStabilizer, image_coe_mul] at this
-  have that :
-    (stabilizer α (↑(s * t) : Set α) ×
-      ↥(((Set.image ((↑) : α → α ⧸ stabilizer α (↑(s * t) : Set α)) s)) * ((Set.image ((↑) : α → α ⧸ stabilizer α (↑(s * t) : Set α)) t)))) =
-      ((s * t).mulStab ×
-        ↥(((Set.image ((↑) : α → α ⧸ stabilizer α (↑(s * t) : Set α)) s)) * ((Set.image ((↑) : α → α ⧸ stabilizer α (↑(s * t) : Set α)) t)))) := by
-    rw [← SetLike.coe_sort_coe, ← coe_mulStab (hs.mul ht), Finset.coe_sort_coe]
-  let temp := this.trans (Equiv.cast that)
-  replace temp := Fintype.card_congr temp
-  simp only [Fintype.card_prod, Fintype.card_coe] at temp
-  have h1 : Fintype.card ((s * t : Finset α) : Set α) = Fintype.card (s * t) := by congr
-  have h2 : ((Set.image ((↑) : α → α ⧸ stabilizer α (↑(s * t) : Set α)) s)) * ((Set.image ((↑) : α → α ⧸ stabilizer α (↑(s * t) : Set α)) t)) =
-    ↑(((s.image ((↑) : α → α ⧸ stabilizer α (↑(s * t) : Set α)) : Finset (α ⧸ stabilizer α (↑(s * t) : Set α)))) * ((t.image ((↑) : α → α ⧸ stabilizer α (↑(s * t) : Set α)) : Finset (α ⧸ stabilizer α (↑(s * t) : Set α))))) := by simp
-  have h3 :
-    Fintype.card (((Set.image ((↑) : α → α ⧸ stabilizer α (↑(s * t) : Set α)) s)) * ((Set.image ((↑) : α → α ⧸ stabilizer α (↑(s * t) : Set α)) t))) =
-      Fintype.card (((s.image ((↑) : α → α ⧸ stabilizer α (↑(s * t) : Set α)) : Finset (α ⧸ stabilizer α (↑(s * t) : Set α)))) *
-        ((t.image ((↑) : α → α ⧸ stabilizer α (↑(s * t) : Set α)) : Finset (α ⧸ stabilizer α (↑(s * t) : Set α))))) := by
-    simp_rw [h2]
-    congr
-  simp only [h1, h3, Fintype.card_coe] at temp
-  rw [temp]
-
-lemma subgroup_mul_card_eq_mul_of_mul_stab_subset (s : Subgroup α) [DecidablePred (· ∈ s)]
-    (t : Finset α) (hst : (s : Set α) ⊆ t.mulStab) : Nat.card s * #((t.image ((↑) : α → α ⧸ s) : Finset (α ⧸ s))) = #t := by
-  suffices h : (t : Set α) * s = t by
-    simpa [h, eq_comm] using s.card_mul_eq_card_subgroup_mul_card_quotient  t
-  apply Set.Subset.antisymm (Set.Subset.trans (Set.mul_subset_mul_left hst) _)
-  · intro x
-    rw [Set.mem_mul]
-    aesop
-  · rw [← coe_mul, mul_mulStab]
-
-lemma mulStab_quotient_commute_subgroup (s : Subgroup α) [DecidablePred (· ∈ s)] (t : Finset α)
-    (hst : (s : Set α) ⊆ t.mulStab) : ((t.mulStab.image ((↑) : α → α ⧸ s) : Finset (α ⧸ s))) = ((t.image ((↑) : α → α ⧸ s) : Finset (α ⧸ s))).mulStab := by
-  obtain rfl | ht := t.eq_empty_or_nonempty
-  · simp
-  have hti : (image (QuotientGroup.mk (s := s)) t).Nonempty := by aesop
-  ext x;
-  simp only [mem_image, mem_mulStab hti]
-  constructor
-  · rintro ⟨a, hax⟩
-    rw [← hax.2]
-    ext z
-    simp only [mem_smul_finset, mem_image, smul_eq_mul, exists_exists_and_eq_and]
-    constructor
-    · rintro ⟨b, hbt, hbaz⟩
-      use (b * a)
-      rw [← mul_mulStab t]
-      refine ⟨mul_mem_mul hbt hax.1, ?_⟩
-      rw [← hbaz, QuotientGroup.mk_mul, mul_comm]
-    · rintro ⟨b, hbt, hbz⟩
-      rw [← hbz, ← mul_mulStab t, mul_comm]
-      use a⁻¹ * b
-      refine ⟨mul_mem_mul ?_ hbt, by simp⟩
-      rw [← mem_coe, coe_mulStab ht]
-      aesop
-  · intro hx
-    have : s ≤ stabilizer α t := by aesop
-    obtain ⟨y, hyx⟩ := Quotient.exists_rep x
-    refine ⟨y, (mem_mulStab_iff_subset_smul_finset ht).mpr ?_, by simpa⟩
-    intros z hzt
-    replace hx : image QuotientGroup.mk (y • t) = image (QuotientGroup.mk (s := s)) t := by
-      rw [← hx, ← hyx]
-      exact image_smul_comm QuotientGroup.mk y t (congrFun rfl)
-    have hyz : QuotientGroup.mk z ∈ image (QuotientGroup.mk (s := s)) (y • t) := by aesop
-    simp only [mem_image] at hyz
-    obtain ⟨a, ha, hayz⟩ := hyz
-    obtain ⟨b, hbt, haby⟩ := mem_smul_finset.mp ha
-    subst a
-    rw [QuotientGroup.eq, smul_eq_mul] at hayz
-    replace : ∃ c ∈ mulStab t, (y • b)⁻¹ * z = c := by aesop
-    obtain ⟨c, hct, hcbyz⟩ := this
-    rw [inv_mul_eq_iff_eq_mul] at hcbyz
-    rw [hcbyz, smul_mul_assoc, mul_comm, ← smul_eq_mul]
-    exact smul_mem_smul_finset ((mem_mulStab' ht).mp hct hbt)
-
 end Finset
 
 /-
@@ -383,7 +265,6 @@ Copyright (c) 2023 Mantas Bakšys, Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mantas Bakšys, Yaël Dillies
 -/
-
 
 /-!
 # Kneser's addition theorem
@@ -402,7 +283,6 @@ if the inequality is strict, then we in fact have `|s + H| + |t + H| ≤ |s + t|
 * [Imre Ruzsa, *Sumsets and structure*][ruzsa2009]
 * Matt DeVos, *A short proof of Kneser's addition theorem*
 -/
-
 
 open Function MulAction
 open scoped Pointwise
@@ -887,15 +767,6 @@ theorem mul_kneser :
     grw [← card_smul_finset b H, card_le_card_sdiff_add_card, card_union_le]
   linarith [aux2₁, aux2₂, aux3₁, aux3₂, aux4₁, aux4₂]
 
-/-- The strict version of **Kneser's multiplication theorem**. If the LHS of `Finset.mul_kneser`
-does not equal the RHS, then it is in fact much smaller. -/
-lemma mul_strict_kneser (h : #(s * (s * t).mulStab) + #(t * (s * t).mulStab) <
-      #(s * t) + #(s * t).mulStab) :
-    #(s * (s * t).mulStab) + #(t * (s * t).mulStab) ≤ #(s * t) :=
-  Nat.le_of_lt_add_of_dvd h
-      ((card_mulStab_dvd_card_mul_mulStab _ _).add <| card_mulStab_dvd_card_mul_mulStab _ _) <|
-    card_mulStab_dvd_card _
-
 section AddGroupAPI
 
 variable {α : Type*} [AddCommGroup α] [DecidableEq α] {s t : Finset α} {a : α}
@@ -924,11 +795,6 @@ theorem add_kneser (s t : Finset α) :
     #(s + (s + t).addStab) + #(t + (s + t).addStab) ≤ #(s + t) + #(s + t).addStab :=
   mul_kneser (α := Multiplicative α) s t
 
-theorem add_strict_kneser (h : #(s + (s + t).addStab) + #(t + (s + t).addStab) <
-      #(s + t) + #(s + t).addStab) :
-    #(s + (s + t).addStab) + #(t + (s + t).addStab) ≤ #(s + t) :=
-  mul_strict_kneser (α := Multiplicative α) (s := s) (t := t) h
-
 end AddGroupAPI
 
 end Finset
@@ -948,7 +814,6 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 -/
-
 
 /-!
 # The additive-combinatorial lemma used for Erdős Problem 13
@@ -1784,18 +1649,6 @@ lemma residueReps_subset (S : Finset ℕ) (v : ℕ) : residueReps S v ⊆ S := b
   obtain ⟨c, hc, rfl⟩ := hz
   exact residueRep_mem S v c
 
-lemma cast_mem_modImage_of_mem_residueReps {S : Finset ℕ} {v z : ℕ}
-    (hz : z ∈ residueReps S v) : (z : ZMod v) ∈ modImage S v := by
-  simp only [residueReps, mem_image] at hz
-  obtain ⟨c, hc, rfl⟩ := hz
-  rw [residueRep_cast]
-  exact c.2
-
-lemma residueRep_of_cast {S : Finset ℕ} {v z : ℕ} (hz : z ∈ S) :
-    residueRep S v ⟨(z : ZMod v), mem_modImage.mpr ⟨z, hz, rfl⟩⟩ ≤ z := by
-  exact residueRep_le _ hz rfl
-
-/-- Reduction modulo `v` commutes with a natural-number sumset. -/
 lemma modImage_add (A B : Finset ℕ) (v : ℕ) :
     modImage (A + B) v = modImage A v + modImage B v := by
   ext c
@@ -1929,9 +1782,6 @@ lemma card_modImage_add_one_eq {S : Finset ℕ} {v : ℕ} (hv : 0 < v)
 lemma zero_mem_modImage {S : Finset ℕ} {v : ℕ} (h0 : 0 ∈ S) :
     (0 : ZMod v) ∈ modImage S v := mem_modImage.mpr ⟨0, h0, by simp⟩
 
-lemma modImage_nonempty {S : Finset ℕ} {v : ℕ} (hS : S.Nonempty) :
-    (modImage S v).Nonempty := hS.image _
-
 lemma zero_mem_addStab {G : Type*} [AddCommGroup G] [DecidableEq G]
     {C : Finset G} (hC : C.Nonempty) : 0 ∈ C.addStab := by
   exact hC.zero_mem_addStab
@@ -1948,14 +1798,6 @@ lemma addStab_neg_mem {G : Type*} [AddCommGroup G] [DecidableEq G]
   rw [← mem_coe, coe_addStab hC] at hx ⊢
   exact (AddAction.stabilizer G (C : Set G)).neg_mem hx
 
-lemma addStab_sub_mem {G : Type*} [AddCommGroup G] [DecidableEq G]
-    {C : Finset G} (hC : C.Nonempty) {x y : G}
-    (hx : x ∈ C.addStab) (hy : y ∈ C.addStab) : x - y ∈ C.addStab := by
-  rw [← mem_coe, coe_addStab hC] at hx hy ⊢
-  exact (AddAction.stabilizer G (C : Set G)).sub_mem hx hy
-
-/-- If all residues of a set of integers lie in a subgroup and their
-integer gcd is one, that subgroup is all of `ZMod v`. -/
 lemma stabilizer_eq_top_of_gcd_one {S : Finset ℕ} {v : ℕ}
     (hgcd : S.gcd (fun n ↦ (n : ℤ)) = 1)
     (K : AddSubgroup (ZMod v)) (hS : ∀ n ∈ S, (n : ZMod v) ∈ K) : K = ⊤ := by
@@ -2812,7 +2654,6 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -/
 
-
 /-!
 # Erdős Problem 13
 
@@ -2849,13 +2690,6 @@ lemma not_dvd_of_lt {A : Finset ℕ} (hA : IsForbiddenTripleFree A)
     {a b : ℕ} (ha : a ∈ A) (hb : b ∈ A) (hab : a < b) : ¬a ∣ b := by
   intro hdvd
   exact hA.not_dvd_two_mul ha hb hab (hdvd.mul_left 2)
-
-lemma not_mem_mul_left {A : Finset ℕ} (hA : IsForbiddenTripleFree A)
-    {a k : ℕ} (ha : a ∈ A) (ha_pos : 0 < a) (hk : 2 ≤ k) : k * a ∉ A := by
-  intro hka
-  have ha_lt : a < k * a := by
-    nlinarith
-  exact hA.not_dvd_of_lt ha hka ha_lt (dvd_mul_left a k)
 
 lemma pos_of_mem {A : Finset ℕ} (_hA : IsForbiddenTripleFree A)
     (hsub : A ⊆ Icc 1 N) {a : ℕ} (ha : a ∈ A) : 0 < a := by
@@ -2918,11 +2752,6 @@ lemma ratSection_subset (A : Finset ℕ) (N p q r s : ℕ) :
   intro x hx
   exact (mem_ratSection.mp hx).1
 
-lemma residue_subset (A : Finset ℕ) (r q : ℕ) : residue A r q ⊆ A := by
-  intro x hx
-  exact (mem_residue.mp hx).1
-
-/-- Quotient by `q` is injective on a fixed residue class modulo a positive `q`. -/
 lemma div_injOn_residue {S : Finset ℕ} {r q : ℕ} (_hq : 0 < q)
     (hS : ∀ x ∈ S, x % q = r % q) : Set.InjOn (fun x : ℕ ↦ x / q) S := by
   intro x hx y hy hxy
@@ -2932,25 +2761,6 @@ lemma div_injOn_residue {S : Finset ℕ} {r q : ℕ} (_hq : 0 < q)
     x = q * (x / q) + x % q := (Nat.div_add_mod x q).symm
     _ = q * (y / q) + y % q := by rw [hxy, hmod]
     _ = y := Nat.div_add_mod y q
-
-/-- A fixed residue class has at most the obvious number of elements in an
-integer interval.  This deliberately uses a slightly loose lower endpoint;
-the loss is at most one and is convenient in every later application. -/
-lemma card_residue_Icc_le {S : Finset ℕ} {L U r q : ℕ} (hq : 0 < q)
-    (hS : S ⊆ Icc L U) (hres : ∀ x ∈ S, x % q = r % q) :
-    S.card ≤ (U / q + 1) - (L / q) := by
-  let f : ℕ → ℕ := fun x ↦ x / q
-  have hinj : Set.InjOn f S := div_injOn_residue hq hres
-  have himage : S.image f ⊆ Icc (L / q) (U / q) := by
-    intro z hz
-    simp only [Finset.mem_image] at hz
-    obtain ⟨x, hx, rfl⟩ := hz
-    have hxI := mem_Icc.mp (hS hx)
-    exact mem_Icc.mpr ⟨Nat.div_le_div_right hxI.1, Nat.div_le_div_right hxI.2⟩
-  calc
-    S.card = (S.image f).card := (Finset.card_image_iff.mpr hinj).symm
-    _ ≤ (Icc (L / q) (U / q)).card := card_le_card himage
-    _ = (U / q + 1) - (L / q) := by simp
 
 lemma card_Icc_le {S : Finset ℕ} {L U : ℕ} (hS : S ⊆ Icc L U) :
     S.card ≤ (U + 1) - L := by
@@ -3163,97 +2973,6 @@ lemma dense_residue_Icc {U : Finset ℕ} {k m q : ℕ} (hq : 0 < q)
 
 /-! ### Power-window maps -/
 
-lemma exists_pow_mul_gt {b L a : ℕ} (hb : 1 < b) (ha : 0 < a) :
-    ∃ j : ℕ, L < b ^ j * a := by
-  refine ⟨L, (Nat.lt_pow_self hb).trans_le ?_⟩
-  calc
-    b ^ L = b ^ L * 1 := by simp
-    _ ≤ b ^ L * a := Nat.mul_le_mul_left _ ha
-
-/-- The least exponent which moves `a` strictly above `L`.  The zero input
-is assigned exponent zero; every use in the proof supplies positivity. -/
-noncomputable def windowExp (b L a : ℕ) : ℕ :=
-  if ha : 0 < a then
-    Nat.find (exists_pow_mul_gt (b := b + 2) (L := L) (a := a)
-      (by omega : 1 < b + 2) ha)
-  else 0
-
-/-- Multiply by the least power of `b+2` which moves a positive number
-strictly above `L`.  The shifted base keeps the definition total while the
-applications `b=0` and `b=1` give bases two and three. -/
-noncomputable def moveToWindow (b L a : ℕ) : ℕ :=
-  (b + 2) ^ windowExp b L a * a
-
-lemma lt_moveToWindow {b L a : ℕ} (ha : 0 < a) : L < moveToWindow b L a := by
-  rw [moveToWindow, windowExp, dif_pos ha]
-  exact Nat.find_spec (exists_pow_mul_gt (b := b + 2) (L := L) (a := a)
-    (by omega : 1 < b + 2) ha)
-
-lemma windowExp_min {b L a j : ℕ} (ha : 0 < a) (hj : j < windowExp b L a) :
-    (b + 2) ^ j * a ≤ L := by
-  rw [windowExp, dif_pos ha] at hj
-  exact Nat.le_of_not_gt (Nat.find_min
-    (exists_pow_mul_gt (b := b + 2) (L := L) (a := a)
-      (by omega : 1 < b + 2) ha) hj)
-
-/-- Minimality gives the upper side of the power window. -/
-lemma moveToWindow_le {b L a : ℕ} (ha : 0 < a) (haL : a ≤ (b + 2) * L) :
-    moveToWindow b L a ≤ (b + 2) * L := by
-  by_cases hj : windowExp b L a = 0
-  · simpa [moveToWindow, hj] using haL
-  · obtain ⟨j, hjrfl⟩ := Nat.exists_eq_succ_of_ne_zero hj
-    have hprev : (b + 2) ^ j * a ≤ L := by
-      apply windowExp_min ha
-      omega
-    rw [moveToWindow, hjrfl, pow_succ']
-    nlinarith
-
-lemma dvd_moveToWindow (b L a : ℕ) : a ∣ moveToWindow b L a := by
-  exact dvd_mul_left a ((b + 2) ^ windowExp b L a)
-
-/-- Different elements of a property-P set cannot collide after they are
-moved into the same multiplicative window. -/
-lemma moveToWindow_injOn {A : Finset ℕ} (hP : IsForbiddenTripleFree A)
-    (hpos : ∀ a ∈ A, 0 < a) (b L : ℕ) :
-    Set.InjOn (moveToWindow b L) A := by
-  intro x hx y hy hxy
-  have hbase : 0 < b + 2 := by omega
-  have key {u v : ℕ} (hu : u ∈ A) (hv : v ∈ A)
-      (huv : moveToWindow b L u = moveToWindow b L v)
-      (hle : windowExp b L u ≤ windowExp b L v) : u = v := by
-    let ju := windowExp b L u
-    let jv := windowExp b L v
-    have hfactor : u = (b + 2) ^ (jv - ju) * v := by
-      have hpow : (b + 2) ^ jv = (b + 2) ^ ju * (b + 2) ^ (jv - ju) := by
-        rw [← pow_add, Nat.add_sub_of_le hle]
-      have heq : (b + 2) ^ ju * u =
-          (b + 2) ^ ju * ((b + 2) ^ (jv - ju) * v) := by
-        change moveToWindow b L u = _ at huv
-        rw [moveToWindow, show windowExp b L u = ju from rfl,
-          moveToWindow, show windowExp b L v = jv from rfl, hpow, mul_assoc] at huv
-        exact huv
-      exact Nat.eq_of_mul_eq_mul_left (Nat.pow_pos hbase) heq
-    by_cases hjeq : ju = jv
-    · simpa [hjeq] using hfactor
-    · have hjlt : ju < jv := lt_of_le_of_ne hle hjeq
-      have hpow2 : 2 ≤ (b + 2) ^ (jv - ju) := by
-        have hdiff : jv - ju ≠ 0 := Nat.sub_ne_zero_of_lt hjlt
-        exact (Nat.one_lt_pow hdiff (by omega : 1 < b + 2))
-      have hvpos := hpos v hv
-      have hvu : v < u := by nlinarith
-      exfalso
-      apply hP.not_dvd_of_lt hv hu hvu
-      refine ⟨(b + 2) ^ (jv - ju), ?_⟩
-      simpa [mul_comm] using hfactor
-  rcases le_total (windowExp b L x) (windowExp b L y) with hle | hle
-  · exact key hx hy hxy hle
-  · exact (key hy hx hxy.symm hle).symm
-
-/- The paper repeatedly uses windows whose endpoints are rational multiples
-of `N`.  Keeping the denominator in the defining inequality avoids every
-rounding convention: `scaledMove 0 N 3 a`, for instance, is the least power
-of two times `a` whose triple is strictly larger than `N`. -/
-
 lemma exists_scaled_pow_gt {b T q a : ℕ} (hq : 0 < q) (ha : 0 < a) :
     ∃ j : ℕ, T < q * ((b + 2) ^ j * a) := by
   refine ⟨T, ?_⟩
@@ -3455,12 +3174,6 @@ lemma card_natAP {a d len : ℕ} (hd : 0 < d) : (natAP a d len).card = len := by
   rw [natAP, card_image_iff.mpr hinj]
   simp
 
-lemma natAP_nonempty {a d len : ℕ} (hlen : 0 < len) : (natAP a d len).Nonempty := by
-  refine ⟨a, ?_⟩
-  exact mem_natAP.mpr ⟨0, hlen, by simp⟩
-
-/-- Every interval of at least `x` consecutive naturals contains a multiple
-of the positive integer `x`. -/
 lemma exists_dvd_mem_natAP_one {a len x : ℕ} (hx : 0 < x) (hxl : x ≤ len) :
     ∃ y ∈ natAP a 1 len, x ∣ y := by
   by_cases hxa : x ∣ a
@@ -3486,21 +3199,6 @@ lemma exists_dvd_mem_natAP_one {a len x : ℕ} (hx : 0 < x) (hxl : x ≤ len) :
     rw [Nat.mul_add, Nat.mul_one]
     omega
 
-lemma natAP_subset_Icc {a d len L U : ℕ} (hL : L ≤ a)
-    (hU : a + d * (len - 1) ≤ U) : natAP a d len ⊆ Icc L U := by
-  intro x hx
-  obtain ⟨j, hj, rfl⟩ := mem_natAP.mp hx
-  apply mem_Icc.mpr
-  constructor
-  · omega
-  · by_cases hlen : len = 0
-    · omega
-    · have hj' : j ≤ len - 1 := by omega
-      exact (Nat.add_le_add_left (Nat.mul_le_mul_left d hj') a).trans hU
-
-/-- All members of `U` occupy one residue class modulo `d`.  The `ZMod`
-form is chosen because translating a set or cancelling a fixed summand is
-then literal additive cancellation. -/
 def InOneResidue (U : Finset ℕ) (d : ℕ) : Prop :=
   ∃ r : ZMod d, ∀ x ∈ U, (x : ZMod d) = r
 
@@ -3525,25 +3223,10 @@ lemma inOneResidue_add_right {S T : Finset ℕ} {d : ℕ} (hS : S.Nonempty)
   rw [add_comm] at hST
   exact inOneResidue_add_left hS hST
 
-lemma natAP_inOneResidue (a d len : ℕ) : InOneResidue (natAP a d len) d := by
-  refine ⟨(a : ZMod d), ?_⟩
-  intro x hx
-  obtain ⟨j, -, rfl⟩ := mem_natAP.mp hx
-  simp
-
-/-- The structural alternative used from Bardaji--Grynkiewicz: a long
-progression in the sumset, with its step also a common modulus of the whole
-sumset. -/
 def HasLongSumAP (S T : Finset ℕ) : Prop :=
   ∃ a d : ℕ, 0 < d ∧ natAP a d (S.card + T.card - 1) ⊆ S + T ∧
     InOneResidue (S + T) d
 
-lemma hasLongSumAP_comm {S T : Finset ℕ} :
-    HasLongSumAP S T ↔ HasLongSumAP T S := by
-  simp only [HasLongSumAP, add_comm (a := S.card), add_comm (a := S)]
-
-/-- The exact cardinal alternative in the form used throughout Bedert's
-proof. -/
 def BGAlternative (S T : Finset ℕ) : Prop :=
   S.card + T.card + min S.card T.card ≤ (S + T).card + 3 ∨ HasLongSumAP S T
 
@@ -3922,24 +3605,6 @@ noncomputable def centralRight (A : Finset ℕ) (N i : ℕ) : Finset ℕ :=
       b ∈ centralImage A N ∧ N < 2 * b ∧ b % 4 = i % 4 := by
   simp [centralRight]
 
-lemma medium_left_bound {A : Finset ℕ} {N i : ℕ}
-    (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
-    (hmedium : N + 144 ≤ 6 * (highThird A N).card) :
-    3 * (highThird A N).card + 18 * (centralLeft A N i).card ≤ N + 36 := by
-  apply medium_packing_bound hP hsub hmedium (k := 4) (r := (4 * i : ZMod 12))
-  · omega
-  · exact filter_subset _ _
-  · intro b hb
-    have hb' := mem_centralLeft.mp hb
-    have hbW := mem_ratSection.mp (centralImage_subset_window hP hsub hb'.1)
-    exact mem_Icc.mpr ⟨by omega, by omega⟩
-  · intro b hb
-    have hbmod := (mem_centralLeft.mp hb).2.2
-    have hm : 4 * b ≡ 4 * i [MOD 12] := by
-      have hbi : b ≡ i [MOD 3] := hbmod
-      simpa using hbi.mul_left' 4
-    simpa [Nat.cast_mul] using (ZMod.natCast_eq_natCast_iff (4 * b) (4 * i) 12).mpr hm
-
 lemma medium_right_bound {A : Finset ℕ} {N i : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hmedium : N + 144 ≤ 6 * (highThird A N).card) :
@@ -4009,15 +3674,6 @@ lemma card_centralImage_eq_slices (A : Finset ℕ) (N : ℕ) :
   rw [hsliceR 0 (by omega), hsliceR 1 (by omega), hsliceR 2 (by omega),
     hsliceR 3 (by omega)] at hfiberR
   change (centralImage A N).card = BL.card + BR.card at hcard
-  omega
-
-lemma medium_done_of_large_left_slice {A : Finset ℕ} {N i : ℕ}
-    (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
-    (hmedium : N + 144 ≤ 6 * (highThird A N).card)
-    (hslice : (centralImage A N).card + 12 ≤ 6 * (centralLeft A N i).card) :
-    3 * A.card ≤ N := by
-  have hp := medium_left_bound (i := i) hP hsub hmedium
-  have hcard := card_centralImage_add_high hP hsub
   omega
 
 lemma medium_done_of_large_right_slice {A : Finset ℕ} {N i : ℕ}
@@ -4372,20 +4028,6 @@ lemma quotientPart_spec {S : Finset ℕ} {k x : ℕ} (hx : x ∈ quotientPart S 
   have heq : k * (z / k) = z := Nat.mul_div_cancel' hkz
   rwa [heq]
 
-lemma quotientPart_subset_Icc {S : Finset ℕ} {k L U : ℕ} (hk : 0 < k)
-    (hS : S ⊆ Icc (k * L + 1) (k * U)) : quotientPart S k ⊆ Icc (L + 1) U := by
-  intro x hx
-  obtain ⟨z, hzS, hkz, hzx⟩ := mem_quotientPart.mp hx
-  have hzI := mem_Icc.mp (hS hzS)
-  have hmul : k * x = z := by
-    rw [← hzx]
-    simpa [mul_comm] using Nat.mul_div_cancel' hkz
-  apply mem_Icc.mpr
-  constructor <;> nlinarith
-
-/-- A general index injection into the divisible terms of a difference-two
-progression.  It is the floor arithmetic behind the `1/2` and `1/3`
-counts in Bedert's equation (10). -/
 lemma div_terms_natAP_lower {q len k p e : ℕ} (hp : 0 < p) (he : e < p)
     (hbase : k ∣ q + 2 * e) (hstep : k ∣ 2 * p) :
     len / p ≤ ((natAP q 2 len).filter fun z ↦ k ∣ z).card := by
@@ -4728,13 +4370,6 @@ lemma caseTwo {A : Finset ℕ} {N : ℕ}
 
 /-! ### Strengthened-induction infrastructure for Case 3 -/
 
-/-- Integer-cleared form of Bedert's strengthened induction statement,
-with `δ = 1/300000`. -/
-def StrongBound (C N : ℕ) (A : Finset ℕ) : Prop :=
-  3 * A.card ≤ N + 2 ∨
-    300000 * A.card ≤ 99999 * N + 300000 * C
-
-/-- The additive-constant induction target needed for Problem 13 itself. -/
 def CoarseBound (C N : ℕ) (A : Finset ℕ) : Prop :=
   3 * A.card ≤ N + C
 
@@ -4783,29 +4418,6 @@ lemma initialPart_property {A : Finset ℕ} {N a : ℕ}
     (hP : IsForbiddenTripleFree A) : IsForbiddenTripleFree (initialPart A N a) :=
   hP.mono (filter_subset _ _)
 
-/-- If the strengthened conclusion fails at `N`, every terminal interval
-has density strictly larger than `1/3-δ`; this is Bedert's estimate (T). -/
-lemma terminal_dense_of_not_strongBound {A : Finset ℕ} {N a C : ℕ}
-    (ha : 0 < a) (haN : a ≤ N)
-    (hfail : ¬ StrongBound C N A)
-    (hind : StrongBound C (N - a) (initialPart A N a)) :
-    99999 * a < 300000 * (terminalPart A N a).card := by
-  by_contra hnot
-  have htail : 300000 * (terminalPart A N a).card ≤ 99999 * a := by omega
-  have hcard := card_initial_add_terminal A N a
-  apply hfail
-  rcases hind with hceil | hlinear
-  · left
-    have hscale : 300000 * (initialPart A N a).card ≤
-        100000 * (N - a + 2) := by omega
-    have hNa : N - a + a = N := Nat.sub_add_cancel haN
-    omega
-  · right
-    have hNa : N - a + a = N := Nat.sub_add_cancel haN
-    omega
-
-/-- Failure of the additive-constant target makes every terminal interval
-strictly denser than one third. -/
 lemma terminal_dense_of_not_coarseBound {A : Finset ℕ} {N a C : ℕ}
     (_ha : 0 < a) (haN : a ≤ N)
     (hfail : ¬ CoarseBound C N A)
@@ -4873,24 +4485,6 @@ lemma image_div_divisibleInitial_property {A : Finset ℕ} {N k ell : ℕ}
   intro x hx
   exact (mem_divisibleInitial.mp hx).2.1
 
-/-- The induction estimate for multiples, corresponding to (M). -/
-lemma divisibleInitial_card_bound {A : Finset ℕ} {N k ell C : ℕ}
-    (hk : 0 < k) (_hell : 0 < ell) (_hP : IsForbiddenTripleFree A)
-    (_hsub : A ⊆ Icc 1 N)
-    (hind : StrongBound C (N / (k * ell))
-      ((divisibleInitial A N k ell).image fun x ↦ x / k)) :
-    3 * (divisibleInitial A N k ell).card ≤ N / (k * ell) + 3 * C + 2 := by
-  let D := divisibleInitial A N k ell
-  let Q := D.image fun x ↦ x / k
-  have hcard : Q.card = D.card := card_image_div_divisibleInitial hk
-  change 3 * D.card ≤ N / (k * ell) + 3 * C + 2
-  rw [← hcard]
-  rcases hind with hceil | hlinear
-  · change 3 * Q.card ≤ N / (k * ell) + 2 at hceil
-    omega
-  · change 300000 * Q.card ≤ 99999 * (N / (k * ell)) + 300000 * C at hlinear
-    omega
-
 lemma divisibleInitial_card_bound_coarse {A : Finset ℕ} {N k ell C : ℕ}
     (hk : 0 < k) (_hell : 0 < ell) (_hP : IsForbiddenTripleFree A)
     (_hsub : A ⊆ Icc 1 N)
@@ -4946,16 +4540,6 @@ lemma terminalPart_half_eq_upperHalf {A : Finset ℕ} {N : ℕ}
   · rintro ⟨hx, htail⟩
     exact ⟨hx, by omega, (mem_Icc.mp (hsub hx)).2⟩
   · rintro ⟨hx, hlo, hhi⟩
-    exact ⟨hx, by omega⟩
-
-lemma terminalPart_third_eq_highThird (A : Finset ℕ) (N : ℕ) :
-    terminalPart A N ((N + 2) / 3) = highThird A N := by
-  ext x
-  simp only [mem_terminalPart, mem_highThird]
-  constructor
-  · rintro ⟨hx, htail⟩
-    exact ⟨hx, by omega⟩
-  · rintro ⟨hx, hlo⟩
     exact ⟨hx, by omega⟩
 
 lemma card_middleSixth_add_highThird {A : Finset ℕ} {N : ℕ}
@@ -5193,14 +4777,6 @@ noncomputable def halfImage (A : Finset ℕ) (N : ℕ) : Finset ℕ :=
     a ∈ lowHalf A N ↔ a ∈ A ∧ 2 * a ≤ N := by
   simp [lowHalf]
 
-lemma halfImage_card {A : Finset ℕ} {N : ℕ}
-    (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N) :
-    (halfImage A N).card = (lowHalf A N).card := by
-  apply card_image_iff.mpr
-  apply scaledMove_injOn (hP.mono (filter_subset _ _))
-  intro a ha
-  exact hP.pos_of_mem hsub ((mem_lowHalf.mp ha).1)
-
 lemma halfImage_mem_iff {A : Finset ℕ} {N b : ℕ} :
     b ∈ halfImage A N ↔
       ∃ a ∈ A, 2 * a ≤ N ∧ scaledMove 0 N 4 a = b := by
@@ -5235,10 +4811,6 @@ noncomputable def halfImageMovable (A : Finset ℕ) (N : ℕ) : Finset ℕ :=
 noncomputable def halfImageLeftover (A : Finset ℕ) (N : ℕ) : Finset ℕ :=
   (halfImage A N).filter fun b ↦ 3 * b ≤ N ∧ b % 4 ≠ 2
 
-noncomputable def modifiedHalfImage (A : Finset ℕ) (N : ℕ) : Finset ℕ :=
-  halfImageUpper A N ∪
-    (halfImageMovable A N).image (fun b ↦ 3 * (b / 2))
-
 @[simp] lemma mem_halfImageUpper {A : Finset ℕ} {N b : ℕ} :
     b ∈ halfImageUpper A N ↔ b ∈ halfImage A N ∧ N < 3 * b := by
   simp [halfImageUpper]
@@ -5253,70 +4825,6 @@ noncomputable def modifiedHalfImage (A : Finset ℕ) (N : ℕ) : Finset ℕ :=
       b ∈ halfImage A N ∧ 3 * b ≤ N ∧ b % 4 ≠ 2 := by
   simp [halfImageLeftover]
 
-lemma halfImage_partition_card (A : Finset ℕ) (N : ℕ) :
-    (halfImageUpper A N).card + (halfImageMovable A N).card +
-      (halfImageLeftover A N).card = (halfImage A N).card := by
-  let U := halfImageUpper A N
-  let M := halfImageMovable A N
-  let L := halfImageLeftover A N
-  let B := halfImage A N
-  have hUM : Disjoint U M := by
-    rw [Finset.disjoint_left]
-    intro b hbU hbM
-    have hu := mem_halfImageUpper.mp hbU
-    have hm := mem_halfImageMovable.mp hbM
-    omega
-  have hUL : Disjoint U L := by
-    rw [Finset.disjoint_left]
-    intro b hbU hbL
-    have hu := mem_halfImageUpper.mp hbU
-    have hl := mem_halfImageLeftover.mp hbL
-    omega
-  have hML : Disjoint M L := by
-    rw [Finset.disjoint_left]
-    intro b hbM hbL
-    have hm := mem_halfImageMovable.mp hbM
-    have hl := mem_halfImageLeftover.mp hbL
-    exact hl.2.2 hm.2.2
-  have hunion : U ∪ M ∪ L = B := by
-    ext b
-    simp only [U, M, L, B, Finset.mem_union, mem_halfImageUpper,
-      mem_halfImageMovable, mem_halfImageLeftover]
-    constructor
-    · rintro ((h | h) | h) <;> exact h.1
-    · intro hb
-      by_cases h3 : N < 3 * b
-      · exact Or.inl (Or.inl ⟨hb, h3⟩)
-      · by_cases hm : b % 4 = 2
-        · exact Or.inl (Or.inr ⟨hb, by omega, hm⟩)
-        · exact Or.inr ⟨hb, by omega, hm⟩
-  have hUML : Disjoint (U ∪ M) L := by
-    rw [Finset.disjoint_left]
-    intro b hb hbL
-    simp only [Finset.mem_union] at hb
-    rcases hb with hbU | hbM
-    · exact (Finset.disjoint_left.mp hUL) hbU hbL
-    · exact (Finset.disjoint_left.mp hML) hbM hbL
-  change U.card + M.card + L.card = B.card
-  rw [← hunion, card_union_of_disjoint hUML, card_union_of_disjoint hUM]
-
-lemma card_movable_image (A : Finset ℕ) (N : ℕ) :
-    ((halfImageMovable A N).image (fun b ↦ 3 * (b / 2))).card =
-      (halfImageMovable A N).card := by
-  apply card_image_iff.mpr
-  intro x hx y hy hxy
-  change x ∈ halfImageMovable A N at hx
-  change y ∈ halfImageMovable A N at hy
-  have hxmod := (mem_halfImageMovable.mp hx).2.2
-  have hymod := (mem_halfImageMovable.mp hy).2.2
-  change 3 * (x / 2) = 3 * (y / 2) at hxy
-  have hdiv : x / 2 = y / 2 := Nat.eq_of_mul_eq_mul_left (by omega) hxy
-  have hx2 : 2 ∣ x := by rw [Nat.dvd_iff_mod_eq_zero]; omega
-  have hy2 : 2 ∣ y := by rw [Nat.dvd_iff_mod_eq_zero]; omega
-  have hxeq : 2 * (x / 2) = x := Nat.mul_div_cancel' hx2
-  have hyeq : 2 * (y / 2) = y := Nat.mul_div_cancel' hy2
-  omega
-
 lemma scaledMove_eq_self_of_odd {T q a : ℕ} (hodd : scaledMove 0 T q a % 2 = 1) :
     scaledMove 0 T q a = a := by
   by_cases he : scaledWindowExp 0 T q a = 0
@@ -5330,129 +4838,6 @@ lemma scaledMove_eq_self_of_odd {T q a : ℕ} (hodd : scaledMove 0 T q a % 2 = 1
     rw [Nat.dvd_iff_mod_eq_zero] at hdiv
     omega
 
-lemma modifiedHalfImage_disjoint {A : Finset ℕ} {N : ℕ}
-    (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N) :
-    Disjoint (halfImageUpper A N)
-      ((halfImageMovable A N).image fun b ↦ 3 * (b / 2)) := by
-  rw [Finset.disjoint_left]
-  intro z hzU hzM
-  simp only [Finset.mem_image] at hzM
-  obtain ⟨b, hbM, rfl⟩ := hzM
-  have hbM' := mem_halfImageMovable.mp hbM
-  obtain ⟨a, haA, haN, hab⟩ := halfImage_has_low_divisor hbM'.1
-  have hbmod : b % 4 = 2 := hbM'.2.2
-  have hbdiv2 : 2 ∣ b := by rw [Nat.dvd_iff_mod_eq_zero]; omega
-  have htwice : 2 * (3 * (b / 2)) = 3 * b := by
-    have hb : 2 * (b / 2) = b := Nat.mul_div_cancel' hbdiv2
-    nlinarith
-  obtain ⟨a', ha'A, ha'N, ha'z⟩ := halfImage_mem_iff.mp
-    (mem_halfImageUpper.mp hzU).1
-  have hzodd : (3 * (b / 2)) % 2 = 1 := by
-    have hb4 : b / 2 % 2 = 1 := by omega
-    omega
-  have ha'odd : scaledMove 0 N 4 a' % 2 = 1 := by rw [ha'z]; exact hzodd
-  have ha'eq : scaledMove 0 N 4 a' = a' := scaledMove_eq_self_of_odd ha'odd
-  have hza' : 3 * (b / 2) = a' := by omega
-  have hapos := hP.pos_of_mem hsub haA
-  have ha'pos := hP.pos_of_mem hsub ha'A
-  have haa' : a < a' := by
-    have hab_le : a ≤ b := Nat.le_of_dvd (by omega) hab
-    by_contra hnot
-    have : a' ≤ a := by omega
-    have hbound : 3 * b ≤ 2 * a := by omega
-    have : b ≤ a := by nlinarith
-    omega
-  apply hP.not_dvd_two_mul haA ha'A haa'
-  have hdiv3 : a ∣ 3 * b := hab.mul_left 3
-  rw [← htwice, hza'] at hdiv3
-  exact hdiv3
-
-lemma modifiedHalfImage_card (A : Finset ℕ) (N : ℕ)
-    (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N) :
-    (modifiedHalfImage A N).card =
-      (halfImageUpper A N).card + (halfImageMovable A N).card := by
-  rw [modifiedHalfImage, card_union_of_disjoint (modifiedHalfImage_disjoint hP hsub),
-    card_movable_image]
-
-lemma modifiedHalfImage_subset_window {A : Finset ℕ} {N : ℕ}
-    (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N) :
-    modifiedHalfImage A N ⊆ Icc (N / 3 + 1) (N / 2) := by
-  intro z hz
-  simp only [modifiedHalfImage, Finset.mem_union] at hz
-  rcases hz with hzU | hzM
-  · have hz' := mem_halfImageUpper.mp hzU
-    have hzI := mem_Icc.mp (halfImage_subset_window hP hsub hz'.1)
-    exact mem_Icc.mpr ⟨by omega, hzI.2⟩
-  · simp only [Finset.mem_image] at hzM
-    obtain ⟨b, hb, rfl⟩ := hzM
-    have hb' := mem_halfImageMovable.mp hb
-    have hbI := mem_Icc.mp (halfImage_subset_window hP hsub hb'.1)
-    have hbdiv : 2 ∣ b := by rw [Nat.dvd_iff_mod_eq_zero]; omega
-    have hbeq : 2 * (b / 2) = b := Nat.mul_div_cancel' hbdiv
-    exact mem_Icc.mpr ⟨by omega, by omega⟩
-
-lemma halfImageLeftover_bound {A : Finset ℕ} {N : ℕ}
-    (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N) :
-    16 * (halfImageLeftover A N).card ≤ N + 48 := by
-  let L := halfImageLeftover A N
-  let F (r : ZMod 4) := zmodFiber L r
-  have hLI : L ⊆ Icc (N / 4 + 1) (N / 3) := by
-    intro b hb
-    have hb' := mem_halfImageLeftover.mp hb
-    have hbI := mem_Icc.mp (halfImage_subset_window hP hsub hb'.1)
-    exact mem_Icc.mpr ⟨hbI.1, by omega⟩
-  have hFcap (r : ZMod 4) :
-      4 * (F r).card ≤ (N / 3 + 4) - (N / 4 + 1) := by
-    apply mul_card_fixed_zmod_le r
-    · exact (filter_subset _ _).trans hLI
-    · intro b hb
-      exact (mem_zmodFiber.mp hb).2
-  have hsum : ∑ r : ZMod 4, (F r).card = L.card := sum_card_zmodFiber L 4
-  have hF2 : (F (2 : ZMod 4)).card = 0 := by
-    apply Nat.eq_zero_of_not_pos
-    intro hpos
-    obtain ⟨b, hb⟩ := Finset.card_pos.mp hpos
-    have hbF := mem_zmodFiber.mp hb
-    have hbL := mem_halfImageLeftover.mp hbF.1
-    have hm : b % 4 = 2 := by
-      exact (ZMod.natCast_eq_natCast_iff b 2 4).mp hbF.2
-    exact hbL.2.2 hm
-  have hsumErase :
-      (∑ r : ZMod 4, 4 * (F r).card) =
-        ∑ r ∈ (Finset.univ.erase (2 : ZMod 4)), 4 * (F r).card := by
-    have he := Finset.sum_erase_add (s := (Finset.univ : Finset (ZMod 4)))
-      (f := fun r ↦ 4 * (F r).card) (Finset.mem_univ (2 : ZMod 4))
-    rw [hF2] at he
-    simpa using he.symm
-  have heraseCard : (Finset.univ.erase (2 : ZMod 4)).card = 3 := by
-    simp [ZMod.card]
-  calc
-    16 * L.card = 4 * (∑ r : ZMod 4, 4 * (F r).card) := by
-      rw [← Finset.mul_sum, hsum]
-      ring
-    _ = 4 * (∑ r ∈ (Finset.univ.erase (2 : ZMod 4)), 4 * (F r).card) := by
-      rw [hsumErase]
-    _ ≤ 4 * (∑ _r ∈ (Finset.univ.erase (2 : ZMod 4)),
-        ((N / 3 + 4) - (N / 4 + 1))) := by
-      gcongr with r hr
-      exact hFcap r
-    _ = 12 * ((N / 3 + 4) - (N / 4 + 1)) := by
-      rw [Finset.sum_const, heraseCard]
-      simp
-      ring
-    _ ≤ N + 48 := by omega
-
-lemma halfImage_card_le_modified_add {A : Finset ℕ} {N : ℕ}
-    (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N) :
-    16 * (halfImage A N).card ≤ 16 * (modifiedHalfImage A N).card + N + 48 := by
-  have hp := halfImage_partition_card A N
-  have hz := modifiedHalfImage_card A N hP hsub
-  have hl := halfImageLeftover_bound hP hsub
-  omega
-
-/-! ### The middle-sixth reserve -/
-
-/-- One ordinary residue class modulo four. -/
 def modFourPart (H : Finset ℕ) (r : ℕ) : Finset ℕ :=
   H.filter fun x ↦ x % 4 = r % 4
 
@@ -5486,242 +4871,9 @@ lemma card_modFour_one_add_three (H : Finset ℕ) :
       interval_cases x % 4 <;> simp_all
   rw [← card_union_of_disjoint hdisj, hunion]
 
-/-- Four times every member of the modified half image is a multiple of
-an element of `A` lying in the lower half. -/
-lemma modifiedHalfImage_has_low_divisor {A : Finset ℕ} {N z : ℕ}
-    (hz : z ∈ modifiedHalfImage A N) :
-    ∃ a ∈ A, 2 * a ≤ N ∧ a ∣ 4 * z := by
-  simp only [modifiedHalfImage, Finset.mem_union] at hz
-  rcases hz with hzU | hzM
-  · obtain ⟨a, ha, haN, haz⟩ :=
-      halfImage_has_low_divisor (mem_halfImageUpper.mp hzU).1
-    exact ⟨a, ha, haN, haz.mul_left 4⟩
-  · simp only [Finset.mem_image] at hzM
-    obtain ⟨b, hb, rfl⟩ := hzM
-    obtain ⟨a, ha, haN, hab⟩ :=
-      halfImage_has_low_divisor (mem_halfImageMovable.mp hb).1
-    have hbmod := (mem_halfImageMovable.mp hb).2.2
-    have hbdiv : 2 ∣ b := by rw [Nat.dvd_iff_mod_eq_zero]; omega
-    have hbeq : 2 * (b / 2) = b := Nat.mul_div_cancel' hbdiv
-    refine ⟨a, ha, haN, ?_⟩
-    have h6 : a ∣ 6 * b := hab.mul_left 6
-    convert h6 using 1
-    all_goals omega
-
-/-- The divisible-by-four sums in the top-third self-sum. -/
 def highFourSums (A : Finset ℕ) (N : ℕ) : Finset ℕ :=
   zmodFiber (highThird A N + highThird A N) (0 : ZMod 4)
 
-/-- Bedert's packing inequality for the modified half image. -/
-lemma modifiedHalfImage_pack {A : Finset ℕ} {N : ℕ}
-    (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N) :
-    4 * ((modifiedHalfImage A N).card + (highFourSums A N).card) ≤
-      2 * N + 4 - (4 * N / 3 + 1) := by
-  let Z := modifiedHalfImage A N
-  let H := highThird A N
-  let S := highFourSums A N
-  let U := zmodFiber (Icc (4 * N / 3 + 1) (2 * N)) (0 : ZMod 4)
-  have hB : ∀ z ∈ Z, ∃ a ∈ A, a ≤ N / 2 ∧ a ∣ 4 * z := by
-    intro z hz
-    obtain ⟨a, ha, haN, hadiv⟩ := modifiedHalfImage_has_low_divisor hz
-    exact ⟨a, ha, by omega, hadiv⟩
-  have hH : ∀ x ∈ H, x ∈ A ∧ N / 2 < x := by
-    intro x hx
-    have hx' := mem_highThird.mp hx
-    exact ⟨hx'.1, by omega⟩
-  have hSsum : S ⊆ H + H := filter_subset _ _
-  have hZU : Z.image (fun z ↦ 4 * z) ⊆ U := by
-    intro w hw
-    simp only [Finset.mem_image] at hw
-    obtain ⟨z, hz, rfl⟩ := hw
-    have hzI := mem_Icc.mp (modifiedHalfImage_subset_window hP hsub hz)
-    apply mem_zmodFiber.mpr
-    constructor
-    · exact mem_Icc.mpr ⟨by omega, by omega⟩
-    · rw [ZMod.natCast_eq_zero_iff]
-      exact ⟨z, rfl⟩
-  have hsumI : H + H ⊆ Icc (4 * N / 3 + 1) (2 * N) := by
-    intro w hw
-    simp only [Finset.mem_add] at hw
-    obtain ⟨x, hx, y, hy, rfl⟩ := hw
-    have hx' := mem_highThird.mp hx
-    have hy' := mem_highThird.mp hy
-    have hxN := (mem_Icc.mp (hsub hx'.1)).2
-    have hyN := (mem_Icc.mp (hsub hy'.1)).2
-    exact mem_Icc.mpr ⟨by omega, by omega⟩
-  have hSU : S ⊆ U := by
-    intro w hw
-    have hw' := mem_zmodFiber.mp hw
-    exact mem_zmodFiber.mpr ⟨hsumI hw'.1, hw'.2⟩
-  have hpack := packing (k := 4) (t := N / 2) (by omega) hP hB hH hSsum hZU hSU
-  have hUI : U ⊆ Icc (4 * N / 3 + 1) (2 * N) := filter_subset _ _
-  have hUres : ∀ x ∈ U, (x : ZMod 4) = 0 := by
-    intro x hx
-    exact (mem_zmodFiber.mp hx).2
-  have hcap := mul_card_fixed_zmod_le (0 : ZMod 4) hUI hUres
-  change Z.card + S.card ≤ U.card at hpack
-  change 4 * U.card ≤ (2 * N + 4) - (4 * N / 3 + 1) at hcap
-  change 4 * (Z.card + S.card) ≤ _
-  omega
-
-/-- Doubling the even part of the top third injects it into the
-divisible-by-four part of the top-third sumset. -/
-lemma card_high_even_le_fourSums (A : Finset ℕ) (N : ℕ) :
-    (parityPart (highThird A N) 0).card ≤ (highFourSums A N).card := by
-  let E := parityPart (highThird A N) 0
-  let S := highFourSums A N
-  have himage : E.image (fun x ↦ 2 * x) ⊆ S := by
-    intro z hz
-    simp only [Finset.mem_image] at hz
-    obtain ⟨x, hx, rfl⟩ := hz
-    have hx' := mem_parityPart.mp hx
-    apply mem_zmodFiber.mpr
-    constructor
-    · simpa [two_mul] using Finset.add_mem_add hx'.1 hx'.1
-    · rw [ZMod.natCast_eq_zero_iff]
-      have heven : 2 ∣ x := by rw [Nat.dvd_iff_mod_eq_zero]; simpa using hx'.2
-      obtain ⟨k, rfl⟩ := heven
-      exact ⟨k, by ring⟩
-  have hcard : (E.image (fun x ↦ 2 * x)).card = E.card := by
-    rw [Finset.card_image_of_injective]
-    intro x y hxy
-    change 2 * x = 2 * y at hxy
-    omega
-  rw [← hcard]
-  exact card_le_card himage
-
-/-- When both odd classes occur, their cross-sum supplies all but one of
-the odd elements' contribution to the divisible-by-four sumset. -/
-lemma card_high_odd_le_fourSums_add_one {A : Finset ℕ} {N : ℕ}
-    (h1 : (modFourPart (highThird A N) 1).Nonempty)
-    (h3 : (modFourPart (highThird A N) 3).Nonempty) :
-    (parityPart (highThird A N) 1).card ≤
-      (highFourSums A N).card + 1 := by
-  let H1 := modFourPart (highThird A N) 1
-  let H3 := modFourPart (highThird A N) 3
-  let S := highFourSums A N
-  have hadd : H1 + H3 ⊆ S := by
-    intro z hz
-    simp only [Finset.mem_add] at hz
-    obtain ⟨x, hx, y, hy, rfl⟩ := hz
-    have hx' := mem_modFourPart.mp hx
-    have hy' := mem_modFourPart.mp hy
-    apply mem_zmodFiber.mpr
-    constructor
-    · exact Finset.add_mem_add hx'.1 hy'.1
-    · rw [ZMod.natCast_eq_zero_iff, Nat.dvd_iff_mod_eq_zero,
-        Nat.add_mod, hx'.2, hy'.2]
-  have hcd := cauchy_davenport_add_of_linearOrder_isCancelAdd h1 h3
-  have hsubcard := card_le_card hadd
-  have hpart := card_modFour_one_add_three (highThird A N)
-  change H1.card + H3.card - 1 ≤ (H1 + H3).card at hcd
-  change H1.card + H3.card = (parityPart (highThird A N) 1).card at hpart
-  change (H1 + H3).card ≤ S.card at hsubcard
-  calc
-    (parityPart (highThird A N) 1).card = H1.card + H3.card := hpart.symm
-    _ ≤ S.card + 1 := by omega
-
-/-- If one odd residue modulo four is absent from the top third, the whole
-odd part occupies the other residue and has the trivial interval bound. -/
-lemma card_high_odd_of_modFour_empty {A : Finset ℕ} {N : ℕ}
-    (hsub : A ⊆ Icc 1 N)
-    (hempty : ¬ (modFourPart (highThird A N) 1).Nonempty ∨
-      ¬ (modFourPart (highThird A N) 3).Nonempty) :
-    12 * (parityPart (highThird A N) 1).card ≤ N + 12 := by
-  let H := highThird A N
-  let O := parityPart H 1
-  have hHI : H ⊆ Icc (2 * N / 3 + 1) N := highThird_subset_interval hsub
-  rcases hempty with h1 | h3
-  · have hOeq : O = modFourPart H 3 := by
-      ext x
-      simp only [O, mem_parityPart, mem_modFourPart]
-      constructor
-      · intro hx
-        have hx4 : x % 4 < 4 := Nat.mod_lt _ (by omega)
-        have hxpar : x % 4 % 2 = 1 := by
-          rw [Nat.mod_mod_of_dvd x (by omega : 2 ∣ 4)]
-          exact hx.2
-        have hxne : x % 4 ≠ 1 := by
-          intro heq
-          apply h1
-          exact ⟨x, mem_modFourPart.mpr ⟨hx.1, by simpa using heq⟩⟩
-        interval_cases x % 4 <;> simp_all
-      · intro hx
-        exact ⟨hx.1, by omega⟩
-    have hres : ∀ x ∈ modFourPart H 3, (x : ZMod 4) = (3 : ZMod 4) := by
-      intro x hx
-      apply (ZMod.natCast_eq_natCast_iff' x 3 4).mpr
-      simpa using (mem_modFourPart.mp hx).2
-    have hcap := mul_card_fixed_zmod_le (3 : ZMod 4)
-      ((filter_subset _ _).trans hHI) hres
-    change 4 * (modFourPart H 3).card ≤ N + 4 - (2 * N / 3 + 1) at hcap
-    change 12 * O.card ≤ N + 12
-    rw [hOeq]
-    omega
-  · have hOeq : O = modFourPart H 1 := by
-      ext x
-      simp only [O, mem_parityPart, mem_modFourPart]
-      constructor
-      · intro hx
-        have hx4 : x % 4 < 4 := Nat.mod_lt _ (by omega)
-        have hxpar : x % 4 % 2 = 1 := by
-          rw [Nat.mod_mod_of_dvd x (by omega : 2 ∣ 4)]
-          exact hx.2
-        have hxne : x % 4 ≠ 3 := by
-          intro heq
-          apply h3
-          exact ⟨x, mem_modFourPart.mpr ⟨hx.1, by simpa using heq⟩⟩
-        interval_cases x % 4 <;> simp_all
-      · intro hx
-        exact ⟨hx.1, by omega⟩
-    have hres : ∀ x ∈ modFourPart H 1, (x : ZMod 4) = (1 : ZMod 4) := by
-      intro x hx
-      apply (ZMod.natCast_eq_natCast_iff' x 1 4).mpr
-      simpa using (mem_modFourPart.mp hx).2
-    have hcap := mul_card_fixed_zmod_le (1 : ZMod 4)
-      ((filter_subset _ _).trans hHI) hres
-    change 4 * (modFourPart H 1).card ≤ N + 4 - (2 * N / 3 + 1) at hcap
-    change 12 * O.card ≤ N + 12
-    rw [hOeq]
-    omega
-
-/-- Equation (24) in the source, with floors absorbed into the explicit
-constant. -/
-lemma high_add_modifiedHalfImage_le {A : Finset ℕ} {N : ℕ}
-    (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
-    (hcase3 : 6 * (highThird A N).card < N + 144) :
-    (highThird A N).card + (modifiedHalfImage A N).card ≤ N / 4 + 15 := by
-  let H := highThird A N
-  let Z := modifiedHalfImage A N
-  let S := highFourSums A N
-  let E := parityPart H 0
-  let O := parityPart H 1
-  have hpart := card_parity_parts H
-  have hpack := modifiedHalfImage_pack hP hsub
-  have heven := card_high_even_le_fourSums A N
-  change 6 * H.card < N + 144 at hcase3
-  change E.card + O.card = H.card at hpart
-  change 4 * (Z.card + S.card) ≤ 2 * N + 4 - (4 * N / 3 + 1) at hpack
-  change E.card ≤ S.card at heven
-  have hpack12 : 12 * (Z.card + S.card) ≤ 2 * N + 11 := by
-    omega
-  by_cases h1 : (modFourPart H 1).Nonempty
-  · by_cases h3 : (modFourPart H 3).Nonempty
-    · have hodd := card_high_odd_le_fourSums_add_one h1 h3
-      change O.card ≤ S.card + 1 at hodd
-      change H.card + Z.card ≤ N / 4 + 15
-      have htotal : 12 * (H.card + Z.card) ≤ 3 * N + 160 := by omega
-      omega
-    · have hodd := card_high_odd_of_modFour_empty hsub (Or.inr h3)
-      change 12 * O.card ≤ N + 12 at hodd
-      change H.card + Z.card ≤ N / 4 + 15
-      omega
-  · have hodd := card_high_odd_of_modFour_empty hsub (Or.inl h1)
-    change 12 * O.card ≤ N + 12 at hodd
-    change H.card + Z.card ≤ N / 4 + 15
-    omega
-
-/-- The lower and upper halves partition `A`. -/
 lemma card_lowHalf_add_upperHalf {A : Finset ℕ} {N : ℕ}
     (hsub : A ⊆ Icc 1 N) :
     (lowHalf A N).card + (upperHalf A N).card = A.card := by
@@ -5743,102 +4895,6 @@ lemma card_lowHalf_add_upperHalf {A : Finset ℕ} {N : ℕ}
       · exact Or.inr ⟨hx, by omega, hxN⟩
   rw [← card_union_of_disjoint hdisj, hunion]
 
-/-- Bedert's middle-sixth reserve.  The constant `832` records all floor
-losses from the preceding integer estimates. -/
-lemma middleSixth_reserve {A : Finset ℕ} {N C : ℕ}
-    (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
-    (hcase3 : 6 * (highThird A N).card < N + 144)
-    (hfail : ¬ StrongBound C N A) :
-    N ≤ 48 * (middleSixth A N).card + 832 := by
-  let X := lowHalf A N
-  let Y := middleSixth A N
-  let H := highThird A N
-  let Z := modifiedHalfImage A N
-  have hXV := card_lowHalf_add_upperHalf hsub
-  have hYH := card_middleSixth_add_highThird hsub
-  have hBX := halfImage_card hP hsub
-  have hBZ := halfImage_card_le_modified_add hP hsub
-  have hHZ := high_add_modifiedHalfImage_le hP hsub hcase3
-  change X.card + (upperHalf A N).card = A.card at hXV
-  change Y.card + H.card = (upperHalf A N).card at hYH
-  change (halfImage A N).card = X.card at hBX
-  change 16 * (halfImage A N).card ≤ 16 * Z.card + N + 48 at hBZ
-  change H.card + Z.card ≤ N / 4 + 15 at hHZ
-  have houtside : 16 * (X.card + H.card) ≤ 5 * N + 288 := by omega
-  have hpartition : X.card + Y.card + H.card = A.card := by omega
-  have hnotceil : N + 2 < 3 * A.card := by
-    by_contra h
-    apply hfail
-    exact Or.inl (by omega)
-  change N ≤ 48 * Y.card + 832
-  omega
-
-/-- The growth branch in Case 3.2.  A large zero residue class creates
-enough divisible-by-three sums for the basic quotient packing to finish
-the strengthened induction. -/
-lemma caseThree_zero_growth {A : Finset ℕ} {N C : ℕ}
-    (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
-    (hC : 1000 ≤ C)
-    (hcase3 : 6 * (highThird A N).card < N + 144)
-    (hdom : (upperHalf A N).card ≤
-      3 * (upperHalfResidue A N 0).card)
-    (hgrowth : 3 * (upperHalfResidue A N 0).card ≤
-      (upperHalfResidue A N 0 + upperHalfResidue A N 0).card + 3)
-    (hfail : ¬ StrongBound C N A) : False := by
-  let V := upperHalf A N
-  let V0 := upperHalfResidue A N 0
-  let R := zmodFiber (V + V) (0 : ZMod 3)
-  let Q := thirdSumQuotient A N
-  let B := centralImage A N
-  let Y := middleSixth A N
-  let H := highThird A N
-  have h00 : V0 + V0 ⊆ R := by
-    intro z hz
-    simp only [Finset.mem_add] at hz
-    obtain ⟨x, hx, y, hy, rfl⟩ := hz
-    have hx' := mem_upperHalfResidue.mp hx
-    have hy' := mem_upperHalfResidue.mp hy
-    apply mem_zmodFiber.mpr
-    constructor
-    · exact Finset.add_mem_add hx'.1 hy'.1
-    · have hxZ : (x : ZMod 3) = 0 := by
-        apply (ZMod.natCast_eq_zero_iff x 3).mpr
-        rw [Nat.dvd_iff_mod_eq_zero]
-        simpa using hx'.2
-      have hyZ : (y : ZMod 3) = 0 := by
-        apply (ZMod.natCast_eq_zero_iff y 3).mpr
-        rw [Nat.dvd_iff_mod_eq_zero]
-        simpa using hy'.2
-      push_cast
-      rw [hxZ, hyZ]
-      rfl
-  have hRlower : 3 * V0.card ≤ R.card + 3 := by
-    change 3 * V0.card ≤ (V0 + V0).card + 3 at hgrowth
-    have hc := card_le_card h00
-    omega
-  have hQcard := thirdSumQuotient_card A N
-  change Q.card = R.card at hQcard
-  change V.card ≤ 3 * V0.card at hdom
-  have hVQ : V.card ≤ Q.card + 3 := by omega
-  have hpack := caseThree_basic_packing hP hsub
-  change B.card + Q.card ≤ (Icc (N / 3 + 1) (2 * N / 3)).card at hpack
-  have hcap : 3 * (Icc (N / 3 + 1) (2 * N / 3)).card ≤ N + 2 := by
-    simp
-    omega
-  have hBH := card_centralImage_add_high hP hsub
-  change B.card + H.card = A.card at hBH
-  have hYH := card_middleSixth_add_highThird hsub
-  change Y.card + H.card = V.card at hYH
-  have hVcard : V.card = Y.card + H.card := hYH.symm
-  have hAY : 3 * (A.card + Y.card) ≤ N + 11 := by omega
-  have hreserve := middleSixth_reserve hP hsub hcase3 hfail
-  change N ≤ 48 * Y.card + 832 at hreserve
-  apply hfail
-  right
-  omega
-
-/-- The same zero-residue growth calculation, retaining only the absolute
-additive estimate needed by the final coarse induction. -/
 lemma caseThree_zero_growth_coarse {A : Finset ℕ} {N : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hdom : (upperHalf A N).card ≤
@@ -8248,98 +7304,6 @@ lemma stepThree_divided_interval {A : Finset ℕ} {N a len : ℕ}
       omega
     rw [heq]
     simpa using hz
-
-/-- The first consequences of a step-three progression: the whole first
-ninth is empty and there are no multiples of three in the first third. -/
-lemma stepThree_small_exclusions {A : Finset ℕ} {N a : ℕ}
-    (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
-    (hV₁ : (upperHalfResidue A N 1).Nonempty)
-    (hV₂ : (upperHalfResidue A N 2).Nonempty)
-    (htail : (N + 1) / 2 < 3 * (upperHalf A N).card)
-    (hdom : 2 * (upperHalf A N).card ≤
-      3 * ((upperHalfResidue A N 1).card + (upperHalfResidue A N 2).card))
-    (ha3 : 3 ∣ a)
-    (hQ : natAP a 3 ((upperHalfResidue A N 1).card +
-      (upperHalfResidue A N 2).card - 1) ⊆
-        upperHalfResidue A N 1 + upperHalfResidue A N 2) :
-    (∀ x ∈ lowHalf A N, N / 9 < x) ∧
-      (∀ x ∈ lowHalf A N, 3 ∣ x → x ≤ N / 3 → False) := by
-  let V := upperHalf A N
-  let V₁ := upperHalfResidue A N 1
-  let V₂ := upperHalfResidue A N 2
-  let len := V₁.card + V₂.card - 1
-  have hp₁ : 0 < V₁.card := card_pos.mpr hV₁
-  have hp₂ : 0 < V₂.card := card_pos.mpr hV₂
-  have hlarge : N / 9 + 1 ≤ V₁.card + V₂.card := by
-    change (N + 1) / 2 < 3 * V.card at htail
-    change 2 * V.card ≤ 3 * (V₁.card + V₂.card) at hdom
-    omega
-  have hlen : N / 9 ≤ len := by
-    dsimp [len]
-    omega
-  have hI : natAP (a / 3) 1 len ⊆ thirdSumQuotient A N := by
-    apply stepThree_divided_interval ha3
-    simpa [len, V₁, V₂] using hQ
-  constructor
-  · intro x hx
-    by_contra hn
-    have hxsmall : x ≤ N / 9 := by omega
-    exact not_mem_of_le_thirdSum_interval hP hsub hI (mem_lowHalf.mp hx).1
-      (by omega) (mem_lowHalf.mp hx).2
-  · intro x hx hx3 hxthird
-    have hxlen : x ≤ 3 * len := by omega
-    exact not_mem_three_of_le_thirdSum_interval hP hsub hI
-      (mem_lowHalf.mp hx).1 hx3 hxlen (mem_lowHalf.mp hx).2
-
-/-- Unless the desired additive-constant bound already holds, the `B₂`
-dichotomy bootstraps the upper half to size at least `5N/24-O(1)`. -/
-lemma stepThree_bootstrap {A : Finset ℕ} {N a : ℕ}
-    (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
-    (hV₁ : (upperHalfResidue A N 1).Nonempty)
-    (hV₂ : (upperHalfResidue A N 2).Nonempty)
-    (htail : (N + 1) / 2 < 3 * (upperHalf A N).card)
-    (hdom : 2 * (upperHalf A N).card ≤
-      3 * ((upperHalfResidue A N 1).card + (upperHalfResidue A N 2).card))
-    (hcase3 : 6 * (highThird A N).card < N + 144)
-    (hmid : 2 * (middleSixth A N).card < (highThird A N).card + 3)
-    (ha3 : 3 ∣ a)
-    (hQ : natAP a 3 ((upperHalfResidue A N 1).card +
-      (upperHalfResidue A N 2).card - 1) ⊆
-        upperHalfResidue A N 1 + upperHalfResidue A N 2) :
-    3 * A.card ≤ N + 300 ∨
-      5 * N ≤ 24 * (upperHalf A N).card + 20000 := by
-  let L := lowHalf A N
-  let V := upperHalf A N
-  let Y := middleSixth A N
-  let H := highThird A N
-  let B := stepThreeImage A N
-  let Bₗ := stepThreeImageLeft A N
-  let Bᵣ := stepThreeImageRight A N
-  obtain ⟨hsmall, hno3⟩ := stepThree_small_exclusions hP hsub hV₁ hV₂
-    htail hdom ha3 hQ
-  have hBcard := stepThreeImage_card hP hno3
-  change B.card = L.card at hBcard
-  have hBpart := card_stepThreeImage_left_add_right A N
-  change Bₗ.card + Bᵣ.card = B.card at hBpart
-  have hBLcap := stepThree_left_card_le hsmall hno3
-  change 36 * Bₗ.card ≤ N + 72 at hBLcap
-  have hLV := card_lowHalf_add_upperHalf hsub
-  change L.card + V.card = A.card at hLV
-  have hYH := card_middleSixth_add_highThird hsub
-  change Y.card + H.card = V.card at hYH
-  have hVcard : V.card = Y.card + H.card := hYH.symm
-  change 6 * H.card < N + 144 at hcase3
-  change 2 * Y.card < H.card + 3 at hmid
-  rcases stepThree_image_dichotomy hP hsub hsmall with hright | hwhole
-  · change 2 * Bᵣ.card + H.card ≤ N / 3 + 12 at hright
-    by_cases hdone : 3 * A.card ≤ N + 300
-    · exact Or.inl hdone
-    · right
-      rw [hVcard]
-      omega
-  · change B.card + H.card ≤ N / 4 + 24 at hwhole
-    left
-    omega
 
 lemma three_mul_card_nonthree_le {S : Finset ℕ} {L U : ℕ}
     (hI : S ⊆ Icc L U) (h3 : ∀ z ∈ S, z % 3 ≠ 0) :
@@ -11038,7 +10002,6 @@ theorem erdos_13_bedert : ∃ C : ℝ, ∀ N : ℕ, ∀ A ⊆ Icc 1 N, IsForbidd
   have h' : (3 : ℝ) * (A.card : ℝ) ≤ (N : ℝ) + C := by
     exact_mod_cast h
   nlinarith
-
 
 end Erdos13
 

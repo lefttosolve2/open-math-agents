@@ -85,22 +85,9 @@ def zP {r:ℕ} (M:zB V r) (p:PM V):Prop:=∀ e∈ M.val,z5 e p
 noncomputable def kU {r:ℕ} (M:zB V r):PM V→ℝ:=by classical exact fun p=>if zP M p then 1 else 0
 def qw (r:ℕ):Submodule ℝ (PM V→ℝ):=Submodule.span ℝ (Set.range (kU (V:=V) (r:=r)))
 def zh {V:Type*} [DecidableEq V] (S:Finset V) (p:PM V):Prop:=∀ u∈ S,p.val u∈ S
-lemma cM (r:PM V) (x w:V):w∈({x,r.val x}:Finset V)↔r.val w∈({x,r.val x}:Finset V):=by
- simp only[mem_insert,mem_singleton]
- exact ⟨by rintro (rfl | rfl); exact Or.inr rfl; exact Or.inl (zf r x),
-        by rintro (h | h);exact Or.inr (zX r h).symm;exact Or.inl (r.val.injective h)⟩
-lemma d5 (r:PM V) (x y w:V):w∈({x,r.val x,y,r.val y}:Finset V)↔r.val w∈({x,r.val x,y,r.val y}:Finset V):=by
- have:({x,r.val x,y,r.val y}:Finset V)={x,r.val x} ∪ {y,r.val y}:=by ext z;simp only[mem_insert,mem_singleton,mem_union];tauto
- rw[this,mem_union,mem_union];exact or_congr (cM r x w) (cM r y w)
 def wW (p:PM V) {S:Finset V} (hS:∀ w,w∈ S↔p.val w∈ S):PM {w // w∉ S}:=
  ⟨Equiv.Perm.subtypePerm p.val fun w=>not_congr (hS w).symm,
   ⟨by ext w;exact zf p w.1,fun w h=>qC p w.1 (congr_arg Subtype.val h)⟩⟩
-def d6 (r:PM V) (x y:V) (hxy:x≠y) (hrxy:r.val x≠y):Fin 4≃{w:V // w∈({x,r.val x,y,r.val y}:Finset V)}:=
- have h1:=qC r x;have h2:=qC r y;have h3:r.val y≠x:=fun h=>hrxy (zX r h);have h4:r.val y≠r.val x:=fun h=>hxy (r.val.injective h).symm
- ⟨fun i => match i with | ⟨0, _⟩ => ⟨x, by simp⟩ | ⟨1, _⟩ => ⟨r.val x, by simp⟩ | ⟨2, _⟩ => ⟨y, by simp⟩ | ⟨3, _⟩ => ⟨r.val y, by simp⟩,
-  fun ⟨w,_⟩=>if w=x then 0 else if w=r.val x then 1 else if w=y then 2 else 3,
-  fun i=>by fin_cases i<;>simp[h1,hxy.symm,hrxy.symm,h3,h4,h2],
-  fun ⟨w,hw⟩=>by simp only[mem_insert,mem_singleton] at hw;rcases hw with rfl | rfl | rfl | rfl<;>simp[h1,hxy.symm,hrxy.symm,h3,h4,h2]⟩
 end cd_Vdec
 noncomputable instance instFintypePMatch (V:Type*) [Fintype V] [DecidableEq V] (r:ℕ):Fintype (zB V r):=Fintype.ofFinite _
 section cd_a
@@ -357,25 +344,6 @@ lemma kC {n:ℕ} (hcard:Fintype.card V=2*n) {μ:Multiset ℕ} (hsum:μ.sum=n) (h
  rw[show (univ.filter fun u:V=>q.val u=p.val u)=(p.val*q.val).supportᶜ by
    ext u;simp only[mem_filter,mem_univ,true_and,mem_compl,Equiv.Perm.mem_support,not_not];exact (z8 p q u).symm,
    card_compl,x0 hcard hsum hpos hrel]
-lemma wJ (r p:PM V) (x u v:V) (hp:p.val u=v):∃ π:Equiv.Perm V,zq π r=p∧π x=u∧π (r.val x)=v:=by
- subst hp;have h0:=qC r x;have h1:=qC p u;let S1:Finset V:={x,r.val x};let S2:Finset V:={u,p.val u}
- let f:{w // w∈ S1}≃{w // w∈ S2}:=
-   ⟨fun w => if w.1 = x then ⟨u, by simp [S2]⟩ else ⟨p.val u, by simp [S2]⟩, fun w => if w.1 = u then ⟨x, by simp [S1]⟩ else ⟨r.val x, by simp [S1]⟩,
-    fun ⟨w,hw⟩=>by simp only[S1,mem_insert,mem_singleton] at hw;rcases hw with rfl | rfl<;>simp[h0,h1],
-    fun ⟨w,hw⟩=>by simp only[S2,mem_insert,mem_singleton] at hw;rcases hw with rfl | rfl<;>simp[h0,h1]⟩
- obtain ⟨π,hπp,hπS⟩:=kO r p S1 S2 (cM r x) (cM p u) f fun ⟨w,hw⟩=>by
-   simp only[S1,mem_insert,mem_singleton] at hw;rcases hw with rfl | rfl<;>simp[f,h0,zf]
- exact ⟨π,hπp,by simpa [f] using hπS x (by simp[S1]),by simpa [f,h0] using hπS (r.val x) (by simp[S1])⟩
-lemma y5 (r q:PM V) (x y u v:V) (hxy:x≠y) (hrxy:r.val x≠y) (huv:u≠v) (hquv:q.val u≠v):∃ π:Equiv.Perm V,zq π r=q∧π x=u∧π y=v:=by
- let S1:Finset V:={x,r.val x,y,r.val y};let S2:Finset V:={u,q.val u,v,q.val v};let e1:=d6 r x y hxy hrxy;let e2:=d6 q u v huv hquv;let f:=e1.symm.trans e2
- have hi:∀ i,f (e1 i)=e2 i:=fun i=>congr_arg e2 (e1.symm_apply_apply i)
- obtain ⟨π,hπq,hπS⟩:=kO r q S1 S2 (d5 r x y) (d5 q u v) f fun w=>by
-   obtain ⟨i,rfl⟩:=e1.surjective w;rw[hi i];fin_cases i<;>dsimp only
-   · rw[show (⟨r.val (e1 ⟨0,by omega⟩).1,_⟩:{w // w∈ S1})=e1 1 from rfl,hi 1];rfl
-   · rw[show (⟨r.val (e1 ⟨1,by omega⟩).1,_⟩:{w // w∈ S1})=e1 0 from Subtype.ext (zf r x),hi 0];exact zf q u
-   · rw[show (⟨r.val (e1 ⟨2,by omega⟩).1,_⟩:{w // w∈ S1})=e1 3 from rfl,hi 3];rfl
-   · rw[show (⟨r.val (e1 ⟨3,by omega⟩).1,_⟩:{w // w∈ S1})=e1 2 from Subtype.ext (zf r y),hi 2];exact zf q v
- exact ⟨π,hπq,(hπS x (e1 0).2).trans (congr_arg Subtype.val (hi 0)),(hπS y (e1 2).2).trans (congr_arg Subtype.val (hi 2))⟩
 noncomputable def xy (m k:ℕ):Matrix (PM V) (PM V) ℝ:=by
  classical exact fun p q=>(1/((m.choose k:ℝ)*(zA k:ℝ))) *
    ∑ S∈(univ:Finset V).powersetCard (2*k),if zh S p∧zh S q∧(∀ u∉ S,q.val u=p.val u) then (1:ℝ) else 0
@@ -415,43 +383,6 @@ lemma x3 {n:ℕ} (hcard:Fintype.card V=2*n) (μ:Multiset ℕ) (c:ℝ):(zO (V:=V)
 end cd_val
 lemma vX {n:ℕ} (μ:Multiset ℕ) (p q:OMA.S_arxiv_2510_17135.Matching n):zj μ p q↔OMA.S_arxiv_2510_17135.Related μ p q:=by simp[zj,OMA.S_arxiv_2510_17135.Related]
 lemma bi {n:ℕ} (μ:Multiset ℕ):zO (V:=Fin (2*n)) μ=OMA.S_arxiv_2510_17135.adjacency μ:=by ext p q;classical simp[zO,OMA.S_arxiv_2510_17135.adjacency,vX]
-lemma gE {n:ℕ} (hn:2≤ n) (μ:Multiset ℕ) (hsum:μ.sum=n) (hpos:∀ t∈ μ,0 < t) (u v:Fin (2*n)) (huv:u≠v) (p q:OMA.S_arxiv_2510_17135.Matching n) (hp:p.val u=v) (hq:q.val u≠v):(OMA.S_arxiv_2510_17135.neighborsWithEdge μ p u v:ℝ)-(OMA.S_arxiv_2510_17135.neighborsWithEdge μ q u v:ℝ)=(zW n μ:ℝ)*(((2*(n:ℝ)-1)*(μ.count 1:ℝ)-(n:ℝ))/(2*(n:ℝ)*((n:ℝ)-1))):=by
- classical
- have hc:=Fintype.card_fin (2*n)
- let N (r:PM (Fin (2*n))) x y:=(univ.filter fun s:PM (Fin (2*n))=>zj μ r s∧s.val x=y).card
- have h8:∀ r:PM (Fin (2*n)),OMA.S_arxiv_2510_17135.neighborsWithEdge μ r u v=N r u v:=fun r=>by
-   simp only[OMA.S_arxiv_2510_17135.neighborsWithEdge,N];rw[← Set.ncard_coe_finset];congr 1;ext s;simp[vX]
- rw[h8 p,h8 q];let a:=N p u v;let b:=N q u v
- have h0:∀ {r1 r2:PM _} {x1 y1 x2 y2} (π:Equiv.Perm _),zq π r1=r2→ π x1=x2→ π y1=y2→ N r1 x1 y1=N r2 x2 y2:=
-   fun π hr hx hy=>card_bij (fun s _=>zq π s)
-     (fun s hs=>by rcases mem_filter.mp hs with ⟨_,h1,h2⟩;exact mem_filter.mpr ⟨mem_univ _,hr ▸ (ki π μ _ s).2 h1,by rw[pmCongr_apply_val,π.symm_apply_eq.2 hx.symm,h2,hy]⟩)
-     (fun _ _ _ _ h=>(zq π).injective h)
-     (fun s hs=>by rcases mem_filter.mp hs with ⟨_,h1,h2⟩;exact ⟨(zq π).symm s,mem_filter.mpr ⟨mem_univ _,by rw[← ki π,hr,(zq π).apply_symm_apply];exact h1,by change π.symm (s.val (π _))=_;rw[hx,h2,π.symm_apply_eq.2 hy.symm]⟩,(zq π).apply_symm_apply s⟩)
- have ha:∀ r x,N r x (r.val x)=a:=fun r x=>let ⟨π,h1,h2,h3⟩:=wJ r p x u v hp;h0 π h1 h2 h3
- have hb:∀ r x y,x≠y→ r.val x≠y→ N r x y=b:=fun r x y h1 h2=>let ⟨π,h3,h4,h5⟩:=y5 r q x y u v h1 h2 huv hq;h0 π h3 h4 h5
- have h9:(2*n)*a=(2*μ.count 1)*zW n μ:=by
-   rw[← show ∑ x:Fin (2*n),N p x (p.val x)=(2*n)*a by simp[ha]]
-   simp_rw[N,card_filter];rw[sum_comm]
-   rw[sum_congr rfl fun s _=>show (∑ x,if zj μ p s∧s.val x=p.val x then 1 else 0)=if zj μ p s then 2*μ.count 1 else 0 by
-     by_cases hrel:zj μ p s;· simp only[hrel,true_and,ite_true,← card_filter];exact kC hc hsum hpos hrel
-     · simp[hrel],sum_ite,sum_const_zero,add_zero,sum_const,smul_eq_mul,zJ hc μ p,mul_comm]
- have h6:a+(2*n-2)*b=zW n μ:=by
-   rw[← show ∑ y∈ univ.erase u,N q u y=zW n μ by
-     rw[← zJ hc μ q];simp_rw[N,card_filter];rw[sum_comm]
-     exact sum_congr rfl fun s _ => by by_cases hrel : zj μ q s; · simp only [hrel, true_and, ite_true, sum_ite_eq]; simp [qC s u]
-                                       · simp[hrel],
-     ← add_sum_erase _ _ (mem_erase.mpr ⟨qC q u,mem_univ _⟩)]
-   congr 1;· exact (ha q u).symm
-   · rw [sum_congr rfl fun y hy => by simp only [mem_erase, mem_univ, and_true] at hy; exact hb q u y hy.2.symm hy.1.symm,
-       sum_const,smul_eq_mul,card_erase_of_mem (mem_erase.mpr ⟨qC q u,mem_univ _⟩),card_erase_of_mem (mem_univ _),card_univ,hc];congr 1
- have hd:(n:ℝ)*a=μ.count 1*zW n μ:=by exact_mod_cast Nat.eq_of_mul_eq_mul_left (by norm_num:0 < 2) (by linarith:2*(n*a)=2*(μ.count 1*zW n μ))
- have he:(a:ℝ)+(2*(n:ℝ)-2)*b=zW n μ:=by
-   have:=congr_arg (Nat.cast (R:=ℝ)) h6;rw[Nat.cast_add,Nat.cast_mul,Nat.cast_sub (by omega:2≤2*n)] at this;push_cast at this;linarith
- have h7:2*(n:ℝ)*((n:ℝ)-1)≠0:=by
-   have:(2:ℝ)≤ n:=by exact_mod_cast hn
-   have:(0:ℝ) < (n:ℝ)-1:=by linarith
-   positivity
- rw[← mul_div_assoc,eq_div_iff h7];nlinarith
 end CoreDefsBody
 end
 section
@@ -1427,11 +1358,9 @@ section M1
 open Finset Equiv Submodule
 abbrev m1S:=@swap_apply_of_ne_of_ne
 abbrev gZ:=@zF
-abbrev g0:=@ka
 abbrev li:=@qM
 abbrev dS:=@kb
 abbrev dZ:=@qg
-abbrev ge:=@kg
 abbrev bk:=@zu
 abbrev d8:=@zv
 abbrev fH:=@zC
@@ -1524,17 +1453,9 @@ lemma gI {A:Matrix α α ℝ} (hA:A.transpose=A) (W:Submodule ℝ (α->ℝ)) (hW
   nlinarith
  rcases eq_or_lt_of_le hM with rfl | hMp;· nlinarith[h 1,bk u]
  · nlinarith[h M]
-lemma lR [DecidableEq α] {A:Matrix α α ℝ} (hA:A.transpose=A) (W:Submodule ℝ (α->ℝ)) (hW:∀ x∈W,A.mulVec x∈W) {c:ℝ} (hq:∀ x∈W,zg A x=c*zc x) {x:α->ℝ} (hx:x∈W):A.mulVec x=c•x:=by
- let B:Matrix α α ℝ:=A-c•1;have qJ:B.transpose=B:=by simp[B,hA]
- have hB (y):B.mulVec y=A.mulVec y-c•y:=by simp[B,Matrix.sub_mulVec,Matrix.smul_mulVec]
- have h0:=gI qJ W (fun y hy=>by rw[hB];exact m1I (hW y hy) (m1Z _ c hy)) le_rfl
-  (fun y hy=>by have h0':zg B y=0:=(by have:=hq y hy;rw[zg] at this;rw[zg,hB,dotProduct_sub,m1Q,m1t,←d8];linarith);simp[h0']) hx
- exact sub_eq_zero.mp (hB x▸(g5 _).mp (le_antisymm (by linarith) (bk _)))
 end M1g
 lemma ln (r:ℕ) {n r':ℕ} (hc:Fintype.card V=2*n) (hr:r'<=r) (jj:r<=n) {A:Matrix (PM V) (PM V) ℝ} (qI:A.transpose=A) (hA:∀ y∈qw r,A.mulVec y∈qw r) {x:PM V->ℝ} (hx:x∈zm r'):∃ x1 xp,x1∈qw r/\x1∈zm r'/\xp∈zm r/\x=x1+xp/\zg A x=zg A x1+zg A xp/\zc x=zc x1+zc xp:=by
  obtain⟨x1,hx1,xp,jL,rfl⟩:=g4 (qw r) x;have hp:xp∈zm r:=(dT r xp).mpr jL;exact⟨x1,xp,hx1,by rw[show x1=(x1+xp)-xp by abel];exact m1I hx (li hc hr jj hp),hp,rfl,lj qI (qw r) hA hx1 jL,gf (by rw[m1y];exact jL x1 hx1)⟩
-abbrev gJ (r:ℕ) {n r':ℕ} (hc:Fintype.card V=2*n) (hr:r'<=r) (jj:r<=n) (μ:Multiset ℕ) {x:PM V->ℝ} (hx:x∈zm r'):=
- ln r hc hr jj (dZ μ) (gZ hc jj (ge μ)) hx
 lemma m1F {k m:ℕ} (hc:Fintype.card V=2*k) (hm:k=m+1) (e:xx V):Fintype.card {w:V // w∉e.1}=2*m:=by
  rw[Fintype.card_subtype_compl,Fintype.card_coe,e.2,hc];omega
 lemma lS {k:ℕ} (hc:Fintype.card V=2*k) {c:ℝ} {f:PM V->ℝ} (hf:f=fun _=>c) (h0:f∈zm 0):c=0:=by
@@ -1880,8 +1801,6 @@ lemma l1 {k r:ℕ} (hc:Fintype.card V=2*k) (hrk:r<k) (o:V) (S:Submodule ℝ (PM 
  exact sub_eq_zero.mp ((g5 d).mp (by rw[d8];exact hdo d (q0 x hx)))
 open Classical in
 noncomputable def fC (a b:V):PM V->ℝ:=fun p=>if p.1 a=b then 1 else 0
-open Classical in
-noncomputable def d3 (o v a b:V):PM V->ℝ:=fun p=>if p.1 o=v/\p.1 a=b then 1 else 0
 omit [Fintype V] in
 lemma bU {a b:V} (hab:a≠b):fC a b=kU (m1w ⟨{a,b},card_pair hab⟩):=by
  classical
@@ -1976,27 +1895,6 @@ lemma mG:∀ {k:ℕ} {V:Type u} [Fintype V] [DecidableEq V],Fintype.card V=2*k->
 lemma mH {V:Type u} [Fintype V] [DecidableEq V] {k:ℕ} (hc:Fintype.card V=2*k) (hk:3<=k) (o:V) {x:PM V->ℝ} (hx:x∈zm 0):zc ((m1n o).mulVec x)<=(2*(k:ℝ)-4)^2*zc x:=by
  have:(3:ℝ)<=k:=by exact_mod_cast hk
  exact gI (m1A o) (zm 0) (fun _=>m1v o 0) (by linarith) (fun y hy=>⟨by nlinarith[mF hc (by omega) o y,bk y],mG hc (by omega) o hy⟩) hx
-lemma l5 {k:ℕ} (hc:Fintype.card V=2*k) (hk:1<=k):(fun _:PM V=>(1:ℝ))∈qw 1:=
- wt hc hk (m1h ⟨⟨(∅:Finset (Finset V)),by simp⟩,by ext p;simp[kU,zP]⟩)
-lemma l6 {k:ℕ} (hc:Fintype.card V=2*k) (hk:2<=k) {x:PM V->ℝ} (hx1:x∈qw 1) (hx0:x∈zm 0):(zO {k}).mulVec x=-(zW (k-1) {k-1}:ℝ)•x:=by
- let v':ℝ:=zW (k-1) {k-1}
- obtain⟨c,h⟩:=l2 (A:=zO {k}) (v:=v') (by
-  rintro _ ⟨M,rfl⟩;let e:=m1M.symm M;have jB:M=m1w e:=(m1M.apply_symm_apply M).symm;obtain⟨a,ha⟩:=card_pos.mp (by rw[e.2];omega:0<e.1.card)
-  let c0:ℝ:=(∑ p,kU M p)/(zA k:ℝ);let f:=kU M-fun _=>c0;have jn:(Fintype.card (PM V):ℝ)=(zA k:ℝ):=by exact_mod_cast kI k hc
-  have h6:(zA k:ℝ)≠0:=ne_of_gt (m10 k);have hf0:f∈zm 0:=by rw[bG];simp only[f,gy,g3,fA,f3,m1N,jn,c0];field_simp;ring
-  have qh:f∈dn 1 a:=m1I (m1h ⟨M,m1g.mpr ⟨e.1,by rw[jB];simp[m1w],ha⟩,rfl⟩) (by convert m1Z (dn 1 a) c0 (g8 a) using 1;ext p;simp)
-  have qH:(zO {k}).mulVec f=-v'•f:=by rw[(gL hc hk a).1,←m1x,m14 hc a qh hf0,lN,l4 hc hk a qh];simp[v',neg_smul]
-  exact⟨((zW k {k}:ℝ)+v')*c0,by rw[show kU M=f+fun _=>c0 by ext p;simp[f],m1k,qH,x3 hc {k} c0];ext p;simp;ring⟩) hx1
- have jV:=lS hc h (m1T (g0 hc (by omega) (dZ _) (ge _) x hx0) (m1Z _ v' hx0));ext p;have:=m12 h p;simp[jV,v'] at this ⊢;linarith
-lemma mI {k:ℕ} (hc:Fintype.card V=2*k) (hk:2<=k) (e:xx V) {x:PM V->ℝ} (hx:x∈qw 1):ze e x∈qw 1:=span_induction (by
- rintro _ ⟨M,rfl⟩;let f:=m1M.symm M;have j6:M=m1w f:=(m1M.apply_symm_apply M).symm
- classical
- by_cases jb:f=e
- · rw[show ze e (kU M)=fun _=>1 from funext fun p'=>by simp[ze,j6,jb,kU,m1X,((zk e).symm p').2]];exact l5 (m1F hc (by omega:k=k-1+1) e) (by omega)
- · by_cases hd:Disjoint e.1 f.1
-   · rw[show ze e (kU M)=kU (m1w (fB e f.2 hd)) from funext fun p'=>by simp only[ze,j6,kU,m1X,ls e f.2 hd]];exact m1h ⟨_,rfl⟩
-   · rw[show ze e (kU M)=0 from funext fun p'=>by simp only[ze,j6,kU,m1X,Pi.zero_apply];exact if_neg fun h=>let ⟨u,jk,hu2⟩:=lO.mp hd;jb (m1a ((fz f.2 _ h hu2).trans (fz e.2 _ ((zk e).symm p').2 jk).symm))];exact zero_mem _)
- (zero_mem _) (fun _ _ _ _=>m1T) (fun c _ _=>m1Z _ c) hx
 end M1d
 lemma vv {V:Type*} [Fintype V] [DecidableEq V] {k:ℕ} (hcard:Fintype.card V=2*k) (hk:2≤ k) {x:PM V→ℝ} (hx:x∈ zm 0):zc ((zO ({k}:Multiset ℕ)).mulVec x)≤((zW k {k}:ℝ)/(2*((k:ℝ)-1)))^2*zc x:=by
  induction k generalizing V with
@@ -2026,277 +1924,10 @@ lemma vr {V:Type*} [Fintype V] [DecidableEq V] {k:ℕ} (hcard:Fintype.card V=2*k
  lm (div_nonneg (gG _) (by have:(2:ℝ)<=k:=(by exact_mod_cast hk);linarith)) (vv hcard hk hx)
 section M1e
 variable {V:Type*} [Fintype V] [DecidableEq V]
-def f5 (o:V):Submodule ℝ (PM V->ℝ):=qw 1⊔dn 2 o
-omit [Fintype V] in
-lemma c9 (o v a b:V):d3 o v a b=d3 o v b a:=by
- classical
- ext p;simp only[d3];exact if_congr (and_congr_right fun _=>⟨fa p,fa p⟩) rfl rfl
-omit [Fintype V] in
-lemma cO {o v a b:V} (hov:o≠v) (hoa:o≠a) (hob:o≠b) (hva:v≠a) (hvb:v≠b) (hab:a≠b):d3 o v a b∈dn 2 o:=by
- classical
- let e1:Finset V:={o,v};let e2:Finset V:={a,b}
- have hd:Disjoint e1 e2:=by simp[e1,e2,hoa.symm,hob.symm,hva.symm,hvb.symm]
- have hne:e1≠e2:=fun h=>by have hm:o∈e2:=(by rw[←h];simp[e1]);simp[e2,hoa,hob] at hm
- let M:zB V 2:=⟨{e1,e2},card_pair hne,fun g hg=>by rcases fI.mp hg with rfl | h;exact card_pair hov;rw[m1C.mp h];exact card_pair hab,
-  fun _ h1 _ h2 hn=>by rcases fI.mp h1 with rfl | h1<;>rcases fI.mp h2 with rfl | h2;exact(hn rfl).elim;rw[m1C.mp h2];exact hd;rw[m1C.mp h1];exact hd.symm;exact(hn (by rw[m1C.mp h1,m1C.mp h2])).elim⟩
- exact m1h ⟨M,m1g.mpr ⟨e1,mem_insert_self _ _,by simp[e1]⟩,funext fun p=>by simp[d3,kU,zP,M,e1,e2,dm hov,dm hab]⟩
-omit [Fintype V] in
-lemma dG {o:V} {M:zB V 2} (hu:o∈M.1.biUnion id):∃ v a b,o≠v/\o≠a/\o≠b/\v≠a/\v≠b/\a≠b/\kU M=d3 o v a b:=by
- classical
- rcases m1g.mp hu with ⟨e0,hC,hI⟩;obtain⟨v,jm,h7⟩:=gK (M.2.2.1 e0 hC) hI;obtain⟨e1,jr,j5⟩:=gK M.2.1 hC
- have js:e1∈M.1:=by rw[j5];simp
- obtain⟨a,b,jS,he1⟩:=card_eq_two.mp (M.2.2.1 e1 js);have hD {p q:V} (hp:p∈e0) (hq:q∈e1):p≠q:=fun h=>m1R.mp (M.2.2.2 hC js jr.symm) hp (h▸hq)
- exact⟨v,a,b,jm.symm,hD hI (by rw[he1];simp),hD hI (by rw[he1];simp),hD (by rw[h7];simp) (by rw[he1];simp),hD (by rw[h7];simp) (by rw[he1];simp),jS,funext fun p=>by simp[kU,zP,d3,j5,h7,he1,dm jm.symm,dm jS]⟩
-lemma dH {o v a b:V} (hov:o≠v) (hoa:o≠a) (hob:o≠b) (hva:v≠a) (hvb:v≠b) (hab:a≠b):(m1n o).mulVec (d3 o v a b)=fC a b-d3 o v a b+d3 o b a v+d3 o a v b:=by
- classical
- ext p;rw[gh];simp only[gH,gy,d3,fC]
- have hq (w:V) (hw:w≠o):(zq (swap (p.1 o) w) p).1 o=w:=by simp[m1S (qC p o).symm hw.symm]
- rw[m1b rfl fun w hw=>by rw[hq w (m1f.mp (m1f.mp hw).2).1]]
- by_cases hv:p.1 o=v
- · rw[sum_eq_zero fun w hw=>if_neg fun h=>(m1f.mp hw).1 (hv▸h.1),hv];simp[hva,hvb]
- · rw[gx v (fun _ _ hn=>if_neg fun h=>hn h.1) (fun hn=>absurd (m1f.mpr ⟨Ne.symm hv,m1f.mpr ⟨hov.symm,m1d _⟩⟩) hn)]
-   simp only[true_and,d9,m1H,←(swap (p.1 o) v).eq_symm_apply]
-   by_cases ha:p.1 o=a
-   · rw[ha,m1o,m1S hab.symm hvb.symm];have hpa:p.1 a≠b:=fun h=>hob ((fa p ha).symm.trans h);simp[hpa,hab]
-   · by_cases hb:p.1 o=b
-     · rw[hb,m1S hab hva.symm,m1o];have hpa:p.1 a≠b:=fun h=>hoa ((fa p hb).symm.trans (fa p h));simp[hpa,hab.symm]
-     · rw[m1S (Ne.symm ha) hva.symm,m1S (Ne.symm hb) hvb.symm];simp[hv,ha,hb]
-lemma l7 (o:V) {x:PM V->ℝ} (hx:x∈f5 o):(m1n o).mulVec x∈f5 o:=by
- rcases mem_sup.mp hx with ⟨y,hy,z,hz,rfl⟩;rw[m1k]
- refine m1T (mem_sup_left (m1E o 1 hy)) (span_induction (by
-  rintro _ ⟨M,hu,rfl⟩;obtain⟨v,a,b,hov,hoa,hob,hva,hvb,hab,hM⟩:=dG hu
-  rw[hM,dH hov hoa hob hva hvb hab]
-  exact m1T (m1T (m1I (mem_sup_left (bU hab▸m1h ⟨_,rfl⟩)) (mem_sup_right (cO hov hoa hob hva hvb hab))) (mem_sup_right (cO hob hoa hov hab.symm hvb.symm hva.symm))) (mem_sup_right (cO hoa hov hob hva.symm hab hvb)))
-  (by rw[Matrix.mulVec_zero];exact zero_mem _) (fun _ _ _ _ ha hb=>by rw[m1k];exact m1T ha hb) (fun c _ _ ha=>by rw[m1p];exact m1Z _ c ha) hz)
-lemma mJ (o:V) {x:PM V->ℝ} (hi:x∈f5 o) (hx1:x∈zm 1) : -2*zc x<=zg (m1n o) x/\zg (m1n o) x<=1*zc x:=by
- let P (y:PM V->ℝ):=(m1n o).mulVec ((m1n o).mulVec y)+(m1n o).mulVec y-(2:ℝ)•y
- have qd (a b):P (a+b)=P a+P b:=by simp only[P,m1k,smul_add];abel
- have qP (c:ℝ) (a):P (c•a)=c•P a:=by simp only[P,m1p,smul_comm (2:ℝ) c,smul_add,smul_sub]
- have qO (y) (hy:y∈f5 o):P y∈qw 1:=by
-  rcases mem_sup.mp hy with ⟨a,ha,b,hb,rfl⟩;rw[qd]
-  refine m1T (m1I (m1T (m1E o 1 (m1E o 1 ha)) (m1E o 1 ha)) (m1Z _ 2 ha)) (span_induction (by
-   rintro _ ⟨M,hu,rfl⟩;obtain⟨v,a,b,hov,hoa,hob,hva,hvb,hab,hM⟩:=dG hu
-   have h1:=dH hov hoa hob hva hvb hab
-   have h2:=dH hob hoa hov hab.symm hvb.symm hva.symm
-   have h3:=dH hoa hov hob hva.symm hab hvb
-   rw[c9 o a b v] at h2;rw[c9 o b v a] at h3
-   rw[show P (kU M)=(m1n o).mulVec (fC a b)+fC a v+fC v b by rw[hM];dsimp only[P];rw[h1];simp only[m1k,Matrix.mulVec_sub];rw[h1,h2,h3];ext p;simp;ring]
-   exact m1T (m1T (m1E o 1 (bU hab▸m1h ⟨_,rfl⟩)) (bU hva.symm▸m1h ⟨_,rfl⟩)) (bU hvb▸m1h ⟨_,rfl⟩))
-   (by simp[P]) (fun _ _ _ _ ha hb=>by rw[qd];exact m1T ha hb) (fun c _ _ ha=>by rw[qP];exact m1Z _ c ha) hb)
- have qN:P x=0:=(g5 (P x)).mp (by rw[d8];exact(dT 1 (P x)).mp (m1I (m1T (m1v o 1 (m1v o 1 hx1)) (m1v o 1 hx1)) (m1Z _ 2 hx1)) _ (qO x hi))
- let y:=(m1n o).mulVec x;have hd:zc y+zg (m1n o) x-2*zc x=0:=by
-  have:=m1G (dotProduct x) qN;simp only[P,dotProduct_sub,dotProduct_add,m1Q,dotProduct_zero,m1t] at this;rwa[fH (m1A o) x y,←d8,←d8] at this
- have hn (c:ℝ):0<=zc y+2*c*zg (m1n o) x+c^2*zc x:=by
-  have:=bk (y+c•x);rwa[show zc (y+c•x)=zc y+2*c*zg (m1n o) x+c^2*zc x by simp only[zc,zg,dotProduct,gH,gw,m1t,m1r,←m1z];exact m1b rfl fun _ _=>by dsimp[y];ring] at this
- constructor<;>nlinarith[hn (-1),hn 2]
-lemma l8 {k:ℕ} (hc:Fintype.card V=2*k) (hk:4<=k) (o:V) {x:PM V->ℝ} (hP:x∈qw 2) (hx1:x∈zm 1) : -2*zc x<=zg (m1n o) x/\zg (m1n o) x<=(2*(k:ℝ)-6)*zc x:=by
- obtain⟨xW,hi,xR,h8,rfl⟩:=g4 (f5 o) x;have j7:f5 o<=qw 2:=sup_le (wt hc (by omega)) (span_le.mpr (by rintro _ ⟨M,_,rfl⟩;exact m1h ⟨M,rfl⟩));have jQ:xR∈zm 1:=(dT 1 xR).mpr fun v hv=>h8 v (mem_sup_left hv);have jR:xW∈zm 1:=by rw[show xW=(xW+xR)-xR by abel];exact m1I hx1 jQ
- have jO:xR∈qw 2:=by rw[show xR=(xW+xR)-xW by abel];exact m1I hP (j7 hi)
- have hW:=mJ o hi jR
- rw[lj (m1A o) (f5 o) (fun _=>l7 o) hi h8,gf (by rw[m1y];exact h8 xW hi),
-   m17 (l1 hc (by omega:2 < k) o (f5 o) le_sup_right (fun _=>l7 o) jO h8)]
- have:(4:ℝ)<=k:=by exact_mod_cast hk
- constructor<;>(push_cast;nlinarith[bk xW,bk xR])
-lemma l9 (hc:Fintype.card V=2*3) (o:V) {x:PM V->ℝ} (hx:x∈zm 1):(m1n o).mulVec x=(-2:ℝ)•x:=
- lR (m1A o) (zm 1) (fun _=>m1v o 1) (fun y hy=>by
-  have hp:=g6 hc o y;have hn:=g7 hc (by omega) o y
-  have ht (e:{e:xx V // o∉e.1}):zg (m1n (⟨o,e.2⟩:{w:V // w∉e.1.1})) (ze e.1 y)=-zc (ze e.1 y):=by
-   rw[lC (m1F hc rfl e.1) ⟨o,e.2⟩,(bG _).mp (dS e.1 hy)];ring
-  simp_rw[ht,sum_neg_distrib] at hp;rw[hn] at hp;norm_num at hp;linarith) hx
-lemma ma (hc:Fintype.card V=2*4) (o:V) {x:PM V->ℝ} (hx:x∈zm 2):(m1n o).mulVec x=(-3:ℝ)•x:=
- lR (m1A o) (zm 2) (fun _=>m1v o 2) (fun y hy=>by
-  have hp:=g6 hc o y;have hn:=g7 hc (by omega) o y
-  have ht (e:{e:xx V // o∉e.1}):zg (m1n (⟨o,e.2⟩:{w:V // w∉e.1.1})) (ze e.1 y)=-2*zc (ze e.1 y):=
-   m17 (l9 (m1F hc rfl e.1) ⟨o,e.2⟩ (dS e.1 hy))
-  simp_rw[ht,←m1r] at hp;rw[hn] at hp;norm_num at hp;linarith) hx
-lemma mK (hc:Fintype.card V=2*4) {x:PM V->ℝ} (hx:x∈zm 2):(zO {4}).mulVec x=(-6:ℝ)•x:=by
- let o:V:=Classical.choice (m18.mp (by omega))
- rw[(gL hc (by omega) o).2,←m1x,lz o 2 fun v=>by
-  have jC:=m1F hc rfl (m1B o v);let u1:{w:V // w∉(m1B o v).1}:=Classical.choice (m18.mp (by rw[jC];omega))
-  rw[(gL jC (by omega) u1).2,←m1x,lz u1 (-1) fun v'=>by rw[lB (m1F jC rfl _) (dS _ (dS _ hx))];simp,
-    m1p,l9 jC u1 (dS _ hx),smul_smul];norm_num,m1p,ma hc o hx,smul_smul];norm_num
-lemma mb (hc:Fintype.card V=2*4) (o:V) {x:PM V->ℝ} (hx:x∈zm 1) : -3*zc x<=zg (m1n o) x/\zg (m1n o) x<=3*zc x:=by
- obtain⟨x2,xp,hP,h21,hO,rfl,hG,hj⟩:=lu 2 hc (by omega) (by omega) o hx;have h2:=l8 hc le_rfl o hP h21;rw[hG,hj,m17 (ma hc o hO)];norm_num at h2;constructor<;>nlinarith[bk x2,bk xp]
-lemma mL:∀ {k:ℕ} {V:Type u} [Fintype V] [DecidableEq V],Fintype.card V=2*k->5<=k->∀ (o:V) {x:PM V->ℝ},x∈zm 1→-(2*(k:ℝ)-6)*zc x<=zg (m1n o) x/\zg (m1n o) x<=(2*(k:ℝ)-6)*zc x:=by
- intro k;induction k with
- | zero=>intro _ _ _ _ hk;omega
- | succ m ih =>
-  intro V _ _ hc hk o x hx1
-  obtain⟨x2,xp,hP,h21,hO,rfl,hG,hj⟩:=lu 2 hc (by omega) (by omega) o hx1
-  have h2:=l8 hc (by omega) o hP h21
-  have jL:-(2*((m+1:ℕ):ℝ)-6)*zc xp<=zg (m1n o) xp/\zg (m1n o) xp<=(2*((m+1:ℕ):ℝ)-6)*zc xp:=by
-   by_cases hm:m=4
-   · subst hm;have ql:=lx hc (by omega) o (c:=-3) fun e=>(mb (m1F hc rfl e.1) ⟨o,e.2⟩ (dS e.1 hO)).1
-     have qj:=lw hc (by omega) o (c:=3) fun e=>(mb (m1F hc rfl e.1) ⟨o,e.2⟩ (dS e.1 hO)).2
-     norm_num at ql qj ⊢;constructor<;>linarith
-   · have ql:=lx hc (by omega) o (c:=-(2*(m:ℝ)-6)) fun e=>(ih (m1F hc rfl e.1) (by omega) ⟨o,e.2⟩ (dS e.1 hO)).1
-     have qj:=lw hc (by omega) o (c:=2*(m:ℝ)-6) fun e=>(ih (m1F hc rfl e.1) (by omega) ⟨o,e.2⟩ (dS e.1 hO)).2
-     have:(5:ℝ)<=m:=by exact_mod_cast (by omega:5<=m)
-     exact⟨m1j (by push_cast;nlinarith[bk xp]:((m:ℝ)-1)*(-(2*((m+1:ℕ):ℝ)-6)*zc xp)<=((m:ℝ)-1)*zg (m1n o) xp) (by linarith),
-            m1j (by push_cast;nlinarith[bk xp]:((m:ℝ)-1)*zg (m1n o) xp<=((m:ℝ)-1)*((2*((m+1:ℕ):ℝ)-6)*zc xp)) (by linarith)⟩
-  have:(4:ℝ)<=m:=by exact_mod_cast (by omega:4<=m)
-  rw[hG,hj];constructor<;>(push_cast at *;nlinarith[bk x2])
-open Classical in
-lemma mM {k:ℕ} (z:PM V->ℝ):∑ o:V,zc ((m1K o k).mulVec z)=2*∑ e:xx V,zc ((zO {k-1}).mulVec (ze e z)):=by
- simp_rw[ly,lp (f:=fun e=>zc ((zO {k-1}).mulVec (ze e z)))];exact lT _
-def g9 (e:xx V) (f':xx {w:V // w∉e.1}):zB V 2:=
- let f:=f'.1.image Subtype.val
- have hd:Disjoint e.1 f:=m1R.mpr fun _ hu h=>by rcases m1s.mp h with ⟨w,_,rfl⟩;exact w.2 hu
- have h6:e.1≠f:=fun h=>by obtain⟨u,hu⟩:=card_pos.mp (by rw[e.2];omega:0 < e.1.card);exact m1R.mp hd hu (by rwa[←h])
- ⟨{e.1,f},card_pair h6,fun g hg=>by rcases fI.mp hg with rfl | h;exact e.2;rw[m1C.mp h,m1V _ m13,f'.2],
-  fun _ h1 _ h2 h=>by rcases fI.mp h1 with rfl | h1<;>rcases fI.mp h2 with rfl | h2;exact(h rfl).elim;rw[m1C.mp h2];exact hd;rw[m1C.mp h1];exact hd.symm;exact(h (by rw[m1C.mp h1,m1C.mp h2])).elim⟩
-open Classical in
-lemma mN (z:PM V->ℝ):∑ e:xx V,zc (xc 1 (ze e z))=2*zg (xS 2) z:=by
- have h1 (e:xx V):zc (xc 1 (ze e z))=∑ M:zB V 2,if e.1∈M.1 then (xc 2 z M)^2 else 0:=by
-  rw[zc,←m1M.sum_comp,←m1O]
-  refine sum_bij (fun f' _=>g9 e f') (fun _ _=>m1e.mpr ⟨m1d _,mem_insert_self _ _⟩) (fun f1 _ f2 _ he=>by
-   have hT (f':xx {w:V // w∉e.1}):e.1∉({f'.1.image Subtype.val}:Finset (Finset V)):=fun h=>by obtain⟨u,hu⟩:=card_pos.mp (by rw[e.2];omega:0 < e.1.card);rcases m1s.mp (by rw[←m1C.mp h];exact hu) with ⟨w,_,rfl⟩;exact w.2 hu
-   have hs:=m1G (·.erase e.1) (m1G Subtype.val he);change ({e.1,f1.1.image Subtype.val}:Finset (Finset V)).erase e.1=({e.1,f2.1.image Subtype.val}:Finset (Finset V)).erase e.1 at hs
-   rw[erase_insert (hT f1),erase_insert (hT f2)] at hs;exact m1a (image_injective m13 (singleton_injective hs)))
-   (fun M hM=>by
-    have jt:=(m1e.mp hM).2;obtain⟨f,jb,j5⟩:=gK M.2.1 jt;have jD:f∈M.1:=(by rw[j5];simp);have hd:=M.2.2.2 jt jD jb.symm;refine⟨fB e (M.2.2.1 f jD) hd,m1d _,m1a ?_⟩;change ({e.1,(fB e (M.2.2.1 f jD) hd).1.image Subtype.val}:Finset (Finset V))=M.1
-    rw[show (fB e (M.2.2.1 f jD) hd).1.image Subtype.val=f by ext u;simp only[fB,m1s,m1e,m1d,true_and];exact⟨by rintro⟨w,hw,rfl⟩;exact hw,fun hu=>⟨⟨u,disjoint_right.mp hd hu⟩,hu,rfl⟩⟩,j5])
-   fun f' _=>m1G (·^2) (by
-    let f:=f'.1.image Subtype.val;have hd:Disjoint e.1 f:=m1R.mpr fun _ hu h=>by rcases m1s.mp h with ⟨w,_,rfl⟩;exact w.2 hu
-    have jh:f.card=2:=(by rw[m1V _ m13,f'.2]);change ∑ p',kU (m1w f') p'*z ((zk e).symm p').1=∑ p,kU (g9 e f') p*z p;simp only[kU,m1X]
-    rw[show (∑ p',(if z5 f'.1 p' then (1:ℝ) else 0)*z ((zk e).symm p').1)=∑ p',(if z5 f ((zk e).symm p').1 then (1:ℝ) else 0)*z ((zk e).symm p').1 from
-      m1b rfl fun p' _=>by rw[ls e jh hd p',show fB e jh hd=f' from m1a (by ext w;simp[fB,f,w.2])],f4 e (fun p=>(if z5 f p then (1:ℝ) else 0)*z p)]
-    exact m1b rfl fun p _=>by rw[show zP (g9 e f') p↔z5 e.1 p/\z5 f p by simp[zP,g9,f]];by_cases h1:z5 e.1 p<;>by_cases h2:z5 f p<;>simp[h1,h2])
- simp_rw[h1];rw[sum_comm,kX,zc,m1r];exact m1b rfl fun M _=>by
-  rw[←m1O,fA,m1N,show (univ.filter (fun e:xx V=>e.1∈M.1)).card=2 by rw[card_bij (fun e _=>e.1) (fun _ he=>(m1e.mp he).2) (fun _ _ _ _ h=>m1a h) (fun f hf=>⟨⟨f,M.2.2.1 f hf⟩,m1e.mpr ⟨m1d _,hf⟩,rfl⟩),M.2.1]];norm_num
-lemma lD:zW 4 {4}=48:=by rw[m1L (by omega:1<=3),m1L (by omega:1<=2),kM]
-lemma mc:zW 5 {5}=384:=by rw[m1L (by omega:1<=4),lD]
-abbrev lE:Prop:=∀ {W:Type u} [Fintype W] [DecidableEq W],Fintype.card W=2*4 →
- ∀ y:PM W->ℝ,y∈qw 2->y∈zm 1->-(1/8:ℝ)*(zW 4 {4}:ℝ)*zc y<=zg (zO {4}) y/\zg (zO {4}) y<=(1/12:ℝ)*(zW 4 {4}:ℝ)*zc y
-abbrev md:Prop:=∀ {W:Type u} [Fintype W] [DecidableEq W],Fintype.card W=2*5 →
- ∀ y:PM W->ℝ,y∈qw 2->y∈zm 1->-(1/16:ℝ)*(zW 5 {5}:ℝ)*zc y<=zg (zO {5}) y/\zg (zO {5}) y<=(1/16:ℝ)*(zW 5 {5}:ℝ)*zc y
-abbrev mO:Prop:=∀ {k:ℕ},6<=k->∀ {W:Type u} [Fintype W] [DecidableEq W],Fintype.card W=2*k →
- ∀ y:PM W->ℝ,y∈zm 1->zg (xS 2) y<=(2*(k:ℝ)-4)*(2*(k:ℝ)-6)*(zA (k-4):ℝ)*zc y
 end M1e
 section M1u
 variable {V:Type u} [Fintype V] [DecidableEq V]
-lemma mP {k:ℕ} (hc:Fintype.card V=2*k) (hk:5<=k) (o:V) {x:PM V->ℝ} (hx:x∈zm 1):zc ((m1n o).mulVec x)<=(2*(k:ℝ)-6)^2*zc x:=
- gI (m1A o) (zm 1) (fun _=>m1v o 1) (by have:(5:ℝ)<=k:=(by exact_mod_cast hk);linarith) (fun _=>mL hc hk o) hx
-lemma me {k:ℕ} (hc:Fintype.card V=2*k) (hk:5<=k) (o:V) {z:PM V->ℝ} (hz:z∈zm 1):zc ((zO {k}).mulVec z)<=(2*(k:ℝ)-6)^2*zc ((m1K o k).mulVec z):=by
- let w:=(zO {k}).mulVec z;have hnw:zc w=dotProduct ((m1n o).mulVec w) ((m1K o k).mulVec z):=by
-  rw[d8];change dotProduct w ((zO {k}).mulVec z)=_;rw[(gL hc (by omega) o).2,←m1x,fH (m1A o),m1y]
- have hsq:zc w^2<=((2*(k:ℝ)-6)^2*zc w)*zc ((m1K o k).mulVec z):=
-  le_trans (by rw[hnw];exact lQ _ _) (mul_le_mul_of_nonneg_right (mP hc hk o (g0 hc (by omega) (dZ _) (ge _) z hz)) (bk _))
- rcases eq_or_lt_of_le (bk w) with h0 | hp;· rw[←h0];exact mul_nonneg (gg _) (bk _)
- · exact m1j (by nlinarith:zc w*zc w<=zc w*((2*(k:ℝ)-6)^2*zc ((m1K o k).mulVec z))) hp
-lemma mf (hc:Fintype.card V=2*4) (h4:lE.{u}) {x:PM V->ℝ} (hx:x∈zm 1) : -(1/8:ℝ)*(zW 4 {4}:ℝ)*zc x<=zg (zO {4}) x/\zg (zO {4}) x<=(1/12:ℝ)*(zW 4 {4}:ℝ)*zc x:=by
- obtain⟨x2,xp,hP,h21,hO,rfl,hG,hj⟩:=gJ 2 hc (by omega) (by omega) {4} hx;have h2:=h4 hc x2 hP h21;rw[hG,hj,m17 (mK hc hO)];rw[lD] at h2 ⊢;norm_num at h2 ⊢;constructor<;>nlinarith[bk xp]
-lemma mQ (hc:Fintype.card V=2*5) (h4:lE.{u}) (h5:md.{u}) {x:PM V->ℝ} (hx:x∈zm 1):zc ((zO {5}).mulVec x)<=((zW 5 {5}:ℝ)/(2*((5:ℝ)+1)))^2*zc x:=by
- have hq (y:PM V->ℝ) (hy:y∈zm 1):-((1/16:ℝ)*(zW 5 {5}:ℝ))*zc y<=zg (zO {5}) y/\zg (zO {5}) y<=((1/16:ℝ)*(zW 5 {5}:ℝ))*zc y:=by
-  obtain⟨y2,yp,hy2,h21,hO,rfl,hG,hj⟩:=gJ 2 hc (by omega) (by omega) {5} hy;have h2:=h5 hc y2 hy2 h21;let o:V:=Classical.choice (m18.mp (by omega));have ht:zc ((m1K o 5).mulVec yp)<=((1/8:ℝ)*(zW 4 {4}:ℝ))^2*zc yp:=by
-   rw[ly o,←lr o,m1r]
-   refine f0 fun v _=>gI (dZ _) (zm 1) (g0 (m1F hc rfl _) (by omega) (dZ _) (ge _))
-    (by positivity) (fun w hw=>by have h:=mf (m1F hc rfl _) h4 hw;have:(0:ℝ)<=zW 4 {4}:=gG _;exact⟨by linarith,by nlinarith[bk w]⟩) (dS _ hO)
-  have hp:=lm (by positivity) (calc zc ((zO {5}).mulVec yp)<=(2*(5:ℝ)-6)^2*(((1/8:ℝ)*(zW 4 {4}:ℝ))^2*zc yp):=le_trans (me hc le_rfl o (li hc (by omega) (by omega) hO)) (m1c ht (gg _))
-    _=((1/16:ℝ)*(zW 5 {5}:ℝ))^2*zc yp:=by rw[lD,mc];ring)
-  rw[hG,hj];constructor<;>linarith
- exact le_trans (gI (dZ {5}) (zm 1) (g0 hc (by omega) (dZ _) (ge _)) (by positivity) hq hx) (mul_le_mul_of_nonneg_right (by rw[mc];norm_num) (bk x))
 end M1u
-lemma mR (h4:lE.{u}) (h5:md.{u}) (hG2:mO.{u}):∀ {k:ℕ},5<=k->∀ {V:Type u} [Fintype V] [DecidableEq V],Fintype.card V=2*k→∀ {z:PM V->ℝ},z∈zm 1->zc ((zO {k}).mulVec z)<=((zW k {k}:ℝ)/(2*((k:ℝ)+1)))^2*zc z:=by
- intro k;induction k with
- | zero=>intro hk;omega
- | succ m ih =>
-  intro hk V _ _ hc z hz;by_cases hm:m=4
-  · subst hm;exact mQ hc h4 h5 hz
-  · have qm:5<=m:=by omega
-    have hmr:(5:ℝ)<=m:=by exact_mod_cast qm
-    let k:=m+1;let K:ℝ:=k;let M:ℝ:=m;let vm:ℝ:=zW m {m};let w:=(zO {k}).mulVec z
-    have jA:K=M+1:=by simp[K,M,k]
-    have hsu:K*zc w<=(2*K-6)^2*∑ e:xx V,zc ((zO {m}).mulVec (ze e z)):=by
-     have qF:(2*K)*zc w<=(2*K-6)^2*∑ o:V,zc ((m1K o k).mulVec z):=by
-      rw[show (2*K)*zc w=∑ _:V,zc w by rw[fA,f3,m1N,show (Fintype.card V:ℝ)=2*K by dsimp only[K];exact_mod_cast hc],m1r]
-      exact f0 fun o _=>me hc (by omega) o hz
-     rw[mM z] at qF;change _<=(2*K-6)^2*∑ e:xx V,zc ((zO {k-1}).mulVec (ze e z));linarith
-    let c1:ℝ:=1/(2*(K-2))^2;let c2:ℝ:=1/(2*K)^2;let r:ℝ:=4*(K-3)/(2*K-7);let F:ℝ:=(c1-c2)*r+c2*K
-    have jW:0<=c1-c2:=sub_nonneg.mpr (one_div_le_one_div_of_le (by nlinarith) (by nlinarith))
-    have hE (e:xx V):∃ s1:ℝ,zc ((zO {m}).mulVec (ze e z))<=vm^2*((c1-c2)*s1+c2*zc (ze e z))/\(2*K-4)*(zA (k-3):ℝ)*s1=zc (xc 1 (ze e z)):=by
-     have h9:=m1F hc rfl e;obtain⟨z1,zp,j3,h10,hU,j0,_,hj⟩:=gJ 1 h9 (by omega) (by omega) {m} (dS e hz)
-     refine⟨zc z1,?_,?_⟩
-     · have hdA:dotProduct ((zO {m}).mulVec z1) ((zO {m}).mulVec zp)=0:=by rw[fH (dZ _) _ zp];exact(dT 1 zp).mp hU _ (gZ h9 (by omega) (ge _) _ (gZ h9 (by omega) (ge _) z1 j3))
-       have h1:=vv h9 (by omega) h10;have h2:=ih qm h9 hU
-       rw[show (vm/(2*(M-1)))^2=vm^2*c1 by dsimp only[c1];rw[jA,show M+1-2=M-1 by ring,div_pow,one_div,div_eq_mul_inv]] at h1
-       rw[show (vm/(2*(M+1)))^2=vm^2*c2 by dsimp only[c2];rw[jA,div_pow,one_div,div_eq_mul_inv]] at h2
-       rw[j0,m1k,gf hdA];rw[show zc zp=zc (ze e z)-zc z1 by linarith] at h2;rw[←j0];linarith
-     · rw[j0,lU hU,←kX,vc h9 (by omega) j3 h10,show m-2=k-3 by omega];change _=(2*M-2)*_*_;rw[jA];ring
-    choose s1 hs1 hB1 using hE
-    have qQ:∑ e,s1 e<=r*zc z:=by
-     have jd:(zA (k-3):ℝ)=(2*K-7)*(zA (k-4):ℝ):=by dsimp only[K];rw[show k-3=(k-4)+1 by omega,ll,m1u (by omega:4<=k)];push_cast;ring
-     have hm1:((2*K-4)*(2*K-7)*(zA (k-4):ℝ))*∑ e,s1 e<=2*((2*K-4)*(2*K-6)*(zA (k-4):ℝ)*zc z):=
-      calc _=∑ e,(2*K-4)*(zA (k-3):ℝ)*s1 e:=by rw[m1r];exact m1b rfl fun _ _=>by rw[jd];ring
-       _=∑ e,zc (xc 1 (ze e z)):=m1b rfl fun e _=>hB1 e
-       _=2*zg (xS 2) z:=mN z
-       _<=_:=m1c (hG2 (by omega) hc z hz) (by norm_num)
-     have:2*K-7≠0:=by linarith
-     refine m1j (a:=(2*K-4)*(2*K-7)*(zA (k-4):ℝ)) ?_ (mul_pos (mul_pos (by linarith) (by linarith)) (m10 (k-4)))
-     calc _<=_:=hm1
-      _=_:=by dsimp only[r];field_simp;ring
-    have hse:∑ e,zc ((zO {m}).mulVec (ze e z))<=vm^2*F*zc z:=
-     calc _<=∑ e,_:=f0 fun e _=>hs1 e
-      _=vm^2*((c1-c2)*(∑ e,s1 e)+c2*(K*zc z)):=by rw[←m1r,m1z,←m1r,←m1r,m1W hc z]
-      _<=vm^2*((c1-c2)*(r*zc z)+c2*(K*zc z)):=m1c (add_le_add (m1c qQ jW) le_rfl) (gg _)
-      _=_:=by dsimp only[F];ring
-    have jx:(2*K-6)^2*F<=K*((K-1)/(K+1))^2:=by
-     let d:ℝ:=K-6;have hd:0<=d:=by linarith
-     have hK:K=d+6:=by dsimp only[d];ring
-     have hp:0<=(4*d^7+128*d^6+1715*d^5+12512*d^4+53899*d^3+137586*d^2+192960*d+114480)/((d+4)^2*(d+6)^2*(d+7)^2*(2*d+5)):=by positivity
-     rw[←sub_nonneg];refine le_trans hp (le_of_eq ?_);dsimp only[F,c1,c2,r];rw[hK,show d+6-2=d+4 by ring,show 2*(d+6)-7=2*d+5 by ring];field_simp;ring
-    have je:((zW k {k}:ℝ)/(2*(K+1)))^2=vm^2*((K-1)/(K+1))^2:=by
-     have jl:(zW k {k}:ℝ)=2*M*vm:=by dsimp only[M,vm];exact_mod_cast m1L (by omega:1<=m)
-     have:M+1+1≠0:=by linarith
-     rw[jl,jA];field_simp;ring
-    rw[je];refine m1j (a:=K) ?_ (by linarith)
-    calc K*zc w<=(2*K-6)^2*(vm^2*F*zc z):=le_trans hsu (m1c hse (gg _))
-     _=vm^2*zc z*((2*K-6)^2*F):=by ring
-     _<=vm^2*zc z*(K*((K-1)/(K+1))^2):=m1c jx (mul_nonneg (gg _) (bk _))
-     _=_:=by ring
-lemma v4 {V:Type u} [Fintype V] [DecidableEq V] {n:ℕ} (hcard:Fintype.card V=2*n) (hn:3≤ n) (hn4:n≠4) (hV2_4:∀ {W:Type u} [Fintype W] [DecidableEq W],Fintype.card W=2*4→∀ y:PM W→ℝ,y∈ qw 2→ y∈ zm 1→-(1/8:ℝ)*(zW 4 {4}:ℝ)*zc y≤ zg (zO {4}) y∧zg (zO {4}) y≤(1/12:ℝ)*(zW 4 {4}:ℝ)*zc y) (hV2_5:∀ {W:Type u} [Fintype W] [DecidableEq W],Fintype.card W=2*5→∀ y:PM W→ℝ,y∈ qw 2→ y∈ zm 1→-(1/16:ℝ)*(zW 5 {5}:ℝ)*zc y≤ zg (zO {5}) y∧zg (zO {5}) y≤(1/16:ℝ)*(zW 5 {5}:ℝ)*zc y) (hG2:∀ {k:ℕ},6≤ k→∀ {W:Type u} [Fintype W] [DecidableEq W],Fintype.card W=2*k→∀ y:PM W→ℝ,y∈ zm 1→ zg (xS 2) y≤(2*(k:ℝ)-4)*(2*(k:ℝ)-6)*(zA (k-4):ℝ)*zc y) {x:PM V→ℝ} (hx:x∈ zm 0):zg (zO ((n-1) ::ₘ {1})) x≤(zW n ((n-1) ::ₘ {1}):ℝ)*(1/(2*(n:ℝ)))*zc x:=by
- let k:=n-1;let μ:Multiset ℕ:=k::ₘ{1};let N:ℝ:=n;let K:ℝ:=k;let vk:ℝ:=zW k {k};let T:ℝ:=1/(2*N);have qk:2<=k:=by omega
- have h0:μ.sum=n:=by simp[μ,k];omega
- have h1:∀ t∈μ,0 < t:=fun t ht=>by simp only[μ,Multiset.mem_cons,Multiset.mem_singleton] at ht;rcases ht with rfl | rfl<;>omega
- have hN:μ.count 1=1:=by simp[μ,show ¬((1:ℕ)=k) by omega]
- have hh:μ.erase 1={k}:=by rw[show μ=1::ₘ{k} from (Multiset.cons_swap 1 k 0).symm,Multiset.erase_cons_head]
- have jl:(zW n μ:ℝ)=N*vk:=by have h:=xH (by omega:1<=n) h0 h1;rw[hN,hh,one_mul] at h;dsimp only[N,vk,k];exact_mod_cast h
- have q7:0<=vk*T:=by dsimp only[vk,T,N];positivity
- obtain⟨x1,xp,hx1,h10,hU,rfl,hG,hj⟩:=gJ 1 hcard (by omega) (by omega) μ hx;have h8:zg (zO μ) x1<=(zW n μ:ℝ)*T*zc x1:=by
-  have qo:(3:ℝ)<=(n:ℝ):=by exact_mod_cast hn
-  have h2:K=N-1:=by dsimp only[K,N];rw[m1u (by omega:1<=n)];norm_num
-  have hτ:-(1/(2*K-2))<=1:=by linarith[div_nonneg (show (0:ℝ)<=1 by norm_num) (show (0:ℝ)<=2*K-2 by linarith)]
-  have h3:vk=(2*K-2)*(zW (k-1) {k-1}:ℝ):=by
-   have h:(zW k {k}:ℝ)=2*((k-1:ℕ):ℝ)*(zW (k-1) {k-1}:ℝ):=(by exact_mod_cast (show k-1+1=k by omega)▸m1L (by omega:1<=k-1));rw[m1u (by omega:1<=k)] at h;dsimp only[vk,K];push_cast at h;linarith
-  have hV:=m16 hcard hn h0 h1 hτ h10 fun e hy0=>by
-   rw[hh];have h9:=m1F hcard (by omega:n=k+1) e;have qa:(fun p'=>ze e x1 p'-(∑ q',ze e x1 q')/(zA (n-1):ℝ))∈qw 1 :=
-    m1I (mI hcard (by omega) e hx1) (by convert m1Z (qw 1) ((∑ q',ze e x1 q')/(zA (n-1):ℝ)) (l5 h9 (by omega)) using 1;ext p';simp)
-   rw[m17 (l6 h9 qk qa hy0)];change -(zW (k-1) {k-1}:ℝ)*_<=vk*_*_;rw[show -(zW (k-1) {k-1}:ℝ)=vk*-(1/(2*K-2)) by rw[h3,mul_neg,mul_one_div,mul_comm (2*K-2),mul_div_cancel_right₀ _ (by linarith)]]
-  rw[hN,hh,Nat.cast_one,one_mul,show (1 - -(1/(2*K-2)))*((2*N-2)/(2*N-3))+N*-(1/(2*K-2))=1/2 by
-   rw[h2,show 2*(N-1)-2=2*(N-2) by ring];have:2*N-3≠0:=by linarith
-   have:N-2≠0:=by linarith
-   field_simp;ring] at hV
-  have:N≠0:=by linarith
-  calc zg (zO μ) x1<=vk*(1/2)*zc x1:=hV
-   _=_:=by rw[jl];dsimp only[T];field_simp
- have q2:zg (zO μ) xp<=(zW n μ:ℝ)*T*zc xp:=by
-  have hp:=kh hcard h0 h1 xp;rw[hN,hh,Nat.cast_one,one_mul] at hp
-  calc zg (zO μ) xp=∑ e:xx V,zg (zO {k}) (ze e xp):=hp.symm
-   _<=∑ e:xx V,vk*T*zc (ze e xp):=f0 fun e _=>by
-     have h9:=m1F hcard (by omega:n=k+1) e;obtain⟨y1,yp,qa,h10,hp1',_,hqs',hns'⟩:=gJ 1 h9 (by omega) (by omega) {k} (dS e hU);have h5:zg (zO {k}) y1<=vk*T*zc y1:=by
-      rw[m17 (l6 h9 qk qa h10)];have:(0:ℝ)<=zW (k-1) {k-1}:=gG _;nlinarith[bk y1]
-     have h6:zg (zO {k}) yp<=vk*T*zc yp:=by
-      by_cases hk2e:k=2
-      · rw[hk2e] at h9 ⊢;rw[zg,lB h9 (li h9 (by omega) (by omega) hp1'),dotProduct_neg,←d8];nlinarith[bk yp]
-      · by_cases hk4e:k=4
-        · have h7:n=5:=by omega
-          rw[hk4e] at h9 ⊢;have h4:=(mf h9 hV2_4 hp1').2;dsimp only[vk,T,N];rw[hk4e,h7];have:(0:ℝ)<=zW 4 {4}:=gG _;nlinarith[bk yp]
-        · have qn:=mR hV2_4 hV2_5 hG2 (by omega) h9 hp1'
-          rw[show (vk/(2*(K+1)))^2=(vk*T)^2 by rw[show K+1=N by dsimp only[K,N];exact_mod_cast (by omega:k+1=n)];dsimp only[T];ring] at qn;exact(lm q7 qn).2
-     rw[hqs',hns'];linarith
-   _=vk*T*(N*zc xp):=by rw[←m1r,m1W hcard xp]
-   _=_:=by rw[jl];ring
- rw[hG,hj];linarith
 end M1
 end
 section
@@ -2319,10 +1950,6 @@ def dI (m r:ℕ):ℕ:=∑ a∈ range (r+1),r.choose a*zA (m-2*r+a)
 def yZ (m r:ℕ):ℕ:=if m < 2*r then 0 else yO m r
 def wY (m r:ℕ):ℤ:=
  if r=0 then (zA m:ℤ) else if m < 2*r then 0 else 2*(dI m r:ℤ)-(yO m r:ℤ)
-lemma dU {m:ℕ} (hm:4≤ m):yZ m 2=(2*m-4)*(2*m-6)*zA (m-4):=by
- obtain ⟨k,rfl⟩:=Nat.exists_eq_add_of_le hm
- rw[yZ,if_neg (by omega),show 2*(4+k)-4=2*k+4 by omega,show 2*(4+k)-6=2*k+2 by omega]
- simp[yO,sum_range_succ];ring
 lemma gi {α:Type*} [DecidableEq α] (s:Finset α) (f:ℕ→ℝ):∑ t∈ s.powerset,f t.card=∑ a∈ range (s.card+1),(s.card.choose a:ℝ)*f a:=by
  rw[← sum_fiberwise_of_maps_to (g:=card) fun _ h=>mem_range.mpr (Nat.lt_succ_of_le (card_le_card (m2W.mp h)))]
  refine m2C rfl fun a _ => ?_
@@ -2525,9 +2152,6 @@ lemma v5 {m:ℕ} (hcard:Fintype.card V=2*m) {u:PM V→ℝ} (hu:u∈ qw 0):zg (xS
  let M0:zB V 0:=⟨∅,by simp⟩
  rw[kX,zc,show (univ:Finset (zB V 0))={M0} by ext M;simp[Subtype.ext_iff,card_eq_zero.mp M.2.1,M0],sum_singleton]
  simp[xc,kU,zP,M0,zc,kI m hcard];ring
-lemma w3 {m:ℕ} (hcard:Fintype.card V=2*m) (hm:4≤ m) {x:PM V→ℝ} (hx:x∈ zm 1):zg (xS 2) x≤((2*(m:ℝ)-4)*(2*(m:ℝ)-6)*(zA (m-4):ℝ))*zc x:=by
- have h:=vM hcard (by norm_num:1≤2) (by omega) hx;rw[dU hm] at h
- exact h.trans_eq (by push_cast [Nat.cast_sub (by omega:4≤2*m),Nat.cast_sub (by omega:6≤2*m)];ring)
 lemma v6 {m r:ℕ} (hcard:Fintype.card V=2*m) (hr1:1≤ r) (x:PM V→ℝ):∑ e:xx V,zc (xc (r-1) (ze e x))=(r:ℝ)*zg (xS r) x:=by
  classical
  have _:=hcard
