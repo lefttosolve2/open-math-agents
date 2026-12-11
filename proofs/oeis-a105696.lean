@@ -18,10 +18,7 @@ theorem c_succ (f : ℚ⟦X⟧) (c : ℚ) (m : ℕ) :
     PowerSeries.coeff_succ_mul_X]
   ring
 
-theorem c_zero (f : ℚ⟦X⟧) (c : ℚ) : coeff 0 (f * (1 - C c * X)) = coeff 0 f := by
-  rw [mul_sub, mul_one, map_sub, mul_comm (C c) X, ← mul_assoc, PowerSeries.coeff_mul_C,
-    PowerSeries.coeff_zero_mul_X]
-  ring
+theorem c_zero (f : ℚ⟦X⟧) (c : ℚ) : coeff 0 (f * (1 - C c * X)) = coeff 0 f := by simp
 
 theorem ode (F : ℚ⟦X⟧) (hF : F ^ 2 * (1 - 3 * X) = (1 - X) ^ 2 * (1 + X)) :
     derivative ℚ F * (1 - C 1 * X) * (1 - C (-1) * X) * (1 - C 3 * X) =

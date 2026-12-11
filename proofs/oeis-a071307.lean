@@ -224,8 +224,7 @@ lemma card_O9 (n : ℕ) : (O9 n).card = (O3 n).card * (A n).card := by
       have := G_mul (P M) (X * (P M)ᵀ) hN
       rw [hG, hMM] at this
       rw [T_zero]
-      exact (add_left_cancel (a := (1 : Matrix (Fin n) (Fin n) (ZMod 9)))
-        (by rw [add_zero]; exact this)).symm
+      grind
     refine ⟨(P M, X * (P M)ᵀ - S (P M)), ?_, ?_⟩
     · rw [Finset.mem_product]
       refine ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, hN⟩,
@@ -233,15 +232,13 @@ lemma card_O9 (n : ℕ) : (O9 n).card = (O3 n).card * (A n).card := by
       show (X * (P M)ᵀ - S (P M))ᵀ = -(X * (P M)ᵀ - S (P M))
       rw [Matrix.transpose_sub, S_symm _ hN]
       have h3 := three_zero_mat (S (P M))
-      have : (X * (P M)ᵀ)ᵀ = -(S (P M)) - X * (P M)ᵀ := by
-        rw [eq_sub_iff_add_eq, eq_neg_iff_add_eq_zero]
-        rw [← hrel]; abel
+      have : (X * (P M)ᵀ)ᵀ = -(S (P M)) - X * (P M)ᵀ := by grind
       rw [this]
       have : -(S (P M)) - X * (P M)ᵀ - S (P M) + (X * (P M)ᵀ - S (P M))
           = -(S (P M) + S (P M) + S (P M)) := by abel
-      rw [← add_eq_zero_iff_eq_neg, this, h3, neg_zero]
+      grind
     · show G (P M) (S (P M) + (X * (P M)ᵀ - S (P M))) = M
-      rw [show S (P M) + (X * (P M)ᵀ - S (P M)) = X * (P M)ᵀ by abel, hG]
+      simp_all
 
 /-- The number of pairs i < j. -/
 lemma card_pairs (n : ℕ) :
@@ -264,7 +261,7 @@ def antiEquiv (n : ℕ) : {Y : Matrix (Fin n) (Fin n) (ZMod 3) // Yᵀ = -Y} ≃
     ext i j
     simp only [Matrix.transpose_apply, Matrix.of_apply, Matrix.neg_apply]
     rcases lt_trichotomy i j with h | h | h
-    · rw [dif_neg (not_lt.mpr h.le), dif_pos h, dif_pos h]
+    · grind
     · subst h
       simp
     · rw [dif_pos h, dif_neg (not_lt.mpr h.le), dif_pos h, neg_neg]⟩
@@ -278,13 +275,8 @@ def antiEquiv (n : ℕ) : {Y : Matrix (Fin n) (Fin n) (ZMod 3) // Yᵀ = -Y} ≃
     simp only [Matrix.of_apply]
     rcases lt_trichotomy i j with h | h | h
     · rw [dif_pos h]
-    · subst h
-      rw [dif_neg (lt_irrefl _), dif_neg (lt_irrefl _)]
-      exact (eq_neg_zero _ hji).symm
-    · rw [dif_neg (not_lt.mpr h.le), dif_pos h]
-      have := congrFun (congrFun hY j) i
-      simp at this
-      rw [this]
+    · grind
+    · grind
   right_inv := by
     intro f
     funext p
@@ -313,7 +305,7 @@ lemma even_O3 (n : ℕ) (hn : 1 ≤ n) : 2 ∣ (O3 n).card := by
     · intro M hM
       have hMM : M * Mᵀ = 1 := (Finset.mem_filter.mp hM).2
       refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
-      rw [Matrix.transpose_neg, neg_mul_neg, hMM]
+      simp_all
   rw [Finset.sum_const, nsmul_eq_mul, mul_one] at hsum
   exact (ZMod.natCast_eq_zero_iff _ _).mp hsum
 

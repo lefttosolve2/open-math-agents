@@ -9,9 +9,7 @@ private lemma good (k : ℂ) (hk : k.im ≠ 0) (t : unitInterval) :
   · left; simp [h]
   by_cases a : k.re = 0
   · left; simp [a]; nlinarith [t.property.2, mul_pos (lt_of_le_of_ne t.property.1 (Ne.symm h)) (sq_pos_of_ne_zero hk)]
-  · right; intro he; apply h; rcases mul_eq_zero.mp (neg_eq_zero.mp he) with q|q
-    · exact q
-    · exfalso; exact (mul_ne_zero a hk) (by linarith [mul_comm k.im k.re])
+  · grind
 private lemma cont (k : ℂ) (hk : k.im ≠ 0) : Continuous (fun t : unitInterval => profile k t) := by
   unfold profile
   apply continuous_iff_continuousAt.mpr; intro t
@@ -20,7 +18,7 @@ private lemma cont (k : ℂ) (hk : k.im ≠ 0) : Continuous (fun t : unitInterva
   · let u (s : unitInterval) : ℂ := 1 - (s.val : ℂ) - s.val*k^2
     have hc : ContinuousAt u t := by dsimp [u]; fun_prop
     have hs : ContinuousAt Complex.sqrt (u t) := Complex.continuousAt_sqrt ((good k hk t).imp le_of_lt id)
-    exact ContinuousAt.comp (f := u) (g := Complex.sqrt) hs hc
+    fun_prop
   · apply Complex.cpow_ne_zero_iff.mpr; left; intro h; rcases good k hk t with a|a <;> simp_all
 private lemma scale (t : ℝ) (h : 0 < t) (z : ℂ) : Complex.sqrt ((t:ℂ)*z) = (Real.sqrt t : ℂ)*Complex.sqrt z := by
   by_cases hz : z = 0
@@ -38,7 +36,7 @@ private lemma val_eq (k : ℂ) (x : ℝ) : profile k (1+x^2)⁻¹ = 1 / Complex.
   have e : 1 - (t : ℂ) - (t : ℂ)*k^2 = (t : ℂ)*((x:ℂ)^2-k^2) := by dsimp [t]; push_cast; field_simp; ring
   change (Real.sqrt t : ℂ) / _ = _
   rw [e, scale t h]; have hn : (Real.sqrt t : ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.2 h).ne'
-  rw [div_mul_eq_div_div, div_self hn]
+  grind
 theorem OMA.solution : type_of% @OMA.S_mo_144033.main := by
   intro k hk ε hε
   let f : C(unitInterval, ℂ) := ⟨_, cont k hk⟩

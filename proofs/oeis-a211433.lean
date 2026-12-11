@@ -116,7 +116,7 @@ theorem d4 (k : ℕ) : (a (k + 4) : ℤ) = a k + 8 * k + 18 + 4 * (((k : ℤ) + 
   have hk2 : 2 * ((k / 2 : ℕ) : ℤ) = (k : ℤ) - (k : ℤ) % 2 := by omega
   have hpar : ((k : ℤ) + 1) % 2 = 1 - (k : ℤ) % 2 := by omega
   push_cast at hk2 hpar ⊢
-  linear_combination (4 : ℤ) * hk2 - 4 * hpar
+  grind
 
 theorem rec (m : ℕ) :
     (a (m + 7) : ℤ) = a (m + 6) + a (m + 5) - a (m + 4) + a (m + 3) - a (m + 2) - a (m + 1) +
@@ -134,10 +134,6 @@ theorem rec (m : ℕ) :
 theorem coeff_mk_mul_X_pow (f : ℕ → ℤ) (n k : ℕ) :
     coeff n (PowerSeries.mk f * X ^ k) = if k ≤ n then f (n - k) else 0 := by
   rw [coeff_mul_X_pow', coeff_mk]
-
-theorem coeff_mk_mul_C_X_pow (f : ℕ → ℤ) (r : ℤ) (n k : ℕ) :
-    coeff n (PowerSeries.mk f * (C r * X ^ k)) = r * (if k ≤ n then f (n - k) else 0) := by
-  rw [mul_left_comm, coeff_C_mul, coeff_mk_mul_X_pow]
 
 theorem coeff_at (f : ℕ → ℤ) (n k j : ℕ) (h : n = j + k) :
     coeff n (PowerSeries.mk f * X ^ k) = f j := by
@@ -169,13 +165,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a211433.main := by
       X ^ 0 + C 5 * X ^ 2 + C 4 * X ^ 3 + C 5 * X ^ 4 + X ^ 6 := by
     rw [map_ofNat C 5, map_ofNat C 4]; ring
   rw [hD, hN]
-  have v0 : f 0 = 1 := by simp only [hfdef, a_closed, E]; norm_num
-  have v1 : f 1 = 1 := by simp only [hfdef, a_closed, E]; norm_num
-  have v2 : f 2 = 7 := by simp only [hfdef, a_closed, E]; norm_num
-  have v3 : f 3 = 11 := by simp only [hfdef, a_closed, E]; norm_num
-  have v4 : f 4 = 23 := by simp only [hfdef, a_closed, E]; norm_num
-  have v5 : f 5 = 27 := by simp only [hfdef, a_closed, E]; norm_num
-  have v6 : f 6 = 45 := by simp only [hfdef, a_closed, E]; norm_num
+  have v0 : f 0 = 1 := by rfl
+  have v1 : f 1 = 1 := by rfl
+  have v2 : f 2 = 7 := by rfl
+  have v3 : f 3 = 11 := by rfl
+  have v4 : f 4 = 23 := by rfl
+  have v5 : f 5 = 27 := by rfl
+  have v6 : f 6 = 45 := by rfl
   rcases Nat.lt_or_ge n 7 with h | h
   · simp only [mul_add, mul_sub, map_add, map_sub, coeff_mk_mul_X_pow, coeff_C_mul, coeff_X_pow]
     interval_cases n

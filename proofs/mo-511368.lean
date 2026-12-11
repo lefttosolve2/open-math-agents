@@ -15,11 +15,11 @@ private noncomputable def mix {A B} [Fintype A] [Fintype B] (x : Law A) (z : Law
     | inl i => exact mul_nonneg (by positivity) (x.pos i)
     | inr i => exact mul_nonneg (by positivity) (z.pos i)
   · simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, ← Finset.mul_sum, x.total, z.total, mul_one]
-    field_simp [ne_of_gt (add_pos ha hc)] <;> ring
+    grind
 private theorem factors {r s : ℝ} (hr : 0 ≤ r) (hs : 0 ≤ s) (h : 0 < r*s) : 0 < r ∧ 0 < s := by
   constructor
-  · exact lt_of_not_ge fun hh => (not_lt_of_ge (mul_nonpos_of_nonpos_of_nonneg hh hs)) h
-  · exact lt_of_not_ge fun hh => (not_lt_of_ge (mul_nonpos_of_nonneg_of_nonpos hr hh)) h
+  · nlinarith
+  · nlinarith
 private theorem support {r s : ℝ} (hs : 0 ≤ s) (h : 0 < r*s) : 0 < s := by
   by_contra! hn
   have : s = 0 := le_antisymm hn hs

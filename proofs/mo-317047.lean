@@ -4,10 +4,6 @@ import OMAStatements.S_mo_317047
 
 namespace OMA
 
-private theorem inner_grad {d : ℕ} (φ : EuclideanSpace ℝ (Fin d) → ℝ) (x v : EuclideanSpace ℝ (Fin d)) :
-    inner ℝ (gradient φ x) v = fderiv ℝ φ x v := by
-  simp [gradient, InnerProductSpace.toDual_symm_apply]
-
 private theorem norm_grad {d : ℕ} (φ : EuclideanSpace ℝ (Fin d) → ℝ) (x y : EuclideanSpace ℝ (Fin d)) :
     ‖gradient φ y - gradient φ x‖ = ‖fderiv ℝ φ y - fderiv ℝ φ x‖ := by
   simp only [gradient, ← map_sub, LinearIsometryEquiv.norm_map]
@@ -29,14 +25,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_317047.main := by
     have hb (z) (hz : z ∈ Metric.closedBall x r) : ‖D z - D x‖ ≤ L * r ^ (β - 1) := by
       change ‖fderiv ℝ φ z - fderiv ℝ φ x‖ ≤ _
       rw [← norm_grad]
-      have hz' : ‖z - x‖ ≤ r := by simpa [Metric.mem_closedBall, dist_eq_norm] using hz
+      have hz' : ‖z - x‖ ≤ r := by tauto
       exact (hH x z).trans (mul_le_mul_of_nonneg_left
         (Real.rpow_le_rpow (norm_nonneg _) hz' (by linarith)) hL.le)
     have key := (convex_closedBall x r).norm_image_sub_le_of_norm_fderiv_le' (y := y)
       (fun z _ => hd z) hb (Metric.mem_closedBall_self (norm_nonneg _))
       (by simp [Metric.mem_closedBall, dist_eq_norm, r])
     rw [Real.norm_eq_abs, mul_assoc, ← hpow (norm_nonneg _)] at key
-    simpa [inner_grad, r] using key
+    aesop
   · rintro ⟨hφ, L, hL, hT⟩
     refine ⟨hφ, (2 ^ β + 2) * L, by positivity, fun x y => ?_⟩
     rw [norm_grad]
@@ -45,7 +41,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_317047.main := by
     let r := ‖y - x‖
     have hr : 0 < r := norm_pos_iff.mpr (sub_ne_zero.mpr hxy)
     let R := fun a b => φ b - φ a - D a (b - a)
-    have hR (a b) : |R a b| ≤ L * ‖b - a‖ ^ β := by simpa [R, inner_grad, D] using hT a b
+    have hR (a b) : |R a b| ≤ L * ‖b - a‖ ^ β := by aesop
     refine ContinuousLinearMap.opNorm_le_of_unit_norm (by positivity) fun w hw => ?_
     let v := r • w
     have hv : ‖v‖ = r := by simp [v, norm_smul, Real.norm_eq_abs, abs_of_pos hr, hw]
@@ -72,4 +68,3 @@ theorem OMA.solution : type_of% @OMA.S_mo_317047.main := by
     rw [map_smul, smul_eq_mul, abs_mul, abs_of_pos hr, hpow hr.le] at hsum
     rw [Real.norm_eq_abs]
     exact le_of_mul_le_mul_left (by nlinarith) hr
-

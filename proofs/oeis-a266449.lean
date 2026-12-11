@@ -12,9 +12,7 @@ lemma rule25 (l c x : Bool) :
     rule 25 l c x = ((!l && !c && !x) || (!l && c && x) || (l && !c && !x)) := by
   cases l <;> cases c <;> cases x <;> decide
 
-lemma abs_aux {n i : ℤ} (h : n + 1 < |i|) : n < |i - 1| ∧ n < |i| ∧ n < |i + 1| := by
-  rcases abs_cases i with ⟨h1, _⟩ | ⟨h1, _⟩ <;> rcases abs_cases (i - 1) with ⟨h2, _⟩ | ⟨h2, _⟩ <;>
-    rcases abs_cases (i + 1) with ⟨h3, _⟩ | ⟨h3, _⟩ <;> omega
+lemma abs_aux {n i : ℤ} (h : n + 1 < |i|) : n < |i - 1| ∧ n < |i| ∧ n < |i + 1| := by grind
 
 /-- Outside the light cone the row is the background, which alternates. -/
 lemma outside (n : ℕ) (i : ℤ) (h : (n : ℤ) < |i|) : row 25 n i = decide (n % 2 = 1) := by
@@ -50,11 +48,9 @@ lemma E_step (n : ℕ) (i : ℤ) :
     simp only [decide_eq_true_eq, decide_eq_false_iff_not] at h1 h0 h5 <;>
     simp only [Bool.not_true, Bool.not_false, Bool.and_true, Bool.and_false, Bool.or_false,
       Bool.or_true] <;>
-    symm <;> simp only [decide_eq_true_eq, decide_eq_false_iff_not] <;> omega
+    grind
   · have h3 : (n + 1) % 2 = 0 := by omega
-    have h4 : (((n + 1) / 2 : ℕ) : ℤ) = ((n / 2 : ℕ) : ℤ) + 1 := by
-      have : (n + 1) / 2 = n / 2 + 1 := by omega
-      rw [this]; push_cast; ring
+    have h4 : (((n + 1) / 2 : ℕ) : ℤ) = ((n / 2 : ℕ) : ℤ) + 1 := by omega
     simp only [E, h2, h3, h4, if_true, show ¬ (1 = 0) by omega, if_false]
     generalize ((n / 2 : ℕ) : ℤ) = m
     cases h1 : decide (i - 1 ≤ m - 6 ∨ i - 1 = m - 4 ∨ m + 1 ≤ i - 1) <;>
@@ -63,14 +59,14 @@ lemma E_step (n : ℕ) (i : ℤ) :
     simp only [decide_eq_true_eq, decide_eq_false_iff_not] at h1 h0 h5 <;>
     simp only [Bool.not_true, Bool.not_false, Bool.and_true, Bool.and_false, Bool.or_false,
       Bool.or_true] <;>
-    symm <;> simp only [decide_eq_true_eq, decide_eq_false_iff_not] <;> omega
+    grind
 
 lemma row4 (i : ℤ) : row 25 4 i = E 4 i := by
   by_cases h : (4 : ℤ) < |i|
   · rw [outside 4 i (by exact_mod_cast h)]
     simp only [E]
     norm_num
-    rcases abs_cases i with ⟨h1, _⟩ | ⟨h1, _⟩ <;> omega
+    grind
   · have hi : -4 ≤ i ∧ i ≤ 4 := by cases abs_cases i <;> omega
     obtain ⟨h1, h2⟩ := hi
     interval_cases i <;> decide
@@ -126,12 +122,8 @@ theorem recurrence (n : ℕ) (hn : 7 < n) : (a n : ℤ) = 2 * a (n - 2) - a (n -
   rw [show m + 4 - 2 = m + 2 by omega, show m + 4 - 4 = m by omega, closed (m + 4) (by omega),
     closed (m + 2) (by omega), closed m (by omega)]
   rcases Nat.even_or_odd m with h | h
-  · rw [(show Even (m + 4) from h.add (by decide)).neg_one_pow,
-      (show Even (m + 2) from h.add (by decide)).neg_one_pow, h.neg_one_pow]
-    push_cast; ring
-  · rw [(show Odd (m + 4) from h.add_even (by decide)).neg_one_pow,
-      (show Odd (m + 2) from h.add_even (by decide)).neg_one_pow, h.neg_one_pow]
-    push_cast; ring
+  · grind
+  · grind
 
 /-- Barker's generating function, as an identity of formal power series. -/
 theorem gf : PowerSeries.mk (fun n => (a n : ℤ)) * ((1 - X) ^ 2 * (1 + X) ^ 2) =
@@ -147,10 +139,10 @@ theorem gf : PowerSeries.mk (fun n => (a n : ℤ)) * ((1 - X) ^ 2 * (1 + X) ^ 2)
   obtain ⟨h0, h1, h2, h3⟩ := small
   rcases Nat.lt_or_ge n 8 with hn | hn
   · have h4 : (a 4 : ℤ) = 5 := by rw [closed 4 (by norm_num)]; norm_num
-    have h5 : (a 5 : ℤ) = 5 := by rw [closed 5 (by norm_num)]; norm_num
-    have h6 : (a 6 : ℤ) = 9 := by rw [closed 6 (by norm_num)]; norm_num
-    have h7 : (a 7 : ℤ) = 5 := by rw [closed 7 (by norm_num)]; norm_num
-    interval_cases n <;> simp [h0, h1, h2, h3, h4, h5, h6, h7]
+    have h5 : (a 5 : ℤ) = 5 := by rfl
+    have h6 : (a 6 : ℤ) = 9 := by rfl
+    have h7 : (a 7 : ℤ) = 5 := by rfl
+    grind
   · obtain ⟨m, rfl⟩ : ∃ m, n = m + 8 := ⟨n - 8, by omega⟩
     have := recurrence (m + 8) (by omega)
     simp only [show m + 8 - 2 = m + 6 by omega, show m + 8 - 4 = m + 4 by omega] at this

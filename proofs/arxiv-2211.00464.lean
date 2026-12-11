@@ -38,14 +38,7 @@ private lemma freeCount (A : Finset V) :
       (Fintype.card V).choose 2 - A.card.choose 2 := by
   classical
   let B := univ.filter (fun i : Pairs V => i.val ⊆ A)
-  have hB : B.image Subtype.val = A.powersetCard 2 := by
-    ext p
-    simp only [B, mem_image, mem_filter, mem_univ, true_and, mem_powersetCard]
-    constructor
-    · rintro ⟨i, hi, rfl⟩
-      exact ⟨hi, pair_size i⟩
-    · rintro ⟨hp,hc⟩
-      exact ⟨⟨p, mem_powersetCard.mpr ⟨subset_univ _,hc⟩⟩, hp,rfl⟩
+  have hB : B.image Subtype.val = A.powersetCard 2 := by aesop
   have cb : B.card = A.card.choose 2 := by
     rw [← card_image_of_injective B Subtype.val_injective, hB, card_powersetCard]
   have := card_filter_add_card_filter_not (s := (univ : Finset (Pairs V)))
@@ -94,10 +87,8 @@ private lemma formula {R : Type} [CommSemiring R] (z : R) :
       rw [Finset.disjSum_subset, toLeft_disjSum, toRight_disjSum, singleton_subset_iff]
     simp_rw [single]
     constructor
-    · intro h i hi
-      exact mem_filter.mpr ⟨mem_univ _, fun hs => h i ⟨hs,hi⟩⟩
-    · intro h i hi
-      exact (mem_filter.mp (h hi.2)).2 hi.1
+    · grind
+    · grind
   change (∑ J : Finset (Pairs V), if ∀ i, ¬ triple i ⊆ A.disjSum J then
     z ^ (A.disjSum J).card else 0) = _
   simp_rw [allowed, card_disjSum, pow_add, ← mul_ite_zero, ← Finset.mul_sum]
@@ -195,8 +186,7 @@ private lemma scale (c : ℝ) (hc : 0 < c) :
         rw [Nat.cast_add_one, hN]
         dsimp [a]
         field_simp
-        nlinarith [one_le_pow₀ (n := 5) hone,
-          pow_le_pow_right₀ hone (show 4 ≤ 5 by decide)]
+        nlinarith
       _ ≤ c := by
         apply (div_le_iff₀ hpos).2
         linarith [(div_lt_iff₀ hc).mp hQc]
@@ -207,11 +197,7 @@ private lemma scale (c : ℝ) (hc : 0 < c) :
       change Q ≤ Q^4
       simpa using pow_le_pow_right₀ hone (show 1 ≤ 4 by decide)
     have hx := Real.one_sub_div_pow_le_exp_neg (n := m) (t := Q) hq4
-    have hdiv : Q / (m : ℝ) = a := by
-      dsimp [m, a]
-      push_cast
-      change Q / Q^4 = 1/Q^3
-      field_simp
+    have hdiv : Q / (m : ℝ) = a := by grind
     simpa only [hdiv] using hx
   have hb : b ≤ 40320/Q^8 := by
     apply hdecay.trans
@@ -219,12 +205,12 @@ private lemma scale (c : ℝ) (hc : 0 < c) :
     have ht := Real.pow_div_factorial_le_exp Q hpos.le 8
     norm_num [Nat.factorial] at ht
     rw [inv_le_comm₀ (Real.exp_pos _) (by positivity)]
-    simpa [div_eq_mul_inv, mul_comm] using ht
+    simp_all
   have hb0 : 0 ≤ b := pow_nonneg (by linarith) _
   have hhalf : (N : ℝ)*(b/a) ≤ 1/2 := by
     calc
       _ ≤ (3*Q^4) * ((40320/Q^8)/a) := by gcongr
-      _ = 120960/Q := by dsimp [a]; field_simp; ring
+      _ = 120960/Q := by grind
       _ ≤ 1/2 := by rw [div_le_iff₀ hpos]; linarith
   have he : (1+b/a)^N < 2 := by
     calc
@@ -257,8 +243,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_arxiv_2211_00464.main) := by
     simp only [add_zero, one_pow, mul_one]
     rw [Finset.sum_eq_single (∅ : Finset (Fin n))]
     · simp
-    · intro S _ hn
-      exact zero_pow (Finset.card_ne_zero.mpr (Finset.nonempty_iff_ne_empty.mpr hn))
+    · simp
     · simp
   have cont : Continuous f := by
     simp only [f, E, HypergraphWitness.formula]
