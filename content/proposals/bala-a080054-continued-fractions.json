@@ -1,0 +1,13 @@
+{
+  "id": "bala-a080054-continued-fractions",
+  "title": "Bala's continued-fraction conjecture for A080054",
+  "statement": "For $|q|<1$ let $F(q)=\\prod_{j\\ge0}(1+q^{2j+1})/(1-q^{2j+1})$, the generating function of OEIS A080054. For a real number $x$, define the complete quotients of its simple continued fraction by $x_0=x$, $a_i=\\lfloor x_i\\rfloor$, and $x_{i+1}=1/(x_i-a_i)$ if $x_i\\ne a_i$. The expansion terminates otherwise. Prove that for each fixed index $i\\ge1$ there are positive integers $D,M$ and polynomials $P_0,\\ldots,P_{D-1}\\in\\mathbb Q[X]$ such that for every integer $m\\ge M$ the digit $a_i$ of $F(1/m)$ exists and is $P_{m\\bmod D}(m)$.",
+  "why_open": "Peter Bala posed this conjecture in the November 3, 2019 comment on OEIS A080054, where it is still stated as conjectural. The entry gives examples of two individual digit formulas. The catalogue entries A098151 and A215594 concern different generating functions. A proof using the triangular theta coefficients and a formalization in Lean of the equivalent theta-series formulation were prepared for this proposal.",
+  "references": [
+    "https://oeis.org/A080054"
+  ],
+  "fields": ["Number Theory"],
+  "authors": ["Peter Bala"],
+  "year": 2019,
+  "proposer": "JJYYY-JJY"
+}
