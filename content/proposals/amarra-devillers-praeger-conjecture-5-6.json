@@ -1,0 +1,21 @@
+{
+  "id": "amarra-devillers-praeger-conjecture-5-6",
+  "title": "Amarra–Devillers–Praeger automorphism conjecture for rectangular designs",
+  "statement": "Let D(e1,e2) be the lifted block design of Construction 5.1, built from a finite 1-design D on an e1 by e2 array of copies of its point set, with e1-1 dividing e2-1. If e1 is at least 3, the full automorphism group is the wreath product of the automorphism group of D with the product of the symmetric groups on the rows and columns.",
+  "why_open": "This is Conjecture 5.6 of arXiv:2607.03029v1. The authors identify extra automorphisms for e1 = 2 and ask whether independent row and column permutations, together with the input automorphisms, exhaust the automorphism group for e1 at least 3.",
+  "references": [
+    "https://arxiv.org/html/2607.03029v1#S5",
+    "https://arxiv.org/abs/2607.03029v1"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Group Theory"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Carmen Amarra",
+    "Alice Devillers",
+    "Cheryl E. Praeger"
+  ],
+  "year": 2026
+}
