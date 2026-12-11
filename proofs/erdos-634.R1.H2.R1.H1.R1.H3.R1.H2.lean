@@ -126,11 +126,6 @@ theorem core_subset_interior (T : FlatTriangle) : T.core ⊆ interior T.cell := 
   ext x
   simp [cell,le_of_lt T.hh]
 
-theorem horizontal_slice (T : FlatTriangle) (y : ℝ) (hy : 0 ≤ y) (hyh : y ≤ T.h) :
-    {x : ℝ | (x,y) ∈ T.cell} = Set.Icc (T.lower y) (T.upper y) := by
-  ext x
-  simp [cell,hy,hyh]
-
 theorem apex_mem (T : FlatTriangle) : (T.c,T.h) ∈ T.cell := by
   simp [cell,le_of_lt T.hh]
 
@@ -242,14 +237,6 @@ def frameHomeomorph (X Y : EPlane) (hXY : X ≠ Y) : EPlane ≃ₜ Plane :=
 @[simp] theorem frameHomeomorph_apply (X Y : EPlane) (hXY : X ≠ Y) (p : EPlane) :
     frameHomeomorph X Y hXY p = frameEquiv X Y hXY p :=
   (frameEquiv_apply X Y hXY p).symm
-
-theorem frameEquiv_continuous (X Y : EPlane) (hXY : X ≠ Y) :
-    Continuous (frameEquiv X Y hXY) := by
-  change Continuous (fun p => frameEquiv X Y hXY p)
-  have hr := (rotateEquiv (Y-X) (sub_ne_zero.mpr (Ne.symm hXY))).toContinuousLinearEquiv.continuous
-  simpa only [LinearEquiv.coe_toContinuousLinearEquiv',rotateEquiv_apply,Function.comp_def,
-    frameEquiv_apply] using hr.comp (show Continuous (fun p : EPlane => p-X) from
-      continuous_id.sub continuous_const)
 
 theorem frameEquiv_dist_square (X Y : EPlane) (hXY : X ≠ Y) (p q : EPlane) :
     pairDistSquare (frameEquiv X Y hXY p) (frameEquiv X Y hXY q) =
@@ -498,12 +485,6 @@ theorem cell_subset_closure_positive (T : FlatTriangle) :
     change 0 < s*T.h+t*p.2
     exact add_pos_of_pos_of_nonneg (mul_pos hs T.hh) (mul_nonneg ht.le hp.1)
   exact closure_mono hopen (segment_subset_closure_openSegment (right_mem_segment ℝ _ _))
-
-theorem closure_positive_eq (T : FlatTriangle) :
-    closure (T.cell ∩ {p : Plane | 0 < p.2}) = T.cell := by
-  apply Set.Subset.antisymm
-  · exact closure_minimal inter_subset_left T.cell_closed
-  · exact T.cell_subset_closure_positive
 
 end FlatTriangle
 
@@ -2909,8 +2890,6 @@ theorem Tri.det_pos_or_neg (T : Tri) : 0 < T.det ∨ T.det < 0 :=
 noncomputable def Tri.relabel (T : Tri) (τ : Equiv.Perm (Fin 3)) : Tri where
   pts := T.pts ∘ τ
   indep := T.indep.comp_embedding τ.toEmbedding
-theorem Tri.relabel_pts (T : Tri) (τ : Equiv.Perm (Fin 3)) (k : Fin 3) :
-    (T.relabel τ).pts k = T.pts (τ k) := rfl
 structure CongruentDissection (N : ℕ) extends Dissection N where
   model : Tri
   tiles_congruent : ∀ i, (tile i).Congruent model
@@ -3404,79 +3383,6 @@ theorem sum_hausdorff_of_partition {ι : Type*} (part : Finset ι)
       _ = μ (⋃ e ∈ part, E e) := by rw [hFnull, add_zero]
   rw [← hadd]
   exact le_antisymm hle1 hle2
-theorem Dissection.side_partition {N : ℕ} (D : Dissection N) (i : Fin 3) :
-    ∃ part : Finset (Fin N × Fin 3),
-      ((⋃ e ∈ part, (D.tile e.1).edge e.2)
-          = segment ℝ (D.target.pts i) (D.target.pts (i + 1)))
-      ∧ (∀ e₁ ∈ part, ∀ e₂ ∈ part, e₁ ≠ e₂ →
-          ((D.tile e₁.1).edge e₁.2 ∩ (D.tile e₂.1).edge e₂.2).Subsingleton)
-      ∧ ∑ e ∈ part, edist ((D.tile e.1).pts e.2) ((D.tile e.1).pts (e.2 + 1))
-          = edist (D.target.pts i) (D.target.pts (i + 1)) := by
-  classical
-  obtain ⟨f, c, hf, hle, hi, hi1, hi2⟩ := exists_supporting D.target i
-  obtain ⟨part, hpart⟩ := hasEdgeChains_edge D i
-  have hS : {x ∈ D.target.carrier | f x = c}
-      = segment ℝ (D.target.pts i) (D.target.pts (i + 1)) :=
-    target_contact_side D.target f c hle hi hi1 hi2
-  have hsub : ∀ e ∈ part, (D.tile e.1).edge e.2
-      ⊆ segment ℝ (D.target.pts i) (D.target.pts (i + 1)) := by
-    intro e he y hy
-    rw [← hpart]
-    exact Set.mem_iUnion₂.mpr ⟨e, he, hy⟩
-  have hlineE : ∀ e ∈ part, ∀ y ∈ (D.tile e.1).edge e.2, f y = c := by
-    intro e he y hy
-    have h1 : y ∈ {x ∈ D.target.carrier | f x = c} := by
-      rw [hS]; exact hsub e he hy
-    exact h1.2
-  have hleT : ∀ e : Fin N × Fin 3, ∀ y ∈ (D.tile e.1).carrier, f y ≤ c :=
-    fun e y hy => hle y (tile_subset_target D e.1 hy)
-  have hdisj : ∀ e₁ ∈ part, ∀ e₂ ∈ part, e₁ ≠ e₂ →
-      ((D.tile e₁.1).edge e₁.2 ∩ (D.tile e₂.1).edge e₂.2).Subsingleton :=
-    fun e₁ h₁ e₂ h₂ hne => D.sameside_edges_subsingleton f c hf hne
-      (hleT e₁) (hleT e₂) (hlineE e₁ h₁) (hlineE e₂ h₂)
-  refine ⟨part, hpart, hdisj, ?_⟩
-  have hsum := sum_hausdorff_of_partition part (fun e => (D.tile e.1).edge e.2)
-    (segment ℝ (D.target.pts i) (D.target.pts (i + 1))) ∅ Set.finite_empty
-    (fun e _ => ((D.tile e.1).isClosed_edge e.2).measurableSet)
-    hdisj hsub
-    (by
-      intro x hx
-      rw [← hpart] at hx
-      exact hx.1)
-  calc ∑ e ∈ part, edist ((D.tile e.1).pts e.2) ((D.tile e.1).pts (e.2 + 1))
-      = ∑ e ∈ part,
-          (MeasureTheory.Measure.hausdorffMeasure 1 : Measure Plane)
-            ((D.tile e.1).edge e.2) := by
-        refine Finset.sum_congr rfl fun e _ => ?_
-        exact ((D.tile e.1).hausdorff_edge e.2).symm
-    _ = (MeasureTheory.Measure.hausdorffMeasure 1 : Measure Plane)
-          (segment ℝ (D.target.pts i) (D.target.pts (i + 1))) := hsum
-    _ = edist (D.target.pts i) (D.target.pts (i + 1)) :=
-        MeasureTheory.hausdorffMeasure_segment _ _
-theorem Dissection.side_walk {N : ℕ} (D : Dissection N) (i : Fin 3) :
-    ∃ part : Finset (Fin N × Fin 3),
-      ((⋃ e ∈ part, (D.tile e.1).edge e.2)
-          = segment ℝ (D.target.pts i) (D.target.pts (i + 1)))
-      ∧ (∀ e₁ ∈ part, ∀ e₂ ∈ part, e₁ ≠ e₂ →
-          ((D.tile e₁.1).edge e₁.2 ∩ (D.tile e₂.1).edge e₂.2).Subsingleton)
-      ∧ ∑ e ∈ part, dist ((D.tile e.1).pts e.2) ((D.tile e.1).pts (e.2 + 1))
-          = dist (D.target.pts i) (D.target.pts (i + 1)) := by
-  obtain ⟨part, hcov, hdisj, hsum⟩ := D.side_partition i
-  refine ⟨part, hcov, hdisj, ?_⟩
-  have h1 : ENNReal.ofReal
-        (∑ e ∈ part, dist ((D.tile e.1).pts e.2) ((D.tile e.1).pts (e.2 + 1)))
-      = ENNReal.ofReal (dist (D.target.pts i) (D.target.pts (i + 1))) := by
-    calc ENNReal.ofReal
-          (∑ e ∈ part, dist ((D.tile e.1).pts e.2) ((D.tile e.1).pts (e.2 + 1)))
-        = ∑ e ∈ part,
-            ENNReal.ofReal (dist ((D.tile e.1).pts e.2) ((D.tile e.1).pts (e.2 + 1))) :=
-          ENNReal.ofReal_sum_of_nonneg (fun e _ => dist_nonneg)
-      _ = ∑ e ∈ part, edist ((D.tile e.1).pts e.2) ((D.tile e.1).pts (e.2 + 1)) :=
-          Finset.sum_congr rfl fun e _ => (edist_dist _ _).symm
-      _ = edist (D.target.pts i) (D.target.pts (i + 1)) := hsum
-      _ = ENNReal.ofReal (dist (D.target.pts i) (D.target.pts (i + 1))) := edist_dist _ _
-  exact (ENNReal.ofReal_eq_ofReal_iff
-    (Finset.sum_nonneg fun e _ => dist_nonneg) dist_nonneg).mp h1
 end Erdos634.Geometry
 end
 
@@ -3916,16 +3822,7 @@ theorem val_add (θ : Real.Angle) {l : Real.Angle} (hl : l ∈ G.L) :
   unfold val
   rw [G.rep_add θ hl, show θ + l - G.rep θ = (θ - G.rep θ) + l by abel,
     G.chi_add (G.sub_rep_mem θ) hl, mul_comm]
-theorem val_anchor : G.val G.anchor = 1 := by
-  have h : G.rep G.anchor = G.anchor := by
-    unfold rep
-    rw [if_pos (by rw [sub_self]; exact G.L.zero_mem)]
-  unfold val
-  rw [h, sub_self, G.chi_zero]
 noncomputable def weight (d : Dir) : R := G.val d.angle
-theorem weight_odd (d : Dir) : G.weight (Dir.neg d) = - G.weight d := by
-  unfold weight
-  rw [Dir.angle_neg, G.val_add _ G.pi_mem, G.chi_pi, neg_one_mul]
 theorem val_sq (hsq : ∀ l ∈ G.L, G.chi l * G.chi l = 1) (θ : Real.Angle) :
     G.val θ * G.val θ = 1 :=
   hsq _ (G.sub_rep_mem θ)
@@ -3996,16 +3893,6 @@ theorem GridChar.ofHom_chi {A : Type*} [AddCommGroup A] (φ : A →+ Real.Angle)
   rw [GridChar.chi_of_mem _ (AddMonoidHom.mem_range.mpr ⟨a, rfl⟩)]
   show signChar (rangeChar φ χ hker) ⟨φ a, _⟩ = _
   rw [signChar_apply, rangeChar_apply]
-theorem GridChar.ofHom_sq {A : Type*} [AddCommGroup A] (φ : A →+ Real.Angle)
-    (χ : A →+ ZMod 2) (hker : ∀ a, φ a = 0 → χ a = 0) (a₀ : A)
-    (hπ : φ a₀ = ((Real.pi : ℝ) : Real.Angle)) (hχ : χ a₀ = 1) (anchor : Real.Angle) :
-    ∀ l ∈ (GridChar.ofHom φ χ hker a₀ hπ hχ anchor).L,
-      (GridChar.ofHom φ χ hker a₀ hπ hχ anchor).chi l
-        * (GridChar.ofHom φ χ hker a₀ hπ hχ anchor).chi l = 1 := by
-  intro l hl
-  obtain ⟨a, rfl⟩ := AddMonoidHom.mem_range.mp hl
-  rw [GridChar.ofHom_chi]
-  split_ifs <;> norm_num
 end Erdos634.Geometry
 end
 
@@ -4264,14 +4151,6 @@ end
 section
 namespace Erdos634.InvariantCore
 open Finset
-theorem integrality_parity (N : ℕ) (sgn : Fin N → ℤ) (hs : ∀ i, sgn i = 1 ∨ sgn i = -1) :
-    (2 : ℤ) ∣ (∑ i, sgn i) - (N : ℤ) := by
-  have hsum : ∑ i : Fin N, (sgn i - 1) = (∑ i, sgn i) - (N : ℤ) := by
-    rw [Finset.sum_sub_distrib]; simp
-  rw [← hsum]
-  refine Finset.dvd_sum ?_
-  intro i _
-  rcases hs i with h | h <;> rw [h] <;> decide
 end Erdos634.InvariantCore
 end
 
@@ -4347,47 +4226,6 @@ theorem Tri.chi_prod (G : GridChar ℝ) (T : Tri)
   have hs : (Real.pi - T.angleAt 0) + (Real.pi - T.angleAt 1) + (Real.pi - T.angleAt 2)
       = 2 * Real.pi := by linarith [T.angleAt_sum]
   rw [hs, Real.Angle.coe_two_pi, G.chi_zero]
-theorem Tri.flux_grid_pm (G : GridChar ℝ) (hsq : ∀ l ∈ G.L, G.chi l * G.chi l = 1) (T : Tri)
-    (h : ∀ k, ((T.angleAt k : ℝ) : Real.Angle) ∈ G.L) :
-    T.flux G.weight = G.tileValue T ∨ T.flux G.weight = - G.tileValue T := by
-  have hc0 := hsq _ (T.pi_sub_angleAt_mem G h 0)
-  have hc1 := hsq _ (T.pi_sub_angleAt_mem G h 1)
-  have hc2 := hsq _ (T.pi_sub_angleAt_mem G h 2)
-  have hprod := T.chi_prod G h
-  have hK : G.tileValue T
-      = G.chi ((Real.pi - T.angleAt 0 : ℝ) : Real.Angle) * T.oppLen 0
-        + G.chi ((Real.pi - T.angleAt 1 : ℝ) : Real.Angle) * T.oppLen 1
-        + G.chi ((Real.pi - T.angleAt 2 : ℝ) : Real.Angle) * T.oppLen 2 := by
-    unfold GridChar.tileValue
-    rw [Fin.sum_univ_three]
-  set c0 := G.chi ((Real.pi - T.angleAt 0 : ℝ) : Real.Angle) with hc0def
-  set c1 := G.chi ((Real.pi - T.angleAt 1 : ℝ) : Real.Angle) with hc1def
-  set c2 := G.chi ((Real.pi - T.angleAt 2 : ℝ) : Real.Angle) with hc2def
-  rcases T.det_pos_or_neg with hT | hT
-  · rw [T.flux_grid_of_pos G hT h, hK]
-    set w := G.weight (T.leftUnit 0) with hwdef
-    have hw : w * w = 1 := G.val_sq hsq _
-    have e1 : c0 * c2 = c1 := by linear_combination c1 * hprod - (c0 * c2) * hc1
-    have key : w * (T.oppLen 2 + c1 * T.oppLen 0 + c1 * c2 * T.oppLen 1)
-        = (w * c2) * (c0 * T.oppLen 0 + c1 * T.oppLen 1 + c2 * T.oppLen 2) := by
-      linear_combination (-(w * T.oppLen 0)) * e1 - (w * T.oppLen 2) * hc2
-    have hs : (w * c2) * (w * c2) = 1 := by linear_combination c2 * c2 * hw + hc2
-    rw [key]
-    rcases mul_self_eq_one_iff.mp hs with h1 | h1
-    · left; rw [h1, one_mul]
-    · right; rw [h1, neg_one_mul]
-  · rw [T.flux_grid_of_neg G hT h, hK]
-    set w := G.weight (T.leftUnit 2) with hwdef
-    have hw : w * w = 1 := G.val_sq hsq _
-    have e2 : c0 * c1 = c2 := by linear_combination c2 * hprod - (c0 * c1) * hc2
-    have key : w * (T.oppLen 1 + c2 * T.oppLen 0 + c2 * c1 * T.oppLen 2)
-        = (w * c1) * (c0 * T.oppLen 0 + c1 * T.oppLen 1 + c2 * T.oppLen 2) := by
-      linear_combination (-(w * T.oppLen 0)) * e2 - (w * T.oppLen 1) * hc1
-    have hs : (w * c1) * (w * c1) = 1 := by linear_combination c1 * c1 * hw + hc1
-    rw [key]
-    rcases mul_self_eq_one_iff.mp hs with h1 | h1
-    · left; rw [h1, one_mul]
-    · right; rw [h1, neg_one_mul]
 theorem Tri.Congruent.exists_perm {T U : Tri} (h : T.Congruent U) :
     ∃ σ : Equiv.Perm (Fin 3), ∀ k, T.angleAt k = U.angleAt (σ k) ∧ T.oppLen k = U.oppLen (σ k) := by
   obtain ⟨σ, hd⟩ := h.dist_eq
@@ -4421,51 +4259,6 @@ theorem Tri.Congruent.exists_perm {T U : Tri} (h : T.Congruent U) :
         exact EuclideanGeometry.angle_comm _ _ _
       · rw [hopp, ha, hb, dist_comm]; rfl
     · exact absurd (ha.trans hb.symm) hs12
-theorem GridChar.tileValue_congr (G : GridChar ℝ) {T U : Tri} (h : T.Congruent U) :
-    G.tileValue T = G.tileValue U := by
-  obtain ⟨σ, hσ⟩ := h.exists_perm
-  unfold GridChar.tileValue
-  rw [← Equiv.sum_comp σ
-    (fun j => G.chi ((Real.pi - U.angleAt j : ℝ) : Real.Angle) * U.oppLen j)]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  rw [(hσ k).1, (hσ k).2]
-theorem CongruentDissection.target_flux_signs (D : CongruentDissection N) (G : GridChar ℝ)
-    (hsq : ∀ l ∈ G.L, G.chi l * G.chi l = 1)
-    (h : ∀ k, ((D.model.angleAt k : ℝ) : Real.Angle) ∈ G.L) :
-    ∃ S : ℤ, (2 : ℤ) ∣ S - N ∧ |S| ≤ N ∧
-      D.target.flux G.weight = (S : ℝ) * G.tileValue D.model := by
-  set K := G.tileValue D.model with hKdef
-  have htile : ∀ i, (D.tile i).flux G.weight = K ∨ (D.tile i).flux G.weight = -K := by
-    intro i
-    obtain ⟨σ, hσ⟩ := (D.tiles_congruent i).exists_perm
-    have hi : ∀ k, (((D.tile i).angleAt k : ℝ) : Real.Angle) ∈ G.L := fun k => by
-      rw [(hσ k).1]; exact h _
-    rw [hKdef, ← G.tileValue_congr (D.tiles_congruent i)]
-    exact (D.tile i).flux_grid_pm G hsq hi
-  let ε : Fin N → ℤ := fun i => if (D.tile i).flux G.weight = K then 1 else -1
-  have hε : ∀ i, ε i = 1 ∨ ε i = -1 := by
-    intro i
-    by_cases hi : (D.tile i).flux G.weight = K
-    · left; exact if_pos hi
-    · right; exact if_neg hi
-  have hεval : ∀ i, (D.tile i).flux G.weight = (ε i : ℝ) * K := by
-    intro i
-    by_cases hi : (D.tile i).flux G.weight = K
-    · rw [show ε i = 1 from if_pos hi]; push_cast; rw [one_mul, hi]
-    · rw [show ε i = -1 from if_neg hi]; push_cast
-      rcases htile i with h1 | h1
-      · exact absurd h1 hi
-      · rw [h1, neg_one_mul]
-  refine ⟨∑ i, ε i, InvariantCore.integrality_parity N ε hε, ?_, ?_⟩
-  · calc |∑ i, ε i| ≤ ∑ i, |ε i| := Finset.abs_sum_le_sum_abs _ _
-      _ = ∑ _i : Fin N, (1 : ℤ) := by
-          refine Finset.sum_congr rfl fun i _ => ?_
-          rcases hε i with h1 | h1 <;> rw [h1] <;> rfl
-      _ = N := by simp
-  · rw [← D.flux_cancel G.weight G.weight_odd]
-    rw [Finset.sum_congr rfl fun i _ => hεval i, ← Finset.sum_mul]
-    push_cast
-    rfl
 end Erdos634.Geometry
 end
 
@@ -4493,20 +4286,8 @@ theorem chi_pi_sub (hsq : ∀ l ∈ G.L, G.chi l * G.chi l = 1) {θ : ℝ}
   ring
 noncomputable def paperK (T : Tri) : ℝ :=
   - ∑ k : Fin 3, G.chi ((T.angleAt k : ℝ) : Real.Angle) * T.oppLen k
-theorem tileValue_eq_paperK (hsq : ∀ l ∈ G.L, G.chi l * G.chi l = 1) (T : Tri)
-    (h : ∀ k, ((T.angleAt k : ℝ) : Real.Angle) ∈ G.L) : G.tileValue T = G.paperK T := by
-  unfold tileValue paperK
-  rw [← Finset.sum_neg_distrib]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  rw [G.chi_pi_sub hsq (h k)]
-  ring
 noncomputable def edgeSign (T : Tri) (k : Fin 3) : ℝ :=
   G.chi ((Real.pi - T.angleAt (k + 2) : ℝ) : Real.Angle) * G.weight (T.leftUnit k)
-theorem edgeSign_eq_paper (hsq : ∀ l ∈ G.L, G.chi l * G.chi l = 1) (T : Tri)
-    (h : ∀ k, ((T.angleAt k : ℝ) : Real.Angle) ∈ G.L) (k : Fin 3) :
-    G.edgeSign T k = - G.chi ((T.angleAt (k + 2) : ℝ) : Real.Angle) * G.weight (T.leftUnit k) := by
-  unfold edgeSign
-  rw [G.chi_pi_sub hsq (h (k + 2))]
 end GridChar
 theorem Tri.weight_succ_of_pos (G : GridChar ℝ) (T : Tri) (hT : 0 < T.det)
     (h : ∀ k, ((T.angleAt k : ℝ) : Real.Angle) ∈ G.L) (k : Fin 3) :
@@ -4520,98 +4301,6 @@ theorem Tri.weight_succ_of_neg (G : GridChar ℝ) (T : Tri) (hT : T.det < 0)
       = G.chi ((Real.pi - T.angleAt (k + 1) : ℝ) : Real.Angle) * G.weight (T.leftUnit (k + 1)) := by
   unfold GridChar.weight
   rw [T.leftUnit_turn_of_neg hT k, G.val_add _ (T.pi_sub_angleAt_mem G h (k + 1))]
-theorem Tri.flux_eq_edgeSign (G : GridChar ℝ) (hsq : ∀ l ∈ G.L, G.chi l * G.chi l = 1) (T : Tri)
-    (h : ∀ k, ((T.angleAt k : ℝ) : Real.Angle) ∈ G.L) (k : Fin 3) :
-    T.flux G.weight = G.edgeSign T k * G.tileValue T := by
-  have hc0 := hsq _ (T.pi_sub_angleAt_mem G h 0)
-  have hc1 := hsq _ (T.pi_sub_angleAt_mem G h 1)
-  have hc2 := hsq _ (T.pi_sub_angleAt_mem G h 2)
-  have hprod := T.chi_prod G h
-  have hK : G.tileValue T
-      = G.chi ((Real.pi - T.angleAt 0 : ℝ) : Real.Angle) * T.oppLen 0
-        + G.chi ((Real.pi - T.angleAt 1 : ℝ) : Real.Angle) * T.oppLen 1
-        + G.chi ((Real.pi - T.angleAt 2 : ℝ) : Real.Angle) * T.oppLen 2 := by
-    unfold GridChar.tileValue
-    rw [Fin.sum_univ_three]
-  unfold GridChar.edgeSign
-  set c0 := G.chi ((Real.pi - T.angleAt 0 : ℝ) : Real.Angle) with hc0def
-  set c1 := G.chi ((Real.pi - T.angleAt 1 : ℝ) : Real.Angle) with hc1def
-  set c2 := G.chi ((Real.pi - T.angleAt 2 : ℝ) : Real.Angle) with hc2def
-  have e02 : c0 * c2 = c1 := by linear_combination c1 * hprod - (c0 * c2) * hc1
-  have e01 : c0 * c1 = c2 := by linear_combination c2 * hprod - (c0 * c1) * hc2
-  rcases T.det_pos_or_neg with hT | hT
-  · have hF := T.flux_grid_of_pos G hT h
-    have w1 := T.weight_succ_of_pos G hT h 0
-    have w2 := T.weight_succ_of_pos G hT h 1
-    simp only [show (0:Fin 3) + 1 = 1 from rfl, show (1:Fin 3) + 1 = 2 from rfl] at w1 w2
-    rw [← hc1def] at w1
-    rw [← hc2def] at w2
-    rw [← hc1def, ← hc2def] at hF
-    set w0 := G.weight (T.leftUnit 0)
-    have key : T.flux G.weight = (c2 * w0) * G.tileValue T := by
-      rw [hF, hK]
-      linear_combination (-(w0 * T.oppLen 0)) * e02 - (w0 * T.oppLen 2) * hc2
-    rw [key]
-    fin_cases k
-    · show (c2 * w0) * _ = (G.chi ((Real.pi - T.angleAt ((0 : Fin 3) + 2) : ℝ) : Real.Angle)
-        * w0) * _
-      rfl
-    · show (c2 * w0) * _ = (G.chi ((Real.pi - T.angleAt ((1 : Fin 3) + 2) : ℝ) : Real.Angle)
-        * G.weight (T.leftUnit 1)) * _
-      rw [show (1 : Fin 3) + 2 = 0 from rfl, ← hc0def, w1]
-      congr 1
-      linear_combination (-w0) * e01
-    · show (c2 * w0) * _ = (G.chi ((Real.pi - T.angleAt ((2 : Fin 3) + 2) : ℝ) : Real.Angle)
-        * G.weight (T.leftUnit 2)) * _
-      rw [show (2 : Fin 3) + 2 = 1 from rfl, ← hc1def, w2, w1]
-      congr 1
-      linear_combination (-(c2 * w0)) * hc1
-  · have hF := T.flux_grid_of_neg G hT h
-    have w0 := T.weight_succ_of_neg G hT h 0
-    have w1 := T.weight_succ_of_neg G hT h 1
-    simp only [show (0:Fin 3) + 1 = 1 from rfl, show (1:Fin 3) + 1 = 2 from rfl] at w0 w1
-    rw [← hc1def] at w0
-    rw [← hc2def] at w1
-    rw [← hc1def, ← hc2def] at hF
-    set w2 := G.weight (T.leftUnit 2)
-    have key : T.flux G.weight = (c1 * w2) * G.tileValue T := by
-      rw [hF, hK]
-      linear_combination (-(w2 * T.oppLen 0)) * e01 - (w2 * T.oppLen 1) * hc1
-    rw [key]
-    fin_cases k
-    · show (c1 * w2) * _ = (G.chi ((Real.pi - T.angleAt ((0 : Fin 3) + 2) : ℝ) : Real.Angle)
-        * G.weight (T.leftUnit 0)) * _
-      rw [show (0 : Fin 3) + 2 = 2 from rfl, ← hc2def, w0, w1]
-      congr 1
-      linear_combination (-(c1 * w2)) * hc2
-    · show (c1 * w2) * _ = (G.chi ((Real.pi - T.angleAt ((1 : Fin 3) + 2) : ℝ) : Real.Angle)
-        * G.weight (T.leftUnit 1)) * _
-      rw [show (1 : Fin 3) + 2 = 0 from rfl, ← hc0def, w1]
-      congr 1
-      linear_combination (-w2) * e02
-    · show (c1 * w2) * _ = (G.chi ((Real.pi - T.angleAt ((2 : Fin 3) + 2) : ℝ) : Real.Angle)
-        * w2) * _
-      rfl
-theorem Tri.flux_eq_of_anchor (G : GridChar ℝ) (hsq : ∀ l ∈ G.L, G.chi l * G.chi l = 1) (T : Tri)
-    (h : ∀ k, ((T.angleAt k : ℝ) : Real.Angle) ∈ G.L) (k : Fin 3)
-    (hanc : G.anchor = (T.leftUnit k).angle) :
-    T.flux G.weight = - G.chi ((T.angleAt (k + 2) : ℝ) : Real.Angle) * G.paperK T := by
-  rw [T.flux_eq_edgeSign G hsq h k, G.edgeSign_eq_paper hsq T h k, G.tileValue_eq_paperK hsq T h]
-  have hw : G.weight (T.leftUnit k) = 1 := by
-    unfold GridChar.weight; rw [← hanc]; exact G.val_anchor
-  rw [hw, mul_one]
-theorem CongruentDissection.triangle_boundary_anchor (D : CongruentDissection N)
-    (G : GridChar ℝ) (hsq : ∀ l ∈ G.L, G.chi l * G.chi l = 1)
-    (hmodel : ∀ k, ((D.model.angleAt k : ℝ) : Real.Angle) ∈ G.L)
-    (htarget : ∀ k, ((D.target.angleAt k : ℝ) : Real.Angle) ∈ G.L) (k : Fin 3)
-    (hanc : G.anchor = (D.target.leftUnit k).angle) :
-    ∃ S : ℤ, (2 : ℤ) ∣ S - N ∧ |S| ≤ N ∧
-      (S : ℝ) * G.paperK D.model
-        = - G.chi ((D.target.angleAt (k + 2) : ℝ) : Real.Angle) * G.paperK D.target := by
-  obtain ⟨S, hS2, hSN, hSf⟩ := D.target_flux_signs G hsq hmodel
-  refine ⟨S, hS2, hSN, ?_⟩
-  rw [← G.tileValue_eq_paperK hsq _ hmodel, ← hSf]
-  exact D.target.flux_eq_of_anchor G hsq htarget k hanc
 end Erdos634.Geometry
 end
 
@@ -4640,29 +4329,6 @@ theorem Dissection.Adj.leftUnit_neg {D : Dissection N} {i j : Fin N} (h : D.Adj 
   have hkey := D.leftUnit_neg hne hz₁ hp₁ hz₂ hp₂
   simp only [hshift] at hkey
   exact ⟨k, l, hkey⟩
-theorem Tri.weight_const (G : GridChar ℝ) (T : Tri)
-    (h : ∀ k, ((T.angleAt k : ℝ) : Real.Angle) ∈ G.L)
-    (hext : ∀ k, G.chi ((Real.pi - T.angleAt k : ℝ) : Real.Angle) = 1) (k : Fin 3) :
-    G.weight (T.leftUnit k) = G.weight (T.leftUnit 0) := by
-  rcases T.det_pos_or_neg with hT | hT
-  · have w1 := T.weight_succ_of_pos G hT h 0
-    have w2 := T.weight_succ_of_pos G hT h 1
-    simp only [show (0:Fin 3) + 1 = 1 from rfl, show (1:Fin 3) + 1 = 2 from rfl] at w1 w2
-    rw [hext 1, one_mul] at w1
-    rw [hext 2, one_mul] at w2
-    fin_cases k
-    · rfl
-    · exact w1
-    · exact w2.trans w1
-  · have w0 := T.weight_succ_of_neg G hT h 0
-    have w1 := T.weight_succ_of_neg G hT h 1
-    simp only [show (0:Fin 3) + 1 = 1 from rfl, show (1:Fin 3) + 1 = 2 from rfl] at w0 w1
-    rw [hext 1, one_mul] at w0
-    rw [hext 2, one_mul] at w1
-    fin_cases k
-    · rfl
-    · exact w0.symm
-    · exact w1.symm.trans w0.symm
 end Erdos634.Geometry
 end
 
@@ -5040,25 +4706,6 @@ noncomputable def GridChar.rankn (n : ℕ) (hn : 0 < n) (hodd : (n : ZMod 2) = 1
       rw [hodd]
       ring)
     anchor
-theorem GridChar.rankn_mem (n : ℕ) (hn : 0 < n) (hodd : (n : ZMod 2) = 1) (θ : ℝ)
-    (hθ : ¬ ∃ r : ℚ, θ = (r : ℝ) * Real.pi) (b : ZMod 2) (anchor : Real.Angle) (j k : ℤ) :
-    (((j : ℝ) * (Real.pi / n) + (k : ℝ) * θ : ℝ) : Real.Angle)
-      ∈ (GridChar.rankn n hn hodd θ hθ b anchor).L := by
-  rw [← rankMap_apply]
-  exact AddMonoidHom.mem_range.mpr ⟨(j, k), rfl⟩
-theorem GridChar.rankn_chi (n : ℕ) (hn : 0 < n) (hodd : (n : ZMod 2) = 1) (θ : ℝ)
-    (hθ : ¬ ∃ r : ℚ, θ = (r : ℝ) * Real.pi) (b : ZMod 2) (anchor : Real.Angle) (j k : ℤ) :
-    (GridChar.rankn n hn hodd θ hθ b anchor).chi
-        (((j : ℝ) * (Real.pi / n) + (k : ℝ) * θ : ℝ) : Real.Angle)
-      = if (j : ZMod 2) + b * (k : ZMod 2) = 0 then 1 else -1 := by
-  rw [← rankMap_apply]
-  exact GridChar.ofHom_chi _ _ _ _ _ _ _ (j, k)
-theorem GridChar.rankn_sq (n : ℕ) (hn : 0 < n) (hodd : (n : ZMod 2) = 1) (θ : ℝ)
-    (hθ : ¬ ∃ r : ℚ, θ = (r : ℝ) * Real.pi) (b : ZMod 2) (anchor : Real.Angle) :
-    ∀ l ∈ (GridChar.rankn n hn hodd θ hθ b anchor).L,
-      (GridChar.rankn n hn hodd θ hθ b anchor).chi l
-        * (GridChar.rankn n hn hodd θ hθ b anchor).chi l = 1 :=
-  GridChar.ofHom_sq _ _ _ _ _ _ _
 end Erdos634.Geometry
 end
 
@@ -5120,130 +4767,11 @@ theorem Tri.four_detTri_sq_sym (T : Tri) :
 noncomputable def wAt (α : ℝ) (hα : ¬ ∃ r : ℚ, α = (r : ℝ) * Real.pi) (b : ZMod 2)
     (anc : Real.Angle) : GridChar ℝ :=
   GridChar.rankn 3 (by norm_num) (by decide) α hα b anc
-theorem wAt_sq (α : ℝ) (hα : ¬ ∃ r : ℚ, α = (r : ℝ) * Real.pi) (b : ZMod 2) (anc : Real.Angle) :
-    ∀ l ∈ (wAt α hα b anc).L, (wAt α hα b anc).chi l * (wAt α hα b anc).chi l = 1 :=
-  GridChar.rankn_sq _ _ _ _ _ _ _
-theorem wAt_form (α : ℝ) (j k : ℤ) :
-    ((j : ℝ) * (Real.pi / 3) + (k : ℝ) * α) = ((j : ℝ) * (Real.pi / ((3 : ℕ) : ℝ)) + (k : ℝ) * α) := by
-  push_cast; ring
-theorem wAt_mem (α : ℝ) (hα : ¬ ∃ r : ℚ, α = (r : ℝ) * Real.pi) (b : ZMod 2) (anc : Real.Angle)
-    (j k : ℤ) : (((j : ℝ) * (Real.pi / 3) + (k : ℝ) * α : ℝ) : Real.Angle) ∈ (wAt α hα b anc).L := by
-  rw [wAt_form]
-  exact GridChar.rankn_mem _ _ _ _ _ _ _ _ _
-theorem wAt_chi (α : ℝ) (hα : ¬ ∃ r : ℚ, α = (r : ℝ) * Real.pi) (b : ZMod 2) (anc : Real.Angle)
-    (j k : ℤ) :
-    (wAt α hα b anc).chi (((j : ℝ) * (Real.pi / 3) + (k : ℝ) * α : ℝ) : Real.Angle)
-      = if (j : ZMod 2) + b * (k : ZMod 2) = 0 then 1 else -1 := by
-  rw [wAt_form]
-  exact GridChar.rankn_chi _ _ _ _ _ _ _ _ _
-theorem wAt_tileValue (α : ℝ) (hα : ¬ ∃ r : ℚ, α = (r : ℝ) * Real.pi) (b : ZMod 2)
-    (anc : Real.Angle) (T : Tri) : (wAt α hα b anc).tileValue T = (wAt α hα b 0).tileValue T := rfl
 def Tri.SixtyData (T : Tri) (α a b c : ℝ) : Prop :=
   ∃ σ : Equiv.Perm (Fin 3),
     T.angleAt (σ 0) = α ∧ T.oppLen (σ 0) = a ∧
     T.angleAt (σ 1) = 2 * Real.pi / 3 - α ∧ T.oppLen (σ 1) = b ∧
     T.angleAt (σ 2) = Real.pi / 3 ∧ T.oppLen (σ 2) = c
-theorem Tri.sixty_angles_mem {T : Tri} {α a b c : ℝ} (hα : ¬ ∃ r : ℚ, α = (r : ℝ) * Real.pi)
-    (h : T.SixtyData α a b c) (b' : ZMod 2) (anc : Real.Angle) :
-    ∀ j, ((T.angleAt j : ℝ) : Real.Angle) ∈ (wAt α hα b' anc).L := by
-  obtain ⟨σ, h0, -, h1, -, h2, -⟩ := h
-  intro j
-  obtain ⟨k, rfl⟩ := σ.surjective j
-  have hk : k = 0 ∨ k = 1 ∨ k = 2 := by fin_cases k <;> simp
-  rcases hk with rfl | rfl | rfl
-  · rw [h0, show ((α : ℝ) : Real.Angle)
-        = ((((0 : ℤ) : ℝ) * (Real.pi / 3) + ((1 : ℤ) : ℝ) * α : ℝ) : Real.Angle) by
-          congr 1; push_cast; ring]
-    exact wAt_mem _ _ _ _ _ _
-  · rw [h1, show 2 * Real.pi / 3 - α = ((2 : ℤ) : ℝ) * (Real.pi / 3) + ((-1 : ℤ) : ℝ) * α by
-      push_cast; ring]
-    exact wAt_mem _ _ _ _ _ _
-  · rw [h2, show Real.pi / 3 = ((1 : ℤ) : ℝ) * (Real.pi / 3) + ((0 : ℤ) : ℝ) * α by push_cast; ring]
-    exact wAt_mem _ _ _ _ _ _
-theorem sixty_tileValue (T : Tri) {α a b c : ℝ} (hα : ¬ ∃ r : ℚ, α = (r : ℝ) * Real.pi)
-    (h : T.SixtyData α a b c) (b' : ZMod 2) :
-    (wAt α hα b' 0).tileValue T
-      = (if ((3 : ℤ) : ZMod 2) + b' * ((-1 : ℤ) : ZMod 2) = 0 then 1 else -1) * a
-        + (if ((1 : ℤ) : ZMod 2) + b' * ((1 : ℤ) : ZMod 2) = 0 then 1 else -1) * b
-        + (if ((2 : ℤ) : ZMod 2) + b' * ((0 : ℤ) : ZMod 2) = 0 then 1 else -1) * c := by
-  obtain ⟨σ, h0, o0, h1, o1, h2, o2⟩ := h
-  unfold GridChar.tileValue
-  rw [← Equiv.sum_comp σ (fun j => (wAt α hα b' 0).chi
-      ((Real.pi - T.angleAt j : ℝ) : Real.Angle) * T.oppLen j), Fin.sum_univ_three]
-  rw [h0, o0, h1, o1, h2, o2,
-    show Real.pi - α = ((3 : ℤ) : ℝ) * (Real.pi / 3) + ((-1 : ℤ) : ℝ) * α by push_cast; ring,
-    show Real.pi - (2 * Real.pi / 3 - α) = ((1 : ℤ) : ℝ) * (Real.pi / 3) + ((1 : ℤ) : ℝ) * α by
-      push_cast; ring,
-    show Real.pi - Real.pi / 3 = ((2 : ℤ) : ℝ) * (Real.pi / 3) + ((0 : ℤ) : ℝ) * α by
-      push_cast; ring,
-    wAt_chi, wAt_chi, wAt_chi]
-theorem sixty_tileValue_two (T : Tri) {α a b c : ℝ} (hα : ¬ ∃ r : ℚ, α = (r : ℝ) * Real.pi)
-    (h : T.SixtyData α a b c) : (wAt α hα 1 0).tileValue T = a + b + c := by
-  rw [sixty_tileValue T hα h 1, if_pos (by decide), if_pos (by decide), if_pos (by decide)]
-  ring
-theorem Row5.equilateral_boundary (D : CongruentDissection N) {α : ℝ}
-    (hα : ¬ ∃ r : ℚ, α = (r : ℝ) * Real.pi) (b' : ZMod 2)
-    (hmodel : ∀ k, ((D.model.angleAt k : ℝ) : Real.Angle)
-      ∈ (wAt α hα b' (D.target.leftUnit 0).angle).L)
-    (hP : ∀ k, D.target.angleAt k = Real.pi / 3) :
-    D.target.oppLen 1 = D.target.oppLen 0 ∧ D.target.oppLen 2 = D.target.oppLen 0 ∧
-    ∃ S : ℤ, (2 : ℤ) ∣ S - N ∧ |S| ≤ N ∧
-      (S : ℝ) * (wAt α hα b' 0).tileValue D.model = 3 * D.target.oppLen 0 := by
-  set anc := (D.target.leftUnit 0).angle with hancdef
-  have e3 : Real.pi / 3 = ((1 : ℤ) : ℝ) * (Real.pi / 3) + ((0 : ℤ) : ℝ) * α := by push_cast; ring
-  have htarget : ∀ k, ((D.target.angleAt k : ℝ) : Real.Angle) ∈ (wAt α hα b' anc).L := by
-    intro k; rw [hP k, e3]; exact wAt_mem _ _ _ _ _ _
-  have hchi : (wAt α hα b' anc).chi ((Real.pi / 3 : ℝ) : Real.Angle) = -1 := by
-    rw [e3, wAt_chi, if_neg]
-    have h1 : ((1 : ℤ) : ZMod 2) = 1 := by decide
-    have h0 : ((0 : ℤ) : ZMod 2) = 0 := by decide
-    rw [h1, h0, mul_zero, add_zero]
-    decide
-  have hsin : 0 < Real.sin (Real.pi / 3) :=
-    Real.sin_pos_of_pos_of_lt_pi (by positivity) (by linarith [Real.pi_pos])
-  have l01 := D.target.lawSin 0 1
-  have l02 := D.target.lawSin 0 2
-  rw [hP 0, hP 1] at l01
-  rw [hP 0, hP 2] at l02
-  have e1 : D.target.oppLen 1 = D.target.oppLen 0 := mul_left_cancel₀ hsin.ne' l01
-  have e2 : D.target.oppLen 2 = D.target.oppLen 0 := mul_left_cancel₀ hsin.ne' l02
-  refine ⟨e1, e2, ?_⟩
-  have hPK : (wAt α hα b' anc).paperK D.target = 3 * D.target.oppLen 0 := by
-    unfold GridChar.paperK
-    rw [Fin.sum_univ_three, hP 0, hP 1, hP 2, hchi, e1, e2]
-    ring
-  obtain ⟨S, hS2, hSN, hSe⟩ := D.triangle_boundary_anchor (wAt α hα b' anc) (wAt_sq _ _ _ _)
-    hmodel htarget 0 rfl
-  rw [show (0 : Fin 3) + 2 = 2 from rfl, hP 2, hchi, hPK,
-    ← GridChar.tileValue_eq_paperK _ (wAt_sq _ _ _ _) _ hmodel, wAt_tileValue] at hSe
-  exact ⟨S, hS2, hSN, by linear_combination hSe⟩
-theorem Row5.area (D : CongruentDissection N) (σ : Equiv.Perm (Fin 3)) {a b c κ : ℝ}
-    (ha : D.model.oppLen (σ 0) = a) (hb : D.model.oppLen (σ 1) = b) (hc : D.model.oppLen (σ 2) = c)
-    (hκ : κ ^ 2 = 1) (hcos : c ^ 2 = a ^ 2 + b ^ 2 + κ * a * b)
-    (hP1 : D.target.oppLen 1 = D.target.oppLen 0) (hP2 : D.target.oppLen 2 = D.target.oppLen 0) :
-    D.target.oppLen 0 ^ 2 = N * a * b := by
-  have hA := D.abs_detTri_target
-  have hT := D.target.four_detTri_sq_sym
-  have hM := D.model.four_detTri_sq_sym
-  rw [Fin.sum_univ_three, Fin.sum_univ_three, hP1, hP2] at hT
-  rw [D.model.sum_perm 2 σ, D.model.sum_perm 4 σ, ha, hb, hc] at hM
-  have hsq : Erdos634.AreaDet.detTri D.target ^ 2
-      = (N : ℝ) ^ 2 * Erdos634.AreaDet.detTri D.model ^ 2 := by
-    have h := congrArg (fun x : ℝ => x ^ 2) hA
-    simp only [mul_pow, sq_abs] at h
-    exact h
-  have ha0 : 0 < a := ha ▸ D.model.oppLen_pos (σ 0)
-  have hb0 : 0 < b := hb ▸ D.model.oppLen_pos (σ 1)
-  have hS0 : 0 < D.target.oppLen 0 := D.target.oppLen_pos 0
-  set S := D.target.oppLen 0
-  have h4 : (S ^ 2) ^ 2 = ((N : ℝ) * a * b) ^ 2 := by
-    have eT : 4 * Erdos634.AreaDet.detTri D.target ^ 2 = 3 * S ^ 4 := by rw [hT]; ring
-    have eM : 4 * Erdos634.AreaDet.detTri D.model ^ 2 = 3 * a ^ 2 * b ^ 2 := by
-      rw [hM]
-      linear_combination (-(a ^ 2 * b ^ 2)) * hκ - (c ^ 2 - a ^ 2 - b ^ 2 + κ * a * b) * hcos
-    linear_combination (-1 / 3 : ℝ) * eT + ((N : ℝ) ^ 2 / 3) * eM + (4 / 3 : ℝ) * hsq
-  have hN0 : (0 : ℝ) ≤ N * a * b := mul_nonneg (mul_nonneg (Nat.cast_nonneg N) ha0.le) hb0.le
-  exact (pow_left_inj₀ (sq_nonneg S) hN0 two_ne_zero).mp h4
 end Erdos634.Geometry
 end
 
@@ -5263,45 +4791,12 @@ end
 section
 namespace TriangleTiling.ThreeAlpha
 open Erdos634.Geometry EuclideanGeometry
-theorem oppLen_relabel (T : Tri) (ρ : Equiv.Perm (Fin 3)) (k : Fin 3) :
-    (T.relabel ρ).oppLen k = T.oppLen (ρ k) := by
-  unfold Tri.oppLen
-  simp only [Tri.relabel_pts]
-  have : ∀ ρ : Equiv.Perm (Fin 3), ∀ k, (ρ (k + 1) = ρ k + 1 ∧ ρ (k + 2) = ρ k + 2) ∨
-      (ρ (k + 1) = ρ k + 2 ∧ ρ (k + 2) = ρ k + 1) := by decide
-  rcases this ρ k with ⟨e1, e2⟩ | ⟨e1, e2⟩ <;> rw [e1, e2]
-  exact dist_comm _ _
-theorem angleAt_relabel (T : Tri) (ρ : Equiv.Perm (Fin 3)) (k : Fin 3) :
-    (T.relabel ρ).angleAt k = T.angleAt (ρ k) := by
-  unfold Tri.angleAt cornerAngle
-  simp only [Tri.relabel_pts]
-  have : ∀ ρ : Equiv.Perm (Fin 3), ∀ k, (ρ (k + 1) = ρ k + 1 ∧ ρ (k + 2) = ρ k + 2) ∨
-      (ρ (k + 1) = ρ k + 2 ∧ ρ (k + 2) = ρ k + 1) := by decide
-  rcases this ρ k with ⟨e1, e2⟩ | ⟨e1, e2⟩ <;> rw [e1, e2]
-  exact EuclideanGeometry.angle_comm _ _ _
 end TriangleTiling.ThreeAlpha
 end
 
 section
 namespace TriangleTiling.ThreeAlpha
 open Erdos634.Geometry EuclideanGeometry Set
-theorem sides_ne_of_angles_ne {N : ℕ} (D : CongruentDissection N) {α β γ a b c : ℝ}
-    (hT : TileSides D α β γ a b c) (hαβ : α ≠ β) : a ≠ b := by
-  obtain ⟨σ, h0, h1, -, l0, l1, -⟩ := hT
-  intro hab
-  set T := D.model.relabel σ
-  have e0 : T.angleAt 0 = α := by rw [angleAt_relabel]; exact h0
-  have e1 : T.angleAt 1 = β := by rw [angleAt_relabel]; exact h1
-  have d : dist (T.pts 2) (T.pts 0) = dist (T.pts 2) (T.pts 1) := by
-    have q1 : T.oppLen 1 = b := by rw [oppLen_relabel]; exact l1
-    have q0 : T.oppLen 0 = a := by rw [oppLen_relabel]; exact l0
-    have : dist (T.pts 2) (T.pts 0) = b := q1
-    rw [this, ← hab, ← q0]; exact dist_comm _ _
-  apply hαβ
-  rw [← e0, ← e1]
-  show ∠ (T.pts 1) (T.pts 0) (T.pts 2) = ∠ (T.pts 2) (T.pts 1) (T.pts 0)
-  rw [EuclideanGeometry.angle_comm]
-  exact EuclideanGeometry.angle_eq_angle_of_dist_eq d
 end TriangleTiling.ThreeAlpha
 end
 
@@ -5496,20 +4991,9 @@ end OMA.E634S
 
 namespace OMA.E634H
 
-theorem comp_vec {f : Fin 3 → ℝ} {σ : Equiv.Perm (Fin 3)} {x y z : ℝ} (h0 : f (σ 0) = x)
-    (h1 : f (σ 1) = y) (h2 : f (σ 2) = z) : f ∘ σ = ![x, y, z] := by
-  funext k; fin_cases k <;> simp [h0, h1, h2]
-
 theorem vec_comp {f : Fin 3 → ℝ} {σ : Equiv.Perm (Fin 3)} {x y z : ℝ} (h : f ∘ σ = ![x, y, z]) :
     f (σ 0) = x ∧ f (σ 1) = y ∧ f (σ 2) = z :=
   ⟨by simpa using congrFun h 0, by simpa using congrFun h 1, by simpa using congrFun h 2⟩
-
-theorem eq_vec {f : Fin 3 → ℝ} {x y z : ℝ} (h0 : f 0 = x) (h1 : f 1 = y) (h2 : f 2 = z) :
-    f = ![x, y, z] := by
-  funext k; fin_cases k <;> simp [h0, h1, h2]
-
-theorem vec_eq {f : Fin 3 → ℝ} {x y z : ℝ} (h : f = ![x, y, z]) : f 0 = x ∧ f 1 = y ∧ f 2 = z :=
-  ⟨by simp [h], by simp [h], by simp [h]⟩
 
 end OMA.E634H
 
