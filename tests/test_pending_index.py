@@ -176,6 +176,82 @@ class PendingIndexTest(unittest.TestCase):
         self.assertEqual(published[3], "proof: renamed")
         self.assertEqual(published[7], "A new submission")
 
+    def test_multi_file_pull_requests_list_their_submission_files(self):
+        titles = {1: "[batch] 4 files: a, b, c, d", 2: "A new submission", 3: "[batch] 2 files: notes", 4: "[batch] 150 files"}
+        rows = [dict(pr(n), id=str(n), baseRefName="main", title=title) for n, title in titles.items()]
+        index.refresh(self.db, Pages((True, None, page(rows)), (False, None, page([]))), NOW)
+        listing = {
+            "1": [("proofs/a.lean", "ADDED"), ("statements/b.lean", "ADDED"), ("notes/x.md", "ADDED"),
+                  ("proofs/c.lean", "MODIFIED"), ("statements/d.lean", "MODIFIED"), ("tools/oma.sh", "MODIFIED")],
+            "2": [("proofs/single.lean", "ADDED")],
+            "3": [("README.md", "MODIFIED"), ("proofs/gone.lean", "REMOVED")],
+            # More than 100 changed files: the first 100 are listed.
+            "4": [(f"proofs/many-{i}.lean", "ADDED") for i in range(100)],
+        }
+        changed = {"1": 6, "2": 1, "3": 2, "4": 150}
+
+        def files(node_ids):
+            return [dict(rows[int(node)-1], changedFiles=changed[node],
+                         files={"nodes": [{"path": path, "changeType": kind} for path, kind in listing[node]]})
+                    for node in node_ids]
+        api = Mock(remaining=1000)
+        api.files.side_effect = files
+        index.refresh_file_titles(self.db, api)
+        published = {r["number"]: r for r in self.rows()}
+        self.assertEqual(published[1]["files"], ["proofs/a.lean", "statements/b.lean", "proofs/c.lean"])
+        self.assertEqual(published[1]["title"], titles[1])
+        # A single file still renames the row as before and lists no files.
+        self.assertEqual(published[2]["title"], "single")
+        self.assertNotIn("files", published[2])
+        self.assertNotIn("files", published[3])
+        self.assertEqual(published[3]["title"], titles[3])
+        self.assertEqual(len(published[4]["files"]), 100)
+        api.files.reset_mock()
+        index.refresh_file_titles(self.db, api)
+        api.files.assert_not_called()
+
+        # A new head drops the old files until it is read; a closed pull request drops them for good.
+        index.refresh(self.db, Pages((False, None, page([dict(rows[0], headRefOid="a"*40), dict(rows[3], state="CLOSED")]))), NOW+10)
+        api.files.side_effect = index.Deferred("file lookup unavailable")
+        with contextlib.redirect_stderr(io.StringIO()):
+            index.refresh_file_titles(self.db, api)
+        published = {r["number"]: r for r in self.rows()}
+        self.assertNotIn(4, published)
+        self.assertNotIn("files", published[1])
+        self.assertEqual(self.db.execute("SELECT pr FROM file_lists ORDER BY pr").fetchall(), [(1,), (3,)])
+
+    def test_only_batch_titles_publish_their_files(self):
+        # Only a batch is checked file by file, so another multi-file pull request must not hold its files.
+        row = dict(pr(1), id="1", baseRefName="main", title="[infra] refresh catalogue")
+        index.refresh(self.db, Pages((True, None, page([row])), (False, None, page([]))), NOW)
+        api = Mock(remaining=1000)
+        api.files.side_effect = lambda nodes: [dict(row, changedFiles=2, files={"nodes": [
+            {"path": "README.md", "changeType": "MODIFIED"}, {"path": "proofs/target.lean", "changeType": "MODIFIED"}]})]
+        index.refresh_file_titles(self.db, api)
+        self.assertNotIn("files", self.rows()[0])
+        # A rename takes effect at once, in either direction, from the list already read.
+        api.files.reset_mock()
+        for title, listed in (("[Batch] 1 file: target", True), ("A new submission", False), ("  [BATCH] again", True)):
+            index.refresh(self.db, Pages((False, None, page([dict(row, title=title)]))), NOW+10)
+            index.refresh_file_titles(self.db, api)
+            published = self.rows()[0]
+            self.assertEqual(published.get("files"), ["proofs/target.lean"] if listed else None, title)
+            self.assertEqual(published["title"], title)
+        api.files.assert_not_called()
+
+    def test_an_index_without_file_lists_looks_up_unresolved_titles_again(self):
+        self.db.execute("DROP TABLE file_lists")
+        self.db.executemany("INSERT INTO file_titles VALUES (?,?,?)", [(1, "a"*40, None), (2, "b"*40, "id")])
+        self.db.commit()
+        self.db.close()
+        self.db = index.open_index(self.db_path, "example/test")
+        self.assertEqual(self.db.execute("SELECT pr FROM file_titles").fetchall(), [(2,)])
+        self.db.execute("INSERT INTO file_titles VALUES (3, ?, NULL)", ("c"*40,))
+        self.db.commit()
+        self.db.close()
+        self.db = index.open_index(self.db_path, "example/test")
+        self.assertEqual(self.db.execute("SELECT pr FROM file_titles ORDER BY pr").fetchall(), [(2,), (3,)])
+
     def test_review_label_reads_the_issue_not_the_pull_request(self):
         # pulls/<n> would make GitHub compute the pull request's mergeability (a test merge): the issue's labels instead
         api = index.GitHub("example/test", Path(self.temp.name))

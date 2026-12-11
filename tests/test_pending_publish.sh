@@ -110,4 +110,25 @@ if GRAPH_BUDGET=100 publish_pending; then exit 1; fi
 touch "$ROOT/budget_low"
 if publish_pending; then exit 1; fi
 [[ ! -e "$ROOT/posted" ]]
-echo 'Complete paginated reports, status precedence, large rejection sets and failed reads passed.'
+
+# The incremental index lists the submission files of a multi-file pull request: one desk item and one status row
+# per file, with the file (f). A rejected batch keeps none; rows without files are published as before.
+rm "$ROOT/budget_low"
+mkdir -p "$ROOT/base/.github"; touch "$ROOT/base/.github/pending-incremental"
+printf 'import shutil, sys\nshutil.copy(sys.argv[2] + "/index_fixture.jsonl", sys.argv[3])\n' > "$ROOT/base/tools/pending_index.py"
+{
+  jq -cn '{number:201,title:"[batch] 2 files: mo-1, mo-2",created_at:"2021-01-02",by:"batcher",review:false,
+           files:["proofs/mo-1.lean","statements/mo-2.lean"]}'
+  jq -cn '{number:202,title:"[batch] 1 files: mo-3",created_at:"2021-01-02",by:"batcher",review:false,files:["proofs/mo-3.lean"]}'
+  jq -cn '{number:203,title:"mo-4",created_at:"2021-01-01",by:"single",review:false}'
+  jq -cn '{number:204,title:"[infra] tidy",created_at:"2021-01-01",by:"single",review:false}'
+} > "$ROOT/index_fixture.jsonl"
+echo 202 >> "$ROOT/rejected.txt"
+publish_pending
+jq -e '.items == [{id:"mo-1",pr:201,since:"2021-01-02"},{id:"mo-2",pr:201,since:"2021-01-02"},
+                  {id:"mo-4",pr:203,since:"2021-01-01"},{id:"[infra] tidy",pr:204,since:"2021-01-01"}] and
+       .prs == [{pr:201,id:"mo-1",by:"batcher",since:"2021-01-02",f:"proofs/mo-1.lean"},
+                {pr:201,id:"mo-2",by:"batcher",since:"2021-01-02",f:"statements/mo-2.lean"},
+                {pr:203,id:"mo-4",by:"single",since:"2021-01-01"},
+                {pr:204,id:"[infra] tidy",by:"single",since:"2021-01-01"}]' "$ROOT/posted" >/dev/null
+echo 'Complete paginated reports, status precedence, large rejection sets, failed reads and batch files passed.'

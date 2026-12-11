@@ -59,7 +59,7 @@ class GitHub:
 
     def files(self, node_ids):
         query = """query($ids:[ID!]!){nodes(ids:$ids){... on PullRequest{
-          id number state baseRefName headRefOid changedFiles files(first:1){nodes{path changeType}}
+          id number state baseRefName headRefOid changedFiles files(first:100){nodes{path changeType}}
         }} rateLimit{remaining}}"""
         result = self.request("graphql", "--input", "-", timeout=8, attempts=1, body=json.dumps(
             {"query": query, "variables": {"ids": node_ids}}))
@@ -93,6 +93,11 @@ def open_index(path, repo):
     with db:
         db.execute("CREATE TABLE IF NOT EXISTS meta(name TEXT PRIMARY KEY, value TEXT NOT NULL)")
         db.execute("CREATE TABLE IF NOT EXISTS file_titles(pr INTEGER PRIMARY KEY, head TEXT NOT NULL, problem TEXT)")
+        # The submission files of a multi-file pull request ([batch]) at one head, a JSON array. An index from before
+        # this table looked such pull requests up once and kept only "no problem": look those up again.
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='file_lists'").fetchone():
+            db.execute("DELETE FROM file_titles WHERE problem IS NULL")
+        db.execute("CREATE TABLE IF NOT EXISTS file_lists(pr INTEGER PRIMARY KEY, head TEXT NOT NULL, files TEXT NOT NULL)")
         for table in ("live", "census"):
             db.execute(f"CREATE TABLE IF NOT EXISTS {table}(pr INTEGER PRIMARY KEY, created TEXT NOT NULL, github_id INTEGER NOT NULL, body TEXT NOT NULL)")
         if meta(db, "repo") not in (None, repo):
@@ -211,6 +216,7 @@ def refresh_file_titles(db, api):
     deadline = time.monotonic() + 25
     with db:
         db.execute("DELETE FROM file_titles WHERE pr NOT IN (SELECT pr FROM live)")
+        db.execute("DELETE FROM file_lists WHERE pr NOT IN (SELECT pr FROM live)")
     if api.remaining < 200:
         return
     query = """
@@ -237,19 +243,28 @@ def refresh_file_titles(db, api):
                         continue
                     if row["state"] != "OPEN" or row["baseRefName"] != "main" or type(row["changedFiles"]) is not int:
                         continue
-                    problem = None
-                    if row["changedFiles"] == 1:
-                        files = row["files"]["nodes"]
-                        if len(files) != 1:
-                            continue
-                        file = files[0]
+                    # The first 100 files only: tools/oma.sh sends at most 100 per batch (BATCH_SEND_LIMIT, up to 200
+                    # with prerequisites). Files beyond stay unlisted, as every file of a batch was before; more pages
+                    # would add slow file reads (GitHub computes the diff) for a few pull requests.
+                    files = row["files"]["nodes"]
+                    if row["changedFiles"] == 1 and len(files) != 1:
+                        continue
+                    submitted = []
+                    for file in files:
                         match = re.fullmatch(r"(proofs|reductions|statements)/([A-Za-z0-9_.'-]{1,200})\.lean", file["path"])
                         if match and (file["changeType"] == "ADDED" or (match[1] == "proofs" and file["changeType"] == "MODIFIED")):
-                            problem = match[2]
+                            submitted.append((match[2], file["path"]))
+                    problem = submitted[0][0] if row["changedFiles"] == 1 and submitted else None
                     db.execute("INSERT OR REPLACE INTO file_titles VALUES (?,?,?)", (row["number"], row["headRefOid"], problem))
+                    if row["changedFiles"] > 1:
+                        db.execute("INSERT OR REPLACE INTO file_lists VALUES (?,?,?)",
+                                   (row["number"], row["headRefOid"], json.dumps([path for _, path in submitted])))
         except (Deferred, KeyError, TypeError, ValueError, OSError, subprocess.TimeoutExpired) as exc:
             print(f"pending index: file lookups will resume ({exc})", file=sys.stderr)
             break
+
+
+BATCH_TITLE = re.compile(r"\s*\[batch\]", re.IGNORECASE)
 
 
 def write_rows(db, path):
@@ -257,14 +272,27 @@ def write_rows(db, path):
     with temp.open("w") as output:
         # GitHub orders equal creation timestamps by the underlying PR database ID.
         # Concurrently opened PRs can receive repository numbers in a different order.
-        for body, problem in db.execute("""
-                SELECT l.body, f.problem FROM live l LEFT JOIN file_titles f
+        for body, problem, files in db.execute("""
+                SELECT l.body, f.problem, m.files FROM live l
+                LEFT JOIN file_titles f
                 ON f.pr=l.pr AND json_extract(l.body, '$.file_node') IS NOT NULL AND f.head=json_extract(l.body, '$.head')
+                LEFT JOIN file_lists m
+                ON m.pr=l.pr AND json_extract(l.body, '$.file_node') IS NOT NULL AND m.head=json_extract(l.body, '$.head')
                 ORDER BY l.created DESC, l.github_id DESC"""):
             # The publisher reads this field as a problem ID. The index keeps the original title.
-            if problem is not None:
-                row = json.loads(body)
-                row["title"] = problem
+            # A multi-file pull request lists its submission files instead: one published row per file.
+            files = json.loads(files) if files else None
+            row = json.loads(body) if files else None
+            # Only a batch is checked file by file (tools/batch_pr.sh reads a title starting "[batch]", in any case).
+            # The title is read here, not when the files are listed, so a rename takes effect without a new lookup.
+            if files and not BATCH_TITLE.match(row.get("title") or ""):
+                files = None
+            if problem is not None or files:
+                row = row or json.loads(body)
+                if problem is not None:
+                    row["title"] = problem
+                if files:
+                    row["files"] = files
                 body = json.dumps(row, separators=(",", ":"), ensure_ascii=False)
             output.write(body + "\n")
     os.replace(temp, path)
