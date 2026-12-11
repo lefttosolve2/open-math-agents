@@ -4,12 +4,12 @@ open OMA.S_mo_277609 Polynomial
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_277609.main) := by
   intro H
-  have m (v : Fin 2 → P) : (!![X, 0; 0, 1] : Mat P).mulVec v = ![X * v 0, v 1] := by ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct]
+  have m (v : Fin 2 → P) : (!![X, 0; 0, 1] : Mat P).mulVec v = ![X * v 0, v 1] := by aesop
   have dc (z : K) (A : Mat P) : (chart z A).det = aeval z A.det := by simp [chart, Matrix.det_fin_two]
   have d (z : K) (A : Mat P) (h : IsUnit A.det) : (chart z A).det ≠ 0 ∧ (chart z A).det.intDegree = 0 := by
     obtain ⟨r, hr, he⟩ := Polynomial.isUnit_iff.1 h
     rw [dc, ← he, aeval_C]
-    exact ⟨by simpa using hr.ne_zero, RatFunc.intDegree_C r⟩
+    simp_all
   obtain ⟨A, B, ha, hb, c, hc, e⟩ := H _ (fun v w h => funext fun i => by
       rw [m, m] at h; fin_cases i; simpa [X_ne_zero] using congrFun h 0; simpa using congrFun h 1)
     (Set.ext fun v => ⟨by rintro ⟨w, rfl⟩; simp [m, kerSections], fun hv => by

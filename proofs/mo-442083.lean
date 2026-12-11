@@ -37,10 +37,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_442083.main := by
     { app := β, naturality := ?_ }, { app := γ, naturality := ?_ }, hT⟩
   · intro A
     exact huniq _ _ (F.map (𝟙 A)) (hm2 _) (by simp)
-  · intro A B C f g
-    refine huniq _ _ (F.map (f ≫ g)) (hm2 _) ?_
-    rw [Category.assoc, hm2 g, ← Category.assoc, hm2 f, Category.assoc]
-    simp
+  · grind
   · intro A B f
     simpa using (hm1 f).symm
   · intro A B f

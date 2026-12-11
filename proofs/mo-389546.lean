@@ -11,19 +11,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_389546.main := by
       Classical.choose (h3 (h0 (Classical.choose (hdeg v hv)))
         (h0 (Classical.choose (Classical.choose_spec (hdeg v hv)))))
     else h0 v
-  have key : ∀ v w, G.Adj v w → v ∈ S → pick v ≠ pick w := by
-    intro v w hvw hv
-    have hw : w ∉ S := hS hvw hv
-    have hpw : pick w = h0 w := by simp [pick, hw]
-    have hpv : pick v = Classical.choose (h3 (h0 (Classical.choose (hdeg v hv)))
-        (h0 (Classical.choose (Classical.choose_spec (hdeg v hv))))) := by simp [pick, hv]
-    have spec := Classical.choose_spec (h3 (h0 (Classical.choose (hdeg v hv)))
-        (h0 (Classical.choose (Classical.choose_spec (hdeg v hv)))))
-    have hab := Classical.choose_spec (Classical.choose_spec (hdeg v hv)) w hvw
-    rw [hpw, hpv]
-    rcases hab with h | h
-    · rw [h]; exact spec.1
-    · rw [h]; exact spec.2
+  have key : ∀ v w, G.Adj v w → v ∈ S → pick v ≠ pick w := by grind
   refine ⟨SimpleGraph.Coloring.mk pick ?_, ?_, ?_⟩
   · intro v w hvw
     by_cases hv : v ∈ S

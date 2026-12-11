@@ -33,9 +33,6 @@ theorem word_cons {n : ℕ} (h : ℝ) (p : Pair n) (L : List (Pair n)) :
     word h (p :: L) = (NormedSpace.exp (h • lower p.1) * NormedSpace.exp (h • upper p.2)) * word h L := by
   simp [word]
 
-theorem word_nil {n : ℕ} (h : ℝ) : word h ([] : List (Pair n)) = 1 := by
-  simp [word]
-
 theorem word_replicate {n : ℕ} (h : ℝ) (m : ℕ) (p : Pair n) :
     word h (List.replicate m p) =
       (NormedSpace.exp (h • lower p.1) * NormedSpace.exp (h • upper p.2)) ^ m := by
@@ -76,9 +73,8 @@ theorem bound_exists {n : ℕ} (L : List (Pair n)) :
     refine ⟨max M (max ‖lower q.1‖ ‖upper q.2‖), ?_⟩
     intro p hp
     rcases List.mem_cons.mp hp with rfl | hp
-    · exact ⟨le_max_of_le_right (le_max_left _ _), le_max_of_le_right (le_max_right _ _)⟩
-    · obtain ⟨h1, h2⟩ := hM p hp
-      exact ⟨le_max_of_le_left h1, le_max_of_le_left h2⟩
+    · simp
+    · grind
 
 end OMA
 
@@ -91,9 +87,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_474866.main := by
   set m : ℕ := N + 1 with hmdef
   have hm : m ≠ 0 := Nat.succ_ne_zero N
   have hmpos : (0 : ℝ) < m := by positivity
-  have hmgt : M / ε < m := by
-    have : (N : ℝ) < m := by simp [hmdef]
-    linarith
+  have hmgt : M / ε < m := by grind
   have hMlt : M < ε * m := by
     rw [div_lt_iff₀ hε] at hmgt
     linarith

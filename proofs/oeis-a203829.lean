@@ -65,7 +65,7 @@ lemma a_eq (n : ℕ) : a n = ∑ r : R, f n r := by
   rw [a, Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe, card_cons]
   rfl
 
-lemma f_zero (r : R) : f 0 r = 1 := by simp [f, LL, Finset.filter_singleton]
+lemma f_zero (r : R) : f 0 r = 1 := by rfl
 
 lemma f_succ (n : ℕ) (r : R) :
     f (n+1) r = ∑ s : R, if adj r s then f n s else 0 := by
@@ -114,7 +114,6 @@ theorem a_rec (n : ℕ) : (a (n+2) : ℤ) = 9*(a (n+1):ℤ)+(-2)*(a (n+0):ℤ) :
   push_cast
   ring
 
-lemma a0 : (a 0 : ℤ) = 27 := by norm_num [a_state, state]
 lemma a1 : (a 1 : ℤ) = 225 := by norm_num [a_state, state]
 lemma a2 : (a 2 : ℤ) = 1971 := by norm_num [a_state, state]
 
@@ -122,30 +121,24 @@ lemma zA (n : ℕ) : (2 : ℝ) ^ (-1 - (n : ℤ)) = (1 / 2) * (1 / 2) ^ n := by
   rw [show (-1 - (n : ℤ)) = -((n + 1 : ℕ) : ℤ) by push_cast; ring, zpow_neg, zpow_natCast]
   rw [pow_succ, mul_inv, one_div, inv_pow, mul_comm]
 
-lemma dv (x : ℝ) : x / √73 = x * √73 / 73 := by
-  have h : (√73) ^ 2 = 73 := Real.sq_sqrt (by norm_num)
-  have h0 : √73 ≠ 0 := by positivity
-  field_simp
-  linear_combination (-x) * h
+lemma dv (x : ℝ) : x / √73 = x * √73 / 73 := by grind
 
 noncomputable def S (n : ℕ) : ℝ := 9 * (2 : ℝ) ^ (-1 - (n : ℤ)) * ((9 - √73) ^ n * (-23 + 3 * √73) + (9 + √73) ^ n * (23 + 3 * √73)) / √73
-
-lemma hs : (√73) ^ 2 = 73 := Real.sq_sqrt (by norm_num)
 
 lemma S_rec (n : ℕ) : S (n + 2) = (9 : ℝ) * S (n + 1) + (-2 : ℝ) * S (n + 0) := by
   unfold S
   simp only [zA, dv]
-  linear_combination (27*((1 / 2 : ℝ) ^ n)*((9 - √73) ^ n)*(√73)^2/584 - 207*((1 / 2 : ℝ) ^ n)*((9 - √73) ^ n)*(√73)/584 + 27*((1 / 2 : ℝ) ^ n)*((9 + √73) ^ n)*(√73)^2/584 + 207*((1 / 2 : ℝ) ^ n)*((9 + √73) ^ n)*(√73)/584) * hs
+  grind
 
 lemma S1 : S 1 = 225 := by
   unfold S
   simp only [zA, dv]
-  linear_combination (225/73) * hs
+  grind
 
 lemma S2 : S 2 = 1971 := by
   unfold S
   simp only [zA, dv]
-  linear_combination (27*(√73)^2/292 + 27) * hs
+  grind
 
 
 theorem binet (n : ℕ) (hn : 1 ≤ n) : (a n : ℝ) = S n := by
@@ -158,7 +151,7 @@ theorem binet (n : ℕ) (hn : 1 ≤ n) : (a n : ℝ) = S n := by
         congrArg _ (a_rec (m + 1))
       push_cast at hr'
       rw [hr', show m + 3 = (m + 1) + 2 by omega, S_rec]
-      rw [ih (m + 2) (by omega) (by omega), ih (m + 1) (by omega) (by omega)]
+      grind
 
 open PowerSeries in
 theorem full : type_of% @OMA.S_oeis_a203829.main := by

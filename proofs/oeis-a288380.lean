@@ -13,12 +13,8 @@ def Z (k : ℕ) : List Bool := List.replicate k false
 open OMA.S_oeis_a288380 in
 lemma rw_zeros_one : ∀ (k : ℕ) (w : List Bool),
     rewriteWord (Z k ++ true :: w) = E k ++ true :: false :: rewriteWord w
-  | 0, w => by
-    show rewriteWord (true :: w) = true :: false :: rewriteWord w
-    rw [rewriteWord]
-  | 1, w => by
-    show rewriteWord (false :: true :: w) = false :: true :: false :: rewriteWord w
-    rw [rewriteWord]
+  | 0, w => by rfl
+  | 1, w => by rfl
   | k + 2, w => by
     have ih := rw_zeros_one k w
     show rewriteWord (false :: false :: (Z k ++ true :: w))
@@ -27,12 +23,8 @@ lemma rw_zeros_one : ∀ (k : ℕ) (w : List Bool),
 
 open OMA.S_oeis_a288380 in
 lemma rw_zeros : ∀ (k : ℕ), rewriteWord (Z k) = E k
-  | 0 => by
-    show rewriteWord [] = []
-    rw [rewriteWord]
-  | 1 => by
-    show rewriteWord [false] = [false]
-    rw [rewriteWord]
+  | 0 => by rfl
+  | 1 => by rfl
   | k + 2 => by
     have ih := rw_zeros k
     show rewriteWord (false :: false :: Z k) = false :: false :: false :: true :: E k
@@ -92,13 +84,13 @@ lemma headW (n : ℕ) : ∀ k : ℕ, k ≤ 4 → ∃ y, WP n k = true :: y := by
       exact ih 2 (by omega)
     · rw [WP2]
       obtain ⟨y, hy⟩ := ih 4 (by omega)
-      exact ⟨y ++ WP n 0, by rw [hy]; rfl⟩
+      grind
     · rw [WP3]
       obtain ⟨y, hy⟩ := ih 4 (by omega)
-      exact ⟨y ++ WP n 1, by rw [hy]; rfl⟩
+      grind
     · rw [WP4]
       obtain ⟨y, hy⟩ := ih 4 (by omega)
-      exact ⟨y ++ (WP n 3 ++ WP n 0), by rw [hy]; rfl⟩
+      grind
 
 lemma hC (n : ℕ) : ∀ k : ℕ, k ≤ 4 → ∀ z : List Bool, good z →
     hmap (WP n k ++ z) = WP (n + 1) k ++ hmap z := by
@@ -114,10 +106,8 @@ lemma hC (n : ℕ) : ∀ k : ℕ, k ≤ 4 → ∀ z : List Bool, good z →
   | succ n ih =>
     intro k hk z hz
     interval_cases k
-    · rw [WP0 n, WP0 (n + 1)]
-      exact ih 1 (by omega) z hz
-    · rw [WP1 n, WP1 (n + 1)]
-      exact ih 2 (by omega) z hz
+    · aesop
+    · tauto
     · rw [WP2 n, WP2 (n + 1)]
       simp only [List.append_assoc]
       rw [ih 4 (by omega) (WP n 0 ++ z) (good_app (headW n 0 (by omega)) z),
@@ -223,13 +213,13 @@ lemma len_WP (n : ℕ) : ∀ k : ℕ, k ≤ 4 → ((WP n k).length : ℤ) = Lw n
       exact ih 2 (by omega)
     · rw [WP2, Lw2, List.length_append]
       push_cast
-      rw [ih 4 (by omega), ih 0 (by omega)]
+      grind
     · rw [WP3, Lw3, List.length_append]
       push_cast
-      rw [ih 4 (by omega), ih 1 (by omega)]
+      grind
     · rw [WP4, Lw4, List.length_append, List.length_append]
       push_cast
-      rw [ih 4 (by omega), ih 3 (by omega), ih 0 (by omega)]
+      grind
 
 def Sg : ℕ → ℕ → ℤ
   | _, 0 => 0

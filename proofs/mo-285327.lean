@@ -16,7 +16,7 @@ private lemma two {m} (σ τ : Equiv.Perm (Fin m)) (k : ℤ) : Nat.card (Set.ran
     constructor
     · rintro ⟨i,rfl⟩; fin_cases i <;> simp [edgeBundleAction]
     · rintro (rfl | h)
-      · exact ⟨0, by simp [edgeBundleAction]⟩
+      · aesop
       · exact ⟨1, by simpa [edgeBundleAction] using h.symm⟩
   rw [h]
   change Set.ncard _ = _
@@ -38,9 +38,7 @@ private lemma pattern {V A T : Type*} [Fintype V] [AddCommGroup A] [Finite A] (�
   by_cases hb : B a
   · have hJ (J : Finset (V × V)) : (-1 : ℤ)^J.card * (if B a ∧ ∀ p ∈ J, E a p then 1 else 0) = ∏ p ∈ J, (if E a p then (-1 : ℤ) else 0) := by
       by_cases h : ∀ p ∈ J, E a p
-      · rw [if_pos ⟨hb,h⟩, mul_one]; symm
-        calc _ = ∏ _p ∈ J, (-1 : ℤ) := Finset.prod_congr rfl (fun p hp => if_pos (h p hp))
-             _ = _ := by simp
+      · simp_all
       · rw [if_neg (fun hh => h hh.2), mul_zero]
         push_neg at h
         obtain ⟨p,hp,hn⟩ := h
@@ -52,7 +50,7 @@ private lemma pattern {V A T : Type*} [Fintype V] [AddCommGroup A] [Finite A] (�
       apply Finset.prod_eq_one
       intro p hp
       have hn : ¬ r.r p.1 p.2 := (Finset.mem_filter.mp hp).2
-      rw [if_neg (fun e => hn ((he _ _).2 e)), add_zero]
+      grind
     · rw [if_neg he]
       have hex : ∃ p ∈ s, E a p := by
         by_contra! h
@@ -80,21 +78,21 @@ theorem OMA.solution : type_of% @OMA.S_mo_285327.main := by
         have hx : x ∈ AddSubgroup.zmultiples y := by rw [← hxy]; exact AddSubgroup.mem_zmultiples_iff.mpr ⟨1, one_zsmul _⟩
         obtain ⟨k,rfl⟩ := AddSubgroup.mem_zmultiples_iff.mp hx
         exact mono y k
-      exact le_antisymm (leq a b h) (leq b a h.symm)
+      grind
     · intro t L h u v a
       have act (w : V) (x : A) : (Additive.toMul (ρ w a)) (L w x) = L w (x+a) := by
         rw [← h, ← h, add_comm x a, map_add]; rfl
       constructor
       · intro e x
         apply (L u).injective
-        simp only [Equiv.apply_symm_apply, ← act, e]
+        grind
       · intro e
         apply Equiv.Perm.ext
         intro y
         obtain ⟨x,rfl⟩ := (L v).surjective y
         have eq := congrArg (L u) (e x)
         change (Additive.toMul (ρ u a)) _ = (Additive.toMul (ρ v a)) _
-        simpa only [Equiv.apply_symm_apply, ← act] using eq.symm
+        grind
   constructor
   · intro m σ τ hm hs ht
     let H : AddSubgroup ℤ := { carrier := {k | σ^k = τ^(-k)}, zero_mem' := by simp, add_mem' := by intro a b ha hb; change σ^a = _ at ha; change σ^b = _ at hb; change σ^(a+b) = _; rw [zpow_add, ha, hb, ← zpow_add]; congr 1; omega, neg_mem' := by intro a ha; change σ^a = _ at ha; change σ^(-a) = _; rw [zpow_neg, ha, ← zpow_neg] }

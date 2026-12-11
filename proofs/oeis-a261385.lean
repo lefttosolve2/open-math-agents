@@ -19,9 +19,9 @@ theorem not_good_diag (m : ℕ) : ¬ Good 1 m m := by
   change ((x : ℤ) + 1) * ((x : ℤ) + 1) = (P p : ℤ) + 1 at heq
   have hfactorZ : (P p : ℤ) = (x : ℤ) * ((x : ℤ) + 2) := by
     nlinarith only [heq]
-  have hfactor : P p = x * (x + 2) := by exact_mod_cast hfactorZ
+  have hfactor : P p = x * (x + 2) := by grind
   have hdvd : x ∣ P p := ⟨x + 2, hfactor⟩
-  have hlt : x < x * (x + 2) := by nlinarith [Nat.zero_le (x * x)]
+  have hlt : x < x * (x + 2) := by grind
   rcases (Nat.dvd_prime (prime_P p)).mp hdvd with h | h <;> omega
 
 end A261385
@@ -30,6 +30,6 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a261385.main) := by
   intro h
   obtain ⟨m, n, _, hn, hratio, hgood⟩ := h.1 1 (by decide) 1 (by decide)
   have hnQ : (n : ℚ) ≠ 0 := by exact_mod_cast hn.ne'
-  have hnm : (n : ℚ) = m := by simpa using (eq_div_iff hnQ).mp hratio
+  have hnm : (n : ℚ) = m := by grind
   have heq : n = m := by exact_mod_cast hnm
   exact A261385.not_good_diag m (heq ▸ hgood)

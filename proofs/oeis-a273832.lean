@@ -65,9 +65,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a273832.main := by
     intro x y
     rw [stateOf]
     by_cases hx : -2 ≤ x ∧ x ≤ 2 ∧ -2 ≤ y ∧ y ≤ 2
-    · have := hn x y hx.1 hx.2.1 hx.2.2.1 hx.2.2.2
-      simp only [nbrs, List.countP_cons, List.countP_nil, h] at this ⊢
-      exact this
+    · simp_all
     · simp only [nbrs, List.countP_cons, List.countP_nil, h]
       rw [hP x y (by omega), hP (x + 1) y (by omega), hP (x - 1) y (by omega),
         hP x (y + 1) (by omega), hP x (y - 1) (by omega), hP' x y (by omega)]
@@ -80,7 +78,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a273832.main := by
       show stateOf r 3 (x, y) = Qc x y
       rcases hr with rfl | rfl
       · exact (b 3 le_rfl x y).2 rfl
-      · rw [(b 3 le_rfl x y).1]; exact (b 3 le_rfl x y).2 rfl
+      · grind
     | succ t _ ih =>
       rcases Nat.mod_two_eq_zero_or_one t with h | h
       · simp [h, show (t + 1) % 2 = 1 by omega] at ih ⊢
@@ -102,11 +100,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a273832.main := by
       · simp [h, show (t + 1) % 2 = 0 by omega] at ih ⊢
         exact st 3 true false Qc Z (by decide) fc fz (fun x y h1 h2 h3 h4 => by
           interval_cases x <;> interval_cases y <;> decide) t ih
-  have e (t : ℕ) : stateOf 977 t = stateOf 961 t := by
-    funext ⟨x, y⟩
-    rcases Nat.le_total t 3 with h | h
-    · exact (b t h x y).1
-    · rw [k 977 (.inr rfl) t h, k 961 (.inl rfl) t h]
+  have e (t : ℕ) : stateOf 977 t = stateOf 961 t := by grind
   have cnt (m : ℕ) (g : ℤ × ℤ → Bool) (hg : ∀ u v : ℤ, g (u, v) = Qc u v) :
       (∑ x ∈ Finset.range (2 * (m + 3) + 1), ∑ y ∈ Finset.range (2 * (m + 3) + 1),
         if g ((x : ℤ) - (m + 3 : ℕ), (y : ℤ) - (m + 3 : ℕ)) then 1 else 0) + 4 =
@@ -127,13 +121,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a273832.main := by
     exact ⟨2 * 2 ^ i - 2, by rw [pow_add]; omega⟩
   refine ⟨fun n => by simp only [a, aOf, s, e], fun n hn => ?_, fun n hn => ?_⟩
   · obtain ⟨j, hj⟩ := sm n hn
-    have h6 : stateOf 961 (2 ^ n - 1) = stateOf 3 (2 ^ n - 1) := by
-      funext ⟨x, y⟩
-      rw [k 961 (.inl rfl) _ (by omega) x y, k3 _ x y, if_pos (by omega), if_pos (by omega)]
+    have h6 : stateOf 961 (2 ^ n - 1) = stateOf 3 (2 ^ n - 1) := by grind
     simp only [a, aOf, s, h6]
   · obtain ⟨j, hj⟩ := sm n hn
-    have hc := cnt (2 * j) (stateOf 961 (2 * j + 3)) fun u v => by
-      rw [k 961 (.inl rfl) _ (by omega) u v, if_pos (by omega)]
+    have hc := cnt (2 * j) (stateOf 961 (2 * j + 3)) fun u v => by grind
     have ha : a n + 4 = (2 * (2 * j + 3) + 1) * (2 * (2 * j + 3) + 1) := by
       rw [a, hj]
       simp only [s, show 2 * j + 4 - 1 = 2 * j + 3 by omega]

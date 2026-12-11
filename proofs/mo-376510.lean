@@ -14,8 +14,7 @@ theorem zero_not_mem (n : ℕ) : (0 : ℚ) ∉ J n := by
     have : Nonempty {x : G // x ^ n = 1} := ⟨⟨1, one_pow n⟩⟩
     exact Nat.card_pos
   have hG : 0 < Nat.card G := Nat.card_pos
-  have hpos : (0 : ℚ) < (Nat.card {x : G // x ^ n = 1} : ℚ) / (Nat.card G : ℚ) := by
-    apply div_pos <;> exact_mod_cast ‹_›
+  have hpos : (0 : ℚ) < (Nat.card {x : G // x ^ n = 1} : ℚ) / (Nat.card G : ℚ) := by positivity
   linarith
 
 
@@ -23,4 +22,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_376510.main := by
   intro n _ h
   apply zero_not_mem n
   rw [h]
-  exact ⟨le_refl 0, zero_le_one⟩
+  simp

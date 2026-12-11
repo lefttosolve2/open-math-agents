@@ -26,7 +26,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_106392.main := by
         refine sum_congr rfl (fun t ht => ?_)
         simpa [prob, card_powersetCard, (mem_powersetCard.mp ht).2, Nat.choose]
           using law (t.powersetCard 2) (powersetCard_mono (subset_univ t))
-      _ = mean := by simp [mean, triples, nsmul_eq_mul]
+      _ = mean := by aesop
   refine ⟨expected, ?_, ?_⟩
   · intro hpos
     change 0 < mean at hpos
@@ -41,7 +41,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_106392.main := by
       · simpa using mul_nonneg (hw g) (Nat.cast_nonneg (triangles g))
     by_contra! h
     dsimp [cutoff] at bound h
-    nlinarith [mul_pos hpos (sub_pos.mpr h)]
+    nlinarith
   · intro s hs
     rw [← card_powersetCard, ← law _ (powersetCard_mono (subset_univ s))]
     unfold prob
@@ -55,7 +55,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_106392.main := by
             (powersetCard_mono (mem_powersetCard.mp ht).1).trans hg⟩
       have hevent := hs.trans_le (by exact_mod_cast hcount : (s.card.choose 3 : ℝ) ≤ triangles g)
       simp [hg, hevent]
-    · simp only [if_neg hg]
-      split_ifs
-      · exact hw g
-      · exact le_rfl
+    · grind

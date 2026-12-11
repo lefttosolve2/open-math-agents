@@ -27,10 +27,7 @@ lemma g_le (T : Finset ℕ) (G : ℕ)
   obtain ⟨m, hm, rfl⟩ := hb
   have hnm : n < m := mod_cast hab
   obtain ⟨k, hk, hnk, hkG⟩ := h n hn m hm hnm
-  have hmk : m ≤ k := by
-    by_contra! hc
-    exact hcon (k : ℝ) (Finset.mem_image_of_mem _ hk)
-      ⟨mod_cast hnk, mod_cast hc⟩
+  have hmk : m ≤ k := by simp_all
   have : (m : ℝ) ≤ n + G := mod_cast hmk.trans hkG
   linarith
 
@@ -47,12 +44,7 @@ lemma le_g (T : Finset ℕ) (n m : ℕ) (hn : n ∈ T) (hm : m ∈ T) (hnm : n <
     have h1 : (j : ℝ) ≤ ((T.sup id : ℕ) : ℝ) := mod_cast Finset.le_sup (f := id) hj
     have h2 : (0 : ℝ) ≤ i := Nat.cast_nonneg i
     linarith
-  · refine ⟨n, Finset.mem_image_of_mem _ hn, m, Finset.mem_image_of_mem _ hm,
-      mod_cast hnm, ?_, rfl⟩
-    rintro c hc ⟨h1, h2⟩
-    simp only [Finset.mem_image] at hc
-    obtain ⟨k, hk, rfl⟩ := hc
-    exact hb k hk ⟨mod_cast h1, mod_cast h2⟩
+  · aesop
 
 lemma S_le : ∀ n ∈ S, n ≤ 29 := by decide
 

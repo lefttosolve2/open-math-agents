@@ -61,16 +61,8 @@ lemma count_single (t : ℕ) (p : ℤ) (h : -(t : ℤ) ≤ p ∧ p ≤ t) :
   · rw [if_pos]
     rw [e1]
     ring
-  · intro i _ hi
-    rw [if_neg]
-    intro heq
-    apply hi
-    omega
-  · intro hn
-    exfalso
-    apply hn
-    rw [Finset.mem_range]
-    omega
+  · grind
+  · grind
 
 lemma count_mem (t : ℕ) (L : List ℤ) (hn : L.Nodup)
     (hb : ∀ p ∈ L, -(t : ℤ) ≤ p ∧ p ≤ t) :
@@ -84,15 +76,8 @@ lemma count_mem (t : ℕ) (L : List ℤ) (hn : L.Nodup)
         (if ((i : ℤ) - t = p) then 1 else 0) + (if ((i : ℤ) - t ∈ L) then 1 else 0) := by
       intro i
       by_cases h1 : (i : ℤ) - t = p
-      · have h2 : (i : ℤ) - t ∉ L := by rw [h1]; exact hp
-        rw [if_pos (by rw [h1]; exact List.mem_cons_self), if_pos h1, if_neg h2]
-      · by_cases h3 : (i : ℤ) - t ∈ L
-        · rw [if_pos (List.mem_cons_of_mem _ h3), if_neg h1, if_pos h3]
-        · rw [if_neg (by
-            intro hm
-            rcases List.mem_cons.mp hm with h4 | h4
-            · exact h1 h4
-            · exact h3 h4), if_neg h1, if_neg h3]
+      · grind
+      · grind
     simp only [e, Finset.sum_add_distrib]
     rw [count_single t p (hb p List.mem_cons_self),
       ih hn' (fun q hq => hb q (List.mem_cons_of_mem _ hq))]
@@ -173,18 +158,14 @@ lemma oc0 : onCount 123 0 = 1 :=
   onCount_false 123 0 _ 1 rfl (by decide) (by decide) st0
 
 open OMA.S_oeis_a267352 in
-lemma oc1 : onCount 123 1 = 2 := by
-  have h := onCount_true 123 1 _ 1 rfl (by decide) (by decide) st1
-  omega
+lemma oc1 : onCount 123 1 = 2 := by rfl
 
 open OMA.S_oeis_a267352 in
 lemma oc2 : onCount 123 2 = 3 :=
   onCount_false 123 2 _ 3 rfl (by decide) (by decide) st2
 
 open OMA.S_oeis_a267352 in
-lemma oc3 : onCount 123 3 = 6 := by
-  have h := onCount_true 123 3 _ 1 rfl (by decide) (by decide) st3
-  omega
+lemma oc3 : onCount 123 3 = 6 := by rfl
 
 lemma hLE : inBox [-1, 0, 1] := by unfold inBox; decide
 
@@ -226,12 +207,10 @@ lemma a_eq (n : ℕ) (hn : 2 ≤ n) : (a n : ℚ) = (((3 : ℚ) / 2) + (1 : ℚ)
   try ring
 
 open OMA.S_oeis_a267352 in
-lemma av0 : (a 0 : ℚ) = 1 := by
-  norm_num [a, Finset.sum_range_succ, oc0, oc1, oc2, oc3]
+lemma av0 : (a 0 : ℚ) = 1 := by rfl
 
 open OMA.S_oeis_a267352 in
-lemma av1 : (a 1 : ℚ) = 2 := by
-  norm_num [a, Finset.sum_range_succ, oc0, oc1, oc2, oc3]
+lemma av1 : (a 1 : ℚ) = 2 := by rfl
 
 open OMA.S_oeis_a267352 in
 lemma av2 : (a 2 : ℚ) = 3 := by

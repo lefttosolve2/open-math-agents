@@ -52,25 +52,15 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a354672.main := by
   · rintro ⟨hx2, D, s, -, hs, X, Y, hX1, hXx, hXY⟩
     have h1 : 1 ≤ x ^ 2 := Nat.one_le_pow _ _ (by omega)
     have hxs : x ^ 2 = D * s ^ 2 + 1 := (Nat.sub_eq_iff_eq_add h1).mp hs
-    have hc : (X : ℤ) ^ 2 - (D : ℤ) * (Y : ℤ) ^ 2 = 1 := by
-      have h : ((X ^ 2 : ℕ) : ℤ) = ((D * Y ^ 2 + 1 : ℕ) : ℤ) := by rw [hXY]
-      push_cast at h
-      linarith
-    have hb : (x : ℤ) ^ 2 - (D : ℤ) * (s : ℤ) ^ 2 = 1 := by
-      have h : ((x ^ 2 : ℕ) : ℤ) = ((D * s ^ 2 + 1 : ℕ) : ℤ) := by rw [hxs]
-      push_cast at h
-      linarith
-    have hc1 : 1 < (Pell.Solution₁.mk (X : ℤ) (Y : ℤ) hc).x := by
-      rw [Pell.Solution₁.x_mk]
-      exact_mod_cast hX1
+    have hc : (X : ℤ) ^ 2 - (D : ℤ) * (Y : ℤ) ^ 2 = 1 := by grind
+    have hb : (x : ℤ) ^ 2 - (D : ℤ) * (s : ℤ) ^ 2 = 1 := by grind
+    have hc1 : 1 < (Pell.Solution₁.mk (X : ℤ) (Y : ℤ) hc).x := by simp_all
     obtain ⟨a₁, ha₁⟩ := Pell.IsFundamental.exists_of_not_isSquare
       (Pell.Solution₁.d_pos_of_one_lt_x hc1) (Pell.Solution₁.d_nonsquare_of_one_lt_x hc1)
     have hbx : 0 < (Pell.Solution₁.mk (x : ℤ) (s : ℤ) hb).x := by
       rw [Pell.Solution₁.x_mk]
-      exact_mod_cast (show 0 < x by omega)
-    have hby : 0 ≤ (Pell.Solution₁.mk (x : ℤ) (s : ℤ) hb).y := by
-      rw [Pell.Solution₁.y_mk]
-      positivity
+      omega
+    have hby : 0 ≤ (Pell.Solution₁.mk (x : ℤ) (s : ℤ) hb).y := by simp
     obtain ⟨n, hn⟩ := ha₁.eq_pow_of_nonneg hbx hby
     have hxn : (x : ℤ) = (a₁ ^ n).x := by
       rw [← hn, Pell.Solution₁.x_mk]
@@ -143,13 +133,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a354672.main := by
       rw [Nat.cast_sub hk1] at h
       push_cast at h
       linarith
-    have hkt : k ^ 2 = D * t ^ 2 + 1 := by
-      have h := (Nat.sub_eq_iff_eq_add hk1).mp hDt.symm
-      rw [h]
-      ring
+    have hkt : k ^ 2 = D * t ^ 2 + 1 := by linarith
     refine ⟨by omega, D, t * w, hD, ?_, k, t, by omega, hkx, hkt⟩
     have hZ : ((x ^ 2 - 1 : ℕ) : ℤ) = ((D * (t * w) ^ 2 : ℕ) : ℤ) := by
       rw [Nat.cast_sub hx1]
       push_cast
-      linear_combination hp - (a ^ m).y ^ 2 * hDtZ - (D : ℤ) * (t : ℤ) ^ 2 * hw
+      grind
     exact Nat.cast_inj.mp hZ

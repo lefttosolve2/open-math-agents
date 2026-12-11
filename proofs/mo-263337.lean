@@ -16,12 +16,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_263337.main := by
   have hsmulc : ∀ (z : ℂ) (q : H ⧸ LinearMap.ker T), e (z • q) = z • e q := by
     intro z q
     show e ((algebraMap ℂ C(X, ℂ) z) • q) = z • e q
-    rw [map_smul, algebraMap_smul]
+    simp
   let I : CStarModule C(X, ℂ) (H ⧸ LinearMap.ker T) :=
     { inner := fun q q' => ⟪e q, e q'⟫_C(X, ℂ)
-      inner_add_right := by
-        intro x y z
-        simp only [map_add, CStarModule.inner_add_right]
+      inner_add_right := by simp
       inner_self_nonneg := by
         intro x
         exact CStarModule.inner_self_nonneg
@@ -31,13 +29,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_263337.main := by
         exact e.map_eq_zero_iff
       inner_op_smul_right := by
         intro a x y
-        simp only [map_smul, CStarModule.inner_op_smul_right]
+        simp
       inner_smul_right_complex := by
         intro z x y
-        simp only [hsmulc, CStarModule.inner_smul_right_complex]
+        simp_all
       star_inner := by
         intro x y
-        exact CStarModule.star_inner _ _
+        simp
       norm_eq_sqrt_norm_inner_self := by
         intro x
         rw [hnorm]

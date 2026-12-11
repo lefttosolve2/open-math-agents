@@ -24,9 +24,7 @@ private theorem edge_value {F : Type} [Field F] {k : ℕ} (x : Fin k → F) :
 private def asMap (F : Type) [Field F] [CharP F 2] : F →+ F where
   toFun x := x^2 + x
   map_zero' := by simp
-  map_add' x y := by
-    rw [add_sq, show (2 : F) = 0 from CharTwo.two_eq_zero]
-    ring
+  map_add' x y := by grind
 
 private theorem index_two (F : Type) [Field F] [Fintype F] [CharP F 2] :
     (asMap F).range.index = 2 := by
@@ -34,14 +32,12 @@ private theorem index_two (F : Type) [Field F] [Fintype F] [CharP F 2] :
   have hk (x : F) : x ∈ (asMap F).ker ↔ x = 0 ∨ x = 1 := by
     change x^2 + x = 0 ↔ _
     rw [show x^2 + x = x * (x + 1) by ring, mul_eq_zero]
-    rw [add_eq_zero_iff_eq_neg, CharTwo.neg_eq]
+    grind
   classical
   let e : (asMap F).ker ≃ Bool := {
     toFun := fun x => decide (x.val = 1)
     invFun := fun b => if b then ⟨1, (hk _).2 (Or.inr rfl)⟩ else ⟨0, (hk _).2 (Or.inl rfl)⟩
-    left_inv := by
-      rintro ⟨x,hx⟩
-      rcases (hk x).1 hx with rfl | rfl <;> simp
+    left_inv := by grind
     right_inv := by intro b; cases b <;> simp }
   simpa using Nat.card_congr e
 
@@ -61,8 +57,7 @@ private theorem character (F : Type) [Field F] [Fintype F] [CharP F 2] :
       simp [s, hx, hy, h]
     · have h1 := (hcos x).resolve_right hx
       have h2 := (hcos y).resolve_right hy
-      have he : x + a + (y + a) = x + y := by
-        rw [show x + a + (y + a) = (x+y) + (a+a) by abel, CharTwo.add_self_eq_zero, add_zero]
+      have he : x + a + (y + a) = x + y := by grind
       have h : x+y ∈ H := he ▸ H.add_mem h1 h2
       simp [s, hx, hy, h]
   let χ : AddChar F ℝ := ⟨s, by simp [s], hmul⟩
@@ -135,22 +130,17 @@ theorem OMA.solution : type_of% @OMA.S_mo_377195.main := by
     rw [← Nat.card_eq_fintype_card]
     exact GaloisField.card 2 (n := n) (by dsimp [n]; omega)
   have hn : n < 2^n := Nat.lt_two_pow_self
-  have hN : N ≤ Fintype.card F := by
-    rw [hc]
-    have hnN : N ≤ n := (Nat.le_max_left N m).trans (by dsimp [n]; omega)
-    omega
+  have hN : N ≤ Fintype.card F := by omega
   refine ⟨F, inferInstance, inferInstance, hN, ?_, ?_⟩
   · intro x π
     simp [edge_value, Function.comp_def, Equiv.prod_comp π x]
   · obtain ⟨χ, hχ, hs⟩ := character F
     have he (x : Fin (k+1) → F) : signedEdge (edgeFormula (k+1)) x = χ (∏ i, x i) := by
       rw [edge_value, hs]
-      split <;> rename_i h <;> simp [h]
+      simp
     rw [funext he, dev_value χ hχ, abs_div]
     have hcard := Fintype.card_eq_card_units_add_one F
-    have hunit : m < Fintype.card Fˣ := by
-      have hmn : m + 1 < n := by dsimp [n]; omega
-      omega
+    have hunit : m < Fintype.card Fˣ := by omega
     have hu : (1 / ε : ℝ) < Fintype.card Fˣ := lt_trans hm (by exact_mod_cast hunit)
     have hp : (0 : ℝ) < Fintype.card Fˣ := by positivity
     rw [abs_of_pos hp, abs_neg, abs_one, div_lt_iff₀ hp, mul_comm]

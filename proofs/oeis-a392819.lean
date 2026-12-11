@@ -62,11 +62,7 @@ private theorem smooth_bound {n R K : ℕ} (hn : n ≠ 0)
       apply Finset.prod_le_prod_of_subset_of_one_le'
       · intro p hp
         exact Finset.mem_Ico.mpr ⟨(Nat.mem_primeFactors.mp hp).1.two_le, hr p hp⟩
-      · intro p hp _
-        have hpos : 0 < p := by
-          have := (Finset.mem_Ico.mp hp).1
-          omega
-        exact Nat.one_le_pow _ _ hpos
+      · grind
 
 private theorem tail_square_bound (R X : ℕ) (hR : 2 ≤ R) (hX : R ≤ X) :
     (∑ p ∈ Ico R (X + 1), (1 : ℝ) / (p : ℝ)^2) ≤ 1 / ((R : ℝ) - 1) := by
@@ -77,31 +73,20 @@ private theorem tail_square_bound (R X : ℕ) (hR : 2 ≤ R) (hX : R ≤ X) :
       apply Finset.sum_le_sum
       intro p hp
       have hpR : 2 ≤ p := hR.trans (Finset.mem_Ico.mp hp).1
-      have hp' : 1 < (p : ℝ) := by exact_mod_cast (show 1 < p by omega)
+      have hp' : 1 < (p : ℝ) := by aesop
       have hp0 : 0 < (p : ℝ) := by linarith
       have hm : 0 < (p : ℝ) - 1 := by linarith
       have hden : 0 < (p : ℝ) * ((p : ℝ) - 1) := mul_pos hp0 hm
-      have heq : f p - f (p+1) = 1 / ((p : ℝ) * ((p : ℝ) - 1)) := by
-        simp only [f, Nat.cast_add, Nat.cast_one, add_sub_cancel_right]
-        field_simp
-        ring
+      have heq : f p - f (p+1) = 1 / ((p : ℝ) * ((p : ℝ) - 1)) := by grind
       rw [heq]
       apply div_le_div_of_nonneg_left (by norm_num) hden
       nlinarith
     _ = f R - f (X + 1) := by
       calc
-        _ = -∑ p ∈ Ico R (X + 1), (f (p + 1) - f p) := by
-          rw [← Finset.sum_neg_distrib]
-          apply Finset.sum_congr rfl
-          intro p _
-          rw [neg_sub]
+        _ = -∑ p ∈ Ico R (X + 1), (f (p + 1) - f p) := by simp
         _ = _ := by
           rw [Finset.sum_Ico_sub f (show R ≤ X + 1 by omega), neg_sub]
-    _ ≤ 1 / ((R : ℝ) - 1) := by
-      change f R - f (X + 1) ≤ f R
-      have hx' : 0 ≤ (↑(X + 1) : ℝ) - 1 := by simp
-      have hf : 0 ≤ f (X + 1) := one_div_nonneg.mpr hx'
-      linarith
+    _ ≤ 1 / ((R : ℝ) - 1) := by aesop
 
 private theorem big_multiples_bound (R X : ℕ) (hR : 2 ≤ R) (hX : R ≤ X) :
     (((Ico R (X + 1)).biUnion
@@ -127,10 +112,7 @@ private theorem big_multiples_bound (R X : ℕ) (hR : 2 ≤ R) (hX : R ≤ X) :
       have hmono : (X : ℝ) / ((p : ℝ) * ((p : ℝ) + 1)) ≤ (X : ℝ) / (p : ℝ)^2 := by
         apply div_le_div_of_nonneg_left (by positivity) (by positivity)
         nlinarith
-      calc
-        _ ≤ (X : ℝ) / (p : ℝ)^2 + (X : ℝ) / (p : ℝ)^2 :=
-          hcu.trans (add_le_add hb₁ (hb₂.trans hmono))
-        _ = (2 * (X : ℝ)) * (1 / (p : ℝ)^2) := by ring
+      grind
     _ = (2 * (X : ℝ)) * ∑ p ∈ Ico R (X + 1), (1 : ℝ) / (p : ℝ)^2 := by
       rw [Finset.mul_sum]
     _ ≤ (2 * (X : ℝ)) * (1 / ((R : ℝ) - 1)) :=
@@ -154,7 +136,7 @@ private theorem small_multiples_bound (R K X : ℕ) :
     _ ≤ _ := by
       apply mul_le_mul_of_nonneg_right _ (by positivity)
       rw [Nat.card_Ico]
-      exact_mod_cast (Nat.sub_le R 2)
+      simp
 
 private theorem count_bound (R K X : ℕ) (hR : 2 ≤ R) (hX : R ≤ X) :
     (count X : ℝ) ≤
@@ -205,9 +187,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a392819.main := by
   have hR₂ : 2 ≤ R := by
     have h₀ : 0 < 8 / ε := by positivity
     exact_mod_cast (show (2 : ℝ) ≤ (R : ℝ) by linarith)
-  have hRpos : 0 < (R : ℝ) - 1 := by
-    have : (2 : ℝ) ≤ R := by exact_mod_cast hR₂
-    linarith
+  have hRpos : 0 < (R : ℝ) - 1 := by aesop
   have hRerr : (2 : ℝ) / ((R : ℝ) - 1) < ε / 4 := by
     apply (div_lt_iff₀ hRpos).mpr
     have hp : 8 < ((R : ℝ) - 2) * ε := (div_lt_iff₀ hε).mp (by linarith)
@@ -224,7 +204,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a392819.main := by
   have hXR : R ≤ X := (le_max_left _ _).trans hX
   have hX0 : 0 < (X : ℝ) := by exact_mod_cast (show 0 < X by omega)
   have hXB : (B : ℝ) / (X : ℝ) < ε / 4 := by
-    have hl : (U : ℝ) ≤ (X : ℝ) := by exact_mod_cast (le_max_right R U).trans hX
+    have hl : (U : ℝ) ≤ (X : ℝ) := by simp_all
     apply (div_lt_iff₀ hX0).mpr
     have hp := (div_lt_iff₀ hε).mp (hU.trans_le hl)
     nlinarith

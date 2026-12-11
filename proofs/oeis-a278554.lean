@@ -101,13 +101,11 @@ lemma prescribed_residues {n P : ℕ} {w : Fin n → Bool} (hw : Admissible w)
       rw [Nat.mod_eq_of_lt (lt_trans i.isLt hnpsq)] at hi
       have hij : i = j := Fin.ext hi
       simp_all
-    · intro k hk _
-      have : k = j := hq (hk.trans hj.symm)
-      simp [this]
+    · grind
   · obtain ⟨r, hr, hri⟩ := avoiding_residue hw hp
     refine ⟨r, hr, hri, ?_⟩
     intro j hj hwj
-    exact False.elim (h ⟨j, hj, hwj⟩)
+    grind
 
 lemma progression (n : ℕ) (w : Fin n → Bool) (hw : Admissible w) :
     ∃ M b : ℕ, 0 < M ∧ 0 < b ∧ b ≤ 2 * M ∧
@@ -117,18 +115,9 @@ lemma progression (n : ℕ) (w : Fin n → Bool) (hw : Admissible w) :
   classical
   obtain ⟨q, hq, hqp⟩ := large_primes n (4 * n)
   let S := ((Finset.range (4 * n + 1)).filter Nat.Prime) ∪ Finset.univ.image q
-  have hSP : ∀ p ∈ S, p.Prime := by
-    intro p hp
-    rcases Finset.mem_union.mp hp with hp | hp
-    · exact (Finset.mem_filter.mp hp).2
-    · obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hp
-      exact (hqp i).1
-  have hsmall : ∀ p, p.Prime → p ≤ 4 * n → p ∈ S := by
-    intro p hp hle
-    exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), hp⟩)
-  have hqS : ∀ i, q i ∈ S := by
-    intro i
-    exact Finset.mem_union_right _ (Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩)
+  have hSP : ∀ p ∈ S, p.Prime := by grind
+  have hsmall : ∀ p, p.Prime → p ≤ 4 * n → p ∈ S := by grind
+  have hqS : ∀ i, q i ∈ S := by grind
   have hres : ∀ p ∈ S, ∃ r < p ^ 2,
       (∀ i : Fin n, w i = true → i.val % p ^ 2 ≠ r) ∧
       (∀ j : Fin n, q j = p → w j = false → r = j.val) := by
@@ -150,10 +139,10 @@ lemma progression (n : ℕ) (w : Fin n → Bool) (hw : Admissible w) :
     exact Finset.dvd_prod_of_mem (fun p => p ^ 2) hp
   have hdiv : ∀ p ∈ S, ∀ t, p ^ 2 ∣ (a : ℕ) + M + M * t + R p := by
     intro p hp t
-    have hrp : R p < p ^ 2 := by rw [hR p hp]; exact (hr p hp).1
+    have hrp : R p < p ^ 2 := by grind
     have hb : Nat.ModEq (p ^ 2) ((a : ℕ) + R p) (p ^ 2) := by
       have := (a.property p hp).add_right (R p)
-      simpa [Nat.sub_add_cancel hrp.le] using this
+      grind
     have hb0 : p ^ 2 ∣ (a : ℕ) + R p :=
       Nat.modEq_zero_iff_dvd.mp (hb.trans (Nat.modulus_modEq_zero))
     have hmt : p ^ 2 ∣ M * t := dvd_mul_of_dvd_left (hdM p hp) t
@@ -163,7 +152,7 @@ lemma progression (n : ℕ) (w : Fin n → Bool) (hw : Admissible w) :
   · intro t j hwj hs
     have hj : R (q j) = j.val := by
       rw [hR (q j) (hqS j)]
-      exact (hr (q j) (hqS j)).2.2 j rfl hwj
+      grind
     have hd := hdiv (q j) (hqS j) t
     rw [hj] at hd
     exact Nat.squarefree_iff_prime_squarefree.mp hs (q j) (hqp j).1
@@ -247,10 +236,8 @@ lemma sift (n P H T M b : ℕ) (hP : 0 < P) (hPH : P ≤ H)
         ext t
         simp only [B, Finset.mem_filter]
         constructor
-        · rintro ⟨ht, _, hd⟩
-          exact ⟨ht, by simpa only [Nat.add_right_comm] using hd⟩
-        · rintro ⟨ht, hd⟩
-          exact ⟨ht, hc, by simpa only [Nat.add_right_comm] using hd⟩
+        · grind
+        · grind
       rw [heq]
       have hcount := congruence_count T (k ^ 2) M (b + i.val) (pow_pos hkpos _) hc
       have hcast : (((Finset.range T).filter
@@ -277,8 +264,7 @@ lemma sift (n P H T M b : ℕ) (hP : 0 < P) (hPH : P ≤ H)
       _ ≤ (T : ℚ) * (1 / (P : ℚ)) + H := by
         apply add_le_add
         · exact mul_le_mul_of_nonneg_left (reciprocal_sum P H hP hPH) (by positivity)
-        · simp only [Nat.card_Ioc]
-          exact_mod_cast Nat.sub_le H P
+        · simp
       _ = _ := by ring
   have hUbound : (U.card : ℚ) ≤ (n : ℚ) * ((T : ℚ) / P + H) := by
     calc
@@ -355,14 +341,11 @@ lemma admissible_occurs (n : ℕ) (w : Fin n → Bool) (hw : Admissible w) :
     have hpsq : p ^ 2 ≤ H ^ 2 := (Nat.le_of_dvd hpos hds).trans (hsize t ht i)
     have hpH : p ≤ H := by nlinarith
     by_cases hsmall : p ≤ 4 * n
-    · exact hprotect p hp (Or.inl hsmall) t i hwi hds
+    · grind
     by_cases hc : Nat.Coprime M (p ^ 2)
-    · exact hgood i p (Finset.mem_Ioc.mpr ⟨by omega, hpH⟩) hc hds
-    · exact hprotect p hp (Or.inr hc) t i hwi hds
-  · intro hs
-    cases hwi : w i with
-    | false => exact False.elim (hzero t i hwi hs)
-    | true => rfl
+    · grind
+    · grind
+  · grind
 
 end OMA.A278554Proof
 
@@ -370,4 +353,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a278554.main := by
   have h : ∀ (n : ℕ) (w : Fin n → Bool), Occurs w ↔ Admissible w := by
     intro n w
     exact ⟨OMA.A278554Proof.occurs_admissible, OMA.A278554Proof.admissible_occurs n w⟩
-  exact ⟨h, fun n => Nat.card_congr (Equiv.subtypeEquivRight (h n))⟩
+  simp_all
