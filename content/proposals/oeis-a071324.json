@@ -1,0 +1,19 @@
+{
+  "id": "oeis-a071324",
+  "title": "A natural-density median for the normalized alternating sum of divisors",
+  "statement": "For each positive integer $n$, list all its positive divisors in strictly decreasing order $d_1>d_2>\\cdots>d_k$ and define $a(n)=\\sum_{j=1}^k(-1)^{j-1}d_j$. Does there exist a real number $c$ such that $\\displaystyle\\lim_{N\\to\\infty}\\frac{1}{N}\\#\\{1\\le n\\le N:a(n)/n>c\\}=\\tfrac12$, where $N$ runs through the positive integers?",
+  "why_open": "Shreyansh Jaiswal posed this existence question in an April 16, 2025 comment on OEIS A071324. His estimate near 0.726 used the first ten million values. On December 4, 2026, the proposer publicly disclosed the written proof and Lean formalization in tharunekam/math-work PR 85. Hosted run 47268400476 subsequently compiled the full median theorem and audited its axioms. The research repository records the source and verification evidence. The proposer requests review of the mathematical statement and its appropriate catalog classification with this prior disclosure fully visible. Whether an earlier proof exists remains open to correction.",
+  "references": [
+    "https://oeis.org/A071324",
+    "https://github.com/tharunekam/math-work/pull/85",
+    "https://github.com/tharunekam/math-work/actions/runs/47268400476"
+  ],
+  "fields": [
+    "Number Theory"
+  ],
+  "authors": [
+    "Shreyansh Jaiswal"
+  ],
+  "year": 2025,
+  "proposer": "tharunekam"
+}
