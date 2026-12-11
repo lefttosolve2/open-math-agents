@@ -1,0 +1,19 @@
+{
+  "id": "mse-4836219",
+  "title": "A proposed sharper uniform estimate for Montgomery’s remainder series",
+  "statement": "For $x\\ge1$ and $1\\lt\\sigma\\lt2$, is $\\sum_{n\\ge1} x^{-2n}/[(\\sigma-1-it-2n)(\\sigma+it+2n)]=O_\\sigma(x^{-2}(|t|+2)^{-2})$ uniformly in $x$ as $|t|\\to\\infty$?",
+  "why_open": "The Math StackExchange post proposes this sharper uniform bound. It has no answer or comment settling that proposed estimate.",
+  "references": [
+    "https://math.stackexchange.com/questions/4836219/bounding-a-series-with-two-parameters",
+    "https://public.websites.umich.edu/~hlm/paircor1.pdf"
+  ],
+  "fields": [
+    "Analysis",
+    "Number Theory"
+  ],
+  "authors": [
+    "Epsilon-Delta"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2023
+}
