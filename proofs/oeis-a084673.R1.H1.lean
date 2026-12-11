@@ -25,74 +25,56 @@ theorem rep_add (b k : ℕ) :
       Nat.ofDigits 10 (List.replicate b 1) + 10 ^ b * Nat.ofDigits 10 (List.replicate k 1) := by
   rw [List.replicate_add, Nat.ofDigits_append, List.length_replicate]
 
-theorem digits_shape (b j c : ℕ) (hc : c < 10) :
-    Nat.digits 10 (Nat.ofDigits 10 (List.replicate b 1 ++ c :: List.replicate (j + 1) 1)) =
-      List.replicate b 1 ++ c :: List.replicate (j + 1) 1 := by
-  apply Nat.digits_ofDigits 10 (by norm_num)
+
+private theorem rep_count (b : ℕ) :
+    (Nat.digits 10 (Nat.ofDigits 10 (List.replicate b 1))).count 1 = b := by
+  rw [Nat.digits_ofDigits 10 (by decide)]
+  · simp
+  · intro l hl
+    have : l = 1 := (List.mem_replicate.mp hl).2
+    omega
+  · cases b <;> simp
+
+private theorem changed_count (b k c : ℕ) (hc : c < 10) (hc1 : c ≠ 1) :
+    (Nat.digits 10 (Nat.ofDigits 10 (List.replicate b 1 ++ c :: List.replicate k 1))).count 1
+      = b + k := by
+  by_cases h : k = 0 ∧ c = 0
+  · rcases h with ⟨rfl, rfl⟩
+    simpa [Nat.ofDigits_append_zero] using rep_count b
+  rw [Nat.digits_ofDigits 10 (by decide)]
+  · simp [List.count_append, hc1]
   · intro l hl
     simp only [List.mem_append, List.mem_cons, List.mem_replicate] at hl
     omega
-  · intro h
-    simp
-
-theorem count_shape (b j c : ℕ) (hc : c ≠ 1) :
-    (List.replicate b 1 ++ c :: List.replicate (j + 1) 1).count 1 = b + (j + 1) := by
-  rw [List.count_append, List.count_cons, List.count_replicate_self, List.count_replicate_self]
-  simp [hc]
+  · cases k with
+    | zero =>
+      have hc0 : c ≠ 0 := by intro hc0; exact h ⟨rfl, hc0⟩
+      simp [hc0]
+    | succ k => simp
 
 end OMA.A084673H1Aux
 
-open OMA.A084673H1Aux in
+open OMA.S_oeis_a084673 OMA.A084673H1Aux in
 theorem OMA.solution : OMA.R_oeis_a084673_R1.H1 := by
-  intro n hn p _ hp
-  refine ⟨1, by norm_num, ?_⟩
-  have hR : ∀ b, b ≤ n → OMA.S_oeis_a084673.repunit (n + 1) =
-      Nat.ofDigits 10 (List.replicate b 1) +
+  intro n _ p _ hp
+  refine ⟨1, by decide, ?_⟩
+  have hR (b : ℕ) (hb : b ≤ n) :
+      repunit (n + 1) = Nat.ofDigits 10 (List.replicate b 1) +
         10 ^ b * (1 + 10 * Nat.ofDigits 10 (List.replicate (n - b) 1)) := by
-    intro b hb
-    rw [repunit_eq, show n + 1 = b + (n - b + 1) by omega, rep_add, List.replicate_succ,
-      Nat.ofDigits_cons]
-  rcases hp with ⟨b, hb1, hbn, rfl⟩ | ⟨a, b, ha1, ha8, hbn, rfl⟩
-  · rcases Nat.lt_or_ge b n with hlt | hge
-    · obtain ⟨j, hj⟩ : ∃ j, n - b = j + 1 := ⟨n - b - 1, by omega⟩
-      have hval : OMA.S_oeis_a084673.repunit (n + 1) - 10 ^ b =
-          Nat.ofDigits 10 (List.replicate b 1 ++ 0 :: List.replicate (j + 1) 1) := by
-        rw [hR b hbn, hj, Nat.ofDigits_append, Nat.ofDigits_cons, List.length_replicate]
-        rw [mul_add, mul_one, zero_add]
-        omega
-      rw [hval, digits_shape b j 0 (by norm_num), count_shape b j 0 (by norm_num)]
+    rw [repunit_eq, show n + 1 = b + (n - b + 1) by omega, rep_add,
+      List.replicate_succ, Nat.ofDigits_cons]
+  rcases hp with ⟨b, _, hbn, rfl⟩ | ⟨a, b, ha1, ha8, hbn, rfl⟩
+  · have hval : repunit (n + 1) - 10 ^ b =
+        Nat.ofDigits 10 (List.replicate b 1 ++ 0 :: List.replicate (n - b) 1) := by
+      rw [hR b hbn, Nat.ofDigits_append, Nat.ofDigits_cons, List.length_replicate]
+      rw [mul_add, mul_one, zero_add]
       omega
-    · have hb : b = n := by omega
-      subst hb
-      have hval : OMA.S_oeis_a084673.repunit (b + 1) - 10 ^ b =
-          Nat.ofDigits 10 (List.replicate b 1) := by
-        rw [repunit_eq, rep_add b 1]
-        simp
-      obtain ⟨j, rfl⟩ : ∃ j, b = j + 1 := ⟨b - 1, by omega⟩
-      rw [hval, Nat.digits_ofDigits 10 (by norm_num)]
-      · simp
-      · intro l hl
-        simp only [List.mem_replicate] at hl
-        omega
-      · intro h
-        simp
-  · obtain ⟨j, hj⟩ : ∃ j, n - b + 1 = j + 1 := ⟨n - b, rfl⟩
-    have hval : OMA.S_oeis_a084673.repunit (n + 1) + a * 10 ^ b =
+    rw [hval, changed_count b (n - b) 0 (by decide) (by decide)]
+    omega
+  · have hval : repunit (n + 1) + a * 10 ^ b =
         Nat.ofDigits 10 (List.replicate b 1 ++ (1 + a) :: List.replicate (n - b) 1) := by
       rw [hR b hbn, Nat.ofDigits_append, Nat.ofDigits_cons, List.length_replicate]
       ring
-    rcases Nat.lt_or_ge b n with hlt | hge
-    · obtain ⟨j, hj⟩ : ∃ j, n - b = j + 1 := ⟨n - b - 1, by omega⟩
-      rw [hval, hj, digits_shape b j (1 + a) (by omega), count_shape b j (1 + a) (by omega)]
-      omega
-    · have hb : b = n := by omega
-      subst hb
-      rw [hval, Nat.sub_self, List.replicate_zero, Nat.digits_ofDigits 10 (by norm_num)]
-      · rw [List.count_append, List.count_replicate_self, List.count_singleton]
-        simp
-        omega
-      · intro l hl
-        simp at hl
-        omega
-      · intro h
-        simp
+    rw [hval, changed_count b (n - b) (1 + a) (by omega) (by omega)]
+    omega
+
