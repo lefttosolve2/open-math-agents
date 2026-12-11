@@ -4,41 +4,41 @@ namespace OMA.A183161H1
 open Finset Polynomial OMA.S_oeis_a183161
 
 def tr : List (ℕ × ℕ) := [(1,2),(1,2),(0,3),(4,5),(6,7),(4,5),(6,4),(7,7)]
-def dl (i digit : ℕ) : ℕ := let row := tr.getD i (7,7); if digit = 0 then row.1 else row.2
-def run (s n : ℕ) : ℕ := (Nat.digits 2 n).foldl dl s
-def outz (s : ℕ) : ZMod 8 := if s ≤ 2 then 1 else if s ≤ 6 then 2 else 0
-def bz (s n : ℕ) : ZMod 8 := outz (run s n)
+def D (i digit : ℕ) : ℕ := let q28 := tr.getD i (7,7); if digit = 0 then q28.1 else q28.2
+def q55 (s n : ℕ) : ℕ := (Nat.digits 2 n).foldl D s
+def q10 (s : ℕ) : ZMod 8 := if s ≤ 2 then 1 else if s ≤ 6 then 2 else 0
+def bz (s n : ℕ) : ZMod 8 := q10 (q55 s n)
 
-lemma dl_lt (s d : ℕ) (hs : s < 8) : dl s d < 8 := by
-  unfold dl
+lemma q19 (s d : ℕ) (hs : s < 8) : D s d < 8 := by
+  unfold D
   interval_cases s <;> split_ifs <;> decide
 
-lemma out_dl0 (s : ℕ) : outz (dl s 0) = outz s := by
+lemma q39 (s : ℕ) : q10 (D s 0) = q10 s := by
   by_cases hs : s < 8
   · interval_cases s <;> decide
   · have : tr.getD s (7,7) = (7,7) := List.getD_eq_default _ _ (by simp [tr]; omega)
-    simp only [dl, this, ite_self, outz]
+    simp only [D, this, ite_self, q10]
     split_ifs <;> first | rfl | omega
 
-lemma bz_step (s m d : ℕ) (hd : d < 2) : bz s (2*m+d) = bz (dl s d) m := by
-  unfold bz run
+lemma q21 (s m d : ℕ) (hd : d < 2) : bz s (2*m+d) = bz (D s d) m := by
+  unfold bz q55
   by_cases h : 2*m+d = 0
   · have hm : m = 0 := by omega
     have hd0 : d = 0 := by omega
     subst hm hd0
-    simp [out_dl0]
+    simp [q39]
   · rw [Nat.digits_def' (by norm_num) (by omega), List.foldl_cons]
     rw [show (2*m+d) % 2 = d by omega, show (2*m+d)/2 = m by omega]
 
-lemma bz_even (s m : ℕ) : bz s (2*m) = bz (dl s 0) m := by
-  simpa using bz_step s m 0 (by norm_num)
+lemma q44 (s m : ℕ) : bz s (2*m) = bz (D s 0) m := by
+  simpa using q21 s m 0 (by norm_num)
 
-lemma bz_odd (s m : ℕ) : bz s (2*m+1) = bz (dl s 1) m := bz_step s m 1 (by norm_num)
+lemma q62 (s m : ℕ) : bz s (2*m+1) = bz (D s 1) m := q21 s m 1 (by norm_num)
 
-def cv0 (s t n : ℕ) : ZMod 8 := ∑ k ∈ range (n+1), bz s k * bz t (n-k)
-def cv1 (s t n : ℕ) : ZMod 8 := if n = 0 then 0 else cv0 s t (n-1)
+def q8 (s t n : ℕ) : ZMod 8 := ∑ k ∈ range (n+1), bz s k * bz t (n-k)
+def q14 (s t n : ℕ) : ZMod 8 := if n = 0 then 0 else q8 s t (n-1)
 
-lemma sum_double {M : Type*} [AddCommMonoid M] (h : ℕ → M) (N : ℕ) :
+lemma q72 {M : Type*} [AddCommMonoid M] (h : ℕ → M) (N : ℕ) :
     ∑ k ∈ range (2*N), h k = ∑ i ∈ range N, (h (2*i) + h (2*i+1)) := by
   induction N with
   | zero => simp
@@ -46,66 +46,66 @@ lemma sum_double {M : Type*} [AddCommMonoid M] (h : ℕ → M) (N : ℕ) :
     rw [show 2*(N+1) = 2*N+1+1 by ring, sum_range_succ, sum_range_succ, ih, sum_range_succ]
     abel
 
-lemma cv0_odd (s t m : ℕ) : cv0 s t (2*m+1) = cv0 (dl s 0) (dl t 1) m + cv0 (dl s 1) (dl t 0) m := by
-  unfold cv0
-  rw [show 2*m+1+1 = 2*(m+1) by ring, sum_double, sum_add_distrib]
+lemma q20 (s t m : ℕ) : q8 s t (2*m+1) = q8 (D s 0) (D t 1) m + q8 (D s 1) (D t 0) m := by
+  unfold q8
+  rw [show 2*m+1+1 = 2*(m+1) by ring, q72, sum_add_distrib]
   congr 1
   · refine sum_congr rfl (fun i hi => ?_)
     rw [mem_range] at hi
-    rw [bz_even, show 2*m+1-2*i = 2*(m-i)+1 by omega, bz_odd]
+    rw [q44, show 2*m+1-2*i = 2*(m-i)+1 by omega, q62]
   · refine sum_congr rfl (fun i hi => ?_)
     rw [mem_range] at hi
-    rw [bz_odd, show 2*m+1-(2*i+1) = 2*(m-i) by omega, bz_even]
+    rw [q62, show 2*m+1-(2*i+1) = 2*(m-i) by omega, q44]
 
-lemma cv0_even (s t m : ℕ) : cv0 s t (2*m) = cv0 (dl s 0) (dl t 0) m + cv1 (dl s 1) (dl t 1) m := by
-  unfold cv0
-  rw [sum_range_succ, sum_double, sum_add_distrib]
+lemma q12 (s t m : ℕ) : q8 s t (2*m) = q8 (D s 0) (D t 0) m + q14 (D s 1) (D t 1) m := by
+  unfold q8
+  rw [sum_range_succ, q72, sum_add_distrib]
   rcases Nat.eq_zero_or_pos m with hm | hm
   · subst hm
-    have h1 := bz_even s 0
-    have h2 := bz_even t 0
+    have h1 := q44 s 0
+    have h2 := q44 t 0
     simp only [mul_zero] at h1 h2
-    simp [cv1, h1, h2]
-  · rw [cv1, if_neg (by omega), cv0, show m - 1 + 1 = m by omega]
-    rw [sum_range_succ (fun k => bz (dl s 0) k * bz (dl t 0) (m - k))]
+    simp [q14, h1, h2]
+  · rw [q14, if_neg (by omega), q8, show m - 1 + 1 = m by omega]
+    rw [sum_range_succ (fun k => bz (D s 0) k * bz (D t 0) (m - k))]
     have e1 : ∑ i ∈ range m, bz s (2*i) * bz t (2*m - 2*i)
-        = ∑ i ∈ range m, bz (dl s 0) i * bz (dl t 0) (m - i) := by
+        = ∑ i ∈ range m, bz (D s 0) i * bz (D t 0) (m - i) := by
       refine sum_congr rfl (fun i hi => ?_)
       rw [mem_range] at hi
-      rw [bz_even, show 2*m-2*i = 2*(m-i) by omega, bz_even]
+      rw [q44, show 2*m-2*i = 2*(m-i) by omega, q44]
     have e2 : ∑ i ∈ range m, bz s (2*i+1) * bz t (2*m - (2*i+1))
-        = ∑ i ∈ range m, bz (dl s 1) i * bz (dl t 1) (m - 1 - i) := by
+        = ∑ i ∈ range m, bz (D s 1) i * bz (D t 1) (m - 1 - i) := by
       refine sum_congr rfl (fun i hi => ?_)
       rw [mem_range] at hi
-      rw [bz_odd, show 2*m-(2*i+1) = 2*(m-1-i)+1 by omega, bz_odd]
-    rw [e1, e2, Nat.sub_self, bz_even, Nat.sub_self, show (0:ℕ) = 2*0 by rfl, bz_even]
+      rw [q62, show 2*m-(2*i+1) = 2*(m-1-i)+1 by omega, q62]
+    rw [e1, e2, Nat.sub_self, q44, Nat.sub_self, show (0:ℕ) = 2*0 by rfl, q44]
     ring
 
-lemma cv1_even (s t m : ℕ) : cv1 s t (2*m) = cv1 (dl s 0) (dl t 1) m + cv1 (dl s 1) (dl t 0) m := by
+lemma q30 (s t m : ℕ) : q14 s t (2*m) = q14 (D s 0) (D t 1) m + q14 (D s 1) (D t 0) m := by
   rcases Nat.eq_zero_or_pos m with hm | hm
-  · subst hm; simp [cv1]
-  · unfold cv1
+  · subst hm; simp [q14]
+  · unfold q14
     rw [if_neg (by omega), if_neg (by omega), if_neg (by omega),
-      show 2*m-1 = 2*(m-1)+1 by omega, cv0_odd]
+      show 2*m-1 = 2*(m-1)+1 by omega, q20]
 
-lemma cv1_odd (s t m : ℕ) : cv1 s t (2*m+1) = cv0 (dl s 0) (dl t 0) m + cv1 (dl s 1) (dl t 1) m := by
-  unfold cv1
-  rw [if_neg (by omega), show 2*m+1-1 = 2*m by omega, cv0_even, cv1]
+lemma q40 (s t m : ℕ) : q14 s t (2*m+1) = q8 (D s 0) (D t 0) m + q14 (D s 1) (D t 1) m := by
+  unfold q14
+  rw [if_neg (by omega), show 2*m+1-1 = 2*m by omega, q12, q14]
 
 
 noncomputable section
 
-abbrev P8 := (ZMod 8)[X]
+abbrev P := (ZMod 8)[X]
 
-lemma h8 : (8 : P8) = 0 := by
-  have : ((8 : ℕ) : P8) = 0 := CharP.cast_eq_zero _ 8
+lemma h8 : (8 : P) = 0 := by
+  have : ((8 : ℕ) : P) = 0 := CharP.cast_eq_zero _ 8
   exact_mod_cast this
 
-def F (m : ℕ) : P8 := ∑ j ∈ range (m+1), (((m-j).choose j : ℕ) : P8) * (X*(1+X))^j
+def F (m : ℕ) : P := ∑ j ∈ range (m+1), (((m-j).choose j : ℕ) : P) * (X*(1+X))^j
 
-lemma F_succ_succ (m : ℕ) : F (m+2) = F (m+1) + X*(1+X) * F m := by
-  have L : F (m+2) = ∑ j ∈ range (m+1), ((((m-j).choose j : ℕ) : P8) * (X*(1+X))^(j+1)
-      + (((m-j).choose (j+1) : ℕ) : P8) * (X*(1+X))^(j+1)) + 1 := by
+lemma q13 (m : ℕ) : F (m+2) = F (m+1) + X*(1+X) * F m := by
+  have L : F (m+2) = ∑ j ∈ range (m+1), ((((m-j).choose j : ℕ) : P) * (X*(1+X))^(j+1)
+      + (((m-j).choose (j+1) : ℕ) : P) * (X*(1+X))^(j+1)) + 1 := by
     unfold F
     conv_lhs => rw [sum_range_succ', sum_range_succ]
     rw [show m + 2 - (m + 1 + 1) = 0 by omega]
@@ -115,14 +115,14 @@ lemma F_succ_succ (m : ℕ) : F (m+2) = F (m+1) + X*(1+X) * F m := by
     refine sum_congr rfl (fun j hj => ?_)
     rw [mem_range] at hj
     rw [show m + 2 - (j + 1) = (m - j) + 1 by omega, Nat.choose_succ_succ, Nat.cast_add, add_mul]
-  have R1 : F (m+1) = ∑ j ∈ range (m+1), (((m-j).choose (j+1) : ℕ) : P8) * (X*(1+X))^(j+1) + 1 := by
+  have R1 : F (m+1) = ∑ j ∈ range (m+1), (((m-j).choose (j+1) : ℕ) : P) * (X*(1+X))^(j+1) + 1 := by
     unfold F
     conv_lhs => rw [sum_range_succ']
     simp only [Nat.sub_zero, Nat.choose_zero_right, Nat.cast_one, pow_zero, mul_one]
     congr 1
     refine sum_congr rfl (fun j hj => ?_)
     rw [show m + 1 - (j + 1) = m - j by omega]
-  have R2 : X*(1+X) * F m = ∑ j ∈ range (m+1), (((m-j).choose j : ℕ) : P8) * (X*(1+X))^(j+1) := by
+  have R2 : X*(1+X) * F m = ∑ j ∈ range (m+1), (((m-j).choose j : ℕ) : P) * (X*(1+X))^(j+1) := by
     unfold F
     rw [mul_sum]
     refine sum_congr rfl (fun j _ => ?_)
@@ -130,7 +130,7 @@ lemma F_succ_succ (m : ℕ) : F (m+2) = F (m+1) + X*(1+X) * F m := by
   rw [L, R1, R2, sum_add_distrib]
   ring
 
-lemma F_closed (m : ℕ) : (1 + 2*X) * F m = (1+X)^(m+1) - (-X)^(m+1) := by
+lemma q34 (m : ℕ) : (1 + 2*X) * F m = (1+X)^(m+1) - (-X)^(m+1) := by
   induction m using Nat.strong_induction_on with
   | _ m ih =>
     match m, ih with
@@ -139,34 +139,34 @@ lemma F_closed (m : ℕ) : (1 + 2*X) * F m = (1+X)^(m+1) - (-X)^(m+1) := by
     | k+2, ih =>
       have a := ih k (by omega)
       have b := ih (k+1) (by omega)
-      rw [F_succ_succ]
+      rw [q13]
       linear_combination b + X*(1+X) * a
 
-lemma A_poly (n : ℕ) :
+lemma q53 (n : ℕ) :
     ((∑ k ∈ range (n + 1), Nat.choose (n + k) (n - k) * Nat.choose (2 * n - k) k : ℕ) : ZMod 8)
-      = ((1+X : P8)^(3*n+1) * (1 + 6*X + 4*X^2)).coeff n := by
-  have hF := F_closed (2*n)
-  have hW : (1+X : P8)^n * F (2*n) = ((1+X)^(3*n+1) + (1+X)^n * X^(2*n+1)) * (1 + 6*X + 4*X^2) := by
-    have hneg : (-X : P8)^(2*n+1) = -X^(2*n+1) := by
+      = ((1+X : P)^(3*n+1) * (1 + 6*X + 4*X^2)).coeff n := by
+  have hF := q34 (2*n)
+  have hW : (1+X : P)^n * F (2*n) = ((1+X)^(3*n+1) + (1+X)^n * X^(2*n+1)) * (1 + 6*X + 4*X^2) := by
+    have hneg : (-X : P)^(2*n+1) = -X^(2*n+1) := by
       rw [neg_pow, pow_succ, pow_mul]; simp
     rw [hneg] at hF
     linear_combination ((1+X)^n * (1 + 6*X + 4*X^2)) * hF
       - ((1+X)^n * F (2*n) * X * (1+X)^2) * h8
-  have hc : ((1+X : P8)^n * F (2*n)).coeff n = ((1+X : P8)^(3*n+1) * (1 + 6*X + 4*X^2)).coeff n := by
+  have hc : ((1+X : P)^n * F (2*n)).coeff n = ((1+X : P)^(3*n+1) * (1 + 6*X + 4*X^2)).coeff n := by
     rw [hW, add_mul, coeff_add]
-    have : ((1+X : P8)^n * X^(2*n+1) * (1 + 6*X + 4*X^2)).coeff n = 0 := by
-      rw [show (1+X : P8)^n * X^(2*n+1) * (1 + 6*X + 4*X^2)
+    have : ((1+X : P)^n * X^(2*n+1) * (1 + 6*X + 4*X^2)).coeff n = 0 := by
+      rw [show (1+X : P)^n * X^(2*n+1) * (1 + 6*X + 4*X^2)
         = X^(2*n+1) * ((1+X)^n * (1 + 6*X + 4*X^2)) by ring, coeff_X_pow_mul']
       rw [if_neg (by omega)]
     rw [this, add_zero]
   rw [← hc]
   unfold F
   rw [mul_sum, finsetSum_coeff]
-  have e : ∀ j ∈ range (2*n+1), ((1+X : P8)^n * ((((2*n-j).choose j : ℕ) : P8) * (X*(1+X))^j)).coeff n
+  have e : ∀ j ∈ range (2*n+1), ((1+X : P)^n * ((((2*n-j).choose j : ℕ) : P) * (X*(1+X))^j)).coeff n
       = if j ≤ n then (((2*n-j).choose j * (n+j).choose (n-j) : ℕ) : ZMod 8) else 0 := by
     intro j _
-    rw [show (1+X : P8)^n * ((((2*n-j).choose j : ℕ) : P8) * (X*(1+X))^j)
-      = (((2*n-j).choose j : ℕ) : P8) * ((1+X)^(n+j) * X^j) by rw [mul_pow]; ring]
+    rw [show (1+X : P)^n * ((((2*n-j).choose j : ℕ) : P) * (X*(1+X))^j)
+      = (((2*n-j).choose j : ℕ) : P) * ((1+X)^(n+j) * X^j) by rw [mul_pow]; ring]
     rw [coeff_natCast_mul, coeff_mul_X_pow', coeff_one_add_X_pow]
     split_ifs <;> simp
   rw [sum_congr rfl e]
@@ -182,17 +182,17 @@ lemma A_poly (n : ℕ) :
     show n - (n - j) = j by omega, show 2*n - (n - j) = n + j by omega, mul_comm]
 
 
-def tj (j m : ℕ) : ZMod 8 := ((1+X : P8)^(12*m) * X^j).coeff (4*m+4)
+def Tj (j m : ℕ) : ZMod 8 := ((1+X : P)^(12*m) * X^j).coeff (4*m+4)
 
-lemma frob : (1+X : P8)^24 = expand (ZMod 8) 2 ((1+X)^12) := by
-  have h : (1+X : P8)^8 = (1+X^2)^4 := by
+lemma q69 : (1+X : P)^24 = expand (ZMod 8) 2 ((1+X)^12) := by
+  have h : (1+X : P)^8 = (1+X^2)^4 := by
     linear_combination (X + 3*X^2 + 7*X^3 + 8*X^4 + 7*X^5 + 3*X^6 + X^7) * h8
   rw [map_pow, map_add, map_one, expand_X, show (24:ℕ) = 8*3 by rfl, pow_mul, h, ← pow_mul]
 
-lemma split_pow (m d : ℕ) : (1+X : P8)^(12*(2*m+d)) = expand (ZMod 8) 2 ((1+X)^(12*m)) * (1+X)^(12*d) := by
-  rw [show 12*(2*m+d) = 24*m + 12*d by ring, pow_add, pow_mul, frob, ← map_pow, ← pow_mul]
+lemma q5 (m d : ℕ) : (1+X : P)^(12*(2*m+d)) = expand (ZMod 8) 2 ((1+X)^(12*m)) * (1+X)^(12*d) := by
+  rw [show 12*(2*m+d) = 24*m + 12*d by ring, pow_add, pow_mul, q69, ← map_pow, ← pow_mul]
 
-lemma key (R : P8) (a K : ℕ) :
+lemma q50 (R : P) (a K : ℕ) :
     (expand (ZMod 8) 2 R * X^a).coeff (2*K) = if a % 2 = 0 then (R * X^(a/2)).coeff K else 0 := by
   rw [coeff_mul_X_pow', coeff_mul_X_pow', coeff_expand two_pos]
   by_cases ha : a % 2 = 0
@@ -207,231 +207,231 @@ lemma key (R : P8) (a K : ℕ) :
     · rfl
     · rfl
 
-lemma shift (R : P8) (a K e : ℕ) : (R * X^a).coeff K = (R * X^(a+e)).coeff (K+e) := by
+lemma q56 (R : P) (a K e : ℕ) : (R * X^a).coeff K = (R * X^(a+e)).coeff (K+e) := by
   rw [pow_add, ← mul_assoc, coeff_mul_X_pow]
 
-lemma tj_even (j m : ℕ) : tj j (2*m+0) = if j % 2 = 0 then tj (j/2+2) m else 0 := by
-  unfold tj
-  rw [split_pow, pow_zero]
+lemma q35 (j m : ℕ) : Tj j (2*m+0) = if j % 2 = 0 then Tj (j/2+2) m else 0 := by
+  unfold Tj
+  rw [q5, pow_zero]
   simp only [mul_one, add_zero]
-  rw [show 4*(2*m)+4 = 2*(4*m+2) by ring, key]
+  rw [show 4*(2*m)+4 = 2*(4*m+2) by ring, q50]
   split_ifs
-  · rw [shift _ _ _ 2]
+  · rw [q56 _ _ _ 2]
   · rfl
 
-lemma one_add_X_pow12 : (1+X : P8)^12 = ∑ i ∈ range 13, ((Nat.choose 12 i : ℕ) : P8) * X^i := by
+lemma q2 : (1+X : P)^12 = ∑ i ∈ range 13, ((Nat.choose 12 i : ℕ) : P) * X^i := by
   rw [add_comm, add_pow]
   refine sum_congr rfl (fun i _ => ?_)
   rw [one_pow, mul_one, mul_comm]
 
-lemma tj_odd (j m : ℕ) : tj j (2*m+1) =
-    ∑ i ∈ range 13, ((Nat.choose 12 i : ℕ) : ZMod 8) * (if (i+j) % 2 = 0 then tj ((i+j)/2) m else 0) := by
-  unfold tj
-  rw [split_pow, mul_one, one_add_X_pow12, mul_assoc, sum_mul, mul_sum, finsetSum_coeff]
+lemma q47 (j m : ℕ) : Tj j (2*m+1) =
+    ∑ i ∈ range 13, ((Nat.choose 12 i : ℕ) : ZMod 8) * (if (i+j) % 2 = 0 then Tj ((i+j)/2) m else 0) := by
+  unfold Tj
+  rw [q5, mul_one, q2, mul_assoc, sum_mul, mul_sum, finsetSum_coeff]
   refine sum_congr rfl (fun i _ => ?_)
-  rw [show expand (ZMod 8) 2 ((1+X : P8)^(12*m)) * (((Nat.choose 12 i : ℕ) : P8) * X^i * X^j)
-    = ((Nat.choose 12 i : ℕ) : P8) * (expand (ZMod 8) 2 ((1+X : P8)^(12*m)) * X^(i+j)) by ring]
-  rw [coeff_natCast_mul, show 4*(2*m+1)+4 = 2*(4*m+4) by ring, key]
+  rw [show expand (ZMod 8) 2 ((1+X : P)^(12*m)) * (((Nat.choose 12 i : ℕ) : P) * X^i * X^j)
+    = ((Nat.choose 12 i : ℕ) : P) * (expand (ZMod 8) 2 ((1+X : P)^(12*m)) * X^(i+j)) by ring]
+  rw [coeff_natCast_mul, show 4*(2*m+1)+4 = 2*(4*m+4) by ring, q50]
 
 
 end
 
-noncomputable def sq (k m : ℕ) : ZMod 8 :=
-  if k < 128 then (if k % 2 = 0 then cv0 (k/16) (k/2%8) m else cv1 (k/16) (k/2%8) m)
-  else if k < 142 then -tj (k-128) m else 0
+noncomputable def Q (k m : ℕ) : ZMod 8 :=
+  if k < 128 then (if k % 2 = 0 then q8 (k/16) (k/2%8) m else q14 (k/16) (k/2%8) m)
+  else if k < 142 then -Tj (k-128) m else 0
 
-def idx (s t e : ℕ) : ℕ := 16*s + 2*t + e
+def Ix (s t e : ℕ) : ℕ := 16*s + 2*t + e
 
-def b12 : List ℕ := [1,12,66,220,495,792,924,792,495,220,66,12,1]
+def q73 : List ℕ := [1,12,66,220,495,792,924,792,495,220,66,12,1]
 
-lemma b12_eq : ∀ i < 13, b12.getD i 0 = Nat.choose 12 i := by decide
+lemma q52 : ∀ i < 13, q73.getD i 0 = Nat.choose 12 i := by decide
 
-def row (d k : ℕ) : List (ℕ × ℕ) :=
+def q28 (d k : ℕ) : List (ℕ × ℕ) :=
   if k < 128 then
     if d = 0 then
-      (if k % 2 = 0 then [(idx (dl (k/16) 0) (dl (k/2%8) 0) 0, 1), (idx (dl (k/16) 1) (dl (k/2%8) 1) 1, 1)]
-       else [(idx (dl (k/16) 0) (dl (k/2%8) 1) 1, 1), (idx (dl (k/16) 1) (dl (k/2%8) 0) 1, 1)])
+      (if k % 2 = 0 then [(Ix (D (k/16) 0) (D (k/2%8) 0) 0, 1), (Ix (D (k/16) 1) (D (k/2%8) 1) 1, 1)]
+       else [(Ix (D (k/16) 0) (D (k/2%8) 1) 1, 1), (Ix (D (k/16) 1) (D (k/2%8) 0) 1, 1)])
     else
-      (if k % 2 = 0 then [(idx (dl (k/16) 0) (dl (k/2%8) 1) 0, 1), (idx (dl (k/16) 1) (dl (k/2%8) 0) 0, 1)]
-       else [(idx (dl (k/16) 0) (dl (k/2%8) 0) 0, 1), (idx (dl (k/16) 1) (dl (k/2%8) 1) 1, 1)])
+      (if k % 2 = 0 then [(Ix (D (k/16) 0) (D (k/2%8) 1) 0, 1), (Ix (D (k/16) 1) (D (k/2%8) 0) 0, 1)]
+       else [(Ix (D (k/16) 0) (D (k/2%8) 0) 0, 1), (Ix (D (k/16) 1) (D (k/2%8) 1) 1, 1)])
   else if k < 142 then
     if d = 0 then (if (k-128) % 2 = 0 then [(128 + ((k-128)/2+2), 1)] else [])
-    else (List.range 13).map (fun i => (128 + (i+(k-128))/2, if (i+(k-128)) % 2 = 0 then b12.getD i 0 else 0))
+    else (List.range 13).map (fun i => (128 + (i+(k-128))/2, if (i+(k-128)) % 2 = 0 then q73.getD i 0 else 0))
   else []
 
-noncomputable def sems (l : List (ℕ × ℕ)) (m : ℕ) : ZMod 8 :=
-  (l.map (fun p => (p.2 : ZMod 8) * sq p.1 m)).sum
+noncomputable def se (l : List (ℕ × ℕ)) (m : ℕ) : ZMod 8 :=
+  (l.map (fun p => (p.2 : ZMod 8) * Q p.1 m)).sum
 
-lemma sems_nil (m : ℕ) : sems [] m = 0 := rfl
+lemma q54 (m : ℕ) : se [] m = 0 := rfl
 
-lemma sems_cons (p : ℕ × ℕ) (l : List (ℕ × ℕ)) (m : ℕ) :
-    sems (p :: l) m = (p.2 : ZMod 8) * sq p.1 m + sems l m := by
-  simp [sems]
+lemma q26 (p : ℕ × ℕ) (l : List (ℕ × ℕ)) (m : ℕ) :
+    se (p :: l) m = (p.2 : ZMod 8) * Q p.1 m + se l m := by
+  simp [se]
 
-lemma sems_append (l l' : List (ℕ × ℕ)) (m : ℕ) : sems (l ++ l') m = sems l m + sems l' m := by
-  simp [sems]
+lemma q64 (l l' : List (ℕ × ℕ)) (m : ℕ) : se (l ++ l') m = se l m + se l' m := by
+  simp [se]
 
-lemma sq_idx (a b e m : ℕ) (ha : a < 8) (hb : b < 8) (he : e < 2) :
-    sq (idx a b e) m = if e = 0 then cv0 a b m else cv1 a b m := by
-  unfold sq idx
+lemma q43 (a b e m : ℕ) (ha : a < 8) (hb : b < 8) (he : e < 2) :
+    Q (Ix a b e) m = if e = 0 then q8 a b m else q14 a b m := by
+  unfold Q Ix
   rw [if_pos (by omega), show (16*a+2*b+e) % 2 = e by omega, show (16*a+2*b+e)/16 = a by omega,
     show (16*a+2*b+e)/2%8 = b by omega]
 
-lemma sq_T (a m : ℕ) (ha : a < 14) : sq (128 + a) m = -tj a m := by
-  unfold sq
+lemma q36 (a m : ℕ) (ha : a < 14) : Q (128 + a) m = -Tj a m := by
+  unfold Q
   rw [if_neg (by omega), if_pos (by omega), show 128 + a - 128 = a by omega]
 
-lemma lsum_range (f : ℕ → ZMod 8) (n : ℕ) : ((List.range n).map f).sum = ∑ i ∈ range n, f i := by
+lemma q17 (f : ℕ → ZMod 8) (n : ℕ) : ((List.range n).map f).sum = ∑ i ∈ range n, f i := by
   induction n with
   | zero => simp
   | succ n ih => rw [List.range_succ, List.map_append, List.sum_append, ih, sum_range_succ]; simp
 
-lemma row_sem (d k m : ℕ) (hd : d < 2) : sq k (2*m+d) = sems (row d k) m := by
+lemma q37 (d k m : ℕ) (hd : d < 2) : Q k (2*m+d) = se (q28 d k) m := by
   by_cases hk : k < 128
   · have hs : k/16 < 8 := by omega
     have ht : k/2%8 < 8 := by omega
-    have h0 := dl_lt _ 0 hs
-    have h1 := dl_lt _ 1 hs
-    have h2 := dl_lt _ 0 ht
-    have h3 := dl_lt _ 1 ht
-    unfold row
+    have h0 := q19 _ 0 hs
+    have h1 := q19 _ 1 hs
+    have h2 := q19 _ 0 ht
+    have h3 := q19 _ 1 ht
+    unfold q28
     rw [if_pos hk]
-    have hsq : sq k (2*m+d) = if k % 2 = 0 then cv0 (k/16) (k/2%8) (2*m+d) else cv1 (k/16) (k/2%8) (2*m+d) := by
-      unfold sq; rw [if_pos hk]
+    have hsq : Q k (2*m+d) = if k % 2 = 0 then q8 (k/16) (k/2%8) (2*m+d) else q14 (k/16) (k/2%8) (2*m+d) := by
+      unfold Q; rw [if_pos hk]
     rw [hsq]
     rcases (by omega : d = 0 ∨ d = 1) with hd | hd <;> subst hd
     · simp only [if_true, add_zero]
       split_ifs
-      · simp only [sems_cons, sems_nil, Nat.cast_one, one_mul, add_zero]
-        rw [sq_idx _ _ _ _ h0 h2 (by norm_num), sq_idx _ _ _ _ h1 h3 (by norm_num), cv0_even]
+      · simp only [q26, q54, Nat.cast_one, one_mul, add_zero]
+        rw [q43 _ _ _ _ h0 h2 (by norm_num), q43 _ _ _ _ h1 h3 (by norm_num), q12]
         simp
-      · simp only [sems_cons, sems_nil, Nat.cast_one, one_mul, add_zero]
-        rw [sq_idx _ _ _ _ h0 h3 (by norm_num), sq_idx _ _ _ _ h1 h2 (by norm_num), cv1_even]
+      · simp only [q26, q54, Nat.cast_one, one_mul, add_zero]
+        rw [q43 _ _ _ _ h0 h3 (by norm_num), q43 _ _ _ _ h1 h2 (by norm_num), q30]
         simp
     · simp only [one_ne_zero, if_false]
       split_ifs
-      · simp only [sems_cons, sems_nil, Nat.cast_one, one_mul, add_zero]
-        rw [sq_idx _ _ _ _ h0 h3 (by norm_num), sq_idx _ _ _ _ h1 h2 (by norm_num), cv0_odd]
+      · simp only [q26, q54, Nat.cast_one, one_mul, add_zero]
+        rw [q43 _ _ _ _ h0 h3 (by norm_num), q43 _ _ _ _ h1 h2 (by norm_num), q20]
         simp
-      · simp only [sems_cons, sems_nil, Nat.cast_one, one_mul, add_zero]
-        rw [sq_idx _ _ _ _ h0 h2 (by norm_num), sq_idx _ _ _ _ h1 h3 (by norm_num), cv1_odd]
+      · simp only [q26, q54, Nat.cast_one, one_mul, add_zero]
+        rw [q43 _ _ _ _ h0 h2 (by norm_num), q43 _ _ _ _ h1 h3 (by norm_num), q40]
         simp
   · by_cases hk2 : k < 142
     · obtain ⟨j, rfl, hj⟩ : ∃ j, k = 128 + j ∧ j < 14 := ⟨k - 128, by omega, by omega⟩
-      unfold row
-      rw [if_neg hk, if_pos hk2, sq_T _ _ hj, show 128 + j - 128 = j by omega]
+      unfold q28
+      rw [if_neg hk, if_pos hk2, q36 _ _ hj, show 128 + j - 128 = j by omega]
       rcases (by omega : d = 0 ∨ d = 1) with hd | hd <;> subst hd
       · rw [if_pos rfl]
-        have := tj_even j m
+        have := q35 j m
         simp only [add_zero] at this ⊢
         rw [this]
         split_ifs
-        · rw [sems_cons, sems_nil, sq_T _ _ (by omega)]; simp
-        · simp [sems_nil]
-      · rw [if_neg one_ne_zero, show 2*m+1 = 2*m+1 by rfl, tj_odd]
-        unfold sems
-        rw [List.map_map, lsum_range, ← sum_neg_distrib]
+        · rw [q26, q54, q36 _ _ (by omega)]; simp
+        · simp [q54]
+      · rw [if_neg one_ne_zero, show 2*m+1 = 2*m+1 by rfl, q47]
+        unfold se
+        rw [List.map_map, q17, ← sum_neg_distrib]
         refine sum_congr rfl (fun i hi => ?_)
         rw [mem_range] at hi
         simp only [Function.comp]
-        rw [sq_T _ _ (by omega)]
+        rw [q36 _ _ (by omega)]
         split_ifs
-        · rw [b12_eq i hi]; ring
+        · rw [q52 i hi]; ring
         · simp
-    · unfold row sq
+    · unfold q28 Q
       rw [if_neg hk, if_neg hk2, if_neg hk, if_neg hk2]
       rfl
 
-def steps (d : ℕ) (l : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
-  l.flatMap (fun p => (row d p.1).map (fun q => (q.1, p.2 * q.2)))
+def st (d : ℕ) (l : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
+  l.flatMap (fun p => (q28 d p.1).map (fun q => (q.1, p.2 * q.2)))
 
-lemma sems_scale (c : ℕ) (l : List (ℕ × ℕ)) (m : ℕ) :
-    sems (l.map (fun q => (q.1, c * q.2))) m = (c : ZMod 8) * sems l m := by
+lemma q3 (c : ℕ) (l : List (ℕ × ℕ)) (m : ℕ) :
+    se (l.map (fun q => (q.1, c * q.2))) m = (c : ZMod 8) * se l m := by
   induction l with
-  | nil => simp [sems]
+  | nil => simp [se]
   | cons q l ih =>
-    rw [List.map_cons, sems_cons, sems_cons, ih]
+    rw [List.map_cons, q26, q26, ih]
     push_cast; ring
 
-lemma sems_steps (d : ℕ) (hd : d < 2) (l : List (ℕ × ℕ)) (m : ℕ) :
-    sems (steps d l) m = sems l (2*m+d) := by
+lemma q63 (d : ℕ) (hd : d < 2) (l : List (ℕ × ℕ)) (m : ℕ) :
+    se (st d l) m = se l (2*m+d) := by
   induction l with
-  | nil => simp [steps, sems]
+  | nil => simp [st, se]
   | cons p l ih =>
-    unfold steps at ih ⊢
-    rw [List.flatMap_cons, sems_append, ih, sems_scale, sems_cons, row_sem d p.1 m hd]
+    unfold st at ih ⊢
+    rw [List.flatMap_cons, q64, ih, q3, q26, q37 d p.1 m hd]
 
-def addAt : List ℕ → ℕ → ℕ → List ℕ
+def q1 : List ℕ → ℕ → ℕ → List ℕ
   | [], _, _ => []
   | x :: xs, 0, c => ((x + c) % 8) :: xs
-  | x :: xs, k+1, c => x :: addAt xs k c
+  | x :: xs, k+1, c => x :: q1 xs k c
 
-lemma length_addAt (v : List ℕ) (k c : ℕ) : (addAt v k c).length = v.length := by
+lemma q6 (v : List ℕ) (k c : ℕ) : (q1 v k c).length = v.length := by
   induction v generalizing k with
   | nil => rfl
-  | cons x xs ih => cases k <;> simp [addAt, ih]
+  | cons x xs ih => cases k <;> simp [q1, ih]
 
-lemma getD_addAt (v : List ℕ) (k c k' : ℕ) :
-    (((addAt v k c).getD k' 0 : ℕ) : ZMod 8)
+lemma q18 (v : List ℕ) (k c k' : ℕ) :
+    (((q1 v k c).getD k' 0 : ℕ) : ZMod 8)
       = ((v.getD k' 0 : ℕ) : ZMod 8) + (if k' = k ∧ k < v.length then (c : ZMod 8) else 0) := by
   induction v generalizing k k' with
-  | nil => simp [addAt]
+  | nil => simp [q1]
   | cons x xs ih =>
     cases k with
     | zero =>
       cases k' with
-      | zero => simp [addAt]
-      | succ k' => simp [addAt]
+      | zero => simp [q1]
+      | succ k' => simp [q1]
     | succ k =>
       cases k' with
-      | zero => simp [addAt]
+      | zero => simp [q1]
       | succ k' =>
-        simp only [addAt, List.getD_cons_succ, ih, List.length_cons]
+        simp only [q1, List.getD_cons_succ, ih, List.length_cons]
         congr 1
         simp
 
-noncomputable def semv (v : List ℕ) (m : ℕ) : ZMod 8 :=
-  ∑ k ∈ range 142, ((v.getD k 0 : ℕ) : ZMod 8) * sq k m
+noncomputable def q9 (v : List ℕ) (m : ℕ) : ZMod 8 :=
+  ∑ k ∈ range 142, ((v.getD k 0 : ℕ) : ZMod 8) * Q k m
 
-lemma sq_big (k m : ℕ) (hk : ¬ k < 142) : sq k m = 0 := by
-  unfold sq; rw [if_neg (by omega), if_neg hk]
+lemma q48 (k m : ℕ) (hk : ¬ k < 142) : Q k m = 0 := by
+  unfold Q; rw [if_neg (by omega), if_neg hk]
 
-lemma semv_addAt (v : List ℕ) (hv : v.length = 142) (k c m : ℕ) :
-    semv (addAt v k c) m = semv v m + (c : ZMod 8) * sq k m := by
-  have hsum : ∑ k' ∈ range 142, (if k' = k ∧ k < 142 then (c : ZMod 8) else 0) * sq k' m
-      = (c : ZMod 8) * sq k m := by
+lemma q16 (v : List ℕ) (hv : v.length = 142) (k c m : ℕ) :
+    q9 (q1 v k c) m = q9 v m + (c : ZMod 8) * Q k m := by
+  have hsum : ∑ k' ∈ range 142, (if k' = k ∧ k < 142 then (c : ZMod 8) else 0) * Q k' m
+      = (c : ZMod 8) * Q k m := by
     by_cases hk : k < 142
     · rw [sum_eq_single k]
       · simp [hk]
       · intro b _ hb; simp [hb]
       · intro h; exact absurd (mem_range.2 hk) h
-    · rw [sq_big k m hk, mul_zero]
+    · rw [q48 k m hk, mul_zero]
       refine sum_eq_zero (fun b _ => ?_)
       simp only [hk, and_false, if_false, zero_mul]
-  unfold semv
-  rw [sum_congr rfl (fun k' _ => by rw [getD_addAt, hv, add_mul]), sum_add_distrib, hsum]
+  unfold q9
+  rw [sum_congr rfl (fun k' _ => by rw [q18, hv, add_mul]), sum_add_distrib, hsum]
 
-def dense (l : List (ℕ × ℕ)) : List ℕ := l.foldl (fun a p => addAt a p.1 p.2) (List.replicate 142 0)
+def dn (l : List (ℕ × ℕ)) : List ℕ := l.foldl (fun a p => q1 a p.1 p.2) (List.replicate 142 0)
 
-lemma semv_foldl (l : List (ℕ × ℕ)) (acc : List ℕ) (h : acc.length = 142) (m : ℕ) :
-    semv (l.foldl (fun a p => addAt a p.1 p.2) acc) m = semv acc m + sems l m := by
+lemma q15 (l : List (ℕ × ℕ)) (acc : List ℕ) (h : acc.length = 142) (m : ℕ) :
+    q9 (l.foldl (fun a p => q1 a p.1 p.2) acc) m = q9 acc m + se l m := by
   induction l generalizing acc with
-  | nil => simp [sems]
+  | nil => simp [se]
   | cons p l ih =>
-    rw [List.foldl_cons, ih _ (by rw [length_addAt, h]), semv_addAt _ h, sems_cons]
+    rw [List.foldl_cons, ih _ (by rw [q6, h]), q16 _ h, q26]
     ring
 
-lemma semv_dense (l : List (ℕ × ℕ)) (m : ℕ) : semv (dense l) m = sems l m := by
-  unfold dense
-  rw [semv_foldl _ _ (by simp)]
-  have : semv (List.replicate 142 0) m = 0 := by
-    unfold semv
+lemma q59 (l : List (ℕ × ℕ)) (m : ℕ) : q9 (dn l) m = se l m := by
+  unfold dn
+  rw [q15 _ _ (by simp)]
+  have : q9 (List.replicate 142 0) m = 0 := by
+    unfold q9
     refine sum_eq_zero (fun b hb => ?_)
     rw [mem_range] at hb
     rw [List.getD_replicate (h := hb)]; simp
   rw [this, zero_add]
 
-def gens : List (List (ℕ × ℕ)) := [
+def q57 : List (List (ℕ × ℕ)) := [
   [(7,1), (18,1), (37,1), (49,1), (132,1), (133,7), (134,2), (135,4)],
   [(2,1), (16,1), (39,1), (53,1), (131,1), (132,2), (133,2), (135,1), (136,6), (137,4)],
   [(0,1), (20,1), (34,1), (55,1), (130,1), (131,5), (132,3), (133,5), (134,1), (135,3), (136,1), (137,7), (138,2), (139,4)],
@@ -485,7 +485,7 @@ def gens : List (List (ℕ × ℕ)) := [
   [(4,2), (8,5), (14,1), (22,2), (26,1), (30,2), (32,2), (40,1), (44,5), (46,5), (50,2), (60,5), (62,1), (64,5), (68,1), (72,7), (76,2), (78,5), (82,1), (91,7), (95,4), (100,5), (102,5), (104,2), (110,6), (112,1), (114,2), (116,5), (118,1), (120,5), (123,4), (124,6), (126,4), (129,5), (130,2), (131,5), (133,2), (134,4), (135,2), (137,1), (138,2), (139,1)],
   [(4,2), (8,1), (14,5), (22,2), (26,5), (30,6), (32,2), (40,5), (44,1), (46,5), (50,2), (60,4), (62,2), (64,1), (68,5), (72,1), (78,5), (82,5), (91,3), (92,3), (94,1), (100,1), (102,4), (106,3), (110,2), (112,5), (114,6), (116,5), (118,2), (120,5), (122,1), (124,2), (126,2), (129,4), (131,4), (137,4), (139,4)]]
 
-def certs : List (List (ℕ × ℕ)) := [
+def q58 : List (List (ℕ × ℕ)) := [
   [(4,1)],
   [(5,1)],
   [(6,1)],
@@ -591,100 +591,73 @@ def certs : List (List (ℕ × ℕ)) := [
   [(0,3), (1,5), (2,2), (4,1), (5,2), (6,3), (7,2), (8,1), (9,7), (10,3), (12,3), (13,2), (14,3), (15,7), (17,7), (18,1), (19,7), (20,5), (21,3), (22,6), (24,5), (25,2), (28,2), (29,2), (31,3), (33,5), (34,1), (36,6), (37,5), (38,1), (39,7), (40,1), (41,6), (42,2), (43,2), (46,5), (49,1)],
   [(0,7), (1,4), (2,3), (3,2), (4,3), (5,3), (6,7), (7,7), (8,1), (9,1), (10,3), (12,1), (13,5), (14,5), (15,2), (16,6), (17,2), (18,1), (19,7), (20,3), (21,1), (22,6), (24,5), (26,1), (27,4), (28,4), (30,2), (32,6), (35,3), (36,2), (37,4), (38,3), (39,2), (40,1), (41,6), (42,4), (43,6), (45,2), (46,3), (48,4), (49,5), (50,3), (51,3)]]
 
-def lr0 : List (ℕ × ℕ) := [(4,1), (5,7), (6,10), (7,4)]
+def q68 : List (ℕ × ℕ) := [(4,1), (5,7), (6,10), (7,4)]
 
-def lr1 : List (ℕ × ℕ) := [(3,1), (4,10), (5,34), (6,56), (7,49), (8,22), (9,4)]
+def q67 : List (ℕ × ℕ) := [(3,1), (4,10), (5,34), (6,56), (7,49), (8,22), (9,4)]
 
-def lr2 : List (ℕ × ℕ) := [(2,1), (3,13), (4,67), (5,189), (6,329), (7,371), (8,273), (9,127), (10,34), (11,4)]
+def q66 : List (ℕ × ℕ) := [(2,1), (3,13), (4,67), (5,189), (6,329), (7,371), (8,273), (9,127), (10,34), (11,4)]
 
-def lr3 : List (ℕ × ℕ) := [(1,1), (2,16), (3,109), (4,430), (5,1110), (6,1992), (7,2562), (8,2388), (9,1605), (10,760), (11,241), (12,46), (13,4)]
+def q65 : List (ℕ × ℕ) := [(1,1), (2,16), (3,109), (4,430), (5,1110), (6,1992), (7,2562), (8,2388), (9,1605), (10,760), (11,241), (12,46), (13,4)]
 
 
-def gen (i : ℕ) : List (ℕ × ℕ) := gens.getD i []
+def g (i : ℕ) : List (ℕ × ℕ) := q57.getD i []
 
-def lin (cs : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
-  cs.flatMap (fun p => (gen p.1).map (fun q => (q.1, p.2 * q.2)))
+def q61 (cs : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
+  cs.flatMap (fun p => (g p.1).map (fun q => (q.1, p.2 * q.2)))
 
-lemma sems_lin (cs : List (ℕ × ℕ)) (m : ℕ) :
-    sems (lin cs) m = (cs.map (fun p => (p.2 : ZMod 8) * sems (gen p.1) m)).sum := by
+lemma q27 (cs : List (ℕ × ℕ)) (m : ℕ) :
+    se (q61 cs) m = (cs.map (fun p => (p.2 : ZMod 8) * se (g p.1) m)).sum := by
   induction cs with
-  | nil => simp [lin, sems]
+  | nil => simp [q61, se]
   | cons p cs ih =>
-    unfold lin at ih ⊢
-    rw [List.flatMap_cons, sems_append, ih, sems_scale, List.map_cons, List.sum_cons]
+    unfold q61 at ih ⊢
+    rw [List.flatMap_cons, q64, ih, q3, List.map_cons, List.sum_cons]
 
-def chk (i : ℕ) : Bool := (List.range 2).all (fun d =>
-  dense (steps d (gen i)) == dense (lin (certs.getD (2*i+d) [])))
+def q70 (i : ℕ) : Bool := (List.range 2).all (fun d =>
+  dn (st d (g i)) == dn (q61 (q58.getD (2*i+d) [])))
 
-lemma chunk0 : (List.range' (4*0) 4).all chk = true := by decide +kernel
+lemma q42 : (List.range 52).all q70 = true := by decide +kernel
 
-lemma chunk1 : (List.range' (4*1) 4).all chk = true := by decide +kernel
+lemma q51 (i : ℕ) (hi : i < 52) : q70 i = true :=
+  List.all_eq_true.1 q42 i (List.mem_range.2 hi)
 
-lemma chunk2 : (List.range' (4*2) 4).all chk = true := by decide +kernel
+def ou (s : ℕ) : ℕ := if s ≤ 2 then 1 else if s ≤ 6 then 2 else 0
 
-lemma chunk3 : (List.range' (4*3) 4).all chk = true := by decide +kernel
+def q60 (k : ℕ) : ℕ :=
+  if k < 128 then (if k % 2 = 0 then ou (k/16) * ou (k/2%8) else 0) else if k = 132 then 7 else 0
 
-lemma chunk4 : (List.range' (4*4) 4).all chk = true := by decide +kernel
+lemma q38 (s : ℕ) : q10 s = (ou s : ZMod 8) := by
+  unfold q10 ou; split_ifs <;> simp
 
-lemma chunk5 : (List.range' (4*5) 4).all chk = true := by decide +kernel
-
-lemma chunk6 : (List.range' (4*6) 4).all chk = true := by decide +kernel
-
-lemma chunk7 : (List.range' (4*7) 4).all chk = true := by decide +kernel
-
-lemma chunk8 : (List.range' (4*8) 4).all chk = true := by decide +kernel
-
-lemma chunk9 : (List.range' (4*9) 4).all chk = true := by decide +kernel
-
-lemma chunk10 : (List.range' (4*10) 4).all chk = true := by decide +kernel
-
-lemma chunk11 : (List.range' (4*11) 4).all chk = true := by decide +kernel
-
-lemma chunk12 : (List.range' (4*12) 4).all chk = true := by decide +kernel
-
-lemma chk_ok (i : ℕ) (hi : i < 52) : chk i = true := by
-  obtain ⟨j, hj⟩ : ∃ j, j = i/4 := ⟨_, rfl⟩
-  have mem : i ∈ List.range' (4*j) 4 := by simp only [List.mem_range'_1]; omega
-  have hj13 : j < 13 := by omega
-  interval_cases j <;> first | exact List.all_eq_true.1 chunk0 i mem | exact List.all_eq_true.1 chunk1 i mem | exact List.all_eq_true.1 chunk2 i mem | exact List.all_eq_true.1 chunk3 i mem | exact List.all_eq_true.1 chunk4 i mem | exact List.all_eq_true.1 chunk5 i mem | exact List.all_eq_true.1 chunk6 i mem | exact List.all_eq_true.1 chunk7 i mem | exact List.all_eq_true.1 chunk8 i mem | exact List.all_eq_true.1 chunk9 i mem | exact List.all_eq_true.1 chunk10 i mem | exact List.all_eq_true.1 chunk11 i mem | exact List.all_eq_true.1 chunk12 i mem
-
-def outn (s : ℕ) : ℕ := if s ≤ 2 then 1 else if s ≤ 6 then 2 else 0
-
-def sq0 (k : ℕ) : ℕ :=
-  if k < 128 then (if k % 2 = 0 then outn (k/16) * outn (k/2%8) else 0) else if k = 132 then 7 else 0
-
-lemma outz_eq (s : ℕ) : outz s = (outn s : ZMod 8) := by
-  unfold outz outn; split_ifs <;> simp
-
-lemma sq0_eq (k : ℕ) : sq k 0 = (sq0 k : ZMod 8) := by
-  unfold sq sq0
+lemma q49 (k : ℕ) : Q k 0 = (q60 k : ZMod 8) := by
+  unfold Q q60
   by_cases hk : k < 128
   · rw [if_pos hk, if_pos hk]
     split_ifs
-    · simp [cv0, bz, run, outz_eq]
-    · simp [cv1]
+    · simp [q8, bz, q55, q38]
+    · simp [q14]
   · rw [if_neg hk, if_neg hk]
     by_cases hk2 : k < 142
     · rw [if_pos hk2]
-      unfold tj
+      unfold Tj
       simp only [mul_zero, pow_zero, one_mul, zero_add, coeff_X_pow]
       by_cases h : k = 132
       · subst h; rw [if_pos rfl, if_pos rfl]; decide
       · rw [if_neg h, if_neg (by omega)]; simp
     · rw [if_neg hk2, if_neg (by omega)]; simp
 
-def check0 : Bool := (List.range 52).all (fun i => ((gen i).map (fun p => p.2 * sq0 p.1)).sum % 8 == 0)
+def q32 : Bool := (List.range 52).all (fun i => ((g i).map (fun p => p.2 * q60 p.1)).sum % 8 == 0)
 
-lemma check0_ok : check0 = true := by decide +kernel
+lemma q25 : q32 = true := by decide +kernel
 
-lemma sems_zero (l : List (ℕ × ℕ)) : sems l 0 = (((l.map (fun p => p.2 * sq0 p.1)).sum : ℕ) : ZMod 8) := by
+lemma q23 (l : List (ℕ × ℕ)) : se l 0 = (((l.map (fun p => p.2 * q60 p.1)).sum : ℕ) : ZMod 8) := by
   induction l with
-  | nil => simp [sems]
-  | cons p l ih => rw [sems_cons, ih, sq0_eq, List.map_cons, List.sum_cons]; push_cast; ring
+  | nil => simp [se]
+  | cons p l ih => rw [q26, ih, q49, List.map_cons, List.sum_cons]; push_cast; ring
 
-lemma gens_length : gens.length = 52 := by decide +kernel
+lemma q11 : q57.length = 52 := by decide +kernel
 
-theorem all_zero : ∀ m i, sems (gen i) m = 0 := by
+theorem q33 : ∀ m i, se (g i) m = 0 := by
   intro m
   induction m using Nat.strong_induction_on with
   | _ m ih =>
@@ -692,112 +665,112 @@ theorem all_zero : ∀ m i, sems (gen i) m = 0 := by
   by_cases hi : i < 52
   · rcases Nat.eq_zero_or_pos m with hm | hm
     · subst hm
-      have h := check0_ok
-      unfold check0 at h
+      have h := q25
+      unfold q32 at h
       rw [List.all_eq_true] at h
       have h2 := beq_iff_eq.mp (h i (List.mem_range.2 hi))
-      rw [sems_zero, ZMod.natCast_eq_zero_iff]
+      rw [q23, ZMod.natCast_eq_zero_iff]
       omega
     · have hd : m % 2 < 2 := Nat.mod_lt _ (by norm_num)
-      have h2 := chk_ok i hi
-      unfold chk at h2
+      have h2 := q51 i hi
+      unfold q70 at h2
       rw [List.all_eq_true] at h2
       have h3 := beq_iff_eq.mp (h2 (m % 2) (List.mem_range.2 hd))
-      rw [show m = 2*(m/2) + m%2 by omega, ← sems_steps _ hd, ← semv_dense, h3, semv_dense, sems_lin]
+      rw [show m = 2*(m/2) + m%2 by omega, ← q63 _ hd, ← q59, h3, q59, q27]
       refine List.sum_eq_zero (fun x hx => ?_)
       rw [List.mem_map] at hx
       obtain ⟨p, _, rfl⟩ := hx
       rw [ih (m/2) (by omega) p.1, mul_zero]
-  · have : gen i = [] := List.getD_eq_default _ _ (by rw [gens_length]; omega)
+  · have : g i = [] := List.getD_eq_default _ _ (by rw [q11]; omega)
     rw [this]; rfl
 
-noncomputable def polyOf (l : List (ℕ × ℕ)) : P8 := (l.map (fun p => (p.2 : P8) * X^p.1)).sum
+noncomputable def q0 (l : List (ℕ × ℕ)) : P := (l.map (fun p => (p.2 : P) * X^p.1)).sum
 
-lemma coeff_polyOf (l : List (ℕ × ℕ)) (k : ℕ) :
-    ((1+X : P8)^(12*k) * polyOf l).coeff (4*k+4) = (l.map (fun p => (p.2 : ZMod 8) * tj p.1 k)).sum := by
+lemma q7 (l : List (ℕ × ℕ)) (k : ℕ) :
+    ((1+X : P)^(12*k) * q0 l).coeff (4*k+4) = (l.map (fun p => (p.2 : ZMod 8) * Tj p.1 k)).sum := by
   induction l with
-  | nil => simp [polyOf]
+  | nil => simp [q0]
   | cons p l ih =>
-    unfold polyOf at ih ⊢
+    unfold q0 at ih ⊢
     rw [List.map_cons, List.sum_cons, mul_add, coeff_add, ih, List.map_cons, List.sum_cons]
-    rw [show (1+X : P8)^(12*k) * ((p.2 : P8) * X^p.1) = (p.2 : P8) * ((1+X)^(12*k) * X^p.1) by ring,
+    rw [show (1+X : P)^(12*k) * ((p.2 : P) * X^p.1) = (p.2 : P) * ((1+X)^(12*k) * X^p.1) by ring,
       coeff_natCast_mul]
     rfl
 
-lemma tpart_sem (l : List (ℕ × ℕ)) (h : ∀ p ∈ l, p.1 < 14) (k : ℕ) :
-    sems (l.map (fun p => (128 + p.1, p.2))) k = -(l.map (fun p => (p.2 : ZMod 8) * tj p.1 k)).sum := by
+lemma q22 (l : List (ℕ × ℕ)) (h : ∀ p ∈ l, p.1 < 14) (k : ℕ) :
+    se (l.map (fun p => (128 + p.1, p.2))) k = -(l.map (fun p => (p.2 : ZMod 8) * Tj p.1 k)).sum := by
   induction l with
-  | nil => simp [sems]
+  | nil => simp [se]
   | cons p l ih =>
-    rw [List.map_cons, sems_cons, ih (fun q hq => h q (List.mem_cons_of_mem _ hq)), List.map_cons,
-      List.sum_cons, sq_T _ _ (h p List.mem_cons_self)]
+    rw [List.map_cons, q26, ih (fun q hq => h q (List.mem_cons_of_mem _ hq)), List.map_cons,
+      List.sum_cons, q36 _ _ (h p List.mem_cons_self)]
     ring
 
-lemma A_eq (k r : ℕ) (hr : r < 4) (l : List (ℕ × ℕ))
-    (hl : (1+X : P8)^(3*r+1) * (1 + 6*X + 4*X^2) * X^(4-r) = polyOf l) :
-    ((A183160 (4*k+r) : ℕ) : ZMod 8) = ((1+X : P8)^(12*k) * polyOf l).coeff (4*k+4) := by
-  rw [A183160, A_poly, show 3*(4*k+r)+1 = 12*k + (3*r+1) by ring, pow_add,
+lemma q71 (k r : ℕ) (hr : r < 4) (l : List (ℕ × ℕ))
+    (hl : (1+X : P)^(3*r+1) * (1 + 6*X + 4*X^2) * X^(4-r) = q0 l) :
+    ((A183160 (4*k+r) : ℕ) : ZMod 8) = ((1+X : P)^(12*k) * q0 l).coeff (4*k+4) := by
+  rw [A183160, q53, show 3*(4*k+r)+1 = 12*k + (3*r+1) by ring, pow_add,
     show 4*k+4 = (4*k+r) + (4-r) by omega, ← hl,
-    show (1+X : P8)^(12*k) * ((1+X)^(3*r+1) * (1 + 6*X + 4*X^2) * X^(4-r))
+    show (1+X : P)^(12*k) * ((1+X)^(3*r+1) * (1 + 6*X + 4*X^2) * X^(4-r))
       = ((1+X)^(12*k) * (1+X)^(3*r+1) * (1 + 6*X + 4*X^2)) * X^(4-r) by ring, coeff_mul_X_pow]
 
-def base1 : List (ℕ × ℕ) := [(0,1)]
+def q4 : List (ℕ × ℕ) := [(0,1)]
 
-def check2 : Bool :=
-  dense (steps 0 (steps 0 base1) ++ lr0.map (fun p => (128 + p.1, p.2))) == dense (gen 0) &&
-  dense (steps 0 (steps 1 base1) ++ lr1.map (fun p => (128 + p.1, p.2))) == dense (gen 1) &&
-  dense (steps 1 (steps 0 base1) ++ lr2.map (fun p => (128 + p.1, p.2))) == dense (gen 2) &&
-  dense (steps 1 (steps 1 base1) ++ lr3.map (fun p => (128 + p.1, p.2))) == dense (gen 3)
+def q31 : Bool :=
+  dn (st 0 (st 0 q4) ++ q68.map (fun p => (128 + p.1, p.2))) == dn (g 0) &&
+  dn (st 0 (st 1 q4) ++ q67.map (fun p => (128 + p.1, p.2))) == dn (g 1) &&
+  dn (st 1 (st 0 q4) ++ q66.map (fun p => (128 + p.1, p.2))) == dn (g 2) &&
+  dn (st 1 (st 1 q4) ++ q65.map (fun p => (128 + p.1, p.2))) == dn (g 3)
 
-lemma check2_ok : check2 = true := by decide +kernel
+lemma q24 : q31 = true := by decide +kernel
 
-lemma conv_eq (n : ℕ) : cv0 0 0 n = sems base1 n := by
-  simp [base1, sems, sq]
+lemma q41 (n : ℕ) : q8 0 0 n = se q4 n := by
+  simp [q4, se, Q]
 
-theorem main_mod (n : ℕ) : cv0 0 0 n = ((A183160 n : ℕ) : ZMod 8) := by
+theorem q29 (n : ℕ) : q8 0 0 n = ((A183160 n : ℕ) : ZMod 8) := by
   obtain ⟨k, r, hr, rfl⟩ : ∃ k r, r < 4 ∧ n = 4*k+r := ⟨n/4, n%4, Nat.mod_lt _ (by norm_num), by omega⟩
-  have h2 := check2_ok
-  unfold check2 at h2
+  have h2 := q24
+  unfold q31 at h2
   simp only [Bool.and_eq_true, beq_iff_eq] at h2
   obtain ⟨⟨⟨e0, e1⟩, e2⟩, e3⟩ := h2
-  have key : ∀ (d0 d1 : ℕ) (l : List (ℕ × ℕ)) (i : ℕ), d0 < 2 → d1 < 2 → 4*k+r = 2*(2*k+d1)+d0 →
+  have q50 : ∀ (d0 d1 : ℕ) (l : List (ℕ × ℕ)) (i : ℕ), d0 < 2 → d1 < 2 → 4*k+r = 2*(2*k+d1)+d0 →
       (∀ p ∈ l, p.1 < 14) →
-      dense (steps d1 (steps d0 base1) ++ l.map (fun p => (128 + p.1, p.2))) = dense (gen i) →
-      (1+X : P8)^(3*r+1) * (1 + 6*X + 4*X^2) * X^(4-r) = polyOf l →
-      cv0 0 0 (4*k+r) = ((A183160 (4*k+r) : ℕ) : ZMod 8) := by
+      dn (st d1 (st d0 q4) ++ l.map (fun p => (128 + p.1, p.2))) = dn (g i) →
+      (1+X : P)^(3*r+1) * (1 + 6*X + 4*X^2) * X^(4-r) = q0 l →
+      q8 0 0 (4*k+r) = ((A183160 (4*k+r) : ℕ) : ZMod 8) := by
     intro d0 d1 l i hd0 hd1 hn hl hd hp
-    have z := all_zero k i
-    rw [← semv_dense, ← hd, semv_dense, sems_append, sems_steps _ hd1, sems_steps _ hd0, tpart_sem _ hl,
-      ← coeff_polyOf, ← A_eq k r hr l hp, ← hn, ← conv_eq] at z
+    have z := q33 k i
+    rw [← q59, ← hd, q59, q64, q63 _ hd1, q63 _ hd0, q22 _ hl,
+      ← q7, ← q71 k r hr l hp, ← hn, ← q41] at z
     exact (sub_eq_zero.mp (by rw [sub_eq_add_neg]; exact z))
   interval_cases r
-  · exact key 0 0 lr0 0 (by norm_num) (by norm_num) (by omega) (by decide) e0 (by simp [polyOf, lr0]; ring)
-  · exact key 1 0 lr1 1 (by norm_num) (by norm_num) (by omega) (by decide) e1 (by simp [polyOf, lr1]; ring)
-  · exact key 0 1 lr2 2 (by norm_num) (by norm_num) (by omega) (by decide) e2 (by simp [polyOf, lr2]; ring)
-  · exact key 1 1 lr3 3 (by norm_num) (by norm_num) (by omega) (by decide) e3 (by simp [polyOf, lr3]; ring)
+  · exact q50 0 0 q68 0 (by norm_num) (by norm_num) (by omega) (by decide) e0 (by simp [q0, q68]; ring)
+  · exact q50 1 0 q67 1 (by norm_num) (by norm_num) (by omega) (by decide) e1 (by simp [q0, q67]; ring)
+  · exact q50 0 1 q66 2 (by norm_num) (by norm_num) (by omega) (by decide) e2 (by simp [q0, q66]; ring)
+  · exact q50 1 1 q65 3 (by norm_num) (by norm_num) (by omega) (by decide) e3 (by simp [q0, q65]; ring)
 
 
-def bexpr (n : ℕ) : ℤ :=
+def q45 (n : ℕ) : ℤ :=
   let transitions : List (ℕ × ℕ) :=
     [(1,2),(1,2),(0,3),(4,5),(6,7),(4,5),(6,4),(7,7)]
   let s := (Nat.digits 2 n).foldl (fun i digit =>
-    let row := transitions.getD i (7,7)
-    if digit = 0 then row.1 else row.2) 0
+    let q28 := transitions.getD i (7,7)
+    if digit = 0 then q28.1 else q28.2) 0
   if s ≤ 2 then 1 else if s ≤ 6 then 2 else 0
 
-lemma bcast (k : ℕ) : ((bexpr k : ℤ) : ZMod 8) = bz 0 k := by
-  show (((if run 0 k ≤ 2 then 1 else if run 0 k ≤ 6 then 2 else 0 : ℤ)) : ZMod 8) = outz (run 0 k)
-  unfold outz
+lemma q46 (k : ℕ) : ((q45 k : ℤ) : ZMod 8) = bz 0 k := by
+  show (((if q55 0 k ≤ 2 then 1 else if q55 0 k ≤ 6 then 2 else 0 : ℤ)) : ZMod 8) = q10 (q55 0 k)
+  unfold q10
   split_ifs <;> simp
 
 end OMA.A183161H1
 
 theorem OMA.solution : OMA.R_oeis_a183161_R1.H1 := by
-  refine ⟨OMA.A183161H1.bexpr, fun n => rfl, ?_⟩
+  refine ⟨OMA.A183161H1.q45, fun n => rfl, ?_⟩
   intro n
-  have h := OMA.A183161H1.main_mod n
-  unfold OMA.A183161H1.cv0 at h
+  have h := OMA.A183161H1.q29 n
+  unfold OMA.A183161H1.q8 at h
   apply (ZMod.intCast_eq_intCast_iff _ _ 8).1
   rw [Int.cast_sum, Int.cast_natCast, ← h]
   refine Finset.sum_congr rfl (fun k _ => ?_)
-  rw [Int.cast_mul, OMA.A183161H1.bcast, OMA.A183161H1.bcast]
+  rw [Int.cast_mul, OMA.A183161H1.q46, OMA.A183161H1.q46]
