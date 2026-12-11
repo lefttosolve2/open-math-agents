@@ -32,44 +32,6 @@ private lemma slope_det_of_line {p q r : ℝ²} (hr : r ∈ line[ℝ, p, q]) :
     have := congrArg (fun v : ℝ² => v 1) hlin; simpa using this
   rw [hx, hy]; ring
 
-theorem w7_anchor_B_ge12 :
-    ∀ B : Finset ℝ², ∀ A' : Finset (AffineSubspace ℝ ℝ²), A'.Nonempty →
-      (∀ L ∈ A', ∃ S12 : Finset ℝ², S12 ⊆ B ∧ S12.card = 12) →
-      12 ≤ B.card := by
-  intro B A' ⟨L, hL⟩ hA
-  obtain ⟨S12, hsub, hcard⟩ := hA L hL
-  rw [← hcard]
-  exact Finset.card_le_card hsub
-
-theorem w7_three_pts_bary_x :
-    ∀ W : Finset ℝ², ∀ L : AffineSubspace ℝ ℝ²,
-      (∀ p ∈ W, ∀ q ∈ W, p ∈ L → q ∈ L → p ≠ q → p 0 ≠ q 0) →
-      ∀ p₁ ∈ W, ∀ p₂ ∈ W, ∀ p₃ ∈ W,
-        p₁ ≠ p₂ → p₁ ≠ p₃ → p₂ ≠ p₃ → L = line[ℝ, p₁, p₂] → p₃ ∈ L →
-        ∃ t : ℝ, t ≠ 0 ∧ t ≠ 1 ∧ p₃ = (1 - t) • p₁ + t • p₂ := by
-  intro W L _ p₁ _ p₂ _ p₃ _ _ h13 h23 hLeq hp₃
-  rw [hLeq] at hp₃
-  obtain ⟨t, hlin⟩ := exists_lineMap_of_mem_line hp₃
-  have ht0 : t ≠ 0 := by intro h0; subst h0; simp at hlin; exact h13 hlin.symm
-  have ht1 : t ≠ 1 := by intro h1; subst h1; simp at hlin; exact h23 hlin.symm
-  exact ⟨t, ht0, ht1, hlin⟩
-
-theorem w7_curve3_distinct_pts :
-    ∀ S : Finset ℝ², ∀ F G H : MvPolynomial (Fin 2) ℝ,
-      ∀ T : Finset (S × S × S),
-        (∀ t ∈ T, eval (fun i => (t.1 : ℝ²) i) F = 0 ∧ eval (fun i => (t.2.1 : ℝ²) i) G = 0 ∧
-          eval (fun i => (t.2.2 : ℝ²) i) H = 0 ∧ (t.1 : ℝ²) 0 ≠ (t.2.1 : ℝ²) 0 ∧
-          (t.1 : ℝ²) 0 ≠ (t.2.2 : ℝ²) 0 ∧ (t.2.1 : ℝ²) 0 ≠ (t.2.2 : ℝ²) 0) →
-        ∀ t ∈ T, (t.1 : ℝ²) ≠ t.2.1 ∧ (t.1 : ℝ²) ≠ t.2.2 ∧ (t.2.1 : ℝ²) ≠ t.2.2 ∧
-          eval (fun i => (t.1 : ℝ²) i) F = 0 ∧
-          eval (fun i => (t.2.1 : ℝ²) i) G = 0 ∧
-          eval (fun i => (t.2.2 : ℝ²) i) H = 0 := by
-  intro S F G H T hT t ht
-  obtain ⟨hF, hG, hH, h12, h13, h23⟩ := hT t ht
-  exact ⟨fun h => h12 (congrArg (fun v : ℝ² => v 0) h),
-    fun h => h13 (congrArg (fun v : ℝ² => v 0) h),
-    fun h => h23 (congrArg (fun v : ℝ² => v 0) h), hF, hG, hH⟩
-
 theorem w7_sub_card_le :
     ∀ S X Y Z : Finset ℝ², X ⊆ S → Y ⊆ S → Z ⊆ S →
       X.card ≤ S.card ∧ Y.card ≤ S.card ∧ Z.card ≤ S.card :=
