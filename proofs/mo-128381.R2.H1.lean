@@ -4,7 +4,6 @@ import OMAReductions.R_mo_128381_R2
 -- The body below is the ACCEPTED root proof proofs/mo-128381.lean vendored verbatim, with only its
 -- final theorem renamed (OMA.solution -> oma_root_main_mo_128381); all credit for that proof goes to its author.
 -- The step is derived from the root proof's own lemmas in the tail after it.
--- Assembled by @poyih (Claude Code, claude-opus-5-5).
 import Mathlib.Data.Real.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -69,8 +68,6 @@ def right (z p : Pt) : Pt :=
 
 theorem in_A (z : Pt) : InTri z A := ⟨0,0,le_rfl,le_rfl,by norm_num, by simp [A]⟩
 theorem in_C (z : Pt) : InTri z C := ⟨0,1,le_rfl,zero_le_one,by norm_num,by simp [C]⟩
-theorem in_Z (z : Pt) : InTri z z := ⟨1,0,zero_le_one,le_rfl,by norm_num,by simp⟩
-
 @[simp] theorem left_A (z : Pt) : left z A = A := by simp [left,A]
 @[simp] theorem left_C (z : Pt) : left z C = z := by simp [left,C]
 @[simp] theorem right_A (z : Pt) : right z A = z := by simp [right,A]
@@ -994,48 +991,6 @@ open Triangle (Pt sqDist)
 def lowerCorners : Finset Pt :=
   {(0, 0), (0, 1), (1, 0), (1, 1)}
 
-theorem lowerCorners_card : lowerCorners.card = 4 := by
-  unfold lowerCorners
-  rw [Finset.card_insert_of_notMem (by norm_num [Finset.mem_insert, Prod.mk.injEq])]
-  rw [Finset.card_insert_of_notMem (by norm_num [Finset.mem_insert, Prod.mk.injEq])]
-  rw [Finset.card_insert_of_notMem (by norm_num [Prod.mk.injEq])]
-  norm_num
-
-theorem lowerCorners_pair {x y : lowerCorners} (hn : x ≠ y) : 1 ≤ sqDist x y := by
-  have hx : x.val = (0,0) ∨ x.val = (0,1) ∨ x.val = (1,0) ∨ x.val = (1,1) := by
-    simpa [lowerCorners] using x.property
-  have hy : y.val = (0,0) ∨ y.val = (0,1) ∨ y.val = (1,0) ∨ y.val = (1,1) := by
-    simpa [lowerCorners] using y.property
-  change 1 ≤ sqDist x.val y.val
-  rcases hx with a|a|a|a <;> rcases hy with b|b|b|b <;>
-    first | (rw [a,b]; norm_num [sqDist]; done) | exact (hn (Subtype.ext (a.trans b.symm))).elim
-
-theorem lowerCorners_length (G : SimpleGraph lowerCorners) (hG : G.IsTree) :
-    3 ≤ (∑ x : lowerCorners, ∑ y : lowerCorners,
-             if G.Adj x y then sqDist x y else (0:ℝ)) / 2 := by
-  classical
-  letI : DecidableRel G.Adj := Classical.decRel _
-  have cardG := hG.card_edgeFinset
-  rw [Fintype.card_coe, lowerCorners_card] at cardG
-  have edge3 : G.edgeFinset.card = 3 := by omega
-  have degree6 := G.sum_degrees_eq_twice_card_edges
-  rw [edge3] at degree6
-  have degree6R : (∑ x : lowerCorners, (G.degree x : ℝ)) = 6 := by exact_mod_cast degree6
-  have hsum (x : lowerCorners) :
-      (∑ y : lowerCorners, if G.Adj x y then (1:ℝ) else 0) = G.degree x := by
-    rw [← Finset.sum_filter]
-    simp [SimpleGraph.degree, SimpleGraph.neighborFinset_eq_filter]
-  have hterm (x y : lowerCorners) :
-      (if G.Adj x y then (1:ℝ) else 0) ≤
-        (if G.Adj x y then sqDist x y else 0) := by
-    by_cases h : G.Adj x y
-    · simpa [h] using lowerCorners_pair h.ne
-    · simp [h]
-  have hsum2 := Finset.sum_le_sum (s := Finset.univ) fun (x : lowerCorners) _ =>
-    Finset.sum_le_sum (s := Finset.univ) fun (y : lowerCorners) _ => hterm x y
-  simp only [hsum, degree6R] at hsum2
-  linarith
-
 end
 end QuadraticMST
 
@@ -1159,71 +1114,10 @@ open Classical
 open Triangle (Pt sqDist)
 open OMA.S_mo_128381 (d len f S)
 
-theorem corner_path_weight : Net.Witness lowerCorners 3 := by
-  let L : List Pt := [(0,0),(0,1),(1,1),(1,0)]
-  have hL : L.toFinset = lowerCorners := by
-    ext p
-    simp only [L, List.toFinset_cons, List.toFinset_nil, Finset.mem_insert, Finset.notMem_empty,
-      or_false, lowerCorners, Finset.mem_singleton]
-    tauto
-  refine ⟨Net.edges L, hL ▸ Net.edges_ends L, hL ▸ Net.edges_connects L, ?_⟩
-  norm_num [L, Net.edges, Net.weight, sqDist]
-
 theorem corner_box (p : Pt) (hp : p ∈ lowerCorners) :
     p ∈ Set.Icc ((0 : ℝ), (0 : ℝ)) (1, 1) := by
   simp only [lowerCorners, Finset.mem_insert, Finset.mem_singleton] at hp
   rcases hp with h|h|h|h <;> rw [h] <;> norm_num [Set.mem_Icc, Prod.le_def]
-
-theorem oma_len_nonnegative (P : Finset Pt) (G : SimpleGraph P) : 0 ≤ len P G := by
-  classical
-  apply div_nonneg _ (by norm_num)
-  refine Finset.sum_nonneg fun x _ => Finset.sum_nonneg fun y _ => ?_
-  by_cases hadj : G.Adj x y
-  · rw [if_pos hadj]
-    exact Triangle.sqDist_nonneg (x : Pt) y
-  · simp [hadj]
-
-theorem oma_f_le_of_witness (P : Finset Pt) (h : Net.Witness P 3) : f P ≤ 3 := by
-  classical
-  by_cases hp : P.Nonempty
-  · obtain ⟨T, hT, hlen⟩ := Net.witness_tree hp h
-    have hb : BddBelow {w : ℝ | ∃ G : SimpleGraph P, G.IsTree ∧ w = len P G} := by
-      refine ⟨0, ?_⟩
-      rintro w ⟨G, _, rfl⟩
-      exact oma_len_nonnegative P G
-    exact (csInf_le hb ⟨T, hT, rfl⟩).trans hlen
-  · have hP : P = ∅ := Finset.not_nonempty_iff_eq_empty.mp hp
-    subst P
-    have hset : {w : ℝ | ∃ G : SimpleGraph (∅ : Finset Pt), G.IsTree ∧
-        w = len ∅ G} = ∅ := by
-      apply Set.eq_empty_iff_forall_notMem.mpr
-      rintro w ⟨G, hG, _⟩
-      obtain ⟨⟨p, hp⟩⟩ := hG.connected.nonempty
-      exact Finset.notMem_empty p hp
-    unfold f
-    rw [hset, Real.sInf_empty]
-    norm_num
-
-theorem oma_corners_min : f lowerCorners = 3 := by
-  apply le_antisymm (oma_f_le_of_witness lowerCorners corner_path_weight)
-  have hn : lowerCorners.Nonempty := ⟨(0,0), by simp [lowerCorners]⟩
-  obtain ⟨T, hT, _⟩ := Net.witness_tree hn corner_path_weight
-  unfold f
-  refine le_csInf ?_ ?_
-  · exact ⟨len lowerCorners T, ⟨T,hT,rfl⟩⟩
-  · rintro w ⟨G, hG, rfl⟩
-    exact lowerCorners_length G hG
-
-theorem oma_small_mst_bridge
-    (upper : ∀ P : Finset Pt, (∀ p∈ P, 0≤ p.1 ∧ p.1≤1 ∧ 0≤ p.2 ∧ p.2≤1) → Net.Witness P 3) :
-    IsGreatest {v : ℝ | ∃ P : Finset (ℝ × ℝ),
-      (∀ p ∈ P, p ∈ Set.Icc ((0 : ℝ), (0 : ℝ)) (1, 1)) ∧ v = f P} 3 := by
-  refine ⟨⟨lowerCorners, corner_box, oma_corners_min.symm⟩, ?_⟩
-  rintro v ⟨P, hP, rfl⟩
-  refine oma_f_le_of_witness P (upper P ?_)
-  intro p hp
-  have hb := hP p hp
-  exact ⟨hb.1.1, hb.2.1, hb.1.2, hb.2.2⟩
 
 end
 end QuadraticMST
@@ -1502,8 +1396,8 @@ This file contains the strip/cap estimates used after taking the Kruskal
 cut. It neither assumes nor proves a general MST graph or area identity.
 -/
 namespace QuadraticMST.Boundary
+open QuadraticMST.Triangle (Pt)
 
-abbrev Pt := ℝ × ℝ
 open QuadraticMST.Triangle (sqDist)
 
 /-- Any possible lower-strip owner beyond height 17/64 is adjacent,
@@ -1557,31 +1451,9 @@ theorem far_slope_bound {h α : ℝ} (hh : 5/16≤ h)
   rw [abs_le]
   constructor <;> by_contra! hh' <;> nlinarith [sq_nonneg (α-2/3), sq_nonneg (α+2/3)]
 
-/-- The three height ranges in a side strip sum to strictly below one third. -/
-theorem exterior_strip_constant : (17/64:ℝ)+(3/4)*(5/16-17/64)+(1/2)*(3/8-5/16)<1/3 := by norm_num
-
-/-- Opposite-color extremizers on one square side share its depth budget. -/
-theorem cap_shared_depth {u v y z t d : ℝ} (hu : 0≤ u) (hv : 0≤ v) (hut : u≤ t) (hvt : v≤ t)
-    (ht : t≤1/2) (hy : 0≤ y) (hyt : y≤ t) (hz : 0≤ z) (hzt : z≤ t)
-    (hd : d^2=(1-t)^2+t^2) (hsep : d^2≤(1-u-v)^2+(y-z)^2) : u+v≤ t := by
-  have bound := mul_nonneg (show 0≤ t+(y-z) by linarith) (show 0≤ t-(y-z) by linarith)
-  by_contra! h
-  have h' : (1-u-v)^2 < (1-t)^2 := by
-    nlinarith [mul_pos (show 0< u+v-t by linarith) (show 0<2-t-u-v by linarith)]
-  nlinarith
-
 theorem two_attachment_costs {u v t : ℝ} (hu : 0≤ u) (hv : 0≤ v) (h : u+v≤ t) :
     2*u^2 + 2*v^2 ≤ 2*t^2 := by
   nlinarith [mul_nonneg hu hv,mul_nonneg (sub_nonneg.mpr h) (show 0≤ t+(u+v) by linarith)]
-
-theorem large_bottleneck_close {d t W : ℝ} (hd : (3/4:ℝ)< d) (ht : 0≤ t) (ht' : t≤1/2)
-    (hgeo : d^2=(1-t)^2+t^2) (hW : W≤2+d^2+4*t^2) : W≤3 := by
-  have hdt : (3/4:ℝ)^2< d^2 := by
-    nlinarith [mul_pos (sub_pos.mpr hd) (show 0< d+3/4 by linarith)]
-  have ht3 : t≤1/3 := by
-    by_contra! H
-    nlinarith [mul_nonneg (show 0≤ t-1/3 by linarith) (show 0≤2/3-t by linarith)]
-  nlinarith [mul_nonneg ht (show 0≤1/3-t by linarith)]
 
 end QuadraticMST.Boundary
 
@@ -1621,7 +1493,7 @@ theorem shared {u v y z t δ : ℝ} (ht : t≤1/3) (hu : u≤ t) (hv : v≤ t)
   by_contra! he
   nlinarith [mul_pos (show 0< u+v-t by linarith) (show 0<2-t-u-v by linarith)]
 
-theorem sq_le_sq' {x y : ℝ} (hy : -x≤ y) (hy' : y≤ x) : y^2≤ x^2 := by
+theorem sq_le_sq' {x y : ℝ} (hy' : y≤ x) (hy : -x≤ y := by linarith) : y^2≤ x^2 := by
   nlinarith [mul_nonneg (show 0≤ x+y by linarith) (show 0≤ x-y by linarith)]
 
 /-- Two opposite-color right-hand corners force a left-half site. -/
@@ -1629,25 +1501,25 @@ theorem left_half {p : Pt} (hp : unitSquare p) {δ : ℝ} (hd : (1/2:ℝ)< δ)
     (h0 : δ≤ sqDist p (1,0)) (h1 : δ≤ sqDist p (1,1)) : p.1 < 1/2 := by
   rcases hp with ⟨a,b,c,e⟩; dsimp [sqDist] at h0 h1
   by_contra! hx
-  have H := sq_le_sq' (x:=(1/2:ℝ)) (y:=p.1-1) (by linarith) (by linarith)
+  have H := sq_le_sq' (x:=(1/2:ℝ)) (y:=p.1-1) (by linarith)
   by_cases h : p.2≤1/2
-  · nlinarith [sq_le_sq' (x:=(1/2:ℝ)) (y:=p.2) (by linarith) h]
-  · nlinarith [sq_le_sq' (x:=(1/2:ℝ)) (y:=p.2-1) (by linarith) (by linarith)]
+  · nlinarith [sq_le_sq' (x:=(1/2:ℝ)) (y:=p.2) h]
+  · nlinarith [sq_le_sq' (x:=(1/2:ℝ)) (y:=p.2-1) (by linarith)]
 
 theorem lower_left_cap {p : Pt} (hp : unitSquare p) {t δ : ℝ} (ht : t≤1/3)
     (hf : (1-t)^2+t^2≤ δ) (hx : p.1≤1/2) (hy : p.2≤ p.1)
     (h : δ≤ sqDist p (1,0)) : p.1≤ t := by
   rcases hp with ⟨a,b,c,e⟩; dsimp [sqDist] at h
   apply cap_root hx ht hf
-  nlinarith [sq_le_sq' (y:=p.2) (x:=p.1) (by linarith) hy]
+  nlinarith [sq_le_sq' (y:=p.2) (x:=p.1) hy]
 
 theorem diagonal_midpoint_impossible {A B C D : Pt} {δ t : ℝ} (hd : (3/4:ℝ)^2 < δ) (ht : t≤1/3)
     (hx : -(2*t) ≤ A.1+B.1-C.1-D.1) (hx' : A.1+B.1-C.1-D.1 ≤ 2*t)
     (hy : -(2*t) ≤ A.2+B.2-C.2-D.2) (hy' : A.2+B.2-C.2-D.2 ≤ 2*t)
     (red : sqDist A B≤ δ) (blue : sqDist C D≤ δ)
     (ac : δ≤ sqDist A C) (ad : δ≤ sqDist A D) (bc : δ≤ sqDist B C) (bd : δ≤ sqDist B D) : False := by
-  have x := sq_le_sq' hx hx'; have y := sq_le_sq' hy hy'
-  have z := sq_le_sq' (x:=(1/3:ℝ)) (y:=t) (by linarith) ht
+  have x := sq_le_sq' hx' hx; have y := sq_le_sq' hy' hy
+  have z := sq_le_sq' (x:=(1/3:ℝ)) (y:=t) ht
   have E : sqDist A C + sqDist A D + sqDist B C + sqDist B D =
       sqDist A B + sqDist C D + (A.1+B.1-C.1-D.1)^2 + (A.2+B.2-C.2-D.2)^2 := by dsimp [sqDist]; ring
   nlinarith only [red,blue,ac,ad,bc,bd,E,x,y,z,hd, show (2*t)^2=4*t^2 by ring]
@@ -1784,11 +1656,11 @@ theorem lower_right_depth {p : Pt} (hP : unitSquare p) {δ t : ℝ} (hd : 1/2< �
   have hx : 1/2< p.1 := by
     by_contra! he
     obtain ⟨a,b,c,d⟩ := hP
-    nlinarith [sq_le_sq' (x:=(1/2:ℝ)) (y:=p.1) (by linarith) he,
-      sq_le_sq' (x:=(1/2:ℝ)) (y:=p.2) (by linarith) (by linarith)]
+    nlinarith [sq_le_sq' (x:=(1/2:ℝ)) (y:=p.1) he,
+      sq_le_sq' (x:=(1/2:ℝ)) (y:=p.2) (by linarith)]
   apply cap_root (show 1-p.1≤1/2 by linarith) ht hf
   obtain ⟨a,b,c,d⟩:=hP
-  nlinarith [sq_le_sq' (x:=1-p.1) (y:=p.2) (by linarith) (by linarith)]
+  nlinarith [sq_le_sq' (x:=1-p.1) (y:=p.2) (by linarith)]
 
 theorem three_corners {P : Finset Pt} {δ t : ℝ} (hd : 1/2< δ) (ht : t≤1/3)
     (hf : (1-t)^2+t^2≤ δ) (r0 : (1,0)∈ P) (r1 : (0,1)∈ P)
@@ -1876,16 +1748,6 @@ def owner (s : ℝ) (p : Pt) : KTree → Finset Pt
   if sqDist a b ≤ s then L.points ∪ R.points else
   if p∈ L.points then owner s p L else owner s p R
 
-theorem active_nonempty {s : ℝ} {T : KTree} {C : Finset Pt} (h : C ∈ active s T) :
-    C.Nonempty := by
-  induction T with
-  | leaf p => rw [Finset.mem_singleton.mp h]; exact Finset.singleton_nonempty p
-  | fork L R a b hL hR =>
-    dsimp [active] at h
-    split at h
-    · simp only [Finset.mem_singleton] at h; rw [h]; exact (points_nonempty L).mono Finset.subset_union_left
-    · rcases Finset.mem_union.mp h with h|h; exact hL h; exact hR h
-
 theorem active_subset {s : ℝ} {T : KTree} {C : Finset Pt} (h : C ∈ active s T) : C⊆ T.points := by
   induction T with
   | leaf p => rw [Finset.mem_singleton.mp h]; exact Finset.Subset.rfl
@@ -1947,33 +1809,6 @@ theorem owner_mono {s t : ℝ} (h : s≤ t) (p : Pt) (T : KTree) :
         · exact (active_subset (owner_mem_active _ _ _)).trans Finset.subset_union_right
       · by_cases H : p∈ L.points <;> simp [owner,h₁,h₂,H,hl,hr]
 
-theorem site_active_eq_owner {s : ℝ} {T : KTree} (hg : Valid T) {P : Finset Pt} (hP : P∈ active s T)
-    {p : Pt} (hp : p∈ P) : P = owner s p T := by
-  induction T with
-  | leaf q => exact Finset.mem_singleton.mp hP
-  | fork L R a b hl hr =>
-    by_cases h : sqDist a b≤ s
-    · simpa [active,owner,h] using hP
-    · rw [active,if_neg h] at hP
-      rcases Finset.mem_union.mp hP with hP|hP
-      · have hmem := active_subset hP hp
-        simpa [owner,h,hmem] using hl hg.1 hP
-      · have hmem := active_subset hP hp
-        have H : p∉ L.points := fun hm => Finset.disjoint_left.mp hg.2.2.2.2.1 hm hmem
-        simpa [owner,h,H] using hr hg.2.1 hP
-
-/-- Sum of squared-radius increments (factor π/4 suppressed) for the
-entire finite hierarchy of normal sectors. -/
-def annularBudget (top : ℝ) : KTree → ℝ
-| .leaf _ => top
-| .fork L R a b =>
-    (top-sqDist a b) + annularBudget (sqDist a b) L + annularBudget (sqDist a b) R
-
-theorem annularBudget_eq (top : ℝ) (T : KTree) : annularBudget top T = top+cost T := by
-  induction T generalizing top with
-  | leaf p => simp [annularBudget,cost]
-  | fork L R a b hl hr => rw [annularBudget,hl,hr,cost]; ring
-
 end
 end QuadraticMST.KTree
 
@@ -2006,11 +1841,11 @@ theorem nearest_corner {p : Pt} (h : unitSquare p) :
   rcases h with ⟨h0,h1,h2,h3⟩
   dsimp [sqDist]
   by_cases U : p.1≤1/2 <;> by_cases V : p.2≤1/2
-  · left; nlinarith [sq_le_sq' (x:=(1/2:ℝ)) (y:=p.1) (by linarith) U,sq_le_sq' (x:=(1/2:ℝ)) (y:=p.2) (by linarith) V]
-  · right; right; left; nlinarith [sq_le_sq' (x:=(1/2:ℝ)) (y:=p.1) (by linarith) U,
-      sq_le_sq' (x:=(1/2:ℝ)) (y:=p.2-1) (by linarith) (by linarith)]
-  · right; left; nlinarith [sq_le_sq' (x:=(1/2:ℝ)) (y:=p.1-1) (by linarith) (by linarith),sq_le_sq' (x:=(1/2:ℝ)) (y:=p.2) (by linarith) V]
-  · right; right; right; nlinarith [sq_le_sq' (x:=(1/2:ℝ)) (y:=p.1-1) (by linarith) (by linarith),sq_le_sq' (x:=(1/2:ℝ)) (y:=p.2-1) (by linarith) (by linarith)]
+  · left; nlinarith [sq_le_sq' (x:=(1/2:ℝ)) (y:=p.1) U,sq_le_sq' (x:=(1/2:ℝ)) (y:=p.2) V]
+  · right; right; left; nlinarith [sq_le_sq' (x:=(1/2:ℝ)) (y:=p.1) U,
+      sq_le_sq' (x:=(1/2:ℝ)) (y:=p.2-1) (by linarith)]
+  · right; left; nlinarith [sq_le_sq' (x:=(1/2:ℝ)) (y:=p.1-1) (by linarith),sq_le_sq' (x:=(1/2:ℝ)) (y:=p.2) V]
+  · right; right; right; nlinarith [sq_le_sq' (x:=(1/2:ℝ)) (y:=p.1-1) (by linarith),sq_le_sq' (x:=(1/2:ℝ)) (y:=p.2-1) (by linarith)]
 
 structure CutData (L R : Finset Pt) (δ : ℝ) : Prop where
   nonemptyL : L.Nonempty
@@ -2058,7 +1893,7 @@ theorem mem_image_iff {P : Finset Pt} {f:Pt→Pt} (hf : ∀p, f (f p)=p) (p : Pt
 /-- If all corners belong to one color the other color is empty once the
 cross separation is greater than sqrt(1/2). -/
 theorem not_all_right {L R : Finset Pt} {δ : ℝ} (h : CutData L R δ)
-    (hd : 1/2< δ) (c : cornersIn R) : False := by
+    (c : cornersIn R) (hd : 1/2< δ := by nlinarith) : False := by
   obtain ⟨p,hp⟩:=h.nonemptyL
   obtain ⟨a,b,k,d⟩:=c
   rcases nearest_corner (h.unitL _ hp) with e|e|e|e
@@ -2076,7 +1911,7 @@ open Classical
 open Triangle (Pt sqDist)
 
 theorem crossing_pair {P : Finset Pt} {δ : ℝ} (hc : connAt P δ) (f : Pt→Prop)
-    {u v : Pt} (hu : u∈ P) (hv : v∈ P) (fu : f u) (fv : ¬f v) :
+    {u v : Pt} (hu : u∈ P) (hv : v∈ P) (fu : f u) (fv : ¬f v := by dsimp; linarith) :
     ∃ a∈ P, ∃ b∈ P, f a ∧ ¬f b ∧ sqDist a b≤ δ := by
   by_contra H
   have K (a) (ha:a∈ P) (b) (hb:b∈ P) (h:sqDist a b≤ δ) : f a↔f b := by
@@ -2100,11 +1935,11 @@ theorem diag_boxes {p : Pt} (hs : unitSquare p) {t δ : ℝ} (ht : t≤1/3)
   by_cases X : p.1≤1/2 <;> by_cases Y : p.2≤1/2
   · exact Or.inl (H p ⟨lx,ux,ly,uy⟩ X Y h0 h1)
   · dsimp [sqDist] at h1
-    exfalso; nlinarith [sq_le_sq' (x:=(1/2:ℝ)) (y:=p.1) (by linarith) X,
-      sq_le_sq' (x:=(1/2:ℝ)) (y:=p.2-1) (by linarith) (by linarith)]
+    exfalso; nlinarith [sq_le_sq' (x:=(1/2:ℝ)) (y:=p.1) X,
+      sq_le_sq' (x:=(1/2:ℝ)) (y:=p.2-1) (by linarith)]
   · dsimp [sqDist] at h0
-    exfalso; nlinarith [sq_le_sq' (x:=(1/2:ℝ)) (y:=p.1-1) (by linarith) (by linarith),
-      sq_le_sq' (x:=(1/2:ℝ)) (y:=p.2) (by linarith) Y]
+    exfalso; nlinarith [sq_le_sq' (x:=(1/2:ℝ)) (y:=p.1-1) (by linarith),
+      sq_le_sq' (x:=(1/2:ℝ)) (y:=p.2) Y]
   · let q : Pt := (1-p.1,1-p.2)
     have uq : unitSquare q := by unfold unitSquare; dsimp [q]; exact ⟨by linarith,by linarith,by linarith,by linarith⟩
     have h := H q uq (by dsimp [q]; linarith) (by dsimp [q]; linarith)
@@ -2124,8 +1959,8 @@ theorem no_diagonal {L R : Finset Pt} {δ t : ℝ} (H : CutData L R δ)
     have V : unitSquare (p.1,1-p.2) := ⟨U.1,U.2.1,sub_nonneg.mpr U.2.2.2,by linarith [U.2.2.1]⟩
     have h0 := H.sep _ l0 _ hp; have h1 := H.sep _ l1 _ hp
     exact diag_boxes V ht d2 hf (by dsimp [sqDist] at h1 ⊢; nlinarith) (by dsimp [sqDist] at h0 ⊢; nlinarith)
-  obtain ⟨a,ha,b,hb,ax,bx,ab⟩:=crossing_pair H.connL (fun p=> p.1≤ t) l0 l1 ht0 (by dsimp; linarith)
-  obtain ⟨c,hc,d,hD,cx,dx,cd⟩:=crossing_pair H.connR (fun p=> p.1≤ t) r0 r1 ht0 (by dsimp; linarith)
+  obtain ⟨a,ha,b,hb,ax,bx,ab⟩:=crossing_pair H.connL (fun p=> p.1≤ t) l0 l1 ht0
+  obtain ⟨c,hc,d,hD,cx,dx,cd⟩:=crossing_pair H.connR (fun p=> p.1≤ t) r0 r1 ht0
   have aa := (bl a ha).resolve_right (by rintro ⟨u,v⟩; linarith)
   have bb := (bl b hb).resolve_left (fun z=> bx z.1)
   have cc := (br c hc).resolve_right (by rintro ⟨u,v⟩; linarith)
@@ -2178,7 +2013,7 @@ theorem reflect_unit (x y : Bool) {p : Pt} (h : unitSquare p) : unitSquare (refl
 
 theorem single_at {L R : Finset Pt} {δ : ℝ} (H : CutData L R δ) (hd : (3/4:ℝ)^2< δ)
     (x y : Bool) (l0 : reflect x y (0,0)∈ L) (r0 : reflect x y (1,0)∈ R)
-    (r1 : reflect x y (0,1)∈ R) (r2 : reflect x y (1,1)∈ R) : PairBound L R δ := by
+    (r1 : reflect x y (0,1)∈ R) (r2 : reflect x y (1,1)∈ R := by simpa [reflect] using h00) : PairBound L R δ := by
   let I := reflect x y
   have hh := reflect_inv x y
   have h := H.map I (reflect_iso x y) (reflect_unit x y)
@@ -2200,8 +2035,8 @@ theorem pair_bound {L R : Finset Pt} {δ : ℝ} (H : CutData L R δ) (hd : (3/4:
     rcases Finset.mem_union.mp c01 with h01|h01 <;>
     rcases Finset.mem_union.mp c10 with h10|h10 <;>
     rcases Finset.mem_union.mp c11 with h11|h11
-  · exact (not_all_right H.symm (by nlinarith) ⟨h00,h01,h10,h11⟩).elim
-  · exact (single_at H.symm hd true true (by simpa [reflect] using h11) (by simpa [reflect] using h01) (by simpa [reflect] using h10) (by simpa [reflect] using h00)).symm
+  · exact (not_all_right H.symm ⟨h00,h01,h10,h11⟩).elim
+  · exact (single_at H.symm hd true true (by simpa [reflect] using h11) (by simpa [reflect] using h01) (by simpa [reflect] using h10)).symm
   · exact (single_at H.symm hd true false (by simpa [reflect] using h10) (by simpa [reflect] using h00) (by simpa [reflect] using h11) (by simpa [reflect] using h01)).symm
   · exact canonical_adj H hd h00 h01 h10 h11
   · exact (single_at H.symm hd false true (by simpa [reflect] using h01) (by simpa [reflect] using h11) (by simpa [reflect] using h00) (by simpa [reflect] using h10)).symm
@@ -2214,8 +2049,8 @@ theorem pair_bound {L R : Finset Pt} {δ : ℝ} (H : CutData L R δ) (hd : (3/4:
   · exact single_at H hd false true (by simpa [reflect] using h01) (by simpa [reflect] using h11) (by simpa [reflect] using h00) (by simpa [reflect] using h10)
   · exact (canonical_adj H.symm hd h00 h01 h10 h11).symm
   · exact single_at H hd true false (by simpa [reflect] using h10) (by simpa [reflect] using h00) (by simpa [reflect] using h11) (by simpa [reflect] using h01)
-  · exact single_at H hd true true (by simpa [reflect] using h11) (by simpa [reflect] using h01) (by simpa [reflect] using h10) (by simpa [reflect] using h00)
-  · exact (not_all_right H (by nlinarith) ⟨h00,h01,h10,h11⟩).elim
+  · exact single_at H hd true true (by simpa [reflect] using h11) (by simpa [reflect] using h01) (by simpa [reflect] using h10)
+  · exact (not_all_right H ⟨h00,h01,h10,h11⟩).elim
 
 /-- Complete large-bottleneck branch. This constructs a potentially cheaper
 network than the tree used only to obtain the final separation cut. -/
@@ -3036,22 +2871,6 @@ theorem small_cost_le_three {T : KTree} (hg : T.Valid)
 
 end
 end QuadraticMST.Sector
-
-namespace QuadraticMST
-open OMA.S_mo_128381 (f)
-
-/-- The greatest possible weight of a squared-distance spanning tree,
-minimized over trees on a finite subset of the unit square, is three. -/
-theorem oma_final :
-    IsGreatest {v : ℝ | ∃ P : Finset (ℝ × ℝ),
-      (∀ p ∈ P, p ∈ Set.Icc ((0 : ℝ), (0 : ℝ)) (1, 1)) ∧ v = f P} 3 :=
-  oma_small_mst_bridge (assemble_upper
-    (fun _ => Large.large_bottleneck) (fun _ => Sector.small_cost_le_three))
-
-end QuadraticMST
-
-theorem oma_root_main_mo_128381 : type_of% @OMA.S_mo_128381.main :=
-  QuadraticMST.oma_final
 
 /-!
 # Step H1 of reduction mo-128381.R2

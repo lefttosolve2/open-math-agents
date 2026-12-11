@@ -81,18 +81,6 @@ private theorem layerWeight_zero {μ : Measure ℝ} [IsProbabilityMeasure μ] [N
   simp only [layerWeight, le_refl, if_true, Int.cast_zero, neg_zero]
   linarith
 
-private theorem sum_secondDiff_range (f : ℕ → ℝ) (m : ℕ) :
-    ∑ i ∈ Finset.range m, (f (i + 2) - 2 * f (i + 1) + f i) =
-      (f (m + 1) - f m) - (f 1 - f 0) := by
-  let d : ℕ → ℝ := fun i => f (i + 1) - f i
-  calc
-    _ = ∑ i ∈ Finset.range m, (d (i + 1) - d i) := by
-          apply Finset.sum_congr rfl
-          intro i _
-          dsimp [d]
-          ring
-    _ = _ := Finset.sum_range_sub d m
-
 private noncomputable def gridCenter {n : ℕ} (k : ℕ) (z : Fin n → ℤ) : Point n :=
   (k : ℝ)⁻¹ • latticePoint z
 
@@ -258,12 +246,6 @@ private theorem normalDistribution_neg {n : ℕ} (a : Fin n → ℤ) :
     simp
   rw [normalDistribution, Measure.map_map measurable_neg hlin, hcomp,
     ← Measure.map_map hlin measurable_neg, (unitCubeMeasure_neg n).map_eq]
-
-private theorem integerNormal_layer_shift {n : ℕ} {a v : Fin n → ℤ}
-    (hv : integerNormal a v = 1) (z : Fin n → ℤ) (m : ℤ) :
-    integerNormal a (z + m • v) = integerNormal a z + m := by
-  rw [map_add, map_zsmul, hv]
-  simp
 
 private noncomputable def gridZoom {n : ℕ} (k : ℕ) (z : Fin n → ℤ) (x : Point n) :
     Point n := (k : ℝ) • (x - gridCenter k z)
@@ -431,21 +413,6 @@ private theorem realNormal_gridCube_le {n k : ℕ} (a : Fin n → ℤ)
   have hlo : gridCenter k z i - meshRadius k ≤ x i := hx.1 i
   have hhi : x i ≤ gridCenter k z i + meshRadius k := hx.2 i
   constructor <;> linarith
-
-private theorem gridCube_meets_hyperplane_layer_bound {n k : ℕ} (hk : k ≠ 0)
-    (a : Fin n → ℤ) (b : ℤ) {z : Fin n → ℤ}
-    (hx : (gridCube k z ∩ supportingHyperplane a b).Nonempty) :
-    |((integerNormal a z - (k : ℤ) * b : ℤ) : ℝ)| ≤ (∑ i, |(a i : ℝ)|) / 2 := by
-  obtain ⟨x, hx, hxb⟩ := hx
-  change realNormal a x = _ at hxb
-  have h := realNormal_gridCube_le a hx
-  rw [hxb, realNormal_gridCenter, abs_sub_comm, meshRadius_eq hk] at h
-  have hkpos : 0 < (k : ℝ) := by positivity
-  rw [← mul_div_assoc] at h
-  rw [← mul_div_cancel_right₀ (b : ℝ) hkpos.ne', ← sub_div, abs_div,
-    abs_of_pos hkpos, div_le_div_iff_of_pos_right hkpos] at h
-  push_cast
-  simpa [div_eq_mul_inv, mul_comm (b : ℝ) (k : ℝ)] using h
 
 private theorem gridCube_normal_scaled_le {n k : ℕ} (hk : k ≠ 0)
     (a : Fin n → ℤ) {z : Fin n → ℤ} {x : Point n} (hx : x ∈ gridCube k z) :
@@ -662,27 +629,6 @@ private theorem integerNormal_lift_iff {n : ℕ} {a : Fin n → ℤ} {j : Fin n}
         exact mul_left_cancel₀ hj (by linarith)
       · exact (hw ⟨i, hi⟩).trans (hcoords ⟨i, hi⟩).symm
 
-private theorem hyperplaneChart_gridCenter {n k : ℕ} (hk : k ≠ 0)
-    {a z : Fin n → ℤ} {j : Fin n} (hj : a j ≠ 0) {b : ℤ}
-    (hz : integerNormal a z = (k : ℤ) * b) :
-    hyperplaneChart a b j (fun i => (z i : ℝ) / (k : ℝ)) = gridCenter k z := by
-  have hkr : (k : ℝ) ≠ 0 := by exact_mod_cast hk
-  have hjr : (a j : ℝ) ≠ 0 := by exact_mod_cast hj
-  have hnormal : normalEval a (gridCenter k z) = (b : ℝ) := by
-    change realNormal a (gridCenter k z) = _
-    rw [realNormal_gridCenter, hz, Int.cast_mul, Int.cast_natCast,
-      mul_comm, mul_div_cancel_right₀ _ hkr]
-  unfold normalEval at hnormal
-  rw [Fintype.sum_eq_add_sum_subtype_ne _ j] at hnormal
-  simp only [gridCenter_coord] at hnormal
-  funext i
-  rw [hyperplaneChart, gridCenter_coord]
-  by_cases hi : i = j
-  · subst i
-    rw [dif_neg (not_not_intro rfl), div_eq_iff hjr]
-    linarith
-  · rw [dif_pos hi]
-
 private def residueNormal {n : ℕ} (a : Fin n → ℤ) (j : Fin n) :
     ({i : Fin n // i ≠ j} → ZMod (a j).natAbs) →+ ZMod (a j).natAbs where
   toFun y := ∑ i : {i : Fin n // i ≠ j}, (a i : ZMod (a j).natAbs) * y i
@@ -761,51 +707,6 @@ private theorem integerNormal_single_mul {n : ℕ} (a : Fin n → ℤ) (i : Fin 
 private theorem integerNormal_single {n : ℕ} (a : Fin n → ℤ) (i : Fin n) :
     integerNormal a (Pi.single i 1) = a i := by
   rw [integerNormal_single_mul, mul_one]
-
-private theorem two_normal_slabs_card_le {n : ℕ} (a a' : Fin n → ℤ)
-    {j j' : Fin n} (hjj' : j ≠ j')
-    (hdet : a j * a' j' - a j' * a' j ≠ 0)
-    (s : Finset (Fin n → ℤ)) (l u : ℤ) (layers layers' : Finset ℤ)
-    (hs : ∀ z ∈ s, (∀ i, z i ∈ Finset.Icc l u) ∧
-      integerNormal a z ∈ layers ∧ integerNormal a' z ∈ layers') :
-    s.card ≤ (Finset.Icc l u).card ^ (n - 2) * (layers.card * layers'.card) := by
-  classical
-  let box := Fintype.piFinset (fun _ : {i : Fin n // ¬(i = j ∨ i = j')} => Finset.Icc l u)
-  have hc : Fintype.card {i : Fin n // ¬(i = j ∨ i = j')} = n - 2 := by
-    rw [Fintype.card_subtype_compl, Fintype.card_subtype_eq_or_eq_of_ne hjj', Fintype.card_fin]
-  have hbox : box.card = (Finset.Icc l u).card ^ (n - 2) := by
-    simp only [box, Fintype.card_piFinset, Finset.prod_const, Finset.card_univ, hc]
-  rw [← hbox, ← Finset.card_product layers layers', ← Finset.card_product]
-  let f (z : Fin n → ℤ) :=
-    (fun i : {i : Fin n // ¬(i = j ∨ i = j')} => z i.1,
-      (integerNormal a z, integerNormal a' z))
-  refine Finset.card_le_card_of_injOn f ?_ ?_
-  · intro z hz
-    have h := hs z hz
-    exact Finset.mem_product.mpr ⟨Fintype.mem_piFinset.mpr fun i => h.1 i,
-      Finset.mem_product.mpr h.2⟩
-  · intro z _ w _ h
-    have hn : integerNormal a (z - w) = 0 := by
-      exact (map_sub _ _ _).trans (sub_eq_zero.mpr (congrArg (fun p => p.2.1) h))
-    have hn' : integerNormal a' (z - w) = 0 := by
-      exact (map_sub _ _ _).trans (sub_eq_zero.mpr (congrArg (fun p => p.2.2) h))
-    have hcoords (i : Fin n) (hi : ¬(i = j ∨ i = j')) : z i = w i :=
-      congrFun (congrArg Prod.fst h) ⟨i, hi⟩
-    have hsplit : z - w = Pi.single j (z j - w j) + Pi.single j' (z j' - w j') := by
-      funext i
-      rcases eq_or_ne i j with rfl | hi
-      · simp [Pi.single_eq_of_ne hjj']
-      rcases eq_or_ne i j' with rfl | hi'
-      · simp [Pi.single_eq_of_ne hjj'.symm]
-      · simp [Pi.single_eq_of_ne hi, Pi.single_eq_of_ne hi', hcoords i (not_or.mpr ⟨hi, hi'⟩)]
-    rw [hsplit, map_add, integerNormal_single_mul, integerNormal_single_mul] at hn hn'
-    have hj : (a j * a' j' - a j' * a' j) * (z j - w j) = 0 := by
-      linear_combination (a' j') * hn - (a j') * hn'
-    have hj' : (a j * a' j' - a j' * a' j) * (z j' - w j') = 0 := by
-      linear_combination (a j) * hn' - (a' j) * hn
-    rw [(mul_eq_zero.mp hj).resolve_left hdet, (mul_eq_zero.mp hj').resolve_left hdet,
-      Pi.single_zero, Pi.single_zero, add_zero] at hsplit
-    exact sub_eq_zero.mp hsplit
 
 private theorem facet_equation_unique {n : ℕ} {P : Set (Point n)} (hP : (interior P).Nonempty)
     {a a' : Fin n → ℤ} {b b' : ℤ}
@@ -1496,56 +1397,6 @@ private theorem hyperplaneChartReal_projection {n : ℕ} {a : Fin n → ℤ} {j 
     ring
   · simp [hyperplaneChartReal, hi]
 
-private theorem integral_sampled_indicator_tendsto {E : Type*}
-    [NormedAddCommGroup E] [ProperSpace E] [MeasurableSpace E] [BorelSpace E]
-    {μ : Measure E} [IsFiniteMeasureOnCompacts μ]
-    {P : Set E} (hP : IsCompact P) (hfrontier : μ (frontier P) = 0)
-    {g : E → ℝ} (hg : Continuous g) (sample : ℕ → E → E)
-    (hmeas : ∀ k, Measurable (sample k))
-    (hclose : ∀ᶠ k in atTop, ∀ x, dist x (sample k x) ≤ 1)
-    (hlim : ∀ x, Tendsto (fun k => sample k x) atTop (𝓝 x)) :
-    Tendsto (fun k => ∫ x, P.indicator g (sample k x) ∂μ) atTop
-      (𝓝 (∫ x in P, g x ∂μ)) := by
-  classical
-  obtain ⟨R, hR⟩ := (Metric.isBounded_iff_subset_closedBall (0 : E)).mp hP.isBounded
-  obtain ⟨C, hC⟩ := hP.exists_bound_of_continuousOn hg.continuousOn
-  let B := Metric.closedBall (0 : E) (R + 1)
-  have hB : IsCompact B := isCompact_closedBall _ _
-  rw [← integral_indicator hP.isClosed.measurableSet]
-  refine tendsto_integral_filter_of_dominated_convergence
-    (B.indicator fun _ => max C 0) ?_ ?_ ?_ ?_
-  · exact Eventually.of_forall fun k =>
-      ((hg.measurable.indicator hP.isClosed.measurableSet).comp (hmeas k)).aestronglyMeasurable
-  · filter_upwards [hclose] with k hk
-    exact Eventually.of_forall fun x => by
-      by_cases hx : sample k x ∈ P
-      · have h : x ∈ B := by
-          have hsx : dist (sample k x) 0 ≤ R := hR hx
-          change dist x 0 ≤ R + 1
-          linarith [dist_triangle x (sample k x) 0, hk x]
-        rw [indicator_of_mem hx, indicator_of_mem h]
-        exact (hC _ hx).trans (le_max_left _ _)
-      · rw [indicator_of_notMem hx, norm_zero]
-        by_cases h : x ∈ B <;> simp [h]
-  · exact (integrable_indicator_iff hB.isClosed.measurableSet).mpr
-      (integrableOn_const hB.measure_ne_top)
-  · have h : ∀ᵐ x ∂μ, x ∉ frontier P := by
-      rw [ae_iff]
-      simpa using hfrontier
-    filter_upwards [h] with x hx
-    by_cases hxi : x ∈ interior P
-    · rw [indicator_of_mem (interior_subset hxi)]
-      refine (hg.continuousAt.tendsto.comp (hlim x)).congr' ?_
-      filter_upwards [(hlim x).eventually (isOpen_interior.mem_nhds hxi)] with k hk
-      exact (indicator_of_mem (interior_subset hk) g).symm
-    · have hxp : x ∉ P := by
-        intro hp
-        exact hx (show x ∈ closure P \ interior P from ⟨subset_closure hp, hxi⟩)
-      rw [indicator_of_notMem hxp]
-      refine tendsto_const_nhds.congr' ?_
-      filter_upwards [(hlim x).eventually (hP.isClosed.isOpen_compl.mem_nhds hxp)] with k hk
-      exact (indicator_of_notMem hk g).symm
-
 private noncomputable def roundingIndex {ι : Type*} (q : ℝ) (x : ι → ℝ) : ι → ℤ :=
   fun i => ⌊q * x i + 1 / 2⌋
 
@@ -1619,58 +1470,6 @@ private theorem integral_comp_roundingIndex {ι : Type*} [Fintype ι]
     intro z _
     rw [integral_indicator (hm z), setIntegral_const, smul_eq_mul, hvol]
   · exact fun z _ => (integrable_indicator_iff (hm z)).mpr (integrableOn_const (hfin z))
-
-private noncomputable def roundedCenter {n : ℕ} (k : ℕ) (x : Point n) : Point n :=
-  gridCenter k (fun i => ⌊(k : ℝ) * x i + 1 / 2⌋)
-
-private theorem roundedCenter_measurable {n : ℕ} (k : ℕ) :
-    Measurable (roundedCenter (n := n) k) := by
-  unfold roundedCenter
-  apply (measurable_of_countable (gridCenter k)).comp
-  exact measurable_pi_lambda _ fun i =>
-    ((measurable_const.mul (measurable_pi_apply i)).add measurable_const).floor
-
-private theorem roundedCenter_dist_le {n k : ℕ} (hk : k ≠ 0) (x : Point n) :
-    dist x (roundedCenter k x) ≤ meshRadius k := by
-  have hx : x ∈ gridTile k (fun i => ⌊(k : ℝ) * x i + 1 / 2⌋) :=
-    (mem_gridTile_iff_floor hk).2 fun _ => rfl
-  exact gridCube_dist_le ⟨fun i => (hx i (mem_univ i)).1, fun i => (hx i (mem_univ i)).2.le⟩
-
-private theorem roundedCenter_tendsto {n : ℕ} (x : Point n) :
-    Tendsto (fun k => roundedCenter k x) atTop (𝓝 x) := by
-  apply Metric.tendsto_nhds.mpr
-  intro ε hε
-  have h := Metric.tendsto_nhds.mp (tendsto_const_div_atTop_nhds_zero_nat (1 / 2 : ℝ)) ε hε
-  filter_upwards [eventually_ne_atTop 0, h] with k hk h
-  rw [dist_comm]
-  apply (roundedCenter_dist_le hk x).trans_lt
-  simpa [meshRadius_eq hk, Real.dist_eq, abs_of_nonneg (by positivity : 0 ≤ (1 / 2 : ℝ) / k)]
-    using h
-
-private theorem integral_roundedCenter {n k : ℕ} (hk : k ≠ 0) (g : Point n → ℝ)
-    (hg : Integrable (fun x => g (roundedCenter k x))) :
-    (∫ x, g (roundedCenter k x)) =
-      ∑' z : Fin n → ℤ, ((k : ℝ)⁻¹) ^ n * g (gridCenter k z) := by
-  have hgi : IntegrableOn (fun x => g (roundedCenter k x))
-      (⋃ z : Fin n → ℤ, gridTile k z) := by
-    rw [iUnion_gridTile hk, integrableOn_univ]
-    exact hg
-  calc
-    _ = ∫ x in ⋃ z : Fin n → ℤ, gridTile k z, g (roundedCenter k x) := by
-      rw [iUnion_gridTile hk, Measure.restrict_univ]
-    _ = ∑' z : Fin n → ℤ, ∫ x in gridTile k z, g (roundedCenter k x) :=
-      integral_iUnion (gridTile_measurable k) (gridTile_pairwise hk) hgi
-    _ = _ := by
-      congr 1
-      funext z
-      have heq : EqOn (fun x => g (roundedCenter k x))
-          (fun _ => g (gridCenter k z)) (gridTile k z) := by
-        intro x hx
-        have h := funext ((mem_gridTile_iff_floor hk).mp hx)
-        simp only [roundedCenter, ← h]
-      rw [setIntegral_congr_fun (gridTile_measurable k z) heq,
-        setIntegral_congr_set (gridTile_ae_eq k z), setIntegral_const, gridCube_volume hk,
-        smul_eq_mul, inv_pow]
 
 private theorem sum_centered_secondDiff {G : Type*} [AddCommGroup G] [DecidableEq G]
     (s : Finset G) (v : G) (f : G → ℝ) :
@@ -1946,7 +1745,6 @@ private theorem margin_cellIntegralError {d k : ℕ} (hk : k ≠ 0)
   have hn' : 0 ≤ 2 * cellIntegralError P k g z := hDint ▸ mul_nonneg (by positivity) hn
   exact ⟨by linarith, hle'⟩
 
-
 private noncomputable def gridBox {d : ℕ} (M : ℤ) (k : ℕ) : Finset (Fin d → ℤ) :=
   Finset.Icc (fun _ => -(k : ℤ) * M) (fun _ => (k : ℤ) * M)
 
@@ -2122,7 +1920,6 @@ private theorem facetMargin_shift_strip {d k : ℕ} {P : Set (Point d)}
     have hw := normalWidth_nonneg a
     exact ⟨a, b, hab, abs_le.mpr ⟨by linarith, by linarith [hN.2]⟩⟩
 
-
 private theorem abs_sum_le_card_mul {ι : Type*} (s : Finset ι) (f : ι → ℝ) {ε : ℝ}
     (h : ∀ x ∈ s, |f x| ≤ ε) : |∑ x ∈ s, f x| ≤ (s.card : ℝ) * ε := by
   calc
@@ -2293,7 +2090,6 @@ private theorem cell_error_sum_tendsto {d : ℕ} {P : Set (Point d)} (hP : IsLat
   have hηden : η * (2 * A * (C + 1)) = ε := div_mul_cancel₀ _ hden.ne'
   have hAη : 0 < A * η := mul_pos (by linarith) hη
   nlinarith only [hηden, hAη, hε]
-
 
 private theorem boundaryCellWeight_eq_zero_of_empty {d k : ℕ} {P : Set (Point d)}
     {z : Fin d → ℤ} (h : gridCube k z ∩ P = ∅) : boundaryCellWeight P k z = 0 := by
@@ -2611,7 +2407,6 @@ private theorem normalLayer_sample_proj_bound {d k : ℕ} (hk : k ≠ 0)
   change m * |(u i : ℝ) - (k : ℝ) / m * x i| + (t.val : ℝ) ≤ 3 * m / 2
   linarith
 
-
 private theorem eventually_layer_lt {d : ℕ} {z : ℕ → Fin d → ℤ} {x : Point d}
     (hz : Tendsto (fun k => gridCenter k (z k)) atTop (𝓝 x))
     (a : Fin d → ℤ) (b : ℤ) (hx : realNormal a x < (b : ℝ)) :
@@ -2734,7 +2529,6 @@ private theorem normalLayer_center_tendsto {d : ℕ}
   change hyperplaneChartReal a ((b : ℝ) + (m : ℝ) / (k : ℝ)) j (y k) = _
   rw [← hnorm]
   exact hyperplaneChartReal_projection hj (gridCenter k (z k))
-
 
 private noncomputable def normalLayerSample {d : ℕ} {a : Fin d → ℤ} {j : Fin d}
     (hj : a j ≠ 0) (hsur : Function.Surjective (residueNormal a j))
@@ -2911,7 +2705,6 @@ private theorem finsum_layer_eq_sample {d k : ℕ} (hk : k ≠ 0)
   field_simp
   <;> ring
 
-
 private theorem facet_cell_sum_tendsto {d : ℕ}
     {P : Set (Point d)} (hP : IsLatticePolytope P) (hPint : (interior P).Nonempty)
     {g : Point d → ℝ} (hg : Continuous g) {a : Fin d → ℤ} {b : ℤ}
@@ -3022,7 +2815,6 @@ private theorem facet_cell_sum_tendsto {d : ℕ}
   have ht := tendsto_finsetSum L hA
   rw [← Finset.sum_mul, hweight] at ht
   exact ht.congr' (hgroup.mono fun _ h => h.symm)
-
 
 end OMA.S_mo_483025
 

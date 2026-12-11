@@ -6,7 +6,6 @@ import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 open SimpleGraph
 
 -- Step Erdos1182.erdos_1182.variants.befrs_lower.R1.H2: hypothesis H2 of reduction Erdos1182.erdos_1182.variants.befrs_lower.R1
--- Credit: @dk8827
 -- H2 := ∀ (V : Type) [Fintype V] (H : SimpleGraph V) {m : ℕ} (C : SimpleGraph (Fin m)),     C.CliqueFree 3 → Fintype.card V + 2 * H.edgeSet.ncard ≤ m → H.IsContained Cᶜ  /-- When the host has at least `3 * l - 2` vertices, a blue copy of the induced graph with low-degree vertices removed extends to a blue copy of the graph. A red neighborhood of size at least `l` can also give a full blue copy directly. -/
 
 theorem OMA.solution : OMA.R_Erdos1182_erdos_1182_variants_befrs_lower_R1.H2 := by
@@ -36,9 +35,7 @@ theorem OMA.solution : OMA.R_Erdos1182_erdos_1182_variants_befrs_lower_R1.H2 := 
         have hvu := (mem_neighborFinset C v _).mp (hS (S.orderEmbOfFin_mem hScard (Fintype.equivFinOfCardEq hcard u)))
         have hvw := (mem_neighborFinset C v _).mp (hS (S.orderEmbOfFin_mem hScard (Fintype.equivFinOfCardEq hcard w)))
         exact htriangle _ (is3Clique_triple_iff.mpr ⟨hvu, hvw, hc⟩)
-      have hsmall (v : Fin m) : (C.neighborFinset v).card ≤ l - 1 := by
-        have hh : ¬ l ≤ (C.neighborFinset v).card := fun h => hlarge ⟨v, h⟩
-        omega
+      have hsmall (v : Fin m) : (C.neighborFinset v).card ≤ l - 1 := by grind
       obtain ⟨x, hx⟩ := G.exists_minimal_degree_vertex
       have he : G.edgeFinset.card = G.edgeSet.ncard := by
         rw [← coe_edgeFinset, Set.ncard_coe_finset]
@@ -68,8 +65,7 @@ theorem OMA.solution : OMA.R_Erdos1182_erdos_1182_variants_befrs_lower_R1.H2 := 
         exact (mem_neighborFinset G x _).mpr (Finset.mem_filter.mp hw).2
       let used : Finset (Fin m) := Finset.univ.map f
       let blocked := near.biUnion (fun u => C.neighborFinset (f u))
-      have hused : used.card = l - 1 := by
-        simp only [used, Finset.card_map, Finset.card_univ, hU]
+      have hused : used.card = l - 1 := by grind
       have hb : blocked.card ≤ 2 * G.edgeSet.ncard :=
         (Finset.card_biUnion_le_card_mul _ _ _ (fun u _ => hsmall (f u))).trans
           ((Nat.mul_le_mul_right _ hnear).trans hd)
@@ -93,15 +89,8 @@ theorem OMA.solution : OMA.R_Erdos1182_erdos_1182_variants_befrs_lower_R1.H2 := 
       refine isContained_iff_exists_le_comap.mpr ⟨⟨g, ?_⟩, ?_⟩
       · intro u w huw
         by_cases hu : u = x
-        · subst u
-          by_contra hw
-          have hwx : w ≠ x := fun he => hw he.symm
-          exact hvne ⟨w, hmem w hwx⟩ (hgx.symm.trans (huw.trans (hg w hwx)))
-        · by_cases hw : w = x
-          · subst w
-            exact (hvne ⟨u, hmem u hu⟩ (hgx.symm.trans (huw.symm.trans (hg u hu)))).elim
-          · rw [hg u hu, hg w hw] at huw
-            exact congrArg Subtype.val (f.injective huw)
+        · grind
+        · grind
       · intro u w huw
         change Cᶜ.Adj (g u) (g w)
         by_cases hu : u = x
