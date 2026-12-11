@@ -1,0 +1,18 @@
+{
+  "id": "mse-2106045-even-midpoint-polygons",
+  "title": "Simple preimages for polygons of even side midpoints",
+  "statement": "For even $n\\ge4$, let $Q=(q_0,\\ldots,q_{n-1})$ be a planar polygon with distinct vertices. Assume $q_i=(p_i+p_{i+1})/2$ for some planar polygon $P$ with distinct vertices, with indices modulo $n$. Must there exist such a preimage $P$ that is simple?",
+  "why_open": "The author gives the parity criterion for existence of an unrestricted preimage, then explicitly conjectures a simple preimage for every even midpoint polygon. The original discussion gives no answer to that conjecture.",
+  "references": [
+    "https://math.stackexchange.com/questions/2106045/which-polygons-are-mediogons-of-simple-polygons"
+  ],
+  "fields": [
+    "Geometry",
+    "Linear Algebra"
+  ],
+  "authors": [
+    "Jack M"
+  ],
+  "year": 2017,
+  "proposer": "JJYYY-JJY"
+}
