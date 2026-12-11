@@ -51,8 +51,7 @@ private lemma sum_Icc_half_invT (n k : ℕ) (hn : 1 ≤ n) (hk : 1 ≤ k) :
     ∑ j ∈ Finset.Icc ((n + 1) / 2) n, invT j k =
       if n = k then (((n + 2) / 2 : ℕ) : ℤ) else 0 := by
   have hmem : n ∈ Finset.Icc ((n + 1) / 2) n := Finset.mem_Icc.mpr ⟨by omega, le_rfl⟩
-  have herase : (Finset.Icc ((n + 1) / 2) n).erase n = Finset.Icc ((n + 1) / 2) (n - 1) := by
-    ext j; simp only [Finset.mem_erase, Finset.mem_Icc]; omega
+  have herase : (Finset.Icc ((n + 1) / 2) n).erase n = Finset.Icc ((n + 1) / 2) (n - 1) := by grind
   rw [← Finset.add_sum_erase _ _ hmem, herase]
   by_cases hnk : n = k
   · subst hnk
@@ -89,7 +88,7 @@ private lemma tMat_mul_invT (n k : ℕ) (hn : 1 ≤ n) (hk : 1 ≤ k) :
   have hnz : (((n + 2) / 2 : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   by_cases hnk : n = k
   · rw [if_pos hnk, if_pos hnk, Int.cast_natCast, one_div_mul_cancel hnz]
-  · rw [if_neg hnk, if_neg hnk, Int.cast_zero, mul_zero]
+  · simp_all
 
 private lemma invT_mul_tMat (n k : ℕ) (hn : 1 ≤ n) (hk : 1 ≤ k) :
     ∑ j ∈ Finset.Icc 1 n, (invT n j : ℚ) * tMat j k = if n = k then 1 else 0 := by
@@ -118,7 +117,7 @@ private lemma invT_mul_tMat (n k : ℕ) (hn : 1 ≤ n) (hk : 1 ≤ k) :
           rw [mul_sub, Finset.mul_sum]
           congr 1
           apply Finset.sum_subset
-          · intro j hj; rw [Finset.mem_Icc] at hj ⊢; omega
+          · grind
           · intro j hj hnot; rw [Finset.mem_Icc] at hj hnot
             rw [invT_eq_zero_of_lt (by omega)]; simp
         rw [hsplit, Finset.sum_comm]
@@ -131,21 +130,14 @@ private lemma invT_mul_tMat (n k : ℕ) (hn : 1 ≤ n) (hk : 1 ≤ k) :
             rw [Finset.sum_mul]; apply Finset.sum_congr rfl; intro i _; ring
           rw [hmul, tMat_mul_invT m j hm1 hj.1]
         rw [hswap]
-        have hL : ∑ j ∈ Finset.Icc 1 m, (if m = j then (1 : ℚ) else 0) * tMat j k = tMat m k := by
-          rw [Finset.sum_eq_single m]
-          · simp
-          · intro j _ hne; rw [if_neg (Ne.symm hne), zero_mul]
-          · intro hnot; exact absurd (Finset.mem_Icc.mpr ⟨hm1, le_rfl⟩) hnot
+        have hL : ∑ j ∈ Finset.Icc 1 m, (if m = j then (1 : ℚ) else 0) * tMat j k = tMat m k := by simp_all
         have hR : ∑ i ∈ Finset.Icc 1 m, tMat m i * (if i = k then (1 : ℚ) else 0) = tMat m k := by
           by_cases hkm : k ≤ m
-          · rw [Finset.sum_eq_single k]
-            · simp
-            · intro i _ hne; rw [if_neg hne, mul_zero]
-            · intro hnot; exact absurd (Finset.mem_Icc.mpr ⟨hk, hkm⟩) hnot
+          · simp_all
           · have h0 : tMat m k = 0 := by unfold tMat; rw [if_neg (by omega)]
             rw [h0]
             apply Finset.sum_eq_zero; intro i hi
-            rw [Finset.mem_Icc] at hi; rw [if_neg (by omega), mul_zero]
+            grind
         rw [hL, hR, sub_self]
       have hmem : m ∈ Finset.Icc 1 m := Finset.mem_Icc.mpr ⟨hm1, le_rfl⟩
       rw [← Finset.add_sum_erase _ _ hmem] at hAv
@@ -176,12 +168,11 @@ private lemma invT_row_sum : ∀ n : ℕ, 1 ≤ n → ∑ k ∈ Finset.Icc 1 n, 
         exact sum_Icc_half_invT n k hn hk.1
       rw [h1, Finset.sum_eq_single n]
       · simp
-      · intro k _ hne; rw [if_neg (Ne.symm hne)]
-      · intro hnot; exact absurd (Finset.mem_Icc.mpr ⟨hn, le_rfl⟩) hnot
+      · omega
+      · grind
     rw [Finset.sum_comm] at hsum
     have hmem : n ∈ Finset.Icc ((n + 1) / 2) n := Finset.mem_Icc.mpr ⟨by omega, le_rfl⟩
-    have herase : (Finset.Icc ((n + 1) / 2) n).erase n = Finset.Icc ((n + 1) / 2) (n - 1) := by
-      ext j; simp only [Finset.mem_erase, Finset.mem_Icc]; omega
+    have herase : (Finset.Icc ((n + 1) / 2) n).erase n = Finset.Icc ((n + 1) / 2) (n - 1) := by grind
     rw [← Finset.add_sum_erase _ _ hmem, herase] at hsum
     have hprev : ∑ j ∈ Finset.Icc ((n + 1) / 2) (n - 1), ∑ k ∈ Finset.Icc 1 n, invT j k =
         (((Finset.Icc ((n + 1) / 2) (n - 1)).card : ℕ) : ℤ) := by
@@ -190,11 +181,11 @@ private lemma invT_row_sum : ∀ n : ℕ, 1 ≤ n → ∑ k ∈ Finset.Icc 1 n, 
         have hsub : ∑ k ∈ Finset.Icc 1 n, invT j k = ∑ k ∈ Finset.Icc 1 j, invT j k := by
           symm
           apply Finset.sum_subset
-          · intro k hk; rw [Finset.mem_Icc] at hk ⊢; omega
+          · grind
           · intro k hk hnot; rw [Finset.mem_Icc] at hk hnot
             exact invT_eq_zero_of_lt (by omega)
         rw [hsub]
-        exact ih j (by omega) (by omega)
+        grind
       rw [Finset.sum_congr rfl h1, Finset.sum_const, nsmul_eq_mul, mul_one]
     rw [hprev, Nat.card_Icc] at hsum
     omega

@@ -28,8 +28,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_368270.main := by
       · rintro ⟨h,hu⟩
         specialize hu 0 le_rfl
         nlinarith
-      · rintro rfl
-        exact ⟨le_rfl,fun u hu => by simpa using mul_nonneg (show 0 ≤ w/2 by positivity) hu⟩
+      · simp_all
     · intro t
       simp [price]
       constructor
@@ -40,10 +39,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_368270.main := by
         · nlinarith [le_max_left (w*R-w*t) 0, mul_pos hw (sub_pos.mpr hl)]
         · exact hh
         · nlinarith [le_max_right (w*R-w*t) 0, mul_pos hw (sub_pos.mpr hg)]
-      · intro ht
-        subst t
-        refine ⟨hr.le,fun u hu => ?_⟩
-        simp
-        rcases le_total u R with h|h
-        · nlinarith [le_max_left (w*R-w*u) 0,mul_nonneg hw.le (sub_nonneg.mpr h)]
-        · nlinarith [le_max_right (w*R-w*u) 0,mul_nonneg hw.le (sub_nonneg.mpr h)]
+      · grind

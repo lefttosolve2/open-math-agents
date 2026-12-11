@@ -15,11 +15,11 @@ private lemma quadratic_finite (a b : K) : {w : K | w^2 + a*w + b = 0}.Finite :=
   · obtain ⟨u, hu⟩ := h
     apply (Set.toFinite ({u, -u-a} : Set K)).subset
     intro w (hw : w^2 + a*w + b = 0)
-    have H : (w-u)*(w+u+a) = 0 := by linear_combination hw - hu
+    have H : (w-u)*(w+u+a) = 0 := by grind
     rcases mul_eq_zero.mp H with h | h
     · simp [sub_eq_zero.mp h]
-    · exact Or.inr (by change w = -u-a; linear_combination h)
-  · simp [show {w : K | w^2+a*w+b=0} = ∅ from eq_empty_iff_forall_notMem.mpr (by simpa using h)]
+    · grind
+  · grind
 
 private def slopes : Set K := {t | ∃ z, quartic t 1 z = 0}
 
@@ -30,7 +30,7 @@ private lemma slopes_finite (h : projectivePoints.Finite) : slopes.Finite := by
   have hL : line '' slopes ⊆ projectivePoints := by
     rintro _ ⟨t,ht,rfl⟩
     refine ⟨t,1,z t, Or.inr (Or.inl one_ne_zero), ?_, rfl⟩
-    simpa [z,ht] using ht.choose_spec
+    grind
   apply (h.subset hL).of_finite_image
   intro t ht u hu he
   have hm : ![t,1,z t] ∈ line u := he ▸ Submodule.mem_span_singleton_self _
@@ -46,7 +46,7 @@ private noncomputable def qb (t : K) := 4 + 2*(t-1)^2 + 6*(t-1)
 private lemma slope_of_point (x y : K) (he : y^2 = x^3+1) (hx : x ≠ 2) :
     ∃ t ∈ slopes, x^2 + qa t * x + qb t = 0 := by
   let t := 1 + (y+3)/(x-2)
-  have hline : (t-1)*(x-2)-3 = y := by dsimp [t]; field_simp [sub_ne_zero.mpr hx]; ring
+  have hline : (t-1)*(x-2)-3 = y := by grind
   have hfac : (x-2)*(x^2 + qa t*x + qb t) = 0 := by
     calc
       _ = x^3+1 - ((t-1)*(x-2)-3)^2 := by unfold qa qb; ring
@@ -54,10 +54,7 @@ private lemma slope_of_point (x y : K) (he : y^2 = x^3+1) (hx : x ≠ 2) :
   have hq := (mul_eq_zero.mp hfac).resolve_left (sub_ne_zero.mpr hx)
   refine ⟨t, ?_, hq⟩
   let v := 2*x+1-t^2+2*t
-  have hv : v^2 = t^4-4*t^3-6*t^2-4*t+1 := by
-    dsimp [v]
-    unfold qa qb at hq
-    linear_combination 4*hq
+  have hv : v^2 = t^4-4*t^3-6*t^2-4*t+1 := by grind
   let A := t^2+t+1
   let B := (t+1)*(t^2+4*t+1)
   by_cases hA : A = 0
@@ -93,7 +90,7 @@ private lemma affine_finite (hs : slopes.Finite) :
     rintro ⟨u,y⟩ ⟨hy,hx⟩
     change u = x at hx
     subst u
-    exact ⟨y, by change y^2 + (2*x+2)*y + _ = 0; linear_combination eqn hy, rfl⟩
+    grind
 end OMA.QuarticProof
 
 open OMA.QuarticProof in

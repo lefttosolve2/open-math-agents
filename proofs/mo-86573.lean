@@ -21,7 +21,7 @@ lemma lift_angle (p j : ℕ) (hp : p.Prime) (ho : Odd p) :
   let θ : ℝ := (j : ℝ) * Real.pi / p
   let w : ℂ := Complex.exp ((θ : ℂ) * Complex.I)
   let v : ℂ := Complex.exp (-(θ : ℂ) * Complex.I)
-  have hpC : (p : ℂ) ≠ 0 := by exact_mod_cast hp.ne_zero
+  have hpC : (p : ℂ) ≠ 0 := by aesop
   have hwPow : w ^ (2 * p) = 1 := by
     change Complex.exp ((θ : ℂ) * Complex.I) ^ (2 * p) = 1
     rw [← Complex.exp_nat_mul]
@@ -30,7 +30,7 @@ lemma lift_angle (p j : ℕ) (hp : p.Prime) (ho : Odd p) :
       dsimp [θ]
       push_cast
       field_simp
-    rw [harg, Complex.exp_nat_mul, Complex.exp_two_pi_mul_I, one_pow]
+    simp_all
   have hvPow : v ^ (2 * p) = 1 := by
     change Complex.exp (-(θ : ℂ) * Complex.I) ^ (2 * p) = 1
     rw [neg_mul, Complex.exp_neg, inv_pow]
@@ -60,9 +60,7 @@ lemma lift_angle (p j : ℕ) (hp : p.Prime) (ho : Odd p) :
     rw [← Complex.exp_add, neg_mul, add_neg_cancel, Complex.exp_zero]
   have hco : w + v = 2 * C := by rw [hw, hv]; ring
   have hsi : w - v = 2 * T * Complex.I := by rw [hw, hv]; ring
-  have hplus : 1 + w ^ 2 = w * (2 * C) := by
-    rw [← hco]
-    linear_combination -hwv
+  have hplus : 1 + w ^ 2 = w * (2 * C) := by grind
   have hminus : w ^ 2 - 1 = w * (2 * T * Complex.I) := by
     rw [← hsi]
     linear_combination hwv
@@ -71,14 +69,8 @@ lemma lift_angle (p j : ℕ) (hp : p.Prime) (ho : Odd p) :
     change S * (-w ^ 2 - 1) = (-w ^ 2) ^ p - 1 at h
     rw [ho.neg_pow, ← pow_mul, hwPow] at h
     linear_combination -h
-  have hc : C ≠ 0 := by
-    intro hz
-    rw [hplus, hz, mul_zero, mul_zero, mul_zero] at hgeom
-    norm_num at hgeom
-  have hS : (S₀ : ℂ) = S := by
-    change (integralClosure ℤ ℂ).val (∑ k ∈ Finset.range p, (-W ^ 2) ^ k) = S
-    simp only [map_sum, map_pow, map_neg]
-    rfl
+  have hc : C ≠ 0 := by grind
+  have hS : (S₀ : ℂ) = S := by aesop
   refine ⟨W, W + V, -I₀ * (W ^ 2 - 1) * V, -I₀ * (W ^ 2 - 1) * S₀,
     Subtype.ext hwPow, hco, ?_, ?_, ⟨-I₀ * V, by ring⟩, ⟨-I₀ * S₀, by ring⟩⟩
   · change -Complex.I * (w ^ 2 - 1) * v = 2 * T
@@ -86,7 +78,7 @@ lemma lift_angle (p j : ℕ) (hp : p.Prime) (ho : Odd p) :
     calc
       -Complex.I * (w * (2 * T * Complex.I)) * v =
           -(Complex.I * Complex.I) * (w * v) * (2 * T) := by ring
-      _ = 2 * T := by rw [Complex.I_mul_I, neg_neg, hwv, mul_one, one_mul]
+      _ = 2 * T := by simp_all
   · change -Complex.I * (w ^ 2 - 1) * (S₀ : ℂ) = 2 * (Real.tan θ : ℂ)
     rw [hS, Real.tan_eq_sin_div_cos, Complex.ofReal_div, ← mul_div_assoc]
     apply (eq_div_iff hc).mpr
@@ -203,8 +195,7 @@ lemma annihilator {p : ℕ} (hp : p.Prime) (h2 : p ≠ 2) (x : ℝ) (u : A)
         CharP.cast_eq_zero (ZMod p) p]
       rcases lt_trichotomy i q.natDegree with hi | hi | hi
       · rw [if_neg (ne_of_lt hi), zero_pow (by omega : q.natDegree - i ≠ 0), mul_zero]
-      · subst i
-        simp [coeff_natDegree, hq.leadingCoeff]
+      · simp_all
       · rw [if_neg (ne_of_gt hi), coeff_eq_zero_of_natDegree_lt hi, map_zero, zero_mul]
     change map red ((q.scaleRoots (p : ℤ)).comp ((C (2 : ℤ) * X) ^ p)) = _
     rw [map_comp, hscale, pow_comp, X_comp, Polynomial.map_pow, Polynomial.map_mul,
@@ -235,9 +226,7 @@ lemma divides_annihilator (x : ℝ) (f g : Polynomial ℤ) (hf : f.IsPrimitive)
     rw [hk, natDegree_mul hm0 hk0] at hFdeg
     omega
   have hkC := eq_C_of_natDegree_eq_zero hkd
-  have hkc : k.coeff 0 ≠ 0 := by
-    intro hz
-    exact hk0 (hkC.trans (by rw [hz, C_0]))
+  have hkc : k.coeff 0 ≠ 0 := by grind
   rw [hk, mul_comm (minpoly ℚ x) k, hkC, C_mul_dvd hkc]
   exact minpoly.dvd ℚ x (by simpa only [aeval_map_algebraMap] using hgroot)
 
@@ -250,17 +239,14 @@ lemma coeff_of_annihilator {p : ℕ} (hp : p.Prime) (f g : Polynomial ℤ) (hfg 
   obtain ⟨k, hk⟩ := hfg
   let F := f.map red
   let K := k.map red
-  have hprod : F * K = C c * X ^ g.natDegree := by
-    change f.map red * k.map red = _
-    rw [← Polynomial.map_mul, ← hk]
-    exact hg
+  have hprod : F * K = C c * X ^ g.natDegree := by aesop
   have hc0 : C c ≠ 0 := C_ne_zero.mpr hc
   have hX0 : (X : (ZMod p)[X]) ^ g.natDegree ≠ 0 := pow_ne_zero _ X_ne_zero
   have hprod0 : F * K ≠ 0 := hprod ▸ mul_ne_zero hc0 hX0
-  have hF : F ≠ 0 := by intro hz; exact hprod0 (by simp [hz])
-  have hK : K ≠ 0 := by intro hz; exact hprod0 (by simp [hz])
-  have hf0 : f ≠ 0 := by intro hz; exact hF (by simp [F, hz])
-  have hk0 : k ≠ 0 := by intro hz; exact hK (by simp [K, hz])
+  have hF : F ≠ 0 := by grind
+  have hK : K ≠ 0 := by grind
+  have hf0 : f ≠ 0 := by aesop
+  have hk0 : k ≠ 0 := by aesop
   -- The lowest exponents add to the original degree, so neither factor loses a term at the top.
   have htd := congrArg natTrailingDegree hprod
   rw [natTrailingDegree_mul hF hK, natTrailingDegree_mul hc0 hX0,

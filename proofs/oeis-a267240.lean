@@ -20,16 +20,6 @@ open OMA.S_oeis_a267240
 
 abbrev R := Fin 3 → Fin 2
 
-lemma lexle (r s : R) : toLex r ≤ toLex s ↔ (r 0 < s 0 ∨ (r 0 = s 0 ∧ (r 1 < s 1 ∨ (r 1 = s 1 ∧ r 2 ≤ s 2)))) := by
-  rw [le_iff_lt_or_eq]
-  change (∃ i, (∀ j, j < i → r j = s j) ∧ r i < s i) ∨ r = s ↔ _
-  rw [funext_iff]
-  simp only [Fin.exists_fin_succ, Fin.forall_fin_succ, Fin.forall_fin_one, IsEmpty.exists_iff,
-    IsEmpty.forall_iff]
-  simp +decide only [Fin.succ_zero_eq_one, Fin.succ_one_eq_two, Fin.isValue, lt_self_iff_false, false_imp_iff, true_imp_iff, and_true, true_and, or_false]
-  rw [le_iff_lt_or_eq (a := r 2)]
-  tauto
-
 lemma sumk (g : R → ℚ) : ∑ s : R, g s = ∑ y0 : Fin 2, ∑ y1 : Fin 2, ∑ y2 : Fin 2, g ![y0, y1, y2] := by
   let e : Fin 2 × Fin 2 × Fin 2 ≃ R :=
     ⟨fun p => ![p.1, p.2.1, p.2.2], fun f => (f 0, f 1, f 2), fun p => by simp,
@@ -45,7 +35,7 @@ def adj (r s : R) : Prop := ∑ i, (r i : ℕ) ≤ ∑ i, (s i : ℕ)
 /-- A decidable form of `adj`. -/
 def adjE (r s : R) : Prop := ∑ i, (r i : ℕ) ≤ ∑ i, (s i : ℕ)
 
-lemma adj_iff (r s : R) : adj r s ↔ adjE r s := by unfold adj adjE; first | rw [lexle] | exact Iff.rfl
+lemma adj_iff (r s : R) : adj r s ↔ adjE r s := by rfl
 
 instance : DecidablePred rowOK := fun r => by unfold rowOK; infer_instance
 instance (r s : R) : Decidable (adjE r s) := by unfold adjE; infer_instance
@@ -131,27 +121,13 @@ lemma aux (b : Bool) (x y : Fin 2) (C : Prop) :
     (b = true → (x < y ∨ (x = y ∧ C))) ↔ (b = true → x ≤ y) ∧ ((b && decide (x = y)) = true → C) := by
   cases b
   · simp
-  · simp only [true_imp_iff, Bool.true_and, decide_eq_true_eq]
-    constructor
-    · rintro (h | ⟨h, hc⟩)
-      · exact ⟨h.le, fun he => absurd he h.ne⟩
-      · exact ⟨h.le, fun _ => hc⟩
-    · rintro ⟨h, hc⟩
-      rcases lt_or_eq_of_le h with h' | h'
-      · exact Or.inl h'
-      · exact Or.inr ⟨h', hc h'⟩
-
-lemma aux1 (b : Bool) (x y : Fin 2) (C : Prop) (hC : C) :
-    (b = true → (x < y ∨ (x = y ∧ C))) ↔ (b = true → x ≤ y) := by
-  rw [aux]; constructor
-  · exact fun h => h.1
-  · exact fun h => ⟨h, fun _ => hC⟩
+  · grind
 
 lemma q_single (b0 b1 : Bool) (r : R) : Q b0 b1 [r] ↔ okT b0 b1 r := by
   unfold Q okT
   rw [pall_cons_nil, c0_cons, c1_cons]
   have h0 := c_nil0; have h1 := c_nil1
-  simp only [aux1 _ _ _ _ h0, aux1 _ _ _ _ h1]
+  grind
 
 lemma q_cons (b0 b1 : Bool) (r s : R) (m : List R) :
     Q b0 b1 (r :: s :: m) ↔ (okT b0 b1 r ∧ adj r s) ∧ Q (b0 && decide (r 0 = r 1)) (b1 && decide (r 1 = r 2)) (s :: m) := by
@@ -175,7 +151,7 @@ lemma f_succ (b0 b1 : Bool) (n : ℕ) (r : R) :
   simp only [q_cons, adj_iff]
   split_ifs with h
   · congr 1; ext m; simp [h]
-  · simp only [Finset.card_eq_zero, Finset.filter_eq_empty_iff]; intro m _ hm; exact h hm.1
+  · simp_all
 
 def T00 : Fin 2 → Fin 2 → Fin 2 → ℕ → ℚ :=
   ![![![(fun n : ℕ => (((1 : ℚ) / 4) * (n : ℚ) ^ 1 + (1 : ℚ) * (n : ℚ) ^ 0) + (((9 : ℚ) / 4) * (n : ℚ) ^ 1) * (3 : ℚ) ^ n), (fun n : ℕ => (((1 : ℚ) / 4) * (n : ℚ) ^ 0) + (((3 : ℚ) / 2) * (n : ℚ) ^ 1 + ((3 : ℚ) / 4) * (n : ℚ) ^ 0) * (3 : ℚ) ^ n)], ![(fun n : ℕ => (((1 : ℚ) / 4) * (n : ℚ) ^ 0) + (((3 : ℚ) / 2) * (n : ℚ) ^ 1 + ((3 : ℚ) / 4) * (n : ℚ) ^ 0) * (3 : ℚ) ^ n), (fun n : ℕ => (((-1 : ℚ) / 2) * (n : ℚ) ^ 0) + (((3 : ℚ) / 2) * (n : ℚ) ^ 0) * (3 : ℚ) ^ n)]], ![![(fun n : ℕ => (((1 : ℚ) / 4) * (n : ℚ) ^ 0) + (((3 : ℚ) / 2) * (n : ℚ) ^ 1 + ((3 : ℚ) / 4) * (n : ℚ) ^ 0) * (3 : ℚ) ^ n), (fun n : ℕ => (((-1 : ℚ) / 2) * (n : ℚ) ^ 0) + (((3 : ℚ) / 2) * (n : ℚ) ^ 0) * (3 : ℚ) ^ n)], ![(fun n : ℕ => (((-1 : ℚ) / 2) * (n : ℚ) ^ 0) + (((3 : ℚ) / 2) * (n : ℚ) ^ 0) * (3 : ℚ) ^ n), (fun n : ℕ => ((1 : ℚ) * (n : ℚ) ^ 0) + (0) * (3 : ℚ) ^ n)]]]
@@ -245,7 +221,7 @@ theorem full :
     · interval_cases k <;> simp [av] <;> norm_num
     · obtain ⟨m, rfl⟩ : ∃ m, k = m + 6 := ⟨k - 6, by omega⟩
       simp only [show m + 6 - 1 = m + 5 by omega, show m + 6 - 2 = m + 4 by omega, show m + 6 - 3 = m + 3 by omega, show m + 6 - 4 = m + 2 by omega, show m + 6 - 5 = m + 1 by omega, show m + 6 - 6 = m + 0 by omega, show 1 ≤ m + 6 by omega, show 2 ≤ m + 6 by omega, show 3 ≤ m + 6 by omega, show 4 ≤ m + 6 by omega, show 5 ≤ m + 6 by omega, show 6 ≤ m + 6 by omega, if_true, show m + 6 ≠ 0 by omega, show m + 6 ≠ 1 by omega, show m + 6 ≠ 2 by omega, show m + 6 ≠ 3 by omega, show m + 6 ≠ 4 by omega, show m + 6 ≠ 5 by omega, if_false, av, coeff_C]
-      first | (push_cast; ring) | (simp; push_cast; ring) | simp
+      grind
 
 end OMA.P_oeis_a267240
 

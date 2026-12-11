@@ -23,8 +23,7 @@ open OMA.S_oeis_a116649
 def P (n : ℕ) : Set ℕ :=
   {i : ℕ | 1 < i ∧ ∀ j : ℕ, 1 ≤ j → j < n + 2 → a j ≠ i ∧ a j ≠ i ^^^ a (n + 1)}
 
-lemma xcr (x y : ℕ) : x ^^^ y ^^^ y = x := by
-  rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
+lemma xcr (x y : ℕ) : x ^^^ y ^^^ y = x := by simp
 
 lemma a_one : a 1 = 1 := by rw [a]
 
@@ -44,8 +43,7 @@ lemma P_nonempty (n : ℕ) : (P n).Nonempty := by
     have h2 : B + 1 < 2 ^ (B + 1) := Nat.lt_two_pow_self
     omega
   refine ⟨2 ^ (B + 1), ?_, ?_⟩
-  · calc 1 < 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ (B + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+  · simp
   · intro j _ hj
     have hc := hB (n + 1) (by omega)
     have hge : 2 ^ (B + 1) ≤ 2 ^ (B + 1) ^^^ a (n + 1) := by
@@ -74,22 +72,19 @@ lemma a_pos : ∀ n : ℕ, 1 ≤ n → 0 < a n := by
         have h := (sInf_P_mem 0).2 1 (by norm_num) (by norm_num)
         rw [Nat.pos_iff_ne_zero]
         intro h0
-        exact h.1 (Nat.xor_eq_zero_iff.mp h0).symm
+        simp_all
     · obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
       rcases Nat.even_or_odd m with hm | hm
       · rw [a_odd' m hm]
         have := (sInf_P_mem m).1
         omega
       · obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by obtain ⟨t, ht⟩ := hm; omega⟩
-        have hk : Even (k + 2) := by
-          have : ¬ Even (k + 1) := Nat.not_even_iff_odd.mpr hm
-          rw [Nat.even_add_one] at this
-          rw [Nat.even_add]; simp [not_not.mp this]
+        have hk : Even (k + 2) := by grind
         rw [show k + 1 + 3 = (k + 2) + 2 by ring, a_even (k + 2) hk]
         have h := (sInf_P_mem (k + 2)).2 (k + 2 + 1) (by omega) (by omega)
         rw [Nat.pos_iff_ne_zero]
         intro h0
-        exact h.1 (Nat.xor_eq_zero_iff.mp h0).symm
+        simp_all
 
 /-- The set whose infimum is `mex n`. -/
 def M (n : ℕ) : Set ℕ := {m : ℕ | 0 < m ∧ ∀ j : ℕ, 1 ≤ j → j ≤ n → a j ≠ m}
@@ -103,8 +98,7 @@ theorem main' : ∀ i : ℕ, 1 ≤ i → mex (i - 1) < mex i → Odd i := by
   obtain ⟨n, rfl⟩ : ∃ n, i = n + 2 := by
     obtain ⟨t, ht⟩ := hev
     exact ⟨i - 2, by omega⟩
-  have hn : Even n := by
-    rw [Nat.even_add] at hev; simpa using hev
+  have hn : Even n := by grind
   rw [show n + 2 - 1 = n + 1 by omega, mex_eq, mex_eq] at hlt
   set m := sInf (M (n + 1)) with hm
   -- the old least missing number is in its set
@@ -140,10 +134,7 @@ theorem main' : ∀ i : ℕ, 1 ≤ i → mex (i - 1) < mex i → Odd i := by
   have h2 : m ≤ i0 := Nat.sInf_le ⟨by have := hi0.1; omega, fun j h1 h2 => (hi0.2 j h1 (by omega)).1⟩
   have h3 : i0 = m := le_antisymm h1 h2
   rw [h3] at ham
-  have h4 : a (n + 1) = 0 := by
-    have : m ^^^ a (n + 1) ^^^ m = m ^^^ m := by rw [ham]
-    rw [Nat.xor_comm m (a (n + 1)), xcr, Nat.xor_self] at this
-    exact this
+  have h4 : a (n + 1) = 0 := by simp_all
   have := a_pos (n + 1) (by omega)
   omega
 

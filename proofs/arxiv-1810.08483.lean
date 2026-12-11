@@ -6,10 +6,7 @@ open MeasureTheory
 theorem OMA.vanish_1810 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Nontrivial E]
     (φ : E → ℝ) (h1 : ContDiff ℝ ⊤ φ) (h2 : HasCompactSupport φ) : φ = 0 := by
   have hne : tsupport φ ≠ Set.univ := h2.isCompact.ne_univ
-  obtain ⟨x, hx⟩ : ∃ x, x ∉ tsupport φ := by
-    by_contra h
-    push Not at h
-    exact hne (Set.eq_univ_of_forall h)
+  obtain ⟨x, hx⟩ : ∃ x, x ∉ tsupport φ := by grind
   rw [notMem_tsupport_iff_eventuallyEq] at hx
   have ha : AnalyticOnNhd ℝ φ Set.univ := h1.analyticOnNhd
   funext y

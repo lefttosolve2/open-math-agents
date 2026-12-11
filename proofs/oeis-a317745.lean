@@ -2,8 +2,7 @@ import OMAStatements.S_oeis_a317745
 
 open OMA.S_oeis_a317745
 
-theorem a1 : A085090 1 = 0 := by
-  unfold A085090; simp [Nat.not_prime_one]
+theorem a1 : A085090 1 = 0 := by rfl
 
 theorem prime_of_ne {n : ℕ} (h : A085090 n ≠ 0) : (2 * n - 1).Prime ∧ A085090 n = 2 * n - 1 := by
   unfold A085090 at *
@@ -18,4 +17,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a317745.main := by
   rw [a1, zero_add] at hk
   obtain ⟨hp, he⟩ := prime_of_ne hn
   obtain ⟨hq, hf⟩ := prime_of_ne hk
-  exact ⟨2 * n - 1, 2 * k - 1, hp, hq, by unfold T; rw [he, hf]⟩
+  aesop

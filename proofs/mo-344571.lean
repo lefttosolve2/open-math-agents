@@ -33,11 +33,7 @@ theorem key (𝒜 : Type 1) [Category.{0} 𝒜] [Preadditive 𝒜]
     have := congrArg (fun f => f ≫ pr i) hg
     simp only [Preadditive.sum_comp, Linear.smul_comp, v, hpr, Limits.zero_comp] at this
     rw [Finset.sum_eq_single i] at this
-    · simp only [if_pos rfl] at this
-      by_contra hne
-      apply hU
-      have := congrArg (fun f => (g i)⁻¹ • f) this
-      simpa [smul_smul, inv_mul_cancel₀ hne] using this
+    · simp_all
     · intro b _ hb; simp [hb]
     · intro h; exact absurd hi h
   let L : (U ⟶ C) →ₗ[ℚ] (F.obj U →ₗ[ℚ] F.obj C) :=
@@ -45,7 +41,7 @@ theorem key (𝒜 : Type 1) [Category.{0} 𝒜] [Preadditive 𝒜]
   have hL : Function.Injective L := by
     intro a b hab
     apply F.map_injective
-    exact ModuleCat.hom_ext (by simpa [L] using hab)
+    aesop
   haveI := hF U
   haveI := hF C
   haveI : Module.Finite ℚ (U ⟶ C) := Module.Finite.of_injective L hL

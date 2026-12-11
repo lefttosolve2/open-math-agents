@@ -24,8 +24,8 @@ lemma gen_zero : gen ℝ G0 = 0 := by
     have : (Finsupp.single G0 (1:ℝ) - Finsupp.single G0 1 - Finsupp.single G0 1)
         = -Finsupp.single G0 (1:ℝ) := by abel
     rw [this] at h2
-    simpa using (Submodule.neg_mem_iff _).mp h2
-  simpa using (Submodule.Quotient.mk_eq_zero _).mpr h
+    simp_all
+  simp_all
 
 lemma weight_pos : weight (1:ℝ) G0 = 4 := by
   classical
