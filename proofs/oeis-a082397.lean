@@ -1,6 +1,7 @@
 import OMAStatements.S_oeis_a082397
 import Mathlib
 
+-- Denominator-proof simplification: @macneil78.
 namespace OMA.S_oeis_a082397
 
 /- Ratio lemmas for creative-telescoping term proofs (paste inside the helper namespace; needs `import Mathlib`).
@@ -94,7 +95,7 @@ lemma term (m k : ℕ) :
   push_cast
   generalize (Nat.choose (m + 4) (2 * k + 1) : ℚ) = x
   generalize (Nat.choose (2 * k) k : ℚ) = c
-  field_simp
+  field_simp (disch := positivity)
   ring
 
 noncomputable def Aq (m : ℕ) : ℚ := ∑ k ∈ Finset.range (m + 1), Fq m k
@@ -187,7 +188,7 @@ lemma a_cast (n : ℕ) : (a n : ℚ) = Aq n := by
       push_cast
       generalize (Nat.choose (n + 1) (2 * (i + 1) + 1) : ℚ) = x
       generalize (Nat.choose (2 * (i + 1)) (i + 1) : ℚ) = y
-      field_simp
+      field_simp (disch := first | assumption | positivity)
       ring
   rw [Finset.sum_congr rfl h3]
 
