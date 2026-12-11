@@ -62,8 +62,7 @@ theorem q_deriv (ω : Fin n → ℂ) (hω : Function.Injective ω) (i k : Fin n)
 theorem natDegree_R (ω : Fin n → ℂ) (i : Fin n) : (R ω i).natDegree ≤ 2 * (n - 1) := by
   unfold R
   refine (natDegree_prod_le _ _).trans ?_
-  have : ∀ j ∈ Finset.univ.erase i, ((X - C (ω j)) ^ 2 : ℂ[X]).natDegree ≤ 2 := fun j _ => by
-    rw [natDegree_pow, natDegree_X_sub_C]
+  have : ∀ j ∈ Finset.univ.erase i, ((X - C (ω j)) ^ 2 : ℂ[X]).natDegree ≤ 2 := fun j _ => by simp
   refine (Finset.sum_le_sum this).trans ?_
   rw [Finset.sum_const, smul_eq_mul, Finset.card_erase_of_mem (Finset.mem_univ i),
     Finset.card_univ, Fintype.card_fin]
@@ -129,12 +128,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_191450.main := by
   have hS : Module.finrank ℂ S = d + 1 := by
     rw [(degreeLTEquiv ℂ (d + 1)).finrank_eq, Module.finrank_fin_fun]
   rw [hS] at hrank
-  have hle : Z n d ω η ≤ S := by rw [hZ]; exact inf_le_left
-  have hcomap : Submodule.comap S.subtype (Z n d ω η) = LinearMap.ker L2 := by
-    ext p
-    simp only [Submodule.mem_comap, Submodule.subtype_apply, hZ, Submodule.mem_inf,
-      LinearMap.mem_ker, L2, LinearMap.domRestrict_apply]
-    exact ⟨fun h => h.2, fun h => ⟨p.2, h⟩⟩
+  have hle : Z n d ω η ≤ S := by simp_all
+  have hcomap : Submodule.comap S.subtype (Z n d ω η) = LinearMap.ker L2 := by aesop
   have := (Submodule.comapSubtypeEquivOfLe hle).finrank_eq
   rw [hcomap] at this
   omega

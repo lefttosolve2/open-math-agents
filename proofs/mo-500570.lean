@@ -26,6 +26,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_500570.main := by
     have hm : MeasurableSet S := ev (measurableSet_singleton (1 : ℝ))
     have he := congrArg (fun μ : Measure (NNReal → ℝ) => μ S) h
     change Measure.dirac (f 1) S = Measure.dirac (f 2) S at he
-    have h1 : f 1 ∈ S := by change ((min 2 1 : NNReal) : ℝ) = 1; norm_num [min_def]
-    have h2 : f 2 ∉ S := by change ¬ ((min 2 2 : NNReal) : ℝ) = 1; norm_num
+    have h1 : f 1 ∈ S := by aesop
+    have h2 : f 2 ∉ S := by aesop
     simp [Measure.dirac_apply' _ hm, h1, h2] at he

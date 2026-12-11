@@ -18,8 +18,8 @@ private lemma cform {x : ℝ} (hx : 0 < x) : c x = 1 + 2/(Real.exp (2*x)-1) := b
   have h := Real.exp_pos x
   have h' : 1 < Real.exp x := Real.one_lt_exp_iff.mpr hx
   rw [c, Real.cosh_eq, Real.sinh_eq, two_mul, Real.exp_add, Real.exp_neg]
-  have hn : Real.exp x ^ 2 - 1 ≠ 0 := by nlinarith [sq_nonneg (Real.exp x-1)]
-  field_simp <;> ring_nf <;> field_simp [hn, show -1 + Real.exp x ^ 2 ≠ 0 by linarith] <;> ring
+  have hn : Real.exp x ^ 2 - 1 ≠ 0 := by nlinarith
+  grind
 
 private lemma cone {x : ℝ} (hx : 0 < x) : 1 < c x := by
   rw [cform hx]; have := Real.one_lt_exp_iff.mpr (show 0 < 2*x by positivity); linarith [div_pos (by norm_num : (0:ℝ)<2) (sub_pos.mpr this)]
@@ -35,7 +35,7 @@ private lemma canti {x y : ℝ} (hx : 0 < x) (h : x ≤ y) : c y ≤ c x := by
 private lemma rad {a x : ℝ} (ha : 4 ≤ a) (hx : 0 < x) : 0 < (c x)^2 - 4/a := by
   have := cone hx
   have : 4/a ≤ 1 := (div_le_one (by linarith)).2 ha
-  nlinarith [sq_nonneg (c x-1)]
+  nlinarith
 
 private lemma fanti {a x y : ℝ} (ha : 4 ≤ a) (hx : 0 < x) (h : x ≤ y) : f a y ≤ f a x := by
   have hc := canti hx h
@@ -69,7 +69,7 @@ private lemma existsF {a : ℝ} (ha : 4 ≤ a) : ∃ x, 0 < x ∧ x = f a x := b
     apply ContinuousAt.continuousWithinAt
     unfold f c; fun_prop (disch := assumption)
   obtain ⟨x,hx,he⟩ := intermediate_value_Icc' (show a/2 ≤ a by linarith) cont (show (0:ℝ) ∈ Set.Icc (f a a-a) (f a (a/2)-a/2) from ⟨by linarith [fend ha],low⟩)
-  exact ⟨x,by have := hx.1; linarith,by change f a x - x = 0 at he; linarith⟩
+  grind
 
 private lemma orderF {a b x y : ℝ} (ha : 4 ≤ a) (hab : a < b) (hx : 0 < x) (hy : 0 < y) (ex : x = f a x) (ey : y = f b y) : x < y := by
   by_contra! hh
@@ -94,7 +94,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2103_15204.main := by
     have he : x = f a x := ex.trans (rew hq).symm
     have hc := cone hx
     have hr := Real.sqrt_pos.2 (rad ha hx)
-    have h1 : a/2 < a/2*c x := by nlinarith [mul_pos (show 0 < a by linarith) (sub_pos.mpr hc)]
+    have h1 : a/2 < a/2*c x := by nlinarith
     have h2 : a/2*c x < x := by unfold f at he; nlinarith [mul_pos (show 0 < a by linarith) hr]
     have h3 : x < a := by by_contra! hh; linarith [fanti ha (show 0 < a by linarith) hh, fend ha]
     have hs := Real.sq_sqrt (rad ha hx).le
@@ -105,8 +105,8 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2103_15204.main := by
         have hi : 4/a ≤ 1 := (div_le_one (by linarith)).2 ha
         nlinarith [mul_nonneg (sub_nonneg.mpr hi) (show 0 ≤ 4/a by exact div_nonneg (by norm_num) (by linarith)), sq_nonneg (c x-1)]
       unfold f at he
-      have hi : a*(4/a)=4 := by field_simp [show a ≠ 0 by linarith]
-      nlinarith [mul_nonneg (show 0 ≤ a by linarith) (sub_nonneg.mpr hroot), mul_pos (show 0 < a by linarith) (sub_pos.mpr hc)]
+      have hi : a*(4/a)=4 := by grind
+      nlinarith
     have k : (1+q)^2/(2*q) = a/2 := by dsimp [a,A]; ring
-    have j : q+1/q = a-2 := by dsimp [a,A]; field_simp; ring
+    have j : q+1/q = a-2 := by grind
     rw [k,j]; exact ⟨h1,h2,h3,h4⟩

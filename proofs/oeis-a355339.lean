@@ -63,14 +63,7 @@ theorem c_rec' (n : ℕ) (k : ℤ) :
     by_cases h1 : k = 2
     · subst h1
       decide
-    · by_cases h2 : k = -2
-      · subst h2
-        decide
-      · have h3 : ¬ (k - 2 = 0) := by omega
-        have h4 : ¬ (k + 2 = 0) := by omega
-        have h5 : ¬ (k = -2 ∨ k = 2) := by omega
-        rw [if_neg h3, if_neg h4, if_neg h5]
-        simp
+    · grind
   | succ n => exact c_rec n k
 
 /-- The doubling identities. In the ring of Laurent polynomials over the field with two elements,
@@ -88,10 +81,8 @@ theorem dbl (n : ℕ) :
       show c 0 j = c 0 k
       rw [c_zero, c_zero]
       by_cases hk : k = 0
-      · have hj : j = 0 := by omega
-        rw [if_pos hk, if_pos hj]
-      · have hj : ¬ j = 0 := by omega
-        rw [if_neg hk, if_neg hj]
+      · grind
+      · grind
     · intro j k k' h _
       show c 0 j = 0 + 0
       have hj : ¬ j = 0 := by omega
@@ -101,17 +92,8 @@ theorem dbl (n : ℕ) :
       show c 1 j = c 0 k1 + c 0 k2
       rw [c_one, c_zero, c_zero]
       by_cases h1 : k1 = 0
-      · have e1 : j = -2 ∨ j = 2 := by omega
-        have e2 : ¬ k2 = 0 := by omega
-        rw [if_pos e1, if_pos h1, if_neg e2]
-        simp
-      · by_cases h2 : k2 = 0
-        · have e1 : j = -2 ∨ j = 2 := by omega
-          rw [if_pos e1, if_neg h1, if_pos h2]
-          simp
-        · have e1 : ¬ (j = -2 ∨ j = 2) := by omega
-          rw [if_neg e1, if_neg h1, if_neg h2]
-          simp
+      · grind
+      · grind
     · intro j k h
       show c 1 j = 0
       have e1 : ¬ (j = -2 ∨ j = 2) := by omega
@@ -124,7 +106,7 @@ theorem dbl (n : ℕ) :
         d3 (j + 2) k (k + 2) (by omega) (by omega),
         d2 (j - 1) (k - 1) k (by omega) (by omega),
         d2 (j + 1) k (k + 1) (by omega) (by omega), c_rec' n k]
-      linear_combination two (c n k) + two (cp n k)
+      grind
     have e2 : ∀ j k k' : ℤ, j = 2 * k + 1 → k' = k + 1 →
         c (2 * n + 2) j = c n k + c n k' := by
       intro j k k' h h'
@@ -146,7 +128,7 @@ theorem dbl (n : ℕ) :
         e2 (j + 2) (k + 1) (k + 2) (by omega) (by omega),
         d3 (j - 1) (k - 1) (k + 1) (by omega) (by omega),
         d3 (j + 1) k (k + 2) (by omega) (by omega)]
-      linear_combination two (c n (k - 1)) + two (c n k) + two (c n (k + 1)) + two (c n (k + 2))
+      grind
     exact ⟨e1, e2, e3, e4⟩
 
 theorem T (n : ℕ) :
@@ -162,20 +144,15 @@ theorem T (n : ℕ) :
         · show c 0 0 = 1
           rw [c_zero]
           simp
-        · show c 0 (-1) = c 0 1
-          rw [c_zero, c_zero]
-          simp
-        · show c 0 1 = 1 ↔ 0 < 0 ∧ ∃ r : ℕ, 0 + 2 = 2 ^ r
-          rw [c_zero]
-          simp
+        · rfl
+        · tauto
       | succ m =>
         obtain ⟨a0, a1, a2⟩ := ih m (by omega)
         obtain ⟨b0, _, _⟩ := ih (m + 1) (by omega)
         obtain ⟨d1, d2, d3, d4⟩ := dbl (m + 1)
         subst hm
         have hm1 : ¬ (m + 1 = 0) := by omega
-        have f0 : c (2 * (m + 1)) 0 = 0 := by
-          rw [d1 0 0 (by norm_num), b0, if_neg hm1]
+        have f0 : c (2 * (m + 1)) 0 = 0 := by grind
         have f1 : c (2 * (m + 1)) 1 = c m 0 + c m 1 := d2 1 0 1 (by norm_num) (by norm_num)
         have fm : c (2 * (m + 1)) (-1) = c m (-1) + c m 0 :=
           d2 (-1) (-1) 0 (by norm_num) (by norm_num)
@@ -212,9 +189,7 @@ theorem T (n : ℕ) :
       subst hm
       have f1 : c (2 * m + 1) 1 = 0 := d4 1 0 (by norm_num)
       have fm : c (2 * m + 1) (-1) = 0 := d4 (-1) (-1) (by norm_num)
-      have f0 : c (2 * m + 1) 0 = 0 := by
-        rw [d3 0 (-1) 1 (by norm_num) (by norm_num), a1]
-        exact two _
+      have f0 : c (2 * m + 1) 0 = 0 := by grind
       have hn : ¬ (2 * m + 1 = 0) := by omega
       refine ⟨?_, ?_, ?_⟩
       · rw [f0, if_neg hn]
@@ -248,6 +223,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a355339.main := by
   constructor
   · rintro ⟨_, _, h⟩
     exact t1.mp h
-  · intro h
-    have hn : ¬ (n = 0) := by omega
-    exact ⟨by rw [t0, if_neg hn], t1.mpr h, t1.mpr h⟩
+  · grind

@@ -16,7 +16,7 @@ open OMA.S_oeis_a308727
 lemma ds_pow (j : ℕ) : ds (10^j) = 1 := by
   unfold ds
   have hd := Nat.digits_base_pow_mul (b := 10) (k := j) (m := 1) (by decide) (by decide)
-  simpa using congrArg List.sum hd
+  simp_all
 
 lemma ds_block {L j : ℕ} (hj : j < L) (x : ℕ) :
     ds (10^j + 10^L*x) = ds x+1 := by
@@ -69,9 +69,9 @@ lemma blockSet_spec (L d : ℕ) :
       refine ⟨(ds_block hj' y).trans (by rw [hs]),?_⟩
       have hlo : (10:ℕ)^j < 10^L := Nat.pow_lt_pow_right (by decide) hj'
       calc
-        10^j + 10^L*y < 10^L*(y+1) := by rw [Nat.mul_succ]; omega
+        10^j + 10^L*y < 10^L*(y+1) := by grind
         _ ≤ 10^L * 10^(L*d) := Nat.mul_le_mul_left _ hl
-        _ = _ := by rw [Nat.mul_succ,pow_add]; ac_rfl
+        _ = _ := by ring
 
 lemma ds_le_digits (x : ℕ) : ds x ≤ 9*(Nat.digits 10 x).length := by
   have aux (l : List ℕ) (h : ∀ a ∈ l, a ≤ 9) : l.sum ≤ 9*l.length := by
@@ -102,15 +102,15 @@ lemma square_path (a d : ℕ) (hd : 0 < d) :
       rw [Nat.mul_mod]; rcases Nat.mod_two_eq_zero_or_one x with h|h <;> rw [h]
     by_cases h : (n+5)%2 = z%2
     · exact ⟨n+6,by omega,le_rfl,by rw [hpar]; omega⟩
-    · exact ⟨n+5,le_rfl,by omega,by rw [hpar]; exact h⟩
+    · aesop
   have hb1 := Nat.mul_self_le_mul_self hlo
   have hb2 := Nat.mul_self_le_mul_self hhi
-  have hzlt : z < b*b := by nlinarith only [hb1,hn',Nat.zero_le n]
+  have hzlt : z < b*b := by grind
   let r := (b*b-z)/2
   have hrem : (b*b-z)%2=1 := by omega
   have hr : z+2*r+1=b*b := by dsimp [r]; omega
-  have hrlo : 3*n+8 ≤ r := by nlinarith only [hr,hn',hb1,Nat.zero_le n]
-  have hrhi : r ≤ 6*n+18 := by nlinarith only [hr,hn,hb2]
+  have hrlo : 3*n+8 ≤ r := by grind
+  have hrhi : r ≤ 6*n+18 := by grind
   have hrrlo := Nat.mul_self_le_mul_self hrlo
   have hrrhi := Nat.mul_self_le_mul_self hrhi
   have hdz : d ≤ z := by dsimp [z]; omega
@@ -119,11 +119,11 @@ lemma square_path (a d : ℕ) (hd : 0 < d) :
   let s := b*b-a
   let t := r*r-d
   have hs : s+a=b*b := by dsimp [s]; omega
-  have ht : t+d=r*r := by dsimp [t]; apply Nat.sub_add_cancel; nlinarith only [hdz,hn',hrrlo,Nat.zero_le n]
+  have ht : t+d=r*r := by grind
   have hspos : 0 < s := by omega
-  have hst : s ≤ t := by nlinarith only [hs,ht,hdz,hn',hb2,hrrlo,Nat.zero_le n,Nat.zero_le a]
+  have hst : s ≤ t := by grind
   have hzbd : z+1 ≤ (a+2)*d := by dsimp [z]; nlinarith only [Nat.mul_le_mul_left a hd, hd]
-  have htb : t ≤ 1000*(z+1) := by nlinarith only [ht,hrrhi,hn,hnlin,Nat.zero_le d,Nat.zero_le z]
+  have htb : t ≤ 1000*(z+1) := by grind
   refine ⟨s,t,hspos,hst,by nlinarith only [htb,Nat.mul_le_mul_left 1000 hzbd],
     ⟨b,hs⟩, ⟨r+1,?_⟩, ⟨r,by omega⟩⟩
   dsimp [z] at hr
@@ -134,10 +134,7 @@ lemma small_neighbor {d K : ℕ} (hd : d ≤ 9*(100*(K+1)^2)) :
   let n := d.sqrt
   have hn : n*n ≤ d := Nat.sqrt_le _
   have hn' : d < (n+1)*(n+1) := Nat.lt_succ_sqrt _
-  have hbound : n ≤ 30*(K+1) := by
-    by_contra! h
-    have h' := Nat.mul_self_le_mul_self h
-    nlinarith
+  have hbound : n ≤ 30*(K+1) := by nlinarith
   let t := (n+1)*(n+1)-d
   have he : t+d = (n+1)*(n+1) := by dsimp [t]; omega
   have ht : t ≤ 2*n+1 := by nlinarith
@@ -159,19 +156,14 @@ private lemma mem_terms {k x : ℕ} : x ∈ terms k ↔ ∃ i ≤ k, x=value i :
     change x ∈ value (k+1) :: terms k ↔ _
     rw [List.mem_cons,ih]
     constructor
-    · rintro (h | ⟨i,hi,h⟩)
-      · exact ⟨k+1,le_rfl,h⟩
-      · exact ⟨i,by omega,h⟩
-    · rintro ⟨i,hi,h⟩
-      obtain hlt | rfl := lt_or_eq_of_le hi
-      · exact Or.inr ⟨i,by omega,h⟩
-      · exact Or.inl h
+    · grind
+    · grind
 
 private lemma step (k : ℕ) : 0 < value (k+1) ∧ value (k+1) ∉ terms k ∧ P (value k) (value (k+1)) := by
   apply Nat.sInf_mem (s := {m : ℕ | 0 < m ∧ m ∉ terms k ∧ P (value k) m})
   let D := ds (value k)
   let t := (D+1)^2-D
-  have hsq : D+t=(D+1)*(D+1) := by dsimp [t]; rw [Nat.add_sub_of_le (by nlinarith),pow_two]
+  have hsq : D+t=(D+1)*(D+1) := by grind
   have ht : 0<t := by nlinarith
   let L := (terms k).length+2
   have hspec := blockSet_spec L t
@@ -246,7 +238,7 @@ private lemma propagate {y d K : ℕ} (hy : 0<y) (hm : Missing y) (hd : 0<d)
     intro x z heq
     have eqv : value (ix x+1) = value (ix z+1) := congrArg Fin.val heq
     have hix : ix x=ix z := Nat.succ.inj (value_injective eqv)
-    exact Subtype.ext ((hv x).symm.trans (hix ▸ hv z))
+    grind
   have hle := Fintype.card_le_of_injective f hinj
   have hle' : (blockSet L d).card ≤ y+1 := by simpa [S] using hle
   rw [hcard] at hle'
@@ -313,7 +305,7 @@ private lemma index_value (k : ℕ) : a (k+1)=value k := by
 private lemma bijective : Set.BijOn a {n : ℕ | 1 ≤ n} {m : ℕ | 1 ≤ m} := by
   refine ⟨?_,?_,?_⟩
   · rintro (_|n) hn
-    · exact False.elim (by exact Nat.not_succ_le_zero 0 hn)
+    · grind
     · exact (index_value n) ▸ value_pos n
   · rintro (_|i) hi (_|j) hj h
     all_goals first | exact False.elim (Nat.not_succ_le_zero 0 hi) |

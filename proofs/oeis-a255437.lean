@@ -31,9 +31,7 @@ theorem blk_ns (k j : ℕ) (hj1 : 1 ≤ j) (hj2 : j ≤ k + k) : blk (k * k + j)
 theorem blk_len_pos (m : ℕ) (hm : 1 ≤ m) : 1 ≤ (blk m).length := by
   unfold blk
   split_ifs
-  · rw [List.length_map, List.length_range]
-    have := Nat.sqrt_pos.mpr (show 0 < m by omega)
-    omega
+  · grind
   · simp
 
 theorem len_ge (M : ℕ) : M ≤ (pre M).length := by
@@ -69,14 +67,6 @@ theorem a_eq (i M : ℕ) (hi : 1 ≤ i) (hiM : i ≤ (pre M).length) :
   · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le h
     rw [getD_pre_add M j (M + j - 1) (by omega)]
 
-theorem getD_mem (l : List ℕ) (t : ℕ) (ht : t < l.length) : l.getD t 0 ∈ l := by
-  rw [List.getD_eq_getElem _ _ ht]
-  exact List.getElem_mem ht
-
-theorem getD_single (x t : ℕ) (ht : t = 0) : [x].getD t 0 = x := by
-  subst ht
-  exact List.getD_cons_zero
-
 theorem len_ns (k j : ℕ) (hj : j ≤ k + k) :
     (pre (k * k + j)).length = (pre (k * k)).length + j := by
   induction j with
@@ -105,21 +95,15 @@ theorem mem_pre (M x : ℕ) (h : x ∈ pre M) : ∃ m, 1 ≤ m ∧ m ≤ M ∧ x
   rw [List.mem_flatMap] at h
   obtain ⟨i, hi, hx⟩ := h
   have hiM := List.mem_range.mp hi
-  exact ⟨i + 1, by omega, by omega, hx⟩
+  grind
 
 theorem mem_blk (m x : ℕ) (h : x ∈ blk m) :
     (Nat.sqrt m * Nat.sqrt m = m ∧ ∃ j, j < Nat.sqrt m ∧ x = 2 * j + 1) ∨
     (Nat.sqrt m * Nat.sqrt m ≠ m ∧ x = m) := by
   unfold blk at h
   by_cases hs : Nat.sqrt m * Nat.sqrt m = m
-  · rw [if_pos hs] at h
-    left
-    refine ⟨hs, ?_⟩
-    simp only [List.mem_map, List.mem_range] at h
-    obtain ⟨j, hj, hjx⟩ := h
-    exact ⟨j, hj, hjx.symm⟩
-  · rw [if_neg hs, List.mem_singleton] at h
-    exact Or.inr ⟨hs, h⟩
+  · aesop
+  · grind
 
 theorem decomp (K : ℕ) : pre ((K + 1) * (K + 1)) =
     (pre (K * K + (K + K)) ++ (List.range K).map (fun j => 2 * j + 1)) ++ [2 * K + 1] := by
@@ -141,9 +125,7 @@ theorem noq (K r x : ℕ) (hr : r * r = 2 * K + 1)
     · intro hq
       apply hns
       rw [← hxm', hq, ← hr, Nat.sqrt_eq]
-  · simp only [List.mem_map, List.mem_range] at hx
-    obtain ⟨j, hj, hjx⟩ := hx
-    omega
+  · grind
 
 end S08A255437
 
@@ -171,15 +153,14 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a255437.main := by
     intro x hx
     rw [hX] at hx
     exact noq K (2 * n + 1) x hr hx
-  have hlen : (pre ((K + 1) * (K + 1))).length = X.length + 1 := by
-    rw [hD, List.length_append, List.length_singleton]
+  have hlen : (pre ((K + 1) * (K + 1))).length = X.length + 1 := by grind
   have hA : A068722 n = X.length + 1 := by omega
   rw [hq]
   refine ⟨?_, ?_⟩
   · rw [a_eq (A068722 n) ((K + 1) * (K + 1)) (by omega) (by omega), hD,
       List.getD_append_right X [2 * K + 1] 0 (A068722 n - 1) (by omega)]
-    exact getD_single (2 * K + 1) (A068722 n - 1 - X.length) (by omega)
+    simp_all
   · intro i hi1 hi2
     rw [a_eq i ((K + 1) * (K + 1)) hi1 (by omega), hD,
       List.getD_append X [2 * K + 1] 0 (i - 1) (by omega)]
-    exact hXq _ (getD_mem X (i - 1) (by omega))
+    grind

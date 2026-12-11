@@ -18,7 +18,7 @@ theorem a_alt (n : ℕ) : a n = ∏ j ∈ Finset.range (n + 1), (1 + Nat.choose 
   rw [a, ← Finset.prod_range_reflect (fun j => 1 + Nat.choose (2 * j) j) (n + 1)]
   apply Finset.prod_congr rfl
   intro k _
-  rw [show n + 1 - 1 - k = n - k by omega]
+  rfl
 
 theorem a_succ (n : ℕ) : a (n + 1) = a n * (1 + Nat.choose (2 * (n + 1)) (n + 1)) := by
   rw [a_alt, a_alt, Finset.prod_range_succ]
@@ -29,10 +29,8 @@ theorem count_mul_le_sum (p : ℕ) (l : List ℕ) : l.count p * p ≤ l.sum := b
   | cons x t ih =>
     rw [List.count_cons, List.sum_cons]
     by_cases h : x = p
-    · rw [if_pos (show (x == p) = true by simp [h]), add_mul, one_mul, h]
-      omega
-    · rw [if_neg (show ¬ (x == p) = true by simpa using h), add_zero]
-      omega
+    · grind
+    · grind
 
 theorem sum_counts (l : List ℕ) (h : ∀ x ∈ l, x = 1 ∨ x = 2 ∨ x = 3) :
     l.sum = l.count 1 + 2 * l.count 2 + 3 * l.count 3 := by
@@ -41,15 +39,9 @@ theorem sum_counts (l : List ℕ) (h : ∀ x ∈ l, x = 1 ∨ x = 2 ∨ x = 3) :
   | cons x t ih =>
     have ht := ih (fun y hy => h y (List.mem_cons_of_mem x hy))
     rcases h x List.mem_cons_self with rfl | rfl | rfl
-    · rw [List.sum_cons, List.count_cons_self, List.count_cons_of_ne (show (1 : ℕ) ≠ 2 by decide),
-        List.count_cons_of_ne (show (1 : ℕ) ≠ 3 by decide)]
-      omega
-    · rw [List.sum_cons, List.count_cons_of_ne (show (2 : ℕ) ≠ 1 by decide), List.count_cons_self,
-        List.count_cons_of_ne (show (2 : ℕ) ≠ 3 by decide)]
-      omega
-    · rw [List.sum_cons, List.count_cons_of_ne (show (3 : ℕ) ≠ 1 by decide),
-        List.count_cons_of_ne (show (3 : ℕ) ≠ 2 by decide), List.count_cons_self]
-      omega
+    · grind
+    · grind
+    · grind
 
 theorem len_counts (l : List ℕ) (h : ∀ x ∈ l, x = 1 ∨ x = 2 ∨ x = 3) :
     l.length = l.count 1 + l.count 2 + l.count 3 := by
@@ -58,15 +50,9 @@ theorem len_counts (l : List ℕ) (h : ∀ x ∈ l, x = 1 ∨ x = 2 ∨ x = 3) :
   | cons x t ih =>
     have ht := ih (fun y hy => h y (List.mem_cons_of_mem x hy))
     rcases h x List.mem_cons_self with rfl | rfl | rfl
-    · rw [List.length_cons, List.count_cons_self, List.count_cons_of_ne (show (1 : ℕ) ≠ 2 by decide),
-        List.count_cons_of_ne (show (1 : ℕ) ≠ 3 by decide)]
-      omega
-    · rw [List.length_cons, List.count_cons_of_ne (show (2 : ℕ) ≠ 1 by decide), List.count_cons_self,
-        List.count_cons_of_ne (show (2 : ℕ) ≠ 3 by decide)]
-      omega
-    · rw [List.length_cons, List.count_cons_of_ne (show (3 : ℕ) ≠ 1 by decide),
-        List.count_cons_of_ne (show (3 : ℕ) ≠ 2 by decide), List.count_cons_self]
-      omega
+    · grind
+    · grind
+    · grind
 
 theorem charac (N : ℕ) (hN : 0 < N) (l : List ℕ) (hpos : ∀ x ∈ l, 0 < x) (hsum : l.sum = 3 * N)
     (h1 : ∀ p ∈ l, N ≤ l.count p) (h2 : ∃ p ∈ l, l.count p = N) :
@@ -77,12 +63,8 @@ theorem charac (N : ℕ) (hN : 0 < N) (l : List ℕ) (hpos : ∀ x ∈ l, 0 < x)
     have e2 := count_mul_le_sum x l
     have e3 : N * x ≤ l.count x * x := Nat.mul_le_mul_right x e1
     have e4 : N * x ≤ N * 3 := by omega
-    exact Nat.le_of_mul_le_mul_left e4 hN
-  have h123 : ∀ x ∈ l, x = 1 ∨ x = 2 ∨ x = 3 := by
-    intro x hx
-    have f1 := hle x hx
-    have f2 := hpos x hx
-    omega
+    simp_all
+  have h123 : ∀ x ∈ l, x = 1 ∨ x = 2 ∨ x = 3 := by grind
   have hs := sum_counts l h123
   have hlen := len_counts l h123
   by_cases h3 : 3 ∈ l
@@ -94,45 +76,10 @@ theorem charac (N : ℕ) (hN : 0 < N) (l : List ℕ) (hpos : ∀ x ∈ l, 0 < x)
     refine ⟨by omega, ?_⟩
     intro b hb
     rcases h123 b hb with hb1 | hb2 | hb3
-    · rw [hb1] at hb
-      have f3 := List.count_pos_iff.mpr hb
-      omega
-    · rw [hb2] at hb
-      have f3 := List.count_pos_iff.mpr hb
-      omega
+    · grind
+    · grind
     · exact hb3
-  · right
-    have hc3 : l.count 3 = 0 := List.count_eq_zero.mpr h3
-    have h12 : ∀ x ∈ l, x = 1 ∨ x = 2 := by
-      intro x hx
-      rcases h123 x hx with hx1 | hx2 | hx3
-      · exact Or.inl hx1
-      · exact Or.inr hx2
-      · rw [hx3] at hx
-        exact absurd hx h3
-    refine ⟨h12, ?_⟩
-    obtain ⟨p, hp, hpN⟩ := h2
-    by_cases h1m : 1 ∈ l
-    · by_cases h2m : 2 ∈ l
-      · have f1 := h1 1 h1m
-        have f2 := h1 2 h2m
-        constructor
-        · omega
-        · omega
-      · have hc2 : l.count 2 = 0 := List.count_eq_zero.mpr h2m
-        rcases h12 p hp with hp1 | hp2
-        · rw [hp1] at hpN
-          exfalso
-          omega
-        · rw [hp2] at hp
-          exact absurd hp h2m
-    · have hc1 : l.count 1 = 0 := List.count_eq_zero.mpr h1m
-      rcases h12 p hp with hp1 | hp2
-      · rw [hp1] at hp
-        exact absurd hp h1m
-      · rw [hp2] at hpN
-        exfalso
-        omega
+  · grind
 
 /-- The lists with u ones and v twos and no other entries. -/
 def W : ℕ → ℕ → Finset (List ℕ)
@@ -242,12 +189,9 @@ theorem A244174_succ (n : ℕ) : A244174 (n + 1) = 1 + Nat.choose (2 * (n + 1)) 
       exact charac (n + 1) hN c.blocks (fun x hx => c.blocks_pos hx) c.blocks_sum hc1 hc2
     · rintro (rfl | ⟨h12, hc1, hc2⟩)
       · refine ⟨⟨List.replicate (n + 1) 3, fun {i} hi => ?_, ?_⟩, ⟨?_, ?_⟩, rfl⟩
-        · rw [List.eq_of_mem_replicate hi]
-          norm_num
+        · grind
         · rw [List.sum_replicate_nat, Nat.mul_comm]
-        · intro p hp
-          rw [List.eq_of_mem_replicate hp]
-          simp
+        · simp
         · exact ⟨3, by simp, by simp⟩
       · have h123 : ∀ x ∈ l, x = 1 ∨ x = 2 ∨ x = 3 := fun x hx =>
           (h12 x hx).elim Or.inl (fun h => Or.inr (Or.inl h))
@@ -258,9 +202,7 @@ theorem A244174_succ (n : ℕ) : A244174 (n + 1) = 1 + Nat.choose (2 * (n + 1)) 
           hc1⟩⟩, rfl⟩
         · rcases h12 i hi with h | h <;> omega
         · omega
-        · intro p hp
-          show n + 1 ≤ l.count p
-          rcases h12 p hp with h | h <;> rw [h] <;> omega
+        · grind
   rw [A244174, if_neg (show n + 1 ≠ 0 by omega), ← Finset.card_map (blocksEmb (3 * (n + 1))), hset,
     Finset.card_insert_of_notMem, card_W, show n + 1 + (n + 1) = 2 * (n + 1) by ring]
   · omega

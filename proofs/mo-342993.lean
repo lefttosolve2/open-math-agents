@@ -6,7 +6,7 @@ open Polynomial Matrix OMA.S_mo_342993
 private lemma cvan {K : Type} [Field K] {a : K} {s t : ℕ} {f : K[X]}
     (hf : (X - C a) ^ s ∣ f) (ht : t < s) : (taylor a f).coeff t = 0 := by
   obtain ⟨g, rfl⟩ := hf
-  have htx : taylor a (X - C a) = X := by rw [map_sub, taylor_X, taylor_C]; ring
+  have htx : taylor a (X - C a) = X := by simp
   rw [taylor_mul, taylor_pow, htx, coeff_X_pow_mul']
   simp [show ¬ s ≤ t by omega]
 
@@ -22,7 +22,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_342993.main := by
     have hcdeg : (cardinalPoly x s i t.1).natDegree < k * s := by
       unfold cardinalPoly; rw [← hdeg]
       refine natDegree_modByMonic_lt _ hmon fun h1 => ?_
-      rw [h1, natDegree_one] at hdeg; have := Nat.mul_pos hk hs; omega
+      aesop
     have heval : (∑ r : Fin (k * s), (cardinalPoly x s i t.1).coeff r.1 *
         ((r.1.choose t'.1 : K) * (x i') ^ (r.1 - t'.1))) =
         (taylor (x i') (cardinalPoly x s i t.1)).coeff t'.1 := by
@@ -47,13 +47,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_342993.main := by
         rw [dvd_iff_isRoot, IsRoot, eval_sub, eval_one, hloc1, sub_self]
       have hsp : (X - C (x i)) ^ t.1 * (1 - (1 - localFactor x s i) ^ s) =
           (X - C (x i)) ^ t.1 - (X - C (x i)) ^ t.1 * (1 - localFactor x s i) ^ s := by ring
-      have htx : taylor (x i) (X - C (x i)) = X := by rw [map_sub, taylor_X, taylor_C]; ring
+      have htx : taylor (x i) (X - C (x i)) = X := by simp
       rw [hsp, map_sub, coeff_sub, cvan (dvd_mul_of_dvd_right (pow_dvd_pow_of_dvd hroot s) _) t'.isLt,
         sub_zero, taylor_pow, htx, coeff_X_pow, Matrix.one_apply]
       by_cases ht : t = t'
       · subst ht; simp
-      · have hv : t'.1 ≠ t.1 := fun h => ht (Fin.ext h.symm)
-        simp [ht, hv]
+      · grind
     · have hdvd_loc : (X - C (x i')) ^ s ∣ localFactor x s i := by
         unfold localFactor; dsimp only
         exact Dvd.dvd.mul_left
@@ -65,5 +64,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_342993.main := by
   have hr : confluent x s * inverseFormula x s = 1 :=
     (Matrix.mul_eq_one_comm_of_card_eq (Fin s × Fin k) (Fin (k * s)) K
       (by simp [Nat.mul_comm])).mp hl
-  exact ⟨hl, hr, fun b v => ⟨fun h => by rw [← h, mulVec_mulVec, hl, one_mulVec],
-    fun h => by rw [h, mulVec_mulVec, hr, one_mulVec]⟩⟩
+  aesop
