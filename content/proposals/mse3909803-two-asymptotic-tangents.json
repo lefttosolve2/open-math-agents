@@ -1,0 +1,18 @@
+{
+  "id": "mse3909803-two-asymptotic-tangents",
+  "title": "Do points between a convex graph and its two asymptotes have exactly two tangents?",
+  "statement": "Let $f:\\mathbb R\\to\\mathbb R$ be twice differentiable and convex. Suppose $f(t)-(a_-t+b_-)\\to0$ as $t\\to-\\infty$ and $f(t)-(a_+t+b_+)\\to0$ as $t\\to+\\infty$. Is the following equivalence true?\nEvery point $(c,d)$ above both asymptotes and below the graph at $c$ lies on exactly two distinct lines tangent to the graph if and only if\n$$\\lim_{t\\to-\\infty}t(a_--f'(t))=0,\\qquad \\lim_{t\\to+\\infty}t(a_+-f'(t))=0.$$",
+  "why_open": "The original conjecture contains an attempted proof and has no answers. That argument counts tangent contact points and invokes strictly positive curvature, while the stated assumption is convexity. No proof settling the stated equivalence was found.",
+  "references": [
+    "https://math.stackexchange.com/questions/3909803"
+  ],
+  "fields": [
+    "Analysis",
+    "Geometry"
+  ],
+  "authors": [
+    "John Kall"
+  ],
+  "year": 2020,
+  "proposer": "JJYYY-JJY"
+}
