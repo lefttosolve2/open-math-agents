@@ -37,6 +37,10 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Logic.Equiv.Defs
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Data.Nat.Find
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 50000 in
+section
 
 /-
 MO155531. Partition perfect matchings into alignment-balanced triples.
@@ -289,9 +293,6 @@ theorem active_card_add_closed {n : ℕ} (M : Matching n) (p : ℕ) :
       exact ⟨⟨hi.1, hlt⟩, hi.2⟩
   rw [← h, Nat.add_comm]
   exact Finset.card_filter_add_card_filter_not _
-theorem partner_mem_active_at_close {n : ℕ} (M : Matching n) (j : Fin (2*n))
-    (hj : M.1 j < j) : M.1 j ∈ active M j := by
-  simp [active, (M.2 j).1, hj]
 end OMA.S_mo_155531
 namespace MO155531ScanDP
 def PureMatch (α : Type*) :=
@@ -689,7 +690,6 @@ noncomputable instance scoreFintype {α : Type*} [LinearOrder α] [Fintype α]
   infer_instance
 section
 open scoped Classical
-set_option maxHeartbeats 450000 in
 theorem stubCard_step {α : Type*} [LinearOrder α] [Fintype α]
     (S : α → Prop) (p : α) (hp : ¬ S p)
     (hmin : ∀ x, ¬ S x → p ≤ x) (d k : ℕ) :
@@ -855,7 +855,6 @@ private theorem stub_hist_base {α : Type*} [LinearOrder α] [Fintype α]
     rw [Fintype.card_eq_zero_iff.mpr he]
     simp [count, ha]
 universe u
-set_option maxHeartbeats 650000 in
 theorem stub_histogram (s : ℕ) :
     ∀ (α : Type u) [LinearOrder α] [Fintype α], ∀ (S : α → Prop) (d k : ℕ),
     futureCard S = s →
@@ -1091,10 +1090,6 @@ theorem fwd_invalid (u d k : ℕ) (h : u<d) : fwd u d k = 0 := by
       cases d with
       | zero => omega
       | succ d => rw [fwd,if_neg (by omega)]
-theorem fwd_zero_closes (u k : ℕ) : fwd u 0 k = if k=0 then 1 else 0 := by
-  induction u with
-  | zero => rw [fwd]
-  | succ u ih => rw [fwd,ih]
 theorem fwd_suffix (t : ℕ) :
     ∀ u d k : ℕ, u+d=t → d≤u →
       count (u+d) (u-d) 0 k = (u-d).factorial*fwd u d k := by
@@ -1281,10 +1276,6 @@ def partialRow (pw old : Array ℕ) (u : ℕ) : ℕ → Array ℕ
 def packedRow (pw : Array ℕ) : ℕ → Array ℕ
   | 0 => #[1]
   | u+1 => partialRow pw (packedRow pw u) (u+1) (u+1)
-theorem packedRow_step (pw : Array ℕ) (u : ℕ) (q : Array ℕ)
-    (hq : packedRow pw u=q) :
-    packedRow pw (u+1)=partialRow pw q (u+1) (u+1) := by
-  rw [packedRow,hq]
 @[simp] theorem partialRow_size (pw old : Array ℕ) (u d : ℕ) :
     (partialRow pw old u d).size=d+1 := by
   induction d with
@@ -1338,61 +1329,12 @@ def bucketInsert (a : Array ℕ) (r : Row) : Array ℕ :=
   ((a.modify r.a (·+r.m)).modify r.b (·+r.m)).modify r.c (·+r.m)
 def buckets (K : ℕ) (rows : List Row) : Array ℕ :=
   rows.foldl bucketInsert (Array.replicate (K+1) 0)
-private theorem at0_add_bucket (ar : Array ℕ) (i k m : ℕ) (hk : k<ar.size) :
-    at0 (ar.modify i (·+m)) k = at0 ar k+(if i=k then m else 0) := by
-  unfold at0
-  rw [Array.getElem?_modify]
-  by_cases h : i=k
-  · subst i
-    rw [if_pos rfl,if_pos rfl,Array.getElem?_eq_getElem hk]
-    rfl
-  · rw [if_neg h,if_neg h,Nat.add_zero]
-private theorem bucketInsert_get (ar : Array ℕ) (r : Row) (k : ℕ) (hk : k<ar.size) :
-    at0 (bucketInsert ar r) k = at0 ar k+r.m*r.freq k := by
-  unfold bucketInsert
-  rw [at0_add_bucket _ _ _ _ (by simpa),at0_add_bucket _ _ _ _ (by simpa),at0_add_bucket _ _ _ _ hk]
-  unfold Row.freq
-  split_ifs <;> simp [Nat.mul_succ,Nat.add_assoc,Nat.add_comm]
-private theorem fold_bucket (rows : List Row) (ar : Array ℕ) (k : ℕ) (hk : k<ar.size) :
-    at0 (rows.foldl bucketInsert ar) k = at0 ar k+rowFrequency rows k := by
-  induction rows generalizing ar with
-  | nil => simp [rowFrequency]
-  | cons r rs ih =>
-      rw [List.foldl_cons,ih _ (by simpa only [bucketInsert,Array.size_modify]),bucketInsert_get _ _ _ hk]
-      simp [rowFrequency,Nat.add_assoc]
-theorem buckets_get (K k : ℕ) (rows : List Row) (hk : k≤K) :
-    at0 (buckets K rows) k=rowFrequency rows k := by
-  rw [buckets,fold_bucket _ _ _ (by simpa using Nat.lt_succ_of_le hk)]
-  simp [at0,hk]
 @[simp] theorem buckets_size (K : ℕ) (rows : List Row) : (buckets K rows).size=K+1 := by
   have H (l : List Row) (a : Array ℕ) : (l.foldl bucketInsert a).size=a.size := by
     induction l generalizing a with
     | nil => rfl
     | cons x xs ih => rw [List.foldl_cons,ih]; simp [bucketInsert]
   rw [buckets,H,Array.size_replicate]
-def powSquare (B : ℕ) : ℕ → ℕ
-  | 0 => B
-  | d+1 => let p := powSquare B d; p*p
-theorem powSquare_spec (B d : ℕ) : powSquare B d=B^(2^d) := by
-  induction d with
-  | zero => simp [powSquare]
-  | succ d ih => simp [powSquare,ih,pow_succ,pow_mul]
-def packDyadic (B : ℕ) (A : Array ℕ) : ℕ → ℕ → ℕ
-  | 0, o => at0 A o
-  | d+1, o => packDyadic B A d o + powSquare B d*packDyadic B A d (o+2^d)
-theorem packDyadic_eval (B : ℕ) (A : Array ℕ) (d o : ℕ) :
-    packDyadic B A d o=∑ j∈range (2^d), at0 A (o+j)*B^j := by
-  induction d generalizing o with
-  | zero => simp [packDyadic]
-  | succ d ih =>
-      rw [packDyadic,powSquare_spec,ih o,ih (o+2^d)]
-      rw [show (2 : ℕ)^(d+1)=2^d+2^d by rw [pow_succ]; omega]
-      rw [Finset.sum_range_add,Finset.mul_sum]
-      congr 1
-      apply Finset.sum_congr rfl
-      intro j _
-      rw [pow_add,←Nat.add_assoc]
-      ring
 noncomputable def rowPoly : List Row → Polynomial ℕ
   | [] => 0
   | r::rs => monomial r.a r.m + monomial r.b r.m + monomial r.c r.m + rowPoly rs
@@ -1408,55 +1350,6 @@ theorem rowPoly_eval_one (rows : List Row) : (rowPoly rows).eval 1 = 3*(rows.map
   | cons r rs ih =>
       simp only [rowPoly,eval_add,eval_monomial,one_pow,mul_one,ih,List.map_cons,List.sum_cons]
       omega
-theorem rowPoly_degree (K : ℕ) (rows : List Row) (hrows : ∀ r∈rows, r.a+r.b+r.c=K) :
-    (rowPoly rows).natDegree≤K := by
-  rw [natDegree_le_iff_coeff_eq_zero]
-  intro i hi
-  rw [rowPoly_coeff]
-  unfold rowFrequency
-  apply List.sum_eq_zero_iff.mpr
-  intro n hn
-  rcases List.mem_map.mp hn with ⟨r,hr,rfl⟩
-  have ht := hrows r hr
-  have hA : r.a≠i := by omega
-  have hB : r.b≠i := by omega
-  have hC : r.c≠i := by omega
-  simp [Row.freq,hA,hB,hC]
-theorem buckets_pack_eq (B K d : ℕ) (rows : List Row) (hK : K < 2^d)
-    (hrows : ∀ r∈rows, r.a+r.b+r.c=K) :
-    packDyadic B (buckets K rows) d 0=(rowPoly rows).eval B := by
-  have hdeg := rowPoly_degree K rows hrows
-  have hd : (rowPoly rows).natDegree < 2^d := hdeg.trans_lt hK
-  rw [packDyadic_eval,eval_eq_sum_range' hd]
-  apply Finset.sum_congr rfl
-  intro j hj
-  rw [Nat.zero_add]
-  by_cases hk : j≤K
-  · rw [buckets_get _ _ _ hk,rowPoly_coeff]
-  · rw [at0,Array.getElem?_eq_none (by rw [buckets_size]; omega),Option.getD_none,
-      coeff_eq_zero_of_natDegree_lt (by omega)]
-theorem packed_certificate_sound (B limit n d : ℕ) (rows : List Row)
-    (hb : 1<B) (hn : n≤limit) (hd : n.choose 2<2^d)
-    (hvalid : rows.all (fun r => decide (r.a+r.b+r.c=n.choose 2)) = true)
-    (hsize : 3*(rows.map Row.m).sum < B)
-    (hcount : at0 (packedRow (powers 1 limit) n) n < B)
-    (hpack : packDyadic B (buckets (n.choose 2) rows) d 0 =
-      at0 (packedRow (powers B limit) n) n) :
-    ∃ P : Finpartition (Finset.univ : Finset (OMA.S_mo_155531.Matching n)),
-      ∀ O ∈ P.parts, O.card = 3 ∧ ∑ M ∈ O, OMA.S_mo_155531.al M = n.choose 2 := by
-  have hv : ∀ r∈rows, r.a+r.b+r.c=n.choose 2 :=
-    fun r hr => of_decide_eq_true (List.all_eq_true.mp hvalid r hr)
-  rw [buckets_pack_eq _ _ _ _ hd hv,packedRow_eval B _ limit (powers_get B limit) n hn] at hpack
-  rw [←rowPoly_eval_one] at hsize
-  rw [packedRow_eval 1 _ limit (powers_get 1 limit) n hn] at hcount
-  have h := packed_poly_injective B hb _ _ hsize hcount hpack
-  apply OMA.S_mo_155531.private_sparse_bridge n
-    (fun i : Fin rows.length => rows[i].m) (fun i => rows[i].slot)
-  · intro i
-    exact hv rows[i] (List.getElem_mem i.isLt)
-  · intro k
-    rw [← rowFrequency_eq_sum rows k, OMA.S_mo_155531.matching_histogram, ← fwd_count,
-      ← forwardPoly_coeff (n+n) n n k rfl, ← h, rowPoly_coeff]
 end MO155531Finite
 end OMA155531Flat_0002
 
@@ -1676,78 +1569,56 @@ theorem checked_of_seed (n w : ℕ) (hw : (config n).seed.residual = w)
   exact h
 end MO155531Finite.Greedy
 namespace MO155531Finite
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 private theorem checked2 (n : ℕ) (ha : 2 ≤ n) (hb : n ≤ 10) : Greedy.checked n = true := by
   interval_cases n <;> (
     apply Greedy.checked_of_seed
     · conv => lhs; cbv
     · decide +kernel)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 private theorem checked11 (n : ℕ) (ha : 11 ≤ n) (hb : n ≤ 16) : Greedy.checked n = true := by
   interval_cases n <;> (
     apply Greedy.checked_of_seed
     · conv => lhs; cbv
     · decide +kernel)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 private theorem checked17 (n : ℕ) (ha : 17 ≤ n) (hb : n ≤ 21) : Greedy.checked n = true := by
   interval_cases n <;> (
     apply Greedy.checked_of_seed
     · conv => lhs; cbv
     · decide +kernel)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 private theorem checked22 (n : ℕ) (ha : 22 ≤ n) (hb : n ≤ 25) : Greedy.checked n = true := by
   interval_cases n <;> (
     apply Greedy.checked_of_seed
     · conv => lhs; cbv
     · decide +kernel)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 private theorem checked26 (n : ℕ) (ha : 26 ≤ n) (hb : n ≤ 28) : Greedy.checked n = true := by
   interval_cases n <;> (
     apply Greedy.checked_of_seed
     · conv => lhs; cbv
     · decide +kernel)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 private theorem checked29 (n : ℕ) (ha : 29 ≤ n) (hb : n ≤ 31) : Greedy.checked n = true := by
   interval_cases n <;> (
     apply Greedy.checked_of_seed
     · conv => lhs; cbv
     · decide +kernel)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 private theorem checked32 (n : ℕ) (ha : 32 ≤ n) (hb : n ≤ 33) : Greedy.checked n = true := by
   interval_cases n <;> (
     apply Greedy.checked_of_seed
     · conv => lhs; cbv
     · decide +kernel)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 private theorem checked34 (n : ℕ) (ha : 34 ≤ n) (hb : n ≤ 35) : Greedy.checked n = true := by
   interval_cases n <;> (
     apply Greedy.checked_of_seed
     · conv => lhs; cbv
     · decide +kernel)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 private theorem checked36 (n : ℕ) (ha : 36 ≤ n) (hb : n ≤ 37) : Greedy.checked n = true := by
   interval_cases n <;> (
     apply Greedy.checked_of_seed
     · conv => lhs; cbv
     · decide +kernel)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 private theorem checked38 (n : ℕ) (ha : 38 ≤ n) (hb : n ≤ 38) : Greedy.checked n = true := by
   interval_cases n <;> (
     apply Greedy.checked_of_seed
     · conv => lhs; cbv
     · decide +kernel)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 private theorem checked39 (n : ℕ) (ha : 39 ≤ n) (hb : n ≤ 39) : Greedy.checked n = true := by
   interval_cases n <;> (
     apply Greedy.checked_of_seed
@@ -2522,11 +2393,11 @@ private theorem two_pure {M} (P : PeelAt M) (L : SmallerMarkers M) (i j : Fin (M
   have b0 : uniformRow j M = 0 := by simp [uniformRow,show ¬M ≤ j.val by have := j.isLt; omega]
   exact (P _ _ _ h.swap23.swap12 (h.ac.symm.trans hm) a0 b0).swap12.swap23
 private theorem first_two_small {M} (P : PeelAt M) (L : SmallerMarkers M) (a b c : Widths M)
-    (hc : ∀ k, 0 ≤ c k) (tc : total c=1) (sc : (active c).card ≤ 2)
+    (hc : ∀ k, 0 ≤ c k) (tc : total c=1)
     (ha : ∀ k, 0 ≤ a k) (ta : total a=1) (sa : (active a).card ≤ 1)
     (hb : ∀ k, 0 ≤ b k) (tb : total b=1) (sb : (active b).card ≤ 1)
     (h : Balanced M (blend a) (blend b) (blend c))
-    (hm : mass (M+1) (blend a)=1) (he : width a+width b+width c=2*M) :
+    (hm : mass (M+1) (blend a)=1) (he : width a+width b+width c=2*M) (sc : (active c).card ≤ 2 := by omega) :
     Coupled M (blend a) (blend b) (blend c) := by
   obtain ⟨i,ai,aw⟩ := single_width a ha ta sa
   obtain ⟨j,bj,bw⟩ := single_width b hb tb sb
@@ -2549,10 +2420,10 @@ theorem sparse_below {M} (P : PeelAt M) (L : SmallerMarkers M) (a b c : Widths M
   have pa := active_pos a ta; have pb := active_pos b tb; have pc := active_pos c tc
   by_cases sa : (active a).card ≤ 1
   · by_cases sb : (active b).card ≤ 1
-    · exact first_two_small P L a b c hc tc (by omega) ha ta sa hb tb sb h ma he
-    · exact (first_two_small P L a c b hb tb (by omega) ha ta sa hc tc (by omega)
+    · exact first_two_small P L a b c hc tc ha ta sa hb tb sb h ma he
+    · exact (first_two_small P L a c b hb tb ha ta sa hc tc (by omega)
         h.swap23 ma (by linarith)).swap23
-  · exact (first_two_small P L b c a ha ta (by omega) hb tb (by omega) hc tc (by omega)
+  · exact (first_two_small P L b c a ha ta hb tb (by omega) hc tc (by omega)
       h.swap12.swap23 mb (by linarith)).swap23.swap12
 end MO155531.Pebody
 end OMA155531Flat_0010
@@ -2700,7 +2571,7 @@ theorem advance_add (K : ℕ) (F : ℕ → Row) (p q : Row) :
 theorem advance_scale (K : ℕ) (F : ℕ → Row) (p : Row) (t : ℚ) :
     advance K F (t • p) = t • advance K F p := by
   simp only [advance, Pi.smul_apply, smul_eq_mul, mul_smul, Finset.smul_sum]
-theorem advance_atom (K : ℕ) (F : ℕ → Row) (a : ℕ) (ha : a ≤ K) :
+theorem advance_atom (K : ℕ) (F : ℕ → Row) (a : ℕ) (ha : a ≤ K := by omega) :
     advance K F (atom a) = shift a (F a) := by
   unfold advance
   rw [sum_eq_single_of_mem a (by simpa using ha)]
@@ -2719,7 +2590,7 @@ theorem coupled_advance {K m a b c} (H : CouplingTheorem) (F : ℕ → Row)
   induction h with
   | zero => simpa only [advance_zero] using (Coupled.zero : Coupled (K+m) 0 0 0)
   | single i j k h =>
-    rw [advance_atom K F i (by omega), advance_atom K F j (by omega), advance_atom K F k (by omega)]
+    rw [advance_atom K F i, advance_atom K F j, advance_atom K F k]
     simpa only [show m+i+j+k=K+m by omega] using (H _ _ _ _ (hK i j k h)).shift3 i j k
   | add _ _ ih jh => simpa only [advance_add] using ih.add jh
   | scale t ht _ ih => simpa only [advance_scale] using ih.scale t ht
@@ -2823,8 +2694,8 @@ theorem atomic_advance_with_mark (H : CouplingTheorem) (K m a b c : ℕ)
   simp only [shiftSub] at C
   refine ⟨_,_,_,C,?_⟩
   rw [children_eq]
-  simp only [tri,advance_add,advance_atom K F a (by omega),advance_atom K F b (by omega),
-    advance_atom K F c (by omega)]
+  simp only [tri,advance_add,advance_atom K F a,advance_atom K F b,
+    advance_atom K F c]
   abel
 end MO155531.TaggedAdvance
 end OMA155531Flat_0012
@@ -3577,7 +3448,7 @@ theorem near_center_window (n : ℕ) (hn : 40 ≤ n) :
   obtain ⟨x, rfl⟩ := Nat.exists_eq_add_of_le hn
   rw [show 40+x-18 = x+22 by omega, show 40+x-1 = x+39 by omega]
   nlinarith [Nat.zero_le (x*x)]
-private theorem coeff_choose_mono (n a b : ℕ) (hab : a ≤ b) (hb : b ≤ n/2) :
+private theorem coeff_choose_mono (n a b : ℕ) (hab : a ≤ b) (hb : b ≤ n/2 := by omega) :
     n.choose a ≤ n.choose b := by
   induction b, hab using Nat.le_induction with
   | base => rfl
@@ -3585,10 +3456,10 @@ private theorem coeff_choose_mono (n a b : ℕ) (hab : a ≤ b) (hb : b ≤ n/2)
     exact (ih (by omega)).trans <| Nat.choose_le_succ_of_lt_half_left (by omega)
 private theorem coeff_18 (k : ℕ) (h0 : 1 ≤ k) (h1 : k ≤ 17) : 18 ≤ (18 : ℕ).choose k := by
   by_cases h : k ≤ 9
-  · simpa only [Nat.choose_one_right] using coeff_choose_mono 18 1 k h0 (by omega)
+  · simpa only [Nat.choose_one_right] using coeff_choose_mono 18 1 k h0
   · rw [← Nat.choose_symm (by omega : k ≤ 18)]
     simpa only [Nat.choose_one_right] using
-      coeff_choose_mono 18 1 (18-k) (by omega) (by omega)
+      coeff_choose_mono 18 1 (18-k) (by omega)
 theorem factor_bound (n ell : ℕ) (hn : 40 ≤ n) (he : ell ≤ 8) :
     (2 : ℚ)/(n.choose 17 : ℚ) ≤
       ((16 : ℕ).choose ell : ℚ) * ((18 : ℕ).choose (2*ell+1) : ℚ) /
@@ -3598,7 +3469,7 @@ theorem factor_bound (n ell : ℕ) (hn : 40 ≤ n) (he : ell ≤ 8) :
   have h1 : (18 : ℚ) ≤ ((18 : ℕ).choose (2*ell+1) : ℚ) := by
     exact_mod_cast coeff_18 (2*ell+1) (by omega) (by omega)
   have h2 : (n.choose (2*ell+1) : ℚ) ≤ (n.choose 17 : ℚ) := by
-    exact_mod_cast coeff_choose_mono n (2*ell+1) 17 (by omega) (by omega)
+    exact_mod_cast coeff_choose_mono n (2*ell+1) 17 (by omega)
   have hpos : (0 : ℚ) < (n.choose (2*ell+1) : ℚ) := by
     exact_mod_cast Nat.choose_pos (show 2*ell+1 ≤ n by omega)
   have hpos' : (0 : ℚ) < (n.choose 17 : ℚ) := by
@@ -4753,16 +4624,6 @@ theorem terminalPair_positive : PositivePairs terminalPair := by
   split
   · exact one_nonnegCoeff
   · exact zero_nonnegCoeff
-theorem matching_contraction_nonneg (N t : ℕ) (K : Kernel) (hK : PositivePairs K) :
-    NonnegCoeff (∑ b ∈ Finset.range N, ∑ a ∈ Finset.range b,
-      K a b * iterTwo N (transfer matchingWeight) terminalPair t a b) := by
-  apply sum_nonnegCoeff
-  intro b _
-  apply sum_nonnegCoeff
-  intro a ha
-  have hab := Finset.mem_range.mp ha
-  exact mul_nonnegCoeff (hK a b hab)
-    (iterTwo_nonnegCoeff matchingWeight_nonnegCoeff terminalPair_positive N t a b hab)
 end
 end MO155531.TransferTwo
 end OMA155531Flat_0024
@@ -4865,12 +4726,6 @@ theorem pair_support {N : ℕ} (hN : 0 < N) (t : ℕ) {a b : ℕ} (hab : a < b)
   rw [← propagated_wedge hN t hab, wedge, column_support N (t + 1) b hb,
     column_support N t b (by omega)]
   ring
-theorem pair_cutoff {N M t : ℕ} (hNM : N ≤ M) (ht : t + 1 ≤ N) {a b : ℕ} (hab : a < b) :
-    iterTwo N (transfer matchingWeight) terminalPair t a b =
-      iterTwo M (transfer matchingWeight) terminalPair t a b := by
-  rw [← propagated_wedge (N := N) (by omega) t hab,
-    ← propagated_wedge (N := M) (by omega) t hab,
-    column_cutoff hNM t (by omega), column_cutoff hNM (t + 1) ht]
 end
 end MO155531.TransferBoundary
 end OMA155531Flat_0025
@@ -4981,15 +4836,6 @@ theorem heightKernel_eq_antisym (N : ℕ) (T X Y : Kernel) (i k : ℕ) :
   intro h _
   unfold rowCurvature wedge
   ring
-theorem seed_of_symmetric_rows (N : ℕ) (T S Y : Kernel) (i k : ℕ)
-    (hS : ∀ h ∈ range N, S h i = S i h)
-    (hST : ∀ h ∈ range N, rowStep N T (S h) i = rowStep N T (S i) h) :
-    seed N T S Y i k = ∑ h ∈ range N, (h : Poly) *
-      (rowStep N T (S i) h * Y h k - S i h * rowStep N T (Y h) k) := by
-  unfold seed
-  apply Finset.sum_congr rfl
-  intro h hh
-  rw [hS h hh, hST h hh]
 def advanceRows (N : ℕ) (T S : Kernel) : ℕ → Kernel
   | 0 => S
   | d + 1 => fun h => rowStep N T (advanceRows N T S d h)
@@ -5026,8 +4872,6 @@ theorem basisRows_eval (N : ℕ) (f : ℕ → Poly) {h : ℕ} (hh : h ∈ range 
   unfold applyColumn basisRows
   rw [Finset.sum_eq_single_of_mem h hh
     (fun a _ ha => by simp [basisColumn, ha])] <;> simp [basisColumn]
-abbrev leftMatchingColumn (N t : ℕ) :=
-  iterColumn N (fun i k => transfer matchingWeight k i) (basisColumn 0) t
 theorem matching_factor_of_eval (N t : ℕ) (hN : 0 < N) (X Y L V : Kernel)
     (hX : ∀ k < 3, ∀ h ∈ range N,
       applyColumn N X (matchingColumn N (t + k)) h = L k h)
@@ -5045,47 +4889,6 @@ theorem matching_factor_of_eval (N t : ℕ) (hN : 0 < N) (X Y L V : Kernel)
   simp only [Nat.add_zero] at x0 y0
   rw [x0, hX 1 (by decide) h hh, hX 2 (by decide) h hh, y0,
     hY 1 (by decide) h hh, hY 2 (by decide) h hh]
-theorem conjugated_right (N r d : ℕ) (hN : 0 < N) (S : Kernel)
-    (hS : ∀ t ≤ r + d + 2, ∀ h ∈ range N,
-      applyColumn N S (matchingColumn N t) h = leftMatchingColumn N t h) :
-    contract N
-        (heightKernel N (transfer matchingWeight)
-          (advanceRows N (transfer matchingWeight) S d) basisRows)
-        (iterTwo N (transfer matchingWeight) terminalPair r) =
-      heightCurvature N
-        (leftMatchingColumn N (r + d)) (leftMatchingColumn N (r + d + 1))
-        (leftMatchingColumn N (r + d + 2)) (matchingColumn N r)
-        (matchingColumn N (r + 1)) (matchingColumn N (r + 2)) := by
-  refine matching_factor_of_eval N r hN _ _
-    (fun k => leftMatchingColumn N (r + d + k))
-    (fun k => matchingColumn N (r + k)) ?_ ?_
-  · intro k hk h hh
-    rw [advanceRows_matching]
-    have he : r + k + d = r + d + k := by omega
-    rw [he]
-    exact hS _ (by omega) h hh
-  · intro k _ h hh
-    exact basisRows_eval N _ hh
-theorem conjugated_left (N j d : ℕ) (hN : 0 < N) (S : Kernel)
-    (hS : ∀ t ≤ j + 2, ∀ h ∈ range N,
-      applyColumn N S (matchingColumn N t) h = leftMatchingColumn N t h) :
-    contract N
-        (heightKernel N (transfer matchingWeight) S
-          (advanceRows N (transfer matchingWeight) basisRows d))
-        (iterTwo N (transfer matchingWeight) terminalPair j) =
-      heightCurvature N
-        (leftMatchingColumn N j) (leftMatchingColumn N (j + 1)) (leftMatchingColumn N (j + 2))
-        (matchingColumn N (j + d)) (matchingColumn N (j + d + 1))
-        (matchingColumn N (j + d + 2)) := by
-  refine matching_factor_of_eval N j hN _ _
-    (fun k => leftMatchingColumn N (j + k))
-    (fun k => matchingColumn N (j + d + k)) ?_ ?_
-  · intro k hk h hh
-    exact hS _ (by omega) h hh
-  · intro k _ h hh
-    rw [advanceRows_matching, basisRows_eval N _ hh]
-    have he : j + k + d = j + d + k := by omega
-    rw [he]
 end
 end MO155531.Curvature
 end OMA155531Flat_0026
@@ -5235,16 +5038,6 @@ def rightStep (w : Row F) (length : ℕ) (f : Row F) (a : ℕ) : F :=
 def rightPower (w : Row F) : ℕ → Row F
   | 0 => delta 0
   | t + 1 => rightStep w (t + 1) (rightPower w t)
-theorem rightPower_support (w : Row F) (t a : ℕ) (ha : t < a) :
-    rightPower w t a = 0 := by
-  cases t with
-  | zero => simp [rightPower, delta, Nat.ne_of_gt ha]
-  | succ t =>
-    change (∑ b ∈ range (t + 1), (if a ≤ b + 1 then w b else 0) * rightPower w t b) = 0
-    apply Finset.sum_eq_zero
-    intro b hb
-    have := Finset.mem_range.mp hb
-    simp [show ¬ a ≤ b + 1 by omega]
 theorem finite_adjoint (w x f : Row F) (l : ℕ) :
     (∑ a ∈ range (l + 1), x a * rightStep w l f a) =
       ∑ b ∈ range l, rowT w x b * f b := by
@@ -5522,100 +5315,9 @@ theorem moment_add (paths : Finset α) (defect mult : α → ℕ) (f g : α → 
     moment paths defect mult (fun p => f p + g p) =
       moment paths defect mult f + moment paths defect mult g := by
   simp only [moment, mul_add, map_add, Finset.sum_add_distrib]
-theorem moment_sub (paths : Finset α) (defect mult : α → ℕ) (f g : α → ℚ) :
-    moment paths defect mult (fun p => f p - g p) =
-      moment paths defect mult f - moment paths defect mult g := by
-  simp only [moment, mul_sub, map_sub, Finset.sum_sub_distrib]
-def heightMoment (paths : Finset α) (defect mult : α → ℕ)
-    (height : α → ℕ → ℕ) (j : ℕ) : Poly :=
-  moment paths defect mult (fun p => (height p j : ℚ))
-def openerMoment (paths : Finset α) (defect mult : α → ℕ)
-    (height : α → ℕ → ℕ) (j : ℕ) : Poly :=
-  moment paths defect mult (fun p => (gap (height p) j : ℚ))
-def curvatureMoment (paths : Finset α) (defect mult : α → ℕ)
-    (height : α → ℕ → ℕ) (j : ℕ) : Poly :=
-  moment paths defect mult (fun p =>
-    2 * (height p (j + 1) : ℚ) - (height p j : ℚ) - (height p (j + 2) : ℚ))
-theorem heightMoment_as_closing_product (paths : Finset α)
-    (height : α → ℕ → ℕ) (n j : ℕ) :
-    heightMoment paths (fun p => pathDefect (height p) n)
-        (fun p => pathMultiplicity (height p) n) height j =
-      ∑ p ∈ paths, Polynomial.C (height p j : ℚ) * closingWeight (height p) n := by
-  unfold heightMoment moment
-  apply Finset.sum_congr rfl
-  intro p _
-  rw [closingWeight_eq, Polynomial.C_mul_monomial, mul_comm (height p j : ℚ)]
-theorem opener_sub_eq_curvature (paths : Finset α) (defect mult : α → ℕ)
-    (height : α → ℕ → ℕ) (j : ℕ)
-    (steps : ∀ p ∈ paths, height p j ≤ height p (j + 1) + 1 ∧
-      height p (j + 1) ≤ height p (j + 2) + 1) :
-    openerMoment paths defect mult height j - openerMoment paths defect mult height (j + 1) =
-      curvatureMoment paths defect mult height j := by
-  unfold openerMoment curvatureMoment
-  rw [← moment_sub]
-  unfold moment
-  apply Finset.sum_congr rfl
-  intro p hp
-  exact congrArg (fun c : ℚ => Polynomial.monomial (defect p) ((mult p : ℚ) * c))
-    (adjacent_gap_difference (height p) j (steps p hp).1 (steps p hp).2)
-theorem curvature_eq_heightMoments (paths : Finset α) (defect mult : α → ℕ)
-    (height : α → ℕ → ℕ) (j : ℕ) :
-    curvatureMoment paths defect mult height j =
-      2 * heightMoment paths defect mult height (j + 1) -
-        heightMoment paths defect mult height j - heightMoment paths defect mult height (j + 2) := by
-  simp only [curvatureMoment, heightMoment, two_mul, ← moment_add, ← moment_sub]
-theorem openerMoment_sub (paths : Finset α) (defect mult : α → ℕ)
-    (height : α → ℕ → ℕ) (j : ℕ)
-    (steps : ∀ p ∈ paths, height p j ≤ height p (j + 1) + 1 ∧
-      height p (j + 1) ≤ height p (j + 2) + 1) :
-    openerMoment paths defect mult height j - openerMoment paths defect mult height (j + 1) =
-      2 * heightMoment paths defect mult height (j + 1) -
-        heightMoment paths defect mult height j - heightMoment paths defect mult height (j + 2) :=
-  (opener_sub_eq_curvature paths defect mult height j steps).trans
-    (curvature_eq_heightMoments paths defect mult height j)
 def openerMass (paths : Finset α) (score mult : α → ℕ)
     (height : α → ℕ → ℕ) (a j : ℕ) : ℕ :=
   ∑ p ∈ paths.filter (fun p => score p = a), mult p * gap (height p) j
-theorem openerMoment_coeff (paths : Finset α) (defect score mult : α → ℕ)
-    (height : α → ℕ → ℕ) (K a j : ℕ) (ha : a ≤ K)
-    (balance : ∀ p ∈ paths, defect p + score p = K) :
-    (openerMoment paths defect mult height j).coeff (K - a) =
-      (openerMass paths score mult height a j : ℚ) := by
-  classical
-  unfold openerMoment moment openerMass
-  rw [Polynomial.finsetSum_coeff]
-  simp only [Nat.cast_sum, Nat.cast_mul, Finset.sum_filter, Polynomial.coeff_monomial]
-  apply Finset.sum_congr rfl
-  intro p hp
-  have hsum := balance p hp
-  have hiff : defect p = K - a ↔ score p = a := by omega
-  by_cases hpa : score p = a
-  · simp [hpa, hiff.mpr hpa]
-  · have hd : defect p ≠ K - a := fun he => hpa (hiff.mp he)
-    simp [hpa, hd]
-theorem curvature_coeff_eq_sub_counts (paths : Finset α) (defect score mult : α → ℕ)
-    (height : α → ℕ → ℕ) (K a j : ℕ) (ha : a ≤ K)
-    (balance : ∀ p ∈ paths, defect p + score p = K)
-    (steps : ∀ p ∈ paths, height p j ≤ height p (j + 1) + 1 ∧
-      height p (j + 1) ≤ height p (j + 2) + 1) :
-    (curvatureMoment paths defect mult height j).coeff (K - a) =
-      (openerMass paths score mult height a j : ℚ) -
-      (openerMass paths score mult height a (j + 1) : ℚ) := by
-  rw [← opener_sub_eq_curvature paths defect mult height j steps, Polynomial.coeff_sub,
-    openerMoment_coeff paths defect score mult height K a j ha balance,
-    openerMoment_coeff paths defect score mult height K a (j + 1) ha balance]
-theorem openerMass_mono_of_transfer (paths : Finset α) (defect score mult : α → ℕ)
-    (height : α → ℕ → ℕ) (K a j : ℕ) (ha : a ≤ K)
-    (balance : ∀ p ∈ paths, defect p + score p = K)
-    (steps : ∀ p ∈ paths, height p j ≤ height p (j + 1) + 1 ∧
-      height p (j + 1) ≤ height p (j + 2) + 1)
-    (P : Poly) (rep : P = 2 * heightMoment paths defect mult height (j + 1) -
-      heightMoment paths defect mult height j - heightMoment paths defect mult height (j + 2))
-    (hnonneg : 0 ≤ P.coeff (K - a)) :
-    openerMass paths score mult height a (j + 1) ≤ openerMass paths score mult height a j := by
-  rw [rep, ← curvature_eq_heightMoments paths defect mult height j,
-    curvature_coeff_eq_sub_counts paths defect score mult height K a j ha balance steps] at hnonneg
-  exact_mod_cast (sub_nonneg.mp hnonneg)
 end
 end MO155531.MarkedHeight
 end OMA155531Flat_0030
@@ -5929,7 +5631,7 @@ def H (n t : ℕ) : Poly :=
   ∑ h ∈ range (n + 1), (h : Poly) *
     iterColumn (n + 1) (transfer matchingWeight) (basisColumn h) t 0 *
     matchingColumn (n + 1) (n - t) h
-theorem mixed_height (n t s : ℕ) (ht : t + s = n) :
+theorem mixed_height (n t s : ℕ) (ht : t + s = n := by omega) :
     (∑ h ∈ range (n + 1), (h : Poly) * leftRow t h * matchingColumn (n + 1) s h) =
       H n t := by
   unfold H
@@ -5958,8 +5660,8 @@ theorem height_profile (n j r : ℕ) (hn : n = j + r + 2) :
       intro h _
       ring
     _ = _ := by
-      rw [mixed_height n (j + 1) (r + 1) (by omega),
-        mixed_height n j (r + 2) (by omega), mixed_height n (j + 2) r (by omega)]
+      rw [mixed_height n (j + 1) (r + 1),
+        mixed_height n j (r + 2), mixed_height n (j + 2) r]
 theorem factor_right (n j r d : ℕ) (hn : n = j + r + 2) (hd : j = r + d) :
     contract (n + 1)
         (heightKernel (n + 1) (transfer matchingWeight)
@@ -5995,22 +5697,6 @@ def gapChange (n j : ℕ) : Poly :=
 theorem gapChange_eq_curvature (n j : ℕ) (hj : j + 2 ≤ n) :
     gapChange n j = 2 * H n (j + 1) - H n j - H n (j + 2) :=
   ProfileCurvature.closedGapDifference n j hj
-theorem gapChange_factorization (n j : ℕ) (hj : j + 2 ≤ n) :
-    let N := n + 1
-    let r := n - j - 2
-    let T := transfer matchingWeight
-    gapChange n j =
-      if j ≤ r then
-        contract N (heightKernel N T sym (advanceRows N T basisRows (r - j)))
-          (iterTwo N T terminalPair j)
-      else
-        contract N (heightKernel N T (advanceRows N T sym (j - r)) basisRows)
-          (iterTwo N T terminalPair r) := by
-  dsimp only
-  rw [gapChange_eq_curvature n j hj]
-  split
-  · exact (factor_left n j (n - j - 2) (n - j - 2 - j) (by omega) (by omega)).symm
-  · exact (factor_right n j (n - j - 2) (j - (n - j - 2)) (by omega) (by omega)).symm
 end
 end MO155531.ActualConjugation
 end OMA155531Flat_0034
@@ -6291,37 +5977,12 @@ def wordEquiv (D U start : ℕ) :
   invFun p := ⟨fromRows D U p.1, fromRows_fit p.2⟩
   left_inv b := Subtype.ext (fromRows_toRows b.2)
   right_inv p := Subtype.ext (toRows_fromRows p.2)
-def closingBlocks (b : ℕ → ℕ) : ℕ → List Bool
-  | 0 => []
-  | k + 1 => closingBlocks b k ++ List.replicate (b k) true ++ [false]
-def middleWord (D : ℕ) (b : ℕ → ℕ) : List Bool :=
-  closingBlocks b D ++ List.replicate (b D) true
-theorem closingBlocks_ups (b : ℕ → ℕ) (k : ℕ) :
-    (closingBlocks b k).count true = upPrefix b k := by
-  induction k with
-  | zero => simp [closingBlocks, upPrefix]
-  | succ k ih => simp [closingBlocks, upPrefix, ih, List.count_replicate]
-theorem closingBlocks_downs (b : ℕ → ℕ) (k : ℕ) :
-    (closingBlocks b k).count false = k := by
-  induction k with
-  | zero => simp [closingBlocks]
-  | succ k ih => simp [closingBlocks, ih, List.count_replicate]
-theorem middleWord_counts {D U start : ℕ} {b : ℕ → ℕ} (w : WordFit D U start b) :
-    (middleWord D b).count true = U ∧ (middleWord D b).count false = D := by
-  constructor
-  · simpa [middleWord, closingBlocks_ups, List.count_replicate, upPrefix] using w.ups
-  · simp [middleWord, closingBlocks_downs, List.count_replicate]
 def downHeight (start : ℕ) (b : ℕ → ℕ) (k : ℕ) : ℕ :=
   start + upPrefix b (k + 1) - (k + 1)
 theorem downHeight_at_row {D r : ℕ} (hr : r < D) (start : ℕ) (b : ℕ → ℕ) :
     downHeight start b (D - (r + 1)) = start + toRows D b r + r - D := by
   unfold downHeight toRows
   rw [show D - (r + 1) + 1 = D - r by omega]
-  omega
-theorem restored_downHeight {D d start r : ℕ} (hr : r < D) (hsize : D + 1 = start + d)
-    (b : ℕ → ℕ) :
-    downHeight start b (D - (r + 1)) = r + 1 + toRows D b r - d := by
-  rw [downHeight_at_row hr]
   omega
 theorem run_at_row {D r : ℕ} (hr : r < D) (b : ℕ → ℕ) :
     b (D - (r + 1)) = toRows D b r - toRows D b (r + 1) := by
@@ -6554,10 +6215,6 @@ theorem cellG_eq {d s : ℕ} (h : d < s) :
 theorem cellG_den_pos {d s : ℕ} (h : d < s) : (0 : ℚ) < (s : ℚ) - (d : ℚ) := by
   have hh : (d : ℚ) < (s : ℚ) := by exact_mod_cast h
   exact sub_pos.mpr hh
-theorem cellG_pos {d s : ℕ} (h : d < s) : 0 < cellG d s := by
-  rw [cellG_eq h]
-  have hd := cellG_den_pos h
-  exact div_pos (by linarith) hd
 theorem cellG_antitone {d s v : ℕ} (hs : d < s) (hsv : s ≤ v) :
     cellG d v ≤ cellG d s := by
   have hv : d < v := lt_of_lt_of_le hs hsv
@@ -6568,37 +6225,10 @@ def armArg (d p u z t : ℕ) : ℕ :=
   u + p + z + (if u ≤ d then t else 0)
 def legArg (d p u z t : ℕ) : ℕ :=
   u + p + z + (if p + z ≤ d then t else 0)
-theorem armArg_le_legArg (d p u z t : ℕ) :
-    armArg d p u z t ≤ legArg d p u (z + t) t := by
-  unfold armArg legArg
-  split <;> split <;> omega
 theorem armArg_valid {d p u z t : ℕ} (hout : d - t < u + p + z) :
     d < armArg d p u z t := by
   unfold armArg
   split <;> omega
-theorem oppositeHalf_cell {d p u z t : ℕ} (hout : d - t < u + p + z) :
-    cellG d (legArg d p u (z + t) t) ≤ cellG d (armArg d p u z t) :=
-  cellG_antitone (armArg_valid hout) (armArg_le_legArg d p u z t)
-theorem oppositeHalf_row (d p u γ x y t : ℕ) (hγ : γ ≤ x) (hxy : x + t ≤ y)
-    (hout : d - t < u + p + (x + 1)) :
-    rowProd (fun z => cellG d (armArg d p u z t)) γ (x - γ) *
-      rowProd (fun z => cellG d (legArg d p u z t)) γ (y - γ) ≤
-    rowProd (fun z => cellG d (armArg d p u z t)) γ (y - t - γ) *
-      rowProd (fun z => cellG d (legArg d p u z t)) γ (x + t - γ) := by
-  apply switchedRow_le _ _ γ x y t hγ hxy
-    (fun _ => cellG_nonneg _ _) (fun _ => cellG_nonneg _ _)
-  intro z hz _
-  exact oppositeHalf_cell (by omega)
-theorem plain_row (d p u γ x y c : ℕ) (hγ : γ ≤ x) (hxy : x + c ≤ y)
-    (hout : d < u + p + (x + 1)) :
-    rowProd (fun z => cellG d (u + p + z)) γ (x - γ) *
-      rowProd (fun z => cellG d (u + p + z)) γ (y - γ) ≤
-    rowProd (fun z => cellG d (u + p + z)) γ (y - c - γ) *
-      rowProd (fun z => cellG d (u + p + z)) γ (x + c - γ) := by
-  apply switchedRow_le _ _ γ x y c hγ hxy
-    (fun _ => cellG_nonneg _ _) (fun _ => cellG_nonneg _ _)
-  intro z hz _
-  exact cellG_antitone (by omega) (by omega)
 theorem weightAt_le_of_inj {α β : Type*} (s : Finset α) (t : Finset β)
     (f : α → β) (inj : Set.InjOn f (s : Set α))
     (maps : ∀ x ∈ s, f x ∈ t) (a : α → ℕ) (b : β → ℕ)
@@ -6655,25 +6285,6 @@ theorem closing_times_rowProd (d r b t : ℕ) (h : d ≤ r+b) :
     simp only [rowProd, Finset.prod_range_one, Nat.add_zero]
     simpa only [Nat.add_assoc] using
       (closing_succ (d := d) (r := r) (b := b+t) (by omega))
-theorem restored_row_product (d r b t s : ℕ)
-    (h : d ≤ r + (b + if r ≤ d then s else 0)) :
-    closing d r (b + if r ≤ d then s else 0) *
-      rowProd (fun z => cellG d (r + z + if r ≤ d then s else 0)) b t =
-    closing d r (b + t + if r ≤ d then s else 0) := by
-  let offset := if r ≤ d then s else 0
-  have ident : rowProd (fun z => cellG d (r+z+offset)) b t =
-      rowProd (fun z => cellG d (r+z)) (b+offset) t := by
-    unfold rowProd
-    apply Finset.prod_congr rfl
-    intro i _
-    change cellG d (r + (b+i+1) + offset) = cellG d (r + (b+offset+i+1))
-    apply congrArg (cellG d)
-    omega
-  change closing d r (b+offset) * rowProd (fun z => cellG d (r+z+offset)) b t =
-    closing d r (b+t+offset)
-  rw [ident, closing_times_rowProd _ _ _ _ h]
-  congr 1
-  omega
 def innerRow (d r : ℕ) : ℕ := d - r
 theorem rectangle_closings (d R : ℕ) (v : ℕ → ℕ)
     (hv : ∀ i < R, innerRow d (i+1) ≤ v i) :
@@ -7027,16 +6638,6 @@ theorem switch_fits {e small large t : ℕ} {floor : ℕ → ℕ} {p : Profile}
         have hl := v.lowA r hr
         omega
       · simpa [exchange, hs] using v.lowB r hr
-theorem switch_rectangle {e D U t : ℕ} {floor : ℕ → ℕ} {p : Profile}
-    (he : e + t ≤ D) (hDU : D ≤ U)
-    (v : Fits e floor (D - t - e) (U - e) p) :
-    Fits e floor (U - t - e) (D - e) (switch e (D - t - e) t p) := by
-  have hu : U - t - e + t = U - e := by omega
-  have hd : D - t - e + t = D - e := by omega
-  have v' : Fits e floor (D - t - e) (U - t - e + t) p := by
-    simpa only [hu] using v
-  simpa only [hd] using
-    (switch_fits v' (show D - t - e ≤ U - t - e by omega))
 theorem recover_switch {e small large t : ℕ} {floor : ℕ → ℕ} {p : Profile}
     (v : Fits e floor small (large + t) p) : recover e small t (switch e small t p) = p := by
   by_cases idBranch : p.2 0 ≤ small + t
@@ -7191,16 +6792,6 @@ theorem coefficient_le (d e s small large t base k : ℕ)
   apply cellG_antitone (armArg_valid hvalid)
   unfold armArg legArg
   split <;> split <;> omega
-theorem plain_coefficient_le (d e small large t base k : ℕ) (hc : small ≤ large) :
-    coefficient d e 0 small (large+t) base k ≤ coefficient d e 0 large (small+t) base k :=
-  coefficient_le d e 0 small large t base k hc (Nat.zero_le _)
-theorem opposite_coefficient_le (d e D U t base k : ℕ)
-    (he : e+t ≤ D) (hDU : D ≤ U) :
-    coefficient d e t (D-t-e) (U-e) base k ≤ coefficient d e t (U-t-e) (D-e) base k := by
-  have hu : U-t-e+t = U-e := by omega
-  have hd : D-t-e+t = D-e := by omega
-  simpa only [hu,hd] using
-    (coefficient_le d e t (D-t-e) (U-t-e) t base k (by omega) (Nat.le_refl _))
 end MO155531.SwitchProduct
 end OMA155531Flat_0043
 
@@ -7408,14 +6999,6 @@ theorem to_from {D U d s e : ℕ} {q : Profile} (heD : e ≤ D) (heU : e ≤ U)
           omega
       simp [toProfile,hc,hcol]
     · simpa [toProfile,hc] using (w.endB c (by omega)).symm
-noncomputable def diagramEquiv (D U d s e : ℕ) (heD : e ≤ D) (heU : e ≤ U)
-    (hadm : d-s ≤ e+e+1) :
-    {p : Partition // AtRank D U (d-s) e p} ≃
-      {q : Profile // Fits e (innerFloor d e s) (U-e) (D-e) q} where
-  toFun p := ⟨toProfile D e p.val, toProfile_fits p.property⟩
-  invFun q := ⟨fromProfile e q.val, fromProfile_atRank heD heU hadm q.property⟩
-  left_inv p := Subtype.ext (from_to p.property)
-  right_inv q := Subtype.ext (to_from heD heU hadm q.property)
 private theorem prefixOnes (n k : ℕ) (hk : k ≤ n) :
     (∑ i ∈ Finset.range n, if i < k then (1 : ℕ) else 0) = k := by
   have hset : (Finset.range n).filter (fun i => i < k) = Finset.range k := by
@@ -8297,20 +7880,6 @@ def fibre {α : Type*} (s : Finset α) (area : α → ℕ) (e : ℕ) : Finset α
   s.filter (fun x => area x = e)
 def eventSet {α : Type*} (s : Finset α) (gap : α → ℕ) (t : ℕ) : Finset α :=
   s.filter (fun x => t ≤ gap x)
-def ThresholdInjection {α : Type*} (s : Finset α) (w : α → ℚ)
-    (cols rows : α → ℕ) (t : ℕ) : Prop :=
-  ∃ f : α → α, Set.InjOn f (eventSet s rows t : Set α) ∧
-    (∀ x ∈ eventSet s rows t, f x ∈ eventSet s cols t) ∧
-    ∀ x ∈ eventSet s rows t, w x ≤ w (f x)
-theorem event_mass_le {α : Type*} (s : Finset α) (w : α → ℚ)
-    (c r : α → ℕ) (t : ℕ) (hw : ∀ x ∈ s, 0 ≤ w x)
-    (hm : ThresholdInjection s w c r t) :
-    (∑ x ∈ eventSet s r t, w x) ≤ ∑ x ∈ eventSet s c t, w x := by
-  obtain ⟨f, hj, hf, hle⟩ := hm
-  have h := MO155531.SwitchWeight.weightAt_le_of_inj (eventSet s r t) (eventSet s c t)
-    f hj hf (fun _ => 0) (fun _ => 0) (fun _ _ => rfl) w w hle
-    (fun y hy => hw y (Finset.mem_filter.mp hy).1) 0
-  simpa using h
 theorem sum_gap {α : Type*} (s : Finset α) (w : α → ℚ) (g : α → ℕ)
     (N : ℕ) (hb : ∀ x ∈ s, g x ≤ N) :
     (∑ x ∈ s, w x * (g x : ℚ)) =
@@ -8341,78 +7910,6 @@ theorem coeff_markPoly {α : Type*} (s : Finset α) (area : α → ℕ)
     fibre, Finset.sum_filter]
 def endpoint (i : ℕ) : ℚ := if i = 0 then 1 else 0
 def markedIncrement (i g : ℕ) : ℚ := (g : ℚ) - 1 + endpoint i
-theorem marked_increment_difference {i k : ℕ} (hik : i < k) (c r : ℕ) :
-    markedIncrement i c - markedIncrement k r = (c : ℚ) - r + endpoint i := by
-  have hk : k ≠ 0 := by omega
-  simp only [markedIncrement, endpoint, if_neg hk]
-  ring
-theorem transpose_antisymmetry {α β : Type*} [DecidableEq β] (s : Finset α)
-    (t : Finset β) (tr : α → β) (hinj : Set.InjOn tr (s : Set α)) (him : s.image tr = t)
-    (area : α → ℕ) (areaT : β → ℕ) (w : α → ℚ) (wT : β → ℚ)
-    (ha : ∀ x ∈ s, areaT (tr x) = area x) (hw : ∀ x ∈ s, wT (tr x) = w x)
-    (c : α → ℕ) (revGap : β → ℕ) {i k : ℕ} (hik : i < k) :
-    markPoly s area w (fun x => markedIncrement i (c x)) -
-      markPoly t areaT wT (fun y => markedIncrement k (revGap y)) =
-    markPoly s area w (fun x => (c x : ℚ) - revGap (tr x) + endpoint i) := by
-  classical
-  have heq : markPoly t areaT wT (fun y => markedIncrement k (revGap y)) =
-      markPoly s area w (fun x => markedIncrement k (revGap (tr x))) := by
-    unfold markPoly
-    rw [← him, Finset.sum_image hinj]
-    apply Finset.sum_congr rfl
-    intro x hx
-    rw [ha x hx, hw x hx]
-  rw [heq]
-  unfold markPoly
-  rw [← Finset.sum_sub_distrib]
-  apply Finset.sum_congr rfl
-  intro x _
-  rw [← Polynomial.monomial_sub, ← mul_sub, marked_increment_difference hik]
-theorem gap_nonnegative {α : Type*} (s : Finset α) (area : α → ℕ) (w : α → ℚ)
-    (c r : α → ℕ) (C R i : ℕ) (hw : ∀ x ∈ s, 0 ≤ w x)
-    (hc : ∀ x ∈ s, c x ≤ C) (hr : ∀ x ∈ s, r x ≤ R)
-    (hinj : ∀ e t, 0 < t → t ≤ R → ThresholdInjection (fibre s area e) w c r t) :
-    NonnegCoeff (markPoly s area w (fun x => (c x : ℚ) - r x + endpoint i)) := by
-  classical
-  intro e
-  rw [coeff_markPoly]
-  let a := fibre s area e
-  have ha : ∀ x ∈ a, x ∈ s := fun x hx => (Finset.mem_filter.mp hx).1
-  have hwa : ∀ x ∈ a, 0 ≤ w x := fun x hx => hw x (ha x hx)
-  have hgap : (∑ x ∈ a, w x * (r x : ℚ)) ≤ ∑ x ∈ a, w x * (c x : ℚ) := by
-    rw [sum_gap a w r (max C R) (fun x hx => (hr x (ha x hx)).trans (le_max_right _ _)),
-      sum_gap a w c (max C R) (fun x hx => (hc x (ha x hx)).trans (le_max_left _ _))]
-    apply Finset.sum_le_sum
-    intro u _
-    by_cases hu : u+1 ≤ R
-    · exact event_mass_le a w c r _ hwa (hinj e (u+1) (by omega) hu)
-    · have hempty : eventSet a r (u+1) = ∅ := by
-        apply Finset.eq_empty_iff_forall_notMem.mpr
-        intro x hx
-        obtain ⟨hxa, hux⟩ := Finset.mem_filter.mp hx
-        have h := hr x (ha x hxa)
-        omega
-      rw [hempty, Finset.sum_empty]
-      exact Finset.sum_nonneg fun x hx => hwa x (Finset.mem_filter.mp hx).1
-  have hdelta : 0 ≤ endpoint i := by unfold endpoint; split <;> norm_num
-  have hplus : 0 ≤ ∑ x ∈ a, w x * endpoint i :=
-    Finset.sum_nonneg fun x hx => mul_nonneg (hwa x hx) hdelta
-  change 0 ≤ ∑ x ∈ a, w x * ((c x : ℚ) - r x + endpoint i)
-  simp only [mul_add, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib]
-  exact add_nonneg (sub_nonneg.mpr hgap) hplus
-theorem partition_nonnegative (s : Finset MO155531.DeleteColumns.Partition)
-    (tr : MO155531.DeleteColumns.Partition → MO155531.DeleteColumns.Partition)
-    (area : MO155531.DeleteColumns.Partition → ℕ) (w : MO155531.DeleteColumns.Partition → ℚ)
-    (H U d i : ℕ) (hw : ∀ p ∈ s, 0 ≤ w p)
-    (hfit : ∀ p ∈ s, MO155531.DeleteColumns.Fit H U d p)
-    (htr : ∀ p ∈ s, MO155531.DeleteColumns.Fit U H d (tr p))
-    (hinj : ∀ e t, 0 < t → t ≤ H → ThresholdInjection (fibre s area e) w
-      (MO155531.DeleteColumns.colGap U d) (fun p => MO155531.DeleteColumns.colGap H d (tr p)) t) :
-    NonnegCoeff (markPoly s area w (fun p => (MO155531.DeleteColumns.colGap U d p : ℚ) -
-      MO155531.DeleteColumns.colGap H d (tr p) + endpoint i)) :=
-  gap_nonnegative s area w _ _ U H i hw
-    (fun p hp => MO155531.DeleteColumns.colGap_le_width (hfit p hp))
-    (fun p hp => MO155531.DeleteColumns.colGap_le_width (htr p hp)) hinj
 end
 end MO155531.LeftBoundary
 end OMA155531Flat_0050
@@ -8592,14 +8089,6 @@ theorem contract_from_local_boundary (n t d : ℕ) (hn : n=2*t+d+2) (A B : Kerne
   intro i k hik hk ht
   rw [hmatch i k hik (by omega)]
   exact hB i k hik
-def leftActual (d i k : ℕ) : Poly :=
-  (matchingWeight i * matchingWeight k) *
-  (MO155531.MarkedRectangle.oriented d (d+i) (d+k) i -
-   MO155531.MarkedRectangle.oriented d (d+k) (d+i) k)
-theorem leftActual_positive (d : ℕ) : PositivePairs (leftActual d) := by
-  intro i k hik
-  exact mul_nonnegCoeff (mul_nonnegCoeff (matchingWeight_nonnegCoeff _) (matchingWeight_nonnegCoeff _))
-    (MO155531.MarkedRectangle.left_rectangle_nonnegative d i k hik)
 end
 end MO155531.LocalPositive
 end OMA155531Flat_0052
@@ -8613,21 +8102,12 @@ abbrev positiveBoundary (d : ℕ) := RightBoundary.boundary matchingWeight (L d)
 abbrev finiteRight (N d : ℕ) :=
   heightKernel N (transfer matchingWeight)
     (advanceRows N (transfer matchingWeight) sym d) basisRows
-abbrev finiteLeft (N d : ℕ) :=
-  heightKernel N (transfer matchingWeight) sym
-    (advanceRows N (transfer matchingWeight) basisRows d)
 theorem from_right (n j r d : ℕ) (hn : n = j+r+2) (hd : j=r+d)
     (hentry : ∀ i k, i<k → k+d+2 ≤ n+1 →
       finiteRight (n+1) d i k = positiveBoundary d i k) :
     NonnegCoeff (gapChange n j) := by
   rw [gapChange_eq_curvature n j (by omega), ← factor_right n j r d hn hd]
   exact contract_from_local_boundary n r d (by omega) _ _ hentry (ActualRight.boundary_positive d)
-theorem from_left (n j r d : ℕ) (hn : n = j+r+2) (hd : r=j+d)
-    (hentry : ∀ i k, i<k → k+d+2 ≤ n+1 →
-      finiteLeft (n+1) d i k = leftActual d i k) :
-    NonnegCoeff (gapChange n j) := by
-  rw [gapChange_eq_curvature n j (by omega), ← factor_left n j r d hn hd]
-  exact contract_from_local_boundary n j d (by omega) _ _ hentry (leftActual_positive d)
 end
 end MO155531.Assembly
 end OMA155531Flat_0053
@@ -8671,19 +8151,6 @@ theorem advanceRows_rowPower (N : ℕ) (S : Kernel) (t a b : ℕ) (hb : b+t < N)
       PolynomialRows.rowPower (S a) t b :=
   advanceRows_local matchingWeight N S (fun j i => PolynomialRows.rowPower (S i) j)
     (fun _ _ => rfl) (fun _ _ _ => rfl) t a b hb
-theorem basisRows_support (w : ℕ → Poly) (N t a b : ℕ) (hout : b+t < a) :
-    advanceRows N (transfer w) basisRows t a b = 0 := by
-  induction t generalizing b with
-  | zero =>
-    change basisColumn a b = 0
-    simp [basisColumn, show b ≠ a by omega]
-  | succ t ih =>
-    change (∑ h ∈ range N, advanceRows N (transfer w) basisRows t a h * transfer w h b) = 0
-    apply Finset.sum_eq_zero
-    intro h _
-    by_cases hh : h ≤ b+1
-    · rw [ih h (by omega), zero_mul]
-    · simp [transfer, hh]
 theorem rowStep_basis (N : ℕ) (T : Kernel) (h b : ℕ) (hh : h < N) :
     rowStep N T (basisRows h) b = T h b := by
   unfold rowStep
@@ -8754,8 +8221,6 @@ open MO155531.Symmetrizer MO155531.MatchingField
 noncomputable section
 def scale (N : ℕ) : Poly := ∏ z ∈ range N, matchingWeight z
 def tail (i N : ℕ) : Poly := ∏ z ∈ Ico i N, matchingWeight z
-theorem scale_mul_tail {i N : ℕ} (hi : i ≤ N) : scale i * tail i N = scale N :=
-  Finset.prod_range_mul_prod_Ico matchingWeight hi
 theorem scale_succ (i : ℕ) : scale (i + 1) = scale i * matchingWeight i :=
   Finset.prod_range_succ _ _
 theorem embed_scale (i : ℕ) : ι (scale i) = denom w i := by
@@ -8769,82 +8234,13 @@ theorem scale_ne_zero (i : ℕ) : scale i ≠ 0 := by
   have h := congrArg ι hz
   rw [embed_scale, map_zero] at h
   exact denom_ne_zero w w_ne i h
-theorem weight_product_nonnegative (s : Finset ℕ) :
-    NonnegCoeff (∏ z ∈ s, matchingWeight z) := by
-  induction s using Finset.induction_on with
-  | empty => simpa using one_nonnegCoeff
-  | @insert i s hi ih =>
-    rw [Finset.prod_insert hi]
-    exact mul_nonnegCoeff (matchingWeight_nonnegCoeff i) ih
 def polyIter (x : ℕ → Poly) : ℕ → ℕ → Poly
   | 0 => x
   | t + 1 => fun b => matchingWeight b * ∑ a ∈ range (b + 2), polyIter x t a
-theorem polyIter_nonnegative (x : ℕ → Poly) (hx : ∀ h, NonnegCoeff (x h)) (t : ℕ) :
-    ∀ b, NonnegCoeff (polyIter x t b) := by
-  induction t with
-  | zero => exact hx
-  | succ t ih =>
-    intro b
-    exact mul_nonnegCoeff (matchingWeight_nonnegCoeff b) (sum_nonnegCoeff _ _ (fun a _ => ih a))
-theorem embed_basis (i b : ℕ) : ι (basisColumn i b) = delta i b := by
-  by_cases hb : b = i <;> simp [basisColumn, delta, hb]
-theorem basis_nonnegative (i b : ℕ) : NonnegCoeff (basisColumn i b) := by
-  by_cases h : b = i
-  · simpa [basisColumn, h] using one_nonnegCoeff
-  · simpa [basisColumn, h] using zero_nonnegCoeff
-theorem embed_polyIter_mul (x : ℕ → Poly) (y : Row F) (c : F)
-    (hx : ∀ b, ι (x b) = c * y b) (t : ℕ) :
-    ∀ b, ι (polyIter x t b) = c * rowIter w y t b := by
-  induction t with
-  | zero => exact hx
-  | succ t ih =>
-    intro b
-    change ι (matchingWeight b * ∑ a ∈ range (b + 2), polyIter x t a) =
-      c * (w b * ∑ a ∈ range (b + 2), rowIter w y t a)
-    rw [map_mul, map_sum]
-    simp_rw [ih]
-    rw [← Finset.mul_sum]
-    change w b * (c * _) = c * (w b * _)
-    ring
-theorem embed_basis_iter (i t b : ℕ) :
-    ι (polyIter (basisColumn i) t b) = rowIter w (delta i) t b := by
-  simpa only [one_mul] using
-    embed_polyIter_mul (basisColumn i) (delta i) 1
-      (fun b => by rw [one_mul, embed_basis]) t b
 def scaledS (N : ℕ) : Kernel
   | 0, b => scale N * basisColumn 0 b
   | i + 1, b => tail (i + 1) N * polyIter (basisColumn (i + 2)) (i + 1) b
-theorem scaledS_nonnegative (N i b : ℕ) : NonnegCoeff (scaledS N i b) := by
-  cases i with
-  | zero =>
-    exact mul_nonnegCoeff (weight_product_nonnegative (range N)) (basis_nonnegative 0 b)
-  | succ i =>
-    exact mul_nonnegCoeff (weight_product_nonnegative (Ico (i + 1) N))
-      (polyIter_nonnegative _ (basis_nonnegative (i + 2)) (i + 1) b)
-theorem embed_scaledS (N i : ℕ) (hi : i ≤ N) (b : ℕ) :
-    ι (scaledS N i b) = ι (scale N) * sRow w i b := by
-  cases i with
-  | zero =>
-    change ι (scale N * basisColumn 0 b) = ι (scale N) * delta 0 b
-    rw [map_mul, embed_basis]
-  | succ i =>
-    change ι (tail (i + 1) N * polyIter (basisColumn (i + 2)) (i + 1) b) =
-      ι (scale N) * (rowIter w (delta (i + 2)) (i + 1) b / denom w (i + 1))
-    rw [map_mul, embed_basis_iter, ← scale_mul_tail hi, map_mul, embed_scale]
-    field_simp [denom_ne_zero w w_ne (i + 1)] <;> ring
 def advance (N t : ℕ) : Kernel := fun i b => polyIter (scaledS N i) t b
-theorem advance_nonnegative (N t i b : ℕ) : NonnegCoeff (advance N t i b) :=
-  polyIter_nonnegative _ (scaledS_nonnegative N i) t b
-theorem advance_step (N t i b : ℕ) :
-    matchingWeight b * (∑ a ∈ range (b + 2), advance N t i a) = advance N (t + 1) i b :=
-  rfl
-theorem embed_advance (N t i : ℕ) (hi : i ≤ N) (b : ℕ) :
-    ι (advance N t i b) = ι (scale N) * rowIter w (sRow w i) t b :=
-  embed_polyIter_mul _ _ _ (embed_scaledS N i hi) t b
-theorem advance_symmetric (N t i b : ℕ) (hi : i ≤ N) (hb : b ≤ N) :
-    advance N t i b = advance N t b i := by
-  apply embedding_injective
-  rw [embed_advance N t i hi b, embed_advance N t b hb i, matching_field_symmetry t i b]
 end
 end MO155531.ScaledRows
 end OMA155531Flat_0055
@@ -8966,7 +8362,7 @@ theorem actual_sum (N d i k : ℕ) :
   apply Finset.sum_congr rfl
   intro h _
   ring
-theorem entry_support (N k r h : ℕ) (hout : k+r < h) : entry N r h k = 0 := by
+theorem entry_support (N k r h : ℕ) (hout : k+r < h := by omega) : entry N r h k = 0 := by
   induction r generalizing h with
   | zero => simp [entry, iterColumn, basisColumn, show h ≠ k by omega]
   | succ r ih =>
@@ -9018,7 +8414,7 @@ theorem scaled_leftMoment (N l r i k : ℕ) (hi : 0 < i) (hstart : i+1 < N)
   · have hp := positive_prefix N i hi hstart l h (by omega)
     rw [← hp]
     ring
-  · simp [entry_support N k r h (by omega)]
+  · simp [entry_support N k r h]
 private theorem zero_prefix_one (N h : ℕ) (hh : h<N) :
     PolynomialRows.L 1 0 h = entry N 1 1 h := by
   change matchingWeight h * (∑ a ∈ range (h+2), if a=0 then (1 : Poly) else 0) =
@@ -9103,7 +8499,7 @@ theorem basis_entry (N d h k : ℕ) (hh : h < N) (hk : k < N) :
     _ = applyColumn N basisRows (iterColumn N (transfer matchingWeight) (basisColumn k) d) h :=
       congrFun (advanceRows_eval N (transfer matchingWeight) basisRows d (basisColumn k)) h
     _ = _ := basisRows_eval N _ (mem_range.mpr hh)
-theorem seed_eq_actual (N d i k : ℕ) (hi : i+2 ≤ N) (hk : k < N) :
+theorem seed_eq_actual (N d i k : ℕ) (hi : i+2 ≤ N) (hk : k < N := by omega) :
     seed N (transfer matchingWeight) sym (advanceRows N (transfer matchingWeight) basisRows d) i k = actual N d i k := by
   rw [actual_sum]
   unfold seed
@@ -9114,50 +8510,6 @@ theorem seed_eq_actual (N d i k : ℕ) (hi : i+2 ≤ N) (hk : k < N) :
   have he : rowStep N (transfer matchingWeight) (advanceRows N (transfer matchingWeight) basisRows d h) k = entry N (d+1) h k :=
     basis_entry N (d+1) h k hN hk
   rw [rowStep_sym_local N h i hi,L_symmetric 1 h i,basis_entry N d h k hN hk,hs,he]
-def signedStep (A : Kernel) (a b : ℕ) : Poly := ((b : Poly) - (a : Poly)) * A a b
-private theorem insert_algebra (N : ℕ) (A : Kernel) (x y : ℕ → Poly) :
-    (∑ h ∈ range N, (h : Poly) * (rowStep N A x h * y h - x h * applyColumn N A y h)) =
-      dot N x (applyColumn N (signedStep A) y) := by
-  have post : (∑ h ∈ range N, (h : Poly) * (rowStep N A x h * y h)) =
-      ∑ a ∈ range N, ∑ h ∈ range N, x a * ((h : Poly) * A a h * y h) := by
-    calc
-      _ = ∑ h ∈ range N, ∑ a ∈ range N, x a * ((h : Poly) * A a h * y h) := by
-        apply Finset.sum_congr rfl
-        intro h _
-        simp only [rowStep,Finset.sum_mul,Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro a _
-        ring
-      _ = _ := Finset.sum_comm
-  simp only [mul_sub,Finset.sum_sub_distrib]
-  rw [post,← Finset.sum_sub_distrib]
-  unfold dot
-  apply Finset.sum_congr rfl
-  intro a _
-  simp only [applyColumn,signedStep,Finset.mul_sum]
-  rw [← Finset.sum_sub_distrib]
-  apply Finset.sum_congr rfl
-  intro h _
-  ring
-theorem actual_eq_inserted (N d i k : ℕ) (hk : k+d+2 ≤ N) :
-    actual N d i k = applyColumn N sym (applyColumn N (signedStep (transfer matchingWeight))
-      (iterColumn N (transfer matchingWeight) (basisColumn k) d)) i := by
-  rw [actual_sum]
-  calc
-    _ = ∑ h ∈ range N, (h : Poly) * (rowStep N (transfer matchingWeight) (sym i) h * entry N d h k -
-        sym i h * applyColumn N (transfer matchingWeight) (iterColumn N (transfer matchingWeight) (basisColumn k) d) h) := by
-      apply Finset.sum_congr rfl
-      intro h _
-      change (h : Poly) * (L 1 i h * entry N d h k - sym i h * entry N (d+1) h k) =
-        (h : Poly) * (rowStep N (transfer matchingWeight) (sym i) h * entry N d h k - sym i h * entry N (d+1) h k)
-      by_cases hc : h ≤ k+d
-      · rw [rowStep_sym_local N i h (by omega)]
-      · rw [entry_support N k d h (by omega),mul_zero,mul_zero]
-    _ = _ := insert_algebra N (transfer matchingWeight) (sym i) (iterColumn N (transfer matchingWeight) (basisColumn k) d)
-theorem seed_eq_inserted (N d i k : ℕ) (hi : i+2 ≤ N) (hk : k+d+2 ≤ N) :
-    seed N (transfer matchingWeight) sym (advanceRows N (transfer matchingWeight) basisRows d) i k =
-      applyColumn N sym (applyColumn N (signedStep (transfer matchingWeight)) (iterColumn N (transfer matchingWeight) (basisColumn k) d)) i := by
-  rw [seed_eq_actual N d i k hi (by omega),actual_eq_inserted N d i k hk]
 private theorem local_entry_cutoff {N M h k t : ℕ} (hNM : N ≤ M) (hh : h < N)
     (hk : k+t < N) : entry N t h k = entry M t h k := by
   apply MatchingField.embedding_injective
@@ -9180,18 +8532,12 @@ theorem actual_cutoff {N M : ℕ} (hNM : N ≤ M) (d i k : ℕ) (hk : k+d+2 ≤ 
       have hN : N ≤ h := by
         by_contra! hn
         exact hh (mem_range.mpr hn)
-      rw [entry_support M k d h (by omega),entry_support M k (d+1) h (by omega)]
+      rw [entry_support M k d h,entry_support M k (d+1) h]
       ring
-theorem actual_oriented_local (N d i k : ℕ) (hk : k+d+2 ≤ N) :
-    actual N d i k = matchingWeight i * matchingWeight k *
-      MarkedRectangle.oriented d (d+i) (d+k) i := by
-  let M := N+k+d+i+3
-  rw [actual_cutoff (M := M) (by dsimp [M]; omega) d i k hk]
-  exact actual_oriented M d i k (by dsimp [M]; omega)
 theorem heightKernel_nonnegative (N d i k : ℕ) (hik : i < k) (hk : k+d+2 ≤ N) :
     NonnegCoeff (heightKernel N (transfer matchingWeight) sym (advanceRows N (transfer matchingWeight) basisRows d) i k) := by
-  rw [heightKernel_eq_antisym,seed_eq_actual N d i k (by omega) (by omega),
-    seed_eq_actual N d k i (by omega) (by omega)]
+  rw [heightKernel_eq_antisym,seed_eq_actual N d i k (by omega),
+    seed_eq_actual N d k i (by omega)]
   let M := N+k+d+i+3
   have hNM : N ≤ M := by dsimp [M]; omega
   rw [actual_cutoff hNM d i k hk,actual_cutoff hNM d k i (by omega)]
@@ -9213,18 +8559,6 @@ theorem right_half (n j : ℕ) (hj : j + 2 ≤ n) (hr : n-j-2 ≤ j) :
   apply from_right n j r d hn hd
   intro i k hik hN
   exact RightKernel.heightKernel_eq_boundary (n+1) d i k hik hN
-theorem nonnegative (n j : ℕ) (hj : j + 2 ≤ n) :
-    NonnegCoeff (gapChange n j) := by
-  by_cases hr : n-j-2 ≤ j
-  · exact right_half n j hj hr
-  · let r := n-j-2
-    let d := r-j
-    have hn : n = j+r+2 := by dsimp [r]; omega
-    have hd : r = j+d := by dsimp [d,r]; omega
-    rw [gapChange_eq_curvature n j hj, ← factor_left n j r d hn hd]
-    apply LocalPositive.contract_local _ _ (by omega)
-    intro i k hik hk ht
-    exact LeftKernel.heightKernel_nonnegative (n+1) d i k hik (by omega)
 end
 end MO155531.ProfileMonotonicity
 end OMA155531Flat_0058
@@ -9757,23 +9091,6 @@ theorem gapLaw_moment (n a : ℕ) (h : 0 < scoreCount n a) :
     exact_mod_cast sum_incrementMass_moment n a
   simp only [gapLaw, div_mul_eq_mul_div, ← Finset.sum_div, hM]
   field_simp
-theorem gapLaw_moment_balance (n a b c : ℕ)
-    (ha : 0 < scoreCount n a) (hb : 0 < scoreCount n b) (hc : 0 < scoreCount n c)
-    (h : a+b+c = n.choose 2) :
-    (∑ j ∈ Finset.range (n+1), gapLaw n a j * (j : ℚ)) +
-    (∑ j ∈ Finset.range (n+1), gapLaw n b j * (j : ℚ)) +
-    (∑ j ∈ Finset.range (n+1), gapLaw n c j * (j : ℚ)) = n := by
-  rw [gapLaw_moment n a ha, gapLaw_moment n b hb, gapLaw_moment n c hc]
-  have h' : (a : ℚ) + (b : ℚ) + (c : ℚ) = (n.choose 2 : ℚ) := by exact_mod_cast h
-  have hD : (0 : ℚ) < 2*(n : ℚ)+1 := by positivity
-  rw [← add_div, ← add_div, div_eq_iff hD.ne']
-  have hh := Nat.cast_choose_two ℚ n
-  have hn : ((n+1).choose 2 : ℚ) = ((n : ℚ)+1) * (n : ℚ)/2 := by
-    rw [Nat.cast_choose_two ℚ]
-    push_cast
-    ring
-  rw [hn]
-  nlinarith only [hh, h']
 theorem gapLaw_decreases (n a : ℕ)
     (h : ∀ j < n, openerMass n a (j+1) ≤ openerMass n a j) :
     ∀ j < n, gapLaw n a (j+1) ≤ gapLaw n a j := by
@@ -10271,7 +9588,6 @@ private theorem profileCard_base {α : Type*} [LinearOrder α] [Fintype α]
     rw [Fintype.card_eq_zero_iff.mpr he]
     simp [profileWeight,hb]
 universe u
-set_option maxHeartbeats 650000 in
 theorem profile_histogram (s : ℕ) :
     ∀ (α : Type u) [LinearOrder α] [Fintype α], ∀ (S : α → Prop) (b : ℕ → ℕ),
     futureCard S = s →
@@ -10672,19 +9988,6 @@ theorem markerPoly_eq_closedProfiles (n j : ℕ) (hj : j+2 ≤ n) :
       rw [hc,closingWeight_eq,Polynomial.C_mul_monomial]
       simp [pathHeightSum,pathWeight,pathDefect,pathMultiplicity,h,mul_comm]
     _ = _ := sum_coe_sort _ F
-def transferMoment (n k : ℕ) : Poly :=
-  ∑ h ∈ range (n+1), (h : Poly) *
-    MO155531.TransferTwo.iterColumn (n+1)
-      (MO155531.TransferTwo.transfer MO155531.TransferTwo.matchingWeight)
-      (MO155531.TransferBoundary.basisColumn h) k 0 *
-    MO155531.TransferTwo.iterColumn (n+1)
-      (MO155531.TransferTwo.transfer MO155531.TransferTwo.matchingWeight)
-      (MO155531.TransferBoundary.basisColumn 0) (n-k) h
-theorem markerPoly_eq_transferMoment (n j : ℕ) (hj : j+2 ≤ n) :
-    markerPoly n j = 2*transferMoment n (j+1) - transferMoment n j -
-      transferMoment n (j+2) := by
-  rw [markerPoly_eq_closedProfiles n j hj]
-  exact MO155531.ProfileCurvature.closedGapDifference n j hj
 end
 end OMA.S_mo_155531.Assembly
 end OMA155531Flat_0062
@@ -11257,12 +10560,6 @@ theorem partition_of_integer_cells {I : Type*} (n : ℕ)
     simp only [stockHistogram, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, cell_row_card] at hh
     rw [← sum_coe_sort] at hh
     exact_mod_cast hh
-def IntegralHistogram (K : ℕ) (p : Row) : Prop :=
-  ∃ (S : Finset (Cell K)) (m : Cell K → ℕ), p = ∑ i ∈ S, (m i : ℚ) • i.row
-theorem partition_of_integral_histogram (n : ℕ)
-    (h : IntegralHistogram (K n) (stockHistogram n)) : GoalAt n := by
-  obtain ⟨S,m,hm⟩ := h
-  exact partition_of_integer_cells n S id m hm
 end
 end OMA.S_mo_155531.Assembly
 namespace OMA.S_mo_155531.Assembly

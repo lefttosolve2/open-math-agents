@@ -1,4 +1,10 @@
 import OMAReductions.R_OeisA242174_conjecture_1_R1_H1_R1
+set_option maxHeartbeats 6000000 in
+section
+set_option maxRecDepth 100000 in
+section
+section
+section
 
 /-! A telescoping recurrence for fourth-order Franel numbers. -/
 
@@ -54,7 +60,6 @@ private theorem term_column (n k : ℕ) :
   unfold term
   rw [← mul_pow, ← mul_pow, choose_column]
 
-set_option maxHeartbeats 2000000 in
 private theorem summand (m k : ℕ) :
     (((m:ℤ)+2)^4*((m:ℤ)+1)^4) *
       (((m:ℤ)+2)^3*term (m+2) k - (coeffA m : ℤ)*term (m+1) k
@@ -111,7 +116,6 @@ private theorem sum_term (n b : ℕ) (h : n+1 ≤ b) :
   rw [mem_range, not_lt] at hk
   simp [Nat.choose_eq_zero_of_lt (by omega : n < k)]
 
-set_option maxHeartbeats 1500000 in
 theorem recurrenceMul (m : ℕ) :
     (m+2)^3 * franel 4 (m+2) = coeffA m * franel 4 (m+1) + coeffB m * franel 4 m := by
   have hsum := sum_congr (s₁ := range (m+3)) rfl (fun k _ => summand m k)
@@ -237,292 +241,128 @@ private theorem joinSpans {a b c : ℕ}
 
 private def commonMultiple : ℕ := 0x1767aee1fadba3e3a9b10fff66c340243bb16f3673ce5a6568ea065f73b5fdf7612c8d8e3cfd32e3f17a3026b14245b7ce6d640b42b68b13a6b77b873450bc5599a0b22c25d40c0943df143cdd61de21cc311888c85a4faf3d5d77f7939e1f238e2cdc47d6dc5ec4ec609b58938c3af2fbcb844228653dca3689f7e4f8b5a5f52376951d055a32253f22e5547bc71c8101f7060b6e3dd762176fe841e97dcb1312eae6083236ec2fd0da1131bde20e9d5b9645349a96942d29cf997641d6cedf5dcf15e94650d22c7351e5de0ed07a7c23c17d36e5099d7abb4fe7999b05b8cf386a6ac92ef01416336e28665323438fdfe03d0773950fecbd2344b310f66259e668277d795ce6962e6a0bc60614da4605740b0c8f3a0fb2a103339a28d7935ebd810b82893432924eba9e21e701ccd3d5f204a6f450f4c5faaeafe9ef7ef43ac14009314d48c98fab5df9af52fba8dc93dbe5f083d6e8b28b94a8b1d417e05c45d1004e25bd285e47b98d3b210c8b7d0fb68d72af24febd11e0c97a92c27161dcff2cc55723fdc2639b904fd9b79289e5c3516fc5c844fb4dee5a6df5d24a9db08f40cb9459cca40bfbe7c272e9094207a8c4eecab0af22ab2f43aadc2d69d502f26c255c2345e003ede3949f2230f027cc04760d9adeaec528c732d58af35175c87d78b69a8ea6760bfb62c69581a2136598c0ca8cc300cff6d9ca237db92b744abe53bde359626c0595b6fa6ad90af698f0bde98e2fe12f413acb1be48643b66d4f6af598cedff79fe6d880f1aa34c0e956bb962ce0234c1880a8a406d4f9691e01e27ad407aa112916fc188cc5343e9fcc4498ab1f18c7e9ac58b86031079dd6e71da7a7f19fc5a3bdd17981a59c282af3d235ffa7f672c53f0dc10e2047163f5959037b11780accfd734970c83e4e4d46c73194a7caaa7c6717e01f5510735cbc86172e39fcde884918473bc66ddf65edfcf517a3201f282277ef9e6a752297edb5d9258515a4869e005c35deee0d5caa14742787c585f1ffd7407e62bfb1b9ac2471fe1178c9a80cf63b6054800e143a324752f74a7f1b4453fda2bcd2531b0b3ffe4b2b223d1cca05ed01719143a7417072095b9afc6ecb5bc2653c027774e30f49f2dc7176e78b53635b6b57c442416ff7a66d3f3bba880cc0604e713a3ff9dc48468a58b80d1b2fe684e2daa5f18b7379ab8aab03b4db6ee51f63de2264abef208522dbf197a84fffca8265806010c3542da44a23493afecd6c60b76b144d667655cca6fafb2f21b18c89223dcc909b6f823b728e399297cfc7a038feb10747d095a03d6666b741b04441d20852b4e24ecff2d86342c88a32e58f20d6d5ab88dfd3ed089c3eb9aeb1c4b484a354b5c68778e053464e7d7c22abeee57890341513f1fbd989ce5bf338c76909b8db35c0bbad1087fe74035fbee07b5f3405253e00612828ea0de5d9e28d6d7914d2fef6b398ef5649ec01df2f3e2ffe482f891e0f258a5491331a9fdd767d7400061b21dc839c49a6df5bc211cfd76a6bc6bf9eb8126f8fbe60a7a1d690f57d23c744a43b391cba79a13529135c91bdd4987b7445017d7bda12602a83baacf2d97c8af61f5f19329a5589e308c145e0e000cf30854056d835947c3037bb365db0a362ec64e87cbcce3757c16fad2895e2cac92d7d9e5744cb47a0b8ee7241dbe6057199eaa5a68230b21db1b29b446e90b49d4edd79ccd99bc454489a81517aaa12cb5159077be23e47a3dc2c8c0c5a67631076a76104062759fc23918ac4b241e8ecc9d4640e740ab28af4b8434337e579a8e08a8f0eb05e3fea657b04ffb59244b3a76265dc585ea49c69dbdf3aca5ff8d04bdb081c46e67922d7658cc8b29f0351404c056fe0b98e6a351f83539b5c66be25be8e35eb5673e65a7096ea41ea18cacf14b4ca824716179b840655a2f8da4f1293c7c0ddd624a239af30d5ec566cd7faf83e56fe7d387cca859828a04440f0a8c32fd1efc3dab12a08060fc5b4f33d3b00b8eed738db083db7cfbd636c1a3eb303be93982d5e27aa3b9258575646eaca1cd83e55ab1d00019005d6ee94f2d2528428faada0db72cbf5f45ac023aa2e20bde74311a1d1dfa6c97c7ab6f9c6f5cb4fa4f4dde07a10c1aacf46f1d42aaaec9f0fffdf5f613afd7f9b4d751f457a4e4addf204a1baf7023e608b8a823729184a61f93d039f856b659ce1ee14a578bb15f67989349f72122a1cf72f01607f708edb2be7f91e971afb5a1768155786392e5a3b6be460c6aa21f158b5f928725dd59aa60a2fd1a8f6483ec5978f558b163651fa64d7fd5ba40ac5a50346e3258f2c7d203dac8be0c6fb13affa8b9da2ee6fa7b59428d106333e5ebf7c0a0caa5bbe25911ac08771f2a6923c95e914f56cd00aae2cde8e08b370b97db7e052bfa94232966c123b51e021bed1231a1b958b5a57421d95a5f41c6e53d3578a75f01d50cbe9485071c71c76a48a177d3edc602684ec0974f893b11ba0759892384eec85b5b1e0e4810ec22b8a35880309eafa27551590acd2f4df2edae2ee23765f3c42ac59c9da3021cb1c48efbabf94ab6d74d1e9e77da98807e7ea8faa55b459f26f5aa3abbd02e0ad091bdba52e58781a54edb429bff190aa7c62c9e85296882811924b4b417030fab4f88b72dd701e6345147980f6483074bc949df377ed77c9e2ce4de73c939bbeb2e12451f91d461137075461d79251bb882c3e3442a7a3f20ef624245e78eccd178c9422c66f3e4875430e4e6c9f45c6594ae9d88b499e76fb27d12af790a1adc6c5c271c833327611266a41ee92c518fe3f3a6ab765c95e712692a45b86cbf98e23a58361be97637ef3ae76dd1c951251d7fed4de0b0e6bf5ffe7f4d91393ccee3ed0766995b018a19d6de4a623fda5baa0d3ea0f628a31e81f9ba6f518c27661e91dee0146f89ddedc9a549956823d5b8463e2437ce48c107d887a22fbce4e64b9d5226cfdfe898c37f7b1431fe6893052ef606f426a24e90ab5e14cfc4299e2b2f6a303314d9d105514ff521f910b4e6681cffb812f247e84349cfbede273721fe5de868f18b4f50d5dbeedb85d5e1df273c60132361163a24c9f94dd042231a6e53c8399c095c86eaa2a933e9d5c99b488ebe7b09faae5507e976bc586a12ffdb503be04593e3e61b7f8c89bfba307bbe1fab2727e04ed6c9025f94a4df10e3e550ba3dda4599c7f96b8b00471816eb322d46962733a7f99bfed99b59f4f0167ef20ade7bd9a003d4aafeb80bc867d76fe39ece747019bde53730853812a255d1bb3a0c408e2aeefc0eaac9bf5079615b86f397dba410d398374104def3c0b597d783d4bcdf2cfa4e6621266d4821da54507afbd727e9d699a842c56dec1ec9c261b81235f58a9b27ad4d0050b8d1760674df13efbe8d2d99ca118f5b88a72a3c42868dda5ad96096764eb7e112dedcc76151228a27e361b7343a2dde1f06d5009351878767cc6a158ff703c94839e9c86c0567735a25db043843dc8380af3a98323efb7f7e226ab6fcabaea4a6920b719e95d8edf0adc4c752405743050e6753c4414db37fcf05123f8c7ffcc5e1935c042f5bb92573ce05e61658ea09ae0ca5ce027a995cd5f4b406a42bdb685664d360d69955b2aa91f2fd43de04620229ca98427a2a697f500ccfdfab3681c1a61c035ec31262e23ddafd7722cf352d0d4d3cc39551735e43f9eac0064721ad4f389b631c7036ec5aba3e4c2f500406744eb9b7eac8ad635de0586cc01aff2d5f6be45daf0f0c333a4ab1f6aa5fad3d96dbf8e6fdd324e6ad4e731c02940fc330b988598f03a39d80e58a10924ef9ffee1001cc38cf41221f08d2b19a38869d06a3a6d8f64b618b86422f4c6942def881528cc74d2877673eef172c7fe535530225827bd65880527eb69d081e571c0d85e34e2bd74fcca987eb5bf25ff4c8c0d056384ea36b46b724025ab3c138dcfb9cc4a97febe06c8e75c1c50680d2a4d423e2a20591cc3034bacfeb81470d12ca0d9ea00b7f25a716c9015e452234431b465302b8436fd60095ebed336ea031953d3a43c795240eef5c4f4ae8331c13e37ff9c258c11e4f7edbb1710f18ae5a4a597430a459b04a07917052d08a4a6664fc7371690ddafa7604937a12299ba04792e5c1fec57d845f4b2adf3335cd6d850131a3fd149b79eb54bcc64d1c34ba9319b2df34526ce39919e780a5e6f74ca5c660a44435e9cfaa95c7d9a1ce79a084a83d05af77629d81d25069db37d85d4e4cb75967b2e702a5f529171405be432d0de0607e4b6a8905d1bcd9c3495b29aaa69d508eff4013d7b7932e43da46e1457445d08c59ce53b52ac0cfc36376ab9eb3646f29d13e9048a0eb2ca3da162b4fcac5ae608599974452fc9a63ab3fd465b810d9402f76c86808a916fd77dcba8a8003c5dda9f0d9965767be41b0400f167a8176dd99a205221d40d03eb06db5eee2df9e9d80726d1b7b3ec43a98a3000
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate2 : coversHeads commonMultiple 2 400 = true := by decide +kernel
-
 private theorem gcdInterval2 : ∀ d, 2 ≤ d → d < 402 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 2 400 gcdGate2
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate402 : coversHeads commonMultiple 402 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 2 400 (by decide +kernel)
 
 private theorem gcdInterval402 : ∀ d, 402 ≤ d → d < 802 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 402 400 gcdGate402
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate802 : coversHeads commonMultiple 802 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 402 400 (by decide +kernel)
 
 private theorem gcdInterval802 : ∀ d, 802 ≤ d → d < 1202 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 802 400 gcdGate802
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate1202 : coversHeads commonMultiple 1202 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 802 400 (by decide +kernel)
 
 private theorem gcdInterval1202 : ∀ d, 1202 ≤ d → d < 1602 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 1202 400 gcdGate1202
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate1602 : coversHeads commonMultiple 1602 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 1202 400 (by decide +kernel)
 
 private theorem gcdInterval1602 : ∀ d, 1602 ≤ d → d < 2002 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 1602 400 gcdGate1602
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate2002 : coversHeads commonMultiple 2002 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 1602 400 (by decide +kernel)
 
 private theorem gcdInterval2002 : ∀ d, 2002 ≤ d → d < 2402 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 2002 400 gcdGate2002
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate2402 : coversHeads commonMultiple 2402 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 2002 400 (by decide +kernel)
 
 private theorem gcdInterval2402 : ∀ d, 2402 ≤ d → d < 2802 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 2402 400 gcdGate2402
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate2802 : coversHeads commonMultiple 2802 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 2402 400 (by decide +kernel)
 
 private theorem gcdInterval2802 : ∀ d, 2802 ≤ d → d < 3202 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 2802 400 gcdGate2802
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate3202 : coversHeads commonMultiple 3202 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 2802 400 (by decide +kernel)
 
 private theorem gcdInterval3202 : ∀ d, 3202 ≤ d → d < 3602 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 3202 400 gcdGate3202
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate3602 : coversHeads commonMultiple 3602 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 3202 400 (by decide +kernel)
 
 private theorem gcdInterval3602 : ∀ d, 3602 ≤ d → d < 4002 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 3602 400 gcdGate3602
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate4002 : coversHeads commonMultiple 4002 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 3602 400 (by decide +kernel)
 
 private theorem gcdInterval4002 : ∀ d, 4002 ≤ d → d < 4402 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 4002 400 gcdGate4002
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate4402 : coversHeads commonMultiple 4402 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 4002 400 (by decide +kernel)
 
 private theorem gcdInterval4402 : ∀ d, 4402 ≤ d → d < 4802 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 4402 400 gcdGate4402
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate4802 : coversHeads commonMultiple 4802 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 4402 400 (by decide +kernel)
 
 private theorem gcdInterval4802 : ∀ d, 4802 ≤ d → d < 5202 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 4802 400 gcdGate4802
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate5202 : coversHeads commonMultiple 5202 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 4802 400 (by decide +kernel)
 
 private theorem gcdInterval5202 : ∀ d, 5202 ≤ d → d < 5602 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 5202 400 gcdGate5202
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate5602 : coversHeads commonMultiple 5602 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 5202 400 (by decide +kernel)
 
 private theorem gcdInterval5602 : ∀ d, 5602 ≤ d → d < 6002 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 5602 400 gcdGate5602
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate6002 : coversHeads commonMultiple 6002 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 5602 400 (by decide +kernel)
 
 private theorem gcdInterval6002 : ∀ d, 6002 ≤ d → d < 6402 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 6002 400 gcdGate6002
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate6402 : coversHeads commonMultiple 6402 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 6002 400 (by decide +kernel)
 
 private theorem gcdInterval6402 : ∀ d, 6402 ≤ d → d < 6802 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 6402 400 gcdGate6402
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate6802 : coversHeads commonMultiple 6802 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 6402 400 (by decide +kernel)
 
 private theorem gcdInterval6802 : ∀ d, 6802 ≤ d → d < 7202 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 6802 400 gcdGate6802
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate7202 : coversHeads commonMultiple 7202 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 6802 400 (by decide +kernel)
 
 private theorem gcdInterval7202 : ∀ d, 7202 ≤ d → d < 7602 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 7202 400 gcdGate7202
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate7602 : coversHeads commonMultiple 7602 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 7202 400 (by decide +kernel)
 
 private theorem gcdInterval7602 : ∀ d, 7602 ≤ d → d < 8002 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 7602 400 gcdGate7602
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate8002 : coversHeads commonMultiple 8002 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 7602 400 (by decide +kernel)
 
 private theorem gcdInterval8002 : ∀ d, 8002 ≤ d → d < 8402 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 8002 400 gcdGate8002
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate8402 : coversHeads commonMultiple 8402 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 8002 400 (by decide +kernel)
 
 private theorem gcdInterval8402 : ∀ d, 8402 ≤ d → d < 8802 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 8402 400 gcdGate8402
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate8802 : coversHeads commonMultiple 8802 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 8402 400 (by decide +kernel)
 
 private theorem gcdInterval8802 : ∀ d, 8802 ≤ d → d < 9202 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 8802 400 gcdGate8802
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate9202 : coversHeads commonMultiple 9202 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 8802 400 (by decide +kernel)
 
 private theorem gcdInterval9202 : ∀ d, 9202 ≤ d → d < 9602 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 9202 400 gcdGate9202
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate9602 : coversHeads commonMultiple 9602 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 9202 400 (by decide +kernel)
 
 private theorem gcdInterval9602 : ∀ d, 9602 ≤ d → d < 10002 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 9602 400 gcdGate9602
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate10002 : coversHeads commonMultiple 10002 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 9602 400 (by decide +kernel)
 
 private theorem gcdInterval10002 : ∀ d, 10002 ≤ d → d < 10402 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 10002 400 gcdGate10002
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate10402 : coversHeads commonMultiple 10402 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 10002 400 (by decide +kernel)
 
 private theorem gcdInterval10402 : ∀ d, 10402 ≤ d → d < 10802 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 10402 400 gcdGate10402
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate10802 : coversHeads commonMultiple 10802 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 10402 400 (by decide +kernel)
 
 private theorem gcdInterval10802 : ∀ d, 10802 ≤ d → d < 11202 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 10802 400 gcdGate10802
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate11202 : coversHeads commonMultiple 11202 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 10802 400 (by decide +kernel)
 
 private theorem gcdInterval11202 : ∀ d, 11202 ≤ d → d < 11602 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 11202 400 gcdGate11202
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate11602 : coversHeads commonMultiple 11602 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 11202 400 (by decide +kernel)
 
 private theorem gcdInterval11602 : ∀ d, 11602 ≤ d → d < 12002 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 11602 400 gcdGate11602
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate12002 : coversHeads commonMultiple 12002 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 11602 400 (by decide +kernel)
 
 private theorem gcdInterval12002 : ∀ d, 12002 ≤ d → d < 12402 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 12002 400 gcdGate12002
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate12402 : coversHeads commonMultiple 12402 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 12002 400 (by decide +kernel)
 
 private theorem gcdInterval12402 : ∀ d, 12402 ≤ d → d < 12802 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 12402 400 gcdGate12402
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate12802 : coversHeads commonMultiple 12802 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 12402 400 (by decide +kernel)
 
 private theorem gcdInterval12802 : ∀ d, 12802 ≤ d → d < 13202 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 12802 400 gcdGate12802
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate13202 : coversHeads commonMultiple 13202 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 12802 400 (by decide +kernel)
 
 private theorem gcdInterval13202 : ∀ d, 13202 ≤ d → d < 13602 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 13202 400 gcdGate13202
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate13602 : coversHeads commonMultiple 13602 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 13202 400 (by decide +kernel)
 
 private theorem gcdInterval13602 : ∀ d, 13602 ≤ d → d < 14002 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 13602 400 gcdGate13602
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate14002 : coversHeads commonMultiple 14002 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 13602 400 (by decide +kernel)
 
 private theorem gcdInterval14002 : ∀ d, 14002 ≤ d → d < 14402 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 14002 400 gcdGate14002
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate14402 : coversHeads commonMultiple 14402 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 14002 400 (by decide +kernel)
 
 private theorem gcdInterval14402 : ∀ d, 14402 ≤ d → d < 14802 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 14402 400 gcdGate14402
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate14802 : coversHeads commonMultiple 14802 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 14402 400 (by decide +kernel)
 
 private theorem gcdInterval14802 : ∀ d, 14802 ≤ d → d < 15202 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 14802 400 gcdGate14802
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate15202 : coversHeads commonMultiple 15202 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 14802 400 (by decide +kernel)
 
 private theorem gcdInterval15202 : ∀ d, 15202 ≤ d → d < 15602 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 15202 400 gcdGate15202
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate15602 : coversHeads commonMultiple 15602 400 = true := by decide +kernel
+  coversHeads_sound commonMultiple 15202 400 (by decide +kernel)
 
 private theorem gcdInterval15602 : ∀ d, 15602 ≤ d → d < 16002 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 15602 400 gcdGate15602
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem gcdGate16002 : coversHeads commonMultiple 16002 380 = true := by decide +kernel
+  coversHeads_sound commonMultiple 15602 400 (by decide +kernel)
 
 private theorem gcdInterval16002 : ∀ d, 16002 ≤ d → d < 16382 → d.gcd commonMultiple ≠ 1 :=
-  coversHeads_sound commonMultiple 16002 380 gcdGate16002
+  coversHeads_sound commonMultiple 16002 380 (by decide +kernel)
 
 private theorem allGcds : ∀ d, 2 ≤ d → d < 16382 → d.gcd commonMultiple ≠ 1 :=
   (coversJoin (coversJoin (coversJoin (coversJoin (coversJoin gcdInterval2 gcdInterval402) (coversJoin gcdInterval802 (coversJoin gcdInterval1202 gcdInterval1602))) (coversJoin (coversJoin gcdInterval2002 gcdInterval2402) (coversJoin gcdInterval2802 (coversJoin gcdInterval3202 gcdInterval3602)))) (coversJoin (coversJoin (coversJoin gcdInterval4002 gcdInterval4402) (coversJoin gcdInterval4802 (coversJoin gcdInterval5202 gcdInterval5602))) (coversJoin (coversJoin gcdInterval6002 gcdInterval6402) (coversJoin gcdInterval6802 (coversJoin gcdInterval7202 gcdInterval7602))))) (coversJoin (coversJoin (coversJoin (coversJoin gcdInterval8002 gcdInterval8402) (coversJoin gcdInterval8802 (coversJoin gcdInterval9202 gcdInterval9602))) (coversJoin (coversJoin gcdInterval10002 gcdInterval10402) (coversJoin gcdInterval10802 (coversJoin gcdInterval11202 gcdInterval11602)))) (coversJoin (coversJoin (coversJoin gcdInterval12002 gcdInterval12402) (coversJoin gcdInterval12802 (coversJoin gcdInterval13202 gcdInterval13602))) (coversJoin (coversJoin gcdInterval14002 (coversJoin gcdInterval14402 gcdInterval14802)) (coversJoin gcdInterval15202 (coversJoin gcdInterval15602 gcdInterval16002))))))
@@ -593,581 +433,389 @@ private def state31 : ℕ × ℕ := (0x10d8d33f6a39104da94c55bd871a1f498f1e35952
 
 private theorem initial : knownPair 0 = (1,2) := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem initialGate : iterate 0 1023 (1,2) = state00 := by decide +kernel
 
 private theorem initialState : knownPair 1023 = state00 := by
   rw [← initialGate, ← initial]
   exact (iterate_eq 0 1023).symm
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate00 : checkSpan commonMultiple 1023 96 state00 = true := by decide +kernel
-
 private theorem span00 : ∀ n, 1025 ≤ n → n < 1121 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 1023 96
   rw [initialState]
-  exact spanGate00
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate00 : iterate 1023 96 state00 = state01 := by decide +kernel
 
 private theorem checkpoint01 : knownPair 1119 = state01 :=
   (iterate_eq 1023 96).symm.trans
     ((congrArg (iterate 1023 96) initialState).trans endGate00)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate01 : checkSpan commonMultiple 1119 96 state01 = true := by decide +kernel
-
 private theorem span01 : ∀ n, 1121 ≤ n → n < 1217 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 1119 96
   rw [checkpoint01]
-  exact spanGate01
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate01 : iterate 1119 96 state01 = state02 := by decide +kernel
 
 private theorem checkpoint02 : knownPair 1215 = state02 :=
   (iterate_eq 1119 96).symm.trans
     ((congrArg (iterate 1119 96) checkpoint01).trans endGate01)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate02 : checkSpan commonMultiple 1215 96 state02 = true := by decide +kernel
-
 private theorem span02 : ∀ n, 1217 ≤ n → n < 1313 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 1215 96
   rw [checkpoint02]
-  exact spanGate02
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate02 : iterate 1215 96 state02 = state03 := by decide +kernel
 
 private theorem checkpoint03 : knownPair 1311 = state03 :=
   (iterate_eq 1215 96).symm.trans
     ((congrArg (iterate 1215 96) checkpoint02).trans endGate02)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate03 : checkSpan commonMultiple 1311 96 state03 = true := by decide +kernel
-
 private theorem span03 : ∀ n, 1313 ≤ n → n < 1409 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 1311 96
   rw [checkpoint03]
-  exact spanGate03
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate03 : iterate 1311 96 state03 = state04 := by decide +kernel
 
 private theorem checkpoint04 : knownPair 1407 = state04 :=
   (iterate_eq 1311 96).symm.trans
     ((congrArg (iterate 1311 96) checkpoint03).trans endGate03)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate04 : checkSpan commonMultiple 1407 96 state04 = true := by decide +kernel
-
 private theorem span04 : ∀ n, 1409 ≤ n → n < 1505 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 1407 96
   rw [checkpoint04]
-  exact spanGate04
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate04 : iterate 1407 96 state04 = state05 := by decide +kernel
 
 private theorem checkpoint05 : knownPair 1503 = state05 :=
   (iterate_eq 1407 96).symm.trans
     ((congrArg (iterate 1407 96) checkpoint04).trans endGate04)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate05 : checkSpan commonMultiple 1503 96 state05 = true := by decide +kernel
-
 private theorem span05 : ∀ n, 1505 ≤ n → n < 1601 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 1503 96
   rw [checkpoint05]
-  exact spanGate05
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate05 : iterate 1503 96 state05 = state06 := by decide +kernel
 
 private theorem checkpoint06 : knownPair 1599 = state06 :=
   (iterate_eq 1503 96).symm.trans
     ((congrArg (iterate 1503 96) checkpoint05).trans endGate05)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate06 : checkSpan commonMultiple 1599 96 state06 = true := by decide +kernel
-
 private theorem span06 : ∀ n, 1601 ≤ n → n < 1697 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 1599 96
   rw [checkpoint06]
-  exact spanGate06
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate06 : iterate 1599 96 state06 = state07 := by decide +kernel
 
 private theorem checkpoint07 : knownPair 1695 = state07 :=
   (iterate_eq 1599 96).symm.trans
     ((congrArg (iterate 1599 96) checkpoint06).trans endGate06)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate07 : checkSpan commonMultiple 1695 96 state07 = true := by decide +kernel
-
 private theorem span07 : ∀ n, 1697 ≤ n → n < 1793 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 1695 96
   rw [checkpoint07]
-  exact spanGate07
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate07 : iterate 1695 96 state07 = state08 := by decide +kernel
 
 private theorem checkpoint08 : knownPair 1791 = state08 :=
   (iterate_eq 1695 96).symm.trans
     ((congrArg (iterate 1695 96) checkpoint07).trans endGate07)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate08 : checkSpan commonMultiple 1791 96 state08 = true := by decide +kernel
-
 private theorem span08 : ∀ n, 1793 ≤ n → n < 1889 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 1791 96
   rw [checkpoint08]
-  exact spanGate08
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate08 : iterate 1791 96 state08 = state09 := by decide +kernel
 
 private theorem checkpoint09 : knownPair 1887 = state09 :=
   (iterate_eq 1791 96).symm.trans
     ((congrArg (iterate 1791 96) checkpoint08).trans endGate08)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate09 : checkSpan commonMultiple 1887 96 state09 = true := by decide +kernel
-
 private theorem span09 : ∀ n, 1889 ≤ n → n < 1985 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 1887 96
   rw [checkpoint09]
-  exact spanGate09
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate09 : iterate 1887 96 state09 = state10 := by decide +kernel
 
 private theorem checkpoint10 : knownPair 1983 = state10 :=
   (iterate_eq 1887 96).symm.trans
     ((congrArg (iterate 1887 96) checkpoint09).trans endGate09)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate10 : checkSpan commonMultiple 1983 96 state10 = true := by decide +kernel
-
 private theorem span10 : ∀ n, 1985 ≤ n → n < 2081 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 1983 96
   rw [checkpoint10]
-  exact spanGate10
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate10 : iterate 1983 96 state10 = state11 := by decide +kernel
 
 private theorem checkpoint11 : knownPair 2079 = state11 :=
   (iterate_eq 1983 96).symm.trans
     ((congrArg (iterate 1983 96) checkpoint10).trans endGate10)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate11 : checkSpan commonMultiple 2079 96 state11 = true := by decide +kernel
-
 private theorem span11 : ∀ n, 2081 ≤ n → n < 2177 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 2079 96
   rw [checkpoint11]
-  exact spanGate11
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate11 : iterate 2079 96 state11 = state12 := by decide +kernel
 
 private theorem checkpoint12 : knownPair 2175 = state12 :=
   (iterate_eq 2079 96).symm.trans
     ((congrArg (iterate 2079 96) checkpoint11).trans endGate11)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate12 : checkSpan commonMultiple 2175 96 state12 = true := by decide +kernel
-
 private theorem span12 : ∀ n, 2177 ≤ n → n < 2273 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 2175 96
   rw [checkpoint12]
-  exact spanGate12
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate12 : iterate 2175 96 state12 = state13 := by decide +kernel
 
 private theorem checkpoint13 : knownPair 2271 = state13 :=
   (iterate_eq 2175 96).symm.trans
     ((congrArg (iterate 2175 96) checkpoint12).trans endGate12)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate13 : checkSpan commonMultiple 2271 96 state13 = true := by decide +kernel
-
 private theorem span13 : ∀ n, 2273 ≤ n → n < 2369 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 2271 96
   rw [checkpoint13]
-  exact spanGate13
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate13 : iterate 2271 96 state13 = state14 := by decide +kernel
 
 private theorem checkpoint14 : knownPair 2367 = state14 :=
   (iterate_eq 2271 96).symm.trans
     ((congrArg (iterate 2271 96) checkpoint13).trans endGate13)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate14 : checkSpan commonMultiple 2367 96 state14 = true := by decide +kernel
-
 private theorem span14 : ∀ n, 2369 ≤ n → n < 2465 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 2367 96
   rw [checkpoint14]
-  exact spanGate14
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate14 : iterate 2367 96 state14 = state15 := by decide +kernel
 
 private theorem checkpoint15 : knownPair 2463 = state15 :=
   (iterate_eq 2367 96).symm.trans
     ((congrArg (iterate 2367 96) checkpoint14).trans endGate14)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate15 : checkSpan commonMultiple 2463 96 state15 = true := by decide +kernel
-
 private theorem span15 : ∀ n, 2465 ≤ n → n < 2561 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 2463 96
   rw [checkpoint15]
-  exact spanGate15
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate15 : iterate 2463 96 state15 = state16 := by decide +kernel
 
 private theorem checkpoint16 : knownPair 2559 = state16 :=
   (iterate_eq 2463 96).symm.trans
     ((congrArg (iterate 2463 96) checkpoint15).trans endGate15)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate16 : checkSpan commonMultiple 2559 96 state16 = true := by decide +kernel
-
 private theorem span16 : ∀ n, 2561 ≤ n → n < 2657 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 2559 96
   rw [checkpoint16]
-  exact spanGate16
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate16 : iterate 2559 96 state16 = state17 := by decide +kernel
 
 private theorem checkpoint17 : knownPair 2655 = state17 :=
   (iterate_eq 2559 96).symm.trans
     ((congrArg (iterate 2559 96) checkpoint16).trans endGate16)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate17 : checkSpan commonMultiple 2655 96 state17 = true := by decide +kernel
-
 private theorem span17 : ∀ n, 2657 ≤ n → n < 2753 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 2655 96
   rw [checkpoint17]
-  exact spanGate17
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate17 : iterate 2655 96 state17 = state18 := by decide +kernel
 
 private theorem checkpoint18 : knownPair 2751 = state18 :=
   (iterate_eq 2655 96).symm.trans
     ((congrArg (iterate 2655 96) checkpoint17).trans endGate17)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate18 : checkSpan commonMultiple 2751 96 state18 = true := by decide +kernel
-
 private theorem span18 : ∀ n, 2753 ≤ n → n < 2849 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 2751 96
   rw [checkpoint18]
-  exact spanGate18
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate18 : iterate 2751 96 state18 = state19 := by decide +kernel
 
 private theorem checkpoint19 : knownPair 2847 = state19 :=
   (iterate_eq 2751 96).symm.trans
     ((congrArg (iterate 2751 96) checkpoint18).trans endGate18)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate19 : checkSpan commonMultiple 2847 96 state19 = true := by decide +kernel
-
 private theorem span19 : ∀ n, 2849 ≤ n → n < 2945 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 2847 96
   rw [checkpoint19]
-  exact spanGate19
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate19 : iterate 2847 96 state19 = state20 := by decide +kernel
 
 private theorem checkpoint20 : knownPair 2943 = state20 :=
   (iterate_eq 2847 96).symm.trans
     ((congrArg (iterate 2847 96) checkpoint19).trans endGate19)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate20 : checkSpan commonMultiple 2943 96 state20 = true := by decide +kernel
-
 private theorem span20 : ∀ n, 2945 ≤ n → n < 3041 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 2943 96
   rw [checkpoint20]
-  exact spanGate20
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate20 : iterate 2943 96 state20 = state21 := by decide +kernel
 
 private theorem checkpoint21 : knownPair 3039 = state21 :=
   (iterate_eq 2943 96).symm.trans
     ((congrArg (iterate 2943 96) checkpoint20).trans endGate20)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate21 : checkSpan commonMultiple 3039 96 state21 = true := by decide +kernel
-
 private theorem span21 : ∀ n, 3041 ≤ n → n < 3137 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 3039 96
   rw [checkpoint21]
-  exact spanGate21
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate21 : iterate 3039 96 state21 = state22 := by decide +kernel
 
 private theorem checkpoint22 : knownPair 3135 = state22 :=
   (iterate_eq 3039 96).symm.trans
     ((congrArg (iterate 3039 96) checkpoint21).trans endGate21)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate22 : checkSpan commonMultiple 3135 96 state22 = true := by decide +kernel
-
 private theorem span22 : ∀ n, 3137 ≤ n → n < 3233 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 3135 96
   rw [checkpoint22]
-  exact spanGate22
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate22 : iterate 3135 96 state22 = state23 := by decide +kernel
 
 private theorem checkpoint23 : knownPair 3231 = state23 :=
   (iterate_eq 3135 96).symm.trans
     ((congrArg (iterate 3135 96) checkpoint22).trans endGate22)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate23 : checkSpan commonMultiple 3231 96 state23 = true := by decide +kernel
-
 private theorem span23 : ∀ n, 3233 ≤ n → n < 3329 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 3231 96
   rw [checkpoint23]
-  exact spanGate23
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate23 : iterate 3231 96 state23 = state24 := by decide +kernel
 
 private theorem checkpoint24 : knownPair 3327 = state24 :=
   (iterate_eq 3231 96).symm.trans
     ((congrArg (iterate 3231 96) checkpoint23).trans endGate23)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate24 : checkSpan commonMultiple 3327 96 state24 = true := by decide +kernel
-
 private theorem span24 : ∀ n, 3329 ≤ n → n < 3425 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 3327 96
   rw [checkpoint24]
-  exact spanGate24
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate24 : iterate 3327 96 state24 = state25 := by decide +kernel
 
 private theorem checkpoint25 : knownPair 3423 = state25 :=
   (iterate_eq 3327 96).symm.trans
     ((congrArg (iterate 3327 96) checkpoint24).trans endGate24)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate25 : checkSpan commonMultiple 3423 96 state25 = true := by decide +kernel
-
 private theorem span25 : ∀ n, 3425 ≤ n → n < 3521 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 3423 96
   rw [checkpoint25]
-  exact spanGate25
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate25 : iterate 3423 96 state25 = state26 := by decide +kernel
 
 private theorem checkpoint26 : knownPair 3519 = state26 :=
   (iterate_eq 3423 96).symm.trans
     ((congrArg (iterate 3423 96) checkpoint25).trans endGate25)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate26 : checkSpan commonMultiple 3519 96 state26 = true := by decide +kernel
-
 private theorem span26 : ∀ n, 3521 ≤ n → n < 3617 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 3519 96
   rw [checkpoint26]
-  exact spanGate26
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate26 : iterate 3519 96 state26 = state27 := by decide +kernel
 
 private theorem checkpoint27 : knownPair 3615 = state27 :=
   (iterate_eq 3519 96).symm.trans
     ((congrArg (iterate 3519 96) checkpoint26).trans endGate26)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate27 : checkSpan commonMultiple 3615 96 state27 = true := by decide +kernel
-
 private theorem span27 : ∀ n, 3617 ≤ n → n < 3713 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 3615 96
   rw [checkpoint27]
-  exact spanGate27
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate27 : iterate 3615 96 state27 = state28 := by decide +kernel
 
 private theorem checkpoint28 : knownPair 3711 = state28 :=
   (iterate_eq 3615 96).symm.trans
     ((congrArg (iterate 3615 96) checkpoint27).trans endGate27)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate28 : checkSpan commonMultiple 3711 96 state28 = true := by decide +kernel
-
 private theorem span28 : ∀ n, 3713 ≤ n → n < 3809 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 3711 96
   rw [checkpoint28]
-  exact spanGate28
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate28 : iterate 3711 96 state28 = state29 := by decide +kernel
 
 private theorem checkpoint29 : knownPair 3807 = state29 :=
   (iterate_eq 3711 96).symm.trans
     ((congrArg (iterate 3711 96) checkpoint28).trans endGate28)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate29 : checkSpan commonMultiple 3807 96 state29 = true := by decide +kernel
-
 private theorem span29 : ∀ n, 3809 ≤ n → n < 3905 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 3807 96
   rw [checkpoint29]
-  exact spanGate29
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate29 : iterate 3807 96 state29 = state30 := by decide +kernel
 
 private theorem checkpoint30 : knownPair 3903 = state30 :=
   (iterate_eq 3807 96).symm.trans
     ((congrArg (iterate 3807 96) checkpoint29).trans endGate29)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate30 : checkSpan commonMultiple 3903 96 state30 = true := by decide +kernel
-
 private theorem span30 : ∀ n, 3905 ≤ n → n < 4001 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 3903 96
   rw [checkpoint30]
-  exact spanGate30
+  exact (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
 private theorem endGate30 : iterate 3903 96 state30 = state31 := by decide +kernel
 
 private theorem checkpoint31 : knownPair 3999 = state31 :=
   (iterate_eq 3903 96).symm.trans
     ((congrArg (iterate 3903 96) checkpoint30).trans endGate30)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 6000000 in
-private theorem spanGate31 : checkSpan commonMultiple 3999 96 state31 = true := by decide +kernel
-
 private theorem span31 : ∀ n, 4001 ≤ n → n < 4097 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n := by
   apply checkSpan_sound commonMultiple allGcds 3999 96
   rw [checkpoint31]
-  exact spanGate31
+  exact (by decide +kernel)
 
 private theorem allRows : ∀ n, 1025 ≤ n → n < 4097 →
     ∃ p : ℕ, p.Prime ∧ 16381 < p ∧ p ∣ franel 4 n :=

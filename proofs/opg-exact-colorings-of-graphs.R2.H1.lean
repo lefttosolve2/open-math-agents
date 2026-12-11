@@ -1,7 +1,10 @@
--- Credit: @tharunekam
 
 import OMAReductions.R_opg_exact_colorings_of_graphs_R2
 import Mathlib
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 open scoped Sym2
 open Finset
@@ -339,7 +342,6 @@ def FourSmallPrimes (p a b c d : Nat) : Prop :=
   a.Prime ∧ b.Prime ∧ c.Prime ∧ d.Prime ∧ 5 ≤ a ∧ a < b ∧ b < c ∧ c < d ∧
   d < p ∧ 48*p^2 ≤ a*b*c*d
 
-set_option maxRecDepth 8192 in
 theorem four_small_primes {p : Nat} (hp : 29 ≤ p) :
     ∃ a b c d, FourSmallPrimes p a b c d := by
   by_cases first : p ≤ 44
@@ -926,59 +928,45 @@ private theorem verifyBlock (f : Nat → Bool) (lo len : Nat)
 def codes3 (i : Nat) : Nat := packedCode 0x283020301830003028302030000000000000103008300030183010300830000000000000283020301830003028302030000000000000103008300030183010300830000000000000283020301830003028302030000000000000103008300030183010300830000000000000283020301830003028302030000000000000103008300030183010300830000000000000283020301830003028302030000000000000103008300030183010300830000000000000283020301830003028302030000000000000103008300030183010300830000000000000283020301830003028302030000000000000103008300030183010300830000000000000283020301830003028302030000000000000103008300030183010300830000000000000283020301830003028302030000000000000103008300030183010300830000000000000283020301830003028302030000000000000103008300030183010300830000000000000283020301830003028302030000000000000103008300030183010300830000000000000283020301830003028302030000000000000103008300030183010300830000000000000283020301830003028302030000000000000103008300030184010400840000000000000283020301830003028302030000000000000103008300030183010300830000000000000000000000000003000000000000000000000000008d000d018401040084000000000000000000000183000300000000000000000000010300830003000000000088000000000000000000000000000700000000000000000000000000850005000000000084000000000000000000000000000000000000000000000000000000000000000000000000000000000000 i
 private def rows3 (i : Nat) := finiteRow 3 1 i (codes3 i)
 
-set_option maxRecDepth 4096 in
 private theorem block3_0 : VerifiedRange rows3 0 24 :=
   verifyBlock rows3 0 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block3_24 : VerifiedRange rows3 24 48 :=
   verifyBlock rows3 24 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block3_48 : VerifiedRange rows3 48 72 :=
   verifyBlock rows3 48 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block3_72 : VerifiedRange rows3 72 96 :=
   verifyBlock rows3 72 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block3_96 : VerifiedRange rows3 96 120 :=
   verifyBlock rows3 96 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block3_120 : VerifiedRange rows3 120 144 :=
   verifyBlock rows3 120 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block3_144 : VerifiedRange rows3 144 168 :=
   verifyBlock rows3 144 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block3_168 : VerifiedRange rows3 168 192 :=
   verifyBlock rows3 168 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block3_192 : VerifiedRange rows3 192 216 :=
   verifyBlock rows3 192 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block3_216 : VerifiedRange rows3 216 240 :=
   verifyBlock rows3 216 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block3_240 : VerifiedRange rows3 240 264 :=
   verifyBlock rows3 240 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block3_264 : VerifiedRange rows3 264 288 :=
   verifyBlock rows3 264 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block3_288 : VerifiedRange rows3 288 312 :=
   verifyBlock rows3 288 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block3_312 : VerifiedRange rows3 312 324 :=
   verifyBlock rows3 312 12 (by decide +kernel)
 
@@ -989,123 +977,93 @@ theorem small_prime_3 : ∀ i : Fin 324, finiteRow 3 1 i.val (codes3 i.val) = tr
 def codes5 (i : Nat) : Nat := packedCode 0x485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005028702070485040503850405038503050184010407850000000000000285020501850000068506050185010500850105008500050000000000000005008700070485040503850405038503050184010400840000000000000285020501850000000000000185010500850105008500050000000000000005008d000d018401040385000703850305018401040084000000000000028502050185000000000000018401040084010500850005000000000000000500000000018401040084000000000000018401040084000000000000000000000185000000000000018401040084000000000000000000000000000000000000000000000000000000000000000000000000000000000000 i
 private def rows5 (i : Nat) := finiteRow 5 3 i (codes5 i)
 
-set_option maxRecDepth 4096 in
 private theorem block5_0 : VerifiedRange rows5 0 24 :=
   verifyBlock rows5 0 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_24 : VerifiedRange rows5 24 48 :=
   verifyBlock rows5 24 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_48 : VerifiedRange rows5 48 72 :=
   verifyBlock rows5 48 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_72 : VerifiedRange rows5 72 96 :=
   verifyBlock rows5 72 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_96 : VerifiedRange rows5 96 120 :=
   verifyBlock rows5 96 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_120 : VerifiedRange rows5 120 144 :=
   verifyBlock rows5 120 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_144 : VerifiedRange rows5 144 168 :=
   verifyBlock rows5 144 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_168 : VerifiedRange rows5 168 192 :=
   verifyBlock rows5 168 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_192 : VerifiedRange rows5 192 216 :=
   verifyBlock rows5 192 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_216 : VerifiedRange rows5 216 240 :=
   verifyBlock rows5 216 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_240 : VerifiedRange rows5 240 264 :=
   verifyBlock rows5 240 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_264 : VerifiedRange rows5 264 288 :=
   verifyBlock rows5 264 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_288 : VerifiedRange rows5 288 312 :=
   verifyBlock rows5 288 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_312 : VerifiedRange rows5 312 336 :=
   verifyBlock rows5 312 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_336 : VerifiedRange rows5 336 360 :=
   verifyBlock rows5 336 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_360 : VerifiedRange rows5 360 384 :=
   verifyBlock rows5 360 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_384 : VerifiedRange rows5 384 408 :=
   verifyBlock rows5 384 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_408 : VerifiedRange rows5 408 432 :=
   verifyBlock rows5 408 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_432 : VerifiedRange rows5 432 456 :=
   verifyBlock rows5 432 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_456 : VerifiedRange rows5 456 480 :=
   verifyBlock rows5 456 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_480 : VerifiedRange rows5 480 504 :=
   verifyBlock rows5 480 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_504 : VerifiedRange rows5 504 528 :=
   verifyBlock rows5 504 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_528 : VerifiedRange rows5 528 552 :=
   verifyBlock rows5 528 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_552 : VerifiedRange rows5 552 576 :=
   verifyBlock rows5 552 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_576 : VerifiedRange rows5 576 600 :=
   verifyBlock rows5 576 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_600 : VerifiedRange rows5 600 624 :=
   verifyBlock rows5 600 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_624 : VerifiedRange rows5 624 648 :=
   verifyBlock rows5 624 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_648 : VerifiedRange rows5 648 672 :=
   verifyBlock rows5 648 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_672 : VerifiedRange rows5 672 696 :=
   verifyBlock rows5 672 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block5_696 : VerifiedRange rows5 696 702 :=
   verifyBlock rows5 696 6 (by decide +kernel)
 
@@ -1116,91 +1074,69 @@ theorem small_prime_5 : ∀ i : Fin 702, finiteRow 5 3 i.val (codes5 i.val) = tr
 def codes7 (i : Nat) : Nat := packedCode 0x187010700870000000000000d870d070c870907088708070487040703870007068706070287020701870c070b870b070000000000000a07098709071387130712870107008700071187110710870607058705070187010700870000000000000d870d070c870907088708070487040703870007068706070287020701870c070b870b070000000000000a07098709071387130712870107008700071187110710870607058705070187010700870000000000000d870d070c870907088708070487040703870007068706070287020701870c070b870b070000000000000a07098709071387130712870107008700071187110710870607058705070187010700870000000000000d870d070c870907088708070487040703870007068706070287020701870c070b870b070000000000000a07098709071387130712870107008700071187110710870607058705070187010700870000000000000d870d070c870907088708070487040703870007068706070287020701870c070b870b070000000000000a07098709071387130712870107008700071187110710870607058705070187010700870000000000000d870d070c870907088708070487040703870007068706070287020701870c070b870b070000000000000a07098709071387130712870107008700071187110710870607058705070187010700870000000000000d870d070c870907088708070487040703870007068706070287020701870c070b870b070000000000000a07098709071387130712870107008700071187110710870607058705070187010700870000000000000d870d070c870907088708070487040703870007068706070287020701870c070b870b070000000000000a07098709071387130712870107008700071187110710870607058705070187010700870000000000000d870d070c870907088708070487040703870007068706070287020701870c070b870b070000000000000a07098709071387130712870107008700071187110710870607058705070187010700870000000000000d870d070c870907088708070487040703870007068706070287020701870c070b870b070000000000000a07098709071387130712870107008700071187110710870607058705070187010700870000000000000d870d070c870907088708070487040703870007068706070287020701870c070b870b070000000000000a0709870907018401040084010700870007018401040084060705870507018701070087000000000000018401040084001300000000048704070387000706870607028702070187000000000000000000000000000000000000018401040084010700870007018401040084000000000000000000000000000000000000 i
 private def rows7 (i : Nat) := finiteRow 7 15 i (codes7 i)
 
-set_option maxRecDepth 4096 in
 private theorem block7_0 : VerifiedRange rows7 0 24 :=
   verifyBlock rows7 0 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block7_24 : VerifiedRange rows7 24 48 :=
   verifyBlock rows7 24 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block7_48 : VerifiedRange rows7 48 72 :=
   verifyBlock rows7 48 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block7_72 : VerifiedRange rows7 72 96 :=
   verifyBlock rows7 72 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block7_96 : VerifiedRange rows7 96 120 :=
   verifyBlock rows7 96 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block7_120 : VerifiedRange rows7 120 144 :=
   verifyBlock rows7 120 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block7_144 : VerifiedRange rows7 144 168 :=
   verifyBlock rows7 144 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block7_168 : VerifiedRange rows7 168 192 :=
   verifyBlock rows7 168 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block7_192 : VerifiedRange rows7 192 216 :=
   verifyBlock rows7 192 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block7_216 : VerifiedRange rows7 216 240 :=
   verifyBlock rows7 216 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block7_240 : VerifiedRange rows7 240 264 :=
   verifyBlock rows7 240 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block7_264 : VerifiedRange rows7 264 288 :=
   verifyBlock rows7 264 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block7_288 : VerifiedRange rows7 288 312 :=
   verifyBlock rows7 288 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block7_312 : VerifiedRange rows7 312 336 :=
   verifyBlock rows7 312 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block7_336 : VerifiedRange rows7 336 360 :=
   verifyBlock rows7 336 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block7_360 : VerifiedRange rows7 360 384 :=
   verifyBlock rows7 360 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block7_384 : VerifiedRange rows7 384 408 :=
   verifyBlock rows7 384 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block7_408 : VerifiedRange rows7 408 432 :=
   verifyBlock rows7 408 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block7_432 : VerifiedRange rows7 432 456 :=
   verifyBlock rows7 432 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block7_456 : VerifiedRange rows7 456 480 :=
   verifyBlock rows7 456 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block7_480 : VerifiedRange rows7 480 504 :=
   verifyBlock rows7 480 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block7_504 : VerifiedRange rows7 504 510 :=
   verifyBlock rows7 504 6 (by decide +kernel)
 
@@ -1211,47 +1147,36 @@ theorem small_prime_7 : ∀ i : Fin 510, finiteRow 7 15 i.val (codes7 i.val) = t
 def codes11 (i : Nat) : Nat := packedCode 0x108b100b0f8b100b0f8b0f0b048b040b038b0f0b0e8b0e0b2f8b2f0b2e8b240b238b230b028b020b018b180b178b170b018b010b008b010b008b000b000000000000000b158b150b208b200b1f8b0a0b098b090b1f8b1f0b1e8b090b088b080b088b080b078b130b128b120b1d8b1d0b1c8b070b068b060b118b110b108b000000000000108b100b0f8b100b0f8b0f0b048b040b038b0f0b0e8b0e0b2f8b2f0b2e8b240b238b230b028b020b018b180b178b170b018b010b008b010b008b000b000000000000000b158b150b208b200b1f8b0a0b098b090b1f8b1f0b1e8b090b088b080b088b080b078b130b128b120b1d8b1d0b1c8b070b068b060b118b110b108b000000000000108b100b0f8b100b0f8b0f0b048b040b038b0f0b0e8b0e0b2f8b2f0b2e8b240b238b230b028b020b018b180b178b170b018b010b008b010b008b000b000000000000000b158b150b208b200b1f8b0a0b098b090b1f8b1f0b1e8b090b088b080b088b080b078b130b128b120b1d8b1d0b1c8b070b068b060b118b110b108b000000000000108b100b0f8b100b0f8b0f0b048b040b038b0f0b0e8b0e0b2f8b2f0b2e8b240b238b230b028b020b018b180b178b170b018b010b008b010b008b000b000000000000000b158b150b0184010400840a0b098b090b018401040084090b088b080b088b080b078b001d00000000018401040084000000000000018401040084000000000000 i
 private def rows11 (i : Nat) := finiteRow 11 105 i (codes11 i)
 
-set_option maxRecDepth 4096 in
 private theorem block11_0 : VerifiedRange rows11 0 24 :=
   verifyBlock rows11 0 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block11_24 : VerifiedRange rows11 24 48 :=
   verifyBlock rows11 24 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block11_48 : VerifiedRange rows11 48 72 :=
   verifyBlock rows11 48 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block11_72 : VerifiedRange rows11 72 96 :=
   verifyBlock rows11 72 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block11_96 : VerifiedRange rows11 96 120 :=
   verifyBlock rows11 96 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block11_120 : VerifiedRange rows11 120 144 :=
   verifyBlock rows11 120 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block11_144 : VerifiedRange rows11 144 168 :=
   verifyBlock rows11 144 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block11_168 : VerifiedRange rows11 168 192 :=
   verifyBlock rows11 168 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block11_192 : VerifiedRange rows11 192 216 :=
   verifyBlock rows11 192 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block11_216 : VerifiedRange rows11 216 240 :=
   verifyBlock rows11 216 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block11_240 : VerifiedRange rows11 240 264 :=
   verifyBlock rows11 240 24 (by decide +kernel)
 
@@ -1262,11 +1187,9 @@ theorem small_prime_11 : ∀ i : Fin 264, finiteRow 11 105 i.val (codes11 i.val)
 def codes13 (i : Nat) : Nat := packedCode 0x1f0d1e8d1e0d000000000000090d088d080d048d040d038d000d338d330d088d080d078d1e0d1d8d1d0d268d260d258d150d148d140d108d100d0f8d0c0d0b8d0b0d2e8d2e0d2d8d100d0f8d0f0d018401040084000000000000 i
 private def rows13 (i : Nat) := finiteRow 13 1155 i (codes13 i)
 
-set_option maxRecDepth 4096 in
 private theorem block13_0 : VerifiedRange rows13 0 24 :=
   verifyBlock rows13 0 24 (by decide +kernel)
 
-set_option maxRecDepth 4096 in
 private theorem block13_24 : VerifiedRange rows13 24 45 :=
   verifyBlock rows13 24 21 (by decide +kernel)
 
@@ -1277,7 +1200,6 @@ theorem small_prime_13 : ∀ i : Fin 45, finiteRow 13 1155 i.val (codes13 i.val)
 def codes17 (i : Nat) : Nat := packedCode 0x1121912111049104110391000000000000 i
 private def rows17 (i : Nat) := finiteRow 17 15015 i (codes17 i)
 
-set_option maxRecDepth 4096 in
 private theorem block17_0 : VerifiedRange rows17 0 9 :=
   verifyBlock rows17 0 9 (by decide +kernel)
 
@@ -1288,7 +1210,6 @@ theorem small_prime_17 : ∀ i : Fin 9, finiteRow 17 15015 i.val (codes17 i.val)
 def codes19 (i : Nat) : Nat := packedCode 0x0 i
 private def rows19 (i : Nat) := finiteRow 19 255255 i (codes19 i)
 
-set_option maxRecDepth 4096 in
 private theorem block19_0 : VerifiedRange rows19 0 3 :=
   verifyBlock rows19 0 3 (by decide +kernel)
 
@@ -1299,7 +1220,6 @@ theorem small_prime_19 : ∀ i : Fin 3, finiteRow 19 255255 i.val (codes19 i.val
 def codes23 (i : Nat) : Nat := packedCode 0x0 i
 private def rows23 (i : Nat) := finiteRow 23 4849845 i (codes23 i)
 
-set_option maxRecDepth 4096 in
 private theorem block23_0 : VerifiedRange rows23 0 3 :=
   verifyBlock rows23 0 3 (by decide +kernel)
 
@@ -1725,8 +1645,6 @@ def markedCases : Array MarkedCase := #[
   ⟨840, 420, 9, 93, 0, 2, false, false⟩,
   ⟨841, 421, 9, 93, 1, 2, true, false⟩]
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem marked_cases_checked : ∀ i : Fin 51, markedEntry (markedCases[i.val]!) = true := by
   decide +kernel
 
@@ -1776,17 +1694,10 @@ def homogeneousCases : Array HomogeneousCase := #[
   ⟨181, 91, 10, 9, 2, 0, 2, 2, 2⟩,
   ⟨420, 210, 16, 13, 2, 0, 2, 2, 2⟩]
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
-theorem homogeneous_cases_checked : ∀ i : Fin 19,
-    homogeneousEntry (homogeneousCases[i.val]!) = true := by decide +kernel
-
 end OMA.EricksonBoundary
 
 namespace OMA.EricksonBoundary
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem residual_coverage : ∀ i : Fin 70,
     (∃ j : Fin 51, let w := markedCases[j.val]!
        (w.c,w.m) = finiteExceptions[i.val]!) ∨
@@ -2213,116 +2124,78 @@ theorem homogeneous {a b c m : Nat} (g : Modes) (hn : a+b ≤ 2*c)
     have hr : (rightSet U).card ≤ b := by simpa using (Finset.card_le_univ (rightSet U))
     exact ok ⟨_,Nat.lt_succ_of_le hl⟩ ⟨_,Nat.lt_succ_of_le hr⟩
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_11_6 : ¬ P 11 6 :=
   homogeneous (a := 2) (b := 2) ⟨.shared,.unique,.shared,.unique,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_12_6 : ¬ P 12 6 :=
   homogeneous (a := 3) (b := 2) ⟨.shared,.unique,.off,.shared,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_13_7 : ¬ P 13 7 :=
   homogeneous (a := 3) (b := 2) ⟨.unique,.off,.shared,.unique,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_14_8 : ¬ P 14 8 :=
   homogeneous (a := 3) (b := 2) ⟨.shared,.unique,.shared,.unique,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_20_10 : ¬ P 20 10 :=
   homogeneous (a := 3) (b := 3) ⟨.shared,.unique,.unique,.unique,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_22_11 : ¬ P 22 11 :=
   homogeneous (a := 5) (b := 3) ⟨.off,.off,.unique,.unique,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_23_12 : ¬ P 23 12 :=
   homogeneous (a := 4) (b := 3) ⟨.off,.unique,.unique,.unique,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_24_12 : ¬ P 24 12 :=
   homogeneous (a := 4) (b := 3) ⟨.shared,.unique,.unique,.unique,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_35_18 : ¬ P 35 18 :=
   homogeneous (a := 5) (b := 3) ⟨.unique,.unique,.shared,.unique,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_48_24 : ¬ P 48 24 :=
   homogeneous (a := 6) (b := 4) ⟨.unique,.unique,.shared,.shared,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_60_30 : ¬ P 60 30 :=
   homogeneous (a := 6) (b := 6) ⟨.shared,.shared,.unique,.unique,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_61_31 : ¬ P 61 31 :=
   homogeneous (a := 11) (b := 2) ⟨.unique,.shared,.shared,.unique,.shared⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_74_38 : ¬ P 74 38 :=
   homogeneous (a := 6) (b := 6) ⟨.unique,.shared,.unique,.unique,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_109_55 : ¬ P 109 55 :=
   homogeneous (a := 12) (b := 3) ⟨.unique,.off,.unique,.unique,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_110_56 : ¬ P 110 56 :=
   homogeneous (a := 12) (b := 3) ⟨.unique,.shared,.unique,.unique,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_168_84 : ¬ P 168 84 :=
   homogeneous (a := 13) (b := 5) ⟨.unique,.unique,.unique,.shared,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_180_90 : ¬ P 180 90 :=
   homogeneous (a := 11) (b := 8) ⟨.unique,.off,.unique,.unique,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_181_91 : ¬ P 181 91 :=
   homogeneous (a := 10) (b := 9) ⟨.unique,.off,.unique,.unique,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_420_210 : ¬ P 420 210 :=
   homogeneous (a := 16) (b := 13) ⟨.unique,.off,.unique,.unique,.unique⟩
     (by decide) (by decide) (by decide)
@@ -2587,20 +2460,7 @@ end OMACombCase1
 namespace OMACombCase2
 
 namespace Erickson.Cutoffs
-
-theorem quotient_cut {g p P z : Nat} (bound : 48*p^2 ≤ P) (hz : 0 < z)
-    (split : g=P*z) : 4*p^2*(5*(2*z)+1) ≤ g := by
-  have h1 := Nat.mul_le_mul_right z bound
-  have h2 := Nat.mul_le_mul_left (p^2) (show 1 ≤ z by omega)
-  have lhs : 4*p^2*(5*(2*z)+1) = 40*(p^2*z) + 4*p^2 := by
-    rw [Nat.mul_add, Nat.mul_one]
-    congr 1
-    calc
-      4 * p^2 * (5 * (2*z)) = (4*5*2)*(p^2*z) := by ac_rfl
-      _ = _ := by rfl
-  have rhs : 48 * p^2 * z = 48 * (p^2 * z) := Nat.mul_assoc _ _ _
-  rw [Nat.mul_one] at h2
-  omega
+open OMACombCase1.Erickson.Cutoffs (quotient_cut)
 
 theorem four_product {p n a b c d : Nat} (small : 31 ≤ n) (above : p ≤ 32*n)
     (ha : n ≤ a) (hb : 2*n ≤ b) (hc : 4*n ≤ c) (hd : 8*n ≤ d) :
@@ -2634,7 +2494,6 @@ def FourSmallPrimes (p a b c d : Nat) : Prop :=
   a.Prime ∧ b.Prime ∧ c.Prime ∧ d.Prime ∧ 5 ≤ a ∧ a < b ∧ b < c ∧ c < d ∧
   d < p ∧ 48*p^2 ≤ a*b*c*d
 
-set_option maxRecDepth 8192 in
 theorem four_small_primes {p : Nat} (hp : 29 ≤ p) :
     ∃ a b c d, FourSmallPrimes p a b c d := by
   by_cases first : p ≤ 44
@@ -2740,11 +2599,7 @@ theorem prime_survives {g a b c d z q : Nat} (hq : q.Prime)
     · exact exact_z
   exact dvd_mul_of_dvd_right hz 2
 
-theorem quotient_cut {g p P z : Nat} (bound : 48*p^2 ≤ P) (hz : 0 < z)
-    (split : g=P*z) : 4*p^2*(5*(2*z)+1) ≤ g := by
-  have h1 := Nat.mul_le_mul_right z bound
-  have h2 := Nat.mul_le_mul_left (p^2) (show 1 ≤ z by omega)
-  nlinarith only [h1,h2,split,Nat.zero_le (p^2*z)]
+alias quotient_cut := OMACombCase1.OMA.EricksonBoundary.quotient_cut
 
 end OMA.EricksonBoundary
 
@@ -2819,25 +2674,9 @@ end OMA.EricksonBoundary
 
 namespace OMA.EricksonBoundary
 
-theorem common_safe {q M d m : Nat} (prime : q.Prime) (div : q ∣ M)
-    (offset : Nat.ModEq M (d+2) m) : ¬Nat.ModEq q (d+1) m := by
-  intro collision
-  have eq12 : Nat.ModEq q 1 2 :=
-    Nat.ModEq.add_left_cancel' d (collision.trans (Nat.ModEq.of_dvd div offset).symm)
-  by_cases h2 : q=2
-  · subst q
-    norm_num [Nat.ModEq] at eq12
-  · have qlarge : 2 < q := by have := prime.two_le; omega
-    have one : 1 < q := by omega
-    change 1%q=2%q at eq12
-    rw [Nat.mod_eq_of_lt one,Nat.mod_eq_of_lt qlarge] at eq12
-    omega
+alias common_safe := OMACombCase1.OMA.EricksonBoundary.common_safe
 
-theorem forbidden_difference {q d m : Nat} (hlt : d < m) (dvd : q ∣ m-1-d) :
-    Nat.ModEq q (d+1) m := by
-  have eq : d+1+(m-1-d)=m := by omega
-  have r := (Nat.modEq_zero_iff_dvd.mpr dvd).add_left (d+1)
-  simpa only [eq,Nat.add_zero] using r.symm
+alias forbidden_difference := OMACombCase1.OMA.EricksonBoundary.forbidden_difference
 
 theorem no_divisor {g p c d m : Nat} (missing : ¬p ∣ g)
     (cg : c=m+g) (dm : d < m) (colors : p ∣ c-1-d)
@@ -3091,56 +2930,7 @@ theorem triangle_sizes {c m g p N d b L e : Nat}
     omega
   omega
 
-theorem realize_sieved_marker {c m g p N h : Nat} (hp : 3 ≤ p)
-    (large : 4*p^2*(N+1) ≤ g) (g_to_c : 2*g ≤ c)
-    (c_to_m : c ≤ 2*m) (g_to_m : g ≤ m) (hN : h < N) :
-    let d := (c-1)%p + p*h
-    ∃ b L e : Nat, 0 < L ∧ L%2=1 ∧ e ≤ 5 ∧ d ≤ L ∧ d < m ∧ p∣c-1-d ∧
-      b=3*L+e ∧ c=p*b+d+1 ∧ b+d+1 < m ∧ p*(L+e)+d+1 < m := by
-  let r := (c-1)%p
-  let d := r+p*h
-  change ∃ b L e : Nat, 0 < L ∧ L%2=1 ∧ e ≤ 5 ∧ d ≤ L ∧ d < m ∧ p∣c-1-d ∧
-    b=3*L+e ∧ c=p*b+d+1 ∧ b+d+1 < m ∧ p*(L+e)+d+1 < m
-  have pos : 0 < p := by omega
-  have rlt : r < p := Nat.mod_lt _ pos
-  have step := Nat.mul_le_mul_left p (show h+1 ≤ N by omega)
-  rw [Nat.mul_add, Nat.mul_one] at step
-  have dN : d < p*N := by dsimp [d]; omega
-  have pN := Nat.mul_le_mul_right (p*N) hp
-  have pp := Nat.mul_le_mul_right p hp
-  have room : 4*(p*(p*N))+4*(p*p) ≤ g := by
-    calc
-      _ = 4*p^2*(N+1) := by
-        rw [Nat.mul_add, Nat.mul_one, Nat.pow_two]
-        congr 1
-        ac_rfl
-      _ ≤ g := large
-  have dm : d < m := by omega
-  let a := (c-1)/p
-  have base : r+p*a=c-1 := Nat.mod_add_div _ _
-  have le : h ≤ a := by
-    apply Nat.le_of_not_lt
-    intro bad
-    have lt := Nat.mul_lt_mul_of_pos_left bad pos
-    have dc : r+p*h < c := by dsimp [d] at dN; omega
-    omega
-  let b := a-h
-  have decomp : a=h+b := by dsimp [b]; omega
-  rw [decomp,Nat.mul_add] at base
-  have palette : c=p*b+d+1 := by dsimp [d]; omega
-  have b3 : 3 ≤ b := by
-    apply Nat.le_of_not_lt
-    intro bad
-    have sm := Nat.mul_le_mul_left p (show b ≤ 2 by omega)
-    rw [Nat.mul_comm p 2] at sm
-    omega
-  let L := 2*((b/3-1)/2)+1
-  let e := b-3*L
-  have odd : L%2=1 := by dsimp [L]; omega
-  have divn : b=3*L+e := by dsimp [e,L]; omega
-  have extra : e ≤ 5 := by dsimp [e,L]; omega
-  obtain ⟨markers,fewL,fewR⟩ := triangle_sizes hp large dN g_to_c c_to_m g_to_m palette divn extra
-  exact ⟨b,L,e,by dsimp [L]; omega,odd,extra,markers,dm,⟨b,by omega⟩,divn,palette,fewL,fewR⟩
+alias realize_sieved_marker := OMACombCase1.OMA.EricksonBoundary.realize_sieved_marker
 
 end OMA.EricksonBoundary
 
@@ -3169,266 +2959,24 @@ theorem triangle_of_sieve {p N m c g : Nat} (least : LeastMissing g p)
 end OMA.EricksonBoundary
 
 namespace Erickson.TriangleDirections
-
-private theorem fin_ext {L : Nat} {x y : Fin L} (hv : x.val=y.val) : x=y := by
-  cases x; cases y; cases hv; rfl
-
-def back {L : Nat} (x h : Fin L) : Fin L :=
-  ⟨if h.val ≤ x.val then x.val-h.val else L+x.val-h.val, by
-    have := x.isLt
-    have := h.isLt
-    split <;> omega⟩
-
-theorem back_left {L : Nat} (h x y : Fin L) (e : back x h=back y h) : x=y := by
-  apply fin_ext
-  have he := congrArg Fin.val e
-  have hx := x.isLt
-  have hy := y.isLt
-  have hh := h.isLt
-  simp only [back] at he
-  split at he <;> split at he <;> omega
-
-theorem back_right {L : Nat} (x h g : Fin L) (e : back x h=back x g) : h=g := by
-  apply fin_ext
-  have he := congrArg Fin.val e
-  have hx := x.isLt
-  have hh := h.isLt
-  have hg := g.isLt
-  simp only [back] at he
-  split at he <;> split at he <;> omega
-
-def twice {L : Nat} (h : Fin L) : Fin L :=
-  ⟨if 2*h.val < L then 2*h.val else 2*h.val-L, by
-    have := h.isLt
-    split <;> omega⟩
-
-theorem twice_inj {L : Nat} (odd : L%2=1) (h g : Fin L)
-    (e : twice h=twice g) : h=g := by
-  apply fin_ext
-  have he := congrArg Fin.val e
-  have hh := h.isLt
-  have hg := g.isLt
-  simp only [twice] at he
-  split at he <;> split at he <;> omega
-
-theorem back_twice {L : Nat} (x h : Fin L) : back (back x h) h=back x (twice h) := by
-  apply fin_ext
-  have hx := x.isLt
-  have hh := h.isLt
-  simp only [back,twice]
-  by_cases a : h.val ≤ x.val <;> by_cases b : 2*h.val < L <;>
-    simp only [a,b,↓reduceIte] <;> (first | rfl | (split <;> split <;> omega))
-
-abbrev Side (L e : Nat) := Sum (Sum (Fin L) (Sum (Fin L) (Fin L))) (Fin e)
-
-def label {L e : Nat} (h : Fin L) : Side L e → Sum (Fin L) (Fin e)
-  | .inl (.inl x) => .inl x
-  | .inl (.inr (.inl x)) => .inl (back x h)
-  | .inl (.inr (.inr x)) => .inl (back (back x h) h)
-  | .inr x => .inr x
-
-private theorem first_second {L : Nat} (x y h g : Fin L)
-    (a : x=back y h) (b : x=back y g) : h=g := back_right y h g (a.symm.trans b)
-
-private theorem first_third {L : Nat} (odd : L%2=1) (x y h g : Fin L)
-    (a : x=back (back y h) h) (b : x=back (back y g) g) : h=g := by
-  rw [back_twice] at a b
-  exact twice_inj odd h g (back_right y _ _ (a.symm.trans b))
-
-private theorem second_third {L : Nat} (x y h g : Fin L)
-    (a : back x h=back (back y h) h) (b : back x g=back (back y g) g) : h=g :=
-  first_second x y h g (back_left h _ _ a) (back_left g _ _ b)
-
-theorem unique_direction {L e : Nat} (odd : L%2=1) (u v : Side L e) (uv : u≠v)
-    (h g : Fin L) (a : label h u=label h v) (b : label g u=label g v) : h=g := by
-  rcases u with ((x|(x|x))|x) <;> rcases v with ((y|(y|y))|y) <;>
-    simp only [ne_eq,label,Sum.inl.injEq,Sum.inr.injEq,reduceCtorEq] at a b uv
-  all_goals first
-    | exact False.elim a
-    | exact False.elim (uv a)
-    | exact False.elim (uv (back_left h _ _ a))
-    | exact False.elim (uv (back_left h _ _ (back_left h _ _ a)))
-    | exact first_second _ _ _ _ a b
-    | exact first_second _ _ _ _ a.symm b.symm
-    | exact first_third odd _ _ _ _ a b
-    | exact first_third odd _ _ _ _ a.symm b.symm
-    | exact second_third _ _ _ _ a b
-    | exact second_third _ _ _ _ a.symm b.symm
+open OMACombCase1.Erickson.TriangleDirections (fin_ext back back_left back_right twice twice_inj back_twice Side label first_second first_third second_third unique_direction)
 
 end Erickson.TriangleDirections
 
 namespace Erickson.TriangleDirections
+open OMACombCase1.Erickson.TriangleDirections (fin_ext back back_left back_right twice twice_inj back_twice Side label first_second first_third second_third unique_direction marker marker_hit marker_symmetric markersSeen mem_markersSeen all_markers_seen)
 open Finset
 
-noncomputable def marker {L e d : ℕ} (hd : d ≤ L) (x y : Side L e) : Option (Fin d) :=
-  open Classical in
-  if a : ∃ h : Fin d, label (Fin.castLE hd h) x=label (Fin.castLE hd h) y
-  then some a.choose else none
-
-theorem marker_hit {L e d : ℕ} (odd : L%2=1) (hd : d ≤ L) {x y : Side L e}
-    (xy : x≠y) (h : Fin d) (same : label (Fin.castLE hd h) x=label (Fin.castLE hd h) y) :
-    marker hd x y=some h := by
-  classical
-  have ex : ∃ g : Fin d, label (Fin.castLE hd g) x=label (Fin.castLE hd g) y := ⟨h,same⟩
-  simp only [marker,dif_pos ex,Option.some.injEq]
-  have direction := unique_direction odd x y xy _ _ ex.choose_spec same
-  exact Fin.ext (congrArg (fun t : Fin L => t.val) direction)
-
-theorem marker_symmetric {L e d : ℕ} (odd : L%2=1) (hd : d ≤ L) (x y : Side L e) :
-    marker hd x y=marker hd y x := by
-  classical
-  by_cases xy : x=y
-  · subst y; rfl
-  by_cases ex : ∃ g : Fin d, label (Fin.castLE hd g) x=label (Fin.castLE hd g) y
-  · obtain ⟨h,same⟩ := ex
-    rw [marker_hit odd hd xy h same,marker_hit odd hd (Ne.symm xy) h same.symm]
-  · have ey : ¬∃ g : Fin d, label (Fin.castLE hd g) y=label (Fin.castLE hd g) x := by
-      rintro ⟨g,gg⟩
-      exact ex ⟨g,gg.symm⟩
-    simp [marker,ex,ey]
-
-noncomputable def markersSeen {L e d : ℕ} (hd : d ≤ L) (T : Finset (Side L e)) : Finset (Fin d) :=
-  open Classical in
-  (((T ×ˢ T).filter fun xy => xy.1≠xy.2).image fun xy => marker hd xy.1 xy.2).eraseNone
-
-theorem mem_markersSeen {L e d : ℕ} (hd : d ≤ L) (T : Finset (Side L e)) (h : Fin d) :
-    h∈markersSeen hd T ↔ ∃ x∈T, ∃ y∈T, x≠y ∧ marker hd x y=some h := by
-  classical
-  simp only [markersSeen,mem_eraseNone,mem_image,mem_filter,mem_product,Prod.exists]
-  constructor
-  · rintro ⟨x,y,⟨⟨hx,hy⟩,ne⟩,eq⟩
-    exact ⟨x,hx,y,hy,ne,eq⟩
-  · rintro ⟨x,hx,y,hy,ne,eq⟩
-    exact ⟨x,y,⟨⟨hx,hy⟩,ne⟩,eq⟩
-
-theorem all_markers_seen {L e d : ℕ} (odd : L%2=1) (hd : d ≤ L) (T : Finset (Side L e))
-    (large : L+e < T.card) : markersSeen hd T=univ := by
-  classical
-  apply eq_univ_of_forall
-  intro h
-  let f := label (e:=e) (Fin.castLE hd h)
-  have size : (univ : Finset (Fin L ⊕ Fin e)).card < T.card := by simpa using large
-  obtain ⟨x,hx,y,hy,xy,same⟩ := exists_ne_map_eq_of_card_lt_of_maps_to size
-    (fun x (_ : x∈T) => mem_univ (f x))
-  exact (mem_markersSeen hd T h).mpr ⟨x,hx,y,hy,xy,marker_hit odd hd xy h same⟩
-
 end Erickson.TriangleDirections
 
 namespace Erickson.TriangleDirections
+open OMACombCase1.Erickson.TriangleDirections (fin_ext back back_left back_right twice twice_inj back_twice Side label first_second first_third second_third unique_direction marker marker_hit marker_symmetric markersSeen mem_markersSeen all_markers_seen Vertex Shade edge edge_sym pal leftPart rightPart pal_eq side_card triangle_pattern)
 open Finset
 
-abbrev Vertex (p L e : ℕ) := Option (Fin p ⊕ Side L e)
-abbrev Shade (p L e d : ℕ) := Option ((Fin p × Side L e) ⊕ Fin d)
-
-noncomputable def edge {p L e d : ℕ} (hd : d ≤ L) : Vertex p L e → Vertex p L e → Shade p L e d
-  | some (.inl i),some (.inr j) => some (.inl (i,j))
-  | some (.inr j),some (.inl i) => some (.inl (i,j))
-  | some (.inr x),some (.inr y) => (marker hd x y).map Sum.inr
-  | _,_ => none
-
-theorem edge_sym {p L e d : ℕ} (odd : L%2=1) (hd : d ≤ L) (x y : Vertex p L e) :
-    edge hd x y=edge hd y x := by
-  rcases x with _|(i|x) <;> rcases y with _|(j|y) <;>
-    first | rfl | exact congrArg (Option.map Sum.inr) (marker_symmetric odd hd _ _)
-
-noncomputable def pal {p L e d : ℕ} (hd : d ≤ L) (U : Finset (Vertex p L e)) :
-    Finset (Shade p L e d) :=
-  open Classical in
-  insert (edge hd none none) (((U ×ˢ U).filter fun xy => xy.1≠xy.2).image fun xy => edge hd xy.1 xy.2)
-
-noncomputable def leftPart {p L e : ℕ} (U : Finset (Vertex p L e)) : Finset (Fin p) :=
-  open Classical in univ.filter fun i => some (.inl i)∈U
-
-noncomputable def rightPart {p L e : ℕ} (U : Finset (Vertex p L e)) : Finset (Side L e) :=
-  open Classical in univ.filter fun j => some (.inr j)∈U
-
-theorem pal_eq {p L e d : ℕ} (hd : d ≤ L) (U : Finset (Vertex p L e)) :
-    pal hd U=(((leftPart U ×ˢ rightPart U).disjSum (markersSeen hd (rightPart U))).insertNone) := by
-  classical
-  let S := leftPart U
-  let T := rightPart U
-  let G := ((S ×ˢ T).disjSum (markersSeen hd T)).insertNone
-  have left_mem (k : Shade p L e d) : k∈pal hd U ↔
-      k=none ∨ ∃ x∈U, ∃ y∈U, x≠y ∧ edge hd x y=k :=
-    OMA.R_opg_exact_colorings_of_graphs_R2_H1_R1.pal_mem (edge hd) (edge hd none none) k U
-  ext k
-  change k∈pal hd U ↔ k∈G
-  rw [left_mem]
-  constructor
-  · rintro (rfl | ⟨x,hx,y,hy,xy,rfl⟩)
-    · exact none_mem_insertNone
-    · have cross (a : Fin p) (b : Side L e)
-          (ha : some (.inl a : Fin p ⊕ Side L e)∈U) (hb : some (.inr b : Fin p ⊕ Side L e)∈U) :
-          some (Sum.inl (a,b))∈G := by simp [G,S,T,leftPart,rightPart,ha,hb]
-      have inside (a b : Side L e) (ha : some (.inr a : Fin p ⊕ Side L e)∈U)
-          (hb : some (.inr b : Fin p ⊕ Side L e)∈U) (ne : a≠b) :
-          (marker hd a b).map Sum.inr∈G := by
-        cases hm : marker hd a b with
-        | none => exact none_mem_insertNone
-        | some h =>
-          simp only [Option.map_some,G,some_mem_insertNone,inr_mem_disjSum,mem_markersSeen]
-          exact ⟨a,by simpa [T,rightPart] using ha,b,by simpa [T,rightPart] using hb,ne,hm⟩
-      rcases x with _|(a|a) <;> rcases y with _|(b|b) <;>
-        first | exact none_mem_insertNone | exact cross _ _ hx hy | exact cross _ _ hy hx
-              | exact inside _ _ hx hy (fun eq => xy (by rw [eq]))
-  · intro hk
-    rcases k with _|(⟨a,b⟩|h)
-    · exact Or.inl rfl
-    · obtain ⟨ha,hb⟩ : some (.inl a : Fin p ⊕ Side L e)∈U ∧ some (.inr b : Fin p ⊕ Side L e)∈U := by
-        simpa only [G,some_mem_insertNone,inl_mem_disjSum,mem_product,S,T,leftPart,rightPart,
-          mem_filter,mem_univ,true_and] using hk
-      exact Or.inr ⟨_,ha,_,hb,by simp,rfl⟩
-    · simp only [G,some_mem_insertNone,inr_mem_disjSum,mem_markersSeen,T,rightPart,
-        mem_filter,mem_univ,true_and] at hk
-      obtain ⟨x,hx,y,hy,xy,hm⟩ := hk
-      exact Or.inr ⟨_,hx,_,hy,by simpa using xy,by simp [edge,hm]⟩
-
-theorem side_card (L e : ℕ) : Fintype.card (Side L e)=3*L+e := by
-  simp only [Side,Fintype.card_sum,Fintype.card_fin]
-  omega
-
-theorem triangle_pattern {p L e d m : ℕ} (odd : L%2=1) (hd : d ≤ L)
-    (few_left : 3*L+e+d+1 < m)
-    (few_right : p*(L+e)+d+1 < m)
-    (reject : ∀ i : ℕ, 2 ≤ i → i ≤ p → ¬ i ∣ m-1-d) :
-    (pal (p:=p) (e:=e) hd univ=univ) ∧
-      ∀ U : Finset (Vertex p L e), (pal hd U).card≠m := by
-  classical
-  constructor
-  · rw [pal_eq]
-    have hl : leftPart (univ : Finset (Vertex p L e))=univ := by simp [leftPart]
-    have hr : rightPart (univ : Finset (Vertex p L e))=univ := by simp [rightPart]
-    rw [hl,hr,all_markers_seen odd hd univ (by rw [card_univ,side_card]; omega)]
-    ext v
-    rcases v with _|(⟨a,b⟩|h) <;> simp
-  · intro U hm
-    rw [pal_eq] at hm
-    simp only [card_insertNone,card_disjSum,card_product] at hm
-    let i := (leftPart U).card
-    let j := (rightPart U).card
-    let k := (markersSeen hd (rightPart U)).card
-    change i*j+k+1=m at hm
-    have ip : i ≤ p := by simpa [i] using (leftPart U).card_le_univ
-    have jb : j ≤ 3*L+e := calc
-      j ≤ Fintype.card (Side L e) := (rightPart U).card_le_univ
-      _ = 3*L+e := side_card L e
-    have kd : k ≤ d := by simpa [k] using (markersSeen hd (rightPart U)).card_le_univ
-    have two : 2 ≤ i := by
-      by_contra hi
-      have h := Nat.mul_le_mul (show i ≤ 1 by omega) jb
-      simp only [Nat.one_mul] at h
-      omega
-    have many : L+e < j := by
-      by_contra h
-      have h' := Nat.mul_le_mul ip (show j ≤ L+e by omega)
-      omega
-    have full : k=d := by
-      simp [k,all_markers_seen odd hd (rightPart U) many]
-    exact reject i two ip ⟨j,by omega⟩
-
 end Erickson.TriangleDirections
 
 namespace Erickson.TriangleDirections
+open OMACombCase1.Erickson.TriangleDirections (fin_ext back back_left back_right twice twice_inj back_twice Side label first_second first_third second_third unique_direction marker marker_hit marker_symmetric markersSeen mem_markersSeen all_markers_seen Vertex Shade edge edge_sym pal leftPart rightPart pal_eq side_card triangle_pattern)
 open Finset
 open OMA.R_opg_exact_colorings_of_graphs_R2
 open OMA.R_opg_exact_colorings_of_graphs_R2_H1_R1
@@ -4045,26 +3593,6 @@ theorem registered_color_range {s : SieveRow} {c m g : Nat}
     firstColor g ≤ c ∧ c ≤ lastColor s g := by
   exact ⟨Nat.max_le.mpr ⟨by omega,by omega⟩,cap_sound square fits _⟩
 
-set_option maxRecDepth 100000 in
-theorem checked_bounds :
-    (rows.all fun s => (gaps s).all fun g =>
-      decide (g ≤ 30030 ∧ lastColor s g ≤ 120124)) = true := by decide +kernel
-
-theorem residual_bounds {s : SieveRow} {g c : Nat} (member : s ∈ rows)
-    (gapMember : g ∈ gaps s) (within : c ≤ lastColor s g) : g ≤ 30030 ∧ c ≤ 120124 := by
-  have h := List.all_eq_true.mp (List.all_eq_true.mp checked_bounds s member) g gapMember
-  have limits : g ≤ 30030 ∧ lastColor s g ≤ 120124 := of_decide_eq_true h
-  exact ⟨limits.1,Nat.le_trans within limits.2⟩
-
-def pairCount (s : SieveRow) : Nat :=
-  ((gaps s).map fun g => lastColor s g + 1 - firstColor g).sum
-
-set_option maxRecDepth 100000 in
-theorem fallback_counts :
-    (rows.map (fun s => (gaps s).length)).sum = 249 ∧
-    (rows.map (fun s => ((gaps s).filter (fun g => firstColor g ≤ lastColor s g)).length)).sum = 248 ∧
-    (rows.map pairCount).sum = 1526811 := by decide +kernel
-
 end EricksonInterior
 
 namespace EricksonInterior
@@ -4288,9 +3816,6 @@ def intervalGap66 : CheckedIntervals :=
   ⟨66, decodeIntervals 268 135 [
     39136,59558,63648,27044,71842,75936,59622,84128,88224,96422,100512,76000], by decide +kernel⟩
 
-def intervalChunk00 : List CheckedIntervals :=
-  [intervalGap4,intervalGap6,intervalGap8,intervalGap10,intervalGap12,intervalGap14,intervalGap16,intervalGap18,intervalGap20,intervalGap22,intervalGap24,intervalGap26,intervalGap28,intervalGap30,intervalGap32,intervalGap34,intervalGap36,intervalGap38,intervalGap40,intervalGap42,intervalGap44,intervalGap46,intervalGap48,intervalGap50,intervalGap52,intervalGap54,intervalGap56,intervalGap58,intervalGap60,intervalGap62,intervalGap64,intervalGap66]
-
 end EricksonInterior
 
 namespace EricksonInterior
@@ -4430,9 +3955,6 @@ def intervalGap168 : CheckedIntervals :=
 def intervalGap174 : CheckedIntervals :=
   ⟨174, decodeIntervals 700 351 [
     100576,145568,149664,157856,161952,170144,174240,182432,194720,207008,219296,231584,243872,260256,272544], by decide +kernel⟩
-
-def intervalChunk01 : List CheckedIntervals :=
-  [intervalGap68,intervalGap70,intervalGap72,intervalGap74,intervalGap76,intervalGap78,intervalGap80,intervalGap82,intervalGap84,intervalGap86,intervalGap88,intervalGap90,intervalGap92,intervalGap94,intervalGap96,intervalGap98,intervalGap100,intervalGap102,intervalGap104,intervalGap106,intervalGap108,intervalGap114,intervalGap120,intervalGap126,intervalGap132,intervalGap138,intervalGap144,intervalGap150,intervalGap156,intervalGap162,intervalGap168,intervalGap174]
 
 end EricksonInterior
 
@@ -4578,9 +4100,6 @@ def intervalGap366 : CheckedIntervals :=
   ⟨366, decodeIntervals 1468 735 [
     297120,309408,329888,346272,366752,391328,415904,440480,469152,493728,526496,555168,592032], by decide +kernel⟩
 
-def intervalChunk02 : List CheckedIntervals :=
-  [intervalGap180,intervalGap186,intervalGap192,intervalGap198,intervalGap204,intervalGap210,intervalGap216,intervalGap222,intervalGap228,intervalGap234,intervalGap240,intervalGap246,intervalGap252,intervalGap258,intervalGap264,intervalGap270,intervalGap276,intervalGap282,intervalGap288,intervalGap294,intervalGap300,intervalGap306,intervalGap312,intervalGap318,intervalGap324,intervalGap330,intervalGap336,intervalGap342,intervalGap348,intervalGap354,intervalGap360,intervalGap366]
-
 end EricksonInterior
 
 namespace EricksonInterior
@@ -4720,9 +4239,6 @@ def intervalGap552 : CheckedIntervals :=
 def intervalGap558 : CheckedIntervals :=
   ⟨558, decodeIntervals 2236 1119 [
     456864,481440,506016,538784,567456,604320,641184,678048,723104,764064,813216,862368], by decide +kernel⟩
-
-def intervalChunk03 : List CheckedIntervals :=
-  [intervalGap372,intervalGap378,intervalGap384,intervalGap390,intervalGap396,intervalGap402,intervalGap408,intervalGap414,intervalGap420,intervalGap426,intervalGap432,intervalGap438,intervalGap444,intervalGap450,intervalGap456,intervalGap462,intervalGap468,intervalGap474,intervalGap480,intervalGap486,intervalGap492,intervalGap498,intervalGap504,intervalGap510,intervalGap516,intervalGap522,intervalGap528,intervalGap534,intervalGap540,intervalGap546,intervalGap552,intervalGap558]
 
 end EricksonInterior
 
@@ -4866,9 +4382,6 @@ def intervalGap960 : CheckedIntervals :=
   ⟨960, decodeIntervals 6727 1923 [
     555232,579808,600288,628960,653536,678112,702688,735456,764128,796896,833760,862432,899296,936160,968928,1009888,1046752,1091808,
     1140960,1194208,1243360,1292512,1353952,1415392,1476832,1538272,1599712,1673440,1747168,1829088,1906912], by decide +kernel⟩
-
-def intervalChunk04 : List CheckedIntervals :=
-  [intervalGap564,intervalGap570,intervalGap576,intervalGap582,intervalGap588,intervalGap594,intervalGap600,intervalGap606,intervalGap612,intervalGap618,intervalGap624,intervalGap630,intervalGap636,intervalGap642,intervalGap648,intervalGap654,intervalGap660,intervalGap666,intervalGap672,intervalGap678,intervalGap684,intervalGap690,intervalGap696,intervalGap720,intervalGap750,intervalGap780,intervalGap810,intervalGap840,intervalGap870,intervalGap900,intervalGap930,intervalGap960]
 
 end EricksonInterior
 
@@ -5024,9 +4537,6 @@ def intervalGap1920 : CheckedIntervals :=
   ⟨1920, decodeIntervals 13447 3843 [
     1120480,1169632,1214688,1267936,1325280,1386720,1452256,1513696,1583328,1657056,1734880,1816800,1902816,1992928,2087136,2185440,2287840,2394336,
     2504928,2619616,2742496,2865376,2996448,3135712,3283168,3438816,3602656,3770592], by decide +kernel⟩
-
-def intervalChunk05 : List CheckedIntervals :=
-  [intervalGap990,intervalGap1020,intervalGap1050,intervalGap1080,intervalGap1110,intervalGap1140,intervalGap1170,intervalGap1200,intervalGap1230,intervalGap1260,intervalGap1290,intervalGap1320,intervalGap1350,intervalGap1380,intervalGap1410,intervalGap1440,intervalGap1470,intervalGap1500,intervalGap1530,intervalGap1560,intervalGap1590,intervalGap1620,intervalGap1650,intervalGap1680,intervalGap1710,intervalGap1740,intervalGap1770,intervalGap1800,intervalGap1830,intervalGap1860,intervalGap1890,intervalGap1920]
 
 end EricksonInterior
 
@@ -5196,9 +4706,6 @@ def intervalGap5040 : CheckedIntervals :=
     5101920,5249376,5392736,5552480,5716320,5884256,6060384,6240608,6429024,6621536,6822240,7027040,7235936,7448928,7666016,7891296,8124768,8370528,
     8604000,8862048,9128288,9402720,9685344,9976160,10275168], by decide +kernel⟩
 
-def intervalChunk06 : List CheckedIntervals :=
-  [intervalGap1950,intervalGap1980,intervalGap2010,intervalGap2040,intervalGap2070,intervalGap2100,intervalGap2130,intervalGap2160,intervalGap2190,intervalGap2220,intervalGap2250,intervalGap2280,intervalGap2310,intervalGap2340,intervalGap2370,intervalGap2400,intervalGap2430,intervalGap2460,intervalGap2490,intervalGap2520,intervalGap2730,intervalGap2940,intervalGap3150,intervalGap3360,intervalGap3570,intervalGap3780,intervalGap3990,intervalGap4200,intervalGap4410,intervalGap4620,intervalGap4830,intervalGap5040]
-
 end EricksonInterior
 
 namespace EricksonInterior
@@ -5337,28 +4844,6 @@ def intervalGap30030 : CheckedIntervals :=
     7236128,7371296,7510560,7653920,7789088,7940640,8096288,8247840,8395296,8555040,8710688,8870432,9030176,9202208,9378336,9550368,9730592,9919008,
     10111520,10299936,10492448,10693152,10902048,11098656,11307552,11524640,11749920,11979296,12212768,12450336,12692000,12937760,13187616,13441568,13703712,13969952,
     14240288], by decide +kernel⟩
-
-def intervalChunk07 : List CheckedIntervals :=
-  [intervalGap5250,intervalGap5460,intervalGap5670,intervalGap5880,intervalGap6090,intervalGap6300,intervalGap6510,intervalGap6720,intervalGap6930,intervalGap7140,intervalGap7350,intervalGap7560,intervalGap7770,intervalGap7980,intervalGap8190,intervalGap8400,intervalGap8610,intervalGap8820,intervalGap9030,intervalGap9240,intervalGap11550,intervalGap13860,intervalGap16170,intervalGap30030]
-
-end EricksonInterior
-
-namespace EricksonInterior
-
-private def findIntervals (g : Nat) : List CheckedIntervals →
-    { xs : List IntervalRow // (xs.all fun z => intervalValid g z.lo z.hi z.a z.b) = true }
-  | [] => ⟨[], rfl⟩
-  | r :: rest =>
-    if eq : g = r.gap then ⟨r.entries, by rw [eq]; exact r.verified⟩ else findIntervals g rest
-
-private def allIntervalChunks : List CheckedIntervals :=
-  (intervalChunk00 ++ intervalChunk01 ++ intervalChunk02 ++ intervalChunk03 ++ intervalChunk04 ++ intervalChunk05 ++ intervalChunk06 ++ intervalChunk07)
-
-def intervalsFor (g : Nat) : List IntervalRow := (findIntervals g allIntervalChunks).val
-
-theorem listed_valid {g : Nat} {z : IntervalRow} (hz : z ∈ intervalsFor g) :
-    intervalValid g z.lo z.hi z.a z.b = true :=
-  List.all_eq_true.mp (findIntervals g allIntervalChunks).property z hz
 
 end EricksonInterior
 
@@ -6664,12 +6149,6 @@ def find (key : Nat) : Nat → Nat → Nat → Nat
       if (colors w-avoided w)*4096+colors w < key then find key n (mid+1) hi
       else find key n lo mid
     else lo
-
-def lookup (g c : Nat) := find (g*4096+c) 12 0 1072
-
-def validAt (g c : Nat) : Bool :=
-  let i := lookup g c
-  decide (i<1072 ∧ colors (entryAt i)=c ∧ avoided (entryAt i)+g=c)
 
 end EricksonInterior.Residual
 
@@ -8841,8 +8320,6 @@ end EricksonInterior.Residual
 
 namespace EricksonInterior.Residual
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b0 (j : Fin 16) : good ((b0)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨12,8,3,3,1,1,true,true⟩) (by decide +kernel)
@@ -8863,8 +8340,6 @@ private theorem good_b0 (j : Fin 16) : good ((b0)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨28,22,3,7,0,6,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b1 (j : Fin 16) : good ((b1)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.hom ⟨19,11,2,4,1,2,2,1,2⟩) (by decide +kernel)
@@ -8885,8 +8360,6 @@ private theorem good_b1 (j : Fin 16) : good ((b1)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.hom ⟨31,19,1,7,0,1,2,1,2⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b2 (j : Fin 16) : good ((b2)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.hom ⟨32,20,2,6,1,2,2,1,2⟩) (by decide +kernel)
@@ -8907,8 +8380,6 @@ private theorem good_b2 (j : Fin 16) : good ((b2)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨49,37,4,10,0,8,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b3 (j : Fin 16) : good ((b3)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨52,40,4,10,1,10,false,false⟩) (by decide +kernel)
@@ -8929,8 +8400,6 @@ private theorem good_b3 (j : Fin 16) : good ((b3)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨45,31,2,14,2,14,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b4 (j : Fin 16) : good ((b4)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨38,22,5,7,1,1,true,true⟩) (by decide +kernel)
@@ -8951,8 +8420,6 @@ private theorem good_b4 (j : Fin 16) : good ((b4)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨50,32,6,7,0,7,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b5 (j : Fin 16) : good ((b5)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨51,33,6,7,1,7,false,false⟩) (by decide +kernel)
@@ -8973,8 +8440,6 @@ private theorem good_b5 (j : Fin 16) : good ((b5)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨74,56,6,10,3,10,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b6 (j : Fin 16) : good ((b6)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨75,57,3,18,3,17,false,false⟩) (by decide +kernel)
@@ -8995,8 +8460,6 @@ private theorem good_b6 (j : Fin 16) : good ((b6)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨65,41,4,12,4,12,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b7 (j : Fin 16) : good ((b7)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨70,46,4,13,4,13,false,false⟩) (by decide +kernel)
@@ -9017,8 +8480,6 @@ private theorem good_b7 (j : Fin 16) : good ((b7)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨105,81,4,20,4,20,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b8 (j : Fin 16) : good ((b8)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨106,82,4,21,0,21,false,false⟩) (by decide +kernel)
@@ -9039,8 +8500,6 @@ private theorem good_b8 (j : Fin 16) : good ((b8)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨68,38,3,17,0,16,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b9 (j : Fin 16) : good ((b9)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨69,39,3,17,0,17,false,false⟩) (by decide +kernel)
@@ -9061,8 +8520,6 @@ private theorem good_b9 (j : Fin 16) : good ((b9)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨88,58,3,21,3,21,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b10 (j : Fin 16) : good ((b10)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨89,59,3,22,0,22,false,false⟩) (by decide +kernel)
@@ -9083,8 +8540,6 @@ private theorem good_b10 (j : Fin 16) : good ((b10)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨108,78,6,15,6,11,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b11 (j : Fin 16) : good ((b11)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨109,79,6,16,0,12,false,false⟩) (by decide +kernel)
@@ -9105,8 +8560,6 @@ private theorem good_b11 (j : Fin 16) : good ((b11)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨83,47,8,10,1,1,true,true⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b12 (j : Fin 16) : good ((b12)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.hom ⟨84,48,2,13,1,2,2,1,1⟩) (by decide +kernel)
@@ -9127,8 +8580,6 @@ private theorem good_b12 (j : Fin 16) : good ((b12)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨111,75,4,22,0,22,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b13 (j : Fin 16) : good ((b13)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨112,76,4,22,1,22,false,false⟩) (by decide +kernel)
@@ -9149,8 +8600,6 @@ private theorem good_b13 (j : Fin 16) : good ((b13)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨173,137,4,35,0,32,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b14 (j : Fin 16) : good ((b14)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨174,138,4,35,0,33,false,false⟩) (by decide +kernel)
@@ -9171,8 +8620,6 @@ private theorem good_b14 (j : Fin 16) : good ((b14)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨111,69,9,11,0,11,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b15 (j : Fin 16) : good ((b15)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨112,70,3,27,3,27,false,false⟩) (by decide +kernel)
@@ -9193,8 +8640,6 @@ private theorem good_b15 (j : Fin 16) : good ((b15)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨167,125,4,41,1,1,true,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b16 (j : Fin 16) : good ((b16)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨168,126,5,33,1,1,true,true⟩) (by decide +kernel)
@@ -9215,8 +8660,6 @@ private theorem good_b16 (j : Fin 16) : good ((b16)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨115,67,4,22,4,22,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b17 (j : Fin 16) : good ((b17)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨134,86,4,26,3,26,false,false⟩) (by decide +kernel)
@@ -9237,8 +8680,6 @@ private theorem good_b17 (j : Fin 16) : good ((b17)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨173,125,4,34,2,34,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b18 (j : Fin 16) : good ((b18)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨174,126,4,34,3,34,false,false⟩) (by decide +kernel)
@@ -9259,8 +8700,6 @@ private theorem good_b18 (j : Fin 16) : good ((b18)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨235,187,4,47,0,46,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b19 (j : Fin 16) : good ((b19)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨111,57,6,15,5,15,false,false⟩) (by decide +kernel)
@@ -9281,8 +8720,6 @@ private theorem good_b19 (j : Fin 16) : good ((b19)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨198,144,3,49,1,49,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b20 (j : Fin 16) : good ((b20)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨199,145,3,49,2,49,false,false⟩) (by decide +kernel)
@@ -9303,8 +8740,6 @@ private theorem good_b20 (j : Fin 16) : good ((b20)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨142,82,10,12,9,12,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b21 (j : Fin 16) : good ((b21)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨143,83,10,13,0,12,false,false⟩) (by decide +kernel)
@@ -9325,8 +8760,6 @@ private theorem good_b21 (j : Fin 16) : good ((b21)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨174,114,9,19,1,1,true,true⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b22 (j : Fin 16) : good ((b22)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨175,115,7,21,6,21,false,false⟩) (by decide +kernel)
@@ -9347,8 +8780,6 @@ private theorem good_b22 (j : Fin 16) : good ((b22)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨196,136,6,27,6,27,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b23 (j : Fin 16) : good ((b23)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨197,137,6,28,0,28,false,false⟩) (by decide +kernel)
@@ -9369,8 +8800,6 @@ private theorem good_b23 (j : Fin 16) : good ((b23)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨234,174,6,33,2,33,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b24 (j : Fin 16) : good ((b24)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨235,175,6,33,3,33,false,false⟩) (by decide +kernel)
@@ -9391,8 +8820,6 @@ private theorem good_b24 (j : Fin 16) : good ((b24)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨250,190,7,31,1,31,true,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b25 (j : Fin 16) : good ((b25)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨251,191,8,31,1,1,true,true⟩) (by decide +kernel)
@@ -9413,8 +8840,6 @@ private theorem good_b25 (j : Fin 16) : good ((b25)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨284,224,6,40,3,40,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b26 (j : Fin 16) : good ((b26)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨285,225,6,40,4,40,false,false⟩) (by decide +kernel)
@@ -9435,8 +8860,6 @@ private theorem good_b26 (j : Fin 16) : good ((b26)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨364,304,6,52,0,51,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b27 (j : Fin 16) : good ((b27)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨365,305,6,52,0,52,false,false⟩) (by decide +kernel)
@@ -9457,8 +8880,6 @@ private theorem good_b27 (j : Fin 16) : good ((b27)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨406,346,6,58,0,57,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b28 (j : Fin 16) : good ((b28)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨407,347,6,58,0,58,false,false⟩) (by decide +kernel)
@@ -9479,8 +8900,6 @@ private theorem good_b28 (j : Fin 16) : good ((b28)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨200,134,3,50,0,49,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b29 (j : Fin 16) : good ((b29)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨201,135,3,50,0,50,false,false⟩) (by decide +kernel)
@@ -9501,8 +8920,6 @@ private theorem good_b29 (j : Fin 16) : good ((b29)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨202,130,13,15,0,6,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b30 (j : Fin 16) : good ((b30)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨203,131,6,28,6,28,false,false⟩) (by decide +kernel)
@@ -9523,8 +8940,6 @@ private theorem good_b30 (j : Fin 16) : good ((b30)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨198,120,3,49,1,49,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b31 (j : Fin 16) : good ((b31)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨199,121,3,49,2,49,false,false⟩) (by decide +kernel)
@@ -9545,8 +8960,6 @@ private theorem good_b31 (j : Fin 16) : good ((b31)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨173,89,5,34,1,1,true,true⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b32 (j : Fin 16) : good ((b32)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨174,90,9,19,1,1,true,true⟩) (by decide +kernel)
@@ -9567,8 +8980,6 @@ private theorem good_b32 (j : Fin 16) : good ((b32)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨235,151,4,46,4,46,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b33 (j : Fin 16) : good ((b33)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨262,178,8,29,0,29,false,false⟩) (by decide +kernel)
@@ -9589,8 +9000,6 @@ private theorem good_b33 (j : Fin 16) : good ((b33)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨198,108,3,49,1,49,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b34 (j : Fin 16) : good ((b34)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨199,109,3,49,2,49,false,false⟩) (by decide +kernel)
@@ -9611,8 +9020,6 @@ private theorem good_b34 (j : Fin 16) : good ((b34)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨234,144,3,58,1,58,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b35 (j : Fin 16) : good ((b35)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨235,145,3,58,2,58,false,false⟩) (by decide +kernel)
@@ -9633,8 +9040,6 @@ private theorem good_b35 (j : Fin 16) : good ((b35)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨274,184,3,68,1,68,true,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b36 (j : Fin 16) : good ((b36)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨275,185,4,68,1,1,true,true⟩) (by decide +kernel)
@@ -9655,8 +9060,6 @@ private theorem good_b36 (j : Fin 16) : good ((b36)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨318,228,3,79,1,79,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b37 (j : Fin 16) : good ((b37)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨319,229,3,79,2,79,false,false⟩) (by decide +kernel)
@@ -9677,8 +9080,6 @@ private theorem good_b37 (j : Fin 16) : good ((b37)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.hom ⟨230,128,2,19,0,1,2,2,2⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b38 (j : Fin 16) : good ((b38)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨231,129,6,32,6,32,false,false⟩) (by decide +kernel)
@@ -9699,8 +9100,6 @@ private theorem good_b38 (j : Fin 16) : good ((b38)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨233,119,3,58,0,58,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b39 (j : Fin 16) : good ((b39)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨234,120,3,58,1,58,false,false⟩) (by decide +kernel)
@@ -9721,8 +9120,6 @@ private theorem good_b39 (j : Fin 16) : good ((b39)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨258,138,15,16,1,16,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b40 (j : Fin 16) : good ((b40)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨259,139,6,36,6,36,false,false⟩) (by decide +kernel)
@@ -9743,8 +9140,6 @@ private theorem good_b40 (j : Fin 16) : good ((b40)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨286,166,6,40,5,40,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b41 (j : Fin 16) : good ((b41)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨287,167,6,41,0,40,false,false⟩) (by decide +kernel)
@@ -9765,8 +9160,6 @@ private theorem good_b41 (j : Fin 16) : good ((b41)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨402,282,7,57,1,1,true,true⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b42 (j : Fin 16) : good ((b42)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨403,283,8,45,0,42,false,false⟩) (by decide +kernel)
@@ -9787,8 +9180,6 @@ private theorem good_b42 (j : Fin 16) : good ((b42)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨830,710,6,119,0,115,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b43 (j : Fin 16) : good ((b43)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨831,711,6,119,0,116,false,false⟩) (by decide +kernel)
@@ -9809,8 +9200,6 @@ private theorem good_b43 (j : Fin 16) : good ((b43)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨370,220,3,92,1,92,true,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b44 (j : Fin 16) : good ((b44)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨371,221,4,92,1,1,true,true⟩) (by decide +kernel)
@@ -9831,8 +9220,6 @@ private theorem good_b44 (j : Fin 16) : good ((b44)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨452,302,3,113,0,112,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b45 (j : Fin 16) : good ((b45)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨453,303,3,113,0,113,false,false⟩) (by decide +kernel)
@@ -9853,8 +9240,6 @@ private theorem good_b45 (j : Fin 16) : good ((b45)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨468,318,8,52,0,51,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b46 (j : Fin 16) : good ((b46)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨469,319,6,66,6,66,false,false⟩) (by decide +kernel)
@@ -9875,8 +9260,6 @@ private theorem good_b46 (j : Fin 16) : good ((b46)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨402,222,7,57,1,1,true,true⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b47 (j : Fin 16) : good ((b47)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨403,223,12,31,0,30,false,false⟩) (by decide +kernel)
@@ -9897,8 +9280,6 @@ private theorem good_b47 (j : Fin 16) : good ((b47)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨830,650,6,118,3,118,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b48 (j : Fin 16) : good ((b48)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨831,651,6,118,4,118,false,false⟩) (by decide +kernel)
@@ -9919,8 +9300,6 @@ private theorem good_b48 (j : Fin 16) : good ((b48)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨435,225,12,36,1,1,false,true⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b49 (j : Fin 16) : good ((b49)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨436,226,3,108,3,108,false,false⟩) (by decide +kernel)
@@ -9941,8 +9320,6 @@ private theorem good_b49 (j : Fin 16) : good ((b49)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨473,263,3,118,0,118,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b50 (j : Fin 16) : good ((b50)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨504,294,19,25,3,25,false,false⟩) (by decide +kernel)
@@ -9963,8 +9340,6 @@ private theorem good_b50 (j : Fin 16) : good ((b50)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨549,339,3,137,0,137,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b51 (j : Fin 16) : good ((b51)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨550,340,3,137,1,137,true,false⟩) (by decide +kernel)
@@ -9985,8 +9360,6 @@ private theorem good_b51 (j : Fin 16) : good ((b51)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨579,369,12,48,1,1,false,true⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b52 (j : Fin 16) : good ((b52)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨580,370,3,144,3,144,false,false⟩) (by decide +kernel)
@@ -10007,8 +9380,6 @@ private theorem good_b52 (j : Fin 16) : good ((b52)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨629,419,3,157,0,157,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b53 (j : Fin 16) : good ((b53)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨642,432,3,160,1,160,false,false⟩) (by decide +kernel)
@@ -10029,8 +9400,6 @@ private theorem good_b53 (j : Fin 16) : good ((b53)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨729,519,3,182,0,182,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b54 (j : Fin 16) : good ((b54)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨730,520,3,182,1,182,true,false⟩) (by decide +kernel)
@@ -10051,8 +9420,6 @@ private theorem good_b54 (j : Fin 16) : good ((b54)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨837,627,3,209,0,209,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b55 (j : Fin 16) : good ((b55)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨838,628,3,209,1,209,true,false⟩) (by decide +kernel)
@@ -10073,8 +9440,6 @@ private theorem good_b55 (j : Fin 16) : good ((b55)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨615,375,13,43,12,43,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b56 (j : Fin 16) : good ((b56)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨616,376,6,87,6,87,false,false⟩) (by decide +kernel)
@@ -10095,8 +9460,6 @@ private theorem good_b56 (j : Fin 16) : good ((b56)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨611,341,4,152,1,1,true,true⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b57 (j : Fin 16) : good ((b57)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨612,342,7,87,1,1,true,true⟩) (by decide +kernel)
@@ -10117,8 +9480,6 @@ private theorem good_b57 (j : Fin 16) : good ((b57)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨611,311,6,87,1,87,true,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b58 (j : Fin 16) : good ((b58)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨678,378,25,26,1,26,false,false⟩) (by decide +kernel)
@@ -10139,8 +9500,6 @@ private theorem good_b58 (j : Fin 16) : good ((b58)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨833,443,3,208,0,208,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b59 (j : Fin 16) : good ((b59)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨864,444,23,36,0,35,false,false⟩) (by decide +kernel)
@@ -10161,8 +9520,6 @@ private theorem good_b59 (j : Fin 16) : good ((b59)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨975,555,12,75,0,74,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b60 (j : Fin 16) : good ((b60)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨976,556,7,121,7,121,false,false⟩) (by decide +kernel)
@@ -10183,8 +9540,6 @@ private theorem good_b60 (j : Fin 16) : good ((b60)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨1067,647,10,97,0,96,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b61 (j : Fin 16) : good ((b61)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨1108,688,8,123,0,123,false,false⟩) (by decide +kernel)
@@ -10205,8 +9560,6 @@ private theorem good_b61 (j : Fin 16) : good ((b61)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨1301,881,8,144,4,144,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b62 (j : Fin 16) : good ((b62)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨1302,882,8,144,5,144,false,false⟩) (by decide +kernel)
@@ -10227,8 +9580,6 @@ private theorem good_b62 (j : Fin 16) : good ((b62)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨1381,961,7,172,4,172,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b63 (j : Fin 16) : good ((b63)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨1382,962,7,173,0,170,false,false⟩) (by decide +kernel)
@@ -10249,8 +9600,6 @@ private theorem good_b63 (j : Fin 16) : good ((b63)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨1631,1211,8,181,1,181,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b64 (j : Fin 16) : good ((b64)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨1632,1212,9,181,1,1,false,true⟩) (by decide +kernel)
@@ -10271,8 +9620,6 @@ private theorem good_b64 (j : Fin 16) : good ((b64)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨1307,677,4,326,1,1,true,true⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b65 (j : Fin 16) : good ((b65)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨1308,678,11,109,0,108,false,false⟩) (by decide +kernel)
@@ -10293,8 +9640,6 @@ private theorem good_b65 (j : Fin 16) : good ((b65)[j.val]!) = true := by
   | ⟨15,_⟩ => exact @quick_sound (.marked ⟨1625,995,3,406,0,406,false,false⟩) (by decide +kernel)
   | ⟨n+16,h⟩ => omega
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
 private theorem good_b66 (j : Fin 16) : good ((b66)[j.val]!) = true := by
   match j with
   | ⟨0,_⟩ => exact @quick_sound (.marked ⟨1626,996,3,406,1,406,false,false⟩) (by decide +kernel)
