@@ -99,14 +99,7 @@ theorem key (t : ℕ) (x y : ℤ) (hp : (x + y + t) % 2 = 1) :
   push_cast
   constructor
   · rintro (h | h | h | h) <;> omega
-  · intro h
-    rcases (show 0 < x ∨ x < 0 ∨ (x = 0 ∧ 0 < y) ∨ (x = 0 ∧ y < 0) ∨ (x = 0 ∧ y = 0) by omega)
-      with hx | hx | hx | hx | hx
-    · left; omega
-    · right; left; omega
-    · right; right; left; omega
-    · right; right; right; omega
-    · left; omega
+  · omega
 
 theorem trans (t : ℕ) (h : ∀ x y, state t x y = decide (¬ Dm t x y)) :
     ∀ x y, state (t + 1) x y = decide (¬ Dm (t + 1) x y) := by
@@ -119,13 +112,11 @@ theorem trans (t : ℕ) (h : ∀ x y, state t x y = decide (¬ Dm t x y)) :
     have n4 : ¬ Dm t x (y + 1) := by unfold Dm; omega
     have q : ¬ Dm (t + 1) x y := by unfold Dm; push_cast; omega
     unfold nb
-    by_cases hc : Dm t x y <;> simp [n1, n2, n3, n4, q, hc]
+    grind
   · have hc : ¬ Dm t x y := by unfold Dm; omega
     have hk := key t x y hp
     unfold nb
-    by_cases h1 : Dm t (x - 1) y <;> by_cases h2 : Dm t (x + 1) y <;>
-      by_cases h3 : Dm t x (y - 1) <;> by_cases h4 : Dm t x (y + 1) <;>
-      simp [h1, h2, h3, h4, hc, ← hk]
+    grind
 
 theorem pattern (r : ℕ) : ∀ x y, state (r + 3) x y = decide (¬ Dm (r + 3) x y) := by
   induction r with
@@ -142,15 +133,8 @@ theorem axis (n j : ℕ) (hn : 3 ≤ n) (hj : j ≤ n) : state n (j : ℤ) 0 = d
   omega
 
 theorem a_zero : a 0 = 1 := by decide
-theorem a_one : a 1 = 0 := by
-  unfold a
-  rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_zero, stage1, stage1]
-  decide
-theorem a_two : a 2 = 6 := by
-  unfold a
-  rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_zero,
-    stage2, stage2, stage2]
-  decide
+theorem a_one : a 1 = 0 := by rfl
+theorem a_two : a 2 = 6 := by rfl
 
 /-- From stage 3 on, `a(n)` is the sum of `2^i` over the odd `i ≤ n`. -/
 theorem a_odd_powers (n : ℕ) (hn : 3 ≤ n) :
@@ -166,8 +150,8 @@ theorem a_odd_powers (n : ℕ) (hn : 3 ≤ n) :
   have e : n - (n + 1 - 1 - i) = i := by omega
   rw [e]
   by_cases h : i % 2 = 1
-  · rw [if_pos h, if_pos (show decide ((n + 1 - 1 - i + n) % 2 = 1) = true by simp; omega)]
-  · rw [if_neg h, if_neg (show ¬ decide ((n + 1 - 1 - i + n) % 2 = 1) = true by simp; omega)]
+  · grind
+  · grind
 
 /-- `3 * Sum_{i odd, i < 2m} 2^i + 2 = 2 * 4^m`. -/
 theorem odd_sum (m : ℕ) :
@@ -236,12 +220,7 @@ theorem recurrence (n : ℕ) (hn : 5 < n) :
     simp only [pow_succ] at e0 e1 e2 e3
     linarith
 
-theorem a_values : a 3 = 10 ∧ a 4 = 10 ∧ a 5 = 42 := by
-  have h3 := a_odd_z 1 le_rfl
-  have h4 := a_even_z 2 le_rfl
-  have h5 := a_odd_z 2 (by norm_num)
-  norm_num at h3 h4 h5
-  omega
+theorem a_values : a 3 = 10 ∧ a 4 = 10 ∧ a 5 = 42 := by tauto
 
 /-- Wu's g.f. with the denominator multiplied out. -/
 theorem gf : mk (fun n => (a n : ℤ)) * ((X - 1) * (2 * X - 1) * (2 * X + 1)) =

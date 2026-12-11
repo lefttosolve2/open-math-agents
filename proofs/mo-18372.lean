@@ -5,11 +5,7 @@ open OMA.S_mo_18372
 
 theorem OMA.solution : type_of% @OMA.S_mo_18372.main := by
   intro k d hd A B hA hB hdisj hne hcol
-  have hk : 0 < k := by
-    rcases Nat.eq_zero_or_pos k with h | h
-    · subst h
-      exact absurd ((Finset.card_eq_zero.mp hA).trans (Finset.card_eq_zero.mp hB).symm) hne
-    · exact h
+  have hk : 0 < k := by grind
   have hAn : A.Nonempty := Finset.card_pos.mp (by omega)
   have hBn : B.Nonempty := Finset.card_pos.mp (by omega)
   simp only [col, hAn, hBn, dite_true] at hcol
@@ -18,12 +14,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_18372.main := by
   by_cases hsame : A.min' hAn = B.min' hBn
   · exact Finset.disjoint_left.mp hdisj hminA (hsame ▸ hminB)
   · -- colors equal but mins differ: both must be ≥ d+1
-    have hA' : d + 1 ≤ (A.min' hAn).val := by
-      by_contra h1
-      split_ifs at hcol with h2 h3 <;> (try omega)
-    have hB' : d + 1 ≤ (B.min' hBn).val := by
-      by_contra h1
-      split_ifs at hcol with h2 h3 <;> (try omega)
+    have hA' : d + 1 ≤ (A.min' hAn).val := by grind
+    have hB' : d + 1 ≤ (B.min' hBn).val := by grind
     -- A ∪ B lies in the top 2k-1 elements
     have hsub : A ∪ B ⊆ Finset.univ.filter (fun i : Fin (2 * k + d) => d + 1 ≤ i.val) := by
       intro x hx

@@ -147,12 +147,8 @@ lemma step (hM : 1 ≤ M) (t : ℕ) :
     intro L _
     rw [U_succ]
     by_cases h1 : t < 2 * L
-    · rw [if_pos (by omega), if_pos h1, if_pos h1]
-      by_cases h2 : t + 2 < 2 * L
-      · rw [if_pos h2, if_pos h2]; ring
-      · rw [if_neg h2, if_neg h2]; ring
-    · simp only [if_neg (show ¬ t + 1 ≤ 2 * L by omega), if_neg h1,
-        if_neg (show ¬ t + 2 < 2 * L by omega), add_zero]
+    · grind
+    · grind
   rw [Finset.sum_congr rfl e1, Finset.sum_add_distrib]
   -- reindex the second sum: `L = L' + 1`
   have e2 : (∑ L ∈ Finset.range (M + 1), if t + 2 < 2 * L then c M L * U (L - 1) t else 0) =
@@ -161,7 +157,7 @@ lemma step (hM : 1 ≤ M) (t : ℕ) :
     have hM' : c M (M + 1) = 0 := by
       unfold c
       rw [show M + 1 - 1 = M by omega]
-      exact Nat.descFactorial_eq_zero_iff_lt.2 (by omega)
+      aesop
     simp only [hM', zero_mul, ite_self, add_zero, show ¬ t + 2 < 2 * 0 by omega, if_false]
     apply Finset.sum_congr rfl
     intro L _
@@ -179,10 +175,8 @@ lemma step (hM : 1 ≤ M) (t : ℕ) :
     · subst h0; simp [U_zero_left]
     · rw [c_succ M L h0]
       have : L + 1 + (M - L) = M + 1 := by omega
-      calc c M L * (L + 1) * U L t + (M - L) * c M L * U L t
-          = (L + 1 + (M - L)) * (c M L * U L t) := by ring
-        _ = (M + 1) * (c M L * U L t) := by rw [this]
-  · rw [if_neg h, if_neg h, if_neg h]; simp
+      grind
+  · grind
 
 lemma invariant (hM : 1 ≤ M) (t : ℕ) (ht : t ≤ 2 * M) :
     act M t * (M + 1) ^ (2 * M - t) + fin M t = (M + 1) ^ (2 * M) := by
@@ -192,7 +186,7 @@ lemma invariant (hM : 1 ≤ M) (t : ℕ) (ht : t ≤ 2 * M) :
       rw [act, Finset.sum_eq_single 1]
       · simp [c, U]
       · intro L _ hL; simp [U, hL]
-      · intro h; exact absurd (Finset.mem_range.2 (by omega)) h
+      · grind
     have h2 : fin M 0 = 0 := by
       apply Finset.sum_eq_zero
       intro j _
@@ -207,19 +201,15 @@ lemma invariant (hM : 1 ≤ M) (t : ℕ) (ht : t ≤ 2 * M) :
       apply Finset.sum_congr rfl
       intro L _
       by_cases h1 : t + 1 < 2 * L
-      · rw [if_pos h1, if_neg (by omega), if_pos (by omega), add_zero]
-      · by_cases h2 : 2 * L = t + 1
-        · rw [if_neg h1, if_pos h2, if_pos (by omega), zero_add]
-        · rw [if_neg h1, if_neg h2, if_neg (by omega)]
+      · grind
+      · grind
     have hF : fin M (t + 1) = fin M t + new * (M + 1) ^ (2 * M - (t + 1)) := by
       rw [fin, fin, Finset.sum_mul, ← Finset.sum_add_distrib]
       apply Finset.sum_congr rfl
       intro j _
       by_cases h1 : 2 * j = t + 1
-      · rw [if_pos (by omega), if_neg (by omega), if_pos h1, zero_add, ← h1]
-      · by_cases h2 : 1 ≤ j ∧ 2 * j ≤ t
-        · rw [if_pos (by omega), if_pos h2, if_neg h1]; simp
-        · rw [if_neg (by omega), if_neg h2, if_neg h1]; simp
+      · grind
+      · grind
     have hpow : (M + 1) ^ (2 * M - t) = (M + 1) * (M + 1) ^ (2 * M - (t + 1)) := by
       rw [show 2 * M - t = 2 * M - (t + 1) + 1 by omega, pow_succ]; ring
     rw [← ih, hF, hpow]

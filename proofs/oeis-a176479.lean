@@ -10,10 +10,7 @@ lemma key (n : ℕ) : ((n : ℚ) + 4) * (Nat.largeSchroder (n + 3) : ℚ) =
       - ((n : ℚ) + 1) * (Nat.largeSchroder (n + 1) : ℚ) := by
   obtain ⟨L, hLdef⟩ : ∃ L : PowerSeries ℚ, L = PowerSeries.map (Nat.castRingHom ℚ) largeSchroderSeries :=
     ⟨_, rfl⟩
-  have cL : ∀ k, coeff k L = (Nat.largeSchroder k : ℚ) := by
-    intro k
-    rw [hLdef, coeff_map, coeff_largeSchroderSeries]
-    simp
+  have cL : ∀ k, coeff k L = (Nat.largeSchroder k : ℚ) := by simp_all
   have h1 : L = 1 + X * L + X * (L * L) := by
     have h := congrArg (PowerSeries.map (Nat.castRingHom ℚ))
       largeSchroderSeries_eq_one_add_X_mul_largeSchroderSeries_add_X_mul_largeSchroderSeries_sq
@@ -25,9 +22,7 @@ lemma key (n : ℕ) : ((n : ℚ) + 4) * (Nat.largeSchroder (n + 3) : ℚ) =
     simp only [map_add, Derivation.leibniz, derivative_X, smul_eq_mul,
       Derivation.map_one_eq_zero] at e
     linear_combination e
-  have ode : X * (1 - 6 * X + X ^ 2) * derivative ℚ L + (1 - 3 * X) * L = 1 + X := by
-    linear_combination (4 * X ^ 2 * derivative ℚ L + 2 * X * L + 1 + X) * h1
-      + (X * (1 - X - 2 * X * L)) * h2
+  have ode : X * (1 - 6 * X + X ^ 2) * derivative ℚ L + (1 - 3 * X) * L = 1 + X := by grind
   have e3 : (C 3 : PowerSeries ℚ) = 3 := map_ofNat C 3
   have e6 : (C 6 : PowerSeries ℚ) = 6 := map_ofNat C 6
   have ode' : X * derivative ℚ L + X * (X * (X * derivative ℚ L)) + L =
@@ -79,4 +74,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a176479.main := by
     unfold a
     apply Int.cast_injective (α := ℚ)
     push_cast
-    linear_combination (((m : ℚ) + 3) * ((m : ℚ) + 2) / 2) * k
+    grind

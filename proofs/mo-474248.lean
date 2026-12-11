@@ -23,7 +23,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_474248.main := by
   refine ⟨a, ⟨ho, ?_⟩, ?_⟩
   · let P := K - ∑ j, a j • E j
     have hz : I (∑ j, a j • E j) P = 0 := by simp [map_sum, P, ho]
-    have hp : I P P = I K P := by change I (K - _) P = _; rw [map_sub I K, LinearMap.sub_apply, hz, sub_zero]
+    have hp : I P P = I K P := by grind
     change I P P - I K K = _
     rw [hp]
     simp [P, b, dotProduct, a, hs K, mul_comm]
@@ -31,4 +31,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_474248.main := by
     apply hinj
     rw [ha]
     funext i
-    exact (sub_eq_zero.mp ((calcI y i).symm.trans (hy.1 i))).symm
+    grind

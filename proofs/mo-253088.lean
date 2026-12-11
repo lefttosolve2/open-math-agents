@@ -13,9 +13,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_253088.main := by
       by simp [expectation, Fintype.sum_prod_type]; exact Finset.sum_congr rfl fun _ _ => by simp [mass, opened, other]; ring,
       fun v hv hobs => ?_⟩
     let M := observationMass w a v; let S := smallerMass w a v
-    have hS : 0 ≤ S := Finset.sum_nonneg fun ω _ => by split_ifs <;> [exact hm ω; exact le_rfl]
-    have hSM : S ≤ M := Finset.sum_le_sum fun ω _ => by
-      by_cases h : opened a ω = v ∧ ω.2 = true <;> [simp [h]; (rw [if_neg h]; split_ifs <;> [exact hm ω; exact le_rfl])]
+    have hS : 0 ≤ S := Finset.sum_nonneg fun ω _ => by grind
+    have hSM : S ≤ M := Finset.sum_le_sum fun ω _ => by grind
     have hT : (∑ ω, if opened a ω = v then mass w ω * other a ω else 0) = v * (3 * S + M) / 2 := by
       have hc : ∀ ω : Fin n × Bool, (if opened a ω = v then mass w ω * other a ω else 0) =
           v * (3 * (if opened a ω = v ∧ ω.2 = true then mass w ω else 0) +

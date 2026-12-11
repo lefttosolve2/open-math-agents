@@ -122,10 +122,6 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_112289.main) := by
     ring
   have hCC : C * C⁻¹ = 1 := Matrix.mul_nonsing_inv C hC
   apply not_comm
-  have e1 : A0 * B0 = C * ((C⁻¹ * A0 * C) * (C⁻¹ * B0 * C)) * C⁻¹ := by
-    calc A0 * B0 = (C * C⁻¹) * A0 * (C * C⁻¹) * B0 * (C * C⁻¹) := by rw [hCC]; simp
-      _ = C * ((C⁻¹ * A0 * C) * (C⁻¹ * B0 * C)) * C⁻¹ := by simp only [Matrix.mul_assoc]
-  have e2 : B0 * A0 = C * ((C⁻¹ * B0 * C) * (C⁻¹ * A0 * C)) * C⁻¹ := by
-    calc B0 * A0 = (C * C⁻¹) * B0 * (C * C⁻¹) * A0 * (C * C⁻¹) := by rw [hCC]; simp
-      _ = C * ((C⁻¹ * B0 * C) * (C⁻¹ * A0 * C)) * C⁻¹ := by simp only [Matrix.mul_assoc]
+  have e1 : A0 * B0 = C * ((C⁻¹ * A0 * C) * (C⁻¹ * B0 * C)) * C⁻¹ := by grind
+  have e2 : B0 * A0 = C * ((C⁻¹ * B0 * C) * (C⁻¹ * A0 * C)) * C⁻¹ := by grind
   rw [e1, e2, hcomm]

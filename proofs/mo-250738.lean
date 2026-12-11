@@ -6,18 +6,15 @@ theorem OMA.solution : type_of% @OMA.S_mo_250738.main := by
   · rw [integral_add_measure (integrable_dirac (by simp)) (integrable_dirac (by simp)),
       integral_dirac, integral_dirac]
     ring_nf
-  · have := min_le_left (1:ℝ) (u ^ 2)
-    linarith
+  · simp
   · have hA : MeasurableSet {x | |f x| ≤ 1} := measurableSet_le hf.abs measurable_const
     rw [← lintegral_add_compl _ hA]
     congr 1
     · apply setLIntegral_congr_fun hA
       intro x hx
       simp only [Set.mem_setOf_eq] at hx
-      have : f x ^ 2 ≤ 1 := by
-        have := sq_abs (f x)
-        nlinarith [abs_nonneg (f x)]
-      simp only [min_eq_right this]
+      have : f x ^ 2 ≤ 1 := by simp_all
+      grind
     · have hc : {x | |f x| ≤ 1}ᶜ = {x | 1 < |f x|} := by
         ext x
         simp

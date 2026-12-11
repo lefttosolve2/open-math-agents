@@ -16,4 +16,4 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2301_08459.main := by
   have e10 := congrArg (eval ![1, 0]) hc
   have e01 := congrArg (eval ![0, 1]) hc
   simp [f, Fin.sum_univ_two] at e11 e10 e01
-  exact one_ne_zero (α := ℂ) (by linear_combination e11 - e10 - e01)
+  grind

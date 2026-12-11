@@ -7,7 +7,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a014137.main := by
     have h := j.succ_mul_centralBinom_succ
     rw [← succ_mul_catalan_eq_centralBinom, ← succ_mul_catalan_eq_centralBinom] at h
     zify at h
-    exact mul_left_cancel₀ j.cast_add_one_ne_zero (by linear_combination h)
+    nlinarith
   have := r (k+1)
   simp [OMA.S_oeis_a014137.a, Finset.sum_range_succ, add_assoc] at *
   linear_combination this
