@@ -14,7 +14,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_286430.main := by
     refine ⟨u, ?_⟩
     rw [← hu]
     simpa only [Units.smul_def] using (Matrix.mul_smul g.val.val (u : R) y.val).symm)
-  have hone (q : Quotient (scalarRel R L)) : F 1 q = q := by
+  have a q : F 1 q = q := by
     induction q using Quotient.inductionOn with
     | _ x =>
       change Quotient.mk _ (f 1 x) = Quotient.mk _ x
@@ -22,11 +22,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_286430.main := by
       apply Subtype.ext
       change 1 * x.val = x.val
       exact Matrix.one_mul _
-  have hmul (g h : H) (q : Quotient (scalarRel R L)) : F (g*h) q = F g (F h q) := by
+  have b (g h : H) q : F (g*h) q = F g (F h q) := by
     induction q using Quotient.inductionOn with
     | _ x =>
       change Quotient.mk _ (f (g*h) x) = Quotient.mk _ (f g (f h x))
       apply congrArg
       apply Subtype.ext
       exact Matrix.mul_assoc _ _ _
-  exact ⟨{ smul := F, one_smul := hone, mul_smul := hmul }, fun _ _ => rfl⟩
+  exact ⟨{ smul := F, one_smul := a, mul_smul := b }, fun _ _ => rfl⟩
