@@ -29,26 +29,15 @@ theorem OMA.solution : type_of% @OMA.S_mo_322986.main := by
       let b := Pi.basisFun ℝ (Fin d)
       let v : Fin d → ℝ := fun j => f (b j)
       have hCoord (z : Fin d → ℝ) : f z = ∑ j, v j * z j := by
-        calc
-          f z = f (∑ j, z j • b j) := by
-            congr 1
-            symm
-            simpa only [b, Pi.basisFun_repr] using b.sum_repr z
-          _ = ∑ j, v j * z j := by
-            simp [map_sum, v, smul_eq_mul, mul_comm]
+        conv_lhs => rw [← b.sum_repr z]
+        simp only [b, map_sum, Pi.basisFun_repr, map_smul, smul_eq_mul, v, mul_comm]
       have hVertex (i : Fin n) : X i ∈ C := subset_convexHull ℝ _ (mem_range_self i)
-      have hUpper (i : Fin n) : X i ∈ C + P := by
-        have hZero : (0 : Fin d → ℝ) ∈ P := by
-          change (0 : Fin d → ℝ) ≤ 0
-          exact le_rfl
-        exact mem_add.mpr ⟨X i, hVertex i, 0, hZero, add_zero _⟩
+      have hUpper (i : Fin n) : X i ∈ C + P :=
+        mem_add.mpr ⟨X i, hVertex i, 0, mem_Ici.mpr le_rfl, add_zero _⟩
       -- A negative weight would take the separator below c on a positive coordinate ray.
       have hv (j : Fin d) : 0 ≤ v j := by
         by_contra! hNeg
-        have hBasis : (0 : Fin d → ℝ) ≤ b j := by
-          intro k
-          simp only [b, Pi.basisFun_apply, Pi.zero_apply, Pi.single_apply]
-          split <;> norm_num
+        have hBasis : (0 : Fin d → ℝ) ≤ b j := by simp [b]
         let t := (f (X i₀) - c + 1) / (-v j)
         have ht : 0 ≤ t := div_nonneg (by linarith [hf _ (hUpper i₀)]) (by linarith)
         have hRay : X i₀ + t • b j ∈ C + P :=
