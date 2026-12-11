@@ -12,6 +12,10 @@ the lowest-digit comparison, the `le_csSup`/`BddAbove` argument for `f`, and the
 `Asymptotics.IsBigO.of_bound` + `Real.sqrt_eq_rpow` finish. New here: the linear part is `t` itself,
 the squares are not reduced modulo 5, `m` is arbitrary (no powers of 5), the digit map is built by
 induction together with its solution-freeness, and injectivity comes from solution-freeness.
+
+Shortened: the `Q` bound and digit step close by `omega`, the `Q`-relation in the separation
+step by a single `nlinarith` on the equality goal, and the finish goes through
+`Real.real_sqrt_le_nat_sqrt_succ`, so `Nat.lt_succ_sqrt'` and `Real.sqrt_le_iff` are not needed.
 -/
 
 open Finset
@@ -24,13 +28,14 @@ theorem OMA.solution : type_of% @Green16.green_16_lower_bound := by
   have H (k : ℕ) : ∃ Q : ℕ → ℕ, (∀ t, Q t ≤ 4 * t) ∧ ∀ x ≤ k, ∀ y ≤ k, ∀ z w,
       x + 3 * y = 2 * z + 2 * w → Q x + 3 * Q y = 2 * Q z + 2 * Q w → x = y := by
     induction k with
-    | zero => exact ⟨id, by simp; omega, by omega⟩
+    | zero => exact ⟨0, by simp⟩
     | succ k h =>
       obtain ⟨Q, h, i⟩ := h
       refine ⟨fun t ↦ t % 5 * (t % 5) + 5 * Q (t / 5), fun t ↦ ?_, fun x _ y _ z w u v ↦ ?_⟩
-      · have : t % 5 ≤ 4 := by omega
+      · have := h (t / 5)
+        have := Nat.mul_le_mul_left (t % 5) (by omega : t % 5 ≤ 4)
         dsimp
-        linarith [h (t / 5), Nat.mul_le_mul_left (t % 5) this, t.div_add_mod 5]
+        omega
       · dsimp at v
         have ⟨a, b, c⟩ := L ⟨x % 5, by omega⟩ ⟨y % 5, by omega⟩ ⟨z % 5, by omega⟩ ⟨w % 5, by omega⟩
           (by dsimp; omega) (by dsimp; omega)
@@ -38,29 +43,22 @@ theorem OMA.solution : type_of% @Green16.green_16_lower_bound := by
         rw [a, b, c] at v
         have := i (x / 5) (by omega) (y / 5) (by omega) (z / 5) (w / 5) (by omega) (by omega)
         omega
-  apply Asymptotics.IsBigO.of_bound 8
-  filter_upwards [Filter.eventually_ge_atTop 16] with N _
+  refine .of_bound 8 (Filter.eventually_atTop.2 ⟨16, fun N _ ↦ ?_⟩)
   let m := N.sqrt / 4
   obtain ⟨Q, h, i⟩ := H m
   let F t := 1 + t + 4 * m * Q t
   have K : ∀ x < m, ∀ y < m, ∀ z < m, ∀ w < m, F x + 3 * F y = 2 * F z + 2 * F w → x = y := by
-    intro x _ y _ z _ w _ u
+    intro x p y q z _ w _ u
     dsimp only [F] at u
-    have e : Q x + 3 * Q y = 2 * Q z + 2 * Q w := by
-      by_contra e
-      rcases lt_or_gt_of_ne e with e | e <;> nlinarith
-    exact i x (by omega) y (by omega) z w (by nlinarith) e
-  have a := N.sqrt_le'
-  have b := N.lt_succ_sqrt'
+    have e : Q x + 3 * Q y = 2 * Q z + 2 * Q w := by nlinarith
+    exact i x p.le y q.le z w (by nlinarith) e
   have : m ≤ Green16.f N := by
     refine le_csSup ⟨N, ?_⟩ ⟨(range m).image F, ?_, ?_, ?_⟩
     · rintro _ ⟨B, h, _, rfl⟩
       simpa using card_le_card h
     · simp only [image_subset_iff, mem_range, mem_Icc, F]
       intro t _
-      have := h t
-      have : 4 * m ≤ N.sqrt := by omega
-      constructor <;> nlinarith
+      constructor <;> nlinarith [h t, N.sqrt_le', (by omega : 4 * m ≤ N.sqrt)]
     · simp only [Green16.SolutionFree, forall_mem_image, mem_range]
       intro x p y q z r w s n e
       simp [K x p y q z r w s e] at n
@@ -69,5 +67,5 @@ theorem OMA.solution : type_of% @Green16.green_16_lower_bound := by
       simp at p q
       exact K x p y q x p x p (by omega)
   have : 4 ≤ N.sqrt := Nat.le_sqrt'.2 (by omega)
-  rw [← Real.sqrt_eq_rpow, Real.norm_of_nonneg (by positivity), Real.norm_natCast, Real.sqrt_le_iff]
-  exact ⟨by positivity, mod_cast (by nlinarith [(by omega : N.sqrt + 1 ≤ 8 * Green16.f N)])⟩
+  rw [← Real.sqrt_eq_rpow, Real.norm_of_nonneg (by positivity), Real.norm_natCast]
+  exact Real.real_sqrt_le_nat_sqrt_succ.trans (by norm_cast; omega)
