@@ -1,0 +1,18 @@
+{
+  "id": "mse4990431-virtual-value-hazard",
+  "title": "Preservation of an increasing hazard rate under the virtual value map",
+  "statement": "Let $X$ be a nonnegative continuous random variable with CDF $F$, density $f$, and hazard rate $h_F(x)=f(x)/(1-F(x))$. Define $\\phi(x)=x-1/h_F(x)$, and let $P$ be the CDF of the transformed variable $Y=\\phi(X)$ with density $p$. If $h_F$ is nondecreasing, must the transformed hazard rate $h_P(y)=p(y)/(1-P(y))$ also be nondecreasing?",
+  "why_open": "The source explicitly conjectures preservation of the nondecreasing hazard rate and asks for a proof or counterexample. The source has no answers, and its comments discuss the derivative without settling the conjecture.",
+  "references": [
+    "https://math.stackexchange.com/questions/4990431"
+  ],
+  "fields": [
+    "Probability",
+    "Analysis"
+  ],
+  "authors": [
+    "Mengfan Ma"
+  ],
+  "year": 2024,
+  "proposer": "JJYYY-JJY"
+}
