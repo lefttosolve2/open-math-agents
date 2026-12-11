@@ -1,0 +1,14 @@
+{
+  "id": "mo-516393-rank-three-positivity",
+  "title": "Schur positivity of the rank-three quantum Cauchy correction factor",
+  "statement": "Let $\\mathfrak S_w(x;q)$ be the type A quantum Schubert polynomials of Fomin, Gelfand and Postnikov, with each quantum parameter specialized to the same $q$. For $w\\in S_3$ and the longest permutation $w_0$, pair $\\mathfrak S_w(x;q)$ with $\\mathfrak S_{w_0w}(y;q^{-1})$, where $w_0w=w_0\\circ w$. Is the sum of these six products, divided by $\\prod_{i+j\\le 3}(x_i+y_j)$, a nonnegative integral combination of $q^k s_\\lambda(x)s_\\mu(y)$ for integer $k$?",
+  "why_open": "The source states a nonnegative Schur coefficient conjecture for all ranks, with reported agreement in small ranks. The discussion asks about symmetry and divisibility by the classical factor. The rank-three specialization already tests the claimed positivity.",
+  "references": [
+    "https://mathoverflow.net/questions/516393/positivity-and-stabilization-of-coefficients-in-a-generalized-cauchy-identity-fo",
+    "https://math.mit.edu/~apost/papers/qschub_journal.pdf"
+  ],
+  "fields": ["Combinatorics", "Algebraic Geometry"],
+  "authors": ["Daniel Gismirov"],
+  "year": 2026,
+  "proposer": "JJYYY-JJY"
+}
