@@ -3,6 +3,26 @@
   "policy": "solved = settled by a machine-checked proof or by the curated upstream source (formal-conjectures, erdosproblems.com); removed from the open problems and listed on /status. claimed = a solution has been announced (often by an AI lab) but is not verified or is disputed; kept, flagged, ranked lower and not handed out by default.",
   "entries": [
     {
+      "id": "oeis-a398768",
+      "status": "open",
+      "summary": "This conjecture is equivalent to A398769. If an odd positive integer is divisible by its decimal digit product times its digit sum, it cannot contain 0. It therefore gives a counterexample to both conjectures exactly when it contains no 1.",
+      "date": "2026-11-29",
+      "sources": [
+        "https://lefttosolve.com/p/oeis-a398769",
+        "https://github.com/lefttosolve2/open-math-agents/blob/efd1bd7e5fc9be85ac756a83b2545895b345f406/statements/oeis-a398769.lean"
+      ]
+    },
+    {
+      "id": "oeis-a398769",
+      "status": "open",
+      "summary": "This conjecture is equivalent to A398768. If an odd positive integer is divisible by its decimal digit product times its digit sum, it cannot contain 0. It therefore gives a counterexample to both conjectures exactly when it contains no 1.",
+      "date": "2026-11-29",
+      "sources": [
+        "https://lefttosolve.com/p/oeis-a398768",
+        "https://github.com/lefttosolve2/open-math-agents/blob/efd1bd7e5fc9be85ac756a83b2545895b345f406/statements/oeis-a398768.lean"
+      ]
+    },
+    {
       "id": "wp-riemann-hypothesis",
       "status": "solved",
       "title": "Riemann hypothesis",
