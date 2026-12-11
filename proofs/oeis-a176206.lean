@@ -15,8 +15,7 @@ private lemma count_divisors_eq (m d : ℕ) (hm : m ≠ 0) :
     have hle := hnd d
     have hpos : 0 < (divisors m).val.count d := count_pos.mpr h
     rw [if_pos h1]; omega
-  · have h1 : ¬ d ∣ m := fun hd => h (mem_divisors.mpr ⟨hd, hm⟩)
-    rw [if_neg h1, count_eq_zero.mpr h]
+  · simp_all
 
 private lemma count_bind_eq {α β : Type*} [DecidableEq β] (s : Multiset α) (f : α → Multiset β)
     (b : β) : (s.bind f).count b = (s.map fun a => (f a).count b).sum := by
@@ -46,9 +45,7 @@ private lemma count_rowDivisors (n d : ℕ) :
       ((replicate (Fintype.card (Nat.Partition k)) (n - k)).map
         fun m => (divisors m).val.count d).sum = _
   refine sum_congr rfl fun k hk => ?_
-  have hnk : n - k ≠ 0 := by
-    have := Finset.mem_range.mp hk
-    omega
+  have hnk : n - k ≠ 0 := by grind
   rw [map_replicate, sum_replicate, smul_eq_mul, count_divisors_eq _ _ hnk]
   split_ifs <;> simp
 
@@ -60,10 +57,7 @@ private lemma count_le_div {n d : ℕ} (hd : 0 < d) (P : Nat.Partition n) :
       · subst hx; simp
       · simp [count_replicate, Ne.symm hx]
   obtain ⟨t, ht⟩ := Multiset.le_iff_exists_add.mp hle
-  have hsum : (replicate (P.parts.count d) d).sum ≤ P.parts.sum := by
-    have h1 := congrArg sum ht
-    rw [sum_add] at h1
-    omega
+  have hsum : (replicate (P.parts.count d) d).sum ≤ P.parts.sum := by grind
   rw [sum_replicate, smul_eq_mul, P.parts_sum] at hsum
   exact (le_div_iff_mul_le hd).mpr hsum
 
@@ -102,7 +96,7 @@ private def removeCopiesEquiv {n d j : ℕ} (hd : 0 < d) (hj : j * d ≤ n) :
     exact Multiset.sub_add_cancel hle
   right_inv Q := by
     apply Nat.Partition.ext
-    exact Multiset.add_sub_cancel_right
+    simp
 
 private lemma count_allPartitionParts (n d : ℕ) (hd : 0 < d) :
     (allPartitionParts n).count d =
@@ -143,10 +137,8 @@ theorem solve : ∀ n : ℕ, 1 ≤ n → rowDivisors n = allPartitionParts n := 
     have h1 : (rowDivisors n).count 0 = 0 := by
       rw [count_rowDivisors]
       refine Finset.sum_eq_zero fun k hk => ?_
-      have hnk : n - k ≠ 0 := by
-        have := Finset.mem_range.mp hk
-        omega
-      rw [if_neg (fun h => hnk (zero_dvd_iff.mp h))]
+      have hnk : n - k ≠ 0 := by grind
+      grind
     have h2 : (allPartitionParts n).count 0 = 0 := by
       unfold allPartitionParts
       rw [count_bind_eq]
@@ -170,16 +162,13 @@ theorem solve : ∀ n : ℕ, 1 ≤ n → rowDivisors n = allPartitionParts n := 
       have h1 : j1 * d ≤ n := (le_div_iff_mul_le hdpos).mp (mem_Icc.mp hj1).2
       have h2 : j2 * d ≤ n := (le_div_iff_mul_le hdpos).mp (mem_Icc.mp hj2).2
       have hmul : j1 * d = j2 * d := by omega
-      exact eq_of_mul_eq_mul_right hdpos hmul
+      simp_all
     · intro k hk
       rcases mem_filter.mp hk with ⟨hkr, hdvd⟩
       have hkn : k < n := Finset.mem_range.mp hkr
       obtain ⟨j, hj⟩ := hdvd
-      have hjpos : 1 ≤ j := by
-        by_contra h0
-        have : j = 0 := by omega
-        subst this; omega
-      have hjd : j * d ≤ n := by rw [mul_comm, ← hj]; omega
+      have hjpos : 1 ≤ j := by grind
+      have hjd : j * d ≤ n := by grind
       refine ⟨j, Finset.mem_Icc.mpr ⟨hjpos, (Nat.le_div_iff_mul_le hdpos).mpr hjd⟩, ?_⟩
       rw [mul_comm, ← hj]; omega
     · intro j _

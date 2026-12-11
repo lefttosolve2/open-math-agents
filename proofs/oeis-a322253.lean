@@ -11,28 +11,12 @@ open OMA.S_oeis_a322253
 private def flipFn {n : ℕ} (x : Fin (n + 1)) : Fin (n + 1) :=
   if Even x.val then x else -x
 
-private lemma val_neg_of_ne_zero {n : ℕ} {x : Fin (n + 1)} (hx : x.val ≠ 0) :
-    (-x).val = n + 1 - x.val := by
-  rw [Fin.val_neg]
-  have hne : x ≠ 0 := fun h => hx (by rw [h]; rfl)
-  simp [hne]
-
 private lemma flipFn_involutive {n : ℕ} (hn : Odd n) (x : Fin (n + 1)) :
     flipFn (flipFn x) = x := by
   unfold flipFn
   by_cases h : Even x.val
   · simp [h]
-  · simp only [if_neg h]
-    have hx0 : x.val ≠ 0 := by
-      intro h0
-      exact h (by rw [h0]; exact ⟨0, rfl⟩)
-    have hval : (-x).val = n + 1 - x.val := val_neg_of_ne_zero hx0
-    have hodd : ¬ Even (-x).val := by
-      rw [hval, Nat.even_iff]
-      rw [Nat.even_iff] at h
-      rcases hn with ⟨k, rfl⟩
-      omega
-    simp [hodd]
+  · grind
 
 private def flipPerm {n : ℕ} (hn : Odd n) : Equiv.Perm (Fin (n + 1)) where
   toFun := flipFn
@@ -40,9 +24,7 @@ private def flipPerm {n : ℕ} (hn : Odd n) : Equiv.Perm (Fin (n + 1)) where
   left_inv := flipFn_involutive hn
   right_inv := flipFn_involutive hn
 
-private lemma flipPerm_zero {n : ℕ} (hn : Odd n) : flipPerm hn 0 = 0 := by
-  change flipFn (0 : Fin (n + 1)) = 0
-  simp [flipFn]
+private lemma flipPerm_zero {n : ℕ} (hn : Odd n) : flipPerm hn 0 = 0 := by rfl
 
 private lemma stepS_trans_flip {n : ℕ} (hn : Odd n) (σ : Equiv.Perm (Fin (n + 1))) :
     stepS (σ.trans (flipPerm hn)) = stepP σ := by
@@ -114,9 +96,7 @@ private lemma diffFn_injective {n : ℕ} {π : Equiv.Perm (Fin (n + 1))}
     | succ j =>
       intro hab
       simp only [diffFn, Fin.cases_succ] at hab
-      have hneg : π i.succ - π i.castSucc = π j.succ - π j.castSucc := by
-        have h1 := congrArg Neg.neg hab
-        simpa [neg_sub] using h1
+      have hneg : π i.succ - π i.castSucc = π j.succ - π j.castSucc := by grind
       exact congrArg Fin.succ (hπ hneg)
 
 private noncomputable def toStepS {n : ℕ} (π : Equiv.Perm (Fin (n + 1)))
@@ -203,7 +183,7 @@ private lemma b_eq_allInterval (n : ℕ) : b n = allInterval n := by
     have hp₁ := (Finset.mem_filter.mp hπ₁).2
     have hp₂ := (Finset.mem_filter.mp hπ₂).2
     rcases Nat.eq_zero_or_pos n with rfl | hn
-    · exact Equiv.ext fun _ => Fin.ext (by omega)
+    · grind
     · have hs : π₁ ⟨n, Nat.lt_succ_self n⟩ = π₂ ⟨n, Nat.lt_succ_self n⟩ := by
         obtain ⟨k, hk⟩ := π₂.surjective (π₁ ⟨n, Nat.lt_succ_self n⟩)
         let t : ℕ := n - k.val
@@ -243,19 +223,13 @@ private lemma b_eq_allInterval (n : ℕ) : b n = allInterval n := by
         have heq := congrArg Fin.val (hs hstep)
         dsimp at heq
         omega
-      · have htn : t0 = ⟨n, Nat.lt_succ_self n⟩ := Fin.ext (by dsimp; omega)
-        rwa [← htn]
+      · grind
     let π : Equiv.Perm (Fin (n + 1)) := Fin.revPerm.trans orbPerm
-    have hπ0 : π 0 = 0 := by
-      simp only [π, Equiv.trans_apply, Fin.revPerm_apply, orbPerm, Equiv.ofBijective_apply]
-      have hr0 : Fin.rev (0 : Fin (n + 1)) = ⟨n, Nat.lt_succ_self n⟩ := Fin.ext (by simp)
-      rw [hr0, horb_end]
+    have hπ0 : π 0 = 0 := by tauto
     have hπ_step : ∀ i : Fin n, π i.castSucc = π i.succ + σ (π i.succ) := by
       intro i
       simp only [π, Equiv.trans_apply, Fin.revPerm_apply, orbPerm, Equiv.ofBijective_apply, orb]
-      have hval : (Fin.rev i.castSucc).val = (Fin.rev i.succ).val + 1 := by
-        simp only [Fin.val_rev, Fin.val_castSucc, Fin.val_succ]
-        omega
+      have hval : (Fin.rev i.castSucc).val = (Fin.rev i.succ).val + 1 := by grind
       rw [hval, Function.iterate_succ_apply', stepS]
     have hπ_diff : ∀ i : Fin n, π i.castSucc - π i.succ = σ (π i.succ) := by
       intro i

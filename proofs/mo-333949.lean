@@ -21,7 +21,7 @@ private lemma endpoint_anodyne (j : Fin 2) :
     refine ⟨⟨r, stdSimplex.ext₀, ?_⟩⟩
     apply horn.hom_ext'
     intro i hi
-    have h : i = j := by fin_cases j <;> fin_cases i <;> first | rfl | contradiction
+    have h : i = j := by grind
     subst i
     change a ≫ r ≫ a = a ≫ 𝟙 _
     rw [← Category.assoc, show a ≫ r = 𝟙 _ from stdSimplex.ext₀]
@@ -59,17 +59,6 @@ private lemma contractSimplex_zero (n : ℕ) :
   apply SSet.stdSimplex.ext
   intro i
   change (if (0 : Fin 2) = 0 then z i else Fin.last n) = z i
-  simp
-
-private lemma contractSimplex_one (n : ℕ) :
-    SSet.ι₁ ≫ contractSimplex.{u} n =
-      stdSimplex.isTerminalObj₀.from _ ≫ lastVertex.{u} n := by
-  ext ⟨⟨m⟩⟩ : 1
-  apply ConcreteCategory.ext_apply
-  intro z
-  apply SSet.stdSimplex.ext
-  intro i
-  change (if (1 : Fin 2) = 0 then z i else Fin.last n) = Fin.last n
   simp
 
 private lemma whisker_endpoint_zero (A : SSet.{u}) :
@@ -116,8 +105,7 @@ private lemma trivial_of_vertex_fibers {E B : SSet.{u}} (k : E ⟶ B)
   let H := contractSimplex n ≫ b
   let y := lastVertex n ≫ b
   have H₀ : SSet.ι₀ ≫ H = b := by simp [H, ← Category.assoc, contractSimplex_zero]
-  have H₁ : SSet.ι₁ ≫ H = stdSimplex.isTerminalObj₀.from _ ≫ y := by
-    simp [H, y, ← Category.assoc, contractSimplex_one]
+  have H₁ : SSet.ι₁ ≫ H = stdSimplex.isTerminalObj₀.from _ ≫ y := by rfl
   -- Transport the given boundary lift along the contraction.
   let K := i ▷ Δ[1] ≫ H
   have : HasLiftingProperty (SSet.ι₀ : (boundary.{u} n).toSSet ⟶ _) k :=
@@ -127,13 +115,7 @@ private lemma trivial_of_vertex_fibers {E B : SSet.{u}} (k : E ⟶ B)
   let lift₀ := sq₀.lift
   have hlift₀ : lift₀ ≫ k = K := sq₀.fac_right
   let a₁ := SSet.ι₁ ≫ lift₀
-  have ha₁ : a₁ ≫ k = stdSimplex.isTerminalObj₀.from _ ≫ y := by
-    dsimp [a₁]
-    rw [Category.assoc, hlift₀]
-    change SSet.ι₁ ≫ (i ▷ Δ[1]) ≫ H = _
-    rw [SSet.ι₁_comp_assoc, H₁, ← Category.assoc]
-    rw [show i ≫ stdSimplex.isTerminalObj₀.from Δ[n] =
-      stdSimplex.isTerminalObj₀.from _ from stdSimplex.ext₀]
+  have ha₁ : a₁ ≫ k = stdSimplex.isTerminalObj₀.from _ ≫ y := by aesop
   -- Extend the transported lift in the fiber over the last vertex.
   let af := pullback.lift a₁ (stdSimplex.isTerminalObj₀.from _) ha₁
   have : HasLiftingProperty i (pullback.snd k y) := hf y i inferInstance
@@ -162,7 +144,7 @@ private lemma trivial_of_vertex_fibers {E B : SSet.{u}} (k : E ⟶ B)
     apply po.hom_ext
     · simp only [top, IsPushout.inl_desc_assoc, Functor.PushoutObjObj.inl_ι_assoc]
       change _ = (Δ[n] ◁ stdSimplex.δ (0 : Fin 2)) ≫ H
-      simp only [Category.assoc, hb₁, whisker_endpoint_one, H₁]
+      aesop
     · simp only [top, IsPushout.inr_desc_assoc, Functor.PushoutObjObj.inr_ι_assoc]
       exact hlift₀⟩
   have hside : i ▷ Δ[1] ≫ sqH.lift = lift₀ := by
@@ -224,9 +206,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_333949.main := by
         _ = Fsnd ≫ x := congrArg (· ≫ x) hms
         _ = Ffst ≫ (k ≫ r) := hF.w.symm
         _ = (Ffst ≫ k) ≫ r := (Category.assoc _ _ _).symm
-    · change (m ≫ b) ≫ s = (Ffst ≫ k) ≫ s
-      have hbs : b ≫ s = Gfst := hQ.lift_fst _ _ _
-      simpa only [Category.assoc, hbs] using hmf
+    · aesop
   have hm : IsPullback m Ffst b k :=
     IsPullback.of_right (by simpa only [hms] using hF.flip) hmb hG.flip
   have mFib : J.rlp m := J.rlp.of_isPullback hm.flip R.hp

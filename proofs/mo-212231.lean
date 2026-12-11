@@ -17,14 +17,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_212231.main := by
   have hτnonpos : ∀ {t : ℝ}, t ≤ c → τ t ≤ 0 := by
     intro t ht
     exact div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr ht) ha.le
-  have hτ_one : τ 1 = 1 := by
-    change (1 - c) / a = 1
-    have hac : 1 - c = a := by
-      dsimp [c]
-      ring
-    rw [hac, div_self ha.ne']
-  have hτcont : Continuous τ := by
-    exact (continuous_id.sub continuous_const).div_const a
+  have hτ_one : τ 1 = 1 := by grind
+  have hτcont : Continuous τ := by fun_prop
   let G : Filtration ℝ m :=
     ⟨fun t => F (τ t), fun _ _ hst => F.mono (hτmono hst), fun t => F.le (τ t)⟩
   let X : ℝ → Ω → ℝ := fun t w => B (τ t) w
@@ -36,15 +30,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_212231.main := by
       exact hB.2 (τ s) (τ t) (hτmono hst)
   have hXcont : ∀ᵐ w ∂P, Continuous (fun t => X t w) := by
     filter_upwards [hcont] with w hw
-    simpa only [X, Function.comp_def] using hw.comp hτcont
-  have hX0 : ∀ w, X 0 w = 0 := by
-    intro w
-    change B (τ 0) w = 0
-    exact hzero _ (hτnonpos (t := 0) (by dsimp [c]; linarith)) w
-  have hX1 : X 1 = B 1 := by
-    funext w
-    change B (τ 1) w = B 1 w
-    rw [hτ_one]
+    fun_prop
+  have hX0 : ∀ w, X 0 w = 0 := by grind
+  have hX1 : X 1 = B 1 := by grind
   have hintegral : ∀ᵐ w ∂P,
       (∫ t in (0 : ℝ)..1, X t w) = a * ∫ t in (0 : ℝ)..1, B t w := by
     filter_upwards [hcont] with w hw

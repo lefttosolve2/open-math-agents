@@ -45,9 +45,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a222955.main := by
       ⟨fun h => h.2 0, fun h => ⟨fun _ => Or.inl rfl, fun _ => h⟩⟩
     rw [column, ZeroSlope]
     by_cases h : n=1
-    · subst n
-      have rev : reverse w = w := funext fun i => congrArg w (Subsingleton.elim (Fin.rev i) i)
-      simp [rev]
+    · aesop
     have npos : (0:ℚ)<n := by exact_mod_cast hn
     have ngt : (0:ℚ)<n-1 := by
       have : (1:ℚ)<n := by exact_mod_cast (show 1<n by omega)
@@ -61,14 +59,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a222955.main := by
       intro i _
       have r : (i.val:ℚ) + (Fin.rev i).val + 1 = n := by
         exact_mod_cast (show i.val+(Fin.rev i).val+1=n by rw [Fin.val_rev]; have := i.isLt; omega)
-      linear_combination ((w i).val:ℚ) * r
+      grind
     have moment : (posSum w:ℚ) = ∑ i, ((i.val:ℚ)+1)*(w i).val := by rw [positions]; push_cast; rfl
     have factor : (n:ℚ)*(n*(n+1)*(2*n+1)/6) - (n*(n+1)/2)^2 = n^2*(n+1)*(n-1)/12 := by ring
     rw [or_iff_right h, lsSlope, (moments n).1, (moments n).2, ← moment, factor,
       div_eq_zero_iff, or_iff_left (by positivity : (n:ℚ)^2*(n+1)*(n-1)/12 ≠ 0)]
     change (n:ℚ)*posSum w - (n*(n+1)/2)*W = 0 ↔ _
-    have num : (n:ℚ)*posSum w - (n*(n+1)/2)*W = n/2*((posSum w:ℚ)-posSum (reverse w)) := by
-      linear_combination (n:ℚ)/2 * balance
+    have num : (n:ℚ)*posSum w - (n*(n+1)/2)*W = n/2*((posSum w:ℚ)-posSum (reverse w)) := by grind
     rw [num, mul_eq_zero, or_iff_right (by positivity : (n:ℚ)/2 ≠ 0), sub_eq_zero, Nat.cast_inj]
   · rw [partial_sums, partial_sums, show reverse (reverse w) = w by funext i; simp [reverse]]
     exact eq_comm
