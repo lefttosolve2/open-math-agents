@@ -64,12 +64,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_503628.main := by
     · rw [hg]; constructor <;> linarith
     by_cases hl : a = -3*(k+1 : ℝ)-1
     · rw [hl]; constructor <;> linarith
-    have hplus : S v true + S v false = 0 := by
-      apply (mul_eq_zero.mp (show (a-(5*(k+1 : ℝ)-1))*(S v true + S v false) = 0 by
-        linarith only [h₁,h₂])).resolve_left (sub_ne_zero.mpr hg)
-    have hminus : S v true - S v false = 0 := by
-      apply (mul_eq_zero.mp (show (a-(-3*(k+1 : ℝ)-1))*(S v true - S v false) = 0 by
-        linarith only [h₁,h₂])).resolve_left (sub_ne_zero.mpr hl)
+    have hplus : S v true + S v false = 0 := by grind
+    have hminus : S v true - S v false = 0 := by grind
     have zeroS (b : Bool) : S v b = 0 := by cases b <;> linarith
     have : a = -1 := by
       by_contra hc
