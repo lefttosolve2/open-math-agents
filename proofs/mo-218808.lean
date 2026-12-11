@@ -46,8 +46,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_218808.main := by
     apply Quotient.sound
     refine ⟨1, ?_, ?_⟩
     · simp
-    · simp only [inv_one, one_smul]
-      rw [← mul_smul, inv_mul_cancel, one_smul]
+    · simp
   have right_inv : Function.RightInverse b f := by
     intro y
     rcases y with ⟨c, v⟩
@@ -58,5 +57,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_218808.main := by
       (Quotient.mk (rightCosetSetoid G H) g, v)
     apply Prod.ext
     · rfl
-    · rw [← mul_smul, mul_inv_cancel, one_smul]
+    · simp
   exact ⟨{ toFun := f, invFun := b, left_inv := left_inv, right_inv := right_inv }⟩

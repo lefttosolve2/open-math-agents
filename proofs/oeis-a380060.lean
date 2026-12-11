@@ -99,8 +99,7 @@ private lemma coeff_summand_eq_of_prefix {A B : PowerSeries ℤ} {k m : ℕ} (hm
       have hm1 : 1 ≤ m ^ 2 := by nlinarith
       omega
     have hpre : ∀ j ≤ k - m ^ 2, A.coeff j = B.coeff j := fun j hj => h j (by omega)
-    have hsub : ∀ j ≤ k - m ^ 2, (A - PowerSeries.X ^ m).coeff j = (B - PowerSeries.X ^ m).coeff j := by
-      intro j hj; simp [map_sub, hpre j hj]
+    have hsub : ∀ j ≤ k - m ^ 2, (A - PowerSeries.X ^ m).coeff j = (B - PowerSeries.X ^ m).coeff j := by grind
     have hmul : ∀ j ≤ k - m ^ 2, (PowerSeries.X ^ m * A).coeff j = (PowerSeries.X ^ m * B).coeff j := by
       intro j hj
       rw [coeff_X_pow_mul', coeff_X_pow_mul']
@@ -187,8 +186,7 @@ private lemma exists_solution : ∃ A : PowerSeries ℤ, SatisfiesA380060 A := b
 private lemma coeff_mod_four {A : PowerSeries ℤ} (hA : SatisfiesA380060 A) (n : ℕ) (hn : 1 ≤ n) :
     (A.coeff n % 4 = 2 ↔ IsSquare n) ∧ (¬ IsSquare n → (4 : ℤ) ∣ A.coeff n) := by
   let φ : PowerSeries ℤ →+* PowerSeries (ZMod 2) := map (Int.castRingHom (ZMod 2))
-  have hφ_coeff : ∀ (F : PowerSeries ℤ) (k : ℕ), (φ F).coeff k = ((F.coeff k : ℤ) : ZMod 2) := by
-    intro F k; exact coeff_map (Int.castRingHom (ZMod 2)) k F
+  have hφ_coeff : ∀ (F : PowerSeries ℤ) (k : ℕ), (φ F).coeff k = ((F.coeff k : ℤ) : ZMod 2) := by tauto
   have hφX : φ PowerSeries.X = PowerSeries.X := map_X (Int.castRingHom (ZMod 2))
   have hφA : φ A = 1 := by
     rw [hA, map_add, map_one, map_mul, map_ofNat]
@@ -201,8 +199,7 @@ private lemma coeff_mod_four {A : PowerSeries ℤ} (hA : SatisfiesA380060 A) (n 
   have hφ_summand : ∀ m : ℕ, 1 ≤ m → φ (summand A m) = PowerSeries.X ^ (m ^ 2) := by
     intro m hm
     unfold summand
-    have hF0 : (PowerSeries.X ^ m * A).coeff 0 = 0 := by
-      rw [coeff_X_pow_mul', if_neg (by omega)]
+    have hF0 : (PowerSeries.X ^ m * A).coeff 0 = 0 := by aesop
     have hinv := mul_invOneSub_eq_one hF0
     have hφ_inv : (1 - PowerSeries.X ^ m : PowerSeries (ZMod 2)) * φ (invOneSub (PowerSeries.X ^ m * A)) = 1 := by
       have h := congrArg φ hinv
@@ -222,10 +219,7 @@ private lemma coeff_mod_four {A : PowerSeries ℤ} (hA : SatisfiesA380060 A) (n 
   have hS_mod2 : (S : ZMod 2) = if IsSquare n then 1 else 0 := by
     dsimp [S]
     rw [Int.cast_sum]
-    have hterm : ∀ m ∈ Finset.Icc 1 n, ((summand A m).coeff n : ZMod 2) = if n = m ^ 2 then 1 else 0 := by
-      intro m hm
-      rw [Finset.mem_Icc] at hm
-      rw [← hφ_coeff, hφ_summand m hm.1, coeff_X_pow]
+    have hterm : ∀ m ∈ Finset.Icc 1 n, ((summand A m).coeff n : ZMod 2) = if n = m ^ 2 then 1 else 0 := by grind
     rw [Finset.sum_congr rfl hterm]
     by_cases hsq : IsSquare n
     · rw [if_pos hsq]
@@ -242,8 +236,7 @@ private lemma coeff_mod_four {A : PowerSeries ℤ} (hA : SatisfiesA380060 A) (n 
         · nlinarith
         · exact hmr heq'
         · nlinarith
-      · intro hnot
-        exact (hnot (Finset.mem_Icc.mpr ⟨hr1, hrn⟩)).elim
+      · grind
     · rw [if_neg hsq]
       apply Finset.sum_eq_zero
       intro m _
@@ -258,28 +251,21 @@ private lemma coeff_mod_four {A : PowerSeries ℤ} (hA : SatisfiesA380060 A) (n 
     have hZ1 : ∀ z : ℤ, (z : ZMod 2) = 1 ↔ z % 2 = 1 := by
       intro z
       constructor
-      · intro h1
-        have h0 : ((z - 1 : ℤ) : ZMod 2) = 0 := by push_cast; rw [h1, sub_self]
-        have := (hZ (z - 1)).mp h0
-        omega
+      · grind
       · intro h1
         have h0 : ((z - 1 : ℤ) : ZMod 2) = 0 := (hZ (z - 1)).mpr (by omega)
         push_cast at h0
         exact sub_eq_zero.mp h0
     by_cases hsq : IsSquare n
     · rw [if_pos hsq] at hS_mod2
-      exact ⟨⟨fun _ => hsq, fun _ => (hZ1 S).mp hS_mod2⟩, fun h => (h hsq).elim⟩
+      grind
     · rw [if_neg hsq] at hS_mod2
       have h0 := (hZ S).mp hS_mod2
-      exact ⟨⟨fun h1 => by omega, fun h => (hsq h).elim⟩, fun _ => h0⟩
+      grind
   rw [hAn]
   constructor
-  · constructor
-    · intro hmod; exact hS_int.1.mp (by omega)
-    · intro hsq; have := hS_int.1.mpr hsq; omega
-  · intro hnsq
-    have := hS_int.2 hnsq
-    omega
+  · grind
+  · grind
 
 theorem solve : type_of% @OMA.S_oeis_a380060.main :=
   ⟨exists_solution, fun _ hA n hn => coeff_mod_four hA n hn⟩

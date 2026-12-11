@@ -17,10 +17,7 @@ private lemma bridges (t : ℕ) : ∃ b, t < b ∧ Bridge b := by
     | succ k ih =>
       rw [List.replicate_succ, List.cons_append, Nat.ofDigits_cons]
       omega
-  have hb : t < b := by
-    have h := grows (t+1)
-    change t < Nat.ofDigits 10 (List.replicate (t+1) 0 ++ [2])
-    omega
+  have hb : t < b := by grind
   have hd : Nat.digits 10 b = ds :=
     Nat.digits_ofDigits 10 (by decide) _ (by
       intro x hx
@@ -65,7 +62,7 @@ private lemma injective : Function.Injective a := by
     intro eq
     have hi : a j ∈ (state j).1 := by
       rw [used]
-      exact Finset.mem_image.mpr ⟨i, Finset.mem_range.mpr hij, eq⟩
+      grind
     exact (chosen j).2.1 hi
   intro i j eq
   rcases lt_trichotomy i j with h | h | h
@@ -98,7 +95,7 @@ private lemma covers {m : ℕ} (hm : admissible m) : ∃ n, a n=m := by
     by_contra! hjN
     have hmem : b ∈ (state (N+1)).1 := by
       rw [used]
-      exact Finset.mem_image.mpr ⟨j, Finset.mem_range.mpr (by omega), hj⟩
+      grind
     exact (not_lt_of_ge (Finset.le_sup (f:=id) hmem)) hb
   have hf : follows (state (j+1)).2 m := by
     rw [state_step]

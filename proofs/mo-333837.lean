@@ -37,9 +37,7 @@ lemma rowPoly_pow {n : ℕ} (S : Finset (Row n)) :
     rw [Finset.prod_congr rfl h2, Finset.prod_pow_eq_pow_sum]
     rfl
   · rw [if_neg hA]
-    obtain ⟨v, hv, hne⟩ : ∃ v ∈ S, A *ᵥ v ≠ 0 := by
-      by_contra hcon
-      exact hA (fun v hv => by_contra (fun h => hcon ⟨v, hv, h⟩))
+    obtain ⟨v, hv, hne⟩ : ∃ v ∈ S, A *ᵥ v ≠ 0 := by grind
     obtain ⟨i, hi⟩ : ∃ i, (A *ᵥ v) i ≠ 0 := by
       by_contra hcon
       exact hne (funext fun i => by_contra (fun h => hcon ⟨i, h⟩))
@@ -67,10 +65,8 @@ lemma inner_sum {n : ℕ} (A : Mat n) :
     ext S
     simp only [Finset.mem_filter, Finset.mem_powerset, hK, Finset.subset_iff]
     constructor
-    · rintro ⟨h1, h2⟩ v hv
-      exact ⟨h1 hv, h2 v hv⟩
-    · intro h
-      exact ⟨fun v hv => (h hv).1, fun v hv => (h hv).2⟩
+    · grind
+    · grind
   have hsum : ∑ S ∈ (Finset.univ.erase (0 : Row n)).powerset,
         (-1 : Polynomial ℤ) ^ S.card *
           (if ∀ v ∈ S, A *ᵥ v = 0 then (X : Polynomial ℤ) ^ (ones A) else 0)
@@ -83,14 +79,11 @@ lemma inner_sum {n : ℕ} (A : Mat n) :
   have hKdet : K = ∅ ↔ A.det ≠ 0 := by
     rw [Ne, ← Matrix.exists_mulVec_eq_zero_iff, Finset.eq_empty_iff_forall_notMem]
     constructor
-    · rintro h ⟨v, hv0, hv⟩
-      exact h v (by simp [hK, hv0, hv])
-    · intro h v hv
-      simp only [hK, Finset.mem_filter, Finset.mem_erase, Finset.mem_univ, and_true] at hv
-      exact h ⟨v, hv.1, hv.2⟩
+    · simp_all
+    · grind
   by_cases hd : A.det ≠ 0
-  · rw [if_pos (hKdet.mpr hd), if_pos hd, one_mul]
-  · rw [if_neg (fun h => hd (hKdet.mp h)), if_neg hd, zero_mul]
+  · grind
+  · grind
 
 end OMA.P_mo_333837
 
@@ -109,7 +102,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_333837.main := by
   apply Finset.sum_congr rfl
   intro A _
   by_cases hd : A.det ≠ 0
-  · by_cases hk : ones A = k
-    · simp [hd, hk]
-    · simp [hd, hk, Polynomial.coeff_X_pow, Ne.symm hk]
+  · grind
   · simp [hd]

@@ -21,7 +21,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_160889.main := by
     rw [h1, Cardinal.mk_finsupp_of_infinite]
     have hfin : #(ZMod p) < ℵ₀ := Cardinal.lt_aleph0_of_finite (ZMod p)
     have hinf : ℵ₀ ≤ #ι := Cardinal.aleph0_le_mk ι
-    exact max_eq_left (hfin.le.trans hinf)
+    grind
   have hcardDual : #D < #(D →ₗ[ZMod p] ZMod p) := by
     have h1 : #(ι → ZMod p) = #(D →ₗ[ZMod p] ZMod p) :=
       Cardinal.mk_congr (b.constr (ZMod p)).toEquiv
@@ -66,7 +66,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_160889.main := by
       intro a
       have haz : a • z ∈ U := U.smul_mem a hz
       have hmem : a • z ∈ LinearMap.ker φ := hU (a • z) haz
-      simpa [φ, LinearMap.mem_ker] using hmem
+      tauto
     by_cases hx : z.1 = 0
     · have hy : z.2 ≠ 0 := by
         intro hy0
@@ -78,10 +78,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_160889.main := by
     · apply hg (-(z.2 * z.1⁻¹))
       ext w
       have h0 := hkill (w * z.1⁻¹)
-      have h1 : w * z.1⁻¹ * z.1 = w := by
-        rw [mul_assoc, inv_mul_cancel₀ hx, mul_one]
+      have h1 : w * z.1⁻¹ * z.1 = w := by grind
       rw [h1] at h0
       have h2 : -(z.2 * z.1⁻¹) * w = -(w * z.1⁻¹ * z.2) := by ring
       show h (-(z.2 * z.1⁻¹) * w) = g w
       rw [h2, map_neg]
-      exact (eq_neg_of_add_eq_zero_left h0).symm
+      grind

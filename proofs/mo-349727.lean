@@ -21,15 +21,15 @@ theorem glueFun_resp {V S : Type} (τ : S × ℝ → V) :
 theorem glueFun_continuous {V S : Type} [TopologicalSpace V] [TopologicalSpace S]
     (τ : S × ℝ → V) (hτ : Continuous τ) : Continuous (glueFun τ) := by
   refine Continuous.sumElim continuous_subtype_val (Continuous.sumElim ?_ ?_)
-  · exact hτ.comp (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd))
-  · exact hτ.comp (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd))
+  · fun_prop
+  · fun_prop
 
 /-- Every point of `V` is hit: points off `Σ` by `V ∖ Σ`, points of `Σ` by the left boundary. -/
 theorem glueFun_surjective {V S : Type} (τ : S × ℝ → V) : Function.Surjective (glueFun τ) := by
   intro v
   by_cases hv : v ∈ hypersurface τ
   · obtain ⟨s, rfl⟩ := hv
-    exact ⟨Sum.inr (Sum.inl (s, ⟨0, Set.mem_Iic.mpr le_rfl⟩)), rfl⟩
+    aesop
   · exact ⟨Sum.inl ⟨v, hv⟩, rfl⟩
 
 /-- `V` is a continuous image of its cut: the cut being compact makes `V` compact. -/

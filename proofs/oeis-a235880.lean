@@ -41,12 +41,8 @@ theorem walk_cons (n : ℕ) (r : R) (y : Fin (n + 1) → R) :
   simp only [Walk, Fin.forall_fin_succ, Fin.cons_zero, Fin.cons_succ, Fin.castSucc_zero,
     Fin.succ_zero_eq_one, ← Fin.succ_castSucc]
   constructor
-  · rintro ⟨⟨h1, h2⟩, h3, h4⟩
-    refine ⟨h1, ?_, h2, h4⟩
-    simpa using h3
-  · rintro ⟨h1, h3, h2, h4⟩
-    refine ⟨⟨h1, h2⟩, ?_, h4⟩
-    simpa using h3
+  · simp
+  · simp
 
 def F (n : ℕ) (s : R) : ℕ := ∑ y : Fin (n + 1) → R, if Walk y ∧ y 0 = s then 1 else 0
 
@@ -78,11 +74,9 @@ theorem F_succ (n : ℕ) (s : R) :
         from rfl]
       simp only [walk_cons, Fin.cons_zero]
       by_cases hr : r = s
-      · subst hr
-        rw [if_pos rfl]
-        exact if_congr ⟨fun h => h.1, fun h => ⟨h, rfl⟩⟩ rfl rfl
-      · rw [if_neg hr, if_neg (show ¬((ok r ∧ compat r (y 0) ∧ Walk y) ∧ r = s) from fun h => hr h.2)]
-    rw [Finset.sum_congr rfl (fun r _ => h r), Finset.sum_ite_eq', if_pos (Finset.mem_univ _)]
+      · grind
+      · grind
+    simp_all
   rw [lhs]
   unfold F
   have h2 : ∀ t : R, (if ok s ∧ compat s t then
@@ -90,19 +84,8 @@ theorem F_succ (n : ℕ) (s : R) :
       ∑ y : Fin (n + 1) → R, if y 0 = t then (if ok s ∧ compat s (y 0) ∧ Walk y then 1 else 0) else 0 := by
     intro t
     split_ifs with ht
-    · apply Finset.sum_congr rfl
-      intro y _
-      by_cases hy : y 0 = t
-      · subst hy
-        rw [if_pos (rfl : y 0 = y 0)]
-        exact if_congr ⟨fun h => ⟨ht.1, ht.2, h.1⟩, fun h => ⟨h.2.2, rfl⟩⟩ rfl rfl
-      · rw [if_neg hy, if_neg (show ¬(Walk y ∧ y 0 = t) from fun h => hy h.2)]
-    · symm
-      apply Finset.sum_eq_zero
-      intro y _
-      by_cases hy : y 0 = t
-      · subst hy; rw [if_pos rfl, if_neg (fun h => ht ⟨h.1, h.2.1⟩)]
-      · rw [if_neg hy]
+    · grind
+    · simp_all
   rw [Finset.sum_congr rfl (fun t _ => h2 t), Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro y _
@@ -197,16 +180,14 @@ theorem sum_compat (n : ℕ) (s : R) :
       rintro ⟨_, ht⟩
       apply hc
       rw [ht, gen_zero]
-    · intro h
-      exact absurd (Finset.mem_univ _) h
+    · simp
   rw [Finset.sum_congr rfl (fun t _ => h1 t), Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro c _
   by_cases hv : valid s c
   · have h2 : ∀ t : R, (if valid s c ∧ t = gen s c then V n t else 0) =
         if t = gen s c then V n t else 0 := fun t => if_congr (and_iff_right hv) rfl rfl
-    rw [Finset.sum_congr rfl (fun t _ => h2 t), Finset.sum_ite_eq', if_pos (Finset.mem_univ _),
-      if_pos hv]
+    simp_all
   · rw [if_neg hv]
     apply Finset.sum_eq_zero
     intro t _
@@ -217,23 +198,8 @@ theorem split_V (n : ℕ) (P : Prop) [Decidable P] (t : R) :
       (if P ∧ ¬ Z t ∧ O t then f.g n else 0)) + (if P ∧ ¬ Z t ∧ ¬ O t then f.h n else 0) := by
   unfold V
   by_cases h1 : P
-  · rw [if_pos h1]
-    by_cases h2 : Z t
-    · rw [if_pos h2, if_pos (show P ∧ Z t from ⟨h1, h2⟩),
-        if_neg (show ¬(P ∧ ¬ Z t ∧ O t) from fun h => h.2.1 h2),
-        if_neg (show ¬(P ∧ ¬ Z t ∧ ¬ O t) from fun h => h.2.1 h2)]
-      ring
-    · rw [if_neg h2, if_neg (show ¬(P ∧ Z t) from fun h => h2 h.2)]
-      by_cases h3 : O t
-      · rw [if_pos h3, if_pos (show P ∧ ¬ Z t ∧ O t from ⟨h1, h2, h3⟩),
-          if_neg (show ¬(P ∧ ¬ Z t ∧ ¬ O t) from fun h => h.2.2 h3)]
-        ring
-      · rw [if_neg h3, if_neg (show ¬(P ∧ ¬ Z t ∧ O t) from fun h => h3 h.2.2),
-          if_pos (show P ∧ ¬ Z t ∧ ¬ O t from ⟨h1, h2, h3⟩)]
-        ring
-  · rw [if_neg h1, if_neg (show ¬(P ∧ Z t) from fun h => h1 h.1),
-      if_neg (show ¬(P ∧ ¬ Z t ∧ O t) from fun h => h1 h.1),
-      if_neg (show ¬(P ∧ ¬ Z t ∧ ¬ O t) from fun h => h1 h.1)]
+  · grind
+  · grind
 
 theorem sum_V {ι : Type} [Fintype ι] (n : ℕ) (g : ι → R) (P : ι → Prop) [DecidablePred P] :
     (∑ i : ι, if P i then V n (g i) else 0) =
@@ -290,12 +256,8 @@ theorem a_eq (n : ℕ) : a n = 3 * f n + 90 * f.g n + 150 * f.h n := by
     rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro y _
-    have hh : ∀ s : R, (if Walk y ∧ y 0 = s then 1 else 0) = if y 0 = s then (if Walk y then 1 else 0) else 0 := by
-      intro s
-      by_cases h : y 0 = s
-      · rw [if_pos h]; exact if_congr ⟨fun hh => hh.1, fun hh => ⟨hh, h⟩⟩ rfl rfl
-      · rw [if_neg h, if_neg (show ¬(Walk y ∧ y 0 = s) from fun hh => h hh.2)]
-    rw [Finset.sum_congr rfl (fun s _ => hh s), Finset.sum_ite_eq, if_pos (Finset.mem_univ _)]
+    have hh : ∀ s : R, (if Walk y ∧ y 0 = s then 1 else 0) = if y 0 = s then (if Walk y then 1 else 0) else 0 := by grind
+    simp_all
   rw [h1]
   simp only [F_eq]
   rw [show (∑ s : R, if True then V n s else 0) = ∑ s : R, if True then V n (id s) else 0 from rfl,

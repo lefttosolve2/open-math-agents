@@ -99,8 +99,7 @@ lemma memCount_eq (t : ℕ) (ht : 1 ≤ t) (L : List (ℤ × ℤ)) (hnd : L.Nodu
         (if (((i : ℤ) - t, (j : ℤ) - t) ∈ L) then (1 : ℤ) else 0) := by
       intro i j
       by_cases h1 : ((i : ℤ) - t, (j : ℤ) - t) = p
-      · have h2 : ((i : ℤ) - t, (j : ℤ) - t) ∉ L := by rw [h1]; exact hp
-        simp [h1, hp]
+      · grind
       · simp [h1]
     have e : memCount (p :: L) t = 1 + memCount L t := by
       unfold memCount
@@ -189,29 +188,19 @@ lemma on_big (n : ℕ) (hn : 3 ≤ n) :
     ring
 
 open OMA.S_oeis_a273834 in
-lemma on_0 : ((onCount 961 0 : ℕ) : ℚ) = 1 := by
-  have h : onCount 961 0 = 1 := by decide
-  rw [h]; norm_num
+lemma on_0 : ((onCount 961 0 : ℕ) : ℚ) = 1 := by rfl
 
 open OMA.S_oeis_a273834 in
-lemma on_1 : ((onCount 961 1 : ℕ) : ℚ) = 4 := by
-  have h2 : ((onCount 961 1 : ℕ) : ℤ) = 4 := by
-    rw [count_true 961 1 (by norm_num) _ (by decide) (by unfold inBox; decide) s1]; norm_num
-  exact_mod_cast h2
+lemma on_1 : ((onCount 961 1 : ℕ) : ℚ) = 4 := by rfl
 
 open OMA.S_oeis_a273834 in
-lemma on_2 : ((onCount 961 2 : ℕ) : ℚ) = 21 := by
-  have h2 : ((onCount 961 2 : ℕ) : ℤ) = 21 := by
-    rw [count_true 961 2 (by norm_num) _ (by decide) (by unfold inBox; decide) s2]; norm_num
-  exact_mod_cast h2
+lemma on_2 : ((onCount 961 2 : ℕ) : ℚ) = 21 := by rfl
 
 open OMA.S_oeis_a273834 in
-lemma on_3 : ((onCount 961 3 : ℕ) : ℚ) = 45 := by
-  rw [on_big 3 (by norm_num)]; norm_num
+lemma on_3 : ((onCount 961 3 : ℕ) : ℚ) = 45 := by rfl
 
 open OMA.S_oeis_a273834 in
-lemma on_4 : ((onCount 961 4 : ℕ) : ℚ) = 76 := by
-  rw [on_big 4 (by norm_num)]; norm_num
+lemma on_4 : ((onCount 961 4 : ℕ) : ℚ) = 76 := by rfl
 
 open OMA.S_oeis_a273834 in
 lemma on_5 : ((onCount 961 5 : ℕ) : ℚ) = 117 := by
@@ -222,9 +211,6 @@ lemma on_6 : ((onCount 961 6 : ℕ) : ℚ) = 164 := by
   rw [on_big 6 (by norm_num)]; norm_num
 
 open OMA.S_oeis_a273834 in
-lemma on_7 : ((onCount 961 7 : ℕ) : ℚ) = 221 := by
-  rw [on_big 7 (by norm_num)]; norm_num
-
 open OMA.S_oeis_a273834 in
 lemma a_q (n : ℕ) : (a n : ℚ) = ((onCount 961 (n + 1) : ℕ) : ℚ) - ((onCount 961 n : ℕ) : ℚ) := by
   unfold a
@@ -256,9 +242,6 @@ lemma a_5 : (a 5 : ℚ) = 47 := by
   rw [a_q, on_6, on_5]; norm_num
 
 open OMA.S_oeis_a273834 in
-lemma a_6 : (a 6 : ℚ) = 57 := by
-  rw [a_q, on_7, on_6]; norm_num
-
 open OMA.S_oeis_a273834 in
 lemma a_cl (n : ℕ) (hn : 3 ≤ n) : (a n : ℚ) = 8 + (-1 : ℚ) ^ n + 8 * (n : ℚ) := by
   have hge : 3 ≤ n := hn
