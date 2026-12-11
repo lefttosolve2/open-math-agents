@@ -1,0 +1,21 @@
+{
+  "id": "kitaev-martin-path-p-core",
+  "title": "Kitaev–Martin conjecture on p-core colored regularity graphs with a gray path",
+  "statement": "For each integer k at least 3, let P-tilde(k) be the colored regularity graph with k white vertices, gray edges forming a spanning path, and all other edges black. Let p_k = 1 - 1/(2 + 2 cos(2 pi/(k+1))). For every p in (p_k, 1), every proper nonempty induced subgraph has a strictly larger minimum CRG quadratic objective over its probability simplex than P-tilde(k).",
+  "why_open": "Conjecture 38 in arXiv:2605.18308v1 asks for p-coreness over the entire indicated interval. The source establishes it over an initial subinterval starting at p_k, which suffices to obtain its edit-distance formula.",
+  "references": [
+    "https://arxiv.org/html/2605.18308v1",
+    "https://arxiv.org/abs/2605.18308v1"
+  ],
+  "fields": [
+    "Graph Theory",
+    "Combinatorics",
+    "Harmonic Analysis"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Sergey Kitaev",
+    "Ryan R. Martin"
+  ],
+  "year": 2026
+}
