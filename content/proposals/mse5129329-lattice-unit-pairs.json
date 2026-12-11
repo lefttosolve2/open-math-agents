@@ -1,0 +1,19 @@
+{
+  "id": "mse5129329-lattice-unit-pairs",
+  "title": "The unit-distance comparison conjecture for lattice point sets",
+  "statement": "For finite sets $A,B\\subset\\mathbb Z^2$ of the same size, write $D(S)=\\frac12\\sum_{p,q\\in S}\\lVert p-q\\rVert_2$ and let $U(S)$ count the ordered pairs in $S\\times S$ at Euclidean distance one. Does $U(A)>U(B)$ imply $D(A)\\lt D(B)$?",
+  "why_open": "This is the first comparison in the distance-count conjecture of NPC-NOOB, in the revised question. The author records counterexamples to two earlier conjectures and asks for a proof or disproof of the new comparison. The revised post contains no solution to this comparison.",
+  "references": [
+    "https://math.stackexchange.com/questions/5129329/optimization-of-total-distance-between-k-points",
+    "https://math.stackexchange.com/posts/5129329/revisions"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Convex & Discrete Geometry"
+  ],
+  "authors": [
+    "NPC-NOOB"
+  ],
+  "year": 2026,
+  "proposer": "JJYYY-JJY"
+}
