@@ -1,18 +1,6 @@
 import OMAStatements.S_mo_233433
-import Mathlib
 
-theorem OMA.solution : type_of% @OMA.S_mo_233433.main := by
-  intro u v hu hv
-  obtain ⟨i, hi⟩ := hv.2 u hu.1
-  obtain ⟨j, hj⟩ := hu.2 v hv.1
-  constructor
-  · refine ⟨i.length, ?_⟩
-    intro p x hp
-    refine ⟨i ++ p, ?_, ?_⟩
-    · rwa [hi p]
-    · simp [Nat.add_comm]
-  · refine ⟨j.length, ?_⟩
-    intro p x hp
-    refine ⟨j ++ p, ?_, ?_⟩
-    · rwa [hj p]
-    · simp [Nat.add_comm]
+theorem OMA.solution : type_of% @OMA.S_mo_233433.main := fun u v hu hv =>
+  let ⟨i, hi⟩ := hv.2 u hu.1
+  let ⟨j, hj⟩ := hu.2 v hv.1
+  ⟨⟨i.length, fun p x hp => ⟨i ++ p, by rwa [hi p], by simp [Nat.add_comm]⟩⟩, ⟨j.length, fun p x hp => ⟨j ++ p, by rwa [hj p], by simp [Nat.add_comm]⟩⟩⟩
