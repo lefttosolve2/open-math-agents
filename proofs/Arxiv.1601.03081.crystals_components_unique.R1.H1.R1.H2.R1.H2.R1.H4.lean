@@ -1,5 +1,9 @@
 import OMAReductions.R_Arxiv_1601_03081_crystals_components_unique_R1_H1_R1_H2_R1_H2_R1
 import Mathlib
+set_option maxHeartbeats 2000000 in
+section
+set_option maxRecDepth 4096 in
+section
 -- Credit: original proof HV4-610fa74c (drafted with ChatGPT); Lean repair: Codex gpt-6.2-astra; repair advice applied: 3690108d (Claude Code claude-opus-5-5), 498595c0 (Codex gpt-6.2-sol)
 /-!
 # Crystal pairs with a large odd multiplier
@@ -13,8 +17,6 @@ namespace CrystalsLarge.CrystalsVieta
 def Crystal (P x y : ℤ) : Prop :=
   (x + y) ^ 2 = P * ((x + 1) * (y + 1))
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem first_pair {P y : ℤ} (hy : 1 ≤ y) (h : Crystal P 1 y) :
     y = 2 * P - 1 := by
   unfold Crystal at h
@@ -23,8 +25,6 @@ theorem first_pair {P y : ℤ} (hy : 1 ≤ y) (h : Crystal P 1 y) :
     (mul_eq_zero.mp hz).resolve_left (by omega)
   omega
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem vieta {P x y : ℤ} (hx : 2 ≤ x) (hxy : x ≤ y)
     (h : Crystal P x y) :
     ∃ w : ℤ, 1 ≤ w ∧ w < x ∧ Crystal P w x ∧
@@ -70,8 +70,6 @@ theorem vieta {P x y : ℤ} (hx : 2 ≤ x) (hxy : x ≤ y)
     nlinarith [hprod]
   exact ⟨w, hw1, hwx, hnew, hsum, hprod⟩
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem small_coordinate_bound {P x y : ℤ} (hx : 2 ≤ x)
     (hxy : x ≤ y) (h : Crystal P x y) :
     2 * (y + 1) ≤ (x - 1) ^ 2 := by
@@ -79,8 +77,6 @@ theorem small_coordinate_bound {P x y : ℤ} (hx : 2 ≤ x)
   have hmul := mul_nonneg (show 0 ≤ y + 1 by omega) (show 0 ≤ w - 1 by omega)
   nlinarith [hp]
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 private theorem witnesses_aux (P : ℤ) (_hP : 5 ≤ P) :
     ∀ n : ℕ, ∀ x y : ℤ, x.toNat = n → 1 ≤ x → x ≤ y → Crystal P x y →
       ∃ u v t : ℤ, x = 2 * u + 1 ∧ y = 2 * v + 1 ∧ x + y = 2 * P * t := by
@@ -100,15 +96,11 @@ private theorem witnesses_aux (P : ℤ) (_hP : 5 ≤ P) :
       · nlinarith [hsum, hu, hv, ht, hPv]
       · nlinarith [hsum, hv, ht, hPv]
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem witnesses {P x y : ℤ} (hP : 5 ≤ P) (hx : 1 ≤ x)
     (hxy : x ≤ y) (h : Crystal P x y) :
     ∃ u v t : ℤ, x = 2 * u + 1 ∧ y = 2 * v + 1 ∧ x + y = 2 * P * t :=
   witnesses_aux P hP x.toNat x y rfl hx hxy h
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem odd_and_sum_dvd {P x y : ℤ} (hP : 5 ≤ P) (hx : 1 ≤ x)
     (hxy : x ≤ y) (h : Crystal P x y) :
     Odd x ∧ Odd y ∧ 2 * P ∣ x + y := by
@@ -117,8 +109,6 @@ theorem odd_and_sum_dvd {P x y : ℤ} (hP : 5 ≤ P) (hx : 1 ≤ x)
   · exact ⟨u, by omega⟩
   · exact ⟨v, by omega⟩
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem odd_product_quotient {P x y : ℤ} (hP : 5 ≤ P) (hx : 2 ≤ x)
     (hxy : x ≤ y) (h : Crystal P x y) :
     ∃ r : ℤ, 1 ≤ r ∧ Odd r ∧ P * (r + 1) = x + y ∧
@@ -161,8 +151,6 @@ def S3 (P : ℤ) : ℤ := 2 * P * (P - 2) ^ 2 - 1
 def S4 (P : ℤ) : ℤ := 2 * (P ^ 2 - 3 * P + 1) ^ 2 - 1
 def Growth (P : ℤ) : ℤ := 2 * P * (P - 3) ^ 3 - 1
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem growth_le_S4 {P : ℤ} (hP : 5 ≤ P) : Growth P ≤ S4 P := by
   have hz : 0 ≤ P - 5 := by omega
   have h2 : 0 ≤ (P - 5) ^ 2 := sq_nonneg _
@@ -173,8 +161,6 @@ theorem growth_le_S4 {P : ℤ} (hP : 5 ≤ P) : Growth P ≤ S4 P := by
     ring
   nlinarith [hid]
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 private theorem families_aux (P : ℤ) (hP : 5 ≤ P) :
     ∀ n : ℕ, ∀ x y : ℤ, x.toNat = n → 1 ≤ x → x ≤ y → Crystal P x y →
       (x = 1 ∧ y = S1 P) ∨
@@ -216,8 +202,6 @@ private theorem families_aux (P : ℤ) (hP : 5 ≤ P) :
       · right; right; right; right
         omega
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem three_families_or_large {P x y : ℤ} (hP : 5 ≤ P) (hx : 2 ≤ x)
     (hxy : x ≤ y) (h : Crystal P x y) :
     (x = 2 * P - 1 ∧ y = 2 * (P - 1) ^ 2 - 1) ∨
@@ -233,8 +217,6 @@ theorem three_families_or_large {P x y : ℤ} (hP : 5 ≤ P) (hx : 2 ≤ x)
   · exact Or.inr (Or.inr (Or.inl h3))
   · exact Or.inr (Or.inr (Or.inr hlarge))
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem growth_exceeds_cutoff {m P : ℤ} (hm : 3 ≤ m) (hP : m + 2 ≤ P) :
     (m ^ 2 - 1) ^ 2 < 2 * P * (P - 3) ^ 3 - 1 := by
   have hm0 : 0 ≤ m - 1 := by omega
@@ -256,8 +238,6 @@ theorem growth_exceeds_cutoff {m P : ℤ} (hm : 3 ≤ m) (hP : m + 2 ≤ P) :
         40 * (m - 3) + 15 := by ring
   nlinarith [hid]
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem three_families_of_cutoff {m P x y : ℤ} (hm : 3 ≤ m) (hP : m + 2 ≤ P)
     (hx : 2 ≤ x) (hxy : x ≤ y) (h : Crystal P x y)
     (hcut : x < (m ^ 2 - 1) ^ 2) :
@@ -277,8 +257,6 @@ end CrystalsLarge.CrystalsVieta
 
 namespace CrystalsLarge.CrystalsFamily2
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem keyIdentity
     {m v a c r s j : ℤ}
     (hb : m * c = (v - 1) * a - v)
@@ -293,8 +271,6 @@ theorem keyIdentity
   rw [hr, hb] at hcross
   linear_combination hcross
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem algebraImpossible
     {m v a j : ℤ}
     (hm : 3 ≤ m)
@@ -426,8 +402,6 @@ theorem algebraImpossible
   rw [hynorm] at hlower
   linarith only [hlower, hupper]
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem crossFactorImpossible
     {m v a c r s j : ℤ}
     (hm : 3 ≤ m)
@@ -445,8 +419,6 @@ end CrystalsLarge.CrystalsFamily2
 
 namespace CrystalsLarge.CrystalsGlobal
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem quotientOrder
     {a c m p q : ℤ} (ha : 0 < a) (hc : 0 < c)
     (hm : 1 ≤ m) (hac : a ≤ c)
@@ -481,8 +453,6 @@ theorem quotientOrder
     mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos hneg hA) hB
   linarith only [hid,hright,hleft]
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem firstCoordinateLower
     {a c m : ℤ} (hm : 3 ≤ m) (ha : 3 ≤ a) (hac : a < c)
     (haodd : Odd a) (hcodd : Odd c)
@@ -496,8 +466,6 @@ theorem firstCoordinateLower
   have hcprod := mul_nonneg (show 0 ≤ m by omega) (sub_nonneg.mpr hca)
   nlinarith only [hm,hsmall,ht,hcprod]
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem quotientBounds
     {a c m p q : ℤ} (hm : 3 ≤ m) (ha : 2*m+5 ≤ a)
     (hac : a ≤ c) (hcm : c ≤ m*a)
@@ -542,8 +510,6 @@ theorem quotientBounds
     nlinarith only [hq,hstrict,hh]
   exact ⟨hplow,hqup⟩
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem crossWitness
     {a c m r s : ℤ} (hcop : IsCoprime a c)
     (hbalance : r*(a+m*c) = s*(c+m*a)) :
@@ -555,8 +521,6 @@ theorem crossWitness
   · linear_combination -(m*r-s)*hbez-v*hc
   · linear_combination -(m*s-r)*hbez+u*hc
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem crossEven
     {a m r s e : ℤ} (hm : Odd m) (ha : Odd a)
     (hr : Odd r) (hs : Odd s) (h : m*r-s=e*a) : Even e := by
@@ -568,8 +532,6 @@ theorem crossEven
   rw [hM,hA,hR,hS] at h
   linear_combination -h
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem crossIdentities
     {a c m p q r s e : ℤ}
     (hleft : m*r-s=e*a) (hright : m*s-r=e*c)
@@ -579,8 +541,6 @@ theorem crossIdentities
   · linear_combination e*hp-hleft-m*hright
   · linear_combination e*hq-m*hleft-hright
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem crossQuadratic
     {a c m r s e : ℤ}
     (hleft : m*r-s=e*a) (hright : m*s-r=e*c)
@@ -594,8 +554,6 @@ theorem crossQuadratic
     linear_combination (m*s-r)*hleft+(e*a)*hright
   linear_combination -e*hN-m*hmul
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem crossRange
     {a c m r s e : ℤ} (hm : 3 ≤ m) (ha : 2*m+5 ≤ a)
     (hac : a ≤ c) (hr : 0 < r) (_hs : 0 < s)
@@ -649,8 +607,6 @@ theorem crossRange
   rcases hmeven with ⟨M,hM⟩
   constructor <;> omega
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem uniformCutoff
     {a c m p q r s e : ℤ} (hm : 3 ≤ m) (hmodd : Odd m)
     (heeven : Even e) (_ha : 0 < a) (hac : a ≤ c)
@@ -704,8 +660,6 @@ noncomputable def correction (e D A alpha r s : ℝ) : ℝ :=
   (D / e) * ((A - 1) * (r + s) + A - alpha) /
     ((r + 1) * (s + 1))
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem sumCorrection
     {p q r s e D A alpha : ℝ}
     (he : e ≠ 0) (hr : r + 1 ≠ 0) (hs : s + 1 ≠ 0)
@@ -724,8 +678,6 @@ theorem sumCorrection
   field_simp [he, hr, hs]
   linear_combination D * hquad
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem centerIdentity
     {m e k : ℝ} (hm : m ≠ 0) (he : e ≠ 0)
     (heq : e = m - k) :
@@ -735,8 +687,6 @@ theorem centerIdentity
   field_simp [hm, he]
   ring
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem normalizeQuadratic
     {m e k r s : ℝ} (hm : m ≠ 0)
     (hquad : m ^ 2 * (r ^ 2 + s ^ 2) =
@@ -746,8 +696,6 @@ theorem normalizeQuadratic
   field_simp [hm]
   nlinarith only [hquad]
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem coupledSumIdentity
     {m e k p q r s : ℝ}
     (hm : m ≠ 0) (he : e ≠ 0) (heq : e = m - k)
@@ -764,8 +712,6 @@ theorem coupledSumIdentity
   rw [centerIdentity hm he heq] at hh
   exact hh
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem sumReciprocalIdentity
     {p q r s e D A alpha : ℝ}
     (he : e ≠ 0) (hr0 : r ≠ 0) (hs0 : s ≠ 0)
@@ -792,8 +738,6 @@ theorem sumReciprocalIdentity
     _ = D * A / e + D * alpha / (e * r * s) := by
       field_simp [he, hr0, hs0]
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem alternativeCorrectionIdentity
     {m e k p q r s : ℝ}
     (hm : m ≠ 0) (he : e ≠ 0)
@@ -822,8 +766,6 @@ theorem alternativeCorrectionIdentity
   rw [hterm] at hsum2
   linarith only [hsum1, hsum2]
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem correctionBounds
     {a c r s e D A alpha : ℝ}
     (ha : 0 < a) (hac : a ≤ c)
@@ -880,8 +822,6 @@ theorem correctionBounds
     _ < (D * A / e) * (4 / a) := mul_lt_mul_of_pos_left hrecips ht
     _ = 4 * (D * A / e) / a := by ring
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem secondQuotientBound
     {m a c p q : ℝ}
     (hm : 0 < m) (ha : 0 < a) (hc : 0 < c)
@@ -912,8 +852,6 @@ theorem secondQuotientBound
     (mul_lt_mul_iff_left₀ (mul_pos (mul_pos hc hm) ha)).mp hcompare
   linarith only [hq2]
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem thirdFamilySlope
     {p a b : ℝ} (hp : 5 ≤ p)
     (ha : a = 2 * p * (p - 2) ^ 2 - 1)
@@ -927,16 +865,12 @@ theorem thirdFamilySlope
   rw [ha, hb]
   nlinarith only [hpoly, hp]
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem noIntegerInUnitInterval
     {z : ℤ} (hz0 : (0 : ℝ) < (z : ℝ)) (hz1 : (z : ℝ) < 1) : False := by
   have hz0' : 0 < z := by exact_mod_cast hz0
   have hz1' : z < 1 := by exact_mod_cast hz1
   omega
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem thirdFamilyRounding
     {m e k p q a c t F eps : ℝ} {z : ℤ}
     (hm : 33 ≤ m) (he : 2 ≤ e) (heq : e = m - k) (hk : 3 ≤ k)
@@ -1108,8 +1042,6 @@ theorem thirdFamilyRounding
     linarith only [hz, hsum, hF1, heps0]
   exact noIntegerInUnitInterval hzpos hzone
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem thirdFamilyImpossible
     {m e k p q a c r s : ℝ} {z : ℤ}
     (hm : 33 ≤ m) (he : 2 ≤ e) (heq : e = m - k) (hk : 3 ≤ k)
@@ -1177,8 +1109,6 @@ noncomputable def delta (m k : ℝ) : ℝ := 2 / m - k / m ^ 2
 noncomputable def epsilon (m e q r s D : ℝ) : ℝ :=
   1 / 2 + 3 / (2 * r) + q / s - D * e / (m ^ 2 * r * s)
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem rootBounds {m e k r D : ℝ} (hm : 33 ≤ m) (he : 2 ≤ e)
     (hk : 3 ≤ k) (hmrel : m = e + k) (hD : D = m ^ 2 - 1)
     (hr : 2 * m + 3 ≤ r)
@@ -1247,8 +1177,6 @@ theorem rootBounds {m e k r D : ℝ} (hm : 33 ≤ m) (he : 2 ≤ e)
     nlinarith [hfu, hfR]
   exact ⟨hRu, hupper⟩
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem coefficientCertificate {k : ℝ} (hk : 3 ≤ k) :
     338 * k ^ 3 * (2 * k - 1) ≤ 270 * (2 * k ^ 2 - k - 2) ^ 2 := by
   have hu : 0 ≤ k - 3 := by linarith
@@ -1263,8 +1191,6 @@ theorem coefficientCertificate {k : ℝ} (hk : 3 ≤ k) :
       2 * (k - 3) * (202 * k ^ 3 + 235 * k ^ 2 - 240 * k - 180) := by ring
   nlinarith [hid]
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem upperRatios {m e k q r s D : ℝ} (hm : 33 ≤ m) (he : 2 ≤ e)
     (hk : 3 ≤ k) (hmrel : m = e + k) (hD : D = m ^ 2 - 1)
     (hr : 0 < r) (hs : 0 < s) (hsrel : s = k * r - 2 * e)
@@ -1327,8 +1253,6 @@ theorem upperRatios {m e k q r s D : ℝ} (hm : 33 ≤ m) (he : 2 ≤ e)
     nlinarith [hcross]
   exact ⟨hsmall, hlarge⟩
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem deltaBounds {m e k : ℝ} (hm : 33 ≤ m) (he : 2 ≤ e)
     (hk : 3 ≤ k) (hmrel : m = e + k) :
     0 < delta m k ∧ delta m k < 2 / 33 := by
@@ -1351,8 +1275,6 @@ theorem deltaBounds {m e k : ℝ} (hm : 33 ≤ m) (he : 2 ≤ e)
     linarith
   exact ⟨hd0, lt_of_lt_of_le hd2 hm33⟩
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem epsilonBounds {m e k q r s D : ℝ} (hm : 33 ≤ m) (he : 2 ≤ e)
     (hk : 3 ≤ k) (hmrel : m = e + k) (hD : D = m ^ 2 - 1)
     (hr : 2 * m + 3 ≤ r) (hs : 2 * (r + 2) < s)
@@ -1393,8 +1315,6 @@ theorem epsilonBounds {m e k q r s D : ℝ} (hm : 33 ≤ m) (he : 2 ≤ e)
     linarith
   exact ⟨hlow, hupp⟩
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem remainderLower {m e r s D : ℝ} (hm : 0 < m) (he : 0 < e)
     (hr : 0 < r) (hs : 2 * e < s) (hD : D < m ^ 2) :
     e / r < 3 * e / (2 * r) - D * e ^ 2 / (m ^ 2 * r * s) := by
@@ -1417,8 +1337,6 @@ theorem remainderLower {m e r s D : ℝ} (hm : 0 < m) (he : 0 < e)
     ring
   linarith
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem twoRoundings {m e k q r s D : ℝ} {L H : ℤ}
     (hm : 0 < m) (he : 0 < e) (hk : 3 ≤ k) (hr : 0 < r) (hs : 0 < s)
     (hD : 0 < D) (hd : 0 < delta m k ∧ delta m k < 2 / 33)
@@ -1490,8 +1408,6 @@ theorem twoRoundings {m e k q r s D : ℝ} {L H : ℤ}
   rw [hLzeroR] at hh
   nlinarith [hh, hHoneR]
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem finalRatios {m e k q r s D : ℝ} (hm : 33 ≤ m) (he : 2 ≤ e)
     (hk : 3 ≤ k) (hmrel : m = e + k) (hD : D = m ^ 2 - 1)
     (hr : 0 < r) (hs : 2 * e < s) (hsrel : s = k * r - 2 * e)
@@ -1560,8 +1476,6 @@ theorem finalRatios {m e k q r s D : ℝ} (hm : 33 ≤ m) (he : 2 ≤ e)
   have hremaining := remainderLower hm0 he0 hr hs hDm
   exact ⟨hqfinal, lt_trans hsmall3 (lt_trans hsmall2 (lt_trans hsmall1 hremaining))⟩
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem n1Impossible {m e k q r s D : ℝ} {L H : ℤ}
     (hm : 33 ≤ m) (he : 2 ≤ e) (hk : 3 ≤ k)
     (hmrel : m = e + k) (hD : D = m ^ 2 - 1)
@@ -1608,8 +1522,6 @@ namespace CrystalsLarge.CrystalsAssembly
 
 open CrystalsLarge.CrystalsVieta CrystalsLarge.CrystalsGlobal
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem firstFamilyIntegerImpossible
     {m e k p q r s : ℤ}
     (hm : 33 ≤ m) (he : 2 ≤ e) (hk : 3 ≤ k)
@@ -1674,8 +1586,6 @@ theorem firstFamilyIntegerImpossible
     (by exact_mod_cast hq5) (by exact_mod_cast hqup) (by exact_mod_cast hsrel)
     hpcrossR hcqR hL hH
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem thirdFamilyIntegerImpossible
     {a c m p q r s e k : ℤ}
     (hm : 33 ≤ m) (he : 2 ≤ e) (heq : e=m-k) (hk : 3 ≤ k)
@@ -1716,8 +1626,6 @@ theorem thirdFamilyIntegerImpossible
   · push_cast
     ring
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem integersImpossible
     {a c m p q : ℤ} (hm : 33 ≤ m) (hmOdd : Odd m)
     (hcop : IsCoprime a c) (hac : a < c) (hcm : c ≤ m*a)
@@ -1820,8 +1728,6 @@ theorem integersImpossible
 
 end CrystalsLarge.CrystalsAssembly
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem OMA.solution :
     OMA.R_Arxiv_1601_03081_crystals_components_unique_R1_H1_R1_H2_R1_H2_R1.H4 := by
   intro a c m p q hm hmodd hcop hac hcm ha hc hp hq hq5

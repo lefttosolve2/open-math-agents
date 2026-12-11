@@ -2,11 +2,6 @@ import OMAStatements.S_oeis_a314193
 
 namespace OMA.S_oeis_a314193
 
-
-
-
-
-
 /-- The vertex of class s in the cell (x, y) of the translation lattice is (x, y, s). -/
 abbrev V := ℤ × ℤ × Fin 7
 
@@ -48,23 +43,14 @@ theorem Bc_eq (i : Fin 6) : Bc i = (BcN i.val : ℤ) - 8 := rfl
 
 theorem Cc_eq (s : Fin 7) (i : Fin 6) : Cc s i = (CcN s.val i.val : ℤ) - 8 := rfl
 
-
 /-- The potential of facet i at v (facets in angular order around the growth polygon). -/
 def pot (v : V) (i : Fin 6) : ℤ := Ac i * v.1 + Bc i * v.2.1 + Cc v.2.2 i
 
 /-- The largest facet potential at v. -/
 def F (v : V) : ℤ := max (max (max (max (max (pot v 0) (pot v 1)) (pot v 2)) (pot v 3)) (pot v 4)) (pot v 5)
 
-theorem le_F0 (v : V) : pot v 0 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_refl _)))))
-theorem le_F1 (v : V) : pot v 1 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_right _ _))))
-theorem le_F2 (v : V) : pot v 2 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_right _ _)))
-theorem le_F3 (v : V) : pot v 3 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_right _ _))
-theorem le_F4 (v : V) : pot v 4 ≤ F v := le_max_of_le_left (le_max_right _ _)
-theorem le_F5 (v : V) : pot v 5 ≤ F v := le_max_right _ _
-
 theorem le_F (v : V) (i : Fin 6) : pot v i ≤ F v := by
-  fin_cases i
-  exacts [le_F0 v, le_F1 v, le_F2 v, le_F3 v, le_F4 v, le_F5 v]
+  fin_cases i <;> simp only [F, le_max_iff, le_refl, or_true, true_or, Fin.reduceFinMk]
 
 theorem F_le (v : V) (t : ℤ) (h0 : pot v 0 ≤ t) (h1 : pot v 1 ≤ t) (h2 : pot v 2 ≤ t) (h3 : pot v 3 ≤ t) (h4 : pot v 4 ≤ t) (h5 : pot v 5 ≤ t) : F v ≤ t :=
   max_le (max_le (max_le (max_le (max_le (h0) h1) h2) h3) h4) h5
@@ -747,7 +733,6 @@ theorem dist_eq (v : V) : G.dist v0 v = (F v).toNat := by
     show (F w).toNat + 1 = (F v).toNat
     omega
 
-
 /-! ## Counting the spheres
 
 The sphere F = n splits into pieces: class s and the first facet i attaining the maximum. The
@@ -924,7 +909,6 @@ def cf0V (k : ℕ) : ℕ := ctabN 115299398892330418576 2 k
 def cf0N (k : ℕ) : ℤ := (cf0V k : ℤ)
 
 def cf0 (i : Fin 6) (j : Fin 6) : ℤ := cf0N (j.val + 6 * i.val)
-
 
 /-- The class-independent part of the certificate of (i, j): nonnegative multipliers whose
 combination of the gradients vanishes. -/
@@ -1457,13 +1441,6 @@ theorem b_shift (n : ℕ) (hn : 1 ≤ n) : b (n + 7) = b n + 1 * dv (n - 1) := b
     Nat.add_mul_div_left _ _ (by norm_num : 0 < 7)]
   ring
 
-/-- b on the residue class of 1 + j mod 7. -/
-theorem b_res (k j : ℕ) (hj : j < 7) : b (7 * k + (1 + j)) = dv j * k + tblV j := by
-  rw [b, if_neg (show ¬ (7 * k + (1 + j) < 1) by omega),
-    show 7 * k + (1 + j) - 1 = j + 7 * k by omega, dv, dv, Nat.add_mul_mod_self_left,
-    Nat.add_mul_div_left _ _ (by norm_num : 0 < 7), Nat.mod_eq_of_lt hj, Nat.div_eq_of_lt hj]
-  ring
-
 /-- The growth of S over one period at each residue mod 7. -/
 def GsT : List ℤ := [38, 38, 38, 38, 38, 38, 38]
 
@@ -1665,47 +1642,6 @@ theorem a_eq_b (n : ℕ) : a n = b n := by
     rw [S_eq_b n h] at h1
     exact_mod_cast h1
 
-theorem dconst_base : ∀ r : ℕ, r < 7 → dtabV r = 38 := by
-  decide +kernel
-theorem dv_const : ∀ t : ℕ, dv t = 38 := by
-  intro t
-  rw [dv]
-  exact dconst_base _ (Nat.mod_lt _ (by norm_num))
-
-/-- The step a(n + 7) = a(n) + 38 for n ≥ 1. -/
-theorem a_step (n : ℕ) (hn : 1 ≤ n) : a (n + 7) = a n + 38 := by
-  rw [a_eq_b, a_eq_b, b_step n hn, dv_const]
-
-/-- The steps and the values on one period, by the kernel. -/
-theorem closed_vals : dv 0 = 38 ∧ tblV 0 = 5 ∧ dv 1 = 38 ∧ tblV 1 = 11 ∧ dv 2 = 38 ∧ tblV 2 = 17 ∧ dv 3 = 38 ∧ tblV 3 = 21 ∧ dv 4 = 38 ∧ tblV 4 = 27 ∧ dv 5 = 38 ∧ tblV 5 = 33 ∧ dv 6 = 38 ∧ tblV 6 = 38 := by
-  decide +kernel
-
-/-- The closed form per residue of n mod 7, for n ≥ 1. -/
-theorem a_closed (k : ℕ) :
-    a (7 * k + 1) = 38 * k + 5 ∧
-    a (7 * k + 2) = 38 * k + 11 ∧
-    a (7 * k + 3) = 38 * k + 17 ∧
-    a (7 * k + 4) = 38 * k + 21 ∧
-    a (7 * k + 5) = 38 * k + 27 ∧
-    a (7 * k + 6) = 38 * k + 33 ∧
-    a (7 * k + 7) = 38 * k + 38 := by
-  obtain ⟨c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13⟩ := closed_vals
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 7 * k + 1 = 7 * k + (1 + 0) from rfl, b_res k 0 (by norm_num), c0, c1]
-  · rw [show 7 * k + 2 = 7 * k + (1 + 1) from rfl, b_res k 1 (by norm_num), c2, c3]
-  · rw [show 7 * k + 3 = 7 * k + (1 + 2) from rfl, b_res k 2 (by norm_num), c4, c5]
-  · rw [show 7 * k + 4 = 7 * k + (1 + 3) from rfl, b_res k 3 (by norm_num), c6, c7]
-  · rw [show 7 * k + 5 = 7 * k + (1 + 4) from rfl, b_res k 4 (by norm_num), c8, c9]
-  · rw [show 7 * k + 6 = 7 * k + (1 + 5) from rfl, b_res k 5 (by norm_num), c10, c11]
-  · rw [show 7 * k + 7 = 7 * k + (1 + 6) from rfl, b_res k 6 (by norm_num), c12, c13]
-
-/-- Controls: the entry's data a(0..49). -/
-theorem controls : (List.range 50).map a =
-    [1, 5, 11, 17, 21, 27, 33, 38, 43, 49, 55, 59, 65, 71, 76, 81, 87, 93, 97, 103, 109, 114, 119, 125, 131, 135, 141, 147, 152, 157, 163, 169, 173, 179, 185, 190, 195, 201, 207, 211, 217, 223, 228, 233, 239, 245, 249, 255, 261, 266] := by
-  rw [show a = b from funext a_eq_b]
-  decide +kernel
-
 /-- The steps satisfy the recurrence, on one period of the residues. -/
 theorem drec_base : ∀ t : ℕ, t < 7 → (dv (t + 8) : ℤ) = (dv (t + 7) : ℤ) + (dv (t + 1) : ℤ) - (dv (t + 0) : ℤ) := by
   decide +kernel
@@ -1727,105 +1663,33 @@ theorem b_recur (q : ℕ) : (b (q + 9) : ℤ) = b (q + 8) + b (q + 2) - b (q + 1
     · exact recur_base q hq
     · obtain ⟨v, rfl⟩ : ∃ v, q = v + 7 := ⟨q - 7, by omega⟩
       have h0 : (b (v + 9) : ℤ) = b (v + 8) + b (v + 2) - b (v + 1) := ih (v + 0) (by omega)
-      have s1 : b (v + 8) = b (v + 1) + dv (v + 0) := by
-        have h := b_step (v + 1) (by omega)
-        rw [show v + 1 + 7 = v + 8 by omega,
-          show v + 1 - 1 = v + 0 by omega] at h
-        exact h
-      have s2 : b (v + 9) = b (v + 2) + dv (v + 1) := by
-        have h := b_step (v + 2) (by omega)
-        rw [show v + 2 + 7 = v + 9 by omega,
-          show v + 2 - 1 = v + 1 by omega] at h
-        exact h
-      have s8 : b (v + 15) = b (v + 8) + dv (v + 7) := by
-        have h := b_step (v + 8) (by omega)
-        rw [show v + 8 + 7 = v + 15 by omega,
-          show v + 8 - 1 = v + 7 by omega] at h
-        exact h
-      have s9 : b (v + 16) = b (v + 9) + dv (v + 8) := by
-        have h := b_step (v + 9) (by omega)
-        rw [show v + 9 + 7 = v + 16 by omega,
-          show v + 9 - 1 = v + 8 by omega] at h
-        exact h
       have hd := drec v
-      show (b (v + 16) : ℤ) = b (v + 15) + b (v + 9) - b (v + 8)
-      omega
+      have s : ∀ k, (b (v + k + 1 + 7) : ℤ) = b (v + k + 1) + dv (v + k) := fun k => by
+        rw [b_step (v + k + 1) (by omega)]; simp
+      linear_combination (norm := ring_nf) s 8 - s 7 - s 1 + s 0 + h0 + hd
 
 /-- The recurrence. -/
 theorem recur : ∀ n : ℕ, 8 < n → (a n : ℤ) = a (n - 1) + a (n - 7) - a (n - 8) := by
   intro n hn
   obtain ⟨q, rfl⟩ : ∃ q, n = q + 9 := ⟨n - 9, by omega⟩
-  rw [show q + 9 - 1 = q + 8 by omega, show q + 9 - 7 = q + 2 by omega, show q + 9 - 8 = q + 1 by omega]
-  simp only [a_eq_b]
-  exact b_recur q
-
-/-- The coefficients of the g.f. below 9, by the kernel. -/
-theorem gf_base : ∀ n : ℕ, n < 9 → 1 * (b n : ℤ) - 1 * (if 1 ≤ n then (b (n - 1) : ℤ) else 0) - 1 * (if 7 ≤ n then (b (n - 7) : ℤ) else 0) + 1 * (if 8 ≤ n then (b (n - 8) : ℤ) else 0) = (if n = 0 then (1 : ℤ) else 0) + (if n = 1 then (1 : ℤ) else 0) * 4 + (if n = 2 then (1 : ℤ) else 0) * 6 + (if n = 3 then (1 : ℤ) else 0) * 6 + (if n = 4 then (1 : ℤ) else 0) * 4 + (if n = 5 then (1 : ℤ) else 0) * 6 + (if n = 6 then (1 : ℤ) else 0) * 6 + (if n = 7 then (1 : ℤ) else 0) * 4 + (if n = 8 then (1 : ℤ) else 0) * 1 := by
-  decide +kernel
-
-open PowerSeries in
-/-- The generating function. -/
-theorem gf : PowerSeries.mk (fun n => (a n : ℚ)) * (X ^ 8 - X ^ 7 - X + 1) =
-      X ^ 8 + 4 * X ^ 7 + 6 * X ^ 6 + 6 * X ^ 5 + 4 * X ^ 4 + 6 * X ^ 3 + 6 * X ^ 2 + 4 * X + 1 := by
-  set A : ℚ⟦X⟧ := PowerSeries.mk (fun n => (a n : ℚ)) with hA
-  have e1 : A * (X ^ 8 - X ^ 7 - X + 1) = C 1 * A - C 1 * (A * X ^ 1) - C 1 * (A * X ^ 7) + C 1 * (A * X ^ 8) := by
-    simp only [map_one]
-    ring
-  have e2 : (X ^ 8 + 4 * X ^ 7 + 6 * X ^ 6 + 6 * X ^ 5 + 4 * X ^ 4 + 6 * X ^ 3 + 6 * X ^ 2 + 4 * X + 1 : ℚ⟦X⟧) = C 1 + X ^ 1 * C 4 + X ^ 2 * C 6 + X ^ 3 * C 6 + X ^ 4 * C 4 + X ^ 5 * C 6 + X ^ 6 * C 6 + X ^ 7 * C 4 + X ^ 8 * C 1 := by
-    simp only [map_ofNat, map_one]
-    ring
-  rw [e1, e2]
-  ext n
-  have hc : ∀ k, coeff k A = (b k : ℚ) := fun k => by rw [hA, coeff_mk, a_eq_b]
-  simp only [map_add, map_sub, coeff_C_mul, coeff_mul_C, coeff_X_pow, coeff_mul_X_pow',
-    coeff_C, hc]
-  rcases Nat.lt_or_ge n 9 with hn | hn
-  · have h := congrArg (fun z : ℤ => (z : ℚ)) (gf_base n hn)
-    push_cast at h
-    linarith
-  · obtain ⟨q, rfl⟩ : ∃ q, n = q + 9 := ⟨n - 9, by omega⟩
-    have h : (b (q + 9) : ℤ) = b (q + 8) + b (q + 2) - b (q + 1) := b_recur (q + 0)
-    have hq := congrArg (fun z : ℤ => (z : ℚ)) h
-    push_cast at hq
-    simp only [show q + 9 - 1 = q + 8 by omega, show q + 9 - 7 = q + 2 by omega, show q + 9 - 8 = q + 1 by omega, show 1 ≤ q + 9 by omega, show 7 ≤ q + 9 by omega, show 8 ≤ q + 9 by omega, show ¬ q + 9 = 0 by omega, show ¬ q + 9 = 1 by omega, show ¬ q + 9 = 2 by omega, show ¬ q + 9 = 3 by omega, show ¬ q + 9 = 4 by omega, show ¬ q + 9 = 5 by omega, show ¬ q + 9 = 6 by omega, show ¬ q + 9 = 7 by omega, show ¬ q + 9 = 8 by omega, if_true, if_false]
-    linear_combination (1) * hq
+  simpa only [a_eq_b, Nat.reduceSubDiff] using b_recur q
 
 end Count
 
-open PowerSeries in
-/-- The generating function. -/
-theorem gf : PowerSeries.mk (fun n => (a n : ℚ)) * (X ^ 8 - X ^ 7 - X + 1) =
-      X ^ 8 + 4 * X ^ 7 + 6 * X ^ 6 + 6 * X ^ 5 + 4 * X ^ 4 + 6 * X ^ 3 + 6 * X ^ 2 + 4 * X + 1 := Count.gf
-
-/-- The recurrence. -/
-theorem recur : ∀ n : ℕ, 8 < n → (a n : ℤ) = a (n - 1) + a (n - 7) - a (n - 8) := Count.recur
-
-/-- Controls: the entry's data a(0..49). -/
-theorem controls : (List.range 50).map a =
-    [1, 5, 11, 17, 21, 27, 33, 38, 43, 49, 55, 59, 65, 71, 76, 81, 87, 93, 97, 103, 109, 114, 119, 125, 131, 135, 141, 147, 152, 157, 163, 169, 173, 179, 185, 190, 195, 201, 207, 211, 217, 223, 228, 233, 239, 245, 249, 255, 261, 266] := Count.controls
-
-/-- The step a(n + 7) = a(n) + 38 for n ≥ 1. -/
-theorem a_step (n : ℕ) (hn : 1 ≤ n) : a (n + 7) = a n + 38 := Count.a_step n hn
-
-/-- The closed form per residue of n mod 7, for n ≥ 1. -/
-theorem a_closed (k : ℕ) :
-    a (7 * k + 1) = 38 * k + 5 ∧
-    a (7 * k + 2) = 38 * k + 11 ∧
-    a (7 * k + 3) = 38 * k + 17 ∧
-    a (7 * k + 4) = 38 * k + 21 ∧
-    a (7 * k + 5) = 38 * k + 27 ∧
-    a (7 * k + 6) = 38 * k + 33 ∧
-    a (7 * k + 7) = 38 * k + 38 := Count.a_closed k
-
-open PowerSeries in
-/-- main of the statement, word for word. -/
-theorem conjecture :
-    PowerSeries.mk (fun n => (a n : ℚ)) * (X ^ 8 - X ^ 7 - X + 1) =
-      X ^ 8 + 4 * X ^ 7 + 6 * X ^ 6 + 6 * X ^ 5 + 4 * X ^ 4 + 6 * X ^ 3 + 6 * X ^ 2 + 4 * X + 1 ∧
-    ∀ n : ℕ, 8 < n → (a n : ℤ) = a (n - 1) + a (n - 7) - a (n - 8) :=
-  ⟨gf, recur⟩
-
 end OMA.S_oeis_a314193
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a314193.main :=
-  OMA.S_oeis_a314193.conjecture
+open PowerSeries OMA.S_oeis_a314193 Count in
+theorem OMA.solution : type_of% @OMA.S_oeis_a314193.main := by
+  refine ⟨?_, recur⟩
+  rw [show ((X ^ 8 - X ^ 7 - X + 1) : ℚ⟦X⟧) = 1 - X ^ 1 - X ^ 7 + X ^ 8 by ring,
+    show (X ^ 8 + 4 * X ^ 7 + 6 * X ^ 6 + 6 * X ^ 5 + 4 * X ^ 4 + 6 * X ^ 3 + 6 * X ^ 2 + 4 * X + 1 : ℚ⟦X⟧) = 1 + 4 * X ^ 1 + 6 * X ^ 2 + 6 * X ^ 3 + 4 * X ^ 4 + 6 * X ^ 5 + 6 * X ^ 6 + 4 * X ^ 7 + X ^ 8 by ring]
+  ext n
+  simp only [mul_sub, mul_add, mul_one, ← map_ofNat (C (R := ℚ)), map_add, map_sub, coeff_C_mul,
+    mul_left_comm _ (C _), coeff_mul_X_pow', coeff_X_pow, coeff_C, coeff_one, coeff_mk]
+  rcases Nat.lt_or_ge n 9 with hn | hn
+  · interval_cases n <;> norm_num [a_eq_b, b, initV, dv, dtabV, tblV, ctabN, Nat.shiftRight_eq_div_pow]
+  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 9 := ⟨n - 9, by omega⟩
+    have h := recur (m + 9) (by omega)
+    simp (disch := omega) only [Nat.reduceSubDiff, if_pos, if_neg] at h ⊢
+    qify at h
+    linear_combination h

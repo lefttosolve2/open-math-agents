@@ -18,7 +18,6 @@ and propagated by linearity), which gives Barker's recurrence; the g.f. follows 
 recurrence and the first terms.
 -/
 
-
 namespace MinNbLib
 open Finset
 
@@ -94,7 +93,6 @@ theorem ordB_iff {α : Type*} [LinearOrder α] {n : ℕ} (d : Bool) (f : Fin n �
       constructor
       · intro h i hi; exact h ⟨i, by omega⟩
       · intro h i; exact h i.1 (by omega)
-
 
 /-! ## Words of letters -/
 
@@ -190,7 +188,6 @@ theorem okSt_of_upd (dT : Bool) (st : Fin w → Fin 3) (x : Ltr w m) :
   · rename_i h1; rw [h1]; cases dT <;> decide
   · exact this
 
-
 theorem sortedW_snoc (dL dT : Bool) {n : ℕ} (W : Fin n → Ltr w m) (x : Ltr w m) :
     sortedW dL dT (Fin.snoc W x : Fin (n + 1) → Ltr w m) ↔
       sortedW dL dT W ∧ (∀ y, lastOpt W = some y → rel dL (List.ofFn y) (List.ofFn x)) ∧
@@ -268,7 +265,7 @@ theorem Fmin_eq (hnb : ∀ t s t' s', nbL t s t' s' ↔ (t' + 1 = t ∧ nbL 1 s 
   apply le_antisymm
   · apply Finset.le_inf
     rintro ⟨dd, s'⟩ hp
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp
+    simp only [mem_filter, mem_univ, true_and] at hp
     simp only [pick]
     fin_cases dd
     · simp only [Fin.zero_eta, Fin.isValue, Fin.val_zero, ↓reduceIte, prevOf]
@@ -276,28 +273,28 @@ theorem Fmin_eq (hnb : ∀ t s t' s', nbL t s t' s' ↔ (t' + 1 = t ∧ nbL 1 s 
       · exact le_top
       · rename_i ht
         simp only [val]
-        apply Finset.inf_le (b := ((⟨t.1 - 1, by omega⟩ : Fin n), s'))
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+        apply inf_le (b := ((⟨t.1 - 1, by omega⟩ : Fin n), s'))
+        simp only [mem_filter, mem_univ, true_and]
         rw [hnb]; left; exact ⟨by omega, hp⟩
     · simp only [Fin.mk_one, Fin.isValue, Fin.val_one, one_ne_zero, ↓reduceIte, val]
-      apply Finset.inf_le (b := (t, s'))
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      apply inf_le (b := (t, s'))
+      simp only [mem_filter, mem_univ, true_and]
       rw [hnb]; right; left; exact ⟨rfl, hp⟩
     · simp only [Fin.reduceFinMk, Fin.isValue, Fin.val_two, OfNat.ofNat_ne_zero, ↓reduceIte,
         OfNat.ofNat_ne_one, nextOf]
       split
       · rename_i ht
         simp only [val]
-        apply Finset.inf_le (b := ((⟨t.1 + 1, ht⟩ : Fin n), s'))
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+        apply inf_le (b := ((⟨t.1 + 1, ht⟩ : Fin n), s'))
+        simp only [mem_filter, mem_univ, true_and]
         rw [hnb]; right; right; exact ⟨rfl, hp⟩
       · exact le_top
   · apply Finset.le_inf
     rintro ⟨t', s'⟩ hp
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp
+    simp only [mem_filter, mem_univ, true_and] at hp
     rw [hnb] at hp
     rcases hp with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · have := Finset.inf_le (f := fun p : Fin 3 × Fin w => val (pick p.1 (prevOf W t) (W t)
+    · have := inf_le (f := fun p : Fin 3 × Fin w => val (pick p.1 (prevOf W t) (W t)
         (nextOf none W t)) p.2) (s := (univ.filter (fun p : Fin 3 × Fin w => nbL 1 s p.1 p.2)))
         (b := (0, s')) (by simp [h2])
       refine le_trans this (le_of_eq ?_)
@@ -306,14 +303,14 @@ theorem Fmin_eq (hnb : ∀ t s t' s', nbL t s t' s' ↔ (t' + 1 = t ∧ nbL 1 s 
       simp only [val]
       have e : (⟨t.1 - 1, by omega⟩ : Fin n) = t' := Fin.ext (by simp; omega)
       rw [e]
-    · have := Finset.inf_le (f := fun p : Fin 3 × Fin w => val (pick p.1 (prevOf W t) (W t)
+    · have := inf_le (f := fun p : Fin 3 × Fin w => val (pick p.1 (prevOf W t) (W t)
         (nextOf none W t)) p.2) (s := (univ.filter (fun p : Fin 3 × Fin w => nbL 1 s p.1 p.2)))
         (b := (1, s')) (by simp [h2])
       refine le_trans this (le_of_eq ?_)
       simp only [pick, Fin.isValue, Fin.val_one, one_ne_zero, ↓reduceIte, val]
       have e : t = t' := Fin.ext h1.symm
       rw [e]
-    · have := Finset.inf_le (f := fun p : Fin 3 × Fin w => val (pick p.1 (prevOf W t) (W t)
+    · have := inf_le (f := fun p : Fin 3 × Fin w => val (pick p.1 (prevOf W t) (W t)
         (nextOf none W t)) p.2) (s := (univ.filter (fun p : Fin 3 × Fin w => nbL 1 s p.1 p.2)))
         (b := (2, s')) (by simp [h2])
       refine le_trans this (le_of_eq ?_)
@@ -350,7 +347,6 @@ theorem Fs_snoc {n : ℕ} (q : Option (Ltr w m)) (W : Fin n → Ltr w m) (x : Lt
       · rw [dif_pos (by omega), dif_neg hi]
         have e : i.1 + 1 = n := by omega
         simp only [e]; rw [snoc_eq]
-
 
 /-! ## Configurations -/
 
@@ -442,7 +438,6 @@ theorem image_iff (hnb : ∀ t s t' s', nbL t s t' s' ↔ (t' + 1 = t ∧ nbL 1 
   · rintro ⟨c, ⟨W, ⟨hW, _⟩, _, _, hF⟩, hc⟩
     refine ⟨W, hW, ?_⟩
     rw [Fmin_eq nbL hnb, ← hc, hF]
-
 
 end Window
 
@@ -577,7 +572,7 @@ theorem δ_code (L : List ℕ) (b : ℕ) (hb : b < (m + 1) ^ w) :
     δ nbL dL dT (dec b) ((L.map (fun c => (decC c : Cfg w m))).toFinset) =
       ((L.flatMap (fun c => succC w m nbL dL dT c b)).map (fun c => (decC c : Cfg w m))).toFinset := by
   ext c'
-  simp only [δ, Finset.mem_filter, Finset.mem_univ, true_and, List.mem_toFinset, List.mem_map,
+  simp only [δ, mem_filter, mem_univ, true_and, List.mem_toFinset, List.mem_map,
     List.mem_flatMap]
   constructor
   · rintro ⟨_, ⟨c, hc, rfl⟩, hs⟩
@@ -585,7 +580,6 @@ theorem δ_code (L : List ℕ) (b : ℕ) (hb : b < (m + 1) ^ w) :
     exact ⟨c₂, ⟨c, hc, h1⟩, h2⟩
   · rintro ⟨c₂, ⟨c, hc, h1⟩, h2⟩
     exact ⟨decC c, ⟨c, hc, rfl⟩, (succC_spec nbL dL dT c b hb c').2 ⟨c₂, h1, h2⟩⟩
-
 
 end CodeStep
 
@@ -693,7 +687,7 @@ theorem real_run (hT : checkT w m nbL dL dT stT nxT D = true) :
     simp only [run, SD]
     rw [← toFinset_map_of_mask _ h1]
     ext c
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Rz_zero, List.mem_toFinset,
+    simp only [mem_filter, mem_univ, true_and, Rz_zero, List.mem_toFinset,
       List.mem_map, initC, List.mem_filter, List.mem_range, Bool.or_eq_true, beq_iff_eq,
       decide_eq_true_eq]
     obtain ⟨q, l, st⟩ := c
@@ -729,8 +723,7 @@ theorem real_run (hT : checkT w m nbL dL dT stT nxT D = true) :
     rw [hrun, SD, ← toFinset_map_of_mask _ g2, ← δ_code nbL dL dT _ _ hb, dec_enc, ← SD, ← ih2]
     ext c'
     conv_lhs => rw [hB]
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Rz_snoc, δ]
-
+    simp only [mem_filter, mem_univ, true_and, Rz_snoc, δ]
 
 variable (w m stT) in
 def accB (d : ℕ) : Bool := (stT.getD d []).any (fun c => c % KO w m == 0)
@@ -752,7 +745,7 @@ theorem AC_eq (hnb : ∀ t s t' s', nbL t s t' s' ↔ (t' + 1 = t ∧ nbL 1 s 0 
   have himg : (univ.filter (fun W : Fin n → Ltr w m => sortedW dL dT W)).image (Fmin nbL) =
       univ.filter (fun B : Fin n → Ltr w m => accB w m stT (run w m nxT B) = true) := by
     ext B
-    simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
+    simp only [mem_image, mem_filter, mem_univ, true_and]
     rw [image_iff nbL dL dT hnb B]
     obtain ⟨_, h2⟩ := real_run hT B
     constructor
@@ -770,25 +763,25 @@ theorem AC_eq (hnb : ∀ t s t' s', nbL t s t' s' ↔ (t' + 1 = t ∧ nbL 1 s 0 
       obtain ⟨c₀, hc₀, h0⟩ := h
       have : (decC c₀ : Cfg w m) ∈ univ.filter (Rz nbL dL dT B) := by
         rw [h2, SD]; simp only [List.mem_toFinset, List.mem_map]; exact ⟨c₀, hc₀, rfl⟩
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at this
+      simp only [mem_filter, mem_univ, true_and] at this
       exact ⟨_, this, by simp [decC, h0, decO]⟩
   unfold AC
-  rw [himg, Finset.card_eq_sum_card_fiberwise (f := fun B => run w m nxT B) (t := range D)]
-  · apply Finset.sum_congr rfl
+  rw [himg, card_eq_sum_card_fiberwise (f := fun B => run w m nxT B) (t := range D)]
+  · apply sum_congr rfl
     intro d _
     unfold NC
     split
     · congr 1; ext B
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      simp only [mem_filter, mem_univ, true_and]
       constructor
       · exact fun h => h.2
       · intro h; exact ⟨by rw [h]; assumption, h⟩
-    · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+    · rw [card_eq_zero, filter_eq_empty_iff]
       intro B hB h
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hB
+      simp only [mem_filter, mem_univ, true_and] at hB
       rw [h] at hB; simp_all
   · intro B _
-    simp only [Finset.coe_range, Set.mem_Iio]
+    simp only [coe_range, Set.mem_Iio]
     exact (real_run hT B).1
 
 theorem sum_enc (g : ℕ → ℕ) :
@@ -801,18 +794,18 @@ theorem NC_zero (d : ℕ) : NC w m nxT 0 d = if d = 0 then 1 else 0 := by
   unfold NC
   split
   · rename_i h; subst h
-    rw [Finset.filter_true_of_mem]
+    rw [filter_true_of_mem]
     · simp
     · intro B _; rfl
   · rename_i h
-    rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+    rw [card_eq_zero, filter_eq_empty_iff]
     intro B _; exact fun h' => h h'.symm
 
 theorem NC_succ (hT : checkT w m nbL dL dT stT nxT D = true) (n d' : ℕ) :
     NC w m nxT (n + 1) d' = ∑ d ∈ range D, ∑ b ∈ range ((m + 1) ^ w),
       if nextD nxT d b = d' then NC w m nxT n d else 0 := by
   unfold NC
-  rw [Finset.card_filter, ← (Fin.snocEquiv (fun _ => Ltr w m)).sum_comp, Fintype.sum_prod_type]
+  rw [card_filter, ← (Fin.snocEquiv (fun _ => Ltr w m)).sum_comp, Fintype.sum_prod_type]
   have hs : ∀ x (y : Fin n → Ltr w m),
       (Fin.snocEquiv (fun _ => Ltr w m)) (x, y) = Fin.snoc y x := fun _ _ => rfl
   simp only [hs, run_snoc]
@@ -820,20 +813,19 @@ theorem NC_succ (hT : checkT w m nbL dL dT stT nxT D = true) (n d' : ℕ) :
       ∑ d ∈ range D, if nextD nxT d b = d' then
         (univ.filter (fun B : Fin n → Ltr w m => run w m nxT B = d)).card else 0 := by
     intro b
-    rw [← Finset.sum_fiberwise_of_maps_to (s := univ) (t := range D)
+    rw [← sum_fiberwise_of_maps_to (s := univ) (t := range D)
       (g := fun y => run w m nxT y) (fun y _ => by simpa using (real_run hT y).1)]
-    apply Finset.sum_congr rfl
+    apply sum_congr rfl
     intro d _
-    rw [Finset.sum_congr rfl (g := fun _ => if nextD nxT d b = d' then 1 else 0)
-      (fun y hy => by simp only [Finset.mem_filter] at hy; rw [hy.2])]
-    rw [Finset.sum_const, smul_eq_mul]
+    rw [sum_congr rfl (g := fun _ => if nextD nxT d b = d' then 1 else 0)
+      (fun y hy => by simp only [mem_filter] at hy; rw [hy.2])]
+    rw [sum_const, smul_eq_mul]
     split <;> simp
-  rw [Finset.sum_congr rfl (fun x _ => key (enc x)), Finset.sum_comm]
-  apply Finset.sum_congr rfl
+  rw [sum_congr rfl (fun x _ => key (enc x)), sum_comm]
+  apply sum_congr rfl
   intro d _
   exact sum_enc (fun b => if nextD nxT d b = d' then
     (univ.filter (fun B : Fin n → Ltr w m => run w m nxT B = d)).card else 0)
-
 
 /-! ## Count vectors and the annihilation certificate -/
 
@@ -876,9 +868,9 @@ theorem vec_spec (hT : checkT w m nbL dL dT stT nxT D = true) (vecT : List (List
   | succ k ih =>
     intro hk d' hd'
     rw [hs k (by omega), stepV, getD_map_range _ _ _ hd', NC_succ hT]
-    apply Finset.sum_congr rfl
+    apply sum_congr rfl
     intro d hd
-    apply Finset.sum_congr rfl
+    apply sum_congr rfl
     intro b _
     rw [ih (by omega) d (by simpa using hd)]
 
@@ -903,19 +895,19 @@ theorem UC_succ (hT : checkT w m nbL dL dT stT nxT D = true) (e n d' : ℕ) :
       ∑ d ∈ range D, ∑ b ∈ range ((m + 1) ^ w), if nextD nxT d b = d' then
         (-1) ^ i * (e.choose i : ℤ) * (NC w m nxT (n + e - i) d : ℤ) else 0 := by
     intro i hi
-    simp only [Finset.mem_range] at hi
+    simp only [mem_range] at hi
     have e1 : n + 1 + e - i = (n + e - i) + 1 := by omega
     rw [e1, NC_succ hT]
     push_cast
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl; intro d _
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl; intro b _
+    rw [mul_sum]
+    apply sum_congr rfl; intro d _
+    rw [mul_sum]
+    apply sum_congr rfl; intro b _
     split <;> simp
-  rw [Finset.sum_congr rfl this, Finset.sum_comm]
-  apply Finset.sum_congr rfl; intro d _
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl; intro b _
+  rw [sum_congr rfl this, sum_comm]
+  apply sum_congr rfl; intro d _
+  rw [sum_comm]
+  apply sum_congr rfl; intro b _
   split <;> simp
 
 theorem UC_zero (hT : checkT w m nbL dL dT stT nxT D = true)
@@ -929,9 +921,9 @@ theorem UC_zero (hT : checkT w m nbL dL dT stT nxT D = true)
   | succ n _ ih =>
     intro d' _ hd'
     rw [UC_succ hT]
-    apply Finset.sum_eq_zero; intro d hd
-    apply Finset.sum_eq_zero; intro b hb
-    simp only [Finset.mem_range] at hd hb
+    apply sum_eq_zero; intro d hd
+    apply sum_eq_zero; intro b hb
+    simp only [mem_range] at hd hb
     split
     · rename_i hn
       rcases hL d hd b hb with h | h
@@ -951,12 +943,12 @@ theorem AC_rec (hnb : ∀ t s t' s', nbL t s t' s' ↔ (t' + 1 = t ∧ nbL 1 s 0
     intro i _
     rw [AC_eq hnb hT]
     push_cast
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl; intro d _
+    rw [mul_sum]
+    apply sum_congr rfl; intro d _
     split <;> simp
-  rw [Finset.sum_congr rfl this, Finset.sum_comm]
-  apply Finset.sum_eq_zero; intro d hd
-  simp only [Finset.mem_range] at hd
+  rw [sum_congr rfl this, sum_comm]
+  apply sum_eq_zero; intro d hd
+  simp only [mem_range] at hd
   split
   · rename_i ha
     have hl : liveB stT d = true := by
@@ -969,7 +961,6 @@ theorem AC_rec (hnb : ∀ t s t' s', nbL t s t' s' ↔ (t' + 1 = t ∧ nbL 1 s 0
     exact this
   · simp
 
-
 variable (w m stT D) in
 def valsOf (vecT : List (List ℕ)) (k : ℕ) : ℕ :=
   ∑ d ∈ range D, if accB w m stT d then (vecT.getD k []).getD d 0 else 0
@@ -980,7 +971,7 @@ theorem AC_vals (hnb : ∀ t s t' s', nbL t s t' s' ↔ (t' + 1 = t ∧ nbL 1 s 
     (hV : checkV w m nxT D vecT = true) (k : ℕ) (hk : k < vecT.length) :
     AC w m nbL dL dT k = valsOf w m stT D vecT k := by
   rw [AC_eq hnb hT, valsOf]
-  apply Finset.sum_congr rfl; intro d hd
+  apply sum_congr rfl; intro d hd
   rw [vec_spec hT vecT hV k hk d (by simpa using hd)]
 
 variable (stT D) in
@@ -1003,8 +994,8 @@ theorem rec_tables (hnb : ∀ t s t' s', nbL t s t' s' ↔ (t' + 1 = t ∧ nbL 1
   rcases hU d hd with h | h
   · rw [h] at hl; cases hl
   · rw [← h]; unfold UC
-    apply Finset.sum_congr rfl; intro i hi
-    simp only [Finset.mem_range] at hi
+    apply sum_congr rfl; intro i hi
+    simp only [mem_range] at hi
     rw [vec_spec hT vecT hV _ (by omega) d hd]
 
 end DFA
@@ -1019,11 +1010,11 @@ theorem coeff_mk_mul_one_sub_X_pow (c : ℕ → ℚ) (e k : ℕ) :
       if i ≤ k then (-1) ^ i * (e.choose i : ℚ) * c (k - i) else 0 := by
   have h1 : (1 - X : PowerSeries ℚ) ^ e = ∑ i ∈ range (e + 1), C ((-1) ^ i * (e.choose i : ℚ)) * X ^ i := by
     rw [show (1 - X : PowerSeries ℚ) = -X + 1 by ring, add_pow]
-    apply Finset.sum_congr rfl; intro i _
+    apply sum_congr rfl; intro i _
     simp only [one_pow, mul_one, map_mul, map_pow, map_neg, map_one, map_natCast]
     rw [neg_pow]; ring
-  rw [h1, Finset.mul_sum, map_sum]
-  apply Finset.sum_congr rfl; intro i _
+  rw [h1, mul_sum, map_sum]
+  apply sum_congr rfl; intro i _
   rw [mul_comm (C _), ← mul_assoc, coeff_mul_C, coeff_mul_X_pow', coeff_mk]
   split <;> ring
 
@@ -1031,10 +1022,10 @@ theorem coeff_poly (P : List ℚ) (k : ℕ) :
     coeff k (∑ j ∈ range P.length, C (P.getD j 0) * X ^ j) = P.getD k 0 := by
   rw [map_sum]
   simp only [coeff_C_mul_X_pow]
-  rw [Finset.sum_ite_eq]
+  rw [sum_ite_eq]
   split
   · rfl
-  · rename_i h; simp only [Finset.mem_range, not_lt] at h
+  · rename_i h; simp only [mem_range, not_lt] at h
     rw [List.getD_eq_default _ _ h]
 
 theorem gf_main (a : ℕ → ℕ) (e n₁ K₁ : ℕ) (P : List ℤ)
@@ -1053,13 +1044,13 @@ theorem gf_main (a : ℕ → ℕ) (e n₁ K₁ : ℕ) (P : List ℤ)
   have e1 : ∑ j ∈ range P.length, C ((P.getD j 0 : ℤ) : ℚ) * X ^ j =
       ∑ j ∈ range (P.map (Int.cast : ℤ → ℚ)).length,
         C ((P.map (Int.cast : ℤ → ℚ)).getD j 0) * X ^ j := by
-    rw [List.length_map]; apply Finset.sum_congr rfl; intro j _; rw [hP']
+    rw [List.length_map]; apply sum_congr rfl; intro j _; rw [hP']
   rw [e1]
   ext k
   rw [coeff_mk_mul_one_sub_X_pow, coeff_poly, hP']
   by_cases hk : k < K₁
   · rw [← hsmall k hk]; push_cast
-    apply Finset.sum_congr rfl; intro i _
+    apply sum_congr rfl; intro i _
     by_cases h1 : i ≤ k
     · by_cases h2 : k - i = 0
       · simp [h1, h2]
@@ -1073,8 +1064,8 @@ theorem gf_main (a : ℕ → ℕ) (e n₁ K₁ : ℕ) (P : List ℤ)
     have e3 : ((0 : ℤ) : ℚ) = ((∑ i ∈ range (e + 1), (-1) ^ i * (e.choose i : ℤ) *
         (a (k - i) : ℤ) : ℤ) : ℚ) := by rw [this]
     rw [e3]; push_cast
-    apply Finset.sum_congr rfl; intro i hi
-    simp only [Finset.mem_range] at hi
+    apply sum_congr rfl; intro i hi
+    simp only [mem_range] at hi
     rw [if_pos (by omega), if_neg (by omega)]
 
 end GF
@@ -1094,47 +1085,9 @@ def sortedT (dL : Bool) {n : ℕ} (A : Fin w → Fin n → Fin (m + 1)) : Prop :
 instance (dL : Bool) {n : ℕ} (A : Fin w → Fin n → Fin (m + 1)) : Decidable (sortedT dL A) := by
   unfold sortedT ordB; split <;> infer_instance
 
-def minT {n : ℕ} (A : Fin w → Fin n → Fin (m + 1)) : Fin w → Fin n → Fin (m + 1) := fun i j =>
-  ((univ : Finset (Fin w × Fin n)).filter (fun p => nb i j p.1 p.2)).inf (fun p => A p.1 p.2)
-
-variable (w m) in
-def ACT (dL : Bool) (n : ℕ) : ℕ :=
-  ((univ.filter (fun A : Fin w → Fin n → Fin (m + 1) => sortedT dL A)).image (minT nb)).card
-
-def tau {n : ℕ} (A : Fin w → Fin n → Fin (m + 1)) : Fin n → Ltr w m := fun t s => A s t
-
-theorem tau_inj {n : ℕ} : Function.Injective (tau (w := w) (m := m) (n := n)) := by
-  intro A B h; funext s t; exact congrFun (congrFun h t) s
-
-theorem Fmin_tau {n : ℕ} (A : Fin w → Fin n → Fin (m + 1)) :
-    Fmin (nbT nb) (tau A) = tau (minT nb A) := by
-  funext t s
-  simp only [Fmin, tau, minT, nbT]
-  apply le_antisymm
-  · apply Finset.le_inf; rintro ⟨i, j⟩ hp
-    exact Finset.inf_le (b := (j, i)) (Finset.mem_filter.2 ⟨Finset.mem_univ _, (Finset.mem_filter.1 hp).2⟩)
-  · apply Finset.le_inf; rintro ⟨j, i⟩ hp
-    exact Finset.inf_le (b := (i, j)) (Finset.mem_filter.2 ⟨Finset.mem_univ _, (Finset.mem_filter.1 hp).2⟩)
-
-theorem ACT_eq (dL : Bool) (n : ℕ) : ACT w m nb dL n = AC w m (nbT nb) dL true n := by
-  unfold ACT AC
-  rw [← Finset.card_image_of_injective _ tau_inj, Finset.image_image]
-  have h1 : (tau ∘ minT nb : (Fin w → Fin n → Fin (m + 1)) → Fin n → Ltr w m) =
-      Fmin (nbT nb) ∘ tau := by funext A; exact (Fmin_tau nb A).symm
-  rw [h1, ← Finset.image_image]
-  congr 2
-  ext W
-  simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
-  constructor
-  · rintro ⟨A, ⟨h1, h2⟩, rfl⟩
-    exact ⟨h2, h1⟩
-  · rintro ⟨h1, h2⟩
-    exact ⟨fun s t => W t s, ⟨h2, h1⟩, rfl⟩
-
 end Transpose
 
 end MinNbLib
-
 
 namespace OMA.P_oeis_a219349
 
@@ -1189,7 +1142,6 @@ theorem hV : checkV 3 1 nxT 25 vecT = true :=
 
 theorem hU : checkU stT 25 vecT 5 4 = true := by decide +kernel
 
-theorem v0 : a 0 = 1 := by rw [a_eq, AC_vals hnb hT vecT hV 0 (by decide)]; decide +kernel
 theorem v1 : a 1 = 3 := by rw [a_eq, AC_vals hnb hT vecT hV 1 (by decide)]; decide +kernel
 theorem v2 : a 2 = 3 := by rw [a_eq, AC_vals hnb hT vecT hV 2 (by decide)]; decide +kernel
 theorem v3 : a 3 = 8 := by rw [a_eq, AC_vals hnb hT vecT hV 3 (by decide)]; decide +kernel
@@ -1198,9 +1150,6 @@ theorem v5 : a 5 = 27 := by rw [a_eq, AC_vals hnb hT vecT hV 5 (by decide)]; dec
 theorem v6 : a 6 = 46 := by rw [a_eq, AC_vals hnb hT vecT hV 6 (by decide)]; decide +kernel
 theorem v7 : a 7 = 76 := by rw [a_eq, AC_vals hnb hT vecT hV 7 (by decide)]; decide +kernel
 theorem v8 : a 8 = 122 := by rw [a_eq, AC_vals hnb hT vecT hV 8 (by decide)]; decide +kernel
-theorem v9 : a 9 = 190 := by rw [a_eq, AC_vals hnb hT vecT hV 9 (by decide)]; decide +kernel
-theorem v10 : a 10 = 287 := by rw [a_eq, AC_vals hnb hT vecT hV 10 (by decide)]; decide +kernel
-
 theorem hrec (n : ℕ) (hn : 4 ≤ n) :
     ∑ i ∈ range (5 + 1), (-1) ^ i * ((5 : ℕ).choose i : ℤ) * (a (n + 5 - i) : ℤ) = 0 := by
   have := rec_tables hnb hT hL vecT hV 5 4 hU n hn
@@ -1222,7 +1171,7 @@ theorem rec (n : ℕ) (hn : 8 < n) : (a n : ℤ) = 5 * a (n - 1) - 10 * a (n - 2
   · have := hrec (n - 5) (by omega)
     have e0 : n - 5 + 5 = n := by omega
     simp only [e0] at this
-    simp only [Finset.sum_range_succ, Finset.sum_range_zero] at this
+    simp only [Finset.sum_range_succ, sum_range_zero] at this
     norm_num [Nat.choose] at this
     linarith
   · omega

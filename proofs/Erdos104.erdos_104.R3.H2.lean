@@ -1,7 +1,6 @@
 import OMAReductions.R_Erdos104_erdos_104_R3
 
 -- Problem: Erdős 104, non-antipodal core rigidity (R3.H2)
--- Credit: @steves83
 -- M3F1570 formulated this auxiliary step. The design-matrix method is due to
 -- Dvir, Garg, Oliveira and Solymosi. Here log row weights and explicit
 -- two-column orthogonalization give the rank bound used in the proof.
@@ -270,8 +269,8 @@ theorem many_light (p : α) (hp : p ∈ P) (T : ℕ) (η : ℝ)
     _ ≤ H.card*(η*T) := mul_le_mul_of_nonneg_left hT (Nat.cast_nonneg _)
     _ = η*(H.card*T) := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_left hH hη
-  have hsum' : ((light P C R p T).card : ℝ) + H.card = (C.filter (R p)).card := by
-    exact_mod_cast hsum
+  have hsum' : ((light P C R p T).card : ℝ) + H.card = (C.filter (R p)).card :=
+    mod_cast hsum
   linarith only [hHH,hsum',hdeg]
 
 /-- A set of owned rows all containing two specified marks, whose common centers
@@ -529,7 +528,7 @@ theorem trace_sq_le_rank_mul_trace_mul_self
     intro i
     split <;> norm_num
   simp only [h1, h2] at hc
-  rw [Finset.sum_boole] at hc
+  rw [sum_boole] at hc
   rw [hsq, hG.trace_eq_sum_eigenvalues, hG.rank_eq_card_non_zero_eigs]
   simpa [Fintype.card_subtype] using hc
 
@@ -543,12 +542,12 @@ theorem gram_trace_sq_le_rank_mul_frobenius_sq
     intro i j
     simp [Matrix.mul_apply, mul_comm]
   have h := trace_sq_le_rank_mul_trace_mul_self (Wᵀ * W) hsym
-  rw [Matrix.rank_transpose_mul_self] at h
+  rw [rank_transpose_mul_self] at h
   convert h using 2
-  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply]
-  apply Finset.sum_congr rfl
+  simp only [trace, diag_apply, Matrix.mul_apply]
+  apply sum_congr rfl
   intro i _
-  apply Finset.sum_congr rfl
+  apply sum_congr rfl
   intro j _
   simpa only [sq, Matrix.mul_apply] using congrArg (fun a => (Wᵀ * W) i j * a) (hh i j).symm
 
@@ -569,22 +568,22 @@ theorem sum_sq_le_overlap {t : ℕ} (s : Finset ρ) (u : ρ → ℝ)
     (∑ r, u r)^2 ≤ (t : ℝ) * ∑ r, u r ^ 2 := by
   classical
   have hs : ∑ r ∈ s, u r = ∑ r, u r :=
-    Finset.sum_subset (Finset.subset_univ s) (fun r _ hr => hzero r hr)
+    sum_subset (Finset.subset_univ s) (fun r _ hr => hzero r hr)
   have hs2 : ∑ r ∈ s, u r ^ 2 = ∑ r, u r ^ 2 :=
-    Finset.sum_subset (Finset.subset_univ s) (fun r _ hr => by simp [hzero r hr])
+    sum_subset (Finset.subset_univ s) (fun r _ hr => by simp [hzero r hr])
   have h := sum_mul_sq_le_sq_mul_sq s (fun _ => (1 : ℝ)) u
   simp only [one_mul, one_pow, sum_const, nsmul_one, hs, hs2] at h
   exact h.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hcard)
-    (Finset.sum_nonneg fun i _ => sq_nonneg (u i)))
+    (sum_nonneg fun i _ => sq_nonneg (u i)))
 
 private theorem sumRotate (f : ι → κ → ρ → ℝ) :
     (∑ a, ∑ b, ∑ r, f a b r) = ∑ r, ∑ a, ∑ b, f a b r := by
   calc
     _ = ∑ a, ∑ r, ∑ b, f a b r := by
-      apply Finset.sum_congr rfl
+      apply sum_congr rfl
       intro a _
-      exact Finset.sum_comm
-    _ = _ := Finset.sum_comm
+      exact sum_comm
+    _ = _ := sum_comm
 
 /-- The squared Frobenius norm of one off-diagonal Gram block. -/
 theorem gram_block_le_overlap {t : ℕ} (s : Finset ρ)
@@ -595,9 +594,9 @@ theorem gram_block_le_overlap {t : ℕ} (s : Finset ρ)
   classical
   calc
     _ ≤ ∑ a, ∑ b, (t : ℝ) * ∑ r, (u r a * v r b)^2 := by
-      apply Finset.sum_le_sum
+      apply sum_le_sum
       intro a _
-      apply Finset.sum_le_sum
+      apply sum_le_sum
       intro b _
       exact sum_sq_le_overlap s _ hcard (fun r hr => hzero r hr a b)
     _ = (t : ℝ) * ∑ a, ∑ b, ∑ r, u r a ^ 2 * v r b ^ 2 := by
@@ -605,67 +604,6 @@ theorem gram_block_le_overlap {t : ℕ} (s : Finset ρ)
     _ = (t : ℝ) * ∑ r, ∑ a, ∑ b, u r a ^ 2 * v r b ^ 2 := by
       rw [sumRotate (fun a b r => u r a ^ 2 * v r b ^ 2)]
     _ = _ := by simp_rw [Finset.sum_mul, Finset.mul_sum]
-
-/-- For any normalized row supported on at most three blocks, its ordered
-cross-products have mass at most two thirds. -/
-theorem row_cross_sum_le_two_thirds [DecidableEq ι] (s : Finset ι) (w : ι → ℝ)
-    (hsize : s.card ≤ 3) (hzero : ∀ i ∉ s, w i = 0) (hone : ∑ i, w i = 1) :
-    (∑ i, ∑ j ∈ univ.erase i, w i * w j) ≤ 2 / 3 := by
-  classical
-  have hbound := sum_sq_le_overlap s w hsize hzero
-  rw [hone] at hbound
-  have hterm (i : ι) :
-      (∑ j ∈ univ.erase i, w i * w j) + w i ^ 2 = w i := by
-    calc
-      _ = ∑ j, w i * w j := by
-        simpa only [pow_two] using
-          (Finset.sum_erase_add (univ : Finset ι) (fun j => w i * w j) (mem_univ i))
-      _ = _ := by rw [← Finset.mul_sum, hone, mul_one]
-  have hsplit :
-      (∑ i, ∑ j ∈ univ.erase i, w i * w j) + ∑ i, w i ^ 2 = 1 := by
-    rw [← Finset.sum_add_distrib]
-    simpa only [hterm] using hone
-  norm_num at hbound
-  linarith
-
-/-- Total off-diagonal mass of the Gram matrix of a row-normalized block
-matrix, under the row-width and column-overlap assumptions. -/
-theorem gram_off_diagonal_mass {J : Type*} [Fintype J] [DecidableEq J]
-    (w : ρ → J → ι → ℝ) (S : ρ → Finset J) (T : J → J → Finset ρ) {t : ℕ}
-    (width : ∀ r, (S r).card ≤ 3)
-    (rowZero : ∀ r j, j ∉ S r → ∀ a, w r j a = 0)
-    (normRow : ∀ r, ∑ j, ∑ a, (w r j a)^2 = 1)
-    (overlap : ∀ j l, j ≠ l → (T j l).card ≤ t)
-    (pairZero : ∀ j l, j ≠ l → ∀ r ∉ T j l, ∀ a b, w r j a * w r l b = 0) :
-    (∑ j, ∑ l ∈ univ.erase j, ∑ a, ∑ b, (∑ r, w r j a * w r l b)^2) ≤
-      (t : ℝ) * (Fintype.card ρ : ℝ) * (2 / 3) := by
-  classical
-  let x (r : ρ) (j : J) := ∑ a, (w r j a)^2
-  have hr (r : ρ) : (∑ j, ∑ l ∈ univ.erase j, x r j * x r l) ≤ (2/3 : ℝ) :=
-    row_cross_sum_le_two_thirds (S r) (x r) (width r)
-      (fun j hj => by simp [x, rowZero r j hj]) (normRow r)
-  have hp (j l : J) (h : j ≠ l) :=
-    gram_block_le_overlap (T j l) (fun r => w r j) (fun r => w r l)
-      (overlap j l h) (pairZero j l h)
-  have hswap (j : J) :
-      (∑ l ∈ univ.erase j, ∑ r, x r j * x r l) =
-        ∑ r, ∑ l ∈ univ.erase j, x r j * x r l := Finset.sum_comm
-  calc
-    _ ≤ ∑ j, ∑ l ∈ univ.erase j, (t : ℝ) * ∑ r, x r j * x r l := by
-      apply Finset.sum_le_sum
-      intro j _
-      apply Finset.sum_le_sum
-      intro l hlj
-      exact hp j l (Finset.ne_of_mem_erase hlj).symm
-    _ = (t : ℝ) * ∑ j, ∑ l ∈ univ.erase j, ∑ r, x r j * x r l := by
-      simp_rw [Finset.mul_sum]
-    _ = (t : ℝ) * ∑ r, ∑ j, ∑ l ∈ univ.erase j, x r j * x r l := by
-      simp_rw [hswap]
-      congr 1
-      exact Finset.sum_comm
-    _ ≤ (t : ℝ) * ∑ _ : ρ, (2/3 : ℝ) :=
-      mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun r _ => hr r) (by positivity)
-    _ = _ := by simp [mul_assoc]
 
 end Erdos104Rank
 end
@@ -682,11 +620,11 @@ private theorem split_blocks {J : Type*} [Fintype J] [DecidableEq J]
       (∑ j, ∑ a : Fin 2, ∑ b : Fin 2, f (j,a) (j,b)) +
         ∑ j, ∑ l ∈ univ.erase j, ∑ a : Fin 2, ∑ b : Fin 2, f (j,a) (l,b) := by
   simp_rw [Fintype.sum_prod_type]
-  rw [← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
+  rw [← sum_add_distrib]
+  apply sum_congr rfl
   intro j _
-  rw [Finset.sum_comm (f := fun a l => ∑ b : Fin 2, f (j,a) (l,b)), add_comm]
-  exact (Finset.sum_erase_add _ (fun l => ∑ a : Fin 2, ∑ b : Fin 2, f (j,a) (l,b)) (mem_univ j)).symm
+  rw [sum_comm (f := fun a l => ∑ b : Fin 2, f (j,a) (l,b)), add_comm]
+  exact (sum_erase_add _ (fun l => ∑ a : Fin 2, ∑ b : Fin 2, f (j,a) (l,b)) (mem_univ j)).symm
 
 /-- Exact whitening endgame. The two columns within every block are orthonormal;
 every row has squared length at most 4/h, with finite overlap between blocks. -/
@@ -704,7 +642,7 @@ theorem rank_defect_of_whitened
   let n : ℝ := Fintype.card J
   let G := Wᵀ * W
   let x (r : ρ) (j : J) := ∑ a, W r (j,a)^2
-  have hxn (r : ρ) (j : J) : 0 ≤ x r j := Finset.sum_nonneg fun a _ => sq_nonneg _
+  have hxn (r : ρ) (j : J) : 0 ≤ x r j := sum_nonneg fun a _ => sq_nonneg _
   have g (j l : J) (a b : Fin 2) : G (j,a) (l,b) = ∑ r, W r (j,a)*W r (l,b) := rfl
   have gd (j : J) (a : Fin 2) : G (j,a) (j,a) = 1 := by
     simpa only [g, sq] using unitCol j a
@@ -719,43 +657,43 @@ theorem rank_defect_of_whitened
     simp [Fin.sum_univ_two, gd, go, gor, n, mul_comm] <;> ring
   have hxsum : (∑ r, ∑ j, x r j) = 2*n := by
     calc
-      _ = ∑ j, ∑ r, x r j := Finset.sum_comm
+      _ = ∑ j, ∑ r, x r j := sum_comm
       _ = ∑ j, ∑ a, ∑ r, W r (j,a)^2 := by
-        apply Finset.sum_congr rfl
+        apply sum_congr rfl
         intro j _
-        exact Finset.sum_comm
+        exact sum_comm
       _ = _ := by simp [unitCol, n, mul_comm]
   have hrow (r : ρ) : (∑ j, ∑ l ∈ univ.erase j, x r j * x r l) ≤
       (4/h) * ∑ j, x r j := by
     calc
       _ ≤ ∑ j, ∑ l, x r j * x r l := by
-        apply Finset.sum_le_sum
+        apply sum_le_sum
         intro j _
-        apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.erase_subset _ _)
+        apply sum_le_sum_of_subset_of_nonneg (erase_subset _ _)
         intro l _ _
         exact mul_nonneg (hxn _ _) (hxn _ _)
       _ = (∑ j, x r j) * (∑ j, x r j) := by simp_rw [Finset.sum_mul, Finset.mul_sum]
-      _ ≤ _ := mul_le_mul_of_nonneg_right (rowMass r) (Finset.sum_nonneg fun j _ => hxn _ _)
+      _ ≤ _ := mul_le_mul_of_nonneg_right (rowMass r) (sum_nonneg fun j _ => hxn _ _)
   have hswap (j : J) : (∑ l ∈ univ.erase j, ∑ r, x r j * x r l) =
-      ∑ r, ∑ l ∈ univ.erase j, x r j * x r l := Finset.sum_comm
+      ∑ r, ∑ l ∈ univ.erase j, x r j * x r l := sum_comm
   have ho : (∑ j, ∑ l ∈ univ.erase j, ∑ a : Fin 2, ∑ b : Fin 2, G (j,a) (l,b)^2) ≤
       (t : ℝ)*(4/h)*(2*n) := by
     calc
       _ ≤ ∑ j, ∑ l ∈ univ.erase j, (t : ℝ) * ∑ r, x r j * x r l := by
-        apply Finset.sum_le_sum
+        apply sum_le_sum
         intro j _
-        apply Finset.sum_le_sum
+        apply sum_le_sum
         intro l hl
-        have hjl := (Finset.ne_of_mem_erase hl).symm
+        have hjl := (ne_of_mem_erase hl).symm
         exact gram_block_le_overlap (T j l) (fun r => fun a => W r (j,a))
           (fun r => fun b => W r (l,b)) (overlap j l hjl) (pairZero j l hjl)
       _ = (t : ℝ)* ∑ j, ∑ r, ∑ l ∈ univ.erase j, x r j * x r l := by
         simp_rw [← hswap, Finset.mul_sum]
       _ = (t : ℝ)* ∑ r, ∑ j, ∑ l ∈ univ.erase j, x r j * x r l := by
         congr 1
-        exact Finset.sum_comm
+        exact sum_comm
       _ ≤ (t : ℝ) * ∑ r, (4/h)* ∑ j, x r j :=
-        mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun r _ => hrow r) (by positivity)
+        mul_le_mul_of_nonneg_left (sum_le_sum fun r _ => hrow r) (by positivity)
       _ = _ := by rw [← Finset.mul_sum, hxsum, mul_assoc]
   have hsum : (∑ i, ∑ b, G i b^2) ≤ 2*n + (t : ℝ)*(4/h)*(2*n) := by
     rw [split_blocks (fun i b => G i b^2), hd]
@@ -817,9 +755,9 @@ lemma halve_total [DecidableEq R] (B : J → R → R → ℝ) (w : R → ℝ)
     · subst r; simp [halfAt, hs]; ring
     · subst s; simp [halfAt, hr]; rw [symm j i r]; ring
     · simp [halfAt, hr, hs]
-  simp only [total, mass, step, Finset.sum_sub_distrib, Finset.sum_ite_irrel,
-    Finset.sum_const_zero, Finset.sum_ite_eq', Finset.mem_univ, if_true,
-    ← Finset.sum_div]
+  simp only [total, mass, step, Finset.sum_sub_distrib, sum_ite_irrel,
+    sum_const_zero, sum_ite_eq', Finset.mem_univ, if_true,
+    ← sum_div]
   ring
 
 lemma owner_lower {h : ℕ} (B : J → Rows J h → Rows J h → ℝ)
@@ -829,9 +767,9 @@ lemma owner_lower {h : ℕ} (B : J → Rows J h → Rows J h → ℝ)
     B j ((j,b),0) ((j,b),1) * w ((j,b),0) * w ((j,b),1) ≤ total B w j := by
   have nn (i s) : 0 ≤ B j i s * w i * w s :=
     mul_nonneg (mul_nonneg (hn j i s) (hw i).le) (hw s).le
-  exact (Finset.single_le_sum (f := fun s => B j ((j,b),0) s * w ((j,b),0) * w s)
+  exact (single_le_sum (f := fun s => B j ((j,b),0) s * w ((j,b),0) * w s)
     (fun s _ => nn _ s) (mem_univ ((j,b),1))).trans
-    (Finset.single_le_sum (f := mass B w j)
+    (single_le_sum (f := mass B w j)
       (fun r _ => sum_nonneg fun s _ => nn r s) (mem_univ ((j,b),0)))
 
 lemma log_lower {h : ℕ} (B : J → Rows J h → Rows J h → ℝ)
@@ -905,8 +843,8 @@ theorem exists_weights {h : ℕ} (hh : 0 < h)
       halve_total B u.val hs hd j i
     apply (Real.log_le_sub_one_of_pos (div_pos (pos v j) (pos u j))).trans
     rw [ht,sub_div,div_self (pos u j).ne']; linarith
-  have sumle := Finset.sum_le_sum (s := Finset.univ) (fun j _ => hj j)
-  simp only [Finset.sum_sub_distrib, Finset.sum_neg_distrib] at sumle
+  have sumle := sum_le_sum (s := Finset.univ) (fun j _ => hj j)
+  simp only [Finset.sum_sub_distrib, sum_neg_distrib] at sumle
   have nc := near v
   change (h:ℝ)*_ - _ - 1 ≤ (h:ℝ) * _ - ∑ r, Real.log (halfAt u.val i r) at nc
   rw [log_half_sum u.val u.property i] at nc
@@ -916,7 +854,6 @@ theorem exists_weights {h : ℕ} (hh : 0 < h)
   simp_rw [mul_div_assoc]
   rw [← Finset.mul_sum, le_div_iff₀ hr]
   linarith
-
 
 end H2Weights
 end
@@ -932,8 +869,8 @@ variable {ρ : Type*} [Fintype ρ]
 private theorem lin_sq_sum (u v : ρ → ℝ) (a b : ℝ) :
     (∑ r, (a*u r + b*v r)^2) =
     a^2*(∑ r, u r^2) + (2*a*b)*(∑ r, u r*v r)+b^2*∑ r, v r^2 := by
-  simp_rw [Finset.mul_sum, ← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
+  simp_rw [Finset.mul_sum, ← sum_add_distrib]
+  apply sum_congr rfl
   intro r _
   ring
 
@@ -959,18 +896,18 @@ theorem whiten_two_columns (u v : ρ → ℝ)
     rw [show (∑ i, v i*u i) = C by simp [C, mul_comm]] at h
     dsimp only [U,V]
     convert h using 1
-    · apply Finset.sum_congr rfl
+    · apply sum_congr rfl
       intro i _
       ring
     · ring
   have dsum : (∑ r, ∑ s, (u r*v s-v r*u s)^2) = 2*Z := by
-    simp_rw [ds, Finset.sum_add_distrib, Finset.sum_sub_distrib,
+    simp_rw [ds, sum_add_distrib, Finset.sum_sub_distrib,
       ←Finset.sum_mul, ←Finset.mul_sum]
     change U*V-2*C*C+V*U=2*Z
     dsimp [Z]; ring
   have hz : 0 < Z := by linarith [dsum, hpos]
   have hu : 0 < U := by
-    have hn : 0 ≤ U := Finset.sum_nonneg fun r _ => sq_nonneg _
+    have hn : 0 ≤ U := sum_nonneg fun r _ => sq_nonneg _
     by_contra! he
     have e := le_antisymm he hn
     dsimp only [Z] at hz
@@ -994,22 +931,22 @@ theorem whiten_two_columns (u v : ρ → ℝ)
   · intro a
     fin_cases a
     · change (∑ r, w r 0 ^ 2) = 1
-      simp_rw [w0, div_pow, ←Finset.sum_div, su]; exact div_self hu.ne'
+      simp_rw [w0, div_pow, ←sum_div, su]; exact div_self hu.ne'
     · change (∑ r, w r 1 ^ 2) = 1
-      simp_rw [w1, div_pow, ←Finset.sum_div, sd]
+      simp_rw [w1, div_pow, ←sum_div, sd]
       rw [lin_sq_sum u v (-C) U, div_eq_one_iff_eq (mul_ne_zero hu.ne' hz.ne')]
       change (-C)^2*U + 2*(-C)*U*C + U^2*V = U*Z
       dsimp [Z]; ring
   constructor
   · change (∑ r, w r 0*w r 1)=0
-    simp_rw [w0,w1,div_mul_div_comm,←Finset.sum_div]
+    simp_rw [w0,w1,div_mul_div_comm,←sum_div]
     have h : (∑ r, u r * (-(C)*u r+U*v r)) = 0 := by
       calc
         _ = ∑ r, ((-C)*u r^2+U*(u r*v r)) := by
-          apply Finset.sum_congr rfl
+          apply sum_congr rfl
           intro r _
           ring
-        _ = _ := by rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]; change -C*U + U*C = 0; ring
+        _ = _ := by rw [sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]; change -C*U + U*C = 0; ring
     rw [h,zero_div]
   · intro r
     change w r 0^2 + w r 1^2 = _
@@ -1066,10 +1003,10 @@ theorem rank_transform_le (A : Matrix R (J × E) ℝ) (v : R → ℝ)
   have mat : transform A v T = Matrix.diagonal v * (A * B) := by
     ext r c
     rcases c with ⟨j,a⟩
-    simp [transform, Matrix.diagonal_apply, ite_mul, Matrix.mul_apply, B,
-      Fintype.sum_prod_type, mul_ite, Finset.sum_ite_irrel]
+    simp [transform, diagonal_apply, ite_mul, Matrix.mul_apply, B,
+      Fintype.sum_prod_type, mul_ite, sum_ite_irrel]
   rw [mat]
-  exact (Matrix.rank_mul_le_right _ _).trans (Matrix.rank_mul_le_left _ _)
+  exact (rank_mul_le_right _ _).trans (rank_mul_le_left _ _)
 
 omit [Fintype R] [Fintype J] in
 theorem zero_transform (A : Matrix R (J × E) ℝ) (v : R → ℝ)
@@ -1151,7 +1088,7 @@ theorem h2_of_rows_rank (rows : DenseRows) (rank : OwnerRank) : H2 := by
     exact_mod_cast hp
   have hsize : 32 ≤ η * (P.card : ℝ) := by
     have hh : ⌈32 / η⌉₊ ≤ P.card := by dsimp [N] at hN; omega
-    have h' : (⌈32 / η⌉₊ : ℝ) ≤ (P.card : ℝ) := by exact_mod_cast hh
+    have h' : (⌈32 / η⌉₊ : ℝ) ≤ (P.card : ℝ) := mod_cast hh
     have := (div_le_iff₀ hη).mp ((Nat.le_ceil (32 / η)).trans h')
     linarith
   have hT : 4 ≤ η * (T : ℝ) := by
@@ -1171,7 +1108,7 @@ theorem h2_of_rows_rank (rows : DenseRows) (rank : OwnerRank) : H2 := by
   have hid : A.rank + Module.finrank ℝ W = 2 * P.card := by
     simpa [W] using rank_and_kernel A
   have hid' : (Module.finrank ℝ W : ℝ) = 2 * P.card - A.rank := by
-    have he : (A.rank : ℝ) + Module.finrank ℝ W = 2 * P.card := by exact_mod_cast hid
+    have he : (A.rank : ℝ) + Module.finrank ℝ W = 2 * P.card := mod_cast hid
     linarith
   have hne : 0 ≤ (Module.finrank ℝ W : ℝ) := by positivity
   have hr' : (Module.finrank ℝ W : ℝ) * h ≤ 8 * ((2*T : ℕ) : ℝ) * P.card := by
@@ -1232,7 +1169,7 @@ theorem owner_rank : OMA104Glue.OwnerRank := by
   have rowMass r : (∑ j, ∑ a, W r (j,a)^2) ≤ 4/(h:ℝ) := by
     calc
       _ = ∑ j, 2 * H2Weights.mass B w j r / H2Weights.total B w j := by
-        apply Finset.sum_congr rfl
+        apply sum_congr rfl
         intro j _
         rw [Fin.sum_univ_two]
         exact (hT j).2.2 r
@@ -1243,14 +1180,14 @@ theorem owner_rank : OMA104Glue.OwnerRank := by
       W r (j,a) * W r (l,b) = 0 := by
     by_cases first : ∃ c, A r (j,c) ≠ 0
     · have hzero (c : Fin 2) : A r (l,c) = 0 := by
-        by_contra bad; exact hr (Finset.mem_filter.mpr ⟨Finset.mem_univ _,first,⟨c,bad⟩⟩)
+        by_contra bad; exact hr (mem_filter.mpr ⟨Finset.mem_univ _,first,⟨c,bad⟩⟩)
       exact mul_eq_zero_of_right _ (H2BlockMap.zero_transform A _ T r l hzero b)
     · push Not at first
       exact mul_eq_zero_of_left (H2BlockMap.zero_transform A _ T r j first a) _
   have bound := Erdos104Rank.rank_defect_of_whitened W S
     (Nat.cast_pos.mpr hh) unitCol orthCol rowMass overlap zeros
   have hle := H2BlockMap.rank_transform_le A (fun r => Real.sqrt (w r)) T
-  have hle' : (W.rank : ℝ) ≤ A.rank := by exact_mod_cast hle
+  have hle' : (W.rank : ℝ) ≤ A.rank := mod_cast hle
   exact (mul_le_mul_of_nonneg_right (sub_le_sub_left hle' _) (Nat.cast_nonneg h)).trans bound
 end H2Finish
 end
