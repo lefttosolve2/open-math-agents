@@ -1,58 +1,41 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R5_H3_R2_H2_R1
 
-lemma step (a k : ℕ) (ha : 5 ≤ a) (hk : 2 ≤ k) :
-    (1 + 1 / (a : ℚ) ^ k) * (5 * ((a : ℚ) - 1) / (4 * a)) ≤ 5 * a / (4 * (a + 1)) := by
-  have ha' : (5 : ℚ) ≤ a := by exact_mod_cast ha
-  have h2 : (a : ℚ) ^ 2 ≤ (a : ℚ) ^ k := pow_le_pow_right₀ (by linarith) hk
-  have hp : (0 : ℚ) < (a : ℚ) ^ 2 := by positivity
-  have h3 : 1 / (a : ℚ) ^ k ≤ 1 / (a : ℚ) ^ 2 := one_div_le_one_div_of_le hp h2
-  have h4 : (0 : ℚ) ≤ 5 * ((a : ℚ) - 1) / (4 * a) := by
-    apply div_nonneg <;> nlinarith
-  calc (1 + 1 / (a : ℚ) ^ k) * (5 * ((a : ℚ) - 1) / (4 * a))
-      ≤ (1 + 1 / (a : ℚ) ^ 2) * (5 * ((a : ℚ) - 1) / (4 * a)) := by gcongr
-    _ ≤ 5 * a / (4 * (a + 1)) := by
-      have ha0 : (a : ℚ) ≠ 0 := by positivity
-      rw [show (1 + 1 / (a : ℚ) ^ 2) * (5 * ((a : ℚ) - 1) / (4 * a))
-          = 5 * ((a : ℚ) ^ 2 + 1) * (a - 1) / (4 * a ^ 3) by field_simp,
-        div_le_div_iff₀ (by positivity) (by positivity)]
-      nlinarith [sq_nonneg (a : ℚ)]
-
-lemma bound (S : Finset ℕ) (e : ℕ → ℕ) (h : ∀ p ∈ S, 5 ≤ p ∧ 2 ≤ e p) :
-    ∀ m : ℕ, 4 ≤ m → (∀ p ∈ S, p ≤ m) →
-      (∏ p ∈ S, (1 + 1 / (p : ℚ) ^ e p)) ≤ 5 * m / (4 * (m + 1)) := by
-  induction S using Finset.induction_on_max with
-  | empty =>
-    intro m hm _
-    have : (4 : ℚ) ≤ m := by exact_mod_cast hm
-    rw [Finset.prod_empty, le_div_iff₀ (by positivity)]
-    linarith
-  | insert a s hlt ih =>
-    intro m hm hle
-    have ha := h a (Finset.mem_insert_self a s)
-    have ham : a ≤ m := hle a (Finset.mem_insert_self a s)
-    have hs : ∀ p ∈ s, 5 ≤ p ∧ 2 ≤ e p := fun p hp => h p (Finset.mem_insert_of_mem hp)
-    have ih' := ih hs (a - 1) (by omega) (fun p hp => by have := hlt p hp; omega)
-    have hcast : ((a - 1 : ℕ) : ℚ) = (a : ℚ) - 1 := by
-      rw [Nat.cast_sub (by omega)]; simp
-    rw [hcast, sub_add_cancel] at ih'
-    rw [Finset.prod_insert (fun hm => lt_irrefl a (hlt a hm))]
-    have hpos : (0 : ℚ) ≤ 1 + 1 / (a : ℚ) ^ e a := by positivity
-    calc (1 + 1 / (a : ℚ) ^ e a) * ∏ p ∈ s, (1 + 1 / (p : ℚ) ^ e p)
-        ≤ (1 + 1 / (a : ℚ) ^ e a) * (5 * ((a : ℚ) - 1) / (4 * a)) :=
-          mul_le_mul_of_nonneg_left ih' hpos
-      _ ≤ 5 * a / (4 * (a + 1)) := step a (e a) ha.1 ha.2
-      _ ≤ 5 * m / (4 * (m + 1)) := by
-        have ham' : (a : ℚ) ≤ m := by exact_mod_cast ham
-        have : (5 : ℚ) ≤ a := by exact_mod_cast ha.1
-        rw [div_le_div_iff₀ (by positivity) (by positivity)]
-        nlinarith
-
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R5_H3_R2_H2_R1.H1 := by
   intro S e h
-  classical
-  let m := max 4 (S.sup id)
-  have := bound S e h m (le_max_left _ _) (fun p hp => le_trans (Finset.le_sup (f := id) hp) (le_max_right _ _))
-  refine this.trans ?_
-  have : (0 : ℚ) ≤ m := by positivity
-  rw [div_le_div_iff₀ (by positivity) (by norm_num)]
-  nlinarith
+  let N := max 4 (S.sup id)
+  have h1 : ∏ p ∈ S, (1 + 1 / (p : ℚ) ^ e p) ≤ ∏ p ∈ S, ((p : ℚ) ^ 2 / ((p - 1) * (p + 1))) :=
+    Finset.prod_le_prod (fun _ _ => by positivity) fun p hp => by
+      have ⟨hp5, he2⟩ := h p hp
+      have hpq : (5 : ℚ) ≤ p := by exact_mod_cast hp5
+      have hpow : 1 / (p : ℚ) ^ e p ≤ 1 / p ^ 2 :=
+        one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by linarith) he2)
+      have h2 : 1 + 1 / (p : ℚ) ^ 2 ≤ p ^ 2 / ((p - 1) * (p + 1)) := by
+        rw [add_div', div_le_div_iff₀] <;> nlinarith
+      linarith
+  have hsub : S ⊆ Finset.Icc 5 N := fun p hp =>
+    Finset.mem_Icc.mpr ⟨(h p hp).1, (Finset.le_sup (f := id) hp).trans (le_max_right _ _)⟩
+  have h2 : ∏ p ∈ S, ((p : ℚ) ^ 2 / ((p - 1) * (p + 1))) ≤
+      ∏ p ∈ Finset.Icc 5 N, ((p : ℚ) ^ 2 / ((p - 1) * (p + 1))) := by
+    rw [← Finset.prod_sdiff hsub]
+    have : 1 ≤ ∏ p ∈ Finset.Icc 5 N \ S, ((p : ℚ) ^ 2 / ((p - 1) * (p + 1))) :=
+      Finset.one_le_prod fun p hp => by
+        have : (5 : ℚ) ≤ p := by exact_mod_cast (Finset.mem_Icc.mp (Finset.mem_sdiff.mp hp).1).1
+        rw [one_le_div] <;> nlinarith
+    have : 0 ≤ ∏ p ∈ S, ((p : ℚ) ^ 2 / ((p - 1) * (p + 1))) :=
+      Finset.prod_nonneg fun p hp => by
+        have : (5 : ℚ) ≤ p := by exact_mod_cast (h p hp).1
+        exact div_nonneg (by positivity) (by nlinarith)
+    nlinarith
+  have htel : ∀ n : ℕ, ∏ p ∈ Finset.Icc 5 (n + 4), ((p : ℚ) ^ 2 / ((p - 1) * (p + 1))) =
+      (5 : ℚ) * (n + 4) / (4 * (n + 5)) := fun n => by
+    induction n with
+    | zero => norm_num
+    | succ n ih =>
+      rw [show n + 1 + 4 = n + 4 + 1 by omega, Finset.prod_Icc_succ_top (by omega), ih]
+      push_cast; rw [show (n : ℚ) + 4 + 1 - 1 = n + 4 by ring]; field_simp; ring
+  have h3 : ∏ p ∈ Finset.Icc 5 N, ((p : ℚ) ^ 2 / ((p - 1) * (p + 1))) =
+      (5 : ℚ) * ((N - 4 : ℕ) + 4) / (4 * ((N - 4 : ℕ) + 5)) := by
+    simpa [show N - 4 + 4 = N by omega] using htel (N - 4)
+  have h4 : (5 : ℚ) * ((N - 4 : ℕ) + 4) / (4 * ((N - 4 : ℕ) + 5)) ≤ 5 / 4 := by
+    rw [div_le_div_iff₀] <;> nlinarith
+  linarith [h1.trans h2]
