@@ -1,0 +1,13 @@
+import OMAReductions.R_oeis_a333472_R1
+import Mathlib
+namespace OMA.R_oeis_a333472_R1_H1_R1
+open OMA.S_oeis_a333472
+open PowerSeries
+def H1 : Prop := ∀ p : ℕ, p.Prime → 5 ≤ p → p = 5 → ∀ n k : ℕ, 0 < n → 0 < k → (p : ℤ) ^ (2 * k) ∣ A333472 (n * p ^ k) - A333472 (n * p ^ (k - 1))
+def H2 : Prop := ∀ p : ℕ, p.Prime → 5 ≤ p → p ≠ 5 → ∀ n k : ℕ, 0 < n → 0 < k → (p : ℤ) ^ (2 * k) ∣ A333472 (n * p ^ k) - A333472 (n * p ^ (k - 1))
+theorem main : H1 → H2 → OMA.R_oeis_a333472_R1.H1 := by
+  intro h1 h2 p hp h5
+  by_cases h : p = 5
+  · exact h1 p hp h5 h
+  · exact h2 p hp h5 h
+end OMA.R_oeis_a333472_R1_H1_R1
