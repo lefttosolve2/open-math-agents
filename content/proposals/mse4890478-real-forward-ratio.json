@@ -1,0 +1,18 @@
+{
+  "id": "mse4890478-real-forward-ratio",
+  "title": "A ratio limit from real-variable unit differences",
+  "statement": "Let $f,g:[0,\\infty)\\to\\mathbb R$. Suppose $f$ is bounded on every bounded open subinterval, $g$ is continuous and strictly increasing, and $g(x)\\to+\\infty$. If $\\lim_{x\\to\\infty}\\frac{f(x+1)-f(x)}{g(x+1)-g(x)}=\\ell$, must $\\lim_{x\\to\\infty}\\frac{f(x)}{g(x)}=\\ell$?",
+  "why_open": "The original question asks for the continuous increasing denominator case and clarifies in the discussion that the denominator tends to infinity. The linked earlier argument handles the denominator x.",
+  "references": [
+    "https://math.stackexchange.com/questions/4890478"
+  ],
+  "fields": [
+    "Real Functions",
+    "Analysis"
+  ],
+  "authors": [
+    "pie"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2024
+}
