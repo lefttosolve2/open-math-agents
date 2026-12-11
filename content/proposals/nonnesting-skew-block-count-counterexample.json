@@ -1,0 +1,18 @@
+{
+  "id": "nonnesting-skew-block-count-counterexample",
+  "title": "The common binomial sum for nonnesting words avoiding 1123 and 1322 or 1322 and 2113",
+  "statement": "For $n\\ge1$, let $c_n$ and $d_n$ count permutations of $\\{1,1,2,2,\\ldots,n,n\\}$ avoiding the pattern sets $\\{1123,1322,1221,2112\\}$ and $\\{1322,2113,1221,2112\\}$ respectively. An occurrence is an order-preserving subsequence, preserving equalities and strict comparisons of letters. The two shared patterns impose nonnesting. Decide whether $c_n=d_n=\\sum_{k=0}^n\\binom{n+k-1}{n}\\binom{k}{n-k}$ holds for every $n\\ge1$.",
+  "why_open": "Table 3 of Amya Luo’s thesis Pattern Avoidance in Nonnesting Permutations includes both sets in its shared A055834 entry, conjecturing the same binomial enumeration.",
+  "references": [
+    "https://math.dartmouth.edu/theses/undergrad/2024/Luo-thesis.pdf#page=16",
+    "https://oeis.org/A055834"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "authors": [
+    "Amya Luo"
+  ],
+  "year": 2024,
+  "proposer": "JJYYY-JJY"
+}
