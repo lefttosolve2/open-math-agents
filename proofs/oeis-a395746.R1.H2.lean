@@ -579,7 +579,6 @@ theorem all_but_least_mod_four {n : ℕ} (hn : Odd n) (he : Equations n)
     (min_exponent_even hn hp hmin hr)
     ((dvd_pow_self q hqr.ne').trans (pow_dvd_other hq hp hlt.ne' hr))
 
-
 /-- The exponential system when every prime factor is 1 modulo 4. -/
 def H1 : Prop :=
   ∀ n : ℕ, Odd n → 3 ≤ n.primeFactors.card → IsPrimePow (2 * n - 1) →
@@ -618,11 +617,6 @@ theorem main : H1 → H2 → OMA.R_oeis_a395746_R1.H2 := by
     · exact hlarge q hq hlt
   · exact h2 n hn hc hp hn3 he ⟨p, hp', by omega, hmin, hlarge⟩
 
-theorem remaining_iff : (H1 ∧ H2) ↔ OMA.R_oeis_a395746_R1.H2 :=
-  ⟨fun h => main h.1 h.2, fun h =>
-    ⟨fun n hn hc hp _ he _ => h n hn hc hp he,
-     fun n hn hc hp _ he _ => h n hn hc hp he⟩⟩
-
 end OMA.R_oeis_a395746_R1_H2_R1
 
 /-!
@@ -635,6 +629,7 @@ p-power in n. The equation at p forces that power to divide 1 or 3.
 -/
 
 namespace A395746LeastPrime
+open OMA.R_oeis_a395746_R1_H2_R1 (Equations pow_dvd_other prime_mem_of_dvd_shift odd_prime_gt_two anchor_bound erase_factor half_plus_one mod_four_of_even_shift)
 
 open Finset
 
@@ -752,149 +747,6 @@ private theorem transfer_power {p q r a : ℕ} (hp : p.Prime) (hp2 : 2 < p)
   rw [hp.pow_dvd_iff_le_factorization (by omega), Nat.factorization_def _ hp, ← hval,
     ← Nat.factorization_def _ hp, ← hp.pow_dvd_iff_le_factorization (by omega)]
   exact hpow
-
-private def Equations (n : ℕ) : Prop :=
-  ∀ p ∈ n.primeFactors, ∃ r : ℕ, 1 ≤ r ∧ p ^ n.factorization p * (p ^ r + 1) = 2 * n
-
-private theorem pow_dvd_other {n p q r : ℕ} (hp : p ∈ n.primeFactors)
-    (hq : q ∈ n.primeFactors) (hne : p ≠ q)
-    (h : q ^ n.factorization q * (q ^ r + 1) = 2 * n) :
-    p ^ n.factorization p ∣ q ^ r + 1 := by
-  have hc := Nat.coprime_pow_primes (n.factorization p) (n.factorization q)
-    (Nat.prime_of_mem_primeFactors hp) (Nat.prime_of_mem_primeFactors hq) hne
-  apply hc.dvd_of_dvd_mul_left
-  rw [h]
-  exact dvd_mul_of_dvd_right (Nat.ordProj_dvd n p) 2
-
-private theorem prime_mem_of_dvd_shift {n q r t : ℕ} (hn : Odd n)
-    (ht : t.Prime) (ht2 : 2 < t)
-    (h : q ^ n.factorization q * (q ^ r + 1) = 2 * n)
-    (hdiv : t ∣ q ^ r + 1) : t ∈ n.primeFactors := by
-  have huv : t ∣ 2 * n := h ▸ dvd_mul_of_dvd_right hdiv _
-  refine Nat.mem_primeFactors.mpr ⟨ht, (ht.dvd_mul.mp huv).resolve_left ?_, hn.pos.ne'⟩
-  exact fun hd => by have := Nat.le_of_dvd (by decide : 0 < 2) hd; omega
-
-private theorem odd_prime_gt_two {n p : ℕ} (hn : Odd n) (hp : p ∈ n.primeFactors) : 2 < p := by
-  have h₂ := (Nat.prime_of_mem_primeFactors hp).two_le
-  by_contra! h
-  have he : p = 2 := by omega
-  have hd := Nat.dvd_of_mem_primeFactors hp
-  subst p
-  exact (Nat.not_even_iff_odd.mpr hn) (even_iff_two_dvd.mpr hd)
-
-private theorem anchor_bound {n p c r : ℕ} {S : Finset ℕ}
-    (hn : Odd n) (hp : p ∈ n.primeFactors) (hr : 1 ≤ r) (hc : 1 ≤ c)
-    (hS : S.Nonempty) (hsub : S ⊆ n.primeFactors)
-    (hval : p ^ r + 1 = c * ∏ q ∈ S, q ^ n.factorization q)
-    (hlift : ∀ q ∈ S, p ^ n.factorization p ∣ q + 1) :
-    p ^ n.factorization p ∣ c - 1 ∨ p ^ n.factorization p ∣ c + 1 := by
-  classical
-  let a := n.factorization p
-  let m := p ^ a
-  have hp' := Nat.prime_of_mem_primeFactors hp
-  have hp2 := odd_prime_gt_two hn hp
-  have hcop : (2 : ℕ).Coprime m :=
-    (Nat.coprime_primes Nat.prime_two hp').mpr (by omega) |>.pow_right _
-  have hge : a ≤ r := by
-    obtain ⟨q, hq⟩ := hS
-    have hq' := Nat.prime_of_mem_primeFactors (hsub hq)
-    have hqpow : q ∣ q ^ n.factorization q :=
-      dvd_pow_self q (hq'.factorization_pos_of_dvd hn.pos.ne'
-        (Nat.dvd_of_mem_primeFactors (hsub hq))).ne'
-    have hdiv : q ∣ p ^ r + 1 := by
-      rw [hval]
-      exact dvd_mul_of_dvd_right
-        (hqpow.trans (Finset.dvd_prod_of_mem (fun j => j ^ n.factorization j) hq)) _
-    have hqeven : 2 ∣ q + 1 := by
-      have hod := Nat.odd_iff.mp (hq'.odd_of_ne_two (by
-        have := odd_prime_gt_two hn (hsub hq); omega))
-      exact Nat.dvd_of_mod_eq_zero (by omega)
-    have hbound := Nat.le_of_dvd (by omega : 0 < q + 1)
-      (hcop.mul_dvd_of_dvd_of_dvd hqeven (hlift q hq))
-    by_contra! hlt
-    have hpow : p ^ r < m := Nat.pow_lt_pow_right hp'.one_lt hlt
-    have hqle := Nat.le_of_dvd (by positivity : 0 < p ^ r + 1) hdiv
-    have hm : 1 < m := by
-      dsimp [m]
-      exact one_lt_pow₀ hp'.one_lt (by omega)
-    omega
-  have hzpow : (p : ZMod m) ^ r = 0 := by
-    exact_mod_cast ((ZMod.natCast_eq_zero_iff (p ^ r) m).mpr (pow_dvd_pow p hge))
-  have hzval : (1 : ZMod m) = (c : ZMod m) * ∏ q ∈ S, (q : ZMod m) ^ n.factorization q := by
-    have hh := congrArg (fun k : ℕ => (k : ZMod m)) hval
-    push_cast at hh
-    simpa [hzpow] using hh
-  have hzterms : ∀ q ∈ S, (q : ZMod m) = -1 := by
-    intro q hq
-    apply eq_neg_of_add_eq_zero_left
-    have hh := (ZMod.natCast_eq_zero_iff (q + 1) m).mpr (hlift q hq)
-    simpa using hh
-  rw [Finset.prod_congr rfl (fun q hq => congrArg (fun z : ZMod m =>
-    z ^ n.factorization q) (hzterms q hq)), Finset.prod_pow_eq_pow_sum] at hzval
-  rcases neg_one_pow_eq_or (ZMod m) (∑ q ∈ S, n.factorization q) with hs | hs
-  · simp only [hs, mul_one] at hzval
-    left
-    apply (ZMod.natCast_eq_zero_iff _ _).mp
-    rw [Nat.cast_sub hc, Nat.cast_one, ← hzval, sub_self]
-  · simp only [hs, mul_neg, mul_one] at hzval
-    right
-    apply (ZMod.natCast_eq_zero_iff _ _).mp
-    push_cast
-    rw [hzval, add_neg_cancel]
-
-private theorem erase_factor {n p : ℕ} (hp : p ∈ n.primeFactors) :
-    n = p ^ n.factorization p * ∏ q ∈ n.primeFactors.erase p, q ^ n.factorization q := by
-  conv_rhs => rw [mul_comm, Finset.prod_erase_mul _ _ hp]
-  exact Nat.prod_primeFactors_pow_factorization (Nat.mem_primeFactors.mp hp).2.2
-
-private theorem half_plus_one {n q r : ℕ} (hn : Odd n) (hq : q ∈ n.primeFactors)
-    (hr : Odd r) (he : q ^ n.factorization q * (q ^ r + 1) = 2 * n) :
-    ∃ d : ℕ, q + 1 = 2 * d ∧ d ∣ n ∧ d < q := by
-  have hp := Nat.prime_of_mem_primeFactors hq
-  have hq2 := odd_prime_gt_two hn hq
-  obtain ⟨d, hd⟩ : 2 ∣ q + 1 := by
-    simp only [Nat.dvd_iff_mod_eq_zero]
-    have := Nat.odd_iff.mp (hp.odd_of_ne_two (by omega))
-    omega
-  have hdiv : q + 1 ∣ 2 * n := by
-    rw [← he]
-    apply dvd_mul_of_dvd_right
-    simpa using hr.nat_add_dvd_pow_add_pow q 1
-  rw [hd] at hdiv
-  exact ⟨d, hd, (Nat.dvd_of_mul_dvd_mul_left (by decide) hdiv), by omega⟩
-
-private theorem mod_four_of_even_shift {t p r : ℕ} (ht : t.Prime) (ht2 : 2 < t)
-    (hr : Even r) (hd : t ∣ p ^ r + 1) : t % 4 = 1 := by
-  let _ : Fact t.Prime := ⟨ht⟩
-  let _ : NeZero (t : ℕ) := ⟨ht.ne_zero⟩
-  obtain ⟨k, hk⟩ := hr
-  let x : ZMod t := (p : ZMod t) ^ k
-  have hx : x ^ 2 = -1 := by
-    have h := (ZMod.natCast_eq_zero_iff (p ^ r + 1) t).mpr hd
-    apply eq_neg_of_add_eq_zero_left
-    push_cast at h
-    simpa [x, hk, pow_add, pow_two] using h
-  have hne : (-1 : ZMod t) ≠ 1 := by
-    intro h
-    have h' : (2 : ZMod t) = 0 := by linear_combination -h
-    have htd := (ZMod.natCast_eq_zero_iff 2 t).mp (by exact_mod_cast h')
-    have := Nat.le_of_dvd (by decide : 0 < 2) htd
-    omega
-  have hx4 : x ^ 4 = 1 := by rw [show 4 = 2 * 2 by decide, pow_mul, hx]; norm_num
-  have hxo : orderOf x = 4 := by
-    have hoa : orderOf x ∣ 4 := orderOf_dvd_of_pow_eq_one hx4
-    have hob : ¬ orderOf x ∣ 2 := fun h => hne (hx.symm.trans (orderOf_dvd_iff_pow_eq_one.mp h))
-    obtain ⟨j, hj, hje⟩ := (Nat.dvd_prime_pow Nat.prime_two (m := 2)).mp hoa
-    have hj2 : j = 2 := by
-      by_contra hh
-      apply hob
-      rw [hje, ← pow_one (2 : ℕ)]
-      exact pow_dvd_pow 2 (by omega)
-    simp [hje, hj2]
-  have hnonzero : x ≠ 0 := fun h => by rw [h] at hx4; norm_num at hx4
-  have hdiv : 4 ∣ t - 1 := hxo ▸ ZMod.orderOf_dvd_card_sub_one hnonzero
-  have := Nat.mod_eq_zero_of_dvd hdiv
-  omega
 
 theorem no_prime_one_mod {n p t : ℕ} (hn : Odd n) (he : Equations n)
     (hp : p ∈ n.primeFactors) (ht : t ∈ n.primeFactors) : t % p ≠ 1 := by
@@ -1085,7 +937,6 @@ theorem no_least_three_mod_four {n p : ℕ} (hn : Odd n)
   · have heq := (Nat.prime_dvd_prime_iff_eq hpp Nat.prime_three).mp (hdvd.trans h)
     exact hn3 (heq ▸ Nat.dvd_of_mem_primeFactors hp)
 
-
 end A395746LeastPrime
 
 /-- Renamed from `OMA.solution` in Air-crypto's closed PR #147495. -/
@@ -1124,6 +975,7 @@ Write `F = n ^ 2 * ∑ V_p` with `V_p = 4 * coeff x k / A ^ 2` (`value`, `total_
 -/
 
 namespace A395746LeastPrime
+open OMA.R_oeis_a395746_R1_H2_R1 (Equations pow_dvd_other prime_mem_of_dvd_shift odd_prime_gt_two anchor_bound erase_factor half_plus_one mod_four_of_even_shift)
 
 /-- The `p`-part `p ^ v_p(n)` of `n`. -/
 def part (n p : ℕ) := p ^ n.factorization p

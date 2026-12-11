@@ -3,10 +3,6 @@ open Nat Real List Set
 
 namespace OMA.S_oeis_a284655
 
-
-
-
-
 /-- The morphism applied twice. -/
 def tau : ℕ → List ℕ
   | 0 => [0, 1, 1, 0]
@@ -65,7 +61,7 @@ theorem len_iter (k : ℕ) : k + 1 ≤ (iter k).length := by
     omega
 
 /-- Every iterate long enough to contain position i agrees with the word there. -/
-theorem agree (K i : ℕ) (h1 : 1 ≤ i) (h2 : i ≤ (iter K).length) :
+theorem agree (K i : ℕ) (h2 : i ≤ (iter K).length := by omega) (h1 : 1 ≤ i := by omega) :
     A284653 i = (iter K).getD (i - 1) 0 := by
   unfold A284653
   rcases le_total i K with h | h
@@ -75,7 +71,7 @@ theorem agree (K i : ℕ) (h1 : 1 ≤ i) (h2 : i ≤ (iter K).length) :
   · obtain ⟨t, ht⟩ := iter_mono h
     rw [ht, getD_append _ _ _ _ (by omega)]
 
-theorem count_eq (K m : ℕ) (hm : m ≤ (iter K).length) :
+theorem count_eq (K m : ℕ) (hm : m ≤ (iter K).length := by omega) :
     count (fun i => 1 ≤ i ∧ A284653 i = 1) (m + 1) = ((iter K).take m).count 1 := by
   induction m with
   | zero => simp [count_succ]
@@ -83,7 +79,7 @@ theorem count_eq (K m : ℕ) (hm : m ≤ (iter K).length) :
     have hlt : m < (iter K).length := by omega
     rw [count_succ, ih (by omega), take_add_one, getElem?_eq_getElem hlt,
       Option.toList_some, count_append, count_singleton]
-    have hag := agree K (m + 1) (by omega) (by omega)
+    have hag := agree K (m + 1)
     rw [Nat.add_sub_cancel, List.getD_eq_getElem (iter K) 0 hlt] at hag
     by_cases h : (iter K)[m] = 1
     · simp [h, hag]
@@ -112,7 +108,7 @@ theorem infinite_pos : (ofPred (fun i => 1 ≤ i ∧ A284653 i = 1)).Infinite :=
       refine ⟨by omega, ?_⟩
       have hl : (iter (N + 1)).length = (t.flatMap tau).length + 4 := by
         rw [hsucc, length_append, hT]; rfl
-      rw [agree (N + 1) _ (by omega) (by omega), hsucc,
+      rw [agree (N + 1) _, hsucc,
         show (t.flatMap tau).length + 1 + 1 - 1 = (t.flatMap tau).length + 1 by omega,
         List.getD_append_right _ _ _ _ (by omega), Nat.add_sub_cancel_left, hT]
       rfl
@@ -125,7 +121,7 @@ theorem infinite_pos : (ofPred (fun i => 1 ≤ i ∧ A284653 i = 1)).Infinite :=
       refine ⟨by omega, ?_⟩
       have hl : (iter (N + 1)).length = (t.flatMap tau).length + 10 := by
         rw [hsucc, length_append, hT]; rfl
-      rw [agree (N + 1) _ (by omega) (by omega), hsucc,
+      rw [agree (N + 1) _, hsucc,
         show (t.flatMap tau).length + 0 + 1 - 1 = (t.flatMap tau).length + 0 by omega,
         List.getD_append_right _ _ _ _ (by omega), Nat.add_sub_cancel_left, hT]
       rfl
@@ -237,22 +233,8 @@ theorem E_1_9 : E [1, 0, 1, 1, 0, 0, 1, 1, 0] = Real.sqrt 3 * (5 : ℝ) - (9 : �
   push_cast
   ring
 
-theorem E_l0 : E [0] = Real.sqrt 3 * (0 : ℝ) - (1 : ℝ) := by
-  unfold E
-  rw [show ([0] : List ℕ).count 1 = 0 by decide,
-    show ([0] : List ℕ).length = 1 by rfl]
-  push_cast
-  ring
-
-theorem E_l1 : E [1] = Real.sqrt 3 * (1 : ℝ) - (1 : ℝ) := by
-  unfold E
-  rw [show ([1] : List ℕ).count 1 = 1 by decide,
-    show ([1] : List ℕ).length = 1 by rfl]
-  push_cast
-  ring
-
 theorem Etau0 : E (tau 0) = ((4 : ℝ) + (-2 : ℝ) * Real.sqrt 3) * E [0] := by
-  rw [show tau 0 = [0, 1, 1, 0] from rfl, E_l0]
+  rw [show tau 0 = [0, 1, 1, 0] from rfl, E_0_1]
   unfold E
   rw [show ([0, 1, 1, 0] : List ℕ).count 1 = 2 by decide,
     show ([0, 1, 1, 0] : List ℕ).length = 4 by rfl]
@@ -260,7 +242,7 @@ theorem Etau0 : E (tau 0) = ((4 : ℝ) + (-2 : ℝ) * Real.sqrt 3) * E [0] := by
   linear_combination (0 : ℝ) * hs_sq
 
 theorem Etau1 : E (tau 1) = ((4 : ℝ) + (-2 : ℝ) * Real.sqrt 3) * E [1] := by
-  rw [show tau 1 = [1, 0, 1, 1, 0, 0, 1, 1, 0, 1] from rfl, E_l1]
+  rw [show tau 1 = [1, 0, 1, 1, 0, 0, 1, 1, 0, 1] from rfl, E_1_1]
   unfold E
   rw [show ([1, 0, 1, 1, 0, 0, 1, 1, 0, 1] : List ℕ).count 1 = 6 by decide,
     show ([1, 0, 1, 1, 0, 0, 1, 1, 0, 1] : List ℕ).length = 10 by rfl]
@@ -434,10 +416,10 @@ theorem conjecture : ∀ n : ℕ, 1 ≤ n →
   obtain ⟨m, hm⟩ : ∃ m, a n = m + 1 := ⟨a n - 1, by omega⟩
   rw [hm] at hp hc
   have hlen := len_iter (m + 1)
-  have h1 := count_eq (m + 1) (m + 1) (by omega)
+  have h1 := count_eq (m + 1) (m + 1)
   rw [count_succ, hc, if_pos hp] at h1
   have hcount : ((iter (m + 1)).take (m + 1)).count 1 = n := by omega
-  have hag := agree (m + 1) (m + 1) (by omega) (by omega)
+  have hag := agree (m + 1) (m + 1)
   rw [Nat.add_sub_cancel] at hag
   have hw : (iter (m + 1)).getD m 0 = 1 := by rw [← hag]; exact hp.2
   have hb := bound_iter (m + 1) m (by omega)
@@ -454,35 +436,12 @@ theorem conjecture : ∀ n : ℕ, 1 ≤ n →
     ring
   have hE2 : E ((iter (m + 1)).take (m + 1)) =
       E ((iter (m + 1)).take m) + (Real.sqrt 3 * (1 : ℝ) - (1 : ℝ)) := by
-    rw [htake, E_append, E_l1]
+    rw [htake, E_append, E_1_1]
   have hlo := s_lo
   have hhi := s_hi
   rw [hm]
   push_cast
   constructor <;> nlinarith
-
-/-- Control: a(k) = m + 1 when position m + 1 holds a 1 of iter 2. -/
-theorem a_eq (k m : ℕ) (hm : m + 1 ≤ (iter 2).length)
-    (h1 : ((iter 2).take m).count 1 + 1 = k) (h2 : (iter 2).getD m 0 = 1) : a k = m + 1 := by
-  have hp : 1 ≤ m + 1 ∧ A284653 (m + 1) = 1 := by
-    refine ⟨by omega, ?_⟩
-    rw [agree 2 (m + 1) (by omega) hm, Nat.add_sub_cancel]
-    exact h2
-  have hc := count_eq 2 m (by omega)
-  unfold a
-  rw [← h1, Nat.add_sub_cancel, ← hc]
-  exact nth_count hp
-
-/-- Controls: a(1..8) = 2, 3, 5, 7, 8, 11, 12, 14, the entry's data. -/
-example : a 1 = 2 ∧ a 2 = 3 ∧ a 3 = 5 ∧ a 4 = 7 ∧ a 5 = 8 ∧ a 6 = 11 ∧ a 7 = 12 ∧ a 8 = 14 :=
-  ⟨a_eq 1 1 (by decide) (by decide) (by decide),
-    a_eq 2 2 (by decide) (by decide) (by decide),
-    a_eq 3 4 (by decide) (by decide) (by decide),
-    a_eq 4 6 (by decide) (by decide) (by decide),
-    a_eq 5 7 (by decide) (by decide) (by decide),
-    a_eq 6 10 (by decide) (by decide) (by decide),
-    a_eq 7 11 (by decide) (by decide) (by decide),
-    a_eq 8 13 (by decide) (by decide) (by decide)⟩
 
 end OMA.S_oeis_a284655
 

@@ -1,5 +1,9 @@
 import OMAReductions.R_OeisA245212_conjecture_R1_H1_R1_H2_R1_H2_R1
 import Mathlib
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 20000 in
+section
 
 /-! Bounds on the prime support from the two normalized divisor sums. -/
 
@@ -463,8 +467,6 @@ private def exception (q k e f g : ℕ) : Bool :=
   (q == 13) && (e == 16) && ((k == 725 && f == 526591) || (k == 3159551 && f == 120)) &&
     decide (28515 ≤ g ∧ g ≤ 28519)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem exception_excludes {q k e f g r : ℕ} (hr : r.Prime) (hrLarge : cutoff ≤ r)
     (hx : exception q k e f g = true)
     (h : moment 3 k * moment 5 e * moment q f * moment r g +
@@ -1003,223 +1005,135 @@ private theorem checked_sound {q fuel : ℕ} {B : Box} (hq : 3 ≤ q) (h : check
       exact combine (chooseAxis q B) (ih h.1) (ih h.2)
 
 -- Each subbox is certified by endpoint inequalities or a residue obstruction.
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part1 : Valid 7 ⟨⟨2, 3⟩, ⟨1, 0⟩, ⟨1, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part2 : Valid 7 ⟨⟨4, 0⟩, ⟨1, 1⟩, ⟨1, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part3 : Valid 7 ⟨⟨4, 7⟩, ⟨2, 3⟩, ⟨1, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part4 : Valid 7 ⟨⟨4, 7⟩, ⟨4, 0⟩, ⟨1, 1⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part5 : Valid 7 ⟨⟨4, 7⟩, ⟨4, 0⟩, ⟨2, 3⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part6 : Valid 7 ⟨⟨4, 7⟩, ⟨4, 7⟩, ⟨4, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part7 : Valid 7 ⟨⟨4, 5⟩, ⟨8, 0⟩, ⟨4, 7⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part8 : Valid 7 ⟨⟨4, 5⟩, ⟨8, 15⟩, ⟨8, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part9 : Valid 7 ⟨⟨4, 4⟩, ⟨16, 0⟩, ⟨8, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part10 : Valid 7 ⟨⟨5, 5⟩, ⟨16, 0⟩, ⟨8, 15⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part11 : Valid 7 ⟨⟨5, 5⟩, ⟨16, 31⟩, ⟨16, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part12 : Valid 7 ⟨⟨5, 5⟩, ⟨32, 0⟩, ⟨16, 31⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part13 : Valid 7 ⟨⟨5, 5⟩, ⟨32, 63⟩, ⟨32, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part14 : Valid 7 ⟨⟨5, 5⟩, ⟨64, 0⟩, ⟨32, 63⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part15 : Valid 7 ⟨⟨5, 5⟩, ⟨64, 127⟩, ⟨64, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part16 : Valid 7 ⟨⟨5, 5⟩, ⟨128, 0⟩, ⟨64, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part17 : Valid 7 ⟨⟨6, 7⟩, ⟨8, 0⟩, ⟨4, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part18 : Valid 7 ⟨⟨8, 0⟩, ⟨2, 3⟩, ⟨1, 1⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part19 : Valid 7 ⟨⟨8, 15⟩, ⟨2, 3⟩, ⟨2, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part20 : Valid 7 ⟨⟨16, 0⟩, ⟨2, 3⟩, ⟨2, 3⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part21 : Valid 7 ⟨⟨16, 31⟩, ⟨2, 3⟩, ⟨4, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part22 : Valid 7 ⟨⟨32, 0⟩, ⟨2, 3⟩, ⟨4, 7⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part23 : Valid 7 ⟨⟨32, 63⟩, ⟨2, 2⟩, ⟨8, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part24 : Valid 7 ⟨⟨64, 0⟩, ⟨2, 2⟩, ⟨8, 15⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part25 : Valid 7 ⟨⟨64, 127⟩, ⟨2, 2⟩, ⟨16, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part26 : Valid 7 ⟨⟨128, 0⟩, ⟨2, 2⟩, ⟨16, 31⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part27 : Valid 7 ⟨⟨128, 0⟩, ⟨2, 2⟩, ⟨32, 63⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part28 : Valid 7 ⟨⟨128, 255⟩, ⟨2, 2⟩, ⟨64, 127⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part29 : Valid 7 ⟨⟨128, 191⟩, ⟨2, 2⟩, ⟨128, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part30 : Valid 7 ⟨⟨192, 255⟩, ⟨2, 2⟩, ⟨128, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part31 : Valid 7 ⟨⟨256, 0⟩, ⟨2, 2⟩, ⟨64, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part32 : Valid 7 ⟨⟨32, 0⟩, ⟨3, 3⟩, ⟨8, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part33 : Valid 7 ⟨⟨8, 15⟩, ⟨4, 0⟩, ⟨1, 1⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part34 : Valid 7 ⟨⟨16, 0⟩, ⟨4, 7⟩, ⟨1, 1⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part35 : Valid 7 ⟨⟨16, 31⟩, ⟨8, 0⟩, ⟨1, 1⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part36 : Valid 7 ⟨⟨32, 0⟩, ⟨8, 15⟩, ⟨1, 1⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part37 : Valid 7 ⟨⟨32, 63⟩, ⟨16, 0⟩, ⟨1, 1⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part38 : Valid 7 ⟨⟨64, 0⟩, ⟨16, 31⟩, ⟨1, 1⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part39 : Valid 7 ⟨⟨64, 127⟩, ⟨32, 0⟩, ⟨1, 1⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part40 : Valid 7 ⟨⟨128, 0⟩, ⟨32, 63⟩, ⟨1, 1⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part41 : Valid 7 ⟨⟨128, 255⟩, ⟨64, 0⟩, ⟨1, 1⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part42 : Valid 7 ⟨⟨256, 0⟩, ⟨64, 0⟩, ⟨1, 1⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7Part43 : Valid 7 ⟨⟨8, 0⟩, ⟨4, 0⟩, ⟨2, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid7 : Valid 7 start :=
   combine .a
     valid7Part1
@@ -1307,228 +1221,138 @@ private theorem valid7 : Valid 7 start :=
                               valid7Part42)))))))))
             valid7Part43))))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part1 : Valid 11 ⟨⟨2, 3⟩, ⟨1, 0⟩, ⟨1, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part2 : Valid 11 ⟨⟨4, 0⟩, ⟨1, 1⟩, ⟨1, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part3 : Valid 11 ⟨⟨4, 7⟩, ⟨2, 0⟩, ⟨1, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part4 : Valid 11 ⟨⟨8, 0⟩, ⟨2, 3⟩, ⟨1, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part5 : Valid 11 ⟨⟨8, 15⟩, ⟨4, 0⟩, ⟨1, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part6 : Valid 11 ⟨⟨16, 0⟩, ⟨4, 7⟩, ⟨1, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part7 : Valid 11 ⟨⟨16, 0⟩, ⟨8, 0⟩, ⟨1, 1⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part8 : Valid 11 ⟨⟨16, 31⟩, ⟨8, 0⟩, ⟨2, 3⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part9 : Valid 11 ⟨⟨16, 31⟩, ⟨8, 15⟩, ⟨4, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part10 : Valid 11 ⟨⟨16, 31⟩, ⟨16, 0⟩, ⟨4, 7⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part11 : Valid 11 ⟨⟨16, 23⟩, ⟨16, 31⟩, ⟨8, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part12 : Valid 11 ⟨⟨16, 19⟩, ⟨32, 0⟩, ⟨8, 15⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part13 : Valid 11 ⟨⟨16, 19⟩, ⟨32, 63⟩, ⟨16, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part14 : Valid 11 ⟨⟨16, 17⟩, ⟨64, 0⟩, ⟨16, 31⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part15 : Valid 11 ⟨⟨16, 17⟩, ⟨64, 127⟩, ⟨32, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part16 : Valid 11 ⟨⟨16, 17⟩, ⟨128, 0⟩, ⟨32, 63⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part17 : Valid 11 ⟨⟨16, 16⟩, ⟨128, 255⟩, ⟨64, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part18 : Valid 11 ⟨⟨16, 16⟩, ⟨256, 0⟩, ⟨64, 127⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part19 : Valid 11 ⟨⟨16, 16⟩, ⟨256, 511⟩, ⟨128, 255⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part20 : Valid 11 ⟨⟨16, 16⟩, ⟨256, 383⟩, ⟨256, 511⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part21 : Valid 11 ⟨⟨16, 16⟩, ⟨256, 383⟩, ⟨512, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part22 : Valid 11 ⟨⟨16, 16⟩, ⟨384, 511⟩, ⟨256, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part23 : Valid 11 ⟨⟨16, 16⟩, ⟨512, 0⟩, ⟨128, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part24 : Valid 11 ⟨⟨17, 17⟩, ⟨128, 0⟩, ⟨64, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part25 : Valid 11 ⟨⟨18, 19⟩, ⟨64, 0⟩, ⟨16, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part26 : Valid 11 ⟨⟨20, 23⟩, ⟨32, 0⟩, ⟨8, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part27 : Valid 11 ⟨⟨24, 31⟩, ⟨16, 0⟩, ⟨8, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part28 : Valid 11 ⟨⟨32, 0⟩, ⟨8, 15⟩, ⟨2, 3⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part29 : Valid 11 ⟨⟨32, 63⟩, ⟨16, 0⟩, ⟨2, 3⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part30 : Valid 11 ⟨⟨64, 0⟩, ⟨16, 31⟩, ⟨2, 3⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part31 : Valid 11 ⟨⟨64, 127⟩, ⟨32, 0⟩, ⟨2, 3⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part32 : Valid 11 ⟨⟨128, 0⟩, ⟨32, 0⟩, ⟨2, 3⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part33 : Valid 11 ⟨⟨32, 63⟩, ⟨8, 15⟩, ⟨4, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part34 : Valid 11 ⟨⟨64, 0⟩, ⟨8, 15⟩, ⟨4, 7⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part35 : Valid 11 ⟨⟨64, 0⟩, ⟨8, 11⟩, ⟨8, 15⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part36 : Valid 11 ⟨⟨64, 127⟩, ⟨8, 11⟩, ⟨16, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part37 : Valid 11 ⟨⟨128, 0⟩, ⟨8, 9⟩, ⟨16, 31⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part38 : Valid 11 ⟨⟨128, 255⟩, ⟨8, 9⟩, ⟨32, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part39 : Valid 11 ⟨⟨256, 0⟩, ⟨8, 9⟩, ⟨32, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part40 : Valid 11 ⟨⟨128, 0⟩, ⟨10, 11⟩, ⟨16, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part41 : Valid 11 ⟨⟨64, 0⟩, ⟨12, 15⟩, ⟨8, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part42 : Valid 11 ⟨⟨32, 63⟩, ⟨16, 0⟩, ⟨4, 7⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part43 : Valid 11 ⟨⟨32, 63⟩, ⟨16, 0⟩, ⟨8, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11Part44 : Valid 11 ⟨⟨64, 0⟩, ⟨16, 0⟩, ⟨4, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid11 : Valid 11 start :=
   combine .a
     valid11Part1
@@ -1618,598 +1442,360 @@ private theorem valid11 : Valid 11 start :=
                           valid11Part43)
                         valid11Part44))))))))))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part1 : Valid 13 ⟨⟨2, 3⟩, ⟨1, 0⟩, ⟨1, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part2 : Valid 13 ⟨⟨4, 0⟩, ⟨1, 1⟩, ⟨1, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part3 : Valid 13 ⟨⟨4, 7⟩, ⟨2, 0⟩, ⟨1, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part4 : Valid 13 ⟨⟨8, 0⟩, ⟨2, 3⟩, ⟨1, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part5 : Valid 13 ⟨⟨8, 15⟩, ⟨4, 0⟩, ⟨1, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part6 : Valid 13 ⟨⟨16, 0⟩, ⟨4, 7⟩, ⟨1, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part7 : Valid 13 ⟨⟨16, 0⟩, ⟨8, 0⟩, ⟨1, 1⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part8 : Valid 13 ⟨⟨16, 31⟩, ⟨8, 0⟩, ⟨2, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part9 : Valid 13 ⟨⟨32, 0⟩, ⟨8, 15⟩, ⟨2, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part10 : Valid 13 ⟨⟨32, 0⟩, ⟨16, 0⟩, ⟨2, 3⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part11 : Valid 13 ⟨⟨32, 63⟩, ⟨16, 31⟩, ⟨4, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part12 : Valid 13 ⟨⟨32, 63⟩, ⟨32, 0⟩, ⟨4, 7⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part13 : Valid 13 ⟨⟨32, 47⟩, ⟨32, 0⟩, ⟨8, 15⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part14 : Valid 13 ⟨⟨32, 47⟩, ⟨32, 63⟩, ⟨16, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part15 : Valid 13 ⟨⟨32, 39⟩, ⟨64, 0⟩, ⟨16, 31⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part16 : Valid 13 ⟨⟨32, 39⟩, ⟨64, 127⟩, ⟨32, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part17 : Valid 13 ⟨⟨32, 35⟩, ⟨128, 0⟩, ⟨32, 63⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part18 : Valid 13 ⟨⟨32, 35⟩, ⟨128, 255⟩, ⟨64, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part19 : Valid 13 ⟨⟨32, 33⟩, ⟨256, 0⟩, ⟨64, 127⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part20 : Valid 13 ⟨⟨32, 33⟩, ⟨256, 511⟩, ⟨128, 255⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part21 : Valid 13 ⟨⟨32, 32⟩, ⟨256, 511⟩, ⟨256, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part22 : Valid 13 ⟨⟨33, 33⟩, ⟨256, 383⟩, ⟨256, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part23 : Valid 13 ⟨⟨33, 33⟩, ⟨384, 511⟩, ⟨256, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part24 : Valid 13 ⟨⟨32, 33⟩, ⟨512, 0⟩, ⟨128, 255⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part25 : Valid 13 ⟨⟨32, 32⟩, ⟨512, 1023⟩, ⟨256, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part26 : Valid 13 ⟨⟨32, 32⟩, ⟨1024, 2047⟩, ⟨256, 511⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part27 : Valid 13 ⟨⟨32, 32⟩, ⟨2048, 0⟩, ⟨256, 383⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part28 : Valid 13 ⟨⟨32, 32⟩, ⟨2048, 4095⟩, ⟨384, 511⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part29 : Valid 13 ⟨⟨32, 32⟩, ⟨4096, 0⟩, ⟨384, 511⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part30 : Valid 13 ⟨⟨32, 32⟩, ⟨1024, 2047⟩, ⟨512, 1023⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part31 : Valid 13 ⟨⟨32, 32⟩, ⟨1024, 1279⟩, ⟨1024, 2047⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part32 : Valid 13 ⟨⟨32, 32⟩, ⟨1024, 1151⟩, ⟨2048, 4095⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part33 : Valid 13 ⟨⟨32, 32⟩, ⟨1024, 1087⟩, ⟨4096, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part34 : Valid 13 ⟨⟨32, 32⟩, ⟨1088, 1151⟩, ⟨4096, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part35 : Valid 13 ⟨⟨32, 32⟩, ⟨1152, 1279⟩, ⟨2048, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part36 : Valid 13 ⟨⟨32, 32⟩, ⟨1280, 1535⟩, ⟨1024, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part37 : Valid 13 ⟨⟨32, 32⟩, ⟨1536, 2047⟩, ⟨1024, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part38 : Valid 13 ⟨⟨32, 32⟩, ⟨2048, 0⟩, ⟨512, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part39 : Valid 13 ⟨⟨33, 33⟩, ⟨512, 0⟩, ⟨256, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part40 : Valid 13 ⟨⟨34, 35⟩, ⟨256, 0⟩, ⟨64, 127⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part41 : Valid 13 ⟨⟨34, 35⟩, ⟨256, 0⟩, ⟨128, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part42 : Valid 13 ⟨⟨36, 39⟩, ⟨128, 0⟩, ⟨32, 63⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part43 : Valid 13 ⟨⟨36, 39⟩, ⟨128, 255⟩, ⟨64, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part44 : Valid 13 ⟨⟨36, 39⟩, ⟨256, 0⟩, ⟨64, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part45 : Valid 13 ⟨⟨40, 47⟩, ⟨64, 0⟩, ⟨16, 31⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part46 : Valid 13 ⟨⟨40, 47⟩, ⟨64, 127⟩, ⟨32, 63⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part47 : Valid 13 ⟨⟨40, 43⟩, ⟨64, 127⟩, ⟨64, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part48 : Valid 13 ⟨⟨44, 47⟩, ⟨64, 127⟩, ⟨64, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part49 : Valid 13 ⟨⟨40, 47⟩, ⟨128, 0⟩, ⟨32, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part50 : Valid 13 ⟨⟨48, 63⟩, ⟨32, 0⟩, ⟨8, 15⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part51 : Valid 13 ⟨⟨48, 63⟩, ⟨32, 63⟩, ⟨16, 31⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part52 : Valid 13 ⟨⟨48, 55⟩, ⟨32, 47⟩, ⟨32, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part53 : Valid 13 ⟨⟨56, 63⟩, ⟨32, 47⟩, ⟨32, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part54 : Valid 13 ⟨⟨48, 63⟩, ⟨48, 63⟩, ⟨32, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part55 : Valid 13 ⟨⟨48, 63⟩, ⟨64, 0⟩, ⟨16, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part56 : Valid 13 ⟨⟨64, 0⟩, ⟨16, 31⟩, ⟨4, 7⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part57 : Valid 13 ⟨⟨64, 127⟩, ⟨16, 31⟩, ⟨8, 15⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part58 : Valid 13 ⟨⟨64, 127⟩, ⟨16, 23⟩, ⟨16, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part59 : Valid 13 ⟨⟨64, 95⟩, ⟨24, 31⟩, ⟨16, 31⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part60 : Valid 13 ⟨⟨64, 79⟩, ⟨24, 31⟩, ⟨32, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part61 : Valid 13 ⟨⟨80, 95⟩, ⟨24, 31⟩, ⟨32, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part62 : Valid 13 ⟨⟨96, 127⟩, ⟨24, 31⟩, ⟨16, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part63 : Valid 13 ⟨⟨128, 0⟩, ⟨16, 31⟩, ⟨8, 15⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part64 : Valid 13 ⟨⟨128, 255⟩, ⟨16, 19⟩, ⟨16, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part65 : Valid 13 ⟨⟨128, 255⟩, ⟨20, 23⟩, ⟨16, 31⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part66 : Valid 13 ⟨⟨128, 191⟩, ⟨20, 23⟩, ⟨32, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part67 : Valid 13 ⟨⟨192, 255⟩, ⟨20, 23⟩, ⟨32, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part68 : Valid 13 ⟨⟨256, 0⟩, ⟨16, 19⟩, ⟨16, 31⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part69 : Valid 13 ⟨⟨256, 511⟩, ⟨16, 17⟩, ⟨32, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part70 : Valid 13 ⟨⟨256, 511⟩, ⟨18, 19⟩, ⟨32, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part71 : Valid 13 ⟨⟨512, 0⟩, ⟨16, 17⟩, ⟨32, 63⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part72 : Valid 13 ⟨⟨512, 1023⟩, ⟨16, 17⟩, ⟨64, 127⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part73 : Valid 13 ⟨⟨512, 767⟩, ⟨16, 16⟩, ⟨128, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part74 : Valid 13 ⟨⟨768, 1023⟩, ⟨16, 16⟩, ⟨128, 255⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part75 : Valid 13 ⟨⟨768, 1023⟩, ⟨16, 16⟩, ⟨256, 511⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part76 : Valid 13 ⟨⟨768, 1023⟩, ⟨16, 16⟩, ⟨512, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part77 : Valid 13 ⟨⟨512, 1023⟩, ⟨17, 17⟩, ⟨128, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part78 : Valid 13 ⟨⟨1024, 0⟩, ⟨16, 17⟩, ⟨64, 127⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part79 : Valid 13 ⟨⟨1024, 2047⟩, ⟨16, 16⟩, ⟨128, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part80 : Valid 13 ⟨⟨2048, 0⟩, ⟨16, 16⟩, ⟨128, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part81 : Valid 13 ⟨⟨1024, 0⟩, ⟨17, 17⟩, ⟨128, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part82 : Valid 13 ⟨⟨512, 0⟩, ⟨18, 19⟩, ⟨32, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part83 : Valid 13 ⟨⟨256, 0⟩, ⟨20, 23⟩, ⟨16, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part84 : Valid 13 ⟨⟨128, 0⟩, ⟨24, 31⟩, ⟨16, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part85 : Valid 13 ⟨⟨64, 127⟩, ⟨32, 0⟩, ⟨4, 7⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part86 : Valid 13 ⟨⟨128, 0⟩, ⟨32, 63⟩, ⟨4, 7⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part87 : Valid 13 ⟨⟨128, 255⟩, ⟨64, 0⟩, ⟨4, 5⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part88 : Valid 13 ⟨⟨256, 0⟩, ⟨64, 127⟩, ⟨4, 5⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part89 : Valid 13 ⟨⟨256, 0⟩, ⟨128, 0⟩, ⟨4, 4⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part90 : Valid 13 ⟨⟨256, 511⟩, ⟨128, 255⟩, ⟨5, 5⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part91 : Valid 13 ⟨⟨256, 383⟩, ⟨256, 511⟩, ⟨5, 5⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part92 : Valid 13 ⟨⟨256, 319⟩, ⟨512, 0⟩, ⟨5, 5⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part93 : Valid 13 ⟨⟨320, 383⟩, ⟨512, 1023⟩, ⟨5, 5⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part94 : Valid 13 ⟨⟨320, 351⟩, ⟨1024, 0⟩, ⟨5, 5⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part95 : Valid 13 ⟨⟨352, 383⟩, ⟨1024, 0⟩, ⟨5, 5⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part96 : Valid 13 ⟨⟨384, 511⟩, ⟨256, 0⟩, ⟨5, 5⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part97 : Valid 13 ⟨⟨512, 1023⟩, ⟨128, 255⟩, ⟨5, 5⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part98 : Valid 13 ⟨⟨1024, 0⟩, ⟨128, 191⟩, ⟨5, 5⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part99 : Valid 13 ⟨⟨1024, 0⟩, ⟨192, 255⟩, ⟨5, 5⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part100 : Valid 13 ⟨⟨512, 0⟩, ⟨256, 0⟩, ⟨5, 5⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part101 : Valid 13 ⟨⟨128, 255⟩, ⟨64, 127⟩, ⟨6, 7⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part102 : Valid 13 ⟨⟨128, 191⟩, ⟨128, 0⟩, ⟨6, 7⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part103 : Valid 13 ⟨⟨192, 255⟩, ⟨128, 0⟩, ⟨6, 7⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part104 : Valid 13 ⟨⟨256, 511⟩, ⟨64, 127⟩, ⟨6, 7⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part105 : Valid 13 ⟨⟨512, 0⟩, ⟨64, 127⟩, ⟨6, 7⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part106 : Valid 13 ⟨⟨256, 0⟩, ⟨128, 0⟩, ⟨6, 7⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part107 : Valid 13 ⟨⟨64, 127⟩, ⟨32, 63⟩, ⟨8, 15⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part108 : Valid 13 ⟨⟨64, 95⟩, ⟨64, 127⟩, ⟨8, 15⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part109 : Valid 13 ⟨⟨64, 95⟩, ⟨128, 0⟩, ⟨8, 15⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part110 : Valid 13 ⟨⟨96, 127⟩, ⟨64, 0⟩, ⟨8, 15⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part111 : Valid 13 ⟨⟨64, 95⟩, ⟨32, 63⟩, ⟨16, 31⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part112 : Valid 13 ⟨⟨64, 95⟩, ⟨32, 63⟩, ⟨32, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part113 : Valid 13 ⟨⟨96, 127⟩, ⟨32, 63⟩, ⟨16, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part114 : Valid 13 ⟨⟨64, 127⟩, ⟨64, 0⟩, ⟨16, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part115 : Valid 13 ⟨⟨128, 255⟩, ⟨32, 63⟩, ⟨8, 15⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part116 : Valid 13 ⟨⟨256, 0⟩, ⟨32, 63⟩, ⟨8, 15⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part117 : Valid 13 ⟨⟨128, 0⟩, ⟨64, 0⟩, ⟨8, 15⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13Part118 : Valid 13 ⟨⟨128, 0⟩, ⟨32, 0⟩, ⟨16, 0⟩, ⟨1, 0⟩⟩ :=
   checked_sound (fuel := 110) (by decide) (by decide +kernel)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 20000 in
 private theorem valid13 : Valid 13 start :=
   combine .a
     valid13Part1

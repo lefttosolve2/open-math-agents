@@ -1,4 +1,8 @@
 import OMAStatements.S_oeis_a133266
+set_option maxHeartbeats 3000000 in
+section
+set_option maxRecDepth 10000 in
+section
 
 namespace Proof_S_oeis_a133266
 
@@ -56,7 +60,6 @@ private lemma log_divisor_sum (n : ℕ) :
   refine (sum_congr rfl fun p hp => ?_).trans h
   have hz : p.2 ≠ 0 := (Nat.ne_zero_of_mem_divisorsAntidiagonal hp).2
   simp [hz]
-
 
 private noncomputable def weight (n : ℕ) : ℝ := vonMangoldt n / n
 
@@ -132,8 +135,6 @@ private lemma total_bounds {n : ℕ} (hn : 0 < n) :
       _ = Real.log (n.factorial : ℝ) + ∑ d ∈ Icc 1 n, vonMangoldt d := by
         simp only [mul_add, mul_one, sum_add_distrib, log_factorial_swap]
       _ ≤ _ := by linarith [psi_sum_le n]
-
-
 
 /- The difference of two residue indicators has a bounded running sum. -/
 
@@ -318,7 +319,6 @@ private lemma logsignal (a b : Fin 30) (ha : a ≠ 2) (hb : b ≠ 2) (n : ℕ) :
         have := (mem_Ico.mp hi).2
         omega⟩), abs_zero]
     norm_num
-
 
 private def residues : Finset (Fin 30) := {1, 7, 11, 13, 17, 19, 23, 29}
 
@@ -659,8 +659,6 @@ private lemma large_window {k : ℕ} (hk : 2 ^ 1024 ≤ k) {a : Fin 30}
         linarith
   linarith [(total_bounds (n := y) (by omega)).1, (total_bounds (n := x) (by omega)).2]
 
-
-
 /- Proth primality certificate proved by considering the order modulo a prime factor. -/
 private lemma proth (p b k e a : ℕ) (hp : p = b * 2 ^ (k+1) + 1)
     (he : e = b * 2 ^ k) (hb : 0 < b) (hsmall : b < 2 ^ (k+1))
@@ -718,22 +716,18 @@ private lemma proth (p b k e a : ℕ) (hp : p = b * 2 ^ (k+1) + 1)
     Nat.mul_le_mul hle hle,
     Nat.mul_le_mul_right (2 ^ (k+1)) (show b + 1 ≤ 2 ^ (k+1) by omega)]
 
-
 /- The prime certificates cover consecutive ranges of k up to the analytic bound. -/
 
-
-set_option maxRecDepth 10000 in
 section
-set_option maxHeartbeats 3000000 in
 section
 
 private lemma cutoff_eq : (2 : ℕ)^1024 = 179769313486231590772930519078902473361797697894230657273430081157732675805500963132708477322407536021120113879871393357658789768814416622492847430639474124377767893424865485276302219601246094119453082952085005768838150682342462881473913110540827237163350510684586298239947245938479716304835356329624224137216 := rfl
 
-private lemma proth_factor_bound {b k : ℕ} (hb : b < 4194304) (hk : 22 ≤ k) : b < 2^k :=
+private lemma proth_factor_bound {b k : ℕ} (hb : b < 4194304 := by decide) (hk : 22 ≤ k := by decide) : b < 2^k :=
   hb.trans_le (Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) hk)
 
 private lemma window_witness {L U k p : ℕ} {a : Fin 30} (hL : L ≤ k) (hU : k ≤ U)
-    (hp : p.Prime) (ha : rr p = a) (hl : 60*U < p) (hh : p ≤ 10*L^2) :
+    (hp : p.Prime) (ha : rr p = a := by decide) (hl : 60*U < p := by decide) (hh : p ≤ 10*L^2 := by decide) :
     ∃ p : ℕ, p.Prime ∧ rr p = a ∧ 60*k < p ∧ p ≤ 10*k^2 := by
   exact ⟨p, hp, ha, (Nat.mul_le_mul_left _ hU).trans_lt hl,
     hh.trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hL _))⟩
@@ -769,7 +763,7 @@ private lemma witness_1_7 : Nat.Prime 65928740302844067841 := by
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_1_8 : Nat.Prime 12068515421400830629421183262397562881 := by
@@ -777,7 +771,7 @@ private lemma witness_1_8 : Nat.Prime 12068515421400830629421183262397562881 := 
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_1_9 : Nat.Prime 404075364710378783570909128370167173525176563919751898699447147482316801 := by
@@ -785,7 +779,7 @@ private lemma witness_1_9 : Nat.Prime 404075364710378783570909128370167173525176
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_1_10 : Nat.Prime 453386550892708296678244018229619608433446465917834400494812604582150199340265214865007295875418044721035494774404708638657796885645214351361 := by
@@ -793,7 +787,7 @@ private lemma witness_1_10 : Nat.Prime 45338655089270829667824401822961960843344
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_1_11 : Nat.Prime 569795320850683547151233605434784071703198939595787250199688330958686741913795346611267093747928927972078499914250634600521217875562588022744478278541310812382334213689100367401503857776058624784616173032425891834214425467001480263044464219690083596662487011984913648171362549761 := by
@@ -801,7 +795,7 @@ private lemma witness_1_11 : Nat.Prime 56979532085068354715123360543478407170319
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_1_12 : Nat.Prime 900983669201164208715111084593614000024993889738475552983166536322266786360379227375821023117064787506341273875388263604127155203312432523028085052248836777900229309199755371038671776362350717088773780892404577504698010273761262501030330888894265998403332672932453646240525291262355652975270735115792504508828352554863999115669400976578822267928864129861874124187794782709045252923589712708783568149145831696091489705118829816304031757495446082512042151370903803097786462885037721099300287777057039340436404747114250566654884725393000658346198972340633601 := by
@@ -809,37 +803,37 @@ private lemma witness_1_12 : Nat.Prime 90098366920116420871511108459361400002499
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma small_window_1 {k : ℕ} (hk : 7 ≤ k) (ht : k < 2^1024) :
     ∃ p : ℕ, p.Prime ∧ rr p = (1 : Fin 30) ∧ 60*k < p ∧ p ≤ 10*k^2 := by
   by_cases h0 : k ≤ 7
-  · exact window_witness hk h0 witness_1_0 (by decide) (by decide) (by decide)
+  · exact window_witness hk h0 witness_1_0
   by_cases h1 : k ≤ 10
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h0)) h1 witness_1_1 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h0)) h1 witness_1_1
   by_cases h2 : k ≤ 20
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h1)) h2 witness_1_2 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h1)) h2 witness_1_2
   by_cases h3 : k ≤ 71
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h2)) h3 witness_1_3 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h2)) h3 witness_1_3
   by_cases h4 : k ≤ 862
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h3)) h4 witness_1_4 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h3)) h4 witness_1_4
   by_cases h5 : k ≤ 124128
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h4)) h5 witness_1_5 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h4)) h5 witness_1_5
   by_cases h6 : k ≤ 2567700480
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h5)) h6 witness_1_6 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h5)) h6 witness_1_6
   by_cases h7 : k ≤ 1098812338380734464
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h6)) h7 witness_1_7 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h6)) h7 witness_1_7
   by_cases h8 : k ≤ 201141923690013843823686387706626048
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h7)) h8 witness_1_8 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h7)) h8 witness_1_8
   by_cases h9 : k ≤ 6734589411839646392848485472836119558752942731995864978324119124705280
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h8)) h9 witness_1_9 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h8)) h9 witness_1_9
   by_cases h10 : k ≤ 7556442514878471611304066970493660140557441098630573341580210076369169989004420247750121597923634078683924912906745143977629948094086905856
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h9)) h10 witness_1_10 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h9)) h10 witness_1_10
   by_cases h11 : k ≤ 9496588680844725785853893423913067861719982326596454169994805515978112365229922443521118229132148799534641665237510576675353631259376467045741304642355180206372236894818339456691730962934310413076936217207098197236907091116691337717407736994834726611041450199748560802856042496
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h10)) h11 witness_1_11 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h10)) h11 witness_1_11
   have h12 : k ≤ 15016394486686070145251851409893566667083231495641259216386108938704446439339653789597017051951079791772354564589804393402119253388540542050468084204147279631670488486662589517311196272705845284812896348206742958411633504562687708350505514814904433306722211215540894104008754854372594216254512251929875075147139209247733318594490016276313704465481068831031235403129913045150754215393161878479726135819097194934858161751980496938400529291590768041867369189515063384963107714750628684988338129617617322340606745785237509444248078756550010972436649539010560 := ht.le.trans (by rw [cutoff_eq]; decide)
-  exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h11)) h12 witness_1_12 (by decide) (by decide) (by decide)
+  exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h11)) h12 witness_1_12
 private lemma witness_7_0 : Nat.Prime 487 := by
   norm_num
 
@@ -868,7 +862,7 @@ private lemma witness_7_6 : Nat.Prime 148116577714177 := by
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_7_7 : Nat.Prime 60929983057088196888231937 := by
@@ -876,7 +870,7 @@ private lemma witness_7_7 : Nat.Prime 60929983057088196888231937 := by
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_7_8 : Nat.Prime 10308472078937233669600710008130375728371247087617 := by
@@ -884,7 +878,7 @@ private lemma witness_7_8 : Nat.Prime 103084720789372336696007100081303757283712
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_7_9 : Nat.Prime 294928561705881461744345547438541575049919945590459060538899316955209641670128883956983231676417 := by
@@ -892,7 +886,7 @@ private lemma witness_7_9 : Nat.Prime 294928561705881461744345547438541575049919
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_7_10 : Nat.Prime 241570920440189072004139120332203218969055634020954057608753584256479321137458147518549383769328703788370781224777103756360019766225277381448544279132669688766132472002085309821115386822657 := by
@@ -900,7 +894,7 @@ private lemma witness_7_10 : Nat.Prime 24157092044018907200413912033220321896905
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_7_11 : Nat.Prime 162004960343359492081966553400034019007824704597899321779430525094247812101878966267382699774619591099044384159895747446653424303023435778126222318562175490742154977086409368740502425722802035168045769242232784692576949529083233011302454980432586160970804165360246093490213829102610998354748537027393797494899375939873325451771877319821455914376510118280385031077513045999617 := by
@@ -908,35 +902,35 @@ private lemma witness_7_11 : Nat.Prime 16200496034335949208196655340003401900782
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma small_window_7 {k : ℕ} (hk : 7 ≤ k) (ht : k < 2^1024) :
     ∃ p : ℕ, p.Prime ∧ rr p = (7 : Fin 30) ∧ 60*k < p ∧ p ≤ 10*k^2 := by
   by_cases h0 : k ≤ 8
-  · exact window_witness hk h0 witness_7_0 (by decide) (by decide) (by decide)
+  · exact window_witness hk h0 witness_7_0
   by_cases h1 : k ≤ 13
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h0)) h1 witness_7_1 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h0)) h1 witness_7_1
   by_cases h2 : k ≤ 31
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h1)) h2 witness_7_2 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h1)) h2 witness_7_2
   by_cases h3 : k ≤ 169
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h2)) h3 witness_7_3 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h2)) h3 witness_7_3
   by_cases h4 : k ≤ 4816
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h3)) h4 witness_7_4 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h3)) h4 witness_7_4
   by_cases h5 : k ≤ 3848601
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h4)) h5 witness_7_5 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h4)) h5 witness_7_5
   by_cases h6 : k ≤ 2468609628569
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h5)) h6 witness_7_6 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h5)) h6 witness_7_6
   by_cases h7 : k ≤ 1015499717618136614803865
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h6)) h7 witness_7_7 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h6)) h7 witness_7_7
   by_cases h8 : k ≤ 171807867982287227826678500135506262139520784793
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h7)) h8 witness_7_8 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h7)) h8 witness_7_8
   by_cases h9 : k ≤ 4915476028431357695739092457309026250831999093174317675648321949253494027835481399283053861273
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h8)) h9 witness_7_9 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h8)) h9 witness_7_9
   by_cases h10 : k ≤ 4026182007336484533402318672203386982817593900349234293479226404274655352290969125309156396155478396472846353746285062606000329437087956357475737985544494812768874533368088497018589780377
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h9)) h10 witness_7_10 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h9)) h10 witness_7_10
   have h11 : k ≤ 2700082672389324868032775890000566983463745076631655362990508751570796868364649437789711662910326518317406402664929124110890405050390596302103705309369591512369249618106822812341707095380033919467429487370546411542949158818053883521707583007209769349513402756004101558170230485043516639245808950456563291581656265664555424196197955330357598572941835304673083851291884099993 := ht.le.trans (by rw [cutoff_eq]; decide)
-  exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h10)) h11 witness_7_11 (by decide) (by decide) (by decide)
+  exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h10)) h11 witness_7_11
 private lemma witness_11_0 : Nat.Prime 461 := by
   norm_num
 
@@ -968,7 +962,7 @@ private lemma witness_11_7 : Nat.Prime 9628486205441 := by
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_11_8 : Nat.Prime 257459261481725187850241 := by
@@ -976,7 +970,7 @@ private lemma witness_11_8 : Nat.Prime 257459261481725187850241 := by
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_11_9 : Nat.Prime 184045546325817428521880119393805444558356481 := by
@@ -984,7 +978,7 @@ private lemma witness_11_9 : Nat.Prime 18404554632581742852188011939380544455835
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_11_10 : Nat.Prime 94053115663293951159428358340938427522309769035735286024277600367346547286427733852161 := by
@@ -992,7 +986,7 @@ private lemma witness_11_10 : Nat.Prime 9405311566329395115942835834093842752230
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_11_11 : Nat.Prime 24534088556679016389450490823350241566321038604332100844287141991324747904828728976774156058995047751366521099110562304127616072778005062288858940142358509197104953425921 := by
@@ -1000,7 +994,7 @@ private lemma witness_11_11 : Nat.Prime 2453408855667901638945049082335024156632
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_11_12 : Nat.Prime 1671142270728330726015988908511294465322318863348891120616770516471919794218990317018431523949695195027947190178308468591431698075995453130302771022322332665430696813789076371749607209599373504813978345997523556297196883174867810693733549843466697891753865170629310356540412053003756622015167727790408687280558499313753503934924927795201 := by
@@ -1008,37 +1002,37 @@ private lemma witness_11_12 : Nat.Prime 1671142270728330726015988908511294465322
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma small_window_11 {k : ℕ} (hk : 7 ≤ k) (ht : k < 2^1024) :
     ∃ p : ℕ, p.Prime ∧ rr p = (11 : Fin 30) ∧ 60*k < p ∧ p ≤ 10*k^2 := by
   by_cases h0 : k ≤ 7
-  · exact window_witness hk h0 witness_11_0 (by decide) (by decide) (by decide)
+  · exact window_witness hk h0 witness_11_0
   by_cases h1 : k ≤ 8
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h0)) h1 witness_11_1 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h0)) h1 witness_11_1
   by_cases h2 : k ≤ 12
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h1)) h2 witness_11_2 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h1)) h2 witness_11_2
   by_cases h3 : k ≤ 26
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h2)) h3 witness_11_3 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h2)) h3 witness_11_3
   by_cases h4 : k ≤ 120
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h3)) h4 witness_11_4 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h3)) h4 witness_11_4
   by_cases h5 : k ≤ 2439
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h4)) h5 witness_11_5 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h4)) h5 witness_11_5
   by_cases h6 : k ≤ 981674
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h5)) h6 witness_11_6 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h5)) h6 witness_11_6
   by_cases h7 : k ≤ 160474770090
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h6)) h7 witness_11_7 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h6)) h7 witness_11_7
   by_cases h8 : k ≤ 4290987691362086464170
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h7)) h8 witness_11_8 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h7)) h8 witness_11_8
   by_cases h9 : k ≤ 3067425772096957142031335323230090742639274
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h8)) h9 witness_11_9 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h8)) h9 witness_11_9
   by_cases h10 : k ≤ 1567551927721565852657139305682307125371829483928921433737960006122442454773795564202
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h9)) h10 witness_11_10 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h9)) h10 witness_11_10
   by_cases h11 : k ≤ 408901475944650273157508180389170692772017310072201680738119033188745798413812149612902600983250795856108684985176038402126934546300084371480982335705975153285082557098
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h10)) h11 witness_11_11 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h10)) h11 witness_11_11
   have h12 : k ≤ 27852371178805512100266481808521574422038647722481518676946175274531996570316505283640525399161586583799119836305141143190528301266590885505046183705372211090511613563151272862493453493322891746899639099958725938286614719581130178228892497391111631529231086177155172609006867550062610366919462129840144788009308321895891732248748796586 := ht.le.trans (by rw [cutoff_eq]; decide)
-  exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h11)) h12 witness_11_12 (by decide) (by decide) (by decide)
+  exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h11)) h12 witness_11_12
 private lemma witness_13_0 : Nat.Prime 463 := by
   norm_num
 
@@ -1070,7 +1064,7 @@ private lemma witness_13_7 : Nat.Prime 16525145194031480833 := by
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_13_8 : Nat.Prime 758347569312483846029423881079488513 := by
@@ -1078,7 +1072,7 @@ private lemma witness_13_8 : Nat.Prime 758347569312483846029423881079488513 := b
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_13_9 : Nat.Prime 1596640065363134837828645756454423063724394787051691484121574567575553 := by
@@ -1086,7 +1080,7 @@ private lemma witness_13_9 : Nat.Prime 15966400653631348378286457564544230637243
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_13_10 : Nat.Prime 7071064658834572874381621076637134505613952689529909864609744471492792126521376274547024648578422354253168175752171571338993412396285953 := by
@@ -1094,7 +1088,7 @@ private lemma witness_13_10 : Nat.Prime 7071064658834572874381621076637134505613
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_13_11 : Nat.Prime 138755494835279654227619049961221233585984336130191180676216073050943410692454171581491147691218446121946484499369712116584326165058833529070948035101586590500233157862125867688637004500878361782612406513601447232082789836410662073213748551083251462443119569766702907393 := by
@@ -1102,7 +1096,7 @@ private lemma witness_13_11 : Nat.Prime 1387554948352796542276190499612212335859
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_13_12 : Nat.Prime 53161736611295433255965364025760086880324315121918023077382354039069423897721037545986604714972261940529508893520076285269982958602957978681771724238739452230120380172155396387114167151919916459246191461934550168612692079292164563621862226956824581653508342091436133270978402696351980285110256549028642960635925231462212267582683747676356294656802599371963701959080032347121792891890539916023365027636028346304785277003614047743674706140304957196137474041254341161273217141523073822465355205868255762070808070053066764650723714460024833 := by
@@ -1110,37 +1104,37 @@ private lemma witness_13_12 : Nat.Prime 5316173661129543325596536402576008688032
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma small_window_13 {k : ℕ} (hk : 7 ≤ k) (ht : k < 2^1024) :
     ∃ p : ℕ, p.Prime ∧ rr p = (13 : Fin 30) ∧ 60*k < p ∧ p ≤ 10*k^2 := by
   by_cases h0 : k ≤ 7
-  · exact window_witness hk h0 witness_13_0 (by decide) (by decide) (by decide)
+  · exact window_witness hk h0 witness_13_0
   by_cases h1 : k ≤ 10
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h0)) h1 witness_13_1 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h0)) h1 witness_13_1
   by_cases h2 : k ≤ 19
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h1)) h2 witness_13_2 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h1)) h2 witness_13_2
   by_cases h3 : k ≤ 65
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h2)) h3 witness_13_3 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h2)) h3 witness_13_3
   by_cases h4 : k ≤ 725
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h3)) h4 witness_13_4 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h3)) h4 witness_13_4
   by_cases h5 : k ≤ 87844
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h4)) h5 witness_13_5 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h4)) h5 witness_13_5
   by_cases h6 : k ≤ 1285501747
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h5)) h6 witness_13_6 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h5)) h6 witness_13_6
   by_cases h7 : k ≤ 275419086567191347
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h6)) h7 witness_13_7 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h6)) h7 witness_13_7
   by_cases h8 : k ≤ 12639126155208064100490398017991475
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h7)) h8 witness_13_8 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h7)) h8 witness_13_8
   by_cases h9 : k ≤ 26610667756052247297144095940907051062073246450861524735359576126259
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h8)) h9 witness_13_9 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h8)) h9 witness_13_9
   by_cases h10 : k ≤ 117851077647242881239693684610618908426899211492165164410162407858213202108689604575783744142973705904219469595869526188983223539938099
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h9)) h10 witness_13_10 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h9)) h10 witness_13_10
   by_cases h11 : k ≤ 2312591580587994237126984166020353893099738935503186344603601217515723511540902859691519128186974102032441408322828535276405436084313892151182467251693109841670552631035431128143950075014639363043540108560024120534713163940177701220229142518054191040718659496111715123
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h10)) h11 witness_13_11 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h10)) h11 witness_13_11
   have h12 : k ≤ 886028943521590554266089400429334781338738585365300384623039233984490398295350625766443411916204365675491814892001271421166382643382632978029528737312324203835339669535923273118569452531998607654103191032242502810211534654869409393697703782613743027558472368190602221182973378272533004751837609150477382677265420524370204459711395794605938244280043322866061699318000539118696548198175665267056083793933805771746421283393567462394578435671749286602291234020905686021220285692051230374422586764470929367846801167551112744178728574333747 := ht.le.trans (by rw [cutoff_eq]; decide)
-  exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h11)) h12 witness_13_12 (by decide) (by decide) (by decide)
+  exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h11)) h12 witness_13_12
 private lemma witness_17_0 : Nat.Prime 467 := by
   norm_num
 
@@ -1172,7 +1166,7 @@ private lemma witness_17_7 : Nat.Prime 16539465233471635457 := by
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_17_8 : Nat.Prime 759797761599144940464736109546438657 := by
@@ -1180,7 +1174,7 @@ private lemma witness_17_8 : Nat.Prime 759797761599144940464736109546438657 := b
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_17_9 : Nat.Prime 1603170250198864044006937751655401909203418774334458345809273522487297 := by
@@ -1188,7 +1182,7 @@ private lemma witness_17_9 : Nat.Prime 16031702501988640440069377516554019092034
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_17_10 : Nat.Prime 7128420104127156050566860152450318335103238826871134006283721012097386182894643446185229559143092585565690810342119165625847571825033217 := by
@@ -1196,7 +1190,7 @@ private lemma witness_17_10 : Nat.Prime 7128420104127156050566860152450318335103
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_17_11 : Nat.Prime 140369107305520010546812848261145486631570195689691100763072272468854158069290519679942466304551379603668046330428838273273293334483078625377204485481217804384532756033529574747850075244666293972632560858109402195443943532103306253854030872696111308629830756833706377217 := by
@@ -1204,7 +1198,7 @@ private lemma witness_17_11 : Nat.Prime 1403691073055200105468128482611454866315
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_17_12 : Nat.Prime 54449125413805001271824728302588272114514046849994154182503038144352329324161118838348595116900964447445436259977047497343344665439631214826163378340946040670305809548403562197405029643526557114363982176767798201529750704564047908371508922072744143149361365718837143420764952366449186842393649636763962797483206734043787481074682549861894118368115961078889968536102867322942317930985895141582438156764697615441645564095829889994001223309123897478848714150700898177528934229423658655120468142338560854726285789734727406335599095480057857 := by
@@ -1212,37 +1206,37 @@ private lemma witness_17_12 : Nat.Prime 5444912541380500127182472830258827211451
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma small_window_17 {k : ℕ} (hk : 7 ≤ k) (ht : k < 2^1024) :
     ∃ p : ℕ, p.Prime ∧ rr p = (17 : Fin 30) ∧ 60*k < p ∧ p ≤ 10*k^2 := by
   by_cases h0 : k ≤ 7
-  · exact window_witness hk h0 witness_17_0 (by decide) (by decide) (by decide)
+  · exact window_witness hk h0 witness_17_0
   by_cases h1 : k ≤ 10
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h0)) h1 witness_17_1 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h0)) h1 witness_17_1
   by_cases h2 : k ≤ 19
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h1)) h2 witness_17_2 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h1)) h2 witness_17_2
   by_cases h3 : k ≤ 65
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h2)) h3 witness_17_3 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h2)) h3 witness_17_3
   by_cases h4 : k ≤ 725
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h3)) h4 witness_17_4 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h3)) h4 witness_17_4
   by_cases h5 : k ≤ 87845
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h4)) h5 witness_17_5 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h4)) h5 witness_17_5
   by_cases h6 : k ≤ 1286095940
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h5)) h6 witness_17_6 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h5)) h6 witness_17_6
   by_cases h7 : k ≤ 275657753891193924
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h6)) h7 witness_17_7 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h6)) h7 witness_17_7
   by_cases h8 : k ≤ 12663296026652415674412268492440644
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h7)) h8 witness_17_8 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h7)) h8 witness_17_8
   by_cases h9 : k ≤ 26719504169981067400115629194256698486723646238907639096821225374788
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h8)) h9 witness_17_9 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h8)) h9 witness_17_9
   by_cases h10 : k ≤ 118807001735452600842781002540838638918387313781185566771395350201623103048244057436420492652384876426094846839035319427097459530417220
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h9)) h10 witness_17_10 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h9)) h10 witness_17_10
   by_cases h11 : k ≤ 2339485121758666842446880804352424777192836594828185012717871207814235967821508661332374438409189660061134105507147304554554888908051310422953408091353630073075545933892159579130834587411104899543876014301823369924065725535055104230900514544935188477163845947228439620
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h10)) h11 witness_17_11 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h10)) h11 witness_17_11
   have h12 : k ≤ 907485423563416687863745471709804535241900780833235903041717302405872155402685313972476585281682740790757270999617458289055744423993853580436056305682434011171763492473392703290083827392109285239399702946129970025495845076067465139525148701212402385822689428647285723679415872774153114039894160612732713291386778900729791351244709164364901972801932684648166142268381122049038632183098252359707302612744960257360759401597164833233353721818731624647478569178348302958815570490394310918674469038976014245438096495578790105593318258000964 := ht.le.trans (by rw [cutoff_eq]; decide)
-  exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h11)) h12 witness_17_12 (by decide) (by decide) (by decide)
+  exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h11)) h12 witness_17_12
 private lemma witness_19_0 : Nat.Prime 439 := by
   norm_num
 
@@ -1274,7 +1268,7 @@ private lemma witness_19_7 : Nat.Prime 3545928298112483329 := by
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_19_8 : Nat.Prime 34924853520001976862833885344432129 := by
@@ -1282,7 +1276,7 @@ private lemma witness_19_8 : Nat.Prime 34924853520001976862833885344432129 := by
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_19_9 : Nat.Prime 3384312758306221836678731310082305934155718403695170027093321842689 := by
@@ -1290,7 +1284,7 @@ private lemma witness_19_9 : Nat.Prime 33843127583062218366787313100823059341557
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_19_10 : Nat.Prime 31806237266493032681568951282297459248363333496692120297652746114685799268411760150700751325589067853159039681641037068178164809729 := by
@@ -1298,7 +1292,7 @@ private lemma witness_19_10 : Nat.Prime 3180623726649303268156895128229745924836
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_19_11 : Nat.Prime 2802240225271504788756039800919412167148674969509830310022287185817533037760759369032022294811381603128743680728470489442027694036667687010076002209057511055310438740635614983752069246542747401424287038058574277242218548983980035353939437079689361295396569089 := by
@@ -1306,7 +1300,7 @@ private lemma witness_19_11 : Nat.Prime 2802240225271504788756039800919412167148
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_19_12 : Nat.Prime 21777710079556760386186325691943716348287544487654921393624647845753254259095482366015298454398174900550632944743064913342477837754173852476706165457308050174149042585634206549756529868061281977138020318643963684563701018876638762720840806317340497375223196427462874868796753576792941913577568145886675589846931547683830514839362647294554426777784868991624225099989297534539500355087383009071768952802854248258372301477369909590866852386724348858788894232405037875504143061476826407928886197398552866216877446135809 := by
@@ -1314,37 +1308,37 @@ private lemma witness_19_12 : Nat.Prime 2177771007955676038618632569194371634828
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma small_window_19 {k : ℕ} (hk : 7 ≤ k) (ht : k < 2^1024) :
     ∃ p : ℕ, p.Prime ∧ rr p = (19 : Fin 30) ∧ 60*k < p ∧ p ≤ 10*k^2 := by
   by_cases h0 : k ≤ 7
-  · exact window_witness hk h0 witness_19_0 (by decide) (by decide) (by decide)
+  · exact window_witness hk h0 witness_19_0
   by_cases h1 : k ≤ 10
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h0)) h1 witness_19_1 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h0)) h1 witness_19_1
   by_cases h2 : k ≤ 18
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h1)) h2 witness_19_2 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h1)) h2 witness_19_2
   by_cases h3 : k ≤ 59
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h2)) h3 witness_19_3 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h2)) h3 witness_19_3
   by_cases h4 : k ≤ 598
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h3)) h4 witness_19_4 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h3)) h4 witness_19_4
   by_cases h5 : k ≤ 59799
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h4)) h5 witness_19_5 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h4)) h5 witness_19_5
   by_cases h6 : k ≤ 595512524
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h5)) h6 witness_19_6 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h5)) h6 witness_19_6
   by_cases h7 : k ≤ 59098804968541388
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h6)) h7 witness_19_7 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h6)) h7 witness_19_7
   by_cases h8 : k ≤ 582080892000032947713898089073868
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h7)) h8 witness_19_8 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h7)) h8 witness_19_8
   by_cases h9 : k ≤ 56405212638437030611312188501371765569261973394919500451555364044
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h8)) h9 witness_19_9 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h8)) h9 witness_19_9
   by_cases h10 : k ≤ 530103954441550544692815854704957654139388891611535338294212435244763321140196002511679188759817797552650661360683951136302746828
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h9)) h10 witness_19_10 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h9)) h10 witness_19_10
   by_cases h11 : k ≤ 46704003754525079812600663348656869452477916158497171833704786430292217296012656150533704913523026718812394678807841490700461567277794783501266703484291850921840645677260249729201154109045790023738117300976237954036975816399667255898990617994822688256609484
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h10)) h11 witness_19_11 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h10)) h11 witness_19_11
   have h12 : k ≤ 362961834659279339769772094865728605804792408127582023227077464095887570984924706100254974239969581675843882412384415222374630629236230874611769424288467502902484043093903442495942164467688032952300338644066061409395016981277312712014013438622341622920386607124381247813279226279882365226292802431444593164115525794730508580656044121575907112963081149860403751666488292242325005918123050151196149213380904137639538357956165159847780873112072480979814903873417297925069051024613773465481436623309214436947957435596 := ht.le.trans (by rw [cutoff_eq]; decide)
-  exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h11)) h12 witness_19_12 (by decide) (by decide) (by decide)
+  exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h11)) h12 witness_19_12
 private lemma witness_23_0 : Nat.Prime 443 := by
   norm_num
 
@@ -1376,7 +1370,7 @@ private lemma witness_23_7 : Nat.Prime 99852801311506433 := by
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_23_8 : Nat.Prime 27687099591604387953089374584833 := by
@@ -1384,7 +1378,7 @@ private lemma witness_23_8 : Nat.Prime 27687099591604387953089374584833 := by
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_23_9 : Nat.Prime 2129003338944757004641320844824781955095905328732786395185153 := by
@@ -1392,7 +1386,7 @@ private lemma witness_23_9 : Nat.Prime 21290033389447570046413208448247819550959
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_23_10 : Nat.Prime 12574824172108092529650296990866255520571864754194128168665042701501544581408477892746210989400319508736037045594488833 := by
@@ -1400,7 +1394,7 @@ private lemma witness_23_10 : Nat.Prime 1257482417210809252965029699086625552057
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_23_11 : Nat.Prime 439181252956265206472974479735564661742998933283675937014746737405855948569995530086494711446889641897756751327537464513604088133673186579544771850726032386131406331527859025057881862469686031795742571265690365800473060858062671183873 := by
@@ -1408,7 +1402,7 @@ private lemma witness_23_11 : Nat.Prime 4391812529562652064729744797355646617429
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_23_12 : Nat.Prime 535613819457742030146859135787583275779651913716606910892741244995379453103853014308936368034383477362874138983729168663068342892322839880615697727739353938665076272204225651823326746182233138054379580837808982013388743015439161205903042067393339593052221201086571396302624253849055871239515963470339744754684701997647240712095160376752553789118238843443737939430547980913175064160880456786902615217129603303871626899932945705568069654018751603672962162628495409153 := by
@@ -1416,37 +1410,37 @@ private lemma witness_23_12 : Nat.Prime 5356138194577420301468591357875832757796
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma small_window_23 {k : ℕ} (hk : 7 ≤ k) (ht : k < 2^1024) :
     ∃ p : ℕ, p.Prime ∧ rr p = (23 : Fin 30) ∧ 60*k < p ∧ p ≤ 10*k^2 := by
   by_cases h0 : k ≤ 7
-  · exact window_witness hk h0 witness_23_0 (by decide) (by decide) (by decide)
+  · exact window_witness hk h0 witness_23_0
   by_cases h1 : k ≤ 9
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h0)) h1 witness_23_1 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h0)) h1 witness_23_1
   by_cases h2 : k ≤ 16
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h1)) h2 witness_23_2 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h1)) h2 witness_23_2
   by_cases h3 : k ≤ 47
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h2)) h3 witness_23_3 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h2)) h3 witness_23_3
   by_cases h4 : k ≤ 383
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h3)) h4 witness_23_4 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h3)) h4 witness_23_4
   by_cases h5 : k ≤ 24575
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h4)) h5 witness_23_5 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h4)) h5 witness_23_5
   by_cases h6 : k ≤ 99933661
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h5)) h6 witness_23_6 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h5)) h6 witness_23_6
   by_cases h7 : k ≤ 1664213355191773
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h6)) h7 witness_23_7 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h6)) h7 witness_23_7
   by_cases h8 : k ≤ 461451659860073132551489576413
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h7)) h8 witness_23_8 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h7)) h8 witness_23_8
   by_cases h9 : k ≤ 35483388982412616744022014080413032584931755478879773253085
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h8)) h9 witness_23_9 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h8)) h9 witness_23_9
   by_cases h10 : k ≤ 209580402868468208827504949847770925342864412569902136144417378358359076356807964879103516490005325145600617426574813
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h9)) h10 witness_23_10 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h9)) h10 witness_23_10
   by_cases h11 : k ≤ 7319687549271086774549574662259411029049982221394598950245778956764265809499925501441578524114827364962612522125624408560068135561219776325746197512100539768856772192130983750964697707828100529929042854428172763341217680967711186397
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h10)) h11 witness_23_11 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h10)) h11 witness_23_11
   have h12 : k ≤ 8926896990962367169114318929793054596327531895276781848212354083256324218397550238482272800573057956047902316395486144384472381538713998010261628795655898977751271203403760863722112436370552300906326347296816366889812383590652686765050701123222326550870353351442856605043737564150931187325266057838995745911411699960787345201586006279209229818637314057395632323842466348552917736014674279781710253618826721731193781665549095092801160900312526727882702710474923485 := ht.le.trans (by rw [cutoff_eq]; decide)
-  exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h11)) h12 witness_23_12 (by decide) (by decide) (by decide)
+  exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h11)) h12 witness_23_12
 private lemma witness_29_0 : Nat.Prime 479 := by
   norm_num
 
@@ -1478,7 +1472,7 @@ private lemma witness_29_7 : Nat.Prime 15927340756369409 := by
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_29_8 : Nat.Prime 704331365071314392503684169729 := by
@@ -1486,7 +1480,7 @@ private lemma witness_29_8 : Nat.Prime 704331365071314392503684169729 := by
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_29_9 : Nat.Prime 1377993725408382460313302024752692307044567377972578746369 := by
@@ -1494,7 +1488,7 @@ private lemma witness_29_9 : Nat.Prime 13779937254083824603133020247526923070445
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_29_10 : Nat.Prime 5273778512042521967158967275239697909753838974648036525135027443961741646653038126462179951893419179570970492929 := by
@@ -1502,7 +1496,7 @@ private lemma witness_29_10 : Nat.Prime 5273778512042521967158967275239697909753
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_29_11 : Nat.Prime 77241603657296632232016937339659162056829283769272728300655802218824649640499894361099654841205614731067951938015476638369940784957422365707793737518375448076148838136272209541672291588329004922037981073746333169906352129 := by
@@ -1510,7 +1504,7 @@ private lemma witness_29_11 : Nat.Prime 7724160365729663223201693733965916205682
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma witness_29_12 : Nat.Prime 16558672159781535380898936405513233422606592165742202086778591396294694602234425930035289494360043994967795634380616583807806807903545882164886401757135790957443679581962920895766891698178576856756618455615151378155606826668328972568638009931922687482998513706605353297730151886919452138813280137387431126424800440724603773045024562422972182125624334487621508391445343639986894771141125056633572333655318106844185867642074498953147106459649 := by
@@ -1518,37 +1512,37 @@ private lemma witness_29_12 : Nat.Prime 1655867215978153538089893640551323342260
   · rfl
   · rfl
   · decide
-  · exact proth_factor_bound (by decide) (by decide)
+  · exact proth_factor_bound
   · reduce_mod_char
 
 private lemma small_window_29 {k : ℕ} (hk : 7 ≤ k) (ht : k < 2^1024) :
     ∃ p : ℕ, p.Prime ∧ rr p = (29 : Fin 30) ∧ 60*k < p ∧ p ≤ 10*k^2 := by
   by_cases h0 : k ≤ 7
-  · exact window_witness hk h0 witness_29_0 (by decide) (by decide) (by decide)
+  · exact window_witness hk h0 witness_29_0
   by_cases h1 : k ≤ 9
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h0)) h1 witness_29_1 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h0)) h1 witness_29_1
   by_cases h2 : k ≤ 15
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h1)) h2 witness_29_2 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h1)) h2 witness_29_2
   by_cases h3 : k ≤ 42
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h2)) h3 witness_29_3 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h2)) h3 witness_29_3
   by_cases h4 : k ≤ 305
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h3)) h4 witness_29_4 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h3)) h4 witness_29_4
   by_cases h5 : k ≤ 15605
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h4)) h5 witness_29_5 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h4)) h5 witness_29_5
   by_cases h6 : k ≤ 39909239
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h5)) h6 witness_29_6 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h5)) h6 witness_29_6
   by_cases h7 : k ≤ 265455679272823
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h6)) h7 witness_29_7 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h6)) h7 witness_29_7
   by_cases h8 : k ≤ 11738856084521906541728069495
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h7)) h8 witness_29_8 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h7)) h8 witness_29_8
   by_cases h9 : k ≤ 22966562090139707671888367079211538450742789632876312439
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h8)) h9 witness_29_9 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h8)) h9 witness_29_9
   by_cases h10 : k ≤ 87896308534042032785982787920661631829230649577467275418917124066029027444217302107702999198223652992849508215
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h9)) h10 witness_29_10 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h9)) h10 witness_29_10
   by_cases h11 : k ≤ 1287360060954943870533615622327652700947154729487878805010930036980410827341664906018327580686760245517799198966924610639499013082623706095129895625306257467935813968937870159027871526472150082033966351229105552831772535
-  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h10)) h11 witness_29_11 (by decide) (by decide) (by decide)
+  · exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h10)) h11 witness_29_11
   have h12 : k ≤ 275977869329692256348315606758553890376776536095703368112976523271578243370573765500588158239334066582796593906343609730130113465059098036081440029285596515957394659699382014929448194969642947612610307593585856302593447111138816209477300165532044791383308561776755888295502531448657535646888002289790518773746674012076729550750409373716203035427072241460358473190755727333114912852352084277226205560921968447403097794034574982552451774327 := ht.le.trans (by rw [cutoff_eq]; decide)
-  exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h11)) h12 witness_29_12 (by decide) (by decide) (by decide)
+  exact window_witness (Nat.succ_le_of_lt (lt_of_not_ge h11)) h12 witness_29_12
 
 private lemma prime_window {k : ℕ} (hk : 7 ≤ k) {a : Fin 30} (ha : a ∈ residues) :
     ∃ p : ℕ, p.Prime ∧ rr p = a ∧ 60*k < p ∧ p ≤ 10*k^2 := by
@@ -1566,7 +1560,6 @@ private lemma prime_window {k : ℕ} (hk : 7 ≤ k) {a : Fin 30} (ha : a ∈ res
   · exact small_window_19 hk hh
   · exact small_window_23 hk hh
   · exact small_window_29 hk hh
-
 
 open Finset OMA.S_oeis_a133266
 
@@ -1587,7 +1580,7 @@ private lemma next_terms {n m : ℕ} (hm : good (terms n) m)
 
 private lemma concrete_good (t : List ℕ) (m : ℕ)
     (h : t.getLastD 0 < m ∧ ∀ s ∈ t.toFinset.powerset, s.Nonempty →
-      ¬ (m + ∑ x ∈ s, x).Prime) : good t m := by
+      ¬ (m + ∑ x ∈ s, x).Prime := by decide) : good t m := by
   exact ⟨h.1, fun s hs hne => h.2 s (mem_powerset.mpr hs) hne⟩
 
 private lemma concrete_min (t : List ℕ) (m : ℕ)
@@ -1600,7 +1593,7 @@ private lemma concrete_min (t : List ℕ) (m : ℕ)
 
 private lemma terms_one : terms 1 = [30, 32] := by
   rw [show 1 = 0 + 1 by rfl]
-  exact next_terms (concrete_good _ _ (by decide)) (concrete_min _ _ (by decide))
+  exact next_terms (concrete_good _ _) (concrete_min _ _ (by decide))
 
 private lemma terms_two : terms 2 = [30, 32, 33] := by
   rw [show 2 = 1 + 1 by rfl]
@@ -1608,7 +1601,7 @@ private lemma terms_two : terms 2 = [30, 32, 33] := by
   · rw [terms_one]
     rfl
   · rw [terms_one]
-    exact concrete_good _ _ (by decide)
+    exact concrete_good _ _
   · rw [terms_one]
     exact concrete_min _ _ (by decide)
 
@@ -1622,7 +1615,7 @@ private def extras : Finset ℕ := {32, 33, 52, 63}
 
 private lemma multiple_good {t : List ℕ} {m : ℕ}
     (ht : ∀ x ∈ t.toFinset, x ∈ extras ∨ 30 ∣ x)
-    (hlt : t.getLastD 0 < m) (hm : 30 ∣ m) (hbig : 5 < m) : good t m := by
+    (hlt : t.getLastD 0 < m) (hm : 30 ∣ m) (hbig : 5 < m := by decide) : good t m := by
   refine ⟨hlt, fun s hs _ hp => ?_⟩
   let b := s ∩ extras
   have hb : b ⊆ s := inter_subset_left
@@ -1677,10 +1670,9 @@ private lemma residue_offset (r : Fin 30) (hr : r ≠ 0) :
       (∑ x ∈ s, x) ≤ 180 ∧ ((q.val + ∑ x ∈ s, x) % 30).Coprime 30 := by decide
   exact (h r).resolve_left hr
 
-
 private lemma concrete_min_with (t : List ℕ) (m : ℕ) (ws : Finset (Finset ℕ))
     (h : ∀ j ∈ Ioo (t.getLastD 0) m, ∃ s ∈ ws, s ⊆ t.toFinset ∧ s.Nonempty ∧
-      (j + ∑ x ∈ s, x).Prime) :
+      (j + ∑ x ∈ s, x).Prime := by decide) :
     ∀ j < m, ¬ good t j := by
   intro j hj hg
   obtain ⟨s, _, hs, hn, hp⟩ := h j (mem_Ioo.mpr ⟨hg.1, hj⟩)
@@ -1783,9 +1775,9 @@ private lemma terms_3 : terms 3 = [30, 32, 33, 52] := by
   trans terms 2 ++ [52]
   · apply next_terms
     · rw [terms_two]
-      exact concrete_good _ _ (by decide)
+      exact concrete_good _ _
     · rw [terms_two]
-      exact concrete_min_with _ _ {{30}, {30, 32}, {30, 33}, {32}, {32, 33}, {33}} (by decide)
+      exact concrete_min_with _ _ {{30}, {30, 32}, {30, 33}, {32}, {32, 33}, {33}}
   · rw [terms_two]
     rfl
 
@@ -1794,9 +1786,9 @@ private lemma terms_4 : terms 4 = [30, 32, 33, 52, 60] := by
   trans terms 3 ++ [60]
   · apply next_terms
     · rw [terms_3]
-      exact concrete_good _ _ (by decide)
+      exact concrete_good _ _
     · rw [terms_3]
-      exact concrete_min_with _ _ {{30}, {30, 33, 52}, {32}, {33}, {33, 52}, {52}} (by decide)
+      exact concrete_min_with _ _ {{30}, {30, 33, 52}, {32}, {33}, {33, 52}, {52}}
   · rw [terms_3]
     rfl
 
@@ -1805,9 +1797,9 @@ private lemma terms_5 : terms 5 = [30, 32, 33, 52, 60, 63] := by
   trans terms 4 ++ [63]
   · apply next_terms
     · rw [terms_4]
-      exact concrete_good _ _ (by decide)
+      exact concrete_good _ _
     · rw [terms_4]
-      exact concrete_min_with _ _ {{32, 33}, {52}} (by decide)
+      exact concrete_min_with _ _ {{32, 33}, {52}}
   · rw [terms_4]
     rfl
 
@@ -1816,9 +1808,9 @@ private lemma terms_6 : terms 6 = [30, 32, 33, 52, 60, 63, 90] := by
   trans terms 5 ++ [90]
   · apply next_terms
     · rw [terms_5]
-      exact concrete_good _ _ (by decide)
+      exact concrete_good _ _
     · rw [terms_5]
-      exact concrete_min_with _ _ {{30}, {32}, {32, 33}, {32, 63}, {33}, {33, 52}, {52}, {60}, {63}} (by decide)
+      exact concrete_min_with _ _ {{30}, {32}, {32, 33}, {32, 63}, {33}, {33, 52}, {52}, {60}, {63}}
   · rw [terms_5]
     rfl
 
@@ -1827,9 +1819,9 @@ private lemma terms_7 : terms 7 = [30, 32, 33, 52, 60, 63, 90, 120] := by
   trans terms 6 ++ [120]
   · apply next_terms
     · rw [terms_6]
-      exact multiple_good (by decide) (by decide) (by decide) (by decide)
+      exact multiple_good (by decide) (by decide) (by decide)
     · rw [terms_6]
-      exact concrete_min_with _ _ {{30}, {32}, {32, 33}, {32, 63}, {33}, {33, 52}, {33, 52, 63}, {52}, {60}, {63}} (by decide)
+      exact concrete_min_with _ _ {{30}, {32}, {32, 33}, {32, 63}, {33}, {33, 52}, {33, 52, 63}, {52}, {60}, {63}}
   · rw [terms_6]
     rfl
 
@@ -1838,9 +1830,9 @@ private lemma terms_8 : terms 8 = [30, 32, 33, 52, 60, 63, 90, 120, 150] := by
   trans terms 7 ++ [150]
   · apply next_terms
     · rw [terms_7]
-      exact multiple_good (by decide) (by decide) (by decide) (by decide)
+      exact multiple_good (by decide) (by decide) (by decide)
     · rw [terms_7]
-      exact concrete_min_with _ _ {{30}, {32}, {32, 33}, {32, 33, 52}, {32, 33, 63}, {32, 63}, {33}, {33, 52}, {52}, {63}} (by decide)
+      exact concrete_min_with _ _ {{30}, {32}, {32, 33}, {32, 33, 52}, {32, 33, 63}, {32, 63}, {33}, {33, 52}, {52}, {63}}
   · rw [terms_7]
     rfl
 
@@ -1849,9 +1841,9 @@ private lemma terms_9 : terms 9 = [30, 32, 33, 52, 60, 63, 90, 120, 150, 180] :=
   trans terms 8 ++ [180]
   · apply next_terms
     · rw [terms_8]
-      exact multiple_good (by decide) (by decide) (by decide) (by decide)
+      exact multiple_good (by decide) (by decide) (by decide)
     · rw [terms_8]
-      exact concrete_min_with _ _ {{30}, {30, 32, 63}, {32}, {32, 33}, {32, 33, 63}, {32, 52}, {32, 63}, {33}, {33, 52}, {52}, {60}, {63}, {120}} (by decide)
+      exact concrete_min_with _ _ {{30}, {30, 32, 63}, {32}, {32, 33}, {32, 33, 63}, {32, 52}, {32, 63}, {33}, {33, 52}, {52}, {60}, {63}, {120}}
   · rw [terms_8]
     rfl
 
@@ -1860,12 +1852,11 @@ private lemma terms_10 : terms 10 = [30, 32, 33, 52, 60, 63, 90, 120, 150, 180, 
   trans terms 9 ++ [210]
   · apply next_terms
     · rw [terms_9]
-      exact multiple_good (by decide) (by decide) (by decide) (by decide)
+      exact multiple_good (by decide) (by decide) (by decide)
     · rw [terms_9]
-      exact concrete_min_with _ _ {{30}, {30, 63}, {32}, {32, 33}, {32, 33, 63}, {32, 52}, {32, 63}, {33}, {52}, {52, 63}, {63}} (by decide)
+      exact concrete_min_with _ _ {{30}, {30, 63}, {32}, {32, 33}, {32, 33, 63}, {32, 52}, {32, 63}, {33}, {52}, {52, 63}, {63}}
   · rw [terms_9]
     rfl
-
 
 private lemma shape_offset (j : ℕ) : shape (j+7) (terms (j+10)) := by
   induction j with

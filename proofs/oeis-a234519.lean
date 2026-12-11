@@ -24,6 +24,10 @@ import Mathlib.NumberTheory.PrimeCounting
 import Mathlib.Data.Nat.Choose.Factorization
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Data.Nat.Factorization.Basic
+set_option maxHeartbeats 8000000 in
+section
+set_option maxRecDepth 100000 in
+section
 
 namespace SigmaRootEnumAudit
 
@@ -119,7 +123,7 @@ theorem mem_smooth_of_powerProduct (a : Nat→Nat) (ps : List Nat) (B : Nat)
     simp only [smooth,List.mem_flatMap,List.mem_range,List.mem_map]
     refine ⟨a p, by omega, powerProduct a ps, he, rfl⟩
 
-theorem phi_succ (q l : Nat) (h : 0 < l) : phi q (l+1) = phi q l*q+1 := by
+theorem phi_succ (q l : Nat) (h : 0 < l := by omega) : phi q (l+1) = phi q l*q+1 := by
   have e : l+1-1=(l-1)+1 := by omega
   unfold phi
   rw [e,List.range_succ,List.foldl_append]
@@ -130,7 +134,7 @@ theorem phi_pow_bounds (q t : Nat) (hq : 2 ≤ q) :
   induction t with
   | zero => norm_num [phi]
   | succ t ih =>
-    rw [phi_succ q (t+1) (by omega),pow_succ]
+    rw [phi_succ q (t+1),pow_succ]
     have qpos : 0 < q := by omega
     constructor
     · exact (Nat.mul_le_mul_right _ ih.1).trans (Nat.le_succ _)
@@ -144,10 +148,10 @@ private theorem phi_extend (q t : Nat) : phi q (t+2)=q^(t+1)+phi q (t+1) := by
   | succ t ih =>
     calc
       phi q (t+1+2) = phi q (t+2)*q+1 := by
-        rw [show t+1+2=t+2+1 by omega,phi_succ q (t+2) (by omega)]
+        rw [show t+1+2=t+2+1 by omega,phi_succ q (t+2)]
       _ = (q^(t+1)+phi q (t+1))*q+1 := by rw [ih]
       _ = q^(t+1+1)+phi q (t+1+1) := by
-        rw [pow_succ,phi_succ q (t+1) (by omega)]
+        rw [pow_succ,phi_succ q (t+1)]
         ring
 
 theorem phi_prefix_root (q r X : Nat) (hq : 2 ≤ q) (hr : 2 ≤ r) (hX : q ≤ X) :
@@ -168,7 +172,6 @@ theorem phi_prefix_root (q r X : Nat) (hq : 2 ≤ q) (hr : 2 ≤ r) (hX : q ≤ 
     calc q^2*q^s+2*(q*q^s) = (q^2+2*q)*q^s := by ring
          _ ≤ (q+1)^2*(q+1)^s := Nat.mul_le_mul (by nlinarith) hQ
   omega
-
 
 open Finset
 open scoped BigOperators
@@ -374,7 +377,6 @@ theorem mem_rowQs_of_representation {S : List Nat} {q l X w : Nat} (a : Nat→Na
   have hBool : (q==2 || q==3 || q%6==1 || q%6==5) = true := by simpa [or_assoc] using hM
   simp [hq.two_le,hX,hBool]
 
-
 def support (R : Nat) : List Nat := R.primeFactorsList.dedup
 def ls (S : List Nat) : List Nat :=
   2 :: (S.flatMap (fun p => ((p-1).primeFactorsList).filter (·>2))).dedup
@@ -511,7 +513,6 @@ theorem mem_row_of_prime_smooth {q l X : ℕ} (P : List Nat)
       change F=w*powerProduct u.factorization Q
       rw [rep,hwu]
 
-
 theorem foldMax_ge_initial (L : List ℕ) (a : ℕ) :
     a ≤ L.foldl max a := by
   induction L generalizing a with
@@ -603,7 +604,6 @@ theorem support_metrics {R : ℕ} (hR : 2 ≤ R) (hProd : (support R).prod=R) :
           (Nat.mem_primeFactors.mp hL).2.1).trans (Nat.sub_le _ _ |>.trans (hBound p hp))⟩
     have HC := Finset.card_le_card hsL
     simpa [List.toFinset_card_of_nodup (nodup_ls _)] using HC
-
 
 theorem nodup_support (R : ℕ) : (support R).Nodup := List.nodup_dedup _
 
@@ -733,7 +733,6 @@ theorem smooth_V_hasSum (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) :
         (E p*J p)*(∏ x ∈ s,E x)+E p*((∏ x ∈ s,E x)*(∑ x ∈ s,J x)) := by ring
     rw [hFun,hTotal]
     exact K1.add K2
-
 
 private theorem recover_weight (X q u r : ℕ) (hX : 0 < X) (hq : X < q)
     (hu : 0 < u) (hr : 0 < r) (hbound : u ≤ 2*q^r) :
@@ -921,7 +920,6 @@ theorem rounded_product_upper (A B : ℕ→ℕ) (L : List ℕ) (initial scale : 
 
 end SigmaProducts
 
-
 namespace SigmaRootEnumAudit
 open Finset
 open scoped BigOperators
@@ -1025,7 +1023,6 @@ theorem sigma_product_upper (n R : ℕ) (hn : 0 < n)
       rcases HH with ⟨rfl,rfl⟩
       norm_num [Weight,he,phi]
     · simpa [Weight,HH] using geom_factor_upper hq2 (e:=n.factorization q)
-
 
 def tailN (P : List ℕ) : ℕ :=
   ((ls P).map fun l => 2*(4*(l-1))^(subSupport P l).length).sum
@@ -1157,7 +1154,6 @@ theorem tail_weight_product {P : List ℕ} {U : Finset ℕ} {X R : ℕ}
 
 end SigmaRootEnumAudit
 
-
 namespace SigmaSmoothMoment
 open Nat Finset
 open scoped BigOperators
@@ -1246,7 +1242,6 @@ theorem primeEulerBound_of_moment (X : ℕ) (hX : 4 ≤ Real.log (X : ℝ))
 
 end SigmaSmoothMoment
 
-
 namespace SigmaPrimeLog
 open Finset
 open scoped BigOperators Nat
@@ -1322,7 +1317,6 @@ theorem sum_log_div_prime_le (X : Nat) (hX : 0 < X) :
     _ = (∑ p ∈ P,((Nat.factorial X).factorization p : ℝ)*Real.log (p:ℝ)) +
           ∑ p ∈ P,Real.log (p:ℝ) := Finset.sum_add_distrib
     _ ≤ _ := by linarith [hFactor,hLogFact,hSumLog]
-
 
 noncomputable def remLog (x : ℝ) : ℝ := Real.log x/(x*(x-1))
 
@@ -1427,7 +1421,6 @@ theorem sum_log_div_pred_prime_le (X : Nat) (hX : 0 < X) :
     _ ≤ _ := add_le_add (sum_log_div_prime_le X hX) (sum_remLog_prime_le X hX)
 
 end SigmaPrimeLog
-
 
 namespace SigmaSmoothMoment
 open scoped BigOperators
@@ -1986,8 +1979,6 @@ theorem primePowerAbundancyBound (hCert : exceptional.all Good=true) {n t b : �
 
 end SigmaRootEnumAudit
 
-
-
 namespace DivisorRootAudit
 open Finset
 open scoped BigOperators
@@ -2192,229 +2183,117 @@ theorem A234519_of_finite_certificate
   intro n t b hn ht hb he
   exact SigmaRootEnumAudit.primePowerAbundancyBound hCert hn ht hb he
 
-
-
 namespace SigmaRootVerifiedCertificate
 
 def block0 : List Nat := [2,3,5,6]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked0 : block0.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block1 : List Nat := [7,10,11,13]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked1 : block1.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block2 : List Nat := [14,15,17,19]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked2 : block2.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block3 : List Nat := [21,22,23,26]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked3 : block3.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block4 : List Nat := [29,30,31,33]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked4 : block4.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block5 : List Nat := [34,35,37,38]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked5 : block5.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block6 : List Nat := [39,41,42,43]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked6 : block6.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block7 : List Nat := [46,47,51,53]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked7 : block7.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block8 : List Nat := [55,57,58,59]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked8 : block8.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block9 : List Nat := [61,62,65,66]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked9 : block9.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block10 : List Nat := [67,69,70,71]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked10 : block10.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block11 : List Nat := [73,74,77,78]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked11 : block11.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block12 : List Nat := [79,82,83,85]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked12 : block12.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block13 : List Nat := [86,87,89,91]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked13 : block13.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block14 : List Nat := [93,94,95,97]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked14 : block14.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block15 : List Nat := [101,102,103,105]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked15 : block15.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block16 : List Nat := [106,107,109,110]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked16 : block16.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block17 : List Nat := [111,113,114,115]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked17 : block17.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block18 : List Nat := [118,119,122,123]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked18 : block18.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block19 : List Nat := [127,129,130,131]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked19 : block19.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block20 : List Nat := [133,134,137,138]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked20 : block20.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block21 : List Nat := [139,141,142,143]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked21 : block21.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block22 : List Nat := [145,146,149,151]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked22 : block22.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block23 : List Nat := [154,155,157,158]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked23 : block23.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block24 : List Nat := [159,161,163,165]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked24 : block24.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block25 : List Nat := [166,167,170,173]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked25 : block25.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block26 : List Nat := [174,177,178,179]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked26 : block26.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block27 : List Nat := [181,182,183,185]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked27 : block27.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block28 : List Nat := [186,187,190,191]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked28 : block28.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block29 : List Nat := [193,194,195,197]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked29 : block29.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block30 : List Nat := [199,201,202,203]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked30 : block30.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block31 : List Nat := [205,206,209,210]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked31 : block31.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block32 : List Nat := [211,213,214,215]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked32 : block32.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block33 : List Nat := [217,218,219,221]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked33 : block33.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block34 : List Nat := [222,223,226,227]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked34 : block34.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block35 : List Nat := [229,230,231,233]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked35 : block35.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block36 : List Nat := [235,237,238,239]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked36 : block36.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block37 : List Nat := [241,246,247,249]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked37 : block37.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block38 : List Nat := [251,253,254,255]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked38 : block38.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block39 : List Nat := [258,259,262,263]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked39 : block39.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block40 : List Nat := [265,266,267,273]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked40 : block40.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block41 : List Nat := [274,278,282,285]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked41 : block41.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block42 : List Nat := [286,287,290,291]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked42 : block42.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block43 : List Nat := [295,298,299,301]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked43 : block43.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block44 : List Nat := [302,303,305,309]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked44 : block44.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block45 : List Nat := [310,314,318,321]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked45 : block45.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block46 : List Nat := [322,326,327,329]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked46 : block46.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block47 : List Nat := [330,334,335,339]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked47 : block47.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block48 : List Nat := [345,346,354,355]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked48 : block48.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block49 : List Nat := [357,358,362,365]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked49 : block49.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block50 : List Nat := [366,370,374,382]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked50 : block50.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block51 : List Nat := [386,390,393,394]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked51 : block51.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block52 : List Nat := [398,399,402,410]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked52 : block52.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block53 : List Nat := [426,430,438,474]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked53 : block53.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def block54 : List Nat := [498]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked54 : block54.all SigmaRootEnumAudit.Good = true := by decide +kernel
 def exceptionalData : List Nat := block0 ++ block1 ++ block2 ++ block3 ++ block4 ++ block5 ++ block6 ++ block7 ++ block8 ++ block9 ++ block10 ++ block11 ++ block12 ++ block13 ++ block14 ++ block15 ++ block16 ++ block17 ++ block18 ++ block19 ++ block20 ++ block21 ++ block22 ++ block23 ++ block24 ++ block25 ++ block26 ++ block27 ++ block28 ++ block29 ++ block30 ++ block31 ++ block32 ++ block33 ++ block34 ++ block35 ++ block36 ++ block37 ++ block38 ++ block39 ++ block40 ++ block41 ++ block42 ++ block43 ++ block44 ++ block45 ++ block46 ++ block47 ++ block48 ++ block49 ++ block50 ++ block51 ++ block52 ++ block53 ++ block54
 private def rangeChunk (i : Nat) : List Nat :=
@@ -2436,56 +2315,23 @@ private theorem exceptionalAsChunks :
   rw [List.range_eq_range']
   exact rangeChunks 16
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 1000000 in
 private theorem codeChunk0 : rangeChunk 0 = [2,3,5,6,7,10,11,13,14,15,17,19,21,22,23,26,29,30,31,33,34,35,37,38,39,41,42,43,46,47,51,53,55,57,58,59,61,62] := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 1000000 in
 private theorem codeChunk1 : rangeChunk 1 = [65,66,67,69,70,71,73,74,77,78,79,82,83,85,86,87,89,91,93,94,95,97,101,102,103,105,106,107,109,110,111,113,114,115,118,119,122,123,127] := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 1000000 in
 private theorem codeChunk2 : rangeChunk 2 = [129,130,131,133,134,137,138,139,141,142,143,145,146,149,151,154,155,157,158,159,161,163,165,166,167,170,173,174,177,178,179,181,182,183,185,186,187,190,191] := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 1000000 in
 private theorem codeChunk3 : rangeChunk 3 = [193,194,195,197,199,201,202,203,205,206,209,210,211,213,214,215,217,218,219,221,222,223,226,227,229,230,231,233,235,237,238,239,241,246,247,249,251,253,254,255] := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 1000000 in
 private theorem codeChunk4 : rangeChunk 4 = [258,259,262,263,265,266,267,273,274,278,282,285,286,287,290,291,295,298,299,301,302,303,305,309,310,314,318] := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 1000000 in
 private theorem codeChunk5 : rangeChunk 5 = [321,322,326,327,329,330,334,335,339,345,346,354,355,357,358,362,365,366,370,374,382] := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 1000000 in
 private theorem codeChunk6 : rangeChunk 6 = [386,390,393,394,398,399,402,410,426,430,438] := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 1000000 in
 private theorem codeChunk7 : rangeChunk 7 = [474,498] := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 1000000 in
 private theorem codeChunk8 : rangeChunk 8 = [] := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 1000000 in
 private theorem codeChunk9 : rangeChunk 9 = [] := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 1000000 in
 private theorem codeChunk10 : rangeChunk 10 = [] := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 1000000 in
 private theorem codeChunk11 : rangeChunk 11 = [] := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 1000000 in
 private theorem codeChunk12 : rangeChunk 12 = [] := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 1000000 in
 private theorem codeChunk13 : rangeChunk 13 = [] := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 1000000 in
 private theorem codeChunk14 : rangeChunk 14 = [] := by decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 1000000 in
 private theorem codeChunk15 : rangeChunk 15 = [] := by decide +kernel
 
-set_option maxRecDepth 12000 in
 theorem exactExceptionalList : SigmaRootEnumAudit.exceptional = exceptionalData := by
   rw [exceptionalAsChunks, show List.range 16 = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15] by decide]
   simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,

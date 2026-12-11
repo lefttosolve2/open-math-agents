@@ -1,5 +1,9 @@
 import OMAStatements.S_oeis_a295460
 import Mathlib
+set_option maxHeartbeats 1000000 in
+section
+set_option maxRecDepth 20000 in
+section
 
 /-!
 Proof of Peter Bala's fractional-index integrality conjecture for OEIS A295460.
@@ -138,10 +142,10 @@ lemma grid_landau (L : ℕ) (hL : 0 < L) (cs ds : List ℕ) (hc : ∀ c ∈ cs +
   omega
 
 /-- Landau-type divisibility for factorials of `k * n / 2`. -/
-lemma half_dvd (L : ℕ) (hL : 0 < L) (cs ds : List ℕ) (hc : ∀ c ∈ cs ++ ds, c ∣ L)
-    (hs : ds.sum ≤ cs.sum)
-    (hg : ∀ v < L, (ds.map (fun d => v / (L / d))).sum ≤ (cs.map (fun c => v / (L / c))).sum)
-    (n : ℕ) :
+lemma half_dvd (L : ℕ) (cs ds : List ℕ)
+    
+    
+    (n : ℕ) (hL : 0 < L := by norm_num) (hc : ∀ c ∈ cs ++ ds, c ∣ L := by decide) (hs : ds.sum ≤ cs.sum := by decide) (hg : ∀ v < L, (ds.map (fun d => v / (L / d))).sum ≤ (cs.map (fun c => v / (L / c))).sum := by decide) :
     ((ds.map (fun k => k * n / 2)).map Nat.factorial).prod ∣
       ((cs.map (fun k => k * n / 2)).map Nat.factorial).prod := by
   apply factorial_prod_dvd_of_floor
@@ -152,7 +156,7 @@ lemma half_dvd (L : ℕ) (hL : 0 < L) (cs ds : List ℕ) (hc : ∀ c ∈ cs ++ d
 lemma ffact_nat (n : ℕ) : ffact (n : ℝ) = (n.factorial : ℝ) := by
   simp [ffact, Real.Gamma_nat_eq_factorial]
 
-lemma ffact_half_even (t : ℕ) (ht : t % 2 = 0) : ffact ((t : ℝ) / 2) = ((t / 2).factorial : ℝ) := by
+lemma ffact_half_even (t : ℕ) (ht : t % 2 = 0 := by omega) : ffact ((t : ℝ) / 2) = ((t / 2).factorial : ℝ) := by
   have he : (t : ℝ) / 2 = ((t / 2 : ℕ) : ℝ) := by
     rw [Nat.cast_div (Nat.dvd_of_mod_eq_zero ht) (by norm_num)]; norm_num
   rw [he, ffact_nat]
@@ -169,7 +173,6 @@ lemma ffact_half_odd (t : ℕ) (ht : t % 2 = 1) :
   simp only [pow_add, pow_one]
   field_simp
 
-
 /-! Progression products for the fractional arguments with denominator 4. -/
 
 def prog (a m : ℕ) : ℕ := ∏ k ∈ Finset.range m, (a + 4 * (k + 1))
@@ -177,7 +180,7 @@ def prog (a m : ℕ) : ℕ := ∏ k ∈ Finset.range m, (a + 4 * (k + 1))
 lemma prog_ne_zero (a m : ℕ) : prog a m ≠ 0 :=
   Finset.prod_ne_zero_iff.mpr (fun k _ => by omega)
 
-lemma ffact_pos (x : ℝ) (hx : 0 ≤ x) : 0 < ffact x := Real.Gamma_pos_of_pos (by linarith)
+lemma ffact_pos (x : ℝ) (hx : 0 ≤ x := by positivity) : 0 < ffact x := Real.Gamma_pos_of_pos (by linarith)
 
 lemma ffact_prog (a m : ℕ) :
     ffact (((a + 4 * m : ℕ) : ℝ) / 4) = ffact ((a : ℝ) / 4) * (prog a m : ℝ) / (4 : ℝ) ^ m := by
@@ -310,15 +313,14 @@ lemma pow_mod_D (p k : ℕ) (hp : p.Prime) (hp0 : p ≠ 2) : (p ^ k) % 4 = 1 ∨
     exact hp0 this.symm
   omega
 
-set_option maxRecDepth 20000 in
 lemma half_case : ∀ n : ℕ, ∃ z : ℤ, ffact (15 * (n : ℝ)) * ffact (3 * (n : ℝ) / 2) * ffact ((n : ℝ)) / (ffact (15 * (n : ℝ) / 2) * ffact (5 * (n : ℝ)) * ffact (3 * (n : ℝ)) * ffact (2 * (n : ℝ))) = z := by
   intro n
   rw [show (2 : ℝ) * n = ((2 * n : ℕ) : ℝ) by push_cast; ring, show (3 : ℝ) * n = ((3 * n : ℕ) : ℝ) by push_cast; ring, show (5 : ℝ) * n = ((5 * n : ℕ) : ℝ) by push_cast; ring, show (15 : ℝ) * n = ((15 * n : ℕ) : ℝ) by push_cast; ring]
   simp only [ffact_nat]
   rcases Nat.mod_two_eq_zero_or_one n with hn | hn
   · -- n even: the integral factorial ratio at n / 2
-    rw [ffact_half_even (3 * n) (by omega), ffact_half_even (15 * n) (by omega)]
-    have hd := half_dvd 60 (by norm_num) [30, 3, 2] [15, 10, 6, 4] (by decide) (by decide) (by decide) n
+    rw [ffact_half_even (3 * n), ffact_half_even (15 * n)]
+    have hd := half_dvd 60 [30, 3, 2] [15, 10, 6, 4] n
     simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] at hd
     rw [show 2 * n / 2 = n by omega, show 4 * n / 2 = 2 * n by omega, show 6 * n / 2 = 3 * n by omega, show 10 * n / 2 = 5 * n by omega, show 30 * n / 2 = 15 * n by omega] at hd
     obtain ⟨z, hz⟩ := quotient_cast_integral hd (by positivity)
@@ -328,7 +330,7 @@ lemma half_case : ∀ n : ℕ, ∃ z : ℤ, ffact (15 * (n : ℝ)) * ffact (3 * 
     field_simp
   · -- n odd: Legendre duplication turns each half-integer factorial into integer ones
     rw [ffact_half_odd (3 * n) (by omega), ffact_half_odd (15 * n) (by omega)]
-    have hd := half_dvd 60 (by norm_num) [30, 6, 2, 15] [3, 30, 10, 6, 4] (by decide) (by decide) (by decide) n
+    have hd := half_dvd 60 [30, 6, 2, 15] [3, 30, 10, 6, 4] n
     simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] at hd
     rw [show 2 * n / 2 = n by omega, show 4 * n / 2 = 2 * n by omega, show 6 * n / 2 = 3 * n by omega, show 10 * n / 2 = 5 * n by omega, show 30 * n / 2 = 15 * n by omega] at hd
     obtain ⟨z, hz⟩ := quotient_cast_integral hd (by positivity)
@@ -340,8 +342,6 @@ lemma half_case : ∀ n : ℕ, ∃ z : ℤ, ffact (15 * (n : ℝ)) * ffact (3 * 
     field_simp
     ring
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 1000000 in
 lemma core0 (t v : ℕ) (hv : v < 120) :
     ((4 * t + v / 30)) + (((60 * t + v / 2 + 4 - 3) / 4 - (12 * t + v / 10 + 4 - 3) / 4) + ((24 * t + v / 5 + 4 - 2) / 4 - (8 * t + v / 15 + 4 - 2) / 4)) ≤ ((120 * t + v + 4 - 2) / 4 - (40 * t + v / 3 + 4 - 2) / 4) := by
   have key : ∀ w < 120, (w / 30) + (((w / 2 + 4 - 3) / 4 - (w / 10 + 4 - 3) / 4) + ((w / 5 + 4 - 2) / 4 - (w / 15 + 4 - 2) / 4)) ≤ ((w + 4 - 2) / 4 - (w / 3 + 4 - 2) / 4) ∧ (w / 3 + 4 - 2) / 4 ≤ (w + 4 - 2) / 4 ∧ (w / 10 + 4 - 3) / 4 ≤ (w / 2 + 4 - 3) / 4 ∧ (w / 15 + 4 - 2) / 4 ≤ (w / 5 + 4 - 2) / 4 := by decide +kernel
@@ -367,8 +367,6 @@ lemma core0 (t v : ℕ) (hv : v < 120) :
   generalize v / 30 = x30 at k ⊢
   omega
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 1000000 in
 lemma core1 (t v : ℕ) (hv : v < 120) :
     ((4 * t + v / 30)) + (((60 * t + v / 2 + 4 - 1) / 4 - (12 * t + v / 10 + 4 - 1) / 4) + ((24 * t + v / 5 + 4 - 2) / 4 - (8 * t + v / 15 + 4 - 2) / 4)) ≤ ((120 * t + v + 4 - 2) / 4 - (40 * t + v / 3 + 4 - 2) / 4) := by
   have key : ∀ w < 120, (w / 30) + (((w / 2 + 4 - 1) / 4 - (w / 10 + 4 - 1) / 4) + ((w / 5 + 4 - 2) / 4 - (w / 15 + 4 - 2) / 4)) ≤ ((w + 4 - 2) / 4 - (w / 3 + 4 - 2) / 4) ∧ (w / 3 + 4 - 2) / 4 ≤ (w + 4 - 2) / 4 ∧ (w / 10 + 4 - 1) / 4 ≤ (w / 2 + 4 - 1) / 4 ∧ (w / 15 + 4 - 2) / 4 ≤ (w / 5 + 4 - 2) / 4 := by decide +kernel
@@ -384,60 +382,6 @@ lemma core1 (t v : ℕ) (hv : v < 120) :
   generalize (v + 4 - 2) / 4 = y1 at k ⊢
   generalize (v / 10 + 4 - 1) / 4 = y2 at k ⊢
   generalize (v / 2 + 4 - 1) / 4 = y3 at k ⊢
-  generalize (v / 15 + 4 - 2) / 4 = y4 at k ⊢
-  generalize (v / 5 + 4 - 2) / 4 = y5 at k ⊢
-  generalize v / 2 = x2 at k ⊢
-  generalize v / 3 = x3 at k ⊢
-  generalize v / 5 = x5 at k ⊢
-  generalize v / 10 = x10 at k ⊢
-  generalize v / 15 = x15 at k ⊢
-  generalize v / 30 = x30 at k ⊢
-  omega
-
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 1000000 in
-lemma core2 (t v : ℕ) (hv : v < 120) :
-    ((4 * t + v / 30)) + (((60 * t + v / 2 + 4 - 1) / 4 - (12 * t + v / 10 + 4 - 1) / 4) + ((24 * t + v / 5 + 4 - 2) / 4 - (8 * t + v / 15 + 4 - 2) / 4)) ≤ ((120 * t + v + 4 - 2) / 4 - (40 * t + v / 3 + 4 - 2) / 4) := by
-  have key : ∀ w < 120, (w / 30) + (((w / 2 + 4 - 1) / 4 - (w / 10 + 4 - 1) / 4) + ((w / 5 + 4 - 2) / 4 - (w / 15 + 4 - 2) / 4)) ≤ ((w + 4 - 2) / 4 - (w / 3 + 4 - 2) / 4) ∧ (w / 3 + 4 - 2) / 4 ≤ (w + 4 - 2) / 4 ∧ (w / 10 + 4 - 1) / 4 ≤ (w / 2 + 4 - 1) / 4 ∧ (w / 15 + 4 - 2) / 4 ≤ (w / 5 + 4 - 2) / 4 := by decide +kernel
-  have s0_10 : (40 * t + v / 3 + 4 - 2) / 4 = 10 * t + (v / 3 + 4 - 2) / 4 := by omega
-  have s0_30 : (120 * t + v + 4 - 2) / 4 = 30 * t + (v + 4 - 2) / 4 := by omega
-  have s1_3 : (12 * t + v / 10 + 4 - 1) / 4 = 3 * t + (v / 10 + 4 - 1) / 4 := by omega
-  have s1_15 : (60 * t + v / 2 + 4 - 1) / 4 = 15 * t + (v / 2 + 4 - 1) / 4 := by omega
-  have s2_2 : (8 * t + v / 15 + 4 - 2) / 4 = 2 * t + (v / 15 + 4 - 2) / 4 := by omega
-  have s2_6 : (24 * t + v / 5 + 4 - 2) / 4 = 6 * t + (v / 5 + 4 - 2) / 4 := by omega
-  have k := key v hv
-  rw [s0_10, s0_30, s1_3, s1_15, s2_2, s2_6]
-  generalize (v / 3 + 4 - 2) / 4 = y0 at k ⊢
-  generalize (v + 4 - 2) / 4 = y1 at k ⊢
-  generalize (v / 10 + 4 - 1) / 4 = y2 at k ⊢
-  generalize (v / 2 + 4 - 1) / 4 = y3 at k ⊢
-  generalize (v / 15 + 4 - 2) / 4 = y4 at k ⊢
-  generalize (v / 5 + 4 - 2) / 4 = y5 at k ⊢
-  generalize v / 2 = x2 at k ⊢
-  generalize v / 3 = x3 at k ⊢
-  generalize v / 5 = x5 at k ⊢
-  generalize v / 10 = x10 at k ⊢
-  generalize v / 15 = x15 at k ⊢
-  generalize v / 30 = x30 at k ⊢
-  omega
-
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 1000000 in
-lemma core3 (t v : ℕ) (hv : v < 120) :
-    ((4 * t + v / 30)) + (((60 * t + v / 2 + 4 - 3) / 4 - (12 * t + v / 10 + 4 - 3) / 4) + ((24 * t + v / 5 + 4 - 2) / 4 - (8 * t + v / 15 + 4 - 2) / 4)) ≤ ((120 * t + v + 4 - 2) / 4 - (40 * t + v / 3 + 4 - 2) / 4) := by
-  have key : ∀ w < 120, (w / 30) + (((w / 2 + 4 - 3) / 4 - (w / 10 + 4 - 3) / 4) + ((w / 5 + 4 - 2) / 4 - (w / 15 + 4 - 2) / 4)) ≤ ((w + 4 - 2) / 4 - (w / 3 + 4 - 2) / 4) ∧ (w / 3 + 4 - 2) / 4 ≤ (w + 4 - 2) / 4 ∧ (w / 10 + 4 - 3) / 4 ≤ (w / 2 + 4 - 3) / 4 ∧ (w / 15 + 4 - 2) / 4 ≤ (w / 5 + 4 - 2) / 4 := by decide +kernel
-  have s0_10 : (40 * t + v / 3 + 4 - 2) / 4 = 10 * t + (v / 3 + 4 - 2) / 4 := by omega
-  have s0_30 : (120 * t + v + 4 - 2) / 4 = 30 * t + (v + 4 - 2) / 4 := by omega
-  have s1_3 : (12 * t + v / 10 + 4 - 3) / 4 = 3 * t + (v / 10 + 4 - 3) / 4 := by omega
-  have s1_15 : (60 * t + v / 2 + 4 - 3) / 4 = 15 * t + (v / 2 + 4 - 3) / 4 := by omega
-  have s2_2 : (8 * t + v / 15 + 4 - 2) / 4 = 2 * t + (v / 15 + 4 - 2) / 4 := by omega
-  have s2_6 : (24 * t + v / 5 + 4 - 2) / 4 = 6 * t + (v / 5 + 4 - 2) / 4 := by omega
-  have k := key v hv
-  rw [s0_10, s0_30, s1_3, s1_15, s2_2, s2_6]
-  generalize (v / 3 + 4 - 2) / 4 = y0 at k ⊢
-  generalize (v + 4 - 2) / 4 = y1 at k ⊢
-  generalize (v / 10 + 4 - 3) / 4 = y2 at k ⊢
-  generalize (v / 2 + 4 - 3) / 4 = y3 at k ⊢
   generalize (v / 15 + 4 - 2) / 4 = y4 at k ⊢
   generalize (v / 5 + 4 - 2) / 4 = y5 at k ⊢
   generalize v / 2 = x2 at k ⊢
@@ -568,7 +512,7 @@ lemma local_ineq (n q : ℕ) (hq : 0 < q) (hqD : q % 4 = 1 ∨ q % 4 = 3)
     rw [e1, e2, e3, e6, e10, e15, e30]
     have hv : 30 * s / q < 120 := (Nat.div_lt_iff_lt_mul hq).mpr (by nlinarith)
     generalize 30 * s / q = v at hv ⊢
-    exact core2 t v hv
+    exact core1 t v hv
   · -- q % 4 = 3, n % 4 = 3
     have hr2 : 2 * n * q % 4 = 2 := by rw [Nat.mul_mod, Nat.mul_mod 2 n, hn, hq'] <;> decide
     have hr3 : 3 * n * q % 4 = 3 := by rw [Nat.mul_mod, Nat.mul_mod 3 n, hn, hq'] <;> decide
@@ -607,8 +551,7 @@ lemma local_ineq (n q : ℕ) (hq : 0 < q) (hqD : q % 4 = 1 ∨ q % 4 = 3)
     rw [e1, e2, e3, e6, e10, e15, e30]
     have hv : 30 * s / q < 120 := (Nat.div_lt_iff_lt_mul hq).mpr (by nlinarith)
     generalize 30 * s / q = v at hv ⊢
-    exact core3 t v hv
-
+    exact core0 t v hv
 
 lemma mixed_val (A B : List ℕ) (PN PD : List (ℕ × ℕ)) (p : ℕ) (hp : p.Prime)
     (h : ∀ k : ℕ, 1 ≤ k →
@@ -655,7 +598,7 @@ lemma mixed_val (A B : List ℕ) (PN PD : List (ℕ × ℕ)) (p : ℕ) (hp : p.P
   exact h k (Finset.mem_Ico.mp hk).1
 
 /-- Every term of a progression starting at a = 2 mod 4 is twice an odd number. -/
-lemma v2_prog_even (a m : ℕ) (ha : a % 4 = 2) : padicValNat 2 (prog a m) = m := by
+lemma v2_prog_even (a m : ℕ) (ha : a % 4 = 2 := by omega) : padicValNat 2 (prog a m) = m := by
   rw [prog, padic_finset_prod 2 _ _ (by intro i _; omega)]
   have one (k : ℕ) : padicValNat 2 (a + 4 * (k + 1)) = 1 := by
     rw [show a + 4 * (k + 1) = 2 * ((a + 4 * (k + 1)) / 2) by omega,
@@ -687,8 +630,8 @@ lemma dvd460 (n : ℕ) (hnD : n % 4 = 1 ∨ n % 4 = 3) :
   · subst hp2
     rw [padicValNat.prime_pow, padicValNat.mul (Nat.factorial_ne_zero _) (by simp [prog_ne_zero]),
       padicValNat.mul (prog_ne_zero _ _) (prog_ne_zero _ _),
-      v2_prog_even (10 * n) (5 * n) (by omega), v2_prog_odd (3 * n) _ (by omega),
-      v2_prog_even (2 * n) _ (by omega)]
+      v2_prog_even (10 * n) (5 * n), v2_prog_odd (3 * n) _ (by omega),
+      v2_prog_even (2 * n) _]
     have := v2_fact_le n
     omega
   · have h0 : padicValNat p (2 ^ (2 * n)) = 0 := by
@@ -725,9 +668,9 @@ lemma frac_case : ∀ n : ℕ, ∃ z : ℤ, ffact (15 * (n : ℝ) / 2) * ffact (
     ffact_nat, ffact_prog, ffact_prog, ffact_prog]
   have hd := dvd460 n hnD
   obtain ⟨z, hz⟩ := quotient_cast_integral hd (by simp [Nat.factorial_ne_zero, prog_ne_zero])
-  have hf0 : ffact (((10 * n : ℕ) : ℝ) / 4) ≠ 0 := (ffact_pos _ (by positivity)).ne'
-  have hf1 : ffact (((3 * n : ℕ) : ℝ) / 4) ≠ 0 := (ffact_pos _ (by positivity)).ne'
-  have hf2 : ffact (((2 * n : ℕ) : ℝ) / 4) ≠ 0 := (ffact_pos _ (by positivity)).ne'
+  have hf0 : ffact (((10 * n : ℕ) : ℝ) / 4) ≠ 0 := (ffact_pos _).ne'
+  have hf1 : ffact (((3 * n : ℕ) : ℝ) / 4) ≠ 0 := (ffact_pos _).ne'
+  have hf2 : ffact (((2 * n : ℕ) : ℝ) / 4) ≠ 0 := (ffact_pos _).ne'
   generalize ffact (((10 * n : ℕ) : ℝ) / 4) = F0 at hf0 ⊢
   generalize ffact (((3 * n : ℕ) : ℝ) / 4) = F1 at hf1 ⊢
   generalize ffact (((2 * n : ℕ) : ℝ) / 4) = F2 at hf2 ⊢

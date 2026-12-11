@@ -1,5 +1,9 @@
 import OMAStatements.S_oeis_a276101
 import Mathlib
+set_option maxHeartbeats 1000000 in
+section
+set_option maxRecDepth 20000 in
+section
 
 /-!
 Proof of the fractional-index integrality claim for OEIS A276101.
@@ -144,23 +148,10 @@ lemma half_dvd (L : ℕ) (hL : 0 < L) (cs ds : List ℕ) (hc : ∀ c ∈ cs ++ d
 lemma ffact_nat (n : ℕ) : ffact (n : ℝ) = (n.factorial : ℝ) := by
   simp [ffact, Real.Gamma_nat_eq_factorial]
 
-lemma ffact_half_even (t : ℕ) (ht : t % 2 = 0) : ffact ((t : ℝ) / 2) = ((t / 2).factorial : ℝ) := by
+lemma ffact_half_even (t : ℕ) (ht : t % 2 = 0 := by omega) : ffact ((t : ℝ) / 2) = ((t / 2).factorial : ℝ) := by
   have he : (t : ℝ) / 2 = ((t / 2 : ℕ) : ℝ) := by
     rw [Nat.cast_div (Nat.dvd_of_mod_eq_zero ht) (by norm_num)]; norm_num
   rw [he, ffact_nat]
-
-lemma ffact_half_odd (t : ℕ) (ht : t % 2 = 1) :
-    ffact ((t : ℝ) / 2) = (t.factorial : ℝ) * Real.Gamma (1/2) / (2^t * ((t/2).factorial : ℝ)) := by
-  obtain ⟨h, rfl⟩ : ∃ h, t = 2*h+1 := ⟨t/2, by omega⟩
-  rw [show (2*h+1)/2 = h by omega]
-  rw [ffact, show ((2 * h + 1 : ℕ) : ℝ) / 2 + 1 = (h : ℝ) + 1 + 1/2 by push_cast; ring,
-    Real.Gamma_nat_add_one_add_half, Real.Gamma_one_half_eq,
-    Nat.factorial_eq_mul_doubleFactorial, Nat.doubleFactorial_two_mul]
-  push_cast
-  rw [show 2*h+1 = h+h+1 by omega]
-  simp only [pow_add, pow_one]
-  field_simp
-
 
 /-! Progression products for the fractional arguments with denominator 3. -/
 
@@ -356,11 +347,10 @@ lemma pow_mod_D (p k : ℕ) (hp : p.Prime) (hp0 : p ≠ 3) : (p ^ k) % 3 = 1 ∨
     exact hp0 this.symm
   omega
 
-set_option maxRecDepth 20000 in
 lemma base_case (n : ℕ) (hn : n % 2 = 0) : ∃ z : ℤ, ffact (15 * (n : ℝ)) * ffact ((n : ℝ) / 2) / (ffact (15 * (n : ℝ) / 2) * ffact (5 * (n : ℝ)) * ffact (3 * (n : ℝ))) = z := by
   rw [show (3 : ℝ) * n = ((3 * n : ℕ) : ℝ) by push_cast; ring, show (5 : ℝ) * n = ((5 * n : ℕ) : ℝ) by push_cast; ring, show (15 : ℝ) * n = ((15 * n : ℕ) : ℝ) by push_cast; ring]
   simp only [ffact_nat]
-  rw [ffact_half_even n (by omega), ffact_half_even (15 * n) (by omega)]
+  rw [ffact_half_even n, ffact_half_even (15 * n)]
   have hd := half_dvd 30 (by norm_num) [30, 1] [15, 10, 6] (by decide) (by decide) (by decide) n
   simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] at hd
   rw [show 1 * n / 2 = n / 2 by omega, show 6 * n / 2 = 3 * n by omega, show 10 * n / 2 = 5 * n by omega, show 30 * n / 2 = 15 * n by omega] at hd
@@ -370,8 +360,6 @@ lemma base_case (n : ℕ) (hn : n % 2 = 0) : ∃ z : ℤ, ffact (15 * (n : ℝ))
   push_cast
   field_simp
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 1000000 in
 lemma core0 (t v : ℕ) (hv : v < 30) :
     ((15 * t + v / 2) + (6 * t + v / 5)) + (((30 * t + v + 3 - 1) / 3 - (3 * t + v / 10 + 3 - 1) / 3)) ≤ (30 * t + v) := by
   have key : ∀ w < 30, (w / 2 + w / 5) + (((w + 3 - 1) / 3 - (w / 10 + 3 - 1) / 3)) ≤ w ∧ (w / 10 + 3 - 1) / 3 ≤ (w + 3 - 1) / 3 := by decide +kernel
@@ -386,8 +374,6 @@ lemma core0 (t v : ℕ) (hv : v < 30) :
   generalize v / 10 = x10 at k ⊢
   omega
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 1000000 in
 lemma core1 (t v : ℕ) (hv : v < 30) :
     ((15 * t + v / 2) + (6 * t + v / 5)) + (((30 * t + v + 3 - 2) / 3 - (3 * t + v / 10 + 3 - 2) / 3)) ≤ (30 * t + v) := by
   have key : ∀ w < 30, (w / 2 + w / 5) + (((w + 3 - 2) / 3 - (w / 10 + 3 - 2) / 3)) ≤ w ∧ (w / 10 + 3 - 2) / 3 ≤ (w + 3 - 2) / 3 := by decide +kernel
@@ -397,38 +383,6 @@ lemma core1 (t v : ℕ) (hv : v < 30) :
   rw [s0_1, s0_10]
   generalize (v / 10 + 3 - 2) / 3 = y0 at k ⊢
   generalize (v + 3 - 2) / 3 = y1 at k ⊢
-  generalize v / 2 = x2 at k ⊢
-  generalize v / 5 = x5 at k ⊢
-  generalize v / 10 = x10 at k ⊢
-  omega
-
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 1000000 in
-lemma core2 (t v : ℕ) (hv : v < 30) :
-    ((15 * t + v / 2) + (6 * t + v / 5)) + (((30 * t + v + 3 - 2) / 3 - (3 * t + v / 10 + 3 - 2) / 3)) ≤ (30 * t + v) := by
-  have key : ∀ w < 30, (w / 2 + w / 5) + (((w + 3 - 2) / 3 - (w / 10 + 3 - 2) / 3)) ≤ w ∧ (w / 10 + 3 - 2) / 3 ≤ (w + 3 - 2) / 3 := by decide +kernel
-  have k := key v hv
-  have s0_1 : (3 * t + v / 10 + 3 - 2) / 3 = 1 * t + (v / 10 + 3 - 2) / 3 := by omega
-  have s0_10 : (30 * t + v + 3 - 2) / 3 = 10 * t + (v + 3 - 2) / 3 := by omega
-  rw [s0_1, s0_10]
-  generalize (v / 10 + 3 - 2) / 3 = y0 at k ⊢
-  generalize (v + 3 - 2) / 3 = y1 at k ⊢
-  generalize v / 2 = x2 at k ⊢
-  generalize v / 5 = x5 at k ⊢
-  generalize v / 10 = x10 at k ⊢
-  omega
-
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 1000000 in
-lemma core3 (t v : ℕ) (hv : v < 30) :
-    ((15 * t + v / 2) + (6 * t + v / 5)) + (((30 * t + v + 3 - 1) / 3 - (3 * t + v / 10 + 3 - 1) / 3)) ≤ (30 * t + v) := by
-  have key : ∀ w < 30, (w / 2 + w / 5) + (((w + 3 - 1) / 3 - (w / 10 + 3 - 1) / 3)) ≤ w ∧ (w / 10 + 3 - 1) / 3 ≤ (w + 3 - 1) / 3 := by decide +kernel
-  have k := key v hv
-  have s0_1 : (3 * t + v / 10 + 3 - 1) / 3 = 1 * t + (v / 10 + 3 - 1) / 3 := by omega
-  have s0_10 : (30 * t + v + 3 - 1) / 3 = 10 * t + (v + 3 - 1) / 3 := by omega
-  rw [s0_1, s0_10]
-  generalize (v / 10 + 3 - 1) / 3 = y0 at k ⊢
-  generalize (v + 3 - 1) / 3 = y1 at k ⊢
   generalize v / 2 = x2 at k ⊢
   generalize v / 5 = x5 at k ⊢
   generalize v / 10 = x10 at k ⊢
@@ -512,7 +466,7 @@ lemma local_ineq (n q : ℕ) (hq : 0 < q) (hqD : q % 3 = 1 ∨ q % 3 = 2)
     rw [e1, e2, e5, e10]
     have hv : 10 * s / q < 30 := (Nat.div_lt_iff_lt_mul hq).mpr (by nlinarith)
     generalize 10 * s / q = v at hv ⊢
-    exact core2 t v hv
+    exact core1 t v hv
   · -- q % 3 = 2, n % 3 = 2
     have hr1 : 1 * n * q % 3 = 1 := by rw [Nat.mul_mod, Nat.mul_mod 1 n, hn, hq'] <;> decide
     rw [hr1]
@@ -537,7 +491,7 @@ lemma local_ineq (n q : ℕ) (hq : 0 < q) (hqD : q % 3 = 1 ∨ q % 3 = 2)
     rw [e1, e2, e5, e10]
     have hv : 10 * s / q < 30 := (Nat.div_lt_iff_lt_mul hq).mpr (by nlinarith)
     generalize 10 * s / q = v at hv ⊢
-    exact core3 t v hv
+    exact core0 t v hv
 
 lemma frac_case : ∀ n : ℕ, ∃ z : ℤ, ffact (10 * (n : ℝ)) * ffact ((n : ℝ) / 3) / (ffact (5 * (n : ℝ)) * ffact (10 * (n : ℝ) / 3) * ffact (2 * (n : ℝ))) = z := by
   intro n
