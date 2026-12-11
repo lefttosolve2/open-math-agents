@@ -1,0 +1,17 @@
+{
+  "id": "mse4284406-triangle-incidences",
+  "title": "Three affine incidence conjectures for an interior point of a triangle",
+  "statement": "Let $M$ be inside a nondegenerate triangle $ABC$. Define $D=AM\\cap BC$, $E=BM\\cap CA$, and $F=CM\\cap AB$. Let $H$ be the intersection of $CM$ with the parallel to $BM$ through $A$, and let $K$ be the intersection of $AC$ with the parallel to $BM$ through $D$. Set $I=DH\\cap AB$. Let $L$ be the intersection of $BE$ with the parallel to $CM$ through $A$. Set $N=DL\\cap AC$, and let $O$ be the intersection of $AB$ with the parallel to $CM$ through $D$.\n\nSet $P=HL\\cap AB$, $Q=HL\\cap AC$, $R=EQ\\cap PF$, and $S=FN\\cap IE$. Let $T$ be the midpoint of $BC$.\n\n1. The points $K,I,M$ are collinear, and the points $O,M,N$ are collinear.\n2. The lines $AH,EF,KI$ are concurrent, and the lines $AL,EF,ON$ are concurrent.\n3. The points $A,R,S,T$ are collinear.",
+  "why_open": "Arsenaler posed all three incidences as a conjectural configuration found with GeoGebra. The source discussion proposes an affine coordinate approach and leaves the assertions without a proof.",
+  "references": [
+    "https://math.stackexchange.com/questions/4284406/colinear-and-concurrency-configuration-in-triangle-involving-arbitrary-point"
+  ],
+  "fields": [
+    "Geometry"
+  ],
+  "authors": [
+    "Arsenaler"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2021
+}
