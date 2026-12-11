@@ -95,19 +95,13 @@ lemma T_decomp (θ R : ℝ) (hθ : 0 < θ) (hR : 0 < R) :
     · subst hJ
       rw [alpha_cons, alpha_nil] at h1
       rcases fin2 a with rfl | rfl
-      · left; left; exact ⟨rfl, by simpa using h1⟩
-      · left; right; exact ⟨rfl, by simpa using h1⟩
+      · grind
+      · grind
     · rw [alpha_cons] at h1
       rw [List.dropLast_cons_of_ne_nil hJ, alpha_cons] at h2
       rcases fin2 a with rfl | rfl
-      · right; left
-        refine ⟨J, ⟨hJ, ?_, ?_⟩, rfl⟩
-        · simp at h1; linarith
-        · simp at h2; linarith
-      · right; right
-        refine ⟨J, ⟨hJ, ?_, ?_⟩, rfl⟩
-        · simp at h1; linarith
-        · simp at h2; linarith
+      · grind
+      · grind
   · rintro ((⟨rfl, h⟩ | ⟨rfl, h⟩) | (⟨J, ⟨hJne, hJ1, hJ2⟩, rfl⟩ | ⟨J, ⟨hJne, hJ1, hJ2⟩, rfl⟩))
     · refine ⟨List.cons_ne_nil _ _, ?_, ?_⟩
       · rw [alpha_cons, alpha_nil]; simpa using h
@@ -162,15 +156,8 @@ lemma H_rec (θ p R : ℝ) (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hR : 0 < R) :
     (Set.finite_singleton [1]).subset (fun I h => h.1)
   have fB0 : (List.cons (0 : Fin 2) '' T θ (R - θ)).Finite := (hfin _).image _
   have fB1 : (List.cons (1 : Fin 2) '' T θ (R - 1)).Finite := (hfin _).image _
-  have dA : Disjoint {I : List (Fin 2) | I = [0] ∧ R ≤ θ} {I | I = [1] ∧ R ≤ 1} := by
-    rw [Set.disjoint_left]
-    rintro I ⟨rfl, -⟩ ⟨h, -⟩
-    exact absurd h (by decide)
-  have dB : Disjoint (List.cons (0 : Fin 2) '' T θ (R - θ)) (List.cons (1 : Fin 2) '' T θ (R - 1)) := by
-    rw [Set.disjoint_left]
-    rintro I ⟨J, -, rfl⟩ ⟨K, -, h⟩
-    simp only [List.cons.injEq] at h
-    exact absurd h.1 (by decide)
+  have dA : Disjoint {I : List (Fin 2) | I = [0] ∧ R ≤ θ} {I | I = [1] ∧ R ≤ 1} := by grind
+  have dB : Disjoint (List.cons (0 : Fin 2) '' T θ (R - θ)) (List.cons (1 : Fin 2) '' T θ (R - 1)) := by grind
   have dAB : Disjoint ({I : List (Fin 2) | I = [0] ∧ R ≤ θ} ∪ {I | I = [1] ∧ R ≤ 1})
       (List.cons (0 : Fin 2) '' T θ (R - θ) ∪ List.cons (1 : Fin 2) '' T θ (R - 1)) := by
     rw [Set.disjoint_left]
@@ -214,8 +201,8 @@ lemma v_rec (θ p R : ℝ) (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hR : 0 < R) :
   rw [H_rec θ p R hθ hθ1 hR]
   have e1 : E (θ - R) = E (-R) * E θ := by rw [← E_add]; congr 1; ring
   have e2 : E (1 - R) = E (-R) * E 1 := by rw [← E_add]; congr 1; ring
-  have e3 : E (-(R - θ)) = E (-R) * E θ := by rw [← E_add]; congr 1; ring
-  have e4 : E (-(R - 1)) = E (-R) * E 1 := by rw [← E_add]; congr 1; ring
+  have e3 : E (-(R - θ)) = E (-R) * E θ := by grind
+  have e4 : E (-(R - 1)) = E (-R) * E 1 := by grind
   rw [e1, e2, e3, e4]
   split_ifs <;> ring
 
@@ -249,8 +236,7 @@ lemma bound (θ p : ℝ) (hθ : 0 < θ) (hθ1 : θ < 1) (hp0 : 0 ≤ p) (hp1 : p
       have hB' := hB (1 - R)
       have hRt : 0 ≤ R / θ := div_nonneg hR.le hθ.le
       simp only [Complex.zero_re, add_zero]
-      nlinarith [mul_le_mul_of_nonneg_left hA hp0, mul_le_mul_of_nonneg_left hB' hq,
-        mul_nonneg hq hRt]
+      nlinarith
     · push Not at h1
       by_cases h2 : R ≤ 1
       · rw [if_neg (not_le.2 h1), if_pos h2, v_nonpos θ p (R - 1) hθ.le (by linarith),
@@ -312,7 +298,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_322220.main := by
   have hnorm : ‖MO322220.v (Real.sqrt 2 / 10) (99 / 100) R‖ < 1 / 4 := by
     unfold MO322220.v
     rw [norm_mul, MO322220.E_norm, one_mul]
-    simpa [Metric.mem_ball, dist_zero_right] using hR1
+    simp_all
   have hre := (Complex.re_le_norm _).trans_lt hnorm
   have m1 : min R 1 / (Real.sqrt 2 / 10) ≤ 1 / (Real.sqrt 2 / 10) :=
     div_le_div_of_nonneg_right (min_le_right _ _) hθ0.le

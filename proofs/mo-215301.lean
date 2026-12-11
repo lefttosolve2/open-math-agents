@@ -17,9 +17,7 @@ namespace R
 
 abbrev g (S : Finset ℕ) : ℚ := ∑ k ∈ S, 1 / (k : ℚ)
 
-lemma A {k : ℕ} (hk : 0 < k) : (1 / (k : ℚ)).den = k := by
-  rw [one_div, Rat.den_inv_of_ne_zero (by exact_mod_cast hk.ne')]
-  simp
+lemma A {k : ℕ} (hk : 0 < k) : (1 / (k : ℚ)).den = k := by aesop
 
 lemma I {p : ℕ} (hp : p.Prime) (S : Finset ℕ)
     (hs : ∀ k ∈ S, 0 < k ∧ ¬p ∣ k) : ¬p ∣ (g S).den := by
@@ -30,9 +28,8 @@ lemma I {p : ℕ} (hp : p.Prime) (S : Finset ℕ)
     rw [g, sum_insert hk]
     intro h
     rcases hp.dvd_mul.mp (h.trans (Rat.add_den_dvd _ _)) with h | h
-    · rw [A (hs k (mem_insert_self ..)).1] at h
-      exact (hs k (mem_insert_self ..)).2 h
-    · exact ih (fun j hj => hs j (mem_insert_of_mem hj)) h
+    · aesop
+    · simp_all
 
 lemma O {p : ℕ} (hp : p.Prime) {S : Finset ℕ} (hm : p ∈ S)
     (hs : ∀ k ∈ S, k ≠ p → 0 < k ∧ ¬p ∣ k) : p ∣ (g S).den := by
@@ -74,7 +71,7 @@ lemma o (n : ℕ) : ∃ N, (n:ℚ)-1 < g (l N) := by
     · by_cases h2 : i = 2
       · subst i; norm_num [Set.indicator]
       · have hh : 2 < i := lt_of_le_of_ne hp.two_le (Ne.symm h2)
-        simp [Set.indicator, hp, hh, h2]
+        simp_all
     · have h2 : i ≠ 2 := fun e => hp (e ▸ Nat.prime_two)
       simp [Set.indicator, hp, h2]
   simp_rw [he, sum_add_distrib]
@@ -162,7 +159,7 @@ lemma q9 (q b : ℕ) (hb : b < q) :
     intro k h₁ h₂
     obtain ⟨hk, _, _, hx⟩ := ht' k h₂
     have hy := (hs' k h₁).2.2.1
-    nlinarith [Nat.mul_le_mul_left v hy, Nat.mul_lt_mul_of_pos_right hv q8]
+    nlinarith
   refine ⟨s D u ∪ s (q*D) v, ?_, ?_⟩
   · rw [g, sum_union V]
     change g (s D u) + g (s (q*D) v) = _
@@ -171,10 +168,7 @@ lemma q9 (q b : ℕ) (hb : b < q) :
     have hrat : (v:ℚ)+q*u=b*D := by exact_mod_cast q7
     field_simp
     linarith
-  · intro k hk
-    rcases Finset.mem_union.mp hk with h | h
-    · exact ⟨(hs' k h).1, (hs' k h).2.1.trans (dvd_mul_left D q)⟩
-    · exact ⟨(ht' k h).1, (ht' k h).2.1⟩
+  · grind
 
 lemma G (r : ℚ) (hr : 0 < r) (hr' : r < 1) :
     ∃ (z : ℕ) (F : Finset ℕ), r.den < z ∧ r.den ∣ z ∧
@@ -191,11 +185,7 @@ lemma G (r : ℚ) (hr : 0 < r) (hr' : r < 1) :
   have hdQ : 0 < (d:ℚ) := by exact_mod_cast hd
   have hlt : a < d := by
     exact_mod_cast (div_lt_one hdQ).mp (L.trans_lt hr')
-  have ha0 : 0 < a := by
-    by_contra! hz
-    have h0 : a=0 := by omega
-    simp [h0] at L
-    linarith
+  have ha0 : 0 < a := by positivity
   obtain ⟨j, _, hj⟩ := Nat.exists_mul_mod_eq_one_of_coprime r.reduced (show 1 < d by omega)
   let q := j + 2*d
   have hq : 1 < q := by dsimp [q]; omega
@@ -240,7 +230,7 @@ lemma Z (n : ℕ) (hn : 0 < n) :
       ⟨(hU k hk).1.pos, fun h => q4 ((Nat.prime_dvd_prime_iff_eq (hU p hp).1 (hU k hk).1).mp h).symm⟩)
     have e : g U = n-r := by dsimp [r]; ring
     rw [e] at hd
-    simpa using hd.trans (Rat.sub_den_dvd (n:ℚ) r)
+    simp_all
   obtain ⟨z, F, hz, hdz, q18, hF⟩ := G r hr hr'
   have hz0 : 0 < z := lt_trans r.den_pos hz
   have w {p k} (hp : p ∈ U) (hk : k ∈ F) : ¬p ∣ k :=
@@ -250,11 +240,7 @@ lemma Z (n : ℕ) (hn : 0 < n) :
     apply Finset.disjoint_left.mpr
     intro k hp hk
     exact w hp hk (dvd_refl _)
-  have y : ∀ k ∈ U ∪ F, 0 < k := by
-    intro k hk
-    rcases mem_union.mp hk with h | h
-    · exact (hU k h).1.pos
-    · exact (hF k h).1
+  have y : ∀ k ∈ U ∪ F, 0 < k := by grind
   have hUn : U.Nonempty := by
     by_contra! h
     rw [h] at Y
@@ -268,11 +254,7 @@ lemma Z (n : ℕ) (hn : 0 < n) :
     · exact (not_le.mpr hz) (Nat.le_of_dvd r.den_pos (J z hu))
     · exact w hp₀ hf ((J p₀ hp₀).trans hdz)
   let S := insert z (U ∪ F)
-  have q0 : ∀ k ∈ S, 0 < k := by
-    intro k hk
-    rcases mem_insert.mp hk with rfl | h
-    · exact hz0
-    · exact y k h
+  have q0 : ∀ k ∈ S, 0 < k := by grind
   have hS : g S = n := by
     change g (insert z (U ∪ F)) = _
     rw [g, sum_insert q6, sum_union V]
@@ -310,12 +292,7 @@ lemma Z (n : ℕ) (hn : 0 < n) :
   by_cases hzt : z ∈ T
   · let C := S \ T
     have hc : C.Nonempty := Finset.sdiff_nonempty.mpr (not_subset_of_ssubset hT)
-    have q2 : C ⊆ U ∪ F := by
-      intro k hk
-      rcases mem_sdiff.mp hk with ⟨hkS,hkT⟩
-      rcases mem_insert.mp hkS with rfl | h
-      · exact (hkT hzt).elim
-      · exact h
+    have q2 : C ⊆ U ∪ F := by grind
     apply H C q2 hc ((n:ℤ)-m)
     have X := Finset.sum_sdiff hT.subset (f := fun k : ℕ => 1 / (k:ℚ))
     change g C + g T = g S at X

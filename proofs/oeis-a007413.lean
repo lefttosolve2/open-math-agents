@@ -53,8 +53,7 @@ theorem sigma_FL (L : ℕ) : sigma (FL L) = FL (2 * L + tm L) := by
     · have hf : f (L + 1) = 2 := by simp only [f, Nat.add_sub_cancel, ha, hb]
       rw [hf, show 2 * (L + 1) + tm (L + 1) = 2 * L + tm L + 1 + 1 by omega, FL_succ, FL_succ, ha]
       simp only [f, sigmaLetter, List.append_assoc, List.singleton_append]
-      rw [show 2 * L + 0 + 1 - 1 = 2 * L by omega, show 2 * L + 0 + 1 = 2 * L + 1 by omega,
-        show 2 * L + 1 + 1 - 1 = 2 * L + 1 by omega, show 2 * L + 1 + 1 = 2 * L + 2 by omega, e1, e2, e3, ha, hb]
+      grind
     · have hf : f (L + 1) = 1 := by simp only [f, Nat.add_sub_cancel, ha, hb]
       rw [hf, show 2 * (L + 1) + tm (L + 1) = 2 * L + tm L + 1 + 1 + 1 by omega, FL_succ, FL_succ, FL_succ, ha]
       simp only [f, sigmaLetter, List.append_assoc, List.singleton_append]
@@ -65,12 +64,11 @@ theorem sigma_FL (L : ℕ) : sigma (FL L) = FL (2 * L + tm L) := by
     · have hf : f (L + 1) = 3 := by simp only [f, Nat.add_sub_cancel, ha, hb]
       rw [hf, show 2 * (L + 1) + tm (L + 1) = 2 * L + tm L + 1 by omega, FL_succ, ha]
       simp only [f, sigmaLetter]
-      rw [show 2 * L + 1 + 1 - 1 = 2 * L + 1 by omega, show 2 * L + 1 + 1 = 2 * L + 2 by omega, e2, e3, ha, hb]
+      grind
     · have hf : f (L + 1) = 2 := by simp only [f, Nat.add_sub_cancel, ha, hb]
       rw [hf, show 2 * (L + 1) + tm (L + 1) = 2 * L + tm L + 1 + 1 by omega, FL_succ, FL_succ, ha]
       simp only [f, sigmaLetter, List.append_assoc, List.singleton_append]
-      rw [show 2 * L + 1 + 1 - 1 = 2 * L + 1 by omega, show 2 * L + 1 + 1 = 2 * L + 2 by omega,
-        show 2 * L + 2 + 1 - 1 = 2 * L + 2 by omega, show 2 * L + 2 + 1 = 2 * L + 3 by omega, e2, e3, e4, ha, hb]
+      grind
 
 theorem iter_FL (k : ℕ) : ∃ L, sigma^[k] [1] = FL L ∧ k + 1 ≤ L := by
   induction k with
@@ -118,7 +116,7 @@ theorem b_one (x : ℕ) : b x = 1 ↔ x % 2 = 1 := by
   obtain ⟨m, rfl | rfl⟩ : ∃ m, x = 2 * m ∨ x = 2 * m + 1 := ⟨x / 2, by omega⟩
   · rw [b_even]
     have := tm_lt m
-    constructor <;> intro h <;> omega
+    omega
   · rw [b_odd]; simp
 
 theorem count_T (i : ℕ) : Nat.count (fun e => tm e = 1) (2 * i) = i := by

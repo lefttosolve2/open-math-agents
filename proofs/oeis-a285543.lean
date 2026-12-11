@@ -80,10 +80,10 @@ private lemma state_odd_eq_false_of_neighbor (k : ℕ) (u v : ℤ) (huv : (u + v
   · exfalso
     obtain ⟨h1, h2, h3, h4⟩ := (state_odd_eq_true_iff k u v huv).mp hv
     rcases h with h | h | h | h
-    · exact Bool.noConfusion (h1.symm.trans h)
-    · exact Bool.noConfusion (h2.symm.trans h)
-    · exact Bool.noConfusion (h3.symm.trans h)
-    · exact Bool.noConfusion (h4.symm.trans h)
+    · grind
+    · grind
+    · grind
+    · grind
 
 private lemma state_even_persist (k : ℕ) (x y : ℤ) (h : state (2 * k) x y = true) :
     state (2 * (k + 1)) x y = true := by
@@ -91,7 +91,7 @@ private lemma state_even_persist (k : ℕ) (x y : ℤ) (h : state (2 * k) x y = 
     by_contra hne
     have h1 : (x + y) % 2 = 1 := by omega
     have hf := (state_parity k).1 x y h1
-    exact Bool.noConfusion (hf.symm.trans h)
+    grind
   have hn1 : state (2 * k + 1) (x - 1) y = false :=
     state_odd_eq_false_of_neighbor k (x - 1) y (by omega)
       (Or.inr (Or.inl (by simp only [sub_add_cancel]; exact h)))
@@ -127,7 +127,7 @@ private lemma state_even_bound : ∀ (k : ℕ) (x y : ℤ),
       by_contra hne
       have h1 : (x + y) % 2 = 1 := by omega
       have hf := (state_parity (k + 1)).1 x y h1
-      exact Bool.noConfusion (hf.symm.trans h)
+      grind
     have hfalse : ∀ a b : ℤ, ¬(-(k : ℤ) ≤ a ∧ a ≤ k ∧ -(k : ℤ) ≤ b ∧ b ≤ k) →
         state (2 * k) a b = false := by
       intro a b hout
@@ -154,32 +154,16 @@ private lemma state_even_bound : ∀ (k : ℕ) (x y : ℤ),
     have hge3 : 3 ≤ (state (2 * k + 1) (x - 1) y).toNat + (state (2 * k + 1) (x + 1) y).toNat +
         (state (2 * k + 1) x (y - 1)).toNat + (state (2 * k + 1) x (y + 1)).toNat := by
       rcases hcases with hx | hx | hy | hy
-      · rw [hodd_true (x + 1) y (by omega) (by omega),
-            hodd_true x (y - 1) (by omega) (by omega),
-            hodd_true x (y + 1) (by omega) (by omega)]
-        simp only [Bool.toNat_true]
-        omega
-      · rw [hodd_true (x - 1) y (by omega) (by omega),
-            hodd_true x (y - 1) (by omega) (by omega),
-            hodd_true x (y + 1) (by omega) (by omega)]
-        simp only [Bool.toNat_true]
-        omega
-      · rw [hodd_true (x - 1) y (by omega) (by omega),
-            hodd_true (x + 1) y (by omega) (by omega),
-            hodd_true x (y + 1) (by omega) (by omega)]
-        simp only [Bool.toNat_true]
-        omega
-      · rw [hodd_true (x - 1) y (by omega) (by omega),
-            hodd_true (x + 1) y (by omega) (by omega),
-            hodd_true x (y - 1) (by omega) (by omega)]
-        simp only [Bool.toNat_true]
-        omega
+      · grind
+      · grind
+      · grind
+      · grind
     have hbot := step_c1_ge3 _ _ _ _ hge3
     rw [hbot] at h
     exact Bool.noConfusion h
 
 private lemma state_even_corner : ∀ k : ℕ, state (2 * k) (k : ℤ) (k : ℤ) = true
-  | 0 => by simp only [Nat.mul_zero, Nat.cast_zero, state]; decide
+  | 0 => by rfl
   | k + 1 => by
     have ih := state_even_corner k
     have hfalse : ∀ x y : ℤ, ¬(-(k : ℤ) ≤ x ∧ x ≤ k ∧ -(k : ℤ) ≤ y ∧ y ≤ k) →
@@ -193,15 +177,13 @@ private lemma state_even_corner : ∀ k : ℕ, state (2 * k) (k : ℤ) (k : ℤ)
         (Or.inr (Or.inr (Or.inl (by simp only [add_sub_cancel_right]; exact ih))))
     have hn2 : state (2 * k + 1) (((k : ℤ) + 1) + 1) ((k : ℤ) + 1) = true := by
       rw [state_odd_eq_true_iff k _ _ (by omega)]
-      refine ⟨hfalse _ _ (by omega), hfalse _ _ (by omega),
-              hfalse _ _ (by omega), hfalse _ _ (by omega)⟩
+      grind
     have hn3 : state (2 * k + 1) ((k : ℤ) + 1) (((k : ℤ) + 1) - 1) = false :=
       state_odd_eq_false_of_neighbor k _ _ (by omega)
         (Or.inl (by simp only [add_sub_cancel_right]; exact ih))
     have hn4 : state (2 * k + 1) ((k : ℤ) + 1) (((k : ℤ) + 1) + 1) = true := by
       rw [state_odd_eq_true_iff k _ _ (by omega)]
-      refine ⟨hfalse _ _ (by omega), hfalse _ _ (by omega),
-              hfalse _ _ (by omega), hfalse _ _ (by omega)⟩
+      grind
     have hc : state (2 * k + 1) ((k : ℤ) + 1) ((k : ℤ) + 1) = true :=
       (state_parity k).2 _ _ (by omega)
     have hstep : 2 * (k + 1) = (2 * k + 1) + 1 := by omega
@@ -248,9 +230,7 @@ private lemma a_even (k : ℕ) : a (2 * k) = 2 ^ (2 * k + 1) - 2 ^ k := by
       ∑ i ∈ Finset.range (2 * k + 1),
       (state (2 * k) (i : ℤ) (i : ℤ)).toNat * 2 ^ (2 * k - i) := by
     refine Finset.sum_subset (Finset.range_mono (by omega)) fun i hi hni => ?_
-    have hik : k < i := by
-      simp only [Finset.mem_range] at hi hni
-      omega
+    have hik : k < i := by grind
     have hf : state (2 * k) (i : ℤ) (i : ℤ) = false := by
       cases hv : state (2 * k) (i : ℤ) (i : ℤ)
       · rfl
@@ -293,18 +273,14 @@ private lemma closed_form (n : ℕ) :
       rw [pow_mul]
       norm_num
     have hdiv : 2 * k / 2 = k := Nat.mul_div_right k (by decide)
-    have hpow : (2 : ℤ) ^ (2 + 2 * k) = 2 * (2 : ℤ) ^ (2 * k + 1) := by
-      have : 2 + 2 * k = (2 * k + 1) + 1 := by omega
-      rw [this, pow_succ']
+    have hpow : (2 : ℤ) ^ (2 + 2 * k) = 2 * (2 : ℤ) ^ (2 * k + 1) := by grind
     rw [hneg, hdiv, hpow]
     omega
   · rw [a_odd_int k]
     have hneg : (-1 : ℤ) ^ (2 * k + 1) = -1 := by
       rw [pow_succ, pow_mul]
       norm_num
-    have hpow : (2 : ℤ) ^ (2 + (2 * k + 1)) = 2 * (2 : ℤ) ^ (2 * k + 2) := by
-      have : 2 + (2 * k + 1) = (2 * k + 2) + 1 := by omega
-      rw [this, pow_succ']
+    have hpow : (2 : ℤ) ^ (2 + (2 * k + 1)) = 2 * (2 : ℤ) ^ (2 * k + 2) := by grind
     rw [hneg, hpow]
     simp only [add_neg_cancel, mul_zero, sub_zero]
     omega
@@ -367,9 +343,7 @@ private lemma gf_eq :
   have ha4 : (a 4 : ℤ) = 28 := by simpa using a_even_int 2
   ext n
   rcases n with _ | _ | _ | _ | _ | m
-  · simp only [map_sub, map_add, coeff_C_mul, coeff_zero_X_mul, coeff_one, coeff_X, coeff_X_pow,
-      A, coeff_mk, ha0]
-    norm_num
+  · aesop
   · simp only [map_sub, map_add, coeff_C_mul, coeff_succ_X_mul, coeff_zero_X_mul, coeff_one,
       coeff_X, coeff_X_pow, A, coeff_mk, Nat.reduceAdd, ha0, ha1]
     norm_num

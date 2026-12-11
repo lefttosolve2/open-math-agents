@@ -15,12 +15,8 @@ theorem solution_proof :
       simp only [partitions, Finset.mem_filter, Finset.product_eq_sprod, Finset.mem_product,
         Finset.mem_range, pq]
       refine ⟨⟨by omega, by omega⟩, min_le_max, ?_, ?_, by omega⟩
-      · by_cases h : p ≤ q
-        · simpa [min_eq_left h] using hp
-        · simpa [min_eq_right (le_of_not_ge h)] using hq
-      · by_cases h : p ≤ q
-        · simpa [max_eq_right h] using hq
-        · simpa [max_eq_left (le_of_not_ge h)] using hp
+      · grind
+      · grind
     have hpos : 0 < pq.1 + pq.2 := by simp [pq]; omega
     unfold a
     exact lt_of_lt_of_le hpos
@@ -43,11 +39,8 @@ theorem solution_proof :
         · omega
         · omega
       · exact Nat.odd_iff.mpr hodd
-    have hq_odd : Odd q := by
-      rcases hq.eq_two_or_odd with rfl | hodd
-      · omega
-      · exact Nat.odd_iff.mpr hodd
-    exact ⟨p, q, hp, hq, hp_odd, hq_odd, by omega⟩
+    have hq_odd : Odd q := by grind
+    grind
 
 end OMA.S_oeis_a226237
 

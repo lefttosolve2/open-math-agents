@@ -17,10 +17,10 @@ private theorem even_step {n : ℕ} (he : n % 2 = 0) (hn : 4 ≤ n) (hg : good n
   have hprod : 2 * (p * f n) = n := by
     rw [← Nat.mul_assoc, hstep, Nat.mul_div_cancel' hd]
   refine ⟨?_, ?_, ?_⟩
-  · exact Nat.pos_of_ne_zero fun hz => by simp [hz] at hprod; omega
+  · grind
   · nlinarith
   · intro m hm
-    have heven : 2 ∣ f n := by rw [hm, pow_succ]; exact dvd_mul_left _ _
+    have heven : 2 ∣ f n := by omega
     have hh : n / 2 = p * f n := by omega
     have hp2 : p = 2 := (Nat.minFac_eq_two_iff _).mpr (hh ▸ dvd_mul_of_dvd_right heven p)
     apply hg (m + 1)

@@ -9,9 +9,7 @@ lemma bridge (p : ℕ) [NeZero p] (P : ZMod p → Prop) [DecidablePred P] :
     ((Finset.range p).filter (fun m : ℕ => P (m : ZMod p))).card =
       (Finset.univ.filter P).card := by
   apply Finset.card_bij (fun (m : ℕ) _ => (Nat.cast m : ZMod p))
-  · intro m hm
-    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_univ, true_and] at hm ⊢
-    exact hm.2
+  · simp
   · intro a ha b hb h
     simp only [Finset.mem_filter, Finset.mem_range] at ha hb
     have h2 := congrArg ZMod.val h
@@ -21,7 +19,7 @@ lemma bridge (p : ℕ) [NeZero p] (P : ZMod p → Prop) [DecidablePred P] :
     refine ⟨b.val, ?_, ?_⟩
     · simp only [Finset.mem_filter, Finset.mem_range]
       refine ⟨ZMod.val_lt b, ?_⟩
-      rw [ZMod.natCast_zmod_val]; exact hb
+      simp_all
     · exact ZMod.natCast_zmod_val b
 
 /-- numerator and denominator sets in ZMod p -/
@@ -41,30 +39,9 @@ lemma T_eq (p k : ℕ) [NeZero p] : T p k = ((Nz p k).card : ℚ) / ((Dz p k).ca
 
 variable {p : ℕ} [Fact p.Prime]
 
-lemma N_succ (x : ℕ) (m : ZMod p) : m ^ (x + 1) = m ↔ m = 0 ∨ m ^ x = 1 := by
-  rcases eq_or_ne m 0 with h | h
-  · simp [h]
-  · constructor
-    · intro e
-      right
-      have e2 : m ^ x * m = 1 * m := by rw [← pow_succ, e, one_mul]
-      exact mul_right_cancel₀ h e2
-    · rintro (e | e)
-      · exact absurd e h
-      · rw [pow_succ, e, one_mul]
+lemma N_succ (x : ℕ) (m : ZMod p) : m ^ (x + 1) = m ↔ m = 0 ∨ m ^ x = 1 := by grind
 
-lemma D_succ (x : ℕ) (m : ZMod p) : -m ^ (x + 1) = m ↔ m = 0 ∨ m ^ x = -1 := by
-  rcases eq_or_ne m 0 with h | h
-  · simp [h]
-  · constructor
-    · intro e
-      right
-      have e2 : (-m ^ x) * m = 1 * m := by rw [neg_mul, ← pow_succ, e, one_mul]
-      have := mul_right_cancel₀ h e2
-      rw [← this, neg_neg]
-    · rintro (e | e)
-      · exact absurd e h
-      · rw [pow_succ, e]; ring
+lemma D_succ (x : ℕ) (m : ZMod p) : -m ^ (x + 1) = m ↔ m = 0 ∨ m ^ x = -1 := by grind
 
 lemma lemA (x : ℕ) {m : ZMod p} (hm : m ≠ 0) : m ^ x = 1 ↔ m ^ (Nat.gcd x (p - 1)) = 1 := by
   have h1 : m ^ (p - 1) = 1 := ZMod.pow_card_sub_one_eq_one hm
@@ -108,13 +85,11 @@ lemma exists_c (hp : p ≠ 2) (x : ℕ) (heven : Even ((p - 1) / Nat.gcd x (p - 
     rcases ZMod.pow_div_two_eq_neg_one_or_one p hu0 with e | e
     · exact absurd ((ZMod.euler_criterion p hu0).mpr e) hu
     · exact e
-  have hp2 : p / 2 = g * h := by
-    have e9 : g * (h + h) = 2 * (g * h) := by ring
-    omega
+  have hp2 : p / 2 = g * h := by grind
   refine ⟨u ^ (a * h), pow_ne_zero _ hu0, ?_⟩
   obtain ⟨d, e3⟩ : ∃ d : ℕ, x * a = (p - 1) * d + g := by
     have := Nat.div_add_mod (x * a) (p - 1)
-    rw [ha] at this; exact ⟨_, this.symm⟩
+    grind
   calc (u ^ (a * h)) ^ x = u ^ ((x * a) * h) := by rw [← pow_mul]; ring_nf
     _ = u ^ ((p - 1) * (d * h) + g * h) := by rw [e3]; ring_nf
     _ = -1 := by rw [pow_add, pow_mul, hu1, one_pow, one_mul, ← hp2, hu2]
@@ -139,8 +114,7 @@ lemma T_even (hp : p ≠ 2) (x : ℕ) (heven : Even ((p - 1) / Nat.gcd x (p - 1)
     · intro m hm
       simp only [Nz, Dz, Finset.mem_filter, Finset.mem_univ, true_and] at hm ⊢
       rw [mul_pow, pow_succ c, hc, hm]; ring
-    · intro a _ b _ h
-      exact mul_left_cancel₀ hc0 h
+    · grind
     · intro b hb
       simp only [Nz, Dz, Finset.mem_filter, Finset.mem_univ, true_and] at hb ⊢
       refine ⟨c⁻¹ * b, ?_, by rw [← mul_assoc, mul_inv_cancel₀ hc0, one_mul]⟩
@@ -151,7 +125,7 @@ lemma T_even (hp : p ≠ 2) (x : ℕ) (heven : Even ((p - 1) / Nat.gcd x (p - 1)
       rw [e5, hci, hb']; ring
   have hpos : 0 < (Dz p (x + 1)).card := Finset.card_pos.mpr ⟨0, zero_mem_Dz x⟩
   rw [hcard]
-  have : ((Dz p (x + 1)).card : ℚ) ≠ 0 := by exact_mod_cast hpos.ne'
+  have : ((Dz p (x + 1)).card : ℚ) ≠ 0 := by positivity
   exact div_self this
 
 lemma T_odd (hp : p ≠ 2) (x x' : ℕ) (hx : Nat.gcd x' (p - 1) = Nat.gcd x (p - 1))
@@ -180,7 +154,7 @@ lemma T_two (x : ℕ) : T 2 (x + 1) = T 2 1 := by
   have key : ∀ m : ZMod 2, m ^ (x + 1) = m := by
     intro m
     have : m = 0 ∨ m = 1 := by revert m; decide
-    rcases this with h | h <;> simp [h]
+    aesop
   rw [T_eq, T_eq]
   have hN : Nz 2 (x + 1) = Nz 2 1 := by
     ext m; simp [Nz, key]
@@ -209,15 +183,11 @@ theorem key (q : ℕ) (hq : q.Prime) (k : ℕ) : ∃ k' : ℕ, k' ≤ (q + 2) / 
         have h3 : 3 ≤ (q - 1) / Nat.gcd x (q - 1) := by
           obtain ⟨t, ht⟩ := ho
           rcases Nat.eq_zero_or_pos t with t0 | t0
-          · subst t0
-            rw [ht] at e; simp at e; exact absurd e hg
+          · grind
           · omega
-        have : Nat.gcd x (q - 1) * 3 ≤ q - 1 := by
-          calc Nat.gcd x (q - 1) * 3 ≤ Nat.gcd x (q - 1) * ((q - 1) / Nat.gcd x (q - 1)) :=
-                Nat.mul_le_mul_left _ h3
-            _ = q - 1 := e
+        have : Nat.gcd x (q - 1) * 3 ≤ q - 1 := by nlinarith
         omega
-      · exact Nat.gcd_eq_left (Nat.gcd_dvd_right x (q - 1))
+      · simp
 
 theorem sets_eq (q : ℕ) (hq : q.Prime) :
     {t : ℚ | ∃ k : ℕ, T q k = t} = {t : ℚ | ∃ k : ℕ, k ≤ (q + 2) / 3 ∧ T q k = t} ∧
@@ -235,7 +205,7 @@ theorem sets_eq (q : ℕ) (hq : q.Prime) :
     · rintro ⟨k, _, rfl⟩
       obtain ⟨k', hk', e⟩ := key q hq k
       exact ⟨k', hk', e⟩
-    · rintro ⟨k, hk, e⟩; exact ⟨k, by omega, e⟩
+    · grind
 
 end A340281Proof
 

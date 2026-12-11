@@ -29,11 +29,8 @@ lemma stepL_getD {l : List ℤ} (k : ℕ) (hl : l.length = L) {j : ℕ} (hj : j 
   rw [List.getD_eq_getElem _ _ (by rw [stepL_length k hl]; exact hj), List.getD_eq_getElem _ _ h1]
   simp only [stepL, List.getElem_zipWith, List.getElem_take]
   split_ifs with hk
-  · rw [List.getElem_append_right (by simpa using hk)]
-    rw [List.getD_eq_getElem _ _ (by omega)]
-    simp
-  · rw [List.getElem_append_left (by simpa using hk)]
-    simp
+  · grind
+  · grind
 
 lemma agree_step {F : PowerSeries ℤ} {l : List ℤ} (k : ℕ) (h : Agree F l) :
     Agree (F * (1 - PowerSeries.X ^ k)) (stepL k l) := by
@@ -57,8 +54,7 @@ lemma agree_prod : ∀ M, Agree (∏ m ∈ Finset.range M, (1 - (PowerSeries.X :
     simp only [Finset.range_zero, Finset.prod_empty, PowerSeries.coeff_one, prodL]
     rcases j with _ | j
     · rfl
-    · have hj1 : j < L - 1 := by omega
-      simp [List.getD_eq_getElem?_getD, hj1]
+    · simp
   | M + 1 => by
     rw [Finset.prod_range_succ]
     exact agree_pow (M + 1) (agree_prod M) 24

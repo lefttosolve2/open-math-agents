@@ -11,7 +11,7 @@ private theorem tr_sq (A : M) : (A^2).trace = A.trace^2 := by
   simp only [Matrix.mul_apply, Fin.sum_univ_two]
   have h := CharP.cast_eq_zero K 2
   push_cast at h
-  linear_combination (A 0 1 * A 1 0 - A 0 0 * A 1 1) * h
+  grind
 
 private theorem sq_of_trace (A : M) (ht0 : A 0 0 + A 1 1 = 0)
     (hd : A 0 0 * A 1 1 - A 0 1 * A 1 0 = 1) : A * A = 1 := by
@@ -20,16 +20,16 @@ private theorem sq_of_trace (A : M) (ht0 : A 0 0 + A 1 1 = 0)
   fin_cases i <;> fin_cases j
   · change (A*A) 0 0 = 1
     rw [(Matrix.two_mul_expl A A).1]
-    linear_combination A 0 0 * ht0 - hd - hc2
+    grind
   · change (A*A) 0 1 = 0
     rw [(Matrix.two_mul_expl A A).2.1]
-    linear_combination A 0 1 * ht0
+    grind
   · change (A*A) 1 0 = 0
     rw [(Matrix.two_mul_expl A A).2.2.1]
-    linear_combination A 1 0 * ht0
+    grind
   · change (A*A) 1 1 = 1
     rw [(Matrix.two_mul_expl A A).2.2.2]
-    linear_combination A 1 1 * ht0 - hd - hc2
+    grind
 
 private theorem no_four (x : Matrix.ProjectiveSpecialLinearGroup (Fin 2) K) : orderOf x ≠ 4 := by
   let π := QuotientGroup.mk' (Subgroup.center S)
@@ -41,13 +41,13 @@ private theorem no_four (x : Matrix.ProjectiveSpecialLinearGroup (Fin 2) K) : or
   have hc := (QuotientGroup.eq_one_iff (N := Subgroup.center S) (y ^ 4)).mp hp
   obtain ⟨r, hr, he⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hc
   norm_num at hr
-  have hr' : r = 1 := by simpa [sq_eq_one_iff, CharTwo.neg_eq] using hr
+  have hr' : r = 1 := by grind
   subst r
-  have h4 : (y : M)^4 = 1 := by simpa [Matrix.SpecialLinearGroup.coe_pow] using he.symm
+  have h4 : (y : M)^4 = 1 := by tauto
   have ht := congrArg Matrix.trace h4
   rw [show (y : M)^4 = ((y : M)^2)^2 by rw [← pow_mul], tr_sq, tr_sq] at ht
   have htwo : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have ht0 : (y : M).trace = 0 := by simpa [Matrix.trace_one, htwo] using ht
+  have ht0 : (y : M).trace = 0 := by simp_all
   rw [Matrix.trace_fin_two] at ht0
   have hd := Matrix.SpecialLinearGroup.det_coe y
   rw [Matrix.det_fin_two] at hd

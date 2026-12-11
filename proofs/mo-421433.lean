@@ -28,17 +28,16 @@ theorem OMA.solution : type_of% @OMA.S_mo_421433.main := by
       ⟨Real.neg_pi_div_two_lt_arctan _, Real.arctan_lt_pi_div_two _⟩⟩, ?_⟩
     simp [Real.tan_arctan]
   · intro i j; exact contDiff_const
-  · intro i j p; simp only [g]; split_ifs with h1 h2 h2 <;> simp_all
+  · grind
   · intro p v hv
     simp only [g, Fin.sum_univ_two]
     simp
     by_contra hc
     apply hv
-    have h0 : v 0 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1)]
-    have h1 : v 1 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1)]
+    have h0 : v 0 = 0 := by nlinarith
+    have h1 : v 1 = 0 := by simp_all
     funext i; fin_cases i <;> simp [h0, h1]
-  · intro i j p
-    fin_cases i <;> fin_cases j <;> simp [g, Fin.sum_univ_two]
+  · aesop
   · rintro x ⟨hx1, hx2⟩ y ⟨hy1, hy2⟩
     refine ⟨(Real.tan y.1, Real.tan y.2) - (Real.tan x.1, Real.tan x.2), ?_, fun i j u => rfl⟩
     simp only [add_sub_cancel]

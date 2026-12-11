@@ -11,12 +11,7 @@ private theorem same_squarefree_part {d a m : ℕ} (hd : Squarefree d)
   have haw : a ∣ w := (Nat.pow_dvd_pow_iff (by decide : (2 : ℕ) ≠ 0)).mp
     ⟨d * m, by rw [← hw2]; ring⟩
   obtain ⟨v, rfl⟩ := haw
-  have hv : d * m = v ^ 2 := by
-    apply mul_left_cancel₀ (pow_ne_zero 2 ha.ne')
-    calc
-      a ^ 2 * (d * m) = (a ^ 2 * d) * m := by ring
-      _ = (a * v) ^ 2 := hw2
-      _ = a ^ 2 * v ^ 2 := by ring
+  have hv : d * m = v ^ 2 := by nlinarith
   obtain ⟨b, rfl⟩ := hd.isRadical 2 v (hv ▸ dvd_mul_right d m)
   refine ⟨b, mul_left_cancel₀ hd0.ne' ?_⟩
   calc
@@ -27,8 +22,7 @@ private theorem same_squarefree_part {d a m : ℕ} (hd : Squarefree d)
 private theorem rectangle {d a : ℕ} (hd : 1 < d) (ha : 0 < a) :
     ∃ m, IsGrahamSet (a ^ 2 * d) m {a ^ 2 * d, a * (d * a + 1),
       (a + 1) * (d * a), m} ∧ m < (a + 1) ^ 2 * d := by
-  have hda : a < d * a := by
-    simpa using Nat.mul_lt_mul_of_pos_right hd ha
+  have hda : a < d * a := by simp_all
   let n := a ^ 2 * d
   let x := a * (d * a + 1)
   let y := (a + 1) * (d * a)
@@ -38,23 +32,17 @@ private theorem rectangle {d a : ℕ} (hd : 1 < d) (ha : 0 < a) :
   have hym : y < m := by dsimp [y, m]; nlinarith
   have hnm : n < m := hnx.trans (hxy.trans hym)
   refine ⟨m, ⟨by simp, by simp, ?_, ?_⟩, ?_⟩
-  · intro i hi
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hi
-    rcases hi with rfl | rfl | rfl | rfl <;> apply Finset.mem_Icc.mpr <;> omega
+  · grind
   · have hn' : n ∉ ({x, y, m} : Finset ℕ) := by
       simp [hnx.ne, (hnx.trans hxy).ne, hnm.ne]
-    have hx' : x ∉ ({y, m} : Finset ℕ) := by
-      simp [hxy.ne, (hxy.trans hym).ne]
+    have hx' : x ∉ ({y, m} : Finset ℕ) := by grind
     have hy' : y ∉ ({m} : Finset ℕ) := by simp [hym.ne]
     rw [Finset.prod_insert hn', Finset.prod_insert hx', Finset.prod_insert hy',
       Finset.prod_singleton]
     refine ⟨a * (a + 1) * (d * a) * (d * a + 1), ?_⟩
     dsimp [n, x, y, m]
     ring
-  · have h : d * a + 1 < (a + 1) * d := by nlinarith
-    calc
-      m < (a + 1) * ((a + 1) * d) := Nat.mul_lt_mul_of_pos_left h (by omega)
-      _ = (a + 1) ^ 2 * d := by ring
+  · grind
 
 end OMA.S_oeis_a066400
 
@@ -77,14 +65,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a066400.main := by
     simp [he, hcard] at hc
   have hpair : ({n, G n} : Finset ℕ) = S := by
     apply Finset.eq_of_subset_of_card_le
-    · intro i hi
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hi
-      rcases hi with rfl | rfl
-      · exact hnS
-      · exact hmS
+    · grind
     · simp [hcard, hnm.ne]
-  have hnG : IsSquare (n * G n) := by
-    rwa [← hpair, Finset.prod_insert (by simpa using hnm.ne), Finset.prod_singleton] at hs
+  have hnG : IsSquare (n * G n) := by grind
   obtain ⟨d, a, hd, ha, rfl, hdf⟩ := Nat.sq_mul_squarefree_of_pos (show 0 < n by omega)
   by_cases h : d = 1
   · have hsingle : IsGrahamSet (a ^ 2 * d) (a ^ 2 * d) {a ^ 2 * d} := by
@@ -96,7 +79,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a066400.main := by
       by_contra! hba
       have hle := Nat.mul_le_mul_right d (Nat.pow_le_pow_left hba 2)
       rw [← hb] at hle
-      exact (not_le_of_gt hnm) hle
+      omega
     obtain ⟨m, hm, hlt⟩ := rectangle (d := d) (a := a) (by omega) ha
     have hG : G (a ^ 2 * d) ≤ m := Nat.sInf_le ⟨_, hm⟩
     have hle := Nat.mul_le_mul_right d (Nat.pow_le_pow_left (show a + 1 ≤ b by omega) 2)
