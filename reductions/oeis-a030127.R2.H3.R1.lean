@@ -637,7 +637,7 @@ private theorem checkedRange (n : ℕ) (hl : 8 ≤ n) (hu : n ≤ 64) : HasCerti
 
 end SomosChecks
 
-namespace SomosDyadic
+namespace SomosProgressionWeights
 
 private abbrev F := ZMod 3
 
@@ -711,13 +711,22 @@ private theorem weight_double_double (d : ℕ) (hd : 1 ≤ d) (he : Even d) :
     alt_even, step d hd hs]
   ring
 
-private theorem weight_dyadic (k : ℕ) : weight (2*4^k) = 0 := by
+private theorem weight_twice_odd (t : ℕ) (ht : Odd t) : weight (2*t) = 0 := by
+  obtain ⟨r, rfl⟩ := ht
+  have h := weight_odd (2*r+1) (by omega)
+  rw [weight_odd_formula, chi_odd, neg_one_mul, alt_odd, weight_odd_formula] at h
+  linear_combination -h
+
+private theorem weight_scaled_odd (t k : ℕ) (ht : Odd t) : weight (2*4^k*t) = 0 := by
+  have htpos : 0 < t := by obtain ⟨j,hj⟩ := ht; omega
   induction k with
-  | zero => norm_num [weight, chi]
+  | zero => simpa only [pow_zero, mul_one] using weight_twice_odd t ht
   | succ k ih =>
-    rw [pow_succ, show 2 * (4^k*4) = 4*(2*4^k) by ring]
-    have hpow : 0 < (4:ℕ)^k := pow_pos (by decide) _
-    rw [weight_double_double (2*4^k) (by omega) ⟨4^k, by omega⟩, ih]
+    rw [pow_succ, show 2*(4^k*4)*t = 4*(2*4^k*t) by ring]
+    have hp0 : 0 < 2*4^k*t := by positivity
+    have hp : 1 ≤ 2*4^k*t := by omega
+    have he : Even (2*4^k*t) := ⟨4^k*t, by ring⟩
+    exact (weight_double_double (2*4^k*t) hp he).trans ih
 
 private theorem sum_pairs {A : Type*} [AddCommMonoid A] (f : ℕ → A) (d : ℕ) :
     (∑ j ∈ range (2*d), f j) = ∑ j ∈ range d, (f (2*j) + f (2*j+1)) := by
@@ -786,16 +795,12 @@ private theorem adjoint (w : ℕ → F) (m : ℕ) (hm : 1 ≤ m)
   rw [sum_ite_eq']
   simp [show m ≠ 0 by omega]
 
-/-- The reversed normalized Somos first block in characteristic three. -/
-theorem dyadic_recurrence_zero (k : ℕ) (w : ℕ → ZMod 3)
-    (final : w (2*4^(k+1)) = 2)
-    (tail : ∀ d, 2*4^(k+1) < d → w d = 0)
-    (recurrence : ∀ d, 1 ≤ d → d < 2*4^(k+1) →
-      w d - w (d + 1) = 2 + (-1 : ZMod 3) ^ d * (1 + w (2*d) + w (2*d+1))) :
-    w 1 = 0 := by
-  let m := 2*4^(k+1)
-  have hpow : 0 < (4:ℕ)^(k+1) := pow_pos (by decide) _
-  have hm : 1 ≤ m := by dsimp [m]; omega
+/-- The adjoint reduction for orders whose half is divisible by four. -/
+private theorem reverse_result (m : ℕ) (hm : 1 ≤ m) (hm4 : 4 ∣ m) (w : ℕ → F)
+    (final : w m = 2) (tail : ∀ d, m < d → w d = 0)
+    (recurrence : ∀ d, 1 ≤ d → d < m →
+      w d - w (d + 1) = 2 + chi d * (1 + w (2*d) + w (2*d+1))) :
+    w 1 = weight m * 2 := by
   have force (d : ℕ) (hd : d ∈ range (m+1)) :
       weight d * (w d-w (d+1)-chi d*(w (2*d)+w (2*d+1))) =
         weight d * (if d=m then 2 else 2+chi d) := by
@@ -811,27 +816,52 @@ theorem dyadic_recurrence_zero (k : ℕ) (w : ℕ → ZMod 3)
       change weight d*(2+chi d*(1+w (2*d)+w (2*d+1))-chi d*(w (2*d)+w (2*d+1))) = _
       ring
   rw [← adjoint w m hm tail, sum_congr rfl force, sum_range_succ]
-  rw [if_pos rfl, weight_dyadic, zero_mul, add_zero]
+  rw [if_pos rfl]
   have crop : (∑ d ∈ range m, weight d * (if d=m then 2 else 2+chi d)) =
       ∑ d ∈ range m, weight d * (2+chi d) := by
     apply sum_congr rfl
     intro d hd
     exact congrArg (weight d * ·) (if_neg ((mem_range.mp hd).ne))
   rw [crop]
-  have split : m = 2 * (2 * (2 * 4^k)) := by dsimp [m]; rw [pow_succ]; ring
-  rw [split, sum_pairs]
-  have term (j : ℕ) : weight (2*j)*(2+chi (2*j))+weight (2*j+1)*(2+chi (2*j+1)) =
-      weight (2*j+1) := by
-    rw [chi_even, chi_odd]
-    have h0 : (2:F)+1 = 0 := by decide
-    have h1 : (2:F) + -1 = 1 := by decide
-    rw [h0, mul_zero, zero_add, h1, mul_one]
-  simp_rw [term]
-  exact odd_pair_sum (2*4^k)
+  have prefix_zero : (∑ d ∈ range m, weight d * (2+chi d)) = 0 := by
+    obtain ⟨j,hj⟩ := hm4
+    rw [show m = 2*(2*j) by omega, sum_pairs]
+    have term (d : ℕ) : weight (2*d)*(2+chi (2*d))+weight (2*d+1)*(2+chi (2*d+1)) =
+        weight (2*d+1) := by
+      rw [chi_even, chi_odd]
+      have h0 : (2:F)+1 = 0 := by decide
+      have h1 : (2:F) + -1 = 1 := by decide
+      rw [h0, mul_zero, zero_add, h1, mul_one]
+    simp_rw [term]
+    exact odd_pair_sum j
+  rw [prefix_zero, zero_add]
 
-end SomosDyadic
+/-- The reversed normalized Somos first block in characteristic three for every
+odd multiple of an order `4^(k+2)`. -/
+theorem progression_recurrence_zero (k t : ℕ) (ht : Odd t) (w : ℕ → ZMod 3)
+    (final : w (2*4^(k+1)*t) = 2)
+    (tail : ∀ d, 2*4^(k+1)*t < d → w d = 0)
+    (recurrence : ∀ d, 1 ≤ d → d < 2*4^(k+1)*t →
+      w d - w (d + 1) = 2 + (-1 : ZMod 3) ^ d * (1 + w (2*d) + w (2*d+1))) :
+    w 1 = 0 := by
+  let m := 2*4^(k+1)*t
+  have htpos : 0 < t := by obtain ⟨j,hj⟩ := ht; omega
+  have hm0 : 0 < m := by dsimp [m]; positivity
+  have hm : 1 ≤ m := by omega
+  have hm4 : 4 ∣ m := by
+    refine ⟨2*4^k*t, ?_⟩
+    dsimp [m]
+    rw [pow_succ]
+    ring
+  have hweight : weight m = 0 := weight_scaled_odd t (k+1) ht
+  rw [reverse_result m hm hm4 w final tail recurrence, hweight, zero_mul]
 
-namespace SomosFirstBlock
+end SomosProgressionWeights
+
+
+open Finset
+
+namespace SomosProgressionBlock
 
 private abbrev F := ZMod 3
 
@@ -1280,30 +1310,20 @@ private theorem midpoint_sums (b : ℕ → F) (m : ℕ) (hm : 8 ≤ m) (hmEven :
   rw [h3, sub_eq_zero] at sub
   exact sub.symm.trans q0
 
-/-- There is no sequence in characteristic three satisfying the Somos recurrence
-through both critical indices for the orders `4^(k+2)`. The sole hypothesis
-about the reverse recurrence is the dyadic adjoint lemma. -/
-theorem dyadic_modular_impossible (k : ℕ) (u : ℕ → ZMod 3)
+/-- There is no characteristic-three sequence satisfying both critical
+Somos equations if the normalized reverse recurrence vanishes at one. -/
+theorem modular_impossible (m : ℕ) (hm : 8 ≤ m) (hmEven : Even m) (hmF : (m:F)=2)
+    (u : ℕ → ZMod 3)
     (solve : ∀ w : ℕ → ZMod 3,
-      w (2*4^(k+1)) = 2 → (∀ d, 2*4^(k+1) < d → w d = 0) →
-      (∀ d, 1 ≤ d → d < 2*4^(k+1) →
+      w m = 2 → (∀ d, m < d → w d = 0) →
+      (∀ d, 1 ≤ d → d < m →
         w d - w (d + 1) = 2 + (-1 : ZMod 3)^d * (1 + w (2*d) + w (2*d+1))) → w 1 = 0)
-    (init : ∀ i < 2*(2*4^(k+1)), u i = 1)
-    (recurrence : ∀ i, 2*(2*4^(k+1)) ≤ i → i ≤ 4*(2*4^(k+1))+1 →
-      u i*u (i-2*(2*4^(k+1))) =
-        ∑ j ∈ Icc 1 (2*4^(k+1)), u (i-j)*u (i-2*(2*4^(k+1))+j)) : False := by
-  let m := 2*4^(k+1)
+    (init : ∀ i < 2*m, u i = 1)
+    (recurrence : ∀ i, 2*m ≤ i → i ≤ 4*m+1 →
+      u i*u (i-2*m) = ∑ j ∈ Icc 1 m, u (i-j)*u (i-2*m+j)) : False := by
   let b (t : ℕ) := u (2*m+t)
   let c (t : ℕ) := b t-1
   let w (d : ℕ) := if d ≤ 2*m then chi (2*m-d)*c (2*m-d)-1 else 0
-  have wp : 0 < (4:ℕ)^k := pow_pos (by decide) _
-  have hm : 8 ≤ m := by dsimp [m]; rw [pow_succ]; omega
-  have hmEven : Even m := ⟨4^(k+1), by dsimp [m]; omega⟩
-  have hmF : (m:F)=2 := by
-    dsimp [m]
-    simp only [Nat.cast_mul, Nat.cast_ofNat, Nat.cast_pow]
-    have h : (4:F)=1 := by decide
-    rw [h, one_pow, mul_one]
   have exp : ∀ t < 2*m, c t = (m:F)-1+(∑ j ∈ range t, c j)+extra c m t :=
     fun t ht => prefix_expansion u m init recurrence t ht
   have early := early_values c m hmF (by omega) exp
@@ -1382,7 +1402,33 @@ theorem dyadic_modular_impossible (k : ℕ) (u : ℕ → ZMod 3)
   rw [oneTerm, recon1] at h1
   exact (by decide : (0:F) ≠ 2+2) h1
 
-end SomosFirstBlock
+end SomosProgressionBlock
+
+/-- The order `4^(k+2)*t`, for odd `t` congruent to one modulo three,
+cannot satisfy both critical Somos equations in characteristic three. -/
+theorem somos_progression_modular_impossible (k t : ℕ) (htOdd : Odd t) (htMod : t % 3 = 1)
+    (u : ℕ → ZMod 3)
+    (init : ∀ i < 2*(2*4^(k+1)*t), u i = 1)
+    (recurrence : ∀ i, 2*(2*4^(k+1)*t) ≤ i → i ≤ 4*(2*4^(k+1)*t)+1 →
+      u i*u (i-2*(2*4^(k+1)*t)) =
+        ∑ j ∈ Finset.Icc 1 (2*4^(k+1)*t), u (i-j)*u (i-2*(2*4^(k+1)*t)+j)) : False := by
+  let m := 2*4^(k+1)*t
+  have htpos : 0 < t := by obtain ⟨j,hj⟩ := htOdd; omega
+  have hpow : 0 < (4:ℕ)^k := by positivity
+  have h4 : 4 ≤ (4:ℕ)^(k+1) := by rw [pow_succ]; omega
+  have hm : 8 ≤ m := by
+    calc
+      8 ≤ 2*4^(k+1)*1 := by omega
+      _ ≤ m := Nat.mul_le_mul_left _ (by omega)
+  have hmEven : Even m := ⟨4^(k+1)*t, by dsimp [m]; ring⟩
+  have hmF : (m : ZMod 3) = 2 := by
+    dsimp [m]
+    simp only [Nat.cast_mul, Nat.cast_ofNat, Nat.cast_pow]
+    have hf : (4 : ZMod 3) = 1 := by decide
+    have ht : (t : ZMod 3) = 1 := (ZMod.natCast_eq_natCast_iff' t 1 3).mpr htMod
+    rw [hf, one_pow, mul_one, ht, mul_one]
+  exact SomosProgressionBlock.modular_impossible m hm hmEven hmF u
+    (SomosProgressionWeights.progression_recurrence_zero k t htOdd) init recurrence
 
 namespace OMA.R_oeis_a030127_R2_H3_R1
 
@@ -1402,23 +1448,24 @@ private theorem checkedOrder_not_integral {n : ℕ} (hn : 8 ≤ n) {S : ℕ → 
   obtain ⟨late, data, ok⟩ := cert
   exact SomosChecks.checked_obstruction hn ok init rec hz (HannaSomos.Common.positive hn init rec)
 
-private theorem dyadic_not_integral (k : ℕ) {S : ℕ → ℚ}
-    (init : ∀ i < 2 * (2 * 4 ^ (k + 1)), S i = 1)
-    (rec : ∀ i, 2 * (2 * 4 ^ (k + 1)) ≤ i →
-      S i = (∑ j ∈ Finset.Icc 1 (2 * (2 * 4 ^ (k + 1)) / 2),
-        S (i - j) * S (i - 2 * (2 * 4 ^ (k + 1)) + j)) / (S (i - 2 * (2 * 4 ^ (k + 1))))) :
-    ¬ ((∃ z : ℤ, S (2 * (2 * (2 * 4 ^ (k + 1)))) = z) ∧
-       (∃ z : ℤ, S (2 * (2 * (2 * 4 ^ (k + 1))) + 1) = z)) := by
-  let n := 2 * (2 * 4 ^ (k + 1))
-  change ∀ i < n, S i = 1 at init
-  change (∀ i, n ≤ i → S i = SomosChecks.numerator n i S / S (i - n)) at rec
-  change ¬ ((∃ z : ℤ, S (2 * n) = z) ∧ (∃ z : ℤ, S (2 * n + 1) = z))
+private theorem progression_not_integral (k t : ℕ) (htOdd : Odd t) (htMod : t % 3 = 1)
+    {S : ℕ → ℚ} :
+    let n := 2 * (2 * 4 ^ (k + 1) * t)
+    (∀ i < n, S i = 1) →
+    (∀ i, n ≤ i → S i = SomosChecks.numerator n i S / S (i - n)) →
+    ¬ ((∃ z : ℤ, S (2 * n) = z) ∧ (∃ z : ℤ, S (2 * n + 1) = z)) := by
+  let n := 2 * (2 * 4 ^ (k + 1) * t)
+  change (∀ i < n, S i = 1) →
+    (∀ i, n ≤ i → S i = SomosChecks.numerator n i S / S (i - n)) →
+    ¬ ((∃ z : ℤ, S (2 * n) = z) ∧ (∃ z : ℤ, S (2 * n + 1) = z))
+  intro init rec h
   have h4 : 4 ≤ (4 : ℕ) ^ (k + 1) := by
     rw [pow_succ]
     have hp : 0 < (4 : ℕ) ^ k := pow_pos (by decide) _
     omega
-  have hn : 8 ≤ n := by dsimp [n]; omega
-  intro h
+  have ht : 1 ≤ t := by obtain ⟨j,hj⟩ := htOdd; omega
+  have hmul := Nat.mul_le_mul_left (2 * 4 ^ (k + 1)) ht
+  have hn : 8 ≤ n := by dsimp [n]; rw [mul_one] at hmul; omega
   have hz (i : ℕ) (hi : i ≤ 2 * n + 1) : ∃ z : ℤ, S i = z := by
     by_cases hlt : i < 2 * n
     · exact HannaSomos.Common.integral_before hn init rec i hlt
@@ -1428,14 +1475,15 @@ private theorem dyadic_not_integral (k : ℕ) {S : ℕ → ℚ}
       · exact h.2
   obtain ⟨u, hinit, hm⟩ := SomosChecks.modular_sequence (q := 3) hn init rec hz
     (HannaSomos.Common.positive hn init rec)
-  apply SomosFirstBlock.dyadic_modular_impossible k u (SomosDyadic.dyadic_recurrence_zero k) hinit
+  apply somos_progression_modular_impossible k t htOdd htMod u hinit
   intro i hi hu
-  have hhalf : n / 2 = 2 * 4 ^ (k + 1) := by dsimp [n]; omega
+  have hhalf : n / 2 = 2 * 4 ^ (k + 1) * t := by dsimp [n]; omega
   have hun : i ≤ 2 * n + 1 := by dsimp [n]; omega
   simpa only [SomosChecks.numerator, hhalf, n] using hm i hi hun
 
-/-- The remaining even orders, with the powers of four starting at sixteen removed. -/
-def H1 : Prop := ∀ n : ℕ, 64 < n → Even n → ¬ 12 ∣ n → n % 6 ≠ 5 → (∀ k : ℕ, n ≠ 2 * (2 * 4 ^ (k + 1))) →
+/-- The remaining even orders, with the verified progression family removed. -/
+def H1 : Prop := ∀ n : ℕ, 64 < n → Even n → ¬ 12 ∣ n → n % 6 ≠ 5 →
+  (∀ k t : ℕ, Odd t → t % 3 = 1 → n ≠ 2 * (2 * 4 ^ (k + 1) * t)) →
   ∀ S : ℕ → ℚ, (∀ i, i < n → S i = 1) →
     (∀ m, n ≤ m → S m = (∑ j ∈ Finset.Icc 1 (n / 2), S (m - j) * S (m - n + j)) / S (m - n)) →
     ¬ ((∃ z : ℤ, S (2 * n) = z) ∧ (∃ z : ℤ, S (2 * n + 1) = z))
@@ -1452,10 +1500,10 @@ theorem main : H1 → H2 → OMA.R_oeis_a030127_R2.H3 := by
   · exact checkedOrder_not_integral hn init rec (SomosChecks.checkedRange n hn hbound)
   have hlarge := lt_of_not_ge hbound
   rcases Nat.even_or_odd n with h | h
-  · by_cases hdyadic : ∃ k : ℕ, n = 2 * (2 * 4 ^ (k + 1))
-    · obtain ⟨k, rfl⟩ := hdyadic
-      exact dyadic_not_integral k init rec
-    · exact evenTail n hlarge h h12 h6 (fun k hk => hdyadic ⟨k, hk⟩) S init rec
+  · by_cases hfam : ∃ k t : ℕ, Odd t ∧ t % 3 = 1 ∧ n = 2 * (2 * 4 ^ (k + 1) * t)
+    · obtain ⟨k, t, ho, hm, rfl⟩ := hfam
+      exact progression_not_integral k t ho hm init rec
+    · exact evenTail n hlarge h h12 h6 (fun k t ho hm heq => hfam ⟨k, t, ho, hm, heq⟩) S init rec
   · exact oddTail n hlarge h h12 h6 S init rec
 
 end OMA.R_oeis_a030127_R2_H3_R1
