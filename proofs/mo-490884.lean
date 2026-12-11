@@ -29,7 +29,7 @@ private lemma step_choice {k B : Type*} [Field k] [CommRing B] [Algebra k B] [Is
   have hpick_ne : ∀ p, pick p ≠ 0 := fun p => by
     dsimp only [pick]
     split_ifs with h
-    · exact (Classical.choose_spec (Submodule.exists_mem_ne_zero_of_ne_bot h)).2
+    · grind
     · exact one_ne_zero
   let P : Finset (ℕ × Finset I) := Finset.range (n + 1) ×ˢ prev.powerset
   let F : B := ∏ p ∈ P, pick p
@@ -40,14 +40,9 @@ private lemma step_choice {k B : Type*} [Field k] [CommRing B] [Algebra k B] [Is
     exact hF_ne (Ideal.mem_bot.mp (hmbar ▸ Ideal.mem_iInf.mpr h))
   obtain ⟨i, hi⟩ := hex
   refine ⟨i, fun d hd s hs hK => lt_of_le_of_ne inf_le_left fun heq => hi ?_⟩
-  have hmem : pick (d, s) ∈ K d s := by
-    dsimp only [pick]
-    rw [dif_pos hK]
-    exact (Classical.choose_spec (Submodule.exists_mem_ne_zero_of_ne_bot hK)).1
+  have hmem : pick (d, s) ∈ K d s := by grind
   have hmi : pick (d, s) ∈ mbar i := by
-    have h : pick (d, s) ∈ K d s ⊓ (mbar i).restrictScalars k := by
-      change pick (d, s) ∈ (V d ⊓ ⨅ j ∈ s, (mbar j).restrictScalars k) ⊓ (mbar i).restrictScalars k
-      rw [heq]; exact hmem
+    have h : pick (d, s) ∈ K d s ⊓ (mbar i).restrictScalars k := by grind
     exact h.2
   have hpP : (d, s) ∈ P :=
     Finset.mem_product.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hd), Finset.mem_powerset.mpr hs⟩
@@ -67,12 +62,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_490884.main := by
   have hπ_surj : Function.Surjective π := Ideal.Quotient.mk_surjective
   have : IsDomain B := Ideal.Quotient.isDomain p
   let mbar : I → Ideal B := fun i => Ideal.map π (m i)
-  have hmbar_iff : ∀ i a, π a ∈ mbar i ↔ a ∈ m i := fun i a => by
-    have hcomap : Ideal.comap π (mbar i) = m i := by
-      rw [Ideal.comap_map_of_surjective π hπ_surj]
-      change m i ⊔ RingHom.ker π = m i
-      rw [Ideal.mk_ker, sup_eq_left.mpr (hm i).2]
-    rw [← Ideal.mem_comap (f := π), hcomap]
+  have hmbar_iff : ∀ i a, π a ∈ mbar i ↔ a ∈ m i := fun i a => by aesop
   have hmbar_inf : (⨅ i, mbar i) = ⊥ := by
     rw [eq_bot_iff]
     intro b hb
@@ -118,7 +108,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_490884.main := by
     | succ n ih =>
       intro hjn
       rcases Nat.lt_succ_iff_lt_or_eq.mp hjn with hlt | rfl
-      · exact Finset.mem_insert_of_mem (ih hlt)
+      · grind
       · exact Finset.mem_insert_self _ _
   have h_descent : ∀ T : Set ℕ, T.Infinite → ∀ b : B, (∀ n ∈ T, b ∈ mbar (f n)) → b = 0 := by
     intro T hT b hb
@@ -138,18 +128,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_490884.main := by
     have hK_succ : ∀ t, K_seq (t + 1) = K_seq t ⊓ (mbar (f (u t))).restrictScalars k := fun t => by
       simp only [K_seq, S_seq, Finset.range_add_one, Finset.image_insert, Function.comp_apply,
         Finset.mem_insert, iInf_or, iInf_inf_eq, iInf_iInf_eq_left]
-      rw [inf_comm ((mbar (f (u t))).restrictScalars k), inf_assoc]
+      grind
     have hK_lt : ∀ t, K_seq t ≠ ⊥ → K_seq (t + 1) < K_seq t := fun t hKt => by
       rw [hK_succ t]
-      have hd_ut : d ≤ u t := by
-        have hmem := (hu_mem t).2
-        simp only [Finset.mem_coe, Finset.mem_range, not_lt] at hmem
-        exact hmem
+      have hd_ut : d ≤ u t := by grind
       have hsub : S_seq t ⊆ G (u t) := fun i hi => by
         obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hi
         exact hG_mem (hu_mono (Finset.mem_range.mp hj))
-      exact Classical.choose_spec (step_choice mbar hmbar_inf V (u t) (G (u t))) d hd_ut (S_seq t)
-        hsub hKt
+      grind
     have : Module.Finite k (V d) := hV_fin d
     let N := Module.finrank k (V d)
     have h_rank : ∀ t, K_seq t ≠ ⊥ → Module.finrank k (K_seq t) + t ≤ N := by

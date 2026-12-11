@@ -17,7 +17,7 @@ lemma L_eq : -2 * √(1 - cos 1) = -R := by
   have h1 : 1 - cos 1 = (√2 * sin (1 / 2)) ^ 2 := by
     have := cos_two_mul_eq_one_sub (1 / 2 : ℝ)
     rw [show (2 : ℝ) * (1 / 2) = 1 by norm_num] at this
-    rw [this, mul_pow, sq_sqrt (by norm_num)]; ring
+    grind
   rw [h1, sqrt_sq (by have := s_pos; positivity)]; unfold R; ring
 
 lemma key_id (x : ℝ) :
@@ -40,15 +40,11 @@ lemma d_gt (n : ℕ) : -R < d n := by
     have h1 : cos ((n : ℝ) + 1 / 2 + π / 4 - π) = 1 := by rw [cos_sub_pi, ← h]; ring
     obtain ⟨k, hk⟩ := (cos_eq_one_iff _).1 h1
     have heq : π * (2 * k + 3 / 4) = n + 1 / 2 := by linarith
-    have hden : (2 * (k : ℝ) + 3 / 4) ≠ 0 := by
-      intro h0
-      rw [h0, mul_zero] at heq
-      have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-      linarith
+    have hden : (2 * (k : ℝ) + 3 / 4) ≠ 0 := by grind
     apply irrational_pi
     refine ⟨((n : ℚ) + 1 / 2) / (2 * k + 3 / 4), ?_⟩
     push_cast
-    rw [← heq]; exact mul_div_cancel_right₀ π hden
+    grind
   nlinarith [mul_pos R_pos (show 0 < cos ((n : ℝ) + 1 / 2 + π / 4) + 1 by linarith)]
 
 lemma approx (e T : ℝ) (he : e ≠ 0) (hT : 0 ≤ T / e) : ∃ t : ℕ, |t * e - T| < |e| := by
@@ -59,7 +55,7 @@ lemma approx (e T : ℝ) (he : e ≠ 0) (hT : 0 ≤ T / e) : ∃ t : ℕ, |t * e
     field_simp
   rw [h3, abs_mul]
   have h4 : |(⌈T / e⌉₊ : ℝ) - T / e| < 1 := abs_lt.2 ⟨by linarith, by linarith⟩
-  exact mul_lt_of_lt_one_left (abs_pos.2 he) h4
+  simp_all
 
 lemma dense_aux (ε : ℝ) (hε : 0 < ε) : ∃ m : ℕ, d m < -R + ε := by
   have hR := R_pos
@@ -88,11 +84,7 @@ lemma dense_aux (ε : ℝ) (hε : 0 < ε) : ∃ m : ℕ, d m < -R + ε := by
       _ < μ := hη
   have he0 : e ≠ 0 := by
     intro h0
-    have hj : (j : ℝ) ≠ 0 := by
-      intro hj
-      rw [he_def, hj, mul_zero, sub_zero] at h0
-      have : (0 : ℝ) < k := by exact_mod_cast hk0
-      linarith
+    have hj : (j : ℝ) ≠ 0 := by aesop
     apply irrational_pi
     refine ⟨(k : ℚ) / (2 * j), ?_⟩
     push_cast
@@ -161,9 +153,7 @@ lemma runmin (n : ℕ) : ∀ m ≤ a n, d (a n) ≤ d m := by
     intro m hm
     rcases le_or_gt m (a n) with h | h
     · linarith [ih m h]
-    · rcases hm.lt_or_eq with h' | h'
-      · linarith [h3 m h h']
-      · rw [h']
+    · grind
 
 end OMA.A299640Proof
 

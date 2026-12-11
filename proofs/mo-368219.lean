@@ -15,8 +15,7 @@ theorem logD_mul (u v : Sˣ) : logD (u * v) = logD u + logD v := by
   have hu : (u : S) * ((u⁻¹ : Sˣ) : S) = 1 := Units.mul_inv u
   have hv : (v : S) * ((v⁻¹ : Sˣ) : S) = 1 := Units.mul_inv v
   simp only [logD, Units.val_mul, mul_inv_rev, Derivation.leibniz, smul_eq_mul]
-  linear_combination (-X * derivative ℂ (v : S) * ((v⁻¹ : Sˣ) : S)) * hu +
-    (-X * derivative ℂ (u : S) * ((u⁻¹ : Sˣ) : S)) * hv
+  grind
 
 noncomputable def logDHom : Sˣ →* Multiplicative S where
   toFun u := Multiplicative.ofAdd (logD u)
@@ -36,13 +35,13 @@ theorem logD_zpow (u : Sˣ) (k : ℤ) : logD (u ^ k) = k • logD u := by
   have h := map_zpow logDHom u k
   simp only [logDHom_apply] at h
   rw [← ofAdd_zsmul] at h
-  exact Multiplicative.ofAdd.injective h
+  tauto
 
 theorem coeff_zero_logD (u : Sˣ) : coeff 0 (logD u) = 0 := by
   rw [logD]
   have : -X * derivative ℂ (u : S) * ((u⁻¹ : Sˣ) : S) =
       X * (-(derivative ℂ (u : S) * ((u⁻¹ : Sˣ) : S))) := by ring
-  rw [this, coeff_zero_X_mul]
+  simp
 
 /-! ### The linear factors -/
 
@@ -61,8 +60,7 @@ theorem coeff_logD_linear (c : ℂ) (n : ℕ) :
     coeff (n + 1) (logD (linearFactor c)) = c ^ (n + 1) := by
   have h1 : ((linearFactor c : Sˣ) : S) = 1 - C c * X := rfl
   have h2 : (((linearFactor c)⁻¹ : Sˣ) : S) = (1 - C c * X)⁻¹ := rfl
-  have hd : derivative ℂ (1 - C c * X : S) = -C c := by
-    simp [Derivation.leibniz, Derivation.map_one_eq_zero]
+  have hd : derivative ℂ (1 - C c * X : S) = -C c := by simp
   rw [logD, h1, h2, hd, inv_one_sub_C_mul_X]
   have : -X * -C c * mk (fun n => c ^ n) = X * (C c * mk (fun n => c ^ n) : S) := by ring
   rw [this, coeff_succ_X_mul, coeff_C_mul, coeff_mk, pow_succ']
@@ -76,17 +74,15 @@ theorem inv_one_sub_X_pow (d : ℕ) (hd : d ≠ 0) :
   ext n
   rw [mul_sub, mul_one, map_sub, mul_comm, coeff_X_pow_mul', coeff_mk, coeff_one]
   by_cases hn : n = 0
-  · subst hn
-    have : ¬ d ≤ 0 := by omega
-    simp [this]
+  · simp_all
   · rw [if_neg hn]
     by_cases hdn : d ≤ n
     · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hdn
       rw [if_pos hdn, Nat.add_sub_cancel_left, coeff_mk]
       have : d ∣ d + m ↔ d ∣ m := (Nat.dvd_add_right (dvd_refl d))
       by_cases hm : d ∣ m
-      · rw [if_pos hm, if_pos (this.2 hm)]; ring
-      · rw [if_neg hm, if_neg (fun h => hm (this.1 h))]; ring
+      · simp
+      · simp
     · rw [if_neg hdn]
       have : ¬ d ∣ n := fun h => hdn (Nat.le_of_dvd (Nat.pos_of_ne_zero hn) h)
       rw [if_neg this]; ring
@@ -97,8 +93,7 @@ theorem coeff_logD_power (d n : ℕ) (hd : d ≠ 0) (hn : n ≠ 0) :
     simp [powerFactor, hd, unitAtOne]
   have h2 : (((powerFactor d)⁻¹ : Sˣ) : S) = (1 - X ^ d)⁻¹ := by
     simp [powerFactor, hd, unitAtOne]
-  have hder : derivative ℂ (1 - X ^ d : S) = -((d : S) * X ^ (d - 1)) := by
-    simp [Derivation.map_one_eq_zero]
+  have hder : derivative ℂ (1 - X ^ d : S) = -((d : S) * X ^ (d - 1)) := by simp
   rw [logD, h1, h2, hder, inv_one_sub_X_pow d hd]
   have hX : (X : S) * X ^ (d - 1) = X ^ d := by
     rw [← pow_succ']; congr 1; omega
@@ -111,8 +106,8 @@ theorem coeff_logD_power (d n : ℕ) (hd : d ≠ 0) (hn : n ≠ 0) :
     rw [if_pos hdn, Nat.add_sub_cancel_left, coeff_mk]
     have : d ∣ d + m ↔ d ∣ m := (Nat.dvd_add_right (dvd_refl d))
     by_cases hm : d ∣ m
-    · rw [if_pos hm, if_pos (this.2 hm)]; ring
-    · rw [if_neg hm, if_neg (fun h => hm (this.1 h))]; ring
+    · simp
+    · simp
   · rw [if_neg hdn]
     have : ¬ d ∣ n := fun h => hdn (Nat.le_of_dvd (Nat.pos_of_ne_zero hn) h)
     rw [if_neg this]; ring
@@ -137,7 +132,7 @@ theorem coeff_logD_euler (a : ℕ → ℤ) (N n : ℕ) (hn : 0 < n) (hnN : n ≤
   · rintro ⟨h, _⟩
     have := Nat.le_of_dvd hn h
     have : 0 < d := Nat.pos_of_dvd_of_pos h hn
-    exact ⟨⟨by omega, by omega⟩, h⟩
+    omega
 
 theorem coeff_logD_spectral {I : Type} [Fintype I] (lam : I → ℂ) (n : ℕ) (hn : 0 < n) :
     coeff n (logD (spectral lam)) = powerSum lam n := by
@@ -174,7 +169,7 @@ theorem X_pow_succ_dvd_sub_one_iff (w : Sˣ) (hw : constantCoeff (w : S) = 1) (N
     (X : S) ^ (N + 1) ∣ (w : S) - 1 ↔ ∀ n ≤ N, coeff n (logD w) = 0 := by
   have hL : (∀ n ≤ N, coeff n (logD w) = 0) ↔ (X : S) ^ (N + 1) ∣ logD w := by
     rw [X_pow_dvd_iff]
-    exact ⟨fun h m hm => h m (by omega), fun h n hn => h n (by omega)⟩
+    simp
   rw [hL]
   have hlog : logD w = (X * derivative ℂ (w : S)) * ((-w⁻¹ : Sˣ) : S) := by
     rw [logD, Units.val_neg]; ring
@@ -208,13 +203,13 @@ theorem trunc_iff (u v : Sˣ) (hu : constantCoeff (u : S) = 1) (hv : constantCoe
   have hwc : constantCoeff (w : S) = 1 := by
     have : constantCoeff (u : S) = constantCoeff (w : S) * constantCoeff (v : S) := by
       rw [huw, Units.val_mul, map_mul]
-    rw [hu, hv, mul_one] at this; exact this.symm
+    grind
   have h1 : (∀ n ≤ N, coeff n (u : S) = coeff n (v : S)) ↔ (X : S) ^ (N + 1) ∣ (w : S) - 1 := by
     have : (u : S) - v = ((w : S) - 1) * (v : S) := by rw [huw, Units.val_mul]; ring
     rw [← Units.dvd_mul_right (u := v), ← this, X_pow_dvd_iff]
     constructor
-    · intro h m hm; rw [map_sub, h m (by omega), sub_self]
-    · intro h n hn; exact sub_eq_zero.1 (by rw [← map_sub]; exact h n (by omega))
+    · grind
+    · grind
   rw [h1, X_pow_succ_dvd_sub_one_iff w hwc N, hlog]
   constructor
   · intro h n hn; rw [map_add, h n hn, zero_add]
@@ -246,7 +241,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_368219.main := by
     have h' : ∀ n > 0, ∑ d ∈ n.divisors, (fun d : ℕ => (d : ℂ) * (a d : ℂ)) d = powerSum lam n :=
       fun n hn => (key n).1 (fun m hm => h n m hm) n hn le_rfl
     exact ((mob.1 h') n hn).symm
-  · intro h N n hnN
-    have h' := mob.2 (fun n hn => (h n hn).symm)
-    exact (key N).2 (fun m hm _ => h' m hm) n hnN
-
+  · aesop

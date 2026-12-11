@@ -31,7 +31,7 @@ private lemma absolute_bound (m M p q a : ℝ) (hmM : m < M) (hp : 0 < p)
   have hswap : Admissible m M p (1 - q) (p - a) := by
     unfold Admissible
     simp only [sub_sub_cancel]
-    exact ⟨sub_nonneg.mpr hq₁, by linarith, hb₀, hb₁, ha₀, ha₁⟩
+    grind
   have hb := upper_bias m M p (1 - q) (p - a) hmM hp hmp hpM hswap
   rw [show (p - a) / p - (1 - q) = -(a / p - q) by field_simp [hp.ne']; ring] at hb
   exact abs_le.mpr ⟨by linarith, hf⟩
@@ -50,8 +50,7 @@ private lemma fixed_attained (m M p : ℝ) (hmM : m < M) (hp : 0 < p)
   refine ⟨q, M * q, ?_, ?_⟩
   · refine ⟨hq₀, hq₁, mul_le_mul_of_nonneg_right hmM.le hq₀, le_rfl, ?_, ?_⟩
     · rw [hb]
-    · rw [hb]
-      exact mul_le_mul_of_nonneg_right hmM.le (sub_nonneg.mpr hq₁)
+    · grind
   · have he : M * q / p - q = fixedBias m M p := by
       unfold q fixedBias
       field_simp [hp.ne', hM.ne']
@@ -79,17 +78,17 @@ private lemma all_success (l u : ℝ) (hl : 0 < l) (hu : l < u) :
   · intro p q a h
     have hmp : l ^ 2 ≤ p := by
       obtain ⟨_, _, h1, _, h2, _⟩ := h
-      nlinarith only [add_le_add h1 h2]
+      grind
     have hpM : p ≤ u ^ 2 := by
       obtain ⟨_, _, _, h1, _, h2⟩ := h
-      nlinarith only [add_le_add h1 h2]
+      grind
     have hp : 0 < p := (sq_pos_of_pos hl).trans_le hmp
     refine (absolute_bound _ _ _ _ _ hsq hp hmp hpM h).trans ?_
     have hh : 0 ≤ (p - l * u) ^ 2 / (p * (u ^ 2 - l ^ 2)) := by positivity
     linarith [gap_identity l u p hl hu hp]
   · have hp : 0 < l * u := mul_pos hl hu₀
-    have hmp : l ^ 2 ≤ l * u := by nlinarith [mul_le_mul_of_nonneg_left hu.le hl.le]
-    have hpM : l * u ≤ u ^ 2 := by nlinarith [mul_le_mul_of_nonneg_right hu.le hu₀.le]
+    have hmp : l ^ 2 ≤ l * u := by nlinarith
+    have hpM : l * u ≤ u ^ 2 := by nlinarith
     obtain ⟨q, a, hqa, he⟩ := fixed_attained _ _ _ hsq hp hmp hpM
     refine ⟨q, a, hqa, ?_⟩
     rw [he]
@@ -178,7 +177,7 @@ private lemma diagonal_quantum (m M q : ℝ) (hm : 0 ≤ m) (hmM : m ≤ M) (hM 
   refine ⟨diagonal r, diagonal e, diagonal t, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · apply PosSemidef.diagonal
     rintro ⟨a, b⟩
-    fin_cases a <;> fin_cases b <;> simp [r, Complex.le_def, hq₁, hq]
+    positivity
   · simp [r, Fintype.sum_prod_type, Fin.sum_univ_two]
   · apply PosSemidef.diagonal
     intro a
@@ -188,13 +187,11 @@ private lemma diagonal_quantum (m M q : ℝ) (hm : 0 ≤ m) (hmM : m ≤ M) (hM 
     fin_cases a <;> simp [e, Complex.le_def, hmM.trans hM, hM]
   · rw [← diagonal_one, ← diagonal_smul, diagonal_sub, posSemidef_diagonal_iff]
     intro a
-    fin_cases a <;> simp [e, Complex.le_def, hmM]
+    aesop
   · rw [← diagonal_one, ← diagonal_smul, diagonal_sub, posSemidef_diagonal_iff]
     intro a
-    fin_cases a <;> simp [e, Complex.le_def, hmM]
-  · apply PosSemidef.diagonal
-    intro a
-    fin_cases a <;> simp [t]
+    aesop
+  · aesop
   · rw [← diagonal_one, diagonal_sub, posSemidef_diagonal_iff]
     intro a
     fin_cases a <;> simp [t]

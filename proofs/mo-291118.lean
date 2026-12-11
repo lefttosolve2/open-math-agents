@@ -22,14 +22,9 @@ private abbrev V := R × R
 private def swapAction : Module.End R V :=
   (LinearEquiv.prodComm R R R).toLinearMap
 
-private lemma swap_sq : swapAction ^ 2 = 1 := by
-  rw [pow_two]
-  apply LinearMap.ext
-  intro x
-  rfl
+private lemma swap_sq : swapAction ^ 2 = 1 := by rfl
 
-private lemma swap_fourth : swapAction ^ 4 = 1 := by
-  rw [show 4 = 2 * 2 by decide, pow_mul, swap_sq, one_pow]
+private lemma swap_fourth : swapAction ^ 4 = 1 := by rfl
 
 private abbrev difference : Module.End R V := swapAction - 1
 private abbrev norm : Module.End R V := cyclicNorm 4 swapAction
@@ -79,7 +74,7 @@ private lemma evenProjection_ker :
     exact Prod.ext ha.symm ((diagonal_of_cycle x).trans ha).symm
   · rintro ⟨a, ha⟩
     rw [norm_apply] at ha
-    exact ⟨a.1 + a.2, (congrArg Prod.fst ha).symm⟩
+    aesop
 
 private def evenIso : middleCohomology norm difference ≃+ ZMod 2 := by
   have hker : RingHom.ker (PadicInt.toZModPow (p := 2) 1) = twoIdeal := by
@@ -110,7 +105,7 @@ private lemma odd_factors : elementaryFactors 2 (middleCohomology difference nor
     change x.val ∈ LinearMap.range difference
     refine ⟨(0, x.val.1), ?_⟩
     rw [difference_apply, sub_zero, zero_sub]
-    exact Prod.ext rfl (neg_eq_of_add_eq_zero_right hsum)
+    grind
   let _ : Unique (middleCohomology difference norm) :=
     (Submodule.unique_quotient_iff_eq_top.mpr htop).some
   rw [elementaryFactors, Nat.card_of_subsingleton ⟨0, nsmul_zero _⟩]
@@ -144,25 +139,11 @@ private lemma tensorEquiv_commutes :
   intro x y
   rfl
 
-private lemma tensor_sq : (TensorProduct.map swapAction swapAction) ^ 2 = 1 := by
-  rw [pow_two]
-  apply TensorProduct.ext'
-  intro x y
-  rfl
-
-private lemma product_sq : (swapAction.prodMap swapAction) ^ 2 = 1 := by
-  rw [pow_two]
-  apply LinearMap.ext
-  intro x
-  rfl
-
 private lemma not_greenRingLaws (total : Bool) : ¬ greenRingLaws 2 4 total := by
   intro h
   obtain ⟨_, hadd, hmul⟩ := h.2 swapAction swapAction swap_fourth swap_fourth
-  have ht : (TensorProduct.map swapAction swapAction) ^ 4 = 1 := by
-    rw [show 4 = 2 * 2 by decide, pow_mul, tensor_sq, one_pow]
-  have hp : (swapAction.prodMap swapAction) ^ 4 = 1 := by
-    rw [show 4 = 2 * 2 by decide, pow_mul, product_sq, one_pow]
+  have ht : (TensorProduct.map swapAction swapAction) ^ 4 = 1 := by aesop
+  have hp : (swapAction.prodMap swapAction) ^ 4 = 1 := by rfl
   let _ : Module.Finite R (V ⊗[R] V) :=
     Module.Finite.of_surjective tensorEquiv.symm.toLinearMap tensorEquiv.symm.surjective
   have hiso := (h.2 _ _ ht hp).1 tensorEquiv tensorEquiv_commutes

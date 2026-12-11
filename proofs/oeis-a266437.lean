@@ -16,10 +16,8 @@ lemma B (t : ℕ) (h : 0 < t) : (black t : ℤ) = if t % 2 = 1 then 2 * (t : ℤ
   unfold black
   simp only [S]
   rcases Nat.mod_two_eq_zero_or_one t with h2 | h2
-  · rw [show (range (2 * t + 1)).filter _ = ∅ by ext k; simp; omega]
-    simp [h2]
-  · rw [show (range (2 * t + 1)).filter _ = range (2 * t + 1) by ext k; simp; omega]
-    simp [h2]
+  · aesop
+  · simp_all
 
 lemma K (n : ℕ) (hn : 0 < n) : 2 * (a n : ℤ) = (1 - (-1) ^ n) * (2 * n + 1) := by
   rw [a, B n hn]
@@ -45,4 +43,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a266437.main := by
   rcases Nat.lt_or_ge n 5 with h | h
   · interval_cases n <;> simp [v]
   · have := R n (by omega)
-    split_ifs <;> first | omega | linarith
+    omega

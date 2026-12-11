@@ -13,11 +13,11 @@ lemma law_T : Law T := by
   · unfold used
     apply Finset.image_congr
     intro j hj
-    simp [Finset.mem_range.mp hj]
+    grind
   · unfold external
     apply Finset.biUnion_congr rfl
     intro j hj
-    simp [Finset.mem_range.mp hj]
+    grind
 
 lemma available (s : Finset ℕ) : mex s ∉ s := by
   exact Nat.sInf_mem (show {n : ℕ | n ∉ s}.Nonempty from by obtain ⟨i,_,hi⟩ := (Set.infinite_univ : (Set.univ : Set ℕ).Infinite).exists_notMem_finset s; exact ⟨i,hi⟩)
@@ -49,7 +49,7 @@ lemma row_inj (r : ℕ) : Function.Injective (fun c => T c r) := by
   apply hh
   apply Finset.mem_union_right
   apply Finset.mem_biUnion.mpr
-  exact ⟨i,mem_range.mpr hij,by simp⟩
+  grind
 
 lemma distinct_sum (k : ℕ) (f : ℕ → ℕ) (hf : Function.Injective f) :
     (∑ i ∈ range k, i) ≤ ∑ i ∈ range k, f i := by
@@ -79,19 +79,19 @@ lemma row_hits (v : ℕ) : ∃ c, T c 0 = v := by
     obtain ⟨j,hj,hh⟩ := hv
     have hd : ¬ c-j ≤ 0 := by omega
     simp only [if_neg hd,union_empty,mem_insert,mem_singleton,zero_add] at hh
-    exact ⟨j,hj,hh.elim (fun he => (hmiss j he.symm).elim) Eq.symm⟩
+    grind
   choose j hj hval using block
   let r (i : ℕ) := C+i-j i
   have hv (i) : T (j i) (r i) = v := hval i
-  have he (i) : j i + r i = C+i := by dsimp [r]; have := hj i; omega
+  have he (i) : j i + r i = C+i := by grind
   have hji : Function.Injective j := by
     intro i t hit
     have hr : r i = r t := col_inj (j t) ((hit ▸ hv i).trans (hv t).symm)
-    have hi := he i; rw [hit,hr,he] at hi; omega
+    grind
   have hri : Function.Injective r := by
     intro i t hit
     have hj' : j i = j t := row_inj (r t) ((hit ▸ hv i).trans (hv t).symm)
-    have hi := he i; rw [hit,hj',he] at hi; omega
+    grind
   let k := 2*C+2
   have h := add_le_add (distinct_sum k j hji) (distinct_sum k r hri)
   have hh : (∑ i ∈ range k, j i) + (∑ i ∈ range k, r i) = ∑ i ∈ range k, (C+i) := by

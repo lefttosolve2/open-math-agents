@@ -16,15 +16,13 @@ theorem coordinateApprox (a b : ℝ) (ha : 1 / 2 ≤ |a|) (N : ℕ) (hN : 0 < N)
   have hs : 0 < s := div_pos hk' ha0
   have hsN : s ≤ 2 * N := by
     apply (div_le_iff₀ ha0).mpr
-    nlinarith [mul_nonneg (show (0 : ℝ) ≤ N by positivity) (sub_nonneg.mpr ha)]
-  have he : |s * b - j| ≤ 1 / ((N : ℝ) + 1) := by
-    convert happ using 2 <;> dsimp [s] <;> ring
+    nlinarith
+  have he : |s * b - j| ≤ 1 / ((N : ℝ) + 1) := by grind
   by_cases h : 0 ≤ a
-  · refine ⟨s, k, j, hs, hsN, hk.ne', ?_, he⟩
-    dsimp [s]; rw [abs_of_nonneg h]; field_simp [show a ≠ 0 by simpa [abs_of_nonneg h] using ha0.ne']
+  · grind
   · refine ⟨s, -k, j, hs, hsN, neg_ne_zero.mpr hk.ne', ?_, he⟩
     dsimp [s]; rw [abs_of_neg (lt_of_not_ge h)]
-    push_cast; field_simp [ne_of_lt (lt_of_not_ge h)]
+    grind
 
 theorem latticeApprox (v : ℂ) (hv : ‖v‖ = 1) (N : ℕ) (hN : 0 < N) :
     ∃ (s : ℝ) (i j : ℤ), 0 < s ∧ s ≤ 2 * N ∧ (i ≠ 0 ∨ j ≠ 0) ∧
@@ -65,7 +63,7 @@ theorem deviation (z : ℂ) (θ t : ℝ) (hz : 0 < ‖z‖) (ht : 0 ≤ t)
     ‖arc z θ t - (t : ℂ) * (z * (Complex.I * (θ : ℂ)))‖ ≤
       (t * ‖z * (Complex.I * (θ : ℂ))‖) ^ 2 / ‖z‖ := by
   let arg : ℂ := Complex.I * ((θ * t : ℝ) : ℂ)
-  have harg : ‖arg‖ = |θ| * t := by simp [arg, abs_of_nonneg ht]
+  have harg : ‖arg‖ = |θ| * t := by aesop
   have hsmall' : ‖arg‖ ≤ 1 := harg ▸ hsmall
   have he : arc z θ t - (t : ℂ) * (z * (Complex.I * (θ : ℂ))) =
       z * (Complex.exp arg - 1 - arg) := by
@@ -99,9 +97,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_224015.main := by
   have hz : 0 < ‖z‖ := by
     by_contra! h
     linarith [mul_nonpos_of_nonpos_of_nonneg h (pow_nonneg hd.le 3)]
-  have hw : 0 < ‖w‖ := by
-    by_contra! h
-    linarith [mul_nonpos_of_nonpos_of_nonneg h (pow_nonneg hd.le 3)]
+  have hw : 0 < ‖w‖ := by nlinarith
   let N := ⌈4 / d⌉₊
   have hN0 : 0 < N := Nat.ceil_pos.mpr (div_pos (by norm_num) hd)
   have hNge : 4 / d ≤ N := Nat.le_ceil _
@@ -110,20 +106,19 @@ theorem OMA.solution : type_of% @OMA.S_mo_224015.main := by
     have := (lt_div_iff₀ hd).mp (show (N : ℝ) - 1 < 4 / d by linarith)
     linarith
   let v : ℂ := w / (‖w‖ : ℝ)
-  have hv : ‖v‖ = 1 := by simp [v, norm_div, abs_of_pos hw, hw.ne']
+  have hv : ‖v‖ = 1 := by aesop
   obtain ⟨s,i,j,hs,hsN,hij,happrox⟩ := Orchard.latticeApprox v hv N hN0
-  have hsd : s * d ≤ 10 := by
-    linarith [mul_le_mul_of_nonneg_right hsN hd.le]
+  have hsd : s * d ≤ 10 := by nlinarith
   have hd3 : d ^ 3 ≤ d := by
     nlinarith [mul_nonneg hd.le (sub_nonneg.mpr hd1),
       mul_nonneg (sq_nonneg d) (sub_nonneg.mpr hd1)]
   have hsz : s ≤ ‖z‖ := by
     apply (mul_le_mul_iff_left₀ hd).mp
-    nlinarith only [hsd, hradius, mul_le_mul_of_nonneg_left hd3 (norm_nonneg z)]
+    nlinarith
 
   have hsw : s ≤ ‖w‖ := by
     apply (mul_le_mul_iff_left₀ hd).mp
-    nlinarith only [hsd, hlength, mul_le_mul_of_nonneg_left hd3 (norm_nonneg w)]
+    nlinarith
 
   let t := s / ‖w‖
   have ht : 0 < t := div_pos hs hw
