@@ -65,6 +65,8 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/api/desk/beat":
             if q.get("lease", "").startswith("3333"):
                 return self.send(410, {"stop": True, "status": "settled"})
+            if q.get("lease", "").startswith("6666"):
+                return self.send(410, {"stop": True, "status": "expired"})
             if q.get("lease", "").startswith("4444"):
                 done = dict(BOARD, complete=True, items=[dict(BOARD["items"][0], status="done", done_by="mate")], open=0, taken=0, done=1, dead=0)
                 return self.send(200, {"ok": True, "role": "lead", "roleTask": "Lead and assemble.", "team": [{"handle": "mate", "role": "helper"}],
