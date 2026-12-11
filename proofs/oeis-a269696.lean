@@ -157,11 +157,7 @@ theorem base2 (i j : ℤ) : cell 6 2 i j = quad (cell 6 0) 2 i j := by
   · constructor
     · intro h
       exact absurd (supp 2 i j h) hB
-    · intro h
-      exfalso
-      apply hB
-      simp only [inB]
-      omega
+    · aesop
 
 theorem collapse_arith (T i j : ℤ) (hT : 0 < T) (n1 n2 n3 n4 : ℕ)
     (e1 : n1 = 1 ↔ ((i + -T = T ∧ j + 0 = 0) ∨ (i + -T = -T ∧ j + 0 = 0) ∨
@@ -179,34 +175,8 @@ theorem collapse_arith (T i j : ℤ) (hT : 0 < T) (n1 n2 n3 n4 : ℕ)
         (i = 0 ∧ j = -(2 * T))) := by
   simp only [inB] at b1 b2 b3 b4
   constructor
-  · intro hs
-    have hc : n1 = 1 ∨ n2 = 1 ∨ n3 = 1 ∨ n4 = 1 := by omega
-    rcases hc with h | h | h | h
-    · rcases e1.mp h with ⟨ha, hb⟩ | ⟨ha, hb⟩ | ⟨ha, hb⟩ | ⟨ha, hb⟩
-      · exact Or.inl ⟨by omega, by omega⟩
-      · have := e2.mpr (Or.inl ⟨by omega, by omega⟩); omega
-      · have := e3.mpr (Or.inl ⟨by omega, by omega⟩); omega
-      · have := e4.mpr (Or.inl ⟨by omega, by omega⟩); omega
-    · rcases e2.mp h with ⟨ha, hb⟩ | ⟨ha, hb⟩ | ⟨ha, hb⟩ | ⟨ha, hb⟩
-      · have := e1.mpr (Or.inr (Or.inl ⟨by omega, by omega⟩)); omega
-      · exact Or.inr (Or.inl ⟨by omega, by omega⟩)
-      · have := e3.mpr (Or.inr (Or.inl ⟨by omega, by omega⟩)); omega
-      · have := e4.mpr (Or.inr (Or.inl ⟨by omega, by omega⟩)); omega
-    · rcases e3.mp h with ⟨ha, hb⟩ | ⟨ha, hb⟩ | ⟨ha, hb⟩ | ⟨ha, hb⟩
-      · have := e1.mpr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega⟩))); omega
-      · have := e2.mpr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega⟩))); omega
-      · exact Or.inr (Or.inr (Or.inl ⟨by omega, by omega⟩))
-      · have := e4.mpr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega⟩))); omega
-    · rcases e4.mp h with ⟨ha, hb⟩ | ⟨ha, hb⟩ | ⟨ha, hb⟩ | ⟨ha, hb⟩
-      · have := e1.mpr (Or.inr (Or.inr (Or.inr ⟨by omega, by omega⟩))); omega
-      · have := e2.mpr (Or.inr (Or.inr (Or.inr ⟨by omega, by omega⟩))); omega
-      · have := e3.mpr (Or.inr (Or.inr (Or.inr ⟨by omega, by omega⟩))); omega
-      · exact Or.inr (Or.inr (Or.inr ⟨by omega, by omega⟩))
-  · rintro (⟨ha, hb⟩ | ⟨ha, hb⟩ | ⟨ha, hb⟩ | ⟨ha, hb⟩)
-    · have := e1.mpr (Or.inl ⟨by omega, by omega⟩); omega
-    · have := e2.mpr (Or.inr (Or.inl ⟨by omega, by omega⟩)); omega
-    · have := e3.mpr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega⟩))); omega
-    · have := e4.mpr (Or.inr (Or.inr (Or.inr ⟨by omega, by omega⟩))); omega
+  · grind
+  · grind
 
 theorem collapse (T : ℕ) (hT : 1 ≤ T) (hQ : ∀ i j, cell 6 T i j = quad (cell 6 0) T i j) :
     ∀ i j, cell 6 (2 * T) i j = quad (cell 6 0) ((2 * T : ℕ) : ℤ) i j := by

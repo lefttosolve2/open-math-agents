@@ -30,12 +30,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a264354.main := by
       simpa [x, y] using congrArg (fun z : ℤ => (z : ZMod 8)) bez
   have related (i j : Fin 3) (h : r i = r j) : SameClass (d + d) (s i) (s j) := by
     apply And.intro <;> apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ 8).mp <;> push_cast
-    · change x i * x j - ((d : ZMod 8) + d) * y i * y j = 0
-      rw [(facts i).2, (facts j).2, h, ← (facts j).1]
-      ring
-    · change x i * y j - y i * x j = 0
-      rw [(facts i).2, (facts j).2, h]
-      ring
+    · grind
+    · grind
   rcases pair d _ _ _ (facts 0).1 (facts 1).1 (facts 2).1 with h | h | h
   · exact ⟨0, 1, by decide, related 0 1 h⟩
   · exact ⟨0, 2, by decide, related 0 2 h⟩

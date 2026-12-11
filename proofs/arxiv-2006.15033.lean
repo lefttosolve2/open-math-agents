@@ -23,11 +23,11 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2006_15033.main := by
     use v 0 / (normalization x * ((x:ℂ)^2 - 1))
     ext i
     fin_cases i <;> simp [polarization] <;> field_simp
-    · linear_combination h1 - Complex.I * x * h2 + (x^2 * v 1 - x * y * v 0) * hI
-    · linear_combination h2 + Complex.I * x * h1 + (x^2 * v 2 - x * z * v 0) * hI
+    · grind
+    · grind
   · rintro ⟨c, rfl⟩
     ext i
     fin_cases i <;> simp [polarization, cross_apply]
-    · linear_combination c * normalization x * ((y:ℂ)^2 + (z:ℂ)^2) * hI - c * normalization x * hsC
-    · linear_combination -c * normalization x * x * y * hI
-    · linear_combination -c * normalization x * x * z * hI
+    · grind
+    · grind
+    · grind

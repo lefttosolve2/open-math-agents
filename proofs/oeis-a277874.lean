@@ -125,12 +125,7 @@ private theorem power_witness (n : ℕ) :
     have hp : m ≤ 2 ^ m := Nat.le_of_lt (Nat.lt_two_pow_self (n := m))
     by_contra! h
     interval_cases q <;> simp_all; omega
-  · rintro ⟨r, rfl⟩
-    have hd : 3 ^ (n + 1 + 1) ∣ 2 ^ m + 1 := by
-      refine ⟨r, ?_⟩
-      rw [hq, pow_succ (3 : ℕ) (n + 1), mul_assoc]
-    have := (padicValNat_dvd_iff_le hne).mp hd
-    omega
+  · simp_all
 
 private theorem exists_start (n : ℕ) : ∃ x, isStart n x := by
   cases n with
@@ -145,9 +140,7 @@ private theorem exists_start (n : ℕ) : ∃ x, isStart n x := by
     simp [isStart, hz]
   | succ n =>
     obtain ⟨m, q, hm, hq, hq₃, hp⟩ := power_witness n
-    have hy : 2 * 3 ^ n.succ * q - 2 = 2 ^ (m + 1) := by
-      rw [mul_assoc, ← hp, pow_succ]
-      omega
+    have hy : 2 * 3 ^ n.succ * q - 2 = 2 ^ (m + 1) := by grind
     obtain ⟨hend, halt, hb⟩ := alternating_segment n.succ q hq (by rw [hy]; exact fun k => power_bound k _)
     let x := 2 * 2 ^ n.succ * q - 2
     have hx : x + 2 = 2 ^ (n.succ + 1) * q := by
@@ -155,20 +148,15 @@ private theorem exists_start (n : ℕ) : ∃ x, isStart n x := by
       dsimp [x]
       rw [mul_assoc]
       have h : 0 < (2 : ℕ) ^ n.succ * q := by positivity
-      exact Nat.sub_add_cancel (by omega : 2 ≤ 2 * (2 ^ n.succ * q))
+      grind
     refine ⟨x, (halt 0 (by omega)).1, ?_, halt, ?_, ?_⟩
     · intro hx₃
-      have hd : 3 ∣ x + 2 := by
-        rw [Nat.dvd_iff_mod_eq_zero]
-        omega
+      have hd : 3 ∣ x + 2 := by omega
       rw [hx] at hd
       rcases (by decide : Nat.Prime 3).dvd_mul.mp hd with h | h
       · exact (by decide : ¬ 3 ∣ 2) ((by decide : Nat.Prime 3).dvd_of_dvd_pow h)
       · exact hq₃ h
-    · rw [hend, hy]
-      obtain ⟨l, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm.ne'
-      rw [show l.succ + 1 = l + 2 by omega, pow_add]
-      omega
+    · grind
     · rw [hend]
       exact hb
 

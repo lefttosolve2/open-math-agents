@@ -19,11 +19,11 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_186924.main) := by
         rw [show x t = 1 by simp [x, ht']]
         apply tendsto_const_nhds.congr'
         filter_upwards [self_mem_nhdsWithin] with s hs
-        simp [x, not_lt.mpr ((not_lt.mp ht').trans hs.1)]
+        grind
     · intro t ht
       refine ⟨0, tendsto_const_nhds.congr' ?_⟩
       filter_upwards [self_mem_nhdsWithin] with s hs
-      simp [x, hs.2.trans_le ht.2]
+      grind
   have hsmall := (h x hx).eventually (gt_mem_nhds (show (0 : ℝ≥0∞) < 1 by norm_num))
   have hpos : ∀ᶠ ε : ℝ in 𝓝[>] 0, 0 < ε := self_mem_nhdsWithin
   have hone : ∀ᶠ ε : ℝ in 𝓝[>] 0, ε < 1 :=
@@ -32,11 +32,8 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_186924.main) := by
   let t : unitInterval := ⟨1 - ε, by constructor <;> linarith⟩
   have hb : backward ε t = 1 := by
     change 1 - max (1 - (1 - ε) / (1 - ε)) 0 = 1
-    simp [ne_of_gt (sub_pos.mpr hε1)]
-  have hval : edist (x (backward ε t)) (x t) = 1 := by
-    rw [hb]
-    have ht : (t : ℝ) < 1 := by change 1 - ε < 1; linarith
-    simp [x, ht, edist_dist]
+    grind
+  have hval : edist (x (backward ε t)) (x t) = 1 := by aesop
   have hbound : (1 : ℝ≥0∞) ≤ uniformError x (backward ε) := by
     rw [← hval]
     exact le_iSup (fun s : unitInterval => edist (x (backward ε s)) (x s)) t

@@ -13,10 +13,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2605_31397.main := by
       nlinarith [Real.cosh_sq_sub_sinh_sq v]
   ext r
   constructor
-  · rintro ⟨x, hx, rfl⟩
-    rcases hx with ⟨p, hp⟩
-    rw [← hp]
-    exact ⟨_, (hkey p).symm⟩
+  · grind
   · rintro ⟨q, rfl⟩
     refine ⟨surface c d (-q.1, -(q.2 + v)), ⟨_, rfl⟩, ?_⟩
     rw [hkey]

@@ -16,12 +16,7 @@ lemma c₄_E (n : ℤ) : (E n).c₄ = 48 := by
 
 lemma not_dvd (n : ℤ) : ¬ (4096 : ℤ) ∣ 64 - 432 * n ^ 2 := by
   intro h
-  have h16 : (16 : ℤ) ∣ 4 - 27 * n ^ 2 := by
-    have e : (64 : ℤ) - 432 * n ^ 2 = 16 * (4 - 27 * n ^ 2) := by ring
-    rw [e] at h
-    have h' : (16 : ℤ) * 256 ∣ 16 * (4 - 27 * n ^ 2) := by simpa using h
-    have h2 : (256 : ℤ) ∣ 4 - 27 * n ^ 2 := (mul_dvd_mul_iff_left (by norm_num)).mp h'
-    exact dvd_trans (by norm_num) h2
+  have h16 : (16 : ℤ) ∣ 4 - 27 * n ^ 2 := by omega
   have h3 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 16).mpr h16
   push_cast at h3
   generalize (n : ZMod 16) = x at h3
@@ -32,7 +27,7 @@ lemma key (n : ℤ) (q : ℚ) (hq : q ≠ 0) (hk : ∃ k : ℤ, (k : ℚ) = q ^ 
     (hj : ∃ j : ℤ, (j : ℚ) = q ^ 12 * (64 - 432 * (n : ℚ) ^ 2)) : 1 ≤ |q| := by
   obtain ⟨k, hk⟩ := hk
   obtain ⟨j, hj⟩ := hj
-  have hden : (0 : ℚ) < q.den := by exact_mod_cast q.den_pos
+  have hden : (0 : ℚ) < q.den := by positivity
   have hcop : IsCoprime (q.den : ℤ) q.num := by
     rw [Int.isCoprime_iff_gcd_eq_one]
     simpa [Int.gcd, Nat.coprime_comm] using q.reduced
@@ -58,8 +53,7 @@ lemma key (n : ℤ) (q : ℚ) (hq : q ≠ 0) (hk : ∃ k : ℤ, (k : ℚ) = q ^ 
       have := Rat.mul_den_eq_num q
       rw [hd] at this
       simpa using this
-    have hnum : q.num ≠ 0 := by
-      intro h0; apply hq; rw [hqint, h0]; simp
+    have hnum : q.num ≠ 0 := by positivity
     rw [hqint, ← Int.cast_abs]
     exact_mod_cast Int.one_le_abs hnum
   · exfalso

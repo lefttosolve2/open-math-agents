@@ -14,6 +14,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_394503.main := by
   · intro h
     have := (zeros (fun _ => 1)).mp (by simp [h])
     norm_num at this
-  · intro x hx i
-    obtain ⟨h0, h1⟩ := (zeros x).mp hx
-    simp [p, Derivation.leibniz_pow, MvPolynomial.pderiv_X, h0, h1]
+  · aesop

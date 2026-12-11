@@ -50,15 +50,12 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_1906_06657.main := by
     push_cast
     linear_combination -h
   have wlo (i : Fin k) : 1 ≤ weight i := by dsimp [weight]; omega
-  have whi (i : Fin k) : weight i ≤ k := by
-    have := (w i).isLt
-    dsimp [weight]
-    omega
+  have whi (i : Fin k) : weight i ≤ k := by grind
   have winj : Function.Injective weight := by
     intro i j h
     apply w.injective
     apply Fin.ext
-    exact Nat.add_right_cancel h
+    grind
   have coef {i j : Fin 3} (hij : i ≠ j) :
       -(k : ℤ) ≤ m i - m j ∧ m i - m j ≤ k ∧ m i - m j ≠ 0 := by
     have hne : weight (slot i) ≠ weight (slot j) :=
@@ -82,8 +79,8 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_1906_06657.main := by
     push_cast at h
     have hm := (ZMod.natCast_eq_natCast_iff' _ _ _).mp h
     rw [Nat.mod_eq_of_lt ((whi _).trans_lt hkp), Nat.mod_eq_of_lt ((whi _).trans_lt hkp)] at hm
-    exact (by decide : (0 : Fin 3) ≠ 1) (slot.injective (winj hm))
+    grind
   have hprod : ((m 0 : ZMod p) - (m 1 : ZMod p)) * u = 0 := by
     linear_combination h₀ - h₁ + hst
   have hz := (mul_eq_zero.mp hprod).resolve_left (sub_ne_zero.mpr hne)
-  exact hdiff 0 (sub_eq_zero.mp ((hu 0).trans hz))
+  grind

@@ -77,11 +77,7 @@ lemma Q7 : derivative ℚ ((1 - X) * bcV) = -(1 + X) * ((1 - X) * bcV) := by
   rw [Derivation.leibniz]
   try simp only [smul_eq_mul]
   rw [Q6]
-  have h1 : derivative ℚ (1 - X : PowerSeries ℚ) = -1 := by
-    first
-    | (rw [map_sub, derivative_X, Derivation.map_one_eq_zero]; ring)
-    | (rw [Derivation.map_sub, derivative_X, Derivation.map_one_eq_zero]; ring)
-    | simp
+  have h1 : derivative ℚ (1 - X : PowerSeries ℚ) = -1 := by simp
   rw [h1]
   ring
 
@@ -145,10 +141,7 @@ lemma Q11 (n : ℕ) : bth (bcP n) + (X + X ^ 2) * bcP n = bcP (n + 1) := by
   ext i
   rw [map_add, map_add, Q3]
   rcases i with _ | _ | k
-  · rw [coeff_zero_X_mul, coeff_zero_X_mul, Q0, Q0]
-    have h : T (n + 1) 0 = 0 := rfl
-    rw [h]
-    simp
+  · aesop
   · rw [coeff_succ_X_mul, coeff_succ_X_mul, coeff_zero_X_mul, Q0, Q0, Q0]
     have h : T (n + 1) (0 + 1) = T n (0 + 1) + T n 0 := rfl
     rw [h]
@@ -181,17 +174,15 @@ lemma R_eq (n k : ℕ) : R n k = coeff k (bth^[n] bcU * bcV) := by
   rw [Finset.sum_div]
   apply Finset.sum_congr rfl
   intro j hj
-  have hjk : j ≤ k := by
-    have := Finset.mem_range.mp hj
-    omega
+  have hjk : j ≤ k := by grind
   try dsimp only
   rw [Q4, Q2, Q1]
   unfold bcu bcv
   have hc : ((k.choose j : ℕ) : ℚ) * (j.factorial : ℚ) * ((k - j).factorial : ℚ) =
       (k.factorial : ℚ) := by
     exact_mod_cast Nat.choose_mul_factorial_mul_factorial hjk
-  have h1 : (j.factorial : ℚ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero j
-  have h2 : ((k - j).factorial : ℚ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero (k - j)
+  have h1 : (j.factorial : ℚ) ≠ 0 := by positivity
+  have h2 : ((k - j).factorial : ℚ) ≠ 0 := by positivity
   have h3 : ((k.choose j : ℕ) : ℚ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hjk).ne'
   rw [← hc]
   field_simp <;> ring
