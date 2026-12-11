@@ -1,0 +1,18 @@
+{
+  "id": "mse5135680-ramsey-chromatic",
+  "title": "Chromatic lower bound at the triangle Ramsey threshold for clique-free graphs",
+  "statement": "Write $R(3,t)$ for the least order at which every graph has a triangle or an independent set of size $t$. For each $t\\ge 3$ and each $n\\ge R(3,t)$ there is a $K_t$-free graph on $n$ vertices with chromatic number at least $\\lceil(R(3,t)-1)/2\\rceil$. In particular there is no function $c(t)\\to0$ such that every $K_t$-free $n$-vertex graph with $n\\ge R(3,t)$ has chromatic number at most $c(t)n$.",
+  "why_open": "The source asks whether the maximum chromatic number of an n-vertex K_t-free graph can be bounded by c(t)n with c(t) tending to zero as soon as n reaches R(3,t). The thread is unanswered. The proof constructs a graph at the threshold with chromatic number at least (R(3,t)-1)/2.",
+  "references": [
+    "https://math.stackexchange.com/questions/5135680",
+    "https://doi.org/10.1002/rsa.3240070302"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Bruno Andrades"
+  ],
+  "year": 2026
+}
