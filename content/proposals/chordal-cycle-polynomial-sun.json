@@ -1,0 +1,20 @@
+{
+  "id": "chordal-cycle-polynomial-sun",
+  "title": "Real-rootedness of graphical cycle polynomials for chordal graphs",
+  "statement": "Let G be a finite chordal graph. For each k, let c_k count partitions of its vertices into k cycles. Each singleton counts as a cycle, each adjacent pair counts as one transposition, and a block of at least three vertices carries a chosen oriented Hamiltonian cycle in the subgraph induced by that block. The graphical cycle polynomial is the sum of c_k times x to the power k. The conjecture asserts that every complex zero of this polynomial is real.",
+  "why_open": "Yaqubi and Mirzavaziri pose this as Conjecture 6.2. Section 2 specifies how each oriented Hamiltonian cycle contributes to the coefficients. The source leaves real-rootedness for general chordal graphs as a conjecture.",
+  "references": [
+    "https://arxiv.org/html/2602.02046#S6",
+    "https://arxiv.org/abs/2602.02046"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Graph Theory"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Daniel Yaqubi",
+    "Madjid Mirzavaziri"
+  ],
+  "year": 2026
+}
