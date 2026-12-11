@@ -1,0 +1,17 @@
+{
+  "id": "mse4738580-minimal-ray-point",
+  "title": "Inclusion-minimal ray and point for similarity of planar triples",
+  "statement": "Let $R$ be a ray with endpoint $O$, and let $P$ be off its supporting line such that the angle between $OP$ and $R$ is $60^\\circ$. Say a plane set is universal if it contains a similar image of every set of three distinct points in the plane, including collinear triples. Is $R\\cup\\{P\\}$ inclusion-minimal among universal sets?",
+  "why_open": "The original post explicitly conjectures that a ray and a point making a 60-degree angle form a minimal universal set for triples. It has no posted resolution.",
+  "references": [
+    "https://math.stackexchange.com/questions/4738580"
+  ],
+  "fields": [
+    "Geometry"
+  ],
+  "authors": [
+    "Calder Ruhl Hansen"
+  ],
+  "year": 2023,
+  "proposer": "JJYYY-JJY"
+}
