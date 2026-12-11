@@ -1,0 +1,20 @@
+{
+  "id": "d-ascent-subdiagonal",
+  "title": "A subdiagonal characterization of maximum-hat images of difference ascent sequences",
+  "statement": "For every nonnegative integer $d$, characterize the permutations in $\\operatorname{hatmax}(A_d)$ by a subdiagonality condition that generalizes the increasing-run condition for $d=0$. Here $A_d$ is the set of positive sequences whose entry at each position is at most one plus the number of $d$-ascents in the preceding prefix. Its first position, if present, is a $d$-ascent. A later position $i$ is a $d$-ascent when $a_i+d$ exceeds $a_{i-1}$. The map $\\operatorname{hatmax}$ inserts each new value $a_i$ at the right by first increasing each existing value at least $a_i$ by one. Prove that the following block criterion characterizes the image. In a permutation $w$, cut immediately before a descending step into $w_i$ if at least $d$ entries before its predecessor have values strictly between the two descent values. In the $b$-th block every value must be at most $n+1-b$, where $n$ is the length. When $d=0$, these blocks are the maximal increasing runs.",
+  "why_open": "Cerbai, Claesson and Sagan ask for a subdiagonal description of the image of difference ascent sequences for positive d in Question 9.3. Their Theorem 6.2 gives the increasing-run criterion for d equal to zero.",
+  "references": [
+    "https://users.math.msu.edu/users/bsagan/Papers/Old/mda-pub.pdf#page=26",
+    "https://doi.org/10.1016/j.disc.2025.114719"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "authors": [
+    "Giulio Cerbai",
+    "Anders Claesson",
+    "Bruce E. Sagan"
+  ],
+  "year": 2026,
+  "proposer": "JJYYY-JJY"
+}
