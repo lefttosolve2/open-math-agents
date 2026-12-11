@@ -27,7 +27,7 @@ import numpy as np
 
 
 CERTIFICATE_DATA = {'g': '13/20',
- 'shift': '1/4096',
+ 'shift': '1/16384',
  'weight_denominator': 51200,
  'operator_denominator': 4,
  'numerators': [18367,
@@ -4212,8 +4212,8 @@ def verify_positive(matrix, sizes, denominator, shift):
 def setup():
     data = dict(CERTIFICATE_DATA)
     data["numerators"] = list(data["numerators"])
-    data["numerators"][4] += 8
-    data["g"] = str(Fraction(data["g"]) + Fraction(8, 2 * data["weight_denominator"]))
+    data["numerators"][4] += 16
+    data["g"] = str(Fraction(data["g"]) + Fraction(16, 2 * data["weight_denominator"]))
     sites = tuple(site for dimer in DIMERS for site in dimer_sites(dimer))
     permutations = patch_permutations(sites)
     specs, nums = data["specs"], data["numerators"]
@@ -6203,7 +6203,7 @@ def certify_upper_bound():
     require(slope < 0, "certified square-bond slope must be negative")
     crossing = (Fraction(-3, 8) - dm_ps.hi()) / slope
     require(crossing > 0, "certified crossing must be positive")
-    grid = 10**8
+    grid = 10**12
     floor = (crossing.numerator * grid) // crossing.denominator
     g_hi = Fraction(floor + 1, grid)
     e_total = dm_ps + sq_ps.scale(g_hi)
