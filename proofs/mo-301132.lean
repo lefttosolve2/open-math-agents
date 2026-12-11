@@ -11,4 +11,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_301132.main := by
   · rw [← hgp] at hc
     rw [fderiv_comp p hc hg]
     show LinearMap.range ((fderiv ℝ c (g p)).toLinearMap.comp (fderiv ℝ g p).toLinearMap) = _
-    rw [LinearMap.range_comp, hgp]
+    aesop

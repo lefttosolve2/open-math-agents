@@ -22,4 +22,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_379487.main := by
     ext
     simp only [Units.val_mul]
     exact sub_eq_zero.mp h
-  simpa using (smul_eq_zero.mp h2).resolve_left h3
+  simp_all

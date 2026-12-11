@@ -13,7 +13,7 @@ private lemma localLift (k : Type) [Field k] : LocalLift.{0,0} k := by
     intro b hb c hc
     obtain ⟨a,rfl⟩ := (hker c).1 hc
     change b * ι a = 0
-    rw [hmul, show π b = 0 from hb, zero_mul, map_zero]
+    simp_all
   let s := Algebra.FormallySmooth.liftOfSurjective (AlgHom.id k (Overlap k)) π hπ hnil
   have hs (a : Overlap k) : π (s a) = a :=
     Algebra.FormallySmooth.liftOfSurjective_apply _ _ _ _ _
@@ -22,14 +22,14 @@ private lemma localLift (k : Type) [Field k] : LocalLift.{0,0} k := by
     (by intro r x; change ι (r*x) = s r * ι x; rw [hmul, hs])
     (by intro r x; change ι (x*r) = ι x * s r; rw [mul_comm (ι x), hmul, hs, mul_comm])
   have hF (x : DualNumber (Overlap k)) : F x = s x.fst + ι x.snd := rfl
-  have hp (x : DualNumber (Overlap k)) : π (F x) = x.fst := by rw [hF, map_add, hs, hz, add_zero]
+  have hp (x : DualNumber (Overlap k)) : π (F x) = x.fst := by simp_all
   have bij : Function.Bijective F := by
     constructor
     · intro x y h
       have hx : x.fst = y.fst := (hp x).symm.trans ((congrArg π h).trans (hp y))
       apply TrivSqZeroExt.ext hx
       rw [hF, hF, hx] at h
-      exact hι (add_left_cancel h)
+      grind
     · intro b
       have hb : π (b-s (π b)) = 0 := by simp [hs]
       obtain ⟨a, ha⟩ := (hker _).1 hb
@@ -64,10 +64,10 @@ private lemma boundaryCoeff (k : Type) [Field k] (c : k) :
     change (AddMonoidAlgebra.single _ c).coeff _ = f.coeff _ + g.coeff _ + h.coeff _ at hc
     rw [hf _ _ (by decide), hg _ _ (by decide), hh _ _ (by decide)] at hc
     change (Finsupp.single ((-1 : ℤ),(-1 : ℤ)) c) ((-1 : ℤ),(-1 : ℤ)) = 0 + 0 + 0 at hc
-    simpa only [Finsupp.single_eq_same, add_zero] using hc
+    grind
   · rintro rfl
     refine ⟨0,0,0,fun _ _ _ => rfl,fun _ _ _ => rfl,fun _ _ _ => rfl, ?_⟩
-    rw [AddMonoidAlgebra.single_zero, add_zero, add_zero]
+    simp
 
 theorem OMA.solution : type_of% @OMA.S_mo_96177.main := by
   intro k _

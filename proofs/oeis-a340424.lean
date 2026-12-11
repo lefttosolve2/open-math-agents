@@ -37,7 +37,7 @@ theorem N_succ (n d j : ℕ) (hd : 1 ≤ d) : N n d (j + 1) = if d ≤ n then N 
     rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
     intro p _ hp
     have hm : d ∈ p.parts := Multiset.count_pos.mp (by omega)
-    exact h (Nat.Partition.le_of_mem_parts hm)
+    grind
 
 theorem N_formula (d : ℕ) (hd : 1 ≤ d) (j : ℕ) :
     ∀ n, N n d j = if d * j ≤ n then pc (n - d * j) else 0 := by
@@ -47,10 +47,8 @@ theorem N_formula (d : ℕ) (hd : 1 ≤ d) (j : ℕ) :
     intro n
     rw [N_succ n d j hd]
     split_ifs with h1 h2 h2
-    · rw [ih, if_pos (by rw [mul_add] at h2; omega)]
-      congr 1
-      rw [mul_add]; omega
-    · rw [ih, if_neg (by rw [mul_add] at h2; omega)]
+    · grind
+    · grind
     · exfalso; rw [mul_add] at h2; omega
     · rfl
 
@@ -82,12 +80,8 @@ theorem sum_count (n d : ℕ) (hd : 1 ≤ d) :
 theorem parts_sum_eq (n : ℕ) (p : Nat.Partition n) :
     p.parts.sum = ∑ d ∈ Icc 1 n, d * p.parts.count d := by
   rw [Finset.sum_multiset_count_of_subset p.parts (Icc 1 n)]
-  · refine Finset.sum_congr rfl fun d _ => ?_
-    rw [smul_eq_mul, mul_comm]
-  · intro x hx
-    rw [Multiset.mem_toFinset] at hx
-    rw [mem_Icc]
-    exact ⟨p.parts_pos hx, Nat.Partition.le_of_mem_parts hx⟩
+  · grind
+  · grind
 
 theorem lhs_eq (n : ℕ) : n * pc n =
     ∑ d ∈ Icc 1 n, ∑ j ∈ range n, d * (if d * (j + 1) ≤ n then pc (n - d * (j + 1)) else 0) := by
@@ -125,20 +119,20 @@ theorem inner_eq (n d : ℕ) (hd : 1 ≤ d) (f : ℕ → ℕ) :
     obtain ⟨⟨hk1, hk2⟩, m, rfl⟩ := hk
     simp only [mem_filter, mem_range]
     rw [Nat.mul_div_cancel_left _ (by omega)]
-    have hm : 1 ≤ m := by rcases m with _ | m <;> simp_all
+    have hm : 1 ≤ m := by grind
     have : m ≤ d * m := Nat.le_mul_of_pos_left m (by omega)
     refine ⟨by omega, ?_⟩
-    rw [show m - 1 + 1 = m by omega]; exact hk2
+    grind
   · intro j hj
     simp only [mem_filter, mem_range] at hj
     simp only [mem_filter, mem_Icc]
     refine ⟨⟨?_, hj.2⟩, dvd_mul_right _ _⟩
-    exact Nat.one_le_iff_ne_zero.mpr (by positivity)
+    grind
   · intro k hk
     simp only [mem_filter, mem_Icc] at hk
     obtain ⟨⟨hk1, hk2⟩, m, rfl⟩ := hk
     rw [Nat.mul_div_cancel_left _ (by omega)]
-    have hm : 1 ≤ m := by rcases m with _ | m <;> simp_all
+    have hm : 1 ≤ m := by grind
     rw [show m - 1 + 1 = m by omega]
   · intro j _
     rw [Nat.mul_div_cancel_left _ (by omega)]
@@ -147,7 +141,7 @@ theorem inner_eq (n d : ℕ) (hd : 1 ≤ d) (f : ℕ → ℕ) :
     simp only [mem_filter, mem_Icc] at hk
     obtain ⟨⟨hk1, hk2⟩, m, rfl⟩ := hk
     rw [Nat.mul_div_cancel_left _ (by omega)]
-    have hm : 1 ≤ m := by rcases m with _ | m <;> simp_all
+    have hm : 1 ≤ m := by grind
     rw [show m - 1 + 1 = m by omega]
 
 theorem euler (n : ℕ) : n * pc n = ∑ k ∈ Icc 1 n, ArithmeticFunction.sigma 1 k * pc (n - k) := by
@@ -156,7 +150,7 @@ theorem euler (n : ℕ) : n * pc n = ∑ k ∈ Icc 1 n, ArithmeticFunction.sigma
       ∑ k ∈ Icc 1 n, ∑ d ∈ Icc 1 n, (if d ∣ k then d * pc (n - k) else 0) :=
     Finset.sum_congr rfl fun k hk => by
       rw [sigma_eq n k hk, Finset.sum_mul]
-      exact Finset.sum_congr rfl fun d _ => by split_ifs <;> simp
+      simp
   rw [hr]
   conv_rhs => rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun d hd => ?_
@@ -165,10 +159,7 @@ theorem euler (n : ℕ) : n * pc n = ∑ k ∈ Icc 1 n, ArithmeticFunction.sigma
   refine Finset.sum_congr rfl fun j _ => ?_
   split_ifs <;> simp
 
-theorem q_zero : A002865 0 = pc 0 := by
-  unfold A002865 pc
-  rw [Finset.filter_true_of_mem (fun p _ => by simp [Nat.Partition.partition_zero_parts])]
-  rfl
+theorem q_zero : A002865 0 = pc 0 := by rfl
 
 theorem q_succ (m : ℕ) : pc (m + 1) = A002865 (m + 1) + pc m := by
   unfold A002865 pc

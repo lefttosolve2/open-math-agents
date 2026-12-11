@@ -17,8 +17,6 @@ def R (n : ℕ) (x y : Perm (Fin (n + 1))) : Prop := ∃ a : Fin n, y = x * sgen
 
 lemma sgen_mul_self (n : ℕ) (a : Fin n) : sgen n a * sgen n a = 1 := Equiv.swap_mul_self _ _
 
-lemma sgen_inv (n : ℕ) (a : Fin n) : (sgen n a)⁻¹ = sgen n a := Equiv.swap_inv _ _
-
 lemma R_symm {n : ℕ} {x y : Perm (Fin (n + 1))} (h : R n x y) : R n y x := by
   obtain ⟨a, rfl⟩ := h
   exact ⟨a, by rw [mul_assoc, sgen_mul_self, mul_one]⟩
@@ -61,7 +59,7 @@ lemma ι_sgen {n : ℕ} (a : Fin n) : ι (sgen n a) = sgen (n + 1) a.succ := by
   | zero =>
     simp only [ι_zero, sgen]
     rw [swap_apply_of_ne_of_ne]
-    · exact show (0 : Fin (n + 2)) ≠ a.castSucc.succ from (Fin.succ_ne_zero _).symm
+    · grind
     · exact (Fin.succ_ne_zero _).symm
   | succ x =>
     simp only [ι_succ, sgen]
@@ -93,8 +91,7 @@ lemma cR_step {n : ℕ} (p : Fin (n + 1)) :
       Fin.castSucc_lt_succ, Fin.coeSucc_eq_succ]
   · rcases lt_or_eq_of_le (Fin.castSucc_lt_iff_succ_le.1 h) with h' | h'
     · rw [swap_apply_of_ne_of_ne h.ne' h'.ne', Fin.cycleRange_of_gt h', Fin.cycleRange_of_gt h]
-    · subst h'
-      rw [swap_apply_right, Fin.cycleRange_self, Fin.cycleRange_self]
+    · simp_all
 
 lemma ins_step {n : ℕ} (σ : Perm (Fin (n + 1))) (p : Fin (n + 1)) :
     ins σ p.succ = ins σ p.castSucc * sgen (n + 1) p := by
@@ -110,8 +107,7 @@ lemma ins_last_mul {n : ℕ} (σ : Perm (Fin (n + 1))) (a : Fin n) :
       Fin.cycleRange (Fin.last (n + 1)) * sgen (n + 1) a.castSucc := by
     have h := Equiv.swap_apply_apply (Fin.cycleRange (Fin.last (n + 1)))
       (a.castSucc.castSucc) (a.castSucc.succ)
-    have e1 : Fin.cycleRange (Fin.last (n + 1)) a.castSucc.castSucc = a.castSucc.succ := by
-      rw [Fin.cycleRange_of_lt (Fin.castSucc_lt_last _), Fin.coeSucc_eq_succ]
+    have e1 : Fin.cycleRange (Fin.last (n + 1)) a.castSucc.castSucc = a.castSucc.succ := by simp
     have e2 : Fin.cycleRange (Fin.last (n + 1)) a.castSucc.succ = a.succ.succ := by
       rw [show a.castSucc.succ = a.succ.castSucc from rfl,
         Fin.cycleRange_of_lt (Fin.castSucc_lt_last _), Fin.coeSucc_eq_succ]
@@ -144,10 +140,8 @@ lemma mem_block {n : ℕ} {σ : Perm (Fin (n + 1))} {x : Perm (Fin (n + 2))} (h 
     ∃ p, x = ins σ p := by
   unfold block up at h
   split_ifs at h
-  · obtain ⟨p, rfl⟩ := List.mem_ofFn.1 h
-    exact ⟨p, rfl⟩
-  · obtain ⟨p, rfl⟩ := List.mem_ofFn.1 (List.mem_reverse.1 h)
-    exact ⟨p, rfl⟩
+  · grind
+  · grind
 
 lemma block_nodup {n : ℕ} (σ : Perm (Fin (n + 1))) : (block σ).Nodup := by
   have : (up σ).Nodup := List.nodup_ofFn.2 fun p q h => (ins_inj h).1
@@ -282,7 +276,7 @@ lemma word_of_chain {n : ℕ} :
     have hy : (w.map (sgen n)).prod = y := by
       have := hw2
       rw [List.range_succ_eq_map, List.map_cons] at this
-      simpa using (List.cons.inj this).1
+      grind
     rw [List.length_cons, List.range_succ_eq_map, List.map_cons, List.map_map]
     congr 1
     · simp [hy, ha]
@@ -298,10 +292,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_368860.main := by
     rw [hM, List.isChain_reverse, List.isChain_map]
     refine h3.imp fun x y h => ?_
     obtain ⟨a, rfl⟩ := h
-    exact ⟨a, by rw [mul_inv_rev, sgen_inv]⟩
-  have hMl : M.getLast? = some 1 := by
-    rw [hM, List.getLast?_reverse, List.head?_map, h4]
-    simp
+    tauto
+  have hMl : M.getLast? = some 1 := by simp_all
   have hMn : M.Nodup := List.nodup_reverse.2 (h2.map inv_injective)
   have hMlen : M.length = (n + 1).factorial := by simp [hM, h1]
   cases hMeq : M with
@@ -312,8 +304,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_368860.main := by
     rw [hMeq] at hMc hMl hMn hMlen
     obtain ⟨w, hw1, hw2⟩ := word_of_chain M' x hMc hMl
     refine ⟨w, ?_, ?_⟩
-    · simp only [List.length_cons] at hMlen
-      omega
+    · grind
     · unfold OMA.S_mo_368860.GivesEnumeration
       rw [hw2]
       exact hMn

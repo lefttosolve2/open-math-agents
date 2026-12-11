@@ -10,5 +10,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_61848.main := by
   intro p hp q hq hpp hqp hp2 hq2 n hn1 hn6 m hm1 hm6 h
   rw [ArithmeticFunction.sigma_one_apply_prime_pow hpp,
     ArithmeticFunction.sigma_one_apply_prime_pow hqp] at h
-  exact key p (Finset.mem_range.2 hp) q (Finset.mem_range.2 hq) hpp hqp hp2 hq2 n
-    (Finset.mem_Icc.2 ⟨hn1, hn6⟩) m (Finset.mem_Icc.2 ⟨hm1, hm6⟩) h
+  grind

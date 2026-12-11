@@ -15,7 +15,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a141344.main := by
       rw [generatingSeries, mul_assoc, PowerSeries.inv_mul_cancel, mul_one]
       rw [← map_ofNat C 2, rootSeries, ← coeff_zero_eq_constantCoeff_apply]
       norm_num [coeff_rescale, -coeff_zero_eq_constantCoeff]
-    linear_combination (2 - X + rootSeries) * this + (generatingSeries - 1) * hs
+    grind
   have h1 (n : ℕ) := congrArg (coeff (n+2)) hG
   simp [mul_comm generatingSeries, sub_mul, add_mul, coeff_C_mul, ← map_ofNat C 3, ← map_ofNat C 8, ← map_ofNat C 6, coeff_X_pow_mul', mul_assoc, rootSeries, coeff_rescale] at h1
   intro k
@@ -24,4 +24,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a141344.main := by
   have h3 := h1 k
   have h4 := h1 (k+1)
   push_cast at *
-  linear_combination (4*((k:ℚ)+3)-10) * h3 + ((k:ℚ)+2) * h4 + 4^(k+2) * h2
+  grind

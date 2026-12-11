@@ -14,7 +14,7 @@ private theorem powers_injective (a : ℂ) (ha : a ≠ 0)
   intro i j he
   change a ^ i = a ^ j at he
   wlog hij : i ≤ j generalizing i j
-  · exact (this he.symm (le_of_not_ge hij)).symm
+  · grind
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hij
   by_contra hne
   have hk : 0 < k := by omega
@@ -58,10 +58,7 @@ private theorem difference_ne_zero {m : ℕ} (hm : 0 < m) (ho : Odd m)
     ⟨ζ ^ ((2 : ℕ) ^ j), (mem_primitiveRoots hm).mpr (hprim j)⟩
   obtain ⟨i, j, hij, horb⟩ := Finite.exists_ne_map_eq_of_infinite orbit
   have heq : ζ ^ ((2 : ℕ) ^ i) = ζ ^ ((2 : ℕ) ^ j) := congrArg Subtype.val horb
-  have ha : aeval ζ f ≠ 0 := by
-    intro h
-    rw [h, norm_zero] at hunit
-    exact zero_ne_one hunit
+  have ha : aeval ζ f ≠ 0 := by aesop
   have hval := congrArg (fun z : ℂ => (aeval z f) ^ ((2 : ℕ) ^ n)) heq
   change (aeval (ζ ^ ((2 : ℕ) ^ i)) f) ^ ((2 : ℕ) ^ n) =
     (aeval (ζ ^ ((2 : ℕ) ^ j)) f) ^ ((2 : ℕ) ^ n) at hval
@@ -86,12 +83,7 @@ private theorem product_eq_integer (m : ℕ) (hm : 0 < m) (h : ℤ[X]) :
 
 private theorem one_le_abs_int {a : ℤ} (ha : a ≠ 0) : (1 : ℝ) ≤ |(a : ℝ)| := by
   rw [← Int.cast_abs]
-  have hi : (1 : ℤ) ≤ |a| := by
-    rcases le_or_gt 0 a with h | h
-    · rw [abs_of_nonneg h]
-      omega
-    · rw [abs_of_neg h]
-      omega
+  have hi : (1 : ℤ) ≤ |a| := by grind
   exact_mod_cast hi
 
 theorem bound {m : ℕ} (hm : 0 < m) (ho : Odd m) (f : ℚ[X]) {ζ : ℂ}
@@ -105,9 +97,7 @@ theorem bound {m : ℕ} (hm : 0 < m) (ho : Odd m) (f : ℚ[X]) {ζ : ℂ}
   let g := IsLocalization.integerNormalization (nonZeroDivisors ℤ) f
   obtain ⟨d, hd, hdg⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors ℤ) f
   have hd0 : d ≠ 0 := mem_nonZeroDivisors_iff_ne_zero.mp hd
-  have hg : g.map (algebraMap ℤ ℚ) = C (d : ℚ) * f := by
-    rw [← smul_eq_C_mul, Int.cast_smul_eq_zsmul]
-    exact hdg
+  have hg : g.map (algebraMap ℤ ℚ) = C (d : ℚ) * f := by aesop
   have hval (z : ℂ) : aeval z g = (d : ℂ) * aeval z f := by
     rw [aeval_eq_aeval_map (IsScalarTower.algebraMap_eq ℤ ℚ ℂ).symm,
       hg, map_mul, aeval_C]
@@ -120,8 +110,7 @@ theorem bound {m : ℕ} (hm : 0 < m) (ho : Odd m) (f : ℚ[X]) {ζ : ℂ}
   refine ⟨hP, ?_⟩
   let e := (2 : ℕ) ^ n
   let B := (2 : ℕ) ^ (n + 1)
-  have heB : e + e = B := by
-    simp [B, e, pow_succ, Nat.mul_two]
+  have heB : e + e = B := by grind
   let h : ℤ[X] := g ^ B - C (d ^ e) * (g.comp (X ^ 2)) ^ e
   have heval (z : ℂ) : aeval z h = (d : ℂ) ^ B * difference f n z := by
     calc
@@ -140,13 +129,13 @@ theorem bound {m : ℕ} (hm : 0 < m) (ho : Odd m) (f : ℚ[X]) {ζ : ℂ}
   have ha0 : a ≠ 0 := by
     intro haz
     rw [haz, Int.cast_zero, norm_zero] at haeq
-    exact (ne_of_gt (mul_pos (pow_pos hdpos _) hP)) haeq.symm
+    simp_all
   have hone : (1 : ℝ) ≤ |(d : ℝ)| ^ (B * m.totient) * rootProduct m f n := by
     rw [← haeq, Complex.norm_intCast]
     exact one_le_abs_int ha0
   have hlog := Real.log_le_log zero_lt_one hone
   rw [Real.log_one, Real.log_mul (pow_ne_zero _ hdpos.ne') hP.ne', Real.log_pow] at hlog
-  have hphi : (0 : ℝ) < m.totient := by exact_mod_cast Nat.totient_pos.mpr hm
+  have hphi : (0 : ℝ) < m.totient := by simp_all
   have hBreal : (B : ℝ) = 2 * (2 : ℝ) ^ n := by
     simp [B, pow_succ, mul_comm]
   have hlower : -(2 * (2 : ℝ) ^ n * Real.log |(d : ℝ)|) ≤

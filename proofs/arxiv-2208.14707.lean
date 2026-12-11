@@ -32,10 +32,6 @@ lemma adj_iff : ∀ p q : P, Γ.Adj p q ↔ p ≠ q := by decide
 
 lemma T_inj : ∀ a b c d : P, a ≠ b → c ≠ d → T a b = T c d → s(a, b) = s(c, d) := by decide
 
-lemma T_range : ∀ a b : P, a ≠ b → 1 ≤ T a b ∧ T a b ≤ 28 := by decide
-
-lemma card_edges : Γ.edgeFinset.card = 28 := by decide
-
 lemma sums_ne : ∀ u v : P, Γ.Adj u v → vertexSum Γ f₀ u ≠ vertexSum Γ f₀ v := by decide
 
 lemma f₀_good : IsLocalAntimagic Γ f₀ := by
@@ -45,11 +41,7 @@ lemma f₀_good : IsLocalAntimagic Γ f₀ := by
     induction e₂ using Sym2.ind with | h c d => ?_
     rw [mem_edgeSet, adj_iff] at h₁ h₂
     exact T_inj a b c d h₁ h₂ he
-  · intro e he
-    induction e using Sym2.ind with | h a b => ?_
-    rw [mem_edgeSet, adj_iff] at he
-    rw [card_edges]
-    exact T_range a b he
+  · decide
 
 lemma colors_eq (f : Sym2 P → ℕ) (hf : IsLocalAntimagic Γ f) : colors Γ f = 8 := by
   unfold colors
@@ -88,4 +80,4 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_arxiv_2208_14707.main) := by
   have key := h (Fin 4) (Fin 2) ⊤ ⊤ 1 le_rfl SimpleGraph.connected_top
     ⟨s(0, 1), by decide⟩ tri ⟨f₀, f₀_good⟩
   rw [chiLa_eq, chi_top, chi_top] at key
-  exact absurd (key.1 rfl) (by decide)
+  omega
