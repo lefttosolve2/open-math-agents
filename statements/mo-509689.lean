@@ -16,10 +16,10 @@ epimorphisms. The question is whether the assignment sending a
 (possibly large) category `A` to its category of lucid presheaves is
 likewise a free cocompletion under some class of weights.
 
-A weight is a functor `J ⥤ Type`, and the corresponding weighted
-colimit of `F : J ⥤ C` is the ordinary colimit of `π W ⋙ F` on the
-category of elements of `W` (the unenriched convention of Mathlib's
-weighted limits, dualised).
+A colimit weight on `J` is a presheaf. Its category of elements projects to
+`J` after taking the opposite of the usual projection for a covariant functor.
+A class of weights is an arbitrary predicate on weights. The size of the
+weights is independent of the small hom sets of the source category.
 -/
 
 open CategoryTheory CategoryTheory.Limits
@@ -48,57 +48,51 @@ def IsLucid {A : Type u} [Category.{v} A] (P : Aᵒᵖ ⥤ Type v) : Prop :=
 abbrev LucidPresheaf (A : Type u) [Category.{v} A] :=
   ObjectProperty.FullSubcategory (fun P : Aᵒᵖ ⥤ Type v => IsLucid P)
 
-/-- A single unenriched weight: a shape category together with a
-Type-valued functor on it. -/
+/-- A colimit weight is a presheaf on the indexing category of a diagram. -/
 structure Weight : Type (max (u + 1) (v + 1)) where
   Shape : Type u
   category : Category.{v} Shape
-  functor : letI := category; Shape ⥤ Type v
+  functor : letI := category; Shapeᵒᵖ ⥤ Type v
 
-/-- A class of unenriched weights. -/
-structure WeightClass : Type (max (u + 1) (v + 1)) where
-  Index : Type u
-  weight : Index → Weight.{v, u}
+/-- Any collection of weights of the specified sizes, with no small-index condition. -/
+abbrev WeightClass := Set (Weight.{v, u})
 
-/-- The `W`-weighted colimit of `F` exists if the ordinary colimit of
-`F` over the category of elements of `W` exists. -/
-def HasWeightedColimit {J : Type u} [Category.{v} J]
-    {C : Type*} [Category* C] (W : J ⥤ Type v) (F : J ⥤ C) : Prop :=
-  HasColimit (CategoryOfElements.π W ⋙ F)
+/-- Existence of the weighted colimit, computed over the elements of the weight. -/
+def HasWeightedColimitsOfClass {C : Type*} [Category* C] (Φ : WeightClass.{v, u}) : Prop :=
+  ∀ (W : Weight.{v, u}), W ∈ Φ →
+    letI := W.category
+    ∀ F : W.Shape ⥤ C, HasColimit ((CategoryOfElements.π W.functor).leftOp ⋙ F)
 
-/-- A category has all colimits weighted by weights in the class `Φ`. -/
-def HasWeightedColimitsOfClass {C : Type*} [Category* C]
-    (Φ : WeightClass.{v, u}) : Prop :=
-  ∀ (i : Φ.Index),
-    letI := (Φ.weight i).category
-    ∀ F : (Φ.weight i).Shape ⥤ C, HasWeightedColimit (Φ.weight i).functor F
+/-- The full subcategory of functors preserving the specified weighted colimits. -/
+def PreservesClass {C D : Type*} [Category* C] [Category* D] (Φ : WeightClass.{v, u}) :
+    ObjectProperty (C ⥤ D) := fun F ↦
+  ∀ (W : Weight.{v, u}), W ∈ Φ →
+    letI := W.category
+    ∀ G : W.Shape ⥤ C, PreservesColimit ((CategoryOfElements.π W.functor).leftOp ⋙ G) F
 
-/-- `C` is a free `Φ`-cocompletion of `A` along `L` if it has `Φ`-weighted
-colimits and is 2-universal among such categories. -/
+/-- Restriction of colimit-preserving functors along the unit. -/
+def restrict {C A D : Type*} [Category* C] [Category* A] [Category* D]
+    (Φ : WeightClass.{v, u}) (L : A ⥤ C) :
+    (PreservesClass (C := C) (D := D) Φ).FullSubcategory ⥤ (A ⥤ D) :=
+  (PreservesClass (C := C) (D := D) Φ).ι ⋙ (Functor.whiskeringLeft A C D).obj L
+
+/-- The target has the indicated colimits and restriction along the unit is an
+ equivalence of functor categories for every target with these colimits. -/
 def IsFreeCocompletion {C : Type*} [Category* C] (Φ : WeightClass.{v, u})
     {A : Type*} [Category* A] (L : A ⥤ C) : Prop :=
   HasWeightedColimitsOfClass (C := C) Φ ∧
-    ∀ {D : Type*} [Category* D],
-      HasWeightedColimitsOfClass (C := D) Φ →
-        ∀ (F : A ⥤ D),
-          ∃ (F' : C ⥤ D) (_ : L ⋙ F' ≅ F),
-            (∀ (i : Φ.Index),
-              letI := (Φ.weight i).category
-              ∀ (G : (Φ.weight i).Shape ⥤ C),
-                PreservesColimit (CategoryOfElements.π (Φ.weight i).functor ⋙ G) F') ∧
-            ∀ (F'' : C ⥤ D) (_ : L ⋙ F'' ≅ F),
-              (∀ (i : Φ.Index),
-                letI := (Φ.weight i).category
-                ∀ (G : (Φ.weight i).Shape ⥤ C),
-                  PreservesColimit (CategoryOfElements.π (Φ.weight i).functor ⋙ G) F'') →
-              Nonempty (F' ≅ F'')
+    ∀ {D : Type*} [Category* D], HasWeightedColimitsOfClass (C := D) Φ →
+      (restrict (D := D) Φ L).IsEquivalence
 
-/-- Does the assignment `A ↦ LucidPresheaf A` exhibit a free cocompletion
-under some class of weights? -/
+/-- Does the assignment sending a locally small category to its lucid presheaves
+exhibit a free cocompletion for some class of weights? The shape and value universes
+for the weights are independent parameters. The allowed targets include sets large
+enough to admit all such colimits. -/
 theorem main :
     ∃ (Φ : WeightClass.{v, u}),
-      ∀ (A : Type u) [Category.{v} A],
-        ∃ L : A ⥤ LucidPresheaf A, IsFreeCocompletion Φ L := by
+      ∀ (A : Type 1) [Category.{0} A],
+        ∃ L : A ⥤ LucidPresheaf A,
+          IsFreeCocompletion.{v, u, 1, 1, 0, 1, (max 1 (max u v)) + 1, max 1 (max u v)} Φ L := by
   sorry
 
 end OMA.S_mo_509689
