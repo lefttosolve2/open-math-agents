@@ -6,7 +6,7 @@ ROOT=$(mktemp -d); trap 'rm -rf -- "$ROOT"' EXIT
 REPO=sample/test; export ROOT REPO
 mkdir -p "$ROOT/work" "$ROOT/base/tools" "$ROOT/done"; cd "$ROOT/work"
 cp "$repo/tools/pending_states.py" "$ROOT/base/tools/"
-sed -n '/^list_pending_pulls()/,/^}/p; /^publish_pending()/,/^}/p' "$repo/tools/merger_loop.sh" > publish.sh
+sed -n '/^list_pending_pulls()/,/^}/p; /^publish_pending()/,/^}/p; /^filing_order_on() {/,/^}/p; /^filing_refresh() {/,/^}/p' "$repo/tools/merger_loop.sh" > publish.sh
 source publish.sh
 iso() { echo '2020-01-01T00:00:00Z'; }
 gh() {

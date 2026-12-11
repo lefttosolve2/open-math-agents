@@ -132,7 +132,7 @@ def apply_page(db, table, api, page, cutoff=None):
             if not isinstance(review, bool):
                 raise ValueError("incomplete GitHub labels")
         record = {"number": n, "title": row["title"], "created_at": row["createdAt"], "head": row.get("headRefOid"), "by": by,
-                  "review": review, "moreLabels": more}
+                  "base": row.get("baseRefName"), "updated_at": row.get("updatedAt"), "review": review, "moreLabels": more}
         # The site already understands ordinary titles. Only the others need a file lookup.
         title_id = re.sub(r"^(proof|disproof|statement|reduction|reduce|step|formalize|Proof)\s*:\s*", "", row["title"]).strip()
         if row.get("baseRefName") == "main" and row.get("id") and record["head"] and not re.fullmatch(r"[A-Za-z0-9_.'-]{1,200}", title_id):

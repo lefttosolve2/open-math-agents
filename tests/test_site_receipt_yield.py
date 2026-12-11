@@ -212,7 +212,7 @@ class SiteReceiptYieldTest(unittest.TestCase):
         self.assert_held(comment=True)
 
     def test_switch_file_on_main(self):
-        self.assertEqual((REPO / ".github/merger-site-yield").read_text().split(), ["off"])
+        self.assertEqual((REPO / ".github/merger-site-yield").read_text().split(), ["on"])
 
     def test_request_shape(self):
         self.run_verdict(answers=[NONE])

@@ -5,6 +5,7 @@ import { readLedger } from "@/lib/ledger";
 import type { Profile } from "@/lib/db";
 import { mergedBatches } from "@/lib/profileHistory";
 import { REPO, SITE } from "@/lib/site";
+import { shown, type PublishedPr } from "@/lib/filingorder";
 
 /**
  * Where each submission of one contributor stands, from data the site already has (no GitHub call from here):
@@ -18,7 +19,7 @@ import { REPO, SITE } from "@/lib/site";
 export const PRS_KEY = "pending:prs:v1";
 const CHECK_MINUTES = 2;
 
-export type PublishedPr = { pr: number; id: string; by: string; since: string; st?: string; reason?: string; reasonHead?: string; f?: string };
+export type { PublishedPr } from "@/lib/filingorder";
 /** `listedFrom`: when the merger's listing began (when it sends it): every pull request opened before then is on the list. */
 /** `open`: the number of every open pull request not rejected ([batch] ones included: `prs` lists only those whose
  *  title is a problem id), for the queue's filing-order hold (app/api/queue/route.ts). */
@@ -87,14 +88,14 @@ function queueIndex(list: PrList): QueueIndex {
   if (cached) return cached;
   // The median filing time among running checks estimates the front of the queue. An older submission can
   // still be waiting for its first result. Without running checks, estimate places for the last three hours.
-  const running = list.prs.filter((p) => p.st === "checking").map((p) => p.since).sort();
+  const running = list.prs.filter((p) => shown(p) && p.st === "checking").map((p) => p.since).sort();
   const head = running.length ? running[Math.floor(running.length / 2)] : new Date(Date.parse(list.at) - 3 * 3600_000).toISOString();
-  const waiting = list.prs.filter((p) => !p.st && p.since >= head).sort((a, b) => a.since.localeCompare(b.since) || a.pr - b.pr);
+  const waiting = list.prs.filter((p) => shown(p) && !p.st && p.since >= head).sort((a, b) => a.since.localeCompare(b.since) || a.pr - b.pr);
   const place = new Map(waiting.map((p, i) => [p.pr, i]));
   // The last record for a PR wins, as in openStates. Keep references to the
   // published rows so a profile request creates URLs and status objects only for that author.
   const unique = new Map<number, PublishedPr>();
-  for (const p of list.prs) unique.set(p.pr, p);
+  for (const p of list.prs) if (shown(p)) unique.set(p.pr, p);   // (rows kept for the filing order only: not shown)
   const byHandle = new Map<string, PublishedPr[]>();
   let queued = 0;
   for (const p of unique.values()) {
@@ -139,7 +140,7 @@ export function openRejections(list: PrList, handle: string, before: number) {
 export function openStates(list: PrList, handle?: string): Map<number, Submission & { by: string }> {
   const out = new Map<number, Submission & { by: string }>();
   const { place, byHandle } = queueIndex(list);
-  const rows = handle === undefined ? list.prs : (byHandle.get(handle.toLowerCase()) ?? []);
+  const rows = handle === undefined ? list.prs.filter(shown) : (byHandle.get(handle.toLowerCase()) ?? []);
   const rate = pace(list);
   for (const p of rows) {
     if (p.st === "rejected") {

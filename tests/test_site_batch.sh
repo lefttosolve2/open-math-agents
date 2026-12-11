@@ -572,6 +572,18 @@ echo "22 statements/w2.lean alice w2" | claim
 run || fail "listedFrom: $(tail -5 "$fx/err")"
 [[ $(reported 22) == "defer the list of open pull requests is not yet newer"* ]] || fail "listedFrom: $(reported 22)"
 
+# 4c. Filing order: an open pull request from another author, filed before the receipt, whose files the merger has not
+# read yet ("unresolved"): the file waits for the next list; one filed after the receipt does not hold it.
+setup; jq -n --arg e "$(ago 99999)" --arg l "2099-01-01T00:00:00Z" '{asOf: "2099-01-01T00:00:00Z", earliest: {}, unresolved: [{pr: 61, by: "eve", since: $e}]}' > "$MOCK_SITE/earliest.json"
+echo "23 statements/w3.lean alice w3" | claim
+run || fail "unresolved: $(tail -5 "$fx/err")"
+[[ $(reported 23) == "defer the files of an earlier open pull request (#61) are not read yet"* ]] || fail "unresolved: $(reported 23)"
+setup; jq -n '{asOf: "2099-01-01T00:00:00Z", earliest: {}, unresolved: [{pr: 62, by: "eve", since: "2098-01-01T00:00:00Z"}]}' > "$MOCK_SITE/earliest.json"
+echo "24 statements/w4.lean alice w4" | claim
+run || fail "later unresolved: $(tail -5 "$fx/err")"
+[[ $(reported 24) == landed* ]] || fail "a later unread pull request held the file: $(reported 24)"
+echo '{"asOf": "2099-01-01T00:00:00Z", "earliest": {}}' > "$MOCK_SITE/earliest.json"
+
 # 5. Landed earlier, its report lost: recognised by its Receipt line, reported landed, nothing new pushed.
 setup
 d=$(mktemp -d); git clone -q "file://$fx/origin.git" "$d/c"; printf '%s' "r7" > "$d/c/statements/r7.lean"

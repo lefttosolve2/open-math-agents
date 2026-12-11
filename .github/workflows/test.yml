@@ -80,6 +80,8 @@ jobs:
         run: python3 -I tests/test_prooflen.py && bash tests/test_batch_prepare.sh && bash tests/test_batch_prepare_partial.sh && python3 -I tests/test_filed_early.py
       - name: Site submissions, step 3 (the merger yields to earlier site receipts; switch .github/merger-site-yield)
         run: python3 -I tests/test_site_receipt_yield.py && bash tests/test_merger_site_hold.sh
+      - name: Filing order in the merger (an earlier open pull request or batch from another author goes first; switch .github/merger-filing-order)
+        run: python3 -I tests/test_filing_order.py && bash tests/test_merger_filing_hold.sh && node --experimental-strip-types --no-warnings --test tests/filing-order-route.test.mjs
       - name: Merger one-file rule from the head before the merge ref, merge API tried twice
         run: python3 -I tests/test_verdict_head_route.py
       - name: GitHub read retries and gone-PR detection

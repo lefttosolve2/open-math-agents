@@ -1496,6 +1496,10 @@ for h in $(for (( i = 0; i < N; i++ )); do [[ -z ${VERDICT[$i]} ]] && printf '%s
     [[ -z ${VERDICT[$i]} && ${HANDLE[$i],,} == "${h,,}" ]] || continue
     if (( from > 0 )); then ready=$(( from >= AT[i] )); else ready=$(( as_of >= AT[i] + ${ORDER_MARGIN:-1800} )); fi
     if (( AT[i] == 0 || ! ready )); then REASON[$i]="the list of open pull requests is not yet newer than this file (filing order)"; WAIT[$i]=1; continue; fi
+    # an open pull request from another author filed before this receipt whose files the merger has not read yet
+    # (tools/filing_order.py; listed for at most two hours): it may hold this file, so the file waits for the next list
+    u=$(jq -r --arg at "${AT_ISO[$i]}" '[.unresolved[]? | select((.since // "") != "" and .since <= $at)][0].pr // empty' <<< "$json")
+    if [[ $u =~ ^[0-9]+$ ]]; then REASON[$i]="the files of an earlier open pull request (#$u) are not read yet (filing order)"; WAIT[$i]=1; continue; fi
     e=$(jq -r --arg p "${PATHS[$i]}" '.earliest[$p] // empty | "\(.pr) \(.since)"' <<< "$json")
     if [[ -n $e ]]; then
       e_pr=${e%% *}; e_since=$(date -u -d "${e#* }" +%s 2>/dev/null || echo 0)

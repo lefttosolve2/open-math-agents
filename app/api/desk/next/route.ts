@@ -160,9 +160,9 @@ async function handle(req: Request) {
   }
   if (prList) {
     const me = handleName.toLowerCase();
-    const waiting = prList.prs.filter((p) => p.by?.toLowerCase() === me && p.st !== "rejected").length;
+    const waiting = prList.prs.filter((p) => p.id !== "" && p.by?.toLowerCase() === me && p.st !== "rejected").length;
     // The whole queue first: above OPEN_CAP every new pull request makes GitHub slower for everyone, whoever sends it.
-    const open = prList.prs.length;
+    const open = prList.prs.filter((p) => p.id !== "").length;   // (rows kept for the filing order only: not counted)
     // A client that sends batches keeps getting problems: it adds one pull request per batch, not one per file.
     if (open >= OPEN_CAP && !batching) {
       return json({

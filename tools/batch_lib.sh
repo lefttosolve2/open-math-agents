@@ -249,6 +249,14 @@ prune_open_map() {
 # Search allows 30 requests a minute: requests are spaced by BATCH_LIST_GAP
 # (2 s), and a failed one is retried after 1, 2, 3 minutes (BATCH_LIST_RETRY_SLEEP, 60 s), GitHub's advice for a
 # rate limit with no reset time given.
+# filing_order_on <switch file> (.github/merger-filing-order): "on" (or "on <unix time>" until then); anything else,
+# or no file, is off. As in tools/verdict_one.sh and tools/merger_loop.sh.
+filing_order_on() {
+  local mode="" until="" extra=""
+  [[ -r $1 ]] && read -r mode until extra < "$1" 2>/dev/null; [[ $mode == on && -z $extra ]] || return 1
+  [[ -z $until ]] || { [[ $until =~ ^[1-9][0-9]{9}$ ]] && (( $(date -u +%s) < until )); }
+}
+
 list_open_batches() {
   local out=$1 since="" got q last count n a c u rest deadline windows=0 began ulast fail="" fresh
   local -A seen=()

@@ -7,10 +7,10 @@ import { getProfile } from "@/lib/db";
 import { HANDLE_RE } from "@/lib/params";
 import { openPrNumbers } from "@/lib/submitcore";
 import { NextResponse } from "next/server";
+import { earliestFor, publishedRow } from "@/lib/filingorder";
 
 const ID_RE = /^[A-Za-z0-9_.'-]{1,200}$/;
 const HEAD_RE = /^[0-9a-f]{40}$/;
-const STATES = new Set(["checking", "verdict", "rejected", "review"]);
 const SUBMISSION_PATH_RE = /^(proofs|reductions|statements)\/[A-Za-z0-9_.'-]{1,200}\.lean$/;
 
 function recoveredReasons(kv: PendingKv): Response {
@@ -71,18 +71,7 @@ export async function POST(req: Request) {
   await writeSnapshot(kv, PENDING_KEY, "items", { at }, items);
   let prs = 0;
   if (Array.isArray(b.prs)) {
-    const list: PublishedPr[] = b.prs
-      .map((x) => x as { pr?: unknown; id?: unknown; by?: unknown; since?: unknown; st?: unknown; reason?: unknown; reasonHead?: unknown; f?: unknown })
-      .filter((x) => Number.isInteger(x.pr) && typeof x.id === "string" && ID_RE.test(x.id) && typeof x.by === "string" && HANDLE_RE.test(x.by.replace(/\[bot\]$/, "")))
-      .map((x) => ({
-        pr: x.pr as number, id: x.id as string, by: x.by as string, since: typeof x.since === "string" ? x.since.slice(0, 25) : "",
-        ...(typeof x.st === "string" && STATES.has(x.st) ? { st: x.st } : {}),
-        ...(x.st === "rejected" && typeof x.reason === "string" && x.reason &&
-          typeof x.reasonHead === "string" && HEAD_RE.test(x.reasonHead) ? { reasonHead: x.reasonHead } : {}),
-        ...(typeof x.reason === "string" && x.reason ? { reason: x.reason.replace(/\s+/g, " ").slice(0, 300) } : {}),
-        // the submitted file, when the merger sends it: view=earliest matches by it instead of the title
-        ...(typeof x.f === "string" && SUBMISSION_PATH_RE.test(x.f) ? { f: x.f } : {}),
-      }));
+    const list: PublishedPr[] = b.prs.map((x) => publishedRow(x, HANDLE_RE)).filter((x): x is PublishedPr => x !== null);
     const n = (v: unknown) => (Number.isInteger(v) && (v as number) >= 0 ? (v as number) : null);
     const queue = { running: n(b.queue?.running) ?? 0, queued: n(b.queue?.queued), perHour: n(b.queue?.perHour) };
     // when the merger's listing began, if it says (filing order: every pull request opened before then is listed)
@@ -100,7 +89,8 @@ export async function POST(req: Request) {
 /** GET ?handle=<GitHub handle>: where each recent submission of that person stands (also on /a/<handle>). */
 export async function GET(req: Request) {
   const params = new URL(req.url).searchParams;
-  // view=earliest&paths=<file>,...&by=<author> (1 to 200 files): for each file, the earliest open pull request still in
+  // view=earliest&paths=<file>,...&by=<author> (1 to 200 files): for each file, the earliest open pull request (by its
+  // filing time, "since", then number) still in
   // the running (not rejected) for it from an author other than `by`, from the merger's published list (matched by its
   // file when the merger publishes one, else by its title, the problem id, case-insensitively), and the time that list
   // was taken. The batch job (tools/batch_pr.sh) keeps the merger's filing order with it: an earlier open pull request
@@ -113,22 +103,13 @@ export async function GET(req: Request) {
     }
     const list = await getPrList();
     if (!list) return json({ error: "submission_list_unavailable" }, 503);
-    const byPath = new Map<string, string>(), byId = new Map<string, string[]>();
-    for (const x of paths) {
-      byPath.set(x, x);
-      const id = x.slice(x.indexOf("/") + 1, -5).toLowerCase();
-      byId.set(id, [...(byId.get(id) ?? []), x]);
-    }
-    const earliest: Record<string, { pr: number; by: string; since: string }> = {};
-    for (const p of list.prs) {
-      if (p.st === "rejected" || (p.by ?? "").toLowerCase() === by) continue;
-      const hits = typeof p.f === "string" ? (byPath.has(p.f) ? [p.f] : []) : (byId.get(String(p.id).toLowerCase()) ?? []);
-      for (const x of hits) {
-        const e = earliest[x];
-        if (!e || p.pr < e.pr) earliest[x] = { pr: p.pr, by: p.by, since: p.since };
-      }
-    }
-    return NextResponse.json({ asOf: list.at, ...(list.listedFrom ? { listedFrom: list.listedFrom } : {}), earliest },
+    // filing order (lib/filingorder.ts): `pr=<number>` adds that pull request's own row (`mine`); `unresolved` lists
+    // the open pull requests from other authors whose files the merger has not read yet (the batch job waits for those
+    // filed before it)
+    const me = Number(params.get("pr") ?? "");
+    const { earliest, unresolved, mine } = earliestFor(list.prs, paths, by, Number.isInteger(me) && me > 0 ? me : undefined);
+    return NextResponse.json({ asOf: list.at, ...(list.listedFrom ? { listedFrom: list.listedFrom } : {}), earliest,
+      unresolved, ...(mine ? { mine } : {}) },
       { headers: { "Cache-Control": "public, s-maxage=60" } });
   }
   const handle = params.get("handle") ?? "";
