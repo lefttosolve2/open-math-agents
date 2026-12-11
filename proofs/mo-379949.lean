@@ -1,30 +1,31 @@
 import OMAStatements.S_mo_379949
 import Mathlib
+open Matrix
 
 theorem OMA.solution : type_of% @OMA.S_mo_379949.main := by
   intro m n r _ _ _ _ _ _ B C hB hC
   let Bp : Matrix r m ℂ :=
-    (Matrix.conjTranspose B * B)⁻¹ * Matrix.conjTranspose B
+    (conjTranspose B * B)⁻¹ * conjTranspose B
   let Cp : Matrix n r ℂ :=
-    Matrix.conjTranspose C * (C * Matrix.conjTranspose C)⁻¹
+    conjTranspose C * (C * conjTranspose C)⁻¹
   have hBp : Bp * B = 1 := by
     dsimp [Bp]
-    rw [Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hB]
+    rw [Matrix.mul_assoc, nonsing_inv_mul _ hB]
   have hCp : C * Cp = 1 := by
     dsimp [Cp]
-    rw [← Matrix.mul_assoc, Matrix.mul_nonsing_inv _ hC]
-  have hMinvH : Matrix.conjTranspose ((Matrix.conjTranspose B * B)⁻¹) =
-      (Matrix.conjTranspose B * B)⁻¹ := by
-    have h := Matrix.conjTranspose_nonsing_inv (Matrix.conjTranspose B * B)
+    rw [← Matrix.mul_assoc, mul_nonsing_inv _ hC]
+  have hMinvH : conjTranspose ((conjTranspose B * B)⁻¹) =
+      (conjTranspose B * B)⁻¹ := by
+    have h := conjTranspose_nonsing_inv (conjTranspose B * B)
     first
-      | simpa [Matrix.conjTranspose_mul] using h
-      | simpa [Matrix.conjTranspose_mul] using h.symm
-  have hNinvH : Matrix.conjTranspose ((C * Matrix.conjTranspose C)⁻¹) =
-      (C * Matrix.conjTranspose C)⁻¹ := by
-    have h := Matrix.conjTranspose_nonsing_inv (C * Matrix.conjTranspose C)
+      | simpa [conjTranspose_mul] using h
+      | simpa [conjTranspose_mul] using h.symm
+  have hNinvH : conjTranspose ((C * conjTranspose C)⁻¹) =
+      (C * conjTranspose C)⁻¹ := by
+    have h := conjTranspose_nonsing_inv (C * conjTranspose C)
     first
-      | simpa [Matrix.conjTranspose_mul] using h
-      | simpa [Matrix.conjTranspose_mul] using h.symm
+      | simpa [conjTranspose_mul] using h
+      | simpa [conjTranspose_mul] using h.symm
   have hAX : (B * C) * (Cp * Bp) = B * Bp := by
     calc
       (B * C) * (Cp * Bp) = B * (C * Cp) * Bp := by
@@ -39,17 +40,17 @@ theorem OMA.solution : type_of% @OMA.S_mo_379949.main := by
       _ = Cp * C := by
         rw [hBp]
         simp
-  have hBpH : Matrix.conjTranspose (B * Bp) = B * Bp := by
+  have hBpH : conjTranspose (B * Bp) = B * Bp := by
     dsimp [Bp]
-    rw [Matrix.conjTranspose_mul]
-    simp [Matrix.conjTranspose_mul, hMinvH, Matrix.mul_assoc]
-  have hCpH : Matrix.conjTranspose (Cp * C) = Cp * C := by
+    rw [conjTranspose_mul]
+    simp [conjTranspose_mul, hMinvH, Matrix.mul_assoc]
+  have hCpH : conjTranspose (Cp * C) = Cp * C := by
     dsimp [Cp]
-    rw [Matrix.conjTranspose_mul]
-    simp [Matrix.conjTranspose_mul, hNinvH, Matrix.mul_assoc]
+    rw [conjTranspose_mul]
+    simp [conjTranspose_mul, hNinvH, Matrix.mul_assoc]
   have hdecomp :
-      Matrix.conjTranspose C * (C * Matrix.conjTranspose C)⁻¹ *
-        (Matrix.conjTranspose B * B)⁻¹ * Matrix.conjTranspose B = Cp * Bp := by
+      conjTranspose C * (C * conjTranspose C)⁻¹ *
+        (conjTranspose B * B)⁻¹ * conjTranspose B = Cp * Bp := by
     simp only [Cp, Bp, Matrix.mul_assoc]
   unfold OMA.S_mo_379949.IsMoorePenrose
   rw [hdecomp]
