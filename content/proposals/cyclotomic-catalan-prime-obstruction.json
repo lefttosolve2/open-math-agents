@@ -1,0 +1,18 @@
+{
+  "id": "cyclotomic-catalan-prime-obstruction",
+  "title": "Wirdane's cyclotomic Catalan specialization conjecture",
+  "statement": "Let n and m be positive integers with m dividing n + 1, and set zeta = exp(2 pi i / m). For each permutation pi of n elements avoiding the pattern 312, give it weight zeta raised to its number of inversions. Pattern 312 means three increasing indices with the first value largest, the second smallest and the third in between. The sum of these weights is conjectured to equal the binomial coefficient with upper argument n + 1 and lower argument (n + 1) / m, divided by m.",
+  "why_open": "Wirdane states this as Conjecture 6.6 and lists the cyclotomic specializations among the open problems. Equal inversion variables in Definition 6.2 give exactly the stated weight. This submission disproves the identity and gives an obstruction for every odd prime modulus.",
+  "references": [
+    "https://arxiv.org/html/2605.14682#S6",
+    "https://arxiv.org/abs/2605.14682"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Youssouf Wirdane"
+  ],
+  "year": 2026
+}
