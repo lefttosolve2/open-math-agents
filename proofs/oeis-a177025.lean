@@ -1,4 +1,5 @@
 import OMAStatements.S_oeis_a177025
+open Finset
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a177025.main := by
   have hinv : ∀ d : ℕ, 0 < d → ((1 : PowerSeries ℚ) - PowerSeries.X ^ d)⁻¹ =
@@ -36,7 +37,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a177025.main := by
         (PowerSeries.X ^ k * (1 - PowerSeries.X ^ (k * (k + 1) / 2))⁻¹ : PowerSeries ℚ)) =
       if k + 1 ≤ n ∧ k * (k + 1) / 2 ∣ n - (k + 1) then (1 : ℚ) else 0 := by
     intro k hk
-    have hk2 : 2 ≤ k := (Finset.mem_Ico.mp hk).1
+    have hk2 : 2 ≤ k := (mem_Ico.mp hk).1
     have hpos : 0 < k * (k + 1) / 2 := by
       have := hT (k + 1) (by omega)
       rw [Nat.add_sub_cancel, mul_comm] at this
@@ -44,13 +45,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a177025.main := by
     rw [← mul_assoc, ← pow_succ', hinv _ hpos, PowerSeries.coeff_X_pow_mul',
       PowerSeries.coeff_mk]
     by_cases h : k + 1 ≤ n <;> simp [h]
-  rw [Finset.mul_sum, map_sum, Finset.sum_congr rfl hterm, Finset.sum_boole, PowerSeries.coeff_mk]
+  rw [mul_sum, map_sum, sum_congr rfl hterm, sum_boole, PowerSeries.coeff_mk]
   split_ifs with h3
   · norm_cast
     have hB : (Finset.Ico 2 N).filter (fun k => k + 1 ≤ n ∧ k * (k + 1) / 2 ∣ n - (k + 1)) =
         (Finset.Ico 2 n).filter (fun k => k * (k + 1) / 2 ∣ n - (k + 1)) := by
       ext k
-      simp only [Finset.mem_filter, Finset.mem_Ico]
+      simp only [mem_filter, mem_Ico]
       constructor
       · rintro ⟨⟨h1, _⟩, h3, h4⟩
         exact ⟨⟨h1, by omega⟩, h4⟩
@@ -59,9 +60,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a177025.main := by
     have hA : OMA.S_oeis_a177025.a n =
         ((Finset.Ico 1 (n - 1)).filter (fun k => k * (k + 1) / 2 ∣ n - (k + 1))).card := by
       rw [OMA.S_oeis_a177025.a]
-      refine Finset.card_bij (fun p _ => p.2 - 1) ?_ ?_ ?_
+      refine card_bij (fun p _ => p.2 - 1) ?_ ?_ ?_
       · intro p hp
-        rw [Finset.mem_filter, Finset.mem_product, Finset.mem_Icc, Finset.mem_Icc,
+        rw [mem_filter, mem_product, mem_Icc, mem_Icc,
           OMA.S_oeis_a177025.polygonal] at hp
         obtain ⟨s, m⟩ := p
         obtain ⟨⟨⟨hs1, hs2⟩, hm1, hm2⟩, hP⟩ := hp
@@ -75,12 +76,12 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a177025.main := by
         obtain ⟨u, hu⟩ : ∃ u, u = (s - 2) * (m * (m - 1) / 2) := ⟨_, rfl⟩
         have hu1 : 1 ≤ u := by rw [hu]; nlinarith [show 1 ≤ s - 2 by omega]
         rw [← hu] at hP
-        simp only [Finset.mem_filter, Finset.mem_Ico]
+        simp only [mem_filter, mem_Ico]
         refine ⟨⟨by omega, by omega⟩, ?_⟩
         rw [show m - 1 + 1 = m by omega, mul_comm (m - 1) m, show n - m = u by omega, hu]
         exact Dvd.intro_left _ rfl
       · intro p1 hp1 p2 hp2 h
-        rw [Finset.mem_filter, Finset.mem_product, Finset.mem_Icc, Finset.mem_Icc,
+        rw [mem_filter, mem_product, mem_Icc, mem_Icc,
           OMA.S_oeis_a177025.polygonal] at hp1 hp2
         obtain ⟨s1, m1⟩ := p1
         obtain ⟨s2, m2⟩ := p2
@@ -102,7 +103,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a177025.main := by
         have := Nat.eq_of_mul_eq_mul_right (by omega) h'
         exact Prod.ext (by simp only; omega) rfl
       · intro k hk
-        simp only [Finset.mem_filter, Finset.mem_Ico] at hk
+        simp only [mem_filter, mem_Ico] at hk
         obtain ⟨⟨hk1, hk2⟩, c, hc⟩ := hk
         have hT' : 1 ≤ k * (k + 1) / 2 := by
           have := hT (k + 1) (by omega)
@@ -113,20 +114,20 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a177025.main := by
           · exact h
         have hcle : c ≤ k * (k + 1) / 2 * c := Nat.le_mul_of_pos_left c hT'
         refine ⟨(c + 2, k + 1), ?_, by simp⟩
-        rw [Finset.mem_filter, Finset.mem_product, Finset.mem_Icc, Finset.mem_Icc,
+        rw [mem_filter, mem_product, mem_Icc, mem_Icc,
           OMA.S_oeis_a177025.polygonal]
         refine ⟨⟨⟨by omega, by omega⟩, by omega, by omega⟩, ?_⟩
         rw [Nat.add_sub_cancel, Nat.add_sub_cancel, mul_comm (k + 1) k, mul_comm c, ← hc]
         omega
     have e1 : Finset.Ico 1 (n - 1) = insert 1 (Finset.Ico 2 (n - 1)) := by
-      ext k; simp only [Finset.mem_insert, Finset.mem_Ico]; omega
+      ext k; simp only [mem_insert, mem_Ico]; omega
     have e2 : Finset.Ico 2 n = insert (n - 1) (Finset.Ico 2 (n - 1)) := by
-      ext k; simp only [Finset.mem_insert, Finset.mem_Ico]; omega
-    rw [hB, hA, e1, e2, Finset.filter_insert, Finset.filter_insert,
+      ext k; simp only [mem_insert, mem_Ico]; omega
+    rw [hB, hA, e1, e2, filter_insert, filter_insert,
       if_pos (by rw [show n - (n - 1 + 1) = 0 by omega]; exact dvd_zero _), if_pos (by norm_num),
-      Finset.card_insert_of_notMem (by simp), Finset.card_insert_of_notMem (by simp)]
+      card_insert_of_notMem (by simp), card_insert_of_notMem (by simp)]
   · norm_cast
-    rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+    rw [card_eq_zero, filter_eq_empty_iff]
     intro k hk h
-    simp only [Finset.mem_Ico] at hk
+    simp only [mem_Ico] at hk
     omega
