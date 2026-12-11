@@ -11,5 +11,4 @@ theorem OMA.solution : OMA.R_Erdos324_erdos_324_R1.H1 := by
   rcases le_total a u with au | ua
   · obtain ⟨rfl, rfl⟩ := h a b u v ab uv au eq
     rfl
-  · obtain ⟨rfl, rfl⟩ := h u v a b uv ab ua eq.symm
-    rfl
+  · grind
