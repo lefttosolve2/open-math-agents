@@ -1,6 +1,10 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R2_H2_R1_H2_R1
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
-/- The no-19 certificate and nine-prime normalization are by @kaleidoKurt,
+/- The no-19 certificate and nine-prime normalization are by ,
 built on PRs #42675, #41536 and #35627. The lower endpoint uses only
 64 ≤ a. We transfer this sharper bound to the unitary-perfect statement. -/
 /- Generic finite certificate checker adapted from PR #42675. -/
@@ -287,28 +291,6 @@ structure Witness where
   fermat : Bool
   a : Nat
   deriving DecidableEq, Repr
-def witnessOK (fuel p : Nat) (w : Witness) : Bool :=
-  (p == w.p) && (if w.fermat then fermatReject fuel p w.a else divisorReject p w.a)
-theorem witnessOK_sound {fuel p : Nat} {w : Witness} (h : witnessOK fuel p w = true) :
-    ¬ p.Prime := by
-  unfold witnessOK at h
-  have hr := ((Bool.and_eq_true_eq_eq_true_and_eq_true _ _).mp h).2
-  change (if w.fermat then fermatReject fuel p w.a else divisorReject p w.a) = true at hr
-  split at hr
-  · exact fermatReject_sound hr
-  · exact divisorReject_sound hr
-def lookupReject (fuel : Nat) (lookup : Nat → Option Witness) (p : Nat) : Bool :=
-  match lookup p with
-  | none => false
-  | some w => witnessOK fuel p w
-theorem lookupReject_sound {fuel p : Nat} {lookup : Nat → Option Witness}
-    (h : lookupReject fuel lookup p = true) : ¬ p.Prime := by
-  unfold lookupReject at h
-  cases he : lookup p with
-  | none => simp [he] at h
-  | some w =>
-    rw [he] at h
-    exact witnessOK_sound h
 def cover (ps : List Nat) (skip reject : Nat → Bool) (edges : List Nat) : Bool :=
   ps.all fun p => edges.contains p || skip p || reject p
 theorem cover_sound {ps edges : List Nat} {skip reject : Nat → Bool} {p : Nat}
@@ -358,8 +340,6 @@ structure Edge where
   j : Nat
   consumed : List Nat
   deriving DecidableEq, Repr
-def init (cfg : Cfg) : St :=
-  ⟨3,[],3,cfg.fixed.foldl (fun acc p => acc.mul (aWeight p)) ⟨1,1⟩⟩
 def mExponents : List Nat := [2, 3, 5, 7, 13, 17, 19, 31, 61]
 def mValues : List Nat := [3, 7, 31, 127, 8191, 131071, 524287, 2147483647, 2305843009213693951]
 def mDivisors : List Nat := [0, 0, 0, 0, 3, 0, 3, 0, 3, 7, 3, 23, 3, 0, 3, 7, 3, 0, 3, 0, 3, 7, 3, 47, 3, 31, 3, 7, 3, 233, 3, 0, 3, 7, 3, 31, 3, 223, 3, 7, 3, 13367, 3, 431, 3, 7, 3, 2351, 3, 127, 3, 7, 3, 6361, 3, 31, 3, 7, 3, 179951, 3, 0]
@@ -443,17 +423,6 @@ structure Valid (cfg : Cfg) (s : St) (T : Finset Nat) : Prop where
 def Viable (cfg : Cfg) (s : St) : Prop := ∃ T : Finset Nat, Valid cfg s T
 variable {cfg : Cfg}
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 hiding H1 H2 H3 main
-theorem budget_kernel3 {m e : ℕ} {P S : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (h3P : 3 ∉ P)
-    (E : (2 ^ m + 1) * (1 + 3 ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * 3 ^ e * ∏ p ∈ P, p)
-    (hS : S ⊆ P) (h : 3 ^ (e + 1) ∣ (2 ^ m + 1) * ∏ p ∈ S, (p + 1)) : False := by
-  have h1 : (2 ^ m + 1) * ∏ p ∈ S, (p + 1) ∣ (2 ^ m + 1) * (1 + 3 ^ e) * ∏ p ∈ P, (p + 1) := by
-    have := mul_dvd_mul_left (2 ^ m + 1) (Finset.prod_dvd_prod_of_subset _ _ (fun p => p + 1) hS)
-    exact this.trans ⟨1 + 3 ^ e, by ring⟩
-  have h2 := h.trans h1
-  rw [E, pow_succ] at h2
-  have e1 : 2 ^ (m + 1) * 3 ^ e * ∏ p ∈ P, p = 3 ^ e * (2 ^ (m + 1) * ∏ p ∈ P, p) := by ring
-  rw [e1] at h2
-  exact three_not_dvd_rhs hP h3P (Nat.dvd_of_mul_dvd_mul_left (by positivity) h2)
 private def AW (p : Nat) : ℚ := 1 + 1 / (p : ℚ)
 private def BW (p : Nat) : ℚ := ((p : ℚ) + 1) / ((p : ℚ) - 1)
 private theorem aw_ge (p : Nat) : 1 ≤ AW p := by
@@ -1424,8 +1393,6 @@ private def s0 : List Step := [
   .node 14731 14731 [],
   .node 15607 16175 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k0 : check cfg s0 f0 [r0] = true := by decide
 private theorem c0 : ¬ Viable cfg r0 :=
   close_chunk cfg r0 s0 f0 k0
@@ -1463,8 +1430,6 @@ private def s1 : List Step := [
   .ref,
   .node 14731 14731 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k1 : check cfg s1 f1 [r1] = true := by decide
 private theorem c1 : ¬ Viable cfg r1 :=
   close_chunk cfg r1 s1 f1 k1
@@ -1477,8 +1442,6 @@ private def s2 : List Step := [
   .node 8191 11306 [e28],
   .node 10903 10903 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k2 : check cfg s2 f2 [r2] = true := by decide
 private theorem c2 : ¬ Viable cfg r2 :=
   close_chunk cfg r2 s2 f2 k2
@@ -1494,8 +1457,6 @@ private def s3 : List Step := [
   .node 2930401 3246729 [],
   .node 2930401 2930401 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k3 : check cfg s3 f3 [r3] = true := by decide
 private theorem c3 : ¬ Viable cfg r3 :=
   close_chunk cfg r3 s3 f3 k3
@@ -1533,8 +1494,6 @@ private def s4 : List Step := [
   .ref,
   .node 717967 1911779 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k4 : check cfg s4 f4 [r4] = true := by decide
 private theorem c4 : ¬ Viable cfg r4 :=
   close_chunk cfg r4 s4 f4 k4
@@ -1562,8 +1521,6 @@ private def s5 : List Step := [
   .node 524287 958013 [e48],
   .node 717967 784044 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k5 : check cfg s5 f5 [r5] = true := by decide
 private theorem c5 : ¬ Viable cfg r5 :=
   close_chunk cfg r5 s5 f5 k5
@@ -1599,8 +1556,6 @@ private def s6 : List Step := [
   .node 4194271 5576108 [],
   .node 4194271 5231242 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k6 : check cfg s6 f6 [r6] = true := by decide
 private theorem c6 : ¬ Viable cfg r6 :=
   close_chunk cfg r6 s6 f6 k6
@@ -1615,8 +1570,6 @@ private def s7 : List Step := [
   .node 579583 4064043 [e45],
   .node 3995647 4078004 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k7 : check cfg s7 f7 [r7] = true := by decide
 private theorem c7 : ¬ Viable cfg r7 :=
   close_chunk cfg r7 s7 f7 k7
@@ -1630,8 +1583,6 @@ private def s8 : List Step := [
   .node 2930401 2930401 [],
   .node 1048573 2266468 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k8 : check cfg s8 f8 [r8] = true := by decide
 private theorem c8 : ¬ Viable cfg r8 :=
   close_chunk cfg r8 s8 f8 k8
@@ -1641,8 +1592,6 @@ private def f9 : List St := []
 private def s9 : List Step := [
   .node 579583 1708339 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k9 : check cfg s9 f9 [r9] = true := by decide
 private theorem c9 : ¬ Viable cfg r9 :=
   close_chunk cfg r9 s9 f9 k9
@@ -1682,8 +1631,6 @@ private def s10 : List Step := [
   .ref,
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k10 : check cfg s10 f10 [r10] = true := by decide
 private theorem c10 : ¬ Viable cfg r10 :=
   close_chunk cfg r10 s10 f10 k10
@@ -1715,8 +1662,6 @@ private def s11 : List Step := [
   .node 579583 972343 [],
   .node 579583 709263 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k11 : check cfg s11 f11 [r11] = true := by decide
 private theorem c11 : ¬ Viable cfg r11 :=
   close_chunk cfg r11 s11 f11 k11
@@ -1753,8 +1698,6 @@ private def s12 : List Step := [
   .node 717967 717967 [],
   .node 579583 702387 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k12 : check cfg s12 f12 [r12] = true := by decide
 private theorem c12 : ¬ Viable cfg r12 :=
   close_chunk cfg r12 s12 f12 k12
@@ -1774,8 +1717,6 @@ private def s13 : List Step := [
   .node 524287 589805 [e55],
   .node 579583 591893 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k13 : check cfg s13 f13 [r13] = true := by decide
 private theorem c13 : ¬ Viable cfg r13 :=
   close_chunk cfg r13 s13 f13 k13
@@ -1802,8 +1743,6 @@ private def s14 : List Step := [
   .node 249727 460886 [],
   .node 249727 442473 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k14 : check cfg s14 f14 [r14] = true := by decide
 private theorem c14 : ¬ Viable cfg r14 :=
   close_chunk cfg r14 s14 f14 k14
@@ -1821,8 +1760,6 @@ private def s15 : List Step := [
   .node 249727 491562 [],
   .node 249727 469012 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k15 : check cfg s15 f15 [r15] = true := by decide
 private theorem c15 : ¬ Viable cfg r15 :=
   close_chunk cfg r15 s15 f15 k15
@@ -1832,8 +1769,6 @@ private def f16 : List St := []
 private def s16 : List Step := [
   .node 249727 301067 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k16 : check cfg s16 f16 [r16] = true := by decide
 private theorem c16 : ¬ Viable cfg r16 :=
   close_chunk cfg r16 s16 f16 k16
@@ -1874,8 +1809,6 @@ private def s17 : List Step := [
   .node 249727 263964 [],
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k17 : check cfg s17 f17 [r17] = true := by decide
 private theorem c17 : ¬ Viable cfg r17 :=
   close_chunk cfg r17 s17 f17 k17
@@ -1886,8 +1819,6 @@ private def s18 : List Step := [
   .node 31231 64268 [e35],
   .node 59263 65186 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k18 : check cfg s18 f18 [r18] = true := by decide
 private theorem c18 : ¬ Viable cfg r18 :=
   close_chunk cfg r18 s18 f18 k18
@@ -1924,8 +1855,6 @@ private def s19 : List Step := [
   .node 59263 62988 [],
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k19 : check cfg s19 f19 [r19] = true := by decide
 private theorem c19 : ¬ Viable cfg r19 :=
   close_chunk cfg r19 s19 f19 k19
@@ -1939,8 +1868,6 @@ private def s20 : List Step := [
   .node 22447 28285 [],
   .node 31231 32478 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k20 : check cfg s20 f20 [r20] = true := by decide
 private theorem c20 : ¬ Viable cfg r20 :=
   close_chunk cfg r20 s20 f20 k20
@@ -1961,8 +1888,6 @@ private def s21 : List Step := [
   .node 31231 34064 [],
   .node 15493 19545 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k21 : check cfg s21 f21 [r21] = true := by decide
 private theorem c21 : ¬ Viable cfg r21 :=
   close_chunk cfg r21 s21 f21 k21
@@ -1990,8 +1915,6 @@ private def s22 : List Step := [
   .node 2161 8191 [e27],
   .node 8191 8603 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k22 : check cfg s22 f22 [r22] = true := by decide
 private theorem c22 : ¬ Viable cfg r22 :=
   close_chunk cfg r22 s22 f22 k22
@@ -2001,8 +1924,6 @@ private def f23 : List St := []
 private def s23 : List Step := [
   .node 2161 7883 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k23 : check cfg s23 f23 [r23] = true := by decide
 private theorem c23 : ¬ Viable cfg r23 :=
   close_chunk cfg r23 s23 f23 k23
@@ -2040,8 +1961,6 @@ private def s24 : List Step := [
   .node 10903 10903 [],
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k24 : check cfg s24 f24 [r24] = true := by decide
 private theorem c24 : ¬ Viable cfg r24 :=
   close_chunk cfg r24 s24 f24 k24
@@ -2068,8 +1987,6 @@ private def s25 : List Step := [
   .node 2161 3275 [],
   .node 2161 2800 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k25 : check cfg s25 f25 [r25] = true := by decide
 private theorem c25 : ¬ Viable cfg r25 :=
   close_chunk cfg r25 s25 f25 k25
@@ -2079,8 +1996,6 @@ private def f26 : List St := []
 private def s26 : List Step := [
   .node 15583 20174 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k26 : check cfg s26 f26 [r26] = true := by decide
 private theorem c26 : ¬ Viable cfg r26 :=
   close_chunk cfg r26 s26 f26 k26
@@ -2118,8 +2033,6 @@ private def s27 : List Step := [
   .node 15583 24358 [],
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k27 : check cfg s27 f27 [r27] = true := by decide
 private theorem c27 : ¬ Viable cfg r27 :=
   close_chunk cfg r27 s27 f27 k27
@@ -2156,8 +2069,6 @@ private def s28 : List Step := [
   .node 590938111 1598419110 [e96],
   .node 1181876221 1752864943 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k28 : check cfg s28 f28 [r28] = true := by decide
 private theorem c28 : ¬ Viable cfg r28 :=
   close_chunk cfg r28 s28 f28 k28
@@ -2178,8 +2089,6 @@ private def s29 : List Step := [
   .node 538591231 555787235 [],
   .node 590938111 590938111 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k29 : check cfg s29 f29 [r29] = true := by decide
 private theorem c29 : ¬ Viable cfg r29 :=
   close_chunk cfg r29 s29 f29 k29
@@ -2190,8 +2099,6 @@ private def s30 : List Step := [
   .node 173762047 297228047 [e90],
   .node 196870111 355375899 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k30 : check cfg s30 f30 [r30] = true := by decide
 private theorem c30 : ¬ Viable cfg r30 :=
   close_chunk cfg r30 s30 f30 k30
@@ -2202,8 +2109,6 @@ private def s31 : List Step := [
   .node 190650367 286379644 [e90],
   .node 196870111 337534438 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k31 : check cfg s31 f31 [r31] = true := by decide
 private theorem c31 : ¬ Viable cfg r31 :=
   close_chunk cfg r31 s31 f31 k31
@@ -2243,8 +2148,6 @@ private def s32 : List Step := [
   .ref,
   .node 196870111 353777282 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k32 : check cfg s32 f32 [r32] = true := by decide
 private theorem c32 : ¬ Viable cfg r32 :=
   close_chunk cfg r32 s32 f32 k32
@@ -2275,8 +2178,6 @@ private def s33 : List Step := [
   .node 49217527 148803214 [e87],
   .node 98435053 165767505 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k33 : check cfg s33 f33 [r33] = true := by decide
 private theorem c33 : ¬ Viable cfg r33 :=
   close_chunk cfg r33 s33 f33 k33
@@ -2298,8 +2199,6 @@ private def s34 : List Step := [
   .node 49217527 102655608 [e87],
   .node 98435053 103767911 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k34 : check cfg s34 f34 [r34] = true := by decide
 private theorem c34 : ¬ Viable cfg r34 :=
   close_chunk cfg r34 s34 f34 k34
@@ -2309,8 +2208,6 @@ private def f35 : List St := []
 private def s35 : List Step := [
   .node 33661951 48013682 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k35 : check cfg s35 f35 [r35] = true := by decide
 private theorem c35 : ¬ Viable cfg r35 :=
   close_chunk cfg r35 s35 f35 k35
@@ -2320,8 +2217,6 @@ private def f36 : List St := []
 private def s36 : List Step := [
   .node 43440511 44446059 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k36 : check cfg s36 f36 [r36] = true := by decide
 private theorem c36 : ¬ Viable cfg r36 :=
   close_chunk cfg r36 s36 f36 k36
@@ -2331,8 +2226,6 @@ private def f37 : List St := []
 private def s37 : List Step := [
   .node 49217527 53938158 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k37 : check cfg s37 f37 [r37] = true := by decide
 private theorem c37 : ¬ Viable cfg r37 :=
   close_chunk cfg r37 s37 f37 k37
@@ -2374,8 +2267,6 @@ private def s38 : List Step := [
   .ref,
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k38 : check cfg s38 f38 [r38] = true := by decide
 private theorem c38 : ¬ Viable cfg r38 :=
   close_chunk cfg r38 s38 f38 k38
@@ -2394,8 +2285,6 @@ private def s39 : List Step := [
   .node 33661951 39198234 [],
   .node 43440511 43440511 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k39 : check cfg s39 f39 [r39] = true := by decide
 private theorem c39 : ¬ Viable cfg r39 :=
   close_chunk cfg r39 s39 f39 k39
@@ -2433,8 +2322,6 @@ private def s40 : List Step := [
   .node 31981567 36741280 [],
   .node 11635993 26434317 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k40 : check cfg s40 f40 [r40] = true := by decide
 private theorem c40 : ¬ Viable cfg r40 :=
   close_chunk cfg r40 s40 f40 k40
@@ -2458,8 +2345,6 @@ private def s41 : List Step := [
   .node 8191 10415 [],
   .node 8191 11237 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k41 : check cfg s41 f41 [r41] = true := by decide
 private theorem c41 : ¬ Viable cfg r41 :=
   close_chunk cfg r41 s41 f41 k41
@@ -2496,8 +2381,6 @@ private def s42 : List Step := [
   .node 11743 13094 [],
   .node 8191 10904 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k42 : check cfg s42 f42 [r42] = true := by decide
 private theorem c42 : ¬ Viable cfg r42 :=
   close_chunk cfg r42 s42 f42 k42
@@ -2511,8 +2394,6 @@ private def s43 : List Step := [
   .ref,
   .node 1951 6254 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k43 : check cfg s43 f43 [r43] = true := by decide
 private theorem c43 : ¬ Viable cfg r43 :=
   close_chunk cfg r43 s43 f43 k43
@@ -2522,8 +2403,6 @@ private def f44 : List St := []
 private def s44 : List Step := [
   .node 6152191 11198534 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k44 : check cfg s44 f44 [r44] = true := by decide
 private theorem c44 : ¬ Viable cfg r44 :=
   close_chunk cfg r44 s44 f44 k44
@@ -2561,8 +2440,6 @@ private def s45 : List Step := [
   .node 18466303 18612723 [],
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k45 : check cfg s45 f45 [r45] = true := by decide
 private theorem c45 : ¬ Viable cfg r45 :=
   close_chunk cfg r45 s45 f45 k45
@@ -2574,8 +2451,6 @@ private def s46 : List Step := [
   .ref,
   .node 1994623 3086227 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k46 : check cfg s46 f46 [r46] = true := by decide
 private theorem c46 : ¬ Viable cfg r46 :=
   close_chunk cfg r46 s46 f46 k46
@@ -2607,8 +2482,6 @@ private def s47 : List Step := [
   .node 4194271 5481368 [],
   .node 1994623 2495432 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k47 : check cfg s47 f47 [r47] = true := by decide
 private theorem c47 : ¬ Viable cfg r47 :=
   close_chunk cfg r47 s47 f47 k47
@@ -2626,8 +2499,6 @@ private def s48 : List Step := [
   .node 1994623 3209327 [],
   .node 1994623 2878907 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k48 : check cfg s48 f48 [r48] = true := by decide
 private theorem c48 : ¬ Viable cfg r48 :=
   close_chunk cfg r48 s48 f48 k48
@@ -2659,8 +2530,6 @@ private def s49 : List Step := [
   .ref,
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k49 : check cfg s49 f49 [r49] = true := by decide
 private theorem c49 : ¬ Viable cfg r49 :=
   close_chunk cfg r49 s49 f49 k49
@@ -2677,8 +2546,6 @@ private def s50 : List Step := [
   .node 524287 997099 [],
   .node 524287 918019 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k50 : check cfg s50 f50 [r50] = true := by decide
 private theorem c50 : ¬ Viable cfg r50 :=
   close_chunk cfg r50 s50 f50 k50
@@ -2708,8 +2575,6 @@ private def s51 : List Step := [
   .node 144271 315582 [],
   .node 190753 284353 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k51 : check cfg s51 f51 [r51] = true := by decide
 private theorem c51 : ¬ Viable cfg r51 :=
   close_chunk cfg r51 s51 f51 k51
@@ -2728,8 +2593,6 @@ private def s52 : List Step := [
   .node 85027 124983 [],
   .node 131071 137095 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k52 : check cfg s52 f52 [r52] = true := by decide
 private theorem c52 : ¬ Viable cfg r52 :=
   close_chunk cfg r52 s52 f52 k52
@@ -2743,8 +2606,6 @@ private def s53 : List Step := [
   .node 8191 9150 [],
   .node 8191 10221 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k53 : check cfg s53 f53 [r53] = true := by decide
 private theorem c53 : ¬ Viable cfg r53 :=
   close_chunk cfg r53 s53 f53 k53
@@ -2759,8 +2620,6 @@ private def s54 : List Step := [
   .node 8191 11445 [],
   .node 8191 9944 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k54 : check cfg s54 f54 [r54] = true := by decide
 private theorem c54 : ¬ Viable cfg r54 :=
   close_chunk cfg r54 s54 f54 k54
@@ -2783,8 +2642,6 @@ private def s55 : List Step := [
   .node 1951 4370 [],
   .node 1951 2806 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k55 : check cfg s55 f55 [r55] = true := by decide
 private theorem c55 : ¬ Viable cfg r55 :=
   close_chunk cfg r55 s55 f55 k55
@@ -2797,8 +2654,6 @@ private def s56 : List Step := [
   .node 1951 2225 [],
   .node 1951 2018 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k56 : check cfg s56 f56 [r56] = true := by decide
 private theorem c56 : ¬ Viable cfg r56 :=
   close_chunk cfg r56 s56 f56 k56
@@ -2836,8 +2691,6 @@ private def s57 : List Step := [
   .ref,
   .node 1471 1680 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k57 : check cfg s57 f57 [r57] = true := by decide
 private theorem c57 : ¬ Viable cfg r57 :=
   close_chunk cfg r57 s57 f57 k57
@@ -2862,8 +2715,6 @@ private def s58 : List Step := [
   .node 751 852 [],
   .node 751 818 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k58 : check cfg s58 f58 [r58] = true := by decide
 private theorem c58 : ¬ Viable cfg r58 :=
   close_chunk cfg r58 s58 f58 k58
@@ -2875,8 +2726,6 @@ private def s59 : List Step := [
   .node 487 891 [e23],
   .node 751 963 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k59 : check cfg s59 f59 [r59] = true := by decide
 private theorem c59 : ¬ Viable cfg r59 :=
   close_chunk cfg r59 s59 f59 k59
@@ -2916,8 +2765,6 @@ private def s60 : List Step := [
   .ref,
   .node 487 724 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k60 : check cfg s60 f60 [r60] = true := by decide
 private theorem c60 : ¬ Viable cfg r60 :=
   close_chunk cfg r60 s60 f60 k60
@@ -2954,8 +2801,6 @@ private def s61 : List Step := [
   .node 17033311 17033311 [],
   .node 4194271 11029840 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k61 : check cfg s61 f61 [r61] = true := by decide
 private theorem c61 : ¬ Viable cfg r61 :=
   close_chunk cfg r61 s61 f61 k61
@@ -2969,8 +2814,6 @@ private def s62 : List Step := [
   .node 4194271 11028844 [],
   .node 4194271 6046391 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k62 : check cfg s62 f62 [r62] = true := by decide
 private theorem c62 : ¬ Viable cfg r62 :=
   close_chunk cfg r62 s62 f62 k62
@@ -2989,8 +2832,6 @@ private def s63 : List Step := [
   .node 1048447 3513852 [e131],
   .node 2096893 4062955 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k63 : check cfg s63 f63 [r63] = true := by decide
 private theorem c63 : ¬ Viable cfg r63 :=
   close_chunk cfg r63 s63 f63 k63
@@ -3024,8 +2865,6 @@ private def s64 : List Step := [
   .node 1048573 2370304 [],
   .node 1048447 1557707 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k64 : check cfg s64 f64 [r64] = true := by decide
 private theorem c64 : ¬ Viable cfg r64 :=
   close_chunk cfg r64 s64 f64 k64
@@ -3054,8 +2893,6 @@ private def s65 : List Step := [
   .node 1048573 1248600 [],
   .node 524287 893792 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k65 : check cfg s65 f65 [r65] = true := by decide
 private theorem c65 : ¬ Viable cfg r65 :=
   close_chunk cfg r65 s65 f65 k65
@@ -3079,8 +2916,6 @@ private def s66 : List Step := [
   .node 190753 246799 [],
   .node 131071 135309 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k66 : check cfg s66 f66 [r66] = true := by decide
 private theorem c66 : ¬ Viable cfg r66 :=
   close_chunk cfg r66 s66 f66 k66
@@ -3105,8 +2940,6 @@ private def s67 : List Step := [
   .node 131071 133364 [],
   .node 15583 68216 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k67 : check cfg s67 f67 [r67] = true := by decide
 private theorem c67 : ¬ Viable cfg r67 :=
   close_chunk cfg r67 s67 f67 k67
@@ -3134,8 +2967,6 @@ private def s68 : List Step := [
   .node 16381 19084 [],
   .node 8191 14483 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k68 : check cfg s68 f68 [r68] = true := by decide
 private theorem c68 : ¬ Viable cfg r68 :=
   close_chunk cfg r68 s68 f68 k68
@@ -3155,8 +2986,6 @@ private def s69 : List Step := [
   .node 6007 6592 [],
   .node 6007 6289 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k69 : check cfg s69 f69 [r69] = true := by decide
 private theorem c69 : ¬ Viable cfg r69 :=
   close_chunk cfg r69 s69 f69 k69
@@ -3170,8 +2999,6 @@ private def s70 : List Step := [
   .node 1381 7708 [],
   .node 1381 4521 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k70 : check cfg s70 f70 [r70] = true := by decide
 private theorem c70 : ¬ Viable cfg r70 :=
   close_chunk cfg r70 s70 f70 k70
@@ -3188,8 +3015,6 @@ private def s71 : List Step := [
   .node 1093 2884 [e136],
   .node 2767 2914 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k71 : check cfg s71 f71 [r71] = true := by decide
 private theorem c71 : ¬ Viable cfg r71 :=
   close_chunk cfg r71 s71 f71 k71
@@ -3205,8 +3030,6 @@ private def s72 : List Step := [
   .node 1381 2414 [],
   .node 751 2050 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k72 : check cfg s72 f72 [r72] = true := by decide
 private theorem c72 : ¬ Viable cfg r72 :=
   close_chunk cfg r72 s72 f72 k72
@@ -3220,8 +3043,6 @@ private def s73 : List Step := [
   .node 1951 1993 [],
   .node 1381 1491 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k73 : check cfg s73 f73 [r73] = true := by decide
 private theorem c73 : ¬ Viable cfg r73 :=
   close_chunk cfg r73 s73 f73 k73
@@ -3257,8 +3078,6 @@ private def s74 : List Step := [
   .ref,
   .node 751 1429 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k74 : check cfg s74 f74 [r74] = true := by decide
 private theorem c74 : ¬ Viable cfg r74 :=
   close_chunk cfg r74 s74 f74 k74
@@ -3275,8 +3094,6 @@ private def s75 : List Step := [
   .node 1951 3475 [],
   .node 1951 2637 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k75 : check cfg s75 f75 [r75] = true := by decide
 private theorem c75 : ¬ Viable cfg r75 :=
   close_chunk cfg r75 s75 f75 k75
@@ -3309,8 +3126,6 @@ private def s76 : List Step := [
   .node 751 2258 [e25],
   .node 1951 2332 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k76 : check cfg s76 f76 [r76] = true := by decide
 private theorem c76 : ¬ Viable cfg r76 :=
   close_chunk cfg r76 s76 f76 k76
@@ -3334,8 +3149,6 @@ private def s77 : List Step := [
   .node 1093 1943 [],
   .node 751 1606 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k77 : check cfg s77 f77 [r77] = true := by decide
 private theorem c77 : ¬ Viable cfg r77 :=
   close_chunk cfg r77 s77 f77 k77
@@ -3355,8 +3168,6 @@ private def s78 : List Step := [
   .node 1093 1243 [],
   .node 751 943 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k78 : check cfg s78 f78 [r78] = true := by decide
 private theorem c78 : ¬ Viable cfg r78 :=
   close_chunk cfg r78 s78 f78 k78
@@ -3366,8 +3177,6 @@ private def f79 : List St := []
 private def s79 : List Step := [
   .node 751 1513 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k79 : check cfg s79 f79 [r79] = true := by decide
 private theorem c79 : ¬ Viable cfg r79 :=
   close_chunk cfg r79 s79 f79 k79
@@ -3405,8 +3214,6 @@ private def s80 : List Step := [
   .node 1531 1632 [],
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k80 : check cfg s80 f80 [r80] = true := by decide
 private theorem c80 : ¬ Viable cfg r80 :=
   close_chunk cfg r80 s80 f80 k80
@@ -3433,8 +3240,6 @@ private def s81 : List Step := [
   .node 1093 1288 [],
   .node 751 1142 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k81 : check cfg s81 f81 [r81] = true := by decide
 private theorem c81 : ¬ Viable cfg r81 :=
   close_chunk cfg r81 s81 f81 k81
@@ -3452,8 +3257,6 @@ private def s82 : List Step := [
   .node 761 1075 [],
   .node 1093 1218 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k82 : check cfg s82 f82 [r82] = true := by decide
 private theorem c82 : ¬ Viable cfg r82 :=
   close_chunk cfg r82 s82 f82 k82
@@ -3490,8 +3293,6 @@ private def s83 : List Step := [
   .node 761 848 [],
   .node 821 825 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k83 : check cfg s83 f83 [r83] = true := by decide
 private theorem c83 : ¬ Viable cfg r83 :=
   close_chunk cfg r83 s83 f83 k83
@@ -3516,8 +3317,6 @@ private def s84 : List Step := [
   .node 761 823 [],
   .node 821 821 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k84 : check cfg s84 f84 [r84] = true := by decide
 private theorem c84 : ¬ Viable cfg r84 :=
   close_chunk cfg r84 s84 f84 k84
@@ -3531,8 +3330,6 @@ private def s85 : List Step := [
   .node 761 788 [],
   .node 761 775 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k85 : check cfg s85 f85 [r85] = true := by decide
 private theorem c85 : ¬ Viable cfg r85 :=
   close_chunk cfg r85 s85 f85 k85
@@ -3544,8 +3341,6 @@ private def s86 : List Step := [
   .node 761 761 [],
   .node 821 821 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k86 : check cfg s86 f86 [r86] = true := by decide
 private theorem c86 : ¬ Viable cfg r86 :=
   close_chunk cfg r86 s86 f86 k86
@@ -3590,8 +3385,6 @@ private def s87 : List Step := [
   .node 761 761 [],
   .node 821 821 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k87 : check cfg s87 f87 [r87] = true := by decide
 private theorem c87 : ¬ Viable cfg r87 :=
   close_chunk cfg r87 s87 f87 k87
@@ -3604,8 +3397,6 @@ private def s88 : List Step := [
   .node 8191 11312 [],
   .node 8191 9652 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k88 : check cfg s88 f88 [r88] = true := by decide
 private theorem c88 : ¬ Viable cfg r88 :=
   close_chunk cfg r88 s88 f88 k88
@@ -3616,8 +3407,6 @@ private def s89 : List Step := [
   .node 6007 8191 [e27],
   .node 8191 9390 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k89 : check cfg s89 f89 [r89] = true := by decide
 private theorem c89 : ¬ Viable cfg r89 :=
   close_chunk cfg r89 s89 f89 k89
@@ -3656,8 +3445,6 @@ private def s90 : List Step := [
   .ref,
   .node 8191 8584 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k90 : check cfg s90 f90 [r90] = true := by decide
 private theorem c90 : ¬ Viable cfg r90 :=
   close_chunk cfg r90 s90 f90 k90
@@ -3669,8 +3456,6 @@ private def s91 : List Step := [
   .ref,
   .node 1381 5986 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k91 : check cfg s91 f91 [r91] = true := by decide
 private theorem c91 : ¬ Viable cfg r91 :=
   close_chunk cfg r91 s91 f91 k91
@@ -3684,8 +3469,6 @@ private def s92 : List Step := [
   .node 1381 5890 [],
   .node 1381 3562 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k92 : check cfg s92 f92 [r92] = true := by decide
 private theorem c92 : ¬ Viable cfg r92 :=
   close_chunk cfg r92 s92 f92 k92
@@ -3702,8 +3485,6 @@ private def s93 : List Step := [
   .node 751 2852 [e136],
   .node 2767 2869 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k93 : check cfg s93 f93 [r93] = true := by decide
 private theorem c93 : ¬ Viable cfg r93 :=
   close_chunk cfg r93 s93 f93 k93
@@ -3734,8 +3515,6 @@ private def s94 : List Step := [
   .node 1951 2583 [],
   .node 751 1917 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k94 : check cfg s94 f94 [r94] = true := by decide
 private theorem c94 : ¬ Viable cfg r94 :=
   close_chunk cfg r94 s94 f94 k94
@@ -3763,8 +3542,6 @@ private def s95 : List Step := [
   .node 1471 1619 [],
   .node 751 1307 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k95 : check cfg s95 f95 [r95] = true := by decide
 private theorem c95 : ¬ Viable cfg r95 :=
   close_chunk cfg r95 s95 f95 k95
@@ -3790,8 +3567,6 @@ private def s96 : List Step := [
   .node 1531 1712 [],
   .node 1531 1633 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k96 : check cfg s96 f96 [r96] = true := by decide
 private theorem c96 : ¬ Viable cfg r96 :=
   close_chunk cfg r96 s96 f96 k96
@@ -3803,8 +3578,6 @@ private def s97 : List Step := [
   .node 751 1597 [e138],
   .node 1531 1612 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k97 : check cfg s97 f97 [r97] = true := by decide
 private theorem c97 : ¬ Viable cfg r97 :=
   close_chunk cfg r97 s97 f97 k97
@@ -3842,8 +3615,6 @@ private def s98 : List Step := [
   .ref,
   .node 751 1326 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k98 : check cfg s98 f98 [r98] = true := by decide
 private theorem c98 : ¬ Viable cfg r98 :=
   close_chunk cfg r98 s98 f98 k98
@@ -3854,8 +3625,6 @@ private def s99 : List Step := [
   .node 751 1235 [e121],
   .node 761 1097 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k99 : check cfg s99 f99 [r99] = true := by decide
 private theorem c99 : ¬ Viable cfg r99 :=
   close_chunk cfg r99 s99 f99 k99
@@ -3865,8 +3634,6 @@ private def f100 : List St := []
 private def s100 : List Step := [
   .node 761 983 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k100 : check cfg s100 f100 [r100] = true := by decide
 private theorem c100 : ¬ Viable cfg r100 :=
   close_chunk cfg r100 s100 f100 k100
@@ -3905,8 +3672,6 @@ private def s101 : List Step := [
   .ref,
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k101 : check cfg s101 f101 [r101] = true := by decide
 private theorem c101 : ¬ Viable cfg r101 :=
   close_chunk cfg r101 s101 f101 k101
@@ -3937,8 +3702,6 @@ private def s102 : List Step := [
   .node 761 797 [],
   .node 761 785 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k102 : check cfg s102 f102 [r102] = true := by decide
 private theorem c102 : ¬ Viable cfg r102 :=
   close_chunk cfg r102 s102 f102 k102
@@ -3958,8 +3721,6 @@ private def s103 : List Step := [
   .node 751 1085 [],
   .node 751 974 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k103 : check cfg s103 f103 [r103] = true := by decide
 private theorem c103 : ¬ Viable cfg r103 :=
   close_chunk cfg r103 s103 f103 k103
@@ -3978,8 +3739,6 @@ private def s104 : List Step := [
   .node 761 761 [],
   .node 761 761 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k104 : check cfg s104 f104 [r104] = true := by decide
 private theorem c104 : ¬ Viable cfg r104 :=
   close_chunk cfg r104 s104 f104 k104
@@ -3992,8 +3751,6 @@ private def s105 : List Step := [
   .node 761 761 [],
   .node 761 761 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k105 : check cfg s105 f105 [r105] = true := by decide
 private theorem c105 : ¬ Viable cfg r105 :=
   close_chunk cfg r105 s105 f105 k105
@@ -4004,8 +3761,6 @@ private def s106 : List Step := [
   .node 751 777 [e121],
   .node 761 761 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k106 : check cfg s106 f106 [r106] = true := by decide
 private theorem c106 : ¬ Viable cfg r106 :=
   close_chunk cfg r106 s106 f106 k106
@@ -4015,8 +3770,6 @@ private def f107 : List St := []
 private def s107 : List Step := [
   .node 761 761 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k107 : check cfg s107 f107 [r107] = true := by decide
 private theorem c107 : ¬ Viable cfg r107 :=
   close_chunk cfg r107 s107 f107 k107
@@ -4060,8 +3813,6 @@ private def s108 : List Step := [
   .ref,
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k108 : check cfg s108 f108 [r108] = true := by decide
 private theorem c108 : ¬ Viable cfg r108 :=
   close_chunk cfg r108 s108 f108 k108
@@ -4082,8 +3833,6 @@ private def s109 : List Step := [
   .node 751 1178 [],
   .node 751 949 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k109 : check cfg s109 f109 [r109] = true := by decide
 private theorem c109 : ¬ Viable cfg r109 :=
   close_chunk cfg r109 s109 f109 k109
@@ -4100,8 +3849,6 @@ private def s110 : List Step := [
   .node 1531 1981 [],
   .node 1531 1624 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k110 : check cfg s110 f110 [r110] = true := by decide
 private theorem c110 : ¬ Viable cfg r110 :=
   close_chunk cfg r110 s110 f110 k110
@@ -4139,8 +3886,6 @@ private def s111 : List Step := [
   .node 1531 1779 [],
   .node 751 1484 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k111 : check cfg s111 f111 [r111] = true := by decide
 private theorem c111 : ¬ Viable cfg r111 :=
   close_chunk cfg r111 s111 f111 k111
@@ -4160,8 +3905,6 @@ private def s112 : List Step := [
   .node 761 1331 [],
   .node 761 1152 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k112 : check cfg s112 f112 [r112] = true := by decide
 private theorem c112 : ¬ Viable cfg r112 :=
   close_chunk cfg r112 s112 f112 k112
@@ -4174,8 +3917,6 @@ private def s113 : List Step := [
   .node 761 1125 [],
   .node 761 1000 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k113 : check cfg s113 f113 [r113] = true := by decide
 private theorem c113 : ¬ Viable cfg r113 :=
   close_chunk cfg r113 s113 f113 k113
@@ -4186,8 +3927,6 @@ private def s114 : List Step := [
   .node 751 1122 [e121],
   .node 761 992 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k114 : check cfg s114 f114 [r114] = true := by decide
 private theorem c114 : ¬ Viable cfg r114 :=
   close_chunk cfg r114 s114 f114 k114
@@ -4197,8 +3936,6 @@ private def f115 : List St := []
 private def s115 : List Step := [
   .node 761 932 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k115 : check cfg s115 f115 [r115] = true := by decide
 private theorem c115 : ¬ Viable cfg r115 :=
   close_chunk cfg r115 s115 f115 k115
@@ -4240,8 +3977,6 @@ private def s116 : List Step := [
   .ref,
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k116 : check cfg s116 f116 [r116] = true := by decide
 private theorem c116 : ¬ Viable cfg r116 :=
   close_chunk cfg r116 s116 f116 k116
@@ -4262,8 +3997,6 @@ private def s117 : List Step := [
   .node 751 1371 [],
   .node 751 1110 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k117 : check cfg s117 f117 [r117] = true := by decide
 private theorem c117 : ¬ Viable cfg r117 :=
   close_chunk cfg r117 s117 f117 k117
@@ -4284,8 +4017,6 @@ private def s118 : List Step := [
   .node 761 927 [],
   .node 761 876 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k118 : check cfg s118 f118 [r118] = true := by decide
 private theorem c118 : ¬ Viable cfg r118 :=
   close_chunk cfg r118 s118 f118 k118
@@ -4299,8 +4030,6 @@ private def s119 : List Step := [
   .node 761 898 [],
   .node 761 856 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k119 : check cfg s119 f119 [r119] = true := by decide
 private theorem c119 : ¬ Viable cfg r119 :=
   close_chunk cfg r119 s119 f119 k119
@@ -4311,8 +4040,6 @@ private def s120 : List Step := [
   .node 751 894 [e121],
   .node 761 761 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k120 : check cfg s120 f120 [r120] = true := by decide
 private theorem c120 : ¬ Viable cfg r120 :=
   close_chunk cfg r120 s120 f120 k120
@@ -4355,8 +4082,6 @@ private def s121 : List Step := [
   .ref,
   .node 761 761 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k121 : check cfg s121 f121 [r121] = true := by decide
 private theorem c121 : ¬ Viable cfg r121 :=
   close_chunk cfg r121 s121 f121 k121
@@ -4369,8 +4094,6 @@ private def s122 : List Step := [
   .node 761 761 [],
   .node 761 761 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k122 : check cfg s122 f122 [r122] = true := by decide
 private theorem c122 : ¬ Viable cfg r122 :=
   close_chunk cfg r122 s122 f122 k122
@@ -4381,8 +4104,6 @@ private def s123 : List Step := [
   .node 733 813 [e121],
   .node 761 761 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k123 : check cfg s123 f123 [r123] = true := by decide
 private theorem c123 : ¬ Viable cfg r123 :=
   close_chunk cfg r123 s123 f123 k123
@@ -4421,8 +4142,6 @@ private def s124 : List Step := [
   .ref,
   .node 761 761 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k124 : check cfg s124 f124 [r124] = true := by decide
 private theorem c124 : ¬ Viable cfg r124 :=
   close_chunk cfg r124 s124 f124 k124
@@ -4447,8 +4166,6 @@ private def s125 : List Step := [
   .node 761 761 [],
   .node 487 733 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k125 : check cfg s125 f125 [r125] = true := by decide
 private theorem c125 : ¬ Viable cfg r125 :=
   close_chunk cfg r125 s125 f125 k125
@@ -4461,8 +4178,6 @@ private def s126 : List Step := [
   .node 751 884 [],
   .node 751 759 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k126 : check cfg s126 f126 [r126] = true := by decide
 private theorem c126 : ¬ Viable cfg r126 :=
   close_chunk cfg r126 s126 f126 k126
@@ -4473,8 +4188,6 @@ private def s127 : List Step := [
   .node 487 698 [e119],
   .node 563 563 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k127 : check cfg s127 f127 [r127] = true := by decide
 private theorem c127 : ¬ Viable cfg r127 :=
   close_chunk cfg r127 s127 f127 k127
@@ -4484,8 +4197,6 @@ private def f128 : List St := []
 private def s128 : List Step := [
   .node 563 563 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k128 : check cfg s128 f128 [r128] = true := by decide
 private theorem c128 : ¬ Viable cfg r128 :=
   close_chunk cfg r128 s128 f128 k128
@@ -4525,8 +4236,6 @@ private def s129 : List Step := [
   .ref,
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k129 : check cfg s129 f129 [r129] = true := by decide
 private theorem c129 : ¬ Viable cfg r129 :=
   close_chunk cfg r129 s129 f129 k129
@@ -4545,8 +4254,6 @@ private def s130 : List Step := [
   .node 761 913 [],
   .node 761 866 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k130 : check cfg s130 f130 [r130] = true := by decide
 private theorem c130 : ¬ Viable cfg r130 :=
   close_chunk cfg r130 s130 f130 k130
@@ -4559,8 +4266,6 @@ private def s131 : List Step := [
   .node 761 761 [],
   .node 761 761 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k131 : check cfg s131 f131 [r131] = true := by decide
 private theorem c131 : ¬ Viable cfg r131 :=
   close_chunk cfg r131 s131 f131 k131
@@ -4570,8 +4275,6 @@ private def f132 : List St := []
 private def s132 : List Step := [
   .node 761 761 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k132 : check cfg s132 f132 [r132] = true := by decide
 private theorem c132 : ¬ Viable cfg r132 :=
   close_chunk cfg r132 s132 f132 k132
@@ -4611,8 +4314,6 @@ private def s133 : List Step := [
   .node 761 761 [],
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k133 : check cfg s133 f133 [r133] = true := by decide
 private theorem c133 : ¬ Viable cfg r133 :=
   close_chunk cfg r133 s133 f133 k133
@@ -4631,8 +4332,6 @@ private def s134 : List Step := [
   .node 761 761 [],
   .node 761 761 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k134 : check cfg s134 f134 [r134] = true := by decide
 private theorem c134 : ¬ Viable cfg r134 :=
   close_chunk cfg r134 s134 f134 k134
@@ -4671,8 +4370,6 @@ private def s135 : List Step := [
   .node 751 758 [],
   .node 751 754 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k135 : check cfg s135 f135 [r135] = true := by decide
 private theorem c135 : ¬ Viable cfg r135 :=
   close_chunk cfg r135 s135 f135 k135
@@ -4682,8 +4379,6 @@ private def f136 : List St := []
 private def s136 : List Step := [
   .node 521 521 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k136 : check cfg s136 f136 [r136] = true := by decide
 private theorem c136 : ¬ Viable cfg r136 :=
   close_chunk cfg r136 s136 f136 k136
@@ -4693,8 +4388,6 @@ private def f137 : List St := []
 private def s137 : List Step := [
   .node 563 563 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k137 : check cfg s137 f137 [r137] = true := by decide
 private theorem c137 : ¬ Viable cfg r137 :=
   close_chunk cfg r137 s137 f137 k137
@@ -4739,8 +4432,6 @@ private def s138 : List Step := [
   .ref,
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k138 : check cfg s138 f138 [r138] = true := by decide
 private theorem c138 : ¬ Viable cfg r138 :=
   close_chunk cfg r138 s138 f138 k138
@@ -4750,8 +4441,6 @@ private def f139 : List St := []
 private def s139 : List Step := [
   .node 487 504 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k139 : check cfg s139 f139 [r139] = true := by decide
 private theorem c139 : ¬ Viable cfg r139 :=
   close_chunk cfg r139 s139 f139 k139
@@ -4789,8 +4478,6 @@ private def s140 : List Step := [
   .node 487 516 [],
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k140 : check cfg s140 f140 [r140] = true := by decide
 private theorem c140 : ¬ Viable cfg r140 :=
   close_chunk cfg r140 s140 f140 k140
@@ -4801,8 +4488,6 @@ private def s141 : List Step := [
   .node 281 363 [e17],
   .node 347 347 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k141 : check cfg s141 f141 [r141] = true := by decide
 private theorem c141 : ¬ Viable cfg r141 :=
   close_chunk cfg r141 s141 f141 k141
@@ -4812,8 +4497,6 @@ private def f142 : List St := []
 private def s142 : List Step := [
   .node 347 347 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k142 : check cfg s142 f142 [r142] = true := by decide
 private theorem c142 : ¬ Viable cfg r142 :=
   close_chunk cfg r142 s142 f142 k142
@@ -4824,8 +4507,6 @@ private def s143 : List Step := [
   .node 367 422 [e19],
   .node 383 433 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k143 : check cfg s143 f143 [r143] = true := by decide
 private theorem c143 : ¬ Viable cfg r143 :=
   close_chunk cfg r143 s143 f143 k143
@@ -4835,8 +4516,6 @@ private def f144 : List St := []
 private def s144 : List Step := [
   .node 383 418 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k144 : check cfg s144 f144 [r144] = true := by decide
 private theorem c144 : ¬ Viable cfg r144 :=
   close_chunk cfg r144 s144 f144 k144
@@ -4880,8 +4559,6 @@ private def s145 : List Step := [
   .ref,
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k145 : check cfg s145 f145 [r145] = true := by decide
 private theorem c145 : ¬ Viable cfg r145 :=
   close_chunk cfg r145 s145 f145 k145
@@ -4914,8 +4591,6 @@ private def s146 : List Step := [
   .node 347 347 [],
   .node 367 373 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k146 : check cfg s146 f146 [r146] = true := by decide
 private theorem c146 : ¬ Viable cfg r146 :=
   close_chunk cfg r146 s146 f146 k146
@@ -4947,8 +4622,6 @@ private def s147 : List Step := [
   .node 191 286 [e16],
   .node 281 281 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k147 : check cfg s147 f147 [r147] = true := by decide
 private theorem c147 : ¬ Viable cfg r147 :=
   close_chunk cfg r147 s147 f147 k147
@@ -4976,8 +4649,6 @@ private def s148 : List Step := [
   .node 487 543 [],
   .node 487 525 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k148 : check cfg s148 f148 [r148] = true := by decide
 private theorem c148 : ¬ Viable cfg r148 :=
   close_chunk cfg r148 s148 f148 k148
@@ -5002,8 +4673,6 @@ private def s149 : List Step := [
   .node 487 501 [],
   .node 463 471 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k149 : check cfg s149 f149 [r149] = true := by decide
 private theorem c149 : ¬ Viable cfg r149 :=
   close_chunk cfg r149 s149 f149 k149
@@ -5035,8 +4704,6 @@ private def s150 : List Step := [
   .node 383 452 [],
   .node 383 432 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k150 : check cfg s150 f150 [r150] = true := by decide
 private theorem c150 : ¬ Viable cfg r150 :=
   close_chunk cfg r150 s150 f150 k150
@@ -5051,8 +4718,6 @@ private def s151 : List Step := [
   .node 191 310 [e20],
   .node 283 321 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k151 : check cfg s151 f151 [r151] = true := by decide
 private theorem c151 : ¬ Viable cfg r151 :=
   close_chunk cfg r151 s151 f151 k151
@@ -5085,8 +4750,6 @@ private def s152 : List Step := [
   .node 191 213 [],
   .node 191 251 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k152 : check cfg s152 f152 [r152] = true := by decide
 private theorem c152 : ¬ Viable cfg r152 :=
   close_chunk cfg r152 s152 f152 k152
@@ -5103,8 +4766,6 @@ private def s153 : List Step := [
   .node 137 158 [],
   .node 173 173 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k153 : check cfg s153 f153 [r153] = true := by decide
 private theorem c153 : ¬ Viable cfg r153 :=
   close_chunk cfg r153 s153 f153 k153
@@ -5115,8 +4776,6 @@ private def s154 : List Step := [
   .node 107 127 [e12],
   .node 127 187 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k154 : check cfg s154 f154 [r154] = true := by decide
 private theorem c154 : ¬ Viable cfg r154 :=
   close_chunk cfg r154 s154 f154 k154
@@ -5132,8 +4791,6 @@ private def s155 : List Step := [
   .node 191 209 [],
   .node 191 248 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k155 : check cfg s155 f155 [r155] = true := by decide
 private theorem c155 : ¬ Viable cfg r155 :=
   close_chunk cfg r155 s155 f155 k155
@@ -5143,8 +4800,6 @@ private def f156 : List St := []
 private def s156 : List Step := [
   .node 137 154 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k156 : check cfg s156 f156 [r156] = true := by decide
 private theorem c156 : ¬ Viable cfg r156 :=
   close_chunk cfg r156 s156 f156 k156
@@ -5154,8 +4809,6 @@ private def f157 : List St := []
 private def s157 : List Step := [
   .node 173 173 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k157 : check cfg s157 f157 [r157] = true := by decide
 private theorem c157 : ¬ Viable cfg r157 :=
   close_chunk cfg r157 s157 f157 k157
@@ -5199,8 +4852,6 @@ private def s158 : List Step := [
   .ref,
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k158 : check cfg s158 f158 [r158] = true := by decide
 private theorem c158 : ¬ Viable cfg r158 :=
   close_chunk cfg r158 s158 f158 k158
@@ -5219,8 +4870,6 @@ private def s159 : List Step := [
   .node 71 110 [],
   .node 107 107 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k159 : check cfg s159 f159 [r159] = true := by decide
 private theorem c159 : ¬ Viable cfg r159 :=
   close_chunk cfg r159 s159 f159 k159
@@ -5243,8 +4892,6 @@ private def s160 : List Step := [
   .node 1994623 2005583 [],
   .node 862207 1521210 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k160 : check cfg s160 f160 [r160] = true := by decide
 private theorem c160 : ¬ Viable cfg r160 :=
   close_chunk cfg r160 s160 f160 k160
@@ -5268,8 +4915,6 @@ private def s161 : List Step := [
   .node 1724413 1792357 [],
   .node 1048573 1702496 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k161 : check cfg s161 f161 [r161] = true := by decide
 private theorem c161 : ¬ Viable cfg r161 :=
   close_chunk cfg r161 s161 f161 k161
@@ -5280,8 +4925,6 @@ private def s162 : List Step := [
   .node 744727 1069247 [e151],
   .node 862207 1137535 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k162 : check cfg s162 f162 [r162] = true := by decide
 private theorem c162 : ¬ Viable cfg r162 :=
   close_chunk cfg r162 s162 f162 k162
@@ -5291,8 +4934,6 @@ private def f163 : List St := []
 private def s163 : List Step := [
   .node 862207 1234784 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k163 : check cfg s163 f163 [r163] = true := by decide
 private theorem c163 : ¬ Viable cfg r163 :=
   close_chunk cfg r163 s163 f163 k163
@@ -5333,8 +4974,6 @@ private def s164 : List Step := [
   .ref,
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k164 : check cfg s164 f164 [r164] = true := by decide
 private theorem c164 : ¬ Viable cfg r164 :=
   close_chunk cfg r164 s164 f164 k164
@@ -5356,8 +4995,6 @@ private def s165 : List Step := [
   .node 524287 756971 [e150],
   .node 744727 744727 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k165 : check cfg s165 f165 [r165] = true := by decide
 private theorem c165 : ¬ Viable cfg r165 :=
   close_chunk cfg r165 s165 f165 k165
@@ -5393,8 +5030,6 @@ private def s166 : List Step := [
   .node 190753 190753 [],
   .node 131071 185287 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k166 : check cfg s166 f166 [r166] = true := by decide
 private theorem c166 : ¬ Viable cfg r166 :=
   close_chunk cfg r166 s166 f166 k166
@@ -5409,8 +5044,6 @@ private def s167 : List Step := [
   .node 15583 16039 [],
   .node 8191 10423 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k167 : check cfg s167 f167 [r167] = true := by decide
 private theorem c167 : ¬ Viable cfg r167 :=
   close_chunk cfg r167 s167 f167 k167
@@ -5447,8 +5080,6 @@ private def s168 : List Step := [
   .node 8191 10135 [],
   .node 2503 5673 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k168 : check cfg s168 f168 [r168] = true := by decide
 private theorem c168 : ¬ Viable cfg r168 :=
   close_chunk cfg r168 s168 f168 k168
@@ -5483,8 +5114,6 @@ private def s169 : List Step := [
   .node 2503 2917 [],
   .node 2503 2654 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k169 : check cfg s169 f169 [r169] = true := by decide
 private theorem c169 : ¬ Viable cfg r169 :=
   close_chunk cfg r169 s169 f169 k169
@@ -5511,8 +5140,6 @@ private def s170 : List Step := [
   .node 751 2139 [e25],
   .node 1951 2182 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k170 : check cfg s170 f170 [r170] = true := by decide
 private theorem c170 : ¬ Viable cfg r170 :=
   close_chunk cfg r170 s170 f170 k170
@@ -5542,8 +5169,6 @@ private def s171 : List Step := [
   .node 1471 1600 [],
   .node 751 1429 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k171 : check cfg s171 f171 [r171] = true := by decide
 private theorem c171 : ¬ Viable cfg r171 :=
   close_chunk cfg r171 s171 f171 k171
@@ -5579,8 +5204,6 @@ private def s172 : List Step := [
   .node 751 1229 [],
   .node 751 981 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k172 : check cfg s172 f172 [r172] = true := by decide
 private theorem c172 : ¬ Viable cfg r172 :=
   close_chunk cfg r172 s172 f172 k172
@@ -5612,8 +5235,6 @@ private def s173 : List Step := [
   .node 751 820 [],
   .node 487 742 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k173 : check cfg s173 f173 [r173] = true := by decide
 private theorem c173 : ¬ Viable cfg r173 :=
   close_chunk cfg r173 s173 f173 k173
@@ -5626,8 +5247,6 @@ private def s174 : List Step := [
   .node 751 757 [],
   .node 751 751 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k174 : check cfg s174 f174 [r174] = true := by decide
 private theorem c174 : ¬ Viable cfg r174 :=
   close_chunk cfg r174 s174 f174 k174
@@ -5662,8 +5281,6 @@ private def s175 : List Step := [
   .node 751 824 [],
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k175 : check cfg s175 f175 [r175] = true := by decide
 private theorem c175 : ¬ Viable cfg r175 :=
   close_chunk cfg r175 s175 f175 k175
@@ -5682,8 +5299,6 @@ private def s176 : List Step := [
   .node 487 662 [e157],
   .node 631 671 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k176 : check cfg s176 f176 [r176] = true := by decide
 private theorem c176 : ¬ Viable cfg r176 :=
   close_chunk cfg r176 s176 f176 k176
@@ -5698,8 +5313,6 @@ private def s177 : List Step := [
   .node 487 556 [],
   .node 487 504 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k177 : check cfg s177 f177 [r177] = true := by decide
 private theorem c177 : ¬ Viable cfg r177 :=
   close_chunk cfg r177 s177 f177 k177
@@ -5709,8 +5322,6 @@ private def f178 : List St := []
 private def s178 : List Step := [
   .node 211 358 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k178 : check cfg s178 f178 [r178] = true := by decide
 private theorem c178 : ¬ Viable cfg r178 :=
   close_chunk cfg r178 s178 f178 k178
@@ -5749,8 +5360,6 @@ private def s179 : List Step := [
   .node 367 400 [],
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k179 : check cfg s179 f179 [r179] = true := by decide
 private theorem c179 : ¬ Viable cfg r179 :=
   close_chunk cfg r179 s179 f179 k179
@@ -5768,8 +5377,6 @@ private def s180 : List Step := [
   .node 211 229 [e158],
   .node 229 229 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k180 : check cfg s180 f180 [r180] = true := by decide
 private theorem c180 : ¬ Viable cfg r180 :=
   close_chunk cfg r180 s180 f180 k180
@@ -5796,8 +5403,6 @@ private def s181 : List Step := [
   .node 127 222 [e142],
   .node 211 226 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k181 : check cfg s181 f181 [r181] = true := by decide
 private theorem c181 : ¬ Viable cfg r181 :=
   close_chunk cfg r181 s181 f181 k181
@@ -5807,8 +5412,6 @@ private def f182 : List St := []
 private def s182 : List Step := [
   .node 191 279 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k182 : check cfg s182 f182 [r182] = true := by decide
 private theorem c182 : ¬ Viable cfg r182 :=
   close_chunk cfg r182 s182 f182 k182
@@ -5846,8 +5449,6 @@ private def s183 : List Step := [
   .node 191 280 [],
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k183 : check cfg s183 f183 [r183] = true := by decide
 private theorem c183 : ¬ Viable cfg r183 :=
   close_chunk cfg r183 s183 f183 k183
@@ -5867,8 +5468,6 @@ private def s184 : List Step := [
   .node 137 167 [],
   .node 191 192 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k184 : check cfg s184 f184 [r184] = true := by decide
 private theorem c184 : ¬ Viable cfg r184 :=
   close_chunk cfg r184 s184 f184 k184
@@ -5883,8 +5482,6 @@ private def s185 : List Step := [
   .node 1093 1731 [],
   .node 751 1477 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k185 : check cfg s185 f185 [r185] = true := by decide
 private theorem c185 : ¬ Viable cfg r185 :=
   close_chunk cfg r185 s185 f185 k185
@@ -5922,8 +5519,6 @@ private def s186 : List Step := [
   .node 1093 1277 [],
   .node 751 1133 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k186 : check cfg s186 f186 [r186] = true := by decide
 private theorem c186 : ¬ Viable cfg r186 :=
   close_chunk cfg r186 s186 f186 k186
@@ -5954,8 +5549,6 @@ private def s187 : List Step := [
   .node 751 920 [],
   .node 751 809 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k187 : check cfg s187 f187 [r187] = true := by decide
 private theorem c187 : ¬ Viable cfg r187 :=
   close_chunk cfg r187 s187 f187 k187
@@ -5980,8 +5573,6 @@ private def s188 : List Step := [
   .node 547 588 [],
   .node 547 564 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k188 : check cfg s188 f188 [r188] = true := by decide
 private theorem c188 : ¬ Viable cfg r188 :=
   close_chunk cfg r188 s188 f188 k188
@@ -5998,8 +5589,6 @@ private def s189 : List Step := [
   .node 751 1724 [],
   .node 751 1472 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k189 : check cfg s189 f189 [r189] = true := by decide
 private theorem c189 : ¬ Viable cfg r189 :=
   close_chunk cfg r189 s189 f189 k189
@@ -6037,8 +5626,6 @@ private def s190 : List Step := [
   .node 751 1360 [],
   .node 751 1103 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k190 : check cfg s190 f190 [r190] = true := by decide
 private theorem c190 : ¬ Viable cfg r190 :=
   close_chunk cfg r190 s190 f190 k190
@@ -6072,8 +5659,6 @@ private def s191 : List Step := [
   .node 751 971 [],
   .node 751 833 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k191 : check cfg s191 f191 [r191] = true := by decide
 private theorem c191 : ¬ Viable cfg r191 :=
   close_chunk cfg r191 s191 f191 k191
@@ -6086,8 +5671,6 @@ private def s192 : List Step := [
   .node 733 871 [],
   .node 733 752 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k192 : check cfg s192 f192 [r192] = true := by decide
 private theorem c192 : ¬ Viable cfg r192 :=
   close_chunk cfg r192 s192 f192 k192
@@ -6125,8 +5708,6 @@ private def s193 : List Step := [
   .ref,
   .node 487 683 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k193 : check cfg s193 f193 [r193] = true := by decide
 private theorem c193 : ¬ Viable cfg r193 :=
   close_chunk cfg r193 s193 f193 k193
@@ -6147,8 +5728,6 @@ private def s194 : List Step := [
   .node 761 1453 [],
   .node 761 1224 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k194 : check cfg s194 f194 [r194] = true := by decide
 private theorem c194 : ¬ Viable cfg r194 :=
   close_chunk cfg r194 s194 f194 k194
@@ -6185,8 +5764,6 @@ private def s195 : List Step := [
   .node 761 1059 [],
   .node 761 978 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k195 : check cfg s195 f195 [r195] = true := by decide
 private theorem c195 : ¬ Viable cfg r195 :=
   close_chunk cfg r195 s195 f195 k195
@@ -6211,8 +5788,6 @@ private def s196 : List Step := [
   .node 761 778 [],
   .node 761 772 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k196 : check cfg s196 f196 [r196] = true := by decide
 private theorem c196 : ¬ Viable cfg r196 :=
   close_chunk cfg r196 s196 f196 k196
@@ -6225,8 +5800,6 @@ private def s197 : List Step := [
   .node 761 761 [],
   .node 761 761 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k197 : check cfg s197 f197 [r197] = true := by decide
 private theorem c197 : ¬ Viable cfg r197 :=
   close_chunk cfg r197 s197 f197 k197
@@ -6236,8 +5809,6 @@ private def f198 : List St := []
 private def s198 : List Step := [
   .node 761 761 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k198 : check cfg s198 f198 [r198] = true := by decide
 private theorem c198 : ¬ Viable cfg r198 :=
   close_chunk cfg r198 s198 f198 k198
@@ -6276,8 +5847,6 @@ private def s199 : List Step := [
   .node 761 761 [],
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k199 : check cfg s199 f199 [r199] = true := by decide
 private theorem c199 : ¬ Viable cfg r199 :=
   close_chunk cfg r199 s199 f199 k199
@@ -6299,8 +5868,6 @@ private def s200 : List Step := [
   .node 761 761 [],
   .node 563 657 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k200 : check cfg s200 f200 [r200] = true := by decide
 private theorem c200 : ¬ Viable cfg r200 :=
   close_chunk cfg r200 s200 f200 k200
@@ -6310,8 +5877,6 @@ private def f201 : List St := []
 private def s201 : List Step := [
   .node 761 761 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k201 : check cfg s201 f201 [r201] = true := by decide
 private theorem c201 : ¬ Viable cfg r201 :=
   close_chunk cfg r201 s201 f201 k201
@@ -6349,8 +5914,6 @@ private def s202 : List Step := [
   .node 761 761 [],
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k202 : check cfg s202 f202 [r202] = true := by decide
 private theorem c202 : ¬ Viable cfg r202 :=
   close_chunk cfg r202 s202 f202 k202
@@ -6371,8 +5934,6 @@ private def s203 : List Step := [
   .node 761 761 [],
   .node 563 643 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k203 : check cfg s203 f203 [r203] = true := by decide
 private theorem c203 : ¬ Viable cfg r203 :=
   close_chunk cfg r203 s203 f203 k203
@@ -6411,8 +5972,6 @@ private def s204 : List Step := [
   .node 563 563 [],
   .node 563 563 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k204 : check cfg s204 f204 [r204] = true := by decide
 private theorem c204 : ¬ Viable cfg r204 :=
   close_chunk cfg r204 s204 f204 k204
@@ -6422,8 +5981,6 @@ private def f205 : List St := []
 private def s205 : List Step := [
   .node 487 621 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k205 : check cfg s205 f205 [r205] = true := by decide
 private theorem c205 : ¬ Viable cfg r205 :=
   close_chunk cfg r205 s205 f205 k205
@@ -6461,8 +6018,6 @@ private def s206 : List Step := [
   .node 631 676 [],
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k206 : check cfg s206 f206 [r206] = true := by decide
 private theorem c206 : ¬ Viable cfg r206 :=
   close_chunk cfg r206 s206 f206 k206
@@ -6492,8 +6047,6 @@ private def s207 : List Step := [
   .node 487 571 [e119],
   .node 563 563 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k207 : check cfg s207 f207 [r207] = true := by decide
 private theorem c207 : ¬ Viable cfg r207 :=
   close_chunk cfg r207 s207 f207 k207
@@ -6522,8 +6075,6 @@ private def s208 : List Step := [
   .node 487 518 [],
   .node 487 489 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k208 : check cfg s208 f208 [r208] = true := by decide
 private theorem c208 : ¬ Viable cfg r208 :=
   close_chunk cfg r208 s208 f208 k208
@@ -6539,8 +6090,6 @@ private def s209 : List Step := [
   .node 367 381 [],
   .node 313 361 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k209 : check cfg s209 f209 [r209] = true := by decide
 private theorem c209 : ¬ Viable cfg r209 :=
   close_chunk cfg r209 s209 f209 k209
@@ -6560,8 +6109,6 @@ private def s210 : List Step := [
   .node 383 484 [],
   .node 383 448 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k210 : check cfg s210 f210 [r210] = true := by decide
 private theorem c210 : ¬ Viable cfg r210 :=
   close_chunk cfg r210 s210 f210 k210
@@ -6571,8 +6118,6 @@ private def f211 : List St := []
 private def s211 : List Step := [
   .node 383 401 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k211 : check cfg s211 f211 [r211] = true := by decide
 private theorem c211 : ¬ Viable cfg r211 :=
   close_chunk cfg r211 s211 f211 k211
@@ -6612,8 +6157,6 @@ private def s212 : List Step := [
   .node 383 411 [],
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k212 : check cfg s212 f212 [r212] = true := by decide
 private theorem c212 : ¬ Viable cfg r212 :=
   close_chunk cfg r212 s212 f212 k212
@@ -6641,8 +6184,6 @@ private def s213 : List Step := [
   .node 281 281 [],
   .node 283 340 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k213 : check cfg s213 f213 [r213] = true := by decide
 private theorem c213 : ¬ Viable cfg r213 :=
   close_chunk cfg r213 s213 f213 k213
@@ -6675,8 +6216,6 @@ private def s214 : List Step := [
   .node 229 229 [],
   .node 239 239 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k214 : check cfg s214 f214 [r214] = true := by decide
 private theorem c214 : ¬ Viable cfg r214 :=
   close_chunk cfg r214 s214 f214 k214
@@ -6689,8 +6228,6 @@ private def s215 : List Step := [
   .node 547 741 [],
   .node 547 671 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k215 : check cfg s215 f215 [r215] = true := by decide
 private theorem c215 : ¬ Viable cfg r215 :=
   close_chunk cfg r215 s215 f215 k215
@@ -6703,8 +6240,6 @@ private def s216 : List Step := [
   .node 563 563 [],
   .node 563 563 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k216 : check cfg s216 f216 [r216] = true := by decide
 private theorem c216 : ¬ Viable cfg r216 :=
   close_chunk cfg r216 s216 f216 k216
@@ -6715,8 +6250,6 @@ private def s217 : List Step := [
   .node 547 596 [e119],
   .node 563 563 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k217 : check cfg s217 f217 [r217] = true := by decide
 private theorem c217 : ¬ Viable cfg r217 :=
   close_chunk cfg r217 s217 f217 k217
@@ -6726,8 +6259,6 @@ private def f218 : List St := []
 private def s218 : List Step := [
   .node 563 563 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k218 : check cfg s218 f218 [r218] = true := by decide
 private theorem c218 : ¬ Viable cfg r218 :=
   close_chunk cfg r218 s218 f218 k218
@@ -6768,8 +6299,6 @@ private def s219 : List Step := [
   .ref,
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k219 : check cfg s219 f219 [r219] = true := by decide
 private theorem c219 : ¬ Viable cfg r219 :=
   close_chunk cfg r219 s219 f219 k219
@@ -6800,8 +6329,6 @@ private def s220 : List Step := [
   .node 383 504 [e22],
   .node 487 508 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k220 : check cfg s220 f220 [r220] = true := by decide
 private theorem c220 : ¬ Viable cfg r220 :=
   close_chunk cfg r220 s220 f220 k220
@@ -6817,8 +6344,6 @@ private def s221 : List Step := [
   .node 281 354 [],
   .node 383 398 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k221 : check cfg s221 f221 [r221] = true := by decide
 private theorem c221 : ¬ Viable cfg r221 :=
   close_chunk cfg r221 s221 f221 k221
@@ -6848,8 +6373,6 @@ private def s222 : List Step := [
   .node 563 563 [],
   .node 563 563 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k222 : check cfg s222 f222 [r222] = true := by decide
 private theorem c222 : ¬ Viable cfg r222 :=
   close_chunk cfg r222 s222 f222 k222
@@ -6887,8 +6410,6 @@ private def s223 : List Step := [
   .node 487 552 [],
   .node 487 519 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k223 : check cfg s223 f223 [r223] = true := by decide
 private theorem c223 : ¬ Viable cfg r223 :=
   close_chunk cfg r223 s223 f223 k223
@@ -6921,8 +6442,6 @@ private def s224 : List Step := [
   .node 383 450 [],
   .node 431 431 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k224 : check cfg s224 f224 [r224] = true := by decide
 private theorem c224 : ¬ Viable cfg r224 :=
   close_chunk cfg r224 s224 f224 k224
@@ -6944,8 +6463,6 @@ private def s225 : List Step := [
   .node 281 338 [],
   .node 367 376 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k225 : check cfg s225 f225 [r225] = true := by decide
 private theorem c225 : ¬ Viable cfg r225 :=
   close_chunk cfg r225 s225 f225 k225
@@ -6982,8 +6499,6 @@ private def s226 : List Step := [
   .node 191 300 [e16],
   .node 281 281 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k226 : check cfg s226 f226 [r226] = true := by decide
 private theorem c226 : ¬ Viable cfg r226 :=
   close_chunk cfg r226 s226 f226 k226
@@ -6995,8 +6510,6 @@ private def s227 : List Step := [
   .node 179 179 [],
   .node 191 210 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k227 : check cfg s227 f227 [r227] = true := by decide
 private theorem c227 : ¬ Viable cfg r227 :=
   close_chunk cfg r227 s227 f227 k227
@@ -7006,8 +6519,6 @@ private def f228 : List St := []
 private def s228 : List Step := [
   .node 179 179 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k228 : check cfg s228 f228 [r228] = true := by decide
 private theorem c228 : ¬ Viable cfg r228 :=
   close_chunk cfg r228 s228 f228 k228
@@ -7017,8 +6528,6 @@ private def f229 : List St := []
 private def s229 : List Step := [
   .node 191 228 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k229 : check cfg s229 f229 [r229] = true := by decide
 private theorem c229 : ¬ Viable cfg r229 :=
   close_chunk cfg r229 s229 f229 k229
@@ -7060,8 +6569,6 @@ private def s230 : List Step := [
   .ref,
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k230 : check cfg s230 f230 [r230] = true := by decide
 private theorem c230 : ¬ Viable cfg r230 :=
   close_chunk cfg r230 s230 f230 k230
@@ -7092,8 +6599,6 @@ private def s231 : List Step := [
   .node 313 373 [e18],
   .node 367 374 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k231 : check cfg s231 f231 [r231] = true := by decide
 private theorem c231 : ¬ Viable cfg r231 :=
   close_chunk cfg r231 s231 f231 k231
@@ -7114,8 +6619,6 @@ private def s232 : List Step := [
   .node 281 281 [],
   .node 283 317 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k232 : check cfg s232 f232 [r232] = true := by decide
 private theorem c232 : ¬ Viable cfg r232 :=
   close_chunk cfg r232 s232 f232 k232
@@ -7131,8 +6634,6 @@ private def s233 : List Step := [
   .node 191 270 [],
   .node 191 236 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k233 : check cfg s233 f233 [r233] = true := by decide
 private theorem c233 : ¬ Viable cfg r233 :=
   close_chunk cfg r233 s233 f233 k233
@@ -7150,8 +6651,6 @@ private def s234 : List Step := [
   .node 239 239 [],
   .node 137 157 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k234 : check cfg s234 f234 [r234] = true := by decide
 private theorem c234 : ¬ Viable cfg r234 :=
   close_chunk cfg r234 s234 f234 k234
@@ -7188,8 +6687,6 @@ private def s235 : List Step := [
   .node 191 229 [],
   .node 191 213 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k235 : check cfg s235 f235 [r235] = true := by decide
 private theorem c235 : ¬ Viable cfg r235 :=
   close_chunk cfg r235 s235 f235 k235
@@ -7217,8 +6714,6 @@ private def s236 : List Step := [
   .node 191 226 [],
   .node 137 154 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k236 : check cfg s236 f236 [r236] = true := by decide
 private theorem c236 : ¬ Viable cfg r236 :=
   close_chunk cfg r236 s236 f236 k236
@@ -7255,8 +6750,6 @@ private def s237 : List Step := [
   .node 157 199 [e15],
   .node 191 202 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k237 : check cfg s237 f237 [r237] = true := by decide
 private theorem c237 : ¬ Viable cfg r237 :=
   close_chunk cfg r237 s237 f237 k237
@@ -7271,8 +6764,6 @@ private def s238 : List Step := [
   .node 191 204 [],
   .node 137 137 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k238 : check cfg s238 f238 [r238] = true := by decide
 private theorem c238 : ¬ Viable cfg r238 :=
   close_chunk cfg r238 s238 f238 k238
@@ -7296,8 +6787,6 @@ private def s239 : List Step := [
   .node 127 151 [e13],
   .node 137 137 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k239 : check cfg s239 f239 [r239] = true := by decide
 private theorem c239 : ¬ Viable cfg r239 :=
   close_chunk cfg r239 s239 f239 k239
@@ -7308,8 +6797,6 @@ private def s240 : List Step := [
   .node 191 306 [e20],
   .node 283 311 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k240 : check cfg s240 f240 [r240] = true := by decide
 private theorem c240 : ¬ Viable cfg r240 :=
   close_chunk cfg r240 s240 f240 k240
@@ -7346,8 +6833,6 @@ private def s241 : List Step := [
   .node 313 324 [],
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k241 : check cfg s241 f241 [r241] = true := by decide
 private theorem c241 : ¬ Viable cfg r241 :=
   close_chunk cfg r241 s241 f241 k241
@@ -7364,8 +6849,6 @@ private def s242 : List Step := [
   .node 191 233 [],
   .node 191 212 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k242 : check cfg s242 f242 [r242] = true := by decide
 private theorem c242 : ¬ Viable cfg r242 :=
   close_chunk cfg r242 s242 f242 k242
@@ -7384,8 +6867,6 @@ private def s243 : List Step := [
   .node 191 227 [],
   .node 137 144 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k243 : check cfg s243 f243 [r243] = true := by decide
 private theorem c243 : ¬ Viable cfg r243 :=
   close_chunk cfg r243 s243 f243 k243
@@ -7397,8 +6878,6 @@ private def s244 : List Step := [
   .node 127 161 [e13],
   .node 137 137 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k244 : check cfg s244 f244 [r244] = true := by decide
 private theorem c244 : ¬ Viable cfg r244 :=
   close_chunk cfg r244 s244 f244 k244
@@ -7412,8 +6891,6 @@ private def s245 : List Step := [
   .node 179 179 [],
   .node 191 207 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k245 : check cfg s245 f245 [r245] = true := by decide
 private theorem c245 : ¬ Viable cfg r245 :=
   close_chunk cfg r245 s245 f245 k245
@@ -7452,8 +6929,6 @@ private def s246 : List Step := [
   .ref,
   .node 137 143 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k246 : check cfg s246 f246 [r246] = true := by decide
 private theorem c246 : ¬ Viable cfg r246 :=
   close_chunk cfg r246 s246 f246 k246
@@ -7477,8 +6952,6 @@ private def s247 : List Step := [
   .node 137 142 [],
   .node 137 137 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k247 : check cfg s247 f247 [r247] = true := by decide
 private theorem c247 : ¬ Viable cfg r247 :=
   close_chunk cfg r247 s247 f247 k247
@@ -7499,8 +6972,6 @@ private def s248 : List Step := [
   .node 137 137 [],
   .node 157 159 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k248 : check cfg s248 f248 [r248] = true := by decide
 private theorem c248 : ¬ Viable cfg r248 :=
   close_chunk cfg r248 s248 f248 k248
@@ -7511,8 +6982,6 @@ private def s249 : List Step := [
   .node 127 165 [e13],
   .node 137 142 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k249 : check cfg s249 f249 [r249] = true := by decide
 private theorem c249 : ¬ Viable cfg r249 :=
   close_chunk cfg r249 s249 f249 k249
@@ -7555,8 +7024,6 @@ private def s250 : List Step := [
   .ref,
   .node 137 137 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k250 : check cfg s250 f250 [r250] = true := by decide
 private theorem c250 : ¬ Viable cfg r250 :=
   close_chunk cfg r250 s250 f250 k250
@@ -7594,8 +7061,6 @@ private def s251 : List Step := [
   .node 107 107 [],
   .node 89 89 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k251 : check cfg s251 f251 [r251] = true := by decide
 private theorem c251 : ¬ Viable cfg r251 :=
   close_chunk cfg r251 s251 f251 k251
@@ -7609,8 +7074,6 @@ private def s252 : List Step := [
   .node 107 107 [],
   .node 127 155 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k252 : check cfg s252 f252 [r252] = true := by decide
 private theorem c252 : ¬ Viable cfg r252 :=
   close_chunk cfg r252 s252 f252 k252
@@ -7648,8 +7111,6 @@ private def s253 : List Step := [
   .node 107 107 [],
   .node 127 128 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k253 : check cfg s253 f253 [r253] = true := by decide
 private theorem c253 : ¬ Viable cfg r253 :=
   close_chunk cfg r253 s253 f253 k253
@@ -7665,8 +7126,6 @@ private def s254 : List Step := [
   .node 53 53 [],
   .node 71 71 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k254 : check cfg s254 f254 [r254] = true := by decide
 private theorem c254 : ¬ Viable cfg r254 :=
   close_chunk cfg r254 s254 f254 k254
@@ -7691,8 +7150,6 @@ private def s255 : List Step := [
   .node 107 109 [],
   .node 127 155 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k255 : check cfg s255 f255 [r255] = true := by decide
 private theorem c255 : ¬ Viable cfg r255 :=
   close_chunk cfg r255 s255 f255 k255
@@ -7704,8 +7161,6 @@ private def s256 : List Step := [
   .node 107 107 [],
   .node 127 148 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k256 : check cfg s256 f256 [r256] = true := by decide
 private theorem c256 : ¬ Viable cfg r256 :=
   close_chunk cfg r256 s256 f256 k256
@@ -7715,8 +7170,6 @@ private def f257 : List St := []
 private def s257 : List Step := [
   .node 107 107 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k257 : check cfg s257 f257 [r257] = true := by decide
 private theorem c257 : ¬ Viable cfg r257 :=
   close_chunk cfg r257 s257 f257 k257
@@ -7726,8 +7179,6 @@ private def f258 : List St := []
 private def s258 : List Step := [
   .node 127 131 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k258 : check cfg s258 f258 [r258] = true := by decide
 private theorem c258 : ¬ Viable cfg r258 :=
   close_chunk cfg r258 s258 f258 k258
@@ -7768,8 +7219,6 @@ private def s259 : List Step := [
   .ref,
   .ref
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k259 : check cfg s259 f259 [r259] = true := by decide
 private theorem c259 : ¬ Viable cfg r259 :=
   close_chunk cfg r259 s259 f259 k259
@@ -7790,8 +7239,6 @@ private def s260 : List Step := [
   .node 89 89 [],
   .node 107 107 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k260 : check cfg s260 f260 [r260] = true := by decide
 private theorem c260 : ¬ Viable cfg r260 :=
   close_chunk cfg r260 s260 f260 k260
@@ -7828,8 +7275,6 @@ private def s261 : List Step := [
   .node 89 89 [],
   .node 107 107 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k261 : check cfg s261 f261 [r261] = true := by decide
 private theorem c261 : ¬ Viable cfg r261 :=
   close_chunk cfg r261 s261 f261 k261
@@ -7851,8 +7296,6 @@ private def s262 : List Step := [
   .node 59 63 [],
   .node 71 71 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k262 : check cfg s262 f262 [r262] = true := by decide
 private theorem c262 : ¬ Viable cfg r262 :=
   close_chunk cfg r262 s262 f262 k262
@@ -7867,8 +7310,6 @@ private def s263 : List Step := [
   .node 47 52 [],
   .node 31 43 []
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem k263 : check cfg s263 f263 [r263] = true := by decide
 private theorem c263 : ¬ Viable cfg r263 :=
   close_chunk cfg r263 s263 f263 k263
@@ -7887,7 +7328,6 @@ theorem force_nineteen {a : ℕ} {R : Finset ℕ} (ha : 64 ≤ a)
   nineteen_in_normalized ElevenNo19Cert.close ha hR used bal budget
 
 end OMA.ElevenInitial
-
 
 namespace ForcedNineteen
 open Finset
@@ -7970,7 +7410,6 @@ private theorem saturated {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
   exact ⟨R,fun _ hp => mem_of_mem_erase (mem_filter.mp (sdiff_subset hp)).1,hR,(fun p hp => consumed p (sdiff_subset hp)),E,
     saturated_three_budget (fun q hq => ⟨(hR q hq).1,
       fun eq => (hR q hq).2.2 (mem_insert.mpr (Or.inl eq))⟩) E⟩
-
 
 end ForcedNineteen
 

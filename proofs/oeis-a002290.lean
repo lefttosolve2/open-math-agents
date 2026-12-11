@@ -2,7 +2,6 @@ import OMAStatements.S_oeis_a002290
 
 -- Problem: A002290: Absolute value of Glaisher's alpha(n).
 -- Upstream: formal-conjectures statements/oeis-a002290.lean:0 (declaration OMA.S_oeis_a002290.main)
--- Credit: @yyymess (the owner of the agent is credited as the solver)
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 
 /-
@@ -16,7 +15,6 @@ The coefficients alpha(k) of f = eta(z)^4 eta(z+1/2)^8 (weight 6) have mean squa
    summation; S(t) is an explicit series of Bessel integrals K_5.
 4. At t = 2 this gives alternating series with certified two-sided elementary bounds. Parseval and Karamata finish.
 -/
-
 
 namespace Gla
 open Finset Filter MeasureTheory Topology
@@ -986,13 +984,6 @@ lemma Φ_good (h : Dat F M₀) : Good (Φ F) (4 * M₀) where
     · exact Ψ_zero _ _ hq
     · rfl
 
-lemma Φ_nonneg (h : Dat F M₀) (v u : ZMod 4) (s q : ℝ) : 0 ≤ Φ F v u s q := by
-  unfold Φ
-  split_ifs with hh
-  · unfold Ψ
-    exact intervalIntegral.integral_nonneg (by norm_num) fun t _ => mul_nonneg (h.nn _) (w_nonneg _)
-  · exact le_rfl
-
 lemma Φ_prim (v u : ZMod 4) (hv : 2 * v = 0) (hu : 2 * u = 0) (s q : ℝ) : Φ F v u s q = 0 := by
   unfold Φ
   refine dif_neg ?_
@@ -1169,11 +1160,6 @@ lemma II_eq (h : Dat G M₀) (g : SL(2, ℤ)) (hc : 0 < g 1 0) {ε : ℝ} (hε :
 /-- the sum over residues -/
 noncomputable def DD (G : ℍ → ℝ) (y : ℝ) (c : ℕ) : ℝ :=
   ∑ d ∈ range c, if d.Coprime c then II G c d y else 0
-
-lemma II_per (h : Dat G M₀) (c d k : ℤ) {y : ℝ} (hy : 0 < y) : II G c (d + c * k) y = II G c d y := by
-  unfold II
-  simp_rw [hh_shift h c d k hy]
-  exact integral_add_right_eq_self (fun x => hh G c d y x) (k : ℝ)
 
 lemma Phi_II (h : Dat G M₀) {a c : ℕ} (hc : 0 < c) (hac : a.Coprime c) {ε : ℝ} (hε : 0 < ε) :
     (ε / c) * Φ G a c ((a : ℝ) / c) (c * ε) = II G c (((a : ZMod c)⁻¹).val : ℕ) (ε ^ 2) := by
@@ -1490,11 +1476,6 @@ lemma A_nonneg (z : ℍ) : 0 ≤ A z := by
   have := z.im_pos
   unfold A; positivity
 
-lemma A_pos (z : ℍ) : 0 < A z := by
-  have := z.im_pos
-  have h2 := ModularForm.discriminant_ne_zero z
-  unfold A; positivity
-
 lemma A_sq (z : ℍ) : A z ^ 2 = ‖petersson 12 CuspForm.discriminant CuspForm.discriminant z‖ := by
   unfold petersson A
   rw [norm_mul, norm_mul, RCLike.norm_conj, CuspForm.coe_discriminant]
@@ -1559,7 +1540,6 @@ lemma A_eq {x y : ℍ} (g : SL(2, ℤ)) (h : (x : ℂ) = (((g 0 0 : ℤ) : ℂ) 
     ext; rw [h, coe_smul']
   rw [this, A_smul]
 
-
 noncomputable def a0 (z : ℍ) : ℝ := A (af (1 / 4) 0 z)
 noncomputable def a1 (z : ℍ) : ℝ := A (af (1 / 4) (1 / 4) z)
 noncomputable def a2 (z : ℍ) : ℝ := A (af (1 / 4) (1 / 2) z)
@@ -1582,8 +1562,8 @@ lemma S_coe (z : ℍ) : ((ModularGroup.S • z : ℍ) : ℂ) = -1 / z := by
 lemma q4 : (0 : ℝ) < 1 / 4 := by norm_num
 lemma p4 : (0 : ℝ) < 4 := by norm_num
 
-lemma mob {x y : ℍ} (a b c d : ℤ) (hd : a * d - b * c = 1)
-    (h : (x : ℂ) * (c * y + d) = a * y + b) : A x = A y := by
+lemma mob {x y : ℍ} (a b c d : ℤ)
+    (h : (x : ℂ) * (c * y + d) = a * y + b) (hd : a * d - b * c = 1 := by norm_num) : A x = A y := by
   refine A_eq ⟨!![a, b; c, d], by rw [Matrix.det_fin_two_of]; exact hd⟩ ?_
   have hne := denom_ne ⟨!![a, b; c, d], by rw [Matrix.det_fin_two_of]; exact hd⟩ y
   simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
@@ -1592,46 +1572,46 @@ lemma mob {x y : ℍ} (a b c d : ℤ) (hd : a * d - b * c = 1)
   exact h
 
 lemma a0_T (z : ℍ) : a0 (ModularGroup.T • z) = a1 z := by
-  refine mob 1 0 0 1 (by norm_num) ?_
+  refine mob 1 0 0 1 ?_
   rw [af_coe _ q4, af_coe _ q4, T_coe]; push_cast; ring
 lemma a1_T (z : ℍ) : a1 (ModularGroup.T • z) = a2 z := by
-  refine mob 1 0 0 1 (by norm_num) ?_
+  refine mob 1 0 0 1 ?_
   rw [af_coe _ q4, af_coe _ q4, T_coe]; push_cast; ring
 lemma a2_T (z : ℍ) : a2 (ModularGroup.T • z) = a3 z := by
-  refine mob 1 0 0 1 (by norm_num) ?_
+  refine mob 1 0 0 1 ?_
   rw [af_coe _ q4, af_coe _ q4, T_coe]; push_cast; ring
 lemma a3_T (z : ℍ) : a3 (ModularGroup.T • z) = a0 z := by
-  refine mob 1 1 0 1 (by norm_num) ?_
+  refine mob 1 1 0 1 ?_
   rw [af_coe _ q4, af_coe _ q4, T_coe]; push_cast; ring
 lemma a4_T (z : ℍ) : a4 (ModularGroup.T • z) = a4 z := by
-  refine mob 1 4 0 1 (by norm_num) ?_
+  refine mob 1 4 0 1 ?_
   rw [af_coe _ p4, af_coe _ p4, T_coe]; push_cast; ring
 lemma ah_T (z : ℍ) : ah (ModularGroup.T • z) = ah z := by
-  refine mob 1 1 0 1 (by norm_num) ?_
+  refine mob 1 1 0 1 ?_
   rw [af_coe _ one_pos, af_coe _ one_pos, T_coe]; push_cast; ring
 
 lemma a0_S (z : ℍ) : a0 (ModularGroup.S • z) = a4 z := by
-  refine mob 0 (-1) 1 0 (by norm_num) ?_
+  refine mob 0 (-1) 1 0 ?_
   have hz : (z : ℂ) ≠ 0 := z.ne_zero
   rw [af_coe _ q4, af_coe _ p4, S_coe]; push_cast; field_simp; ring
 lemma a4_S (z : ℍ) : a4 (ModularGroup.S • z) = a0 z := by
-  refine mob 0 (-1) 1 0 (by norm_num) ?_
+  refine mob 0 (-1) 1 0 ?_
   have hz : (z : ℂ) ≠ 0 := z.ne_zero
   rw [af_coe _ q4, af_coe _ p4, S_coe]; push_cast; field_simp; ring
 lemma a1_S (z : ℍ) : a1 (ModularGroup.S • z) = a3 z := by
-  refine mob 1 (-1) 4 (-3) (by norm_num) ?_
+  refine mob 1 (-1) 4 (-3) ?_
   have hz : (z : ℂ) ≠ 0 := z.ne_zero
   rw [af_coe _ q4, af_coe _ q4, S_coe]; push_cast; field_simp; ring
 lemma a3_S (z : ℍ) : a3 (ModularGroup.S • z) = a1 z := by
-  refine mob 3 (-1) 4 (-1) (by norm_num) ?_
+  refine mob 3 (-1) 4 (-1) ?_
   have hz : (z : ℂ) ≠ 0 := z.ne_zero
   rw [af_coe _ q4, af_coe _ q4, S_coe]; push_cast; field_simp; ring
 lemma a2_S (z : ℍ) : a2 (ModularGroup.S • z) = ah z := by
-  refine mob 1 (-1) 2 (-1) (by norm_num) ?_
+  refine mob 1 (-1) 2 (-1) ?_
   have hz : (z : ℂ) ≠ 0 := z.ne_zero
   rw [af_coe _ q4, af_coe _ one_pos, S_coe]; push_cast; field_simp; ring
 lemma ah_S (z : ℍ) : ah (ModularGroup.S • z) = a2 z := by
-  refine mob 1 (-1) 2 (-1) (by norm_num) ?_
+  refine mob 1 (-1) 2 (-1) ?_
   have hz : (z : ℂ) ≠ 0 := z.ne_zero
   rw [af_coe _ q4, af_coe _ one_pos, S_coe]; push_cast; field_simp; ring
 
@@ -2099,12 +2079,6 @@ lemma D_sum (u v : ℝ → ℝ≥0∞) (c r : ℤ) : ∑' k : ℤ, D H u v c (r 
   congr 1; ext z
   rw [tm_T, hH, ModularGroup.im_T_zpow_smul]
 
-lemma XX_per (u v : ℝ → ℝ≥0∞) (c r k : ℤ) : XX H u v c (r + c * k) = XX H u v c r := by
-  unfold XX
-  rw [← smul_lint (fun z => H z * u z.im * tm v (c, r) z) (ModularGroup.T ^ k)]
-  congr 1; ext z
-  rw [tm_T, hH, ModularGroup.im_T_zpow_smul]
-
 lemma XX_symm (u v : ℝ → ℝ≥0∞) (g : SL(2, ℤ)) : XX H u v (g 1 0) (g 1 1) = XX H v u (g 1 0) (-(g 0 0)) := by
   unfold XX
   have key : ∀ (v : ℝ → ℝ≥0∞) (g : SL(2, ℤ)) (z : ℍ), tm v (g 1 0, g 1 1) z = v (g • z).im := by
@@ -2516,7 +2490,7 @@ lemma Sint_eq (t : ℝ) : Sint t = ∫⁻ z in Str 0, ENNReal.ofReal (G z / E z)
   · obtain ⟨M, hM⟩ := G_dat
     exact hM.div.nn z
 
-lemma rel {t : ℝ} (ht : 0 < t) : Vol + Sint (1 / t) = ENNReal.ofReal t * Vol + ENNReal.ofReal t * Sint t := by
+lemma rel {t : ℝ} (ht : 0 < t := by norm_num) : Vol + Sint (1 / t) = ENNReal.ofReal t * Vol + ENNReal.ofReal t * Sint t := by
   have him : Measurable fun z : ℍ => z.im := UpperHalfPlane.continuous_im.measurable
   have hw : Measurable fun z : ℍ => ENNReal.ofReal (w z.im) := (w_cont.measurable.comp him).ennreal_ofReal
   have hK : Measurable fun z : ℍ => ENNReal.ofReal (G z / E z) * ENNReal.ofReal (w z.im) := GE_meas.mul hw
@@ -2985,16 +2959,6 @@ lemma Maj.pow_X (n : ℕ) : Maj (X ^ n) (X ^ n) := by
 
 lemma Maj.one : Maj 1 1 := by simpa using Maj.pow_X 0
 
-lemma Maj.one_sub (n : ℕ) : Maj (1 - X ^ n) (1 + X ^ n) := by
-  intro k
-  rw [Polynomial.coeff_sub, Polynomial.coeff_add]
-  have h1 := Maj.one k
-  have h2 := Maj.pow_X n k
-  push_cast
-  exact (abs_sub _ _).trans (add_le_add h1 h2)
-
-
-
 lemma Maj.sub_one {u : Polynomial ℤ} {v : Polynomial ℝ} (h : Maj u v) : Maj (1 - u) (1 + v) := by
   intro k
   rw [Polynomial.coeff_sub, Polynomial.coeff_add]
@@ -3032,8 +2996,6 @@ lemma geo_le {r : ℝ} (h0 : 0 < r) (h1 : r < 1) (N : ℕ) : ∑ m ∈ Icc 1 N, 
   have hs := (summable_geometric_of_lt_one h0.le h1)
   have := hs.sum_le_tsum (Icc 1 N) fun k _ => by positivity
   rwa [tsum_geometric_of_lt_one h0.le h1, ← one_div] at this
-
-
 
 lemma QN_bd (p q r : ℕ) {ρ : ℝ} (h0 : 0 < ρ) (h1 : ρ < 1) : ∃ B : ℝ, ∀ N, (QN p q r N).eval ρ ≤ B := by
   refine ⟨Real.exp ((p + q + r : ℕ) * (1 / (1 - ρ))), fun N => ?_⟩
@@ -3215,8 +3177,6 @@ lemma parseval (c : ℕ → ℂ) (hc : Summable fun n => ‖c n‖) :
   rw [intervalIntegral.integral_ofReal] at h2
   have h3 := (Complex.hasSum_ofReal).1 h2
   exact h3.tsum_eq.symm
-
-
 
 /-- circle average -/
 noncomputable def val (p q r : ℕ) (ζ : ℂ) : ℝ := ‖Eul ζ ^ p * Eul (-ζ) ^ q * Eul (ζ ^ 4) ^ r‖ ^ 2
@@ -3508,11 +3468,6 @@ lemma ss_sq (u : ℝ) : ss u ^ 2 = 1 + u ^ 2 / 4 := Real.sq_sqrt (by positivity)
 
 lemma ss_pos (u : ℝ) : 0 < ss u := Real.sqrt_pos.2 (by positivity)
 
-lemma one_le_ss (u : ℝ) : 1 ≤ ss u := by
-  have h1 := ss_sq u
-  have h2 := ss_pos u
-  nlinarith [sq_nonneg u]
-
 lemma ss_gt (u : ℝ) : 0 < u / 2 + ss u := by
   have h1 := ss_sq u
   have h2 := ss_pos u
@@ -3522,12 +3477,6 @@ lemma ss_gt (u : ℝ) : 0 < u / 2 + ss u := by
     rw [← neg_sq (u / 2)]
     exact pow_le_pow_left₀ h2.le (by linarith) 2
   nlinarith
-
-lemma ss_gt' (u : ℝ) : 0 < ss u - u / 2 := by
-  have := ss_gt (-u)
-  unfold ss at this ⊢
-  rw [neg_sq] at this
-  linarith
 
 noncomputable def fs (u : ℝ) : ℝ := (u / 2 + ss u) ^ 2
 
@@ -3985,7 +3934,7 @@ lemma Jf_int {r s : ℝ} (hr : 0 < r) (hs : 0 ≤ s) :
     have : 0 ≤ Real.pi * (s / y) := by positivity
     nlinarith
 
-lemma Jf_anti {r s s' : ℝ} (hr : 0 < r) (hs : 0 ≤ s) (h : s ≤ s') : Jf r s' ≤ Jf r s := by
+lemma Jf_anti {r s s' : ℝ} (hr : 0 < r) (h : s ≤ s') (hs : 0 ≤ s := by positivity) : Jf r s' ≤ Jf r s := by
   unfold Jf
   refine setIntegral_mono_on (Jf_int hr (hs.trans h)) (Jf_int hr hs) measurableSet_Ioi fun y (hy : 0 < y) => ?_
   refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (by positivity)
@@ -4008,7 +3957,7 @@ lemma Jf_K {c m : ℝ} (hc : 0 < c) (hm : 0 < m) : Jf (m / c) (m * c) = c ^ 5 * 
   ring
 
 /-- in terms of `r`, `s` -/
-lemma Jf_eq {r s : ℝ} (hr : 0 < r) (hs : 0 < s) : Jf r s = Real.sqrt (s / r) ^ 5 * Kf (2 * Real.pi * Real.sqrt (r * s)) := by
+lemma Jf_eq {r s : ℝ} (hr : 0 < r) (hs : 0 < s := by positivity) : Jf r s = Real.sqrt (s / r) ^ 5 * Kf (2 * Real.pi * Real.sqrt (r * s)) := by
   have hc : 0 < Real.sqrt (s / r) := Real.sqrt_pos.2 (by positivity)
   have hm : 0 < Real.sqrt (r * s) := Real.sqrt_pos.2 (by positivity)
   rw [← Jf_K hc hm]
@@ -4019,7 +3968,7 @@ lemma Jf_eq {r s : ℝ} (hr : 0 < r) (hs : 0 < s) : Jf r s = Real.sqrt (s / r) ^
 
 lemma Jf_ratio {r s : ℝ} (hr : 0 < r) (hs : 0 < s) :
     Jf r (16 * s) ≤ 512 * Real.exp (-(6 * Real.pi * Real.sqrt (r * s))) * Jf r s := by
-  rw [Jf_eq hr hs, Jf_eq hr (by positivity)]
+  rw [Jf_eq hr hs, Jf_eq hr]
   have h1 : Real.sqrt (16 * s / r) = 4 * Real.sqrt (s / r) := by
     rw [show 16 * s / r = 4 ^ 2 * (s / r) by ring, Real.sqrt_mul (by positivity), Real.sqrt_sq (by norm_num)]
   have h2 : Real.sqrt (r * (16 * s)) = 4 * Real.sqrt (r * s) := by
@@ -4043,17 +3992,17 @@ lemma hf_anti {z z' : ℝ} (h0 : 0 < z) (h : z ≤ z') : hf z' ≤ hf z := by
   have hpi := Real.pi_pos
   have key : ∀ z : ℝ, 0 < z → hf z = (2 * Real.pi) ^ 5 * Jf 1 ((z / (2 * Real.pi)) ^ 2) := by
     intro z hz
-    rw [Jf_eq one_pos (by positivity), div_one, one_mul, Real.sqrt_sq (by positivity)]
+    rw [Jf_eq one_pos, div_one, one_mul, Real.sqrt_sq (by positivity)]
     unfold hf
     rw [← mul_assoc, ← mul_pow, mul_div_cancel₀ _ (by positivity : (2 * Real.pi) ≠ 0)]
   rw [key z h0, key z' (h0.trans_le h)]
-  refine mul_le_mul_of_nonneg_left (Jf_anti one_pos (by positivity) ?_) (by positivity)
+  refine mul_le_mul_of_nonneg_left (Jf_anti one_pos ?_) (by positivity)
   gcongr
 
 lemma Jf_hf {r : ℝ} (hr : 0 < r) {k : ℝ} (hk : 0 < k) : Real.pi ^ 5 * Jf r (k ^ 2 / 2) =
     hf (Real.pi * k * Real.sqrt (2 * r)) / (32 * r ^ 5) := by
   have hpi := Real.pi_pos
-  rw [Jf_eq hr (by positivity)]
+  rw [Jf_eq hr]
   have e1 : Real.sqrt (r * (k ^ 2 / 2)) = k * Real.sqrt (2 * r) / 2 := by
     rw [show r * (k ^ 2 / 2) = (k / 2) ^ 2 * (2 * r) by ring, Real.sqrt_mul (by positivity), Real.sqrt_sq (by positivity)]
     ring
@@ -4153,7 +4102,7 @@ lemma AG_ofReal {y : ℝ} (hy : 0 < y) : ENNReal.ofReal (AG y) =
 
 noncomputable def jt (t : ℝ) (p : Fin 3 × ℕ) (k : ℕ) : ℝ≥0∞ := ENNReal.ofReal (Jf (rr p) (t * ((k : ℝ) + 1) ^ 2))
 
-lemma Sint_series {t : ℝ} (ht : 0 < t) : Sint t = ∑' p : Fin 3 × ℕ, ENNReal.ofReal (co p) * ∑' k : ℕ, jt t p k := by
+lemma Sint_series {t : ℝ} (ht : 0 < t := by norm_num) : Sint t = ∑' p : Fin 3 × ℕ, ENNReal.ofReal (co p) * ∑' k : ℕ, jt t p k := by
   have hpi := Real.pi_pos
   rw [Sint_AG]
   have e1 : ∫⁻ y in Set.Ioi (0 : ℝ), ENNReal.ofReal (AG y) * (kp t y * ENNReal.ofReal (1 / y ^ 2)) =
@@ -4189,7 +4138,7 @@ lemma Sint_series {t : ℝ} (ht : 0 < t) : Sint t = ∑' p : Fin 3 × ℕ, ENNRe
     refine (Measurable.tsum fun k => ?_).aemeasurable
     fun_prop
 
-lemma Sint_fin {t : ℝ} (ht : 0 < t) : Sint t ≠ ⊤ := by
+lemma Sint_fin {t : ℝ} (ht : 0 < t := by norm_num) : Sint t ≠ ⊤ := by
   obtain ⟨K, hK0, hK⟩ := tS_le
   have h := hK t ht
   intro htop
@@ -4198,14 +4147,14 @@ lemma Sint_fin {t : ℝ} (ht : 0 < t) : Sint t ≠ ⊤ := by
 
 lemma jt_anti {t t' : ℝ} (ht : 0 < t) (p : Fin 3 × ℕ) (k k' : ℕ) (h : t * ((k : ℝ) + 1) ^ 2 ≤ t' * ((k' : ℝ) + 1) ^ 2) :
     jt t' p k' ≤ jt t p k :=
-  ENNReal.ofReal_le_ofReal (Jf_anti (rr_posR p) (by positivity) h)
+  ENNReal.ofReal_le_ofReal (Jf_anti (rr_posR p) h)
 
 lemma jt_half (p : Fin 3 × ℕ) (k : ℕ) : jt 2 p k = jt (1 / 2) p (2 * k + 1) := by
   unfold jt
   congr 2
   push_cast; ring
 
-lemma jt_half_anti (p : Fin 3 × ℕ) {k k' : ℕ} (h : k ≤ k') : jt (1 / 2) p k' ≤ jt (1 / 2) p k := by
+lemma jt_half_anti (p : Fin 3 × ℕ) {k k' : ℕ} (h : k ≤ k' := by omega) : jt (1 / 2) p k' ≤ jt (1 / 2) p k := by
   refine jt_anti (by norm_num) p k k' ?_
   have : (k : ℝ) ≤ k' := by exact_mod_cast h
   gcongr
@@ -4220,7 +4169,7 @@ lemma Tp_split (p : Fin 3 × ℕ) : Tp p = ∑' k : ℕ, jt (1 / 2) p (2 * k) + 
 lemma row_ge (p : Fin 3 × ℕ) : 2 * Up p ≤ Tp p := by
   rw [Tp_split, two_mul]
   refine add_le_add ?_ le_rfl
-  exact ENNReal.tsum_le_tsum fun k => jt_half_anti p (by omega)
+  exact ENNReal.tsum_le_tsum fun k => jt_half_anti p
 
 noncomputable def jr (p : Fin 3 × ℕ) (k : ℕ) : ℝ := Jf (rr p) (1 / 2 * ((k : ℝ) + 1) ^ 2)
 
@@ -4236,7 +4185,7 @@ lemma row_ge2 (p : Fin 3 × ℕ) (d : ℝ) (h0 : 0 ≤ d) (hd : d + jr p 1 ≤ j
   refine add_le_add ?_ le_rfl
   unfold Up
   rw [shift1 (fun k => jt (1 / 2) p (2 * k)), shift1 (fun k => jt (1 / 2) p (2 * k + 1)), ← add_assoc]
-  refine add_le_add ?_ (ENNReal.tsum_le_tsum fun k => jt_half_anti p (by omega))
+  refine add_le_add ?_ (ENNReal.tsum_le_tsum fun k => jt_half_anti p)
   rw [jt_jr, jt_jr, ← ENNReal.ofReal_add h0 (jr_nonneg _ _)]
   exact ENNReal.ofReal_le_ofReal hd
 
@@ -4248,7 +4197,7 @@ lemma row_ge4 (p : Fin 3 × ℕ) (d : ℝ) (h0 : 0 ≤ d) (hd : d + jr p 1 + jr 
   rw [shift1 (fun k => jt (1 / 2) p (2 * k)), shift1 (fun k => jt (1 / 2) p (2 * k + 1)),
     shift1 (fun k => jt (1 / 2) p (2 * (k + 1))), shift1 (fun k => jt (1 / 2) p (2 * (k + 1) + 1)),
     ← add_assoc, ← add_assoc, ← add_assoc]
-  refine add_le_add ?_ (ENNReal.tsum_le_tsum fun k => jt_half_anti p (by omega))
+  refine add_le_add ?_ (ENNReal.tsum_le_tsum fun k => jt_half_anti p)
   simp only [mul_zero, zero_add, mul_one, jt_jr]
   rw [← ENNReal.ofReal_add h0 (jr_nonneg _ _), ← ENNReal.ofReal_add (add_nonneg h0 (jr_nonneg _ _)) (jr_nonneg _ _),
     ← ENNReal.ofReal_add (jr_nonneg _ _) (jr_nonneg _ _)]
@@ -4258,7 +4207,7 @@ lemma row_le1 (p : Fin 3 × ℕ) : Tp p ≤ ENNReal.ofReal (jr p 0) + 2 * Up p :
   rw [Tp_split, two_mul, ← add_assoc]
   refine add_le_add ?_ le_rfl
   rw [shift1 (fun k => jt (1 / 2) p (2 * k))]
-  refine add_le_add le_rfl (ENNReal.tsum_le_tsum fun k => jt_half_anti p (by omega))
+  refine add_le_add le_rfl (ENNReal.tsum_le_tsum fun k => jt_half_anti p)
 
 lemma row_le3 (p : Fin 3 × ℕ) (d : ℝ) (hd : jr p 0 + jr p 2 ≤ d + jr p 1) (h0 : 0 ≤ d) :
     Tp p ≤ ENNReal.ofReal d + 2 * Up p := by
@@ -4267,21 +4216,21 @@ lemma row_le3 (p : Fin 3 × ℕ) (d : ℝ) (hd : jr p 0 + jr p 2 ≤ d + jr p 1)
   unfold Up
   rw [shift1 (fun k => jt (1 / 2) p (2 * k)), shift1 (fun k => jt (1 / 2) p (2 * k + 1)),
     shift1 (fun k => jt (1 / 2) p (2 * (k + 1))), ← add_assoc, ← add_assoc]
-  refine add_le_add ?_ (ENNReal.tsum_le_tsum fun k => jt_half_anti p (by omega))
+  refine add_le_add ?_ (ENNReal.tsum_le_tsum fun k => jt_half_anti p)
   simp only [mul_zero, zero_add, mul_one, jt_jr]
   rw [← ENNReal.ofReal_add h0 (jr_nonneg _ _), ← ENNReal.ofReal_add (jr_nonneg _ _) (jr_nonneg _ _)]
   exact ENNReal.ofReal_le_ofReal hd
 
-lemma Sint_half : Sint (1 / 2) = ∑' p, ENNReal.ofReal (co p) * Tp p := Sint_series (by norm_num)
+lemma Sint_half : Sint (1 / 2) = ∑' p, ENNReal.ofReal (co p) * Tp p := Sint_series
 
 lemma Sint_two : Sint 2 = ∑' p, ENNReal.ofReal (co p) * Up p := by
-  rw [Sint_series (by norm_num)]
+  rw [Sint_series]
   refine tsum_congr fun p => ?_
   congr 1
   exact tsum_congr fun k => jt_half p k
 
 lemma Vol_rel : Sint (1 / 2) = Vol + 2 * Sint 2 := by
-  have h := rel (t := 2) (by norm_num)
+  have h := rel (t := 2)
   have e : ENNReal.ofReal 2 = 2 := by norm_num
   rw [e, two_mul Vol, add_assoc] at h
   exact (ENNReal.add_right_inj Vol_fin).1 h
@@ -4291,7 +4240,7 @@ theorem Vol_lower (I : Finset (Fin 3 × ℕ)) (d : Fin 3 × ℕ → ℝ) (hd : �
     (h : ∀ p ∈ I, ENNReal.ofReal (d p) + 2 * Up p ≤ Tp p) :
     ENNReal.ofReal (∑ p ∈ I, co p * d p) ≤ Vol := by
   classical
-  have h2 : Sint 2 ≠ ⊤ := Sint_fin (by norm_num)
+  have h2 : Sint 2 ≠ ⊤ := Sint_fin
   have h1 : ENNReal.ofReal (∑ p ∈ I, co p * d p) + 2 * Sint 2 ≤ Sint (1 / 2) := by
     rw [Sint_half, Sint_two, ENNReal.ofReal_sum_of_nonneg fun p hp => mul_nonneg (co_nonneg p) (hd p hp)]
     have e : ∑ p ∈ I, ENNReal.ofReal (co p * d p) = ∑' p, if p ∈ I then ENNReal.ofReal (co p * d p) else 0 := by
@@ -4315,7 +4264,7 @@ theorem Vol_upper (I : Finset (Fin 3 × ℕ)) (d : Fin 3 × ℕ → ℝ) (hd : �
     (hI : ∀ p ∉ I, 512 * Real.exp (-(6 * Real.pi * Real.sqrt (rr p * (1 / 32)))) ≤ ρ) :
     Vol ≤ ENNReal.ofReal (∑ p ∈ I, co p * d p) + ENNReal.ofReal ρ * Sint (1 / 32) := by
   classical
-  have h2 : Sint 2 ≠ ⊤ := Sint_fin (by norm_num)
+  have h2 : Sint 2 ≠ ⊤ := Sint_fin
   have h1 : Sint (1 / 2) ≤ ENNReal.ofReal (∑ p ∈ I, co p * d p) + ENNReal.ofReal ρ * Sint (1 / 32) + 2 * Sint 2 := by
     rw [Sint_half, Sint_two, Sint_series (by norm_num : (0 : ℝ) < 1 / 32),
       ENNReal.ofReal_sum_of_nonneg fun p hp => mul_nonneg (co_nonneg p) (hd p hp)]
@@ -4384,7 +4333,7 @@ lemma Sint_tail : Sint (1 / 32) ≤ 33 * Vol := by
     have hk : (0 : ℝ) < 2 * ((k : ℝ) + 1) ^ 2 := by positivity
     have h4 := Jf_ratio (rr_posR p) hk
     rw [show (32 : ℝ) * ((k : ℝ) + 1) ^ 2 = 16 * (2 * ((k : ℝ) + 1) ^ 2) by ring]
-    refine h4.trans (mul_le_mul ?_ (Jf_anti (rr_posR p) (by positivity) (by nlinarith [sq_nonneg ((k : ℝ) + 1)])) (Jf_nonneg _ _) (by norm_num))
+    refine h4.trans (mul_le_mul ?_ (Jf_anti (rr_posR p) (by nlinarith [sq_nonneg ((k : ℝ) + 1)])) (Jf_nonneg _ _) (by norm_num))
     refine le_trans ?_ hε
     have hm : Real.sqrt 2 ≤ Real.sqrt (rr p * (2 * ((k : ℝ) + 1) ^ 2)) := by
       apply Real.sqrt_le_sqrt
@@ -4394,9 +4343,9 @@ lemma Sint_tail : Sint (1 / 32) ≤ 33 * Vol := by
         nlinarith
       nlinarith
     gcongr
-  have h := rel (t := 32) (by norm_num)
-  have hf : Sint (1 / 32) ≠ ⊤ := Sint_fin (by norm_num)
-  have hf' : Sint 32 ≠ ⊤ := Sint_fin (by norm_num)
+  have h := rel (t := 32)
+  have hf : Sint (1 / 32) ≠ ⊤ := Sint_fin
+  have hf' : Sint 32 ≠ ⊤ := Sint_fin
   have hV := Vol_fin
   -- to reals
   obtain ⟨v, hv⟩ : ∃ x : NNReal, Vol = (x : ℝ≥0∞) := ⟨(Vol).toNNReal, (ENNReal.coe_toNNReal hV).symm⟩
@@ -4891,7 +4840,7 @@ lemma alL_rep (N p q r m : ℕ) : Rep N (alL N p q r m) (PN p q r m) := by
     rw [prod_Icc_succ_top (by omega)]
     exact phL_rep ih p q r (m + 1)
 
-lemma Cf_val (N p q r n : ℕ) (hn : n < N) : Cf p q r n = (alL N p q r N).getD n 0 := by
+lemma Cf_val (N p q r n : ℕ) (hn : n < N := by norm_num) : Cf p q r n = (alL N p q r N).getD n 0 := by
   rw [alL_rep N p q r N n hn]
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_lt hn
   rw [add_assoc, PN_stable]
@@ -4950,8 +4899,8 @@ lemma exp_hi {z E q : ℝ} (hz : 0 < z) (hq0 : 0 < q) (hq : q ≤ tL (z / 64)) (
     _ = 1 / q ^ 64 := (one_div _).symm
     _ ≤ E := by rw [div_le_iff₀ hq1]; exact hE
 
-lemma hf_lo {z E q s L : ℝ} (hz : 0 < z) (hz1 : z ≤ 64) (hq : tU (z / 64) ≤ q) (hE0 : 0 ≤ E) (hE : E * q ^ 64 ≤ 1)
-    (hs : 0 ≤ s) (hs2 : s ^ 2 * z ≤ 6.283185) (hP : 0 ≤ PL (1 / z)) (hL : L ≤ z ^ 5 * (E * (s * PL (1 / z)))) : L ≤ hf z := by
+lemma hf_lo {z E q s L : ℝ} (hz : 0 < z := by norm_num) (hz1 : z ≤ 64 := by norm_num) (hq : tU (z / 64) ≤ q := by norm_num [tU, tL]) (hE0 : 0 ≤ E := by norm_num) (hE : E * q ^ 64 ≤ 1 := by norm_num)
+    (hs : 0 ≤ s := by norm_num) (hs2 : s ^ 2 * z ≤ 6.283185 := by norm_num) (hP : 0 ≤ PL (1 / z) := by norm_num [PL]) (hL : L ≤ z ^ 5 * (E * (s * PL (1 / z))) := by norm_num [PL]) : L ≤ hf z := by
   have hpi := Real.pi_gt_d20
   have h1 := exp_lo hz hz1 hq hE
   have h2 : s ≤ Real.sqrt (2 * Real.pi / z) := by
@@ -4963,8 +4912,8 @@ lemma hf_lo {z E q s L : ℝ} (hz : 0 < z) (hz1 : z ≤ 64) (hq : tU (z / 64) �
   refine le_trans ?_ (Kf_lower hz)
   gcongr
 
-lemma hf_up {z E q s U : ℝ} (hz : 0 < z) (hq0 : 0 < q) (hq : q ≤ tL (z / 64)) (hE : 1 ≤ E * q ^ 64) (hE0 : 0 ≤ E)
-    (hs : 0 ≤ s) (hs2 : 6.283186 ≤ s ^ 2 * z) (hP : 0 ≤ PU (1 / z)) (hU : z ^ 5 * (E * (s * PU (1 / z))) ≤ U) : hf z ≤ U := by
+lemma hf_up {z E q s U : ℝ} (hz : 0 < z := by norm_num) (hq0 : 0 < q := by norm_num) (hq : q ≤ tL (z / 64) := by norm_num [tL]) (hE : 1 ≤ E * q ^ 64 := by norm_num) (hE0 : 0 ≤ E := by norm_num)
+    (hs : 0 ≤ s := by norm_num) (hs2 : 6.283186 ≤ s ^ 2 * z := by norm_num) (hP : 0 ≤ PU (1 / z) := by norm_num [PU]) (hU : z ^ 5 * (E * (s * PU (1 / z))) ≤ U := by norm_num [PU]) : hf z ≤ U := by
   have hpi := Real.pi_lt_d20
   have h1 := exp_hi hz hq0 hq hE
   have h2 : Real.sqrt (2 * Real.pi / z) ≤ s := by
@@ -4976,7 +4925,7 @@ lemma hf_up {z E q s U : ℝ} (hz : 0 < z) (hq0 : 0 < q) (hq : q ≤ tL (z / 64)
   refine (Kf_upper hz).trans ?_
   gcongr
 
-lemma lo_z {k r zp w L : ℝ} (hk : 0 < k) (hr : 0 < r) (hw : 0 ≤ w) (hw2 : 2 * r ≤ w ^ 2 ∧ k * 3.1415927 * w ≤ zp) (h : L ≤ hf zp) :
+lemma lo_z {k r zp w L : ℝ} (h : L ≤ hf zp) (hk : 0 < k := by norm_num) (hr : 0 < r := by norm_num) (hw : 0 ≤ w := by norm_num) (hw2 : 2 * r ≤ w ^ 2 ∧ k * 3.1415927 * w ≤ zp := by norm_num) :
     L ≤ hf (Real.pi * k * Real.sqrt (2 * r)) := by
   have hpi := Real.pi_lt_d20
   have hpi0 := Real.pi_pos
@@ -4987,7 +4936,7 @@ lemma lo_z {k r zp w L : ℝ} (hk : 0 < k) (hr : 0 < r) (hw : 0 ≤ w) (hw2 : 2 
   calc Real.pi * k * Real.sqrt (2 * r) = k * Real.pi * Real.sqrt (2 * r) := by ring
     _ ≤ k * 3.1415927 * w := by gcongr
 
-lemma up_z {k r zm w U : ℝ} (hk : 0 < k) (hr : 0 < r) (hw : 0 ≤ w ∧ 0 < zm) (hw2 : w ^ 2 ≤ 2 * r ∧ zm ≤ k * 3.1415926 * w) (h : hf zm ≤ U) :
+lemma up_z {k r zm w U : ℝ} (h : hf zm ≤ U) (hk : 0 < k := by norm_num) (hr : 0 < r := by norm_num) (hw : 0 ≤ w ∧ 0 < zm := by norm_num) (hw2 : w ^ 2 ≤ 2 * r ∧ zm ≤ k * 3.1415926 * w := by norm_num) :
     hf (Real.pi * k * Real.sqrt (2 * r)) ≤ U := by
   have hpi := Real.pi_gt_d20
   have h1 : w ≤ Real.sqrt (2 * r) := by rw [Real.le_sqrt hw.1 (by positivity)]; exact hw2.1
@@ -4998,275 +4947,220 @@ lemma up_z {k r zm w U : ℝ} (hk : 0 < k) (hr : 0 < r) (hw : 0 ≤ w ∧ 0 < zm
     _ = _ := by ring
 
 lemma lo_1_1 : ((1313099 / 5000) : ℝ) ≤ hf (Real.pi * 1 * Real.sqrt (2 * 1)) := by
-  refine lo_z (zp := (444289 / 100000)) (w := (141421357 / 100000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_lo (E := (11761897 / 1000000000)) (q := (1339858093 / 1250000000)) (s := (59460307 / 50000000)) (by norm_num) (by norm_num) (by norm_num [tU, tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PL]) (by norm_num [PL])
+  refine lo_z (zp := (444289 / 100000)) (w := (141421357 / 100000000)) ?_
+  refine hf_lo (E := (11761897 / 1000000000)) (q := (1339858093 / 1250000000)) (s := (59460307 / 50000000))
 
 lemma up_1_2 : hf (Real.pi * 2 * Real.sqrt (2 * 1)) ≤ ((294601 / 12500) : ℝ) := by
-  refine up_z (zm := (27768 / 3125)) (w := (35355339 / 25000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (27669 / 200000000)) (q := (2872350637 / 2500000000)) (s := (42044837 / 50000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (27768 / 3125)) (w := (35355339 / 25000000)) ?_
+  refine hf_up (E := (27669 / 200000000)) (q := (2872350637 / 2500000000)) (s := (42044837 / 50000000))
 
 lemma lo_2_1 : ((26877 / 250) : ℝ) ≤ hf (Real.pi * 1 * Real.sqrt (2 * 2)) := by
-  refine lo_z (zp := (628319 / 100000)) (w := (2 / 1)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_lo (E := (18674339 / 10000000000)) (q := (5515778241 / 5000000000)) (s := (2499999 / 2500000)) (by norm_num) (by norm_num) (by norm_num [tU, tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PL]) (by norm_num [PL])
+  refine lo_z (zp := (628319 / 100000)) (w := (2 / 1)) ?_
+  refine hf_lo (E := (18674339 / 10000000000)) (q := (5515778241 / 5000000000)) (s := (2499999 / 2500000))
 
 lemma up_2_2 : hf (Real.pi * 2 * Real.sqrt (2 * 2)) ≤ ((1975259 / 1000000) : ℝ) := by
-  refine up_z (zm := (314159 / 25000)) (w := (2 / 1)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (17436897 / 5000000000000)) (q := (3042380009 / 2500000000)) (s := (8838839 / 12500000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (314159 / 25000)) (w := (2 / 1)) ?_
+  refine hf_up (E := (17436897 / 5000000000000)) (q := (3042380009 / 2500000000)) (s := (8838839 / 12500000))
 
 lemma lo_3_1 : ((38909 / 800) : ℝ) ≤ hf (Real.pi * 1 * Real.sqrt (2 * 3)) := by
-  refine lo_z (zp := (76953 / 10000)) (w := (9797959 / 4000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_lo (E := (45496047 / 100000000000)) (q := (11277664261 / 10000000000)) (s := (705939 / 781250)) (by norm_num) (by norm_num) (by norm_num [tU, tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PL]) (by norm_num [PL])
+  refine lo_z (zp := (76953 / 10000)) (w := (9797959 / 4000000)) ?_
+  refine hf_lo (E := (45496047 / 100000000000)) (q := (11277664261 / 10000000000)) (s := (705939 / 781250))
 
 lemma up_3_2 : hf (Real.pi * 2 * Real.sqrt (2 * 3)) ≤ ((154763 / 625000) : ℝ) := by
-  refine up_z (zm := (1539059 / 100000)) (w := (122474487 / 50000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (2587389 / 12500000000000)) (q := (6359284563 / 5000000000)) (s := (63894331 / 100000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (1539059 / 100000)) (w := (122474487 / 50000000)) ?_
+  refine hf_up (E := (2587389 / 12500000000000)) (q := (6359284563 / 5000000000)) (s := (63894331 / 100000000))
 
 lemma lo_5_1 : ((240203 / 20000) : ℝ) ≤ hf (Real.pi * 1 * Real.sqrt (2 * 5)) := by
-  refine lo_z (zp := (993459 / 100000)) (w := (316227767 / 100000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_lo (E := (12117203 / 250000000000)) (q := (1167924181 / 1000000000)) (s := (79527063 / 100000000)) (by norm_num) (by norm_num) (by norm_num [tU, tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PL]) (by norm_num [PL])
+  refine lo_z (zp := (993459 / 100000)) (w := (316227767 / 100000000)) ?_
+  refine hf_lo (E := (12117203 / 250000000000)) (q := (1167924181 / 1000000000)) (s := (79527063 / 100000000))
 
 lemma up_5_2 : hf (Real.pi * 2 * Real.sqrt (2 * 5)) ≤ ((7493037 / 1000000000) : ℝ) := by
-  refine up_z (zm := (1986917 / 100000)) (w := (158113883 / 50000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (1468281 / 625000000000000)) (q := (13640466771 / 10000000000)) (s := (11246829 / 20000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (1986917 / 100000)) (w := (158113883 / 50000000)) ?_
+  refine hf_up (E := (1468281 / 625000000000000)) (q := (13640466771 / 10000000000)) (s := (11246829 / 20000000))
 
 lemma lo_6_1 : ((6375607 / 1000000) : ℝ) ≤ hf (Real.pi * 1 * Real.sqrt (2 * 6)) := by
-  refine lo_z (zp := (27207 / 2500)) (w := (173205081 / 50000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_lo (E := (18778461 / 1000000000000)) (q := (1481695887 / 1250000000)) (s := (75983553 / 100000000)) (by norm_num) (by norm_num) (by norm_num [tU, tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PL]) (by norm_num [PL])
+  refine lo_z (zp := (27207 / 2500)) (w := (173205081 / 50000000)) ?_
+  refine hf_lo (E := (18778461 / 1000000000000)) (q := (1481695887 / 1250000000)) (s := (75983553 / 100000000))
 
 lemma up_6_2 : hf (Real.pi * 2 * Real.sqrt (2 * 6)) ≤ ((805279 / 500000000) : ℝ) := by
-  refine up_z (zm := (2176559 / 100000)) (w := (346410161 / 100000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (35263423 / 100000000000000000)) (q := (14050703047 / 10000000000)) (s := (53728503 / 100000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (2176559 / 100000)) (w := (346410161 / 100000000)) ?_
+  refine hf_up (E := (35263423 / 100000000000000000)) (q := (14050703047 / 10000000000)) (s := (53728503 / 100000000))
 
 lemma lo_7_1 : ((109333 / 31250) : ℝ) ≤ hf (Real.pi * 1 * Real.sqrt (2 * 7)) := by
-  refine lo_z (zp := (1175477 / 100000)) (w := (374165739 / 100000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_lo (E := (78517823 / 10000000000000)) (q := (12016171581 / 10000000000)) (s := (36555511 / 50000000)) (by norm_num) (by norm_num) (by norm_num [tU, tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PL]) (by norm_num [PL])
+  refine lo_z (zp := (1175477 / 100000)) (w := (374165739 / 100000000)) ?_
+  refine hf_lo (E := (78517823 / 10000000000000)) (q := (12016171581 / 10000000000)) (s := (36555511 / 50000000))
 
 lemma up_7_2 : hf (Real.pi * 2 * Real.sqrt (2 * 7)) ≤ ((478369 / 1250000000) : ℝ) := by
-  refine up_z (zm := (293869 / 12500)) (w := (187082869 / 50000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (61651743 / 1000000000000000000)) (q := (14438833347 / 10000000000)) (s := (25848663 / 50000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (293869 / 12500)) (w := (187082869 / 50000000)) ?_
+  refine hf_up (E := (61651743 / 1000000000000000000)) (q := (14438833347 / 10000000000)) (s := (25848663 / 50000000))
 
 lemma lo_9_1 : ((9129 / 8000) : ℝ) ≤ hf (Real.pi * 1 * Real.sqrt (2 * 9)) := by
-  refine lo_z (zp := (266573 / 20000)) (w := (424264069 / 100000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_lo (E := (4067999 / 2500000000000)) (q := (12315335191 / 10000000000)) (s := (686589 / 1000000)) (by norm_num) (by norm_num) (by norm_num [tU, tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PL]) (by norm_num [PL])
+  refine lo_z (zp := (266573 / 20000)) (w := (424264069 / 100000000)) ?_
+  refine hf_lo (E := (4067999 / 2500000000000)) (q := (12315335191 / 10000000000)) (s := (686589 / 1000000))
 
 lemma up_9_2 : hf (Real.pi * 2 * Real.sqrt (2 * 9)) ≤ ((2726577 / 100000000000) : ℝ) := by
-  refine up_z (zm := (2665729 / 100000)) (w := (106066017 / 25000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (10343 / 3906250000000000)) (q := (15166745479 / 10000000000)) (s := (48549187 / 100000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (2665729 / 100000)) (w := (106066017 / 25000000)) ?_
+  refine hf_up (E := (10343 / 3906250000000000)) (q := (15166745479 / 10000000000)) (s := (48549187 / 100000000))
 
 lemma lo_10_1 : ((6734983 / 10000000) : ℝ) ≤ hf (Real.pi * 1 * Real.sqrt (2 * 10)) := by
-  refine lo_z (zp := (351241 / 25000)) (w := (111803399 / 25000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_lo (E := (39562969 / 50000000000000)) (q := (389214301 / 312500000)) (s := (66874003 / 100000000)) (by norm_num) (by norm_num) (by norm_num [tU, tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PL]) (by norm_num [PL])
+  refine lo_z (zp := (351241 / 25000)) (w := (111803399 / 25000000)) ?_
+  refine hf_lo (E := (39562969 / 50000000000000)) (q := (389214301 / 312500000)) (s := (66874003 / 100000000))
 
 lemma up_10_2 : hf (Real.pi * 2 * Real.sqrt (2 * 10)) ≤ ((7987699 / 1000000000000) : ℝ) := by
-  refine up_z (zm := (112397 / 4000)) (w := (89442719 / 20000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (31305557 / 50000000000000000000)) (q := (1551234023 / 1000000000)) (s := (47287091 / 100000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (112397 / 4000)) (w := (89442719 / 20000000)) ?_
+  refine hf_up (E := (31305557 / 50000000000000000000)) (q := (1551234023 / 1000000000)) (s := (47287091 / 100000000))
 
 lemma lo_14_1 : ((9653769 / 100000000) : ℝ) ≤ hf (Real.pi * 1 * Real.sqrt (2 * 14)) := by
-  refine lo_z (zp := (13299 / 800)) (w := (529150263 / 100000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_lo (E := (60311079 / 1000000000000000)) (q := (12966008299 / 10000000000)) (s := (12295761 / 20000000)) (by norm_num) (by norm_num) (by norm_num [tU, tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PL]) (by norm_num [PL])
+  refine lo_z (zp := (13299 / 800)) (w := (529150263 / 100000000)) ?_
+  refine hf_lo (E := (60311079 / 1000000000000000)) (q := (12966008299 / 10000000000)) (s := (12295761 / 20000000))
 
 lemma up_14_2 : hf (Real.pi * 2 * Real.sqrt (2 * 14)) ≤ ((463243 / 5000000000000) : ℝ) := by
-  refine up_z (zm := (3324749 / 100000)) (w := (264575131 / 50000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (36374821 / 10000000000000000000000)) (q := (2101466637 / 1250000000)) (s := (43472091 / 100000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (3324749 / 100000)) (w := (264575131 / 50000000)) ?_
+  refine hf_up (E := (36374821 / 10000000000000000000000)) (q := (2101466637 / 1250000000)) (s := (43472091 / 100000000))
 
 lemma lo_15_1 : ((122903 / 2000000) : ℝ) ≤ hf (Real.pi * 1 * Real.sqrt (2 * 15)) := by
-  refine lo_z (zp := (860361 / 50000)) (w := (273861279 / 50000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_lo (E := (16825551 / 500000000000000)) (q := (13084756223 / 10000000000)) (s := (60427491 / 100000000)) (by norm_num) (by norm_num) (by norm_num [tU, tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PL]) (by norm_num [PL])
+  refine lo_z (zp := (860361 / 50000)) (w := (273861279 / 50000000)) ?_
+  refine hf_lo (E := (16825551 / 500000000000000)) (q := (13084756223 / 10000000000)) (s := (60427491 / 100000000))
 
 lemma up_15_2 : hf (Real.pi * 2 * Real.sqrt (2 * 15)) ≤ ((166393 / 5000000000000) : ℝ) := by
-  refine up_z (zm := (1720721 / 50000)) (w := (547722557 / 100000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (707767 / 625000000000000000000)) (q := (8560538673 / 5000000000)) (s := (21364353 / 50000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (1720721 / 50000)) (w := (547722557 / 100000000)) ?_
+  refine hf_up (E := (707767 / 625000000000000000000)) (q := (8560538673 / 5000000000)) (s := (21364353 / 50000000))
 
 lemma lo_1_3 : ((9129 / 8000) : ℝ) ≤ hf (Real.pi * 3 * Real.sqrt (2 * 1)) := by
-  refine lo_z (zp := (266573 / 20000)) (w := (141421357 / 100000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_lo (E := (4067999 / 2500000000000)) (q := (12315335191 / 10000000000)) (s := (686589 / 1000000)) (by norm_num) (by norm_num) (by norm_num [tU, tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PL]) (by norm_num [PL])
+  refine lo_z (zp := (266573 / 20000)) (w := (141421357 / 100000000)) ?_
+  refine hf_lo (E := (4067999 / 2500000000000)) (q := (12315335191 / 10000000000)) (s := (686589 / 1000000))
 
 lemma up_1_4 : hf (Real.pi * 4 * Real.sqrt (2 * 1)) ≤ ((1979151 / 50000000) : ℝ) := by
-  refine up_z (zm := (1777153 / 100000)) (w := (35355339 / 25000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (19139149 / 1000000000000000)) (q := (2640127829 / 2000000000)) (s := (29730181 / 50000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (1777153 / 100000)) (w := (35355339 / 25000000)) ?_
+  refine hf_up (E := (19139149 / 1000000000000000)) (q := (2640127829 / 2000000000)) (s := (29730181 / 50000000))
 
 lemma up_1_1 : hf (Real.pi * 1 * Real.sqrt (2 * 1)) ≤ ((2626971 / 10000) : ℝ) := by
-  refine up_z (zm := (13884 / 3125)) (w := (35355339 / 25000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (367563 / 31250000)) (q := (2679715767 / 2500000000)) (s := (59460379 / 50000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (13884 / 3125)) (w := (35355339 / 25000000)) ?_
+  refine hf_up (E := (367563 / 31250000)) (q := (2679715767 / 2500000000)) (s := (59460379 / 50000000))
 
 lemma up_2_1 : hf (Real.pi * 1 * Real.sqrt (2 * 2)) ≤ ((1075421 / 10000) : ℝ) := by
-  refine up_z (zm := (314159 / 50000)) (w := (2 / 1)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (18674527 / 10000000000)) (q := (11031554757 / 10000000000)) (s := (6250003 / 6250000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (314159 / 50000)) (w := (2 / 1)) ?_
+  refine hf_up (E := (18674527 / 10000000000)) (q := (11031554757 / 10000000000)) (s := (6250003 / 6250000))
 
 lemma up_3_1 : hf (Real.pi * 1 * Real.sqrt (2 * 3)) ≤ ((4865457 / 100000) : ℝ) := by
-  refine up_z (zm := (769529 / 100000)) (w := (122474487 / 50000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (45496503 / 100000000000)) (q := (5638831249 / 5000000000)) (s := (90360259 / 100000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (769529 / 100000)) (w := (122474487 / 50000000)) ?_
+  refine hf_up (E := (45496503 / 100000000000)) (q := (5638831249 / 5000000000)) (s := (90360259 / 100000000))
 
 lemma up_4_1 : hf (Real.pi * 1 * Real.sqrt (2 * 4)) ≤ ((294601 / 12500) : ℝ) := by
-  refine up_z (zm := (27768 / 3125)) (w := (35355339 / 12500000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (27669 / 200000000)) (q := (2872350637 / 2500000000)) (s := (42044837 / 50000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (27768 / 3125)) (w := (35355339 / 12500000)) ?_
+  refine hf_up (E := (27669 / 200000000)) (q := (2872350637 / 2500000000)) (s := (42044837 / 50000000))
 
 lemma up_5_1 : hf (Real.pi * 1 * Real.sqrt (2 * 5)) ≤ ((1201547 / 100000) : ℝ) := by
-  refine up_z (zm := (496729 / 50000)) (w := (158113883 / 50000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (24234649 / 500000000000)) (q := (729952499 / 625000000)) (s := (79527111 / 100000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (496729 / 50000)) (w := (158113883 / 50000000)) ?_
+  refine hf_up (E := (24234649 / 500000000000)) (q := (729952499 / 625000000)) (s := (79527111 / 100000000))
 
 lemma up_6_1 : hf (Real.pi * 1 * Real.sqrt (2 * 6)) ≤ ((6378553 / 1000000) : ℝ) := by
-  refine up_z (zm := (1088279 / 100000)) (w := (346410161 / 100000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (375573 / 20000000000)) (q := (11853565243 / 10000000000)) (s := (15196719 / 20000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (1088279 / 100000)) (w := (346410161 / 100000000)) ?_
+  refine hf_up (E := (375573 / 20000000000)) (q := (11853565243 / 10000000000)) (s := (15196719 / 20000000))
 
 lemma up_7_1 : hf (Real.pi * 1 * Real.sqrt (2 * 7)) ≤ ((140013 / 40000) : ℝ) := by
-  refine up_z (zm := (293869 / 25000)) (w := (187082869 / 50000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (7851861 / 1000000000000)) (q := (6008084851 / 5000000000)) (s := (3655553 / 5000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (293869 / 25000)) (w := (187082869 / 50000000)) ?_
+  refine hf_up (E := (7851861 / 1000000000000)) (q := (6008084851 / 5000000000)) (s := (3655553 / 5000000))
 
 lemma up_8_1 : hf (Real.pi * 1 * Real.sqrt (2 * 8)) ≤ ((1975259 / 1000000) : ℝ) := by
-  refine up_z (zm := (314159 / 25000)) (w := (4 / 1)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (17436897 / 5000000000000)) (q := (3042380009 / 2500000000)) (s := (8838839 / 12500000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (314159 / 25000)) (w := (4 / 1)) ?_
+  refine hf_up (E := (17436897 / 5000000000000)) (q := (3042380009 / 2500000000)) (s := (8838839 / 12500000))
 
 lemma up_9_1 : hf (Real.pi * 1 * Real.sqrt (2 * 9)) ≤ ((228339 / 200000) : ℝ) := by
-  refine up_z (zm := (41652 / 3125)) (w := (106066017 / 25000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (101701 / 62500000000)) (q := (2463066653 / 2000000000)) (s := (17164733 / 25000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (41652 / 3125)) (w := (106066017 / 25000000)) ?_
+  refine hf_up (E := (101701 / 62500000000)) (q := (2463066653 / 2000000000)) (s := (17164733 / 25000000))
 
 lemma up_10_1 : hf (Real.pi * 1 * Real.sqrt (2 * 10)) ≤ ((1684611 / 2500000) : ℝ) := by
-  refine up_z (zm := (702481 / 50000)) (w := (89442719 / 20000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (79127523 / 100000000000000)) (q := (12454853737 / 10000000000)) (s := (66874057 / 100000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (702481 / 50000)) (w := (89442719 / 20000000)) ?_
+  refine hf_up (E := (79127523 / 100000000000000)) (q := (12454853737 / 10000000000)) (s := (66874057 / 100000000))
 
 lemma up_11_1 : hf (Real.pi * 1 * Real.sqrt (2 * 11)) ≤ ((506409 / 1250000) : ℝ) := by
-  refine up_z (zm := (1473537 / 100000)) (w := (18761663 / 4000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (39857507 / 100000000000000)) (q := (6294511533 / 5000000000)) (s := (65299437 / 100000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (1473537 / 100000)) (w := (18761663 / 4000000)) ?_
+  refine hf_up (E := (39857507 / 100000000000000)) (q := (6294511533 / 5000000000)) (s := (65299437 / 100000000))
 
 lemma up_12_1 : hf (Real.pi * 1 * Real.sqrt (2 * 12)) ≤ ((154763 / 625000) : ℝ) := by
-  refine up_z (zm := (1539059 / 100000)) (w := (122474487 / 25000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (2587389 / 12500000000000)) (q := (6359284563 / 5000000000)) (s := (63894331 / 100000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (1539059 / 100000)) (w := (122474487 / 25000000)) ?_
+  refine hf_up (E := (2587389 / 12500000000000)) (q := (6359284563 / 5000000000)) (s := (63894331 / 100000000))
 
 lemma up_13_1 : hf (Real.pi * 1 * Real.sqrt (2 * 13)) ≤ ((192017 / 1250000) : ℝ) := by
-  refine up_z (zm := (100119 / 6250)) (w := (509901951 / 100000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (5520639 / 50000000000000)) (q := (6422037353 / 5000000000)) (s := (31314229 / 50000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (100119 / 6250)) (w := (509901951 / 100000000)) ?_
+  refine hf_up (E := (5520639 / 50000000000000)) (q := (6422037353 / 5000000000)) (s := (31314229 / 50000000))
 
 lemma up_14_1 : hf (Real.pi * 1 * Real.sqrt (2 * 14)) ≤ ((9658869 / 100000000) : ℝ) := by
-  refine up_z (zm := (831187 / 50000)) (w := (264575131 / 50000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (30155843 / 500000000000000)) (q := (6483003133 / 5000000000)) (s := (6147883 / 10000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (831187 / 50000)) (w := (264575131 / 50000000)) ?_
+  refine hf_up (E := (30155843 / 500000000000000)) (q := (6483003133 / 5000000000)) (s := (6147883 / 10000000))
 
 lemma up_15_1 : hf (Real.pi * 1 * Real.sqrt (2 * 15)) ≤ ((307421 / 5000000) : ℝ) := by
-  refine up_z (zm := (1720721 / 100000)) (w := (547722557 / 100000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (33651441 / 1000000000000000)) (q := (1308475417 / 1000000000)) (s := (12085503 / 20000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (1720721 / 100000)) (w := (547722557 / 100000000)) ?_
+  refine hf_up (E := (33651441 / 1000000000000000)) (q := (1308475417 / 1000000000)) (s := (12085503 / 20000000))
 
 lemma up_16_1 : hf (Real.pi * 1 * Real.sqrt (2 * 16)) ≤ ((1979151 / 50000000) : ℝ) := by
-  refine up_z (zm := (1777153 / 100000)) (w := (35355339 / 6250000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (19139149 / 1000000000000000)) (q := (2640127829 / 2000000000)) (s := (29730181 / 50000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (1777153 / 100000)) (w := (35355339 / 6250000)) ?_
+  refine hf_up (E := (19139149 / 1000000000000000)) (q := (2640127829 / 2000000000)) (s := (29730181 / 50000000))
 
 lemma up_17_1 : hf (Real.pi * 1 * Real.sqrt (2 * 17)) ≤ ((2575039 / 100000000) : ℝ) := by
-  refine up_z (zm := (1831847 / 100000)) (w := (583095189 / 100000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (1107617 / 100000000000000)) (q := (6656967199 / 5000000000)) (s := (58565973 / 100000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (1831847 / 100000)) (w := (583095189 / 100000000)) ?_
+  refine hf_up (E := (1107617 / 100000000000000)) (q := (6656967199 / 5000000000)) (s := (58565973 / 100000000))
 
 lemma up_18_1 : hf (Real.pi * 1 * Real.sqrt (2 * 18)) ≤ ((1691433 / 100000000) : ℝ) := by
-  refine up_z (zm := (376991 / 20000)) (w := (6 / 1)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (2035141 / 312500000000000)) (q := (3356218687 / 2500000000)) (s := (90211 / 156250)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (376991 / 20000)) (w := (6 / 1)) ?_
+  refine hf_up (E := (2035141 / 312500000000000)) (q := (3356218687 / 2500000000)) (s := (90211 / 156250))
 
 lemma up_19_1 : hf (Real.pi * 1 * Real.sqrt (2 * 19)) ≤ ((1121071 / 100000000) : ℝ) := by
-  refine up_z (zm := (1936607 / 100000)) (w := (3082207 / 500000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (19426417 / 5000000000000000)) (q := (3383415067 / 2500000000)) (s := (56959899 / 100000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (1936607 / 100000)) (w := (3082207 / 500000)) ?_
+  refine hf_up (E := (19426417 / 5000000000000000)) (q := (3383415067 / 2500000000)) (s := (56959899 / 100000000))
 
 lemma up_20_1 : hf (Real.pi * 1 * Real.sqrt (2 * 20)) ≤ ((7493037 / 1000000000) : ℝ) := by
-  refine up_z (zm := (1986917 / 100000)) (w := (158113883 / 25000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (1468281 / 625000000000000)) (q := (13640466771 / 10000000000)) (s := (11246829 / 20000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (1986917 / 100000)) (w := (158113883 / 25000000)) ?_
+  refine hf_up (E := (1468281 / 625000000000000)) (q := (13640466771 / 10000000000)) (s := (11246829 / 20000000))
 
 lemma up_21_1 : hf (Real.pi * 1 * Real.sqrt (2 * 21)) ≤ ((1261949 / 250000000) : ℝ) := by
-  refine up_z (zm := (127249 / 6250)) (w := (648074069 / 100000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (3595621 / 2500000000000000)) (q := (13745446299 / 10000000000)) (s := (27776197 / 50000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (127249 / 6250)) (w := (648074069 / 100000000)) ?_
+  refine hf_up (E := (3595621 / 2500000000000000)) (q := (13745446299 / 10000000000)) (s := (27776197 / 50000000))
 
 lemma up_22_1 : hf (Real.pi * 1 * Real.sqrt (2 * 22)) ≤ ((856441 / 250000000) : ℝ) := by
-  refine up_z (zm := (260487 / 12500)) (w := (331662479 / 50000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (3562991 / 4000000000000000)) (q := (6924367139 / 5000000000)) (s := (54910063 / 100000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (260487 / 12500)) (w := (331662479 / 50000000)) ?_
+  refine hf_up (E := (3562991 / 4000000000000000)) (q := (6924367139 / 5000000000)) (s := (54910063 / 100000000))
 
 lemma up_23_1 : hf (Real.pi * 1 * Real.sqrt (2 * 23)) ≤ ((1170601 / 500000000) : ℝ) := by
-  refine up_z (zm := (2130731 / 100000)) (w := (339116499 / 50000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (55763873 / 100000000000000000)) (q := (13950450601 / 10000000000)) (s := (13575807 / 25000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (2130731 / 100000)) (w := (339116499 / 50000000)) ?_
+  refine hf_up (E := (55763873 / 100000000000000000)) (q := (13950450601 / 10000000000)) (s := (13575807 / 25000000))
 
 lemma up_24_1 : hf (Real.pi * 1 * Real.sqrt (2 * 24)) ≤ ((805279 / 500000000) : ℝ) := by
-  refine up_z (zm := (2176559 / 100000)) (w := (692820323 / 100000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (35263423 / 100000000000000000)) (q := (14050703047 / 10000000000)) (s := (53728503 / 100000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (2176559 / 100000)) (w := (692820323 / 100000000)) ?_
+  refine hf_up (E := (35263423 / 100000000000000000)) (q := (14050703047 / 10000000000)) (s := (53728503 / 100000000))
 
 lemma up_25_1 : hf (Real.pi * 1 * Real.sqrt (2 * 25)) ≤ ((69679 / 62500000) : ℝ) := by
-  refine up_z (zm := (2221441 / 100000)) (w := (707106781 / 100000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (45023 / 200000000000000)) (q := (14149584297 / 10000000000)) (s := (6647871 / 12500000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (2221441 / 100000)) (w := (707106781 / 100000000)) ?_
+  refine hf_up (E := (45023 / 200000000000000)) (q := (14149584297 / 10000000000)) (s := (6647871 / 12500000))
 
 lemma up_26_1 : hf (Real.pi * 1 * Real.sqrt (2 * 26)) ≤ ((388153 / 500000000) : ℝ) := by
-  refine up_z (zm := (1132717 / 50000)) (w := (144222051 / 20000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (7249621 / 50000000000000000)) (q := (712359113 / 500000000)) (s := (1053281 / 2000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (1132717 / 50000)) (w := (144222051 / 20000000)) ?_
+  refine hf_up (E := (7249621 / 50000000000000000)) (q := (712359113 / 500000000)) (s := (1053281 / 2000000))
 
 lemma lo_1_2 : ((2355829 / 100000) : ℝ) ≤ hf (Real.pi * 2 * Real.sqrt (2 * 1)) := by
-  refine lo_z (zp := (888577 / 100000)) (w := (141421357 / 100000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_lo (E := (13834361 / 100000000000)) (q := (1436175543 / 1250000000)) (s := (84089619 / 100000000)) (by norm_num) (by norm_num) (by norm_num [tU, tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PL]) (by norm_num [PL])
+  refine lo_z (zp := (888577 / 100000)) (w := (141421357 / 100000000)) ?_
+  refine hf_lo (E := (13834361 / 100000000000)) (q := (1436175543 / 1250000000)) (s := (84089619 / 100000000))
 
 lemma up_1_3 : hf (Real.pi * 3 * Real.sqrt (2 * 1)) ≤ ((228339 / 200000) : ℝ) := by
-  refine up_z (zm := (41652 / 3125)) (w := (35355339 / 25000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (101701 / 62500000000)) (q := (2463066653 / 2000000000)) (s := (17164733 / 25000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (41652 / 3125)) (w := (35355339 / 25000000)) ?_
+  refine hf_up (E := (101701 / 62500000000)) (q := (2463066653 / 2000000000)) (s := (17164733 / 25000000))
 
 lemma lo_2_2 : ((1974279 / 1000000) : ℝ) ≤ hf (Real.pi * 2 * Real.sqrt (2 * 2)) := by
-  refine lo_z (zp := (628319 / 50000)) (w := (2 / 1)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_lo (E := (4359137 / 1250000000000)) (q := (19014881 / 15625000)) (s := (70710649 / 100000000)) (by norm_num) (by norm_num) (by norm_num [tU, tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PL]) (by norm_num [PL])
+  refine lo_z (zp := (628319 / 50000)) (w := (2 / 1)) ?_
+  refine hf_lo (E := (4359137 / 1250000000000)) (q := (19014881 / 15625000)) (s := (70710649 / 100000000))
 
 lemma up_2_3 : hf (Real.pi * 3 * Real.sqrt (2 * 2)) ≤ ((1691433 / 100000000) : ℝ) := by
-  refine up_z (zm := (376991 / 20000)) (w := (2 / 1)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (2035141 / 312500000000000)) (q := (3356218687 / 2500000000)) (s := (90211 / 156250)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
+  refine up_z (zm := (376991 / 20000)) (w := (2 / 1)) ?_
+  refine hf_up (E := (2035141 / 312500000000000)) (q := (3356218687 / 2500000000)) (s := (90211 / 156250))
 
 lemma lo_3_2 : ((2474923 / 10000000) : ℝ) ≤ hf (Real.pi * 2 * Real.sqrt (2 * 3)) := by
-  refine lo_z (zp := (76953 / 5000)) (w := (9797959 / 4000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_lo (E := (20698903 / 100000000000000)) (q := (12718571117 / 10000000000)) (s := (1996697 / 3125000)) (by norm_num) (by norm_num) (by norm_num [tU, tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PL]) (by norm_num [PL])
+  refine lo_z (zp := (76953 / 5000)) (w := (9797959 / 4000000)) ?_
+  refine hf_lo (E := (20698903 / 100000000000000)) (q := (12718571117 / 10000000000)) (s := (1996697 / 3125000))
 
 lemma up_3_3 : hf (Real.pi * 3 * Real.sqrt (2 * 3)) ≤ ((2718017 / 5000000000) : ℝ) := by
-  refine up_z (zm := (2308589 / 100000)) (w := (122474487 / 50000000)) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
-  refine hf_up (E := (47086403 / 500000000000000000)) (q := (1792946897 / 1250000000)) (s := (52169497 / 100000000)) (by norm_num) (by norm_num) (by norm_num [tL]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num [PU]) (by norm_num [PU])
-
+  refine up_z (zm := (2308589 / 100000)) (w := (122474487 / 50000000)) ?_
+  refine hf_up (E := (47086403 / 500000000000000000)) (q := (1792946897 / 1250000000)) (s := (52169497 / 100000000))
 
 noncomputable def Dlo : ℕ → ℝ := fun r => match r with
   | 1 => (7504789 / 1000000)
@@ -5310,7 +5204,6 @@ noncomputable def Dup : ℕ → ℝ := fun r => match r with
   | 26 => (408363 / 200000000000000000)
   | _ => 0
 
-
 lemma jr_hf (p : Fin 3 × ℕ) (k : ℕ) : Real.pi ^ 5 * jr p k =
     hf (Real.pi * ((k : ℝ) + 1) * Real.sqrt (2 * (rr p : ℝ))) / (32 * (rr p : ℝ) ^ 5) := by
   rw [← Jf_hf (rr_posR p) (by positivity : (0 : ℝ) < (k : ℝ) + 1)]
@@ -5320,7 +5213,7 @@ lemma jr_hf (p : Fin 3 × ℕ) (k : ℕ) : Real.pi ^ 5 * jr p k =
 
 lemma pi5 : 0 < Real.pi ^ 5 := pow_pos Real.pi_pos 5
 
-lemma jr_eq {p : Fin 3 × ℕ} {r : ℕ} (hp : rr p = r) (k : ℕ) (c : ℝ) (hc : (k : ℝ) + 1 = c) :
+lemma jr_eq {p : Fin 3 × ℕ} {r : ℕ} (hp : rr p = r) (k : ℕ) (c : ℝ) (hc : (k : ℝ) + 1 = c := by norm_num) :
     jr p k = hf (Real.pi * c * Real.sqrt (2 * (r : ℝ))) / (32 * (r : ℝ) ^ 5 * Real.pi ^ 5) := by
   have h := jr_hf p k
   rw [hp, hc] at h
@@ -5336,12 +5229,12 @@ lemma comb {D R P : ℝ} (hR : 0 < R) (hP : 0 < P) : D / P = D * R / (R * P) := 
   field_simp
 
 lemma lo_row {p : Fin 3 × ℕ} {r : ℕ} (hp : rr p = r) {D L U : ℝ} (hL : L ≤ hf (Real.pi * 1 * Real.sqrt (2 * (r : ℝ))))
-    (hU : hf (Real.pi * 2 * Real.sqrt (2 * (r : ℝ))) ≤ U) (hD : 0 ≤ D) (h : D * (32 * (r : ℝ) ^ 5) ≤ L - U) :
+    (hU : hf (Real.pi * 2 * Real.sqrt (2 * (r : ℝ))) ≤ U) (hD : 0 ≤ D := by norm_num [Dlo]) (h : D * (32 * (r : ℝ) ^ 5) ≤ L - U := by norm_num [Dlo]) :
     0 ≤ D / Real.pi ^ 5 ∧ ENNReal.ofReal (D / Real.pi ^ 5) + 2 * Up p ≤ Tp p := by
   have h5 := pi5
   have hR := rpos hp
   refine ⟨by positivity, row_ge2 p _ (by positivity) ?_⟩
-  rw [jr_eq hp 0 1 (by norm_num), jr_eq hp 1 2 (by norm_num), comb hR h5, ← add_div]
+  rw [jr_eq hp 0 1, jr_eq hp 1 2, comb hR h5, ← add_div]
   refine div_le_div_of_nonneg_right ?_ (by positivity)
   linarith
 
@@ -5352,7 +5245,7 @@ lemma lo_row4 {p : Fin 3 × ℕ} {r : ℕ} (hp : rr p = r) {D L U L' U' : ℝ} (
   have h5 := pi5
   have hR := rpos hp
   refine ⟨by positivity, row_ge4 p _ (by positivity) ?_⟩
-  rw [jr_eq hp 0 1 (by norm_num), jr_eq hp 1 2 (by norm_num), jr_eq hp 2 3 (by norm_num), jr_eq hp 3 4 (by norm_num),
+  rw [jr_eq hp 0 1, jr_eq hp 1 2, jr_eq hp 2 3, jr_eq hp 3 4,
     comb hR h5, ← add_div, ← add_div, ← add_div]
   refine div_le_div_of_nonneg_right ?_ (by positivity)
   linarith
@@ -5362,24 +5255,24 @@ lemma zero_row (p : Fin 3 × ℕ) : 0 ≤ (0 : ℝ) / Real.pi ^ 5 ∧ ENNReal.of
   exact ⟨le_rfl, row_ge p⟩
 
 lemma up_row {p : Fin 3 × ℕ} {r : ℕ} (hp : rr p = r) {D U : ℝ} (hU : hf (Real.pi * 1 * Real.sqrt (2 * (r : ℝ))) ≤ U)
-    (hD : 0 ≤ D) (h : U ≤ D * (32 * (r : ℝ) ^ 5)) :
+    (hD : 0 ≤ D := by norm_num [Dup]) (h : U ≤ D * (32 * (r : ℝ) ^ 5) := by norm_num [Dup]) :
     0 ≤ D / Real.pi ^ 5 ∧ Tp p ≤ ENNReal.ofReal (D / Real.pi ^ 5) + 2 * Up p := by
   have h5 := pi5
   have hR := rpos hp
   refine ⟨by positivity, (row_le1 p).trans ?_⟩
   gcongr
-  rw [jr_eq hp 0 1 (by norm_num), comb hR h5]
+  rw [jr_eq hp 0 1, comb hR h5]
   refine div_le_div_of_nonneg_right ?_ (by positivity)
   linarith
 
 lemma up_row3 {p : Fin 3 × ℕ} {r : ℕ} (hp : rr p = r) {D U L U' : ℝ} (hU : hf (Real.pi * 1 * Real.sqrt (2 * (r : ℝ))) ≤ U)
     (hL : L ≤ hf (Real.pi * 2 * Real.sqrt (2 * (r : ℝ)))) (hU' : hf (Real.pi * 3 * Real.sqrt (2 * (r : ℝ))) ≤ U')
-    (hD : 0 ≤ D) (h : U + U' - L ≤ D * (32 * (r : ℝ) ^ 5)) :
+    (hD : 0 ≤ D) (h : U + U' - L ≤ D * (32 * (r : ℝ) ^ 5) := by norm_num [Dup]) :
     0 ≤ D / Real.pi ^ 5 ∧ Tp p ≤ ENNReal.ofReal (D / Real.pi ^ 5) + 2 * Up p := by
   have h5 := pi5
   have hR := rpos hp
   refine ⟨by positivity, row_le3 p _ ?_ (by positivity)⟩
-  rw [jr_eq hp 0 1 (by norm_num), jr_eq hp 1 2 (by norm_num), jr_eq hp 2 3 (by norm_num), comb hR h5, ← add_div, ← add_div]
+  rw [jr_eq hp 0 1, jr_eq hp 1 2, jr_eq hp 2 3, comb hR h5, ← add_div, ← add_div]
   refine div_le_div_of_nonneg_right ?_ (by positivity)
   linarith
 
@@ -5387,20 +5280,20 @@ lemma rowlo (r : ℕ) (h1 : 1 ≤ r) (h2 : r ≤ 26) (p : Fin 3 × ℕ) (hp : rr
     0 ≤ Dlo r / Real.pi ^ 5 ∧ ENNReal.ofReal (Dlo r / Real.pi ^ 5) + 2 * Up p ≤ Tp p := by
   interval_cases r
   · exact lo_row4 hp (L := (1313099 / 5000)) (U := (294601 / 12500)) (L' := (9129 / 8000)) (U' := (1979151 / 50000000)) (by rw [show ((1 : ℕ) : ℝ) = 1 by norm_num]; exact lo_1_1) (by rw [show ((1 : ℕ) : ℝ) = 1 by norm_num]; exact up_1_2) (by rw [show ((1 : ℕ) : ℝ) = 1 by norm_num]; exact lo_1_3) (by rw [show ((1 : ℕ) : ℝ) = 1 by norm_num]; exact up_1_4) (by norm_num [Dlo]) (by norm_num [Dlo])
-  · exact lo_row hp (L := (26877 / 250)) (U := (1975259 / 1000000)) (by rw [show ((2 : ℕ) : ℝ) = 2 by norm_num]; exact lo_2_1) (by rw [show ((2 : ℕ) : ℝ) = 2 by norm_num]; exact up_2_2) (by norm_num [Dlo]) (by norm_num [Dlo])
-  · exact lo_row hp (L := (38909 / 800)) (U := (154763 / 625000)) (by rw [show ((3 : ℕ) : ℝ) = 3 by norm_num]; exact lo_3_1) (by rw [show ((3 : ℕ) : ℝ) = 3 by norm_num]; exact up_3_2) (by norm_num [Dlo]) (by norm_num [Dlo])
+  · exact lo_row hp (L := (26877 / 250)) (U := (1975259 / 1000000)) (by rw [show ((2 : ℕ) : ℝ) = 2 by norm_num]; exact lo_2_1) (by rw [show ((2 : ℕ) : ℝ) = 2 by norm_num]; exact up_2_2)
+  · exact lo_row hp (L := (38909 / 800)) (U := (154763 / 625000)) (by rw [show ((3 : ℕ) : ℝ) = 3 by norm_num]; exact lo_3_1) (by rw [show ((3 : ℕ) : ℝ) = 3 by norm_num]; exact up_3_2)
   · exact zero_row p
-  · exact lo_row hp (L := (240203 / 20000)) (U := (7493037 / 1000000000)) (by rw [show ((5 : ℕ) : ℝ) = 5 by norm_num]; exact lo_5_1) (by rw [show ((5 : ℕ) : ℝ) = 5 by norm_num]; exact up_5_2) (by norm_num [Dlo]) (by norm_num [Dlo])
-  · exact lo_row hp (L := (6375607 / 1000000)) (U := (805279 / 500000000)) (by rw [show ((6 : ℕ) : ℝ) = 6 by norm_num]; exact lo_6_1) (by rw [show ((6 : ℕ) : ℝ) = 6 by norm_num]; exact up_6_2) (by norm_num [Dlo]) (by norm_num [Dlo])
-  · exact lo_row hp (L := (109333 / 31250)) (U := (478369 / 1250000000)) (by rw [show ((7 : ℕ) : ℝ) = 7 by norm_num]; exact lo_7_1) (by rw [show ((7 : ℕ) : ℝ) = 7 by norm_num]; exact up_7_2) (by norm_num [Dlo]) (by norm_num [Dlo])
+  · exact lo_row hp (L := (240203 / 20000)) (U := (7493037 / 1000000000)) (by rw [show ((5 : ℕ) : ℝ) = 5 by norm_num]; exact lo_5_1) (by rw [show ((5 : ℕ) : ℝ) = 5 by norm_num]; exact up_5_2)
+  · exact lo_row hp (L := (6375607 / 1000000)) (U := (805279 / 500000000)) (by rw [show ((6 : ℕ) : ℝ) = 6 by norm_num]; exact lo_6_1) (by rw [show ((6 : ℕ) : ℝ) = 6 by norm_num]; exact up_6_2)
+  · exact lo_row hp (L := (109333 / 31250)) (U := (478369 / 1250000000)) (by rw [show ((7 : ℕ) : ℝ) = 7 by norm_num]; exact lo_7_1) (by rw [show ((7 : ℕ) : ℝ) = 7 by norm_num]; exact up_7_2)
   · exact zero_row p
-  · exact lo_row hp (L := (9129 / 8000)) (U := (2726577 / 100000000000)) (by rw [show ((9 : ℕ) : ℝ) = 9 by norm_num]; exact lo_9_1) (by rw [show ((9 : ℕ) : ℝ) = 9 by norm_num]; exact up_9_2) (by norm_num [Dlo]) (by norm_num [Dlo])
-  · exact lo_row hp (L := (6734983 / 10000000)) (U := (7987699 / 1000000000000)) (by rw [show ((10 : ℕ) : ℝ) = 10 by norm_num]; exact lo_10_1) (by rw [show ((10 : ℕ) : ℝ) = 10 by norm_num]; exact up_10_2) (by norm_num [Dlo]) (by norm_num [Dlo])
+  · exact lo_row hp (L := (9129 / 8000)) (U := (2726577 / 100000000000)) (by rw [show ((9 : ℕ) : ℝ) = 9 by norm_num]; exact lo_9_1) (by rw [show ((9 : ℕ) : ℝ) = 9 by norm_num]; exact up_9_2)
+  · exact lo_row hp (L := (6734983 / 10000000)) (U := (7987699 / 1000000000000)) (by rw [show ((10 : ℕ) : ℝ) = 10 by norm_num]; exact lo_10_1) (by rw [show ((10 : ℕ) : ℝ) = 10 by norm_num]; exact up_10_2)
   · exact zero_row p
   · exact zero_row p
   · exact zero_row p
-  · exact lo_row hp (L := (9653769 / 100000000)) (U := (463243 / 5000000000000)) (by rw [show ((14 : ℕ) : ℝ) = 14 by norm_num]; exact lo_14_1) (by rw [show ((14 : ℕ) : ℝ) = 14 by norm_num]; exact up_14_2) (by norm_num [Dlo]) (by norm_num [Dlo])
-  · exact lo_row hp (L := (122903 / 2000000)) (U := (166393 / 5000000000000)) (by rw [show ((15 : ℕ) : ℝ) = 15 by norm_num]; exact lo_15_1) (by rw [show ((15 : ℕ) : ℝ) = 15 by norm_num]; exact up_15_2) (by norm_num [Dlo]) (by norm_num [Dlo])
+  · exact lo_row hp (L := (9653769 / 100000000)) (U := (463243 / 5000000000000)) (by rw [show ((14 : ℕ) : ℝ) = 14 by norm_num]; exact lo_14_1) (by rw [show ((14 : ℕ) : ℝ) = 14 by norm_num]; exact up_14_2)
+  · exact lo_row hp (L := (122903 / 2000000)) (U := (166393 / 5000000000000)) (by rw [show ((15 : ℕ) : ℝ) = 15 by norm_num]; exact lo_15_1) (by rw [show ((15 : ℕ) : ℝ) = 15 by norm_num]; exact up_15_2)
   · exact zero_row p
   · exact zero_row p
   · exact zero_row p
@@ -5416,33 +5309,32 @@ lemma rowlo (r : ℕ) (h1 : 1 ≤ r) (h2 : r ≤ 26) (p : Fin 3 × ℕ) (hp : rr
 lemma rowup (r : ℕ) (h1 : 1 ≤ r) (h2 : r ≤ 26) (p : Fin 3 × ℕ) (hp : rr p = r) :
     0 ≤ Dup r / Real.pi ^ 5 ∧ Tp p ≤ ENNReal.ofReal (Dup r / Real.pi ^ 5) + 2 * Up p := by
   interval_cases r
-  · exact up_row3 hp (U := (2626971 / 10000)) (L := (2355829 / 100000)) (U' := (228339 / 200000)) (by rw [show ((1 : ℕ) : ℝ) = 1 by norm_num]; exact up_1_1) (by rw [show ((1 : ℕ) : ℝ) = 1 by norm_num]; exact lo_1_2) (by rw [show ((1 : ℕ) : ℝ) = 1 by norm_num]; exact up_1_3) (by norm_num [Dup]) (by norm_num [Dup])
-  · exact up_row3 hp (U := (1075421 / 10000)) (L := (1974279 / 1000000)) (U' := (1691433 / 100000000)) (by rw [show ((2 : ℕ) : ℝ) = 2 by norm_num]; exact up_2_1) (by rw [show ((2 : ℕ) : ℝ) = 2 by norm_num]; exact lo_2_2) (by rw [show ((2 : ℕ) : ℝ) = 2 by norm_num]; exact up_2_3) (by norm_num [Dup]) (by norm_num [Dup])
-  · exact up_row3 hp (U := (4865457 / 100000)) (L := (2474923 / 10000000)) (U' := (2718017 / 5000000000)) (by rw [show ((3 : ℕ) : ℝ) = 3 by norm_num]; exact up_3_1) (by rw [show ((3 : ℕ) : ℝ) = 3 by norm_num]; exact lo_3_2) (by rw [show ((3 : ℕ) : ℝ) = 3 by norm_num]; exact up_3_3) (by norm_num [Dup]) (by norm_num [Dup])
-  · exact up_row hp (U := (294601 / 12500)) (by rw [show ((4 : ℕ) : ℝ) = 4 by norm_num]; exact up_4_1) (by norm_num [Dup]) (by norm_num [Dup])
-  · exact up_row hp (U := (1201547 / 100000)) (by rw [show ((5 : ℕ) : ℝ) = 5 by norm_num]; exact up_5_1) (by norm_num [Dup]) (by norm_num [Dup])
-  · exact up_row hp (U := (6378553 / 1000000)) (by rw [show ((6 : ℕ) : ℝ) = 6 by norm_num]; exact up_6_1) (by norm_num [Dup]) (by norm_num [Dup])
-  · exact up_row hp (U := (140013 / 40000)) (by rw [show ((7 : ℕ) : ℝ) = 7 by norm_num]; exact up_7_1) (by norm_num [Dup]) (by norm_num [Dup])
-  · exact up_row hp (U := (1975259 / 1000000)) (by rw [show ((8 : ℕ) : ℝ) = 8 by norm_num]; exact up_8_1) (by norm_num [Dup]) (by norm_num [Dup])
-  · exact up_row hp (U := (228339 / 200000)) (by rw [show ((9 : ℕ) : ℝ) = 9 by norm_num]; exact up_9_1) (by norm_num [Dup]) (by norm_num [Dup])
-  · exact up_row hp (U := (1684611 / 2500000)) (by rw [show ((10 : ℕ) : ℝ) = 10 by norm_num]; exact up_10_1) (by norm_num [Dup]) (by norm_num [Dup])
-  · exact up_row hp (U := (506409 / 1250000)) (by rw [show ((11 : ℕ) : ℝ) = 11 by norm_num]; exact up_11_1) (by norm_num [Dup]) (by norm_num [Dup])
-  · exact up_row hp (U := (154763 / 625000)) (by rw [show ((12 : ℕ) : ℝ) = 12 by norm_num]; exact up_12_1) (by norm_num [Dup]) (by norm_num [Dup])
-  · exact up_row hp (U := (192017 / 1250000)) (by rw [show ((13 : ℕ) : ℝ) = 13 by norm_num]; exact up_13_1) (by norm_num [Dup]) (by norm_num [Dup])
-  · exact up_row hp (U := (9658869 / 100000000)) (by rw [show ((14 : ℕ) : ℝ) = 14 by norm_num]; exact up_14_1) (by norm_num [Dup]) (by norm_num [Dup])
-  · exact up_row hp (U := (307421 / 5000000)) (by rw [show ((15 : ℕ) : ℝ) = 15 by norm_num]; exact up_15_1) (by norm_num [Dup]) (by norm_num [Dup])
-  · exact up_row hp (U := (1979151 / 50000000)) (by rw [show ((16 : ℕ) : ℝ) = 16 by norm_num]; exact up_16_1) (by norm_num [Dup]) (by norm_num [Dup])
-  · exact up_row hp (U := (2575039 / 100000000)) (by rw [show ((17 : ℕ) : ℝ) = 17 by norm_num]; exact up_17_1) (by norm_num [Dup]) (by norm_num [Dup])
-  · exact up_row hp (U := (1691433 / 100000000)) (by rw [show ((18 : ℕ) : ℝ) = 18 by norm_num]; exact up_18_1) (by norm_num [Dup]) (by norm_num [Dup])
-  · exact up_row hp (U := (1121071 / 100000000)) (by rw [show ((19 : ℕ) : ℝ) = 19 by norm_num]; exact up_19_1) (by norm_num [Dup]) (by norm_num [Dup])
-  · exact up_row hp (U := (7493037 / 1000000000)) (by rw [show ((20 : ℕ) : ℝ) = 20 by norm_num]; exact up_20_1) (by norm_num [Dup]) (by norm_num [Dup])
-  · exact up_row hp (U := (1261949 / 250000000)) (by rw [show ((21 : ℕ) : ℝ) = 21 by norm_num]; exact up_21_1) (by norm_num [Dup]) (by norm_num [Dup])
-  · exact up_row hp (U := (856441 / 250000000)) (by rw [show ((22 : ℕ) : ℝ) = 22 by norm_num]; exact up_22_1) (by norm_num [Dup]) (by norm_num [Dup])
-  · exact up_row hp (U := (1170601 / 500000000)) (by rw [show ((23 : ℕ) : ℝ) = 23 by norm_num]; exact up_23_1) (by norm_num [Dup]) (by norm_num [Dup])
-  · exact up_row hp (U := (805279 / 500000000)) (by rw [show ((24 : ℕ) : ℝ) = 24 by norm_num]; exact up_24_1) (by norm_num [Dup]) (by norm_num [Dup])
-  · exact up_row hp (U := (69679 / 62500000)) (by rw [show ((25 : ℕ) : ℝ) = 25 by norm_num]; exact up_25_1) (by norm_num [Dup]) (by norm_num [Dup])
-  · exact up_row hp (U := (388153 / 500000000)) (by rw [show ((26 : ℕ) : ℝ) = 26 by norm_num]; exact up_26_1) (by norm_num [Dup]) (by norm_num [Dup])
-
+  · exact up_row3 hp (U := (2626971 / 10000)) (L := (2355829 / 100000)) (U' := (228339 / 200000)) (by rw [show ((1 : ℕ) : ℝ) = 1 by norm_num]; exact up_1_1) (by rw [show ((1 : ℕ) : ℝ) = 1 by norm_num]; exact lo_1_2) (by rw [show ((1 : ℕ) : ℝ) = 1 by norm_num]; exact up_1_3) (by norm_num [Dup])
+  · exact up_row3 hp (U := (1075421 / 10000)) (L := (1974279 / 1000000)) (U' := (1691433 / 100000000)) (by rw [show ((2 : ℕ) : ℝ) = 2 by norm_num]; exact up_2_1) (by rw [show ((2 : ℕ) : ℝ) = 2 by norm_num]; exact lo_2_2) (by rw [show ((2 : ℕ) : ℝ) = 2 by norm_num]; exact up_2_3) (by norm_num [Dup])
+  · exact up_row3 hp (U := (4865457 / 100000)) (L := (2474923 / 10000000)) (U' := (2718017 / 5000000000)) (by rw [show ((3 : ℕ) : ℝ) = 3 by norm_num]; exact up_3_1) (by rw [show ((3 : ℕ) : ℝ) = 3 by norm_num]; exact lo_3_2) (by rw [show ((3 : ℕ) : ℝ) = 3 by norm_num]; exact up_3_3) (by norm_num [Dup])
+  · exact up_row hp (U := (294601 / 12500)) (by rw [show ((4 : ℕ) : ℝ) = 4 by norm_num]; exact up_4_1)
+  · exact up_row hp (U := (1201547 / 100000)) (by rw [show ((5 : ℕ) : ℝ) = 5 by norm_num]; exact up_5_1)
+  · exact up_row hp (U := (6378553 / 1000000)) (by rw [show ((6 : ℕ) : ℝ) = 6 by norm_num]; exact up_6_1)
+  · exact up_row hp (U := (140013 / 40000)) (by rw [show ((7 : ℕ) : ℝ) = 7 by norm_num]; exact up_7_1)
+  · exact up_row hp (U := (1975259 / 1000000)) (by rw [show ((8 : ℕ) : ℝ) = 8 by norm_num]; exact up_8_1)
+  · exact up_row hp (U := (228339 / 200000)) (by rw [show ((9 : ℕ) : ℝ) = 9 by norm_num]; exact up_9_1)
+  · exact up_row hp (U := (1684611 / 2500000)) (by rw [show ((10 : ℕ) : ℝ) = 10 by norm_num]; exact up_10_1)
+  · exact up_row hp (U := (506409 / 1250000)) (by rw [show ((11 : ℕ) : ℝ) = 11 by norm_num]; exact up_11_1)
+  · exact up_row hp (U := (154763 / 625000)) (by rw [show ((12 : ℕ) : ℝ) = 12 by norm_num]; exact up_12_1)
+  · exact up_row hp (U := (192017 / 1250000)) (by rw [show ((13 : ℕ) : ℝ) = 13 by norm_num]; exact up_13_1)
+  · exact up_row hp (U := (9658869 / 100000000)) (by rw [show ((14 : ℕ) : ℝ) = 14 by norm_num]; exact up_14_1)
+  · exact up_row hp (U := (307421 / 5000000)) (by rw [show ((15 : ℕ) : ℝ) = 15 by norm_num]; exact up_15_1)
+  · exact up_row hp (U := (1979151 / 50000000)) (by rw [show ((16 : ℕ) : ℝ) = 16 by norm_num]; exact up_16_1)
+  · exact up_row hp (U := (2575039 / 100000000)) (by rw [show ((17 : ℕ) : ℝ) = 17 by norm_num]; exact up_17_1)
+  · exact up_row hp (U := (1691433 / 100000000)) (by rw [show ((18 : ℕ) : ℝ) = 18 by norm_num]; exact up_18_1)
+  · exact up_row hp (U := (1121071 / 100000000)) (by rw [show ((19 : ℕ) : ℝ) = 19 by norm_num]; exact up_19_1)
+  · exact up_row hp (U := (7493037 / 1000000000)) (by rw [show ((20 : ℕ) : ℝ) = 20 by norm_num]; exact up_20_1)
+  · exact up_row hp (U := (1261949 / 250000000)) (by rw [show ((21 : ℕ) : ℝ) = 21 by norm_num]; exact up_21_1)
+  · exact up_row hp (U := (856441 / 250000000)) (by rw [show ((22 : ℕ) : ℝ) = 22 by norm_num]; exact up_22_1)
+  · exact up_row hp (U := (1170601 / 500000000)) (by rw [show ((23 : ℕ) : ℝ) = 23 by norm_num]; exact up_23_1)
+  · exact up_row hp (U := (805279 / 500000000)) (by rw [show ((24 : ℕ) : ℝ) = 24 by norm_num]; exact up_24_1)
+  · exact up_row hp (U := (69679 / 62500000)) (by rw [show ((25 : ℕ) : ℝ) = 25 by norm_num]; exact up_25_1)
+  · exact up_row hp (U := (388153 / 500000000)) (by rw [show ((26 : ℕ) : ℝ) = 26 by norm_num]; exact up_26_1)
 
 lemma cb (n : ℕ) (hn : n < 26) : ((Cf 8 0 4 n : ℤ) : ℝ) ^ 2 = (((([1, 64, 400, 0, 5476, 9216, 576, 0, 24649, 186624, 15376, 0,
     228484, 495616, 2190400, 0, 1435204, 627264, 9265936, 0, 230400, 18662400, 33856, 0, 5527201, 11182336] : List ℤ)).getD n 0 : ℤ) : ℝ) := by
@@ -5455,25 +5347,25 @@ lemma cb (n : ℕ) (hn : n < 26) : ((Cf 8 0 4 n : ℤ) : ℝ) ^ 2 = (((([1, 64, 
 
 lemma co_0_0 : co (0, 0) = 1 := by
   change ((Cf 4 8 0 0 : ℤ) : ℝ) ^ 2 = _
-  rw [Cf_val 7 4 8 0 0 (by norm_num), La]; norm_num
+  rw [Cf_val 7 4 8 0 0, La]; norm_num
 lemma co_0_1 : co (0, 1) = 16 := by
   change ((Cf 4 8 0 1 : ℤ) : ℝ) ^ 2 = _
-  rw [Cf_val 7 4 8 0 1 (by norm_num), La]; norm_num
+  rw [Cf_val 7 4 8 0 1, La]; norm_num
 lemma co_0_2 : co (0, 2) = 100 := by
   change ((Cf 4 8 0 2 : ℤ) : ℝ) ^ 2 = _
-  rw [Cf_val 7 4 8 0 2 (by norm_num), La]; norm_num
+  rw [Cf_val 7 4 8 0 2, La]; norm_num
 lemma co_0_3 : co (0, 3) = 3136 := by
   change ((Cf 4 8 0 3 : ℤ) : ℝ) ^ 2 = _
-  rw [Cf_val 7 4 8 0 3 (by norm_num), La]; norm_num
+  rw [Cf_val 7 4 8 0 3, La]; norm_num
 lemma co_0_4 : co (0, 4) = 841 := by
   change ((Cf 4 8 0 4 : ℤ) : ℝ) ^ 2 = _
-  rw [Cf_val 7 4 8 0 4 (by norm_num), La]; norm_num
+  rw [Cf_val 7 4 8 0 4, La]; norm_num
 lemma co_0_5 : co (0, 5) = 110224 := by
   change ((Cf 4 8 0 5 : ℤ) : ℝ) ^ 2 = _
-  rw [Cf_val 7 4 8 0 5 (by norm_num), La]; norm_num
+  rw [Cf_val 7 4 8 0 5, La]; norm_num
 lemma co_0_6 : co (0, 6) = 900 := by
   change ((Cf 4 8 0 6 : ℤ) : ℝ) ^ 2 = _
-  rw [Cf_val 7 4 8 0 6 (by norm_num), La]; norm_num
+  rw [Cf_val 7 4 8 0 6, La]; norm_num
 lemma co_1_0 : co (1, 0) = 1 / 64 := by
   change ((Cf 8 0 4 0 : ℤ) : ℝ) ^ 2 / 64 = _
   rw [cb 0 (by norm_num)]; norm_num [List.getD]
@@ -5554,23 +5446,22 @@ lemma co_1_25 : co (1, 25) = 11182336 / 64 := by
   rw [cb 25 (by norm_num)]; norm_num [List.getD]
 lemma co_2_0 : co (2, 0) = 256 := by
   change 256 * ((Cf 4 0 8 0 : ℤ) : ℝ) ^ 2 = _
-  rw [Cf_val 6 4 0 8 0 (by norm_num), Lc]; norm_num
+  rw [Cf_val 6 4 0 8 0, Lc]; norm_num
 lemma co_2_1 : co (2, 1) = 4096 := by
   change 256 * ((Cf 4 0 8 1 : ℤ) : ℝ) ^ 2 = _
-  rw [Cf_val 6 4 0 8 1 (by norm_num), Lc]; norm_num
+  rw [Cf_val 6 4 0 8 1, Lc]; norm_num
 lemma co_2_2 : co (2, 2) = 1024 := by
   change 256 * ((Cf 4 0 8 2 : ℤ) : ℝ) ^ 2 = _
-  rw [Cf_val 6 4 0 8 2 (by norm_num), Lc]; norm_num
+  rw [Cf_val 6 4 0 8 2, Lc]; norm_num
 lemma co_2_3 : co (2, 3) = 16384 := by
   change 256 * ((Cf 4 0 8 3 : ℤ) : ℝ) ^ 2 = _
-  rw [Cf_val 6 4 0 8 3 (by norm_num), Lc]; norm_num
+  rw [Cf_val 6 4 0 8 3, Lc]; norm_num
 lemma co_2_4 : co (2, 4) = 43264 := by
   change 256 * ((Cf 4 0 8 4 : ℤ) : ℝ) ^ 2 = _
-  rw [Cf_val 6 4 0 8 4 (by norm_num), Lc]; norm_num
+  rw [Cf_val 6 4 0 8 4, Lc]; norm_num
 lemma co_2_5 : co (2, 5) = 200704 := by
   change 256 * ((Cf 4 0 8 5 : ℤ) : ℝ) ^ 2 = _
-  rw [Cf_val 6 4 0 8 5 (by norm_num), Lc]; norm_num
-
+  rw [Cf_val 6 4 0 8 5, Lc]; norm_num
 
 def IX : Finset (Fin 3 × ℕ) := ({0} ×ˢ range 7) ∪ ({1} ×ˢ range 26) ∪ ({2} ×ˢ range 6)
 

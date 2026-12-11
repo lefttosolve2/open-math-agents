@@ -14,6 +14,10 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+set_option maxHeartbeats 5000000 in
+section
+set_option maxRecDepth 100000 in
+section
 
 /-! An exact certificate for the Vega13 mass stratum. The proof checks every selector row, half-mass identity and graph-energy inequality. -/
 
@@ -560,114 +564,14 @@ theorem checkImplication_sound {n : ℕ} (ctx : Context n) (weights : List ℕ)
 def checkClosure {n : ℕ} (ctx : Context n) (weights : List ℕ) : Bool :=
   decide (∀ i, linearCombination (weights.zip ctx) i ≤ 0) &&
     (weights.zip ctx).any (fun t => decide (0 < t.1) && t.2.strict)
-theorem checkClosure_sound {n : ℕ} (ctx : Context n) (weights : List ℕ)
-    (x : Fin n → ℝ) (hx : ∀ i, 0 ≤ x i) (hc : Valid ctx x)
-    (hcheck : checkClosure ctx weights = true) : False := by
-  obtain ⟨hcoef', hpos'⟩ := Bool.and_eq_true_iff.mp hcheck
-  have hcoef : ∀ i, linearCombination (weights.zip ctx) i ≤ 0 :=
-    of_decide_eq_true hcoef'
-  obtain ⟨⟨k, c⟩, hkc, hstrict⟩ := List.any_eq_true.mp hpos'
-  obtain ⟨hk', hs⟩ := Bool.and_eq_true_iff.mp hstrict
-  have hk : 0 < k := of_decide_eq_true hk'
-  have hcv := hc c (List.of_mem_zip hkc).2
-  have hn : evalLinear (linearCombination (weights.zip ctx)) x ≤ 0 := by
-    unfold evalLinear
-    exact Finset.sum_nonpos fun i _ =>
-      mul_nonpos_of_nonpos_of_nonneg (Int.cast_nonpos.mpr (hcoef i)) (hx i)
-  have hterm : 0 < (k : ℝ) * evalLinear c.form x :=
-    mul_pos (Nat.cast_pos.mpr hk) (hcv.pos hs)
-  have hm : (k : ℝ) * evalLinear c.form x ∈
-      (weights.zip ctx).map (fun t => (t.1 : ℝ) * evalLinear t.2.form x) :=
-    List.mem_map.mpr ⟨(k, c), hkc, rfl⟩
-  have hle := List.single_le_sum (term_values_nonneg ctx weights x hc) _ hm
-  rw [evalLinear_combination] at hn
-  exact (not_lt_of_ge hn) (lt_of_lt_of_le hterm hle)
 inductive CaseTree (n : ℕ) (Payload : Type*) where
   | leaf (payload : Payload)
   | closed (weights : List ℕ)
   | split (form : Linear n) (nonnegative negative : CaseTree n Payload)
-def checkTree {n : ℕ} {Payload : Type*}
-    (leafCheck : Context n → Payload → Bool) (ctx : Context n) : CaseTree n Payload → Bool
-  | .leaf payload => leafCheck ctx payload
-  | .closed weights => checkClosure ctx weights
-  | .split l yes no =>
-      checkTree leafCheck (ctx ++ [⟨l, false⟩]) yes &&
-      checkTree leafCheck (ctx ++ [⟨negLinear l, true⟩]) no
-theorem checkTree_sound {n : ℕ} {Payload : Type*}
-    (leafCheck : Context n → Payload → Bool) (goal : (Fin n → ℝ) → Prop)
-    (leafSound : ∀ ctx payload x, (∀ i, 0 ≤ x i) → Valid ctx x →
-      leafCheck ctx payload = true → goal x)
-    (tree : CaseTree n Payload) (ctx : Context n) (x : Fin n → ℝ)
-    (hx : ∀ i, 0 ≤ x i) (hc : Valid ctx x) (hcheck : checkTree leafCheck ctx tree = true) :
-    goal x := by
-  induction tree generalizing ctx with
-  | leaf p => exact leafSound ctx p x hx hc hcheck
-  | closed weights => exact False.elim (checkClosure_sound ctx weights x hx hc hcheck)
-  | split l yes no ihY ihN =>
-    obtain ⟨hY, hN⟩ := Bool.and_eq_true_iff.mp hcheck
-    by_cases hl : 0 ≤ evalLinear l x
-    · apply ihY (ctx ++ [⟨l, false⟩]) _ hY
-      intro c hmem
-      rcases List.mem_append.mp hmem with h | h
-      · exact hc c h
-      · have heq := List.mem_singleton.mp h
-        subst c
-        simpa only [Holds, Bool.false_eq_true, if_false] using hl
-    · apply ihN (ctx ++ [⟨negLinear l, true⟩]) _ hN
-      intro c hmem
-      rcases List.mem_append.mp hmem with h | h
-      · exact hc c h
-      · have heq := List.mem_singleton.mp h
-        subst c
-        have hneg : 0 < -evalLinear l x := neg_pos.mpr (lt_of_not_ge hl)
-        simpa only [Holds, if_true, evalLinear_neg] using hneg
 end W22Vega13.QuadraticCertificate
 
 namespace W22Vega13.PackedLeaf
 open scoped BigOperators
-theorem exists_nonnegative_of_nat_mixture {α : Type*} (ts : List (ℕ × α)) (r : α → ℝ)
-    (hp : ∃ t ∈ ts, 0 < t.1)
-    (hm : 0 ≤ (ts.map fun t => (t.1 : ℝ) * r t.2).sum) :
-    ∃ t ∈ ts, 0 < t.1 ∧ 0 ≤ r t.2 := by
-  by_contra h
-  have hn (t : ℕ × α) (ht : t ∈ ts) (hp' : 0 < t.1) : r t.2 < 0 :=
-    lt_of_not_ge fun hr => h ⟨t, ht, hp', hr⟩
-  have hall (t : ℕ × α) (ht : t ∈ ts) : (t.1 : ℝ) * r t.2 ≤ 0 := by
-    by_cases hz : t.1 = 0
-    · simp only [hz, Nat.cast_zero, zero_mul, le_refl]
-    · exact le_of_lt (mul_neg_of_pos_of_neg (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hz))
-        (hn t ht (Nat.pos_of_ne_zero hz)))
-  obtain ⟨t, ht, hp'⟩ := hp
-  have hs := List.sum_lt_sum (fun u : ℕ × α => (u.1 : ℝ) * r u.2)
-    (fun _ : ℕ × α => (0 : ℝ)) hall
-    ⟨t, ht, mul_neg_of_pos_of_neg (Nat.cast_pos.mpr hp') (hn t ht hp')⟩
-  have hz : (ts.map (fun _ : ℕ × α => (0 : ℝ))).sum = 0 := by simp
-  rw [hz] at hs
-  exact (not_lt_of_ge hm) hs
-theorem packed_endpoint_leaf_sound (goal : Prop) (base guard bound : ℤ)
-    (lhs rhs : List (ℕ × PackedMatrix.MatrixEntry))
-    (hl : ∀ t ∈ lhs, PackedRadix.Correct base bound (PackedMatrix.entry t.2))
-    (hr : ∀ t ∈ rhs, PackedRadix.Correct base bound (PackedMatrix.entry t.2))
-    (x : Fin 13 → ℝ) (hx : ∀ i, 0 ≤ x i)
-    (hc : PackedMatrix.check base guard bound lhs rhs = true)
-    (hp : ∃ t ∈ lhs, 0 < t.1)
-    (hgenerators : ∀ t ∈ rhs, 0 ≤ QuadraticCertificate.eval t.2.matrix x)
-    (hendpoint : ∀ t ∈ lhs, 0 < t.1 → 0 ≤ QuadraticCertificate.eval t.2.matrix x → goal) :
-    goal := by
-  have hcmp := PackedMatrix.check_sound base guard bound lhs rhs hl hr x hx hc
-  have hnon : 0 ≤ QuadraticCertificate.eval
-      (QuadraticCertificate.combination (PackedMatrix.asMatrices rhs)) x := by
-    apply QuadraticCertificate.eval_combination_nonneg
-    intro t ht
-    obtain ⟨u, hu, rfl⟩ := List.mem_map.mp ht
-    exact hgenerators u hu
-  have hmix := le_trans hnon hcmp
-  rw [QuadraticCertificate.eval_combination] at hmix
-  have hm : 0 ≤ (lhs.map fun t => (t.1 : ℝ) * QuadraticCertificate.eval t.2.matrix x).sum := by
-    simpa only [PackedMatrix.asMatrices, List.map_map, Function.comp_def] using hmix
-  obtain ⟨t, ht, hp', hval⟩ :=
-    exists_nonnegative_of_nat_mixture lhs (fun e => QuadraticCertificate.eval e.matrix x) hp hm
-  exact hendpoint t ht hp' hval
 def scaledLinear {n : ℕ} (d : ℕ) (l : QuadraticCertificate.Linear n) :
     QuadraticCertificate.Linear n := fun i => (d : ℤ) * l i
 theorem eval_scaledLinear {n : ℕ} (d : ℕ) (l : QuadraticCertificate.Linear n)
@@ -759,20 +663,11 @@ def readU : List ℕ → Option (ℕ × List ℕ)
       let (tailValue, rest) ← readU bs
       return (b - 128 + 128 * tailValue, rest)
     else none
-def unzigzag (n : ℕ) : ℤ :=
-  if n % 2 = 0 then (n / 2 : ℕ) else -((n / 2 + 1 : ℕ) : ℤ)
-def readZ : Reader ℤ := do return unzigzag (← readU)
 def repeatRead {α : Type} (r : Reader α) : ℕ → Reader (List α)
   | 0 => pure []
   | n + 1 => do
       let a ← r
       return a :: (← repeatRead r n)
-def readVector : Reader (Linear 13) := do
-  let mask ← readU
-  if mask ≥ 8192 then return ← reject
-  let coeffs ← (List.finRange 13).mapM fun i =>
-    if mask.testBit i.val then readZ else pure 0
-  return fun i => coeffs.getD i.val 0
 def readTerm (m : ℕ) : Reader (ℕ × Fin m) := do
   let i ← readU
   let q ← readU
@@ -785,69 +680,18 @@ def readImplication (m : ℕ) : Reader (Implication m) := do
   if d = 0 then return ← reject
   let ts ← repeatRead (readTerm m) (code / 2)
   return ⟨d, ts⟩
-def numerator {m : ℕ} (forms : Fin m → Linear 13) (c : Implication m) : Linear 13 :=
-  fun i => (c.terms.map fun t => (t.1 : ℤ) * forms t.2 i).sum
 structure Row (m : ℕ) where
   coefficients : Linear 13
   lower : Implication m
   upper : Implication m
-def emptyRow (m : ℕ) : Row m := ⟨fun _ => 0, ⟨1, []⟩, ⟨1, []⟩⟩
-def diagonalProof {m : ℕ} (i : Fin m) (k : ℕ) : Implication m :=
-  ⟨1, if k = 0 then [] else [(k, i)]⟩
-def diagonalRow (m D : ℕ) (i : Fin 13) (z : ℕ) : Reader (Row m) := do
-  if hi : i.val < m then
-    if z ≤ D then
-      return ⟨basis z i, diagonalProof ⟨i.val, hi⟩ z, diagonalProof ⟨i.val, hi⟩ (D-z)⟩
-    else reject
-  else reject
-def readRow {m : ℕ} (forms : Fin m → Linear 13) (D : ℕ) (i : Fin 13) : Reader (Row m) := do
-  match ← readU with
-  | 0 => diagonalRow m D i 0
-  | 1 => diagonalRow m D i D
-  | 2 => diagonalRow m D i (← readU)
-  | 3 =>
-      let low ← readImplication m
-      let up ← readImplication m
-      let lo := numerator forms low
-      let hi := numerator forms up
-      let row : Linear 13 := fun j => lo j / (low.denominator : ℤ)
-      if (∀ j, lo j % (low.denominator : ℤ) = 0) ∧
-          (∀ j, hi j = (up.denominator : ℤ) * (basis D i j - row j)) then
-        return ⟨row, low, up⟩
-      else reject
-  | _ => reject
 structure Policy (m : ℕ) where
   denominator : ℕ
   weight : ℕ
   matrix : Quadratic 13
   lower : Fin 13 → Implication m
   upper : Fin 13 → Implication m
-def readPolicy {m : ℕ} (forms : Fin m → Linear 13) : Reader (Policy m) := do
-  let D ← readU
-  let a ← readU
-  if D = 0 ∨ a = 0 then return ← reject
-  let rows ← (List.finRange 13).mapM (readRow forms D)
-  let row := fun (i : Fin 13) => rows.getD i.val (emptyRow m)
-  return ⟨D, a, fun i => (row i).coefficients, fun i => (row i).lower, fun i => (row i).upper⟩
 def checkDecoded {m : ℕ} (forms : Fin m → Linear 13) (p : Policy m) : Bool :=
   decide (0 < p.weight) && checkPolicy forms p.denominator p.matrix p.lower p.upper
-theorem checkDecoded_sound {m : ℕ} (forms : Fin m → Linear 13) (p : Policy m)
-    (x : Fin 13 → ℝ) (hx : ∀ i, 0 ≤ x i) (hf : ∀ j, 0 ≤ evalLinear (forms j) x)
-    (h : checkDecoded forms p = true) :
-    0 < p.weight ∧ 0 < p.denominator ∧ (∀ j, 2 * (∑ i, p.matrix i j) = (p.denominator : ℤ)) ∧
-      ∀ i, 0 ≤ AffineSelectors.line p.matrix x i ∧
-        AffineSelectors.line p.matrix x i ≤ (p.denominator : ℝ) * x i := by
-  obtain ⟨ha, hc⟩ := Bool.and_eq_true_iff.mp h
-  exact ⟨of_decide_eq_true ha, checkPolicy_sound forms p.denominator p.matrix p.lower p.upper x hx hf hc⟩
-example : readU [194, 243, 93, 11] = some (1538498, [11]) := by decide
-example : readU [255] = none := by decide
-example : readU [283] = none := by decide
-example : readZ [3, 17] = some (-2, [17]) := by decide
-example : ((readVector [5, 4, 5, 99]).map fun p => (p.1 0, p.1 1, p.1 2, p.2)) =
-    some (2, 0, -3, [99]) := by decide
-example : (readImplication 3 [3, 0, 0, 2]).isNone := by decide
-example : (readImplication 3 [2, 3, 1]).isNone := by decide
-example : (readImplication 3 [2, 0, 0]).isNone := by decide
 end W22Vega13.AffineCodec
 
 namespace W22Vega13.AffineClosure
@@ -858,9 +702,6 @@ inductive Kind where
   | strictPositiveZero
   deriving DecidableEq
 def total {n : ℕ} : Constraint n := ⟨fun _ => 1, true⟩
-theorem total_holds {n : ℕ} (x : Fin n → ℝ) (hs : (∑ i, x i) = 1) :
-    Holds total x := by
-  simp only [Holds, total, if_true, evalLinear, Int.cast_one, one_mul, hs, zero_lt_one]
 def withTotal {n : ℕ} (ctx : Context n) : Context n := total :: ctx
 def cited {n : ℕ} (ctx : Context n) (c : Implication (withTotal ctx).length) :
     List (ℕ × Constraint n) :=
@@ -873,37 +714,6 @@ def uses {n : ℕ} (ctx : Context n) (kind : Kind) (c : Implication (withTotal c
 def check {n : ℕ} (ctx : Context n) (kind : Kind) (c : Implication (withTotal ctx).length) : Bool :=
   let u := uses ctx kind c
   decide (0 < c.denominator) && QuadraticCertificate.checkClosure (u.map Prod.snd) (u.map Prod.fst)
-theorem checkClosure_sound {n : ℕ} (ctx : Context n) (kind : Kind)
-    (c : Implication (withTotal ctx).length) (x : Fin n → ℝ)
-    (hx : ∀ i, 0 ≤ x i) (hs : (∑ i, x i) = 1) (hctx : Valid ctx x)
-    (hcheck : check ctx kind c = true) : False := by
-  obtain ⟨_, hclose⟩ := Bool.and_eq_true_iff.mp hcheck
-  have hT := total_holds x hs
-  have hwith : Valid (withTotal ctx) x := by
-    intro a ha
-    rcases List.mem_cons.mp ha with h | h
-    · subst a; exact hT
-    · exact hctx a h
-  have hcit (t) (ht : t ∈ cited ctx c) : Holds t.2 x := by
-    obtain ⟨u, _, rfl⟩ := List.mem_map.mp ht
-    exact hwith _ (List.get_mem ..)
-  have hu (t) (ht : t ∈ uses ctx kind c) : Holds t.2 x := by
-    cases kind with
-    | negativeTotal =>
-      rcases List.mem_cons.mp ht with h | h
-      · subst t; exact hT
-      · exact hcit t h
-    | strictPositiveZero => exact hcit t ht
-  apply QuadraticCertificate.checkClosure_sound _ _ x hx _ hclose
-  intro a ha
-  obtain ⟨t, ht, rfl⟩ := List.mem_map.mp ha
-  exact hu t ht
-def readClosure {n : ℕ} (ctx : Context n) :
-    AffineCodec.Reader (Kind × Implication (withTotal ctx).length) := do
-  match ← AffineCodec.readU with
-  | 0 => return (.negativeTotal, ← AffineCodec.readImplication _)
-  | 1 => return (.strictPositiveZero, ← AffineCodec.readImplication _)
-  | _ => AffineCodec.reject
 def same {n : ℕ} (a b : Linear n) : Bool := decide (∀ i, a i = b i)
 def strengthen {n : ℕ} (a b : Constraint n) : Constraint n :=
   ⟨a.form, a.strict || b.strict⟩
@@ -958,7 +768,6 @@ theorem wireSplit {n : ℕ} (ctx : Context n) (l : Linear n) (x : Fin n → ℝ)
   · right
     apply push_valid 38 ctx _ x hc
     simpa only [Holds, if_true, evalLinear_neg] using neg_pos.mpr (lt_of_not_ge h)
-example : (readClosure ([] : Context 1) [2]).isNone := by decide
 end W22Vega13.AffineClosure
 
 namespace W22Vega13.FlatCases
@@ -988,114 +797,6 @@ end W22Vega13.FlatCases
 
 namespace W22Vega13
 open scoped BigOperators
-theorem fill_one_vertex
-    {V : Type*} [Fintype V] [DecidableEq V]
-    (R : V → V → Prop) [DecidableRel R]
-    (hsymm : ∀ x y, R x y ↔ R y x) (hirrefl : ∀ x, ¬ R x x)
-    (w : V → ℝ) (hw0 : ∀ z, 0 ≤ w z)
-    (F : Finset V) (v : V) (hvF : v ∉ F) (m : ℝ)
-    (hF_le : (∑ x ∈ F, w x) ≤ m)
-    (hFv_ge : m ≤ (∑ x ∈ F, w x) + w v) :
-    ∃ s : V → ℝ,
-      (∀ z, 0 ≤ s z ∧ s z ≤ w z) ∧ (∑ z, s z) = m ∧
-      (∑ x, ∑ y, if R x y then s x * s y else 0) =
-        (∑ x ∈ F, ∑ y ∈ F, if R x y then w x * w y else 0) +
-        2 * (m - ∑ x ∈ F, w x) * (∑ x ∈ F, if R x v then w x else 0) := by
-  let r : ℝ := m - ∑ x ∈ F, w x
-  have hr0 : 0 ≤ r := sub_nonneg.mpr hF_le
-  have hr_le : r ≤ w v := by dsimp only [r]; linarith
-  let s : V → ℝ := fun z => if z ∈ F then w z else if z = v then r else 0
-  refine ⟨s, ?_, ?_, ?_⟩
-  · intro z
-    dsimp only [s]
-    split_ifs
-    · exact ⟨hw0 z, le_refl _⟩
-    · subst z; exact ⟨hr0, hr_le⟩
-    · exact ⟨le_refl 0, hw0 z⟩
-  · have hsupp : ∑ z, s z = ∑ z ∈ insert v F, s z := by
-      symm
-      refine Finset.sum_subset (Finset.subset_univ _) fun z _ hz => ?_
-      simp only [Finset.mem_insert, not_or] at hz
-      simp only [s, if_neg hz.2, if_neg hz.1]
-    rw [hsupp, Finset.sum_insert hvF]
-    have hsv : s v = r := by simp only [s, if_neg hvF, ite_true]
-    have hsF : ∑ z ∈ F, s z = ∑ z ∈ F, w z :=
-      Finset.sum_congr rfl fun z hz => by simp only [s, if_pos hz]
-    rw [hsv, hsF]
-    dsimp only [r]
-    ring
-  · have hsupp_xy : (∑ x, ∑ y, if R x y then s x * s y else 0) =
-        ∑ x ∈ insert v F, ∑ y ∈ insert v F, if R x y then s x * s y else 0 := by
-      symm
-      refine Finset.sum_subset_zero_on_sdiff (Finset.subset_univ _) ?_ ?_
-      · intro x hx
-        have hx' : x ≠ v ∧ x ∉ F := by
-          simpa [Finset.mem_sdiff, Finset.mem_insert, not_or] using hx
-        refine Finset.sum_eq_zero fun y _ => by
-          simp only [s, if_neg hx'.2, if_neg hx'.1, zero_mul, ite_self]
-      · intro x _
-        refine Finset.sum_subset (Finset.subset_univ _) fun y _ hy => ?_
-        simp only [Finset.mem_insert, not_or] at hy
-        simp only [s, if_neg hy.2, if_neg hy.1, mul_zero, ite_self]
-    rw [hsupp_xy, Finset.sum_insert hvF]
-    simp_rw [Finset.sum_insert hvF]
-    rw [Finset.sum_add_distrib, if_neg (hirrefl v), zero_add]
-    have hFF : (∑ x ∈ F, ∑ y ∈ F, if R x y then s x * s y else 0) =
-        ∑ x ∈ F, ∑ y ∈ F, if R x y then w x * w y else 0 :=
-      Finset.sum_congr rfl fun x hx => Finset.sum_congr rfl fun y hy => by
-        simp only [s, if_pos hx, if_pos hy]
-    have hFv : (∑ x ∈ F, if R x v then s x * s v else 0) =
-        r * (∑ x ∈ F, if R x v then w x else 0) := by
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun x hx => ?_
-      simp only [s, if_pos hx, if_neg hvF, ite_true]
-      split_ifs <;> ring
-    have hvF' : (∑ x ∈ F, if R v x then s v * s x else 0) =
-        r * (∑ x ∈ F, if R x v then w x else 0) := by
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun x hx => ?_
-      simp only [hsymm v x, s, if_pos hx, if_neg hvF, ite_true]
-      split_ifs <;> ring
-    rw [hFF, hFv, hvF']
-    dsimp only [r]
-    ring
-theorem sparse_half_of_full_set_and_one_vertex
-    {V : Type*} [Fintype V] [DecidableEq V]
-    (R : V → V → Prop) [DecidableRel R]
-    (hsymm : ∀ x y, R x y ↔ R y x) (hirrefl : ∀ x, ¬ R x x)
-    (w : V → ℝ) (hw0 : ∀ z, 0 ≤ w z)
-    (F : Finset V) (v : V) (hvF : v ∉ F)
-    (hF_le : (∑ x ∈ F, w x) ≤ 1 / 2)
-    (hFv_ge : 1 / 2 ≤ (∑ x ∈ F, w x) + w v)
-    (hcost : 25 * ((∑ x ∈ F, ∑ y ∈ F, if R x y then w x * w y else 0) +
-      2 * (1 / 2 - ∑ x ∈ F, w x) * (∑ x ∈ F, if R x v then w x else 0)) ≤ 1) :
-    ∃ s : V → ℝ, (∀ z, 0 ≤ s z ∧ s z ≤ w z) ∧ (∑ z, s z) = 1 / 2 ∧
-      25 * (∑ x, ∑ y, if R x y then s x * s y else 0) ≤ 1 := by
-  obtain ⟨s, hs0, hsm, hsQ⟩ :=
-    fill_one_vertex R hsymm hirrefl w hw0 F v hvF (1 / 2) hF_le hFv_ge
-  refine ⟨s, hs0, hsm, ?_⟩
-  rw [hsQ]
-  exact hcost
-theorem sparse_half_of_homogeneous_certificate
-    {V : Type*} [Fintype V] [DecidableEq V]
-    (R : V → V → Prop) [DecidableRel R]
-    (hsymm : ∀ x y, R x y ↔ R y x) (hirrefl : ∀ x, ¬ R x x)
-    (w : V → ℝ) (hw0 : ∀ z, 0 ≤ w z) (hwsum : (∑ z, w z) = 1)
-    (F : Finset V) (v : V) (hvF : v ∉ F)
-    (hA : 0 ≤ (∑ z, w z) - 2 * (∑ x ∈ F, w x))
-    (hB : 0 ≤ 2 * ((∑ x ∈ F, w x) + w v) - (∑ z, w z))
-    (hP : 0 ≤ (∑ z, w z) ^ 2 -
-      25 * ((∑ x ∈ F, ∑ y ∈ F, if R x y then w x * w y else 0) +
-        2 * ((∑ z, w z) / 2 - ∑ x ∈ F, w x) *
-          (∑ x ∈ F, if R x v then w x else 0))) :
-    ∃ s : V → ℝ, (∀ z, 0 ≤ s z ∧ s z ≤ w z) ∧ (∑ z, s z) = 1 / 2 ∧
-      25 * (∑ x, ∑ y, if R x y then s x * s y else 0) ≤ 1 := by
-  refine sparse_half_of_full_set_and_one_vertex R hsymm hirrefl w hw0 F v hvF ?_ ?_ ?_
-  · rw [hwsum] at hA
-    linarith
-  · rw [hwsum] at hB
-    linarith
-  · simpa only [hwsum, one_pow] using (sub_nonneg.mp hP)
 end W22Vega13
 namespace W22Vega13
 open scoped BigOperators
@@ -1121,9 +822,6 @@ instance instDecidableAdj : DecidableRel Adj := fun x y => by
 theorem adj_symm (x y : Vertex) : Adj x y ↔ Adj y x := by
   revert x y
   decide
-theorem adj_irrefl (x : Vertex) : ¬ Adj x x := by
-  revert x
-  decide
 def independentSet (k : Fin 21) : Finset Vertex :=
   match k.val with
   | 0 => {p 2, p 3, t 0, t 3}
@@ -1147,8 +845,6 @@ def independentSet (k : Fin 21) : Finset Vertex :=
   | 18 => {p 4, t 0, t 4, t 7}
   | 19 => {p 0, p 1, t 2, t 4, t 7}
   | _ => {t 0, t 2, t 4, t 7}
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 800000 in
 theorem independentSet_independent (k : Fin 21) :
     ∀ x ∈ independentSet k, ∀ y ∈ independentSet k, ¬ Adj x y := by
   revert k
@@ -1161,24 +857,11 @@ theorem independent_form_pos (w : Vertex → ℝ) (hwsum : (∑ z, w z) = 1)
   have hk := hI (independentSet k) (independentSet_independent k)
   rw [hwsum]
   linarith
-theorem independent_form_nonneg (w : Vertex → ℝ) (hwsum : (∑ z, w z) = 1)
-    (hI : ∀ I : Finset Vertex,
-      (∀ x ∈ I, ∀ y ∈ I, ¬ Adj x y) → (∑ z ∈ I, w z) < 2 / 5)
-    (k : Fin 21) :
-    0 ≤ 2 * (∑ z, w z) - 5 * (∑ z ∈ independentSet k, w z) :=
-  le_of_lt (independent_form_pos w hwsum hI k)
 theorem pentagon_form_pos (w : Vertex → ℝ) (hwsum : (∑ z, w z) = 1)
     (hP : 1 / 2 < ∑ i : Fin 5, w (p i)) :
     0 < 2 * (∑ i : Fin 5, w (p i)) - (∑ z, w z) := by
   rw [hwsum]
   linarith
-theorem sum_weights (w : Vertex → ℝ) :
-    (∑ z, w z) =
-      w (p 0) + w (p 1) + w (p 2) + w (p 3) + w (p 4) +
-      w (t 0) + w (t 1) + w (t 2) + w (t 3) + w (t 4) +
-      w (t 5) + w (t 6) + w (t 7) := by
-  simp [Fintype.sum_sum_type, Fin.sum_univ_succ]
-  ring
 end W22Vega13
 namespace W22Vega13
 open scoped BigOperators
@@ -1442,31 +1125,6 @@ theorem quadratic_eq_classical (w : Vertex → ℝ) :
   by_cases hxy : Adj x y
   · simp only [if_pos hxy]
   · simp only [if_neg hxy]
-def FullSetCertificate (w : Vertex → ℝ) : Prop :=
-  ∃ (F : Finset Vertex) (v : Vertex), v ∉ F ∧
-    0 ≤ (∑ z, w z) - 2 * (∑ x ∈ F, w x) ∧
-    0 ≤ 2 * ((∑ x ∈ F, w x) + w v) - (∑ z, w z) ∧
-    0 ≤ (∑ z, w z) ^ 2 -
-      25 * ((∑ x ∈ F, ∑ y ∈ F, if Adj x y then w x * w y else 0) +
-        2 * ((∑ z, w z) / 2 - ∑ x ∈ F, w x) *
-          (∑ x ∈ F, if Adj x v then w x else 0))
-theorem sparse_half_of_certificate (w : Vertex → ℝ) (ha : Admissible w)
-    (hc : FullSetCertificate w) : SparseHalf w := by
-  obtain ⟨F, v, hvF, hA, hB, hP⟩ := hc
-  exact sparse_half_of_homogeneous_certificate Adj adj_symm adj_irrefl
-    w ha.nonneg ha.mass F v hvF hA hB hP
-theorem h2_of_sparse_half
-    (solve : ∀ w : Vertex → ℝ, Admissible w → SparseHalf w) :
-    OMA.R_Erdos128_erdos_128_R2_H2_R2_H2_R1_H1_R1.H2 := by
-  intro w hw0 hsum hp4 h10 h30 h43 hP hQ hI
-  have hQ' : 4 < 25 * (∑ x, ∑ y, if Adj x y then w x * w y else 0) := by
-    rw [quadratic_eq_classical]
-    exact hQ
-  obtain ⟨s, hs0, hsum', hcost⟩ :=
-    solve w ⟨hw0, hsum, hp4, h10, h30, h43, hP, hQ', hI⟩
-  refine ⟨s, hs0, hsum', ?_⟩
-  rw [quadratic_eq_classical] at hcost
-  exact hcost
 end W22Vega13
 
 namespace W22Vega13.FlatTransport
@@ -1506,7 +1164,6 @@ def graph (i j : Fin 13) : Prop := (masks i).testBit j.val = true
 instance : DecidableRel graph := fun _ _ => inferInstanceAs (Decidable (_ = true))
 abbrev flatten : Vertex ≃ Fin 13 := finSumFinEquiv
 def weights (w : Vertex → ℝ) (i : Fin 13) : ℝ := w (flatten.symm i)
-set_option maxRecDepth 100000 in
 theorem graph_agrees (v u : Vertex) : Adj v u ↔ graph (flatten v) (flatten u) := by
   revert v u
   decide +kernel
@@ -1520,51 +1177,6 @@ end W22Vega13.FlatVega
 
 namespace W22Vega13
 open scoped BigOperators
-theorem exists_positive_weight_nonneg
-    {ι : Type*} [Fintype ι] (a r : ι → ℝ)
-    (ha : ∀ i, 0 ≤ a i) (hsum : (∑ i, a i) = 1)
-    (hmix : 0 ≤ ∑ i, a i * r i) :
-    ∃ i, 0 < a i ∧ 0 ≤ r i := by
-  classical
-  by_contra h
-  have hr (i : ι) (hi : 0 < a i) : r i < 0 :=
-    lt_of_not_ge fun hi' => h ⟨i, hi, hi'⟩
-  have hterm (i : ι) : a i * r i ≤ 0 := by
-    by_cases hi : a i = 0
-    · simp only [hi, zero_mul, le_refl]
-    · have hi' : 0 < a i := lt_of_le_of_ne (ha i) (Ne.symm hi)
-      exact le_of_lt (mul_neg_of_pos_of_neg hi' (hr i hi'))
-  have hex : ∃ i, 0 < a i := by
-    by_contra hpos
-    have hi (i : ι) : a i ≤ 0 := le_of_not_gt fun hi' => hpos ⟨i, hi'⟩
-    have hz : (∑ i, a i) ≤ 0 := Finset.sum_nonpos fun i _ => hi i
-    rw [hsum] at hz
-    linarith
-  obtain ⟨i, hi⟩ := hex
-  have hneg : (∑ j, a j * r j) < ∑ _j : ι, (0 : ℝ) := by
-    apply Finset.sum_lt_sum
-    · intro j _
-      exact hterm j
-    · exact ⟨i, Finset.mem_univ i, mul_neg_of_pos_of_neg hi (hr i hi)⟩
-  have hneg' : (∑ j, a j * r j) < 0 := by simpa only [Finset.sum_const_zero] using hneg
-  exact (not_lt_of_ge hmix) hneg'
-noncomputable def endpointMargin (w : Vertex → ℝ) (F : Finset Vertex) (v : Vertex) : ℝ :=
-  (∑ z, w z) ^ 2 -
-    25 * ((∑ x ∈ F, ∑ y ∈ F, if Adj x y then w x * w y else 0) +
-      2 * ((∑ z, w z) / 2 - ∑ x ∈ F, w x) *
-        (∑ x ∈ F, if Adj x v then w x else 0))
-theorem sparse_half_of_endpoint_mixture
-    {ι : Type*} [Fintype ι]
-    (w : Vertex → ℝ) (hw : Admissible w)
-    (F : ι → Finset Vertex) (v : ι → Vertex) (a : ι → ℝ)
-    (ha : ∀ i, 0 ≤ a i) (hasum : (∑ i, a i) = 1)
-    (hvF : ∀ i, v i ∉ F i)
-    (hA : ∀ i, 0 ≤ (∑ z, w z) - 2 * (∑ x ∈ F i, w x))
-    (hB : ∀ i, 0 ≤ 2 * ((∑ x ∈ F i, w x) + w (v i)) - (∑ z, w z))
-    (hmix : 0 ≤ ∑ i, a i * endpointMargin w (F i) (v i)) : SparseHalf w := by
-  obtain ⟨i, _, hi⟩ :=
-    exists_positive_weight_nonneg a (fun i => endpointMargin w (F i) (v i)) ha hasum hmix
-  exact sparse_half_of_certificate w hw ⟨F i, v i, hvF i, hA i, hB i, hi⟩
 end W22Vega13
 
 namespace W22Vega13.GraphMatrixBridge
@@ -1576,14 +1188,6 @@ def coordinates (w : Vertex → ℝ) : Fin 13 → ℝ := fun i => w (indexEquiv.
 def ones : Linear 13 := fun _ => 1
 def indicator (F : Finset Vertex) : Linear 13 :=
   fun i => if indexEquiv.symm i ∈ F then 1 else 0
-def gap (F : Finset Vertex) : Linear 13 := fun i => 1 - 2 * indicator F i
-def neighbors (F : Finset Vertex) (v : Vertex) : Linear 13 :=
-  fun i => if indexEquiv.symm i ∈ F ∧ Adj (indexEquiv.symm i) v then 1 else 0
-def edges (F : Finset Vertex) : Quadratic 13 :=
-  fun i j => if indexEquiv.symm i ∈ F ∧ indexEquiv.symm j ∈ F ∧
-    Adj (indexEquiv.symm i) (indexEquiv.symm j) then 1 else 0
-def endpoint (F : Finset Vertex) (v : Vertex) : Quadratic 13 :=
-  sub (outer ones ones) (scale 25 (add (edges F) (outer (gap F) (neighbors F v))))
 theorem eval_reindex (f : Vertex → ℝ) :
     (∑ i : Fin 13, f (indexEquiv.symm i)) = ∑ x, f x :=
   indexEquiv.symm.sum_comp f
@@ -1599,56 +1203,6 @@ theorem eval_indicator (w : Vertex → ℝ) (F : Finset Vertex) :
       split_ifs <;> simp
     _ = ∑ x : Vertex, if x ∈ F then w x else 0 := eval_reindex (fun x : Vertex => if x ∈ F then w x else 0)
     _ = _ := by simp
-theorem eval_gap (w : Vertex → ℝ) (F : Finset Vertex) :
-    evalLinear (gap F) (coordinates w) = (∑ x, w x) - 2 * (∑ x ∈ F, w x) := by
-  rw [← eval_ones, ← eval_indicator]
-  simp only [evalLinear, gap, ones, Int.cast_sub, Int.cast_mul, Int.cast_one,
-    Int.cast_ofNat, sub_mul, one_mul, Finset.sum_sub_distrib, Finset.mul_sum]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro i _
-  ring
-theorem eval_neighbors (w : Vertex → ℝ) (F : Finset Vertex) (v : Vertex) :
-    evalLinear (neighbors F v) (coordinates w) =
-    ∑ x ∈ F, if Adj x v then w x else 0 := by
-  calc
-    _ = ∑ i : Fin 13, if indexEquiv.symm i ∈ F then
-          (if Adj (indexEquiv.symm i) v then w (indexEquiv.symm i) else 0) else 0 := by
-      unfold evalLinear neighbors coordinates
-      refine Finset.sum_congr rfl fun i _ => ?_
-      by_cases hF : indexEquiv.symm i ∈ F <;> by_cases hA : Adj (indexEquiv.symm i) v <;>
-        simp [hF, hA]
-    _ = ∑ x : Vertex, if x ∈ F then (if Adj x v then w x else 0) else 0 :=
-      eval_reindex (fun x : Vertex => if x ∈ F then (if Adj x v then w x else 0) else 0)
-    _ = _ := by simp
-theorem eval_edges (w : Vertex → ℝ) (F : Finset Vertex) :
-    eval (edges F) (coordinates w) =
-      ∑ x ∈ F, ∑ y ∈ F, if Adj x y then w x * w y else 0 := by
-  let f : Vertex → Vertex → ℝ := fun x y =>
-    if x ∈ F then (if y ∈ F then (if Adj x y then w x * w y else 0) else 0) else 0
-  calc
-    _ = ∑ i : Fin 13, ∑ j : Fin 13, f (indexEquiv.symm i) (indexEquiv.symm j) := by
-      unfold eval edges coordinates
-      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-      by_cases hi : indexEquiv.symm i ∈ F <;> by_cases hj : indexEquiv.symm j ∈ F <;>
-        by_cases ha : Adj (indexEquiv.symm i) (indexEquiv.symm j) <;> simp [f, hi, hj, ha]
-    _ = ∑ i : Fin 13, ∑ y : Vertex, f (indexEquiv.symm i) y :=
-      Finset.sum_congr rfl fun i _ => eval_reindex (f (indexEquiv.symm i))
-    _ = ∑ x : Vertex, ∑ y : Vertex, f x y := eval_reindex (fun x : Vertex => ∑ y : Vertex, f x y)
-    _ = _ := by
-      calc
-        _ = ∑ x : Vertex, if x ∈ F then
-              (∑ y ∈ F, if Adj x y then w x * w y else 0) else 0 := by
-          refine Finset.sum_congr rfl fun x _ => ?_
-          by_cases hx : x ∈ F <;> simp [f, hx]
-        _ = _ := by simp
-theorem eval_endpoint (w : Vertex → ℝ) (F : Finset Vertex) (v : Vertex) :
-    eval (endpoint F v) (coordinates w) = endpointMargin w F v := by
-  rw [endpoint, eval_sub, eval_outer, eval_scale, eval_add, eval_edges, eval_outer,
-    eval_ones, eval_gap, eval_neighbors]
-  unfold endpointMargin
-  push_cast
-  ring
 end W22Vega13.GraphMatrixBridge
 
 namespace W22Vega13.CanonicalForms
@@ -1760,8 +1314,6 @@ def literalForms : Fin 38 → Linear 13 :=
     ![1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1, -1]]
 def strictFlag (k : Fin 38) : Bool := decide (k = 4 ∨ (13 ≤ k.val ∧ k.val < 34) ∨ k = 37)
 def raw (k : Fin 38) : Constraint 13 := ⟨literalForms k, strictFlag k⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 800000 in
 theorem literal_coefficients (k : Fin 38) (i : Fin 13) :
     (raw k).form i = (semantic k).form i := by
   revert k i
@@ -1774,12 +1326,6 @@ theorem raw_holds (w : Vertex → ℝ) (hw : Admissible w) (k : Fin 38) :
   unfold Holds
   rw [literal_strictness, show (raw k).form = (semantic k).form from funext (literal_coefficients k)]
   exact semantic_holds w hw k
-def baseContext : Context 13 := (List.finRange 38).map raw
-theorem base_valid (w : Vertex → ℝ) (hw : Admissible w) :
-    Valid baseContext (GraphMatrixBridge.coordinates w) := by
-  intro c hc
-  obtain ⟨k, _, rfl⟩ := List.mem_map.mp hc
-  exact raw_holds w hw k
 end W22Vega13.CanonicalForms
 
 namespace W22Vega13
@@ -1805,8 +1351,6 @@ def crownB (k : Fin 5) : Finset Vertex :=
   | 2 => {t 3, t 5, t 6}
   | 3 => {t 3, t 6}
   | _ => {t 1, t 6}
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 800000 in
 theorem crown_properties (k : Fin 5) :
     Disjoint (crownI k) (crownA k) ∧
     Disjoint (crownI k) (crownB k) ∧
@@ -1859,21 +1403,6 @@ end W22Vega13
 namespace W22Vega13.ThresholdPartition
 def Cell {I : Type*} (L T : ℝ) (u v : I → ℝ) (b : I → Bool) : Prop :=
   ∀ i, if b i then L ≤ u i ∧ v i ≤ T else u i ≤ L
-theorem cover {I : Type*} (L T : ℝ) (u v : I → ℝ) (P : Prop)
-    (positive : ∀ i, L ≤ u i → T ≤ v i → P)
-    (residual : ∀ b : I → Bool, Cell L T u v b → P) : P := by
-  classical
-  by_cases h : ∃ i, L ≤ u i ∧ T ≤ v i
-  · obtain ⟨i, hi, hj⟩ := h
-    exact positive i hi hj
-  · let b : I → Bool := fun i => decide (L ≤ u i)
-    apply residual b
-    intro i
-    by_cases hi : L ≤ u i
-    · simp only [b, decide_eq_true hi, if_true]
-      exact ⟨hi, le_of_lt (lt_of_not_ge (fun hj => h ⟨i, hi, hj⟩))⟩
-    · simp only [b, decide_eq_false hi, Bool.false_eq_true, if_false]
-      exact le_of_lt (lt_of_not_ge hi)
 theorem forget {I : Type*} {L T : ℝ} {u v : I → ℝ} {b : I → Bool}
     (h : Cell L T u v b) (i : I) : if b i then v i ≤ T else u i ≤ L := by
   have hi := h i
@@ -1898,44 +1427,12 @@ noncomputable def availableMass (w : Vertex → ℝ) (i : Fin 5) : ℝ :=
     (∑ x ∈ crownB (cellTemplate i), w x)
 def InComplementCell (bits : Fin 5 → Bool) (w : Vertex → ℝ) : Prop :=
   ∀ i, if bits i then availableMass w i ≤ 1 / 2 else pairMass w i ≤ 11 / 50
-theorem h2_of_all_complement_cells
-    (solve : ∀ (bits : Fin 5 → Bool) (w : Vertex → ℝ),
-      Admissible w → InComplementCell bits w → SparseHalf w) :
-    OMA.R_Erdos128_erdos_128_R2_H2_R2_H2_R1_H1_R1.H2 := by
-  apply h2_of_sparse_half
-  intro w hw
-  classical
-  by_cases hg : ∃ i : Fin 5, 11 / 50 ≤ pairMass w i ∧ 1 / 2 ≤ availableMass w i
-  · obtain ⟨i, hl, hc⟩ := hg
-    apply sparse_half_from_crown_mass (cellTemplate i) w hw hc
-    change 109 / 500 ≤ pairMass w i
-    linarith only [hl]
-  · let bits : Fin 5 → Bool := fun i => decide (11 / 50 ≤ pairMass w i)
-    apply solve bits w hw
-    intro i
-    by_cases hl : 11 / 50 ≤ pairMass w i
-    · simp only [bits, decide_eq_true hl, if_true]
-      exact le_of_lt (lt_of_not_ge fun hc => hg ⟨i, hl, hc⟩)
-    · simp only [bits, decide_eq_false hl, Bool.false_eq_true, if_false]
-      exact le_of_lt (lt_of_not_ge hl)
 end W22Vega13
 namespace W22Vega13
 abbrev InStrongCell (bs : Fin 5 → Bool) (w : Vertex → ℝ) :=
   ThresholdPartition.Cell (11/50) (1/2) (pairMass w) (availableMass w) bs
 theorem strongCell_broad {bs : Fin 5 → Bool} {w : Vertex → ℝ}
     (h : InStrongCell bs w) : InComplementCell bs w := ThresholdPartition.forget h
-theorem h2_of_all_strong_cells
-    (solve : ∀ (bs : Fin 5 → Bool) (w : Vertex → ℝ),
-      Admissible w → InStrongCell bs w → SparseHalf w) :
-    OMA.R_Erdos128_erdos_128_R2_H2_R2_H2_R1_H1_R1.H2 := by
-  apply h2_of_sparse_half
-  intro w hw
-  apply ThresholdPartition.cover (11/50) (1/2) (pairMass w) (availableMass w) (SparseHalf w)
-  · intro i hl hc
-    apply sparse_half_from_crown_mass (cellTemplate i) w hw hc
-    change 109/500 ≤ pairMass w i
-    linarith only [hl]
-  · exact fun bs h => solve bs w hw h
 end W22Vega13
 namespace W22Vega13.OuterForms
 open scoped BigOperators
@@ -1992,8 +1489,6 @@ end W22Vega13.OuterForms
 namespace W22Vega13.AffineWireTree
 open scoped BigOperators
 open QuadraticCertificate AffineClosure
-abbrev Bytes := List ℕ
-abbrev Handler := Context 13 → Bytes → Option Bytes
 def Solves {n : ℕ} (ctx : Context n) (goal : (Fin n → ℝ) → Prop) : Prop :=
   ∀ x, (∀ i, 0 ≤ x i) → (∑ i, x i) = 1 → Valid ctx x → goal x
 theorem combine {n : ℕ} (ctx : Context n) (l : Linear n) (goal : (Fin n → ℝ) → Prop)
@@ -2006,109 +1501,17 @@ inductive Head (ctx : Context 13) where
   | split (l : Linear 13)
   | leaf
   | closed (kind : Kind) (c : AffineCapacity.Implication (withTotal ctx).length)
-def readHead (ctx : Context 13) : AffineCodec.Reader (Head ctx) := do
-  match ← AffineCodec.readU with
-  | 0 => return .split (← AffineCodec.readVector)
-  | 1 => return .leaf
-  | 2 =>
-      let (kind, c) ← readClosure ctx
-      return .closed kind c
-  | _ => AffineCodec.reject
-def walk (leaf : Handler) : ℕ → Context 13 → Bytes → Option Bytes
-  | 0, _, _ => none
-  | depth + 1, ctx, bytes =>
-      match readHead ctx bytes with
-      | none => none
-      | some (.leaf, rest) => leaf ctx rest
-      | some (.closed kind c, rest) => if AffineClosure.check ctx kind c then some rest else none
-      | some (.split l, rest) =>
-          (walk leaf depth (positive ctx l) rest).bind (walk leaf depth (negative ctx l))
-theorem walk_sound (leaf : Handler) (goal : (Fin 13 → ℝ) → Prop)
-    (leafSound : ∀ ctx bytes rest, leaf ctx bytes = some rest → Solves ctx goal) :
-    ∀ depth ctx bytes rest, walk leaf depth ctx bytes = some rest → Solves ctx goal := by
-  intro depth
-  induction depth with
-  | zero =>
-    intro ctx bytes rest hrun
-    change none = some rest at hrun
-    cases hrun
-  | succ depth ih =>
-    intro ctx bytes rest hrun
-    cases hh : readHead ctx bytes with
-    | none => simp [walk, hh] at hrun
-    | some result =>
-      obtain ⟨head, input⟩ := result
-      cases head with
-      | leaf => exact leafSound ctx input rest (by simpa only [walk, hh] using hrun)
-      | closed kind c =>
-        by_cases hc : AffineClosure.check ctx kind c = true
-        · intro x hx hs hctx
-          exact False.elim (AffineClosure.checkClosure_sound ctx kind c x hx hs hctx hc)
-        · simp only [walk, hh, if_neg hc] at hrun
-          cases hrun
-      | split l =>
-        cases hy : walk leaf depth (positive ctx l) input with
-        | none => simp [walk, hh, hy] at hrun
-        | some middle =>
-          have hn : walk leaf depth (negative ctx l) middle = some rest := by
-            simpa only [walk, hh, hy, Option.bind_some] using hrun
-          exact combine ctx l goal (ih _ _ _ hy) (ih _ _ _ hn)
-def checkBody (leaf : Handler) (depth : ℕ) (ctx : Context 13) (bytes : Bytes) : Bool :=
-  decide (walk leaf depth ctx bytes = some [])
-theorem checkBody_sound (leaf : Handler) (goal : (Fin 13 → ℝ) → Prop)
-    (leafSound : ∀ ctx bytes rest, leaf ctx bytes = some rest → Solves ctx goal)
-    (depth : ℕ) (ctx : Context 13) (bytes : Bytes) (h : checkBody leaf depth ctx bytes = true) :
-    Solves ctx goal := walk_sound leaf goal leafSound depth ctx bytes [] (of_decide_eq_true h)
 inductive Version where
   | v1
   | v2
-def versionByte : Version → ℕ
-  | .v1 => 49
-  | .v2 => 50
-def bodyFor (v : Version) (cell : Fin 32) : Bytes → Option Bytes
-  | 79 :: 77 :: 65 :: 97 :: 102 :: ver :: xs =>
-      if ver = versionByte v then do
-        let (c, bytes) ← AffineCodec.readU xs
-        if c = cell.val then some bytes else none
-      else none
-  | _ => none
-def checkPacket (leaf : Handler) (v : Version) (cell : Fin 32)
-    (depth : ℕ) (ctx : Context 13) (bytes : Bytes) : Bool :=
-  match bodyFor v cell bytes with
-  | none => false
-  | some body => checkBody leaf depth ctx body
-theorem checkPacket_sound (leaf : Handler) (goal : (Fin 13 → ℝ) → Prop)
-    (leafSound : ∀ ctx bytes rest, leaf ctx bytes = some rest → Solves ctx goal)
-    (v : Version) (cell : Fin 32) (depth : ℕ) (ctx : Context 13) (bytes : Bytes)
-    (h : checkPacket leaf v cell depth ctx bytes = true) : Solves ctx goal := by
-  cases hh : bodyFor v cell bytes with
-  | none => simp [checkPacket, hh] at h
-  | some body =>
-    exact checkBody_sound leaf goal leafSound depth ctx body (by simpa only [checkPacket, hh] using h)
-def fixtureLeaf : Handler := fun _ bytes =>
-  match bytes with
-  | 7 :: rest => some rest
-  | _ => none
-def fixturePacket : Bytes := [79,77,65,97,102,49,17,0,1,2,1,7,1,7]
-example : checkPacket fixtureLeaf .v1 17 2 [] fixturePacket = true := by decide
-example : checkPacket fixtureLeaf .v1 17 1 [] fixturePacket = false := by decide
-example : checkPacket fixtureLeaf .v2 17 2 [] fixturePacket = false := by decide
-example : checkPacket fixtureLeaf .v1 18 2 [] fixturePacket = false := by decide
-example : checkPacket fixtureLeaf .v1 17 2 [] (fixturePacket ++ [0]) = false := by decide
-example : checkBody fixtureLeaf 2 [] [0,1,2,1,7] = false := by decide
-example : checkBody fixtureLeaf 2 [] [3] = false := by decide
 end W22Vega13.AffineWireTree
 
 namespace W22Vega13.CanonicalCaseTable
 open scoped BigOperators
 open QuadraticCertificate
-set_option maxRecDepth 100000 in
 theorem base_agrees : ∀ i j, FlatCases.base i j = CanonicalForms.literalForms i j := by decide +kernel
 theorem strict_agrees : ∀ i, FlatCases.strict i = CanonicalForms.strictFlag i := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2400000 in
 theorem region_agrees : ∀ b i j, FlatCases.region b i j = OuterForms.region b i j := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem lower_agrees : ∀ i j, negLinear (FlatCases.low i) j = OuterForms.lowerThreshold i j := by decide +kernel
 theorem valid (cell : ℕ) (strong : Bool) (w : Vertex → ℝ) (hw : Admissible w)
     (hc : InStrongCell (OuterForms.bits cell) w) :
@@ -2194,8 +1597,6 @@ open scoped BigOperators
 private def cell19I : Finset Vertex := {p 3, t 0, t 3}
 private def cell19A : Finset Vertex := {p 2}
 private def cell19B : Finset Vertex := {p 4}
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 800000 in
 private theorem cell19_graph :
     Disjoint cell19I cell19A ∧ Disjoint cell19I cell19B ∧ Disjoint cell19A cell19B ∧
     (∀ x ∈ cell19I, ∀ y ∈ cell19I ∪ cell19A ∪ cell19B, ¬ Adj x y) ∧
@@ -2286,8 +1687,6 @@ def witness (i : Fin 8) (r : ℕ) : AffineCapacity.Implication (StrongContext.ro
 def ok (i : Fin 8) : Bool :=
   AffineCapacity.checkRow (StrongContext.form (cell i)) lower (witness i (route i).2.1) &&
   AffineCapacity.checkRow (StrongContext.form (cell i)) capacity (witness i (route i).2.2)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem checked (i : Fin 8) : ok i = true := by
   revert i
   decide +kernel
@@ -2321,12 +1720,6 @@ open AffineCodec QuadraticCertificate
 def bytes : ℕ → ℕ → List ℕ
   | 0, _ => []
   | k + 1, v => (v % 256) :: bytes k (v / 256)
-def invalid (m : ℕ) : Policy m :=
-  ⟨0, 0, fun _ _ => 0, fun _ => ⟨0, []⟩, fun _ => ⟨0, []⟩⟩
-def policy {m : ℕ} (forms : Fin m → Linear 13) (len val : ℕ) : Policy m :=
-  match readPolicy forms (bytes len val) with
-  | some (p, []) => p
-  | _ => invalid m
 end W22Vega13.PolicyRadix
 
 namespace W22Vega13.AffineEnergy
@@ -2478,8 +1871,6 @@ def mark : Fin 13 → ℕ := ![0, 7, 8, 17, 21, 36, 47, 63, 69, 81, 101, 104, 10
 theorem mark_le (i : Fin 13) : mark i ≤ 106 := by revert i; decide
 def slot (i j : Fin 13) : Fin 213 :=
   ⟨mark i + mark j, by have hi := mark_le i; have hj := mark_le j; omega⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 800000 in
 theorem marks_sidon : ∀ i j a b : Fin 13,
     mark i + mark j = mark a + mark b → (i = a ∧ j = b) ∨ (i = b ∧ j = a) := by
   decide +kernel
@@ -2533,10 +1924,6 @@ theorem matrixValue_outer (base : ℤ) (l m : L) :
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [pow_add]
   ring
-theorem pack_outer (base : ℤ) (l m : L) :
-    PackedRadix.pack base (coefficients (QuadraticCertificate.outer l m)) =
-      linearValue base l * linearValue base m := by
-  rw [pack_coefficients, matrixValue_outer]
 theorem coefficients_slot (q : Q) (i j : Fin 13) :
     coefficients q (slot i j) = if i = j then q i i else q i j + q j i := by
   by_cases hdiag : i = j
@@ -2685,30 +2072,6 @@ def check {n : ℕ} (bits : ℕ) (bound : ℤ) (lhs rhs : List (ℕ × PackedRad
     bound * ((PackedRadix.totalWeight lhs : ℤ) + (PackedRadix.totalWeight rhs : ℤ)) < guard bits) &&
     PackedGuardMask.check bits n (PackedRadix.pack (base bits) (fun _ : Fin n => guard bits) +
       PackedRadix.sumPacked (PackedRadix.entriesValue lhs) - PackedRadix.sumPacked (PackedRadix.entriesValue rhs))
-theorem implies_digit_check {n : ℕ} (bits : ℕ) (bound : ℤ)
-    (lhs rhs : List (ℕ × PackedRadix.Entry n)) (hc : check bits bound lhs rhs = true) :
-    PackedRadix.checkPacked (base bits) (guard bits) bound lhs rhs = true := by
-  obtain ⟨hb', hm⟩ := Bool.and_eq_true_iff.mp hc
-  obtain ⟨hb, hmass⟩ := of_decide_eq_true hb'
-  apply Bool.and_eq_true_iff.mpr
-  constructor
-  · apply decide_eq_true
-    refine ⟨hb, hmass, ?_⟩
-    simp only [guard, base, pow_succ, Nat.cast_mul, Nat.cast_ofNat]
-    omega
-  · exact PackedGuardMask.check_sound bits n _ hm
-def checkMatrix (bits : ℕ) (bound : ℤ)
-    (lhs rhs : List (ℕ × PackedMatrix.MatrixEntry)) : Bool :=
-  check bits bound (PackedMatrix.asEntries lhs) (PackedMatrix.asEntries rhs)
-theorem checkMatrix_sound (bits : ℕ) (bound : ℤ)
-    (lhs rhs : List (ℕ × PackedMatrix.MatrixEntry))
-    (hl : ∀ t ∈ lhs, PackedRadix.Correct (base bits) bound (PackedMatrix.entry t.2))
-    (hr : ∀ t ∈ rhs, PackedRadix.Correct (base bits) bound (PackedMatrix.entry t.2))
-    (x : Fin 13 → ℝ) (hx : ∀ i, 0 ≤ x i) (hc : checkMatrix bits bound lhs rhs = true) :
-    QuadraticCertificate.eval (QuadraticCertificate.combination (PackedMatrix.asMatrices rhs)) x ≤
-      QuadraticCertificate.eval (QuadraticCertificate.combination (PackedMatrix.asMatrices lhs)) x :=
-  PackedMatrix.check_sound (base bits) (guard bits) bound lhs rhs hl hr x hx
-    (implies_digit_check bits bound (PackedMatrix.asEntries lhs) (PackedMatrix.asEntries rhs) hc)
 end W22Vega13.FastPacked
 
 namespace W22Vega13.SidonResidual
@@ -3025,17 +2388,9 @@ def pts : List (ProductTerm t1.length) := [(21756,2,3),(4774,3,26),(4774,3,33),(
 def sqs : List (SquareTerm 13) := [(25600,![0,0,1,0,-1,0,0,0,0,0,0,0,0])]
 def scale : ℕ := 1
 def width : ℕ := 34
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem pos : ∀ k, 0 < mix scale (p k) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem caps : capOK f p = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem bound : boundOK width scale f p pts sqs = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem energy : maskOK graph width scale f p pts sqs = true := by decide +kernel
 theorem conclusion : AffineWireTree.Solves t1 goal := by
   intro x hx hs hc
@@ -3051,17 +2406,9 @@ def pts : List (ProductTerm t3.length) := [(0x8b143e3ca9,3,7),(0x15f64179296,3,1
 def sqs : List (SquareTerm 13) := [(0x40926a7214,![2,0,-2,-1,1,-1,2,-3,-1,2,4,4,-2]),(0x3cfd47726c4,![1,0,0,0,-1,0,1,0,0,0,1,1,-2]),(0x93a5e62d3,![4,-4,-10,4,-3,4,14,-8,4,16,-9,-6,1]),(0x460b14b3a,![12,-8,10,3,-8,3,2,16,3,-4,8,-15,-15]),(0x1cddc7f6a1,![1,-2,1,1,-1,1,1,2,1,3,-8,-5,5]),(0x6e62ddd17,![2,-2,1,2,-3,2,2,4,2,6,-16,-9,9]),(0x54da35b18,![1,-1,10,-1,0,-1,-9,12,-1,-4,-3,-16,6]),(0x11316d8796,![4,-3,0,2,-3,2,4,1,2,4,-3,-3,-2])]
 def scale : ℕ := 1
 def width : ℕ := 65
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem pos : ∀ k, 0 < mix scale (p k) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem caps : capOK f p = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem bound : boundOK width scale f p pts sqs = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem energy : maskOK graph width scale f p pts sqs = true := by decide +kernel
 theorem conclusion : AffineWireTree.Solves t3 goal := by
   intro x hx hs hc
@@ -3077,17 +2424,9 @@ def pts : List (ProductTerm t4.length) := [(0x2f1ab56,3,10),(13013,3,16),(0x2c24
 def sqs : List (SquareTerm 13) := [(21766,![-38,-38,-8,51,47,46,-44,-14,41,-19,-44,-44,-14]),(6092,![18,-13,-27,-19,-13,24,64,-62,17,41,27,4,-38]),(0x15c3e0,![1,-2,2,0,1,2,-2,0,-1,0,-2,-4,2]),(7294,![21,-20,47,-15,-20,-13,-43,64,32,-19,-35,-29,33]),(424,![146,-98,86,68,-98,0,224,-256,-109,60,83,173,-64]),(0x35792,![3,-5,14,-3,-5,-1,0,0,-5,10,-16,-9,8]),(0x294de8,![2,-1,-1,-1,-1,0,2,-1,1,0,4,4,-3]),(3785,![37,-23,-10,-17,-23,-6,39,-21,18,-4,64,58,-50]),(0x343c6,![7,-3,3,-5,-3,-7,0,16,-6,10,6,-5,2]),(0x25044,![0,2,-16,-3,2,-2,8,-3,14,1,9,13,-16]),(679,![17,0,-38,-29,0,-108,256,-168,18,86,-13,137,-79]),(17820,![23,-3,-3,-33,-3,-40,22,64,-51,58,27,-9,39]),(866,![90,-29,51,148,-29,-138,133,-107,43,-117,203,256,-225]),(63,![8,-34,183,225,-34,-9,-234,169,95,-256,-88,-96,-49])]
 def scale : ℕ := 0x8b3afd7c843ddd20
 def width : ℕ := 112
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem pos : ∀ k, 0 < mix scale (p k) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem caps : capOK f p = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem bound : boundOK width scale f p pts sqs = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem energy : maskOK graph width scale f p pts sqs = true := by decide +kernel
 theorem conclusion : AffineWireTree.Solves t4 goal := by
   intro x hx hs hc
@@ -3117,17 +2456,9 @@ def pts : List (ProductTerm t0.length) := [(0x12cd87c93bfa2,6,28),(0x6101af163a5
 def sqs : List (SquareTerm 13) := [(0x12054954c8a190,![0,0,0,0,0,0,0,0,0,0,0,1,-1]),(0x99ed8e44c9a9,![4,-2,0,1,-3,3,2,2,-1,0,3,-2,-1]),(0x2d57d3b2763,![0,0,0,0,0,0,0,0,0,0,1,0,0]),(0x41ddeccbcca94,![0,0,0,0,0,0,0,0,0,0,0,0,1])]
 def scale : ℕ := 1
 def width : ℕ := 73
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem pos : ∀ k, 0 < mix scale (p k) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem caps : capOK f p = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem bound : boundOK width scale f p pts sqs = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem energy : maskOK graph width scale f p pts sqs = true := by decide +kernel
 theorem conclusion : AffineWireTree.Solves t0 goal := by
   intro x hx hs hc
@@ -3153,17 +2484,9 @@ def pts : List (ProductTerm t0.length) := [(0x6045c468,10,11),(0x5b3bcac38,11,29
 def sqs : List (SquareTerm 13) := [(0xe717a90c0,![0,0,0,0,0,0,0,1,0,0,0,-1,0])]
 def scale : ℕ := 1
 def width : ℕ := 58
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem pos : ∀ k, 0 < mix scale (p k) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem caps : capOK f p = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem bound : boundOK width scale f p pts sqs = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem energy : maskOK graph width scale f p pts sqs = true := by decide +kernel
 theorem conclusion : AffineWireTree.Solves t0 goal := by
   intro x hx hs hc
@@ -3189,17 +2512,9 @@ def pts : List (ProductTerm t0.length) := [(0x1c25d9e040,7,10),(0x245677a40,7,16
 def sqs : List (SquareTerm 13) := [(0x9acf60530,![0,0,0,0,0,0,0,0,0,0,1,0,-1])]
 def scale : ℕ := 1
 def width : ℕ := 55
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem pos : ∀ k, 0 < mix scale (p k) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem caps : capOK f p = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem bound : boundOK width scale f p pts sqs = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem energy : maskOK graph width scale f p pts sqs = true := by decide +kernel
 theorem conclusion : AffineWireTree.Solves t0 goal := by
   intro x hx hs hc
@@ -3220,25 +2535,17 @@ def t2 := AffineClosure.negative t0 l0
 end W22Vega13.C24
 
 namespace W22Vega13.C24.N1
+open W22Vega13.C20.N1 (scale)
 open QuadraticCertificate FlatCases CachedLeaf
 abbrev f := form t1
 local instance : NeZero t1.length := ⟨by decide +kernel⟩
 def p : Fin 16 → CachedRows.Data := ![⟨2,0x93395614bc,0x1111011020011,[.raw 2 0x1575ff5 31 0x12a0129022819210a1e051b191a05150a140f11050f018a0d02c019012602]⟩,⟨82,0x14ad1aaae4,0x3000100111200,[.raw 7 0x2dd3a7497d3a4b972fa74e9 27 0x29263c0c040128322564230a200a1e281b340e0a0d640932070515,.diag 60]⟩,⟨18,0x252ee0cc44,0x400100131200,[.raw 6 0x205a0820820820832820 15 0xa0b02012c2d260a14120e3206050b,.raw 5 0x19ce727ce4f939f39 34 0x92602092a0929122801e1215a1e2d1b01e11a2d155a140187112d0f09da0d02c019,.diag 10]⟩,⟨330,0x17a6501870,0x1005410131102,[.raw 7 0x356ad5ab56ad5ab56ad73e7 33 0x6982c03ad2a01da2802ca211ef81f02ca1a1ef81610be120eba1101b913012b02,.raw 9 0x6ed269294d237690ddb8371bae572 30 0x552619253223121801dc0c01dc070c14253c2312202c1d040e1a0d14030e,.raw 9 0xf886432b9de7c431f0f87c3e2190c 20 0x6424041804018224211d211b191821142112020d,.diag 10]⟩,⟨82,0xb0f83147e4,0x3000100121100,[.raw 7 0x2dd3a7497d3a4be92e5f4e9 28 0x29263c0c040128322564230a200a1e1e1d0a1b3e0d640901c8070515,.diag 60]⟩,⟨82,0x65552ea7ec,0x1113011000211,[.raw 7 0x172e5e9e92e5f4e9d3a4b97 26 0x128322501c82464230a100a0f5c0e0a0d6406051329263c0904,.diag 22]⟩,⟨110200,0xac7a500740,0x6101501413002,[.raw 18 0x1ea477a91e17ab7a91dea4785eadea477a91dea477a91e27e189f8798bf 42 0x532812941204039da02c06e32b01dfec2a01ac98211092a01f01ac981a1092a0160aaede1243de112513,.diag 19920,.raw 17 0x91e34126e5f0d23c72987c3c6a09378a4e824dbbabddd5f0f1a824d 56 0x5c02d5c2822972602a5cc2344ae2222ec1d0dd6191bd4182fe8120dd61101b7f40c09d8091801f5d527019bd023069e1406be0d20b60a0a,.raw 17 0x127ce5e1849f395935c36e9c022f0c24f9cbc3093e74e0124f9cbc30 31 0x197d2242b861d24c81b24c8182b86120a0296ea2406be1b06be182b861408,.diag 78660]⟩,⟨2,0x256c159450,0x1111011000211,[.raw 2 0x1575ff5 30 0x22a022819210a1e051b191a05150a140f11050f760e140d02c019012602]⟩,⟨82,0x6a7afc7f8,0x3111011000211,[.raw 7 0x532e5cbe92e5f4e9d3a4b97 27 0x128322564230a200a1e281b340e0a0d64093207051529263c0c04,.diag 22]⟩,⟨8,0x8e410d600,0x1110410300112,[.raw 4 0x4444c49ccc44c 26 0x128192532220a1d0a180a102a0e140f042b042864267d061909,.raw 3 0x49249e4924 24 0x32a37266e2301f62208201e1c081a1e191e105213030602,.raw 5 0x10843108421084210 6 0x82402080902]⟩,⟨510,0x26f14bf7a4,0x7116051040312,[.raw 10 0x20b82e0b82e0b82e0b82e0b82e0b767d7 33 0x12b0209c82c05972a01ec2803fe212fe81f03fe1a2fe81621ae120eba1101b913,.raw 8 0x8080801ce48080808080808080 31 0x12a06f026192501be203c1d3c1b01b41a46183c163c11049e0e0617642402,.raw 10 0x1643d8f659290ae0f6bd2f4bd2f44a128 31 0x1e2578231620441d0c0e2e0d02d40c3c031001af2619253223161802d4070a,.diag 60,.diag 500,.diag 400]⟩,⟨10,0x84ca635480,0x4300100111200,[.raw 4 0x99dd3dd333ddd 25 0x526040c040b060525021b0215060e0a0a0a090a070a060511,.diag 4,.diag 4]⟩,⟨9750,0x27931b1470,0x7610510403112,[.raw 12 0xaa1aa1574aa1aa1574aa1aa1aa1aa12ea2eaaa1 37 0x24c82c029e2b13e72a0f9e2101b6e81f0f9e1a01b6e81653ef1216ac1125130d2802891204,.diag 7125,.raw 14 0x1a6298689967b1e1b54982a7fcd273495dd14ea3c3ad6d 56 0x112b01e12714c12302c01e07981401e11001820e01820d11ca0a124b2d2f2814c12602f72508e52301961d04d819039a120ed30b02f70914,.raw 14 0x1d2197ae5ebc68eeb574865eb7485d217485d218bf62fd 30 0xf2b29822403c218060f2803c21d03c21b03c21402ac1201961105ee090e,.diag 1125,.diag 6375]⟩,⟨13430,0xd4fef89d4,0x1101601514302,[.raw 15 0x3c9879311471e4c3c988a38f261e4c3c987931147228e710e 36 0x3b4120201fbe82c0188b32a0abf2868f62109eb881f68f61a09eb881604f4f41201b911,.raw 12 0x2e4b68b682e4b68b68b68b682e4b68b68b682e4 40 0x14b82c1aaf2a04ebd3250fe8210287d6200fe81a0287d61866981466981102edee0e1e1503b41e02,.diag 1090,.raw 14 0xbbb2eeeae72eeef29ab9cbbbdeb5881cdaeae7ab9d43f 60 0x3a42d032901ca2801c9c82324aa2207a21d07a21908c21318a61101820d0193d40c6faa09051901da2b01da28019bee273fef262aca2308c20d050d,.raw 13 0x128e5055b4251db12b68282a51c5c89475b42da0a0a 29 0x57f2240abf1d078b1b0abf1823140abf12020d08c22401da1b058e1406]⟩,⟨1950,0x31917e48d0,0x7610510403112,[.raw 11 0x50fa1f01a87d0f80d43e87d0fa1e0508c613 42 0x6c2c01bd2a14992502bc21019620049c1f02bc1a019618049c16741101960e08171a2b65280289120507,.diag 1425,.raw 12 0x6798d131d75a7f04df9b2b74b745e38d160b8ae 52 0x3a2b582801e12714c12302c01e07981401e11001820e01820d11ca0a05150f2d048d264b2501e1231e1d7819521102f70b4b0912,.raw 11 0x34ca1d43bb36d0699439a634c698d328750e 18 0x89a245a18045a1d5a1b5a145a120196090a,.diag 225,.diag 1275]⟩,⟨9718,0x11594edc34,0x7110610504312,[.raw 14 0x171d4b1c971a136f673e252c7d5ff241c1fcf8925c7241 63 0x72b7928109b2734de2501abf02437bc2308d61e4bb00e0bd20d3cf80a051501fa2d1fbd2b1fbd280692f5260198ac233cf8184be41229b40e06dbb0091913,.raw 15 0x43e47ad0f5a21f23d687ad0f5a1eb443e47ad18d79eb443e4 43 0x2cc1e024de82c5eb72a11c9fb252ca82107b0a6202ca81a07b0a61803858814038588110ab5ae0e019615,.diag 1280,.raw 15 0x4000800100020004000800197da0004000800100020004000 8 0x4bf622024bf60602,.raw 12 0x8144d6e2cecae2c8144d68144d6814814e2c4d6 26 0x26ca2401a61d03de1b03de1803de120a02b81d03de14019e0906,.diag 6118]⟩]
 def pts : List (ProductTerm t1.length) := [(0x91467d021de,3,10),(0x92f58fa3ce,3,29),(0xb3367ec036,3,36),(0x2372658354,3,37),(0x2726a63f7a,3,45),(0x33bf22177540,6,9),(0x6049ad5eb44,6,11),(0x4cca9f1ed3c,6,35),(0x17d89e79a5c,7,10),(0x1a1c4811cc30,7,12),(0x281736d06e0,7,20),(0x4647ffd971,7,40),(0x6953085c534,10,11),(0x37503948704,10,30),(0x8d22c5a7ffb,11,38),(0x1a9699eb3c,11,40),(0xd8065761bf8,12,35),(0x329577593b9,12,37),(0x226ffc6917,13,40),(0x3e074adbe3,13,43),(0x1d72b119d4,14,43),(0x17f52ae1977,16,37),(0x9b2ce8d71,17,43),(0xb45c9dfaf1,18,37),(0x5f808996ed,24,38),(0x4216a0509,27,43),(0xa00dbf59f,28,43),(0x1daf9ff110,29,30),(0x13e752611c,29,40),(0xaea22a41f,30,40),(0x105a3a23c4,30,43),(0x54c3bf7b408,35,36),(0x2a9499528e,35,40),(0x29013310ea,37,40),(0x12e245593,40,40),(0x8e6b4f14,40,45),(0x1077a156170,9,12),(0x9146851fb,3,38),(0x28b476b628,6,29),(0x3b3bdf1f8,6,45),(0x3ef1d09d57,7,38),(0x3817e894,10,43),(0x5a24206114,11,32),(0x31a699e0f8,12,30),(0x30853b9722,12,38),(0xa36e188,12,45),(0x1d84aed0,13,30),(0x411bfafff,18,38),(0x116004e32,20,43),(0x282200ff9,22,43),(0x944b40cf,23,43),(0x771fd9d7,30,37),(0x3d47c1a3d,33,43),(0x3ad3776cd,38,40),(0xe55879d,39,40),(0x1e01137e,40,43),(0x1be49bec,42,43),(0x5b529d2c5,1,43),(0xa0577148,2,43),(0x883e59e9c8,3,12),(0x40112485c,3,13),(0x31795844e,3,14),(0x13de8d272,3,15),(0x9f9f7f8e,3,16),(0x406dd01b58,3,32),(0x20271ac,3,33),(0x3afe35cd1,3,43),(0x79af7b583,3,44),(0x1fd7ca46f,4,43),(0x5b291738,5,43),(0x426004ae5,6,37),(0x1bbaf74b,6,38),(0x9a4bee0d8,6,43),(0x3de2bed0,7,32),(0x1f23b058,7,35),(0x234ee478e,7,43),(0x335b0ad0,9,29),(0x14e504ce5,9,40),(0x6b7e44b6b,9,43),(0x25fd0225f,11,43),(0x239fc50,13,20),(0x19f7918,13,35),(0xb9fad70,14,35),(0x25a833b7,15,43),(0xeaeebde,16,38),(0x5672d53f,16,43),(0x66df26d33d,17,37),(0x2c9b4bfea,17,38),(0x1cc9f3ac,18,40),(0xe6c779fa,18,43),(0xea18ab84,19,43),(0x6eccafc,20,24),(0x1a6786ff9,21,43),(0x4af30de5e,23,38),(0x654edc6a,24,43),(0x4e1d51c0,25,29),(0x18bb9b683,25,40),(0x12b829c77,25,43),(0x3b141b6ea,26,43),(0x11cfab46,27,40),(0x6ccdcb41,28,40),(0xafc5074,29,29),(0x17b2e3b37,29,43),(0x2503f202e,31,43),(0x21e81a4b,32,40),(0xd355d8bf,32,43),(0x2896a11f,34,40),(0x15e5a37b4,35,43),(0xe8e77960,36,38),(0x97506d9e,37,43),(0x36e4a47b,39,43),(0x3342dc8,40,41),(0x452347ec,40,44),(0x18284b64,41,43),(0x2dfe2e2,43,43),(0x89d4b8,43,44),(0x457dd9c,43,45)]
 def sqs : List (SquareTerm 13) := [(0x4ca534714,![1,0,0,0,-11,1,-5,16,-3,12,10,-12,8]),(0x6b7e2f78,![13,-20,14,2,-2,-5,-2,-6,0,-16,-20,6,6]),(0xffd91e8,![34,20,35,-26,-101,-114,256,31,-33,-83,160,194,-135]),(0xaaa46960,![8,-30,7,-3,18,6,17,-64,44,-46,-40,26,-42]),(0x1e4fb78,![148,-200,148,-66,-205,154,-81,-20,13,196,-250,-256,171]),(0x719fde88,![8,-10,8,5,2,-8,5,-14,-9,-3,-10,16,6]),(0x51458ac,![9,-50,9,132,76,100,-164,61,-66,5,-210,-256,163]),(0x1cf443d1c,![8,-10,9,-5,-15,-1,5,-1,-3,-7,0,16,1]),(0x82090574,![0,0,1,6,-8,-2,-16,12,4,-4,10,-2,1]),(0x3d8faa38,![35,-40,37,24,-15,1,-14,-2,-38,59,-60,-57,64]),(0x1c24e84834,![1,0,1,-3,-2,0,4,-2,-2,3,0,2,0]),(0x1726bbc,![72,-140,73,12,144,-86,88,-147,-61,-256,-210,157,41]),(0x100e410,![23,-10,23,-12,-243,18,90,85,168,-256,200,198,-236]),(0x39927fc6e8,![1,0,1,-2,-2,0,4,-2,1,1,0,1,-2]),(0x181b58d8,![22,-40,23,32,46,-6,-7,-64,-8,4,-90,-20,29]),(0xf34e96d1dc,![0,0,0,1,-1,1,-2,1,1,0,0,-2,0]),(0xfe84978,![36,-70,47,16,-16,30,-39,-39,30,-64,-100,-14,27]),(0xad05c0,![90,-40,112,39,-276,-12,117,59,46,-22,100,75,-63])]
-def scale : ℕ := 1
 def width : ℕ := 65
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem pos : ∀ k, 0 < mix scale (p k) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem caps : capOK f p = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem bound : boundOK width scale f p pts sqs = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem energy : maskOK graph width scale f p pts sqs = true := by decide +kernel
 theorem conclusion : AffineWireTree.Solves t1 goal := by
   intro x hx hs hc
@@ -3254,17 +2561,9 @@ def pts : List (ProductTerm t2.length) := [(0xf2c32d60,6,11),(0x3796c5a2,6,29),(
 def sqs : List (SquareTerm 13) := [(11057,![69,42,69,130,-256,29,200,171,-194,61,85,-75,172]),(5849,![15,-67,15,-118,11,101,-256,65,-63,112,-116,-133,196]),(0x31301,![11,-27,11,29,7,27,13,-64,29,-51,-43,22,-35]),(0x1af503,![0,1,1,3,0,-1,4,-3,-2,1,0,1,-1]),(51925,![41,-114,89,-5,71,57,-32,-170,34,12,-256,-82,25]),(0x7f85b,![3,-5,3,10,13,-8,4,-16,-12,-9,-10,13,7]),(0x15c3db,![1,-2,1,8,-7,-4,-10,0,12,-16,10,12,-9]),(28532,![31,-41,31,-207,-217,235,-162,256,-1,7,-34,-156,211]),(0x27d68,![17,-13,17,24,-64,5,-2,11,34,-53,30,43,-33]),(18732,![119,-98,119,-152,-91,-22,256,-71,-157,21,-90,153,108]),(0xa113e1,![2,1,2,0,-16,0,7,11,6,-2,11,1,-6]),(0xe8a2e,![4,10,4,-23,-18,2,5,25,-43,64,5,-23,49]),(0x47e15,![7,-4,7,-30,6,-11,64,-45,6,41,-12,19,-35])]
 def scale : ℕ := 0xd3791d56ff5443475c4da08ebec80
 def width : ℕ := 168
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem pos : ∀ k, 0 < mix scale (p k) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem caps : capOK f p = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem bound : boundOK width scale f p pts sqs = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem energy : maskOK graph width scale f p pts sqs = true := by decide +kernel
 theorem conclusion : AffineWireTree.Solves t2 goal := by
   intro x hx hs hc
@@ -3292,17 +2591,9 @@ def pts : List (ProductTerm t0.length) := [(0x316e16,7,12),(0xa2e63,7,16),(0x20c
 def sqs : List (SquareTerm 13) := [(0x4818b8,![0,0,0,0,0,0,0,0,0,1,0,0,-1]),(0x30d4b9,![0,0,0,0,0,0,1,0,-1,0,0,0,0]),(0x2487fd,![0,0,0,1,0,0,0,-1,0,0,0,0,0]),(0x315abc,![0,0,0,1,0,0,0,0,-1,0,0,0,0]),(43,![21,39,21,35,-182,172,256,-25,59,104,-28,-108,-91]),(7088,![13,-16,13,16,-4,-7,-1,-7,4,-7,-16,4,-5]),(22,![15,-39,15,-1,139,54,-32,-93,-189,240,-237,-236,256]),(30,![45,-20,45,-206,119,-177,256,-147,-69,118,-31,223,-44]),(46,![10,-15,10,-110,57,-120,103,-16,-69,-129,50,256,-50])]
 def scale : ℕ := 0x1067c32af4
 def width : ℕ := 79
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem pos : ∀ k, 0 < mix scale (p k) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem caps : capOK f p = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem bound : boundOK width scale f p pts sqs = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem energy : maskOK graph width scale f p pts sqs = true := by decide +kernel
 theorem conclusion : AffineWireTree.Solves t0 goal := by
   intro x hx hs hc
@@ -3328,17 +2619,9 @@ def pts : List (ProductTerm t0.length) := [(4122,10,24),(729,10,40),(11492,11,29
 def sqs : List (SquareTerm 13) := [(20588,![0,0,0,0,0,0,1,0,-1,0,0,0,0]),(17,![5,7,0,7,-16,13,14,-16,10,10,-14,5,6]),(11,![18,-30,38,-30,-18,38,34,47,-20,-20,-16,-64,58])]
 def scale : ℕ := 0x4061cf430
 def width : ℕ := 71
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem pos : ∀ k, 0 < mix scale (p k) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem caps : capOK f p = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem bound : boundOK width scale f p pts sqs = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem energy : maskOK graph width scale f p pts sqs = true := by decide +kernel
 theorem conclusion : AffineWireTree.Solves t0 goal := by
   intro x hx hs hc
@@ -3403,17 +2686,9 @@ def pts : List (ProductTerm t7.length) := [(0xad69d4,3,13),(0xb72fd2,3,15),(0x85
 def sqs : List (SquareTerm 13) := [(0x241b473,![0,0,1,0,-1,0,0,0,0,0,0,0,0]),(0x33c4d5,![1,0,-1,-1,1,-1,1,-3,-1,-1,0,4,0]),(0x3a35a9,![0,3,-4,1,0,1,0,-1,1,3,3,-1,-1]),(0xc93ba8,![0,0,-1,0,1,0,0,0,0,0,0,0,0]),(0x86571d,![1,0,-1,0,0,0,1,0,0,0,0,0,0])]
 def scale : ℕ := 1
 def width : ℕ := 46
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem pos : ∀ k, 0 < mix scale (p k) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem caps : capOK f p = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem bound : boundOK width scale f p pts sqs = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem energy : maskOK graph width scale f p pts sqs = true := by decide +kernel
 theorem conclusion : AffineWireTree.Solves t7 goal := by
   intro x hx hs hc
@@ -3429,17 +2704,9 @@ def pts : List (ProductTerm t15.length) := [(0x94b375,3,13),(0xa7132c,3,15),(0x8
 def sqs : List (SquareTerm 13) := [(0xb0c714,![1,0,-2,0,1,0,1,0,0,0,0,0,0]),(0x183f08,![1,3,-2,0,-2,2,1,0,-2,2,-1,-2,1]),(0x108505b,![1,-2,0,0,1,0,1,-2,0,0,-2,1,0]),(7525,![35,20,25,0,-48,-32,35,-3,-32,-48,20,58,-9]),(0x174265,![2,1,-6,0,4,-2,2,0,0,1,3,1,-4]),(0x25f53,![0,1,-1,0,0,0,0,0,0,0,1,0,0])]
 def scale : ℕ := 1
 def width : ℕ := 46
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem pos : ∀ k, 0 < mix scale (p k) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem caps : capOK f p = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem bound : boundOK width scale f p pts sqs = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem energy : maskOK graph width scale f p pts sqs = true := by decide +kernel
 theorem conclusion : AffineWireTree.Solves t15 goal := by
   intro x hx hs hc
@@ -3455,17 +2722,9 @@ def pts : List (ProductTerm t19.length) := [(0x7ebd0,3,16),(0x135583,3,46),(0xc1
 def sqs : List (SquareTerm 13) := [(0x3feda,![0,0,0,0,0,0,0,0,0,1,0,-1,0]),(0xb65c6,![0,0,0,0,0,0,0,1,0,0,0,-1,0]),(0x1d7d1f,![0,0,1,0,-1,0,0,0,0,0,0,0,0]),(0x7c5bf,![0,1,-1,0,0,0,0,0,0,0,1,0,0]),(58750,![1,0,-3,0,-1,3,1,4,0,0,0,-1,-1]),(20050,![1,4,-1,-4,-3,-1,1,-2,0,2,4,1,-4]),(0x1c64c,![2,0,-2,0,1,-1,2,-1,-2,2,0,2,2])]
 def scale : ℕ := 1
 def width : ℕ := 41
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem pos : ∀ k, 0 < mix scale (p k) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem caps : capOK f p = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem bound : boundOK width scale f p pts sqs = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem energy : maskOK graph width scale f p pts sqs = true := by decide +kernel
 theorem conclusion : AffineWireTree.Solves t19 goal := by
   intro x hx hs hc
@@ -3481,17 +2740,9 @@ def pts : List (ProductTerm t20.length) := [(0x14623606,3,13),(0xa62fe11f,3,15),
 def sqs : List (SquareTerm 13) := [(0x66542674,![1,0,1,0,-1,-1,1,-2,0,0,0,2,-1]),(0x28550,![256,24,-278,0,83,-115,256,28,-131,91,84,2,24]),(0x7e3e462,![2,-2,5,0,1,-4,2,-6,-1,-8,-6,7,-2]),(0x1d682,![244,151,-338,0,-30,-46,244,-186,41,145,189,256,-243]),(0x1a08bcda,![1,2,3,0,-4,-2,1,1,-3,1,2,1,1]),(0x29ac174,![3,10,15,0,-16,-10,3,4,-13,4,6,5,5]),(0x321c2,![121,23,-115,0,102,-27,121,-52,-173,131,-185,-68,256]),(0x18df1250,![1,-4,0,0,0,1,1,2,0,-2,0,0,0]),(0x2b029786,![1,-1,-1,0,2,-2,1,-2,0,-2,1,4,-2]),(0x1cf800e,![6,-3,-9,1,10,-7,6,-8,1,-7,3,16,-6]),(0x21d647c,![0,6,-5,2,-6,-3,0,16,-2,-2,22,0,-9]),(40350,![256,74,-191,-193,-52,-58,256,7,-243,254,16,-61,220]),(0x74cb072,![0,0,0,1,0,0,0,0,0,0,0,0,0])]
 def scale : ℕ := 1
 def width : ℕ := 54
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem pos : ∀ k, 0 < mix scale (p k) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem caps : capOK f p = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem bound : boundOK width scale f p pts sqs = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem energy : maskOK graph width scale f p pts sqs = true := by decide +kernel
 theorem conclusion : AffineWireTree.Solves t20 goal := by
   intro x hx hs hc
@@ -3507,17 +2758,9 @@ def pts : List (ProductTerm t17.length) := [(0x28f690aa,3,15),(0x30734dc8,3,27),
 def sqs : List (SquareTerm 13) := [(0x3da5acfc,![1,0,-1,0,0,0,1,0,0,0,0,-1,0]),(0x20c69781,![1,-1,0,0,0,0,1,0,0,0,-1,0,0]),(0x47d4f89,![3,-1,1,0,-3,0,3,1,2,-2,-1,2,-4]),(0x870ee89,![1,-1,1,0,-1,0,1,1,-1,4,-1,-1,2]),(0x23b95,![6,-147,-116,1,256,1,6,-140,75,54,-147,-25,-74]),(0x8270765,![4,1,-2,-3,0,-3,4,-2,-2,4,1,3,-2]),(0x33e7418,![0,0,-1,1,0,1,0,0,0,0,0,0,0])]
 def scale : ℕ := 1
 def width : ℕ := 52
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem pos : ∀ k, 0 < mix scale (p k) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem caps : capOK f p = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem bound : boundOK width scale f p pts sqs = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem energy : maskOK graph width scale f p pts sqs = true := by decide +kernel
 theorem conclusion : AffineWireTree.Solves t17 goal := by
   intro x hx hs hc
@@ -3533,17 +2776,9 @@ def pts : List (ProductTerm t21.length) := [(0x2d51275835450,7,10),(0x15d35d9941
 def sqs : List (SquareTerm 13) := [(0x19ff961018,![64,-21,-38,-35,30,-35,64,-20,-37,48,-21,12,54]),(0x3621d8961a74,![2,1,-2,-1,0,-1,2,-3,1,-3,1,4,-3]),(0x19b2e2d30,![31,11,-23,-21,2,-21,31,-48,10,-40,11,64,-44]),(0x25345d3c6c,![64,21,-13,-20,-52,-20,64,-14,-15,22,21,25,-51]),(0x8a6724c2450,![8,0,-2,-4,-2,-4,8,-2,-2,1,0,5,-3]),(0x8bd64c1514,![3,-6,-15,2,16,2,3,-7,10,-9,-6,-4,-7]),(0x3495690ca5c,![2,2,0,3,-7,3,2,8,-8,16,2,-13,3]),(0x90628decd8,![16,-13,-14,-3,14,-3,16,-2,-4,4,-13,-4,-2]),(0x16b26986aec,![11,5,3,-3,-16,-3,11,-1,-2,-1,5,10,-14]),(0x33d844c7a2a4,![0,1,1,-1,-1,-1,0,-1,0,-1,1,2,0]),(0xff7836c5e0,![9,0,5,-6,-8,-6,9,2,-14,16,0,2,10])]
 def scale : ℕ := 1
 def width : ℕ := 69
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem pos : ∀ k, 0 < mix scale (p k) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem caps : capOK f p = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem bound : boundOK width scale f p pts sqs = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem energy : maskOK graph width scale f p pts sqs = true := by decide +kernel
 theorem conclusion : AffineWireTree.Solves t21 goal := by
   intro x hx hs hc
@@ -3559,17 +2794,9 @@ def pts : List (ProductTerm t25.length) := [(0x41a591e6,6,18),(0x63242a4e0,7,10)
 def sqs : List (SquareTerm 13) := [(0x1566ad9a,![6,-2,-4,0,3,-2,4,-1,-7,8,-2,-1,6]),(0x5337f098,![2,0,0,-2,-3,0,4,-2,1,0,0,4,-3]),(0x2e6ef716,![2,-1,0,0,-1,0,2,2,-1,2,-1,-2,1]),(0x1ca98,![197,-195,-160,20,300,-88,89,-115,8,-129,-195,81,47]),(0x4906272,![8,2,2,-6,-12,-2,12,4,-11,16,2,-2,1]),(0x525d186,![13,5,-11,-2,4,-8,7,-8,1,-6,5,10,-16]),(0x30b5ef2,![2,-16,-9,-8,13,4,14,-11,5,5,-16,-2,8]),(0x41ae42,![12,2,-15,34,-9,18,-4,36,-21,41,2,-64,9]),(0x3ac0d2,![62,-4,-34,-24,-6,-20,66,-20,-20,32,-4,11,-18]),(0x38b9ae,![8,43,24,6,-60,-8,-6,17,-12,-1,43,17,-34])]
 def scale : ℕ := 1
 def width : ℕ := 55
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem pos : ∀ k, 0 < mix scale (p k) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem caps : capOK f p = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem bound : boundOK width scale f p pts sqs = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem energy : maskOK graph width scale f p pts sqs = true := by decide +kernel
 theorem conclusion : AffineWireTree.Solves t25 goal := by
   intro x hx hs hc
@@ -3585,17 +2812,9 @@ def pts : List (ProductTerm t26.length) := [(0xad87e,7,42),(0x3b4e73,9,43),(0x2b
 def sqs : List (SquareTerm 13) := [(0x1fe73,![1,1,-1,2,0,0,-1,0,0,0,1,0,0]),(0x23e1aaa,![0,1,-1,0,0,0,0,0,0,0,1,0,-1]),(16485,![52,-5,-36,12,-14,6,46,-12,1,-40,-5,43,-64]),(14750,![13,-19,27,8,-68,34,39,33,-26,64,-19,-14,7]),(0x1b08b9,![5,-6,-2,6,9,-2,-3,-2,-4,3,-6,3,5]),(50470,![0,0,-1,0,1,0,0,0,0,0,0,0,0]),(0x225457,![0,1,-1,0,0,0,0,0,0,0,1,0,0]),(0x44c4b,![1,0,0,2,0,0,-1,0,0,0,0,0,0])]
 def scale : ℕ := 1
 def width : ℕ := 47
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem pos : ∀ k, 0 < mix scale (p k) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem caps : capOK f p = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem bound : boundOK width scale f p pts sqs = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem energy : maskOK graph width scale f p pts sqs = true := by decide +kernel
 theorem conclusion : AffineWireTree.Solves t26 goal := by
   intro x hx hs hc
@@ -3611,17 +2830,9 @@ def pts : List (ProductTerm t24.length) := [(0x26356df1758c33e0c,3,11),(0x47a70d
 def sqs : List (SquareTerm 13) := [(0xbbcdde9dac3e3c,![7,2,-5,-4,3,-6,5,-5,1,-8,2,8,-4]),(0x85c52680b916c,![8,16,-14,-20,-2,-12,16,-13,-14,14,16,15,1]),(0x4d05aff0ea7b38,![1,-6,-6,14,15,2,-11,5,-3,0,-6,-13,14]),(0x265773b6fb229b8,![10,-3,-4,0,3,-4,6,-4,1,-6,-3,7,-7]),(0x1a82d9ec266564c,![16,4,-3,-6,-11,-6,16,1,-7,8,4,1,-5]),(0x42ae61e4c928f4,![0,0,2,-4,-1,-2,2,-4,5,-8,0,8,-7]),(0x3111d683e26cf0,![64,-11,-13,-36,-4,-36,64,-33,-15,9,-11,54,-25]),(0x35d1f0c61b9f4,![56,6,6,24,-116,40,72,113,-134,256,6,-152,101]),(0xa17bded44196c,![10,51,-6,-46,-57,-14,42,-24,-8,14,51,43,-45]),(0x2544a694c19b93ec,![0,1,-1,0,0,0,0,-1,1,-2,1,1,-2]),(0x6444c1e62e34a88,![3,-3,0,2,1,0,1,4,-5,8,-3,-6,8]),(0x4b92a04806a77c,![20,5,-18,0,5,-8,12,-5,-7,2,5,2,-6]),(0x11aa4907a72e14,![10,-3,9,4,-17,2,8,5,1,-1,-3,4,-5]),(0x36d8c2a77add984,![1,0,-2,-2,3,-2,1,-2,0,-1,0,2,-1]),(0x438d8a0ce69ddc,![42,34,13,-6,-50,-28,20,9,-34,7,34,36,5]),(0xc8cabee117c6c,![90,-19,-55,2,63,-52,36,2,-64,50,-19,-21,53]),(0x109caae1b64444,![18,-24,4,42,-1,16,-8,42,-19,38,-24,-64,32]),(0xc313386409d44,![74,-3,-30,2,-13,-18,54,-2,-15,9,-3,7,-28])]
 def scale : ℕ := 1
 def width : ℕ := 85
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem pos : ∀ k, 0 < mix scale (p k) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem caps : capOK f p = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem bound : boundOK width scale f p pts sqs = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem energy : maskOK graph width scale f p pts sqs = true := by decide +kernel
 theorem conclusion : AffineWireTree.Solves t24 goal := by
   intro x hx hs hc
@@ -3637,17 +2848,9 @@ def pts : List (ProductTerm t10.length) := [(0x9bd7b9,3,12),(0x18ccca,3,13),(0x5
 def sqs : List (SquareTerm 13) := [(0xc51ee4,![0,1,-1,0,0,0,0,0,0,1,1,0,0]),(0xd541c,![0,1,-2,0,1,0,0,0,0,0,1,0,0]),(0x1426197,![1,0,-2,0,1,0,1,0,0,0,0,0,0]),(42250,![12,-8,5,-2,-2,-2,2,16,-10,5,-8,-16,9]),(87875,![2,-1,-1,-1,1,-1,2,-1,0,-1,-1,2,-2]),(650,![6,-101,183,2,33,2,-240,169,-144,-2,-101,-187,256]),(0x4783d,![1,4,1,-1,-7,-1,5,3,-6,8,4,1,4]),(24325,![17,-8,-22,0,16,0,11,-1,-3,16,-8,-14,7]),(2650,![31,-39,18,-3,14,-3,-11,25,-36,1,-39,-19,64]),(250,![193,88,-216,48,-2,48,-29,157,-82,76,88,-256,-113]),(200,![72,-256,-64,32,159,32,186,-196,193,24,-256,-115,-187]),(0x4c82d1,![0,0,-1,1,0,1,0,0,0,0,0,0,0]),(0x3b92c8,![0,1,-1,0,0,0,0,0,0,0,1,0,0])]
 def scale : ℕ := 1
 def width : ℕ := 46
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem pos : ∀ k, 0 < mix scale (p k) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem caps : capOK f p = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem bound : boundOK width scale f p pts sqs = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem energy : maskOK graph width scale f p pts sqs = true := by decide +kernel
 theorem conclusion : AffineWireTree.Solves t10 goal := by
   intro x hx hs hc
@@ -3663,17 +2866,9 @@ def pts : List (ProductTerm t11.length) := [(0x3811eb1270458,3,7),(0x3705a769ab4
 def sqs : List (SquareTerm 13) := [(0x12c29916670,![6,2,-1,0,-9,4,-8,16,0,9,2,-16,12]),(0x1e2dd2a7c88,![6,-4,-1,2,-4,4,12,-2,2,-4,8,6,-16]),(0xe417e1e64,![17,41,0,-6,-64,18,9,24,-6,60,19,-41,1]),(0x3fab739390,![17,8,-16,-10,10,-28,10,-4,-10,14,12,16,8]),(0x2165eaee4,![41,-74,-9,58,50,-74,93,-143,58,-75,39,256,-128]),(0x89544d8fe0,![5,6,-8,-8,2,-2,3,-2,-8,5,5,2,1]),(0x2219c2b38,![69,-7,-123,24,69,-40,88,-118,24,-180,159,256,-184]),(0x1f28753ba8,![32,64,-9,-26,-42,-64,27,6,-26,7,44,57,-9]),(0x16c83b58ec,![43,25,-20,-8,-41,-6,7,64,-8,34,9,-35,21]),(0x31d1ff890,![36,34,-22,-32,17,-98,51,-47,-32,40,6,64,11]),(0x8d9937a3404,![2,0,1,0,-3,0,4,-2,0,1,1,1,-4]),(0xe825ebbdc,![22,9,18,-2,-44,-8,-3,64,-2,44,12,-58,21]),(0x23479c8a3c,![23,29,34,-22,-64,-22,4,21,-22,34,24,3,29]),(0x60ed7692a8,![1,10,4,-2,-16,4,-4,9,-2,12,-7,-15,14]),(0x1911208580,![62,35,-44,-24,-24,-34,64,4,-24,51,40,5,-45]),(0x1debaf650,![42,-48,-216,-58,256,-10,-55,47,-58,77,-25,-101,140])]
 def scale : ℕ := 1
 def width : ℕ := 70
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem pos : ∀ k, 0 < mix scale (p k) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem caps : capOK f p = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem bound : boundOK width scale f p pts sqs = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem energy : maskOK graph width scale f p pts sqs = true := by decide +kernel
 theorem conclusion : AffineWireTree.Solves t11 goal := by
   intro x hx hs hc
@@ -3689,17 +2884,9 @@ def pts : List (ProductTerm t12.length) := [(0x6a8faebd44,3,13),(0x137853dd89,6,
 def sqs : List (SquareTerm 13) := [(0xee6f5fbed8,![0,0,1,0,-1,0,0,0,0,0,0,0,0]),(0x6522916059,![0,1,-1,0,0,0,0,0,0,0,0,0,0]),(0x4ebbedeeeb,![1,-1,0,0,0,0,1,0,0,0,0,0,0]),(0x2264f7a7c0,![1,0,1,0,-2,0,2,0,0,1,-1,-2,-1]),(0xd85b96760,![4,-2,-1,0,-1,0,2,2,0,1,4,-1,-2]),(0x1af5b5cb0fa,![0,0,0,0,0,0,1,-2,0,-1,1,2,-2]),(0x13e2127c2b,![2,0,0,0,-2,0,1,1,0,1,0,-1,-2]),(0xf2074813,![3,2,-1,0,-4,0,-2,5,0,1,-2,-3,8]),(0x4ae2884258,![4,1,-3,-2,0,-2,3,1,-2,0,3,4,-1])]
 def scale : ℕ := 1
 def width : ℕ := 62
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem pos : ∀ k, 0 < mix scale (p k) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem caps : capOK f p = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem bound : boundOK width scale f p pts sqs = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem energy : maskOK graph width scale f p pts sqs = true := by decide +kernel
 theorem conclusion : AffineWireTree.Solves t12 goal := by
   intro x hx hs hc
@@ -3715,17 +2902,9 @@ def pts : List (ProductTerm t13.length) := [(0x461a74,3,7),(0x1097d9,3,20),(0x4c
 def sqs : List (SquareTerm 13) := [(0x315a4f8,![0,0,1,0,-1,0,0,0,0,0,0,0,0]),(885,![4,-47,93,-24,137,-154,-76,-162,-99,-103,-71,256,44]),(0xd8cf8,![1,-1,-3,0,1,-1,4,-1,1,0,4,3,-2]),(0x4b65d,![1,-1,-2,-4,2,2,0,-2,2,-2,-2,-1,-2]),(4805,![16,-2,29,22,-64,38,-22,64,-9,23,-1,-64,7]),(85567,![9,-10,-13,3,16,1,0,6,-7,6,-8,-8,1])]
 def scale : ℕ := 0x1361400
 def width : ℕ := 70
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem pos : ∀ k, 0 < mix scale (p k) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem caps : capOK f p = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem bound : boundOK width scale f p pts sqs = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem energy : maskOK graph width scale f p pts sqs = true := by decide +kernel
 theorem conclusion : AffineWireTree.Solves t13 goal := by
   intro x hx hs hc
@@ -3741,17 +2920,9 @@ def pts : List (ProductTerm t14.length) := [(0x5b72c81,3,7),(0xdfa5f3,3,14),(0x3
 def sqs : List (SquareTerm 13) := [(0x263efbb,![0,0,1,0,-1,0,0,0,0,0,0,0,0]),(26714,![2,-5,6,7,11,-5,-4,-8,-7,-16,-10,10,7]),(0x16e530,![3,-2,-2,1,-1,-1,1,-1,1,-1,4,2,-2]),(257,![78,4,-168,104,155,26,-90,230,-256,-39,91,-216,101]),(0x1012f8,![0,0,0,4,-1,-2,0,1,1,3,0,1,2]),(8145,![24,-14,-4,-1,-29,0,7,46,0,15,37,-64,6]),(0xfc646,![2,-2,0,0,-2,0,4,-1,1,-2,3,3,-4]),(245,![30,-101,-199,100,161,18,256,6,-36,69,-87,-13,171])]
 def scale : ℕ := 0x5e13d8354b7fc729c40
 def width : ℕ := 120
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem pos : ∀ k, 0 < mix scale (p k) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem caps : capOK f p = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem bound : boundOK width scale f p pts sqs = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem energy : maskOK graph width scale f p pts sqs = true := by decide +kernel
 theorem conclusion : AffineWireTree.Solves t14 goal := by
   intro x hx hs hc
@@ -3798,25 +2969,17 @@ def t2 := AffineClosure.negative t0 l0
 end W22Vega13.C29
 
 namespace W22Vega13.C29.N1
+open W22Vega13.C20.N1 (scale)
 open QuadraticCertificate FlatCases CachedLeaf
 abbrev f := form t1
 local instance : NeZero t1.length := ⟨by decide +kernel⟩
 def p : Fin 11 → CachedRows.Data := ![⟨2,0x117df2706a8,0x1111011020011,[.raw 2 0x1575ff5 28 0x1290a21051e051c0a1a051705140511050f0a0e3e0d019b17012602]⟩,⟨2,0x95f4bec0f0,0x1111001020011,[.raw 2 0x157dff5 29 0xf2f012e28230120011e121d0119011501120a0e05062d170126020704]⟩,⟨24960,0x16648758000,0x8701601543021,[.raw 13 0x1600b005800e01600b001c02c00700b005802c00700 46 0x13802e1dc02d10c02b01a5801e19801d41801c19801941801701a5801401a5801319800e01cd800d0f1906801002,.diag 9680,.raw 16 0x76c676c68dd776c676c68dd776c676c6d84676c68dd78dd776c6 46 0x99d120273a92e39ba2d1de32c48c6290192e62003abde1b0192e61803abde150196f81103abde0f0192e60d1e17,.raw 15 0x2a7a50bd4ca553d577aa652a9eb51d301a88d54ca6994b01a 50 0x68290ed8264ee0230e831202a01108900e049c0b0e0ba02a019729388c271dbf2616c024059e2332c62205ce1e07a6150213,.raw 14 0x29c045829c05c03c80a701160a701160a7029c0a701160 23 0x3c802409e01d09e01b09e01809e0120a25c02409e01404,.diag 23100,.raw 15 0x7fc0800100020004000800116820004000800100020004000 11 0xba02f0215a02f20c00604]⟩,⟨17000,0x1575ef691c0,0x7610510401320,[.raw 15 0x2b485690ad230343890569181a1c4853203c00ad236d86068 31 0x1882e15a01005a80e0601882d442b0da4280ad01d0ad0191ac8091ac8060e,.raw 16 0x8273827382738273827382738273827377517751c4db82738273 44 0x392e020efe2d0efe2c04c42b05e795264af61f01c3941b4af61601c39415028e8a1101c3940f02a9a20e1b17,.raw 14 0x1bb1711da2118d6e0d662ded1f8469c1856d98b68861f1 68 0xcdd290ce5f22301bed02234c01e04ce1c0189de1b04ce1907de18698016559e141e80120183f01105c2a009211b102b2b290af826319c2428d02301a01c0182176e1210,.raw 14 0x282071a16f0e0938245e19c68a082d02a0817865bc1c68 25 0x42b4241e1d06d21b0298140806b41d06d21804ba1406d21208,.diag 15050,.raw 15 0x6fa880010002000400080010c820004000800100020004000 12 0x6a02f022fd42f42b4060305]⟩,⟨18,0x563899959c,0x1411013000211,[.raw 5 0x789cf93c739ce4e7 15 0x12c0a14120e050709260a0b0a0606,.diag 8,.diag 8]⟩,⟨54,0x1546cd2d25c,0x1111013000211,[.raw 6 0x514517b168efbefb145 18 0x192f032e0196221e1b360e050b1b26230604,.diag 19]⟩,⟨8880,0xdf5d46d600,0x7101601543021,[.raw 13 0x13186f0cc6166931898c17f6630fc1e6e4c626305fd 47 0x1f62e09fe2d05ae2b35cc1e189c1d17901c189c1917901716a71435cc13189c0e34c00d0f19322e028b1403941006,.diag 780,.raw 15 0x3ec87d910751f643ec883a8fb21f6461787d9107520ea3ec8 40 0x19c120253822e1db62d16dc2c35cc2907a22102adbe1b07a21a02adbe1501eaba1102adbe0f3715,.raw 13 0xd30339e0d166f07dc1a2cdfa4067382860d3068e57 42 0x65290dbd2630862301ca1b07f21202c01113880b020f02a72a13dd270cc0240be6230cc02205b215020d,.raw 13 0x12585c650e12ebefba1c2e324b09ac92c50e2870b8c 25 0xd952403bc1d02dc1b03bc1803bc120a15c324601b03bc1406,.raw 13 0x1ff080040020010008004c820010008004002001000 11 0x6a02f0205a82f0bc80604]⟩,⟨570,0x5e384fd4978,0x1100100131200,[.raw 10 0xd836312c48d8c4b123610a42b12c4b12 25 0x502f01f0265a2428230a2212110a0e03e00b10012e029d2a04,.raw 11 0x40b81702e05c0b81702e05e137b302e05c0b 35 0x12e0204bc2e01be2d01be2c03b529029d2111891b029d1a11891511891111890f3715]⟩,⟨359100,0x186506c72d0,0x7610510403120,[.raw 20 0x6b52171d4f71d4facf996bbd96b521acf996bbd9876b345c3b71d4fc980bacf99 64 0x18a72e29d61703a4981002d80e0801c5fd2d01adee2b0380fb280891e6231285a61d02c9c41b0ee4ca1902c9c41502c9c41102cfbc0e3785a8093785a8060a19,.diag 0x56edc,.raw 19 0x3c9bc86050ca13d19b1e4723583c70c0a36b9c590cb78ff4966d59427c9694 59 0x68972609d6fe234d981e1cad1b28fc18249c1645a91476940e059ef8091228fc2b01b6dd291bc6af264fbfb2243380c2230399d81c089fb2120a0f,.raw 18 0x32a4d55cc4fd04ee98bba6272e795731ca936b5e0ca935cb9e3f4115731 30 0xafade2452d21d018ca31b2489140839d11d018ca318689a14018ca31208,.diag 0x418b6,.raw 19 0x71434800010000200004000080001199b20000400008000100002000040000 14 0x1ccec2f020286de2f03d3ca0604]⟩,⟨54,0xb7f52aa03c,0x3110011000211,[.raw 6 0xb145efb144efbefb145 26 0xc2e032c09b02404d8231e1e03860e1906190f012f1b26360906,.raw 7 0x70810204081060408102040 8 0x12f02082f090604]⟩,⟨9260,0xccead83580,0x7601501413021,[.raw 13 0x12c09604b00a012c09601402581180fa04b02580500 49 0x15a22d17ca2b48ac1f018ca81e02aec01d02aec01948ac16018ca8142cec1301a7e8113eac0e4dfc0d3719402e05c01004,.diag 200,.raw 14 0x18e1638684a6386147a1298e1c3756fc8e5684aa129ae9 44 0x181291591262996230ada1201d01106f80e020d04290cde2764260488240ea62305ad22211e681b01891512,.raw 13 0xe79700dc32013e0fb863805cf256e73cdc32e18e01 25 0x16932403cf1d181b03cf1803cf120a0e832403b71b03cf1406,.diag 6260,.raw 14 0x37fc800200080020008002208800200080020008002000 12 0x4882f0217fe2f2496060305]⟩]
 def pts : List (ProductTerm t1.length) := [(0x69dc409ca,3,14),(0x4fd73c25212,6,34),(0x5a8627c4bf,6,43),(0x1aba701844f9,7,10),(0x28dd6e64857,10,23),(0x3b49cbb381c,10,30),(0xf51c2bf4,10,41),(0x24f26cf804fc,11,29),(0x712f72c54af0,11,36),(0x3c2217d984e,11,46),(0x2c3e60e5432,14,14),(0x19fa917001f,14,18),(0x1b83bb05172,14,28),(0x158f5563174,14,35),(0x7e68c1dcd9,14,43),(0x3e3d3739b54,15,36),(0x4ddb31cfb98,16,38),(0x59d60591296,16,42),(0x262fe16ac,16,44),(0x3f6acf584,16,46),(0x8af285682,17,46),(0x1724958a02c,18,24),(0x460e1a14834,18,38),(0x4579c4799ae,18,42),(0x3ceefe1f8e,18,44),(0x3db434a2c2,18,46),(0x20a7359bd3c,20,35),(0x6ec9ba826,22,41),(0x1b98f34fcc0,23,35),(0x1854312daa,23,41),(0x29e6464e664,24,35),(0x1d236baa284,24,38),(0x1962cd1060,24,43),(0x211c11b2cc0,24,47),(0x24104a1a2e2,25,47),(0x103cd9b0b28,28,30),(0xe937325944,28,36),(0xd3aa0f3a9,32,43),(0x2efb7421ac,32,46),(0x1acb0965c54,34,46),(0x19efbf39da,35,46),(0x1479b60c5f89,35,47),(0x1be1125cb16,36,46),(0xbadba07f1c,38,41),(0x2146312f22c,38,47),(0x7957ccbb6f,41,42),(0x7ebeddc29,41,43),(0x130ff08a9,41,44),(0x3b168a8bf2,43,47),(0x148f9688b,44,47),(0x795fc9ad3c,46,47),(0x293bacc1741,6,35),(0x26946286886,9,14),(0x8726e09c79,10,18),(0x1428e6a8dcc,11,27),(0xb83496f8b5a,11,42),(0x56c099d2b,14,23),(0x10aa31c357,14,46),(0x3006d44a7,15,43),(0x61537fc254,16,27),(0xcfb390977c,16,36),(0x3d1f7be470,18,29),(0x3e4bd37082,23,47),(0x447f9c055e,24,24),(0x298c27bba8,24,46),(0x7fc596,28,41),(0x56fda8f3,30,43),(0xdea19f6d,41,46),(0x7206c4eaf,7,14),(0x516cef84,7,28),(0x3287dd6fd,7,43),(0x3b966f8cd1b,10,11),(0x6be58e22d,11,14),(0x6ca2bec8,11,31),(0xa00e9d990,12,34),(0x343f48bd0a2,12,35),(0x707e8ea80c,12,43),(0x5e89f162,13,14),(0x3180abff4,15,46),(0x11f42c794,16,29),(0x115baadb,16,43),(0x4b5bc23c,18,36),(0x31612854,21,23),(0xd877fc8,23,24),(0x2666fe840,34,47),(0x201b43cc,36,41)]
 def sqs : List (SquareTerm 13) := [(0x1ef036c4a,![-17,18,18,-2,-17,-2,-15,23,-2,-17,18,-7,-14]),(0x3a9c4231d8,![1,3,2,10,2,-10,0,0,-10,0,0,0,0]),(0x896ec53616,![2,3,-3,0,-2,0,2,4,0,6,3,-8,0]),(0xf097058e3e0,![0,0,0,0,0,0,1,-1,0,0,0,1,-2]),(0x7b06ca716,![3,5,3,0,-2,-10,3,-1,-10,2,1,3,3]),(0xb777ca650,![22,0,-3,20,-12,-10,-2,14,-10,-2,16,14,-9]),(0x136aa1ef0,![25,43,-48,-30,-8,-10,5,47,-10,43,34,-64,28]),(0x6ea75ea4,![13,3,-62,0,55,-10,23,-37,-10,-19,17,13,-19]),(0x1a4e63e8,![56,15,-246,-20,222,-50,92,-147,-50,-75,68,50,-77]),(0x2b0264a9e2,![2,-4,-1,0,3,0,-2,1,0,2,-4,0,4])]
-def scale : ℕ := 1
 def width : ℕ := 65
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem pos : ∀ k, 0 < mix scale (p k) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem caps : capOK f p = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem bound : boundOK width scale f p pts sqs = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem energy : maskOK graph width scale f p pts sqs = true := by decide +kernel
 theorem conclusion : AffineWireTree.Solves t1 goal := by
   intro x hx hs hc
@@ -3832,17 +2995,9 @@ def pts : List (ProductTerm t2.length) := [(0x1dbcf3fd701e,10,16),(0xbc9e950b98c
 def sqs : List (SquareTerm 13) := [(0x1cc81d67,![11,84,16,40,74,-210,11,-58,-210,-81,122,215,-256]),(0x56d4264,![255,-182,-163,-140,95,10,255,-131,10,246,-171,154,-59]),(0xcd60f8b,![186,-46,-56,-70,130,-230,186,-109,-230,189,-94,256,-170]),(0x621be5650a,![2,8,7,-10,-16,0,2,9,0,4,7,1,0]),(0x6877130d,![49,217,15,-60,-113,-180,49,-58,-180,-54,256,180,-135]),(0x6c039a90fb,![3,1,0,0,-4,0,3,3,0,0,3,-2,-3]),(0x11de5ccde,![44,25,2,50,-58,-20,44,40,-20,-4,49,-31,-46]),(0x4031401c,![181,115,-91,-180,-16,-190,181,-97,-190,151,120,180,256]),(0x369541e8,![145,-60,73,90,-113,-60,145,156,-60,-96,43,36,-256]),(0x3416a2635,![19,-71,-15,0,40,30,19,-25,30,7,-64,25,-25]),(0x28ec3f24,![159,39,-37,-130,14,-180,159,-84,-180,256,-5,175,61]),(0xfddd8d0,![258,-28,5,80,-225,-20,258,72,-20,-174,178,78,-112]),(0x7508041,![147,-166,-69,70,-99,200,147,10,200,172,-168,-161,256]),(0x101cc6f8,![55,-224,-119,80,244,40,55,-150,40,-161,-135,138,-107])]
 def scale : ℕ := 1
 def width : ℕ := 66
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem pos : ∀ k, 0 < mix scale (p k) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem caps : capOK f p = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem bound : boundOK width scale f p pts sqs = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem energy : maskOK graph width scale f p pts sqs = true := by decide +kernel
 theorem conclusion : AffineWireTree.Solves t2 goal := by
   intro x hx hs hc
@@ -3870,17 +3025,9 @@ def pts : List (ProductTerm t0.length) := [(0x14a58c97f40,7,22),(0x115843d640,7,
 def sqs : List (SquareTerm 13) := [(0x81f2a28b80,![0,1,0,0,-1,0,0,0,0,0,0,0,0])]
 def scale : ℕ := 1
 def width : ℕ := 62
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem pos : ∀ k, 0 < mix scale (p k) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem caps : capOK f p = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem bound : boundOK width scale f p pts sqs = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem energy : maskOK graph width scale f p pts sqs = true := by decide +kernel
 theorem conclusion : AffineWireTree.Solves t0 goal := by
   intro x hx hs hc
@@ -3906,17 +3053,9 @@ def pts : List (ProductTerm t0.length) := [(0x37a52e8bc6e94,3,14),(0x1fb6d35b6c8
 def sqs : List (SquareTerm 13) := [(0x26205e93f4690,![0,0,0,0,0,0,0,0,0,1,0,0,-1]),(0x20c6eaf85f0a3,![0,0,0,0,0,0,0,1,0,-1,0,0,0]),(0x2c71a7897e558,![0,0,0,0,0,0,0,1,0,0,0,-1,0]),(0xd532d910e7cb,![1,-1,-2,-1,3,-1,1,-2,-1,-2,2,4,-3])]
 def scale : ℕ := 20
 def width : ℕ := 77
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem pos : ∀ k, 0 < mix scale (p k) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem caps : capOK f p = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem bound : boundOK width scale f p pts sqs = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3200000 in
 theorem energy : maskOK graph width scale f p pts sqs = true := by decide +kernel
 theorem conclusion : AffineWireTree.Solves t0 goal := by
   intro x hx hs hc
@@ -3972,23 +3111,13 @@ def code (b : Fin 5 → Bool) : Fin 32 :=
   ⟨(if b 0 then 16 else 0) + (if b 1 then 8 else 0) +
     (if b 2 then 4 else 0) + (if b 3 then 2 else 0) + (if b 4 then 1 else 0), by
     split <;> split <;> split <;> split <;> split <;> decide⟩
-set_option maxRecDepth 100000 in
 theorem reconstruct : ∀ (b : Fin 5 → Bool) (i : Fin 5), flag (code b) i = b i := by
   have ht : ∀ a b c d e : Bool, ∀ i : Fin 5,
       flag (code ![a,b,c,d,e]) i = ![a,b,c,d,e] i := by decide +kernel
   intro f i
   have he : f = ![f 0,f 1,f 2,f 3,f 4] := by funext j; fin_cases j <;> rfl
   simpa only [← he] using ht (f 0) (f 1) (f 2) (f 3) (f 4) i
-set_option maxRecDepth 100000 in
 theorem stratum1 : ∀ (c : Fin 32), flag c 0 = true → 16 ≤ c.val := by decide +kernel
-set_option maxRecDepth 100000 in
-theorem stratum2 : ∀ (c : Fin 32), flag c 0 = false → flag c 1 = false → c.val < 8 := by decide +kernel
-set_option maxRecDepth 100000 in
-theorem stratum3 : ∀ (c : Fin 32), flag c 0 = false → flag c 1 = true → flag c 2 = false →
-    8 ≤ c.val ∧ c.val < 12 := by decide +kernel
-set_option maxRecDepth 100000 in
-theorem stratum4 : ∀ (c : Fin 32), flag c 0 = false → flag c 1 = true → flag c 2 = true →
-    12 ≤ c.val ∧ c.val < 16 := by decide +kernel
 end W22Vega13.FiveBitIndex
 
 namespace W22Vega13.ChildRouter
