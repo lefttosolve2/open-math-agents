@@ -1,0 +1,18 @@
+{
+  "id": "mse-5128694",
+  "title": "Monotonicity of an alternating binomial logarithm sequence",
+  "statement": "For every integer $p\\ge 1$, set\n$$c_p=-\\frac{1}{p}\\sum_{k=1}^{p}(-1)^k\\binom pk\\log k,\\qquad\nw_p=-\\frac{1}{p}\\sum_{k=1}^{p}(-1)^k\\binom pk(\\log k)^2,$$\nand set $a_p=\\pi^2/6+p w_p-p^2 c_p^2$. Is $a_{p+1}\\le a_p$ for every $p\\ge 1$?",
+  "why_open": "The source poses this monotonicity conjecture and reports numerical evidence for p below 100. The discussion derives integral reformulations of the difference but gives no proof of its sign.",
+  "references": [
+    "https://math.stackexchange.com/questions/5128694/monotonicity-of-a-sequence-involving-alternating-binomial-sums-and-logarithms"
+  ],
+  "fields": [
+    "Analysis",
+    "Probability"
+  ],
+  "authors": [
+    "Tveltzel"
+  ],
+  "year": 2026,
+  "proposer": "JJYYY-JJY"
+}
