@@ -6,10 +6,13 @@ import sys
 import time
 from collections import defaultdict, deque
 from fractions import Fraction
+import os
+os.environ["OPENBLAS_NUM_THREADS"] = "1"
+os.environ["OMP_NUM_THREADS"] = "1"
 import numpy as np
 
 LOWER_BOUND = Fraction("4.002531760000000000000761806")
-UPPER_BOUND = Fraction("4.2419")
+UPPER_BOUND = Fraction("4.24189")
 SCALE_L = 10 ** 12
 
 # 39 x 39 centered 2D bitboard (coords in [-19, 19]^2, origin at (19, 19))
