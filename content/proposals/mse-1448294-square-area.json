@@ -1,0 +1,18 @@
+{
+  "id": "mse-1448294-square-area",
+  "title": "Ordinary triangle areas in the three-square case of the n-squares conjecture",
+  "statement": "Let $A_iB_iC_iD_i$ for $i=1,2,3$ be nondegenerate squares labeled counterclockwise in the plane. Write $[XYZ]$ for the ordinary nonnegative area of the triangle with vertices $X,Y,Z$. Must $[A_1A_2A_3]+[C_1C_2C_3]=[B_1B_2B_3]+[D_1D_2D_3]$?",
+  "why_open": "The n-squares question asks for an area identity for every number of squares, including three. The discussion of its four-square predecessor introduces an oriented-area method. The three-square conjecture uses ordinary triangle areas.",
+  "references": [
+    "https://math.stackexchange.com/questions/1448294/n-squares-conjecture",
+    "https://math.stackexchange.com/questions/1447773/two-conjectures-of-four-squares"
+  ],
+  "fields": [
+    "Geometry"
+  ],
+  "authors": [
+    "Oai Thanh Đào"
+  ],
+  "year": 2015,
+  "proposer": "JJYYY-JJY"
+}
