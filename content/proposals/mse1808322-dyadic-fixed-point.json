@@ -1,0 +1,19 @@
+{
+  "id": "mse1808322-dyadic-fixed-point",
+  "title": "Uniqueness, monotonicity, and symmetry of a cosine-weighted dyadic fixed point",
+  "statement": "Let $a,b\\in\\mathbb R$. Consider continuous functions $f:[0,2\\pi]\\to\\mathbb R$ satisfying $f(0)=a$, $f(2\\pi)=b$ and $f(x)=\\frac12(1+\\cos(x/2))f(x/2)+\\frac12(1-\\cos(x/2))f(x/2+\\pi)$. Is there exactly one such function? Is it differentiable, with zero one-sided endpoint derivatives, symmetric in the sense that $f(x)+f(2\\pi-x)=a+b$, and strictly monotone in the direction of $b-a$ when $a\\ne b$?",
+  "why_open": "The source conjectures the uniqueness, monotonicity, and symmetry of a continuous solution. It derives the endpoint derivative if the solution is differentiable. Comments consider Fourier coefficients and clarify the functional equation without resolving the stated conjectures. The question has no answers.",
+  "references": [
+    "https://math.stackexchange.com/questions/1808322"
+  ],
+  "fields": [
+    "Real Functions",
+    "Analysis",
+    "Sequences & Series"
+  ],
+  "authors": [
+    "cestyx"
+  ],
+  "year": 2016,
+  "proposer": "JJYYY-JJY"
+}
