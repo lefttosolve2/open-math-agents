@@ -415,12 +415,7 @@ lemma freeVariables_neg {n : ℕ} (φ : Semiproposition ℒₛₑₜ n) :
 lemma neg_map {α : Type*} [Tilde α] (A : Multiset α) : ∼A = A.map (∼·) := rfl
 lemma atom_eq {α : Type*} (a : α) : ⦃a⦄ = {a} := rfl
 lemma neg_exs (ψ : Semiproposition ℒₛₑₜ 1) : ∼(∃¹ ψ) = ∀¹ (∼ψ) := rfl
-lemma neg_all (ψ : Semiproposition ℒₛₑₜ 1) : ∼(∀¹ ψ) = ∃¹ (∼ψ) := rfl
 lemma neg_and (φ ψ : Proposition ℒₛₑₜ) : ∼(φ ⋏ ψ) = ∼φ ⋎ ∼ψ := rfl
-lemma neg_or (φ ψ : Proposition ℒₛₑₜ) : ∼(φ ⋎ ψ) = ∼φ ⋏ ∼ψ := rfl
-
-/- ## 3. Derivation constructors: renaming, fresh universal generalization, excluded middle -/
-
 def fvarMap (f : ℕ → ℕ) {n : ℕ} : SyntacticRew ℒₛₑₜ n n :=
   Rew.map id f
 
@@ -1567,10 +1562,6 @@ lemma evalM_top {V : Type} {mem : V → V → Prop} {ξ : Type*} {n : ℕ}
     (e : Fin n → V) (ε : ξ → V) :
     evalM mem e ε (⊤ : Semiformula ℒₛₑₜ ξ n) ↔ True := Iff.rfl
 
-lemma evalM_bot {V : Type} {mem : V → V → Prop} {ξ : Type*} {n : ℕ}
-    (e : Fin n → V) (ε : ξ → V) :
-    evalM mem e ε (⊥ : Semiformula ℒₛₑₜ ξ n) ↔ False := Iff.rfl
-
 lemma evalM_eq {V : Type} {mem : V → V → Prop} {ξ : Type*} {n : ℕ}
     (e : Fin n → V) (ε : ξ → V) (t₁ t₂ : Semiterm ℒₛₑₜ ξ n) :
     evalM mem e ε (op(=).operator ![t₁, t₂]) ↔ tvRaw e ε t₁ = tvRaw e ε t₂ := Iff.rfl
@@ -1782,7 +1773,6 @@ def mEv {n : ℕ} (e : Fin n → M0.V) (φ : SetTheorySemisentence n) : Prop :=
   evalM M0.mem e Empty.elim φ
 
 lemma mEv_top {n : ℕ} (e : Fin n → M0.V) : mEv M0 e (⊤ : SetTheorySemisentence n) ↔ True := Iff.rfl
-lemma mEv_bot {n : ℕ} (e : Fin n → M0.V) : mEv M0 e (⊥ : SetTheorySemisentence n) ↔ False := Iff.rfl
 lemma mEv_eq {n : ℕ} (e : Fin n → M0.V) (t₁ t₂ : Semiterm ℒₛₑₜ Empty n) :
     mEv M0 e (op(=).operator ![t₁, t₂]) ↔ tvRaw e Empty.elim t₁ = tvRaw e Empty.elim t₂ := Iff.rfl
 lemma mEv_mem {n : ℕ} (e : Fin n → M0.V) (t₁ t₂ : Semiterm ℒₛₑₜ Empty n) :
@@ -3712,13 +3702,6 @@ def extStep {n : ℕ} [NeZero n] (M : Machine (Fin 2) (Fin n)) : ExtCfg n → Ex
         | Dir.right => pos + 1
       (q', pos', (T.write sym).move d)
 
-lemma blank_tape_nth (i : ℤ) : (Tape.mk₁ ([] : List (Fin 2))).nth i = 0 := by
-  cases i with
-  | ofNat k =>
-    cases k <;> simp [Tape.mk₁, Tape.mk₂, Tape.nth, Tape.mk', Fin.default_eq_zero]
-  | negSucc k =>
-    simp [Tape.mk₁, Tape.mk₂, Tape.nth, Tape.mk', Fin.default_eq_zero]
-
 noncomputable def simStepTape {n : ℕ} [NeZero n] (M : Machine (Fin 2) (Fin n))
     (c : ExtCfg n) (g : M0.V) : M0.V :=
   match c with
@@ -3733,78 +3716,10 @@ noncomputable def simTape {n : ℕ} [NeZero n] (M : Machine (Fin 2) (Fin n)) : �
   | 0 => emptyTapeV M0
   | k + 1 => simStepTape M0 M ((extStep M)^[k] (extInit n)) (simTape M k)
 
-lemma simTape_spec {n : ℕ} [NeZero n] (M : Machine (Fin 2) (Fin n)) (k : ℕ) :
-    let c := (extStep M)^[k] (extInit n)
-    M0.mem (simTape M0 M k) (funsV M0 (intSetV M0) (vnNatV M0 2)) ∧
-      ∀ m : ℤ, zfcAppV M0 (simTape M0 M k) (encodeIntV M0 m) =
-        vnNatV M0 (c.2.2.nth (m - c.2.1)).val := by
-  induction k with
-  | zero =>
-    refine ⟨emptyTapeV_mem_funs M0, fun m => ?_⟩
-    rw [simTape, emptyTapeV_app M0 (encodeIntV_mem M0 m)]
-    change vnNatV M0 0 = vnNatV M0 ((Tape.mk₁ ([] : List (Fin 2))).nth (m - 0)).val
-    rw [blank_tape_nth]
-    rfl
-  | succ k ih =>
-    rcases hext : (extStep M)^[k] (extInit n) with ⟨qOpt, pos, T⟩
-    rw [hext] at ih
-    dsimp only at ih
-    obtain ⟨hg, happ⟩ := ih
-    dsimp only
-    rw [Function.iterate_succ_apply', hext, simTape, hext]
-    cases qOpt with
-    | none =>
-      exact ⟨hg, happ⟩
-    | some q =>
-      dsimp only [extStep, simStepTape]
-      cases hMq : M q T.head with
-      | none =>
-        exact ⟨hg, happ⟩
-      | some out =>
-        rcases out with ⟨q', ⟨sym, d⟩⟩
-        dsimp only
-        have hg' : M0.mem (updateTapeV M0 (simTape M0 M k) (encodeIntV M0 pos) (vnNatV M0 sym.val))
-            (funsV M0 (intSetV M0) (vnNatV M0 2)) :=
-          updateTapeV_mem_funs M0 hg (encodeIntV_mem M0 pos) (vnNatV_lt_mem M0 sym.isLt)
-        refine ⟨hg', fun m => ?_⟩
-        rw [updateTapeV_app M0 hg (encodeIntV_mem M0 pos) (vnNatV_lt_mem M0 sym.isLt) (encodeIntV_mem M0 m)]
-        cases d with
-        | left =>
-          dsimp only
-          rw [Tape.move_left_nth]
-          have hidx : m - (pos - 1) - 1 = m - pos := by omega
-          rw [hidx, Tape.write_nth]
-          by_cases hmp : m = pos
-          · subst hmp
-            rw [if_pos rfl, sub_self, if_pos rfl]
-          · have hne1 : encodeIntV M0 m ≠ encodeIntV M0 pos := fun h => hmp (encodeIntV_inj M0 h)
-            have hne2 : m - pos ≠ 0 := by omega
-            rw [if_neg hne1, if_neg hne2, happ m]
-        | right =>
-          dsimp only
-          rw [Tape.move_right_nth]
-          have hidx : m - (pos + 1) + 1 = m - pos := by omega
-          rw [hidx, Tape.write_nth]
-          by_cases hmp : m = pos
-          · subst hmp
-            rw [if_pos rfl, sub_self, if_pos rfl]
-          · have hne1 : encodeIntV M0 m ≠ encodeIntV M0 pos := fun h => hmp (encodeIntV_inj M0 h)
-            have hne2 : m - pos ≠ 0 := by omega
-            rw [if_neg hne1, if_neg hne2, happ m]
-
 noncomputable def simCfgV {n : ℕ} [NeZero n] (M : Machine (Fin 2) (Fin n)) (k : ℕ) : M0.V :=
   let c := (extStep M)^[k] (extInit n)
   kpairV M0 (vnNatV M0 (Constant14.stateCode c.1))
     (kpairV M0 (encodeIntV M0 c.2.1) (simTape M0 M k))
-
-lemma simCfgV_mem {n : ℕ} [NeZero n] (M : Machine (Fin 2) (Fin n)) (k : ℕ) :
-    M0.mem (simCfgV M0 M k) (cfgSetV M0 (n + 1)) := by
-  unfold simCfgV cfgSetV
-  refine (kpairV_mem_prodV M0).mpr ⟨?_, (kpairV_mem_prodV M0).mpr ⟨encodeIntV_mem M0 _, (simTape_spec M0 M k).1⟩⟩
-  apply vnNatV_lt_mem
-  cases ((extStep M)^[k] (extInit n)).1 with
-  | none => exact Nat.lt_succ_self n
-  | some q => exact Nat.lt_succ_of_lt q.isLt
 
 lemma dc_initialConfig {n : ℕ} [NeZero n] (M : Machine (Fin 2) (Fin n)) :
     DefinesConst M0 Constant14.initialConfig (simCfgV M0 M 0) := by
@@ -3853,24 +3768,8 @@ def Move.flip (m : Move n) : Move n := { m with left := !m.left }
 
 def Position.flip (c : Position n) : Position n := ⟨c.state, c.rs, c.head, c.ls⟩
 
-theorem flip_move (c : Position n) (m : Move n) :
-    (c.move m).flip = c.flip.move m.flip := by
-  cases m with
-  | mk q a d => cases d <;> rfl
-
-theorem mk_push (a : Symbol) (xs : List Symbol) :
-    ListBlank.mk (push a xs) = (ListBlank.mk xs).cons a := by
-  unfold push
-  split
-  · rename_i h
-    rcases h with ⟨rfl, rfl⟩
-    exact (ListBlank.cons_head_tail (ListBlank.mk ([] : List Symbol))).symm
-  · exact (ListBlank.cons_mk a xs).symm
-
 def Position.view [NeZero n] (c : Position n) : Cfg Symbol (Fin n) :=
   ⟨some c.state, ⟨c.head, ListBlank.mk c.ls, ListBlank.mk c.rs⟩⟩
-
-theorem view_start (n : ℕ) [NeZero n] : (start n).view = Machine.init [] := rfl
 
 def Move.command (m : Move n) : Option (Option (Fin n) × Stmt Symbol) :=
   some (some m.state, Stmt.write m.write (if m.left then Dir.left else Dir.right))
@@ -3887,39 +3786,6 @@ theorem ongoing_command [NeZero n] (M : MachineOf n) (k : Key n) (m : Move n)
   unfold ongoing at h
   split at h <;> simp_all [Move.command, Move.mk.injEq]
 
-theorem step_move [NeZero n] (M : MachineOf n) (c : Position n) (m : Move n)
-    (h : ongoing M (c.state, c.head) = some m) :
-    M.step c.view = some (c.move m).view := by
-  have he := ongoing_command M (c.state, c.head) m h
-  change M c.state c.head = m.command at he
-  cases m with
-  | mk q a d =>
-    cases d <;> simp [Position.view, Machine.step, he, Move.command, Position.move,
-      Tape.write, Tape.move, mk_push]
-
-theorem step_stop [NeZero n] (M : MachineOf n) (c : Position n)
-    (h : ongoing M (c.state, c.head) = none) : M.HaltsAfter c.view 1 := by
-  unfold ongoing at h
-  split at h
-  all_goals try contradiction
-  cases hc : M c.state c.head with
-  | none => simp [Machine.HaltsAfter, Machine.multiStep_succ, Position.view, Machine.step, hc]
-  | some pair =>
-    obtain ⟨q, b, d⟩ := pair
-    cases q with
-    | none => simp [Machine.HaltsAfter, Machine.multiStep_succ, Position.view, Machine.step, hc]
-    | some q => cases d <;> simp_all
-
-theorem multi_succ_front [NeZero n] (M : MachineOf n) (c : Cfg Symbol (Fin n)) (k : ℕ) :
-    M.multiStep c (k+1) = (M.step c).bind (fun c' => M.multiStep c' k) := by
-  induction k with
-  | zero => rw [Machine.multiStep_one]; cases M.step c <;> rfl
-  | succ k ih =>
-    rw [Machine.multiStep_succ, ih]
-    cases h : M.step c with
-    | none => rfl
-    | some d => simp [Machine.multiStep_succ]
-
 abbrev Program (n : ℕ) := List (Key n × Move n)
 
 def Program.get : Program n → Key n → Option (Move n)
@@ -3928,20 +3794,8 @@ def Program.get : Program n → Key n → Option (Move n)
 
 def Program.flip (tb : Program n) : Program n := tb.map fun (k, m) => (k, m.flip)
 
-theorem get_flip (tb : Program n) (k : Key n) : tb.flip.get k = (tb.get k).map Move.flip := by
-  induction tb with
-  | nil => rfl
-  | cons x xs ih =>
-    obtain ⟨k', m⟩ := x
-    by_cases h : k = k' <;> simp [Program.flip, Program.get, h] at ih ⊢
-    exact ih
-
 def Matches [NeZero n] (M : MachineOf n) (tb : Program n) : Prop :=
   ∀ k m, tb.get k = some m → ongoing M k = some m
-
-theorem matches_empty [NeZero n] (M : MachineOf n) : Matches M [] := by
-  intro k m h
-  contradiction
 
 theorem matches_add [NeZero n] {M : MachineOf n} {tb : Program n} {k : Key n} {m : Move n}
     (hm : Matches M tb) (h : ongoing M k = some m) : Matches M ((k, m) :: tb) := by
@@ -4063,57 +3917,11 @@ def firstMissing (tb : Program n) : ℕ → Position n → Option (Key n)
     | none => some (c.state, c.head)
     | some m => firstMissing tb fuel (c.move m)
 
-theorem firstMissing_stops [NeZero n] {M : MachineOf n} {tb : Program n}
-    (hm : Matches M tb) (fuel : ℕ) (c : Position n) {k : Key n}
-    (h : firstMissing tb fuel c = some k) (halt : ongoing M k = none) : M.HaltsAfter c.view fuel := by
-  induction fuel generalizing c with
-  | zero => simp [firstMissing] at h
-  | succ fuel ih =>
-    cases ht : tb.get (c.state, c.head) with
-    | none =>
-      simp [firstMissing, ht] at h
-      subst k
-      exact Machine.multiStep_eq_none_mono (step_stop M c halt) (by omega)
-    | some m =>
-      have htail : firstMissing tb fuel (c.move m) = some k := by
-        simpa [firstMissing, ht] using h
-      unfold Machine.HaltsAfter
-      rw [multi_succ_front, step_move M c m (hm _ _ ht), Option.bind_some]
-      exact ih _ htail
-
 def holes (tb : Program n) : Finset (Key n) :=
   Finset.univ.filter fun k => tb.get k = none
 
-theorem missing_is_hole {tb : Program n} {c : Position n} {k : Key n} {fuel : ℕ}
-    (h : firstMissing tb fuel c = some k) : k ∈ holes tb := by
-  induction fuel generalizing c with
-  | zero => simp [firstMissing] at h
-  | succ fuel ih =>
-    cases he : tb.get (c.state, c.head) with
-    | none =>
-      simp [firstMissing, he] at h
-      subst k
-      simp [holes, he]
-    | some m =>
-      exact ih (by simpa [firstMissing, he] using h)
-
-theorem holes_add (tb : Program n) (k : Key n) (m : Move n) :
-    holes ((k, m) :: tb) = (holes tb).erase k := by
-  ext k'
-  simp only [holes, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase]
-  rw [Program.get]
-  by_cases e : k' = k <;> simp [e]
-
 def moves (n : ℕ) : List (Move n) := (List.finRange n).flatMap fun q =>
   (List.finRange 2).flatMap fun a => [⟨q, a, false⟩, ⟨q, a, true⟩]
-
-theorem mem_moves (m : Move n) : m ∈ moves n := by
-  obtain ⟨q, a, d⟩ := m
-  rw [moves, List.mem_flatMap]
-  refine ⟨q, by simp, ?_⟩
-  rw [List.mem_flatMap]
-  refine ⟨a, by simp, ?_⟩
-  cases d <;> simp
 
 end BeaverBound
 
@@ -4156,48 +3964,6 @@ theorem reindex_step (M : MachineOf n) (e : Fin n ≃ Fin n) (mirror : Bool)
       | some entry =>
         rcases entry with ⟨p', b, d⟩
         cases d <;> rfl
-
-theorem reindex_init (e : Fin n ≃ Fin n) (h0 : e 0 = 0) (mirror : Bool) :
-    orientCfg e mirror (Machine.init []) = Machine.init [] := by
-  cases mirror <;> simpa [orientCfg, orientTape, Machine.init, Tape.mk₁, Tape.mk₂, Tape.mk']
-    using h0
-
-theorem reindex_multi (M : MachineOf n) (e : Fin n ≃ Fin n) (mirror : Bool)
-    (c : Cfg Symbol (Fin n)) (k : ℕ) :
-    (reindex M e mirror).multiStep (orientCfg e mirror c) k =
-      (M.multiStep c k).map (orientCfg e mirror) := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    rw [Machine.multiStep_succ, Machine.multiStep_succ, ih]
-    cases he : M.multiStep c k with
-    | none => rfl
-    | some c' => exact reindex_step M e mirror c'
-
-theorem reindex_haltsAfter (M : MachineOf n) (e : Fin n ≃ Fin n) (h0 : e 0 = 0)
-    (mirror : Bool) (k : ℕ) : (reindex M e mirror).HaltsAfter (Machine.init []) k ↔
-      M.HaltsAfter (Machine.init []) k := by
-  unfold Machine.HaltsAfter
-  conv_lhs => rw [← reindex_init e h0 mirror, reindex_multi]
-  exact Option.map_eq_none_iff
-
-omit [NeZero n] in
-theorem orient_command (m : Move n) (e : Fin n ≃ Fin n) :
-    m.command.map (fun (q, b) => (q.map e, ⟨b.symbol, orient m.left b.dir⟩)) =
-      (Move.mk (e m.state) m.write false).command := by
-  rcases m with ⟨q, b, d⟩
-  cases d <;> rfl
-
-theorem first_reindex {M : MachineOf n} (e : Fin n ≃ Fin n) (h0 : e 0 = 0) (m : Move n)
-    (h : ongoing M (0, 0) = some m) :
-    ongoing (reindex M e m.left) (0, 0) = some ⟨e m.state, m.write, false⟩ := by
-  have he : e.symm 0 = (0 : Fin n) := e.symm_apply_eq.mpr h0.symm
-  have hcmd := ongoing_command M (0, 0) m h
-  change M 0 0 = m.command at hcmd
-  have hr : reindex M e m.left 0 0 = (Move.mk (e m.state) m.write false).command := by
-    unfold reindex
-    rw [he, hcmd, orient_command]
-  simp [ongoing, hr, Move.command]
 
 end Symmetry
 
@@ -4476,10 +4242,6 @@ lemma intPredV_mem {u : M0.V} (hu : M0.mem u (intSetV M0)) :
 lemma intSuccV_intPredV {u : M0.V} (hu : M0.mem u (intSetV M0)) :
     intSuccV M0 (intPredV M0 u) = u := by
   unfold intPredV; rw [dif_pos hu]; exact (exists_intPredV M0 hu).choose_spec.2
-
-lemma intPredV_intSuccV {u : M0.V} (hu : M0.mem u (intSetV M0)) :
-    intPredV M0 (intSuccV M0 u) = u :=
-  intSuccV_inj M0 (intPredV_mem M0 (intSuccV_mem M0 hu)) hu (intSuccV_intPredV M0 (intSuccV_mem M0 hu))
 
 lemma ev_integerPred_iff {u : M0.V} (hu : M0.mem u (intSetV M0)) (w : M0.V) :
     mEv M0 ![w, u] Constant14.integerPred.dfn ↔ w = intPredV M0 u := by
@@ -4892,28 +4654,6 @@ lemma intNegV_zero : intNegV M0 (encodeIntV M0 0) = encodeIntV M0 0 := by
   rw [← ev_intNeg_iff M0 (encodeIntV_mem M0 0), ev_intNegFormula]
   left; simp [encodeIntV, pi1V_kpairV, pi2V_kpairV]
 
-lemma intNegV_invol {u : M0.V} (hu : M0.mem u (intSetV M0)) :
-    intNegV M0 (intNegV M0 u) = u := by
-  have h1 := (ev_intNeg_iff M0 hu (intNegV M0 u)).mpr rfl
-  rw [ev_intNegFormula] at h1
-  obtain ⟨a, ha, r, hr, rfl⟩ := (mem_prodV M0).mp hu
-  rw [pi1V_kpairV, pi2V_kpairV] at h1
-  rcases h1 with ⟨rfl, rfl, heq⟩ | ⟨rfl, m, hm, rfl, heq⟩ | ⟨rfl, heq⟩
-  · rw [heq, intNegV_zero]; rfl
-  · rw [heq]
-    symm
-    have hmem : M0.mem (kpairV M0 (vnNatV M0 1) m) (intSetV M0) :=
-      (kpairV_mem_prodV M0).mpr ⟨vnNatV_lt_mem M0 (by decide : 1 < 2), hm⟩
-    rw [← ev_intNeg_iff M0 hmem, ev_intNegFormula]
-    right; right; simp [pi1V_kpairV, pi2V_kpairV]
-  · rw [heq]
-    symm
-    have hmem : M0.mem (kpairV M0 (vnNatV M0 0) (insertV M0 r r)) (intSetV M0) :=
-      (kpairV_mem_prodV M0).mpr ⟨vnNatV_lt_mem M0 (by decide : 0 < 2), (vnOmegaV_inductive M0).2 r hr⟩
-    rw [← ev_intNeg_iff M0 hmem, ev_intNegFormula]
-    right; left
-    exact ⟨pi1V_kpairV M0 _ _, r, hr, pi2V_kpairV M0 _ _, rfl⟩
-
 lemma intNegV_intSuccV {u : M0.V} (hu : M0.mem u (intSetV M0)) :
     intNegV M0 (intSuccV M0 u) = intPredV M0 (intNegV M0 u) := by
   have hs := (ev_integerSucc_iff M0 hu (intSuccV M0 u)).mpr rfl
@@ -4976,14 +4716,6 @@ lemma intNegV_intSuccV {u : M0.V} (hu : M0.mem u (intSetV M0)) :
     symm
     rw [← ev_integerSucc_iff M0 hm1, ev_integerSucc_of_mem M0 hm1]
     left; simp [pi1V_kpairV, pi2V_kpairV]
-
-lemma intNegV_intPredV {u : M0.V} (hu : M0.mem u (intSetV M0)) :
-    intNegV M0 (intPredV M0 u) = intSuccV M0 (intNegV M0 u) := by
-  have h1 := intNegV_intSuccV M0 (intPredV_mem M0 hu)
-  rw [intSuccV_intPredV M0 hu] at h1
-  have h2 := congrArg (intSuccV M0) h1
-  rw [intSuccV_intPredV M0 (intNegV_mem M0 (intPredV_mem M0 hu))] at h2
-  exact h2.symm
 
 lemma exists_flipTapeV (g : M0.V) :
     ∃ g' : M0.V, ∀ p : M0.V, M0.mem p g' ↔
@@ -5070,18 +4802,6 @@ lemma flipTapeV_mem_funs {g : M0.V} (hg : M0.mem g (funsV M0 (intSetV M0) (vnNat
   obtain ⟨_, u', _, v', _, heq, hmem⟩ := (mem_flipTapeV M0).mp hy
   obtain ⟨rfl, rfl⟩ := kpairV_inj M0 heq
   exact hvuniq y hmem
-
-lemma flipTapeV_app {g u : M0.V} (hg : M0.mem g (funsV M0 (intSetV M0) (vnNatV M0 2)))
-    (hu : M0.mem u (intSetV M0)) :
-    zfcAppV M0 (flipTapeV M0 g) u = zfcAppV M0 g (intNegV M0 u) := by
-  obtain ⟨hsub, huniq⟩ := (mem_funsV M0).mp hg
-  obtain ⟨v, hv, _⟩ := huniq (intNegV M0 u) (intNegV_mem M0 hu)
-  have hv2 : M0.mem v (vnNatV M0 2) := ((kpairV_mem_prodV M0).mp (hsub _ hv)).2
-  rw [zfcAppV_of_mem_funs M0 hg (intNegV_mem M0 hu) hv]
-  exact zfcAppV_of_mem_funs M0 (flipTapeV_mem_funs M0 hg) hu
-    ((mem_flipTapeV M0).mpr ⟨(kpairV_mem_prodV M0).mpr ⟨hu, hv2⟩, u, hu, v, hv2, rfl, hv⟩)
-
-/- Total `nextStepV` on ALL of `cfgSetV M0 (n + 1)` and `not_halts_of_invariant` -/
 
 lemma ev_nextConfig_total {n : ℕ} [NeZero n] (M : Machine (Fin 2) (Fin n))
     (qCode : ℕ) (hq : qCode < n + 1) (pos g : M0.V)
@@ -5583,72 +5303,6 @@ lemma transLookup_of_ongoing {n : ℕ} [NeZero n] {M : Machine (Fin 2) (Fin n)}
   cases dm <;> rfl
 
 /- Bridge 1: No holes -/
-
-lemma no_holes_invariant {n : ℕ} [NeZero n] {M : MachineOf n} {tb : Program n}
-    (hm : Matches M tb) (h0 : (holes tb).card = 0) :
-    HasNonHaltingInvariant M0 M := by
-  let φ : SetTheorySemiproposition 1 :=
-    ∃¹ ((Rew.subst ![#0, #1] ▹ Rewriting.emb SetTheory.kpair.π₁.dfn) ⋏
-        Semiformula.rel Language.Set.Rel.mem ![#0, &0])
-  obtain ⟨A, hA⟩ := sepV M0 (cfgSetV M0 (n + 1)) φ (fun _ => vnNatV M0 n)
-  have hA_iff : ∀ z : M0.V, M0.mem z A ↔
-      M0.mem z (cfgSetV M0 (n + 1)) ∧ M0.mem (pi1V M0 z) (vnNatV M0 n) := by
-    intro z
-    rw [hA z]
-    refine and_congr Iff.rfl ?_
-    dsimp only [φ]
-    rw [evalM_exs]
-    constructor
-    · rintro ⟨s, hs1, hs2⟩
-      change evalM M0.mem (s :> z :> ![]) _
-        ((Rewriting.emb SetTheory.kpair.π₁.dfn) ⇜ ![#0, #1]) at hs1
-      rw [evalM_subst, evalM_emb] at hs1
-      have hseq : s = pi1V M0 z := (ev_pi1 M0 s z).mp (by
-        refine (evalRaw_congr Eq M0.mem SetTheory.kpair.π₁.dfn ?_ rfl).mp hs1
-        funext i; fin_cases i <;> rfl)
-      rwa [hseq] at hs2
-    · intro hmem
-      refine ⟨pi1V M0 z, ?_, hmem⟩
-      change evalM M0.mem (pi1V M0 z :> z :> ![]) _
-        ((Rewriting.emb SetTheory.kpair.π₁.dfn) ⇜ ![#0, #1])
-      rw [evalM_subst, evalM_emb]
-      refine (evalRaw_congr Eq M0.mem SetTheory.kpair.π₁.dfn ?_ rfl).mpr ((ev_pi1 M0 _ z).mpr rfl)
-      funext i; fin_cases i <;> rfl
-  refine ⟨A, ?_, ?_, ?_⟩
-  · rw [hA_iff]
-    refine ⟨simCfgV_mem M0 M 0, ?_⟩
-    dsimp only [simCfgV, Function.iterate_zero, id_eq, extInit, Constant14.stateCode]
-    rw [pi1V_kpairV]
-    exact vnNatV_lt_mem M0 (Nat.pos_of_ne_zero (NeZero.ne n))
-  · intro y hy
-    obtain ⟨hycfg, hypi⟩ := (hA_iff y).mp hy
-    obtain ⟨s, _, p_tail, hp_tail, rfl⟩ := (mem_prodV M0).mp hycfg
-    obtain ⟨pos, hpos, g, hg, rfl⟩ := (mem_prodV M0).mp hp_tail
-    rw [pi1V_kpairV] at hypi
-    obtain ⟨qCode, hq, rfl⟩ := (mem_vnNatV_iff M0).mp hypi
-    obtain ⟨symCode, hsym_lt, hsym⟩ := (mem_vnNatV_iff M0).mp (zfcAppV_mem_codomain M0 hg hpos)
-    have hget_ne : tb.get (⟨qCode, hq⟩, ⟨symCode, hsym_lt⟩) ≠ none := by
-      intro hnone
-      have hmem : (⟨qCode, hq⟩, ⟨symCode, hsym_lt⟩) ∈ holes tb := by simp [holes, hnone]
-      have hpos_card := Finset.card_pos.mpr ⟨_, hmem⟩
-      omega
-    obtain ⟨m, hm_get⟩ := Option.ne_none_iff_exists'.mp hget_ne
-    have hong := hm _ _ hm_get
-    have hlu := transLookup_of_ongoing hong
-    rw [zfcAppV_nextStepV_cfg M0 M qCode (Nat.lt_succ_of_lt hq) pos g hpos hg symCode hsym_lt hsym]
-    rw [hlu, hA_iff]
-    refine ⟨?_, ?_⟩
-    · refine (kpairV_mem_prodV M0).mpr ⟨vnNatV_lt_mem M0 (Nat.lt_succ_of_lt m.state.isLt),
-        (kpairV_mem_prodV M0).mpr ⟨?_, updateTapeV_mem_funs M0 hg hpos (vnNatV_lt_mem M0 m.write.isLt)⟩⟩
-      cases m.left <;> simp [intPredV_mem M0 hpos, intSuccV_mem M0 hpos]
-    · rw [pi1V_kpairV]
-      exact vnNatV_lt_mem M0 m.state.isLt
-  · intro y hy heq
-    have hmem := ((hA_iff y).mp hy).2
-    rw [heq] at hmem
-    exact irreflV M0 _ hmem
-
-/- Bridge 2: `BeaverBound.Certificate` (non-mirrored) -/
 
 lemma cert_invariant {n : ℕ} [NeZero n] {M : MachineOf n} {tb : Program n} {cert : Certificate n}
     (hm : Matches M tb) (hb : checkBlank cert = true) (hchk : checkMachine tb cert = true) :
@@ -6244,337 +5898,6 @@ lemma cert_invariant {n : ℕ} [NeZero n] {M : MachineOf n} {tb : Program n} {ce
 
 /- Bridge 3: `reindex` pullback -/
 
-lemma reindex_invariant {n : ℕ} [NeZero n] {M : MachineOf n}
-    (e : Fin n ≃ Fin n) (h0 : e 0 = 0) (mirror : Bool)
-    (hInv : HasNonHaltingInvariant M0 (reindex M e mirror)) :
-    HasNonHaltingInvariant M0 M := by
-  obtain ⟨A', hA'0, hA'step, hA'nohalt⟩ := hInv
-  let F_g := funsV M0 (intSetV M0) (vnNatV M0 2)
-  let φState : SetTheorySemiproposition 7 :=
-    bigAnd ((List.finRange n).map fun qf => bvarEqNum 5 qf.val 🡒 bvarEqNum 2 (e qf).val)
-  let φPos : SetTheorySemiproposition 7 :=
-    if mirror then Rew.subst ![#1, #4] ▹ Rewriting.emb intNegFormula
-    else Semiformula.rel Language.Set.Rel.eq ![#1, #4]
-  let φTape : SetTheorySemiproposition 7 :=
-    if mirror then
-      Semiformula.ballMem (&2)
-        (∀¹ ((Rew.subst ![#0, #1] ▹ Rewriting.emb intNegFormula) 🡒
-          bigAnd ((List.finRange 2).map fun a => appEqNum 2 1 a.val 🡘 appEqNum 5 0 a.val)))
-    else Semiformula.rel Language.Set.Rel.eq ![#0, #3]
-  let φInA' : SetTheorySemiproposition 7 :=
-    ∃¹ ((Rew.subst ![#0, #2, #1] ▹ Rewriting.emb SetTheory.kpair.dfn) ⋏
-        (∃¹ ((Rew.subst ![#0, #4, #1] ▹ Rewriting.emb SetTheory.kpair.dfn) ⋏
-             Semiformula.rel Language.Set.Rel.mem ![#0, &0])))
-  let φ : SetTheorySemiproposition 1 :=
-    Semiformula.bexsMem (&1)
-      (Semiformula.bexsMem (&2)
-        (Semiformula.bexsMem (&3)
-          ((∃¹ ((Rew.subst ![#0, #2, #1] ▹ Rewriting.emb SetTheory.kpair.dfn) ⋏
-                (Rew.subst ![#4, #3, #0] ▹ Rewriting.emb SetTheory.kpair.dfn))) ⋏
-           Semiformula.bexsMem (&1)
-             (Semiformula.bexsMem (&2)
-               (Semiformula.bexsMem (&3)
-                 (φState ⋏ φPos ⋏ φTape ⋏ φInA'))))))
-  let ε : ℕ → M0.V := fun k =>
-    if k = 0 then A' else if k = 1 then vnNatV M0 n else if k = 2 then intSetV M0 else F_g
-  obtain ⟨A, hA⟩ := sepV M0 (cfgSetV M0 (n + 1)) φ ε
-  let mapCfg : Fin n → M0.V → M0.V → M0.V := fun q pos g =>
-    kpairV M0 (vnNatV M0 (e q).val)
-      (kpairV M0 (if mirror then intNegV M0 pos else pos) (if mirror then flipTapeV M0 g else g))
-  have hA_iff : ∀ z : M0.V, M0.mem z A ↔
-      ∃ (q : Fin n) (pos g : M0.V),
-        M0.mem pos (intSetV M0) ∧ M0.mem g F_g ∧
-        z = kpairV M0 (vnNatV M0 q.val) (kpairV M0 pos g) ∧
-        M0.mem (mapCfg q pos g) A' := by
-    intro z
-    rw [hA z]
-    have hφ_iff : evalM M0.mem ![z] ε φ ↔
-        ∃ (q : Fin n) (pos g : M0.V),
-          M0.mem pos (intSetV M0) ∧ M0.mem g F_g ∧
-          z = kpairV M0 (vnNatV M0 q.val) (kpairV M0 pos g) ∧
-          M0.mem (mapCfg q pos g) A' := by
-      dsimp only [φ]
-      rw [evalM_bexsMem]
-      constructor
-      · rintro ⟨qv, hqv, h⟩
-        obtain ⟨qk, hqk, rfl⟩ := (mem_vnNatV_iff M0).mp hqv
-        let q : Fin n := ⟨qk, hqk⟩
-        rw [evalM_bexsMem] at h; obtain ⟨pos, hpos, h⟩ := h
-        rw [evalM_bexsMem] at h; obtain ⟨g, hg, hpair, h⟩ := h
-        have hz_eq := (evalM_kpair3 M0 (g :> pos :> vnNatV M0 q.val :> z :> ![]) ε 3 2 1 0).mp hpair
-        change evalM M0.mem (g :> pos :> vnNatV M0 q.val :> z :> ![]) ε _ at h
-        rw [evalM_bexsMem] at h; obtain ⟨q', hq', h⟩ := h
-        rw [evalM_bexsMem] at h; obtain ⟨pos', hpos', h⟩ := h
-        rw [evalM_bexsMem] at h; obtain ⟨g', hg', h⟩ := h
-        rw [evalM_and, evalM_and, evalM_and] at h
-        rcases h with ⟨hst, hpo, hta, hin⟩
-        have hq'_eq : q' = vnNatV M0 (e q).val := by
-          dsimp only [φState] at hst
-          rw [evalM_bigAnd] at hst
-          have hmem : (bvarEqNum (m := 7) 5 q.val 🡒 bvarEqNum 2 (e q).val) ∈
-              ((List.finRange n).map fun qf => bvarEqNum (m := 7) 5 qf.val 🡒 bvarEqNum 2 (e qf).val) :=
-            List.mem_map.mpr ⟨q, List.mem_finRange q, rfl⟩
-          have hitem := hst _ hmem
-          rw [evalM_imp, evalM_bvarEqNum, evalM_bvarEqNum] at hitem
-          exact hitem rfl
-        have hpos'_eq : pos' = if mirror then intNegV M0 pos else pos := by
-          cases mirror
-          · exact hpo
-          · dsimp only [φPos] at hpo
-            change evalM M0.mem _ ε ((Rewriting.emb intNegFormula) ⇜ ![#1, #4]) at hpo
-            rw [evalM_subst, evalM_emb] at hpo
-            exact (ev_intNeg_iff M0 hpos pos').mp (by
-              refine (evalRaw_congr Eq M0.mem intNegFormula ?_ rfl).mp hpo
-              funext i; fin_cases i <;> rfl)
-        have hg'_eq : g' = if mirror then flipTapeV M0 g else g := by
-          cases mirror
-          · exact hta
-          · dsimp only [φTape] at hta
-            simp only [↓reduceIte] at hta ⊢
-            rw [evalM_ballMem] at hta
-            refine funsV_ext M0 hg' (flipTapeV_mem_funs M0 hg) fun u hu => ?_
-            rw [flipTapeV_app M0 hg hu]
-            have hu1 := hta u hu
-            rw [evalM_all] at hu1
-            have hu2 := hu1 (intNegV M0 u)
-            rw [evalM_imp] at hu2
-            have hneg' : evalM M0.mem (intNegV M0 u :> u :> g' :> pos' :> q' :> g :> pos :> vnNatV M0 q.val :> z :> ![]) ε
-                ((Rewriting.emb intNegFormula) ⇜ ![#0, #1]) := by
-              rw [evalM_subst, evalM_emb]
-              refine (evalRaw_congr Eq M0.mem intNegFormula ?_ rfl).mpr ((ev_intNeg_iff M0 hu _).mpr rfl)
-              funext i; fin_cases i <;> rfl
-            have hu3 := hu2 hneg'
-            rw [evalM_bigAnd] at hu3
-            obtain ⟨ac, hac_lt, hac_eq⟩ := (mem_vnNatV_iff M0).mp (zfcAppV_mem_codomain M0 hg (intNegV_mem M0 hu))
-            let a : Fin 2 := ⟨ac, hac_lt⟩
-            have hmem : (appEqNum (m := 9) 2 1 a.val 🡘 appEqNum 5 0 a.val) ∈
-                ((List.finRange 2).map fun a => appEqNum (m := 9) 2 1 a.val 🡘 appEqNum 5 0 a.val) :=
-              List.mem_map.mpr ⟨a, List.mem_finRange a, rfl⟩
-            have hitem := hu3 _ hmem
-            rw [evalM_iff, evalM_appEqNum, evalM_appEqNum] at hitem
-            rw [hac_eq]
-            exact hitem.mpr hac_eq
-        have hinA' : M0.mem (kpairV M0 q' (kpairV M0 pos' g')) A' := by
-          dsimp only [φInA'] at hin
-          rw [evalM_exs] at hin
-          rcases hin with ⟨pg', hpg', h2⟩
-          change evalM M0.mem (pg' :> g' :> pos' :> q' :> g :> pos :> vnNatV M0 q.val :> z :> ![]) ε
-            ((Rewriting.emb SetTheory.kpair.dfn) ⇜ ![#0, #2, #1]) at hpg'
-          rw [evalM_subst, evalM_emb] at hpg'
-          have hpg'_eq : pg' = kpairV M0 pos' g' := (ev_kpair M0 pg' pos' g').mp (by
-            refine (evalRaw_congr Eq M0.mem SetTheory.kpair.dfn ?_ rfl).mp hpg'
-            funext i; fin_cases i <;> rfl)
-          subst hpg'_eq
-          change evalM M0.mem _ ε _ at h2
-          rw [evalM_exs] at h2
-          rcases h2 with ⟨z', hz', hz'mem⟩
-          change evalM M0.mem (z' :> kpairV M0 pos' g' :> g' :> pos' :> q' :> g :> pos :> vnNatV M0 q.val :> z :> ![]) ε
-            ((Rewriting.emb SetTheory.kpair.dfn) ⇜ ![#0, #4, #1]) at hz'
-          rw [evalM_subst, evalM_emb] at hz'
-          have hz'_eq : z' = kpairV M0 q' (kpairV M0 pos' g') := (ev_kpair M0 z' q' _).mp (by
-            refine (evalRaw_congr Eq M0.mem SetTheory.kpair.dfn ?_ rfl).mp hz'
-            funext i; fin_cases i <;> rfl)
-          rwa [hz'_eq] at hz'mem
-        subst hq'_eq hpos'_eq hg'_eq
-        exact ⟨q, pos, g, hpos, hg, hz_eq, hinA'⟩
-      · rintro ⟨q, pos, g, hpos, hg, hz_eq, hinA'⟩
-        refine ⟨vnNatV M0 q.val, vnNatV_lt_mem M0 q.isLt, ?_⟩
-        rw [evalM_bexsMem]; refine ⟨pos, hpos, ?_⟩
-        rw [evalM_bexsMem]; refine ⟨g, hg, ?_, ?_⟩
-        · exact (evalM_kpair3 M0 (g :> pos :> vnNatV M0 q.val :> z :> ![]) ε 3 2 1 0).mpr hz_eq
-        · let pos' := if mirror then intNegV M0 pos else pos
-          let g' := if mirror then flipTapeV M0 g else g
-          have hpos' : M0.mem pos' (intSetV M0) := by
-            dsimp only [pos']; cases mirror; exact hpos; exact intNegV_mem M0 hpos
-          have hg' : M0.mem g' F_g := by
-            dsimp only [g']; cases mirror; exact hg; exact flipTapeV_mem_funs M0 hg
-          change evalM M0.mem (g :> pos :> vnNatV M0 q.val :> z :> ![]) ε _
-          rw [evalM_bexsMem]; refine ⟨vnNatV M0 (e q).val, vnNatV_lt_mem M0 (e q).isLt, ?_⟩
-          rw [evalM_bexsMem]; refine ⟨pos', hpos', ?_⟩
-          rw [evalM_bexsMem]; refine ⟨g', hg', ?_⟩
-          rw [evalM_and, evalM_and, evalM_and]
-          refine ⟨?_, ?_, ?_, ?_⟩
-          · dsimp only [φState]
-            rw [evalM_bigAnd]; intro item hitem
-            rw [List.mem_map] at hitem; obtain ⟨qf, _, rfl⟩ := hitem
-            rw [evalM_imp, evalM_bvarEqNum, evalM_bvarEqNum]
-            intro hqeq
-            have : q = qf := Fin.ext (vnNatV_inj M0 hqeq)
-            subst this; rfl
-          · cases mirror
-            · rfl
-            · dsimp only [φPos, pos']
-              change evalM M0.mem _ ε ((Rewriting.emb intNegFormula) ⇜ ![#1, #4])
-              rw [evalM_subst, evalM_emb]
-              refine (evalRaw_congr Eq M0.mem intNegFormula ?_ rfl).mpr ((ev_intNeg_iff M0 hpos _).mpr rfl)
-              funext i; fin_cases i <;> rfl
-          · cases mirror
-            · rfl
-            · dsimp only [φTape, g']
-              simp only [↓reduceIte]
-              rw [evalM_ballMem]; intro u hu
-              rw [evalM_all]; intro u'
-              rw [evalM_imp]; intro hneg_raw
-              have hu' : u' = intNegV M0 u := (ev_intNeg_iff M0 hu u').mp (by
-                change evalM M0.mem _ ε ((Rewriting.emb intNegFormula) ⇜ ![#0, #1]) at hneg_raw
-                rw [evalM_subst, evalM_emb] at hneg_raw
-                refine (evalRaw_congr Eq M0.mem intNegFormula ?_ rfl).mp hneg_raw
-                funext i; fin_cases i <;> rfl)
-              subst hu'
-              rw [evalM_bigAnd]; intro item hitem
-              rw [List.mem_map] at hitem; obtain ⟨a, _, rfl⟩ := hitem
-              rw [evalM_iff, evalM_appEqNum, evalM_appEqNum]
-              change zfcAppV M0 (flipTapeV M0 g) u = vnNatV M0 a.val ↔
-                zfcAppV M0 g (intNegV M0 u) = vnNatV M0 a.val
-              rw [flipTapeV_app M0 hg hu]
-          · dsimp only [φInA']
-            rw [evalM_exs]
-            refine ⟨kpairV M0 pos' g', ?_, ?_⟩
-            · change evalM M0.mem _ ε ((Rewriting.emb SetTheory.kpair.dfn) ⇜ ![#0, #2, #1])
-              rw [evalM_subst, evalM_emb]
-              refine (evalRaw_congr Eq M0.mem SetTheory.kpair.dfn ?_ rfl).mpr
-                ((ev_kpair M0 (kpairV M0 pos' g') pos' g').mpr rfl)
-              funext i; fin_cases i <;> rfl
-            · change evalM M0.mem _ ε _
-              rw [evalM_exs]
-              refine ⟨mapCfg q pos g, ?_, hinA'⟩
-              change evalM M0.mem _ ε ((Rewriting.emb SetTheory.kpair.dfn) ⇜ ![#0, #4, #1])
-              rw [evalM_subst, evalM_emb]
-              refine (evalRaw_congr Eq M0.mem SetTheory.kpair.dfn ?_ rfl).mpr
-                ((ev_kpair M0 (mapCfg q pos g) (vnNatV M0 (e q).val) (kpairV M0 pos' g')).mpr rfl)
-              funext i; fin_cases i <;> rfl
-    rw [hφ_iff]
-    refine ⟨And.right, fun h => ⟨?_, h⟩⟩
-    rcases h with ⟨q, pos, g, hpos, hg, rfl, _⟩
-    exact (kpairV_mem_prodV M0).mpr ⟨vnNatV_lt_mem M0 (Nat.lt_succ_of_lt q.isLt),
-      (kpairV_mem_prodV M0).mpr ⟨hpos, hg⟩⟩
-  refine ⟨A, ?_, ?_, ?_⟩
-  · -- `simCfgV M0 M 0 ∈ A`
-    rw [hA_iff]
-    refine ⟨0, encodeIntV M0 0, emptyTapeV M0, encodeIntV_mem M0 0, emptyTapeV_mem_funs M0, rfl, ?_⟩
-    have hmap0 : mapCfg 0 (encodeIntV M0 0) (emptyTapeV M0) = simCfgV M0 (reindex M e mirror) 0 := by
-      dsimp only [mapCfg, simCfgV, Function.iterate_zero, id_eq, extInit, Constant14.stateCode]
-      rw [h0]
-      cases mirror
-      · rfl
-      · rw [intNegV_zero]
-        have hfl : flipTapeV M0 (emptyTapeV M0) = emptyTapeV M0 := by
-          refine funsV_ext M0 (flipTapeV_mem_funs M0 (emptyTapeV_mem_funs M0)) (emptyTapeV_mem_funs M0) fun u hu => ?_
-          rw [flipTapeV_app M0 (emptyTapeV_mem_funs M0) hu, emptyTapeV_app M0 (intNegV_mem M0 hu), emptyTapeV_app M0 hu]
-        rw [hfl]
-        rfl
-    rw [hmap0]
-    exact hA'0
-  · -- Closure under `nextStepV M0 M`
-    intro y hy
-    obtain ⟨q, pos, g, hpos, hg, rfl, hinA'⟩ := (hA_iff y).mp hy
-    obtain ⟨ac, hac_lt, hac_eq⟩ := (mem_vnNatV_iff M0).mp (zfcAppV_mem_codomain M0 hg hpos)
-    let a : Fin 2 := ⟨ac, hac_lt⟩
-    let pos' := if mirror then intNegV M0 pos else pos
-    let g' := if mirror then flipTapeV M0 g else g
-    have hpos' : M0.mem pos' (intSetV M0) := by
-      dsimp only [pos']; cases mirror; exact hpos; exact intNegV_mem M0 hpos
-    have hg' : M0.mem g' F_g := by
-      dsimp only [g']; cases mirror; exact hg; exact flipTapeV_mem_funs M0 hg
-    have ha'_eq : zfcAppV M0 g' pos' = vnNatV M0 a.val := by
-      dsimp only [pos', g']
-      cases mirror
-      · exact hac_eq
-      · simp only [↓reduceIte]
-        rw [flipTapeV_app M0 hg (intNegV_mem M0 hpos), intNegV_invol M0 hpos]
-        exact hac_eq
-    have hstepA' := hA'step _ hinA'
-    dsimp only [mapCfg] at hstepA'
-    rw [zfcAppV_nextStepV_cfg M0 (reindex M e mirror) (e q).val (Nat.lt_succ_of_lt (e q).isLt)
-        pos' g' hpos' hg' a.val a.isLt ha'_eq] at hstepA'
-    rw [zfcAppV_nextStepV_cfg M0 M q.val (Nat.lt_succ_of_lt q.isLt) pos g hpos hg a.val a.isLt hac_eq]
-    have hlu_M : transLookup M q.val a.val = Constant14.transitionCode M q a := by
-      dsimp only [transLookup]; rw [dif_pos q.isLt, dif_pos a.isLt]
-    have hlu_M' : transLookup (reindex M e mirror) (e q).val a.val =
-        Constant14.transitionCode (reindex M e mirror) (e q) a := by
-      dsimp only [transLookup]; rw [dif_pos (e q).isLt, dif_pos a.isLt]
-    rw [hlu_M]
-    rw [hlu_M'] at hstepA'
-    cases hMqa : M q a with
-    | none =>
-      have htc' : Constant14.transitionCode (reindex M e mirror) (e q) a =
-          (n, a.val, Constant14.directionCode none) := by
-        rw [Constant14.transitionCode, reindex, Equiv.symm_apply_apply, hMqa]; rfl
-      rw [htc'] at hstepA'
-      exact (hA'nohalt _ hstepA' (pi1V_kpairV M0 _ _)).elim
-    | some out =>
-      rcases out with ⟨qNext, ⟨sym, d⟩⟩
-      have htc : Constant14.transitionCode M q a =
-          (Constant14.stateCode qNext, sym.val, Constant14.directionCode (some d)) := by
-        rw [Constant14.transitionCode, hMqa]
-      have htc' : Constant14.transitionCode (reindex M e mirror) (e q) a =
-          (Constant14.stateCode (qNext.map e), sym.val, Constant14.directionCode (some (orient mirror d))) := by
-        rw [Constant14.transitionCode, reindex, Equiv.symm_apply_apply, hMqa]; rfl
-      rw [htc]
-      rw [htc'] at hstepA'
-      cases qNext with
-      | none =>
-        exact (hA'nohalt _ hstepA' (pi1V_kpairV M0 _ _)).elim
-      | some qN =>
-        rw [hA_iff]
-        have hfl_upd : flipTapeV M0 (updateTapeV M0 g pos (vnNatV M0 sym.val)) =
-            updateTapeV M0 (flipTapeV M0 g) (intNegV M0 pos) (vnNatV M0 sym.val) := by
-          have hg1 := updateTapeV_mem_funs M0 hg hpos (vnNatV_lt_mem M0 sym.isLt)
-          have hg2 := updateTapeV_mem_funs M0 (flipTapeV_mem_funs M0 hg) (intNegV_mem M0 hpos) (vnNatV_lt_mem M0 sym.isLt)
-          refine funsV_ext M0 (flipTapeV_mem_funs M0 hg1) hg2 fun u hu => ?_
-          rw [flipTapeV_app M0 hg1 hu,
-              updateTapeV_app M0 hg hpos (vnNatV_lt_mem M0 sym.isLt) (intNegV_mem M0 hu),
-              updateTapeV_app M0 (flipTapeV_mem_funs M0 hg) (intNegV_mem M0 hpos) (vnNatV_lt_mem M0 sym.isLt) hu,
-              flipTapeV_app M0 hg hu]
-          by_cases h1 : u = intNegV M0 pos
-          · have h2 : intNegV M0 u = pos := by rw [h1, intNegV_invol M0 hpos]
-            rw [if_pos h2, if_pos h1]
-          · have h2 : intNegV M0 u ≠ pos := fun h => h1 (by rw [← h, intNegV_invol M0 hu])
-            rw [if_neg h2, if_neg h1]
-        cases mirror <;> cases d
-        · refine ⟨qN, intPredV M0 pos, updateTapeV M0 g pos (vnNatV M0 sym.val),
-            intPredV_mem M0 hpos, updateTapeV_mem_funs M0 hg hpos (vnNatV_lt_mem M0 sym.isLt), rfl, ?_⟩
-          simpa [mapCfg, orient, Constant14.directionCode, Constant14.stateCode, pos', g'] using hstepA'
-        · refine ⟨qN, intSuccV M0 pos, updateTapeV M0 g pos (vnNatV M0 sym.val),
-            intSuccV_mem M0 hpos, updateTapeV_mem_funs M0 hg hpos (vnNatV_lt_mem M0 sym.isLt), rfl, ?_⟩
-          simpa [mapCfg, orient, Constant14.directionCode, Constant14.stateCode, pos', g'] using hstepA'
-        · refine ⟨qN, intPredV M0 pos, updateTapeV M0 g pos (vnNatV M0 sym.val),
-            intPredV_mem M0 hpos, updateTapeV_mem_funs M0 hg hpos (vnNatV_lt_mem M0 sym.isLt), rfl, ?_⟩
-          dsimp only [mapCfg]
-          rw [intNegV_intPredV M0 hpos, hfl_upd]
-          simpa [orient, Constant14.directionCode, Constant14.stateCode, pos', g'] using hstepA'
-        · refine ⟨qN, intSuccV M0 pos, updateTapeV M0 g pos (vnNatV M0 sym.val),
-            intSuccV_mem M0 hpos, updateTapeV_mem_funs M0 hg hpos (vnNatV_lt_mem M0 sym.isLt), rfl, ?_⟩
-          dsimp only [mapCfg]
-          rw [intNegV_intSuccV M0 hpos, hfl_upd]
-          simpa [orient, Constant14.directionCode, Constant14.stateCode, pos', g'] using hstepA'
-  · intro y hy heq
-    obtain ⟨q, _, _, _, _, rfl, _⟩ := (hA_iff y).mp hy
-    rw [pi1V_kpairV] at heq
-    exact Nat.ne_of_lt q.isLt (vnNatV_inj M0 heq)
-
-lemma matches_flip_reindex {n : ℕ} [NeZero n] {M : MachineOf n} {tb : Program n}
-    (hm : Matches M tb) : Matches (reindex M (Equiv.refl (Fin n)) true) tb.flip := by
-  intro k m hk
-  rw [get_flip] at hk
-  cases hget : tb.get k with
-  | none => rw [hget] at hk; simp at hk
-  | some m0 =>
-    rw [hget, Option.map_some, Option.some.injEq] at hk
-    subst hk
-    have hong := hm k m0 hget
-    have hc := ongoing_command M k m0 hong
-    change ongoing (reindex M (Equiv.refl (Fin n)) true) k = some m0.flip
-    have hre : reindex M (Equiv.refl (Fin n)) true k.1 k.2 = m0.flip.command := by
-      unfold reindex
-      rw [Equiv.refl_symm, Equiv.refl_apply, hc]
-      rcases m0 with ⟨qm, wm, dm⟩
-      cases dm <;> rfl
-    unfold ongoing
-    rw [hre]
-    rcases m0 with ⟨qm, wm, dm⟩
-    cases dm <;> rfl
-
 end Bridges
 
 end C14H2
@@ -6588,52 +5911,6 @@ def Upper [NeZero n] (M : MachineOf n) (limit : ℕ) : Prop :=
 
 abbrev TreeBound [NeZero n] (limit : ℕ) (tb : Program n) : Prop :=
   ∀ M : MachineOf n, Matches M tb → Upper M limit
-
-theorem branch_bound [NeZero n] {limit : ℕ} {tb : Program n} {k : Key n}
-    (h : firstMissing tb limit (start n) = some k)
-    (children : ∀ m, TreeBound limit ((k, m) :: tb)) : TreeBound limit tb := by
-  intro M hm
-  cases hs : ongoing M k with
-  | none =>
-    left
-    simpa only [view_start] using firstMissing_stops hm limit (start n) h hs
-  | some m => exact children m M (matches_add hm hs)
-
-theorem upper_of_reindex {n : ℕ} [NeZero n] {M : MachineOf n} (e : Fin n ≃ Fin n) (h0 : e 0 = 0)
-    (mirror : Bool) {limit : ℕ} (h : Upper (reindex M e mirror) limit) : Upper M limit := by
-  rcases h with h | h
-  · exact Or.inl ((reindex_haltsAfter M e h0 mirror limit).mp h)
-  · exact Or.inr fun M0 => C14H2.reindex_invariant M0 e h0 mirror (h M0)
-
-theorem canonical_start {n : ℕ} (hn : 1 < n) [NeZero n] {limit : ℕ} (hl : 1 ≤ limit)
-    (same : ∀ a, TreeBound (n := n) limit [((0, 0), ⟨0, a, false⟩)])
-    (other : ∀ a, TreeBound (n := n) limit [((0, 0), ⟨1, a, false⟩)]) :
-    TreeBound (n := n) limit [] := by
-  intro M _
-  cases h : ongoing M (0, 0) with
-  | none =>
-    left
-    rw [← view_start n]
-    exact Machine.multiStep_eq_none_mono (step_stop M (start n) h) (by omega)
-  | some m =>
-    by_cases hs : m.state = 0
-    · apply upper_of_reindex (Equiv.refl (Fin n)) rfl m.left
-      apply same m.write
-      apply matches_add (matches_empty _)
-      simpa [hs] using first_reindex (Equiv.refl (Fin n)) rfl m h
-    · let e := Equiv.swap m.state (1 : Fin n)
-      have h1 : (0 : Fin n) ≠ 1 := by
-        intro he
-        have hval := congrArg Fin.val he
-        change 0 = 1 % n at hval
-        rw [Nat.mod_eq_of_lt hn] at hval
-        omega
-      have h0 : e 0 = 0 := Equiv.swap_apply_of_ne_of_ne (Ne.symm hs) h1
-      have he : e m.state = 1 := Equiv.swap_apply_left _ _
-      apply upper_of_reindex e h0 m.left
-      apply other m.write
-      apply matches_add (matches_empty _)
-      simpa [he] using first_reindex e h0 m h
 
 end BeaverBound
 namespace C14H1Step
