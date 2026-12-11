@@ -8,8 +8,8 @@ private def splitE (k n : ℕ) : (Fin (k+1) ↪ Fin n) ≃ Σ f : Fin k ↪ Fin 
     intro i j h
     cases i using Fin.cases <;> cases j using Fin.cases
     · rfl
-    · exact False.elim (p.2.property ⟨_, h.symm⟩)
-    · exact False.elim (p.2.property ⟨_, h⟩)
+    · aesop
+    · aesop
     · exact congrArg Fin.succ (p.1.injective h)⟩
   left_inv g := by ext i; cases i using Fin.cases <;> rfl
   right_inv p := by rcases p with ⟨f,i⟩; rfl
@@ -39,4 +39,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_181654.main := by
   simp only [ch, ← mul_assoc, cancel, one_mul, calcMom, pow_one]
   have h (f : Fin n ↪ Fin n) : ∏ i, x (f i) = ∏ i, x i := (Equiv.ofBijective f ⟨f.injective, Finite.surjective_of_injective f.injective⟩).prod_comp x
   simp only [h, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Fintype.card_embedding_eq, Fintype.card_fin, Nat.descFactorial_self]
-  rw [← mul_assoc, mul_comm _ (n.factorial : A), cancel, one_mul]
+  grind

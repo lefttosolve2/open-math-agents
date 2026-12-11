@@ -69,24 +69,14 @@ lemma two_F (n k : ℕ) (hk : k < n) : 2 * (F n k).card = n + dd n k := by
     apply card_bij (fun e _ => (e.2, e.1))
     · intro e he
       simp only [hF', G, mem_filter, mem_product, mem_range] at he ⊢
-      refine ⟨⟨⟨he.1.1.2, he.1.1.1⟩, by rw [add_comm]; exact he.1.2⟩, he.2⟩
-    · intro e _ e' _ h
-      have := Prod.mk.inj h
-      exact Prod.ext this.2 this.1
+      grind
+    · grind
     · intro e he
       simp only [G, mem_filter, mem_product, mem_range] at he
       refine ⟨(e.2, e.1), ?_, rfl⟩
       simp only [hF', G, mem_filter, mem_product, mem_range]
-      refine ⟨⟨⟨he.1.1.2, he.1.1.1⟩, by rw [add_comm]; exact he.1.2⟩, he.2⟩
-  have hunion : (G n k).filter (fun e => e.1 ≤ e.2) ∪ F' = G n k := by
-    ext e
-    simp only [hF', mem_union, mem_filter]
-    constructor
-    · rintro (h | h) <;> exact h.1
-    · intro h
-      rcases le_total e.1 e.2 with h1 | h1
-      · exact Or.inl ⟨h, h1⟩
-      · exact Or.inr ⟨h, h1⟩
+      grind
+  have hunion : (G n k).filter (fun e => e.1 ≤ e.2) ∪ F' = G n k := by grind
   have hinter : ((G n k).filter (fun e => e.1 ≤ e.2) ∩ F').card = dd n k := by
     unfold dd
     symm
@@ -94,9 +84,8 @@ lemma two_F (n k : ℕ) (hk : k < n) : 2 * (F n k).card = n + dd n k := by
     · intro i hi
       simp only [mem_filter, mem_range] at hi
       simp only [hF', G, mem_inter, mem_filter, mem_product, mem_range]
-      exact ⟨⟨⟨⟨hi.1, hi.1⟩, hi.2⟩, le_rfl⟩, ⟨⟨⟨hi.1, hi.1⟩, hi.2⟩, le_rfl⟩⟩
-    · intro i _ j _ h
-      exact (Prod.mk.inj h).1
+      omega
+    · simp
     · intro e he
       simp only [hF', G, mem_inter, mem_filter, mem_product, mem_range] at he
       have heq : e.1 = e.2 := le_antisymm he.1.2 he.2.2
@@ -121,7 +110,7 @@ lemma dd_odd (n k : ℕ) (hn : n % 2 = 1) (hk : k < n) : dd n k = 1 := by
     rw [mod_iff n i i k hi hi hk] at hs
     split_ifs <;> omega
   · intro h
-    have hi : i < n := by rw [h]; split_ifs <;> omega
+    have hi : i < n := by grind
     refine ⟨hi, ?_⟩
     rw [mod_iff n i i k hi hi hk, h]
     split_ifs <;> omega
@@ -185,10 +174,10 @@ lemma a_eq_prod (n : ℕ) (hn : 0 < n) : a n = ∏ k ∈ range n, (F n k).card :
     · intro e he
       obtain ⟨k, _, rfl⟩ := Finset.mem_image.mp he
       have := sig g hg k.1 k.2
-      exact Finset.mem_product.mpr ⟨Finset.mem_range.mpr this.1, Finset.mem_range.mpr this.2.1⟩
+      grind
     · intro e he
       obtain ⟨k, _, rfl⟩ := Finset.mem_image.mp he
-      exact (sig g hg k.1 k.2).2.2.1
+      grind
     · intro e he e' he' hs
       obtain ⟨k, _, rfl⟩ := Finset.mem_image.mp he
       obtain ⟨k', _, rfl⟩ := Finset.mem_image.mp he'
@@ -279,9 +268,7 @@ theorem result (n : ℕ) (hn : 1 ≤ n) :
       intro j _
       rw [if_pos (by omega), if_neg (by omega)]
     rw [prod_congr rfl hj, prod_const, card_range]
-    have e1 : (2 * m) ^ 2 / 4 = m ^ 2 := by
-      rw [show (2 * m) ^ 2 = 4 * m ^ 2 by ring]
-      exact Nat.mul_div_cancel_left _ (by norm_num)
+    have e1 : (2 * m) ^ 2 / 4 = m ^ 2 := by grind
     have e2 : 2 * m / 2 = m := Nat.mul_div_cancel_left _ (by norm_num)
     rw [e1, e2]
     congr 1

@@ -34,9 +34,7 @@ private theorem has_candidate (hDickson : Dickson) (n : ℕ) : ∃ k, qualifies 
     let B : ℕ := 2 ^ (m + 1)
     have hA : 0 < A := by dsimp [A]; positivity
     have hB : 0 < B := by dsimp [B]; positivity
-    have hEven : 2 ∣ B := by
-      change 2 ∣ 2 ^ (m + 1)
-      exact ⟨2 ^ m, by rw [pow_succ, mul_comm]⟩
+    have hEven : 2 ∣ B := by grind
     have hCoprime : A.Coprime B := (show Nat.Coprime 3 2 by decide).pow m (m + 1)
     let c : ℤ := -A.gcdA B
     let d : ℤ := A.gcdB B
@@ -68,11 +66,9 @@ private theorem has_candidate (hDickson : Dickson) (n : ℕ) : ∃ k, qualifies 
     have hQ : Q.Prime := hPrime 1
     have prime_cast (x : ℤ) (hx : x.toNat.Prime) : (x.toNat : ℤ) = x := by
       have := hx.two_le
-      exact Int.toNat_of_nonneg (by omega)
-    have hStepInt : (B : ℤ) * (Q : ℤ) = (A : ℤ) * (P : ℤ) + 1 := by
-      rw [prime_cast _ hQ, prime_cast _ hP]
-      linear_combination hBezout
-    have hStep : B * Q = A * P + 1 := by exact_mod_cast hStepInt
+      omega
+    have hStepInt : (B : ℤ) * (Q : ℤ) = (A : ℤ) * (P : ℤ) + 1 := by grind
+    have hStep : B * Q = A * P + 1 := by omega
     refine ⟨A * P, Nat.mul_pos hA hP.pos, ?_, ?_⟩
     · rw [ArithmeticFunction.cardFactors_mul hA.ne' hP.ne_zero]
       simp [A, Nat.prime_three, hP]

@@ -34,8 +34,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a273848.main := by
     by_cases hd : x + y ≤ 5 ∧ x - y ≤ 5 ∧ y - x ≤ 5 ∧ -x - y ≤ 5
     · obtain ⟨h1, h2, h3, h4⟩ : -5 ≤ x ∧ x ≤ 5 ∧ -5 ≤ y ∧ y ≤ 5 := by omega
       interval_cases t <;> interval_cases x <;> interval_cases y <;> decide +kernel
-    · rw [o 985 (.inr rfl) t x y (by omega), o 969 (.inl rfl) t x y (by omega)]
-      exact ⟨rfl, fun h => by simp [h]⟩
+    · grind
   have k (r : ℕ) (hr : r = 969 ∨ r = 985) (t : ℕ) (ht : 5 ≤ t) :
       ∀ x y : ℤ, stateOf r t (x, y) = true := by
     induction t, ht using Nat.le_induction with
@@ -43,17 +42,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a273848.main := by
       intro x y
       rcases hr with rfl | rfl
       · exact (b 5 le_rfl x y).2 rfl
-      · rw [(b 5 le_rfl x y).1]; exact (b 5 le_rfl x y).2 rfl
+      · grind
     | succ t _ ih =>
       intro x y
       rw [stateOf]
       simp only [nbrs, List.countP_cons, List.countP_nil, ih]
       rcases hr with rfl | rfl <;> decide
-  have e (t : ℕ) : stateOf 985 t = stateOf 969 t := by
-    funext ⟨x, y⟩
-    rcases Nat.le_total t 5 with h | h
-    · exact (b t h x y).1
-    · rw [k 985 (.inr rfl) t h, k 969 (.inl rfl) t h]
+  have e (t : ℕ) : stateOf 985 t = stateOf 969 t := by grind
   refine ⟨fun n => by simp only [a, aOf, s, e], fun n hn => ?_⟩
   have h8 : 2 ^ 3 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   obtain ⟨m, hm⟩ : ∃ m, 2 ^ n = m + 8 := ⟨2 ^ n - 8, by omega⟩

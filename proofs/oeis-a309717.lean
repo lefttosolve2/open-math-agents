@@ -33,11 +33,7 @@ lemma key : 2 * (series 1 * series 2 * series 3) = series 1 - 2 * series 2 + ser
     intro h
     simpa using congrArg constantCoeff h
   refine sub_eq_zero.mp (mul_right_cancel₀ hP ?_)
-  linear_combination
-    (2 * (series 2 * (1 - 2 * X - X ^ 2)) * (series 3 * (1 - 3 * X - X ^ 2))
-      - (1 - 2 * X - X ^ 2) * (1 - 3 * X - X ^ 2)) * h1
-    + (2 * X * (series 3 * (1 - 3 * X - X ^ 2)) + 2 * (1 - 1 * X - X ^ 2) * (1 - 3 * X - X ^ 2)) * h2
-    + (2 * X ^ 2 - (1 - 1 * X - X ^ 2) * (1 - 2 * X - X ^ 2)) * h3
+  grind
 
 lemma tri (n : ℕ) : triangle n 3 = fibPoly 1 n - 2 * fibPoly 2 n + fibPoly 3 n := by
   norm_num [triangle, Finset.sum_range_succ]

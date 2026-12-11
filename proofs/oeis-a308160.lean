@@ -45,24 +45,9 @@ lemma a_eq_legs (n : ℕ) : a n = ∑ l ∈ legs n, l := by
       ((if x = y then x else z), (if x = y then x else z), n - 2 * (if x = y then x else z))) =
       (x, y, z)
     by_cases h : x = y
-    · rw [if_pos h]
-      by_cases h2 : n - 2 * x ≤ x
-      · rw [if_pos h2]; simp only [Prod.mk.injEq, true_and, and_true]; omega
-      · rw [if_neg h2]; simp only [Prod.mk.injEq, true_and, and_true]; omega
-    · rw [if_neg h]
-      by_cases h2 : n - 2 * z ≤ z
-      · rw [if_pos h2]; simp only [Prod.mk.injEq, true_and, and_true]; omega
-      · rw [if_neg h2]; simp only [Prod.mk.injEq, true_and, and_true]; omega
-  · intro l hl
-    by_cases h : n - 2 * l ≤ l
-    · rw [if_pos h]
-      show (if n - 2 * l = l then n - 2 * l else l) = l
-      by_cases h2 : n - 2 * l = l
-      · rw [if_pos h2]; exact h2
-      · rw [if_neg h2]
-    · rw [if_neg h]
-      show (if l = l then l else n - 2 * l) = l
-      rw [if_pos rfl]
+    · grind
+    · grind
+  · grind
   · intro t ht
     obtain ⟨x, y, z⟩ := t
     have ht' : (x < n + 1 ∧ y < n + 1 ∧ z < n + 1) ∧ 1 ≤ x ∧ x ≤ y ∧ y ≤ z ∧ x + y + z = n ∧

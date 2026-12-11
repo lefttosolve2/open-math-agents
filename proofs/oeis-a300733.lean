@@ -67,9 +67,9 @@ theorem main_proof :
     induction n using Nat.strong_induction_on with
     | h N ih =>
       by_cases hN0 : N = 0
-      · subst hN0; exact ⟨1, by simp [hA0], fun h => by omega⟩
+      · aesop
       by_cases hN1 : N = 1
-      · subst hN1; exact ⟨1, by simp [hA1], fun _ => by norm_num⟩
+      · simp_all
       have hN2 : 2 ≤ N := by omega
       -- Lift the first `N` coefficients of `A` to an integer power series `B` with `B(0) = 1`.
       have hA_int' : ∀ j, ∃ z : ℤ, j < N → coeff j A = (z : ℚ) := fun j =>
@@ -89,10 +89,7 @@ theorem main_proof :
       have hBBinv : B * Binv = 1 := by
         rw [← huB]
         exact Units.mul_inv uB
-      have hB_agree : ∀ j < N, coeff j A = ((coeff j B : ℤ) : ℚ) := by
-        intro j hj
-        simp only [B, coeff_mk, hj, ↓reduceIte]
-        exact hz_prev j hj
+      have hB_agree : ∀ j < N, coeff j A = ((coeff j B : ℤ) : ℚ) := by aesop
       -- `invA` agrees with `Binv` on all coefficients `j < N`!
       have hBinv_agree : ∀ j < N, coeff j invA = ((coeff j Binv : ℤ) : ℚ) := by
         intro j
@@ -159,8 +156,8 @@ theorem main_proof :
           ∑ k ∈ Finset.Icc 1 (N - 1),
             ((z_prev k * coeff (N - k) ((Binv ^ k) ^ (3 * N)) : ℤ) : ℚ) := by
         refine Finset.sum_nbij (fun x => x + 1) ?_ ?_ ?_ ?_
-        · intro x hx; simp only [Finset.mem_range, Finset.mem_Icc] at hx ⊢; omega
-        · intro a _ b _ hab; dsimp only at hab; omega
+        · simp
+        · simp
         · intro k hk; simp only [Finset.mem_coe, Finset.mem_Icc] at hk
           exact ⟨k - 1, Finset.mem_coe.mpr (Finset.mem_range.mpr (by omega)), by dsimp only; omega⟩
         · intro x hx
@@ -176,11 +173,7 @@ theorem main_proof :
         refine dvd_neg.mpr (Finset.dvd_sum fun k hk => ?_)
         have hk1 : 1 ≤ k := (Finset.mem_Icc.mp hk).1
         have hkN : k < N := by have := (Finset.mem_Icc.mp hk).2; omega
-        have hzk_dvd : ((k : ℕ) : ℤ) ∣ z_prev k := by
-          obtain ⟨zk, hzk_eq, hzk_d⟩ := ih k hkN
-          have hEqz : z_prev k = zk := by exact_mod_cast ((hz_prev k hkN).symm.trans hzk_eq)
-          rw [hEqz]
-          exact hzk_d hk1
+        have hzk_dvd : ((k : ℕ) : ℤ) ∣ z_prev k := by simp_all
         have hpow_dvd3 : ((3 * N : ℕ) : ℤ) ∣ ((N - k : ℕ) : ℤ) *
             coeff (N - k) ((Binv ^ k) ^ (3 * N)) :=
           dvd_mul_coeff_pow_int (Binv ^ k) (3 * N) (N - k) (by omega) (by omega)

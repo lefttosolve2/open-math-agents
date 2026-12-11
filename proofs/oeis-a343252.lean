@@ -32,7 +32,7 @@ private lemma den_choose_div_dvd_gcd {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) :
     have hq : ((Nat.choose n k : ℚ) / (n : ℚ)) = ((Nat.choose (n - 1) (k - 1) : ℕ) : ℚ) / (k : ℚ) := by
       have hidQ : (k : ℚ) * (Nat.choose n k : ℚ) = (n : ℚ) * (Nat.choose (n - 1) (k - 1) : ℚ) := by
         exact_mod_cast hid
-      rw [div_eq_div_iff hn0 hk0, mul_comm, hidQ, mul_comm]
+      grind
     rw [hq]
     exact rat_den_dvd_of_nat_div _ _
   exact Nat.dvd_gcd hdvd_n hdvd_k
@@ -87,7 +87,7 @@ private lemma hits {S : Finset ℕ} {q e : ℕ} (hq : q.Prime) (he : 0 < e)
     rcases le_max_iff.mp h with h|h
     · exact ⟨a, mem_insert_self ..,(hq.pow_dvd_iff_le_factorization ha0).mpr h⟩
     · obtain ⟨j,hj,h⟩ := ih hS ((hq.pow_dvd_iff_le_factorization h0).mpr h)
-      exact ⟨j,mem_insert_of_mem hj,h⟩
+      grind
 
 /-- The LCD over any divisor-closed finite set of positive indices. -/
 theorem denominator {n : ℕ} (hn : 0 < n) (S : Finset ℕ) (pos : ∀ j ∈ S, 0 < j)
@@ -111,7 +111,7 @@ private def indices (p k : ℕ) := (Icc 1 k).filter fun j => ¬p ∣ j
 
 private lemma LCD {p k n : ℕ} (hn : 0 < n) : L p k n = n.gcd ((indices p k).lcm id) := by
   apply denominator hn
-  · exact fun j hj => (mem_Icc.mp (mem_filter.mp hj).1).1
+  · grind
   · intro j hj d hd
     obtain ⟨hj,hp⟩ := mem_filter.mp hj
     obtain ⟨hj,hk⟩ := mem_Icc.mp hj
@@ -131,21 +131,6 @@ theorem power_test {p k n q e : ℕ} (hn : 0 < n) (hq : q.Prime) (he : 0 < e) :
 
 /-- Removing all multiples of an integer with two different prime divisors
 leaves every prefix denominator unchanged. `L 0` includes all positive indices. -/
-theorem two_prime_exclusion {a b d k n : ℕ} (hn : 0 < n) (ha : a.Prime) (hb : b.Prime)
-    (hab : a ≠ b) (ad : a ∣ d) (bd : b ∣ d) : L d k n = L 0 k n := by
-  have same (q e : ℕ) (hq : q.Prime) : q^e ∣ L d k n ↔ q^e ∣ L 0 k n := by
-    cases e with
-    | zero => simp
-    | succ e =>
-      have nd : ¬ d ∣ q^(e+1) := by
-        intro h
-        have x := (Nat.prime_dvd_prime_iff_eq ha hq).mp (ha.dvd_of_dvd_pow (ad.trans h))
-        have y := (Nat.prime_dvd_prime_iff_eq hb hq).mp (hb.dvd_of_dvd_pow (bd.trans h))
-        exact hab (x.trans y.symm)
-      simp [power_test hn hq (Nat.succ_pos e), nd, hq.ne_zero]
-  exact Nat.dvd_antisymm ((Nat.dvd_iff_prime_pow_dvd_dvd ..).mpr fun q e hq => (same q e hq).mp)
-    ((Nat.dvd_iff_prime_pow_dvd_dvd ..).mpr fun q e hq => (same q e hq).mpr)
-
 private theorem full {p k n : ℕ} (hp : p.Prime) (hn : 0 < n) (hk : 0 < k) :
     L p k n * p^(n.factorization p) = n ↔ maxOtherPrimePow p n ≤ k := by
   let m := n / p^(n.factorization p)

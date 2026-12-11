@@ -55,22 +55,14 @@ lemma inner (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n) :
       else 0 := by
   split_ifs with h
   · obtain ⟨q, rfl⟩ := h
-    have hq : 1 ≤ q := by
-      rcases Nat.eq_zero_or_pos q with h0 | h0
-      · subst h0; simp at hn
-      · exact h0
+    have hq : 1 ≤ q := by grind
     have hmq : m * q / m = q := Nat.mul_div_cancel_left q (by omega)
     rw [hmq]
     rw [sum_eq_single (2 * q)]
     · rw [sum_eq_single q]
-      · have : 2 * q - q = q := by omega
-        simp [this]
-      · intro i _ hi
-        rw [if_neg]
-        rintro ⟨h1, _⟩
-        exact hi (Nat.eq_of_mul_eq_mul_left (by omega) h1)
-      · intro hh
-        exact absurd (Finset.mem_range.mpr (by omega)) hh
+      · grind
+      · aesop
+      · grind
     · intro j _ hj
       rw [sum_eq_zero, mul_zero]
       intro i hi
@@ -104,13 +96,7 @@ lemma c_closed (n : ℕ) (hn : 1 ≤ n) :
     refine sum_congr rfl fun j _ => ?_
     rw [coeff_pow]
   rw [sum_congr rfl h1, ← sum_filter]
-  have h2 : (Icc 1 n).filter (fun m => m ∣ n) = n.divisors := by
-    ext m
-    simp only [mem_filter, mem_Icc, Nat.mem_divisors]
-    constructor
-    · rintro ⟨_, h⟩; exact ⟨h, by omega⟩
-    · rintro ⟨h, _⟩
-      exact ⟨⟨Nat.pos_of_dvd_of_pos h (by omega), Nat.le_of_dvd (by omega) h⟩, h⟩
+  have h2 : (Icc 1 n).filter (fun m => m ∣ n) = n.divisors := by rfl
   rw [h2, Nat.sum_div_divisors n
     (fun d => (1 / ((2 * d : ℕ) : ℚ)) * (choose (2 * d) d : ℚ)), mul_sum]
   refine sum_congr rfl fun d _ => ?_
@@ -182,10 +168,7 @@ lemma a_zero : a 0 = 1 := by
   erw [constantCoeff_subst hL]
   rw [finsum_eq_single _ 0]
   · simp
-  · intro d hd
-    have h0 : constantCoeff (mk fun k => c k / k : ℚ⟦X⟧) = 0 := by simp
-    simp [hd]
-    exact Or.inr h0
+  · simp_all
 
 open PowerSeries in
 lemma a_succ (n : ℕ) :
