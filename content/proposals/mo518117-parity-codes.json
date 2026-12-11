@@ -1,0 +1,13 @@
+{
+  "id": "mo518117-parity-codes",
+  "title": "Minimum distance of Yousif's recurrence codes for even and odd moduli",
+  "statement": "Fix an integer $m\\ge 2$. Starting with $x_0,x_1\\in\\mathbb{Z}/m\\mathbb{Z}$, form $x_{j+2}=x_j-x_{j+1}^2$ in this ring. Reduce the least nonnegative representatives of the first 20 terms modulo 2 and fill a $4\\times5$ block $P$ in row order. Use generator matrix $[I_4\\mid P]$ over $\\mathbb{F}_2$. For every even $m$, all seeds give minimum Hamming distance at most 2. For every sufficiently large odd $m$, some seed gives minimum Hamming distance 4.",
+  "why_open": "Shahd Yousif observed the even versus odd difference in finite experiments and asked for a structural explanation. The MathOverflow question gives no proof and leaves open how broadly distance four is attainable over odd moduli. The proposed statement gives the obstruction for all even moduli and an asymptotic result for odd moduli of either primality.",
+  "references": [
+    "https://mathoverflow.net/questions/518117/minimum-distance-and-griesmer-bound-of-9-4-binary-linear-codes-from-x-t1"
+  ],
+  "fields": ["Combinatorics", "Number Theory"],
+  "authors": ["Shahd Yousif"],
+  "year": 2026,
+  "proposer": "JJYYY-JJY"
+}
