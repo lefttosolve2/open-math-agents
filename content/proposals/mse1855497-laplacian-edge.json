@@ -1,0 +1,18 @@
+{
+  "id": "mse1855497-laplacian-edge",
+  "title": "Increasing an edge weight without adding Laplacian eigenvalues above one",
+  "statement": "Let $G$ be a finite connected undirected graph with nonnegative edge weights, maximum weighted degree strictly below $1$, and at least one Laplacian eigenvalue greater than $1$. Can some existing edge have its weight increased by a positive amount, keeping the maximum weighted degree strictly below $1$, while the number of Laplacian eigenvalues greater than $1$ (counted with multiplicity) does not increase?",
+  "why_open": "The original conjecture asks whether there is always a suitable edge. The existing answer bounds the change caused by increasing one edge by one eigenvalue, leaving the existence assertion open.",
+  "references": [
+    "https://math.stackexchange.com/questions/1855497/graph-laplacian-rank-one-update"
+  ],
+  "fields": [
+    "Graph Theory",
+    "Linear Algebra"
+  ],
+  "authors": [
+    "user353321"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2016
+}
