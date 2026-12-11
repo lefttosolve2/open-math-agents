@@ -37,18 +37,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_407923.main := by
       g ∈ Submodule.span ℝ (S : Set E) ∧
       (∀ v ∈ Submodule.span ℝ (S : Set E), inner ℝ (f - g) v = 0) ∧
       (k : ℝ) * ε ^ 2 ≤ ‖g‖ ^ 2
-  have hP0 : P 0 := by
-    refine ⟨∅, 0, by simp, rfl, Submodule.zero_mem _, ?_, by simp⟩
-    intro v hv
-    simp only [Finset.coe_empty, Submodule.span_empty, Submodule.mem_bot] at hv
-    simp [hv]
+  have hP0 : P 0 := by aesop
   have hbound : ∀ k, P k → k ≤ N := by
     rintro k ⟨S, g, -, -, hgW, horth, hkg⟩
     have hpyth : ‖f‖ ^ 2 = ‖g‖ ^ 2 + ‖f - g‖ ^ 2 :=
       norm_sq_eq_add_sub_sq f g (horth g hgW)
-    have hgf : ‖g‖ ^ 2 ≤ ‖f‖ ^ 2 := by
-      have : 0 ≤ ‖f - g‖ ^ 2 := sq_nonneg _
-      linarith
+    have hgf : ‖g‖ ^ 2 ≤ ‖f‖ ^ 2 := by simp_all
     have hkf : (k : ℝ) * ε ^ 2 ≤ ‖f‖ ^ 2 := le_trans hkg hgf
     have hε2 : 0 < ε ^ 2 := sq_pos_of_pos hε
     have hk_div : (k : ℝ) ≤ (‖f‖ / ε) ^ 2 := by
@@ -103,7 +97,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_407923.main := by
     rw [lt_div_iff₀ ha_perp_sq_pos]
     have hsq_lt : ε ^ 2 < (inner ℝ (f - g) a_perp) ^ 2 := by
       have h1 : ε < |inner ℝ (f - g) a_perp| := by rwa [hinner_eq]
-      have h2 : ε ^ 2 < |inner ℝ (f - g) a_perp| ^ 2 := by nlinarith [abs_nonneg (inner ℝ (f - g) a_perp)]
+      have h2 : ε ^ 2 < |inner ℝ (f - g) a_perp| ^ 2 := by nlinarith
       simpa [sq_abs] using h2
     have hε2_nonneg : 0 ≤ ε ^ 2 := sq_nonneg _
     nlinarith
@@ -132,9 +126,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_407923.main := by
     have hdiff_mem : g' - g₁ ∈ W' := W'.sub_mem hg'_mem hg₁_mem
     have hsub_eq : (f - g₁) - (g' - g₁) = f - g' := by abel
     have hpyth_min : ‖f - g₁‖ ^ 2 = ‖g' - g₁‖ ^ 2 + ‖f - g'‖ ^ 2 := by
-      have h0 : inner ℝ ((f - g₁) - (g' - g₁)) (g' - g₁) = 0 := by
-        rw [hsub_eq]
-        exact horth' (g' - g₁) hdiff_mem
+      have h0 : inner ℝ ((f - g₁) - (g' - g₁)) (g' - g₁) = 0 := by grind
       have h1 := norm_sq_eq_add_sub_sq (f - g₁) (g' - g₁) h0
       rwa [hsub_eq] at h1
     have hnn : 0 ≤ ‖g' - g₁‖ ^ 2 := sq_nonneg _

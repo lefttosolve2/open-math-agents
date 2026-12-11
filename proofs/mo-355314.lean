@@ -18,6 +18,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_355314.main := by
       · change (σ.toAlgHom.comp (j.comp (IntermediateField.inclusion i))).fieldRange = _
         rw [← AlgHom.map_fieldRange, hU]
         exact normal_iff_forall_map_eq'.1 ih σ
-      · obtain ⟨z, hz⟩ := hV
-        exact ⟨z, congrArg σ hz⟩
-  exact isGalois_iff.2 ⟨inferInstance, hn n⟩
+      · simp_all
+  tauto

@@ -8,19 +8,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_386490.main := by
   refine ⟨Measure.dirac 0, Measure.dirac (1 / 2), fun x => -min |x| 1, inferInstance,
     inferInstance, ?_, ?_, ?_, ?_⟩
   · intro x y
-    have h1 : |(-min |x| 1) - (-min |y| 1)| ≤ |x - y| := by
-      rw [show (-min |x| 1) - (-min |y| 1) = -(min |x| 1 - min |y| 1) by ring, abs_neg]
-      calc |min |x| 1 - min |y| 1| ≤ max |(|x| - |y|)| |(1 : ℝ) - 1| := abs_min_sub_min_le_max _ _ _ _
-        _ ≤ |x - y| := by
-          rw [sub_self, abs_zero]
-          exact max_le (abs_abs_sub_abs_le_abs_sub x y) (abs_nonneg _)
-    have h2 : |(-min |x| 1) - (-min |y| 1)| ≤ 1 := by
-      have a1 : 0 ≤ min |x| 1 := le_min (abs_nonneg _) zero_le_one
-      have a2 : min |x| 1 ≤ 1 := min_le_right _ _
-      have b1 : 0 ≤ min |y| 1 := le_min (abs_nonneg _) zero_le_one
-      have b2 : min |y| 1 ≤ 1 := min_le_right _ _
-      rw [abs_le]
-      constructor <;> linarith
+    have h1 : |(-min |x| 1) - (-min |y| 1)| ≤ |x - y| := by grind
+    have h2 : |(-min |x| 1) - (-min |y| 1)| ≤ 1 := by grind
     rw [Real.dist_eq]
     rcases le_or_gt 1 |x - y| with h | h
     · exact h2.trans (Real.one_le_rpow h (by positivity))
@@ -34,16 +23,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_386490.main := by
       unfold WpPow
       refine (iInf_le _ (Measure.dirac ((0 : ℝ), (1 / 2 : ℝ)))).trans ?_
       refine (iInf_le _ ⟨?_, ?_⟩).trans ?_
-      · rw [lintegral_dirac]
-        simp [Real.dist_eq, abs_of_pos]
-      · first
-          | exact Measure.map_dirac' measurable_fst _
-          | simp [Measure.map_dirac' measurable_fst]
-          | simp [Measure.map_dirac, measurable_fst]
-      · first
-          | exact Measure.map_dirac' measurable_snd _
-          | simp [Measure.map_dirac' measurable_snd]
-          | simp [Measure.map_dirac, measurable_snd]
+      · simp
+      · simp
+      · simp
     refine lt_of_le_of_lt hW ?_
     rw [ENNReal.ofReal_lt_ofReal_iff (by norm_num)]
     have : (1 / 2 : ℝ) ^ p < (1 / 2 : ℝ) ^ (1 : ℝ) :=

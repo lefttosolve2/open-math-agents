@@ -22,25 +22,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_332031.main := by
   -- D₁ := D - ad x₁
   let D₁ : A →L[𝕜] X := D - (l.flip x₁ - r.flip x₁)
   have hD₁a : ∀ a, D₁ a = D a - (l a x₁ - r a x₁) := fun a => rfl
-  have hD₁I : ∀ i ∈ I, D₁ i = 0 := by
-    intro i hi
-    have := hx₁ ⟨i, hi⟩
-    rw [hD₁a]
-    exact sub_eq_zero.mpr this
-  have hD₁der : ∀ a b, D₁ (a * b) = l a (D₁ b) + r b (D₁ a) := by
-    intro a b
-    rw [hD₁a, hD₁a, hD₁a, hD' a b]
-    simp only [map_sub]
-    rw [hb1' a b x₁, hb2' a b x₁, hb3' a b x₁]
-    abel
+  have hD₁I : ∀ i ∈ I, D₁ i = 0 := by simp_all
+  have hD₁der : ∀ a b, D₁ (a * b) = l a (D₁ b) + r b (D₁ a) := by grind
   -- the submodule Y on which I acts trivially
   let Y : Submodule 𝕜 X :=
     { carrier := {x | ∀ i ∈ I, l i x = 0 ∧ r i x = 0}
-      add_mem' := by
-        intro x y hx hy i hi
-        obtain ⟨h1, h2⟩ := hx i hi
-        obtain ⟨h3, h4⟩ := hy i hi
-        simp [h1, h2, h3, h4]
+      add_mem' := by grind
       zero_mem' := by intro i hi; simp
       smul_mem' := by
         intro c x hx i hi
@@ -48,10 +35,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_332031.main := by
         simp [h1, h2] }
   have hmemY : ∀ x, x ∈ Y ↔ ∀ i ∈ I, l i x = 0 ∧ r i x = 0 := fun x => Iff.rfl
   have hYclosed : IsClosed (Y : Set X) := by
-    have : (Y : Set X) = ⋂ i ∈ I, ({x | l i x = 0} ∩ {x | r i x = 0}) := by
-      ext x
-      simp only [Set.mem_iInter, Set.mem_inter_iff, Set.mem_ofPred_eq, SetLike.mem_coe]
-      exact hmemY x
+    have : (Y : Set X) = ⋂ i ∈ I, ({x | l i x = 0} ∩ {x | r i x = 0}) := by aesop
     rw [this]
     refine isClosed_biInter fun i _ => ?_
     exact (isClosed_eq (l i).continuous continuous_const).inter

@@ -16,7 +16,7 @@ private lemma necessary_upper_bound {p : ℕ[X]} {m n : ℕ} (h : GrowthData p m
   have bound : ((p.eval 3 : ℕ) : ℝ) ≤ (3 / 2 : ℝ) ^ m * ((p.eval 2 : ℕ) : ℝ) := by
     rw [heval 3, heval 2, hsum, hsum, mul_sum]
     refine sum_le_sum fun i hi => ?_
-    have hie : i ≤ m := by simpa using Finset.mem_range.mp hi
+    have hie : i ≤ m := by grind
     push_cast
     have hi' : (3 / 2 : ℝ) ^ i ≤ (3 / 2 : ℝ) ^ m :=
       pow_le_pow_right₀ (by norm_num) hie
@@ -42,9 +42,7 @@ private lemma nat_le_exp_three_halves (m : ℕ) : (m : ℝ) ≤ (3 / 2 : ℝ) ^ 
     by_cases hm : 2 ≤ m
     · have hm' : 2 ≤ (m : ℝ) := by exact_mod_cast hm
       rw [Nat.cast_succ, pow_succ]
-      calc
-        (m : ℝ) + 1 ≤ (m : ℝ) * (3 / 2) := by linarith
-        _ ≤ (3 / 2 : ℝ)^m * (3 / 2) := by gcongr
+      grind
     · interval_cases m <;> norm_num
 
 theorem OMA.solution : type_of% @OMA.S_mo_303934.main := by
@@ -70,7 +68,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_303934.main := by
         gcongr
         exact nat_le_exp_three_halves m
       _ = (9 / 4 : ℝ) ^ m := by rw [← mul_pow]; norm_num
-    exact (not_lt_of_ge (hExp.trans hupper)) hpow
+    grind
   · intro b hb
     let r := b / (3 / 2 : ℝ)
     have hr : 1 < r := by dsimp [r]; linarith
@@ -87,7 +85,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_303934.main := by
         (n : ℝ) ≤ (m : ℝ) * (3 / 2 : ℝ) ^ m := hnm
         _ < r ^ m * (3 / 2 : ℝ) ^ m := mul_lt_mul_of_pos_right hw (by positivity)
         _ = b ^ m := by rw [← mul_pow]; congr 1; dsimp [r]; ring
-      exact (not_lt_of_ge hlog) hbad
+      grind
     have hcap : (n : ℝ) ≤ (M : ℝ) * (3 / 2 : ℝ) ^ M :=
       hnm.trans (by gcongr; norm_num)
     exact_mod_cast hcap.trans (Nat.le_ceil _)

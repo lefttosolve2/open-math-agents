@@ -12,16 +12,7 @@ lemma OMA.flatChartTwo {M : Set (E 2)} (hM : IsOpen M) {x : E 2} (hx : x ∈ M) 
     contDiffOn_const, rfl, ?_, ?_, ?_, ?_⟩
   · simp
   · simp
-  · ext y
-    simp only [LinearIsometry.id_apply, add_zero, Set.inter_self, Set.mem_image]
-    constructor
-    · rintro ⟨u, hu, rfl⟩
-      exact hu
-    · intro hy
-      have hxy : x + (y - x) = y := by abel
-      refine ⟨y - x, ?_, hxy⟩
-      change x + (y - x) ∈ M
-      rwa [hxy]
+  · aesop
   · simp
 
 lemma OMA.flatCurvatureTwo {M : Set (E 2)} {x H : E 2}
@@ -44,10 +35,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_343613.main) := by
   obtain ⟨ε, hε, hbound⟩ := h 2 2
   let r : ℝ := ((2 : ℝ) ^ 2019)⁻¹
   have hr : 0 < r := by dsimp [r]; positivity
-  have hr1 : r < 1 := by
-    dsimp [r]
-    apply inv_lt_one_of_one_lt₀
-    exact one_lt_pow₀ (by norm_num) (by decide)
+  have hr1 : r < 1 := by grind
   let M := Metric.ball (0 : E 2) r
   have hs : IsSmoothSubmanifold 2 M := fun _ hx => ⟨0, OMA.flatChartTwo Metric.isOpen_ball hx⟩
   have hm0 : (0 : E 2) ∈ M := Metric.mem_ball_self hr
@@ -63,10 +51,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_343613.main) := by
   change ((2 : ENNReal) ^ (2019 : ℕ))⁻¹ * volume (Metric.ball (0 : E 2) 1) ≤
     Measure.euclideanHausdorffMeasure 2 (M ∩ Metric.ball (0 : E 2) 1) at hh
   rw [hD, EuclideanSpace.euclideanHausdorffMeasure_eq_volume] at hh
-  have hrENN : ENNReal.ofReal r = ((2 : ENNReal) ^ (2019 : ℕ))⁻¹ := by
-    dsimp [r]
-    rw [ENNReal.ofReal_inv_of_pos (by positivity), ENNReal.ofReal_pow (by norm_num),
-      show ENNReal.ofReal (2 : ℝ) = (2 : ENNReal) by norm_num]
+  have hrENN : ENNReal.ofReal r = ((2 : ENNReal) ^ (2019 : ℕ))⁻¹ := by aesop
   have hvol : volume M = ENNReal.ofReal (r ^ 2) * volume (Metric.ball (0 : E 2) 1) := by
     simpa [M, finrank_euclideanSpace] using
       Measure.addHaar_ball_of_pos volume (0 : E 2) hr
@@ -74,7 +59,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_343613.main) := by
   have ht : volume (Metric.ball (0 : E 2) 1) < ⊤ := measure_ball_lt_top
   have hlt : ENNReal.ofReal (r ^ 2) < ENNReal.ofReal r := by
     apply ENNReal.ofReal_lt_ofReal_iff hr |>.2
-    nlinarith [mul_pos hr (sub_pos.mpr hr1)]
+    nlinarith
   rw [hvol, ← hrENN] at hh
   apply (not_lt_of_ge hh)
   simpa only [mul_comm] using ENNReal.mul_lt_mul_right hp.ne' ht.ne hlt

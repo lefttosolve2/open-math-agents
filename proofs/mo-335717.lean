@@ -7,7 +7,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_335717.main := fun f => by
   · cases e
     simp [← h]
   · simpa [visual, ← hs, eq_comm] using e
-  · simpa [← hs, CharZero.eq_neg_self_iff] using congrArg (·.1.2) h
+  · grind
   · cases e
     rcases sq_eq_sq_iff_eq_or_eq_neg.1 (h.trans (hs a).symm) with rfl | rfl
     exacts [.inl rfl, .inr rfl]

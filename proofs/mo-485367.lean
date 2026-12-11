@@ -30,13 +30,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_485367.main := by
     obtain ⟨i, _, rfl⟩ := Finset.mem_map.mp (show a ∈ Finset.univ.map f from ha)
     obtain ⟨j, _, rfl⟩ := Finset.mem_map.mp (show b ∈ Finset.univ.map f from hb)
     apply hf
-    simpa using (fun h : i = j => hab (congrArg f h))
+    tauto
   · rintro ⟨C, hcard, hcl⟩
     let e : Fin n ≃ {x // x ∈ C} := (Fintype.equivFinOfCardEq (by simpa using hcard)).symm
     let f : Fin n → BranchSet G := fun i => (e i).1
-    have hadj : ∀ ⦃i j⦄, i ≠ j → (hadwigerGraph G).Adj (f i) (f j) := by
-      intro i j hij
-      exact hcl (e i).2 (e j).2 (fun he => hij (e.injective (Subtype.ext he)))
+    have hadj : ∀ ⦃i j⦄, i ≠ j → (hadwigerGraph G).Adj (f i) (f j) := by aesop
     refine ⟨fun i => (f i).1, fun i => (f i).2, ?_, ?_⟩
     · intro i j hij
       exact (hadj hij).1

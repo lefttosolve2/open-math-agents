@@ -25,9 +25,7 @@ private theorem covariantEnough (C : Type) [SmallCategory C] :
       rw [← hh]
       exact Equiv.apply_symm_apply _ _
     haveI : Epi ((p c).app c) := epi_of_epi_fac h
-    have hq : (Sigma.ι P c).app c ≫ q.app c = (p c).app c := by
-      simpa only [NatTrans.comp_app] using congrArg (fun f : P c ⟶ V => f.app c)
-        (Sigma.ι_desc p c)
+    have hq : (Sigma.ι P c).app c ≫ q.app c = (p c).app c := by aesop
     exact epi_of_epi_fac hq)
   exact ⟨⟨∐ P, q⟩⟩
 

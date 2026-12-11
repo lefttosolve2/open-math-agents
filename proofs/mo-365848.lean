@@ -37,7 +37,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_365848.main := by
     have hmem (i j : ℕ) : ((y j).val).val ∈ U i ↔ j = i := by
       change (y j).val ∈ Subtype.val ⁻¹' U i ↔ _
       rw [hpre i, mem_singleton_iff]
-      exact ⟨fun h => y.injective (Subtype.ext h), fun h => congrArg (fun n => (y n).val) h⟩
+      grind
     obtain ⟨⟨j, hj⟩, hm⟩ := mem_iUnion.mp (hk ((hmem k k).mpr rfl))
-    exact hj ((hmem j k).mp hm).symm
-  exact ⟨⟨h1, h3 ∘ h2⟩, h2 ∘ h1, h3⟩
+    grind
+  grind
