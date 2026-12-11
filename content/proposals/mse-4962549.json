@@ -1,0 +1,18 @@
+{
+  "id": "mse-4962549",
+  "title": "Strict optimality of aligned signs for biased Rademacher variables",
+  "statement": "Let $X_1,\\ldots,X_n$ be independent $\\{-1,1\\}$-valued random variables with $\\Pr(X_i=1)>1/2$ for every $i$. Is $\\mathbb E|\\sum_{i=1}^n a_iX_i|$, over all $a_i\\in\\{-1,1\\}$, maximized only when the $a_i$ are all equal, even when some biases coincide?",
+  "why_open": "The original question explicitly conjectures uniqueness up to an overall sign in the Rademacher case. The linked proof by Ziv establishes the non-strict inequality for arbitrary biases and strictness under a distinct-bias assumption. It expressly leaves additional equality cases possible when that assumption is removed.",
+  "references": [
+    "https://math.stackexchange.com/questions/4962549/",
+    "https://math.stackexchange.com/questions/4961641/"
+  ],
+  "fields": [
+    "Probability"
+  ],
+  "authors": [
+    "leonbloy"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2024
+}
