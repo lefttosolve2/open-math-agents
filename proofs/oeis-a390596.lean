@@ -4,16 +4,16 @@ open OMA.S_oeis_a390596
 
 namespace OMA.P_oeis_a390596
 
-lemma log_lo (x lo : ℝ) (n : ℕ) (h0 : 0 ≤ x) (h1 : x < 1)
-    (h : lo ≤ -(∑ i ∈ Finset.range n, x ^ (i + 1) / (i + 1)) - x ^ (n + 1) / (1 - x)) :
+lemma log_lo (x lo : ℝ) (n : ℕ) (h0 : 0 ≤ x := by norm_num) (h1 : x < 1 := by norm_num)
+    (h : lo ≤ -(∑ i ∈ Finset.range n, x ^ (i + 1) / (i + 1)) - x ^ (n + 1) / (1 - x) := by norm_num [Finset.sum_range_succ]) :
     lo ≤ Real.log (1 - x) := by
   have hb := Real.abs_log_sub_add_sum_range_le (show |x| < 1 by rw [abs_of_nonneg h0]; exact h1) n
   rw [abs_of_nonneg h0] at hb
   have := (abs_le.mp hb).1
   linarith
 
-lemma log_hi (x hi : ℝ) (n : ℕ) (h0 : 0 ≤ x) (h1 : x < 1)
-    (h : -(∑ i ∈ Finset.range n, x ^ (i + 1) / (i + 1)) + x ^ (n + 1) / (1 - x) ≤ hi) :
+lemma log_hi (x hi : ℝ) (n : ℕ) (h0 : 0 ≤ x := by norm_num) (h1 : x < 1 := by norm_num)
+    (h : -(∑ i ∈ Finset.range n, x ^ (i + 1) / (i + 1)) + x ^ (n + 1) / (1 - x) ≤ hi := by norm_num [Finset.sum_range_succ]) :
     Real.log (1 - x) ≤ hi := by
   have hb := Real.abs_log_sub_add_sum_range_le (show |x| < 1 by rw [abs_of_nonneg h0]; exact h1) n
   rw [abs_of_nonneg h0] at hb
@@ -39,8 +39,8 @@ lemma hA : (-0.2876820724517809274392190059938274315036 : ℝ) ≤ Real.log 3 - 
       Real.log_pow]
     push_cast; ring
   rw [← e]
-  exact ⟨log_lo _ _ 66 (by norm_num) (by norm_num) (by norm_num [Finset.sum_range_succ]),
-    log_hi _ _ 66 (by norm_num) (by norm_num) (by norm_num [Finset.sum_range_succ])⟩
+  exact ⟨log_lo _ _ 66,
+    log_hi _ _ 66⟩
 
 lemma hB : (-0.1177830356563834545387941094705217050685 : ℝ) ≤ 3 * Real.log 2 - 2 * Real.log 3 ∧ 3 * Real.log 2 - 2 * Real.log 3 ≤ (-0.1177830356563834545387941094705217050684 : ℝ) := by
   have e : Real.log (1 - 1/9) = 3 * Real.log 2 - 2 * Real.log 3 := by
@@ -48,26 +48,26 @@ lemma hB : (-0.1177830356563834545387941094705217050685 : ℝ) ≤ 3 * Real.log 
       Real.log_pow, Real.log_pow]
     push_cast; ring
   rw [← e]
-  exact ⟨log_lo _ _ 42 (by norm_num) (by norm_num) (by norm_num [Finset.sum_range_succ]),
-    log_hi _ _ 42 (by norm_num) (by norm_num) (by norm_num [Finset.sum_range_succ])⟩
+  exact ⟨log_lo _ _ 42,
+    log_hi _ _ 42⟩
 
 lemma hY1 : (-0.0550956400901989612087603748528143256684 : ℝ) ≤ Real.log (1 - (0.0536053696428138443507093284858587185513 : ℝ)) :=
-  log_lo _ _ 34 (by norm_num) (by norm_num) (by norm_num [Finset.sum_range_succ])
+  log_lo _ _ 34
 
 lemma hW1 : (-0.0159390303228527618517700525775229054850 : ℝ) ≤ Real.log (1 - (1/9 - 16/9 * (0.0536053696428138443507093284858587185513 : ℝ))) :=
-  log_lo _ _ 24 (by norm_num) (by norm_num) (by norm_num [Finset.sum_range_succ])
+  log_lo _ _ 24
 
 lemma hY2 : Real.log (1 - (0.0536053696428138443507093284858587185499 : ℝ)) ≤ (-0.0550956400901989612087603748528143256668 : ℝ) :=
-  log_hi _ _ 34 (by norm_num) (by norm_num) (by norm_num [Finset.sum_range_succ])
+  log_hi _ _ 34
 
 lemma hW2 : Real.log (1 - (1/9 - 16/9 * (0.0536053696428138443507093284858587185499 : ℝ))) ≤ (-0.0159390303228527618517700525775229054874 : ℝ) :=
-  log_hi _ _ 24 (by norm_num) (by norm_num) (by norm_num [Finset.sum_range_succ])
+  log_hi _ _ 24
 
-lemma logx (y : ℝ) (hy : y < 1) :
+lemma logx (y : ℝ) (hy : y < 1 := by norm_num) :
     Real.log (2/3 * (1 - y)) = Real.log 2 - Real.log 3 + Real.log (1 - y) := by
   rw [Real.log_mul (by norm_num) (by linarith), Real.log_div (by norm_num) (by norm_num)]
 
-lemma log1x (y : ℝ) (hy : y > -1/2) :
+lemma log1x (y : ℝ) (hy : y > -1/2 := by norm_num) :
     Real.log (1 - 2/3 * (1 - y)) = Real.log 3 - 3 * Real.log 2 + Real.log (1 - (1/9 - 16/9 * y)) := by
   rw [show (1:ℝ) - 2/3 * (1 - y) = 3 / 2 ^ 3 * (1 - (1/9 - 16/9 * y)) by ring,
     Real.log_mul (by norm_num) (by nlinarith), Real.log_div (by norm_num) (by norm_num), Real.log_pow]
@@ -78,12 +78,12 @@ lemma hent (p : ℝ) : h p = Real.binEntropy p := by
 
 lemma hX1 : h (2/3 * (1 - (0.0536053696428138443507093284858587185513 : ℝ))) ≤ (0.6584589953279278500329446699123713078447 : ℝ) := by
   have a := hA; have b := hB; have c := hY1; have d := hW1
-  rw [h, logx _ (by norm_num), log1x _ (by norm_num)]
+  rw [h, logx _, log1x _]
   nlinarith [a.1, a.2, b.1, b.2]
 
 lemma hX2 : (0.6584589953279278500329446699123713078423 : ℝ) ≤ h (2/3 * (1 - (0.0536053696428138443507093284858587185499 : ℝ))) := by
   have a := hA; have b := hB; have c := hY2; have d := hW2
-  rw [h, logx _ (by norm_num), log1x _ (by norm_num)]
+  rw [h, logx _, log1x _]
   nlinarith [a.1, a.2, b.1, b.2]
 
 lemma hx : 2/3 * (1 - (0.0536053696428138443507093284858587185513 : ℝ)) ≤ Real.log 2 / Real.log 3 ∧

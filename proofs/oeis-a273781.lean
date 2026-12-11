@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a273781
 import Mathlib
+set_option maxHeartbeats 1600000 in
+section
 
 namespace A273781Aux
 
@@ -19,7 +21,7 @@ def pat (s : Bool) (L : List (ℤ × ℤ)) : ℤ → ℤ → Bool :=
 def inBox (L : List (ℤ × ℤ)) : Prop := ∀ p ∈ L, -1 ≤ p.1 ∧ p.1 ≤ 1 ∧ -1 ≤ p.2 ∧ p.2 ≤ 1
 
 lemma pat_far (s : Bool) (L : List (ℤ × ℤ)) (hL : inBox L) (u v : ℤ)
-    (h : ¬(-1 ≤ u ∧ u ≤ 1 ∧ -1 ≤ v ∧ v ≤ 1)) : pat s L u v = s := by
+    (h : ¬(-1 ≤ u ∧ u ≤ 1 ∧ -1 ≤ v ∧ v ≤ 1) := by omega) : pat s L u v = s := by
   unfold pat
   have hm : (u, v) ∉ L := fun hm => h (hL _ hm)
   simp [hm]
@@ -31,18 +33,18 @@ lemma mem_five (x : ℤ) (h1 : -2 ≤ x) (h2 : x ≤ 2) : x ∈ five := by
   simp
   omega
 
-lemma step_pat (code : ℕ) (s s' : Bool) (L L' : List (ℤ × ℤ)) (hL : inBox L) (hL' : inBox L')
-    (hr : code.testBit (s.toNat + 2 * (s.toNat + s.toNat + s.toNat + s.toNat)) = s')
-    (hbox : ∀ x ∈ five, ∀ y ∈ five, step code (pat s L) x y = pat s' L' x y) :
+lemma step_pat (code : ℕ) (s s' : Bool) (L L' : List (ℤ × ℤ)) (hL : inBox L := by unfold inBox; decide) (hL' : inBox L' := by unfold inBox; decide)
+    (hr : code.testBit (s.toNat + 2 * (s.toNat + s.toNat + s.toNat + s.toNat)) = s' := by decide)
+    (hbox : ∀ x ∈ five, ∀ y ∈ five, step code (pat s L) x y = pat s' L' x y := by decide) :
     step code (pat s L) = pat s' L' := by
   funext x y
   by_cases h : (-2 ≤ x ∧ x ≤ 2) ∧ (-2 ≤ y ∧ y ≤ 2)
   · exact hbox x (mem_five x h.1.1 h.1.2) y (mem_five y h.2.1 h.2.2)
-  · rw [pat_far s' L' hL' x y (by omega)]
+  · rw [pat_far s' L' hL' x y]
     unfold step
-    rw [pat_far s L hL x y (by omega), pat_far s L hL (x + 1) y (by omega),
-      pat_far s L hL (x - 1) y (by omega), pat_far s L hL x (y + 1) (by omega),
-      pat_far s L hL x (y - 1) (by omega)]
+    rw [pat_far s L hL x y, pat_far s L hL (x + 1) y,
+      pat_far s L hL (x - 1) y, pat_far s L hL x (y + 1),
+      pat_far s L hL x (y - 1)]
     exact hr
 
 open OMA.S_oeis_a273781 in
@@ -111,8 +113,8 @@ lemma memCount_eq (t : ℕ) (ht : 1 ≤ t) (L : List (ℤ × ℤ)) (hnd : L.Nodu
     ring
 
 open OMA.S_oeis_a273781 in
-lemma count_true (code t : ℕ) (ht : 1 ≤ t) (L : List (ℤ × ℤ)) (hnd : L.Nodup) (hin : inBox L)
-    (h : cell code t = pat true L) :
+lemma count_true (code t : ℕ) (L : List (ℤ × ℤ))
+    (h : cell code t = pat true L) (ht : 1 ≤ t := by norm_num) (hnd : L.Nodup := by decide) (hin : inBox L := by unfold inBox; decide) :
     ((onCount code t : ℕ) : ℤ) = (2 * (t : ℤ) + 1) ^ 2 - L.length := by
   unfold onCount
   rw [h, ← memCount_eq t ht L hnd hin]
@@ -122,33 +124,30 @@ lemma count_true (code t : ℕ) (ht : 1 ≤ t) (L : List (ℤ × ℤ)) (hnd : L.
       1 - (if (((i : ℤ) - t, (j : ℤ) - t) ∈ L) then (1 : ℤ) else 0) := by
     intro i j
     unfold pat
-    by_cases h1 : ((i : ℤ) - t, (j : ℤ) - t) ∈ L
-    · simp [h1]
-    · simp [h1]
+    by_cases h1 : ((i : ℤ) - t, (j : ℤ) - t) ∈ L <;> simp [h1]
   simp only [key, Finset.sum_sub_distrib]
   simp
   ring
 
-
 open OMA.S_oeis_a273781 in
 lemma s1 : cell 929 1 = pat true [(-1, 0), (0, -1), (0, 0), (0, 1), (1, 0)] := by
   rw [show (1 : ℕ) = 0 + 1 from rfl, cell_succ, cell_zero]
-  exact step_pat 929 false true _ _ (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+  exact step_pat 929 false true _ _
 
 open OMA.S_oeis_a273781 in
 lemma s2 : cell 929 2 = pat true [(-1, 0), (0, -1), (0, 1), (1, 0)] := by
   rw [show (2 : ℕ) = 1 + 1 from rfl, cell_succ, s1]
-  exact step_pat 929 true true _ _ (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+  exact step_pat 929 true true _ _
 
 open OMA.S_oeis_a273781 in
 lemma s3 : cell 929 3 = pat true [(0, 0)] := by
   rw [show (3 : ℕ) = 2 + 1 from rfl, cell_succ, s2]
-  exact step_pat 929 true true _ _ (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+  exact step_pat 929 true true _ _
 
 open OMA.S_oeis_a273781 in
 lemma s4 : cell 929 4 = pat true [] := by
   rw [show (4 : ℕ) = 3 + 1 from rfl, cell_succ, s3]
-  exact step_pat 929 true true _ _ (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+  exact step_pat 929 true true _ _
 
 open OMA.S_oeis_a273781 in
 lemma sper (k : ℕ) : cell 929 (k + 4) = pat true [] := by
@@ -156,13 +155,13 @@ lemma sper (k : ℕ) : cell 929 (k + 4) = pat true [] := by
   | zero => exact s4
   | succ k ih =>
     rw [show k + 1 + 4 = (k + 4) + 1 by ring, cell_succ, ih]
-    exact step_pat 929 true true _ _ (by unfold inBox; decide) (by unfold inBox; decide) (by decide) (by decide)
+    exact step_pat 929 true true _ _
 
 open OMA.S_oeis_a273781 in
-lemma on_big (n : ℕ) (hn : 4 ≤ n) :
+lemma on_big (n : ℕ) (hn : 4 ≤ n := by norm_num) :
     ((onCount 929 n : ℕ) : ℚ) = (2 * (n : ℚ) + 1) ^ 2 - 0 := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
-  have h := count_true 929 (m + 4) (by omega) _ (by decide) (by unfold inBox; decide) (sper m)
+  have h := count_true 929 (m + 4) _ (sper m) (by omega)
   have h' : ((onCount 929 (m + 4) : ℕ) : ℚ) = (2 * ((m + 4 : ℕ) : ℚ) + 1) ^ 2 - 0 := by
     have h2 : ((onCount 929 (m + 4) : ℕ) : ℤ) = (2 * ((m + 4 : ℕ) : ℤ) + 1) ^ 2 - 0 := by
       rw [h]; norm_num
@@ -177,40 +176,32 @@ lemma on_0 : ((onCount 929 0 : ℕ) : ℚ) = 1 := by
 open OMA.S_oeis_a273781 in
 lemma on_1 : ((onCount 929 1 : ℕ) : ℚ) = 4 := by
   have h2 : ((onCount 929 1 : ℕ) : ℤ) = 4 := by
-    rw [count_true 929 1 (by norm_num) _ (by decide) (by unfold inBox; decide) s1]; norm_num
+    rw [count_true 929 1 _ s1]; norm_num
   exact_mod_cast h2
 
 open OMA.S_oeis_a273781 in
 lemma on_2 : ((onCount 929 2 : ℕ) : ℚ) = 21 := by
   have h2 : ((onCount 929 2 : ℕ) : ℤ) = 21 := by
-    rw [count_true 929 2 (by norm_num) _ (by decide) (by unfold inBox; decide) s2]; norm_num
+    rw [count_true 929 2 _ s2]; norm_num
   exact_mod_cast h2
 
 open OMA.S_oeis_a273781 in
 lemma on_3 : ((onCount 929 3 : ℕ) : ℚ) = 48 := by
   have h2 : ((onCount 929 3 : ℕ) : ℤ) = 48 := by
-    rw [count_true 929 3 (by norm_num) _ (by decide) (by unfold inBox; decide) s3]; norm_num
+    rw [count_true 929 3 _ s3]; norm_num
   exact_mod_cast h2
 
 open OMA.S_oeis_a273781 in
 lemma on_4 : ((onCount 929 4 : ℕ) : ℚ) = 81 := by
-  rw [on_big 4 (by norm_num)]; norm_num
+  rw [on_big 4]; norm_num
 
 open OMA.S_oeis_a273781 in
 lemma on_5 : ((onCount 929 5 : ℕ) : ℚ) = 121 := by
-  rw [on_big 5 (by norm_num)]; norm_num
+  rw [on_big 5]; norm_num
 
 open OMA.S_oeis_a273781 in
 lemma on_6 : ((onCount 929 6 : ℕ) : ℚ) = 169 := by
-  rw [on_big 6 (by norm_num)]; norm_num
-
-open OMA.S_oeis_a273781 in
-lemma on_7 : ((onCount 929 7 : ℕ) : ℚ) = 225 := by
-  rw [on_big 7 (by norm_num)]; norm_num
-
-open OMA.S_oeis_a273781 in
-lemma on_8 : ((onCount 929 8 : ℕ) : ℚ) = 289 := by
-  rw [on_big 8 (by norm_num)]; norm_num
+  rw [on_big 6]; norm_num
 
 open OMA.S_oeis_a273781 in
 lemma a_succ (n : ℕ) : (a (n + 1) : ℚ) = (a n : ℚ) + ((onCount 929 (n + 1) : ℕ) : ℚ) := by
@@ -250,10 +241,6 @@ lemma a_6 : (a 6 : ℚ) = 445 := by
   rw [show (6 : ℕ) = 5 + 1 from rfl, a_succ, a_5, on_6]; norm_num
 
 open OMA.S_oeis_a273781 in
-lemma a_7 : (a 7 : ℚ) = 670 := by
-  rw [show (7 : ℕ) = 6 + 1 from rfl, a_succ, a_6, on_7]; norm_num
-
-open OMA.S_oeis_a273781 in
 lemma a_cl (n : ℕ) (hn : 3 ≤ n) : (a n : ℚ) = ((n : ℚ) - 1) * (4 * (n : ℚ) ^ 2 + 16 * (n : ℚ) + 27) / 3 := by
   have hge : 3 ≤ n := hn
   induction n, hge using Nat.le_induction with
@@ -271,7 +258,6 @@ lemma coeff_term (f : ℕ → ℚ) (c : ℚ) (k n : ℕ) :
 
 end A273781Aux
 
-set_option maxHeartbeats 1600000 in
 open OMA.S_oeis_a273781 A273781Aux in
 theorem OMA.solution : type_of% @OMA.S_oeis_a273781.main := by
   refine ⟨?_, ?_, ?_⟩

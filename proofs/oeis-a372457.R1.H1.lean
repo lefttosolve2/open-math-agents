@@ -52,9 +52,9 @@ private lemma key {p n k r : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) (hn : n ≠ 0)
 
 /-- A root `k` of `k ^ 2 + k + 1 ≡ 0 (mod p ^ n)` below the least root `r` is impossible
 (as long as `k + r + 1 < p ^ n`, which rules out the companion root `p ^ n - 1 - r`). -/
-private lemma no_smaller_root {p n k r : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) (hn : n ≠ 0)
-    (hk : p ^ n ∣ k ^ 2 + k + 1) (hr : p ^ n ∣ r ^ 2 + r + 1)
-    (hkr : k < r) (hsum : k + r + 1 < p ^ n) : False := by
+private lemma no_smaller_root {p n k r : ℕ} (hp : p.Prime)
+    (hk : p ^ n ∣ k ^ 2 + k + 1) (hp3 : p ≠ 3 := by norm_num) (hn : n ≠ 0 := by norm_num) (hr : p ^ n ∣ r ^ 2 + r + 1 := by first | decide | (rw [Nat.dvd_iff_mod_eq_zero]; norm_num) | norm_num)
+    (hkr : k < r := by omega) (hsum : k + r + 1 < p ^ n := by first | omega | (norm_num; omega)) : False := by
   have hcast : (p : ℤ) ^ n = ((p ^ n : ℕ) : ℤ) := (Nat.cast_pow p n).symm
   rcases key hp hp3 hn hk hr with h | h
   · rw [hcast] at h
@@ -102,7 +102,6 @@ private lemma frame (n k k₇ B : ℕ) (hn : 2 ≤ n)
     first | omega | linarith
   exact hall p hpB hp hmod hp7 hdvd hle
 
-
 private lemma case_4 (k : ℕ)
     (hk : IsLeast {k : ℕ | ∃ p : ℕ, Nat.Prime p ∧ p ^ 4 ∣ k ^ 2 + k + 1} k) :
     7 ^ 4 ∣ k ^ 2 + k + 1 := by
@@ -112,15 +111,9 @@ private lemma case_4 (k : ℕ)
   have hcase : p = 13 ∨ p = 19 ∨ p = 31 := by
     interval_cases p <;> first | omega | (norm_num at hp)
   rcases hcase with rfl | rfl | rfl
-  · exact no_smaller_root (r := 7627) hp (by norm_num) (by norm_num) hdvd
-      (by first | decide | (rw [Nat.dvd_iff_mod_eq_zero]; norm_num) | norm_num)
-      (by omega) (by first | omega | (norm_num; omega))
-  · exact no_smaller_root (r := 2819) hp (by norm_num) (by norm_num) hdvd
-      (by first | decide | (rw [Nat.dvd_iff_mod_eq_zero]; norm_num) | norm_num)
-      (by omega) (by first | omega | (norm_num; omega))
-  · exact no_smaller_root (r := 261831) hp (by norm_num) (by norm_num) hdvd
-      (by first | decide | (rw [Nat.dvd_iff_mod_eq_zero]; norm_num) | norm_num)
-      (by omega) (by first | omega | (norm_num; omega))
+  · exact no_smaller_root (r := 7627) hp hdvd
+  · exact no_smaller_root (r := 2819) hp hdvd
+  · exact no_smaller_root (r := 261831) hp hdvd
 
 private lemma case_5 (k : ℕ)
     (hk : IsLeast {k : ℕ | ∃ p : ℕ, Nat.Prime p ∧ p ^ 5 ∣ k ^ 2 + k + 1} k) :
@@ -131,9 +124,7 @@ private lemma case_5 (k : ℕ)
   have hcase : p = 13 := by
     interval_cases p <;> first | omega | (norm_num at hp)
   rcases hcase with rfl
-  · exact no_smaller_root (r := 150432) hp (by norm_num) (by norm_num) hdvd
-      (by first | decide | (rw [Nat.dvd_iff_mod_eq_zero]; norm_num) | norm_num)
-      (by omega) (by first | omega | (norm_num; omega))
+  · exact no_smaller_root (r := 150432) hp hdvd
 
 private lemma case_6 (k : ℕ)
     (hk : IsLeast {k : ℕ | ∃ p : ℕ, Nat.Prime p ∧ p ^ 6 ∣ k ^ 2 + k + 1} k) :
@@ -144,15 +135,9 @@ private lemma case_6 (k : ℕ)
   have hcase : p = 13 ∨ p = 19 ∨ p = 31 := by
     interval_cases p <;> first | omega | (norm_num at hp)
   rcases hcase with rfl | rfl | rfl
-  · exact no_smaller_root (r := 963446) hp (by norm_num) (by norm_num) hdvd
-      (by first | decide | (rw [Nat.dvd_iff_mod_eq_zero]; norm_num) | norm_num)
-      (by omega) (by first | omega | (norm_num; omega))
-  · exact no_smaller_root (r := 2342958) hp (by norm_num) (by norm_num) hdvd
-      (by first | decide | (rw [Nat.dvd_iff_mod_eq_zero]; norm_num) | norm_num)
-      (by omega) (by first | omega | (norm_num; omega))
-  · exact no_smaller_root (r := 40373092) hp (by norm_num) (by norm_num) hdvd
-      (by first | decide | (rw [Nat.dvd_iff_mod_eq_zero]; norm_num) | norm_num)
-      (by omega) (by first | omega | (norm_num; omega))
+  · exact no_smaller_root (r := 963446) hp hdvd
+  · exact no_smaller_root (r := 2342958) hp hdvd
+  · exact no_smaller_root (r := 40373092) hp hdvd
 
 private lemma case_7 (k : ℕ)
     (hk : IsLeast {k : ℕ | ∃ p : ℕ, Nat.Prime p ∧ p ^ 7 ∣ k ^ 2 + k + 1} k) :
@@ -163,12 +148,8 @@ private lemma case_7 (k : ℕ)
   have hcase : p = 13 ∨ p = 19 := by
     interval_cases p <;> first | omega | (norm_num at hp)
   rcases hcase with rfl | rfl
-  · exact no_smaller_root (r := 20270682) hp (by norm_num) (by norm_num) hdvd
-      (by first | decide | (rw [Nat.dvd_iff_mod_eq_zero]; norm_num) | norm_num)
-      (by omega) (by first | omega | (norm_num; omega))
-  · exact no_smaller_root (r := 44702922) hp (by norm_num) (by norm_num) hdvd
-      (by first | decide | (rw [Nat.dvd_iff_mod_eq_zero]; norm_num) | norm_num)
-      (by omega) (by first | omega | (norm_num; omega))
+  · exact no_smaller_root (r := 20270682) hp hdvd
+  · exact no_smaller_root (r := 44702922) hp hdvd
 
 private lemma case_8 (k : ℕ)
     (hk : IsLeast {k : ℕ | ∃ p : ℕ, Nat.Prime p ∧ p ^ 8 ∣ k ^ 2 + k + 1} k) :
@@ -179,18 +160,10 @@ private lemma case_8 (k : ℕ)
   have hcase : p = 13 ∨ p = 19 ∨ p = 31 ∨ p = 37 := by
     interval_cases p <;> first | omega | (norm_num at hp)
   rcases hcase with rfl | rfl | rfl | rfl
-  · exact no_smaller_root (r := 271264750) hp (by norm_num) (by norm_num) hdvd
-      (by first | decide | (rw [Nat.dvd_iff_mod_eq_zero]; norm_num) | norm_num)
-      (by omega) (by first | omega | (norm_num; omega))
-  · exact no_smaller_root (r := 3620189878) hp (by norm_num) (by norm_num) hdvd
-      (by first | decide | (rw [Nat.dvd_iff_mod_eq_zero]; norm_num) | norm_num)
-      (by omega) (by first | omega | (norm_num; omega))
-  · exact no_smaller_root (r := 354961099307) hp (by norm_num) (by norm_num) hdvd
-      (by first | decide | (rw [Nat.dvd_iff_mod_eq_zero]; norm_num) | norm_num)
-      (by omega) (by first | omega | (norm_num; omega))
-  · exact no_smaller_root (r := 300330031126) hp (by norm_num) (by norm_num) hdvd
-      (by first | decide | (rw [Nat.dvd_iff_mod_eq_zero]; norm_num) | norm_num)
-      (by omega) (by first | omega | (norm_num; omega))
+  · exact no_smaller_root (r := 271264750) hp hdvd
+  · exact no_smaller_root (r := 3620189878) hp hdvd
+  · exact no_smaller_root (r := 354961099307) hp hdvd
+  · exact no_smaller_root (r := 300330031126) hp hdvd
 
 private lemma case_9 (k : ℕ)
     (hk : IsLeast {k : ℕ | ∃ p : ℕ, Nat.Prime p ∧ p ^ 9 ∣ k ^ 2 + k + 1} k) :
@@ -201,18 +174,10 @@ private lemma case_9 (k : ℕ)
   have hcase : p = 13 ∨ p = 19 ∨ p = 31 ∨ p = 37 := by
     interval_cases p <;> first | omega | (norm_num at hp)
   rcases hcase with rfl | rfl | rfl | rfl
-  · exact no_smaller_root (r := 3807388854) hp (by norm_num) (by norm_num) hdvd
-      (by first | decide | (rw [Nat.dvd_iff_mod_eq_zero]; norm_num) | norm_num)
-      (by omega) (by first | omega | (norm_num; omega))
-  · exact no_smaller_root (r := 132248314449) hp (by norm_num) (by norm_num) hdvd
-      (by first | decide | (rw [Nat.dvd_iff_mod_eq_zero]; norm_num) | norm_num)
-      (by omega) (by first | omega | (norm_num; omega))
-  · exact no_smaller_root (r := 8030980436276) hp (by norm_num) (by norm_num) hdvd
-      (by first | decide | (rw [Nat.dvd_iff_mod_eq_zero]; norm_num) | norm_num)
-      (by omega) (by first | omega | (norm_num; omega))
-  · exact no_smaller_root (r := 24287026146320) hp (by norm_num) (by norm_num) hdvd
-      (by first | decide | (rw [Nat.dvd_iff_mod_eq_zero]; norm_num) | norm_num)
-      (by omega) (by first | omega | (norm_num; omega))
+  · exact no_smaller_root (r := 3807388854) hp hdvd
+  · exact no_smaller_root (r := 132248314449) hp hdvd
+  · exact no_smaller_root (r := 8030980436276) hp hdvd
+  · exact no_smaller_root (r := 24287026146320) hp hdvd
 
 private lemma case_10 (k : ℕ)
     (hk : IsLeast {k : ℕ | ∃ p : ℕ, Nat.Prime p ∧ p ^ 10 ∣ k ^ 2 + k + 1} k) :
@@ -223,18 +188,10 @@ private lemma case_10 (k : ℕ)
   have hcase : p = 13 ∨ p = 19 ∨ p = 31 ∨ p = 37 := by
     interval_cases p <;> first | omega | (norm_num at hp)
   rcases hcase with rfl | rfl | rfl | rfl
-  · exact no_smaller_root (r := 46225386346) hp (by norm_num) (by norm_num) hdvd
-      (by first | decide | (rw [Nat.dvd_iff_mod_eq_zero]; norm_num) | norm_num)
-      (by omega) (by first | omega | (norm_num; omega))
-  · exact no_smaller_root (r := 1803877872224) hp (by norm_num) (by norm_num) hdvd
-      (by first | decide | (rw [Nat.dvd_iff_mod_eq_zero]; norm_num) | norm_num)
-      (by omega) (by first | omega | (norm_num; omega))
-  · exact no_smaller_root (r := 378185690685670) hp (by norm_num) (by norm_num) hdvd
-      (by first | decide | (rw [Nat.dvd_iff_mod_eq_zero]; norm_num) | norm_num)
-      (by omega) (by first | omega | (norm_num; omega))
-  · exact no_smaller_root (r := 24287026146320) hp (by norm_num) (by norm_num) hdvd
-      (by first | decide | (rw [Nat.dvd_iff_mod_eq_zero]; norm_num) | norm_num)
-      (by omega) (by first | omega | (norm_num; omega))
+  · exact no_smaller_root (r := 46225386346) hp hdvd
+  · exact no_smaller_root (r := 1803877872224) hp hdvd
+  · exact no_smaller_root (r := 378185690685670) hp hdvd
+  · exact no_smaller_root (r := 24287026146320) hp hdvd
 
 end OMA.P_oeis_a372457_R1_H1
 

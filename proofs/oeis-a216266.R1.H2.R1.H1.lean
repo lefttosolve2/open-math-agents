@@ -1,5 +1,7 @@
 import OMAReductions.R_oeis_a216266_R1_H2_R1
 import Mathlib
+set_option maxRecDepth 10000 in
+section
 
 -- Step oeis-a216266.R1.H2.R1.H1: for 300 < n <= 1000, an explicit prime in [n^3, n^3 + n].
 -- Primality: p <= 31624^2 - 1 and p coprime to 2*3*...*32769 (a balanced product tree), so
@@ -54,15 +56,14 @@ instance (n p : ℕ) : Decidable (certificate n p) := by
 
 -- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a216266.R1.H1.lean (via LTS Wiki)
 theorem block {start count : ℕ} (ps : List ℕ)
-    (h : ∀ i : Fin count, certificate (start + i.val + 1) (ps[i.val]?.getD 0))
-    (n : ℕ) (hlo : start < n) (hhi : n ≤ start + count) :
+    
+    (n : ℕ) (hlo : start < n) (hhi : n ≤ start + count) (h : ∀ i : Fin count, certificate (start + i.val + 1) (ps[i.val]?.getD 0) := by decide +kernel) :
     ∃ p : ℕ, p.Prime ∧ n ^ 3 ≤ p ∧ p ≤ n ^ 3 + n := by
   let i : Fin count := ⟨n - start - 1, by omega⟩
   have hi : start + i.val + 1 = n := by dsimp [i]; omega
   have hc : certificate n (ps[i.val]?.getD 0) := hi ▸ h i
   exact ⟨_, prime_of_cert hc.1, hc.2⟩
 
-set_option maxRecDepth 10000 in
 theorem blk0 (n : ℕ) (hlo : 300 < n) (hhi : n ≤ 350) :
     ∃ p : ℕ, p.Prime ∧ n ^ 3 ≤ p ∧ p ≤ n ^ 3 + n :=
   block (start := 300) (count := 50) [
@@ -73,9 +74,8 @@ theorem blk0 (n : ℕ) (hlo : 300 < n) (hhi : n ≤ 350) :
     36926047, 37259713, 37595387, 37933067, 38272757, 38614483, 38958229, 39304037,
     39651823, 40001711, 40353611, 40707613, 41063629, 41421761, 41781941, 42144217,
     42508559, 42875033]
-    (by decide +kernel) n hlo hhi
+    n hlo hhi
 
-set_option maxRecDepth 10000 in
 theorem blk1 (n : ℕ) (hlo : 350 < n) (hhi : n ≤ 400) :
     ∃ p : ℕ, p.Prime ∧ n ^ 3 ≤ p ∧ p ≤ n ^ 3 + n :=
   block (start := 350) (count := 50) [
@@ -86,9 +86,8 @@ theorem blk1 (n : ℕ) (hlo : 350 < n) (hhi : n ≤ 400) :
     56181899, 56623153, 57066643, 57512461, 57960619, 58411097, 58863901, 59319019,
     59776477, 60236303, 60698471, 61162987, 61629877, 62099161, 62570789, 63044803,
     63521219, 64000031]
-    (by decide +kernel) n hlo hhi
+    n hlo hhi
 
-set_option maxRecDepth 10000 in
 theorem blk2 (n : ℕ) (hlo : 400 < n) (hhi : n ≤ 450) :
     ∃ p : ℕ, p.Prime ∧ n ^ 3 ≤ p ∧ p ≤ n ^ 3 + n :=
   block (start := 400) (count := 50) [
@@ -99,9 +98,8 @@ theorem blk2 (n : ℕ) (hlo : 400 < n) (hhi : n ≤ 450) :
     81182767, 81746507, 82312877, 82881889, 83453479, 84027677, 84604537, 85184017,
     85766147, 86350921, 86938333, 87528391, 88121141, 88716569, 89314637, 89915437,
     90518861, 91125017]
-    (by decide +kernel) n hlo hhi
+    n hlo hhi
 
-set_option maxRecDepth 10000 in
 theorem blk3 (n : ℕ) (hlo : 450 < n) (hhi : n ≤ 500) :
     ∃ p : ℕ, p.Prime ∧ n ^ 3 ≤ p ∧ p ≤ n ^ 3 + n :=
   block (start := 450) (count := 50) [
@@ -112,9 +110,8 @@ theorem blk3 (n : ℕ) (hlo : 450 < n) (hhi : n ≤ 500) :
     112678589, 113379941, 114084193, 114791263, 115501307, 116214277, 116930221, 117649031,
     118370773, 119095499, 119823167, 120553789, 121287377, 122023939, 122763479, 123505997,
     124251509, 125000003]
-    (by decide +kernel) n hlo hhi
+    n hlo hhi
 
-set_option maxRecDepth 10000 in
 theorem blk4 (n : ℕ) (hlo : 500 < n) (hhi : n ≤ 550) :
     ∃ p : ℕ, p.Prime ∧ n ^ 3 ≤ p ∧ p ≤ n ^ 3 + n :=
   block (start := 500) (count := 50) [
@@ -125,9 +122,8 @@ theorem blk4 (n : ℕ) (hlo : 500 < n) (hhi : n ≤ 550) :
     151419439, 152273351, 153130379, 153990689, 154854157, 155720881, 156590851, 157464017,
     158340439, 159220091, 160103017, 160989193, 161878637, 162771361, 163667353, 164566603,
     165469151, 166375021]
-    (by decide +kernel) n hlo hhi
+    n hlo hhi
 
-set_option maxRecDepth 10000 in
 theorem blk5 (n : ℕ) (hlo : 550 < n) (hhi : n ≤ 600) :
     ∃ p : ℕ, p.Prime ∧ n ^ 3 ≤ p ∧ p ≤ n ^ 3 + n :=
   block (start := 550) (count := 50) [
@@ -138,9 +134,8 @@ theorem blk5 (n : ℕ) (hlo : 550 < n) (hhi : n ≤ 600) :
     198155311, 199176707, 200201669, 201230063, 202262029, 203297477, 204336493, 205379011,
     206425097, 207474733, 208527863, 209584589, 210644881, 211708741, 212776189, 213847217,
     214921823, 216000007]
-    (by decide +kernel) n hlo hhi
+    n hlo hhi
 
-set_option maxRecDepth 10000 in
 theorem blk6 (n : ℕ) (hlo : 600 < n) (hhi : n ≤ 650) :
     ∃ p : ℕ, p.Prime ∧ n ^ 3 ≤ p ∧ p ≤ n ^ 3 + n :=
   block (start := 600) (count := 50) [
@@ -151,9 +146,8 @@ theorem blk6 (n : ℕ) (hlo : 600 < n) (hhi : n ≤ 650) :
     253636153, 254840107, 256047899, 257259473, 258474877, 259694087, 260917121, 262144009,
     263374739, 264609341, 265847749, 267089987, 268336129, 269586173, 270840029, 272097811,
     273359459, 274625077]
-    (by decide +kernel) n hlo hhi
+    n hlo hhi
 
-set_option maxRecDepth 10000 in
 theorem blk7 (n : ℕ) (hlo : 650 < n) (hhi : n ≤ 700) :
     ∃ p : ℕ, p.Prime ∧ n ^ 3 ≤ p ∧ p ≤ n ^ 3 + n :=
   block (start := 650) (count := 50) [
@@ -164,9 +158,8 @@ theorem blk7 (n : ℕ) (hlo : 650 < n) (hhi : n ≤ 700) :
     318611989, 320013509, 321419149, 322828859, 324242749, 325660693, 327082781, 328509019,
     329939381, 331373891, 332812567, 334255387, 335702387, 337153541, 338608889, 340068397,
     341532119, 343000003]
-    (by decide +kernel) n hlo hhi
+    n hlo hhi
 
-set_option maxRecDepth 10000 in
 theorem blk8 (n : ℕ) (hlo : 700 < n) (hhi : n ≤ 750) :
     ∃ p : ℕ, p.Prime ∧ n ^ 3 ≤ p ∧ p ≤ n ^ 3 + n :=
   block (start := 700) (count := 50) [
@@ -177,9 +170,8 @@ theorem blk8 (n : ℕ) (hlo : 700 < n) (hhi : n ≤ 750) :
     393832843, 395446907, 397065433, 398688271, 400315567, 401947277, 403583431, 405224041,
     406869031, 408518531, 410172419, 411830803, 413493631, 415160951, 416832737, 418508999,
     420189761, 421875007]
-    (by decide +kernel) n hlo hhi
+    n hlo hhi
 
-set_option maxRecDepth 10000 in
 theorem blk9 (n : ℕ) (hlo : 750 < n) (hhi : n ≤ 800) :
     ∃ p : ℕ, p.Prime ∧ n ^ 3 ≤ p ∧ p ≤ n ^ 3 + n :=
   block (start := 750) (count := 50) [
@@ -190,9 +182,8 @@ theorem blk9 (n : ℕ) (hlo : 750 < n) (hhi : n ≤ 800) :
     480048691, 481890307, 483736639, 485587679, 487443413, 489303883, 491169079, 493039031,
     494913697, 496793119, 498677297, 500566193, 502459897, 504358399, 506261597, 508169609,
     510082403, 512000009]
-    (by decide +kernel) n hlo hhi
+    n hlo hhi
 
-set_option maxRecDepth 10000 in
 theorem blk10 (n : ℕ) (hlo : 800 < n) (hhi : n ≤ 850) :
     ∃ p : ℕ, p.Prime ∧ n ^ 3 ≤ p ∧ p ≤ n ^ 3 + n :=
   block (start := 800) (count := 50) [
@@ -203,9 +194,8 @@ theorem blk10 (n : ℕ) (hlo : 800 < n) (hhi : n ≤ 850) :
     578009543, 580093721, 582182879, 584277107, 586376281, 588480479, 590589721, 592704053,
     594823337, 596947691, 599077121, 601211629, 603351163, 605495767, 607645429, 609800239,
     611960123, 614125021]
-    (by decide +kernel) n hlo hhi
+    n hlo hhi
 
-set_option maxRecDepth 10000 in
 theorem blk11 (n : ℕ) (hlo : 850 < n) (hhi : n ≤ 900) :
     ∃ p : ℕ, p.Prime ∧ n ^ 3 ≤ p ∧ p ≤ n ^ 3 + n :=
   block (start := 850) (count := 50) [
@@ -216,9 +206,8 @@ theorem blk11 (n : ℕ) (hlo : 850 < n) (hhi : n ≤ 900) :
     688465397, 690807113, 693154127, 695506459, 697864147, 700227091, 702595381, 704969053,
     707347997, 709732291, 712122031, 714516991, 716917393, 719323139, 721734313, 724150811,
     726572729, 729000007]
-    (by decide +kernel) n hlo hhi
+    n hlo hhi
 
-set_option maxRecDepth 10000 in
 theorem blk12 (n : ℕ) (hlo : 900 < n) (hhi : n ≤ 950) :
     ∃ p : ℕ, p.Prime ∧ n ^ 3 ≤ p ∧ p ≤ n ^ 3 + n :=
   block (start := 900) (count := 50) [
@@ -229,9 +218,8 @@ theorem blk12 (n : ℕ) (hlo : 900 < n) (hhi : n ≤ 950) :
     812166269, 814780517, 817400399, 820025879, 822656963, 825293717, 827936029, 830584021,
     833237627, 835896917, 838561847, 841232389, 843908647, 846590557, 849278147, 851971411,
     854670371, 857375021]
-    (by decide +kernel) n hlo hhi
+    n hlo hhi
 
-set_option maxRecDepth 10000 in
 theorem blk13 (n : ℕ) (hlo : 950 < n) (hhi : n ≤ 1000) :
     ∃ p : ℕ, p.Prime ∧ n ^ 3 ≤ p ∧ p ≤ n ^ 3 + n :=
   block (start := 950) (count := 50) [
@@ -242,7 +230,7 @@ theorem blk13 (n : ℕ) (hlo : 950 < n) (hhi : n ≤ 1000) :
     949862159, 952763921, 955671653, 958585319, 961504807, 964430287, 967361701, 970299047,
     973242287, 976191497, 979146659, 982107787, 985074919, 988047979, 991026979, 994012009,
     997003043, 1000000007]
-    (by decide +kernel) n hlo hhi
+    n hlo hhi
 
 end OMAW_a216266_H1
 

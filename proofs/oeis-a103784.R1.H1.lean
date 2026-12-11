@@ -1,32 +1,34 @@
 import OMAReductions.R_oeis_a103784_R1
+set_option maxRecDepth 200000 in
+section
 
 namespace OMA.F1A103784
 
 open OMA.S_oeis_a103784
 
 /-- `pr k = q` once `q` is prime and exactly `k - 1` primes lie below it. -/
-theorem pr_val (k q : ℕ) (hq : q.Prime) (hc : Nat.count Nat.Prime q = k - 1) : pr k = q := by
+theorem pr_val (k q : ℕ) (hq : q.Prime := by norm_num) (hc : Nat.count Nat.Prime q = k - 1 := by decide +kernel) : pr k = q := by
   unfold pr
   rw [← hc]
   exact Nat.nth_count hq
 
-theorem pr2 : pr 2 = 3 := pr_val 2 3 (by norm_num) (by decide +kernel)
+theorem pr2 : pr 2 = 3 := pr_val 2 3
 
-theorem pr3 : pr 3 = 5 := pr_val 3 5 (by norm_num) (by decide +kernel)
+theorem pr3 : pr 3 = 5 := pr_val 3 5
 
-theorem pr4 : pr 4 = 7 := pr_val 4 7 (by norm_num) (by decide +kernel)
+theorem pr4 : pr 4 = 7 := pr_val 4 7
 
-theorem pr5 : pr 5 = 11 := pr_val 5 11 (by norm_num) (by decide +kernel)
+theorem pr5 : pr 5 = 11 := pr_val 5 11
 
-theorem pr6 : pr 6 = 13 := pr_val 6 13 (by norm_num) (by decide +kernel)
+theorem pr6 : pr 6 = 13 := pr_val 6 13
 
-theorem pr7 : pr 7 = 17 := pr_val 7 17 (by norm_num) (by decide +kernel)
+theorem pr7 : pr 7 = 17 := pr_val 7 17
 
-theorem pr8 : pr 8 = 19 := pr_val 8 19 (by norm_num) (by decide +kernel)
+theorem pr8 : pr 8 = 19 := pr_val 8 19
 
-theorem pr9 : pr 9 = 23 := pr_val 9 23 (by norm_num) (by decide +kernel)
+theorem pr9 : pr 9 = 23 := pr_val 9 23
 
-theorem pr10 : pr 10 = 29 := pr_val 10 29 (by norm_num) (by decide +kernel)
+theorem pr10 : pr 10 = 29 := pr_val 10 29
 
 theorem pm3 : primorial 3 = 6 := by decide +kernel
 
@@ -46,7 +48,6 @@ theorem pm23 : primorial 23 = 223092870 := by decide +kernel
 
 theorem pm29 : primorial 29 = 6469693230 := by decide +kernel
 
-set_option maxRecDepth 200000 in
 /-- Explicit multipliers `n` (`1, 1, 2, 1, 1, 2, 2, 3, 6` for `k = 2, …, 10`) give primes
 `5, 29, 419, 2309, 30029, 1021019, 19399379, 669278609, 38818159379`. -/
 theorem H1_holds : OMA.R_oeis_a103784_R1.H1 := by
