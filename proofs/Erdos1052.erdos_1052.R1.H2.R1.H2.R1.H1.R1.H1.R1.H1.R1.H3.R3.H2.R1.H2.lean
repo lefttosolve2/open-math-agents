@@ -62,7 +62,7 @@ private def lucasCheck (p g : ℕ) (fs : List (Certified × ℕ)) : Bool :=
   fs.all (fun f => !(residue p g ((p-1)/f.1.val) == 1))
 
 private def certify (p g : ℕ) (fs : List (Certified × ℕ))
-    (h : lucasCheck p g fs = true) : Certified := ⟨p, by
+    (h : lucasCheck p g fs = true := by decide +kernel) : Certified := ⟨p, by
   simp only [lucasCheck, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq,
     List.all_eq_true, Bool.not_eq_true', beq_eq_false_iff_ne] at h
   obtain ⟨⟨⟨hpos,hprod⟩,hpow⟩,hall⟩ := h
@@ -74,7 +74,6 @@ private def certify (p g : ℕ) (fs : List (Certified × ℕ))
   have eq := (Nat.prime_dvd_prime_iff_eq hq z.prop).mp (hq.dvd_of_dvd_pow dv)
   subst q
   exact fun he => hall _ hf ((residue_iff hpos _ _).mpr he)⟩
-
 
 private def p2 : Certified := ⟨2, by decide +kernel⟩
 private def p3 : Certified := ⟨3, by decide +kernel⟩
@@ -131,51 +130,51 @@ private def p52673 : Certified := ⟨52673, by norm_num⟩
 private def p71399 : Certified := ⟨71399, by norm_num⟩
 private def p81307 : Certified := ⟨81307, by norm_num⟩
 private def p82981 : Certified := ⟨82981, by norm_num⟩
-private def p142799 := certify 142799 13 [(p2,1),(p71399,1)] (by decide +kernel)
-private def p161281 := certify 161281 23 [(p2,9),(p3,2),(p5,1),(p7,1)] (by decide +kernel)
-private def p178807 := certify 178807 5 [(p2,1),(p3,1),(p17,1),(p1753,1)] (by decide +kernel)
-private def p192161 := certify 192161 3 [(p2,5),(p5,1),(p1201,1)] (by decide +kernel)
-private def p487843 := certify 487843 2 [(p2,1),(p3,1),(p81307,1)] (by decide +kernel)
-private def p635267 := certify 635267 2 [(p2,1),(p191,1),(p1663,1)] (by decide +kernel)
-private def p647557 := certify 647557 6 [(p2,2),(p3,1),(p7,1),(p13,1),(p593,1)] (by decide +kernel)
-private def p1078081 := certify 1078081 19 [(p2,6),(p3,1),(p5,1),(p1123,1)] (by decide +kernel)
-private def p1896229 := certify 1896229 2 [(p2,2),(p3,2),(p52673,1)] (by decide +kernel)
-private def p1970543 := certify 1970543 10 [(p2,1),(p7,1),(p41,1),(p3433,1)] (by decide +kernel)
-private def p2312809 := certify 2312809 13 [(p2,3),(p3,1),(p29,1),(p3323,1)] (by decide +kernel)
-private def p2686043 := certify 2686043 2 [(p2,1),(p1091,1),(p1231,1)] (by decide +kernel)
-private def p3192151 := certify 3192151 3 [(p2,1),(p3,1),(p5,2),(p13,1),(p1637,1)] (by decide +kernel)
-private def p7921021 := certify 7921021 2 [(p2,2),(p3,1),(p5,1),(p97,1),(p1361,1)] (by decide +kernel)
-private def p62224837 := certify 62224837 2 [(p2,2),(p3,1),(p29,1),(p178807,1)] (by decide +kernel)
-private def p80981939 := certify 80981939 2 [(p2,1),(p83,1),(p487843,1)] (by decide +kernel)
-private def p82762807 := certify 82762807 3 [(p2,1),(p3,1),(p7,1),(p1970543,1)] (by decide +kernel)
-private def p150418409 := certify 150418409 6 [(p2,3),(p7,1),(p2686043,1)] (by decide +kernel)
-private def p316840841 := certify 316840841 6 [(p2,3),(p5,1),(p7921021,1)] (by decide +kernel)
-private def p1278859849 := certify 1278859849 13 [(p2,3),(p3,1),(p7,1),(p47,1),(p149,1),(p1087,1)] (by decide +kernel)
-private def p2483493479 := certify 2483493479 11 [(p2,1),(p389,1),(p3192151,1)] (by decide +kernel)
-private def p6802482877 := certify 6802482877 5 [(p2,2),(p3,1),(p7,1),(p80981939,1)] (by decide +kernel)
-private def p7018307311 := certify 7018307311 6 [(p2,1),(p3,1),(p5,1),(p7,1),(p31,1),(p1078081,1)] (by decide +kernel)
-private def p18533742247 := certify 18533742247 6 [(p2,1),(p3,3),(p181,1),(p1896229,1)] (by decide +kernel)
-private def p34852492511 := certify 34852492511 7 [(p2,1),(p5,1),(p11,1),(p316840841,1)] (by decide +kernel)
-private def p2428334329607 := certify 2428334329607 5 [(p2,1),(p173,1),(p7018307311,1)] (by decide +kernel)
-private def p3637500363131 := certify 3637500363131 2 [(p2,1),(p5,1),(p941,1),(p2707,1),(p142799,1)] (by decide +kernel)
-private def p116503103764643 := certify 116503103764643 2 [(p2,1),(p7,1),(p449,1),(p18533742247,1)] (by decide +kernel)
-private def p1035435153039281 := certify 1035435153039281 3 [(p2,4),(p5,1),(p7,1),(p23,1),(p34759,1),(p2312809,1)] (by decide +kernel)
-private def p52884718602347521 := certify 52884718602347521 13 [(p2,10),(p3,2),(p5,1),(p7,2),(p283,1),(p82762807,1)] (by decide +kernel)
-private def p59649589127497217 := certify 59649589127497217 3 [(p2,9),(p116503103764643,1)] (by decide +kernel)
-private def p375317081677981031 := certify 375317081677981031 7 [(p2,1),(p5,1),(p7,2),(p21977,1),(p34852492511,1)] (by decide +kernel)
-private def p1452417519994576991 := certify 1452417519994576991 11 [(p2,1),(p5,1),(p39929,1),(p3637500363131,1)] (by decide +kernel)
-private def p11619340159956615929 := certify 11619340159956615929 3 [(p2,3),(p1452417519994576991,1)] (by decide +kernel)
-private def p39257233394241687553 := certify 39257233394241687553 5 [(p2,12),(p3,3),(p7,1),(p13,1),(p83,1),(p167,1),(p443,1),(p635267,1)] (by decide +kernel)
-private def p44314553679775148239 := certify 44314553679775148239 3 [(p2,1),(p3,1),(p7,1),(p1019,1),(p1035435153039281,1)] (by decide +kernel)
-private def p8560231469306820683833 := certify 8560231469306820683833 5 [(p2,3),(p3,1),(p41,1),(p1278859849,1),(p6802482877,1)] (by decide +kernel)
-private def p8658565074311022385171 := certify 8658565074311022385171 2 [(p2,1),(p3,1),(p5,1),(p769,1),(p375317081677981031,1)] (by decide +kernel)
-private def p256315378483819457414377 := certify 256315378483819457414377 5 [(p2,3),(p3,1),(p241,1),(p44314553679775148239,1)] (by decide +kernel)
-private def p6507323030553372081125959 := certify 6507323030553372081125959 3 [(p2,1),(p3,1),(p17,1),(p29,1),(p1399,1),(p647557,1),(p2428334329607,1)] (by decide +kernel)
-private def p7771646317471635593256655841281 := certify 7771646317471635593256655841281 13 [(p2,11),(p3,2),(p5,1),(p7,1),(p47,1),(p256315378483819457414377,1)] (by decide +kernel)
-private def p200124615191081898173937731774136911189 := certify 200124615191081898173937731774136911189 2 [(p2,2),(p157,1),(p787,1),(p62224837,1),(p6507323030553372081125959,1)] (by decide +kernel)
-private def p328516339886958171419482857961643272193 := certify 328516339886958171419482857961643272193 3 [(p2,11),(p7,1),(p373,1),(p2129,1),(p2483493479,1),(p11619340159956615929,1)] (by decide +kernel)
-private def p12914340854285079433782775726161803964147713 := certify 12914340854285079433782775726161803964147713 3 [(p2,11),(p7,1),(p8431,1),(p82981,1),(p150418409,1),(p8560231469306820683833,1)] (by decide +kernel)
-private def p229129451218312636212271855141890456413162628857895305855807471764733953 := certify 229129451218312636212271855141890456413162628857895305855807471764733953 19 [(p2,15),(p3,1),(p7,1),(p192161,1),(p8658565074311022385171,1),(p200124615191081898173937731774136911189,1)] (by decide +kernel)
+private def p142799 := certify 142799 13 [(p2,1),(p71399,1)]
+private def p161281 := certify 161281 23 [(p2,9),(p3,2),(p5,1),(p7,1)]
+private def p178807 := certify 178807 5 [(p2,1),(p3,1),(p17,1),(p1753,1)]
+private def p192161 := certify 192161 3 [(p2,5),(p5,1),(p1201,1)]
+private def p487843 := certify 487843 2 [(p2,1),(p3,1),(p81307,1)]
+private def p635267 := certify 635267 2 [(p2,1),(p191,1),(p1663,1)]
+private def p647557 := certify 647557 6 [(p2,2),(p3,1),(p7,1),(p13,1),(p593,1)]
+private def p1078081 := certify 1078081 19 [(p2,6),(p3,1),(p5,1),(p1123,1)]
+private def p1896229 := certify 1896229 2 [(p2,2),(p3,2),(p52673,1)]
+private def p1970543 := certify 1970543 10 [(p2,1),(p7,1),(p41,1),(p3433,1)]
+private def p2312809 := certify 2312809 13 [(p2,3),(p3,1),(p29,1),(p3323,1)]
+private def p2686043 := certify 2686043 2 [(p2,1),(p1091,1),(p1231,1)]
+private def p3192151 := certify 3192151 3 [(p2,1),(p3,1),(p5,2),(p13,1),(p1637,1)]
+private def p7921021 := certify 7921021 2 [(p2,2),(p3,1),(p5,1),(p97,1),(p1361,1)]
+private def p62224837 := certify 62224837 2 [(p2,2),(p3,1),(p29,1),(p178807,1)]
+private def p80981939 := certify 80981939 2 [(p2,1),(p83,1),(p487843,1)]
+private def p82762807 := certify 82762807 3 [(p2,1),(p3,1),(p7,1),(p1970543,1)]
+private def p150418409 := certify 150418409 6 [(p2,3),(p7,1),(p2686043,1)]
+private def p316840841 := certify 316840841 6 [(p2,3),(p5,1),(p7921021,1)]
+private def p1278859849 := certify 1278859849 13 [(p2,3),(p3,1),(p7,1),(p47,1),(p149,1),(p1087,1)]
+private def p2483493479 := certify 2483493479 11 [(p2,1),(p389,1),(p3192151,1)]
+private def p6802482877 := certify 6802482877 5 [(p2,2),(p3,1),(p7,1),(p80981939,1)]
+private def p7018307311 := certify 7018307311 6 [(p2,1),(p3,1),(p5,1),(p7,1),(p31,1),(p1078081,1)]
+private def p18533742247 := certify 18533742247 6 [(p2,1),(p3,3),(p181,1),(p1896229,1)]
+private def p34852492511 := certify 34852492511 7 [(p2,1),(p5,1),(p11,1),(p316840841,1)]
+private def p2428334329607 := certify 2428334329607 5 [(p2,1),(p173,1),(p7018307311,1)]
+private def p3637500363131 := certify 3637500363131 2 [(p2,1),(p5,1),(p941,1),(p2707,1),(p142799,1)]
+private def p116503103764643 := certify 116503103764643 2 [(p2,1),(p7,1),(p449,1),(p18533742247,1)]
+private def p1035435153039281 := certify 1035435153039281 3 [(p2,4),(p5,1),(p7,1),(p23,1),(p34759,1),(p2312809,1)]
+private def p52884718602347521 := certify 52884718602347521 13 [(p2,10),(p3,2),(p5,1),(p7,2),(p283,1),(p82762807,1)]
+private def p59649589127497217 := certify 59649589127497217 3 [(p2,9),(p116503103764643,1)]
+private def p375317081677981031 := certify 375317081677981031 7 [(p2,1),(p5,1),(p7,2),(p21977,1),(p34852492511,1)]
+private def p1452417519994576991 := certify 1452417519994576991 11 [(p2,1),(p5,1),(p39929,1),(p3637500363131,1)]
+private def p11619340159956615929 := certify 11619340159956615929 3 [(p2,3),(p1452417519994576991,1)]
+private def p39257233394241687553 := certify 39257233394241687553 5 [(p2,12),(p3,3),(p7,1),(p13,1),(p83,1),(p167,1),(p443,1),(p635267,1)]
+private def p44314553679775148239 := certify 44314553679775148239 3 [(p2,1),(p3,1),(p7,1),(p1019,1),(p1035435153039281,1)]
+private def p8560231469306820683833 := certify 8560231469306820683833 5 [(p2,3),(p3,1),(p41,1),(p1278859849,1),(p6802482877,1)]
+private def p8658565074311022385171 := certify 8658565074311022385171 2 [(p2,1),(p3,1),(p5,1),(p769,1),(p375317081677981031,1)]
+private def p256315378483819457414377 := certify 256315378483819457414377 5 [(p2,3),(p3,1),(p241,1),(p44314553679775148239,1)]
+private def p6507323030553372081125959 := certify 6507323030553372081125959 3 [(p2,1),(p3,1),(p17,1),(p29,1),(p1399,1),(p647557,1),(p2428334329607,1)]
+private def p7771646317471635593256655841281 := certify 7771646317471635593256655841281 13 [(p2,11),(p3,2),(p5,1),(p7,1),(p47,1),(p256315378483819457414377,1)]
+private def p200124615191081898173937731774136911189 := certify 200124615191081898173937731774136911189 2 [(p2,2),(p157,1),(p787,1),(p62224837,1),(p6507323030553372081125959,1)]
+private def p328516339886958171419482857961643272193 := certify 328516339886958171419482857961643272193 3 [(p2,11),(p7,1),(p373,1),(p2129,1),(p2483493479,1),(p11619340159956615929,1)]
+private def p12914340854285079433782775726161803964147713 := certify 12914340854285079433782775726161803964147713 3 [(p2,11),(p7,1),(p8431,1),(p82981,1),(p150418409,1),(p8560231469306820683833,1)]
+private def p229129451218312636212271855141890456413162628857895305855807471764733953 := certify 229129451218312636212271855141890456413162628857895305855807471764733953 19 [(p2,15),(p3,1),(p7,1),(p192161,1),(p8658565074311022385171,1),(p200124615191081898173937731774136911189,1)]
 
 private def certificate : List (Certified × ℕ) := [(p10753,283),
   (p17921,29),

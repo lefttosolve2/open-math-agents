@@ -1,5 +1,7 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1_H2_R2_H1_R1_H4_R3
 import Mathlib
+set_option maxRecDepth 100000 in
+section
 
 /-!
 Step Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H2.R1.H4.R1.H4.R1.H2.R1.H2.R2.H1.R1.H4.R3.H1.
@@ -111,8 +113,8 @@ theorem facts_of {n d : ℕ} (good : Erdos1052.IsUnitaryPerfect n)
     exact dv
 
 /-- A divisor r = 2 mod 3 of X, prime to 2, 5 and 53, gives a simple prime s = 2 mod 3 next to 5. -/
-theorem kill3 {P : ℕ → Prop} {X : ℕ} (hF : Facts P X) (h5 : P 5) (r : ℕ) (hr : r ∣ X)
-    (r3 : r % 3 = 2) (r2 : r % 2 = 1) (r5 : r % 5 ≠ 0) (r53 : r % 53 ≠ 0) : False := by
+theorem kill3 {P : ℕ → Prop} {X : ℕ} (hF : Facts P X) (h5 : P 5) (r : ℕ) (hr : r ∣ X := by decide +kernel)
+    (r3 : r % 3 = 2 := by decide +kernel) (r2 : r % 2 = 1 := by decide +kernel) (r5 : r % 5 ≠ 0 := by decide +kernel) (r53 : r % 53 ≠ 0 := by decide +kernel) : False := by
   obtain ⟨s, sp, sd, s3⟩ := exists_prime_mod3 r r3
   have s2 : s ≠ 2 := by
     rintro rfl
@@ -170,34 +172,25 @@ theorem pr_4549 : Nat.Prime 4549 := by norm_num
 
 theorem pr_11587 : Nat.Prime 11587 := by norm_num
 
-set_option maxRecDepth 100000 in
 theorem pr_23173 : Nat.Prime 23173 := by norm_num
 
-set_option maxRecDepth 100000 in
 theorem pr_23633 : Nat.Prime 23633 := by norm_num
 
-set_option maxRecDepth 100000 in
 theorem pr_58309 : Nat.Prime 58309 := by norm_num
 
-set_option maxRecDepth 100000 in
 theorem pr_94531 : Nat.Prime 94531 := by norm_num
 
-set_option maxRecDepth 100000 in
 theorem pr_189061 : Nat.Prime 189061 := by norm_num
 
-set_option maxRecDepth 100000 in
 theorem pr_263191 : Nat.Prime 263191 := by norm_num
 
-set_option maxRecDepth 100000 in
 theorem pr_526381 : Nat.Prime 526381 := by norm_num
 
 theorem cls_5 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 5) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 41 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 41
 
 theorem cls_7 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 7) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 29 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 29
 
 theorem cls_9 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 9) + 1)) : False := by
   have h109 := hF.1 109 pr_109 (by decide) (by decide +kernel)
@@ -209,112 +202,88 @@ theorem cls_11 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 11) + 1)) : False := b
   exact hF.2.2.2.1 199 5 h199 (by decide) pr_5 (by decide) (by decide) (by decide +kernel)
 
 theorem cls_13 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 13) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1613 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1613
 
 theorem cls_17 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 17) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 137 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 137
 
 theorem cls_19 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 19) + 1)) : False := by
   have h229 := hF.1 229 pr_229 (by decide) (by decide +kernel)
   exact hF.2.2.2.2 229 5 h229 (by decide) pr_5 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
 
 theorem cls_23 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 23) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1013 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1013
 
 theorem cls_29 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 29) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 107367629 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 107367629
 
 theorem cls_31 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 31) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 8681 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 8681
 
 theorem cls_37 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 37) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 149 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 149
 
 theorem cls_41 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 41) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 10169 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 10169
 
 theorem cls_43 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 43) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 173 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 173
 
 theorem cls_47 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 47) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 3761 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 3761
 
 theorem cls_53 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 53) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 586477649 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 586477649
 
 theorem cls_59 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 59) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1181 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1181
 
 theorem cls_61 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 61) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1709 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1709
 
 theorem cls_67 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 67) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 269 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 269
 
 theorem cls_71 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 71) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 569 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 569
 
 theorem cls_73 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 73) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 293 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 293
 
 theorem cls_79 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 79) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 317 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 317
 
 theorem cls_83 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 83) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 46202197673 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 46202197673
 
 theorem cls_89 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 89) + 1)) : False := by
   have h1069 := hF.1 1069 pr_1069 (by decide) (by decide +kernel)
   exact hF.2.2.2.2 1069 5 h1069 (by decide) pr_5 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
 
 theorem cls_97 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 97) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 389 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 389
 
 theorem cls_101 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 101) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 809 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 809
 
 theorem cls_103 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 103) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 41201 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 41201
 
 theorem cls_107 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 107) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 857 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 857
 
 theorem cls_109 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 109) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5669 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5669
 
 theorem cls_113 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 113) + 1)) : False := by
   have h58309 := hF.1 58309 pr_58309 (by decide) (by decide +kernel)
   exact hF.2.2.2.2 58309 5 h58309 (by decide) pr_5 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
 
 theorem cls_127 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 127) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 509 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 509
 
 theorem cls_131 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 131) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 269665073 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 269665073
 
 theorem cls_137 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 137) + 1)) : False := by
   have h189061 := hF.1 189061 pr_189061 (by decide) (by decide +kernel)
@@ -323,444 +292,335 @@ theorem cls_137 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 137) + 1)) : False :=
   exact hF.2.2.2.1 23633 3 h23633 (by decide) pr_3 (by decide) (by decide) (by decide +kernel)
 
 theorem cls_139 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 139) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 557 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 557
 
 theorem cls_149 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 149) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 12961064789 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 12961064789
 
 theorem cls_151 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 151) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 130530323901899210670077 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 130530323901899210670077
 
 theorem cls_157 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 157) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2203942033439148343973 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2203942033439148343973
 
 theorem cls_163 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 163) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 653 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 653
 
 theorem cls_167 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 167) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 27395325377910797 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 27395325377910797
 
 theorem cls_173 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 173) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 13625405957 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 13625405957
 
 theorem cls_179 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 179) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 31815461 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 31815461
 
 theorem cls_181 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 181) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 9413 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 9413
 
 theorem cls_191 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 191) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 3821 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 3821
 
 theorem cls_193 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 193) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 773 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 773
 
 theorem cls_197 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 197) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 51480369709170501304394118553664009 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 51480369709170501304394118553664009
 
 theorem cls_199 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 199) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 797 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 797
 
 theorem cls_211 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 211) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 95110361 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 95110361
 
 theorem cls_223 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 223) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 11597 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 11597
 
 theorem cls_227 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 227) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 83132849 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 83132849
 
 theorem cls_229 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 229) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 33074236421 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 33074236421
 
 theorem cls_233 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 233) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 3108221 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 3108221
 
 theorem cls_239 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 239) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 77852679293 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 77852679293
 
 theorem cls_241 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 241) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 15594629 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 15594629
 
 theorem cls_251 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 251) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5021 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5021
 
 theorem cls_257 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 257) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 360197837 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 360197837
 
 theorem cls_263 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 263) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 731141 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 731141
 
 theorem cls_269 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 269) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2153 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2153
 
 theorem cls_271 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 271) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 3477396520339709531699943780276325113101 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 3477396520339709531699943780276325113101
 
 theorem cls_277 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 277) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1109 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1109
 
 theorem cls_281 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 281) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 91568909 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 91568909
 
 theorem cls_293 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 293) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5861 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5861
 
 theorem cls_307 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 307) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1229 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1229
 
 theorem cls_311 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 311) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 6221 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 6221
 
 theorem cls_313 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 313) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 42569 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 42569
 
 theorem cls_317 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 317) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 344759057 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 344759057
 
 theorem cls_331 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 331) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 589181 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 589181
 
 theorem cls_337 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 337) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5393 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5393
 
 theorem cls_347 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 347) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2777 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2777
 
 theorem cls_349 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 349) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 763613 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 763613
 
 theorem cls_353 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 353) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 541028249071570661 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 541028249071570661
 
 theorem cls_359 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 359) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 195352923041 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 195352923041
 
 theorem cls_367 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 367) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 92525303484856757 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 92525303484856757
 
 theorem cls_373 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 373) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1493 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1493
 
 theorem cls_379 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 379) + 1)) : False := by
   have h4549 := hF.1 4549 pr_4549 (by decide) (by decide +kernel)
   exact hF.2.2.2.1 4549 5 h4549 (by decide) pr_5 (by decide) (by decide) (by decide +kernel)
 
 theorem cls_383 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 383) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 42937449997563729850241 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 42937449997563729850241
 
 theorem cls_389 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 389) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 17117 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 17117
 
 theorem cls_397 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 397) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 11117 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 11117
 
 theorem cls_401 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 401) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 3209 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 3209
 
 theorem cls_409 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 409) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1637 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1637
 
 theorem cls_419 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 419) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 53633 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 53633
 
 theorem cls_421 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 421) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 31142213 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 31142213
 
 theorem cls_431 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 431) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 91373 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 91373
 
 theorem cls_433 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 433) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1733 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1733
 
 theorem cls_439 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 439) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 44210591644829 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 44210591644829
 
 theorem cls_449 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 449) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 3593 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 3593
 
 theorem cls_457 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 457) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 6196333979234679466021864314534473 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 6196333979234679466021864314534473
 
 theorem cls_461 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 461) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 14753 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 14753
 
 theorem cls_463 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 463) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 16694937341 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 16694937341
 
 theorem cls_467 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 467) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 13453337 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 13453337
 
 theorem cls_479 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 479) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 9148411421 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 9148411421
 
 theorem cls_487 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 487) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1949 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1949
 
 theorem cls_491 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 491) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 3929 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 3929
 
 theorem cls_499 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 499) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1997 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1997
 
 theorem cls_503 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 503) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 10061 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 10061
 
 theorem cls_509 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 509) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4073 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4073
 
 theorem cls_521 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 521) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 16673 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 16673
 
 theorem cls_523 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 523) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 8369 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 8369
 
 theorem cls_541 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 541) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1281089 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1281089
 
 theorem cls_547 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 547) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 67887077 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 67887077
 
 theorem cls_557 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 557) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 91441702997 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 91441702997
 
 theorem cls_563 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 563) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 51797 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 51797
 
 theorem cls_569 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 569) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 257189 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 257189
 
 theorem cls_571 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 571) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 94600997 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 94600997
 
 theorem cls_577 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 577) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2309 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2309
 
 theorem cls_587 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 587) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2434616217281 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2434616217281
 
 theorem cls_593 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 593) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 23360190343863455255753897 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 23360190343863455255753897
 
 theorem cls_599 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 599) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4793 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4793
 
 theorem cls_601 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 601) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 322191336498946329196503049475322564558677154558189688098324958943433876457693205092709 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 322191336498946329196503049475322564558677154558189688098324958943433876457693205092709
 
 theorem cls_607 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 607) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 6391568743817 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 6391568743817
 
 theorem cls_613 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 613) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 17458241 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 17458241
 
 theorem cls_617 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 617) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 86381 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 86381
 
 theorem cls_619 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 619) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2477 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2477
 
 theorem cls_631 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 631) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 328121 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 328121
 
 theorem cls_641 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 641) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 62248793 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 62248793
 
 theorem cls_643 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 643) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5926025872693688636842717229 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5926025872693688636842717229
 
 theorem cls_647 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 647) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 9679121 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 9679121
 
 theorem cls_659 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 659) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5273 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5273
 
 theorem cls_661 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 661) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 93405283373 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 93405283373
 
 theorem cls_673 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 673) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2693 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2693
 
 theorem cls_677 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 677) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5417 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5417
 
 theorem cls_683 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 683) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4247404264818657138999305956174050798533446150193040233 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4247404264818657138999305956174050798533446150193040233
 
 theorem cls_691 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 691) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 11057 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 11057
 
 theorem cls_701 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 701) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4846812462461 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4846812462461
 
 theorem cls_709 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 709) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2837 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2837
 
 theorem cls_719 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 719) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 980996410232957 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 980996410232957
 
 theorem cls_727 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 727) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2909 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2909
 
 theorem cls_733 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 733) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 627449 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 627449
 
 theorem cls_739 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 739) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2957 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2957
 
 theorem cls_743 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 743) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 260683037 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 260683037
 
 theorem cls_751 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 751) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 195074519591093 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 195074519591093
 
 theorem cls_757 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 757) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 83940354459118810481 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 83940354459118810481
 
 theorem cls_761 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 761) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1567661 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1567661
 
 theorem cls_769 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 769) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1508116661 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1508116661
 
 theorem cls_773 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 773) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 961613 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 961613
 
 theorem cls_787 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 787) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 14121929 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 14121929
 
 theorem cls_797 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 797) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2097515909 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2097515909
 
 theorem cls_809 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 809) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 6473 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 6473
 
 theorem cls_811 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 811) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5336381 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5336381
 
 theorem cls_821 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 821) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 356378849959441965290887469317261822121 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 356378849959441965290887469317261822121
 
 theorem cls_823 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 823) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 924509587369596772157 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 924509587369596772157
 
 theorem cls_827 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 827) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 36389 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 36389
 
 theorem cls_829 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 829) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 12624459932825972330038421 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 12624459932825972330038421
 
 theorem cls_839 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 839) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5564249 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5564249
 
 theorem cls_849 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 849) + 1)) : False := by
   have h526381 := hF.1 526381 pr_526381 (by decide) (by decide +kernel)
@@ -769,512 +629,385 @@ theorem cls_849 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 849) + 1)) : False :=
   exact hF.2.2.2.1 197 3 h197 (by decide) pr_3 (by decide) (by decide) (by decide +kernel)
 
 theorem cls_853 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 853) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 3413 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 3413
 
 theorem cls_857 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 857) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 6871169125116761 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 6871169125116761
 
 theorem cls_859 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 859) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 18970157 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 18970157
 
 theorem cls_863 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 863) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 46619255366962328167412700221 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 46619255366962328167412700221
 
 theorem cls_877 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 877) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 8045864609 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 8045864609
 
 theorem cls_881 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 881) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 292493 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 292493
 
 theorem cls_883 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 883) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 3533 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 3533
 
 theorem cls_887 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 887) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 154247171201 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 154247171201
 
 theorem cls_907 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 907) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 267301538121080056247956934369 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 267301538121080056247956934369
 
 theorem cls_911 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 911) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 29153 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 29153
 
 theorem cls_919 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 919) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 3677 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 3677
 
 theorem cls_929 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 929) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 7433 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 7433
 
 theorem cls_937 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 937) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 802073 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 802073
 
 theorem cls_941 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 941) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 3383837 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 3383837
 
 theorem cls_947 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 947) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 189401 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 189401
 
 theorem cls_953 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 953) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2809306768001 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2809306768001
 
 theorem cls_967 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 967) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 328781 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 328781
 
 theorem cls_971 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 971) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 19421 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 19421
 
 theorem cls_977 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 977) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 415313933724293297909 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 415313933724293297909
 
 theorem cls_991 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 991) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 27749 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 27749
 
 theorem cls_997 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 997) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 3989 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 3989
 
 theorem cls_1009 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1009) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1291942943772106529500099325194662891337468227487983754043873 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1291942943772106529500099325194662891337468227487983754043873
 
 theorem cls_1013 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1013) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 33449261 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 33449261
 
 theorem cls_1019 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1019) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 223030353552686687144432969 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 223030353552686687144432969
 
 theorem cls_1031 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1031) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 32993 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 32993
 
 theorem cls_1033 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1033) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4133 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4133
 
 theorem cls_1039 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1039) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4157 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4157
 
 theorem cls_1049 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1049) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4640777 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4640777
 
 theorem cls_1051 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1051) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 92489 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 92489
 
 theorem cls_1061 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1061) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 49459577 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 49459577
 
 theorem cls_1063 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1063) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4253 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4253
 
 theorem cls_1069 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1069) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 9900693519731369541341 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 9900693519731369541341
 
 theorem cls_1087 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1087) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4349 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4349
 
 theorem cls_1091 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1091) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2070456161 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2070456161
 
 theorem cls_1093 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1093) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4373 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4373
 
 theorem cls_1097 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1097) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 114089 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 114089
 
 theorem cls_1103 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1103) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 525029 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 525029
 
 theorem cls_1109 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1109) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 115337 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 115337
 
 theorem cls_1117 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1117) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 71514809 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 71514809
 
 theorem cls_1123 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1123) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4493 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4493
 
 theorem cls_1129 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1129) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4517 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4517
 
 theorem cls_1151 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1151) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 36833 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 36833
 
 theorem cls_1153 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1153) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 109361035361 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 109361035361
 
 theorem cls_1163 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1163) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 37217 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 37217
 
 theorem cls_1171 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1171) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2384970647060589977 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2384970647060589977
 
 theorem cls_1181 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1181) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1369961 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1369961
 
 theorem cls_1187 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1187) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 9497 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 9497
 
 theorem cls_1193 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1193) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 55665356141 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 55665356141
 
 theorem cls_1201 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1201) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2786321 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 2786321
 
 theorem cls_1213 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1213) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 25893760589 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 25893760589
 
 theorem cls_1217 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1217) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 101979207156581 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 101979207156581
 
 theorem cls_1223 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1223) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 68489 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 68489
 
 theorem cls_1229 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1229) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 9833 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 9833
 
 theorem cls_1231 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1231) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 34469 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 34469
 
 theorem cls_1237 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1237) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 601825241 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 601825241
 
 theorem cls_1249 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1249) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 529577 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 529577
 
 theorem cls_1259 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1259) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 28277141 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 28277141
 
 theorem cls_1277 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1277) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 858916543349369 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 858916543349369
 
 theorem cls_1279 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1279) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4290691997 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4290691997
 
 theorem cls_1283 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1283) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 790966569629 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 790966569629
 
 theorem cls_1289 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1289) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 10313 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 10313
 
 theorem cls_1291 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1291) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5024694586458429351986046167371826130316951956646312584533 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5024694586458429351986046167371826130316951956646312584533
 
 theorem cls_1297 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1297) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5189 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5189
 
 theorem cls_1301 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1301) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 947129 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 947129
 
 theorem cls_1303 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1303) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 67757 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 67757
 
 theorem cls_1307 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1307) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 684869 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 684869
 
 theorem cls_1319 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1319) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 28736963309 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 28736963309
 
 theorem cls_1321 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1321) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 57179215517 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 57179215517
 
 theorem cls_1327 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1327) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5309 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5309
 
 theorem cls_1361 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1361) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 157877 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 157877
 
 theorem cls_1367 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1367) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 35427173 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 35427173
 
 theorem cls_1373 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1373) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 123906905264936191900371461 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 123906905264936191900371461
 
 theorem cls_1381 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1381) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 963517740819081137 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 963517740819081137
 
 theorem cls_1399 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1399) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1163969 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1163969
 
 theorem cls_1409 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1409) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 11273 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 11273
 
 theorem cls_1423 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1423) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5693 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5693
 
 theorem cls_1427 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1427) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 713501 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 713501
 
 theorem cls_1429 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1429) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5717 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5717
 
 theorem cls_1433 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1433) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 44461655778705001209464244077 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 44461655778705001209464244077
 
 theorem cls_1439 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1439) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 564089 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 564089
 
 theorem cls_1447 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1447) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4913817247313447742761 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4913817247313447742761
 
 theorem cls_1451 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1451) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 133493 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 133493
 
 theorem cls_1453 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1453) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5813 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5813
 
 theorem cls_1459 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1459) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 30277164043193 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 30277164043193
 
 theorem cls_1471 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1471) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 23537 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 23537
 
 theorem cls_1481 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1481) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 3424073 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 3424073
 
 theorem cls_1483 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1483) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 88843448429056637 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 88843448429056637
 
 theorem cls_1487 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1487) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 11897 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 11897
 
 theorem cls_1489 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1489) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 59561 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 59561
 
 theorem cls_1493 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1493) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 47777 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 47777
 
 theorem cls_1499 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1499) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 36123396542237915182866917 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 36123396542237915182866917
 
 theorem cls_1511 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1511) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 9424274631762648958808967056572535480431546338142987161335979733211918841293012382084001024020378494187858025100118117899898039853874812153896378034254214035708316419250325394335094739437257088320584038756162386187020687723724307982926488016825055884663263047807937462560029936048885656181750857964117241040866671298880352839166963823487830353901264101393787879658227593268150865417340236937898156766269275544957 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 9424274631762648958808967056572535480431546338142987161335979733211918841293012382084001024020378494187858025100118117899898039853874812153896378034254214035708316419250325394335094739437257088320584038756162386187020687723724307982926488016825055884663263047807937462560029936048885656181750857964117241040866671298880352839166963823487830353901264101393787879658227593268150865417340236937898156766269275544957
 
 theorem cls_1543 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1543) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 6173 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 6173
 
 theorem cls_1549 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1549) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 6197 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 6197
 
 theorem cls_1567 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1567) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 6269 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 6269
 
 theorem cls_1571 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1571) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 691241 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 691241
 
 theorem cls_1579 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1579) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 6317 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 6317
 
 theorem cls_1597 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1597) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 6389 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 6389
 
 theorem cls_1601 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1601) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 12809 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 12809
 
 theorem cls_1607 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1607) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 668513 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 668513
 
 theorem cls_1609 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1609) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5702297 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 5702297
 
 theorem cls_1619 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1619) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 12953 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 12953
 
 theorem cls_1627 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1627) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 45557 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 45557
 
 theorem cls_1657 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1657) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 26513 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 26513
 
 theorem cls_1663 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1663) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 6653 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 6653
 
 theorem cls_1697 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1697) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 13577 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 13577
 
 theorem cls_1699 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1699) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 67961 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 67961
 
 theorem cls_1709 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1709) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 143081085509489246955773181518770172477 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 143081085509489246955773181518770172477
 
 theorem cls_1721 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1721) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 96377 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 96377
 
 theorem cls_1733 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1733) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 154645367950011334243414460732370584024119413852837011961074003950277292354520807421846765232030906011665966754515340670410660912399533535424346342119319458329320145960328406253879315318713451779820947579310705824228465959369447855979095193350118612265452902110913466470806571832667623224366656070510023211801252924151044779919476444836403113164742625599711318426446726866761727005151866149273570836962763534559466871373021446949544704808139361088157773517016689497253552139605819607737 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 154645367950011334243414460732370584024119413852837011961074003950277292354520807421846765232030906011665966754515340670410660912399533535424346342119319458329320145960328406253879315318713451779820947579310705824228465959369447855979095193350118612265452902110913466470806571832667623224366656070510023211801252924151044779919476444836403113164742625599711318426446726866761727005151866149273570836962763534559466871373021446949544704808139361088157773517016689497253552139605819607737
 
 theorem cls_1747 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1747) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 27953 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 27953
 
 theorem cls_1753 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1753) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 7013 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 7013
 
 theorem cls_1777 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1777) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 7109 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 7109
 
 theorem cls_1783 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1783) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1889981 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1889981
 
 theorem cls_1787 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1787) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 264375929 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 264375929
 
 theorem cls_1789 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1789) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 49437032789 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 49437032789
 
 theorem cls_1811 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1811) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 14489 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 14489
 
 theorem cls_1823 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1823) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 58337 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 58337
 
 theorem cls_1831 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1831) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 95213 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 95213
 
 theorem cls_1847 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1847) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 125597 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 125597
 
 theorem cls_1861 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1861) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1152455574353 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1152455574353
 
 theorem cls_1867 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1867) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4382669950152869 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 4382669950152869
 
 theorem cls_1871 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1871) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1502718062508964750742788380740008792272513900926961080265393963047862962920160864992552187410634642159268960885477834671665680369888434492512891170489925820674101878337939746725200314632726420570943709684044617374275810103424991150000296297495571082871669451978346234173411587843159053647839832160176924389218562002820238941633040712770875541928964466255641716852072950625930557339926179211630429578339821114255238744456182837688437783773230355223349473736561795802475569024325609576437384521936609779813356280187253812222533657807661203797728265041720156089 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1502718062508964750742788380740008792272513900926961080265393963047862962920160864992552187410634642159268960885477834671665680369888434492512891170489925820674101878337939746725200314632726420570943709684044617374275810103424991150000296297495571082871669451978346234173411587843159053647839832160176924389218562002820238941633040712770875541928964466255641716852072950625930557339926179211630429578339821114255238744456182837688437783773230355223349473736561795802475569024325609576437384521936609779813356280187253812222533657807661203797728265041720156089
 
 theorem cls_1873 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1873) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 877650341 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 877650341
 
 theorem cls_1879 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1879) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 7517 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 7517
 
 theorem cls_1889 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1889) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 30979601 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 30979601
 
 theorem cls_1907 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1907) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 948679334770882116578007929 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 948679334770882116578007929
 
 theorem cls_1931 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1931) + 1)) : False := by
   have h23173 := hF.1 23173 pr_23173 (by decide) (by decide +kernel)
@@ -1283,28 +1016,22 @@ theorem cls_1931 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1931) + 1)) : False 
   exact hF.2.2.2.1 2897 3 h2897 (by decide) pr_3 (by decide) (by decide) (by decide +kernel)
 
 theorem cls_1933 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1933) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 12195249347332865857250224356329 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 12195249347332865857250224356329
 
 theorem cls_1951 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1951) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 54629 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 54629
 
 theorem cls_1959 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1959) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 116673471615955250495594573135811240886324188129761242915544029656699856458302557265416070842833803773721563973361830433807413 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 116673471615955250495594573135811240886324188129761242915544029656699856458302557265416070842833803773721563973361830433807413
 
 theorem cls_1973 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1973) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 6314120873 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 6314120873
 
 theorem cls_1987 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1987) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 7949 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 7949
 
 theorem cls_1993 (P : ℕ → Prop) (hF : Facts P (2 ^ (2 * 1993) + 1)) : False := by
-  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1299437 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact kill3 hF (hF.1 5 pr_5 (by decide) (by decide +kernel)) 1299437
 
 end OMA.P_E1052_z53
 

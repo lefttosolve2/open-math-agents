@@ -1,4 +1,8 @@
 import OMAStatements.S_mo_180299
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 10000 in
+section
 
 open OMA.S_mo_180299
 namespace OMA.Mo180299
@@ -65,11 +69,7 @@ private def nbr : X → List X := ![
   [12,39,57],
   [54,55,56]]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem symCert : ∀ u v : X, v ∈ nbr u → u ∈ nbr v := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem loopCert : ∀ u : X, u ∉ nbr u := by decide +kernel
 private def G : SimpleGraph X where
   Adj a b := b ∈ nbr a
@@ -77,8 +77,6 @@ private def G : SimpleGraph X where
   loopless := ⟨loopCert⟩
 private instance : DecidableRel G.Adj := fun a b => inferInstanceAs (Decidable (b ∈ nbr a))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem degree_eq {n : ℕ} (H : SimpleGraph (Fin n)) [DecidableRel H.Adj] (v : Fin n) :
     degree H v = ((Finset.univ : Finset (Fin n)).filter (H.Adj v)).card := by
   unfold degree
@@ -86,8 +84,6 @@ private theorem degree_eq {n : ℕ} (H : SimpleGraph (Fin n)) [DecidableRel H.Ad
   ext j
   simp
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem deg : ∀ v, degree G v = 3 := by
   intro v
   rw [degree_eq]
@@ -95,19 +91,9 @@ private theorem deg : ∀ v, degree G v = 3 := by
 
 private def vertices : List X := List.finRange 58
 private def order : List X := [57,54,55,56] ++ List.ofFn (fun i : Fin 54 => (⟨i.val, by omega⟩ : X))
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-private theorem order_C : ∀ x : X, x ∈ order := by decide +kernel
-
 private abbrev Deletion (a b : X) := {v : X // v ≠ a ∧ v ≠ b}
 private def root (a b : X) : X := if a ≠ 0 ∧ b ≠ 0 then 0 else if a ≠ 1 ∧ b ≠ 1 then 1 else 2
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem rootOK : ∀ a b : X, root a b ≠ a ∧ root a b ≠ b := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-private theorem rootSpec : ∀ a b : X, root a b = 0 ∨ root a b = 1 ∨ root a b = 2 := by decide +kernel
-
 private def fanTable : X → (List X × List X × List X) := ![
   ([], [], []),
   ([], [], []),
@@ -174,8 +160,6 @@ private def free (U V W : List X) : Prop := apart U V ∧ apart U W ∧ apart V 
 private instance (U V W : List X) : Decidable (free U V W) := by unfold free; infer_instance
 private def safe (a b : X) (L : List X) : Prop := a ∉ L ∧ b ∉ L
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem avoid (a b : X) (U V W : List X) (h : free U V W) :
     safe a b U ∨ safe a b V ∨ safe a b W := by
   classical
@@ -193,8 +177,6 @@ private theorem avoid (a b : X) (U V W : List X) (h : free U V W) :
     | exact (h.2.2 _ ha' ha'').elim
     | exact (h.2.2 _ hb' hb'').elim
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem chainReach {a b x y : X} {hx : x ≠ a ∧ x ≠ b} {hy : y ≠ a ∧ y ≠ b}
     (L : List X) (hL : (x :: (L ++ [y])).IsChain G.Adj) (hs : safe a b L) :
       (G.induce {v | v ≠ a ∧ v ≠ b}).Reachable ⟨x,hx⟩ ⟨y,hy⟩ := by
@@ -208,16 +190,12 @@ private theorem chainReach {a b x y : X} {hx : x ≠ a ∧ x ≠ b} {hy : y ≠ 
     exact (SimpleGraph.Adj.reachable (G := G.induce {v | v ≠ a ∧ v ≠ b})
       (u := ⟨x,hx⟩) (v := ⟨z,hz⟩) he.1).trans (ih he.2 hh)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem fanOK : ∀ x : X, x ≠ 0 ∧ x ≠ 1 ∧ x ≠ 2 →
     let (U,V,W) := fanTable x
     free U V W ∧ U.getLast? = some 0 ∧ V.getLast? = some 1 ∧ W.getLast? = some 2 ∧
       (x::U).IsChain G.Adj ∧ (x::V).IsChain G.Adj ∧ (x::W).IsChain G.Adj := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem tailDecomp {s : List X} {y : X} (h : s.getLast? = some y) : ∃ L, s = L ++ [y] := by
   induction s with
   | nil => simp at h
@@ -229,8 +207,6 @@ private theorem tailDecomp {s : List X} {y : X} (h : s.getLast? = some y) : ∃ 
       obtain ⟨L,hL⟩ := ih h'
       exact ⟨x::L, congrArg (x::·) hL⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem reachRoot {a b x : X} (hx : x ≠ a ∧ x ≠ b) :
     ∃ y : Deletion a b, (y.val = 0 ∨ y.val = 1 ∨ y.val = 2) ∧
       (G.induce {v | v ≠ a ∧ v ≠ b}).Reachable ⟨x,hx⟩ y := by
@@ -256,41 +232,31 @@ private theorem reachRoot {a b x : X} (hx : x ≠ a ∧ x ≠ b) :
     · exact reach V 1 (Or.inr (Or.inl rfl)) h₁ hv hs
     · exact reach W 2 (Or.inr (Or.inr rfl)) h₂ hw hs
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem join {a b x y : X} {hx : x ≠ a ∧ x ≠ b} {hy : y ≠ a ∧ y ≠ b}
-    (U V W : List X) (hd : free U V W)
-    (hu : (x::(U++[y])).IsChain G.Adj) (hv : (x::(V++[y])).IsChain G.Adj)
-    (hw : (x::(W++[y])).IsChain G.Adj) :
+    (U V W : List X) (hd : free U V W := by decide +kernel)
+    (hu : (x::(U++[y])).IsChain G.Adj := by decide +kernel) (hv : (x::(V++[y])).IsChain G.Adj := by decide +kernel)
+    (hw : (x::(W++[y])).IsChain G.Adj := by decide +kernel) :
     (G.induce {v | v ≠ a ∧ v ≠ b}).Reachable ⟨x,hx⟩ ⟨y,hy⟩ := by
   rcases avoid a b U V W hd with h | h | h
   · exact chainReach U hu h
   · exact chainReach V hv h
   · exact chainReach W hw h
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem joined01 (c d : X) (ha : (0 : X) ≠ c ∧ (0 : X) ≠ d)
     (hb : (1 : X) ≠ c ∧ (1 : X) ≠ d) :
     (G.induce {v | v ≠ c ∧ v ≠ d}).Reachable ⟨0,ha⟩ ⟨1,hb⟩ :=
-  join [22, 8, 13, 26] [23] [54, 57, 56, 12, 11, 21] (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  join [22, 8, 13, 26] [23] [54, 57, 56, 12, 11, 21]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem joined02 (c d : X) (ha : (0 : X) ≠ c ∧ (0 : X) ≠ d)
     (hb : (2 : X) ≠ c ∧ (2 : X) ≠ d) :
     (G.induce {v | v ≠ c ∧ v ≠ d}).Reachable ⟨0,ha⟩ ⟨2,hb⟩ :=
-  join [22] [23, 16, 6, 25] [54, 57, 55, 4, 19, 20] (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  join [22] [23, 16, 6, 25] [54, 57, 55, 4, 19, 20]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem joined12 (c d : X) (ha : (1 : X) ≠ c ∧ (1 : X) ≠ d)
     (hb : (2 : X) ≠ c ∧ (2 : X) ≠ d) :
     (G.induce {v | v ≠ c ∧ v ≠ d}).Reachable ⟨1,ha⟩ ⟨2,hb⟩ :=
-  join [23, 0, 22] [21, 3, 20] [26, 5, 17, 6, 25] (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  join [23, 0, 22] [21, 3, 20] [26, 5, 17, 6, 25]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem allRootReach {a b : X} (x y : Deletion a b)
     (hx : x.val = 0 ∨ x.val = 1 ∨ x.val = 2) (hy : y.val = 0 ∨ y.val = 1 ∨ y.val = 2) :
       (G.induce {v | v ≠ a ∧ v ≠ b}).Reachable x y := by
@@ -308,8 +274,6 @@ private theorem allRootReach {a b : X} (x y : Deletion a b)
     | exact (joined02 a b hy' hx').symm
     | exact (joined12 a b hy' hx').symm
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem three : vertexThreeConnected G := by
   refine ⟨by decide, fun a b => (SimpleGraph.connected_iff _).mpr ⟨?_, ⟨⟨root a b, rootOK a b⟩⟩⟩⟩
   intro x y
@@ -334,8 +298,6 @@ private def factor (L : Edges) : SimpleGraph X where
 private instance (L : Edges) : DecidableRel (factor L).Adj := fun x y =>
   inferInstanceAs (Decidable (G.Adj x y ∧ ¬cut L x y))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem matSound (m : X → X) (mi : Function.Involutive m)
     (ma : ∀ x, G.Adj x (m x)) (fuel : ℕ) (s : List X)
     (hlen : s.length ≤ fuel) (hn : s.Nodup) (hm : ∀ x ∈ s, m x ∈ s) :
@@ -387,15 +349,11 @@ private def encM : Edges → Nat
   | [] => 0
   | (x,y)::es => (2^enc x y) ||| encM es
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem encEq (a b x y : X) : enc a b = enc x y ↔
     (a = x ∧ b = y) ∨ (a = y ∧ b = x) := by
   rcases le_total a.val b.val with hab | hba <;> rcases le_total x.val y.val with hxy | hyx <;>
     simp only [enc, min_eq_left, min_eq_right, max_eq_left, max_eq_right, *, Fin.ext_iff] <;> omega
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem encBit (L : Edges) (x y : X) : (encM L).testBit (enc x y) = true ↔ cut L x y := by
   induction L with
   | nil => simp [encM, cut]
@@ -437,15 +395,11 @@ private instance (L : Edges) (xs : List X) : Decidable (propCycle L xs) := by
   cases xs <;> unfold propCycle <;> infer_instance
 
 private def mask : X → Nat := ![18014398522064896, 77594624, 38797312, 19922944, 36028797019750400, 67764224, 33751040, 17104896, 4235264, 286720, 167936, 2117632, 72057594037931008, 67109632, 33556992, 16778496, 8388800, 1120, 656, 1048624, 524300, 2058, 261, 65539, 32904, 16452, 8226, 19703248369745920, 10414574138294272, 5207287069147136, 2674012278751232, 36134350135230464, 9095160184963072, 4529987906437120, 2295780278796288, 568447511560192, 38482906972160, 22539988369408, 284223755780096, 72058006354788352, 9007302333956096, 4503943224754176, 2251971612377088, 1125925676646400, 150323855360, 88046829568, 140743930806272, 70370354790400, 276220084224, 35030827008, 8796495675392, 4416300122112, 2208150061056, 1104075030528, 144115188210073601, 144115190223339536, 144115737831673856, 126100789566373888]
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem adjBit : ∀ u v : X, (mask u).testBit v.val = true ↔ G.Adj u v := by decide +kernel
 
 private def edge (M : Nat) (a b : X) : Bool :=
   (mask a).testBit b.val && !(M.testBit (enc a b))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem edgeGood (L : Edges) (a b : X) : edge (encM L) a b = true ↔ (factor L).Adj a b := by
   rw [edge, Bool.and_eq_true, adjBit, Bool.not_eq_true']
   change (G.Adj a b ∧ (encM L).testBit (enc a b) = false) ↔ (G.Adj a b ∧ ¬ cut L a b)
@@ -456,8 +410,6 @@ private def checkChain (M : Nat) : List X → Bool
   | [] | [_] => true
   | a::b::cs => edge M a b && checkChain M (b::cs)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem checkChainGood (L : Edges) (s : List X) :
     checkChain (encM L) s = true ↔ s.IsChain (factor L).Adj := by
   induction s with
@@ -471,8 +423,6 @@ private def checkCycle (M : Nat) : List X → Bool
   | [] => false
   | x::xs => checkChain M (x::xs) && edge M (xs.getLastD x) x
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem checkCycleGood (L : Edges) (s : List X) :
     checkCycle (encM L) s = true ↔ propCycle L s := by
   cases s <;> simp [checkCycle, propCycle, checkChainGood, edgeGood]
@@ -483,8 +433,6 @@ private def scan : List X → Nat × Bool
     let p := scan xs
     ((1 <<< x.val) ||| p.1, !p.1.testBit x.val && p.2)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem seenGood (s : List X) (v : X) : (scan s).1.testBit v.val = true ↔ v ∈ s := by
   induction s with
   | nil => simp [scan]
@@ -494,8 +442,6 @@ private theorem seenGood (s : List X) (v : X) : (scan s).1.testBit v.val = true 
     rw [Bool.or_eq_true, decide_eq_true_eq, ih, List.mem_cons, Fin.ext_iff]
     exact or_congr eq_comm Iff.rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem scanGood (s : List X) : (scan s).2 = true ↔ s.Nodup := by
   induction s with
   | nil => simp [scan]
@@ -510,8 +456,6 @@ private def passes (L : Edges) : Prop :=
   (C.map List.length == [30,14,14] && (scan V).2 && (V.length == 58) && C.all (checkCycle M)) = true
 private instance (L : Edges) : Decidable (passes L) := by unfold passes; infer_instance
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem passSound (L : Edges) (h : passes L) :
     let C := partitionCyclesBits (encM L)
     C.map List.length = [30,14,14] ∧ C.flatten.Nodup ∧ C.flatten.length = 58 ∧ ∀ l ∈ C, propCycle L l := by
@@ -524,15 +468,11 @@ private def allMatch := matchList 58 order
 
 private def normV (e : Equiv.Perm X) (m : X → X) (x : X) : X := e (m (e.symm x))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem normInv (e : Equiv.Perm X) (m : X → X) (hm : Function.Involutive m) :
     Function.Involutive (normV e m) := by
   intro x
   simp only [normV, Equiv.symm_apply_apply, hm _, Equiv.apply_symm_apply]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem normAdj (e : Equiv.Perm X) (m : X → X) (hm : ∀ x, G.Adj x (m x))
     (he : ∀ x y, G.Adj (e x) (e y) ↔ G.Adj x y) : ∀ x, G.Adj x (normV e m x) := by
   intro x
@@ -544,8 +484,6 @@ private def rot0 : Equiv.Perm X where
   invFun := ![0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57]
   left_inv := by decide +kernel
   right_inv := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem rot0Adj : ∀ a b, G.Adj (rot0 a) (rot0 b) ↔ G.Adj a b := by decide +kernel
 
 private def rot1V : X → X := ![4, 5, 7, 6, 0, 1, 3, 2, 9, 8, 11, 10, 12, 13, 15, 14, 20, 21, 22, 23, 16, 17, 18, 19, 25, 24, 26, 31, 32, 34, 33, 27, 28, 30, 29, 36, 35, 38, 37, 39, 40, 42, 41, 47, 48, 49, 50, 43, 44, 45, 46, 52, 51, 53, 55, 54, 56, 57]
@@ -554,8 +492,6 @@ private def rot1 : Equiv.Perm X where
   invFun := ![4, 5, 7, 6, 0, 1, 3, 2, 9, 8, 11, 10, 12, 13, 15, 14, 20, 21, 22, 23, 16, 17, 18, 19, 25, 24, 26, 31, 32, 34, 33, 27, 28, 30, 29, 36, 35, 38, 37, 39, 40, 42, 41, 47, 48, 49, 50, 43, 44, 45, 46, 52, 51, 53, 55, 54, 56, 57]
   left_inv := by decide +kernel
   right_inv := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem rot1Adj : ∀ a b, G.Adj (rot1 a) (rot1 b) ↔ G.Adj a b := by decide +kernel
 
 private def rot2V : X → X := ![4, 7, 5, 6, 12, 15, 13, 14, 20, 21, 22, 23, 0, 3, 1, 2, 9, 8, 11, 10, 17, 16, 19, 18, 25, 26, 24, 31, 34, 32, 33, 39, 42, 40, 41, 47, 48, 49, 50, 27, 30, 28, 29, 36, 35, 38, 37, 44, 43, 46, 45, 52, 53, 51, 55, 56, 54, 57]
@@ -564,8 +500,6 @@ private def rot2 : Equiv.Perm X where
   invFun := ![12, 14, 15, 13, 0, 2, 3, 1, 17, 16, 19, 18, 4, 6, 7, 5, 21, 20, 23, 22, 8, 9, 10, 11, 26, 24, 25, 39, 41, 42, 40, 27, 29, 30, 28, 44, 43, 46, 45, 31, 33, 34, 32, 48, 47, 50, 49, 35, 36, 37, 38, 53, 51, 52, 56, 54, 55, 57]
   left_inv := by decide +kernel
   right_inv := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem rot2Adj : ∀ a b, G.Adj (rot2 a) (rot2 b) ↔ G.Adj a b := by decide +kernel
 
 private def swapV : X → X := ![27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 54, 55, 56, 57]
@@ -574,12 +508,8 @@ private def swap : Equiv.Perm X where
   invFun := ![27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 54, 55, 56, 57]
   left_inv := by decide +kernel
   right_inv := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem swapAdj : ∀ a b, G.Adj (swap a) (swap b) ↔ G.Adj a b := by decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem normal (m : X → X) (hi : Function.Involutive m) (hm : ∀ x, G.Adj x (m x)) :
     ∃ e : Equiv.Perm X, (∀ x y, G.Adj (e x) (e y) ↔ G.Adj x y) ∧
       normV e m 57 = 54 ∧ normV e m 55 = 4 := by
@@ -619,8 +549,6 @@ private def forcedMate (z x : X) : X :=
   if x = 57 then 54 else if x = 54 then 57 else
   if x = 55 then 4 else if x = 4 then 55 else if x = 56 then z else 56
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem forcedCert : ∀ z : X, z = 12 ∨ z = 39 →
     ∀ x y, cut (headEdges z) x y ↔ (x ∉ leftOver z ∧ forcedMate z x = y) := by
   have h₁ : ∀ x y : X, cut (headEdges 12) x y ↔ (x ∉ leftOver 12 ∧ forcedMate 12 x = y) := by decide +kernel
@@ -629,8 +557,6 @@ private theorem forcedCert : ∀ z : X, z = 12 ∨ z = 39 →
   · exact h₁
   · exact h₂
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem forcedMatch (m : X → X) (hi : Function.Involutive m) (hm : ∀ x, G.Adj x (m x))
     (h57 : m 57 = 54) (h55 : m 55 = 4) :
     ∃ z : X, (z = 12 ∨ z = 39) ∧ ∃ L ∈ matchList 52 (leftOver z),
@@ -689,8 +615,6 @@ private def goodState (fuel : ℕ) (s : State) : Prop :=
 private instance (fuel : ℕ) (s : State) : Decidable (goodState fuel s) := by
   unfold goodState; infer_instance
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem advance (fuel : ℕ) (s : State)
     (h : ∀ t ∈ step s, goodState fuel t) : goodState (fuel+1) s := by
   rcases s with ⟨l,P⟩
@@ -705,8 +629,6 @@ private theorem advance (fuel : ℕ) (s : State)
       exact List.mem_map.mpr ⟨y, hy, rfl⟩
     simpa only [List.append_assoc, List.singleton_append] using h _ ht _ hR
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem unroll (k fuel : ℕ) (ss : List State)
     (h : ∀ t ∈ front k ss, goodState fuel t) : ∀ t ∈ ss, goodState (fuel+k) t := by
   induction k generalizing ss with
@@ -717,168 +639,112 @@ private theorem unroll (k fuel : ℕ) (ss : List State)
     intro u hu
     exact ih _ h u (List.mem_flatMap.mpr ⟨t,ht,hu⟩)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem noType : matchList 52 (leftOver 12) = [] := by decide +kernel
 
 private def c0 : State := ([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 23, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53], [(57,54),(55,4),(56,39),(0,22),(1,21),(2,20),(3,24)])
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem cgood0 : goodState 48 c0 := by
   decide +kernel
 
 private def c1 : State := ([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 23, 24, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53], [(57,54),(55,4),(56,39),(0,22),(1,21),(2,25),(3,20)])
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem cgood1 : goodState 48 c1 := by
   decide +kernel
 
 private def c2 : State := ([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 23, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53], [(57,54),(55,4),(56,39),(0,22),(1,21),(2,25),(3,24)])
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem cgood2 : goodState 48 c2 := by
   decide +kernel
 
 private def c3 : State := ([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53], [(57,54),(55,4),(56,39),(0,22),(1,23),(2,20),(3,21)])
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem cgood3 : goodState 48 c3 := by
   decide +kernel
 
 private def c4 : State := ([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53], [(57,54),(55,4),(56,39),(0,22),(1,23),(2,20),(3,24)])
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem cgood4 : goodState 48 c4 := by
   decide +kernel
 
 private def c5 : State := ([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 24, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53], [(57,54),(55,4),(56,39),(0,22),(1,23),(2,25),(3,20)])
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem cgood5 : goodState 48 c5 := by
   decide +kernel
 
 private def c6 : State := ([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 24, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53], [(57,54),(55,4),(56,39),(0,22),(1,23),(2,25),(3,21)])
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem cgood6 : goodState 48 c6 := by
   decide +kernel
 
 private def c7 : State := ([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53], [(57,54),(55,4),(56,39),(0,22),(1,23),(2,25),(3,24)])
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem cgood7 : goodState 48 c7 := by
   decide +kernel
 
 private def c8 : State := ([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 23, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53], [(57,54),(55,4),(56,39),(0,22),(1,26),(2,20),(3,21)])
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem cgood8 : goodState 48 c8 := by
   decide +kernel
 
 private def c9 : State := ([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 23, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53], [(57,54),(55,4),(56,39),(0,22),(1,26),(2,20),(3,24)])
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem cgood9 : goodState 48 c9 := by
   decide +kernel
 
 private def c10 : State := ([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53], [(57,54),(55,4),(56,39),(0,22),(1,26),(2,25),(3,20)])
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem cgood10 : goodState 48 c10 := by
   decide +kernel
 
 private def c11 : State := ([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53], [(57,54),(55,4),(56,39),(0,22),(1,26),(2,25),(3,21)])
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem cgood11 : goodState 48 c11 := by
   decide +kernel
 
 private def c12 : State := ([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 23, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53], [(57,54),(55,4),(56,39),(0,22),(1,26),(2,25),(3,24)])
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem cgood12 : goodState 48 c12 := by
   decide +kernel
 
 private def c13 : State := ([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 22, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53], [(57,54),(55,4),(56,39),(0,23),(1,21),(2,20),(3,24)])
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem cgood13 : goodState 48 c13 := by
   decide +kernel
 
 private def c14 : State := ([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53], [(57,54),(55,4),(56,39),(0,23),(1,21),(2,22),(3,20)])
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem cgood14 : goodState 48 c14 := by
   decide +kernel
 
 private def c15 : State := ([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53], [(57,54),(55,4),(56,39),(0,23),(1,21),(2,22),(3,24)])
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem cgood15 : goodState 48 c15 := by
   decide +kernel
 
 private def c16 : State := ([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 22, 24, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53], [(57,54),(55,4),(56,39),(0,23),(1,21),(2,25),(3,20)])
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem cgood16 : goodState 48 c16 := by
   decide +kernel
 
 private def c17 : State := ([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53], [(57,54),(55,4),(56,39),(0,23),(1,21),(2,25),(3,24)])
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem cgood17 : goodState 48 c17 := by
   decide +kernel
 
 private def c18 : State := ([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 22, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53], [(57,54),(55,4),(56,39),(0,23),(1,26),(2,20),(3,21)])
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem cgood18 : goodState 48 c18 := by
   decide +kernel
 
 private def c19 : State := ([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53], [(57,54),(55,4),(56,39),(0,23),(1,26),(2,20),(3,24)])
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem cgood19 : goodState 48 c19 := by
   decide +kernel
 
 private def c20 : State := ([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53], [(57,54),(55,4),(56,39),(0,23),(1,26),(2,22),(3,20)])
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem cgood20 : goodState 48 c20 := by
   decide +kernel
 
 private def c21 : State := ([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53], [(57,54),(55,4),(56,39),(0,23),(1,26),(2,22),(3,21)])
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem cgood21 : goodState 48 c21 := by
   decide +kernel
 
 private def c22 : State := ([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53], [(57,54),(55,4),(56,39),(0,23),(1,26),(2,22),(3,24)])
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem cgood22 : goodState 48 c22 := by
   decide +kernel
 
 private def c23 : State := ([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53], [(57,54),(55,4),(56,39),(0,23),(1,26),(2,25),(3,20)])
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem cgood23 : goodState 48 c23 := by
   decide +kernel
 
 private def c24 : State := ([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53], [(57,54),(55,4),(56,39),(0,23),(1,26),(2,25),(3,21)])
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem cgood24 : goodState 48 c24 := by
   decide +kernel
 
 private def c25 : State := ([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53], [(57,54),(55,4),(56,39),(0,23),(1,26),(2,25),(3,24)])
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem cgood25 : goodState 48 c25 := by
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem normChecked : ∀ s ∈ [c0,c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11,c12,c13,c14,c15,c16,c17,c18,c19,c20,c21,c22,c23,c24,c25], goodState 48 s := by
   intro s hs
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
@@ -910,16 +776,12 @@ private theorem normChecked : ∀ s ∈ [c0,c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11,c
   · exact cgood24
   · exact cgood25
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem normPass : ∀ z : X, z = 12 ∨ z = 39 → ∀ L ∈ matchList 52 (leftOver z), passes (headEdges z ++ L) := by
   rintro z (rfl | rfl)
   · simp [noType]
   · have h : front 4 [(leftOver 39,headEdges 39)] = [c0,c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11,c12,c13,c14,c15,c16,c17,c18,c19,c20,c21,c22,c23,c24,c25] := by decide +kernel
     exact unroll 4 48 [(leftOver 39,headEdges 39)] (h.symm ▸ normChecked) (leftOver 39,headEdges 39) (by simp)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem complement (F : SimpleGraph X) (hFG : F ≤ G) (hF : ∀ x, degree F x = 2) :
     ∃ m : X → X, Function.Involutive m ∧ ∀ x y, (G.Adj x y ∧ ¬ F.Adj x y) ↔ m x = y := by
   classical
@@ -937,8 +799,6 @@ private theorem complement (F : SimpleGraph X) (hFG : F ≤ G) (hF : ∀ x, degr
   have hf := (hm x (m x)).2 rfl
   exact ⟨hf.1.symm, fun h => hf.2 h.symm⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem allFactors (F : SimpleGraph X) (hFG : F ≤ G) (hF : ∀ x, degree F x = 2) :
     cycleType F [30,14,14] := by
   classical
@@ -993,8 +853,6 @@ private theorem allFactors (F : SimpleGraph X) (hFG : F ≤ G) (hF : ∀ x, degr
       refine ⟨mapChain _ hp.1, ?_⟩
       simpa using (hmap _ _).mp hp.2
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem existsFactor : ∃ F ≤ G, ∀ v, degree F v = 2 := by
   let L := allMatch.headD []
   refine ⟨factor L, fun {_ _} h => h.1, fun v => ?_⟩

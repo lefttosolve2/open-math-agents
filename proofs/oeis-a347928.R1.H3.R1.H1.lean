@@ -143,7 +143,6 @@ lemma a0_P_eq_zero {n : ℕ} (hn : 2 ≤ n) : (phi (P n)).a0 = 0 := by
 
 lemma a1_P_eq_b (n : ℕ) : (phi (P n)).a1 = b n := phi_a1 (P n)
 
-lemma c_zero : c 0 = 0 := by simp [c, P_zero]
 lemma c_one : c 1 = 0 := by simp [c, P_one, phi_X]
 
 lemma sum_a2 {ι : Type*} [DecidableEq ι] (s : Finset ι) (F : ι → T3) :
@@ -204,11 +203,11 @@ def g1 (n : ℕ) : ZMod 7 := if n = 0 then 0 else f n - f (n - 1)
 
 lemma f_zero : f 0 = 0 := rfl
 lemma f_one : f 1 = 1 := by simp [f]
-lemma f_pos {n : ℕ} (hn : 1 ≤ n) : f n = (4 : ZMod 7) ^ padicValNat 2 n := by
+lemma f_pos {n : ℕ} (hn : 1 ≤ n := by omega) : f n = (4 : ZMod 7) ^ padicValNat 2 n := by
   simp [f, show n ≠ 0 by omega]
 
-lemma f_double {n : ℕ} (hn : 1 ≤ n) : f (2 * n) = 4 * f n := by
-  rw [f_pos (by omega), f_pos hn, v_double n hn, pow_succ']
+lemma f_double {n : ℕ} (hn : 1 ≤ n := by omega) : f (2 * n) = 4 * f n := by
+  rw [f_pos, f_pos hn, v_double n hn, pow_succ']
 
 lemma f_odd {n : ℕ} (hn : Odd n) : f n = 1 := by
   have hpos : 1 ≤ n := by
@@ -283,7 +282,7 @@ lemma b_eq_g1 : ∀ n : ℕ, 1 ≤ n → b n = (4 : ZMod 7) ^ (n - 1) * g1 n := 
           ((4 : ZMod 7) ^ (2 * m - 1) * ((4 : ZMod 7) ^ (padicValNat 2 m + 1) - 1)) * h24
       rw [hb]
       congr 1
-      rw [g1, if_neg (by omega), f_pos (by omega), v_double m hm, f_pos (by omega)]
+      rw [g1, if_neg (by omega), f_pos, v_double m hm, f_pos]
       have hodd : ¬ 2 ∣ (2 * m - 1) := by omega
       rw [padicValNat.eq_zero_of_not_dvd hodd, pow_zero]
     · obtain ⟨m, rfl⟩ : ∃ m, n = 2 * m + 1 := hod
@@ -303,11 +302,11 @@ lemma b_eq_g1 : ∀ n : ℕ, 1 ≤ n → b n = (4 : ZMod 7) ^ (n - 1) * g1 n := 
         linear_combination hcast
       have hbm := b_eq_g1 (2 * m) (by omega)
       have hg1_even : g1 (2 * m) = (4 : ZMod 7) ^ (padicValNat 2 m + 1) - 1 := by
-        rw [g1, if_neg (by omega), f_pos (by omega), v_double m hm, f_pos (by omega)]
+        rw [g1, if_neg (by omega), f_pos, v_double m hm, f_pos]
         have hodd : ¬ 2 ∣ (2 * m - 1) := by omega
         rw [padicValNat.eq_zero_of_not_dvd hodd, pow_zero]
       have hg1_odd : g1 (2 * m + 1) = 1 - (4 : ZMod 7) ^ (padicValNat 2 m + 1) := by
-        rw [g1, if_neg (by omega), f_pos (by omega), f_pos (by omega)]
+        rw [g1, if_neg (by omega), f_pos, f_pos]
         have hodd : ¬ 2 ∣ (2 * m + 1) := by omega
         rw [padicValNat.eq_zero_of_not_dvd hodd, pow_zero, Nat.add_sub_cancel, v_double m hm]
       rw [hb_odd, hbm, hg1_even, hg1_odd]
@@ -319,7 +318,6 @@ decreasing_by
 
 noncomputable def g2 (n : ℕ) : ZMod 7 := if n = 0 then 0 else (2 : ZMod 7) ^ (n - 1) * c n
 
-lemma g2_zero : g2 0 = 0 := rfl
 lemma g2_one : g2 1 = 0 := by simp [g2, c_one]
 
 lemma g2_rec (n : ℕ) :
@@ -402,33 +400,21 @@ def SB (m : ℕ) : ZMod 7 := ∑ j ∈ Finset.range m, B (j + 1)
 
 def SA (m : ℕ) : ZMod 7 := ∑ j ∈ Finset.range m, A (j + 1)
 
-def E (m : ℕ) : ZMod 7 := ∑ j ∈ Finset.range m, A (2 * (j + 1))
-
-def O (m : ℕ) : ZMod 7 := ∑ j ∈ Finset.range m, A (2 * j + 1)
-
 noncomputable def S2 (n : ℕ) : ZMod 7 := ∑ j ∈ Finset.range n, g2 (j + 1)
 
 lemma B_zero : B 0 = 0 := rfl
 lemma B_succ (m : ℕ) : B (m + 1) = B m + f (m + 1) := Finset.sum_range_succ _ m
 
 lemma A_zero : A 0 = 0 := rfl
-lemma A_one : A 1 = 0 := by simp [A, f_zero]
-
 lemma SB_zero : SB 0 = 0 := rfl
 lemma SB_succ (m : ℕ) : SB (m + 1) = SB m + B (m + 1) := Finset.sum_range_succ _ m
 
 lemma SA_zero : SA 0 = 0 := rfl
 lemma SA_succ (m : ℕ) : SA (m + 1) = SA m + A (m + 1) := Finset.sum_range_succ _ m
 
-lemma E_zero : E 0 = 0 := rfl
-lemma E_succ (m : ℕ) : E (m + 1) = E m + A (2 * (m + 1)) := Finset.sum_range_succ _ m
-
-lemma O_zero : O 0 = 0 := rfl
-lemma O_succ (m : ℕ) : O (m + 1) = O m + A (2 * m + 1) := Finset.sum_range_succ _ m
-
 lemma S2_zero : S2 0 = 0 := rfl
 lemma S2_succ (n : ℕ) : S2 (n + 1) = S2 n + g2 (n + 1) := Finset.sum_range_succ _ n
-lemma g2_eq_S2_sub (n : ℕ) (hn : 1 ≤ n) : g2 n = S2 n - S2 (n - 1) := by
+lemma g2_eq_S2_sub (n : ℕ) (hn : 1 ≤ n := by omega) : g2 n = S2 n - S2 (n - 1) := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
   rw [Nat.add_sub_cancel, S2_succ]
   ring
@@ -442,7 +428,7 @@ lemma B_two_mul (m : ℕ) : B (2 * m) = (m : ZMod 7) + 4 * B m := by
     have hev : f (2 * m + 2) = 4 * f (m + 1) := by
       have e : 2 * m + 2 = 2 * (m + 1) := by ring
       rw [e]
-      exact f_double (by omega)
+      exact f_double
     rw [hodd, hev]
     push_cast
     ring
@@ -466,7 +452,7 @@ lemma A_two_mul (m : ℕ) : A (2 * m) = (m : ZMod 7) + 2 * A m := by
       rcases Nat.eq_zero_or_pos j with rfl | hjpos
       · simp [f_zero]
       · have e1 : 2 * m - 2 * j = 2 * (m - j) := by omega
-        rw [e1, f_double hjpos, f_double (by omega)]
+        rw [e1, f_double hjpos, f_double]
         linear_combination (2 * f j * f (m - j)) * z7
     have hodd : ∑ j ∈ Finset.range m, f (2 * j + 1) * f (2 * m - (2 * j + 1)) = (m : ZMod 7) := by
       have hconst : ∀ j ∈ Finset.range m, f (2 * j + 1) * f (2 * m - (2 * j + 1)) = 1 := by
@@ -489,7 +475,7 @@ lemma A_two_mul_add_one (m : ℕ) : A (2 * m + 1) = B m := by
       intro j hj
       rw [Finset.mem_range] at hj
       have e : 2 * m + 1 - (2 * j + 1) = 2 * (m - j) := by omega
-      rw [f_odd ⟨j, rfl⟩, one_mul, e, f_double (by omega)]
+      rw [f_odd ⟨j, rfl⟩, one_mul, e, f_double]
     rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum]
     congr 1
     have href : ∑ j ∈ Finset.range m, f (m - j) = ∑ j ∈ Finset.range m, f (j + 1) := by
@@ -507,7 +493,7 @@ lemma A_two_mul_add_one (m : ℕ) : A (2 * m + 1) = B m := by
       rw [Finset.mem_range] at hj
       have e : 2 * j + 1 + 1 = 2 * (j + 1) := by ring
       have ho : Odd (2 * m + 1 - 2 * (j + 1)) := ⟨m - j - 1, by omega⟩
-      rw [e, f_double (by omega), f_odd ho, mul_one]
+      rw [e, f_double, f_odd ho, mul_one]
     rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum]
     rfl
   rw [h1, h2]
@@ -566,21 +552,6 @@ lemma SB_two_mul (m : ℕ) : SB (2 * m) = (m : ZMod 7) * (m + 1) + SB m - 4 * B 
     push_cast
     linear_combination (B m + f (m + 1)) * z7
 
-lemma E_eq (m : ℕ) : E m = 4 * (m : ZMod 7) * (m + 1) + 2 * SA m := by
-  induction m with
-  | zero => simp [E_zero, SA_zero]
-  | succ m ih =>
-    rw [E_succ, ih, SA_succ, A_two_mul]
-    push_cast
-    have h8 : (4 : ZMod 7) * 2 = 1 := by decide
-    linear_combination (m + 1 : ZMod 7) * h8 + (-2 - 2 * (m : ZMod 7)) * z7
-
-lemma O_succ_eq (m : ℕ) : O (m + 1) = SB m := by
-  induction m with
-  | zero => simp [O_succ, O_zero, A_one, SB_zero]
-  | succ m ih =>
-    rw [O_succ, ih, SB_succ, A_two_mul_add_one]
-
 lemma SA_two_mul (m : ℕ) : SA (2 * m) = 4 * (m : ZMod 7) * (m + 1) + 2 * SA m + SB m - B m := by
   induction m with
   | zero => simp [SA_zero, SB_zero, B_zero]
@@ -635,40 +606,6 @@ lemma S2_two_mul (m : ℕ) :
 
 -- 8 * m periodicity identities mod 7
 
-lemma B_eight_mul (m : ℕ) : B (8 * m) = B m := by
-  have h1 := B_two_mul m
-  have h2 := B_two_mul (2 * m)
-  have h4 := B_two_mul (4 * m)
-  rw [show 8 * m = 2 * (4 * m) by ring, h4, show 4 * m = 2 * (2 * m) by ring, h2, h1]
-  push_cast
-  linear_combination (4 * (m : ZMod 7) + 9 * B m) * z7
-
-lemma SB_eight_mul (m : ℕ) : SB (8 * m) = SB m := by
-  have h1 := SB_two_mul m
-  have h2 := SB_two_mul (2 * m)
-  have h4 := SB_two_mul (4 * m)
-  rw [show 8 * m = 2 * (4 * m) by ring, h4, show 4 * m = 2 * (2 * m) by ring, h2, h1,
-    B_two_mul (2 * m), B_two_mul m]
-  push_cast
-  linear_combination (3 * (m : ZMod 7) ^ 2 - 3 * (m : ZMod 7) - 12 * B m) * z7
-
-lemma A_eight_mul (m : ℕ) : A (8 * m) = A m + 5 * (m : ZMod 7) := by
-  have h1 := A_two_mul m
-  have h2 := A_two_mul (2 * m)
-  have h4 := A_two_mul (4 * m)
-  rw [show 8 * m = 2 * (4 * m) by ring, h4, show 4 * m = 2 * (2 * m) by ring, h2, h1]
-  push_cast
-  linear_combination ((m : ZMod 7) + A m) * z7
-
-lemma SA_eight_mul (m : ℕ) : SA (8 * m) = SA m - (m : ZMod 7) := by
-  have h1 := SA_two_mul m
-  have h2 := SA_two_mul (2 * m)
-  have h4 := SA_two_mul (4 * m)
-  rw [show 8 * m = 2 * (4 * m) by ring, h4, show 4 * m = 2 * (2 * m) by ring, h2, h1,
-    SB_two_mul (2 * m), SB_two_mul m, B_two_mul (2 * m), B_two_mul m]
-  push_cast
-  linear_combination (17 * (m : ZMod 7) ^ 2 + 6 * (m : ZMod 7) + SA m + SB m - 8 * B m) * z7
-
 lemma S2_eight_mul (m : ℕ) : S2 (8 * m) = S2 m + 3 * (m : ZMod 7) ^ 2 := by
   have h1 := S2_two_mul m
   have h2 := S2_two_mul (2 * m)
@@ -707,7 +644,7 @@ lemma S2_eight_mul_sub_one_aux (m : ℕ) (hm : 1 ≤ m) :
         conv_lhs => rw [em, B_succ, ← em]
       linear_combination hs
     have hf4 : f (4 * m) = 2 * f m := by
-      rw [show 4 * m = 2 * (2 * m) by ring, f_double (by omega), f_double hm]
+      rw [show 4 * m = 2 * (2 * m) by ring, f_double, f_double hm]
       linear_combination (2 * f m) * z7
     linear_combination -h1 + 2 * h2 - hf4
   have hSB4 : SB (4 * m) = 5 * (m : ZMod 7) ^ 2 + 6 * (m : ZMod 7) + SB m + B m := by
@@ -797,7 +734,7 @@ lemma S2_eight_mul_sub_one_even (j : ℕ) (hj : 1 ≤ j) :
 lemma g2_eight_mul_odd (u : ℕ) (hu : Odd u) :
     g2 (8 * u) = 3 * ((8 * u : ℕ) : ZMod 7) * ((8 * u : ℕ) - 1) := by
   obtain ⟨j, rfl⟩ := hu
-  rw [g2_eq_S2_sub (8 * (2 * j + 1)) (by omega), S2_eight_mul, S2_eight_mul_sub_one_odd]
+  rw [g2_eq_S2_sub (8 * (2 * j + 1)), S2_eight_mul, S2_eight_mul_sub_one_odd]
   push_cast
   linear_combination (-24 - 102 * (j : ZMod 7) - 108 * (j : ZMod 7) ^ 2) * z7
 
@@ -806,7 +743,7 @@ lemma g2_eight_mul_even (m : ℕ) (hm : 1 ≤ m) (hev : Even m) :
   obtain ⟨j, rfl⟩ : ∃ j, m = 2 * j := by
     obtain ⟨r, hr⟩ := hev
     exact ⟨r, by omega⟩
-  rw [g2_eq_S2_sub (8 * (2 * j)) (by omega), g2_eq_S2_sub (2 * j) (by omega),
+  rw [g2_eq_S2_sub (8 * (2 * j)), g2_eq_S2_sub (2 * j),
     S2_eight_mul, S2_eight_mul_sub_one_even j (by omega)]
   push_cast
   linear_combination (6 * (j : ZMod 7) - 108 * (j : ZMod 7) ^ 2) * z7

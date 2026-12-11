@@ -34,11 +34,11 @@ private lemma next_eq_of_cert (L : List ℕ) (v : ℕ)
   simp [hadm] at hnot
 
 private lemma odd_cand_gt_even (L : List ℕ) (e : ℕ)
-    (he_pos : 0 < e) (he_even : Even e) (he_notin : e ∉ L)
-    (he_cop : Nat.Coprime e (L.getD 0 0 * L.getD 1 0))
+    (he_pos : 0 < e := by decide) (he_even : Even e := by decide) (he_notin : e ∉ L := by decide)
+    (he_cop : Nat.Coprime e (L.getD 0 0 * L.getD 1 0) := by decide)
     (hnone : (List.range (e + 1)).all (fun o =>
       !(decide (o % 2 = 1 ∧ o ∉ L ∧ 1 < Nat.gcd o (L.getD 2 0) ∧
-        Nat.Coprime o (L.getD 0 0 * L.getD 1 0)))) = true) :
+        Nat.Coprime o (L.getD 0 0 * L.getD 1 0)))) = true := by decide) :
     ∀ o : ℕ, Odd o → o ∉ L → 1 < Nat.gcd o (L.getD 2 0) →
       Nat.Coprime o (L.getD 0 0 * L.getD 1 0) →
       ∃ e' : ℕ, 0 < e' ∧ Even e' ∧ e' < o ∧ e' ∉ L ∧
@@ -57,60 +57,60 @@ private lemma odd_cand_gt_even (L : List ℕ) (e : ℕ)
 
 private lemma step_terms {k : ℕ} {L : List ℕ} (v : ℕ)
     (hL : terms k = L)
-    (hv : admB L v = true)
-    (hmin : (List.range v).all (fun m => !admB L m) = true) :
+    (hv : admB L v = true := by decide)
+    (hmin : (List.range v).all (fun m => !admB L m) = true := by decide) :
     terms (k + 1) = v :: L := by
   rw [terms, hL, next_eq_of_cert L v hv hmin]
 
 theorem prove_h2 : OMA.R_oeis_a247225_R2.H2 := by
   have t0 : terms 0 = [5, 3, 2, 1] := rfl
-  have t1 := step_terms 4 t0 (by decide) (by decide)
-  have t2 := step_terms 9 t1 (by decide) (by decide)
-  have t3 := step_terms 25 t2 (by decide) (by decide)
-  have t4 := step_terms 8 t3 (by decide) (by decide)
-  have t5 := step_terms 21 t4 (by decide) (by decide)
-  have t6 := step_terms 55 t5 (by decide) (by decide)
-  have t7 := step_terms 16 t6 (by decide) (by decide)
-  have t8 := step_terms 7 t7 (by decide) (by decide)
-  have t9 := step_terms 11 t8 (by decide) (by decide)
-  have t10 := step_terms 6 t9 (by decide) (by decide)
-  have t11 := step_terms 35 t10 (by decide) (by decide)
-  have t12 := step_terms 121 t11 (by decide) (by decide)
-  have t13 := step_terms 12 t12 (by decide) (by decide)
-  have t14 := step_terms 49 t13 (by decide) (by decide)
-  have t15 := step_terms 143 t14 (by decide) (by decide)
-  have t16 := step_terms 10 t15 (by decide) (by decide)
-  have t17 := step_terms 63 t16 (by decide) (by decide)
-  have t18 := step_terms 13 t17 (by decide) (by decide)
-  have t19 := step_terms 20 t18 (by decide) (by decide)
-  have t20 := step_terms 27 t19 (by decide) (by decide)
-  have t21 := step_terms 91 t20 (by decide) (by decide)
+  have t1 := step_terms 4 t0
+  have t2 := step_terms 9 t1
+  have t3 := step_terms 25 t2
+  have t4 := step_terms 8 t3
+  have t5 := step_terms 21 t4
+  have t6 := step_terms 55 t5
+  have t7 := step_terms 16 t6
+  have t8 := step_terms 7 t7
+  have t9 := step_terms 11 t8
+  have t10 := step_terms 6 t9
+  have t11 := step_terms 35 t10
+  have t12 := step_terms 121 t11
+  have t13 := step_terms 12 t12
+  have t14 := step_terms 49 t13
+  have t15 := step_terms 143 t14
+  have t16 := step_terms 10 t15
+  have t17 := step_terms 63 t16
+  have t18 := step_terms 13 t17
+  have t19 := step_terms 20 t18
+  have t20 := step_terms 27 t19
+  have t21 := step_terms 91 t20
   intro r hr
   interval_cases r
   · dsimp only
     rw [t0]
-    exact fun _ => odd_cand_gt_even _ 4 (by decide) (by decide) (by decide) (by decide) (by decide)
+    exact fun _ => odd_cand_gt_even _ 4
   · dsimp only
     rw [t3]
-    exact fun _ => odd_cand_gt_even _ 8 (by decide) (by decide) (by decide) (by decide) (by decide)
+    exact fun _ => odd_cand_gt_even _ 8
   · dsimp only
     rw [t6]
-    exact fun _ => odd_cand_gt_even _ 16 (by decide) (by decide) (by decide) (by decide) (by decide)
+    exact fun _ => odd_cand_gt_even _ 16
   · dsimp only
     rw [t9]
-    exact fun _ => odd_cand_gt_even _ 6 (by decide) (by decide) (by decide) (by decide) (by decide)
+    exact fun _ => odd_cand_gt_even _ 6
   · dsimp only
     rw [t12]
-    exact fun _ => odd_cand_gt_even _ 12 (by decide) (by decide) (by decide) (by decide) (by decide)
+    exact fun _ => odd_cand_gt_even _ 12
   · dsimp only
     rw [t15]
-    exact fun _ => odd_cand_gt_even _ 10 (by decide) (by decide) (by decide) (by decide) (by decide)
+    exact fun _ => odd_cand_gt_even _ 10
   · dsimp only
     rw [t18]
-    exact fun _ => odd_cand_gt_even _ 20 (by decide) (by decide) (by decide) (by decide) (by decide)
+    exact fun _ => odd_cand_gt_even _ 20
   · dsimp only
     rw [t21]
-    exact fun _ => odd_cand_gt_even _ 22 (by decide) (by decide) (by decide) (by decide) (by decide)
+    exact fun _ => odd_cand_gt_even _ 22
 
 end OMA.ProofOeisA247225R2H2
 

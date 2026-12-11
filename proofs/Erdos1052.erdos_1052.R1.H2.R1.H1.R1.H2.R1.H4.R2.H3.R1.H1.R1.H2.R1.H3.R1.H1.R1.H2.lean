@@ -18,7 +18,6 @@ import Mathlib.Data.Set.Finite.Basic
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.NormNum.Prime
 
--- Credit: @PiggeryStudio
 /-!
 # The fixed-prime tower bound in the repeated-11 branch of Erdős 1052.
 
@@ -104,7 +103,6 @@ private theorem squareComponent {a e : ℕ} {P : Finset ℕ}
     fun _ hp ↦ (hP _ hp).1.squarefree
   exact Nat.coprime_iff_isRelPrime.mp ((Nat.coprime_primes (hP _ hp).1 (hP _ hq).1).mpr hpq)
 
-
 namespace Erdos1052PrimeChains
 
 open Finset Relation
@@ -114,18 +112,6 @@ private def Edge (P : Finset ℕ) (source target : ℕ) : Prop :=
 
 private def Endpoint (P : Finset ℕ) (r : ℕ) : Prop :=
   r ∈ P ∧ ∀ t, ¬ Edge P r t
-
-private theorem decreases {P : Finset ℕ} (hP : ∀ x ∈ P, Nat.Prime x ∧ x ≠ 2)
-    {r t : ℕ} (edge : Edge P r t) : t < r := by
-  obtain ⟨hr, ht, hd⟩ := edge
-  have rp := (hP r hr).1
-  have hlt := rp.one_lt
-  have tp := (hP t ht).1
-  obtain ⟨k, hk⟩ := (hP r hr).1.odd_of_ne_two (hP r hr).2
-  have even : 2 ∣ r+1 := ⟨k+1, by omega⟩
-  have cop := (tp.odd_of_ne_two (hP t ht).2).coprime_two_right
-  have dt := Nat.le_of_dvd (by omega : 0 < r+1) (cop.mul_dvd_of_dvd_of_dvd hd even)
-  omega
 
 private theorem noSharedParent {a e : ℕ} {P : Finset ℕ}
     (hP : ∀ x ∈ P, Nat.Prime x ∧ x ≠ 2) (h11 : 11 ∉ P)
@@ -350,7 +336,6 @@ private theorem freshRoots_nonempty {a e p j k : ℕ} {P : Finset ℕ}
       (Nat.mul_lt_mul_of_pos_left (Nat.pow_lt_pow_right hp1 (Nat.lt_succ_self k)) (by decide))) 1
   exact lt.ne prod
 
-
 -- Cancel the simple primes with an incoming edge.
 private theorem factorization_prime_product {S : Finset ℕ}
     (hS : ∀ q ∈ S, q.Prime) (r : ℕ) :
@@ -466,7 +451,6 @@ private theorem ratio_lt_two {a e : ℕ} {P F : Finset ℕ}
   rw [pow_succ]
   ring
 
-
 private theorem ratio_factor_le {F : Finset ℕ} {q : ℕ} (hq : q ∈ F) :
     1+1/(q : ℚ) ≤ ratio F := by
   simpa only [ratio, Finset.prod_singleton] using
@@ -580,7 +564,6 @@ private theorem clean_ratio_estimate {B D R : ℚ} {n u p : ℕ}
     rw [hInv, eq]
     apply (div_lt_div_iff₀ (by positivity) (by positivity)).mpr
     nlinarith [mul_nonneg (show 0 ≤ B-3 by linarith) Tpos.le]
-
 
 private def weight (q : ℕ) : ℚ := 1/((q : ℚ)-1)
 
@@ -760,7 +743,6 @@ private theorem mersenne_weight {U : Finset ℕ} {L : ℕ} (hL : 3 ≤ L)
       calc
         _ ≤ (4/3)/(2 : ℚ)^L * 2 := mul_le_mul_of_nonneg_left geo (by positivity)
         _ = _ := by ring
-
 
 -- The first two candidate exponents give multiples of 7 and 3.
 private theorem mersenne_exponent_lower {m l t : ℕ} (hm : 2 ≤ m) (mod : m % 3 = 1)
@@ -951,74 +933,8 @@ theorem primePowerFactorBound {a e p j q : ℕ} {P : Finset ℕ}
   have hexp := Nat.pow_le_pow_right (by decide : 0 < 2) (Nat.mul_le_mul_left 2 hpow)
   exact (Nat.le_of_dvd (Nat.succ_pos _) hq).trans (Nat.add_le_add_right hexp 1)
 
-
-/-- Mersenne primes reachable from the prime factors of a given layer. -/
-noncomputable def towerReachableMersenne (P : Finset ℕ) (p j : ℕ) : Finset ℕ := by
-  classical
-  exact (mersenneMembers P).filter
-    (fun t => ∃ r ∈ (layer p j).primeFactors, ReflTransGen (Edge P) r t)
-
-private theorem path_le {P : Finset ℕ} (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
-    {r t : ℕ} (path : ReflTransGen (Edge P) r t) : t ≤ r := by
-  induction path with
-  | refl => exact le_rfl
-  | tail _ edge ih => exact (decreases hP edge).le.trans ih
-
-/-- A single finite set of Mersenne candidates for all balances with parameters p and e. -/
-def possibleMersenneEndpoints (p e : ℕ) : Finset ℕ :=
-  (Finset.Icc 1 (2*p^(primePowerDepthLimit p e))).image (fun l => 2^l-1)
-
-/-- Every reachable Mersenne prime belongs to the same candidate set,
-independently of a, P, and the feasible depth j. -/
-theorem towerReachableMersenneSubset {a e p j : ℕ} {P : Finset ℕ}
-    (ha : a % 4 = 2) (hP : ∀ r ∈ P, r.Prime ∧ r ≠ 2) (h11 : 11 ∉ P) (h13 : 13 ∉ P)
-    (bal : (2^a+1)*(1+11^e)*(∏ r ∈ P, (r+1)) = 2^(a+1)*11^e*(∏ r ∈ P, r))
-    (prime : p.Prime) (hd : p^j ∣ a/2) :
-    towerReachableMersenne P p j ⊆ possibleMersenneEndpoints p e := by
-  classical
-  let N := 2*p^(primePowerDepthLimit p e)
-  intro t ht
-  obtain ⟨mer, r, hr, path⟩ := Finset.mem_filter.mp ht
-  obtain ⟨l, form⟩ := mem_mersenneMembers mer
-  have rootLe := primePowerFactorBound ha hP h11 h13 bal prime hd
-    (Nat.dvd_of_mem_primeFactors hr)
-  have tLe := (path_le hP path).trans rootLe
-  have N2 : 2 ≤ N := Nat.mul_le_mul_left 2 (Nat.one_le_pow _ _ prime.pos)
-  have pow4 : 4 ≤ 2^N :=
-    Nat.pow_le_pow_right (by decide : 0 < 2) N2
-  have strict : t+1 < 2^(N+1) := by
-    change t ≤ 2^N+1 at tLe
-    rw [pow_succ]
-    omega
-  have le : l ≤ N := by
-    by_contra! h
-    have lower : 2^(N+1) ≤ 2^l := Nat.pow_le_pow_right (by decide : 0 < 2) (by omega)
-    omega
-  have l1 : 1 ≤ l := by
-    by_contra! h
-    have lt : 1 < t := (hP t (Finset.mem_filter.mp mer).1).1.one_lt
-    have l0 : l = 0 := by omega
-    rw [l0, pow_zero] at form
-    omega
-  exact Finset.mem_image.mpr ⟨l, Finset.mem_Icc.mpr ⟨l1, le⟩, by omega⟩
-
-theorem possibleMersenneEndpoints_card (p e : ℕ) :
-    (possibleMersenneEndpoints p e).card ≤ 2*p^(primePowerDepthLimit p e) := by
-  unfold possibleMersenneEndpoints
-  exact Finset.card_image_le.trans (by simp)
-
-/-- The number of reachable Mersenne primes is bounded for fixed p and e. -/
-theorem towerReachableMersenneBound {a e p j : ℕ} {P : Finset ℕ}
-    (ha : a % 4 = 2) (hP : ∀ r ∈ P, r.Prime ∧ r ≠ 2) (h11 : 11 ∉ P) (h13 : 13 ∉ P)
-    (bal : (2^a+1)*(1+11^e)*(∏ r ∈ P, (r+1)) = 2^(a+1)*11^e*(∏ r ∈ P, r))
-    (prime : p.Prime) (hd : p^j ∣ a/2) :
-    (towerReachableMersenne P p j).card ≤ 2*p^(primePowerDepthLimit p e) :=
-  (Finset.card_le_card (towerReachableMersenneSubset ha hP h11 h13 bal prime hd)).trans
-    (possibleMersenneEndpoints_card p e)
-
 end PrimePowerDepth
 end Erdos1052PrimeChains
-
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R2_H3_R1_H1_R1_H2_R1_H3_R1_H1_R1.H2 := by
   intro e _ _ p

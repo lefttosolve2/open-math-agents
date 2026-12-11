@@ -1,4 +1,6 @@
 import OMAStatements.S_oeis_a315549
+set_option maxHeartbeats 0 in
+section
 
 namespace OMA.S_oeis_a315549
 
@@ -178,8 +180,8 @@ private lemma dZ_adj_le {u v : ℤ × ℤ × Fin 12} (h : G.Adj u v) :
       · simp only [L1, L2, L3, L4, L5, L6, h1, h2, h3, h4]; omega
 
 private lemma adj_edge (x y : ℤ) (s s' : Fin 12) (dx dy : ℤ)
-    (h : (s, s', dx, dy) ∈ E ∨ (s', s, -dx, -dy) ∈ E)
-    (hne : dx ≠ 0 ∨ dy ≠ 0 ∨ s' ≠ s) :
+    (h : (s, s', dx, dy) ∈ E ∨ (s', s, -dx, -dy) ∈ E := by decide)
+    (hne : dx ≠ 0 ∨ dy ≠ 0 ∨ s' ≠ s := by decide) :
     G.Adj (x + dx, y + dy, s') (x, y, s) := by
   simp only [G, SimpleGraph.fromRel_adj]
   refine ⟨?_, ?_⟩
@@ -200,80 +202,80 @@ private lemma exists_pred_0 (x y : ℤ) (hne : (x, y, (0 : Fin 12)) ≠ v0) :
   rcases dZ_cases x y (0 : Fin 12) with h | h | h | h | h | h
   ·
     by_cases he0 : L2 (x + 1) (y + 0) (0 : Fin 12) + 1 ≤ L1 x y (0 : Fin 12) ∧ L4 (x + 1) (y + 0) (0 : Fin 12) + 1 ≤ L1 x y (0 : Fin 12) ∧ L5 (x + 1) (y + 0) (0 : Fin 12) + 1 ≤ L1 x y (0 : Fin 12) ∧ L6 (x + 1) (y + 0) (0 : Fin 12) + 1 ≤ L1 x y (0 : Fin 12)
-    · refine ⟨(x + 1, y + 0, (0 : Fin 12)), adj_edge x y (0 : Fin 12) (0 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 1, y + 0, (0 : Fin 12)), adj_edge x y (0 : Fin 12) (0 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + (-1), y + 0, (1 : Fin 12)), adj_edge x y (0 : Fin 12) (1 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + (-1), y + 0, (1 : Fin 12)), adj_edge x y (0 : Fin 12) (1 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + 0) (0 : Fin 12) + 1 ≤ L2 x y (0 : Fin 12) ∧ L3 (x + (-1)) (y + 0) (0 : Fin 12) + 1 ≤ L2 x y (0 : Fin 12) ∧ L5 (x + (-1)) (y + 0) (0 : Fin 12) + 1 ≤ L2 x y (0 : Fin 12) ∧ L6 (x + (-1)) (y + 0) (0 : Fin 12) + 1 ≤ L2 x y (0 : Fin 12)
-    · refine ⟨(x + (-1), y + 0, (0 : Fin 12)), adj_edge x y (0 : Fin 12) (0 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + 0, (0 : Fin 12)), adj_edge x y (0 : Fin 12) (0 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + (-1), y + 0, (1 : Fin 12)), adj_edge x y (0 : Fin 12) (1 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + (-1), y + 0, (1 : Fin 12)), adj_edge x y (0 : Fin 12) (1 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L2 (x + 1) (y + 0) (0 : Fin 12) + 1 ≤ L3 x y (0 : Fin 12) ∧ L4 (x + 1) (y + 0) (0 : Fin 12) + 1 ≤ L3 x y (0 : Fin 12) ∧ L5 (x + 1) (y + 0) (0 : Fin 12) + 1 ≤ L3 x y (0 : Fin 12) ∧ L6 (x + 1) (y + 0) (0 : Fin 12) + 1 ≤ L3 x y (0 : Fin 12)
-    · refine ⟨(x + 1, y + 0, (0 : Fin 12)), adj_edge x y (0 : Fin 12) (0 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 1, y + 0, (0 : Fin 12)), adj_edge x y (0 : Fin 12) (0 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 0, y + (-1), (2 : Fin 12)), adj_edge x y (0 : Fin 12) (2 : Fin 12) 0 (-1) (by decide) (by decide), ?_⟩
+      refine ⟨(x + 0, y + (-1), (2 : Fin 12)), adj_edge x y (0 : Fin 12) (2 : Fin 12) 0 (-1), ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + 0) (0 : Fin 12) + 1 ≤ L4 x y (0 : Fin 12) ∧ L3 (x + (-1)) (y + 0) (0 : Fin 12) + 1 ≤ L4 x y (0 : Fin 12) ∧ L5 (x + (-1)) (y + 0) (0 : Fin 12) + 1 ≤ L4 x y (0 : Fin 12) ∧ L6 (x + (-1)) (y + 0) (0 : Fin 12) + 1 ≤ L4 x y (0 : Fin 12)
-    · refine ⟨(x + (-1), y + 0, (0 : Fin 12)), adj_edge x y (0 : Fin 12) (0 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + 0, (0 : Fin 12)), adj_edge x y (0 : Fin 12) (0 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + (-1), y + (-1), (2 : Fin 12)), adj_edge x y (0 : Fin 12) (2 : Fin 12) (-1) (-1) (by decide) (by decide), ?_⟩
+      refine ⟨(x + (-1), y + (-1), (2 : Fin 12)), adj_edge x y (0 : Fin 12) (2 : Fin 12) (-1) (-1), ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
-  · refine ⟨(x + (-1), y + 0, (1 : Fin 12)), adj_edge x y (0 : Fin 12) (1 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+  · refine ⟨(x + (-1), y + 0, (1 : Fin 12)), adj_edge x y (0 : Fin 12) (1 : Fin 12) (-1) 0, ?_⟩
     simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + (-1)) (2 : Fin 12) + 1 ≤ L6 x y (0 : Fin 12) ∧ L2 (x + (-1)) (y + (-1)) (2 : Fin 12) + 1 ≤ L6 x y (0 : Fin 12) ∧ L3 (x + (-1)) (y + (-1)) (2 : Fin 12) + 1 ≤ L6 x y (0 : Fin 12) ∧ L5 (x + (-1)) (y + (-1)) (2 : Fin 12) + 1 ≤ L6 x y (0 : Fin 12)
-    · refine ⟨(x + (-1), y + (-1), (2 : Fin 12)), adj_edge x y (0 : Fin 12) (2 : Fin 12) (-1) (-1) (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + (-1), (2 : Fin 12)), adj_edge x y (0 : Fin 12) (2 : Fin 12) (-1) (-1), ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 0, y + (-1), (2 : Fin 12)), adj_edge x y (0 : Fin 12) (2 : Fin 12) 0 (-1) (by decide) (by decide), ?_⟩
+      refine ⟨(x + 0, y + (-1), (2 : Fin 12)), adj_edge x y (0 : Fin 12) (2 : Fin 12) 0 (-1), ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
 private lemma exists_pred_1 (x y : ℤ) (hne : (x, y, (1 : Fin 12)) ≠ v0) :
     ∃ u : ℤ × ℤ × Fin 12, G.Adj u (x, y, (1 : Fin 12)) ∧ dZ u.1 u.2.1 u.2.2 + 1 ≤ dZ x y (1 : Fin 12) := by
   rcases dZ_cases x y (1 : Fin 12) with h | h | h | h | h | h
   ·
     by_cases he0 : L2 (x + 1) (y + 0) (1 : Fin 12) + 1 ≤ L1 x y (1 : Fin 12) ∧ L4 (x + 1) (y + 0) (1 : Fin 12) + 1 ≤ L1 x y (1 : Fin 12) ∧ L5 (x + 1) (y + 0) (1 : Fin 12) + 1 ≤ L1 x y (1 : Fin 12) ∧ L6 (x + 1) (y + 0) (1 : Fin 12) + 1 ≤ L1 x y (1 : Fin 12)
-    · refine ⟨(x + 1, y + 0, (1 : Fin 12)), adj_edge x y (1 : Fin 12) (1 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 1, y + 0, (1 : Fin 12)), adj_edge x y (1 : Fin 12) (1 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 0, (3 : Fin 12)), adj_edge x y (1 : Fin 12) (3 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 0, (3 : Fin 12)), adj_edge x y (1 : Fin 12) (3 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + 0) (1 : Fin 12) + 1 ≤ L2 x y (1 : Fin 12) ∧ L3 (x + (-1)) (y + 0) (1 : Fin 12) + 1 ≤ L2 x y (1 : Fin 12) ∧ L5 (x + (-1)) (y + 0) (1 : Fin 12) + 1 ≤ L2 x y (1 : Fin 12) ∧ L6 (x + (-1)) (y + 0) (1 : Fin 12) + 1 ≤ L2 x y (1 : Fin 12)
-    · refine ⟨(x + (-1), y + 0, (1 : Fin 12)), adj_edge x y (1 : Fin 12) (1 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + 0, (1 : Fin 12)), adj_edge x y (1 : Fin 12) (1 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 0, y + 0, (3 : Fin 12)), adj_edge x y (1 : Fin 12) (3 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 0, y + 0, (3 : Fin 12)), adj_edge x y (1 : Fin 12) (3 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + 1) (y + 0) (0 : Fin 12) + 1 ≤ L3 x y (1 : Fin 12) ∧ L2 (x + 1) (y + 0) (0 : Fin 12) + 1 ≤ L3 x y (1 : Fin 12) ∧ L5 (x + 1) (y + 0) (0 : Fin 12) + 1 ≤ L3 x y (1 : Fin 12)
-    · refine ⟨(x + 1, y + 0, (0 : Fin 12)), adj_edge x y (1 : Fin 12) (0 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 1, y + 0, (0 : Fin 12)), adj_edge x y (1 : Fin 12) (0 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 0, (1 : Fin 12)), adj_edge x y (1 : Fin 12) (1 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 0, (1 : Fin 12)), adj_edge x y (1 : Fin 12) (1 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + 1) (y + 0) (0 : Fin 12) + 1 ≤ L4 x y (1 : Fin 12) ∧ L2 (x + 1) (y + 0) (0 : Fin 12) + 1 ≤ L4 x y (1 : Fin 12) ∧ L5 (x + 1) (y + 0) (0 : Fin 12) + 1 ≤ L4 x y (1 : Fin 12)
-    · refine ⟨(x + 1, y + 0, (0 : Fin 12)), adj_edge x y (1 : Fin 12) (0 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 1, y + 0, (0 : Fin 12)), adj_edge x y (1 : Fin 12) (0 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + (-1), y + 0, (1 : Fin 12)), adj_edge x y (1 : Fin 12) (1 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + (-1), y + 0, (1 : Fin 12)), adj_edge x y (1 : Fin 12) (1 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + 0) (y + 0) (3 : Fin 12) + 1 ≤ L5 x y (1 : Fin 12) ∧ L3 (x + 0) (y + 0) (3 : Fin 12) + 1 ≤ L5 x y (1 : Fin 12) ∧ L4 (x + 0) (y + 0) (3 : Fin 12) + 1 ≤ L5 x y (1 : Fin 12) ∧ L6 (x + 0) (y + 0) (3 : Fin 12) + 1 ≤ L5 x y (1 : Fin 12)
-    · refine ⟨(x + 0, y + 0, (3 : Fin 12)), adj_edge x y (1 : Fin 12) (3 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 0, y + 0, (3 : Fin 12)), adj_edge x y (1 : Fin 12) (3 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 0, (3 : Fin 12)), adj_edge x y (1 : Fin 12) (3 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 0, (3 : Fin 12)), adj_edge x y (1 : Fin 12) (3 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
-  · refine ⟨(x + 1, y + 0, (0 : Fin 12)), adj_edge x y (1 : Fin 12) (0 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+  · refine ⟨(x + 1, y + 0, (0 : Fin 12)), adj_edge x y (1 : Fin 12) (0 : Fin 12) 1 0, ?_⟩
     simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h ⊢; omega
 private lemma exists_pred_2 (x y : ℤ) (hne : (x, y, (2 : Fin 12)) ≠ v0) :
     ∃ u : ℤ × ℤ × Fin 12, G.Adj u (x, y, (2 : Fin 12)) ∧ dZ u.1 u.2.1 u.2.2 + 1 ≤ dZ x y (2 : Fin 12) := by
@@ -282,450 +284,450 @@ private lemma exists_pred_2 (x y : ℤ) (hne : (x, y, (2 : Fin 12)) ≠ v0) :
   rcases dZ_cases x y (2 : Fin 12) with h | h | h | h | h | h
   ·
     by_cases he0 : L2 (x + 1) (y + 1) (0 : Fin 12) + 1 ≤ L1 x y (2 : Fin 12) ∧ L3 (x + 1) (y + 1) (0 : Fin 12) + 1 ≤ L1 x y (2 : Fin 12) ∧ L4 (x + 1) (y + 1) (0 : Fin 12) + 1 ≤ L1 x y (2 : Fin 12) ∧ L6 (x + 1) (y + 1) (0 : Fin 12) + 1 ≤ L1 x y (2 : Fin 12)
-    · refine ⟨(x + 1, y + 1, (0 : Fin 12)), adj_edge x y (2 : Fin 12) (0 : Fin 12) 1 1 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 1, y + 1, (0 : Fin 12)), adj_edge x y (2 : Fin 12) (0 : Fin 12) 1 1, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 0, (2 : Fin 12)), adj_edge x y (2 : Fin 12) (2 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 0, (2 : Fin 12)), adj_edge x y (2 : Fin 12) (2 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + 0) (y + 1) (0 : Fin 12) + 1 ≤ L2 x y (2 : Fin 12) ∧ L3 (x + 0) (y + 1) (0 : Fin 12) + 1 ≤ L2 x y (2 : Fin 12) ∧ L4 (x + 0) (y + 1) (0 : Fin 12) + 1 ≤ L2 x y (2 : Fin 12) ∧ L6 (x + 0) (y + 1) (0 : Fin 12) + 1 ≤ L2 x y (2 : Fin 12)
-    · refine ⟨(x + 0, y + 1, (0 : Fin 12)), adj_edge x y (2 : Fin 12) (0 : Fin 12) 0 1 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 0, y + 1, (0 : Fin 12)), adj_edge x y (2 : Fin 12) (0 : Fin 12) 0 1, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + (-1), y + 0, (2 : Fin 12)), adj_edge x y (2 : Fin 12) (2 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + (-1), y + 0, (2 : Fin 12)), adj_edge x y (2 : Fin 12) (2 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L2 (x + 1) (y + 0) (2 : Fin 12) + 1 ≤ L3 x y (2 : Fin 12) ∧ L4 (x + 1) (y + 0) (2 : Fin 12) + 1 ≤ L3 x y (2 : Fin 12) ∧ L5 (x + 1) (y + 0) (2 : Fin 12) + 1 ≤ L3 x y (2 : Fin 12) ∧ L6 (x + 1) (y + 0) (2 : Fin 12) + 1 ≤ L3 x y (2 : Fin 12)
-    · refine ⟨(x + 1, y + 0, (2 : Fin 12)), adj_edge x y (2 : Fin 12) (2 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 1, y + 0, (2 : Fin 12)), adj_edge x y (2 : Fin 12) (2 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 0, (4 : Fin 12)), adj_edge x y (2 : Fin 12) (4 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 0, (4 : Fin 12)), adj_edge x y (2 : Fin 12) (4 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + 0) (2 : Fin 12) + 1 ≤ L4 x y (2 : Fin 12) ∧ L3 (x + (-1)) (y + 0) (2 : Fin 12) + 1 ≤ L4 x y (2 : Fin 12) ∧ L5 (x + (-1)) (y + 0) (2 : Fin 12) + 1 ≤ L4 x y (2 : Fin 12) ∧ L6 (x + (-1)) (y + 0) (2 : Fin 12) + 1 ≤ L4 x y (2 : Fin 12)
-    · refine ⟨(x + (-1), y + 0, (2 : Fin 12)), adj_edge x y (2 : Fin 12) (2 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + 0, (2 : Fin 12)), adj_edge x y (2 : Fin 12) (2 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 0, y + 0, (4 : Fin 12)), adj_edge x y (2 : Fin 12) (4 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 0, y + 0, (4 : Fin 12)), adj_edge x y (2 : Fin 12) (4 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + 0) (y + 1) (0 : Fin 12) + 1 ≤ L5 x y (2 : Fin 12) ∧ L3 (x + 0) (y + 1) (0 : Fin 12) + 1 ≤ L5 x y (2 : Fin 12) ∧ L4 (x + 0) (y + 1) (0 : Fin 12) + 1 ≤ L5 x y (2 : Fin 12) ∧ L6 (x + 0) (y + 1) (0 : Fin 12) + 1 ≤ L5 x y (2 : Fin 12)
-    · refine ⟨(x + 0, y + 1, (0 : Fin 12)), adj_edge x y (2 : Fin 12) (0 : Fin 12) 0 1 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 0, y + 1, (0 : Fin 12)), adj_edge x y (2 : Fin 12) (0 : Fin 12) 0 1, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 1, (0 : Fin 12)), adj_edge x y (2 : Fin 12) (0 : Fin 12) 1 1 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 1, (0 : Fin 12)), adj_edge x y (2 : Fin 12) (0 : Fin 12) 1 1, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + 0) (y + 0) (4 : Fin 12) + 1 ≤ L6 x y (2 : Fin 12) ∧ L2 (x + 0) (y + 0) (4 : Fin 12) + 1 ≤ L6 x y (2 : Fin 12) ∧ L3 (x + 0) (y + 0) (4 : Fin 12) + 1 ≤ L6 x y (2 : Fin 12) ∧ L5 (x + 0) (y + 0) (4 : Fin 12) + 1 ≤ L6 x y (2 : Fin 12)
-    · refine ⟨(x + 0, y + 0, (4 : Fin 12)), adj_edge x y (2 : Fin 12) (4 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 0, y + 0, (4 : Fin 12)), adj_edge x y (2 : Fin 12) (4 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 0, (4 : Fin 12)), adj_edge x y (2 : Fin 12) (4 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 0, (4 : Fin 12)), adj_edge x y (2 : Fin 12) (4 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
 private lemma exists_pred_3 (x y : ℤ) (hne : (x, y, (3 : Fin 12)) ≠ v0) :
     ∃ u : ℤ × ℤ × Fin 12, G.Adj u (x, y, (3 : Fin 12)) ∧ dZ u.1 u.2.1 u.2.2 + 1 ≤ dZ x y (3 : Fin 12) := by
   rcases dZ_cases x y (3 : Fin 12) with h | h | h | h | h | h
   ·
     by_cases he0 : L2 (x + 1) (y + 0) (3 : Fin 12) + 1 ≤ L1 x y (3 : Fin 12) ∧ L4 (x + 1) (y + 0) (3 : Fin 12) + 1 ≤ L1 x y (3 : Fin 12) ∧ L5 (x + 1) (y + 0) (3 : Fin 12) + 1 ≤ L1 x y (3 : Fin 12) ∧ L6 (x + 1) (y + 0) (3 : Fin 12) + 1 ≤ L1 x y (3 : Fin 12)
-    · refine ⟨(x + 1, y + 0, (3 : Fin 12)), adj_edge x y (3 : Fin 12) (3 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 1, y + 0, (3 : Fin 12)), adj_edge x y (3 : Fin 12) (3 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 0, y + 0, (5 : Fin 12)), adj_edge x y (3 : Fin 12) (5 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 0, y + 0, (5 : Fin 12)), adj_edge x y (3 : Fin 12) (5 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + 0) (3 : Fin 12) + 1 ≤ L2 x y (3 : Fin 12) ∧ L3 (x + (-1)) (y + 0) (3 : Fin 12) + 1 ≤ L2 x y (3 : Fin 12) ∧ L5 (x + (-1)) (y + 0) (3 : Fin 12) + 1 ≤ L2 x y (3 : Fin 12) ∧ L6 (x + (-1)) (y + 0) (3 : Fin 12) + 1 ≤ L2 x y (3 : Fin 12)
-    · refine ⟨(x + (-1), y + 0, (3 : Fin 12)), adj_edge x y (3 : Fin 12) (3 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + 0, (3 : Fin 12)), adj_edge x y (3 : Fin 12) (3 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + (-1), y + 0, (5 : Fin 12)), adj_edge x y (3 : Fin 12) (5 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + (-1), y + 0, (5 : Fin 12)), adj_edge x y (3 : Fin 12) (5 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + 0) (y + 0) (1 : Fin 12) + 1 ≤ L3 x y (3 : Fin 12) ∧ L2 (x + 0) (y + 0) (1 : Fin 12) + 1 ≤ L3 x y (3 : Fin 12) ∧ L4 (x + 0) (y + 0) (1 : Fin 12) + 1 ≤ L3 x y (3 : Fin 12) ∧ L5 (x + 0) (y + 0) (1 : Fin 12) + 1 ≤ L3 x y (3 : Fin 12)
-    · refine ⟨(x + 0, y + 0, (1 : Fin 12)), adj_edge x y (3 : Fin 12) (1 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 0, y + 0, (1 : Fin 12)), adj_edge x y (3 : Fin 12) (1 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 0, (3 : Fin 12)), adj_edge x y (3 : Fin 12) (3 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 0, (3 : Fin 12)), adj_edge x y (3 : Fin 12) (3 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + 0) (1 : Fin 12) + 1 ≤ L4 x y (3 : Fin 12) ∧ L2 (x + (-1)) (y + 0) (1 : Fin 12) + 1 ≤ L4 x y (3 : Fin 12) ∧ L3 (x + (-1)) (y + 0) (1 : Fin 12) + 1 ≤ L4 x y (3 : Fin 12) ∧ L5 (x + (-1)) (y + 0) (1 : Fin 12) + 1 ≤ L4 x y (3 : Fin 12)
-    · refine ⟨(x + (-1), y + 0, (1 : Fin 12)), adj_edge x y (3 : Fin 12) (1 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + 0, (1 : Fin 12)), adj_edge x y (3 : Fin 12) (1 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + (-1), y + 0, (3 : Fin 12)), adj_edge x y (3 : Fin 12) (3 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + (-1), y + 0, (3 : Fin 12)), adj_edge x y (3 : Fin 12) (3 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + 0) (5 : Fin 12) + 1 ≤ L5 x y (3 : Fin 12) ∧ L3 (x + (-1)) (y + 0) (5 : Fin 12) + 1 ≤ L5 x y (3 : Fin 12) ∧ L4 (x + (-1)) (y + 0) (5 : Fin 12) + 1 ≤ L5 x y (3 : Fin 12) ∧ L6 (x + (-1)) (y + 0) (5 : Fin 12) + 1 ≤ L5 x y (3 : Fin 12)
-    · refine ⟨(x + (-1), y + 0, (5 : Fin 12)), adj_edge x y (3 : Fin 12) (5 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + 0, (5 : Fin 12)), adj_edge x y (3 : Fin 12) (5 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 0, y + 0, (5 : Fin 12)), adj_edge x y (3 : Fin 12) (5 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 0, y + 0, (5 : Fin 12)), adj_edge x y (3 : Fin 12) (5 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + 0) (1 : Fin 12) + 1 ≤ L6 x y (3 : Fin 12) ∧ L2 (x + (-1)) (y + 0) (1 : Fin 12) + 1 ≤ L6 x y (3 : Fin 12) ∧ L3 (x + (-1)) (y + 0) (1 : Fin 12) + 1 ≤ L6 x y (3 : Fin 12) ∧ L5 (x + (-1)) (y + 0) (1 : Fin 12) + 1 ≤ L6 x y (3 : Fin 12)
-    · refine ⟨(x + (-1), y + 0, (1 : Fin 12)), adj_edge x y (3 : Fin 12) (1 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + 0, (1 : Fin 12)), adj_edge x y (3 : Fin 12) (1 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 0, y + 0, (1 : Fin 12)), adj_edge x y (3 : Fin 12) (1 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 0, y + 0, (1 : Fin 12)), adj_edge x y (3 : Fin 12) (1 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
 private lemma exists_pred_4 (x y : ℤ) (hne : (x, y, (4 : Fin 12)) ≠ v0) :
     ∃ u : ℤ × ℤ × Fin 12, G.Adj u (x, y, (4 : Fin 12)) ∧ dZ u.1 u.2.1 u.2.2 + 1 ≤ dZ x y (4 : Fin 12) := by
   rcases dZ_cases x y (4 : Fin 12) with h | h | h | h | h | h
   ·
     by_cases he0 : L2 (x + 0) (y + 0) (2 : Fin 12) + 1 ≤ L1 x y (4 : Fin 12) ∧ L3 (x + 0) (y + 0) (2 : Fin 12) + 1 ≤ L1 x y (4 : Fin 12) ∧ L4 (x + 0) (y + 0) (2 : Fin 12) + 1 ≤ L1 x y (4 : Fin 12) ∧ L6 (x + 0) (y + 0) (2 : Fin 12) + 1 ≤ L1 x y (4 : Fin 12)
-    · refine ⟨(x + 0, y + 0, (2 : Fin 12)), adj_edge x y (4 : Fin 12) (2 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 0, y + 0, (2 : Fin 12)), adj_edge x y (4 : Fin 12) (2 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 0, (4 : Fin 12)), adj_edge x y (4 : Fin 12) (4 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 0, (4 : Fin 12)), adj_edge x y (4 : Fin 12) (4 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + 0) (2 : Fin 12) + 1 ≤ L2 x y (4 : Fin 12) ∧ L3 (x + (-1)) (y + 0) (2 : Fin 12) + 1 ≤ L2 x y (4 : Fin 12) ∧ L4 (x + (-1)) (y + 0) (2 : Fin 12) + 1 ≤ L2 x y (4 : Fin 12) ∧ L6 (x + (-1)) (y + 0) (2 : Fin 12) + 1 ≤ L2 x y (4 : Fin 12)
-    · refine ⟨(x + (-1), y + 0, (2 : Fin 12)), adj_edge x y (4 : Fin 12) (2 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + 0, (2 : Fin 12)), adj_edge x y (4 : Fin 12) (2 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + (-1), y + 0, (4 : Fin 12)), adj_edge x y (4 : Fin 12) (4 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + (-1), y + 0, (4 : Fin 12)), adj_edge x y (4 : Fin 12) (4 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L2 (x + 1) (y + 0) (4 : Fin 12) + 1 ≤ L3 x y (4 : Fin 12) ∧ L4 (x + 1) (y + 0) (4 : Fin 12) + 1 ≤ L3 x y (4 : Fin 12) ∧ L5 (x + 1) (y + 0) (4 : Fin 12) + 1 ≤ L3 x y (4 : Fin 12) ∧ L6 (x + 1) (y + 0) (4 : Fin 12) + 1 ≤ L3 x y (4 : Fin 12)
-    · refine ⟨(x + 1, y + 0, (4 : Fin 12)), adj_edge x y (4 : Fin 12) (4 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 1, y + 0, (4 : Fin 12)), adj_edge x y (4 : Fin 12) (4 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 0, y + 0, (6 : Fin 12)), adj_edge x y (4 : Fin 12) (6 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 0, y + 0, (6 : Fin 12)), adj_edge x y (4 : Fin 12) (6 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + 0) (4 : Fin 12) + 1 ≤ L4 x y (4 : Fin 12) ∧ L3 (x + (-1)) (y + 0) (4 : Fin 12) + 1 ≤ L4 x y (4 : Fin 12) ∧ L5 (x + (-1)) (y + 0) (4 : Fin 12) + 1 ≤ L4 x y (4 : Fin 12) ∧ L6 (x + (-1)) (y + 0) (4 : Fin 12) + 1 ≤ L4 x y (4 : Fin 12)
-    · refine ⟨(x + (-1), y + 0, (4 : Fin 12)), adj_edge x y (4 : Fin 12) (4 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + 0, (4 : Fin 12)), adj_edge x y (4 : Fin 12) (4 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + (-1), y + 0, (6 : Fin 12)), adj_edge x y (4 : Fin 12) (6 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + (-1), y + 0, (6 : Fin 12)), adj_edge x y (4 : Fin 12) (6 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + 0) (2 : Fin 12) + 1 ≤ L5 x y (4 : Fin 12) ∧ L3 (x + (-1)) (y + 0) (2 : Fin 12) + 1 ≤ L5 x y (4 : Fin 12) ∧ L4 (x + (-1)) (y + 0) (2 : Fin 12) + 1 ≤ L5 x y (4 : Fin 12) ∧ L6 (x + (-1)) (y + 0) (2 : Fin 12) + 1 ≤ L5 x y (4 : Fin 12)
-    · refine ⟨(x + (-1), y + 0, (2 : Fin 12)), adj_edge x y (4 : Fin 12) (2 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + 0, (2 : Fin 12)), adj_edge x y (4 : Fin 12) (2 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 0, y + 0, (2 : Fin 12)), adj_edge x y (4 : Fin 12) (2 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 0, y + 0, (2 : Fin 12)), adj_edge x y (4 : Fin 12) (2 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + 0) (6 : Fin 12) + 1 ≤ L6 x y (4 : Fin 12) ∧ L2 (x + (-1)) (y + 0) (6 : Fin 12) + 1 ≤ L6 x y (4 : Fin 12) ∧ L3 (x + (-1)) (y + 0) (6 : Fin 12) + 1 ≤ L6 x y (4 : Fin 12) ∧ L5 (x + (-1)) (y + 0) (6 : Fin 12) + 1 ≤ L6 x y (4 : Fin 12)
-    · refine ⟨(x + (-1), y + 0, (6 : Fin 12)), adj_edge x y (4 : Fin 12) (6 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + 0, (6 : Fin 12)), adj_edge x y (4 : Fin 12) (6 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 0, y + 0, (6 : Fin 12)), adj_edge x y (4 : Fin 12) (6 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 0, y + 0, (6 : Fin 12)), adj_edge x y (4 : Fin 12) (6 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
 private lemma exists_pred_5 (x y : ℤ) (hne : (x, y, (5 : Fin 12)) ≠ v0) :
     ∃ u : ℤ × ℤ × Fin 12, G.Adj u (x, y, (5 : Fin 12)) ∧ dZ u.1 u.2.1 u.2.2 + 1 ≤ dZ x y (5 : Fin 12) := by
   rcases dZ_cases x y (5 : Fin 12) with h | h | h | h | h | h
   ·
     by_cases he0 : L2 (x + 1) (y + 0) (5 : Fin 12) + 1 ≤ L1 x y (5 : Fin 12) ∧ L4 (x + 1) (y + 0) (5 : Fin 12) + 1 ≤ L1 x y (5 : Fin 12) ∧ L5 (x + 1) (y + 0) (5 : Fin 12) + 1 ≤ L1 x y (5 : Fin 12) ∧ L6 (x + 1) (y + 0) (5 : Fin 12) + 1 ≤ L1 x y (5 : Fin 12)
-    · refine ⟨(x + 1, y + 0, (5 : Fin 12)), adj_edge x y (5 : Fin 12) (5 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 1, y + 0, (5 : Fin 12)), adj_edge x y (5 : Fin 12) (5 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 0, (7 : Fin 12)), adj_edge x y (5 : Fin 12) (7 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 0, (7 : Fin 12)), adj_edge x y (5 : Fin 12) (7 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + 0) (5 : Fin 12) + 1 ≤ L2 x y (5 : Fin 12) ∧ L3 (x + (-1)) (y + 0) (5 : Fin 12) + 1 ≤ L2 x y (5 : Fin 12) ∧ L5 (x + (-1)) (y + 0) (5 : Fin 12) + 1 ≤ L2 x y (5 : Fin 12) ∧ L6 (x + (-1)) (y + 0) (5 : Fin 12) + 1 ≤ L2 x y (5 : Fin 12)
-    · refine ⟨(x + (-1), y + 0, (5 : Fin 12)), adj_edge x y (5 : Fin 12) (5 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + 0, (5 : Fin 12)), adj_edge x y (5 : Fin 12) (5 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 0, y + 0, (7 : Fin 12)), adj_edge x y (5 : Fin 12) (7 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 0, y + 0, (7 : Fin 12)), adj_edge x y (5 : Fin 12) (7 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + 1) (y + 0) (3 : Fin 12) + 1 ≤ L3 x y (5 : Fin 12) ∧ L2 (x + 1) (y + 0) (3 : Fin 12) + 1 ≤ L3 x y (5 : Fin 12) ∧ L4 (x + 1) (y + 0) (3 : Fin 12) + 1 ≤ L3 x y (5 : Fin 12) ∧ L5 (x + 1) (y + 0) (3 : Fin 12) + 1 ≤ L3 x y (5 : Fin 12)
-    · refine ⟨(x + 1, y + 0, (3 : Fin 12)), adj_edge x y (5 : Fin 12) (3 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 1, y + 0, (3 : Fin 12)), adj_edge x y (5 : Fin 12) (3 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 0, (5 : Fin 12)), adj_edge x y (5 : Fin 12) (5 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 0, (5 : Fin 12)), adj_edge x y (5 : Fin 12) (5 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + 0) (y + 0) (3 : Fin 12) + 1 ≤ L4 x y (5 : Fin 12) ∧ L2 (x + 0) (y + 0) (3 : Fin 12) + 1 ≤ L4 x y (5 : Fin 12) ∧ L3 (x + 0) (y + 0) (3 : Fin 12) + 1 ≤ L4 x y (5 : Fin 12) ∧ L5 (x + 0) (y + 0) (3 : Fin 12) + 1 ≤ L4 x y (5 : Fin 12)
-    · refine ⟨(x + 0, y + 0, (3 : Fin 12)), adj_edge x y (5 : Fin 12) (3 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 0, y + 0, (3 : Fin 12)), adj_edge x y (5 : Fin 12) (3 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + (-1), y + 0, (5 : Fin 12)), adj_edge x y (5 : Fin 12) (5 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + (-1), y + 0, (5 : Fin 12)), adj_edge x y (5 : Fin 12) (5 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + 0) (y + 0) (7 : Fin 12) + 1 ≤ L5 x y (5 : Fin 12) ∧ L3 (x + 0) (y + 0) (7 : Fin 12) + 1 ≤ L5 x y (5 : Fin 12) ∧ L4 (x + 0) (y + 0) (7 : Fin 12) + 1 ≤ L5 x y (5 : Fin 12) ∧ L6 (x + 0) (y + 0) (7 : Fin 12) + 1 ≤ L5 x y (5 : Fin 12)
-    · refine ⟨(x + 0, y + 0, (7 : Fin 12)), adj_edge x y (5 : Fin 12) (7 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 0, y + 0, (7 : Fin 12)), adj_edge x y (5 : Fin 12) (7 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 0, (7 : Fin 12)), adj_edge x y (5 : Fin 12) (7 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 0, (7 : Fin 12)), adj_edge x y (5 : Fin 12) (7 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + 0) (y + 0) (3 : Fin 12) + 1 ≤ L6 x y (5 : Fin 12) ∧ L2 (x + 0) (y + 0) (3 : Fin 12) + 1 ≤ L6 x y (5 : Fin 12) ∧ L3 (x + 0) (y + 0) (3 : Fin 12) + 1 ≤ L6 x y (5 : Fin 12) ∧ L5 (x + 0) (y + 0) (3 : Fin 12) + 1 ≤ L6 x y (5 : Fin 12)
-    · refine ⟨(x + 0, y + 0, (3 : Fin 12)), adj_edge x y (5 : Fin 12) (3 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 0, y + 0, (3 : Fin 12)), adj_edge x y (5 : Fin 12) (3 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 0, (3 : Fin 12)), adj_edge x y (5 : Fin 12) (3 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 0, (3 : Fin 12)), adj_edge x y (5 : Fin 12) (3 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
 private lemma exists_pred_6 (x y : ℤ) (hne : (x, y, (6 : Fin 12)) ≠ v0) :
     ∃ u : ℤ × ℤ × Fin 12, G.Adj u (x, y, (6 : Fin 12)) ∧ dZ u.1 u.2.1 u.2.2 + 1 ≤ dZ x y (6 : Fin 12) := by
   rcases dZ_cases x y (6 : Fin 12) with h | h | h | h | h | h
   ·
     by_cases he0 : L2 (x + 1) (y + 0) (4 : Fin 12) + 1 ≤ L1 x y (6 : Fin 12) ∧ L3 (x + 1) (y + 0) (4 : Fin 12) + 1 ≤ L1 x y (6 : Fin 12) ∧ L4 (x + 1) (y + 0) (4 : Fin 12) + 1 ≤ L1 x y (6 : Fin 12) ∧ L6 (x + 1) (y + 0) (4 : Fin 12) + 1 ≤ L1 x y (6 : Fin 12)
-    · refine ⟨(x + 1, y + 0, (4 : Fin 12)), adj_edge x y (6 : Fin 12) (4 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 1, y + 0, (4 : Fin 12)), adj_edge x y (6 : Fin 12) (4 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 0, (6 : Fin 12)), adj_edge x y (6 : Fin 12) (6 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 0, (6 : Fin 12)), adj_edge x y (6 : Fin 12) (6 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + 0) (y + 0) (4 : Fin 12) + 1 ≤ L2 x y (6 : Fin 12) ∧ L3 (x + 0) (y + 0) (4 : Fin 12) + 1 ≤ L2 x y (6 : Fin 12) ∧ L4 (x + 0) (y + 0) (4 : Fin 12) + 1 ≤ L2 x y (6 : Fin 12) ∧ L6 (x + 0) (y + 0) (4 : Fin 12) + 1 ≤ L2 x y (6 : Fin 12)
-    · refine ⟨(x + 0, y + 0, (4 : Fin 12)), adj_edge x y (6 : Fin 12) (4 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 0, y + 0, (4 : Fin 12)), adj_edge x y (6 : Fin 12) (4 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + (-1), y + 0, (6 : Fin 12)), adj_edge x y (6 : Fin 12) (6 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + (-1), y + 0, (6 : Fin 12)), adj_edge x y (6 : Fin 12) (6 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L2 (x + 1) (y + 0) (6 : Fin 12) + 1 ≤ L3 x y (6 : Fin 12) ∧ L4 (x + 1) (y + 0) (6 : Fin 12) + 1 ≤ L3 x y (6 : Fin 12) ∧ L5 (x + 1) (y + 0) (6 : Fin 12) + 1 ≤ L3 x y (6 : Fin 12) ∧ L6 (x + 1) (y + 0) (6 : Fin 12) + 1 ≤ L3 x y (6 : Fin 12)
-    · refine ⟨(x + 1, y + 0, (6 : Fin 12)), adj_edge x y (6 : Fin 12) (6 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 1, y + 0, (6 : Fin 12)), adj_edge x y (6 : Fin 12) (6 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 0, (8 : Fin 12)), adj_edge x y (6 : Fin 12) (8 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 0, (8 : Fin 12)), adj_edge x y (6 : Fin 12) (8 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + 0) (6 : Fin 12) + 1 ≤ L4 x y (6 : Fin 12) ∧ L3 (x + (-1)) (y + 0) (6 : Fin 12) + 1 ≤ L4 x y (6 : Fin 12) ∧ L5 (x + (-1)) (y + 0) (6 : Fin 12) + 1 ≤ L4 x y (6 : Fin 12) ∧ L6 (x + (-1)) (y + 0) (6 : Fin 12) + 1 ≤ L4 x y (6 : Fin 12)
-    · refine ⟨(x + (-1), y + 0, (6 : Fin 12)), adj_edge x y (6 : Fin 12) (6 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + 0, (6 : Fin 12)), adj_edge x y (6 : Fin 12) (6 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 0, y + 0, (8 : Fin 12)), adj_edge x y (6 : Fin 12) (8 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 0, y + 0, (8 : Fin 12)), adj_edge x y (6 : Fin 12) (8 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + 0) (y + 0) (4 : Fin 12) + 1 ≤ L5 x y (6 : Fin 12) ∧ L3 (x + 0) (y + 0) (4 : Fin 12) + 1 ≤ L5 x y (6 : Fin 12) ∧ L4 (x + 0) (y + 0) (4 : Fin 12) + 1 ≤ L5 x y (6 : Fin 12) ∧ L6 (x + 0) (y + 0) (4 : Fin 12) + 1 ≤ L5 x y (6 : Fin 12)
-    · refine ⟨(x + 0, y + 0, (4 : Fin 12)), adj_edge x y (6 : Fin 12) (4 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 0, y + 0, (4 : Fin 12)), adj_edge x y (6 : Fin 12) (4 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 0, (4 : Fin 12)), adj_edge x y (6 : Fin 12) (4 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 0, (4 : Fin 12)), adj_edge x y (6 : Fin 12) (4 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + 0) (y + 0) (8 : Fin 12) + 1 ≤ L6 x y (6 : Fin 12) ∧ L2 (x + 0) (y + 0) (8 : Fin 12) + 1 ≤ L6 x y (6 : Fin 12) ∧ L3 (x + 0) (y + 0) (8 : Fin 12) + 1 ≤ L6 x y (6 : Fin 12) ∧ L5 (x + 0) (y + 0) (8 : Fin 12) + 1 ≤ L6 x y (6 : Fin 12)
-    · refine ⟨(x + 0, y + 0, (8 : Fin 12)), adj_edge x y (6 : Fin 12) (8 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 0, y + 0, (8 : Fin 12)), adj_edge x y (6 : Fin 12) (8 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 0, (8 : Fin 12)), adj_edge x y (6 : Fin 12) (8 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 0, (8 : Fin 12)), adj_edge x y (6 : Fin 12) (8 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
 private lemma exists_pred_7 (x y : ℤ) (hne : (x, y, (7 : Fin 12)) ≠ v0) :
     ∃ u : ℤ × ℤ × Fin 12, G.Adj u (x, y, (7 : Fin 12)) ∧ dZ u.1 u.2.1 u.2.2 + 1 ≤ dZ x y (7 : Fin 12) := by
   rcases dZ_cases x y (7 : Fin 12) with h | h | h | h | h | h
   ·
     by_cases he0 : L2 (x + 1) (y + 0) (7 : Fin 12) + 1 ≤ L1 x y (7 : Fin 12) ∧ L4 (x + 1) (y + 0) (7 : Fin 12) + 1 ≤ L1 x y (7 : Fin 12) ∧ L5 (x + 1) (y + 0) (7 : Fin 12) + 1 ≤ L1 x y (7 : Fin 12) ∧ L6 (x + 1) (y + 0) (7 : Fin 12) + 1 ≤ L1 x y (7 : Fin 12)
-    · refine ⟨(x + 1, y + 0, (7 : Fin 12)), adj_edge x y (7 : Fin 12) (7 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 1, y + 0, (7 : Fin 12)), adj_edge x y (7 : Fin 12) (7 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 0, y + 0, (9 : Fin 12)), adj_edge x y (7 : Fin 12) (9 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 0, y + 0, (9 : Fin 12)), adj_edge x y (7 : Fin 12) (9 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + 0) (7 : Fin 12) + 1 ≤ L2 x y (7 : Fin 12) ∧ L3 (x + (-1)) (y + 0) (7 : Fin 12) + 1 ≤ L2 x y (7 : Fin 12) ∧ L5 (x + (-1)) (y + 0) (7 : Fin 12) + 1 ≤ L2 x y (7 : Fin 12) ∧ L6 (x + (-1)) (y + 0) (7 : Fin 12) + 1 ≤ L2 x y (7 : Fin 12)
-    · refine ⟨(x + (-1), y + 0, (7 : Fin 12)), adj_edge x y (7 : Fin 12) (7 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + 0, (7 : Fin 12)), adj_edge x y (7 : Fin 12) (7 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + (-1), y + 0, (9 : Fin 12)), adj_edge x y (7 : Fin 12) (9 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + (-1), y + 0, (9 : Fin 12)), adj_edge x y (7 : Fin 12) (9 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + 0) (y + 0) (5 : Fin 12) + 1 ≤ L3 x y (7 : Fin 12) ∧ L2 (x + 0) (y + 0) (5 : Fin 12) + 1 ≤ L3 x y (7 : Fin 12) ∧ L4 (x + 0) (y + 0) (5 : Fin 12) + 1 ≤ L3 x y (7 : Fin 12) ∧ L5 (x + 0) (y + 0) (5 : Fin 12) + 1 ≤ L3 x y (7 : Fin 12)
-    · refine ⟨(x + 0, y + 0, (5 : Fin 12)), adj_edge x y (7 : Fin 12) (5 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 0, y + 0, (5 : Fin 12)), adj_edge x y (7 : Fin 12) (5 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 0, (7 : Fin 12)), adj_edge x y (7 : Fin 12) (7 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 0, (7 : Fin 12)), adj_edge x y (7 : Fin 12) (7 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + 0) (5 : Fin 12) + 1 ≤ L4 x y (7 : Fin 12) ∧ L2 (x + (-1)) (y + 0) (5 : Fin 12) + 1 ≤ L4 x y (7 : Fin 12) ∧ L3 (x + (-1)) (y + 0) (5 : Fin 12) + 1 ≤ L4 x y (7 : Fin 12) ∧ L5 (x + (-1)) (y + 0) (5 : Fin 12) + 1 ≤ L4 x y (7 : Fin 12)
-    · refine ⟨(x + (-1), y + 0, (5 : Fin 12)), adj_edge x y (7 : Fin 12) (5 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + 0, (5 : Fin 12)), adj_edge x y (7 : Fin 12) (5 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + (-1), y + 0, (7 : Fin 12)), adj_edge x y (7 : Fin 12) (7 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + (-1), y + 0, (7 : Fin 12)), adj_edge x y (7 : Fin 12) (7 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + 0) (9 : Fin 12) + 1 ≤ L5 x y (7 : Fin 12) ∧ L3 (x + (-1)) (y + 0) (9 : Fin 12) + 1 ≤ L5 x y (7 : Fin 12) ∧ L4 (x + (-1)) (y + 0) (9 : Fin 12) + 1 ≤ L5 x y (7 : Fin 12) ∧ L6 (x + (-1)) (y + 0) (9 : Fin 12) + 1 ≤ L5 x y (7 : Fin 12)
-    · refine ⟨(x + (-1), y + 0, (9 : Fin 12)), adj_edge x y (7 : Fin 12) (9 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + 0, (9 : Fin 12)), adj_edge x y (7 : Fin 12) (9 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 0, y + 0, (9 : Fin 12)), adj_edge x y (7 : Fin 12) (9 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 0, y + 0, (9 : Fin 12)), adj_edge x y (7 : Fin 12) (9 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + 0) (5 : Fin 12) + 1 ≤ L6 x y (7 : Fin 12) ∧ L2 (x + (-1)) (y + 0) (5 : Fin 12) + 1 ≤ L6 x y (7 : Fin 12) ∧ L3 (x + (-1)) (y + 0) (5 : Fin 12) + 1 ≤ L6 x y (7 : Fin 12) ∧ L5 (x + (-1)) (y + 0) (5 : Fin 12) + 1 ≤ L6 x y (7 : Fin 12)
-    · refine ⟨(x + (-1), y + 0, (5 : Fin 12)), adj_edge x y (7 : Fin 12) (5 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + 0, (5 : Fin 12)), adj_edge x y (7 : Fin 12) (5 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 0, y + 0, (5 : Fin 12)), adj_edge x y (7 : Fin 12) (5 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 0, y + 0, (5 : Fin 12)), adj_edge x y (7 : Fin 12) (5 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
 private lemma exists_pred_8 (x y : ℤ) (hne : (x, y, (8 : Fin 12)) ≠ v0) :
     ∃ u : ℤ × ℤ × Fin 12, G.Adj u (x, y, (8 : Fin 12)) ∧ dZ u.1 u.2.1 u.2.2 + 1 ≤ dZ x y (8 : Fin 12) := by
   rcases dZ_cases x y (8 : Fin 12) with h | h | h | h | h | h
   ·
     by_cases he0 : L2 (x + 0) (y + 0) (6 : Fin 12) + 1 ≤ L1 x y (8 : Fin 12) ∧ L3 (x + 0) (y + 0) (6 : Fin 12) + 1 ≤ L1 x y (8 : Fin 12) ∧ L4 (x + 0) (y + 0) (6 : Fin 12) + 1 ≤ L1 x y (8 : Fin 12) ∧ L6 (x + 0) (y + 0) (6 : Fin 12) + 1 ≤ L1 x y (8 : Fin 12)
-    · refine ⟨(x + 0, y + 0, (6 : Fin 12)), adj_edge x y (8 : Fin 12) (6 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 0, y + 0, (6 : Fin 12)), adj_edge x y (8 : Fin 12) (6 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 0, (8 : Fin 12)), adj_edge x y (8 : Fin 12) (8 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 0, (8 : Fin 12)), adj_edge x y (8 : Fin 12) (8 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + 0) (6 : Fin 12) + 1 ≤ L2 x y (8 : Fin 12) ∧ L3 (x + (-1)) (y + 0) (6 : Fin 12) + 1 ≤ L2 x y (8 : Fin 12) ∧ L4 (x + (-1)) (y + 0) (6 : Fin 12) + 1 ≤ L2 x y (8 : Fin 12) ∧ L6 (x + (-1)) (y + 0) (6 : Fin 12) + 1 ≤ L2 x y (8 : Fin 12)
-    · refine ⟨(x + (-1), y + 0, (6 : Fin 12)), adj_edge x y (8 : Fin 12) (6 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + 0, (6 : Fin 12)), adj_edge x y (8 : Fin 12) (6 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + (-1), y + 0, (8 : Fin 12)), adj_edge x y (8 : Fin 12) (8 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + (-1), y + 0, (8 : Fin 12)), adj_edge x y (8 : Fin 12) (8 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L2 (x + 1) (y + 0) (8 : Fin 12) + 1 ≤ L3 x y (8 : Fin 12) ∧ L4 (x + 1) (y + 0) (8 : Fin 12) + 1 ≤ L3 x y (8 : Fin 12) ∧ L5 (x + 1) (y + 0) (8 : Fin 12) + 1 ≤ L3 x y (8 : Fin 12) ∧ L6 (x + 1) (y + 0) (8 : Fin 12) + 1 ≤ L3 x y (8 : Fin 12)
-    · refine ⟨(x + 1, y + 0, (8 : Fin 12)), adj_edge x y (8 : Fin 12) (8 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 1, y + 0, (8 : Fin 12)), adj_edge x y (8 : Fin 12) (8 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 0, y + 0, (10 : Fin 12)), adj_edge x y (8 : Fin 12) (10 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 0, y + 0, (10 : Fin 12)), adj_edge x y (8 : Fin 12) (10 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + 0) (8 : Fin 12) + 1 ≤ L4 x y (8 : Fin 12) ∧ L3 (x + (-1)) (y + 0) (8 : Fin 12) + 1 ≤ L4 x y (8 : Fin 12) ∧ L5 (x + (-1)) (y + 0) (8 : Fin 12) + 1 ≤ L4 x y (8 : Fin 12) ∧ L6 (x + (-1)) (y + 0) (8 : Fin 12) + 1 ≤ L4 x y (8 : Fin 12)
-    · refine ⟨(x + (-1), y + 0, (8 : Fin 12)), adj_edge x y (8 : Fin 12) (8 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + 0, (8 : Fin 12)), adj_edge x y (8 : Fin 12) (8 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + (-1), y + 0, (10 : Fin 12)), adj_edge x y (8 : Fin 12) (10 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + (-1), y + 0, (10 : Fin 12)), adj_edge x y (8 : Fin 12) (10 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + 0) (6 : Fin 12) + 1 ≤ L5 x y (8 : Fin 12) ∧ L3 (x + (-1)) (y + 0) (6 : Fin 12) + 1 ≤ L5 x y (8 : Fin 12) ∧ L4 (x + (-1)) (y + 0) (6 : Fin 12) + 1 ≤ L5 x y (8 : Fin 12) ∧ L6 (x + (-1)) (y + 0) (6 : Fin 12) + 1 ≤ L5 x y (8 : Fin 12)
-    · refine ⟨(x + (-1), y + 0, (6 : Fin 12)), adj_edge x y (8 : Fin 12) (6 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + 0, (6 : Fin 12)), adj_edge x y (8 : Fin 12) (6 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 0, y + 0, (6 : Fin 12)), adj_edge x y (8 : Fin 12) (6 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 0, y + 0, (6 : Fin 12)), adj_edge x y (8 : Fin 12) (6 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + 0) (10 : Fin 12) + 1 ≤ L6 x y (8 : Fin 12) ∧ L2 (x + (-1)) (y + 0) (10 : Fin 12) + 1 ≤ L6 x y (8 : Fin 12) ∧ L3 (x + (-1)) (y + 0) (10 : Fin 12) + 1 ≤ L6 x y (8 : Fin 12) ∧ L5 (x + (-1)) (y + 0) (10 : Fin 12) + 1 ≤ L6 x y (8 : Fin 12)
-    · refine ⟨(x + (-1), y + 0, (10 : Fin 12)), adj_edge x y (8 : Fin 12) (10 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + 0, (10 : Fin 12)), adj_edge x y (8 : Fin 12) (10 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 0, y + 0, (10 : Fin 12)), adj_edge x y (8 : Fin 12) (10 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 0, y + 0, (10 : Fin 12)), adj_edge x y (8 : Fin 12) (10 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
 private lemma exists_pred_9 (x y : ℤ) (hne : (x, y, (9 : Fin 12)) ≠ v0) :
     ∃ u : ℤ × ℤ × Fin 12, G.Adj u (x, y, (9 : Fin 12)) ∧ dZ u.1 u.2.1 u.2.2 + 1 ≤ dZ x y (9 : Fin 12) := by
   rcases dZ_cases x y (9 : Fin 12) with h | h | h | h | h | h
   ·
     by_cases he0 : L2 (x + 1) (y + 0) (9 : Fin 12) + 1 ≤ L1 x y (9 : Fin 12) ∧ L4 (x + 1) (y + 0) (9 : Fin 12) + 1 ≤ L1 x y (9 : Fin 12) ∧ L5 (x + 1) (y + 0) (9 : Fin 12) + 1 ≤ L1 x y (9 : Fin 12) ∧ L6 (x + 1) (y + 0) (9 : Fin 12) + 1 ≤ L1 x y (9 : Fin 12)
-    · refine ⟨(x + 1, y + 0, (9 : Fin 12)), adj_edge x y (9 : Fin 12) (9 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 1, y + 0, (9 : Fin 12)), adj_edge x y (9 : Fin 12) (9 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 0, (11 : Fin 12)), adj_edge x y (9 : Fin 12) (11 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 0, (11 : Fin 12)), adj_edge x y (9 : Fin 12) (11 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + 0) (9 : Fin 12) + 1 ≤ L2 x y (9 : Fin 12) ∧ L3 (x + (-1)) (y + 0) (9 : Fin 12) + 1 ≤ L2 x y (9 : Fin 12) ∧ L5 (x + (-1)) (y + 0) (9 : Fin 12) + 1 ≤ L2 x y (9 : Fin 12) ∧ L6 (x + (-1)) (y + 0) (9 : Fin 12) + 1 ≤ L2 x y (9 : Fin 12)
-    · refine ⟨(x + (-1), y + 0, (9 : Fin 12)), adj_edge x y (9 : Fin 12) (9 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + 0, (9 : Fin 12)), adj_edge x y (9 : Fin 12) (9 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 0, y + 0, (11 : Fin 12)), adj_edge x y (9 : Fin 12) (11 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 0, y + 0, (11 : Fin 12)), adj_edge x y (9 : Fin 12) (11 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + 1) (y + 0) (7 : Fin 12) + 1 ≤ L3 x y (9 : Fin 12) ∧ L2 (x + 1) (y + 0) (7 : Fin 12) + 1 ≤ L3 x y (9 : Fin 12) ∧ L4 (x + 1) (y + 0) (7 : Fin 12) + 1 ≤ L3 x y (9 : Fin 12) ∧ L5 (x + 1) (y + 0) (7 : Fin 12) + 1 ≤ L3 x y (9 : Fin 12)
-    · refine ⟨(x + 1, y + 0, (7 : Fin 12)), adj_edge x y (9 : Fin 12) (7 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 1, y + 0, (7 : Fin 12)), adj_edge x y (9 : Fin 12) (7 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 0, (9 : Fin 12)), adj_edge x y (9 : Fin 12) (9 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 0, (9 : Fin 12)), adj_edge x y (9 : Fin 12) (9 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + 0) (y + 0) (7 : Fin 12) + 1 ≤ L4 x y (9 : Fin 12) ∧ L2 (x + 0) (y + 0) (7 : Fin 12) + 1 ≤ L4 x y (9 : Fin 12) ∧ L3 (x + 0) (y + 0) (7 : Fin 12) + 1 ≤ L4 x y (9 : Fin 12) ∧ L5 (x + 0) (y + 0) (7 : Fin 12) + 1 ≤ L4 x y (9 : Fin 12)
-    · refine ⟨(x + 0, y + 0, (7 : Fin 12)), adj_edge x y (9 : Fin 12) (7 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 0, y + 0, (7 : Fin 12)), adj_edge x y (9 : Fin 12) (7 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + (-1), y + 0, (9 : Fin 12)), adj_edge x y (9 : Fin 12) (9 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + (-1), y + 0, (9 : Fin 12)), adj_edge x y (9 : Fin 12) (9 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + 0) (y + 0) (11 : Fin 12) + 1 ≤ L5 x y (9 : Fin 12) ∧ L3 (x + 0) (y + 0) (11 : Fin 12) + 1 ≤ L5 x y (9 : Fin 12) ∧ L4 (x + 0) (y + 0) (11 : Fin 12) + 1 ≤ L5 x y (9 : Fin 12) ∧ L6 (x + 0) (y + 0) (11 : Fin 12) + 1 ≤ L5 x y (9 : Fin 12)
-    · refine ⟨(x + 0, y + 0, (11 : Fin 12)), adj_edge x y (9 : Fin 12) (11 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 0, y + 0, (11 : Fin 12)), adj_edge x y (9 : Fin 12) (11 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 0, (11 : Fin 12)), adj_edge x y (9 : Fin 12) (11 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 0, (11 : Fin 12)), adj_edge x y (9 : Fin 12) (11 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + 0) (y + 0) (7 : Fin 12) + 1 ≤ L6 x y (9 : Fin 12) ∧ L2 (x + 0) (y + 0) (7 : Fin 12) + 1 ≤ L6 x y (9 : Fin 12) ∧ L3 (x + 0) (y + 0) (7 : Fin 12) + 1 ≤ L6 x y (9 : Fin 12) ∧ L5 (x + 0) (y + 0) (7 : Fin 12) + 1 ≤ L6 x y (9 : Fin 12)
-    · refine ⟨(x + 0, y + 0, (7 : Fin 12)), adj_edge x y (9 : Fin 12) (7 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 0, y + 0, (7 : Fin 12)), adj_edge x y (9 : Fin 12) (7 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 0, (7 : Fin 12)), adj_edge x y (9 : Fin 12) (7 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 0, (7 : Fin 12)), adj_edge x y (9 : Fin 12) (7 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
 private lemma exists_pred_10 (x y : ℤ) (hne : (x, y, (10 : Fin 12)) ≠ v0) :
     ∃ u : ℤ × ℤ × Fin 12, G.Adj u (x, y, (10 : Fin 12)) ∧ dZ u.1 u.2.1 u.2.2 + 1 ≤ dZ x y (10 : Fin 12) := by
   rcases dZ_cases x y (10 : Fin 12) with h | h | h | h | h | h
   ·
     by_cases he0 : L2 (x + 1) (y + 0) (8 : Fin 12) + 1 ≤ L1 x y (10 : Fin 12) ∧ L3 (x + 1) (y + 0) (8 : Fin 12) + 1 ≤ L1 x y (10 : Fin 12) ∧ L4 (x + 1) (y + 0) (8 : Fin 12) + 1 ≤ L1 x y (10 : Fin 12) ∧ L6 (x + 1) (y + 0) (8 : Fin 12) + 1 ≤ L1 x y (10 : Fin 12)
-    · refine ⟨(x + 1, y + 0, (8 : Fin 12)), adj_edge x y (10 : Fin 12) (8 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 1, y + 0, (8 : Fin 12)), adj_edge x y (10 : Fin 12) (8 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 0, (10 : Fin 12)), adj_edge x y (10 : Fin 12) (10 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 0, (10 : Fin 12)), adj_edge x y (10 : Fin 12) (10 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + 0) (y + 0) (8 : Fin 12) + 1 ≤ L2 x y (10 : Fin 12) ∧ L3 (x + 0) (y + 0) (8 : Fin 12) + 1 ≤ L2 x y (10 : Fin 12) ∧ L4 (x + 0) (y + 0) (8 : Fin 12) + 1 ≤ L2 x y (10 : Fin 12) ∧ L6 (x + 0) (y + 0) (8 : Fin 12) + 1 ≤ L2 x y (10 : Fin 12)
-    · refine ⟨(x + 0, y + 0, (8 : Fin 12)), adj_edge x y (10 : Fin 12) (8 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 0, y + 0, (8 : Fin 12)), adj_edge x y (10 : Fin 12) (8 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + (-1), y + 0, (10 : Fin 12)), adj_edge x y (10 : Fin 12) (10 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + (-1), y + 0, (10 : Fin 12)), adj_edge x y (10 : Fin 12) (10 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L2 (x + 1) (y + 0) (10 : Fin 12) + 1 ≤ L3 x y (10 : Fin 12) ∧ L4 (x + 1) (y + 0) (10 : Fin 12) + 1 ≤ L3 x y (10 : Fin 12) ∧ L5 (x + 1) (y + 0) (10 : Fin 12) + 1 ≤ L3 x y (10 : Fin 12) ∧ L6 (x + 1) (y + 0) (10 : Fin 12) + 1 ≤ L3 x y (10 : Fin 12)
-    · refine ⟨(x + 1, y + 0, (10 : Fin 12)), adj_edge x y (10 : Fin 12) (10 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 1, y + 0, (10 : Fin 12)), adj_edge x y (10 : Fin 12) (10 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 0, (11 : Fin 12)), adj_edge x y (10 : Fin 12) (11 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 0, (11 : Fin 12)), adj_edge x y (10 : Fin 12) (11 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + 0) (10 : Fin 12) + 1 ≤ L4 x y (10 : Fin 12) ∧ L3 (x + (-1)) (y + 0) (10 : Fin 12) + 1 ≤ L4 x y (10 : Fin 12) ∧ L5 (x + (-1)) (y + 0) (10 : Fin 12) + 1 ≤ L4 x y (10 : Fin 12) ∧ L6 (x + (-1)) (y + 0) (10 : Fin 12) + 1 ≤ L4 x y (10 : Fin 12)
-    · refine ⟨(x + (-1), y + 0, (10 : Fin 12)), adj_edge x y (10 : Fin 12) (10 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + 0, (10 : Fin 12)), adj_edge x y (10 : Fin 12) (10 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 0, y + 0, (11 : Fin 12)), adj_edge x y (10 : Fin 12) (11 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 0, y + 0, (11 : Fin 12)), adj_edge x y (10 : Fin 12) (11 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + 0) (y + 0) (8 : Fin 12) + 1 ≤ L5 x y (10 : Fin 12) ∧ L3 (x + 0) (y + 0) (8 : Fin 12) + 1 ≤ L5 x y (10 : Fin 12) ∧ L4 (x + 0) (y + 0) (8 : Fin 12) + 1 ≤ L5 x y (10 : Fin 12) ∧ L6 (x + 0) (y + 0) (8 : Fin 12) + 1 ≤ L5 x y (10 : Fin 12)
-    · refine ⟨(x + 0, y + 0, (8 : Fin 12)), adj_edge x y (10 : Fin 12) (8 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 0, y + 0, (8 : Fin 12)), adj_edge x y (10 : Fin 12) (8 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 0, (8 : Fin 12)), adj_edge x y (10 : Fin 12) (8 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 0, (8 : Fin 12)), adj_edge x y (10 : Fin 12) (8 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + 0) (y + 0) (11 : Fin 12) + 1 ≤ L6 x y (10 : Fin 12) ∧ L2 (x + 0) (y + 0) (11 : Fin 12) + 1 ≤ L6 x y (10 : Fin 12) ∧ L3 (x + 0) (y + 0) (11 : Fin 12) + 1 ≤ L6 x y (10 : Fin 12) ∧ L5 (x + 0) (y + 0) (11 : Fin 12) + 1 ≤ L6 x y (10 : Fin 12)
-    · refine ⟨(x + 0, y + 0, (11 : Fin 12)), adj_edge x y (10 : Fin 12) (11 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 0, y + 0, (11 : Fin 12)), adj_edge x y (10 : Fin 12) (11 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 0, (11 : Fin 12)), adj_edge x y (10 : Fin 12) (11 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 0, (11 : Fin 12)), adj_edge x y (10 : Fin 12) (11 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
 private lemma exists_pred_11 (x y : ℤ) (hne : (x, y, (11 : Fin 12)) ≠ v0) :
     ∃ u : ℤ × ℤ × Fin 12, G.Adj u (x, y, (11 : Fin 12)) ∧ dZ u.1 u.2.1 u.2.2 + 1 ≤ dZ x y (11 : Fin 12) := by
   rcases dZ_cases x y (11 : Fin 12) with h | h | h | h | h | h
   ·
     by_cases he0 : L2 (x + 0) (y + 0) (10 : Fin 12) + 1 ≤ L1 x y (11 : Fin 12) ∧ L3 (x + 0) (y + 0) (10 : Fin 12) + 1 ≤ L1 x y (11 : Fin 12) ∧ L4 (x + 0) (y + 0) (10 : Fin 12) + 1 ≤ L1 x y (11 : Fin 12) ∧ L6 (x + 0) (y + 0) (10 : Fin 12) + 1 ≤ L1 x y (11 : Fin 12)
-    · refine ⟨(x + 0, y + 0, (10 : Fin 12)), adj_edge x y (11 : Fin 12) (10 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 0, y + 0, (10 : Fin 12)), adj_edge x y (11 : Fin 12) (10 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 0, (11 : Fin 12)), adj_edge x y (11 : Fin 12) (11 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 0, (11 : Fin 12)), adj_edge x y (11 : Fin 12) (11 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + 0) (10 : Fin 12) + 1 ≤ L2 x y (11 : Fin 12) ∧ L3 (x + (-1)) (y + 0) (10 : Fin 12) + 1 ≤ L2 x y (11 : Fin 12) ∧ L4 (x + (-1)) (y + 0) (10 : Fin 12) + 1 ≤ L2 x y (11 : Fin 12) ∧ L6 (x + (-1)) (y + 0) (10 : Fin 12) + 1 ≤ L2 x y (11 : Fin 12)
-    · refine ⟨(x + (-1), y + 0, (10 : Fin 12)), adj_edge x y (11 : Fin 12) (10 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + 0, (10 : Fin 12)), adj_edge x y (11 : Fin 12) (10 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + (-1), y + 0, (11 : Fin 12)), adj_edge x y (11 : Fin 12) (11 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + (-1), y + 0, (11 : Fin 12)), adj_edge x y (11 : Fin 12) (11 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + 0) (y + 0) (9 : Fin 12) + 1 ≤ L3 x y (11 : Fin 12) ∧ L2 (x + 0) (y + 0) (9 : Fin 12) + 1 ≤ L3 x y (11 : Fin 12) ∧ L4 (x + 0) (y + 0) (9 : Fin 12) + 1 ≤ L3 x y (11 : Fin 12) ∧ L5 (x + 0) (y + 0) (9 : Fin 12) + 1 ≤ L3 x y (11 : Fin 12)
-    · refine ⟨(x + 0, y + 0, (9 : Fin 12)), adj_edge x y (11 : Fin 12) (9 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + 0, y + 0, (9 : Fin 12)), adj_edge x y (11 : Fin 12) (9 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 1, y + 0, (11 : Fin 12)), adj_edge x y (11 : Fin 12) (11 : Fin 12) 1 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 1, y + 0, (11 : Fin 12)), adj_edge x y (11 : Fin 12) (11 : Fin 12) 1 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + 0) (9 : Fin 12) + 1 ≤ L4 x y (11 : Fin 12) ∧ L2 (x + (-1)) (y + 0) (9 : Fin 12) + 1 ≤ L4 x y (11 : Fin 12) ∧ L3 (x + (-1)) (y + 0) (9 : Fin 12) + 1 ≤ L4 x y (11 : Fin 12) ∧ L5 (x + (-1)) (y + 0) (9 : Fin 12) + 1 ≤ L4 x y (11 : Fin 12)
-    · refine ⟨(x + (-1), y + 0, (9 : Fin 12)), adj_edge x y (11 : Fin 12) (9 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + 0, (9 : Fin 12)), adj_edge x y (11 : Fin 12) (9 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + (-1), y + 0, (11 : Fin 12)), adj_edge x y (11 : Fin 12) (11 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + (-1), y + 0, (11 : Fin 12)), adj_edge x y (11 : Fin 12) (11 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + 0) (10 : Fin 12) + 1 ≤ L5 x y (11 : Fin 12) ∧ L3 (x + (-1)) (y + 0) (10 : Fin 12) + 1 ≤ L5 x y (11 : Fin 12) ∧ L4 (x + (-1)) (y + 0) (10 : Fin 12) + 1 ≤ L5 x y (11 : Fin 12) ∧ L6 (x + (-1)) (y + 0) (10 : Fin 12) + 1 ≤ L5 x y (11 : Fin 12)
-    · refine ⟨(x + (-1), y + 0, (10 : Fin 12)), adj_edge x y (11 : Fin 12) (10 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + 0, (10 : Fin 12)), adj_edge x y (11 : Fin 12) (10 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 0, y + 0, (10 : Fin 12)), adj_edge x y (11 : Fin 12) (10 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 0, y + 0, (10 : Fin 12)), adj_edge x y (11 : Fin 12) (10 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
   ·
     by_cases he0 : L1 (x + (-1)) (y + 0) (9 : Fin 12) + 1 ≤ L6 x y (11 : Fin 12) ∧ L2 (x + (-1)) (y + 0) (9 : Fin 12) + 1 ≤ L6 x y (11 : Fin 12) ∧ L3 (x + (-1)) (y + 0) (9 : Fin 12) + 1 ≤ L6 x y (11 : Fin 12) ∧ L5 (x + (-1)) (y + 0) (9 : Fin 12) + 1 ≤ L6 x y (11 : Fin 12)
-    · refine ⟨(x + (-1), y + 0, (9 : Fin 12)), adj_edge x y (11 : Fin 12) (9 : Fin 12) (-1) 0 (by decide) (by decide), ?_⟩
+    · refine ⟨(x + (-1), y + 0, (9 : Fin 12)), adj_edge x y (11 : Fin 12) (9 : Fin 12) (-1) 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
     ·
-      refine ⟨(x + 0, y + 0, (9 : Fin 12)), adj_edge x y (11 : Fin 12) (9 : Fin 12) 0 0 (by decide) (by decide), ?_⟩
+      refine ⟨(x + 0, y + 0, (9 : Fin 12)), adj_edge x y (11 : Fin 12) (9 : Fin 12) 0 0, ?_⟩
       simp only [dZ, L1, L2, L3, L4, L5, L6, c1, c2, c3, c4, c5, c6] at h he0 ⊢; omega
 
 private lemma exists_pred (x y : ℤ) (s : Fin 12) (hne : (x, y, s) ≠ v0) :
@@ -1010,7 +1012,7 @@ private lemma a_eq_aFun (n : ℕ) : a n = aFun n := by
       exact Finset.card_image_of_injective _ fun a b h => congrArg Prod.fst h
     rw [Finset.sum_congr rfl hcard_img, sum_rowFinset_eq_sliceCard n hn s]
 
-private lemma aFun_pos_eq (n : ℕ) (hn : 1 ≤ n) :
+private lemma aFun_pos_eq (n : ℕ) (hn : 1 ≤ n := by omega) :
     aFun n = sliceCard n (0 : Fin 12) + sliceCard n (1 : Fin 12) + sliceCard n (2 : Fin 12) + sliceCard n (3 : Fin 12) + sliceCard n (4 : Fin 12) + sliceCard n (5 : Fin 12) + sliceCard n (6 : Fin 12) + sliceCard n (7 : Fin 12) + sliceCard n (8 : Fin 12) + sliceCard n (9 : Fin 12) + sliceCard n (10 : Fin 12) + sliceCard n (11 : Fin 12) := by
   have hn0 : n ≠ 0 := by omega
   unfold aFun
@@ -1021,7 +1023,6 @@ private lemma aFun_pos_eq (n : ℕ) (hn : 1 ≤ n) :
     Fin.reduceEq, or_self, not_false_eq_true]
   omega
 
-set_option maxHeartbeats 0 in
 private lemma slice_shift (n : ℕ) (hn : 1 ≤ n) (s : Fin 12) :
     sliceCard (n + 12) s = sliceCard n s + 4 + (if -12 * yLo n s + c5 s = n then 11 else 0) +
       if 12 * yHi n s + c6 s = n then 11 else 0 := by
@@ -1029,9 +1030,8 @@ private lemma slice_shift (n : ℕ) (hn : 1 ≤ n) (s : Fin 12) :
   split_ifs <;> fin_cases s <;> simp only [yLo, yHi, xLo, xHi, c1, c2, c3, c4, c5, c6] at * <;>
     push_cast at * <;> first | (exfalso; omega) | omega
 
-set_option maxHeartbeats 0 in
 private lemma aFun_shift (n : ℕ) (hn : 1 ≤ n) : (aFun (n + 12) : ℤ) = aFun n + 70 := by
-  rw [aFun_pos_eq _ (by omega), aFun_pos_eq n hn]
+  rw [aFun_pos_eq _, aFun_pos_eq n hn]
   simp only [slice_shift n hn]
   have := Nat.mod_lt n (show 12 > 0 by omega)
   interval_cases h : n % 12 <;>
@@ -1042,29 +1042,29 @@ private lemma aFun_rec (n : ℕ) (hn : 10 < n) :
   induction n using Nat.strong_induction_on with
   | _ n ih =>
   by_cases hsm : n ≤ 23
-  · have ha1 : aFun 1 = 6 := by rw [aFun_pos_eq 1 (by omega)]; decide
-    have ha2 : aFun 2 = 11 := by rw [aFun_pos_eq 2 (by omega)]; decide
-    have ha3 : aFun 3 = 17 := by rw [aFun_pos_eq 3 (by omega)]; decide
-    have ha4 : aFun 4 = 23 := by rw [aFun_pos_eq 4 (by omega)]; decide
-    have ha5 : aFun 5 = 29 := by rw [aFun_pos_eq 5 (by omega)]; decide
-    have ha6 : aFun 6 = 35 := by rw [aFun_pos_eq 6 (by omega)]; decide
-    have ha7 : aFun 7 = 41 := by rw [aFun_pos_eq 7 (by omega)]; decide
-    have ha8 : aFun 8 = 47 := by rw [aFun_pos_eq 8 (by omega)]; decide
-    have ha9 : aFun 9 = 53 := by rw [aFun_pos_eq 9 (by omega)]; decide
-    have ha10 : aFun 10 = 59 := by rw [aFun_pos_eq 10 (by omega)]; decide
-    have ha11 : aFun 11 = 64 := by rw [aFun_pos_eq 11 (by omega)]; decide
-    have ha12 : aFun 12 = 70 := by rw [aFun_pos_eq 12 (by omega)]; decide
-    have ha13 : aFun 13 = 76 := by rw [aFun_pos_eq 13 (by omega)]; decide
-    have ha14 : aFun 14 = 81 := by rw [aFun_pos_eq 14 (by omega)]; decide
-    have ha15 : aFun 15 = 87 := by rw [aFun_pos_eq 15 (by omega)]; decide
-    have ha16 : aFun 16 = 93 := by rw [aFun_pos_eq 16 (by omega)]; decide
-    have ha17 : aFun 17 = 99 := by rw [aFun_pos_eq 17 (by omega)]; decide
-    have ha18 : aFun 18 = 105 := by rw [aFun_pos_eq 18 (by omega)]; decide
-    have ha19 : aFun 19 = 111 := by rw [aFun_pos_eq 19 (by omega)]; decide
-    have ha20 : aFun 20 = 117 := by rw [aFun_pos_eq 20 (by omega)]; decide
-    have ha21 : aFun 21 = 123 := by rw [aFun_pos_eq 21 (by omega)]; decide
-    have ha22 : aFun 22 = 129 := by rw [aFun_pos_eq 22 (by omega)]; decide
-    have ha23 : aFun 23 = 134 := by rw [aFun_pos_eq 23 (by omega)]; decide
+  · have ha1 : aFun 1 = 6 := by rw [aFun_pos_eq 1]; decide
+    have ha2 : aFun 2 = 11 := by rw [aFun_pos_eq 2]; decide
+    have ha3 : aFun 3 = 17 := by rw [aFun_pos_eq 3]; decide
+    have ha4 : aFun 4 = 23 := by rw [aFun_pos_eq 4]; decide
+    have ha5 : aFun 5 = 29 := by rw [aFun_pos_eq 5]; decide
+    have ha6 : aFun 6 = 35 := by rw [aFun_pos_eq 6]; decide
+    have ha7 : aFun 7 = 41 := by rw [aFun_pos_eq 7]; decide
+    have ha8 : aFun 8 = 47 := by rw [aFun_pos_eq 8]; decide
+    have ha9 : aFun 9 = 53 := by rw [aFun_pos_eq 9]; decide
+    have ha10 : aFun 10 = 59 := by rw [aFun_pos_eq 10]; decide
+    have ha11 : aFun 11 = 64 := by rw [aFun_pos_eq 11]; decide
+    have ha12 : aFun 12 = 70 := by rw [aFun_pos_eq 12]; decide
+    have ha13 : aFun 13 = 76 := by rw [aFun_pos_eq 13]; decide
+    have ha14 : aFun 14 = 81 := by rw [aFun_pos_eq 14]; decide
+    have ha15 : aFun 15 = 87 := by rw [aFun_pos_eq 15]; decide
+    have ha16 : aFun 16 = 93 := by rw [aFun_pos_eq 16]; decide
+    have ha17 : aFun 17 = 99 := by rw [aFun_pos_eq 17]; decide
+    have ha18 : aFun 18 = 105 := by rw [aFun_pos_eq 18]; decide
+    have ha19 : aFun 19 = 111 := by rw [aFun_pos_eq 19]; decide
+    have ha20 : aFun 20 = 117 := by rw [aFun_pos_eq 20]; decide
+    have ha21 : aFun 21 = 123 := by rw [aFun_pos_eq 21]; decide
+    have ha22 : aFun 22 = 129 := by rw [aFun_pos_eq 22]; decide
+    have ha23 : aFun 23 = 134 := by rw [aFun_pos_eq 23]; decide
     interval_cases n <;> simp only [ha1, ha2, ha3, ha4, ha5, ha6, ha7, ha8, ha9, ha10, ha11, ha12, ha13, ha14, ha15, ha16, ha17, ha18, ha19, ha20, ha21, ha22, ha23] <;> norm_num
   · have h := ih (n - 12) (by omega) (by omega)
     have e : ∀ j ≤ 10, (aFun (n - j) : ℤ) = aFun (n - 12 - j) + 70 := fun j hj => by
@@ -1105,16 +1105,16 @@ lemma main_proof :
     PowerSeries.coeff_mk, a_eq_aFun]
   by_cases hk : k ≤ 10
   · have ha0 : aFun 0 = 1 := by rfl
-    have ha1 : aFun 1 = 6 := by rw [aFun_pos_eq 1 (by omega)]; decide
-    have ha2 : aFun 2 = 11 := by rw [aFun_pos_eq 2 (by omega)]; decide
-    have ha3 : aFun 3 = 17 := by rw [aFun_pos_eq 3 (by omega)]; decide
-    have ha4 : aFun 4 = 23 := by rw [aFun_pos_eq 4 (by omega)]; decide
-    have ha5 : aFun 5 = 29 := by rw [aFun_pos_eq 5 (by omega)]; decide
-    have ha6 : aFun 6 = 35 := by rw [aFun_pos_eq 6 (by omega)]; decide
-    have ha7 : aFun 7 = 41 := by rw [aFun_pos_eq 7 (by omega)]; decide
-    have ha8 : aFun 8 = 47 := by rw [aFun_pos_eq 8 (by omega)]; decide
-    have ha9 : aFun 9 = 53 := by rw [aFun_pos_eq 9 (by omega)]; decide
-    have ha10 : aFun 10 = 59 := by rw [aFun_pos_eq 10 (by omega)]; decide
+    have ha1 : aFun 1 = 6 := by rw [aFun_pos_eq 1]; decide
+    have ha2 : aFun 2 = 11 := by rw [aFun_pos_eq 2]; decide
+    have ha3 : aFun 3 = 17 := by rw [aFun_pos_eq 3]; decide
+    have ha4 : aFun 4 = 23 := by rw [aFun_pos_eq 4]; decide
+    have ha5 : aFun 5 = 29 := by rw [aFun_pos_eq 5]; decide
+    have ha6 : aFun 6 = 35 := by rw [aFun_pos_eq 6]; decide
+    have ha7 : aFun 7 = 41 := by rw [aFun_pos_eq 7]; decide
+    have ha8 : aFun 8 = 47 := by rw [aFun_pos_eq 8]; decide
+    have ha9 : aFun 9 = 53 := by rw [aFun_pos_eq 9]; decide
+    have ha10 : aFun 10 = 59 := by rw [aFun_pos_eq 10]; decide
     interval_cases k <;> simp only [ha0, ha1, ha2, ha3, ha4, ha5, ha6, ha7, ha8, ha9, ha10] <;> norm_num
   · have hgt : 10 < k := by omega
     have hrec := aFun_rec k hgt

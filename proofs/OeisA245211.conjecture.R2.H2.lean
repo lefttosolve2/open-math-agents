@@ -1,5 +1,9 @@
 import OMAReductions.R_OeisA245211_conjecture_R2
 import Mathlib.Dynamics.PeriodicPts.Lemmas
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 16000 in
+section
 /-!
 A squarefree fixed point gives a cycle of distinct prime coordinates. With r odd
 and below 65, excluding prime powers leaves ten factor counts. The product of
@@ -9,7 +13,6 @@ test the remaining allocations by the exact forced starting coordinate or a
 projection modulo a divisor of the yet-unplaced factors minus one.
 The single-orbit argument is adapted from Denyven's PR 7273.
 -/
-
 
 namespace FiniteFactorCycles
 
@@ -126,9 +129,6 @@ private theorem cofactorData {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempt
       Fintype.prod_equiv (Equiv.ofBijective f hb) _ _ (fun _ => rfl)
     _ = (∏ i, p i) * (2 ^ Fintype.card ι + 1) := heq.trans (mul_comm _ _)
 
-
-
-
 def Walk : List ℕ → ℕ → ℕ → Prop
   | [], x, y => x = y
   | d :: ds, x, y => x.Prime ∧ 12000 < x ∧ ∃ z, 2*z+1 = d*x ∧ Walk ds z y
@@ -206,9 +206,6 @@ theorem shadow_walk {ds : List ℕ} {x y : ℕ} (h : Walk ds x y) (hy : y.Prime)
         _ = z%3 := by rw [← hz]; omega
     simp [shadow,hnext,hnz,ih hw]
 
-
-
-
 def bump (q : ℕ) : ℕ → List ℕ → List ℕ
   | _, [] => []
   | 0, a :: w => q*a :: w
@@ -257,7 +254,6 @@ theorem divisor_mem {fs : List ℕ} (hf : ∀ p ∈ fs, Nat.Prime p) {d : ℕ} (
     · simp [subsetProds,h,ih']
     · apply List.mem_append_right
       exact List.mem_map.mpr ⟨b,ih',by rw [h]⟩
-
 
 theorem shadow_residue (u v : List ℕ) (h : u.map (·%3)=v.map (·%3)) (x : ℕ) :
     shadow x u = shadow x v := by
@@ -327,7 +323,6 @@ theorem scan_complete (choices : List ℕ) (test : List ℕ → Bool) (w : List 
       change scan choices test (a::as).length (next3 x d) (a::as).prod (d::pref) ≠ true
       rw [ih']
       decide
-
 
 def projOK (m : ℕ) (x : ℕ) : List ℕ → Bool
   | [] => true
@@ -596,56 +591,38 @@ private theorem checkedScan {bad : List ℕ} {good : List (ℕ×ℕ)} {r : ℕ}
   intro d hd hdiv
   exact List.mem_filter.mpr ⟨hd,by simpa using hdiv⟩
 
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 16000 in
 private theorem checked_15 : exhaustive 15 [3,3,11] [(331,55)] = true := by
   apply checkedScan
   decide +kernel
 
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 16000 in
 private theorem checked_21 : exhaustive 21 [3,3] [(5419,1),(43,1)] = true := by
   apply checkedScan
   decide +kernel
 
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 16000 in
 private theorem checked_33 : exhaustive 33 [3,3,683] [(20857,869),(67,11)] = true := by
   apply checkedScan
   decide +kernel
 
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 16000 in
 private theorem checked_35 : exhaustive 35 [3,11,281,86171] [(43,7)] = true := by
   apply checkedScan
   decide +kernel
 
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 16000 in
 private theorem checked_39 : exhaustive 39 [3,3] [(22366891,1),(2731,1)] = true := by
   apply checkedScan
   decide +kernel
 
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 16000 in
 private theorem checked_45 : exhaustive 45 [3,3,3,11] [(18837001,10465),(331,5),(19,1)] = true := by
   apply checkedScan
   decide +kernel
 
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 16000 in
 private theorem checked_55 : exhaustive 55 [3,11,11,683,48912491] [(2971,55)] = true := by
   apply checkedScan
   decide +kernel
 
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 16000 in
 private theorem checked_57 : exhaustive 57 [3,3] [(160465489,1),(174763,1),(571,1)] = true := by
   apply checkedScan
   decide +kernel
 
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 16000 in
 private theorem checked_63 : exhaustive 63 [3,3,3] [(77158673929,1),(5419,1),(43,1),(19,1)] = true := by
   apply checkedScan
   decide +kernel
@@ -679,20 +656,12 @@ private def afterFirst (w : List ℕ) : Bool :=
 private def complete51 (w : List ℕ) : Bool :=
   projectReject 17 w || (List.range w.length).all (fun i => afterFirst (bump 307 i w))
 
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 16000 in
 private theorem shapesCover : scan (subsetProds [3,3,43691]).eraseDups (fun w => [shape0,shape1,shape2].contains w) 51 1 393219 [] = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 16000 in
 private theorem acceptedShape0 : complete51 shape0=true := by decide +kernel
 
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 16000 in
 private theorem acceptedShape1 : complete51 shape1=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 16000 in
 private theorem acceptedShape2 : complete51 shape2=true := by decide +kernel
 
 private theorem checked_51 : exhaustive 51 [3,3,43691] [(2857,119),(6529,17),(307,17)]=true := by
@@ -707,97 +676,57 @@ private theorem checked_51 : exhaustive 51 [3,3,43691] [(2857,119),(6529,17),(30
 
 private theorem exclude {n r : ℕ} {bad : List ℕ} {good : List (ℕ × ℕ)}
     (hs : Squarefree n) (ha : OeisA245211.a n=n) (hr : n.primeFactors.card=r)
-    (hr15 : 15≤r) (h3 : 3∣2^r+1)
-    (hcheck : exhaustive r bad good = true)
-    (hsplit : 2^r+1=(good.map Prod.fst).prod*bad.prod)
-    (hgood : ∀ t ∈ good, t.1.Prime ∧ t.1%3=1 ∧ t.1 ≡ 1 [MOD t.2])
-    (compat : good.Pairwise (fun a b => a.1 ≡ 1 [MOD b.2]))
-    (bounds : ∀ t ∈ good, t.2≤12000 ∧ (t.2+1)/2*2 ≡ 1 [MOD t.2])
-    (hbad : ∀ q ∈ bad, q.Prime) : False := by
+    
+    (hcheck : exhaustive r bad good = true) (hr15 : 15≤r := by decide) (h3 : 3∣2^r+1 := by decide)
+    (hsplit : 2^r+1=(good.map Prod.fst).prod*bad.prod := by decide)
+    (hgood : ∀ t ∈ good, t.1.Prime ∧ t.1%3=1 ∧ t.1 ≡ 1 [MOD t.2] := by intro t ht; fin_cases ht <;> exact ⟨by norm_num1, by decide, by decide⟩)
+    (compat : good.Pairwise (fun a b => a.1 ≡ 1 [MOD b.2]) := by decide)
+    (bounds : ∀ t ∈ good, t.2≤12000 ∧ (t.2+1)/2*2 ≡ 1 [MOD t.2] := by decide)
+    (hbad : ∀ q ∈ bad, q.Prime := by intro q hq; fin_cases hq <;> norm_num1) : False := by
   have h := fixed_excluded hs ha hr hr15 h3 hsplit hgood compat
     bounds hbad
   rw [hcheck] at h
   contradiction
 
-set_option maxRecDepth 16000 in
 private theorem exclude_15 {n : ℕ} (hs : Squarefree n) (ha : OeisA245211.a n=n)
     (hr : n.primeFactors.card=15) : False :=
-  exclude hs ha hr (by decide) (by decide) checked_15 (by decide)
-    (by intro t ht; fin_cases ht <;> exact ⟨by norm_num1, by decide, by decide⟩)
-    (by decide) (by decide)
-    (by intro q hq; fin_cases hq <;> norm_num1)
+  exclude hs ha hr checked_15
 
-set_option maxRecDepth 16000 in
 private theorem exclude_21 {n : ℕ} (hs : Squarefree n) (ha : OeisA245211.a n=n)
     (hr : n.primeFactors.card=21) : False :=
-  exclude hs ha hr (by decide) (by decide) checked_21 (by decide)
-    (by intro t ht; fin_cases ht <;> exact ⟨by norm_num1, by decide, by decide⟩)
-    (by decide) (by decide)
-    (by intro q hq; fin_cases hq <;> norm_num1)
+  exclude hs ha hr checked_21
 
-set_option maxRecDepth 16000 in
 private theorem exclude_33 {n : ℕ} (hs : Squarefree n) (ha : OeisA245211.a n=n)
     (hr : n.primeFactors.card=33) : False :=
-  exclude hs ha hr (by decide) (by decide) checked_33 (by decide)
-    (by intro t ht; fin_cases ht <;> exact ⟨by norm_num1, by decide, by decide⟩)
-    (by decide) (by decide)
-    (by intro q hq; fin_cases hq <;> norm_num1)
+  exclude hs ha hr checked_33
 
-set_option maxRecDepth 16000 in
 private theorem exclude_35 {n : ℕ} (hs : Squarefree n) (ha : OeisA245211.a n=n)
     (hr : n.primeFactors.card=35) : False :=
-  exclude hs ha hr (by decide) (by decide) checked_35 (by decide)
-    (by intro t ht; fin_cases ht <;> exact ⟨by norm_num1, by decide, by decide⟩)
-    (by decide) (by decide)
-    (by intro q hq; fin_cases hq <;> norm_num1)
+  exclude hs ha hr checked_35
 
-set_option maxRecDepth 16000 in
 private theorem exclude_39 {n : ℕ} (hs : Squarefree n) (ha : OeisA245211.a n=n)
     (hr : n.primeFactors.card=39) : False :=
-  exclude hs ha hr (by decide) (by decide) checked_39 (by decide)
-    (by intro t ht; fin_cases ht <;> exact ⟨by norm_num1, by decide, by decide⟩)
-    (by decide) (by decide)
-    (by intro q hq; fin_cases hq <;> norm_num1)
+  exclude hs ha hr checked_39
 
-set_option maxRecDepth 16000 in
 private theorem exclude_45 {n : ℕ} (hs : Squarefree n) (ha : OeisA245211.a n=n)
     (hr : n.primeFactors.card=45) : False :=
-  exclude hs ha hr (by decide) (by decide) checked_45 (by decide)
-    (by intro t ht; fin_cases ht <;> exact ⟨by norm_num1, by decide, by decide⟩)
-    (by decide) (by decide)
-    (by intro q hq; fin_cases hq <;> norm_num1)
+  exclude hs ha hr checked_45
 
-set_option maxRecDepth 16000 in
 private theorem exclude_51 {n : ℕ} (hs : Squarefree n) (ha : OeisA245211.a n=n)
     (hr : n.primeFactors.card=51) : False :=
-  exclude hs ha hr (by decide) (by decide) checked_51 (by decide)
-    (by intro t ht; fin_cases ht <;> exact ⟨by norm_num1, by decide, by decide⟩)
-    (by decide) (by decide)
-    (by intro q hq; fin_cases hq <;> norm_num1)
+  exclude hs ha hr checked_51
 
-set_option maxRecDepth 16000 in
 private theorem exclude_55 {n : ℕ} (hs : Squarefree n) (ha : OeisA245211.a n=n)
     (hr : n.primeFactors.card=55) : False :=
-  exclude hs ha hr (by decide) (by decide) checked_55 (by decide)
-    (by intro t ht; fin_cases ht <;> exact ⟨by norm_num1, by decide, by decide⟩)
-    (by decide) (by decide)
-    (by intro q hq; fin_cases hq <;> norm_num1)
+  exclude hs ha hr checked_55
 
-set_option maxRecDepth 16000 in
 private theorem exclude_57 {n : ℕ} (hs : Squarefree n) (ha : OeisA245211.a n=n)
     (hr : n.primeFactors.card=57) : False :=
-  exclude hs ha hr (by decide) (by decide) checked_57 (by decide)
-    (by intro t ht; fin_cases ht <;> exact ⟨by norm_num1, by decide, by decide⟩)
-    (by decide) (by decide)
-    (by intro q hq; fin_cases hq <;> norm_num1)
+  exclude hs ha hr checked_57
 
-set_option maxRecDepth 16000 in
 private theorem exclude_63 {n : ℕ} (hs : Squarefree n) (ha : OeisA245211.a n=n)
     (hr : n.primeFactors.card=63) : False :=
-  exclude hs ha hr (by decide) (by decide) checked_63 (by decide)
-    (by intro t ht; fin_cases ht <;> exact ⟨by norm_num1, by decide, by decide⟩)
-    (by decide) (by decide)
-    (by intro q hq; fin_cases hq <;> norm_num1)
+  exclude hs ha hr checked_63
 
 end FiniteFactorCycles
 

@@ -1,5 +1,9 @@
 import OMAStatements.S_oeis_a096136
 import Mathlib
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 /- Source and proof adapted from the merged A096135 proof https://github.com/lefttosolve2/open-math-agents/pull/62688. -/
 namespace OMA.S_oeis_a096135
@@ -28,9 +32,7 @@ def row (n : ℕ) : List ℕ :=
 /-- a(k), k at least 1: the k-th entry of the triangle read by rows. -/
 def a (k : ℕ) : ℕ := ((List.range (k + 1)).flatMap row).getD (k - 1) 0
 
-
 end OMA.S_oeis_a096135
-
 
 /-! STATUS: NEW. Every triangular row in Amarnath Murthy's A096135 has a positive
 permutation whose decimal concatenation is divisible by its index. This settles
@@ -232,36 +234,6 @@ namespace MurthyRows
 def HasOrdering (n : ℕ) : Prop :=
   ∃ l : List ℕ, l.Perm (rowNums n) ∧ n ∣ concatNum l
 
-private theorem zeroRow : row 0 = [] := by decide
-
-theorem chosen_perm (n : ℕ) (h : HasOrdering n) : (row n).Perm (rowNums n) := by
-  obtain ⟨l,hl,hd⟩ := h
-  have hm : l ∈ candidates n := by simpa [candidates,List.mem_permutations'] using And.intro hl hd
-  cases he : (candidates n).argmin concatNum with
-  | none => simp [List.argmin_eq_none.mp he] at hm
-  | some v =>
-    have hv : v ∈ candidates n := List.argmin_mem (by simp [he] : v ∈ (candidates n).argmin concatNum)
-    simpa [row,he] using List.mem_permutations'.mp (List.mem_filter.mp hv).1
-
-theorem flatten_positive (H : ∀ n : ℕ, 0 < n → HasOrdering n) :
-    (∀ k : ℕ, 1 ≤ k → OMA.S_oeis_a096135.a k ≠ 0) := by
-  intro k hk
-  have perm (n : ℕ) : (row n).Perm (rowNums n) := by
-    cases n with
-    | zero => simp [zeroRow, rowNums]
-    | succ n => exact chosen_perm _ (H _ (by omega))
-  have lengths (n : ℕ) : (row n).length = n := by simpa [rowNums] using (perm n).length_eq
-  have hbound : k-1 < ((List.range (k+1)).flatMap row).length := by
-    rw [List.range_succ, List.flatMap_append]
-    simp [lengths]
-    omega
-  rw [a, List.getD_eq_getElem _ _ hbound]
-  intro hz
-  have hm := List.getElem_mem hbound
-  rw [hz] at hm
-  obtain ⟨n,_,hn⟩ := List.mem_flatMap.1 hm
-  obtain ⟨i,_,hi⟩ := List.mem_range'.1 ((perm n).mem_iff.mp hn)
-  omega
 end MurthyRows
 
 namespace MurthyRows
@@ -418,8 +390,6 @@ private theorem small_range : ∀ k : Fin 1024, let n := k.val
 private def exchange (n j : ℕ) := (List.range n).map (fun i =>
   start n + (if i=0 then j else if i=j then 0 else i))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem small_special (n : ℕ) (hs : n=4 ∨ n=14 ∨ n=45 ∨ n=141 ∨ n=447) :
     HasOrdering n := by
   rcases hs with rfl|rfl|rfl|rfl|rfl
@@ -575,37 +545,6 @@ theorem prepare {n : ℕ} (hn : 1024≤n)
   · rintro rfl; omega
   · rintro rfl; omega
 end MurthyGeometry
-
-namespace MurthyFinish
-open OMA.S_oeis_a096135
-
-theorem from_layout (layout : ∀ {n u lo len d e z y x : ℕ} (_hn : 1024 ≤ n) (_upos : 0 < u)
-    (_un : u ∣ n) (_cop : Nat.Coprime 10 u) (_major : n ≤ 2*len)
-    (_neigh : e=d+1 ∨ d=e+1)
-    (_interval : ∀ a, lo≤a → a<lo+len → a ∈ rowNums n ∧ (Nat.digits 10 a).length=d)
-    (_zmem : z ∈ rowNums n) (_ymem : y ∈ rowNums n) (_xmem : x ∈ rowNums n)
-    (_hwz : (Nat.digits 10 z).length=e) (_hwy : (Nat.digits 10 y).length=d)
-    (_hwx : (Nat.digits 10 x).length=d) (_nod : [z,y,x].Nodup),
-    ∃ l : List ℕ, (l++[y,x]).Perm (rowNums n) ∧ u ∣ concatNum (l++[y,x])) : (∀ k : ℕ, 1 ≤ k → OMA.S_oeis_a096135.a k ≠ 0) := by
-  apply MurthyRows.flatten_positive
-  intro n hn
-  by_cases sm : n < 1024
-  · exact MurthyRows.small_rows n hn sm
-  by_cases ns : ∃ α β : ℕ, n=2^α*5^β
-  · obtain ⟨α,β,eq⟩ := ns
-    exact MurthyRows.smooth_row α β eq
-  by_cases un : ∃ w : ℕ, ∀ x ∈ rowNums n, (Nat.digits 10 x).length=w
-  · obtain ⟨w,hw⟩ := un
-    exact MurthyRows.equal_width n w hn hw
-  obtain ⟨u,a,lo,len,d,e,sep,y,z,eq,cop,big,dec,major,neigh,hs,es,hy,hz,ey,ez,ne,ny,nz,I,tail⟩ :=
-    MurthyGeometry.prepare (by omega : 1024≤n) un ns
-  obtain ⟨l,perm,du⟩ := layout (by omega : 1024≤n) (by omega : 0<u)
-    (eq ▸ dvd_mul_left u a) dec major neigh.symm I hs hy hz es ey ez
-    (by simp [ne,ny,nz])
-  refine ⟨l++[y,z],perm,?_⟩
-  rw [eq]
-  exact cop.mul_dvd_of_dvd_of_dvd (tail l) du
-end MurthyFinish
 
 namespace MurthySwitch
 open Finset
@@ -1083,14 +1022,6 @@ theorem binary_selection {g m : ℕ} [NeZero m] (C : ℤ) (base : (g:ℤ)∣C) :
     apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
     simp [v]
 
-theorem actual_repair {g m : ℕ} [NeZero m] (C : ℤ) (base : (g:ℤ)∣C)
-    (actual : Finset ℕ → ℤ)
-    (increments : ∀ S : Finset ℕ, (∀ j∈S, j<Nat.clog 2 m) →
-      ((g*m:ℕ):ℤ) ∣ actual S - (C + g*(∑ j∈S, (2:ℤ)^j))) :
-    ∃ S : Finset ℕ, (∀ j∈S, j<Nat.clog 2 m) ∧ ((g*m:ℕ):ℤ) ∣ actual S := by
-  obtain ⟨S,hs,hv⟩ := binary_selection (m:=m) C base
-  exact ⟨S,hs,(dvd_sub_left hv).1 (increments S hs)⟩
-
 end MurthyCoeff
 
 open Finset
@@ -1318,7 +1249,6 @@ theorem realize {n u lo len d e z y x : ℕ} (hn : 1024 ≤ n) (upos : 0 < u)
   have layout : pre ++ script v w i j z y x = front ++ [y,x] := (List.append_assoc ..).symm
   exact ⟨front,layout ▸ perms i j,layout ▸ (show u∣concatNum (pre ++ script v w i j z y x) from divides)⟩
 end MurthyLayout
-
 
 open OMA.S_oeis_a096135
 
