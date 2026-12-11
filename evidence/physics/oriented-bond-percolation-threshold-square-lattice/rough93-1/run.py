@@ -21,13 +21,13 @@ os.environ["OMP_NUM_THREADS"] = "1"
 import numpy as np
 
 
-P = Fraction(10740632, 16777216)
+P = Fraction(10740633, 16777216)
 DEPTH = 18
 WAITING_ERROR = 2.0 ** -21
 DRIFT_SCALE = 1 << 29
 DRIFT_ERROR_TICKS = DRIFT_SCALE // (1 << 20)
 PREFIX_BITS = 22
-MAX_CORRECTION_STEPS = 56
+MAX_CORRECTION_STEPS = 88
 
 
 def load_cores():
