@@ -1,0 +1,18 @@
+{
+  "id": "mse-4701036-triangle-deficit-bounds",
+  "title": "Explicit triangle deficit bounds in terms of area and semiperimeter",
+  "statement": "Let $a\\le b\\le c$ be the sides of a nondegenerate triangle, with semiperimeter $s$ and area $A$. Must $c+a-b\\ge 16A^2/s^3$ and $b+c-a\\ge18A^2/s^3$ hold? In the right-triangle case $a^2+b^2=c^2$, are the three lower bounds for $a+b-c$, $c+a-b$, and $b+c-a$ respectively $(6+4\\sqrt2)A^2/s^3$, $(11+5\\sqrt5)A^2/s^3$, and $(14+10\\sqrt2)A^2/s^3$?",
+  "why_open": "These are inequalities (2)–(6) in the original conjecture. Its related post establishes the separate bound (1). The original thread has no answers.",
+  "references": [
+    "https://math.stackexchange.com/questions/4701036/conjecture-explicit-lower-bounds-for-triangle-inequalities"
+  ],
+  "fields": [
+    "Geometry",
+    "Real Functions"
+  ],
+  "authors": [
+    "Nilotpal Kanti Sinha"
+  ],
+  "year": 2023,
+  "proposer": "JJYYY-JJY"
+}
