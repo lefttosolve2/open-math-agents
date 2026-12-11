@@ -1,0 +1,17 @@
+{
+  "id": "mse3422648-simplex-fifth-degree",
+  "title": "Sharp fifth-degree simplex inequality with four equal nonzero entries",
+  "statement": "Let $a_1\\ge a_2\\ge \\cdots\\ge a_n\\ge 0$ be rational numbers with $\\sum_{i=1}^n a_i=1$. Prove\n$$\n\\sum_{1\\le i\\lt j\\le n}a_i a_j(a_i+a_j)(1-a_i)(1-a_j)\\le \\frac{27}{256}.\n$$\nEquality holds exactly when $n\\ge 4$, the first four entries are $1/4$, and every later entry is zero.",
+  "why_open": "The author posed this bound and equality characterization in 2019 after testing the inequality. The source page has no answers. Its comments discuss the two-variable case without resolving the arbitrary-length claim.",
+  "references": [
+    "https://math.stackexchange.com/questions/3422648/a-conjecture-on-this-inequality-which-i-couldnt-solve"
+  ],
+  "fields": [
+    "Analysis"
+  ],
+  "authors": [
+    "licheng"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2019
+}
