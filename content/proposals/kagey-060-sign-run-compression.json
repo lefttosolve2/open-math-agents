@@ -1,0 +1,17 @@
+{
+  "id": "kagey-060-sign-run-compression",
+  "title": "Maximum number of subsequence sign words after contracting runs",
+  "statement": "For a list of $n\\ge2$ distinct real numbers, take all subsequences of length at least two. In each subsequence word of consecutive difference signs, replace each maximal run of identical signs with a single sign. Is the maximum number of distinct resulting words, over all length-$n$ lists, equal to $2n-3$?",
+  "why_open": "Peter Kagey conjectures the value for related question 3 of Problem 60. The formulation contracts runs of either sign, writing out the symmetric run convention.",
+  "references": [
+    "https://peterkagey.com/problems/060/"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "year": 2020,
+  "proposer": "JJYYY-JJY"
+}
