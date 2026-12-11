@@ -5,91 +5,91 @@ theorem OMA.solution : OMA.R_oeis_a078611_R1.H1 := by
   intro p hp h3 h500
   interval_cases p
   · exact absurd hp (by norm_num)
-  · exact ⟨2, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨2, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
-  · exact ⟨4, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨4, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨6, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨6, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
-  · exact ⟨6, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨6, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨6, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨6, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
-  · exact ⟨12, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨12, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨6, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨6, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨12, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨12, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
-  · exact ⟨12, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨12, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨6, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨6, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨12, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨12, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
-  · exact ⟨24, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨24, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨6, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨6, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨6, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨6, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨12, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨12, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
-  · exact ⟨18, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨18, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨6, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨6, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨12, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨12, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
-  · exact ⟨6, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨6, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨18, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨18, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨24, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨24, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨18, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨18, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
@@ -97,23 +97,23 @@ theorem OMA.solution : OMA.R_oeis_a078611_R1.H1 := by
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨30, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨30, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨12, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨12, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
-  · exact ⟨6, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨6, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨6, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨6, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
-  · exact ⟨30, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨30, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨24, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨24, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
@@ -127,19 +127,19 @@ theorem OMA.solution : OMA.R_oeis_a078611_R1.H1 := by
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨24, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨24, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨18, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨18, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨30, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨30, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
-  · exact ⟨12, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨12, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
@@ -149,39 +149,39 @@ theorem OMA.solution : OMA.R_oeis_a078611_R1.H1 := by
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨18, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨18, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
-  · exact ⟨12, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨12, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨6, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨6, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨36, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨36, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨30, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨30, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨6, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨6, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨12, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨12, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
-  · exact ⟨18, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨18, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
@@ -191,15 +191,15 @@ theorem OMA.solution : OMA.R_oeis_a078611_R1.H1 := by
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨42, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨42, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
-  · exact ⟨30, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨30, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨30, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨30, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
-  · exact ⟨42, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨42, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
@@ -211,7 +211,7 @@ theorem OMA.solution : OMA.R_oeis_a078611_R1.H1 := by
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨12, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨12, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
@@ -223,25 +223,25 @@ theorem OMA.solution : OMA.R_oeis_a078611_R1.H1 := by
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨60, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨60, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨30, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨30, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
-  · exact ⟨48, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨48, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨6, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨6, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨12, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨12, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
-  · exact ⟨30, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨30, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
@@ -251,39 +251,39 @@ theorem OMA.solution : OMA.R_oeis_a078611_R1.H1 := by
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨12, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨12, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨6, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨6, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨6, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨6, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨12, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨12, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
-  · exact ⟨42, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨42, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨6, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨6, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨12, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨12, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
-  · exact ⟨54, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨54, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
@@ -293,7 +293,7 @@ theorem OMA.solution : OMA.R_oeis_a078611_R1.H1 := by
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨24, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨24, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
@@ -307,17 +307,17 @@ theorem OMA.solution : OMA.R_oeis_a078611_R1.H1 := by
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨24, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨24, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨42, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨42, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
-  · exact ⟨36, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨36, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨36, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨36, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
@@ -331,13 +331,13 @@ theorem OMA.solution : OMA.R_oeis_a078611_R1.H1 := by
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨18, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨18, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨30, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨30, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
@@ -347,19 +347,19 @@ theorem OMA.solution : OMA.R_oeis_a078611_R1.H1 := by
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨36, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨36, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
-  · exact ⟨18, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨18, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨6, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨6, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨42, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨42, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
@@ -367,29 +367,29 @@ theorem OMA.solution : OMA.R_oeis_a078611_R1.H1 := by
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨30, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨30, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨6, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨6, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨30, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨30, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨36, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨36, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨30, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨30, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
@@ -397,11 +397,11 @@ theorem OMA.solution : OMA.R_oeis_a078611_R1.H1 := by
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨24, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨24, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨18, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨18, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
@@ -409,7 +409,7 @@ theorem OMA.solution : OMA.R_oeis_a078611_R1.H1 := by
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨12, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨12, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
@@ -419,9 +419,9 @@ theorem OMA.solution : OMA.R_oeis_a078611_R1.H1 := by
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨30, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨30, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
-  · exact ⟨12, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨12, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
@@ -431,25 +431,25 @@ theorem OMA.solution : OMA.R_oeis_a078611_R1.H1 := by
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨12, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨12, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
-  · exact ⟨24, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨24, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨18, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨18, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨24, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨24, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨18, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨18, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
@@ -457,17 +457,17 @@ theorem OMA.solution : OMA.R_oeis_a078611_R1.H1 := by
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨84, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨84, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨18, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨18, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
-  · exact ⟨24, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨24, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨24, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨24, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
@@ -479,7 +479,7 @@ theorem OMA.solution : OMA.R_oeis_a078611_R1.H1 := by
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨12, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨12, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
@@ -487,11 +487,11 @@ theorem OMA.solution : OMA.R_oeis_a078611_R1.H1 := by
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨54, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨54, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨12, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨12, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
@@ -499,5 +499,5 @@ theorem OMA.solution : OMA.R_oeis_a078611_R1.H1 := by
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
-  · exact ⟨42, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨42, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd hp (by norm_num)
