@@ -1,0 +1,20 @@
+{
+  "id": "oeis-a219687-ternary-minima",
+  "title": "Generating function for the ternary minimum-neighbor arrays in OEIS A219687",
+  "statement": "Take $3\\times n$ arrays over $\\{0,1,2\\}$ with rows lexicographically nondecreasing from top to bottom and columns lexicographically nonincreasing from left to right. Replace each cell by the minimum of itself and its available horizontal, vertical, northeast and southwest neighbors. Let $a(n)$ count the distinct output arrays for $n\\ge1$, and put $a(0)=0$.\n\nThen $(1-x)^{10}\\sum_{n\\ge1} a(n)x^n$ is\n$$\n6x-51x^2+211x^3-538x^4+913x^5-1055x^6+824x^7-413x^8+110x^9+8x^{10}-27x^{11}+23x^{12}-12x^{13}+x^{14}+3x^{15}-x^{16}.\n$$\nThe homogeneous recurrence with characteristic polynomial $(T-1)^{10}$ holds at every index $n\\ge17$ and fails at $n=16$. For $n\\ge7$ the count has the closed form\n$$\n362880a(n)=2n^9-90n^8+2604n^7-46620n^6+593754n^5-4951170n^4+27367576n^3-86447880n^2+128437344n-28667520.\n$$",
+  "why_open": "Colin Barker conjectured the generating function in 2018. The prior merged disproof identifies a contradiction between the published numerator and the recurrence at index 16. The array-defined generating function and empirical degree-nine formula are proved here.",
+  "references": [
+    "https://oeis.org/A219687",
+    "https://lefttosolve.com/p/oeis-a219687"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Sequences & Series"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "R. H. Hardin",
+    "Colin Barker"
+  ],
+  "year": 2018
+}
