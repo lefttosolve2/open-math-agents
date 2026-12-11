@@ -2,9 +2,6 @@ import OMAStatements.S_mo_426031
 
 open OMA.S_mo_426031 Matrix
 
-namespace OMA.P_mo_426031
-end OMA.P_mo_426031
-
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_426031.main) := by
   intro h
   have hJ : (!![0, -1; 1, 0] : Matrix (Fin 2) (Fin 2) ℝ) * !![0, -1; 1, 0] = -1 := by
@@ -38,8 +35,8 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_426031.main) := by
         dotProduct v ((!![0, -1; 1, 0] : Matrix (Fin 2) (Fin 2) ℝ) *ᵥ (Pi.basisFun ℝ (Fin 2)) i) = 0 →
         (![!![0, -1; -1, 0], !![0, 1; 1, 0]] i : Matrix (Fin 2) (Fin 2) ℝ) *ᵥ v = v := by
     intro i
-    fin_cases i
-    · refine ⟨?_, ?_, ?_, ?_⟩
+    fin_cases i <;> (
+      refine ⟨?_, ?_, ?_, ?_⟩
       · ext a b
         fin_cases a <;> fin_cases b <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
       · ext k
@@ -49,18 +46,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_426031.main) := by
       · intro v h1 h2
         simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Pi.single_apply] at h1 h2
         ext k
-        fin_cases k <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, h1, h2]
-    · refine ⟨?_, ?_, ?_, ?_⟩
-      · ext a b
-        fin_cases a <;> fin_cases b <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-      · ext k
-        fin_cases k <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Pi.single_apply]
-      · ext k
-        fin_cases k <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Pi.single_apply]
-      · intro v h1 h2
-        simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Pi.single_apply] at h1 h2
-        ext k
-        fin_cases k <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, h1, h2]
+        fin_cases k <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, h1, h2])
   have := (h 2 2 _ _ _ _ hJ hA hli hon hker hr).2.1
   simp [List.ofFn_succ, Matrix.det_fin_two, Matrix.mul_apply, Fin.sum_univ_two] at this
   norm_num at this

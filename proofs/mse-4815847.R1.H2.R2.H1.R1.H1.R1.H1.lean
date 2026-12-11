@@ -1,11 +1,13 @@
 import OMAReductions.R_mse_4815847_R1_H2_R2_H1_R1_H1_R1
 import Mathlib
+set_option maxHeartbeats 100000000 in
+section
+set_option maxRecDepth 30000 in
+section
 
 /-!
 Even Pascal triangles of height n > 300 have no balanced prefix in the order (r+k,r).
 Source problem: https://math.stackexchange.com/questions/4815847
-The upstream reduction and choice of order are due to @dotneet and the cited prior contributors.
-Proof credit: @PythonProgrammer77.
 -/
 
 /-! Pascal telescoping and the central half-row. -/
@@ -93,7 +95,7 @@ theorem diagonal_binomial (r k : ℕ) :
     r.choose (k+1)*(k+1)*(r+1)=(r+1).choose k*(r+1-k)*(r-k) := by
   rw [Nat.choose_succ_right_eq,← Nat.choose_mul_succ_eq];ring
 
-theorem q_step (m c j : ℕ) (hc : c ≤ m) (hm : 0 < m) :
+theorem q_step (m c j : ℕ) (hc : c ≤ m := by omega) (hm : 0 < m := by omega) :
     q m c (j+1) = q m c j * ratio m c j := by
   by_cases h : j<2*m
   · let r := 2*m-j-1
@@ -156,7 +158,7 @@ namespace PascalDiagonal
 theorem q_nonneg (m c j : ℕ) : 0 ≤ q m c j := by unfold q; positivity
 theorem ratio_nonneg (m c j : ℕ) : 0 ≤ ratio m c j := by unfold ratio; positivity
 
-theorem ratio_inside (m c j : ℕ) (hm : 4 ≤ m) (hc : c ≤ m) (hj : 2*j+1 ≤ m+c) :
+theorem ratio_inside (m c j : ℕ) (hm : 4 ≤ m) (hc : c ≤ m := by omega) (hj : 2*j+1 ≤ m+c := by omega) :
     ratio m c j = ((m:ℚ)+c-2*j)/(2*m-j) * (((m:ℚ)+c-2*j-1)/(m+j+1-c)) := by
   have h₁ : 2*j ≤ m+c := by omega
   have h₂ : j ≤ 2*m := by omega
@@ -172,7 +174,7 @@ theorem ratio_half (m c j : ℕ) (hm : 4 ≤ m) (hc : c ≤ 3) (hj : 3 ≤ j) :
     ratio m c j ≤ 1/2 := by
   by_cases h : m+c ≤ 2*j+1
   · rw [ratio_outside _ _ _ h];norm_num
-  rw [ratio_inside m c j hm (by omega) (by omega)]
+  rw [ratio_inside m c j hm]
   have h₁ : (0:ℚ) < 2*m-j := by apply sub_pos.mpr;exact_mod_cast (show j < 2*m by omega)
   have h₂ : (0:ℚ) < m+j+1-c := by apply sub_pos.mpr;exact_mod_cast (show c < m+j+1 by omega)
   have x : ((m:ℚ)+c-2*j)/(2*m-j) ≤ 1/2 := by
@@ -193,7 +195,7 @@ theorem ratio_mono_step (m c j : ℕ) (hm : 4 ≤ m) (hc : c ≤ m) (hj : 2*c �
     ratio m c j ≤ ratio (m+1) c j := by
   by_cases h : m+c ≤ 2*j+1
   · rw [ratio_outside _ _ _ h];apply ratio_nonneg
-  rw [ratio_inside m c j hm hc (by omega),ratio_inside (m+1) c j (by omega) (by omega) (by omega)]
+  rw [ratio_inside m c j hm hc,ratio_inside (m+1) c j (by omega)]
   push_cast
   have h₁ : (0:ℚ) < 2*m-j := by
     apply sub_pos.mpr;exact_mod_cast (show j < 2*m by omega)
@@ -226,7 +228,7 @@ theorem q_zero (m c j : ℕ) (hc : c ≤ m) (hj : 2*m < j) : q m c j = 0 := by
 theorem tail_zero (m c j : ℕ) (hc : c ≤ m) (hj : 2*m < j) : tail m c j = 0 := by
   apply sum_eq_zero;intro i hi;apply q_zero _ _ _ hc;omega
 
-theorem tail_step (m c j : ℕ) (hc : c ≤ m) :
+theorem tail_step (m c j : ℕ) (hc : c ≤ m := by omega) :
     tail m c j = q m c j + tail m c (j+1) := by
   unfold tail
   have h := sum_range_succ' (fun i => q m c (j+i)) (2*m)
@@ -251,7 +253,7 @@ theorem tail_le_double (m c j : ℕ) (hm : 4 ≤ m) (hc : c ≤ 3) (hj : 3 ≤ j
         apply sum_congr rfl;intro i hi;congr 1;omega
       rw [e]
       have h := ih (a+1) (by omega)
-      rw [q_step m c a (by omega) (by omega)] at h
+      rw [q_step m c a] at h
       have h' := mul_le_mul_of_nonneg_left (ratio_half m c a hm hc ha) (q_nonneg m c a)
       linarith
   exact H _ _ hj
@@ -266,7 +268,7 @@ theorem q_mono_from (m c j : ℕ) (hm : 4 ≤ m) (hc : c ≤ m) (hj : 2*c ≤ 3*
   induction i with
   | zero => simpa
   | succ i ih =>
-    rw [← Nat.add_assoc,q_step m c (j+i) hc (by omega),q_step (m+1) c (j+i) (by omega) (by omega)]
+    rw [← Nat.add_assoc,q_step m c (j+i) hc,q_step (m+1) c (j+i)]
     exact mul_le_mul ih (ratio_mono_step _ _ _ hm hc (by omega)) (ratio_nonneg _ _ _) (q_nonneg _ _ _)
 
 theorem tail_mono_height (m c j : ℕ)
@@ -418,7 +420,7 @@ theorem balanced_mass (n : ℕ) (u v : ℤ)
   rw [hh,h,pow_succ] at hs
   linarith
 
-theorem diag_deficit (m J : ℕ) (hm : 4 ≤ m) :
+theorem diag_deficit (m J : ℕ) (hm : 4 ≤ m := by omega) :
     ∃ e : ℤ, 0 ≤ e ∧ e ≤ 3*m+4 ∧
       (((2:ℤ)^(2*m) - 2*m - 1 - mass (2*m) (low (3*(m:ℤ)-1) (2*(m:ℤ)-J)) : ℤ) : ℚ) /
         central m = base m - tail m 1 J + e / central m := by
@@ -490,7 +492,6 @@ end PascalDiagonal
 open Finset OMA.S_mse_4815847
 namespace PascalDiagonal
 
-set_option maxRecDepth 12000 in
 theorem central_double (m : ℕ) : 2*central m ≤ central (m+1) := by
   have h := Nat.succ_mul_centralBinom_succ m
   change (m+1)*central (m+1) = 2*(2*m+1)*central m at h
@@ -498,14 +499,12 @@ theorem central_double (m : ℕ) : 2*central m ≤ central (m+1) := by
   rw [h,show (m+1)*(2*central m)=2*(m+1)*central m by ring]
   apply Nat.mul_le_mul_right;omega
 
-set_option maxRecDepth 12000 in
 theorem central_lower (m : ℕ) : 2^m ≤ central m := by
   induction m with
   | zero => decide
   | succ m ih =>
     rw [pow_succ'];exact le_trans (Nat.mul_le_mul_left _ ih) (central_double m)
 
-set_option maxRecDepth 12000 in
 theorem end_small (m : ℕ) (hm : 151 ≤ m) (e : ℤ) (he : e ≤ 3*m+4) :
     (e:ℚ)/central m ≤ 1/(m:ℚ)^5 := by
   have h (k : ℕ) : (3*(k+151)+4)*(k+151)^5 ≤ 2^(k+151) := by
@@ -527,13 +526,11 @@ theorem end_small (m : ℕ) (hm : 151 ≤ m) (e : ℤ) (he : e ≤ 3*m+4) :
   have he' : (e:ℚ) ≤ 3*m+4 := by exact_mod_cast he
   simpa using (mul_le_mul_of_nonneg_right he' (pow_nonneg hmp.le 5)).trans hh'
 
-set_option maxRecDepth 12000 in
 theorem mass_mono (n : ℕ) (P Q : ℕ × ℕ → Prop) [DecidablePred P] [DecidablePred Q]
     (h : ∀ p ∈ entries n, P p → Q p) : mass n P ≤ mass n Q := by
   apply sum_le_sum_of_subset_of_nonneg (by intro p hp;exact mem_filter.mpr ⟨(mem_filter.mp hp).1,h p (mem_filter.mp hp).1 (mem_filter.mp hp).2⟩)
   intro i _ _;positivity
 
-set_option maxRecDepth 12000 in
 theorem excluded_at (m J : ℕ) (hm : 151 ≤ m)
     (hlo : tail m 1 (J+1) < base m) (hhi : base m+1/(m:ℚ)^5 < tail m 1 J)
     (u v : ℤ) : (∑ p ∈ (entries (2*m)).filter (fun p => ¬low u v p),p.1.choose p.2) ≠
@@ -544,8 +541,8 @@ theorem excluded_at (m J : ℕ) (hm : 151 ≤ m)
   have hc : 0 < (central m:ℚ) := by exact_mod_cast central_pos m
   let d : ℤ := 3*(m:ℤ)-1
   let t : ℤ := 2*(m:ℤ)-J
-  obtain ⟨e,he0,he1,heq1⟩ := diag_deficit m J (by omega)
-  obtain ⟨f,hf0,hf1,heq2⟩ := diag_deficit m (J+1) (by omega)
+  obtain ⟨e,he0,he1,heq1⟩ := diag_deficit m J
+  obtain ⟨f,hf0,hf1,heq2⟩ := diag_deficit m (J+1)
   have neg : ((2:ℤ)^(2*m) - 2*m - 1 - mass (2*m) (low d t):ℤ) < 0 := by
     have hs : _ < (0:ℚ) := heq1.trans_lt (by linarith [end_small m hm e he1])
     dsimp only [d,t]
@@ -564,7 +561,6 @@ theorem excluded_at (m J : ℕ) (hm : 151 ≤ m)
   · have ht := mass_mono (2*m) (low d t) (low u v) (by intro p hp;unfold low;omega)
     omega
 
-set_option maxRecDepth 12000 in
 theorem of_brackets (h : ∀ m, 151 ≤ m → ∃ J,
     tail m 1 (J+1) < base m ∧ base m+1/(m:ℚ)^5 < tail m 1 J) :
     OMA.R_mse_4815847_R1_H2_R2_H1_R1_H1_R1.H1 := by
@@ -590,8 +586,8 @@ theorem seed_1_0 (m : ℕ) (hm : 151 ≤ m) :
 theorem seed_1_1 (m : ℕ) (hm : 151 ≤ m) :
     q m 1 1 = (let m : ℚ := m; 1/2) := by
   have hmp : (151:ℚ) ≤ m := by exact_mod_cast hm
-  rw [show 1=0+1 by decide,q_step _ _ _ (by omega) (by omega),
-      seed_1_0 _ hm,ratio_inside _ _ _ (by omega) (by omega) (by omega)]
+  rw [show 1=0+1 by decide,q_step _ _ _,
+      seed_1_0 _ hm,ratio_inside _ _ _ (by omega)]
   push_cast
   all_goals try dsimp
   all_goals field_simp (disch := first | positivity | linarith) <;> ring
@@ -599,8 +595,8 @@ theorem seed_1_1 (m : ℕ) (hm : 151 ≤ m) :
 theorem seed_1_2 (m : ℕ) (hm : 151 ≤ m) :
     q m 1 2 = (let m : ℚ := m; (m - 2)*(m - 1)/(2*(m + 1)*(2*m - 1))) := by
   have hmp : (151:ℚ) ≤ m := by exact_mod_cast hm
-  rw [show 2=1+1 by decide,q_step _ _ _ (by omega) (by omega),
-      seed_1_1 _ hm,ratio_inside _ _ _ (by omega) (by omega) (by omega)]
+  rw [show 2=1+1 by decide,q_step _ _ _,
+      seed_1_1 _ hm,ratio_inside _ _ _ (by omega)]
   push_cast
   all_goals try dsimp
   all_goals field_simp (disch := first | positivity | linarith) <;> ring
@@ -608,8 +604,8 @@ theorem seed_1_2 (m : ℕ) (hm : 151 ≤ m) :
 theorem seed_1_3 (m : ℕ) (hm : 151 ≤ m) :
     q m 1 3 = (let m : ℚ := m; (m - 4)*(m - 3)*(m - 2)/(4*(m + 1)*(m + 2)*(2*m - 1))) := by
   have hmp : (151:ℚ) ≤ m := by exact_mod_cast hm
-  rw [show 3=2+1 by decide,q_step _ _ _ (by omega) (by omega),
-      seed_1_2 _ hm,ratio_inside _ _ _ (by omega) (by omega) (by omega)]
+  rw [show 3=2+1 by decide,q_step _ _ _,
+      seed_1_2 _ hm,ratio_inside _ _ _ (by omega)]
   push_cast
   all_goals try dsimp
   all_goals field_simp (disch := first | positivity | linarith) <;> ring
@@ -626,8 +622,8 @@ theorem seed_2_0 (m : ℕ) (hm : 151 ≤ m) :
 theorem seed_2_1 (m : ℕ) (hm : 151 ≤ m) :
     q m 2 1 = (let m : ℚ := m; 1/2) := by
   have hmp : (151:ℚ) ≤ m := by exact_mod_cast hm
-  rw [show 1=0+1 by decide,q_step _ _ _ (by omega) (by omega),
-      seed_2_0 _ hm,ratio_inside _ _ _ (by omega) (by omega) (by omega)]
+  rw [show 1=0+1 by decide,q_step _ _ _,
+      seed_2_0 _ hm,ratio_inside _ _ _ (by omega)]
   push_cast
   all_goals try dsimp
   all_goals field_simp (disch := first | positivity | linarith) <;> ring
@@ -635,17 +631,17 @@ theorem seed_2_1 (m : ℕ) (hm : 151 ≤ m) :
 theorem seed_2_2 (m : ℕ) (hm : 151 ≤ m) :
     q m 2 2 = (let m : ℚ := m; (m - 1)/(2*(2*m - 1))) := by
   have hmp : (151:ℚ) ≤ m := by exact_mod_cast hm
-  rw [show 2=1+1 by decide,q_step _ _ _ (by omega) (by omega),
-      seed_2_1 _ hm,ratio_inside _ _ _ (by omega) (by omega) (by omega)]
+  rw [show 2=1+1 by decide,q_step _ _ _,
+      seed_2_1 _ hm,ratio_inside _ _ _ (by omega)]
   push_cast
   all_goals try dsimp
   all_goals field_simp (disch := first | positivity | linarith) <;> ring
 
-theorem seed_2_3 (m : ℕ) (hm : 151 ≤ m) :
+theorem seed_2_3 (m : ℕ) (hm : 151 ≤ m := by omega) :
     q m 2 3 = (let m : ℚ := m; (m - 3)*(m - 2)/(4*(m + 1)*(2*m - 1))) := by
   have hmp : (151:ℚ) ≤ m := by exact_mod_cast hm
-  rw [show 3=2+1 by decide,q_step _ _ _ (by omega) (by omega),
-      seed_2_2 _ hm,ratio_inside _ _ _ (by omega) (by omega) (by omega)]
+  rw [show 3=2+1 by decide,q_step _ _ _,
+      seed_2_2 _ hm,ratio_inside _ _ _ (by omega)]
   push_cast
   all_goals try dsimp
   all_goals field_simp (disch := first | positivity | linarith) <;> ring
@@ -662,8 +658,8 @@ theorem seed_3_0 (m : ℕ) (hm : 151 ≤ m) :
 theorem seed_3_1 (m : ℕ) (hm : 151 ≤ m) :
     q m 3 1 = (let m : ℚ := m; (m - 1)/(2*(m + 1))) := by
   have hmp : (151:ℚ) ≤ m := by exact_mod_cast hm
-  rw [show 1=0+1 by decide,q_step _ _ _ (by omega) (by omega),
-      seed_3_0 _ hm,ratio_inside _ _ _ (by omega) (by omega) (by omega)]
+  rw [show 1=0+1 by decide,q_step _ _ _,
+      seed_3_0 _ hm,ratio_inside _ _ _ (by omega)]
   push_cast
   all_goals try dsimp
   all_goals field_simp (disch := first | positivity | linarith) <;> ring
@@ -671,17 +667,17 @@ theorem seed_3_1 (m : ℕ) (hm : 151 ≤ m) :
 theorem seed_3_2 (m : ℕ) (hm : 151 ≤ m) :
     q m 3 2 = (let m : ℚ := m; m/(2*(2*m - 1))) := by
   have hmp : (151:ℚ) ≤ m := by exact_mod_cast hm
-  rw [show 2=1+1 by decide,q_step _ _ _ (by omega) (by omega),
-      seed_3_1 _ hm,ratio_inside _ _ _ (by omega) (by omega) (by omega)]
+  rw [show 2=1+1 by decide,q_step _ _ _,
+      seed_3_1 _ hm,ratio_inside _ _ _ (by omega)]
   push_cast
   all_goals try dsimp
   all_goals field_simp (disch := first | positivity | linarith) <;> ring
 
-theorem seed_3_3 (m : ℕ) (hm : 151 ≤ m) :
+theorem seed_3_3 (m : ℕ) (hm : 151 ≤ m := by omega) :
     q m 3 3 = (let m : ℚ := m; (m - 2)/(4*(2*m - 1))) := by
   have hmp : (151:ℚ) ≤ m := by exact_mod_cast hm
-  rw [show 3=2+1 by decide,q_step _ _ _ (by omega) (by omega),
-      seed_3_2 _ hm,ratio_inside _ _ _ (by omega) (by omega) (by omega)]
+  rw [show 3=2+1 by decide,q_step _ _ _,
+      seed_3_2 _ hm,ratio_inside _ _ _ (by omega)]
   push_cast
   all_goals try dsimp
   all_goals field_simp (disch := first | positivity | linarith) <;> ring
@@ -697,8 +693,8 @@ theorem base_eq (m : ℕ) (hm : 151 ≤ m) :
     base m = headBase m-2*tail m 2 4-tail m 3 4 := by
   have hmp : (151:ℚ) ≤ m := by exact_mod_cast hm
   unfold base headBase
-  rw [tail_step m 2 1 (by omega),tail_step m 2 2 (by omega),tail_step m 2 3 (by omega),
-      tail_step m 3 1 (by omega),tail_step m 3 2 (by omega),tail_step m 3 3 (by omega)]
+  rw [tail_step m 2 1,tail_step m 2 2,tail_step m 2 3,
+      tail_step m 3 1,tail_step m 3 2,tail_step m 3 3]
   rw [seed_2_1 m hm,seed_2_2 m hm,seed_2_3 m hm,seed_3_1 m hm,seed_3_2 m hm,seed_3_3 m hm]
   field_simp (disch := first | positivity | linarith) <;> ring
 
@@ -707,11 +703,11 @@ theorem q_height23 (m c : ℕ) (hm : 151 ≤ m) (hc : c=2 ∨ c=3) :
   obtain ⟨k,rfl⟩ : ∃ k,m=k+151 := ⟨m-151,by omega⟩
   have hk : 0 ≤ (k:ℚ) := by positivity
   rcases hc with rfl|rfl
-  · rw [seed_2_3 _ (by omega),seed_2_3 _ (by omega)]
+  · rw [seed_2_3 _,seed_2_3 _]
     push_cast
     apply (div_le_div_iff₀ (by apply mul_pos (by positivity);linarith) (by apply mul_pos (by positivity);linarith)).mpr
     apply sub_nonneg.mp;ring_nf;positivity
-  · rw [seed_3_3 _ (by omega),seed_3_3 _ (by omega)]
+  · rw [seed_3_3 _,seed_3_3 _]
     push_cast
     apply (div_le_div_iff₀ (by apply mul_pos (by norm_num);linarith) (by apply mul_pos (by norm_num);linarith)).mpr
     apply sub_nonneg.mp;ring_nf;positivity
@@ -767,9 +763,9 @@ def num (m c j : ℚ) := 2*(m-2*j+c)*(m-2*j+c-1)
 theorem scaled_nonneg (m c j : ℕ) : 0 ≤ scaled m c j :=
   mul_nonneg (by positivity) (q_nonneg _ _ _)
 
-theorem scaled_step (m c j : ℕ) (hm : 4 ≤ m) (hc : c ≤ m) :
+theorem scaled_step (m c j : ℕ) (hm : 4 ≤ m) (hc : c ≤ m := by omega) :
     scaled m c (j+1) = scaled m c j * (2*ratio m c j) := by
-  unfold scaled;rw [q_step _ _ _ hc (by omega),pow_succ];ring
+  unfold scaled;rw [q_step _ _ _ hc,pow_succ];ring
 
 theorem scaled_le (m c j : ℕ) (hm : 4 ≤ m) (hc : c ≤ 3) : scaled m c j ≤ 8 := by
   have hq (i : ℕ) : q m c i ≤ 1 := by
@@ -782,7 +778,7 @@ theorem scaled_le (m c j : ℕ) (hm : 4 ≤ m) (hc : c ≤ 3) : scaled m c j ≤
   | zero => simp [scaled];linarith [hq 0]
   | succ j ih =>
     by_cases hj : 3 ≤ j
-    · rw [scaled_step _ _ _ hm (by omega)]
+    · rw [scaled_step _ _ _ hm]
       calc
         _ ≤ scaled m c j*1 := by
           apply mul_le_mul_of_nonneg_left _ (scaled_nonneg m c j)
@@ -796,7 +792,7 @@ theorem scaled_far (m c j : ℕ) (hm : 151 ≤ m) (hc : c ≤ 3) (hj : 2*j+12 �
   have hs : (2:ℚ)*j+12 ≤ m := by exact_mod_cast hj
   have hcc : (c:ℚ) ≤ 3 := by exact_mod_cast hc
   have hjp : (0:ℚ) ≤ j := by positivity
-  rw [scaled_step _ _ _ (by omega) (by omega),ratio_inside _ _ _ (by omega) (by omega) (by omega)]
+  rw [scaled_step _ _ _ (by omega),ratio_inside _ _ _ (by omega)]
   unfold den num;field_simp (disch := first | positivity | linarith) <;> ring
 
 def fits (P rad : ℚ → ℚ → ℚ) (k m c j : ℕ) : Prop :=
@@ -871,8 +867,6 @@ def P1 (m j : ℚ) : ℚ := 81*j^4*m/32 - 135*j^3*m/16 - 9*j^2*m^2/4 + 327*j^2*m
 def R1 (_m j : ℚ) : ℚ := 1048576*(j + 4)^6
 def W1 (m j : ℚ) : ℚ := 81*j^4*m/16 + 27*j^3*m/8 - 9*j^2*m^2/2 + 975*j^2*m/16 - 5*j*m^2/2 + 1133*j*m/8 + 2*m^3 - 9*m^2 + 213*m
 def E1 (_m j : ℚ) : ℚ := 2097152*j^6 + 62914560*j^5 + 849346560*j^4 + 6752829440*j^3 + 34068234240*j^2 + 105004400640*j + 155329757184
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 16000 in
 theorem near1 (m j : ℚ) (hm : 151 ≤ m) (hj : m ≤ 3*(j+4)) :
     P1 m j-R1 m j ≤ 0 ∧ 8*m^3 ≤ P1 m j+R1 m j := by
   let x := m-151
@@ -884,8 +878,6 @@ theorem near1 (m j : ℚ) (hm : 151 ≤ m) (hj : m ≤ 3*(j+4)) :
   rw [h₁,h₂]
   constructor <;> apply sub_nonneg.mp
   all_goals unfold P1 R1;ring_nf;positivity
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 16000 in
 theorem end1 (m j : ℚ) (hm : 151 ≤ m) (hj : m ≤ 3*(j+4)) :
     W1 m j-E1 m j ≤ 0 ∧ 0 ≤ W1 m j+E1 m j := by
   let x := m-151
@@ -897,8 +889,6 @@ theorem end1 (m j : ℚ) (hm : 151 ≤ m) (hj : m ≤ 3*(j+4)) :
   rw [h₁,h₂]
   constructor <;> apply sub_nonneg.mp
   all_goals unfold W1 E1;ring_nf;positivity
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 16000 in
 theorem far1 (m j : ℚ) (hj : 3 ≤ j) (hm : 2*j+12 ≤ m) :
     (P1 m (j+1)-R1 m (j+1))*den m 1 j ≤ (P1 m j-R1 m j)*num m 1 j ∧
     (P1 m j+R1 m j)*num m 1 j ≤ (P1 m (j+1)+R1 m (j+1))*den m 1 j := by
@@ -910,8 +900,6 @@ theorem far1 (m j : ℚ) (hj : 3 ≤ j) (hm : 2*j+12 ≤ m) :
   have h₂ : m=2*(x+3)+12+y := by dsimp [x,y];ring
   rw [h₁,h₂]
   constructor <;> apply sub_nonneg.mp <;> unfold P1 R1 den num <;> ring_nf <;> positivity
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 16000 in
 theorem start1 (m j : ℕ) (hm : 151 ≤ m) (hj : j ≤ 3) : fits P1 R1 3 m 1 j := by
   obtain ⟨x,rfl⟩ : ∃ x,m=x+151 := ⟨m-151,by omega⟩
   have hx : (0:ℚ) ≤ x := by positivity
@@ -929,8 +917,6 @@ theorem start1 (m j : ℕ) (hm : 151 ≤ m) (hj : j ≤ 3) : fits P1 R1 3 m 1 j 
   · rw [seed_1_3 _ hm]
     unfold P1 R1;push_cast
     constructor <;> apply sub_nonneg.mp <;> field_simp (disch := first | positivity | linarith) <;> ring_nf <;> positivity
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 16000 in
 theorem sum1 (m j : ℕ) (hm : 151 ≤ m) : W1 m j-E1 m j ≤ (m:ℚ)^3*scaledTail m 1 j ∧
     (m:ℚ)^3*scaledTail m 1 j ≤ W1 m j+E1 m j := by
   apply sum_envelopes P1 R1 W1 E1 3 1 (by decide) _ _ _ end1 m j hm
@@ -946,8 +932,6 @@ def P2 (m j : ℚ) : ℚ := -243*j^6*m/128 + 2349*j^5*m/128 + 81*j^4*m^2/32 - 92
 def R2 (_m j : ℚ) : ℚ := 33554432*(j + 4)^8
 def W2 (m j : ℚ) : ℚ := -243*j^6*m/64 + 891*j^5*m/64 + 81*j^4*m^2/16 - 8397*j^4*m/64 - 81*j^3*m^2/8 - 10831*j^3*m/64 - 9*j^2*m^3/2 + 1047*j^2*m^2/16 - 3075*j^2*m/2 + 7*j*m^3/2 + 485*j*m^2/8 - 61971*j*m/16 + 2*m^4 - 9*m^3 + 141*m^2 - 5745*m
 def E2 (_m j : ℚ) : ℚ := 67108864*j^8 + 2684354560*j^7 + 50734301184*j^6 + 605053517824*j^5 + 5087522979840*j^4 + 31361314324480*j^3 + 139175462436864*j^2 + 404930053537792*j + 585610939072512
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 16000 in
 theorem near2 (m j : ℚ) (hm : 151 ≤ m) (hj : m ≤ 3*(j+4)) :
     P2 m j-R2 m j ≤ 0 ∧ 8*m^4 ≤ P2 m j+R2 m j := by
   let x := m-151
@@ -959,8 +943,6 @@ theorem near2 (m j : ℚ) (hm : 151 ≤ m) (hj : m ≤ 3*(j+4)) :
   rw [h₁,h₂]
   constructor <;> apply sub_nonneg.mp
   all_goals unfold P2 R2;ring_nf;positivity
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 16000 in
 theorem end2 (m j : ℚ) (hm : 151 ≤ m) (hj : m ≤ 3*(j+4)) :
     W2 m j-E2 m j ≤ 0 ∧ 0 ≤ W2 m j+E2 m j := by
   let x := m-151
@@ -972,8 +954,6 @@ theorem end2 (m j : ℚ) (hm : 151 ≤ m) (hj : m ≤ 3*(j+4)) :
   rw [h₁,h₂]
   constructor <;> apply sub_nonneg.mp
   all_goals unfold W2 E2;ring_nf;positivity
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 16000 in
 theorem far2 (m j : ℚ) (hj : 3 ≤ j) (hm : 2*j+12 ≤ m) :
     (P2 m (j+1)-R2 m (j+1))*den m 2 j ≤ (P2 m j-R2 m j)*num m 2 j ∧
     (P2 m j+R2 m j)*num m 2 j ≤ (P2 m (j+1)+R2 m (j+1))*den m 2 j := by
@@ -985,8 +965,6 @@ theorem far2 (m j : ℚ) (hj : 3 ≤ j) (hm : 2*j+12 ≤ m) :
   have h₂ : m=2*(x+3)+12+y := by dsimp [x,y];ring
   rw [h₁,h₂]
   constructor <;> apply sub_nonneg.mp <;> unfold P2 R2 den num <;> ring_nf <;> positivity
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 16000 in
 theorem start2 (m j : ℕ) (hm : 151 ≤ m) (hj : j ≤ 3) : fits P2 R2 4 m 2 j := by
   obtain ⟨x,rfl⟩ : ∃ x,m=x+151 := ⟨m-151,by omega⟩
   have hx : (0:ℚ) ≤ x := by positivity
@@ -1004,8 +982,6 @@ theorem start2 (m j : ℕ) (hm : 151 ≤ m) (hj : j ≤ 3) : fits P2 R2 4 m 2 j 
   · rw [seed_2_3 _ hm]
     unfold P2 R2;push_cast
     constructor <;> apply sub_nonneg.mp <;> field_simp (disch := first | positivity | linarith) <;> ring_nf <;> positivity
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 16000 in
 theorem sum2 (m j : ℕ) (hm : 151 ≤ m) : W2 m j-E2 m j ≤ (m:ℚ)^4*scaledTail m 2 j ∧
     (m:ℚ)^4*scaledTail m 2 j ≤ W2 m j+E2 m j := by
   apply sum_envelopes P2 R2 W2 E2 4 2 (by decide) _ _ _ end2 m j hm
@@ -1021,8 +997,6 @@ def P3 (m j : ℚ) : ℚ := -243*j^6*m/128 + 3321*j^5*m/128 + 81*j^4*m^2/32 - 18
 def R3 (_m j : ℚ) : ℚ := 33554432*(j + 4)^8
 def W3 (m j : ℚ) : ℚ := -243*j^6*m/64 + 1863*j^5*m/64 + 81*j^4*m^2/16 - 12717*j^4*m/64 - 189*j^3*m^2/8 + 15701*j^3*m/64 - 9*j^2*m^3/2 + 1551*j^2*m^2/16 - 3039*j^2*m/2 + 19*j*m^3/2 - 331*j*m^2/8 - 30615*j*m/16 + 2*m^4 - 13*m^3 + 127*m^2 - 3715*m
 def E3 (_m j : ℚ) : ℚ := 67108864*j^8 + 2684354560*j^7 + 50734301184*j^6 + 605053517824*j^5 + 5087522979840*j^4 + 31361314324480*j^3 + 139175462436864*j^2 + 404930053537792*j + 585610939072512
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 16000 in
 theorem near3 (m j : ℚ) (hm : 151 ≤ m) (hj : m ≤ 3*(j+4)) :
     P3 m j-R3 m j ≤ 0 ∧ 8*m^4 ≤ P3 m j+R3 m j := by
   let x := m-151
@@ -1034,8 +1008,6 @@ theorem near3 (m j : ℚ) (hm : 151 ≤ m) (hj : m ≤ 3*(j+4)) :
   rw [h₁,h₂]
   constructor <;> apply sub_nonneg.mp
   all_goals unfold P3 R3;ring_nf;positivity
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 16000 in
 theorem end3 (m j : ℚ) (hm : 151 ≤ m) (hj : m ≤ 3*(j+4)) :
     W3 m j-E3 m j ≤ 0 ∧ 0 ≤ W3 m j+E3 m j := by
   let x := m-151
@@ -1047,8 +1019,6 @@ theorem end3 (m j : ℚ) (hm : 151 ≤ m) (hj : m ≤ 3*(j+4)) :
   rw [h₁,h₂]
   constructor <;> apply sub_nonneg.mp
   all_goals unfold W3 E3;ring_nf;positivity
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 16000 in
 theorem far3 (m j : ℚ) (hj : 3 ≤ j) (hm : 2*j+12 ≤ m) :
     (P3 m (j+1)-R3 m (j+1))*den m 3 j ≤ (P3 m j-R3 m j)*num m 3 j ∧
     (P3 m j+R3 m j)*num m 3 j ≤ (P3 m (j+1)+R3 m (j+1))*den m 3 j := by
@@ -1060,8 +1030,6 @@ theorem far3 (m j : ℚ) (hj : 3 ≤ j) (hm : 2*j+12 ≤ m) :
   have h₂ : m=2*(x+3)+12+y := by dsimp [x,y];ring
   rw [h₁,h₂]
   constructor <;> apply sub_nonneg.mp <;> unfold P3 R3 den num <;> ring_nf <;> positivity
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 16000 in
 theorem start3 (m j : ℕ) (hm : 151 ≤ m) (hj : j ≤ 3) : fits P3 R3 4 m 3 j := by
   obtain ⟨x,rfl⟩ : ∃ x,m=x+151 := ⟨m-151,by omega⟩
   have hx : (0:ℚ) ≤ x := by positivity
@@ -1079,8 +1047,6 @@ theorem start3 (m j : ℕ) (hm : 151 ≤ m) (hj : j ≤ 3) : fits P3 R3 4 m 3 j 
   · rw [seed_3_3 _ hm]
     unfold P3 R3;push_cast
     constructor <;> apply sub_nonneg.mp <;> field_simp (disch := first | positivity | linarith) <;> ring_nf <;> positivity
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 16000 in
 theorem sum3 (m j : ℕ) (hm : 151 ≤ m) : W3 m j-E3 m j ≤ (m:ℚ)^4*scaledTail m 3 j ∧
     (m:ℚ)^4*scaledTail m 3 j ≤ W3 m j+E3 m j := by
   apply sum_envelopes P3 R3 W3 E3 4 3 (by decide) _ _ _ end3 m j hm
@@ -1141,8 +1107,6 @@ end PascalDiagonal
 
 /-! Polynomial signs at the four possible half-integer offsets. -/
 namespace PascalDiagonal
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 12000000 in
 theorem leftOne (j S : ℚ) (hj : 52 ≤ j) (hs : need j ≤ S) :
     0 < lowerM (6*S+shiftB j+(-1)) j S := by
   have formula : lowerM (6*S+shiftB j+(-1)) j S = 31104*S^5 - 13122*S^4*j^4 - 8748*S^4*j^3 + 232794*S^4*j^2 - 150012*S^4*j + 1583712*S^4 - 905989347*S^3*j^6 - 27179113977*S^3*j^5 - 366917199246*S^3*j^4 - 2917222253361*S^3*j^3 - 14717480260527*S^3*j^2 - 45361898095302*S^3*j - 126084076276023216*S^3 - 16307631099*S^2*j^8/16 - 31142726883*S^2*j^7 - 3348762703443*S^2*j^6/8 - 3175989570936*S^2*j^5 - 221681812965723*S^2*j^4/16 - 24251487599601*S^2*j^3 - 377740224865195029*S^2*j^2/4 - 51989548016132625*S^2*j + 1029966216320123592*S^2 - 24461358075*S*j^10/64 - 761014931103*S*j^9/64 - 10193358642327*S*j^8/64 - 36805514839779*S*j^7/32 - 264731563873203*S*j^6/64 + 68883735642831*S*j^5/64 - 1128966286537361691*S*j^4/64 - 620165466013236765*S*j^3/32 + 1522225884734775391*S*j^2/4 + 424898229358957435*S*j/2 - 2103684617835823100*S - 97845255153*j^12/2048 - 1549208893077*j^11/1024 - 41391912858309*j^10/2048 - 141862067114315*j^9/1024 - 775504170716099*j^8/2048 + 1457677020465097*j^7/1024 + 32509717185006593*j^6/2048 + 43936708090110695*j^5/1024 - 19744318099269753*j^4/256 - 42381606844766355*j^3/64 - 11148170719619925*j^2/16 + 2441440206979250*j + 4659891449520000 := by
@@ -1155,8 +1119,6 @@ theorem leftOne (j S : ℚ) (hj : 52 ≤ j) (hs : need j ≤ S) :
   have h₁ : j=x+52 := by dsimp [x];ring
   have h₂ : S=need (x+52)+y := by rw [←h₁];dsimp [y];ring
   rw [h₁,h₂];unfold need;ring_nf;positivity
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 12000000 in
 theorem leftHalf (j S : ℚ) (hj : 52 ≤ j) (hs : need j ≤ S) :
     0 < lowerM (6*S+shiftB j+(-1/2)) j S := by
   have formula : lowerM (6*S+shiftB j+(-1/2)) j S = 15552*S^5 - 13122*S^4*j^4 - 8748*S^4*j^3 + 203634*S^4*j^2 - 166212*S^4*j + 1985472*S^4 - 905989347*S^3*j^6 - 27179113977*S^3*j^5 - 366917225490*S^3*j^4 - 2917222280577*S^3*j^3 - 14717479606479*S^3*j^2 - 45361897821306*S^3*j - 126084076279777512*S^3 - 16307631099*S^2*j^8/16 - 31142726883*S^2*j^7 - 3350574747747*S^2*j^6/8 - 3182784363099*S^2*j^5 - 223149476644155*S^2*j^4/16 - 24980792800212*S^2*j^3 - 377754942364291377*S^2*j^2/4 - 52000888493340426*S^2*j + 1008946611759974952*S^2 - 24461358075*S*j^10/64 - 761014931103*S*j^9/64 - 1275528811851*S*j^8/8 - 36971609492505*S*j^7/32 - 269197783730373*S*j^6/64 + 34970283414711*S*j^5/64 - 282278640936608385*S*j^4/16 - 620296752159086259*S*j^3/32 + 5963088790632126193*S*j^2/16 + 1665270674793937565*S*j/8 - 8074646597263401617*S/4 - 97845255153*j^12/2048 - 1549208893077*j^11/1024 - 41457143382705*j^10/2048 - 142876754017169*j^9/1024 - 802700941083659*j^8/2048 + 1359307538794685*j^7/1024 + 31797811484665621*j^6/2048 + 44005951769900881*j^5/1024 - 18040177019270295*j^4/256 - 81478518491487447*j^3/128 - 88061675784492403*j^2/128 + 146055093091295801*j/64 + 17528492591338897/4 := by
@@ -1169,8 +1131,6 @@ theorem leftHalf (j S : ℚ) (hj : 52 ≤ j) (hs : need j ≤ S) :
   have h₁ : j=x+52 := by dsimp [x];ring
   have h₂ : S=need (x+52)+y := by rw [←h₁];dsimp [y];ring
   rw [h₁,h₂];unfold need;ring_nf;positivity
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 12000000 in
 theorem rightZero (j S : ℚ) (hj : 52 ≤ j) (hs : need j ≤ S) :
     upperM (6*S+shiftB j+(0)) j S < 0 := by
   have formula : -upperM (6*S+shiftB j+(0)) j S = 13122*S^4*j^4 + 8748*S^4*j^3 - 174474*S^4*j^2 + 182412*S^4*j - 2374272*S^4 - 905949981*S^3*j^6 - 27179065863*S^3*j^5 - 366918176106*S^3*j^4 - 2917222328367*S^3*j^3 - 14717475411489*S^3*j^2 - 45361904594850*S^3*j - 126084076259863248*S^3 - 16307276805*S^2*j^8/16 - 31142687517*S^2*j^7 - 3352392701325*S^2*j^6/8 - 3189579741378*S^2*j^5 - 224616977075997*S^2*j^4/16 - 25710097703418*S^2*j^3 - 377769660130447965*S^2*j^2/4 - 52012228953388722*S^2*j + 987927007364192436*S^2 - 24461003781*S*j^10/64 - 761014104417*S*j^9/64 - 10215117555687*S*j^8/64 - 37137715441329*S*j^7/32 - 273666093074865*S*j^6/64 + 984620812041*S*j^5/64 - 1129263823531320723*S*j^4/64 - 620431928882900211*S*j^3/32 + 1459316059429182311*S*j^2/4 + 407733328087437403*S*j/2 - 1935391713709932242*S - 97844192271*j^12/2048 - 1549207357803*j^11/1024 - 41522429373795*j^10/2048 - 143891500571177*j^9/1024 - 829925148373805*j^8/2048 + 1260496314606063*j^7/1024 + 31073965073100311*j^6/2048 + 44029914112565221*j^5/1024 - 16385587950450743*j^4/256 - 19559554917852915*j^3/32 - 678176139320169*j^2 + 2129811452208864*j + 4115618251711488 := by
@@ -1183,8 +1143,6 @@ theorem rightZero (j S : ℚ) (hj : 52 ≤ j) (hs : need j ≤ S) :
   have h₁ : j=x+52 := by dsimp [x];ring
   have h₂ : S=need (x+52)+y := by rw [←h₁];dsimp [y];ring
   rw [h₁,h₂];unfold need;ring_nf;positivity
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 12000000 in
 theorem rightHalf (j S : ℚ) (hj : 52 ≤ j) (hs : need j ≤ S) :
     upperM (6*S+shiftB j+(1/2)) j S < 0 := by
   have formula : -upperM (6*S+shiftB j+(1/2)) j S = 15552*S^5 + 13122*S^4*j^4 + 8748*S^4*j^3 - 145314*S^4*j^2 + 198612*S^4*j - 2750112*S^4 - 905949981*S^3*j^6 - 27179065863*S^3*j^5 - 366918149862*S^3*j^4 - 2917222301151*S^3*j^3 - 14717476026657*S^3*j^2 - 45361904847246*S^3*j - 126084076256625192*S^3 - 16307276805*S^2*j^8/16 - 31142687517*S^2*j^7 - 3354204535677*S^2*j^6/8 - 3196374494175*S^2*j^5 - 226084654724013*S^2*j^4/16 - 26439403636089*S^2*j^3 - 377784377588147373*S^2*j^2/4 - 52023569427011409*S^2*j + 966907402761825360*S^2 - 24461003781*S*j^10/64 - 761014104417*S*j^9/64 - 5112994487571*S*j^8/32 - 37303809665403*S*j^7/32 - 278137162834863*S*j^6/64 - 33073810239375*S*j^5/64 - 564707028651415125*S*j^4/32 - 620570994158862837*S*j^3/32 + 5711429865365387027*S*j^2/16 + 1596580828303461099*S*j/8 - 7415499233580319165*S/4 - 97844192271*j^12/2048 - 1549207357803*j^11/1024 - 41587658481015*j^10/2048 - 144906185715683*j^9/1024 - 857179971705317*j^8/2048 + 1161240930940987*j^7/1024 + 30338228349043715*j^6/2048 + 44008529735702267*j^5/1024 - 14780953553733313*j^4/256 - 75043642884484971*j^3/128 - 85426293648578793*j^2/128 + 127000657252350175*j/64 + 30881116169292555/8 := by
@@ -1344,7 +1302,7 @@ theorem step_enclosure (m c J k : ℕ) (hm : 151 ≤ m) (hc : c ≤ 3) (hk : k �
     have hs : ratio m c j = (n:ℚ)/d := by
       dsimp [ratio,n,d];push_cast;ring
     have hqn : q m c (cap-k) = q m c j*((n:ℚ)/d) := by
-      rw [←hj,q_step _ _ _ (by omega) (by omega),hs]
+      rw [←hj,q_step _ _ _,hs]
     have hh := ih (by omega)
     change (L:ℚ)*_ ≤ _ ∧ _ ≤ (H:ℚ)*_ at hh
     rw [hqn,←hj] at hh
@@ -1356,7 +1314,7 @@ theorem step_enclosure (m c J k : ℕ) (hm : 151 ≤ m) (hc : c ≤ 3) (hk : k �
     by_cases hle : J ≤ j
     · simp only [if_pos hle,max_eq_right hle,Nat.cast_add,Nat.cast_one]
       rw [max_eq_right (by omega : J ≤ j+1)] at hh
-      rw [tail_step m c j (by omega),mul_add]
+      rw [tail_step m c j,mul_add]
       constructor <;> linarith [hh.1,hh.2]
     · have hjm : j+1 ≤ J := by omega
       simp only [if_neg hle,zero_add,Nat.cast_add,Nat.cast_one,max_eq_left (by omega : j ≤ J)]
@@ -1374,7 +1332,7 @@ theorem numerator_seed (m c : ℕ) (hm : 151 ≤ m) (hc : c=1 ∨ c=2 ∨ c=3) :
   · rw [seed_2_0 _ hm];simp [initialNum,initialDen,Nat.cast_sub (show 1 ≤ m by omega)]
   · rw [seed_3_0 _ hm];simp [initialNum,initialDen,Nat.cast_sub (show 1 ≤ m by omega),Nat.cast_sub (show 2 ≤ m by omega)]
 
-theorem enclosed (m c J : ℕ) (hm : 151 ≤ m) (hc : c=1 ∨ c=2 ∨ c=3) :
+theorem enclosed (m c J : ℕ) (hm : 151 ≤ m) (hc : c=1 ∨ c=2 ∨ c=3 := by decide) :
     ((evalTail m c J).1:ℚ) ≤ (unit:ℚ)*tail m c J ∧ (unit:ℚ)*tail m c J ≤ ((evalTail m c J).2:ℚ) := by
   have e := step_enclosure m c J cap hm (by omega) le_rfl
   simp only [Nat.sub_self,Nat.max_zero] at e
@@ -1384,13 +1342,13 @@ theorem enclosed (m c J : ℕ) (hm : 151 ≤ m) (hc : c=1 ∨ c=2 ∨ c=3) :
   have rh := round_nat (steps m c J cap).2 (initialNum m c) (initialDen m c) hd
   exact ⟨rl.1.trans e.1,e.2.trans (by simpa only [evalTail,Nat.cast_add,Nat.cast_one] using rh.2)⟩
 
-theorem sign_pos (m J : ℕ) (hm : 151 ≤ m) (h : posCert m J=true) : 0 < gap m J := by
+theorem sign_pos (m J : ℕ) (hm : 151 ≤ m := by decide) (h : posCert m J=true := by decide) : 0 < gap m J := by
   have hh := of_decide_eq_true h
   have hq : (2*((evalTail m 2 1).2:ℚ)+(evalTail m 3 1).2+(evalTail m 1 J).2)*(m+1) <
       (3*m+1)*(unit:ℚ) := by exact_mod_cast hh
-  have u₁ := (enclosed m 1 J hm (by decide)).2
-  have u₂ := (enclosed m 2 1 hm (by decide)).2
-  have u₃ := (enclosed m 3 1 hm (by decide)).2
+  have u₁ := (enclosed m 1 J hm).2
+  have u₂ := (enclosed m 2 1 hm).2
+  have u₃ := (enclosed m 3 1 hm).2
   have H : (unit:ℚ)*(2*tail m 2 1+tail m 3 1+tail m 1 J) <
       (3*(m:ℚ)+1)*unit/(m+1) := by
     apply lt_of_le_of_lt _ ((lt_div_iff₀ (by positivity)).mpr hq)
@@ -1402,13 +1360,13 @@ theorem sign_pos (m J : ℕ) (hm : 151 ≤ m) (h : posCert m J=true) : 0 < gap m
   have id : (3*(m:ℚ)+1)/(m+1) = 1+2*m/(m+1) := by field_simp;ring
   linarith
 
-theorem sign_neg (m J : ℕ) (hm : 151 ≤ m) (h : negCert m J=true) : upperGap m J < 0 := by
+theorem sign_neg (m J : ℕ) (hm : 151 ≤ m := by decide) (h : negCert m J=true := by decide) : upperGap m J < 0 := by
   have hh := of_decide_eq_true h
   have hq : (3*(m:ℚ)+1)*unit*m^5+(m+1)*unit <
       (2*((evalTail m 2 1).1:ℚ)+(evalTail m 3 1).1+(evalTail m 1 J).1)*(m+1)*m^5 := by exact_mod_cast hh
-  have u₁ := (enclosed m 1 J hm (by decide)).1
-  have u₂ := (enclosed m 2 1 hm (by decide)).1
-  have u₃ := (enclosed m 3 1 hm (by decide)).1
+  have u₁ := (enclosed m 1 J hm).1
+  have u₂ := (enclosed m 2 1 hm).1
+  have u₃ := (enclosed m 3 1 hm).1
   have hm' : (0:ℚ) < m := by exact_mod_cast (show 0 < m by omega)
   have hun : (0:ℚ) < unit := by norm_num [unit]
   have hl : (2*((evalTail m 2 1).1:ℚ)+(evalTail m 3 1).1+(evalTail m 1 J).1) ≤
@@ -1423,63 +1381,59 @@ end PascalDiagonal
 
 /-! Kernel evaluation of the early transition heights. -/
 namespace PascalDiagonal
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 100000000 in
 theorem negative_four : upperGap 151 4 < 0 :=
-  sign_neg 151 4 (by decide) (by decide)
+  sign_neg 151 4
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 100000000 in
 theorem small_thresholds (J : ℕ) (h₁ : 5 ≤ J) (h₂ : J < 52) :
     ∃ M, 151 ≤ M ∧ 0 < gap M J ∧ upperGap (M+1) J < 0 := by
   interval_cases J
-  · exact ⟨227,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨443,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨857,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨1660,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨3236,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨6353,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨12547,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨24888,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨49523,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨98737,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨197108,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨393787,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨787079,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨1573591,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨3146539,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨6292356,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨12583906,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨25166916,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨50332842,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨100664597,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨201328005,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨402654713,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨805308017,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨1610614510,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨3221227376,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨6442452982,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨12884904064,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨25769806095,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨51539610019,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨103079217723,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨206158432983,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨412316863352,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨824633723934,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨1649267444936,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨3298534886774,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨6597069770281,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨13194139537121,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨26388279070621,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨52776558137437,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨105553116270882,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨211106232537580,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨422212465070778,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨844424930136972,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨1688849860269155,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨3377699720533311,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨6755399441061407,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
-  · exact ⟨13510798882117379,by decide,sign_pos _ _ (by decide) (by decide),sign_neg _ _ (by decide) (by decide)⟩
+  · exact ⟨227,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨443,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨857,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨1660,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨3236,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨6353,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨12547,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨24888,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨49523,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨98737,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨197108,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨393787,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨787079,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨1573591,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨3146539,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨6292356,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨12583906,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨25166916,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨50332842,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨100664597,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨201328005,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨402654713,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨805308017,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨1610614510,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨3221227376,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨6442452982,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨12884904064,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨25769806095,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨51539610019,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨103079217723,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨206158432983,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨412316863352,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨824633723934,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨1649267444936,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨3298534886774,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨6597069770281,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨13194139537121,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨26388279070621,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨52776558137437,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨105553116270882,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨211106232537580,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨422212465070778,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨844424930136972,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨1688849860269155,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨3377699720533311,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨6755399441061407,by decide,sign_pos _ _,sign_neg _ _⟩
+  · exact ⟨13510798882117379,by decide,sign_pos _ _,sign_neg _ _⟩
 end PascalDiagonal
 
 /-! Adjacent cuts enclose half the total at every height. -/

@@ -1,4 +1,8 @@
 import OMAReductions.R_oeis_a240821_R2_H3_R1
+set_option maxHeartbeats 48000000 in
+section
+set_option maxRecDepth 18000 in
+section
 
 /-!
 # H1 band 2n<7k for OEIS A240821 (submit-shaped)
@@ -16,7 +20,6 @@ Covers ratio r=n/k in (26/25, 7/2), r != 2, via copied certificates:
   oeis-a240821.R3.H1, lines 7-783). Proof files are not importable modules.
 - 9/4<r<=7/2: HofstadterMortality.upper_band (reduction oeis-a240821.R3,
   lines 12-957).
-Credit: @Hiphex (R1/R3 certificates), Air-crypto (IntegerEvaluation interface).
 The disjunction, coprimality, the n != 4k hypothesis and the 128-cutoff are
 not needed: the three bands cover all of 2n<7k except n=2k and n=k, which
 the hypotheses already exclude.
@@ -83,7 +86,6 @@ private theorem machine (K D T : ℤ)
     rw [ha] at z
     exact h.2.not_gt z
 
-set_option maxHeartbeats 6400000 in
 private theorem chart0 (K D T : ℤ)
     (_b0 : 0 < K) (_b1 : 0 ≤ D) (_b2 : 2*D < K) (_b3 : 28*K+15*D < 5*T) (_b4 : 41*T ≤ 232*K+96*D)
     (F : ℤ → ℤ)
@@ -166,7 +168,6 @@ private theorem chart0 (K D T : ℤ)
   have r72 := e (-1,0,1) (232,96,-40) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r22 r30 r51 r71 (by decide +kernel)
   exact stop (0,0,1) r72 (by decide +kernel) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
 
-set_option maxHeartbeats 6400000 in
 private theorem chart16 (K D T : ℤ)
     (_b0 : 0 < K) (_b1 : 0 ≤ D) (_b2 : 2*D < K) (_b3 : 28*K+14*D < 5*T) (_b4 : 5*T ≤ 28*K+15*D) (_b5 : 31*T ≤ 176*K+67*D)
     (F : ℤ → ℤ)
@@ -244,7 +245,6 @@ private theorem chart16 (K D T : ℤ)
   have r67 := e (-1,0,1) (176,67,-30) (by clear * - _b0 _b1 _b2 _b3 _b4 _b5; dsimp only; omega) r22 r30 r51 r66 (by decide +kernel)
   exact stop (0,0,1) r67 (by decide +kernel) (by clear * - _b0 _b1 _b2 _b3 _b4 _b5; dsimp only; omega)
 
-set_option maxHeartbeats 6400000 in
 private theorem chart41 (K D T : ℤ)
     (_b0 : 0 < K) (_b1 : 0 ≤ D) (_b2 : 2*D < K) (_b3 : 19*T < 124*K+42*D) (_b4 : 124*K+41*D ≤ 19*T) (_b5 : 9*T < 58*K+26*D) (_b6 : 58*K+25*D ≤ 9*T)
     (F : ℤ → ℤ)
@@ -339,7 +339,6 @@ private theorem chart41 (K D T : ℤ)
   have r84 := e (-1,0,1) (-183,-58,29) (by clear * - _b0 _b1 _b2 _b3 _b4 _b5 _b6; dsimp only; omega) r43 r57 r73 r83 (by decide +kernel)
   exact stop (0,0,1) r84 (by decide +kernel) (by clear * - _b0 _b1 _b2 _b3 _b4 _b5 _b6; dsimp only; omega)
 
-set_option maxHeartbeats 6400000 in
 private theorem chart43 (K D T : ℤ)
     (_b0 : 0 < K) (_b1 : 0 ≤ D) (_b2 : 2*D < K) (_b3 : 32*K+15*D < 5*T) (_b4 : 19*T < 124*K+42*D) (_b5 : 124*K+41*D ≤ 19*T) (_b6 : 9*T < 58*K+25*D)
     (F : ℤ → ℤ)
@@ -439,7 +438,6 @@ private theorem chart43 (K D T : ℤ)
   have r89 := e (-1,0,1) (-356,-136,56) (by clear * - _b0 _b1 _b2 _b3 _b4 _b5 _b6; dsimp only; omega) r43 r57 r73 r88 (by decide +kernel)
   exact stop (0,0,1) r89 (by decide +kernel) (by clear * - _b0 _b1 _b2 _b3 _b4 _b5 _b6; dsimp only; omega)
 
-set_option maxHeartbeats 6400000 in
 private theorem chart45 (K D T : ℤ)
     (_b0 : 0 < K) (_b1 : 0 ≤ D) (_b2 : 2*D < K) (_b3 : 5*T ≤ 33*K+9*D) (_b4 : 32*K+15*D < 5*T) (_b5 : 124*K+42*D ≤ 19*T) (_b6 : 9*T < 58*K+25*D)
     (F : ℤ → ℤ)
@@ -534,7 +532,6 @@ private theorem chart45 (K D T : ℤ)
   have r84 := e (-1,0,1) (15,-7,-1) (by clear * - _b0 _b1 _b2 _b3 _b4 _b5 _b6; dsimp only; omega) r43 r57 r67 r83 (by decide +kernel)
   exact stop (0,0,1) r84 (by decide +kernel) (by clear * - _b0 _b1 _b2 _b3 _b4 _b5 _b6; dsimp only; omega)
 
-set_option maxHeartbeats 6400000 in
 private theorem chart85 (K D T : ℤ)
     (_b0 : 0 < K) (_b1 : 0 ≤ D) (_b2 : 2*D < K) (_b3 : T ≤ 7*K+5*D) (_b4 : 23*T < 172*K+47*D) (_b5 : 46*T < 345*K+88*D) (_b6 : 516*K+140*D ≤ 69*T)
     (F : ℤ → ℤ)
@@ -704,7 +701,6 @@ private theorem chart85 (K D T : ℤ)
   have r159 := e (-1,0,1) (888,261,-118) (by clear * - _b0 _b1 _b2 _b3 _b4 _b5 _b6; dsimp only; omega) r61 r84 r150 r158 (by decide +kernel)
   exact stop (0,0,1) r159 (by decide +kernel) (by clear * - _b0 _b1 _b2 _b3 _b4 _b5 _b6; dsimp only; omega)
 
-set_option maxHeartbeats 6400000 in
 private theorem chart138 (K D T : ℤ)
     (_b0 : 0 < K) (_b1 : 0 ≤ D) (_b2 : 2*D < K) (_b3 : T ≤ 7*K+5*D) (_b4 : 46*T < 345*K+88*D) (_b5 : 345*K+87*D ≤ 46*T) (_b6 : 515*K+143*D < 69*T) (_b7 : 69*T < 516*K+140*D) (_b8 : 22*K+8*D ≤ 3*T)
     (F : ℤ → ℤ)
@@ -875,7 +871,6 @@ private theorem chart138 (K D T : ℤ)
   have r160 := e (-1,0,1) (1403,401,-187) (by clear * - _b0 _b1 _b2 _b3 _b4 _b5 _b6 _b7 _b8; dsimp only; omega) r61 r84 r151 r159 (by decide +kernel)
   exact stop (0,0,1) r160 (by decide +kernel) (by clear * - _b0 _b1 _b2 _b3 _b4 _b5 _b6 _b7 _b8; dsimp only; omega)
 
-set_option maxHeartbeats 6400000 in
 private theorem chart50 (K D T : ℤ)
     (_b0 : 0 < K) (_b1 : 0 ≤ D) (_b2 : 2*D < K) (_b3 : 6*K+2*D < T) (_b4 : 2*T < 13*K) (_b5 : 3*T ≤ 17*K+11*D)
     (F : ℤ → ℤ)
@@ -951,7 +946,6 @@ private theorem chart50 (K D T : ℤ)
   have r65 := e (-1,0,1) (16,18,-2) (by clear * - _b0 _b1 _b2 _b3 _b4 _b5; dsimp only; omega) r24 r34 r49 r64 (by decide +kernel)
   exact stop (0,0,1) r65 (by decide +kernel) (by clear * - _b0 _b1 _b2 _b3 _b4 _b5; dsimp only; omega)
 
-set_option maxHeartbeats 6400000 in
 private theorem chart51 (K D T : ℤ)
     (_b0 : 0 < K) (_b1 : 0 ≤ D) (_b2 : 2*D < K) (_b3 : 2*T < 13*K+D) (_b4 : 13*K ≤ 2*T) (_b5 : 17*K+10*D < 3*T) (_b6 : 3*T ≤ 17*K+11*D) (_b7 : 3*T ≤ 18*K+7*D)
     (F : ℤ → ℤ)
@@ -1020,7 +1014,6 @@ private theorem chart51 (K D T : ℤ)
   have r58 := e (-1,0,1) (54,21,-8) (by clear * - _b0 _b1 _b2 _b3 _b4 _b5 _b6 _b7; dsimp only; omega) r24 r34 r42 r57 (by decide +kernel)
   exact stop (0,0,1) r58 (by decide +kernel) (by clear * - _b0 _b1 _b2 _b3 _b4 _b5 _b6 _b7; dsimp only; omega)
 
-set_option maxHeartbeats 6400000 in
 private theorem chart53 (K D T : ℤ)
     (_b0 : 0 < K) (_b1 : 0 ≤ D) (_b2 : 2*D < K) (_b3 : 6*K+2*D < T) (_b4 : 2*T < 13*K+D) (_b5 : 3*T ≤ 17*K+10*D)
     (F : ℤ → ℤ)
@@ -1082,7 +1075,6 @@ private theorem chart53 (K D T : ℤ)
   have r51 := e (-1,0,1) (2,-6,1) (by clear * - _b0 _b1 _b2 _b3 _b4 _b5; dsimp only; omega) r24 r34 r42 r50 (by decide +kernel)
   exact stop (0,0,1) r51 (by decide +kernel) (by clear * - _b0 _b1 _b2 _b3 _b4 _b5; dsimp only; omega)
 
-set_option maxHeartbeats 6400000 in
 private theorem chart56 (K D T : ℤ)
     (_b0 : 0 < K) (_b1 : 0 ≤ D) (_b2 : 2*D < K) (_b3 : 55*K+27*D < 7*T) (_b4 : 2*T ≤ 15*K+10*D) (_b5 : 2*T < 16*K+7*D) (_b6 : 38*K+23*D ≤ 5*T)
     (F : ℤ → ℤ)
@@ -1230,7 +1222,6 @@ private theorem chart56 (K D T : ℤ)
   have r137 := e (-1,0,1) (-38,-23,6) (by clear * - _b0 _b1 _b2 _b3 _b4 _b5 _b6; dsimp only; omega) r73 r91 r26 r136 (by decide +kernel)
   exact stop (0,0,1) r137 (by decide +kernel) (by clear * - _b0 _b1 _b2 _b3 _b4 _b5 _b6; dsimp only; omega)
 
-set_option maxHeartbeats 6400000 in
 private theorem chart62 (K D T : ℤ)
     (_b0 : 0 < K) (_b1 : 0 ≤ D) (_b2 : 2*D < K) (_b3 : 2*T ≤ 13*K+5*D) (_b4 : 46*K+16*D ≤ 7*T) (_b5 : 7*K+D < T)
     (F : ℤ → ℤ)
@@ -1399,7 +1390,6 @@ private theorem run62 (K D : ℤ) (ka : 0 < K) (da : 0 ≤ D) (db : 2*D < K)
   apply chart62 K D (max ((46*K+16*D+6) / 7) ((7*K+D+1))) ka da db ?_ ?_ ?_ F init step
   all_goals clear * - ka da db band; omega
 
-set_option maxHeartbeats 4500000 in
 private theorem broad (K D : ℤ) (ka : 0 < K) (da : 0 ≤ D) (db : 2*D < K)
     (big : 532 ≤ K)
     (F : ℤ → ℤ)
@@ -1432,11 +1422,9 @@ private theorem broad (K D : ℤ) (ka : 0 < K) (da : 0 ≤ D) (db : 2*D < K)
   · exact run62 K D ka da db p62 F init step
   omega
 
-
 -- A positive state stores the terms in base 8192, most recent first.
 -- Zero is absorbing after the seed. Under immortality no digit can overflow:
 -- the condition at index i + k gives the required upper bound on f i.
-set_option maxHeartbeats 1400000 in
 private theorem digitTest (k d : ℕ) (hk : 1 ≤ k) (hu : k < 532) (hd : 2*d < k)
     (test : (let n := k+d
      let row := fun (a L : ℕ) =>
@@ -1506,8 +1494,6 @@ private theorem digitTest (k d : ℕ) (hk : 1 ≤ k) (hu : k < 532) (hd : 2*d < 
 
 -- Each row first tries inexpensive affine tests. Only uncovered pairs reach digitTest.
 -- The blocks keep the kernel's intermediate expressions bounded.
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 48000000 in
 private theorem smallBand (k d : ℕ) (hk : 1 ≤ k) (hu : k < 532) (hd : 2*d < k) :
     let C := fun K D : ℕ =>
       (let T := ((28*K+15*D+5) / 5); Nat.ble (28*K+15*D+1) (5*T) && Nat.ble (41*T) (232*K+96*D)) ||
@@ -1644,7 +1630,6 @@ private theorem smallBand (k d : ℕ) (hk : 1 ≤ k) (hu : k < 532) (hd : 2*d < 
   · exact extract 517 12 (by unfold segment C; decide +kernel) (by omega) (by omega)
   exact extract 529 3 (by unfold segment C; decide +kernel) (by omega) (by omega)
 
-set_option maxHeartbeats 6500000 in
 private theorem lowerBand (n k : ℕ) (hk : 1 ≤ k) (hkn : k ≤ n) (lo : 2*n < 3*k) :
     ¬ Immortal n k := by
   let d := n-k
@@ -1687,219 +1672,7 @@ private theorem lowerBand (n k : ℕ) (hk : 1 ≤ k) (hkn : k ≤ n) (lo : 2*n <
     all_goals clear * - c62; omega
   · exact digitTest k d hk (by omega) hd last h
 
-set_option maxHeartbeats 6400000 in
-private theorem top2 (K D T : ℤ)
-    (_b0 : 0 < K) (_b1 : 5*K < 2*D) (_b2 : D+2 ≤ 3*K) (_b3 : 27*K+8*D < 3*T) (_b4 : 3*T < 30*K+7*D)
-    (F : ℤ → ℤ)
-    (init : ∀ i : ℤ, 1 ≤ i → i ≤ K+D → F i = i)
-    (step : ∀ i : ℤ, K+D < i → F (i-K) < i ∧ F (i-(K+D)) < i ∧
-      F i = F (i-F (i-K)) + F (i-F (i-(K+D)))) : False := by
-  obtain ⟨s,e,stop⟩ := machine K D T F init step
-  have r0 := s (-13,0,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r1 := s (-13,-1,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r2 := s (1,0,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r3 := s (1,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r4 := e (-12,0,1) (2,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r0 r1 r2 r3 (by decide +kernel)
-  have r5 := s (-12,-1,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r6 := e (-11,0,1) (-12,0,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r4 r5 r1 r3 (by decide +kernel)
-  have r7 := s (-11,-1,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r8 := s (2,0,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r9 := e (-10,0,1) (3,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r6 r7 r8 r3 (by decide +kernel)
-  have r10 := s (-10,-1,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r11 := e (-9,0,1) (-11,0,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r9 r10 r5 r3 (by decide +kernel)
-  have r12 := s (-10,-2,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r13 := e (-9,-1,1) (2,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r10 r12 r2 r3 (by decide +kernel)
-  have r14 := s (3,0,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r15 := e (-8,0,1) (-7,-1,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r11 r13 r14 r10 (by decide +kernel)
-  have r16 := s (-9,-2,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r17 := e (-8,-1,1) (-9,-1,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r13 r16 r12 r3 (by decide +kernel)
-  have r18 := s (0,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r19 := e (2,1,0) (2,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r3 r2 r2 r3 (by decide +kernel)
-  have r20 := e (-7,0,1) (2,2,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r15 r17 r18 r19 (by decide +kernel)
-  have r21 := s (-8,-2,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r22 := e (-7,-1,1) (3,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r17 r21 r8 r3 (by decide +kernel)
-  have r23 := e (-6,0,1) (-6,-1,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r20 r22 r21 r13 (by decide +kernel)
-  have r24 := s (-8,-3,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r25 := e (-7,-2,1) (2,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r21 r24 r2 r3 (by decide +kernel)
-  have r26 := e (-6,-1,1) (-17,-4,2) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r22 r25 r16 r21 (by decide +kernel)
-  have r27 := s (9,4,-1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r28 := s (9,3,-1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r29 := e (10,4,-1) (2,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r27 r28 r2 r3 (by decide +kernel)
-  have r30 := s (10,3,-1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r31 := e (11,4,-1) (10,4,-1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r29 r30 r28 r3 (by decide +kernel)
-  have r32 := s (11,3,-1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r33 := e (12,4,-1) (3,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r31 r32 r8 r3 (by decide +kernel)
-  have r34 := e (-5,0,1) (4,2,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r23 r26 r3 r33 (by decide +kernel)
-  have r35 := s (-7,-3,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r36 := e (-6,-2,1) (-7,-2,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r25 r35 r24 r3 (by decide +kernel)
-  have r37 := s (11,2,-1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r38 := e (12,3,-1) (2,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r32 r37 r2 r3 (by decide +kernel)
-  have r39 := e (-5,-1,1) (4,2,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r26 r36 r38 r19 (by decide +kernel)
-  have r40 := e (-4,0,1) (-16,-4,2) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r34 r39 r21 r21 (by decide +kernel)
-  have r41 := s (-6,-3,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r42 := e (-5,-2,1) (3,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r36 r41 r8 r3 (by decide +kernel)
-  have r43 := e (-4,-1,1) (-6,-2,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r39 r42 r24 r25 (by decide +kernel)
-  have r44 := e (13,4,-1) (21,6,-2) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r33 r38 r30 r32 (by decide +kernel)
-  have r45 := s (-2,2,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r46 := s (-2,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r47 := e (-1,2,0) (2,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r45 r46 r2 r3 (by decide +kernel)
-  have r48 := s (-1,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r49 := e (0,2,0) (-1,2,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r47 r48 r46 r3 (by decide +kernel)
-  have r50 := e (1,2,0) (3,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r49 r18 r8 r3 (by decide +kernel)
-  have r51 := e (2,2,0) (0,2,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r50 r3 r48 r3 (by decide +kernel)
-  have r52 := e (3,2,0) (4,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r51 r19 r14 r3 (by decide +kernel)
-  have r53 := e (-3,0,1) (25,7,-2) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r40 r43 r44 r52 (by decide +kernel)
-  have r54 := s (-5,-3,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r55 := e (-4,-2,1) (-6,-2,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r42 r54 r35 r3 (by decide +kernel)
-  have r56 := e (3,1,0) (2,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r19 r8 r2 r3 (by decide +kernel)
-  have r57 := e (-3,-1,1) (4,2,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r43 r55 r56 r56 (by decide +kernel)
-  have r58 := s (-27,-7,3) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r59 := e (-2,0,1) (-34,-9,4) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r53 r57 r58 r36 (by decide +kernel)
-  have r60 := s (-5,-4,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r61 := e (-4,-3,1) (2,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r54 r60 r2 r3 (by decide +kernel)
-  have r62 := e (-3,-2,1) (-2,-3,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r55 r61 r14 r54 (by decide +kernel)
-  have r63 := e (-2,-1,1) (-7,-1,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r57 r62 r41 r49 (by decide +kernel)
-  have r64 := s (28,9,-3) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r65 := s (28,8,-3) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r66 := e (29,9,-3) (2,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r64 r65 r2 r3 (by decide +kernel)
-  have r67 := s (29,8,-3) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r68 := e (30,9,-3) (29,9,-3) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r66 r67 r65 r3 (by decide +kernel)
-  have r69 := s (30,8,-3) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r70 := e (31,9,-3) (3,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r68 r69 r8 r3 (by decide +kernel)
-  have r71 := s (30,7,-3) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r72 := e (31,8,-3) (2,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r69 r71 r2 r3 (by decide +kernel)
-  have r73 := e (32,9,-3) (59,16,-6) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r70 r72 r67 r69 (by decide +kernel)
-  have r74 := s (31,7,-3) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r75 := e (32,8,-3) (31,8,-3) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r72 r74 r71 r3 (by decide +kernel)
-  have r76 := s (-27,-8,3) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r77 := e (-26,-7,3) (2,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r58 r76 r2 r3 (by decide +kernel)
-  have r78 := e (33,9,-3) (4,2,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r73 r75 r77 r19 (by decide +kernel)
-  have r79 := e (4,1,0) (3,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r56 r14 r8 r3 (by decide +kernel)
-  have r80 := s (3,-1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r81 := e (4,0,0) (2,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r14 r80 r2 r3 (by decide +kernel)
-  have r82 := e (5,1,0) (5,0,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r79 r81 r8 r14 (by decide +kernel)
-  have r83 := s (4,-1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r84 := e (5,0,0) (4,0,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r81 r83 r80 r3 (by decide +kernel)
-  have r85 := e (6,1,0) (3,2,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r82 r84 r3 r19 (by decide +kernel)
-  have r86 := e (-1,0,1) (7,4,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r59 r63 r78 r85 (by decide +kernel)
-  exact stop (0,0,1) r86 (by decide +kernel) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-
-set_option maxHeartbeats 6400000 in
-private theorem top3 (K D T : ℤ)
-    (_b0 : 0 < K) (_b1 : 5*K < 2*D) (_b2 : D+2 ≤ 3*K) (_b3 : 27*K+8*D = 3*T) (_b4 : 3*T < 30*K+7*D)
-    (F : ℤ → ℤ)
-    (init : ∀ i : ℤ, 1 ≤ i → i ≤ K+D → F i = i)
-    (step : ∀ i : ℤ, K+D < i → F (i-K) < i ∧ F (i-(K+D)) < i ∧
-      F i = F (i-F (i-K)) + F (i-F (i-(K+D)))) : False := by
-  obtain ⟨s,e,stop⟩ := machine K D T F init step
-  have r0 := s (-13,0,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r1 := s (-13,-1,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r2 := s (1,0,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r3 := s (1,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r4 := e (-12,0,1) (2,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r0 r1 r2 r3 (by decide +kernel)
-  have r5 := s (-12,-1,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r6 := e (-11,0,1) (-12,0,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r4 r5 r1 r3 (by decide +kernel)
-  have r7 := s (-11,-1,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r8 := s (2,0,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r9 := e (-10,0,1) (3,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r6 r7 r8 r3 (by decide +kernel)
-  have r10 := s (-10,-1,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r11 := e (-9,0,1) (-11,0,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r9 r10 r5 r3 (by decide +kernel)
-  have r12 := s (-10,-2,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r13 := e (-9,-1,1) (2,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r10 r12 r2 r3 (by decide +kernel)
-  have r14 := s (3,0,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r15 := e (-8,0,1) (-7,-1,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r11 r13 r14 r10 (by decide +kernel)
-  have r16 := s (-9,-2,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r17 := e (-8,-1,1) (-9,-1,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r13 r16 r12 r3 (by decide +kernel)
-  have r18 := s (0,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r19 := e (2,1,0) (2,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r3 r2 r2 r3 (by decide +kernel)
-  have r20 := e (-7,0,1) (2,2,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r15 r17 r18 r19 (by decide +kernel)
-  have r21 := s (-8,-2,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r22 := e (-7,-1,1) (3,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r17 r21 r8 r3 (by decide +kernel)
-  have r23 := e (-6,0,1) (-6,-1,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r20 r22 r21 r13 (by decide +kernel)
-  have r24 := s (-8,-3,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r25 := e (-7,-2,1) (2,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r21 r24 r2 r3 (by decide +kernel)
-  have r26 := e (-6,-1,1) (-17,-4,2) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r22 r25 r16 r21 (by decide +kernel)
-  have r27 := s (9,4,-1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r28 := s (9,3,-1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r29 := e (10,4,-1) (2,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r27 r28 r2 r3 (by decide +kernel)
-  have r30 := s (10,3,-1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r31 := e (11,4,-1) (10,4,-1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r29 r30 r28 r3 (by decide +kernel)
-  have r32 := s (11,3,-1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r33 := e (12,4,-1) (3,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r31 r32 r8 r3 (by decide +kernel)
-  have r34 := e (-5,0,1) (4,2,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r23 r26 r3 r33 (by decide +kernel)
-  have r35 := s (-7,-3,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r36 := e (-6,-2,1) (-7,-2,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r25 r35 r24 r3 (by decide +kernel)
-  have r37 := s (11,2,-1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r38 := e (12,3,-1) (2,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r32 r37 r2 r3 (by decide +kernel)
-  have r39 := e (-5,-1,1) (4,2,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r26 r36 r38 r19 (by decide +kernel)
-  have r40 := e (-4,0,1) (-16,-4,2) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r34 r39 r21 r21 (by decide +kernel)
-  have r41 := s (-6,-3,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r42 := e (-5,-2,1) (3,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r36 r41 r8 r3 (by decide +kernel)
-  have r43 := e (-4,-1,1) (-6,-2,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r39 r42 r24 r25 (by decide +kernel)
-  have r44 := e (13,4,-1) (21,6,-2) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r33 r38 r30 r32 (by decide +kernel)
-  have r45 := s (-2,2,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r46 := s (-2,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r47 := e (-1,2,0) (2,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r45 r46 r2 r3 (by decide +kernel)
-  have r48 := s (-1,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r49 := e (0,2,0) (-1,2,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r47 r48 r46 r3 (by decide +kernel)
-  have r50 := e (1,2,0) (3,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r49 r18 r8 r3 (by decide +kernel)
-  have r51 := e (2,2,0) (0,2,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r50 r3 r48 r3 (by decide +kernel)
-  have r52 := e (3,2,0) (4,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r51 r19 r14 r3 (by decide +kernel)
-  have r53 := e (-3,0,1) (25,7,-2) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r40 r43 r44 r52 (by decide +kernel)
-  have r54 := s (-5,-3,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r55 := e (-4,-2,1) (-6,-2,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r42 r54 r35 r3 (by decide +kernel)
-  have r56 := e (3,1,0) (2,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r19 r8 r2 r3 (by decide +kernel)
-  have r57 := e (-3,-1,1) (4,2,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r43 r55 r56 r56 (by decide +kernel)
-  have r58 := s (-27,-7,3) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r59 := e (-2,0,1) (-34,-9,4) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r53 r57 r58 r36 (by decide +kernel)
-  have r60 := s (-5,-4,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r61 := e (-4,-3,1) (2,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r54 r60 r2 r3 (by decide +kernel)
-  have r62 := e (-3,-2,1) (-2,-3,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r55 r61 r14 r54 (by decide +kernel)
-  have r63 := e (-2,-1,1) (-7,-1,1) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r57 r62 r41 r49 (by decide +kernel)
-  have r64 := s (28,9,-3) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r65 := s (28,8,-3) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r66 := e (29,9,-3) (2,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r64 r65 r2 r3 (by decide +kernel)
-  have r67 := s (29,8,-3) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r68 := e (30,9,-3) (29,9,-3) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r66 r67 r65 r3 (by decide +kernel)
-  have r69 := s (30,8,-3) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r70 := e (31,9,-3) (3,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r68 r69 r8 r3 (by decide +kernel)
-  have r71 := s (30,7,-3) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r72 := e (31,8,-3) (2,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r69 r71 r2 r3 (by decide +kernel)
-  have r73 := e (32,9,-3) (59,16,-6) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r70 r72 r67 r69 (by decide +kernel)
-  have r74 := s (31,7,-3) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r75 := e (32,8,-3) (31,8,-3) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r72 r74 r71 r3 (by decide +kernel)
-  have r76 := s (-26,-7,3) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r77 := e (33,9,-3) (-24,-6,3) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r73 r75 r76 r19 (by decide +kernel)
-  have r78 := e (4,1,0) (3,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r56 r14 r8 r3 (by decide +kernel)
-  have r79 := s (3,-1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r80 := e (4,0,0) (2,1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r14 r79 r2 r3 (by decide +kernel)
-  have r81 := e (5,1,0) (5,0,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r78 r80 r8 r14 (by decide +kernel)
-  have r82 := s (4,-1,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-  have r83 := e (5,0,0) (4,0,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r80 r82 r79 r3 (by decide +kernel)
-  have r84 := e (6,1,0) (3,2,0) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r81 r83 r3 r19 (by decide +kernel)
-  have r85 := e (-1,0,1) (-21,-4,3) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega) r59 r63 r77 r84 (by decide +kernel)
-  exact stop (0,0,1) r85 (by decide +kernel) (by clear * - _b0 _b1 _b2 _b3 _b4; dsimp only; omega)
-
 -- Just below 4k, the ceiling in the witness encounters two possible trajectories.
-private theorem upperLeft (n k : ℕ) (hk : 1 ≤ k) (lo : 7*k < 2*n) (hi : n+2 ≤ 4*k) :
-    ¬ Immortal n k := by
-  let d := n-k
-  rw [show n = k+d by omega]
-  intro h
-  obtain ⟨F, init, step⟩ := extendTrajectory (show k ≤ k+d by omega) h
-  push_cast at init step
-  let T : ℤ := (27*(k:ℤ)+8*d+2)/3
-  have ht : 27*(k:ℤ)+8*d ≤ 3*T := by omega
-  have hu : 3*T < 30*(k:ℤ)+7*d := by
-    by_cases eq : (d : ℤ) = 3*k - 2
-    · unfold T
-      rw [eq]
-      omega
-    · omega
-  rcases ht.eq_or_lt with he | hl
-  · exact top3 k d T (by omega) (by omega) (by omega) he hu F init step
-  · exact top2 k d T (by omega) (by omega) (by omega) hl hu F init step
-
 end Lifetime
 
 -- ===== Copied: HofstadterMiddle/Strips from merged proof oeis-a240821.R3.H1 (lines 7-783) =====
@@ -1913,8 +1686,6 @@ private theorem evalStep {n k : ℕ} {f : ℕ → ℕ}
     (ia : i-k=a) (ib : i-n=b) (ix : i-A=x) (iy : i-B=y) (v : X+Y=t) : f i=t := by
   rw [step i hni,ia,ib,ha,hb,ix,iy,hx,hy,v]
 
-
-set_option maxHeartbeats 6000000 in
 theorem cell1 (n k : ℕ) (hk : 0 < k) (lo : 3*k < 2*n) (hi : 7*n < 11*k) : ¬ Immortal n k := by
   rintro ⟨f, init, rec⟩
   have step := fun i hi => (rec i hi).2.2
@@ -1983,7 +1754,6 @@ theorem cell1 (n k : ℕ) (hk : 0 < k) (lo : 3*k < 2*n) (hi : 7*n < 11*k) : ¬ I
   clear * - hk lo hi safety
   omega
 
-set_option maxHeartbeats 6000000 in
 theorem cell2 (n k : ℕ) (hk : 0 < k) (lo : 11*k ≤ 7*n) (hi : 3*n < 5*k) : ¬ Immortal n k := by
   rintro ⟨f, init, rec⟩
   have step := fun i hi => (rec i hi).2.2
@@ -2043,7 +1813,6 @@ theorem cell2 (n k : ℕ) (hk : 0 < k) (lo : 11*k ≤ 7*n) (hi : 3*n < 5*k) : ¬
   clear * - hk lo hi safety
   omega
 
-set_option maxHeartbeats 6000000 in
 theorem cell3 (n k : ℕ) (hk : 0 < k) (lo : 5*k < 3*n) (hi : 4*n < 7*k) : ¬ Immortal n k := by
   rintro ⟨f, init, rec⟩
   have step := fun i hi => (rec i hi).2.2
@@ -2182,7 +1951,6 @@ theorem cell3 (n k : ℕ) (hk : 0 < k) (lo : 5*k < 3*n) (hi : 4*n < 7*k) : ¬ Im
   clear * - hk lo hi safety
   omega
 
-set_option maxHeartbeats 3000000 in
 private theorem threeHalves (d : ℕ) (hd : 0 < d) : ¬ Immortal (3*d) (2*d) := by
   rintro ⟨f, init, rec⟩
   have step := fun i hi => (rec i hi).2.2
@@ -2242,7 +2010,6 @@ private theorem threeHalves (d : ℕ) (hd : 0 < d) : ¬ Immortal (3*d) (2*d) := 
   clear * - safety hd
   omega
 
-set_option maxHeartbeats 3000000 in
 private theorem fiveThirds (d : ℕ) (hd : 0 < d) : ¬ Immortal (5*d) (3*d) := by
   rintro ⟨f, init, rec⟩
   have step := fun i hi => (rec i hi).2.2
@@ -2345,7 +2112,6 @@ private theorem evalStep {k n stop : ℕ} {f : ℕ → ℕ}
     (ia : i-k=a) (ib : i-n=b) (ix : i-A=x) (iy : i-B=y) (v : X+Y=t) : f i=t := by
   rw [step i hni hst,ia,ib,ha,hb,ix,iy,hx,hy,v]
 
-set_option maxHeartbeats 4000000 in
 theorem lower_obstruction (k d : ℕ) (hd : 0 < d) (hk : 4*d < k) (f : ℕ → ℕ)
     (init : ∀ i, 1 ≤ i → i ≤ 2*k-d → f i = i)
     (step : ∀ i, 2*k-d < i → i < 12*k-3*d → f i = f (i-f (i-k)) + f (i-f (i-(2*k-d)))) :
@@ -2455,7 +2221,6 @@ theorem lower_mortal (k d : ℕ) (hd : 0 < d) (hk : 4*d < k) : ¬ Immortal (2*k-
   rw [show 12*k-3*d-k = 11*k-3*d by omega,bad] at safety
   omega
 
-set_option maxHeartbeats 4000000 in
 theorem upper_obstruction (k d : ℕ) (hd : 0 < d) (hk : 4*d ≤ k) (f : ℕ → ℕ)
     (init : ∀ i, 1 ≤ i → i ≤ 2*k+d → f i = i)
     (step : ∀ i, 2*k+d < i → i < 14*k+5*d → f i = f (i-f (i-k)) + f (i-f (i-(2*k+d)))) :
@@ -2578,8 +2343,6 @@ theorem upper_mortal (k d : ℕ) (hd : 0 < d) (hk : 4*d ≤ k) : ¬ Immortal (2*
   rw [show 14*k+5*d-k = 13*k+5*d by omega,bad] at safety
   omega
 
-
-set_option maxHeartbeats 4000000 in
 theorem lower_boundary_obstruction (d : ℕ) (hd : 0 < d) (f : ℕ → ℕ)
     (init : ∀ i, 1 ≤ i → i ≤ 7*d → f i=i)
     (step : ∀ i, 7*d < i → i < 45*d → f i = f (i-f (i-4*d)) + f (i-f (i-7*d))) :
@@ -2678,48 +2441,23 @@ theorem mortality_near_two (n k : ℕ) (hk : 0 < k) (lo : 7*k ≤ 4*n) (hi : 4*n
     rw [hn]
     exact upper_mortal k d hd kl
 
-
 end HofstadterStrips
 
 -- ===== Copied: HofstadterMortality namespace from OMAReductions oeis-a240821.R3 (lines 12-957) =====
 namespace HofstadterMortality
+open Lifetime (extendTrajectory)
 
 open OMA.S_oeis_a240821
-
-/-- Extend a proposed infinite trajectory to integers to describe a finite collection of indices affine in both parameters. -/
-private theorem extendTrajectory {n k : ℕ} (hk : k ≤ n) (h : Immortal n k) :
-    ∃ F : ℤ → ℤ, (∀ i : ℤ, 1 ≤ i → i ≤ n → F i = i) ∧
-      (∀ i : ℤ, n < i → F (i-k) < i ∧ F (i-n) < i ∧ F i = F (i-F (i-k)) + F (i-F (i-n))) := by
-  obtain ⟨f, init, step⟩ := h
-  let F (i : ℤ) : ℤ := f i.toNat
-  refine ⟨F, ?_, ?_⟩
-  · intro i lo hi
-    have eq := init i.toNat (by omega) (by omega)
-    dsimp [F]
-    omega
-  · intro i hi
-    have q := step i.toNat (by omega)
-    obtain ⟨x,y,z⟩ := q
-    have p : (i - (k:ℤ)).toNat = i.toNat - k := by omega
-    have r : (i - (n:ℤ)).toNat = i.toNat - n := by omega
-    dsimp [F]
-    rw [p,r]
-    have a : (i - (f (i.toNat - k) : ℤ)).toNat = i.toNat - f (i.toNat-k) := by omega
-    have b : (i - (f (i.toNat - n) : ℤ)).toNat = i.toNat - f (i.toNat-n) := by omega
-    rw [a,b,z]
-    omega
-
 
 private theorem evalRow {N K : ℤ} {F : ℤ → ℤ}
     (step : ∀ i : ℤ, N < i → F (i-K) < i ∧ F (i-N) < i ∧ F i = F (i-F (i-K)) + F (i-F (i-N)))
     {i a b x y c d u v w : ℤ} (hi : N < i) (ha : F a = x) (hb : F b = y)
     (hc : F c = u) (hd : F d = v) (e1 : i-K=a) (e2 : i-N=b) (e3 : i-x=c)
-    (e4 : i-y=d) (e5 : u+v=w) : F i = w := by
+    (e4 : i-y=d) (e5 : u+v=w := by ring) : F i = w := by
   have eq := (step i hi).2.2
   rw [e1,e2,ha,hb,e3,e4,hc,hd,e5] at eq
   exact eq
 
-set_option maxHeartbeats 3500000 in
 /-- The trace forces an illegal parent index in this range of parameters. -/
 private theorem aboveTwo (N K : ℤ) (a : 2*K+2 ≤ N) (b : 2*N ≤ 5*K) (hk : 3 ≤ K)
     (F : ℤ → ℤ) (init : ∀ i, 1 ≤ i → i ≤ N → F i = i)
@@ -2728,64 +2466,63 @@ private theorem aboveTwo (N K : ℤ) (a : 2*K+2 ≤ N) (b : 2*N ≤ 5*K) (hk : 3
   have h1 : F (N - 2*K + 1) = (N - 2*K + 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
   have h2 : F (K) = (K) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
   have h3 : F (N) = (N) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h4 : F (2*N - 2*K + 1) = (N + K) := evalRow (i := (2*N - 2*K + 1)) step (by clear * - a b hk; omega) h0 h1 h2 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h4 : F (2*N - 2*K + 1) = (N + K) := evalRow (i := (2*N - 2*K + 1)) step (by clear * - a b hk; omega) h0 h1 h2 h3 (by ring) (by ring) (by ring) (by ring)
   have h5 : F (N - K + 1) = (N - K + 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h6 : F (2*N - K + 1) = (2*N - 2*K + 1) := evalRow (i := (2*N - K + 1)) step (by clear * - a b hk; omega) h4 h5 h1 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h6 : F (2*N - K + 1) = (2*N - 2*K + 1) := evalRow (i := (2*N - K + 1)) step (by clear * - a b hk; omega) h4 h5 h1 h3 (by ring) (by ring) (by ring) (by ring)
   have h7 : F (1) = (1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h8 : F (N + 1) = (N + K) := evalRow (i := (N + 1)) step (by clear * - a b hk; omega) h5 h7 h2 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h8 : F (N + 1) = (N + K) := evalRow (i := (N + 1)) step (by clear * - a b hk; omega) h5 h7 h2 h3 (by ring) (by ring) (by ring) (by ring)
   have h9 : F (2*K) = (2*K) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h10 : F (2*N + 1) = (N + K + 1) := evalRow (i := (2*N + 1)) step (by clear * - a b hk; omega) h6 h8 h9 h5 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h10 : F (2*N + 1) = (N + K + 1) := evalRow (i := (2*N + 1)) step (by clear * - a b hk; omega) h6 h8 h9 h5 (by ring) (by ring) (by ring) (by ring)
   have h11 : F (K + 1) = (K + 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h12 : F (N + K + 1) = (N + 1) := evalRow (i := (N + K + 1)) step (by clear * - a b hk; omega) h8 h11 h7 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h13 : F (N + K) = (N + K) := evalRow (i := (N + K)) step (by clear * - a b hk; omega) h3 h2 h2 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h14 : F (2*N + K + 1) = (2*N + K) := evalRow (i := (2*N + K + 1)) step (by clear * - a b hk; omega) h10 h12 h3 h13 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h12 : F (N + K + 1) = (N + 1) := evalRow (i := (N + K + 1)) step (by clear * - a b hk; omega) h8 h11 h7 h3 (by ring) (by ring) (by ring) (by ring)
+  have h13 : F (N + K) = (N + K) := evalRow (i := (N + K)) step (by clear * - a b hk; omega) h3 h2 h2 h3 (by ring) (by ring) (by ring) (by ring)
+  have h14 : F (2*N + K + 1) = (2*N + K) := evalRow (i := (2*N + K + 1)) step (by clear * - a b hk; omega) h10 h12 h3 h13 (by ring) (by ring) (by ring) (by ring)
   have h15 : F (2*K + 1) = (2*K + 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h16 : F (N + 2*K + 1) = (N + 2*K) := evalRow (i := (N + 2*K + 1)) step (by clear * - a b hk; omega) h12 h15 h9 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h17 : F (2*N + 2*K + 1) = (N + 2*K + 1) := evalRow (i := (2*N + 2*K + 1)) step (by clear * - a b hk; omega) h14 h16 h11 h8 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h16 : F (N + 2*K + 1) = (N + 2*K) := evalRow (i := (N + 2*K + 1)) step (by clear * - a b hk; omega) h12 h15 h9 h3 (by ring) (by ring) (by ring) (by ring)
+  have h17 : F (2*N + 2*K + 1) = (N + 2*K + 1) := evalRow (i := (2*N + 2*K + 1)) step (by clear * - a b hk; omega) h14 h16 h11 h8 (by ring) (by ring) (by ring) (by ring)
   have h18 : F (-N + 3*K + 1) = (-N + 3*K + 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h19 : F (3*K + 1) = (N + K) := evalRow (i := (3*K + 1)) step (by clear * - a b hk; omega) h15 h18 h2 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h20 : F (N + 3*K + 1) = (3*K + 2) := evalRow (i := (N + 3*K + 1)) step (by clear * - a b hk; omega) h16 h19 h11 h15 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h19 : F (3*K + 1) = (N + K) := evalRow (i := (3*K + 1)) step (by clear * - a b hk; omega) h15 h18 h2 h3 (by ring) (by ring) (by ring) (by ring)
+  have h20 : F (N + 3*K + 1) = (3*K + 2) := evalRow (i := (N + 3*K + 1)) step (by clear * - a b hk; omega) h16 h19 h11 h15 (by ring) (by ring) (by ring) (by ring)
   have h21 : F (2*N - 3*K - 1) = (2*N - 3*K - 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
   have h22 : F (N - 2*K - 1) = (N - 2*K - 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h23 : F (2*N - 2*K - 1) = (N + K) := evalRow (i := (2*N - 2*K - 1)) step (by clear * - a b hk; omega) h21 h22 h2 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h23 : F (2*N - 2*K - 1) = (N + K) := evalRow (i := (2*N - 2*K - 1)) step (by clear * - a b hk; omega) h21 h22 h2 h3 (by ring) (by ring) (by ring) (by ring)
   have h24 : F (N - K - 1) = (N - K - 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h25 : F (2*N - K - 1) = (2*N - 2*K - 1) := evalRow (i := (2*N - K - 1)) step (by clear * - a b hk; omega) h23 h24 h22 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h25 : F (2*N - K - 1) = (2*N - 2*K - 1) := evalRow (i := (2*N - K - 1)) step (by clear * - a b hk; omega) h23 h24 h22 h3 (by ring) (by ring) (by ring) (by ring)
   have h26 : F (N - 1) = (N - 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h27 : F (2*N - 1) = (N + 2*K) := evalRow (i := (2*N - 1)) step (by clear * - a b hk; omega) h25 h26 h9 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h28 : F (2*N + 3*K + 1) = (2*N + 3*K) := evalRow (i := (2*N + 3*K + 1)) step (by clear * - a b hk; omega) h17 h20 h13 h27 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h27 : F (2*N - 1) = (N + 2*K) := evalRow (i := (2*N - 1)) step (by clear * - a b hk; omega) h25 h26 h9 h3 (by ring) (by ring) (by ring) (by ring)
+  have h28 : F (2*N + 3*K + 1) = (2*N + 3*K) := evalRow (i := (2*N + 3*K + 1)) step (by clear * - a b hk; omega) h17 h20 h13 h27 (by ring) (by ring) (by ring) (by ring)
   have h29 : F (-N + 4*K + 1) = (-N + 4*K + 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h30 : F (4*K + 1) = (3*K + 1) := evalRow (i := (4*K + 1)) step (by clear * - a b hk; omega) h19 h29 h18 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h30 : F (4*K + 1) = (3*K + 1) := evalRow (i := (4*K + 1)) step (by clear * - a b hk; omega) h19 h29 h18 h3 (by ring) (by ring) (by ring) (by ring)
   have h31 : F (K - 1) = (K - 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h32 : F (N + K - 1) = (N + K) := evalRow (i := (N + K - 1)) step (by clear * - a b hk; omega) h26 h31 h2 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h33 : F (N + 4*K + 1) = (2*N + 2*K) := evalRow (i := (N + 4*K + 1)) step (by clear * - a b hk; omega) h20 h30 h32 h13 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h34 : F (2*N + 4*K + 1) = (3*K + 2) := evalRow (i := (2*N + 4*K + 1)) step (by clear * - a b hk; omega) h28 h33 h11 h15 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h32 : F (N + K - 1) = (N + K) := evalRow (i := (N + K - 1)) step (by clear * - a b hk; omega) h26 h31 h2 h3 (by ring) (by ring) (by ring) (by ring)
+  have h33 : F (N + 4*K + 1) = (2*N + 2*K) := evalRow (i := (N + 4*K + 1)) step (by clear * - a b hk; omega) h20 h30 h32 h13 (by ring) (by ring) (by ring) (by ring)
+  have h34 : F (2*N + 4*K + 1) = (3*K + 2) := evalRow (i := (2*N + 4*K + 1)) step (by clear * - a b hk; omega) h28 h33 h11 h15 (by ring) (by ring) (by ring) (by ring)
   have h35 : F (-2*N + 5*K + 1) = (-2*N + 5*K + 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h36 : F (-N + 5*K + 1) = (N + K) := evalRow (i := (-N + 5*K + 1)) step (by clear * - a b hk; omega) h29 h35 h2 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h37 : F (5*K + 1) = (-N + 6*K + 1) := evalRow (i := (5*K + 1)) step (by clear * - a b hk; omega) h30 h36 h9 h29 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h36 : F (-N + 5*K + 1) = (N + K) := evalRow (i := (-N + 5*K + 1)) step (by clear * - a b hk; omega) h29 h35 h2 h3 (by ring) (by ring) (by ring) (by ring)
+  have h37 : F (5*K + 1) = (-N + 6*K + 1) := evalRow (i := (5*K + 1)) step (by clear * - a b hk; omega) h30 h36 h9 h29 (by ring) (by ring) (by ring) (by ring)
   have h38 : F (2*N - 3*K) = (2*N - 3*K) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
   have h39 : F (N - 2*K) = (N - 2*K) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h40 : F (2*N - 2*K) = (N + K) := evalRow (i := (2*N - 2*K)) step (by clear * - a b hk; omega) h38 h39 h2 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h40 : F (2*N - 2*K) = (N + K) := evalRow (i := (2*N - 2*K)) step (by clear * - a b hk; omega) h38 h39 h2 h3 (by ring) (by ring) (by ring) (by ring)
   have h41 : F (N - K) = (N - K) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h42 : F (2*N - K) = (2*N - 2*K) := evalRow (i := (2*N - K)) step (by clear * - a b hk; omega) h40 h41 h39 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h43 : F (N + 5*K + 1) = (N + K + 1) := evalRow (i := (N + 5*K + 1)) step (by clear * - a b hk; omega) h33 h37 h18 h42 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h44 : F (2*N + K - 1) = (2*N - K - 2) := evalRow (i := (2*N + K - 1)) step (by clear * - a b hk; omega) h27 h32 h24 h26 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h42 : F (2*N - K) = (2*N - 2*K) := evalRow (i := (2*N - K)) step (by clear * - a b hk; omega) h40 h41 h39 h3 (by ring) (by ring) (by ring) (by ring)
+  have h43 : F (N + 5*K + 1) = (N + K + 1) := evalRow (i := (N + 5*K + 1)) step (by clear * - a b hk; omega) h33 h37 h18 h42 (by ring) (by ring) (by ring) (by ring)
+  have h44 : F (2*N + K - 1) = (2*N - K - 2) := evalRow (i := (2*N + K - 1)) step (by clear * - a b hk; omega) h27 h32 h24 h26 (by ring) (by ring) (by ring) (by ring)
   have h45 : F (2*K - 1) = (2*K - 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h46 : F (N + 2*K - 1) = (N + K - 1) := evalRow (i := (N + 2*K - 1)) step (by clear * - a b hk; omega) h32 h45 h31 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h47 : F (2*N + 2*K - 1) = (2*N + 2*K) := evalRow (i := (2*N + 2*K - 1)) step (by clear * - a b hk; omega) h44 h46 h19 h13 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h48 : F (N + 2*K) = (N + K) := evalRow (i := (N + 2*K)) step (by clear * - a b hk; omega) h13 h9 h2 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h46 : F (N + 2*K - 1) = (N + K - 1) := evalRow (i := (N + 2*K - 1)) step (by clear * - a b hk; omega) h32 h45 h31 h3 (by ring) (by ring) (by ring) (by ring)
+  have h47 : F (2*N + 2*K - 1) = (2*N + 2*K) := evalRow (i := (2*N + 2*K - 1)) step (by clear * - a b hk; omega) h44 h46 h19 h13 (by ring) (by ring) (by ring) (by ring)
+  have h48 : F (N + 2*K) = (N + K) := evalRow (i := (N + 2*K)) step (by clear * - a b hk; omega) h13 h9 h2 h3 (by ring) (by ring) (by ring) (by ring)
   have h49 : F (-N + 3*K) = (-N + 3*K) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h50 : F (3*K) = (N + K) := evalRow (i := (3*K)) step (by clear * - a b hk; omega) h9 h49 h2 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h51 : F (N + 3*K) = (4*K) := evalRow (i := (N + 3*K)) step (by clear * - a b hk; omega) h48 h50 h9 h9 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h50 : F (3*K) = (N + K) := evalRow (i := (3*K)) step (by clear * - a b hk; omega) h9 h49 h2 h3 (by ring) (by ring) (by ring) (by ring)
+  have h51 : F (N + 3*K) = (4*K) := evalRow (i := (N + 3*K)) step (by clear * - a b hk; omega) h48 h50 h9 h9 (by ring) (by ring) (by ring) (by ring)
   have h52 : F (-N + 4*K) = (-N + 4*K) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h53 : F (4*K) = (3*K) := evalRow (i := (4*K)) step (by clear * - a b hk; omega) h50 h52 h49 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h54 : F (N + 4*K) = (2*N + K) := evalRow (i := (N + 4*K)) step (by clear * - a b hk; omega) h51 h53 h3 h13 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h55 : F (2*N + 5*K + 1) = (4*N + 3*K) := evalRow (i := (2*N + 5*K + 1)) step (by clear * - a b hk; omega) h34 h43 h47 h54 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h53 : F (4*K) = (3*K) := evalRow (i := (4*K)) step (by clear * - a b hk; omega) h50 h52 h49 h3 (by ring) (by ring) (by ring) (by ring)
+  have h54 : F (N + 4*K) = (2*N + K) := evalRow (i := (N + 4*K)) step (by clear * - a b hk; omega) h51 h53 h3 h13 (by ring) (by ring) (by ring) (by ring)
+  have h55 : F (2*N + 5*K + 1) = (4*N + 3*K) := evalRow (i := (2*N + 5*K + 1)) step (by clear * - a b hk; omega) h34 h43 h47 h54 (by ring) (by ring) (by ring) (by ring)
   have last := (step (2*N + 6*K + 1) (by clear * - a b hk; omega)).1
   rw [show (2*N + 6*K + 1) - K = (2*N + 5*K + 1) by ring, h55] at last
   clear * - a b hk last
   omega
 
-set_option maxHeartbeats 3500000 in
 /-- The trace forces an illegal parent index in this range of parameters. -/
 private theorem belowThree (N K : ℤ) (a : 5*K < 2*N) (b : N < 3*K) (hk : 3 ≤ K)
     (F : ℤ → ℤ) (init : ∀ i, 1 ≤ i → i ≤ N → F i = i)
@@ -2794,58 +2531,57 @@ private theorem belowThree (N K : ℤ) (a : 5*K < 2*N) (b : N < 3*K) (hk : 3 ≤
   have h1 : F (N - 2*K + 1) = (N - 2*K + 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
   have h2 : F (K) = (K) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
   have h3 : F (N) = (N) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h4 : F (2*N - 2*K + 1) = (N + K) := evalRow (i := (2*N - 2*K + 1)) step (by clear * - a b hk; omega) h0 h1 h2 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h4 : F (2*N - 2*K + 1) = (N + K) := evalRow (i := (2*N - 2*K + 1)) step (by clear * - a b hk; omega) h0 h1 h2 h3 (by ring) (by ring) (by ring) (by ring)
   have h5 : F (N - K + 1) = (N - K + 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h6 : F (2*N - K + 1) = (2*N - 2*K + 1) := evalRow (i := (2*N - K + 1)) step (by clear * - a b hk; omega) h4 h5 h1 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h6 : F (2*N - K + 1) = (2*N - 2*K + 1) := evalRow (i := (2*N - K + 1)) step (by clear * - a b hk; omega) h4 h5 h1 h3 (by ring) (by ring) (by ring) (by ring)
   have h7 : F (1) = (1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h8 : F (N + 1) = (N + K) := evalRow (i := (N + 1)) step (by clear * - a b hk; omega) h5 h7 h2 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h8 : F (N + 1) = (N + K) := evalRow (i := (N + 1)) step (by clear * - a b hk; omega) h5 h7 h2 h3 (by ring) (by ring) (by ring) (by ring)
   have h9 : F (2*K) = (2*K) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h10 : F (2*N + 1) = (N + K + 1) := evalRow (i := (2*N + 1)) step (by clear * - a b hk; omega) h6 h8 h9 h5 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h10 : F (2*N + 1) = (N + K + 1) := evalRow (i := (2*N + 1)) step (by clear * - a b hk; omega) h6 h8 h9 h5 (by ring) (by ring) (by ring) (by ring)
   have h11 : F (K + 1) = (K + 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h12 : F (N + K + 1) = (N + 1) := evalRow (i := (N + K + 1)) step (by clear * - a b hk; omega) h8 h11 h7 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h13 : F (N + K) = (N + K) := evalRow (i := (N + K)) step (by clear * - a b hk; omega) h3 h2 h2 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h14 : F (2*N + K + 1) = (2*N + K) := evalRow (i := (2*N + K + 1)) step (by clear * - a b hk; omega) h10 h12 h3 h13 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h12 : F (N + K + 1) = (N + 1) := evalRow (i := (N + K + 1)) step (by clear * - a b hk; omega) h8 h11 h7 h3 (by ring) (by ring) (by ring) (by ring)
+  have h13 : F (N + K) = (N + K) := evalRow (i := (N + K)) step (by clear * - a b hk; omega) h3 h2 h2 h3 (by ring) (by ring) (by ring) (by ring)
+  have h14 : F (2*N + K + 1) = (2*N + K) := evalRow (i := (2*N + K + 1)) step (by clear * - a b hk; omega) h10 h12 h3 h13 (by ring) (by ring) (by ring) (by ring)
   have h15 : F (2*K + 1) = (2*K + 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h16 : F (N + 2*K + 1) = (N + 2*K) := evalRow (i := (N + 2*K + 1)) step (by clear * - a b hk; omega) h12 h15 h9 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h17 : F (2*N + 2*K + 1) = (N + 2*K + 1) := evalRow (i := (2*N + 2*K + 1)) step (by clear * - a b hk; omega) h14 h16 h11 h8 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h16 : F (N + 2*K + 1) = (N + 2*K) := evalRow (i := (N + 2*K + 1)) step (by clear * - a b hk; omega) h12 h15 h9 h3 (by ring) (by ring) (by ring) (by ring)
+  have h17 : F (2*N + 2*K + 1) = (N + 2*K + 1) := evalRow (i := (2*N + 2*K + 1)) step (by clear * - a b hk; omega) h14 h16 h11 h8 (by ring) (by ring) (by ring) (by ring)
   have h18 : F (-N + 3*K + 1) = (-N + 3*K + 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h19 : F (3*K + 1) = (N + K) := evalRow (i := (3*K + 1)) step (by clear * - a b hk; omega) h15 h18 h2 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h20 : F (N + 3*K + 1) = (3*K + 2) := evalRow (i := (N + 3*K + 1)) step (by clear * - a b hk; omega) h16 h19 h11 h15 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h19 : F (3*K + 1) = (N + K) := evalRow (i := (3*K + 1)) step (by clear * - a b hk; omega) h15 h18 h2 h3 (by ring) (by ring) (by ring) (by ring)
+  have h20 : F (N + 3*K + 1) = (3*K + 2) := evalRow (i := (N + 3*K + 1)) step (by clear * - a b hk; omega) h16 h19 h11 h15 (by ring) (by ring) (by ring) (by ring)
   have h21 : F (2*N - 3*K - 1) = (2*N - 3*K - 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
   have h22 : F (N - 2*K - 1) = (N - 2*K - 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h23 : F (2*N - 2*K - 1) = (N + K) := evalRow (i := (2*N - 2*K - 1)) step (by clear * - a b hk; omega) h21 h22 h2 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h23 : F (2*N - 2*K - 1) = (N + K) := evalRow (i := (2*N - 2*K - 1)) step (by clear * - a b hk; omega) h21 h22 h2 h3 (by ring) (by ring) (by ring) (by ring)
   have h24 : F (N - K - 1) = (N - K - 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h25 : F (2*N - K - 1) = (2*N - 2*K - 1) := evalRow (i := (2*N - K - 1)) step (by clear * - a b hk; omega) h23 h24 h22 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h25 : F (2*N - K - 1) = (2*N - 2*K - 1) := evalRow (i := (2*N - K - 1)) step (by clear * - a b hk; omega) h23 h24 h22 h3 (by ring) (by ring) (by ring) (by ring)
   have h26 : F (N - 1) = (N - 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h27 : F (2*N - 1) = (N + 2*K) := evalRow (i := (2*N - 1)) step (by clear * - a b hk; omega) h25 h26 h9 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h28 : F (2*N + 3*K + 1) = (2*N + 3*K) := evalRow (i := (2*N + 3*K + 1)) step (by clear * - a b hk; omega) h17 h20 h13 h27 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h27 : F (2*N - 1) = (N + 2*K) := evalRow (i := (2*N - 1)) step (by clear * - a b hk; omega) h25 h26 h9 h3 (by ring) (by ring) (by ring) (by ring)
+  have h28 : F (2*N + 3*K + 1) = (2*N + 3*K) := evalRow (i := (2*N + 3*K + 1)) step (by clear * - a b hk; omega) h17 h20 h13 h27 (by ring) (by ring) (by ring) (by ring)
   have h29 : F (-N + 4*K + 1) = (-N + 4*K + 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h30 : F (4*K + 1) = (3*K + 1) := evalRow (i := (4*K + 1)) step (by clear * - a b hk; omega) h19 h29 h18 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h30 : F (4*K + 1) = (3*K + 1) := evalRow (i := (4*K + 1)) step (by clear * - a b hk; omega) h19 h29 h18 h3 (by ring) (by ring) (by ring) (by ring)
   have h31 : F (K - 1) = (K - 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h32 : F (N + K - 1) = (N + K) := evalRow (i := (N + K - 1)) step (by clear * - a b hk; omega) h26 h31 h2 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h33 : F (N + 4*K + 1) = (2*N + 2*K) := evalRow (i := (N + 4*K + 1)) step (by clear * - a b hk; omega) h20 h30 h32 h13 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h34 : F (2*N + 4*K + 1) = (3*K + 2) := evalRow (i := (2*N + 4*K + 1)) step (by clear * - a b hk; omega) h28 h33 h11 h15 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h32 : F (N + K - 1) = (N + K) := evalRow (i := (N + K - 1)) step (by clear * - a b hk; omega) h26 h31 h2 h3 (by ring) (by ring) (by ring) (by ring)
+  have h33 : F (N + 4*K + 1) = (2*N + 2*K) := evalRow (i := (N + 4*K + 1)) step (by clear * - a b hk; omega) h20 h30 h32 h13 (by ring) (by ring) (by ring) (by ring)
+  have h34 : F (2*N + 4*K + 1) = (3*K + 2) := evalRow (i := (2*N + 4*K + 1)) step (by clear * - a b hk; omega) h28 h33 h11 h15 (by ring) (by ring) (by ring) (by ring)
   have h35 : F (-N + 5*K + 1) = (-N + 5*K + 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h36 : F (5*K + 1) = (N + 2*K) := evalRow (i := (5*K + 1)) step (by clear * - a b hk; omega) h30 h35 h9 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h37 : F (N + 5*K + 1) = (4*K + 1) := evalRow (i := (N + 5*K + 1)) step (by clear * - a b hk; omega) h33 h36 h18 h19 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h38 : F (2*N + K - 1) = (2*N - K - 2) := evalRow (i := (2*N + K - 1)) step (by clear * - a b hk; omega) h27 h32 h24 h26 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h36 : F (5*K + 1) = (N + 2*K) := evalRow (i := (5*K + 1)) step (by clear * - a b hk; omega) h30 h35 h9 h3 (by ring) (by ring) (by ring) (by ring)
+  have h37 : F (N + 5*K + 1) = (4*K + 1) := evalRow (i := (N + 5*K + 1)) step (by clear * - a b hk; omega) h33 h36 h18 h19 (by ring) (by ring) (by ring) (by ring)
+  have h38 : F (2*N + K - 1) = (2*N - K - 2) := evalRow (i := (2*N + K - 1)) step (by clear * - a b hk; omega) h27 h32 h24 h26 (by ring) (by ring) (by ring) (by ring)
   have h39 : F (2*K - 1) = (2*K - 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h40 : F (N + 2*K - 1) = (N + K - 1) := evalRow (i := (N + 2*K - 1)) step (by clear * - a b hk; omega) h32 h39 h31 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h41 : F (2*N + 2*K - 1) = (2*N + 2*K) := evalRow (i := (2*N + 2*K - 1)) step (by clear * - a b hk; omega) h38 h40 h19 h13 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h40 : F (N + 2*K - 1) = (N + K - 1) := evalRow (i := (N + 2*K - 1)) step (by clear * - a b hk; omega) h32 h39 h31 h3 (by ring) (by ring) (by ring) (by ring)
+  have h41 : F (2*N + 2*K - 1) = (2*N + 2*K) := evalRow (i := (2*N + 2*K - 1)) step (by clear * - a b hk; omega) h38 h40 h19 h13 (by ring) (by ring) (by ring) (by ring)
   have h42 : F (2*N - 3*K) = (2*N - 3*K) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
   have h43 : F (N - 2*K) = (N - 2*K) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h44 : F (2*N - 2*K) = (N + K) := evalRow (i := (2*N - 2*K)) step (by clear * - a b hk; omega) h42 h43 h2 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h44 : F (2*N - 2*K) = (N + K) := evalRow (i := (2*N - 2*K)) step (by clear * - a b hk; omega) h42 h43 h2 h3 (by ring) (by ring) (by ring) (by ring)
   have h45 : F (N - K) = (N - K) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h46 : F (2*N - K) = (2*N - 2*K) := evalRow (i := (2*N - K)) step (by clear * - a b hk; omega) h44 h45 h43 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h47 : F (2*N) = (N + 2*K) := evalRow (i := (2*N)) step (by clear * - a b hk; omega) h46 h3 h9 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h48 : F (2*N + K) = (2*N - K) := evalRow (i := (2*N + K)) step (by clear * - a b hk; omega) h47 h13 h45 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h49 : F (2*N + 5*K + 1) = (4*N + K) := evalRow (i := (2*N + 5*K + 1)) step (by clear * - a b hk; omega) h34 h37 h41 h48 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h46 : F (2*N - K) = (2*N - 2*K) := evalRow (i := (2*N - K)) step (by clear * - a b hk; omega) h44 h45 h43 h3 (by ring) (by ring) (by ring) (by ring)
+  have h47 : F (2*N) = (N + 2*K) := evalRow (i := (2*N)) step (by clear * - a b hk; omega) h46 h3 h9 h3 (by ring) (by ring) (by ring) (by ring)
+  have h48 : F (2*N + K) = (2*N - K) := evalRow (i := (2*N + K)) step (by clear * - a b hk; omega) h47 h13 h45 h3 (by ring) (by ring) (by ring) (by ring)
+  have h49 : F (2*N + 5*K + 1) = (4*N + K) := evalRow (i := (2*N + 5*K + 1)) step (by clear * - a b hk; omega) h34 h37 h41 h48 (by ring) (by ring) (by ring) (by ring)
   have last := (step (2*N + 6*K + 1) (by clear * - a b hk; omega)).1
   rw [show (2*N + 6*K + 1) - K = (2*N + 5*K + 1) by ring, h49] at last
   clear * - a b hk last
   omega
 
-set_option maxHeartbeats 3500000 in
 /-- The trace forces an illegal parent index in this range of parameters. -/
 private theorem aboveThree (N K : ℤ) (a : 3*K < N) (b : 2*N+1 < 7*K) (hk : 3 ≤ K)
     (F : ℤ → ℤ) (init : ∀ i, 1 ≤ i → i ≤ N → F i = i)
@@ -2854,67 +2590,65 @@ private theorem aboveThree (N K : ℤ) (a : 3*K < N) (b : 2*N+1 < 7*K) (hk : 3 �
   have h1 : F (2*N - 6*K + 1) = (2*N - 6*K + 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
   have h2 : F (K) = (K) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
   have h3 : F (N) = (N) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h4 : F (3*N - 6*K + 1) = (N + K) := evalRow (i := (3*N - 6*K + 1)) step (by clear * - a b hk; omega) h0 h1 h2 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h4 : F (3*N - 6*K + 1) = (N + K) := evalRow (i := (3*N - 6*K + 1)) step (by clear * - a b hk; omega) h0 h1 h2 h3 (by ring) (by ring) (by ring) (by ring)
   have h5 : F (2*N - 5*K + 1) = (2*N - 5*K + 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h6 : F (3*N - 5*K + 1) = (3*N - 6*K + 1) := evalRow (i := (3*N - 5*K + 1)) step (by clear * - a b hk; omega) h4 h5 h1 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h6 : F (3*N - 5*K + 1) = (3*N - 6*K + 1) := evalRow (i := (3*N - 5*K + 1)) step (by clear * - a b hk; omega) h4 h5 h1 h3 (by ring) (by ring) (by ring) (by ring)
   have h7 : F (2*N - 4*K + 1) = (2*N - 4*K + 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
   have h8 : F (2*K) = (2*K) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h9 : F (3*N - 4*K + 1) = (N + 2*K) := evalRow (i := (3*N - 4*K + 1)) step (by clear * - a b hk; omega) h6 h7 h8 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h9 : F (3*N - 4*K + 1) = (N + 2*K) := evalRow (i := (3*N - 4*K + 1)) step (by clear * - a b hk; omega) h6 h7 h8 h3 (by ring) (by ring) (by ring) (by ring)
   have h10 : F (N - 3*K + 1) = (N - 3*K + 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h11 : F (2*N - 3*K + 1) = (N + K) := evalRow (i := (2*N - 3*K + 1)) step (by clear * - a b hk; omega) h7 h10 h2 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h12 : F (3*N - 3*K + 1) = (4*N - 9*K + 2) := evalRow (i := (3*N - 3*K + 1)) step (by clear * - a b hk; omega) h9 h11 h5 h7 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h11 : F (2*N - 3*K + 1) = (N + K) := evalRow (i := (2*N - 3*K + 1)) step (by clear * - a b hk; omega) h7 h10 h2 h3 (by ring) (by ring) (by ring) (by ring)
+  have h12 : F (3*N - 3*K + 1) = (4*N - 9*K + 2) := evalRow (i := (3*N - 3*K + 1)) step (by clear * - a b hk; omega) h9 h11 h5 h7 (by ring) (by ring) (by ring) (by ring)
   have h13 : F (N - 2*K + 1) = (N - 2*K + 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h14 : F (2*N - 2*K + 1) = (2*N - 3*K + 1) := evalRow (i := (2*N - 2*K + 1)) step (by clear * - a b hk; omega) h11 h13 h10 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h14 : F (2*N - 2*K + 1) = (2*N - 3*K + 1) := evalRow (i := (2*N - 2*K + 1)) step (by clear * - a b hk; omega) h11 h13 h10 h3 (by ring) (by ring) (by ring) (by ring)
   have h15 : F (-N + 6*K - 1) = (-N + 6*K - 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
   have h16 : F (-2*N + 7*K - 1) = (-2*N + 7*K - 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h17 : F (-N + 7*K - 1) = (N + K) := evalRow (i := (-N + 7*K - 1)) step (by clear * - a b hk; omega) h15 h16 h2 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h18 : F (N + K) = (N + K) := evalRow (i := (N + K)) step (by clear * - a b hk; omega) h3 h2 h2 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h19 : F (3*N - 2*K + 1) = (2*N + 2*K) := evalRow (i := (3*N - 2*K + 1)) step (by clear * - a b hk; omega) h12 h14 h17 h18 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h17 : F (-N + 7*K - 1) = (N + K) := evalRow (i := (-N + 7*K - 1)) step (by clear * - a b hk; omega) h15 h16 h2 h3 (by ring) (by ring) (by ring) (by ring)
+  have h18 : F (N + K) = (N + K) := evalRow (i := (N + K)) step (by clear * - a b hk; omega) h3 h2 h2 h3 (by ring) (by ring) (by ring) (by ring)
+  have h19 : F (3*N - 2*K + 1) = (2*N + 2*K) := evalRow (i := (3*N - 2*K + 1)) step (by clear * - a b hk; omega) h12 h14 h17 h18 (by ring) (by ring) (by ring) (by ring)
   have h20 : F (N - K + 1) = (N - K + 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h21 : F (2*N - K + 1) = (N + 2*K) := evalRow (i := (2*N - K + 1)) step (by clear * - a b hk; omega) h14 h20 h8 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h22 : F (3*N - K + 1) = (2*N - 2*K + 1) := evalRow (i := (3*N - K + 1)) step (by clear * - a b hk; omega) h19 h21 h10 h11 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h21 : F (2*N - K + 1) = (N + 2*K) := evalRow (i := (2*N - K + 1)) step (by clear * - a b hk; omega) h14 h20 h8 h3 (by ring) (by ring) (by ring) (by ring)
+  have h22 : F (3*N - K + 1) = (2*N - 2*K + 1) := evalRow (i := (3*N - K + 1)) step (by clear * - a b hk; omega) h19 h21 h10 h11 (by ring) (by ring) (by ring) (by ring)
   have h23 : F (1) = (1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h24 : F (N + 1) = (N + K) := evalRow (i := (N + 1)) step (by clear * - a b hk; omega) h20 h23 h2 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h25 : F (2*N + 1) = (2*N - 3*K + 2) := evalRow (i := (2*N + 1)) step (by clear * - a b hk; omega) h21 h24 h13 h20 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h26 : F (N + 2*K) = (N + K) := evalRow (i := (N + 2*K)) step (by clear * - a b hk; omega) h18 h8 h2 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h24 : F (N + 1) = (N + K) := evalRow (i := (N + 1)) step (by clear * - a b hk; omega) h20 h23 h2 h3 (by ring) (by ring) (by ring) (by ring)
+  have h25 : F (2*N + 1) = (2*N - 3*K + 2) := evalRow (i := (2*N + 1)) step (by clear * - a b hk; omega) h21 h24 h13 h20 (by ring) (by ring) (by ring) (by ring)
+  have h26 : F (N + 2*K) = (N + K) := evalRow (i := (N + 2*K)) step (by clear * - a b hk; omega) h18 h8 h2 h3 (by ring) (by ring) (by ring) (by ring)
   have h27 : F (N - 1) = (N - 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
   have h28 : F (K - 1) = (K - 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h29 : F (N + K - 1) = (N + K) := evalRow (i := (N + K - 1)) step (by clear * - a b hk; omega) h27 h28 h2 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h29 : F (N + K - 1) = (N + K) := evalRow (i := (N + K - 1)) step (by clear * - a b hk; omega) h27 h28 h2 h3 (by ring) (by ring) (by ring) (by ring)
   have h30 : F (2*K - 1) = (2*K - 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h31 : F (N + 2*K - 1) = (N + K - 1) := evalRow (i := (N + 2*K - 1)) step (by clear * - a b hk; omega) h29 h30 h28 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h31 : F (N + 2*K - 1) = (N + K - 1) := evalRow (i := (N + 2*K - 1)) step (by clear * - a b hk; omega) h29 h30 h28 h3 (by ring) (by ring) (by ring) (by ring)
   have h32 : F (3*K - 1) = (3*K - 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h33 : F (N + 3*K - 1) = (N + 2*K) := evalRow (i := (N + 3*K - 1)) step (by clear * - a b hk; omega) h31 h32 h8 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h34 : F (3*N + 1) = (2*N + 3*K) := evalRow (i := (3*N + 1)) step (by clear * - a b hk; omega) h22 h25 h26 h33 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h33 : F (N + 3*K - 1) = (N + 2*K) := evalRow (i := (N + 3*K - 1)) step (by clear * - a b hk; omega) h31 h32 h8 h3 (by ring) (by ring) (by ring) (by ring)
+  have h34 : F (3*N + 1) = (2*N + 3*K) := evalRow (i := (3*N + 1)) step (by clear * - a b hk; omega) h22 h25 h26 h33 (by ring) (by ring) (by ring) (by ring)
   have h35 : F (K + 1) = (K + 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h36 : F (N + K + 1) = (N + 1) := evalRow (i := (N + K + 1)) step (by clear * - a b hk; omega) h24 h35 h23 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h36 : F (N + K + 1) = (N + 1) := evalRow (i := (N + K + 1)) step (by clear * - a b hk; omega) h24 h35 h23 h3 (by ring) (by ring) (by ring) (by ring)
   have h37 : F (-N + 4*K - 1) = (-N + 4*K - 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h38 : F (4*K - 1) = (N + K) := evalRow (i := (4*K - 1)) step (by clear * - a b hk; omega) h32 h37 h2 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h39 : F (2*N + K + 1) = (2*N + 2*K) := evalRow (i := (2*N + K + 1)) step (by clear * - a b hk; omega) h25 h36 h38 h18 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h40 : F (3*N + K + 1) = (2*N - 3*K + 2) := evalRow (i := (3*N + K + 1)) step (by clear * - a b hk; omega) h34 h39 h13 h20 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h38 : F (4*K - 1) = (N + K) := evalRow (i := (4*K - 1)) step (by clear * - a b hk; omega) h32 h37 h2 h3 (by ring) (by ring) (by ring) (by ring)
+  have h39 : F (2*N + K + 1) = (2*N + 2*K) := evalRow (i := (2*N + K + 1)) step (by clear * - a b hk; omega) h25 h36 h38 h18 (by ring) (by ring) (by ring) (by ring)
+  have h40 : F (3*N + K + 1) = (2*N - 3*K + 2) := evalRow (i := (3*N + K + 1)) step (by clear * - a b hk; omega) h34 h39 h13 h20 (by ring) (by ring) (by ring) (by ring)
   have h41 : F (2*K + 1) = (2*K + 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h42 : F (N + 2*K + 1) = (N + 2*K) := evalRow (i := (N + 2*K + 1)) step (by clear * - a b hk; omega) h36 h41 h8 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h43 : F (2*N + 2*K + 1) = (N + K + 1) := evalRow (i := (2*N + 2*K + 1)) step (by clear * - a b hk; omega) h39 h42 h23 h24 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h44 : F (N + 4*K - 1) = (5*K - 2) := evalRow (i := (N + 4*K - 1)) step (by clear * - a b hk; omega) h33 h38 h30 h32 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h42 : F (N + 2*K + 1) = (N + 2*K) := evalRow (i := (N + 2*K + 1)) step (by clear * - a b hk; omega) h36 h41 h8 h3 (by ring) (by ring) (by ring) (by ring)
+  have h43 : F (2*N + 2*K + 1) = (N + K + 1) := evalRow (i := (2*N + 2*K + 1)) step (by clear * - a b hk; omega) h39 h42 h23 h24 (by ring) (by ring) (by ring) (by ring)
+  have h44 : F (N + 4*K - 1) = (5*K - 2) := evalRow (i := (N + 4*K - 1)) step (by clear * - a b hk; omega) h33 h38 h30 h32 (by ring) (by ring) (by ring) (by ring)
   have h45 : F (-N + 5*K - 1) = (-N + 5*K - 1) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h46 : F (5*K - 1) = (4*K - 1) := evalRow (i := (5*K - 1)) step (by clear * - a b hk; omega) h38 h45 h37 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h47 : F (N + 5*K - 1) = (2*N + 2*K) := evalRow (i := (N + 5*K - 1)) step (by clear * - a b hk; omega) h44 h46 h24 h18 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h46 : F (5*K - 1) = (4*K - 1) := evalRow (i := (5*K - 1)) step (by clear * - a b hk; omega) h38 h45 h37 h3 (by ring) (by ring) (by ring) (by ring)
+  have h47 : F (N + 5*K - 1) = (2*N + 2*K) := evalRow (i := (N + 5*K - 1)) step (by clear * - a b hk; omega) h44 h46 h24 h18 (by ring) (by ring) (by ring) (by ring)
   have h48 : F (2*N - 4*K) = (2*N - 4*K) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
   have h49 : F (N - 3*K) = (N - 3*K) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h50 : F (2*N - 3*K) = (N + K) := evalRow (i := (2*N - 3*K)) step (by clear * - a b hk; omega) h48 h49 h2 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h50 : F (2*N - 3*K) = (N + K) := evalRow (i := (2*N - 3*K)) step (by clear * - a b hk; omega) h48 h49 h2 h3 (by ring) (by ring) (by ring) (by ring)
   have h51 : F (N - 2*K) = (N - 2*K) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h52 : F (2*N - 2*K) = (2*N - 3*K) := evalRow (i := (2*N - 2*K)) step (by clear * - a b hk; omega) h50 h51 h49 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h52 : F (2*N - 2*K) = (2*N - 3*K) := evalRow (i := (2*N - 2*K)) step (by clear * - a b hk; omega) h50 h51 h49 h3 (by ring) (by ring) (by ring) (by ring)
   have h53 : F (N - K) = (N - K) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h54 : F (2*N - K) = (N + 2*K) := evalRow (i := (2*N - K)) step (by clear * - a b hk; omega) h52 h53 h8 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h55 : F (2*N) = (2*N - 2*K) := evalRow (i := (2*N)) step (by clear * - a b hk; omega) h54 h3 h51 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h54 : F (2*N - K) = (N + 2*K) := evalRow (i := (2*N - K)) step (by clear * - a b hk; omega) h52 h53 h8 h3 (by ring) (by ring) (by ring) (by ring)
+  have h55 : F (2*N) = (2*N - 2*K) := evalRow (i := (2*N)) step (by clear * - a b hk; omega) h54 h3 h51 h3 (by ring) (by ring) (by ring) (by ring)
   have h56 : F (3*K) = (3*K) := init _ (by clear * - a b hk; omega) (by clear * - a b hk; omega)
-  have h57 : F (2*N + K) = (N + 3*K) := evalRow (i := (2*N + K)) step (by clear * - a b hk; omega) h55 h18 h56 h3 (by ring) (by ring) (by ring) (by ring) (by ring)
-  have h58 : F (3*N + 2*K + 1) = (3*N + 5*K) := evalRow (i := (3*N + 2*K + 1)) step (by clear * - a b hk; omega) h40 h43 h47 h57 (by ring) (by ring) (by ring) (by ring) (by ring)
+  have h57 : F (2*N + K) = (N + 3*K) := evalRow (i := (2*N + K)) step (by clear * - a b hk; omega) h55 h18 h56 h3 (by ring) (by ring) (by ring) (by ring)
+  have h58 : F (3*N + 2*K + 1) = (3*N + 5*K) := evalRow (i := (3*N + 2*K + 1)) step (by clear * - a b hk; omega) h40 h43 h47 h57 (by ring) (by ring) (by ring) (by ring)
   have last := (step (3*N + 3*K + 1) (by clear * - a b hk; omega)).1
   rw [show (3*N + 3*K + 1) - K = (3*N + 2*K + 1) by ring, h58] at last
   clear * - a b hk last
   omega
-
-
 
 private theorem seedValue {N i : ℤ} {F : ℤ → ℤ} (init : ∀ j : ℤ, 1 ≤ j → j ≤ N → F j = j)
     (left : 1 ≤ i := by first | decide | (clear * - hq; omega)) (right : i ≤ N := by first | decide | (clear * - hq; omega)) : F i = i := init i left right
@@ -2926,7 +2660,6 @@ private theorem traceValue {N K : ℤ} {F : ℤ → ℤ}
     (e3 : i-x=c := by ring) (e4 : i-y=d := by ring) (e5 : u+v=w := by ring) : F i = w :=
   evalRow step hi ha hb hc hd e1 e2 e3 e4 e5
 
-set_option maxHeartbeats 3500000 in
 private theorem threeLine (q : ℤ) (hq : 2 ≤ q) (F : ℤ → ℤ)
     (init : ∀ i : ℤ, 1 ≤ i → i ≤ 3*q → F i = i)
     (step : ∀ i : ℤ, 3*q < i → F (i-(q)) < i ∧ F (i-(3*q)) < i ∧
@@ -2963,7 +2696,6 @@ private theorem threeLine (q : ℤ) (hq : 2 ≤ q) (F : ℤ → ℤ)
   clear * - invalid hq
   omega
 
-set_option maxHeartbeats 3500000 in
 private theorem upperOdd (q : ℤ) (hq : 1 ≤ q) (F : ℤ → ℤ)
     (init : ∀ i : ℤ, 1 ≤ i → i ≤ (7*q+3) → F i = i)
     (step : ∀ i : ℤ, (7*q+3) < i → F (i-((2*q+1))) < i ∧ F (i-((7*q+3))) < i ∧
@@ -3018,7 +2750,6 @@ private theorem upperOdd (q : ℤ) (hq : 1 ≤ q) (F : ℤ → ℤ)
   clear * - invalid hq
   omega
 
-set_option maxHeartbeats 3500000 in
 private theorem upperSix (q : ℤ) (hq : 1 ≤ q) (F : ℤ → ℤ)
     (init : ∀ i : ℤ, 1 ≤ i → i ≤ 21*q → F i = i)
     (step : ∀ i : ℤ, 21*q < i → F (i-(6*q)) < i ∧ F (i-(21*q)) < i ∧
@@ -3082,7 +2813,6 @@ private theorem upperSix (q : ℤ) (hq : 1 ≤ q) (F : ℤ → ℤ)
   clear * - invalid hq
   omega
 
-set_option maxHeartbeats 3500000 in
 private theorem upperSixTwo (q : ℤ) (hq : 1 ≤ q) (F : ℤ → ℤ)
     (init : ∀ i : ℤ, 1 ≤ i → i ≤ (21*q+7) → F i = i)
     (step : ∀ i : ℤ, (21*q+7) < i → F (i-((6*q+2))) < i ∧ F (i-((21*q+7))) < i ∧
@@ -3162,7 +2892,6 @@ private theorem upperSixTwo (q : ℤ) (hq : 1 ≤ q) (F : ℤ → ℤ)
   clear * - invalid hq
   omega
 
-set_option maxHeartbeats 3500000 in
 private theorem upperSixFour (q : ℤ) (hq : 0 ≤ q) (F : ℤ → ℤ)
     (init : ∀ i : ℤ, 1 ≤ i → i ≤ (21*q+14) → F i = i)
     (step : ∀ i : ℤ, (21*q+14) < i → F (i-((6*q+4))) < i ∧ F (i-((21*q+14))) < i ∧
@@ -3242,7 +2971,6 @@ private theorem upperSixFour (q : ℤ) (hq : 0 ≤ q) (F : ℤ → ℤ)
   clear * - invalid hq
   omega
 
-set_option maxHeartbeats 3500000 in
 private theorem seed3at1 (F : ℤ → ℤ)
     (init : ∀ i : ℤ, 1 ≤ i → i ≤ 3 → F i = i)
     (step : ∀ i : ℤ, 3 < i → F (i-(1)) < i ∧ F (i-(3)) < i ∧
@@ -3414,7 +3142,6 @@ private theorem seed3at1 (F : ℤ → ℤ)
   clear * - invalid
   omega
 
-set_option maxHeartbeats 3500000 in
 private theorem seed5at2 (F : ℤ → ℤ)
     (init : ∀ i : ℤ, 1 ≤ i → i ≤ 5 → F i = i)
     (step : ∀ i : ℤ, 5 < i → F (i-(2)) < i ∧ F (i-(5)) < i ∧
@@ -3450,7 +3177,6 @@ private theorem seed5at2 (F : ℤ → ℤ)
   clear * - invalid
   omega
 
-set_option maxHeartbeats 3500000 in
 private theorem seed7at2 (F : ℤ → ℤ)
     (init : ∀ i : ℤ, 1 ≤ i → i ≤ 7 → F i = i)
     (step : ∀ i : ℤ, 7 < i → F (i-(2)) < i ∧ F (i-(7)) < i ∧
@@ -3506,7 +3232,6 @@ private theorem seed7at2 (F : ℤ → ℤ)
   clear * - invalid
   omega
 
-
 /-- The exact threefold line, the upper floor endpoint, and the remaining small point above 9k/4. -/
 theorem mortality_upper_boundaries {n k : ℕ} (hk : 0 < k)
     (zone : n = 3*k ∨ n = (7*k)/2 ∨ (n = 5 ∧ k = 2)) : ¬ Immortal n k := by
@@ -3547,7 +3272,6 @@ theorem mortality_upper_boundaries {n k : ℕ} (hk : 0 < k)
     · have ne : N=21*q+14 := by omega
       exact upperSixFour q (by omega) F (by simpa only [ne] using init) (by simpa only [e,ne] using step)
   · exact seed5at2 F (by simpa only [hn] using init) (by simpa only [hk,hn] using step)
-
 
 private theorem smallSeven : ¬ Immortal 7 3 := by
   intro inf
@@ -3595,9 +3319,6 @@ private theorem smallSeven : ¬ Immortal 7 3 := by
   change f 44 < 47 at bad
   rw [h44] at bad
   exact (by decide : ¬ (51 : ℤ) < 47) bad
-
-
-
 
 /-- Every identity-seeded recurrence with 9k/4 < n ≤ 7k/2 has a forbidden parent
 index. The two sides of 3k use different evaluations, and the boundary trace is

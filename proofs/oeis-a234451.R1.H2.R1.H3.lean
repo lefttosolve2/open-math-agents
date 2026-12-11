@@ -1,5 +1,9 @@
 import OMAReductions.R_oeis_a234451_R1_H2_R1
 import Mathlib
+set_option maxHeartbeats 5000000 in
+section
+set_option maxRecDepth 50000 in
+section
 
 -- Zhi-Wei Sun reported the numerical check through 50000 in OEIS A234451.
 -- This certificate gives explicit witnesses for 5001 through 15000.
@@ -89,12 +93,12 @@ private lemma cubicPrime {n F S P t : ℕ} (hn : 2 ≤ n) (hF : 1 < F)
 
 -- Source: https://github.com/lefttosolve2/open-math-agents/pull/249019 (Pocklington order argument).
 private lemma pocklington_step {n q k a r u v p : ℕ}
-    (hn : 2 ≤ n) (hq : q.Prime) (hk : 1 ≤ k) (hqk : q ^ k ∣ n - 1)
+    (hq : q.Prime)
     (ht1 : a ^ (n - 1) % n = 1)
     (ht2 : a ^ ((n - 1) / q) % n = r)
-    (h2a : 0 < r)
-    (h2b : u * (r - 1) = v * n + 1)
-    (hp : p.Prime) (hpn : p ∣ n) : q ^ k ∣ p - 1 := by
+    
+    
+    (hp : p.Prime) (hpn : p ∣ n) (hn : 2 ≤ n := by decide +kernel) (hk : 1 ≤ k := by decide +kernel) (hqk : q ^ k ∣ n - 1 := by decide +kernel) (h2a : 0 < r := by decide +kernel) (h2b : u * (r - 1) = v * n + 1 := by decide +kernel) : q ^ k ∣ p - 1 := by
   have : Fact p.Prime := ⟨hp⟩
   have hn_pos : 0 < n := by omega
   have hpow1 : (a : ZMod p) ^ (n - 1) = 1 := by
@@ -153,15 +157,15 @@ private lemma pocklington_step {n q k a r u v p : ℕ}
     (hq.pow_dvd_iff_le_factorization hd_ne0).mpr (le_trans hk_le hfac_ge)
   exact dvd_trans hqk_ord hdvd_p1
 
-private lemma coprime_of_bezout {a b u v : ℕ} (h : u * a = v * b + 1) : Nat.Coprime a b := by
+private lemma coprime_of_bezout {a b u v : ℕ} (h : u * a = v * b + 1 := by decide +kernel) : Nat.Coprime a b := by
   rw [Nat.coprime_iff_gcd_eq_one]
   have hd1 : Nat.gcd a b ∣ u * a := dvd_mul_of_dvd_right (Nat.gcd_dvd_left a b) u
   have hd2 : Nat.gcd a b ∣ v * b := dvd_mul_of_dvd_right (Nat.gcd_dvd_right a b) v
   rw [h] at hd1
   exact Nat.eq_one_of_dvd_one ((Nat.dvd_add_right hd2).mp hd1)
 
-private lemma prime_of_all_dvd_sub_one {n F : ℕ} (hn : 2 ≤ n) (hF : n < F * F)
-    (hall : ∀ p, p.Prime → p ∣ n → F ∣ p - 1) : n.Prime := by
+private lemma prime_of_all_dvd_sub_one {n F : ℕ}
+    (hall : ∀ p, p.Prime → p ∣ n → F ∣ p - 1) (hn : 2 ≤ n := by decide +kernel) (hF : n < F * F := by decide +kernel) : n.Prime := by
   by_contra hnotp
   have hp : n.minFac.Prime := Nat.minFac_prime (by omega)
   have hpn : n.minFac ∣ n := Nat.minFac_dvd n
@@ -173,9 +177,8 @@ private lemma prime_of_all_dvd_sub_one {n F : ℕ} (hn : 2 ≤ n) (hF : n < F * 
   have hsq : n.minFac ^ 2 ≤ n := Nat.minFac_sq_le_self (by omega) hnotp
   nlinarith
 
-
-private lemma evalModPow {b n e d r : ℕ} (hd : e < 2^d)
-    (h : modPow b n d e = r) : b^e % n = r :=
+private lemma evalModPow {b n e d r : ℕ} (hd : e < 2^d := by decide +kernel)
+    (h : modPow b n d e = r := by decide +kernel) : b^e % n = r :=
   (modPow_spec b n d e hd).symm.trans h
 
 private lemma certPrime0 : Nat.Prime 2 := by norm_num
@@ -218,1191 +221,1025 @@ private lemma certPrime36 : Nat.Prime 33751 := by norm_num
 private lemma certPrime37 : Nat.Prime 68713 := by norm_num
 private lemma certPrime38 : Nat.Prime 78137 := by norm_num
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime39 : Nat.Prime 159403 := by
-  refine prime_of_all_dvd_sub_one (F := 857) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 857) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (159403 - 1) % 159403 = 1 := evalModPow (d := 18) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (159403 - 1) % 159403 = 1 := evalModPow (d := 18)
   have factor0 : 857 ^ 1 ∣ p-1 :=
     pocklington_step (n := 159403) (a := 2) (r := 102428) (u := 15228) (v := 9785)
-      (by decide +kernel) certPrime19 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 8) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime19 fermat2 (evalModPow (d := 8)) hp hpn
   have product0 : 857 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime40 : Nat.Prime 177007 := by
-  refine prime_of_all_dvd_sub_one (F := 29501) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 29501) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (177007 - 1) % 177007 = 1 := evalModPow (d := 18) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (177007 - 1) % 177007 = 1 := evalModPow (d := 18)
   have factor0 : 29501 ^ 1 ∣ p-1 :=
     pocklington_step (n := 177007) (a := 2) (r := 64) (u := 30906) (v := 11)
-      (by decide +kernel) certPrime35 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 3) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime35 fermat2 (evalModPow (d := 3)) hp hpn
   have product0 : 29501 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime41 : Nat.Prime 205951 := by
-  refine prime_of_all_dvd_sub_one (F := 1373) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 1373) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (205951 - 1) % 205951 = 1 := evalModPow (d := 18) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (205951 - 1) % 205951 = 1 := evalModPow (d := 18)
   have factor0 : 1373 ^ 1 ∣ p-1 :=
     pocklington_step (n := 205951) (a := 2) (r := 129614) (u := 151532) (v := 95365)
-      (by decide +kernel) certPrime22 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 8) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime22 fermat2 (evalModPow (d := 8)) hp hpn
   have product0 : 1373 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime42 : Nat.Prime 247531 := by
-  refine prime_of_all_dvd_sub_one (F := 8251) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 8251) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (247531 - 1) % 247531 = 1 := evalModPow (d := 18) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (247531 - 1) % 247531 = 1 := evalModPow (d := 18)
   have factor0 : 223 ^ 1 ∣ p-1 :=
     pocklington_step (n := 247531) (a := 2) (r := 13394) (u := 117306) (v := 6347)
-      (by decide +kernel) certPrime13 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 11) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime13 fermat2 (evalModPow (d := 11)) hp hpn
   have product0 : 223 ∣ p-1 := factor0
-  have fermat3 : 3 ^ (247531 - 1) % 247531 = 1 := evalModPow (d := 18) (by decide +kernel) (by decide +kernel)
+  have fermat3 : 3 ^ (247531 - 1) % 247531 = 1 := evalModPow (d := 18)
   have factor1 : 37 ^ 1 ∣ p-1 :=
     pocklington_step (n := 247531) (a := 3) (r := 208276) (u := 185705) (v := 156254)
-      (by decide +kernel) certPrime6 (by decide +kernel) (by decide +kernel) fermat3 (evalModPow (d := 13) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 223 37 := coprime_of_bezout (u := 1) (v := 6) (by decide +kernel)
+      certPrime6 fermat3 (evalModPow (d := 13)) hp hpn
+  have cop1 : Nat.Coprime 223 37 := coprime_of_bezout (u := 1) (v := 6)
   have product1 : 8251 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   exact product1
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime43 : Nat.Prime 268771 := by
-  refine prime_of_all_dvd_sub_one (F := 8959) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 8959) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (268771 - 1) % 268771 = 1 := evalModPow (d := 19) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (268771 - 1) % 268771 = 1 := evalModPow (d := 19)
   have factor0 : 17 ^ 2 ∣ p-1 :=
     pocklington_step (n := 268771) (a := 2) (r := 124172) (u := 157863) (v := 72932)
-      (by decide +kernel) certPrime2 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 14) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime2 fermat2 (evalModPow (d := 14)) hp hpn
   have product0 : 289 ∣ p-1 := factor0
   have factor1 : 31 ^ 1 ∣ p-1 :=
     pocklington_step (n := 268771) (a := 2) (r := 242201) (u := 21161) (v := 19069)
-      (by decide +kernel) certPrime5 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 14) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 289 31 := coprime_of_bezout (u := 28) (v := 261) (by decide +kernel)
+      certPrime5 fermat2 (evalModPow (d := 14)) hp hpn
+  have cop1 : Nat.Coprime 289 31 := coprime_of_bezout (u := 28) (v := 261)
   have product1 : 8959 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   exact product1
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime44 : Nat.Prime 277427 := by
-  refine prime_of_all_dvd_sub_one (F := 6031) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 6031) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (277427 - 1) % 277427 = 1 := evalModPow (d := 19) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (277427 - 1) % 277427 = 1 := evalModPow (d := 19)
   have factor0 : 163 ^ 1 ∣ p-1 :=
     pocklington_step (n := 277427) (a := 2) (r := 251027) (u := 231296) (v := 209285)
-      (by decide +kernel) certPrime10 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 11) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime10 fermat2 (evalModPow (d := 11)) hp hpn
   have product0 : 163 ∣ p-1 := factor0
   have factor1 : 37 ^ 1 ∣ p-1 :=
     pocklington_step (n := 277427) (a := 2) (r := 111845) (u := 206577) (v := 83281)
-      (by decide +kernel) certPrime6 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 13) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 163 37 := coprime_of_bezout (u := 5) (v := 22) (by decide +kernel)
+      certPrime6 fermat2 (evalModPow (d := 13)) hp hpn
+  have cop1 : Nat.Coprime 163 37 := coprime_of_bezout (u := 5) (v := 22)
   have product1 : 6031 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   exact product1
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime45 : Nat.Prime 335567 := by
-  refine prime_of_all_dvd_sub_one (F := 2179) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 2179) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (335567 - 1) % 335567 = 1 := evalModPow (d := 19) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (335567 - 1) % 335567 = 1 := evalModPow (d := 19)
   have factor0 : 2179 ^ 1 ∣ p-1 :=
     pocklington_step (n := 335567) (a := 2) (r := 100770) (u := 292476) (v := 87829)
-      (by decide +kernel) certPrime23 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 8) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime23 fermat2 (evalModPow (d := 8)) hp hpn
   have product0 : 2179 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime46 : Nat.Prime 380629 := by
-  refine prime_of_all_dvd_sub_one (F := 10573) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 10573) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (380629 - 1) % 380629 = 1 := evalModPow (d := 19) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (380629 - 1) % 380629 = 1 := evalModPow (d := 19)
   have factor0 : 109 ^ 1 ∣ p-1 :=
     pocklington_step (n := 380629) (a := 2) (r := 350378) (u := 32474) (v := 29893)
-      (by decide +kernel) certPrime8 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 12) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime8 fermat2 (evalModPow (d := 12)) hp hpn
   have product0 : 109 ∣ p-1 := factor0
   have factor1 : 97 ^ 1 ∣ p-1 :=
     pocklington_step (n := 380629) (a := 2) (r := 262179) (u := 257161) (v := 177133)
-      (by decide +kernel) certPrime7 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 12) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 109 97 := coprime_of_bezout (u := 89) (v := 100) (by decide +kernel)
+      certPrime7 fermat2 (evalModPow (d := 12)) hp hpn
+  have cop1 : Nat.Coprime 109 97 := coprime_of_bezout (u := 89) (v := 100)
   have product1 : 10573 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   exact product1
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime47 : Nat.Prime 441569 := by
-  refine prime_of_all_dvd_sub_one (F := 13799) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 13799) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (441569 - 1) % 441569 = 1 := evalModPow (d := 19) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (441569 - 1) % 441569 = 1 := evalModPow (d := 19)
   have factor0 : 13799 ^ 1 ∣ p-1 :=
     pocklington_step (n := 441569) (a := 2) (r := 267202) (u := 327796) (v := 198355)
-      (by decide +kernel) certPrime30 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 6) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime30 fermat2 (evalModPow (d := 6)) hp hpn
   have product0 : 13799 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime48 : Nat.Prime 486307 := by
-  refine prime_of_all_dvd_sub_one (F := 27017) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 27017) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (486307 - 1) % 486307 = 1 := evalModPow (d := 19) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (486307 - 1) % 486307 = 1 := evalModPow (d := 19)
   have factor0 : 27017 ^ 1 ∣ p-1 :=
     pocklington_step (n := 486307) (a := 2) (r := 262144) (u := 283264) (v := 152693)
-      (by decide +kernel) certPrime34 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 5) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime34 fermat2 (evalModPow (d := 5)) hp hpn
   have product0 : 27017 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime49 : Nat.Prime 840943 := by
-  refine prime_of_all_dvd_sub_one (F := 14499) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 14499) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (840943 - 1) % 840943 = 1 := evalModPow (d := 20) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (840943 - 1) % 840943 = 1 := evalModPow (d := 20)
   have factor0 : 179 ^ 1 ∣ p-1 :=
     pocklington_step (n := 840943) (a := 2) (r := 600906) (u := 753215) (v := 538218)
-      (by decide +kernel) certPrime11 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 13) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime11 fermat2 (evalModPow (d := 13)) hp hpn
   have product0 : 179 ∣ p-1 := factor0
   have factor1 : 3 ^ 4 ∣ p-1 :=
     pocklington_step (n := 840943) (a := 2) (r := 381368) (u := 153191) (v := 69472)
-      (by decide +kernel) certPrime1 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 19) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 179 81 := coprime_of_bezout (u := 62) (v := 137) (by decide +kernel)
+      certPrime1 fermat2 (evalModPow (d := 19)) hp hpn
+  have cop1 : Nat.Coprime 179 81 := coprime_of_bezout (u := 62) (v := 137)
   have product1 : 14499 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   exact product1
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime50 : Nat.Prime 1602827 := by
-  refine prime_of_all_dvd_sub_one (F := 15121) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 15121) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (1602827 - 1) % 1602827 = 1 := evalModPow (d := 21) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (1602827 - 1) % 1602827 = 1 := evalModPow (d := 21)
   have factor0 : 15121 ^ 1 ∣ p-1 :=
     pocklington_step (n := 1602827) (a := 2) (r := 1600099) (u := 565600) (v := 564637)
-      (by decide +kernel) certPrime32 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 7) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime32 fermat2 (evalModPow (d := 7)) hp hpn
   have product0 : 15121 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime51 : Nat.Prime 1664563 := by
-  refine prime_of_all_dvd_sub_one (F := 277427) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 277427) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (1664563 - 1) % 1664563 = 1 := evalModPow (d := 21) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (1664563 - 1) % 1664563 = 1 := evalModPow (d := 21)
   have factor0 : 277427 ^ 1 ∣ p-1 :=
     pocklington_step (n := 1664563) (a := 2) (r := 64) (u := 290638) (v := 11)
-      (by decide +kernel) certPrime44 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 3) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime44 fermat2 (evalModPow (d := 3)) hp hpn
   have product0 : 277427 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime52 : Nat.Prime 1770071 := by
-  refine prime_of_all_dvd_sub_one (F := 177007) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 177007) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (1770071 - 1) % 1770071 = 1 := evalModPow (d := 21) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (1770071 - 1) % 1770071 = 1 := evalModPow (d := 21)
   have factor0 : 177007 ^ 1 ∣ p-1 :=
     pocklington_step (n := 1770071) (a := 2) (r := 1024) (u := 1366917) (v := 790)
-      (by decide +kernel) certPrime40 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 4) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime40 fermat2 (evalModPow (d := 4)) hp hpn
   have product0 : 177007 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime53 : Nat.Prime 1963127 := by
-  refine prime_of_all_dvd_sub_one (F := 5249) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 5249) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (1963127 - 1) % 1963127 = 1 := evalModPow (d := 21) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (1963127 - 1) % 1963127 = 1 := evalModPow (d := 21)
   have factor0 : 181 ^ 1 ∣ p-1 :=
     pocklington_step (n := 1963127) (a := 2) (r := 1624163) (u := 1228083) (v := 1016035)
-      (by decide +kernel) certPrime12 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 14) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime12 fermat2 (evalModPow (d := 14)) hp hpn
   have product0 : 181 ∣ p-1 := factor0
   have factor1 : 29 ^ 1 ∣ p-1 :=
     pocklington_step (n := 1963127) (a := 2) (r := 917275) (u := 761836) (v := 355969)
-      (by decide +kernel) certPrime4 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 17) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 181 29 := coprime_of_bezout (u := 25) (v := 156) (by decide +kernel)
+      certPrime4 fermat2 (evalModPow (d := 17)) hp hpn
+  have cop1 : Nat.Coprime 181 29 := coprime_of_bezout (u := 25) (v := 156)
   have product1 : 5249 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   exact product1
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime54 : Nat.Prime 2031563 := by
-  refine prime_of_all_dvd_sub_one (F := 78137) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 78137) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (2031563 - 1) % 2031563 = 1 := evalModPow (d := 21) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (2031563 - 1) % 2031563 = 1 := evalModPow (d := 21)
   have factor0 : 78137 ^ 1 ∣ p-1 :=
     pocklington_step (n := 2031563) (a := 2) (r := 67285) (u := 636275) (v := 21073)
-      (by decide +kernel) certPrime38 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 5) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime38 fermat2 (evalModPow (d := 5)) hp hpn
   have product0 : 78137 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime55 : Nat.Prime 2059511 := by
-  refine prime_of_all_dvd_sub_one (F := 205951) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 205951) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (2059511 - 1) % 2059511 = 1 := evalModPow (d := 21) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (2059511 - 1) % 2059511 = 1 := evalModPow (d := 21)
   have factor0 : 205951 ^ 1 ∣ p-1 :=
     pocklington_step (n := 2059511) (a := 2) (r := 1024) (u := 612015) (v := 304)
-      (by decide +kernel) certPrime41 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 4) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime41 fermat2 (evalModPow (d := 4)) hp hpn
   have product0 : 205951 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime56 : Nat.Prime 2342257 := by
-  refine prime_of_all_dvd_sub_one (F := 6971) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 6971) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (2342257 - 1) % 2342257 = 1 := evalModPow (d := 22) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (2342257 - 1) % 2342257 = 1 := evalModPow (d := 22)
   have factor0 : 6971 ^ 1 ∣ p-1 :=
     pocklington_step (n := 2342257) (a := 2) (r := 1838917) (u := 235947) (v := 185243)
-      (by decide +kernel) certPrime26 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 9) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime26 fermat2 (evalModPow (d := 9)) hp hpn
   have product0 : 6971 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime57 : Nat.Prime 4051709 := by
-  refine prime_of_all_dvd_sub_one (F := 3257) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 3257) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (4051709 - 1) % 4051709 = 1 := evalModPow (d := 22) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (4051709 - 1) % 4051709 = 1 := evalModPow (d := 22)
   have factor0 : 3257 ^ 1 ∣ p-1 :=
     pocklington_step (n := 4051709) (a := 2) (r := 2444789) (u := 1842355) (v := 1111671)
-      (by decide +kernel) certPrime25 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 11) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime25 fermat2 (evalModPow (d := 11)) hp hpn
   have product0 : 3257 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime58 : Nat.Prime 4837879 := by
-  refine prime_of_all_dvd_sub_one (F := 268771) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 268771) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (4837879 - 1) % 4837879 = 1 := evalModPow (d := 23) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (4837879 - 1) % 4837879 = 1 := evalModPow (d := 23)
   have factor0 : 268771 ^ 1 ∣ p-1 :=
     pocklington_step (n := 4837879) (a := 2) (r := 262144) (u := 4593035) (v := 248876)
-      (by decide +kernel) certPrime43 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 5) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime43 fermat2 (evalModPow (d := 5)) hp hpn
   have product0 : 268771 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime59 : Nat.Prime 9658709 := by
-  refine prime_of_all_dvd_sub_one (F := 22153) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 22153) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (9658709 - 1) % 9658709 = 1 := evalModPow (d := 24) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (9658709 - 1) % 9658709 = 1 := evalModPow (d := 24)
   have factor0 : 22153 ^ 1 ∣ p-1 :=
     pocklington_step (n := 9658709) (a := 2) (r := 2143143) (u := 3454132) (v := 766427)
-      (by decide +kernel) certPrime33 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 9) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime33 fermat2 (evalModPow (d := 9)) hp hpn
   have product0 : 22153 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime60 : Nat.Prime 9858517 := by
-  refine prime_of_all_dvd_sub_one (F := 821543) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 821543) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (9858517 - 1) % 9858517 = 1 := evalModPow (d := 24) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (9858517 - 1) % 9858517 = 1 := evalModPow (d := 24)
   have factor0 : 1013 ^ 1 ∣ p-1 :=
     pocklington_step (n := 9858517) (a := 2) (r := 9603584) (u := 1533957) (v := 1494290)
-      (by decide +kernel) certPrime21 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 14) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime21 fermat2 (evalModPow (d := 14)) hp hpn
   have product0 : 1013 ∣ p-1 := factor0
   have factor1 : 811 ^ 1 ∣ p-1 :=
     pocklington_step (n := 9858517) (a := 2) (r := 6717486) (u := 4141668) (v := 2822087)
-      (by decide +kernel) certPrime18 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 14) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 1013 811 := coprime_of_bezout (u := 269) (v := 336) (by decide +kernel)
+      certPrime18 fermat2 (evalModPow (d := 14)) hp hpn
+  have cop1 : Nat.Coprime 1013 811 := coprime_of_bezout (u := 269) (v := 336)
   have product1 : 821543 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   exact product1
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime61 : Nat.Prime 15705017 := by
-  refine prime_of_all_dvd_sub_one (F := 1963127) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 1963127) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (15705017 - 1) % 15705017 = 1 := evalModPow (d := 24) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (15705017 - 1) % 15705017 = 1 := evalModPow (d := 24)
   have factor0 : 1963127 ^ 1 ∣ p-1 :=
     pocklington_step (n := 15705017) (a := 2) (r := 256) (u := 12440837) (v := 202)
-      (by decide +kernel) certPrime53 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 4) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime53 fermat2 (evalModPow (d := 4)) hp hpn
   have product0 : 1963127 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime62 : Nat.Prime 73215361 := by
-  refine prime_of_all_dvd_sub_one (F := 28544) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 28544) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (73215361 - 1) % 73215361 = 1 := evalModPow (d := 27) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (73215361 - 1) % 73215361 = 1 := evalModPow (d := 27)
   have factor0 : 223 ^ 1 ∣ p-1 :=
     pocklington_step (n := 73215361) (a := 2) (r := 60794668) (u := 65041641) (v := 54007586)
-      (by decide +kernel) certPrime13 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 19) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime13 fermat2 (evalModPow (d := 19)) hp hpn
   have product0 : 223 ∣ p-1 := factor0
-  have fermat11 : 11 ^ (73215361 - 1) % 73215361 = 1 := evalModPow (d := 27) (by decide +kernel) (by decide +kernel)
+  have fermat11 : 11 ^ (73215361 - 1) % 73215361 = 1 := evalModPow (d := 27)
   have factor1 : 2 ^ 7 ∣ p-1 :=
     pocklington_step (n := 73215361) (a := 11) (r := 73215360) (u := 36607680) (v := 36607679)
-      (by decide +kernel) certPrime0 (by decide +kernel) (by decide +kernel) fermat11 (evalModPow (d := 26) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 223 128 := coprime_of_bezout (u := 31) (v := 54) (by decide +kernel)
+      certPrime0 fermat11 (evalModPow (d := 26)) hp hpn
+  have cop1 : Nat.Coprime 223 128 := coprime_of_bezout (u := 31) (v := 54)
   have product1 : 28544 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   exact product1
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime63 : Nat.Prime 109227967 := by
-  refine prime_of_all_dvd_sub_one (F := 791507) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 791507) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (109227967 - 1) % 109227967 = 1 := evalModPow (d := 27) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (109227967 - 1) % 109227967 = 1 := evalModPow (d := 27)
   have factor0 : 2281 ^ 1 ∣ p-1 :=
     pocklington_step (n := 109227967) (a := 2) (r := 42737312) (u := 63013620) (v := 24655157)
-      (by decide +kernel) certPrime24 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 16) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime24 fermat2 (evalModPow (d := 16)) hp hpn
   have product0 : 2281 ∣ p-1 := factor0
   have factor1 : 347 ^ 1 ∣ p-1 :=
     pocklington_step (n := 109227967) (a := 2) (r := 54346043) (u := 73708286) (v := 36673333)
-      (by decide +kernel) certPrime16 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 19) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 2281 347 := coprime_of_bezout (u := 279) (v := 1834) (by decide +kernel)
+      certPrime16 fermat2 (evalModPow (d := 19)) hp hpn
+  have cop1 : Nat.Coprime 2281 347 := coprime_of_bezout (u := 279) (v := 1834)
   have product1 : 791507 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   exact product1
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime64 : Nat.Prime 144877933 := by
-  refine prime_of_all_dvd_sub_one (F := 4024387) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 4024387) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (144877933 - 1) % 144877933 = 1 := evalModPow (d := 28) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (144877933 - 1) % 144877933 = 1 := evalModPow (d := 28)
   have factor0 : 8963 ^ 1 ∣ p-1 :=
     pocklington_step (n := 144877933) (a := 2) (r := 103710266) (u := 34300539) (v := 24553898)
-      (by decide +kernel) certPrime27 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 14) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime27 fermat2 (evalModPow (d := 14)) hp hpn
   have product0 : 8963 ∣ p-1 := factor0
   have factor1 : 449 ^ 1 ∣ p-1 :=
     pocklington_step (n := 144877933) (a := 2) (r := 18355184) (u := 82636965) (v := 10469618)
-      (by decide +kernel) certPrime17 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 19) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 8963 449 := coprime_of_bezout (u := 132) (v := 2635) (by decide +kernel)
+      certPrime17 fermat2 (evalModPow (d := 19)) hp hpn
+  have cop1 : Nat.Coprime 8963 449 := coprime_of_bezout (u := 132) (v := 2635)
   have product1 : 4024387 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   exact product1
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime65 : Nat.Prime 223259497 := by
-  refine prime_of_all_dvd_sub_one (F := 9302479) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 9302479) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (223259497 - 1) % 223259497 = 1 := evalModPow (d := 28) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (223259497 - 1) % 223259497 = 1 := evalModPow (d := 28)
   have factor0 : 10559 ^ 1 ∣ p-1 :=
     pocklington_step (n := 223259497) (a := 2) (r := 188394336) (u := 117413593) (v := 99077782)
-      (by decide +kernel) certPrime28 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 15) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime28 fermat2 (evalModPow (d := 15)) hp hpn
   have product0 : 10559 ∣ p-1 := factor0
   have factor1 : 881 ^ 1 ∣ p-1 :=
     pocklington_step (n := 223259497) (a := 2) (r := 216423263) (u := 181143511) (v := 175596873)
-      (by decide +kernel) certPrime20 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 18) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 10559 881 := coprime_of_bezout (u := 271) (v := 3248) (by decide +kernel)
+      certPrime20 fermat2 (evalModPow (d := 18)) hp hpn
+  have cop1 : Nat.Coprime 10559 881 := coprime_of_bezout (u := 271) (v := 3248)
   have product1 : 9302479 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   exact product1
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime66 : Nat.Prime 232218193 := by
-  refine prime_of_all_dvd_sub_one (F := 4837879) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 4837879) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (232218193 - 1) % 232218193 = 1 := evalModPow (d := 28) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (232218193 - 1) % 232218193 = 1 := evalModPow (d := 28)
   have factor0 : 4837879 ^ 1 ∣ p-1 :=
     pocklington_step (n := 232218193) (a := 2) (r := 53920654) (u := 67063634) (v := 15572057)
-      (by decide +kernel) certPrime58 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 6) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime58 fermat2 (evalModPow (d := 6)) hp hpn
   have product0 : 4837879 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime67 : Nat.Prime 1164598319 := by
-  refine prime_of_all_dvd_sub_one (F := 159403) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 159403) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (1164598319 - 1) % 1164598319 = 1 := evalModPow (d := 31) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (1164598319 - 1) % 1164598319 = 1 := evalModPow (d := 31)
   have factor0 : 159403 ^ 1 ∣ p-1 :=
     pocklington_step (n := 1164598319) (a := 2) (r := 396476622) (u := 826794586) (v := 281474495)
-      (by decide +kernel) certPrime39 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 13) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime39 fermat2 (evalModPow (d := 13)) hp hpn
   have product0 : 159403 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime68 : Nat.Prime 1363396283 := by
-  refine prime_of_all_dvd_sub_one (F := 2059511) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 2059511) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (1363396283 - 1) % 1363396283 = 1 := evalModPow (d := 31) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (1363396283 - 1) % 1363396283 = 1 := evalModPow (d := 31)
   have factor0 : 2059511 ^ 1 ∣ p-1 :=
     pocklington_step (n := 1363396283) (a := 2) (r := 1126788932) (u := 1263258681) (v := 1044029470)
-      (by decide +kernel) certPrime55 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 10) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime55 fermat2 (evalModPow (d := 10)) hp hpn
   have product0 : 2059511 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime69 : Nat.Prime 1564303511 := by
-  refine prime_of_all_dvd_sub_one (F := 2031563) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 2031563) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (1564303511 - 1) % 1564303511 = 1 := evalModPow (d := 31) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (1564303511 - 1) % 1564303511 = 1 := evalModPow (d := 31)
   have factor0 : 2031563 ^ 1 ∣ p-1 :=
     pocklington_step (n := 1564303511) (a := 2) (r := 302151372) (u := 950813866) (v := 183653435)
-      (by decide +kernel) certPrime54 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 10) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime54 fermat2 (evalModPow (d := 10)) hp hpn
   have product0 : 2031563 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime70 : Nat.Prime 3715491089 := by
-  refine prime_of_all_dvd_sub_one (F := 232218193) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 232218193) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (3715491089 - 1) % 3715491089 = 1 := evalModPow (d := 32) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (3715491089 - 1) % 3715491089 = 1 := evalModPow (d := 32)
   have factor0 : 232218193 ^ 1 ∣ p-1 :=
     pocklington_step (n := 3715491089) (a := 2) (r := 65536) (u := 3500391170) (v := 61741)
-      (by decide +kernel) certPrime66 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 5) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime66 fermat2 (evalModPow (d := 5)) hp hpn
   have product0 : 232218193 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime71 : Nat.Prime 11389322981 := by
-  refine prime_of_all_dvd_sub_one (F := 2198711) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 2198711) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (11389322981 - 1) % 11389322981 = 1 := evalModPow (d := 34) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (11389322981 - 1) % 11389322981 = 1 := evalModPow (d := 34)
   have factor0 : 14561 ^ 1 ∣ p-1 :=
     pocklington_step (n := 11389322981) (a := 2) (r := 6047044770) (u := 11032590519) (v := 5857641310)
-      (by decide +kernel) certPrime31 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 20) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime31 fermat2 (evalModPow (d := 20)) hp hpn
   have product0 : 14561 ∣ p-1 := factor0
   have factor1 : 151 ^ 1 ∣ p-1 :=
     pocklington_step (n := 11389322981) (a := 2) (r := 10157922391) (u := 1840942544) (v := 1641901939)
-      (by decide +kernel) certPrime9 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 27) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 14561 151 := coprime_of_bezout (u := 79) (v := 7618) (by decide +kernel)
+      certPrime9 fermat2 (evalModPow (d := 27)) hp hpn
+  have cop1 : Nat.Coprime 14561 151 := coprime_of_bezout (u := 79) (v := 7618)
   have product1 : 2198711 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   exact product1
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime72 : Nat.Prime 49106713081 := by
-  refine prime_of_all_dvd_sub_one (F := 4051709) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 4051709) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (49106713081 - 1) % 49106713081 = 1 := evalModPow (d := 36) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (49106713081 - 1) % 49106713081 = 1 := evalModPow (d := 36)
   have factor0 : 4051709 ^ 1 ∣ p-1 :=
     pocklington_step (n := 49106713081) (a := 2) (r := 14774077134) (u := 43224878912) (v := 13004488695)
-      (by decide +kernel) certPrime57 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 14) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime57 fermat2 (evalModPow (d := 14)) hp hpn
   have product0 : 4051709 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime73 : Nat.Prime 219256122131 := by
-  refine prime_of_all_dvd_sub_one (F := 98321131) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 98321131) ?_
   intro p hp hpn
-  have fermat3 : 3 ^ (219256122131 - 1) % 219256122131 = 1 := evalModPow (d := 38) (by decide +kernel) (by decide +kernel)
+  have fermat3 : 3 ^ (219256122131 - 1) % 219256122131 = 1 := evalModPow (d := 38)
   have factor0 : 335567 ^ 1 ∣ p-1 :=
     pocklington_step (n := 219256122131) (a := 3) (r := 208399723861) (u := 134624397269) (v := 127958512369)
-      (by decide +kernel) certPrime45 (by decide +kernel) (by decide +kernel) fermat3 (evalModPow (d := 20) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime45 fermat3 (evalModPow (d := 20)) hp hpn
   have product0 : 335567 ∣ p-1 := factor0
   have factor1 : 293 ^ 1 ∣ p-1 :=
     pocklington_step (n := 219256122131) (a := 3) (r := 198591088661) (u := 161694753801) (v := 146454917089)
-      (by decide +kernel) certPrime14 (by decide +kernel) (by decide +kernel) fermat3 (evalModPow (d := 30) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 335567 293 := coprime_of_bezout (u := 268) (v := 306935) (by decide +kernel)
+      certPrime14 fermat3 (evalModPow (d := 30)) hp hpn
+  have cop1 : Nat.Coprime 335567 293 := coprime_of_bezout (u := 268) (v := 306935)
   have product1 : 98321131 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   exact product1
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime74 : Nat.Prime 1091227530649 := by
-  refine prime_of_all_dvd_sub_one (F := 1770071) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 1770071) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (1091227530649 - 1) % 1091227530649 = 1 := evalModPow (d := 40) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (1091227530649 - 1) % 1091227530649 = 1 := evalModPow (d := 40)
   have factor0 : 1770071 ^ 1 ∣ p-1 :=
     pocklington_step (n := 1091227530649) (a := 2) (r := 232621136507) (u := 431676625652) (v := 92022153439)
-      (by decide +kernel) certPrime52 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 20) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime52 fermat2 (evalModPow (d := 20)) hp hpn
   have product0 : 1770071 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime75 : Nat.Prime 1396623274121 := by
-  refine prime_of_all_dvd_sub_one (F := 144877933) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 144877933) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (1396623274121 - 1) % 1396623274121 = 1 := evalModPow (d := 41) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (1396623274121 - 1) % 1396623274121 = 1 := evalModPow (d := 41)
   have factor0 : 144877933 ^ 1 ∣ p-1 :=
     pocklington_step (n := 1396623274121) (a := 2) (r := 158340112123) (u := 245487368518) (v := 27831769795)
-      (by decide +kernel) certPrime64 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 14) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime64 fermat2 (evalModPow (d := 14)) hp hpn
   have product0 : 144877933 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime76 : Nat.Prime 2873676471761 := by
-  refine prime_of_all_dvd_sub_one (F := 492067889) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 492067889) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (2873676471761 - 1) % 2873676471761 = 1 := evalModPow (d := 42) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (2873676471761 - 1) % 2873676471761 = 1 := evalModPow (d := 42)
   have factor0 : 1602827 ^ 1 ∣ p-1 :=
     pocklington_step (n := 2873676471761) (a := 2) (r := 506108048048) (u := 1980880652742) (v := 348870045193)
-      (by decide +kernel) certPrime50 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 21) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime50 fermat2 (evalModPow (d := 21)) hp hpn
   have product0 : 1602827 ∣ p-1 := factor0
   have factor1 : 307 ^ 1 ∣ p-1 :=
     pocklington_step (n := 2873676471761) (a := 2) (r := 2810179443775) (u := 2271713722569) (v := 2221517720605)
-      (by decide +kernel) certPrime15 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 34) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 1602827 307 := coprime_of_bezout (u := 46) (v := 240163) (by decide +kernel)
+      certPrime15 fermat2 (evalModPow (d := 34)) hp hpn
+  have cop1 : Nat.Coprime 1602827 307 := coprime_of_bezout (u := 46) (v := 240163)
   have product1 : 492067889 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   exact product1
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime77 : Nat.Prime 10276957080911 := by
-  refine prime_of_all_dvd_sub_one (F := 79053516007) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 79053516007) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (10276957080911 - 1) % 10276957080911 = 1 := evalModPow (d := 44) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (10276957080911 - 1) % 10276957080911 = 1 := evalModPow (d := 44)
   have factor0 : 2342257 ^ 1 ∣ p-1 :=
     pocklington_step (n := 10276957080911) (a := 2) (r := 3719467033736) (u := 1427250087195) (v := 516554618884)
-      (by decide +kernel) certPrime56 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 23) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime56 fermat2 (evalModPow (d := 23)) hp hpn
   have product0 : 2342257 ∣ p-1 := factor0
   have factor1 : 33751 ^ 1 ∣ p-1 :=
     pocklington_step (n := 10276957080911) (a := 2) (r := 6551375806010) (u := 2266373892421) (v := 1444772705508)
-      (by decide +kernel) certPrime36 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 29) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 2342257 33751 := coprime_of_bezout (u := 24556) (v := 1704141) (by decide +kernel)
+      certPrime36 fermat2 (evalModPow (d := 29)) hp hpn
+  have cop1 : Nat.Coprime 2342257 33751 := coprime_of_bezout (u := 24556) (v := 1704141)
   have product1 : 79053516007 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   exact product1
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime78 : Nat.Prime 27620616419603 := by
-  refine prime_of_all_dvd_sub_one (F := 57783716359) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 57783716359) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (27620616419603 - 1) % 27620616419603 = 1 := evalModPow (d := 45) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (27620616419603 - 1) % 27620616419603 = 1 := evalModPow (d := 45)
   have factor0 : 840943 ^ 1 ∣ p-1 :=
     pocklington_step (n := 27620616419603) (a := 2) (r := 22177257177883) (u := 17970621272562) (v := 14429043999361)
-      (by decide +kernel) certPrime49 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 25) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime49 fermat2 (evalModPow (d := 25)) hp hpn
   have product0 : 840943 ∣ p-1 := factor0
   have factor1 : 68713 ^ 1 ∣ p-1 :=
     pocklington_step (n := 27620616419603) (a := 2) (r := 25977053895222) (u := 14503557759704) (v := 13640524739661)
-      (by decide +kernel) certPrime37 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 29) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 840943 68713 := coprime_of_bezout (u := 66390) (v := 812513) (by decide +kernel)
+      certPrime37 fermat2 (evalModPow (d := 29)) hp hpn
+  have cop1 : Nat.Coprime 840943 68713 := coprime_of_bezout (u := 66390) (v := 812513)
   have product1 : 57783716359 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   exact product1
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime79 : Nat.Prime 288261499551551 := by
-  refine prime_of_all_dvd_sub_one (F := 223259497) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 223259497) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (288261499551551 - 1) % 288261499551551 = 1 := evalModPow (d := 49) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (288261499551551 - 1) % 288261499551551 = 1 := evalModPow (d := 49)
   have factor0 : 223259497 ^ 1 ∣ p-1 :=
     pocklington_step (n := 288261499551551) (a := 2) (r := 72431615721676) (u := 72294500843979) (v := 18165476527624)
-      (by decide +kernel) certPrime65 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 21) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime65 fermat2 (evalModPow (d := 21)) hp hpn
   have product0 : 223259497 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime80 : Nat.Prime 3411949750862453 := by
-  refine prime_of_all_dvd_sub_one (F := 10276957080911) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 10276957080911) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (3411949750862453 - 1) % 3411949750862453 = 1 := evalModPow (d := 52) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (3411949750862453 - 1) % 3411949750862453 = 1 := evalModPow (d := 52)
   have factor0 : 10276957080911 ^ 1 ∣ p-1 :=
     pocklington_step (n := 3411949750862453) (a := 2) (r := 1637665319748601) (u := 476734370060969) (v := 228822638546683)
-      (by decide +kernel) certPrime77 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 9) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime77 fermat2 (evalModPow (d := 9)) hp hpn
   have product0 : 10276957080911 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime81 : Nat.Prime 2394738056271424697 := by
-  refine prime_of_all_dvd_sub_one (F := 2873676471761) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 2873676471761) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (2394738056271424697 - 1) % 2394738056271424697 = 1 := evalModPow (d := 62) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (2394738056271424697 - 1) % 2394738056271424697 = 1 := evalModPow (d := 62)
   have factor0 : 2873676471761 ^ 1 ∣ p-1 :=
     pocklington_step (n := 2394738056271424697) (a := 2) (r := 1529522526853547141) (u := 2269469337986712718) (v := 1449513222276470127)
-      (by decide +kernel) certPrime76 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 20) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime76 fermat2 (evalModPow (d := 20)) hp hpn
   have product0 : 2873676471761 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime82 : Nat.Prime 9298550656100294243 := by
-  refine prime_of_all_dvd_sub_one (F := 3715491089) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 3715491089) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (9298550656100294243 - 1) % 9298550656100294243 = 1 := evalModPow (d := 64) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (9298550656100294243 - 1) % 9298550656100294243 = 1 := evalModPow (d := 64)
   have factor0 : 3715491089 ^ 1 ∣ p-1 :=
     pocklington_step (n := 9298550656100294243) (a := 2) (r := 4006883473574209095) (u := 2720222774460056184) (v := 1172184363191430565)
-      (by decide +kernel) certPrime70 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 32) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime70 fermat2 (evalModPow (d := 32)) hp hpn
   have product0 : 3715491089 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime83 : Nat.Prime 11524858912584067291 := by
-  refine prime_of_all_dvd_sub_one (F := 49106713081) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 49106713081) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (11524858912584067291 - 1) % 11524858912584067291 = 1 := evalModPow (d := 64) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (11524858912584067291 - 1) % 11524858912584067291 = 1 := evalModPow (d := 64)
   have factor0 : 49106713081 ^ 1 ∣ p-1 :=
     pocklington_step (n := 11524858912584067291) (a := 2) (r := 6406128475729991047) (u := 1091425579062017161) (v := 606672284164353455)
-      (by decide +kernel) certPrime72 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 28) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime72 fermat2 (evalModPow (d := 28)) hp hpn
   have product0 : 49106713081 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime84 : Nat.Prime 17183116922032061537 := by
-  refine prime_of_all_dvd_sub_one (F := 27620616419603) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 27620616419603) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (17183116922032061537 - 1) % 17183116922032061537 = 1 := evalModPow (d := 64) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (17183116922032061537 - 1) % 17183116922032061537 = 1 := evalModPow (d := 64)
   have factor0 : 27620616419603 ^ 1 ∣ p-1 :=
     pocklington_step (n := 17183116922032061537) (a := 2) (r := 16716276838556049359) (u := 16480439161658702868) (v := 16032689802281112439)
-      (by decide +kernel) certPrime78 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 20) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime78 fermat2 (evalModPow (d := 20)) hp hpn
   have product0 : 27620616419603 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime85 : Nat.Prime 19630869465715458191 := by
-  refine prime_of_all_dvd_sub_one (F := 15429555734711) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 15429555734711) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (19630869465715458191 - 1) % 19630869465715458191 = 1 := evalModPow (d := 65) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (19630869465715458191 - 1) % 19630869465715458191 = 1 := evalModPow (d := 65)
   have factor0 : 1363396283 ^ 1 ∣ p-1 :=
     pocklington_step (n := 19630869465715458191) (a := 2) (r := 6860691680500048191) (u := 8331160162753115985) (v := 2911614348887454739)
-      (by decide +kernel) certPrime68 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 34) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime68 fermat2 (evalModPow (d := 34)) hp hpn
   have product0 : 1363396283 ∣ p-1 := factor0
   have factor1 : 11317 ^ 1 ∣ p-1 :=
     pocklington_step (n := 19630869465715458191) (a := 2) (r := 17130661357639988157) (u := 12518869750036898850) (v := 10924453379042897689)
-      (by decide +kernel) certPrime29 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 51) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 1363396283 11317 := coprime_of_bezout (u := 3410) (v := 410813937) (by decide +kernel)
+      certPrime29 fermat2 (evalModPow (d := 51)) hp hpn
+  have cop1 : Nat.Coprime 1363396283 11317 := coprime_of_bezout (u := 3410) (v := 410813937)
   have product1 : 15429555734711 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   exact product1
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime86 : Nat.Prime 85993956971263322921 := by
-  refine prime_of_all_dvd_sub_one (F := 1938547271669597) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 1938547271669597) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (85993956971263322921 - 1) % 85993956971263322921 = 1 := evalModPow (d := 67) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (85993956971263322921 - 1) % 85993956971263322921 = 1 := evalModPow (d := 67)
   have factor0 : 1164598319 ^ 1 ∣ p-1 :=
     pocklington_step (n := 85993956971263322921) (a := 2) (r := 44281693821229083802) (u := 77698157545017752421) (v := 40009858181451597820)
-      (by decide +kernel) certPrime67 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 37) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime67 fermat2 (evalModPow (d := 37)) hp hpn
   have product0 : 1164598319 ∣ p-1 := factor0
   have factor1 : 1664563 ^ 1 ∣ p-1 :=
     pocklington_step (n := 85993956971263322921) (a := 2) (r := 76106340835428135230) (u := 352054152154656666) (v := 311574838978087753)
-      (by decide +kernel) certPrime51 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 46) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 1164598319 1664563 := coprime_of_bezout (u := 1330254) (v := 930701675) (by decide +kernel)
+      certPrime51 fermat2 (evalModPow (d := 46)) hp hpn
+  have cop1 : Nat.Coprime 1164598319 1664563 := coprime_of_bezout (u := 1330254) (v := 930701675)
   have product1 : 1938547271669597 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   exact product1
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime87 : Nat.Prime 95793901205214230429 := by
-  refine prime_of_all_dvd_sub_one (F := 3411949750862453) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 3411949750862453) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (95793901205214230429 - 1) % 95793901205214230429 = 1 := evalModPow (d := 67) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (95793901205214230429 - 1) % 95793901205214230429 = 1 := evalModPow (d := 67)
   have factor0 : 3411949750862453 ^ 1 ∣ p-1 :=
     pocklington_step (n := 95793901205214230429) (a := 2) (r := 24258301651725852655) (u := 86481534559280257983) (v := 21900090989602400389)
-      (by decide +kernel) certPrime80 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 15) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime80 fermat2 (evalModPow (d := 15)) hp hpn
   have product0 : 3411949750862453 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime88 : Nat.Prime 137464935376256492297 := by
-  refine prime_of_all_dvd_sub_one (F := 17183116922032061537) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 17183116922032061537) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (137464935376256492297 - 1) % 137464935376256492297 = 1 := evalModPow (d := 67) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (137464935376256492297 - 1) % 137464935376256492297 = 1 := evalModPow (d := 67)
   have factor0 : 17183116922032061537 ^ 1 ∣ p-1 :=
     pocklington_step (n := 137464935376256492297) (a := 2) (r := 256) (u := 52290583260772077462) (v := 97)
-      (by decide +kernel) certPrime84 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 4) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime84 fermat2 (evalModPow (d := 4)) hp hpn
   have product0 : 17183116922032061537 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime89 : Nat.Prime 433609232242339480009 := by
-  refine prime_of_all_dvd_sub_one (F := 95220546874553) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 95220546874553) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (433609232242339480009 - 1) % 433609232242339480009 = 1 := evalModPow (d := 69) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (433609232242339480009 - 1) % 433609232242339480009 = 1 := evalModPow (d := 69)
   have factor0 : 9858517 ^ 1 ∣ p-1 :=
     pocklington_step (n := 433609232242339480009) (a := 2) (r := 177558716777101748255) (u := 97989857372659032602) (v := 40125883026716726323)
-      (by decide +kernel) certPrime60 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 46) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime60 fermat2 (evalModPow (d := 46)) hp hpn
   have product0 : 9858517 ∣ p-1 := factor0
   have factor1 : 9658709 ^ 1 ∣ p-1 :=
     pocklington_step (n := 433609232242339480009) (a := 2) (r := 361972384371385184423) (u := 100261703676729847556) (v := 83697405964640516959)
-      (by decide +kernel) certPrime59 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 46) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 9858517 9658709 := coprime_of_bezout (u := 4034404) (v := 4117863) (by decide +kernel)
+      certPrime59 fermat2 (evalModPow (d := 46)) hp hpn
+  have cop1 : Nat.Coprime 9858517 9658709 := coprime_of_bezout (u := 4034404) (v := 4117863)
   have product1 : 95220546874553 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   exact product1
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime90 : Nat.Prime 4340301546362831119363 := by
-  refine prime_of_all_dvd_sub_one (F := 1715427078610439) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 1715427078610439) ?_
   intro p hp hpn
-  have fermat3 : 3 ^ (4340301546362831119363 - 1) % 4340301546362831119363 = 1 := evalModPow (d := 72) (by decide +kernel) (by decide +kernel)
+  have fermat3 : 3 ^ (4340301546362831119363 - 1) % 4340301546362831119363 = 1 := evalModPow (d := 72)
   have factor0 : 109227967 ^ 1 ∣ p-1 :=
     pocklington_step (n := 4340301546362831119363) (a := 3) (r := 359341501279321609189) (u := 4167252119055976632541) (v := 345014422771128571889)
-      (by decide +kernel) certPrime63 (by decide +kernel) (by decide +kernel) fermat3 (evalModPow (d := 46) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime63 fermat3 (evalModPow (d := 46)) hp hpn
   have product0 : 109227967 ∣ p-1 := factor0
   have factor1 : 15705017 ^ 1 ∣ p-1 :=
     pocklington_step (n := 4340301546362831119363) (a := 3) (r := 898530431684408315914) (u := 1515642159410140573759) (v := 313768660823834238482)
-      (by decide +kernel) certPrime61 (by decide +kernel) (by decide +kernel) fermat3 (evalModPow (d := 48) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 109227967 15705017 := coprime_of_bezout (u := 5515096) (v := 38357343) (by decide +kernel)
+      certPrime61 fermat3 (evalModPow (d := 48)) hp hpn
+  have cop1 : Nat.Coprime 109227967 15705017 := coprime_of_bezout (u := 5515096) (v := 38357343)
   have product1 : 1715427078610439 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   exact product1
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime91 : Nat.Prime 359536923665754964581979 := by
-  refine prime_of_all_dvd_sub_one (F := 1091227530649) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 1091227530649) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (359536923665754964581979 - 1) % 359536923665754964581979 = 1 := evalModPow (d := 79) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (359536923665754964581979 - 1) % 359536923665754964581979 = 1 := evalModPow (d := 79)
   have factor0 : 1091227530649 ^ 1 ∣ p-1 :=
     pocklington_step (n := 359536923665754964581979) (a := 2) (r := 265766100456942419478026) (u := 201100783676781477741333) (v := 148651689322177773613556)
-      (by decide +kernel) certPrime74 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 39) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime74 fermat2 (evalModPow (d := 39)) hp hpn
   have product0 : 1091227530649 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime92 : Nat.Prime 1276677770900412638227817 := by
-  refine prime_of_all_dvd_sub_one (F := 11524858912584067291) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 11524858912584067291) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (1276677770900412638227817 - 1) % 1276677770900412638227817 = 1 := evalModPow (d := 81) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (1276677770900412638227817 - 1) % 1276677770900412638227817 = 1 := evalModPow (d := 81)
   have factor0 : 11524858912584067291 ^ 1 ∣ p-1 :=
     pocklington_step (n := 1276677770900412638227817) (a := 2) (r := 423278011871776960172133) (u := 763919676653148694929205) (v := 253274874313370077892027)
-      (by decide +kernel) certPrime83 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 17) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime83 fermat2 (evalModPow (d := 17)) hp hpn
   have product0 : 11524858912584067291 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime93 : Nat.Prime 3179222890800833067425989 := by
-  refine prime_of_all_dvd_sub_one (F := 433609232242339480009) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 433609232242339480009) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (3179222890800833067425989 - 1) % 3179222890800833067425989 = 1 := evalModPow (d := 82) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (3179222890800833067425989 - 1) % 3179222890800833067425989 = 1 := evalModPow (d := 82)
   have factor0 : 433609232242339480009 ^ 1 ∣ p-1 :=
     pocklington_step (n := 3179222890800833067425989) (a := 2) (r := 696355349596526808422552) (u := 994888649391957260679262) (v := 217913640236290679785149)
-      (by decide +kernel) certPrime89 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 13) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime89 fermat2 (evalModPow (d := 13)) hp hpn
   have product0 : 433609232242339480009 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime94 : Nat.Prime 38334890459707300578029411 := by
-  refine prime_of_all_dvd_sub_one (F := 15906593551745767874701) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 15906593551745767874701) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (38334890459707300578029411 - 1) % 38334890459707300578029411 = 1 := evalModPow (d := 85) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (38334890459707300578029411 - 1) % 38334890459707300578029411 = 1 := evalModPow (d := 85)
   have factor0 : 1396623274121 ^ 1 ∣ p-1 :=
     pocklington_step (n := 38334890459707300578029411) (a := 2) (r := 22296835838975184657211615) (u := 604274716304565786872832) (v := 351466092364284238884277)
-      (by decide +kernel) certPrime75 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 45) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime75 fermat2 (evalModPow (d := 45)) hp hpn
   have product0 : 1396623274121 ∣ p-1 := factor0
   have factor1 : 11389322981 ^ 1 ∣ p-1 :=
     pocklington_step (n := 38334890459707300578029411) (a := 2) (r := 29155160854030892596022808) (u := 10803459013204106194689340) (v := 8216446728625933894021889)
-      (by decide +kernel) certPrime71 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 52) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 1396623274121 11389322981 := coprime_of_bezout (u := 10783560260) (v := 1322341219239) (by decide +kernel)
+      certPrime71 fermat2 (evalModPow (d := 52)) hp hpn
+  have cop1 : Nat.Coprime 1396623274121 11389322981 := coprime_of_bezout (u := 10783560260) (v := 1322341219239)
   have product1 : 15906593551745767874701 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   exact product1
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime95 : Nat.Prime 5437119521861678005855981879 := by
-  refine prime_of_all_dvd_sub_one (F := 137464935376256492297) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 137464935376256492297) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (5437119521861678005855981879 - 1) % 5437119521861678005855981879 = 1 := evalModPow (d := 93) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (5437119521861678005855981879 - 1) % 5437119521861678005855981879 = 1 := evalModPow (d := 93)
   have factor0 : 137464935376256492297 ^ 1 ∣ p-1 :=
     pocklington_step (n := 5437119521861678005855981879) (a := 2) (r := 866346988592579437249419113) (u := 536119258134893083963679158) (v := 85424884066668216529917705)
-      (by decide +kernel) certPrime88 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 26) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime88 fermat2 (evalModPow (d := 26)) hp hpn
   have product0 : 137464935376256492297 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime96 : Nat.Prime 36731771956182287320471535173 := by
-  refine prime_of_all_dvd_sub_one (F := 81735546621724607) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 81735546621724607) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (36731771956182287320471535173 - 1) % 36731771956182287320471535173 = 1 := evalModPow (d := 95) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (36731771956182287320471535173 - 1) % 36731771956182287320471535173 = 1 := evalModPow (d := 95)
   have factor0 : 486307 ^ 1 ∣ p-1 :=
     pocklington_step (n := 36731771956182287320471535173) (a := 2) (r := 32043531107543072507417769948) (u := 29408800355466772824166048340) (v := 25655223226096375189727173023)
-      (by decide +kernel) certPrime48 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 76) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime48 fermat2 (evalModPow (d := 76)) hp hpn
   have product0 : 486307 ∣ p-1 := factor0
   have factor1 : 441569 ^ 1 ∣ p-1 :=
     pocklington_step (n := 36731771956182287320471535173) (a := 2) (r := 28035408979210374529946190935) (u := 16135756888983951731664106945) (v := 12315565503113115521270453073)
-      (by decide +kernel) certPrime47 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 77) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 486307 441569 := coprime_of_bezout (u := 52736) (v := 58079) (by decide +kernel)
+      certPrime47 fermat2 (evalModPow (d := 77)) hp hpn
+  have cop1 : Nat.Coprime 486307 441569 := coprime_of_bezout (u := 52736) (v := 58079)
   have product1 : 214738095683 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   have factor2 : 380629 ^ 1 ∣ p-1 :=
     pocklington_step (n := 36731771956182287320471535173) (a := 2) (r := 11134321864734456860675442379) (u := 22953056748184871438952457380) (v := 6957647507957791576406016443)
-      (by decide +kernel) certPrime46 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 77) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop2 : Nat.Coprime 214738095683 380629 := coprime_of_bezout (u := 288392) (v := 162701078715) (by decide +kernel)
+      certPrime46 fermat2 (evalModPow (d := 77)) hp hpn
+  have cop2 : Nat.Coprime 214738095683 380629 := coprime_of_bezout (u := 288392) (v := 162701078715)
   have product2 : 81735546621724607 ∣ p-1 := cop2.mul_dvd_of_dvd_of_dvd product1 factor2
   exact product2
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime97 : Nat.Prime 511804017852681310526505413177 := by
-  refine prime_of_all_dvd_sub_one (F := 3179222890800833067425989) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 3179222890800833067425989) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (511804017852681310526505413177 - 1) % 511804017852681310526505413177 = 1 := evalModPow (d := 99) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (511804017852681310526505413177 - 1) % 511804017852681310526505413177 = 1 := evalModPow (d := 99)
   have factor0 : 3179222890800833067425989 ^ 1 ∣ p-1 :=
     pocklington_step (n := 511804017852681310526505413177) (a := 2) (r := 242777917707098240527582042755) (u := 336540322856595338203237914503) (v := 159640323165881787343253045493)
-      (by decide +kernel) certPrime93 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 18) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime93 fermat2 (evalModPow (d := 18)) hp hpn
   have product0 : 3179222890800833067425989 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime98 : Nat.Prime 1887648956206005770950101697123 := by
-  refine prime_of_all_dvd_sub_one (F := 2394738056271424697) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 2394738056271424697) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (1887648956206005770950101697123 - 1) % 1887648956206005770950101697123 = 1 := evalModPow (d := 101) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (1887648956206005770950101697123 - 1) % 1887648956206005770950101697123 = 1 := evalModPow (d := 101)
   have factor0 : 2394738056271424697 ^ 1 ∣ p-1 :=
     pocklington_step (n := 1887648956206005770950101697123) (a := 2) (r := 1814003244438751130782392864850) (u := 1420737589041448698924734880227) (v := 1365308198616149710627456347014)
-      (by decide +kernel) certPrime81 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 40) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime81 fermat2 (evalModPow (d := 40)) hp hpn
   have product0 : 2394738056271424697 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime99 : Nat.Prime 25865330291713695951513306330987067 := by
-  refine prime_of_all_dvd_sub_one (F := 450928475834616154795561) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 450928475834616154795561) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (25865330291713695951513306330987067 - 1) % 25865330291713695951513306330987067 = 1 := evalModPow (d := 115) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (25865330291713695951513306330987067 - 1) % 25865330291713695951513306330987067 = 1 := evalModPow (d := 115)
   have factor0 : 288261499551551 ^ 1 ∣ p-1 :=
     pocklington_step (n := 25865330291713695951513306330987067) (a := 2) (r := 5630490385223044959487431112753695) (u := 23650430206119747185608657323015276) (v := 5148340205986336320871806093853829)
-      (by decide +kernel) certPrime79 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 67) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime79 fermat2 (evalModPow (d := 67)) hp hpn
   have product0 : 288261499551551 ∣ p-1 := factor0
   have factor1 : 1564303511 ^ 1 ∣ p-1 :=
     pocklington_step (n := 25865330291713695951513306330987067) (a := 2) (r := 19718805293138608002647360688939696) (u := 6327054569826589256980747142283657) (v := 4823520741254269858501215710743442)
-      (by decide +kernel) certPrime69 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 84) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 288261499551551 1564303511 := coprime_of_bezout (u := 1545085331) (v := 284720075942580) (by decide +kernel)
+      certPrime69 fermat2 (evalModPow (d := 84)) hp hpn
+  have cop1 : Nat.Coprime 288261499551551 1564303511 := coprime_of_bezout (u := 1545085331) (v := 284720075942580)
   have product1 : 450928475834616154795561 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   exact product1
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime100 : Nat.Prime 4765574867890684735636926678881432124028499 := by
-  refine prime_of_all_dvd_sub_one (F := 38334890459707300578029411) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 38334890459707300578029411) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (4765574867890684735636926678881432124028499 - 1) % 4765574867890684735636926678881432124028499 = 1 := evalModPow (d := 142) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (4765574867890684735636926678881432124028499 - 1) % 4765574867890684735636926678881432124028499 = 1 := evalModPow (d := 142)
   have factor0 : 38334890459707300578029411 ^ 1 ∣ p-1 :=
     pocklington_step (n := 4765574867890684735636926678881432124028499) (a := 2) (r := 1272757019022647948535931068481707406603849) (u := 4500495709545960519104918714872935614672563) (v := 1201961497237215639905117536073877776372077)
-      (by decide +kernel) certPrime94 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 57) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime94 fermat2 (evalModPow (d := 57)) hp hpn
   have product0 : 38334890459707300578029411 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime101 : Nat.Prime 69982170658265444713117545258712031103399659 := by
-  refine prime_of_all_dvd_sub_one (F := 36731771956182287320471535173) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 36731771956182287320471535173) ?_
   intro p hp hpn
-  have fermat3 : 3 ^ (69982170658265444713117545258712031103399659 - 1) % 69982170658265444713117545258712031103399659 = 1 := evalModPow (d := 146) (by decide +kernel) (by decide +kernel)
+  have fermat3 : 3 ^ (69982170658265444713117545258712031103399659 - 1) % 69982170658265444713117545258712031103399659 = 1 := evalModPow (d := 146)
   have factor0 : 36731771956182287320471535173 ^ 1 ∣ p-1 :=
     pocklington_step (n := 69982170658265444713117545258712031103399659) (a := 3) (r := 27786590139875906335543893754527485318202717) (u := 1880535397128472464237370868426919772264205) (v := 746671128260667430868706480635760084207681)
-      (by decide +kernel) certPrime96 (by decide +kernel) (by decide +kernel) fermat3 (evalModPow (d := 51) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime96 fermat3 (evalModPow (d := 51)) hp hpn
   have product0 : 36731771956182287320471535173 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime102 : Nat.Prime 103024048370501198337324673288399958339713137079 := by
-  refine prime_of_all_dvd_sub_one (F := 25865330291713695951513306330987067) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 25865330291713695951513306330987067) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (103024048370501198337324673288399958339713137079 - 1) % 103024048370501198337324673288399958339713137079 = 1 := evalModPow (d := 157) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (103024048370501198337324673288399958339713137079 - 1) % 103024048370501198337324673288399958339713137079 = 1 := evalModPow (d := 157)
   have factor0 : 25865330291713695951513306330987067 ^ 1 ∣ p-1 :=
     pocklington_step (n := 103024048370501198337324673288399958339713137079) (a := 2) (r := 12603631178531504365671384922591406508718746289) (u := 21350125516779325205450074748595893586386353197) (v := 2611905782047379152023524924059764983641379465)
-      (by decide +kernel) certPrime99 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 42) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime99 fermat2 (evalModPow (d := 42)) hp hpn
   have product0 : 25865330291713695951513306330987067 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime103 : Nat.Prime 194614606364733053559750134140563751878025070579 := by
-  refine prime_of_all_dvd_sub_one (F := 182538634150247706463759369628664494413) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 182538634150247706463759369628664494413) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (194614606364733053559750134140563751878025070579 - 1) % 194614606364733053559750134140563751878025070579 = 1 := evalModPow (d := 158) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (194614606364733053559750134140563751878025070579 - 1) % 194614606364733053559750134140563751878025070579 = 1 := evalModPow (d := 158)
   have factor0 : 19630869465715458191 ^ 1 ∣ p-1 :=
     pocklington_step (n := 194614606364733053559750134140563751878025070579) (a := 2) (r := 98259579441259153001704458625039868353680055311) (u := 31970919242354761526405955918937675435215123708) (v := 16141897762888130403171877962378842006484059101)
-      (by decide +kernel) certPrime85 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 94) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime85 fermat2 (evalModPow (d := 94)) hp hpn
   have product0 : 19630869465715458191 ∣ p-1 := factor0
   have factor1 : 9298550656100294243 ^ 1 ∣ p-1 :=
     pocklington_step (n := 194614606364733053559750134140563751878025070579) (a := 2) (r := 50655187865432637734953770508226953317547205566) (u := 69475447531210364203501342838821374438249402731) (v := 18083390103478970425601987708274604785655856266)
-      (by decide +kernel) certPrime82 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 95) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 19630869465715458191 9298550656100294243 := coprime_of_bezout (u := 8563764707889181868) (v := 18079607600500888209) (by decide +kernel)
+      certPrime82 fermat2 (evalModPow (d := 95)) hp hpn
+  have cop1 : Nat.Coprime 19630869465715458191 9298550656100294243 := coprime_of_bezout (u := 8563764707889181868) (v := 18079607600500888209)
   have product1 : 182538634150247706463759369628664494413 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   exact product1
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime104 : Nat.Prime 20493495920905043950407650450918171260318303154708405513 := by
-  refine prime_of_all_dvd_sub_one (F := 5437119521861678005855981879) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 5437119521861678005855981879) ?_
   intro p hp hpn
-  have fermat3 : 3 ^ (20493495920905043950407650450918171260318303154708405513 - 1) % 20493495920905043950407650450918171260318303154708405513 = 1 := evalModPow (d := 184) (by decide +kernel) (by decide +kernel)
+  have fermat3 : 3 ^ (20493495920905043950407650450918171260318303154708405513 - 1) % 20493495920905043950407650450918171260318303154708405513 = 1 := evalModPow (d := 184)
   have factor0 : 5437119521861678005855981879 ^ 1 ∣ p-1 :=
     pocklington_step (n := 20493495920905043950407650450918171260318303154708405513) (a := 3) (r := 20108234473857587406278122985643141773316312859316962320) (u := 15269242703567776281102827719101844630959696655935075684) (v := 14982193067819950855595045708695048220080546469360024515)
-      (by decide +kernel) certPrime95 (by decide +kernel) (by decide +kernel) fermat3 (evalModPow (d := 92) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime95 fermat3 (evalModPow (d := 92)) hp hpn
   have product0 : 5437119521861678005855981879 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime105 : Nat.Prime 44367700674110561467213850972770293767462491307345678065875601 := by
-  refine prime_of_all_dvd_sub_one (F := 194614606364733053559750134140563751878025070579) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 194614606364733053559750134140563751878025070579) ?_
   intro p hp hpn
-  have fermat3 : 3 ^ (44367700674110561467213850972770293767462491307345678065875601 - 1) % 44367700674110561467213850972770293767462491307345678065875601 = 1 := evalModPow (d := 205) (by decide +kernel) (by decide +kernel)
+  have fermat3 : 3 ^ (44367700674110561467213850972770293767462491307345678065875601 - 1) % 44367700674110561467213850972770293767462491307345678065875601 = 1 := evalModPow (d := 205)
   have factor0 : 194614606364733053559750134140563751878025070579 ^ 1 ∣ p-1 :=
     pocklington_step (n := 44367700674110561467213850972770293767462491307345678065875601) (a := 3) (r := 17896151157755705736752252218116729556045086189276247976912167) (u := 18738811388818047612471532081021047611716823786113285723590359) (v := 7558485024820022741451740421872982380644473301817115994456793)
-      (by decide +kernel) certPrime103 (by decide +kernel) (by decide +kernel) fermat3 (evalModPow (d := 48) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime103 fermat3 (evalModPow (d := 48)) hp hpn
   have product0 : 194614606364733053559750134140563751878025070579 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime106 : Nat.Prime 431359146674410236714672241392314090778194310760649159697657763987459 := by
-  refine prime_of_all_dvd_sub_one (F := 69982170658265444713117545258712031103399659) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 69982170658265444713117545258712031103399659) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (431359146674410236714672241392314090778194310760649159697657763987459 - 1) % 431359146674410236714672241392314090778194310760649159697657763987459 = 1 := evalModPow (d := 229) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (431359146674410236714672241392314090778194310760649159697657763987459 - 1) % 431359146674410236714672241392314090778194310760649159697657763987459 = 1 := evalModPow (d := 229)
   have factor0 : 69982170658265444713117545258712031103399659 ^ 1 ∣ p-1 :=
     pocklington_step (n := 431359146674410236714672241392314090778194310760649159697657763987459) (a := 2) (r := 287357524132132176539375833842687460147415018207947899171858712926223) (u := 160519711633879931449767341441898407201835991715391243230211301842638) (v := 106933044691716842621881061917197417744471768330664067989386143203265)
-      (by decide +kernel) certPrime101 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 83) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime101 fermat2 (evalModPow (d := 83)) hp hpn
   have product0 : 69982170658265444713117545258712031103399659 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime107 : Nat.Prime 2522512421313900716825536885489682816398657256409435781861122280937381761 := by
-  refine prime_of_all_dvd_sub_one (F := 4765574867890684735636926678881432124028499) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 4765574867890684735636926678881432124028499) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (2522512421313900716825536885489682816398657256409435781861122280937381761 - 1) % 2522512421313900716825536885489682816398657256409435781861122280937381761 = 1 := evalModPow (d := 241) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (2522512421313900716825536885489682816398657256409435781861122280937381761 - 1) % 2522512421313900716825536885489682816398657256409435781861122280937381761 = 1 := evalModPow (d := 241)
   have factor0 : 4765574867890684735636926678881432124028499 ^ 1 ∣ p-1 :=
     pocklington_step (n := 2522512421313900716825536885489682816398657256409435781861122280937381761) (a := 2) (r := 862039222199042640192350054156661195453117818323528989964494520915492798) (u := 283036647662610931983727598248436938875823442447063270781301075247565483) (v := 96724475781893375119041630432473300708754119188734169105143767515173950)
-      (by decide +kernel) certPrime100 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 99) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime100 fermat2 (evalModPow (d := 99)) hp hpn
   have product0 : 4765574867890684735636926678881432124028499 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime108 : Nat.Prime 104172271624747746548384503060864377451510556358244794631358260793846207851 := by
-  refine prime_of_all_dvd_sub_one (F := 162326403116829384915831493647818774218566485656283) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 162326403116829384915831493647818774218566485656283) ?_
   intro p hp hpn
-  have fermat3 : 3 ^ (104172271624747746548384503060864377451510556358244794631358260793846207851 - 1) % 104172271624747746548384503060864377451510556358244794631358260793846207851 = 1 := evalModPow (d := 246) (by decide +kernel) (by decide +kernel)
+  have fermat3 : 3 ^ (104172271624747746548384503060864377451510556358244794631358260793846207851 - 1) % 104172271624747746548384503060864377451510556358244794631358260793846207851 = 1 := evalModPow (d := 246)
   have factor0 : 1887648956206005770950101697123 ^ 1 ∣ p-1 :=
     pocklington_step (n := 104172271624747746548384503060864377451510556358244794631358260793846207851) (a := 3) (r := 33981468301337489525423437503017955819758740200191572540386985613195322965) (u := 34329961602590388296553013199282156532165566460416954690352795569245845850) (v := 11198589449857197780749768063429430465709089610206434219760549549762769749)
-      (by decide +kernel) certPrime98 (by decide +kernel) (by decide +kernel) fermat3 (evalModPow (d := 146) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime98 fermat3 (evalModPow (d := 146)) hp hpn
   have product0 : 1887648956206005770950101697123 ∣ p-1 := factor0
   have factor1 : 85993956971263322921 ^ 1 ∣ p-1 :=
     pocklington_step (n := 104172271624747746548384503060864377451510556358244794631358260793846207851) (a := 3) (r := 15223428679461177306441753093154723424622700790757430218852614360247192614) (u := 56709800386729429422737123682710055562902340560341926549544410715760933852) (v := 8287403050244714157186904257891341253633216391217093986575789277807189025)
-      (by decide +kernel) certPrime86 (by decide +kernel) (by decide +kernel) fermat3 (evalModPow (d := 180) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 1887648956206005770950101697123 85993956971263322921 := coprime_of_bezout (u := 50621607447041609085) (v := 1111192318906899897487149590374) (by decide +kernel)
+      certPrime86 fermat3 (evalModPow (d := 180)) hp hpn
+  have cop1 : Nat.Coprime 1887648956206005770950101697123 85993956971263322921 := coprime_of_bezout (u := 50621607447041609085) (v := 1111192318906899897487149590374)
   have product1 : 162326403116829384915831493647818774218566485656283 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   exact product1
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime109 : Nat.Prime 263795137141972062662153089796643209248594977992548695676123709277694006006523 := by
-  refine prime_of_all_dvd_sub_one (F := 103024048370501198337324673288399958339713137079) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 103024048370501198337324673288399958339713137079) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (263795137141972062662153089796643209248594977992548695676123709277694006006523 - 1) % 263795137141972062662153089796643209248594977992548695676123709277694006006523 = 1 := evalModPow (d := 258) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (263795137141972062662153089796643209248594977992548695676123709277694006006523 - 1) % 263795137141972062662153089796643209248594977992548695676123709277694006006523 = 1 := evalModPow (d := 258)
   have factor0 : 103024048370501198337324673288399958339713137079 ^ 1 ∣ p-1 :=
     pocklington_step (n := 263795137141972062662153089796643209248594977992548695676123709277694006006523) (a := 2) (r := 218171112078115766551478538521009488412270806732176844886009371671484652161923) (u := 176869336361287595223262215576395073434957684265794516379159456563839958582894) (v := 146279344738992864351078971426191167273159860995261814358385760500280811309729)
-      (by decide +kernel) certPrime102 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 102) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime102 fermat2 (evalModPow (d := 102)) hp hpn
   have product0 : 103024048370501198337324673288399958339713137079 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime110 : Nat.Prime 293871382506952011533037035969518970427204683596378965535499016882750133696091 := by
-  refine prime_of_all_dvd_sub_one (F := 459012798261987863527145613166447577416774709843) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 459012798261987863527145613166447577416774709843) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (293871382506952011533037035969518970427204683596378965535499016882750133696091 - 1) % 293871382506952011533037035969518970427204683596378965535499016882750133696091 = 1 := evalModPow (d := 258) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (293871382506952011533037035969518970427204683596378965535499016882750133696091 - 1) % 293871382506952011533037035969518970427204683596378965535499016882750133696091 = 1 := evalModPow (d := 258)
   have factor0 : 1276677770900412638227817 ^ 1 ∣ p-1 :=
     pocklington_step (n := 293871382506952011533037035969518970427204683596378965535499016882750133696091) (a := 2) (r := 89127770386749693189651014081419317092657466115615272558407227602567248055604) (u := 252190889666131352268101356973004075821280461400298007836396854305537220323668) (v := 76486561964778403346029297976265312477079267260371967494841043445782036748833)
-      (by decide +kernel) certPrime92 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 178) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime92 fermat2 (evalModPow (d := 178)) hp hpn
   have product0 : 1276677770900412638227817 ∣ p-1 := factor0
   have factor1 : 359536923665754964581979 ^ 1 ∣ p-1 :=
     pocklington_step (n := 293871382506952011533037035969518970427204683596378965535499016882750133696091) (a := 2) (r := 112196440272530255380181203108959096591253801932887616006293942548297852534033) (u := 46356547012249839152910195995034424705912633679834927084666872903731890274619) (v := 17698353319509056935572734647283167525145429426069448214588369132092316482877)
-      (by decide +kernel) certPrime91 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 180) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 1276677770900412638227817 359536923665754964581979 := coprime_of_bezout (u := 203483059788558457525525) (v := 722546926580369600183956) (by decide +kernel)
+      certPrime91 fermat2 (evalModPow (d := 180)) hp hpn
+  have cop1 : Nat.Coprime 1276677770900412638227817 359536923665754964581979 := coprime_of_bezout (u := 203483059788558457525525) (v := 722546926580369600183956)
   have product1 : 459012798261987863527145613166447577416774709843 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   exact product1
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime111 : Nat.Prime 1582770822851832375972918538779859255491569867955292174056742255666164036039139 := by
-  refine prime_of_all_dvd_sub_one (F := 263795137141972062662153089796643209248594977992548695676123709277694006006523) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 263795137141972062662153089796643209248594977992548695676123709277694006006523) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (1582770822851832375972918538779859255491569867955292174056742255666164036039139 - 1) % 1582770822851832375972918538779859255491569867955292174056742255666164036039139 = 1 := evalModPow (d := 260) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (1582770822851832375972918538779859255491569867955292174056742255666164036039139 - 1) % 1582770822851832375972918538779859255491569867955292174056742255666164036039139 = 1 := evalModPow (d := 260)
   have factor0 : 263795137141972062662153089796643209248594977992548695676123709277694006006523 ^ 1 ∣ p-1 :=
     pocklington_step (n := 1582770822851832375972918538779859255491569867955292174056742255666164036039139) (a := 2) (r := 64) (u := 728577045439732363543089486105014577924690891598467826153103578005059635637064) (v := 29)
-      (by decide +kernel) certPrime109 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 3) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime109 fermat2 (evalModPow (d := 3)) hp hpn
   have product0 : 263795137141972062662153089796643209248594977992548695676123709277694006006523 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime112 : Nat.Prime 6569219371254732517358520700675274065542933944782036355798878299758337821064139 := by
-  refine prime_of_all_dvd_sub_one (F := 49027703522611453699234489659729618648820730962933) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 49027703522611453699234489659729618648820730962933) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (6569219371254732517358520700675274065542933944782036355798878299758337821064139 - 1) % 6569219371254732517358520700675274065542933944782036355798878299758337821064139 = 1 := evalModPow (d := 262) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (6569219371254732517358520700675274065542933944782036355798878299758337821064139 - 1) % 6569219371254732517358520700675274065542933944782036355798878299758337821064139 = 1 := evalModPow (d := 262)
   have factor0 : 511804017852681310526505413177 ^ 1 ∣ p-1 :=
     pocklington_step (n := 6569219371254732517358520700675274065542933944782036355798878299758337821064139) (a := 2) (r := 4333058935131626866590117711030894899000733202921320804562994190061724700296102) (u := 141192768209099500244848482330965482382014387910348721772378529279343104570729) (v := 93130789411825208945981392506798510690885345804752932667065424073370702731652)
-      (by decide +kernel) certPrime97 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 164) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime97 fermat2 (evalModPow (d := 164)) hp hpn
   have product0 : 511804017852681310526505413177 ∣ p-1 := factor0
   have factor1 : 95793901205214230429 ^ 1 ∣ p-1 :=
     pocklington_step (n := 6569219371254732517358520700675274065542933944782036355798878299758337821064139) (a := 2) (r := 4920389543668153839286335830761425773319162593363833952429438091070508362892908) (u := 6499634975880903115580113434460777825511134702888993262162802376784881256758488) (v := 4868270362978582010524195845332795112933897335775485970009266869284191706935285)
-      (by decide +kernel) certPrime87 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 196) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 511804017852681310526505413177 95793901205214230429 := coprime_of_bezout (u := 15556610171192913059) (v := 83115266103715579588674991698) (by decide +kernel)
+      certPrime87 fermat2 (evalModPow (d := 196)) hp hpn
+  have cop1 : Nat.Coprime 511804017852681310526505413177 95793901205214230429 := coprime_of_bezout (u := 15556610171192913059) (v := 83115266103715579588674991698)
   have product1 : 49027703522611453699234489659729618648820730962933 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   exact product1
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime113 : Nat.Prime 92795427326706862163193643806041725736672663017751811620361610403349054728021467 := by
-  refine prime_of_all_dvd_sub_one (F := 2522512421313900716825536885489682816398657256409435781861122280937381761) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 2522512421313900716825536885489682816398657256409435781861122280937381761) ?_
   intro p hp hpn
-  have fermat3 : 3 ^ (92795427326706862163193643806041725736672663017751811620361610403349054728021467 - 1) % 92795427326706862163193643806041725736672663017751811620361610403349054728021467 = 1 := evalModPow (d := 266) (by decide +kernel) (by decide +kernel)
+  have fermat3 : 3 ^ (92795427326706862163193643806041725736672663017751811620361610403349054728021467 - 1) % 92795427326706862163193643806041725736672663017751811620361610403349054728021467 = 1 := evalModPow (d := 266)
   have factor0 : 2522512421313900716825536885489682816398657256409435781861122280937381761 ^ 1 ∣ p-1 :=
     pocklington_step (n := 92795427326706862163193643806041725736672663017751811620361610403349054728021467) (a := 3) (r := 5857777727213679984637027153093120027266018947015109556174827655789799658006152) (u := 3619019373295407139066641399710424433477313965629846299125650070792171020219481) (v := 228453186649029836065319131937358422007370244916203338419828464377606816366890)
-      (by decide +kernel) certPrime107 (by decide +kernel) (by decide +kernel) fermat3 (evalModPow (d := 26) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime107 fermat3 (evalModPow (d := 26)) hp hpn
   have product0 : 2522512421313900716825536885489682816398657256409435781861122280937381761 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime114 : Nat.Prime 4169018347391726478312667431146149278964795032194239586465459101424676070927092127 := by
-  refine prime_of_all_dvd_sub_one (F := 1582770822851832375972918538779859255491569867955292174056742255666164036039139) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 1582770822851832375972918538779859255491569867955292174056742255666164036039139) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (4169018347391726478312667431146149278964795032194239586465459101424676070927092127 - 1) % 4169018347391726478312667431146149278964795032194239586465459101424676070927092127 = 1 := evalModPow (d := 272) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (4169018347391726478312667431146149278964795032194239586465459101424676070927092127 - 1) % 4169018347391726478312667431146149278964795032194239586465459101424676070927092127 = 1 := evalModPow (d := 272)
   have factor0 : 1582770822851832375972918538779859255491569867955292174056742255666164036039139 ^ 1 ∣ p-1 :=
     pocklington_step (n := 4169018347391726478312667431146149278964795032194239586465459101424676070927092127) (a := 2) (r := 3412812436338047594539080937965619824762051823540516614808543508678529229238573548) (u := 3866828561758746457418010753452480583186798810538840447606033715866428232357471002) (v := 3165435962404372444362321681555980510569899105936544172022369296774492503208761859)
-      (by decide +kernel) certPrime111 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 12) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime111 fermat2 (evalModPow (d := 12)) hp hpn
   have product0 : 1582770822851832375972918538779859255491569867955292174056742255666164036039139 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime115 : Nat.Prime 2889240211072989375512673181459500295640951834328894128226139921032517282281006227428433 := by
-  refine prime_of_all_dvd_sub_one (F := 293871382506952011533037035969518970427204683596378965535499016882750133696091) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 293871382506952011533037035969518970427204683596378965535499016882750133696091) ?_
   intro p hp hpn
-  have fermat3 : 3 ^ (2889240211072989375512673181459500295640951834328894128226139921032517282281006227428433 - 1) % 2889240211072989375512673181459500295640951834328894128226139921032517282281006227428433 = 1 := evalModPow (d := 291) (by decide +kernel) (by decide +kernel)
+  have fermat3 : 3 ^ (2889240211072989375512673181459500295640951834328894128226139921032517282281006227428433 - 1) % 2889240211072989375512673181459500295640951834328894128226139921032517282281006227428433 = 1 := evalModPow (d := 291)
   have factor0 : 293871382506952011533037035969518970427204683596378965535499016882750133696091 ^ 1 ∣ p-1 :=
     pocklington_step (n := 2889240211072989375512673181459500295640951834328894128226139921032517282281006227428433) (a := 3) (r := 198668085196032217249862218983938345455646333835723341699277048780004894641045136573954) (u := 2801019207092064737517714812268970945751456419919563470183959147177392915510904381132804) (v := 192601889014838660717582765452320561300328306650443245634011631919538682115488588072467)
-      (by decide +kernel) certPrime110 (by decide +kernel) (by decide +kernel) fermat3 (evalModPow (d := 34) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime110 fermat3 (evalModPow (d := 34)) hp hpn
   have product0 : 293871382506952011533037035969518970427204683596378965535499016882750133696091 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime116 : Nat.Prime 56377694445208154141927654613855613062927113955212040908548454699046039020893338370875013074480485757794923 := by
-  refine prime_of_all_dvd_sub_one (F := 6569219371254732517358520700675274065542933944782036355798878299758337821064139) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 6569219371254732517358520700675274065542933944782036355798878299758337821064139) ?_
   intro p hp hpn
-  have fermat3 : 3 ^ (56377694445208154141927654613855613062927113955212040908548454699046039020893338370875013074480485757794923 - 1) % 56377694445208154141927654613855613062927113955212040908548454699046039020893338370875013074480485757794923 = 1 := evalModPow (d := 355) (by decide +kernel) (by decide +kernel)
+  have fermat3 : 3 ^ (56377694445208154141927654613855613062927113955212040908548454699046039020893338370875013074480485757794923 - 1) % 56377694445208154141927654613855613062927113955212040908548454699046039020893338370875013074480485757794923 = 1 := evalModPow (d := 355)
   have factor0 : 6569219371254732517358520700675274065542933944782036355798878299758337821064139 ^ 1 ∣ p-1 :=
     pocklington_step (n := 56377694445208154141927654613855613062927113955212040908548454699046039020893338370875013074480485757794923) (a := 3) (r := 5465733634504192081504079559566732416310369235433477735619852796780500974361345055556852196144159724770205) (u := 38687452455137935999310954147980999015247977784599059980878813009060808530943905819147639944688173285487200) (v := 3750690981569607856270947896686469048672861561213554597327732015669420328919929116751882433965957941687613)
-      (by decide +kernel) certPrime112 (by decide +kernel) (by decide +kernel) fermat3 (evalModPow (d := 93) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime112 fermat3 (evalModPow (d := 93)) hp hpn
   have product0 : 6569219371254732517358520700675274065542933944782036355798878299758337821064139 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime117 : Nat.Prime 2521728396569246669585858566409191283525103313309788586748690777871726193375821479130513040312634601011624191379636227 := by
-  refine prime_of_all_dvd_sub_one (F := 104172271624747746548384503060864377451510556358244794631358260793846207851) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 104172271624747746548384503060864377451510556358244794631358260793846207851) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (2521728396569246669585858566409191283525103313309788586748690777871726193375821479130513040312634601011624191379636227 - 1) % 2521728396569246669585858566409191283525103313309788586748690777871726193375821479130513040312634601011624191379636227 = 1 := evalModPow (d := 391) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (2521728396569246669585858566409191283525103313309788586748690777871726193375821479130513040312634601011624191379636227 - 1) % 2521728396569246669585858566409191283525103313309788586748690777871726193375821479130513040312634601011624191379636227 = 1 := evalModPow (d := 391)
   have factor0 : 104172271624747746548384503060864377451510556358244794631358260793846207851 ^ 1 ∣ p-1 :=
     pocklington_step (n := 2521728396569246669585858566409191283525103313309788586748690777871726193375821479130513040312634601011624191379636227) (a := 2) (r := 861954409422957100324584869606236633138772568119659694684983528529106834277342106117988964611218260409904008409226754) (u := 1419503234799423177806693853204864128384151211660011445409259496359413373441186101753307982047196340825286635938434769) (v := 485201766411530118350011189492530464959749979160863413272844161285998689839054307814766229250236928002378116488294128)
-      (by decide +kernel) certPrime108 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 145) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime108 fermat2 (evalModPow (d := 145)) hp hpn
   have product0 : 104172271624747746548384503060864377451510556358244794631358260793846207851 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime118 : Nat.Prime 43766481000954324888777694411649304169704223360449059530193339488437339098752108371594939128395965955177514659691912507861357499166414817 := by
-  refine prime_of_all_dvd_sub_one (F := 4169018347391726478312667431146149278964795032194239586465459101424676070927092127) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 4169018347391726478312667431146149278964795032194239586465459101424676070927092127) ?_
   intro p hp hpn
-  have fermat3 : 3 ^ (43766481000954324888777694411649304169704223360449059530193339488437339098752108371594939128395965955177514659691912507861357499166414817 - 1) % 43766481000954324888777694411649304169704223360449059530193339488437339098752108371594939128395965955177514659691912507861357499166414817 = 1 := evalModPow (d := 454) (by decide +kernel) (by decide +kernel)
+  have fermat3 : 3 ^ (43766481000954324888777694411649304169704223360449059530193339488437339098752108371594939128395965955177514659691912507861357499166414817 - 1) % 43766481000954324888777694411649304169704223360449059530193339488437339098752108371594939128395965955177514659691912507861357499166414817 = 1 := evalModPow (d := 454)
   have factor0 : 4169018347391726478312667431146149278964795032194239586465459101424676070927092127 ^ 1 ∣ p-1 :=
     pocklington_step (n := 43766481000954324888777694411649304169704223360449059530193339488437339098752108371594939128395965955177514659691912507861357499166414817) (a := 3) (r := 1870332782038426811293124355621312769392908975661560220064429311491230633411037659362808709892045107300096879817915124105344431224700168) (u := 6781275061492639730815388289433164805094968192139769534708548495313097840679839276175942304736123136068827994628150468493568643104847187) (v := 289793484910353555318254867574049190441371345669956614356737092575978594566410867951566032841877580897926299929971324052000575023346884)
-      (by decide +kernel) certPrime114 (by decide +kernel) (by decide +kernel) fermat3 (evalModPow (d := 183) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime114 fermat3 (evalModPow (d := 183)) hp hpn
   have product0 : 4169018347391726478312667431146149278964795032194239586465459101424676070927092127 ∣ p-1 := factor0
   exact product0
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime119 : Nat.Prime 101745825697019260773923519755878567461315282017759829107608914364075275235254395622580447400994175578963163918967182013639660669771108475957692810857098847138903161308502419410142185759152435680068435915159402496058513611411689167650819 := by
-  refine prime_of_all_dvd_sub_one (F := 4117119743557509665194328719648014246254816124563349631402755300175542248302634052048904569932711464447400061861787183985631766659931679526667) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 4117119743557509665194328719648014246254816124563349631402755300175542248302634052048904569932711464447400061861787183985631766659931679526667) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (101745825697019260773923519755878567461315282017759829107608914364075275235254395622580447400994175578963163918967182013639660669771108475957692810857098847138903161308502419410142185759152435680068435915159402496058513611411689167650819 - 1) % 101745825697019260773923519755878567461315282017759829107608914364075275235254395622580447400994175578963163918967182013639660669771108475957692810857098847138903161308502419410142185759152435680068435915159402496058513611411689167650819 = 1 := evalModPow (d := 785) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (101745825697019260773923519755878567461315282017759829107608914364075275235254395622580447400994175578963163918967182013639660669771108475957692810857098847138903161308502419410142185759152435680068435915159402496058513611411689167650819 - 1) % 101745825697019260773923519755878567461315282017759829107608914364075275235254395622580447400994175578963163918967182013639660669771108475957692810857098847138903161308502419410142185759152435680068435915159402496058513611411689167650819 = 1 := evalModPow (d := 785)
   have factor0 : 92795427326706862163193643806041725736672663017751811620361610403349054728021467 ^ 1 ∣ p-1 :=
     pocklington_step (n := 101745825697019260773923519755878567461315282017759829107608914364075275235254395622580447400994175578963163918967182013639660669771108475957692810857098847138903161308502419410142185759152435680068435915159402496058513611411689167650819) (a := 2) (r := 56491261167300955508131541611088509982933977681477655445679435902249125301772307661963943007442266596732290744306964655826656591315333588505000568007075957033850825724526607247048790567406505610219758114955120679462259669325623925330695) (u := 95040333400223927825336820739932750504553236603064644747949181501427603798119778801935393201684332448896404942711735208989265359019476615626514712394651662304174656306466061037503797083347346928532409496733801020594119130976748972096780) (v := 52768241436529954093596346623633265803392605941588813871130299880295108780831531834252527592131867142236299656415170869865237411484385741876324943124025628771048336048902877520408321598849621806988955868006789529707094135666647674395501)
-      (by decide +kernel) certPrime113 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 519) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime113 fermat2 (evalModPow (d := 519)) hp hpn
   have product0 : 92795427326706862163193643806041725736672663017751811620361610403349054728021467 ∣ p-1 := factor0
   have factor1 : 44367700674110561467213850972770293767462491307345678065875601 ^ 1 ∣ p-1 :=
     pocklington_step (n := 101745825697019260773923519755878567461315282017759829107608914364075275235254395622580447400994175578963163918967182013639660669771108475957692810857098847138903161308502419410142185759152435680068435915159402496058513611411689167650819) (a := 2) (r := 23174260350401878906393410094908190858837120563648967331757200828144877951534088191529805869358666084039189585903195144421473024448704346583365076099285944510697927883097539929195628044980746716119565487080593256354367410767627144242750) (u := 48134040495252919877112031126433853838142868835662797409680229260582785621404283190345338471532261283604622435352510540406504928253066623201462250116717045882961465940604143249010411300881477199539350896687242045627045729586438333638826) (v := 10963307619866875000007916218306945373321802372989120689592135383849278501218586168909725151660080984934989308833848934490814512201584337027875573368181810562814196928500971147794120932903058256863591347657695743503081212515653150516267)
-      (by decide +kernel) certPrime105 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 580) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 92795427326706862163193643806041725736672663017751811620361610403349054728021467 44367700674110561467213850972770293767462491307345678065875601 := coprime_of_bezout (u := 35872451374138204718250795124735904708035674601565555210111489) (v := 75027540394088720168652415683116206559275425121320122219665692159057730886287162) (by decide +kernel)
+      certPrime105 fermat2 (evalModPow (d := 580)) hp hpn
+  have cop1 : Nat.Coprime 92795427326706862163193643806041725736672663017751811620361610403349054728021467 44367700674110561467213850972770293767462491307345678065875601 := coprime_of_bezout (u := 35872451374138204718250795124735904708035674601565555210111489) (v := 75027540394088720168652415683116206559275425121320122219665692159057730886287162)
   have product1 : 4117119743557509665194328719648014246254816124563349631402755300175542248302634052048904569932711464447400061861787183985631766659931679526667 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   exact product1
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime120 : Nat.Prime 13908976937465711096600078626398891812899776992581064189424841418012806069803436530898321493204542046513744141264739720678439654956272568290463281503027843811211021823392143699745652883624633068305241252378852532749105598230661075510635812896975954309914377965895883760737161220166774910038167424447676066270684312523561526010025345027 := by
-  refine prime_of_all_dvd_sub_one (F := 126451876805119252959661548967232013601866431183534308908427174011662073024932261126233275630388431500884665768427172907593022873289431612806891303891687570778305960728323476541491713906981621716831593952842244282430058291761) (by decide +kernel) (by decide +kernel) ?_
+  refine prime_of_all_dvd_sub_one (F := 126451876805119252959661548967232013601866431183534308908427174011662073024932261126233275630388431500884665768427172907593022873289431612806891303891687570778305960728323476541491713906981621716831593952842244282430058291761) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (13908976937465711096600078626398891812899776992581064189424841418012806069803436530898321493204542046513744141264739720678439654956272568290463281503027843811211021823392143699745652883624633068305241252378852532749105598230661075510635812896975954309914377965895883760737161220166774910038167424447676066270684312523561526010025345027 - 1) % 13908976937465711096600078626398891812899776992581064189424841418012806069803436530898321493204542046513744141264739720678439654956272568290463281503027843811211021823392143699745652883624633068305241252378852532749105598230661075510635812896975954309914377965895883760737161220166774910038167424447676066270684312523561526010025345027 = 1 := evalModPow (d := 1111) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (13908976937465711096600078626398891812899776992581064189424841418012806069803436530898321493204542046513744141264739720678439654956272568290463281503027843811211021823392143699745652883624633068305241252378852532749105598230661075510635812896975954309914377965895883760737161220166774910038167424447676066270684312523561526010025345027 - 1) % 13908976937465711096600078626398891812899776992581064189424841418012806069803436530898321493204542046513744141264739720678439654956272568290463281503027843811211021823392143699745652883624633068305241252378852532749105598230661075510635812896975954309914377965895883760737161220166774910038167424447676066270684312523561526010025345027 = 1 := evalModPow (d := 1111)
   have factor0 : 43766481000954324888777694411649304169704223360449059530193339488437339098752108371594939128395965955177514659691912507861357499166414817 ^ 1 ∣ p-1 :=
     pocklington_step (n := 13908976937465711096600078626398891812899776992581064189424841418012806069803436530898321493204542046513744141264739720678439654956272568290463281503027843811211021823392143699745652883624633068305241252378852532749105598230661075510635812896975954309914377965895883760737161220166774910038167424447676066270684312523561526010025345027) (a := 2) (r := 11151576495520225175866499632548209141437907054632446301303425327946656239581216045075592776883434224514527220029767837937505588135455221978326312484856284771981374426513575375625833120423487728038789576782093747126864269335870278898814480780134922840313852403862230365460453346371602760573885692052536377560380217731144678745537721671) (u := 7068177184731031908100198546289291826456079031624178829152442088964652246870977004408745375548763890744972785143759065703354458105194823254627403172643743830103374007036422311433278314054648486897783011829210932332886397008804971405790169357959161547017631998549809261368274637134204271069959998752772337957569247150250894115011399360) (v := 5666938619123237377453006942802281378199906479291381365441033355145014874133339010810454386094559372193491355878304753216447477262285671586841642285092521992377087981173658595131152898935197549972883515837132431233627239348015834510139513714707041986177390319416131158172102594835886091241974401484044912712826902022830800327842087637)
-      (by decide +kernel) certPrime118 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 657) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime118 fermat2 (evalModPow (d := 657)) hp hpn
   have product0 : 43766481000954324888777694411649304169704223360449059530193339488437339098752108371594939128395965955177514659691912507861357499166414817 ∣ p-1 := factor0
   have factor1 : 2889240211072989375512673181459500295640951834328894128226139921032517282281006227428433 ^ 1 ∣ p-1 :=
     pocklington_step (n := 13908976937465711096600078626398891812899776992581064189424841418012806069803436530898321493204542046513744141264739720678439654956272568290463281503027843811211021823392143699745652883624633068305241252378852532749105598230661075510635812896975954309914377965895883760737161220166774910038167424447676066270684312523561526010025345027) (a := 2) (r := 7430918623005182418515583027485739340355381694937419033250460074674749466846513029427788630510933488978536458873200777099964256314186141352335102313983482467714794239364801134037995970653246179854382379067630883161019559155418117140365942043254533674086466486981016982783470647104267827156393664716836665227546880402505310865124539698) (u := 1320295827828435410541449555668883820683828669845537772690591792975200283264737736249371157079272136337017513258215050908552188175818279274716365897093224953585425116766434484922810777552364331957108652146111843225608381685920529543223446808766690897501377651109636119903657399877398173709127400792213515317337609259512171031073202200) (v := 705372573338523527098734303233938604427768624610856594196269675670388287175137440423516680498493331115880301874635395846964900355317192346779829844256021441868181885805319109801956974852602897626584979812182881627431874700703754110334298844159159017981457990750394975927384127982334043017860655323713491486014581480554740493360406237)
-      (by decide +kernel) certPrime115 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 820) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 43766481000954324888777694411649304169704223360449059530193339488437339098752108371594939128395965955177514659691912507861357499166414817 2889240211072989375512673181459500295640951834328894128226139921032517282281006227428433 := coprime_of_bezout (u := 2660264163979542514006227466875745985522712218641986157647109633295148897633196782936604) (v := 40297930419254076813276201561708055584614541370972611616689380983518492880239453307993341728632117797843806224074943112604868258427520299) (by decide +kernel)
+      certPrime115 fermat2 (evalModPow (d := 820)) hp hpn
+  have cop1 : Nat.Coprime 43766481000954324888777694411649304169704223360449059530193339488437339098752108371594939128395965955177514659691912507861357499166414817 2889240211072989375512673181459500295640951834328894128226139921032517282281006227428433 := coprime_of_bezout (u := 2660264163979542514006227466875745985522712218641986157647109633295148897633196782936604) (v := 40297930419254076813276201561708055584614541370972611616689380983518492880239453307993341728632117797843806224074943112604868258427520299)
   have product1 : 126451876805119252959661548967232013601866431183534308908427174011662073024932261126233275630388431500884665768427172907593022873289431612806891303891687570778305960728323476541491713906981621716831593952842244282430058291761 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   exact product1
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 5000000 in
 private lemma certPrime121 : Nat.Prime 29392145799020915820360529950148658790971333173470597132227654062739616291644680034730482849702560509912216694758079047000246245398094216484503842717866321546017277221199943680176327461949451487085805309456252478664093558693475421170513158666359386616551679118889574095089825179039567782281258040824405166424107240700021377434209148110825999078639302784109824695476896212613634081852488010690884578129204889342821483040517575643751434792922414912394467695078935531662069192598956042024980981047457429185377388949433859975257289323374605954282310600673952044911495373010647749329399156163119321894151520259 := by
   refine cubicPrime (F := 20444390074939191007840126502819109129308568651949006242183041913679097082356552590915976160922501586342997576410360803400290004476996345839416198629645026028372474471379646911873341282619801524257812853563474802) (S := 19027763696753342491613645119532955159090297323293832766699848681326428338928722994097776482797114201308337077760417805765522699475662280060031515451357249970448432978144040681662237948569203453937954625359531203) (P := 70320666129279363798834439620255268218903612873401537437030044542596585393342710609935915751603363671966850330382216695574632112398761798339737112346041609858764624598357189985955963) (t := 2) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   intro p hp hpn
-  have fermat2 : 2 ^ (29392145799020915820360529950148658790971333173470597132227654062739616291644680034730482849702560509912216694758079047000246245398094216484503842717866321546017277221199943680176327461949451487085805309456252478664093558693475421170513158666359386616551679118889574095089825179039567782281258040824405166424107240700021377434209148110825999078639302784109824695476896212613634081852488010690884578129204889342821483040517575643751434792922414912394467695078935531662069192598956042024980981047457429185377388949433859975257289323374605954282310600673952044911495373010647749329399156163119321894151520259 - 1) % 29392145799020915820360529950148658790971333173470597132227654062739616291644680034730482849702560509912216694758079047000246245398094216484503842717866321546017277221199943680176327461949451487085805309456252478664093558693475421170513158666359386616551679118889574095089825179039567782281258040824405166424107240700021377434209148110825999078639302784109824695476896212613634081852488010690884578129204889342821483040517575643751434792922414912394467695078935531662069192598956042024980981047457429185377388949433859975257289323374605954282310600673952044911495373010647749329399156163119321894151520259 = 1 := evalModPow (d := 2009) (by decide +kernel) (by decide +kernel)
+  have fermat2 : 2 ^ (29392145799020915820360529950148658790971333173470597132227654062739616291644680034730482849702560509912216694758079047000246245398094216484503842717866321546017277221199943680176327461949451487085805309456252478664093558693475421170513158666359386616551679118889574095089825179039567782281258040824405166424107240700021377434209148110825999078639302784109824695476896212613634081852488010690884578129204889342821483040517575643751434792922414912394467695078935531662069192598956042024980981047457429185377388949433859975257289323374605954282310600673952044911495373010647749329399156163119321894151520259 - 1) % 29392145799020915820360529950148658790971333173470597132227654062739616291644680034730482849702560509912216694758079047000246245398094216484503842717866321546017277221199943680176327461949451487085805309456252478664093558693475421170513158666359386616551679118889574095089825179039567782281258040824405166424107240700021377434209148110825999078639302784109824695476896212613634081852488010690884578129204889342821483040517575643751434792922414912394467695078935531662069192598956042024980981047457429185377388949433859975257289323374605954282310600673952044911495373010647749329399156163119321894151520259 = 1 := evalModPow (d := 2009)
   have factor0 : 56377694445208154141927654613855613062927113955212040908548454699046039020893338370875013074480485757794923 ^ 1 ∣ p-1 :=
     pocklington_step (n := 29392145799020915820360529950148658790971333173470597132227654062739616291644680034730482849702560509912216694758079047000246245398094216484503842717866321546017277221199943680176327461949451487085805309456252478664093558693475421170513158666359386616551679118889574095089825179039567782281258040824405166424107240700021377434209148110825999078639302784109824695476896212613634081852488010690884578129204889342821483040517575643751434792922414912394467695078935531662069192598956042024980981047457429185377388949433859975257289323374605954282310600673952044911495373010647749329399156163119321894151520259) (a := 2) (r := 1441625551620946207457047248965470564389409402762599425351899271770152486754603572858292749407121294799521382886109218432483724841735885920951358771024074388875133195838728359133394904816598365487713957814579248102010938727242778940239768140272732049115017023904043303944787151704207238698653386395562539715004896670726405043813324961545705362881081240218020580890563808812339613362097391705622103753096981189750689463763295609245995676947875873602296241889696917032013083832737239149601214606532040530530249816043864749923789142830956448547370731158089349992504331483805366992267219257895847114418377784) (u := 20894149654554867941497326125550504800888459659703966097970092028120759756736666601015894183302634471538015356937106681711297368168485171009077596285583134356556800906351811431892683723626811323863147144470730381443650366524204592539608657308179498049666878587538194160623750372693796457132489610202256081004802907642174406083068641301950010498353652588746769487977290312887670569498142150752233942093429210608896532194821900913198063176326945603995410979461764852168550337761593364027957812534281022812862715597901282433970777304177816146722385920722086587462654750239068143077128143488422956377801572870) (v := 1024815956867009186935229203120017744836232750260080976914730176703489897481836640192175338003493279570083143387496164835586869427203095560347659558482503197534706283398077393483492060528814199542922667317741122058322458630238962224811625636495151140031031194920514057184085443510999651736600025256498634059321455110315422108197755803665720747396637259310015445845476651759025059372902565803142683335020355397949518735414576957882055238635971861276109970176323052636840712432776018598994798463127403506074330691965009394590772594493042356502338163565067563305831761311163432424658776575469249076569946051)
-      (by decide +kernel) certPrime116 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 1654) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
+      certPrime116 fermat2 (evalModPow (d := 1654)) hp hpn
   have product0 : 56377694445208154141927654613855613062927113955212040908548454699046039020893338370875013074480485757794923 ∣ p-1 := factor0
   have factor1 : 20493495920905043950407650450918171260318303154708405513 ^ 1 ∣ p-1 :=
     pocklington_step (n := 29392145799020915820360529950148658790971333173470597132227654062739616291644680034730482849702560509912216694758079047000246245398094216484503842717866321546017277221199943680176327461949451487085805309456252478664093558693475421170513158666359386616551679118889574095089825179039567782281258040824405166424107240700021377434209148110825999078639302784109824695476896212613634081852488010690884578129204889342821483040517575643751434792922414912394467695078935531662069192598956042024980981047457429185377388949433859975257289323374605954282310600673952044911495373010647749329399156163119321894151520259) (a := 2) (r := 8435892936387385179319295601882251813105136151422319521059317123109426183261715351528212396734815309247116230718475785277411449802991529425966912577832823498923356340632358444596595496884512550087830013484921554078832159027958823524074148566893340105104496429580549858459445737708769513591495662908655896163652580586219213100312254320393270627519767109889378719782650534773687170600683422352282634918296269596348348753120073071116748390371006048132327708496267100787110965866603156572759480030280786823689127865267082759785407102566324695435146972914063018219807828325271000001972757446067937091582982484) (u := 22757483286861533082765019282176132321777413081718744133238300862912288408386542906189767930627806977086918384614556102659731410509770413330993972024646603765004260848424014341330093632434456553067183528544179748887781163357411735686599038273099255112911115265451414001132513769090917704733324632730604303414249700088506752532015212670763268385748636606230947520006959159628003862383425242201522928041514151663128751188696245653396265583956410922043494101143281884688205771264649375197230416382666628929398701063293957518479379920931283822561446085441326279044830017047692068139317738055022356013711269915) (v := 6531666446618682449905741903201152709663969449098548961273846184869403937878327687999651927925404489058282654623046039781340531901977810066986392563175097384099940036736428519671533883302228024434350528168001882583045122914658046597735588950457022139788684107155297076404056552630561123986991545025757445454301187662660290561726827812841315468194273918083216176430716009049659667933462488647519504168552979254329509610667996971585040691459339634568406523150369536242767418963996159893433515525487959379858072985861914814122728888247359572171316319399284653954241223408041841617438562619990583486559697216)
-      (by decide +kernel) certPrime104 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 1825) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop1 : Nat.Coprime 56377694445208154141927654613855613062927113955212040908548454699046039020893338370875013074480485757794923 20493495920905043950407650450918171260318303154708405513 := coprime_of_bezout (u := 1074359182072737949807042753) (v := 2955566679549013542297149911198397867886749769743320614609755429233124809255386) (by decide +kernel)
+      certPrime104 fermat2 (evalModPow (d := 1825)) hp hpn
+  have cop1 : Nat.Coprime 56377694445208154141927654613855613062927113955212040908548454699046039020893338370875013074480485757794923 20493495920905043950407650450918171260318303154708405513 := coprime_of_bezout (u := 1074359182072737949807042753) (v := 2955566679549013542297149911198397867886749769743320614609755429233124809255386)
   have product1 : 1155376051142904261753892129723354230062378263993303232441221485043851055318416425942907969362355972577059823664520523378614464310612642696580239797827048176610499 ∣ p-1 := cop1.mul_dvd_of_dvd_of_dvd product0 factor1
   have factor2 : 4340301546362831119363 ^ 1 ∣ p-1 :=
     pocklington_step (n := 29392145799020915820360529950148658790971333173470597132227654062739616291644680034730482849702560509912216694758079047000246245398094216484503842717866321546017277221199943680176327461949451487085805309456252478664093558693475421170513158666359386616551679118889574095089825179039567782281258040824405166424107240700021377434209148110825999078639302784109824695476896212613634081852488010690884578129204889342821483040517575643751434792922414912394467695078935531662069192598956042024980981047457429185377388949433859975257289323374605954282310600673952044911495373010647749329399156163119321894151520259) (a := 2) (r := 17634439250482862941618659688439874220070103199513121254120781701904362095350875268997577054658529471582439405654112076360244020771209297087665815634057374727552989736563816433621309427125128260367394540621105354201108400246397906769471711980990196894803550981482943557673006551698126887012141781076510014981182456734382591167988305339440467743744618428843398412734389589309861857469190102355344029545280802780755046287427298236756075793914883422397320276668143799489089979810527818210419977714968983668814007229378570852706125106251239123647974890084877259321397885100239407688813376462139560936851396348) (u := 2955746628310978633977961578222175826613091866082665483031425851273666951906802745874299914960352158343044519182952331627535796629012638831611894922744119259192735677538699187222497883019053594695267884513812085947822077424497792417655014913635946275187428761379108692210640421500524147950624157974164000901721894618696614843786930151957579824822625928665044900862669417622270875758406688624329408078930723544823278969479522871487152375194987361796855238979407379950436445832520890643309353317072463586697691259338526381408966376925219027299947746685241037867243511383923125966887503183829808401083045242) (v := 1773362676994674362372229687254741970355443477195241456577889813513085047379442606828089701506334801988816891293304983893533574643733171141469549281376125806641769178432977168709514181470373592978523074956641204588005567407311470393548431035464717566210587401736432344090184291710133398835241676434808887780719983100097849665809094292274721869444845772067312613601855489161561697423933374512582398461710759714769848439599045474903904208269248345139087118035885350283132091509109309162019190300878821667495366781659320965930215875888464232109360612500572532942980816825932530226733462334711054848666753247)
-      (by decide +kernel) certPrime90 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 1937) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop2 : Nat.Coprime 1155376051142904261753892129723354230062378263993303232441221485043851055318416425942907969362355972577059823664520523378614464310612642696580239797827048176610499 4340301546362831119363 := coprime_of_bezout (u := 623835163204443913852) (v := 166063163982520843637811695260930125629854005873366075783522876660135357695289547705571499826222319194993646861373185586280286820036746411063136923468409231234769) (by decide +kernel)
+      certPrime90 fermat2 (evalModPow (d := 1937)) hp hpn
+  have cop2 : Nat.Coprime 1155376051142904261753892129723354230062378263993303232441221485043851055318416425942907969362355972577059823664520523378614464310612642696580239797827048176610499 4340301546362831119363 := coprime_of_bezout (u := 623835163204443913852) (v := 166063163982520843637811695260930125629854005873366075783522876660135357695289547705571499826222319194993646861373185586280286820036746411063136923468409231234769)
   have product2 : 5014680461406128820141789370922414748094860674463423884250041895826777179713719977333227833372585353233583283670608960564542880871463174044955022977459239819551578554529169467427992137 ∣ p-1 := cop2.mul_dvd_of_dvd_of_dvd product1 factor2
   have factor3 : 219256122131 ^ 1 ∣ p-1 :=
     pocklington_step (n := 29392145799020915820360529950148658790971333173470597132227654062739616291644680034730482849702560509912216694758079047000246245398094216484503842717866321546017277221199943680176327461949451487085805309456252478664093558693475421170513158666359386616551679118889574095089825179039567782281258040824405166424107240700021377434209148110825999078639302784109824695476896212613634081852488010690884578129204889342821483040517575643751434792922414912394467695078935531662069192598956042024980981047457429185377388949433859975257289323374605954282310600673952044911495373010647749329399156163119321894151520259) (a := 2) (r := 6217680253633683185046488846187729112322229654351786987569528560018523323624800710154870783760065139566607189592064344347110784115154189281317105181488221737694999594778812229339821602130801220882511096436670599746385719425907478711105365755575347856509669868736577406022704922429385596033750133946963929507614317488225021502689189378342664841689967962545925516043380166229889699378780552243690508776380368097860570063569362065070321517279448253529846644126083046538402665649444985053318056586060815473303480744096227439305495736489121044336369794449683100245414700979871837336849617279588913177849278273) (u := 5347930048711328732858544336294954891441051379581518921011513220298037090308656584501050827493194456106856545949382362681451038191714373563197799689397440681576753435356238252522631211388748865108193825636254789949104127634847283638010375481030098630420662466296902351265303043766875781054980797977483456677379338568332838530013116142351813651108025664752066245939543951503469740293777611507519586648369510662349169735289635652800894394865765178390485559668176977121502580192664092011595837481735751778067008955974376681209099316077620417908668329097391419515444167368593243175765107492605238289261991765) (v := 1131313082381154384704292503053364277465739531004603093299921052702176876130761644977565850877000095293113321590943088736713383246945651449159128265906629137258593627464769265763495919286004649702462767184085497608018337649738910037763133772197656427586462746455677106621455618959121206059601048110843313514603865895884421309767397204242799814306667696943908524173244000970360059624236161069463624122931111844391331813027792861212244026541352385804800320418986541605361677575747332332697219031639638476142247514572418451737161410584581494351043169924559646248330980302772224857823585891237821006687784981)
-      (by decide +kernel) certPrime73 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 1971) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop3 : Nat.Coprime 5014680461406128820141789370922414748094860674463423884250041895826777179713719977333227833372585353233583283670608960564542880871463174044955022977459239819551578554529169467427992137 219256122131 := coprime_of_bezout (u := 144295919526) (v := 3300240473446537611446363809521310715480956440379580381078004081186524773636511879111822160963447169874453211972797957708105658310617268297632755517107287012063885458715900508355351031) (by decide +kernel)
+      certPrime73 fermat2 (evalModPow (d := 1971)) hp hpn
+  have cop3 : Nat.Coprime 5014680461406128820141789370922414748094860674463423884250041895826777179713719977333227833372585353233583283670608960564542880871463174044955022977459239819551578554529169467427992137 219256122131 := coprime_of_bezout (u := 144295919526) (v := 3300240473446537611446363809521310715480956440379580381078004081186524773636511879111822160963447169874453211972797957708105658310617268297632755517107287012063885458715900508355351031)
   have product3 : 1099499391694001612580927103047842628133722371613581500057549593253262636535435122966508753518388091835804312215243056232682376596540113401069567802347714345950019309205688023952388070438179683947 ∣ p-1 := cop3.mul_dvd_of_dvd_of_dvd product2 factor3
   have factor4 : 73215361 ^ 1 ∣ p-1 :=
     pocklington_step (n := 29392145799020915820360529950148658790971333173470597132227654062739616291644680034730482849702560509912216694758079047000246245398094216484503842717866321546017277221199943680176327461949451487085805309456252478664093558693475421170513158666359386616551679118889574095089825179039567782281258040824405166424107240700021377434209148110825999078639302784109824695476896212613634081852488010690884578129204889342821483040517575643751434792922414912394467695078935531662069192598956042024980981047457429185377388949433859975257289323374605954282310600673952044911495373010647749329399156163119321894151520259) (a := 2) (r := 27669607196603404761161220830627702999434913457789490242259036833898899249665127280433174248159264865102606612222099902891735566560930812117463617618578415152976965267250289065588930231494968095157695184027390815846080182026834171971519998582248055783218677755205626475598662905289128366042679604228012526605516007239110354387481211705679241845134868068398859825189326307578019743911164967906757337276404329877845474621504386443927314768298998058347230197004104581466338523973129435816123238116530592502144469978164593838444658667064531405310763737837124014393178149465334162396411282905969685270223637804) (u := 25170812133607069553204325832702403854942695413433904916540724466231686874759881874095201462006496395003044403779706695876213099727816551195281222972525111910175389498375713340374409120020156912363119815356353896720895905536044659754329819241331581647383210185737542322050968110569011799147972931747911609728052577052807998118685520494374356572779854660285063102538936205527362746353749813395603568940048534258008412515162415392263911113867269800500192604461981450707948432462519710133593994147671768939316992014108206157590452834391608899178584020624101463993974958590295723011717703907720889150703758799) (v := 23695666499436272026969160156666336028733373025106627428505488126625606143199803275909954739882810583200256123443684333147181629884371870565026983345647879964223908504397463684798896987764068380992091246935735697621262029444652787488097591263175522039686036321507621028988504001979082346706407892201193100640752674385995771977670530301066207337000961724924262571937033369881535174920029413279913877172480754532496618167751362894642562758816916314789399052768387983219545123985835089163736134720502719074709128023122931379068318131757550859469436781838694153874415258781684554284553349308768185985318020844)
-      (by decide +kernel) certPrime62 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 1982) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop4 : Nat.Coprime 1099499391694001612580927103047842628133722371613581500057549593253262636535435122966508753518388091835804312215243056232682376596540113401069567802347714345950019309205688023952388070438179683947 73215361 := coprime_of_bezout (u := 57842221) (v := 868635842739749731607037570700267214003514740185695563637804043490481818337620608246280106703907825732565721282274199635869328704154051425215639887343870530711601242222144354905350043251835582926) (by decide +kernel)
+      certPrime62 fermat2 (evalModPow (d := 1982)) hp hpn
+  have cop4 : Nat.Coprime 1099499391694001612580927103047842628133722371613581500057549593253262636535435122966508753518388091835804312215243056232682376596540113401069567802347714345950019309205688023952388070438179683947 73215361 := coprime_of_bezout (u := 57842221) (v := 868635842739749731607037570700267214003514740185695563637804043490481818337620608246280106703907825732565721282274199635869328704154051425215639887343870530711601242222144354905350043251835582926)
   have product4 : 80500244882156729599694719564331998289999239711464522029635014245440788361753671820072329298508804281859565444195730064819140200853635753640246192762864553363609551680465071927050739389224753743045509867 ∣ p-1 := cop4.mul_dvd_of_dvd_of_dvd product3 factor4
   have factor5 : 247531 ^ 1 ∣ p-1 :=
     pocklington_step (n := 29392145799020915820360529950148658790971333173470597132227654062739616291644680034730482849702560509912216694758079047000246245398094216484503842717866321546017277221199943680176327461949451487085805309456252478664093558693475421170513158666359386616551679118889574095089825179039567782281258040824405166424107240700021377434209148110825999078639302784109824695476896212613634081852488010690884578129204889342821483040517575643751434792922414912394467695078935531662069192598956042024980981047457429185377388949433859975257289323374605954282310600673952044911495373010647749329399156163119321894151520259) (a := 2) (r := 8989751889918580198826813035728684300868329612776968802871439572003205339087059025955955167148998377674842093649859477785717369864938525692167832943019979120041367612930386632272877366510863346830297970670900156772559305927017778667164185443637363025800977853509683788000132232937633292173042924157947116825442241383364768966466466584745445071994564284921331597499475251664874951472825540644114049611078918056862405525358138606871759595495896093623384108475840054598261140886306941635441130108951916165259321333990287278715890840848752646690657122763087138198143564888777654830324884326896223446412853135) (u := 3543910548179129768668738585809776893984740984737455126992352890933816268618881419011709686506727994647787314208858450445029949228309498149509579871018557428540281665215919702240378849749664425588084026118272922500379740481499751624784933772836725933882855692278071860849879412822537826869367555051424341415626490132247976949128235748365163475944129681707487980530115796640000204676449406612131848273192913329036436419054925866189272619255657892440530516150803224411757820904444089651943652015618369500057879912651463348854793189457123120319495406157563068571596673103891367756283649650447478747081352084) (v := 1083924826926279640807944065684631359849148664253183355186994445008093170260145935948624445915170941440108668377474535520146533282746058446277973903019632142217768287277982699022546885486768941740760665852882435858168198589790462784271439300066792096859100312034222314157657919392948208247457541018734168286024373172907680746811112796461582725640643607326641712087572430544544938667003434563795606967333339838873584314747086947436035751876568980561567844092108915618457083070957982630207793128232020664324314190663454086418833140593437262227906576827200095982195230059982725595196167759594920570049924445)
-      (by decide +kernel) certPrime42 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 1991) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop5 : Nat.Coprime 80500244882156729599694719564331998289999239711464522029635014245440788361753671820072329298508804281859565444195730064819140200853635753640246192762864553363609551680465071927050739389224753743045509867 247531 := coprime_of_bezout (u := 11368) (v := 3697018893877363651782320485140552724954496030961490425170547696822502563704811685205417662698603759028887452357955405088106078847918568774748692969075567272937585124705701256273811382722596363893578405) (by decide +kernel)
+      certPrime42 fermat2 (evalModPow (d := 1991)) hp hpn
+  have cop5 : Nat.Coprime 80500244882156729599694719564331998289999239711464522029635014245440788361753671820072329298508804281859565444195730064819140200853635753640246192762864553363609551680465071927050739389224753743045509867 247531 := coprime_of_bezout (u := 11368) (v := 3697018893877363651782320485140552724954496030961490425170547696822502563704811685205417662698603759028887452357955405088106078847918568774748692969075567272937585124705701256273811382722596363893578405)
   have product5 : 19926306115925137434542033628478663868721801805018524602517584711188203783973248139294323743589182832692980093967213258674746593057501311734323780340784625758647635937017199719174796571754192518769798102888377 ∣ p-1 := cop5.mul_dvd_of_dvd_of_dvd product4 factor5
   have factor6 : 3 ^ 3 ∣ p-1 :=
     pocklington_step (n := 29392145799020915820360529950148658790971333173470597132227654062739616291644680034730482849702560509912216694758079047000246245398094216484503842717866321546017277221199943680176327461949451487085805309456252478664093558693475421170513158666359386616551679118889574095089825179039567782281258040824405166424107240700021377434209148110825999078639302784109824695476896212613634081852488010690884578129204889342821483040517575643751434792922414912394467695078935531662069192598956042024980981047457429185377388949433859975257289323374605954282310600673952044911495373010647749329399156163119321894151520259) (a := 2) (r := 14696072899510457910180264975074329395485666586735298566113827031369808145822340017365241424851280254956108347379039523500123122699047108242251921358933160773008638610599971840088163730974725743542902654728126239332046779346737710585256579333179693308275839559444787047544912589519783891140629020412202497491365045448625012843100649255268154626934714949366316847707378478222727046036444549475137033395952237097577337268512772850252862011337719579576636258941036289288836002451594652415649991554593690959231470102917061332098505471546829652789586683833659452883926194167982591226046357086464963301731205121) (u := 24493454832517429850300441625123882325809444311225497610189711718949680243037233362275402374752133758260180578965065872500205204498411847070419868931555267955014397684333286400146939551624542905904837757880210398886744632244562850975427632221966155513793065932407978412574854315866306485234381700687004333926985558883813039819842265025736614202994397800987719079574436719872725066507006494199172233663887476976962370617679984693667147455809841719202255608765256768565790525115091157886430983862592865532300232248461506197891120832858996070019115039396065560616853308287986885587383703800964334126907785218) (v := 12246727416258714925150220812561941162904722155612748805094855859474840121518616681137701187376066879130090289482532936250102602249205923535209934465777633977507198842166643200073469775812271452952418878940105199443372316122281425487713816110983077756896532966203989206287427157933153242617190850343502095529585633690751790014917861846080936341176418531586696623094660336532954204178670367207665070441401898843620015099051646537147860906968680962417296480550602153831063101017642771779181742790350579738269095814397529219337111091312436931383250339278602305665242077196209039928147501071236585692333430101)
-      (by decide +kernel) certPrime1 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 2007) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop6 : Nat.Coprime 19926306115925137434542033628478663868721801805018524602517584711188203783973248139294323743589182832692980093967213258674746593057501311734323780340784625758647635937017199719174796571754192518769798102888377 27 := coprime_of_bezout (u := 4) (v := 2952045350507427768080301278293135387958785452595336978150753290546400560588629353969529443494693752991552606513661223507369865638148342479159078569005129742021871990669214773211080973593213706484414533761241) (by decide +kernel)
+      certPrime1 fermat2 (evalModPow (d := 2007)) hp hpn
+  have cop6 : Nat.Coprime 19926306115925137434542033628478663868721801805018524602517584711188203783973248139294323743589182832692980093967213258674746593057501311734323780340784625758647635937017199719174796571754192518769798102888377 27 := coprime_of_bezout (u := 4) (v := 2952045350507427768080301278293135387958785452595336978150753290546400560588629353969529443494693752991552606513661223507369865638148342479159078569005129742021871990669214773211080973593213706484414533761241)
   have product6 : 538010265129978710732634907968923924455488648735500164267974787202081502167277699760946741076907936482710462537114757984218158012552535416826742069201184895483486170299464392417719507437363198006784548777986179 ∣ p-1 := cop6.mul_dvd_of_dvd_of_dvd product5 factor6
   have factor7 : 19 ^ 1 ∣ p-1 :=
     pocklington_step (n := 29392145799020915820360529950148658790971333173470597132227654062739616291644680034730482849702560509912216694758079047000246245398094216484503842717866321546017277221199943680176327461949451487085805309456252478664093558693475421170513158666359386616551679118889574095089825179039567782281258040824405166424107240700021377434209148110825999078639302784109824695476896212613634081852488010690884578129204889342821483040517575643751434792922414912394467695078935531662069192598956042024980981047457429185377388949433859975257289323374605954282310600673952044911495373010647749329399156163119321894151520259) (a := 2) (r := 13220594280759395902582527113687078220003989995821286510457923358722782529041733194329531760363735240257695322970134344071044039083002406994096095565862802801726857654889487825493102126653986362521705360865827985748463249626655545258521397519066373420674714560650677766231760966202963880018221039081717774599435830717754536101528950386358977096009874540035250958374308436005178279727773432031274534571486916610174673801349716133780582287046999557098904901356557406168923276752444989788473595746697343185161498022805981587760866073528500258923658836774095413904901484609037602951702810459970614652436230602) (u := 19330826068479991663206955143723850532183056699797988857406300245958492820983104565503648235680742529397556765389052128636878647609383477623053815865438946412880628210846920909397041685179407813775599896855331054060721237504029193585853760653972524818267021720671726528464612720799059032965546974783633062238712320124181812720869387712521798417314696845361117356798998422714070062368555649485793668538359858629944532177271236353327426116882603976807493769340487878399099087736874911260094883922198100530440950278955725997549879384203203697910951259237280386262279242309342184049419849721374898643138551128) (v := 8695010235415148326811817898461936758098235287356222018749670733413916954107129434380779994537969671148665931046740819073069803829472963052203828967347875442272931575632130715953744810416938412911249334887128146167620304998526354649065640012745398708460208934563390218211898553539071465972064628489655677701312946208903951421443661282305917352926556281155327915012667555429344393160526801751439330427498879139860756971965198447897476862170272633713882038627185313066811758289125479032696642764286577614529389278249197018373187274830464479234633836410130173728639646147145731472461943120423014451406293853)
-      (by decide +kernel) certPrime3 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 2004) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop7 : Nat.Coprime 538010265129978710732634907968923924455488648735500164267974787202081502167277699760946741076907936482710462537114757984218158012552535416826742069201184895483486170299464392417719507437363198006784548777986179 19 := coprime_of_bezout (u := 12) (v := 339795956924197080462716783980373004919255988675052735327141970864472527684596441954282152259099749357501344760283005042664099797401601315890573938442853618200096528610188037316454425749913598741127083438728113) (by decide +kernel)
+      certPrime3 fermat2 (evalModPow (d := 2004)) hp hpn
+  have cop7 : Nat.Coprime 538010265129978710732634907968923924455488648735500164267974787202081502167277699760946741076907936482710462537114757984218158012552535416826742069201184895483486170299464392417719507437363198006784548777986179 19 := coprime_of_bezout (u := 12) (v := 339795956924197080462716783980373004919255988675052735327141970864472527684596441954282152259099749357501344760283005042664099797401601315890573938442853618200096528610188037316454425749913598741127083438728113)
   have product7 : 10222195037469595503920063251409554564654284325974503121091520956839548541178276295457988080461250793171498788205180401700145002238498172919708099314822513014186237235689823455936670641309900762128906426781737401 ∣ p-1 := cop7.mul_dvd_of_dvd_of_dvd product6 factor7
   have factor8 : 2 ^ 1 ∣ p-1 :=
     pocklington_step (n := 29392145799020915820360529950148658790971333173470597132227654062739616291644680034730482849702560509912216694758079047000246245398094216484503842717866321546017277221199943680176327461949451487085805309456252478664093558693475421170513158666359386616551679118889574095089825179039567782281258040824405166424107240700021377434209148110825999078639302784109824695476896212613634081852488010690884578129204889342821483040517575643751434792922414912394467695078935531662069192598956042024980981047457429185377388949433859975257289323374605954282310600673952044911495373010647749329399156163119321894151520259) (a := 2) (r := 29392145799020915820360529950148658790971333173470597132227654062739616291644680034730482849702560509912216694758079047000246245398094216484503842717866321546017277221199943680176327461949451487085805309456252478664093558693475421170513158666359386616551679118889574095089825179039567782281258040824405166424107240700021377434209148110825999078639302784109824695476896212613634081852488010690884578129204889342821483040517575643751434792922414912394467695078935531662069192598956042024980981047457429185377388949433859975257289323374605954282310600673952044911495373010647749329399156163119321894151520258) (u := 14696072899510457910180264975074329395485666586735298566113827031369808145822340017365241424851280254956108347379039523500123122699047108242251921358933160773008638610599971840088163730974725743542902654728126239332046779346737710585256579333179693308275839559444787047544912589519783891140629020412202583212053620350010688717104574055412999539319651392054912347738448106306817040926244005345442289064602444671410741520258787821875717396461207456197233847539467765831034596299478021012490490523728714592688694474716929987628644661687302977141155300336976022455747686505323874664699578081559660947075760129) (v := 14696072899510457910180264975074329395485666586735298566113827031369808145822340017365241424851280254956108347379039523500123122699047108242251921358933160773008638610599971840088163730974725743542902654728126239332046779346737710585256579333179693308275839559444787047544912589519783891140629020412202583212053620350010688717104574055412999539319651392054912347738448106306817040926244005345442289064602444671410741520258787821875717396461207456197233847539467765831034596299478021012490490523728714592688694474716929987628644661687302977141155300336976022455747686505323874664699578081559660947075760128)
-      (by decide +kernel) certPrime0 (by decide +kernel) (by decide +kernel) fermat2 (evalModPow (d := 2008) (by decide +kernel) (by decide +kernel)) (by decide +kernel) (by decide +kernel) hp hpn
-  have cop8 : Nat.Coprime 10222195037469595503920063251409554564654284325974503121091520956839548541178276295457988080461250793171498788205180401700145002238498172919708099314822513014186237235689823455936670641309900762128906426781737401 2 := coprime_of_bezout (u := 1) (v := 5111097518734797751960031625704777282327142162987251560545760478419774270589138147728994040230625396585749394102590200850072501119249086459854049657411256507093118617844911727968335320654950381064453213390868700) (by decide +kernel)
+      certPrime0 fermat2 (evalModPow (d := 2008)) hp hpn
+  have cop8 : Nat.Coprime 10222195037469595503920063251409554564654284325974503121091520956839548541178276295457988080461250793171498788205180401700145002238498172919708099314822513014186237235689823455936670641309900762128906426781737401 2 := coprime_of_bezout (u := 1) (v := 5111097518734797751960031625704777282327142162987251560545760478419774270589138147728994040230625396585749394102590200850072501119249086459854049657411256507093118617844911727968335320654950381064453213390868700)
   have product8 : 20444390074939191007840126502819109129308568651949006242183041913679097082356552590915976160922501586342997576410360803400290004476996345839416198629645026028372474471379646911873341282619801524257812853563474802 ∣ p-1 := cop8.mul_dvd_of_dvd_of_dvd product7 factor8
   exact product8
 
@@ -1944,8 +1781,6 @@ private lemma checkWitTile_13_0 : checkTree checkWit 13 0 = true := bothTrue che
 private lemma checkWitTile_13_1 : checkTree checkWit 13 8192 = true := bothTrue checkWitTile_12_2 checkWitTile_12_3
 private lemma checkWit_all : checkTree checkWit 14 0 = true := bothTrue checkWitTile_13_0 checkWitTile_13_1
 
-
-set_option maxRecDepth 50000 in
 private lemma prime_eVal (i : ℕ) (hi : i < 5) : (2 ^ eVal i + 3).Prime := by
   interval_cases i
   · have h : 2 ^ eVal 0 + 3 = 431359146674410236714672241392314090778194310760649159697657763987459 := by decide +kernel

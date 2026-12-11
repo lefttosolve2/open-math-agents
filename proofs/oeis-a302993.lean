@@ -1,4 +1,8 @@
 import OMAStatements.S_oeis_a302993
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 50000 in
+section
 
 -- This proof was authored by AI (gpt-6.2-astra in Codex CLI).
 -- Air-crypto's Left to Solve note 711755 supplied the finite-model strategy
@@ -164,28 +168,9 @@ def advance (upper : Bool) (bound score power : Nat) : Nat :=
   if power = 1 then score else
     min bound (score + (if upper then (score + power - 1)/power else score/power))
 
-/-- Condition on having reached this exponent. Beyond the cutoff the score increment
-is between zero and one grid unit, including rounding. -/
-def conditional (upper : Bool) (bound p score : Nat) (row : Array Nat) :
-    Nat → Nat → Nat
-  | 0, _ => row[min bound (score + if upper then 1 else 0)]!
-  | fuel+1, power =>
-    if bound < power then row[min bound (score + if upper then 1 else 0)]!
-    else ((p-1)*row[advance upper bound score power]! +
-      conditional upper bound p score row fuel (p*power))/p
-
-def step (upper : Bool) (bound p : Nat) (row : Array Nat) : Array Nat :=
-  Array.ofFn fun j : Fin (bound+1) =>
-    conditional upper bound p j.val row (bound.log2+1) 1
-
 def terminal (upper : Bool) (bound : Nat) : Array Nat :=
   Array.ofFn fun j : Fin (bound+1) =>
     if (if upper then j.val < bound else j.val = bound) then massScale else 0
-
-def gridBound (upper : Bool) (scale cutoff : Nat) : Nat :=
-  let b := cap upper scale
-  let primes := ((List.range (cutoff+1)).filter Nat.Prime)
-  (primes.foldr (step upper b) (terminal upper b))[scale]!
 
 end UnitaryGrid
 
@@ -208,28 +193,6 @@ theorem conditional_round_down {p m x y : ℕ} (hp : 0 < p) {a b : ℝ}
 end UnitaryGrid
 
 namespace UnitaryGrid
-
-/-- Backward induction for the geometric valuation law. The continuation function gives
-the true scaled probability at the current prime power, conditional on reaching it. -/
-theorem conditional_sound (upper : Bool) (bound p score : ℕ) (row : Array ℕ)
-    (hp : 0 < p) (V : ℕ → ℝ) (W : ℕ → ℝ)
-    (hsplit : ∀ t, V t = (1-1/(p:ℝ))*W t+(1/(p:ℝ))*V (p*t))
-    (hrow : ∀ t, t ≤ bound → (row[advance upper bound score t]! : ℝ) ≤ massScale * W t)
-    (htail : ∀ t, bound < t →
-      (row[min bound (score + if upper then 1 else 0)]! : ℝ) ≤ massScale * V t)
-    (fuel power : ℕ) (hreach : bound < p^fuel*power) :
-    (conditional upper bound p score row fuel power : ℝ) ≤ massScale * V power := by
-  induction fuel generalizing power with
-  | zero =>
-    exact htail power (by simpa using hreach)
-  | succ fuel ih =>
-    rw [conditional]
-    split
-    · exact htail power (by assumption)
-    · have hnext : bound < p^fuel*(p*power) := by
-        simpa [pow_succ,Nat.mul_assoc] using hreach
-      exact (conditional_round_down hp (hrow power (by omega))
-        (ih (p*power) hnext)).trans_eq (by rw [← hsplit])
 
 end UnitaryGrid
 
@@ -391,86 +354,6 @@ theorem valuationSet_density {s : Finset ℕ} (e : ℕ → ℕ) (hs : ∀ p ∈ 
       rw [pow_succ]
       field_simp
 
-theorem joint_valuation_density (s : Finset ℕ) (e : ℕ → ℕ) (hs : ∀ p ∈ s, p.Prime) :
-    Tendsto (fun N : ℕ => (((Finset.Ioc 0 N).filter (fun n =>
-      ∀ p ∈ s, n.factorization p = e p)).card : ℝ) / N) atTop
-      (𝓝 (∏ p ∈ s, (1 - 1/(p : ℝ)) / (p : ℝ)^e p)) := by
-  classical
-  simpa [valuationSet] using valuationSet_density e hs (m := 1) (by decide) (by simp)
-
-
-/-- A predicate on finitely many exponents bounded at each coordinate is a finite union
-of atoms of the joint geometric law. Its density is the sum of their masses. -/
-theorem finite_valuation_patterns_density (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime)
-    (T : Finset (s → ℕ)) :
-    Tendsto (fun N : ℕ => (((Finset.Ioc 0 N).filter (fun n =>
-      (fun p : s => n.factorization p.val) ∈ T)).card : ℝ) / N) atTop
-      (𝓝 (∑ a ∈ T, ∏ p : s, (1 - 1/(p.val : ℝ)) / (p.val : ℝ) ^ a p)) := by
-  classical
-  let val (n : ℕ) := fun p : s => n.factorization p.val
-  let freq (N : ℕ) (a : s → ℕ) := (((Finset.Ioc 0 N).filter (fun n => val n = a)).card : ℝ) / N
-  have atom (a : s → ℕ) : Tendsto (fun N => freq N a) atTop
-      (𝓝 (∏ p : s, (1 - 1/(p.val : ℝ)) / (p.val : ℝ)^a p)) := by
-    let ae (p : ℕ) := if h : p ∈ s then a ⟨p,h⟩ else 0
-    have hv (n : ℕ) : (∀ p ∈ s, n.factorization p = ae p) ↔ val n = a := by
-      constructor
-      · intro h; funext p; simpa [val,ae,p.prop] using h p p.prop
-      · intro h p hp
-        simpa [val,ae,hp] using congrFun h ⟨p,hp⟩
-    have h := joint_valuation_density s ae hs
-    simp_rw [hv] at h
-    convert h using 2
-    conv_rhs => rw [← Finset.prod_coe_sort]
-    apply Finset.prod_congr rfl
-    intro p hp
-    simp [ae,p.prop]
-  have h := tendsto_finsetSum T (fun a _ => atom a)
-  refine h.congr' (Filter.Eventually.of_forall (fun N => ?_))
-  let E := (Finset.Ioc 0 N).filter (fun n => val n ∈ T)
-  have hmaps : (E : Set ℕ).MapsTo val T := fun n hn => (Finset.mem_filter.mp hn).2
-  have hfib (a) (ha : a ∈ T) : E.filter (fun n => val n = a) =
-      (Finset.Ioc 0 N).filter (fun n => val n = a) := by
-    ext n
-    simp only [E,Finset.mem_filter]
-    constructor
-    · tauto
-    · rintro ⟨hn, hv⟩; exact ⟨⟨hn, hv ▸ ha⟩,hv⟩
-  change (∑ a ∈ T, freq N a) = (E.card : ℝ) / N
-  rw [Finset.card_eq_sum_card_fiberwise hmaps, Nat.cast_sum, Finset.sum_div]
-  exact Finset.sum_congr rfl (fun a ha => by simp [freq,hfib a ha])
-
-
-/-- A uniform truncation bound for unrestricted prime exponents. -/
-theorem valuation_tail_bound (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (K N : ℕ) :
-    ((((Finset.Ioc 0 N).filter (fun n => ∃ p ∈ s, K ≤ n.factorization p)).card : ℝ) / N) ≤
-      ∑ p ∈ s, 1 / (p : ℝ)^K := by
-  classical
-  let P (p : ℕ) := (Finset.Ioc 0 N).filter (fun n => p^K ∣ n)
-  have he : (Finset.Ioc 0 N).filter (fun n => ∃ p ∈ s, K ≤ n.factorization p) = s.biUnion P := by
-    ext n
-    simp only [P, Finset.mem_filter, Finset.mem_biUnion, Finset.mem_Ioc]
-    constructor
-    · rintro ⟨hn,p,hp,hv⟩
-      exact ⟨p,hp,hn,((hs p hp).pow_dvd_iff_le_factorization hn.1.ne').mpr hv⟩
-    · rintro ⟨p,hp,hn,hv⟩
-      exact ⟨hn,p,hp,((hs p hp).pow_dvd_iff_le_factorization hn.1.ne').mp hv⟩
-  rw [he]
-  calc
-    _ ≤ ((∑ p ∈ s, (P p).card : ℕ) : ℝ) / N := by gcongr; exact Finset.card_biUnion_le
-    _ = ∑ p ∈ s, ((N / p^K : ℕ) : ℝ) / N := by
-      simp [P, Nat.Ioc_filter_dvd_card_eq_div, Finset.sum_div]
-    _ ≤ _ := by
-      apply Finset.sum_le_sum
-      intro p hp
-      by_cases hN : N = 0
-      · simp [hN]
-      · have ha : ((N / p^K : ℕ) : ℝ) ≤ (N : ℝ) / (p^K : ℕ) := Nat.cast_div_le
-        push_cast at ha
-        have hN' : 0 < (N : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hN
-        calc
-          _ ≤ ((N : ℝ)/p^K)/N := div_le_div_of_nonneg_right ha hN'.le
-          _ = 1/(p : ℝ)^K := by field_simp
-
 end InfinitaryDensity
 
 namespace InfinitaryDensity
@@ -594,12 +477,6 @@ theorem exponentEvent_density (s : Finset ℕ) (A : ℕ → Set ℕ) (hs : ∀ p
       dsimp [U,G,localMass]
       ring
 
-
-/-- A little-endian list of binary digit restrictions. A missing bit constraint accepts either value. -/
-def exponentMatches : List (Option Bool) → ℕ → Prop
-  | [], _ => True
-  | o :: w, n => (o = none ∨ o = some (decide (n % 2 = 1))) ∧ exponentMatches w (n / 2)
-
 /-- The probability of each accepted outcome of a bit with odds x. -/
 noncomputable def acceptedWeight (o : Option Bool) (b : Bool) (x : ℝ) : ℝ :=
   if o = none ∨ o = some b then (if b then x else 1)/(1+x) else 0
@@ -607,87 +484,6 @@ noncomputable def acceptedWeight (o : Option Bool) (b : Bool) (x : ℝ) : ℝ :=
 noncomputable def wordProbability : List (Option Bool) → ℝ → ℝ
   | [], _ => 1
   | o :: w, x => (acceptedWeight o false x + acceptedWeight o true x) * wordProbability w (x^2)
-
-open Classical in
-theorem word_hasSum (w : List (Option Bool)) {x : ℝ} (hx0 : 0 ≤ x) (hx : x < 1) :
-    HasSum (fun n : ℕ => if exponentMatches w n then (1-x)*x^n else 0) (wordProbability w x) := by
-  induction w generalizing x with
-  | nil =>
-    have h := (hasSum_geometric_of_lt_one hx0 hx).mul_left (1-x)
-    simpa [exponentMatches,wordProbability,ne_of_gt (sub_pos.mpr hx)] using h
-  | cons o w ih =>
-    have hx2 : x^2 < 1 := by nlinarith [mul_pos (sub_pos.mpr hx) (by linarith : 0 < 1+x)]
-    have h := ih (sq_nonneg x) hx2
-    let f (n : ℕ) := if exponentMatches (o :: w) n then (1-x)*x^n else 0
-    have hEven : HasSum (fun k => f (2*k))
-        (acceptedWeight o false x * wordProbability w (x^2)) := by
-      have heq : (fun k : ℕ => f (2*k)) = fun k : ℕ => acceptedWeight o false x *
-          (if exponentMatches w k then (1-x^2)*(x^2)^k else 0) := by
-        funext k
-        have hh : 2*k/2 = k := by omega
-        have hmod : 2*k%2 = 0 := by omega
-        by_cases ho : o = none ∨ o = some false <;> by_cases hw : exponentMatches w k <;>
-          simp [f,exponentMatches,acceptedWeight,hmod,hh,ho,hw,pow_mul]
-        have hxpos : 0 < 1+x := by linarith
-        field_simp
-        ring
-      rw [heq]
-      exact h.mul_left _
-    have hOdd : HasSum (fun k => f (2*k+1))
-        (acceptedWeight o true x * wordProbability w (x^2)) := by
-      have heq : (fun k : ℕ => f (2*k+1)) = fun k : ℕ => acceptedWeight o true x *
-          (if exponentMatches w k then (1-x^2)*(x^2)^k else 0) := by
-        funext k
-        have hh : (2*k+1)/2 = k := by omega
-        have hmod : (2*k+1)%2 = 1 := by omega
-        by_cases ho : o = none ∨ o = some true <;> by_cases hw : exponentMatches w k <;>
-          simp [f,exponentMatches,acceptedWeight,hmod,hh,ho,hw,pow_add,pow_mul]
-        have hxpos : 0 < 1+x := by linarith
-        field_simp
-        ring
-      rw [heq]
-      exact h.mul_left _
-    simpa [f,wordProbability,add_mul] using hEven.even_add_odd hOdd
-
-theorem finite_exponent_bits_density (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime)
-    (words : ℕ → List (Option Bool)) :
-    Tendsto (fun N : ℕ => ((exponentEvent N 1 s (fun p => {a | exponentMatches (words p) a})).card : ℝ) / N)
-      atTop (𝓝 (∏ p ∈ s, wordProbability (words p) (p:ℝ)⁻¹)) := by
-  classical
-  have h := exponentEvent_density s (fun p => {a | exponentMatches (words p) a}) hs
-    (m := 1) (by decide) (by simp)
-  simp only [Nat.cast_one, inv_one, one_mul] at h
-  convert h using 2
-  apply Finset.prod_congr rfl
-  intro p hp
-  have hlt : 1 < (p:ℝ) := by exact_mod_cast (hs p hp).one_lt
-  exact (word_hasSum (words p) (x := (p:ℝ)⁻¹) (by positivity) (inv_lt_one_of_one_lt₀ hlt)).tsum_eq.symm
-
-
-theorem exponentMatches_iff_testBit (w : List (Option Bool)) (n : ℕ) :
-    exponentMatches w n ↔ ∀ j b, w[j]? = some (some b) → n.testBit j = b := by
-  induction w generalizing n with
-  | nil => simp [exponentMatches]
-  | cons o w ih =>
-    rw [exponentMatches, ih]
-    constructor
-    · rintro ⟨ho,hw⟩ j b h
-      cases j with
-      | zero =>
-        simp only [List.getElem?_cons_zero, Option.some.injEq] at h
-        subst o
-        simpa [Nat.testBit_zero, eq_comm] using ho
-      | succ j =>
-        exact (Nat.testBit_succ n j).trans (hw j b (by simpa using h))
-    · intro h
-      constructor
-      · cases o with
-        | none => simp
-        | some b =>
-          have hh := h 0 b (by simp)
-          simpa [Nat.testBit_zero,eq_comm] using hh
-      · intro j b hj
-        exact (Nat.testBit_succ n j).symm.trans (h (j+1) b (by simpa using hj))
 
 @[simp] theorem wordProbability_unconstrained (w : List (Option Bool)) {x : ℝ} (hx : 0 ≤ x) :
     wordProbability (none :: w) x = wordProbability w (x^2) := by
@@ -702,51 +498,6 @@ theorem exponentMatches_iff_testBit (w : List (Option Bool)) (n : ℕ) :
 @[simp] theorem wordProbability_true (w : List (Option Bool)) (x : ℝ) :
     wordProbability (some true :: w) x = (x/(1+x)) * wordProbability w (x^2) := by
   simp [wordProbability,acceptedWeight]
-
-open Classical in
-/-- A disjoint finite union of binary configurations has the sum of the product probabilities.
-In particular, on any fixed finite list of bits, a Boolean event is the disjoint union of
-its accepted complete configurations. -/
-theorem finite_binary_events_density {ι : Type*} (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime)
-    (T : Finset ι) (words : ι → ℕ → List (Option Bool))
-    (exclusive : ∀ i ∈ T, ∀ j ∈ T, i ≠ j → ∀ n : ℕ,
-      (∀ p ∈ s, exponentMatches (words i p) (n.factorization p)) →
-      ¬ (∀ p ∈ s, exponentMatches (words j p) (n.factorization p))) :
-    Tendsto (fun N : ℕ => (((Finset.Ioc 0 N).filter (fun n =>
-      ∃ i ∈ T, ∀ p ∈ s, exponentMatches (words i p) (n.factorization p))).card : ℝ) / N) atTop
-      (𝓝 (∑ i ∈ T, ∏ p ∈ s, wordProbability (words i p) (p:ℝ)⁻¹)) := by
-  classical
-  let E (N : ℕ) (i : ι) := exponentEvent N 1 s (fun p => {a | exponentMatches (words i p) a})
-  have hd (N : ℕ) : (T : Set ι).PairwiseDisjoint (E N) := by
-    intro i hi j hj hij
-    apply Finset.disjoint_left.mpr
-    intro n hni hnj
-    have hi' := (Finset.mem_filter.mp hni).2.2
-    have hj' := (Finset.mem_filter.mp hnj).2.2
-    exact exclusive i hi j hj hij n hi' hj'
-  have he (N : ℕ) : (Finset.Ioc 0 N).filter (fun n =>
-      ∃ i ∈ T, ∀ p ∈ s, exponentMatches (words i p) (n.factorization p)) = T.biUnion (E N) := by
-    ext n
-    simp only [E,exponentEvent,Finset.mem_biUnion,Finset.mem_filter,one_dvd,true_and,Set.mem_ofPred_eq]
-    aesop
-  have h := tendsto_finsetSum T (fun i _ => finite_exponent_bits_density s hs (words i))
-  refine h.congr' (Filter.Eventually.of_forall (fun N => ?_))
-  refine Eq.trans ?_ (congrArg (fun b : Finset ℕ => (b.card : ℝ) / N) (he N).symm)
-  rw [Finset.card_biUnion (hd N), Nat.cast_sum, Finset.sum_div]
-
-
-/-- The coordinate-wise factorization. Bit position j has odds x^(2^j). -/
-theorem wordProbability_eq_prod (w : List (Option Bool)) (x : ℝ) :
-    wordProbability w x = ∏ j ∈ Finset.range w.length,
-      (acceptedWeight (w.getD j none) false (x ^ (2 ^ j)) +
-       acceptedWeight (w.getD j none) true (x ^ (2 ^ j))) := by
-  induction w generalizing x with
-  | nil => simp [wordProbability]
-  | cons o w ih =>
-    rw [wordProbability, ih, List.length_cons, Finset.prod_range_succ']
-    have hh (j : ℕ) : (x^2)^(2^j) = x^(2^(j+1)) := by
-      rw [← pow_mul, Nat.pow_succ, mul_comm 2]
-    simp [hh,mul_comm]
 
 end InfinitaryDensity
 
@@ -1133,14 +884,6 @@ end UnitaryDensity
 
 namespace InfinitaryDensity
 
-/-- The same predicate as the registered A307820 statement. -/
-def infDiv (d k : ℕ) : Prop :=
-  d ∣ k ∧ ∀ p : ℕ, (d.factorization p &&& k.factorization p) = d.factorization p
-
-/-- The sum in the registered A307820 statement. -/
-noncomputable def sigmaInf (k : ℕ) : ℕ := by
-  classical exact ∑ d ∈ k.divisors.filter (fun d => infDiv d k), d
-
 def bitSet (n : ℕ) : Finset ℕ := n.bitIndices.toFinset
 
 def bitValue (s : Finset ℕ) : ℕ := ∑ j ∈ s, 2 ^ j
@@ -1153,160 +896,6 @@ def bitValue (s : Finset ℕ) : ℕ := ∑ j ∈ s, 2 ^ j
     simpa [bitValue] using List.sum_toFinset (fun i : ℕ => 2 ^ i) (s.sort_nodup (· ≤ ·))
   rw [hs, bitSet, Nat.bitIndices_sum_map_two_pow s.sortedLT_sort]
   simp
-
-theorem and_eq_iff_bitSet_subset (a b : ℕ) : a &&& b = a ↔ bitSet a ⊆ bitSet b := by
-  constructor
-  · intro h i hi
-    have hab := congrArg (fun n : ℕ => n.testBit i) h
-    simp only [Nat.testBit_and] at hab
-    simp only [bitSet, List.mem_toFinset, Nat.mem_bitIndices] at hi ⊢
-    simp [hi] at hab
-    exact hab
-  · intro h
-    apply Nat.eq_of_testBit_eq
-    intro i
-    rw [Nat.testBit_and]
-    by_cases hi : a.testBit i = true
-    · have hb := h (x := i) (by simpa [bitSet] using hi)
-      simpa [bitSet, hi] using hb
-    · simp [Bool.eq_false_iff.mpr hi]
-
-theorem infDiv_prime_pow {p i e : ℕ} (hp : p.Prime) (hi : i ≤ e) :
-    infDiv (p ^ i) (p ^ e) ↔ i &&& e = i := by
-  constructor
-  · rintro ⟨_, h⟩
-    simpa [hp.factorization_pow] using h p
-  · intro h
-    refine ⟨pow_dvd_pow p hi, fun q => ?_⟩
-    by_cases he : q = p
-    · subst q
-      simpa [hp.factorization_pow] using h
-    · simp [hp.factorization_pow, Ne.symm he]
-
-theorem sigmaInf_prime_pow {p : ℕ} (hp : p.Prime) (e : ℕ) :
-    sigmaInf (p ^ e) = ∏ j ∈ bitSet e, (1 + p ^ (2 ^ j)) := by
-  classical
-  rw [sigmaInf, Finset.sum_filter, Nat.sum_divisors_prime_pow hp, Finset.prod_one_add]
-  calc
-    _ = ∑ i ∈ (Finset.range (e+1)).filter (fun i => i &&& e = i), p ^ i := by
-      rw [Finset.sum_filter]
-      apply Finset.sum_congr rfl
-      intro i hi
-      rw [infDiv_prime_pow hp (by simpa using hi)]
-      split_ifs <;> rfl
-    _ = _ := by
-      apply Finset.sum_bij (fun i _ => bitSet i)
-      · intro i hi
-        exact Finset.mem_powerset.mpr ((and_eq_iff_bitSet_subset i e).mp (Finset.mem_filter.mp hi).2)
-      · intro a ha b hb h
-        simpa using congrArg bitValue h
-      · intro s hs
-        have h : bitValue s &&& e = bitValue s :=
-          (and_eq_iff_bitSet_subset _ _).mpr (by simpa using Finset.mem_powerset.mp hs)
-        exact ⟨bitValue s, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by
-          have := Nat.and_le_right (n := bitValue s) (m := e); omega), h⟩, by simp⟩
-      · intro i hi
-        rw [Finset.prod_pow_eq_pow_sum]
-        exact congrArg (fun j => p ^ j) (bitValue_bitSet i).symm
-
-
-/-- On relatively prime factors the registered divisor predicate separates. -/
-theorem infDiv_mul_iff {a b m n : ℕ} (hmn : m.Coprime n) (hm : m ≠ 0) (hn : n ≠ 0)
-    (ha : a ∣ m) (hb : b ∣ n) :
-    infDiv (a*b) (m*n) ↔ infDiv a m ∧ infDiv b n := by
-  have ha0 : a ≠ 0 := fun he => hm (by simpa [he] using ha)
-  have hb0 : b ≠ 0 := fun he => hn (by simpa [he] using hb)
-  have atFactor (q : ℕ) :
-      ((a*b).factorization q &&& (m*n).factorization q = (a*b).factorization q) ↔
-      (a.factorization q &&& m.factorization q = a.factorization q) ∧
-      (b.factorization q &&& n.factorization q = b.factorization q) := by
-    rw [Nat.factorization_mul ha0 hb0, Nat.factorization_mul hm hn]
-    simp only [Finsupp.add_apply]
-    by_cases hq : q.Prime
-    · have disj : ¬ q ∣ m ∨ ¬ q ∣ n := by
-        by_contra! h
-        have hg := Nat.dvd_gcd h.1 h.2
-        rw [hmn.gcd_eq_one, Nat.dvd_one] at hg
-        exact hq.ne_one hg
-      rcases disj with h | h
-      · have h' : ¬ q ∣ a := fun hh => h (hh.trans ha)
-        simp [Nat.factorization_eq_zero_of_not_dvd h, Nat.factorization_eq_zero_of_not_dvd h']
-      · have h' : ¬ q ∣ b := fun hh => h (hh.trans hb)
-        simp [Nat.factorization_eq_zero_of_not_dvd h, Nat.factorization_eq_zero_of_not_dvd h']
-    · simp [Nat.factorization_eq_zero_of_not_prime _ hq]
-  simp only [infDiv, Nat.mul_dvd_mul ha hb, ha, hb, true_and]
-  exact ⟨fun h => ⟨fun q => ((atFactor q).mp (h q)).1, fun q => ((atFactor q).mp (h q)).2⟩,
-         fun h q => (atFactor q).mpr ⟨h.1 q, h.2 q⟩⟩
-
-noncomputable def infDivWeight (m d : ℕ) : ℕ := by
-  classical exact if infDiv d m then d else 0
-
-theorem sigmaInf_eq_sum (m : ℕ) : sigmaInf m = ∑ d ∈ m.divisors, infDivWeight m d := by
-  classical simp only [sigmaInf, Finset.sum_filter, infDivWeight]
-
-theorem sigmaInf_mul {m n : ℕ} (h : m.Coprime n) :
-    sigmaInf (m*n) = sigmaInf m * sigmaInf n := by
-  classical
-  by_cases hm : m = 0
-  · simp [hm, sigmaInf]
-  by_cases hn : n = 0
-  · simp [hn, sigmaInf]
-  rw [sigmaInf_eq_sum, h.divisors_mul, Finset.sum_map]
-  change (∑ x ∈ (m.divisors ×ˢ n.divisors).attach,
-    infDivWeight (m*n) (x.val.1*x.val.2)) = _
-  rw [Finset.sum_attach _ (fun x : ℕ × ℕ => infDivWeight (m*n) (x.1*x.2)), Finset.sum_product, sigmaInf_eq_sum, sigmaInf_eq_sum, Finset.sum_mul]
-  apply Finset.sum_congr rfl
-  intro a ha
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro b hb
-  have hab := infDiv_mul_iff h hm hn (Nat.mem_divisors.mp ha).1 (Nat.mem_divisors.mp hb).1
-  by_cases h₁ : infDiv a m <;> by_cases h₂ : infDiv b n <;>
-    simp [infDivWeight, hab, h₁, h₂]
-
-
-theorem sigmaInf_eq_prod {n : ℕ} (hn : n ≠ 0) :
-    sigmaInf n = ∏ p ∈ n.primeFactors, ∏ j ∈ bitSet (n.factorization p), (1 + p ^ (2 ^ j)) := by
-  rw [Nat.multiplicative_factorization sigmaInf (fun _ _ h => sigmaInf_mul h)
-      (by simpa [bitSet] using sigmaInf_prime_pow Nat.prime_two 0) hn]
-  exact Finset.prod_congr n.support_factorization (fun p hp =>
-    sigmaInf_prime_pow (Nat.prime_of_mem_primeFactors hp) _)
-
-theorem nat_eq_prod_bits {n : ℕ} (hn : n ≠ 0) :
-    n = ∏ p ∈ n.primeFactors, ∏ j ∈ bitSet (n.factorization p), p ^ (2 ^ j) := by
-  calc
-    n = ∏ p ∈ n.primeFactors, p ^ n.factorization p := Nat.prod_primeFactors_pow_factorization hn
-    _ = _ := by
-      apply Finset.prod_congr rfl
-      intro p hp
-      rw [Finset.prod_pow_eq_pow_sum]
-      exact congrArg (fun i => p ^ i) (bitValue_bitSet _).symm
-
-theorem sigmaInf_ratio_eq_prod {n : ℕ} (hn : n ≠ 0) :
-    (sigmaInf n : ℝ) / n = ∏ p ∈ n.primeFactors, ∏ j ∈ bitSet (n.factorization p),
-        (1 + 1 / (p : ℝ) ^ (2 ^ j)) := by
-  rw [sigmaInf_eq_prod hn]
-  conv_lhs => enter [2]; rw [nat_eq_prod_bits hn]
-  push_cast
-  rw [← Finset.prod_div_distrib]
-  apply Finset.prod_congr rfl
-  intro p hp
-  rw [← Finset.prod_div_distrib]
-  apply Finset.prod_congr rfl
-  intro j hj
-  have h : (p : ℝ) ≠ 0 := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).ne_zero
-  field_simp
-  ring
-
-theorem log_sigmaInf_ratio {n : ℕ} (hn : n ≠ 0) :
-    Real.log ((sigmaInf n : ℝ) / n) =
-      ∑ p ∈ n.primeFactors, ∑ j ∈ bitSet (n.factorization p),
-        Real.log (1 + 1 / (p : ℝ) ^ (2 ^ j)) := by
-  rw [sigmaInf_ratio_eq_prod hn, Real.log_prod (fun p hp => ?_)]
-  · apply Finset.sum_congr rfl
-    intro p hp
-    exact Real.log_prod (fun j hj => by positivity)
-  · exact Finset.prod_ne_zero_iff.mpr (fun j hj => by positivity)
 
 end InfinitaryDensity
 
@@ -1340,20 +929,6 @@ theorem bernoulliMoment {ι : Type*} (s : Finset ι) (p x : ι → ℝ)
     _ = Real.exp (c * ∑ i ∈ s, p i * x i) := by rw [Finset.mul_sum, Real.exp_sum]
     _ ≤ _ := Real.exp_le_exp.mpr (by simpa [c] using mul_le_mul_of_nonneg_left hm hc)
 
-/-- The exponential Markov bound used for the omitted factors is below two parts per million. -/
-theorem tailException : Real.exp (Real.exp 1 - 16) < 1 / 500000 := by
-  have ha : (2.7 : ℝ)^13 ≤ (Real.exp 1)^13 :=
-    pow_le_pow_left₀ (by norm_num) (by linarith [Real.exp_one_gt_d9]) _
-  have hb : (1.25 : ℝ) ≤ Real.exp (1/4) := by linarith [Real.add_one_le_exp (1/4)]
-  have h : (500000 : ℝ) < Real.exp (16 - Real.exp 1) := by
-    calc
-      _ < (2.7 : ℝ)^13 * 1.25 := by norm_num
-      _ ≤ Real.exp 1 ^ 13 * Real.exp (1/4) := mul_le_mul ha hb (by norm_num) (by positivity)
-      _ = Real.exp (13 + 1/4) := by rw [Real.exp_add, ← Real.exp_nat_mul]; norm_num
-      _ ≤ _ := Real.exp_le_exp.mpr (by linarith [Real.exp_one_lt_d9])
-  rw [show Real.exp 1 - 16 = -(16 - Real.exp 1) by ring, Real.exp_neg, ← one_div]
-  exact one_div_lt_one_div_of_lt (by norm_num) h
-
 private theorem reciprocal_sum (B n : ℕ) (hB : 0 < B) :
     (∑ r ∈ Finset.Ico B (B+n), (1 : ℝ) / ((r : ℝ) * (r+1))) =
       1 / (B : ℝ) - 1 / (B+n : ℕ) := by
@@ -1365,42 +940,6 @@ private theorem reciprocal_sum (B n : ℕ) (hB : 0 < B) :
     have h : (0 : ℝ) < B + n := by positivity
     field_simp
     ring
-
-/-- Uniform exponential moment bound for every finite selection of omitted prime-power bits. -/
-theorem tailProduct (B n : ℕ) (hB : 0 < B) (s : Finset ℕ) (hs : s ⊆ Finset.Ico B (B+n)) :
-    (∏ r ∈ s, (1 + (1 / ((r : ℝ)+1)) * (Real.exp (B * Real.log (1 + 1 / (r : ℝ))) - 1))) ≤
-        Real.exp (Real.exp 1 - 1) := by
-  have bounds {r : ℕ} (hr : r ∈ s) :
-      0 ≤ (B : ℝ) * Real.log (1 + 1 / (r : ℝ)) ∧
-      (B : ℝ) * Real.log (1 + 1 / (r : ℝ)) ≤ B / (r : ℝ) := by
-    have hr0 : 0 < r := lt_of_lt_of_le hB (Finset.mem_Ico.mp (hs hr)).1
-    have hlog := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 1+1/(r : ℝ) by positivity)
-    constructor
-    · exact mul_nonneg (by positivity) (Real.log_nonneg (le_add_of_nonneg_right (by positivity)))
-    · rw [div_eq_mul_inv]
-      exact mul_le_mul_of_nonneg_left (by simpa using hlog) (by positivity)
-  apply bernoulliMoment
-  · intros; positivity
-  · intro r hr
-    refine ⟨(bounds hr).1, (bounds hr).2.trans ?_⟩
-    have hr0 := lt_of_lt_of_le hB (Finset.mem_Ico.mp (hs hr)).1
-    apply (div_le_one (by exact_mod_cast hr0)).mpr
-    exact_mod_cast (Finset.mem_Ico.mp (hs hr)).1
-  · calc
-      _ ≤ ∑ r ∈ s, ((B : ℝ) * (1 / ((r : ℝ)*(r+1)))) := by
-        apply Finset.sum_le_sum
-        intro r hr
-        have h := mul_le_mul_of_nonneg_left (bounds hr).2 (show 0 ≤ 1 / ((r : ℝ)+1) by positivity)
-        convert h using 1
-        simp only [div_eq_mul_inv, mul_inv_rev]
-        ring
-      _ ≤ ∑ r ∈ Finset.Ico B (B+n), ((B : ℝ) * (1 / ((r : ℝ)*(r+1)))) :=
-        Finset.sum_le_sum_of_subset_of_nonneg hs (by intros; positivity)
-      _ ≤ 1 := by
-        rw [← Finset.mul_sum, reciprocal_sum B n hB, mul_sub]
-        have h0 : (B : ℝ) ≠ 0 := by positivity
-        simp [h0]
-        positivity
 
 /-- Empirical total beyond B over integers 1 through N. A retained bit of weight r
 requires r to divide the sampled integer. The bound is uniform in the upper cutoff. -/
@@ -1481,127 +1020,6 @@ end InfinitaryDensity
 namespace InfinitaryDensity
 
 open Filter Topology
-
-def bitPrimes (B : ℕ) := (Finset.range (B+1)).filter Nat.Prime
-
-def bitPower (c : ℕ × ℕ) : ℕ := c.1 ^ (2 ^ c.2)
-
-def bitCoordinates (B : ℕ) : Finset (ℕ × ℕ) :=
-  (bitPrimes B ×ˢ Finset.range B).filter (fun c => bitPower c ≤ B)
-
-theorem mem_bitCoordinates {B p j : ℕ} :
-    (p,j) ∈ bitCoordinates B ↔ p ∈ bitPrimes B ∧ j < B ∧ bitPower (p,j) ≤ B := by
-  simp [bitCoordinates,and_assoc]
-
-def retainedBits (B n : ℕ) :=
-  (bitCoordinates B).filter fun c => (n.factorization c.1).testBit c.2
-
-noncomputable def logWeight (c : ℕ × ℕ) : ℝ := Real.log (1 + 1 / (bitPower c : ℝ))
-
-noncomputable def truncatedLog (B n : ℕ) : ℝ := ∑ c ∈ retainedBits B n, logWeight c
-
-def bitWord (B : ℕ) (t : Finset (ℕ × ℕ)) (p : ℕ) : List (Option Bool) :=
-  List.ofFn fun j : Fin B =>
-    if (p,j.val) ∈ bitCoordinates B then some (decide ((p,j.val) ∈ t)) else none
-
-theorem matches_bitWord (B p v : ℕ) (t : Finset (ℕ × ℕ)) :
-    exponentMatches (bitWord B t p) v ↔
-      ∀ j, (p,j) ∈ bitCoordinates B → v.testBit j = decide ((p,j) ∈ t) := by
-  rw [exponentMatches_iff_testBit]
-  constructor
-  · intro h j hj
-    apply h j
-    have hj' := (mem_bitCoordinates.mp hj).2.1
-    simp [bitWord,hj',hj]
-  · intro h j b hb
-    by_cases hj : j < B
-    · by_cases hc : (p,j) ∈ bitCoordinates B
-      · exact (h j hc).trans (by simpa [bitWord,hj,hc] using hb)
-      · simp [bitWord,hj,hc] at hb
-    · simp [bitWord,hj] at hb
-
-theorem bitWord_configuration {B n : ℕ} {t : Finset (ℕ × ℕ)} (ht : t ⊆ bitCoordinates B) :
-    (∀ p ∈ bitPrimes B, exponentMatches (bitWord B t p) (n.factorization p)) ↔
-      t = retainedBits B n := by
-  constructor
-  · intro h
-    ext c
-    rcases c with ⟨p,j⟩
-    by_cases hc : (p,j) ∈ bitCoordinates B
-    · have hv := (matches_bitWord ..).mp (h p (mem_bitCoordinates.mp hc).1) j hc
-      simp [retainedBits,hc,hv]
-    · simpa [retainedBits,hc] using mt (@ht (p,j)) hc
-  · rintro rfl p hp
-    apply (matches_bitWord ..).mpr
-    intro j hj
-    simp [retainedBits,hj]
-
-noncomputable def coordinateMass (B : ℕ) (t : Finset (ℕ × ℕ)) : ℝ :=
-  ∏ c ∈ bitCoordinates B, if c ∈ t then 1 / ((bitPower c : ℝ) + 1)
-                              else (bitPower c : ℝ) / ((bitPower c : ℝ) + 1)
-
-private theorem word_local {B p j : ℕ} (t : Finset (ℕ × ℕ)) (hp : p.Prime) (hj : j<B) :
-    let w := bitWord B t p
-    let x := (p:ℝ)⁻¹ ^ (2 ^ j)
-    acceptedWeight (w.getD j none) false x + acceptedWeight (w.getD j none) true x =
-      if (p,j) ∈ bitCoordinates B then
-        (if (p,j) ∈ t then 1/((bitPower (p,j):ℝ)+1)
-                       else (bitPower (p,j):ℝ)/((bitPower (p,j):ℝ)+1)) else 1 := by
-  dsimp only
-  have hp' : 0 < (p:ℝ) := by exact_mod_cast hp.pos
-  have hpow : 0 < (p:ℝ)^(2^j) := by positivity
-  by_cases hc : (p,j) ∈ bitCoordinates B <;> by_cases ht : (p,j) ∈ t <;>
-    simp [List.getD,bitWord,hj,hc,ht,acceptedWeight,bitPower] <;>
-    field_simp
-
-theorem coordinateMass_eq (B : ℕ) (t : Finset (ℕ × ℕ)) :
-    (∏ p ∈ bitPrimes B, wordProbability (bitWord B t p) (p:ℝ)⁻¹) = coordinateMass B t := by
-  unfold coordinateMass bitCoordinates
-  rw [Finset.prod_filter, Finset.prod_product]
-  apply Finset.prod_congr rfl
-  intro p hp
-  rw [wordProbability_eq_prod]
-  simp only [bitWord,List.length_ofFn]
-  apply Finset.prod_congr rfl
-  intro j hj
-  have hj' := Finset.mem_range.mp hj
-  have h := word_local t (Finset.mem_filter.mp hp).2 hj'
-  simpa [bitWord,mem_bitCoordinates,hp,hj'] using h
-
-open Classical in
-/-- The frequency of every event determined by the prime powers up to B converges to its
-explicit product-Bernoulli mass. Apply this to a strict or non-strict log threshold. -/
-theorem retainedBits_density (B : ℕ) (P : Finset (ℕ × ℕ) → Prop) :
-    Tendsto (fun N : ℕ => (((Finset.Ioc 0 N).filter (fun n => P (retainedBits B n))).card : ℝ)/N)
-      atTop (𝓝 (∑ t ∈ (bitCoordinates B).powerset.filter P, coordinateMass B t)) := by
-  classical
-  let T := (bitCoordinates B).powerset.filter P
-  have sub {t} (ht : t ∈ T) : t ⊆ bitCoordinates B := Finset.mem_powerset.mp (Finset.mem_filter.mp ht).1
-  have h := finite_binary_events_density (bitPrimes B) (fun p hp => (Finset.mem_filter.mp hp).2)
-    T (bitWord B) (by
-      intro t ht u hu htu n h1 h2
-      exact htu (((bitWord_configuration (sub ht)).mp h1).trans ((bitWord_configuration (sub hu)).mp h2).symm))
-  simp_rw [coordinateMass_eq] at h
-  refine h.congr' (Filter.Eventually.of_forall fun N => ?_)
-  apply congrArg (fun s : Finset ℕ => (s.card : ℝ)/N)
-  ext n
-  simp only [Finset.mem_filter]
-  apply and_congr_right
-  intro _
-  constructor
-  · rintro ⟨t,ht,hw⟩
-    rw [← (bitWord_configuration (sub ht)).mp hw]
-    exact (Finset.mem_filter.mp ht).2
-  · intro hP
-    have hsub := Finset.filter_subset (fun c : ℕ × ℕ => (n.factorization c.1).testBit c.2 = true) (bitCoordinates B)
-    exact ⟨retainedBits B n, Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr hsub,hP⟩,
-      (bitWord_configuration hsub).mpr rfl⟩
-
-open Classical in
-theorem truncatedLog_threshold_density (B : ℕ) (x : ℝ) :
-    Tendsto (fun N : ℕ => (((Finset.Ioc 0 N).filter (fun n => x < truncatedLog B n)).card : ℝ)/N)
-      atTop (𝓝 (∑ t ∈ (bitCoordinates B).powerset.filter (fun t => x < ∑ c ∈ t, logWeight c), coordinateMass B t)) :=
-  retainedBits_density B (fun t => x < ∑ c ∈ t, logWeight c)
 
 end InfinitaryDensity
 
@@ -1787,107 +1205,8 @@ namespace InfinitaryDensity
 
 open Filter Topology
 
-def primePowerBits (B : ℕ) : Finset ℕ := (bitCoordinates B).image bitPower
-
 noncomputable def powerLog (t : Finset ℕ) : ℝ :=
   ∑ r ∈ t, Real.log (1 + 1/(r:ℝ))
-
-theorem bitPower_inj_prime {a b : ℕ × ℕ} (ha : a.1.Prime) (hb : b.1.Prime)
-    (he : bitPower a = bitPower b) : a = b := by
-  have h := ha.pow_inj' hb (by positivity : (2:ℕ)^a.2 ≠ 0) (by positivity : (2:ℕ)^b.2 ≠ 0) he
-  exact Prod.ext h.1 (Nat.pow_right_injective (by decide : 2 ≤ 2) h.2)
-
-theorem bitCoordinates_injOn (B : ℕ) : Set.InjOn bitPower (bitCoordinates B : Set (ℕ × ℕ)) := by
-  intro a ha b hb he
-  exact bitPower_inj_prime (Finset.mem_filter.mp (mem_bitCoordinates.mp ha).1).2
-    (Finset.mem_filter.mp (mem_bitCoordinates.mp hb).1).2 he
-
-theorem mem_bitCoordinates_prime {p j B : ℕ} :
-    (p,j) ∈ bitCoordinates B ↔ Nat.Prime p ∧ p ^ (2 ^ j) ≤ B := by
-  rw [mem_bitCoordinates]
-  constructor
-  · intro h
-    exact ⟨(Finset.mem_filter.mp h.1).2,h.2.2⟩
-  · rintro ⟨hp,hB⟩
-    have h1 := (le_self_pow hp.one_le (by positivity : (2:ℕ)^j ≠ 0)).trans hB
-    have h2 : j < p^(2^j) := calc
-      j < 2^j := Nat.lt_two_pow_self
-      _ < 2^(2^j) := Nat.lt_two_pow_self
-      _ ≤ p^(2^j) := Nat.pow_le_pow_left hp.two_le _
-    exact ⟨Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega),hp⟩,by omega,hB⟩
-
-theorem mem_primePowerBits {r B : ℕ} :
-    r ∈ primePowerBits B ↔ r ≤ B ∧ ∃ p j : ℕ, Nat.Prime p ∧ r = p^(2^j) := by
-  constructor
-  · rintro hr
-    obtain ⟨⟨p,j⟩,hc,rfl⟩ := Finset.mem_image.mp hr
-    have h := mem_bitCoordinates_prime.mp hc
-    exact ⟨h.2,p,j,h.1,rfl⟩
-  · rintro ⟨h,p,j,hp,rfl⟩
-    exact Finset.mem_image.mpr ⟨(p,j),mem_bitCoordinates_prime.mpr ⟨hp,h⟩,rfl⟩
-
-theorem coordinateMass_image {B : ℕ} {t : Finset (ℕ × ℕ)} (ht : t ⊆ bitCoordinates B) :
-    coordinateMass B t = configMass (primePowerBits B) (t.image bitPower) := by
-  unfold coordinateMass configMass primePowerBits
-  rw [Finset.prod_image (bitCoordinates_injOn B)]
-  apply Finset.prod_congr rfl
-  intro c hc
-  have h : bitPower c ∈ t.image bitPower ↔ c ∈ t := by
-    constructor
-    · intro h
-      obtain ⟨a,ha,he⟩ := Finset.mem_image.mp h
-      exact (bitCoordinates_injOn B (ht ha) hc he) ▸ ha
-    · exact fun hh => Finset.mem_image.mpr ⟨c,hh,rfl⟩
-  simp [h]
-
-theorem powerLog_image {B : ℕ} {t : Finset (ℕ × ℕ)} (ht : t ⊆ bitCoordinates B) :
-    powerLog (t.image bitPower) = ∑ c ∈ t, logWeight c := by
-  unfold powerLog logWeight
-  rw [Finset.sum_image (fun _ hu _ hv => bitCoordinates_injOn B (ht hu) (ht hv))]
-
-open Classical in
-theorem primePower_event_density (B : ℕ) (P : Finset ℕ → Prop) :
-    Tendsto (fun N : ℕ => (((Finset.Ioc 0 N).filter (fun n => P ((retainedBits B n).image bitPower))).card : ℝ)/N)
-      atTop (𝓝 (∑ t ∈ (primePowerBits B).powerset.filter P, configMass (primePowerBits B) t)) := by
-  classical
-  have h := retainedBits_density B (fun t => P (t.image bitPower))
-  convert h using 2
-  symm
-  apply Finset.sum_bij (fun t _ => t.image bitPower)
-  · intro t ht
-    obtain ⟨h₁,h₂⟩ := Finset.mem_filter.mp ht
-    exact Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr (Finset.image_subset_image (Finset.mem_powerset.mp h₁)),h₂⟩
-  · intro a ha b hb he
-    have ha' := Finset.mem_powerset.mp (Finset.mem_filter.mp ha).1
-    have hb' := Finset.mem_powerset.mp (Finset.mem_filter.mp hb).1
-    apply Finset.Subset.antisymm
-    · exact (Finset.image_subset_image_iff_of_injOn (bitCoordinates_injOn B) ha' hb').mp he.le
-    · exact (Finset.image_subset_image_iff_of_injOn (bitCoordinates_injOn B) hb' ha').mp he.ge
-  · intro u hu
-    let t := (bitCoordinates B).filter (fun c => bitPower c ∈ u)
-    have hsub := Finset.mem_powerset.mp (Finset.mem_filter.mp hu).1
-    have he : t.image bitPower = u := by
-      ext r
-      constructor
-      · intro hr
-        obtain ⟨c,hc,rfl⟩ := Finset.mem_image.mp hr
-        exact (Finset.mem_filter.mp hc).2
-      · intro hr
-        obtain ⟨c,hc,rfl⟩ := Finset.mem_image.mp (hsub hr)
-        exact Finset.mem_image.mpr ⟨c,Finset.mem_filter.mpr ⟨hc,hr⟩,rfl⟩
-    exact ⟨t,Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr (Finset.filter_subset _ _),he ▸ (Finset.mem_filter.mp hu).2⟩,he⟩
-  · intro t ht
-    exact coordinateMass_image (Finset.mem_powerset.mp (Finset.mem_filter.mp ht).1)
-
-open Classical in
-theorem truncatedLog_power_threshold_density (B : ℕ) (x : ℝ) :
-    Tendsto (fun N : ℕ => (((Finset.Ioc 0 N).filter (fun n => x < truncatedLog B n)).card : ℝ)/N)
-      atTop (𝓝 (∑ t ∈ (primePowerBits B).powerset.filter (fun t => x < powerLog t),
-        configMass (primePowerBits B) t)) := by
-  have h := primePower_event_density B (fun t => x < powerLog t)
-  have he (n : ℕ) : powerLog ((retainedBits B n).image bitPower) = truncatedLog B n :=
-    powerLog_image (Finset.filter_subset _ _ : retainedBits B n ⊆ bitCoordinates B)
-  simpa only [he] using h
 
 end InfinitaryDensity
 
@@ -1951,16 +1270,6 @@ theorem primeLog_tail_frequency (B N : ℕ) (hB : 0<B) (η : ℝ) (hη : 0<η) :
   have hI := Finset.mem_Ioc.mp hn
   rw [fullPrimeLog_sub,omitted_prime_interval hI.1 hI.2]
 
-open Classical in
-/-- The same estimate holds after restricting to squarefree integers or any
-other subset of the sample, with the frequency still measured relative to N. -/
-theorem restricted_primeLog_tail (B N : ℕ) (hB : 0<B) (η : ℝ) (hη : 0<η)
-    (R : Finset ℕ) (hR : R ⊆ Finset.Ioc 0 N) :
-    ((R.filter (fun n => η ≤ fullPrimeLog n - finitePrimeLog B n)).card:ℝ)/N ≤ 1/((B:ℝ)*η) := by
-  apply le_trans _ (primeLog_tail_frequency B N hB η hη)
-  apply div_le_div_of_nonneg_right _ (by positivity)
-  exact_mod_cast Finset.card_le_card (Finset.filter_subset_filter _ hR)
-
 end NonunitaryDensity
 
 namespace UnitaryDensity
@@ -2023,21 +1332,6 @@ theorem upper_proxy_or_tail (B : ℕ) {n : ℕ} (hn : 0 < n) (ha : 2*n < usigma 
   norm_num at hgap
   have ht := omitted_log_le B hn.ne'
   linarith
-
-open Classical in
-theorem upper_bad_frequency (N : ℕ) :
-    (((Finset.Ioc 0 N).filter (fun n => 2*n < usigma n ∧
-        finiteScore 40000 n ≤ Real.log (199/100:ℝ))).card:ℝ)/N ≤ 1/200 := by
-  have h := primeLog_tail_frequency 40000 N (by decide) (1/200) (by norm_num)
-  norm_num at h
-  apply le_trans _ h
-  apply div_le_div_of_nonneg_right _ (by positivity)
-  apply Nat.cast_le.mpr
-  apply Finset.card_le_card
-  intro n hn
-  obtain ⟨hI,ha,hscore⟩ := Finset.mem_filter.mp hn
-  exact Finset.mem_filter.mpr ⟨hI,(upper_proxy_or_tail 40000 (Finset.mem_Ioc.mp hI).1 ha).resolve_left
-    (not_lt.mpr hscore)⟩
 
 end UnitaryDensity
 
@@ -2775,15 +2069,11 @@ private theorem sieve_level_iff {n p : ℕ} (hn : n≠0) (hp : p.Prime)
   have h1 : p∣n ↔ 1 ≤ n.factorization p := by simpa using hv 1
   change (n.factorization p ≤ 1 ∧ _ ∧ _) ↔ _
   rw [hv 2,h1]
-  constructor
-  · rintro ⟨ha,hf,hs⟩
+  constructor <;> (
+    rintro ⟨ha,hf,hs⟩
     refine ⟨by omega,fun h => by have := hf h; omega,fun h => ?_⟩
     rw [← hs h]
-    omega
-  · rintro ⟨ha,hf,hs⟩
-    refine ⟨by omega,fun h => by have := hf h; omega,fun h => ?_⟩
-    rw [← hs h]
-    omega
+    omega)
 
 open Classical in
 /-- The actual finite divisibility sieve agrees exactly with the valuation window
@@ -2812,26 +2102,6 @@ theorem finite_sieve_eq_exponentEvent (B N : ℕ) (f s t : Finset ℕ)
       (sieve_level_iff hn (H.mp hp).2 f s t).mp (hW p (Finset.mem_filter.mp hp))
     exact ⟨⟨hI,fun p hp => (each (hf hp)).2.1 hp,fun p hp => (each (hs hp)).2.2 hp⟩,
       fun p hp hprime => (each (H.mpr ⟨hp,hprime⟩)).1⟩
-
-open Classical in
-/-- Normalized error versus the same event with genuine squarefreeness, uniform
-in the divisibility pattern and the sample size. -/
-theorem squarefree_window_error (B N : ℕ) (hB : 0<B) (f s t : Finset ℕ)
-    (hf : f ⊆ (Finset.range (B+1)).filter Nat.Prime)
-    (hs : s ⊆ (Finset.range (B+1)).filter Nat.Prime) :
-    |(((restrictedNumbers N f s t).filter Squarefree).card:ℝ)/N -
-      ((exponentEvent N 1 ((Finset.range (B+1)).filter Nat.Prime) (windowLevels f s t)).card:ℝ)/N|
-      ≤ 1/(B:ℝ) := by
-  classical
-  rw [← finite_sieve_eq_exponentEvent B N f s t hf hs]
-  obtain ⟨hsub,hd⟩ := squarefree_sieve_discrepancy B N hB (restrictedNumbers N f s t)
-    (restrictedNumbers_subset N f s t)
-  by_cases hn : N=0
-  · simp [hn]
-  have hn' : (0:ℝ)<N := by exact_mod_cast Nat.pos_of_ne_zero hn
-  rw [← sub_div,abs_div,abs_of_pos hn',abs_of_nonpos (sub_nonpos.mpr (by exact_mod_cast Finset.card_le_card hsub)),
-    neg_sub,div_le_iff₀ hn']
-  exact hd.trans_eq (by ring)
 
 end NonunitaryDensity
 
@@ -2922,63 +2192,6 @@ private lemma log_ratio_eq {s : Finset ℕ} (hp : ∀ p ∈ s, 0 < p) :
   · intro p h
     have pos : (0 : ℝ) < p := by exact_mod_cast hp p h
     positivity
-
-noncomputable def modelTail (B : ℕ) (t : ℝ) : ℝ :=
-  blockMean (primePowerBits B) (fun p => Real.log (1+1/(p:ℝ))) (fun v => if t < v then 1 else 0)
-
-theorem modelTail_eq (B : ℕ) (x : ℝ) :
-    modelTail B x = ∑ t ∈ (primePowerBits B).powerset.filter (fun t => x < powerLog t),
-        configMass (primePowerBits B) t := by
-  classical
-  rw [Finset.sum_filter]
-  unfold modelTail blockMean powerLog
-  apply Finset.sum_congr rfl
-  intro t _
-  simp only [mul_ite, mul_one, mul_zero]
-
-theorem modelTail_windows (t : ℝ) (ε : ℝ) (hε : 0 < ε) :
-    ∃ η : ℝ, 0 < η ∧ ∀ᶠ B : ℕ in Filter.atTop, modelTail B (t-η) ≤ modelTail B t + ε := by
-  classical
-  obtain ⟨b,hb,hm⟩ := smallPrimeBlock hε
-  obtain ⟨δ,hδ,hw⟩ := smallWindows b hb
-  let g := fun p : ℕ => Real.log (1 + 1/(p:ℝ))
-  have hbnd (x : ℝ) :
-      blockMean b g (fun v => if v ∈ Set.Ico x (x+δ) then 1 else 0) ≤ ε := by
-    apply le_trans _ (le_trans (hw x) hm.le)
-    rw [Finset.sum_filter]
-    unfold blockMean
-    apply Finset.sum_le_sum
-    intro u hu
-    have hlog := log_ratio_eq (s := u) (fun p h => (hb p (Finset.mem_powerset.mp hu h)).1.pos)
-    rw [hlog]
-    change configMass b u * (if powerLog u ∈ Set.Ico x (x+δ) then 1 else 0) ≤
-      (if powerLog u ∈ Set.Ico x (x+δ) then configMass b u else 0)
-    simp only [mul_ite, mul_one, mul_zero, le_refl]
-  refine ⟨δ/2,by positivity, Filter.eventually_atTop.mpr ⟨b.sup id, ?_⟩⟩
-  intro B hB
-  let s := primePowerBits B
-  have hs : b ⊆ s := by
-    intro p hp
-    exact mem_primePowerBits.mpr ⟨(Finset.le_sup (f := id) hp).trans hB,
-      p,0,(hb p hp).1,by simp⟩
-  have ext := extend_window b s g δ ε hbnd (t-δ/2)
-  rw [Finset.union_eq_right.mpr hs] at ext
-  refine le_trans ?_ (show modelTail B t +
-    blockMean s g (fun v => if v ∈ Set.Ico (t-δ/2) (t-δ/2+δ) then 1 else 0) ≤
-    modelTail B t + ε by linarith only [ext])
-  dsimp only [modelTail, blockMean, s, g]
-  rw [← Finset.sum_add_distrib]
-  apply Finset.sum_le_sum
-  intro u hu
-  change configMass s u * (if t-δ/2 < powerLog u then 1 else 0) ≤
-    configMass s u * (if t < powerLog u then 1 else 0) +
-    configMass s u * (if powerLog u ∈ Set.Ico (t-δ/2) (t-δ/2+δ) then 1 else 0)
-  rw [← mul_add]
-  have hmass : 0 ≤ configMass s u := by
-    apply Finset.prod_nonneg; intro p _; split <;> positivity
-  apply mul_le_mul_of_nonneg_left _ hmass
-  simp only [Set.mem_Ico]
-  split_ifs <;> grind
 
 end InfinitaryDensity
 
@@ -3463,13 +2676,6 @@ theorem core_decomposition_eq {n c m : ℕ} (hn : 0 < n) (h : CoreDecomposition 
   exact ⟨hcEq, Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hcn)
     (by rw [← hncm, hcEq, ← hprod])⟩
 
-/-- Each positive integer occurs in exactly one squarefull-core stratum. -/
-theorem existsUnique_core_decomposition {n : ℕ} (hn : 0 < n) :
-    ∃! z : ℕ × ℕ, CoreDecomposition n z.1 z.2 := by
-  refine ⟨(squarefullCore n,squarefreePart n),canonical_core_decomposition hn,?_⟩
-  intro z hz
-  exact Prod.ext (core_decomposition_eq hn hz).1 (core_decomposition_eq hn hz).2
-
 /-- Membership in a stratum can equally be tested by an existential multiplier. -/
 theorem core_fiber_iff {n c : ℕ} (hn : 0 < n) :
     squarefullCore n = c ↔ ∃ m, CoreDecomposition n c m := by
@@ -3488,7 +2694,6 @@ theorem core_fiber_card_le {N c : ℕ} {s : Finset ℕ} (hs : s ⊆ Finset.Ioc 0
   obtain ⟨hns,hcn⟩ := Finset.mem_filter.mp hn
   apply Finset.mem_filter.mpr
   exact ⟨hs hns,hcn ▸ (selected_dvd n (fun p => 2 ≤ n.factorization p))⟩
-
 
 end NonunitaryDensity
 
@@ -3760,7 +2965,6 @@ theorem registered_limit_of_core_fibers (d : SquarefullIndex → ℝ)
   simpa [Function.comp_def,abundantBelow,a] using
     hbelow.comp (tendsto_pow_atTop_atTop_of_one_lt (by decide : 1 < (10:ℕ)))
 
-
 end UnitaryDensity
 
 namespace UnitaryDensity
@@ -3808,11 +3012,6 @@ private theorem multiplier_limits (c : SquarefullIndex) :
     rw [← he]
     exact hEmp
 
-theorem core_model_tendsto (c : SquarefullIndex) :
-    Tendsto (fun B => coreMultiplierModel c B/c.val) atTop (𝓝 (coreContribution c)) := by
-  obtain ⟨d,hm,_⟩ := multiplier_limits c
-  simpa [coreContribution,hm.limUnder_eq] using hm.div_const (c.val:ℝ)
-
 theorem core_contribution_density (c : SquarefullIndex) :
     Tendsto (fun N : ℕ =>
       (((abundantThrough N).filter (fun n => squarefullCore n = c.val)).card:ℝ)/N)
@@ -3827,26 +3026,6 @@ theorem core_contribution_density (c : SquarefullIndex) :
   ext n
   simp only [Finset.mem_filter]
   tauto
-
-/-- The fixed-core series converges absolutely, dominated by the reciprocal-squarefull series. -/
-theorem coreContribution_summable : Summable coreContribution := by
-  apply Summable.of_norm_bounded squarefull_reciprocal_summable
-  intro c
-  obtain ⟨d,hm,hcount⟩ := multiplier_limits c
-  have hd₀ : 0 ≤ d := ge_of_tendsto hcount <| Filter.Eventually.of_forall fun N => by
-    unfold proportion
-    positivity
-  have hd₁ : d ≤ 1 := le_of_tendsto hcount <| Filter.Eventually.of_forall fun N => by
-    unfold proportion
-    by_cases hz : N=0
-    · simp [hz]
-    · apply (div_le_one (by exact_mod_cast Nat.pos_of_ne_zero hz)).mpr
-      apply Nat.cast_le.mpr
-      apply le_trans _ (show (Finset.Ioc 0 N).card ≤ N by simp)
-      exact @Finset.card_filter_le ℕ (Finset.Ioc 0 N) _ (fun k => Classical.propDecidable _)
-  have hc : (0:ℝ)<c.val := by exact_mod_cast c.property.1
-  rw [coreContribution,hm.limUnder_eq,Real.norm_eq_abs,abs_of_nonneg (div_nonneg hd₀ hc.le),← one_div]
-  exact div_le_div_of_nonneg_right hd₁ hc.le
 
 /-- The exact density is the convergent sum of the limiting finite-model contributions. -/
 noncomputable def unitaryAbundantDensity : ℝ := ∑' c : SquarefullIndex, coreContribution c
@@ -3940,428 +3119,286 @@ theorem solve_with_tables
 end UnitaryDensity
 
 namespace UnitaryPacked
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row0 : {v : Nat // v = terminal false 2520} := by
   have h : terminal false 2520 = terminal false 2520 := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row1 : {v : Nat // v = advance false 2520 349 row0.val} := by
   have h : advance false 2520 349 row0.val = advance false 2520 349 row0.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row2 : {v : Nat // v = advance false 2520 347 row1.val} := by
   have h : advance false 2520 347 row1.val = advance false 2520 347 row1.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row3 : {v : Nat // v = advance false 2520 337 row2.val} := by
   have h : advance false 2520 337 row2.val = advance false 2520 337 row2.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row4 : {v : Nat // v = advance false 2520 331 row3.val} := by
   have h : advance false 2520 331 row3.val = advance false 2520 331 row3.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row5 : {v : Nat // v = advance false 2520 317 row4.val} := by
   have h : advance false 2520 317 row4.val = advance false 2520 317 row4.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row6 : {v : Nat // v = advance false 2520 313 row5.val} := by
   have h : advance false 2520 313 row5.val = advance false 2520 313 row5.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row7 : {v : Nat // v = advance false 2520 311 row6.val} := by
   have h : advance false 2520 311 row6.val = advance false 2520 311 row6.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row8 : {v : Nat // v = advance false 2520 307 row7.val} := by
   have h : advance false 2520 307 row7.val = advance false 2520 307 row7.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row9 : {v : Nat // v = advance false 2520 293 row8.val} := by
   have h : advance false 2520 293 row8.val = advance false 2520 293 row8.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row10 : {v : Nat // v = advance false 2520 283 row9.val} := by
   have h : advance false 2520 283 row9.val = advance false 2520 283 row9.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row11 : {v : Nat // v = advance false 2520 281 row10.val} := by
   have h : advance false 2520 281 row10.val = advance false 2520 281 row10.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row12 : {v : Nat // v = advance false 2520 277 row11.val} := by
   have h : advance false 2520 277 row11.val = advance false 2520 277 row11.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row13 : {v : Nat // v = advance false 2520 271 row12.val} := by
   have h : advance false 2520 271 row12.val = advance false 2520 271 row12.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row14 : {v : Nat // v = advance false 2520 269 row13.val} := by
   have h : advance false 2520 269 row13.val = advance false 2520 269 row13.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row15 : {v : Nat // v = advance false 2520 263 row14.val} := by
   have h : advance false 2520 263 row14.val = advance false 2520 263 row14.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row16 : {v : Nat // v = advance false 2520 257 row15.val} := by
   have h : advance false 2520 257 row15.val = advance false 2520 257 row15.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row17 : {v : Nat // v = advance false 2520 251 row16.val} := by
   have h : advance false 2520 251 row16.val = advance false 2520 251 row16.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row18 : {v : Nat // v = advance false 2520 241 row17.val} := by
   have h : advance false 2520 241 row17.val = advance false 2520 241 row17.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row19 : {v : Nat // v = advance false 2520 239 row18.val} := by
   have h : advance false 2520 239 row18.val = advance false 2520 239 row18.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row20 : {v : Nat // v = advance false 2520 233 row19.val} := by
   have h : advance false 2520 233 row19.val = advance false 2520 233 row19.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row21 : {v : Nat // v = advance false 2520 229 row20.val} := by
   have h : advance false 2520 229 row20.val = advance false 2520 229 row20.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row22 : {v : Nat // v = advance false 2520 227 row21.val} := by
   have h : advance false 2520 227 row21.val = advance false 2520 227 row21.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row23 : {v : Nat // v = advance false 2520 223 row22.val} := by
   have h : advance false 2520 223 row22.val = advance false 2520 223 row22.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row24 : {v : Nat // v = advance false 2520 211 row23.val} := by
   have h : advance false 2520 211 row23.val = advance false 2520 211 row23.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row25 : {v : Nat // v = advance false 2520 199 row24.val} := by
   have h : advance false 2520 199 row24.val = advance false 2520 199 row24.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row26 : {v : Nat // v = advance false 2520 197 row25.val} := by
   have h : advance false 2520 197 row25.val = advance false 2520 197 row25.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row27 : {v : Nat // v = advance false 2520 193 row26.val} := by
   have h : advance false 2520 193 row26.val = advance false 2520 193 row26.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row28 : {v : Nat // v = advance false 2520 191 row27.val} := by
   have h : advance false 2520 191 row27.val = advance false 2520 191 row27.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row29 : {v : Nat // v = advance false 2520 181 row28.val} := by
   have h : advance false 2520 181 row28.val = advance false 2520 181 row28.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row30 : {v : Nat // v = advance false 2520 179 row29.val} := by
   have h : advance false 2520 179 row29.val = advance false 2520 179 row29.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row31 : {v : Nat // v = advance false 2520 173 row30.val} := by
   have h : advance false 2520 173 row30.val = advance false 2520 173 row30.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row32 : {v : Nat // v = advance false 2520 167 row31.val} := by
   have h : advance false 2520 167 row31.val = advance false 2520 167 row31.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row33 : {v : Nat // v = advance false 2520 163 row32.val} := by
   have h : advance false 2520 163 row32.val = advance false 2520 163 row32.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row34 : {v : Nat // v = advance false 2520 157 row33.val} := by
   have h : advance false 2520 157 row33.val = advance false 2520 157 row33.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row35 : {v : Nat // v = advance false 2520 151 row34.val} := by
   have h : advance false 2520 151 row34.val = advance false 2520 151 row34.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row36 : {v : Nat // v = advance false 2520 149 row35.val} := by
   have h : advance false 2520 149 row35.val = advance false 2520 149 row35.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row37 : {v : Nat // v = advance false 2520 139 row36.val} := by
   have h : advance false 2520 139 row36.val = advance false 2520 139 row36.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row38 : {v : Nat // v = advance false 2520 137 row37.val} := by
   have h : advance false 2520 137 row37.val = advance false 2520 137 row37.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row39 : {v : Nat // v = advance false 2520 131 row38.val} := by
   have h : advance false 2520 131 row38.val = advance false 2520 131 row38.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row40 : {v : Nat // v = advance false 2520 127 row39.val} := by
   have h : advance false 2520 127 row39.val = advance false 2520 127 row39.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row41 : {v : Nat // v = advance false 2520 113 row40.val} := by
   have h : advance false 2520 113 row40.val = advance false 2520 113 row40.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row42 : {v : Nat // v = advance false 2520 109 row41.val} := by
   have h : advance false 2520 109 row41.val = advance false 2520 109 row41.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row43 : {v : Nat // v = advance false 2520 107 row42.val} := by
   have h : advance false 2520 107 row42.val = advance false 2520 107 row42.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row44 : {v : Nat // v = advance false 2520 103 row43.val} := by
   have h : advance false 2520 103 row43.val = advance false 2520 103 row43.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row45 : {v : Nat // v = advance false 2520 101 row44.val} := by
   have h : advance false 2520 101 row44.val = advance false 2520 101 row44.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row46 : {v : Nat // v = advance false 2520 97 row45.val} := by
   have h : advance false 2520 97 row45.val = advance false 2520 97 row45.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row47 : {v : Nat // v = advance false 2520 89 row46.val} := by
   have h : advance false 2520 89 row46.val = advance false 2520 89 row46.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row48 : {v : Nat // v = advance false 2520 83 row47.val} := by
   have h : advance false 2520 83 row47.val = advance false 2520 83 row47.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row49 : {v : Nat // v = advance false 2520 79 row48.val} := by
   have h : advance false 2520 79 row48.val = advance false 2520 79 row48.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row50 : {v : Nat // v = advance false 2520 73 row49.val} := by
   have h : advance false 2520 73 row49.val = advance false 2520 73 row49.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row51 : {v : Nat // v = advance false 2520 71 row50.val} := by
   have h : advance false 2520 71 row50.val = advance false 2520 71 row50.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row52 : {v : Nat // v = advance false 2520 67 row51.val} := by
   have h : advance false 2520 67 row51.val = advance false 2520 67 row51.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row53 : {v : Nat // v = advance false 2520 61 row52.val} := by
   have h : advance false 2520 61 row52.val = advance false 2520 61 row52.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row54 : {v : Nat // v = advance false 2520 59 row53.val} := by
   have h : advance false 2520 59 row53.val = advance false 2520 59 row53.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row55 : {v : Nat // v = advance false 2520 53 row54.val} := by
   have h : advance false 2520 53 row54.val = advance false 2520 53 row54.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row56 : {v : Nat // v = advance false 2520 47 row55.val} := by
   have h : advance false 2520 47 row55.val = advance false 2520 47 row55.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row57 : {v : Nat // v = advance false 2520 43 row56.val} := by
   have h : advance false 2520 43 row56.val = advance false 2520 43 row56.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row58 : {v : Nat // v = advance false 2520 41 row57.val} := by
   have h : advance false 2520 41 row57.val = advance false 2520 41 row57.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row59 : {v : Nat // v = advance false 2520 37 row58.val} := by
   have h : advance false 2520 37 row58.val = advance false 2520 37 row58.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row60 : {v : Nat // v = advance false 2520 31 row59.val} := by
   have h : advance false 2520 31 row59.val = advance false 2520 31 row59.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row61 : {v : Nat // v = advance false 2520 29 row60.val} := by
   have h : advance false 2520 29 row60.val = advance false 2520 29 row60.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row62 : {v : Nat // v = advance false 2520 23 row61.val} := by
   have h : advance false 2520 23 row61.val = advance false 2520 23 row61.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row63 : {v : Nat // v = advance false 2520 19 row62.val} := by
   have h : advance false 2520 19 row62.val = advance false 2520 19 row62.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row64 : {v : Nat // v = advance false 2520 17 row63.val} := by
   have h : advance false 2520 17 row63.val = advance false 2520 17 row63.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row65 : {v : Nat // v = advance false 2520 13 row64.val} := by
   have h : advance false 2520 13 row64.val = advance false 2520 13 row64.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row66 : {v : Nat // v = advance false 2520 11 row65.val} := by
   have h : advance false 2520 11 row65.val = advance false 2520 11 row65.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row67 : {v : Nat // v = advance false 2520 7 row66.val} := by
   have h : advance false 2520 7 row66.val = advance false 2520 7 row66.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row68 : {v : Nat // v = advance false 2520 5 row67.val} := by
   have h : advance false 2520 5 row67.val = advance false 2520 5 row67.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row69 : {v : Nat // v = advance false 2520 3 row68.val} := by
   have h : advance false 2520 3 row68.val = advance false 2520 3 row68.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def row70 : {v : Nat // v = advance false 2520 2 row69.val} := by
   have h : advance false 2520 2 row69.val = advance false 2520 2 row69.val := rfl
   conv at h => lhs; whnf
@@ -4587,8 +3624,6 @@ private theorem loFold69 : gridRows false 2520 lo69 = row69.val :=
 private def lo70 := 2 :: lo69
 private theorem loFold70 : gridRows false 2520 lo70 = row70.val :=
   loStep false 2520 2 lo69 row69.val row70.val loFold69 row70.property
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem loPrimes : primeList 350 = lo70 := by
   let ps := List.range (350+1)
   refine (List.filter_congr (l := ps) (q := fun p => decide (2 ≤ p ∧ p.minFac = p))
@@ -4599,1514 +3634,1010 @@ theorem loCertificate : atScore (gridRows false 2520 (primeList 350)) 2520 2520 
 end UnitaryPacked
 
 namespace UnitaryPacked
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow0 : {v : Nat // v = terminal true 200} := by
   have h : terminal true 200 = terminal true 200 := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow1 : {v : Nat // v = advance true 200 1597 upperRow0.val} := by
   have h : advance true 200 1597 upperRow0.val = advance true 200 1597 upperRow0.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow2 : {v : Nat // v = advance true 200 1583 upperRow1.val} := by
   have h : advance true 200 1583 upperRow1.val = advance true 200 1583 upperRow1.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow3 : {v : Nat // v = advance true 200 1579 upperRow2.val} := by
   have h : advance true 200 1579 upperRow2.val = advance true 200 1579 upperRow2.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow4 : {v : Nat // v = advance true 200 1571 upperRow3.val} := by
   have h : advance true 200 1571 upperRow3.val = advance true 200 1571 upperRow3.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow5 : {v : Nat // v = advance true 200 1567 upperRow4.val} := by
   have h : advance true 200 1567 upperRow4.val = advance true 200 1567 upperRow4.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow6 : {v : Nat // v = advance true 200 1559 upperRow5.val} := by
   have h : advance true 200 1559 upperRow5.val = advance true 200 1559 upperRow5.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow7 : {v : Nat // v = advance true 200 1553 upperRow6.val} := by
   have h : advance true 200 1553 upperRow6.val = advance true 200 1553 upperRow6.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow8 : {v : Nat // v = advance true 200 1549 upperRow7.val} := by
   have h : advance true 200 1549 upperRow7.val = advance true 200 1549 upperRow7.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow9 : {v : Nat // v = advance true 200 1543 upperRow8.val} := by
   have h : advance true 200 1543 upperRow8.val = advance true 200 1543 upperRow8.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow10 : {v : Nat // v = advance true 200 1531 upperRow9.val} := by
   have h : advance true 200 1531 upperRow9.val = advance true 200 1531 upperRow9.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow11 : {v : Nat // v = advance true 200 1523 upperRow10.val} := by
   have h : advance true 200 1523 upperRow10.val = advance true 200 1523 upperRow10.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow12 : {v : Nat // v = advance true 200 1511 upperRow11.val} := by
   have h : advance true 200 1511 upperRow11.val = advance true 200 1511 upperRow11.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow13 : {v : Nat // v = advance true 200 1499 upperRow12.val} := by
   have h : advance true 200 1499 upperRow12.val = advance true 200 1499 upperRow12.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow14 : {v : Nat // v = advance true 200 1493 upperRow13.val} := by
   have h : advance true 200 1493 upperRow13.val = advance true 200 1493 upperRow13.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow15 : {v : Nat // v = advance true 200 1489 upperRow14.val} := by
   have h : advance true 200 1489 upperRow14.val = advance true 200 1489 upperRow14.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow16 : {v : Nat // v = advance true 200 1487 upperRow15.val} := by
   have h : advance true 200 1487 upperRow15.val = advance true 200 1487 upperRow15.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow17 : {v : Nat // v = advance true 200 1483 upperRow16.val} := by
   have h : advance true 200 1483 upperRow16.val = advance true 200 1483 upperRow16.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow18 : {v : Nat // v = advance true 200 1481 upperRow17.val} := by
   have h : advance true 200 1481 upperRow17.val = advance true 200 1481 upperRow17.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow19 : {v : Nat // v = advance true 200 1471 upperRow18.val} := by
   have h : advance true 200 1471 upperRow18.val = advance true 200 1471 upperRow18.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow20 : {v : Nat // v = advance true 200 1459 upperRow19.val} := by
   have h : advance true 200 1459 upperRow19.val = advance true 200 1459 upperRow19.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow21 : {v : Nat // v = advance true 200 1453 upperRow20.val} := by
   have h : advance true 200 1453 upperRow20.val = advance true 200 1453 upperRow20.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow22 : {v : Nat // v = advance true 200 1451 upperRow21.val} := by
   have h : advance true 200 1451 upperRow21.val = advance true 200 1451 upperRow21.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow23 : {v : Nat // v = advance true 200 1447 upperRow22.val} := by
   have h : advance true 200 1447 upperRow22.val = advance true 200 1447 upperRow22.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow24 : {v : Nat // v = advance true 200 1439 upperRow23.val} := by
   have h : advance true 200 1439 upperRow23.val = advance true 200 1439 upperRow23.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow25 : {v : Nat // v = advance true 200 1433 upperRow24.val} := by
   have h : advance true 200 1433 upperRow24.val = advance true 200 1433 upperRow24.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow26 : {v : Nat // v = advance true 200 1429 upperRow25.val} := by
   have h : advance true 200 1429 upperRow25.val = advance true 200 1429 upperRow25.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow27 : {v : Nat // v = advance true 200 1427 upperRow26.val} := by
   have h : advance true 200 1427 upperRow26.val = advance true 200 1427 upperRow26.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow28 : {v : Nat // v = advance true 200 1423 upperRow27.val} := by
   have h : advance true 200 1423 upperRow27.val = advance true 200 1423 upperRow27.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow29 : {v : Nat // v = advance true 200 1409 upperRow28.val} := by
   have h : advance true 200 1409 upperRow28.val = advance true 200 1409 upperRow28.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow30 : {v : Nat // v = advance true 200 1399 upperRow29.val} := by
   have h : advance true 200 1399 upperRow29.val = advance true 200 1399 upperRow29.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow31 : {v : Nat // v = advance true 200 1381 upperRow30.val} := by
   have h : advance true 200 1381 upperRow30.val = advance true 200 1381 upperRow30.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow32 : {v : Nat // v = advance true 200 1373 upperRow31.val} := by
   have h : advance true 200 1373 upperRow31.val = advance true 200 1373 upperRow31.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow33 : {v : Nat // v = advance true 200 1367 upperRow32.val} := by
   have h : advance true 200 1367 upperRow32.val = advance true 200 1367 upperRow32.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow34 : {v : Nat // v = advance true 200 1361 upperRow33.val} := by
   have h : advance true 200 1361 upperRow33.val = advance true 200 1361 upperRow33.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow35 : {v : Nat // v = advance true 200 1327 upperRow34.val} := by
   have h : advance true 200 1327 upperRow34.val = advance true 200 1327 upperRow34.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow36 : {v : Nat // v = advance true 200 1321 upperRow35.val} := by
   have h : advance true 200 1321 upperRow35.val = advance true 200 1321 upperRow35.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow37 : {v : Nat // v = advance true 200 1319 upperRow36.val} := by
   have h : advance true 200 1319 upperRow36.val = advance true 200 1319 upperRow36.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow38 : {v : Nat // v = advance true 200 1307 upperRow37.val} := by
   have h : advance true 200 1307 upperRow37.val = advance true 200 1307 upperRow37.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow39 : {v : Nat // v = advance true 200 1303 upperRow38.val} := by
   have h : advance true 200 1303 upperRow38.val = advance true 200 1303 upperRow38.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow40 : {v : Nat // v = advance true 200 1301 upperRow39.val} := by
   have h : advance true 200 1301 upperRow39.val = advance true 200 1301 upperRow39.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow41 : {v : Nat // v = advance true 200 1297 upperRow40.val} := by
   have h : advance true 200 1297 upperRow40.val = advance true 200 1297 upperRow40.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow42 : {v : Nat // v = advance true 200 1291 upperRow41.val} := by
   have h : advance true 200 1291 upperRow41.val = advance true 200 1291 upperRow41.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow43 : {v : Nat // v = advance true 200 1289 upperRow42.val} := by
   have h : advance true 200 1289 upperRow42.val = advance true 200 1289 upperRow42.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow44 : {v : Nat // v = advance true 200 1283 upperRow43.val} := by
   have h : advance true 200 1283 upperRow43.val = advance true 200 1283 upperRow43.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow45 : {v : Nat // v = advance true 200 1279 upperRow44.val} := by
   have h : advance true 200 1279 upperRow44.val = advance true 200 1279 upperRow44.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow46 : {v : Nat // v = advance true 200 1277 upperRow45.val} := by
   have h : advance true 200 1277 upperRow45.val = advance true 200 1277 upperRow45.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow47 : {v : Nat // v = advance true 200 1259 upperRow46.val} := by
   have h : advance true 200 1259 upperRow46.val = advance true 200 1259 upperRow46.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow48 : {v : Nat // v = advance true 200 1249 upperRow47.val} := by
   have h : advance true 200 1249 upperRow47.val = advance true 200 1249 upperRow47.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow49 : {v : Nat // v = advance true 200 1237 upperRow48.val} := by
   have h : advance true 200 1237 upperRow48.val = advance true 200 1237 upperRow48.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow50 : {v : Nat // v = advance true 200 1231 upperRow49.val} := by
   have h : advance true 200 1231 upperRow49.val = advance true 200 1231 upperRow49.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow51 : {v : Nat // v = advance true 200 1229 upperRow50.val} := by
   have h : advance true 200 1229 upperRow50.val = advance true 200 1229 upperRow50.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow52 : {v : Nat // v = advance true 200 1223 upperRow51.val} := by
   have h : advance true 200 1223 upperRow51.val = advance true 200 1223 upperRow51.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow53 : {v : Nat // v = advance true 200 1217 upperRow52.val} := by
   have h : advance true 200 1217 upperRow52.val = advance true 200 1217 upperRow52.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow54 : {v : Nat // v = advance true 200 1213 upperRow53.val} := by
   have h : advance true 200 1213 upperRow53.val = advance true 200 1213 upperRow53.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow55 : {v : Nat // v = advance true 200 1201 upperRow54.val} := by
   have h : advance true 200 1201 upperRow54.val = advance true 200 1201 upperRow54.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow56 : {v : Nat // v = advance true 200 1193 upperRow55.val} := by
   have h : advance true 200 1193 upperRow55.val = advance true 200 1193 upperRow55.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow57 : {v : Nat // v = advance true 200 1187 upperRow56.val} := by
   have h : advance true 200 1187 upperRow56.val = advance true 200 1187 upperRow56.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow58 : {v : Nat // v = advance true 200 1181 upperRow57.val} := by
   have h : advance true 200 1181 upperRow57.val = advance true 200 1181 upperRow57.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow59 : {v : Nat // v = advance true 200 1171 upperRow58.val} := by
   have h : advance true 200 1171 upperRow58.val = advance true 200 1171 upperRow58.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow60 : {v : Nat // v = advance true 200 1163 upperRow59.val} := by
   have h : advance true 200 1163 upperRow59.val = advance true 200 1163 upperRow59.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow61 : {v : Nat // v = advance true 200 1153 upperRow60.val} := by
   have h : advance true 200 1153 upperRow60.val = advance true 200 1153 upperRow60.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow62 : {v : Nat // v = advance true 200 1151 upperRow61.val} := by
   have h : advance true 200 1151 upperRow61.val = advance true 200 1151 upperRow61.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow63 : {v : Nat // v = advance true 200 1129 upperRow62.val} := by
   have h : advance true 200 1129 upperRow62.val = advance true 200 1129 upperRow62.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow64 : {v : Nat // v = advance true 200 1123 upperRow63.val} := by
   have h : advance true 200 1123 upperRow63.val = advance true 200 1123 upperRow63.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow65 : {v : Nat // v = advance true 200 1117 upperRow64.val} := by
   have h : advance true 200 1117 upperRow64.val = advance true 200 1117 upperRow64.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow66 : {v : Nat // v = advance true 200 1109 upperRow65.val} := by
   have h : advance true 200 1109 upperRow65.val = advance true 200 1109 upperRow65.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow67 : {v : Nat // v = advance true 200 1103 upperRow66.val} := by
   have h : advance true 200 1103 upperRow66.val = advance true 200 1103 upperRow66.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow68 : {v : Nat // v = advance true 200 1097 upperRow67.val} := by
   have h : advance true 200 1097 upperRow67.val = advance true 200 1097 upperRow67.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow69 : {v : Nat // v = advance true 200 1093 upperRow68.val} := by
   have h : advance true 200 1093 upperRow68.val = advance true 200 1093 upperRow68.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow70 : {v : Nat // v = advance true 200 1091 upperRow69.val} := by
   have h : advance true 200 1091 upperRow69.val = advance true 200 1091 upperRow69.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow71 : {v : Nat // v = advance true 200 1087 upperRow70.val} := by
   have h : advance true 200 1087 upperRow70.val = advance true 200 1087 upperRow70.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow72 : {v : Nat // v = advance true 200 1069 upperRow71.val} := by
   have h : advance true 200 1069 upperRow71.val = advance true 200 1069 upperRow71.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow73 : {v : Nat // v = advance true 200 1063 upperRow72.val} := by
   have h : advance true 200 1063 upperRow72.val = advance true 200 1063 upperRow72.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow74 : {v : Nat // v = advance true 200 1061 upperRow73.val} := by
   have h : advance true 200 1061 upperRow73.val = advance true 200 1061 upperRow73.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow75 : {v : Nat // v = advance true 200 1051 upperRow74.val} := by
   have h : advance true 200 1051 upperRow74.val = advance true 200 1051 upperRow74.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow76 : {v : Nat // v = advance true 200 1049 upperRow75.val} := by
   have h : advance true 200 1049 upperRow75.val = advance true 200 1049 upperRow75.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow77 : {v : Nat // v = advance true 200 1039 upperRow76.val} := by
   have h : advance true 200 1039 upperRow76.val = advance true 200 1039 upperRow76.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow78 : {v : Nat // v = advance true 200 1033 upperRow77.val} := by
   have h : advance true 200 1033 upperRow77.val = advance true 200 1033 upperRow77.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow79 : {v : Nat // v = advance true 200 1031 upperRow78.val} := by
   have h : advance true 200 1031 upperRow78.val = advance true 200 1031 upperRow78.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow80 : {v : Nat // v = advance true 200 1021 upperRow79.val} := by
   have h : advance true 200 1021 upperRow79.val = advance true 200 1021 upperRow79.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow81 : {v : Nat // v = advance true 200 1019 upperRow80.val} := by
   have h : advance true 200 1019 upperRow80.val = advance true 200 1019 upperRow80.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow82 : {v : Nat // v = advance true 200 1013 upperRow81.val} := by
   have h : advance true 200 1013 upperRow81.val = advance true 200 1013 upperRow81.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow83 : {v : Nat // v = advance true 200 1009 upperRow82.val} := by
   have h : advance true 200 1009 upperRow82.val = advance true 200 1009 upperRow82.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow84 : {v : Nat // v = advance true 200 997 upperRow83.val} := by
   have h : advance true 200 997 upperRow83.val = advance true 200 997 upperRow83.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow85 : {v : Nat // v = advance true 200 991 upperRow84.val} := by
   have h : advance true 200 991 upperRow84.val = advance true 200 991 upperRow84.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow86 : {v : Nat // v = advance true 200 983 upperRow85.val} := by
   have h : advance true 200 983 upperRow85.val = advance true 200 983 upperRow85.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow87 : {v : Nat // v = advance true 200 977 upperRow86.val} := by
   have h : advance true 200 977 upperRow86.val = advance true 200 977 upperRow86.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow88 : {v : Nat // v = advance true 200 971 upperRow87.val} := by
   have h : advance true 200 971 upperRow87.val = advance true 200 971 upperRow87.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow89 : {v : Nat // v = advance true 200 967 upperRow88.val} := by
   have h : advance true 200 967 upperRow88.val = advance true 200 967 upperRow88.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow90 : {v : Nat // v = advance true 200 953 upperRow89.val} := by
   have h : advance true 200 953 upperRow89.val = advance true 200 953 upperRow89.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow91 : {v : Nat // v = advance true 200 947 upperRow90.val} := by
   have h : advance true 200 947 upperRow90.val = advance true 200 947 upperRow90.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow92 : {v : Nat // v = advance true 200 941 upperRow91.val} := by
   have h : advance true 200 941 upperRow91.val = advance true 200 941 upperRow91.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow93 : {v : Nat // v = advance true 200 937 upperRow92.val} := by
   have h : advance true 200 937 upperRow92.val = advance true 200 937 upperRow92.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow94 : {v : Nat // v = advance true 200 929 upperRow93.val} := by
   have h : advance true 200 929 upperRow93.val = advance true 200 929 upperRow93.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow95 : {v : Nat // v = advance true 200 919 upperRow94.val} := by
   have h : advance true 200 919 upperRow94.val = advance true 200 919 upperRow94.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow96 : {v : Nat // v = advance true 200 911 upperRow95.val} := by
   have h : advance true 200 911 upperRow95.val = advance true 200 911 upperRow95.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow97 : {v : Nat // v = advance true 200 907 upperRow96.val} := by
   have h : advance true 200 907 upperRow96.val = advance true 200 907 upperRow96.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow98 : {v : Nat // v = advance true 200 887 upperRow97.val} := by
   have h : advance true 200 887 upperRow97.val = advance true 200 887 upperRow97.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow99 : {v : Nat // v = advance true 200 883 upperRow98.val} := by
   have h : advance true 200 883 upperRow98.val = advance true 200 883 upperRow98.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow100 : {v : Nat // v = advance true 200 881 upperRow99.val} := by
   have h : advance true 200 881 upperRow99.val = advance true 200 881 upperRow99.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow101 : {v : Nat // v = advance true 200 877 upperRow100.val} := by
   have h : advance true 200 877 upperRow100.val = advance true 200 877 upperRow100.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow102 : {v : Nat // v = advance true 200 863 upperRow101.val} := by
   have h : advance true 200 863 upperRow101.val = advance true 200 863 upperRow101.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow103 : {v : Nat // v = advance true 200 859 upperRow102.val} := by
   have h : advance true 200 859 upperRow102.val = advance true 200 859 upperRow102.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow104 : {v : Nat // v = advance true 200 857 upperRow103.val} := by
   have h : advance true 200 857 upperRow103.val = advance true 200 857 upperRow103.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow105 : {v : Nat // v = advance true 200 853 upperRow104.val} := by
   have h : advance true 200 853 upperRow104.val = advance true 200 853 upperRow104.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow106 : {v : Nat // v = advance true 200 839 upperRow105.val} := by
   have h : advance true 200 839 upperRow105.val = advance true 200 839 upperRow105.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow107 : {v : Nat // v = advance true 200 829 upperRow106.val} := by
   have h : advance true 200 829 upperRow106.val = advance true 200 829 upperRow106.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow108 : {v : Nat // v = advance true 200 827 upperRow107.val} := by
   have h : advance true 200 827 upperRow107.val = advance true 200 827 upperRow107.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow109 : {v : Nat // v = advance true 200 823 upperRow108.val} := by
   have h : advance true 200 823 upperRow108.val = advance true 200 823 upperRow108.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow110 : {v : Nat // v = advance true 200 821 upperRow109.val} := by
   have h : advance true 200 821 upperRow109.val = advance true 200 821 upperRow109.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow111 : {v : Nat // v = advance true 200 811 upperRow110.val} := by
   have h : advance true 200 811 upperRow110.val = advance true 200 811 upperRow110.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow112 : {v : Nat // v = advance true 200 809 upperRow111.val} := by
   have h : advance true 200 809 upperRow111.val = advance true 200 809 upperRow111.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow113 : {v : Nat // v = advance true 200 797 upperRow112.val} := by
   have h : advance true 200 797 upperRow112.val = advance true 200 797 upperRow112.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow114 : {v : Nat // v = advance true 200 787 upperRow113.val} := by
   have h : advance true 200 787 upperRow113.val = advance true 200 787 upperRow113.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow115 : {v : Nat // v = advance true 200 773 upperRow114.val} := by
   have h : advance true 200 773 upperRow114.val = advance true 200 773 upperRow114.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow116 : {v : Nat // v = advance true 200 769 upperRow115.val} := by
   have h : advance true 200 769 upperRow115.val = advance true 200 769 upperRow115.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow117 : {v : Nat // v = advance true 200 761 upperRow116.val} := by
   have h : advance true 200 761 upperRow116.val = advance true 200 761 upperRow116.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow118 : {v : Nat // v = advance true 200 757 upperRow117.val} := by
   have h : advance true 200 757 upperRow117.val = advance true 200 757 upperRow117.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow119 : {v : Nat // v = advance true 200 751 upperRow118.val} := by
   have h : advance true 200 751 upperRow118.val = advance true 200 751 upperRow118.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow120 : {v : Nat // v = advance true 200 743 upperRow119.val} := by
   have h : advance true 200 743 upperRow119.val = advance true 200 743 upperRow119.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow121 : {v : Nat // v = advance true 200 739 upperRow120.val} := by
   have h : advance true 200 739 upperRow120.val = advance true 200 739 upperRow120.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow122 : {v : Nat // v = advance true 200 733 upperRow121.val} := by
   have h : advance true 200 733 upperRow121.val = advance true 200 733 upperRow121.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow123 : {v : Nat // v = advance true 200 727 upperRow122.val} := by
   have h : advance true 200 727 upperRow122.val = advance true 200 727 upperRow122.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow124 : {v : Nat // v = advance true 200 719 upperRow123.val} := by
   have h : advance true 200 719 upperRow123.val = advance true 200 719 upperRow123.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow125 : {v : Nat // v = advance true 200 709 upperRow124.val} := by
   have h : advance true 200 709 upperRow124.val = advance true 200 709 upperRow124.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow126 : {v : Nat // v = advance true 200 701 upperRow125.val} := by
   have h : advance true 200 701 upperRow125.val = advance true 200 701 upperRow125.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow127 : {v : Nat // v = advance true 200 691 upperRow126.val} := by
   have h : advance true 200 691 upperRow126.val = advance true 200 691 upperRow126.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow128 : {v : Nat // v = advance true 200 683 upperRow127.val} := by
   have h : advance true 200 683 upperRow127.val = advance true 200 683 upperRow127.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow129 : {v : Nat // v = advance true 200 677 upperRow128.val} := by
   have h : advance true 200 677 upperRow128.val = advance true 200 677 upperRow128.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow130 : {v : Nat // v = advance true 200 673 upperRow129.val} := by
   have h : advance true 200 673 upperRow129.val = advance true 200 673 upperRow129.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow131 : {v : Nat // v = advance true 200 661 upperRow130.val} := by
   have h : advance true 200 661 upperRow130.val = advance true 200 661 upperRow130.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow132 : {v : Nat // v = advance true 200 659 upperRow131.val} := by
   have h : advance true 200 659 upperRow131.val = advance true 200 659 upperRow131.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow133 : {v : Nat // v = advance true 200 653 upperRow132.val} := by
   have h : advance true 200 653 upperRow132.val = advance true 200 653 upperRow132.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow134 : {v : Nat // v = advance true 200 647 upperRow133.val} := by
   have h : advance true 200 647 upperRow133.val = advance true 200 647 upperRow133.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow135 : {v : Nat // v = advance true 200 643 upperRow134.val} := by
   have h : advance true 200 643 upperRow134.val = advance true 200 643 upperRow134.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow136 : {v : Nat // v = advance true 200 641 upperRow135.val} := by
   have h : advance true 200 641 upperRow135.val = advance true 200 641 upperRow135.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow137 : {v : Nat // v = advance true 200 631 upperRow136.val} := by
   have h : advance true 200 631 upperRow136.val = advance true 200 631 upperRow136.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow138 : {v : Nat // v = advance true 200 619 upperRow137.val} := by
   have h : advance true 200 619 upperRow137.val = advance true 200 619 upperRow137.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow139 : {v : Nat // v = advance true 200 617 upperRow138.val} := by
   have h : advance true 200 617 upperRow138.val = advance true 200 617 upperRow138.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow140 : {v : Nat // v = advance true 200 613 upperRow139.val} := by
   have h : advance true 200 613 upperRow139.val = advance true 200 613 upperRow139.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow141 : {v : Nat // v = advance true 200 607 upperRow140.val} := by
   have h : advance true 200 607 upperRow140.val = advance true 200 607 upperRow140.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow142 : {v : Nat // v = advance true 200 601 upperRow141.val} := by
   have h : advance true 200 601 upperRow141.val = advance true 200 601 upperRow141.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow143 : {v : Nat // v = advance true 200 599 upperRow142.val} := by
   have h : advance true 200 599 upperRow142.val = advance true 200 599 upperRow142.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow144 : {v : Nat // v = advance true 200 593 upperRow143.val} := by
   have h : advance true 200 593 upperRow143.val = advance true 200 593 upperRow143.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow145 : {v : Nat // v = advance true 200 587 upperRow144.val} := by
   have h : advance true 200 587 upperRow144.val = advance true 200 587 upperRow144.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow146 : {v : Nat // v = advance true 200 577 upperRow145.val} := by
   have h : advance true 200 577 upperRow145.val = advance true 200 577 upperRow145.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow147 : {v : Nat // v = advance true 200 571 upperRow146.val} := by
   have h : advance true 200 571 upperRow146.val = advance true 200 571 upperRow146.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow148 : {v : Nat // v = advance true 200 569 upperRow147.val} := by
   have h : advance true 200 569 upperRow147.val = advance true 200 569 upperRow147.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow149 : {v : Nat // v = advance true 200 563 upperRow148.val} := by
   have h : advance true 200 563 upperRow148.val = advance true 200 563 upperRow148.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow150 : {v : Nat // v = advance true 200 557 upperRow149.val} := by
   have h : advance true 200 557 upperRow149.val = advance true 200 557 upperRow149.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow151 : {v : Nat // v = advance true 200 547 upperRow150.val} := by
   have h : advance true 200 547 upperRow150.val = advance true 200 547 upperRow150.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow152 : {v : Nat // v = advance true 200 541 upperRow151.val} := by
   have h : advance true 200 541 upperRow151.val = advance true 200 541 upperRow151.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow153 : {v : Nat // v = advance true 200 523 upperRow152.val} := by
   have h : advance true 200 523 upperRow152.val = advance true 200 523 upperRow152.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow154 : {v : Nat // v = advance true 200 521 upperRow153.val} := by
   have h : advance true 200 521 upperRow153.val = advance true 200 521 upperRow153.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow155 : {v : Nat // v = advance true 200 509 upperRow154.val} := by
   have h : advance true 200 509 upperRow154.val = advance true 200 509 upperRow154.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow156 : {v : Nat // v = advance true 200 503 upperRow155.val} := by
   have h : advance true 200 503 upperRow155.val = advance true 200 503 upperRow155.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow157 : {v : Nat // v = advance true 200 499 upperRow156.val} := by
   have h : advance true 200 499 upperRow156.val = advance true 200 499 upperRow156.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow158 : {v : Nat // v = advance true 200 491 upperRow157.val} := by
   have h : advance true 200 491 upperRow157.val = advance true 200 491 upperRow157.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow159 : {v : Nat // v = advance true 200 487 upperRow158.val} := by
   have h : advance true 200 487 upperRow158.val = advance true 200 487 upperRow158.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow160 : {v : Nat // v = advance true 200 479 upperRow159.val} := by
   have h : advance true 200 479 upperRow159.val = advance true 200 479 upperRow159.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow161 : {v : Nat // v = advance true 200 467 upperRow160.val} := by
   have h : advance true 200 467 upperRow160.val = advance true 200 467 upperRow160.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow162 : {v : Nat // v = advance true 200 463 upperRow161.val} := by
   have h : advance true 200 463 upperRow161.val = advance true 200 463 upperRow161.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow163 : {v : Nat // v = advance true 200 461 upperRow162.val} := by
   have h : advance true 200 461 upperRow162.val = advance true 200 461 upperRow162.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow164 : {v : Nat // v = advance true 200 457 upperRow163.val} := by
   have h : advance true 200 457 upperRow163.val = advance true 200 457 upperRow163.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow165 : {v : Nat // v = advance true 200 449 upperRow164.val} := by
   have h : advance true 200 449 upperRow164.val = advance true 200 449 upperRow164.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow166 : {v : Nat // v = advance true 200 443 upperRow165.val} := by
   have h : advance true 200 443 upperRow165.val = advance true 200 443 upperRow165.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow167 : {v : Nat // v = advance true 200 439 upperRow166.val} := by
   have h : advance true 200 439 upperRow166.val = advance true 200 439 upperRow166.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow168 : {v : Nat // v = advance true 200 433 upperRow167.val} := by
   have h : advance true 200 433 upperRow167.val = advance true 200 433 upperRow167.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow169 : {v : Nat // v = advance true 200 431 upperRow168.val} := by
   have h : advance true 200 431 upperRow168.val = advance true 200 431 upperRow168.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow170 : {v : Nat // v = advance true 200 421 upperRow169.val} := by
   have h : advance true 200 421 upperRow169.val = advance true 200 421 upperRow169.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow171 : {v : Nat // v = advance true 200 419 upperRow170.val} := by
   have h : advance true 200 419 upperRow170.val = advance true 200 419 upperRow170.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow172 : {v : Nat // v = advance true 200 409 upperRow171.val} := by
   have h : advance true 200 409 upperRow171.val = advance true 200 409 upperRow171.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow173 : {v : Nat // v = advance true 200 401 upperRow172.val} := by
   have h : advance true 200 401 upperRow172.val = advance true 200 401 upperRow172.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow174 : {v : Nat // v = advance true 200 397 upperRow173.val} := by
   have h : advance true 200 397 upperRow173.val = advance true 200 397 upperRow173.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow175 : {v : Nat // v = advance true 200 389 upperRow174.val} := by
   have h : advance true 200 389 upperRow174.val = advance true 200 389 upperRow174.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow176 : {v : Nat // v = advance true 200 383 upperRow175.val} := by
   have h : advance true 200 383 upperRow175.val = advance true 200 383 upperRow175.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow177 : {v : Nat // v = advance true 200 379 upperRow176.val} := by
   have h : advance true 200 379 upperRow176.val = advance true 200 379 upperRow176.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow178 : {v : Nat // v = advance true 200 373 upperRow177.val} := by
   have h : advance true 200 373 upperRow177.val = advance true 200 373 upperRow177.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow179 : {v : Nat // v = advance true 200 367 upperRow178.val} := by
   have h : advance true 200 367 upperRow178.val = advance true 200 367 upperRow178.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow180 : {v : Nat // v = advance true 200 359 upperRow179.val} := by
   have h : advance true 200 359 upperRow179.val = advance true 200 359 upperRow179.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow181 : {v : Nat // v = advance true 200 353 upperRow180.val} := by
   have h : advance true 200 353 upperRow180.val = advance true 200 353 upperRow180.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow182 : {v : Nat // v = advance true 200 349 upperRow181.val} := by
   have h : advance true 200 349 upperRow181.val = advance true 200 349 upperRow181.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow183 : {v : Nat // v = advance true 200 347 upperRow182.val} := by
   have h : advance true 200 347 upperRow182.val = advance true 200 347 upperRow182.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow184 : {v : Nat // v = advance true 200 337 upperRow183.val} := by
   have h : advance true 200 337 upperRow183.val = advance true 200 337 upperRow183.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow185 : {v : Nat // v = advance true 200 331 upperRow184.val} := by
   have h : advance true 200 331 upperRow184.val = advance true 200 331 upperRow184.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow186 : {v : Nat // v = advance true 200 317 upperRow185.val} := by
   have h : advance true 200 317 upperRow185.val = advance true 200 317 upperRow185.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow187 : {v : Nat // v = advance true 200 313 upperRow186.val} := by
   have h : advance true 200 313 upperRow186.val = advance true 200 313 upperRow186.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow188 : {v : Nat // v = advance true 200 311 upperRow187.val} := by
   have h : advance true 200 311 upperRow187.val = advance true 200 311 upperRow187.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow189 : {v : Nat // v = advance true 200 307 upperRow188.val} := by
   have h : advance true 200 307 upperRow188.val = advance true 200 307 upperRow188.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow190 : {v : Nat // v = advance true 200 293 upperRow189.val} := by
   have h : advance true 200 293 upperRow189.val = advance true 200 293 upperRow189.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow191 : {v : Nat // v = advance true 200 283 upperRow190.val} := by
   have h : advance true 200 283 upperRow190.val = advance true 200 283 upperRow190.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow192 : {v : Nat // v = advance true 200 281 upperRow191.val} := by
   have h : advance true 200 281 upperRow191.val = advance true 200 281 upperRow191.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow193 : {v : Nat // v = advance true 200 277 upperRow192.val} := by
   have h : advance true 200 277 upperRow192.val = advance true 200 277 upperRow192.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow194 : {v : Nat // v = advance true 200 271 upperRow193.val} := by
   have h : advance true 200 271 upperRow193.val = advance true 200 271 upperRow193.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow195 : {v : Nat // v = advance true 200 269 upperRow194.val} := by
   have h : advance true 200 269 upperRow194.val = advance true 200 269 upperRow194.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow196 : {v : Nat // v = advance true 200 263 upperRow195.val} := by
   have h : advance true 200 263 upperRow195.val = advance true 200 263 upperRow195.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow197 : {v : Nat // v = advance true 200 257 upperRow196.val} := by
   have h : advance true 200 257 upperRow196.val = advance true 200 257 upperRow196.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow198 : {v : Nat // v = advance true 200 251 upperRow197.val} := by
   have h : advance true 200 251 upperRow197.val = advance true 200 251 upperRow197.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow199 : {v : Nat // v = advance true 200 241 upperRow198.val} := by
   have h : advance true 200 241 upperRow198.val = advance true 200 241 upperRow198.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow200 : {v : Nat // v = advance true 200 239 upperRow199.val} := by
   have h : advance true 200 239 upperRow199.val = advance true 200 239 upperRow199.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow201 : {v : Nat // v = advance true 200 233 upperRow200.val} := by
   have h : advance true 200 233 upperRow200.val = advance true 200 233 upperRow200.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow202 : {v : Nat // v = advance true 200 229 upperRow201.val} := by
   have h : advance true 200 229 upperRow201.val = advance true 200 229 upperRow201.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow203 : {v : Nat // v = advance true 200 227 upperRow202.val} := by
   have h : advance true 200 227 upperRow202.val = advance true 200 227 upperRow202.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow204 : {v : Nat // v = advance true 200 223 upperRow203.val} := by
   have h : advance true 200 223 upperRow203.val = advance true 200 223 upperRow203.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow205 : {v : Nat // v = advance true 200 211 upperRow204.val} := by
   have h : advance true 200 211 upperRow204.val = advance true 200 211 upperRow204.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow206 : {v : Nat // v = advance true 200 199 upperRow205.val} := by
   have h : advance true 200 199 upperRow205.val = advance true 200 199 upperRow205.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow207 : {v : Nat // v = advance true 200 197 upperRow206.val} := by
   have h : advance true 200 197 upperRow206.val = advance true 200 197 upperRow206.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow208 : {v : Nat // v = advance true 200 193 upperRow207.val} := by
   have h : advance true 200 193 upperRow207.val = advance true 200 193 upperRow207.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow209 : {v : Nat // v = advance true 200 191 upperRow208.val} := by
   have h : advance true 200 191 upperRow208.val = advance true 200 191 upperRow208.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow210 : {v : Nat // v = advance true 200 181 upperRow209.val} := by
   have h : advance true 200 181 upperRow209.val = advance true 200 181 upperRow209.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow211 : {v : Nat // v = advance true 200 179 upperRow210.val} := by
   have h : advance true 200 179 upperRow210.val = advance true 200 179 upperRow210.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow212 : {v : Nat // v = advance true 200 173 upperRow211.val} := by
   have h : advance true 200 173 upperRow211.val = advance true 200 173 upperRow211.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow213 : {v : Nat // v = advance true 200 167 upperRow212.val} := by
   have h : advance true 200 167 upperRow212.val = advance true 200 167 upperRow212.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow214 : {v : Nat // v = advance true 200 163 upperRow213.val} := by
   have h : advance true 200 163 upperRow213.val = advance true 200 163 upperRow213.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow215 : {v : Nat // v = advance true 200 157 upperRow214.val} := by
   have h : advance true 200 157 upperRow214.val = advance true 200 157 upperRow214.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow216 : {v : Nat // v = advance true 200 151 upperRow215.val} := by
   have h : advance true 200 151 upperRow215.val = advance true 200 151 upperRow215.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow217 : {v : Nat // v = advance true 200 149 upperRow216.val} := by
   have h : advance true 200 149 upperRow216.val = advance true 200 149 upperRow216.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow218 : {v : Nat // v = advance true 200 139 upperRow217.val} := by
   have h : advance true 200 139 upperRow217.val = advance true 200 139 upperRow217.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow219 : {v : Nat // v = advance true 200 137 upperRow218.val} := by
   have h : advance true 200 137 upperRow218.val = advance true 200 137 upperRow218.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow220 : {v : Nat // v = advance true 200 131 upperRow219.val} := by
   have h : advance true 200 131 upperRow219.val = advance true 200 131 upperRow219.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow221 : {v : Nat // v = advance true 200 127 upperRow220.val} := by
   have h : advance true 200 127 upperRow220.val = advance true 200 127 upperRow220.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow222 : {v : Nat // v = advance true 200 113 upperRow221.val} := by
   have h : advance true 200 113 upperRow221.val = advance true 200 113 upperRow221.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow223 : {v : Nat // v = advance true 200 109 upperRow222.val} := by
   have h : advance true 200 109 upperRow222.val = advance true 200 109 upperRow222.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow224 : {v : Nat // v = advance true 200 107 upperRow223.val} := by
   have h : advance true 200 107 upperRow223.val = advance true 200 107 upperRow223.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow225 : {v : Nat // v = advance true 200 103 upperRow224.val} := by
   have h : advance true 200 103 upperRow224.val = advance true 200 103 upperRow224.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow226 : {v : Nat // v = advance true 200 101 upperRow225.val} := by
   have h : advance true 200 101 upperRow225.val = advance true 200 101 upperRow225.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow227 : {v : Nat // v = advance true 200 97 upperRow226.val} := by
   have h : advance true 200 97 upperRow226.val = advance true 200 97 upperRow226.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow228 : {v : Nat // v = advance true 200 89 upperRow227.val} := by
   have h : advance true 200 89 upperRow227.val = advance true 200 89 upperRow227.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow229 : {v : Nat // v = advance true 200 83 upperRow228.val} := by
   have h : advance true 200 83 upperRow228.val = advance true 200 83 upperRow228.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow230 : {v : Nat // v = advance true 200 79 upperRow229.val} := by
   have h : advance true 200 79 upperRow229.val = advance true 200 79 upperRow229.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow231 : {v : Nat // v = advance true 200 73 upperRow230.val} := by
   have h : advance true 200 73 upperRow230.val = advance true 200 73 upperRow230.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow232 : {v : Nat // v = advance true 200 71 upperRow231.val} := by
   have h : advance true 200 71 upperRow231.val = advance true 200 71 upperRow231.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow233 : {v : Nat // v = advance true 200 67 upperRow232.val} := by
   have h : advance true 200 67 upperRow232.val = advance true 200 67 upperRow232.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow234 : {v : Nat // v = advance true 200 61 upperRow233.val} := by
   have h : advance true 200 61 upperRow233.val = advance true 200 61 upperRow233.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow235 : {v : Nat // v = advance true 200 59 upperRow234.val} := by
   have h : advance true 200 59 upperRow234.val = advance true 200 59 upperRow234.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow236 : {v : Nat // v = advance true 200 53 upperRow235.val} := by
   have h : advance true 200 53 upperRow235.val = advance true 200 53 upperRow235.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow237 : {v : Nat // v = advance true 200 47 upperRow236.val} := by
   have h : advance true 200 47 upperRow236.val = advance true 200 47 upperRow236.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow238 : {v : Nat // v = advance true 200 43 upperRow237.val} := by
   have h : advance true 200 43 upperRow237.val = advance true 200 43 upperRow237.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow239 : {v : Nat // v = advance true 200 41 upperRow238.val} := by
   have h : advance true 200 41 upperRow238.val = advance true 200 41 upperRow238.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow240 : {v : Nat // v = advance true 200 37 upperRow239.val} := by
   have h : advance true 200 37 upperRow239.val = advance true 200 37 upperRow239.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow241 : {v : Nat // v = advance true 200 31 upperRow240.val} := by
   have h : advance true 200 31 upperRow240.val = advance true 200 31 upperRow240.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow242 : {v : Nat // v = advance true 200 29 upperRow241.val} := by
   have h : advance true 200 29 upperRow241.val = advance true 200 29 upperRow241.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow243 : {v : Nat // v = advance true 200 23 upperRow242.val} := by
   have h : advance true 200 23 upperRow242.val = advance true 200 23 upperRow242.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow244 : {v : Nat // v = advance true 200 19 upperRow243.val} := by
   have h : advance true 200 19 upperRow243.val = advance true 200 19 upperRow243.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow245 : {v : Nat // v = advance true 200 17 upperRow244.val} := by
   have h : advance true 200 17 upperRow244.val = advance true 200 17 upperRow244.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow246 : {v : Nat // v = advance true 200 13 upperRow245.val} := by
   have h : advance true 200 13 upperRow245.val = advance true 200 13 upperRow245.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow247 : {v : Nat // v = advance true 200 11 upperRow246.val} := by
   have h : advance true 200 11 upperRow246.val = advance true 200 11 upperRow246.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow248 : {v : Nat // v = advance true 200 7 upperRow247.val} := by
   have h : advance true 200 7 upperRow247.val = advance true 200 7 upperRow247.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow249 : {v : Nat // v = advance true 200 5 upperRow248.val} := by
   have h : advance true 200 5 upperRow248.val = advance true 200 5 upperRow248.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow250 : {v : Nat // v = advance true 200 3 upperRow249.val} := by
   have h : advance true 200 3 upperRow249.val = advance true 200 3 upperRow249.val := rfl
   conv at h => lhs; whnf
   exact ⟨_,h⟩
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def upperRow251 : {v : Nat // v = advance true 200 2 upperRow250.val} := by
   have h : advance true 200 2 upperRow250.val = advance true 200 2 upperRow250.val := rfl
   conv at h => lhs; whnf
@@ -6116,767 +4647,761 @@ end UnitaryPacked
 
 namespace UnitaryPacked
 open UnitaryDensity
-private theorem hiStep (u : Bool) (s p : Nat) (ps : List Nat) (v w : Nat)
-    (hs : gridRows u s ps = v) (hw : w = advance u s p v) :
-    gridRows u s (p::ps) = w :=
-  (congrArg (advance u s p) hs).trans hw.symm
 private def hi0 : List Nat := []
 private theorem hiFold0 : gridRows true 200 hi0 = upperRow0.val := upperRow0.property.symm
 private def hi1 := 1597 :: hi0
 private theorem hiFold1 : gridRows true 200 hi1 = upperRow1.val :=
-  hiStep true 200 1597 hi0 upperRow0.val upperRow1.val hiFold0 upperRow1.property
+  loStep true 200 1597 hi0 upperRow0.val upperRow1.val hiFold0 upperRow1.property
 private def hi2 := 1583 :: hi1
 private theorem hiFold2 : gridRows true 200 hi2 = upperRow2.val :=
-  hiStep true 200 1583 hi1 upperRow1.val upperRow2.val hiFold1 upperRow2.property
+  loStep true 200 1583 hi1 upperRow1.val upperRow2.val hiFold1 upperRow2.property
 private def hi3 := 1579 :: hi2
 private theorem hiFold3 : gridRows true 200 hi3 = upperRow3.val :=
-  hiStep true 200 1579 hi2 upperRow2.val upperRow3.val hiFold2 upperRow3.property
+  loStep true 200 1579 hi2 upperRow2.val upperRow3.val hiFold2 upperRow3.property
 private def hi4 := 1571 :: hi3
 private theorem hiFold4 : gridRows true 200 hi4 = upperRow4.val :=
-  hiStep true 200 1571 hi3 upperRow3.val upperRow4.val hiFold3 upperRow4.property
+  loStep true 200 1571 hi3 upperRow3.val upperRow4.val hiFold3 upperRow4.property
 private def hi5 := 1567 :: hi4
 private theorem hiFold5 : gridRows true 200 hi5 = upperRow5.val :=
-  hiStep true 200 1567 hi4 upperRow4.val upperRow5.val hiFold4 upperRow5.property
+  loStep true 200 1567 hi4 upperRow4.val upperRow5.val hiFold4 upperRow5.property
 private def hi6 := 1559 :: hi5
 private theorem hiFold6 : gridRows true 200 hi6 = upperRow6.val :=
-  hiStep true 200 1559 hi5 upperRow5.val upperRow6.val hiFold5 upperRow6.property
+  loStep true 200 1559 hi5 upperRow5.val upperRow6.val hiFold5 upperRow6.property
 private def hi7 := 1553 :: hi6
 private theorem hiFold7 : gridRows true 200 hi7 = upperRow7.val :=
-  hiStep true 200 1553 hi6 upperRow6.val upperRow7.val hiFold6 upperRow7.property
+  loStep true 200 1553 hi6 upperRow6.val upperRow7.val hiFold6 upperRow7.property
 private def hi8 := 1549 :: hi7
 private theorem hiFold8 : gridRows true 200 hi8 = upperRow8.val :=
-  hiStep true 200 1549 hi7 upperRow7.val upperRow8.val hiFold7 upperRow8.property
+  loStep true 200 1549 hi7 upperRow7.val upperRow8.val hiFold7 upperRow8.property
 private def hi9 := 1543 :: hi8
 private theorem hiFold9 : gridRows true 200 hi9 = upperRow9.val :=
-  hiStep true 200 1543 hi8 upperRow8.val upperRow9.val hiFold8 upperRow9.property
+  loStep true 200 1543 hi8 upperRow8.val upperRow9.val hiFold8 upperRow9.property
 private def hi10 := 1531 :: hi9
 private theorem hiFold10 : gridRows true 200 hi10 = upperRow10.val :=
-  hiStep true 200 1531 hi9 upperRow9.val upperRow10.val hiFold9 upperRow10.property
+  loStep true 200 1531 hi9 upperRow9.val upperRow10.val hiFold9 upperRow10.property
 private def hi11 := 1523 :: hi10
 private theorem hiFold11 : gridRows true 200 hi11 = upperRow11.val :=
-  hiStep true 200 1523 hi10 upperRow10.val upperRow11.val hiFold10 upperRow11.property
+  loStep true 200 1523 hi10 upperRow10.val upperRow11.val hiFold10 upperRow11.property
 private def hi12 := 1511 :: hi11
 private theorem hiFold12 : gridRows true 200 hi12 = upperRow12.val :=
-  hiStep true 200 1511 hi11 upperRow11.val upperRow12.val hiFold11 upperRow12.property
+  loStep true 200 1511 hi11 upperRow11.val upperRow12.val hiFold11 upperRow12.property
 private def hi13 := 1499 :: hi12
 private theorem hiFold13 : gridRows true 200 hi13 = upperRow13.val :=
-  hiStep true 200 1499 hi12 upperRow12.val upperRow13.val hiFold12 upperRow13.property
+  loStep true 200 1499 hi12 upperRow12.val upperRow13.val hiFold12 upperRow13.property
 private def hi14 := 1493 :: hi13
 private theorem hiFold14 : gridRows true 200 hi14 = upperRow14.val :=
-  hiStep true 200 1493 hi13 upperRow13.val upperRow14.val hiFold13 upperRow14.property
+  loStep true 200 1493 hi13 upperRow13.val upperRow14.val hiFold13 upperRow14.property
 private def hi15 := 1489 :: hi14
 private theorem hiFold15 : gridRows true 200 hi15 = upperRow15.val :=
-  hiStep true 200 1489 hi14 upperRow14.val upperRow15.val hiFold14 upperRow15.property
+  loStep true 200 1489 hi14 upperRow14.val upperRow15.val hiFold14 upperRow15.property
 private def hi16 := 1487 :: hi15
 private theorem hiFold16 : gridRows true 200 hi16 = upperRow16.val :=
-  hiStep true 200 1487 hi15 upperRow15.val upperRow16.val hiFold15 upperRow16.property
+  loStep true 200 1487 hi15 upperRow15.val upperRow16.val hiFold15 upperRow16.property
 private def hi17 := 1483 :: hi16
 private theorem hiFold17 : gridRows true 200 hi17 = upperRow17.val :=
-  hiStep true 200 1483 hi16 upperRow16.val upperRow17.val hiFold16 upperRow17.property
+  loStep true 200 1483 hi16 upperRow16.val upperRow17.val hiFold16 upperRow17.property
 private def hi18 := 1481 :: hi17
 private theorem hiFold18 : gridRows true 200 hi18 = upperRow18.val :=
-  hiStep true 200 1481 hi17 upperRow17.val upperRow18.val hiFold17 upperRow18.property
+  loStep true 200 1481 hi17 upperRow17.val upperRow18.val hiFold17 upperRow18.property
 private def hi19 := 1471 :: hi18
 private theorem hiFold19 : gridRows true 200 hi19 = upperRow19.val :=
-  hiStep true 200 1471 hi18 upperRow18.val upperRow19.val hiFold18 upperRow19.property
+  loStep true 200 1471 hi18 upperRow18.val upperRow19.val hiFold18 upperRow19.property
 private def hi20 := 1459 :: hi19
 private theorem hiFold20 : gridRows true 200 hi20 = upperRow20.val :=
-  hiStep true 200 1459 hi19 upperRow19.val upperRow20.val hiFold19 upperRow20.property
+  loStep true 200 1459 hi19 upperRow19.val upperRow20.val hiFold19 upperRow20.property
 private def hi21 := 1453 :: hi20
 private theorem hiFold21 : gridRows true 200 hi21 = upperRow21.val :=
-  hiStep true 200 1453 hi20 upperRow20.val upperRow21.val hiFold20 upperRow21.property
+  loStep true 200 1453 hi20 upperRow20.val upperRow21.val hiFold20 upperRow21.property
 private def hi22 := 1451 :: hi21
 private theorem hiFold22 : gridRows true 200 hi22 = upperRow22.val :=
-  hiStep true 200 1451 hi21 upperRow21.val upperRow22.val hiFold21 upperRow22.property
+  loStep true 200 1451 hi21 upperRow21.val upperRow22.val hiFold21 upperRow22.property
 private def hi23 := 1447 :: hi22
 private theorem hiFold23 : gridRows true 200 hi23 = upperRow23.val :=
-  hiStep true 200 1447 hi22 upperRow22.val upperRow23.val hiFold22 upperRow23.property
+  loStep true 200 1447 hi22 upperRow22.val upperRow23.val hiFold22 upperRow23.property
 private def hi24 := 1439 :: hi23
 private theorem hiFold24 : gridRows true 200 hi24 = upperRow24.val :=
-  hiStep true 200 1439 hi23 upperRow23.val upperRow24.val hiFold23 upperRow24.property
+  loStep true 200 1439 hi23 upperRow23.val upperRow24.val hiFold23 upperRow24.property
 private def hi25 := 1433 :: hi24
 private theorem hiFold25 : gridRows true 200 hi25 = upperRow25.val :=
-  hiStep true 200 1433 hi24 upperRow24.val upperRow25.val hiFold24 upperRow25.property
+  loStep true 200 1433 hi24 upperRow24.val upperRow25.val hiFold24 upperRow25.property
 private def hi26 := 1429 :: hi25
 private theorem hiFold26 : gridRows true 200 hi26 = upperRow26.val :=
-  hiStep true 200 1429 hi25 upperRow25.val upperRow26.val hiFold25 upperRow26.property
+  loStep true 200 1429 hi25 upperRow25.val upperRow26.val hiFold25 upperRow26.property
 private def hi27 := 1427 :: hi26
 private theorem hiFold27 : gridRows true 200 hi27 = upperRow27.val :=
-  hiStep true 200 1427 hi26 upperRow26.val upperRow27.val hiFold26 upperRow27.property
+  loStep true 200 1427 hi26 upperRow26.val upperRow27.val hiFold26 upperRow27.property
 private def hi28 := 1423 :: hi27
 private theorem hiFold28 : gridRows true 200 hi28 = upperRow28.val :=
-  hiStep true 200 1423 hi27 upperRow27.val upperRow28.val hiFold27 upperRow28.property
+  loStep true 200 1423 hi27 upperRow27.val upperRow28.val hiFold27 upperRow28.property
 private def hi29 := 1409 :: hi28
 private theorem hiFold29 : gridRows true 200 hi29 = upperRow29.val :=
-  hiStep true 200 1409 hi28 upperRow28.val upperRow29.val hiFold28 upperRow29.property
+  loStep true 200 1409 hi28 upperRow28.val upperRow29.val hiFold28 upperRow29.property
 private def hi30 := 1399 :: hi29
 private theorem hiFold30 : gridRows true 200 hi30 = upperRow30.val :=
-  hiStep true 200 1399 hi29 upperRow29.val upperRow30.val hiFold29 upperRow30.property
+  loStep true 200 1399 hi29 upperRow29.val upperRow30.val hiFold29 upperRow30.property
 private def hi31 := 1381 :: hi30
 private theorem hiFold31 : gridRows true 200 hi31 = upperRow31.val :=
-  hiStep true 200 1381 hi30 upperRow30.val upperRow31.val hiFold30 upperRow31.property
+  loStep true 200 1381 hi30 upperRow30.val upperRow31.val hiFold30 upperRow31.property
 private def hi32 := 1373 :: hi31
 private theorem hiFold32 : gridRows true 200 hi32 = upperRow32.val :=
-  hiStep true 200 1373 hi31 upperRow31.val upperRow32.val hiFold31 upperRow32.property
+  loStep true 200 1373 hi31 upperRow31.val upperRow32.val hiFold31 upperRow32.property
 private def hi33 := 1367 :: hi32
 private theorem hiFold33 : gridRows true 200 hi33 = upperRow33.val :=
-  hiStep true 200 1367 hi32 upperRow32.val upperRow33.val hiFold32 upperRow33.property
+  loStep true 200 1367 hi32 upperRow32.val upperRow33.val hiFold32 upperRow33.property
 private def hi34 := 1361 :: hi33
 private theorem hiFold34 : gridRows true 200 hi34 = upperRow34.val :=
-  hiStep true 200 1361 hi33 upperRow33.val upperRow34.val hiFold33 upperRow34.property
+  loStep true 200 1361 hi33 upperRow33.val upperRow34.val hiFold33 upperRow34.property
 private def hi35 := 1327 :: hi34
 private theorem hiFold35 : gridRows true 200 hi35 = upperRow35.val :=
-  hiStep true 200 1327 hi34 upperRow34.val upperRow35.val hiFold34 upperRow35.property
+  loStep true 200 1327 hi34 upperRow34.val upperRow35.val hiFold34 upperRow35.property
 private def hi36 := 1321 :: hi35
 private theorem hiFold36 : gridRows true 200 hi36 = upperRow36.val :=
-  hiStep true 200 1321 hi35 upperRow35.val upperRow36.val hiFold35 upperRow36.property
+  loStep true 200 1321 hi35 upperRow35.val upperRow36.val hiFold35 upperRow36.property
 private def hi37 := 1319 :: hi36
 private theorem hiFold37 : gridRows true 200 hi37 = upperRow37.val :=
-  hiStep true 200 1319 hi36 upperRow36.val upperRow37.val hiFold36 upperRow37.property
+  loStep true 200 1319 hi36 upperRow36.val upperRow37.val hiFold36 upperRow37.property
 private def hi38 := 1307 :: hi37
 private theorem hiFold38 : gridRows true 200 hi38 = upperRow38.val :=
-  hiStep true 200 1307 hi37 upperRow37.val upperRow38.val hiFold37 upperRow38.property
+  loStep true 200 1307 hi37 upperRow37.val upperRow38.val hiFold37 upperRow38.property
 private def hi39 := 1303 :: hi38
 private theorem hiFold39 : gridRows true 200 hi39 = upperRow39.val :=
-  hiStep true 200 1303 hi38 upperRow38.val upperRow39.val hiFold38 upperRow39.property
+  loStep true 200 1303 hi38 upperRow38.val upperRow39.val hiFold38 upperRow39.property
 private def hi40 := 1301 :: hi39
 private theorem hiFold40 : gridRows true 200 hi40 = upperRow40.val :=
-  hiStep true 200 1301 hi39 upperRow39.val upperRow40.val hiFold39 upperRow40.property
+  loStep true 200 1301 hi39 upperRow39.val upperRow40.val hiFold39 upperRow40.property
 private def hi41 := 1297 :: hi40
 private theorem hiFold41 : gridRows true 200 hi41 = upperRow41.val :=
-  hiStep true 200 1297 hi40 upperRow40.val upperRow41.val hiFold40 upperRow41.property
+  loStep true 200 1297 hi40 upperRow40.val upperRow41.val hiFold40 upperRow41.property
 private def hi42 := 1291 :: hi41
 private theorem hiFold42 : gridRows true 200 hi42 = upperRow42.val :=
-  hiStep true 200 1291 hi41 upperRow41.val upperRow42.val hiFold41 upperRow42.property
+  loStep true 200 1291 hi41 upperRow41.val upperRow42.val hiFold41 upperRow42.property
 private def hi43 := 1289 :: hi42
 private theorem hiFold43 : gridRows true 200 hi43 = upperRow43.val :=
-  hiStep true 200 1289 hi42 upperRow42.val upperRow43.val hiFold42 upperRow43.property
+  loStep true 200 1289 hi42 upperRow42.val upperRow43.val hiFold42 upperRow43.property
 private def hi44 := 1283 :: hi43
 private theorem hiFold44 : gridRows true 200 hi44 = upperRow44.val :=
-  hiStep true 200 1283 hi43 upperRow43.val upperRow44.val hiFold43 upperRow44.property
+  loStep true 200 1283 hi43 upperRow43.val upperRow44.val hiFold43 upperRow44.property
 private def hi45 := 1279 :: hi44
 private theorem hiFold45 : gridRows true 200 hi45 = upperRow45.val :=
-  hiStep true 200 1279 hi44 upperRow44.val upperRow45.val hiFold44 upperRow45.property
+  loStep true 200 1279 hi44 upperRow44.val upperRow45.val hiFold44 upperRow45.property
 private def hi46 := 1277 :: hi45
 private theorem hiFold46 : gridRows true 200 hi46 = upperRow46.val :=
-  hiStep true 200 1277 hi45 upperRow45.val upperRow46.val hiFold45 upperRow46.property
+  loStep true 200 1277 hi45 upperRow45.val upperRow46.val hiFold45 upperRow46.property
 private def hi47 := 1259 :: hi46
 private theorem hiFold47 : gridRows true 200 hi47 = upperRow47.val :=
-  hiStep true 200 1259 hi46 upperRow46.val upperRow47.val hiFold46 upperRow47.property
+  loStep true 200 1259 hi46 upperRow46.val upperRow47.val hiFold46 upperRow47.property
 private def hi48 := 1249 :: hi47
 private theorem hiFold48 : gridRows true 200 hi48 = upperRow48.val :=
-  hiStep true 200 1249 hi47 upperRow47.val upperRow48.val hiFold47 upperRow48.property
+  loStep true 200 1249 hi47 upperRow47.val upperRow48.val hiFold47 upperRow48.property
 private def hi49 := 1237 :: hi48
 private theorem hiFold49 : gridRows true 200 hi49 = upperRow49.val :=
-  hiStep true 200 1237 hi48 upperRow48.val upperRow49.val hiFold48 upperRow49.property
+  loStep true 200 1237 hi48 upperRow48.val upperRow49.val hiFold48 upperRow49.property
 private def hi50 := 1231 :: hi49
 private theorem hiFold50 : gridRows true 200 hi50 = upperRow50.val :=
-  hiStep true 200 1231 hi49 upperRow49.val upperRow50.val hiFold49 upperRow50.property
+  loStep true 200 1231 hi49 upperRow49.val upperRow50.val hiFold49 upperRow50.property
 private def hi51 := 1229 :: hi50
 private theorem hiFold51 : gridRows true 200 hi51 = upperRow51.val :=
-  hiStep true 200 1229 hi50 upperRow50.val upperRow51.val hiFold50 upperRow51.property
+  loStep true 200 1229 hi50 upperRow50.val upperRow51.val hiFold50 upperRow51.property
 private def hi52 := 1223 :: hi51
 private theorem hiFold52 : gridRows true 200 hi52 = upperRow52.val :=
-  hiStep true 200 1223 hi51 upperRow51.val upperRow52.val hiFold51 upperRow52.property
+  loStep true 200 1223 hi51 upperRow51.val upperRow52.val hiFold51 upperRow52.property
 private def hi53 := 1217 :: hi52
 private theorem hiFold53 : gridRows true 200 hi53 = upperRow53.val :=
-  hiStep true 200 1217 hi52 upperRow52.val upperRow53.val hiFold52 upperRow53.property
+  loStep true 200 1217 hi52 upperRow52.val upperRow53.val hiFold52 upperRow53.property
 private def hi54 := 1213 :: hi53
 private theorem hiFold54 : gridRows true 200 hi54 = upperRow54.val :=
-  hiStep true 200 1213 hi53 upperRow53.val upperRow54.val hiFold53 upperRow54.property
+  loStep true 200 1213 hi53 upperRow53.val upperRow54.val hiFold53 upperRow54.property
 private def hi55 := 1201 :: hi54
 private theorem hiFold55 : gridRows true 200 hi55 = upperRow55.val :=
-  hiStep true 200 1201 hi54 upperRow54.val upperRow55.val hiFold54 upperRow55.property
+  loStep true 200 1201 hi54 upperRow54.val upperRow55.val hiFold54 upperRow55.property
 private def hi56 := 1193 :: hi55
 private theorem hiFold56 : gridRows true 200 hi56 = upperRow56.val :=
-  hiStep true 200 1193 hi55 upperRow55.val upperRow56.val hiFold55 upperRow56.property
+  loStep true 200 1193 hi55 upperRow55.val upperRow56.val hiFold55 upperRow56.property
 private def hi57 := 1187 :: hi56
 private theorem hiFold57 : gridRows true 200 hi57 = upperRow57.val :=
-  hiStep true 200 1187 hi56 upperRow56.val upperRow57.val hiFold56 upperRow57.property
+  loStep true 200 1187 hi56 upperRow56.val upperRow57.val hiFold56 upperRow57.property
 private def hi58 := 1181 :: hi57
 private theorem hiFold58 : gridRows true 200 hi58 = upperRow58.val :=
-  hiStep true 200 1181 hi57 upperRow57.val upperRow58.val hiFold57 upperRow58.property
+  loStep true 200 1181 hi57 upperRow57.val upperRow58.val hiFold57 upperRow58.property
 private def hi59 := 1171 :: hi58
 private theorem hiFold59 : gridRows true 200 hi59 = upperRow59.val :=
-  hiStep true 200 1171 hi58 upperRow58.val upperRow59.val hiFold58 upperRow59.property
+  loStep true 200 1171 hi58 upperRow58.val upperRow59.val hiFold58 upperRow59.property
 private def hi60 := 1163 :: hi59
 private theorem hiFold60 : gridRows true 200 hi60 = upperRow60.val :=
-  hiStep true 200 1163 hi59 upperRow59.val upperRow60.val hiFold59 upperRow60.property
+  loStep true 200 1163 hi59 upperRow59.val upperRow60.val hiFold59 upperRow60.property
 private def hi61 := 1153 :: hi60
 private theorem hiFold61 : gridRows true 200 hi61 = upperRow61.val :=
-  hiStep true 200 1153 hi60 upperRow60.val upperRow61.val hiFold60 upperRow61.property
+  loStep true 200 1153 hi60 upperRow60.val upperRow61.val hiFold60 upperRow61.property
 private def hi62 := 1151 :: hi61
 private theorem hiFold62 : gridRows true 200 hi62 = upperRow62.val :=
-  hiStep true 200 1151 hi61 upperRow61.val upperRow62.val hiFold61 upperRow62.property
+  loStep true 200 1151 hi61 upperRow61.val upperRow62.val hiFold61 upperRow62.property
 private def hi63 := 1129 :: hi62
 private theorem hiFold63 : gridRows true 200 hi63 = upperRow63.val :=
-  hiStep true 200 1129 hi62 upperRow62.val upperRow63.val hiFold62 upperRow63.property
+  loStep true 200 1129 hi62 upperRow62.val upperRow63.val hiFold62 upperRow63.property
 private def hi64 := 1123 :: hi63
 private theorem hiFold64 : gridRows true 200 hi64 = upperRow64.val :=
-  hiStep true 200 1123 hi63 upperRow63.val upperRow64.val hiFold63 upperRow64.property
+  loStep true 200 1123 hi63 upperRow63.val upperRow64.val hiFold63 upperRow64.property
 private def hi65 := 1117 :: hi64
 private theorem hiFold65 : gridRows true 200 hi65 = upperRow65.val :=
-  hiStep true 200 1117 hi64 upperRow64.val upperRow65.val hiFold64 upperRow65.property
+  loStep true 200 1117 hi64 upperRow64.val upperRow65.val hiFold64 upperRow65.property
 private def hi66 := 1109 :: hi65
 private theorem hiFold66 : gridRows true 200 hi66 = upperRow66.val :=
-  hiStep true 200 1109 hi65 upperRow65.val upperRow66.val hiFold65 upperRow66.property
+  loStep true 200 1109 hi65 upperRow65.val upperRow66.val hiFold65 upperRow66.property
 private def hi67 := 1103 :: hi66
 private theorem hiFold67 : gridRows true 200 hi67 = upperRow67.val :=
-  hiStep true 200 1103 hi66 upperRow66.val upperRow67.val hiFold66 upperRow67.property
+  loStep true 200 1103 hi66 upperRow66.val upperRow67.val hiFold66 upperRow67.property
 private def hi68 := 1097 :: hi67
 private theorem hiFold68 : gridRows true 200 hi68 = upperRow68.val :=
-  hiStep true 200 1097 hi67 upperRow67.val upperRow68.val hiFold67 upperRow68.property
+  loStep true 200 1097 hi67 upperRow67.val upperRow68.val hiFold67 upperRow68.property
 private def hi69 := 1093 :: hi68
 private theorem hiFold69 : gridRows true 200 hi69 = upperRow69.val :=
-  hiStep true 200 1093 hi68 upperRow68.val upperRow69.val hiFold68 upperRow69.property
+  loStep true 200 1093 hi68 upperRow68.val upperRow69.val hiFold68 upperRow69.property
 private def hi70 := 1091 :: hi69
 private theorem hiFold70 : gridRows true 200 hi70 = upperRow70.val :=
-  hiStep true 200 1091 hi69 upperRow69.val upperRow70.val hiFold69 upperRow70.property
+  loStep true 200 1091 hi69 upperRow69.val upperRow70.val hiFold69 upperRow70.property
 private def hi71 := 1087 :: hi70
 private theorem hiFold71 : gridRows true 200 hi71 = upperRow71.val :=
-  hiStep true 200 1087 hi70 upperRow70.val upperRow71.val hiFold70 upperRow71.property
+  loStep true 200 1087 hi70 upperRow70.val upperRow71.val hiFold70 upperRow71.property
 private def hi72 := 1069 :: hi71
 private theorem hiFold72 : gridRows true 200 hi72 = upperRow72.val :=
-  hiStep true 200 1069 hi71 upperRow71.val upperRow72.val hiFold71 upperRow72.property
+  loStep true 200 1069 hi71 upperRow71.val upperRow72.val hiFold71 upperRow72.property
 private def hi73 := 1063 :: hi72
 private theorem hiFold73 : gridRows true 200 hi73 = upperRow73.val :=
-  hiStep true 200 1063 hi72 upperRow72.val upperRow73.val hiFold72 upperRow73.property
+  loStep true 200 1063 hi72 upperRow72.val upperRow73.val hiFold72 upperRow73.property
 private def hi74 := 1061 :: hi73
 private theorem hiFold74 : gridRows true 200 hi74 = upperRow74.val :=
-  hiStep true 200 1061 hi73 upperRow73.val upperRow74.val hiFold73 upperRow74.property
+  loStep true 200 1061 hi73 upperRow73.val upperRow74.val hiFold73 upperRow74.property
 private def hi75 := 1051 :: hi74
 private theorem hiFold75 : gridRows true 200 hi75 = upperRow75.val :=
-  hiStep true 200 1051 hi74 upperRow74.val upperRow75.val hiFold74 upperRow75.property
+  loStep true 200 1051 hi74 upperRow74.val upperRow75.val hiFold74 upperRow75.property
 private def hi76 := 1049 :: hi75
 private theorem hiFold76 : gridRows true 200 hi76 = upperRow76.val :=
-  hiStep true 200 1049 hi75 upperRow75.val upperRow76.val hiFold75 upperRow76.property
+  loStep true 200 1049 hi75 upperRow75.val upperRow76.val hiFold75 upperRow76.property
 private def hi77 := 1039 :: hi76
 private theorem hiFold77 : gridRows true 200 hi77 = upperRow77.val :=
-  hiStep true 200 1039 hi76 upperRow76.val upperRow77.val hiFold76 upperRow77.property
+  loStep true 200 1039 hi76 upperRow76.val upperRow77.val hiFold76 upperRow77.property
 private def hi78 := 1033 :: hi77
 private theorem hiFold78 : gridRows true 200 hi78 = upperRow78.val :=
-  hiStep true 200 1033 hi77 upperRow77.val upperRow78.val hiFold77 upperRow78.property
+  loStep true 200 1033 hi77 upperRow77.val upperRow78.val hiFold77 upperRow78.property
 private def hi79 := 1031 :: hi78
 private theorem hiFold79 : gridRows true 200 hi79 = upperRow79.val :=
-  hiStep true 200 1031 hi78 upperRow78.val upperRow79.val hiFold78 upperRow79.property
+  loStep true 200 1031 hi78 upperRow78.val upperRow79.val hiFold78 upperRow79.property
 private def hi80 := 1021 :: hi79
 private theorem hiFold80 : gridRows true 200 hi80 = upperRow80.val :=
-  hiStep true 200 1021 hi79 upperRow79.val upperRow80.val hiFold79 upperRow80.property
+  loStep true 200 1021 hi79 upperRow79.val upperRow80.val hiFold79 upperRow80.property
 private def hi81 := 1019 :: hi80
 private theorem hiFold81 : gridRows true 200 hi81 = upperRow81.val :=
-  hiStep true 200 1019 hi80 upperRow80.val upperRow81.val hiFold80 upperRow81.property
+  loStep true 200 1019 hi80 upperRow80.val upperRow81.val hiFold80 upperRow81.property
 private def hi82 := 1013 :: hi81
 private theorem hiFold82 : gridRows true 200 hi82 = upperRow82.val :=
-  hiStep true 200 1013 hi81 upperRow81.val upperRow82.val hiFold81 upperRow82.property
+  loStep true 200 1013 hi81 upperRow81.val upperRow82.val hiFold81 upperRow82.property
 private def hi83 := 1009 :: hi82
 private theorem hiFold83 : gridRows true 200 hi83 = upperRow83.val :=
-  hiStep true 200 1009 hi82 upperRow82.val upperRow83.val hiFold82 upperRow83.property
+  loStep true 200 1009 hi82 upperRow82.val upperRow83.val hiFold82 upperRow83.property
 private def hi84 := 997 :: hi83
 private theorem hiFold84 : gridRows true 200 hi84 = upperRow84.val :=
-  hiStep true 200 997 hi83 upperRow83.val upperRow84.val hiFold83 upperRow84.property
+  loStep true 200 997 hi83 upperRow83.val upperRow84.val hiFold83 upperRow84.property
 private def hi85 := 991 :: hi84
 private theorem hiFold85 : gridRows true 200 hi85 = upperRow85.val :=
-  hiStep true 200 991 hi84 upperRow84.val upperRow85.val hiFold84 upperRow85.property
+  loStep true 200 991 hi84 upperRow84.val upperRow85.val hiFold84 upperRow85.property
 private def hi86 := 983 :: hi85
 private theorem hiFold86 : gridRows true 200 hi86 = upperRow86.val :=
-  hiStep true 200 983 hi85 upperRow85.val upperRow86.val hiFold85 upperRow86.property
+  loStep true 200 983 hi85 upperRow85.val upperRow86.val hiFold85 upperRow86.property
 private def hi87 := 977 :: hi86
 private theorem hiFold87 : gridRows true 200 hi87 = upperRow87.val :=
-  hiStep true 200 977 hi86 upperRow86.val upperRow87.val hiFold86 upperRow87.property
+  loStep true 200 977 hi86 upperRow86.val upperRow87.val hiFold86 upperRow87.property
 private def hi88 := 971 :: hi87
 private theorem hiFold88 : gridRows true 200 hi88 = upperRow88.val :=
-  hiStep true 200 971 hi87 upperRow87.val upperRow88.val hiFold87 upperRow88.property
+  loStep true 200 971 hi87 upperRow87.val upperRow88.val hiFold87 upperRow88.property
 private def hi89 := 967 :: hi88
 private theorem hiFold89 : gridRows true 200 hi89 = upperRow89.val :=
-  hiStep true 200 967 hi88 upperRow88.val upperRow89.val hiFold88 upperRow89.property
+  loStep true 200 967 hi88 upperRow88.val upperRow89.val hiFold88 upperRow89.property
 private def hi90 := 953 :: hi89
 private theorem hiFold90 : gridRows true 200 hi90 = upperRow90.val :=
-  hiStep true 200 953 hi89 upperRow89.val upperRow90.val hiFold89 upperRow90.property
+  loStep true 200 953 hi89 upperRow89.val upperRow90.val hiFold89 upperRow90.property
 private def hi91 := 947 :: hi90
 private theorem hiFold91 : gridRows true 200 hi91 = upperRow91.val :=
-  hiStep true 200 947 hi90 upperRow90.val upperRow91.val hiFold90 upperRow91.property
+  loStep true 200 947 hi90 upperRow90.val upperRow91.val hiFold90 upperRow91.property
 private def hi92 := 941 :: hi91
 private theorem hiFold92 : gridRows true 200 hi92 = upperRow92.val :=
-  hiStep true 200 941 hi91 upperRow91.val upperRow92.val hiFold91 upperRow92.property
+  loStep true 200 941 hi91 upperRow91.val upperRow92.val hiFold91 upperRow92.property
 private def hi93 := 937 :: hi92
 private theorem hiFold93 : gridRows true 200 hi93 = upperRow93.val :=
-  hiStep true 200 937 hi92 upperRow92.val upperRow93.val hiFold92 upperRow93.property
+  loStep true 200 937 hi92 upperRow92.val upperRow93.val hiFold92 upperRow93.property
 private def hi94 := 929 :: hi93
 private theorem hiFold94 : gridRows true 200 hi94 = upperRow94.val :=
-  hiStep true 200 929 hi93 upperRow93.val upperRow94.val hiFold93 upperRow94.property
+  loStep true 200 929 hi93 upperRow93.val upperRow94.val hiFold93 upperRow94.property
 private def hi95 := 919 :: hi94
 private theorem hiFold95 : gridRows true 200 hi95 = upperRow95.val :=
-  hiStep true 200 919 hi94 upperRow94.val upperRow95.val hiFold94 upperRow95.property
+  loStep true 200 919 hi94 upperRow94.val upperRow95.val hiFold94 upperRow95.property
 private def hi96 := 911 :: hi95
 private theorem hiFold96 : gridRows true 200 hi96 = upperRow96.val :=
-  hiStep true 200 911 hi95 upperRow95.val upperRow96.val hiFold95 upperRow96.property
+  loStep true 200 911 hi95 upperRow95.val upperRow96.val hiFold95 upperRow96.property
 private def hi97 := 907 :: hi96
 private theorem hiFold97 : gridRows true 200 hi97 = upperRow97.val :=
-  hiStep true 200 907 hi96 upperRow96.val upperRow97.val hiFold96 upperRow97.property
+  loStep true 200 907 hi96 upperRow96.val upperRow97.val hiFold96 upperRow97.property
 private def hi98 := 887 :: hi97
 private theorem hiFold98 : gridRows true 200 hi98 = upperRow98.val :=
-  hiStep true 200 887 hi97 upperRow97.val upperRow98.val hiFold97 upperRow98.property
+  loStep true 200 887 hi97 upperRow97.val upperRow98.val hiFold97 upperRow98.property
 private def hi99 := 883 :: hi98
 private theorem hiFold99 : gridRows true 200 hi99 = upperRow99.val :=
-  hiStep true 200 883 hi98 upperRow98.val upperRow99.val hiFold98 upperRow99.property
+  loStep true 200 883 hi98 upperRow98.val upperRow99.val hiFold98 upperRow99.property
 private def hi100 := 881 :: hi99
 private theorem hiFold100 : gridRows true 200 hi100 = upperRow100.val :=
-  hiStep true 200 881 hi99 upperRow99.val upperRow100.val hiFold99 upperRow100.property
+  loStep true 200 881 hi99 upperRow99.val upperRow100.val hiFold99 upperRow100.property
 private def hi101 := 877 :: hi100
 private theorem hiFold101 : gridRows true 200 hi101 = upperRow101.val :=
-  hiStep true 200 877 hi100 upperRow100.val upperRow101.val hiFold100 upperRow101.property
+  loStep true 200 877 hi100 upperRow100.val upperRow101.val hiFold100 upperRow101.property
 private def hi102 := 863 :: hi101
 private theorem hiFold102 : gridRows true 200 hi102 = upperRow102.val :=
-  hiStep true 200 863 hi101 upperRow101.val upperRow102.val hiFold101 upperRow102.property
+  loStep true 200 863 hi101 upperRow101.val upperRow102.val hiFold101 upperRow102.property
 private def hi103 := 859 :: hi102
 private theorem hiFold103 : gridRows true 200 hi103 = upperRow103.val :=
-  hiStep true 200 859 hi102 upperRow102.val upperRow103.val hiFold102 upperRow103.property
+  loStep true 200 859 hi102 upperRow102.val upperRow103.val hiFold102 upperRow103.property
 private def hi104 := 857 :: hi103
 private theorem hiFold104 : gridRows true 200 hi104 = upperRow104.val :=
-  hiStep true 200 857 hi103 upperRow103.val upperRow104.val hiFold103 upperRow104.property
+  loStep true 200 857 hi103 upperRow103.val upperRow104.val hiFold103 upperRow104.property
 private def hi105 := 853 :: hi104
 private theorem hiFold105 : gridRows true 200 hi105 = upperRow105.val :=
-  hiStep true 200 853 hi104 upperRow104.val upperRow105.val hiFold104 upperRow105.property
+  loStep true 200 853 hi104 upperRow104.val upperRow105.val hiFold104 upperRow105.property
 private def hi106 := 839 :: hi105
 private theorem hiFold106 : gridRows true 200 hi106 = upperRow106.val :=
-  hiStep true 200 839 hi105 upperRow105.val upperRow106.val hiFold105 upperRow106.property
+  loStep true 200 839 hi105 upperRow105.val upperRow106.val hiFold105 upperRow106.property
 private def hi107 := 829 :: hi106
 private theorem hiFold107 : gridRows true 200 hi107 = upperRow107.val :=
-  hiStep true 200 829 hi106 upperRow106.val upperRow107.val hiFold106 upperRow107.property
+  loStep true 200 829 hi106 upperRow106.val upperRow107.val hiFold106 upperRow107.property
 private def hi108 := 827 :: hi107
 private theorem hiFold108 : gridRows true 200 hi108 = upperRow108.val :=
-  hiStep true 200 827 hi107 upperRow107.val upperRow108.val hiFold107 upperRow108.property
+  loStep true 200 827 hi107 upperRow107.val upperRow108.val hiFold107 upperRow108.property
 private def hi109 := 823 :: hi108
 private theorem hiFold109 : gridRows true 200 hi109 = upperRow109.val :=
-  hiStep true 200 823 hi108 upperRow108.val upperRow109.val hiFold108 upperRow109.property
+  loStep true 200 823 hi108 upperRow108.val upperRow109.val hiFold108 upperRow109.property
 private def hi110 := 821 :: hi109
 private theorem hiFold110 : gridRows true 200 hi110 = upperRow110.val :=
-  hiStep true 200 821 hi109 upperRow109.val upperRow110.val hiFold109 upperRow110.property
+  loStep true 200 821 hi109 upperRow109.val upperRow110.val hiFold109 upperRow110.property
 private def hi111 := 811 :: hi110
 private theorem hiFold111 : gridRows true 200 hi111 = upperRow111.val :=
-  hiStep true 200 811 hi110 upperRow110.val upperRow111.val hiFold110 upperRow111.property
+  loStep true 200 811 hi110 upperRow110.val upperRow111.val hiFold110 upperRow111.property
 private def hi112 := 809 :: hi111
 private theorem hiFold112 : gridRows true 200 hi112 = upperRow112.val :=
-  hiStep true 200 809 hi111 upperRow111.val upperRow112.val hiFold111 upperRow112.property
+  loStep true 200 809 hi111 upperRow111.val upperRow112.val hiFold111 upperRow112.property
 private def hi113 := 797 :: hi112
 private theorem hiFold113 : gridRows true 200 hi113 = upperRow113.val :=
-  hiStep true 200 797 hi112 upperRow112.val upperRow113.val hiFold112 upperRow113.property
+  loStep true 200 797 hi112 upperRow112.val upperRow113.val hiFold112 upperRow113.property
 private def hi114 := 787 :: hi113
 private theorem hiFold114 : gridRows true 200 hi114 = upperRow114.val :=
-  hiStep true 200 787 hi113 upperRow113.val upperRow114.val hiFold113 upperRow114.property
+  loStep true 200 787 hi113 upperRow113.val upperRow114.val hiFold113 upperRow114.property
 private def hi115 := 773 :: hi114
 private theorem hiFold115 : gridRows true 200 hi115 = upperRow115.val :=
-  hiStep true 200 773 hi114 upperRow114.val upperRow115.val hiFold114 upperRow115.property
+  loStep true 200 773 hi114 upperRow114.val upperRow115.val hiFold114 upperRow115.property
 private def hi116 := 769 :: hi115
 private theorem hiFold116 : gridRows true 200 hi116 = upperRow116.val :=
-  hiStep true 200 769 hi115 upperRow115.val upperRow116.val hiFold115 upperRow116.property
+  loStep true 200 769 hi115 upperRow115.val upperRow116.val hiFold115 upperRow116.property
 private def hi117 := 761 :: hi116
 private theorem hiFold117 : gridRows true 200 hi117 = upperRow117.val :=
-  hiStep true 200 761 hi116 upperRow116.val upperRow117.val hiFold116 upperRow117.property
+  loStep true 200 761 hi116 upperRow116.val upperRow117.val hiFold116 upperRow117.property
 private def hi118 := 757 :: hi117
 private theorem hiFold118 : gridRows true 200 hi118 = upperRow118.val :=
-  hiStep true 200 757 hi117 upperRow117.val upperRow118.val hiFold117 upperRow118.property
+  loStep true 200 757 hi117 upperRow117.val upperRow118.val hiFold117 upperRow118.property
 private def hi119 := 751 :: hi118
 private theorem hiFold119 : gridRows true 200 hi119 = upperRow119.val :=
-  hiStep true 200 751 hi118 upperRow118.val upperRow119.val hiFold118 upperRow119.property
+  loStep true 200 751 hi118 upperRow118.val upperRow119.val hiFold118 upperRow119.property
 private def hi120 := 743 :: hi119
 private theorem hiFold120 : gridRows true 200 hi120 = upperRow120.val :=
-  hiStep true 200 743 hi119 upperRow119.val upperRow120.val hiFold119 upperRow120.property
+  loStep true 200 743 hi119 upperRow119.val upperRow120.val hiFold119 upperRow120.property
 private def hi121 := 739 :: hi120
 private theorem hiFold121 : gridRows true 200 hi121 = upperRow121.val :=
-  hiStep true 200 739 hi120 upperRow120.val upperRow121.val hiFold120 upperRow121.property
+  loStep true 200 739 hi120 upperRow120.val upperRow121.val hiFold120 upperRow121.property
 private def hi122 := 733 :: hi121
 private theorem hiFold122 : gridRows true 200 hi122 = upperRow122.val :=
-  hiStep true 200 733 hi121 upperRow121.val upperRow122.val hiFold121 upperRow122.property
+  loStep true 200 733 hi121 upperRow121.val upperRow122.val hiFold121 upperRow122.property
 private def hi123 := 727 :: hi122
 private theorem hiFold123 : gridRows true 200 hi123 = upperRow123.val :=
-  hiStep true 200 727 hi122 upperRow122.val upperRow123.val hiFold122 upperRow123.property
+  loStep true 200 727 hi122 upperRow122.val upperRow123.val hiFold122 upperRow123.property
 private def hi124 := 719 :: hi123
 private theorem hiFold124 : gridRows true 200 hi124 = upperRow124.val :=
-  hiStep true 200 719 hi123 upperRow123.val upperRow124.val hiFold123 upperRow124.property
+  loStep true 200 719 hi123 upperRow123.val upperRow124.val hiFold123 upperRow124.property
 private def hi125 := 709 :: hi124
 private theorem hiFold125 : gridRows true 200 hi125 = upperRow125.val :=
-  hiStep true 200 709 hi124 upperRow124.val upperRow125.val hiFold124 upperRow125.property
+  loStep true 200 709 hi124 upperRow124.val upperRow125.val hiFold124 upperRow125.property
 private def hi126 := 701 :: hi125
 private theorem hiFold126 : gridRows true 200 hi126 = upperRow126.val :=
-  hiStep true 200 701 hi125 upperRow125.val upperRow126.val hiFold125 upperRow126.property
+  loStep true 200 701 hi125 upperRow125.val upperRow126.val hiFold125 upperRow126.property
 private def hi127 := 691 :: hi126
 private theorem hiFold127 : gridRows true 200 hi127 = upperRow127.val :=
-  hiStep true 200 691 hi126 upperRow126.val upperRow127.val hiFold126 upperRow127.property
+  loStep true 200 691 hi126 upperRow126.val upperRow127.val hiFold126 upperRow127.property
 private def hi128 := 683 :: hi127
 private theorem hiFold128 : gridRows true 200 hi128 = upperRow128.val :=
-  hiStep true 200 683 hi127 upperRow127.val upperRow128.val hiFold127 upperRow128.property
+  loStep true 200 683 hi127 upperRow127.val upperRow128.val hiFold127 upperRow128.property
 private def hi129 := 677 :: hi128
 private theorem hiFold129 : gridRows true 200 hi129 = upperRow129.val :=
-  hiStep true 200 677 hi128 upperRow128.val upperRow129.val hiFold128 upperRow129.property
+  loStep true 200 677 hi128 upperRow128.val upperRow129.val hiFold128 upperRow129.property
 private def hi130 := 673 :: hi129
 private theorem hiFold130 : gridRows true 200 hi130 = upperRow130.val :=
-  hiStep true 200 673 hi129 upperRow129.val upperRow130.val hiFold129 upperRow130.property
+  loStep true 200 673 hi129 upperRow129.val upperRow130.val hiFold129 upperRow130.property
 private def hi131 := 661 :: hi130
 private theorem hiFold131 : gridRows true 200 hi131 = upperRow131.val :=
-  hiStep true 200 661 hi130 upperRow130.val upperRow131.val hiFold130 upperRow131.property
+  loStep true 200 661 hi130 upperRow130.val upperRow131.val hiFold130 upperRow131.property
 private def hi132 := 659 :: hi131
 private theorem hiFold132 : gridRows true 200 hi132 = upperRow132.val :=
-  hiStep true 200 659 hi131 upperRow131.val upperRow132.val hiFold131 upperRow132.property
+  loStep true 200 659 hi131 upperRow131.val upperRow132.val hiFold131 upperRow132.property
 private def hi133 := 653 :: hi132
 private theorem hiFold133 : gridRows true 200 hi133 = upperRow133.val :=
-  hiStep true 200 653 hi132 upperRow132.val upperRow133.val hiFold132 upperRow133.property
+  loStep true 200 653 hi132 upperRow132.val upperRow133.val hiFold132 upperRow133.property
 private def hi134 := 647 :: hi133
 private theorem hiFold134 : gridRows true 200 hi134 = upperRow134.val :=
-  hiStep true 200 647 hi133 upperRow133.val upperRow134.val hiFold133 upperRow134.property
+  loStep true 200 647 hi133 upperRow133.val upperRow134.val hiFold133 upperRow134.property
 private def hi135 := 643 :: hi134
 private theorem hiFold135 : gridRows true 200 hi135 = upperRow135.val :=
-  hiStep true 200 643 hi134 upperRow134.val upperRow135.val hiFold134 upperRow135.property
+  loStep true 200 643 hi134 upperRow134.val upperRow135.val hiFold134 upperRow135.property
 private def hi136 := 641 :: hi135
 private theorem hiFold136 : gridRows true 200 hi136 = upperRow136.val :=
-  hiStep true 200 641 hi135 upperRow135.val upperRow136.val hiFold135 upperRow136.property
+  loStep true 200 641 hi135 upperRow135.val upperRow136.val hiFold135 upperRow136.property
 private def hi137 := 631 :: hi136
 private theorem hiFold137 : gridRows true 200 hi137 = upperRow137.val :=
-  hiStep true 200 631 hi136 upperRow136.val upperRow137.val hiFold136 upperRow137.property
+  loStep true 200 631 hi136 upperRow136.val upperRow137.val hiFold136 upperRow137.property
 private def hi138 := 619 :: hi137
 private theorem hiFold138 : gridRows true 200 hi138 = upperRow138.val :=
-  hiStep true 200 619 hi137 upperRow137.val upperRow138.val hiFold137 upperRow138.property
+  loStep true 200 619 hi137 upperRow137.val upperRow138.val hiFold137 upperRow138.property
 private def hi139 := 617 :: hi138
 private theorem hiFold139 : gridRows true 200 hi139 = upperRow139.val :=
-  hiStep true 200 617 hi138 upperRow138.val upperRow139.val hiFold138 upperRow139.property
+  loStep true 200 617 hi138 upperRow138.val upperRow139.val hiFold138 upperRow139.property
 private def hi140 := 613 :: hi139
 private theorem hiFold140 : gridRows true 200 hi140 = upperRow140.val :=
-  hiStep true 200 613 hi139 upperRow139.val upperRow140.val hiFold139 upperRow140.property
+  loStep true 200 613 hi139 upperRow139.val upperRow140.val hiFold139 upperRow140.property
 private def hi141 := 607 :: hi140
 private theorem hiFold141 : gridRows true 200 hi141 = upperRow141.val :=
-  hiStep true 200 607 hi140 upperRow140.val upperRow141.val hiFold140 upperRow141.property
+  loStep true 200 607 hi140 upperRow140.val upperRow141.val hiFold140 upperRow141.property
 private def hi142 := 601 :: hi141
 private theorem hiFold142 : gridRows true 200 hi142 = upperRow142.val :=
-  hiStep true 200 601 hi141 upperRow141.val upperRow142.val hiFold141 upperRow142.property
+  loStep true 200 601 hi141 upperRow141.val upperRow142.val hiFold141 upperRow142.property
 private def hi143 := 599 :: hi142
 private theorem hiFold143 : gridRows true 200 hi143 = upperRow143.val :=
-  hiStep true 200 599 hi142 upperRow142.val upperRow143.val hiFold142 upperRow143.property
+  loStep true 200 599 hi142 upperRow142.val upperRow143.val hiFold142 upperRow143.property
 private def hi144 := 593 :: hi143
 private theorem hiFold144 : gridRows true 200 hi144 = upperRow144.val :=
-  hiStep true 200 593 hi143 upperRow143.val upperRow144.val hiFold143 upperRow144.property
+  loStep true 200 593 hi143 upperRow143.val upperRow144.val hiFold143 upperRow144.property
 private def hi145 := 587 :: hi144
 private theorem hiFold145 : gridRows true 200 hi145 = upperRow145.val :=
-  hiStep true 200 587 hi144 upperRow144.val upperRow145.val hiFold144 upperRow145.property
+  loStep true 200 587 hi144 upperRow144.val upperRow145.val hiFold144 upperRow145.property
 private def hi146 := 577 :: hi145
 private theorem hiFold146 : gridRows true 200 hi146 = upperRow146.val :=
-  hiStep true 200 577 hi145 upperRow145.val upperRow146.val hiFold145 upperRow146.property
+  loStep true 200 577 hi145 upperRow145.val upperRow146.val hiFold145 upperRow146.property
 private def hi147 := 571 :: hi146
 private theorem hiFold147 : gridRows true 200 hi147 = upperRow147.val :=
-  hiStep true 200 571 hi146 upperRow146.val upperRow147.val hiFold146 upperRow147.property
+  loStep true 200 571 hi146 upperRow146.val upperRow147.val hiFold146 upperRow147.property
 private def hi148 := 569 :: hi147
 private theorem hiFold148 : gridRows true 200 hi148 = upperRow148.val :=
-  hiStep true 200 569 hi147 upperRow147.val upperRow148.val hiFold147 upperRow148.property
+  loStep true 200 569 hi147 upperRow147.val upperRow148.val hiFold147 upperRow148.property
 private def hi149 := 563 :: hi148
 private theorem hiFold149 : gridRows true 200 hi149 = upperRow149.val :=
-  hiStep true 200 563 hi148 upperRow148.val upperRow149.val hiFold148 upperRow149.property
+  loStep true 200 563 hi148 upperRow148.val upperRow149.val hiFold148 upperRow149.property
 private def hi150 := 557 :: hi149
 private theorem hiFold150 : gridRows true 200 hi150 = upperRow150.val :=
-  hiStep true 200 557 hi149 upperRow149.val upperRow150.val hiFold149 upperRow150.property
+  loStep true 200 557 hi149 upperRow149.val upperRow150.val hiFold149 upperRow150.property
 private def hi151 := 547 :: hi150
 private theorem hiFold151 : gridRows true 200 hi151 = upperRow151.val :=
-  hiStep true 200 547 hi150 upperRow150.val upperRow151.val hiFold150 upperRow151.property
+  loStep true 200 547 hi150 upperRow150.val upperRow151.val hiFold150 upperRow151.property
 private def hi152 := 541 :: hi151
 private theorem hiFold152 : gridRows true 200 hi152 = upperRow152.val :=
-  hiStep true 200 541 hi151 upperRow151.val upperRow152.val hiFold151 upperRow152.property
+  loStep true 200 541 hi151 upperRow151.val upperRow152.val hiFold151 upperRow152.property
 private def hi153 := 523 :: hi152
 private theorem hiFold153 : gridRows true 200 hi153 = upperRow153.val :=
-  hiStep true 200 523 hi152 upperRow152.val upperRow153.val hiFold152 upperRow153.property
+  loStep true 200 523 hi152 upperRow152.val upperRow153.val hiFold152 upperRow153.property
 private def hi154 := 521 :: hi153
 private theorem hiFold154 : gridRows true 200 hi154 = upperRow154.val :=
-  hiStep true 200 521 hi153 upperRow153.val upperRow154.val hiFold153 upperRow154.property
+  loStep true 200 521 hi153 upperRow153.val upperRow154.val hiFold153 upperRow154.property
 private def hi155 := 509 :: hi154
 private theorem hiFold155 : gridRows true 200 hi155 = upperRow155.val :=
-  hiStep true 200 509 hi154 upperRow154.val upperRow155.val hiFold154 upperRow155.property
+  loStep true 200 509 hi154 upperRow154.val upperRow155.val hiFold154 upperRow155.property
 private def hi156 := 503 :: hi155
 private theorem hiFold156 : gridRows true 200 hi156 = upperRow156.val :=
-  hiStep true 200 503 hi155 upperRow155.val upperRow156.val hiFold155 upperRow156.property
+  loStep true 200 503 hi155 upperRow155.val upperRow156.val hiFold155 upperRow156.property
 private def hi157 := 499 :: hi156
 private theorem hiFold157 : gridRows true 200 hi157 = upperRow157.val :=
-  hiStep true 200 499 hi156 upperRow156.val upperRow157.val hiFold156 upperRow157.property
+  loStep true 200 499 hi156 upperRow156.val upperRow157.val hiFold156 upperRow157.property
 private def hi158 := 491 :: hi157
 private theorem hiFold158 : gridRows true 200 hi158 = upperRow158.val :=
-  hiStep true 200 491 hi157 upperRow157.val upperRow158.val hiFold157 upperRow158.property
+  loStep true 200 491 hi157 upperRow157.val upperRow158.val hiFold157 upperRow158.property
 private def hi159 := 487 :: hi158
 private theorem hiFold159 : gridRows true 200 hi159 = upperRow159.val :=
-  hiStep true 200 487 hi158 upperRow158.val upperRow159.val hiFold158 upperRow159.property
+  loStep true 200 487 hi158 upperRow158.val upperRow159.val hiFold158 upperRow159.property
 private def hi160 := 479 :: hi159
 private theorem hiFold160 : gridRows true 200 hi160 = upperRow160.val :=
-  hiStep true 200 479 hi159 upperRow159.val upperRow160.val hiFold159 upperRow160.property
+  loStep true 200 479 hi159 upperRow159.val upperRow160.val hiFold159 upperRow160.property
 private def hi161 := 467 :: hi160
 private theorem hiFold161 : gridRows true 200 hi161 = upperRow161.val :=
-  hiStep true 200 467 hi160 upperRow160.val upperRow161.val hiFold160 upperRow161.property
+  loStep true 200 467 hi160 upperRow160.val upperRow161.val hiFold160 upperRow161.property
 private def hi162 := 463 :: hi161
 private theorem hiFold162 : gridRows true 200 hi162 = upperRow162.val :=
-  hiStep true 200 463 hi161 upperRow161.val upperRow162.val hiFold161 upperRow162.property
+  loStep true 200 463 hi161 upperRow161.val upperRow162.val hiFold161 upperRow162.property
 private def hi163 := 461 :: hi162
 private theorem hiFold163 : gridRows true 200 hi163 = upperRow163.val :=
-  hiStep true 200 461 hi162 upperRow162.val upperRow163.val hiFold162 upperRow163.property
+  loStep true 200 461 hi162 upperRow162.val upperRow163.val hiFold162 upperRow163.property
 private def hi164 := 457 :: hi163
 private theorem hiFold164 : gridRows true 200 hi164 = upperRow164.val :=
-  hiStep true 200 457 hi163 upperRow163.val upperRow164.val hiFold163 upperRow164.property
+  loStep true 200 457 hi163 upperRow163.val upperRow164.val hiFold163 upperRow164.property
 private def hi165 := 449 :: hi164
 private theorem hiFold165 : gridRows true 200 hi165 = upperRow165.val :=
-  hiStep true 200 449 hi164 upperRow164.val upperRow165.val hiFold164 upperRow165.property
+  loStep true 200 449 hi164 upperRow164.val upperRow165.val hiFold164 upperRow165.property
 private def hi166 := 443 :: hi165
 private theorem hiFold166 : gridRows true 200 hi166 = upperRow166.val :=
-  hiStep true 200 443 hi165 upperRow165.val upperRow166.val hiFold165 upperRow166.property
+  loStep true 200 443 hi165 upperRow165.val upperRow166.val hiFold165 upperRow166.property
 private def hi167 := 439 :: hi166
 private theorem hiFold167 : gridRows true 200 hi167 = upperRow167.val :=
-  hiStep true 200 439 hi166 upperRow166.val upperRow167.val hiFold166 upperRow167.property
+  loStep true 200 439 hi166 upperRow166.val upperRow167.val hiFold166 upperRow167.property
 private def hi168 := 433 :: hi167
 private theorem hiFold168 : gridRows true 200 hi168 = upperRow168.val :=
-  hiStep true 200 433 hi167 upperRow167.val upperRow168.val hiFold167 upperRow168.property
+  loStep true 200 433 hi167 upperRow167.val upperRow168.val hiFold167 upperRow168.property
 private def hi169 := 431 :: hi168
 private theorem hiFold169 : gridRows true 200 hi169 = upperRow169.val :=
-  hiStep true 200 431 hi168 upperRow168.val upperRow169.val hiFold168 upperRow169.property
+  loStep true 200 431 hi168 upperRow168.val upperRow169.val hiFold168 upperRow169.property
 private def hi170 := 421 :: hi169
 private theorem hiFold170 : gridRows true 200 hi170 = upperRow170.val :=
-  hiStep true 200 421 hi169 upperRow169.val upperRow170.val hiFold169 upperRow170.property
+  loStep true 200 421 hi169 upperRow169.val upperRow170.val hiFold169 upperRow170.property
 private def hi171 := 419 :: hi170
 private theorem hiFold171 : gridRows true 200 hi171 = upperRow171.val :=
-  hiStep true 200 419 hi170 upperRow170.val upperRow171.val hiFold170 upperRow171.property
+  loStep true 200 419 hi170 upperRow170.val upperRow171.val hiFold170 upperRow171.property
 private def hi172 := 409 :: hi171
 private theorem hiFold172 : gridRows true 200 hi172 = upperRow172.val :=
-  hiStep true 200 409 hi171 upperRow171.val upperRow172.val hiFold171 upperRow172.property
+  loStep true 200 409 hi171 upperRow171.val upperRow172.val hiFold171 upperRow172.property
 private def hi173 := 401 :: hi172
 private theorem hiFold173 : gridRows true 200 hi173 = upperRow173.val :=
-  hiStep true 200 401 hi172 upperRow172.val upperRow173.val hiFold172 upperRow173.property
+  loStep true 200 401 hi172 upperRow172.val upperRow173.val hiFold172 upperRow173.property
 private def hi174 := 397 :: hi173
 private theorem hiFold174 : gridRows true 200 hi174 = upperRow174.val :=
-  hiStep true 200 397 hi173 upperRow173.val upperRow174.val hiFold173 upperRow174.property
+  loStep true 200 397 hi173 upperRow173.val upperRow174.val hiFold173 upperRow174.property
 private def hi175 := 389 :: hi174
 private theorem hiFold175 : gridRows true 200 hi175 = upperRow175.val :=
-  hiStep true 200 389 hi174 upperRow174.val upperRow175.val hiFold174 upperRow175.property
+  loStep true 200 389 hi174 upperRow174.val upperRow175.val hiFold174 upperRow175.property
 private def hi176 := 383 :: hi175
 private theorem hiFold176 : gridRows true 200 hi176 = upperRow176.val :=
-  hiStep true 200 383 hi175 upperRow175.val upperRow176.val hiFold175 upperRow176.property
+  loStep true 200 383 hi175 upperRow175.val upperRow176.val hiFold175 upperRow176.property
 private def hi177 := 379 :: hi176
 private theorem hiFold177 : gridRows true 200 hi177 = upperRow177.val :=
-  hiStep true 200 379 hi176 upperRow176.val upperRow177.val hiFold176 upperRow177.property
+  loStep true 200 379 hi176 upperRow176.val upperRow177.val hiFold176 upperRow177.property
 private def hi178 := 373 :: hi177
 private theorem hiFold178 : gridRows true 200 hi178 = upperRow178.val :=
-  hiStep true 200 373 hi177 upperRow177.val upperRow178.val hiFold177 upperRow178.property
+  loStep true 200 373 hi177 upperRow177.val upperRow178.val hiFold177 upperRow178.property
 private def hi179 := 367 :: hi178
 private theorem hiFold179 : gridRows true 200 hi179 = upperRow179.val :=
-  hiStep true 200 367 hi178 upperRow178.val upperRow179.val hiFold178 upperRow179.property
+  loStep true 200 367 hi178 upperRow178.val upperRow179.val hiFold178 upperRow179.property
 private def hi180 := 359 :: hi179
 private theorem hiFold180 : gridRows true 200 hi180 = upperRow180.val :=
-  hiStep true 200 359 hi179 upperRow179.val upperRow180.val hiFold179 upperRow180.property
+  loStep true 200 359 hi179 upperRow179.val upperRow180.val hiFold179 upperRow180.property
 private def hi181 := 353 :: hi180
 private theorem hiFold181 : gridRows true 200 hi181 = upperRow181.val :=
-  hiStep true 200 353 hi180 upperRow180.val upperRow181.val hiFold180 upperRow181.property
+  loStep true 200 353 hi180 upperRow180.val upperRow181.val hiFold180 upperRow181.property
 private def hi182 := 349 :: hi181
 private theorem hiFold182 : gridRows true 200 hi182 = upperRow182.val :=
-  hiStep true 200 349 hi181 upperRow181.val upperRow182.val hiFold181 upperRow182.property
+  loStep true 200 349 hi181 upperRow181.val upperRow182.val hiFold181 upperRow182.property
 private def hi183 := 347 :: hi182
 private theorem hiFold183 : gridRows true 200 hi183 = upperRow183.val :=
-  hiStep true 200 347 hi182 upperRow182.val upperRow183.val hiFold182 upperRow183.property
+  loStep true 200 347 hi182 upperRow182.val upperRow183.val hiFold182 upperRow183.property
 private def hi184 := 337 :: hi183
 private theorem hiFold184 : gridRows true 200 hi184 = upperRow184.val :=
-  hiStep true 200 337 hi183 upperRow183.val upperRow184.val hiFold183 upperRow184.property
+  loStep true 200 337 hi183 upperRow183.val upperRow184.val hiFold183 upperRow184.property
 private def hi185 := 331 :: hi184
 private theorem hiFold185 : gridRows true 200 hi185 = upperRow185.val :=
-  hiStep true 200 331 hi184 upperRow184.val upperRow185.val hiFold184 upperRow185.property
+  loStep true 200 331 hi184 upperRow184.val upperRow185.val hiFold184 upperRow185.property
 private def hi186 := 317 :: hi185
 private theorem hiFold186 : gridRows true 200 hi186 = upperRow186.val :=
-  hiStep true 200 317 hi185 upperRow185.val upperRow186.val hiFold185 upperRow186.property
+  loStep true 200 317 hi185 upperRow185.val upperRow186.val hiFold185 upperRow186.property
 private def hi187 := 313 :: hi186
 private theorem hiFold187 : gridRows true 200 hi187 = upperRow187.val :=
-  hiStep true 200 313 hi186 upperRow186.val upperRow187.val hiFold186 upperRow187.property
+  loStep true 200 313 hi186 upperRow186.val upperRow187.val hiFold186 upperRow187.property
 private def hi188 := 311 :: hi187
 private theorem hiFold188 : gridRows true 200 hi188 = upperRow188.val :=
-  hiStep true 200 311 hi187 upperRow187.val upperRow188.val hiFold187 upperRow188.property
+  loStep true 200 311 hi187 upperRow187.val upperRow188.val hiFold187 upperRow188.property
 private def hi189 := 307 :: hi188
 private theorem hiFold189 : gridRows true 200 hi189 = upperRow189.val :=
-  hiStep true 200 307 hi188 upperRow188.val upperRow189.val hiFold188 upperRow189.property
+  loStep true 200 307 hi188 upperRow188.val upperRow189.val hiFold188 upperRow189.property
 private def hi190 := 293 :: hi189
 private theorem hiFold190 : gridRows true 200 hi190 = upperRow190.val :=
-  hiStep true 200 293 hi189 upperRow189.val upperRow190.val hiFold189 upperRow190.property
+  loStep true 200 293 hi189 upperRow189.val upperRow190.val hiFold189 upperRow190.property
 private def hi191 := 283 :: hi190
 private theorem hiFold191 : gridRows true 200 hi191 = upperRow191.val :=
-  hiStep true 200 283 hi190 upperRow190.val upperRow191.val hiFold190 upperRow191.property
+  loStep true 200 283 hi190 upperRow190.val upperRow191.val hiFold190 upperRow191.property
 private def hi192 := 281 :: hi191
 private theorem hiFold192 : gridRows true 200 hi192 = upperRow192.val :=
-  hiStep true 200 281 hi191 upperRow191.val upperRow192.val hiFold191 upperRow192.property
+  loStep true 200 281 hi191 upperRow191.val upperRow192.val hiFold191 upperRow192.property
 private def hi193 := 277 :: hi192
 private theorem hiFold193 : gridRows true 200 hi193 = upperRow193.val :=
-  hiStep true 200 277 hi192 upperRow192.val upperRow193.val hiFold192 upperRow193.property
+  loStep true 200 277 hi192 upperRow192.val upperRow193.val hiFold192 upperRow193.property
 private def hi194 := 271 :: hi193
 private theorem hiFold194 : gridRows true 200 hi194 = upperRow194.val :=
-  hiStep true 200 271 hi193 upperRow193.val upperRow194.val hiFold193 upperRow194.property
+  loStep true 200 271 hi193 upperRow193.val upperRow194.val hiFold193 upperRow194.property
 private def hi195 := 269 :: hi194
 private theorem hiFold195 : gridRows true 200 hi195 = upperRow195.val :=
-  hiStep true 200 269 hi194 upperRow194.val upperRow195.val hiFold194 upperRow195.property
+  loStep true 200 269 hi194 upperRow194.val upperRow195.val hiFold194 upperRow195.property
 private def hi196 := 263 :: hi195
 private theorem hiFold196 : gridRows true 200 hi196 = upperRow196.val :=
-  hiStep true 200 263 hi195 upperRow195.val upperRow196.val hiFold195 upperRow196.property
+  loStep true 200 263 hi195 upperRow195.val upperRow196.val hiFold195 upperRow196.property
 private def hi197 := 257 :: hi196
 private theorem hiFold197 : gridRows true 200 hi197 = upperRow197.val :=
-  hiStep true 200 257 hi196 upperRow196.val upperRow197.val hiFold196 upperRow197.property
+  loStep true 200 257 hi196 upperRow196.val upperRow197.val hiFold196 upperRow197.property
 private def hi198 := 251 :: hi197
 private theorem hiFold198 : gridRows true 200 hi198 = upperRow198.val :=
-  hiStep true 200 251 hi197 upperRow197.val upperRow198.val hiFold197 upperRow198.property
+  loStep true 200 251 hi197 upperRow197.val upperRow198.val hiFold197 upperRow198.property
 private def hi199 := 241 :: hi198
 private theorem hiFold199 : gridRows true 200 hi199 = upperRow199.val :=
-  hiStep true 200 241 hi198 upperRow198.val upperRow199.val hiFold198 upperRow199.property
+  loStep true 200 241 hi198 upperRow198.val upperRow199.val hiFold198 upperRow199.property
 private def hi200 := 239 :: hi199
 private theorem hiFold200 : gridRows true 200 hi200 = upperRow200.val :=
-  hiStep true 200 239 hi199 upperRow199.val upperRow200.val hiFold199 upperRow200.property
+  loStep true 200 239 hi199 upperRow199.val upperRow200.val hiFold199 upperRow200.property
 private def hi201 := 233 :: hi200
 private theorem hiFold201 : gridRows true 200 hi201 = upperRow201.val :=
-  hiStep true 200 233 hi200 upperRow200.val upperRow201.val hiFold200 upperRow201.property
+  loStep true 200 233 hi200 upperRow200.val upperRow201.val hiFold200 upperRow201.property
 private def hi202 := 229 :: hi201
 private theorem hiFold202 : gridRows true 200 hi202 = upperRow202.val :=
-  hiStep true 200 229 hi201 upperRow201.val upperRow202.val hiFold201 upperRow202.property
+  loStep true 200 229 hi201 upperRow201.val upperRow202.val hiFold201 upperRow202.property
 private def hi203 := 227 :: hi202
 private theorem hiFold203 : gridRows true 200 hi203 = upperRow203.val :=
-  hiStep true 200 227 hi202 upperRow202.val upperRow203.val hiFold202 upperRow203.property
+  loStep true 200 227 hi202 upperRow202.val upperRow203.val hiFold202 upperRow203.property
 private def hi204 := 223 :: hi203
 private theorem hiFold204 : gridRows true 200 hi204 = upperRow204.val :=
-  hiStep true 200 223 hi203 upperRow203.val upperRow204.val hiFold203 upperRow204.property
+  loStep true 200 223 hi203 upperRow203.val upperRow204.val hiFold203 upperRow204.property
 private def hi205 := 211 :: hi204
 private theorem hiFold205 : gridRows true 200 hi205 = upperRow205.val :=
-  hiStep true 200 211 hi204 upperRow204.val upperRow205.val hiFold204 upperRow205.property
+  loStep true 200 211 hi204 upperRow204.val upperRow205.val hiFold204 upperRow205.property
 private def hi206 := 199 :: hi205
 private theorem hiFold206 : gridRows true 200 hi206 = upperRow206.val :=
-  hiStep true 200 199 hi205 upperRow205.val upperRow206.val hiFold205 upperRow206.property
+  loStep true 200 199 hi205 upperRow205.val upperRow206.val hiFold205 upperRow206.property
 private def hi207 := 197 :: hi206
 private theorem hiFold207 : gridRows true 200 hi207 = upperRow207.val :=
-  hiStep true 200 197 hi206 upperRow206.val upperRow207.val hiFold206 upperRow207.property
+  loStep true 200 197 hi206 upperRow206.val upperRow207.val hiFold206 upperRow207.property
 private def hi208 := 193 :: hi207
 private theorem hiFold208 : gridRows true 200 hi208 = upperRow208.val :=
-  hiStep true 200 193 hi207 upperRow207.val upperRow208.val hiFold207 upperRow208.property
+  loStep true 200 193 hi207 upperRow207.val upperRow208.val hiFold207 upperRow208.property
 private def hi209 := 191 :: hi208
 private theorem hiFold209 : gridRows true 200 hi209 = upperRow209.val :=
-  hiStep true 200 191 hi208 upperRow208.val upperRow209.val hiFold208 upperRow209.property
+  loStep true 200 191 hi208 upperRow208.val upperRow209.val hiFold208 upperRow209.property
 private def hi210 := 181 :: hi209
 private theorem hiFold210 : gridRows true 200 hi210 = upperRow210.val :=
-  hiStep true 200 181 hi209 upperRow209.val upperRow210.val hiFold209 upperRow210.property
+  loStep true 200 181 hi209 upperRow209.val upperRow210.val hiFold209 upperRow210.property
 private def hi211 := 179 :: hi210
 private theorem hiFold211 : gridRows true 200 hi211 = upperRow211.val :=
-  hiStep true 200 179 hi210 upperRow210.val upperRow211.val hiFold210 upperRow211.property
+  loStep true 200 179 hi210 upperRow210.val upperRow211.val hiFold210 upperRow211.property
 private def hi212 := 173 :: hi211
 private theorem hiFold212 : gridRows true 200 hi212 = upperRow212.val :=
-  hiStep true 200 173 hi211 upperRow211.val upperRow212.val hiFold211 upperRow212.property
+  loStep true 200 173 hi211 upperRow211.val upperRow212.val hiFold211 upperRow212.property
 private def hi213 := 167 :: hi212
 private theorem hiFold213 : gridRows true 200 hi213 = upperRow213.val :=
-  hiStep true 200 167 hi212 upperRow212.val upperRow213.val hiFold212 upperRow213.property
+  loStep true 200 167 hi212 upperRow212.val upperRow213.val hiFold212 upperRow213.property
 private def hi214 := 163 :: hi213
 private theorem hiFold214 : gridRows true 200 hi214 = upperRow214.val :=
-  hiStep true 200 163 hi213 upperRow213.val upperRow214.val hiFold213 upperRow214.property
+  loStep true 200 163 hi213 upperRow213.val upperRow214.val hiFold213 upperRow214.property
 private def hi215 := 157 :: hi214
 private theorem hiFold215 : gridRows true 200 hi215 = upperRow215.val :=
-  hiStep true 200 157 hi214 upperRow214.val upperRow215.val hiFold214 upperRow215.property
+  loStep true 200 157 hi214 upperRow214.val upperRow215.val hiFold214 upperRow215.property
 private def hi216 := 151 :: hi215
 private theorem hiFold216 : gridRows true 200 hi216 = upperRow216.val :=
-  hiStep true 200 151 hi215 upperRow215.val upperRow216.val hiFold215 upperRow216.property
+  loStep true 200 151 hi215 upperRow215.val upperRow216.val hiFold215 upperRow216.property
 private def hi217 := 149 :: hi216
 private theorem hiFold217 : gridRows true 200 hi217 = upperRow217.val :=
-  hiStep true 200 149 hi216 upperRow216.val upperRow217.val hiFold216 upperRow217.property
+  loStep true 200 149 hi216 upperRow216.val upperRow217.val hiFold216 upperRow217.property
 private def hi218 := 139 :: hi217
 private theorem hiFold218 : gridRows true 200 hi218 = upperRow218.val :=
-  hiStep true 200 139 hi217 upperRow217.val upperRow218.val hiFold217 upperRow218.property
+  loStep true 200 139 hi217 upperRow217.val upperRow218.val hiFold217 upperRow218.property
 private def hi219 := 137 :: hi218
 private theorem hiFold219 : gridRows true 200 hi219 = upperRow219.val :=
-  hiStep true 200 137 hi218 upperRow218.val upperRow219.val hiFold218 upperRow219.property
+  loStep true 200 137 hi218 upperRow218.val upperRow219.val hiFold218 upperRow219.property
 private def hi220 := 131 :: hi219
 private theorem hiFold220 : gridRows true 200 hi220 = upperRow220.val :=
-  hiStep true 200 131 hi219 upperRow219.val upperRow220.val hiFold219 upperRow220.property
+  loStep true 200 131 hi219 upperRow219.val upperRow220.val hiFold219 upperRow220.property
 private def hi221 := 127 :: hi220
 private theorem hiFold221 : gridRows true 200 hi221 = upperRow221.val :=
-  hiStep true 200 127 hi220 upperRow220.val upperRow221.val hiFold220 upperRow221.property
+  loStep true 200 127 hi220 upperRow220.val upperRow221.val hiFold220 upperRow221.property
 private def hi222 := 113 :: hi221
 private theorem hiFold222 : gridRows true 200 hi222 = upperRow222.val :=
-  hiStep true 200 113 hi221 upperRow221.val upperRow222.val hiFold221 upperRow222.property
+  loStep true 200 113 hi221 upperRow221.val upperRow222.val hiFold221 upperRow222.property
 private def hi223 := 109 :: hi222
 private theorem hiFold223 : gridRows true 200 hi223 = upperRow223.val :=
-  hiStep true 200 109 hi222 upperRow222.val upperRow223.val hiFold222 upperRow223.property
+  loStep true 200 109 hi222 upperRow222.val upperRow223.val hiFold222 upperRow223.property
 private def hi224 := 107 :: hi223
 private theorem hiFold224 : gridRows true 200 hi224 = upperRow224.val :=
-  hiStep true 200 107 hi223 upperRow223.val upperRow224.val hiFold223 upperRow224.property
+  loStep true 200 107 hi223 upperRow223.val upperRow224.val hiFold223 upperRow224.property
 private def hi225 := 103 :: hi224
 private theorem hiFold225 : gridRows true 200 hi225 = upperRow225.val :=
-  hiStep true 200 103 hi224 upperRow224.val upperRow225.val hiFold224 upperRow225.property
+  loStep true 200 103 hi224 upperRow224.val upperRow225.val hiFold224 upperRow225.property
 private def hi226 := 101 :: hi225
 private theorem hiFold226 : gridRows true 200 hi226 = upperRow226.val :=
-  hiStep true 200 101 hi225 upperRow225.val upperRow226.val hiFold225 upperRow226.property
+  loStep true 200 101 hi225 upperRow225.val upperRow226.val hiFold225 upperRow226.property
 private def hi227 := 97 :: hi226
 private theorem hiFold227 : gridRows true 200 hi227 = upperRow227.val :=
-  hiStep true 200 97 hi226 upperRow226.val upperRow227.val hiFold226 upperRow227.property
+  loStep true 200 97 hi226 upperRow226.val upperRow227.val hiFold226 upperRow227.property
 private def hi228 := 89 :: hi227
 private theorem hiFold228 : gridRows true 200 hi228 = upperRow228.val :=
-  hiStep true 200 89 hi227 upperRow227.val upperRow228.val hiFold227 upperRow228.property
+  loStep true 200 89 hi227 upperRow227.val upperRow228.val hiFold227 upperRow228.property
 private def hi229 := 83 :: hi228
 private theorem hiFold229 : gridRows true 200 hi229 = upperRow229.val :=
-  hiStep true 200 83 hi228 upperRow228.val upperRow229.val hiFold228 upperRow229.property
+  loStep true 200 83 hi228 upperRow228.val upperRow229.val hiFold228 upperRow229.property
 private def hi230 := 79 :: hi229
 private theorem hiFold230 : gridRows true 200 hi230 = upperRow230.val :=
-  hiStep true 200 79 hi229 upperRow229.val upperRow230.val hiFold229 upperRow230.property
+  loStep true 200 79 hi229 upperRow229.val upperRow230.val hiFold229 upperRow230.property
 private def hi231 := 73 :: hi230
 private theorem hiFold231 : gridRows true 200 hi231 = upperRow231.val :=
-  hiStep true 200 73 hi230 upperRow230.val upperRow231.val hiFold230 upperRow231.property
+  loStep true 200 73 hi230 upperRow230.val upperRow231.val hiFold230 upperRow231.property
 private def hi232 := 71 :: hi231
 private theorem hiFold232 : gridRows true 200 hi232 = upperRow232.val :=
-  hiStep true 200 71 hi231 upperRow231.val upperRow232.val hiFold231 upperRow232.property
+  loStep true 200 71 hi231 upperRow231.val upperRow232.val hiFold231 upperRow232.property
 private def hi233 := 67 :: hi232
 private theorem hiFold233 : gridRows true 200 hi233 = upperRow233.val :=
-  hiStep true 200 67 hi232 upperRow232.val upperRow233.val hiFold232 upperRow233.property
+  loStep true 200 67 hi232 upperRow232.val upperRow233.val hiFold232 upperRow233.property
 private def hi234 := 61 :: hi233
 private theorem hiFold234 : gridRows true 200 hi234 = upperRow234.val :=
-  hiStep true 200 61 hi233 upperRow233.val upperRow234.val hiFold233 upperRow234.property
+  loStep true 200 61 hi233 upperRow233.val upperRow234.val hiFold233 upperRow234.property
 private def hi235 := 59 :: hi234
 private theorem hiFold235 : gridRows true 200 hi235 = upperRow235.val :=
-  hiStep true 200 59 hi234 upperRow234.val upperRow235.val hiFold234 upperRow235.property
+  loStep true 200 59 hi234 upperRow234.val upperRow235.val hiFold234 upperRow235.property
 private def hi236 := 53 :: hi235
 private theorem hiFold236 : gridRows true 200 hi236 = upperRow236.val :=
-  hiStep true 200 53 hi235 upperRow235.val upperRow236.val hiFold235 upperRow236.property
+  loStep true 200 53 hi235 upperRow235.val upperRow236.val hiFold235 upperRow236.property
 private def hi237 := 47 :: hi236
 private theorem hiFold237 : gridRows true 200 hi237 = upperRow237.val :=
-  hiStep true 200 47 hi236 upperRow236.val upperRow237.val hiFold236 upperRow237.property
+  loStep true 200 47 hi236 upperRow236.val upperRow237.val hiFold236 upperRow237.property
 private def hi238 := 43 :: hi237
 private theorem hiFold238 : gridRows true 200 hi238 = upperRow238.val :=
-  hiStep true 200 43 hi237 upperRow237.val upperRow238.val hiFold237 upperRow238.property
+  loStep true 200 43 hi237 upperRow237.val upperRow238.val hiFold237 upperRow238.property
 private def hi239 := 41 :: hi238
 private theorem hiFold239 : gridRows true 200 hi239 = upperRow239.val :=
-  hiStep true 200 41 hi238 upperRow238.val upperRow239.val hiFold238 upperRow239.property
+  loStep true 200 41 hi238 upperRow238.val upperRow239.val hiFold238 upperRow239.property
 private def hi240 := 37 :: hi239
 private theorem hiFold240 : gridRows true 200 hi240 = upperRow240.val :=
-  hiStep true 200 37 hi239 upperRow239.val upperRow240.val hiFold239 upperRow240.property
+  loStep true 200 37 hi239 upperRow239.val upperRow240.val hiFold239 upperRow240.property
 private def hi241 := 31 :: hi240
 private theorem hiFold241 : gridRows true 200 hi241 = upperRow241.val :=
-  hiStep true 200 31 hi240 upperRow240.val upperRow241.val hiFold240 upperRow241.property
+  loStep true 200 31 hi240 upperRow240.val upperRow241.val hiFold240 upperRow241.property
 private def hi242 := 29 :: hi241
 private theorem hiFold242 : gridRows true 200 hi242 = upperRow242.val :=
-  hiStep true 200 29 hi241 upperRow241.val upperRow242.val hiFold241 upperRow242.property
+  loStep true 200 29 hi241 upperRow241.val upperRow242.val hiFold241 upperRow242.property
 private def hi243 := 23 :: hi242
 private theorem hiFold243 : gridRows true 200 hi243 = upperRow243.val :=
-  hiStep true 200 23 hi242 upperRow242.val upperRow243.val hiFold242 upperRow243.property
+  loStep true 200 23 hi242 upperRow242.val upperRow243.val hiFold242 upperRow243.property
 private def hi244 := 19 :: hi243
 private theorem hiFold244 : gridRows true 200 hi244 = upperRow244.val :=
-  hiStep true 200 19 hi243 upperRow243.val upperRow244.val hiFold243 upperRow244.property
+  loStep true 200 19 hi243 upperRow243.val upperRow244.val hiFold243 upperRow244.property
 private def hi245 := 17 :: hi244
 private theorem hiFold245 : gridRows true 200 hi245 = upperRow245.val :=
-  hiStep true 200 17 hi244 upperRow244.val upperRow245.val hiFold244 upperRow245.property
+  loStep true 200 17 hi244 upperRow244.val upperRow245.val hiFold244 upperRow245.property
 private def hi246 := 13 :: hi245
 private theorem hiFold246 : gridRows true 200 hi246 = upperRow246.val :=
-  hiStep true 200 13 hi245 upperRow245.val upperRow246.val hiFold245 upperRow246.property
+  loStep true 200 13 hi245 upperRow245.val upperRow246.val hiFold245 upperRow246.property
 private def hi247 := 11 :: hi246
 private theorem hiFold247 : gridRows true 200 hi247 = upperRow247.val :=
-  hiStep true 200 11 hi246 upperRow246.val upperRow247.val hiFold246 upperRow247.property
+  loStep true 200 11 hi246 upperRow246.val upperRow247.val hiFold246 upperRow247.property
 private def hi248 := 7 :: hi247
 private theorem hiFold248 : gridRows true 200 hi248 = upperRow248.val :=
-  hiStep true 200 7 hi247 upperRow247.val upperRow248.val hiFold247 upperRow248.property
+  loStep true 200 7 hi247 upperRow247.val upperRow248.val hiFold247 upperRow248.property
 private def hi249 := 5 :: hi248
 private theorem hiFold249 : gridRows true 200 hi249 = upperRow249.val :=
-  hiStep true 200 5 hi248 upperRow248.val upperRow249.val hiFold248 upperRow249.property
+  loStep true 200 5 hi248 upperRow248.val upperRow249.val hiFold248 upperRow249.property
 private def hi250 := 3 :: hi249
 private theorem hiFold250 : gridRows true 200 hi250 = upperRow250.val :=
-  hiStep true 200 3 hi249 upperRow249.val upperRow250.val hiFold249 upperRow250.property
+  loStep true 200 3 hi249 upperRow249.val upperRow250.val hiFold249 upperRow250.property
 private def hi251 := 2 :: hi250
 private theorem hiFold251 : gridRows true 200 hi251 = upperRow251.val :=
-  hiStep true 200 2 hi250 upperRow250.val upperRow251.val hiFold250 upperRow251.property
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
+  loStep true 200 2 hi250 upperRow250.val upperRow251.val hiFold250 upperRow251.property
 private theorem hiPrimes : primeList 1600 = hi251 := by
   let ps := List.range (1600+1)
   refine (List.filter_congr (l := ps) (q := fun p => decide (2 ≤ p ∧ p.minFac = p))
