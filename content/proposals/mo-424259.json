@@ -1,0 +1,11 @@
+{
+  "id": "mo-424259",
+  "title": "A bounded plane tiling from a one-parameter triangle family",
+  "statement": "Does a continuously parametrized one-real-parameter family of pairwise noncongruent nondegenerate triangles contain a choice of tiles for the plane, with each chosen parameter used once and with uniform positive lower bounds on side lengths and areas and uniform upper bounds on side lengths and areas? A tiling must cover the plane and its tiles must have disjoint interiors.",
+  "why_open": "The MathOverflow post asks for a single continuous family with bounded nondegenerate tiles. Ilya Bogdanov suggests lateral side-length functions in the comments. The last comment asks how to extend the strip construction in both directions, and the post has no answer.",
+  "references": ["https://mathoverflow.net/questions/424259/tiling-with-a-one-parameter-family-of-non-congruent-triangles"],
+  "fields": ["Convex & Discrete Geometry"],
+  "proposer": "JJYYY-JJY",
+  "authors": ["Nandakumar R"],
+  "year": 2022
+}
