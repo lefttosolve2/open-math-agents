@@ -7,23 +7,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
--- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a329733.R1.H1.lean (author @KishanBagaria)
 -- The declarations below are copied verbatim from that merged proof, trimmed to the ones this step uses.
-
-
-
-namespace OMA.Record329733CubeRecord
-
-end OMA.Record329733CubeRecord
-namespace OMA.Record329733CubeRecord
-open OMA.S_oeis_a329733
-
-end OMA.Record329733CubeRecord
-
-namespace OMA.A329733RecordSplit
-open OMA.S_oeis_a329733
-
-end OMA.A329733RecordSplit
 
 namespace OMA.Record329733BooleanSupport
 
@@ -773,144 +757,6 @@ theorem prime_family {p : Nat} (hp : Atomic p) (p0 : 972 ≤ p) :
 
 end OMA.Record329733CubePrime
 
-namespace OMA.Record329733CubePrime
-open OMA.Record329733BooleanSupport
-
-end OMA.Record329733CubePrime
-
-namespace OMA.Record329733CubePrime
-end OMA.Record329733CubePrime
-
-namespace OMA.Record329733CubePrime
-end OMA.Record329733CubePrime
-
-namespace OMA.Record329733CubePrime
-end OMA.Record329733CubePrime
-
-namespace OMA.Record329733CubePrime
-end OMA.Record329733CubePrime
-
-namespace OMA.Record329733CubePrime.Numerical
-
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubePrime.Numerical
-end OMA.Record329733CubePrime.Numerical
-
-namespace OMA.Record329733CubeSmall
-
-end OMA.Record329733CubeSmall
-
-namespace OMA.Record329733CubeSmall
-
-end OMA.Record329733CubeSmall
-
-namespace OMA.Record329733CubeSmall
-
-open OMA.S_oeis_a329733
-
-end OMA.Record329733CubeSmall
-
-namespace OMA.Record329733CubePrime.Mid
-
-end OMA.Record329733CubePrime.Mid
-
-namespace OMA.Record329733CubePrime.Mid
-
-end OMA.Record329733CubePrime.Mid
-
-namespace OMA.Record329733CubePrime.Mid
-end OMA.Record329733CubePrime.Mid
-
-namespace OMA.Record329733CubePrime.Mid
-open OMA.S_oeis_a329733
-
-end OMA.Record329733CubePrime.Mid
-
 open OMA OMA.S_oeis_a329733
 
 namespace OMA.Record329733CubePrime
@@ -976,38 +822,7 @@ theorem prime_count (p : Nat) (hp : p.Prime) (p0 : 972 ≤ p) :
 
 end OMA.Record329733CubePrime
 
-namespace OMA.Record329733PrimeInterval
-
-end OMA.Record329733PrimeInterval
-
 open Finset
-namespace OMA.Record329733PrimeInterval
 
-end OMA.Record329733PrimeInterval
-
-namespace OMA.Record329733CubeTail
-
-end OMA.Record329733CubeTail
-
-namespace OMA.Record329733CubeTail
-end OMA.Record329733CubeTail
-
-namespace OMA.Record329733CubeTail
-
-end OMA.Record329733CubeTail
-
-namespace OMA.Record329733CubeTail
-
-end OMA.Record329733CubeTail
-
-namespace OMA.Record329733CubeTail
-
-end OMA.Record329733CubeTail
-
-namespace OMA.Record329733CubeTail
-
-end OMA.Record329733CubeTail
-
--- Step proof (proverF2r for @YevhenDiachenko0): a consequence of the copied lemmas.
 theorem OMA.solution : OMA.R_oeis_a329733_R1_H1_R1.H2 :=
   fun p hp p0 => OMA.Record329733CubePrime.prime_count p hp p0

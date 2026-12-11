@@ -1,5 +1,9 @@
 import OMAReductions.R_oeis_a398603_R1_H1_R2
 import Mathlib
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 namespace Axis398
 open OMA.S_oeis_a398603
@@ -37,7 +41,6 @@ theorem good_prime_square {p t : ℕ} (hp : p.Prime) (hr : p%4=1)
   · exact ordered x y hle h
   · exact ordered y x hle (by simpa [Nat.add_comm] using h)
 
-
 theorem primeSquare {p v : ℕ} (hp : p.Prime) (h3 : p % 4 = 3)
     (hv : P1 v) (hd : p ∣ v) : p^2 ∣ v := by
   let : Fact p.Prime := ⟨hp⟩
@@ -58,8 +61,8 @@ theorem primeSquare {p v : ℕ} (hp : p.Prime) (h3 : p % 4 = 3)
 
 /-- A prime 3 modulo 4 divides the difference of every sufficiently long
 arithmetic progression of sums of two squares. -/
-theorem forcedDivisor {p a d n : ℕ} (hp : p.Prime) (h3 : p % 4 = 3)
-    (hlen : 2*p ≤ n) (hs : ∀ i < n, P1 (a + i*d)) : p ∣ d := by
+theorem forcedDivisor {p a d n : ℕ}
+    (hlen : 2*p ≤ n) (hs : ∀ i < n, P1 (a + i*d)) (hp : p.Prime := by decide) (h3 : p % 4 = 3 := by decide) : p ∣ d := by
   let : Fact p.Prime := ⟨hp⟩
   by_contra hnd
   have hnz : (d : ZMod p) ≠ 0 := fun h => hnd ((ZMod.natCast_eq_zero_iff _ _).1 h)
@@ -80,7 +83,6 @@ theorem forcedDivisor {p a d n : ℕ} (hp : p.Prime) (h3 : p % 4 = 3)
   have residue := (Nat.dvd_add_right f).1 s
   rw [pow_two] at residue
   exact hnd (Nat.dvd_of_mul_dvd_mul_left hp.pos residue)
-
 
 end Axis398
 
@@ -187,9 +189,9 @@ theorem normalized {n E m d i t : ℕ} (hn : 31≤n) (hd : 0<d)
     obtain ⟨w,hw,u,s,hs'⟩ := h.shrink hp ht hd'
     exact (Nat.find_min witness hw) ⟨u,b,s,hs'⟩
   have f4 := four_step (by omega : 8≤n) h.rep
-  have f3 := forcedDivisor (p:=3) (by decide) (by decide) (by omega : 2*3≤n) h.rep
-  have f7 := forcedDivisor (p:=7) (by decide) (by decide) (by omega : 2*7≤n) h.rep
-  have f11 := forcedDivisor (p:=11) (by decide) (by decide) (by omega : 2*11≤n) h.rep
+  have f3 := forcedDivisor (p:=3) (by omega : 2*3≤n) h.rep
+  have f7 := forcedDivisor (p:=7) (by omega : 2*7≤n) h.rep
+  have f11 := forcedDivisor (p:=11) (by omega : 2*11≤n) h.rep
   have nodvd2 : ¬2∣c := fun ht => minv (p:=2) (by decide) ht f4
   have notdiv {p} (pp : p.Prime) (p3 : p%4=3) (pd : p∣v) : ¬p∣c :=
     fun ht => minv pp.one_lt ht (sq_div_step h (by omega) pp p3 ht pd)
@@ -243,23 +245,6 @@ theorem axisAllowed_of_normalized {t : ℕ} (ht : t.Coprime 462)
   exact hp p hprime he hd
 
 -- A half-open interval, recursing on its length to keep kernel evaluation structural.
-def axisInterval (check : ℕ → Bool) : ℕ → ℕ → Bool
-  | _, 0 => true
-  | lo, len+1 =>
-    (!axisAllowed (lo+len) || check (lo+len)) && axisInterval check lo len
-
-theorem axisInterval_sound {check : ℕ → Bool} {lo len t : ℕ}
-    (hw : axisInterval check lo len = true) (hlo : lo ≤ t) (hhi : t < lo+len)
-    (ha : axisAllowed t = true) : check t = true := by
-  induction len with
-  | zero => omega
-  | succ len ih =>
-    simp only [axisInterval,Bool.and_eq_true] at hw
-    by_cases h : t=lo+len
-    · subst t
-      simpa [ha] using hw.1
-    · exact ih hw.2 (by omega)
-
 end Axis398
 
 namespace Axis398
@@ -358,19 +343,6 @@ theorem axisIntervalFast_sound {check : ℕ → Bool} {lo len t : ℕ}
 end Axis398
 
 namespace Axis398
-def mark : List ℕ → ℕ
-  | [] => 0
-  | a :: xs => 2^a ||| mark xs
-
-theorem mark_bit {j : ℕ} {xs : List ℕ} (hj : j ∈ xs) :
-    (mark xs).testBit j = true := by
-  induction xs with
-  | nil => simp at hj
-  | cons a xs ih =>
-    rcases List.mem_cons.mp hj with rfl | h
-    · simp [mark, Nat.testBit_or, Nat.testBit_two_pow]
-    · simp [mark, Nat.testBit_or, ih h]
-
 def tile (w b : ℕ) : ℕ → ℕ
   | 0 => b
   | s+1 =>
@@ -394,28 +366,7 @@ theorem tile_bit {w b u q : ℕ} (s : ℕ) (hu : u < w)
       rw [tile, Nat.testBit_or, Nat.testBit_shiftLeft, hsum]
       simp [ha]
 
-def allSet (check : ℕ → Bool) : ℕ → ℕ → Bool
-  | 0, v => v == 0
-  | fuel+1, v => if v = 0 then true else
-    let j := v.log2
-    check j && allSet check fuel (v ^^^ 2^j)
-
-theorem allSet_sound {check : ℕ → Bool} {v j fuel : ℕ}
-    (h : allSet check fuel v = true) (hb : v.testBit j = true) : check j = true := by
-  induction fuel generalizing v with
-  | zero =>
-    have hz : v=0 := by simpa [allSet] using h
-    simp [hz] at hb
-  | succ fuel ih =>
-    have hn : v ≠ 0 := by intro e; simp [e] at hb
-    simp only [allSet, if_neg hn, Bool.and_eq_true] at h
-    by_cases hj : v.log2=j
-    · simpa [hj] using h.1
-    · apply ih h.2
-      simp [Nat.testBit_xor, Nat.testBit_two_pow, hj, hb]
 end Axis398
-
-
 
 namespace Axis398
 structure FastWheel where
@@ -581,38 +532,26 @@ end Axis398
 
 namespace Axis398
 def wheel19 : Wheel := ⟨19,Array.ofFn (fun a : Fin 19 => ((2^(19*19)-1) ^^^ (((2^(19*19)-1)/(2^19-1)) <<< a.val))),#[0x0,0x54,0x2a,0x1c,0x15,0x59,0xe,0xc,0xbf,0xfa,0xe1,0x12f,0x7,0x3e,0x6,0x96,0x114,0x119,0x7d,0x0,0x125,0x4,0x14c,0xc0,0xb8,0x5a,0x1f,0x144,0x3,0x153,0x4b,0x1a,0x8a,0x65,0x141,0xdb,0xf3],#[0x0,0x115,0x13f,0x14d,0x154,0x110,0x15b,0x15d,0xaa,0x6f,0x88,0x3a,0x162,0x12b,0x163,0xd3,0x55,0x50,0xec,0x0,0x44,0x165,0x1d,0xa9,0xb1,0x10f,0x14a,0x25,0x166,0x16,0x11e,0x14f,0xdf,0x104,0x28,0x8e,0x76]⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem valid19 : wheel19.Valid := by
   apply Wheel.valid_compact (by decide) <;>
   decide +kernel
 def wheel23 : Wheel := ⟨23,Array.ofFn (fun a : Fin 23 => ((2^(23*23)-1) ^^^ (((2^(23*23)-1)/(2^23-1)) <<< a.val))),#[0x0,0x4b,0x12e,0x19,0x97,0xf,0x115,0x139,0x154,0x169,0x110,0x67,0x193,0x174,0x1a5,0x5,0xaa,0xa0,0x1bd,0xab,0x88,0x1c9,0x13c,0x0,0x1d2,0x3,0xba,0x1d9,0x1db,0xb9,0x10b,0x9c,0x55,0x183,0x50,0x17c,0x1e7],#[0x0,0x1c6,0xe3,0x1f8,0x17a,0x202,0xfc,0xd8,0xbd,0xa8,0x101,0x1aa,0x7e,0x9d,0x6c,0x20c,0x167,0x171,0x54,0x166,0x189,0x48,0xd5,0x0,0x3f,0x20e,0x157,0x38,0x36,0x158,0x106,0x175,0x1bc,0x8e,0x1c1,0x95,0x2a]⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem valid23 : wheel23.Valid := by
   apply Wheel.valid_compact (by decide) <;>
   decide +kernel
 def wheel31 : Wheel := ⟨31,Array.ofFn (fun a : Fin 31 => ((2^(31*31)-1) ^^^ (((2^(31*31)-1)/(2^31-1)) <<< a.val))),#[0x0,0x3a7,0x3b4,0x278,0x1da,0xbb,0x13c,0x334,0xed,0x213,0x23e,0x55,0x9e,0x3bf,0x19a,0x2bf,0x257,0x37,0x2ea,0x22b,0x11f,0x392,0x20b,0xa6,0x4f,0x266,0x3c0,0xb1,0xcd,0x2b7,0x340,0x0,0x30c,0x29d,0x1fc,0xa4,0x175],#[0x0,0x1a,0xd,0x149,0x1e7,0x306,0x285,0x8d,0x2d4,0x1ae,0x183,0x36c,0x323,0x2,0x227,0x102,0x16a,0x38a,0xd7,0x196,0x2a2,0x2f,0x1b6,0x31b,0x372,0x15b,0x1,0x310,0x2f4,0x10a,0x81,0x0,0xb5,0x124,0x1c5,0x31d,0x24c]⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem valid31 : wheel31.Valid := by
   apply Wheel.valid_compact (by decide) <;>
   decide +kernel
 def wheel43 : Wheel := ⟨43,Array.ofFn (fun a : Fin 43 => ((2^(43*43)-1) ^^^ (((2^(43*43)-1)/(2^43-1)) <<< a.val))),#[0x0,0x737,0x738,0x4d0,0x39c,0x455,0x268,0x210,0x1ce,0x403,0x5c7,0x150,0x134,0x2c7,0x108,0x3da,0xe7,0x366,0x59e,0x4f1,0x680,0xb0,0xa8,0x415,0x9a,0x6a5,0x500,0x627,0x84,0x1fe,0x1ed,0x686,0x410,0x70,0x1b3,0x4bf,0x2cf],#[0x0,0x2,0x1,0x269,0x39d,0x2e4,0x4d1,0x529,0x56b,0x336,0x172,0x5e9,0x605,0x472,0x631,0x35f,0x652,0x3d3,0x19b,0x248,0xb9,0x689,0x691,0x324,0x69f,0x94,0x239,0x112,0x6b5,0x53b,0x54c,0xb3,0x329,0x6c9,0x586,0x27a,0x46a]⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem valid43 : wheel43.Valid := by
   apply Wheel.valid_compact (by decide) <;>
   decide +kernel
 def wheel47 : Wheel := ⟨47,Array.ofFn (fun a : Fin 47 => ((2^(47*47)-1) ^^^ (((2^(47*47)-1)/(2^47-1)) <<< a.val))),#[0x0,0x202,0x101,0x66c,0x4d1,0x74e,0x336,0x185,0x6b9,0x224,0x3a7,0x352,0x19b,0x4cd,0x513,0x830,0x7ad,0x226,0x112,0x6eb,0x624,0x362,0x1a9,0x5b7,0x51e,0x176,0x6b7,0x397,0x6da,0x5b9,0x418,0x5e9,0x827,0x6dc,0x113,0x735,0x89],#[0x0,0x69f,0x7a0,0x235,0x3d0,0x153,0x56b,0x71c,0x1e8,0x67d,0x4fa,0x54f,0x706,0x3d4,0x38e,0x71,0xf4,0x67b,0x78f,0x1b6,0x27d,0x53f,0x6f8,0x2ea,0x383,0x72b,0x1ea,0x50a,0x1c7,0x2e8,0x489,0x2b8,0x7a,0x1c5,0x78e,0x16c,0x818]⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem valid47 : wheel47.Valid := by
   apply Wheel.valid_compact (by decide) <;>
   decide +kernel
 def wheel59 : Wheel := ⟨59,Array.ofFn (fun a : Fin 59 => ((2^(59*59)-1) ^^^ (((2^(59*59)-1)/(2^59-1)) <<< a.val))),#[0x0,0x849,0xaf1,0x2c3,0xc45,0xc89,0x82e,0x12f,0xcef,0x574,0xd11,0x968,0x417,0x5de,0x764,0x8b6,0xd44,0xd49,0x2ba,0xbe3,0xd55,0x65,0x4b4,0x517,0x8d8,0x53a,0x2ef,0xae2,0x3b2,0xc02,0x45b,0x125,0x6a2,0x7ab,0xd71,0x5ad,0x15d],#[0x0,0x550,0x2a8,0xad6,0x154,0x110,0x56b,0xc6a,0xaa,0x825,0x88,0x431,0x982,0x7bb,0x635,0x4e3,0x55,0x50,0xadf,0x1b6,0x44,0xd34,0x8e5,0x882,0x4c1,0x85f,0xaaa,0x2b7,0x9e7,0x197,0x93e,0xc74,0x6f7,0x5ee,0x28,0x7ec,0xc3c]⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem valid59 : wheel59.Valid := by
   apply Wheel.valid_compact (by decide) <;>
   decide +kernel
@@ -624,17 +563,6 @@ def axisLimit (t l r : Nat) : Nat :=
   let a:=t*t
   min (if l=0 then maxk else a/(924*l)) (if r=0 then maxk else (3131438992-a)/(924*r))
 
-def maskGroup (t b : Nat) : Nat :=
-  let l:=5*b
-  let r:=30-(l+4)
-  let lim:=axisLimit t l r
-  let capmask:= ((2^(lim+1)-1) ^^^ 1)
-  capmask &&& wheel19.window t l r lim &&& wheel23.window t l r lim &&&
-    wheel31.window t l r lim &&& wheel43.window t l r lim &&&
-    wheel47.window t l r lim &&& wheel59.window t l r lim
-
-def axisMask (t : Nat) : Nat :=
-  (List.range 7).foldl (fun acc b => acc ||| maskGroup t b) 0
 end Axis398
 
 namespace Axis398
@@ -656,17 +584,11 @@ def fastGroup (t b : Nat) : Nat :=
     fast31.window t l r &&& fast43.window t l r &&&
     fast47.window t l r &&& fast59.window t l r
 
-def fastMask (t : Nat) : Nat :=
-  (List.range 7).foldl (fun acc b => acc ||| fastGroup t b) 0
 end Axis398
 
 namespace Axis398
 abbrev Inert := {p : ℕ // p.Prime ∧ p % 4 = 3}
 end Axis398
-
-
-
-
 
 namespace Axis398
 def strongGroup (t b : Nat) : Nat :=
@@ -674,8 +596,6 @@ def strongGroup (t b : Nat) : Nat :=
   let r:=30-(l+4)
   fastGroup t b &&& wide67.wideWindow t l r &&& wide71.wideWindow t l r &&&
     wide79.wideWindow t l r &&& wide83.wideWindow t l r
-def strongMask (t : Nat) : Nat :=
-  (List.range 7).foldl (fun acc b => acc ||| strongGroup t b) 0
 end Axis398
 
 namespace Axis398
@@ -872,8 +792,6 @@ def reject (t k h : Nat) : Bool :=
 end Hint
 end Axis398
 
-
-
 namespace Axis398
 open OMA.S_oeis_a398603
 
@@ -912,8 +830,6 @@ theorem isBadFactor_false {v : ℕ} (hv : P1 v) (p : ℕ) : isBadFactor v p=fals
 end Axis398
 
 namespace Axis398
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def hintExceptions : Array (List (Nat × Nat)) := #[
   [(3219269274,0x1ac0000056dc7),(3506057858,0x25c000005fe27),(3506090990,0x4c0000041e61),(5283791211,0xbc000014be41)],
   [(3523539,0x122c0000000020),(3464482219,0x14c0000082dc8),(3464486988,0x5c000003bee1),(3760334915,0x1b26c0000046c45),(3983430241,0x11f0c000000aca3),(4156971641,0x11c00001a8ce1)],
@@ -1321,23 +1237,11 @@ theorem WheelRefines.window_eq {f : FastWheel} {w : Wheel} (h : WheelRefines f w
   symm
   exact tile_product (Nat.pow_pos hp) (Nat.and_le_left.trans_lt (w.side_lt t false l)) _
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem refine19 : WheelRefines fast19 wheel19 := by constructor <;> decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem refine23 : WheelRefines fast23 wheel23 := by constructor <;> decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem refine31 : WheelRefines fast31 wheel31 := by constructor <;> decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem refine43 : WheelRefines fast43 wheel43 := by constructor <;> decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem refine47 : WheelRefines fast47 wheel47 := by constructor <;> decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem refine59 : WheelRefines fast59 wheel59 := by constructor <;> decide +kernel
 end Axis398
 
@@ -1396,64 +1300,14 @@ theorem WideOk.window_eq {f : FastWheel} (h : WideOk f) (t l r : ℕ) (hl : l<37
   symm
   exact tile_product (Nat.pow_pos h.pp.pos) (Nat.and_le_left.trans_lt (f.spec.side_lt t false l)) _
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem ok67 : WideOk wide67 := by constructor <;> decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem ok71 : WideOk wide71 := by constructor <;> decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem ok79 : WideOk wide79 := by constructor <;> decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem ok83 : WideOk wide83 := by constructor <;> decide +kernel
 end Axis398
 
 namespace Axis398
 open OMA.S_oeis_a398603
-
-theorem maskGroup_bit {t k L R : ℕ} (hk : 0<k) (hlen : L+R=30)
-    (hL : 924*k*L ≤ t^2) (hR : t^2+924*k*R<3131438993)
-    (hle : ∀j≤L, P1 (t^2-924*k*j)) (hre : ∀j≤R, P1 (t^2+924*k*j)) :
-    (maskGroup t (L/5)).testBit k=true := by
-  let l:=5*(L/5)
-  let r:=30-(l+4)
-  have hl : l≤L := by dsimp [l]; omega
-  have hr : r≤R := by dsimp [r,l]; omega
-  have hll : l<37 := by omega
-  have hrr : r<37 := by omega
-  have hlb := (Nat.mul_le_mul_left (924*k) hl).trans hL
-  have hrb := Nat.mul_le_mul_left (924*k) hr
-  have hkbound : k≤112966 := by
-    have split : 924*k*30=924*k*L+924*k*R := by rw [← Nat.mul_add,hlen]
-    omega
-  have hkl : k≤axisLimit t l r := by
-    apply le_min
-    · by_cases z : l=0
-      · simpa [z] using hkbound
-      · simp only [if_neg z]
-        apply (Nat.le_div_iff_mul_le (by omega : 0<924*l)).mpr
-        simpa [pow_two,Nat.mul_assoc,Nat.mul_comm,Nat.mul_left_comm] using hlb
-    · by_cases z : r=0
-      · simpa [z] using hkbound
-      · simp only [if_neg z]
-        apply (Nat.le_div_iff_mul_le (by omega : 0<924*r)).mpr
-        have h : 924*k*r≤3131438992-t^2 := by omega
-        simpa [pow_two,Nat.mul_assoc,Nat.mul_comm,Nat.mul_left_comm] using h
-  have base : (((2^(axisLimit t l r+1)-1) ^^^ 1).testBit k)=true := by
-    have z : Nat.testBit 1 k = false := Nat.testBit_eq_false_of_lt
-      (by simpa using Nat.one_lt_two_pow (Nat.ne_of_gt hk))
-    simp [Nat.testBit_xor,Nat.testBit_two_pow_sub_one,show k<axisLimit t l r+1 by omega,z]
-  have hw (w : Wheel) (v : w.Valid) (pp : w.p.Prime) (h3 : w.p%4=3) :=
-    w.window_bit v pp h3 hkl hll hrr hlb (fun j hj => hle j (hj.trans hl))
-      (fun j hj => hre j (hj.trans hr))
-  unfold maskGroup
-  simp only [Nat.testBit_and, Bool.and_eq_true]
-  exact ⟨⟨⟨⟨⟨⟨base,hw _ valid19 (by decide) (by decide)⟩,
-    hw _ valid23 (by decide) (by decide)⟩,hw _ valid31 (by decide) (by decide)⟩,
-    hw _ valid43 (by decide) (by decide)⟩,hw _ valid47 (by decide) (by decide)⟩,
-    hw _ valid59 (by decide) (by decide)⟩
 
 theorem union_bit {f : ℕ→ℕ} {ls : List ℕ} {acc j : ℕ}
     (h : acc.testBit j=true ∨ ∃ b∈ls,(f b).testBit j=true) :
@@ -1467,14 +1321,6 @@ theorem union_bit {f : ℕ→ℕ} {ls : List ℕ} {acc j : ℕ}
     · rcases List.mem_cons.mp hi with rfl | hl
       · left; simp [Nat.testBit_or,he]
       · exact Or.inr ⟨_,hl,he⟩
-
-theorem axisMask_bit {t k L R : ℕ} (hk : 0<k) (hlen : L+R=30)
-    (hL : 924*k*L ≤ t^2) (hR : t^2+924*k*R<3131438993)
-    (hle : ∀j≤L, P1 (t^2-924*k*j)) (hre : ∀j≤R, P1 (t^2+924*k*j)) :
-    (axisMask t).testBit k=true := by
-  apply union_bit
-  exact Or.inr ⟨_,List.mem_range.mpr (by omega : L/5<7),
-    maskGroup_bit hk hlen hL hR hle hre⟩
 
 end Axis398
 
@@ -1525,14 +1371,6 @@ theorem fastGroup_bit {t k L R : ℕ} (hk : 0<k) (hlen : L+R=30)
     hw _ _ refine43 valid43 (by decide) (by decide)⟩,hw _ _ refine47 valid47 (by decide) (by decide)⟩,
     hw _ _ refine59 valid59 (by decide) (by decide)⟩
 
-theorem fastMask_bit {t k L R : ℕ} (hk : 0<k) (hlen : L+R=30)
-    (hL : 924*k*L ≤ t^2) (hR : t^2+924*k*R<3131438993)
-    (hle : ∀j≤L, P1 (t^2-924*k*j)) (hre : ∀j≤R, P1 (t^2+924*k*j)) :
-    (fastMask t).testBit k=true := by
-  apply union_bit
-  exact Or.inr ⟨_,List.mem_range.mpr (by omega : L/5<7),
-    fastGroup_bit hk hlen hL hR hle hre⟩
-
 end Axis398
 
 namespace Axis398
@@ -1558,13 +1396,6 @@ theorem strongGroup_bit {t k L R : ℕ} (hk : 0<k) (hlen : L+R=30)
   simp only [Nat.testBit_and, Bool.and_eq_true]
   exact ⟨⟨⟨⟨fastGroup_bit hk hlen hL hR hle hre,hw _ ok67⟩,
     hw _ ok71⟩,hw _ ok79⟩,hw _ ok83⟩
-
-theorem strongMask_bit {t k L R : ℕ} (hk : 0<k) (hlen : L+R=30)
-    (hL : 924*k*L ≤ t^2) (hR : t^2+924*k*R<3131438993)
-    (hle : ∀j≤L, P1 (t^2-924*k*j)) (hre : ∀j≤R, P1 (t^2+924*k*j)) :
-    (strongMask t).testBit k=true := by
-  apply union_bit
-  exact Or.inr ⟨_,List.mem_range.mpr (by omega : L/5<7),strongGroup_bit hk hlen hL hR hle hre⟩
 
 end Axis398
 
@@ -1817,7 +1648,7 @@ private def coveredRange (lo hi : ℕ) : Prop :=
   ∀ t, lo ≤ t → t < hi → axisGateFast t = true → fullCheck t = true
 
 private theorem coverBlock (lo len : ℕ)
-    (h : axisIntervalFast fullCheck lo len = true) : coveredRange lo (lo+len) :=
+    (h : axisIntervalFast fullCheck lo len = true := by decide +kernel) : coveredRange lo (lo+len) :=
   fun _ hl hh hg => axisIntervalFast_sound h hl hh hg
 
 private theorem coverJoin {a b c : ℕ} (h₁ : coveredRange a b) (h₂ : coveredRange b c) :
@@ -1827,2920 +1658,1754 @@ private theorem coverJoin {a b c : ℕ} (h₁ : coveredRange a b) (h₂ : covere
   · exact h₁ t ha hb hg
   · exact h₂ t (Nat.le_of_not_gt hb) hc hg
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_1_129 : coveredRange 1 129 :=
-  coverBlock 1 128 (by decide +kernel)
+  coverBlock 1 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_129_257 : coveredRange 129 257 :=
-  coverBlock 129 128 (by decide +kernel)
+  coverBlock 129 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_257_385 : coveredRange 257 385 :=
-  coverBlock 257 128 (by decide +kernel)
+  coverBlock 257 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_385_513 : coveredRange 385 513 :=
-  coverBlock 385 128 (by decide +kernel)
+  coverBlock 385 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_513_641 : coveredRange 513 641 :=
-  coverBlock 513 128 (by decide +kernel)
+  coverBlock 513 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_641_769 : coveredRange 641 769 :=
-  coverBlock 641 128 (by decide +kernel)
+  coverBlock 641 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_769_897 : coveredRange 769 897 :=
-  coverBlock 769 128 (by decide +kernel)
+  coverBlock 769 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_897_1025 : coveredRange 897 1025 :=
-  coverBlock 897 128 (by decide +kernel)
+  coverBlock 897 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_1025_1153 : coveredRange 1025 1153 :=
-  coverBlock 1025 128 (by decide +kernel)
+  coverBlock 1025 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_1153_1281 : coveredRange 1153 1281 :=
-  coverBlock 1153 128 (by decide +kernel)
+  coverBlock 1153 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_1281_1409 : coveredRange 1281 1409 :=
-  coverBlock 1281 128 (by decide +kernel)
+  coverBlock 1281 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_1409_1537 : coveredRange 1409 1537 :=
-  coverBlock 1409 128 (by decide +kernel)
+  coverBlock 1409 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_1537_1665 : coveredRange 1537 1665 :=
-  coverBlock 1537 128 (by decide +kernel)
+  coverBlock 1537 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_1665_1793 : coveredRange 1665 1793 :=
-  coverBlock 1665 128 (by decide +kernel)
+  coverBlock 1665 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_1793_1921 : coveredRange 1793 1921 :=
-  coverBlock 1793 128 (by decide +kernel)
+  coverBlock 1793 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_1921_2049 : coveredRange 1921 2049 :=
-  coverBlock 1921 128 (by decide +kernel)
+  coverBlock 1921 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_2049_2177 : coveredRange 2049 2177 :=
-  coverBlock 2049 128 (by decide +kernel)
+  coverBlock 2049 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_2177_2305 : coveredRange 2177 2305 :=
-  coverBlock 2177 128 (by decide +kernel)
+  coverBlock 2177 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_2305_2433 : coveredRange 2305 2433 :=
-  coverBlock 2305 128 (by decide +kernel)
+  coverBlock 2305 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_2433_2561 : coveredRange 2433 2561 :=
-  coverBlock 2433 128 (by decide +kernel)
+  coverBlock 2433 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_2561_2689 : coveredRange 2561 2689 :=
-  coverBlock 2561 128 (by decide +kernel)
+  coverBlock 2561 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_2689_2817 : coveredRange 2689 2817 :=
-  coverBlock 2689 128 (by decide +kernel)
+  coverBlock 2689 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_2817_2945 : coveredRange 2817 2945 :=
-  coverBlock 2817 128 (by decide +kernel)
+  coverBlock 2817 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_2945_3073 : coveredRange 2945 3073 :=
-  coverBlock 2945 128 (by decide +kernel)
+  coverBlock 2945 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_3073_3201 : coveredRange 3073 3201 :=
-  coverBlock 3073 128 (by decide +kernel)
+  coverBlock 3073 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_3201_3329 : coveredRange 3201 3329 :=
-  coverBlock 3201 128 (by decide +kernel)
+  coverBlock 3201 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_3329_3457 : coveredRange 3329 3457 :=
-  coverBlock 3329 128 (by decide +kernel)
+  coverBlock 3329 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_3457_3585 : coveredRange 3457 3585 :=
-  coverBlock 3457 128 (by decide +kernel)
+  coverBlock 3457 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_3585_3713 : coveredRange 3585 3713 :=
-  coverBlock 3585 128 (by decide +kernel)
+  coverBlock 3585 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_3713_3841 : coveredRange 3713 3841 :=
-  coverBlock 3713 128 (by decide +kernel)
+  coverBlock 3713 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_3841_3969 : coveredRange 3841 3969 :=
-  coverBlock 3841 128 (by decide +kernel)
+  coverBlock 3841 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_3969_4097 : coveredRange 3969 4097 :=
-  coverBlock 3969 128 (by decide +kernel)
+  coverBlock 3969 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_4097_4225 : coveredRange 4097 4225 :=
-  coverBlock 4097 128 (by decide +kernel)
+  coverBlock 4097 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_4225_4353 : coveredRange 4225 4353 :=
-  coverBlock 4225 128 (by decide +kernel)
+  coverBlock 4225 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_4353_4481 : coveredRange 4353 4481 :=
-  coverBlock 4353 128 (by decide +kernel)
+  coverBlock 4353 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_4481_4609 : coveredRange 4481 4609 :=
-  coverBlock 4481 128 (by decide +kernel)
+  coverBlock 4481 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_4609_4737 : coveredRange 4609 4737 :=
-  coverBlock 4609 128 (by decide +kernel)
+  coverBlock 4609 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_4737_4865 : coveredRange 4737 4865 :=
-  coverBlock 4737 128 (by decide +kernel)
+  coverBlock 4737 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_4865_4993 : coveredRange 4865 4993 :=
-  coverBlock 4865 128 (by decide +kernel)
+  coverBlock 4865 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_4993_5121 : coveredRange 4993 5121 :=
-  coverBlock 4993 128 (by decide +kernel)
+  coverBlock 4993 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_5121_5249 : coveredRange 5121 5249 :=
-  coverBlock 5121 128 (by decide +kernel)
+  coverBlock 5121 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_5249_5377 : coveredRange 5249 5377 :=
-  coverBlock 5249 128 (by decide +kernel)
+  coverBlock 5249 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_5377_5505 : coveredRange 5377 5505 :=
-  coverBlock 5377 128 (by decide +kernel)
+  coverBlock 5377 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_5505_5633 : coveredRange 5505 5633 :=
-  coverBlock 5505 128 (by decide +kernel)
+  coverBlock 5505 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_5633_5761 : coveredRange 5633 5761 :=
-  coverBlock 5633 128 (by decide +kernel)
+  coverBlock 5633 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_5761_5889 : coveredRange 5761 5889 :=
-  coverBlock 5761 128 (by decide +kernel)
+  coverBlock 5761 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_5889_6017 : coveredRange 5889 6017 :=
-  coverBlock 5889 128 (by decide +kernel)
+  coverBlock 5889 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_6017_6145 : coveredRange 6017 6145 :=
-  coverBlock 6017 128 (by decide +kernel)
+  coverBlock 6017 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_6145_6273 : coveredRange 6145 6273 :=
-  coverBlock 6145 128 (by decide +kernel)
+  coverBlock 6145 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_6273_6401 : coveredRange 6273 6401 :=
-  coverBlock 6273 128 (by decide +kernel)
+  coverBlock 6273 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_6401_6529 : coveredRange 6401 6529 :=
-  coverBlock 6401 128 (by decide +kernel)
+  coverBlock 6401 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_6529_6657 : coveredRange 6529 6657 :=
-  coverBlock 6529 128 (by decide +kernel)
+  coverBlock 6529 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_6657_6785 : coveredRange 6657 6785 :=
-  coverBlock 6657 128 (by decide +kernel)
+  coverBlock 6657 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_6785_6913 : coveredRange 6785 6913 :=
-  coverBlock 6785 128 (by decide +kernel)
+  coverBlock 6785 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_6913_7041 : coveredRange 6913 7041 :=
-  coverBlock 6913 128 (by decide +kernel)
+  coverBlock 6913 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_7041_7169 : coveredRange 7041 7169 :=
-  coverBlock 7041 128 (by decide +kernel)
+  coverBlock 7041 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_7169_7297 : coveredRange 7169 7297 :=
-  coverBlock 7169 128 (by decide +kernel)
+  coverBlock 7169 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_7297_7425 : coveredRange 7297 7425 :=
-  coverBlock 7297 128 (by decide +kernel)
+  coverBlock 7297 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_7425_7553 : coveredRange 7425 7553 :=
-  coverBlock 7425 128 (by decide +kernel)
+  coverBlock 7425 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_7553_7681 : coveredRange 7553 7681 :=
-  coverBlock 7553 128 (by decide +kernel)
+  coverBlock 7553 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_7681_7809 : coveredRange 7681 7809 :=
-  coverBlock 7681 128 (by decide +kernel)
+  coverBlock 7681 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_7809_7937 : coveredRange 7809 7937 :=
-  coverBlock 7809 128 (by decide +kernel)
+  coverBlock 7809 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_7937_8065 : coveredRange 7937 8065 :=
-  coverBlock 7937 128 (by decide +kernel)
+  coverBlock 7937 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_8065_8193 : coveredRange 8065 8193 :=
-  coverBlock 8065 128 (by decide +kernel)
+  coverBlock 8065 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_8193_8321 : coveredRange 8193 8321 :=
-  coverBlock 8193 128 (by decide +kernel)
+  coverBlock 8193 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_8321_8449 : coveredRange 8321 8449 :=
-  coverBlock 8321 128 (by decide +kernel)
+  coverBlock 8321 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_8449_8577 : coveredRange 8449 8577 :=
-  coverBlock 8449 128 (by decide +kernel)
+  coverBlock 8449 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_8577_8705 : coveredRange 8577 8705 :=
-  coverBlock 8577 128 (by decide +kernel)
+  coverBlock 8577 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_8705_8833 : coveredRange 8705 8833 :=
-  coverBlock 8705 128 (by decide +kernel)
+  coverBlock 8705 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_8833_8961 : coveredRange 8833 8961 :=
-  coverBlock 8833 128 (by decide +kernel)
+  coverBlock 8833 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_8961_9089 : coveredRange 8961 9089 :=
-  coverBlock 8961 128 (by decide +kernel)
+  coverBlock 8961 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_9089_9217 : coveredRange 9089 9217 :=
-  coverBlock 9089 128 (by decide +kernel)
+  coverBlock 9089 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_9217_9345 : coveredRange 9217 9345 :=
-  coverBlock 9217 128 (by decide +kernel)
+  coverBlock 9217 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_9345_9473 : coveredRange 9345 9473 :=
-  coverBlock 9345 128 (by decide +kernel)
+  coverBlock 9345 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_9473_9601 : coveredRange 9473 9601 :=
-  coverBlock 9473 128 (by decide +kernel)
+  coverBlock 9473 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_9601_9729 : coveredRange 9601 9729 :=
-  coverBlock 9601 128 (by decide +kernel)
+  coverBlock 9601 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_9729_9857 : coveredRange 9729 9857 :=
-  coverBlock 9729 128 (by decide +kernel)
+  coverBlock 9729 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_9857_9985 : coveredRange 9857 9985 :=
-  coverBlock 9857 128 (by decide +kernel)
+  coverBlock 9857 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_9985_10113 : coveredRange 9985 10113 :=
-  coverBlock 9985 128 (by decide +kernel)
+  coverBlock 9985 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_10113_10241 : coveredRange 10113 10241 :=
-  coverBlock 10113 128 (by decide +kernel)
+  coverBlock 10113 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_10241_10369 : coveredRange 10241 10369 :=
-  coverBlock 10241 128 (by decide +kernel)
+  coverBlock 10241 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_10369_10497 : coveredRange 10369 10497 :=
-  coverBlock 10369 128 (by decide +kernel)
+  coverBlock 10369 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_10497_10625 : coveredRange 10497 10625 :=
-  coverBlock 10497 128 (by decide +kernel)
+  coverBlock 10497 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_10625_10753 : coveredRange 10625 10753 :=
-  coverBlock 10625 128 (by decide +kernel)
+  coverBlock 10625 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_10753_10881 : coveredRange 10753 10881 :=
-  coverBlock 10753 128 (by decide +kernel)
+  coverBlock 10753 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_10881_11009 : coveredRange 10881 11009 :=
-  coverBlock 10881 128 (by decide +kernel)
+  coverBlock 10881 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_11009_11137 : coveredRange 11009 11137 :=
-  coverBlock 11009 128 (by decide +kernel)
+  coverBlock 11009 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_11137_11265 : coveredRange 11137 11265 :=
-  coverBlock 11137 128 (by decide +kernel)
+  coverBlock 11137 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_11265_11393 : coveredRange 11265 11393 :=
-  coverBlock 11265 128 (by decide +kernel)
+  coverBlock 11265 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_11393_11521 : coveredRange 11393 11521 :=
-  coverBlock 11393 128 (by decide +kernel)
+  coverBlock 11393 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_11521_11649 : coveredRange 11521 11649 :=
-  coverBlock 11521 128 (by decide +kernel)
+  coverBlock 11521 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_11649_11777 : coveredRange 11649 11777 :=
-  coverBlock 11649 128 (by decide +kernel)
+  coverBlock 11649 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_11777_11905 : coveredRange 11777 11905 :=
-  coverBlock 11777 128 (by decide +kernel)
+  coverBlock 11777 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_11905_12033 : coveredRange 11905 12033 :=
-  coverBlock 11905 128 (by decide +kernel)
+  coverBlock 11905 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_12033_12161 : coveredRange 12033 12161 :=
-  coverBlock 12033 128 (by decide +kernel)
+  coverBlock 12033 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_12161_12289 : coveredRange 12161 12289 :=
-  coverBlock 12161 128 (by decide +kernel)
+  coverBlock 12161 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_12289_12417 : coveredRange 12289 12417 :=
-  coverBlock 12289 128 (by decide +kernel)
+  coverBlock 12289 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_12417_12545 : coveredRange 12417 12545 :=
-  coverBlock 12417 128 (by decide +kernel)
+  coverBlock 12417 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_12545_12673 : coveredRange 12545 12673 :=
-  coverBlock 12545 128 (by decide +kernel)
+  coverBlock 12545 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_12673_12801 : coveredRange 12673 12801 :=
-  coverBlock 12673 128 (by decide +kernel)
+  coverBlock 12673 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_12801_12929 : coveredRange 12801 12929 :=
-  coverBlock 12801 128 (by decide +kernel)
+  coverBlock 12801 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_12929_13057 : coveredRange 12929 13057 :=
-  coverBlock 12929 128 (by decide +kernel)
+  coverBlock 12929 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_13057_13185 : coveredRange 13057 13185 :=
-  coverBlock 13057 128 (by decide +kernel)
+  coverBlock 13057 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_13185_13313 : coveredRange 13185 13313 :=
-  coverBlock 13185 128 (by decide +kernel)
+  coverBlock 13185 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_13313_13441 : coveredRange 13313 13441 :=
-  coverBlock 13313 128 (by decide +kernel)
+  coverBlock 13313 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_13441_13547 : coveredRange 13441 13547 :=
-  coverBlock 13441 106 (by decide +kernel)
+  coverBlock 13441 106
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_13547_13548 : coveredRange 13547 13548 :=
-  coverBlock 13547 1 (by decide +kernel)
+  coverBlock 13547 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_13548_13676 : coveredRange 13548 13676 :=
-  coverBlock 13548 128 (by decide +kernel)
+  coverBlock 13548 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_13676_13804 : coveredRange 13676 13804 :=
-  coverBlock 13676 128 (by decide +kernel)
+  coverBlock 13676 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_13804_13932 : coveredRange 13804 13932 :=
-  coverBlock 13804 128 (by decide +kernel)
+  coverBlock 13804 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_13932_14060 : coveredRange 13932 14060 :=
-  coverBlock 13932 128 (by decide +kernel)
+  coverBlock 13932 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_14060_14188 : coveredRange 14060 14188 :=
-  coverBlock 14060 128 (by decide +kernel)
+  coverBlock 14060 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_14188_14316 : coveredRange 14188 14316 :=
-  coverBlock 14188 128 (by decide +kernel)
+  coverBlock 14188 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_14316_14444 : coveredRange 14316 14444 :=
-  coverBlock 14316 128 (by decide +kernel)
+  coverBlock 14316 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_14444_14572 : coveredRange 14444 14572 :=
-  coverBlock 14444 128 (by decide +kernel)
+  coverBlock 14444 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_14572_14700 : coveredRange 14572 14700 :=
-  coverBlock 14572 128 (by decide +kernel)
+  coverBlock 14572 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_14700_14828 : coveredRange 14700 14828 :=
-  coverBlock 14700 128 (by decide +kernel)
+  coverBlock 14700 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_14828_14939 : coveredRange 14828 14939 :=
-  coverBlock 14828 111 (by decide +kernel)
+  coverBlock 14828 111
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_14939_15067 : coveredRange 14939 15067 :=
-  coverBlock 14939 128 (by decide +kernel)
+  coverBlock 14939 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_15067_15195 : coveredRange 15067 15195 :=
-  coverBlock 15067 128 (by decide +kernel)
+  coverBlock 15067 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_15195_15323 : coveredRange 15195 15323 :=
-  coverBlock 15195 128 (by decide +kernel)
+  coverBlock 15195 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_15323_15451 : coveredRange 15323 15451 :=
-  coverBlock 15323 128 (by decide +kernel)
+  coverBlock 15323 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_15451_15579 : coveredRange 15451 15579 :=
-  coverBlock 15451 128 (by decide +kernel)
+  coverBlock 15451 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_15579_15707 : coveredRange 15579 15707 :=
-  coverBlock 15579 128 (by decide +kernel)
+  coverBlock 15579 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_15707_15835 : coveredRange 15707 15835 :=
-  coverBlock 15707 128 (by decide +kernel)
+  coverBlock 15707 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_15835_15963 : coveredRange 15835 15963 :=
-  coverBlock 15835 128 (by decide +kernel)
+  coverBlock 15835 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_15963_16091 : coveredRange 15963 16091 :=
-  coverBlock 15963 128 (by decide +kernel)
+  coverBlock 15963 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_16091_16219 : coveredRange 16091 16219 :=
-  coverBlock 16091 128 (by decide +kernel)
+  coverBlock 16091 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_16219_16347 : coveredRange 16219 16347 :=
-  coverBlock 16219 128 (by decide +kernel)
+  coverBlock 16219 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_16347_16399 : coveredRange 16347 16399 :=
-  coverBlock 16347 52 (by decide +kernel)
+  coverBlock 16347 52
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_16399_16400 : coveredRange 16399 16400 :=
-  coverBlock 16399 1 (by decide +kernel)
+  coverBlock 16399 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_16400_16528 : coveredRange 16400 16528 :=
-  coverBlock 16400 128 (by decide +kernel)
+  coverBlock 16400 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_16528_16656 : coveredRange 16528 16656 :=
-  coverBlock 16528 128 (by decide +kernel)
+  coverBlock 16528 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_16656_16784 : coveredRange 16656 16784 :=
-  coverBlock 16656 128 (by decide +kernel)
+  coverBlock 16656 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_16784_16912 : coveredRange 16784 16912 :=
-  coverBlock 16784 128 (by decide +kernel)
+  coverBlock 16784 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_16912_17011 : coveredRange 16912 17011 :=
-  coverBlock 16912 99 (by decide +kernel)
+  coverBlock 16912 99
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_17011_17139 : coveredRange 17011 17139 :=
-  coverBlock 17011 128 (by decide +kernel)
+  coverBlock 17011 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_17139_17267 : coveredRange 17139 17267 :=
-  coverBlock 17139 128 (by decide +kernel)
+  coverBlock 17139 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_17267_17395 : coveredRange 17267 17395 :=
-  coverBlock 17267 128 (by decide +kernel)
+  coverBlock 17267 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_17395_17523 : coveredRange 17395 17523 :=
-  coverBlock 17395 128 (by decide +kernel)
+  coverBlock 17395 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_17523_17651 : coveredRange 17523 17651 :=
-  coverBlock 17523 128 (by decide +kernel)
+  coverBlock 17523 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_17651_17779 : coveredRange 17651 17779 :=
-  coverBlock 17651 128 (by decide +kernel)
+  coverBlock 17651 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_17779_17907 : coveredRange 17779 17907 :=
-  coverBlock 17779 128 (by decide +kernel)
+  coverBlock 17779 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_17907_18035 : coveredRange 17907 18035 :=
-  coverBlock 17907 128 (by decide +kernel)
+  coverBlock 17907 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_18035_18163 : coveredRange 18035 18163 :=
-  coverBlock 18035 128 (by decide +kernel)
+  coverBlock 18035 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_18163_18259 : coveredRange 18163 18259 :=
-  coverBlock 18163 96 (by decide +kernel)
+  coverBlock 18163 96
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_18259_18387 : coveredRange 18259 18387 :=
-  coverBlock 18259 128 (by decide +kernel)
+  coverBlock 18259 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_18387_18515 : coveredRange 18387 18515 :=
-  coverBlock 18387 128 (by decide +kernel)
+  coverBlock 18387 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_18515_18643 : coveredRange 18515 18643 :=
-  coverBlock 18515 128 (by decide +kernel)
+  coverBlock 18515 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_18643_18771 : coveredRange 18643 18771 :=
-  coverBlock 18643 128 (by decide +kernel)
+  coverBlock 18643 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_18771_18791 : coveredRange 18771 18791 :=
-  coverBlock 18771 20 (by decide +kernel)
+  coverBlock 18771 20
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_18791_18792 : coveredRange 18791 18792 :=
-  coverBlock 18791 1 (by decide +kernel)
+  coverBlock 18791 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_18792_18920 : coveredRange 18792 18920 :=
-  coverBlock 18792 128 (by decide +kernel)
+  coverBlock 18792 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_18920_19048 : coveredRange 18920 19048 :=
-  coverBlock 18920 128 (by decide +kernel)
+  coverBlock 18920 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_19048_19176 : coveredRange 19048 19176 :=
-  coverBlock 19048 128 (by decide +kernel)
+  coverBlock 19048 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_19176_19304 : coveredRange 19176 19304 :=
-  coverBlock 19176 128 (by decide +kernel)
+  coverBlock 19176 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_19304_19432 : coveredRange 19304 19432 :=
-  coverBlock 19304 128 (by decide +kernel)
+  coverBlock 19304 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_19432_19560 : coveredRange 19432 19560 :=
-  coverBlock 19432 128 (by decide +kernel)
+  coverBlock 19432 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_19560_19688 : coveredRange 19560 19688 :=
-  coverBlock 19560 128 (by decide +kernel)
+  coverBlock 19560 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_19688_19816 : coveredRange 19688 19816 :=
-  coverBlock 19688 128 (by decide +kernel)
+  coverBlock 19688 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_19816_19933 : coveredRange 19816 19933 :=
-  coverBlock 19816 117 (by decide +kernel)
+  coverBlock 19816 117
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_19933_20061 : coveredRange 19933 20061 :=
-  coverBlock 19933 128 (by decide +kernel)
+  coverBlock 19933 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_20061_20189 : coveredRange 20061 20189 :=
-  coverBlock 20061 128 (by decide +kernel)
+  coverBlock 20061 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_20189_20317 : coveredRange 20189 20317 :=
-  coverBlock 20189 128 (by decide +kernel)
+  coverBlock 20189 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_20317_20429 : coveredRange 20317 20429 :=
-  coverBlock 20317 112 (by decide +kernel)
+  coverBlock 20317 112
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_20429_20539 : coveredRange 20429 20539 :=
-  coverBlock 20429 110 (by decide +kernel)
+  coverBlock 20429 110
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_20539_20540 : coveredRange 20539 20540 :=
-  coverBlock 20539 1 (by decide +kernel)
+  coverBlock 20539 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_20540_20668 : coveredRange 20540 20668 :=
-  coverBlock 20540 128 (by decide +kernel)
+  coverBlock 20540 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_20668_20796 : coveredRange 20668 20796 :=
-  coverBlock 20668 128 (by decide +kernel)
+  coverBlock 20668 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_20796_20924 : coveredRange 20796 20924 :=
-  coverBlock 20796 128 (by decide +kernel)
+  coverBlock 20796 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_20924_21011 : coveredRange 20924 21011 :=
-  coverBlock 20924 87 (by decide +kernel)
+  coverBlock 20924 87
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_21011_21139 : coveredRange 21011 21139 :=
-  coverBlock 21011 128 (by decide +kernel)
+  coverBlock 21011 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_21139_21267 : coveredRange 21139 21267 :=
-  coverBlock 21139 128 (by decide +kernel)
+  coverBlock 21139 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_21267_21395 : coveredRange 21267 21395 :=
-  coverBlock 21267 128 (by decide +kernel)
+  coverBlock 21267 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_21395_21523 : coveredRange 21395 21523 :=
-  coverBlock 21395 128 (by decide +kernel)
+  coverBlock 21395 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_21523_21651 : coveredRange 21523 21651 :=
-  coverBlock 21523 128 (by decide +kernel)
+  coverBlock 21523 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_21651_21779 : coveredRange 21651 21779 :=
-  coverBlock 21651 128 (by decide +kernel)
+  coverBlock 21651 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_21779_21869 : coveredRange 21779 21869 :=
-  coverBlock 21779 90 (by decide +kernel)
+  coverBlock 21779 90
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_21869_21997 : coveredRange 21869 21997 :=
-  coverBlock 21869 128 (by decide +kernel)
+  coverBlock 21869 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_21997_22103 : coveredRange 21997 22103 :=
-  coverBlock 21997 106 (by decide +kernel)
+  coverBlock 21997 106
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_22103_22104 : coveredRange 22103 22104 :=
-  coverBlock 22103 1 (by decide +kernel)
+  coverBlock 22103 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_22104_22232 : coveredRange 22104 22232 :=
-  coverBlock 22104 128 (by decide +kernel)
+  coverBlock 22104 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_22232_22289 : coveredRange 22232 22289 :=
-  coverBlock 22232 57 (by decide +kernel)
+  coverBlock 22232 57
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_22289_22361 : coveredRange 22289 22361 :=
-  coverBlock 22289 72 (by decide +kernel)
+  coverBlock 22289 72
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_22361_22489 : coveredRange 22361 22489 :=
-  coverBlock 22361 128 (by decide +kernel)
+  coverBlock 22361 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_22489_22571 : coveredRange 22489 22571 :=
-  coverBlock 22489 82 (by decide +kernel)
+  coverBlock 22489 82
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_22571_22691 : coveredRange 22571 22691 :=
-  coverBlock 22571 120 (by decide +kernel)
+  coverBlock 22571 120
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_22691_22747 : coveredRange 22691 22747 :=
-  coverBlock 22691 56 (by decide +kernel)
+  coverBlock 22691 56
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_22747_22751 : coveredRange 22747 22751 :=
-  coverBlock 22747 4 (by decide +kernel)
+  coverBlock 22747 4
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_22751_22879 : coveredRange 22751 22879 :=
-  coverBlock 22751 128 (by decide +kernel)
+  coverBlock 22751 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_22879_23007 : coveredRange 22879 23007 :=
-  coverBlock 22879 128 (by decide +kernel)
+  coverBlock 22879 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_23007_23135 : coveredRange 23007 23135 :=
-  coverBlock 23007 128 (by decide +kernel)
+  coverBlock 23007 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_23135_23263 : coveredRange 23135 23263 :=
-  coverBlock 23135 128 (by decide +kernel)
+  coverBlock 23135 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_23263_23391 : coveredRange 23263 23391 :=
-  coverBlock 23263 128 (by decide +kernel)
+  coverBlock 23263 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_23391_23459 : coveredRange 23391 23459 :=
-  coverBlock 23391 68 (by decide +kernel)
+  coverBlock 23391 68
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_23459_23587 : coveredRange 23459 23587 :=
-  coverBlock 23459 128 (by decide +kernel)
+  coverBlock 23459 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_23587_23715 : coveredRange 23587 23715 :=
-  coverBlock 23587 128 (by decide +kernel)
+  coverBlock 23587 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_23715_23843 : coveredRange 23715 23843 :=
-  coverBlock 23715 128 (by decide +kernel)
+  coverBlock 23715 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_23843_23971 : coveredRange 23843 23971 :=
-  coverBlock 23843 128 (by decide +kernel)
+  coverBlock 23843 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_23971_24099 : coveredRange 23971 24099 :=
-  coverBlock 23971 128 (by decide +kernel)
+  coverBlock 23971 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_24099_24187 : coveredRange 24099 24187 :=
-  coverBlock 24099 88 (by decide +kernel)
+  coverBlock 24099 88
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_24187_24301 : coveredRange 24187 24301 :=
-  coverBlock 24187 114 (by decide +kernel)
+  coverBlock 24187 114
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_24301_24408 : coveredRange 24301 24408 :=
-  coverBlock 24301 107 (by decide +kernel)
+  coverBlock 24301 107
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_24408_24529 : coveredRange 24408 24529 :=
-  coverBlock 24408 121 (by decide +kernel)
+  coverBlock 24408 121
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_24529_24618 : coveredRange 24529 24618 :=
-  coverBlock 24529 89 (by decide +kernel)
+  coverBlock 24529 89
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_24618_24746 : coveredRange 24618 24746 :=
-  coverBlock 24618 128 (by decide +kernel)
+  coverBlock 24618 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_24746_24863 : coveredRange 24746 24863 :=
-  coverBlock 24746 117 (by decide +kernel)
+  coverBlock 24746 117
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_24863_24881 : coveredRange 24863 24881 :=
-  coverBlock 24863 18 (by decide +kernel)
+  coverBlock 24863 18
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_24881_25001 : coveredRange 24881 25001 :=
-  coverBlock 24881 120 (by decide +kernel)
+  coverBlock 24881 120
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_25001_25093 : coveredRange 25001 25093 :=
-  coverBlock 25001 92 (by decide +kernel)
+  coverBlock 25001 92
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_25093_25141 : coveredRange 25093 25141 :=
-  coverBlock 25093 48 (by decide +kernel)
+  coverBlock 25093 48
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_25141_25241 : coveredRange 25141 25241 :=
-  coverBlock 25141 100 (by decide +kernel)
+  coverBlock 25141 100
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_25241_25327 : coveredRange 25241 25327 :=
-  coverBlock 25241 86 (by decide +kernel)
+  coverBlock 25241 86
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_25327_25328 : coveredRange 25327 25328 :=
-  coverBlock 25327 1 (by decide +kernel)
+  coverBlock 25327 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_25328_25423 : coveredRange 25328 25423 :=
-  coverBlock 25328 95 (by decide +kernel)
+  coverBlock 25328 95
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_25423_25523 : coveredRange 25423 25523 :=
-  coverBlock 25423 100 (by decide +kernel)
+  coverBlock 25423 100
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_25523_25637 : coveredRange 25523 25637 :=
-  coverBlock 25523 114 (by decide +kernel)
+  coverBlock 25523 114
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_25637_25757 : coveredRange 25637 25757 :=
-  coverBlock 25637 120 (by decide +kernel)
+  coverBlock 25637 120
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_25757_25783 : coveredRange 25757 25783 :=
-  coverBlock 25757 26 (by decide +kernel)
+  coverBlock 25757 26
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_25783_25784 : coveredRange 25783 25784 :=
-  coverBlock 25783 1 (by decide +kernel)
+  coverBlock 25783 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_25784_25901 : coveredRange 25784 25901 :=
-  coverBlock 25784 117 (by decide +kernel)
+  coverBlock 25784 117
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_25901_26009 : coveredRange 25901 26009 :=
-  coverBlock 25901 108 (by decide +kernel)
+  coverBlock 25901 108
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_26009_26137 : coveredRange 26009 26137 :=
-  coverBlock 26009 128 (by decide +kernel)
+  coverBlock 26009 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_26137_26265 : coveredRange 26137 26265 :=
-  coverBlock 26137 128 (by decide +kernel)
+  coverBlock 26137 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_26265_26393 : coveredRange 26265 26393 :=
-  coverBlock 26265 128 (by decide +kernel)
+  coverBlock 26265 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_26393_26473 : coveredRange 26393 26473 :=
-  coverBlock 26393 80 (by decide +kernel)
+  coverBlock 26393 80
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_26473_26581 : coveredRange 26473 26581 :=
-  coverBlock 26473 108 (by decide +kernel)
+  coverBlock 26473 108
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_26581_26688 : coveredRange 26581 26688 :=
-  coverBlock 26581 107 (by decide +kernel)
+  coverBlock 26581 107
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_26688_26753 : coveredRange 26688 26753 :=
-  coverBlock 26688 65 (by decide +kernel)
+  coverBlock 26688 65
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_26753_26881 : coveredRange 26753 26881 :=
-  coverBlock 26753 128 (by decide +kernel)
+  coverBlock 26753 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_26881_26987 : coveredRange 26881 26987 :=
-  coverBlock 26881 106 (by decide +kernel)
+  coverBlock 26881 106
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_26987_27113 : coveredRange 26987 27113 :=
-  coverBlock 26987 126 (by decide +kernel)
+  coverBlock 26987 126
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_27113_27239 : coveredRange 27113 27239 :=
-  coverBlock 27113 126 (by decide +kernel)
+  coverBlock 27113 126
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_27239_27317 : coveredRange 27239 27317 :=
-  coverBlock 27239 78 (by decide +kernel)
+  coverBlock 27239 78
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_27317_27427 : coveredRange 27317 27427 :=
-  coverBlock 27317 110 (by decide +kernel)
+  coverBlock 27317 110
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_27427_27539 : coveredRange 27427 27539 :=
-  coverBlock 27427 112 (by decide +kernel)
+  coverBlock 27427 112
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_27539_27649 : coveredRange 27539 27649 :=
-  coverBlock 27539 110 (by decide +kernel)
+  coverBlock 27539 110
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_27649_27683 : coveredRange 27649 27683 :=
-  coverBlock 27649 34 (by decide +kernel)
+  coverBlock 27649 34
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_27683_27684 : coveredRange 27683 27684 :=
-  coverBlock 27683 1 (by decide +kernel)
+  coverBlock 27683 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_27684_27812 : coveredRange 27684 27812 :=
-  coverBlock 27684 128 (by decide +kernel)
+  coverBlock 27684 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_27812_27940 : coveredRange 27812 27940 :=
-  coverBlock 27812 128 (by decide +kernel)
+  coverBlock 27812 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_27940_28068 : coveredRange 27940 28068 :=
-  coverBlock 27940 128 (by decide +kernel)
+  coverBlock 27940 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_28068_28129 : coveredRange 28068 28129 :=
-  coverBlock 28068 61 (by decide +kernel)
+  coverBlock 28068 61
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_28129_28177 : coveredRange 28129 28177 :=
-  coverBlock 28129 48 (by decide +kernel)
+  coverBlock 28129 48
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_28177_28253 : coveredRange 28177 28253 :=
-  coverBlock 28177 76 (by decide +kernel)
+  coverBlock 28177 76
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_28253_28313 : coveredRange 28253 28313 :=
-  coverBlock 28253 60 (by decide +kernel)
+  coverBlock 28253 60
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_28313_28361 : coveredRange 28313 28361 :=
-  coverBlock 28313 48 (by decide +kernel)
+  coverBlock 28313 48
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_28361_28489 : coveredRange 28361 28489 :=
-  coverBlock 28361 128 (by decide +kernel)
+  coverBlock 28361 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_28489_28559 : coveredRange 28489 28559 :=
-  coverBlock 28489 70 (by decide +kernel)
+  coverBlock 28489 70
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_28559_28687 : coveredRange 28559 28687 :=
-  coverBlock 28559 128 (by decide +kernel)
+  coverBlock 28559 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_28687_28807 : coveredRange 28687 28807 :=
-  coverBlock 28687 120 (by decide +kernel)
+  coverBlock 28687 120
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_28807_28935 : coveredRange 28807 28935 :=
-  coverBlock 28807 128 (by decide +kernel)
+  coverBlock 28807 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_28935_28969 : coveredRange 28935 28969 :=
-  coverBlock 28935 34 (by decide +kernel)
+  coverBlock 28935 34
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_28969_29097 : coveredRange 28969 29097 :=
-  coverBlock 28969 128 (by decide +kernel)
+  coverBlock 28969 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_29097_29225 : coveredRange 29097 29225 :=
-  coverBlock 29097 128 (by decide +kernel)
+  coverBlock 29097 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_29225_29279 : coveredRange 29225 29279 :=
-  coverBlock 29225 54 (by decide +kernel)
+  coverBlock 29225 54
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_29279_29280 : coveredRange 29279 29280 :=
-  coverBlock 29279 1 (by decide +kernel)
+  coverBlock 29279 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_29280_29357 : coveredRange 29280 29357 :=
-  coverBlock 29280 77 (by decide +kernel)
+  coverBlock 29280 77
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_29357_29411 : coveredRange 29357 29411 :=
-  coverBlock 29357 54 (by decide +kernel)
+  coverBlock 29357 54
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_29411_29423 : coveredRange 29411 29423 :=
-  coverBlock 29411 12 (by decide +kernel)
+  coverBlock 29411 12
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_29423_29532 : coveredRange 29423 29532 :=
-  coverBlock 29423 109 (by decide +kernel)
+  coverBlock 29423 109
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_29532_29660 : coveredRange 29532 29660 :=
-  coverBlock 29532 128 (by decide +kernel)
+  coverBlock 29532 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_29660_29693 : coveredRange 29660 29693 :=
-  coverBlock 29660 33 (by decide +kernel)
+  coverBlock 29660 33
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_29693_29724 : coveredRange 29693 29724 :=
-  coverBlock 29693 31 (by decide +kernel)
+  coverBlock 29693 31
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_29724_29849 : coveredRange 29724 29849 :=
-  coverBlock 29724 125 (by decide +kernel)
+  coverBlock 29724 125
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_29849_29963 : coveredRange 29849 29963 :=
-  coverBlock 29849 114 (by decide +kernel)
+  coverBlock 29849 114
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_29963_29969 : coveredRange 29963 29969 :=
-  coverBlock 29963 6 (by decide +kernel)
+  coverBlock 29963 6
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_29969_29977 : coveredRange 29969 29977 :=
-  coverBlock 29969 8 (by decide +kernel)
+  coverBlock 29969 8
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_29977_30049 : coveredRange 29977 30049 :=
-  coverBlock 29977 72 (by decide +kernel)
+  coverBlock 29977 72
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_30049_30077 : coveredRange 30049 30077 :=
-  coverBlock 30049 28 (by decide +kernel)
+  coverBlock 30049 28
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_30077_30187 : coveredRange 30077 30187 :=
-  coverBlock 30077 110 (by decide +kernel)
+  coverBlock 30077 110
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_30187_30315 : coveredRange 30187 30315 :=
-  coverBlock 30187 128 (by decide +kernel)
+  coverBlock 30187 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_30315_30403 : coveredRange 30315 30403 :=
-  coverBlock 30315 88 (by decide +kernel)
+  coverBlock 30315 88
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_30403_30521 : coveredRange 30403 30521 :=
-  coverBlock 30403 118 (by decide +kernel)
+  coverBlock 30403 118
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_30521_30602 : coveredRange 30521 30602 :=
-  coverBlock 30521 81 (by decide +kernel)
+  coverBlock 30521 81
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_30602_30659 : coveredRange 30602 30659 :=
-  coverBlock 30602 57 (by decide +kernel)
+  coverBlock 30602 57
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_30659_30660 : coveredRange 30659 30660 :=
-  coverBlock 30659 1 (by decide +kernel)
+  coverBlock 30659 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_30660_30763 : coveredRange 30660 30763 :=
-  coverBlock 30660 103 (by decide +kernel)
+  coverBlock 30660 103
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_30763_30891 : coveredRange 30763 30891 :=
-  coverBlock 30763 128 (by decide +kernel)
+  coverBlock 30763 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_30891_30973 : coveredRange 30891 30973 :=
-  coverBlock 30891 82 (by decide +kernel)
+  coverBlock 30891 82
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_30973_31027 : coveredRange 30973 31027 :=
-  coverBlock 30973 54 (by decide +kernel)
+  coverBlock 30973 54
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_31027_31028 : coveredRange 31027 31028 :=
-  coverBlock 31027 1 (by decide +kernel)
+  coverBlock 31027 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_31028_31156 : coveredRange 31028 31156 :=
-  coverBlock 31028 128 (by decide +kernel)
+  coverBlock 31028 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_31156_31211 : coveredRange 31156 31211 :=
-  coverBlock 31156 55 (by decide +kernel)
+  coverBlock 31156 55
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_31211_31212 : coveredRange 31211 31212 :=
-  coverBlock 31211 1 (by decide +kernel)
+  coverBlock 31211 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_31212_31319 : coveredRange 31212 31319 :=
-  coverBlock 31212 107 (by decide +kernel)
+  coverBlock 31212 107
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_31319_31441 : coveredRange 31319 31441 :=
-  coverBlock 31319 122 (by decide +kernel)
+  coverBlock 31319 122
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_31441_31531 : coveredRange 31441 31531 :=
-  coverBlock 31441 90 (by decide +kernel)
+  coverBlock 31441 90
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_31531_31597 : coveredRange 31531 31597 :=
-  coverBlock 31531 66 (by decide +kernel)
+  coverBlock 31531 66
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_31597_31673 : coveredRange 31597 31673 :=
-  coverBlock 31597 76 (by decide +kernel)
+  coverBlock 31597 76
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_31673_31777 : coveredRange 31673 31777 :=
-  coverBlock 31673 104 (by decide +kernel)
+  coverBlock 31673 104
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_31777_31905 : coveredRange 31777 31905 :=
-  coverBlock 31777 128 (by decide +kernel)
+  coverBlock 31777 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_31905_32033 : coveredRange 31905 32033 :=
-  coverBlock 31905 128 (by decide +kernel)
+  coverBlock 31905 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_32033_32159 : coveredRange 32033 32159 :=
-  coverBlock 32033 126 (by decide +kernel)
+  coverBlock 32033 126
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_32159_32192 : coveredRange 32159 32192 :=
-  coverBlock 32159 33 (by decide +kernel)
+  coverBlock 32159 33
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_32192_32282 : coveredRange 32192 32282 :=
-  coverBlock 32192 90 (by decide +kernel)
+  coverBlock 32192 90
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_32282_32410 : coveredRange 32282 32410 :=
-  coverBlock 32282 128 (by decide +kernel)
+  coverBlock 32282 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_32410_32538 : coveredRange 32410 32538 :=
-  coverBlock 32410 128 (by decide +kernel)
+  coverBlock 32410 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_32538_32666 : coveredRange 32538 32666 :=
-  coverBlock 32538 128 (by decide +kernel)
+  coverBlock 32538 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_32666_32729 : coveredRange 32666 32729 :=
-  coverBlock 32666 63 (by decide +kernel)
+  coverBlock 32666 63
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_32729_32737 : coveredRange 32729 32737 :=
-  coverBlock 32729 8 (by decide +kernel)
+  coverBlock 32729 8
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_32737_32821 : coveredRange 32737 32821 :=
-  coverBlock 32737 84 (by decide +kernel)
+  coverBlock 32737 84
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_32821_32849 : coveredRange 32821 32849 :=
-  coverBlock 32821 28 (by decide +kernel)
+  coverBlock 32821 28
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_32849_32953 : coveredRange 32849 32953 :=
-  coverBlock 32849 104 (by decide +kernel)
+  coverBlock 32849 104
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_32953_33081 : coveredRange 32953 33081 :=
-  coverBlock 32953 128 (by decide +kernel)
+  coverBlock 32953 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_33081_33101 : coveredRange 33081 33101 :=
-  coverBlock 33081 20 (by decide +kernel)
+  coverBlock 33081 20
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_33101_33193 : coveredRange 33101 33193 :=
-  coverBlock 33101 92 (by decide +kernel)
+  coverBlock 33101 92
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_33193_33233 : coveredRange 33193 33233 :=
-  coverBlock 33193 40 (by decide +kernel)
+  coverBlock 33193 40
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_33233_33331 : coveredRange 33233 33331 :=
-  coverBlock 33233 98 (by decide +kernel)
+  coverBlock 33233 98
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_33331_33374 : coveredRange 33331 33374 :=
-  coverBlock 33331 43 (by decide +kernel)
+  coverBlock 33331 43
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_33374_33502 : coveredRange 33374 33502 :=
-  coverBlock 33374 128 (by decide +kernel)
+  coverBlock 33374 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_33502_33511 : coveredRange 33502 33511 :=
-  coverBlock 33502 9 (by decide +kernel)
+  coverBlock 33502 9
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_33511_33512 : coveredRange 33511 33512 :=
-  coverBlock 33511 1 (by decide +kernel)
+  coverBlock 33511 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_33512_33619 : coveredRange 33512 33619 :=
-  coverBlock 33512 107 (by decide +kernel)
+  coverBlock 33512 107
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_33619_33701 : coveredRange 33619 33701 :=
-  coverBlock 33619 82 (by decide +kernel)
+  coverBlock 33619 82
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_33701_33821 : coveredRange 33701 33821 :=
-  coverBlock 33701 120 (by decide +kernel)
+  coverBlock 33701 120
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_33821_33833 : coveredRange 33821 33833 :=
-  coverBlock 33821 12 (by decide +kernel)
+  coverBlock 33821 12
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_33833_33871 : coveredRange 33833 33871 :=
-  coverBlock 33833 38 (by decide +kernel)
+  coverBlock 33833 38
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_33871_33967 : coveredRange 33871 33967 :=
-  coverBlock 33871 96 (by decide +kernel)
+  coverBlock 33871 96
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_33967_34095 : coveredRange 33967 34095 :=
-  coverBlock 33967 128 (by decide +kernel)
+  coverBlock 33967 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_34095_34169 : coveredRange 34095 34169 :=
-  coverBlock 34095 74 (by decide +kernel)
+  coverBlock 34095 74
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_34169_34201 : coveredRange 34169 34201 :=
-  coverBlock 34169 32 (by decide +kernel)
+  coverBlock 34169 32
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_34201_34267 : coveredRange 34201 34267 :=
-  coverBlock 34201 66 (by decide +kernel)
+  coverBlock 34201 66
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_34267_34395 : coveredRange 34267 34395 :=
-  coverBlock 34267 128 (by decide +kernel)
+  coverBlock 34267 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_34395_34477 : coveredRange 34395 34477 :=
-  coverBlock 34395 82 (by decide +kernel)
+  coverBlock 34395 82
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_34477_34523 : coveredRange 34477 34523 :=
-  coverBlock 34477 46 (by decide +kernel)
+  coverBlock 34477 46
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_34523_34524 : coveredRange 34523 34524 :=
-  coverBlock 34523 1 (by decide +kernel)
+  coverBlock 34523 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_34524_34637 : coveredRange 34524 34637 :=
-  coverBlock 34524 113 (by decide +kernel)
+  coverBlock 34524 113
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_34637_34739 : coveredRange 34637 34739 :=
-  coverBlock 34637 102 (by decide +kernel)
+  coverBlock 34637 102
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_34739_34751 : coveredRange 34739 34751 :=
-  coverBlock 34739 12 (by decide +kernel)
+  coverBlock 34739 12
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_34751_34752 : coveredRange 34751 34752 :=
-  coverBlock 34751 1 (by decide +kernel)
+  coverBlock 34751 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_34752_34777 : coveredRange 34752 34777 :=
-  coverBlock 34752 25 (by decide +kernel)
+  coverBlock 34752 25
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_34777_34819 : coveredRange 34777 34819 :=
-  coverBlock 34777 42 (by decide +kernel)
+  coverBlock 34777 42
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_34819_34921 : coveredRange 34819 34921 :=
-  coverBlock 34819 102 (by decide +kernel)
+  coverBlock 34819 102
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_34921_35029 : coveredRange 34921 35029 :=
-  coverBlock 34921 108 (by decide +kernel)
+  coverBlock 34921 108
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_35029_35059 : coveredRange 35029 35059 :=
-  coverBlock 35029 30 (by decide +kernel)
+  coverBlock 35029 30
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_35059_35131 : coveredRange 35059 35131 :=
-  coverBlock 35059 72 (by decide +kernel)
+  coverBlock 35059 72
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_35131_35159 : coveredRange 35131 35159 :=
-  coverBlock 35131 28 (by decide +kernel)
+  coverBlock 35131 28
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_35159_35251 : coveredRange 35159 35251 :=
-  coverBlock 35159 92 (by decide +kernel)
+  coverBlock 35159 92
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_35251_35379 : coveredRange 35251 35379 :=
-  coverBlock 35251 128 (by decide +kernel)
+  coverBlock 35251 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_35379_35443 : coveredRange 35379 35443 :=
-  coverBlock 35379 64 (by decide +kernel)
+  coverBlock 35379 64
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_35443_35444 : coveredRange 35443 35444 :=
-  coverBlock 35443 1 (by decide +kernel)
+  coverBlock 35443 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_35444_35491 : coveredRange 35444 35491 :=
-  coverBlock 35444 47 (by decide +kernel)
+  coverBlock 35444 47
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_35491_35592 : coveredRange 35491 35592 :=
-  coverBlock 35491 101 (by decide +kernel)
+  coverBlock 35491 101
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_35592_35720 : coveredRange 35592 35720 :=
-  coverBlock 35592 128 (by decide +kernel)
+  coverBlock 35592 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_35720_35848 : coveredRange 35720 35848 :=
-  coverBlock 35720 128 (by decide +kernel)
+  coverBlock 35720 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_35848_35879 : coveredRange 35848 35879 :=
-  coverBlock 35848 31 (by decide +kernel)
+  coverBlock 35848 31
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_35879_36007 : coveredRange 35879 36007 :=
-  coverBlock 35879 128 (by decide +kernel)
+  coverBlock 35879 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_36007_36053 : coveredRange 36007 36053 :=
-  coverBlock 36007 46 (by decide +kernel)
+  coverBlock 36007 46
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_36053_36133 : coveredRange 36053 36133 :=
-  coverBlock 36053 80 (by decide +kernel)
+  coverBlock 36053 80
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_36133_36191 : coveredRange 36133 36191 :=
-  coverBlock 36133 58 (by decide +kernel)
+  coverBlock 36133 58
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_36191_36271 : coveredRange 36191 36271 :=
-  coverBlock 36191 80 (by decide +kernel)
+  coverBlock 36191 80
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_36271_36272 : coveredRange 36271 36272 :=
-  coverBlock 36271 1 (by decide +kernel)
+  coverBlock 36271 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_36272_36317 : coveredRange 36272 36317 :=
-  coverBlock 36272 45 (by decide +kernel)
+  coverBlock 36272 45
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_36317_36409 : coveredRange 36317 36409 :=
-  coverBlock 36317 92 (by decide +kernel)
+  coverBlock 36317 92
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_36409_36467 : coveredRange 36409 36467 :=
-  coverBlock 36409 58 (by decide +kernel)
+  coverBlock 36409 58
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_36467_36577 : coveredRange 36467 36577 :=
-  coverBlock 36467 110 (by decide +kernel)
+  coverBlock 36467 110
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_36577_36689 : coveredRange 36577 36689 :=
-  coverBlock 36577 112 (by decide +kernel)
+  coverBlock 36577 112
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_36689_36797 : coveredRange 36689 36797 :=
-  coverBlock 36689 108 (by decide +kernel)
+  coverBlock 36689 108
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_36797_36925 : coveredRange 36797 36925 :=
-  coverBlock 36797 128 (by decide +kernel)
+  coverBlock 36797 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_36925_36961 : coveredRange 36925 36961 :=
-  coverBlock 36925 36 (by decide +kernel)
+  coverBlock 36925 36
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_36961_36989 : coveredRange 36961 36989 :=
-  coverBlock 36961 28 (by decide +kernel)
+  coverBlock 36961 28
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_36989_37073 : coveredRange 36989 37073 :=
-  coverBlock 36989 84 (by decide +kernel)
+  coverBlock 36989 84
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_37073_37183 : coveredRange 37073 37183 :=
-  coverBlock 37073 110 (by decide +kernel)
+  coverBlock 37073 110
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_37183_37237 : coveredRange 37183 37237 :=
-  coverBlock 37183 54 (by decide +kernel)
+  coverBlock 37183 54
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_37237_37363 : coveredRange 37237 37363 :=
-  coverBlock 37237 126 (by decide +kernel)
+  coverBlock 37237 126
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_37363_37423 : coveredRange 37363 37423 :=
-  coverBlock 37363 60 (by decide +kernel)
+  coverBlock 37363 60
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_37423_37551 : coveredRange 37423 37551 :=
-  coverBlock 37423 128 (by decide +kernel)
+  coverBlock 37423 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_37551_37559 : coveredRange 37551 37559 :=
-  coverBlock 37551 8 (by decide +kernel)
+  coverBlock 37551 8
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_37559_37560 : coveredRange 37559 37560 :=
-  coverBlock 37559 1 (by decide +kernel)
+  coverBlock 37559 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_37560_37643 : coveredRange 37560 37643 :=
-  coverBlock 37560 83 (by decide +kernel)
+  coverBlock 37560 83
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_37643_37753 : coveredRange 37643 37753 :=
-  coverBlock 37643 110 (by decide +kernel)
+  coverBlock 37643 110
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_37753_37847 : coveredRange 37753 37847 :=
-  coverBlock 37753 94 (by decide +kernel)
+  coverBlock 37753 94
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_37847_37963 : coveredRange 37847 37963 :=
-  coverBlock 37847 116 (by decide +kernel)
+  coverBlock 37847 116
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_37963_38009 : coveredRange 37963 38009 :=
-  coverBlock 37963 46 (by decide +kernel)
+  coverBlock 37963 46
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_38009_38117 : coveredRange 38009 38117 :=
-  coverBlock 38009 108 (by decide +kernel)
+  coverBlock 38009 108
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_38117_38173 : coveredRange 38117 38173 :=
-  coverBlock 38117 56 (by decide +kernel)
+  coverBlock 38117 56
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_38173_38239 : coveredRange 38173 38239 :=
-  coverBlock 38173 66 (by decide +kernel)
+  coverBlock 38173 66
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_38239_38299 : coveredRange 38239 38299 :=
-  coverBlock 38239 60 (by decide +kernel)
+  coverBlock 38239 60
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_38299_38351 : coveredRange 38299 38351 :=
-  coverBlock 38299 52 (by decide +kernel)
+  coverBlock 38299 52
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_38351_38399 : coveredRange 38351 38399 :=
-  coverBlock 38351 48 (by decide +kernel)
+  coverBlock 38351 48
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_38399_38400 : coveredRange 38399 38400 :=
-  coverBlock 38399 1 (by decide +kernel)
+  coverBlock 38399 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_38400_38528 : coveredRange 38400 38528 :=
-  coverBlock 38400 128 (by decide +kernel)
+  coverBlock 38400 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_38528_38651 : coveredRange 38528 38651 :=
-  coverBlock 38528 123 (by decide +kernel)
+  coverBlock 38528 123
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_38651_38747 : coveredRange 38651 38747 :=
-  coverBlock 38651 96 (by decide +kernel)
+  coverBlock 38651 96
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_38747_38869 : coveredRange 38747 38869 :=
-  coverBlock 38747 122 (by decide +kernel)
+  coverBlock 38747 122
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_38869_38997 : coveredRange 38869 38997 :=
-  coverBlock 38869 128 (by decide +kernel)
+  coverBlock 38869 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_38997_39077 : coveredRange 38997 39077 :=
-  coverBlock 38997 80 (by decide +kernel)
+  coverBlock 38997 80
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_39077_39107 : coveredRange 39077 39107 :=
-  coverBlock 39077 30 (by decide +kernel)
+  coverBlock 39077 30
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_39107_39197 : coveredRange 39107 39197 :=
-  coverBlock 39107 90 (by decide +kernel)
+  coverBlock 39107 90
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_39197_39325 : coveredRange 39197 39325 :=
-  coverBlock 39197 128 (by decide +kernel)
+  coverBlock 39197 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_39325_39433 : coveredRange 39325 39433 :=
-  coverBlock 39325 108 (by decide +kernel)
+  coverBlock 39325 108
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_39433_39463 : coveredRange 39433 39463 :=
-  coverBlock 39433 30 (by decide +kernel)
+  coverBlock 39433 30
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_39463_39464 : coveredRange 39463 39464 :=
-  coverBlock 39463 1 (by decide +kernel)
+  coverBlock 39463 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_39464_39577 : coveredRange 39464 39577 :=
-  coverBlock 39464 113 (by decide +kernel)
+  coverBlock 39464 113
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_39577_39629 : coveredRange 39577 39629 :=
-  coverBlock 39577 52 (by decide +kernel)
+  coverBlock 39577 52
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_39629_39649 : coveredRange 39629 39649 :=
-  coverBlock 39629 20 (by decide +kernel)
+  coverBlock 39629 20
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_39649_39671 : coveredRange 39649 39671 :=
-  coverBlock 39649 22 (by decide +kernel)
+  coverBlock 39649 22
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_39671_39773 : coveredRange 39671 39773 :=
-  coverBlock 39671 102 (by decide +kernel)
+  coverBlock 39671 102
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_39773_39881 : coveredRange 39773 39881 :=
-  coverBlock 39773 108 (by decide +kernel)
+  coverBlock 39773 108
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_39881_39983 : coveredRange 39881 39983 :=
-  coverBlock 39881 102 (by decide +kernel)
+  coverBlock 39881 102
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_39983_40109 : coveredRange 39983 40109 :=
-  coverBlock 39983 126 (by decide +kernel)
+  coverBlock 39983 126
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_40109_40181 : coveredRange 40109 40181 :=
-  coverBlock 40109 72 (by decide +kernel)
+  coverBlock 40109 72
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_40181_40297 : coveredRange 40181 40297 :=
-  coverBlock 40181 116 (by decide +kernel)
+  coverBlock 40181 116
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_40297_40393 : coveredRange 40297 40393 :=
-  coverBlock 40297 96 (by decide +kernel)
+  coverBlock 40297 96
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_40393_40457 : coveredRange 40393 40457 :=
-  coverBlock 40393 64 (by decide +kernel)
+  coverBlock 40393 64
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_40457_40483 : coveredRange 40457 40483 :=
-  coverBlock 40457 26 (by decide +kernel)
+  coverBlock 40457 26
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_40483_40517 : coveredRange 40483 40517 :=
-  coverBlock 40483 34 (by decide +kernel)
+  coverBlock 40483 34
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_40517_40561 : coveredRange 40517 40561 :=
-  coverBlock 40517 44 (by decide +kernel)
+  coverBlock 40517 44
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_40561_40689 : coveredRange 40561 40689 :=
-  coverBlock 40561 128 (by decide +kernel)
+  coverBlock 40561 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_40689_40753 : coveredRange 40689 40753 :=
-  coverBlock 40689 64 (by decide +kernel)
+  coverBlock 40689 64
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_40753_40879 : coveredRange 40753 40879 :=
-  coverBlock 40753 126 (by decide +kernel)
+  coverBlock 40753 126
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_40879_40981 : coveredRange 40879 40981 :=
-  coverBlock 40879 102 (by decide +kernel)
+  coverBlock 40879 102
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_40981_41039 : coveredRange 40981 41039 :=
-  coverBlock 40981 58 (by decide +kernel)
+  coverBlock 40981 58
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_41039_41101 : coveredRange 41039 41101 :=
-  coverBlock 41039 62 (by decide +kernel)
+  coverBlock 41039 62
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_41101_41137 : coveredRange 41101 41137 :=
-  coverBlock 41101 36 (by decide +kernel)
+  coverBlock 41101 36
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_41137_41265 : coveredRange 41137 41265 :=
-  coverBlock 41137 128 (by decide +kernel)
+  coverBlock 41137 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_41265_41323 : coveredRange 41265 41323 :=
-  coverBlock 41265 58 (by decide +kernel)
+  coverBlock 41265 58
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_41323_41387 : coveredRange 41323 41387 :=
-  coverBlock 41323 64 (by decide +kernel)
+  coverBlock 41323 64
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_41387_41473 : coveredRange 41387 41473 :=
-  coverBlock 41387 86 (by decide +kernel)
+  coverBlock 41387 86
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_41473_41581 : coveredRange 41473 41581 :=
-  coverBlock 41473 108 (by decide +kernel)
+  coverBlock 41473 108
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_41581_41653 : coveredRange 41581 41653 :=
-  coverBlock 41581 72 (by decide +kernel)
+  coverBlock 41581 72
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_41653_41687 : coveredRange 41653 41687 :=
-  coverBlock 41653 34 (by decide +kernel)
+  coverBlock 41653 34
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_41687_41791 : coveredRange 41687 41791 :=
-  coverBlock 41687 104 (by decide +kernel)
+  coverBlock 41687 104
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_41791_41792 : coveredRange 41791 41792 :=
-  coverBlock 41791 1 (by decide +kernel)
+  coverBlock 41791 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_41792_41819 : coveredRange 41792 41819 :=
-  coverBlock 41792 27 (by decide +kernel)
+  coverBlock 41792 27
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_41819_41820 : coveredRange 41819 41820 :=
-  coverBlock 41819 1 (by decide +kernel)
+  coverBlock 41819 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_41820_41917 : coveredRange 41820 41917 :=
-  coverBlock 41820 97 (by decide +kernel)
+  coverBlock 41820 97
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_41917_41933 : coveredRange 41917 41933 :=
-  coverBlock 41917 16 (by decide +kernel)
+  coverBlock 41917 16
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_41933_41971 : coveredRange 41933 41971 :=
-  coverBlock 41933 38 (by decide +kernel)
+  coverBlock 41933 38
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_41971_41999 : coveredRange 41971 41999 :=
-  coverBlock 41971 28 (by decide +kernel)
+  coverBlock 41971 28
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_41999_42067 : coveredRange 41999 42067 :=
-  coverBlock 41999 68 (by decide +kernel)
+  coverBlock 41999 68
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_42067_42068 : coveredRange 42067 42068 :=
-  coverBlock 42067 1 (by decide +kernel)
+  coverBlock 42067 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_42068_42131 : coveredRange 42068 42131 :=
-  coverBlock 42068 63 (by decide +kernel)
+  coverBlock 42068 63
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_42131_42259 : coveredRange 42131 42259 :=
-  coverBlock 42131 128 (by decide +kernel)
+  coverBlock 42131 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_42259_42377 : coveredRange 42259 42377 :=
-  coverBlock 42259 118 (by decide +kernel)
+  coverBlock 42259 118
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_42377_42451 : coveredRange 42377 42451 :=
-  coverBlock 42377 74 (by decide +kernel)
+  coverBlock 42377 74
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_42451_42488 : coveredRange 42451 42488 :=
-  coverBlock 42451 37 (by decide +kernel)
+  coverBlock 42451 37
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_42488_42527 : coveredRange 42488 42527 :=
-  coverBlock 42488 39 (by decide +kernel)
+  coverBlock 42488 39
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_42527_42528 : coveredRange 42527 42528 :=
-  coverBlock 42527 1 (by decide +kernel)
+  coverBlock 42527 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_42528_42617 : coveredRange 42528 42617 :=
-  coverBlock 42528 89 (by decide +kernel)
+  coverBlock 42528 89
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_42617_42727 : coveredRange 42617 42727 :=
-  coverBlock 42617 110 (by decide +kernel)
+  coverBlock 42617 110
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_42727_42839 : coveredRange 42727 42839 :=
-  coverBlock 42727 112 (by decide +kernel)
+  coverBlock 42727 112
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_42839_42941 : coveredRange 42839 42941 :=
-  coverBlock 42839 102 (by decide +kernel)
+  coverBlock 42839 102
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_42941_43019 : coveredRange 42941 43019 :=
-  coverBlock 42941 78 (by decide +kernel)
+  coverBlock 42941 78
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_43019_43067 : coveredRange 43019 43067 :=
-  coverBlock 43019 48 (by decide +kernel)
+  coverBlock 43019 48
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_43067_43193 : coveredRange 43067 43193 :=
-  coverBlock 43067 126 (by decide +kernel)
+  coverBlock 43067 126
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_43193_43217 : coveredRange 43193 43217 :=
-  coverBlock 43193 24 (by decide +kernel)
+  coverBlock 43193 24
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_43217_43291 : coveredRange 43217 43291 :=
-  coverBlock 43217 74 (by decide +kernel)
+  coverBlock 43217 74
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_43291_43391 : coveredRange 43291 43391 :=
-  coverBlock 43291 100 (by decide +kernel)
+  coverBlock 43291 100
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_43391_43453 : coveredRange 43391 43453 :=
-  coverBlock 43391 62 (by decide +kernel)
+  coverBlock 43391 62
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_43453_43581 : coveredRange 43453 43581 :=
-  coverBlock 43453 128 (by decide +kernel)
+  coverBlock 43453 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_43581_43709 : coveredRange 43581 43709 :=
-  coverBlock 43581 128 (by decide +kernel)
+  coverBlock 43581 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_43709_43837 : coveredRange 43709 43837 :=
-  coverBlock 43709 128 (by decide +kernel)
+  coverBlock 43709 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_43837_43907 : coveredRange 43837 43907 :=
-  coverBlock 43837 70 (by decide +kernel)
+  coverBlock 43837 70
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_43907_43908 : coveredRange 43907 43908 :=
-  coverBlock 43907 1 (by decide +kernel)
+  coverBlock 43907 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_43908_44036 : coveredRange 43908 44036 :=
-  coverBlock 43908 128 (by decide +kernel)
+  coverBlock 43908 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_44036_44153 : coveredRange 44036 44153 :=
-  coverBlock 44036 117 (by decide +kernel)
+  coverBlock 44036 117
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_44153_44237 : coveredRange 44153 44237 :=
-  coverBlock 44153 84 (by decide +kernel)
+  coverBlock 44153 84
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_44237_44365 : coveredRange 44237 44365 :=
-  coverBlock 44237 128 (by decide +kernel)
+  coverBlock 44237 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_44365_44413 : coveredRange 44365 44413 :=
-  coverBlock 44365 48 (by decide +kernel)
+  coverBlock 44365 48
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_44413_44441 : coveredRange 44413 44441 :=
-  coverBlock 44413 28 (by decide +kernel)
+  coverBlock 44413 28
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_44441_44521 : coveredRange 44441 44521 :=
-  coverBlock 44441 80 (by decide +kernel)
+  coverBlock 44441 80
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_44521_44609 : coveredRange 44521 44609 :=
-  coverBlock 44521 88 (by decide +kernel)
+  coverBlock 44521 88
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_44609_44677 : coveredRange 44609 44677 :=
-  coverBlock 44609 68 (by decide +kernel)
+  coverBlock 44609 68
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_44677_44805 : coveredRange 44677 44805 :=
-  coverBlock 44677 128 (by decide +kernel)
+  coverBlock 44677 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_44805_44873 : coveredRange 44805 44873 :=
-  coverBlock 44805 68 (by decide +kernel)
+  coverBlock 44805 68
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_44873_44959 : coveredRange 44873 44959 :=
-  coverBlock 44873 86 (by decide +kernel)
+  coverBlock 44873 86
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_44959_45011 : coveredRange 44959 45011 :=
-  coverBlock 44959 52 (by decide +kernel)
+  coverBlock 44959 52
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_45011_45012 : coveredRange 45011 45012 :=
-  coverBlock 45011 1 (by decide +kernel)
+  coverBlock 45011 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_45012_45140 : coveredRange 45012 45140 :=
-  coverBlock 45012 128 (by decide +kernel)
+  coverBlock 45012 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_45140_45193 : coveredRange 45140 45193 :=
-  coverBlock 45140 53 (by decide +kernel)
+  coverBlock 45140 53
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_45193_45277 : coveredRange 45193 45277 :=
-  coverBlock 45193 84 (by decide +kernel)
+  coverBlock 45193 84
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_45277_45405 : coveredRange 45277 45405 :=
-  coverBlock 45277 128 (by decide +kernel)
+  coverBlock 45277 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_45405_45517 : coveredRange 45405 45517 :=
-  coverBlock 45405 112 (by decide +kernel)
+  coverBlock 45405 112
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_45517_45581 : coveredRange 45517 45581 :=
-  coverBlock 45517 64 (by decide +kernel)
+  coverBlock 45517 64
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_45581_45631 : coveredRange 45581 45631 :=
-  coverBlock 45581 50 (by decide +kernel)
+  coverBlock 45581 50
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_45631_45701 : coveredRange 45631 45701 :=
-  coverBlock 45631 70 (by decide +kernel)
+  coverBlock 45631 70
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_45701_45751 : coveredRange 45701 45751 :=
-  coverBlock 45701 50 (by decide +kernel)
+  coverBlock 45701 50
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_45751_45847 : coveredRange 45751 45847 :=
-  coverBlock 45751 96 (by decide +kernel)
+  coverBlock 45751 96
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_45847_45973 : coveredRange 45847 45973 :=
-  coverBlock 45847 126 (by decide +kernel)
+  coverBlock 45847 126
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_45973_45977 : coveredRange 45973 45977 :=
-  coverBlock 45973 4 (by decide +kernel)
+  coverBlock 45973 4
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_45977_46037 : coveredRange 45977 46037 :=
-  coverBlock 45977 60 (by decide +kernel)
+  coverBlock 45977 60
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_46037_46069 : coveredRange 46037 46069 :=
-  coverBlock 46037 32 (by decide +kernel)
+  coverBlock 46037 32
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_46069_46097 : coveredRange 46069 46097 :=
-  coverBlock 46069 28 (by decide +kernel)
+  coverBlock 46069 28
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_46097_46201 : coveredRange 46097 46201 :=
-  coverBlock 46097 104 (by decide +kernel)
+  coverBlock 46097 104
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_46201_46297 : coveredRange 46201 46297 :=
-  coverBlock 46201 96 (by decide +kernel)
+  coverBlock 46201 96
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_46297_46425 : coveredRange 46297 46425 :=
-  coverBlock 46297 128 (by decide +kernel)
+  coverBlock 46297 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_46425_46483 : coveredRange 46425 46483 :=
-  coverBlock 46425 58 (by decide +kernel)
+  coverBlock 46425 58
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_46483_46484 : coveredRange 46483 46484 :=
-  coverBlock 46483 1 (by decide +kernel)
+  coverBlock 46483 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_46484_46531 : coveredRange 46484 46531 :=
-  coverBlock 46484 47 (by decide +kernel)
+  coverBlock 46484 47
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_46531_46532 : coveredRange 46531 46532 :=
-  coverBlock 46531 1 (by decide +kernel)
+  coverBlock 46531 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_46532_46621 : coveredRange 46532 46621 :=
-  coverBlock 46532 89 (by decide +kernel)
+  coverBlock 46532 89
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_46621_46703 : coveredRange 46621 46703 :=
-  coverBlock 46621 82 (by decide +kernel)
+  coverBlock 46621 82
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_46703_46759 : coveredRange 46703 46759 :=
-  coverBlock 46703 56 (by decide +kernel)
+  coverBlock 46703 56
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_46759_46760 : coveredRange 46759 46760 :=
-  coverBlock 46759 1 (by decide +kernel)
+  coverBlock 46759 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_46760_46873 : coveredRange 46760 46873 :=
-  coverBlock 46760 113 (by decide +kernel)
+  coverBlock 46760 113
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_46873_46913 : coveredRange 46873 46913 :=
-  coverBlock 46873 40 (by decide +kernel)
+  coverBlock 46873 40
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_46913_47041 : coveredRange 46913 47041 :=
-  coverBlock 46913 128 (by decide +kernel)
+  coverBlock 46913 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_47041_47169 : coveredRange 47041 47169 :=
-  coverBlock 47041 128 (by decide +kernel)
+  coverBlock 47041 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_47169_47291 : coveredRange 47169 47291 :=
-  coverBlock 47169 122 (by decide +kernel)
+  coverBlock 47169 122
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_47291_47407 : coveredRange 47291 47407 :=
-  coverBlock 47291 116 (by decide +kernel)
+  coverBlock 47291 116
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_47407_47449 : coveredRange 47407 47449 :=
-  coverBlock 47407 42 (by decide +kernel)
+  coverBlock 47407 42
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_47449_47461 : coveredRange 47449 47461 :=
-  coverBlock 47449 12 (by decide +kernel)
+  coverBlock 47449 12
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_47461_47589 : coveredRange 47461 47589 :=
-  coverBlock 47461 128 (by decide +kernel)
+  coverBlock 47461 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_47589_47717 : coveredRange 47589 47717 :=
-  coverBlock 47589 128 (by decide +kernel)
+  coverBlock 47589 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_47717_47771 : coveredRange 47717 47771 :=
-  coverBlock 47717 54 (by decide +kernel)
+  coverBlock 47717 54
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_47771_47772 : coveredRange 47771 47772 :=
-  coverBlock 47771 1 (by decide +kernel)
+  coverBlock 47771 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_47772_47900 : coveredRange 47772 47900 :=
-  coverBlock 47772 128 (by decide +kernel)
+  coverBlock 47772 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_47900_47953 : coveredRange 47900 47953 :=
-  coverBlock 47900 53 (by decide +kernel)
+  coverBlock 47900 53
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_47953_48081 : coveredRange 47953 48081 :=
-  coverBlock 47953 128 (by decide +kernel)
+  coverBlock 47953 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_48081_48203 : coveredRange 48081 48203 :=
-  coverBlock 48081 122 (by decide +kernel)
+  coverBlock 48081 122
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_48203_48204 : coveredRange 48203 48204 :=
-  coverBlock 48203 1 (by decide +kernel)
+  coverBlock 48203 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_48204_48277 : coveredRange 48204 48277 :=
-  coverBlock 48204 73 (by decide +kernel)
+  coverBlock 48204 73
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_48277_48317 : coveredRange 48277 48317 :=
-  coverBlock 48277 40 (by decide +kernel)
+  coverBlock 48277 40
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_48317_48445 : coveredRange 48317 48445 :=
-  coverBlock 48317 128 (by decide +kernel)
+  coverBlock 48317 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_48445_48553 : coveredRange 48445 48553 :=
-  coverBlock 48445 108 (by decide +kernel)
+  coverBlock 48445 108
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_48553_48577 : coveredRange 48553 48577 :=
-  coverBlock 48553 24 (by decide +kernel)
+  coverBlock 48553 24
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_48577_48701 : coveredRange 48577 48701 :=
-  coverBlock 48577 124 (by decide +kernel)
+  coverBlock 48577 124
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_48701_48823 : coveredRange 48701 48823 :=
-  coverBlock 48701 122 (by decide +kernel)
+  coverBlock 48701 122
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_48823_48887 : coveredRange 48823 48887 :=
-  coverBlock 48823 64 (by decide +kernel)
+  coverBlock 48823 64
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_48887_48888 : coveredRange 48887 48888 :=
-  coverBlock 48887 1 (by decide +kernel)
+  coverBlock 48887 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_48888_49013 : coveredRange 48888 49013 :=
-  coverBlock 48888 125 (by decide +kernel)
+  coverBlock 48888 125
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_49013_49073 : coveredRange 49013 49073 :=
-  coverBlock 49013 60 (by decide +kernel)
+  coverBlock 49013 60
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_49073_49201 : coveredRange 49073 49201 :=
-  coverBlock 49073 128 (by decide +kernel)
+  coverBlock 49073 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_49201_49289 : coveredRange 49201 49289 :=
-  coverBlock 49201 88 (by decide +kernel)
+  coverBlock 49201 88
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_49289_49391 : coveredRange 49289 49391 :=
-  coverBlock 49289 102 (by decide +kernel)
+  coverBlock 49289 102
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_49391_49519 : coveredRange 49391 49519 :=
-  coverBlock 49391 128 (by decide +kernel)
+  coverBlock 49391 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_49519_49647 : coveredRange 49519 49647 :=
-  coverBlock 49519 128 (by decide +kernel)
+  coverBlock 49519 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_49647_49775 : coveredRange 49647 49775 :=
-  coverBlock 49647 128 (by decide +kernel)
+  coverBlock 49647 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_49775_49903 : coveredRange 49775 49903 :=
-  coverBlock 49775 128 (by decide +kernel)
+  coverBlock 49775 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_49903_50023 : coveredRange 49903 50023 :=
-  coverBlock 49903 120 (by decide +kernel)
+  coverBlock 49903 120
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_50023_50151 : coveredRange 50023 50151 :=
-  coverBlock 50023 128 (by decide +kernel)
+  coverBlock 50023 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_50151_50279 : coveredRange 50151 50279 :=
-  coverBlock 50151 128 (by decide +kernel)
+  coverBlock 50151 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_50279_50407 : coveredRange 50279 50407 :=
-  coverBlock 50279 128 (by decide +kernel)
+  coverBlock 50279 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_50407_50535 : coveredRange 50407 50535 :=
-  coverBlock 50407 128 (by decide +kernel)
+  coverBlock 50407 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_50535_50623 : coveredRange 50535 50623 :=
-  coverBlock 50535 88 (by decide +kernel)
+  coverBlock 50535 88
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_50623_50624 : coveredRange 50623 50624 :=
-  coverBlock 50623 1 (by decide +kernel)
+  coverBlock 50623 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_50624_50693 : coveredRange 50624 50693 :=
-  coverBlock 50624 69 (by decide +kernel)
+  coverBlock 50624 69
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_50693_50797 : coveredRange 50693 50797 :=
-  coverBlock 50693 104 (by decide +kernel)
+  coverBlock 50693 104
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_50797_50808 : coveredRange 50797 50808 :=
-  coverBlock 50797 11 (by decide +kernel)
+  coverBlock 50797 11
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_50808_50936 : coveredRange 50808 50936 :=
-  coverBlock 50808 128 (by decide +kernel)
+  coverBlock 50808 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_50936_51059 : coveredRange 50936 51059 :=
-  coverBlock 50936 123 (by decide +kernel)
+  coverBlock 50936 123
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_51059_51187 : coveredRange 51059 51187 :=
-  coverBlock 51059 128 (by decide +kernel)
+  coverBlock 51059 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_51187_51315 : coveredRange 51187 51315 :=
-  coverBlock 51187 128 (by decide +kernel)
+  coverBlock 51187 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_51315_51443 : coveredRange 51315 51443 :=
-  coverBlock 51315 128 (by decide +kernel)
+  coverBlock 51315 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_51443_51563 : coveredRange 51443 51563 :=
-  coverBlock 51443 120 (by decide +kernel)
+  coverBlock 51443 120
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_51563_51677 : coveredRange 51563 51677 :=
-  coverBlock 51563 114 (by decide +kernel)
+  coverBlock 51563 114
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_51677_51803 : coveredRange 51677 51803 :=
-  coverBlock 51677 126 (by decide +kernel)
+  coverBlock 51677 126
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_51803_51931 : coveredRange 51803 51931 :=
-  coverBlock 51803 128 (by decide +kernel)
+  coverBlock 51803 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_51931_52059 : coveredRange 51931 52059 :=
-  coverBlock 51931 128 (by decide +kernel)
+  coverBlock 51931 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_52059_52187 : coveredRange 52059 52187 :=
-  coverBlock 52059 128 (by decide +kernel)
+  coverBlock 52059 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_52187_52315 : coveredRange 52187 52315 :=
-  coverBlock 52187 128 (by decide +kernel)
+  coverBlock 52187 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_52315_52443 : coveredRange 52315 52443 :=
-  coverBlock 52315 128 (by decide +kernel)
+  coverBlock 52315 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_52443_52571 : coveredRange 52443 52571 :=
-  coverBlock 52443 128 (by decide +kernel)
+  coverBlock 52443 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_52571_52669 : coveredRange 52571 52669 :=
-  coverBlock 52571 98 (by decide +kernel)
+  coverBlock 52571 98
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_52669_52753 : coveredRange 52669 52753 :=
-  coverBlock 52669 84 (by decide +kernel)
+  coverBlock 52669 84
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_52753_52881 : coveredRange 52753 52881 :=
-  coverBlock 52753 128 (by decide +kernel)
+  coverBlock 52753 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_52881_53009 : coveredRange 52881 53009 :=
-  coverBlock 52881 128 (by decide +kernel)
+  coverBlock 52881 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_53009_53137 : coveredRange 53009 53137 :=
-  coverBlock 53009 128 (by decide +kernel)
+  coverBlock 53009 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_53137_53265 : coveredRange 53137 53265 :=
-  coverBlock 53137 128 (by decide +kernel)
+  coverBlock 53137 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_53265_53393 : coveredRange 53265 53393 :=
-  coverBlock 53265 128 (by decide +kernel)
+  coverBlock 53265 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_53393_53521 : coveredRange 53393 53521 :=
-  coverBlock 53393 128 (by decide +kernel)
+  coverBlock 53393 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_53521_53649 : coveredRange 53521 53649 :=
-  coverBlock 53521 128 (by decide +kernel)
+  coverBlock 53521 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_53649_53777 : coveredRange 53649 53777 :=
-  coverBlock 53649 128 (by decide +kernel)
+  coverBlock 53649 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_53777_53905 : coveredRange 53777 53905 :=
-  coverBlock 53777 128 (by decide +kernel)
+  coverBlock 53777 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_53905_54033 : coveredRange 53905 54033 :=
-  coverBlock 53905 128 (by decide +kernel)
+  coverBlock 53905 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_54033_54161 : coveredRange 54033 54161 :=
-  coverBlock 54033 128 (by decide +kernel)
+  coverBlock 54033 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_54161_54289 : coveredRange 54161 54289 :=
-  coverBlock 54161 128 (by decide +kernel)
+  coverBlock 54161 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_54289_54417 : coveredRange 54289 54417 :=
-  coverBlock 54289 128 (by decide +kernel)
+  coverBlock 54289 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_54417_54545 : coveredRange 54417 54545 :=
-  coverBlock 54417 128 (by decide +kernel)
+  coverBlock 54417 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_54545_54673 : coveredRange 54545 54673 :=
-  coverBlock 54545 128 (by decide +kernel)
+  coverBlock 54545 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_54673_54801 : coveredRange 54673 54801 :=
-  coverBlock 54673 128 (by decide +kernel)
+  coverBlock 54673 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_54801_54929 : coveredRange 54801 54929 :=
-  coverBlock 54801 128 (by decide +kernel)
+  coverBlock 54801 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_54929_55057 : coveredRange 54929 55057 :=
-  coverBlock 54929 128 (by decide +kernel)
+  coverBlock 54929 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_55057_55185 : coveredRange 55057 55185 :=
-  coverBlock 55057 128 (by decide +kernel)
+  coverBlock 55057 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_55185_55313 : coveredRange 55185 55313 :=
-  coverBlock 55185 128 (by decide +kernel)
+  coverBlock 55185 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_55313_55441 : coveredRange 55313 55441 :=
-  coverBlock 55313 128 (by decide +kernel)
+  coverBlock 55313 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_55441_55569 : coveredRange 55441 55569 :=
-  coverBlock 55441 128 (by decide +kernel)
+  coverBlock 55441 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_55569_55697 : coveredRange 55569 55697 :=
-  coverBlock 55569 128 (by decide +kernel)
+  coverBlock 55569 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_55697_55825 : coveredRange 55697 55825 :=
-  coverBlock 55697 128 (by decide +kernel)
+  coverBlock 55697 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_55825_55953 : coveredRange 55825 55953 :=
-  coverBlock 55825 128 (by decide +kernel)
+  coverBlock 55825 128
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def cover_55953_55960 : coveredRange 55953 55960 :=
-  coverBlock 55953 7 (by decide +kernel)
+  coverBlock 55953 7
 
 theorem coveredFiniteRange :
     ∀ t, 1 ≤ t → t < 55960 → axisGateFast t = true → fullCheck t = true :=

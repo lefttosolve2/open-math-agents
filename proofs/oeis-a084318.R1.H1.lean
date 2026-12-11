@@ -2,7 +2,6 @@ import OMAReductions.R_oeis_a084318_R1
 
 /-!
 The trajectory from 91 is listed in OEIS A084319.
-The Lucas verifier follows @kelanok's method in reductions/oeis-a113890.R2.lean.
 -/
 
 namespace OMA
@@ -35,11 +34,11 @@ private theorem modPow_eq (fuel a e m : ℕ) : modPow fuel a e m = a ^ e % m := 
 private def factorProduct (L : List (ℕ × ℕ)) : ℕ :=
   (L.map fun qk => qk.1 ^ qk.2).prod
 
-private theorem certifiedPrime (p a : ℕ) (L : List (ℕ × ℕ)) (hp : 1 < p)
-    (hL : ∀ qk ∈ L, qk.1.Prime)
+private theorem certifiedPrime (p a : ℕ) (L : List (ℕ × ℕ))
+    (hL : ∀ qk ∈ L, qk.1.Prime) (hp : 1 < p := by decide)
     (hc : (factorProduct L == p - 1 &&
       modPow (p.log2 + 1) a (p - 1) p == 1 &&
-      L.all (fun qk => modPow (p.log2 + 1) a ((p - 1) / qk.1) p != 1)) = true) :
+      L.all (fun qk => modPow (p.log2 + 1) a ((p - 1) / qk.1) p != 1)) = true := by decide +kernel) :
     p.Prime := by
   simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, bne_iff_ne, ne_eq, modPow_eq] at hc
   obtain ⟨⟨hprod, hpow⟩, hall⟩ := hc
@@ -73,9 +72,9 @@ private theorem factors_spec (L : List (ℕ × ℕ))
       hfac, List.toFinset_cons, Finset.singleton_union]
 
 private theorem certifiedStep (n m : ℕ) (L : List (ℕ × ℕ))
-    (hs : ∀ qk ∈ L, qk.1.Prime ∧ qk.2 ≠ 0) (hprod : factorProduct L = n)
-    (hnd : (L.map Prod.fst).Nodup) (hord : (L.map Prod.fst).Pairwise (· ≤ ·))
-    (hconcat : concat (L.map Prod.fst) = m) : f n = m := by
+    (hs : ∀ qk ∈ L, qk.1.Prime ∧ qk.2 ≠ 0) (hprod : factorProduct L = n := by decide)
+    (hnd : (L.map Prod.fst).Nodup := by decide) (hord : (L.map Prod.fst).Pairwise (· ≤ ·) := by decide)
+    (hconcat : concat (L.map Prod.fst) = m := by decide +kernel) : f n = m := by
   rw [f, ← hprod, (factors_spec L hs).2, (List.toFinset_sort (· ≤ ·) hnd).2 hord, hconcat]
 
 private def ReachesFixed (n : ℕ) : Prop := ∃ k : ℕ, f (f^[k] n) = f^[k] n
@@ -972,7 +971,7 @@ private theorem prime292 : Nat.Prime 9791 := by
 
 private theorem prime293 : Nat.Prime 10091 := by
   refine certifiedPrime 10091 2
-    [(2, 1), (5, 1), (1009, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 1), (1009, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -982,7 +981,7 @@ private theorem prime293 : Nat.Prime 10091 := by
 
 private theorem prime294 : Nat.Prime 10247 := by
   refine certifiedPrime 10247 5
-    [(2, 1), (47, 1), (109, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (47, 1), (109, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -992,7 +991,7 @@ private theorem prime294 : Nat.Prime 10247 := by
 
 private theorem prime295 : Nat.Prime 10253 := by
   refine certifiedPrime 10253 2
-    [(2, 2), (11, 1), (233, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (11, 1), (233, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1002,7 +1001,7 @@ private theorem prime295 : Nat.Prime 10253 := by
 
 private theorem prime296 : Nat.Prime 10331 := by
   refine certifiedPrime 10331 2
-    [(2, 1), (5, 1), (1033, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 1), (1033, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1012,7 +1011,7 @@ private theorem prime296 : Nat.Prime 10331 := by
 
 private theorem prime297 : Nat.Prime 10639 := by
   refine certifiedPrime 10639 6
-    [(2, 1), (3, 3), (197, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 3), (197, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1022,7 +1021,7 @@ private theorem prime297 : Nat.Prime 10639 := by
 
 private theorem prime298 : Nat.Prime 10739 := by
   refine certifiedPrime 10739 6
-    [(2, 1), (7, 1), (13, 1), (59, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (7, 1), (13, 1), (59, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1033,7 +1032,7 @@ private theorem prime298 : Nat.Prime 10739 := by
 
 private theorem prime299 : Nat.Prime 10753 := by
   refine certifiedPrime 10753 11
-    [(2, 9), (3, 1), (7, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 9), (3, 1), (7, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1043,7 +1042,7 @@ private theorem prime299 : Nat.Prime 10753 := by
 
 private theorem prime300 : Nat.Prime 10831 := by
   refine certifiedPrime 10831 7
-    [(2, 1), (3, 1), (5, 1), (19, 2)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (5, 1), (19, 2)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1054,7 +1053,7 @@ private theorem prime300 : Nat.Prime 10831 := by
 
 private theorem prime301 : Nat.Prime 10889 := by
   refine certifiedPrime 10889 3
-    [(2, 3), (1361, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (1361, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -1063,7 +1062,7 @@ private theorem prime301 : Nat.Prime 10889 := by
 
 private theorem prime302 : Nat.Prime 11083 := by
   refine certifiedPrime 11083 2
-    [(2, 1), (3, 1), (1847, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (1847, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1073,7 +1072,7 @@ private theorem prime302 : Nat.Prime 11083 := by
 
 private theorem prime303 : Nat.Prime 11159 := by
   refine certifiedPrime 11159 7
-    [(2, 1), (7, 1), (797, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (7, 1), (797, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1083,7 +1082,7 @@ private theorem prime303 : Nat.Prime 11159 := by
 
 private theorem prime304 : Nat.Prime 11329 := by
   refine certifiedPrime 11329 7
-    [(2, 6), (3, 1), (59, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 6), (3, 1), (59, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1093,7 +1092,7 @@ private theorem prime304 : Nat.Prime 11329 := by
 
 private theorem prime305 : Nat.Prime 11527 := by
   refine certifiedPrime 11527 5
-    [(2, 1), (3, 1), (17, 1), (113, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (17, 1), (113, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1104,7 +1103,7 @@ private theorem prime305 : Nat.Prime 11527 := by
 
 private theorem prime306 : Nat.Prime 12197 := by
   refine certifiedPrime 12197 2
-    [(2, 2), (3049, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3049, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -1113,7 +1112,7 @@ private theorem prime306 : Nat.Prime 12197 := by
 
 private theorem prime307 : Nat.Prime 12301 := by
   refine certifiedPrime 12301 2
-    [(2, 2), (3, 1), (5, 2), (41, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (5, 2), (41, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1124,7 +1123,7 @@ private theorem prime307 : Nat.Prime 12301 := by
 
 private theorem prime308 : Nat.Prime 12379 := by
   refine certifiedPrime 12379 2
-    [(2, 1), (3, 1), (2063, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (2063, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1134,7 +1133,7 @@ private theorem prime308 : Nat.Prime 12379 := by
 
 private theorem prime309 : Nat.Prime 12671 := by
   refine certifiedPrime 12671 14
-    [(2, 1), (5, 1), (7, 1), (181, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 1), (7, 1), (181, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1145,7 +1144,7 @@ private theorem prime309 : Nat.Prime 12671 := by
 
 private theorem prime310 : Nat.Prime 12713 := by
   refine certifiedPrime 12713 3
-    [(2, 3), (7, 1), (227, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (7, 1), (227, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1155,7 +1154,7 @@ private theorem prime310 : Nat.Prime 12713 := by
 
 private theorem prime311 : Nat.Prime 12809 := by
   refine certifiedPrime 12809 3
-    [(2, 3), (1601, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (1601, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -1164,7 +1163,7 @@ private theorem prime311 : Nat.Prime 12809 := by
 
 private theorem prime312 : Nat.Prime 12853 := by
   refine certifiedPrime 12853 5
-    [(2, 2), (3, 3), (7, 1), (17, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 3), (7, 1), (17, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1175,7 +1174,7 @@ private theorem prime312 : Nat.Prime 12853 := by
 
 private theorem prime313 : Nat.Prime 13451 := by
   refine certifiedPrime 13451 2
-    [(2, 1), (5, 2), (269, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 2), (269, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1185,7 +1184,7 @@ private theorem prime313 : Nat.Prime 13451 := by
 
 private theorem prime314 : Nat.Prime 13457 := by
   refine certifiedPrime 13457 3
-    [(2, 4), (29, 2)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (29, 2)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -1194,7 +1193,7 @@ private theorem prime314 : Nat.Prime 13457 := by
 
 private theorem prime315 : Nat.Prime 13679 := by
   refine certifiedPrime 13679 7
-    [(2, 1), (7, 1), (977, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (7, 1), (977, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1204,7 +1203,7 @@ private theorem prime315 : Nat.Prime 13679 := by
 
 private theorem prime316 : Nat.Prime 13807 := by
   refine certifiedPrime 13807 5
-    [(2, 1), (3, 2), (13, 1), (59, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (13, 1), (59, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1215,7 +1214,7 @@ private theorem prime316 : Nat.Prime 13807 := by
 
 private theorem prime317 : Nat.Prime 13931 := by
   refine certifiedPrime 13931 2
-    [(2, 1), (5, 1), (7, 1), (199, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 1), (7, 1), (199, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1226,7 +1225,7 @@ private theorem prime317 : Nat.Prime 13931 := by
 
 private theorem prime318 : Nat.Prime 14087 := by
   refine certifiedPrime 14087 5
-    [(2, 1), (7043, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (7043, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -1235,7 +1234,7 @@ private theorem prime318 : Nat.Prime 14087 := by
 
 private theorem prime319 : Nat.Prime 14159 := by
   refine certifiedPrime 14159 13
-    [(2, 1), (7079, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (7079, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -1244,7 +1243,7 @@ private theorem prime319 : Nat.Prime 14159 := by
 
 private theorem prime320 : Nat.Prime 14369 := by
   refine certifiedPrime 14369 3
-    [(2, 5), (449, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 5), (449, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -1253,7 +1252,7 @@ private theorem prime320 : Nat.Prime 14369 := by
 
 private theorem prime321 : Nat.Prime 14411 := by
   refine certifiedPrime 14411 2
-    [(2, 1), (5, 1), (11, 1), (131, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 1), (11, 1), (131, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1264,7 +1263,7 @@ private theorem prime321 : Nat.Prime 14411 := by
 
 private theorem prime322 : Nat.Prime 14633 := by
   refine certifiedPrime 14633 3
-    [(2, 3), (31, 1), (59, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (31, 1), (59, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1274,7 +1273,7 @@ private theorem prime322 : Nat.Prime 14633 := by
 
 private theorem prime323 : Nat.Prime 15629 := by
   refine certifiedPrime 15629 2
-    [(2, 2), (3907, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3907, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -1283,7 +1282,7 @@ private theorem prime323 : Nat.Prime 15629 := by
 
 private theorem prime324 : Nat.Prime 15749 := by
   refine certifiedPrime 15749 2
-    [(2, 2), (31, 1), (127, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (31, 1), (127, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1293,7 +1292,7 @@ private theorem prime324 : Nat.Prime 15749 := by
 
 private theorem prime325 : Nat.Prime 16651 := by
   refine certifiedPrime 16651 2
-    [(2, 1), (3, 2), (5, 2), (37, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (5, 2), (37, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1304,7 +1303,7 @@ private theorem prime325 : Nat.Prime 16651 := by
 
 private theorem prime326 : Nat.Prime 16673 := by
   refine certifiedPrime 16673 3
-    [(2, 5), (521, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 5), (521, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -1313,7 +1312,7 @@ private theorem prime326 : Nat.Prime 16673 := by
 
 private theorem prime327 : Nat.Prime 16937 := by
   refine certifiedPrime 16937 3
-    [(2, 3), (29, 1), (73, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (29, 1), (73, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1323,7 +1322,7 @@ private theorem prime327 : Nat.Prime 16937 := by
 
 private theorem prime328 : Nat.Prime 17921 := by
   refine certifiedPrime 17921 3
-    [(2, 9), (5, 1), (7, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 9), (5, 1), (7, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1333,7 +1332,7 @@ private theorem prime328 : Nat.Prime 17921 := by
 
 private theorem prime329 : Nat.Prime 17981 := by
   refine certifiedPrime 17981 2
-    [(2, 2), (5, 1), (29, 1), (31, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (5, 1), (29, 1), (31, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1344,7 +1343,7 @@ private theorem prime329 : Nat.Prime 17981 := by
 
 private theorem prime330 : Nat.Prime 19013 := by
   refine certifiedPrime 19013 2
-    [(2, 2), (7, 2), (97, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (7, 2), (97, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1354,7 +1353,7 @@ private theorem prime330 : Nat.Prime 19013 := by
 
 private theorem prime331 : Nat.Prime 19081 := by
   refine certifiedPrime 19081 17
-    [(2, 3), (3, 2), (5, 1), (53, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 2), (5, 1), (53, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1365,7 +1364,7 @@ private theorem prime331 : Nat.Prime 19081 := by
 
 private theorem prime332 : Nat.Prime 20183 := by
   refine certifiedPrime 20183 5
-    [(2, 1), (10091, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (10091, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -1374,7 +1373,7 @@ private theorem prime332 : Nat.Prime 20183 := by
 
 private theorem prime333 : Nat.Prime 20399 := by
   refine certifiedPrime 20399 7
-    [(2, 1), (7, 1), (31, 1), (47, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (7, 1), (31, 1), (47, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1385,7 +1384,7 @@ private theorem prime333 : Nat.Prime 20399 := by
 
 private theorem prime334 : Nat.Prime 21407 := by
   refine certifiedPrime 21407 5
-    [(2, 1), (7, 1), (11, 1), (139, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (7, 1), (11, 1), (139, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1396,7 +1395,7 @@ private theorem prime334 : Nat.Prime 21407 := by
 
 private theorem prime335 : Nat.Prime 21521 := by
   refine certifiedPrime 21521 3
-    [(2, 4), (5, 1), (269, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (5, 1), (269, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1406,7 +1405,7 @@ private theorem prime335 : Nat.Prime 21521 := by
 
 private theorem prime336 : Nat.Prime 21773 := by
   refine certifiedPrime 21773 2
-    [(2, 2), (5443, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (5443, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -1415,7 +1414,7 @@ private theorem prime336 : Nat.Prime 21773 := by
 
 private theorem prime337 : Nat.Prime 22067 := by
   refine certifiedPrime 22067 2
-    [(2, 1), (11, 1), (17, 1), (59, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (11, 1), (17, 1), (59, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1426,7 +1425,7 @@ private theorem prime337 : Nat.Prime 22067 := by
 
 private theorem prime338 : Nat.Prime 23869 := by
   refine certifiedPrime 23869 2
-    [(2, 2), (3, 3), (13, 1), (17, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 3), (13, 1), (17, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1437,7 +1436,7 @@ private theorem prime338 : Nat.Prime 23869 := by
 
 private theorem prime339 : Nat.Prime 23981 := by
   refine certifiedPrime 23981 3
-    [(2, 2), (5, 1), (11, 1), (109, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (5, 1), (11, 1), (109, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1448,7 +1447,7 @@ private theorem prime339 : Nat.Prime 23981 := by
 
 private theorem prime340 : Nat.Prime 24071 := by
   refine certifiedPrime 24071 11
-    [(2, 1), (5, 1), (29, 1), (83, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 1), (29, 1), (83, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1459,7 +1458,7 @@ private theorem prime340 : Nat.Prime 24071 := by
 
 private theorem prime341 : Nat.Prime 24113 := by
   refine certifiedPrime 24113 3
-    [(2, 4), (11, 1), (137, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (11, 1), (137, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1469,7 +1468,7 @@ private theorem prime341 : Nat.Prime 24113 := by
 
 private theorem prime342 : Nat.Prime 24121 := by
   refine certifiedPrime 24121 13
-    [(2, 3), (3, 2), (5, 1), (67, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 2), (5, 1), (67, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1480,7 +1479,7 @@ private theorem prime342 : Nat.Prime 24121 := by
 
 private theorem prime343 : Nat.Prime 24547 := by
   refine certifiedPrime 24547 2
-    [(2, 1), (3, 1), (4091, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (4091, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1490,7 +1489,7 @@ private theorem prime343 : Nat.Prime 24547 := by
 
 private theorem prime344 : Nat.Prime 24917 := by
   refine certifiedPrime 24917 2
-    [(2, 2), (6229, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (6229, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -1499,7 +1498,7 @@ private theorem prime344 : Nat.Prime 24917 := by
 
 private theorem prime345 : Nat.Prime 25073 := by
   refine certifiedPrime 25073 3
-    [(2, 4), (1567, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (1567, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -1508,7 +1507,7 @@ private theorem prime345 : Nat.Prime 25073 := by
 
 private theorem prime346 : Nat.Prime 25247 := by
   refine certifiedPrime 25247 5
-    [(2, 1), (13, 1), (971, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (13, 1), (971, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1518,7 +1517,7 @@ private theorem prime346 : Nat.Prime 25247 := by
 
 private theorem prime347 : Nat.Prime 25801 := by
   refine certifiedPrime 25801 7
-    [(2, 3), (3, 1), (5, 2), (43, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 1), (5, 2), (43, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1529,7 +1528,7 @@ private theorem prime347 : Nat.Prime 25801 := by
 
 private theorem prime348 : Nat.Prime 26647 := by
   refine certifiedPrime 26647 3
-    [(2, 1), (3, 1), (4441, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (4441, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1539,7 +1538,7 @@ private theorem prime348 : Nat.Prime 26647 := by
 
 private theorem prime349 : Nat.Prime 26953 := by
   refine certifiedPrime 26953 7
-    [(2, 3), (3, 1), (1123, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 1), (1123, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1549,7 +1548,7 @@ private theorem prime349 : Nat.Prime 26953 := by
 
 private theorem prime350 : Nat.Prime 28201 := by
   refine certifiedPrime 28201 11
-    [(2, 3), (3, 1), (5, 2), (47, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 1), (5, 2), (47, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1560,7 +1559,7 @@ private theorem prime350 : Nat.Prime 28201 := by
 
 private theorem prime351 : Nat.Prime 28297 := by
   refine certifiedPrime 28297 5
-    [(2, 3), (3, 3), (131, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 3), (131, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1570,7 +1569,7 @@ private theorem prime351 : Nat.Prime 28297 := by
 
 private theorem prime352 : Nat.Prime 28661 := by
   refine certifiedPrime 28661 2
-    [(2, 2), (5, 1), (1433, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (5, 1), (1433, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1580,7 +1579,7 @@ private theorem prime352 : Nat.Prime 28661 := by
 
 private theorem prime353 : Nat.Prime 29009 := by
   refine certifiedPrime 29009 3
-    [(2, 4), (7, 2), (37, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (7, 2), (37, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1590,7 +1589,7 @@ private theorem prime353 : Nat.Prime 29009 := by
 
 private theorem prime354 : Nat.Prime 29473 := by
   refine certifiedPrime 29473 5
-    [(2, 5), (3, 1), (307, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 5), (3, 1), (307, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1600,7 +1599,7 @@ private theorem prime354 : Nat.Prime 29473 := by
 
 private theorem prime355 : Nat.Prime 29683 := by
   refine certifiedPrime 29683 11
-    [(2, 1), (3, 2), (17, 1), (97, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (17, 1), (97, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1611,7 +1610,7 @@ private theorem prime355 : Nat.Prime 29683 := by
 
 private theorem prime356 : Nat.Prime 29803 := by
   refine certifiedPrime 29803 7
-    [(2, 1), (3, 1), (4967, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (4967, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1621,7 +1620,7 @@ private theorem prime356 : Nat.Prime 29803 := by
 
 private theorem prime357 : Nat.Prime 30671 := by
   refine certifiedPrime 30671 11
-    [(2, 1), (5, 1), (3067, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 1), (3067, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1631,7 +1630,7 @@ private theorem prime357 : Nat.Prime 30671 := by
 
 private theorem prime358 : Nat.Prime 30727 := by
   refine certifiedPrime 30727 3
-    [(2, 1), (3, 3), (569, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 3), (569, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1641,7 +1640,7 @@ private theorem prime358 : Nat.Prime 30727 := by
 
 private theorem prime359 : Nat.Prime 30829 := by
   refine certifiedPrime 30829 2
-    [(2, 2), (3, 1), (7, 1), (367, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (7, 1), (367, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1652,7 +1651,7 @@ private theorem prime359 : Nat.Prime 30829 := by
 
 private theorem prime360 : Nat.Prime 31237 := by
   refine certifiedPrime 31237 6
-    [(2, 2), (3, 1), (19, 1), (137, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (19, 1), (137, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1663,7 +1662,7 @@ private theorem prime360 : Nat.Prime 31237 := by
 
 private theorem prime361 : Nat.Prime 31259 := by
   refine certifiedPrime 31259 2
-    [(2, 1), (15629, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (15629, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -1672,7 +1671,7 @@ private theorem prime361 : Nat.Prime 31259 := by
 
 private theorem prime362 : Nat.Prime 31397 := by
   refine certifiedPrime 31397 2
-    [(2, 2), (47, 1), (167, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (47, 1), (167, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1682,7 +1681,7 @@ private theorem prime362 : Nat.Prime 31397 := by
 
 private theorem prime363 : Nat.Prime 32381 := by
   refine certifiedPrime 32381 2
-    [(2, 2), (5, 1), (1619, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (5, 1), (1619, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1692,7 +1691,7 @@ private theorem prime363 : Nat.Prime 32381 := by
 
 private theorem prime364 : Nat.Prime 32803 := by
   refine certifiedPrime 32803 5
-    [(2, 1), (3, 1), (7, 1), (11, 1), (71, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (7, 1), (11, 1), (71, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -1704,7 +1703,7 @@ private theorem prime364 : Nat.Prime 32803 := by
 
 private theorem prime365 : Nat.Prime 32939 := by
   refine certifiedPrime 32939 2
-    [(2, 1), (43, 1), (383, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (43, 1), (383, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1714,7 +1713,7 @@ private theorem prime365 : Nat.Prime 32939 := by
 
 private theorem prime366 : Nat.Prime 33347 := by
   refine certifiedPrime 33347 2
-    [(2, 1), (16673, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (16673, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -1723,7 +1722,7 @@ private theorem prime366 : Nat.Prime 33347 := by
 
 private theorem prime367 : Nat.Prime 34297 := by
   refine certifiedPrime 34297 5
-    [(2, 3), (3, 1), (1429, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 1), (1429, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1733,7 +1732,7 @@ private theorem prime367 : Nat.Prime 34297 := by
 
 private theorem prime368 : Nat.Prime 34313 := by
   refine certifiedPrime 34313 3
-    [(2, 3), (4289, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (4289, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -1742,7 +1741,7 @@ private theorem prime368 : Nat.Prime 34313 := by
 
 private theorem prime369 : Nat.Prime 34381 := by
   refine certifiedPrime 34381 6
-    [(2, 2), (3, 2), (5, 1), (191, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 2), (5, 1), (191, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1753,7 +1752,7 @@ private theorem prime369 : Nat.Prime 34381 := by
 
 private theorem prime370 : Nat.Prime 36353 := by
   refine certifiedPrime 36353 3
-    [(2, 9), (71, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 9), (71, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -1762,7 +1761,7 @@ private theorem prime370 : Nat.Prime 36353 := by
 
 private theorem prime371 : Nat.Prime 36389 := by
   refine certifiedPrime 36389 3
-    [(2, 2), (11, 1), (827, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (11, 1), (827, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1772,7 +1771,7 @@ private theorem prime371 : Nat.Prime 36389 := by
 
 private theorem prime372 : Nat.Prime 38791 := by
   refine certifiedPrime 38791 6
-    [(2, 1), (3, 2), (5, 1), (431, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (5, 1), (431, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1783,7 +1782,7 @@ private theorem prime372 : Nat.Prime 38791 := by
 
 private theorem prime373 : Nat.Prime 39103 := by
   refine certifiedPrime 39103 5
-    [(2, 1), (3, 1), (7, 3), (19, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (7, 3), (19, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1794,7 +1793,7 @@ private theorem prime373 : Nat.Prime 39103 := by
 
 private theorem prime374 : Nat.Prime 39659 := by
   refine certifiedPrime 39659 2
-    [(2, 1), (79, 1), (251, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (79, 1), (251, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1804,7 +1803,7 @@ private theorem prime374 : Nat.Prime 39659 := by
 
 private theorem prime375 : Nat.Prime 41761 := by
   refine certifiedPrime 41761 19
-    [(2, 5), (3, 2), (5, 1), (29, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 5), (3, 2), (5, 1), (29, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1815,7 +1814,7 @@ private theorem prime375 : Nat.Prime 41761 := by
 
 private theorem prime376 : Nat.Prime 41801 := by
   refine certifiedPrime 41801 3
-    [(2, 3), (5, 2), (11, 1), (19, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (5, 2), (11, 1), (19, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1826,7 +1825,7 @@ private theorem prime376 : Nat.Prime 41801 := by
 
 private theorem prime377 : Nat.Prime 43013 := by
   refine certifiedPrime 43013 2
-    [(2, 2), (10753, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (10753, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -1835,7 +1834,7 @@ private theorem prime377 : Nat.Prime 43013 := by
 
 private theorem prime378 : Nat.Prime 43579 := by
   refine certifiedPrime 43579 2
-    [(2, 1), (3, 4), (269, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 4), (269, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1845,7 +1844,7 @@ private theorem prime378 : Nat.Prime 43579 := by
 
 private theorem prime379 : Nat.Prime 45289 := by
   refine certifiedPrime 45289 14
-    [(2, 3), (3, 2), (17, 1), (37, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 2), (17, 1), (37, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1856,7 +1855,7 @@ private theorem prime379 : Nat.Prime 45289 := by
 
 private theorem prime380 : Nat.Prime 45317 := by
   refine certifiedPrime 45317 2
-    [(2, 2), (11329, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (11329, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -1865,7 +1864,7 @@ private theorem prime380 : Nat.Prime 45317 := by
 
 private theorem prime381 : Nat.Prime 46261 := by
   refine certifiedPrime 46261 2
-    [(2, 2), (3, 2), (5, 1), (257, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 2), (5, 1), (257, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1876,7 +1875,7 @@ private theorem prime381 : Nat.Prime 46261 := by
 
 private theorem prime382 : Nat.Prime 46451 := by
   refine certifiedPrime 46451 6
-    [(2, 1), (5, 2), (929, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 2), (929, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1886,7 +1885,7 @@ private theorem prime382 : Nat.Prime 46451 := by
 
 private theorem prime383 : Nat.Prime 46549 := by
   refine certifiedPrime 46549 2
-    [(2, 2), (3, 3), (431, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 3), (431, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -1896,7 +1895,7 @@ private theorem prime383 : Nat.Prime 46549 := by
 
 private theorem prime384 : Nat.Prime 46901 := by
   refine certifiedPrime 46901 11
-    [(2, 2), (5, 2), (7, 1), (67, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (5, 2), (7, 1), (67, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1907,7 +1906,7 @@ private theorem prime384 : Nat.Prime 46901 := by
 
 private theorem prime385 : Nat.Prime 47963 := by
   refine certifiedPrime 47963 2
-    [(2, 1), (23981, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (23981, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -1916,7 +1915,7 @@ private theorem prime385 : Nat.Prime 47963 := by
 
 private theorem prime386 : Nat.Prime 50147 := by
   refine certifiedPrime 50147 2
-    [(2, 1), (25073, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (25073, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -1925,7 +1924,7 @@ private theorem prime386 : Nat.Prime 50147 := by
 
 private theorem prime387 : Nat.Prime 50287 := by
   refine certifiedPrime 50287 3
-    [(2, 1), (3, 1), (17, 2), (29, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (17, 2), (29, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1936,7 +1935,7 @@ private theorem prime387 : Nat.Prime 50287 := by
 
 private theorem prime388 : Nat.Prime 51199 := by
   refine certifiedPrime 51199 12
-    [(2, 1), (3, 1), (7, 1), (23, 1), (53, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (7, 1), (23, 1), (53, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -1948,7 +1947,7 @@ private theorem prime388 : Nat.Prime 51199 := by
 
 private theorem prime389 : Nat.Prime 51991 := by
   refine certifiedPrime 51991 7
-    [(2, 1), (3, 1), (5, 1), (1733, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (5, 1), (1733, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1959,7 +1958,7 @@ private theorem prime389 : Nat.Prime 51991 := by
 
 private theorem prime390 : Nat.Prime 55229 := by
   refine certifiedPrime 55229 2
-    [(2, 2), (13807, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (13807, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -1968,7 +1967,7 @@ private theorem prime390 : Nat.Prime 55229 := by
 
 private theorem prime391 : Nat.Prime 55243 := by
   refine certifiedPrime 55243 2
-    [(2, 1), (3, 4), (11, 1), (31, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 4), (11, 1), (31, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1979,7 +1978,7 @@ private theorem prime391 : Nat.Prime 55243 := by
 
 private theorem prime392 : Nat.Prime 55501 := by
   refine certifiedPrime 55501 6
-    [(2, 2), (3, 1), (5, 3), (37, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (5, 3), (37, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -1990,7 +1989,7 @@ private theorem prime392 : Nat.Prime 55501 := by
 
 private theorem prime393 : Nat.Prime 55897 := by
   refine certifiedPrime 55897 5
-    [(2, 3), (3, 1), (17, 1), (137, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 1), (17, 1), (137, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2001,7 +2000,7 @@ private theorem prime393 : Nat.Prime 55897 := by
 
 private theorem prime394 : Nat.Prime 56431 := by
   refine certifiedPrime 56431 3
-    [(2, 1), (3, 3), (5, 1), (11, 1), (19, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 3), (5, 1), (11, 1), (19, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -2013,7 +2012,7 @@ private theorem prime394 : Nat.Prime 56431 := by
 
 private theorem prime395 : Nat.Prime 56731 := by
   refine certifiedPrime 56731 2
-    [(2, 1), (3, 1), (5, 1), (31, 1), (61, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (5, 1), (31, 1), (61, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -2025,7 +2024,7 @@ private theorem prime395 : Nat.Prime 56731 := by
 
 private theorem prime396 : Nat.Prime 58693 := by
   refine certifiedPrime 58693 2
-    [(2, 2), (3, 1), (67, 1), (73, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (67, 1), (73, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2036,7 +2035,7 @@ private theorem prime396 : Nat.Prime 58693 := by
 
 private theorem prime397 : Nat.Prime 59809 := by
   refine certifiedPrime 59809 17
-    [(2, 5), (3, 1), (7, 1), (89, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 5), (3, 1), (7, 1), (89, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2047,7 +2046,7 @@ private theorem prime397 : Nat.Prime 59809 := by
 
 private theorem prime398 : Nat.Prime 63059 := by
   refine certifiedPrime 63059 2
-    [(2, 1), (41, 1), (769, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (41, 1), (769, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2057,7 +2056,7 @@ private theorem prime398 : Nat.Prime 63059 := by
 
 private theorem prime399 : Nat.Prime 63247 := by
   refine certifiedPrime 63247 5
-    [(2, 1), (3, 1), (83, 1), (127, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (83, 1), (127, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2068,7 +2067,7 @@ private theorem prime399 : Nat.Prime 63247 := by
 
 private theorem prime400 : Nat.Prime 64793 := by
   refine certifiedPrime 64793 3
-    [(2, 3), (7, 1), (13, 1), (89, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (7, 1), (13, 1), (89, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2079,7 +2078,7 @@ private theorem prime400 : Nat.Prime 64793 := by
 
 private theorem prime401 : Nat.Prime 64921 := by
   refine certifiedPrime 64921 7
-    [(2, 3), (3, 1), (5, 1), (541, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 1), (5, 1), (541, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2090,7 +2089,7 @@ private theorem prime401 : Nat.Prime 64921 := by
 
 private theorem prime402 : Nat.Prime 66499 := by
   refine certifiedPrime 66499 2
-    [(2, 1), (3, 1), (11083, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (11083, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2100,7 +2099,7 @@ private theorem prime402 : Nat.Prime 66499 := by
 
 private theorem prime403 : Nat.Prime 67493 := by
   refine certifiedPrime 67493 2
-    [(2, 2), (47, 1), (359, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (47, 1), (359, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2110,7 +2109,7 @@ private theorem prime403 : Nat.Prime 67493 := by
 
 private theorem prime404 : Nat.Prime 69163 := by
   refine certifiedPrime 69163 2
-    [(2, 1), (3, 1), (11527, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (11527, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2120,7 +2119,7 @@ private theorem prime404 : Nat.Prime 69163 := by
 
 private theorem prime405 : Nat.Prime 70423 := by
   refine certifiedPrime 70423 5
-    [(2, 1), (3, 1), (11, 2), (97, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (11, 2), (97, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2131,7 +2130,7 @@ private theorem prime405 : Nat.Prime 70423 := by
 
 private theorem prime406 : Nat.Prime 72707 := by
   refine certifiedPrime 72707 2
-    [(2, 1), (36353, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (36353, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -2140,7 +2139,7 @@ private theorem prime406 : Nat.Prime 72707 := by
 
 private theorem prime407 : Nat.Prime 73133 := by
   refine certifiedPrime 73133 2
-    [(2, 2), (47, 1), (389, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (47, 1), (389, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2150,7 +2149,7 @@ private theorem prime407 : Nat.Prime 73133 := by
 
 private theorem prime408 : Nat.Prime 73849 := by
   refine certifiedPrime 73849 7
-    [(2, 3), (3, 1), (17, 1), (181, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 1), (17, 1), (181, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2161,7 +2160,7 @@ private theorem prime408 : Nat.Prime 73849 := by
 
 private theorem prime409 : Nat.Prime 75329 := by
   refine certifiedPrime 75329 3
-    [(2, 6), (11, 1), (107, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 6), (11, 1), (107, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2171,7 +2170,7 @@ private theorem prime409 : Nat.Prime 75329 := by
 
 private theorem prime410 : Nat.Prime 76303 := by
   refine certifiedPrime 76303 3
-    [(2, 1), (3, 5), (157, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 5), (157, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2181,7 +2180,7 @@ private theorem prime410 : Nat.Prime 76303 := by
 
 private theorem prime411 : Nat.Prime 79147 := by
   refine certifiedPrime 79147 2
-    [(2, 1), (3, 2), (4397, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (4397, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2191,7 +2190,7 @@ private theorem prime411 : Nat.Prime 79147 := by
 
 private theorem prime412 : Nat.Prime 86027 := by
   refine certifiedPrime 86027 2
-    [(2, 1), (43013, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (43013, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -2200,7 +2199,7 @@ private theorem prime412 : Nat.Prime 86027 := by
 
 private theorem prime413 : Nat.Prime 86143 := by
   refine certifiedPrime 86143 3
-    [(2, 1), (3, 1), (7, 2), (293, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (7, 2), (293, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2211,7 +2210,7 @@ private theorem prime413 : Nat.Prime 86143 := by
 
 private theorem prime414 : Nat.Prime 86467 := by
   refine certifiedPrime 86467 2
-    [(2, 1), (3, 1), (14411, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (14411, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2221,7 +2220,7 @@ private theorem prime414 : Nat.Prime 86467 := by
 
 private theorem prime415 : Nat.Prime 86477 := by
   refine certifiedPrime 86477 2
-    [(2, 2), (13, 1), (1663, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (13, 1), (1663, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2231,7 +2230,7 @@ private theorem prime415 : Nat.Prime 86477 := by
 
 private theorem prime416 : Nat.Prime 86729 := by
   refine certifiedPrime 86729 3
-    [(2, 3), (37, 1), (293, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (37, 1), (293, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2241,7 +2240,7 @@ private theorem prime416 : Nat.Prime 86729 := by
 
 private theorem prime417 : Nat.Prime 86861 := by
   refine certifiedPrime 86861 2
-    [(2, 2), (5, 1), (43, 1), (101, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (5, 1), (43, 1), (101, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2252,7 +2251,7 @@ private theorem prime417 : Nat.Prime 86861 := by
 
 private theorem prime418 : Nat.Prime 88861 := by
   refine certifiedPrime 88861 2
-    [(2, 2), (3, 1), (5, 1), (1481, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (5, 1), (1481, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2263,7 +2262,7 @@ private theorem prime418 : Nat.Prime 88861 := by
 
 private theorem prime419 : Nat.Prime 89227 := by
   refine certifiedPrime 89227 3
-    [(2, 1), (3, 2), (4957, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (4957, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2273,7 +2272,7 @@ private theorem prime419 : Nat.Prime 89227 := by
 
 private theorem prime420 : Nat.Prime 89491 := by
   refine certifiedPrime 89491 2
-    [(2, 1), (3, 1), (5, 1), (19, 1), (157, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (5, 1), (19, 1), (157, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -2285,7 +2284,7 @@ private theorem prime420 : Nat.Prime 89491 := by
 
 private theorem prime421 : Nat.Prime 90019 := by
   refine certifiedPrime 90019 14
-    [(2, 1), (3, 3), (1667, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 3), (1667, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2295,7 +2294,7 @@ private theorem prime421 : Nat.Prime 90019 := by
 
 private theorem prime422 : Nat.Prime 90217 := by
   refine certifiedPrime 90217 22
-    [(2, 3), (3, 2), (7, 1), (179, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 2), (7, 1), (179, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2306,7 +2305,7 @@ private theorem prime422 : Nat.Prime 90217 := by
 
 private theorem prime423 : Nat.Prime 92111 := by
   refine certifiedPrime 92111 13
-    [(2, 1), (5, 1), (61, 1), (151, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 1), (61, 1), (151, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2317,7 +2316,7 @@ private theorem prime423 : Nat.Prime 92111 := by
 
 private theorem prime424 : Nat.Prime 96907 := by
   refine certifiedPrime 96907 2
-    [(2, 1), (3, 1), (31, 1), (521, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (31, 1), (521, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2328,7 +2327,7 @@ private theorem prime424 : Nat.Prime 96907 := by
 
 private theorem prime425 : Nat.Prime 97849 := by
   refine certifiedPrime 97849 13
-    [(2, 3), (3, 4), (151, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 4), (151, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2338,7 +2337,7 @@ private theorem prime425 : Nat.Prime 97849 := by
 
 private theorem prime426 : Nat.Prime 101359 := by
   refine certifiedPrime 101359 3
-    [(2, 1), (3, 3), (1877, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 3), (1877, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2348,7 +2347,7 @@ private theorem prime426 : Nat.Prime 101359 := by
 
 private theorem prime427 : Nat.Prime 105499 := by
   refine certifiedPrime 105499 2
-    [(2, 1), (3, 2), (5861, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (5861, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2358,7 +2357,7 @@ private theorem prime427 : Nat.Prime 105499 := by
 
 private theorem prime428 : Nat.Prime 106363 := by
   refine certifiedPrime 106363 2
-    [(2, 1), (3, 2), (19, 1), (311, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (19, 1), (311, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2369,7 +2368,7 @@ private theorem prime428 : Nat.Prime 106363 := by
 
 private theorem prime429 : Nat.Prime 107609 := by
   refine certifiedPrime 107609 3
-    [(2, 3), (13451, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (13451, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -2378,7 +2377,7 @@ private theorem prime429 : Nat.Prime 107609 := by
 
 private theorem prime430 : Nat.Prime 125093 := by
   refine certifiedPrime 125093 2
-    [(2, 2), (11, 1), (2843, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (11, 1), (2843, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2388,7 +2387,7 @@ private theorem prime430 : Nat.Prime 125093 := by
 
 private theorem prime431 : Nat.Prime 129587 := by
   refine certifiedPrime 129587 2
-    [(2, 1), (64793, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (64793, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -2397,7 +2396,7 @@ private theorem prime431 : Nat.Prime 129587 := by
 
 private theorem prime432 : Nat.Prime 133319 := by
   refine certifiedPrime 133319 7
-    [(2, 1), (191, 1), (349, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (191, 1), (349, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2407,7 +2406,7 @@ private theorem prime432 : Nat.Prime 133319 := by
 
 private theorem prime433 : Nat.Prime 138493 := by
   refine certifiedPrime 138493 2
-    [(2, 2), (3, 2), (3847, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 2), (3847, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2417,7 +2416,7 @@ private theorem prime433 : Nat.Prime 138493 := by
 
 private theorem prime434 : Nat.Prime 139021 := by
   refine certifiedPrime 139021 2
-    [(2, 2), (3, 1), (5, 1), (7, 1), (331, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (5, 1), (7, 1), (331, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -2429,7 +2428,7 @@ private theorem prime434 : Nat.Prime 139021 := by
 
 private theorem prime435 : Nat.Prime 150659 := by
   refine certifiedPrime 150659 2
-    [(2, 1), (75329, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (75329, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -2438,7 +2437,7 @@ private theorem prime435 : Nat.Prime 150659 := by
 
 private theorem prime436 : Nat.Prime 154807 := by
   refine certifiedPrime 154807 3
-    [(2, 1), (3, 1), (25801, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (25801, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2448,7 +2447,7 @@ private theorem prime436 : Nat.Prime 154807 := by
 
 private theorem prime437 : Nat.Prime 156227 := by
   refine certifiedPrime 156227 2
-    [(2, 1), (7, 1), (11159, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (7, 1), (11159, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2458,7 +2457,7 @@ private theorem prime437 : Nat.Prime 156227 := by
 
 private theorem prime438 : Nat.Prime 159671 := by
   refine certifiedPrime 159671 7
-    [(2, 1), (5, 1), (7, 1), (2281, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 1), (7, 1), (2281, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2469,7 +2468,7 @@ private theorem prime438 : Nat.Prime 159671 := by
 
 private theorem prime439 : Nat.Prime 160183 := by
   refine certifiedPrime 160183 3
-    [(2, 1), (3, 2), (11, 1), (809, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (11, 1), (809, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2480,7 +2479,7 @@ private theorem prime439 : Nat.Prime 160183 := by
 
 private theorem prime440 : Nat.Prime 161773 := by
   refine certifiedPrime 161773 5
-    [(2, 2), (3, 1), (13, 1), (17, 1), (61, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (13, 1), (17, 1), (61, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -2492,7 +2491,7 @@ private theorem prime440 : Nat.Prime 161773 := by
 
 private theorem prime441 : Nat.Prime 163193 := by
   refine certifiedPrime 163193 3
-    [(2, 3), (20399, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (20399, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -2501,7 +2500,7 @@ private theorem prime441 : Nat.Prime 163193 := by
 
 private theorem prime442 : Nat.Prime 163979 := by
   refine certifiedPrime 163979 2
-    [(2, 1), (163, 1), (503, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (163, 1), (503, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2511,7 +2510,7 @@ private theorem prime442 : Nat.Prime 163979 := by
 
 private theorem prime443 : Nat.Prime 167173 := by
   refine certifiedPrime 167173 5
-    [(2, 2), (3, 1), (13931, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (13931, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2521,7 +2520,7 @@ private theorem prime443 : Nat.Prime 167173 := by
 
 private theorem prime444 : Nat.Prime 168769 := by
   refine certifiedPrime 168769 11
-    [(2, 6), (3, 2), (293, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 6), (3, 2), (293, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2531,7 +2530,7 @@ private theorem prime444 : Nat.Prime 168769 := by
 
 private theorem prime445 : Nat.Prime 176537 := by
   refine certifiedPrime 176537 3
-    [(2, 3), (22067, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (22067, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -2540,7 +2539,7 @@ private theorem prime445 : Nat.Prime 176537 := by
 
 private theorem prime446 : Nat.Prime 178831 := by
   refine certifiedPrime 178831 6
-    [(2, 1), (3, 2), (5, 1), (1987, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (5, 1), (1987, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2551,7 +2550,7 @@ private theorem prime446 : Nat.Prime 178831 := by
 
 private theorem prime447 : Nat.Prime 184859 := by
   refine certifiedPrime 184859 2
-    [(2, 1), (17, 1), (5437, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (17, 1), (5437, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2561,7 +2560,7 @@ private theorem prime447 : Nat.Prime 184859 := by
 
 private theorem prime448 : Nat.Prime 186041 := by
   refine certifiedPrime 186041 3
-    [(2, 3), (5, 1), (4651, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (5, 1), (4651, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2571,7 +2570,7 @@ private theorem prime448 : Nat.Prime 186041 := by
 
 private theorem prime449 : Nat.Prime 195203 := by
   refine certifiedPrime 195203 2
-    [(2, 1), (7, 1), (73, 1), (191, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (7, 1), (73, 1), (191, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2582,7 +2581,7 @@ private theorem prime449 : Nat.Prime 195203 := by
 
 private theorem prime450 : Nat.Prime 215143 := by
   refine certifiedPrime 215143 5
-    [(2, 1), (3, 1), (23, 1), (1559, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (23, 1), (1559, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2593,7 +2592,7 @@ private theorem prime450 : Nat.Prime 215143 := by
 
 private theorem prime451 : Nat.Prime 219031 := by
   refine certifiedPrime 219031 6
-    [(2, 1), (3, 1), (5, 1), (7, 2), (149, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (5, 1), (7, 2), (149, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -2605,7 +2604,7 @@ private theorem prime451 : Nat.Prime 219031 := by
 
 private theorem prime452 : Nat.Prime 219763 := by
   refine certifiedPrime 219763 2
-    [(2, 1), (3, 2), (29, 1), (421, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (29, 1), (421, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2616,7 +2615,7 @@ private theorem prime452 : Nat.Prime 219763 := by
 
 private theorem prime453 : Nat.Prime 222823 := by
   refine certifiedPrime 222823 3
-    [(2, 1), (3, 2), (12379, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (12379, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2626,7 +2625,7 @@ private theorem prime453 : Nat.Prime 222823 := by
 
 private theorem prime454 : Nat.Prime 234931 := by
   refine certifiedPrime 234931 3
-    [(2, 1), (3, 1), (5, 1), (41, 1), (191, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (5, 1), (41, 1), (191, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -2638,7 +2637,7 @@ private theorem prime454 : Nat.Prime 234931 := by
 
 private theorem prime455 : Nat.Prime 239237 := by
   refine certifiedPrime 239237 2
-    [(2, 2), (59809, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (59809, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -2647,7 +2646,7 @@ private theorem prime455 : Nat.Prime 239237 := by
 
 private theorem prime456 : Nat.Prime 249187 := by
   refine certifiedPrime 249187 3
-    [(2, 1), (3, 1), (7, 1), (17, 1), (349, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (7, 1), (17, 1), (349, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -2659,7 +2658,7 @@ private theorem prime456 : Nat.Prime 249187 := by
 
 private theorem prime457 : Nat.Prime 256349 := by
   refine certifiedPrime 256349 2
-    [(2, 2), (19, 1), (3373, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (19, 1), (3373, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2669,7 +2668,7 @@ private theorem prime457 : Nat.Prime 256349 := by
 
 private theorem prime458 : Nat.Prime 260009 := by
   refine certifiedPrime 260009 3
-    [(2, 3), (7, 1), (4643, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (7, 1), (4643, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2679,7 +2678,7 @@ private theorem prime458 : Nat.Prime 260009 := by
 
 private theorem prime459 : Nat.Prime 261713 := by
   refine certifiedPrime 261713 3
-    [(2, 4), (11, 1), (1487, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (11, 1), (1487, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2689,7 +2688,7 @@ private theorem prime459 : Nat.Prime 261713 := by
 
 private theorem prime460 : Nat.Prime 275531 := by
   refine certifiedPrime 275531 2
-    [(2, 1), (5, 1), (59, 1), (467, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 1), (59, 1), (467, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2700,7 +2699,7 @@ private theorem prime460 : Nat.Prime 275531 := by
 
 private theorem prime461 : Nat.Prime 281653 := by
   refine certifiedPrime 281653 2
-    [(2, 2), (3, 1), (7, 2), (479, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (7, 2), (479, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2711,7 +2710,7 @@ private theorem prime461 : Nat.Prime 281653 := by
 
 private theorem prime462 : Nat.Prime 292921 := by
   refine certifiedPrime 292921 11
-    [(2, 3), (3, 1), (5, 1), (2441, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 1), (5, 1), (2441, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2722,7 +2721,7 @@ private theorem prime462 : Nat.Prime 292921 := by
 
 private theorem prime463 : Nat.Prime 294799 := by
   refine certifiedPrime 294799 6
-    [(2, 1), (3, 1), (7, 1), (7019, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (7, 1), (7019, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2733,7 +2732,7 @@ private theorem prime463 : Nat.Prime 294799 := by
 
 private theorem prime464 : Nat.Prime 299699 := by
   refine certifiedPrime 299699 2
-    [(2, 1), (7, 1), (21407, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (7, 1), (21407, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2743,7 +2742,7 @@ private theorem prime464 : Nat.Prime 299699 := by
 
 private theorem prime465 : Nat.Prime 300799 := by
   refine certifiedPrime 300799 7
-    [(2, 1), (3, 2), (17, 1), (983, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (17, 1), (983, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2754,7 +2753,7 @@ private theorem prime465 : Nat.Prime 300799 := by
 
 private theorem prime466 : Nat.Prime 304523 := by
   refine certifiedPrime 304523 2
-    [(2, 1), (107, 1), (1423, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (107, 1), (1423, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2764,7 +2763,7 @@ private theorem prime466 : Nat.Prime 304523 := by
 
 private theorem prime467 : Nat.Prime 329209 := by
   refine certifiedPrime 329209 14
-    [(2, 3), (3, 1), (11, 1), (29, 1), (43, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 1), (11, 1), (29, 1), (43, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -2776,7 +2775,7 @@ private theorem prime467 : Nat.Prime 329209 := by
 
 private theorem prime468 : Nat.Prime 331391 := by
   refine certifiedPrime 331391 11
-    [(2, 1), (5, 1), (31, 1), (1069, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 1), (31, 1), (1069, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2787,7 +2786,7 @@ private theorem prime468 : Nat.Prime 331391 := by
 
 private theorem prime469 : Nat.Prime 342971 := by
   refine certifiedPrime 342971 2
-    [(2, 1), (5, 1), (34297, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 1), (34297, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2797,7 +2796,7 @@ private theorem prime469 : Nat.Prime 342971 := by
 
 private theorem prime470 : Nat.Prime 348671 := by
   refine certifiedPrime 348671 14
-    [(2, 1), (5, 1), (7, 1), (17, 1), (293, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 1), (7, 1), (17, 1), (293, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -2809,7 +2808,7 @@ private theorem prime470 : Nat.Prime 348671 := by
 
 private theorem prime471 : Nat.Prime 356261 := by
   refine certifiedPrime 356261 2
-    [(2, 2), (5, 1), (47, 1), (379, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (5, 1), (47, 1), (379, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2820,7 +2819,7 @@ private theorem prime471 : Nat.Prime 356261 := by
 
 private theorem prime472 : Nat.Prime 361217 := by
   refine certifiedPrime 361217 5
-    [(2, 8), (17, 1), (83, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 8), (17, 1), (83, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2830,7 +2829,7 @@ private theorem prime472 : Nat.Prime 361217 := by
 
 private theorem prime473 : Nat.Prime 373327 := by
   refine certifiedPrime 373327 3
-    [(2, 1), (3, 1), (43, 1), (1447, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (43, 1), (1447, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2841,7 +2840,7 @@ private theorem prime473 : Nat.Prime 373327 := by
 
 private theorem prime474 : Nat.Prime 375059 := by
   refine certifiedPrime 375059 2
-    [(2, 1), (277, 1), (677, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (277, 1), (677, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2851,7 +2850,7 @@ private theorem prime474 : Nat.Prime 375059 := by
 
 private theorem prime475 : Nat.Prime 382649 := by
   refine certifiedPrime 382649 6
-    [(2, 3), (7, 1), (6833, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (7, 1), (6833, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2861,7 +2860,7 @@ private theorem prime475 : Nat.Prime 382649 := by
 
 private theorem prime476 : Nat.Prime 408677 := by
   refine certifiedPrime 408677 2
-    [(2, 2), (71, 1), (1439, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (71, 1), (1439, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2871,7 +2870,7 @@ private theorem prime476 : Nat.Prime 408677 := by
 
 private theorem prime477 : Nat.Prime 414731 := by
   refine certifiedPrime 414731 2
-    [(2, 1), (5, 1), (67, 1), (619, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 1), (67, 1), (619, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2882,7 +2881,7 @@ private theorem prime477 : Nat.Prime 414731 := by
 
 private theorem prime478 : Nat.Prime 431251 := by
   refine certifiedPrime 431251 2
-    [(2, 1), (3, 1), (5, 5), (23, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (5, 5), (23, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2893,7 +2892,7 @@ private theorem prime478 : Nat.Prime 431251 := by
 
 private theorem prime479 : Nat.Prime 432721 := by
   refine certifiedPrime 432721 17
-    [(2, 4), (3, 2), (5, 1), (601, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (3, 2), (5, 1), (601, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2904,7 +2903,7 @@ private theorem prime479 : Nat.Prime 432721 := by
 
 private theorem prime480 : Nat.Prime 472921 := by
   refine certifiedPrime 472921 26
-    [(2, 3), (3, 1), (5, 1), (7, 1), (563, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 1), (5, 1), (7, 1), (563, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -2916,7 +2915,7 @@ private theorem prime480 : Nat.Prime 472921 := by
 
 private theorem prime481 : Nat.Prime 473867 := by
   refine certifiedPrime 473867 5
-    [(2, 1), (31, 1), (7643, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (31, 1), (7643, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2926,7 +2925,7 @@ private theorem prime481 : Nat.Prime 473867 := by
 
 private theorem prime482 : Nat.Prime 474307 := by
   refine certifiedPrime 474307 11
-    [(2, 1), (3, 1), (7, 1), (23, 1), (491, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (7, 1), (23, 1), (491, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -2938,7 +2937,7 @@ private theorem prime482 : Nat.Prime 474307 := by
 
 private theorem prime483 : Nat.Prime 483167 := by
   refine certifiedPrime 483167 5
-    [(2, 1), (31, 1), (7793, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (31, 1), (7793, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2948,7 +2947,7 @@ private theorem prime483 : Nat.Prime 483167 := by
 
 private theorem prime484 : Nat.Prime 515813 := by
   refine certifiedPrime 515813 2
-    [(2, 2), (11, 1), (19, 1), (617, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (11, 1), (19, 1), (617, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2959,7 +2958,7 @@ private theorem prime484 : Nat.Prime 515813 := by
 
 private theorem prime485 : Nat.Prime 570587 := by
   refine certifiedPrime 570587 2
-    [(2, 1), (31, 1), (9203, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (31, 1), (9203, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -2969,7 +2968,7 @@ private theorem prime485 : Nat.Prime 570587 := by
 
 private theorem prime486 : Nat.Prime 600073 := by
   refine certifiedPrime 600073 5
-    [(2, 3), (3, 1), (11, 1), (2273, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 1), (11, 1), (2273, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -2980,7 +2979,7 @@ private theorem prime486 : Nat.Prime 600073 := by
 
 private theorem prime487 : Nat.Prime 694831 := by
   refine certifiedPrime 694831 11
-    [(2, 1), (3, 1), (5, 1), (19, 1), (23, 1), (53, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (5, 1), (19, 1), (23, 1), (53, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -2993,7 +2992,7 @@ private theorem prime487 : Nat.Prime 694831 := by
 
 private theorem prime488 : Nat.Prime 702199 := by
   refine certifiedPrime 702199 6
-    [(2, 1), (3, 2), (7, 1), (5573, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (7, 1), (5573, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3004,7 +3003,7 @@ private theorem prime488 : Nat.Prime 702199 := by
 
 private theorem prime489 : Nat.Prime 711929 := by
   refine certifiedPrime 711929 3
-    [(2, 3), (7, 1), (12713, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (7, 1), (12713, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -3014,7 +3013,7 @@ private theorem prime489 : Nat.Prime 711929 := by
 
 private theorem prime490 : Nat.Prime 805967 := by
   refine certifiedPrime 805967 5
-    [(2, 1), (7, 1), (23, 1), (2503, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (7, 1), (23, 1), (2503, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3025,7 +3024,7 @@ private theorem prime490 : Nat.Prime 805967 := by
 
 private theorem prime491 : Nat.Prime 858241 := by
   refine certifiedPrime 858241 7
-    [(2, 7), (3, 2), (5, 1), (149, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 7), (3, 2), (5, 1), (149, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3036,7 +3035,7 @@ private theorem prime491 : Nat.Prime 858241 := by
 
 private theorem prime492 : Nat.Prime 870773 := by
   refine certifiedPrime 870773 2
-    [(2, 2), (7, 1), (137, 1), (227, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (7, 1), (137, 1), (227, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3047,7 +3046,7 @@ private theorem prime492 : Nat.Prime 870773 := by
 
 private theorem prime493 : Nat.Prime 889051 := by
   refine certifiedPrime 889051 3
-    [(2, 1), (3, 1), (5, 2), (5927, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (5, 2), (5927, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3058,7 +3057,7 @@ private theorem prime493 : Nat.Prime 889051 := by
 
 private theorem prime494 : Nat.Prime 905381 := by
   refine certifiedPrime 905381 2
-    [(2, 2), (5, 1), (7, 1), (29, 1), (223, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (5, 1), (7, 1), (29, 1), (223, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -3070,7 +3069,7 @@ private theorem prime494 : Nat.Prime 905381 := by
 
 private theorem prime495 : Nat.Prime 920519 := by
   refine certifiedPrime 920519 13
-    [(2, 1), (29, 1), (59, 1), (269, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (29, 1), (59, 1), (269, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3081,7 +3080,7 @@ private theorem prime495 : Nat.Prime 920519 := by
 
 private theorem prime496 : Nat.Prime 960647 := by
   refine certifiedPrime 960647 5
-    [(2, 1), (67, 2), (107, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (67, 2), (107, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -3091,7 +3090,7 @@ private theorem prime496 : Nat.Prime 960647 := by
 
 private theorem prime497 : Nat.Prime 969341 := by
   refine certifiedPrime 969341 2
-    [(2, 2), (5, 1), (17, 1), (2851, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (5, 1), (17, 1), (2851, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3102,7 +3101,7 @@ private theorem prime497 : Nat.Prime 969341 := by
 
 private theorem prime498 : Nat.Prime 978491 := by
   refine certifiedPrime 978491 2
-    [(2, 1), (5, 1), (97849, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 1), (97849, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -3112,7 +3111,7 @@ private theorem prime498 : Nat.Prime 978491 := by
 
 private theorem prime499 : Nat.Prime 1010167 := by
   refine certifiedPrime 1010167 5
-    [(2, 1), (3, 1), (31, 1), (5431, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (31, 1), (5431, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3123,7 +3122,7 @@ private theorem prime499 : Nat.Prime 1010167 := by
 
 private theorem prime500 : Nat.Prime 1024721 := by
   refine certifiedPrime 1024721 3
-    [(2, 4), (5, 1), (12809, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (5, 1), (12809, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -3133,7 +3132,7 @@ private theorem prime500 : Nat.Prime 1024721 := by
 
 private theorem prime501 : Nat.Prime 1040749 := by
   refine certifiedPrime 1040749 6
-    [(2, 2), (3, 1), (86729, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (86729, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -3143,7 +3142,7 @@ private theorem prime501 : Nat.Prime 1040749 := by
 
 private theorem prime502 : Nat.Prime 1134787 := by
   refine certifiedPrime 1134787 2
-    [(2, 1), (3, 1), (31, 1), (6101, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (31, 1), (6101, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3154,7 +3153,7 @@ private theorem prime502 : Nat.Prime 1134787 := by
 
 private theorem prime503 : Nat.Prime 1193081 := by
   refine certifiedPrime 1193081 3
-    [(2, 3), (5, 1), (7, 1), (4261, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (5, 1), (7, 1), (4261, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3165,7 +3164,7 @@ private theorem prime503 : Nat.Prime 1193081 := by
 
 private theorem prime504 : Nat.Prime 1230479 := by
   refine certifiedPrime 1230479 19
-    [(2, 1), (19, 1), (32381, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (19, 1), (32381, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -3175,7 +3174,7 @@ private theorem prime504 : Nat.Prime 1230479 := by
 
 private theorem prime505 : Nat.Prime 1241483 := by
   refine certifiedPrime 1241483 2
-    [(2, 1), (11, 1), (56431, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (11, 1), (56431, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -3185,7 +3184,7 @@ private theorem prime505 : Nat.Prime 1241483 := by
 
 private theorem prime506 : Nat.Prime 1249817 := by
   refine certifiedPrime 1249817 3
-    [(2, 3), (156227, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (156227, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -3194,7 +3193,7 @@ private theorem prime506 : Nat.Prime 1249817 := by
 
 private theorem prime507 : Nat.Prime 1258469 := by
   refine certifiedPrime 1258469 2
-    [(2, 2), (23, 1), (13679, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (23, 1), (13679, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -3204,7 +3203,7 @@ private theorem prime507 : Nat.Prime 1258469 := by
 
 private theorem prime508 : Nat.Prime 1289779 := by
   refine certifiedPrime 1289779 2
-    [(2, 1), (3, 1), (7, 2), (41, 1), (107, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (7, 2), (41, 1), (107, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -3216,7 +3215,7 @@ private theorem prime508 : Nat.Prime 1289779 := by
 
 private theorem prime509 : Nat.Prime 1298261 := by
   refine certifiedPrime 1298261 3
-    [(2, 2), (5, 1), (139, 1), (467, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (5, 1), (139, 1), (467, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3227,7 +3226,7 @@ private theorem prime509 : Nat.Prime 1298261 := by
 
 private theorem prime510 : Nat.Prime 1366843 := by
   refine certifiedPrime 1366843 2
-    [(2, 1), (3, 1), (157, 1), (1451, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (157, 1), (1451, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3238,7 +3237,7 @@ private theorem prime510 : Nat.Prime 1366843 := by
 
 private theorem prime511 : Nat.Prime 1516243 := by
   refine certifiedPrime 1516243 3
-    [(2, 1), (3, 1), (7, 1), (13, 1), (2777, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (7, 1), (13, 1), (2777, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -3250,7 +3249,7 @@ private theorem prime511 : Nat.Prime 1516243 := by
 
 private theorem prime512 : Nat.Prime 1532017 := by
   refine certifiedPrime 1532017 5
-    [(2, 4), (3, 2), (10639, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (3, 2), (10639, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -3260,7 +3259,7 @@ private theorem prime512 : Nat.Prime 1532017 := by
 
 private theorem prime513 : Nat.Prime 1543181 := by
   refine certifiedPrime 1543181 2
-    [(2, 2), (5, 1), (19, 1), (31, 1), (131, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (5, 1), (19, 1), (31, 1), (131, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -3272,7 +3271,7 @@ private theorem prime513 : Nat.Prime 1543181 := by
 
 private theorem prime514 : Nat.Prime 1564421 := by
   refine certifiedPrime 1564421 2
-    [(2, 2), (5, 1), (11, 1), (13, 1), (547, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (5, 1), (11, 1), (13, 1), (547, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -3284,7 +3283,7 @@ private theorem prime514 : Nat.Prime 1564421 := by
 
 private theorem prime515 : Nat.Prime 1573207 := by
   refine certifiedPrime 1573207 5
-    [(2, 1), (3, 1), (79, 1), (3319, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (79, 1), (3319, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3295,7 +3294,7 @@ private theorem prime515 : Nat.Prime 1573207 := by
 
 private theorem prime516 : Nat.Prime 1661917 := by
   refine certifiedPrime 1661917 7
-    [(2, 2), (3, 1), (138493, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (138493, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -3305,7 +3304,7 @@ private theorem prime516 : Nat.Prime 1661917 := by
 
 private theorem prime517 : Nat.Prime 1701809 := by
   refine certifiedPrime 1701809 3
-    [(2, 4), (106363, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (106363, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -3314,7 +3313,7 @@ private theorem prime517 : Nat.Prime 1701809 := by
 
 private theorem prime518 : Nat.Prime 1718291 := by
   refine certifiedPrime 1718291 6
-    [(2, 1), (5, 1), (7, 1), (24547, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 1), (7, 1), (24547, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3325,7 +3324,7 @@ private theorem prime518 : Nat.Prime 1718291 := by
 
 private theorem prime519 : Nat.Prime 1741547 := by
   refine certifiedPrime 1741547 2
-    [(2, 1), (870773, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (870773, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -3334,7 +3333,7 @@ private theorem prime519 : Nat.Prime 1741547 := by
 
 private theorem prime520 : Nat.Prime 1778239 := by
   refine certifiedPrime 1778239 6
-    [(2, 1), (3, 2), (7, 1), (11, 1), (1283, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (7, 1), (11, 1), (1283, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -3346,7 +3345,7 @@ private theorem prime520 : Nat.Prime 1778239 := by
 
 private theorem prime521 : Nat.Prime 1804529 := by
   refine certifiedPrime 1804529 3
-    [(2, 4), (11, 1), (10253, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (11, 1), (10253, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -3356,7 +3355,7 @@ private theorem prime521 : Nat.Prime 1804529 := by
 
 private theorem prime522 : Nat.Prime 1898983 := by
   refine certifiedPrime 1898983 3
-    [(2, 1), (3, 2), (105499, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (105499, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -3366,7 +3365,7 @@ private theorem prime522 : Nat.Prime 1898983 := by
 
 private theorem prime523 : Nat.Prime 2017133 := by
   refine certifiedPrime 2017133 2
-    [(2, 2), (13, 1), (38791, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (13, 1), (38791, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -3376,7 +3375,7 @@ private theorem prime523 : Nat.Prime 2017133 := by
 
 private theorem prime524 : Nat.Prime 2154071 := by
   refine certifiedPrime 2154071 23
-    [(2, 1), (5, 1), (17, 1), (12671, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 1), (17, 1), (12671, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3387,7 +3386,7 @@ private theorem prime524 : Nat.Prime 2154071 := by
 
 private theorem prime525 : Nat.Prime 2340257 := by
   refine certifiedPrime 2340257 3
-    [(2, 5), (73133, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 5), (73133, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -3396,7 +3395,7 @@ private theorem prime525 : Nat.Prime 2340257 := by
 
 private theorem prime526 : Nat.Prime 2454503 := by
   refine certifiedPrime 2454503 5
-    [(2, 1), (29, 1), (101, 1), (419, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (29, 1), (101, 1), (419, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3407,7 +3406,7 @@ private theorem prime526 : Nat.Prime 2454503 := by
 
 private theorem prime527 : Nat.Prime 2460959 := by
   refine certifiedPrime 2460959 7
-    [(2, 1), (1230479, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (1230479, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -3416,7 +3415,7 @@ private theorem prime527 : Nat.Prime 2460959 := by
 
 private theorem prime528 : Nat.Prime 2482967 := by
   refine certifiedPrime 2482967 5
-    [(2, 1), (1241483, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (1241483, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -3425,7 +3424,7 @@ private theorem prime528 : Nat.Prime 2482967 := by
 
 private theorem prime529 : Nat.Prime 2503027 := by
   refine certifiedPrime 2503027 2
-    [(2, 1), (3, 2), (241, 1), (577, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (241, 1), (577, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3436,7 +3435,7 @@ private theorem prime529 : Nat.Prime 2503027 := by
 
 private theorem prime530 : Nat.Prime 2786527 := by
   refine certifiedPrime 2786527 3
-    [(2, 1), (3, 2), (154807, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (154807, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -3446,7 +3445,7 @@ private theorem prime530 : Nat.Prime 2786527 := by
 
 private theorem prime531 : Nat.Prime 2789057 := by
   refine certifiedPrime 2789057 3
-    [(2, 6), (43579, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 6), (43579, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -3455,7 +3454,7 @@ private theorem prime531 : Nat.Prime 2789057 := by
 
 private theorem prime532 : Nat.Prime 2876119 := by
   refine certifiedPrime 2876119 7
-    [(2, 1), (3, 1), (7, 1), (31, 1), (47, 2)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (7, 1), (31, 1), (47, 2)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -3467,7 +3466,7 @@ private theorem prime532 : Nat.Prime 2876119 := by
 
 private theorem prime533 : Nat.Prime 2999483 := by
   refine certifiedPrime 2999483 2
-    [(2, 1), (53, 1), (28297, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (53, 1), (28297, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -3477,7 +3476,7 @@ private theorem prime533 : Nat.Prime 2999483 := by
 
 private theorem prime534 : Nat.Prime 3191197 := by
   refine certifiedPrime 3191197 2
-    [(2, 2), (3, 1), (101, 1), (2633, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (101, 1), (2633, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3488,7 +3487,7 @@ private theorem prime534 : Nat.Prime 3191197 := by
 
 private theorem prime535 : Nat.Prime 3290459 := by
   refine certifiedPrime 3290459 2
-    [(2, 1), (19, 1), (131, 1), (661, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (19, 1), (131, 1), (661, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3499,7 +3498,7 @@ private theorem prime535 : Nat.Prime 3290459 := by
 
 private theorem prime536 : Nat.Prime 3392479 := by
   refine certifiedPrime 3392479 3
-    [(2, 1), (3, 2), (29, 1), (67, 1), (97, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (29, 1), (67, 1), (97, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -3511,7 +3510,7 @@ private theorem prime536 : Nat.Prime 3392479 := by
 
 private theorem prime537 : Nat.Prime 3403619 := by
   refine certifiedPrime 3403619 2
-    [(2, 1), (1701809, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (1701809, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -3520,7 +3519,7 @@ private theorem prime537 : Nat.Prime 3403619 := by
 
 private theorem prime538 : Nat.Prime 3571103 := by
   refine certifiedPrime 3571103 5
-    [(2, 1), (373, 1), (4787, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (373, 1), (4787, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -3530,7 +3529,7 @@ private theorem prime538 : Nat.Prime 3571103 := by
 
 private theorem prime539 : Nat.Prime 3609059 := by
   refine certifiedPrime 3609059 2
-    [(2, 1), (1804529, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (1804529, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -3539,7 +3538,7 @@ private theorem prime539 : Nat.Prime 3609059 := by
 
 private theorem prime540 : Nat.Prime 3611287 := by
   refine certifiedPrime 3611287 3
-    [(2, 1), (3, 2), (7, 1), (28661, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (7, 1), (28661, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3550,7 +3549,7 @@ private theorem prime540 : Nat.Prime 3611287 := by
 
 private theorem prime541 : Nat.Prime 3659797 := by
   refine certifiedPrime 3659797 2
-    [(2, 2), (3, 3), (7, 1), (47, 1), (103, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 3), (7, 1), (47, 1), (103, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -3562,7 +3561,7 @@ private theorem prime541 : Nat.Prime 3659797 := by
 
 private theorem prime542 : Nat.Prime 3752081 := by
   refine certifiedPrime 3752081 3
-    [(2, 4), (5, 1), (46901, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (5, 1), (46901, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -3572,7 +3571,7 @@ private theorem prime542 : Nat.Prime 3752081 := by
 
 private theorem prime543 : Nat.Prime 3871603 := by
   refine certifiedPrime 3871603 2
-    [(2, 1), (3, 2), (7, 1), (30727, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (7, 1), (30727, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3583,7 +3582,7 @@ private theorem prime543 : Nat.Prime 3871603 := by
 
 private theorem prime544 : Nat.Prime 3892379 := by
   refine certifiedPrime 3892379 6
-    [(2, 1), (7, 1), (19, 1), (14633, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (7, 1), (19, 1), (14633, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3594,7 +3593,7 @@ private theorem prime544 : Nat.Prime 3892379 := by
 
 private theorem prime545 : Nat.Prime 3950509 := by
   refine certifiedPrime 3950509 2
-    [(2, 2), (3, 1), (329209, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (329209, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -3604,7 +3603,7 @@ private theorem prime545 : Nat.Prime 3950509 := by
 
 private theorem prime546 : Nat.Prime 4040669 := by
   refine certifiedPrime 4040669 2
-    [(2, 2), (1010167, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (1010167, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -3613,7 +3612,7 @@ private theorem prime546 : Nat.Prime 4040669 := by
 
 private theorem prime547 : Nat.Prime 4172561 := by
   refine certifiedPrime 4172561 3
-    [(2, 4), (5, 1), (7, 1), (7451, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (5, 1), (7, 1), (7451, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3624,7 +3623,7 @@ private theorem prime547 : Nat.Prime 4172561 := by
 
 private theorem prime548 : Nat.Prime 4223963 := by
   refine certifiedPrime 4223963 2
-    [(2, 1), (97, 1), (21773, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (97, 1), (21773, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -3634,7 +3633,7 @@ private theorem prime548 : Nat.Prime 4223963 := by
 
 private theorem prime549 : Nat.Prime 4300717 := by
   refine certifiedPrime 4300717 2
-    [(2, 2), (3, 1), (7, 1), (51199, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (7, 1), (51199, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3645,7 +3644,7 @@ private theorem prime549 : Nat.Prime 4300717 := by
 
 private theorem prime550 : Nat.Prime 4540357 := by
   refine certifiedPrime 4540357 5
-    [(2, 2), (3, 2), (29, 1), (4349, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 2), (29, 1), (4349, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3656,7 +3655,7 @@ private theorem prime550 : Nat.Prime 4540357 := by
 
 private theorem prime551 : Nat.Prime 4672273 := by
   refine certifiedPrime 4672273 17
-    [(2, 4), (3, 1), (11, 1), (8849, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (3, 1), (11, 1), (8849, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3667,7 +3666,7 @@ private theorem prime551 : Nat.Prime 4672273 := by
 
 private theorem prime552 : Nat.Prime 4720481 := by
   refine certifiedPrime 4720481 3
-    [(2, 5), (5, 1), (163, 1), (181, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 5), (5, 1), (163, 1), (181, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3678,7 +3677,7 @@ private theorem prime552 : Nat.Prime 4720481 := by
 
 private theorem prime553 : Nat.Prime 5159117 := by
   refine certifiedPrime 5159117 2
-    [(2, 2), (1289779, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (1289779, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -3687,7 +3686,7 @@ private theorem prime553 : Nat.Prime 5159117 := by
 
 private theorem prime554 : Nat.Prime 5565737 := by
   refine certifiedPrime 5565737 3
-    [(2, 3), (11, 1), (63247, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (11, 1), (63247, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -3697,7 +3696,7 @@ private theorem prime554 : Nat.Prime 5565737 := by
 
 private theorem prime555 : Nat.Prime 5580349 := by
   refine certifiedPrime 5580349 2
-    [(2, 2), (3, 1), (149, 1), (3121, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (149, 1), (3121, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3708,7 +3707,7 @@ private theorem prime555 : Nat.Prime 5580349 := by
 
 private theorem prime556 : Nat.Prime 6308321 := by
   refine certifiedPrime 6308321 3
-    [(2, 5), (5, 1), (89, 1), (443, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 5), (5, 1), (89, 1), (443, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3719,7 +3718,7 @@ private theorem prime556 : Nat.Prime 6308321 := by
 
 private theorem prime557 : Nat.Prime 6343849 := by
   refine certifiedPrime 6343849 13
-    [(2, 3), (3, 2), (7, 1), (41, 1), (307, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 2), (7, 1), (41, 1), (307, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -3731,7 +3730,7 @@ private theorem prime557 : Nat.Prime 6343849 := by
 
 private theorem prime558 : Nat.Prime 6394967 := by
   refine certifiedPrime 6394967 5
-    [(2, 1), (23, 1), (139021, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (23, 1), (139021, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -3741,7 +3740,7 @@ private theorem prime558 : Nat.Prime 6394967 := by
 
 private theorem prime559 : Nat.Prime 6613597 := by
   refine certifiedPrime 6613597 2
-    [(2, 2), (3, 3), (11, 1), (19, 1), (293, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 3), (11, 1), (19, 1), (293, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -3753,7 +3752,7 @@ private theorem prime559 : Nat.Prime 6613597 := by
 
 private theorem prime560 : Nat.Prime 6807239 := by
   refine certifiedPrime 6807239 17
-    [(2, 1), (3403619, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3403619, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -3762,7 +3761,7 @@ private theorem prime560 : Nat.Prime 6807239 := by
 
 private theorem prime561 : Nat.Prime 7251011 := by
   refine certifiedPrime 7251011 10
-    [(2, 1), (5, 1), (13, 1), (17, 2), (193, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 1), (13, 1), (17, 2), (193, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -3774,7 +3773,7 @@ private theorem prime561 : Nat.Prime 7251011 := by
 
 private theorem prime562 : Nat.Prime 7787347 := by
   refine certifiedPrime 7787347 2
-    [(2, 1), (3, 1), (7, 1), (79, 1), (2347, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (7, 1), (79, 1), (2347, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -3786,7 +3785,7 @@ private theorem prime562 : Nat.Prime 7787347 := by
 
 private theorem prime563 : Nat.Prime 7950737 := by
   refine certifiedPrime 7950737 3
-    [(2, 4), (83, 1), (5987, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (83, 1), (5987, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -3796,7 +3795,7 @@ private theorem prime563 : Nat.Prime 7950737 := by
 
 private theorem prime564 : Nat.Prime 8090437 := by
   refine certifiedPrime 8090437 5
-    [(2, 2), (3, 1), (17, 1), (39659, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (17, 1), (39659, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3807,7 +3806,7 @@ private theorem prime564 : Nat.Prime 8090437 := by
 
 private theorem prime565 : Nat.Prime 8527817 := by
   refine certifiedPrime 8527817 3
-    [(2, 3), (11, 1), (96907, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (11, 1), (96907, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -3817,7 +3816,7 @@ private theorem prime565 : Nat.Prime 8527817 := by
 
 private theorem prime566 : Nat.Prime 8713193 := by
   refine certifiedPrime 8713193 3
-    [(2, 3), (271, 1), (4019, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (271, 1), (4019, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -3827,7 +3826,7 @@ private theorem prime566 : Nat.Prime 8713193 := by
 
 private theorem prime567 : Nat.Prime 8768251 := by
   refine certifiedPrime 8768251 2
-    [(2, 1), (3, 4), (5, 3), (433, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 4), (5, 3), (433, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3838,7 +3837,7 @@ private theorem prime567 : Nat.Prime 8768251 := by
 
 private theorem prime568 : Nat.Prime 8856721 := by
   refine certifiedPrime 8856721 7
-    [(2, 4), (3, 2), (5, 1), (12301, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (3, 2), (5, 1), (12301, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3849,7 +3848,7 @@ private theorem prime568 : Nat.Prime 8856721 := by
 
 private theorem prime569 : Nat.Prime 8883283 := by
   refine certifiedPrime 8883283 2
-    [(2, 1), (3, 1), (17, 2), (47, 1), (109, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (17, 2), (47, 1), (109, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -3861,7 +3860,7 @@ private theorem prime569 : Nat.Prime 8883283 := by
 
 private theorem prime570 : Nat.Prime 9613633 := by
   refine certifiedPrime 9613633 5
-    [(2, 6), (3, 1), (7, 1), (23, 1), (311, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 6), (3, 1), (7, 1), (23, 1), (311, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -3873,7 +3872,7 @@ private theorem prime570 : Nat.Prime 9613633 := by
 
 private theorem prime571 : Nat.Prime 9967481 := by
   refine certifiedPrime 9967481 6
-    [(2, 3), (5, 1), (249187, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (5, 1), (249187, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -3883,7 +3882,7 @@ private theorem prime571 : Nat.Prime 9967481 := by
 
 private theorem prime572 : Nat.Prime 10010369 := by
   refine certifiedPrime 10010369 3
-    [(2, 8), (39103, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 8), (39103, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -3892,7 +3891,7 @@ private theorem prime572 : Nat.Prime 10010369 := by
 
 private theorem prime573 : Nat.Prime 11077351 := by
   refine certifiedPrime 11077351 6
-    [(2, 1), (3, 1), (5, 2), (73849, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (5, 2), (73849, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3903,7 +3902,7 @@ private theorem prime573 : Nat.Prime 11077351 := by
 
 private theorem prime574 : Nat.Prime 11196541 := by
   refine certifiedPrime 11196541 2
-    [(2, 2), (3, 2), (5, 1), (17, 1), (3659, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 2), (5, 1), (17, 1), (3659, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -3915,7 +3914,7 @@ private theorem prime574 : Nat.Prime 11196541 := by
 
 private theorem prime575 : Nat.Prime 11747317 := by
   refine certifiedPrime 11747317 5
-    [(2, 2), (3, 1), (7, 1), (107, 1), (1307, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (7, 1), (107, 1), (1307, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -3927,7 +3926,7 @@ private theorem prime575 : Nat.Prime 11747317 := by
 
 private theorem prime576 : Nat.Prime 11958493 := by
   refine certifiedPrime 11958493 5
-    [(2, 2), (3, 1), (7, 1), (13, 1), (47, 1), (233, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (7, 1), (13, 1), (47, 1), (233, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -3940,7 +3939,7 @@ private theorem prime576 : Nat.Prime 11958493 := by
 
 private theorem prime577 : Nat.Prime 12031961 := by
   refine certifiedPrime 12031961 6
-    [(2, 3), (5, 1), (300799, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (5, 1), (300799, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -3950,7 +3949,7 @@ private theorem prime577 : Nat.Prime 12031961 := by
 
 private theorem prime578 : Nat.Prime 12515369 := by
   refine certifiedPrime 12515369 3
-    [(2, 3), (1564421, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (1564421, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -3959,7 +3958,7 @@ private theorem prime578 : Nat.Prime 12515369 := by
 
 private theorem prime579 : Nat.Prime 17100529 := by
   refine certifiedPrime 17100529 11
-    [(2, 4), (3, 1), (356261, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (3, 1), (356261, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -3969,7 +3968,7 @@ private theorem prime579 : Nat.Prime 17100529 := by
 
 private theorem prime580 : Nat.Prime 17158829 := by
   refine certifiedPrime 17158829 2
-    [(2, 2), (23, 1), (41, 1), (4549, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (23, 1), (41, 1), (4549, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -3980,7 +3979,7 @@ private theorem prime580 : Nat.Prime 17158829 := by
 
 private theorem prime581 : Nat.Prime 17612839 := by
   refine certifiedPrime 17612839 3
-    [(2, 1), (3, 2), (978491, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (978491, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -3990,7 +3989,7 @@ private theorem prime581 : Nat.Prime 17612839 := by
 
 private theorem prime582 : Nat.Prime 17811527 := by
   refine certifiedPrime 17811527 5
-    [(2, 1), (307, 1), (29009, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (307, 1), (29009, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -4000,7 +3999,7 @@ private theorem prime582 : Nat.Prime 17811527 := by
 
 private theorem prime583 : Nat.Prime 20143381 := by
   refine certifiedPrime 20143381 2
-    [(2, 2), (3, 1), (5, 1), (113, 1), (2971, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (5, 1), (113, 1), (2971, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -4012,7 +4011,7 @@ private theorem prime583 : Nat.Prime 20143381 := by
 
 private theorem prime584 : Nat.Prime 24221429 := by
   refine certifiedPrime 24221429 2
-    [(2, 2), (7, 1), (11, 1), (19, 1), (4139, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (7, 1), (11, 1), (19, 1), (4139, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -4024,7 +4023,7 @@ private theorem prime584 : Nat.Prime 24221429 := by
 
 private theorem prime585 : Nat.Prime 25791707 := by
   refine certifiedPrime 25791707 2
-    [(2, 1), (41, 1), (151, 1), (2083, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (41, 1), (151, 1), (2083, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4035,7 +4034,7 @@ private theorem prime585 : Nat.Prime 25791707 := by
 
 private theorem prime586 : Nat.Prime 28996351 := by
   refine certifiedPrime 28996351 6
-    [(2, 1), (3, 1), (5, 2), (61, 1), (3169, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (5, 2), (61, 1), (3169, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -4047,7 +4046,7 @@ private theorem prime586 : Nat.Prime 28996351 := by
 
 private theorem prime587 : Nat.Prime 29614877 := by
   refine certifiedPrime 29614877 2
-    [(2, 2), (97, 1), (127, 1), (601, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (97, 1), (127, 1), (601, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4058,7 +4057,7 @@ private theorem prime587 : Nat.Prime 29614877 := by
 
 private theorem prime588 : Nat.Prime 29846623 := by
   refine certifiedPrime 29846623 5
-    [(2, 1), (3, 1), (13, 1), (382649, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (13, 1), (382649, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4069,7 +4068,7 @@ private theorem prime588 : Nat.Prime 29846623 := by
 
 private theorem prime589 : Nat.Prime 37743649 := by
   refine certifiedPrime 37743649 13
-    [(2, 5), (3, 1), (109, 1), (3607, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 5), (3, 1), (109, 1), (3607, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4080,7 +4079,7 @@ private theorem prime589 : Nat.Prime 37743649 := by
 
 private theorem prime590 : Nat.Prime 38713733 := by
   refine certifiedPrime 38713733 2
-    [(2, 2), (1453, 1), (6661, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (1453, 1), (6661, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -4090,7 +4089,7 @@ private theorem prime590 : Nat.Prime 38713733 := by
 
 private theorem prime591 : Nat.Prime 40429703 := by
   refine certifiedPrime 40429703 5
-    [(2, 1), (61, 1), (331391, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (61, 1), (331391, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -4100,7 +4099,7 @@ private theorem prime591 : Nat.Prime 40429703 := by
 
 private theorem prime592 : Nat.Prime 42715741 := by
   refine certifiedPrime 42715741 7
-    [(2, 2), (3, 1), (5, 1), (711929, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (5, 1), (711929, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4111,7 +4110,7 @@ private theorem prime592 : Nat.Prime 42715741 := by
 
 private theorem prime593 : Nat.Prime 49120717 := by
   refine certifiedPrime 49120717 2
-    [(2, 2), (3, 1), (557, 1), (7349, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (557, 1), (7349, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4122,7 +4121,7 @@ private theorem prime593 : Nat.Prime 49120717 := by
 
 private theorem prime594 : Nat.Prime 51159737 := by
   refine certifiedPrime 51159737 3
-    [(2, 3), (6394967, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (6394967, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -4131,7 +4130,7 @@ private theorem prime594 : Nat.Prime 51159737 := by
 
 private theorem prime595 : Nat.Prime 51904781 := by
   refine certifiedPrime 51904781 7
-    [(2, 2), (5, 1), (29, 1), (89491, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (5, 1), (29, 1), (89491, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4142,7 +4141,7 @@ private theorem prime595 : Nat.Prime 51904781 := by
 
 private theorem prime596 : Nat.Prime 56304509 := by
   refine certifiedPrime 56304509 2
-    [(2, 2), (13, 1), (191, 1), (5669, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (13, 1), (191, 1), (5669, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4153,7 +4152,7 @@ private theorem prime596 : Nat.Prime 56304509 := by
 
 private theorem prime597 : Nat.Prime 56627509 := by
   refine certifiedPrime 56627509 2
-    [(2, 2), (3, 1), (7, 1), (389, 1), (1733, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (7, 1), (389, 1), (1733, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -4165,7 +4164,7 @@ private theorem prime597 : Nat.Prime 56627509 := by
 
 private theorem prime598 : Nat.Prime 58042559 := by
   refine certifiedPrime 58042559 7
-    [(2, 1), (7, 2), (653, 1), (907, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (7, 2), (653, 1), (907, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4176,7 +4175,7 @@ private theorem prime598 : Nat.Prime 58042559 := by
 
 private theorem prime599 : Nat.Prime 63734261 := by
   refine certifiedPrime 63734261 2
-    [(2, 2), (5, 1), (113, 1), (28201, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (5, 1), (113, 1), (28201, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4187,7 +4186,7 @@ private theorem prime599 : Nat.Prime 63734261 := by
 
 private theorem prime600 : Nat.Prime 65924723 := by
   refine certifiedPrime 65924723 2
-    [(2, 1), (4153, 1), (7937, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (4153, 1), (7937, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -4197,7 +4196,7 @@ private theorem prime600 : Nat.Prime 65924723 := by
 
 private theorem prime601 : Nat.Prime 72410099 := by
   refine certifiedPrime 72410099 2
-    [(2, 1), (4001, 1), (9049, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (4001, 1), (9049, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -4207,7 +4206,7 @@ private theorem prime601 : Nat.Prime 72410099 := by
 
 private theorem prime602 : Nat.Prime 80057863 := by
   refine certifiedPrime 80057863 3
-    [(2, 1), (3, 3), (17, 1), (37, 1), (2357, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 3), (17, 1), (37, 1), (2357, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -4219,7 +4218,7 @@ private theorem prime602 : Nat.Prime 80057863 := by
 
 private theorem prime603 : Nat.Prime 81592001 := by
   refine certifiedPrime 81592001 6
-    [(2, 6), (5, 3), (7, 1), (31, 1), (47, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 6), (5, 3), (7, 1), (31, 1), (47, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -4231,7 +4230,7 @@ private theorem prime603 : Nat.Prime 81592001 := by
 
 private theorem prime604 : Nat.Prime 82437697 := by
   refine certifiedPrime 82437697 7
-    [(2, 6), (3, 3), (11, 1), (4337, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 6), (3, 3), (11, 1), (4337, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4242,7 +4241,7 @@ private theorem prime604 : Nat.Prime 82437697 := by
 
 private theorem prime605 : Nat.Prime 83680577 := by
   refine certifiedPrime 83680577 5
-    [(2, 6), (7, 1), (151, 1), (1237, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 6), (7, 1), (151, 1), (1237, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4253,7 +4252,7 @@ private theorem prime605 : Nat.Prime 83680577 := by
 
 private theorem prime606 : Nat.Prime 88857019 := by
   refine certifiedPrime 88857019 10
-    [(2, 1), (3, 2), (109, 1), (45289, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (109, 1), (45289, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4264,7 +4263,7 @@ private theorem prime606 : Nat.Prime 88857019 := by
 
 private theorem prime607 : Nat.Prime 113879309 := by
   refine certifiedPrime 113879309 3
-    [(2, 2), (43, 1), (47, 1), (14087, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (43, 1), (47, 1), (14087, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4275,7 +4274,7 @@ private theorem prime607 : Nat.Prime 113879309 := by
 
 private theorem prime608 : Nat.Prime 118330579 := by
   refine certifiedPrime 118330579 11
-    [(2, 1), (3, 3), (1229, 1), (1783, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 3), (1229, 1), (1783, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4286,7 +4285,7 @@ private theorem prime608 : Nat.Prime 118330579 := by
 
 private theorem prime609 : Nat.Prime 120314827 := by
   refine certifiedPrime 120314827 2
-    [(2, 1), (3, 2), (647, 1), (10331, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (647, 1), (10331, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4297,7 +4296,7 @@ private theorem prime609 : Nat.Prime 120314827 := by
 
 private theorem prime610 : Nat.Prime 149871017 := by
   refine certifiedPrime 149871017 3
-    [(2, 3), (37, 1), (89, 1), (5689, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (37, 1), (89, 1), (5689, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4308,7 +4307,7 @@ private theorem prime610 : Nat.Prime 149871017 := by
 
 private theorem prime611 : Nat.Prime 154341949 := by
   refine certifiedPrime 154341949 2
-    [(2, 2), (3, 1), (37, 1), (149, 1), (2333, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (37, 1), (149, 1), (2333, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -4320,7 +4319,7 @@ private theorem prime611 : Nat.Prime 154341949 := by
 
 private theorem prime612 : Nat.Prime 166562203 := by
   refine certifiedPrime 166562203 2
-    [(2, 1), (3, 1), (73, 1), (163, 1), (2333, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (73, 1), (163, 1), (2333, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -4332,7 +4331,7 @@ private theorem prime612 : Nat.Prime 166562203 := by
 
 private theorem prime613 : Nat.Prime 181088293 := by
   refine certifiedPrime 181088293 2
-    [(2, 2), (3, 1), (7, 1), (11, 1), (23, 1), (8521, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (7, 1), (11, 1), (23, 1), (8521, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -4345,7 +4344,7 @@ private theorem prime613 : Nat.Prime 181088293 := by
 
 private theorem prime614 : Nat.Prime 182631863 := by
   refine certifiedPrime 182631863 5
-    [(2, 1), (7, 1), (541, 1), (24113, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (7, 1), (541, 1), (24113, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4356,7 +4355,7 @@ private theorem prime614 : Nat.Prime 182631863 := by
 
 private theorem prime615 : Nat.Prime 225276643 := by
   refine certifiedPrime 225276643 5
-    [(2, 1), (3, 2), (12515369, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (12515369, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -4366,7 +4365,7 @@ private theorem prime615 : Nat.Prime 225276643 := by
 
 private theorem prime616 : Nat.Prime 236592173 := by
   refine certifiedPrime 236592173 2
-    [(2, 2), (47, 1), (1258469, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (47, 1), (1258469, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -4376,7 +4375,7 @@ private theorem prime616 : Nat.Prime 236592173 := by
 
 private theorem prime617 : Nat.Prime 242958197 := by
   refine certifiedPrime 242958197 2
-    [(2, 2), (13, 1), (4672273, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (13, 1), (4672273, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -4386,7 +4385,7 @@ private theorem prime617 : Nat.Prime 242958197 := by
 
 private theorem prime618 : Nat.Prime 253340629 := by
   refine certifiedPrime 253340629 10
-    [(2, 2), (3, 1), (37, 1), (570587, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (37, 1), (570587, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4397,7 +4396,7 @@ private theorem prime618 : Nat.Prime 253340629 := by
 
 private theorem prime619 : Nat.Prime 254857303 := by
   refine certifiedPrime 254857303 10
-    [(2, 1), (3, 2), (7, 1), (17, 1), (43, 1), (2767, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (7, 1), (17, 1), (43, 1), (2767, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -4410,7 +4409,7 @@ private theorem prime619 : Nat.Prime 254857303 := by
 
 private theorem prime620 : Nat.Prime 260954101 := by
   refine certifiedPrime 260954101 6
-    [(2, 2), (3, 2), (5, 2), (11, 1), (43, 1), (613, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 2), (5, 2), (11, 1), (43, 1), (613, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -4423,7 +4422,7 @@ private theorem prime620 : Nat.Prime 260954101 := by
 
 private theorem prime621 : Nat.Prime 261036397 := by
   refine certifiedPrime 261036397 2
-    [(2, 2), (3, 2), (7251011, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 2), (7251011, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -4433,7 +4432,7 @@ private theorem prime621 : Nat.Prime 261036397 := by
 
 private theorem prime622 : Nat.Prime 263157929 := by
   refine certifiedPrime 263157929 3
-    [(2, 3), (11, 1), (1091, 1), (2741, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (11, 1), (1091, 1), (2741, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4444,7 +4443,7 @@ private theorem prime622 : Nat.Prime 263157929 := by
 
 private theorem prime623 : Nat.Prime 287603443 := by
   refine certifiedPrime 287603443 7
-    [(2, 1), (3, 2), (7, 3), (37, 1), (1259, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (7, 3), (37, 1), (1259, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -4456,7 +4455,7 @@ private theorem prime623 : Nat.Prime 287603443 := by
 
 private theorem prime624 : Nat.Prime 304439617 := by
   refine certifiedPrime 304439617 7
-    [(2, 6), (3, 2), (13, 1), (109, 1), (373, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 6), (3, 2), (13, 1), (109, 1), (373, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -4468,7 +4467,7 @@ private theorem prime624 : Nat.Prime 304439617 := by
 
 private theorem prime625 : Nat.Prime 348940819 := by
   refine certifiedPrime 348940819 19
-    [(2, 1), (3, 3), (29, 1), (222823, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 3), (29, 1), (222823, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4479,7 +4478,7 @@ private theorem prime625 : Nat.Prime 348940819 := by
 
 private theorem prime626 : Nat.Prime 371960011 := by
   refine certifiedPrime 371960011 2
-    [(2, 1), (3, 2), (5, 1), (31, 1), (133319, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (5, 1), (31, 1), (133319, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -4491,7 +4490,7 @@ private theorem prime626 : Nat.Prime 371960011 := by
 
 private theorem prime627 : Nat.Prime 373166929 := by
   refine certifiedPrime 373166929 13
-    [(2, 4), (3, 2), (79, 1), (32803, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (3, 2), (79, 1), (32803, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4502,7 +4501,7 @@ private theorem prime627 : Nat.Prime 373166929 := by
 
 private theorem prime628 : Nat.Prime 452923789 := by
   refine certifiedPrime 452923789 2
-    [(2, 2), (3, 1), (37743649, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (37743649, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -4512,7 +4511,7 @@ private theorem prime628 : Nat.Prime 452923789 := by
 
 private theorem prime629 : Nat.Prime 538213331 := by
   refine certifiedPrime 538213331 2
-    [(2, 1), (5, 1), (149, 1), (361217, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 1), (149, 1), (361217, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4523,7 +4522,7 @@ private theorem prime629 : Nat.Prime 538213331 := by
 
 private theorem prime630 : Nat.Prime 538938637 := by
   refine certifiedPrime 538938637 2
-    [(2, 2), (3, 1), (163, 1), (275531, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (163, 1), (275531, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4534,7 +4533,7 @@ private theorem prime630 : Nat.Prime 538938637 := by
 
 private theorem prime631 : Nat.Prime 544622201 := by
   refine certifiedPrime 544622201 3
-    [(2, 3), (5, 2), (17, 1), (160183, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (5, 2), (17, 1), (160183, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4545,7 +4544,7 @@ private theorem prime631 : Nat.Prime 544622201 := by
 
 private theorem prime632 : Nat.Prime 599344283 := by
   refine certifiedPrime 599344283 2
-    [(2, 1), (17, 1), (47, 1), (375059, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (17, 1), (47, 1), (375059, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4556,7 +4555,7 @@ private theorem prime632 : Nat.Prime 599344283 := by
 
 private theorem prime633 : Nat.Prime 605948813 := by
   refine certifiedPrime 605948813 2
-    [(2, 2), (7, 1), (167, 1), (129587, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (7, 1), (167, 1), (129587, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4567,7 +4566,7 @@ private theorem prime633 : Nat.Prime 605948813 := by
 
 private theorem prime634 : Nat.Prime 637816451 := by
   refine certifiedPrime 637816451 2
-    [(2, 1), (5, 2), (23, 1), (151, 1), (3673, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 2), (23, 1), (151, 1), (3673, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -4579,7 +4578,7 @@ private theorem prime634 : Nat.Prime 637816451 := by
 
 private theorem prime635 : Nat.Prime 640963649 := by
   refine certifiedPrime 640963649 3
-    [(2, 6), (13, 1), (17, 1), (45317, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 6), (13, 1), (17, 1), (45317, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4590,7 +4589,7 @@ private theorem prime635 : Nat.Prime 640963649 := by
 
 private theorem prime636 : Nat.Prime 848938423 := by
   refine certifiedPrime 848938423 5
-    [(2, 1), (3, 1), (43, 1), (3290459, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (43, 1), (3290459, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4601,7 +4600,7 @@ private theorem prime636 : Nat.Prime 848938423 := by
 
 private theorem prime637 : Nat.Prime 889776841 := by
   refine certifiedPrime 889776841 22
-    [(2, 3), (3, 1), (5, 1), (19, 1), (29, 1), (13457, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 1), (5, 1), (19, 1), (29, 1), (13457, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -4614,7 +4613,7 @@ private theorem prime637 : Nat.Prime 889776841 := by
 
 private theorem prime638 : Nat.Prime 1013362517 := by
   refine certifiedPrime 1013362517 2
-    [(2, 2), (253340629, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (253340629, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -4623,7 +4622,7 @@ private theorem prime638 : Nat.Prime 1013362517 := by
 
 private theorem prime639 : Nat.Prime 1066284229 := by
   refine certifiedPrime 1066284229 10
-    [(2, 2), (3, 1), (88857019, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (88857019, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -4633,7 +4632,7 @@ private theorem prime639 : Nat.Prime 1066284229 := by
 
 private theorem prime640 : Nat.Prime 1136374259 := by
   refine certifiedPrime 1136374259 2
-    [(2, 1), (227, 1), (2503027, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (227, 1), (2503027, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -4643,7 +4642,7 @@ private theorem prime640 : Nat.Prime 1136374259 := by
 
 private theorem prime641 : Nat.Prime 1171528079 := by
   refine certifiedPrime 1171528079 7
-    [(2, 1), (7, 1), (83680577, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (7, 1), (83680577, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -4653,7 +4652,7 @@ private theorem prime641 : Nat.Prime 1171528079 := by
 
 private theorem prime642 : Nat.Prime 1238839457 := by
   refine certifiedPrime 1238839457 3
-    [(2, 5), (38713733, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 5), (38713733, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -4662,7 +4661,7 @@ private theorem prime642 : Nat.Prime 1238839457 := by
 
 private theorem prime643 : Nat.Prime 1239508423 := by
   refine certifiedPrime 1239508423 3
-    [(2, 1), (3, 2), (269, 1), (281, 1), (911, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (269, 1), (281, 1), (911, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -4674,7 +4673,7 @@ private theorem prime643 : Nat.Prime 1239508423 := by
 
 private theorem prime644 : Nat.Prime 1245053039 := by
   refine certifiedPrime 1245053039 19
-    [(2, 1), (17, 2), (2154071, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (17, 2), (2154071, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -4684,7 +4683,7 @@ private theorem prime644 : Nat.Prime 1245053039 := by
 
 private theorem prime645 : Nat.Prime 1255902607 := by
   refine certifiedPrime 1255902607 3
-    [(2, 1), (3, 2), (7, 1), (9967481, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (7, 1), (9967481, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4695,7 +4694,7 @@ private theorem prime645 : Nat.Prime 1255902607 := by
 
 private theorem prime646 : Nat.Prime 1262891813 := by
   refine certifiedPrime 1262891813 2
-    [(2, 2), (7, 1), (13, 1), (83, 1), (41801, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (7, 1), (13, 1), (83, 1), (41801, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -4707,7 +4706,7 @@ private theorem prime646 : Nat.Prime 1262891813 := by
 
 private theorem prime647 : Nat.Prime 1275632903 := by
   refine certifiedPrime 1275632903 5
-    [(2, 1), (637816451, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (637816451, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -4716,7 +4715,7 @@ private theorem prime647 : Nat.Prime 1275632903 := by
 
 private theorem prime648 : Nat.Prime 1296584329 := by
   refine certifiedPrime 1296584329 21
-    [(2, 3), (3, 1), (13, 1), (41, 1), (101359, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 1), (13, 1), (41, 1), (101359, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -4728,7 +4727,7 @@ private theorem prime648 : Nat.Prime 1296584329 := by
 
 private theorem prime649 : Nat.Prime 1383305983 := by
   refine certifiedPrime 1383305983 3
-    [(2, 1), (3, 1), (19, 1), (857, 1), (14159, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (19, 1), (857, 1), (14159, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -4740,7 +4739,7 @@ private theorem prime649 : Nat.Prime 1383305983 := by
 
 private theorem prime650 : Nat.Prime 1647057173 := by
   refine certifiedPrime 1647057173 2
-    [(2, 2), (17, 1), (24221429, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (17, 1), (24221429, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -4750,7 +4749,7 @@ private theorem prime650 : Nat.Prime 1647057173 := by
 
 private theorem prime651 : Nat.Prime 1747388017 := by
   refine certifiedPrime 1747388017 5
-    [(2, 4), (3, 2), (11, 1), (23, 1), (47963, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (3, 2), (11, 1), (23, 1), (47963, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -4762,7 +4761,7 @@ private theorem prime651 : Nat.Prime 1747388017 := by
 
 private theorem prime652 : Nat.Prime 2055786179 := by
   refine certifiedPrime 2055786179 2
-    [(2, 1), (151, 1), (6807239, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (151, 1), (6807239, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -4772,7 +4771,7 @@ private theorem prime652 : Nat.Prime 2055786179 := by
 
 private theorem prime653 : Nat.Prime 2343056159 := by
   refine certifiedPrime 2343056159 11
-    [(2, 1), (1171528079, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (1171528079, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -4781,7 +4780,7 @@ private theorem prime653 : Nat.Prime 2343056159 := by
 
 private theorem prime654 : Nat.Prime 2377700783 := by
   refine certifiedPrime 2377700783 5
-    [(2, 1), (41, 1), (28996351, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (41, 1), (28996351, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -4791,7 +4790,7 @@ private theorem prime654 : Nat.Prime 2377700783 := by
 
 private theorem prime655 : Nat.Prime 2525783627 := by
   refine certifiedPrime 2525783627 2
-    [(2, 1), (1262891813, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (1262891813, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -4800,7 +4799,7 @@ private theorem prime655 : Nat.Prime 2525783627 := by
 
 private theorem prime656 : Nat.Prime 2610363971 := by
   refine certifiedPrime 2610363971 2
-    [(2, 1), (5, 1), (261036397, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 1), (261036397, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -4810,7 +4809,7 @@ private theorem prime656 : Nat.Prime 2610363971 := by
 
 private theorem prime657 : Nat.Prime 2887670641 := by
   refine certifiedPrime 2887670641 13
-    [(2, 4), (3, 1), (5, 1), (12031961, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (3, 1), (5, 1), (12031961, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4821,7 +4820,7 @@ private theorem prime657 : Nat.Prime 2887670641 := by
 
 private theorem prime658 : Nat.Prime 4169389513 := by
   refine certifiedPrime 4169389513 10
-    [(2, 3), (3, 1), (139, 1), (1249817, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 1), (139, 1), (1249817, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4832,7 +4831,7 @@ private theorem prime658 : Nat.Prime 4169389513 := by
 
 private theorem prime659 : Nat.Prime 4913021629 := by
   refine certifiedPrime 4913021629 10
-    [(2, 2), (3, 5), (23, 1), (219763, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 5), (23, 1), (219763, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4843,7 +4842,7 @@ private theorem prime659 : Nat.Prime 4913021629 := by
 
 private theorem prime660 : Nat.Prime 5338661047 := by
   refine certifiedPrime 5338661047 3
-    [(2, 1), (3, 1), (889776841, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (889776841, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -4853,7 +4852,7 @@ private theorem prime660 : Nat.Prime 5338661047 := by
 
 private theorem prime661 : Nat.Prime 5487635053 := by
   refine certifiedPrime 5487635053 2
-    [(2, 2), (3, 2), (53, 1), (2876119, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 2), (53, 1), (2876119, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4864,7 +4863,7 @@ private theorem prime661 : Nat.Prime 5487635053 := by
 
 private theorem prime662 : Nat.Prime 5916779419 := by
   refine certifiedPrime 5916779419 2
-    [(2, 1), (3, 1), (11, 1), (79, 1), (1134787, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (11, 1), (79, 1), (1134787, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -4876,7 +4875,7 @@ private theorem prime662 : Nat.Prime 5916779419 := by
 
 private theorem prime663 : Nat.Prime 6050066629 := by
   refine certifiedPrime 6050066629 2
-    [(2, 2), (3, 1), (10831, 1), (46549, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (10831, 1), (46549, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4887,7 +4886,7 @@ private theorem prime663 : Nat.Prime 6050066629 := by
 
 private theorem prime664 : Nat.Prime 6919632761 := by
   refine certifiedPrime 6919632761 6
-    [(2, 3), (5, 1), (31, 1), (5580349, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (5, 1), (31, 1), (5580349, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4898,7 +4897,7 @@ private theorem prime664 : Nat.Prime 6919632761 := by
 
 private theorem prime665 : Nat.Prime 7187482909 := by
   refine certifiedPrime 7187482909 2
-    [(2, 2), (3, 2), (2309, 1), (86467, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 2), (2309, 1), (86467, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4909,7 +4908,7 @@ private theorem prime665 : Nat.Prime 7187482909 := by
 
 private theorem prime666 : Nat.Prime 7676698019 := by
   refine certifiedPrime 7676698019 2
-    [(2, 1), (11, 1), (348940819, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (11, 1), (348940819, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -4919,7 +4918,7 @@ private theorem prime666 : Nat.Prime 7676698019 := by
 
 private theorem prime667 : Nat.Prime 8383574257 := by
   refine certifiedPrime 8383574257 10
-    [(2, 4), (3, 1), (37, 1), (4720481, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (3, 1), (37, 1), (4720481, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4930,7 +4929,7 @@ private theorem prime667 : Nat.Prime 8383574257 := by
 
 private theorem prime668 : Nat.Prime 8720139173 := by
   refine certifiedPrime 8720139173 2
-    [(2, 2), (31, 1), (47, 1), (419, 1), (3571, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (31, 1), (47, 1), (419, 1), (3571, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -4942,7 +4941,7 @@ private theorem prime668 : Nat.Prime 8720139173 := by
 
 private theorem prime669 : Nat.Prime 13338412621 := by
   refine certifiedPrime 13338412621 6
-    [(2, 2), (3, 1), (5, 1), (13, 1), (17100529, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (5, 1), (13, 1), (17100529, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -4954,7 +4953,7 @@ private theorem prime669 : Nat.Prime 13338412621 := by
 
 private theorem prime670 : Nat.Prime 13626948389 := by
   refine certifiedPrime 13626948389 2
-    [(2, 2), (29, 2), (97, 1), (41761, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (29, 2), (97, 1), (41761, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4965,7 +4964,7 @@ private theorem prime670 : Nat.Prime 13626948389 := by
 
 private theorem prime671 : Nat.Prime 13849533097 := by
   refine certifiedPrime 13849533097 15
-    [(2, 3), (3, 1), (7, 1), (82437697, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 1), (7, 1), (82437697, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4976,7 +4975,7 @@ private theorem prime671 : Nat.Prime 13849533097 := by
 
 private theorem prime672 : Nat.Prime 20335513193 := by
   refine certifiedPrime 20335513193 3
-    [(2, 3), (19, 1), (827, 1), (161773, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (19, 1), (827, 1), (161773, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -4987,7 +4986,7 @@ private theorem prime672 : Nat.Prime 20335513193 := by
 
 private theorem prime673 : Nat.Prime 22685425519 := by
   refine certifiedPrime 22685425519 3
-    [(2, 1), (3, 1), (7, 1), (5987, 1), (90217, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (7, 1), (5987, 1), (90217, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -4999,7 +4998,7 @@ private theorem prime673 : Nat.Prime 22685425519 := by
 
 private theorem prime674 : Nat.Prime 26122242799 := by
   refine certifiedPrime 26122242799 6
-    [(2, 1), (3, 3), (8527, 1), (56731, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 3), (8527, 1), (56731, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5010,7 +5009,7 @@ private theorem prime674 : Nat.Prime 26122242799 := by
 
 private theorem prime675 : Nat.Prime 28024674941 := by
   refine certifiedPrime 28024674941 2
-    [(2, 2), (5, 1), (25247, 1), (55501, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (5, 1), (25247, 1), (55501, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5021,7 +5020,7 @@ private theorem prime675 : Nat.Prime 28024674941 := by
 
 private theorem prime676 : Nat.Prime 30466844339 := by
   refine certifiedPrime 30466844339 6
-    [(2, 1), (7, 1), (17, 1), (23, 1), (5565737, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (7, 1), (17, 1), (23, 1), (5565737, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -5033,7 +5032,7 @@ private theorem prime676 : Nat.Prime 30466844339 := by
 
 private theorem prime677 : Nat.Prime 31912548007 := by
   refine certifiedPrime 31912548007 5
-    [(2, 1), (3, 1), (683, 1), (7787347, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (683, 1), (7787347, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5044,7 +5043,7 @@ private theorem prime677 : Nat.Prime 31912548007 := by
 
 private theorem prime678 : Nat.Prime 33810375857 := by
   refine certifiedPrime 33810375857 3
-    [(2, 4), (241, 1), (8768251, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (241, 1), (8768251, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -5054,7 +5053,7 @@ private theorem prime678 : Nat.Prime 33810375857 := by
 
 private theorem prime679 : Nat.Prime 38795418047 := by
   refine certifiedPrime 38795418047 5
-    [(2, 1), (7, 1), (11, 1), (1427, 1), (176537, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (7, 1), (11, 1), (1427, 1), (176537, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -5066,7 +5065,7 @@ private theorem prime679 : Nat.Prime 38795418047 := by
 
 private theorem prime680 : Nat.Prime 50776179761 := by
   refine certifiedPrime 50776179761 6
-    [(2, 4), (5, 1), (2153, 1), (294799, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (5, 1), (2153, 1), (294799, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5077,7 +5076,7 @@ private theorem prime680 : Nat.Prime 50776179761 := by
 
 private theorem prime681 : Nat.Prime 67496947163 := by
   refine certifiedPrime 67496947163 2
-    [(2, 1), (7433, 1), (4540357, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (7433, 1), (4540357, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -5087,7 +5086,7 @@ private theorem prime681 : Nat.Prime 67496947163 := by
 
 private theorem prime682 : Nat.Prime 84201427231 := by
   refine certifiedPrime 84201427231 11
-    [(2, 1), (3, 1), (5, 1), (5923, 1), (473867, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (5, 1), (5923, 1), (473867, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -5099,7 +5098,7 @@ private theorem prime682 : Nat.Prime 84201427231 := by
 
 private theorem prime683 : Nat.Prime 86265746023 := by
   refine certifiedPrime 86265746023 3
-    [(2, 1), (3, 1), (277, 1), (51904781, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (277, 1), (51904781, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5110,7 +5109,7 @@ private theorem prime683 : Nat.Prime 86265746023 := by
 
 private theorem prime684 : Nat.Prime 101462178437 := by
   refine certifiedPrime 101462178437 2
-    [(2, 2), (7103, 1), (3571103, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (7103, 1), (3571103, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -5120,7 +5119,7 @@ private theorem prime684 : Nat.Prime 101462178437 := by
 
 private theorem prime685 : Nat.Prime 104037140819 := by
   refine certifiedPrime 104037140819 2
-    [(2, 1), (13, 1), (46451, 1), (86143, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (13, 1), (46451, 1), (86143, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5131,7 +5130,7 @@ private theorem prime685 : Nat.Prime 104037140819 := by
 
 private theorem prime686 : Nat.Prime 104540824441 := by
   refine certifiedPrime 104540824441 19
-    [(2, 3), (3, 2), (5, 1), (13, 2), (1718291, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 2), (5, 1), (13, 2), (1718291, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -5143,7 +5142,7 @@ private theorem prime686 : Nat.Prime 104540824441 := by
 
 private theorem prime687 : Nat.Prime 115709686789 := by
   refine certifiedPrime 115709686789 2
-    [(2, 2), (3, 1), (17, 1), (59, 1), (9613633, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (17, 1), (59, 1), (9613633, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -5155,7 +5154,7 @@ private theorem prime687 : Nat.Prime 115709686789 := by
 
 private theorem prime688 : Nat.Prime 201739375121 := by
   refine certifiedPrime 201739375121 3
-    [(2, 4), (5, 1), (50147, 1), (50287, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (5, 1), (50147, 1), (50287, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5166,7 +5165,7 @@ private theorem prime688 : Nat.Prime 201739375121 := by
 
 private theorem prime689 : Nat.Prime 209283340153 := by
   refine certifiedPrime 209283340153 15
-    [(2, 3), (3, 1), (8720139173, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 1), (8720139173, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -5176,7 +5175,7 @@ private theorem prime689 : Nat.Prime 209283340153 := by
 
 private theorem prime690 : Nat.Prime 246435264043 := by
   refine certifiedPrime 246435264043 2
-    [(2, 1), (3, 1), (11, 1), (373, 1), (10010369, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (11, 1), (373, 1), (10010369, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -5188,7 +5187,7 @@ private theorem prime690 : Nat.Prime 246435264043 := by
 
 private theorem prime691 : Nat.Prime 251940616069 := by
   refine certifiedPrime 251940616069 2
-    [(2, 2), (3, 1), (73, 1), (287603443, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (73, 1), (287603443, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5199,7 +5198,7 @@ private theorem prime691 : Nat.Prime 251940616069 := by
 
 private theorem prime692 : Nat.Prime 375245056171 := by
   refine certifiedPrime 375245056171 2
-    [(2, 1), (3, 2), (5, 1), (4169389513, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (5, 1), (4169389513, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5210,7 +5209,7 @@ private theorem prime692 : Nat.Prime 375245056171 := by
 
 private theorem prime693 : Nat.Prime 499591704539 := by
   refine certifiedPrime 499591704539 2
-    [(2, 1), (2111, 1), (118330579, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (2111, 1), (118330579, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -5220,7 +5219,7 @@ private theorem prime693 : Nat.Prime 499591704539 := by
 
 private theorem prime694 : Nat.Prime 536592214387 := by
   refine certifiedPrime 536592214387 3
-    [(2, 1), (3, 3), (19, 2), (5059, 1), (5441, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 3), (19, 2), (5059, 1), (5441, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -5232,7 +5231,7 @@ private theorem prime694 : Nat.Prime 536592214387 := by
 
 private theorem prime695 : Nat.Prime 548605464149 := by
   refine certifiedPrime 548605464149 2
-    [(2, 2), (7, 1), (47, 1), (2767, 1), (150659, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (7, 1), (47, 1), (2767, 1), (150659, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -5244,7 +5243,7 @@ private theorem prime695 : Nat.Prime 548605464149 := by
 
 private theorem prime696 : Nat.Prime 560552923867 := by
   refine certifiedPrime 560552923867 2
-    [(2, 1), (3, 1), (13, 1), (809, 1), (8883283, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (13, 1), (809, 1), (8883283, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -5256,7 +5255,7 @@ private theorem prime696 : Nat.Prime 560552923867 := by
 
 private theorem prime697 : Nat.Prime 577281937073 := by
   refine certifiedPrime 577281937073 3
-    [(2, 4), (97, 1), (371960011, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (97, 1), (371960011, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -5266,7 +5265,7 @@ private theorem prime697 : Nat.Prime 577281937073 := by
 
 private theorem prime698 : Nat.Prime 609262404001 := by
   refine certifiedPrime 609262404001 14
-    [(2, 5), (3, 1), (5, 3), (173, 1), (269, 1), (1091, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 5), (3, 1), (5, 3), (173, 1), (269, 1), (1091, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -5279,7 +5278,7 @@ private theorem prime698 : Nat.Prime 609262404001 := by
 
 private theorem prime699 : Nat.Prime 872546311009 := by
   refine certifiedPrime 872546311009 11
-    [(2, 5), (3, 2), (1823, 1), (1661917, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 5), (3, 2), (1823, 1), (1661917, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5290,7 +5289,7 @@ private theorem prime699 : Nat.Prime 872546311009 := by
 
 private theorem prime700 : Nat.Prime 1360281119789 := by
   refine certifiedPrime 1360281119789 2
-    [(2, 2), (631, 1), (538938637, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (631, 1), (538938637, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -5300,7 +5299,7 @@ private theorem prime700 : Nat.Prime 1360281119789 := by
 
 private theorem prime701 : Nat.Prime 1564316236019 := by
   refine certifiedPrime 1564316236019 2
-    [(2, 1), (79, 1), (79147, 1), (125093, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (79, 1), (79147, 1), (125093, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5311,7 +5310,7 @@ private theorem prime701 : Nat.Prime 1564316236019 := by
 
 private theorem prime702 : Nat.Prime 1670106246401 := by
   refine certifiedPrime 1670106246401 3
-    [(2, 8), (5, 2), (260954101, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 8), (5, 2), (260954101, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -5321,7 +5320,7 @@ private theorem prime702 : Nat.Prime 1670106246401 := by
 
 private theorem prime703 : Nat.Prime 2635785745303 := by
   refine certifiedPrime 2635785745303 3
-    [(2, 1), (3, 1), (43, 1), (61, 1), (1877, 1), (89227, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (43, 1), (61, 1), (1877, 1), (89227, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -5334,7 +5333,7 @@ private theorem prime703 : Nat.Prime 2635785745303 := by
 
 private theorem prime704 : Nat.Prime 4286577530143 := by
   refine certifiedPrime 4286577530143 3
-    [(2, 1), (3, 3), (4507, 1), (17612839, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 3), (4507, 1), (17612839, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5345,7 +5344,7 @@ private theorem prime704 : Nat.Prime 4286577530143 := by
 
 private theorem prime705 : Nat.Prime 4352877643867 := by
   refine certifiedPrime 4352877643867 3
-    [(2, 1), (3, 1), (2383, 1), (304439617, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (2383, 1), (304439617, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5356,7 +5355,7 @@ private theorem prime705 : Nat.Prime 4352877643867 := by
 
 private theorem prime706 : Nat.Prime 5296043157917 := by
   refine certifiedPrime 5296043157917 2
-    [(2, 2), (7, 1), (63059, 1), (2999483, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (7, 1), (63059, 1), (2999483, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5367,7 +5366,7 @@ private theorem prime706 : Nat.Prime 5296043157917 := by
 
 private theorem prime707 : Nat.Prime 5379092473019 := by
   refine certifiedPrime 5379092473019 2
-    [(2, 1), (11, 1), (234931, 1), (1040749, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (11, 1), (234931, 1), (1040749, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5378,7 +5377,7 @@ private theorem prime707 : Nat.Prime 5379092473019 := by
 
 private theorem prime708 : Nat.Prime 5639054895451 := by
   refine certifiedPrime 5639054895451 10
-    [(2, 1), (3, 2), (5, 2), (4493, 1), (2789057, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (5, 2), (4493, 1), (2789057, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -5390,7 +5389,7 @@ private theorem prime708 : Nat.Prime 5639054895451 := by
 
 private theorem prime709 : Nat.Prime 7418437157221 := by
   refine certifiedPrime 7418437157221 2
-    [(2, 2), (3, 1), (5, 1), (827, 1), (6211, 1), (24071, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (5, 1), (827, 1), (6211, 1), (24071, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -5403,7 +5402,7 @@ private theorem prime709 : Nat.Prime 7418437157221 := by
 
 private theorem prime710 : Nat.Prime 7760284338619 := by
   refine certifiedPrime 7760284338619 3
-    [(2, 1), (3, 2), (7, 1), (19, 1), (55229, 1), (58693, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (7, 1), (19, 1), (55229, 1), (58693, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -5416,7 +5415,7 @@ private theorem prime710 : Nat.Prime 7760284338619 := by
 
 private theorem prime711 : Nat.Prime 9093885589879 := by
   refine certifiedPrime 9093885589879 6
-    [(2, 1), (3, 1), (19, 1), (41, 1), (2267, 1), (858241, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (19, 1), (41, 1), (2267, 1), (858241, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -5429,7 +5428,7 @@ private theorem prime711 : Nat.Prime 9093885589879 := by
 
 private theorem prime712 : Nat.Prime 9325965401699 := by
   refine certifiedPrime 9325965401699 2
-    [(2, 1), (11, 1), (157, 1), (3037, 1), (889051, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (11, 1), (157, 1), (3037, 1), (889051, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -5441,7 +5440,7 @@ private theorem prime712 : Nat.Prime 9325965401699 := by
 
 private theorem prime713 : Nat.Prime 11719175614541 := by
   refine certifiedPrime 11719175614541 2
-    [(2, 2), (5, 1), (43, 1), (13626948389, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (5, 1), (43, 1), (13626948389, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5452,7 +5451,7 @@ private theorem prime713 : Nat.Prime 11719175614541 := by
 
 private theorem prime714 : Nat.Prime 24808246454557 := by
   refine certifiedPrime 24808246454557 2
-    [(2, 2), (3, 2), (47, 1), (8419, 1), (1741547, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 2), (47, 1), (8419, 1), (1741547, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -5464,7 +5463,7 @@ private theorem prime714 : Nat.Prime 24808246454557 := by
 
 private theorem prime715 : Nat.Prime 26880521115697 := by
   refine certifiedPrime 26880521115697 10
-    [(2, 4), (3, 1), (694831, 1), (805967, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (3, 1), (694831, 1), (805967, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5475,7 +5474,7 @@ private theorem prime715 : Nat.Prime 26880521115697 := by
 
 private theorem prime716 : Nat.Prime 26907315032839 := by
   refine certifiedPrime 26907315032839 6
-    [(2, 1), (3, 1), (1553, 1), (2887670641, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (1553, 1), (2887670641, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5486,7 +5485,7 @@ private theorem prime716 : Nat.Prime 26907315032839 := by
 
 private theorem prime717 : Nat.Prime 44509494290881 := by
   refine certifiedPrime 44509494290881 19
-    [(2, 6), (3, 1), (5, 1), (59, 1), (83, 1), (109, 1), (86861, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 6), (3, 1), (5, 1), (59, 1), (83, 1), (109, 1), (86861, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -5500,7 +5499,7 @@ private theorem prime717 : Nat.Prime 44509494290881 := by
 
 private theorem prime718 : Nat.Prime 50314782783709 := by
   refine certifiedPrime 50314782783709 2
-    [(2, 2), (3, 2), (17, 1), (1607, 1), (51159737, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 2), (17, 1), (1607, 1), (51159737, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -5512,7 +5511,7 @@ private theorem prime718 : Nat.Prime 50314782783709 := by
 
 private theorem prime719 : Nat.Prime 63087427595009 := by
   refine certifiedPrime 63087427595009 3
-    [(2, 8), (246435264043, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 8), (246435264043, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -5521,7 +5520,7 @@ private theorem prime719 : Nat.Prime 63087427595009 := by
 
 private theorem prime720 : Nat.Prime 74184371572211 := by
   refine certifiedPrime 74184371572211 2
-    [(2, 1), (5, 1), (7418437157221, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 1), (7418437157221, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -5531,7 +5530,7 @@ private theorem prime720 : Nat.Prime 74184371572211 := by
 
 private theorem prime721 : Nat.Prime 108464768504581 := by
   refine certifiedPrime 108464768504581 2
-    [(2, 2), (3, 1), (5, 1), (163193, 1), (11077351, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (5, 1), (163193, 1), (11077351, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -5543,7 +5542,7 @@ private theorem prime721 : Nat.Prime 108464768504581 := by
 
 private theorem prime722 : Nat.Prime 112632141523619 := by
   refine certifiedPrime 112632141523619 2
-    [(2, 1), (557, 1), (29803, 1), (3392479, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (557, 1), (29803, 1), (3392479, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5554,7 +5553,7 @@ private theorem prime722 : Nat.Prime 112632141523619 := by
 
 private theorem prime723 : Nat.Prime 125495773971109 := by
   refine certifiedPrime 125495773971109 6
-    [(2, 2), (3, 1), (461, 1), (22685425519, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (461, 1), (22685425519, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5565,7 +5564,7 @@ private theorem prime723 : Nat.Prime 125495773971109 := by
 
 private theorem prime724 : Nat.Prime 168690287699393 := by
   refine certifiedPrime 168690287699393 3
-    [(2, 6), (2635785745303, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 6), (2635785745303, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -5574,7 +5573,7 @@ private theorem prime724 : Nat.Prime 168690287699393 := by
 
 private theorem prime725 : Nat.Prime 192412577969609 := by
   refine certifiedPrime 192412577969609 3
-    [(2, 3), (2129, 1), (32939, 1), (342971, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (2129, 1), (32939, 1), (342971, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5585,7 +5584,7 @@ private theorem prime725 : Nat.Prime 192412577969609 := by
 
 private theorem prime726 : Nat.Prime 203005976236237 := by
   refine certifiedPrime 203005976236237 5
-    [(2, 2), (3, 2), (5639054895451, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 2), (5639054895451, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -5595,7 +5594,7 @@ private theorem prime726 : Nat.Prime 203005976236237 := by
 
 private theorem prime727 : Nat.Prime 216090430524373 := by
   refine certifiedPrime 216090430524373 2
-    [(2, 2), (3, 1), (43, 1), (408677, 1), (1024721, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (43, 1), (408677, 1), (1024721, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -5607,7 +5606,7 @@ private theorem prime727 : Nat.Prime 216090430524373 := by
 
 private theorem prime728 : Nat.Prime 274256340840113 := by
   refine certifiedPrime 274256340840113 3
-    [(2, 4), (260009, 1), (65924723, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (260009, 1), (65924723, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -5617,7 +5616,7 @@ private theorem prime728 : Nat.Prime 274256340840113 := by
 
 private theorem prime729 : Nat.Prime 304045252775053 := by
   refine certifiedPrime 304045252775053 2
-    [(2, 2), (3, 1), (515813, 1), (49120717, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (515813, 1), (49120717, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5628,7 +5627,7 @@ private theorem prime729 : Nat.Prime 304045252775053 := by
 
 private theorem prime730 : Nat.Prime 378398338073887 := by
   refine certifiedPrime 378398338073887 5
-    [(2, 1), (3, 1), (13, 1), (103, 1), (739, 1), (63734261, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (13, 1), (103, 1), (739, 1), (63734261, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -5641,7 +5640,7 @@ private theorem prime730 : Nat.Prime 378398338073887 := by
 
 private theorem prime731 : Nat.Prime 582564747370871 := by
   refine certifiedPrime 582564747370871 13
-    [(2, 1), (5, 1), (11, 1), (5296043157917, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 1), (11, 1), (5296043157917, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5652,7 +5651,7 @@ private theorem prime731 : Nat.Prime 582564747370871 := by
 
 private theorem prime732 : Nat.Prime 607908448736461 := by
   refine certifiedPrime 607908448736461 2
-    [(2, 2), (3, 3), (5, 1), (4871, 1), (10739, 1), (21521, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 3), (5, 1), (4871, 1), (10739, 1), (21521, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -5665,7 +5664,7 @@ private theorem prime732 : Nat.Prime 607908448736461 := by
 
 private theorem prime733 : Nat.Prime 982139643706933 := by
   refine certifiedPrime 982139643706933 2
-    [(2, 2), (3, 3), (9093885589879, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 3), (9093885589879, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -5675,7 +5674,7 @@ private theorem prime733 : Nat.Prime 982139643706933 := by
 
 private theorem prime734 : Nat.Prime 984637691108857 := by
   refine certifiedPrime 984637691108857 5
-    [(2, 3), (3, 2), (10889, 1), (1255902607, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 2), (10889, 1), (1255902607, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5686,7 +5685,7 @@ private theorem prime734 : Nat.Prime 984637691108857 := by
 
 private theorem prime735 : Nat.Prime 1315361511328679 := by
   refine certifiedPrime 1315361511328679 11
-    [(2, 1), (11, 1), (71, 1), (139, 1), (70423, 1), (86027, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (11, 1), (71, 1), (139, 1), (70423, 1), (86027, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -5699,7 +5698,7 @@ private theorem prime735 : Nat.Prime 1315361511328679 := by
 
 private theorem prime736 : Nat.Prime 1714033138310299 := by
   refine certifiedPrime 1714033138310299 2
-    [(2, 1), (3, 2), (13, 1), (905381, 1), (8090437, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (13, 1), (905381, 1), (8090437, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -5711,7 +5710,7 @@ private theorem prime736 : Nat.Prime 1714033138310299 := by
 
 private theorem prime737 : Nat.Prime 1881334773060217 := by
   refine certifiedPrime 1881334773060217 5
-    [(2, 3), (3, 1), (109, 1), (474307, 1), (1516243, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 1), (109, 1), (474307, 1), (1516243, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -5723,7 +5722,7 @@ private theorem prime737 : Nat.Prime 1881334773060217 := by
 
 private theorem prime738 : Nat.Prime 2500667261828521 := by
   refine certifiedPrime 2500667261828521 26
-    [(2, 3), (3, 1), (5, 1), (653, 1), (31912548007, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 1), (5, 1), (653, 1), (31912548007, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -5735,7 +5734,7 @@ private theorem prime738 : Nat.Prime 2500667261828521 := by
 
 private theorem prime739 : Nat.Prime 2799458544525763 := by
   refine certifiedPrime 2799458544525763 2
-    [(2, 1), (3, 1), (7, 3), (1360281119789, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (7, 3), (1360281119789, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5752,7 +5751,7 @@ private theorem prime740 : Nat.Prime 3167902648743559 := by
       (17, 1),
       (41, 1),
       (19081, 1),
-      (3609059, 1)] (by decide) ?_ (by decide +kernel)
+      (3609059, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -5766,7 +5765,7 @@ private theorem prime740 : Nat.Prime 3167902648743559 := by
 
 private theorem prime741 : Nat.Prime 3283933243473271 := by
   refine certifiedPrime 3283933243473271 3
-    [(2, 1), (3, 2), (5, 1), (43, 1), (304523, 1), (2786527, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (5, 1), (43, 1), (304523, 1), (2786527, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -5786,7 +5785,7 @@ private theorem prime742 : Nat.Prime 3551524055456989 := by
       (457, 1),
       (571, 1),
       (787, 1),
-      (6521, 1)] (by decide) ?_ (by decide +kernel)
+      (6521, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -5801,7 +5800,7 @@ private theorem prime742 : Nat.Prime 3551524055456989 := by
 
 private theorem prime743 : Nat.Prime 3869264994210293 := by
   refine certifiedPrime 3869264994210293 2
-    [(2, 2), (19, 1), (487, 1), (104540824441, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (19, 1), (487, 1), (104540824441, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5812,7 +5811,7 @@ private theorem prime743 : Nat.Prime 3869264994210293 := by
 
 private theorem prime744 : Nat.Prime 4118168911456463 := by
   refine certifiedPrime 4118168911456463 5
-    [(2, 1), (83, 1), (24808246454557, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (83, 1), (24808246454557, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -5822,7 +5821,7 @@ private theorem prime744 : Nat.Prime 4118168911456463 := by
 
 private theorem prime745 : Nat.Prime 6054373409182193 := by
   refine certifiedPrime 6054373409182193 3
-    [(2, 4), (378398338073887, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (378398338073887, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -5831,7 +5830,7 @@ private theorem prime745 : Nat.Prime 6054373409182193 := by
 
 private theorem prime746 : Nat.Prime 7738529988420587 := by
   refine certifiedPrime 7738529988420587 2
-    [(2, 1), (3869264994210293, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3869264994210293, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -5840,7 +5839,7 @@ private theorem prime746 : Nat.Prime 7738529988420587 := by
 
 private theorem prime747 : Nat.Prime 8017972674685147 := by
   refine certifiedPrime 8017972674685147 2
-    [(2, 1), (3, 2), (19, 1), (107, 1), (168769, 1), (1298261, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (19, 1), (107, 1), (168769, 1), (1298261, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -5853,7 +5852,7 @@ private theorem prime747 : Nat.Prime 8017972674685147 := by
 
 private theorem prime748 : Nat.Prime 8589345885572597 := by
   refine certifiedPrime 8589345885572597 2
-    [(2, 2), (23, 1), (107, 1), (872546311009, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (23, 1), (107, 1), (872546311009, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5864,7 +5863,7 @@ private theorem prime748 : Nat.Prime 8589345885572597 := by
 
 private theorem prime749 : Nat.Prime 8800125004044947 := by
   refine certifiedPrime 8800125004044947 2
-    [(2, 1), (11, 1), (13, 1), (79, 1), (219031, 1), (1778239, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (11, 1), (13, 1), (79, 1), (219031, 1), (1778239, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -5877,7 +5876,7 @@ private theorem prime749 : Nat.Prime 8800125004044947 := by
 
 private theorem prime750 : Nat.Prime 10971951176762687 := by
   refine certifiedPrime 10971951176762687 5
-    [(2, 1), (11, 1), (5923, 1), (84201427231, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (11, 1), (5923, 1), (84201427231, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5888,7 +5887,7 @@ private theorem prime750 : Nat.Prime 10971951176762687 := by
 
 private theorem prime751 : Nat.Prime 11288008638361303 := by
   refine certifiedPrime 11288008638361303 3
-    [(2, 1), (3, 1), (1881334773060217, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (1881334773060217, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -5898,7 +5897,7 @@ private theorem prime751 : Nat.Prime 11288008638361303 := by
 
 private theorem prime752 : Nat.Prime 11668883248316143 := by
   refine certifiedPrime 11668883248316143 5
-    [(2, 1), (3, 3), (216090430524373, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 3), (216090430524373, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -5908,7 +5907,7 @@ private theorem prime752 : Nat.Prime 11668883248316143 := by
 
 private theorem prime753 : Nat.Prime 12848889093303167 := by
   refine certifiedPrime 12848889093303167 5
-    [(2, 1), (239, 1), (26880521115697, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (239, 1), (26880521115697, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -5924,7 +5923,7 @@ private theorem prime754 : Nat.Prime 18327194031443701 := by
       (13, 2),
       (83, 1),
       (1861, 1),
-      (2340257, 1)] (by decide) ?_ (by decide +kernel)
+      (2340257, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -5944,7 +5943,7 @@ private theorem prime755 : Nat.Prime 26636053891122469 := by
       (19, 1),
       (227, 1),
       (3517, 1),
-      (3752081, 1)] (by decide) ?_ (by decide +kernel)
+      (3752081, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -5958,7 +5957,7 @@ private theorem prime755 : Nat.Prime 26636053891122469 := by
 
 private theorem prime756 : Nat.Prime 31707725172597443 := by
   refine certifiedPrime 31707725172597443 2
-    [(2, 1), (20183, 1), (92111, 1), (8527817, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (20183, 1), (92111, 1), (8527817, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -5969,7 +5968,7 @@ private theorem prime756 : Nat.Prime 31707725172597443 := by
 
 private theorem prime757 : Nat.Prime 47103007092675827 := by
   refine certifiedPrime 47103007092675827 2
-    [(2, 1), (17, 1), (107, 1), (523, 1), (1229, 1), (20143381, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (17, 1), (107, 1), (523, 1), (1229, 1), (20143381, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -5991,7 +5990,7 @@ private theorem prime758 : Nat.Prime 60894873716716183 := by
       (167, 1),
       (197, 1),
       (1291, 1),
-      (2377, 1)] (by decide) ?_ (by decide +kernel)
+      (2377, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -6008,7 +6007,7 @@ private theorem prime758 : Nat.Prime 60894873716716183 := by
 
 private theorem prime759 : Nat.Prime 63347525142275951 := by
   refine certifiedPrime 63347525142275951 11
-    [(2, 1), (5, 2), (197, 1), (1063, 1), (6050066629, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 2), (197, 1), (1063, 1), (6050066629, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -6020,7 +6019,7 @@ private theorem prime759 : Nat.Prime 63347525142275951 := by
 
 private theorem prime760 : Nat.Prime 228203072713677277 := by
   refine certifiedPrime 228203072713677277 2
-    [(2, 2), (3, 2), (30671, 1), (215143, 1), (960647, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 2), (30671, 1), (215143, 1), (960647, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -6032,7 +6031,7 @@ private theorem prime760 : Nat.Prime 228203072713677277 := by
 
 private theorem prime761 : Nat.Prime 232720971316867081 := by
   refine certifiedPrime 232720971316867081 21
-    [(2, 3), (3, 3), (5, 1), (73, 1), (113, 1), (26122242799, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 3), (5, 1), (73, 1), (113, 1), (26122242799, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -6045,7 +6044,7 @@ private theorem prime761 : Nat.Prime 232720971316867081 := by
 
 private theorem prime762 : Nat.Prime 263882901217173677 := by
   refine certifiedPrime 263882901217173677 2
-    [(2, 2), (67, 1), (984637691108857, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (67, 1), (984637691108857, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -6055,7 +6054,7 @@ private theorem prime762 : Nat.Prime 263882901217173677 := by
 
 private theorem prime763 : Nat.Prime 264088262156762437 := by
   refine certifiedPrime 264088262156762437 2
-    [(2, 2), (3, 1), (101, 1), (1193081, 1), (182631863, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 1), (101, 1), (1193081, 1), (182631863, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -6067,7 +6066,7 @@ private theorem prime763 : Nat.Prime 264088262156762437 := by
 
 private theorem prime764 : Nat.Prime 319245481559237309 := by
   refine certifiedPrime 319245481559237309 2
-    [(2, 2), (137, 1), (582564747370871, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (137, 1), (582564747370871, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -6077,7 +6076,7 @@ private theorem prime764 : Nat.Prime 319245481559237309 := by
 
 private theorem prime765 : Nat.Prime 378218636527605563 := by
   refine certifiedPrime 378218636527605563 2
-    [(2, 1), (13, 1), (29, 1), (47, 1), (16651, 1), (640963649, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (13, 1), (29, 1), (47, 1), (16651, 1), (640963649, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -6090,7 +6089,7 @@ private theorem prime765 : Nat.Prime 378218636527605563 := by
 
 private theorem prime766 : Nat.Prime 462029388688934123 := by
   refine certifiedPrime 462029388688934123 2
-    [(2, 1), (7, 1), (71, 1), (2221, 1), (209283340153, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (7, 1), (71, 1), (2221, 1), (209283340153, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -6102,7 +6101,7 @@ private theorem prime766 : Nat.Prime 462029388688934123 := by
 
 private theorem prime767 : Nat.Prime 654354888125228569 := by
   refine certifiedPrime 654354888125228569 7
-    [(2, 3), (3, 2), (16937, 1), (536592214387, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (3, 2), (16937, 1), (536592214387, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -6113,7 +6112,7 @@ private theorem prime767 : Nat.Prime 654354888125228569 := by
 
 private theorem prime768 : Nat.Prime 767602025408104463 := by
   refine certifiedPrime 767602025408104463 5
-    [(2, 1), (23, 1), (37, 1), (14369, 1), (90019, 1), (348671, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (23, 1), (37, 1), (14369, 1), (90019, 1), (348671, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -6126,7 +6125,7 @@ private theorem prime768 : Nat.Prime 767602025408104463 := by
 
 private theorem prime769 : Nat.Prime 1060731850935490663 := by
   refine certifiedPrime 1060731850935490663 5
-    [(2, 1), (3, 1), (89, 1), (1532017, 1), (1296584329, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (89, 1), (1532017, 1), (1296584329, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -6138,7 +6137,7 @@ private theorem prime769 : Nat.Prime 1060731850935490663 := by
 
 private theorem prime770 : Nat.Prime 1700635779268162487 := by
   refine certifiedPrime 1700635779268162487 5
-    [(2, 1), (173, 1), (193, 1), (251, 1), (101462178437, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (173, 1), (193, 1), (251, 1), (101462178437, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -6150,7 +6149,7 @@ private theorem prime770 : Nat.Prime 1700635779268162487 := by
 
 private theorem prime771 : Nat.Prime 1759410627018595297 := by
   refine certifiedPrime 1759410627018595297 5
-    [(2, 5), (3, 1), (18327194031443701, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 5), (3, 1), (18327194031443701, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -6160,7 +6159,7 @@ private theorem prime771 : Nat.Prime 1759410627018595297 := by
 
 private theorem prime772 : Nat.Prime 2182629523071925391 := by
   refine certifiedPrime 2182629523071925391 7
-    [(2, 1), (5, 1), (53, 1), (4118168911456463, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 1), (53, 1), (4118168911456463, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -6171,7 +6170,7 @@ private theorem prime772 : Nat.Prime 2182629523071925391 := by
 
 private theorem prime773 : Nat.Prime 2947895730581350411 := by
   refine certifiedPrime 2947895730581350411 2
-    [(2, 1), (3, 4), (5, 1), (29, 1), (125495773971109, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 4), (5, 1), (29, 1), (125495773971109, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -6183,7 +6182,7 @@ private theorem prime773 : Nat.Prime 2947895730581350411 := by
 
 private theorem prime774 : Nat.Prime 4168427995799277019 := by
   refine certifiedPrime 4168427995799277019 2
-    [(2, 1), (3, 1), (544622201, 1), (1275632903, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (544622201, 1), (1275632903, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -6194,7 +6193,7 @@ private theorem prime774 : Nat.Prime 4168427995799277019 := by
 
 private theorem prime775 : Nat.Prime 4214220282690376319 := by
   refine certifiedPrime 4214220282690376319 7
-    [(2, 1), (47, 1), (233, 1), (192412577969609, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (47, 1), (233, 1), (192412577969609, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -6205,7 +6204,7 @@ private theorem prime775 : Nat.Prime 4214220282690376319 := by
 
 private theorem prime776 : Nat.Prime 5417561249290997351 := by
   refine certifiedPrime 5417561249290997351 38
-    [(2, 1), (5, 2), (313, 1), (631, 1), (548605464149, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 2), (313, 1), (631, 1), (548605464149, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -6217,7 +6216,7 @@ private theorem prime776 : Nat.Prime 5417561249290997351 := by
 
 private theorem prime777 : Nat.Prime 6089487371671618301 := by
   refine certifiedPrime 6089487371671618301 2
-    [(2, 2), (5, 2), (60894873716716183, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (5, 2), (60894873716716183, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -6227,7 +6226,7 @@ private theorem prime777 : Nat.Prime 6089487371671618301 := by
 
 private theorem prime778 : Nat.Prime 21288891119328382301 := by
   refine certifiedPrime 21288891119328382301 2
-    [(2, 2), (5, 2), (4783, 1), (44509494290881, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (5, 2), (4783, 1), (44509494290881, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -6244,7 +6243,7 @@ private theorem prime779 : Nat.Prime 23916990238681425761 := by
       (37, 1),
       (239, 1),
       (2383, 1),
-      (1013362517, 1)] (by decide) ?_ (by decide +kernel)
+      (1013362517, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -6258,7 +6257,7 @@ private theorem prime779 : Nat.Prime 23916990238681425761 := by
 
 private theorem prime780 : Nat.Prime 46078752320739682039 := by
   refine certifiedPrime 46078752320739682039 3
-    [(2, 1), (3, 2), (11, 1), (232720971316867081, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (11, 1), (232720971316867081, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -6269,7 +6268,7 @@ private theorem prime780 : Nat.Prime 46078752320739682039 := by
 
 private theorem prime781 : Nat.Prime 59142655144590581747 := by
   refine certifiedPrime 59142655144590581747 2
-    [(2, 1), (7, 1), (13, 2), (929, 1), (26907315032839, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (7, 1), (13, 2), (929, 1), (26907315032839, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -6281,7 +6280,7 @@ private theorem prime781 : Nat.Prime 59142655144590581747 := by
 
 private theorem prime782 : Nat.Prime 181786082892053206717 := by
   refine certifiedPrime 181786082892053206717 2
-    [(2, 2), (3, 3), (131, 1), (12848889093303167, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 3), (131, 1), (12848889093303167, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -6292,7 +6291,7 @@ private theorem prime782 : Nat.Prime 181786082892053206717 := by
 
 private theorem prime783 : Nat.Prime 329344413714411726833 := by
   refine certifiedPrime 329344413714411726833 3
-    [(2, 4), (19, 1), (107, 1), (769, 1), (72707, 1), (181088293, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (19, 1), (107, 1), (769, 1), (72707, 1), (181088293, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -6310,7 +6309,7 @@ private theorem prime784 : Nat.Prime 1939310136166033411661 := by
       (11, 1),
       (1303, 1),
       (3871603, 1),
-      (1747388017, 1)] (by decide) ?_ (by decide +kernel)
+      (1747388017, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -6328,7 +6327,7 @@ private theorem prime785 : Nat.Prime 4266296751741085859731 := by
       (5, 1),
       (19, 1),
       (281, 1),
-      (26636053891122469, 1)] (by decide) ?_ (by decide +kernel)
+      (26636053891122469, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -6347,7 +6346,7 @@ private theorem prime786 : Nat.Prime 4819526943051205129867 := by
       (197, 1),
       (4289, 1),
       (15749, 1),
-      (5487635053, 1)] (by decide) ?_ (by decide +kernel)
+      (5487635053, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -6366,7 +6365,7 @@ private theorem prime787 : Nat.Prime 6149823190440292326941 := by
       (23, 1),
       (379, 1),
       (17158829, 1),
-      (2055786179, 1)] (by decide) ?_ (by decide +kernel)
+      (2055786179, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -6379,7 +6378,7 @@ private theorem prime787 : Nat.Prime 6149823190440292326941 := by
 
 private theorem prime788 : Nat.Prime 7183782797610904306121 := by
   refine certifiedPrime 7183782797610904306121 3
-    [(2, 3), (5, 1), (13, 1), (1723, 1), (8017972674685147, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 3), (5, 1), (13, 1), (1723, 1), (8017972674685147, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -6391,7 +6390,7 @@ private theorem prime788 : Nat.Prime 7183782797610904306121 := by
 
 private theorem prime789 : Nat.Prime 58801814591719197237923 := by
   refine certifiedPrime 58801814591719197237923 2
-    [(2, 1), (1831, 1), (154341949, 1), (104037140819, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (1831, 1), (154341949, 1), (104037140819, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -6402,7 +6401,7 @@ private theorem prime789 : Nat.Prime 58801814591719197237923 := by
 
 private theorem prime790 : Nat.Prime 107235240740441492002547 := by
   refine certifiedPrime 107235240740441492002547 2
-    [(2, 1), (127, 1), (3892379, 1), (108464768504581, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (127, 1), (3892379, 1), (108464768504581, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -6418,7 +6417,7 @@ private theorem prime791 : Nat.Prime 640338651246184485706609 := by
       (7, 1),
       (271, 1),
       (600073, 1),
-      (11719175614541, 1)] (by decide) ?_ (by decide +kernel)
+      (11719175614541, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -6436,7 +6435,7 @@ private theorem prime792 : Nat.Prime 656646858677902417158641 := by
       (43, 1),
       (263, 1),
       (739, 1),
-      (982139643706933, 1)] (by decide) ?_ (by decide +kernel)
+      (982139643706933, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -6449,7 +6448,7 @@ private theorem prime792 : Nat.Prime 656646858677902417158641 := by
 
 private theorem prime793 : Nat.Prime 662165791748133953619047 := by
   refine certifiedPrime 662165791748133953619047 5
-    [(2, 1), (109, 1), (127, 1), (23916990238681425761, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (109, 1), (127, 1), (23916990238681425761, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -6460,7 +6459,7 @@ private theorem prime793 : Nat.Prime 662165791748133953619047 := by
 
 private theorem prime794 : Nat.Prime 843401652559423281056659 := by
   refine certifiedPrime 843401652559423281056659 2
-    [(2, 1), (3, 1), (76303, 1), (3191197, 1), (577281937073, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 1), (76303, 1), (3191197, 1), (577281937073, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -6472,7 +6471,7 @@ private theorem prime794 : Nat.Prime 843401652559423281056659 := by
 
 private theorem prime795 : Nat.Prime 1029347687259810673861199 := by
   refine certifiedPrime 1029347687259810673861199 7
-    [(2, 1), (23, 1), (81592001, 1), (274256340840113, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (23, 1), (81592001, 1), (274256340840113, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -6483,7 +6482,7 @@ private theorem prime795 : Nat.Prime 1029347687259810673861199 := by
 
 private theorem prime796 : Nat.Prime 1934475610873341031759493 := by
   refine certifiedPrime 1934475610873341031759493 2
-    [(2, 2), (56304509, 1), (8589345885572597, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (56304509, 1), (8589345885572597, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -6498,7 +6497,7 @@ private theorem prime797 : Nat.Prime 3085828673023875977214413 := by
       (59, 1),
       (991, 1),
       (19013, 1),
-      (63087427595009, 1)] (by decide) ?_ (by decide +kernel)
+      (63087427595009, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -6511,7 +6510,7 @@ private theorem prime797 : Nat.Prime 3085828673023875977214413 := by
 
 private theorem prime798 : Nat.Prime 6376904188147366561736593 := by
   refine certifiedPrime 6376904188147366561736593 5
-    [(2, 4), (3, 1), (178831, 1), (599344283, 1), (1239508423, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (3, 1), (178831, 1), (599344283, 1), (1239508423, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -6528,7 +6527,7 @@ private theorem prime799 : Nat.Prime 7580761851821132322151801 := by
       (5, 2),
       (251, 1),
       (17981, 1),
-      (2799458544525763, 1)] (by decide) ?_ (by decide +kernel)
+      (2799458544525763, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -6541,7 +6540,7 @@ private theorem prime799 : Nat.Prime 7580761851821132322151801 := by
 
 private theorem prime800 : Nat.Prime 13351678841172873926675557 := by
   refine certifiedPrime 13351678841172873926675557 5
-    [(2, 2), (3, 2), (483167, 1), (767602025408104463, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 2), (3, 2), (483167, 1), (767602025408104463, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -6558,7 +6557,7 @@ private theorem prime801 : Nat.Prime 237018281366805645081658433 := by
       (3109, 1),
       (66499, 1),
       (1366843, 1),
-      (2017133, 1)] (by decide) ?_ (by decide +kernel)
+      (2017133, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -6577,7 +6576,7 @@ private theorem prime802 : Nat.Prime 365516016484081868599804381 := by
       (5, 1),
       (127, 1),
       (347, 1),
-      (46078752320739682039, 1)] (by decide) ?_ (by decide +kernel)
+      (46078752320739682039, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -6590,7 +6589,7 @@ private theorem prime802 : Nat.Prime 365516016484081868599804381 := by
 
 private theorem prime803 : Nat.Prime 650415772039896672001633247 := by
   refine certifiedPrime 650415772039896672001633247 7
-    [(2, 1), (13, 1), (24121, 1), (414731, 1), (2500667261828521, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (13, 1), (24121, 1), (414731, 1), (2500667261828521, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -6602,7 +6601,7 @@ private theorem prime803 : Nat.Prime 650415772039896672001633247 := by
 
 private theorem prime804 : Nat.Prime 872740610474083863523783391 := by
   refine certifiedPrime 872740610474083863523783391 7
-    [(2, 1), (5, 1), (69163, 1), (2525783627, 1), (499591704539, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5, 1), (69163, 1), (2525783627, 1), (499591704539, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -6619,7 +6618,7 @@ private theorem prime805 : Nat.Prime 980543212320678530234310863 := by
       (79, 1),
       (3847, 1),
       (4223963, 1),
-      (5379092473019, 1)] (by decide) ?_ (by decide +kernel)
+      (5379092473019, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -6632,7 +6631,7 @@ private theorem prime805 : Nat.Prime 980543212320678530234310863 := by
 
 private theorem prime806 : Nat.Prime 1961086424641357060468621727 := by
   refine certifiedPrime 1961086424641357060468621727 5
-    [(2, 1), (980543212320678530234310863, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (980543212320678530234310863, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -6641,7 +6640,7 @@ private theorem prime806 : Nat.Prime 1961086424641357060468621727 := by
 
 private theorem prime807 : Nat.Prime 5630450660291207647165769407 := by
   refine certifiedPrime 5630450660291207647165769407 3
-    [(2, 1), (3, 2), (3457, 1), (239237, 1), (378218636527605563, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (3, 2), (3457, 1), (239237, 1), (378218636527605563, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -6658,7 +6657,7 @@ private theorem prime808 : Nat.Prime 27205656141600686246555808649 := by
       (7907, 1),
       (261713, 1),
       (299699, 1),
-      (609262404001, 1)] (by decide) ?_ (by decide +kernel)
+      (609262404001, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -6676,7 +6675,7 @@ private theorem prime809 : Nat.Prime 42563662990783094971195134209 := by
       (2311, 1),
       (432721, 1),
       (2454503, 1),
-      (120314827, 1)] (by decide) ?_ (by decide +kernel)
+      (120314827, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -6694,7 +6693,7 @@ private theorem prime810 : Nat.Prime 107847040513397827873840118687 := by
       (29, 1),
       (1279, 1),
       (6829, 1),
-      (1759410627018595297, 1)] (by decide) ?_ (by decide +kernel)
+      (1759410627018595297, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -6712,7 +6711,7 @@ private theorem prime811 : Nat.Prime 109284066078503773478806552213 := by
       (31, 1),
       (293, 1),
       (5233, 1),
-      (21288891119328382301, 1)] (by decide) ?_ (by decide +kernel)
+      (21288891119328382301, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -6731,7 +6730,7 @@ private theorem prime812 : Nat.Prime 850377567200679155367842350813 := by
       (109, 1),
       (929, 1),
       (8856721, 1),
-      (11288008638361303, 1)] (by decide) ?_ (by decide +kernel)
+      (11288008638361303, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -6750,7 +6749,7 @@ private theorem prime813 : Nat.Prime 1244251161169920035204527600657 := by
       (7, 1),
       (34313, 1),
       (472921, 1),
-      (228203072713677277, 1)] (by decide) ?_ (by decide +kernel)
+      (228203072713677277, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -6769,7 +6768,7 @@ private theorem prime814 : Nat.Prime 4370435325010230828864022943911 := by
       (251, 1),
       (2957, 1),
       (11958493, 1),
-      (607908448736461, 1)] (by decide) ?_ (by decide +kernel)
+      (607908448736461, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -6789,7 +6788,7 @@ private theorem prime815 : Nat.Prime 5198483022196795817365764039101 := by
       (19, 1),
       (1123, 1),
       (11747317, 1),
-      (1714033138310299, 1)] (by decide) ?_ (by decide +kernel)
+      (1714033138310299, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -6803,7 +6802,7 @@ private theorem prime815 : Nat.Prime 5198483022196795817365764039101 := by
 
 private theorem prime816 : Nat.Prime 27566686432785752640523607016673 := by
   refine certifiedPrime 27566686432785752640523607016673 10
-    [(2, 5), (3, 2), (17, 1), (5630450660291207647165769407, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 5), (3, 2), (17, 1), (5630450660291207647165769407, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -6821,7 +6820,7 @@ private theorem prime817 : Nat.Prime 40115745158539472555058285496351 := by
       (1451, 1),
       (17921, 1),
       (58042559, 1),
-      (9325965401699, 1)] (by decide) ?_ (by decide +kernel)
+      (9325965401699, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -6842,7 +6841,7 @@ private theorem prime818 : Nat.Prime 65321367305870270737471040928511 := by
       (7, 1),
       (23, 1),
       (37, 1),
-      (365516016484081868599804381, 1)] (by decide) ?_ (by decide +kernel)
+      (365516016484081868599804381, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -6856,7 +6855,7 @@ private theorem prime818 : Nat.Prime 65321367305870270737471040928511 := by
 
 private theorem prime819 : Nat.Prime 124626405237012902075659352963953 := by
   refine certifiedPrime 124626405237012902075659352963953 10
-    [(2, 4), (3, 1), (61, 1), (42563662990783094971195134209, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 4), (3, 1), (61, 1), (42563662990783094971195134209, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -6875,7 +6874,7 @@ private theorem prime820 : Nat.Prime 124888146834923127998888172394279 := by
       (283, 1),
       (1237, 1),
       (11196541, 1),
-      (203005976236237, 1)] (by decide) ?_ (by decide +kernel)
+      (203005976236237, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -6891,7 +6890,7 @@ private theorem prime820 : Nat.Prime 124888146834923127998888172394279 := by
 
 private theorem prime821 : Nat.Prime 181038443163373951823541333964079 := by
   refine certifiedPrime 181038443163373951823541333964079 7
-    [(2, 1), (5981, 1), (2460959, 1), (6149823190440292326941, 1)] (by decide) ?_ (by decide +kernel)
+    [(2, 1), (5981, 1), (2460959, 1), (6149823190440292326941, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -6908,7 +6907,7 @@ private theorem prime822 : Nat.Prime 235673104964794999102509444823571 := by
       (2083, 1),
       (4229, 1),
       (163979, 1),
-      (10971951176762687, 1)] (by decide) ?_ (by decide +kernel)
+      (10971951176762687, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -6926,7 +6925,7 @@ private theorem prime823 : Nat.Prime 242015610908714650422309632509153 := by
       (3, 1),
       (8713193, 1),
       (67496947163, 1),
-      (4286577530143, 1)] (by decide) ?_ (by decide +kernel)
+      (4286577530143, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -6943,7 +6942,7 @@ private theorem prime824 : Nat.Prime 349952275242632738063642563975639 := by
       (7, 1),
       (1759, 1),
       (1136374259, 1),
-      (4168427995799277019, 1)] (by decide) ?_ (by decide +kernel)
+      (4168427995799277019, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -6960,7 +6959,7 @@ private theorem prime825 : Nat.Prime 889177985724431406826891477659793 := by
       (3, 1),
       (3950509, 1),
       (605948813, 1),
-      (7738529988420587, 1)] (by decide) ?_ (by decide +kernel)
+      (7738529988420587, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -6980,7 +6979,7 @@ private theorem prime826 : Nat.Prime 9690288952062407859370823822027419 := by
       (431, 1),
       (10247, 1),
       (1238839457, 1),
-      (201739375121, 1)] (by decide) ?_ (by decide +kernel)
+      (201739375121, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -7000,7 +6999,7 @@ private theorem prime827 : Nat.Prime 18570113407955609790121253980766969 := by
       (137, 1),
       (877, 1),
       (1447, 1),
-      (13351678841172873926675557, 1)] (by decide) ?_ (by decide +kernel)
+      (13351678841172873926675557, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -7018,7 +7017,7 @@ private theorem prime828 : Nat.Prime 73602918717355517290071818827241263 := by
       (1033, 1),
       (17811527, 1),
       (72410099, 1),
-      (1315361511328679, 1)] (by decide) ?_ (by decide +kernel)
+      (1315361511328679, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -7036,7 +7035,7 @@ private theorem prime829 : Nat.Prime 117054361410387205292559796960656259 := by
       (3, 1),
       (7950737, 1),
       (452923789, 1),
-      (5417561249290997351, 1)] (by decide) ?_ (by decide +kernel)
+      (5417561249290997351, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -7052,7 +7051,7 @@ private theorem prime830 : Nat.Prime 26899416038986755257749065565718714137 := b
       (3, 1),
       (41, 1),
       (151, 1),
-      (181038443163373951823541333964079, 1)] (by decide) ?_ (by decide +kernel)
+      (181038443163373951823541333964079, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -7068,7 +7067,7 @@ private theorem prime831 : Nat.Prime 146585855106338239665984280311158677501 := 
       (3, 1),
       (5, 4),
       (709, 1),
-      (27566686432785752640523607016673, 1)] (by decide) ?_ (by decide +kernel)
+      (27566686432785752640523607016673, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -7086,7 +7085,7 @@ private theorem prime832 : Nat.Prime 5523407794535269870214155842639429541369 :=
       (163, 1),
       (9623, 1),
       (4913021629, 1),
-      (4266296751741085859731, 1)] (by decide) ?_ (by decide +kernel)
+      (4266296751741085859731, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -7105,7 +7104,7 @@ private theorem prime833 : Nat.Prime 6446950525467033462280948783625515888691 :=
       (17, 2),
       (920519, 1),
       (3659797, 1),
-      (662165791748133953619047, 1)] (by decide) ?_ (by decide +kernel)
+      (662165791748133953619047, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -7121,7 +7120,7 @@ private theorem prime834 : Nat.Prime 8647754125939534437445118137650230472397 :=
     [(2, 2),
       (3, 1),
       (9791, 1),
-      (73602918717355517290071818827241263, 1)] (by decide) ?_ (by decide +kernel)
+      (73602918717355517290071818827241263, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -7136,7 +7135,7 @@ private theorem prime835 : Nat.Prime 37044371013484175916845363162457223872767 :
       (29, 1),
       (139, 1),
       (2343056159, 1),
-      (1961086424641357060468621727, 1)] (by decide) ?_ (by decide +kernel)
+      (1961086424641357060468621727, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -7152,7 +7151,7 @@ private theorem prime836 : Nat.Prime 3171505351939469845613713816728722245169549
       (83, 1),
       (2137, 1),
       (1060731850935490663, 1),
-      (4214220282690376319, 1)] (by decide) ?_ (by decide +kernel)
+      (4214220282690376319, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -7168,7 +7167,7 @@ private theorem prime837 : Nat.Prime 3691514365399702265058928915869636339678557
       (3, 2),
       (47, 1),
       (79, 1),
-      (5523407794535269870214155842639429541369, 1)] (by decide) ?_ (by decide +kernel)
+      (5523407794535269870214155842639429541369, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -7183,7 +7182,7 @@ private theorem prime838 : Nat.Prime 5059189773664514624927442955756834195448428
     [(2, 1),
       (37, 1),
       (1564316236019, 1),
-      (4370435325010230828864022943911, 1)] (by decide) ?_ (by decide +kernel)
+      (4370435325010230828864022943911, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -7200,7 +7199,7 @@ private theorem prime839 : Nat.Prime 1629936706614609349102099461105381056984977
       (107609, 1),
       (159671, 1),
       (236592173, 1),
-      (1939310136166033411661, 1)] (by decide) ?_ (by decide +kernel)
+      (1939310136166033411661, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -7219,7 +7218,7 @@ private theorem prime840 : Nat.Prime 5819869513841452011599107289033078111990588
       (7, 1),
       (4229, 1),
       (112632141523619, 1),
-      (872740610474083863523783391, 1)] (by decide) ?_ (by decide +kernel)
+      (872740610474083863523783391, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -7236,7 +7235,7 @@ private theorem prime841 : Nat.Prime 1465714029137115955662591315889942397446678
       (11, 2),
       (281, 1),
       (919, 1),
-      (146585855106338239665984280311158677501, 1)] (by decide) ?_ (by decide +kernel)
+      (146585855106338239665984280311158677501, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -7250,7 +7249,7 @@ private theorem prime842 : Nat.Prime 1955924047937531218922519353326457268381973
   refine certifiedPrime 195592404793753121892251935332645726838197317269 2
     [(2, 2),
       (3, 1),
-      (16299367066146093491020994611053810569849776439, 1)] (by decide) ?_ (by decide +kernel)
+      (16299367066146093491020994611053810569849776439, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -7264,7 +7263,7 @@ private theorem prime843 : Nat.Prime 4530281018113382555108456084385160372213190
       (3, 1),
       (181, 1),
       (1670106246401, 1),
-      (124888146834923127998888172394279, 1)] (by decide) ?_ (by decide +kernel)
+      (124888146834923127998888172394279, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -7280,7 +7279,7 @@ private theorem prime844 : Nat.Prime 1004024557546570526931571805269112514274635
       (3, 4),
       (6613597, 1),
       (80057863, 1),
-      (117054361410387205292559796960656259, 1)] (by decide) ?_ (by decide +kernel)
+      (117054361410387205292559796960656259, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -7297,7 +7296,7 @@ private theorem prime845 : Nat.Prime 3148162546894972090418952378997590871215063
       (449, 1),
       (1066284229, 1),
       (3551524055456989, 1),
-      (3085828673023875977214413, 1)] (by decide) ?_ (by decide +kernel)
+      (3085828673023875977214413, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -7314,7 +7313,7 @@ private theorem prime846 : Nat.Prime 2385461692306690401117771162043712663683524
       (7, 1),
       (61, 1),
       (30829, 1),
-      (453028101811338255510845608438516037221319017189, 1)] (by decide) ?_ (by decide +kernel)
+      (453028101811338255510845608438516037221319017189, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -7328,7 +7327,7 @@ private theorem prime847 : Nat.Prime 1823615494772755308246775070138782296344509
   refine certifiedPrime 1823615494772755308246775070138782296344509264076357638013 2
     [(2, 2),
       (1934475610873341031759493, 1),
-      (235673104964794999102509444823571, 1)] (by decide) ?_ (by decide +kernel)
+      (235673104964794999102509444823571, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -7344,7 +7343,7 @@ private theorem prime848 : Nat.Prime 3484363925512764190972032324911284565652385
       (59, 1),
       (83, 1),
       (26953, 1),
-      (58198695138414520115991072890330781119905889741, 1)] (by decide) ?_ (by decide +kernel)
+      (58198695138414520115991072890330781119905889741, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -7361,7 +7360,7 @@ private theorem prime849 : Nat.Prime 3751795408308537633894998836548602509589630
     [(2, 1),
       (55243, 1),
       (5198483022196795817365764039101, 1),
-      (65321367305870270737471040928511, 1)] (by decide) ?_ (by decide +kernel)
+      (65321367305870270737471040928511, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -7377,7 +7376,7 @@ private theorem prime850 : Nat.Prime 1033963946954877552925499045704611103942928
       (55897, 1),
       (969341, 1),
       (375245056171, 1),
-      (195592404793753121892251935332645726838197317269, 1)] (by decide) ?_ (by decide +kernel)
+      (195592404793753121892251935332645726838197317269, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -7394,7 +7393,7 @@ private theorem prime851 : Nat.Prime 1100294228016180222753887259387857708609845
       (3, 1),
       (6553, 1),
       (7580761851821132322151801, 1),
-      (369151436539970226505892891586963633967855747, 1)] (by decide) ?_ (by decide +kernel)
+      (369151436539970226505892891586963633967855747, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -7411,7 +7410,7 @@ private theorem prime852 : Nat.Prime 2453424730475268883134631245574367133057858
       (463, 1),
       (462029388688934123, 1),
       (4819526943051205129867, 1),
-      (349952275242632738063642563975639, 1)] (by decide) ?_ (by decide +kernel)
+      (349952275242632738063642563975639, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -7430,7 +7429,7 @@ private theorem prime853 : Nat.Prime 1078470405133978278738401186878503775672006
       (6343849, 1),
       (373166929, 1),
       (18570113407955609790121253980766969, 1),
-      (26899416038986755257749065565718714137, 1)] (by decide) ?_ (by decide +kernel)
+      (26899416038986755257749065565718714137, 1)] ?_
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -7459,7 +7458,6 @@ private theorem reaches4 : ReachesFixed 4 := by
   refine reachesVia ?_ reaches2
   refine certifiedStep 4 2
     [(2, 2)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   subst qe
@@ -7475,7 +7473,6 @@ private theorem reaches6 : ReachesFixed 6 := by
   refine reachesVia ?_ reaches7
   refine certifiedStep 6 23
     [(2, 1), (3, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7489,7 +7486,6 @@ private theorem reaches9 : ReachesFixed 8 := by
   refine reachesVia ?_ reaches2
   refine certifiedStep 8 2
     [(2, 3)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   subst qe
@@ -7499,7 +7495,6 @@ private theorem reaches10 : ReachesFixed 9 := by
   refine reachesVia ?_ reaches3
   refine certifiedStep 9 3
     [(3, 2)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   subst qe
@@ -7509,7 +7504,6 @@ private theorem reaches12 : ReachesFixed 25 := by
   refine reachesVia ?_ reaches5
   refine certifiedStep 25 5
     [(5, 2)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   subst qe
@@ -7519,7 +7513,6 @@ private theorem reaches11 : ReachesFixed 10 := by
   refine reachesVia ?_ reaches12
   refine certifiedStep 10 25
     [(2, 1), (5, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7533,7 +7526,6 @@ private theorem reaches14 : ReachesFixed 12 := by
   refine reachesVia ?_ reaches7
   refine certifiedStep 12 23
     [(2, 2), (3, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7547,7 +7539,6 @@ private theorem reaches17 : ReachesFixed 27 := by
   refine reachesVia ?_ reaches3
   refine certifiedStep 27 3
     [(3, 3)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   subst qe
@@ -7557,7 +7548,6 @@ private theorem reaches16 : ReachesFixed 14 := by
   refine reachesVia ?_ reaches17
   refine certifiedStep 14 27
     [(2, 1), (7, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7571,7 +7561,6 @@ private theorem reaches21 : ReachesFixed 319 := by
   refine reachesVia ?_ reaches22
   refine certifiedStep 319 1129
     [(11, 1), (29, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7582,7 +7571,6 @@ private theorem reaches20 : ReachesFixed 57 := by
   refine reachesVia ?_ reaches21
   refine certifiedStep 57 319
     [(3, 1), (19, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7593,7 +7581,6 @@ private theorem reaches19 : ReachesFixed 35 := by
   refine reachesVia ?_ reaches20
   refine certifiedStep 35 57
     [(5, 1), (7, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7604,7 +7591,6 @@ private theorem reaches18 : ReachesFixed 15 := by
   refine reachesVia ?_ reaches19
   refine certifiedStep 15 35
     [(3, 1), (5, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7615,7 +7601,6 @@ private theorem reaches23 : ReachesFixed 16 := by
   refine reachesVia ?_ reaches2
   refine certifiedStep 16 2
     [(2, 4)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   subst qe
@@ -7628,7 +7613,6 @@ private theorem reaches25 : ReachesFixed 18 := by
   refine reachesVia ?_ reaches7
   refine certifiedStep 18 23
     [(2, 1), (3, 2)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7642,7 +7626,6 @@ private theorem reaches27 : ReachesFixed 20 := by
   refine reachesVia ?_ reaches12
   refine certifiedStep 20 25
     [(2, 2), (5, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7656,7 +7639,6 @@ private theorem reaches28 : ReachesFixed 21 := by
   refine reachesVia ?_ reaches29
   refine certifiedStep 21 37
     [(3, 1), (7, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7670,7 +7652,6 @@ private theorem reaches30 : ReachesFixed 22 := by
   refine reachesVia ?_ reaches31
   refine certifiedStep 22 211
     [(2, 1), (11, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7681,7 +7662,6 @@ private theorem reaches32 : ReachesFixed 24 := by
   refine reachesVia ?_ reaches7
   refine certifiedStep 24 23
     [(2, 3), (3, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7695,7 +7675,6 @@ private theorem reaches36 : ReachesFixed 753 := by
   refine reachesVia ?_ reaches37
   refine certifiedStep 753 3251
     [(3, 1), (251, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7706,7 +7685,6 @@ private theorem reaches35 : ReachesFixed 371 := by
   refine reachesVia ?_ reaches36
   refine certifiedStep 371 753
     [(7, 1), (53, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7717,7 +7695,6 @@ private theorem reaches34 : ReachesFixed 213 := by
   refine reachesVia ?_ reaches35
   refine certifiedStep 213 371
     [(3, 1), (71, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7728,7 +7705,6 @@ private theorem reaches33 : ReachesFixed 26 := by
   refine reachesVia ?_ reaches34
   refine certifiedStep 26 213
     [(2, 1), (13, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7739,7 +7715,6 @@ private theorem reaches38 : ReachesFixed 28 := by
   refine reachesVia ?_ reaches17
   refine certifiedStep 28 27
     [(2, 2), (7, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7756,7 +7731,6 @@ private theorem reaches41 : ReachesFixed 235 := by
   refine reachesVia ?_ reaches42
   refine certifiedStep 235 547
     [(5, 1), (47, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7767,7 +7741,6 @@ private theorem reaches40 : ReachesFixed 30 := by
   refine reachesVia ?_ reaches41
   refine certifiedStep 30 235
     [(2, 1), (3, 1), (5, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -7782,7 +7755,6 @@ private theorem reaches44 : ReachesFixed 32 := by
   refine reachesVia ?_ reaches2
   refine certifiedStep 32 2
     [(2, 5)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   subst qe
@@ -7795,7 +7767,6 @@ private theorem reaches45 : ReachesFixed 33 := by
   refine reachesVia ?_ reaches46
   refine certifiedStep 33 311
     [(3, 1), (11, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7809,7 +7780,6 @@ private theorem reaches51 : ReachesFixed 3783 := by
   refine reachesVia ?_ reaches52
   refine certifiedStep 3783 31397
     [(3, 1), (13, 1), (97, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -7821,7 +7791,6 @@ private theorem reaches50 : ReachesFixed 1743 := by
   refine reachesVia ?_ reaches51
   refine certifiedStep 1743 3783
     [(3, 1), (7, 1), (83, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -7833,7 +7802,6 @@ private theorem reaches49 : ReachesFixed 731 := by
   refine reachesVia ?_ reaches50
   refine certifiedStep 731 1743
     [(17, 1), (43, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7844,7 +7812,6 @@ private theorem reaches48 : ReachesFixed 217 := by
   refine reachesVia ?_ reaches49
   refine certifiedStep 217 731
     [(7, 1), (31, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7855,7 +7822,6 @@ private theorem reaches47 : ReachesFixed 34 := by
   refine reachesVia ?_ reaches48
   refine certifiedStep 34 217
     [(2, 1), (17, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7866,7 +7832,6 @@ private theorem reaches53 : ReachesFixed 36 := by
   refine reachesVia ?_ reaches7
   refine certifiedStep 36 23
     [(2, 2), (3, 2)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7880,7 +7845,6 @@ private theorem reaches55 : ReachesFixed 219 := by
   refine reachesVia ?_ reaches56
   refine certifiedStep 219 373
     [(3, 1), (73, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7891,7 +7855,6 @@ private theorem reaches54 : ReachesFixed 38 := by
   refine reachesVia ?_ reaches55
   refine certifiedStep 38 219
     [(2, 1), (19, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7905,7 +7868,6 @@ private theorem reaches57 : ReachesFixed 39 := by
   refine reachesVia ?_ reaches58
   refine certifiedStep 39 313
     [(3, 1), (13, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7916,7 +7878,6 @@ private theorem reaches59 : ReachesFixed 40 := by
   refine reachesVia ?_ reaches12
   refine certifiedStep 40 25
     [(2, 3), (5, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7933,7 +7894,6 @@ private theorem reaches62 : ReachesFixed 237 := by
   refine reachesVia ?_ reaches63
   refine certifiedStep 237 379
     [(3, 1), (79, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7944,7 +7904,6 @@ private theorem reaches61 : ReachesFixed 42 := by
   refine reachesVia ?_ reaches62
   refine certifiedStep 42 237
     [(2, 1), (3, 1), (7, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -7959,7 +7918,6 @@ private theorem reaches65 : ReachesFixed 44 := by
   refine reachesVia ?_ reaches31
   refine certifiedStep 44 211
     [(2, 2), (11, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7970,7 +7928,6 @@ private theorem reaches66 : ReachesFixed 45 := by
   refine reachesVia ?_ reaches19
   refine certifiedStep 45 35
     [(3, 2), (5, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7984,7 +7941,6 @@ private theorem reaches67 : ReachesFixed 46 := by
   refine reachesVia ?_ reaches68
   refine certifiedStep 46 223
     [(2, 1), (23, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -7998,7 +7954,6 @@ private theorem reaches70 : ReachesFixed 48 := by
   refine reachesVia ?_ reaches7
   refine certifiedStep 48 23
     [(2, 4), (3, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8009,7 +7964,6 @@ private theorem reaches71 : ReachesFixed 49 := by
   refine reachesVia ?_ reaches8
   refine certifiedStep 49 7
     [(7, 2)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   subst qe
@@ -8019,7 +7973,6 @@ private theorem reaches72 : ReachesFixed 50 := by
   refine reachesVia ?_ reaches12
   refine certifiedStep 50 25
     [(2, 1), (5, 2)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8033,7 +7986,6 @@ private theorem reaches73 : ReachesFixed 51 := by
   refine reachesVia ?_ reaches74
   refine certifiedStep 51 317
     [(3, 1), (17, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8044,7 +7996,6 @@ private theorem reaches75 : ReachesFixed 52 := by
   refine reachesVia ?_ reaches34
   refine certifiedStep 52 213
     [(2, 2), (13, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8058,7 +8009,6 @@ private theorem reaches77 : ReachesFixed 54 := by
   refine reachesVia ?_ reaches7
   refine certifiedStep 54 23
     [(2, 1), (3, 3)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8072,7 +8022,6 @@ private theorem reaches79 : ReachesFixed 511 := by
   refine reachesVia ?_ reaches80
   refine certifiedStep 511 773
     [(7, 1), (73, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8083,7 +8032,6 @@ private theorem reaches78 : ReachesFixed 55 := by
   refine reachesVia ?_ reaches79
   refine certifiedStep 55 511
     [(5, 1), (11, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8094,7 +8042,6 @@ private theorem reaches81 : ReachesFixed 56 := by
   refine reachesVia ?_ reaches17
   refine certifiedStep 56 27
     [(2, 3), (7, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8108,7 +8055,6 @@ private theorem reaches82 : ReachesFixed 58 := by
   refine reachesVia ?_ reaches83
   refine certifiedStep 58 229
     [(2, 1), (29, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8122,7 +8068,6 @@ private theorem reaches85 : ReachesFixed 60 := by
   refine reachesVia ?_ reaches41
   refine certifiedStep 60 235
     [(2, 2), (3, 1), (5, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -8140,7 +8085,6 @@ private theorem reaches89 : ReachesFixed 3711 := by
   refine reachesVia ?_ reaches90
   refine certifiedStep 3711 31237
     [(3, 1), (1237, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8151,7 +8095,6 @@ private theorem reaches88 : ReachesFixed 231 := by
   refine reachesVia ?_ reaches89
   refine certifiedStep 231 3711
     [(3, 1), (7, 1), (11, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -8163,7 +8106,6 @@ private theorem reaches87 : ReachesFixed 62 := by
   refine reachesVia ?_ reaches88
   refine certifiedStep 62 231
     [(2, 1), (31, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8174,7 +8116,6 @@ private theorem reaches91 : ReachesFixed 63 := by
   refine reachesVia ?_ reaches29
   refine certifiedStep 63 37
     [(3, 2), (7, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8185,7 +8126,6 @@ private theorem reaches92 : ReachesFixed 64 := by
   refine reachesVia ?_ reaches2
   refine certifiedStep 64 2
     [(2, 6)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   subst qe
@@ -8195,7 +8135,6 @@ private theorem reaches94 : ReachesFixed 513 := by
   refine reachesVia ?_ reaches21
   refine certifiedStep 513 319
     [(3, 3), (19, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8206,7 +8145,6 @@ private theorem reaches93 : ReachesFixed 65 := by
   refine reachesVia ?_ reaches94
   refine certifiedStep 65 513
     [(5, 1), (13, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8220,7 +8158,6 @@ private theorem reaches95 : ReachesFixed 66 := by
   refine reachesVia ?_ reaches96
   refine certifiedStep 66 2311
     [(2, 1), (3, 1), (11, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -8235,7 +8172,6 @@ private theorem reaches98 : ReachesFixed 68 := by
   refine reachesVia ?_ reaches48
   refine certifiedStep 68 217
     [(2, 2), (17, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8249,7 +8185,6 @@ private theorem reaches101 : ReachesFixed 1719 := by
   refine reachesVia ?_ reaches102
   refine certifiedStep 1719 3191
     [(3, 2), (191, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8260,7 +8195,6 @@ private theorem reaches100 : ReachesFixed 323 := by
   refine reachesVia ?_ reaches101
   refine certifiedStep 323 1719
     [(17, 1), (19, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8271,7 +8205,6 @@ private theorem reaches99 : ReachesFixed 69 := by
   refine reachesVia ?_ reaches100
   refine certifiedStep 69 323
     [(3, 1), (23, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8285,7 +8218,6 @@ private theorem reaches103 : ReachesFixed 70 := by
   refine reachesVia ?_ reaches104
   refine certifiedStep 70 257
     [(2, 1), (5, 1), (7, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -8300,7 +8232,6 @@ private theorem reaches106 : ReachesFixed 72 := by
   refine reachesVia ?_ reaches7
   refine certifiedStep 72 23
     [(2, 3), (3, 2)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8314,7 +8245,6 @@ private theorem reaches108 : ReachesFixed 74 := by
   refine reachesVia ?_ reaches62
   refine certifiedStep 74 237
     [(2, 1), (37, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8325,7 +8255,6 @@ private theorem reaches109 : ReachesFixed 75 := by
   refine reachesVia ?_ reaches19
   refine certifiedStep 75 35
     [(3, 1), (5, 2)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8336,7 +8265,6 @@ private theorem reaches110 : ReachesFixed 76 := by
   refine reachesVia ?_ reaches55
   refine certifiedStep 76 219
     [(2, 2), (19, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8347,7 +8275,6 @@ private theorem reaches112 : ReachesFixed 711 := by
   refine reachesVia ?_ reaches63
   refine certifiedStep 711 379
     [(3, 2), (79, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8358,7 +8285,6 @@ private theorem reaches111 : ReachesFixed 77 := by
   refine reachesVia ?_ reaches112
   refine certifiedStep 77 711
     [(7, 1), (11, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8372,7 +8298,6 @@ private theorem reaches114 : ReachesFixed 2313 := by
   refine reachesVia ?_ reaches115
   refine certifiedStep 2313 3257
     [(3, 2), (257, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8383,7 +8308,6 @@ private theorem reaches113 : ReachesFixed 78 := by
   refine reachesVia ?_ reaches114
   refine certifiedStep 78 2313
     [(2, 1), (3, 1), (13, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -8398,7 +8322,6 @@ private theorem reaches117 : ReachesFixed 80 := by
   refine reachesVia ?_ reaches12
   refine certifiedStep 80 25
     [(2, 4), (5, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8409,7 +8332,6 @@ private theorem reaches118 : ReachesFixed 81 := by
   refine reachesVia ?_ reaches3
   refine certifiedStep 81 3
     [(3, 4)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   subst qe
@@ -8422,7 +8344,6 @@ private theorem reaches119 : ReachesFixed 82 := by
   refine reachesVia ?_ reaches120
   refine certifiedStep 82 241
     [(2, 1), (41, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8436,7 +8357,6 @@ private theorem reaches122 : ReachesFixed 84 := by
   refine reachesVia ?_ reaches62
   refine certifiedStep 84 237
     [(2, 2), (3, 1), (7, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -8451,7 +8371,6 @@ private theorem reaches125 : ReachesFixed 1147 := by
   refine reachesVia ?_ reaches126
   refine certifiedStep 1147 3137
     [(31, 1), (37, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8462,7 +8381,6 @@ private theorem reaches124 : ReachesFixed 517 := by
   refine reachesVia ?_ reaches125
   refine certifiedStep 517 1147
     [(11, 1), (47, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8473,7 +8391,6 @@ private theorem reaches123 : ReachesFixed 85 := by
   refine reachesVia ?_ reaches124
   refine certifiedStep 85 517
     [(5, 1), (17, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8484,7 +8401,6 @@ private theorem reaches128 : ReachesFixed 243 := by
   refine reachesVia ?_ reaches3
   refine certifiedStep 243 3
     [(3, 5)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   subst qe
@@ -8494,7 +8410,6 @@ private theorem reaches127 : ReachesFixed 86 := by
   refine reachesVia ?_ reaches128
   refine certifiedStep 86 243
     [(2, 1), (43, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8508,7 +8423,6 @@ private theorem reaches131 : ReachesFixed 747 := by
   refine reachesVia ?_ reaches132
   refine certifiedStep 747 383
     [(3, 2), (83, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8519,7 +8433,6 @@ private theorem reaches130 : ReachesFixed 329 := by
   refine reachesVia ?_ reaches131
   refine certifiedStep 329 747
     [(7, 1), (47, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8530,7 +8443,6 @@ private theorem reaches129 : ReachesFixed 87 := by
   refine reachesVia ?_ reaches130
   refine certifiedStep 87 329
     [(3, 1), (29, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8541,7 +8453,6 @@ private theorem reaches133 : ReachesFixed 88 := by
   refine reachesVia ?_ reaches31
   refine certifiedStep 88 211
     [(2, 3), (11, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8555,7 +8466,6 @@ private theorem reaches135 : ReachesFixed 90 := by
   refine reachesVia ?_ reaches41
   refine certifiedStep 90 235
     [(2, 1), (3, 2), (5, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -8572,7 +8482,6 @@ private theorem reaches199 : ReachesFixed 11411114987101710928406607850377347880
     [(107847040513397827873840118687, 1),
       (850377567200679155367842350813, 1),
       (1244251161169920035204527600657, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -8588,7 +8497,6 @@ private theorem reaches198 : ReachesFixed 37471030070926758273751795408308537633
       (149871017, 1),
       (109284066078503773478806552213, 1),
       (505918977366451462492744295575683419544842867, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -8605,7 +8513,6 @@ private theorem reaches197 : ReachesFixed 37111377602843386191072352407404414920
       (7, 1),
       (47103007092675827, 1),
       (37517954083085376338949988365486025095896304034769627343880305594947, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -8624,7 +8531,6 @@ private theorem reaches196 : ReachesFixed 23777007831686902876993931823615494772
       (7760284338619, 1),
       (107235240740441492002547, 1),
       (3171505351939469845613713816728722245169549, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -8642,7 +8548,6 @@ private theorem reaches195 : ReachesFixed 73144311002942280161802227538872593878
     [(2377700783, 1),
       (168690287699393, 1),
       (1823615494772755308246775070138782296344509264076357638013, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -8657,7 +8562,6 @@ private theorem reaches194 : ReachesFixed 74040669103396394695487755292549904570
       (31, 1),
       (443, 1),
       (110029422801618022275388725938785770860984505361423267890134695829115143347, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -8672,7 +8576,6 @@ private theorem reaches193 : ReachesFixed 29245342473047526888313463124557436713
     [(7, 1),
       (4040669, 1),
       (103396394695487755292549904570461110394292861158825769113240674915633199, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -8685,7 +8588,6 @@ private theorem reaches192 : ReachesFixed 71149317183782797610904306121656646858
   refine certifiedStep 711493171837827976109043061216566468586779024171586416376904188147366561736593 2924534247304752688831346312455743671330578587040399531599203592694736777990917
     [(29, 1),
       (24534247304752688831346312455743671330578587040399531599203592694736777990917, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8701,7 +8603,6 @@ private theorem reaches191 : ReachesFixed 11421435287764386723701828136680564508
       (7183782797610904306121, 1),
       (656646858677902417158641, 1),
       (6376904188147366561736593, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -8720,7 +8621,6 @@ private theorem reaches190 : ReachesFixed 19166726647343811138793095338661047644
       (4352877643867, 1),
       (237018281366805645081658433, 1),
       (40115745158539472555058285496351, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -8740,7 +8640,6 @@ private theorem reaches189 : ReachesFixed 11373327263157929387954180473293444137
       (113879309, 1),
       (5338661047, 1),
       (6446950525467033462280948783625515888691, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -8761,7 +8660,6 @@ private theorem reaches188 : ReachesFixed 89312592610363971100402455754657052693
       (38795418047, 1),
       (329344413714411726833, 1),
       (58801814591719197237923, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -8779,7 +8677,6 @@ private theorem reaches187 : ReachesFixed 72913926996403386512461844857066099690
       (31259, 1),
       (2610363971, 1),
       (10040245575465705269315718052691125142746353346599139, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -8797,7 +8694,6 @@ private theorem reaches186 : ReachesFixed 47256349189898340429703164705717388917
       (2699, 1),
       (640338651246184485706609, 1),
       (9690288952062407859370823822027419, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -8817,7 +8713,6 @@ private theorem reaches185 : ReachesFixed 13547167173314816254689497209041895237
       (40429703, 1),
       (1647057173, 1),
       (889177985724431406826891477659793, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -8835,7 +8730,6 @@ private theorem reaches184 : ReachesFixed 37424323854616923066904011177711620437
       (547, 1),
       (167173, 1),
       (31481625468949720904189523789975908712150630248539183, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -8850,7 +8744,6 @@ private theorem reaches183 : ReachesFixed 37449601653691963276188001250040449478
     [(37, 1),
       (4243, 1),
       (23854616923066904011177711620437126636835243119410815149, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -8868,7 +8761,6 @@ private theorem reaches182 : ReachesFixed 33484363925512764190972032324911284565
       (6919632761, 1),
       (8800125004044947, 1),
       (843401652559423281056659, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -8885,7 +8777,6 @@ private theorem reaches181 : ReachesFixed 31359275329614877718748290924201561090
   refine certifiedStep 313592753296148777187482909242015610908714650422309632509153 334843639255127641909720323249112845656523850046923292501017
     [(3, 2),
       (34843639255127641909720323249112845656523850046923292501017, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8902,7 +8793,6 @@ private theorem reaches180 : ReachesFixed 32632697021992429581971166888324831614
       (29614877, 1),
       (7187482909, 1),
       (242015610908714650422309632509153, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -8924,7 +8814,6 @@ private theorem reaches179 : ReachesFixed 11158336112872252766433283933243473271
       (242958197, 1),
       (11668883248316143, 1),
       (264088262156762437, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -8945,7 +8834,6 @@ private theorem reaches178 : ReachesFixed 28165359142655144590581747102934768725
       (225276643, 1),
       (3283933243473271, 1),
       (6054373409182193, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -8962,7 +8850,6 @@ private theorem reaches177 : ReachesFixed 17146571402913711595566259131588994239
     [(281653, 1),
       (59142655144590581747, 1),
       (1029347687259810673861199, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -8974,7 +8861,6 @@ private theorem reaches176 : ReachesFixed 24917138495330971246264052370129020756
   refine reachesVia ?_ reaches177
   refine certifiedStep 2491713849533097124626405237012902075659352963953 17146571402913711595566259131588994239744667821409
     [(17, 1), (146571402913711595566259131588994239744667821409, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -8987,7 +8873,6 @@ private theorem reaches175 : ReachesFixed 43007178647754125939534437445118137650
     [(24917, 1),
       (13849533097, 1),
       (124626405237012902075659352963953, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -8999,7 +8884,6 @@ private theorem reaches174 : ReachesFixed 37191543181248296727205656141600686246
   refine reachesVia ?_ reaches175
   refine certifiedStep 37191543181248296727205656141600686246555808649 43007178647754125939534437445118137650230472397
     [(4300717, 1), (8647754125939534437445118137650230472397, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -9015,7 +8899,6 @@ private theorem reaches173 : ReachesFixed 41592968331707725172597443263882901217
       (1543181, 1),
       (2482967, 1),
       (27205656141600686246555808649, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -9034,7 +8917,6 @@ private theorem reaches172 : ReachesFixed 60078626574602365041577203989667200163
       (29683, 1),
       (31707725172597443, 1),
       (263882901217173677, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -9048,7 +8930,6 @@ private theorem reaches171 : ReachesFixed 33704437101348417591684536316245722387
   refine reachesVia ?_ reaches172
   refine certifiedStep 337044371013484175916845363162457223872767 600786265746023650415772039896672001633247
     [(6007, 1), (86265746023, 1), (650415772039896672001633247, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -9060,7 +8941,6 @@ private theorem reaches170 : ReachesFixed 11113311304045252775053608948737167161
   refine reachesVia ?_ reaches171
   refine certifiedStep 111133113040452527750536089487371671618301 337044371013484175916845363162457223872767
     [(3, 1), (37044371013484175916845363162457223872767, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -9075,7 +8955,6 @@ private theorem reaches169 : ReachesFixed 71573207257917075077617976125194061606
       (311, 1),
       (304045252775053, 1),
       (6089487371671618301, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -9093,7 +8972,6 @@ private theorem reaches168 : ReachesFixed 3633475251422759511700635779268162487 
       (25791707, 1),
       (50776179761, 1),
       (251940616069, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -9107,7 +8985,6 @@ private theorem reaches167 : ReachesFixed 323193203355131932947895730581350411 :
   refine reachesVia ?_ reaches168
   refine certifiedStep 323193203355131932947895730581350411 3633475251422759511700635779268162487
     [(3, 1), (63347525142275951, 1), (1700635779268162487, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -9123,7 +9000,6 @@ private theorem reaches166 : ReachesFixed 798313833059832182629523071925391 := b
       (193, 1),
       (20335513193, 1),
       (2947895730581350411, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -9137,7 +9013,6 @@ private theorem reaches165 : ReachesFixed 19797186041838357425713338412621 := by
   refine reachesVia ?_ reaches166
   refine certifiedStep 19797186041838357425713338412621 798313833059832182629523071925391
     [(79, 1), (83, 1), (1383305983, 1), (2182629523071925391, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -9154,7 +9029,6 @@ private theorem reaches164 : ReachesFixed 315031478278370974184371572211 := by
       (186041, 1),
       (8383574257, 1),
       (13338412621, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -9168,7 +9042,6 @@ private theorem reaches163 : ReachesFixed 115709686789654354888125228569 := by
   refine reachesVia ?_ reaches164
   refine certifiedStep 115709686789654354888125228569 315031478278370974184371572211
     [(31, 1), (50314782783709, 1), (74184371572211, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -9180,7 +9053,6 @@ private theorem reaches162 : ReachesFixed 75715199153821333128024674941 := by
   refine reachesVia ?_ reaches163
   refine certifiedStep 75715199153821333128024674941 115709686789654354888125228569
     [(115709686789, 1), (654354888125228569, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -9191,7 +9063,6 @@ private theorem reaches161 : ReachesFixed 3134421181786082892053206717 := by
   refine reachesVia ?_ reaches162
   refine certifiedStep 3134421181786082892053206717 75715199153821333128024674941
     [(7, 1), (571, 1), (51991, 1), (538213331, 1), (28024674941, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -9205,7 +9076,6 @@ private theorem reaches160 : ReachesFixed 31343374626164921848938423 := by
   refine reachesVia ?_ reaches161
   refine certifiedStep 31343374626164921848938423 3134421181786082892053206717
     [(3, 1), (13, 1), (4421, 1), (181786082892053206717, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -9223,7 +9093,6 @@ private theorem reaches159 : ReachesFixed 431251319245481559237309 := by
       (46261, 1),
       (64921, 1),
       (848938423, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -9238,7 +9107,6 @@ private theorem reaches158 : ReachesFixed 137674933167902648743559 := by
   refine reachesVia ?_ reaches159
   refine certifiedStep 137674933167902648743559 431251319245481559237309
     [(431251, 1), (319245481559237309, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -9249,7 +9117,6 @@ private theorem reaches157 : ReachesFixed 29292141725615916779419 := by
   refine reachesVia ?_ reaches158
   refine certifiedStep 29292141725615916779419 137674933167902648743559
     [(137, 1), (67493, 1), (3167902648743559, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -9261,7 +9128,6 @@ private theorem reaches156 : ReachesFixed 7231669691730466844339 := by
   refine reachesVia ?_ reaches157
   refine certifiedStep 7231669691730466844339 29292141725615916779419
     [(292921, 1), (4172561, 1), (5916779419, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -9273,7 +9139,6 @@ private theorem reaches155 : ReachesFixed 56627509560552923867 := by
   refine reachesVia ?_ reaches156
   refine certifiedStep 56627509560552923867 7231669691730466844339
     [(7, 1), (23, 1), (1669, 1), (6917, 1), (30466844339, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -9287,7 +9152,6 @@ private theorem reaches154 : ReachesFixed 31742715741254857303 := by
   refine reachesVia ?_ reaches155
   refine certifiedStep 31742715741254857303 56627509560552923867
     [(56627509, 1), (560552923867, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -9298,7 +9162,6 @@ private theorem reaches153 : ReachesFixed 1665622037676698019 := by
   refine reachesVia ?_ reaches154
   refine certifiedStep 1665622037676698019 31742715741254857303
     [(3, 2), (17, 1), (42715741, 1), (254857303, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -9311,7 +9174,6 @@ private theorem reaches152 : ReachesFixed 1278647733810375857 := by
   refine reachesVia ?_ reaches153
   refine certifiedStep 1278647733810375857 1665622037676698019
     [(166562203, 1), (7676698019, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -9322,7 +9184,6 @@ private theorem reaches151 : ReachesFixed 371325123869195203 := by
   refine reachesVia ?_ reaches152
   refine certifiedStep 371325123869195203 1278647733810375857
     [(127, 1), (86477, 1), (33810375857, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -9334,7 +9195,6 @@ private theorem reaches150 : ReachesFixed 319269241788861 := by
   refine reachesVia ?_ reaches151
   refine certifiedStep 319269241788861 371325123869195203
     [(3, 1), (7, 1), (13, 1), (251, 1), (23869, 1), (195203, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl | rfl
@@ -9349,7 +9209,6 @@ private theorem reaches149 : ReachesFixed 3293176308321 := by
   refine reachesVia ?_ reaches150
   refine certifiedStep 3293176308321 319269241788861
     [(3, 1), (19, 1), (269, 1), (2417, 1), (88861, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl | rfl
@@ -9363,7 +9222,6 @@ private theorem reaches148 : ReachesFixed 173977184859 := by
   refine reachesVia ?_ reaches149
   refine certifiedStep 173977184859 3293176308321
     [(3, 1), (29, 1), (317, 1), (6308321, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl | rfl
@@ -9376,7 +9234,6 @@ private theorem reaches147 : ReachesFixed 31245053039 := by
   refine reachesVia ?_ reaches148
   refine certifiedStep 31245053039 173977184859
     [(173, 1), (977, 1), (184859, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -9388,7 +9245,6 @@ private theorem reaches146 : ReachesFixed 3735159117 := by
   refine reachesVia ?_ reaches147
   refine certifiedStep 3735159117 31245053039
     [(3, 1), (1245053039, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -9399,7 +9255,6 @@ private theorem reaches145 : ReachesFixed 1129846623 := by
   refine reachesVia ?_ reaches146
   refine certifiedStep 1129846623 3735159117
     [(3, 1), (73, 1), (5159117, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -9411,7 +9266,6 @@ private theorem reaches144 : ReachesFixed 328312853 := by
   refine reachesVia ?_ reaches145
   refine certifiedStep 328312853 1129846623
     [(11, 1), (29846623, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -9422,7 +9276,6 @@ private theorem reaches143 : ReachesFixed 10912197 := by
   refine reachesVia ?_ reaches144
   refine certifiedStep 10912197 328312853
     [(3, 1), (283, 1), (12853, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -9434,7 +9287,6 @@ private theorem reaches142 : ReachesFixed 1329473 := by
   refine reachesVia ?_ reaches143
   refine certifiedStep 1329473 10912197
     [(109, 1), (12197, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -9445,7 +9297,6 @@ private theorem reaches141 : ReachesFixed 383149 := by
   refine reachesVia ?_ reaches142
   refine certifiedStep 383149 1329473
     [(13, 1), (29473, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -9456,7 +9307,6 @@ private theorem reaches140 : ReachesFixed 37101 := by
   refine reachesVia ?_ reaches141
   refine certifiedStep 37101 383149
     [(3, 1), (83, 1), (149, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -9468,7 +9318,6 @@ private theorem reaches139 : ReachesFixed 3737 := by
   refine reachesVia ?_ reaches140
   refine certifiedStep 3737 37101
     [(37, 1), (101, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -9479,7 +9328,6 @@ private theorem reaches138 : ReachesFixed 2331 := by
   refine reachesVia ?_ reaches139
   refine certifiedStep 2331 3737
     [(3, 2), (7, 1), (37, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl | rfl
@@ -9491,7 +9339,6 @@ private theorem reaches137 : ReachesFixed 713 := by
   refine reachesVia ?_ reaches138
   refine certifiedStep 713 2331
     [(23, 1), (31, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -9502,7 +9349,6 @@ private theorem reaches136 : ReachesFixed 91 := by
   refine reachesVia ?_ reaches137
   refine certifiedStep 91 713
     [(7, 1), (13, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -9513,7 +9359,6 @@ private theorem reaches201 : ReachesFixed 92 := by
   refine reachesVia ?_ reaches68
   refine certifiedStep 92 223
     [(2, 2), (23, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -9527,7 +9372,6 @@ private theorem reaches202 : ReachesFixed 93 := by
   refine reachesVia ?_ reaches203
   refine certifiedStep 93 331
     [(3, 1), (31, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -9541,7 +9385,6 @@ private theorem reaches205 : ReachesFixed 247 := by
   refine reachesVia ?_ reaches206
   refine certifiedStep 247 1319
     [(13, 1), (19, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -9552,7 +9395,6 @@ private theorem reaches204 : ReachesFixed 94 := by
   refine reachesVia ?_ reaches205
   refine certifiedStep 94 247
     [(2, 1), (47, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -9566,7 +9408,6 @@ private theorem reaches210 : ReachesFixed 19167 := by
   refine reachesVia ?_ reaches211
   refine certifiedStep 19167 36389
     [(3, 1), (6389, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -9577,7 +9418,6 @@ private theorem reaches209 : ReachesFixed 3173 := by
   refine reachesVia ?_ reaches210
   refine certifiedStep 3173 19167
     [(19, 1), (167, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -9588,7 +9428,6 @@ private theorem reaches208 : ReachesFixed 519 := by
   refine reachesVia ?_ reaches209
   refine certifiedStep 519 3173
     [(3, 1), (173, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -9599,7 +9438,6 @@ private theorem reaches207 : ReachesFixed 95 := by
   refine reachesVia ?_ reaches208
   refine certifiedStep 95 519
     [(5, 1), (19, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -9610,7 +9448,6 @@ private theorem reaches212 : ReachesFixed 96 := by
   refine reachesVia ?_ reaches7
   refine certifiedStep 96 23
     [(2, 5), (3, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -9624,7 +9461,6 @@ private theorem reaches214 : ReachesFixed 98 := by
   refine reachesVia ?_ reaches17
   refine certifiedStep 98 27
     [(2, 1), (7, 2)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -9635,7 +9471,6 @@ private theorem reaches215 : ReachesFixed 99 := by
   refine reachesVia ?_ reaches46
   refine certifiedStep 99 311
     [(3, 2), (11, 1)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl
@@ -9646,7 +9481,6 @@ private theorem reaches216 : ReachesFixed 100 := by
   refine reachesVia ?_ reaches12
   refine certifiedStep 100 25
     [(2, 2), (5, 2)] ?_
-    (by decide) (by decide) (by decide) (by decide +kernel)
   intro qe hqe
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hqe
   rcases hqe with rfl | rfl

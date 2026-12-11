@@ -16,6 +16,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Analysis.Convex.Join
 import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.RingTheory.RootsOfUnity.Complex
+set_option maxHeartbeats 10000000 in
+section
+set_option maxRecDepth 30000 in
+section
 
 section MO407222_Boxes
 
@@ -65,43 +69,6 @@ abbrev Pt := ℝ × ℝ
 
 def hexV : Fin 6 → Pt := ![⟨1,1⟩, ⟨2,-1⟩, ⟨1,-2⟩, ⟨-1,-1⟩, ⟨-2,1⟩, ⟨-1,2⟩]
 
-def hexPoly : Polygon Pt 6 := ⟨hexV⟩
-
-lemma hexV_injective : Function.Injective hexV := by
-  intro i j h
-  fin_cases i <;> fin_cases j <;> simp_all [hexV] <;> norm_num at h
-
-private lemma collinear_det_zero {a b c : Pt} (h : Collinear ℝ ({a,b,c} : Set Pt)) :
-    (b.1-a.1)*(c.2-a.2) - (b.2-a.2)*(c.1-a.1) = 0 := by
-  rw [collinear_iff_exists_forall_eq_smul_vadd] at h
-  obtain ⟨p₀, v, hv⟩ := h
-  obtain ⟨ra, ha⟩ := hv a (by simp)
-  obtain ⟨rb, hb⟩ := hv b (by simp)
-  obtain ⟨rc, hc⟩ := hv c (by simp)
-  have ha1 : a.1 = ra * v.1 + p₀.1 := by
-    simpa [Prod.smul_fst, smul_eq_mul] using congrArg Prod.fst ha
-  have ha2 : a.2 = ra * v.2 + p₀.2 := by
-    simpa [Prod.smul_snd, smul_eq_mul] using congrArg Prod.snd ha
-  have hb1 : b.1 = rb * v.1 + p₀.1 := by
-    simpa [Prod.smul_fst, smul_eq_mul] using congrArg Prod.fst hb
-  have hb2 : b.2 = rb * v.2 + p₀.2 := by
-    simpa [Prod.smul_snd, smul_eq_mul] using congrArg Prod.snd hb
-  have hc1 : c.1 = rc * v.1 + p₀.1 := by
-    simpa [Prod.smul_fst, smul_eq_mul] using congrArg Prod.fst hc
-  have hc2 : c.2 = rc * v.2 + p₀.2 := by
-    simpa [Prod.smul_snd, smul_eq_mul] using congrArg Prod.snd hc
-  rw [show b.1 - a.1 = (rb-ra) * v.1 from by rw [hb1, ha1]; ring,
-      show b.2 - a.2 = (rb-ra) * v.2 from by rw [hb2, ha2]; ring,
-      show c.1 - a.1 = (rc-ra) * v.1 from by rw [hc1, ha1]; ring,
-      show c.2 - a.2 = (rc-ra) * v.2 from by rw [hc2, ha2]; ring]
-  ring
-
-lemma hexV_genuine : ∀ i : Fin 6, ¬ Collinear ℝ
-    ({hexV i, hexV (finRotate 6 i), hexV (finRotate 6 (finRotate 6 i))} : Set Pt) := by
-  intro i
-  fin_cases i <;>
-    (intro h; have := collinear_det_zero h; simp [hexV] at this; norm_num at this)
-
 def hexReg : Set Pt := {p | |2*p.1 + p.2| ≤ 3 ∧ |p.1 + 2*p.2| ≤ 3 ∧ |p.1 - p.2| ≤ 3}
 
 def hexRegOpen : Set Pt := {p | |2*p.1 + p.2| < 3 ∧ |p.1 + 2*p.2| < 3 ∧ |p.1 - p.2| < 3}
@@ -134,177 +101,6 @@ theorem hexReg_convex : Convex ℝ hexReg := by
   rw [h]
   exact (h1.inter h2).inter h3
 
-theorem hexReg_closed : IsClosed hexReg := by
-  have h : hexReg = ({p : Pt | |2*p.1+p.2| ≤ 3} ∩ {p : Pt | |p.1+2*p.2| ≤ 3}) ∩
-      {p : Pt | |p.1-p.2| ≤ 3} := by
-    ext p; simp only [hexReg, mem_inter_iff, mem_ofPred_eq]; tauto
-  rw [h]
-  refine IsClosed.inter (IsClosed.inter ?_ ?_) ?_
-  · exact isClosed_le (by fun_prop) continuous_const
-  · exact isClosed_le (by fun_prop) continuous_const
-  · exact isClosed_le (by fun_prop) continuous_const
-
-private lemma abs_sub_le_add (a b : ℝ) : |a - b| ≤ |a| + |b| := by
-  simpa [sub_eq_add_neg] using abs_add_le a (-b)
-
-theorem hexReg_bounded : Bornology.IsBounded hexReg := by
-  refine (Metric.isBounded_closedBall (x := (0 : Pt)) (r := 3)).subset ?_
-  intro p hp
-  simp only [hexReg, mem_ofPred_eq] at hp
-  obtain ⟨h1, h2, h3⟩ := hp
-  have hx : |p.1| ≤ 2 := by
-    have e : 3*p.1 = (2*p.1+p.2) + (p.1-p.2) := by ring
-    have h3x : |3*p.1| ≤ 6 := by
-      rw [e]
-      calc |(2*p.1+p.2) + (p.1-p.2)| ≤ |2*p.1+p.2| + |p.1-p.2| := abs_add_le _ _
-        _ ≤ 6 := by linarith
-    have h3 : |3*p.1| = 3*|p.1| := by rw [abs_mul]; norm_num
-    rw [h3] at h3x; linarith
-  have hy : |p.2| ≤ 2 := by
-    have e : 3*p.2 = (p.1+2*p.2) - (p.1-p.2) := by ring
-    have h3y : |3*p.2| ≤ 6 := by
-      rw [e]
-      calc |(p.1+2*p.2) - (p.1-p.2)| ≤ |p.1+2*p.2| + |p.1-p.2| := abs_sub_le_add _ _
-        _ ≤ 6 := by linarith
-    have h3 : |3*p.2| = 3*|p.2| := by rw [abs_mul]; norm_num
-    rw [h3] at h3y; linarith
-  rw [Metric.mem_closedBall, Prod.dist_eq, Real.dist_eq, Real.dist_eq]
-  simp only [Prod.fst_zero, Prod.snd_zero, sub_zero, max_le_iff]
-  exact ⟨by linarith, by linarith⟩
-
-private lemma push_out {c : ℝ} (hc : 0 < c) {m n : ℝ} {S : Set Pt}
-    (hS : S ⊆ {q : Pt | |m*q.1 + n*q.2| ≤ c}) {p : Pt} (hint : p ∈ interior S)
-    {v : Pt} (hv : m*v.1 + n*v.2 = 1) (heq : |m*p.1 + n*p.2| = c) : False := by
-  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 isOpen_interior p hint
-  have hεpos : 0 < ε := hε
-  set K : ℝ := |v.1| + |v.2| + 1 with hK
-  have hKpos : 0 < K := by have a := abs_nonneg v.1; have b := abs_nonneg v.2; simp only [hK]; linarith
-  have hvK1 : |v.1| ≤ K := by simp only [hK]; linarith [abs_nonneg v.2]
-  have hvK2 : |v.2| ≤ K := by simp only [hK]; linarith [abs_nonneg v.1]
-  set δ : ℝ := ε / (2*K) with hδ
-  have hδpos : 0 < δ := by simp only [hδ]; positivity
-  have hδK : δ * K = ε/2 := by simp only [hδ]; field_simp
-  have key : ∀ s : ℝ, (s = 1 ∨ s = -1) → m*p.1 + n*p.2 = s*c → False := by
-    intro s hs hLc
-    have hsabs : |s| = 1 := by rcases hs with h | h <;> rw [h] <;> norm_num
-    set q : Pt := (p.1 + s*δ*v.1, p.2 + s*δ*v.2) with hq
-    have hmem : q ∈ Metric.ball p ε := by
-      rw [Metric.mem_ball, Prod.dist_eq, Real.dist_eq, Real.dist_eq]
-      have e1 : q.1 - p.1 = s*δ*v.1 := by simp only [hq]; ring
-      have e2 : q.2 - p.2 = s*δ*v.2 := by simp only [hq]; ring
-      rw [e1, e2]
-      refine max_lt ?_ ?_
-      · have hh : |s * δ * v.1| = δ * |v.1| := by
-          rw [abs_mul, abs_mul, hsabs, abs_of_pos hδpos]; ring
-        rw [hh]; nlinarith
-      · have hh : |s * δ * v.2| = δ * |v.2| := by
-          rw [abs_mul, abs_mul, hsabs, abs_of_pos hδpos]; ring
-        rw [hh]; nlinarith
-    have hb : |m*q.1 + n*q.2| ≤ c := hS (interior_subset (hball hmem))
-    have eL : m*q.1 + n*q.2 = (m*p.1 + n*p.2) + s*δ*(m*v.1 + n*v.2) := by
-      simp only [hq]; ring
-    rw [eL, hv, mul_one] at hb
-    rw [hLc, show s*c + s*δ = s*(c+δ) by ring, abs_mul,
-      abs_of_pos (by linarith : (0:ℝ) < c + δ), hsabs, one_mul] at hb
-    linarith
-  rcases abs_eq (le_of_lt hc) |>.1 heq with h | h
-  · exact key 1 (Or.inl rfl) (by simpa using h)
-  · exact key (-1) (Or.inr rfl) (by rw [h]; ring)
-
-theorem hexReg_interior : interior hexReg = hexRegOpen := by
-  apply Subset.antisymm
-  · intro p hp
-    have hpR : p ∈ hexReg := interior_subset hp
-    simp only [hexReg, mem_ofPred_eq] at hpR
-    obtain ⟨h1, h2, h3⟩ := hpR
-    refine ⟨?_, ?_, ?_⟩
-    · by_contra hlt
-      refine push_out (c := 3) (m := 2) (n := 1) (by norm_num) (S := hexReg) ?_ hp
-        (v := (1/2, 0)) (by norm_num) ?_
-      · intro q hq; simpa using hq.1
-      · simpa using (le_antisymm h1 (not_lt.1 hlt))
-    · by_contra hlt
-      refine push_out (c := 3) (m := 1) (n := 2) (by norm_num) (S := hexReg) ?_ hp
-        (v := (0, 1/2)) (by norm_num) ?_
-      · intro q hq; simpa using hq.2.1
-      · simpa using (le_antisymm h2 (not_lt.1 hlt))
-    · by_contra hlt
-      refine push_out (c := 3) (m := 1) (n := -1) (by norm_num) (S := hexReg) ?_ hp
-        (v := (1, 0)) (by norm_num) ?_
-      · intro q hq
-        have h' : |(1:ℝ)*q.1 + (-1)*q.2| ≤ 3 := by
-          rw [show (1:ℝ)*q.1 + (-1)*q.2 = q.1 - q.2 by ring]; exact hq.2.2
-        exact h'
-      · have h' : |(1:ℝ)*p.1 + (-1)*p.2| = 3 := by
-          rw [show (1:ℝ)*p.1 + (-1)*p.2 = p.1 - p.2 by ring]
-          exact le_antisymm h3 (not_lt.1 hlt)
-        exact h'
-  · intro p hp
-    simp only [hexRegOpen, mem_ofPred_eq] at hp
-    obtain ⟨h1, h2, h3⟩ := hp
-    set δ : ℝ := min (3 - |2*p.1+p.2|) (min (3 - |p.1+2*p.2|) (3 - |p.1-p.2|)) with hδdef
-    have hδ1 : 0 < 3 - |2*p.1+p.2| := by linarith
-    have hδ2 : 0 < 3 - |p.1+2*p.2| := by linarith
-    have hδ3 : 0 < 3 - |p.1-p.2| := by linarith
-    have hδ : 0 < δ := by simp only [hδdef]; exact lt_min hδ1 (lt_min hδ2 hδ3)
-    have hδA : δ ≤ 3 - |2*p.1+p.2| := by simp only [hδdef]; exact min_le_left _ _
-    have hδB : δ ≤ 3 - |p.1+2*p.2| := by
-      simp only [hδdef]; exact le_trans (min_le_right _ _) (min_le_left _ _)
-    have hδC : δ ≤ 3 - |p.1-p.2| := by
-      simp only [hδdef]; exact le_trans (min_le_right _ _) (min_le_right _ _)
-    have hsub : Metric.ball p (δ/3) ⊆ hexReg := by
-      intro q hq
-      simp only [hexReg, mem_ofPred_eq]
-      have hd : max |q.1 - p.1| |q.2 - p.2| < δ/3 := by
-        simpa [Metric.mem_ball, Prod.dist_eq, Real.dist_eq] using hq
-      have hd1 : |q.1 - p.1| < δ/3 := lt_of_le_of_lt (le_max_left _ _) hd
-      have hd2 : |q.2 - p.2| < δ/3 := lt_of_le_of_lt (le_max_right _ _) hd
-      refine ⟨?_, ?_, ?_⟩
-      · have e : 2*q.1 + q.2 = (2*p.1+p.2) + (2*(q.1-p.1) + (q.2-p.2)) := by ring
-        rw [e]
-        calc |(2*p.1+p.2) + (2*(q.1-p.1) + (q.2-p.2))|
-            ≤ |2*p.1+p.2| + |2*(q.1-p.1) + (q.2-p.2)| := abs_add_le _ _
-          _ ≤ |2*p.1+p.2| + (2*|q.1-p.1| + |q.2-p.2|) := by
-              have h2' : |2*(q.1-p.1) + (q.2-p.2)| ≤ 2*|q.1-p.1| + |q.2-p.2| := by
-                refine (abs_add_le _ _).trans (le_of_eq ?_)
-                rw [abs_mul]; norm_num
-              linarith
-          _ ≤ |2*p.1+p.2| + δ := by linarith
-          _ ≤ 3 := by linarith
-      · have e : q.1 + 2*q.2 = (p.1+2*p.2) + ((q.1-p.1) + 2*(q.2-p.2)) := by ring
-        rw [e]
-        calc |(p.1+2*p.2) + ((q.1-p.1) + 2*(q.2-p.2))|
-            ≤ |p.1+2*p.2| + |(q.1-p.1) + 2*(q.2-p.2)| := abs_add_le _ _
-          _ ≤ |p.1+2*p.2| + (|q.1-p.1| + 2*|q.2-p.2|) := by
-              have h2' : |(q.1-p.1) + 2*(q.2-p.2)| ≤ |q.1-p.1| + 2*|q.2-p.2| := by
-                refine (abs_add_le _ _).trans (le_of_eq ?_)
-                rw [abs_mul]; norm_num
-              linarith
-          _ ≤ |p.1+2*p.2| + δ := by linarith
-          _ ≤ 3 := by linarith
-      · have e : q.1 - q.2 = (p.1-p.2) + ((q.1-p.1) - (q.2-p.2)) := by ring
-        rw [e]
-        calc |(p.1-p.2) + ((q.1-p.1) - (q.2-p.2))|
-            ≤ |p.1-p.2| + |(q.1-p.1) - (q.2-p.2)| := abs_add_le _ _
-          _ ≤ |p.1-p.2| + (|q.1-p.1| + |q.2-p.2|) := by
-              have := abs_sub_le_add (q.1-p.1) (q.2-p.2); linarith
-          _ ≤ |p.1-p.2| + δ := by linarith
-          _ ≤ 3 := by linarith
-    exact mem_interior_iff_mem_nhds.mpr
-      (Filter.mem_of_superset (Metric.ball_mem_nhds p (by linarith)) hsub)
-
-theorem hexReg_frontier : frontier hexReg = hexReg \ hexRegOpen := by
-  rw [frontier, hexReg_closed.closure_eq, hexReg_interior]
-
-theorem hexReg_zero_mem_interior : (0 : Pt) ∈ interior hexReg := by
-  rw [hexReg_interior]
-  simp only [hexRegOpen, mem_ofPred_eq]
-  norm_num
-
-theorem hexReg_closure_interior : closure (interior hexReg) = hexReg := by
-  rw [hexReg_convex.closure_interior_eq_closure_of_nonempty_interior ⟨0, hexReg_zero_mem_interior⟩,
-    hexReg_closed.closure_eq]
-
 theorem windowBox_convex : Convex ℝ (windowBox 1 : Set Pt) := convex_Icc _ _
 
 theorem windowBox_interior_nonempty : (interior (windowBox 1 : Set Pt)).Nonempty := by
@@ -327,39 +123,6 @@ theorem windowBox_bounded : Bornology.IsBounded (windowBox 1 : Set Pt) := by
   rw [Metric.mem_closedBall, Prod.dist_eq, Real.dist_eq, Real.dist_eq]
   simp only [Prod.fst_zero, Prod.snd_zero, sub_zero, max_le_iff]
   refine ⟨?_, ?_⟩ <;> rw [abs_le] <;> constructor <;> linarith [hp.1.1, hp.1.2, hp.2.1, hp.2.2]
-
-theorem hexReg_closedDisk : Nonempty (hexReg ≃ₜ ↥(windowBox 1)) := by
-  obtain ⟨e, -, h2, -⟩ := exists_homeomorph_image_eq (s := hexReg) (t := (windowBox 1 : Set Pt))
-    hexReg_convex ⟨0, hexReg_zero_mem_interior⟩
-    ((NormedSpace.isVonNBounded_iff ℝ).mpr hexReg_bounded)
-    windowBox_convex windowBox_interior_nonempty
-    ((NormedSpace.isVonNBounded_iff ℝ).mpr windowBox_bounded)
-  have himg : e '' hexReg = (windowBox 1 : Set Pt) := by
-    have h := h2
-    simp only [windowBox] at h ⊢
-    rwa [hexReg_closed.closure_eq, isClosed_Icc.closure_eq] at h
-  have hf : ∀ x : ↥hexReg, e (x : Pt) ∈ (windowBox 1 : Set Pt) := by
-    intro x
-    rw [← himg]
-    exact mem_image_of_mem e x.2
-  have hg : ∀ y : ↥(windowBox 1), e.symm (y : Pt) ∈ hexReg := by
-    intro y
-    have hy : (y : Pt) ∈ e '' hexReg := by rw [himg]; exact y.2
-    obtain ⟨x, hx, hxe⟩ := hy
-    rw [← hxe]
-    simpa using hx
-  refine ⟨{ toFun := fun x => ⟨e x, hf x⟩
-            invFun := fun y => ⟨e.symm y, hg y⟩
-            left_inv := fun x => Subtype.ext (by simp)
-            right_inv := fun y => Subtype.ext (by simp)
-            continuous_toFun := Continuous.subtype_mk
-              (e.continuous.comp continuous_subtype_val) hf
-            continuous_invFun := Continuous.subtype_mk
-              (e.symm.continuous.comp continuous_subtype_val) hg }⟩
-
-lemma finRotate_six : ∀ i : Fin 6, finRotate 6 i = i + 1 := by decide
-
-lemma hexV_rot (i : Fin 6) : hexV (finRotate 6 i) = hexV (i + 1) := by rw [finRotate_six]
 
 lemma mem_segment_iff (a b p : Pt) :
     p ∈ segment ℝ a b ↔ ∃ t ∈ Icc (0:ℝ) 1, (1-t) • a + t • b = p := by
@@ -472,1154 +235,6 @@ lemma frontier_subset_edges :
       refine ⟨p.1 + 2, ⟨by linarith, by linarith⟩, ?_⟩
       ext <;> simp [hexV, smul_eq_mul] <;> linarith
 
-theorem hexReg_boundary : frontier hexReg = hexPoly.boundary ℝ := by
-  rw [hexReg_frontier]
-  apply Subset.antisymm
-  · intro p hp
-    have h := frontier_subset_edges hp
-    simpa only [mem_iUnion, Polygon.boundary, Polygon.edgeSet, hexPoly,
-      affineSegment_eq_segment, hexV_rot] using h
-  · intro p hp
-    simp only [mem_iUnion, Polygon.boundary, Polygon.edgeSet, hexPoly,
-      affineSegment_eq_segment, hexV_rot] at hp
-    obtain ⟨i, hi⟩ := hp
-    exact edge_subset_frontier i hi
-
-def hexTile : Tile where
-  sideCount := 6
-  atLeastThree := by norm_num
-  polygon := hexPoly
-  distinctCorners := hexV_injective
-  genuineCorners := hexV_genuine
-  region := hexReg
-  closedDisk := hexReg_closedDisk
-  regularRegion := hexReg_closure_interior
-  boundaryEq := hexReg_boundary
-
-def dodecVq : Fin 12 → ℚ × ℚ :=
-  ![(-5/4,-1/2), (-1/2,-5/4), (1/2,-7/4), (5/4,-7/4), (7/4,-5/4), (7/4,-1/2),
-    (5/4,1/2), (1/2,5/4), (-1/2,7/4), (-5/4,7/4), (-7/4,5/4), (-7/4,1/2)]
-
-def dodecV (i : Fin 12) : Pt := ((dodecVq i).1, (dodecVq i).2)
-
-def dodecPoly : Polygon Pt 12 := ⟨dodecV⟩
-
-lemma dodecVq_injective : Function.Injective dodecVq := by
-  intro i j h
-  fin_cases i <;> fin_cases j <;> simp_all [dodecVq] <;> norm_num at h
-
-lemma dodecV_injective : Function.Injective dodecV := by
-  intro i j h
-  have h1 : (dodecVq i).1 = (dodecVq j).1 := by
-    have hh := congrArg Prod.fst h
-    simp only [dodecV] at hh
-    exact_mod_cast hh
-  have h2 : (dodecVq i).2 = (dodecVq j).2 := by
-    have hh := congrArg Prod.snd h
-    simp only [dodecV] at hh
-    exact_mod_cast hh
-  exact dodecVq_injective (Prod.ext h1 h2)
-
-lemma finRotate_twelve : ∀ i : Fin 12, finRotate 12 i = i + 1 := by decide
-
-lemma dodecV_rot (i : Fin 12) : dodecV (finRotate 12 i) = dodecV (i + 1) := by
-  rw [finRotate_twelve]
-
-lemma dodecV_genuine : ∀ i : Fin 12, ¬ Collinear ℝ
-    ({dodecV i, dodecV (finRotate 12 i), dodecV (finRotate 12 (finRotate 12 i))} : Set Pt) := by
-  intro i
-  fin_cases i <;>
-    (intro h; have := collinear_det_zero h; simp [dodecV, dodecVq] at this; norm_num at this)
-
-def dodecReg : Set Pt := {p | |2*p.1 + p.2| ≤ 3 ∧ |p.1 + 2*p.2| ≤ 3 ∧ |p.1 - p.2| ≤ 3 ∧
-  |p.1| ≤ 7/4 ∧ |p.2| ≤ 7/4 ∧ |p.1 + p.2| ≤ 7/4}
-
-def dodecOpen : Set Pt := {p | |2*p.1 + p.2| < 3 ∧ |p.1 + 2*p.2| < 3 ∧ |p.1 - p.2| < 3 ∧
-  |p.1| < 7/4 ∧ |p.2| < 7/4 ∧ |p.1 + p.2| < 7/4}
-
-theorem dodecReg_convex : Convex ℝ dodecReg := by
-  intro p hp q hq s t hs ht hst
-  simp only [dodecReg, mem_ofPred_eq] at hp hq ⊢
-  obtain ⟨hp1, hp2, hp3, hp4, hp5, hp6⟩ := hp
-  obtain ⟨hq1, hq2, hq3, hq4, hq5, hq6⟩ := hq
-  have hsp : ∀ x : ℝ, s * |x| = |s * x| := by
-    intro x; rw [abs_mul, abs_of_nonneg hs]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · have e : 2*(s • p + t • q).1 + (s • p + t • q).2 = s*(2*p.1+p.2) + t*(2*q.1+q.2) := by
-      simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]; ring
-    rw [e]
-    calc |s*(2*p.1+p.2) + t*(2*q.1+q.2)|
-        ≤ |s*(2*p.1+p.2)| + |t*(2*q.1+q.2)| := abs_add_le _ _
-      _ = s * |2*p.1+p.2| + t * |2*q.1+q.2| := by
-          rw [abs_mul, abs_mul, abs_of_nonneg hs, abs_of_nonneg ht]
-      _ ≤ s * 3 + t * 3 := by
-          apply add_le_add
-          · exact mul_le_mul_of_nonneg_left hp1 hs
-          · exact mul_le_mul_of_nonneg_left hq1 ht
-      _ = 3 := by rw [← add_mul, hst, one_mul]
-  · have e : (s • p + t • q).1 + 2*(s • p + t • q).2 = s*(p.1+2*p.2) + t*(q.1+2*q.2) := by
-      simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]; ring
-    rw [e]
-    calc |s*(p.1+2*p.2) + t*(q.1+2*q.2)|
-        ≤ |s*(p.1+2*p.2)| + |t*(q.1+2*q.2)| := abs_add_le _ _
-      _ = s * |p.1+2*p.2| + t * |q.1+2*q.2| := by
-          rw [abs_mul, abs_mul, abs_of_nonneg hs, abs_of_nonneg ht]
-      _ ≤ s * 3 + t * 3 := by
-          apply add_le_add
-          · exact mul_le_mul_of_nonneg_left hp2 hs
-          · exact mul_le_mul_of_nonneg_left hq2 ht
-      _ = 3 := by rw [← add_mul, hst, one_mul]
-  · have e : (s • p + t • q).1 - (s • p + t • q).2 = s*(p.1-p.2) + t*(q.1-q.2) := by
-      simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]; ring
-    rw [e]
-    calc |s*(p.1-p.2) + t*(q.1-q.2)|
-        ≤ |s*(p.1-p.2)| + |t*(q.1-q.2)| := abs_add_le _ _
-      _ = s * |p.1-p.2| + t * |q.1-q.2| := by
-          rw [abs_mul, abs_mul, abs_of_nonneg hs, abs_of_nonneg ht]
-      _ ≤ s * 3 + t * 3 := by
-          apply add_le_add
-          · exact mul_le_mul_of_nonneg_left hp3 hs
-          · exact mul_le_mul_of_nonneg_left hq3 ht
-      _ = 3 := by rw [← add_mul, hst, one_mul]
-  · have e : (s • p + t • q).1 = s*(p.1) + t*(q.1) := by
-      simp only [Prod.fst_add, Prod.smul_fst, smul_eq_mul]
-    rw [e]
-    calc |s*(p.1) + t*(q.1)|
-        ≤ |s*(p.1)| + |t*(q.1)| := abs_add_le _ _
-      _ = s * |p.1| + t * |q.1| := by
-          rw [abs_mul, abs_mul, abs_of_nonneg hs, abs_of_nonneg ht]
-      _ ≤ s * (7/4) + t * (7/4) := by
-          apply add_le_add
-          · exact mul_le_mul_of_nonneg_left hp4 hs
-          · exact mul_le_mul_of_nonneg_left hq4 ht
-      _ = 7/4 := by rw [← add_mul, hst, one_mul]
-  · have e : (s • p + t • q).2 = s*(p.2) + t*(q.2) := by
-      simp only [Prod.snd_add, Prod.smul_snd, smul_eq_mul]
-    rw [e]
-    calc |s*(p.2) + t*(q.2)|
-        ≤ |s*(p.2)| + |t*(q.2)| := abs_add_le _ _
-      _ = s * |p.2| + t * |q.2| := by
-          rw [abs_mul, abs_mul, abs_of_nonneg hs, abs_of_nonneg ht]
-      _ ≤ s * (7/4) + t * (7/4) := by
-          apply add_le_add
-          · exact mul_le_mul_of_nonneg_left hp5 hs
-          · exact mul_le_mul_of_nonneg_left hq5 ht
-      _ = 7/4 := by rw [← add_mul, hst, one_mul]
-  · have e : (s • p + t • q).1 + (s • p + t • q).2 = s*(p.1+p.2) + t*(q.1+q.2) := by
-      simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]; ring
-    rw [e]
-    calc |s*(p.1+p.2) + t*(q.1+q.2)|
-        ≤ |s*(p.1+p.2)| + |t*(q.1+q.2)| := abs_add_le _ _
-      _ = s * |p.1+p.2| + t * |q.1+q.2| := by
-          rw [abs_mul, abs_mul, abs_of_nonneg hs, abs_of_nonneg ht]
-      _ ≤ s * (7/4) + t * (7/4) := by
-          apply add_le_add
-          · exact mul_le_mul_of_nonneg_left hp6 hs
-          · exact mul_le_mul_of_nonneg_left hq6 ht
-      _ = 7/4 := by rw [← add_mul, hst, one_mul]
-
-theorem dodecReg_closed : IsClosed dodecReg := by
-  have hcont : Continuous fun p : Pt =>
-      (|2*p.1+p.2|, |p.1+2*p.2|, |p.1-p.2|, |p.1|, |p.2|, |p.1+p.2|) := by fun_prop
-  have h : dodecReg = (fun p : Pt =>
-      (|2*p.1+p.2|, |p.1+2*p.2|, |p.1-p.2|, |p.1|, |p.2|, |p.1+p.2|)) ⁻¹'
-      Set.Iic (3, 3, 3, 7/4, 7/4, 7/4) := by
-    ext p
-    simp only [dodecReg, mem_ofPred_eq, mem_preimage, mem_Iic, Prod.le_def]
-  rw [h]
-  exact isClosed_Iic.preimage hcont
-
-theorem dodecReg_bounded : Bornology.IsBounded dodecReg := by
-  refine (Metric.isBounded_closedBall (x := (0 : Pt)) (r := 7/4)).subset ?_
-  intro p hp
-  simp only [dodecReg, mem_ofPred_eq] at hp
-  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hp
-  obtain ⟨h4a, h4b⟩ := abs_le.1 h4
-  obtain ⟨h5a, h5b⟩ := abs_le.1 h5
-  rw [Metric.mem_closedBall, Prod.dist_eq, Real.dist_eq, Real.dist_eq]
-  simp only [Prod.fst_zero, Prod.snd_zero, sub_zero, max_le_iff]
-  exact ⟨by linarith, by linarith⟩
-
-private lemma shift_bound {m n δ : ℝ} (hmn : |m| + |n| ≤ 3) {a b : ℝ}
-    (ha : |a| < δ/3) (hb : |b| < δ/3) (hδ : 0 ≤ δ) : |m*a + n*b| ≤ δ := by
-  have h1 : |m*a| ≤ |m| * (δ/3) := by
-    rw [abs_mul]; exact mul_le_mul_of_nonneg_left (le_of_lt ha) (abs_nonneg m)
-  have h2 : |n*b| ≤ |n| * (δ/3) := by
-    rw [abs_mul]; exact mul_le_mul_of_nonneg_left (le_of_lt hb) (abs_nonneg n)
-  calc |m*a + n*b| ≤ |m*a| + |n*b| := abs_add_le _ _
-    _ ≤ |m| * (δ/3) + |n| * (δ/3) := add_le_add h1 h2
-    _ = (|m|+|n|) * (δ/3) := by ring
-    _ ≤ 3 * (δ/3) := by
-        apply mul_le_mul_of_nonneg_right hmn; linarith
-    _ = δ := by ring
-
-theorem dodecReg_interior : interior dodecReg = dodecOpen := by
-  apply Subset.antisymm
-  · intro p hp
-    have hpR : p ∈ dodecReg := interior_subset hp
-    simp only [dodecReg, mem_ofPred_eq] at hpR
-    obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hpR
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-    · by_contra hlt
-      refine push_out (c := 3) (m := 2) (n := 1) (by norm_num) (S := dodecReg) ?_ hp
-        (v := (1/2, 0)) (by norm_num) ?_
-      · intro q hq; simpa using hq.1
-      · simpa using (le_antisymm h1 (not_lt.1 hlt))
-    · by_contra hlt
-      refine push_out (c := 3) (m := 1) (n := 2) (by norm_num) (S := dodecReg) ?_ hp
-        (v := (0, 1/2)) (by norm_num) ?_
-      · intro q hq; simpa using hq.2.1
-      · simpa using (le_antisymm h2 (not_lt.1 hlt))
-    · by_contra hlt
-      refine push_out (c := 3) (m := 1) (n := -1) (by norm_num) (S := dodecReg) ?_ hp
-        (v := (1, 0)) (by norm_num) ?_
-      · intro q hq
-        have h' : |(1:ℝ)*q.1 + (-1)*q.2| ≤ 3 := by
-          rw [show (1:ℝ)*q.1 + (-1)*q.2 = q.1 - q.2 by ring]; exact hq.2.2.1
-        exact h'
-      · have h' : |(1:ℝ)*p.1 + (-1)*p.2| = 3 := by
-          rw [show (1:ℝ)*p.1 + (-1)*p.2 = p.1 - p.2 by ring]
-          exact le_antisymm h3 (not_lt.1 hlt)
-        exact h'
-    · by_contra hlt
-      refine push_out (c := 7/4) (m := 1) (n := 0) (by norm_num) (S := dodecReg) ?_ hp
-        (v := (1, 0)) (by norm_num) ?_
-      · intro q hq; simpa using hq.2.2.2.1
-      · simpa using (le_antisymm h4 (not_lt.1 hlt))
-    · by_contra hlt
-      refine push_out (c := 7/4) (m := 0) (n := 1) (by norm_num) (S := dodecReg) ?_ hp
-        (v := (0, 1)) (by norm_num) ?_
-      · intro q hq; simpa using hq.2.2.2.2.1
-      · simpa using (le_antisymm h5 (not_lt.1 hlt))
-    · by_contra hlt
-      refine push_out (c := 7/4) (m := 1) (n := 1) (by norm_num) (S := dodecReg) ?_ hp
-        (v := (1, 0)) (by norm_num) ?_
-      · intro q hq; simpa using hq.2.2.2.2.2
-      · simpa using (le_antisymm h6 (not_lt.1 hlt))
-  · intro p hp
-    simp only [dodecOpen, mem_ofPred_eq] at hp
-    obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hp
-    set δ : ℝ := min (3 - |2*p.1+p.2|) (min (3 - |p.1+2*p.2|)
-      (min (3 - |p.1-p.2|) (min (7/4 - |p.1|) (min (7/4 - |p.2|) (7/4 - |p.1+p.2|)))))
-      with hδdef
-    have hδ1 : 0 < 3 - |2*p.1+p.2| := by linarith
-    have hδ2 : 0 < 3 - |p.1+2*p.2| := by linarith
-    have hδ3 : 0 < 3 - |p.1-p.2| := by linarith
-    have hδ4 : 0 < 7/4 - |p.1| := by linarith
-    have hδ5 : 0 < 7/4 - |p.2| := by linarith
-    have hδ6 : 0 < 7/4 - |p.1+p.2| := by linarith
-    have hδ : 0 < δ := by
-      simp only [hδdef]
-      exact lt_min hδ1 (lt_min hδ2 (lt_min hδ3 (lt_min hδ4 (lt_min hδ5 hδ6))))
-    have hδA : δ ≤ 3 - |2*p.1+p.2| := by simp only [hδdef]; exact min_le_left _ _
-    have hδB : δ ≤ 3 - |p.1+2*p.2| := by
-      simp only [hδdef]; exact le_trans (min_le_right _ _) (min_le_left _ _)
-    have hδC : δ ≤ 3 - |p.1-p.2| := by
-      simp only [hδdef]
-      exact le_trans (min_le_right _ _) (le_trans (min_le_right _ _) (min_le_left _ _))
-    have hδD : δ ≤ 7/4 - |p.1| := by
-      simp only [hδdef]
-      exact le_trans (min_le_right _ _) (le_trans (min_le_right _ _)
-        (le_trans (min_le_right _ _) (min_le_left _ _)))
-    have hδE : δ ≤ 7/4 - |p.2| := by
-      simp only [hδdef]
-      exact le_trans (min_le_right _ _) (le_trans (min_le_right _ _)
-        (le_trans (min_le_right _ _) (le_trans (min_le_right _ _) (min_le_left _ _))))
-    have hδF : δ ≤ 7/4 - |p.1+p.2| := by
-      simp only [hδdef]
-      exact le_trans (min_le_right _ _) (le_trans (min_le_right _ _)
-        (le_trans (min_le_right _ _) (le_trans (min_le_right _ _) (min_le_right _ _))))
-    have hsub : Metric.ball p (δ/3) ⊆ dodecReg := by
-      intro q hq
-      simp only [dodecReg, mem_ofPred_eq]
-      have hd : max |q.1 - p.1| |q.2 - p.2| < δ/3 := by
-        simpa [Metric.mem_ball, Prod.dist_eq, Real.dist_eq] using hq
-      have hd1 : |q.1 - p.1| < δ/3 := lt_of_le_of_lt (le_max_left _ _) hd
-      have hd2 : |q.2 - p.2| < δ/3 := lt_of_le_of_lt (le_max_right _ _) hd
-      have s21 : |2*(q.1-p.1) + 1*(q.2-p.2)| ≤ δ := shift_bound (by norm_num) hd1 hd2 hδ.le
-      have s12 : |1*(q.1-p.1) + 2*(q.2-p.2)| ≤ δ := shift_bound (by norm_num) hd1 hd2 hδ.le
-      have s1m1 : |1*(q.1-p.1) + (-1)*(q.2-p.2)| ≤ δ := shift_bound (by norm_num) hd1 hd2 hδ.le
-      have s10 : |1*(q.1-p.1) + 0*(q.2-p.2)| ≤ δ := shift_bound (by norm_num) hd1 hd2 hδ.le
-      have s01 : |0*(q.1-p.1) + 1*(q.2-p.2)| ≤ δ := shift_bound (by norm_num) hd1 hd2 hδ.le
-      have s11 : |1*(q.1-p.1) + 1*(q.2-p.2)| ≤ δ := shift_bound (by norm_num) hd1 hd2 hδ.le
-      refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-      · have e : 2*q.1 + q.2 = (2*p.1+p.2) + (2*(q.1-p.1) + 1*(q.2-p.2)) := by ring
-        rw [e]
-        calc |(2*p.1+p.2) + (2*(q.1-p.1) + 1*(q.2-p.2))|
-            ≤ |2*p.1+p.2| + |2*(q.1-p.1) + 1*(q.2-p.2)| := abs_add_le _ _
-          _ ≤ |2*p.1+p.2| + δ := by linarith
-          _ ≤ 3 := by linarith
-      · have e : q.1 + 2*q.2 = (p.1+2*p.2) + (1*(q.1-p.1) + 2*(q.2-p.2)) := by ring
-        rw [e]
-        calc |(p.1+2*p.2) + (1*(q.1-p.1) + 2*(q.2-p.2))|
-            ≤ |p.1+2*p.2| + |1*(q.1-p.1) + 2*(q.2-p.2)| := abs_add_le _ _
-          _ ≤ |p.1+2*p.2| + δ := by linarith
-          _ ≤ 3 := by linarith
-      · have e : q.1 - q.2 = (p.1-p.2) + (1*(q.1-p.1) + (-1)*(q.2-p.2)) := by ring
-        rw [e]
-        calc |(p.1-p.2) + (1*(q.1-p.1) + (-1)*(q.2-p.2))|
-            ≤ |p.1-p.2| + |1*(q.1-p.1) + (-1)*(q.2-p.2)| := abs_add_le _ _
-          _ ≤ |p.1-p.2| + δ := by linarith
-          _ ≤ 3 := by linarith
-      · have e : q.1 = p.1 + (1*(q.1-p.1) + 0*(q.2-p.2)) := by ring
-        rw [e]
-        calc |p.1 + (1*(q.1-p.1) + 0*(q.2-p.2))|
-            ≤ |p.1| + |1*(q.1-p.1) + 0*(q.2-p.2)| := abs_add_le _ _
-          _ ≤ |p.1| + δ := by linarith
-          _ ≤ 7/4 := by linarith
-      · have e : q.2 = p.2 + (0*(q.1-p.1) + 1*(q.2-p.2)) := by ring
-        rw [e]
-        calc |p.2 + (0*(q.1-p.1) + 1*(q.2-p.2))|
-            ≤ |p.2| + |0*(q.1-p.1) + 1*(q.2-p.2)| := abs_add_le _ _
-          _ ≤ |p.2| + δ := by linarith
-          _ ≤ 7/4 := by linarith
-      · have e : q.1 + q.2 = (p.1+p.2) + (1*(q.1-p.1) + 1*(q.2-p.2)) := by ring
-        rw [e]
-        calc |(p.1+p.2) + (1*(q.1-p.1) + 1*(q.2-p.2))|
-            ≤ |p.1+p.2| + |1*(q.1-p.1) + 1*(q.2-p.2)| := abs_add_le _ _
-          _ ≤ |p.1+p.2| + δ := by linarith
-          _ ≤ 7/4 := by linarith
-    exact mem_interior_iff_mem_nhds.mpr
-      (Filter.mem_of_superset (Metric.ball_mem_nhds p (by linarith)) hsub)
-
-theorem dodecReg_frontier : frontier dodecReg = dodecReg \ dodecOpen := by
-  rw [frontier, dodecReg_closed.closure_eq, dodecReg_interior]
-
-theorem dodecReg_zero_mem_interior : (0 : Pt) ∈ interior dodecReg := by
-  rw [dodecReg_interior]
-  simp only [dodecOpen, mem_ofPred_eq]
-  norm_num
-
-theorem dodecReg_closure_interior : closure (interior dodecReg) = dodecReg := by
-  rw [dodecReg_convex.closure_interior_eq_closure_of_nonempty_interior
-    ⟨0, dodecReg_zero_mem_interior⟩, dodecReg_closed.closure_eq]
-
-theorem dodecReg_closedDisk : Nonempty (dodecReg ≃ₜ ↥(windowBox 1)) := by
-  obtain ⟨e, -, h2, -⟩ := exists_homeomorph_image_eq (s := dodecReg) (t := (windowBox 1 : Set Pt))
-    dodecReg_convex ⟨0, dodecReg_zero_mem_interior⟩
-    ((NormedSpace.isVonNBounded_iff ℝ).mpr dodecReg_bounded)
-    windowBox_convex windowBox_interior_nonempty
-    ((NormedSpace.isVonNBounded_iff ℝ).mpr windowBox_bounded)
-  have himg : e '' dodecReg = (windowBox 1 : Set Pt) := by
-    have h := h2
-    simp only [windowBox] at h ⊢
-    rwa [dodecReg_closed.closure_eq, isClosed_Icc.closure_eq] at h
-  have hf : ∀ x : ↥dodecReg, e (x : Pt) ∈ (windowBox 1 : Set Pt) := by
-    intro x
-    rw [← himg]
-    exact mem_image_of_mem e x.2
-  have hg : ∀ y : ↥(windowBox 1), e.symm (y : Pt) ∈ dodecReg := by
-    intro y
-    have hy : (y : Pt) ∈ e '' dodecReg := by rw [himg]; exact y.2
-    obtain ⟨x, hx, hxe⟩ := hy
-    rw [← hxe]
-    simpa using hx
-  exact ⟨{ toFun := fun x => ⟨e x, hf x⟩
-           invFun := fun y => ⟨e.symm y, hg y⟩
-           left_inv := fun x => Subtype.ext (by simp)
-           right_inv := fun y => Subtype.ext (by simp)
-           continuous_toFun := Continuous.subtype_mk
-             (e.continuous.comp continuous_subtype_val) hf
-           continuous_invFun := Continuous.subtype_mk
-             (e.symm.continuous.comp continuous_subtype_val) hg }⟩
-
-private lemma affine_const_on_seg {m n c : ℝ} {a b : Pt}
-    (ha : m*a.1 + n*a.2 = c) (hb : m*b.1 + n*b.2 = c) :
-    ∀ p ∈ segment ℝ a b, m*p.1 + n*p.2 = c := by
-  intro p hp
-  rw [mem_segment_iff] at hp
-  obtain ⟨t, ht, hpt⟩ := hp
-  rw [← hpt]
-  simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
-  have e : m*((1-t)*a.1 + t*b.1) + n*((1-t)*a.2 + t*b.2)
-      = (1-t)*(m*a.1 + n*a.2) + t*(m*b.1 + n*b.2) := by ring
-  rw [e, ha, hb]; ring
-
-lemma dodecV_mem (i : Fin 12) : dodecV i ∈ dodecReg := by
-  fin_cases i <;> simp [dodecV, dodecVq, dodecReg] <;> norm_num
-
-lemma dodec_edge_subset_frontier (i : Fin 12) :
-    segment ℝ (dodecV i) (dodecV (i + 1)) ⊆ dodecReg \ dodecOpen := by
-  fin_cases i
-  · intro p hp
-    refine ⟨dodecReg_convex.segment_subset (dodecV_mem 0) (dodecV_mem (0+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 1) (n := 1) (c := -7/4)
-      (a := dodecV 0) (b := dodecV (0+1))
-      (by simp [dodecV, dodecVq]; try norm_num) (by simp [dodecV, dodecVq]; try norm_num)
-    intro hopen
-    simp only [dodecOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.2.2.2.2.2
-    have hE : p.1 + p.2 = -7/4 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨dodecReg_convex.segment_subset (dodecV_mem 1) (dodecV_mem (1+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 1) (n := 2) (c := -3)
-      (a := dodecV 1) (b := dodecV (1+1))
-      (by simp [dodecV, dodecVq]; try norm_num) (by simp [dodecV, dodecVq]; try norm_num)
-    intro hopen
-    simp only [dodecOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.2.1
-    have hE : p.1 + 2*p.2 = -3 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨dodecReg_convex.segment_subset (dodecV_mem 2) (dodecV_mem (2+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 0) (n := 1) (c := -7/4)
-      (a := dodecV 2) (b := dodecV (2+1))
-      (by simp [dodecV, dodecVq]; try norm_num) (by simp [dodecV, dodecVq]; try norm_num)
-    intro hopen
-    simp only [dodecOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.2.2.2.2.1
-    have hE : p.2 = -7/4 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨dodecReg_convex.segment_subset (dodecV_mem 3) (dodecV_mem (3+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 1) (n := -1) (c := 3)
-      (a := dodecV 3) (b := dodecV (3+1))
-      (by simp [dodecV, dodecVq]; try norm_num) (by simp [dodecV, dodecVq]; try norm_num)
-    intro hopen
-    simp only [dodecOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.2.2.1
-    have hE : p.1 - p.2 = 3 := by
-      have h := hL p hp
-      rw [show (1:ℝ)*p.1 + (-1)*p.2 = p.1 - p.2 by ring] at h
-      exact h
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨dodecReg_convex.segment_subset (dodecV_mem 4) (dodecV_mem (4+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 1) (n := 0) (c := 7/4)
-      (a := dodecV 4) (b := dodecV (4+1))
-      (by simp [dodecV, dodecVq]; try norm_num) (by simp [dodecV, dodecVq]; try norm_num)
-    intro hopen
-    simp only [dodecOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.2.2.2.1
-    have hE : p.1 = 7/4 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨dodecReg_convex.segment_subset (dodecV_mem 5) (dodecV_mem (5+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 2) (n := 1) (c := 3)
-      (a := dodecV 5) (b := dodecV (5+1))
-      (by simp [dodecV, dodecVq]; try norm_num) (by simp [dodecV, dodecVq]; try norm_num)
-    intro hopen
-    simp only [dodecOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.1
-    have hE : 2*p.1 + p.2 = 3 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨dodecReg_convex.segment_subset (dodecV_mem 6) (dodecV_mem (6+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 1) (n := 1) (c := 7/4)
-      (a := dodecV 6) (b := dodecV (6+1))
-      (by simp [dodecV, dodecVq]; try norm_num) (by simp [dodecV, dodecVq]; try norm_num)
-    intro hopen
-    simp only [dodecOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.2.2.2.2.2
-    have hE : p.1 + p.2 = 7/4 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨dodecReg_convex.segment_subset (dodecV_mem 7) (dodecV_mem (7+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 1) (n := 2) (c := 3)
-      (a := dodecV 7) (b := dodecV (7+1))
-      (by simp [dodecV, dodecVq]; try norm_num) (by simp [dodecV, dodecVq]; try norm_num)
-    intro hopen
-    simp only [dodecOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.2.1
-    have hE : p.1 + 2*p.2 = 3 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨dodecReg_convex.segment_subset (dodecV_mem 8) (dodecV_mem (8+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 0) (n := 1) (c := 7/4)
-      (a := dodecV 8) (b := dodecV (8+1))
-      (by simp [dodecV, dodecVq]; try norm_num) (by simp [dodecV, dodecVq]; try norm_num)
-    intro hopen
-    simp only [dodecOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.2.2.2.2.1
-    have hE : p.2 = 7/4 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨dodecReg_convex.segment_subset (dodecV_mem 9) (dodecV_mem (9+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 1) (n := -1) (c := -3)
-      (a := dodecV 9) (b := dodecV (9+1))
-      (by simp [dodecV, dodecVq]; try norm_num) (by simp [dodecV, dodecVq]; try norm_num)
-    intro hopen
-    simp only [dodecOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.2.2.1
-    have hE : p.1 - p.2 = -3 := by
-      have h := hL p hp
-      rw [show (1:ℝ)*p.1 + (-1)*p.2 = p.1 - p.2 by ring] at h
-      exact h
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨dodecReg_convex.segment_subset (dodecV_mem 10) (dodecV_mem (10+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 1) (n := 0) (c := -7/4)
-      (a := dodecV 10) (b := dodecV (10+1))
-      (by simp [dodecV, dodecVq]; try norm_num) (by simp [dodecV, dodecVq]; try norm_num)
-    intro hopen
-    simp only [dodecOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.2.2.2.1
-    have hE : p.1 = -7/4 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨dodecReg_convex.segment_subset (dodecV_mem 11) (dodecV_mem (11+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 2) (n := 1) (c := -3)
-      (a := dodecV 11) (b := dodecV (11+1))
-      (by simp [dodecV, dodecVq]; try norm_num) (by simp [dodecV, dodecVq]; try norm_num)
-    intro hopen
-    simp only [dodecOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.1
-    have hE : 2*p.1 + p.2 = -3 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-
-lemma dodec_frontier_subset_edges :
-    dodecReg \ dodecOpen ⊆ ⋃ i : Fin 12, segment ℝ (dodecV i) (dodecV (i + 1)) := by
-  rintro p ⟨hp, hnopen⟩
-  simp only [dodecReg, mem_ofPred_eq] at hp
-  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hp
-  simp only [dodecOpen, mem_ofPred_eq] at hnopen
-  obtain ⟨h1a, h1b⟩ := abs_le.1 h1
-  obtain ⟨h2a, h2b⟩ := abs_le.1 h2
-  obtain ⟨h3a, h3b⟩ := abs_le.1 h3
-  obtain ⟨h4a, h4b⟩ := abs_le.1 h4
-  obtain ⟨h5a, h5b⟩ := abs_le.1 h5
-  obtain ⟨h6a, h6b⟩ := abs_le.1 h6
-  have hcases : |2*p.1 + p.2| = 3 ∨ |p.1 + 2*p.2| = 3 ∨ |p.1 - p.2| = 3 ∨
-      |p.1| = 7/4 ∨ |p.2| = 7/4 ∨ |p.1 + p.2| = 7/4 := by
-    by_contra hh
-    simp only [not_or] at hh
-    exact hnopen ⟨lt_of_le_of_ne h1 hh.1, lt_of_le_of_ne h2 hh.2.1,
-      lt_of_le_of_ne h3 hh.2.2.1, lt_of_le_of_ne h4 hh.2.2.2.1,
-      lt_of_le_of_ne h5 hh.2.2.2.2.1, lt_of_le_of_ne h6 hh.2.2.2.2.2⟩
-  rcases hcases with hL1 | hL2 | hL3 | hL4 | hL5 | hL6
-  · rcases (abs_eq (by norm_num : (0:ℝ) ≤ 3)).1 hL1 with h | h
-    · refine mem_iUnion.2 ⟨⟨5, by norm_num⟩, ?_⟩
-      rw [mem_segment_iff]
-      refine ⟨-2*p.1 + 7/2, ?_, ?_⟩
-      · constructor <;> linarith
-      · ext <;> simp [dodecV, dodecVq] <;> linarith
-    · refine mem_iUnion.2 ⟨⟨11, by norm_num⟩, ?_⟩
-      rw [mem_segment_iff]
-      refine ⟨2*p.1 + 7/2, ?_, ?_⟩
-      · constructor <;> linarith
-      · ext <;> simp [dodecV, dodecVq] <;> linarith
-  · rcases (abs_eq (by norm_num : (0:ℝ) ≤ 3)).1 hL2 with h | h
-    · refine mem_iUnion.2 ⟨⟨7, by norm_num⟩, ?_⟩
-      rw [mem_segment_iff]
-      refine ⟨-p.1 + 1/2, ?_, ?_⟩
-      · constructor <;> linarith
-      · ext <;> simp [dodecV, dodecVq] <;> linarith
-    · refine mem_iUnion.2 ⟨⟨1, by norm_num⟩, ?_⟩
-      rw [mem_segment_iff]
-      refine ⟨p.1 + 1/2, ?_, ?_⟩
-      · constructor <;> linarith
-      · ext <;> simp [dodecV, dodecVq] <;> linarith
-  · rcases (abs_eq (by norm_num : (0:ℝ) ≤ 3)).1 hL3 with h | h
-    · refine mem_iUnion.2 ⟨⟨3, by norm_num⟩, ?_⟩
-      rw [mem_segment_iff]
-      refine ⟨2*p.1 - 5/2, ?_, ?_⟩
-      · constructor <;> linarith
-      · ext <;> simp [dodecV, dodecVq] <;> linarith
-    · refine mem_iUnion.2 ⟨⟨9, by norm_num⟩, ?_⟩
-      rw [mem_segment_iff]
-      refine ⟨-2*p.1 - 5/2, ?_, ?_⟩
-      · constructor <;> linarith
-      · ext <;> simp [dodecV, dodecVq] <;> linarith
-  · rcases (abs_eq (by norm_num : (0:ℝ) ≤ 7/4)).1 hL4 with h | h
-    · refine mem_iUnion.2 ⟨⟨4, by norm_num⟩, ?_⟩
-      rw [mem_segment_iff]
-      refine ⟨(4/3)*p.2 + 5/3, ?_, ?_⟩
-      · constructor <;> linarith
-      · ext <;> simp [dodecV, dodecVq] <;> linarith
-    · refine mem_iUnion.2 ⟨⟨10, by norm_num⟩, ?_⟩
-      rw [mem_segment_iff]
-      refine ⟨(-4/3)*p.2 + 5/3, ?_, ?_⟩
-      · constructor <;> linarith
-      · ext <;> simp [dodecV, dodecVq] <;> linarith
-  · rcases (abs_eq (by norm_num : (0:ℝ) ≤ 7/4)).1 hL5 with h | h
-    · refine mem_iUnion.2 ⟨⟨8, by norm_num⟩, ?_⟩
-      rw [mem_segment_iff]
-      refine ⟨(-4/3)*p.1 - 2/3, ?_, ?_⟩
-      · constructor <;> linarith
-      · ext <;> simp [dodecV, dodecVq] <;> linarith
-    · refine mem_iUnion.2 ⟨⟨2, by norm_num⟩, ?_⟩
-      rw [mem_segment_iff]
-      refine ⟨(4/3)*p.1 - 2/3, ?_, ?_⟩
-      · constructor <;> linarith
-      · ext <;> simp [dodecV, dodecVq] <;> linarith
-  · rcases (abs_eq (by norm_num : (0:ℝ) ≤ 7/4)).1 hL6 with h | h
-    · refine mem_iUnion.2 ⟨⟨6, by norm_num⟩, ?_⟩
-      rw [mem_segment_iff]
-      refine ⟨(-4/3)*p.1 + 5/3, ?_, ?_⟩
-      · constructor <;> linarith
-      · ext <;> simp [dodecV, dodecVq] <;> linarith
-    · refine mem_iUnion.2 ⟨⟨0, by norm_num⟩, ?_⟩
-      rw [mem_segment_iff]
-      refine ⟨(4/3)*p.1 + 5/3, ?_, ?_⟩
-      · constructor <;> linarith
-      · ext <;> simp [dodecV, dodecVq] <;> linarith
-
-theorem dodecReg_boundary : frontier dodecReg = dodecPoly.boundary ℝ := by
-  rw [dodecReg_frontier]
-  apply Subset.antisymm
-  · intro p hp
-    have h := dodec_frontier_subset_edges hp
-    simpa only [mem_iUnion, Polygon.boundary, Polygon.edgeSet, dodecPoly,
-      affineSegment_eq_segment, dodecV_rot] using h
-  · intro p hp
-    simp only [mem_iUnion, Polygon.boundary, Polygon.edgeSet, dodecPoly,
-      affineSegment_eq_segment, dodecV_rot] at hp
-    obtain ⟨i, hi⟩ := hp
-    exact dodec_edge_subset_frontier i hi
-
-def dodecTile : Tile where
-  sideCount := 12
-  atLeastThree := by norm_num
-  polygon := dodecPoly
-  distinctCorners := dodecV_injective
-  genuineCorners := dodecV_genuine
-  region := dodecReg
-  closedDisk := dodecReg_closedDisk
-  regularRegion := dodecReg_closure_interior
-  boundaryEq := dodecReg_boundary
-
-private lemma push_out_le {c m n : ℝ} {S : Set Pt}
-    (hS : S ⊆ {q : Pt | m*q.1 + n*q.2 ≤ c}) {p : Pt} (hint : p ∈ interior S)
-    {v : Pt} (hv : 0 < m*v.1 + n*v.2) (heq : m*p.1 + n*p.2 = c) : False := by
-  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 isOpen_interior p hint
-  set K : ℝ := |v.1| + |v.2| + 1 with hK
-  have hKpos : 0 < K := by have a := abs_nonneg v.1; have b := abs_nonneg v.2; simp only [hK]; linarith
-  have hvK1 : |v.1| ≤ K := by simp only [hK]; linarith [abs_nonneg v.2]
-  have hvK2 : |v.2| ≤ K := by simp only [hK]; linarith [abs_nonneg v.1]
-  set δ : ℝ := ε / (2*K) with hδ
-  have hδpos : 0 < δ := by simp only [hδ]; positivity
-  have hδK : δ * K = ε/2 := by simp only [hδ]; field_simp
-  set q : Pt := (p.1 + δ*v.1, p.2 + δ*v.2) with hq
-  have hmem : q ∈ Metric.ball p ε := by
-    rw [Metric.mem_ball, Prod.dist_eq, Real.dist_eq, Real.dist_eq]
-    have e1 : q.1 - p.1 = δ*v.1 := by simp only [hq]; ring
-    have e2 : q.2 - p.2 = δ*v.2 := by simp only [hq]; ring
-    rw [e1, e2]
-    refine max_lt ?_ ?_
-    · have hh : |δ * v.1| = δ * |v.1| := by rw [abs_mul, abs_of_pos hδpos]
-      rw [hh]; nlinarith
-    · have hh : |δ * v.2| = δ * |v.2| := by rw [abs_mul, abs_of_pos hδpos]
-      rw [hh]; nlinarith
-  have hb : m*q.1 + n*q.2 ≤ c := hS (interior_subset (hball hmem))
-  have eL : m*q.1 + n*q.2 = (m*p.1 + n*p.2) + δ*(m*v.1 + n*v.2) := by
-    simp only [hq]; ring
-  rw [eL, heq] at hb
-  have : 0 < δ*(m*v.1 + n*v.2) := by nlinarith
-  linarith
-
-noncomputable def triV : Fin 3 → Pt := ![⟨5/4,1/2⟩, ⟨5/4,5/4⟩, ⟨1/2,5/4⟩]
-
-noncomputable def triPoly : Polygon Pt 3 := ⟨triV⟩
-
-lemma triV_injective : Function.Injective triV := by
-  intro i j h
-  fin_cases i <;> fin_cases j <;> simp_all [triV] <;> norm_num at h
-
-lemma triV_genuine : ∀ i : Fin 3, ¬ Collinear ℝ
-    ({triV i, triV (finRotate 3 i), triV (finRotate 3 (finRotate 3 i))} : Set Pt) := by
-  intro i
-  fin_cases i <;>
-    (intro h; have := collinear_det_zero h; simp [triV] at this; norm_num at this)
-
-def triReg : Set Pt := {p | p.1 ≤ 5/4 ∧ p.2 ≤ 5/4 ∧ 7/4 ≤ p.1 + p.2}
-
-def triOpen : Set Pt := {p | p.1 < 5/4 ∧ p.2 < 5/4 ∧ 7/4 < p.1 + p.2}
-
-theorem triReg_convex : Convex ℝ triReg := by
-  intro p hp q hq s t hs ht hst
-  simp only [triReg, mem_ofPred_eq] at hp hq ⊢
-  obtain ⟨hp1, hp2, hp3⟩ := hp
-  obtain ⟨hq1, hq2, hq3⟩ := hq
-  have e1 : (s • p + t • q).1 = s*p.1 + t*q.1 := by
-    simp only [Prod.fst_add, Prod.smul_fst, smul_eq_mul]
-  have e2 : (s • p + t • q).2 = s*p.2 + t*q.2 := by
-    simp only [Prod.snd_add, Prod.smul_snd, smul_eq_mul]
-  refine ⟨?_, ?_, ?_⟩
-  · rw [e1]; nlinarith
-  · rw [e2]; nlinarith
-  · rw [show (s • p + t • q).1 + (s • p + t • q).2 = s*(p.1+p.2) + t*(q.1+q.2) by
-      rw [e1, e2]; ring]
-    nlinarith
-
-theorem triReg_closed : IsClosed triReg := by
-  have hcont : Continuous fun p : Pt => (p.1, p.2, -(p.1 + p.2)) := by fun_prop
-  have h : triReg = (fun p : Pt => (p.1, p.2, -(p.1 + p.2))) ⁻¹' Set.Iic (5/4, 5/4, -7/4) := by
-    ext p
-    simp only [triReg, mem_ofPred_eq, mem_preimage, mem_Iic, Prod.le_def]
-    constructor <;> intro hp <;> refine ⟨hp.1, hp.2.1, ?_⟩ <;> linarith [hp.2.2]
-  rw [h]
-  exact isClosed_Iic.preimage hcont
-
-theorem triReg_bounded : Bornology.IsBounded triReg := by
-  refine (Metric.isBounded_closedBall (x := (0 : Pt)) (r := 2)).subset ?_
-  intro p hp
-  simp only [triReg, mem_ofPred_eq] at hp
-  obtain ⟨h1, h2, h3⟩ := hp
-  have hx : 1/2 ≤ p.1 := by linarith
-  rw [Metric.mem_closedBall, Prod.dist_eq, Real.dist_eq, Real.dist_eq]
-  simp only [Prod.fst_zero, Prod.snd_zero, sub_zero, max_le_iff]
-  constructor <;> rw [abs_le] <;> constructor <;> linarith
-
-theorem triReg_interior : interior triReg = triOpen := by
-  apply Subset.antisymm
-  · intro p hp
-    have hpR : p ∈ triReg := interior_subset hp
-    simp only [triReg, mem_ofPred_eq] at hpR
-    obtain ⟨h1, h2, h3⟩ := hpR
-    refine ⟨?_, ?_, ?_⟩
-    · by_contra hlt
-      refine push_out_le (c := 5/4) (m := 1) (n := 0) (S := triReg) ?_ hp
-        (v := (1, 0)) (by norm_num) ?_
-      · intro q hq; simpa using hq.1
-      · simpa using (le_antisymm h1 (not_lt.1 hlt))
-    · by_contra hlt
-      refine push_out_le (c := 5/4) (m := 0) (n := 1) (S := triReg) ?_ hp
-        (v := (0, 1)) (by norm_num) ?_
-      · intro q hq; simpa using hq.2.1
-      · simpa using (le_antisymm h2 (not_lt.1 hlt))
-    · by_contra hlt
-      refine push_out_le (c := -7/4) (m := -1) (n := -1) (S := triReg) ?_ hp
-        (v := (-1, 0)) (by norm_num) ?_
-      · intro q hq
-        have h := hq.2.2
-        simpa using (show -1*q.1 + -1*q.2 ≤ (-7/4 : ℝ) by linarith)
-      · have h4 : 7/4 = p.1 + p.2 := le_antisymm h3 (not_lt.1 hlt)
-        simpa using (show -1*p.1 + -1*p.2 = (-7/4 : ℝ) by linarith)
-  · intro p hp
-    simp only [triOpen, mem_ofPred_eq] at hp
-    obtain ⟨h1, h2, h3⟩ := hp
-    set δ : ℝ := min (5/4 - p.1) (min (5/4 - p.2) (p.1 + p.2 - 7/4)) with hδdef
-    have hδ1 : 0 < 5/4 - p.1 := by linarith
-    have hδ2 : 0 < 5/4 - p.2 := by linarith
-    have hδ3 : 0 < p.1 + p.2 - 7/4 := by linarith
-    have hδ : 0 < δ := by simp only [hδdef]; exact lt_min hδ1 (lt_min hδ2 hδ3)
-    have hδA : δ ≤ 5/4 - p.1 := by simp only [hδdef]; exact min_le_left _ _
-    have hδB : δ ≤ 5/4 - p.2 := by
-      simp only [hδdef]; exact le_trans (min_le_right _ _) (min_le_left _ _)
-    have hδC : δ ≤ p.1 + p.2 - 7/4 := by
-      simp only [hδdef]; exact le_trans (min_le_right _ _) (min_le_right _ _)
-    have hsub : Metric.ball p (δ/3) ⊆ triReg := by
-      intro q hq
-      simp only [triReg, mem_ofPred_eq]
-      have hd : max |q.1 - p.1| |q.2 - p.2| < δ/3 := by
-        simpa [Metric.mem_ball, Prod.dist_eq, Real.dist_eq] using hq
-      have hd1 : |q.1 - p.1| < δ/3 := lt_of_le_of_lt (le_max_left _ _) hd
-      have hd2 : |q.2 - p.2| < δ/3 := lt_of_le_of_lt (le_max_right _ _) hd
-      obtain ⟨hd1a, hd1b⟩ := abs_lt.1 hd1
-      obtain ⟨hd2a, hd2b⟩ := abs_lt.1 hd2
-      have e1 : q.1 = p.1 + (q.1 - p.1) := by ring
-      have e2 : q.2 = p.2 + (q.2 - p.2) := by ring
-      refine ⟨?_, ?_, ?_⟩
-      · rw [e1]; linarith
-      · rw [e2]; linarith
-      · rw [show q.1 + q.2 = (p.1 + p.2) + ((q.1 - p.1) + (q.2 - p.2)) by ring]
-        linarith
-    have hball_nhds : Metric.ball p (δ/3) ∈ nhds p := Metric.ball_mem_nhds p (by linarith)
-    exact mem_interior_iff_mem_nhds.mpr (Filter.mem_of_superset hball_nhds hsub)
-
-theorem triReg_frontier : frontier triReg = triReg \ triOpen := by
-  rw [frontier, triReg_closed.closure_eq, triReg_interior]
-
-theorem triReg_zero_mem_interior : (⟨1,1⟩ : Pt) ∈ interior triReg := by
-  rw [triReg_interior]
-  simp only [triOpen, mem_ofPred_eq]
-  norm_num
-
-theorem triReg_closure_interior : closure (interior triReg) = triReg := by
-  rw [triReg_convex.closure_interior_eq_closure_of_nonempty_interior
-    ⟨⟨1,1⟩, triReg_zero_mem_interior⟩, triReg_closed.closure_eq]
-
-theorem triReg_closedDisk : Nonempty (triReg ≃ₜ ↥(windowBox 1)) := by
-  obtain ⟨e, -, h2, -⟩ := exists_homeomorph_image_eq (s := triReg) (t := (windowBox 1 : Set Pt))
-    triReg_convex ⟨⟨1,1⟩, triReg_zero_mem_interior⟩
-    ((NormedSpace.isVonNBounded_iff ℝ).mpr triReg_bounded)
-    windowBox_convex windowBox_interior_nonempty
-    ((NormedSpace.isVonNBounded_iff ℝ).mpr windowBox_bounded)
-  have himg : e '' triReg = (windowBox 1 : Set Pt) := by
-    have h := h2
-    simp only [windowBox] at h ⊢
-    rwa [triReg_closed.closure_eq, isClosed_Icc.closure_eq] at h
-  have hf : ∀ x : ↥triReg, e (x : Pt) ∈ (windowBox 1 : Set Pt) := by
-    intro x
-    rw [← himg]
-    exact mem_image_of_mem e x.2
-  have hg : ∀ y : ↥(windowBox 1), e.symm (y : Pt) ∈ triReg := by
-    intro y
-    have hy : (y : Pt) ∈ e '' triReg := by rw [himg]; exact y.2
-    obtain ⟨x, hx, hxe⟩ := hy
-    rw [← hxe]
-    simpa using hx
-  exact ⟨{ toFun := fun x => ⟨e x, hf x⟩
-           invFun := fun y => ⟨e.symm y, hg y⟩
-           left_inv := fun x => Subtype.ext (by simp)
-           right_inv := fun y => Subtype.ext (by simp)
-           continuous_toFun := Continuous.subtype_mk
-             (e.continuous.comp continuous_subtype_val) hf
-           continuous_invFun := Continuous.subtype_mk
-             (e.symm.continuous.comp continuous_subtype_val) hg }⟩
-
-lemma finRotate_three : ∀ i : Fin 3, finRotate 3 i = i + 1 := by decide
-
-lemma triV_rot (i : Fin 3) : triV (finRotate 3 i) = triV (i + 1) := by rw [finRotate_three]
-
-lemma triV_mem (i : Fin 3) : triV i ∈ triReg := by
-  fin_cases i <;> simp [triV, triReg] <;> norm_num
-
-lemma tri_edge_subset_frontier (i : Fin 3) :
-    segment ℝ (triV i) (triV (i + 1)) ⊆ triReg \ triOpen := by
-  fin_cases i
-  · intro p hp
-    refine ⟨triReg_convex.segment_subset (triV_mem 0) (triV_mem (0+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 1) (n := 0) (c := 5/4)
-      (a := triV 0) (b := triV (0+1))
-      (by simp [triV]; try norm_num) (by simp [triV]; try norm_num)
-    intro hopen
-    simp only [triOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.1
-    have hE : p.1 = 5/4 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨triReg_convex.segment_subset (triV_mem 1) (triV_mem (1+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 0) (n := 1) (c := 5/4)
-      (a := triV 1) (b := triV (1+1))
-      (by simp [triV]; try norm_num) (by simp [triV]; try norm_num)
-    intro hopen
-    simp only [triOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.2.1
-    have hE : p.2 = 5/4 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨triReg_convex.segment_subset (triV_mem 2) (triV_mem (2+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 1) (n := 1) (c := 7/4)
-      (a := triV 2) (b := triV (2+1))
-      (by simp [triV]; try norm_num) (by simp [triV]; try norm_num)
-    intro hopen
-    simp only [triOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.2.2
-    have hE : p.1 + p.2 = 7/4 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-
-lemma tri_frontier_subset_edges :
-    triReg \ triOpen ⊆ ⋃ i : Fin 3, segment ℝ (triV i) (triV (i + 1)) := by
-  rintro p ⟨hp, hnopen⟩
-  simp only [triReg, mem_ofPred_eq] at hp
-  obtain ⟨h1, h2, h3⟩ := hp
-  simp only [triOpen, mem_ofPred_eq] at hnopen
-  have hcases : p.1 = 5/4 ∨ p.2 = 5/4 ∨ p.1 + p.2 = 7/4 := by
-    by_contra hh
-    simp only [not_or] at hh
-    exact hnopen ⟨lt_of_le_of_ne h1 hh.1, lt_of_le_of_ne h2 hh.2.1,
-      lt_of_le_of_ne h3 (Ne.symm hh.2.2)⟩
-  rcases hcases with hc | hc | hc
-  · refine mem_iUnion.2 ⟨⟨0, by norm_num⟩, ?_⟩
-    rw [mem_segment_iff]
-    refine ⟨(4/3)*p.2 - 2/3, ?_, ?_⟩
-    · constructor <;> linarith
-    · ext <;> simp [triV] <;> linarith
-  · refine mem_iUnion.2 ⟨⟨1, by norm_num⟩, ?_⟩
-    rw [mem_segment_iff]
-    refine ⟨(5 - 4*p.1)/3, ?_, ?_⟩
-    · constructor <;> linarith
-    · ext <;> simp [triV] <;> linarith
-  · refine mem_iUnion.2 ⟨⟨2, by norm_num⟩, ?_⟩
-    rw [mem_segment_iff]
-    refine ⟨(4/3)*p.1 - 2/3, ?_, ?_⟩
-    · constructor <;> linarith
-    · ext <;> simp [triV] <;> linarith
-
-theorem triReg_boundary : frontier triReg = triPoly.boundary ℝ := by
-  rw [triReg_frontier]
-  apply Subset.antisymm
-  · intro p hp
-    have h := tri_frontier_subset_edges hp
-    simpa only [mem_iUnion, Polygon.boundary, Polygon.edgeSet, triPoly,
-      affineSegment_eq_segment, triV_rot] using h
-  · intro p hp
-    simp only [mem_iUnion, Polygon.boundary, Polygon.edgeSet, triPoly,
-      affineSegment_eq_segment, triV_rot] at hp
-    obtain ⟨i, hi⟩ := hp
-    exact tri_edge_subset_frontier i hi
-
-noncomputable def triTile : Tile where
-  sideCount := 3
-  atLeastThree := by norm_num
-  polygon := triPoly
-  distinctCorners := triV_injective
-  genuineCorners := triV_genuine
-  region := triReg
-  closedDisk := triReg_closedDisk
-  regularRegion := triReg_closure_interior
-  boundaryEq := triReg_boundary
-
-noncomputable def utriV : Fin 3 → Pt := ![⟨7/4,7/4⟩, ⟨7/4,5/2⟩, ⟨5/2,7/4⟩]
-
-noncomputable def utriPoly : Polygon Pt 3 := ⟨utriV⟩
-
-lemma utriV_injective : Function.Injective utriV := by
-  intro i j h
-  fin_cases i <;> fin_cases j <;> simp_all [utriV] <;> norm_num at h
-
-lemma utriV_genuine : ∀ i : Fin 3, ¬ Collinear ℝ
-    ({utriV i, utriV (finRotate 3 i), utriV (finRotate 3 (finRotate 3 i))} : Set Pt) := by
-  intro i
-  fin_cases i <;>
-    (intro h; have := collinear_det_zero h; simp [utriV] at this; norm_num at this)
-
-def utriReg : Set Pt := {p | 7/4 ≤ p.1 ∧ 7/4 ≤ p.2 ∧ p.1 + p.2 ≤ 17/4}
-
-def utriOpen : Set Pt := {p | 7/4 < p.1 ∧ 7/4 < p.2 ∧ p.1 + p.2 < 17/4}
-
-theorem utriReg_convex : Convex ℝ utriReg := by
-  intro p hp q hq s t hs ht hst
-  simp only [utriReg, mem_ofPred_eq] at hp hq ⊢
-  obtain ⟨hp1, hp2, hp3⟩ := hp
-  obtain ⟨hq1, hq2, hq3⟩ := hq
-  have e1 : (s • p + t • q).1 = s*p.1 + t*q.1 := by
-    simp only [Prod.fst_add, Prod.smul_fst, smul_eq_mul]
-  have e2 : (s • p + t • q).2 = s*p.2 + t*q.2 := by
-    simp only [Prod.snd_add, Prod.smul_snd, smul_eq_mul]
-  refine ⟨?_, ?_, ?_⟩
-  · rw [e1]; nlinarith
-  · rw [e2]; nlinarith
-  · rw [show (s • p + t • q).1 + (s • p + t • q).2 = s*(p.1+p.2) + t*(q.1+q.2) by
-      rw [e1, e2]; ring]
-    nlinarith
-
-theorem utriReg_closed : IsClosed utriReg := by
-  have hcont : Continuous fun p : Pt => (-p.1, -p.2, p.1 + p.2) := by fun_prop
-  have h : utriReg = (fun p : Pt => (-p.1, -p.2, p.1 + p.2)) ⁻¹' Set.Iic (-7/4, -7/4, 17/4) := by
-    ext p
-    simp only [utriReg, mem_ofPred_eq, mem_preimage, mem_Iic, Prod.le_def]
-    constructor
-    · intro hp
-      exact ⟨by linarith [hp.1], by linarith [hp.2.1], hp.2.2⟩
-    · intro hp
-      exact ⟨by linarith [hp.1], by linarith [hp.2.1], hp.2.2⟩
-  rw [h]
-  exact isClosed_Iic.preimage hcont
-
-theorem utriReg_bounded : Bornology.IsBounded utriReg := by
-  refine (Metric.isBounded_closedBall (x := (0 : Pt)) (r := 5/2)).subset ?_
-  intro p hp
-  simp only [utriReg, mem_ofPred_eq] at hp
-  obtain ⟨h1, h2, h3⟩ := hp
-  have hx : p.1 ≤ 5/2 := by linarith
-  have hy : p.2 ≤ 5/2 := by linarith
-  rw [Metric.mem_closedBall, Prod.dist_eq, Real.dist_eq, Real.dist_eq]
-  simp only [Prod.fst_zero, Prod.snd_zero, sub_zero, max_le_iff]
-  constructor <;> rw [abs_le] <;> constructor <;> linarith
-
-theorem utriReg_interior : interior utriReg = utriOpen := by
-  apply Subset.antisymm
-  · intro p hp
-    have hpR : p ∈ utriReg := interior_subset hp
-    simp only [utriReg, mem_ofPred_eq] at hpR
-    obtain ⟨h1, h2, h3⟩ := hpR
-    refine ⟨?_, ?_, ?_⟩
-    · by_contra hlt
-      refine push_out_le (c := -7/4) (m := -1) (n := 0) (S := utriReg) ?_ hp
-        (v := (-1, 0)) (by norm_num) ?_
-      · intro q hq
-        have h := hq.1
-        simpa using (show -1*q.1 + 0*q.2 ≤ (-7/4 : ℝ) by linarith)
-      · have h4 : 7/4 = p.1 := le_antisymm h1 (not_lt.1 hlt)
-        simpa using (show -1*p.1 + 0*p.2 = (-7/4 : ℝ) by linarith)
-    · by_contra hlt
-      refine push_out_le (c := -7/4) (m := 0) (n := -1) (S := utriReg) ?_ hp
-        (v := (0, -1)) (by norm_num) ?_
-      · intro q hq
-        have h := hq.2.1
-        simpa using (show 0*q.1 + -1*q.2 ≤ (-7/4 : ℝ) by linarith)
-      · have h4 : 7/4 = p.2 := le_antisymm h2 (not_lt.1 hlt)
-        simpa using (show 0*p.1 + -1*p.2 = (-7/4 : ℝ) by linarith)
-    · by_contra hlt
-      refine push_out_le (c := 17/4) (m := 1) (n := 1) (S := utriReg) ?_ hp
-        (v := (1, 0)) (by norm_num) ?_
-      · intro q hq; simpa using hq.2.2
-      · simpa using (le_antisymm h3 (not_lt.1 hlt))
-  · intro p hp
-    simp only [utriOpen, mem_ofPred_eq] at hp
-    obtain ⟨h1, h2, h3⟩ := hp
-    set δ : ℝ := min (p.1 - 7/4) (min (p.2 - 7/4) (17/4 - (p.1 + p.2))) with hδdef
-    have hδ1 : 0 < p.1 - 7/4 := by linarith
-    have hδ2 : 0 < p.2 - 7/4 := by linarith
-    have hδ3 : 0 < 17/4 - (p.1 + p.2) := by linarith
-    have hδ : 0 < δ := by simp only [hδdef]; exact lt_min hδ1 (lt_min hδ2 hδ3)
-    have hδA : δ ≤ p.1 - 7/4 := by simp only [hδdef]; exact min_le_left _ _
-    have hδB : δ ≤ p.2 - 7/4 := by
-      simp only [hδdef]; exact le_trans (min_le_right _ _) (min_le_left _ _)
-    have hδC : δ ≤ 17/4 - (p.1 + p.2) := by
-      simp only [hδdef]; exact le_trans (min_le_right _ _) (min_le_right _ _)
-    have hsub : Metric.ball p (δ/3) ⊆ utriReg := by
-      intro q hq
-      simp only [utriReg, mem_ofPred_eq]
-      have hd : max |q.1 - p.1| |q.2 - p.2| < δ/3 := by
-        simpa [Metric.mem_ball, Prod.dist_eq, Real.dist_eq] using hq
-      have hd1 : |q.1 - p.1| < δ/3 := lt_of_le_of_lt (le_max_left _ _) hd
-      have hd2 : |q.2 - p.2| < δ/3 := lt_of_le_of_lt (le_max_right _ _) hd
-      obtain ⟨hd1a, hd1b⟩ := abs_lt.1 hd1
-      obtain ⟨hd2a, hd2b⟩ := abs_lt.1 hd2
-      have e1 : q.1 = p.1 + (q.1 - p.1) := by ring
-      have e2 : q.2 = p.2 + (q.2 - p.2) := by ring
-      refine ⟨?_, ?_, ?_⟩
-      · rw [e1]; linarith
-      · rw [e2]; linarith
-      · rw [show q.1 + q.2 = (p.1 + p.2) + ((q.1 - p.1) + (q.2 - p.2)) by ring]
-        linarith
-    have hball_nhds : Metric.ball p (δ/3) ∈ nhds p := Metric.ball_mem_nhds p (by linarith)
-    exact mem_interior_iff_mem_nhds.mpr (Filter.mem_of_superset hball_nhds hsub)
-
-theorem utriReg_frontier : frontier utriReg = utriReg \ utriOpen := by
-  rw [frontier, utriReg_closed.closure_eq, utriReg_interior]
-
-theorem utriReg_point_mem_interior : (⟨2,2⟩ : Pt) ∈ interior utriReg := by
-  rw [utriReg_interior]
-  simp only [utriOpen, mem_ofPred_eq]
-  norm_num
-
-theorem utriReg_closure_interior : closure (interior utriReg) = utriReg := by
-  rw [utriReg_convex.closure_interior_eq_closure_of_nonempty_interior
-    ⟨⟨2,2⟩, utriReg_point_mem_interior⟩, utriReg_closed.closure_eq]
-
-theorem utriReg_closedDisk : Nonempty (utriReg ≃ₜ ↥(windowBox 1)) := by
-  obtain ⟨e, -, h2, -⟩ := exists_homeomorph_image_eq (s := utriReg) (t := (windowBox 1 : Set Pt))
-    utriReg_convex ⟨⟨2,2⟩, utriReg_point_mem_interior⟩
-    ((NormedSpace.isVonNBounded_iff ℝ).mpr utriReg_bounded)
-    windowBox_convex windowBox_interior_nonempty
-    ((NormedSpace.isVonNBounded_iff ℝ).mpr windowBox_bounded)
-  have himg : e '' utriReg = (windowBox 1 : Set Pt) := by
-    have h := h2
-    simp only [windowBox] at h ⊢
-    rwa [utriReg_closed.closure_eq, isClosed_Icc.closure_eq] at h
-  have hf : ∀ x : ↥utriReg, e (x : Pt) ∈ (windowBox 1 : Set Pt) := by
-    intro x
-    rw [← himg]
-    exact mem_image_of_mem e x.2
-  have hg : ∀ y : ↥(windowBox 1), e.symm (y : Pt) ∈ utriReg := by
-    intro y
-    have hy : (y : Pt) ∈ e '' utriReg := by rw [himg]; exact y.2
-    obtain ⟨x, hx, hxe⟩ := hy
-    rw [← hxe]
-    simpa using hx
-  exact ⟨{ toFun := fun x => ⟨e x, hf x⟩
-           invFun := fun y => ⟨e.symm y, hg y⟩
-           left_inv := fun x => Subtype.ext (by simp)
-           right_inv := fun y => Subtype.ext (by simp)
-           continuous_toFun := Continuous.subtype_mk
-             (e.continuous.comp continuous_subtype_val) hf
-           continuous_invFun := Continuous.subtype_mk
-             (e.symm.continuous.comp continuous_subtype_val) hg }⟩
-
-lemma utriV_rot (i : Fin 3) : utriV (finRotate 3 i) = utriV (i + 1) := by rw [finRotate_three]
-
-lemma utriV_mem (i : Fin 3) : utriV i ∈ utriReg := by
-  fin_cases i <;> simp [utriV, utriReg] <;> norm_num
-
-lemma utri_edge_subset_frontier (i : Fin 3) :
-    segment ℝ (utriV i) (utriV (i + 1)) ⊆ utriReg \ utriOpen := by
-  fin_cases i
-  · intro p hp
-    refine ⟨utriReg_convex.segment_subset (utriV_mem 0) (utriV_mem (0+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 1) (n := 0) (c := 7/4)
-      (a := utriV 0) (b := utriV (0+1))
-      (by simp [utriV]; try norm_num) (by simp [utriV]; try norm_num)
-    intro hopen
-    simp only [utriOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.1
-    have hE : p.1 = 7/4 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨utriReg_convex.segment_subset (utriV_mem 1) (utriV_mem (1+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 1) (n := 1) (c := 17/4)
-      (a := utriV 1) (b := utriV (1+1))
-      (by simp [utriV]; try norm_num) (by simp [utriV]; try norm_num)
-    intro hopen
-    simp only [utriOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.2.2
-    have hE : p.1 + p.2 = 17/4 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨utriReg_convex.segment_subset (utriV_mem 2) (utriV_mem (2+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 0) (n := 1) (c := 7/4)
-      (a := utriV 2) (b := utriV (2+1))
-      (by simp [utriV]; try norm_num) (by simp [utriV]; try norm_num)
-    intro hopen
-    simp only [utriOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.2.1
-    have hE : p.2 = 7/4 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-
-lemma utri_frontier_subset_edges :
-    utriReg \ utriOpen ⊆ ⋃ i : Fin 3, segment ℝ (utriV i) (utriV (i + 1)) := by
-  rintro p ⟨hp, hnopen⟩
-  simp only [utriReg, mem_ofPred_eq] at hp
-  obtain ⟨h1, h2, h3⟩ := hp
-  simp only [utriOpen, mem_ofPred_eq] at hnopen
-  have hcases : p.1 = 7/4 ∨ p.2 = 7/4 ∨ p.1 + p.2 = 17/4 := by
-    by_contra hh
-    simp only [not_or] at hh
-    exact hnopen ⟨lt_of_le_of_ne h1 (Ne.symm hh.1), lt_of_le_of_ne h2 (Ne.symm hh.2.1),
-      lt_of_le_of_ne h3 hh.2.2⟩
-  rcases hcases with hc | hc | hc
-  · refine mem_iUnion.2 ⟨⟨0, by norm_num⟩, ?_⟩
-    rw [mem_segment_iff]
-    refine ⟨(4/3)*p.2 - 7/3, ?_, ?_⟩
-    · constructor <;> linarith
-    · ext <;> simp [utriV] <;> linarith
-  · refine mem_iUnion.2 ⟨⟨2, by norm_num⟩, ?_⟩
-    rw [mem_segment_iff]
-    refine ⟨(10 - 4*p.1)/3, ?_, ?_⟩
-    · constructor <;> linarith
-    · ext <;> simp [utriV] <;> linarith
-  · refine mem_iUnion.2 ⟨⟨1, by norm_num⟩, ?_⟩
-    rw [mem_segment_iff]
-    refine ⟨(4/3)*p.1 - 7/3, ?_, ?_⟩
-    · constructor <;> linarith
-    · ext <;> simp [utriV] <;> linarith
-
-theorem utriReg_boundary : frontier utriReg = utriPoly.boundary ℝ := by
-  rw [utriReg_frontier]
-  apply Subset.antisymm
-  · intro p hp
-    have h := utri_frontier_subset_edges hp
-    simpa only [mem_iUnion, Polygon.boundary, Polygon.edgeSet, utriPoly,
-      affineSegment_eq_segment, utriV_rot] using h
-  · intro p hp
-    simp only [mem_iUnion, Polygon.boundary, Polygon.edgeSet, utriPoly,
-      affineSegment_eq_segment, utriV_rot] at hp
-    obtain ⟨i, hi⟩ := hp
-    exact utri_edge_subset_frontier i hi
-
-noncomputable def utriTile : Tile where
-  sideCount := 3
-  atLeastThree := by norm_num
-  polygon := utriPoly
-  distinctCorners := utriV_injective
-  genuineCorners := utriV_genuine
-  region := utriReg
-  closedDisk := utriReg_closedDisk
-  regularRegion := utriReg_closure_interior
-  boundaryEq := utriReg_boundary
-
 end MO407222.HexTile
 end MO407222_TileHex
 section MO407222_TileBounds
@@ -1691,12 +306,6 @@ structure UniformTileBounds (T : PlaneTiling) where
   inner_subset : ∀ i, Metric.ball (center i) innerRadius ⊆ _root_.interior (T.tile i).region
   subset_outer : ∀ i, (T.tile i).region ⊆ Metric.closedBall (center i) outerRadius
 
-namespace UniformTileBounds
-
-variable {T : PlaneTiling} (U : UniformTileBounds T)
-
-end UniformTileBounds
-
 end MO407222
 end MO407222_TileBounds
 section MO407222_WindowLimits
@@ -1741,11 +350,9 @@ theorem sqReg_convex : Convex ℝ sqReg := by
       {p : Plane | -1 ≤ 1*p.1 + (-1)*p.2 ∧ 1*p.1 + (-1)*p.2 ≤ 1}) := by
     ext p
     simp only [sqReg, mem_inter_iff, Set.mem_ofPred_eq, abs_le, one_mul, neg_one_mul]
-    constructor
-    · rintro ⟨⟨h1, h2⟩, ⟨h3, h4⟩⟩
-      exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩
-    · rintro ⟨⟨h1, h2⟩, ⟨h3, h4⟩⟩
-      exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩
+    constructor <;> (
+      rintro ⟨⟨h1, h2⟩, ⟨h3, h4⟩⟩
+      exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩)
   rw [h]
   exact h1.inter h2
 
@@ -1784,9 +391,9 @@ theorem sqReg_bounded : Bornology.IsBounded sqReg := by
   simp only [Prod.fst_zero, Prod.snd_zero, sub_zero, max_le_iff]
   exact ⟨by linarith, by linarith⟩
 
-private lemma square_push_out {c : ℝ} (hc : 0 < c) {m n : ℝ} {S : Set Plane}
+private lemma square_push_out {c : ℝ} {m n : ℝ} {S : Set Plane}
     (hS : S ⊆ {q : Plane | |m*q.1 + n*q.2| ≤ c}) {p : Plane} (hint : p ∈ _root_.interior S)
-    {v : Plane} (hv : m*v.1 + n*v.2 = 1) (heq : |m*p.1 + n*p.2| = c) : False := by
+    {v : Plane} (heq : |m*p.1 + n*p.2| = c) (hc : 0 < c := by norm_num) (hv : m*v.1 + n*v.2 = 1 := by norm_num) : False := by
   obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 isOpen_interior p hint
   have hεpos : 0 < ε := hε
   set K : ℝ := |v.1| + |v.2| + 1 with hK
@@ -1831,13 +438,13 @@ theorem sqReg_interior : _root_.interior sqReg = sqOpen := by
     obtain ⟨h1, h2⟩ := hpR
     refine ⟨?_, ?_⟩
     · by_contra hlt
-      refine square_push_out (c := 1) (m := 1) (n := 1) (by norm_num) (S := sqReg) ?_ hp
-        (v := (1/2, 1/2)) (by norm_num) ?_
+      refine square_push_out (c := 1) (m := 1) (n := 1) (S := sqReg) ?_ hp
+        (v := (1/2, 1/2)) ?_
       · intro q hq; simpa using hq.1
       · simpa using (le_antisymm h1 (not_lt.1 hlt))
     · by_contra hlt
-      refine square_push_out (c := 1) (m := 1) (n := -1) (by norm_num) (S := sqReg) ?_ hp
-        (v := (1/2, -1/2)) (by norm_num) ?_
+      refine square_push_out (c := 1) (m := 1) (n := -1) (S := sqReg) ?_ hp
+        (v := (1/2, -1/2)) ?_
       · intro q hq
         have h' : |(1:ℝ)*q.1 + (-1)*q.2| ≤ 1 := by
           rw [show (1:ℝ)*q.1 + (-1)*q.2 = q.1 - q.2 by ring]; exact hq.2
@@ -3179,8 +1786,8 @@ private theorem shear_region_eq_diamond {K : Set Plane} (kite reflected : Bool)
     (hK.image H.continuous).isBounded (hne.image H) hPc.isClosed hPconv hPint hPc.isBounded
     hPreg hboundaries
 
-private theorem diamond_half_mem {p : Plane} {s : ℝ} (hs : s ^ 2 = 1)
-    (hp : p ∈ sqReg) (hside : 0 ≤ s * p.2) :
+private theorem diamond_half_mem {p : Plane} {s : ℝ}
+    (hp : p ∈ sqReg) (hside : 0 ≤ s * p.2) (hs : s ^ 2 = 1 := by norm_num) :
     p ∈ convexHull ℝ ({(1, 0), (0, s), (-1, 0)} : Set Plane) := by
   let y := s * p.2
   have hsAbs : |s| = 1 := (sq_eq_sq₀ (abs_nonneg _) zero_le_one).mp
@@ -3223,8 +1830,8 @@ private theorem sqReg_eq_two_triangles :
   apply Subset.antisymm
   · intro p hp
     rcases le_total 0 p.2 with h | h
-    · exact Or.inl (diamond_half_mem (s := 1) (by norm_num) hp (by simpa only [one_mul] using h))
-    · exact Or.inr (diamond_half_mem (s := -1) (by norm_num) hp (by linarith))
+    · exact Or.inl (diamond_half_mem (s := 1) hp (by simpa only [one_mul] using h))
+    · exact Or.inr (diamond_half_mem (s := -1) hp (by linarith))
   · apply union_subset <;> apply convexHull_min _ sqReg_convex <;>
       rintro _ (rfl | rfl | rfl) <;> apply sqV_mem
 
@@ -3516,53 +2123,9 @@ theorem penroseWingX_gt_one : 1 < penroseWingX := by
   unfold penroseWingX
   nlinarith [Real.goldenRatio_sq, Real.goldenRatio_pos]
 
-theorem penroseWingX_lt_three_halves : penroseWingX < 3 / 2 := by
-  unfold penroseWingX
-  nlinarith [Real.goldenRatio_sq, Real.goldenRatio_pos, Real.goldenRatio_lt_two]
-
 theorem two_penroseWingX_sub_one : 2 * penroseWingX - 1 = Real.goldenRatio := by
   unfold penroseWingX
   nlinarith [Real.goldenRatio_sq]
-
-theorem dart_reflex_point_mem_region {t : ℝ} (ht0 : 0 < t) (ht : t < 1 / 2) :
-    ((1 : ℝ) - t * (penroseWingX - 1), -t * penroseWingY) ∈ penroseRegion false false := by
-  have hw1 : 1 < penroseWingX := penroseWingX_gt_one
-  have hφ : 2 * penroseWingX - 1 = Real.goldenRatio := two_penroseWingX_sub_one
-  have hφ2 : Real.goldenRatio < 2 := Real.goldenRatio_lt_two
-  set α : ℝ := 2 * t * (penroseWingX - 1) with hαdef
-  set β : ℝ := 1 - t * (2 * penroseWingX - 1) with hβdef
-  have hα : 0 ≤ α := by rw [hαdef]; positivity
-  have hβ : 0 ≤ β := by rw [hβdef]; nlinarith
-  have hsum : α + β + t = 1 := by rw [hαdef, hβdef]; ring
-  have hmem : α • (0 : Plane) + β • (1, 0) + t • (penroseWingX, -penroseWingY) ∈
-      convexHull ℝ ({(0 : Plane), (1, 0), (penroseWingX, -penroseWingY)} : Set Plane) := by
-    have h := (convex_convexHull ℝ
-      ({(0 : Plane), (1, 0), (penroseWingX, -penroseWingY)} : Set Plane)).sum_mem
-      (t := Finset.univ) (w := ![α, β, t]) (z := ![0, (1, 0), (penroseWingX, -penroseWingY)])
-      (by
-        intro i _
-        fin_cases i <;> simp [hα, hβ, ht0.le])
-      (by simp [Fin.sum_univ_three, hsum])
-      (by
-        intro i _
-        fin_cases i <;> exact subset_convexHull ℝ _ (by simp))
-    convert h using 1
-    simp [Fin.sum_univ_three]
-  have hEq : α • (0 : Plane) + β • (1, 0) + t • (penroseWingX, -penroseWingY) =
-      ((1 : ℝ) - t * (penroseWingX - 1), -t * penroseWingY) := by
-    rw [hαdef, hβdef]
-    apply Prod.ext
-    · simp
-      ring
-    · simp
-  have hset : ({(0 : Plane), (1, 0), (penroseWingX, -penroseWingY)} : Set Plane) =
-      ({penroseVertex false false 0, penroseVertex false false 3,
-        penroseVertex false false 2} : Set Plane) := by
-    ext x
-    simp [penroseVertex, penroseAxis]
-    tauto
-  rw [penroseRegion, ← hset]
-  exact Or.inr (hEq ▸ hmem)
 
 end MO407222
 end MO407222_PenroseAdjacency
@@ -3846,56 +2409,6 @@ theorem darts_eq_of_short_edge_aligned {T : PlaneTiling} (i j : T.Cell) (r r' : 
     (dart_reflex_extension_mem_interior r' z hz ht₀ ht₁)
   rw [hreflex, hwing] at hinside
   exact tile_eq_of_mem_interior_mem hinside (interior_subset hinside')
-
-theorem dart_short_edges_kite {T : PlaneTiling} (hedgeToEdge : T.edgeToEdge)
-    {short : ℝ} (hshort : 0 < short) {mark : Plane → Bool}
-    (hmark : ∀ i : T.Cell, IsMarkedPenroseTile (T.tile i) short mark)
-    (i : T.Cell) (r : Bool) (c s : ℂ) (hs : s ≠ 0) (hscale : ‖s‖ = short)
-    (e : Fin 4 ≃ Fin (T.tile i).sideCount)
-    (hcycle : ∀ a, finRotate (T.tile i).sideCount (e a) = e (a + 1))
-    (hv : ∀ a, (T.tile i).polygon (e a) = cartesianSimilarity c s hs (penroseVertex false r a))
-    (hm : ∀ a, mark ((T.tile i).polygon (e a)) = penroseVertexMark false a)
-    (a : Fin 4) (ha : a = 1 ∨ a = 2) :
-    ∃ (j : T.Cell) (r' : Bool) (c' s' : ℂ) (hs' : s' ≠ 0)
-      (f : Fin 4 ≃ Fin (T.tile j).sideCount) (b : Fin 4),
-      j ≠ i ∧ (b = 1 ∨ b = 2) ∧
-      (T.tile i).polygon.edgeSet ℝ (e a) = (T.tile j).polygon.edgeSet ℝ (f b) ∧
-      ‖s'‖ = short ∧
-      (∀ k, finRotate (T.tile j).sideCount (f k) = f (k + 1)) ∧
-      (∀ k, (T.tile j).polygon (f k) = cartesianSimilarity c' s' hs' (penroseVertex true r' k)) ∧
-      (∀ k, mark ((T.tile j).polygon (f k)) = penroseVertexMark true k) := by
-  obtain ⟨j, b', hji, hshared⟩ := hedgeToEdge i (e a)
-  obtain ⟨kite, r', c', s', hs', hscale', f, hcycle', hv', hm'⟩ :=
-    markedPenroseTile_chart (T.tile j) hshort (hmark j)
-  let b := f.symm b'
-  have hshared' : (T.tile i).polygon.edgeSet ℝ (e a) = (T.tile j).polygon.edgeSet ℝ (f b) := by
-    simpa [b] using hshared
-  let F := cartesianSimilarity c s hs
-  let G := cartesianSimilarity c' s' hs'
-  have hseg := hshared'
-  rw [penroseChart_edgeSet (T.tile i) false r F e hcycle hv a,
-    penroseChart_edgeSet (T.tile j) kite r' G f hcycle' hv' b] at hseg
-  have hlen := penroseChart_edge_length_eq false r kite r' a b c s c' s' hs hs'
-    (hscale.trans hscale'.symm) hseg
-  have hb : b = 1 ∨ b = 2 := (penroseEdgeLength_eq_one_iff b).mp
-    (hlen.symm.trans ((penroseEdgeLength_eq_one_iff a).mpr ha))
-  cases kite with
-  | false =>
-    have hF (k : Fin 4) : mark (F (penroseVertex false r k)) = penroseVertexMark false k := by
-      rw [← hv k]
-      exact hm k
-    have hG (k : Fin 4) : mark (G (penroseVertex false r' k)) = penroseVertexMark false k := by
-      rw [← hv' k]
-      exact hm' k
-    obtain ⟨hreflex, hwing⟩ :=
-      penrose_same_type_short_edge_align false r r' F G a b ha hb mark hF hG hseg
-    let w := penroseShortEdgeWing a
-    let z := penroseShortEdgeWing b
-    have hw : w = 1 ∨ w = 3 := penroseShortEdgeWing_cases a
-    have hz : z = 1 ∨ z = 3 := penroseShortEdgeWing_cases b
-    exact (hji.symm (darts_eq_of_short_edge_aligned i j r r' F G e f
-      hcycle hcycle' hv hv' hw hz hreflex hwing)).elim
-  | true => exact ⟨j, r', c', s', hs', f, b, hji, hb, hshared', hscale', hcycle', hv', hm'⟩
 
 end MO407222
 end MO407222_PenroseShortEdges
@@ -4193,18 +2706,6 @@ theorem kite_has_dart_on_short_edge_in_chart {T : PlaneTiling} (hT : T.edgeToEdg
   have hd := mul_left_cancel₀ K.scale_ne hs
   change kiteWingOffset K.reflected ^ 2 = kiteWingOffset (!K.reflected) ^ 2 at hd
   exact (kiteWingOffset_sq_ne K.reflected hd).elim
-
-theorem kite_has_dart_on_short_edge {T : PlaneTiling} (hT : T.edgeToEdge) {short : ℝ}
-    (hshort : 0 < short) {mark : Plane → Bool}
-    (hmark : ∀ j : T.Cell, IsMarkedPenroseTile (T.tile j) short mark)
-    (i : T.Cell) (K : PenroseTileChart (T.tile i) short mark) (hk : K.kite = true) :
-    ∃ (a : Fin 4) (j : T.Cell) (L : PenroseTileChart (T.tile j) short mark) (b : Fin 4),
-      (a = 1 ∨ a = 2) ∧ j ≠ i ∧ L.kite = false ∧ (b = 1 ∨ b = 2) ∧
-        (T.tile i).polygon.edgeSet ℝ (K.index a) = (T.tile j).polygon.edgeSet ℝ (L.index b) := by
-  let chart (j : T.Cell) : PenroseTileChart (T.tile j) short mark :=
-    Classical.choice (PenroseTileChart.nonempty_of_marked hshort (hmark j))
-  obtain ⟨a, j, b, ha, hj, hl, hb, he⟩ := kite_has_dart_on_short_edge_in_chart hT chart i K hk
-  exact ⟨a, j, chart j, b, ha, hj, hl, hb, he⟩
 
 end MO407222
 end MO407222_PenroseKiteNeighbors
@@ -4698,21 +3199,6 @@ theorem penrose_kites_in_same_group_iff (i j : PenroseKiteIndex chart) :
     penroseFinePieceGroup hT chart (.inl i) = penroseFinePieceGroup hT chart (.inl j) ↔
       i = j ∨ penroseKitesPaired hT chart i j :=
   ⟨Quotient.exact, @Quotient.sound _ (penroseKiteGroups hT chart) i j⟩
-
-theorem penroseFinePieceGroup_surjective : Function.Surjective (penroseFinePieceGroup hT chart) := by
-  intro g
-  obtain ⟨i, rfl⟩ := Quotient.exists_rep g
-  exact ⟨.inl i, rfl⟩
-
-noncomputable def penroseHalfDartEquivKiteSide :
-    {s : PenroseShortSide T // (chart s.1).kite = false} ≃
-      {s : PenroseShortSide T // (chart s.1).kite = true ∧
-        (chart (penroseShortSidePartner hT chart s).1).kite = false} where
-  toFun d := ⟨penroseShortSidePartner hT chart d.val, penroseShortSidePartner_kite_of_dart hT chart d.val d.property,
-    by rw [penroseShortSidePartner_partner]; exact d.property⟩
-  invFun s := ⟨penroseShortSidePartner hT chart s.val, s.property.2⟩
-  left_inv d := Subtype.ext (penroseShortSidePartner_partner hT chart d.val)
-  right_inv s := Subtype.ext (penroseShortSidePartner_partner hT chart s.val)
 
 end MO407222
 end MO407222_PenroseGroups
@@ -5516,9 +4002,6 @@ private theorem wingUnit_mul_flip (b : Bool) : wingUnit b * wingUnit (!b) = 1 :=
 def otherShortSide (a : {a : Fin 4 // a = 1 ∨ a = 2}) : {a : Fin 4 // a = 1 ∨ a = 2} :=
   if a.val = 1 then shortSideTwo else shortSideOne
 
-private theorem otherShortSide_ne (a : {a : Fin 4 // a = 1 ∨ a = 2}) : otherShortSide a ≠ a := by
-  rcases shortSide_one_or_two a with rfl | rfl <;> decide
-
 private theorem shortWing_flip (r : Bool) (a : {a : Fin 4 // a = 1 ∨ a = 2}) :
     kiteWingBelow r (penroseShortEdgeWing (otherShortSide a).val) =
       !kiteWingBelow r (penroseShortEdgeWing a.val) := by
@@ -5654,8 +4137,6 @@ private theorem pair_group_region_eq_union (i j : PenroseKiteIndex chart)
   · rintro (hp | hp)
     · exact ⟨i, rfl, hp⟩
     · exact ⟨j, ((penrose_kites_in_same_group_iff hT chart i j).mpr (Or.inr hpair)).symm, hp⟩
-
-set_option maxHeartbeats 800000 in
 
 theorem penrose_paired_kite_group_region (i j : PenroseKiteIndex chart)
     (hpair : penroseKitesPaired hT chart i j) :
@@ -6895,12 +5376,6 @@ theorem penroseCoarseTiling_edgeToEdge
         rw [short_planeDistSq, short_planeDistSq, K.norm_scale, L.norm_scale]
       exact ⟨H, penroseShortIndex t, hne, he.trans ((segment_eq_of_subset_of_planeDistSq_eq hcd (hf ▸ hsub') hlen).trans hf.symm)⟩
 
-theorem penroseCoarseTiling_isPenroseP2 (hshort : 0 < short)
-    (C : ∀ G : Quotient (penroseKiteGroups hT chart), PenroseGroupChart hT chart G) :
-    IsPenroseP2 (penroseCoarseTiling hT chart C) :=
-  ⟨penroseCoarseTiling_edgeToEdge hT chart C, Real.goldenRatio * short, fun p => !mark p,
-    mul_pos Real.goldenRatio_pos hshort, penroseCoarseTiling_marked hT chart C⟩
-
 structure PenroseStage where
   tiling : PlaneTiling
   short : ℝ
@@ -6910,9 +5385,6 @@ structure PenroseStage where
   marked : ∀ i : tiling.Cell, IsMarkedPenroseTile (tiling.tile i) short mark
 
 namespace PenroseStage
-
-theorem isPenroseP2 (S : PenroseStage) : IsPenroseP2 S.tiling :=
-  ⟨S.edgeToEdge, S.short, S.mark, S.short_pos, S.marked⟩
 
 theorem exists_initial (T : PlaneTiling) (h : IsPenroseP2 T) : ∃ S : PenroseStage, S.tiling = T := by
   obtain ⟨he, short, mark, hp, hm⟩ := h
@@ -6949,9 +5421,6 @@ theorem level_short (S : PenroseStage) (n : ℕ) : (S.level n).short = Real.gold
     change Real.goldenRatio * (S.level n).short = _
     rw [ih, pow_succ']
     ring
-
-theorem level_isPenroseP2 (S : PenroseStage) (n : ℕ) : IsPenroseP2 (S.level n).tiling :=
-  (S.level n).isPenroseP2
 
 end PenroseStage
 
@@ -7100,25 +5569,6 @@ theorem penroseChildren_affine (F : Plane ≃ᵃ[ℝ] Plane) (kite : Bool) (V : 
   unfold penroseChildren
   rw [image_union, apply_range _ _ (penroseChildKite_affine F kite V),
     apply_range _ _ (penroseChildDart_affine F kite V)]
-
-namespace PenroseStage
-
-noncomputable def coarseVertices (S : PenroseStage) (G : S.next.tiling.Cell) : Fin 4 → Plane :=
-  let C := S.coarseChart G
-  cartesianSimilarity C.center C.scale C.scale_ne ∘ penroseVertex C.kite C.reflected
-
-theorem fineRegions_affine (S U : PenroseStage) (G : S.next.tiling.Cell) (H : U.next.tiling.Cell)
-    (F : Plane ≃ᵃ[ℝ] Plane) (hk : (S.coarseChart G).kite = (U.coarseChart H).kite)
-    (hv : F ∘ S.coarseVertices G = U.coarseVertices H) :
-    (fun R => F '' R) '' penroseFineRegions S.edgeToEdge S.tileChart G =
-      penroseFineRegions U.edgeToEdge U.tileChart H := by
-  rw [penroseFineRegions_eq_children _ _ _ (S.coarseChart G),
-    penroseFineRegions_eq_children _ _ _ (U.coarseChart H), penroseChildren_affine]
-  change penroseChildren (S.coarseChart G).kite (F ∘ S.coarseVertices G) =
-    penroseChildren (U.coarseChart H).kite (U.coarseVertices H)
-  rw [hk, hv]
-
-end PenroseStage
 
 private theorem penroseTileIn_edge_contained (k r l s : Bool) (F G : Plane ≃ᵃ[ℝ] Plane)
     (h : (penroseTileIn k r F).region = (penroseTileIn l s G).region) (i : Fin 4) :
@@ -7401,9 +5851,7 @@ theorem fineRegion_mem_of_intersects_interior (S : PenroseStage) (i : S.tiling.C
   obtain ⟨⟨q, hq⟩, hp⟩ := mem_iUnion.mp hg
   have ht : penroseFinePieceRegion S.tileChart q ⊆
       (S.tiling.tile (penroseFinePieceParent S.tileChart q)).region := by
-    cases q
-    · exact penroseFinePieceRegion_subset_tile S.tileChart _
-    · exact penroseFinePieceRegion_subset_tile S.tileChart _
+    cases q <;> exact penroseFinePieceRegion_subset_tile S.tileChart _
   have he := tile_eq_of_mem_interior_mem hi (ht hp)
   exact ⟨q, hq, congrArg (fun j => (S.tiling.tile j).region) he.symm⟩
 
@@ -8119,14 +6567,6 @@ theorem norm_child_scale (T : TileCode) (kind side : Bool) :
     ‖(T.child kind side).scale.eval‖ = ‖T.scale.eval‖ / Real.goldenRatio := by
   simp [child, norm_unitChild_scale, div_eq_mul_inv]
 
-theorem norm_follow_scale (T : TileCode) (path : List (Bool × Bool)) :
-    ‖(T.follow path).scale.eval‖ = ‖T.scale.eval‖ / Real.goldenRatio ^ path.length := by
-  induction path generalizing T with
-  | nil => simp [follow]
-  | cons b path ih =>
-    change ‖((T.child b.1 b.2).follow path).scale.eval‖ = _
-    rw [ih, norm_child_scale, div_div, List.length_cons, pow_succ']
-
 end TileCode
 
 end PenroseCoord
@@ -8447,8 +6887,6 @@ private def checks (kite : Bool) (shape : Fin 7) (r : Fin 10) : Bool :=
       decide (Q.kite = k.kite ∧ Q.corners k.vertex = cert.center ∧
         Q.scale = shrink 6 * turn k.turn.val)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 private theorem certificates_valid (kite : Bool) (shape : Fin 7) (r : Fin 10) :
     checks kite shape r = true := by
   cases kite <;> fin_cases shape <;> fin_cases r <;> decide
@@ -8944,8 +7382,6 @@ private def knownShape (xs : List StarCorner) : Bool :=
   (List.finRange 7).any fun g =>
     (List.finRange 10).any fun r => decide (xs.Perm (rotatedStar g r))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 10000000 in
 private theorem arcs_known (ray : Fin 10) :
     ((arcs 10 10 ray none).filter matchesCyclicSeam).all knownShape = true := by
   fin_cases ray <;> decide
@@ -9062,7 +7498,7 @@ private theorem rotation_pow_im (n : ℕ) :
   push_cast
   ring
 
-private theorem rotation_pow_im_pos {n : ℕ} (hn : 0 < n) (hn' : n < 5) :
+private theorem rotation_pow_im_pos {n : ℕ} (hn' : n < 5) (hn : 0 < n := by omega) :
     0 < (penroseRotation ^ n).im := by
   have hp := Real.pi_pos
   have hn₀ : (0 : ℝ) < n := by exact_mod_cast hn
@@ -9071,11 +7507,11 @@ private theorem rotation_pow_im_pos {n : ℕ} (hn : 0 < n) (hn' : n < 5) :
   apply Real.sin_pos_of_pos_of_lt_pi (mul_pos hn₀ (by positivity))
   nlinarith [mul_pos (sub_pos.mpr hn₅) hp]
 
-private theorem rotation_pow_im_nonneg {n : ℕ} (hn : n < 5) :
+private theorem rotation_pow_im_nonneg {n : ℕ} (hn : n < 5 := by omega) :
     0 ≤ (penroseRotation ^ n).im := by
   by_cases h : n = 0
   · simp [h]
-  · exact (rotation_pow_im_pos (Nat.pos_of_ne_zero h) hn).le
+  · exact (rotation_pow_im_pos hn (Nat.pos_of_ne_zero h)).le
 
 private theorem conj_rotation_pow_mul {j m : ℕ} (h : j ≤ m) :
     star (penroseRotation ^ j) * penroseRotation ^ m = penroseRotation ^ (m - j) := by
@@ -9105,15 +7541,15 @@ private theorem probe_positive_combination {j m : ℕ} (hjm : j < m) (hm : m < 5
       penroseRotation ^ j + penroseRotation ^ (j + 1) = (A : ℂ) + B * penroseRotation ^ m := by
   let q := penroseRotation ^ m
   let w := penroseRotation ^ j + penroseRotation ^ (j + 1)
-  have hq : 0 < q.im := rotation_pow_im_pos (by omega) hm
+  have hq : 0 < q.im := rotation_pow_im_pos hm
   have hw : 0 < w.im := add_pos_of_nonneg_of_pos
-    (rotation_pow_im_nonneg (by omega)) (rotation_pow_im_pos (by omega) (by omega))
+    (rotation_pow_im_nonneg) (rotation_pow_im_pos (by omega))
   have hwq : 0 < (star w * q).im := by
     rw [show star w * q = penroseRotation ^ (m - j) + penroseRotation ^ (m - (j + 1)) by
       dsimp only [w, q]
       rw [star_add, add_mul, conj_rotation_pow_mul hjm.le, conj_rotation_pow_mul hjm]]
-    exact add_pos_of_pos_of_nonneg (rotation_pow_im_pos (by omega) (by omega))
-      (rotation_pow_im_nonneg (by omega))
+    exact add_pos_of_pos_of_nonneg (rotation_pow_im_pos (by omega))
+      (rotation_pow_im_nonneg)
   let B := w.im / q.im
   let A := w.re - B * q.re
   have hA : A = (star w * q).im / q.im := by
@@ -9202,7 +7638,7 @@ theorem triangle_sector_probe (p s : ℂ) (hs : s ≠ 0) (f : Fin 10)
       push_cast
       field_simp [hlC, hs, hpow]
     rw [he, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
-    exact (mul_pos (div_pos hr hl) (rotation_pow_im_pos (by omega) hm)).ne'
+    exact (mul_pos (div_pos hr hl) (rotation_pow_im_pos hm)).ne'
   refine ⟨1 / (a + b), div_pos zero_lt_one hpos, fun t ht ht' => ?_⟩
   have hsum : t * a + t * b < 1 := by
     rw [← mul_add]
