@@ -1,0 +1,18 @@
+{
+  "id": "mse3427770-grasshopper-turn",
+  "title": "When does the single-turn grasshopper pattern visit every stone exactly once?",
+  "statement": "Place $n=2h+1$ stones in a circle, with $h\\ge1$, and start on stone $0$. On jump $k$ move $k$ stones. Make the first $h$ jumps counterclockwise and the last $h$ clockwise, so the tour records $n$ positions including the starting point. Does this pattern visit every stone exactly once if and only if $n$ is prime and $n\\equiv3\\pmod4$? The implication for primes is the second observation in the original post, which also reports that no other tested odd size has the pattern.",
+  "why_open": "The original grasshopper discussion lists a numerical observation for this particular turn pattern and asks about perfect tours. No answer or prior proof of the single-turn classification was located.",
+  "references": [
+    "https://math.stackexchange.com/questions/3427770"
+  ],
+  "fields": [
+    "Number Theory",
+    "Combinatorics"
+  ],
+  "authors": [
+    "Vepir"
+  ],
+  "year": 2019,
+  "proposer": "JJYYY-JJY"
+}
