@@ -1,0 +1,21 @@
+{
+  "id": "amarra-devillers-praeger-conjecture-4-5",
+  "title": "Amarra–Devillers–Praeger automorphism conjecture for the one-level design construction",
+  "statement": "Let D be a finite 1-design with block size k at least 2, and take e at least 2 copies of its point set. Form a new design by taking an input block in one copy and one point from each remaining copy. If e is at least 3 or k is at least 3, every automorphism of the new design permutes the copies and acts inside each copy by an automorphism of D. Equivalently, its full automorphism group is the wreath product of the input automorphism group with the symmetric group on the copies.",
+  "why_open": "This is Conjecture 4.5 of arXiv:2607.03029v1. Remark 4.2 establishes inclusion of the wreath product in the full automorphism group. The conjecture asks for the reverse inclusion in the stated range.",
+  "references": [
+    "https://arxiv.org/html/2607.03029v1#S4",
+    "https://arxiv.org/abs/2607.03029v1"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Group Theory"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Carmen Amarra",
+    "Alice Devillers",
+    "Cheryl E. Praeger"
+  ],
+  "year": 2026
+}
