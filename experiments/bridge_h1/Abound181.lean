@@ -5,7 +5,7 @@ namespace Row6
 
 theorem abound_181_2 : P2.ABound 181 2 39 :=
   abound_of_run (by norm_num) (by norm_num) (by norm_num)
-    Row6GeneratedCut.cut_21 Row6GeneratedCut.full_run_ok
+    Row6GeneratedCut181.cut_21 Row6GeneratedCut181.full_run_ok
 
 #print axioms abound_181_2
 
