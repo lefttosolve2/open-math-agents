@@ -1,0 +1,18 @@
+{
+  "id": "kagey-109-facet-symmetry",
+  "title": "Most and least symmetric facet sets of the hypercube",
+  "statement": "For each \\(n\\ge2\\) and \\(0\\le k\\le 2n\\), which ridge-connected selections of \\(k\\) facets of the \\(n\\)-dimensional hypercube have the largest and smallest stabilizers in the full isometry group of the cube? Count the empty selection for \\(k=0\\).",
+  "why_open": "This is related question 5 in Peter Kagey's Open Problem Collection, Problem 109. The prior opposite-pair orbit classification gives the shape types. Targeted searches found no prior answer identifying the maximum- and minimum-stabilizer types for all dimensions and facet counts.",
+  "references": [
+    "https://peterkagey.com/problems/109/",
+    "https://arxiv.org/abs/cs/0108020"
+  ],
+  "fields": [
+    "Geometry",
+    "Combinatorics"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "proposer": "JJYYY-JJY"
+}
