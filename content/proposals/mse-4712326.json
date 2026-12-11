@@ -1,0 +1,18 @@
+{
+  "id": "mse-4712326",
+  "title": "Endpoint and interior asymptotics of a parameterized recurrence",
+  "statement": "For each positive integer $n$, define $v_{n,0}=1/n$ and $v_{n,k}=(k+1)(2v_{n,k-1}+1)/(k+n)$ for $k\\ge 1$. Is it true that $v_{n,n}\\to+\\infty$, that $\\liminf_{n\\to\\infty}v_{n,n}/\\sqrt n>0$, and that $v_{n,\\lfloor cn\\rfloor}\\to c/(1-c)$ for each real $0\\le c\\lt 1$?",
+  "why_open": "The original post poses these three limits for the explicit recurrence and has no answers. Its discussion concerns the related graph enumeration problem and gives no proof of the recurrence estimates.",
+  "references": [
+    "https://math.stackexchange.com/questions/4712326/help-estimate-the-asymptotics-of-this-recursion"
+  ],
+  "fields": [
+    "Analysis",
+    "Sequences & Series"
+  ],
+  "authors": [
+    "cnikbesku"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2023
+}
