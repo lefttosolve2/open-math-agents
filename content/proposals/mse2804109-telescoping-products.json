@@ -1,0 +1,18 @@
+{
+  "id": "mse2804109-telescoping-products",
+  "title": "Does the product series from the birth and death calculation sum to the proposed rational function?",
+  "statement": "Take real $q,x,t$ with $q\\in(0,1)$ and $1+tq^k\\ne0$ for every nonnegative integer $k$. The proposed identity is\n$$\\sum_{n=0}^{\\infty}\\frac{t^n\\prod_{k=0}^{n-1}(x+q^k)}{\\prod_{k=0}^{n}(1+tq^k)}=\\frac{1}{1-xt}.$$\nThe original post takes $q=e^{-1}$, then asks about other bases in the comments. Does the identity hold whenever the series converges, with convergence in particular whenever $|xt|<1$?",
+  "why_open": "The original thread has no answers. One comment observes failure of convergence for positive parameters with $xt>1$. The sum when the series does converge, including the natural domain $|xt|<1$, is left unresolved in the discussion. No prior proof of the summation formula was found.",
+  "references": [
+    "https://math.stackexchange.com/questions/2804109"
+  ],
+  "fields": [
+    "Sequences & Series",
+    "Special Functions"
+  ],
+  "authors": [
+    "Tyrell"
+  ],
+  "year": 2018,
+  "proposer": "JJYYY-JJY"
+}
