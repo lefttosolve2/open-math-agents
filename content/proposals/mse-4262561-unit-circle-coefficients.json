@@ -1,0 +1,18 @@
+{
+  "id": "mse-4262561-unit-circle-coefficients",
+  "title": "A sharp unit-circle bound for the sum of coefficient moduli",
+  "statement": "For every complex polynomial $P(z)=\\sum_{j=0}^d a_j z^j$, is $\\max_{|z|=1}|(z-1)P(z)|\\ge \\frac{2}{d+1}\\sum_{j=0}^d |a_j|$?",
+  "why_open": "The author obtains the sharp constant in the unimodular case and asks for all complex coefficients. The comments establish a bound involving the modulus of the sum of the coefficients.",
+  "references": [
+    "https://math.stackexchange.com/questions/4262561/proving-for-polynomial-pz-sum-j-0da-jzj-in-mathbbcz-frac2"
+  ],
+  "fields": [
+    "Complex Analysis",
+    "Harmonic Analysis"
+  ],
+  "authors": [
+    "user623112"
+  ],
+  "year": 2021,
+  "proposer": "JJYYY-JJY"
+}
