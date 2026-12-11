@@ -41,8 +41,8 @@ Date: 2026-12-08. Every hero, card, and details claim was checked against the ci
 | itp-gaussian-interference-channel | OK | Quotes, numbers, and the problem id match the cited source. No wording change. |
 | wp-hilbert-s-sixteenth-problem | fixed | Bulletin DOI returned 403. Claims retargeted to Ilyashenko–Llibre (arXiv:0910.3443) and Kaloshin (arXiv:math/0111053): finiteness proved, H(1)=0, H(2) unsolved. |
 | square-lattice-site-percolation-threshold | OK | Quotes, numbers, and the problem id match the cited source. No wording change. |
-| itp-broadcast-channel | OK | Quotes, numbers, and the problem id match the cited source. No wording change. |
-| itp-relay-channel | fixed | www-isl.stanford.edu failed TLS. Link is isl.stanford.edu. “Cut-set” replaced by the slides’ max-flow min-cut upper bound. |
+| itp-broadcast-channel | kept | Retained so this branch keeps every catalogue entry. Upstream marked it removed: Removed on 2026-12-11 before launch: refutation accepted on the site. Earlier verdict OK: Quotes, numbers, and the problem id match the cited source. No wording change. |
+| itp-relay-channel | kept | Retained so this branch keeps every catalogue entry. Upstream marked it removed: Removed on 2026-12-11 before launch: refutation accepted on the site. Earlier verdict fixed: www-isl.stanford.edu failed TLS. Link is isl.stanford.edu. “Cut-set” replaced by the slides’ max-flow min-cut upper bound. |
 | cubic-lattice-ising-critical-point | OK | Quotes, numbers, and the problem id match the cited source. No wording change. |
 | wp-zauner-s-conjecture | OK | Quotes, numbers, and the problem id match the cited source. No wording change. |
 | wpc-log-rank-conjecture | OK | Quotes, numbers, and the problem id match the cited source. No wording change. |
@@ -52,12 +52,28 @@ Date: 2026-12-08. Every hero, card, and details claim was checked against the ci
 | wp-does-a-moore-graph-with-girth-5-and-degree-57-exist | OK | Quotes, numbers, and the problem id match the cited source. No wording change. |
 | wpc-jones-unknot | OK | Quotes, numbers, and the problem id match the cited source. No wording change. |
 | wpc-dynamic-optimality | fixed | Card now quotes O(log log n · log² log log n), which the 2026 abstract equates to Õ(log log n), instead of “about log log n.” |
-| wp-do-siegel-zeros-exist | fixed | Same Notices link swap as abc. The sentence “no Siegel zeros for all χ (mod q) with q ≡ 3 (mod 4)” is in that PDF. |
+| wp-do-siegel-zeros-exist | kept | Retained so this branch keeps every catalogue entry. Upstream marked it removed: Removed on 2026-12-11 before launch: settled, taken out of the catalogue (data/status_overrides.json). Earlier verdict fixed: Same Notices link swap as abc. The sentence “no Siegel zeros for all χ (mod q) with q ≡ 3 (mod 4)” is in that PDF. |
 | OpenQuantumProblem13.mutuallyUnbiasedBases | OK | Quotes, numbers, and the problem id match the cited source. No wording change. |
 
 Counts: OK 38, fixed 12, removed 0. Entries remaining: 50.
 
 Nothing was removed. The k-server conjecture stays off this list; arXiv:2609.15979 claims the work-function algorithm is k-competitive and was not added.
+
+## Maintainer review on upstream PR 229803 (2026-12-09)
+
+Five entries were corrected against the papers named in the review. HTTP status of each new or changed URL is recorded after a GET.
+
+| Item | Change | URLs checked |
+| --- | --- | --- |
+| Union-closed | Proved constant is (3−√5)/2 ≈ 0.382 (Sawin; Alweiss–Huang–Sellke; Chase–Lovett), not Gilmer’s 0.01. Yu evaluates a stronger bound at 0.38234. Liu’s ≈ 0.38271 is conditional and is not shown as proved. | arXiv abs pages for 2211.11504, 2211.11731, 2211.11689, 2212.00658 |
+| Shannon capacity of C₇ | Lower bound is Polak–Schrijver: 367^{1/5} > 3.2578, replacing 350^{1/5} > 3.2271. Upper bound they cite remains < 3.3177. | https://arxiv.org/abs/1808.07438 |
+| Unknotting | Lackenby’s February 2021 announcement: n^{c log n}. Slides: n^{O(log n)}. Polynomial time still open. O(2^{cn}) kept as the earlier Hass–Lagarias–Pippenger bound. | https://www.maths.ox.ac.uk/node/38304 and https://people.maths.ox.ac.uk/lackenby/quasipolynomial-talk-oxford.pdf |
+| Navier–Stokes | Hero is Fefferman’s unbounded-velocity alternative, not “~50% of drag.” The 50% and 650-year figures stay, labeled as quantities a proof would not deliver. | Clay navierstokes PDF, NTRS 19880005564, Nature 14956, DLR PDF |
+| P ≠ NP | Hero and first card are the inequality: NP-complete problems lie outside P. The 200-digit, few-minutes story is a third card marked as the P = NP direction. | https://www.claymath.org/wp-content/uploads/2022/06/pvsnp.pdf |
+
+Counts: OK 37, fixed 10, removed 3. Entries remaining: 47. The five rows above are a later pass and are not in that count.
+
+Broadcast channel, relay channel and Siegel zeros were removed on 2026-12-11 (see their rows). The k-server conjecture stays off this list; arXiv:2609.15979 claims the work-function algorithm is k-competitive and was not added.
 
 ## Batch 2 Audit (Problems 51–100)
 
@@ -87,7 +103,7 @@ Counts: OK 43, fixed 7, replaced 0. Entries in `content/use-cases.json`: 100.
 | EllipticCurveRank.RatEllipticCurve.unbounded_rank_conjecture | OK | Folklore unbounded rank. The model’s prediction is rank at most 21 for all but finitely many curves. |
 | Irrational.irrational_e_plus_pi | OK | arXiv:2606.17303 states that irrationality of e + π remains open and does not claim a proof. |
 | square-lattice-saw-connective-constant | OK | Couronné: μ ≤ 2.662342426, published 2025. Jensen: μ > 2.625622. Tomar’s tighter claim stays off the card. |
-| lieb-oxford-inequality-optimal-constant | OK | Lewin–Lieb–Seiringer: numerical ceiling 1.58, lower bound above 1.44. Pálsson’s December 2026 claim is labeled a preprint. |
+| lieb-oxford-inequality-optimal-constant | kept | Retained so this branch keeps every catalogue entry. Upstream marked it removed: Removed on 2026-12-11 before launch: rests on a 2026 preprint. Earlier verdict OK: Lewin–Lieb–Seiringer: numerical ceiling 1.58, lower bound above 1.44. Pálsson’s December 2026 claim is labeled a preprint. |
 | wpc-heesch-problem | OK | Bašić: a figure of Heesch number 6. Euclidean boundedness remains open. The hyperbolic plane is a different theorem. |
 | VizingConjecture.vizing_conjecture | OK | Conjecture γ(G □ H) ≥ γ(G)γ(H). Claw-free factor is a proved class in the survey. |
 | Rule30.centerColumn_frequency_half | OK | Wolfram: $30,000 for three questions. Equal frequency is one of them. |
@@ -105,7 +121,7 @@ Counts: OK 43, fixed 7, replaced 0. Entries in `content/use-cases.json`: 100.
 | Exponentials.four_exponentials_conjecture | OK | Waldschmidt: a homogeneous quadratic relation among logs is trivial. The example (log 2)(log 9) = (log 4)(log 3) is in the notes. |
 | Bunyakovsky.bunyakovsky_conjecture | fixed | Hero figure changed from “quadratics” to “degree > 1.” The survey says the conjecture is open for quadratic and cubic polynomials. |
 | PrimesAndPerfectSquares.infinite_prime_sq_add_one | fixed | The conditional count is (0.68640…) Li(√(x−1)), the identity in the survey, not Li(√x). |
-| wpc-separating-words | fixed | The card keeps Chase’s published O(n^{1/3} log^7 n). Xu (arXiv:2609.08191) and Bathie (arXiv:2612.13417) are labeled as 2026 preprints. Bathie’s note says the proof was model-written and not fully checked. |
+| wpc-separating-words | kept | Retained so this branch keeps every catalogue entry. Upstream marked it removed: Removed on 2026-12-11 before launch: rests on 2026 preprints; refutation accepted on the site. Earlier verdict fixed: The card keeps Chase’s published O(n^{1/3} log^7 n). Xu (arXiv:2609.08191) and Bathie (arXiv:2612.13417) are labeled as 2026 preprints. Bathie’s note says the proof was model-written and not fully checked. |
 | wpc-x-plus-y-sorting | OK | Classic unsolved o(n² log n) RAM question. Fredman: O(n²) comparisons. |
 | wpc-mortality-2x2 | OK | Heckman: decidable with at most one invertible matrix. Undecidable for 3×3. |
 | Hall.hall_conjecture | OK | D’Mello: ratios conjectured bounded. Elkies: any bound exceeds 46.6. |
@@ -116,6 +132,6 @@ Counts: OK 43, fixed 7, replaced 0. Entries in `content/use-cases.json`: 100.
 | honeycomb-lattice-monomer-dimer-entropy | OK | The paper calls the monomer-dimer model an unsolved lattice model. |
 | pythagorean-three-body-problem-escape-proof | OK | For mass below 10 solar masses the relativistic runs match Newton. Convergence is not a proof of permanent escape. |
 | wpc-mumford-tate-conjecture | OK | Ullmo–Yafaev: the three generalised conjectures are equivalent. |
-| wpc-final-state-conjecture | OK | Klainerman–Szeftel: Kerr stability for small angular momentum. The page asks for generic data. |
+| wpc-final-state-conjecture | kept | Retained so this branch keeps every catalogue entry. Upstream marked it removed: Removed on 2026-12-11 before launch: refutation accepted on the site. Earlier verdict OK: Klainerman–Szeftel: Kerr stability for small angular momentum. The page asks for generic data. |
 
 Checks that did not force a replacement: odd-perfect extensions past 10^{1500} remain unpublished; the cubic bond ceiling 0.3473 is still the comparison proved in the cited paper; Klarner’s 4.5252 is the published square-lattice ceiling; Heesch number 6 is still the Euclidean record; R(5,5) is still 43–46.

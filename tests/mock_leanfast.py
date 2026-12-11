@@ -49,7 +49,7 @@ audit marker line did not elaborate" (after the compile step), paritychg -> faul
 changed", forgeleanfast -> fault "leanfast: no server answered" with Lean's exit 0 (the file printed it), shortread -> fault
 timed_out in phase shortest reading main's proof, auditbare -> fault "axiom audit: unexpected output ...", forgetimes -> a
 forged `check times:` line and lane words in its log (and a lint_ms that is not a number), toobig -> the whole POST refused with 413,
-unpinned -> without env_pinned, anything else accepted with checks and parity "reviewed". Events carry the job's state
+unpinned -> without env_pinned, replacesmain -> accepted with replaces_main true (a shorter proof replacing main's), anything else accepted with checks and parity "reviewed". Events carry the job's state
 (done, failed, cancelled) and GET /v1/batches/{id} its started_at (null for a job that never started) and attempts, as
 lts-api. Every result has elapsed_ms
 4321 (notimes -> none); timesline -> lint_ms, build_ms, lean_ms and elapsed_ms 12345, and a `check times:` line in its log. Logs (JSON lines): posts.log
@@ -214,6 +214,12 @@ def result0(content, commit, path):
         return {"verdict": "fault", "reason": "lint: banned token", "env_commit": env}
     if "noparity" in content:
         return {"verdict": "accepted", "reason": "compiles", "env_commit": env}
+    if "replacesmain" in content:   # a proof replacing one on main, at least 5% and 20 characters shorter (lts-check);
+        # noshort: a result without "shortest" among its checks
+        if "noshort" in content:
+            checks = [c for c in checks if c != "shortest"]
+        return {"verdict": "accepted", "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+                "checks": checks, "parity": "reviewed", "replaces_main": True, "prooflen": {"new": 40, "old": 90}, "env_commit": env}
     if "sorrywarn" in content:
         return {"verdict": "accepted", "reason": "kernel accepted", "log": "Main.lean:2:8: warning: declaration uses 'sorry'\n",
                 "checks": checks, "parity": "reviewed", "env_commit": env}

@@ -400,6 +400,39 @@ setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main)
 WS="$fx/ws" BC="$fx/bc" BATCH_LOOP_SECONDS=2 BATCH_IDLE_SLEEP=1 BATCH_SHARDS=2 BATCH_SHARD=0 \
   bash "$fx/repo/tools/batch_pr.sh" --loop > "$fx/out" 2> "$fx/err" || fail "loop shard: $(tail -5 "$fx/err")"
 [[ $(git --git-dir="$fx/origin.git" rev-parse main) == "$main0" ]] || fail "shard 0 of 2 took batch 7"
+# BATCH_SWEEP_ALONE=1: shard 0 takes no batch (it sweeps); the others share them modulo BATCH_SHARDS - 1 (7 % 2 = 1:
+# shard 2 of 3, never shard 1)
+for sh in 0 1; do
+  setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main)
+  WS="$fx/ws" BC="$fx/bc" BATCH_LOOP_SECONDS=2 BATCH_IDLE_SLEEP=1 BATCH_SHARDS=3 BATCH_SHARD=$sh BATCH_SWEEP_ALONE=1 \
+    bash "$fx/repo/tools/batch_pr.sh" --loop > "$fx/out" 2> "$fx/err" || fail "sweep-alone shard $sh: $(tail -5 "$fx/err")"
+  [[ $(git --git-dir="$fx/origin.git" rev-parse main) == "$main0" ]] || fail "sweep-alone: shard $sh of 3 took batch 7"
+done
+grep -q 'shard 0: credit sweeps only' "$fx/err" && fail "sweep-alone: shard 1 says it only sweeps"
+# shard 0 of 7 owns batch 7 (7 % 7 = 0) without it, and takes nothing with it (nor asks for blockers); shard 2 of 7 then
+# owns it (7 % 6 = 1: shard 2); one shard alone takes everything, sweep-alone or not
+setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main)
+echo '{"blockers": [{"pr": 7, "files": 2, "authors": 1}]}' > "$fx/blockers.json"   # (batch 7 holds receipts: a blocker)
+WS="$fx/ws" BC="$fx/bc" BATCH_LOOP_SECONDS=2 BATCH_IDLE_SLEEP=1 BATCH_SHARDS=7 BATCH_SHARD=0 BATCH_SWEEP_ALONE=1 BATCH_BLOCKERS_FILE="$fx/blockers.json" \
+  bash "$fx/repo/tools/batch_pr.sh" --loop > "$fx/out" 2> "$fx/err" || fail "sweep-alone shard 0 of 7: $(tail -5 "$fx/err")"
+[[ $(git --git-dir="$fx/origin.git" rev-parse main) == "$main0" ]] || fail "sweep-alone: shard 0 of 7 took batch 7"
+grep -q 'shard 0: credit sweeps only' "$fx/err" || fail "sweep-alone: shard 0 does not say it only sweeps"
+! grep -q 'blockers first' "$fx/err" || fail "sweep-alone: shard 0 asked for blockers"
+# (the same blockers view without sweep-alone: shard 0 of 7 reads it, so the check above is not empty)
+setup
+WS="$fx/ws" BC="$fx/bc" BATCH_LOOP_SECONDS=2 BATCH_IDLE_SLEEP=1 BATCH_SHARDS=7 BATCH_SHARD=0 BATCH_BLOCKERS_FILE="$fx/blockers.json" BATCH_DEADLINE_AFTER_LOOP=00 \
+  bash "$fx/repo/tools/batch_pr.sh" --loop > "$fx/out" 2> "$fx/err" || fail "blockers control: $(tail -5 "$fx/err")"
+grep -q 'blockers first' "$fx/err" || fail "blockers control: shard 0 of 7 did not read the blockers view: $(tail -3 "$fx/err")"
+for sh in "7 2" "1 0"; do
+  set -- $sh; setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main)
+  WS="$fx/ws" BC="$fx/bc" BATCH_LOOP_SECONDS=4 BATCH_IDLE_SLEEP=1 BATCH_SHARDS=$1 BATCH_SHARD=$2 BATCH_SWEEP_ALONE=1 HOLD_HOURS=0 \
+    bash "$fx/repo/tools/batch_pr.sh" --loop > "$fx/out" 2> "$fx/err" || fail "sweep-alone shard $2 of $1: $(tail -5 "$fx/err")"
+  [[ $(git --git-dir="$fx/origin.git" rev-parse main) != "$main0" ]] || fail "sweep-alone: shard $2 of $1 left batch 7: $(tail -5 "$fx/err")"
+done
+setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main)
+WS="$fx/ws" BC="$fx/bc" BATCH_LOOP_SECONDS=4 BATCH_IDLE_SLEEP=1 BATCH_SHARDS=3 BATCH_SHARD=2 BATCH_SWEEP_ALONE=1 HOLD_HOURS=0 \
+  bash "$fx/repo/tools/batch_pr.sh" --loop > "$fx/out" 2> "$fx/err" || fail "sweep-alone shard 2: $(tail -5 "$fx/err")"
+[[ $(git --git-dir="$fx/origin.git" rev-parse main) != "$main0" ]] || fail "sweep-alone: shard 2 of 3 left batch 7: $(tail -5 "$fx/err")"
 echo $(( $(date +%s) - 10 )) > "$fx/bc.stamp"; t0=$(date +%s)
 setup
 WS="$fx/ws" BC="$fx/bc" BATCH_PUSH_GAP=12 BATCH_PUSH_STAMP="$fx/bc.stamp" bash "$fx/repo/tools/batch_pr.sh" 7 > "$fx/out" 2> "$fx/err" ||
@@ -470,6 +503,59 @@ l9=$(grep -n 'cannot read pull request #9' "$fx/err" | head -1 | cut -d: -f1)
 # the first pass landed #7 before #8 was taken: two landings, #8's on top of #7's
 [[ $(git --git-dir="$fx/origin.git" rev-list --first-parent --count "$main0..main") == 2 &&
    $(git --git-dir="$fx/origin.git" rev-parse "$tip^2") == "$head8" ]] || fail "pass: landings: $(git --git-dir="$fx/origin.git" log --format='%h %s' -3 main)"
+git -C "$fx/seed" checkout -q batch
+# 12d3. Blockers first (the site's blockers view): #8, which site receipts wait behind, is taken first, still one batch
+# per author per pass (Alice's #7 waits for the next pass, after Bob's #9); a number not open is ignored.
+setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main)
+git -C "$fx/seed" checkout -q -b batch8d main
+echo "eight" > "$fx/seed/statements/eight.lean"
+git -C "$fx/seed" add -A && git -C "$fx/seed" commit -qm batch8d && git -C "$fx/seed" push -q "file://$fx/origin.git" "HEAD:refs/pull/8/head"
+head8=$(git -C "$fx/seed" rev-parse HEAD)
+jq -n --arg h "$head8" '{number: 8, state: "open", title: "[batch] eight", user: {login: "Alice"}, base: {ref: "main"}, head: {sha: $h}, html_url: "https://github.com/o/r/pull/8", created_at: "2026-12-01T00:00:00Z", body: ""}' > "$fx/pr8.json"
+printf '7 Alice\n8 Alice\n9 Bob\n' > "$fx/search.txt"
+echo '{"blockers": [{"pr": 8, "files": 12, "authors": 3}, {"pr": 4242, "files": 3, "authors": 1}, {"pr": "x", "files": 1}]}' > "$fx/blockers.json"
+WS="$fx/ws" BC="$fx/bc" BATCH_LOOP_SECONDS=20 BATCH_IDLE_SLEEP=1 BATCH_PUSH_GAP=0 BATCH_PASS_SECONDS=600 BATCH_BLOCKERS_FILE="$fx/blockers.json" \
+  bash "$fx/repo/tools/batch_pr.sh" --loop > "$fx/out" 2> "$fx/err" || fail "blockers loop: $(tail -5 "$fx/err")"
+grep -q 'blockers first: 1 open batches hold site receipts (2 listed by the site; at most 4 a pass)' "$fx/err" || fail "blockers: $(grep -m2 blockers "$fx/err")"
+l7=$(grep -n '#7 checked' "$fx/err" | head -1 | cut -d: -f1); l8=$(grep -n '#8 checked' "$fx/err" | head -1 | cut -d: -f1)
+l9=$(grep -n 'cannot read pull request #9' "$fx/err" | head -1 | cut -d: -f1)
+[[ -n $l7 && -n $l8 && -n $l9 ]] && (( l8 < l9 && l9 < l7 )) || fail "blockers: order of the batches taken: #8 ${l8:-none}, #9 ${l9:-none}, #7 ${l7:-none}"
+(( $(grep -c '#8 checked' "$fx/err") == 1 )) || fail "blockers: #8 taken again"
+tip=$(git --git-dir="$fx/origin.git" rev-parse main)
+git --git-dir="$fx/origin.git" cat-file -e "$tip:statements/eight.lean" && git --git-dir="$fx/origin.git" cat-file -e "$tip:statements/new.lean" ||
+  fail "blockers: not both landed: $(tail -6 "$fx/err")"
+# a blocker that runs past the whole pass does not end it before one batch in the order as before is taken (#9, Bob)
+setup; git -C "$fx/seed" checkout -q -B batch8d main
+echo "eight" > "$fx/seed/statements/eight.lean"
+git -C "$fx/seed" add -A && git -C "$fx/seed" commit -qm batch8d && git -C "$fx/seed" push -q -f "file://$fx/origin.git" "HEAD:refs/pull/8/head"
+jq -n --arg h "$(git -C "$fx/seed" rev-parse HEAD)" '{number: 8, state: "open", title: "[batch] eight", user: {login: "Alice"}, base: {ref: "main"}, head: {sha: $h}, html_url: "https://github.com/o/r/pull/8", created_at: "2026-12-01T00:00:00Z", body: ""}' > "$fx/pr8.json"
+printf '7 Alice\n8 Alice\n9 Bob\n' > "$fx/search.txt"
+printf '#!/usr/bin/env bash\n[[ $(git -C "$WS" diff --name-only "$4^" "$4") == statements/eight.lean ]] && sleep 4\nexec bash %q "$@"\n' "$fx/check.sh" > "$fx/slow8.sh"
+CHECK="$fx/slow8.sh" WS="$fx/ws" BC="$fx/bc" BATCH_LOOP_SECONDS=8 BATCH_IDLE_SLEEP=1 BATCH_PUSH_GAP=0 BATCH_PASS_SECONDS=2 BATCH_BLOCKERS_SHARE=100 \
+  BATCH_BLOCKERS_FILE="$fx/blockers.json" bash "$fx/repo/tools/batch_pr.sh" --loop > "$fx/out" 2> "$fx/err" || fail "blockers overrun: $(tail -5 "$fx/err")"
+l8=$(grep -n '#8 checked' "$fx/err" | head -1 | cut -d: -f1 || true); l9=$(grep -n 'cannot read pull request #9' "$fx/err" | head -1 | cut -d: -f1 || true)
+le=$(grep -n 'pass ended after' "$fx/err" | head -1 | cut -d: -f1 || true)
+[[ -n $l8 && -n $l9 ]] && (( l8 < l9 )) && { [[ -z $le ]] || (( l9 < le )); } ||
+  fail "blockers overrun: #8 ${l8:-none}, #9 ${l9:-none}, pass end ${le:-none}"
+# the cap (BATCH_BLOCKERS_PER_PASS=0), and no share of the pass (BATCH_BLOCKERS_SHARE=0): no blocker goes first, the
+# order as before (#7 first)
+for lim in BATCH_BLOCKERS_PER_PASS=0 BATCH_BLOCKERS_SHARE=0; do
+setup; git -C "$fx/seed" checkout -q -B batch8d main
+echo "eight" > "$fx/seed/statements/eight.lean"
+git -C "$fx/seed" add -A && git -C "$fx/seed" commit -qm batch8d && git -C "$fx/seed" push -q -f "file://$fx/origin.git" "HEAD:refs/pull/8/head"
+jq -n --arg h "$(git -C "$fx/seed" rev-parse HEAD)" '{number: 8, state: "open", title: "[batch] eight", user: {login: "Alice"}, base: {ref: "main"}, head: {sha: $h}, html_url: "https://github.com/o/r/pull/8", created_at: "2026-12-01T00:00:00Z", body: ""}' > "$fx/pr8.json"
+printf '7 Alice\n8 Alice\n9 Bob\n' > "$fx/search.txt"
+WS="$fx/ws" BC="$fx/bc" BATCH_LOOP_SECONDS=4 BATCH_IDLE_SLEEP=1 BATCH_PUSH_GAP=0 BATCH_BLOCKERS_FILE="$fx/blockers.json" \
+  env "$lim" bash "$fx/repo/tools/batch_pr.sh" --loop > "$fx/out" 2> "$fx/err" || fail "blockers cap ($lim): $(tail -5 "$fx/err")"
+l7=$(grep -n '#7 checked' "$fx/err" | head -1 | cut -d: -f1 || true); l8=$(grep -n '#8 checked' "$fx/err" | head -1 | cut -d: -f1 || true)
+[[ -n $l7 ]] && { [[ -z $l8 ]] || (( l7 < l8 )); } || fail "blockers cap ($lim): #7 ${l7:-none}, #8 ${l8:-none}"
+done
+# unreadable view: the order as before
+setup; printf '7 Alice\n' > "$fx/search.txt"; echo 'not json' > "$fx/blockers.json"
+WS="$fx/ws" BC="$fx/bc" BATCH_LOOP_SECONDS=3 BATCH_IDLE_SLEEP=1 BATCH_PUSH_GAP=0 BATCH_BLOCKERS_FILE="$fx/blockers.json" \
+  bash "$fx/repo/tools/batch_pr.sh" --loop > "$fx/out" 2> "$fx/err" || fail "blockers unreadable: $(tail -5 "$fx/err")"
+grep -q '#7 checked' "$fx/err" && ! grep -q 'blockers first' "$fx/err" || fail "blockers unreadable: $(grep -E 'blockers|#7' "$fx/err" | head -3)"
+rm -f "$fx/search.txt" "$fx/blockers.json"
 git -C "$fx/seed" checkout -q batch
 # 12e. Filing order with single pull requests: an earlier open one from another author keeps its problem's file out of
 # the batch; the same author's, or a later one, does not; without the site's list nothing is checked (tried later).

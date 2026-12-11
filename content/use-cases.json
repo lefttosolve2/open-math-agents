@@ -2,40 +2,40 @@
   "NavierStokes.navier_stokes_existence_and_smoothness_R3": {
     "overline": "Use cases if solved",
     "hero": {
-      "figure": "~50%",
+      "figure": "unbounded",
       "caption": [
-        "Share of cruise drag NASA Langley attributes to viscous drag on subsonic transports. A proof of smooth 3D solutions would guarantee that the Navier–Stokes model of that turbulent boundary layer does not break down in finite time. ",
+        "Fefferman’s Clay statement: for the Navier–Stokes equations, a solution with a finite blow-up time has velocity that becomes unbounded near that time. Resolving the problem decides whether smooth solutions exist for all time, or that blow-up occurs. It does not change measured aircraft drag. ",
         {
-          "link": "Hefner, NASA, 1988",
-          "href": "https://ntrs.nasa.gov/citations/19880005564"
+          "link": "Fefferman, Clay",
+          "href": "https://www.claymath.org/wp-content/uploads/2022/06/navierstokes.pdf"
         }
       ],
-      "headline": "A proof would underwrite the 3D model behind this drag.",
-      "sentence": "Fefferman: either smooth solutions exist for all time, or the velocity becomes unbounded. That is a guarantee for the continuum model those simulations discretize."
+      "headline": "A solution would decide global smoothness versus a finite-time blow-up.",
+      "sentence": "The engineering figures below describe simulations of these equations. A proof supplies the dichotomy Fefferman states. It does not cut cruise drag or shorten those runs."
     },
     "cards": [
       {
         "icon": "flow",
-        "figure": "~50%",
-        "title": "Aviation",
-        "sentence": "A proof would guarantee that the 3D equations for this share of cruise drag — viscous drag on subsonic transports — have smooth solutions, instead of a possible finite-time blowup.",
-        "sourceLabel": "Hefner, NASA, 1988 ↗",
-        "sourceHref": "https://ntrs.nasa.gov/citations/19880005564"
+        "figure": "blow-up",
+        "title": "The continuum model",
+        "sentence": "Fefferman: if a solution blows up in finite time, the velocity becomes unbounded. A proof would settle whether every finite-energy 3D solution stays smooth, which is the foundation of the continuum model CFD discretizes.",
+        "sourceLabel": "Fefferman, Clay ↗",
+        "sourceHref": "https://www.claymath.org/wp-content/uploads/2022/06/navierstokes.pdf"
       },
       {
         "icon": "cloud",
         "figure": "half a billion",
-        "title": "Weather",
-        "sentence": "Daily forecasts integrate the fluid equations at about half a billion points per time step. A proof would guarantee the 3D continuum model behind that computation stays smooth.",
+        "title": "What is already computed",
+        "sentence": "Bauer, Thorpe and Brunet: daily forecasts integrate nonlinear fluid equations at about half a billion points per time step. That count is the size of the computation. A regularity proof does not add forecast days.",
         "sourceLabel": "Bauer, Thorpe, Brunet, 2015 ↗",
         "sourceHref": "https://www.nature.com/articles/nature14956"
       },
       {
         "icon": "clock",
         "figure": "~650 years",
-        "title": "Aircraft simulation",
-        "sentence": "DLR’s extrapolated wall-resolved LES of one full wing. A proof would guarantee that the 3D Navier–Stokes model this run discretizes cannot blow up in finite time.",
-        "sourceLabel": "DLR, 2020 ↗",
+        "title": "Resolution cost, unchanged",
+        "sentence": "DLR: a wall-resolved LES of one A350-class wing, extrapolated linearly, would take around 650 years on nearly 5 million cores. Hefner: viscous drag is as much as 50 percent of cruise drag on subsonic transports. Neither figure is a saving a proof would deliver.",
+        "sourceLabel": "DLR, 2020; Hefner, 1988 ↗",
         "sourceHref": "https://elib.dlr.de/136427/1/ELIB-Eintrag-2020-ProbstS-136427-PaperPublished.pdf"
       }
     ],
@@ -45,13 +45,7 @@
         "title": "What a solution would give",
         "items": [
           [
-            "A definitive answer on whether smooth 3D solutions exist for all time, or can blow up."
-          ],
-          [
-            "If there is a finite blowup time, Fefferman’s statement is that the velocity becomes unbounded near that time."
-          ],
-          [
-            "A rigorous basis for numerical analysis and turbulence theory."
+            "A definitive answer on whether smooth 3D solutions exist for all time, or the velocity becomes unbounded in finite time, as Fefferman formulates it. That is a foundation for the continuum equations used in CFD. It is not a change to measured drag or to the grid cost of resolving a turbulent boundary layer."
           ]
         ]
       },
@@ -147,39 +141,39 @@
   "ComplexityTheory.P_ne_NP": {
     "overline": "Use cases if solved",
     "hero": {
-      "figure": "200 digits",
+      "figure": "outside P",
       "caption": [
-        "Cook’s benchmark. A practical proof that P = NP, via a 3-SAT algorithm in n² steps, would factor integers of this size in a few minutes and falsify the hardness assumptions behind public-key cryptography. A proof of P ≠ NP rules that collapse out. It does not, by itself, show that factoring is hard. ",
+        "This page is the statement P ≠ NP. Cook: if an NP-complete problem is in P, then P = NP. A proof of the inequality would therefore place the NP-complete problems outside P, including the scheduling and routing problems he flags. The 200-digit factoring scenario is what he derives from P = NP, the opposite statement. ",
         {
           "link": "Cook, Clay",
           "href": "https://www.claymath.org/wp-content/uploads/2022/06/pvsnp.pdf"
         }
       ],
-      "headline": "A practical P = NP result would break those hardness assumptions.",
-      "sentence": "A proof of P ≠ NP would show there is no polynomial-time algorithm for NP-complete problems, including the routing problems Cook flags as industrial."
+      "headline": "A proof of P ≠ NP would put NP-complete problems outside P.",
+      "sentence": "Cook lists 300 NP-complete problems in the Garey–Johnson appendix and says they give rise to scheduling and routing problems of industrial importance. Factoring, he notes, is in NP and not known to be NP-complete, so this proof would not show that 200-digit numbers are hard to factor."
     },
     "cards": [
       {
-        "icon": "digits",
-        "figure": "a few minutes",
-        "title": "Payments",
-        "sentence": "If P = NP through an n² algorithm for 3-SAT, 200-digit numbers factor in a few minutes. Cook ties that to the assumptions behind most financial transactions.",
+        "icon": "list",
+        "figure": "300 problems",
+        "title": "NP-complete problems",
+        "sentence": "Cook: if an NP-complete language is in P, then P = NP. A proof of P ≠ NP rules that out for every problem on the Garey–Johnson list of 300, including scheduling and routing.",
         "sourceLabel": "Cook, Clay ↗",
         "sourceHref": "https://www.claymath.org/wp-content/uploads/2022/06/pvsnp.pdf"
       },
       {
-        "icon": "list",
-        "figure": "300 problems",
-        "title": "Industrial search",
-        "sentence": "A proof of P ≠ NP would place the 300 NP-complete problems in the Garey–Johnson appendix outside P, including scheduling and routing.",
+        "icon": "digits",
+        "figure": "not factoring",
+        "title": "What it does not settle",
+        "sentence": "Cook: factoring is a good example of a problem in NP that seems unlikely to be either in P or NP-complete. P ≠ NP therefore does not, by itself, prove that 200-digit integers are hard to factor.",
         "sourceLabel": "Cook, Clay ↗",
         "sourceHref": "https://www.claymath.org/wp-content/uploads/2022/06/pvsnp.pdf"
       },
       {
         "icon": "proof",
-        "figure": "reasonable length",
-        "title": "Finding proofs",
-        "sentence": "A practical P = NP algorithm would let a computer find a formal proof of any theorem that has a proof of reasonable length.",
+        "figure": "the other way",
+        "title": "Only if P = NP",
+        "sentence": "Secondary, and not this page’s statement: Cook writes that an algorithm solving 3-SAT in n² steps could factor 200-digit numbers in a few minutes, and that a practical algorithm for an NP-complete problem would break the complexity assumptions behind Internet security.",
         "sourceLabel": "Cook, Clay ↗",
         "sourceHref": "https://www.claymath.org/wp-content/uploads/2022/06/pvsnp.pdf"
       }
@@ -190,10 +184,7 @@
         "title": "What a solution would give",
         "items": [
           [
-            "A proof of P ≠ NP: no polynomial-time algorithm decides every problem in NP. NP-complete problems, including many scheduling and routing decision problems, would stay outside P."
-          ],
-          [
-            "Stephen Cook’s official problem statement for the Clay Mathematics Institute records the belief of most complexity theorists that P ≠ NP, and the industrial weight of those NP-complete problems."
+            "A proof of P ≠ NP: no polynomial-time algorithm decides every problem in NP. Every NP-complete problem, including the scheduling and routing decision problems Cook ties to industry, would lie outside P."
           ]
         ]
       },
@@ -1373,25 +1364,25 @@
   "UnionClosed.union_closed": {
     "overline": "Use cases if solved",
     "hero": {
-      "figure": "one half",
+      "figure": "(3−√5)/2",
       "caption": [
-        "Gilmer, 2022: Frankl conjectured that every nonempty union-closed family has an element in at least half the sets. Gilmer proves a 0.01 fraction, the first constant bound. A proof of the conjecture would replace 0.01 with one half. ",
+        "Sawin, 2022: in any nonempty union-closed family, some element lies in at least a (3−√5)/2 ≈ 0.382 fraction of the sets. Alweiss–Huang–Sellke and Chase–Lovett proved the same constant independently; Chase–Lovett write ≈ 0.38. Gilmer’s 0.01 was the first constant, superseded within days. Frankl’s conjecture is still one half. Yu evaluates a stronger form of Sawin’s improvement at 0.38234. ",
         {
-          "link": "arXiv:2211.09055",
-          "href": "https://arxiv.org/abs/2211.09055"
+          "link": "arXiv:2211.11504",
+          "href": "https://arxiv.org/abs/2211.11504"
         }
       ],
-      "headline": "A proof would raise the guaranteed share of an element from 1 percent to one half.",
-      "sentence": "Gilmer does not name an industrial system. The stake is the conjecture’s factor of one half."
+      "headline": "A proof of Frankl’s conjecture would raise the guaranteed fraction from (3−√5)/2 to one half.",
+      "sentence": "Gilmer’s 0.01 is no longer the proved constant."
     },
     "cards": [
       {
         "icon": "list",
-        "figure": "0.01",
+        "figure": "(3−√5)/2",
         "title": "The constant already proved",
-        "sentence": "Gilmer’s theorem gives 0.01. The conjecture asks for 1/2. A proof would close that gap.",
-        "sourceLabel": "Gilmer, 2022 ↗",
-        "sourceHref": "https://arxiv.org/abs/2211.09055"
+        "sentence": "Sawin’s theorem, and the independent proofs of Alweiss–Huang–Sellke and of Chase–Lovett, give (3−√5)/2. Yu’s numerical evaluation of Sawin’s stricter improvement gives at least 0.38234. Frankl asks for 1/2.",
+        "sourceLabel": "Sawin; Alweiss–Huang–Sellke; Yu ↗",
+        "sourceHref": "https://arxiv.org/abs/2211.11504"
       }
     ],
     "detailsSummary": "Details and sources",
@@ -1400,7 +1391,7 @@
         "title": "What a solution would give",
         "items": [
           [
-            "Gilmer does not name an industrial system. The stake is the conjecture’s factor of one half."
+            "Gilmer’s 0.01 is no longer the proved constant."
           ]
         ]
       },
@@ -1410,12 +1401,12 @@
         "sources": true,
         "items": [
           [
-            "Gilmer, 2022 ↗ ",
+            "Sawin; Alweiss–Huang–Sellke; Yu ↗ ",
             {
               "link": "source",
-              "href": "https://arxiv.org/abs/2211.09055"
+              "href": "https://arxiv.org/abs/2211.11504"
             },
-            ". Gilmer’s theorem gives 0.01. The conjecture asks for 1/2. A proof would close that gap."
+            ". Sawin’s theorem, and the independent proofs of Alweiss–Huang–Sellke and of Chase–Lovett, give (3−√5)/2. Yu’s numerical evaluation of Sawin’s stricter improvement gives at least 0.38234. Frankl asks for 1/2."
           ]
         ]
       }
@@ -1475,25 +1466,25 @@
   "wp-unknotting-problem": {
     "overline": "Use cases if solved",
     "hero": {
-      "figure": "exponential",
+      "figure": "n^{c log n}",
       "caption": [
-        "Hass, Lagarias and Pippenger, 1998: deciding whether a polygonal knot is unknotted is in NP, and their deterministic algorithm runs in time O(2^{cn}) in the crossing number. A proof that the problem is in P would replace that exponential procedure. ",
+        "Oxford Mathematical Institute, 2 February 2021: Marc Lackenby announced an algorithm that decides whether a diagram with n crossings is the unknot in n^{c log n} steps, quasi-polynomial time. His Oxford slides state the same bound as n^{O(log n)} and leave polynomial time open. Hass, Lagarias and Pippenger had given a deterministic O(2^{cn}) algorithm and placed the problem in NP. ",
         {
-          "link": "arXiv:math/9807016",
-          "href": "https://arxiv.org/abs/math/9807016"
+          "link": "Oxford, 2021",
+          "href": "https://www.maths.ox.ac.uk/node/38304"
         }
       ],
-      "headline": "A proof of polynomial time would replace an exponential unknotting test.",
-      "sentence": "The paper puts the decision problem in NP and gives the exponential deterministic bound. It does not name a DNA laboratory."
+      "headline": "Polynomial time is still the open question. The announced algorithm replaces the exponential deterministic bound with quasi-polynomial time.",
+      "sentence": "The Oxford note describes an announcement and a seminar, not a journal proof."
     },
     "cards": [
       {
         "icon": "clock",
-        "figure": "2^{cn}",
-        "title": "Computational topology",
-        "sentence": "Their deterministic unknotting algorithm is O(2^{cn}) in the number of crossings. Membership in P would replace that.",
-        "sourceLabel": "Hass, Lagarias, Pippenger ↗",
-        "sourceHref": "https://arxiv.org/abs/math/9807016"
+        "figure": "n^{c log n}",
+        "title": "Unknot recognition",
+        "sentence": "Lackenby’s announced running time is n to the power c log n. The slides also write n^{O(log n)}. Hass–Lagarias–Pippenger’s O(2^{cn}) bound is the earlier deterministic result.",
+        "sourceLabel": "Oxford announcement; Lackenby slides ↗",
+        "sourceHref": "https://www.maths.ox.ac.uk/node/38304"
       }
     ],
     "detailsSummary": "Details and sources",
@@ -1502,7 +1493,7 @@
         "title": "What a solution would give",
         "items": [
           [
-            "A polynomial-time decision procedure, in place of the exponential deterministic bound they prove, if the unknotting problem is in P. They already show it is in NP."
+            "The Oxford note describes an announcement and a seminar, not a journal proof."
           ]
         ]
       },
@@ -1512,12 +1503,12 @@
         "sources": true,
         "items": [
           [
-            "Hass, Lagarias and Pippenger. ",
+            "Oxford announcement; Lackenby slides ↗ ",
             {
-              "link": "arXiv:math/9807016",
-              "href": "https://arxiv.org/abs/math/9807016"
+              "link": "source",
+              "href": "https://www.maths.ox.ac.uk/node/38304"
             },
-            ". “We show that this problem, unknotting problem is in NP.” “these algorithms run in time O(2^{cn}).”"
+            ". Lackenby’s announced running time is n to the power c log n. The slides also write n^{O(log n)}. Hass–Lagarias–Pippenger’s O(2^{cn}) bound is the earlier deterministic result."
           ]
         ]
       }
@@ -1633,7 +1624,7 @@
         "Goemans and Williamson, 1995: their Max-Cut algorithm returns at least 0.87856 times the optimum. Khot, Kindler, Mossel and O’Donnell, 2005: if the Unique Games Conjecture holds, it is NP-hard to approximate Max-Cut any better than that constant. ",
         {
           "link": "KKMO, 2005",
-          "href": "http://www.cs.cmu.edu/~odonnell/papers/maxcut.pdf"
+          "href": "https://www.cs.cmu.edu/~odonnell/papers/maxcut.pdf"
         }
       ],
       "headline": "A proof of the conjecture would make beating the 0.878 Max-Cut factor NP-hard.",
@@ -1646,7 +1637,7 @@
         "title": "Max-Cut",
         "sentence": "If the Unique Games Conjecture is true, it is NP-hard to approximate Max-Cut better than the Goemans–Williamson factor of about 0.878.",
         "sourceLabel": "KKMO; Goemans–Williamson ↗",
-        "sourceHref": "http://www.cs.cmu.edu/~odonnell/papers/maxcut.pdf"
+        "sourceHref": "https://www.cs.cmu.edu/~odonnell/papers/maxcut.pdf"
       }
     ],
     "detailsSummary": "Details and sources",
@@ -1668,7 +1659,7 @@
             "KKMO; Goemans–Williamson ↗ ",
             {
               "link": "source",
-              "href": "http://www.cs.cmu.edu/~odonnell/papers/maxcut.pdf"
+              "href": "https://www.cs.cmu.edu/~odonnell/papers/maxcut.pdf"
             },
             ". If the Unique Games Conjecture is true, it is NP-hard to approximate Max-Cut better than the Goemans–Williamson factor of about 0.878."
           ]
@@ -1986,25 +1977,25 @@
   "itp-shannon-capacity-c7": {
     "overline": "Use cases if solved",
     "hero": {
-      "figure": "3.3177",
+      "figure": "3.2578",
       "caption": [
-        "Mathew and Östergård, 2015: the Shannon capacity of an odd cycle is still open in general. Lovász’s theta function gives c(C₇) < 3.3177. They prove c(C₇) ≥ 350^{1/5} > 3.2271. The capacity is the largest rate of a zero-error code for that confusability graph. ",
+        "Polak and Schrijver, Information Processing Letters 143 (2019): an independent set of size 367 in the fifth strong power of C₇ gives Θ(C₇) ≥ 367^{1/5} > 3.2578. They record the previous lower bound 350^{1/5} > 3.2271, and the Lovász upper bound Θ(C₇) ≤ ϑ(C₇) < 3.3177. ",
         {
-          "link": "arXiv:1504.01472",
-          "href": "https://arxiv.org/abs/1504.01472"
+          "link": "arXiv:1808.07438",
+          "href": "https://arxiv.org/abs/1808.07438"
         }
       ],
-      "headline": "A proof would replace the gap between 3.2271 and 3.3177 with the exact zero-error rate of the 7-cycle.",
-      "sentence": "Later constructions raise the lower bound. This card quotes only the 2015 paper."
+      "headline": "A proof would replace the gap between 367^{1/5} and the Lovász upper bound with the exact zero-error rate of the 7-cycle.",
+      "sentence": "The 3.2271 figure is the earlier Mathew–Östergård bound, which this paper improves."
     },
     "cards": [
       {
         "icon": "stops",
-        "figure": "3.3177",
+        "figure": "367^{1/5}",
         "title": "Zero-error coding",
-        "sentence": "The upper bound is Lovász’s number for C₇. Their independent set of size 350 in the fifth strong power is the matching lower bound in this paper.",
-        "sourceLabel": "Mathew and Östergård, 2015 ↗",
-        "sourceHref": "https://arxiv.org/abs/1504.01472"
+        "sentence": "Their independent set has size 367 in C₇⁵, so the Shannon capacity is greater than 3.2578. The upper bound they cite remains below 3.3177.",
+        "sourceLabel": "Polak and Schrijver, 2019 ↗",
+        "sourceHref": "https://arxiv.org/abs/1808.07438"
       }
     ],
     "detailsSummary": "Details and sources",
@@ -2013,7 +2004,7 @@
         "title": "What a solution would give",
         "items": [
           [
-            "Later constructions raise the lower bound. This card quotes only the 2015 paper."
+            "The 3.2271 figure is the earlier Mathew–Östergård bound, which this paper improves."
           ]
         ]
       },
@@ -2023,12 +2014,12 @@
         "sources": true,
         "items": [
           [
-            "Mathew and Östergård, 2015 ↗ ",
+            "Polak and Schrijver, 2019 ↗ ",
             {
               "link": "source",
-              "href": "https://arxiv.org/abs/1504.01472"
+              "href": "https://arxiv.org/abs/1808.07438"
             },
-            ". The upper bound is Lovász’s number for C₇. Their independent set of size 350 in the fifth strong power is the matching lower bound in this paper."
+            ". Their independent set has size 367 in C₇⁵, so the Shannon capacity is greater than 3.2578. The upper bound they cite remains below 3.3177."
           ]
         ]
       }

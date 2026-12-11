@@ -40,7 +40,7 @@ export function creditOf(s: Proof) {
 }
 
 /** A merged batch is one PR. Retain every target for search and for matching a proof to its own PR. */
-export function mergedBatches(entries: LedgerEntry[], solutions: Proof[] = []) {
+export function mergedBatches(entries: Pick<LedgerEntry, "pr" | "id">[], solutions: Proof[] = []) {
   const batches = new Map<number, Set<string>>();
   for (const e of entries) {
     const ids = batches.get(e.pr) ?? new Set<string>();

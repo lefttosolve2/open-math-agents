@@ -1,24 +1,37 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H1_R2_H1_R1_H2_R1_H3_R2
 import Mathlib
 
-lemma OMAHv2.pow_mod4 (p e : ℕ) (hp : p.Prime) (h2 : p ≠ 2) (he : Even e ∨ p % 4 = 1) :
-    p ^ e % 4 = 1 := by
-  have hodd : p % 2 = 1 := Nat.odd_iff.1 (hp.odd_of_ne_two h2)
-  rcases he with ⟨k, rfl⟩ | h1
-  · rw [← two_mul, pow_mul, Nat.pow_mod]
-    have : p ^ 2 % 4 = 1 := by
-      rw [Nat.pow_mod]
-      have : p % 4 = 1 ∨ p % 4 = 3 := by omega
-      rcases this with h | h <;> rw [h]
-    rw [this, one_pow]; norm_num
-  · rw [Nat.pow_mod, h1, one_pow]; norm_num
+/-!
+# Step `H1` of the reduction `Erdos1052.erdos_1052.R2.H1.R2.H1.R1.H2.R1.H3.R2`
+
+For an odd prime `p` with `Even e ∨ p % 4 = 1`, `p ^ e % 4 = 1` (even case: `p ^ e = (p ^ 2) ^ k`
+and `p ^ 2 % 4 = 1`), so `1 + p ^ e % 4 = 2`: divisible by `2` but not by `4`, hence
+`(1 + p ^ e).factorization 2 = 1` by `Nat.Prime.pow_dvd_iff_le_factorization`.
+-/
+
+-- Credit: @TnzGit
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R2_H1_R1_H2_R1_H3_R2.H1 := by
-  intro p e hp h2 he
-  have h4 := OMAHv2.pow_mod4 p e hp h2 he
-  set x := 1 + p ^ e with hx
-  have hxm : x % 4 = 2 := by omega
-  obtain ⟨m, hm⟩ : ∃ m, x = 2 * m := ⟨x / 2, by omega⟩
-  have hmodd : ¬ 2 ∣ m := by omega
-  rw [hm, Nat.factorization_def _ Nat.prime_two, padicValNat.mul (by norm_num) (by omega),
-    padicValNat.self (by norm_num), padicValNat.eq_zero_of_not_dvd hmodd]
+  intro p e hp hp2 he
+  have hodd : p % 2 = 1 := Nat.odd_iff.mp (hp.odd_of_ne_two hp2)
+  have hpe : p ^ e % 4 = 1 := by
+    rcases he with ⟨k, rfl⟩ | h4
+    · have hsq : p ^ 2 % 4 = 1 := by
+        rcases (by omega : p % 4 = 1 ∨ p % 4 = 3) with h | h <;> rw [Nat.pow_mod, h] <;> norm_num
+      have hk : (p ^ 2) ^ k % 4 = 1 := by
+        rw [Nat.pow_mod, hsq]
+        norm_num
+      rw [show k + k = 2 * k by ring, pow_mul]
+      exact hk
+    · rw [Nat.pow_mod, h4]
+      norm_num
+  have hn : 1 + p ^ e ≠ 0 := by positivity
+  have h1 : 2 ^ 1 ∣ 1 + p ^ e := by
+    rw [pow_one]
+    omega
+  have h2 : ¬ 2 ^ 2 ∣ 1 + p ^ e := by
+    rw [show (2:ℕ) ^ 2 = 4 by norm_num]
+    omega
+  have a := (Nat.prime_two.pow_dvd_iff_le_factorization hn).mp h1
+  have b := mt (Nat.prime_two.pow_dvd_iff_le_factorization hn).mpr h2
+  omega

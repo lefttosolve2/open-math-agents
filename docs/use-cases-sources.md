@@ -6,15 +6,13 @@ Only claims that stay on the hero or the cards. Each URL was checked when this f
 
 | Shown | Source | Quoted support |
 | --- | --- | --- |
-| ~50%. A proof would guarantee the 3D model of that viscous drag does not break down in finite time. | Hefner, NASA Langley, 1988. https://ntrs.nasa.gov/citations/19880005564 Fefferman. https://www.claymath.org/wp-content/uploads/2022/06/navierstokes.pdf | Hefner: “viscous drag accounts for as much as 50 percent of the total cruise drag for subsonic transports.” Fefferman: “For the Navier–Stokes equations (ν > 0), if there is a solution with a finite blowup time T, then the velocity becomes unbounded near the blowup time.” Assertion (A) asks for smooth solutions on R^3 × [0, ∞). |
-| half a billion. Daily forecasts. A proof would guarantee the 3D continuum model behind that computation stays smooth. | Bauer, Thorpe, Brunet, Nature 525 (2015). https://www.nature.com/articles/nature14956 | “solving daily a system of nonlinear differential equations at about half a billion points per time step.” |
-| ~650 years. Wall-resolved LES of one wing. A proof would guarantee the 3D model being discretized cannot blow up in finite time. | Probst, Knopp, Grabe, Jägersküpper, 2020. https://elib.dlr.de/136427/1/ELIB-Eintrag-2020-ProbstS-136427-PaperPublished.pdf | “such a TAU simulation would take around 650 years, when extrapolated linearly,” after “the enormous computational cost associated with wall-resolved LES.” |
-
-Removed from the cards: wording that a proof would not cut drag, would not add forecast skill, or would not shorten the run. Those limits remain true and are not the claim on the card. The card claims only the guarantee Fefferman’s alternative supports: smooth for all time, or an unbounded velocity.
+| Hero: unbounded velocity, not a drag cut. | Fefferman. https://www.claymath.org/wp-content/uploads/2022/06/navierstokes.pdf | “For the Navier–Stokes equations (ν > 0), if there is a solution with a finite blowup time T, then the velocity becomes unbounded near the blowup time.” The ~50% Hefner figure and the 650-year DLR figure stay in a card that says a proof does not deliver them as savings. |
+| half a billion points. The card says a regularity proof does not add forecast days. | Bauer, Thorpe, Brunet, Nature 525 (2015). https://www.nature.com/articles/nature14956 | “solving daily a system of nonlinear differential equations at about half a billion points per time step.” |
+| ~650 years, and as much as 50 percent of cruise drag. The card says neither is a saving a proof would deliver. | DLR PDF. https://elib.dlr.de/136427/1/ELIB-Eintrag-2020-ProbstS-136427-PaperPublished.pdf Hefner. https://ntrs.nasa.gov/citations/19880005564 | DLR: “such a TAU simulation would take around 650 years, when extrapolated linearly.” Hefner: “viscous drag accounts for as much as 50 percent of the total cruise drag for subsonic transports.” |
 
 ## P ≠ NP
 
-Hero is 200 digits, not the 2048-bit RSA length (that stake is on the factorization page).
+Hero is “outside P”. The 200-digit, few-minutes scenario is labeled as the P = NP direction, not this page’s statement.
 
 | Shown | Source | Quoted support |
 | --- | --- | --- |
@@ -139,7 +137,7 @@ Hero is 2048 bits, not Cook’s 200-digit example.
 
 | Shown | Source | Quoted support |
 | --- | --- | --- |
-| one half. Card 0.01. | Gilmer. https://arxiv.org/abs/2211.09055 | “Frankl in 1979 conjectured that any such family should contain an abundant element — that is an i which is contained in at least half of the sets.” “there exists an i which is contained in a 0.01 fraction of the sets.” |
+| (3−√5)/2. Card no longer 0.01. | Sawin. https://arxiv.org/abs/2211.11504 Alweiss–Huang–Sellke. https://arxiv.org/abs/2211.11731 Chase–Lovett. https://arxiv.org/abs/2211.11689 Yu. https://arxiv.org/abs/2212.00658 | Sawin: “at least (3−√5)/2 ≈ .382”. Alweiss–Huang–Sellke: the same constant, “≈ 0.38”, and they record Gilmer’s 0.01. Chase–Lovett: “ψ := (3−√5)/2 ≈ 0.38”. Yu: “p_A ≥ 0.38234”, “slightly better than (3−√5)/2 ≈ 0.38197”. A later 0.38271 figure (Liu, arXiv:2306.08824) is stated only under extra numerical hypotheses, so it is not shown as proved. |
 
 ## Mutually unbiased bases in dimension 6
 
@@ -151,7 +149,7 @@ Hero is 2048 bits, not Cook’s 200-digit example.
 
 | Shown | Source | Quoted support |
 | --- | --- | --- |
-| exponential. Card 2^{cn}. | Hass, Lagarias, Pippenger. https://arxiv.org/abs/math/9807016 | “We show that this problem, unknotting problem is in NP.” “For the unknotting problem and the splitting problem these algorithms run in time O(2^{cn}).” |
+| n^{c log n}. The O(2^{cn}) bound is the earlier deterministic result. | Oxford Mathematical Institute, 2 Feb 2021. https://www.maths.ox.ac.uk/node/38304 Lackenby slides. https://people.maths.ox.ac.uk/lackenby/quasipolynomial-talk-oxford.pdf Hass–Lagarias–Pippenger. https://arxiv.org/abs/math/9807016 | Oxford: “an algorithm that determines whether a knot is the unknot in n^{c log(n)} steps”. Slides: running time n^{O(log n)}, and polynomial time still unsolved. Hass–Lagarias–Pippenger: in NP, deterministic time O(2^{cn}). |
 
 ## Goldbach
 
@@ -175,7 +173,7 @@ Hero is 2048 bits, not Cook’s 200-digit example.
 
 | Shown | Source | Quoted support |
 | --- | --- | --- |
-| 0.878. | Goemans and Williamson, JACM 1995. https://math.mit.edu/~goemans/PAPERS/maxcut-jacm.pdf and Khot, Kindler, Mossel, O’Donnell. http://www.cs.cmu.edu/~odonnell/papers/maxcut.pdf | Goemans–Williamson: expected value at least .87856 times the optimal. KKMO: if the Unique Games Conjecture is true, it is NP-hard to approximate Max-Cut better than α_GW ≈ .878567. The card says NP-hard, not that no polynomial algorithm exists. |
+| 0.878. | Goemans and Williamson, JACM 1995. https://math.mit.edu/~goemans/PAPERS/maxcut-jacm.pdf and Khot, Kindler, Mossel, O’Donnell. https://www.cs.cmu.edu/~odonnell/papers/maxcut.pdf | Goemans–Williamson: expected value at least .87856 times the optimal. KKMO: if the Unique Games Conjecture is true, it is NP-hard to approximate Max-Cut better than α_GW ≈ .878567. The card says NP-hard, not that no polynomial algorithm exists. |
 
 ## 3SUM
 
@@ -217,7 +215,7 @@ Hero is 2048 bits, not Cook’s 200-digit example.
 
 | Shown | Source | Quoted support |
 | --- | --- | --- |
-| 3.3177. | Mathew and Östergård. https://arxiv.org/abs/1504.01472 | “the Shannon capacity of a cycle C_p for general odd p remains one of the most notorious open problems in information theory.” “c(C_7) ≥ 350^{1/5} > 3.2271.” “c(C_7) < 3.3177.” |
+| 3.2578. Card 367^{1/5}. The 3.2271 figure is the bound this paper improves. | Polak and Schrijver, IPL 143 (2019). https://arxiv.org/abs/1808.07438 | “Θ(C_7) ≥ 367^{1/5} > 3.2578.” “The best previously known lower bound on Θ(C_7) is Θ(C_7) ≥ 350^{1/5} > 3.2271.” “the best known upper bound is Θ(C_7) ≤ ϑ(C_7) < 3.3177.” |
 
 ## Quantum PCP
 

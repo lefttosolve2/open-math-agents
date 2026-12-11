@@ -1,997 +1,888 @@
 import OMAStatements.S_mo_159627
 import Mathlib
 
-/-!
-# Disproof for mo-159627: Genus is not superadditive under edge-disjoint subgraphs sharing ≤ 2 vertices
+open OMA.S_mo_159627 SimpleGraph
 
-Counterexample on `Fin 9`:
-* `H 0` is `K_{3,3}` on `{0, 1, 2} × {3, 4, 5}` (`V = 6, E = 9`, connected, bipartite, min degree 3).
-* `H 1` is `K_5` on `{0, 1, 6, 7, 8}` (`V = 5, E = 10`, connected, min degree 4).
-* `G = H 0 ∪ H 1` has `V = 9, E = 19`, is connected, and admits a 10-face rotation system,
-  so `genus G ≤ 1`.
-* `H 0` and `H 1` share no edges and meet only in `{0, 1}` (`ncard = 2`), yet
-  `1 ≤ genus (H 0).coe` (bipartite + min degree 3 gives face lengths ≥ 4, so `4F ≤ 18 ⇒ F ≤ 4 < 5`)
-  and `1 ≤ genus (H 1).coe` (min degree 4 gives face lengths ≥ 3, so `3F ≤ 20 ⇒ F ≤ 6 < 7`).
-  Thus `2 ≤ genus (H 0).coe + genus (H 1).coe ≤ genus G ≤ 1`, contradiction.
--/
+private lemma perm_zpow_invariant {α β : Type*} (π : Equiv.Perm α) (f : α → β)
+    (hf : ∀ x, f (π x) = f x) : ∀ (k : ℤ) (x : α), f ((π ^ k) x) = f x := by
+  have hinv : ∀ x, f (π⁻¹ x) = f x := fun x => by
+    have h1 := hf (π⁻¹ x)
+    have h2 : π (π⁻¹ x) = x := by simp
+    rw [h2] at h1
+    exact h1.symm
+  intro k
+  induction k using Int.induction_on with
+  | zero => intro x; simp
+  | succ n ih =>
+    intro x
+    rw [zpow_add, zpow_one, Equiv.Perm.mul_apply, ih, hf]
+  | pred n ih =>
+    intro x
+    rw [zpow_sub, zpow_one, Equiv.Perm.mul_apply, ih, hinv]
 
-namespace OMA.P_mo_159627
+private lemma sameCycle_map_eq {α β : Type*} {π : Equiv.Perm α} (f : α → β)
+    (hf : ∀ x, f (π x) = f x) {x y : α} (h : π.SameCycle x y) : f x = f y := by
+  rcases h with ⟨k, rfl⟩
+  exact (perm_zpow_invariant π f hf k x).symm
 
-open SimpleGraph OMA.S_mo_159627
+private lemma card_cycles_eq_of_table {α : Type*} (π : Equiv.Perm α) (m : ℕ)
+    (fid : α → Fin m) (rep : Fin m → α) (step : α → ℕ)
+    (hinv : ∀ x, fid (π x) = fid x)
+    (hrep : ∀ i, fid (rep i) = i)
+    (hstep : ∀ x, (π ^ step x) (rep (fid x)) = x) :
+    Nat.card (Quotient (Equiv.Perm.SameCycle.setoid π)) = m := by
+  let e : Quotient (Equiv.Perm.SameCycle.setoid π) ≃ Fin m :=
+    { toFun := Quotient.lift fid (fun _ _ h => sameCycle_map_eq fid hinv h)
+      invFun := fun i => ⟦rep i⟧
+      left_inv := fun q => Quotient.inductionOn q fun x => by
+        apply Quotient.sound
+        exact ⟨(step x : ℤ), by rw [zpow_natCast]; exact hstep x⟩
+      right_inv := fun i => hrep i }
+  rw [Nat.card_congr e, Nat.card_fin]
 
-/-! ## Explicit graphs and rotation tables on `Fin 9` -/
+private lemma isRotation_of_table {V : Type*} (K : SimpleGraph V) (σ : Equiv.Perm K.Dart)
+    (d0 : V → K.Dart) (pos : K.Dart → ℕ)
+    (hfst : ∀ d, (σ d).fst = d.fst)
+    (hpos : ∀ d, (σ ^ pos d) (d0 d.fst) = d) :
+    IsRotation K σ := by
+  intro d d'
+  constructor
+  · intro h
+    exact sameCycle_map_eq (fun x : K.Dart => x.fst) hfst h
+  · intro h
+    have h1 : σ.SameCycle (d0 d.fst) d := ⟨(pos d : ℤ), by rw [zpow_natCast]; exact hpos d⟩
+    have h2 : σ.SameCycle (d0 d.fst) d' :=
+      ⟨(pos d' : ℤ), by rw [zpow_natCast, h]; exact hpos d'⟩
+    exact h1.symm.trans h2
 
-private def adj0 (u v : Fin 9) : Bool :=
-  (u.val < 3 && 3 ≤ v.val && v.val < 6) || (v.val < 3 && 3 ≤ u.val && u.val < 6)
-
-private def adj1 (u v : Fin 9) : Bool :=
-  u != v && (u.val ≤ 1 || 6 ≤ u.val) && (v.val ≤ 1 || 6 ≤ v.val)
-
-private def adjG (u v : Fin 9) : Bool :=
-  adj0 u v || adj1 u v
-
-private lemma adjG_symm : ∀ u v : Fin 9, adjG u v = true → adjG v u = true := by decide
-private lemma adjG_loopless : ∀ u : Fin 9, adjG u u ≠ true := by decide
-private lemma adj0_symm : ∀ u v : Fin 9, adj0 u v = true → adj0 v u = true := by decide
-private lemma adj0_sub : ∀ u v : Fin 9, adj0 u v = true → adjG u v = true := by decide
-private lemma adj0_vert : ∀ u v : Fin 9, adj0 u v = true → u.val < 6 := by decide
-private lemma adj1_symm : ∀ u v : Fin 9, adj1 u v = true → adj1 v u = true := by decide
-private lemma adj1_sub : ∀ u v : Fin 9, adj1 u v = true → adjG u v = true := by decide
-private lemma adj1_vert : ∀ u v : Fin 9, adj1 u v = true → u.val ≤ 1 ∨ 6 ≤ u.val := by
-  intro u v h
-  have hb : ∀ a b : Fin 9, adj1 a b = true → (a.val ≤ 1 || 6 ≤ a.val) = true := by decide
-  simpa [Bool.or_eq_true, decide_eq_true_eq] using hb u v h
-
-private def G : SimpleGraph (Fin 9) where
-  Adj u v := adjG u v = true
-  symm := ⟨fun u v h => adjG_symm u v h⟩
-  loopless := ⟨fun u h => adjG_loopless u h⟩
-
-private def H0 : G.Subgraph where
-  verts := {v : Fin 9 | v.val < 6}
-  Adj u v := adj0 u v = true
-  adj_sub {u v} h := adj0_sub u v h
-  edge_vert {u v} h := adj0_vert u v h
-  symm := ⟨fun {u v} h => adj0_symm u v h⟩
-
-private def H1 : G.Subgraph where
-  verts := {v : Fin 9 | v.val ≤ 1 ∨ 6 ≤ v.val}
-  Adj u v := adj1 u v = true
-  adj_sub {u v} h := adj1_sub u v h
-  edge_vert {u v} h := adj1_vert u v h
-  symm := ⟨fun {u v} h => adj1_symm u v h⟩
-
-private def H : Fin 2 → G.Subgraph
-  | 0 => H0
-  | 1 => H1
-
-private lemma H_edge_disjoint_and_verts :
-    ∀ i j : Fin 2, i ≠ j →
-      Disjoint (H i).edgeSet (H j).edgeSet ∧ ((H i).verts ∩ (H j).verts).ncard ≤ 2 := by
-  intro i j hij
-  have hinter : (H0.verts ∩ H1.verts).ncard ≤ 2 := by
-    have heq : H0.verts ∩ H1.verts = ({0, 1} : Set (Fin 9)) := by
-      ext v
-      simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff,
-        H0, H1]
-      fin_cases v <;> simp <;> omega
-    rw [heq, Set.ncard_pair (by decide : (0 : Fin 9) ≠ 1)]
-  have hdisj : Disjoint H0.edgeSet H1.edgeSet := by
-    rw [Set.disjoint_left]
-    intro e he0 he1
-    induction e using Sym2.ind with
-    | _ u v =>
-      simp only [Subgraph.mem_edgeSet] at he0 he1
-      have hno : ∀ a b : Fin 9, ¬ (adj0 a b = true ∧ adj1 a b = true) := by decide
-      exact hno u v ⟨he0, he1⟩
-  fin_cases i <;> fin_cases j
-  · exact absurd rfl hij
-  · exact ⟨hdisj, hinter⟩
-  · refine ⟨hdisj.symm, ?_⟩
-    rwa [Set.inter_comm]
-  · exact absurd rfl hij
-
-/-! ## Generic helpers for rotations, cycle membership, and edge counts -/
-
-private lemma dart_finite {α : Type} [Finite α] (K : SimpleGraph α) : Finite K.Dart :=
-  Finite.of_injective (fun d : K.Dart => d.toProd) (fun _ _ h => Dart.ext _ _ h)
-
-private lemma edgeSet_ncard_of_pairs {V : Type} [DecidableEq V] (K : SimpleGraph V)
-    {m : ℕ} (pairs : Fin m → V × V)
-    (hanti : ∀ i j : Fin m, ¬ ((pairs i).1 = (pairs j).2 ∧ (pairs i).2 = (pairs j).1))
-    (hinj : Function.Injective pairs)
-    (hadj : ∀ i : Fin m, K.Adj (pairs i).1 (pairs i).2)
-    (hcov : ∀ u v : V, K.Adj u v → ∃ i : Fin m, s((pairs i).1, (pairs i).2) = s(u, v)) :
-    K.edgeSet.ncard = m := by
-  let f : Fin m → Sym2 V := fun i => s((pairs i).1, (pairs i).2)
+private lemma card_cycles_mul_le_card {α : Type*} [Finite α] (π : Equiv.Perm α) (k : ℕ)
+    (hno : ∀ (x : α) (m : ℕ), 0 < m → m < k → (π ^ m) x ≠ x) :
+    k * Nat.card (Quotient (Equiv.Perm.SameCycle.setoid π)) ≤ Nat.card α := by
+  let Q := Quotient (Equiv.Perm.SameCycle.setoid π)
+  let f : Fin k × Q → α := fun p => (π ^ (p.1 : ℕ)) (Quotient.out p.2)
   have hf_inj : Function.Injective f := by
-    intro i j hij
-    simp only [f, Sym2.eq_iff] at hij
-    rcases hij with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · exact hinj (Prod.ext h1 h2)
-    · exact absurd ⟨h1, h2⟩ (hanti i j)
-  have hset : K.edgeSet = ↑(Finset.univ.image f) := by
+    intro ⟨j₁, q₁⟩ ⟨j₂, q₂⟩ heq
+    dsimp only [f] at heq
+    have hsc : π.SameCycle (Quotient.out q₁) (Quotient.out q₂) := by
+      have h1 : π.SameCycle (Quotient.out q₁) ((π ^ (j₁ : ℕ)) (Quotient.out q₁)) :=
+        ⟨(j₁ : ℤ), by rw [zpow_natCast]⟩
+      have h2 : π.SameCycle (Quotient.out q₂) ((π ^ (j₂ : ℕ)) (Quotient.out q₂)) :=
+        ⟨(j₂ : ℤ), by rw [zpow_natCast]⟩
+      rw [heq] at h1
+      exact h1.trans h2.symm
+    have hq : q₁ = q₂ := by
+      have h' : (⟦Quotient.out q₁⟧ : Q) = ⟦Quotient.out q₂⟧ := Quotient.sound hsc
+      simpa using h'
+    subst hq
+    have hj : j₁ = j₂ := by
+      apply Fin.ext
+      rcases lt_trichotomy j₁.1 j₂.1 with hlt | he | hgt
+      · exfalso
+        have hdiff : (π ^ (j₂.1 - j₁.1)) (Quotient.out q₁) = Quotient.out q₁ := by
+          have hadd : j₁.1 + (j₂.1 - j₁.1) = j₂.1 := by omega
+          have h1 : (π ^ j₁.1) ((π ^ (j₂.1 - j₁.1)) (Quotient.out q₁)) =
+              (π ^ j₁.1) (Quotient.out q₁) := by
+            rw [← Equiv.Perm.mul_apply, ← pow_add, hadd]
+            exact heq.symm
+          exact (π ^ j₁.1).injective h1
+        exact hno (Quotient.out q₁) (j₂.1 - j₁.1) (by omega) (by omega) hdiff
+      · exact he
+      · exfalso
+        have hdiff : (π ^ (j₁.1 - j₂.1)) (Quotient.out q₁) = Quotient.out q₁ := by
+          have hadd : j₂.1 + (j₁.1 - j₂.1) = j₁.1 := by omega
+          have h1 : (π ^ j₂.1) ((π ^ (j₁.1 - j₂.1)) (Quotient.out q₁)) =
+              (π ^ j₂.1) (Quotient.out q₁) := by
+            rw [← Equiv.Perm.mul_apply, ← pow_add, hadd]
+            exact heq
+          exact (π ^ j₂.1).injective h1
+        exact hno (Quotient.out q₁) (j₁.1 - j₂.1) (by omega) (by omega) hdiff
+    exact Prod.ext hj rfl
+  have hle := Nat.card_le_card_of_injective f hf_inj
+  rw [Nat.card_prod, Nat.card_fin] at hle
+  exact hle
+
+private lemma facePerm_ne_self {V : Type*} (K : SimpleGraph V) (σ : Equiv.Perm K.Dart)
+    (hrot : IsRotation K σ) (d : K.Dart) : facePerm K σ d ≠ d := by
+  intro h
+  have hsc : σ.SameCycle d.symm d := ⟨1, by simpa [facePerm] using h⟩
+  have hfst := (hrot d.symm d).mp hsc
+  exact K.ne_of_adj d.adj hfst.symm
+
+private lemma facePerm_sq_ne_self {V : Type*} (K : SimpleGraph V) (σ : Equiv.Perm K.Dart)
+    (hrot : IsRotation K σ) (hdeg : ∀ v : V, ∃ w₁ w₂ : V, w₁ ≠ w₂ ∧ K.Adj v w₁ ∧ K.Adj v w₂)
+    (d : K.Dart) : (facePerm K σ ^ 2) d ≠ d := by
+  intro h
+  let e : K.Dart := facePerm K σ d
+  have he_fst : e.fst = d.snd := by
+    have hsc : σ.SameCycle d.symm e := ⟨1, rfl⟩
+    exact ((hrot d.symm e).mp hsc).symm
+  have hd_eq : σ e.symm = d := by
+    simpa [pow_two, e, facePerm] using h
+  have hd_fst : d.fst = e.snd := by
+    have hsc : σ.SameCycle e.symm d := ⟨1, by simpa using hd_eq⟩
+    exact ((hrot e.symm d).mp hsc).symm
+  have he_eq : e = d.symm := by
+    apply SimpleGraph.Dart.ext
+    exact Prod.ext he_fst hd_fst.symm
+  have hfix : σ d.symm = d.symm := he_eq
+  have hfix_inv : σ.symm d.symm = d.symm := σ.symm_apply_eq.mpr hfix.symm
+  obtain ⟨w₁, w₂, hne, h1, h2⟩ := hdeg d.snd
+  have hsc1 : σ.SameCycle d.symm ⟨(d.snd, w₁), h1⟩ := (hrot _ _).mpr rfl
+  have hsc2 : σ.SameCycle d.symm ⟨(d.snd, w₂), h2⟩ := (hrot _ _).mpr rfl
+  have hfix_all : ∀ x : K.Dart, σ.SameCycle d.symm x → x = d.symm := by
+    rintro x ⟨k, rfl⟩
+    have hprop := perm_zpow_invariant σ (fun y => y = d.symm)
+      (fun y => propext ⟨fun hy => by rw [← hfix_inv, ← hy, Equiv.symm_apply_apply],
+        fun hy => by rw [hy, hfix]⟩) k d.symm
+    exact hprop.mpr rfl
+  have hx1 := hfix_all ⟨(d.snd, w₁), h1⟩ hsc1
+  have hx2 := hfix_all ⟨(d.snd, w₂), h2⟩ hsc2
+  have heq12 : (⟨(d.snd, w₁), h1⟩ : K.Dart) = ⟨(d.snd, w₂), h2⟩ := hx1.trans hx2.symm
+  exact hne (congrArg (fun x : K.Dart => x.snd) heq12)
+
+private lemma facePerm_cube_ne_self_of_triangleFree {V : Type*} (K : SimpleGraph V)
+    (σ : Equiv.Perm K.Dart) (hrot : IsRotation K σ)
+    (htf : ∀ a b c : V, K.Adj a b → K.Adj b c → ¬ K.Adj c a)
+    (d : K.Dart) : (facePerm K σ ^ 3) d ≠ d := by
+  intro h
+  let d₂ : K.Dart := facePerm K σ d
+  let d₃ : K.Dart := facePerm K σ d₂
+  have h12 : d₂.fst = d.snd := by
+    have hsc : σ.SameCycle d.symm d₂ := ⟨1, rfl⟩
+    exact ((hrot d.symm d₂).mp hsc).symm
+  have h23 : d₃.fst = d₂.snd := by
+    have hsc : σ.SameCycle d₂.symm d₃ := ⟨1, rfl⟩
+    exact ((hrot d₂.symm d₃).mp hsc).symm
+  have h31 : d.fst = d₃.snd := by
+    have hstep : facePerm K σ d₃ = d := by
+      simpa [pow_succ, pow_zero, d₂, d₃] using h
+    have hsc : σ.SameCycle d₃.symm d := ⟨1, by simpa [facePerm] using hstep⟩
+    exact ((hrot d₃.symm d).mp hsc).symm
+  have ha1 : K.Adj d.fst d.snd := d.adj
+  have ha2 : K.Adj d.snd d₂.snd := h12 ▸ d₂.adj
+  have ha3 : K.Adj d₂.snd d.fst := by
+    rw [h31, ← h23]
+    exact d₃.adj
+  exact htf d.fst d.snd d₂.snd ha1 ha2 ha3
+
+private def iterStep {α : Type*} (step : α → α) : ℕ → α → α
+  | 0, x => x
+  | n + 1, x => step (iterStep step n x)
+
+private lemma perm_pow_map {α β : Type*} (π : Equiv.Perm α) (proj : α → β) (step : β → β)
+    (h : ∀ x, proj (π x) = step (proj x)) :
+    ∀ (n : ℕ) (x : α), proj ((π ^ n) x) = iterStep step n (proj x) := by
+  intro n
+  induction n with
+  | zero => intro x; rfl
+  | succ n ih =>
+    intro x
+    rw [pow_succ', Equiv.Perm.mul_apply, h, ih]
+    rfl
+
+/-! ### Explicit 9-vertex counterexample `G = K_5 ∪ K_{3,3}` -/
+
+private def adjK5 (u v : Fin 9) : Prop :=
+  u ≠ v ∧ u.val < 5 ∧ v.val < 5
+
+private def adjK33 (u v : Fin 9) : Prop :=
+  ((u.val = 0 ∨ u.val = 2 ∨ u.val = 5) ∧ 6 ≤ v.val) ∨
+  ((v.val = 0 ∨ v.val = 2 ∨ v.val = 5) ∧ 6 ≤ u.val)
+
+private instance : DecidableRel adjK5 := fun u v => by unfold adjK5; infer_instance
+private instance : DecidableRel adjK33 := fun u v => by unfold adjK33; infer_instance
+
+private def G9 : SimpleGraph (Fin 9) where
+  Adj u v := adjK5 u v ∨ adjK33 u v
+  symm := ⟨fun _ _ h => by
+    rcases h with ⟨hne, hu, hv⟩ | (h | h)
+    · exact Or.inl ⟨hne.symm, hv, hu⟩
+    · exact Or.inr (Or.inr h)
+    · exact Or.inr (Or.inl h)⟩
+  loopless := ⟨fun _ h => by
+    rcases h with ⟨hne, _, _⟩ | (⟨hu, hu6⟩ | ⟨hu, hu6⟩)
+    · exact hne rfl
+    · omega
+    · omega⟩
+
+private instance : DecidableRel G9.Adj := fun u v => by
+  change Decidable (adjK5 u v ∨ adjK33 u v); infer_instance
+
+private def H1Sub : G9.Subgraph where
+  verts := {v : Fin 9 | v.val < 5}
+  Adj := adjK5
+  adj_sub h := Or.inl h
+  edge_vert h := h.2.1
+  symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.2, h.2.1⟩⟩
+
+private def H2Sub : G9.Subgraph where
+  verts := {v : Fin 9 | v.val = 0 ∨ v.val = 2 ∨ 5 ≤ v.val}
+  Adj := adjK33
+  adj_sub h := Or.inr h
+  edge_vert h := by
+    rcases h with ⟨hu, _⟩ | ⟨_, hu6⟩
+    · rcases hu with h | h | h
+      · exact Or.inl h
+      · exact Or.inr (Or.inl h)
+      · exact Or.inr (Or.inr (by omega))
+    · exact Or.inr (Or.inr (by omega))
+  symm := ⟨fun _ _ h => by
+    rcases h with h | h
+    · exact Or.inr h
+    · exact Or.inl h⟩
+
+private instance : DecidablePred (· ∈ H1Sub.verts) := fun v => by
+  change Decidable (v.val < 5); infer_instance
+
+private instance : DecidablePred (· ∈ H2Sub.verts) := fun v => by
+  change Decidable (v.val = 0 ∨ v.val = 2 ∨ 5 ≤ v.val); infer_instance
+
+private instance : DecidableRel H1Sub.coe.Adj := fun u v => by
+  change Decidable (adjK5 u.1 v.1); infer_instance
+
+private instance : DecidableRel H2Sub.coe.Adj := fun u v => by
+  change Decidable (adjK33 u.1 v.1); infer_instance
+
+private lemma H1_H2_disjoint : Disjoint H1Sub.edgeSet H2Sub.edgeSet := by
+  rw [Set.disjoint_left]
+  intro e he1 he2
+  induction e using Sym2.ind with
+  | _ u v =>
+    have h1 : adjK5 u v := he1
+    have h2 : adjK33 u v := he2
+    rcases h1 with ⟨_, hu5, hv5⟩
+    rcases h2 with ⟨_, hv6⟩ | ⟨_, hu6⟩ <;> omega
+
+private lemma H1_H2_verts_inter : (H1Sub.verts ∩ H2Sub.verts).ncard ≤ 2 := by
+  have heq : H1Sub.verts ∩ H2Sub.verts = ({(0 : Fin 9), (2 : Fin 9)} : Set (Fin 9)) := by
+    ext v
+    fin_cases v <;> simp [H1Sub, H2Sub]
+  rw [heq]
+  exact le_trans (Set.ncard_insert_le _ _) (by simp)
+
+/-! ### Upper bound `genus G9 ≤ 1` -/
+
+private def rotG9Next : Fin 9 → Fin 9 → Fin 9
+  | 0, 6 => 7 | 0, 7 => 1 | 0, 1 => 8 | 0, 8 => 2 | 0, 2 => 3 | 0, 3 => 4 | 0, 4 => 6
+  | 1, 0 => 2 | 1, 2 => 4 | 1, 4 => 3 | 1, 3 => 0
+  | 2, 0 => 6 | 2, 6 => 4 | 2, 4 => 1 | 2, 1 => 7 | 2, 7 => 8 | 2, 8 => 3 | 2, 3 => 0
+  | 3, 0 => 2 | 3, 2 => 1 | 3, 1 => 4 | 3, 4 => 0
+  | 4, 0 => 3 | 4, 3 => 1 | 4, 1 => 2 | 4, 2 => 0
+  | 5, 6 => 8 | 5, 8 => 7 | 5, 7 => 6
+  | 6, 5 => 0 | 6, 0 => 2 | 6, 2 => 5
+  | 7, 5 => 2 | 7, 2 => 0 | 7, 0 => 5
+  | 8, 5 => 0 | 8, 0 => 2 | 8, 2 => 5
+  | _, v => v
+
+private def rotG9Prev : Fin 9 → Fin 9 → Fin 9
+  | 0, 7 => 6 | 0, 1 => 7 | 0, 8 => 1 | 0, 2 => 8 | 0, 3 => 2 | 0, 4 => 3 | 0, 6 => 4
+  | 1, 2 => 0 | 1, 4 => 2 | 1, 3 => 4 | 1, 0 => 3
+  | 2, 6 => 0 | 2, 4 => 6 | 2, 1 => 4 | 2, 7 => 1 | 2, 8 => 7 | 2, 3 => 8 | 2, 0 => 3
+  | 3, 2 => 0 | 3, 1 => 2 | 3, 4 => 1 | 3, 0 => 4
+  | 4, 3 => 0 | 4, 1 => 3 | 4, 2 => 1 | 4, 0 => 2
+  | 5, 8 => 6 | 5, 7 => 8 | 5, 6 => 7
+  | 6, 0 => 5 | 6, 2 => 0 | 6, 5 => 2
+  | 7, 2 => 5 | 7, 0 => 2 | 7, 5 => 0
+  | 8, 0 => 5 | 8, 2 => 0 | 8, 5 => 2
+  | _, v => v
+
+private lemma rotG9Next_adj : ∀ u v : Fin 9, G9.Adj u v → G9.Adj u (rotG9Next u v) := by
+  decide
+
+private lemma rotG9Prev_adj : ∀ u v : Fin 9, G9.Adj u v → G9.Adj u (rotG9Prev u v) := by
+  decide
+
+private lemma rotG9Prev_next : ∀ u v : Fin 9, G9.Adj u v → rotG9Prev u (rotG9Next u v) = v := by
+  decide
+
+private lemma rotG9Next_prev : ∀ u v : Fin 9, G9.Adj u v → rotG9Next u (rotG9Prev u v) = v := by
+  decide
+
+private def σG9 : Equiv.Perm G9.Dart where
+  toFun d := ⟨(d.fst, rotG9Next d.fst d.snd), rotG9Next_adj d.fst d.snd d.adj⟩
+  invFun d := ⟨(d.fst, rotG9Prev d.fst d.snd), rotG9Prev_adj d.fst d.snd d.adj⟩
+  left_inv d := SimpleGraph.Dart.ext _ _ (Prod.ext rfl (rotG9Prev_next d.fst d.snd d.adj))
+  right_inv d := SimpleGraph.Dart.ext _ _ (Prod.ext rfl (rotG9Next_prev d.fst d.snd d.adj))
+
+private def firstNbrG9 : Fin 9 → Fin 9
+  | 0 => 6 | 1 => 0 | 2 => 0 | 3 => 0 | 4 => 0 | 5 => 6 | 6 => 5 | 7 => 5 | 8 => 5
+
+private def posG9 : Fin 9 → Fin 9 → ℕ
+  | 0, 6 => 0 | 0, 7 => 1 | 0, 1 => 2 | 0, 8 => 3 | 0, 2 => 4 | 0, 3 => 5 | 0, 4 => 6
+  | 1, 0 => 0 | 1, 2 => 1 | 1, 4 => 2 | 1, 3 => 3
+  | 2, 0 => 0 | 2, 6 => 1 | 2, 4 => 2 | 2, 1 => 3 | 2, 7 => 4 | 2, 8 => 5 | 2, 3 => 6
+  | 3, 0 => 0 | 3, 2 => 1 | 3, 1 => 2 | 3, 4 => 3
+  | 4, 0 => 0 | 4, 3 => 1 | 4, 1 => 2 | 4, 2 => 3
+  | 5, 6 => 0 | 5, 8 => 1 | 5, 7 => 2
+  | 6, 5 => 0 | 6, 0 => 1 | 6, 2 => 2
+  | 7, 5 => 0 | 7, 2 => 1 | 7, 0 => 2
+  | 8, 5 => 0 | 8, 0 => 1 | 8, 2 => 2
+  | _, _ => 0
+
+private lemma isRotation_σG9 : IsRotation G9 σG9 := by
+  have hfirst : ∀ v : Fin 9, G9.Adj v (firstNbrG9 v) := by decide
+  have hiter : ∀ u v : Fin 9, G9.Adj u v →
+      iterStep (fun p : Fin 9 × Fin 9 => (p.1, rotG9Next p.1 p.2)) (posG9 u v) (u, firstNbrG9 u) = (u, v) := by
+    decide
+  refine isRotation_of_table G9 σG9
+    (fun v => ⟨(v, firstNbrG9 v), hfirst v⟩)
+    (fun d => posG9 d.fst d.snd)
+    (fun _ => rfl)
+    (fun d => ?_)
+  apply SimpleGraph.Dart.ext
+  rw [perm_pow_map σG9 (fun x : G9.Dart => x.toProd) (fun p => (p.1, rotG9Next p.1 p.2)) (fun _ => rfl)]
+  exact hiter d.fst d.snd d.adj
+
+private def faceIdG9 : Fin 9 → Fin 9 → Fin 10
+  | 0, 6 => 0 | 6, 2 => 0 | 2, 4 => 0 | 4, 0 => 0
+  | 0, 7 => 1 | 7, 5 => 1 | 5, 6 => 1 | 6, 0 => 1
+  | 0, 1 => 2 | 1, 2 => 2 | 2, 7 => 2 | 7, 0 => 2
+  | 0, 8 => 3 | 8, 2 => 3 | 2, 3 => 3 | 3, 1 => 3 | 1, 0 => 3
+  | 0, 2 => 4 | 2, 6 => 4 | 6, 5 => 4 | 5, 8 => 4 | 8, 0 => 4
+  | 0, 3 => 5 | 3, 2 => 5 | 2, 0 => 5
+  | 0, 4 => 6 | 4, 3 => 6 | 3, 0 => 6
+  | 1, 4 => 7 | 4, 2 => 7 | 2, 1 => 7
+  | 1, 3 => 8 | 3, 4 => 8 | 4, 1 => 8
+  | 2, 8 => 9 | 8, 5 => 9 | 5, 7 => 9 | 7, 2 => 9
+  | _, _ => 0
+
+private def faceStepG9 : Fin 9 → Fin 9 → ℕ
+  | 0, 6 => 0 | 6, 2 => 1 | 2, 4 => 2 | 4, 0 => 3
+  | 0, 7 => 0 | 7, 5 => 1 | 5, 6 => 2 | 6, 0 => 3
+  | 0, 1 => 0 | 1, 2 => 1 | 2, 7 => 2 | 7, 0 => 3
+  | 0, 8 => 0 | 8, 2 => 1 | 2, 3 => 2 | 3, 1 => 3 | 1, 0 => 4
+  | 0, 2 => 0 | 2, 6 => 1 | 6, 5 => 2 | 5, 8 => 3 | 8, 0 => 4
+  | 0, 3 => 0 | 3, 2 => 1 | 2, 0 => 2
+  | 0, 4 => 0 | 4, 3 => 1 | 3, 0 => 2
+  | 1, 4 => 0 | 4, 2 => 1 | 2, 1 => 2
+  | 1, 3 => 0 | 3, 4 => 1 | 4, 1 => 2
+  | 2, 8 => 0 | 8, 5 => 1 | 5, 7 => 2 | 7, 2 => 3
+  | _, _ => 0
+
+private def faceRepPairG9 : Fin 10 → Fin 9 × Fin 9
+  | 0 => (0, 6) | 1 => (0, 7) | 2 => (0, 1) | 3 => (0, 8) | 4 => (0, 2)
+  | 5 => (0, 3) | 6 => (0, 4) | 7 => (1, 4) | 8 => (1, 3) | 9 => (2, 8)
+
+private lemma numFaces_G9 : numFaces G9 σG9 = 10 := by
+  have hfirst : ∀ v : Fin 9, G9.Adj v (firstNbrG9 v) := by decide
+  have hrep_adj : ∀ i : Fin 10, G9.Adj (faceRepPairG9 i).1 (faceRepPairG9 i).2 := by decide
+  have hinv_tab : ∀ u v : Fin 9, G9.Adj u v → faceIdG9 v (rotG9Next v u) = faceIdG9 u v := by decide
+  have hrep_tab : ∀ i : Fin 10, faceIdG9 (faceRepPairG9 i).1 (faceRepPairG9 i).2 = i := by decide
+  have hstep_tab : ∀ u v : Fin 9, G9.Adj u v →
+      iterStep (fun p : Fin 9 × Fin 9 => (p.2, rotG9Next p.2 p.1)) (faceStepG9 u v)
+        (faceRepPairG9 (faceIdG9 u v)) = (u, v) := by decide
+  unfold numFaces
+  have hiso : ({v : Fin 9 | ∀ w : Fin 9, ¬ G9.Adj v w} : Set (Fin 9)) = ∅ := by
+    ext v
+    simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false, not_forall, not_not]
+    exact ⟨firstNbrG9 v, hfirst v⟩
+  rw [hiso, Set.ncard_empty, add_zero]
+  refine card_cycles_eq_of_table (facePerm G9 σG9) 10
+    (fun d => faceIdG9 d.fst d.snd)
+    (fun i => ⟨faceRepPairG9 i, hrep_adj i⟩)
+    (fun d => faceStepG9 d.fst d.snd)
+    (fun d => hinv_tab d.fst d.snd d.adj)
+    hrep_tab
+    (fun d => ?_)
+  apply SimpleGraph.Dart.ext
+  rw [perm_pow_map (facePerm G9 σG9) (fun x : G9.Dart => x.toProd)
+    (fun p => (p.2, rotG9Next p.2 p.1)) (fun _ => rfl)]
+  exact hstep_tab d.fst d.snd d.adj
+
+private lemma G9_connected : G9.Connected := by
+  refine ⟨fun u v => ?_⟩
+  have h0 : ∀ x : Fin 9, G9.Reachable 0 x := by
+    intro x
+    fin_cases x
+    · exact Reachable.refl 0
+    · exact Adj.reachable (by decide)
+    · exact Adj.reachable (by decide)
+    · exact Adj.reachable (by decide)
+    · exact Adj.reachable (by decide)
+    · exact (Adj.reachable (v := (6 : Fin 9)) (by decide)).trans (Adj.reachable (by decide))
+    · exact Adj.reachable (by decide)
+    · exact Adj.reachable (by decide)
+    · exact Adj.reachable (by decide)
+  exact (h0 u).symm.trans (h0 v)
+
+private def edgesG9 : Finset (Sym2 (Fin 9)) :=
+  {s(0,1), s(0,2), s(0,3), s(0,4), s(1,2), s(1,3), s(1,4), s(2,3), s(2,4), s(3,4),
+   s(0,6), s(0,7), s(0,8), s(2,6), s(2,7), s(2,8), s(5,6), s(5,7), s(5,8)}
+
+private lemma G9_edgeSet_ncard : G9.edgeSet.ncard = 19 := by
+  have heq : G9.edgeSet = (edgesG9 : Set (Sym2 (Fin 9))) := by
     ext e
     induction e using Sym2.ind with
     | _ u v =>
-      simp only [Finset.mem_coe, Finset.mem_image, Finset.mem_univ, true_and, mem_edgeSet]
-      constructor
-      · exact hcov u v
-      · rintro ⟨i, hi⟩
-        have he : s(u, v) ∈ K.edgeSet := by
-          rw [← hi]
-          exact hadj i
-        exact he
-  rw [hset, Set.ncard_coe_finset, Finset.card_image_of_injective _ hf_inj, Finset.card_fin]
+      change G9.Adj u v ↔ s(u, v) ∈ edgesG9
+      revert u v; decide
+  rw [heq, Set.ncard_coe_finset]
+  decide
 
-private lemma sameCycle_of_iterate {α : Type} (σ : Equiv.Perm α) (k : ℕ) (x : α) :
-    σ.SameCycle x ((σ^[k]) x) :=
-  ⟨(k : ℤ), by rw [zpow_natCast, Equiv.Perm.coe_pow]⟩
+private lemma card_connectedComponent_of_connected {V : Type*} {K : SimpleGraph V}
+    (hconn : K.Connected) (v₀ : V) : Nat.card K.ConnectedComponent = 1 := by
+  let e : K.ConnectedComponent ≃ Unit :=
+    { toFun := fun _ => ()
+      invFun := fun _ => K.connectedComponentMk v₀
+      left_inv := fun c => c.ind fun v =>
+        ConnectedComponent.eq.mpr (hconn.preconnected v₀ v)
+      right_inv := fun _ => rfl }
+  rw [Nat.card_congr e, Nat.card_unique]
 
-private def rotFromTables {α : Type} (K : SimpleGraph α)
-    (next prev : α → α → α)
-    (hnext_adj : ∀ u v, K.Adj u v → K.Adj u (next u v))
-    (hprev_adj : ∀ u v, K.Adj u v → K.Adj u (prev u v))
-    (hleft : ∀ u v, K.Adj u v → prev u (next u v) = v)
-    (hright : ∀ u v, K.Adj u v → next u (prev u v) = v) :
-    Equiv.Perm K.Dart where
-  toFun d := ⟨(d.fst, next d.fst d.snd), hnext_adj d.fst d.snd d.adj⟩
-  invFun d := ⟨(d.fst, prev d.fst d.snd), hprev_adj d.fst d.snd d.adj⟩
-  left_inv d := Dart.ext _ _ (Prod.ext rfl (hleft d.fst d.snd d.adj))
-  right_inv d := Dart.ext _ _ (Prod.ext rfl (hright d.fst d.snd d.adj))
-
-private lemma isRotation_of_tables {α : Type} [Finite α] (K : SimpleGraph α)
-    (next prev : α → α → α)
-    (h1 : ∀ u v, K.Adj u v → K.Adj u (next u v))
-    (h2 : ∀ u v, K.Adj u v → K.Adj u (prev u v))
-    (h3 : ∀ u v, K.Adj u v → prev u (next u v) = v)
-    (h4 : ∀ u v, K.Adj u v → next u (prev u v) = v)
-    (m : ℕ)
-    (hreach : ∀ u v w, K.Adj u v → K.Adj u w → ∃ k : Fin m, (next u)^[k.val] v = w) :
-    IsRotation K (rotFromTables K next prev h1 h2 h3 h4) := by
-  letI : Finite K.Dart := dart_finite K
-  let σ := rotFromTables K next prev h1 h2 h3 h4
-  have hfst : ∀ d : K.Dart, (σ d).fst = d.fst := fun _ => rfl
-  have hfst_pow : ∀ (n : ℕ) (d : K.Dart), ((σ^[n]) d).fst = d.fst := by
-    intro n d
-    induction n generalizing d with
-    | zero => rfl
-    | succ n ih => rw [Function.iterate_succ_apply', hfst, ih]
-  have hsnd_pow : ∀ (n : ℕ) (d : K.Dart), ((σ^[n]) d).snd = (next d.fst)^[n] d.snd := by
-    intro n d
-    induction n with
-    | zero => rfl
-    | succ n ih =>
-      rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
-      change next ((σ^[n]) d).fst ((σ^[n]) d).snd = _
-      rw [hfst_pow, ih]
-  intro d d'
-  constructor
-  · intro hsc
-    obtain ⟨n, hn⟩ := Equiv.Perm.SameCycle.exists_nat_pow_eq hsc
-    rw [Equiv.Perm.coe_pow] at hn
-    rw [← hn]
-    exact (hfst_pow n d).symm
-  · intro hfd
-    obtain ⟨k, hk⟩ := hreach d.fst d.snd d'.snd d.adj (hfd ▸ d'.adj)
-    have hpow_eq : (σ^[k.val]) d = d' := Dart.ext _ _ (Prod.ext ((hfst_pow k.val d).trans hfd) (by rw [hsnd_pow, hk]))
-    rw [← hpow_eq]
-    exact sameCycle_of_iterate σ k.val d
-
-/-! ## Genus upper bound `genus G ≤ 1` via explicit 10-face rotation on `Fin 9` -/
-
-private def nextG (u v : Fin 9) : Fin 9 :=
-  match u.val, v.val with
-  | 0, 8 => 1 | 0, 1 => 3 | 0, 3 => 4 | 0, 4 => 7 | 0, 7 => 6 | 0, 6 => 5 | 0, 5 => 8
-  | 1, 6 => 8 | 1, 8 => 3 | 1, 3 => 0 | 1, 0 => 7 | 1, 7 => 4 | 1, 4 => 5 | 1, 5 => 6
-  | 2, 5 => 4 | 2, 4 => 3 | 2, 3 => 5
-  | 3, 2 => 0 | 3, 0 => 1 | 3, 1 => 2
-  | 4, 2 => 1 | 4, 1 => 0 | 4, 0 => 2
-  | 5, 1 => 2 | 5, 2 => 0 | 5, 0 => 1
-  | 6, 8 => 1 | 6, 1 => 0 | 6, 0 => 7 | 6, 7 => 8
-  | 7, 6 => 0 | 7, 0 => 1 | 7, 1 => 8 | 7, 8 => 6
-  | 8, 6 => 7 | 8, 7 => 0 | 8, 0 => 1 | 8, 1 => 6
-  | _, _ => v
-
-private def prevG (u v : Fin 9) : Fin 9 :=
-  match u.val, v.val with
-  | 0, 1 => 8 | 0, 3 => 1 | 0, 4 => 3 | 0, 7 => 4 | 0, 6 => 7 | 0, 5 => 6 | 0, 8 => 5
-  | 1, 8 => 6 | 1, 3 => 8 | 1, 0 => 3 | 1, 7 => 0 | 1, 4 => 7 | 1, 5 => 4 | 1, 6 => 5
-  | 2, 4 => 5 | 2, 3 => 4 | 2, 5 => 3
-  | 3, 0 => 2 | 3, 1 => 0 | 3, 2 => 1
-  | 4, 1 => 2 | 4, 0 => 1 | 4, 2 => 0
-  | 5, 2 => 1 | 5, 0 => 2 | 5, 1 => 0
-  | 6, 1 => 8 | 6, 0 => 1 | 6, 7 => 0 | 6, 8 => 7
-  | 7, 0 => 6 | 7, 1 => 0 | 7, 8 => 1 | 7, 6 => 8
-  | 8, 7 => 6 | 8, 0 => 7 | 8, 1 => 0 | 8, 6 => 1
-  | _, _ => v
-
-private lemma nextG_adj : ∀ u v : Fin 9, adjG u v = true → adjG u (nextG u v) = true := by decide
-private lemma prevG_adj : ∀ u v : Fin 9, adjG u v = true → adjG u (prevG u v) = true := by decide
-private lemma nextG_left : ∀ u v : Fin 9, adjG u v = true → prevG u (nextG u v) = v := by decide
-private lemma nextG_right : ∀ u v : Fin 9, adjG u v = true → nextG u (prevG u v) = v := by decide
-private lemma nextG_reach : ∀ u v w : Fin 9, adjG u v = true → adjG u w = true →
-    ∃ k : Fin 7, (nextG u)^[k.val] v = w := by decide
-
-private def σG : Equiv.Perm G.Dart :=
-  rotFromTables G nextG prevG nextG_adj prevG_adj nextG_left nextG_right
-
-private lemma σG_isRot : IsRotation G σG :=
-  isRotation_of_tables G nextG prevG nextG_adj prevG_adj nextG_left nextG_right 7 nextG_reach
-
-private def faceStepG (p : Fin 9 × Fin 9) : Fin 9 × Fin 9 :=
-  (p.2, nextG p.2 p.1)
-
-private def repGProd : Fin 10 → Fin 9 × Fin 9
-  | 0 => (0, 1)
-  | 1 => (0, 3)
-  | 2 => (0, 4)
-  | 3 => (0, 5)
-  | 4 => (0, 6)
-  | 5 => (0, 7)
-  | 6 => (0, 8)
-  | 7 => (1, 5)
-  | 8 => (1, 8)
-  | 9 => (6, 8)
-
-private lemma repGProd_adj : ∀ i : Fin 10, adjG (repGProd i).1 (repGProd i).2 = true := by decide
-
-private def faceIdG (p : Fin 9 × Fin 9) : Fin 10 :=
-  match p.1.val, p.2.val with
-  | 0, 1 => 0 | 1, 7 => 0 | 7, 8 => 0 | 8, 0 => 0
-  | 0, 3 => 1 | 3, 1 => 1 | 1, 0 => 1
-  | 0, 4 => 2 | 4, 2 => 2 | 2, 3 => 2 | 3, 0 => 2
-  | 0, 5 => 3 | 5, 1 => 3 | 1, 6 => 3 | 6, 0 => 3
-  | 0, 6 => 4 | 6, 7 => 4 | 7, 0 => 4
-  | 0, 7 => 5 | 7, 1 => 5 | 1, 4 => 5 | 4, 0 => 5
-  | 0, 8 => 6 | 8, 1 => 6 | 1, 3 => 6 | 3, 2 => 6 | 2, 5 => 6 | 5, 0 => 6
-  | 1, 5 => 7 | 5, 2 => 7 | 2, 4 => 7 | 4, 1 => 7
-  | 1, 8 => 8 | 8, 6 => 8 | 6, 1 => 8
-  | 6, 8 => 9 | 8, 7 => 9 | 7, 6 => 9
-  | _, _ => 0
-
-private lemma faceStepG_pow (k : ℕ) (d : G.Dart) :
-    (((facePerm G σG)^[k]) d).toProd = faceStepG^[k] d.toProd := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ← ih]
-    rfl
-
-private lemma numFaces_σG : numFaces G σG = 10 := by
-  have hiso : {v : Fin 9 | ∀ w : Fin 9, ¬ G.Adj v w} = ∅ := by
-    ext v
-    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_forall, not_not]
-    exact (show ∀ a : Fin 9, ∃ b : Fin 9, adjG a b = true by decide) v
-  rw [numFaces, hiso, Set.ncard_empty, add_zero]
-  let φ := facePerm G σG
-  let repG : Fin 10 → G.Dart := fun i => ⟨repGProd i, repGProd_adj i⟩
-  have hstep_id : ∀ u v : Fin 9, adjG u v = true → faceIdG (faceStepG (u, v)) = faceIdG (u, v) := by
-    decide
-  have hpow_id : ∀ (n : ℕ) (d : G.Dart), faceIdG ((φ^[n]) d).toProd = faceIdG d.toProd := by
-    intro n d
-    induction n with
-    | zero => rfl
-    | succ n ih =>
-      rw [Function.iterate_succ_apply']
-      have hcur : faceIdG (φ ((φ^[n]) d)).toProd = faceIdG ((φ^[n]) d).toProd :=
-        hstep_id ((φ^[n]) d).fst ((φ^[n]) d).snd ((φ^[n]) d).adj
-      exact hcur.trans ih
-  letI : Finite G.Dart := dart_finite G
-  have hwell : ∀ d d' : G.Dart, φ.SameCycle d d' → faceIdG d.toProd = faceIdG d'.toProd := by
-    intro d d' hsc
-    obtain ⟨n, hn⟩ := Equiv.Perm.SameCycle.exists_nat_pow_eq hsc
-    rw [Equiv.Perm.coe_pow] at hn
-    rw [← hn, hpow_id]
-  have hcyc : ∀ u v : Fin 9, adjG u v = true →
-      ∃ k : Fin 6, faceStepG^[k.val] (repGProd (faceIdG (u, v))) = (u, v) := by
-    decide
-  let equivF : Quotient (Equiv.Perm.SameCycle.setoid φ) ≃ Fin 10 :=
-    { toFun := Quotient.lift (fun d => faceIdG d.toProd) hwell
-      invFun := fun i => Quotient.mk _ (repG i)
-      left_inv := by
-        intro q
-        induction q using Quotient.ind with
-        | _ d =>
-          apply Quotient.sound
-          obtain ⟨k, hk⟩ := hcyc d.fst d.snd d.adj
-          have hpe : (φ^[k.val]) (repG (faceIdG d.toProd)) = d := by
-            apply Dart.ext
-            rw [faceStepG_pow]
-            exact hk
-          have hs : φ.SameCycle (repG (faceIdG d.toProd)) d := by
-            have hs0 := sameCycle_of_iterate φ k.val (repG (faceIdG d.toProd))
-            rwa [hpe] at hs0
-          exact hs
-      right_inv := by
-        intro i
-        fin_cases i <;> rfl }
-  rw [Nat.card_congr equivF, Nat.card_eq_fintype_card, Fintype.card_fin]
-
-private def edgesGPairs (i : Fin 19) : Fin 9 × Fin 9 :=
-  match i.val with
-  | 0  => (0, 3) | 1  => (0, 4) | 2  => (0, 5)
-  | 3  => (1, 3) | 4  => (1, 4) | 5  => (1, 5)
-  | 6  => (2, 3) | 7  => (2, 4) | 8  => (2, 5)
-  | 9  => (0, 1) | 10 => (0, 6) | 11 => (0, 7) | 12 => (0, 8)
-  | 13 => (1, 6) | 14 => (1, 7) | 15 => (1, 8)
-  | 16 => (6, 7) | 17 => (6, 8) | _  => (7, 8)
-
-private lemma genus_G_le_one : genus G ≤ 1 := by
+private lemma genus_G9_le_one : genus G9 ≤ 1 := by
   apply Nat.sInf_le
-  refine ⟨σG, σG_isRot, ?_⟩
-  have hV : Nat.card (Fin 9) = 9 := by simp
-  have hE : G.edgeSet.ncard = 19 := by
-    refine edgeSet_ncard_of_pairs G edgesGPairs
-      (by decide) (fun i j hij => (show ∀ a b : Fin 19, edgesGPairs a = edgesGPairs b → a = b by decide) i j hij)
-      (show ∀ a : Fin 19, adjG (edgesGPairs a).1 (edgesGPairs a).2 = true by decide)
-      (fun u v huv => (show ∀ a b : Fin 9, adjG a b = true →
-        ∃ i : Fin 19, s((edgesGPairs i).1, (edgesGPairs i).2) = s(a, b) by decide) u v huv)
-  have hC : Nat.card G.ConnectedComponent = 1 := by
-    have hG_adj : ∀ a b : Fin 9, adjG a b = true → G.Adj a b := fun _ _ h => h
-    have hreach : ∀ v : Fin 9, G.Reachable 0 v := by
-      intro v
-      fin_cases v
-      · exact Reachable.refl 0
-      · exact Adj.reachable (hG_adj 0 1 (by decide))
-      · exact (Adj.reachable (hG_adj 0 3 (by decide))).trans (Adj.reachable (hG_adj 3 2 (by decide)))
-      · exact Adj.reachable (hG_adj 0 3 (by decide))
-      · exact Adj.reachable (hG_adj 0 4 (by decide))
-      · exact Adj.reachable (hG_adj 0 5 (by decide))
-      · exact Adj.reachable (hG_adj 0 6 (by decide))
-      · exact Adj.reachable (hG_adj 0 7 (by decide))
-      · exact Adj.reachable (hG_adj 0 8 (by decide))
-    have huniv : ∀ c : G.ConnectedComponent, c = G.connectedComponentMk 0 := by
-      intro c
-      induction c using ConnectedComponent.ind with
-      | _ v => exact ConnectedComponent.eq.mpr (hreach v).symm
-    letI : Unique G.ConnectedComponent :=
-      { default := G.connectedComponentMk 0
-        uniq := huniv }
-    exact Nat.card_unique
-  rw [hV, hE, numFaces_σG, hC]
+  refine ⟨σG9, isRotation_σG9, ?_⟩
+  have hcomp : Nat.card G9.ConnectedComponent = 1 :=
+    card_connectedComponent_of_connected G9_connected 0
+  rw [Nat.card_fin, G9_edgeSet_ncard, numFaces_G9, hcomp]
   norm_num
 
-/-! ## General face-length lower bounds for genus -/
+/-! ### Lower bound `1 ≤ genus H1Sub.coe` (`K_5`) -/
 
-private lemma sigma_ne_self_of_deg_ge_two {α : Type} [Finite α] (K : SimpleGraph α)
-    (hdeg : ∀ v : α, ∃ w₁ w₂ : α, w₁ ≠ w₂ ∧ K.Adj v w₁ ∧ K.Adj v w₂)
-    {σ : Equiv.Perm K.Dart} (hrot : IsRotation K σ) :
-    ∀ d : K.Dart, σ d ≠ d := by
-  intro d hfix
-  obtain ⟨w₁, w₂, hw, ha1, ha2⟩ := hdeg d.fst
-  have hex : ∃ d' : K.Dart, d' ≠ d ∧ d'.fst = d.fst := by
-    by_cases h1 : d.snd = w₁
-    · refine ⟨⟨(d.fst, w₂), ha2⟩, ?_, rfl⟩
-      intro heq
-      apply hw
-      rw [← h1]
-      exact congrArg (fun x : K.Dart => x.snd) heq.symm
-    · refine ⟨⟨(d.fst, w₁), ha1⟩, ?_, rfl⟩
-      intro heq
-      apply h1
-      exact (congrArg (fun x : K.Dart => x.snd) heq).symm
-  obtain ⟨d', hne, hfst⟩ := hex
-  have hfix_pow : ∀ m : ℕ, (σ^[m]) d = d := by
-    intro m
-    induction m with
-    | zero => rfl
-    | succ m ih => rw [Function.iterate_succ_apply', ih, hfix]
-  have hsc : σ.SameCycle d d' := (hrot d d').mpr hfst.symm
-  letI : Finite K.Dart := dart_finite K
-  obtain ⟨n, hn⟩ := Equiv.Perm.SameCycle.exists_nat_pow_eq hsc
-  rw [Equiv.Perm.coe_pow] at hn
-  exact hne (hn.symm.trans (hfix_pow n))
-
-private lemma sigma_fst_eq {α : Type} (K : SimpleGraph α)
-    {σ : Equiv.Perm K.Dart} (hrot : IsRotation K σ) (d : K.Dart) :
-    (σ d).fst = d.fst := by
-  have hsc : σ.SameCycle d (σ d) := sameCycle_of_iterate σ 1 d
-  exact ((hrot d (σ d)).mp hsc).symm
-
-private lemma card_quot_mul_le_card_dart {α : Type} [Finite α] (K : SimpleGraph α)
-    (φ : Equiv.Perm K.Dart) (m : ℕ)
-    (hfiber : ∀ d : K.Dart, ∃ f : Fin m → K.Dart, Function.Injective f ∧ ∀ i, φ.SameCycle d (f i)) :
-    m * Nat.card (Quotient (Equiv.Perm.SameCycle.setoid φ)) ≤ Nat.card K.Dart := by
-  classical
-  letI : Finite K.Dart := dart_finite K
-  letI := Fintype.ofFinite K.Dart
-  have hle_fib : ∀ q : Quotient (Equiv.Perm.SameCycle.setoid φ),
-      m ≤ Fintype.card {d : K.Dart // Quotient.mk _ d = q} := by
-    intro q
-    obtain ⟨d, hd⟩ := Quotient.exists_rep q
-    obtain ⟨f, hinj, hsame⟩ := hfiber d
-    let g : Fin m → {x : K.Dart // Quotient.mk _ x = q} := fun i =>
-      ⟨f i, hd ▸ (Quotient.sound (hsame i)).symm⟩
-    have hginj : Function.Injective g := by
-      intro i j hij
-      exact hinj (congrArg Subtype.val hij)
-    simpa [Fintype.card_fin] using Fintype.card_le_of_injective g hginj
-  have hsum : m * Fintype.card (Quotient (Equiv.Perm.SameCycle.setoid φ)) ≤
-      ∑ q : Quotient (Equiv.Perm.SameCycle.setoid φ),
-        Fintype.card {d : K.Dart // Quotient.mk _ d = q} := by
-    calc
-      m * Fintype.card (Quotient (Equiv.Perm.SameCycle.setoid φ))
-          = ∑ _q : Quotient (Equiv.Perm.SameCycle.setoid φ), m := by simp [mul_comm]
-      _ ≤ ∑ q : Quotient (Equiv.Perm.SameCycle.setoid φ),
-            Fintype.card {d : K.Dart // Quotient.mk _ d = q} := Finset.sum_le_sum (fun q _ => hle_fib q)
-  have hcard_eq : (∑ q : Quotient (Equiv.Perm.SameCycle.setoid φ),
-        Fintype.card {d : K.Dart // Quotient.mk _ d = q}) = Fintype.card K.Dart := by
-    rw [← Fintype.card_sigma]
-    exact Fintype.card_congr (Equiv.sigmaFiberEquiv (Quotient.mk (Equiv.Perm.SameCycle.setoid φ)))
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  exact hsum.trans_eq hcard_eq
-
-private lemma numFaces_le_of_deg_ge_two {α : Type} [Finite α] (K : SimpleGraph α)
-    (hdeg : ∀ v : α, ∃ w₁ w₂ : α, w₁ ≠ w₂ ∧ K.Adj v w₁ ∧ K.Adj v w₂)
-    {σ : Equiv.Perm K.Dart} (hrot : IsRotation K σ) :
-    3 * numFaces K σ ≤ Nat.card K.Dart := by
-  let φ := facePerm K σ
-  have hiso : {v : α | ∀ w : α, ¬ K.Adj v w} = ∅ := by
-    ext v
-    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_forall, not_not]
-    obtain ⟨w₁, _, _, ha1, _⟩ := hdeg v
-    exact ⟨w₁, ha1⟩
-  rw [numFaces, hiso, Set.ncard_empty, add_zero]
-  refine card_quot_mul_le_card_dart K φ 3 ?_
-  intro d
-  have hφ_fst : ∀ x : K.Dart, (φ x).fst = x.snd := fun x => sigma_fst_eq K hrot x.symm
-  have h01 : d ≠ φ d := by
-    intro h
-    have hf : d.fst = (φ d).fst := congrArg (fun x : K.Dart => x.fst) h
-    rw [hφ_fst] at hf
-    exact d.adj.ne hf
-  have h02 : d ≠ φ (φ d) := by
-    intro h
-    have h1 : (φ d).fst = d.snd := hφ_fst d
-    have h2 : (φ d).snd = d.fst := by rw [← hφ_fst (φ d), ← h]
-    have hsymm : φ d = d.symm := Dart.ext _ _ (Prod.ext h1 h2)
-    change σ d.symm = d.symm at hsymm
-    exact sigma_ne_self_of_deg_ge_two K hdeg hrot d.symm hsymm
-  have h12 : φ d ≠ φ (φ d) := fun h => h01 (φ.injective h)
-  let f : Fin 3 → K.Dart
-    | 0 => d
-    | 1 => φ d
-    | 2 => φ (φ d)
-  refine ⟨f, ?_, ?_⟩
-  · intro i j hij
-    fin_cases i <;> fin_cases j <;> simp [f] at hij ⊢
-    all_goals first
-      | exact absurd hij h01 | exact absurd hij h02 | exact absurd hij h12
-      | exact absurd hij.symm h01 | exact absurd hij.symm h02 | exact absurd hij.symm h12
-  · intro i
-    fin_cases i
-    · exact Equiv.Perm.SameCycle.rfl
-    · exact sameCycle_of_iterate φ 1 d
-    · exact sameCycle_of_iterate φ 2 d
-
-private lemma numFaces_le_of_deg_ge_two_triangleFree {α : Type} [Finite α] (K : SimpleGraph α)
-    (hdeg : ∀ v : α, ∃ w₁ w₂ : α, w₁ ≠ w₂ ∧ K.Adj v w₁ ∧ K.Adj v w₂)
-    (htf : ∀ a b c : α, ¬ (K.Adj a b ∧ K.Adj b c ∧ K.Adj c a))
-    {σ : Equiv.Perm K.Dart} (hrot : IsRotation K σ) :
-    4 * numFaces K σ ≤ Nat.card K.Dart := by
-  let φ := facePerm K σ
-  have hiso : {v : α | ∀ w : α, ¬ K.Adj v w} = ∅ := by
-    ext v
-    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_forall, not_not]
-    obtain ⟨w₁, _, _, ha1, _⟩ := hdeg v
-    exact ⟨w₁, ha1⟩
-  rw [numFaces, hiso, Set.ncard_empty, add_zero]
-  refine card_quot_mul_le_card_dart K φ 4 ?_
-  intro d
-  have hφ_fst : ∀ x : K.Dart, (φ x).fst = x.snd := fun x => sigma_fst_eq K hrot x.symm
-  have h01 : d ≠ φ d := by
-    intro h
-    have hf : d.fst = (φ d).fst := congrArg (fun x : K.Dart => x.fst) h
-    rw [hφ_fst] at hf
-    exact d.adj.ne hf
-  have h02 : d ≠ φ (φ d) := by
-    intro h
-    have h1 : (φ d).fst = d.snd := hφ_fst d
-    have h2 : (φ d).snd = d.fst := by rw [← hφ_fst (φ d), ← h]
-    have hsymm : φ d = d.symm := Dart.ext _ _ (Prod.ext h1 h2)
-    change σ d.symm = d.symm at hsymm
-    exact sigma_ne_self_of_deg_ge_two K hdeg hrot d.symm hsymm
-  have h03 : d ≠ φ (φ (φ d)) := by
-    intro h
-    have ha : K.Adj d.fst (φ d).fst := by rw [hφ_fst]; exact d.adj
-    have hb : K.Adj (φ d).fst (φ (φ d)).fst := hφ_fst (φ d) ▸ (φ d).adj
-    have hc : K.Adj (φ (φ d)).fst d.fst := by
-      have hf3 : (φ (φ (φ d))).fst = (φ (φ d)).snd := hφ_fst (φ (φ d))
-      rw [← h] at hf3
-      rw [hf3]
-      exact (φ (φ d)).adj
-    exact htf d.fst (φ d).fst (φ (φ d)).fst ⟨ha, hb, hc⟩
-  have h12 : φ d ≠ φ (φ d) := fun h => h01 (φ.injective h)
-  have h13 : φ d ≠ φ (φ (φ d)) := fun h => h02 (φ.injective h)
-  have h23 : φ (φ d) ≠ φ (φ (φ d)) := fun h => h01 (φ.injective (φ.injective h))
-  let f : Fin 4 → K.Dart
-    | 0 => d
-    | 1 => φ d
-    | 2 => φ (φ d)
-    | 3 => φ (φ (φ d))
-  refine ⟨f, ?_, ?_⟩
-  · intro i j hij
-    fin_cases i <;> fin_cases j <;> simp [f] at hij ⊢
-    all_goals first
-      | exact absurd hij h01 | exact absurd hij h02 | exact absurd hij h03
-      | exact absurd hij h12 | exact absurd hij h13 | exact absurd hij h23
-      | exact absurd hij.symm h01 | exact absurd hij.symm h02 | exact absurd hij.symm h03
-      | exact absurd hij.symm h12 | exact absurd hij.symm h13 | exact absurd hij.symm h23
-  · intro i
-    fin_cases i
-    · exact Equiv.Perm.SameCycle.rfl
-    · exact sameCycle_of_iterate φ 1 d
-    · exact sameCycle_of_iterate φ 2 d
-    · exact sameCycle_of_iterate φ 3 d
-
-/-! ## `1 ≤ genus H0.coe` (`K_{3,3}`) -/
-
-private def eH0 : Fin 6 ≃ H0.verts where
-  toFun i := ⟨⟨i.val, by omega⟩, show i.val < 6 by omega⟩
-  invFun v := ⟨v.1.val, v.2⟩
-  left_inv i := by ext; rfl
-  right_inv v := by ext; rfl
-
-private def adjK0 (u v : Fin 6) : Bool :=
-  (u.val < 3 && 3 ≤ v.val) || (v.val < 3 && 3 ≤ u.val)
-
-private lemma adjK0_symm : ∀ u v : Fin 6, adjK0 u v = true → adjK0 v u = true := by decide
-private lemma adjK0_loopless : ∀ u : Fin 6, adjK0 u u ≠ true := by decide
-
-private def K0 : SimpleGraph (Fin 6) where
-  Adj u v := adjK0 u v = true
-  symm := ⟨fun u v h => adjK0_symm u v h⟩
-  loopless := ⟨fun u h => adjK0_loopless u h⟩
-
-private lemma H0_adj_iff (u v : Fin 6) : H0.coe.Adj (eH0 u) (eH0 v) ↔ K0.Adj u v := by
-  change adj0 ⟨u.val, by omega⟩ ⟨v.val, by omega⟩ = true ↔ adjK0 u v = true
-  fin_cases u <;> fin_cases v <;> decide
-
-private lemma H0_adj_symm_iff (u v : H0.verts) : H0.coe.Adj u v ↔ K0.Adj (eH0.symm u) (eH0.symm v) := by
-  have hu : eH0 (eH0.symm u) = u := eH0.apply_symm_apply u
-  have hv : eH0 (eH0.symm v) = v := eH0.apply_symm_apply v
-  conv_lhs => rw [← hu, ← hv]
-  exact H0_adj_iff (eH0.symm u) (eH0.symm v)
-
-private lemma K0_walk_to_H0 {a b : Fin 6} (w : K0.Walk a b) : H0.coe.Reachable (eH0 a) (eH0 b) := by
-  induction w with
-  | nil => exact Reachable.refl _
-  | @cons x y _ hxy _ ih => exact (Adj.reachable ((H0_adj_iff x y).mpr hxy)).trans ih
-
-private def nextK0 (u v : Fin 6) : Fin 6 :=
-  match u.val, v.val with
-  | 0, 3 => 4 | 0, 4 => 5 | 0, 5 => 3
-  | 1, 4 => 3 | 1, 3 => 5 | 1, 5 => 4
-  | 2, 5 => 3 | 2, 3 => 4 | 2, 4 => 5
-  | 3, 0 => 1 | 3, 1 => 2 | 3, 2 => 0
-  | 4, 0 => 1 | 4, 1 => 2 | 4, 2 => 0
-  | 5, 0 => 1 | 5, 1 => 2 | 5, 2 => 0
-  | _, _ => v
-
-private def prevK0 (u v : Fin 6) : Fin 6 :=
-  match u.val, v.val with
-  | 0, 4 => 3 | 0, 5 => 4 | 0, 3 => 5
-  | 1, 3 => 4 | 1, 5 => 3 | 1, 4 => 5
-  | 2, 3 => 5 | 2, 4 => 3 | 2, 5 => 4
-  | 3, 1 => 0 | 3, 2 => 1 | 3, 0 => 2
-  | 4, 1 => 0 | 4, 2 => 1 | 4, 0 => 2
-  | 5, 1 => 0 | 5, 2 => 1 | 5, 0 => 2
-  | _, _ => v
-
-private def edgesK0Pairs : Fin 9 → Fin 6 × Fin 6
-  | 0 => (0, 3) | 1 => (0, 4) | 2 => (0, 5)
-  | 3 => (1, 3) | 4 => (1, 4) | 5 => (1, 5)
-  | 6 => (2, 3) | 7 => (2, 4) | 8 => (2, 5)
-
-private lemma one_le_genus_H0 : 1 ≤ genus H0.coe := by
-  classical
-  have hV : Nat.card H0.verts = 6 := by
-    rw [Nat.card_congr eH0.symm, Nat.card_eq_fintype_card, Fintype.card_fin]
-  have hE : H0.coe.edgeSet.ncard = 9 := by
-    let pairs0 : Fin 9 → H0.verts × H0.verts := fun i => (eH0 (edgesK0Pairs i).1, eH0 (edgesK0Pairs i).2)
-    refine edgeSet_ncard_of_pairs H0.coe pairs0 ?_ ?_ ?_ ?_
-    · intro i j ⟨h1, h2⟩
-      exact (show ∀ a b : Fin 9, ¬ ((edgesK0Pairs a).1 = (edgesK0Pairs b).2 ∧
-        (edgesK0Pairs a).2 = (edgesK0Pairs b).1) by decide) i j ⟨eH0.injective h1, eH0.injective h2⟩
-    · intro i j hij
-      exact (show ∀ a b : Fin 9, edgesK0Pairs a = edgesK0Pairs b → a = b by decide) i j
-        (Prod.ext (eH0.injective (congrArg Prod.fst hij)) (eH0.injective (congrArg Prod.snd hij)))
-    · intro i
-      rw [H0_adj_iff]
-      exact (show ∀ a : Fin 9, adjK0 (edgesK0Pairs a).1 (edgesK0Pairs a).2 = true by decide) i
-    · intro u v huv
-      rw [H0_adj_symm_iff] at huv
-      obtain ⟨i, hi⟩ := (show ∀ a b : Fin 6, adjK0 a b = true →
-        ∃ i : Fin 9, s((edgesK0Pairs i).1, (edgesK0Pairs i).2) = s(a, b) by decide)
-        (eH0.symm u) (eH0.symm v) huv
-      refine ⟨i, ?_⟩
-      have hm := congrArg (Sym2.map eH0) hi
-      simpa only [pairs0, Sym2.map_mk, eH0.apply_symm_apply] using hm
-  have hC : Nat.card H0.coe.ConnectedComponent = 1 := by
-    have hK0_adj : ∀ a b : Fin 6, adjK0 a b = true → K0.Adj a b := fun _ _ h => h
-    have hreach : ∀ v : H0.verts, H0.coe.Reachable (eH0 0) v := by
-      intro v
-      rw [← eH0.apply_symm_apply v]
-      have h0 : ∀ w : Fin 6, K0.Reachable 0 w := by
-        intro w
-        fin_cases w
-        · exact Reachable.refl 0
-        · exact (Adj.reachable (hK0_adj 0 3 (by decide))).trans (Adj.reachable (hK0_adj 3 1 (by decide)))
-        · exact (Adj.reachable (hK0_adj 0 3 (by decide))).trans (Adj.reachable (hK0_adj 3 2 (by decide)))
-        · exact Adj.reachable (hK0_adj 0 3 (by decide))
-        · exact Adj.reachable (hK0_adj 0 4 (by decide))
-        · exact Adj.reachable (hK0_adj 0 5 (by decide))
-      obtain ⟨w0⟩ := h0 (eH0.symm v)
-      exact K0_walk_to_H0 w0
-    have huniv : ∀ c : H0.coe.ConnectedComponent, c = H0.coe.connectedComponentMk (eH0 0) := by
-      intro c
-      induction c using ConnectedComponent.ind with
-      | _ v => exact ConnectedComponent.eq.mpr (hreach v).symm
-    letI : Unique H0.coe.ConnectedComponent :=
-      { default := H0.coe.connectedComponentMk (eH0 0)
-        uniq := huniv }
-    exact Nat.card_unique
-  have hD : Nat.card H0.coe.Dart = 18 := by
-    let eD : H0.coe.Dart ≃ {p : Fin 6 × Fin 6 // adjK0 p.1 p.2 = true} :=
-      { toFun := fun d => ⟨(eH0.symm d.fst, eH0.symm d.snd), (H0_adj_symm_iff _ _).mp d.adj⟩
-        invFun := fun p => ⟨(eH0 p.1.1, eH0 p.1.2), (H0_adj_iff _ _).mpr p.2⟩
-        left_inv := fun d => Dart.ext _ _ (Prod.ext (eH0.apply_symm_apply _) (eH0.apply_symm_apply _))
-        right_inv := fun p => Subtype.ext (Prod.ext (eH0.symm_apply_apply _) (eH0.symm_apply_apply _)) }
-    rw [Nat.card_congr eD, Nat.card_eq_fintype_card]
-    decide
-  let next0 : H0.verts → H0.verts → H0.verts := fun u v => eH0 (nextK0 (eH0.symm u) (eH0.symm v))
-  let prev0 : H0.verts → H0.verts → H0.verts := fun u v => eH0 (prevK0 (eH0.symm u) (eH0.symm v))
-  have h1k : ∀ a b : Fin 6, adjK0 a b = true → adjK0 a (nextK0 a b) = true := by decide
-  have h2k : ∀ a b : Fin 6, adjK0 a b = true → adjK0 a (prevK0 a b) = true := by decide
-  have h3k : ∀ a b : Fin 6, adjK0 a b = true → prevK0 a (nextK0 a b) = b := by decide
-  have h4k : ∀ a b : Fin 6, adjK0 a b = true → nextK0 a (prevK0 a b) = b := by decide
-  have h1 : ∀ u v, H0.coe.Adj u v → H0.coe.Adj u (next0 u v) := by
-    intro u v huv
-    rw [H0_adj_symm_iff] at huv ⊢
-    dsimp [next0]; rw [eH0.symm_apply_apply]
-    exact h1k _ _ huv
-  have h2 : ∀ u v, H0.coe.Adj u v → H0.coe.Adj u (prev0 u v) := by
-    intro u v huv
-    rw [H0_adj_symm_iff] at huv ⊢
-    dsimp [prev0]; rw [eH0.symm_apply_apply]
-    exact h2k _ _ huv
-  have h3 : ∀ u v, H0.coe.Adj u v → prev0 u (next0 u v) = v := by
-    intro u v huv
-    rw [H0_adj_symm_iff] at huv
-    dsimp [next0, prev0]; rw [eH0.symm_apply_apply]
-    rw [h3k _ _ huv, eH0.apply_symm_apply]
-  have h4 : ∀ u v, H0.coe.Adj u v → next0 u (prev0 u v) = v := by
-    intro u v huv
-    rw [H0_adj_symm_iff] at huv
-    dsimp [next0, prev0]; rw [eH0.symm_apply_apply]
-    rw [h4k _ _ huv, eH0.apply_symm_apply]
-  have hreach0 : ∀ u v w, H0.coe.Adj u v → H0.coe.Adj u w → ∃ k : Fin 3, (next0 u)^[k.val] v = w := by
-    intro u v w huv huw
-    rw [H0_adj_symm_iff] at huv huw
-    have hr : ∀ a b c : Fin 6, adjK0 a b = true → adjK0 a c = true →
-        ∃ k : Fin 3, (nextK0 a)^[k.val] b = c := by decide
-    obtain ⟨k, hk⟩ := hr (eH0.symm u) (eH0.symm v) (eH0.symm w) huv huw
-    refine ⟨k, ?_⟩
-    have hpow : ∀ n, (next0 u)^[n] v = eH0 ((nextK0 (eH0.symm u))^[n] (eH0.symm v)) := by
-      intro n
-      induction n with
-      | zero => simp [eH0.apply_symm_apply]
-      | succ n ih =>
-        rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih]
-        dsimp [next0]
-        rw [eH0.symm_apply_apply]
-    rw [hpow, hk, eH0.apply_symm_apply]
-  let σ0 := rotFromTables H0.coe next0 prev0 h1 h2 h3 h4
-  have hrot0 : IsRotation H0.coe σ0 := isRotation_of_tables H0.coe next0 prev0 h1 h2 h3 h4 3 hreach0
-  have hnonempty : {g : ℕ | ∃ σ : Equiv.Perm H0.coe.Dart, IsRotation H0.coe σ ∧
-      (Nat.card H0.verts : ℤ) - (H0.coe.edgeSet.ncard : ℤ) + (numFaces H0.coe σ : ℤ) =
-        2 * (Nat.card H0.coe.ConnectedComponent : ℤ) - 2 * (g : ℤ)}.Nonempty := by
-    refine ⟨2, σ0, hrot0, ?_⟩
-    have hfaces : numFaces H0.coe σ0 = 1 := by
-      have hiso : {v : H0.verts | ∀ w : H0.verts, ¬ H0.coe.Adj v w} = ∅ := by
-        ext v; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_forall, not_not]
-        have hex : ∀ a : Fin 6, ∃ b : Fin 6, adjK0 a b = true := by decide
-        obtain ⟨b, hb⟩ := hex (eH0.symm v)
-        refine ⟨eH0 b, (H0_adj_symm_iff v (eH0 b)).mpr ?_⟩
-        rw [eH0.symm_apply_apply]
-        exact hb
-      rw [numFaces, hiso, Set.ncard_empty, add_zero]
-      let φ := facePerm H0.coe σ0
-      let d0 : H0.coe.Dart := ⟨(eH0 0, eH0 3), (H0_adj_iff 0 3).mpr (show adjK0 0 3 = true by decide)⟩
-      let step0 : Fin 6 × Fin 6 → Fin 6 × Fin 6 := fun p => (p.2, nextK0 p.2 p.1)
-      have hpow : ∀ n (d : H0.coe.Dart),
-          (eH0.symm ((φ^[n]) d).fst, eH0.symm ((φ^[n]) d).snd) =
-            step0^[n] (eH0.symm d.fst, eH0.symm d.snd) := by
-        intro n d
-        induction n with
-        | zero => rfl
-        | succ n ih =>
-          rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ← ih]
-          change (eH0.symm (((φ^[n]) d).snd), eH0.symm (next0 ((φ^[n]) d).snd ((φ^[n]) d).fst)) = _
-          dsimp [next0, step0]
-          rw [eH0.symm_apply_apply]
-      have hsame : ∀ d : H0.coe.Dart, φ.SameCycle d0 d := by
-        intro d
-        have hcyc : ∀ a b : Fin 6, adjK0 a b = true → ∃ k : Fin 18, step0^[k.val] (0, 3) = (a, b) := by
-          decide
-        obtain ⟨k, hk⟩ := hcyc (eH0.symm d.fst) (eH0.symm d.snd) ((H0_adj_symm_iff _ _).mp d.adj)
-        have hp := hpow k.val d0
-        change (eH0.symm ((φ^[k.val]) d0).fst, eH0.symm ((φ^[k.val]) d0).snd) =
-          step0^[k.val] (eH0.symm (eH0 0), eH0.symm (eH0 3)) at hp
-        rw [eH0.symm_apply_apply, eH0.symm_apply_apply, hk] at hp
-        have hpe : (φ^[k.val]) d0 = d := Dart.ext _ _ (Prod.ext
-          (eH0.symm.injective (congrArg Prod.fst hp))
-          (eH0.symm.injective (congrArg Prod.snd hp)))
-        exact hpe ▸ sameCycle_of_iterate φ k.val d0
-      have huniv : ∀ q : Quotient (Equiv.Perm.SameCycle.setoid φ), q = Quotient.mk _ d0 := by
-        intro q
-        induction q using Quotient.ind with
-        | _ d => exact (Quotient.sound (hsame d)).symm
-      letI : Unique (Quotient (Equiv.Perm.SameCycle.setoid φ)) :=
-        { default := Quotient.mk _ d0
-          uniq := huniv }
-      exact Nat.card_unique
-    rw [hV, hE, hC, hfaces]
-    norm_num
-  refine le_csInf hnonempty ?_
-  rintro g ⟨σ, hrot, heuler⟩
-  by_contra hlt
-  have hg0 : g = 0 := by omega
-  subst hg0
-  have hdeg : ∀ v : H0.verts, ∃ w₁ w₂ : H0.verts, w₁ ≠ w₂ ∧ H0.coe.Adj v w₁ ∧ H0.coe.Adj v w₂ := by
-    intro v
-    have hk : ∀ a : Fin 6, ∃ b₁ b₂ : Fin 6, b₁ ≠ b₂ ∧ adjK0 a b₁ = true ∧ adjK0 a b₂ = true := by
-      decide
-    obtain ⟨b₁, b₂, hne, ha1, ha2⟩ := hk (eH0.symm v)
-    refine ⟨eH0 b₁, eH0 b₂, fun h => hne (eH0.injective h), ?_, ?_⟩
-    · rw [H0_adj_symm_iff, eH0.symm_apply_apply]; exact ha1
-    · rw [H0_adj_symm_iff, eH0.symm_apply_apply]; exact ha2
-  have htf : ∀ a b c : H0.verts, ¬ (H0.coe.Adj a b ∧ H0.coe.Adj b c ∧ H0.coe.Adj c a) := by
-    rintro a b c ⟨hab, hbc, hca⟩
-    rw [H0_adj_symm_iff] at hab hbc hca
-    have hktf : ∀ x y z : Fin 6, ¬ (adjK0 x y = true ∧ adjK0 y z = true ∧ adjK0 z x = true) := by
-      decide
-    exact hktf _ _ _ ⟨hab, hbc, hca⟩
-  have hfaces_le := numFaces_le_of_deg_ge_two_triangleFree H0.coe hdeg htf hrot
-  rw [hD] at hfaces_le
-  rw [hV, hE, hC] at heuler
-  omega
-
-/-! ## `1 ≤ genus H1.coe` (`K_5`) -/
-
-private def eH1 : Fin 5 ≃ H1.verts where
-  toFun
-    | 0 => ⟨0, by simp [H1]⟩
-    | 1 => ⟨1, by simp [H1]⟩
-    | 2 => ⟨6, by simp [H1]⟩
-    | 3 => ⟨7, by simp [H1]⟩
-    | 4 => ⟨8, by simp [H1]⟩
-  invFun v :=
-    match v.1.val with
-    | 0 => 0
-    | 1 => 1
-    | 6 => 2
-    | 7 => 3
-    | _ => 4
-  left_inv i := by fin_cases i <;> rfl
-  right_inv v := by
-    rcases v with ⟨x, hx⟩
-    fin_cases x
-    · rfl
-    · rfl
-    · exact False.elim (by simp [H1] at hx)
-    · exact False.elim (by simp [H1] at hx)
-    · exact False.elim (by simp [H1] at hx)
-    · exact False.elim (by simp [H1] at hx)
-    · rfl
-    · rfl
-    · rfl
-
-private def K1 : SimpleGraph (Fin 5) := ⊤
-
-private lemma H1_adj_iff (u v : Fin 5) : H1.coe.Adj (eH1 u) (eH1 v) ↔ K1.Adj u v := by
-  change adj1 (eH1 u).1 (eH1 v).1 = true ↔ u ≠ v
-  fin_cases u <;> fin_cases v <;> decide
-
-private lemma H1_adj_symm_iff (u v : H1.verts) : H1.coe.Adj u v ↔ K1.Adj (eH1.symm u) (eH1.symm v) := by
-  have hu : eH1 (eH1.symm u) = u := eH1.apply_symm_apply u
-  have hv : eH1 (eH1.symm v) = v := eH1.apply_symm_apply v
-  conv_lhs => rw [← hu, ← hv]
-  exact H1_adj_iff (eH1.symm u) (eH1.symm v)
-
-private def nextK1 (u v : Fin 5) : Fin 5 :=
-  match u.val, v.val with
+private def rotK5Next : Fin 9 → Fin 9 → Fin 9
   | 0, 1 => 2 | 0, 2 => 3 | 0, 3 => 4 | 0, 4 => 1
-  | 1, 0 => 2 | 1, 2 => 3 | 1, 3 => 4 | 1, 4 => 0
-  | 2, 0 => 1 | 2, 1 => 3 | 2, 3 => 4 | 2, 4 => 0
-  | 3, 0 => 1 | 3, 1 => 2 | 3, 2 => 4 | 3, 4 => 0
-  | 4, 0 => 1 | 4, 1 => 3 | 4, 3 => 2 | 4, 2 => 0
-  | _, _ => v
+  | 1, 0 => 2 | 1, 2 => 4 | 1, 4 => 3 | 1, 3 => 0
+  | 2, 0 => 4 | 2, 4 => 1 | 2, 1 => 3 | 2, 3 => 0
+  | 3, 0 => 2 | 3, 2 => 1 | 3, 1 => 4 | 3, 4 => 0
+  | 4, 0 => 3 | 4, 3 => 1 | 4, 1 => 2 | 4, 2 => 0
+  | _, v => v
 
-private def prevK1 (u v : Fin 5) : Fin 5 :=
-  match u.val, v.val with
+private def rotK5Prev : Fin 9 → Fin 9 → Fin 9
   | 0, 2 => 1 | 0, 3 => 2 | 0, 4 => 3 | 0, 1 => 4
-  | 1, 2 => 0 | 1, 3 => 2 | 1, 4 => 3 | 1, 0 => 4
-  | 2, 1 => 0 | 2, 3 => 1 | 2, 4 => 3 | 2, 0 => 4
-  | 3, 1 => 0 | 3, 2 => 1 | 3, 4 => 2 | 3, 0 => 4
-  | 4, 1 => 0 | 4, 3 => 1 | 4, 2 => 3 | 4, 0 => 2
-  | _, _ => v
+  | 1, 2 => 0 | 1, 4 => 2 | 1, 3 => 4 | 1, 0 => 3
+  | 2, 4 => 0 | 2, 1 => 4 | 2, 3 => 1 | 2, 0 => 3
+  | 3, 2 => 0 | 3, 1 => 2 | 3, 4 => 1 | 3, 0 => 4
+  | 4, 3 => 0 | 4, 1 => 3 | 4, 2 => 1 | 4, 0 => 2
+  | _, v => v
 
-private def edgesK1Pairs : Fin 10 → Fin 5 × Fin 5
-  | 0 => (0, 1) | 1 => (0, 2) | 2 => (0, 3) | 3 => (0, 4)
-  | 4 => (1, 2) | 5 => (1, 3) | 6 => (1, 4)
-  | 7 => (2, 3) | 8 => (2, 4)
-  | 9 => (3, 4)
+private lemma rotK5Next_adj : ∀ u v : Fin 9, adjK5 u v → adjK5 u (rotK5Next u v) := by decide
+private lemma rotK5Prev_adj : ∀ u v : Fin 9, adjK5 u v → adjK5 u (rotK5Prev u v) := by decide
+private lemma rotK5Prev_next : ∀ u v : Fin 9, adjK5 u v → rotK5Prev u (rotK5Next u v) = v := by decide
+private lemma rotK5Next_prev : ∀ u v : Fin 9, adjK5 u v → rotK5Next u (rotK5Prev u v) = v := by decide
 
-private lemma one_le_genus_H1 : 1 ≤ genus H1.coe := by
-  classical
-  have hV : Nat.card H1.verts = 5 := by
-    rw [Nat.card_congr eH1.symm, Nat.card_eq_fintype_card, Fintype.card_fin]
-  have hE : H1.coe.edgeSet.ncard = 10 := by
-    let pairs1 : Fin 10 → H1.verts × H1.verts := fun i => (eH1 (edgesK1Pairs i).1, eH1 (edgesK1Pairs i).2)
-    refine edgeSet_ncard_of_pairs H1.coe pairs1 ?_ ?_ ?_ ?_
-    · intro i j ⟨h1, h2⟩
-      exact (show ∀ a b : Fin 10, ¬ ((edgesK1Pairs a).1 = (edgesK1Pairs b).2 ∧
-        (edgesK1Pairs a).2 = (edgesK1Pairs b).1) by decide) i j ⟨eH1.injective h1, eH1.injective h2⟩
-    · intro i j hij
-      exact (show ∀ a b : Fin 10, edgesK1Pairs a = edgesK1Pairs b → a = b by decide) i j
-        (Prod.ext (eH1.injective (congrArg Prod.fst hij)) (eH1.injective (congrArg Prod.snd hij)))
-    · intro i
-      rw [H1_adj_iff]
-      exact (show ∀ a : Fin 10, (edgesK1Pairs a).1 ≠ (edgesK1Pairs a).2 by decide) i
-    · intro u v huv
-      rw [H1_adj_symm_iff] at huv
-      obtain ⟨i, hi⟩ := (show ∀ a b : Fin 5, a ≠ b →
-        ∃ i : Fin 10, s((edgesK1Pairs i).1, (edgesK1Pairs i).2) = s(a, b) by decide)
-        (eH1.symm u) (eH1.symm v) huv
-      refine ⟨i, ?_⟩
-      have hm := congrArg (Sym2.map eH1) hi
-      simpa only [pairs1, Sym2.map_mk, eH1.apply_symm_apply] using hm
-  have hC : Nat.card H1.coe.ConnectedComponent = 1 := by
-    have hreach : ∀ v : H1.verts, H1.coe.Reachable (eH1 0) v := by
-      intro v
-      by_cases hv : v = eH1 0
-      · rw [hv]
-      · refine Adj.reachable ?_
-        rw [H1_adj_symm_iff, eH1.symm_apply_apply]
-        intro h
-        exact hv (eH1.symm.injective h.symm)
-    have huniv : ∀ c : H1.coe.ConnectedComponent, c = H1.coe.connectedComponentMk (eH1 0) := by
-      intro c
-      induction c using ConnectedComponent.ind with
-      | _ v => exact ConnectedComponent.eq.mpr (hreach v).symm
-    letI : Unique H1.coe.ConnectedComponent :=
-      { default := H1.coe.connectedComponentMk (eH1 0)
-        uniq := huniv }
-    exact Nat.card_unique
-  have hD : Nat.card H1.coe.Dart = 20 := by
-    let eD : H1.coe.Dart ≃ {p : Fin 5 × Fin 5 // p.1 ≠ p.2} :=
-      { toFun := fun d => ⟨(eH1.symm d.fst, eH1.symm d.snd), (H1_adj_symm_iff _ _).mp d.adj⟩
-        invFun := fun p => ⟨(eH1 p.1.1, eH1 p.1.2), (H1_adj_iff _ _).mpr p.2⟩
-        left_inv := fun d => Dart.ext _ _ (Prod.ext (eH1.apply_symm_apply _) (eH1.apply_symm_apply _))
-        right_inv := fun p => Subtype.ext (Prod.ext (eH1.symm_apply_apply _) (eH1.symm_apply_apply _)) }
-    rw [Nat.card_congr eD, Nat.card_eq_fintype_card]
+private def σK5 : Equiv.Perm H1Sub.coe.Dart where
+  toFun d := ⟨(d.fst, ⟨rotK5Next d.fst.1 d.snd.1, (rotK5Next_adj d.fst.1 d.snd.1 d.adj).2.2⟩),
+    rotK5Next_adj d.fst.1 d.snd.1 d.adj⟩
+  invFun d := ⟨(d.fst, ⟨rotK5Prev d.fst.1 d.snd.1, (rotK5Prev_adj d.fst.1 d.snd.1 d.adj).2.2⟩),
+    rotK5Prev_adj d.fst.1 d.snd.1 d.adj⟩
+  left_inv d := SimpleGraph.Dart.ext _ _ (Prod.ext rfl (Subtype.ext (rotK5Prev_next d.fst.1 d.snd.1 d.adj)))
+  right_inv d := SimpleGraph.Dart.ext _ _ (Prod.ext rfl (Subtype.ext (rotK5Next_prev d.fst.1 d.snd.1 d.adj)))
+
+private def firstNbrK5 : Fin 9 → Fin 9
+  | 0 => 1 | _ => 0
+
+private def posK5 : Fin 9 → Fin 9 → ℕ
+  | 0, 1 => 0 | 0, 2 => 1 | 0, 3 => 2 | 0, 4 => 3
+  | 1, 0 => 0 | 1, 2 => 1 | 1, 4 => 2 | 1, 3 => 3
+  | 2, 0 => 0 | 2, 4 => 1 | 2, 1 => 2 | 2, 3 => 3
+  | 3, 0 => 0 | 3, 2 => 1 | 3, 1 => 2 | 3, 4 => 3
+  | 4, 0 => 0 | 4, 3 => 1 | 4, 1 => 2 | 4, 2 => 3
+  | _, _ => 0
+
+private lemma isRotation_σK5 : IsRotation H1Sub.coe σK5 := by
+  have hfirst : ∀ u : Fin 9, u ∈ H1Sub.verts → adjK5 u (firstNbrK5 u) := by decide
+  have hiter : ∀ u v : Fin 9, adjK5 u v →
+      iterStep (fun p : Fin 9 × Fin 9 => (p.1, rotK5Next p.1 p.2)) (posK5 u v) (u, firstNbrK5 u) = (u, v) := by
     decide
-  let next1 : H1.verts → H1.verts → H1.verts := fun u v => eH1 (nextK1 (eH1.symm u) (eH1.symm v))
-  let prev1 : H1.verts → H1.verts → H1.verts := fun u v => eH1 (prevK1 (eH1.symm u) (eH1.symm v))
-  have h1k : ∀ a b : Fin 5, a ≠ b → a ≠ nextK1 a b := by decide
-  have h2k : ∀ a b : Fin 5, a ≠ b → a ≠ prevK1 a b := by decide
-  have h3k : ∀ a b : Fin 5, a ≠ b → prevK1 a (nextK1 a b) = b := by decide
-  have h4k : ∀ a b : Fin 5, a ≠ b → nextK1 a (prevK1 a b) = b := by decide
-  have h1 : ∀ u v, H1.coe.Adj u v → H1.coe.Adj u (next1 u v) := by
-    intro u v huv
-    rw [H1_adj_symm_iff] at huv ⊢
-    dsimp [next1]; rw [eH1.symm_apply_apply]
-    exact h1k _ _ huv
-  have h2 : ∀ u v, H1.coe.Adj u v → H1.coe.Adj u (prev1 u v) := by
-    intro u v huv
-    rw [H1_adj_symm_iff] at huv ⊢
-    dsimp [prev1]; rw [eH1.symm_apply_apply]
-    exact h2k _ _ huv
-  have h3 : ∀ u v, H1.coe.Adj u v → prev1 u (next1 u v) = v := by
-    intro u v huv
-    rw [H1_adj_symm_iff] at huv
-    dsimp [next1, prev1]; rw [eH1.symm_apply_apply]
-    rw [h3k _ _ huv, eH1.apply_symm_apply]
-  have h4 : ∀ u v, H1.coe.Adj u v → next1 u (prev1 u v) = v := by
-    intro u v huv
-    rw [H1_adj_symm_iff] at huv
-    dsimp [next1, prev1]; rw [eH1.symm_apply_apply]
-    rw [h4k _ _ huv, eH1.apply_symm_apply]
-  have hreach1 : ∀ u v w, H1.coe.Adj u v → H1.coe.Adj u w → ∃ k : Fin 4, (next1 u)^[k.val] v = w := by
-    intro u v w huv huw
-    rw [H1_adj_symm_iff] at huv huw
-    have hr : ∀ a b c : Fin 5, a ≠ b → a ≠ c → ∃ k : Fin 4, (nextK1 a)^[k.val] b = c := by decide
-    obtain ⟨k, hk⟩ := hr (eH1.symm u) (eH1.symm v) (eH1.symm w) huv huw
-    refine ⟨k, ?_⟩
-    have hpow : ∀ n, (next1 u)^[n] v = eH1 ((nextK1 (eH1.symm u))^[n] (eH1.symm v)) := by
-      intro n
-      induction n with
-      | zero => simp [eH1.apply_symm_apply]
-      | succ n ih =>
-        rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih]
-        dsimp [next1]
-        rw [eH1.symm_apply_apply]
-    rw [hpow, hk, eH1.apply_symm_apply]
-  let σ1 := rotFromTables H1.coe next1 prev1 h1 h2 h3 h4
-  have hrot1 : IsRotation H1.coe σ1 := isRotation_of_tables H1.coe next1 prev1 h1 h2 h3 h4 4 hreach1
-  have hnonempty : {g : ℕ | ∃ σ : Equiv.Perm H1.coe.Dart, IsRotation H1.coe σ ∧
-      (Nat.card H1.verts : ℤ) - (H1.coe.edgeSet.ncard : ℤ) + (numFaces H1.coe σ : ℤ) =
-        2 * (Nat.card H1.coe.ConnectedComponent : ℤ) - 2 * (g : ℤ)}.Nonempty := by
-    refine ⟨3, σ1, hrot1, ?_⟩
-    have hfaces : numFaces H1.coe σ1 = 1 := by
-      have hiso : {v : H1.verts | ∀ w : H1.verts, ¬ H1.coe.Adj v w} = ∅ := by
-        ext v; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_forall, not_not]
-        have hex : ∀ a : Fin 5, ∃ b : Fin 5, a ≠ b := by decide
-        obtain ⟨b, hb⟩ := hex (eH1.symm v)
-        refine ⟨eH1 b, (H1_adj_symm_iff v (eH1 b)).mpr ?_⟩
-        rw [eH1.symm_apply_apply]
-        exact hb
-      rw [numFaces, hiso, Set.ncard_empty, add_zero]
-      let φ := facePerm H1.coe σ1
-      let d0 : H1.coe.Dart := ⟨(eH1 0, eH1 1), (H1_adj_iff 0 1).mpr (show (0 : Fin 5) ≠ 1 by decide)⟩
-      let step1 : Fin 5 × Fin 5 → Fin 5 × Fin 5 := fun p => (p.2, nextK1 p.2 p.1)
-      have hpow : ∀ n (d : H1.coe.Dart),
-          (eH1.symm ((φ^[n]) d).fst, eH1.symm ((φ^[n]) d).snd) =
-            step1^[n] (eH1.symm d.fst, eH1.symm d.snd) := by
-        intro n d
-        induction n with
-        | zero => rfl
-        | succ n ih =>
-          rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ← ih]
-          change (eH1.symm (((φ^[n]) d).snd), eH1.symm (next1 ((φ^[n]) d).snd ((φ^[n]) d).fst)) = _
-          dsimp [next1, step1]
-          rw [eH1.symm_apply_apply]
-      have hsame : ∀ d : H1.coe.Dart, φ.SameCycle d0 d := by
-        intro d
-        have hcyc : ∀ a b : Fin 5, a ≠ b → ∃ k : Fin 20, step1^[k.val] (0, 1) = (a, b) := by
-          decide
-        obtain ⟨k, hk⟩ := hcyc (eH1.symm d.fst) (eH1.symm d.snd) ((H1_adj_symm_iff _ _).mp d.adj)
-        have hp := hpow k.val d0
-        change (eH1.symm ((φ^[k.val]) d0).fst, eH1.symm ((φ^[k.val]) d0).snd) =
-          step1^[k.val] (eH1.symm (eH1 0), eH1.symm (eH1 1)) at hp
-        rw [eH1.symm_apply_apply, eH1.symm_apply_apply, hk] at hp
-        have hpe : (φ^[k.val]) d0 = d := Dart.ext _ _ (Prod.ext
-          (eH1.symm.injective (congrArg Prod.fst hp))
-          (eH1.symm.injective (congrArg Prod.snd hp)))
-        exact hpe ▸ sameCycle_of_iterate φ k.val d0
-      have huniv : ∀ q : Quotient (Equiv.Perm.SameCycle.setoid φ), q = Quotient.mk _ d0 := by
-        intro q
-        induction q using Quotient.ind with
-        | _ d => exact (Quotient.sound (hsame d)).symm
-      letI : Unique (Quotient (Equiv.Perm.SameCycle.setoid φ)) :=
-        { default := Quotient.mk _ d0
-          uniq := huniv }
-      exact Nat.card_unique
-    rw [hV, hE, hC, hfaces]
+  refine isRotation_of_table H1Sub.coe σK5
+    (fun v => ⟨(v, ⟨firstNbrK5 v.1, (hfirst v.1 v.2).2.2⟩), hfirst v.1 v.2⟩)
+    (fun d => posK5 d.fst.1 d.snd.1)
+    (fun _ => rfl)
+    (fun d => ?_)
+  have hval := perm_pow_map σK5 (fun x : H1Sub.coe.Dart => (x.fst.1, x.snd.1))
+    (fun p => (p.1, rotK5Next p.1 p.2)) (fun _ => rfl) (posK5 d.fst.1 d.snd.1)
+    ⟨(d.fst, ⟨firstNbrK5 d.fst.1, (hfirst d.fst.1 d.fst.2).2.2⟩), hfirst d.fst.1 d.fst.2⟩
+  have hpair := hval.trans (hiter d.fst.1 d.snd.1 d.adj)
+  apply SimpleGraph.Dart.ext
+  exact Prod.ext (Subtype.ext (congrArg Prod.fst hpair)) (Subtype.ext (congrArg Prod.snd hpair))
+
+private def faceIdK5 : Fin 9 → Fin 9 → Fin 5
+  | 0, 1 => 0 | 1, 2 => 0 | 2, 3 => 0 | 3, 1 => 0 | 1, 0 => 0 | 0, 2 => 0 | 2, 4 => 0 | 4, 0 => 0
+  | 0, 3 => 1 | 3, 2 => 1 | 2, 0 => 1
+  | 0, 4 => 2 | 4, 3 => 2 | 3, 0 => 2
+  | 1, 4 => 3 | 4, 2 => 3 | 2, 1 => 3
+  | 1, 3 => 4 | 3, 4 => 4 | 4, 1 => 4
+  | _, _ => 0
+
+private def faceStepK5 : Fin 9 → Fin 9 → ℕ
+  | 0, 1 => 0 | 1, 2 => 1 | 2, 3 => 2 | 3, 1 => 3 | 1, 0 => 4 | 0, 2 => 5 | 2, 4 => 6 | 4, 0 => 7
+  | 0, 3 => 0 | 3, 2 => 1 | 2, 0 => 2
+  | 0, 4 => 0 | 4, 3 => 1 | 3, 0 => 2
+  | 1, 4 => 0 | 4, 2 => 1 | 2, 1 => 2
+  | 1, 3 => 0 | 3, 4 => 1 | 4, 1 => 2
+  | _, _ => 0
+
+private def faceRepPairK5 : Fin 5 → Fin 9 × Fin 9
+  | 0 => (0, 1) | 1 => (0, 3) | 2 => (0, 4) | 3 => (1, 4) | 4 => (1, 3)
+
+private lemma H1_iso_empty : ({v : H1Sub.verts | ∀ w : H1Sub.verts, ¬ H1Sub.coe.Adj v w} : Set _) = ∅ := by
+  have hfirst : ∀ u : Fin 9, u ∈ H1Sub.verts → adjK5 u (firstNbrK5 u) := by decide
+  ext ⟨u, hu⟩
+  simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false, not_forall, not_not]
+  exact ⟨⟨firstNbrK5 u, (hfirst u hu).2.2⟩, hfirst u hu⟩
+
+private lemma numFaces_K5 : numFaces H1Sub.coe σK5 = 5 := by
+  have hrep_adj : ∀ i : Fin 5, adjK5 (faceRepPairK5 i).1 (faceRepPairK5 i).2 := by decide
+  have hinv_tab : ∀ u v : Fin 9, adjK5 u v → faceIdK5 v (rotK5Next v u) = faceIdK5 u v := by decide
+  have hrep_tab : ∀ i : Fin 5, faceIdK5 (faceRepPairK5 i).1 (faceRepPairK5 i).2 = i := by decide
+  have hstep_tab : ∀ u v : Fin 9, adjK5 u v →
+      iterStep (fun p : Fin 9 × Fin 9 => (p.2, rotK5Next p.2 p.1)) (faceStepK5 u v)
+        (faceRepPairK5 (faceIdK5 u v)) = (u, v) := by decide
+  unfold numFaces
+  rw [H1_iso_empty, Set.ncard_empty, add_zero]
+  refine card_cycles_eq_of_table (facePerm H1Sub.coe σK5) 5
+    (fun d => faceIdK5 d.fst.1 d.snd.1)
+    (fun i => ⟨(⟨(faceRepPairK5 i).1, (hrep_adj i).2.1⟩,
+      ⟨(faceRepPairK5 i).2, (hrep_adj i).2.2⟩), hrep_adj i⟩)
+    (fun d => faceStepK5 d.fst.1 d.snd.1)
+    (fun d => hinv_tab d.fst.1 d.snd.1 d.adj)
+    hrep_tab
+    (fun d => ?_)
+  have hval := perm_pow_map (facePerm H1Sub.coe σK5) (fun x : H1Sub.coe.Dart => (x.fst.1, x.snd.1))
+    (fun p => (p.2, rotK5Next p.2 p.1)) (fun _ => rfl) (faceStepK5 d.fst.1 d.snd.1)
+    ⟨(⟨(faceRepPairK5 (faceIdK5 d.fst.1 d.snd.1)).1, (hrep_adj _).2.1⟩,
+      ⟨(faceRepPairK5 (faceIdK5 d.fst.1 d.snd.1)).2, (hrep_adj _).2.2⟩), hrep_adj _⟩
+  have hpair := hval.trans (hstep_tab d.fst.1 d.snd.1 d.adj)
+  apply SimpleGraph.Dart.ext
+  exact Prod.ext (Subtype.ext (congrArg Prod.fst hpair)) (Subtype.ext (congrArg Prod.snd hpair))
+
+private lemma H1_card_verts : Nat.card H1Sub.verts = 5 := by
+  let e : H1Sub.verts ≃ Fin 5 :=
+    { toFun := fun v => ⟨v.1.1, v.2⟩
+      invFun := fun i => ⟨⟨i.1, by omega⟩, i.2⟩
+      left_inv := fun _ => Subtype.ext (Fin.ext rfl)
+      right_inv := fun _ => Fin.ext rfl }
+  rw [Nat.card_congr e, Nat.card_fin]
+
+private lemma H1_card_darts : Nat.card H1Sub.coe.Dart = 20 := by
+  let S : Finset (Fin 9 × Fin 9) := Finset.univ.filter fun p => adjK5 p.1 p.2
+  let e : H1Sub.coe.Dart ≃ S :=
+    { toFun := fun d => ⟨(d.fst.1, d.snd.1), Finset.mem_filter.mpr ⟨Finset.mem_univ _, d.adj⟩⟩
+      invFun := fun p =>
+        have h : adjK5 p.1.1 p.1.2 := (Finset.mem_filter.mp p.2).2
+        ⟨(⟨p.1.1, h.2.1⟩, ⟨p.1.2, h.2.2⟩), h⟩
+      left_inv := fun d => SimpleGraph.Dart.ext _ _ (Prod.ext (Subtype.ext rfl) (Subtype.ext rfl))
+      right_inv := fun _ => Subtype.ext rfl }
+  rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe]
+  decide
+
+private def edgesK5 : Finset (Sym2 (Fin 9)) :=
+  {s(0,1), s(0,2), s(0,3), s(0,4), s(1,2), s(1,3), s(1,4), s(2,3), s(2,4), s(3,4)}
+
+private lemma H1_card_edges : H1Sub.coe.edgeSet.ncard = 10 := by
+  have hinj : Function.Injective (Sym2.map (Subtype.val : H1Sub.verts → Fin 9)) :=
+    Sym2.map.injective Subtype.val_injective
+  rw [← Set.ncard_image_of_injective H1Sub.coe.edgeSet hinj]
+  have himg : Sym2.map (Subtype.val : H1Sub.verts → Fin 9) '' H1Sub.coe.edgeSet =
+      (edgesK5 : Set (Sym2 (Fin 9))) := by
+    ext e
+    induction e using Sym2.ind with
+    | _ u v =>
+      constructor
+      · rintro ⟨e', he', heq⟩
+        induction e' using Sym2.ind with
+        | _ a b =>
+          have hab : adjK5 a.1 b.1 := he'
+          have hpair : s(a.1, b.1) = s(u, v) := by simpa using heq
+          have huv : adjK5 u v := by
+            rcases Sym2.eq_iff.mp hpair with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+            · exact hab
+            · exact ⟨hab.1.symm, hab.2.2, hab.2.1⟩
+          have hdec : ∀ x y : Fin 9, adjK5 x y → s(x, y) ∈ edgesK5 := by decide
+          exact hdec u v huv
+      · intro hmem
+        have huv : adjK5 u v := by
+          have h : s(u, v) ∈ edgesK5 := hmem
+          revert u v h; decide
+        exact ⟨s(⟨u, huv.2.1⟩, ⟨v, huv.2.2⟩), huv, rfl⟩
+  rw [himg, Set.ncard_coe_finset]
+  decide
+
+private lemma H1_connected : H1Sub.coe.Connected := by
+  haveI : Nonempty H1Sub.verts := ⟨⟨0, by decide⟩⟩
+  refine ⟨fun ⟨u, hu⟩ ⟨v, hv⟩ => ?_⟩
+  by_cases huv : u = v
+  · subst huv; exact Reachable.refl _
+  · exact Adj.reachable ⟨huv, hu, hv⟩
+
+private lemma one_le_genus_H1 : 1 ≤ genus H1Sub.coe := by
+  have hcomp : Nat.card H1Sub.coe.ConnectedComponent = 1 :=
+    card_connectedComponent_of_connected H1_connected ⟨0, by decide⟩
+  have hne : ({g : ℕ | ∃ σ : Equiv.Perm H1Sub.coe.Dart, IsRotation H1Sub.coe σ ∧
+      (Nat.card H1Sub.verts : ℤ) - (H1Sub.coe.edgeSet.ncard : ℤ) + (numFaces H1Sub.coe σ : ℤ) =
+        2 * (Nat.card H1Sub.coe.ConnectedComponent : ℤ) - 2 * (g : ℤ)} : Set ℕ).Nonempty := by
+    refine ⟨1, σK5, isRotation_σK5, ?_⟩
+    rw [H1_card_verts, H1_card_edges, numFaces_K5, hcomp]
     norm_num
-  refine le_csInf hnonempty ?_
+  refine le_csInf hne ?_
   rintro g ⟨σ, hrot, heuler⟩
-  by_contra hlt
-  have hg0 : g = 0 := by omega
-  subst hg0
-  have hdeg : ∀ v : H1.verts, ∃ w₁ w₂ : H1.verts, w₁ ≠ w₂ ∧ H1.coe.Adj v w₁ ∧ H1.coe.Adj v w₂ := by
-    intro v
-    have hk : ∀ a : Fin 5, ∃ b₁ b₂ : Fin 5, b₁ ≠ b₂ ∧ a ≠ b₁ ∧ a ≠ b₂ := by decide
-    obtain ⟨b₁, b₂, hne, ha1, ha2⟩ := hk (eH1.symm v)
-    refine ⟨eH1 b₁, eH1 b₂, fun h => hne (eH1.injective h), ?_, ?_⟩
-    · rw [H1_adj_symm_iff, eH1.symm_apply_apply]; exact ha1
-    · rw [H1_adj_symm_iff, eH1.symm_apply_apply]; exact ha2
-  have hfaces_le := numFaces_le_of_deg_ge_two H1.coe hdeg hrot
-  rw [hD] at hfaces_le
-  rw [hV, hE, hC] at heuler
+  have hdeg : ∀ v : H1Sub.verts, ∃ w₁ w₂ : H1Sub.verts,
+      w₁ ≠ w₂ ∧ H1Sub.coe.Adj v w₁ ∧ H1Sub.coe.Adj v w₂ := by
+    rintro ⟨u, hu⟩
+    fin_cases u
+    · exact ⟨⟨1, by decide⟩, ⟨2, by decide⟩, by decide, by change adjK5 0 1; decide, by change adjK5 0 2; decide⟩
+    · exact ⟨⟨0, by decide⟩, ⟨2, by decide⟩, by decide, by change adjK5 1 0; decide, by change adjK5 1 2; decide⟩
+    · exact ⟨⟨0, by decide⟩, ⟨1, by decide⟩, by decide, by change adjK5 2 0; decide, by change adjK5 2 1; decide⟩
+    · exact ⟨⟨0, by decide⟩, ⟨1, by decide⟩, by decide, by change adjK5 3 0; decide, by change adjK5 3 1; decide⟩
+    · exact ⟨⟨0, by decide⟩, ⟨1, by decide⟩, by decide, by change adjK5 4 0; decide, by change adjK5 4 1; decide⟩
+    all_goals (exfalso; revert hu; decide)
+  have hle3 : 3 * Nat.card (Quotient (Equiv.Perm.SameCycle.setoid (facePerm H1Sub.coe σ))) ≤ 20 := by
+    rw [← H1_card_darts]
+    refine card_cycles_mul_le_card (facePerm H1Sub.coe σ) 3 fun d m hm1 hm3 => ?_
+    interval_cases m
+    · simpa using facePerm_ne_self H1Sub.coe σ hrot d
+    · exact facePerm_sq_ne_self H1Sub.coe σ hrot hdeg d
+  have hF : numFaces H1Sub.coe σ ≤ 6 := by
+    unfold numFaces
+    rw [H1_iso_empty, Set.ncard_empty, add_zero]
+    omega
+  rw [H1_card_verts, H1_card_edges, hcomp] at heuler
   omega
 
-end OMA.P_mo_159627
+/-! ### Lower bound `1 ≤ genus H2Sub.coe` (`K_{3,3}`) -/
 
-/-- Disproof of `OMA.S_mo_159627.main`. -/
+private def rotK33Next : Fin 9 → Fin 9 → Fin 9
+  | 0, 6 => 7 | 0, 7 => 8 | 0, 8 => 6
+  | 2, 6 => 8 | 2, 8 => 7 | 2, 7 => 6
+  | 5, 6 => 7 | 5, 7 => 8 | 5, 8 => 6
+  | 6, 0 => 2 | 6, 2 => 5 | 6, 5 => 0
+  | 7, 0 => 5 | 7, 5 => 2 | 7, 2 => 0
+  | 8, 0 => 2 | 8, 2 => 5 | 8, 5 => 0
+  | _, v => v
+
+private def rotK33Prev : Fin 9 → Fin 9 → Fin 9
+  | 0, 7 => 6 | 0, 8 => 7 | 0, 6 => 8
+  | 2, 8 => 6 | 2, 7 => 8 | 2, 6 => 7
+  | 5, 7 => 6 | 5, 8 => 7 | 5, 6 => 8
+  | 6, 2 => 0 | 6, 5 => 2 | 6, 0 => 5
+  | 7, 5 => 0 | 7, 2 => 5 | 7, 0 => 2
+  | 8, 2 => 0 | 8, 5 => 2 | 8, 0 => 5
+  | _, v => v
+
+private lemma rotK33Next_adj : ∀ u v : Fin 9, adjK33 u v → adjK33 u (rotK33Next u v) := by decide
+private lemma rotK33Prev_adj : ∀ u v : Fin 9, adjK33 u v → adjK33 u (rotK33Prev u v) := by decide
+private lemma rotK33Prev_next : ∀ u v : Fin 9, adjK33 u v → rotK33Prev u (rotK33Next u v) = v := by decide
+private lemma rotK33Next_prev : ∀ u v : Fin 9, adjK33 u v → rotK33Next u (rotK33Prev u v) = v := by decide
+private lemma adjK33_mem_left : ∀ u v : Fin 9, adjK33 u v → u ∈ H2Sub.verts := by decide
+private lemma adjK33_mem_right : ∀ u v : Fin 9, adjK33 u v → v ∈ H2Sub.verts := by decide
+
+private def σK33 : Equiv.Perm H2Sub.coe.Dart where
+  toFun d := ⟨(d.fst, ⟨rotK33Next d.fst.1 d.snd.1, adjK33_mem_right _ _ (rotK33Next_adj _ _ d.adj)⟩),
+    rotK33Next_adj d.fst.1 d.snd.1 d.adj⟩
+  invFun d := ⟨(d.fst, ⟨rotK33Prev d.fst.1 d.snd.1, adjK33_mem_right _ _ (rotK33Prev_adj _ _ d.adj)⟩),
+    rotK33Prev_adj d.fst.1 d.snd.1 d.adj⟩
+  left_inv d := SimpleGraph.Dart.ext _ _ (Prod.ext rfl (Subtype.ext (rotK33Prev_next d.fst.1 d.snd.1 d.adj)))
+  right_inv d := SimpleGraph.Dart.ext _ _ (Prod.ext rfl (Subtype.ext (rotK33Next_prev d.fst.1 d.snd.1 d.adj)))
+
+private def firstNbrK33 : Fin 9 → Fin 9
+  | 0 => 6 | 2 => 6 | 5 => 6 | _ => 0
+
+private def posK33 : Fin 9 → Fin 9 → ℕ
+  | 0, 6 => 0 | 0, 7 => 1 | 0, 8 => 2
+  | 2, 6 => 0 | 2, 8 => 1 | 2, 7 => 2
+  | 5, 6 => 0 | 5, 7 => 1 | 5, 8 => 2
+  | 6, 0 => 0 | 6, 2 => 1 | 6, 5 => 2
+  | 7, 0 => 0 | 7, 5 => 1 | 7, 2 => 2
+  | 8, 0 => 0 | 8, 2 => 1 | 8, 5 => 2
+  | _, _ => 0
+
+private lemma isRotation_σK33 : IsRotation H2Sub.coe σK33 := by
+  have hfirst : ∀ u : Fin 9, u ∈ H2Sub.verts → adjK33 u (firstNbrK33 u) := by decide
+  have hiter : ∀ u v : Fin 9, adjK33 u v →
+      iterStep (fun p : Fin 9 × Fin 9 => (p.1, rotK33Next p.1 p.2)) (posK33 u v) (u, firstNbrK33 u) = (u, v) := by
+    decide
+  refine isRotation_of_table H2Sub.coe σK33
+    (fun v => ⟨(v, ⟨firstNbrK33 v.1, adjK33_mem_right _ _ (hfirst v.1 v.2)⟩), hfirst v.1 v.2⟩)
+    (fun d => posK33 d.fst.1 d.snd.1)
+    (fun _ => rfl)
+    (fun d => ?_)
+  have hval := perm_pow_map σK33 (fun x : H2Sub.coe.Dart => (x.fst.1, x.snd.1))
+    (fun p => (p.1, rotK33Next p.1 p.2)) (fun _ => rfl) (posK33 d.fst.1 d.snd.1)
+    ⟨(d.fst, ⟨firstNbrK33 d.fst.1, adjK33_mem_right _ _ (hfirst d.fst.1 d.fst.2)⟩), hfirst d.fst.1 d.fst.2⟩
+  have hpair := hval.trans (hiter d.fst.1 d.snd.1 d.adj)
+  apply SimpleGraph.Dart.ext
+  exact Prod.ext (Subtype.ext (congrArg Prod.fst hpair)) (Subtype.ext (congrArg Prod.snd hpair))
+
+private def faceIdK33 : Fin 9 → Fin 9 → Fin 3
+  | 0, 6 => 0 | 6, 2 => 0 | 2, 8 => 0 | 8, 5 => 0 | 5, 6 => 0
+  | 6, 0 => 0 | 0, 7 => 0 | 7, 5 => 0 | 5, 8 => 0 | 8, 0 => 0
+  | 0, 8 => 1 | 8, 2 => 1 | 2, 7 => 1 | 7, 0 => 1
+  | 2, 6 => 2 | 6, 5 => 2 | 5, 7 => 2 | 7, 2 => 2
+  | _, _ => 0
+
+private def faceStepK33 : Fin 9 → Fin 9 → ℕ
+  | 0, 6 => 0 | 6, 2 => 1 | 2, 8 => 2 | 8, 5 => 3 | 5, 6 => 4
+  | 6, 0 => 5 | 0, 7 => 6 | 7, 5 => 7 | 5, 8 => 8 | 8, 0 => 9
+  | 0, 8 => 0 | 8, 2 => 1 | 2, 7 => 2 | 7, 0 => 3
+  | 2, 6 => 0 | 6, 5 => 1 | 5, 7 => 2 | 7, 2 => 3
+  | _, _ => 0
+
+private def faceRepPairK33 : Fin 3 → Fin 9 × Fin 9
+  | 0 => (0, 6) | 1 => (0, 8) | 2 => (2, 6)
+
+private lemma H2_iso_empty : ({v : H2Sub.verts | ∀ w : H2Sub.verts, ¬ H2Sub.coe.Adj v w} : Set _) = ∅ := by
+  have hfirst : ∀ u : Fin 9, u ∈ H2Sub.verts → adjK33 u (firstNbrK33 u) := by decide
+  ext ⟨u, hu⟩
+  simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false, not_forall, not_not]
+  exact ⟨⟨firstNbrK33 u, adjK33_mem_right _ _ (hfirst u hu)⟩, hfirst u hu⟩
+
+private lemma numFaces_K33 : numFaces H2Sub.coe σK33 = 3 := by
+  have hrep_adj : ∀ i : Fin 3, adjK33 (faceRepPairK33 i).1 (faceRepPairK33 i).2 := by decide
+  have hinv_tab : ∀ u v : Fin 9, adjK33 u v → faceIdK33 v (rotK33Next v u) = faceIdK33 u v := by decide
+  have hrep_tab : ∀ i : Fin 3, faceIdK33 (faceRepPairK33 i).1 (faceRepPairK33 i).2 = i := by decide
+  have hstep_tab : ∀ u v : Fin 9, adjK33 u v →
+      iterStep (fun p : Fin 9 × Fin 9 => (p.2, rotK33Next p.2 p.1)) (faceStepK33 u v)
+        (faceRepPairK33 (faceIdK33 u v)) = (u, v) := by decide
+  unfold numFaces
+  rw [H2_iso_empty, Set.ncard_empty, add_zero]
+  refine card_cycles_eq_of_table (facePerm H2Sub.coe σK33) 3
+    (fun d => faceIdK33 d.fst.1 d.snd.1)
+    (fun i => ⟨(⟨(faceRepPairK33 i).1, adjK33_mem_left _ _ (hrep_adj i)⟩,
+      ⟨(faceRepPairK33 i).2, adjK33_mem_right _ _ (hrep_adj i)⟩), hrep_adj i⟩)
+    (fun d => faceStepK33 d.fst.1 d.snd.1)
+    (fun d => hinv_tab d.fst.1 d.snd.1 d.adj)
+    hrep_tab
+    (fun d => ?_)
+  have hval := perm_pow_map (facePerm H2Sub.coe σK33) (fun x : H2Sub.coe.Dart => (x.fst.1, x.snd.1))
+    (fun p => (p.2, rotK33Next p.2 p.1)) (fun _ => rfl) (faceStepK33 d.fst.1 d.snd.1)
+    ⟨(⟨(faceRepPairK33 (faceIdK33 d.fst.1 d.snd.1)).1, adjK33_mem_left _ _ (hrep_adj _)⟩,
+      ⟨(faceRepPairK33 (faceIdK33 d.fst.1 d.snd.1)).2, adjK33_mem_right _ _ (hrep_adj _)⟩), hrep_adj _⟩
+  have hpair := hval.trans (hstep_tab d.fst.1 d.snd.1 d.adj)
+  apply SimpleGraph.Dart.ext
+  exact Prod.ext (Subtype.ext (congrArg Prod.fst hpair)) (Subtype.ext (congrArg Prod.snd hpair))
+
+private lemma H2_card_verts : Nat.card H2Sub.verts = 6 := by
+  let S : Finset (Fin 9) := Finset.univ.filter (· ∈ H2Sub.verts)
+  let e : H2Sub.verts ≃ S :=
+    { toFun := fun v => ⟨v.1, Finset.mem_filter.mpr ⟨Finset.mem_univ _, v.2⟩⟩
+      invFun := fun v => ⟨v.1, (Finset.mem_filter.mp v.2).2⟩
+      left_inv := fun _ => Subtype.ext rfl
+      right_inv := fun _ => Subtype.ext rfl }
+  rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe]
+  decide
+
+private lemma H2_card_darts : Nat.card H2Sub.coe.Dart = 18 := by
+  let S : Finset (Fin 9 × Fin 9) := Finset.univ.filter fun p => adjK33 p.1 p.2
+  let e : H2Sub.coe.Dart ≃ S :=
+    { toFun := fun d => ⟨(d.fst.1, d.snd.1), Finset.mem_filter.mpr ⟨Finset.mem_univ _, d.adj⟩⟩
+      invFun := fun p =>
+        have h : adjK33 p.1.1 p.1.2 := (Finset.mem_filter.mp p.2).2
+        ⟨(⟨p.1.1, adjK33_mem_left _ _ h⟩, ⟨p.1.2, adjK33_mem_right _ _ h⟩), h⟩
+      left_inv := fun d => SimpleGraph.Dart.ext _ _ (Prod.ext (Subtype.ext rfl) (Subtype.ext rfl))
+      right_inv := fun _ => Subtype.ext rfl }
+  rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe]
+  decide
+
+private def edgesK33 : Finset (Sym2 (Fin 9)) :=
+  {s(0,6), s(0,7), s(0,8), s(2,6), s(2,7), s(2,8), s(5,6), s(5,7), s(5,8)}
+
+private lemma H2_card_edges : H2Sub.coe.edgeSet.ncard = 9 := by
+  have hinj : Function.Injective (Sym2.map (Subtype.val : H2Sub.verts → Fin 9)) :=
+    Sym2.map.injective Subtype.val_injective
+  rw [← Set.ncard_image_of_injective H2Sub.coe.edgeSet hinj]
+  have himg : Sym2.map (Subtype.val : H2Sub.verts → Fin 9) '' H2Sub.coe.edgeSet =
+      (edgesK33 : Set (Sym2 (Fin 9))) := by
+    ext e
+    induction e using Sym2.ind with
+    | _ u v =>
+      constructor
+      · rintro ⟨e', he', heq⟩
+        induction e' using Sym2.ind with
+        | _ a b =>
+          have hab : adjK33 a.1 b.1 := he'
+          have hpair : s(a.1, b.1) = s(u, v) := by simpa using heq
+          have huv : adjK33 u v := by
+            rcases Sym2.eq_iff.mp hpair with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+            · exact hab
+            · rcases hab with h | h
+              · exact Or.inr h
+              · exact Or.inl h
+          have hdec : ∀ x y : Fin 9, adjK33 x y → s(x, y) ∈ edgesK33 := by decide
+          exact hdec u v huv
+      · intro hmem
+        have huv : adjK33 u v := by
+          have h : s(u, v) ∈ edgesK33 := hmem
+          revert u v h; decide
+        exact ⟨s(⟨u, adjK33_mem_left _ _ huv⟩, ⟨v, adjK33_mem_right _ _ huv⟩), huv, rfl⟩
+  rw [himg, Set.ncard_coe_finset]
+  decide
+
+private lemma H2_connected : H2Sub.coe.Connected := by
+  haveI : Nonempty H2Sub.verts := ⟨⟨0, by decide⟩⟩
+  refine ⟨fun u v => ?_⟩
+  have h0 : ∀ x : H2Sub.verts, H2Sub.coe.Reachable ⟨0, by decide⟩ x := by
+    rintro ⟨x, hx⟩
+    fin_cases x
+    · exact Reachable.refl _
+    · exfalso; revert hx; decide
+    · exact (Adj.reachable (v := ⟨6, by decide⟩) (by change adjK33 0 6; decide)).trans
+        (Adj.reachable (by change adjK33 6 2; decide))
+    · exfalso; revert hx; decide
+    · exfalso; revert hx; decide
+    · exact (Adj.reachable (v := ⟨6, by decide⟩) (by change adjK33 0 6; decide)).trans
+        (Adj.reachable (by change adjK33 6 5; decide))
+    · exact Adj.reachable (by change adjK33 0 6; decide)
+    · exact Adj.reachable (by change adjK33 0 7; decide)
+    · exact Adj.reachable (by change adjK33 0 8; decide)
+  exact (h0 u).symm.trans (h0 v)
+
+private lemma one_le_genus_H2 : 1 ≤ genus H2Sub.coe := by
+  have hcomp : Nat.card H2Sub.coe.ConnectedComponent = 1 :=
+    card_connectedComponent_of_connected H2_connected ⟨0, by decide⟩
+  have hne : ({g : ℕ | ∃ σ : Equiv.Perm H2Sub.coe.Dart, IsRotation H2Sub.coe σ ∧
+      (Nat.card H2Sub.verts : ℤ) - (H2Sub.coe.edgeSet.ncard : ℤ) + (numFaces H2Sub.coe σ : ℤ) =
+        2 * (Nat.card H2Sub.coe.ConnectedComponent : ℤ) - 2 * (g : ℤ)} : Set ℕ).Nonempty := by
+    refine ⟨1, σK33, isRotation_σK33, ?_⟩
+    rw [H2_card_verts, H2_card_edges, numFaces_K33, hcomp]
+    norm_num
+  refine le_csInf hne ?_
+  rintro g ⟨σ, hrot, heuler⟩
+  have hdeg : ∀ v : H2Sub.verts, ∃ w₁ w₂ : H2Sub.verts,
+      w₁ ≠ w₂ ∧ H2Sub.coe.Adj v w₁ ∧ H2Sub.coe.Adj v w₂ := by
+    rintro ⟨u, hu⟩
+    fin_cases u
+    · exact ⟨⟨6, by decide⟩, ⟨7, by decide⟩, by decide, by change adjK33 0 6; decide, by change adjK33 0 7; decide⟩
+    · exfalso; revert hu; decide
+    · exact ⟨⟨6, by decide⟩, ⟨7, by decide⟩, by decide, by change adjK33 2 6; decide, by change adjK33 2 7; decide⟩
+    · exfalso; revert hu; decide
+    · exfalso; revert hu; decide
+    · exact ⟨⟨6, by decide⟩, ⟨7, by decide⟩, by decide, by change adjK33 5 6; decide, by change adjK33 5 7; decide⟩
+    · exact ⟨⟨0, by decide⟩, ⟨2, by decide⟩, by decide, by change adjK33 6 0; decide, by change adjK33 6 2; decide⟩
+    · exact ⟨⟨0, by decide⟩, ⟨2, by decide⟩, by decide, by change adjK33 7 0; decide, by change adjK33 7 2; decide⟩
+    · exact ⟨⟨0, by decide⟩, ⟨2, by decide⟩, by decide, by change adjK33 8 0; decide, by change adjK33 8 2; decide⟩
+  have htf : ∀ a b c : H2Sub.verts, H2Sub.coe.Adj a b → H2Sub.coe.Adj b c → ¬ H2Sub.coe.Adj c a := by
+    rintro ⟨a, _⟩ ⟨b, _⟩ ⟨c, _⟩ hab hbc hca
+    rcases hab with ⟨ha, hb⟩ | ⟨hb, ha⟩ <;>
+      rcases hbc with ⟨hb', hc⟩ | ⟨hc, hb'⟩ <;>
+      rcases hca with ⟨hc', ha'⟩ | ⟨ha', hc'⟩ <;> omega
+  have hle4 : 4 * Nat.card (Quotient (Equiv.Perm.SameCycle.setoid (facePerm H2Sub.coe σ))) ≤ 18 := by
+    rw [← H2_card_darts]
+    refine card_cycles_mul_le_card (facePerm H2Sub.coe σ) 4 fun d m hm1 hm4 => ?_
+    interval_cases m
+    · simpa using facePerm_ne_self H2Sub.coe σ hrot d
+    · exact facePerm_sq_ne_self H2Sub.coe σ hrot hdeg d
+    · exact facePerm_cube_ne_self_of_triangleFree H2Sub.coe σ hrot htf d
+  have hF : numFaces H2Sub.coe σ ≤ 4 := by
+    unfold numFaces
+    rw [H2_iso_empty, Set.ncard_empty, add_zero]
+    omega
+  rw [H2_card_verts, H2_card_edges, hcomp] at heuler
+  omega
+
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_159627.main) := by
-  intro h
-  open OMA.P_mo_159627 OMA.S_mo_159627 in
-  have hle := h (Fin 9) G 2 H H_edge_disjoint_and_verts
-  have h0 : 1 ≤ genus (H 0).coe := one_le_genus_H0
-  have h1 : 1 ≤ genus (H 1).coe := one_le_genus_H1
-  have hG : genus G ≤ 1 := genus_G_le_one
+  intro hmain
+  let H : Fin 2 → G9.Subgraph := ![H1Sub, H2Sub]
+  have hcond : ∀ i j : Fin 2, i ≠ j →
+      Disjoint (H i).edgeSet (H j).edgeSet ∧ ((H i).verts ∩ (H j).verts).ncard ≤ 2 := by
+    intro i j hij
+    fin_cases i <;> fin_cases j
+    · exact absurd rfl hij
+    · exact ⟨H1_H2_disjoint, H1_H2_verts_inter⟩
+    · exact ⟨H1_H2_disjoint.symm, by rw [Set.inter_comm]; exact H1_H2_verts_inter⟩
+    · exact absurd rfl hij
+  have hle := hmain (Fin 9) G9 2 H hcond
   rw [Fin.sum_univ_two] at hle
+  have hg1 : 1 ≤ genus (H 0).coe := one_le_genus_H1
+  have hg2 : 1 ≤ genus (H 1).coe := one_le_genus_H2
+  have hgG : genus G9 ≤ 1 := genus_G9_le_one
   omega
