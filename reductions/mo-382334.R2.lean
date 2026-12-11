@@ -781,13 +781,847 @@ theorem upper (G : SimpleGraph (Fin 5)) (p : Fin 5 → Point)
 
 end SlopeDrawingFive
 
+namespace SixSlopeFinite
+
+private abbrev I := Fin 6
+private abbrev Edge := I × I
+private abbrev Triple := I × I × I
+private abbrev Quad := I × I × I × I
+private abbrev Fact := Triple × Bool
+private abbrev Link := Triple × Triple × Bool
+
+private def edges : List Edge :=
+  [(0,1),(0,2),(0,3),(0,4),(0,5),(1,2),(1,3),(1,4),(1,5),(2,3),(2,4),(2,5),(3,4),(3,5),(4,5)]
+
+private def triples : List Triple :=
+  [(0,1,2),(0,1,3),(0,1,4),(0,1,5),(0,2,3),(0,2,4),(0,2,5),(0,3,4),(0,3,5),(0,4,5),
+   (1,2,3),(1,2,4),(1,2,5),(1,3,4),(1,3,5),(1,4,5),(2,3,4),(2,3,5),(2,4,5),(3,4,5)]
+
+private def quads : List Quad :=
+  [(0,1,2,3),(0,1,2,4),(0,1,2,5),(0,1,3,4),(0,1,3,5),(0,1,4,5),(0,2,3,4),(0,2,3,5),
+   (0,2,4,5),(0,3,4,5),(1,2,3,4),(1,2,3,5),(1,2,4,5),(1,3,4,5),(2,3,4,5)]
+
+private theorem all_edges : ∀ e : Edge, e ∈ edges ↔ e.1 < e.2 := by decide +kernel
+private theorem sorted_triples : ∀ q : Triple, q ∈ triples → q.1 < q.2.1 ∧ q.2.1 < q.2.2 := by decide +kernel
+private theorem sorted_quads : ∀ q : Quad, q ∈ quads → q.1 < q.2.1 ∧ q.2.1 < q.2.2.1 ∧ q.2.2.1 < q.2.2.2 := by decide +kernel
+
+private def Present (e f g : Edge) : Prop := g ≠ e ∧ g ≠ f
+
+private instance (e f g : Edge) : Decidable (Present e f g) :=
+  inferInstanceAs (Decidable (g ≠ e ∧ g ≠ f))
+
+private def value (r : List I) (i : I) : I := r.getD i.val 0
+
+private def rankMono (r : List I) (a b c : I) : Prop :=
+  (value r a < value r b ∧ value r b < value r c) ∨
+  (value r c < value r b ∧ value r b < value r a)
+
+private instance (r : List I) (a b c : I) : Decidable (rankMono r a b c) := by
+  unfold rankMono; infer_instance
+
+private def rankSame (r : List I) (g h : Edge) : Prop :=
+  (value r g.1 < value r g.2) ↔ (value r h.1 < value r h.2)
+
+private instance (r : List I) (g h : Edge) : Decidable (rankSame r g h) := by
+  unfold rankSame; infer_instance
+
+private def badTriple (r : List I) (e f : Edge) (q : Triple) : Bool :=
+  let (a,b,c) := q
+  decide (Present e f (a,b) ∧ Present e f (b,c) ∧ Present e f (a,c) ∧ rankMono r a b c)
+
+private def initial (r : List I) : List Fact := triples.filterMap fun q =>
+  let (a,b,c) := q
+  if value r a < value r b ∧ value r c < value r b then some (q,true)
+  else if value r b < value r a ∧ value r b < value r c then some (q,false)
+  else none
+
+private def links (r : List I) (e f : Edge) : List Link := quads.flatMap fun q =>
+  let (a,b,c,d) := q
+  (if Present e f (a,c) ∧ Present e f (b,d) ∧ rankSame r (a,c) (b,d)
+    then [((a,b,c),(b,c,d),true)] else []) ++
+  (if Present e f (a,d) ∧ Present e f (b,c) ∧ rankSame r (a,d) (b,c)
+    then [((a,b,d),(a,c,d),false)] else [])
+
+private def flip (f b : Bool) : Bool := if f then !b else b
+
+private theorem flip_twice (f b : Bool) : flip f (flip f b) = b := by cases f <;> cases b <;> rfl
+
+private def extend (rs : List Link) (fs : List Fact) : List Fact := fs.flatMap fun f =>
+  f :: rs.filterMap (fun r =>
+    if f.1 = r.1 then some (r.2.1, flip r.2.2 f.2)
+    else if f.1 = r.2.1 then some (r.1, flip r.2.2 f.2)
+    else none)
+
+private def contradictionFound (fs : List Fact) : Bool :=
+  fs.any fun f => fs.contains (f.1, !f.2)
+
+private def checked (r : List I) (e f : Edge) : Bool :=
+  e == f || triples.any (badTriple r e f) ||
+    let rs := links r e f
+    contradictionFound (extend rs (extend rs (initial r)))
+
+private def rankChecked (r : List I) : Bool := edges.all fun e => edges.all (checked r e)
+
+private def rankSuffixes (i j : I) : List (List I) :=
+  (((List.finRange 6).erase i).erase j).permutations'
+
+private def chunkChecked (i j : I) : Bool :=
+  if i = j then true else (rankSuffixes i j).all (fun suffix => rankChecked (i :: j :: suffix))
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk0_0 : chunkChecked 0 0 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk0_1 : chunkChecked 0 1 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk0_2 : chunkChecked 0 2 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk0_3 : chunkChecked 0 3 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk0_4 : chunkChecked 0 4 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk0_5 : chunkChecked 0 5 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk1_0 : chunkChecked 1 0 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk1_1 : chunkChecked 1 1 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk1_2 : chunkChecked 1 2 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk1_3 : chunkChecked 1 3 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk1_4 : chunkChecked 1 4 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk1_5 : chunkChecked 1 5 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk2_0 : chunkChecked 2 0 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk2_1 : chunkChecked 2 1 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk2_2 : chunkChecked 2 2 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk2_3 : chunkChecked 2 3 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk2_4 : chunkChecked 2 4 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk2_5 : chunkChecked 2 5 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk3_0 : chunkChecked 3 0 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk3_1 : chunkChecked 3 1 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk3_2 : chunkChecked 3 2 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk3_3 : chunkChecked 3 3 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk3_4 : chunkChecked 3 4 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk3_5 : chunkChecked 3 5 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk4_0 : chunkChecked 4 0 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk4_1 : chunkChecked 4 1 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk4_2 : chunkChecked 4 2 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk4_3 : chunkChecked 4 3 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk4_4 : chunkChecked 4 4 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk4_5 : chunkChecked 4 5 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk5_0 : chunkChecked 5 0 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk5_1 : chunkChecked 5 1 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk5_2 : chunkChecked 5 2 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk5_3 : chunkChecked 5 3 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk5_4 : chunkChecked 5 4 = true := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem chunk5_5 : chunkChecked 5 5 = true := by decide +kernel
+
+private theorem chunks (i j : I) : chunkChecked i j = true := by
+  fin_cases i <;> fin_cases j
+  · exact chunk0_0
+  · exact chunk0_1
+  · exact chunk0_2
+  · exact chunk0_3
+  · exact chunk0_4
+  · exact chunk0_5
+  · exact chunk1_0
+  · exact chunk1_1
+  · exact chunk1_2
+  · exact chunk1_3
+  · exact chunk1_4
+  · exact chunk1_5
+  · exact chunk2_0
+  · exact chunk2_1
+  · exact chunk2_2
+  · exact chunk2_3
+  · exact chunk2_4
+  · exact chunk2_5
+  · exact chunk3_0
+  · exact chunk3_1
+  · exact chunk3_2
+  · exact chunk3_3
+  · exact chunk3_4
+  · exact chunk3_5
+  · exact chunk4_0
+  · exact chunk4_1
+  · exact chunk4_2
+  · exact chunk4_3
+  · exact chunk4_4
+  · exact chunk4_5
+  · exact chunk5_0
+  · exact chunk5_1
+  · exact chunk5_2
+  · exact chunk5_3
+  · exact chunk5_4
+  · exact chunk5_5
+
+private theorem rank_value (r : Equiv.Perm I) (i : I) : value (List.ofFn r) i = r i := by
+  unfold value
+  have hi : i.val < (List.ofFn r).length := by simpa only [List.length_ofFn] using i.isLt
+  rw [List.getD_eq_getElem?_getD, getElem?_pos (List.ofFn r) i.val hi, Option.getD_some]
+  simp only [List.getElem_ofFn]
+
+private theorem exhaustive (r : Equiv.Perm I) (e f : Edge) (he : e.1 < e.2) (hf : f.1 < f.2) :
+    checked (List.ofFn r) e f = true := by
+  have hr : List.Perm (List.ofFn r) (List.finRange 6) := by
+    rw [List.ofFn_eq_map]
+    exact r.map_finRange_perm
+  let suffix := [r 2, r 3, r 4, r 5]
+  have heq : List.ofFn r = r 0 :: r 1 :: suffix := by simp [suffix]
+  rw [heq] at hr ⊢
+  have hr' := (List.cons_perm_iff_perm_erase.mp hr).2
+  have hmem : suffix ∈ rankSuffixes (r 0) (r 1) :=
+    List.mem_permutations'.mpr (List.cons_perm_iff_perm_erase.mp hr').2
+  have hneq : r 0 ≠ r 1 := fun h => (by decide : (0 : I) ≠ 1) (r.injective h)
+  have hall := chunks (r 0) (r 1)
+  simp only [chunkChecked, if_neg hneq] at hall
+  have hc := List.all_eq_true.mp hall suffix hmem
+  exact List.all_eq_true.mp (List.all_eq_true.mp hc e ((all_edges e).2 he)) f ((all_edges f).2 hf)
+
+private theorem extend_sound (assign : Triple → Bool) (rs : List Link) (fs : List Fact)
+    (hlinks : ∀ r ∈ rs, assign r.1 = flip r.2.2 (assign r.2.1))
+    (hfacts : ∀ f ∈ fs, assign f.1 = f.2) : ∀ f ∈ extend rs fs, assign f.1 = f.2 := by
+  intro f hf
+  obtain ⟨g,hg,hf⟩ := List.mem_flatMap.mp hf
+  rcases List.mem_cons.mp hf with hfg | hf
+  · exact hfg ▸ hfacts g hg
+  · obtain ⟨r,hr,hf⟩ := List.mem_filterMap.mp hf
+    by_cases hfirst : g.1 = r.1
+    · simp only [if_pos hfirst, Option.some.injEq] at hf
+      subst f
+      have h := congrArg (flip r.2.2) (hlinks r hr)
+      rw [flip_twice, ← hfirst, hfacts g hg] at h
+      exact h.symm
+    · by_cases hsecond : g.1 = r.2.1
+      · simp only [if_neg hfirst, if_pos hsecond, Option.some.injEq] at hf
+        subst f
+        exact (hlinks r hr).trans (congrArg (flip r.2.2) ((congrArg assign hsecond).symm.trans (hfacts g hg)))
+      · simp only [if_neg hfirst, if_neg hsecond, reduceCtorEq] at hf
+
+private theorem no_conflict (assign : Triple → Bool) (fs : List Fact)
+    (h : ∀ f ∈ fs, assign f.1 = f.2) : contradictionFound fs = false := by
+  cases hf : contradictionFound fs
+  · rfl
+  · unfold contradictionFound at hf
+    obtain ⟨⟨t, b⟩, hb, hn⟩ := List.any_eq_true.mp hf
+    have he := (h (t, b) hb).symm.trans (h (t, !b) (List.contains_iff_mem.mp hn))
+    cases b <;> contradiction
+
+theorem impossible (r : Equiv.Perm I) (e f : Edge) (he : e.1 < e.2) (hf : f.1 < f.2) (hne : e ≠ f)
+    (assign : Triple → Bool)
+    (hmono : ∀ a b c : I, a < b → b < c →
+      Present e f (a,b) → Present e f (b,c) → Present e f (a,c) →
+      ¬ ((r a < r b ∧ r b < r c) ∨ (r c < r b ∧ r b < r a)))
+    (habove : ∀ a b c : I, a < b → b < c → r a < r b → r c < r b → assign (a,b,c) = true)
+    (hbelow : ∀ a b c : I, a < b → b < c → r b < r a → r b < r c → assign (a,b,c) = false)
+    (hcross : ∀ a b c d : I, a < b → b < c → c < d →
+      Present e f (a,c) → Present e f (b,d) → ((r a < r c) ↔ (r b < r d)) →
+      assign (a,b,c) = !assign (b,c,d))
+    (hnest : ∀ a b c d : I, a < b → b < c → c < d →
+      Present e f (a,d) → Present e f (b,c) → ((r a < r d) ↔ (r b < r c)) →
+      assign (a,b,d) = assign (a,c,d)) : False := by
+  have hno : triples.any (badTriple (List.ofFn r) e f) = false := by
+    apply List.any_eq_false.mpr
+    rintro ⟨a,b,c⟩ h
+    obtain ⟨hab,hbc⟩ := sorted_triples _ h
+    change ¬ decide (Present e f (a,b) ∧ Present e f (b,c) ∧ Present e f (a,c) ∧
+      rankMono (List.ofFn r) a b c) = true
+    simp only [decide_eq_true_eq, rankMono, rank_value]
+    exact fun ⟨ha,hb,hc,hm⟩ => hmono a b c hab hbc ha hb hc hm
+  have hini : ∀ g ∈ initial (List.ofFn r), assign g.1 = g.2 := by
+    intro g hg
+    obtain ⟨⟨a,b,c⟩,hp,hg⟩ := List.mem_filterMap.mp hg
+    obtain ⟨hab,hbc⟩ := sorted_triples _ hp
+    simp only [rank_value] at hg
+    by_cases haut : r a < r b ∧ r c < r b
+    · simp [haut] at hg
+      subst g
+      exact habove a b c hab hbc haut.1 haut.2
+    · by_cases hd : r b < r a ∧ r b < r c
+      · simp [haut,hd] at hg
+        subst g
+        exact hbelow a b c hab hbc hd.1 hd.2
+      · simp [haut,hd] at hg
+  have hls : ∀ l ∈ links (List.ofFn r) e f, assign l.1 = flip l.2.2 (assign l.2.1) := by
+    intro l hl
+    obtain ⟨⟨a,b,c,d⟩,hq,hl⟩ := List.mem_flatMap.mp hl
+    obtain ⟨hab,hbc,hcd⟩ := sorted_quads _ hq
+    rw [List.mem_append] at hl
+    rcases hl with hl | hl
+    · split_ifs at hl with hq'
+      · simp at hl
+        subst l
+        exact hcross a b c d hab hbc hcd hq'.1 hq'.2.1 (by simpa only [rankSame, rank_value] using hq'.2.2)
+      · simp at hl
+    · split_ifs at hl with hq'
+      · simp at hl
+        subst l
+        exact hnest a b c d hab hbc hcd hq'.1 hq'.2.1 (by simpa only [rankSame, rank_value] using hq'.2.2)
+      · simp at hl
+  have hh := no_conflict assign _ (extend_sound assign _ _ hls (extend_sound assign _ _ hls hini))
+  have hc := exhaustive r e f he hf
+  have hbe : (e == f) = false := by simp [hne]
+  change ((e == f) || triples.any (badTriple (List.ofFn r) e f) ||
+    contradictionFound (extend (links (List.ofFn r) e f)
+      (extend (links (List.ofFn r) e f) (initial (List.ofFn r))))) = true at hc
+  rw [hbe, hno, hh] at hc
+  contradiction
+
+end SixSlopeFinite
+
+namespace SixSlopeGeometry
+
+open OMA.S_mo_382334
+
+private noncomputable def displacement (a b : ℝ) : ℝ :=
+  if a = 0 then 1 else min 1 (|a| / (|b| + 1))
+
+private theorem displacement_pos (a b : ℝ) : 0 < displacement a b := by
+  unfold displacement
+  split_ifs with h
+  · norm_num
+  · exact lt_min (by norm_num) (div_pos (abs_pos.mpr h) (by positivity))
+
+private theorem displacement_le_one (a b : ℝ) : displacement a b ≤ 1 := by
+  unfold displacement
+  split_ifs
+  · exact le_rfl
+  · exact min_le_left _ _
+
+private theorem bounded_sign {a b e : ℝ} (ha : a ≠ 0) (he₁ : 0 < e)
+    (he₂ : e < displacement a b) : 0 < a * (a + e*b) := by
+  rw [displacement, if_neg ha] at he₂
+  have h := (lt_div_iff₀ (by positivity : 0 < |b| + 1)).mp (he₂.trans_le (min_le_right _ _))
+  have ht : |e*b| < |a| := by
+    rw [abs_mul, abs_of_pos he₁]
+    rw [mul_add,mul_one] at h
+    linarith
+  rcases lt_or_gt_of_ne ha with hn | hp
+  · have hh : a + e*b < 0 := by
+      rw [abs_of_neg hn] at ht
+      linarith [le_abs_self (e*b)]
+    exact mul_pos_of_neg_of_neg hn hh
+  · have hh : 0 < a + e*b := by
+      rw [abs_of_pos hp] at ht
+      linarith [neg_abs_le (e*b)]
+    exact mul_pos hp hh
+
+private def shear (e : ℝ) : Point →ₗ[ℝ] Point where
+  toFun p := (p.1+e*p.2,p.2+e*p.1)
+  map_add' p q := by ext <;> simp <;> ring
+  map_smul' c p := by ext <;> simp <;> ring
+
+private theorem shear_injective {e : ℝ} (h₁ : 0 < e) (h₂ : e < 1) :
+    Function.Injective (shear e) := by
+  intro p q hpq
+  have hx : p.1 + e*p.2 = q.1 + e*q.2 := congrArg Prod.fst hpq
+  have hy : p.2 + e*p.1 = q.2 + e*q.1 := congrArg Prod.snd hpq
+  have hcoef : 1 - e*e ≠ 0 := by
+    have := mul_pos h₁ (sub_pos.mpr h₂)
+    nlinarith
+  have hpx : (1-e*e)*(p.1-q.1) = 0 := by
+    linear_combination hx - e*hy
+  have hpy : (1-e*e)*(p.2-q.2) = 0 := by
+    linear_combination hy - e*hx
+  exact Prod.ext (sub_eq_zero.mp ((mul_eq_zero.mp hpx).resolve_left hcoef))
+    (sub_eq_zero.mp ((mul_eq_zero.mp hpy).resolve_left hcoef))
+
+private theorem sign_compare {a b : ℝ} (h : 0 < a*b) : (0 < a ↔ 0 < b) := by
+  rcases mul_pos_iff.mp h with h | h <;> constructor <;> intro hh <;> linarith [h.1,h.2]
+
+private theorem multiply_signs {a b x y : ℝ} (hx : 0 < a*x) (hy : 0 < b*y) :
+    0 < (a*b) * (x*y) := by
+  calc
+    0 < (a*x)*(b*y) := mul_pos hx hy
+    _ = _ := by ring
+
+private theorem affine_admissible {n : ℕ} {G : SimpleGraph (Fin n)} {p : Fin n → Point}
+    (hp : admissible G p) (L : Point →ₗ[ℝ] Point) (hL : Function.Injective L)
+    (hsgn : ∀ i j, G.Adj i j →
+      0 < slopeProduct (p i) (p j) * slopeProduct (L (p i)) (L (p j))) :
+    admissible G (L ∘ p) := by
+  obtain ⟨hi,hnozero,hoff,hd,ht⟩ := hp
+  have sign_iff {i j k l : Fin n} (hij : G.Adj i j) (hkl : G.Adj k l) :
+      sameSlopeSign ((L ∘ p) i) ((L ∘ p) j) ((L ∘ p) k) ((L ∘ p) l) ↔
+        sameSlopeSign (p i) (p j) (p k) (p l) :=
+    (sign_compare (multiply_signs (hsgn i j hij) (hsgn k l hkl))).symm
+  have image_seg (a b : Point) : L '' openSegment ℝ a b = openSegment ℝ (L a) (L b) :=
+    image_openSegment ℝ L.toAffineMap a b
+  refine ⟨hL.comp hi, ?_, ?_, ?_, ?_⟩
+  · intro i j h e
+    have H := hsgn i j h
+    change slopeProduct (L (p i)) (L (p j)) = 0 at e
+    simp [e] at H
+  · intro i j k hij hki hkj hk
+    change L (p k) ∈ openSegment ℝ (L (p i)) (L (p j)) at hk
+    rw [← image_seg] at hk
+    obtain ⟨r,hr,he⟩ := hk
+    exact hoff i j k hij hki hkj (hL he ▸ hr)
+  · intro i j k l hij hkl h₁ h₂ hs
+    have he := hd i j k l hij hkl h₁ h₂ ((sign_iff hij hkl).mp hs)
+    change Disjoint (openSegment ℝ (L (p i)) (L (p j))) (openSegment ℝ (L (p k)) (L (p l)))
+    rw [← image_seg, ← image_seg]
+    exact Set.disjoint_image_of_injective hL he
+  · intro i j k hij hjk hki hs
+    exact ht i j k hij hjk hki
+      ⟨(sign_iff hij hjk).mp hs.1, (sign_iff hij hki).mp hs.2⟩
+
+private theorem generic_coordinates (G : SimpleGraph (Fin 6)) (p : Fin 6 → Point)
+    (hp : admissible G p) :
+    ∃ q : Fin 6 → Point, admissible G q ∧ Function.Injective (fun i => (q i).1) ∧
+      Function.Injective (fun i => (q i).2) := by
+  let dx (i j : Fin 6) := (p j).1-(p i).1
+  let dy (i j : Fin 6) := (p j).2-(p i).2
+  let threshold (ij : Fin 6 × Fin 6) :=
+    min (displacement (dx ij.1 ij.2) (dy ij.1 ij.2)) (displacement (dy ij.1 ij.2) (dx ij.1 ij.2))
+  obtain ⟨ij,_,hmin⟩ := Finset.exists_min_image Finset.univ threshold Finset.univ_nonempty
+  let e := threshold ij / 2
+  have hpos : 0 < threshold ij := lt_min (displacement_pos _ _) (displacement_pos _ _)
+  have he₁ : 0 < e := by dsimp [e]; positivity
+  have he₀ : e < threshold ij := by dsimp [e]; linarith
+  have he₂ : e < 1 := he₀.trans_le ((min_le_left _ _).trans (displacement_le_one _ _))
+  have hxbound (i j : Fin 6) : e < displacement (dx i j) (dy i j) :=
+    he₀.trans_le ((hmin (i,j) (Finset.mem_univ _)).trans (min_le_left _ _))
+  have hybound (i j : Fin 6) : e < displacement (dy i j) (dx i j) :=
+    he₀.trans_le ((hmin (i,j) (Finset.mem_univ _)).trans (min_le_right _ _))
+  let q := shear e ∘ p
+  have hxshape (i j : Fin 6) : (q j).1 - (q i).1 = dx i j + e * dy i j := by
+    change (p j).1 + e*(p j).2 - ((p i).1 + e*(p i).2) = _
+    dsimp [dx,dy]; ring
+  have hyshape (i j : Fin 6) : (q j).2 - (q i).2 = dy i j + e * dx i j := by
+    change (p j).2 + e*(p j).1 - ((p i).2 + e*(p i).1) = _
+    dsimp [dx,dy]; ring
+  have hnotboth (i j : Fin 6) (hne : i ≠ j) : ¬ (dx i j = 0 ∧ dy i j = 0) := by
+    rintro ⟨hx,hy⟩
+    exact hne (hp.1 (Prod.ext (sub_eq_zero.mp hx).symm (sub_eq_zero.mp hy).symm))
+  refine ⟨q, affine_admissible hp (shear e) (shear_injective he₁ he₂) ?_, ?_, ?_⟩
+  · intro i j h
+    have hne := hp.2.1 i j h
+    change dx i j * dy i j ≠ 0 at hne
+    change 0 < (dx i j * dy i j) * (((q j).1 - (q i).1) * ((q j).2 - (q i).2))
+    rw [hxshape,hyshape]
+    obtain ⟨hx,hy⟩ := mul_ne_zero_iff.mp hne
+    exact multiply_signs (bounded_sign hx he₁ (hxbound i j)) (bounded_sign hy he₁ (hybound i j))
+  · intro i j h
+    by_contra hn
+    have hz : (q j).1 - (q i).1 = 0 := sub_eq_zero.mpr h.symm
+    rw [hxshape] at hz
+    by_cases hx : dx i j = 0
+    · have hy : dy i j ≠ 0 := fun hy => hnotboth i j hn ⟨hx,hy⟩
+      exact (mul_ne_zero he₁.ne' hy) (by simpa [hx] using hz)
+    · have hh := bounded_sign hx he₁ (hxbound i j)
+      simp [hz] at hh
+  · intro i j h
+    by_contra hn
+    have hz : (q j).2 - (q i).2 = 0 := sub_eq_zero.mpr h.symm
+    rw [hyshape] at hz
+    by_cases hy : dy i j = 0
+    · have hx : dx i j ≠ 0 := fun hx => hnotboth i j hn ⟨hx,hy⟩
+      exact (mul_ne_zero he₁.ne' hx) (by simpa [hy] using hz)
+    · have hh := bounded_sign hy he₁ (hybound i j)
+      simp [hz] at hh
+
+private theorem rank_coordinates {n : ℕ} (u : Fin n → ℝ) (hu : Function.Injective u) :
+    ∃ e : Equiv.Perm (Fin n), ∀ i j : Fin n, i < j ↔ u (e i) < u (e j) := by
+  classical
+  let ord := LinearOrder.lift' u hu
+  let e := @Fintype.orderIsoFinOfCardEq (Fin n) ord _ n (by simp)
+  refine ⟨e.toEquiv, fun i j => ?_⟩
+  change i < j ↔ @LT.lt (Fin n) ord.toLT (e i) (e j)
+  exact (@OrderIso.lt_iff_lt (Fin n) (Fin n) inferInstance ord.toPreorder e i j).symm
+
+private noncomputable def height (a b : Point) (x : ℝ) : ℝ :=
+  a.2 + ((x - a.1) / (b.1 - a.1)) * (b.2 - a.2)
+
+private theorem height_left (a b : Point) : height a b a.1 = a.2 := by simp [height]
+
+private theorem height_right {a b : Point} (hab : a.1 < b.1) : height a b b.1 = b.2 := by
+  rw [height, div_self (sub_ne_zero.mpr hab.ne'), one_mul, add_sub_cancel]
+
+private theorem height_affine (a b : Point) (x y t : ℝ) :
+    height a b ((1-t)*x+t*y) = (1-t)*height a b x+t*height a b y := by
+  unfold height
+  simp only [div_eq_mul_inv]
+  ring
+
+private theorem height_in_segment {a b : Point} {x : ℝ} (ha : a.1 < x) (hb : x < b.1) :
+    (x,height a b x) ∈ openSegment ℝ a b := by
+  let t := (x-a.1)/(b.1-a.1)
+  have hn := sub_pos.mpr (ha.trans hb)
+  have ht₀ : 0 < t := div_pos (sub_pos.mpr ha) hn
+  have ht₁ : t < 1 := (div_lt_one hn).2 (by linarith)
+  refine ⟨1-t,t,by linarith,ht₀,by ring,?_⟩
+  apply Prod.ext
+  · change (1-t)*a.1 + t*b.1 = x
+    have hcancel : t*(b.1-a.1) = x-a.1 := div_mul_cancel₀ _ hn.ne'
+    linarith only [hcancel]
+  · change (1-t)*a.2 + t*b.2 = height a b x
+    change (1-t)*a.2 + t*b.2 = a.2 + t*(b.2-a.2)
+    ring
+
+private theorem nonzero_height_difference {a b w : Point}
+    (ha : a.1 < w.1) (hb : w.1 < b.1) (h : w ∉ openSegment ℝ a b) :
+    height a b w.1 - w.2 ≠ 0 := by
+  intro he
+  have hz : w = (w.1,height a b w.1) := Prod.ext rfl (sub_eq_zero.mp he).symm
+  exact h (hz ▸ height_in_segment ha hb)
+
+private theorem overlap_same_side {a b c d : Point} {l r : ℝ}
+    (hal : a.1 ≤ l) (hbr : r ≤ b.1) (hcl : c.1 ≤ l) (hdr : r ≤ d.1) (hlr : l < r)
+    (hL : height a b l - height c d l ≠ 0) (hR : height a b r - height c d r ≠ 0)
+    (hdisj : Disjoint (openSegment ℝ a b) (openSegment ℝ c d)) :
+    0 < (height a b l - height c d l) * (height a b r - height c d r) := by
+  let A := height a b l - height c d l
+  let B := height a b r - height c d r
+  change 0 < A*B
+  by_contra hneg
+  have hh : A*B < 0 := lt_of_le_of_ne (le_of_not_gt hneg) (mul_ne_zero hL hR)
+  let t := |A|/(|A|+|B|)
+  have hden : 0 < |A|+|B| := add_pos (abs_pos.mpr hL) (abs_pos.mpr hR)
+  have ht₀ : 0 < t := div_pos (abs_pos.mpr hL) hden
+  have ht₁ : t < 1 := (div_lt_one hden).2 (by linarith [abs_pos.mpr hR])
+  have ht : t*(|A|+|B|) = |A| := div_mul_cancel₀ _ hden.ne'
+  have hbalance : |B| * A + |A| * B = 0 := by
+    rcases mul_neg_iff.mp hh with hh | hh
+    · rw [abs_of_pos hh.1, abs_of_neg hh.2]; ring
+    · rw [abs_of_neg hh.1, abs_of_pos hh.2]; ring
+  have hzero : (1-t)*A+t*B = 0 := by
+    have heq : ((1-t)*A+t*B)*(|A|+|B|) = 0 := by
+      calc
+        _ = A*(|A|+|B|) - (t*(|A|+|B|))*A + (t*(|A|+|B|))*B := by ring
+        _ = 0 := by rw [ht]; nlinarith only [hbalance]
+    exact (mul_eq_zero.mp heq).resolve_right hden.ne'
+  let x := (1-t)*l + t*r
+  have hxl : l < x := by dsimp [x]; nlinarith only [mul_pos ht₀ (sub_pos.mpr hlr)]
+  have hxr : x < r := by
+    dsimp [x]
+    nlinarith only [mul_pos (sub_pos.mpr ht₁) (sub_pos.mpr hlr)]
+  have hev : height a b x = height c d x := by
+    change height a b ((1-t)*l+t*r) = height c d ((1-t)*l+t*r)
+    rw [height_affine,height_affine]
+    dsimp [A,B] at hzero
+    linarith only [hzero]
+  have ha := height_in_segment (hal.trans_lt hxl) (hxr.trans_le hbr)
+  have hc := height_in_segment (hcl.trans_lt hxl) (hxr.trans_le hdr)
+  rw [← hev] at hc
+  exact Set.disjoint_left.mp hdisj ha hc
+
+private theorem above_height {a b w : Point} (ha : a.1 < w.1) (hb : w.1 < b.1)
+    (ha' : a.2 < w.2) (hb' : b.2 < w.2) : height a b w.1 < w.2 := by
+  let t := (w.1-a.1)/(b.1-a.1)
+  have ht₀ : 0 < t := div_pos (sub_pos.mpr ha) (sub_pos.mpr (ha.trans hb))
+  have ht₁ : t < 1 := (div_lt_one (sub_pos.mpr (ha.trans hb))).2 (by linarith)
+  have : 0 < (1-t)*(w.2-a.2)+t*(w.2-b.2) :=
+    add_pos (mul_pos (sub_pos.mpr ht₁) (sub_pos.mpr ha')) (mul_pos ht₀ (sub_pos.mpr hb'))
+  change a.2+t*(b.2-a.2) < w.2
+  linarith only [this]
+
+private theorem below_height {a b w : Point} (ha : a.1 < w.1) (hb : w.1 < b.1)
+    (ha' : w.2 < a.2) (hb' : w.2 < b.2) : w.2 < height a b w.1 := by
+  let t := (w.1-a.1)/(b.1-a.1)
+  have ht₀ : 0 < t := div_pos (sub_pos.mpr ha) (sub_pos.mpr (ha.trans hb))
+  have ht₁ : t < 1 := (div_lt_one (sub_pos.mpr (ha.trans hb))).2 (by linarith)
+  have : 0 < (1-t)*(a.2-w.2)+t*(b.2-w.2) :=
+    add_pos (mul_pos (sub_pos.mpr ht₁) (sub_pos.mpr ha')) (mul_pos ht₀ (sub_pos.mpr hb'))
+  change w.2 < a.2+t*(b.2-a.2)
+  linarith only [this]
+
+private noncomputable def high (a b c : Point) : Bool :=
+  decide (height a c b.1 < b.2)
+
+private theorem cross_pair {a b c d : Point}
+    (hab : a.1 < b.1) (hbc : b.1 < c.1) (hcd : c.1 < d.1)
+    (hb : b ∉ openSegment ℝ a c) (hc : c ∉ openSegment ℝ b d)
+    (hd : Disjoint (openSegment ℝ a c) (openSegment ℝ b d)) :
+    high a b c = !high b c d := by
+  have hL : height a c b.1 - height b d b.1 ≠ 0 := by
+    rw [height_left]
+    exact nonzero_height_difference hab hbc hb
+  have hR : height a c c.1 - height b d c.1 ≠ 0 := by
+    rw [height_right (hab.trans hbc)]
+    exact neg_ne_zero.mpr (nonzero_height_difference hbc hcd hc) ∘
+      fun h => by simpa only [neg_sub] using h
+  have h := overlap_same_side hab.le le_rfl le_rfl hcd.le hbc hL hR hd
+  rw [height_left, height_right (hab.trans hbc)] at h
+  rcases mul_pos_iff.mp h with h | h
+  · simp [high,not_lt_of_ge (sub_pos.mp h.1).le,sub_pos.mp h.2]
+  · simp [high,sub_neg.mp h.1,not_lt_of_ge (sub_neg.mp h.2).le]
+
+private theorem nested_pair {a b c d : Point}
+    (hab : a.1 < b.1) (hbc : b.1 < c.1) (hcd : c.1 < d.1)
+    (hb : b ∉ openSegment ℝ a d) (hc : c ∉ openSegment ℝ a d)
+    (hd : Disjoint (openSegment ℝ a d) (openSegment ℝ b c)) :
+    high a b d = high a c d := by
+  have hL : height a d b.1 - height b c b.1 ≠ 0 := by
+    rw [height_left]
+    exact nonzero_height_difference hab (hbc.trans hcd) hb
+  have hR : height a d c.1 - height b c c.1 ≠ 0 := by
+    rw [height_right hbc]
+    exact nonzero_height_difference (hab.trans hbc) hcd hc
+  have h := overlap_same_side hab.le hcd.le le_rfl le_rfl hbc hL hR hd
+  rw [height_left, height_right hbc] at h
+  rcases mul_pos_iff.mp h with h | h
+  · simp [high,not_lt_of_ge (sub_pos.mp h.1).le,not_lt_of_ge (sub_pos.mp h.2).le]
+  · simp [high,sub_neg.mp h.1,sub_neg.mp h.2]
+
+private theorem same_sign_of_comparison {p q r s : Point}
+    (hpq : p.1 < q.1) (hrs : r.1 < s.1) (hq : p.2 ≠ q.2) (hs : r.2 ≠ s.2)
+    (h : p.2 < q.2 ↔ r.2 < s.2) : sameSlopeSign p q r s := by
+  unfold sameSlopeSign slopeProduct
+  rcases lt_or_gt_of_ne hq with hpos | hneg
+  · exact mul_pos (mul_pos (sub_pos.mpr hpq) (sub_pos.mpr hpos))
+      (mul_pos (sub_pos.mpr hrs) (sub_pos.mpr (h.mp hpos)))
+  · have hneg' : s.2 < r.2 := lt_of_le_of_ne (le_of_not_gt (fun H => hneg.not_gt (h.mpr H))) hs.symm
+    exact mul_pos_of_neg_of_neg (mul_neg_of_pos_of_neg (sub_pos.mpr hpq) (sub_neg.mpr hneg))
+      (mul_neg_of_pos_of_neg (sub_pos.mpr hrs) (sub_neg.mpr hneg'))
+
+private theorem slopeProduct_comm (a b : Point) : slopeProduct a b = slopeProduct b a := by
+  unfold slopeProduct
+  ring
+
+private theorem restrict_admissible {n m : ℕ} {G : SimpleGraph (Fin n)} {p : Fin n → Point}
+    (hp : admissible G p) (e : Fin m ↪ Fin n) : admissible (G.comap e) (p ∘ e) := by
+  obtain ⟨hi,hs,hoff,hd,ht⟩ := hp
+  refine ⟨hi.comp e.injective, ?_, ?_, ?_, ?_⟩
+  · intro i j h
+    exact hs (e i) (e j) h
+  · intro i j k h hki hkj
+    exact hoff (e i) (e j) (e k) h (fun he => hki (e.injective he)) (fun he => hkj (e.injective he))
+  · intro i j k l hij hkl h₁ h₂ h
+    exact hd (e i) (e j) (e k) (e l) hij hkl
+      (h₁.imp (fun hn he => hn (e.injective he)) (fun hn he => hn (e.injective he)))
+      (h₂.imp (fun hn he => hn (e.injective he)) (fun hn he => hn (e.injective he))) h
+  · intro i j k hij hjk hki
+    exact ht (e i) (e j) (e k) hij hjk hki
+
+private theorem comap_count {V W : Type} (G : SimpleGraph V) (e : W ≃ V) :
+    (G.comap e).edgeSet.ncard = G.edgeSet.ncard := by
+  have h := Nat.card_congr (SimpleGraph.Iso.comap e G).mapEdgeSet
+  simpa only [Nat.card_coe_set_eq] using h
+
+private theorem omit_two (G : SimpleGraph (Fin 6)) (h : 13 ≤ G.edgeSet.ncard) :
+    ∃ (e f : Fin 6 × Fin 6), e.1 < e.2 ∧ f.1 < f.2 ∧ e ≠ f ∧
+      ∀ a b, a < b → SixSlopeFinite.Present e f (a,b) → G.Adj a b := by
+  classical
+  let all : Finset (Fin 6 × Fin 6) := Finset.univ.filter (fun e => e.1 < e.2)
+  let wins := all.filter (fun e => G.Adj e.1 e.2)
+  let loses := all.filter (fun e => ¬ G.Adj e.1 e.2)
+  have hc : all.card = 15 := by decide
+  have hs : G.edgeFinset ⊆ wins.image (fun e => s(e.1,e.2)) := by
+    intro edge hg
+    induction edge using Sym2.ind with
+    | h a b =>
+      simp only [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at hg
+      rcases lt_or_gt_of_ne hg.ne with hab | hba
+      · exact Finset.mem_image.mpr ⟨(a,b), by simp [wins,all,hab,hg], rfl⟩
+      · exact Finset.mem_image.mpr ⟨(b,a), by simp [wins,all,hba,hg.symm], Sym2.eq_swap⟩
+  have hw : 13 ≤ wins.card := by
+    rw [Set.ncard_eq_toFinset_card', ← SimpleGraph.edgeFinset] at h
+    exact h.trans ((Finset.card_le_card hs).trans Finset.card_image_le)
+  have hsum : wins.card + loses.card = all.card :=
+    Finset.card_filter_add_card_filter_not (s := all) (fun e => G.Adj e.1 e.2)
+  obtain ⟨omitted,hl,ha,ho⟩ := Finset.exists_subsuperset_card_eq
+    (n := 2) (Finset.filter_subset _ _) (by omega : loses.card ≤ 2) (by omega : 2 ≤ all.card)
+  obtain ⟨e,f,hef,heq⟩ := Finset.card_eq_two.mp ho
+  subst omitted
+  have he : e ∈ all := ha (by simp)
+  have hf : f ∈ all := ha (by simp)
+  refine ⟨e,f,(Finset.mem_filter.mp he).2,(Finset.mem_filter.mp hf).2,hef,?_⟩
+  intro a b hab hp
+  by_contra hn
+  have hm : (a,b) ∈ loses := by simp [loses,all,hab,hn]
+  change (a,b) ≠ e ∧ (a,b) ≠ f at hp
+  simpa [hp.1,hp.2] using hl hm
+
+private theorem upper (G : SimpleGraph (Fin 6)) (p : Fin 6 → Point)
+    (hp : admissible G p) : G.edgeSet.ncard ≤ 12 := by
+  classical
+  by_contra! hbad
+  obtain ⟨q,hq,hqx,hqy⟩ := generic_coordinates G p hp
+  obtain ⟨e,he⟩ := rank_coordinates (fun i => (q i).1) hqx
+  let A := G.comap e
+  let z := q ∘ e
+  have hz : admissible A z := restrict_admissible hq e.toEmbedding
+  have hx : StrictMono (fun i => (z i).1) := fun i j h => (he i j).mp h
+  have hy : Function.Injective (fun i => (z i).2) := hqy.comp e.injective
+  obtain ⟨t,ht⟩ := rank_coordinates (fun i => (z i).2) hy
+  let r := t.symm
+  have hr (i j : Fin 6) : r i < r j ↔ (z i).2 < (z j).2 := by
+    simpa [r] using ht (r i) (r j)
+  obtain ⟨g,f,hg₀,hf₀,hgf,hpresent⟩ := omit_two A (by rw [comap_count]; omega)
+  have sign_eq {a b c d : Fin 6} (hab : a < b) (hcd : c < d)
+      (h : (r a < r b) ↔ (r c < r d)) : sameSlopeSign (z a) (z b) (z c) (z d) :=
+    same_sign_of_comparison (hx hab) (hx hcd)
+      (fun he => hab.ne (hy he)) (fun he => hcd.ne (hy he))
+      ((hr a b).symm.trans (h.trans (hr c d)))
+  exact SixSlopeFinite.impossible r g f hg₀ hf₀ hgf
+    (fun q => high (z q.1) (z q.2.1) (z q.2.2)) (by
+      intro a b c hab hbc h₁ h₂ h₃ hm
+      have hac := hab.trans hbc
+      have hrcompare : ((r a < r b) ↔ (r b < r c)) ∧ ((r a < r b) ↔ (r a < r c)) := by
+        rcases hm with hm | hm
+        · simp [hm.1,hm.2,hm.1.trans hm.2]
+        · simp [hm.1.not_gt,hm.2.not_gt,(hm.1.trans hm.2).not_gt]
+      have hr₁ := sign_eq hab hbc hrcompare.1
+      have hr₂ := sign_eq hab hac hrcompare.2
+      unfold sameSlopeSign at hr₂
+      rw [slopeProduct_comm (z a) (z c)] at hr₂
+      exact hz.2.2.2.2 a b c (hpresent a b hab h₁) (hpresent b c hbc h₂)
+        (hpresent a c hac h₃).symm ⟨hr₁, hr₂⟩) (by
+      intro a b c hab hbc ha hc
+      exact decide_eq_true (above_height (hx hab) (hx hbc) ((hr a b).mp ha) ((hr c b).mp hc))) (by
+      intro a b c hab hbc ha hc
+      exact decide_eq_false (not_lt_of_ge
+        (below_height (hx hab) (hx hbc) ((hr b a).mp ha) ((hr b c).mp hc)).le)) (by
+      intro a b c d hab hbc hcd h₁ h₂ h
+      have hac := hab.trans hbc
+      have hbd := hbc.trans hcd
+      have h₁' := hpresent a c hac h₁
+      have h₂' := hpresent b d hbd h₂
+      exact cross_pair (hx hab) (hx hbc) (hx hcd)
+        (hz.2.2.1 a c b h₁' hab.ne' hbc.ne) (hz.2.2.1 b d c h₂' hbc.ne' hcd.ne)
+        (hz.2.2.2.1 a c b d h₁' h₂' (.inl hab.ne) (.inl (hac.trans hcd).ne)
+          (sign_eq hac hbd h))) (by
+      intro a b c d hab hbc hcd h₁ h₂ h
+      have had := hab.trans (hbc.trans hcd)
+      have h₁' := hpresent a d had h₁
+      have h₂' := hpresent b c hbc h₂
+      exact nested_pair (hx hab) (hx hbc) (hx hcd)
+        (hz.2.2.1 a d b h₁' hab.ne' (hbc.trans hcd).ne)
+        (hz.2.2.1 a d c h₁' (hab.trans hbc).ne' hcd.ne)
+        (hz.2.2.2.1 a d b c h₁' h₂' (.inl hab.ne) (.inl (hab.trans hbc).ne)
+          (sign_eq had hbc h)))
+
+private theorem upper_seven (G : SimpleGraph (Fin 7)) (p : Fin 7 → Point)
+    (hp : admissible G p) : G.edgeSet.ncard ≤ 16 := by
+  classical
+  have hdelete (i : Fin 7) : G.edgeFinset.card - G.degree i ≤ 12 := by
+    let s := ({i} : Set (Fin 7))ᶜ
+    have hs : Fintype.card s = 6 := by
+      change Fintype.card (({i} : Set (Fin 7))ᶜ : Set (Fin 7)) = 6
+      rw [Fintype.card_compl_set, @Fintype.card_unique ({i} : Set (Fin 7))]
+      decide
+    let e : Fin 6 ≃ s := Fintype.equivOfCardEq (by simpa using hs.symm)
+    let f : Fin 6 ↪ Fin 7 := e.toEmbedding.trans (Function.Embedding.subtype _)
+    have H := upper (G.comap f) (p ∘ f) (restrict_admissible hp f)
+    change ((G.induce s).comap e).edgeSet.ncard ≤ 12 at H
+    rwa [comap_count, Set.ncard_eq_toFinset_card', ← SimpleGraph.edgeFinset,
+      G.card_edgeFinset_induce_compl_singleton i, G.card_edgeFinset_deleteIncidenceSet] at H
+  have H (i : Fin 7) : G.edgeFinset.card - 12 ≤ G.degree i := by
+    have := hdelete i
+    omega
+  have hsum : (∑ _i : Fin 7, (G.edgeFinset.card - 12)) ≤ ∑ i : Fin 7, G.degree i :=
+    Finset.sum_le_sum (fun i _ => H i)
+  rw [G.sum_degrees_eq_twice_card_edges] at hsum
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul] at hsum
+  rw [Set.ncard_eq_toFinset_card', ← SimpleGraph.edgeFinset]
+  omega
+
+end SixSlopeGeometry
+
 namespace OMA.R_mo_382334_R2
 
 open OMA.S_mo_382334
 
-/-- The upper bound for orders six through eight. -/
-def H1 : Prop := ∀ n : ℕ, 6 ≤ n → n ≤ 8 → ∀ (G : SimpleGraph (Fin n)) (p : Fin n → Point),
-  admissible G p → G.edgeSet.ncard ≤ proposedMaximum n
+/-- The upper bound for eight vertices. -/
+def H1 : Prop := ∀ (G : SimpleGraph (Fin 8)) (p : Fin 8 → Point),
+  admissible G p → G.edgeSet.ncard ≤ 20
 
 /-- The uniform upper bound for all orders at least nine. -/
 def H2 : Prop := ∀ n : ℕ, 9 ≤ n → ∀ (G : SimpleGraph (Fin n)) (p : Fin n → Point),
@@ -802,8 +1636,15 @@ theorem main : H1 → H2 → type_of% @OMA.S_mo_382334.main := by
   by_cases h₅ : n = 5
   · subst n
     exact SlopeDrawingFive.upper G p hp
-  by_cases hn : n ≤ 8
-  · exact small n (by omega) hn G p hp
+  by_cases h₆ : n = 6
+  · subst n
+    exact SixSlopeGeometry.upper G p hp
+  by_cases h₇ : n = 7
+  · subst n
+    exact SixSlopeGeometry.upper_seven G p hp
+  by_cases h₈ : n = 8
+  · subst n
+    exact small G p hp
   · have hh : 9 ≤ n := by omega
     obtain ⟨m,rfl⟩ := Nat.exists_eq_add_of_le hh
     have hgoal : proposedMaximum (9+m) = 4*(9+m)-11 := by
