@@ -1,0 +1,20 @@
+{
+  "id": "oeis-a324605-adjacent-dimensions",
+  "title": "Counting the longest up-right loops on an n by (n−1) torus",
+  "statement": "For integers $n\\ge 2$, let $C(n)$ be the number of simple right-and-up loops of maximum length rooted at the origin on the $(\\mathbb Z/n\\mathbb Z)\\times(\\mathbb Z/(n-1)\\mathbb Z)$ torus, and write $L(n)$ for that length. The source conjectures $C(n)=L(n)=n(n-1)-1$ for $n>1$. For all $n\\ge 3$ both equalities hold, while $C(2)=1$ and $L(2)=2$.",
+  "why_open": "The November 15, 2025 comment in A324605 conjectures the equality between the number of longest loops, their length, and n(n−1)−1 for all n > 1. The merged A324605 statement covers the width-two column. This proposal resolves the separate subdiagonal conjecture, including its boundary case.",
+  "references": [
+    "https://oeis.org/A324605",
+    "https://oeis.org/A306779",
+    "https://trotter.math.gatech.edu/papers/21.pdf"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Graph Theory"
+  ],
+  "authors": [
+    "Tamás Fülöp"
+  ],
+  "year": 2025,
+  "proposer": "JJYYY-JJY"
+}
