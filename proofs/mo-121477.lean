@@ -50,10 +50,7 @@ theorem el_part1 (H : Matrix (Fin 2) (Fin 2) ℝ) (hH : H.PosDef) (A : Matrix (F
         have h3 := mul_le_mul_of_nonneg_right this (mul_self_nonneg r)
         rw [h2, one_mul, hrr] at h3
         linarith
-      · have hx : x = 0 := by
-          have := hzero.symm
-          rw [el_dot] at this
-          ext i; fin_cases i <;> simp <;> nlinarith
+      · have hx : x = 0 := dotProduct_self_eq_zero.mp hzero.symm
         subst hx; simp
   · intro hM
     rintro _ ⟨x, hx, rfl⟩
@@ -76,16 +73,9 @@ theorem el_part2 (H : Matrix (Fin 2) (Fin 2) ℝ) (hH : H.PosDef) :
     intro x
     simp [dotProduct, mulVec, Fin.sum_univ_two, hsym, ← ha_def, ← hb_def, ← hc_def]
     ring
-  have ha : 0 < a := by
-    have := hH.dotProduct_mulVec_pos (x := ![1, 0]) (by intro h; have := congrFun h 0; simp at this)
-    rw [star_trivial, hquad] at this
-    simpa using this
+  have ha : 0 < a := hH.diag_pos
   have hD : 0 < a * c - b * b := by
-    have := hH.dotProduct_mulVec_pos (x := ![b, -a])
-      (by intro h; have := congrFun h 1; simp at this; linarith)
-    rw [star_trivial, hquad] at this
-    simp at this
-    nlinarith
+    simpa [det_fin_two, hsym, ← ha_def, ← hb_def, ← hc_def] using hH.det_pos
   have hdet : H.det = a * c - b * b := by
     rw [det_fin_two, hsym]
   set sa := Real.sqrt a with hsa

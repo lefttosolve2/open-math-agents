@@ -40,11 +40,9 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_358939.main) := by
   have same (x : V) : f x = f c := by
     have hh : Continuous (fun t : unitInterval => f (H (t,x) : Symp)) :=
       hf.comp (continuous_subtype_val.comp (H.continuous.comp (continuous_id.prodMk continuous_const)))
-    have hconst := isPreconnected_univ.image _ hh.continuousOn
-    have hz : f (H (0,x) : Symp) ∈ (fun t : unitInterval => f (H (t,x) : Symp)) '' Set.univ := ⟨0, trivial, rfl⟩
-    have ho : f (H (1,x) : Symp) ∈ (fun t : unitInterval => f (H (t,x) : Symp)) '' Set.univ := ⟨1, trivial, rfl⟩
-    have eq := hconst.subsingleton hz ho
-    simpa [h0, h1] using eq
+    simpa [h0, h1] using
+      (isPreconnected_univ.constant hh.continuousOn (x := 0) (y := 1) trivial trivial)
+
   have bad := (same ⟨e, he⟩).trans (same ⟨swaps k, hk⟩).symm
   change k = Equiv.swap k (k+1) k at bad
   simp at bad
