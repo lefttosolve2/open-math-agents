@@ -1,0 +1,17 @@
+{
+  "id": "mse3953462-prime-sum-bound",
+  "title": "A bound for the sum of the first primes",
+  "statement": "Let $p_1=2,p_2=3,\\ldots$ be the primes in order. Is it true that for every integer $n\\geq 1$,\n$$ 2n\\sum_{i=2}^n p_i\\ \\geq\\ \\frac{p_n(p_n+1)}{2}-6?$$\nThe sum is empty at $n=1$.",
+  "why_open": "The original post asks for an unconditional proof of the inequality at every index. The comments relate its expected behavior for large n to estimates for the primes.",
+  "references": [
+    "https://math.stackexchange.com/questions/3953462/can-you-prove-this-number-theory-conjecture"
+  ],
+  "fields": [
+    "Number Theory"
+  ],
+  "authors": [
+    "More Anonymous"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2020
+}
