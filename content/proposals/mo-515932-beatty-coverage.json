@@ -1,0 +1,18 @@
+{
+  "id": "mo-515932-beatty-coverage",
+  "title": "Fractional-part coverage along Beatty sequences",
+  "statement": "Let $\\alpha>2$ be irrational and $f:\\mathbb R\\to\\mathbb R$ be nonconstant and real-analytic, with least positive period $1$. Is it true that $\\overline{\\{\\{f(\\lfloor k\\alpha\\rfloor/(\\alpha\\beta))\\}:k\\in\\mathbb N\\}} = \\overline{\\{\\{f(x)\\}:x\\in\\mathbb R\\}}$ holds for only finitely many positive integers $\\beta$? The inner braces denote fractional part.",
+  "why_open": "The source conjectures finiteness after giving numerical examples and asks for a proof or counterexample. Its public discussion contains no resolution of the exact conjecture.",
+  "references": [
+    "https://mathoverflow.net/questions/515932/finiteness-of-fractional-part-coverage-for-real-analytic-periodic-functions-alon"
+  ],
+  "fields": [
+    "Number Theory",
+    "Analysis"
+  ],
+  "authors": [
+    "John C"
+  ],
+  "year": 2026,
+  "proposer": "JJYYY-JJY"
+}
