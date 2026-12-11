@@ -1,3 +1,6 @@
+/- Shorter-proof maintenance by lukisp2 with Codex, 2026-12-09.
+Original construction: M00M00M00 and kent234535, merged PRs #232354/#227567.
+Unused auxiliary results were removed; the registered theorem is unchanged. -/
 import OMAStatements.S_mo_491705
 import Mathlib
 
@@ -43,14 +46,6 @@ theorem sp_hom_ext {X Y : StrictPullback P Q} (f g : X ⟶ Y)
     StrictPullbackHom.snd (eqToHom h) = eqToHom (congrArg StrictPullback.snd h) := by
   subst h; rfl
 
-theorem sp_obj_ext {X Y : StrictPullback P Q} (h1 : X.fst = Y.fst) (h2 : X.snd = Y.snd) :
-    X = Y := by
-  obtain ⟨a, b, c⟩ := X
-  obtain ⟨a', b', c'⟩ := Y
-  have e1 : a = a' := h1
-  have e2 : b = b' := h2
-  subst e1; subst e2; rfl
-
 end SP
 
 /-! Fact boilerplate -/
@@ -82,49 +77,6 @@ theorem fact_hom_ext {X Y : Fact φ} (a b : X ⟶ Y)
 @[simp] theorem fact_eqToHom_mid {X Y : Fact φ} (h : X = Y) :
     FactHom.mid (eqToHom h) = eqToHom (congrArg Fact.d h) := by
   subst h; rfl
-
-theorem fact_obj_ext (X Y : Fact φ) (hc : X.c = Y.c) (hd : X.d = Y.d)
-    (hf : X.f ≫ eqToHom hd = eqToHom (congrArg F.obj hc) ≫ Y.f)
-    (hg : X.g ≫ eqToHom (congrArg G.obj hc) = eqToHom hd ≫ Y.g) : X = Y := by
-  obtain ⟨c, d, f, g, fac⟩ := X
-  obtain ⟨c', d', f', g', fac'⟩ := Y
-  have e1 : c = c' := hc
-  have e2 : d = d' := hd
-  subst e1; subst e2
-  have e3 : f = f' := by simpa using hf
-  have e4 : g = g' := by simpa using hg
-  subst e3; subst e4; rfl
-
-theorem fact_nat_of_eq {X Y X' Y' : Fact φ} (hX : X = X') (hY : Y = Y') (m : X ⟶ Y) (m' : X' ⟶ Y')
-    (hl : FactHom.left m ≫ eqToHom (congrArg Fact.c hY) =
-      eqToHom (congrArg Fact.c hX) ≫ FactHom.left m')
-    (hm : FactHom.mid m ≫ eqToHom (congrArg Fact.d hY) =
-      eqToHom (congrArg Fact.d hX) ≫ FactHom.mid m') :
-    m ≫ eqToHom hY = eqToHom hX ≫ m' := by
-  apply fact_hom_ext
-  · simpa using hl
-  · simpa using hm
-
-theorem nat_eqToHom (φ : F ⟶ G) {a b : C} (h : a = b) :
-    φ.app a = eqToHom (congrArg F.obj h) ≫ φ.app b ≫ eqToHom (congrArg G.obj h.symm) := by
-  subst h; simp
-
-theorem comma_hom_eq {T : Type u₃} [Category.{v₃} T] {L : C ⥤ T} {R : D ⥤ T}
-    {X Y : Comma L R} (e : X = Y) :
-    X.hom = eqToHom (congrArg (fun Z : Comma L R => L.obj Z.left) e) ≫ Y.hom ≫
-      eqToHom (congrArg (fun Z : Comma L R => R.obj Z.right) e.symm) := by
-  subst e; simp
-
-theorem comma_obj_ext {T : Type u₃} [Category.{v₃} T] {L : C ⥤ T} {R : D ⥤ T}
-    (X Y : Comma L R) (hl : X.left = Y.left) (hr : X.right = Y.right)
-    (hh : X.hom ≫ eqToHom (congrArg R.obj hr) = eqToHom (congrArg L.obj hl) ≫ Y.hom) : X = Y := by
-  obtain ⟨l, r, h⟩ := X
-  obtain ⟨l', r', h'⟩ := Y
-  have e1 : l = l' := hl
-  have e2 : r = r' := hr
-  subst e1; subst e2
-  have e3 : h = h' := by simpa using hh
-  subst e3; rfl
 
 end FactS
 
@@ -164,19 +116,6 @@ theorem cp_hom_ext {X Y : CompPair D} (m n : X ⟶ Y)
     CompPairHom.w (eqToHom h) = eqToHom (congrArg CompPair.c h) := by
   subst h; rfl
 
-theorem cp_obj_ext (X Y : CompPair D) (ha : X.a = Y.a) (hb : X.b = Y.b) (hc : X.c = Y.c)
-    (hf : X.f ≫ eqToHom hb = eqToHom ha ≫ Y.f)
-    (hg : X.g ≫ eqToHom hc = eqToHom hb ≫ Y.g) : X = Y := by
-  obtain ⟨a, b, c, f, g⟩ := X
-  obtain ⟨a', b', c', f', g'⟩ := Y
-  have e1 : a = a' := ha
-  have e2 : b = b' := hb
-  have e3 : c = c' := hc
-  subst e1; subst e2; subst e3
-  have e4 : f = f' := by simpa using hf
-  have e5 : g = g' := by simpa using hg
-  subst e4; subst e5; rfl
-
 theorem init_uniq {x y : D} (h : IsInitialObj x) (a b : x ⟶ y) : a = b := by
   obtain ⟨f, hf⟩ := h y
   rw [hf a, hf b]
@@ -186,10 +125,6 @@ theorem term_uniq {x y : D} (h : IsTerminalObj x) (a b : y ⟶ x) : a = b := by
   rw [hf a, hf b]
 
 end CP
-
-theorem conj_refl {K : Type u₁} [Category.{v₁} K] {a b : K} (f : a ⟶ b) (h1 : b = b) (h2 : a = a) :
-    f ≫ eqToHom h1 = eqToHom h2 ≫ f := by
-  simp
 
 end MO491705
 
@@ -219,12 +154,6 @@ theorem pi_hom_ext {X Y : PiObj C} (a b : X ⟶ Y)
     PiHom.app (eqToHom h) p = eqToHom (congrFun (congrArg PiObj.val h) p) := by
   subst h; rfl
 
-theorem pi_obj_ext (X Y : PiObj C) (h : X.val = Y.val) : X = Y := by
-  obtain ⟨a⟩ := X
-  obtain ⟨b⟩ := Y
-  have e : a = b := h
-  subst e; rfl
-
 end PiS
 
 section PosetS
@@ -248,25 +177,6 @@ theorem bi_hom_ext {X Y : PosetBiLaxLim S} (a b : X ⟶ Y)
     PosetBiLaxLimHom.comp (eqToHom h) p = eqToHom (congrFun (congrArg PosetBiLaxLim.obj h) p) := by
   subst h; rfl
 
-theorem bi_obj_ext (X Y : PosetBiLaxLim S) (ho : X.obj = Y.obj)
-    (hf : ∀ {p q : P} (h : p < q), X.f h ≫ eqToHom (congrFun ho q) =
-      eqToHom (congrArg (S.F h).obj (congrFun ho p)) ≫ Y.f h)
-    (hg : ∀ {p q : P} (h : p < q), X.g h ≫ eqToHom (congrArg (S.G h).obj (congrFun ho p)) =
-      eqToHom (congrFun ho q) ≫ Y.g h) : X = Y := by
-  obtain ⟨o, f, g, fac⟩ := X
-  obtain ⟨o', f', g', fac'⟩ := Y
-  have e1 : o = o' := ho
-  subst e1
-  have e2 : @f = @f' := by
-    funext p q h
-    simpa using hf h
-  have e3 : @g = @g' := by
-    funext p q h
-    simpa using hg h
-  subst e2; subst e3; rfl
-
-/-! PosetLeftLaxLim boilerplate -/
-
 theorem left_hom_ext {X Y : PosetLeftLaxLim S} (a b : X ⟶ Y)
     (h : ∀ p, PosetLeftLaxLimHom.comp a p = PosetLeftLaxLimHom.comp b p) : a = b := by
   obtain ⟨a1, a2⟩ := a
@@ -284,20 +194,6 @@ theorem left_hom_ext {X Y : PosetLeftLaxLim S} (a b : X ⟶ Y)
       eqToHom (congrFun (congrArg PosetLeftLaxLim.obj h) p) := by
   subst h; rfl
 
-theorem left_obj_ext (X Y : PosetLeftLaxLim S) (ho : X.obj = Y.obj)
-    (hf : ∀ {p q : P} (h : p < q), X.f h ≫ eqToHom (congrFun ho q) =
-      eqToHom (congrArg (S.F h).obj (congrFun ho p)) ≫ Y.f h) : X = Y := by
-  obtain ⟨o, f⟩ := X
-  obtain ⟨o', f'⟩ := Y
-  have e1 : o = o' := ho
-  subst e1
-  have e2 : @f = @f' := by
-    funext p q h
-    simpa using hf h
-  subst e2; rfl
-
-/-! PosetRightLaxLim boilerplate -/
-
 theorem right_hom_ext {X Y : PosetRightLaxLim S} (a b : X ⟶ Y)
     (h : ∀ p, PosetRightLaxLimHom.comp a p = PosetRightLaxLimHom.comp b p) : a = b := by
   obtain ⟨a1, a2⟩ := a
@@ -314,20 +210,6 @@ theorem right_hom_ext {X Y : PosetRightLaxLim S} (a b : X ⟶ Y)
     PosetRightLaxLimHom.comp (eqToHom h) p =
       eqToHom (congrFun (congrArg PosetRightLaxLim.obj h) p) := by
   subst h; rfl
-
-theorem right_obj_ext (X Y : PosetRightLaxLim S) (ho : X.obj = Y.obj)
-    (hg : ∀ {p q : P} (h : p < q), X.g h ≫ eqToHom (congrArg (S.G h).obj (congrFun ho p)) =
-      eqToHom (congrFun ho q) ≫ Y.g h) : X = Y := by
-  obtain ⟨o, g⟩ := X
-  obtain ⟨o', g'⟩ := Y
-  have e1 : o = o' := ho
-  subst e1
-  have e3 : @g = @g' := by
-    funext p q h
-    simpa using hg h
-  subst e3; rfl
-
-/-! PosetDiagCone boilerplate -/
 
 theorem diag_hom_ext {X Y : PosetDiagCone S} (a b : X ⟶ Y)
     (h1 : ∀ p, PosetDiagConeHom.compL a p = PosetDiagConeHom.compL b p)
@@ -356,16 +238,6 @@ theorem diag_hom_ext {X Y : PosetDiagCone S} (a b : X ⟶ Y)
     PosetDiagConeHom.compR (eqToHom h) p =
       eqToHom (congrFun (congrArg PosetDiagCone.objR h) p) := by
   subst h; rfl
-
-theorem diag_hom_eq {X Y : PosetDiagCone S} (e : X = Y) {p q : P} (h : p < q) :
-    X.hom h = eqToHom (congrArg (fun Z : PosetDiagCone S => (S.F h).obj (Z.objL p)) e) ≫
-      Y.hom h ≫ eqToHom (congrArg (fun Z : PosetDiagCone S => (S.G h).obj (Z.objR p)) e.symm) := by
-  subst e; simp
-
-theorem nat_eqToHom' {p q : P} (h : p < q) {a b : S.C p} (e : a = b) :
-    (S.φ h).app a = eqToHom (congrArg (S.F h).obj e) ≫ (S.φ h).app b ≫
-      eqToHom (congrArg (S.G h).obj e.symm) := by
-  subst e; simp
 
 end PosetS
 
