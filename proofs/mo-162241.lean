@@ -3,13 +3,7 @@ import Mathlib
 
 open OMA.S_mo_162241
 
-namespace Proof_mo_162241
-
-theorem main : 
-    ∀ (m k : ℕ) (B : Fin k → Finset (Fin m)) (c : Fin k → ℕ),
-    (∀ w : Fin m → ℕ, (∀ j, c j ≤ ∑ i ∈ B j, w i) → IdentityOptimal B w c) ∧
-    (∀ (M d : ℕ), 1 ≤ M → (∀ j, 1 ≤ c j ∧ c j ≤ M) →
-      (∀ j, d ≤ (B j).card) → (failures B c M).card ≤ k * 2 ^ (m - d)) := by
+theorem OMA.solution : type_of% @OMA.S_mo_162241.main := by
   classical
   intro m k B c
   have cert (w : Fin m → ℕ) (dom : ∀ j, c j ≤ ∑ i ∈ B j, w i) :
@@ -59,7 +53,3 @@ theorem main :
         Finset.card_univ, Fintype.card_fin]
       exact Nat.pow_le_pow_right (by decide) (Nat.sub_le_sub_left (hd j) _)
     _ = _ := by simp
-
-end Proof_mo_162241
-
-theorem OMA.solution : type_of% @OMA.S_mo_162241.main := Proof_mo_162241.main
