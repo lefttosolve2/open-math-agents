@@ -1,0 +1,21 @@
+{
+  "id": "hilbert-depth-product-inequalities",
+  "title": "Bordianu–Cimpoeaș's Hilbert depth product inequalities",
+  "statement": "For s a positive integer, each of the following products is at most 2 on the given range of k. (a) The product of 1+(2s+1)/(k−j) over j=1,…,2s for k at least (2s+1/2)^2/log 2. (b) The product of 1+(2s+2)/(k−j) over j=1,…,2s+1 for k at least (2s+3/2)^2/log 2. (c) The product of 1+2s/(k−j) over j=0,…,2s−1 for k at least 4s^2/log 2. (d) The product of 1+(2s+2)/(k−j) over j=2,…,2s+1 for k at least (2s+1)^2/log 2.",
+  "why_open": "The four product inequalities are stated as Conjecture 4.1 and were suggested by numerical experiments. Pairing logarithms with opposite index shifts gives a shared analytic bound and proves each threshold.",
+  "references": [
+    "https://arxiv.org/html/2602.09607#S4",
+    "https://arxiv.org/abs/2602.09607"
+  ],
+  "fields": [
+    "Commutative Algebra",
+    "Real Functions",
+    "Combinatorics"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Andreea I. Bordianu",
+    "Mircea Cimpoeaș"
+  ],
+  "year": 2026
+}
