@@ -2,7 +2,6 @@ import OMAStatements.S_mse_5109464
 
 open OMA.S_mse_5109464
 
-set_option maxRecDepth 4096 in
 theorem OMA.solution : type_of% @OMA.S_mse_5109464.main := by
   intro t
   have ht : t^2+1 ≠ 0 := by positivity
@@ -17,7 +16,7 @@ theorem OMA.solution : type_of% @OMA.S_mse_5109464.main := by
     subst A
     ring
   · intro h
-    have hd : t-1 ≠ 0 := sub_ne_zero.mpr h
+    have hd : t-1 ≠ 0 := sub_ne_zero.2 h
     unfold onCurve parameter
     dsimp
     field_simp [ht,hd]

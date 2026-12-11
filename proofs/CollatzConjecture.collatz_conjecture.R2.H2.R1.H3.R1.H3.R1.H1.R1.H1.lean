@@ -13,8 +13,6 @@ namespace OMA.CollatzMod262144H1
 
 open CollatzConjecture
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private lemma cert18 :
     ∀ p ∈ ([(42015, 29), (44063, 29), (48159, 29), (53279, 29), (56351, 29), (95263, 29),
       (98335, 29), (101407, 29), (102431, 29), (110623, 29), (150559, 29), (152607, 29),
@@ -26,7 +24,6 @@ private lemma cert18 :
           1000 ^ ((Finset.range p.2).filter (fun i => collatzStep^[i] p.1 % 2 = 1)).card := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 private lemma map18 :
     ([(42015, 29), (44063, 29), (48159, 29), (53279, 29), (56351, 29), (95263, 29),
       (98335, 29), (101407, 29), (102431, 29), (110623, 29), (150559, 29), (152607, 29),

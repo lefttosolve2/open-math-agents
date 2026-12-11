@@ -1,5 +1,4 @@
 import OMAReductions.R_Bugeaud01_waldschmidt_R1
-import Mathlib.NumberTheory.Transcendental.Lindemann.AnalyticalPart
 
 /-! Lindemann's approximation gives an integer of absolute value less than one. -/
 

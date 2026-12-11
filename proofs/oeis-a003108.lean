@@ -1,6 +1,4 @@
 import OMAStatements.S_oeis_a003108
-import Mathlib.RingTheory.PowerSeries.WellKnown
-import Mathlib.Tactic
 
 /-! The proposed inverse is the product of the geometric series in X and X⁸.
 Its coefficient at degree 27 is four, but the cube partitions include 27 as a fifth option. -/

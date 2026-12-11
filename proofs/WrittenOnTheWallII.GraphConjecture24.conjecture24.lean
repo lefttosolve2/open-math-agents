@@ -1,11 +1,9 @@
 import FormalConjectures.WrittenOnTheWallII.GraphConjecture24
-import Mathlib.Combinatorics.SimpleGraph.Prod
 
 /-! Original counterexample: @Deldor14. This shortening derives the contradiction directly from the ceiling bound. -/
 
 open SimpleGraph Finset
 
-set_option maxHeartbeats 2000000 in
 theorem OMA.solution : type_of% @WrittenOnTheWallII.GraphConjecture24.conjecture24 := by
   intro h
   let A := ULift (Fin 8)
@@ -17,18 +15,18 @@ theorem OMA.solution : type_of% @WrittenOnTheWallII.GraphConjecture24.conjecture
   have hd : 49 ≤ d := by
     apply le_min'
     intro n hn
-    obtain ⟨x, _, rfl⟩ := mem_image.mp hn
+    obtain ⟨x, _, rfl⟩ := mem_image.1 hn
     let U := (univ.erase x.1) ×ˢ (univ.erase x.2)
     have hU : U.card = 49 := by
       simp [U, card_erase_of_mem, A]
     apply hU.ge.trans
     apply card_le_card
     intro y hy
-    have hxy := mem_product.mp hy
+    have hxy := mem_product.1 hy
     have h₁ := (ne_of_mem_erase hxy.1).symm
     have h₂ := (ne_of_mem_erase hxy.2).symm
     have he : G.edist x y = 2 := by simp [G, edist_top, h₁, h₂, one_add_one_eq_two]
-    exact mem_filter.mpr ⟨mem_univ _, by norm_num [SimpleGraph.dist, he]⟩
+    exact mem_filter.2 ⟨mem_univ _, by norm_num [SimpleGraph.dist, he]⟩
   have hB : largestInducedBipartiteSubgraphSize G ≤ 16 := by
     apply csSup_le'
     rintro _ ⟨s, ⟨c⟩, rfl⟩
@@ -43,8 +41,8 @@ theorem OMA.solution : type_of% @WrittenOnTheWallII.GraphConjecture24.conjecture
       change G.Adj x.1 y.1
       simp [G, h₁, h₂]
     simpa [A] using Fintype.card_le_of_injective f hf
-  have hBR : (b G : ℝ) ≤ 16 := Nat.cast_le.mpr hB
-  have hdR : (49 : ℝ) ≤ (d : ℝ) := Nat.cast_le.mpr hd
+  have hBR : (b G : ℝ) ≤ 16 := Nat.cast_le.2 hB
+  have hdR : (49 : ℝ) ≤ (d : ℝ) := Nat.cast_le.2 hd
   have hLR : (0 : ℝ) ≤ (L : ℝ) := Nat.cast_nonneg L
   have := Int.le_ceil ((d : ℝ) / 3)
   linarith
