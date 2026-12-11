@@ -13,18 +13,14 @@ private lemma interp {X : Type} [TopologicalSpace X] [T1Space X] [NormalSpace X]
       (∀ i < n, g (e i) = f (e i)) ∧ (∃ q : ℚ, (q : ℝ) = g (e n)) ∧
       ∀ i < n, g (e i) ≠ g (e n) := by
     let s := (Finset.range n).image e
-    have hne : e n ∉ (s : Set X) ∪ F := by
-      rintro (h | h)
-      · obtain ⟨i, hi, he⟩ := Finset.mem_image.1 h
-        have := Finset.mem_range.1 hi; have := einj he; omega
-      · exact away n h
+    have hne : e n ∉ (s : Set X) ∪ F := by grind
     obtain ⟨u, hu0, hu1, huI⟩ := exists_continuous_zero_one_of_isClosed
       (s.finite_toSet.isClosed.union hF) isClosed_singleton (disjoint_singleton_right.2 hne)
     obtain ⟨_, ⟨⟨q, rfl⟩, hqf⟩, hq, hq'⟩ :=
       (Rat.denseRange_cast.sdiff_finset (s.image f)).exists_mem_open isOpen_Ioo
         (nonempty_Ioo.mpr (lt_add_of_pos_right (f (e n)) (by positivity : (0 : ℝ) < (1 / 2) ^ n)))
     let g : C(X, ℝ) := ⟨fun x => f x + ((q : ℝ) - f (e n)) * u x, by fun_prop⟩
-    have He : g (e n) = q := by simp [g, hu1 (mem_singleton _)]
+    have He : g (e n) = q := by aesop
     have H (x : X) (hx : x ∈ (s : Set X) ∪ F) : g x = f x := by simp [g, hu0 hx]
     have ear (i : ℕ) (hi : i < n) : e i ∈ s := Finset.mem_image.2 ⟨i, Finset.mem_range.2 hi, rfl⟩
     refine ⟨g, fun x => ?_, fun x hx => H x (.inr hx), fun i hi => H _ (.inl (ear i hi)),
@@ -42,14 +38,14 @@ private lemma interp {X : Type} [TopologicalSpace X] [T1Space X] [NormalSpace X]
     rw [tsum_eq_sum (s := Finset.range (i + 1)) fun n hn =>
       sub_eq_zero.2 ((hnext n (f n)).2.2.1 i (by simpa using hn)),
       Finset.sum_range_sub fun j => f j (e i)]
-    change base + (f (i + 1) (e i) - base) = _; ring
+    aesop
   have stable (i n : ℕ) (hi : i < n) : f n (e i) = f (i + 1) (e i) := by
     induction n with
     | zero => omega
     | succ n ih =>
       rcases eq_or_lt_of_le (by omega : i ≤ n) with rfl | h
       · rfl
-      · exact ((hnext n (f n)).2.2.1 i h).trans (ih h)
+      · grind
   refine ⟨g, fun x hx => by
       have H : ∀ n, f (n + 1) x - f n x = 0 := fun n => sub_eq_zero.2 ((hnext n (f n)).2.1 x hx)
       simp [g, H],
@@ -94,7 +90,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_280236.main := by
       have eq : k = i := hgi (hk.1.trans hi.symm)
       have H : 1 / ((j : ℝ) + 1) ≤ dist (u k) (u i) := hk.2
       rw [eq, dist_self] at H; exact (not_lt_of_ge H) (by positivity)
-    · exact ⟨fun _ => S, fun _ => ⟨hc, fun i h => he ⟨i, h⟩⟩, fun _ h => .inr ⟨0, h⟩⟩
+    · aesop
   choose K hK hcover using hcov
   choose test hconst hrat _ using fun q j => interp u hu (K q j) (hK q j).1 (hK q j).2 (Real.sqrt 2)
   let idx : ℕ ≃ Unit ⊕ (ℚ × ℕ) := Classical.choice nonempty_equiv_of_countable

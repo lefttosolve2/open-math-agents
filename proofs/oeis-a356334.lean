@@ -10,7 +10,7 @@ lemma not_dvd_a {a b p : ℕ} (hab : Nat.Coprime a b) (hp : p.Prime) (hs : p ∣
   have hpb : p ∣ b := (Nat.dvd_add_right hpa).mp hs
   have := Nat.dvd_gcd hpa hpb
   rw [hab] at this
-  exact hp.one_lt.ne' (Nat.dvd_one.mp this)
+  aesop
 
 lemma two_pow_gt (n : ℕ) (hn : 4 ≤ n) : 2 * (n + 1) < 2 ^ n := by
   induction n, hn using Nat.le_induction with
@@ -35,8 +35,8 @@ lemma core_odd (a b g n : ℕ) (hab : Nat.Coprime a b) (ha1 : 1 ≤ a) (hlt : a 
     obtain ⟨p, hp, hpr⟩ := Nat.exists_prime_and_dvd hne
     have hp2 : p ≠ 2 := by
       rintro rfl
-      exact (Nat.not_even_iff_odd.mpr hr) (even_iff_two_dvd.mpr hpr)
-    have hpS : p ∣ S := by rw [hkr]; exact Dvd.dvd.mul_left hpr _
+      grind
+    have hpS : p ∣ S := by grind
     have hps : p ∣ a + b := hp.dvd_of_dvd_pow (dvd_trans hpS hSd)
     have hpa := not_dvd_a hab hp hps
     have := Fact.mk hp
@@ -44,7 +44,7 @@ lemma core_odd (a b g n : ℕ) (hab : Nat.Coprime a b) (ha1 : 1 ≤ a) (hlt : a 
     have e2 : ((S : ℕ) : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr hpS
     push_cast at e1
     have hb : (b : ZMod p) = -a := by linear_combination e1
-    have hev : Even (n + 1) := by obtain ⟨j, rfl⟩ := hn; exact ⟨j + 1, by ring⟩
+    have hev : Even (n + 1) := by grind
     rw [hSdef] at e2
     push_cast at e2
     rw [hb, hev.neg_pow] at e2
@@ -59,11 +59,7 @@ lemma core_odd (a b g n : ℕ) (hab : Nat.Coprime a b) (ha1 : 1 ≤ a) (hlt : a 
     · have := pow_eq_zero_iff (n := n + 1) (by omega) |>.mp h
       exact hpa ((ZMod.natCast_eq_zero_iff _ _).mp this)
   subst hr1
-  have h2S : 2 ∣ S := by
-    rw [hkr]
-    rcases k with _ | k
-    · simp at hkr; omega
-    · exact Dvd.dvd.mul_right (dvd_pow_self 2 (by omega)) _
+  have h2S : 2 ∣ S := by aesop
   have h4S : 4 ∣ S := by
     rw [hkr]
     rcases k with _ | _ | k
@@ -94,10 +90,8 @@ lemma core_even (a b g n : ℕ) (hab : Nat.Coprime a b) (ha1 : 1 ≤ a) (hlt : a
   have hodd : Odd (n + 1) := hn.add_one
   obtain ⟨Φ, hΦ⟩ : a + b ∣ S := hodd.nat_add_dvd_pow_add_pow a b
   have hs0 : a + b ≠ 0 := by omega
-  have hS0 : S ≠ 0 := by
-    have : 0 < b ^ (n + 1) := pow_pos (by omega) _
-    omega
-  have hΦ0 : Φ ≠ 0 := by rintro rfl; simp at hΦ; exact hS0 hΦ
+  have hS0 : S ≠ 0 := by grind
+  have hΦ0 : Φ ≠ 0 := by grind
   have hΦdvd : Φ ∣ n + 1 := by
     rw [← Nat.factorization_prime_le_iff_dvd hΦ0 (by omega)]
     intro p hp
@@ -128,7 +122,7 @@ lemma core_even (a b g n : ℕ) (hab : Nat.Coprime a b) (ha1 : 1 ≤ a) (hlt : a
           apply mul_right_cancel₀ hs0'
           rw [hg, ← hSZ', hSZ]; ring
         rw [heq] at key
-        exact key (by exact_mod_cast hpΦ)
+        omega
       · have h1 := padicValNat.pow_add_pow (p := p) (x := a) (y := b) hpo hps hpa hodd
         have h2 : padicValNat p S = padicValNat p (a + b) + padicValNat p Φ := by
           rw [hΦ]; exact padicValNat.mul hs0 hΦ0
@@ -137,7 +131,7 @@ lemma core_even (a b g n : ℕ) (hab : Nat.Coprime a b) (ha1 : 1 ≤ a) (hlt : a
     · rw [padicValNat.eq_zero_of_not_dvd hpΦ]; exact Nat.zero_le _
   have hΦle : Φ ≤ n + 1 := Nat.le_of_dvd (by omega) hΦdvd
   have h1 : b ^ (n + 1) ≤ S := Nat.le_add_left _ _
-  have h2 : S ≤ (a + b) * (n + 1) := by rw [hΦ]; exact Nat.mul_le_mul_left _ hΦle
+  have h2 : S ≤ (a + b) * (n + 1) := by nlinarith
   have h3 : b * b ^ n ≤ b * (2 * (n + 1)) := by
     rw [← pow_succ']
     have : (a + b) * (n + 1) ≤ (2 * b) * (n + 1) := Nat.mul_le_mul_right _ (by omega)
@@ -172,12 +166,8 @@ lemma classify (n : ℕ) (hn : 1 ≤ n) (hn2 : n ≠ 2) (x y : ℕ) :
       have hg : 0 < Nat.gcd x y := Nat.gcd_pos_of_pos_left _ hx
       obtain ⟨a, b, hab, hxa, hyb⟩ := Nat.exists_coprime x y
       set g := Nat.gcd x y
-      have ha1 : 1 ≤ a := by
-        rcases Nat.eq_zero_or_pos a with h0 | h0
-        · rw [h0] at hxa; omega
-        · exact h0
-      have hab' : a ≤ b := by
-        rw [hxa, hyb] at hxy; exact Nat.le_of_mul_le_mul_right hxy hg
+      have ha1 : 1 ≤ a := by grind
+      have hab' : a ≤ b := by simp_all
       have key : g * (a ^ (k + 1 + 1) + b ^ (k + 1 + 1)) = (a + b) ^ (k + 1) := by
         apply Nat.eq_of_mul_eq_mul_left (pow_pos hg (k + 1))
         calc g ^ (k + 1) * (g * (a ^ (k + 1 + 1) + b ^ (k + 1 + 1)))
@@ -188,10 +178,9 @@ lemma classify (n : ℕ) (hn : 1 ≤ n) (hn2 : n ≠ 2) (x y : ℕ) :
       · exact (core a b g (k + 1) hab ha1 hlt (by omega) hn2 key).elim
       · have hba : a = b := by omega
         subst hba
-        have ha : a = 1 := by simpa [Nat.Coprime] using hab
+        have ha : a = 1 := by grind
         subst ha
-        have : g * 2 = 2 ^ k * 2 := by
-          simp only [one_pow] at key; rw [pow_succ] at key; omega
+        have : g * 2 = 2 ^ k * 2 := by grind
         have hgk : g = 2 ^ k := by omega
         rw [hxa, hyb, hgk]; simp
   · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
@@ -221,4 +210,3 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a356334.main := by
   rw [Finset.card_insert_of_notMem, Finset.card_pair]
   · simp [hp]
   · simp [hp]
-

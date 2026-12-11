@@ -82,18 +82,10 @@ lemma main' (a : ℕ → ℤ) (h0 : a 0 = 1) (h1 : a 1 = 0)
     · have fa2 : coeff (k + 1 + 1) (C (1 : ℚ) * (A ^ 2 * X ^ 2)) = (1 : ℚ) * coeff (k) (A ^ 2) := by
         have e : k + 1 + 1 = k + 2 := by omega
         conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow]
-      have fb0 : coeff (k + 1 + 1) (C (-1 : ℚ) * (A * X ^ 0)) = (-1 : ℚ) * coeff (k + 2) (A) := by
-        have e : k + 1 + 1 = k + 2 + 0 := by omega
-        conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow]
-      have fb1 : coeff (k + 1 + 1) (C (3 : ℚ) * (A * X ^ 1)) = (3 : ℚ) * coeff (k + 1) (A) := by
-        have e : k + 1 + 1 = k + 1 + 1 := by omega
-        conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow]
-      have fg0 : coeff (k + 1 + 1) (C (1 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 0)) = 0 := by
-        have e : k + 1 + 1 = k + 2 + 0 := by omega
-        rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_one, if_neg (by omega), mul_zero]
-      have fg1 : coeff (k + 1 + 1) (C (-3 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 1)) = 0 := by
-        have e : k + 1 + 1 = k + 1 + 1 := by omega
-        rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_one, if_neg (by omega), mul_zero]
+      have fb0 : coeff (k + 1 + 1) (C (-1 : ℚ) * (A * X ^ 0)) = (-1 : ℚ) * coeff (k + 2) (A) := by simp
+      have fb1 : coeff (k + 1 + 1) (C (3 : ℚ) * (A * X ^ 1)) = (3 : ℚ) * coeff (k + 1) (A) := by simp
+      have fg0 : coeff (k + 1 + 1) (C (1 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 0)) = 0 := by simp
+      have fg1 : coeff (k + 1 + 1) (C (-3 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 1)) = 0 := by simp
       simp only [map_add, map_zero, fa2, fb0, fb1, fg0, fg1]
       linear_combination (-1 : ℚ) * hrecQ k
   have hFE' : (X ^ 2) * A ^ 2 + (-1 + 3 * X) * A + (1 - 3 * X) = 0 := by
@@ -103,7 +95,7 @@ lemma main' (a : ℕ → ℤ) (h0 : a 0 = 1) (h1 : a 1 = 0)
   obtain ⟨R, hR⟩ : ∃ R : ℚ⟦X⟧, R = 1 - 6 * X + 5 * X ^ 2 + 12 * X ^ 3 := ⟨_, rfl⟩
   have hS : S ^ 2 = R := by
     rw [hSdef, hR]
-    linear_combination (4 * (X ^ 2)) * hFE'
+    grind
   have hA : A * (2 * X ^ 2) = (1 - 3 * X) + (1) * S := by
     rw [hSdef]
     ring
@@ -123,7 +115,7 @@ lemma main' (a : ℕ → ℤ) (h0 : a 0 = 1) (h1 : a 1 = 0)
   have hg : (C (1 : ℚ) * X ^ 1 : ℚ⟦X⟧) ≠ 0 := by
     intro hg0
     have h0' := congrArg (coeff 1) hg0
-    simp [coeff_C_mul, coeff_X_pow] at h0'
+    simp_all
   have red : (C (1 : ℚ) * X ^ 1 : ℚ⟦X⟧) * (C (4 : ℚ) * (d⁄dX ℚ A * X ^ 1) +
       C (-24 : ℚ) * (d⁄dX ℚ A * X ^ 2) +
       C (20 : ℚ) * (d⁄dX ℚ A * X ^ 3) +
@@ -161,13 +153,13 @@ lemma main' (a : ℕ → ℤ) (h0 : a 0 = 1) (h1 : a 1 = 0)
     · simp [coeff_C_mul, coeff_mul_X_pow']
     · have e : k' + 1 + 3 = k' + 4 := by omega
       conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_derivative]
-      all_goals (push_cast; ring)
+      simp
   have tq0 : coeff (k + 3) (C (8 : ℚ) * (A * X ^ 0)) = (8 : ℚ) * coeff (k + 3) A := by
     have e : k + 3 = k + 3 + 0 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow]
+    simp
   have tq1 : coeff (k + 3) (C (-36 : ℚ) * (A * X ^ 1)) = (-36 : ℚ) * coeff (k + 2) A := by
     have e : k + 3 = k + 2 + 1 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow]
+    simp
   have tq2 : coeff (k + 3) (C (20 : ℚ) * (A * X ^ 2)) = (20 : ℚ) * coeff (k + 1) A := by
     have e : k + 3 = k + 1 + 2 := by omega
     conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow]

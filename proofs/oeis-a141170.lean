@@ -57,21 +57,15 @@ lemma thue (t : ℤ) : ∃ a b : ℤ, (a ≠ 0 ∨ b ≠ 0) ∧ a ^ 2 < p ∧ b 
     apply hxy
     have h1 : (x.1 : ℕ) = (y.1 : ℕ) := by omega
     have h2 : (x.2 : ℕ) = (y.2 : ℕ) := by omega
-    exact Prod.ext (Fin.ext h1) (Fin.ext h2)
+    aesop
   · have h1 : (x.1 : ℕ) ≤ s := Nat.lt_succ_iff.mp x.1.isLt
     have h2 : (y.1 : ℕ) ≤ s := Nat.lt_succ_iff.mp y.1.isLt
-    have h3 : (((x.1 : ℕ) : ℤ) - ((y.1 : ℕ) : ℤ)) ^ 2 ≤ (s : ℤ) * s := by
-      have ha : -(s : ℤ) ≤ ((x.1 : ℕ) : ℤ) - ((y.1 : ℕ) : ℤ) := by omega
-      have hb : ((x.1 : ℕ) : ℤ) - ((y.1 : ℕ) : ℤ) ≤ (s : ℤ) := by omega
-      nlinarith
+    have h3 : (((x.1 : ℕ) : ℤ) - ((y.1 : ℕ) : ℤ)) ^ 2 ≤ (s : ℤ) * s := by nlinarith
     have h4 : (s : ℤ) * s < p := by exact_mod_cast hs2
     omega
   · have h1 : (x.2 : ℕ) ≤ s := Nat.lt_succ_iff.mp x.2.isLt
     have h2 : (y.2 : ℕ) ≤ s := Nat.lt_succ_iff.mp y.2.isLt
-    have h3 : (((x.2 : ℕ) : ℤ) - ((y.2 : ℕ) : ℤ)) ^ 2 ≤ (s : ℤ) * s := by
-      have ha : -(s : ℤ) ≤ ((x.2 : ℕ) : ℤ) - ((y.2 : ℕ) : ℤ) := by omega
-      have hb : ((x.2 : ℕ) : ℤ) - ((y.2 : ℕ) : ℤ) ≤ (s : ℤ) := by omega
-      nlinarith
+    have h3 : (((x.2 : ℕ) : ℤ) - ((y.2 : ℕ) : ℤ)) ^ 2 ≤ (s : ℤ) * s := by nlinarith
     have h4 : (s : ℤ) * s < p := by exact_mod_cast hs2
     omega
   · have h1 : ((((x.1 : ℕ) : ℤ) - t * ((x.2 : ℕ) : ℤ) : ℤ) : ZMod p)
@@ -169,11 +163,11 @@ variable {p : ℕ} [hp : Fact p.Prime]
 lemma rep2 (h : ∃ t : ZMod p, t ^ 2 = ((-2 : ℤ) : ZMod p)) :
     ∃ a b : ℤ, (p : ℤ) = a ^ 2 + 2 * b ^ 2 := by
   obtain ⟨a, b, hne, ha, hb, k, hk⟩ := thue_form (p := p) 2 (by simpa using h)
-  have hppos : (0 : ℤ) < p := by exact_mod_cast hp.out.pos
+  have hppos : (0 : ℤ) < p := by grind
   have hpos : 0 < a ^ 2 + 2 * b ^ 2 := by
     rcases hne with h0 | h0
-    · have := sq_nonneg b; have := pow_pos (abs_pos.mpr h0) 2; rw [sq_abs] at this; linarith
-    · have := sq_nonneg a; have := pow_pos (abs_pos.mpr h0) 2; rw [sq_abs] at this; linarith
+    · positivity
+    · positivity
   have hk1 : 0 < k := by nlinarith
   have hk3 : k < 3 := by nlinarith
   have hk12 : k = 1 ∨ k = 2 := by omega
@@ -185,14 +179,14 @@ lemma rep2 (h : ∃ t : ZMod p, t ^ 2 = ((-2 : ℤ) : ZMod p)) :
 lemma rep3 (hp2 : p ≠ 2) (h : ∃ t : ZMod p, t ^ 2 = ((-3 : ℤ) : ZMod p)) :
     ∃ c d : ℤ, (p : ℤ) = c ^ 2 + 3 * d ^ 2 := by
   obtain ⟨a, b, hne, ha, hb, k, hk⟩ := thue_form (p := p) 3 (by simpa using h)
-  have hppos : (0 : ℤ) < p := by exact_mod_cast hp.out.pos
+  have hppos : (0 : ℤ) < p := by grind
   have hpodd : (p : ℤ) % 2 = 1 := by
     have := hp.out.eq_two_or_odd
     omega
   have hpos : 0 < a ^ 2 + 3 * b ^ 2 := by
     rcases hne with h0 | h0
-    · have := sq_nonneg b; have := pow_pos (abs_pos.mpr h0) 2; rw [sq_abs] at this; linarith
-    · have := sq_nonneg a; have := pow_pos (abs_pos.mpr h0) 2; rw [sq_abs] at this; linarith
+    · positivity
+    · positivity
   have hk1 : 0 < k := by nlinarith
   have hk4 : k < 4 := by nlinarith
   have hk123 : k = 1 ∨ k = 2 ∨ k = 3 := by omega
@@ -207,11 +201,7 @@ lemma rep3 (hp2 : p ≠ 2) (h : ∃ t : ZMod p, t ^ 2 = ((-3 : ℤ) : ZMod p)) :
 
 lemma not_sq6 (a b : ℤ) (h : a ^ 2 = 6 * b ^ 2) : b = 0 := by
   by_contra hb
-  have hirr : Irrational (√(6 : ℕ)) := by
-    rw [irrational_sqrt_natCast_iff]
-    rintro ⟨r, hr⟩
-    have : r < 3 := by nlinarith
-    interval_cases r <;> omega
+  have hirr : Irrational (√(6 : ℕ)) := by norm_num
   apply hirr
   have hbR : (b : ℝ) ≠ 0 := by exact_mod_cast hb
   have h1 : ((a : ℝ) / b) ^ 2 = ((6 : ℕ) : ℝ) := by
@@ -227,17 +217,14 @@ lemma not_sq6 (a b : ℤ) (h : a ^ 2 = 6 * b ^ 2) : b = 0 := by
 lemma rep6 (hp3 : (p : ℤ) % 3 = 1) (h : ∃ t : ZMod p, t ^ 2 = ((6 : ℤ) : ZMod p)) :
     ∃ u v : ℤ, (p : ℤ) = u ^ 2 - 6 * v ^ 2 := by
   obtain ⟨a, b, hne, ha, hb, k, hk⟩ := thue_form (p := p) (-6) (by simpa using h)
-  have hppos : (0 : ℤ) < p := by exact_mod_cast hp.out.pos
+  have hppos : (0 : ℤ) < p := by omega
   have hk1 : k < 1 := by nlinarith [sq_nonneg b]
   have hk6 : -6 < k := by nlinarith [sq_nonneg a]
   have hk0 : k ≠ 0 := by
     rintro rfl
     have hb0 : b = 0 := not_sq6 a b (by linarith)
     rcases hne with h0 | h0
-    · apply h0
-      rw [hb0] at hk
-      have : a ^ 2 = 0 := by linarith
-      exact pow_eq_zero_iff (by norm_num) |>.mp this
+    · simp_all
     · exact h0 hb0
   have hcases : k = -1 ∨ k = -2 ∨ k = -3 ∨ k = -4 ∨ k = -5 := by omega
   rcases hcases with rfl | rfl | rfl | rfl | rfl
@@ -259,9 +246,7 @@ lemma rep6 (hp3 : (p : ℤ) % 3 = 1) (h : ∃ t : ZMod p, t ^ 2 = ((6 : ℤ) : Z
     have := sq_mod3 c
     omega
   · have h5 : (5 : ℤ) ∣ (a - b) * (a + b) := ⟨b ^ 2 - p, by nlinarith⟩
-    have hp5 : Prime (5 : ℤ) := by
-      rw [Int.prime_iff_natAbs_prime]
-      norm_num
+    have hp5 : Prime (5 : ℤ) := by norm_num
     rcases hp5.dvd_or_dvd h5 with ⟨c, hc⟩ | ⟨c, hc⟩
     · have ha' : a = b + 5 * c := by linarith
       subst ha'
@@ -315,7 +300,7 @@ theorem result (p : ℕ) (hp : p.Prime) :
         refine ⟨s * r / 2, ?_⟩
         push_cast at hs ⊢
         field_simp
-        have hr2 : r ^ 2 = -2 := by rw [pow_two]; exact hr.symm
+        have hr2 : r ^ 2 = -2 := by grind
         rw [hs, hr2]
         ring
       exact ⟨rep2 h2, rep3 hp2 h3'⟩

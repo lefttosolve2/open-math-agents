@@ -31,18 +31,14 @@ private theorem board_bounds (i : ℕ) :
     have hbj := hbound j (by omega) (by omega)
     simp only [board, Nat.cast_succ]
     refine ⟨?_, ?_, ?_⟩
-    · intro x hx
-      simp [show x ≠ (i : ℤ) by omega,
-        show x ≠ jump (board i) i by change x ≠ j; omega, hfixed x (by omega)]
-    · intro x hx hx'
-      have hbx := hbound x hx hx'
-      split_ifs <;> omega
+    · grind
+    · grind
     · split_ifs <;> omega
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a241671.main := by
   rintro (_ | (_ | i)) hk hz
   · omega
-  · exact False.elim ((by decide : a065806 1 ≠ 0) hz)
+  · tauto
   · change jump (board (i + 1)) ((i : ℤ) + 1) + 1 = 0 at hz
     change jump (board i) (i : ℤ) + 1 = (↑(i + 2) : ℤ)
     push_cast

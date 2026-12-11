@@ -19,12 +19,8 @@ private lemma truncKernel_eq_of_ne (n : ℕ) {x y : Plane} (h : x ≠ y) :
   change (max (-(n : ℝ) : EReal) ((Real.log (dist x y) / (2 * Real.pi) : ℝ) : EReal)).toReal =
     max (-(n : ℝ)) (Real.log (dist x y) / (2 * Real.pi))
   rcases le_total (-(n : ℝ)) (Real.log (dist x y) / (2 * Real.pi)) with hle | hle
-  · have hcoe : (-(n : ℝ) : EReal) ≤ ((Real.log (dist x y) / (2 * Real.pi) : ℝ) : EReal) :=
-      EReal.coe_le_coe_iff.mpr hle
-    rw [max_eq_right hcoe, max_eq_right hle, EReal.toReal_coe]
-  · have hcoe : ((Real.log (dist x y) / (2 * Real.pi) : ℝ) : EReal) ≤ (-(n : ℝ) : EReal) :=
-      EReal.coe_le_coe_iff.mpr hle
-    rw [max_eq_left hcoe, max_eq_left hle, ← EReal.coe_neg, EReal.toReal_coe]
+  · rfl
+  · rfl
 
 private lemma continuous_truncKernel (n : ℕ) :
     Continuous (fun p : Plane × Plane => truncKernel n p.1 p.2) := by
@@ -79,9 +75,7 @@ private lemma continuous_truncPotential (μ : Measure Plane) [IsLocallyFiniteMea
   rw [continuous_iff_continuousAt]
   intro x₀
   let R : ℝ := 1 + dist x₀ c + r
-  have hR : 0 < R := by
-    have : 0 ≤ dist x₀ c := dist_nonneg
-    linarith
+  have hR : 0 < R := by positivity
   let C : ℝ := max (n : ℝ) |Real.log R / (2 * Real.pi)|
   have hmeas_lt : μ (ball c r) < ⊤ := isBounded_ball.measure_lt_top
   have : IsFiniteMeasure (μ.restrict (ball c r)) := ⟨by simpa using hmeas_lt⟩
@@ -97,9 +91,9 @@ private lemma continuous_truncPotential (μ : Measure Plane) [IsLocallyFiniteMea
       by_cases hxy : x = y
       · rw [truncKernel_eq_of_eq n hxy]; linarith
       · rw [truncKernel_eq_of_ne n hxy]
-        linarith [le_max_left (-(n : ℝ)) (Real.log (dist x y) / (2 * Real.pi))]
+        grind
     have hhigh : truncKernel n x y ≤ C := by
-      have hCn : -(n : ℝ) ≤ C := by linarith [le_max_left (n : ℝ) |Real.log R / (2 * Real.pi)|]
+      have hCn : -(n : ℝ) ≤ C := by grind
       have hClog : Real.log R / (2 * Real.pi) ≤ C :=
         (le_abs_self _).trans (le_max_right _ _)
       by_cases hxy : x = y

@@ -27,11 +27,7 @@ lemma cubicNorm_int_zero (a b c : ℤ) (h : cubicNorm a b c = 0) :
   induction k using Nat.strong_induction_on generalizing a b c with
   | h k ih =>
     by_cases hk0 : k = 0
-    · subst k
-      have ha : a.natAbs = 0 := by omega
-      have hb : b.natAbs = 0 := by omega
-      have hc : c.natAbs = 0 := by omega
-      simpa using And.intro ha (And.intro hb hc)
+    · omega
     have hz : cubicNorm (a : ZMod 2) (b : ZMod 2) (c : ZMod 2) = 0 := by
       have hm := congrArg (fun z : ℤ => (z : ZMod 2)) h
       simpa [cubicNorm] using hm
@@ -56,12 +52,11 @@ def evalQuadratic (t a b c : ℝ) : ℝ := a + b * t + c * t ^ 2
 lemma cubicNorm_eq (t : ℝ) (ht : t ^ 3 = 3 * t - 1) (a b c : ℝ) :
     evalQuadratic t a b c * evalQuadratic (t ^ 2 - 2) a b c *
       evalQuadratic (2 - t - t ^ 2) a b c = cubicNorm a b c := by
-  have ht4 : t ^ 4 = 3 * t ^ 2 - t := by linear_combination t * ht
-  have ht5 : t ^ 5 = 9 * t - 3 - t ^ 2 := by linear_combination t ^ 2 * ht + 3 * ht
-  have ht6 : t ^ 6 = 9 * t ^ 2 - 6 * t + 1 := by
-    linear_combination (t ^ 3 + 3 * t - 1) * ht
+  have ht4 : t ^ 4 = 3 * t ^ 2 - t := by grind
+  have ht5 : t ^ 5 = 9 * t - 3 - t ^ 2 := by grind
+  have ht6 : t ^ 6 = 9 * t ^ 2 - 6 * t + 1 := by grind
   have hu : (t ^ 2 - 2) ^ 2 = 4 - t - t ^ 2 := by linear_combination ht4
-  have hv : (2 - t - t ^ 2) ^ 2 = 2 + t := by linear_combination ht4 + 2 * ht
+  have hv : (2 - t - t ^ 2) ^ 2 = 2 + t := by grind
   unfold evalQuadratic cubicNorm
   rw [hu, hv]
   ring_nf
@@ -73,8 +68,7 @@ lemma floor_error (z : ℝ) : |(⌊z⌋ : ℝ) - z| ≤ 1 := by
   rw [abs_le]
   constructor <;> linarith [Int.floor_le z, Int.lt_floor_add_one z]
 
-lemma abs_sub_bound (x y : ℝ) : |x - y| ≤ |x| + |y| := by
-  simpa only [sub_eq_add_neg, abs_neg] using abs_add_le x (-y)
+lemma abs_sub_bound (x y : ℝ) : |x - y| ≤ |x| + |y| := by grind
 
 lemma cubic_root : ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ t ^ 3 = 3 * t - 1 := by
   let f (t : ℝ) := t ^ 3 - 3 * t + 1
@@ -94,7 +88,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_251647.main := by
   obtain ⟨t, ht0, ht1, ht⟩ := cubic_root
   let u := t ^ 2 - 2
   let v := 2 - t - t ^ 2
-  have ht_abs : |t| ≤ 2 := by rw [abs_of_nonneg ht0]; linarith
+  have ht_abs : |t| ≤ 2 := by grind
   have hu_abs : |u| ≤ 2 := by
     dsimp [u]
     rw [abs_le]
@@ -129,16 +123,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_251647.main := by
   have hpt (n : ℕ) : p t n = e t n := by rw [hp]; simp
   have hpu (n : ℕ) : p u n = e u n := by rw [hp]; simp
   refine ⟨15, fun n => 5 * p t n, fun n => 5 * p u n, by norm_num, ?_, ?_⟩
-  · intro n
-    simp only [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 5), hpt, hpu]
-    constructor <;> linarith [he t ht_abs n, he u hu_abs n]
+  · grind
   intro n m hnm
   have hnm_int : (n : ℤ) ≠ (m : ℤ) := by exact_mod_cast hnm
   have hd : (1 : ℝ) ≤ |(n : ℝ) - (m : ℝ)| := by
-    have hi : (1 : ℤ) ≤ |(n : ℤ) - (m : ℤ)| := by
-      have hne := sub_ne_zero.mpr hnm_int
-      have hpos := abs_pos.mpr hne
-      omega
+    have hi : (1 : ℤ) ≤ |(n : ℤ) - (m : ℤ)| := by grind
     exact_mod_cast hi
   have hnorm :
       1 ≤ |p t n - p t m| * |p u n - p u m| * |p v n - p v m| := by
@@ -183,7 +172,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_251647.main := by
     1 ≤ |p t n - p t m| * |p u n - p u m| * |p v n - p v m| := hnorm
     _ ≤ |p t n - p t m| * |p u n - p u m| * (25 * |(n : ℝ) - (m : ℝ)|) := by
       gcongr
-      exact hz.trans (by linarith)
+      grind
     _ = |5 * p t n - 5 * p t m| * |5 * p u n - 5 * p u m| * |(n : ℝ) - (m : ℝ)| := by
       rw [← mul_sub, ← mul_sub, abs_mul, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 5)]
       ring

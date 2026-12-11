@@ -5,18 +5,17 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2204_04976.main := by
   have odd2 : ∀ m a : ℕ, Nat.Coprime m a → m = a + 2 → Odd m := by
     intro m a g h
     by_contra hne
-    have h1 : 2 ∣ m := by rcases Nat.even_or_odd m with he | ho; exact even_iff_two_dvd.1 he; exact absurd ho hne
+    have h1 : 2 ∣ m := by grind
     have h2 : 2 ∣ a := by omega
     have := Nat.dvd_gcd h1 h2
     rw [g] at this
     omega
   rcases h₁ with ⟨rfl, rfl⟩ | ⟨hm1, ha1, ha1'⟩ <;> rcases h₂ with ⟨rfl, rfl⟩ | ⟨hm2, ha2, ha2'⟩
-  · have : c = 4 := by simp at hδ; omega
-    exact ⟨⟨1, by omega⟩, fun _ _ => this, fun _ h => by omega, fun h => by omega⟩
+  · grind
   · have hc2 : c = 2 := by
       by_contra hne
       simp at hδ
-      have hc1 : c ≠ 1 := by rintro rfl; simp at hδ; omega
+      have hc1 : c ≠ 1 := by grind
       have : (3 : ℤ) ≤ c := by omega
       have h3 : (3 : ℤ) * m₂ ≤ c * m₂ := mul_le_mul_of_nonneg_right this (by positivity)
       have : (2 : ℤ) ≤ m₂ := by omega

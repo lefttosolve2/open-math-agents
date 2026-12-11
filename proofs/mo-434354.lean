@@ -30,14 +30,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_434354.main := by
       have low := (hls i).1
       change c * f u - 2*b*(k i : ℝ) < b at up
       change -b ≤ c * f s - 2*b*(k i : ℝ) at low
-      have hkpos : 0 < (k i : ℝ) := by by_contra! h; nlinarith [mul_nonpos_of_nonneg_of_nonpos hb.le h]
+      have hkpos : 0 < (k i : ℝ) := by simp_all
       have hki : 0 < k i := by exact_mod_cast hkpos
       have hk1 : (1:ℝ) ≤ k i := by exact_mod_cast (show 1 ≤ k i by omega)
       nlinarith [mul_lt_mul_of_pos_left hlt hc, mul_nonneg hb.le (sub_nonneg.mpr hk1)]
     rcases lt_trichotomy (f x) (f y) with h|h|h
-    · exact (sep y x hoy hox (outside.trans h) h).elim
+    · grind
     · exact h
-    · exact (sep x y hox hoy outside h).elim
+    · grind
   have hnot := hx.2
   change ¬ ∀ i, |x i| ≤ a at hnot
   push_neg at hnot
@@ -65,6 +65,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_434354.main := by
          _ ≤ _ := by rw [abs_mul, abs_of_pos he]; exact add_le_add (gb z hz) (mul_le_mul_of_nonneg_left (hz j) he.le)) (by
     rw [hf]; nlinarith [mul_nonneg he.le (abs_nonneg (x j)), mul_nonneg he.le (show 0 ≤ |x j| + x j by linarith [neg_abs_le (x j)]), mul_pos he ha])
   rw [hf,hf,eqg] at eqf
-  have hh : x j = y j := by nlinarith [mul_eq_zero.mp (show e*(x j-y j)=0 by linarith) |>.resolve_left he.ne']
+  have hh : x j = y j := by grind
   change (v j : ℝ) = (w j : ℝ) at hh
   exact_mod_cast hh

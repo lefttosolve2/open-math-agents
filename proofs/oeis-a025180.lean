@@ -86,15 +86,15 @@ theorem mem_Y_succ (k L : ℕ) (h y : ℤ) (s : Fin (L + 2) → ℤ) :
   · rintro ⟨h0, hN, h1, h2⟩
     refine ⟨s ⟨L, by omega⟩, fun i => s ⟨i.val, by omega⟩, ⟨?_, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩
     · intro i hi; exact h0 _ hi
-    · intro i hi; exact congrArg s (Fin.ext (by simp at hi ⊢; omega))
+    · grind
     · intro i j hij hj; exact h1 _ _ hij hj
     · intro i j hij hj; exact h2 _ _ hij hj
     · intro hk
       have e := h1 ⟨L, by omega⟩ ⟨L + 1, by omega⟩ rfl hk
-      rwa [hN ⟨L + 1, by omega⟩ (by simp)] at e
+      grind
     · intro hk
       have e := h2 ⟨L, by omega⟩ ⟨L + 1, by omega⟩ rfl hk
-      rwa [hN ⟨L + 1, by omega⟩ (by simp)] at e
+      grind
     · funext i
       by_cases hi : i.val < L + 1
       · simp [zext, hi]
@@ -102,22 +102,20 @@ theorem mem_Y_succ (k L : ℕ) (h y : ℤ) (s : Fin (L + 2) → ℤ) :
         exact (hN i (by omega)).symm
   · rintro ⟨z, t, ⟨h0, hN, h1, h2⟩, hz1, hz2, rfl⟩
     refine ⟨?_, ?_, ?_, ?_⟩
-    · intro i hi
-      simp only [zext, show i.val < L + 1 by omega, dite_true]
-      exact h0 _ hi
+    · aesop
     · intro i hi
       simp only [zext, show ¬ i.val < L + 1 by omega, dite_false]
     · intro i j hij hj
       by_cases hjl : j.val < L + 1
       · simp only [zext, hjl, show i.val < L + 1 by omega, dite_true]
-        exact h1 ⟨i.val, by omega⟩ ⟨j.val, hjl⟩ hij hj
+        grind
       · simp only [zext, hjl, show i.val < L + 1 by omega, dite_true, dite_false]
         rw [hN ⟨i.val, by omega⟩ (by simp; omega)]
         exact hz1 (by omega)
     · intro i j hij hj
       by_cases hjl : j.val < L + 1
       · simp only [zext, hjl, show i.val < L + 1 by omega, dite_true]
-        exact h2 ⟨i.val, by omega⟩ ⟨j.val, hjl⟩ hij hj
+        grind
       · simp only [zext, hjl, show i.val < L + 1 by omega, dite_true, dite_false]
         rw [hN ⟨i.val, by omega⟩ (by simp; omega)]
         exact hz2 (by omega)
@@ -141,17 +139,8 @@ theorem yc_free (k L : ℕ) (h y : ℤ) (hk : k < L + 1) :
     ext s
     rw [mem_Y_succ]
     constructor
-    · rintro ⟨z, t, ht, -, hz, rfl⟩
-      have hz' := hz hk
-      have : z = y - 1 ∨ z = y ∨ z = y + 1 := by rw [abs_le] at hz'; omega
-      rcases this with rfl | rfl | rfl
-      · exact Or.inl (Or.inl ⟨t, ht, rfl⟩)
-      · exact Or.inl (Or.inr ⟨t, ht, rfl⟩)
-      · exact Or.inr ⟨t, ht, rfl⟩
-    · rintro ((⟨t, ht, rfl⟩ | ⟨t, ht, rfl⟩) | ⟨t, ht, rfl⟩)
-      · exact ⟨y - 1, t, ht, fun h' => absurd h' (by omega), fun _ => by rw [abs_le]; omega, rfl⟩
-      · exact ⟨y, t, ht, fun h' => absurd h' (by omega), fun _ => by rw [abs_le]; omega, rfl⟩
-      · exact ⟨y + 1, t, ht, fun h' => absurd h' (by omega), fun _ => by rw [abs_le]; omega, rfl⟩
+    · grind
+    · grind
   rw [show L + 1 + 1 = L + 2 by ring, eq,
     Set.ncard_union_eq (Set.disjoint_union_left.2
       ⟨zdisj k L h y _ _ (by omega), zdisj k L h y _ _ (by omega)⟩)
@@ -169,17 +158,8 @@ theorem yc_strict (k L : ℕ) (h y : ℤ) (hk : L + 1 ≤ k) :
     ext s
     rw [mem_Y_succ]
     constructor
-    · rintro ⟨z, t, ht, hz, -, rfl⟩
-      have hz' := hz hk
-      have : z = y - 1 ∨ z = y + 1 := by rw [abs_eq (by norm_num)] at hz'; omega
-      rcases this with rfl | rfl
-      · exact Or.inl ⟨t, ht, rfl⟩
-      · exact Or.inr ⟨t, ht, rfl⟩
-    · rintro (⟨t, ht, rfl⟩ | ⟨t, ht, rfl⟩)
-      · exact ⟨y - 1, t, ht, fun _ => by rw [abs_eq (by norm_num)]; omega,
-          fun h' => absurd h' (by omega), rfl⟩
-      · exact ⟨y + 1, t, ht, fun _ => by rw [abs_eq (by norm_num)]; omega,
-          fun h' => absurd h' (by omega), rfl⟩
+    · grind
+    · grind
   rw [show L + 1 + 1 = L + 2 by ring, eq,
     Set.ncard_union_eq (zdisj k L h y _ _ (by omega)) ((Y_finite _ _ _ _).image _)
       ((Y_finite _ _ _ _).image _),
@@ -205,8 +185,7 @@ theorem T_deriv : ∀ (M : ℕ) (j : ℤ),
     (j - 1) * T M (j - 1) + j * T M j + (j + 1) * T M (j + 1) = M * (T M (j - 1) - T M (j + 1))
   | 0, j => by
     simp only [T, Nat.cast_zero, zero_mul]
-    by_cases h1 : j - 1 = 0 <;> by_cases h2 : j = 0 <;> by_cases h3 : j + 1 = 0 <;>
-      simp [h1, h2, h3] <;> omega
+    grind
   | M + 1, j => by
     have h1 := T_deriv M (j - 1)
     have h2 := T_deriv M j
@@ -216,7 +195,7 @@ theorem T_deriv : ∀ (M : ℕ) (j : ℤ),
     have s3 := T_succ M (j + 1)
     simp only [sub_add_cancel, add_sub_cancel_right] at h1 h3 s1 s3
     push_cast
-    linear_combination h1 + h2 + h3 + (-(M : ℤ) + j - 2) * s1 + j * s2 + ((M : ℤ) + j + 2) * s3
+    grind
 
 /-- One strict step, then free steps: `yc 1 (L+1) 0 y = T L (y-1) + T L (y+1)`. -/
 theorem yc1 : ∀ (L : ℕ) (y : ℤ), (yc 1 (L + 1) 0 y : ℤ) = T L (y - 1) + T L (y + 1) := by
@@ -236,13 +215,7 @@ theorem yc1 : ∀ (L : ℕ) (y : ℤ), (yc 1 (L + 1) 0 y : ℤ) = T L (y - 1) + 
     ring_nf
 
 theorem a_closed (L : ℕ) : a (L + 1) = T L 1 + T L 3 := by
-  have hw : walks (L + 1) = Y 1 (L + 1 + 1) 0 2 := by
-    ext s
-    constructor
-    · rintro ⟨h0, hN, h1, h2⟩
-      exact ⟨h0, fun i hi => hN i (by omega), h1, h2⟩
-    · rintro ⟨h0, hN, h1, h2⟩
-      exact ⟨h0, fun i hi => hN i (by omega), h1, h2⟩
+  have hw : walks (L + 1) = Y 1 (L + 1 + 1) 0 2 := by rfl
   unfold a
   rw [hw]
   have := yc1 L 2

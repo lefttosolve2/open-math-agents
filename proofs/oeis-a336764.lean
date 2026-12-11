@@ -25,7 +25,7 @@ private theorem row_symbols {N : ℕ} {L : Fin N → Fin N → Fin N} (h : IsLat
   apply eq_of_subset_of_card_le
   · intro x hx
     obtain ⟨j, hj, rfl⟩ := mem_image.mp hx
-    exact mem_image.mpr ⟨(i,j), mem_product.mpr ⟨hi,hj⟩, rfl⟩
+    aesop
   · rw [card_image_of_injective _ (h.1 i), (mem_squares.mp hp).2.1,
       (mem_squares.mp hp).2.2]
 
@@ -36,7 +36,7 @@ private theorem col_symbols {N : ℕ} {L : Fin N → Fin N → Fin N} (h : IsLat
   apply eq_of_subset_of_card_le
   · intro x hx
     obtain ⟨i, hi, rfl⟩ := mem_image.mp hx
-    exact mem_image.mpr ⟨(i,j), mem_product.mpr ⟨hi,hj⟩, rfl⟩
+    aesop
   · rw [card_image_of_injective _ (h.2 j), (mem_squares.mp hp).1,
       (mem_squares.mp hp).2.2]
 
@@ -57,20 +57,18 @@ private theorem three_orbit {α : Type*} [DecidableEq α] {s : Finset α} {f : �
       symm
       apply eq_of_subset_of_card_le
       · simp [insert_subset, hi, hfi, hz]
-      · obtain ⟨hzi, hzf⟩ : z ≠ i ∧ z ≠ f i := by simpa using hz'
-        rw [hs, card_eq_three.mpr ⟨i, f i, z, Ne.symm (hn i), hzi.symm, hzf.symm, rfl⟩]
+      · grind
     have hzmem := hc z hz
     rw [hsz] at hzmem
     simp only [mem_insert, mem_singleton] at hzmem
     rcases hzmem with hzmem | hzmem | hzmem
-    · exact hz' (by simp [hf (hzmem.trans he.symm)])
+    · grind
     · exact hz' (by simp [hf hzmem])
     · exact hn z hzmem
   symm
   apply eq_of_subset_of_card_le
-  · simp [insert_subset, hi, hfi, hffi]
-  · rw [hs, card_eq_three.mpr
-      ⟨i, f i, f (f i), (hn i).symm, h₂.symm, (hn (f i)).symm, rfl⟩]
+  · grind
+  · grind
 
 /-- Reading one column and matching its symbols in the other gives a fixed-point-free
 permutation. The orbit through the specified row determines all three rows. -/
@@ -185,9 +183,9 @@ private theorem addition_saturates (n : ℕ) :
   have hL : IsLatin L := by
     constructor
     · intro i x y h
-      exact e.injective (add_left_cancel (e.symm.injective h))
+      aesop
     · intro j x y h
-      exact e.injective (add_right_cancel (e.symm.injective h))
+      aesop
   have onto (t) (ht : t ∈ slots (univ : Finset (Fin (3 ^ n))) univ) :
       ∃ z, ∃ _ : z ∈ incidences L, z.2 = t := by
     rcases t with ⟨i, j, k⟩
@@ -201,7 +199,7 @@ private theorem addition_saturates (n : ℕ) :
       rw [card_image_of_injective]
       · simp [ZMod.card]
       · intro c c' he
-        exact smul_left_injective (ZMod 3) hd (add_left_cancel (e.symm.injective he))
+        simp_all
     have lm (x : V) (c : ZMod 3) : e.symm (x + c • d) ∈ line x :=
       mem_image_of_mem _ (mem_univ c)
     let p := (line (e i), line (e j))
@@ -218,7 +216,7 @@ private theorem addition_saturates (n : ℕ) :
       have he : (e i + u • d) + (e j + v • d) = (e i + e j) + (u + v) • d := by
         rw [add_smul]
         abel
-      simpa only [L, Equiv.apply_symm_apply, he] using lm (e i + e j) (u + v)
+      aesop
     have hrow : p.2.image (L i) ⊆ s := by
       intro x hx
       obtain ⟨y, hy, rfl⟩ := mem_image.mp hx
@@ -273,4 +271,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a336764.main := by
   rw [hpow]
   change OMA.S_oeis_a336764.a (3 ^ (m + 1)) = _
   rw [pow_succ (3 : ℕ) m] at hlarge ⊢
-  nlinarith only [hsmall, hlarge]
+  grind

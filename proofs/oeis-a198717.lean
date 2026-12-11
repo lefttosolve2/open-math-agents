@@ -20,49 +20,32 @@ theorem ext_eq (L : ℕ) : ∀ n t a b, a < t+2 → b < t+2 → a ≠ b → exte
     simp only [extensions, gg]
     have s1 : ∑ y ∈ (range (t+2)).erase b, extensions L n t b y = ((t:ℤ)+1) * gg L n t := by
       rw [Finset.sum_congr rfl (g := fun _ => gg L n t)]
-      · rw [Finset.sum_const, Finset.card_erase_of_mem hbo]; simp
-      · intro y hy
-        simp only [mem_erase, mem_range] at hy
-        exact ih t b y hb hy.2 (Ne.symm hy.1)
+      · simp_all
+      · grind
     have s2 : ∑ x ∈ ((range (t+2)).erase a).erase b, ∑ y ∈ ((range (t+2)).erase b).erase x, extensions L n t x y
         = (t:ℤ) * t * gg L n t := by
       rw [Finset.sum_congr rfl (g := fun _ => (t:ℤ) * gg L n t)]
       · rw [Finset.sum_const, Finset.card_erase_of_mem, Finset.card_erase_of_mem hao]
         · simp; ring
-        · simp [mem_erase, mem_range, hb, Ne.symm hab]
+        · grind
       · intro x hx
         simp only [mem_erase, mem_range] at hx
         rw [Finset.sum_congr rfl (g := fun _ => gg L n t)]
-        · rw [Finset.sum_const, Finset.card_erase_of_mem, Finset.card_erase_of_mem hbo]
-          · simp
-          · simp [mem_erase, mem_range, hx.2.2, hx.1]
-        · intro y hy
-          simp only [mem_erase, mem_range] at hy
-          exact ih t x y hx.2.2 hy.2.2 (Ne.symm hy.1)
+        · simp_all
+        · grind
     have s3 : ∑ y ∈ (range (t+2)).erase b, extensions L n (t+1) (t+2) y = ((t:ℤ)+1) * gg L n (t+1) := by
       rw [Finset.sum_congr rfl (g := fun _ => gg L n (t+1))]
-      · rw [Finset.sum_const, Finset.card_erase_of_mem hbo]; simp
-      · intro y hy
-        simp only [mem_erase, mem_range] at hy
-        exact ih (t+1) (t+2) y (by omega) (by omega) (by omega)
+      · simp_all
+      · grind
     have s4 : ∑ x ∈ (range (t+2)).erase a, extensions L n (t+1) x (t+2) = ((t:ℤ)+1) * gg L n (t+1) := by
       rw [Finset.sum_congr rfl (g := fun _ => gg L n (t+1))]
-      · rw [Finset.sum_const, Finset.card_erase_of_mem hao]; simp
-      · intro x hx
-        simp only [mem_erase, mem_range] at hx
-        exact ih (t+1) x (t+2) (by omega) (by omega) (by omega)
+      · simp_all
+      · grind
     have s5 : ∀ c : ℤ, True := fun _ => trivial
     rw [s1, s2]
     by_cases h1 : t+2 < L
-    · by_cases h2 : t+3 < L
-      · simp only [h1, h2, if_true, s3, s4]
-        rw [ih (t+2) (t+2) (t+3) (by omega) (by omega) (by omega)]
-        ring
-      · simp only [h1, h2, if_true, if_false, s3, s4]
-        ring
-    · have h2 : ¬ t+3 < L := by omega
-      simp only [h1, h2, if_false]
-      ring
+    · grind
+    · grind
 
 theorem gg_closed : ∀ n : ℕ,
 120 * gg 7 n 0 = 44 * 1^n + 45 * 3^n + 20 * 7^n + 10 * 13^n + 1 * 31^n ∧
@@ -96,19 +79,19 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a198717.main := by
     linarith
   refine ⟨hs, ?_⟩
   have s0 : OMA.S_oeis_a198717.sequence 0 = 0 := rfl
-  have s1 : OMA.S_oeis_a198717.sequence 1 = 1 := by have := hs 0; norm_num at this; omega
-  have s2 : OMA.S_oeis_a198717.sequence 2 = 4 := by have := hs 1; norm_num at this; omega
-  have s3 : OMA.S_oeis_a198717.sequence 3 = 34 := by have := hs 2; norm_num at this; omega
-  have s4 : OMA.S_oeis_a198717.sequence 4 = 499 := by have := hs 3; norm_num at this; omega
-  have s5 : OMA.S_oeis_a198717.sequence 5 = 10507 := by have := hs 4; norm_num at this; omega
+  have s1 : OMA.S_oeis_a198717.sequence 1 = 1 := by rfl
+  have s2 : OMA.S_oeis_a198717.sequence 2 = 4 := by rfl
+  have s3 : OMA.S_oeis_a198717.sequence 3 = 34 := by rfl
+  have s4 : OMA.S_oeis_a198717.sequence 4 = 499 := by rfl
+  have s5 : OMA.S_oeis_a198717.sequence 5 = 10507 := by rfl
   intro n
   rcases n with _ | _ | _ | _ | _ | _ | n
   · simp [delayed, numerator, s0]
   · simp [delayed, numerator, s0, s1]
-  · simp [delayed, numerator, s0, s1, s2]
-  · simp [delayed, numerator, s0, s1, s2, s3]
-  · simp [delayed, numerator, s0, s1, s2, s3, s4]
-  · simp [delayed, numerator, s0, s1, s2, s3, s4, s5]
+  · rfl
+  · rfl
+  · rfl
+  · rfl
   · simp only [delayed, numerator]
     have e : ∀ d, d ≤ 5 → d ≤ n + 6 := by intro d h; omega
     simp only [e 0 (by omega), e 1 (by omega), e 2 (by omega), e 3 (by omega), e 4 (by omega), e 5 (by omega), if_true]
@@ -125,10 +108,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a198717.main := by
     have e4 : n + 6 - 4 = (n+1)+1 := by omega
     have e5 : n + 6 - 5 = n+1 := by omega
     rw [e0, e1, e2, e3, e4, e5]
-    have hz : (if n + 6 = 1 then (1:ℤ) else if n + 6 = 2 then -51 else if n + 6 = 3 then 732 else if n + 6 = 4 then -3517 else if n + 6 = 5 then 4419 else 0) = 0 := by
-      rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+    have hz : (if n + 6 = 1 then (1:ℤ) else if n + 6 = 2 then -51 else if n + 6 = 3 then 732 else if n + 6 = 4 then -3517 else if n + 6 = 5 then 4419 else 0) = 0 := by rfl
     rw [hz]
-    have : 120 * (OMA.S_oeis_a198717.sequence (n+5+1) - 55 * OMA.S_oeis_a198717.sequence (n+4+1) + 918 * OMA.S_oeis_a198717.sequence (n+3+1) - 5818 * OMA.S_oeis_a198717.sequence (n+2+1) + 13417 * OMA.S_oeis_a198717.sequence (n+1+1) - 8463 * OMA.S_oeis_a198717.sequence (n+1)) = 120 * 0 := by
-      simp only [pow_succ] at h5 h4 h3 h2 h1 h0
-      linarith
+    have : 120 * (OMA.S_oeis_a198717.sequence (n+5+1) - 55 * OMA.S_oeis_a198717.sequence (n+4+1) + 918 * OMA.S_oeis_a198717.sequence (n+3+1) - 5818 * OMA.S_oeis_a198717.sequence (n+2+1) + 13417 * OMA.S_oeis_a198717.sequence (n+1+1) - 8463 * OMA.S_oeis_a198717.sequence (n+1)) = 120 * 0 := by grind
     omega
