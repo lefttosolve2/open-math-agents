@@ -1,0 +1,19 @@
+{
+  "id": "mse2637583-taylor-error-comparison",
+  "title": "Does normalized radius order Taylor truncation errors?",
+  "statement": "Let $f$ be analytic on an open subset of the real or complex numbers. Let $p,q$ be centers with Taylor radii $r_p,r_q$, and let $x$ lie in both convergence balls. Write $E_p(n)$ and $E_q(n)$ for the absolute errors of the degree-$n$ Taylor polynomials at $x$. Does $|x-p|/r_p\\lt |x-q|/r_q$ imply $E_p(n)=o(E_q(n))$?",
+  "why_open": "The source explicitly conjectures the little-o comparison for arbitrary analytic functions, based on experiments with the logarithm. It has no answers, and its comments discuss the radii without settling the comparison.",
+  "references": [
+    "https://math.stackexchange.com/questions/2637583"
+  ],
+  "fields": [
+    "Complex Analysis",
+    "Real Functions",
+    "Approximation"
+  ],
+  "authors": [
+    "Fallen Apart"
+  ],
+  "year": 2018,
+  "proposer": "JJYYY-JJY"
+}
