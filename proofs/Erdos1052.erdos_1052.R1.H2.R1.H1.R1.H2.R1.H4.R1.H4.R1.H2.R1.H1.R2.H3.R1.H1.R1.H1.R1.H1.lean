@@ -339,8 +339,6 @@ private theorem row_excludes {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     exact g.collide hp hs eq r.squaredPrime (known_prime qp) q2 q19 collision.1 collision.2
 
 private def heightRows : List Row := rows.filter (fun r => r.divisor=1)
-private def oddRows (h : ℕ) : List Row := rows.filter (fun r => r.height=h ∧ r.divisor≠1)
-private def oddFactors (h : ℕ) : List ℕ := (oddRows h).map Row.divisor
 
 /-- The exclusion holds for every binary exponent of the unitary-perfect number. -/
 theorem exclude {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -452,76 +450,6 @@ theorem necessary {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
   refine ⟨lift 18 (by decide),?_⟩
   have sub : ∀ k ∈ ([22,23,26,30,32,34,35,39,40,43,44] : List ℕ), k∈([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,22,23,26,30,32,34,35,39,40,43,44] : List ℕ) := by decide
   exact fun k hk => no k (sub k hk)
-
-
-
-private theorem combined_residue {e k d : ℕ} (high : e % (2*2^k)=2^k)
-    (odd : Odd d) (div : d∣e) : e % (2*(2^k*d))=2^k*d := by
-  let t := 2^k
-  have tpos : 0<t := by dsimp [t]; positivity
-  have dpos : 0<d := by obtain ⟨u,hu⟩ := odd; omega
-  obtain ⟨v,hv⟩ : ∃ v,e=t*(2*v+1) := ⟨e/(2*t),by
-    have hh := Nat.div_add_mod e (2*t)
-    change e%(2*t)=t at high
-    rw [high] at hh
-    linarith [hh]⟩
-  obtain ⟨w,hw⟩ := ((Nat.coprime_two_right.mpr odd).pow_right k).dvd_of_dvd_mul_left (hv ▸ div)
-  rcases Nat.even_or_odd w with ⟨u,hu⟩ | ⟨u,hu⟩
-  · have heven : 2*v+1=2*(d*u) := by rw [hw,hu]; ring
-    omega
-  · have eq : e=(2*(t*d))*u+t*d := by rw [hv,hw,hu]; ring
-    have more : t*d<2*(t*d) := by have := Nat.mul_pos tpos dpos; omega
-    change e % (2*(t*d))=t*d
-    rw [eq,Nat.mul_add_mod_self_left,Nat.mod_eq_of_lt more]
-
-
-theorem exclude_odd_factor {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
-    (unique : ∀ p, p.Prime ∧ p≠2 ∧ p^2∣n ↔ p=19)
-    {k d : ℕ} (hk : n.factorization 19 % (2*2^k)=2^k) (dm : d∈oddFactors k) :
-    ¬ d∣n.factorization 19 := by
-  intro div
-  obtain ⟨r,mem,rfl⟩ := List.mem_map.mp dm
-  obtain ⟨inRows,where_⟩ := List.mem_filter.mp mem
-  have rh : r.height=k := (of_decide_eq_true where_).1
-  subst k
-  have data := List.all_eq_true.mp verified r inRows
-  simp only [validRow,Bool.and_eq_true,decide_eq_true_eq] at data
-  exact row_excludes hn unique r inRows (combined_residue hk data.1.2 div)
-
-/-- The low residual heights and the high residual range are separated by two excluded heights. -/
-theorem bands {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
-    (unique : ∀ p, p.Prime ∧ p≠2 ∧ p^2∣n ↔ p=19)
-    :
-    (∃ k ∈ ([19,20,21] : List ℕ), n.factorization 19 % (2*2^k)=2^k) ∨
-    (16777216∣n.factorization 19 ∧ ∀ k ∈ ([26,30,32,34,35,39,40,43,44] : List ℕ), n.factorization 19 % (2*2^k)≠2^k) := by
-  let e := n.factorization 19
-  obtain ⟨dvd19,no⟩ := necessary hn unique
-  by_cases h19 : e%(2*2^19)=2^19
-  · exact Or.inl ⟨19,by decide,h19⟩
-  by_cases h20 : e%(2*2^20)=2^20
-  · exact Or.inl ⟨20,by decide,h20⟩
-  by_cases h21 : e%(2*2^21)=2^21
-  · exact Or.inl ⟨21,by decide,h21⟩
-  have d20 : 2^20∣e := twice_dvd (by decide : 0<(2^19 : ℕ)) dvd19 h19
-  have d21 : 2^21∣e := twice_dvd (by decide : 0<(2^20 : ℕ)) d20 h20
-  have d22 : 2^22∣e := twice_dvd (by decide : 0<(2^21 : ℕ)) d21 h21
-  have d23 : 2^23∣e := twice_dvd (by decide : 0<(2^22 : ℕ)) d22 (no 22 (by decide))
-  have d24 : 2^24∣e := twice_dvd (by decide : 0<(2^23 : ℕ)) d23 (no 23 (by decide))
-  refine Or.inr ⟨d24,?_⟩
-  have incl : ∀ k ∈ ([26,30,32,34,35,39,40,43,44] : List ℕ),k ∈ ([22,23,26,30,32,34,35,39,40,43,44] : List ℕ) := by decide
-  exact fun k hk => no k (incl k hk)
-
-
-/-- The three lists give the forbidden odd prime divisors at heights 19, 20 and 21. -/
-theorem low {n k : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
-    (unique : ∀ p, p.Prime ∧ p≠2 ∧ p^2∣n ↔ p=19)
-    (mem : k∈([19,20,21] : List ℕ)) (hk : n.factorization 19 % (2*2^k)=2^k) :
-    ∀ d ∈ (if k=19 then ([3,5,7,13,43,47,61,67,97,101,107,113,127,137,151,157,163,173,193,197] : List ℕ) else if k=20 then ([5,7,11,19,23,43,47,53,59,73,83,89,101,151,163,179,191,197] : List ℕ) else ([11,19,53,59,83,97,101,109,127,131,137,157,179,199] : List ℕ)), ¬d∣n.factorization 19 := by
-  intro d hd
-  apply exclude_odd_factor hn unique hk
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at mem
-  rcases mem with rfl|rfl|rfl <;> exact hd
-
 
 end Supplier19
 
