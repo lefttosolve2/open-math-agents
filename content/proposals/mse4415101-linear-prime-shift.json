@@ -1,0 +1,17 @@
+{
+  "id": "mse4415101-linear-prime-shift",
+  "title": "A linear prime-index shift separates integers by factor count",
+  "statement": "Let $p_i$ denote the $i$th prime, with $p_1=2$. For a nonnegative integer $k$, let $B_k(n)$ be the integer obtained by replacing every prime factor $p_j$ of $n$ by $p_{k+j}$, with multiplicity. Let $\\Omega(n)$ be the number of prime factors counted with multiplicity.\n\nDoes there exist a positive integer $C$ such that for every $i\\ge1$, every $k\\ge Ci$, and all $a,b\\in[2,p_i^2]\\cap\\mathbb N$, the implication that whenever $a$ has fewer prime factors than $b$, the shifted value $B_k(a)$ is strictly smaller than $B_k(b)$ holds? This is the linear-shift relaxation asked for in the source, in the form that allows at least the specified shift.",
+  "why_open": "The source explicitly asks whether a linear shift is sufficient and gives no posted answer. A comment mentions cubic and quadratic-logarithmic sufficient shifts. It leaves the linear shift unanswered. The proof uses an additive prime-index bound and a product inequality on the shifted factors.",
+  "references": [
+    "https://math.stackexchange.com/questions/4415101"
+  ],
+  "fields": [
+    "Number Theory"
+  ],
+  "authors": [
+    "Trevor"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2022
+}
