@@ -1,0 +1,20 @@
+{
+  "id": "walsh-gain-switching-projective-equivalence",
+  "title": "Switching and projective equivalence of affine gain functions",
+  "statement": "Let $G$ be a loopless oriented graph and let $\\psi,\\psi'$ be $(\\mathbb F^+\\rtimes\\mathbb F^\\times)$-gain functions over a field $\\mathbb F$. Suppose that their associated matroids coincide, and that the common matroid is 3-connected and has rank at least 3. Then their affine incidence matrices are projectively equivalent if and only if the gain functions are switching-and-scaling equivalent.",
+  "why_open": "Conjecture 5.8 of arXiv:2602.23066v1. The paper establishes the direction from switching and scaling to projective equivalence and asks for the converse for general affine gains.",
+  "references": [
+    "https://arxiv.org/html/2602.23066v1#S5",
+    "https://arxiv.org/abs/2602.23066v1"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Graph Theory",
+    "Linear Algebra"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Zach Walsh"
+  ],
+  "year": 2026
+}
