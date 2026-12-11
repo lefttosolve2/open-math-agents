@@ -86,9 +86,6 @@ theorem st_coeff (x : A k) (g : G k) : (st x).coeff g = x.coeff g⁻¹ := by
 
 theorem st_st (x : A k) : st (st x) = x := ext' fun g => by simp [st_coeff]
 
-theorem st_add (x y : A k) : st (x + y) = st x + st y :=
-  ext' fun g => by simp [st_coeff, coeff_add']
-
 theorem st_smul (c : ℚ) (x : A k) : st (c • x) = c • st x :=
   ext' fun g => by simp [st_coeff, coeff_smul']
 
@@ -104,37 +101,10 @@ theorem st_mul (x y : A k) : st (x * y) = st y * st x := by
   rw [mul_comm]
   congr 2 <;> group
 
-theorem st_one : st (1 : A k) = 1 := ext' fun g => by
-  rw [st_coeff, coeff_one', coeff_one']
-  simp [inv_eq_one]
-
 theorem st_finsum {ι : Type*} (s : Finset ι) (f : ι → A k) :
     st (∑ i ∈ s, f i) = ∑ i ∈ s, st (f i) := ext' fun g => by
   rw [st_coeff, coeff_finsum, coeff_finsum]
   simp [st_coeff]
-
-theorem st_single (g : G k) (c : ℚ) :
-    st (MonoidAlgebra.single g c : A k) = MonoidAlgebra.single g⁻¹ c := ext' fun h => by
-  rw [st_coeff, coeff_single', coeff_single']
-  by_cases hgh : g = h⁻¹
-  · subst hgh; simp
-  · have : g⁻¹ ≠ h := fun heq => hgh (by rw [← heq, inv_inv])
-    simp [hgh, this]
-
-theorem tau_st_mul_self (x : A k) : tau (st x * x) = ∑ g : G k, x.coeff g * x.coeff g := by
-  simp only [tau, coeff_mul_sum, st_coeff, mul_one]
-  rw [← Equiv.sum_comp (Equiv.inv (G k))]
-  apply Finset.sum_congr rfl
-  intro h _
-  simp
-
-theorem eq_zero_of_st_mul_self {x : A k} (h : st x * x = 0) : x = 0 := by
-  have h0 := tau_st_mul_self x
-  rw [h] at h0
-  simp only [tau, coeff_zero'] at h0
-  have hterm : ∀ g ∈ (Finset.univ : Finset (G k)), x.coeff g * x.coeff g = 0 :=
-    (Finset.sum_eq_zero_iff_of_nonneg fun g _ => mul_self_nonneg (x.coeff g)).mp h0.symm
-  exact ext' fun g => by rw [coeff_zero']; exact mul_self_eq_zero.mp (hterm g (Finset.mem_univ g))
 
 theorem st_eq_zero {x : A k} (h : st x = 0) : x = 0 := by
   rw [← st_st x, h]; exact ext' fun g => by simp [st_coeff, coeff_zero']
@@ -157,9 +127,6 @@ theorem IsCls.comm {z : A k} (hz : IsCls z) (x : A k) : z * x = x * z := by
   · congr 1; group
   · have := hz h (g * h⁻¹)
     rw [← this]; congr 1; group
-
-theorem IsCls.add {z w : A k} (hz : IsCls z) (hw : IsCls w) : IsCls (z + w) := by
-  intro h g; simp [coeff_add', hz h g, hw h g]
 
 theorem IsCls.smul {z : A k} (c : ℚ) (hz : IsCls z) : IsCls (c • z) := by
   intro h g; simp [coeff_smul', hz h g]
@@ -184,20 +151,6 @@ theorem isCls_one : IsCls (1 : A k) := by
 theorem IsCls.sub {z w : A k} (hz : IsCls z) (hw : IsCls w) : IsCls (z - w) := by
   intro h g; simp [coeff_sub', hz h g, hw h g]
 
-theorem IsCls.mul {z w : A k} (hz : IsCls z) (hw : IsCls w) : IsCls (z * w) := by
-  intro h g
-  rw [coeff_mul_sum, coeff_mul_sum]
-  rw [← Equiv.sum_comp (MulAut.conj h⁻¹).toEquiv]
-  apply Finset.sum_congr rfl
-  intro v _
-  simp only [MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe, MulAut.conj_apply, inv_inv]
-  rw [hz h v]
-  congr 1
-  rw [← hw h (v⁻¹ * g)]
-  congr 1
-  group
-
-/-- conjugation average -/
 noncomputable def cav (x : A k) : A k :=
   ∑ h : G k, MonoidAlgebra.single h 1 * x * MonoidAlgebra.single h⁻¹ 1
 
@@ -221,9 +174,6 @@ theorem isCls_cav (x : A k) : IsCls (cav x) := by
   simp only [Equiv.coe_mulLeft]
   congr 1; group
 
-theorem cav_add (x y : A k) : cav (x + y) = cav x + cav y := ext' fun g => by
-  simp [cav_coeff, coeff_add', Finset.sum_add_distrib]
-
 theorem cav_smul (c : ℚ) (x : A k) : cav (c • x) = c • cav x := ext' fun g => by
   simp [cav_coeff, coeff_smul', Finset.mul_sum]
 
@@ -233,28 +183,6 @@ theorem cav_mul_left_of_isCls {z : A k} (hz : IsCls z) (x : A k) : z * cav x = c
   apply Finset.sum_congr rfl
   intro h _
   rw [← mul_assoc, ← mul_assoc, hz.comm, mul_assoc (MonoidAlgebra.single h 1) z x]
-
-theorem tau_cav (x : A k) : tau (cav x) = (Fintype.card (G k) : ℚ) * tau x := by
-  simp only [tau, cav_coeff]
-  have : ∀ h : G k, h⁻¹ * 1 * h = 1 := fun h => by group
-  simp [this]
-
-theorem tau_cav_mul (x y : A k) :
-    tau (cav x * y) = ∑ h : G k, tau (x * (MonoidAlgebra.single h⁻¹ 1 * y *
-      MonoidAlgebra.single h 1)) := by
-  unfold cav
-  rw [Finset.sum_mul, tau, coeff_finsum]
-  apply Finset.sum_congr rfl
-  intro h _
-  have e : MonoidAlgebra.single h (1 : ℚ) * x * MonoidAlgebra.single h⁻¹ 1 * y =
-      MonoidAlgebra.single h 1 * (x * (MonoidAlgebra.single h⁻¹ 1 * y * MonoidAlgebra.single h 1)) *
-        MonoidAlgebra.single h⁻¹ 1 := by
-    simp only [mul_assoc, MonoidAlgebra.single_mul_single, mul_inv_cancel, one_mul,
-      MonoidAlgebra.one_def.symm, mul_one]
-  rw [e, cav_term_coeff]
-  simp [tau]
-
-/-! ### the left regular matrix -/
 
 def Lm (x : A k) : Matrix (G k) (G k) ℚ := Matrix.of fun σ τ => x.coeff (σ * τ⁻¹)
 
@@ -420,20 +348,6 @@ lemma sum_single_coeff {n : ℕ} (x : A n) :
 
 /-! ### Section 1: Basic identities for `rowSymm`, `colAntiSymm`, and `youngSymm` -/
 
-lemma single_mul_rowSymm {n : ℕ} (T : YoungTableau n) {p : G n} (hp : p ∈ rowSubgroup T) :
-    MonoidAlgebra.single p (1 : ℚ) * rowSymm T = rowSymm T := by
-  rw [rowSymm_eq, Finset.mul_sum]
-  simp_rw [MonoidAlgebra.single_mul_single, one_mul]
-  refine Finset.sum_bij (fun r _ => p * r) ?_ ?_ ?_ ?_
-  · intro r hr
-    exact (mem_rowFinset T).mpr ((rowSubgroup T).mul_mem hp ((mem_rowFinset T).mp hr))
-  · intro r₁ _ r₂ _ h
-    exact mul_left_cancel h
-  · intro r hr
-    refine ⟨p⁻¹ * r, (mem_rowFinset T).mpr ((rowSubgroup T).mul_mem ((rowSubgroup T).inv_mem hp)
-      ((mem_rowFinset T).mp hr)), by simp⟩
-  · intro _ _; rfl
-
 lemma rowSymm_mul_single {n : ℕ} (T : YoungTableau n) {p : G n} (hp : p ∈ rowSubgroup T) :
     rowSymm T * MonoidAlgebra.single p (1 : ℚ) = rowSymm T := by
   rw [rowSymm_eq, Finset.sum_mul]
@@ -468,17 +382,6 @@ lemma single_mul_colAntiSymm {n : ℕ} (T : YoungTableau n) {q : G n} (hq : q �
   · intro r _
     congr 1
     rw [map_mul, Units.val_mul, Int.cast_mul, ← mul_assoc, sign_mul_sign_self, one_mul]
-
-lemma rowSymm_mul_rowSymm {n : ℕ} (T : YoungTableau n) :
-    rowSymm T * rowSymm T = ((rowFinset T).card : ℚ) • rowSymm T := by
-  conv_lhs => arg 1; rw [rowSymm_eq]
-  rw [Finset.sum_mul]
-  have hterm : ∀ p ∈ rowFinset T, MonoidAlgebra.single p (1 : ℚ) * rowSymm T = rowSymm T :=
-    fun p hp => single_mul_rowSymm T ((mem_rowFinset T).mp hp)
-  rw [Finset.sum_congr rfl hterm, Finset.sum_const, ← Nat.cast_smul_eq_nsmul ℚ]
-
-lemma rowFinset_card_pos {n : ℕ} (T : YoungTableau n) : 0 < (rowFinset T).card :=
-  Finset.card_pos.mpr ⟨1, (mem_rowFinset T).mpr (rowSubgroup T).one_mem⟩
 
 lemma eq_one_of_mem_row_and_col {n : ℕ} (T : YoungTableau n) {g : G n}
     (hr : g ∈ rowSubgroup T) (hc : g ∈ colSubgroup T) : g = 1 := by
@@ -1046,9 +949,6 @@ theorem PS_succ (T : YoungTableau n) (m : ℕ) : PS T (m + 1) = PS T m + rl T m 
       omega
     · intro hi; omega
 
-theorem PS_zero (T : YoungTableau n) : PS T 0 = 0 := by
-  unfold PS; simp
-
 theorem rl_eq_of_PS (T U : YoungTableau n) (h : ∀ m, PS T m = PS U m) : rl T = rl U := by
   funext i
   have h1 := PS_succ T i
@@ -1143,8 +1043,6 @@ theorem tau_cY (T : YoungTableau n) : tau (cY T) = 1 := youngSymm_coeff_one T
 theorem cY_ne_zero (T : YoungTableau n) : cY T ≠ 0 := youngSymm_ne_zero T
 
 theorem tau_smul (c : ℚ) (x : A n) : tau (c • x) = c * tau x := rfl
-
-theorem tau_add (x y : A n) : tau (x + y) = tau x + tau y := rfl
 
 theorem axb (T : YoungTableau n) (x : A n) :
     rowSymm T * x * colAntiSymm T = tau (rowSymm T * x * colAntiSymm T) • cY T := by
@@ -1503,12 +1401,6 @@ theorem pseudo {ι : Type*} [Fintype ι] [DecidableEq ι] (T : ι → YoungTable
 noncomputable def Dg {r : ℕ} (x : A n) (v : Fin n → Fin r) : ℚ :=
   ∑ σ ∈ univ.filter (fun σ : G n => v ∘ σ = v), x.coeff σ
 
-theorem Dg_add {r : ℕ} (x y : A n) (v : Fin n → Fin r) : Dg (x + y) v = Dg x v + Dg y v := by
-  simp [Dg, coeff_add', Finset.sum_add_distrib]
-
-theorem Dg_smul {r : ℕ} (c : ℚ) (x : A n) (v : Fin n → Fin r) : Dg (c • x) v = c * Dg x v := by
-  simp [Dg, coeff_smul', Finset.mul_sum]
-
 theorem sum_stab_conj {r : ℕ} (x : A n) (B : Fin n → Fin r) (h : G n) :
     ∑ σ ∈ univ.filter (fun σ : G n => B ∘ σ = B), x.coeff (h⁻¹ * σ * h) = Dg x (B ∘ h) := by
   unfold Dg
@@ -1587,14 +1479,9 @@ def schurMap (K : Type*) [CommRing K] {s : ℕ} (lam : Fin s → ℕ) (r : ℕ) 
     if (∀ b : Box lam, (p b).2.val = b.2.val) ∧ rowCount (w ∘ p) = u
     then ((Equiv.Perm.sign p : ℤ) : K) else 0
 
-def tensor {K : Type*} [CommRing K] {s r : ℕ} (lam : Fin s → ℕ)
-    (A : Matrix (Fin r) (Fin r) K) : Matrix (Word lam r) (Word lam r) K :=
-  fun v w => ∏ b : Box lam, A (v b) (w b)
-
 def hook {s : ℕ} (lam : Fin s → ℕ) (b : Box lam) : ℕ :=
   (lam b.1 - b.2.val) +
     (Finset.univ.filter (fun i : Fin s => b.1 < i ∧ b.2.val < lam i)).card
-
 
 end
 
@@ -1615,10 +1502,6 @@ theorem box_ext {b b' : Box lam} (h1 : b.1 = b'.1) (h2 : b.2.val = b'.2.val) : b
   subst this
   rfl
 
-theorem box_ext_iff {b b' : Box lam} : b = b' ↔ b.1 = b'.1 ∧ b.2.val = b'.2.val :=
-  ⟨fun h => by subst h; exact ⟨rfl, rfl⟩, fun h => box_ext h.1 h.2⟩
-
-/-- column-preserving permutations -/
 def ColPres (p : Perm (Box lam)) : Prop := ∀ b, (p b).2.val = b.2.val
 
 theorem colPres_mul {p q : Perm (Box lam)} (hp : ColPres p) (hq : ColPres q) : ColPres (p * q) := by
@@ -1944,10 +1827,6 @@ open Finset Equiv
 
 variable {s r : ℕ} {lam : Fin s → ℕ}
 
-/-- the span of the semistandard columns over `ℚ` -/
-def SSpan (lam : Fin s → ℕ) (r : ℕ) : Submodule ℚ (RowCount lam r → ℚ) :=
-  Submodule.span ℚ (Set.range (fun t : {t : Word lam r // IsSSYT t} => colv ℚ t.1))
-
 theorem colPres_swap {b1 b2 : Box lam} (hcol : b1.2.val = b2.2.val) : ColPres (swap b1 b2) := by
   intro b
   rcases eq_or_ne b b1 with rfl | h1
@@ -2195,58 +2074,11 @@ theorem garnir_step (hlam : Antitone lam) (w : Word lam r)
 
 end OMA.P_mo_422489
 
-
 namespace OMA.P_mo_422489
 
 open Finset Equiv
 
 variable {s r : ℕ} {lam : Fin s → ℕ}
-
-/-- straightening over `ℚ`: every column lies in the span of the semistandard columns -/
-theorem straighten (hlam : Antitone lam) (w : Word lam r) : colv ℚ w ∈ SSpan lam r := by
-  suffices H : ∀ k, ∀ w : Word lam r, skey w = k → colv ℚ w ∈ SSpan lam r from H _ w rfl
-  intro k
-  induction k using WellFoundedLT.induction with
-  | _ k ih =>
-  intro w hk
-  have IH : ∀ v : Word lam r, skey v < skey w → colv ℚ v ∈ SSpan lam r :=
-    fun v hv => ih (skey v) (hk ▸ hv) v rfl
-  by_cases hrep : ∃ b1 b2 : Box lam, b1 ≠ b2 ∧ b1.2.val = b2.2.val ∧ w b1 = w b2
-  · obtain ⟨b1, b2, hne, hc, hw⟩ := hrep
-    have : colv ℚ w = 0 := funext fun u => schurMap_eq_zero_of_rep ℚ u w b1 b2 hne hc hw
-    rw [this]; exact Submodule.zero_mem _
-  by_cases hinv : ∃ b1 b2 : Box lam, b1.2.val = b2.2.val ∧ b1.1 < b2.1 ∧ w b2 < w b1
-  · obtain ⟨b1, b2, hc, hlt, hw⟩ := hinv
-    have hne : b1 ≠ b2 := fun h => by rw [h] at hlt; exact lt_irrefl _ hlt
-    have e := colv_comp_colPres ℚ w (swap b1 b2) (colPres_swap hc)
-    rw [Perm.sign_swap hne] at e
-    have : colv ℚ w = (-1 : ℚ) • colv ℚ (w ∘ swap b1 b2) := by
-      rw [e, smul_smul]; simp
-    rw [this]
-    apply Submodule.smul_mem
-    apply IH
-    apply skey_lt_of_psi
-    · exact colSum_comp_colPres _ w _ (colPres_swap hc)
-    · exact psi_swap_lt w b1 b2 hlt hw
-  have hcs : ∀ b b' : Box lam, b.2.val = b'.2.val → b.1 < b'.1 → w b < w b' := by
-    intro b b' hc hlt
-    rcases lt_trichotomy (w b) (w b') with h | h | h
-    · exact h
-    · exact absurd ⟨b, b', fun e => by rw [e] at hlt; exact lt_irrefl _ hlt, hc, h⟩ hrep
-    · exact absurd ⟨b, b', hc, hlt, h⟩ hinv
-  by_cases hss : IsSSYT w
-  · exact Submodule.subset_span ⟨⟨w, hss⟩, rfl⟩
-  have hadj : ∃ (i : Fin s) (j : ℕ) (hj : j + 1 < lam i),
-      w ⟨i, ⟨j + 1, hj⟩⟩ < w ⟨i, ⟨j, by omega⟩⟩ := by
-    by_contra hno
-    apply hss
-    refine ⟨row_mono_of_adj w (fun i j hj => not_lt.mp (fun h => hno ⟨i, j, hj, h⟩)), hcs⟩
-  obtain ⟨i, j, hj, hv⟩ := hadj
-  obtain ⟨S, c, he, hlt⟩ := garnir_step hlam w hcs i j hj hv
-  rw [he]
-  exact Submodule.sum_mem _ (fun σ hσ => Submodule.smul_mem _ _ (IH _ (hlt σ hσ)))
-
-/-! ## The triangular minor -/
 
 def rowSum (v : Word lam r) : Fin s → ℕ := fun i => ∑ j : Fin (lam i), (v ⟨i, j⟩).val
 
@@ -2501,104 +2333,12 @@ open Finset Equiv Matrix
 
 variable {s r : ℕ} {lam : Fin s → ℕ}
 
-theorem schurMap_map (K : Type) [CommRing K] :
-    schurMap K lam r = (schurMap ℤ lam r).map (Int.castRingHom K) := by
-  ext u w
-  simp only [Matrix.map_apply, schurMap, map_sum]
-  apply sum_congr rfl
-  intro p _
-  split_ifs <;> simp
-
-/-- semistandard rows of the Schur map -/
-def Ysub (K : Type) [CommRing K] : Matrix (SS lam r) (Word lam r) K :=
-  (schurMap K lam r).submatrix (fun t => rowCount t.1) id
-
-/-- semistandard columns of the Schur map -/
 def Ycol (K : Type) [CommRing K] : Matrix (RowCount lam r) (SS lam r) K :=
   (schurMap K lam r).submatrix id Subtype.val
-
-/-- coordinates of all columns in the semistandard columns -/
-def Cmat (K : Type) [CommRing K] : Matrix (SS lam r) (Word lam r) K :=
-  fun t w => ∑ a, (@Mtri s r lam K _).adjugate t a * Ysub K a w
 
 theorem adj_mul_Mtri (K : Type) [CommRing K] :
     (@Mtri s r lam K _).adjugate * Mtri K = 1 := by
   rw [Matrix.adjugate_mul, det_Mtri, one_smul]
-
-theorem Cmat_ss (K : Type) [CommRing K] (t t' : SS lam r) :
-    (@Cmat s r lam K _) t t'.1 = if t = t' then 1 else 0 := by
-  have := congrFun (congrFun (adj_mul_Mtri (lam := lam) (r := r) K) t) t'
-  rw [Matrix.mul_apply, Matrix.one_apply] at this
-  rw [← this]
-  rfl
-
-theorem Mtri_map (K : Type) [CommRing K] :
-    (Mtri ℤ).map (Int.castRingHom K) = (@Mtri s r lam K _) := by
-  ext a b
-  simp only [Mtri, Matrix.map_apply]
-  rw [schurMap_map K]
-  rfl
-
-theorem Cmat_map (K : Type) [CommRing K] (t : SS lam r) (w : Word lam r) :
-    (@Cmat s r lam K _) t w = ((Cmat ℤ t w : ℤ) : K) := by
-  have hadj := RingHom.map_adjugate (Int.castRingHom K) (@Mtri s r lam ℤ _)
-  rw [RingHom.mapMatrix_apply, RingHom.mapMatrix_apply, Mtri_map K] at hadj
-  simp only [Cmat, Int.cast_sum, Int.cast_mul]
-  apply sum_congr rfl
-  intro a _
-  have e1 := congrFun (congrFun hadj t) a
-  simp only [Matrix.map_apply, eq_intCast] at e1
-  rw [← e1]
-  congr 1
-  simp only [Ysub, Matrix.submatrix_apply, id]
-  rw [schurMap_map K]
-  simp
-
-theorem factor_Q (hlam : Antitone lam) (u : RowCount lam r) (w : Word lam r) :
-    schurMap ℚ lam r u w = ∑ t : SS lam r, schurMap ℚ lam r u t.1 * Cmat ℚ t w := by
-  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℚ).mp (straighten hlam w)
-  have hrow : (Mtri ℚ) *ᵥ c = fun a => Ysub ℚ a w := by
-    funext a
-    have := congrFun hc (rowCount a.1)
-    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, colv] at this
-    simp only [Matrix.mulVec, dotProduct, Mtri, Ysub, Matrix.submatrix_apply, id]
-    rw [← this]
-    apply sum_congr rfl
-    intro t _
-    ring
-  have hcv : c = (Mtri ℚ).adjugate *ᵥ (fun a => Ysub ℚ a w) := by
-    rw [← hrow, Matrix.mulVec_mulVec, adj_mul_Mtri, Matrix.one_mulVec]
-  have hu := congrFun hc u
-  simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, colv] at hu
-  rw [← hu]
-  apply sum_congr rfl
-  intro t _
-  rw [hcv]
-  simp only [Matrix.mulVec, dotProduct, Cmat]
-  ring
-
-theorem factor_Z (hlam : Antitone lam) (u : RowCount lam r) (w : Word lam r) :
-    schurMap ℤ lam r u w = ∑ t : SS lam r, schurMap ℤ lam r u t.1 * Cmat ℤ t w := by
-  have h := factor_Q (r := r) hlam u w
-  apply Int.cast_injective (α := ℚ)
-  rw [Int.cast_sum]
-  simp only [Int.cast_mul]
-  have e : ∀ v, ((schurMap ℤ lam r u v : ℤ) : ℚ) = schurMap ℚ lam r u v := by
-    intro v; rw [schurMap_map ℚ]; simp
-  rw [e, h]
-  apply sum_congr rfl
-  intro t _
-  rw [e, Cmat_map ℚ]
-
-theorem factor_K (hlam : Antitone lam) (K : Type) [CommRing K] (u : RowCount lam r)
-    (w : Word lam r) :
-    schurMap K lam r u w = ∑ t : SS lam r, schurMap K lam r u t.1 * Cmat K t w := by
-  have e : ∀ v, schurMap K lam r u v = ((schurMap ℤ lam r u v : ℤ) : K) := by
-    intro v; rw [schurMap_map K]; simp
-  rw [e, factor_Z hlam, Int.cast_sum]
-  apply sum_congr rfl
-  intro t _
-  rw [Int.cast_mul, e, Cmat_map K]
 
 theorem Ycol_inj (K : Type) [CommRing K] (c : SS lam r → K) (h : Ycol K *ᵥ c = 0) : c = 0 := by
   have h2 : (Mtri K) *ᵥ c = 0 := by
@@ -2607,45 +2347,6 @@ theorem Ycol_inj (K : Type) [CommRing K] (c : SS lam r → K) (h : Ycol K *ᵥ c
     simpa [Matrix.mulVec, dotProduct, Mtri, Ycol] using this
   rw [← Matrix.one_mulVec c, ← adj_mul_Mtri K, ← Matrix.mulVec_mulVec, h2, Matrix.mulVec_zero]
 
-theorem Ycol_mul_Cmat (hlam : Antitone lam) (K : Type) [CommRing K] :
-    @Ycol s r lam K _ * @Cmat s r lam K _ = schurMap K lam r := by
-  ext u w
-  rw [Matrix.mul_apply, factor_K hlam K]
-  rfl
-
-/-- inclusion of the semistandard words -/
-def iota (K : Type) [CommRing K] : Matrix (Word lam r) (SS lam r) K :=
-  Matrix.of fun w t => if w = t.1 then (1 : K) else 0
-
-theorem schurMap_mul_iota (K : Type) [CommRing K] :
-    schurMap K lam r * @iota s r lam K _ = Ycol K := by
-  ext u t
-  simp only [Ycol, Matrix.submatrix_apply, id, Matrix.mul_apply, iota, Matrix.of_apply,
-    mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', mem_univ, if_true]
-
-theorem rank_eq (hlam : Antitone lam) (K : Type) [Field K] :
-    (schurMap K lam r).rank = Fintype.card (SS lam r) := by
-  classical
-  apply le_antisymm
-  · rw [← Ycol_mul_Cmat hlam K]
-    exact (Matrix.rank_mul_le_left _ _).trans (Matrix.rank_le_card_width (@Ycol s r lam K _))
-  · have hli : LinearIndependent K (Ycol (lam := lam) (r := r) K).col := by
-      rw [Fintype.linearIndependent_iff]
-      intro g hg
-      have : Ycol K *ᵥ g = 0 := by
-        rw [← hg]
-        funext u
-        simp only [Matrix.mulVec, dotProduct, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
-          Matrix.col_apply]
-        apply sum_congr rfl
-        intro t _
-        ring
-      exact congrFun (Ycol_inj K g this)
-    have h1 : (Ycol (lam := lam) (r := r) K).rank = Fintype.card (SS lam r) := by
-      rw [Matrix.rank_eq_finrank_span_cols, finrank_span_eq_card hli]
-    rw [← h1, ← schurMap_mul_iota K]
-    exact Matrix.rank_mul_le_left _ _
-
 end OMA.P_mo_422489
 
 namespace OMA.P_mo_422489
@@ -2653,7 +2354,6 @@ namespace OMA.P_mo_422489
 open Finset Equiv
 
 variable {s r : ℕ} {lam : Fin s → ℕ}
-
 
 /-- words with equal row counts differ by a row-preserving permutation -/
 theorem exists_rowPerm (v v' : Word lam r) (h : rowCount v = rowCount v') :
@@ -2676,7 +2376,6 @@ theorem exists_rowPerm (v v' : Word lam r) (h : rowCount v = rowCount v') :
   refine ⟨q, fun b => (Prod.mk.injEq _ _ _ _ ▸ hq b).1, ?_⟩
   funext b
   exact ((Prod.mk.injEq _ _ _ _ ▸ hq b).2).symm
-
 
 end OMA.P_mo_422489
 
@@ -2901,8 +2600,6 @@ open Finset
 
 /-- product of differences `∏_{i<j<m} (l i - l j)` -/
 def Vl (l : ℕ → ℚ) (m : ℕ) : ℚ := ∏ i ∈ range m, ∏ j ∈ Ico (i + 1) m, (l i - l j)
-
-theorem Vl_zero (l : ℕ → ℚ) : Vl l 0 = 1 := by simp [Vl]
 
 theorem Vl_succ (l : ℕ → ℚ) (m : ℕ) : Vl l (m + 1) = Vl l m * ∏ i ∈ range m, (l i - l m) := by
   simp only [Vl]
@@ -4261,7 +3958,6 @@ theorem cycleCount_eq (g : Equiv.Perm V) :
   have h := Fintype.card_congr (Equiv.ofBijective tag ⟨hi, hs⟩)
   simpa [actualCycleCount, Nat.card_eq_fintype_card, Equiv.Perm.cycleType] using h
 
-
 def allFixed (g : Equiv.Perm V) (c : ℕ) : Finset (V → Fin c) := by
   classical
   exact Finset.univ.filter (fun f => ∀ v, f (g v) = f v)
@@ -4286,7 +3982,6 @@ theorem allFixed_card (g : Equiv.Perm V) (c : ℕ) :
         (Equiv.Perm.SameCycle.refl g v)).symm⟩)
   have h := Fintype.card_congr (e.trans (Setoid.liftEquiv (Equiv.Perm.SameCycle.setoid g)))
   simpa [Fintype.subtype_card, allFixed, Fintype.card_fun, actualCycleCount, Nat.card_eq_fintype_card] using h
-
 
 end
 
@@ -4400,16 +4095,6 @@ theorem card_SS_mul_HT (hlam : Antitone T.rowLen) (d : ℕ) :
 
 theorem card_BoxT : Fintype.card (BoxT T) = n := by
   rw [Fintype.card_congr (bt T), Fintype.card_fin]
-
-theorem cyc_le (σ : G n) : cyc σ ≤ n := by
-  rw [cyc_eq]
-  have h1 := Equiv.Perm.sum_cycleType_le σ
-  rw [Fintype.card_fin] at h1
-  have h2 : 2 * σ.cycleType.card ≤ σ.cycleType.sum := by
-    have := Multiset.card_nsmul_le_sum (s := σ.cycleType) (a := 2)
-      (fun x hx => Equiv.Perm.two_le_of_mem_cycleType hx)
-    simpa [nsmul_eq_mul, mul_comm] using this
-  omega
 
 theorem cyc_eq_n_iff (σ : G n) : cyc σ = n ↔ σ = 1 := by
   constructor

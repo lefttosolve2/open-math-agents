@@ -1,6 +1,5 @@
 import OMAReductions.R_arxiv_2608_04760_R2_H2_R2
 
-
 -- Local copy of the restricted sumset in the A ×ˢ A form these proofs were written for. It is definitionally equal to
 -- OMA.S_arxiv_2608_04760.restrictedSumset (A ×ˢ A unfolds to A.product A); OMA.solution below meets the
 -- hypothesis of this problem through that definitional equality.
@@ -53,102 +52,6 @@ theorem R_add_const (A : Finset ℕ) (c : ℕ) :
   · rintro ⟨_, ⟨a, ha, b, hb, hab, rfl⟩, rfl⟩
     exact ⟨a + c, ⟨a, ha, rfl⟩, b + c, ⟨b, hb, rfl⟩, by omega, by ring⟩
 
-/-- Reflection of a normalized set: `a ↦ l − a`. -/
-theorem R_reflect (A : Finset ℕ) (l : ℕ) (hA : ∀ a ∈ A, a ≤ l) :
-    R (A.image (l - ·)) = (R A).image (2 * l - ·) := by
-  ext s
-  simp only [mem_R, mem_image]
-  constructor
-  · rintro ⟨_, ⟨a, ha, rfl⟩, _, ⟨b, hb, rfl⟩, hab, rfl⟩
-    have := hA a ha; have := hA b hb
-    exact ⟨a + b, ⟨a, ha, b, hb, fun h => hab (by rw [h]), rfl⟩, by omega⟩
-  · rintro ⟨_, ⟨a, ha, b, hb, hab, rfl⟩, rfl⟩
-    have := hA a ha; have := hA b hb
-    exact ⟨l - a, ⟨a, ha, rfl⟩, l - b, ⟨b, hb, rfl⟩, by omega, by omega⟩
-
-theorem card_R_reflect (A : Finset ℕ) (l : ℕ) (hA : ∀ a ∈ A, a ≤ l) :
-    (R (A.image (l - ·))).card = (R A).card := by
-  rw [R_reflect A l hA]
-  apply card_image_of_injOn
-  intro x hx y hy hxy
-  obtain ⟨a, ha, b, hb, -, rfl⟩ := mem_R.1 hx
-  obtain ⟨c, hc, d, hd, -, rfl⟩ := mem_R.1 hy
-  have := hA a ha; have := hA b hb; have := hA c hc; have := hA d hd
-  simp only at hxy
-  omega
-
-/-- Adding a new maximum `m` to a set with at least two elements adds at least two sums. -/
-theorem card_R_insert_max (A : Finset ℕ) (m : ℕ) (hm : ∀ a ∈ A, a < m) (h : 2 ≤ A.card) :
-    (R A).card + 2 ≤ (R (insert m A)).card := by
-  classical
-  have hne : A.Nonempty := card_pos.1 (by omega)
-  set x := A.max' hne with hx
-  have hxA : x ∈ A := max'_mem A hne
-  have hne' : (A.erase x).Nonempty := by
-    rw [← card_pos, card_erase_of_mem hxA]; omega
-  set y := (A.erase x).max' hne' with hy
-  have hyA' : y ∈ A.erase x := max'_mem _ hne'
-  have hyA : y ∈ A := mem_of_mem_erase hyA'
-  have hyx : y < x := by
-    have h1 : y ≤ x := le_max' A y hyA
-    have h2 : y ≠ x := ne_of_mem_erase hyA'
-    omega
-  -- every old sum is at most x + y
-  have hold : ∀ s ∈ R A, s ≤ x + y := by
-    intro s hs
-    obtain ⟨a, ha, b, hb, hab, rfl⟩ := mem_R.1 hs
-    have hax : a ≤ x := le_max' A a ha
-    have hbx : b ≤ x := le_max' A b hb
-    rcases lt_or_eq_of_le hax with hax' | hax'
-    · have hay : a ≤ y := le_max' _ a (mem_erase.2 ⟨by omega, ha⟩)
-      omega
-    · have hby : b ≤ y := le_max' _ b (mem_erase.2 ⟨by omega, hb⟩)
-      omega
-  have hsub : R A ∪ {m + y, m + x} ⊆ R (insert m A) := by
-    intro s hs
-    rcases mem_union.1 hs with hs | hs
-    · exact R_mono (subset_insert m A) hs
-    · simp only [mem_insert, mem_singleton] at hs
-      rcases hs with rfl | rfl
-      · exact mem_R.2 ⟨m, mem_insert_self m A, y, mem_insert_of_mem hyA, by have := hm y hyA; omega, rfl⟩
-      · exact mem_R.2 ⟨m, mem_insert_self m A, x, mem_insert_of_mem hxA, by have := hm x hxA; omega, rfl⟩
-  have hdisj : Disjoint (R A) {m + y, m + x} := by
-    rw [disjoint_left]
-    intro s hs hs'
-    have := hold s hs
-    have hmx := hm x hxA
-    simp only [mem_insert, mem_singleton] at hs'
-    rcases hs' with rfl | rfl <;> omega
-  have hpair : ({m + y, m + x} : Finset ℕ).card = 2 := by
-    rw [card_pair]; omega
-  calc (R A).card + 2 = (R A ∪ {m + y, m + x}).card := by
-        rw [card_union_of_disjoint hdisj, hpair]
-    _ ≤ _ := card_le_card hsub
-
-/-- The elementary bound `|R A| ≥ 2|A| − 3`. -/
-theorem card_R_ge (A : Finset ℕ) (h : 2 ≤ A.card) : 2 * A.card - 3 ≤ (R A).card := by
-  classical
-  induction hn : A.card generalizing A with
-  | zero => omega
-  | succ n ih =>
-    rcases Nat.lt_or_ge n 2 with hn2 | hn2
-    · -- |A| = 2: one sum
-      have h2 : A.card = 2 := by omega
-      obtain ⟨a, b, hab, rfl⟩ := card_eq_two.1 h2
-      have : a + b ∈ R {a, b} := mem_R.2 ⟨a, by simp, b, by simp, hab, rfl⟩
-      have := card_pos.2 ⟨_, this⟩
-      omega
-    · have hne : A.Nonempty := card_pos.1 (by omega)
-      set m := A.max' hne
-      have hmA : m ∈ A := max'_mem A hne
-      have hcard : (A.erase m).card = n := by rw [card_erase_of_mem hmA]; omega
-      have hlt : ∀ a ∈ A.erase m, a < m := fun a ha =>
-        lt_of_le_of_ne (le_max' A a (mem_of_mem_erase ha)) (ne_of_mem_erase ha)
-      have h1 := ih (A.erase m) (by omega) hcard
-      have h2 := card_R_insert_max (A.erase m) m hlt (by omega)
-      rw [insert_erase hmA] at h2
-      omega
-
 end OMA.FL
 
 -- Source Descent
@@ -200,11 +103,6 @@ lemma window_pos (A : Finset ℕ) (i : ℕ) (h : 1 ≤ (A.filter (fun a => 2 * i
   · exact Or.inl ha.1
   · exact Or.inr ha.1
 
-/-- Counting below `2(t + j)` versus below `2t` is monotone, and the difference is the window. -/
-lemma lowCount_mono (A : Finset ℕ) {i j : ℕ} (h : i ≤ j) : lowCount A i ≤ lowCount A j := by
-  unfold lowCount; apply card_le_card; intro a ha; simp only [mem_filter] at ha ⊢; exact ⟨ha.1, by omega⟩
-
-/-- **The factored descent.** -/
 theorem descent (A : Finset ℕ) (l : ℕ) (hl : l ∈ A) (hle : ∀ a ∈ A, a ≤ l) (hk : 3 ≤ A.card)
     (hsec : SecondMaxLt A l (2 * A.card - 4)) (hnd : ¬ LocallyDense A) :
     ∃ t, 1 ≤ t ∧ t + 3 ≤ A.card ∧ 2 * t ∈ A ∧ 2 * t + 1 ∈ A ∧ lowCount A t = t ∧
@@ -524,7 +422,6 @@ theorem densePrefix_erase {A : Finset ℕ} {l : ℕ} (hl : l ∈ A)
       exact ⟨⟨by omega, ha⟩, hx⟩
   rwa [heq]
 
-
 theorem missing_even {A : Finset ℕ} (hd : DensePrefix A) {b : ℕ} (hb : b ∉ R A)
     (htop : b + 2 ≤ 2 * A.card) : b % 2 = 0 := by
   by_contra hodd
@@ -600,7 +497,6 @@ theorem missing_succ_mem {A : Finset ℕ} (hd : DensePrefix A) {b : ℕ}
     · exact and_congr_right (fun _ => by omega)
   rw [heq, missing_card_eq hd hb hpos (by omega)] at hcount
   omega
-
 
 theorem missing_gap {A : Finset ℕ} (hd : DensePrefix A) {b c : ℕ}
     (hb : b ∉ R A) (hc : c ∉ R A) (hb0 : 0 < b)
@@ -1368,162 +1264,6 @@ open Finset OMA.FL
 section
 variable {A : Finset ℕ} {l : ℕ}
 
-/-- The general counting bound. -/
-theorem card_R_ge_count (hA : ∀ a ∈ A, a ≤ l) (h0 : 0 ∈ A) (hl : l ∈ A) (hl0 : 0 < l)
-    (D : Finset ℕ) (hD : ∀ x ∈ D, x < l ∧ x ∉ A ∧ x ∈ R A ∧ x + l ∈ R A) :
-    l + A.card + D.card ≤ (R A).card + 2 + (Wset A l).card := by
-  classical
-  set B := (range l) \ A with hB
-  set W := Wset A l
-  let s : ℕ → ℕ := fun x => if x ∈ R A then x else x + l
-  set T1 := (A.erase 0).erase l
-  set T2 := (A.erase l).image (· + l)
-  set T3 := (B \ W).image s
-  set T4 := D.image (· + l)
-  -- membership facts
-  have hT1 : ∀ x ∈ T1, x ∈ A ∧ 0 < x ∧ x < l := by
-    intro x hx
-    simp only [T1, mem_erase] at hx
-    exact ⟨hx.2.2, Nat.pos_of_ne_zero hx.2.1, lt_of_le_of_ne (hA x hx.2.2) hx.1⟩
-  have hT2 : ∀ y ∈ T2, ∃ a ∈ A, a < l ∧ y = a + l := by
-    intro y hy
-    obtain ⟨a, ha, rfl⟩ := mem_image.mp hy
-    rw [mem_erase] at ha
-    exact ⟨a, ha.2, lt_of_le_of_ne (hA a ha.2) ha.1, rfl⟩
-  have hBW : ∀ x ∈ B \ W, x < l ∧ x ∉ A ∧ (x ∈ R A ∨ x + l ∈ R A) := by
-    intro x hx
-    simp only [hB, W, mem_sdiff, mem_range, mem_Wset] at hx
-    refine ⟨hx.1.1, hx.1.2, ?_⟩
-    by_contra hc
-    push Not at hc
-    exact hx.2 ⟨hx.1.1, hx.1.2, hc.1, hc.2⟩
-  have hs : ∀ x, s x = x ∨ s x = x + l := by
-    intro x; by_cases h : x ∈ R A <;> simp [s, h]
-  -- subsets of R
-  have sub1 : T1 ⊆ R A := fun x hx => mem_R.mpr ⟨0, h0, x, (hT1 x hx).1,
-    by have := (hT1 x hx).2.1; omega, by omega⟩
-  have sub2 : T2 ⊆ R A := by
-    intro y hy
-    obtain ⟨a, ha, hal, rfl⟩ := hT2 y hy
-    exact mem_R.mpr ⟨a, ha, l, hl, by omega, rfl⟩
-  have sub3 : T3 ⊆ R A := by
-    intro y hy
-    obtain ⟨x, hx, rfl⟩ := mem_image.mp hy
-    by_cases h : x ∈ R A
-    · simp [s, h]
-    · simp only [s, h, if_false]
-      exact ((hBW x hx).2.2).resolve_left h
-  have sub4 : T4 ⊆ R A := by
-    intro y hy
-    obtain ⟨x, hx, rfl⟩ := mem_image.mp hy
-    exact (hD x hx).2.2.2
-  -- disjointness
-  have d12 : Disjoint T1 T2 := by
-    rw [disjoint_left]; intro x hx1 hx2
-    obtain ⟨a, -, -, rfl⟩ := hT2 x hx2
-    have := (hT1 _ hx1).2.2; omega
-  have d123 : Disjoint (T1 ∪ T2) T3 := by
-    rw [disjoint_left]; intro y hy hy3
-    obtain ⟨x, hx, rfl⟩ := mem_image.mp hy3
-    obtain ⟨hxl, hxA, -⟩ := hBW x hx
-    rcases mem_union.mp hy with h1 | h2
-    · rcases hs x with e | e
-      · rw [e] at h1; exact hxA (hT1 _ h1).1
-      · rw [e] at h1; have := (hT1 _ h1).2.2; omega
-    · obtain ⟨a, ha, hal, hae⟩ := hT2 _ h2
-      rcases hs x with e | e
-      · rw [e] at hae; omega
-      · rw [e] at hae; exact hxA (by rw [show x = a by omega]; exact ha)
-  have d1234 : Disjoint (T1 ∪ T2 ∪ T3) T4 := by
-    rw [disjoint_left]; intro y hy hy4
-    obtain ⟨z, hz, rfl⟩ := mem_image.mp hy4
-    obtain ⟨hzl, hzA, hzR, -⟩ := hD z hz
-    rcases mem_union.mp hy with h | h3
-    · rcases mem_union.mp h with h1 | h2
-      · have := (hT1 _ h1).2.2; omega
-      · obtain ⟨a, ha, hal, hae⟩ := hT2 _ h2
-        exact hzA (by rw [show z = a by omega]; exact ha)
-    · obtain ⟨x, hx, hxe⟩ := mem_image.mp h3
-      have hxl := (hBW x hx).1
-      rcases hs x with e | e
-      · rw [e] at hxe; omega
-      · rw [e] at hxe
-        have hxz : x = z := by omega
-        subst hxz
-        simp only [s, hzR, if_true] at e
-        omega
-  -- cardinalities
-  have c1 : T1.card + 2 = A.card := by
-    have h0l : (0 : ℕ) ≠ l := by omega
-    rw [card_erase_of_mem (mem_erase.mpr ⟨h0l.symm, hl⟩), card_erase_of_mem h0]
-    have : 2 ≤ A.card := by
-      have : ({0, l} : Finset ℕ) ⊆ A := by
-        intro x hx; simp only [mem_insert, mem_singleton] at hx; rcases hx with rfl | rfl <;> assumption
-      have := card_le_card this; rw [card_pair h0l] at this; exact this
-    omega
-  have c2 : T2.card + 1 = A.card := by
-    rw [card_image_of_injective _ (add_left_injective l), card_erase_of_mem hl]
-    have := card_pos.mpr ⟨l, hl⟩; omega
-  have c3 : T3.card = (B \ W).card := by
-    apply card_image_of_injOn
-    intro x hx y hy h
-    have hxl := (hBW x hx).1; have hyl := (hBW y hy).1
-    rcases hs x with e1 | e1 <;> rcases hs y with e2 | e2 <;> rw [e1, e2] at h <;> omega
-  have c4 : T4.card = D.card := card_image_of_injective _ (add_left_injective l)
-  have cB : B.card + A.card = l + 1 := by
-    have hsub : A.erase l ⊆ range l := by
-      intro x hx; rw [mem_erase] at hx; rw [mem_range]; exact lt_of_le_of_ne (hA x hx.2) hx.1
-    have hBeq : B = range l \ A.erase l := by
-      ext x; simp only [hB, mem_sdiff, mem_range, mem_erase]
-      constructor
-      · rintro ⟨h1, h2⟩; exact ⟨h1, fun h => h2 h.2⟩
-      · rintro ⟨h1, h2⟩; exact ⟨h1, fun h => h2 ⟨by omega, h⟩⟩
-    rw [hBeq, card_sdiff_of_subset hsub, card_range, card_erase_of_mem hl]
-    have h1 := card_le_card hsub
-    rw [card_range, card_erase_of_mem hl] at h1
-    have h2 := card_pos.mpr ⟨l, hl⟩
-    omega
-  have cBW : (B \ W).card + W.card = B.card := by
-    have hWB : W ⊆ B := by
-      intro w hw; have := mem_Wset.mp hw
-      simp only [hB, mem_sdiff, mem_range]; exact ⟨this.1, this.2.1⟩
-    rw [card_sdiff_of_subset hWB]; have := card_le_card hWB; omega
-  have hall : T1 ∪ T2 ∪ T3 ∪ T4 ⊆ R A :=
-    union_subset (union_subset (union_subset sub1 sub2) sub3) sub4
-  have hcard := card_le_card hall
-  rw [card_union_of_disjoint d1234, card_union_of_disjoint d123, card_union_of_disjoint d12]
-    at hcard
-  omega
-
-/-- **Critical bound, `l = 2k - 3`** (Theorem 1.5, odd case; no gcd needed). -/
-theorem critical_bound_odd (hA : ∀ a ∈ A, a ≤ l) (h0 : 0 ∈ A) (hl : l ∈ A) (hk : 3 ≤ A.card)
-    (hlk : l + 3 = 2 * A.card) : 3 * A.card - 7 ≤ (R A).card := by
-  have hl0 : 0 < l := by omega
-  have hW := Wset_card_le_two hA hl0 (by omega)
-  have := card_R_ge_count hA h0 hl hl0 ∅ (by simp)
-  simp only [card_empty] at this
-  omega
-
-/-- **Critical bound, `l = 2k - 4`, at most one gap.** -/
-theorem critical_bound_even_of_W_le_one (hA : ∀ a ∈ A, a ≤ l) (h0 : 0 ∈ A) (hl : l ∈ A)
-    (hk : 3 ≤ A.card) (hlk : l + 4 = 2 * A.card) (hW : (Wset A l).card ≤ 1) :
-    3 * A.card - 7 ≤ (R A).card := by
-  have hl0 : 0 < l := by omega
-  have := card_R_ge_count hA h0 hl hl0 ∅ (by simp)
-  simp only [card_empty] at this
-  omega
-
-/-- **Critical bound, `l = 2k - 4`, from one doubly-covered non-element.** This is what each
-two-gap case of Theorem 1.5 produces. -/
-theorem critical_bound_even_of_double (hA : ∀ a ∈ A, a ≤ l) (h0 : 0 ∈ A) (hl : l ∈ A)
-    (hk : 3 ≤ A.card) (hlk : l + 4 = 2 * A.card) {x : ℕ} (hxl : x < l) (hxA : x ∉ A)
-    (hxR : x ∈ R A) (hxR' : x + l ∈ R A) : 3 * A.card - 7 ≤ (R A).card := by
-  have hl0 : 0 < l := by omega
-  have hW := Wset_card_le_two hA hl0 (by omega)
-  have := card_R_ge_count hA h0 hl hl0 {x} (by simpa using ⟨hxl, hxA, hxR, hxR'⟩)
-  simp only [card_singleton] at this
-  omega
-
 end
 
 end OMA.FL.B2
@@ -1603,7 +1343,6 @@ variable {G : Type*} [AddCommGroup G] (P : Set G) {w₁ w₂ : G}
   (AI₂ : ∀ x, x ∈ P → w₂ - x ∈ P → x + x = w₂)
   (CV₁ : ∀ x, x ∈ P ∨ w₁ - x ∈ P) (CV₂ : ∀ x, x ∈ P ∨ w₂ - x ∈ P)
   (h12 : w₁ ≠ w₂) (hn : 0 < addOrderOf (w₂ - w₁))
-
 
 lemma nsmul_d_eq_zero_iff (k : ℕ) : k • (w₂ - w₁) = 0 ↔ (addOrderOf (w₂ - w₁)) ∣ k :=
   addOrderOf_dvd_iff_nsmul_eq_zero.symm
@@ -3139,7 +2878,6 @@ private theorem T3_modEnds_ordered {l d a b : ℕ} (hl : l = 2 * (a + b) + 1)
         · exact Or.inr ⟨0, Nat.zero_le _, by simpa [h0] using he.symm⟩
         · exact Or.inl ⟨i, hi, (hh i hi h0).trans he.symm⟩
 
-
 theorem T3_modEnds_large {l d a b : ℕ} (hl : l = 2 * (a + b) + 1)
     (hab : 11 ≤ a + b) (hd : 0 < d) (hdl : d < l)
     (hinj : Set.InjOn (fun i : ℕ ↦ i * d % l) (Set.Iio l))
@@ -3789,35 +3527,6 @@ def highOffsets (A : Finset ℕ) (b : ℕ) : Finset ℕ :=
 
 def missingOffsets (A : Finset ℕ) (b : ℕ) : Finset ℕ :=
   (Icc 1 b).filter (fun d => 2 * A.card - 2 + d ∉ R A)
-
-theorem highOffsets_lower {A : Finset ℕ} {b : ℕ} (hb : b % 2 = 0)
-    (hgap : ∀ x ∈ missingOffsets A b, ∀ y ∈ missingOffsets A b, x < y → x + 4 ≤ y) :
-    b / 2 + b / 4 ≤ (highOffsets A b).card := by
-  have hinj : Set.InjOn (fun x : ℕ => (x-1)/4) (missingOffsets A b : Set ℕ) := by
-    intro x hx y hy he
-    change (x-1)/4 = (y-1)/4 at he
-    change x ∈ missingOffsets A b at hx
-    change y ∈ missingOffsets A b at hy
-    have hxl := (mem_Icc.mp (mem_filter.mp hx).1).1
-    have hyl := (mem_Icc.mp (mem_filter.mp hy).1).1
-    rcases lt_trichotomy x y with h | h | h
-    · have hh := hgap x hx y hy h
-      omega
-    · exact h
-    · have hh := hgap y hy x hx h
-      omega
-  have hsub : (missingOffsets A b).image (fun x : ℕ => (x-1)/4) ⊆ range ((b+3)/4) := by
-    intro x hx
-    obtain ⟨y,hy,rfl⟩ := mem_image.mp hx
-    have hy' : 1 ≤ y ∧ y ≤ b := mem_Icc.mp (mem_filter.mp hy).1
-    exact mem_range.mpr (by omega)
-  have hc := card_le_card hsub
-  rw [card_range,card_image_of_injOn hinj] at hc
-  have h := card_filter_add_card_filter_not (s := Icc 1 b)
-    (fun d => 2 * A.card - 2 + d ∈ R A)
-  rw [Nat.card_Icc] at h
-  change (highOffsets A b).card + (missingOffsets A b).card = b + 1 - 1 at h
-  omega
 
 theorem missing_middle_step {A : Finset ℕ} {b c d x : ℕ}
     (hd : DensePrefix A) (hb : b ∉ R A) (hc : c ∉ R A) (hd' : c+d ∉ R A)
@@ -5212,32 +4921,6 @@ end OMA.FL
 namespace OMA.FL
 open Finset
 
-theorem period_three {P : ℕ → Prop} {a z : ℕ}
-    (h : ∀ x, a ≤ x → x+3 ≤ z → (P x ↔ P (x+3))) {x : ℕ}
-    (ha : a ≤ x) (hz : x ≤ z) : P x ↔ P (a+(x-a)%3) := by
-  induction x using Nat.strong_induction_on with
-  | h x ih =>
-    by_cases hx : x < a+3
-    · have hm : a+(x-a)%3=x := by omega
-      rw [hm]
-    · have he : x-3+3=x := by omega
-      have hh := h (x-3) (by omega) (by omega)
-      rw [he] at hh
-      have hh' := ih (x-3) (by omega) (by omega) (by omega)
-      have hm : (x-3-a)%3=(x-a)%3 := by omega
-      rw [hm] at hh'
-      exact hh.symm.trans hh'
-
-theorem period_three_same {P : ℕ → Prop} {a z : ℕ}
-    (h : ∀ x, a ≤ x → x+3 ≤ z → (P x ↔ P (x+3))) {x y : ℕ}
-    (hxa : a ≤ x) (hxz : x ≤ z) (hya : a ≤ y) (hyz : y ≤ z)
-    (hm : x%3=y%3) : P x ↔ P y := by
-  have h₁ := period_three h hxa hxz
-  have h₂ := period_three h hya hyz
-  have he : (x-a)%3=(y-a)%3 := by omega
-  rw [he] at h₁
-  exact h₁.trans h₂.symm
-
 theorem high_missing_gap_three_even {A : Finset ℕ} {b r c : ℕ}
     (hd : DensePrefix A) (h0 : 0 ∈ A) (hb : b ∉ R A) (hr : r ∉ R A)
     (hb0 : 0 < b) (hbr : b < r) (hrtop : r+2 ≤ 2*A.card)
@@ -5307,34 +4990,6 @@ theorem high_missing_gap_three_even {A : Finset ℕ} {b r c : ℕ}
     have hbcard := missing_card_eq hd hb hb0 (by omega)
     have htotal := (card_le_card hsub).trans (card_insert_le _ _)
     omega
-
-theorem high_missing_gap_three_local {A : Finset ℕ} {b r c : ℕ}
-    (hd : DensePrefix A) (h0 : 0 ∈ A) (hb : b ∉ R A) (hr : r ∉ R A)
-    (hb0 : 0 < b) (hbr : b < r) (hrtop : r+2 ≤ 2*A.card)
-    (hcmin : 2*A.card-1 ≤ c) (hcmax : c+5 ≤ 2*A.card+b)
-    (hc : c ∉ R A) (hc' : c+3 ∉ R A) :
-    c%2=0 ∧ r≤2*b+6 ∧
-      (∀ x, b+1 ≤ x → x ≤ c/2 → (x ∈ A ↔ b+1+(x-(b+1))%3 ∈ A)) := by
-  have hce := high_missing_gap_three_even hd h0 hb hr hb0 hbr hrtop hcmin hcmax hc hc'
-  have hrt : 2*b+2 ≤ r := missing_gap hd hb hr hb0 hbr hrtop
-  have hre := missing_even hd hr hrtop
-  have hrh := missing_half_mem hd hr (by omega) hrtop
-  let q := c/2
-  have hq : c=2*q := by dsimp [q]; omega
-  have hlow : ∀ x, b+1 ≤ x → x+3 ≤ q+2 → (x ∈ A ↔ x+3 ∈ A) := by
-    intro x hx hxl
-    exact missing_middle_step (d := 3) hd hb hc hc' hb0 (by omega)
-      (by omega) hcmax (by omega) (by omega) (by omega) (by omega)
-  refine ⟨hce,?_,fun x hx hxx => period_three hlow hx (by omega)⟩
-  by_contra h
-  let t := r/2
-  have ht : r=2*t := by dsimp [t]; omega
-  have htl : b+4 ≤ t := by omega
-  have htq : t < q := by omega
-  have hx := period_three_same hlow (x := t-3) (y := t)
-    (by omega) (by omega) (by omega) (by omega) (by omega)
-  have hy := hlow t (by omega) (by omega)
-  exact hr (mem_R.mpr ⟨t-3,hx.mpr hrh,t+3,hy.mp hrh,by omega,by omega⟩)
 
 end OMA.FL
 
@@ -5439,22 +5094,6 @@ theorem offset_complement_card {A : Finset ℕ} {b : ℕ} :
   rw [Nat.card_Icc] at h
   change (highOffsets A b).card+(missingOffsets A b).card=b+1-1 at h
   omega
-
-theorem highOffsets_count_parity {A : Finset ℕ} {b : ℕ}
-    (hgap : ∀ x∈missingOffsets A b, ∀ y∈missingOffsets A b, x<y → x+3≤y)
-    (hpar : ∀ x∈missingOffsets A b, x+3∈missingOffsets A b → x%2=0)
-    (hneed : ∀ d, 0<d → 7*((d-1)/2)+4*((d-1)%2)+1≤b → d≤b/2-2) :
-    b/2+2≤(highOffsets A b).card ∨ (missingOffsets A b).card=0 := by
-  by_cases he : (missingOffsets A b).Nonempty
-  · left
-    have hspan := alternating_span (missingOffsets A b) he
-      (fun _ h => ⟨(missingOffsets_facts h).1,(missingOffsets_facts h).2.1⟩) hgap hpar
-    have hd := hneed _ (card_pos.mpr he) hspan
-    have h := offset_complement_card (A := A) (b := b)
-    have h₂ : 2≤b/2 := by have := card_pos.mpr he; omega
-    omega
-  · right
-    exact card_eq_zero.mpr (not_nonempty_iff_eq_empty.mp he)
 
 end OMA.FL
 

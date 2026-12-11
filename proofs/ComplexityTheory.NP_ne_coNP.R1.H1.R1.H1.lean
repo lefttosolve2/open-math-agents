@@ -3987,121 +3987,6 @@ namespace OMA.CookReckhowMachine
 
 open ComplexityTheory BitstringEncoding
 
-private abbrev Word := List Bool
-private abbrev Acc := Bool × Bool × Word × Word
-
-/-- State records the witness phase, whether a payload bit is pending, and the
-two words read so far. Once the delimiter ends, every remaining bit is a witness bit. -/
-private def readBit (s : Acc) (b : Bool) : Acc :=
-  if s.1 then (true, false, s.2.2.1, s.2.2.2 ++ [b])
-  else if s.2.1 then (false, false, s.2.2.1 ++ [b], s.2.2.2)
-  else if b then (false, true, s.2.2)
-  else (true, false, s.2.2)
-
-private def startState : Acc := (false, false, [], [])
-
-private def finish (s : Acc) : Option (Word × Word) := if s.1 then some s.2.2 else none
-
-private lemma read_tail (z x w : Word) :
-    z.foldl readBit (true, false, x, w) = (true, false, x, w ++ z) := by
-  induction z generalizing w with
-  | nil => simp
-  | cons b z ih => simp [List.foldl_cons, readBit, ih, List.append_assoc]
-
-private lemma read_block : ∀ z x : Word,
-    finish (z.foldl readBit (false, false, x, [])) =
-      (undelimit z).map (fun pair => (x ++ pair.1, pair.2))
-  | [], _ => rfl
-  | false :: t, x => by simp [List.foldl_cons, readBit, read_tail, finish, undelimit]
-  | [true], _ => rfl
-  | true :: b :: t, x => by
-    simp only [List.foldl_cons, readBit, Bool.false_eq_true, if_false, if_true]
-    rw [read_block t (x ++ [b])]
-    simp [undelimit, Function.comp_def, List.append_assoc]
-
-private lemma finish_start (z : Word) : finish (z.foldl readBit startState) = undelimit z := by
-  simpa [startState] using read_block z []
-
-private lemma parser_size (z : Word) (s : Acc) :
-    let t := z.foldl readBit s
-    t.2.2.1.length + t.2.2.2.length ≤ s.2.2.1.length + s.2.2.2.length + z.length := by
-  induction z generalizing s with
-  | nil => simp
-  | cons b z ih =>
-    have h := ih (readBit s b)
-    obtain ⟨phase, flag, x, w⟩ := s
-    cases phase <;> cases flag <;> cases b <;> simp [List.foldl_cons, readBit] at h ⊢ <;> omega
-
-private lemma poly_fst {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β]
-    [BitstringEncoding γ] {f : α → β × γ} (hf : IsPolyTime f) :
-    IsPolyTime (fun x => (f x).1) := isPolyTime_comp hf isPolyTime_fst
-
-private lemma poly_snd {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β]
-    [BitstringEncoding γ] {f : α → β × γ} (hf : IsPolyTime f) :
-    IsPolyTime (fun x => (f x).2) := isPolyTime_comp hf isPolyTime_snd
-
-private lemma poly_snoc {α : Type} [BitstringEncoding α] {f : α → Word} {b : α → Bool}
-    (hf : IsPolyTime f) (hb : IsPolyTime b) : IsPolyTime (fun u => f u ++ [b u]) :=
-  isPolyTime_comp (isPolyTime_pair hf (isPolyTime_comp hb isPolyTime_singleton)) isPolyTime_append
-
-private lemma poly_readBit :
-    IsPolyTime (fun u : (Bool × Acc) × Bool => readBit u.1.2 u.2) := by
-  have hs := poly_snd (isPolyTime_fst (α := Bool × Acc) (β := Bool))
-  have hb := isPolyTime_snd (α := Bool × Acc) (β := Bool)
-  have hphase := poly_fst hs
-  have hrest := poly_snd hs
-  have hflag := poly_fst hrest
-  have hwords := poly_snd hrest
-  have hx := poly_fst hwords
-  have hw := poly_snd hwords
-  unfold readBit
-  exact isPolyTime_ite hphase
-    (isPolyTime_pair (isPolyTime_const true) (isPolyTime_pair (isPolyTime_const false)
-      (isPolyTime_pair hx (poly_snoc hw hb))))
-    (isPolyTime_ite hflag
-      (isPolyTime_pair (isPolyTime_const false) (isPolyTime_pair (isPolyTime_const false)
-        (isPolyTime_pair (poly_snoc hx hb) hw)))
-      (isPolyTime_ite hb
-        (isPolyTime_pair (isPolyTime_const false) (isPolyTime_pair (isPolyTime_const true) hwords))
-        (isPolyTime_pair (isPolyTime_const true) (isPolyTime_pair (isPolyTime_const false) hwords))))
-
-private lemma encoded_pair_size {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    (a : α) (b : β) :
-    (bitEncode (a, b)).length = 2 * (bitEncode a).length + 1 + (bitEncode b).length := by
-  change (delimit (bitEncode a) ++ bitEncode b).length = _
-  simp
-
-private lemma encoded_word_size (w : Word) : (bitEncode w).length = 3 * w.length := by
-  induction w with
-  | nil => rfl
-  | cons b w ih =>
-    change (true :: b :: false :: bitEncode w).length = _
-    simp only [List.length_cons, ih]
-    omega
-
-private lemma poly_parser : IsPolyTime (fun z : Word => z.foldl readBit startState) := by
-  have fold : IsPolyTime (fun u : Bool × Word => u.2.foldl readBit startState) := by
-    refine isPolyTime_foldlCtx (init := fun _ : Bool => startState)
-      (step := fun u : (Bool × Acc) × Bool => readBit u.1.2 u.2)
-      (isPolyTime_const _) poly_readBit (7 + 6 * Polynomial.X) ?_
-    intro a done rem
-    generalize hs : done.foldl readBit startState = t
-    obtain ⟨phase, flag, x, w⟩ := t
-    have bound : (done.foldl readBit startState).2.2.1.length +
-        (done.foldl readBit startState).2.2.2.length ≤ done.length := by
-      simpa [startState] using parser_size done startState
-    rw [hs] at bound
-    change x.length + w.length ≤ done.length at bound
-    change (bitEncode (phase, flag, x, w)).length ≤ _
-    simp only [encoded_pair_size, encoded_word_size, List.length_append, Polynomial.eval_add,
-      Polynomial.eval_mul, Polynomial.eval_ofNat, Polynomial.eval_X]
-    change 2 * 1 + 1 + (2 * 1 + 1 + (2 * (3*x.length) + 1 + 3*w.length)) ≤
-      7 + 6 * (2 * 1 + 1 + 3 * (done.length + rem.length))
-    omega
-  exact isPolyTime_comp (f := fun z : Word => (false, z))
-    (g := fun u : Bool × Word => u.2.foldl readBit startState)
-    (isPolyTime_pair (isPolyTime_const false) isPolyTime_id) fold
-
 private lemma poly_eval_nat (p : Polynomial ℕ) : IsPolyTime (fun n : ℕ => p.eval n) := by
   induction p using Polynomial.induction_on' with
   | add f g hf hg =>
@@ -4115,185 +4000,19 @@ private lemma poly_eval_nat (p : Polynomial ℕ) : IsPolyTime (fun n : ℕ => p.
         simpa [pow_succ] using isPolyTime_comp (isPolyTime_pair ih isPolyTime_id) isPolyTime_mulNat
     apply isPolyTime_comp (g := fun u : ℕ × ℕ => u.1 * u.2) (isPolyTime_pair (isPolyTime_const c) pow) isPolyTime_mulNat
 
-theorem poly_generator (p : Polynomial ℕ) (R : List Bool × List Bool → Bool) (a : List Bool)
-    (hR : IsPolyTime R) : IsPolyTime (fun z : List Bool => match undelimit z with
-      | none => a
-      | some (x, w) => if w.length ≤ p.eval x.length ∧ R (x, w) then x else a) := by
-  let accept := fun s : Acc =>
-    if s.1 then
-      if decide (s.2.2.2.length ≤ p.eval s.2.2.1.length) then
-        if R s.2.2 then s.2.2.1 else a
-      else a
-    else a
-  have phase := isPolyTime_fst (α := Bool) (β := Bool × Word × Word)
-  have words := poly_snd (isPolyTime_snd (α := Bool) (β := Bool × Word × Word))
-  have x := poly_fst words
-  have w := poly_snd words
-  have check := isPolyTime_comp (isPolyTime_pair (isPolyTime_comp w isPolyTime_listLength)
-    (isPolyTime_comp (isPolyTime_comp x isPolyTime_listLength) (poly_eval_nat p))) isPolyTime_leNat
-  have hacc : IsPolyTime accept := isPolyTime_ite phase
-    (isPolyTime_ite check (isPolyTime_ite (isPolyTime_comp words hR) x (isPolyTime_const a))
-      (isPolyTime_const a)) (isPolyTime_const a)
-  convert isPolyTime_comp poly_parser hacc using 1
-  funext z
-  rw [← finish_start z]
-  obtain ⟨b, f, x, w⟩ := z.foldl readBit startState
-  cases b
-  · simp [finish, accept]
-  · by_cases bound : w.length ≤ p.eval x.length <;> by_cases good : R (x, w) = true <;>
-      simp [finish, accept, bound, good]
-
 end OMA.CookReckhowMachine
 
 namespace OMA.CookReckhowMachine
 
 open ComplexityTheory BitstringEncoding
 
-/-- Read a leading sentinel followed by the bits of the word in base two.
-The sentinel distinguishes initial zeroes and the empty word. -/
-private def wordCode (w : List Bool) : ℕ :=
-  w.foldl (fun n b => 2 * n + b.toNat) 1
-
-private lemma code_snoc (x : List Bool) (b : Bool) :
-    wordCode (x ++ [b]) = 2 * wordCode x + b.toNat := by simp [wordCode]
-
-private lemma code_bounds (x : List Bool) :
-    0 < wordCode x ∧ wordCode x < 2 ^ (x.length + 1) := by
-  induction x using List.reverseRecOn with
-  | nil => decide
-  | append_singleton x b ih =>
-    rw [code_snoc, List.length_append, List.length_singleton, pow_succ]
-    cases b <;> simp only [Bool.toNat_false, Bool.toNat_true] <;> omega
-
-private lemma code_injective : Function.Injective wordCode := by
-  intro x
-  induction x using List.reverseRecOn with
-  | nil =>
-    intro y h
-    cases y using List.reverseRecOn with
-    | nil => rfl
-    | append_singleton y b =>
-      rw [code_snoc] at h
-      change 1 = _ at h
-      have hp := (code_bounds y).1
-      omega
-  | append_singleton x b ih =>
-    intro y h
-    cases y using List.reverseRecOn with
-    | nil =>
-      rw [code_snoc] at h
-      change _ = 1 at h
-      have hp := (code_bounds x).1
-      omega
-    | append_singleton y c =>
-      rw [code_snoc, code_snoc] at h
-      have e : wordCode x = wordCode y ∧ b = c := by
-        cases b <;> cases c <;> simp_all [Bool.toNat] <;> omega
-      rw [ih e.1, e.2]
-
-private lemma poly_wordCode : IsPolyTime wordCode := by
-  have bit : IsPolyTime (fun u : (Bool × ℕ) × Bool => u.2.toNat) := by
-    have h := isPolyTime_ite (isPolyTime_snd (α := Bool × ℕ) (β := Bool))
-      (isPolyTime_const (1 : ℕ)) (isPolyTime_const (0 : ℕ))
-    convert h using 1
-    funext u; cases u.2 <;> rfl
-  have acc := isPolyTime_comp (isPolyTime_fst (α := Bool × ℕ) (β := Bool))
-    (isPolyTime_snd (α := Bool) (β := ℕ))
-  have step := isPolyTime_comp (isPolyTime_pair
-    (isPolyTime_comp (isPolyTime_pair (isPolyTime_const (2 : ℕ)) acc) isPolyTime_mulNat) bit)
-    isPolyTime_addNat
-  have fold : IsPolyTime (fun u : Bool × List Bool => wordCode u.2) := by
-    refine isPolyTime_foldlCtx (init := fun _ : Bool => 1)
-      (step := fun u : (Bool × ℕ) × Bool => 2 * u.1.2 + u.2.toNat)
-      (isPolyTime_const _) step (Polynomial.X + 1) ?_
-    intro a done rem
-    have h := encodeNat_length_le_of_lt_two_pow _ _ (code_bounds done).2
-    change (Computability.encodeNat (wordCode done)).length ≤ _
-    have hsmall : ∀ l : List Bool, l.length ≤ (bitEncode l).length := by
-      intro l
-      induction l with
-      | nil => rfl
-      | cons b l ih =>
-        change (b :: l).length ≤ (true :: b :: false :: bitEncode l).length
-        simp only [List.length_cons]; omega
-    have htotal := hsmall (done ++ rem)
-    change _ ≤ (Polynomial.X + 1 : Polynomial ℕ).eval
-      (delimit (bitEncode a) ++ bitEncode (done ++ rem)).length
-    simp only [List.length_append, Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
-    rw [List.length_append] at htotal
-    omega
-  exact isPolyTime_comp (f := fun z : List Bool => (false, z))
-    (g := fun u : Bool × List Bool => wordCode u.2)
-    (isPolyTime_pair (isPolyTime_const false) isPolyTime_id) fold
-
-/-- The graph of a polynomial-time word function is a polynomial-time Boolean verifier. -/
-theorem poly_graph {F : List Bool → List Bool} (hF : IsPolyTime F) :
-    IsPolyTime (fun pair : List Bool × List Bool => decide (F pair.2 = pair.1)) := by
-  have a := isPolyTime_comp
-    (isPolyTime_comp (isPolyTime_snd (α := List Bool) (β := List Bool)) hF) poly_wordCode
-  have b := isPolyTime_comp (isPolyTime_fst (α := List Bool) (β := List Bool)) poly_wordCode
-  have le := isPolyTime_comp (isPolyTime_pair a b) isPolyTime_leNat
-  have ge := isPolyTime_comp (isPolyTime_pair b a) isPolyTime_leNat
-  have both := isPolyTime_ite le ge (isPolyTime_const false)
-  convert both using 1
-  funext u
-  by_cases h : F u.2 = u.1
-  · simp [h]
-  · have hn : wordCode (F u.2) ≠ wordCode u.1 := fun e => h (code_injective e)
-    simp only [h, decide_false]
-    split_ifs <;> simp_all
-    omega
-
 end OMA.CookReckhowMachine
-
-/-- The verified parser, witness guard, and original verifier compute precisely H1. -/
-theorem OMA.reusedParent : OMA.R_ComplexityTheory_NP_ne_coNP_R1.H1 :=
-  OMA.CookReckhowMachine.poly_generator
 
 namespace OMA.CookReckhowMachine
 
 open ComplexityTheory OMA.R_ComplexityTheory_NP_ne_coNP_R1
 
-/-- A polynomial-time function with sound outputs and polynomially short preimages
-for every word of the language. These conditions make its range exactly the language. -/
-def HasBoundedProofSystem (L : DecisionProblem) : Prop :=
-  ∃ F : List Bool → List Bool, IsPolyTime F ∧ (∀ v, L (F v) = true) ∧
-    ∃ p : Polynomial ℕ, ∀ x, L x = true → ∃ v, F v = x ∧ v.length ≤ p.eval x.length
-
-/-- Nonemptiness supplies a valid fallback for every malformed or rejected proof. -/
-theorem np_iff_bounded_proof_system {L : DecisionProblem} (nonempty : ∃ a, L a = true) :
-    L ∈ NP ↔ HasBoundedProofSystem L := by
-  constructor
-  · obtain ⟨a, ha⟩ := nonempty
-    exact fun hL => short_proof_system poly_generator hL ha
-  · rintro ⟨F, hF, sound, p, short⟩
-    refine ⟨p, fun pair => decide (F pair.2 = pair.1), poly_graph hF, fun x => ⟨?_, ?_⟩⟩
-    · intro hx
-      obtain ⟨v, hv, bound⟩ := short x hx
-      exact ⟨v, bound, by simp [hv]⟩
-    · rintro ⟨v, _, e⟩
-      have hx : F v = x := of_decide_eq_true e
-      exact hx ▸ sound v
-
-/-- Cook and Reckhow, Proposition 1.4, including the empty language. -/
-theorem cook_reckhow (L : DecisionProblem) :
-    L ∈ NP ↔ (∀ x, L x = false) ∨ HasBoundedProofSystem L := by
-  by_cases yes : ∃ a, L a = true
-  · have hne : ¬ ∀ x, L x = false := by
-      obtain ⟨a, ha⟩ := yes
-      intro h
-      simp [h a] at ha
-    simpa [hne] using np_iff_bounded_proof_system yes
-  · have empty : ∀ x, L x = false := by
-      intro x
-      cases hx : L x with
-      | false => rfl
-      | true => exact (yes ⟨x, hx⟩).elim
-    refine ⟨fun _ => Or.inl empty, fun _ => ?_⟩
-    exact ⟨0, fun _ => false, isPolyTime_const false, fun x => by simp [empty x]⟩
-
 end OMA.CookReckhowMachine
-
 
 /- Wrapper lemmas (@YevhenDiachenko0): the two closure principles of this step, assembled from the
 machine combinators of the parent proof above exactly as its `poly_generator` is. -/
@@ -4313,25 +4032,6 @@ theorem npcpWrap_filter (p : Polynomial ℕ) (R : List Bool × List Bool → Boo
   convert h using 1
   funext xw
   by_cases hb : xw.2.length ≤ p.eval xw.1.length <;> simp [hb]
-
-theorem npcpWrap_select (Q : List Bool × List Bool → Bool) (a : List Bool)
-    (hQ : IsPolyTime Q) :
-    IsPolyTime (fun z : List Bool => match undelimit z with
-      | none => a
-      | some (x, w) => if Q (x, w) = true then x else a) := by
-  let accept := fun s : Acc => if s.1 then (if Q s.2.2 then s.2.2.1 else a) else a
-  have phase := isPolyTime_fst (α := Bool) (β := Bool × Word × Word)
-  have words := poly_snd (isPolyTime_snd (α := Bool) (β := Bool × Word × Word))
-  have x := poly_fst words
-  have hacc : IsPolyTime accept := isPolyTime_ite phase
-    (isPolyTime_ite (isPolyTime_comp words hQ) x (isPolyTime_const a)) (isPolyTime_const a)
-  convert isPolyTime_comp poly_parser hacc using 1
-  funext z
-  rw [← finish_start z]
-  obtain ⟨b, f, x, w⟩ := z.foldl readBit startState
-  cases b
-  · simp [finish, accept]
-  · by_cases good : Q (x, w) = true <;> simp [finish, accept, good]
 
 end OMA.CookReckhowMachine
 

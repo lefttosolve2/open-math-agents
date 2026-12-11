@@ -122,51 +122,6 @@ private theorem span_fixed_of_periodic
   have hlt : q ^ (n - 1) < q ^ n := Nat.pow_lt_pow_right hq (by omega)
   exact (not_le_of_gt hlt) (hcard.trans (hbound.trans hdegree))
 
-private theorem periodic_semilinear [Module.Finite (K k) V]
-    (T : V →ₛₗ[sigma k] V) (hT : Injective T) (v : V) :
-    ∃ n > 0, T^[n] v = v := by
-  classical
-  let I := Fin (Module.finrank (K k) V)
-  let b : Module.Basis I (K k) V := Module.finBasis (K k) V
-  -- The coordinates of v and the matrix of T generate a finite field.
-  let S : Set (K k) :=
-    Set.range (fun ij : I × I => b.repr (T (b ij.1)) ij.2) ∪
-    Set.range (fun i : I => b.repr v i)
-  let L := IntermediateField.adjoin k S
-  have hS : S.Finite := (Set.finite_range _).union (Set.finite_range _)
-  letI : Finite S := hS.to_subtype
-  letI : FiniteDimensional k L :=
-    IntermediateField.finiteDimensional_adjoin (fun x _ => Algebra.IsIntegral.isIntegral x)
-  letI : Finite L := Module.finite_of_finite k
-  let W := {x : V // ∀ i : I, b.repr x i ∈ L}
-  let coordinates : W → (I → L) :=
-    fun x i => ⟨b.repr x.1 i, x.2 i⟩
-  have hcoord : Injective coordinates := by
-    intro x y h
-    apply Subtype.ext
-    apply b.repr.injective
-    ext i
-    exact congrArg Subtype.val (congrFun h i)
-  letI : Finite W := Finite.of_injective coordinates hcoord
-  have step (x : W) (i : I) : b.repr (T x.1) i ∈ L := by
-    have hTx : T x.1 = ∑ j : I, sigma k (b.repr x.1 j) • T (b j) := by
-      conv_lhs => rw [← b.sum_repr x.1]
-      rw [map_sum]
-      simp_rw [T.map_smulₛₗ]
-    rw [hTx, map_sum, Finsupp.finsetSum_apply]
-    apply L.sum_mem
-    intro j _
-    rw [map_smul, Finsupp.smul_apply, smul_eq_mul]
-    change (b.repr x.1 j) ^ Fintype.card k * b.repr (T (b j)) i ∈ L
-    exact L.mul_mem (pow_mem (x.2 j) (Fintype.card k)) <|
-      IntermediateField.subset_adjoin k S (Or.inl ⟨(j, i), rfl⟩)
-  let T' : W → W := fun x => ⟨T x.1, step x⟩
-  have hT' : Injective T' := fun _ _ h => Subtype.ext (hT (congrArg Subtype.val h))
-  let v' : W := ⟨v, fun i => IntermediateField.subset_adjoin k S (Or.inr ⟨i, rfl⟩)⟩
-  obtain ⟨n, hn, heq⟩ := Function.mem_periodicPts.mp (hT'.mem_periodicPts v')
-  have hcomm : Function.Semiconj (fun x : W => x.1) T' (T : V → V) := fun _ => rfl
-  exact ⟨n, hn, (heq.map hcomm).isFixedPt⟩
-
 private theorem exists_basis_fixed_of_periodic
     (T : V →ₛₗ[sigma k] V) (hT : ∀ v : V, ∃ n > 0, T^[n] v = v) :
     ∃ (I : Type v) (b : Module.Basis I (K k) V), ∀ i : I, T (b i) = b i := by
@@ -181,11 +136,6 @@ private theorem exists_basis_fixed_of_periodic
     rw [Subtype.range_coe, h0.span_extend_eq_span (Set.empty_subset S)]
     exact span_fixed_of_periodic T hT
   exact ⟨s, Module.Basis.mk hi hspan.ge, fun i => by simpa only [Module.Basis.mk_apply] using (show T (i : V) = i from hs i.2)⟩
-
-private theorem exists_basis_fixed [Module.Finite (K k) V]
-    (T : V →ₛₗ[sigma k] V) (hT : Injective T) :
-    ∃ (I : Type v) (b : Module.Basis I (K k) V), ∀ i : I, T (b i) = b i :=
-  exists_basis_fixed_of_periodic T (periodic_semilinear T hT)
 
 private theorem frobenius_fixed_iff (a : K k) :
     sigma k a = a ↔ ∃ z : k, algebraMap k (K k) z = a := by
@@ -517,7 +467,6 @@ private theorem specPullbackEquivalence_apply_one_tmul
   exact congrArg (fun z : Q ⟶ (moduleSpecΓFunctor ⋙ ModuleCat.restrictScalars φ.hom).obj M =>
     z x) hh
 
-
 private theorem isIso_of_specPullbackEquivalence_isIso
     {N : (Spec A).Modules} {M : (Spec B).Modules} [N.IsQuasicoherent] [M.IsQuasicoherent]
     (i : N ⟶ (Scheme.Modules.pushforward (Spec.map φ)).obj M)
@@ -640,18 +589,6 @@ private theorem projective_coordinate_cover (k : Type u) [Field k] (n : ℕ) :
   change (∀ j, IsAffineOpen (Proj.basicOpen D (x j))) ∧ (⨆ j, Proj.basicOpen D (x j)) = ⊤
   exact ⟨fun j => Proj.isAffineOpen_basicOpen D _ (hx j) Nat.one_pos,
     Proj.iSup_basicOpen_eq_top' D x (fun j => ⟨1, hx j⟩) (projective_coordinates_adjoin k n)⟩
-
-private theorem projective_affine_cover {k : Type u} [Field k] {X : Scheme.{u}}
-    {s : X ⟶ Spec (.of k)} (h : IsProjectiveOverField s) :
-    ∃ (n : ℕ) (U : Fin (n + 1) → X.Opens),
-      (∀ j, IsAffineOpen (U j)) ∧ iSup U = ⊤ := by
-  obtain ⟨n, i, hi, _⟩ := h
-  letI := hi
-  let G := MvPolynomial.homogeneousSubmodule (Fin (n + 1)) k
-  letI : GradedRing G := MvPolynomial.gradedAlgebra
-  obtain ⟨hAff, hCover⟩ := projective_coordinate_cover k n
-  exact ⟨n, fun j => i ⁻¹ᵁ Proj.basicOpen G (MvPolynomial.X j),
-    fun j => (hAff j).preimage i, i.iSup_preimage_eq_top hCover⟩
 
 private theorem proj_chart_overlap {σ : Type*} {A : Type u} [CommRing A]
     [SetLike σ A] [AddSubgroupClass σ A] (D : ℕ → σ) [GradedRing D]
@@ -929,7 +866,6 @@ private theorem frobeniusSections_injective (F : (curveBaseChange s).Modules)
     Function.Injective (frobeniusSections s F e U) :=
   (ConcreteCategory.bijective_of_isIso ((frobeniusOnPushforward s F e).hom.app U)).1
 
-
 private def baseSectionCoefficients (U : X.Opens) : CommRingCat.of k ⟶ Γ(X,U) :=
   (Scheme.ΓSpecIso _).inv ≫ s.appLE ⊤ U (by simp)
 
@@ -1071,17 +1007,6 @@ private theorem fixedSection_tensorComparison (F : (curveBaseChange s).Modules)
   rw [hcomp]
   exact (fixed_vectors_base_change T h).comp (l.baseChange k (K k)).bijective
 
-private theorem periodic_of_stable_subspace
-    {E : Type v} [AddCommGroup E] [Module (K k) E]
-    (T : E →ₛₗ[sigma k] E) (hT : Injective T) (S : Submodule (K k) E)
-    [Module.Finite (K k) S] (hS : ∀ x ∈ S, T x ∈ S) {v : E} (hv : v ∈ S) :
-    ∃ n > 0, T^[n] v = v := by
-  let T' : S →ₛₗ[sigma k] S := (T.domRestrict S).codRestrict S fun x => hS x x.property
-  have hT' : Injective T' := fun x y h => Subtype.ext (hT (congrArg Subtype.val h))
-  obtain ⟨n, hn, h⟩ := periodic_semilinear T' hT' ⟨v, hv⟩
-  have hcomm : Semiconj (Subtype.val : S → E) T' T := fun _ => rfl
-  exact ⟨n, hn, ((hcomm.iterate_right n) ⟨v, hv⟩).symm.trans (congrArg Subtype.val h)⟩
-
 private def extendedSectionsRestrict (F : (curveBaseChange s).Modules)
     {U V : X.Opens} (i : U ⟶ V) :
     ExtendedSections s F V →+ ExtendedSections s F U :=
@@ -1097,95 +1022,6 @@ private theorem frobeniusSections_semiconj_restrict (F : (curveBaseChange s).Mod
   let f : P ⟶ P := (frobeniusOnPushforward s F e).hom
   exact congrArg (fun g : P.presheaf.obj (.op V) ⟶ P.presheaf.obj (.op U) => g v)
     (f.mapPresheaf.naturality i.op).symm
-
-private theorem frobeniusSections_periodic_of_finite_cover (F : (curveBaseChange s).Modules)
-    (e : (Scheme.Modules.pullback (coefficientFrobenius s)).obj F ≅ F)
-    {U : X.Opens} {ι : Type u} [Fintype ι] (V : ι → X.Opens)
-    (i : ∀ j, V j ⟶ U) (hcover : U ≤ iSup V) (v : ExtendedSections s F U)
-    (h : ∀ j, ∃ n > 0, (frobeniusSections s F e (V j))^[n]
-      (extendedSectionsRestrict s F (i j) v) = extendedSectionsRestrict s F (i j) v) :
-    ∃ n > 0, (frobeniusSections s F e U)^[n] v = v := by
-  classical
-  choose n hn he using h
-  let N := ∏ j, n j
-  refine ⟨N, Finset.prod_pos (fun j _ => hn j), ?_⟩
-  let P := (Scheme.Modules.pushforward (extensionProjection s)).obj F
-  apply TopCat.Sheaf.eq_of_locally_eq' ⟨P.presheaf, P.isSheaf⟩ V U i hcover
-  intro j
-  change extendedSectionsRestrict s F (i j) ((frobeniusSections s F e U)^[N] v) =
-    extendedSectionsRestrict s F (i j) v
-  rw [(frobeniusSections_semiconj_restrict s F e (i j)).iterate_right N v]
-  exact (show IsPeriodicPt _ (n j) _ from he j).trans_dvd
-    (Finset.dvd_prod_of_mem n (Finset.mem_univ j))
-
-private def extendedSectionsRestrictLinear (F : (curveBaseChange s).Modules)
-    {U V : X.Opens} (i : U ⟶ V) :
-    letI := sectionModule s (extensionProjection s ⁻¹ᵁ U) F
-    letI := sectionModule s (extensionProjection s ⁻¹ᵁ V) F
-    ExtendedSections s F V →ₗ[K k] ExtendedSections s F U := by
-  letI := sectionModule s (extensionProjection s ⁻¹ᵁ U) F
-  letI := sectionModule s (extensionProjection s ⁻¹ᵁ V) F
-  refine { extendedSectionsRestrict s F i with map_smul' := ?_ }
-  intro r v
-  let W := extensionProjection s ⁻¹ᵁ U
-  let W' := extensionProjection s ⁻¹ᵁ V
-  let j : W ⟶ W' := homOfLE ((extensionProjection s).preimage_mono i.le)
-  change F.presheaf.map j.op ((sectionCoefficients s W' r) • v) =
-    (sectionCoefficients s W r) • F.presheaf.map j.op v
-  have hc : sectionCoefficients s W' ≫ (curveBaseChange s).presheaf.map j.op =
-      sectionCoefficients s W := by
-    unfold sectionCoefficients
-    rw [Category.assoc]
-    exact congrArg ((Scheme.ΓSpecIso (CommRingCat.of (K k))).inv ≫ ·)
-      (Scheme.Hom.appLE_map _ _ _)
-  rw [Scheme.Modules.map_smul, ← CommRingCat.comp_apply, hc]
-
-private def extendedSectionsBaseSMul (F : (curveBaseChange s).Modules)
-    {U : X.Opens} (f : Γ(X,U)) :
-    letI := sectionModule s (extensionProjection s ⁻¹ᵁ U) F
-    ExtendedSections s F U →ₗ[K k] ExtendedSections s F U := by
-  letI := sectionModule s (extensionProjection s ⁻¹ᵁ U) F
-  refine ⟨⟨fun v => (extensionProjection s).app U f • v, fun x y => smul_add _ x y⟩, ?_⟩
-  intro a v
-  let W := extensionProjection s ⁻¹ᵁ U
-  change (extensionProjection s).app U f • (sectionCoefficients s W a • v) =
-    sectionCoefficients s W a • ((extensionProjection s).app U f • v)
-  exact smul_comm _ _ _
-
-private theorem frobeniusSections_commute_baseSMul (F : (curveBaseChange s).Modules)
-    (e : (Scheme.Modules.pullback (coefficientFrobenius s)).obj F ≅ F)
-    {U : X.Opens} (f : Γ(X,U)) :
-    Function.Commute (extendedSectionsBaseSMul s F f) (frobeniusSections s F e U) := by
-  intro v
-  let P := (Scheme.Modules.pushforward (extensionProjection s)).obj F
-  let a := (frobeniusOnPushforward s F e).hom
-  change f • a.app U (show Γ(P,U) from v) = a.app U (f • (show Γ(P,U) from v))
-  exact (Scheme.Modules.Hom.app_smul a f (show Γ(P,U) from v)).symm
-
-private def sectionsWithLift (F : (curveBaseChange s).Modules)
-    {U V W : X.Opens} (i : W ⟶ U) (j : W ⟶ V) (f : Γ(X,W)) :
-    letI := sectionModule s (extensionProjection s ⁻¹ᵁ U) F
-    Submodule (K k) (ExtendedSections s F U) := by
-  letI := sectionModule s (extensionProjection s ⁻¹ᵁ U) F
-  letI := sectionModule s (extensionProjection s ⁻¹ᵁ V) F
-  letI := sectionModule s (extensionProjection s ⁻¹ᵁ W) F
-  exact (LinearMap.range (extendedSectionsRestrictLinear s F j)).comap
-    ((extendedSectionsBaseSMul s F f).comp (extendedSectionsRestrictLinear s F i))
-
-private theorem sectionsWithLift_stable (F : (curveBaseChange s).Modules)
-    (e : (Scheme.Modules.pullback (coefficientFrobenius s)).obj F ≅ F)
-    {U V W : X.Opens} (i : W ⟶ U) (j : W ⟶ V) (f : Γ(X,W)) :
-    ∀ v ∈ sectionsWithLift s F i j f, frobeniusSections s F e U v ∈
-      sectionsWithLift s F i j f := by
-  intro v hv
-  obtain ⟨w, hw⟩ := hv
-  change extendedSectionsRestrict s F j w =
-    extendedSectionsBaseSMul s F f (extendedSectionsRestrict s F i v) at hw
-  refine ⟨frobeniusSections s F e V w, ?_⟩
-  change extendedSectionsRestrict s F j (frobeniusSections s F e V w) =
-    extendedSectionsBaseSMul s F f (extendedSectionsRestrict s F i (frobeniusSections s F e U v))
-  rw [frobeniusSections_semiconj_restrict s F e j, frobeniusSections_semiconj_restrict s F e i,
-    hw, frobeniusSections_commute_baseSMul s F e f]
 
 private abbrev SectionRing (U : X.Opens) := Γ(curveBaseChange s, extensionProjection s ⁻¹ᵁ U)
 
@@ -1288,7 +1124,6 @@ section ChartDescentHelpers
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace S_mo_26844
 open scoped AlgebraicGeometry
-
 
 private def restrictSections {X Y : Scheme.{u}} (a : Y ⟶ X) [IsOpenImmersion a]
     (M : X.Modules) (V : Y.Opens) (U : X.Opens) (h : a ''ᵁ V = U) :
@@ -1683,10 +1518,7 @@ private theorem preservesKernel_restrictFunctor {X Y : Scheme.{u}} (a : Y ⟶ X)
   dsimp only [Scheme.Modules.restrictFunctor]
   exact preservesKernel_pushforward _ f
 
-
 end ChartDescentHelpers
-
-
 
 end
 
@@ -1833,7 +1665,6 @@ private theorem finite_coefficient_subalgebra
       (Algebra.IsIntegral.isIntegral (R := k) a).map (IsScalarTower.toAlgHom k K B)
     exact ha.tower_top
 
-
 end
 
 section
@@ -1886,25 +1717,6 @@ private theorem map_span_of_maps_generators
     rw [T.map_smulₛₗ]
     exact (Submodule.span D (Set.range g)).smul_mem ⟨τ a, hτ a a.property⟩ hx
 
-private theorem periodic_of_integral_endomorphism
-    {k M : Type*} [Field k] [Fintype k] [AddCommGroup M] [Module k M]
-    (T : Module.End k M) (hT : Injective T) (h : IsIntegral k T) (x : M) :
-    ∃ n > 0, T^[n] x = x := by
-  let D := Algebra.adjoin k ({T} : Set (Module.End k M))
-  let a : D := ⟨T, Algebra.subset_adjoin (Set.mem_singleton T)⟩
-  letI : Module.Finite k D := Algebra.finite_adjoin_simple_of_isIntegral h
-  letI : Finite D := Module.finite_of_finite k
-  have ha (n : ℕ) : ((a ^ n : D) : Module.End k M) = T ^ n := map_pow D.val a n
-  obtain ⟨i, j, hij, h⟩ := Finite.exists_ne_map_eq_of_infinite (fun n : ℕ => a ^ n)
-  wlog hh : i < j generalizing i j
-  · exact this j i hij.symm h.symm (lt_of_le_of_ne (le_of_not_gt hh) hij.symm)
-  have heq : T ^ i = T ^ j := (ha i).symm.trans ((congrArg Subtype.val h).trans (ha j))
-  have hxy : T^[i] x = T^[j] x := by
-    rw [← Module.End.pow_apply, ← Module.End.pow_apply, heq]
-  refine ⟨j - i, Nat.sub_pos_of_lt hh, (hT.iterate i) ?_⟩
-  rw [← Function.iterate_add_apply, Nat.add_sub_of_le hh.le]
-  exact hxy.symm
-
 end
 
 section
@@ -1948,7 +1760,6 @@ private theorem exists_finite_stable_span
   · exact map_span_of_maps_generators D τ
       (fun _ hb => frobenius_preserves_coefficient_subalgebra L τ hτ hb) T g hg'
 
-
 end
 
 section
@@ -1957,55 +1768,6 @@ open scoped BigOperators
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 open scoped AlgebraicGeometry
-
-private theorem ideal_comap_iInf {T Z : Scheme.{u}} (f : T ⟶ Z) [IsOpenImmersion f]
-    {I : Type v} [Finite I] (J : I → Z.IdealSheafData) :
-    (iInf J).comap f = ⨅ i, (J i).comap f := by
-  apply Scheme.IdealSheafData.ext
-  funext W
-  simp only [Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion,
-    Scheme.IdealSheafData.ideal_iInf, iInf_apply, Ideal.comap_iInf]
-
-private theorem ideal_comap_ker_open {T Z P Q : Scheme.{u}} (f : P ⟶ Z) [QuasiCompact f]
-    (a : T ⟶ Z) [IsOpenImmersion a] (g : Q ⟶ T) (b : Q ⟶ P)
-    (h : IsPullback g b a f) : f.ker.comap a = g.ker := by
-  apply Scheme.IdealSheafData.ext
-  funext W
-  rw [Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion,
-    Scheme.ker_ideal_of_isPullback_of_isOpenImmersion f g b a h]
-
-set_option maxHeartbeats 1200000 in
-private theorem glue_ideal_of_open_charts {Z : Scheme.{u}} {I : Type v} [Finite I]
-    (T : I → Scheme.{u}) (a : ∀ i, T i ⟶ Z) [∀ i, IsOpenImmersion (a i)]
-    [∀ i, QuasiCompact (a i)] (J : ∀ i, (T i).IdealSheafData)
-    (hJ : ∀ i j, (J i).comap (pullback.fst (a i) (a j)) =
-      (J j).comap (pullback.snd (a i) (a j))) :
-    ∃ K : Z.IdealSheafData, ∀ i, K.comap (a i) = J i := by
-  let K : Z.IdealSheafData := ⨅ i, (J i).map (a i)
-  refine ⟨K, ?_⟩
-  intro j
-  have hK : K ≤ (J j).map (a j) := iInf_le (fun i => (J i).map (a i)) j
-  apply le_antisymm
-  · exact Scheme.IdealSheafData.le_map_iff_comap_le.mp hK
-  rw [show K = iInf (fun i => (J i).map (a i)) from rfl, ideal_comap_iInf]
-  refine le_iInf (f := fun i => ((J i).map (a i)).comap (a j)) ?_
-  intro i
-  let P := pullback (a j) (a i)
-  let f : P ⟶ T j := pullback.fst _ _
-  let g : P ⟶ T i := pullback.snd _ _
-  let Z' := pullback g (J i).subschemeι
-  let b : Z' ⟶ P := pullback.fst _ _
-  let c : Z' ⟶ (J i).subscheme := pullback.snd _ _
-  have h : IsPullback (b ≫ f) c (a j) ((J i).subschemeι ≫ a i) :=
-    (IsPullback.of_hasPullback g (J i).subschemeι).paste_horiz
-      (IsPullback.of_hasPullback (a j) (a i))
-  have he : ((J i).map (a i)).comap (a j) = ((J i).comap g).map f := by
-    change (((J i).subschemeι ≫ a i).ker).comap (a j) = _
-    rw [ideal_comap_ker_open _ _ _ _ h, ← Scheme.IdealSheafData.map_ker]
-    rfl
-  rw [he, ← hJ j i]
-  exact Scheme.IdealSheafData.le_map_comap (J j) f
-
 
 end
 
@@ -2022,7 +1784,6 @@ private theorem extensionProjection_affine : IsAffineHom (extensionProjection s)
     isAffineHom_isStableUnderBaseChange _ _ _ _ _ _ _ _
     (IsPullback.of_hasPullback s (closureProjection k)).flip
     (inferInstance : IsAffineHom (closureProjection k))
-
 
 private theorem affineChartSquare {X Y : Scheme.{u}} (p : Y ⟶ X)
     (U : X.Opens) (hU : IsAffineOpen U) (hV : IsAffineOpen (p ⁻¹ᵁ U)) :
@@ -2621,7 +2382,6 @@ private theorem linePoly_restrict {V U : X.Opens} (a : V ⟶ U) :
     rw [Polynomial.map_X, Polynomial.eval₂_X, Polynomial.eval₂_X]
     exact lineVariable_restrict s a
 
-
 private theorem lineImage_local_finite {S : Scheme.{u}} (g : S ⟶ lineOver s) [QuasiCompact g]
     (U : X.Opens) (hU : IsAffineOpen U) (P : Γ(X,U)[X]) (hP : P.Monic)
     (hz : g.app (lineProjection s ⁻¹ᵁ U) (linePoly s U P) = 0) :
@@ -3095,8 +2855,6 @@ private theorem projective_chart_periodicity
     (frobeniusSections_injective s F e (U i)) P hP hmem
 
 end
-
-
 
 end OMA
 

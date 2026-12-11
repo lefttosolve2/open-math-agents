@@ -312,18 +312,6 @@ variable {W : Type*} [Fintype W] [DecidableEq W]
 def inner (R : SimpleGraph W) [DecidableRel R.Adj] (S : Finset W) : ℕ :=
   ((S ×ˢ S).filter (fun p => R.Adj p.1 p.2)).card
 
-/-- neighbours of `x` on the other side of `A | Aᶜ` -/
-def cdeg (R : SimpleGraph W) [DecidableRel R.Adj] (A : Finset W) (x : W) : ℕ :=
-  (univ.filter (fun y => R.Adj x y ∧ (x ∈ A ↔ y ∉ A))).card
-
-lemma cdeg_mem (R : SimpleGraph W) [DecidableRel R.Adj] {A : Finset W} {x : W} (hx : x ∈ A) :
-    cdeg R A x = (Aᶜ.filter (R.Adj x)).card := by
-  unfold cdeg; congr 1; ext y; simp [hx, and_comm]
-
-lemma cdeg_not_mem (R : SimpleGraph W) [DecidableRel R.Adj] {A : Finset W} {x : W} (hx : x ∉ A) :
-    cdeg R A x = (A.filter (R.Adj x)).card := by
-  unfold cdeg; congr 1; ext y; simp [hx, and_comm]
-
 lemma sum_deg_split (R : SimpleGraph W) [DecidableRel R.Adj] (S : Finset W) :
     ∑ x ∈ S, R.degree x = inner R S + ((S ×ˢ Sᶜ).filter (fun p => R.Adj p.1 p.2)).card := by
   unfold inner
@@ -354,206 +342,6 @@ lemma inner_eq (R : SimpleGraph W) [DecidableRel R.Adj] {r : ℕ} (hreg : R.IsRe
   rw [hA] at h1
   omega
 
-/-- The near-bipartite peeling theorem. -/
-theorem peel (A : Finset W) (hA : A.card = Aᶜ.card) :
-    ∀ r (R : SimpleGraph W) [DecidableRel R.Adj], R.IsRegularOfDegree r →
-      (∀ x, A.card + inner R A ≤ 2 * cdeg R A x) → ColN R r := by
-  intro r
-  induction r with
-  | zero =>
-    intro R _ hreg _
-    refine ⟨fun _ _ => 0, fun _ _ => rfl, fun x y h => ?_, fun v a b ha _ _ => ?_⟩
-    · have := hreg x
-      rw [← SimpleGraph.card_neighborFinset_eq_degree, Finset.card_eq_zero] at this
-      exact absurd (by simpa using h : y ∈ R.neighborFinset x) (by rw [this]; exact Finset.notMem_empty _)
-    · have := hreg v
-      rw [← SimpleGraph.card_neighborFinset_eq_degree, Finset.card_eq_zero] at this
-      exact absurd (by simpa using ha : a ∈ R.neighborFinset v) (by rw [this]; exact Finset.notMem_empty _)
-  | succ r ih =>
-    intro R _ hreg hinv
-    classical
-    by_cases hI : inner R A = 0
-    · -- bipartite: König
-      have hIc : inner R Aᶜ = 0 := by rw [inner_eq R hreg hA]; exact hI
-      refine koenig A hA (r + 1) R hreg fun x y hxy => ?_
-      unfold inner at hI hIc
-      rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff] at hI hIc
-      constructor
-      · intro hx hy; exact hI (x := (x, y)) (Finset.mem_product.2 ⟨hx, hy⟩) hxy
-      · intro hy; by_contra hx
-        exact hIc (x := (x, y)) (Finset.mem_product.2 ⟨Finset.mem_compl.2 hx, Finset.mem_compl.2 hy⟩) hxy
-    · -- an inside edge in A and one in Aᶜ
-      obtain ⟨⟨a1, a2⟩, hp⟩ := Finset.card_pos.1 (Nat.pos_of_ne_zero hI)
-      rw [Finset.mem_filter, Finset.mem_product] at hp
-      obtain ⟨⟨ha1, ha2⟩, h12⟩ := hp
-      have hIc : 0 < inner R Aᶜ := by rw [inner_eq R hreg hA]; omega
-      obtain ⟨⟨b1, b2⟩, hq⟩ := Finset.card_pos.1 hIc
-      rw [Finset.mem_filter, Finset.mem_product] at hq
-      obtain ⟨⟨hb1, hb2⟩, hb12⟩ := hq
-      simp only at h12 hb12
-      have hb1A : b1 ∉ A := Finset.mem_compl.1 hb1
-      have hb2A : b2 ∉ A := Finset.mem_compl.1 hb2
-      have ha12 : a1 ≠ a2 := R.ne_of_adj h12
-      have hbb : b1 ≠ b2 := R.ne_of_adj hb12
-      -- inner R A ≥ 2
-      have hI2 : 2 ≤ inner R A := by
-        unfold inner
-        exact Finset.one_lt_card.2 ⟨(a1, a2), by simp [ha1, ha2, h12], (a2, a1),
-          by simp [ha1, ha2, h12.symm], fun h => ha12 (Prod.mk.inj h).1⟩
-      set A' := (A.erase a1).erase a2 with hA'
-      set B' := (Aᶜ.erase b1).erase b2 with hB'
-      have hA'card : A'.card + 2 = A.card := by
-        rw [hA', Finset.card_erase_of_mem (Finset.mem_erase.2 ⟨ha12.symm, ha2⟩),
-          Finset.card_erase_of_mem ha1]
-        have := Finset.card_pos.2 ⟨a1, ha1⟩
-        have : 2 ≤ A.card := by
-          have := Finset.card_le_card (show ({a1, a2} : Finset W) ⊆ A by
-            intro z hz; simp at hz; rcases hz with rfl | rfl <;> assumption)
-          rwa [Finset.card_pair ha12] at this
-        omega
-      have hB'card : B'.card + 2 = Aᶜ.card := by
-        rw [hB', Finset.card_erase_of_mem (Finset.mem_erase.2 ⟨hbb.symm, hb2⟩),
-          Finset.card_erase_of_mem hb1]
-        have : 2 ≤ Aᶜ.card := by
-          have := Finset.card_le_card (show ({b1, b2} : Finset W) ⊆ Aᶜ by
-            intro z hz; simp at hz; rcases hz with rfl | rfl <;> assumption)
-          rwa [Finset.card_pair hbb] at this
-        omega
-      have hcardAB : A'.card = B'.card := by omega
-      -- minimum degrees
-      have hdegA : ∀ a ∈ A', A'.card ≤ 2 * (B'.filter (R.Adj a)).card := by
-        intro a ha
-        have haA : a ∈ A := Finset.mem_of_mem_erase (Finset.mem_of_mem_erase ha)
-        have h1 := hinv a
-        rw [cdeg_mem R haA] at h1
-        have h2 : (Aᶜ.filter (R.Adj a)).card ≤ (B'.filter (R.Adj a)).card + 2 := by
-          have : Aᶜ.filter (R.Adj a) ⊆ insert b1 (insert b2 (B'.filter (R.Adj a))) := by
-            intro z hz
-            rw [Finset.mem_filter] at hz
-            simp only [Finset.mem_insert, Finset.mem_filter, hB', Finset.mem_erase]
-            by_cases e1 : z = b1
-            · exact Or.inl e1
-            · by_cases e2 : z = b2
-              · exact Or.inr (Or.inl e2)
-              · exact Or.inr (Or.inr ⟨⟨e2, e1, hz.1⟩, hz.2⟩)
-          have := Finset.card_le_card this
-          have := Finset.card_insert_le b1 (insert b2 (B'.filter (R.Adj a)))
-          have := Finset.card_insert_le b2 (B'.filter (R.Adj a))
-          omega
-        omega
-      have hdegB : ∀ b ∈ B', B'.card ≤ 2 * (A'.filter (R.Adj b)).card := by
-        intro b hb
-        have hbA : b ∉ A := Finset.mem_compl.1 (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hb))
-        have h1 := hinv b
-        rw [cdeg_not_mem R hbA] at h1
-        have h2 : (A.filter (R.Adj b)).card ≤ (A'.filter (R.Adj b)).card + 2 := by
-          have : A.filter (R.Adj b) ⊆ insert a1 (insert a2 (A'.filter (R.Adj b))) := by
-            intro z hz
-            rw [Finset.mem_filter] at hz
-            simp only [Finset.mem_insert, Finset.mem_filter, hA', Finset.mem_erase]
-            by_cases e1 : z = a1
-            · exact Or.inl e1
-            · by_cases e2 : z = a2
-              · exact Or.inr (Or.inl e2)
-              · exact Or.inr (Or.inr ⟨⟨e2, e1, hz.1⟩, hz.2⟩)
-          have := Finset.card_le_card this
-          have := Finset.card_insert_le a1 (insert a2 (A'.filter (R.Adj b)))
-          have := Finset.card_insert_le a2 (A'.filter (R.Adj b))
-          omega
-        omega
-      obtain ⟨f, hfi, hf⟩ := pm_of_min_degree R A' B' hcardAB hdegA hdegB
-      have hdisj : Disjoint A' B' := by
-        rw [Finset.disjoint_left]; intro z hz hz'
-        exact Finset.mem_compl.1 (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hz'))
-          (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hz))
-      let τ : W → W := fun x => if x = a1 then a2 else if x = a2 then a1 else
-        if x = b1 then b2 else if x = b2 then b1 else x
-      have hab : ∀ i j, (i = a1 ∨ i = a2) → (j = b1 ∨ j = b2) → i ≠ j := by
-        rintro i j (rfl | rfl) (rfl | rfl) h <;> simp_all
-      have hτ : ∀ x, x ∉ A' → x ∉ B' →
-          τ x ∉ A' ∧ τ x ∉ B' ∧ τ (τ x) = x ∧ R.Adj x (τ x) := by
-        intro x hx hx'
-        have hcases : x = a1 ∨ x = a2 ∨ x = b1 ∨ x = b2 := by
-          by_cases hxA : x ∈ A
-          · by_contra h; push Not at h
-            exact hx (by rw [hA']; simp [hxA, h.1, h.2.1])
-          · by_contra h; push Not at h
-            exact hx' (by rw [hB']; simp [hxA, h.2.2.1, h.2.2.2])
-        have nA1 : a1 ∉ A' := by simp [hA']
-        have nA2 : a2 ∉ A' := by simp [hA']
-        have nB1 : b1 ∉ B' := by simp [hB']
-        have nB2 : b2 ∉ B' := by simp [hB']
-        have a1B : a1 ∉ B' := fun h => Finset.disjoint_left.1 hdisj.symm h (by
-          exfalso; exact Finset.mem_compl.1 (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase h)) ha1)
-        have a2B : a2 ∉ B' := fun h =>
-          Finset.mem_compl.1 (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase h)) ha2
-        have a1B' : a1 ∉ B' := fun h =>
-          Finset.mem_compl.1 (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase h)) ha1
-        have b1A : b1 ∉ A' := fun h => hb1A (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase h))
-        have b2A : b2 ∉ A' := fun h => hb2A (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase h))
-        have n1 := hab a1 b1 (Or.inl rfl) (Or.inl rfl)
-        have n2 := hab a1 b2 (Or.inl rfl) (Or.inr rfl)
-        have n3 := hab a2 b1 (Or.inr rfl) (Or.inl rfl)
-        have n4 := hab a2 b2 (Or.inr rfl) (Or.inr rfl)
-        have t1 : τ a1 = a2 := by simp [τ]
-        have t2 : τ a2 = a1 := by simp [τ, ha12.symm]
-        have t3 : τ b1 = b2 := by simp [τ, n1.symm, n3.symm]
-        have t4 : τ b2 = b1 := by simp [τ, n2.symm, n4.symm, hbb.symm]
-        rcases hcases with h | h | h | h <;> rw [h]
-        · rw [t1, t2]; exact ⟨nA2, a2B, rfl, h12⟩
-        · rw [t2, t1]; exact ⟨nA1, a1B', rfl, h12.symm⟩
-        · rw [t3, t4]; exact ⟨b2A, nB2, rfl, hb12⟩
-        · rw [t4, t3]; exact ⟨b1A, nB1, rfl, hb12.symm⟩
-      obtain ⟨hμ, hadj⟩ := mkPartner_spec R A' B' f τ hfi (fun a => (hf a).1) hdisj
-        (surj_of_inj hcardAB f hfi (fun a => (hf a).1)) (fun a => (hf a).2) hτ
-      set μ := mkPartner A' f τ with hμdef
-      have hreg' := delPM_regular R hreg μ hμ hadj
-      refine colN_of_delPM R μ hμ (ih (delPM R μ hμ) hreg' fun x => ?_)
-      -- the matching uses the inside edge a1a2 and only cross edges at A'
-      have hfB : ∀ a, f a ∈ B' := fun a => (hf a).1
-      have hrest : ∀ x, x ∉ A' → x ∉ B' → μ x = τ x := by
-        intro x hx hx'
-        have hno : ¬ ∃ a : {a // a ∈ A'}, f a = x := fun ⟨a, ha⟩ => hx' (ha ▸ hfB a)
-        rw [hμdef]; unfold mkPartner; simp [hx, hno]
-      have a1B : a1 ∉ B' := fun h =>
-        Finset.mem_compl.1 (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase h)) ha1
-      have a2B : a2 ∉ B' := fun h =>
-        Finset.mem_compl.1 (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase h)) ha2
-      have hμ1 : μ a1 = a2 := by rw [hrest a1 (by simp [hA']) a1B]; simp [τ]
-      have hμ2 : μ a2 = a1 := by rw [hrest a2 (by simp [hA']) a2B]; simp [τ, ha12.symm]
-      have hinner : inner (delPM R μ hμ) A + 2 ≤ inner R A := by
-        unfold inner
-        have hsub : (A ×ˢ A).filter (fun p => (delPM R μ hμ).Adj p.1 p.2) ⊆
-            (((A ×ˢ A).filter (fun p => R.Adj p.1 p.2)).erase (a1, a2)).erase (a2, a1) := by
-          intro p hp
-          rw [Finset.mem_filter] at hp
-          obtain ⟨hpA, hpR, hpμ⟩ := hp
-          simp only [Finset.mem_erase, Finset.mem_filter]
-          refine ⟨fun h => hpμ ?_, fun h => hpμ ?_, hpA, hpR⟩
-          · rw [h]; exact hμ2.symm
-          · rw [h]; exact hμ1.symm
-        have hm1 : (a1, a2) ∈ (A ×ˢ A).filter (fun p => R.Adj p.1 p.2) := by simp [ha1, ha2, h12]
-        have hm2 : (a2, a1) ∈ ((A ×ˢ A).filter (fun p => R.Adj p.1 p.2)).erase (a1, a2) := by
-          simp [ha1, ha2, h12.symm, ha12.symm]
-        have := Finset.card_le_card hsub
-        rw [Finset.card_erase_of_mem hm2, Finset.card_erase_of_mem hm1] at this
-        have := Finset.card_pos.2 ⟨_, hm1⟩
-        have : 2 ≤ ((A ×ˢ A).filter (fun p => R.Adj p.1 p.2)).card := hI2
-        omega
-      have hcd : cdeg R A x ≤ cdeg (delPM R μ hμ) A x + 1 := by
-        unfold cdeg
-        have hsub : (univ.filter (fun y => R.Adj x y ∧ (x ∈ A ↔ y ∉ A))).erase (μ x) ⊆
-            univ.filter (fun y => (delPM R μ hμ).Adj x y ∧ (x ∈ A ↔ y ∉ A)) := by
-          intro y hy
-          rw [Finset.mem_erase, Finset.mem_filter] at hy
-          exact Finset.mem_filter.2 ⟨Finset.mem_univ _, ⟨hy.2.2.1, hy.1⟩, hy.2.2.2⟩
-        have := Finset.card_le_card hsub
-        have := Finset.pred_card_le_card_erase (s := univ.filter (fun y => R.Adj x y ∧ (x ∈ A ↔ y ∉ A)))
-          (a := μ x)
-        omega
-      have := hinv x
-      omega
-
 end NearBipartiteCases
 -- ===== NB4.lean =====
 
@@ -563,49 +351,6 @@ namespace NearBipartiteCases
 
 variable {W : Type*} [Fintype W] [DecidableEq W]
 
-lemma two_mul_side_deg_le (R : SimpleGraph W) [DecidableRel R.Adj] {S : Finset W} {x : W} (hx : x ∈ S) :
-    2 * (S.filter (R.Adj x)).card ≤ inner R S := by
-  unfold inner
-  set N := S.filter (R.Adj x)
-  have hd : Disjoint (N.map ⟨fun y => (x, y), fun a b h => (Prod.mk.inj h).2⟩)
-      (N.map ⟨fun y => (y, x), fun a b h => (Prod.mk.inj h).1⟩) := by
-    rw [Finset.disjoint_left]; intro p hp hp'
-    obtain ⟨y, hy, rfl⟩ := Finset.mem_map.1 hp
-    obtain ⟨z, hz, hz'⟩ := Finset.mem_map.1 hp'
-    have e2 : x = y := congrArg Prod.snd hz'
-    exact R.irrefl (e2 ▸ (Finset.mem_filter.1 hy).2)
-  have hsub : N.map ⟨fun y => (x, y), fun a b h => (Prod.mk.inj h).2⟩ ∪
-      N.map ⟨fun y => (y, x), fun a b h => (Prod.mk.inj h).1⟩ ⊆
-      (S ×ˢ S).filter (fun p => R.Adj p.1 p.2) := by
-    intro p hp
-    rcases Finset.mem_union.1 hp with h | h <;> obtain ⟨y, hy, rfl⟩ := Finset.mem_map.1 h <;>
-      rw [Finset.mem_filter] at hy
-    · exact Finset.mem_filter.2 ⟨Finset.mem_product.2 ⟨hx, hy.1⟩, hy.2⟩
-    · exact Finset.mem_filter.2 ⟨Finset.mem_product.2 ⟨hy.1, hx⟩, hy.2.symm⟩
-  have := Finset.card_le_card hsub
-  rw [Finset.card_union_of_disjoint hd, Finset.card_map, Finset.card_map] at this
-  omega
-
-/-- near-bipartite theorem, general degree `q`: `|A| + 2·inner ≤ 2q` -/
-theorem near_bip_colN (G : SimpleGraph W) [DecidableRel G.Adj] {q : ℕ} (hreg : G.IsRegularOfDegree q)
-    (A : Finset W) (hA : A.card = Aᶜ.card) (hcond : A.card + 2 * inner G A ≤ 2 * q) : ColN G q := by
-  refine peel A hA q G hreg fun x => ?_
-  have hsplit : ∀ S : Finset W, (S.filter (G.Adj x)).card + (Sᶜ.filter (G.Adj x)).card = q := by
-    intro S
-    rw [← hreg x, ← SimpleGraph.card_neighborFinset_eq_degree, ← Finset.card_union_of_disjoint
-      (Finset.disjoint_filter_filter disjoint_compl_right)]
-    congr 1; ext y; simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_compl,
-      SimpleGraph.mem_neighborFinset]; tauto
-  by_cases hx : x ∈ A
-  · rw [cdeg_mem G hx]
-    have h1 := hsplit A; have h2 := two_mul_side_deg_le G hx
-    omega
-  · rw [cdeg_not_mem G hx]
-    have h1 := hsplit Aᶜ; rw [compl_compl] at h1
-    have h2 := two_mul_side_deg_le G (Finset.mem_compl.2 hx)
-    rw [inner_eq G hreg hA] at h2
-    omega
-
 lemma lineGraph_of_colN (G : SimpleGraph W) {q : ℕ} (hq : 0 < q) (h : ColN G q) :
     Nonempty (G.lineGraph.Coloring (Fin q)) := by
   obtain ⟨c, hs, hlt, hp⟩ := h
@@ -613,26 +358,6 @@ lemma lineGraph_of_colN (G : SimpleGraph W) {q : ℕ} (hq : 0 < q) (h : ColN G q
   refine coloring_of_pair' G c' (fun x y => by simp only [c', hs x y]) fun v y z hy hz e => ?_
   simp only [c', hlt v y hy, hlt v z hz, dite_true, Fin.mk.injEq] at e
   exact hp v y z hy hz e
-
-/-- Near-bipartite case, odd n: a balanced split with at most n/4 edges inside each half. -/
-theorem near_bip_odd : ∀ n : ℕ, Odd n → 3 ≤ n →
-    ∀ (G : SimpleGraph (Fin (2 * n))) [DecidableRel G.Adj], G.IsRegularOfDegree n →
-      ∀ A : Finset (Fin (2 * n)), A.card = n →
-        2 * ((A ×ˢ A).filter (fun p => G.Adj p.1 p.2)).card ≤ n →
-          Nonempty (G.lineGraph.Coloring (Fin n)) := by
-  intro n _ hn G _ hreg A hA hcond
-  have hAc : A.card = Aᶜ.card := by rw [Finset.card_compl, Fintype.card_fin, hA]; omega
-  exact lineGraph_of_colN G (by omega) (near_bip_colN G hreg A hAc (by unfold inner; omega))
-
-/-- Near-bipartite case, even n: a balanced split with at most (n - 2)/4 edges inside each half. -/
-theorem near_bip_even : ∀ n : ℕ, Even n → 4 ≤ n →
-    ∀ (G : SimpleGraph (Fin (2 * n))) [DecidableRel G.Adj], G.IsRegularOfDegree (n - 1) →
-      ∀ A : Finset (Fin (2 * n)), A.card = n →
-        2 * ((A ×ˢ A).filter (fun p => G.Adj p.1 p.2)).card ≤ n - 2 →
-          Nonempty (G.lineGraph.Coloring (Fin (n - 1))) := by
-  intro n _ hn G _ hreg A hA hcond
-  have hAc : A.card = Aᶜ.card := by rw [Finset.card_compl, Fintype.card_fin, hA]; omega
-  exact lineGraph_of_colN G (by omega) (near_bip_colN G hreg A hAc (by unfold inner; omega))
 
 end NearBipartiteCases
 
@@ -1330,16 +1055,6 @@ theorem bounded_internal_odd : ∀ n : ℕ, Odd n → 3 ≤ n →
   intro n _ _ G _ hreg A d hA degA degB large
   have hAc : Aᶜ.card = n := by rw [Finset.card_compl, Fintype.card_fin, hA]; omega
   exact bounded_internal_lineGraph G A n d n hA hAc (by omega) hreg degA degB large
-
-theorem bounded_internal_even : ∀ n : ℕ, Even n → 4 ≤ n →
-    ∀ (G : SimpleGraph (Fin (2 * n))) [DecidableRel G.Adj], G.IsRegularOfDegree (n - 1) →
-      ∀ (A : Finset (Fin (2 * n))) (d : ℕ), A.card = n →
-        (∀ x ∈ A, (A.filter (G.Adj x)).card ≤ d) →
-        (∀ x ∈ Aᶜ, (Aᶜ.filter (G.Adj x)).card ≤ d) →
-        28 * d + 3 ≤ n → Nonempty (G.lineGraph.Coloring (Fin (n - 1))) := by
-  intro n _ hn G _ hreg A d hA degA degB large
-  have hAc : Aᶜ.card = n := by rw [Finset.card_compl, Fintype.card_fin, hA]; omega
-  exact bounded_internal_lineGraph G A n d (n - 1) hA hAc (by omega) hreg degA degB large
 
 end OneFactorization.BoundedInternalDegree
 

@@ -57,34 +57,6 @@ private lemma toLaurentCoeff (a : ℂ[X]) (n : ℕ) :
   rw [Finsupp.mapDomain_apply Nat.castEmbedding.injective]
   rfl
 
-private theorem lineObstruction (a b a' : ℂ[X])
-    (hglue : a.toLaurent = LaurentPolynomial.T 1 *
-      a'.eval₂ LaurentPolynomial.C (LaurentPolynomial.T (-1)))
-    (hquartic : Polynomial.C 4 * a + Polynomial.X ^ 3 * (Polynomial.C 4 * b) =
-      Polynomial.X ^ 2) : False := by
-  have ha : a.coeff 2 = 0 := by
-    rw [← toLaurentCoeff, hglue]
-    exact reverseCoeff a' 1 2 (by decide)
-  have hc := congrArg (fun p : ℂ[X] => p.coeff 2) hquartic
-  simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, ha, mul_zero, zero_add] at hc
-  rw [mul_comm, Polynomial.coeff_mul_X_pow'] at hc
-  norm_num [Polynomial.coeff_X_pow] at hc
-
-private theorem quarticNoLift (v t w : DualNumber (ℂ[X])) (a' : ℂ[X])
-    (hv : v.fst = 1) (ht : t.fst = Polynomial.X) (hw : w.fst = Polynomial.X)
-    (hglue : v.snd.toLaurent = LaurentPolynomial.T 1 *
-      a'.eval₂ LaurentPolynomial.C (LaurentPolynomial.T (-1)))
-    (hquartic : 1 - v ^ 4 + t ^ 4 - w ^ 4 + DualNumber.eps * v * t * w = 0) :
-    False := by
-  apply lineObstruction v.snd (w.snd - t.snd) a' hglue
-  have h := congrArg TrivSqZeroExt.snd hquartic
-  simp only [TrivSqZeroExt.snd_sub, TrivSqZeroExt.snd_add, TrivSqZeroExt.snd_one,
-    TrivSqZeroExt.snd_zero, pow_succ, pow_zero, one_mul, DualNumber.snd_mul,
-    TrivSqZeroExt.fst_mul, hv, ht, hw, DualNumber.fst_eps, DualNumber.snd_eps,
-    mul_one, zero_mul, one_mul, zero_add] at h
-  rw [show (Polynomial.C 4 : ℂ[X]) = 4 by exact map_ofNat (Polynomial.C : ℂ →+* ℂ[X]) 4]
-  linear_combination -h
-
 end
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite OMA.S_mo_145476
@@ -330,7 +302,6 @@ private theorem projMap_isClosedImmersion_of_component_surjective
 
 end
 
-
 section
 
 open MvPolynomial
@@ -371,51 +342,7 @@ private theorem hypersurfaceEmbedding_closed {R σ : Type} [CommRing R]
   let q := quotientGradedHom (homogeneousSubmodule σ R) (equationIdeal F)
   exact projMap_isClosedImmersion_of_component_surjective q fun i b hb ↦ hb
 
-private noncomputable def diagonalQuartic (R : Type) [CommRing R] : MvPolynomial (Fin 4) R :=
-  X 0 ^ 4 - X 1 ^ 4 + X 2 ^ 4 - X 3 ^ 4
-
-private theorem diagonalQuartic_homogeneous (R : Type) [CommRing R] :
-    (diagonalQuartic R).IsHomogeneous 4 :=
-  (((isHomogeneous_X_pow 0 4).sub (isHomogeneous_X_pow 1 4)).add
-    (isHomogeneous_X_pow 2 4)).sub (isHomogeneous_X_pow 3 4)
-
-private noncomputable def perturbedQuartic : MvPolynomial (Fin 4) (DualNumber ℂ) :=
-  diagonalQuartic (DualNumber ℂ) + MvPolynomial.C DualNumber.eps * (X 0 * X 1 * X 2 * X 3)
-
-private theorem perturbedQuartic_homogeneous : perturbedQuartic.IsHomogeneous 4 := by
-  have h : (MvPolynomial.X 0 * MvPolynomial.X 1 * MvPolynomial.X 2 * MvPolynomial.X 3 :
-      MvPolynomial (Fin 4) (DualNumber ℂ)).IsHomogeneous 4 :=
-    (((isHomogeneous_X _ 0).mul (isHomogeneous_X _ 1)).mul
-      (isHomogeneous_X _ 2)).mul (isHomogeneous_X _ 3)
-  exact (diagonalQuartic_homogeneous _).add (h.C_mul DualNumber.eps)
-
 end
-
-private theorem ext_of_schemeDominant {W X Y S : Scheme.{0}} {f g : X ⟶ Y}
-    (s : Y ⟶ S) [IsSeparated s] (h : f ≫ s = g ≫ s)
-    (ι : W ⟶ X) [IsSchemeTheoreticallyDominant ι] (hι : ι ≫ f = ι ≫ g) : f = g := by
-  let X' := Over.mk (f ≫ s)
-  let Y' := Over.mk s
-  let W' := Over.mk (ι ≫ (f ≫ s))
-  let f' : X' ⟶ Y' := Over.homMk f
-  let g' : X' ⟶ Y' := Over.homMk g h.symm
-  let ι' : W' ⟶ X' := Over.homMk ι
-  have : IsSeparated Y'.hom := ‹_›
-  have hy : ι' ≫ f' = ι' ≫ g' := by
-    ext1
-    exact hι
-  let e := (equalizer.ι f' g').left
-  let k := (equalizer.lift ι' hy).left
-  have hk : k ≫ e = ι := congrArg (fun a : W' ⟶ X' ↦ a.left) (equalizer.lift_ι ι' hy)
-  have : IsClosedImmersion e := isClosedImmersion_equalizer_ι_left _ _
-  have he : e.ker = ⊥ := by
-    have hh : (k.ker).map e = ⊥ := by rw [← Scheme.Hom.ker_comp, hk, ι.ker_eq_bot]
-    have hle : (⊥ : (equalizer f' g').left.IdealSheafData).map e ≤ k.ker.map e :=
-      Scheme.IdealSheafData.map_mono e bot_le
-    simpa only [Scheme.IdealSheafData.map_bot, hh, le_bot_iff] using hle
-  have : IsIso e := IsClosedImmersion.isIso_iff_ker_eq_bot.mpr he
-  apply (cancel_epi e).mp
-  exact congrArg (fun a : equalizer f' g' ⟶ Y' ↦ a.left) (equalizer.condition f' g')
 
 private lemma fstDual_surjective :
     Function.Surjective (TrivSqZeroExt.fstHom ℂ ℂ ℂ).toRingHom :=
@@ -423,27 +350,6 @@ private lemma fstDual_surjective :
 
 private theorem specialPoint_closed : IsClosedImmersion specialPoint :=
   IsClosedImmersion.spec_of_surjective _ fstDual_surjective
-
-private theorem specialPoint_surjective : Surjective specialPoint := by
-  constructor
-  apply Set.range_eq_univ.mp
-  change Set.range (PrimeSpectrum.comap (TrivSqZeroExt.fstHom ℂ ℂ ℂ).toRingHom) = Set.univ
-  rw [_root_.range_comap_of_surjective _ _ fstDual_surjective,
-    PrimeSpectrum.zeroLocus_eq_univ_iff]
-  intro x hx
-  have hh : x = TrivSqZeroExt.inr x.snd :=
-    (TrivSqZeroExt.mem_kerIdeal_iff_inr ℂ ℂ x).mp hx
-  change IsNilpotent x
-  exact ⟨2, by rw [hh, pow_two, TrivSqZeroExt.inr_mul_inr]⟩
-
-private theorem fiberHomeomorph {X T : Scheme.{0}} {v : X ⟶ ComplexBase}
-    {f : T ⟶ DualBase} {i : X ⟶ T} (h : IsPullback i v f specialPoint) :
-    IsHomeomorph i := by
-  have : IsClosedImmersion i :=
-    MorphismProperty.of_isPullback h.flip specialPoint_closed
-  have : Surjective i :=
-    MorphismProperty.of_isPullback h.flip specialPoint_surjective
-  exact isHomeomorph_iff_isEmbedding_surjective.mpr ⟨i.isClosedEmbedding.isEmbedding, i.surjective⟩
 
 open MvPolynomial in
 private theorem projectiveProjection_proper (n : ℕ) : IsProper (projectiveProjection n) := by
@@ -479,7 +385,6 @@ private theorem projectiveProjection_proper (n : ℕ) : IsProper (projectiveProj
   change IsProper (Proj.toSpecZero 𝒜 ≫ Spec.map (CommRingCat.ofHom c))
   have : IsIso (CommRingCat.ofHom c) := by exact e.toCommRingCatIso.isIso_hom
   infer_instance
-
 
 private theorem proj_isIntegral_of_domain {A σ : Type} [CommRing A] [IsDomain A]
     [SetLike σ A] [AddSubgroupClass σ A] (𝒜 : ℕ → σ) [GradedRing 𝒜]
@@ -517,99 +422,9 @@ private theorem proj_isIntegral_of_domain {A σ : Type} [CommRing A] [IsDomain A
         (HomogeneousLocalization.val_injective _)
   exact isIntegral_of_irreducibleSpace_of_isReduced _
 
-
 section
 
 open IsLocalization IsLocalization.Away
-
-private lemma injective_algebraMap_away_of_basis {ι R A : Type*}
-    [CommRing R] [IsDomain R] [CommRing A] [Algebra R A]
-    (B : Module.Basis ι R A) {r : R} (hr : r ≠ 0)
-    (S : Type*) [CommRing S] [Algebra A S] [IsLocalization.Away (algebraMap R A r) S] :
-    Function.Injective (algebraMap A S) := by
-  apply IsLocalization.injective (M := Submonoid.powers (algebraMap R A r))
-  rintro _ ⟨n, rfl⟩
-  change (algebraMap R A r) ^ n ∈ nonZeroDivisors A
-  rw [← map_pow, mem_nonZeroDivisors_iff_left]
-  intro x hx
-  rw [← Algebra.smul_def] at hx
-  apply B.repr.injective
-  ext i
-  have hi := DFunLike.congr_fun (congrArg B.repr hx) i
-  simp only [map_smul, Finsupp.smul_apply, smul_eq_mul, map_zero, Finsupp.zero_apply] at hi ⊢
-  exact (mul_eq_zero.mp hi).resolve_left (pow_ne_zero _ hr)
-
-private theorem existsUnique_free_away_glue {ι R A : Type*}
-    [CommRing R] [IsDomain R] [DecompositionMonoid R] [CommRing A] [Algebra R A]
-    [Fintype ι] (B : Module.Basis ι R A) {r s : R} (hr : r ≠ 0) (hs : s ≠ 0)
-    (hrel : IsRelPrime r s)
-    (x : Localization.Away (algebraMap R A r)) (y : Localization.Away (algebraMap R A s))
-    (hxy : awayToAwayRight (P := Localization.Away ((algebraMap R A r) * (algebraMap R A s)))
-        (algebraMap R A r) (algebraMap R A s) x =
-      awayToAwayLeft (algebraMap R A s) (algebraMap R A r) y) :
-    ∃! c : A, algebraMap A _ c = x ∧ algebraMap A _ c = y := by
-  let f := algebraMap R A r
-  let g := algebraMap R A s
-  let X := Localization.Away f
-  let Y := Localization.Away g
-  let W := Localization.Away (f * g)
-  let ρ := awayToAwayRight (S := X) (P := W) f g
-  let σ := awayToAwayLeft (S := Y) (P := W) g f
-  change ρ x = σ y at hxy
-  let := Classical.decEq ι
-  obtain ⟨n, a, ha⟩ := IsLocalization.Away.surj f (S := X) x
-  obtain ⟨m, b, hb⟩ := IsLocalization.Away.surj g (S := Y) y
-  rw [← map_pow] at ha hb
-  have hW : Function.Injective (algebraMap A W) := by
-    have : IsLocalization.Away (algebraMap R A (r * s)) W := by
-      rw [map_mul]
-      exact inferInstanceAs (IsLocalization.Away (f * g) W)
-    exact injective_algebraMap_away_of_basis B (mul_ne_zero hr hs) W
-  have hcross : g ^ m * a = f ^ n * b := by
-    apply hW
-    have ha' : ρ x * algebraMap A W (f ^ n) = algebraMap A W a := by
-      simpa only [map_mul, ρ, awayToAwayRight_eq] using congrArg ρ ha
-    have hb' : σ y * algebraMap A W (g ^ m) = algebraMap A W b := by
-      simpa only [map_mul, σ, awayToAwayLeft_eq] using congrArg σ hb
-    rw [map_mul, map_mul, ← ha', ← hb', hxy]
-    ac_rfl
-  have hcoeff (i : ι) : r ^ n ∣ B.repr a i := by
-    have h := DFunLike.congr_fun (congrArg B.repr hcross) i
-    change B.repr (algebraMap R A s ^ m * a) i =
-      B.repr (algebraMap R A r ^ n * b) i at h
-    rw [← map_pow, ← map_pow, ← Algebra.smul_def, ← Algebra.smul_def] at h
-    simp only [map_smul, Finsupp.smul_apply, smul_eq_mul] at h
-    exact (hrel.pow (m := n) (n := m)).dvd_of_dvd_mul_left ⟨B.repr b i, h⟩
-  choose c hc using hcoeff
-  let d := B.equivFun.symm c
-  have had : a = f ^ n * d := by
-    apply B.equivFun.injective
-    funext i
-    change B.repr a i = B.repr (algebraMap R A r ^ n * d) i
-    rw [← map_pow, ← Algebra.smul_def]
-    simp only [map_smul, Finsupp.smul_apply, smul_eq_mul]
-    have hd : B.repr d i = c i := by
-      change B.equivFun (B.equivFun.symm c) i = c i
-      rw [B.equivFun.apply_symm_apply]
-    rw [hd]
-    exact hc i
-  have hbd : b = g ^ m * d := by
-    have h : g ^ m * d * f ^ n = b * f ^ n := calc
-      _ = g ^ m * (f ^ n * d) := by ac_rfl
-      _ = f ^ n * b := by rw [← had, hcross]
-      _ = _ := mul_comm _ _
-    apply injective_algebraMap_away_of_basis B hr X
-    apply (IsLocalization.map_units X (⟨f ^ n, n, rfl⟩ : Submonoid.powers f)).mul_right_cancel
-    simpa only [map_mul] using congrArg (algebraMap A X) h.symm
-  refine ⟨d, ⟨?_, ?_⟩, ?_⟩
-  · apply (IsLocalization.map_units X (⟨f ^ n, n, rfl⟩ : Submonoid.powers f)).mul_right_cancel
-    simpa only [had, map_mul, mul_comm (algebraMap A X (f ^ n))] using ha.symm
-  · apply (IsLocalization.map_units Y (⟨g ^ m, m, rfl⟩ : Submonoid.powers g)).mul_right_cancel
-    simpa only [hbd, map_mul, mul_comm (algebraMap A Y (g ^ m))] using hb.symm
-  · intro e he
-    exact injective_algebraMap_away_of_basis B hr X (he.1.trans (by
-      apply (IsLocalization.map_units X (⟨f ^ n, n, rfl⟩ : Submonoid.powers f)).mul_right_cancel
-      simpa only [had, map_mul, mul_comm (algebraMap A X (f ^ n))] using ha))
 
 end
 
@@ -630,7 +445,6 @@ private lemma eval₂_scaled_homogeneous {R S σ : Type*} [CommSemiring R] [Comm
 section
 
 variable (R σ : Type*) [CommRing R] [DecidableEq σ] (i : σ)
-
 
 noncomputable local instance : GradedRing (homogeneousSubmodule σ R) := MvPolynomial.gradedAlgebra
 
@@ -1070,7 +884,6 @@ private theorem isPushout_polyQuotMap {R S σ : Type} [CommRing R] [CommRing S]
       change m.hom (Ideal.Quotient.mk J (X i)) = (descend T).hom (Ideal.Quotient.mk J (X i))
       rw [hdesc, eval₂Hom_X']
       exact H
-
 
 end
 
@@ -1610,7 +1423,6 @@ private theorem pencilDeformed_reduce :
 
 end
 
-
 section
 
 open TensorProduct
@@ -1670,36 +1482,6 @@ include hflat in
 private theorem reduction_mul_unique {b c : B} (h : e * b = e * c) : r b = r c := by
   have h₀ : e * (b - c) = 0 := by rw [mul_sub, h, sub_self]
   exact sub_eq_zero.mp (by simpa only [map_sub] using hflat _ h₀)
-
-private noncomputable def normalLift (a : RingHom.ker (r.comp u)) : B :=
-  Classical.choose ((hker (u a)).mp a.property)
-
-include hker in
-private theorem normalLift_spec (a : RingHom.ker (r.comp u)) :
-    e * normalLift u r e hker a = u a :=
-  Classical.choose_spec ((hker (u a)).mp a.property)
-
-private noncomputable def canonicalNormal :
-    letI := (r.comp u).toAlgebra
-    RingHom.ker (r.comp u) →ₗ[A] C := by
-  letI := (r.comp u).toAlgebra
-  refine
-    { toFun := fun a ↦ r (normalLift u r e hker a)
-      map_add' := ?_
-      map_smul' := ?_ }
-  · intro a b
-    rw [← map_add]
-    apply reduction_mul_unique r e hflat
-    rw [normalLift_spec u r e hker, mul_add, normalLift_spec u r e hker,
-      normalLift_spec u r e hker]
-    exact map_add u _ _
-  · intro a b
-    change r (normalLift u r e hker (a • b)) = r (u a) * r (normalLift u r e hker b)
-    rw [← map_mul]
-    apply reduction_mul_unique r e hflat
-    rw [normalLift_spec u r e hker, mul_left_comm, normalLift_spec u r e hker]
-    change u (a * (b : A)) = u a * u (b : A)
-    exact map_mul u _ _
 
 end
 
@@ -1904,8 +1686,6 @@ private theorem pencil_isIntegral : IsIntegral (hypersurface (pencilQuartic_homo
 
 end
 
-
-
 section
 
 open MvPolynomial
@@ -1963,23 +1743,7 @@ private noncomputable def hypersurfaceEmbeddedDeformation {σ : Type} [Decidable
       (polynomialMap (σ := σ) pencilFst ≫ polynomialMap (σ := σ) pencilInl) = _
     rw [polynomialMap_reduce, Category.comp_id]
 
-private noncomputable def transportHypersurfaceDeformation {σ : Type}
-    {F G : MvPolynomial σ ℂ} (h : F = G) {d : ℕ}
-    (hF : F.IsHomogeneous d) (hG : G.IsHomogeneous d)
-    (D : EmbeddedDeformation (polynomialProjection ℂ σ) (hypersurfaceEmbedding hF)) :
-    EmbeddedDeformation (polynomialProjection ℂ σ) (hypersurfaceEmbedding hG) := by
-  subst G
-  exact D
-
-private noncomputable def pencilEmbeddedDeformation
-    (hf : Flat (hypersurfaceProjection pencilDeformed_homogeneous)) :
-    EmbeddedDeformation (projectiveProjection 5) (hypersurfaceEmbedding (pencilQuartic_homogeneous ℂ)) :=
-  transportHypersurfaceDeformation pencilDeformed_reduce _ _
-    (hypersurfaceEmbeddedDeformation pencilDeformed_homogeneous hf)
-
 end
-
-
 
 open OMA.S_mo_145476 AlgebraicGeometry Opposite
 
@@ -2039,7 +1803,6 @@ private theorem parameter_annihilator [Flat f] (hU : IsAffineOpen U) (b : Γ(T,U
   exact eps_exact_mul (R := ℂ) b
 
 end
-
 
 section
 
@@ -2167,7 +1930,6 @@ private theorem embeddedNormal_corresponds : D.corresponds (embeddedNormal D) :=
 
 end
 
-
 section
 
 open MvPolynomial HomogeneousLocalization
@@ -2289,7 +2051,6 @@ private theorem hypersurfaceLine_embedding (h0 : aeval g F = 0)
 
 end
 
-
 section
 
 open MvPolynomial HomogeneousLocalization
@@ -2394,7 +2155,6 @@ private theorem chart_transition_eq (f : R →+* S) (i j : σ) (u v : σ → S)
     exact hw k
 
 end
-
 
 section
 
@@ -2556,7 +2316,6 @@ private theorem pencilDeformedSection_closed : IsClosedImmersion pencilDeformedS
 
 end
 
-
 section
 
 open MvPolynomial HomogeneousLocalization
@@ -2674,7 +2433,6 @@ private theorem polynomialSubstitution_chart {R S σ τ : Type} [CommRing R] [Co
 
 end
 
-
 section
 
 open MvPolynomial
@@ -2774,7 +2532,6 @@ private theorem exists_pencilLine_in_open (V : (hypersurface (pencilQuartic_homo
   exact not_finite ℂ
 
 end
-
 
 section
 
@@ -2877,7 +2634,6 @@ private theorem pencilSection_range_contains (x : hypersurface (pencilQuartic_ho
 
 end
 
-
 section
 
 open Polynomial
@@ -2966,7 +2722,6 @@ private theorem laurentCoords_obstruction (a : ℂ)
   simpa only [hu0, TrivSqZeroExt.snd_one, sub_zero] using hs 1 0 ((hvf 1).trans (hvf 0).symm)
 
 end
-
 
 section
 
@@ -3077,7 +2832,6 @@ private theorem pencilSection_reduction_pullback :
 
 end
 
-
 section
 
 variable {X P Z T : Scheme.{0}} {p : P ⟶ ComplexBase} {j : X ⟶ P}
@@ -3152,7 +2906,6 @@ private theorem vanishes_of_flat_subfamily [IsAffineHom k] [Flat (k ≫ D.toBase
   rwa [← CommRingCat.comp_apply, ← hM, CommRingCat.comp_apply]
 
 end
-
 
 section
 

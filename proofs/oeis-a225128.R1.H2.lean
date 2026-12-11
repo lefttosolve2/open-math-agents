@@ -18,80 +18,12 @@ namespace PrimeReciprocal.Transfer
 open PowerSeries Filter
 noncomputable section
 
-def H1 : Prop :=
-  let P : PowerSeries ℚ := PowerSeries.mk fun n => (OMA.S_oeis_a225128.q n : ℚ)
-  ∃ L : ℝ, -1.370819406 < L ∧ L ≤ -1.370819405 ∧ ∃ D : PowerSeries ℝ,
-    (1 - X) * D = rescale L⁻¹ (PowerSeries.map (Rat.castHom ℝ) P) ∧
-    Summable (fun n => ‖coeff n D‖)
-
 def H2 : Prop :=
   let P : PowerSeries ℚ := PowerSeries.mk fun n => (OMA.S_oeis_a225128.q n : ℚ)
   ∀ L : ℝ, -1.370819406 < L → L ≤ -1.370819405 → ∀ D : PowerSeries ℝ,
     (1 - X) * D = rescale L⁻¹ (PowerSeries.map (Rat.castHom ℝ) P) →
     Summable (fun n => ‖coeff n D‖) →
     ∃ U : PowerSeries ℝ, D * U = 1 ∧ Summable (fun n => ‖coeff n U‖)
-
-theorem coefficient_transfer (P : PowerSeries ℚ) (L : ℝ) (hL : L ≠ 0)
-    (D U : PowerSeries ℝ)
-    (factor : (1 - X) * D = rescale L⁻¹ (PowerSeries.map (Rat.castHom ℝ) P))
-    (unit_eq : D * U = 1) (hD : Summable (fun n => ‖coeff n D‖))
-    (hU : Summable (fun n => ‖coeff n U‖)) :
-    Tendsto (fun n : ℕ => ((coeff (n+1) P⁻¹ / coeff n P⁻¹ : ℚ) : ℝ)) atTop (nhds L) := by
-  let T := (rescale L⁻¹).comp (PowerSeries.map (Rat.castHom ℝ))
-  let B := T P⁻¹
-  have dc : constantCoeff D ≠ 0 := by
-    have h := congrArg (constantCoeff (R:=ℝ)) unit_eq
-    simp only [map_mul, map_one] at h
-    intro e
-    simp [e] at h
-  have pc : constantCoeff P ≠ 0 := by
-    have h := congrArg (coeff 0) factor
-    simp only [sub_mul, one_mul, map_sub, coeff_zero_X_mul, sub_zero,
-      coeff_rescale, pow_zero, one_mul, coeff_map, coeff_zero_eq_constantCoeff] at h
-    intro e
-    exact dc (by simpa [e] using h)
-  have inverse : T P * B = 1 := by
-    change T P * T P⁻¹ = 1
-    rw [← map_mul, PowerSeries.mul_inv_cancel P pc, map_one]
-  have diff : U = (1-X)*B := calc
-    U = U * (T P * B) := by rw [inverse, mul_one]
-    _ = (D*U) * ((1-X)*B) := by change U * (rescale L⁻¹ (PowerSeries.map (Rat.castHom ℝ) P) * B) = _; rw [← factor]; ring
-    _ = (1-X)*B := by rw [unit_eq,one_mul]
-  have partial_sums (n : ℕ) : coeff n B = ∑ j ∈ Finset.range (n+1), coeff j U := by
-    induction n with
-    | zero => simp [diff,sub_mul]
-    | succ n ih =>
-      rw [Finset.sum_range_succ,← ih]
-      have h := congrArg (coeff (n+1)) diff
-      simp only [sub_mul, one_mul, map_sub, coeff_succ_X_mul] at h
-      linarith
-  let S := ∑' n, coeff n U
-  have product : (∑' n, coeff n D) * S = 1 := by
-    rw [show S = ∑' n, coeff n U from rfl,
-      tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm hD hU]
-    simp_rw [← coeff_mul,unit_eq,coeff_one]
-    simp
-  have hS : S ≠ 0 := by intro e; simp [e] at product
-  have conv : Tendsto (fun n => coeff n B) atTop (nhds S) := by
-    simpa only [partial_sums, Function.comp_def] using
-      (hU.of_norm.hasSum.tendsto_sum_nat.comp (tendsto_add_atTop_nat 1))
-  have ratios := ((conv.comp (tendsto_add_atTop_nat 1)).div conv hS).const_mul L
-  have scaled (n : ℕ) : coeff n B = L⁻¹ ^ n * ((coeff n P⁻¹ : ℚ) : ℝ) := by
-    simp [B,T,coeff_map]
-  simp only [Function.comp_def,div_self hS,mul_one] at ratios
-  convert ratios using 1
-  funext n
-  simp only [Pi.div_apply,Rat.cast_div,scaled,pow_succ]
-  by_cases e : coeff n P⁻¹ = 0
-  · simp [e]
-  · have ne : ((coeff n P⁻¹ : ℚ) : ℝ) ≠ 0 := by exact_mod_cast e
-    field_simp
-
-theorem main : H1 → H2 → type_of% @OMA.S_oeis_a225128.main := by
-  intro h1 h2
-  obtain ⟨L,lo,hi,D,hD,sd⟩ := h1
-  obtain ⟨U,unit_eq,su⟩ := h2 L lo hi D hD sd
-  refine ⟨L,lo,hi,coefficient_transfer _ L (by linarith) D U hD unit_eq sd su⟩
 
 end
 end PrimeReciprocal.Transfer
@@ -1477,28 +1409,6 @@ theorem scaledEval_correct (z : ℤ) (d : ℕ) (hd : 0 < d) (xs : List ℕ) :
     rw [ih.2]
     field_simp
 
-theorem sign_guard (z : ℤ) (d : ℕ) (hd : 0 < d) (xs : List ℕ) (s : ℤ)
-    (margin : ((scaledEval z d xs).2 : ℤ) < 10^12*s*(scaledEval z d xs).1) :
-    (1:ℚ)/10^12 < s*eval ((z:ℚ)/d) xs := by
-  obtain ⟨hb,hv⟩ := scaledEval_correct z d hd xs
-  have hm : ((scaledEval z d xs).2 : ℚ) < (10:ℚ)^12*s*(scaledEval z d xs).1 := by exact_mod_cast margin
-  rw [hv] at hm
-  have pos : 0 < ((scaledEval z d xs).2 : ℚ) := by exact_mod_cast hb
-  apply (mul_lt_mul_iff_left₀ pos).mp
-  linarith only [hm]
-
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 6000000 in
-theorem endpoint_4_0 : (1:ℚ)/10^12 < (1:ℤ)*eval ((-50000000000:ℚ)/68540970293) Mod4.primes := by
-  apply sign_guard (-50000000000) 68540970293 (by decide) _ (1)
-  decide +kernel
-
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 6000000 in
-theorem endpoint_4_1 : (1:ℚ)/10^12 < (-1:ℤ)*eval ((-20000000000:ℚ)/27416388117) Mod4.primes := by
-  apply sign_guard (-20000000000) 27416388117 (by decide) _ (-1)
-  decide +kernel
-
 end Certificate
 end PrimeReciprocal
 /-! Analytic bound on all coefficients beyond the prime table -/
@@ -1548,174 +1458,20 @@ end PrimeReciprocal
 namespace PrimeReciprocal
 open PowerSeries Finset
 
-theorem summable_linear_factor (F : PowerSeries ℝ) (at_one : HasSum (fun n => coeff n F) 0)
-    {A r : ℝ} (hr : 0 ≤ r) (hr' : r < 1)
-    (bound : ∀ n, ‖coeff n F‖ ≤ A * r^n) :
-    ∃ D : PowerSeries ℝ, (1-X)*D = F ∧ Summable (fun n => ‖coeff n D‖) := by
-  let D : PowerSeries ℝ := mk (fun n => ∑ i ∈ range (n+1), coeff i F)
-  have eq_coeff (n : ℕ) : coeff n D = ∑ i ∈ range (n+1), coeff i F := coeff_mk _ _
-  refine ⟨D, ?_, ?_⟩
-  · ext n
-    cases n with
-    | zero => simp only [sub_mul,one_mul,map_sub,coeff_zero_X_mul,sub_zero,eq_coeff,Nat.zero_add,Finset.sum_range_one]
-    | succ n => simp [sub_mul,coeff_succ_X_mul,eq_coeff,Finset.sum_range_succ]
-  have hs := summable_geometric_of_lt_one hr hr'
-  have tail_bound (n : ℕ) :
-      ‖coeff n D‖ ≤ (A / (1-r)) * r^(n+1) := by
-    have split := at_one.summable.sum_add_tsum_nat_add (n+1)
-    rw [at_one.tsum_eq,←eq_coeff] at split
-    have neg : coeff n D = -(∑' i, coeff (i+(n+1)) F) := eq_neg_of_add_eq_zero_left split
-    have s : Summable (fun i : ℕ => (A * r^(n+1)) * r^i) := hs.mul_left _
-    have h (i : ℕ) : ‖coeff (i+(n+1)) F‖ ≤ (A * r^(n+1)) * r^i := by
-      simpa [pow_add,mul_comm,mul_assoc,mul_left_comm] using bound (i+(n+1))
-    rw [neg,norm_neg]
-    calc
-      _ ≤ ∑' i, ‖coeff (i+(n+1)) F‖ := norm_tsum_le_tsum_norm (s.of_nonneg_of_le (fun _ => norm_nonneg _) h)
-      _ ≤ ∑' i : ℕ, (A*r^(n+1))*r^i := (s.of_nonneg_of_le (fun _ => norm_nonneg _) h).tsum_mono s h
-      _ = _ := by rw [tsum_mul_left,tsum_geometric_of_lt_one hr hr'];ring
-  apply Summable.of_nonneg_of_le (fun _ => norm_nonneg _) tail_bound
-  simpa [pow_succ,mul_assoc,mul_left_comm,mul_comm] using hs.mul_left ((A/(1-r))*r)
-
 end PrimeReciprocal
 /-! Endpoint signs for the complete infinite series -/
 namespace PrimeReciprocal
 open Finset Certificate
-
-set_option maxHeartbeats 3000000 in
-private theorem eval_range (x : ℚ) (q : ℕ → ℕ) (l n : ℕ) :
-    eval x ((List.range' l n).map q) = ∑ i ∈ range n, (q (l+i) : ℚ)*x^i := by
-  induction n generalizing l with
-  | zero => simp [eval]
-  | succ n ih =>
-    simp only [List.range'_succ, List.map_cons, eval]
-    rw [ih, sum_range_succ',mul_sum]
-    simp only [Nat.add_zero,pow_zero,mul_one]
-    rw [add_comm]
-    apply congrArg₂ (·+·) _ rfl
-    apply sum_congr rfl
-    intro i _
-    rw [show l+(i+1)=l+1+i by omega,pow_succ]
-    ring
-
-set_option maxHeartbeats 3000000 in
-theorem eval_prefix (x : ℚ) (q : ℕ → ℕ) (xs : List ℕ) (N : ℕ)
-    (hl : xs.length=N) (h : ∀ (i : ℕ) (hi : i<N), q i=xs[i]'(hl ▸ hi)) :
-    eval x xs = ∑ i ∈ range N, (q i:ℚ)*x^i := by
-  have e : (List.range' 0 N).map q = xs := by
-    apply List.ext_getElem
-    · simp [hl]
-    · intro i hi hj
-      simpa using h i (hl ▸ hj)
-  rw [← e,eval_range]
-  simp
-
-set_option maxHeartbeats 3000000 in
-theorem full_sign (q : ℕ → ℕ) (xs : List ℕ) (hl : xs.length=600)
-    (data : ∀ i (hi : i<600), q i=xs[i]'(hl ▸ hi))
-    (growth : ∀ n, 600 ≤ n → (q n : ℝ) ≤ 10^10*((n:ℝ)+1)^2)
-    (R : ℝ) (x : ℚ) (s : ℤ) (sg : s=1 ∨ s= -1) (hr : 0<R) (hx : |(x:ℝ)|≤R)
-    (hratio : R*(602/601)^2 < 1)
-    (tail_size : 10^10*601^2*R^600/(1-R*(602/601)^2) ≤ (1:ℝ)/10^12)
-    (margin : (1:ℚ)/10^12 < s*eval x xs) :
-    0 < (s:ℝ) * ∑' n, (q n:ℝ)*(x:ℝ)^n := by
-  obtain ⟨hs,bd⟩ := polynomial_tail q hr hx hratio growth
-  have sum : Summable (fun n : ℕ => (q n:ℝ)*(x:ℝ)^n) := (summable_nat_add_iff 600).1 hs
-  have split := sum.sum_add_tsum_nat_add 600
-  rw [eval_prefix x q xs 600 hl data] at margin
-  have finite : (1:ℝ)/10^12 < (s:ℝ)*∑ i ∈ range 600,(q i:ℝ)*(x:ℝ)^i := by
-    have hcast := (Rat.cast_lt (K:=ℝ)).2 margin
-    push_cast at hcast
-    exact hcast
-  have lim := bd.trans tail_size
-  rw [Real.norm_eq_abs,abs_le] at lim
-  rw [←split]
-  rcases sg with rfl|rfl <;> push_cast at * <;> linarith
-
-set_option maxHeartbeats 3000000 in
-private theorem four_size : 10^10*601^2*(0.74:ℝ)^600/(1-0.74*(602/601)^2) ≤ 1/10^12 := by
-  have h := (Rat.cast_le (K:=ℝ)).2 (by decide +kernel :
-    10^10*601^2*(74/100:ℚ)^600/(1-(74/100)*(602/601)^2) ≤ 1/10^12)
-  push_cast at h
-  norm_num at h ⊢
-  exact h
-set_option maxHeartbeats 3000000 in
-theorem full_sign_4_0
-    (growth : ∀ n, 600 ≤ n → (OMA.S_oeis_a225128.q n : ℝ) ≤ 10^10*((n:ℝ)+1)^2) :
-    0 < ((1:ℤ):ℝ) * ∑' n, (OMA.S_oeis_a225128.q n : ℝ) * (((-50000000000/68540970293 : ℚ)):ℝ)^n := by
-  apply full_sign _ _ Mod4.length_primes Mod4.exact_prime growth 0.74 ((-50000000000:ℚ)/68540970293) (1)
-  all_goals first | exact four_size | exact Certificate.endpoint_4_0 | norm_num
-
-set_option maxHeartbeats 3000000 in
-theorem full_sign_4_1
-    (growth : ∀ n, 600 ≤ n → (OMA.S_oeis_a225128.q n : ℝ) ≤ 10^10*((n:ℝ)+1)^2) :
-    0 < ((-1:ℤ):ℝ) * ∑' n, (OMA.S_oeis_a225128.q n : ℝ) * (((-20000000000/27416388117 : ℚ)):ℝ)^n := by
-  apply full_sign _ _ Mod4.length_primes Mod4.exact_prime growth 0.74 ((-20000000000:ℚ)/27416388117) (-1)
-  all_goals first | exact four_size | exact Certificate.endpoint_4_1 | norm_num
 
 end PrimeReciprocal
 /-! Intermediate-value construction of a negative root -/
 namespace PrimeReciprocal
 open PowerSeries Set
 
-set_option maxHeartbeats 1500000 in
-theorem root_factor (q : ℕ → ℕ) (a b R : ℝ) (hab : a≤b)
-    (inside : ∀ t ∈ Icc a b, |t|<R) (hR : 0<R)
-    (growth : ∀ n, 600 ≤ n → (q n : ℝ) ≤ 10^10*((n:ℝ)+1)^2)
-    (ratio : R*(602/601)^2<1)
-    (sa : (∑' n, (q n : ℝ)*a^n) ≤ 0) (sb : 0 ≤ ∑' n, (q n : ℝ)*b^n) :
-    ∃ t ∈ Icc a b, ∃ D : PowerSeries ℝ,
-      (1-X)*D = rescale t (PowerSeries.map (Rat.castHom ℝ) (PowerSeries.mk fun n => (q n : ℚ))) ∧
-      Summable (fun n => ‖coeff n D‖) := by
-  let u (n : ℕ) := (q n:ℝ)*R^n
-  have su : Summable u := (summable_nat_add_iff 600).1
-    (polynomial_tail q hR (abs_le.mpr ⟨by linarith,le_rfl⟩ : |R|≤R) ratio growth).1
-  have un (n : ℕ) : 0≤u n := by dsimp [u]; positivity
-  let f (t : ℝ) := ∑' n, (q n:ℝ)*t^n
-  have cont : ContinuousOn f (Icc a b) := by
-    apply continuousOn_tsum (u:=u) (fun i => (continuous_const.mul (continuous_id.pow i)).continuousOn) su
-    intro n x hx
-    change ‖(q n:ℝ)*x^n‖ ≤ (q n:ℝ)*R^n
-    simp only [norm_mul,norm_pow,Real.norm_of_nonneg (Nat.cast_nonneg _),Real.norm_eq_abs]
-    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg x) (inside x hx).le n) (Nat.cast_nonneg _)
-  obtain ⟨t,ht,zero⟩ := intermediate_value_Icc hab cont (show 0∈Icc (f a) (f b) from ⟨sa,sb⟩)
-  let F := rescale t (PowerSeries.map (Rat.castHom ℝ) (PowerSeries.mk fun n => (q n:ℚ)))
-  have fc (n : ℕ) : coeff n F = (q n:ℝ)*t^n := by simp [F,coeff_map,mul_comm]
-  have sumt : Summable (fun n : ℕ => (q n:ℝ)*t^n) := (summable_nat_add_iff 600).1 (polynomial_tail q hR (inside t ht).le ratio growth).1
-  have zer : HasSum (fun n => coeff n F) 0 := by
-    simpa only [fc] using (show HasSum (fun n => (q n:ℝ)*t^n) 0 from zero ▸ sumt.hasSum)
-  have bd (n : ℕ) : ‖coeff n F‖ ≤ (∑' i, u i) * (|t|/R)^n := by
-    rw [fc,norm_mul,Real.norm_of_nonneg (Nat.cast_nonneg _),norm_pow,Real.norm_eq_abs]
-    have h : u n ≤ ∑' i, u i := su.le_tsum n (fun j _ => un j)
-    calc
-      _ = u n * (|t|/R)^n := by dsimp [u];rw [div_pow];field_simp
-      _ ≤ _ := mul_le_mul_of_nonneg_right h (by positivity)
-  exact ⟨t,ht,summable_linear_factor F zer (by positivity) ((div_lt_one hR).2 (inside t ht)) bd⟩
 end PrimeReciprocal
 /-! Location of the root in the registered interval -/
 namespace PrimeReciprocal
 open Set
-
-theorem factor_4_of_growth (growth : ∀ n, 600 ≤ n → (OMA.S_oeis_a225128.q n : ℝ) ≤ 10^10*((n:ℝ)+1)^2) :
-    PrimeReciprocal.Transfer.H1 := by
-  let a : ℝ := (((-20000000000/27416388117:ℚ)):ℝ)
-  let b : ℝ := (((-50000000000/68540970293:ℚ)):ℝ)
-  have minus := full_sign_4_1 growth
-  have plus := full_sign_4_0 growth
-  simp only [Int.cast_neg,Int.cast_one,neg_one_mul,one_mul,Left.neg_pos_iff] at minus plus
-  have inside : ∀ t ∈ Icc a b, |t| < 0.74 := by
-    intro t ht
-    rcases ht with ⟨l,h⟩
-    norm_num [a,b] at l h
-    rw [abs_lt]
-    constructor <;> linarith
-  obtain ⟨t,⟨l,h⟩,D,fac,sd⟩ := root_factor OMA.S_oeis_a225128.q a b 0.74 (by norm_num [a,b])
-    inside (by norm_num) growth (by norm_num) minus.le plus.le
-  norm_num [a,b] at l h
-  have neg : t < 0 := by linarith
-  refine ⟨t⁻¹,?_,?_,D,?_,sd⟩
-  · rw [inv_eq_one_div,lt_div_iff_of_neg neg];linarith
-  · rw [inv_eq_one_div,div_le_iff_of_neg neg];linarith
-  · simpa only [inv_inv] using fac
 
 end PrimeReciprocal
 /-! Absolute summability of an approximate inverse -/
@@ -2226,10 +1982,6 @@ theorem c_mul_mass (a : ℝ) (F : PS) : mass (C a*F) = ‖a‖*mass F := by
 theorem c_mul_good (a : ℝ) {F : PS} (hf : Good F) : Good (C a*F) := by
   simpa only [Good,coeff_C_mul,norm_mul] using hf.mul_left ‖a‖
 
-theorem shift_good {F : PS} (hf : Good F) : Good (X*F) := by
-  apply (summable_nat_add_iff 1).mp
-  simpa only [coeff_succ_X_mul] using hf
-
 theorem reweight_good {F : PS} (hf : Good F) {t : ℝ} (ht : |t|≤1) : Good (rescale t F) := by
   apply hf.of_nonneg_of_le (fun _ => norm_nonneg _)
   intro n
@@ -2477,10 +2229,6 @@ theorem inverse_4_of_growth (growth : ∀ n, 600≤n → (OMA.S_oeis_a225128.q n
     decide
   exact inverse_from_radius (by norm_num) ht lim.2.1 hH hE equ bd lim.2.2
     (mul_ne_zero (by norm_num) ht.ne) (constant_ne q0 fac) fac good
-
-theorem full_4_of_growth (growth : ∀ n, 600≤n → (OMA.S_oeis_a225128.q n : ℝ) ≤ 10^10*((n:ℝ)+1)^2) :
-    type_of% @OMA.S_oeis_a225128.main :=
-  PrimeReciprocal.Transfer.main (factor_4_of_growth growth) (inverse_4_of_growth growth)
 
 end
 end PrimeReciprocal
@@ -2966,10 +2714,5 @@ theorem growth4_unconditional (n : ℕ) (hn : 600≤n) :
     (OMA.S_oeis_a225128.q n : ℝ) ≤ 10^10*((n:ℝ)+1)^2 := elementary_growth 4 (Or.inl rfl) n hn
 
 end KimberlingGrowth
-theorem OMA.reusedParent : type_of% @OMA.S_oeis_a225128.main :=
-  PrimeReciprocal.full_4_of_growth KimberlingGrowth.growth4_unconditional
-
--- Step oeis-a225128.R1.H2 (reduction by @Mapika): the parent proof above proves the same proposition as
--- PrimeReciprocal.Transfer.H2 (a verbatim copy of this H2) in PrimeReciprocal.inverse_4_of_growth.
 theorem OMA.solution : OMA.R_oeis_a225128_R1.H2 :=
   PrimeReciprocal.inverse_4_of_growth KimberlingGrowth.growth4_unconditional

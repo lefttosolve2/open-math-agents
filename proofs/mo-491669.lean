@@ -3,7 +3,6 @@ import Mathlib
 
 /-! A negative answer to MathOverflow 491669. The finite prefix certificate and the uniform reciprocal tail bound are supplied here. The arithmetic reduction is due to rothsa. The large sieve proof credits its original authors in the corresponding section. -/
 
-
 -- PrefixFast
 namespace CarmichaelSieve.PackedPrefix.Fast
 def stripe (w p a len : Nat) : Nat :=
@@ -188,7 +187,6 @@ theorem block_022 : foldCases (binsFrom 3243151 24 3046543) = [797760,692291,691
 theorem block_023 : foldCases (binsFrom 3439759 24 3243151) = [752720,651073,648738,610384,610308,648885,752879,688898,688579,750726,689004,689156,753092,690107,690321,839333,754070,755603,751535,753398,753084,754008,890381,602362,604718,551681,552103,516760,517070,553199,804786,612571,612951,670536,804396,802769,715066,536327,535223,667560,666700,741664,740168,743921,746441,670523,672900,743560,745070,789590,535641,493201,493426,594814,714039,593477,595620,715104,713112,633817,477296,475673,1003787,1003140,1007796,1005274] := verifiedBlocks.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
 end CarmichaelSieve.PackedPrefix.Fast
 
-
 -- Constants
 
 namespace CarmichaelSieve
@@ -204,10 +202,6 @@ theorem log_pow16_bound (r k : ℕ) (hr : 0 < r) (hk : r^16 ≤ 2^k) :
     mul_le_mul_of_nonneg_left (by linarith [Real.log_two_lt_d9]) (by positivity)
   push_cast at hl
   linarith
-
-theorem log_cutoff : 184/10 < Real.log 100000000 := by
-  rw [show (100000000:ℝ) = 10^8 by norm_num, Real.log_pow, Real.log_ten_eq]
-  linarith [Real.log_two_gt_d9, Real.log_five_gt_d9]
 
 theorem log_roundoff : Real.log (81/10) < 21/10 := by
   have e := Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ)<81/80)
@@ -226,161 +220,16 @@ theorem log_29 : Real.log 29 ≤ (78:ℝ)*694/16000 := by exact log_pow16_bound 
 theorem log_31 : Real.log 31 ≤ (80:ℝ)*694/16000 := by exact log_pow16_bound 31 80 (by decide) (by decide)
 
 noncomputable def mean0 : ℝ := (1/4:ℝ)*Real.log 3 + (1/16:ℝ)*Real.log 5 + (1/36:ℝ)*Real.log 7 + (1/100:ℝ)*Real.log 11 + (1/144:ℝ)*Real.log 13 + (1/256:ℝ)*Real.log 17 + (1/324:ℝ)*Real.log 19 + (1/484:ℝ)*Real.log 23 + (1/784:ℝ)*Real.log 29 + (1/900:ℝ)*Real.log 31
-theorem case0 :
-    4 < Real.log 100000000-2*Real.log (81/10)-2*mean0 ∧
-    25649600639722/10^14+1/40000+
-        (32*(1/4+2/64+1/100000000))/((64424509440/42803602439:ℝ)*(Real.log 100000000-2*Real.log (81/10)-2*mean0+3/2))
-        < Real.log 2 := by
-  have hm : mean0 ≤ (13/25:ℝ) := by
-    unfold mean0
-    linarith only [log_3, log_5, log_7, log_11, log_13, log_17, log_19, log_23, log_29, log_31]
-  have hd : (184/10-2*(21/10)-2*(13/25:ℝ):ℝ) < Real.log 100000000-2*Real.log (81/10)-2*mean0 := by
-    linarith only [log_cutoff, log_roundoff, hm]
-  constructor
-  · linarith only [hd]
-  · have hh : (64424509440/42803602439:ℝ)*(184/10-2*(21/10)-2*(13/25:ℝ)+3/2) ≤ (64424509440/42803602439:ℝ)*(Real.log 100000000-2*Real.log (81/10)-2*mean0+3/2) := by linarith only [hd]
-    have hu := div_le_div_of_nonneg_left (by norm_num : 0 ≤ (32*(1/4+2/64+1/100000000):ℝ)) (by norm_num) hh
-    linarith only [hu, Real.log_two_gt_d9]
-
 noncomputable def mean1 : ℝ := (1/4:ℝ)*Real.log 3 + (1/16:ℝ)*Real.log 5 + (2/9:ℝ)*Real.log 7 + (1/100:ℝ)*Real.log 11 + (1/144:ℝ)*Real.log 13 + (1/256:ℝ)*Real.log 17 + (1/324:ℝ)*Real.log 19 + (1/484:ℝ)*Real.log 23 + (1/784:ℝ)*Real.log 29 + (1/900:ℝ)*Real.log 31
-theorem case1 :
-    4 < Real.log 100000000-2*Real.log (81/10)-2*mean1 ∧
-    31801054083196/10^14+1/40000+
-        (32*(1/4+2/64+1/100000000))/((80530636800/42803602439:ℝ)*(Real.log 100000000-2*Real.log (81/10)-2*mean1+3/2))
-        < Real.log 2 := by
-  have hm : mean1 ≤ (9/10:ℝ) := by
-    unfold mean1
-    linarith only [log_3, log_5, log_7, log_11, log_13, log_17, log_19, log_23, log_29, log_31]
-  have hd : (184/10-2*(21/10)-2*(9/10:ℝ):ℝ) < Real.log 100000000-2*Real.log (81/10)-2*mean1 := by
-    linarith only [log_cutoff, log_roundoff, hm]
-  constructor
-  · linarith only [hd]
-  · have hh : (80530636800/42803602439:ℝ)*(184/10-2*(21/10)-2*(9/10:ℝ)+3/2) ≤ (80530636800/42803602439:ℝ)*(Real.log 100000000-2*Real.log (81/10)-2*mean1+3/2) := by linarith only [hd]
-    have hu := div_le_div_of_nonneg_left (by norm_num : 0 ≤ (32*(1/4+2/64+1/100000000):ℝ)) (by norm_num) hh
-    linarith only [hu, Real.log_two_gt_d9]
-
 noncomputable def mean2 : ℝ := (1/4:ℝ)*Real.log 3 + (1/16:ℝ)*Real.log 5 + (1/36:ℝ)*Real.log 7 + (3/25:ℝ)*Real.log 11 + (1/144:ℝ)*Real.log 13 + (1/256:ℝ)*Real.log 17 + (1/324:ℝ)*Real.log 19 + (1/484:ℝ)*Real.log 23 + (1/784:ℝ)*Real.log 29 + (1/900:ℝ)*Real.log 31
-theorem case2 :
-    4 < Real.log 100000000-2*Real.log (81/10)-2*mean2 ∧
-    27116765297622/10^14+1/40000+
-        (32*(1/4+2/64+1/100000000))/((72477573120/42803602439:ℝ)*(Real.log 100000000-2*Real.log (81/10)-2*mean2+3/2))
-        < Real.log 2 := by
-  have hm : mean2 ≤ (79/100:ℝ) := by
-    unfold mean2
-    linarith only [log_3, log_5, log_7, log_11, log_13, log_17, log_19, log_23, log_29, log_31]
-  have hd : (184/10-2*(21/10)-2*(79/100:ℝ):ℝ) < Real.log 100000000-2*Real.log (81/10)-2*mean2 := by
-    linarith only [log_cutoff, log_roundoff, hm]
-  constructor
-  · linarith only [hd]
-  · have hh : (72477573120/42803602439:ℝ)*(184/10-2*(21/10)-2*(79/100:ℝ)+3/2) ≤ (72477573120/42803602439:ℝ)*(Real.log 100000000-2*Real.log (81/10)-2*mean2+3/2) := by linarith only [hd]
-    have hu := div_le_div_of_nonneg_left (by norm_num : 0 ≤ (32*(1/4+2/64+1/100000000):ℝ)) (by norm_num) hh
-    linarith only [hu, Real.log_two_gt_d9]
-
 noncomputable def mean3 : ℝ := (1/4:ℝ)*Real.log 3 + (1/16:ℝ)*Real.log 5 + (2/9:ℝ)*Real.log 7 + (3/25:ℝ)*Real.log 11 + (1/144:ℝ)*Real.log 13 + (1/256:ℝ)*Real.log 17 + (1/324:ℝ)*Real.log 19 + (1/484:ℝ)*Real.log 23 + (1/784:ℝ)*Real.log 29 + (1/900:ℝ)*Real.log 31
-theorem case3 :
-    4 < Real.log 100000000-2*Real.log (81/10)-2*mean3 ∧
-    29399287078632/10^14+1/40000+
-        (32*(1/4+2/64+1/100000000))/((90596966400/42803602439:ℝ)*(Real.log 100000000-2*Real.log (81/10)-2*mean3+3/2))
-        < Real.log 2 := by
-  have hm : mean3 ≤ (117/100:ℝ) := by
-    unfold mean3
-    linarith only [log_3, log_5, log_7, log_11, log_13, log_17, log_19, log_23, log_29, log_31]
-  have hd : (184/10-2*(21/10)-2*(117/100:ℝ):ℝ) < Real.log 100000000-2*Real.log (81/10)-2*mean3 := by
-    linarith only [log_cutoff, log_roundoff, hm]
-  constructor
-  · linarith only [hd]
-  · have hh : (90596966400/42803602439:ℝ)*(184/10-2*(21/10)-2*(117/100:ℝ)+3/2) ≤ (90596966400/42803602439:ℝ)*(Real.log 100000000-2*Real.log (81/10)-2*mean3+3/2) := by linarith only [hd]
-    have hu := div_le_div_of_nonneg_left (by norm_num : 0 ≤ (32*(1/4+2/64+1/100000000):ℝ)) (by norm_num) hh
-    linarith only [hu, Real.log_two_gt_d9]
-
 noncomputable def mean4 : ℝ := (1/4:ℝ)*Real.log 3 + (1/16:ℝ)*Real.log 5 + (1/36:ℝ)*Real.log 7 + (1/100:ℝ)*Real.log 11 + (1/144:ℝ)*Real.log 13 + (1/256:ℝ)*Real.log 17 + (5/81:ℝ)*Real.log 19 + (1/484:ℝ)*Real.log 23 + (1/784:ℝ)*Real.log 29 + (1/900:ℝ)*Real.log 31
-theorem case4 :
-    4 < Real.log 100000000-2*Real.log (81/10)-2*mean4 ∧
-    24407365952278/10^14+1/40000+
-        (32*(1/4+2/64+1/100000000))/((4026531840/2517858967:ℝ)*(Real.log 100000000-2*Real.log (81/10)-2*mean4+3/2))
-        < Real.log 2 := by
-  have hm : mean4 ≤ (69/100:ℝ) := by
-    unfold mean4
-    linarith only [log_3, log_5, log_7, log_11, log_13, log_17, log_19, log_23, log_29, log_31]
-  have hd : (184/10-2*(21/10)-2*(69/100:ℝ):ℝ) < Real.log 100000000-2*Real.log (81/10)-2*mean4 := by
-    linarith only [log_cutoff, log_roundoff, hm]
-  constructor
-  · linarith only [hd]
-  · have hh : (4026531840/2517858967:ℝ)*(184/10-2*(21/10)-2*(69/100:ℝ)+3/2) ≤ (4026531840/2517858967:ℝ)*(Real.log 100000000-2*Real.log (81/10)-2*mean4+3/2) := by linarith only [hd]
-    have hu := div_le_div_of_nonneg_left (by norm_num : 0 ≤ (32*(1/4+2/64+1/100000000):ℝ)) (by norm_num) hh
-    linarith only [hu, Real.log_two_gt_d9]
-
 noncomputable def mean5 : ℝ := (1/4:ℝ)*Real.log 3 + (1/16:ℝ)*Real.log 5 + (2/9:ℝ)*Real.log 7 + (1/100:ℝ)*Real.log 11 + (1/144:ℝ)*Real.log 13 + (1/256:ℝ)*Real.log 17 + (5/81:ℝ)*Real.log 19 + (1/484:ℝ)*Real.log 23 + (1/784:ℝ)*Real.log 29 + (1/900:ℝ)*Real.log 31
-theorem case5 :
-    4 < Real.log 100000000-2*Real.log (81/10)-2*mean5 ∧
-    33690278998509/10^14+1/40000+
-        (32*(1/4+2/64+1/100000000))/((5033164800/2517858967:ℝ)*(Real.log 100000000-2*Real.log (81/10)-2*mean5+3/2))
-        < Real.log 2 := by
-  have hm : mean5 ≤ (107/100:ℝ) := by
-    unfold mean5
-    linarith only [log_3, log_5, log_7, log_11, log_13, log_17, log_19, log_23, log_29, log_31]
-  have hd : (184/10-2*(21/10)-2*(107/100:ℝ):ℝ) < Real.log 100000000-2*Real.log (81/10)-2*mean5 := by
-    linarith only [log_cutoff, log_roundoff, hm]
-  constructor
-  · linarith only [hd]
-  · have hh : (5033164800/2517858967:ℝ)*(184/10-2*(21/10)-2*(107/100:ℝ)+3/2) ≤ (5033164800/2517858967:ℝ)*(Real.log 100000000-2*Real.log (81/10)-2*mean5+3/2) := by linarith only [hd]
-    have hu := div_le_div_of_nonneg_left (by norm_num : 0 ≤ (32*(1/4+2/64+1/100000000):ℝ)) (by norm_num) hh
-    linarith only [hu, Real.log_two_gt_d9]
-
 noncomputable def mean6 : ℝ := (1/4:ℝ)*Real.log 3 + (1/16:ℝ)*Real.log 5 + (1/36:ℝ)*Real.log 7 + (3/25:ℝ)*Real.log 11 + (1/144:ℝ)*Real.log 13 + (1/256:ℝ)*Real.log 17 + (5/81:ℝ)*Real.log 19 + (1/484:ℝ)*Real.log 23 + (1/784:ℝ)*Real.log 29 + (1/900:ℝ)*Real.log 31
-theorem case6 :
-    4 < Real.log 100000000-2*Real.log (81/10)-2*mean6 ∧
-    25982520550833/10^14+1/40000+
-        (32*(1/4+2/64+1/100000000))/((4529848320/2517858967:ℝ)*(Real.log 100000000-2*Real.log (81/10)-2*mean6+3/2))
-        < Real.log 2 := by
-  have hm : mean6 ≤ (24/25:ℝ) := by
-    unfold mean6
-    linarith only [log_3, log_5, log_7, log_11, log_13, log_17, log_19, log_23, log_29, log_31]
-  have hd : (184/10-2*(21/10)-2*(24/25:ℝ):ℝ) < Real.log 100000000-2*Real.log (81/10)-2*mean6 := by
-    linarith only [log_cutoff, log_roundoff, hm]
-  constructor
-  · linarith only [hd]
-  · have hh : (4529848320/2517858967:ℝ)*(184/10-2*(21/10)-2*(24/25:ℝ)+3/2) ≤ (4529848320/2517858967:ℝ)*(Real.log 100000000-2*Real.log (81/10)-2*mean6+3/2) := by linarith only [hd]
-    have hu := div_le_div_of_nonneg_left (by norm_num : 0 ≤ (32*(1/4+2/64+1/100000000):ℝ)) (by norm_num) hh
-    linarith only [hu, Real.log_two_gt_d9]
-
 noncomputable def mean7 : ℝ := (1/4:ℝ)*Real.log 3 + (1/16:ℝ)*Real.log 5 + (2/9:ℝ)*Real.log 7 + (3/25:ℝ)*Real.log 11 + (1/144:ℝ)*Real.log 13 + (1/256:ℝ)*Real.log 17 + (5/81:ℝ)*Real.log 19 + (1/484:ℝ)*Real.log 23 + (1/784:ℝ)*Real.log 29 + (1/900:ℝ)*Real.log 31
-theorem case7 :
-    4 < Real.log 100000000-2*Real.log (81/10)-2*mean7 ∧
-    30720678166531/10^14+1/40000+
-        (32*(1/4+2/64+1/100000000))/((5662310400/2517858967:ℝ)*(Real.log 100000000-2*Real.log (81/10)-2*mean7+3/2))
-        < Real.log 2 := by
-  have hm : mean7 ≤ (67/50:ℝ) := by
-    unfold mean7
-    linarith only [log_3, log_5, log_7, log_11, log_13, log_17, log_19, log_23, log_29, log_31]
-  have hd : (184/10-2*(21/10)-2*(67/50:ℝ):ℝ) < Real.log 100000000-2*Real.log (81/10)-2*mean7 := by
-    linarith only [log_cutoff, log_roundoff, hm]
-  constructor
-  · linarith only [hd]
-  · have hh : (5662310400/2517858967:ℝ)*(184/10-2*(21/10)-2*(67/50:ℝ)+3/2) ≤ (5662310400/2517858967:ℝ)*(Real.log 100000000-2*Real.log (81/10)-2*mean7+3/2) := by linarith only [hd]
-    have hu := div_le_div_of_nonneg_left (by norm_num : 0 ≤ (32*(1/4+2/64+1/100000000):ℝ)) (by norm_num) hh
-    linarith only [hu, Real.log_two_gt_d9]
-
 noncomputable def mean8 : ℝ := (1/4:ℝ)*Real.log 3 + (1/16:ℝ)*Real.log 5 + (1/36:ℝ)*Real.log 7 + (1/100:ℝ)*Real.log 11 + (1/144:ℝ)*Real.log 13 + (1/256:ℝ)*Real.log 17 + (1/324:ℝ)*Real.log 19 + (1/484:ℝ)*Real.log 23 + (1/784:ℝ)*Real.log 29 + (1/900:ℝ)*Real.log 31
-theorem case8 :
-    4 < Real.log 100000000-2*Real.log (81/10)-2*mean8 ∧
-    38492850510203/10^14+1/40000+
-        (32*(1/4+2/64+1/100000000))/((64424509440/42803602439:ℝ)*(Real.log 100000000-2*Real.log (81/10)-2*mean8+3/2))
-        < Real.log 3-1/7 := by
-  have hm : mean8 ≤ (13/25:ℝ) := by
-    unfold mean8
-    linarith only [log_3, log_5, log_7, log_11, log_13, log_17, log_19, log_23, log_29, log_31]
-  have hd : (184/10-2*(21/10)-2*(13/25:ℝ):ℝ) < Real.log 100000000-2*Real.log (81/10)-2*mean8 := by
-    linarith only [log_cutoff, log_roundoff, hm]
-  constructor
-  · linarith only [hd]
-  · have hh : (64424509440/42803602439:ℝ)*(184/10-2*(21/10)-2*(13/25:ℝ)+3/2) ≤ (64424509440/42803602439:ℝ)*(Real.log 100000000-2*Real.log (81/10)-2*mean8+3/2) := by linarith only [hd]
-    have hu := div_le_div_of_nonneg_left (by norm_num : 0 ≤ (32*(1/4+2/64+1/100000000):ℝ)) (by norm_num) hh
-    linarith only [hu, Real.log_three_gt_d9]
-
 end Certificate
 end CarmichaelSieve
-
 
 -- AnalyticBounds
 
@@ -421,7 +270,6 @@ theorem lower_log_moment {α : Type*} (S : Finset α) (w u : α → ℝ)
       · rw [max_eq_right h]; nlinarith [mul_nonpos_of_nonneg_of_nonpos (show 0 ≤ 2*v+2 by linarith) h,sq_nonneg v]
 
 end CarmichaelSieve
-
 
 -- BranchConstants
 
@@ -478,7 +326,6 @@ theorem cost_factor (b r : ℕ) (hr : 3≤r) :
 theorem K_pos (b : ℕ) : 0<K b :=
   Finset.prod_pos fun q _ => by linarith [h_nonneg b q]
 
-
 theorem values0 : K 0 = 64424509440/42803602439 ∧ μ 0 = Certificate.mean0 := by
   have hx : extra 0 = (∅ : Finset ℕ) := by decide +kernel
   norm_num [K, μ, h, ν, hx, primes, Certificate.mean0, Finset.prod_insert,Finset.sum_insert, Nat.testBit] <;> ring
@@ -516,7 +363,6 @@ theorem values8 : K 8 = 64424509440/42803602439 ∧ μ 8 = Certificate.mean8 := 
   norm_num [K, μ, h, ν, hx, primes, Certificate.mean8, Finset.prod_insert,Finset.sum_insert, Nat.testBit] <;> ring
 
 end CarmichaelSieve.PackedBranch
-
 
 -- OddHarmonic
 
@@ -589,7 +435,6 @@ theorem odd_log_lower (n : ℕ) {y : ℝ} (hlo : 2*(n:ℝ)+1 ≤ y)
 
 end CarmichaelSieve
 
-
 -- Convolution
 
 namespace CarmichaelSieve
@@ -642,7 +487,6 @@ theorem harmonic_pairs_lower {y : ℝ} (hy : 1 ≤ y) :
   linarith
 
 end CarmichaelSieve
-
 
 -- DivisorWeights
 
@@ -702,7 +546,6 @@ theorem sieve_weight_moment {α : Type*} [DecidableEq α] (W : Finset α)
 
 end CarmichaelSieve
 
-
 -- SharpMoment
 namespace CarmichaelSieve.Sharp
 
@@ -728,7 +571,6 @@ theorem odd_harmonic_lower {n : ℕ} (hn : 1 ≤ n) :
 theorem odd_harmonic_real_lower {n : ℕ} (hn : 1 ≤ n) {y : ℝ} (hy : 0 < y)
     (hy' : y ≤ 2*(n:ℝ)+1) : Real.log y/2+9/20 ≤ oddHarmonic n := by
   linarith [odd_harmonic_lower hn, Real.log_le_log hy hy']
-
 
 theorem odd_log_lower (n : ℕ) {y : ℝ} (hlo : 2*(n:ℝ)+1 ≤ y)
     (hhi : y ≤ 2*(n:ℝ)+3) :
@@ -832,9 +674,7 @@ theorem sieve_weight_moment {α : Type*} [DecidableEq α] (W : Finset α)
   rw [mul_comm] at this
   simpa only [div_mul_eq_mul_div] using this
 
-
 end CarmichaelSieve.Sharp
-
 
 -- RadicalEncoding
 
@@ -871,7 +711,6 @@ theorem triple_inj {T U V : Finset ℕ} {a b c d : ℕ}
   · exact ⟨fun h => (hp (hU h)).elim,fun h => (hp (hV h)).elim⟩
 
 end CarmichaelSieve
-
 
 -- FactorWeights
 
@@ -911,7 +750,6 @@ theorem factors_weight (T : Finset ℕ) (h : ℕ → ℝ) (t : SieveTriple)
 
 end CarmichaelSieve
 
-
 -- PrimeBoxes
 
 namespace CarmichaelSieve
@@ -941,7 +779,6 @@ theorem box_local_cost {p ν : ℝ} (hp : 2<p) (hν : 2≤ν) (hlt : ν<p) (k l 
   linarith only [this,h.2]
 
 end CarmichaelSieve
-
 
 -- LocalStates
 
@@ -988,7 +825,6 @@ theorem states_cost {p ν h : ℝ} (hp : 2<p) (hν : 2≤ν) (hlt : ν<p)
   linarith only [mul_le_mul_of_nonneg_right hh hz, hb]
 
 end CarmichaelSieve
-
 
 -- RadicalFibres
 
@@ -1054,7 +890,6 @@ theorem radical_fibre_bound (D : Finset SieveTriple) (T : Finset ℕ) (N : ℕ)
 
 end CarmichaelSieve
 
-
 -- GroupRadicals
 
 namespace CarmichaelSieve
@@ -1113,7 +948,6 @@ theorem sum_triples_le_denominator (D : Finset SieveTriple) (Q : ℕ) (h g : ℕ
     rwa [← sup_eq u hu',hdu]
 
 end CarmichaelSieve
-
 
 -- EnumerateTriples
 
@@ -1190,7 +1024,6 @@ theorem triples_spec {Q : ℕ} {W : Finset ℕ} (hp : ∀ r∈W,r.Prime) {t : Si
 
 end CarmichaelSieve
 
-
 -- SharpDen
 namespace CarmichaelSieve.Sharp
 theorem pair_log_positive_part {y : ℝ} (hy : 0<y) :
@@ -1260,7 +1093,6 @@ theorem denominator_lower (Q : ℕ) (hQ : 0<Q) (W : Finset ℕ) (h g : ℕ → �
 
 end CarmichaelSieve.Sharp
 
-
 -- LargeSieve
 
 -- Sieve portion of the upstream proof of Erdos980.erdos_980.variants.erdos_two.
@@ -1320,11 +1152,7 @@ lemma e_nat_mul (n : ℕ) (x : ℝ) : e (n * x) = e x ^ n := by
   rw [← Complex.exp_nat_mul]
   congr 1; push_cast; ring
 
-lemma dist1_nonneg (x : ℝ) : 0 ≤ dist1 x := abs_nonneg _
-
 lemma dist1_le (x : ℝ) (k : ℤ) : dist1 x ≤ |x - k| := round_le x k
-
-lemma dist1_le_half (x : ℝ) : dist1 x ≤ 1 / 2 := abs_sub_round x
 
 lemma dist1_neg (x : ℝ) : dist1 (-x) = dist1 x := by
   apply le_antisymm
@@ -2117,10 +1945,8 @@ theorem arith_large_sieve (Q M N : ℕ) (A : Finset ℕ) (hA : A ⊆ Ico M (M + 
     have : (A.card * L) * A.card ≤ (N + 2 * (Q : ℝ) ^ 2) * A.card := by nlinarith
     exact le_of_mul_le_mul_right this hApos
 
-
 end OMALargeSieve
 end kitLS
-
 
 -- Residues
 
@@ -2184,7 +2010,6 @@ theorem index_progression (S : Finset ℕ) (X : ℕ)
 
 end CarmichaelSieve
 
-
 -- Counting
 
 namespace CarmichaelSieve
@@ -2209,7 +2034,6 @@ theorem progression_count (S : Finset ℕ) (X Q : ℕ)
   rwa [hc] at hh
 
 end CarmichaelSieve
-
 
 -- Orientation
 
@@ -2259,7 +2083,6 @@ termination_by S.card
 decreasing_by exact Finset.card_erase_lt_of_mem hr
 
 end CarmichaelSieve
-
 
 -- Forbidden
 
@@ -2328,7 +2151,6 @@ theorem forbidden_exists {A : Finset ℕ} (h : Oriented A)
 
 end CarmichaelSieve
 
-
 -- ArithmeticCounting
 
 namespace CarmichaelSieve
@@ -2387,7 +2209,6 @@ theorem arithmetic_count {A S E : Finset ℕ} {X Q : ℕ} (hsub : S ⊆ A)
 
 end CarmichaelSieve
 
-
 -- Tail
 
 open MeasureTheory Set Filter Topology
@@ -2434,7 +2255,6 @@ theorem sum_reciprocal_integral (S : Finset ℕ) {H : ℝ} (hH : 0 < H)
 
 end CarmichaelSieve
 
-
 -- IntegralBound
 
 open MeasureTheory Set Filter Topology
@@ -2477,7 +2297,6 @@ theorem sum_reciprocal_majorant (S : Finset ℕ) {H c a b : ℝ} (hH : 0 < H)
     ring <;> simp
 
 end CarmichaelSieve
-
 
 -- ReciprocalTail
 
@@ -2542,7 +2361,6 @@ theorem count_split (A E : Finset ℕ) (hp : ∀ p∈A,p.Prime)
 end ReciprocalTail
 end CarmichaelSieve
 
-
 -- ConcreteDenominator
 
 namespace CarmichaelSieve.PackedBranch
@@ -2595,7 +2413,6 @@ theorem sieve_lower (b Q : ℕ) (hv : 4≤Real.log Q-μ b) :
   linarith
 
 end CarmichaelSieve.PackedBranch
-
 
 -- ReciprocalMajorant
 
@@ -2681,7 +2498,6 @@ theorem reciprocal_tail (A E : Finset ℕ) (hp : ∀ p∈A,p.Prime)
 
 end CarmichaelSieve.ReciprocalTail
 
-
 -- PrefixPacking
 
 namespace CarmichaelSieve.PackedPrefix
@@ -2751,7 +2567,6 @@ theorem pack_sdiff {w : ℕ} (S T : Finset ℕ) (h : T ⊆ S) :
   omega
 
 end CarmichaelSieve.PackedPrefix
-
 
 -- PrefixBlocks
 
@@ -2831,7 +2646,6 @@ theorem block_card_le {w n : ℕ} (hw : 0<w) (hn : n<2^w-1)
 
 end CarmichaelSieve.PackedPrefix
 
-
 -- PrefixRules
 
 namespace CarmichaelSieve.PackedPrefix
@@ -2908,7 +2722,6 @@ theorem signs_exist {A : Finset ℕ} (ho : Oriented A)
 
 end CarmichaelSieve.PackedPrefix
 
-
 -- PrefixNumeric
 
 namespace CarmichaelSieve.PackedPrefix
@@ -2924,9 +2737,6 @@ def extraRules (b : ℕ) : List (ℕ × ℕ) :=
 
 def signRules (o : ℕ) : List (ℕ × ℕ) :=
   small.map fun qk => (qk.1,if o.testBit qk.2 then 1 else qk.1-1)
-
-def allRules (t b o : ℕ) : List (ℕ × ℕ) :=
-  sieveZeros trial t ++ extraRules b ++ signRules o
 
 def raw (t n : ℕ) (rs : List (ℕ × ℕ)) : ℕ :=
   sieveBits 14 n (rs.flatMap (localize t))
@@ -2956,16 +2766,6 @@ theorem raw_merge (t n : ℕ) (rs ss : List (ℕ × ℕ)) :
 
 def segmentWeight (t : ℕ) : ℕ := (1000000000 + num t - 1) / num t
 
-def addRow (t n b o : ℕ) : ℕ :=
-  count t n (allRules t b o) * segmentWeight t
-
-def blockMatrix (t n : ℕ) : List (List ℕ) :=
-  let base := raw t n (sieveZeros trial t)
-  let signedMasks := (List.range 128).map (fun o => raw t n (signRules o))
-  (List.range 9).map fun b =>
-    let withB := base &&& raw t n (extraRules b)
-    signedMasks.map fun mask => ((withB &&& mask) % 16383) * segmentWeight t
-
 def width (t : ℕ) := min 8192 (max 1 (num t / 64))
 def binsFrom (stop fuel t : ℕ) : List (ℕ × ℕ) :=
   match fuel with
@@ -2977,7 +2777,6 @@ def binsFrom (stop fuel t : ℕ) : List (ℕ × ℕ) :=
     else []
 
 end CarmichaelSieve.PackedPrefix
-
 
 -- PrefixMass
 
@@ -3006,70 +2805,17 @@ noncomputable def massAt (A : Finset ℕ) (j : ℕ) : ℝ :=
 noncomputable def intervalMass (A : Finset ℕ) (t n : ℕ) : ℝ :=
   ∑ i ∈ Finset.range n, massAt A (t+i)
 
-theorem one_block {A : Finset ℕ} (t n b o : ℕ) (hn : n<16383)
-    (hz : ∀ p ∈ A, p.Prime)
-    (hb : ∀ p ∈ A, ∀ qc ∈ extraRules b, p % qc.1 ≠ qc.2)
-    (ho : ∀ p ∈ A, ∀ qc ∈ signRules o, p % qc.1 ≠ qc.2) :
-    intervalMass A t n ≤ (addRow t n b o : ℝ)/1000000000 := by
-  let S := (Finset.range n).filter (fun i => num (t+i) ∈ A)
-  have hc : S.card ≤ count t n (allRules t b o) := by
-    apply count_ge hn _ _ (fun i hi => Finset.mem_range.mp (Finset.mem_filter.mp hi).1)
-    intro i hi qc hm
-    have hp := (Finset.mem_filter.mp hi).2
-    rcases List.mem_append.mp hm with hm|hm
-    · rcases List.mem_append.mp hm with hm|hm
-      · exact sieveZeros_sound (hz _ hp) hm
-      · exact hb _ hp qc hm
-    · exact ho _ hp qc hm
-  have he : intervalMass A t n = ∑ i ∈ S, (num (t+i):ℝ)⁻¹ := by
-    simp [intervalMass,massAt,S,Finset.sum_filter]
-  rw [he]
-  calc
-    _ ≤ ∑ _i ∈ S, (segmentWeight t : ℝ)/1000000000 := by
-      exact Finset.sum_le_sum (fun i _ => mem_weight (by unfold num; omega))
-    _ = (S.card:ℝ)*segmentWeight t/1000000000 := by simp; ring
-    _ ≤ (addRow t n b o:ℝ)/1000000000 := by
-      unfold addRow
-      push_cast
-      gcongr
-
 theorem split_mass (A : Finset ℕ) (t n m : ℕ) :
     intervalMass A t (n+m) = intervalMass A t n + intervalMass A (t+n) m := by
   unfold intervalMass
   rw [Finset.sum_range_add]
   simp [Nat.add_assoc]
 
-theorem width_pos (t : ℕ) : 0<width t := by unfold width; omega
-theorem width_lt (t : ℕ) : width t<16383 := by unfold width; omega
-
 def covers (stop : ℕ) : ℕ → List (ℕ × ℕ) → Bool
   | t, [] => decide (t=stop)
   | t, (a,n)::xs => decide (a=t ∧ n<16383 ∧ t+n ≤ stop) && covers stop (t+n) xs
 
-theorem cover_mass (A : Finset ℕ) (t stop b o : ℕ) (xs : List (ℕ × ℕ))
-    (hcov : covers stop t xs = true)
-    (hz : ∀ p ∈ A, p.Prime)
-    (hb : ∀ p ∈ A, ∀ qc ∈ extraRules b, p % qc.1 ≠ qc.2)
-    (ho : ∀ p ∈ A, ∀ qc ∈ signRules o, p % qc.1 ≠ qc.2) :
-    intervalMass A t (stop-t) ≤
-      ((xs.map (fun an => addRow an.1 an.2 b o)).sum : ℝ)/1000000000 := by
-  induction xs generalizing t with
-  | nil =>
-    simp [covers] at hcov
-    simp [hcov,intervalMass]
-  | cons an xs ih =>
-    obtain ⟨a,n⟩ := an
-    change (decide (a=t ∧ n<16383 ∧ t+n ≤ stop) && covers stop (t+n) xs)=true at hcov
-    obtain ⟨hh,hcov⟩ := (by simpa only [Bool.and_eq_true] using hcov : _ ∧ _)
-    obtain ⟨rfl,hn,hend⟩ := of_decide_eq_true hh
-    have h1 := one_block (A:=A) a n b o hn hz hb ho
-    have h2 := ih (a+n) hcov
-    rw [show stop-a=n+(stop-(a+n)) by omega, split_mass]
-    simp only [List.map_cons,List.sum_cons,Nat.cast_add]
-    linarith
-
 end CarmichaelSieve.PackedPrefix
-
 
 -- PrefixCases
 
@@ -3174,7 +2920,6 @@ theorem cases_cover : smallCover = true := by decide +kernel
 
 end CarmichaelSieve.PackedPrefix
 
-
 -- PrefixAssembly
 
 namespace CarmichaelSieve.PackedPrefix
@@ -3260,10 +3005,6 @@ theorem select_case {b o : ℕ} (hb : b<9) (ho : o<128) :
 
 end CarmichaelSieve.PackedPrefix
 
-
-
-
-
 -- PrefixTotals
 
 namespace CarmichaelSieve.PackedPrefix
@@ -3346,58 +3087,6 @@ theorem root_prefix_sum (A : Finset ℕ) (h4 : ∀ p∈A, p%4=3 ∧ 7≤p) :
     change 4*(1+j)+3=4*(1+k)+3 at heq
     omega
 end CarmichaelSieve.PackedPrefix
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 -- PrefixCertificate
 
@@ -3498,7 +3187,6 @@ theorem finite_bound (A : Finset ℕ) (hz : ∀ p∈A,p.Prime)
   exact h.trans (div_le_div_of_nonneg_right (by exact_mod_cast hn) (by norm_num))
 
 end CarmichaelSieve.PackedPrefix
-
 
 -- PrefixBudgets
 namespace CarmichaelSieve.PackedPrefix
@@ -3658,7 +3346,6 @@ theorem budget8 :
 
 end CarmichaelSieve.PackedPrefix
 
-
 -- PrefixOrient
 
 namespace CarmichaelSieve.PackedPrefix
@@ -3746,7 +3433,6 @@ theorem memberMask_avoid (A : Finset ℕ) (hp : ∀ p∈A, p.Prime)
     exact h (hbit.mpr ((Nat.prime_dvd_prime_iff_eq hq (hp p hpa)).mp div ▸ hpa))
 
 end CarmichaelSieve.PackedPrefix
-
 
 -- Normalization
 
@@ -4158,7 +3844,6 @@ theorem main : H1 → H2 → type_of% @OMA.S_mo_491669.main := by
 
 end OMA.R_mo_491669_R1
 
-
 -- LogBudget
 
 namespace CarmichaelSieve
@@ -4211,7 +3896,6 @@ theorem log_lt_reciprocals {S : Finset ℕ} {n t : ℕ} (ht : 0 < t) (hn : 0 < n
         _ = _ := by field_simp; ring
 
 end CarmichaelSieve
-
 
 -- RootBridge
 
@@ -4269,7 +3953,6 @@ theorem root_of_reciprocal_bounds (hb : ReciprocalBounds) :
       mul_lt_mul_of_pos_right hu (by linarith : 0 < Real.log 3)]
 
 end CarmichaelSieve
-
 
 -- CompleteSieve
 

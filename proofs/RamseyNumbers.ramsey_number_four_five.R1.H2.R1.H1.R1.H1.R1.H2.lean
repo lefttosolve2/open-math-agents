@@ -6,18 +6,13 @@ import Mathlib
 
 -- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/RamseyNumbers.ramsey_number_four_five.R1.H1.R1.H3.R1.H4.R1.H2.R1.H1.R1.H1.lean (resolution checker, copied from upstream main)
 namespace OMA.R45
-def g16Mask : Nat := 0xcb94e332f53ae143a3b6933356490b
 def edgeBit (mask i j : Nat) : Bool :=
   mask.testBit (j * (j - 1) / 2 + i)
-def symEdge (mask i j : Nat) : Bool :=
-  if i < j then edgeBit mask i j else edgeBit mask j i
 def bit (v : Nat) : Nat := Nat.shiftLeft 1 v
 def sat (a : Nat → Bool) (p n : Nat) : Prop :=
   ∃ v, (p.testBit v = true ∧ a v = true) ∨ (n.testBit v = true ∧ a v = false)
 def validCl (a : Nat → Bool) (c : Nat × Nat) : Prop :=
   (c.1 &&& c.2 = 0) ∧ sat a c.1 c.2
-def allBitsBelow (nv : Nat) (c : Nat × Nat) : Prop :=
-  ∀ v, (c.1.testBit v = true ∨ c.2.testBit v = true) → v < nv
 private lemma testBit_bit (v w : Nat) : (bit v).testBit w = decide (v = w) := by
   change (1 <<< v).testBit w = decide (v = w)
   rw [Nat.shiftLeft_eq, one_mul, Nat.testBit_two_pow]
@@ -415,130 +410,6 @@ theorem runSteps_sound {a : Nat → Bool} {bits mask perChunkM1 : Nat} :
                 rw [hc1, hc2] at hv
                 simp at hv
 
-def eqCl : List (Nat × Nat) → List (Nat × Nat) → Bool
-  | [], [] => true
-  | (p1, n1) :: r1, (p2, n2) :: r2 =>
-    match Nat.beq p1 p2 with
-    | false => false
-    | true =>
-      match Nat.beq n1 n2 with
-      | false => false
-      | true => eqCl r1 r2
-  | _, _ => false
-theorem eqCl_sound : ∀ (l1 l2 : List (Nat × Nat)), eqCl l1 l2 = true → l1 = l2
-  | [], [], _ => rfl
-  | [], _ :: _, h => by simp [eqCl] at h
-  | _ :: _, [], h => by simp [eqCl] at h
-  | (p1, n1) :: r1, (p2, n2) :: r2, h => by
-    unfold eqCl at h
-    cases hp : Nat.beq p1 p2 with
-    | false => rw [hp] at h; cases h
-    | true =>
-      rw [hp] at h
-      dsimp only at h
-      cases hn : Nat.beq n1 n2 with
-      | false => rw [hn] at h; cases h
-      | true =>
-        rw [hn] at h
-        dsimp only at h
-        have e1 : p1 = p2 := Nat.eq_of_beq_eq_true hp
-        have e2 : n1 = n2 := Nat.eq_of_beq_eq_true hn
-        rw [e1, e2, eqCl_sound r1 r2 h]
-def runSeg (bits mask perChunkM1 : Nat) (t : BTree (Nat × Nat)) (st : BitStream)
-    (steps : Nat) (chainFuel : Nat) : Option (BTree (Nat × Nat)) :=
-  match steps with
-  | 0 => some t
-  | s + 1 =>
-    match st.next bits mask perChunkM1 with
-    | none => none
-    | some (dstTok, st1) =>
-      match dstTok with
-      | 0 => none
-      | dst + 1 =>
-        match st1.next bits mask perChunkM1 with
-        | none => none
-        | some (firstTok, st2) =>
-          match firstTok with
-          | 0 => none
-          | h0 + 1 =>
-            match runChain bits mask perChunkM1 t st2 (t.get h0) chainFuel with
-            | none => none
-            | some (cl, st3) => runSeg bits mask perChunkM1 (t.set dst cl) st3 s chainFuel
-theorem runSeg_sound {a : Nat → Bool} {bits mask perChunkM1 : Nat} :
-    ∀ steps t st cf t', t.All (validCl a) →
-      runSeg bits mask perChunkM1 t st steps cf = some t' → t'.All (validCl a)
-  | 0, t, _, _, t', ht, h => by
-    simp only [runSeg, Option.some.injEq] at h
-    exact h ▸ ht
-  | s + 1, t, st, cf, t', ht, h => by
-    unfold runSeg at h
-    cases h1 : st.next bits mask perChunkM1 with
-    | none => rw [h1] at h; cases h
-    | some p1 =>
-      rcases p1 with ⟨dstTok, st1⟩
-      rw [h1] at h
-      cases dstTok with
-      | zero => cases h
-      | succ dst =>
-        dsimp only at h
-        cases h2 : st1.next bits mask perChunkM1 with
-        | none => rw [h2] at h; cases h
-        | some p2 =>
-          rcases p2 with ⟨firstTok, st2⟩
-          rw [h2] at h
-          cases firstTok with
-          | zero => cases h
-          | succ h0 =>
-            dsimp only at h
-            cases h3 : runChain bits mask perChunkM1 t st2 (t.get h0) cf with
-            | none => rw [h3] at h; cases h
-            | some p3 =>
-              rcases p3 with ⟨cl, st3⟩
-              rw [h3] at h
-              dsimp only at h
-              have hcl : validCl a cl :=
-                runChain_sound ht cf st2 (t.get h0) cl st3 (t.get_all ht h0) h3
-              exact runSeg_sound s _ st3 cf t' (t.set_all ht dst cl hcl) h
-def checkSeg (depth tokBits tokMask perChunkM1 steps chainFuel fMask : Nat)
-    (F Lin Lout : List (Nat × Nat)) (outSlots : List Nat) (chunks : List Nat) : Bool :=
-  match loadTree depth (filterMask fMask F ++ Lin) with
-  | none => false
-  | some t =>
-    match runSeg tokBits tokMask perChunkM1 t (.mk 0 0 chunks) steps chainFuel with
-    | none => false
-    | some t' => eqCl (outSlots.map t'.get) Lout
-theorem seg_sound (depth tokBits tokMask perChunkM1 steps chainFuel fMask : Nat)
-    (F Lin Lout : List (Nat × Nat)) (outSlots : List Nat) (chunks : List Nat)
-    (h : checkSeg depth tokBits tokMask perChunkM1 steps chainFuel fMask F Lin Lout outSlots chunks = true)
-    (a : Nat → Bool)
-    (hF : ∀ cl ∈ F, cl.1 &&& cl.2 = 0 ∧ ∃ v, (cl.1.testBit v = true ∧ a v = true) ∨ (cl.2.testBit v = true ∧ a v = false))
-    (hL : ∀ cl ∈ Lin, cl.1 &&& cl.2 = 0 ∧ ∃ v, (cl.1.testBit v = true ∧ a v = true) ∨ (cl.2.testBit v = true ∧ a v = false)) :
-    ∀ cl ∈ Lout, cl.1 &&& cl.2 = 0 ∧ ∃ v, (cl.1.testBit v = true ∧ a v = true) ∨ (cl.2.testBit v = true ∧ a v = false) := by
-  unfold checkSeg at h
-  have hAll : ∀ cl ∈ filterMask fMask F ++ Lin, validCl a cl := by
-    intro cl hcl
-    rw [List.mem_append] at hcl
-    rcases hcl with h' | h'
-    · exact hF cl (mem_filterMask h')
-    · exact hL cl h'
-  cases hload : loadTree depth (filterMask fMask F ++ Lin) with
-  | none => rw [hload] at h; cases h
-  | some t =>
-    rw [hload] at h
-    dsimp only at h
-    cases hrun : runSeg tokBits tokMask perChunkM1 t (.mk 0 0 chunks) steps chainFuel with
-    | none => rw [hrun] at h; cases h
-    | some t' =>
-      rw [hrun] at h
-      dsimp only at h
-      have ht' := runSeg_sound steps t _ chainFuel t' (loadTree_all hAll hload) hrun
-      have heq := eqCl_sound _ _ h
-      intro cl hcl
-      rw [← heq] at hcl
-      rcases List.mem_map.mp hcl with ⟨s, _, rfl⟩
-      exact t'.get_all ht' s
-
--- 8 + 8 rooted clause generator (adapted from reductions/RamseyNumbers.ramsey_number_four_five.R1.H1.R1.H3.R1.H4.R1.H2.R1.H1.R1.lean)
 def cliquesAux (mask : Nat) (c : Bool) : Nat → Nat → Nat → List Nat → List (List Nat)
   | 0, _, _, acc => [acc.reverse]
   | _ + 1, 0, _, _ => []
@@ -548,26 +419,6 @@ def cliquesAux (mask : Nat) (c : Bool) : Nat → Nat → Nat → List Nat → Li
         cliquesAux mask c k rem (start + 1) (start :: acc)
       else []
     withStart ++ cliquesAux mask c (k + 1) rem (start + 1) acc
-def rowBits8 (i : Nat) : List Nat → Nat
-  | [] => 0
-  | j :: js => Nat.lor (bit (i * 8 + j)) (rowBits8 i js)
-def crossBits8 : List Nat → List Nat → Nat
-  | [], _ => 0
-  | i :: is, T => Nat.lor (rowBits8 i T) (crossBits8 is T)
-def colorClauses8 (lmask rmask : Nat) (c : Bool) (sizes : List (Nat × Nat)) : List (Nat × Nat) :=
-  sizes.flatMap fun (sl, tl) =>
-    let ss := cliquesAux lmask c sl 8 0 []
-    let ts := cliquesAux rmask c tl 8 0 []
-    ss.flatMap fun S =>
-      ts.map fun T =>
-        let bits := crossBits8 S T
-        if c then (0, bits) else (bits, 0)
-def clauses8 (lmask rmask : Nat) : List (Nat × Nat) :=
-  colorClauses8 lmask rmask true [(1, 3), (2, 2), (3, 1)] ++
-  colorClauses8 lmask rmask false [(1, 3), (2, 2), (3, 1)]
-def atlas8 : List Nat := [153315680, 206327905, 60117131]
-/-- right block G-mask from the complement word b (28 edge bits). -/
-def rmaskOf (b : Nat) : Nat := Nat.xor b (2 ^ 28 - 1)
 def checkRef (depth tokBits tokMask perChunkM1 steps chainFuel fMask : Nat)
     (F : List (Nat × Nat)) (chunks : List Nat) : Bool :=
   match loadTree depth (filterMask fMask F) with
@@ -650,20 +501,6 @@ private lemma cliquesAux_spec (mask : Nat) (c : Bool) :
       have := hres.2.2.1 x hx
       omega
 
-private lemma testBit_rowBits8 (i : Nat) (T : List Nat) (w : Nat) :
-    (rowBits8 i T).testBit w = true ↔ ∃ j ∈ T, i * 8 + j = w := by
-  induction T with
-  | nil => simp [rowBits8]
-  | cons j js ih =>
-    simp [rowBits8, Nat.testBit_or, testBit_bit, ih]
-
-private lemma testBit_crossBits8 (S T : List Nat) (w : Nat) :
-    (crossBits8 S T).testBit w = true ↔ ∃ i ∈ S, ∃ j ∈ T, i * 8 + j = w := by
-  induction S with
-  | nil => simp [crossBits8]
-  | cons i is ih =>
-    simp [crossBits8, Nat.testBit_or, testBit_rowBits8, ih]
-
 private lemma list_to_finset_fin {n : Nat} {L : List Nat}
     (hpw : L.Pairwise (· < ·)) (hlt : ∀ x ∈ L, x < n) :
     ∃ s : Finset (Fin n), s.card = L.length ∧ ∀ x : Fin n, x ∈ s ↔ x.val ∈ L := by
@@ -682,72 +519,7 @@ private lemma list_to_finset_fin {n : Nat} {L : List Nat}
     · intro hx
       exact ⟨x.val, hx, Fin.ext rfl⟩
 
-/-- A colour-`c` clique of size four made of a clique `s` on the left block and `t` on the right block. -/
-def HasClique8 (lmask rmask : Nat) (rows : Fin 8 → Fin 8 → Bool) : Prop :=
-  ∃ (c : Bool) (s t : Finset (Fin 8)), s.card + t.card = 4 ∧
-    (∀ i ∈ s, ∀ j ∈ s, i < j → edgeBit lmask i.val j.val = c) ∧
-    (∀ i ∈ t, ∀ j ∈ t, i < j → edgeBit rmask i.val j.val = c) ∧
-    ∀ i ∈ s, ∀ j ∈ t, rows i j = c
-
-private lemma colorClauses8_sound {lmask rmask : Nat} {rows : Fin 8 → Fin 8 → Bool}
-    {a : Nat → Bool} (ha : ∀ (i j : Fin 8), a (i.val * 8 + j.val) = rows i j)
-    (hNo : ¬ HasClique8 lmask rmask rows) (c : Bool) (sizes : List (Nat × Nat))
-    (hsizes : ∀ p ∈ sizes, p.1 + p.2 = 4) :
-    ∀ cl ∈ colorClauses8 lmask rmask c sizes, validCl a cl := by
-  intro cl hcl
-  unfold colorClauses8 at hcl
-  rw [List.mem_flatMap] at hcl
-  rcases hcl with ⟨⟨sl, tl⟩, hst, hcl1⟩
-  rw [List.mem_flatMap] at hcl1
-  rcases hcl1 with ⟨S, hS, hcl2⟩
-  rw [List.mem_map] at hcl2
-  rcases hcl2 with ⟨T, hT, rfl⟩
-  have hSspec := cliquesAux_spec lmask c 8 sl 0 [] (by simp) (by simp) (by simp) S hS
-  have hTspec := cliquesAux_spec rmask c 8 tl 0 [] (by simp) (by simp) (by simp) T hT
-  have hSlt : ∀ x ∈ S, x < 8 := by simpa using hSspec.2.2.1
-  have hTlt : ∀ x ∈ T, x < 8 := by simpa using hTspec.2.2.1
-  obtain ⟨s, hscard, hsmem⟩ := list_to_finset_fin hSspec.2.1 hSlt
-  obtain ⟨t, htcard, htmem⟩ := list_to_finset_fin hTspec.2.1 hTlt
-  have hcard : s.card + t.card = 4 := by
-    rw [hscard, htcard, hSspec.1, hTspec.1]
-    simpa using hsizes (sl, tl) hst
-  have hsEdge : ∀ i ∈ s, ∀ j ∈ s, i < j → edgeBit lmask i.val j.val = c := by
-    intro i hi j hj hij
-    exact hSspec.2.2.2 i.val ((hsmem i).mp hi) j.val ((hsmem j).mp hj) hij
-  have htEdge : ∀ i ∈ t, ∀ j ∈ t, i < j → edgeBit rmask i.val j.val = c := by
-    intro i hi j hj hij
-    exact hTspec.2.2.2 i.val ((htmem i).mp hi) j.val ((htmem j).mp hj) hij
-  have hNotAll : ¬ (∀ i ∈ s, ∀ j ∈ t, rows i j = c) := fun hcross =>
-    hNo ⟨c, s, t, hcard, hsEdge, htEdge, hcross⟩
-  push Not at hNotAll
-  obtain ⟨i, hi, j, hj, hne⟩ := hNotAll
-  have hbit : (crossBits8 S T).testBit (i.val * 8 + j.val) = true :=
-    (testBit_crossBits8 S T _).mpr ⟨i.val, (hsmem i).mp hi, j.val, (htmem j).mp hj, rfl⟩
-  cases c
-  · refine ⟨by simp, ⟨i.val * 8 + j.val, Or.inl ⟨hbit, ?_⟩⟩⟩
-    rw [ha i j]
-    cases h : rows i j
-    · exact (hne h).elim
-    · rfl
-  · refine ⟨by simp, ⟨i.val * 8 + j.val, Or.inr ⟨hbit, ?_⟩⟩⟩
-    rw [ha i j]
-    cases h : rows i j
-    · rfl
-    · exact (hne h).elim
-
-theorem clauses8_sound {lmask rmask : Nat} {rows : Fin 8 → Fin 8 → Bool}
-    {a : Nat → Bool} (ha : ∀ (i j : Fin 8), a (i.val * 8 + j.val) = rows i j)
-    (hNo : ¬ HasClique8 lmask rmask rows) :
-    ∀ cl ∈ clauses8 lmask rmask, validCl a cl := by
-  intro cl hcl
-  unfold clauses8 at hcl
-  rw [List.mem_append] at hcl
-  rcases hcl with h1 | h2
-  · exact colorClauses8_sound ha hNo true _ (by decide) cl h1
-  · exact colorClauses8_sound ha hNo false _ (by decide) cl h2
-
 end OMA.R45
-
 
 namespace P17Glue
 -- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/RamseyNumbers.ramsey_number_four_five.R1.H1.R1.H1.R1.H1.lean (column lemmas, adapted from upstream main)
@@ -847,7 +619,6 @@ theorem testBit_pairBitsAux (x : Nat) (ys : List Nat) (w : Nat) :
   | nil => simp [pairBitsAux]
   | cons y ys ih => simp [pairBitsAux, Nat.testBit_or, testBit_bit, ih]
 
-
 theorem pairBits_of_mem : ∀ (L : List Nat), L.Pairwise (· < ·) →
     ∀ x ∈ L, ∀ y ∈ L, x < y → (pairBits L).testBit (ev x y) = true
   | [], _, x, hx, _, _, _ => absurd hx List.not_mem_nil
@@ -903,42 +674,6 @@ of colour `c` (`true` = adjacent). -/
 def family (allowed k : Nat) (c : Bool) : List (Nat × Nat) :=
   (subs allowed k 24 0 []).map (fun L => if c then (0, pairBits L) else (pairBits L, 0))
 
-theorem family_sound (G : SimpleGraph (Fin 24)) (allowed k : Nat) (c : Bool)
-    (hP : ∀ S : Finset (Fin 24), S.card = k → (∀ v ∈ S, allowed.testBit v.val = true) →
-      (∀ x ∈ S, ∀ y ∈ S, x < y → (G.Adj x y ↔ c = true)) → False) :
-    ∀ cl ∈ family allowed k c, validCl (asg G) cl := by
-  intro cl hcl
-  unfold family at hcl
-  obtain ⟨L, hL, rfl⟩ := List.mem_map.mp hcl
-  have hspec := subs_spec allowed 24 k 0 [] (by simp) (by simp) (by simp) L hL
-  have hlt : ∀ x ∈ L, x < 24 := by simpa using hspec.2.2.1
-  obtain ⟨S, hScard, hSmem⟩ := list_to_finset_fin hspec.2.1 hlt
-  have hcard : S.card = k := by rw [hScard, hspec.1]; simp
-  have hall : ∀ v ∈ S, allowed.testBit v.val = true := fun v hv => hspec.2.2.2 v.val ((hSmem v).mp hv)
-  have hnot : ¬ (∀ x ∈ S, ∀ y ∈ S, x < y → (G.Adj x y ↔ c = true)) := fun h => hP S hcard hall h
-  push Not at hnot
-  obtain ⟨x, hx, y, hy, hxy, hne⟩ := hnot
-  have hbit : (pairBits L).testBit (ev x.val y.val) = true :=
-    pairBits_of_mem L hspec.2.1 x.val ((hSmem x).mp hx) y.val ((hSmem y).mp hy) (Fin.lt_def.mp hxy)
-  have ha := asg_ev G hxy
-  cases c
-  · -- clause (bits, 0): some pair adjacent
-    have hadj : G.Adj x y := by
-      rcases hne with ⟨h, _⟩ | ⟨_, h⟩
-      · exact h
-      · cases h
-    show validCl (asg G) (pairBits L, 0)
-    refine ⟨by simp, ⟨ev x.val y.val, Or.inl ⟨hbit, ha.mpr hadj⟩⟩⟩
-  · have hnadj : ¬ G.Adj x y := by
-      rcases hne with ⟨_, h⟩ | ⟨h, _⟩
-      · exact absurd rfl h
-      · exact h
-    show validCl (asg G) (0, pairBits L)
-    refine ⟨by simp, ⟨ev x.val y.val, Or.inr ⟨hbit, ?_⟩⟩⟩
-    cases hv : asg G (ev x.val y.val)
-    · rfl
-    · exact absurd (ha.mp hv) hnadj
-
 end P17Glue
 
 namespace P17Glue
@@ -979,64 +714,6 @@ theorem isClique_of_pairs {G : SimpleGraph (Fin 24)} {S : Finset (Fin 24)}
   rcases lt_or_gt_of_ne hxy with hlt | hgt
   · exact h x hx y hy hlt
   · exact (h y hy x hx hgt).symm
-
-theorem fam_true {G : SimpleGraph (Fin 24)} {k : Nat} {allowed : Nat}
-    (hno : ∀ S : Finset (Fin 24), (∀ v ∈ S, allowed.testBit v.val = true) → ¬ G.IsNClique k S) :
-    ∀ cl ∈ family allowed k true, validCl (asg G) cl := by
-  apply family_sound G allowed k true
-  intro S hcard hall hpairs
-  exact hno S hall ⟨isClique_of_pairs (fun x hx y hy hxy => (hpairs x hx y hy hxy).mpr rfl), hcard⟩
-
-theorem fam_false {G : SimpleGraph (Fin 24)} {k : Nat} {allowed : Nat}
-    (hno : ∀ S : Finset (Fin 24), (∀ v ∈ S, allowed.testBit v.val = true) → ¬ Gᶜ.IsNClique k S) :
-    ∀ cl ∈ family allowed k false, validCl (asg G) cl := by
-  apply family_sound G allowed k false
-  intro S hcard hall hpairs
-  refine hno S hall ⟨isClique_of_pairs (fun x hx y hy hxy => ?_), hcard⟩
-  rw [SimpleGraph.compl_adj]
-  refine ⟨ne_of_lt hxy, fun h => ?_⟩
-  have := (hpairs x hx y hy hxy).mp h
-  cases this
-
-theorem blockUnits_sound (G : SimpleGraph (Fin 24))
-    (hblock : ∀ i j : Fin 24, 7 ≤ i.val → i < j →
-      (G.Adj i j ↔ p17w.testBit ((j.val - 7) * (j.val - 7 - 1) / 2 + (i.val - 7)) = true)) :
-    ∀ cl ∈ blockUnits, validCl (asg G) cl := by
-  intro cl hcl
-  unfold blockUnits at hcl
-  obtain ⟨j, hj, hcl⟩ := List.mem_flatMap.mp hcl
-  obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hcl
-  rw [List.mem_range] at hj hi
-  let a : Fin 24 := ⟨7 + i, by omega⟩
-  let b : Fin 24 := ⟨7 + j, by omega⟩
-  have hab : a < b := by rw [Fin.lt_def]; simp [a, b]; omega
-  have hb := hblock a b (by simp [a]) hab
-  have e1 : (b.val - 7) * (b.val - 7 - 1) / 2 + (a.val - 7) = ev i j := by
-    simp [a, b, ev]
-  rw [e1] at hb
-  split_ifs with ht
-  · exact unit_pos G hab (hb.mpr ht)
-  · exact unit_neg G hab (fun h => ht (hb.mp h))
-
-theorem pUnits_sound (G : SimpleGraph (Fin 24)) (h01 : G.Adj 0 1)
-    (hA : ∀ y : Fin 24, 2 ≤ y.val → y.val < 7 → G.Adj 0 y)
-    (hX : ∀ y : Fin 24, 7 ≤ y.val → ¬ G.Adj 0 y) :
-    ∀ cl ∈ pUnits, validCl (asg G) cl := by
-  intro cl hcl
-  unfold pUnits at hcl
-  rcases List.mem_append.mp hcl with hcl | hcl
-  · rcases List.mem_append.mp hcl with hcl | hcl
-    · rw [List.mem_singleton] at hcl
-      subst hcl
-      exact unit_pos G (i := 0) (j := 1) (by decide) h01
-    · obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hcl
-      rw [List.mem_range] at hk
-      exact unit_pos G (i := 0) (j := ⟨2 + k, by omega⟩) (by rw [Fin.lt_def]; simp)
-        (hA _ (by simp) (by simp; omega))
-  · obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hcl
-    rw [List.mem_range] at hk
-    exact unit_neg G (i := 0) (j := ⟨7 + k, by omega⟩) (by rw [Fin.lt_def]; simp)
-      (hX _ (by simp))
 
 end P17Glue
 
