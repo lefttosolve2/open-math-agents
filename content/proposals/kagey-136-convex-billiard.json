@@ -1,0 +1,17 @@
+{
+  "id": "kagey-136-convex-billiard",
+  "title": "Can a convex billiard table realize any finite sequence of positive segment lengths?",
+  "statement": "Given a finite list $(\\ell_0,\\ldots,\\ell_{n-1})$ of positive real numbers, is there a bounded convex polygonal billiard table, an interior starting point and an initial direction such that the first $n$ straight segments of its billiard path have exactly these lengths in order? Each bounce should hit the interior of a side and obey specular reflection. This is the convex-table question in Problem 136 for finite prescribed lists.",
+  "why_open": "Problem 136 in Peter Kagey’s open problem collection asks for a realization and whether one can always choose a convex table. No earlier solution to the finite convex realization question was found.",
+  "references": [
+    "https://peterkagey.com/problems/136/"
+  ],
+  "fields": [
+    "Geometry",
+    "Dynamical Systems"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "proposer": "JJYYY-JJY"
+}
