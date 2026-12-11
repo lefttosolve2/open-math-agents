@@ -1,0 +1,13 @@
+{
+  "id": "mse-5059929",
+  "title": "The minimizer of a Lipschitz-constrained weighted Dirichlet energy",
+  "statement": "For $K\\geq1$, consider $K$-Lipschitz functions $u:[-1,1]\\to\\mathbb{R}$ with $u(-1)=-1$ and $u(1)=1$. Minimize $E(u)=\\int_{-1}^{1}x^2u'(x)^2\\,dx$. Is the minimizer linear with slope $K$ on a symmetric interval around zero, with a formula $A/x+B$ on each of the two outer intervals?",
+  "why_open": "The author conjectures the form of the minimizer for all $K\\geq1$. The source discusses stationary solutions where the slope constraint is inactive. The comments address $K=1$ and suggest a multiplier for the general problem.",
+  "references": [
+    "https://math.stackexchange.com/questions/5059929/constrained-lipschitz-minimum-of-a-variational-problem"
+  ],
+  "fields": ["Analysis", "Real Functions"],
+  "authors": ["Matteo Menghini"],
+  "proposer": "JJYYY-JJY",
+  "year": 2025
+}
