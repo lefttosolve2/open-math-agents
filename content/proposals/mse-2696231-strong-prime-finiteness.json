@@ -1,0 +1,17 @@
+{
+  "id": "mse-2696231-strong-prime-finiteness",
+  "title": "Finiteness in an inequality involving consecutive primes and prime roots",
+  "statement": "Let $P_n$ be the $n$th prime with $P_1=2$. For each fixed integer $l\\ge 0$, are there only finitely many positive integers $n$ satisfying $1+P_{n+2}/P_n\\lt\\sqrt{3+(2^{l+1}-1)/2^{l+1}}\\,P_n^{1/n}$?",
+  "why_open": "The original post explicitly conjectures the unconditional finiteness for every fixed l and asks for a proof or counterexample. The thread has no answers and its comments discuss related prime-gap conjectures and possible heuristics.",
+  "references": [
+    "https://math.stackexchange.com/questions/2696231/on-an-inequality-inspired-in-the-definition-of-strong-primes-and-the-firoozbakht"
+  ],
+  "fields": [
+    "Number Theory"
+  ],
+  "authors": [
+    "user243301"
+  ],
+  "year": 2018,
+  "proposer": "JJYYY-JJY"
+}
