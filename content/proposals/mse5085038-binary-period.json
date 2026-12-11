@@ -1,0 +1,17 @@
+{
+  "id": "mse5085038-binary-period",
+  "title": "Exact order of the binary position permutation with lcm period",
+  "statement": "For an integer $n\\ge1$, define a permutation $P_n$ on the positions $1,\\ldots,2^n-1$ by\n$$\nP_n(2^j+k)=2^{n-j-1}(2k+1)\\qquad(0\\le j\\lt n,\\ 0\\le k\\lt 2^j).\n$$\nThe order of $P_n$ is exactly $\\operatorname{lcm}(1,2,\\ldots,n)$. In particular, moving each entry from its old position $m$ to $P_n(m)$ that many times returns every arrangement to its starting state.",
+  "why_open": "The original question conjectures that the iterate at the least common multiple is the identity. The public thread has no answer. Its comment recognizes the permutation order and reports finite evidence about the longest cycle. The proof gives the exact order for every n.",
+  "references": [
+    "https://math.stackexchange.com/questions/5085038"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "user929945"
+  ],
+  "year": 2025
+}
