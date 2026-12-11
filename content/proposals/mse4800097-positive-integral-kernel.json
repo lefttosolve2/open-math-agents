@@ -1,0 +1,11 @@
+{
+  "id": "mse4800097-positive-integral-kernel",
+  "title": "Nonexistence of a positive kernel for the proposed power integral transform",
+  "statement": "There is no function $m:(0,1)\\to(0,\\infty)$ such that the finite integrals $\\int_0^1(1-t^n)m(t)\\,dt$ equal $(n+1)^n/n^{n-1}$ for every positive integer $n$.",
+  "why_open": "The author explicitly suspects nonexistence and asks for a direct resolution of the stated transform. The discussion offers possible tools but no proof for the exact power integral.",
+  "references": ["https://math.stackexchange.com/questions/4800097"],
+  "fields": ["Analysis"],
+  "authors": ["mick"],
+  "year": 2023,
+  "proposer": "JJYYY-JJY"
+}
