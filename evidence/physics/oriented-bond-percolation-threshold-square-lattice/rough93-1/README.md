@@ -1,6 +1,6 @@
 # Lower bound for oriented bond percolation
 
-This computation encloses the critical probability in \([10740611/16777216,\,2/3]\). The lower endpoint exceeds the pending endpoint in PR #229014 by \(35/16777216\). The upper endpoint is the bound for the square-lattice oriented **bond** model in [Liggett, *Annals of Applied Probability* 5 (1995), 613–636](https://doi.org/10.1214/aoap/1177004698).
+This computation encloses the critical probability in \([1342579/2097152,\,2/3]\). The lower endpoint exceeds the pending endpoint in PR #229014 by \(56/16777216\). The upper endpoint is the bound for the square-lattice oriented **bond** model in [Liggett, *Annals of Applied Probability* 5 (1995), 613–636](https://doi.org/10.1214/aoap/1177004698).
 
 The proof adapts the right-edge comparison of [Belitsky and Ritchie](https://arxiv.org/abs/math/0412348). It uses the tensor-train potential from [PR #217812](https://github.com/lefttosolve2/open-math-agents/pull/217812) and adapts the deeper-tail evaluator from [PR #221702](https://github.com/lefttosolve2/open-math-agents/pull/221702), revision 52088b205c2646387ed383150290d9b23e41f2a7. This verifier adapts [PR #229014 by minimumnz](https://github.com/lefttosolve2/open-math-agents/pull/229014), which introduced the projected drift bound and used a depth-16 tail. This version checks depth 18 and stores the two needed boundary values of each completed suffix. Each tail transition and the waiting supersolution check still use all \(2^{18}\) states.
 
@@ -56,4 +56,4 @@ The finer dyadic parameter uses a split numerator in each directed mixture. If t
 
 The projected iterations use only signed integers. Each probability is stored with exact common denominator \(\operatorname{den}(p)^2\), and each convex mixture of grid ticks rounds toward positive infinity by integer division. Every intermediate tick lies between the current vector's minimum and maximum. A checked bound on their difference and the common denominator excludes signed 64-bit overflow. Each step preserves a rigorous upper bound regardless of how tight the previous step was. The last printed integer bound must be strictly negative.
 
-The isolated checker reproduced the rational enclosure in 552 seconds on compute-01.
+The isolated checker reproduced the rational enclosure in 396 seconds on compute-01.

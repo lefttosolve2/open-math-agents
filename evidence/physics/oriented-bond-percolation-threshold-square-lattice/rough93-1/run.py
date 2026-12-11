@@ -21,7 +21,7 @@ os.environ["OMP_NUM_THREADS"] = "1"
 import numpy as np
 
 
-P = Fraction(10740611, 16777216)
+P = Fraction(10740632, 16777216)
 DEPTH = 18
 WAITING_ERROR = 2.0 ** -21
 DRIFT_SCALE = 1 << 29
