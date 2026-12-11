@@ -24,12 +24,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_70545.main := by
         isPreconnected_iff_preconnectedSpace.mp isPreconnected_Ioo
       exact (reg j hj).apply_eq_of_preconnectedSpace ⟨_, hs j hj⟩ ⟨_, hx⟩
     refine ⟨d, hd, hb.1.1, ?_, ?_⟩
-    · refine (eqv i hi.le _ ⟨by linarith [hb.2.1], by linarith⟩).trans
-          (h (-d) ?_ (by linarith))
-      simpa [abs_neg, abs_of_pos hd] using hb.1.2
-    · refine (eqv (i+1) hi _ ⟨by linarith, by linarith [hb.2.2]⟩).trans
-          (h d ?_ hd.ne')
-      simpa [abs_of_pos hd] using hb.1.2
+    · grind
+    · grind
   generalize hk : n = k
   have hk' : k ≤ n := hk.ge
   clear hk

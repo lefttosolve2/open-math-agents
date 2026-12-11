@@ -5,7 +5,7 @@ open Finset
 
 private lemma C_nonneg (u v : ℂ) (K : ℕ) : 0 ≤ C u v K := by
   unfold C
-  exact Finset.sum_nonneg fun _ _ => norm_nonneg _
+  positivity
 
 private lemma norm_R_le_C_of_le (u v : ℂ) {K k : ℕ} (hk : k ≤ K) :
     ‖R u v k‖ ≤ C u v K := by
@@ -104,8 +104,7 @@ private lemma norm_L_le {d : ℕ} (a : ℂ) (b c x : Fin d → ℂ)
       D * t ^ (2 * m) *
         ((Nat.multinomial univ k : ℝ) * ∏ i, ‖x i‖ ^ k i) := by
     intro k hk
-    have hkm : ∑ i, k i = m := by
-      simpa using (Finset.mem_piAntidiag.mp hk)
+    have hkm : ∑ i, k i = m := by simp_all
     have hprod : (∏ i, (‖R (b i) (c i) (k i)‖ * ‖x i‖ ^ k i)) ≤
         (P * t ^ m) * ∏ i, ‖x i‖ ^ k i := by
       calc
@@ -113,7 +112,7 @@ private lemma norm_L_le {d : ℕ} (a : ℂ) (b c x : Fin d → ℂ)
             ∏ i, ((C (b i) (c i) K * t ^ k i) * ‖x i‖ ^ k i) := by
           apply Finset.prod_le_prod
           · intro i _
-            exact mul_nonneg (norm_nonneg _) (pow_nonneg (norm_nonneg _) _)
+            positivity
           · intro i _
             exact mul_le_mul_of_nonneg_right (hRb i (k i))
               (pow_nonneg (norm_nonneg _) _)
@@ -130,10 +129,8 @@ private lemma norm_L_le {d : ℕ} (a : ℂ) (b c x : Fin d → ℂ)
         apply mul_le_mul
         · exact mul_le_mul_of_nonneg_left (hRa m) (Nat.cast_nonneg _)
         · exact hprod
-        · exact Finset.prod_nonneg fun i _ =>
-            mul_nonneg (norm_nonneg _) (pow_nonneg (norm_nonneg _) _)
-        · exact mul_nonneg (Nat.cast_nonneg _)
-            (mul_nonneg hCa (pow_nonneg ht0 m))
+        · positivity
+        · positivity
       _ = D * t ^ (2 * m) *
           ((Nat.multinomial univ k : ℝ) * ∏ i, ‖x i‖ ^ k i) := by
         dsimp [D]
@@ -184,7 +181,7 @@ private lemma summable_and_tail_of_bound (f : ℕ → ℂ) (D q : ℝ) (N : ℕ)
   have hnormshift : Summable (fun n : ℕ => ‖f (n + N)‖) := by
     apply Summable.of_norm_bounded (g := fun n => (D * q ^ N) * q ^ n) hgeomN
     intro n
-    simpa only [Real.norm_eq_abs, abs_norm] using hshift n
+    simp_all
   have htail : ‖∑' n, f (n + N)‖ ≤ D * q ^ N / (1 - q) := by
     calc
       ‖∑' n, f (n + N)‖ ≤ ∑' n, ‖f (n + N)‖ :=
@@ -203,9 +200,7 @@ private lemma summable_and_tail_of_bound (f : ℕ → ℂ) (D q : ℝ) (N : ℕ)
 theorem OMA.solution : type_of% @OMA.S_mo_270303.main := by
   classical
   intro d a b c x hc t K N ht q hq ha hb
-  have hq0 : 0 ≤ q := by
-    change 0 ≤ t ^ 2 * ∑ i, ‖x i‖
-    exact mul_nonneg (sq_nonneg t) (Finset.sum_nonneg fun _ _ => norm_nonneg _)
+  have hq0 : 0 ≤ q := by positivity
   apply summable_and_tail_of_bound (L a b c x)
     (C a 1 K * ∏ i, C (b i) (c i) K) q N hq0 hq
   intro m
