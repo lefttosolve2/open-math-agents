@@ -28,15 +28,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_435681.main := by
     simp only [factor, Subgroup.coe_mul, mul_smul]
     group
   refine ⟨fun g k x => ?_, fun h => ?_, fun F hF hFc => ?_⟩
-  · simp only [f, hfac_mul, map_mul, toAdd_mul]
+  · aesop
   · have hx : (h : G) • ((1 : G) : G ⧸ H) = ((1 : G) : G ⧸ H) := hHfix h _ rfl
     have hfh : factor r hr (h : G) ((1 : G) : G ⧸ H) = h := by
       apply Subtype.ext
       simp only [factor, hx, hr1, inv_one, one_mul, mul_one]
     simp only [f, hfh]
   · refine ⟨fun x => F (r x) ((1 : G) : G ⧸ H), fun g x => ?_⟩
-    have hrx : r x • ((1 : G) : G ⧸ H) = x := by
-      rw [MulAction.Quotient.smul_mk, smul_eq_mul, mul_one, hr]
+    have hrx : r x • ((1 : G) : G ⧸ H) = x := by simp_all
     have hk : (g * r x : G) = r (g • x) * (factor r hr g x : G) := by
       simp only [factor]; group
     have e1 := hF g (r x) ((1 : G) : G ⧸ H)

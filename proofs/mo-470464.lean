@@ -16,10 +16,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_470464.main := by
     rcases huv with ⟨y, ψ, hu, hv⟩
     have hu' : u () = ψ () :=
       (hu ()).trans (congrArg ψ (Subsingleton.elim _ _))
-    have hv' : v () = ψ () * ψ () := by
-      calc
-        v () = ψ y * ψ () := hv ()
-        _ = ψ () * ψ () := by rw [congrArg ψ (Subsingleton.elim y ())]
+    have hv' : v () = ψ () * ψ () := by grind
     rw [hu', hv']
     exact hsq _
   have invariant : ∀ {u v : Unit → C},

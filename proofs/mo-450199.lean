@@ -16,9 +16,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_450199.main) := by
   have h1 : deriv (fun s : ℝ => -(1 / 2) * s ^ 2 + s) = fun x => -x + 1 := by
     funext x
     exact (hd x).deriv
-  have h2 : deriv (fun x : ℝ => -x + 1) 1 = -1 := by
-    have := ((hasDerivAt_id (1 : ℝ)).neg).add_const (1 : ℝ)
-    exact this.deriv.trans (by norm_num)
+  have h2 : deriv (fun x : ℝ => -x + 1) 1 = -1 := by simp
   have := h 1 0 0 2 one_pos le_rfl (by norm_num) 1 ⟨by norm_num, by norm_num⟩
   rw [hv, h1, h2] at this
   norm_num at this
