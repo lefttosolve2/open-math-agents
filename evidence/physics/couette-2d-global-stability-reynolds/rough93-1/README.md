@@ -1,6 +1,6 @@
-# Global stability of 2D plane Couette flow through Reynolds number 305
+# Global stability of 2D plane Couette flow through Reynolds number 307
 
-At the streamwise period \(L=1659/1000\), all finite-energy perturbations in \(H\) decay to zero for every \(0<Re\le 305\), with the full gap and full wall-speed difference used as units. Thus \(1/Re_G(L)\in[0,1/305]\). The lower endpoint follows from the definition. The previous verified comparison reaches Reynolds 300. [Problem and contract](https://lefttosolve.com/physics/p/couette-2d-global-stability-reynolds) · [Reynolds-300 certificate](https://github.com/lefttosolve2/open-math-agents/pull/239832)
+At the streamwise period \(L=1659/1000\), all finite-energy perturbations in \(H\) decay to zero for every \(0<Re\le 307\), with the full gap and full wall-speed difference used as units. Thus \(1/Re_G(L)\in[0,1/307]\). The lower endpoint follows from the definition. The preceding revision of this draft reached Reynolds 305. [Problem and contract](https://lefttosolve.com/physics/p/couette-2d-global-stability-reynolds) · [Reynolds-300 certificate](https://github.com/lefttosolve2/open-math-agents/pull/239832)
 
 Run the certificate with the Python 3 standard library.
 
@@ -8,7 +8,7 @@ Run the certificate with the Python 3 standard library.
 python3 -I run.py
 ~~~
 
-The script interprets each tabulated decimal as an exact rational. It checks each absorbing comparison followed by a final exponential-decay comparison, then prints the interval. The last absorbing radius is \(0.024235425782\).
+The script interprets each tabulated decimal as an exact rational. It checks 17 absorbing comparisons followed by a final exponential-decay comparison, then prints the interval. The last absorbing radius is \(0.033331416201\).
 
 ## Energy comparisons
 
@@ -55,7 +55,25 @@ on the preceding ball of radius \(b\). Dividing the \(\theta_j\) by the respecti
 
 For the rows with just the mean and first harmonic active, the quadrant disk is enclosed by eight successive intersections of rational unit tangents. Their ordered normals are \(((1-t^2)/(1+t^2),2t/(1+t^2))\) with \(t\) as in the script. Reflections provide the other quadrants. The axis points and the origin lie in the resulting convex hull. When the second harmonic is active, split the real mean/first-harmonic group from the two coordinates of the second harmonic. The two group radii lie in a quarter disk, and each group's directions lie in a circumscribed octagon, or a segment for a single real coordinate. The products of the outer group-radius corners and angular vertices, together with the stated symmetries, enclose the joint ball. This uses the two-harmonic construction of [pull request 239832](https://github.com/lefttosolve2/open-math-agents/pull/239832).
 
-The original full form with only the nonlinear moments frozen is affine in the frozen moments at fixed \(r\). It is affine in \(r\) at fixed moments. At \(r=0\) all frozen-moment terms vanish, so checking the full form on the enclosing corners at \(r=305\) and once at \(r=0\) suffices. The tail deductions are applied separately in each of these checks.
+The original full form with only the nonlinear moments frozen is affine in the frozen moments at fixed \(r\). It is affine in \(r\) at fixed moments. At \(r=0\) all frozen-moment terms vanish, so checking the full form on the enclosing corners at \(r=307\) and once at \(r=0\) suffices. The tail deductions are applied separately in each of these checks.
+
+## Moment consistency corrections
+
+Let \(q(r,\theta,u)\) be the underlying tested form and \(L_m(u)=h_m a_m(u)\) the actual linear moment whose frozen value is \(\theta_m\). For a physical real field, \(L_{-m}=\overline{L_m}\). The orthogonal velocity projection \(P\) keeps the retained horizontal modes and the Legendre degrees below \(N-1\) for the mean and first streamfunction derivative. It keeps degrees below \(N-2\) for the other streamfunction component. These projections annihilate all vertical tail coefficients. The incoming wall profile lies in the projected space, and the projected mass uses the existing truncated primitive integrals.
+
+On an absorbing stage add \(\mu(\|P(u+(W_{\rm prev},0))\|^2-b^2)\) with \(\mu\ge0\). It is nonpositive throughout the incoming ball, so nonnegativity of the modified form implies nonnegativity of the original. On absorbing stages we may also add any real multiples of
+\[
+ |L_m(u)|^2-\operatorname{Re}(L_m(u)\overline{\theta_m}).
+\]
+These terms vanish at physical moments. Their quadratic part changes the low-rank head terms and their affine part changes the head's scalar column. Their signed-Fourier extension uses the mean directly and averages the two signs for each nonzero harmonic.
+
+Orient the first harmonic by streamwise translation so that \(\theta_1\) is real and nonnegative when active. On this slice the actual moment obeys \(L_1=L_{-1}\). This holds when the moment vanishes as well. The zero term \(|L_1-L_{-1}|^2/4\) gives a single Hermitian rank-one direction with no augmented scalar. With two active harmonics one can also add
+\[
+ \operatorname{Re}\bigl(\theta_1 L_1\overline{L_2}-\overline{\theta_2}L_1^2\bigr).
+\]
+This vanishes by moment consistency. Its signed-Fourier extension averages the two signs of the first product and uses \(L_1\overline{L_{-1}}\) for \(L_1^2\). Both terms also work for the homogeneous decay stage.
+
+The added terms respect the underlying half-period shift and reflection symmetries. In particular, the phase square is invariant under sign and conjugation. The signed triad term is invariant because \(\theta_1\) is real and reflection conjugates \(\theta_2\) and both nonzero-frequency moments. Multiply the new terms by \(r/R\) for target endpoint \(R\). This leaves the check at \(r=0\) unchanged. The form is affine in \(r\) at each fixed frozen corner and affine in frozen moments at fixed \(r\). The same endpoint and corner check therefore applies for all \(0<r\le R\). The finite-rank and projected terms are head-only, so they need no change to the tail proof.
 
 ## Fourier and vertical tail estimates
 
@@ -84,5 +102,4 @@ The code verifies \(1-Ce_N>0\) and deducts the right-hand shell cost from the he
 
 The checker uses Legendre recurrences and orthogonality for the matrix elements, the Machin identity with alternating series for \(\pi\), and interval Horner bounds over 512 wall-normal subintervals for coefficients. Grid arithmetic and square roots use outward bounds at spacing \(2^{-80}\). Each off-diagonal interval contributes the sum of its real and imaginary error bounds to both incident diagonal deductions, giving a Hermitian lower bound for the interval matrix. Each Schur update floors the real and imaginary quotients and subtracts two grid units per neighbor from the affected diagonals, bounding the update errors by diagonal domination. The printed pivots must all be strictly positive.
 
-The verifier adapts the shifted-energy construction, complex Hermitian assembly, and exact arithmetic of [pull request 239832](https://github.com/lefttosolve2/open-math-agents/pull/239832). The improvements are the orthogonal-component tail estimate, use of the full residual coercivity for the vertical cross term, a tighter rational polygon for the one-harmonic stages, and refitted wall profiles and comparison rates. Three independently fitted comparisons sharing first-harmonic test profiles tighten the incoming ball before the two-harmonic comparisons. The second two-harmonic absorbing stage reduces the incoming radius for the final decay comparison. The fits used small floating-point matrices and rationalized coefficients. The exact replay uses the full certificate and the standard library. Codex assisted with derivation, fitting, and verification.
-
+The verifier adapts the shifted-energy construction, complex Hermitian assembly, and exact arithmetic of [PR #239832](https://github.com/lefttosolve2/open-math-agents/pull/239832). This revision reuses the earlier higher-Reynolds checkpoint, with repeated one-harmonic stages and two moment-consistency-assisted absorbing comparisons. The exact standard-library replay checks every stage, including the homogeneous terminal comparison, in the full retained matrices with tail deductions. The sandbox returned the exact interval in 340 seconds on compute-01. Codex assisted with derivation, fitting, and verification.

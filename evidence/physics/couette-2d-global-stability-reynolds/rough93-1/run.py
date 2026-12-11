@@ -1,7 +1,3 @@
-# Based on the exact verifier and two-harmonic moment weights in
-# https://github.com/lefttosolve2/open-math-agents/pull/239832
-# Refitted wall profiles and rates, refined one-harmonic moment corners,
-# and sharpened vertical-tail closure.
 """Exact enclosure of the 2D plane Couette global-stability threshold.
 
 The constants below are a witness. All checks use integers and rationals;
@@ -14,15 +10,15 @@ from functools import lru_cache
 from math import isqrt
 
 
-REYNOLDS = "305"
-STAGES = ((('0.381865686920',
-   '0.160917360931',
-   '-0.171612017553',
-   '-1.543131731043',
-   '2.612010295288',
-   '-1.496373497084',
-   '0.278138207125'),
-  '19.72',
+REYNOLDS = "307"
+STAGES = ((('0.385526233528',
+   '0.170799572022',
+   '-0.140632949294',
+   '-1.643912243646',
+   '2.675119813988',
+   '-1.476141936470',
+   '0.256598078689'),
+  '19.720000000000',
   '0',
   '0',
   '0',
@@ -30,16 +26,16 @@ STAGES = ((('0.381865686920',
   '0',
   ('1',),
   '0',
-  '.11933',
+  '0.12152',
   '0'),
- (('0.317437338120',
-   '0.017721094881',
-   '-0.444682975442',
-   '-0.035220675120',
-   '0.768009289859',
-   '-0.631117060164',
-   '0.158257314107'),
-  '12.413518993917',
+ (('0.322272180516',
+   '0.038616499257',
+   '-0.421647654398',
+   '-0.180757493438',
+   '0.929385009378',
+   '-0.691633957696',
+   '0.161693890038'),
+  '12.458951868907',
   '31.1456444406',
   '0.7715363213',
   '0.1764',
@@ -47,16 +43,16 @@ STAGES = ((('0.381865686920',
   '12.2323705981',
   ('1',),
   '0',
-  '0.116670885378',
+  '0.120633641664',
   '0'),
- (('0.251781452634',
-   '-0.077079151486',
-   '-0.268411082766',
-   '-0.256940790864',
-   '1.297445950712',
-   '-1.233862042416',
-   '0.383523652555'),
-  '9.224188443321',
+ (('0.257318864631',
+   '-0.040722949447',
+   '-0.177204663255',
+   '-0.688353136040',
+   '1.850108049788',
+   '-1.540070823616',
+   '0.448043601116'),
+  '9.269957997558',
   '38.3768192295',
   '0.7640800847',
   '0.06129',
@@ -64,16 +60,16 @@ STAGES = ((('0.381865686920',
   '25.2364649152',
   ('1',),
   '0',
-  '0.107997150035',
+  '0.116285379799',
   '0'),
- (('0.206036003967',
-   '-0.102274053405',
-   '0.008064202381',
-   '-0.200481642813',
-   '0.286367285678',
-   '-0.113407404770',
-   '0.007519327550'),
-  '8.853549956412',
+ (('0.218915177455',
+   '-0.072982100046',
+   '0.138399490195',
+   '-0.470476635577',
+   '0.281153989941',
+   '0.120528288252',
+   '-0.100208337280'),
+  '8.624377567452',
   '45.3654290057',
   '0.6696126266',
   '-0.28902',
@@ -81,16 +77,16 @@ STAGES = ((('0.381865686920',
   '32.9013644992',
   ('1',),
   '0',
-  '0.097434431170',
+  '0.114653651806',
   '0'),
- (('0.197602033707',
-   '-0.110416434556',
-   '-0.029429237228',
-   '-0.086033885311',
-   '0.205507089442',
-   '-0.110281042123',
-   '0.016321072853'),
-  '9.496005042216',
+ (('0.217872248773',
+   '-0.075329346636',
+   '0.125587781576',
+   '-0.444272043370',
+   '0.279589569962',
+   '0.100980125206',
+   '-0.091089475860'),
+  '8.737444709568',
   '45.3654290057',
   '0.6696126266',
   '-0.28902',
@@ -98,16 +94,16 @@ STAGES = ((('0.381865686920',
   '32.9013644992',
   ('1',),
   '0',
-  '0.087278539889',
+  '0.112421906719',
   '0'),
- (('0.189505063828',
-   '-0.112529094857',
-   '-0.050032763876',
-   '-0.020221013429',
-   '0.153202598991',
-   '-0.101249679062',
-   '0.018556745697'),
-  '10.132019805949',
+ (('0.216402483544',
+   '-0.078302415442',
+   '0.109094386760',
+   '-0.409908544764',
+   '0.275978483212',
+   '0.077314348107',
+   '-0.079855665777'),
+  '8.891126943274',
   '45.3654290057',
   '0.6696126266',
   '-0.28902',
@@ -115,16 +111,169 @@ STAGES = ((('0.381865686920',
   '32.9013644992',
   ('1',),
   '0',
-  '0.079414380286',
+  '0.109499962301',
   '0'),
- (('0.077286642703',
-   '-0.119348896091',
-   '0.639648324665',
-   '-1.223803342219',
-   '0.838148640860',
-   '-0.093020814444',
-   '-0.068742972698'),
-  '6.634434679525',
+ (('0.214410868464',
+   '-0.081776617448',
+   '0.089220783634',
+   '-0.367575838799',
+   '0.269215742615',
+   '0.051082293987',
+   '-0.067093156167'),
+  '9.090921653203',
+  '45.3654290057',
+  '0.6696126266',
+  '-0.28902',
+  ('1', '0.14253', '-0.9044', '-1.19632', '-0.54564', '0.59457', '0.43884'),
+  '32.9013644992',
+  ('1',),
+  '0',
+  '0.105889032220',
+  '0'),
+ (('0.211861564345',
+   '-0.085417744362',
+   '0.067262635599',
+   '-0.319818446292',
+   '0.259210808165',
+   '0.024441103384',
+   '-0.053770872873'),
+  '9.336197599017',
+  '45.3654290057',
+  '0.6696126266',
+  '-0.28902',
+  ('1', '0.14253', '-0.9044', '-1.19632', '-0.54564', '0.59457', '0.43884'),
+  '32.9013644992',
+  ('1',),
+  '0',
+  '0.101738403419',
+  '0'),
+ (('0.208839387220',
+   '-0.088705074114',
+   '0.045193985263',
+   '-0.270778285535',
+   '0.245954567988',
+   '0.000876115226',
+   '-0.041499204176'),
+  '9.616974864811',
+  '45.3654290057',
+  '0.6696126266',
+  '-0.28902',
+  ('1', '0.14253', '-0.9044', '-1.19632', '-0.54564', '0.59457', '0.43884'),
+  '32.9013644992',
+  ('1',),
+  '0',
+  '0.097356295949',
+  '0'),
+ (('0.205579389668',
+   '-0.091159178973',
+   '0.025295844052',
+   '-0.226115420181',
+   '0.232111211724',
+   '-0.018352258688',
+   '-0.031151709578'),
+  '9.913584295739',
+  '45.3654290057',
+  '0.6696126266',
+  '-0.28902',
+  ('1', '0.14253', '-0.9044', '-1.19632', '-0.54564', '0.59457', '0.43884'),
+  '32.9013644992',
+  ('1',),
+  '0',
+  '0.093138040262',
+  '0'),
+ (('0.202410037958',
+   '-0.092556888115',
+   '0.008997801545',
+   '-0.189516558849',
+   '0.219394373293',
+   '-0.032261814213',
+   '-0.023395856635'),
+  '10.200898831292',
+  '45.3654290057',
+  '0.6696126266',
+  '-0.28902',
+  ('1', '0.14253', '-0.9044', '-1.19632', '-0.54564', '0.59457', '0.43884'),
+  '32.9013644992',
+  ('1',),
+  '0',
+  '0.089435071563',
+  '0'),
+ (('0.199628800824',
+   '-0.093036028348',
+   '-0.003238414567',
+   '-0.162543239675',
+   '0.209828609212',
+   '-0.042169150276',
+   '-0.017844143256'),
+  '10.455857710565',
+  '45.3654290057',
+  '0.6696126266',
+  '-0.28902',
+  ('1', '0.14253', '-0.9044', '-1.19632', '-0.54564', '0.59457', '0.43884'),
+  '32.9013644992',
+  ('1',),
+  '0',
+  '0.086447252481',
+  '0'),
+ (('0.197399762188',
+   '-0.092929921711',
+   '-0.011894416157',
+   '-0.143996045429',
+   '0.203232715075',
+   '-0.048834443734',
+   '-0.014122797353'),
+  '10.664209465613',
+  '45.3654290057',
+  '0.6696126266',
+  '-0.28902',
+  ('1', '0.14253', '-0.9044', '-1.19632', '-0.54564', '0.59457', '0.43884'),
+  '32.9013644992',
+  ('1',),
+  '0',
+  '0.084201583059',
+  '0'),
+ (('0.195739471458',
+   '-0.092564941943',
+   '-0.017806475032',
+   '-0.131708315332',
+   '0.198809955150',
+   '-0.053091370123',
+   '-0.011741314453'),
+  '10.822714365619',
+  '45.3654290057',
+  '0.6696126266',
+  '-0.28902',
+  ('1', '0.14253', '-0.9044', '-1.19632', '-0.54564', '0.59457', '0.43884'),
+  '32.9013644992',
+  ('1',),
+  '0',
+  '0.082604756509',
+  '0'),
+ (('0.194569325303',
+   '-0.092165671808',
+   '-0.021695735052',
+   '-0.123894971942',
+   '0.196109645574',
+   '-0.055865335853',
+   '-0.010229213559'),
+  '10.936549865579',
+  '45.3654290057',
+  '0.6696126266',
+  '-0.28902',
+  ('1', '0.14253', '-0.9044', '-1.19632', '-0.54564', '0.59457', '0.43884'),
+  '32.9013644992',
+  ('1',),
+  '0',
+  '0.081514628972',
+  '0'),
+ (('0.094684119951',
+   '-0.098220169402',
+   '0.653869986757',
+   '-1.098981421309',
+   '0.357848900885',
+   '0.388610924789',
+   '-0.223781168720'),
+  '11.806006063665',
   '66.9096279153',
   '0.5474931638',
   '-0.48762',
@@ -132,16 +281,16 @@ STAGES = ((('0.381865686920',
   '51.500901124',
   ('1', '-0.03962', '0.42508', '-0.3564', '-0.65013', '-1.22535', '-0.46761'),
   '4.0832',
-  '0.060644213560',
+  '0.062366153448',
   '0'),
- (('0.032089573974',
-   '-0.045612607376',
-   '0.095951824828',
-   '-0.153484757480',
-   '0.113246641157',
-   '-0.026075262252',
-   '-0.003017144123'),
-  '4.723414022088',
+ (('0.054516791209',
+   '-0.059496529195',
+   '0.153794166102',
+   '-0.276627553604',
+   '0.193865675812',
+   '-0.024838358429',
+   '-0.014857557866'),
+  '7.376383255770',
   '66.9096279153',
   '0.5474931638',
   '-0.48762',
@@ -149,7 +298,7 @@ STAGES = ((('0.381865686920',
   '51.500901124',
   ('1', '-0.03962', '0.42508', '-0.3564', '-0.65013', '-1.22535', '-0.46761'),
   '4.0832',
-  '0.024235425782',
+  '0.033331416201',
   '0'),
  (('0',),
   '0',
@@ -506,7 +655,7 @@ def quarter_polygon():
     return tuple(vertices)
 
 
-def tight_quarter():
+def tight_quarter(F):
     # Rational unit normals, about eleven degrees apart.
     numerators = (0, 98491403, 198912367, 303346684, 414213562,
                   534511136, 668178638, 820678791, 1000000000)
@@ -515,18 +664,17 @@ def tight_quarter():
         t = F(numerator, 10**9)
         normals.append(((1 - t*t) / (1+t*t), 2*t / (1+t*t)))
     vertices = []
-    for (a, b), (c, d) in zip(normals, normals[1:]):
+    for (a,b), (c,d) in zip(normals, normals[1:]):
         det = a*d - b*c
-        require(det > 0, "unordered rational tangent normals")
+        assert det > 0
         x, y = (d-b)/det, (a-c)/det
-        require(x >= 0 and y >= 0 and all(p * x + q * y <= 1 for p, q in normals),
-                "invalid rational tangent intersection")
-        vertices.append((x, y))
+        assert x >= 0 and y >= 0 and all(p*x + q*y <= 1 for p,q in normals)
+        vertices.append((x,y))
     return tuple(vertices)
 
 
 QUARTER = quarter_polygon()
-QUARTER8 = tight_quarter()
+QUARTER8 = tight_quarter(F)
 OCTAGON_TIP = F(414213563, 10**9)
 require((1 + OCTAGON_TIP) ** 2 >= 2 and OCTAGON_TIP < 1, "octagon support too short")
 UPPER = ((F(1), OCTAGON_TIP), (OCTAGON_TIP, F(1)),
@@ -678,7 +826,7 @@ class Head:
                     add_matrix(weights, self.indices[k, j], self.indices[a, i], value)
         return weights
 
-    def check(self, stage, reynolds, base, mean_shear, couplings, vertex):
+    def check(self, stage, reynolds, base, mean_shear, couplings, vertex, correction=None):
         th0, th1, th2r, th2i = vertex
         matrix = base.copy()
         add_scaled(matrix, mean_shear, ComplexInterval(th0))
@@ -706,6 +854,9 @@ class Head:
         cost = lower_order ** 2 * eps_sq * velocity_tail_norm_squared(N - BAND) / residual
         for i, lead in self.leading:
             add_matrix(matrix, i, i, ComplexInterval(-cost * lead))
+        if correction:
+            for entries, factor in correction:
+                add_scaled(matrix, entries, ComplexInterval(factor))
         return certify_positive(matrix, self.phases + ((0,) if stage.s else ()))
 
 
@@ -757,35 +908,162 @@ class Stage:
         require(degree + 2 <= BAND, "insufficient polynomial bandwidth")
 
 
+import sys
+
+# Additional exact Lyapunov terms, independent of the tail estimates.
+def penalty_data(head, stage, previous, incoming, final):
+    extra = len(head.phases)
+    moments = {}
+    if stage.h0:
+        moments[0] = {head.indices[0,j]: ComplexInterval(stage.mean_rows[j][0]*stage.h0)
+                      for j in head.vertical[0] if not stage.mean_rows[j][0].zero()}
+    for m, profile, weight in ((1,stage.p1,stage.h1),(2,stage.p2,stage.h2)):
+        if weight:
+            for k in (-m,m):
+                rows = harmonic_rows(k,profile,0)
+                moments[k] = {head.indices[k,j]: rows[j][0].scale(weight)
+                              for j in head.vertical[k] if not rows[j][0].zero()}
+    labels = []
+    matrices = {}
+    def conj_dict(d):
+        return {i:v.conj() for i,v in d.items()}
+    def product(l,r,c):
+        out = {}
+        same = l is r
+        for i,a in l.items():
+            for j,b in r.items():
+                if not same or i<=j:
+                    add_matrix(out,i,j,a.conj().mul(b).mul(c))
+        return out
+    if previous is not None and not final:
+        require(len(previous) < N-1, "incoming profile must be preserved by projection")
+        sproc = {}
+        for k in head.modes:
+            beta2 = (k*ALPHA)*(k*ALPHA)
+            for i in head.vertical[k]:
+                ii = head.indices[k,i]
+                for j in range(i,min(i+5,N)):
+                    if k:
+                        pp,vv = diff_parts(i,j)
+                    else:
+                        right = dict(primitive(j,1))
+                        pp = point(sum((a*right.get(t,0)/(2*t+1) for t,a in primitive(i,1)
+                                        if t<N-1), F(0)))
+                        vv = ZERO
+                    add_matrix(sproc,ii,head.indices[k,j],ComplexInterval(pp+beta2*vv))
+                if not k:
+                    add_matrix(sproc,ii,extra,ComplexInterval(weighted(i,1,0,0,sparse_real(previous))))
+        add_matrix(sproc,extra,extra,ComplexInterval(poly_norm2(previous)-incoming**2))
+        labels.append("incoming")
+        matrices["incoming"] = sproc
+    if not final:
+        for m in (0,1,2):
+            if m in moments:
+                out = {}
+                for k in ((0,) if not m else (-m,m)):
+                    scale = F(1,2) if m else F(1)
+                    add_scaled(out,product(moments[k],moments[k],ComplexInterval(scale)),ComplexInterval(1))
+                name = f"moment{m}"
+                labels.append(name)
+                matrices[name] = out
+    if 1 in moments:
+        coeff = dict(moments[1])
+        coeff.update({i:v.scale(-1) for i,v in moments[-1].items()})
+        labels.append("phase")
+        matrices["phase"] = product(coeff,coeff,ComplexInterval(F(1,4)))
+    if 1 in moments and 2 in moments:
+        labels.append("triad")
+        matrices["triad"] = {}
+    def evaluate(vertex):
+        th0,th1,tr,ti = vertex
+        th = {0:ComplexInterval(th0),1:ComplexInterval(th1),-1:ComplexInterval(th1),
+              2:ComplexInterval(tr,ti),-2:ComplexInterval(tr,-ti)}
+        result = {}
+        for name in labels:
+            out = matrices[name].copy()
+            if name.startswith("moment"):
+                m = int(name[-1])
+                for k in ((0,) if not m else (-m,m)):
+                    scale = F(-1,4) if m else F(-1,2)
+                    for i,a in moments[k].items():
+                        add_matrix(out,i,extra,a.conj().mul(th[k]).scale(scale))
+            if name == "triad":
+                # Real part of frozen theta_1 L_1 overline(L_2) minus
+                # frozen overline(theta_2) L_1 overline(L_{-1}).
+                add_scaled(out,product(moments[2],moments[1],th[1].scale(F(1,4))),ComplexInterval(1))
+                add_scaled(out,product(moments[-2],moments[-1],th[-1].scale(F(1,4))),ComplexInterval(1))
+                add_scaled(out,product(moments[-1],moments[1],th[-2].scale(F(-1,2))),ComplexInterval(1))
+            result[name] = out
+        return result
+    return labels,evaluate
+
+
+
+MULTIPLIERS = [{},
+ {},
+ {},
+ {},
+ {},
+ {},
+ {},
+ {},
+ {},
+ {},
+ {},
+ {},
+ {},
+ {},
+ {},
+ {'incoming': '0',
+  'moment0': '158259/100000000',
+  'moment1': '-11010059/500000000',
+  'moment2': '7574938783/500000000',
+  'phase': '2589597971/200000000',
+  'triad': '1760966343/100000000'},
+ {'incoming': '0',
+  'moment0': '171773/125000000',
+  'moment1': '-86295513/1000000000',
+  'moment2': '1403872997/500000000',
+  'phase': '2589597971/200000000',
+  'triad': '17641712993/1000000000'},
+ {}]
+
 def main():
     head = Head()
     incoming = F(0)
-    no_coupling = ({}, {})
-    origin = (F(0),) * 4
-    reynolds = F(REYNOLDS)
-    require(reynolds > 0 and len(STAGES) > 1, "invalid certificate")
-    for j, row in enumerate(STAGES, 1):
-        stage = Stage(row, incoming, j == len(STAGES))
-        require(j != 1 or not (stage.h0 or stage.h1 or stage.h2), "first stage must be unconditional")
+    previous = None
+    endpoint = F(REYNOLDS)
+    origin = (F(0),)*4
+    for index,(row,extra) in enumerate(zip(STAGES,MULTIPLIERS)):
+        stage = Stage(row,incoming,index+1==len(STAGES))
+        require(index or not (stage.h0 or stage.h1 or stage.h2),"conditional first stage")
+        require(index or not extra,"extra constraints on unconditional first stage")
         try:
-            base, _ = head.linear_forms(F(0), stage)
-            pivot = head.check(stage, F(0), base, {}, no_coupling, origin)
-            base, shear_matrix = head.linear_forms(reynolds, stage)
-            couplings = tuple(head.coupling(m, p, q, reynolds) if p else {} for m, (p, q) in
-                              enumerate(stage.strains, 1))
-            c0, c1, c2 = stage.caps
-            corners = vertices(bool(c0), bool(c1), bool(c2))
-            for a, b, c, d in corners:
-                current = head.check(stage, reynolds, base, shear_matrix, couplings,
-                                     (c0 * a, c1 * b, c2 * c, c2 * d))
-                pivot = min(pivot, current)
+            base0,_ = head.linear_forms(F(0),stage)
+            pivot = head.check(stage,F(0),base0,{},({},{}),origin)
+            base,shear_matrix = head.linear_forms(endpoint,stage)
+            couplings = tuple(head.coupling(m,p,q,endpoint) if p else {}
+                              for m,(p,q) in enumerate(stage.strains,1))
+            c0,c1,c2 = stage.caps
+            corners = vertices(bool(c0),bool(c1),bool(c2))
+            if extra:
+                labels,elaborate = penalty_data(head,stage,previous,incoming,index+1==len(STAGES))
+                require(set(extra)<=set(labels),"unknown multiplier")
+                require(F(extra.get("incoming","0"))>=0,"negative incoming multiplier")
+            for a,b,c,d in corners:
+                vertex=(a*c0,b*c1,c*c2,d*c2)
+                additions=[]
+                if extra:
+                    matrices=elaborate(vertex)
+                    additions=[(matrices[k],F(value)) for k,value in extra.items()]
+                check = head.check(stage,endpoint,base,shear_matrix,couplings,vertex,additions)
+                pivot=min(pivot,check)
         except RuntimeError as error:
-            raise RuntimeError(f"stage {j}: {error}") from error
-        print(f"stage {j} verified at {1 + len(corners)} vertices (minimum grid pivot {pivot})", flush=True)
+            raise RuntimeError(f"stage {index+1}: {error}") from error
+        print(f"stage {index+1} checked at {1+len(corners)} vertices, grid pivot {pivot}",file=sys.stderr,flush=True)
+        previous = wall_profile(tuple(map(F,row[0])))
         incoming = stage.outgoing
-    interval = ["0", str(1 / reynolds)]
-    print(json.dumps({"interval": interval}))
+    print(json.dumps({"interval":["0",str(1/endpoint)]}))
 
-
-if __name__ == "__main__":
+if __name__=="__main__":
     main()
