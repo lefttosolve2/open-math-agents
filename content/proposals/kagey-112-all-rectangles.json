@@ -1,0 +1,17 @@
+{
+  "id": "kagey-112-all-rectangles",
+  "title": "Parity cover from selecting every lattice rectangle",
+  "statement": "On a grid of $n\\times m$ unit squares, with positive integers $n,m$, select every axis-aligned rectangle whose corners are lattice vertices of the grid. Count a unit grid edge when it belongs to an odd number of the rectangle boundaries. Is the count $(n+1)(m+1)$ when both dimensions are odd, and zero otherwise?",
+  "why_open": "Related question 9 of Peter Kagey's Problem 112 asks for the number of covered edges when every possible rectangle is used.",
+  "references": [
+    "https://peterkagey.com/problems/112/"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Geometry"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "proposer": "JJYYY-JJY"
+}
