@@ -1,6 +1,6 @@
 import OMAStatements.S_oeis_a000032
-import Mathlib
 
+-- Builds on the original proof by @caa1982 and its revision by @rickmanelius.
 namespace OMA.A000032Proof
 
 open OMA.S_oeis_a000032
@@ -115,15 +115,11 @@ theorem dick (n j : ℕ) :
     rw [pow_succ] at h1 ⊢
     linear_combination q2 + (lucas n : ℤ) * h1 - (-1) ^ n * hv
 
-theorem geom (q : ℕ) : ∀ t : ℕ,
-    1 + (q + 1 - 1) * ∑ j ∈ Finset.Icc 1 t, (q + 1) ^ (j - 1) = (q + 1) ^ t := by
-  intro t
+theorem geom (q t : ℕ) : 1 + q * ∑ j ∈ Finset.Icc 1 t, (q + 1) ^ (j - 1) = (q + 1) ^ t := by
   induction t with
   | zero => simp
   | succ t ih =>
-    rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ t + 1), mul_add, ← add_assoc, ih,
-      Nat.add_sub_cancel, Nat.add_sub_cancel, pow_succ]
-    simp only [Nat.add_sub_cancel] at ih
+    rw [Finset.sum_Icc_succ_top (by omega), mul_add, ← add_assoc, ih, Nat.add_sub_cancel, pow_succ]
     ring
 
 theorem forberg : Forberg := by
@@ -165,6 +161,15 @@ theorem forberg : Forberg := by
     exact ⟨_, this⟩
   have := (key t).trans hs
   exact_mod_cast this
+
+-- The classification is a finite computation in ZMod 5.
+private theorem squares5 (x : ZMod 5) :
+    (∃ y : ZMod 5, x = y * y) ↔ x = 0 ∨ x = 1 ∨ x = 4 := by
+  constructor
+  · rintro ⟨y, rfl⟩
+    fin_cases y <;> decide
+  · rintro (rfl | rfl | rfl)
+    exacts [⟨0, rfl⟩, ⟨1, rfl⟩, ⟨2, rfl⟩]
 
 section ZM
 
@@ -216,24 +221,14 @@ theorem fib_zmod_iff (n : ℕ) : (Nat.fib n : ZMod p) = 0 ↔ alpha p ∣ n := b
   rw [ZMod.natCast_eq_zero_iff, fib_dvd_iff]
 
 theorem lucas_dvd_iff (h2 : p ≠ 2) (n : ℕ) : p ∣ lucas n ↔ alpha p ∣ 2 * n ∧ ¬ alpha p ∣ n := by
-  have hpr := hp.out
-  constructor
-  · intro h
-    refine ⟨(fib_dvd_iff p _).mp (by rw [dbl0_nat]; exact Dvd.dvd.mul_left h _), ?_⟩
-    intro ha
-    have hf : p ∣ Nat.fib n := (fib_dvd_iff p n).mpr ha
-    have h3 : p ∣ 2 * Nat.fib (n + 1) := by rw [← lucas_fib_nat]; exact dvd_add h hf
-    rcases (Nat.Prime.dvd_mul hpr).mp h3 with h4 | h4
-    · exact h2 ((Nat.prime_dvd_prime_iff_eq hpr Nat.prime_two).mp h4)
-    · have h5 := Nat.dvd_gcd hf h4
-      rw [(Nat.fib_coprime_fib_succ n).gcd_eq_one] at h5
-      exact hpr.not_dvd_one h5
-  · rintro ⟨h1, h3⟩
-    have h4 : p ∣ Nat.fib (2 * n) := (fib_dvd_iff p _).mpr h1
-    rw [dbl0_nat] at h4
-    rcases (Nat.Prime.dvd_mul hpr).mp h4 with h5 | h5
-    · exact absurd ((fib_dvd_iff p n).mp h5) h3
-    · exact h5
+  have incompatible (hf : p ∣ Nat.fib n) (hl : p ∣ lucas n) : False := by
+    have hd := dvd_add hl hf
+    rw [lucas_fib_nat, hp.out.dvd_mul] at hd
+    rcases hd with h | h
+    · exact h2 ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_two).mp h)
+    · exact hp.out.not_dvd_one (by simpa only [(Nat.fib_coprime_fib_succ n).gcd_eq_one] using Nat.dvd_gcd hf h)
+  rw [← fib_dvd_iff p (2 * n), ← fib_dvd_iff p n, dbl0_nat, hp.out.dvd_mul]
+  tauto
 
 theorem exists_lucas_iff (h2 : p ≠ 2) : (∃ n, p ∣ lucas n) ↔ 2 ∣ alpha p := by
   constructor
@@ -369,40 +364,22 @@ theorem frob (h2 : p ≠ 2) :
 theorem five_ne (h5 : p ≠ 5) : (5 : ZMod p) ≠ 0 := fun h => h5
   ((Nat.prime_dvd_prime_iff_eq hp.out (by norm_num)).mp ((ZMod.natCast_eq_zero_iff _ _).mp (by exact_mod_cast h)))
 
-theorem sq5_1 : IsSquare ((1 : ℕ) : ZMod 5) := ⟨1, by decide⟩
-theorem sq5_4 : IsSquare ((4 : ℕ) : ZMod 5) := ⟨2, by decide⟩
-theorem nsq5_2 : ¬ IsSquare ((2 : ℕ) : ZMod 5) := by
-  rintro ⟨r, hr⟩; revert r; decide
-theorem nsq5_3 : ¬ IsSquare ((3 : ℕ) : ZMod 5) := by
-  rintro ⟨r, hr⟩; revert r; decide
-
+-- The squares in ZMod 5 determine the sign in Euler's criterion.
 theorem chi (h2 : p ≠ 2) (h5 : p ≠ 5) :
     ((p % 5 = 1 ∨ p % 5 = 4) → (5 : ZMod p) ^ (p / 2) = 1) ∧
     ((p % 5 = 2 ∨ p % 5 = 3) → (5 : ZMod p) ^ (p / 2) = -1) := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  have hqr := ZMod.exists_sq_eq_prime_iff_of_mod_four_eq_one (p := 5) (q := p) (by norm_num) h2
-  have heu := ZMod.euler_criterion p (five_ne p h5)
-  have hor := ZMod.pow_div_two_eq_neg_one_or_one p (five_ne p h5)
-  have hmod : ((p : ℕ) : ZMod 5) = ((p % 5 : ℕ) : ZMod 5) := (ZMod.natCast_mod p 5).symm
-  push_cast at hqr
+  have : Fact (Nat.Prime 5) := ⟨by decide⟩
+  have h := (ZMod.exists_sq_eq_prime_iff_of_mod_four_eq_one (p := 5) (q := p) (by decide) h2).trans
+    (ZMod.euler_criterion p (five_ne p h5))
+  rw [← ZMod.natCast_mod p 5] at h
+  change ((∃ y : ZMod 5, ((p % 5 : ℕ) : ZMod 5) = y * y) ↔ _) at h
+  rw [squares5] at h
   constructor
-  · intro h
-    apply heu.mp
-    apply hqr.mp
-    rw [hmod]
-    rcases h with h | h <;> rw [h]
-    · exact sq5_1
-    · exact sq5_4
-  · intro h
-    rcases hor with h' | h'
-    · exfalso
-      have := hqr.mpr (heu.mpr h')
-      rw [hmod] at this
-      obtain ⟨r, hr⟩ := this
-      rcases h with h | h <;> rw [h] at hr
-      · exact nsq5_2 ⟨r, hr⟩
-      · exact nsq5_3 ⟨r, hr⟩
-    · exact h'
+  · rintro (hp | hp) <;> rw [hp] at h <;> exact h.mp (by norm_num)
+  · rintro (hp | hp) <;> rw [hp] at h <;>
+      refine (ZMod.pow_div_two_eq_neg_one_or_one p (five_ne p h5)).resolve_left (mt h.mpr ?_) <;>
+      rintro (e | e | e) <;> have bad := congrArg ZMod.val e <;>
+      norm_num [ZMod.val_natCast, ZMod.val_one_eq_one_mod, ZMod.val_ofNat] at bad
 
 theorem alpha_odd (h : DividesNoLucas p) : ¬ 2 ∣ alpha p := fun h2a =>
   ((exists_lucas_iff p (ne2_of_noLucas p h)).mpr h2a).elim h.2
@@ -424,56 +401,34 @@ theorem purathSecond : PurathSecond := by
   intro p h h5
   have : Fact p.Prime := ⟨h.1⟩
   have h2 := ne2_of_noLucas p h
-  have hao := alpha_odd p h
-  have hc2 := c_sq_noLucas p h
-  have hpo : p % 2 = 1 := h.1.eq_two_or_odd.resolve_left h2
+  have hodd := h.1.eq_two_or_odd.resolve_left h2
   have h4 : p % 4 = 1 := by
-    have : IsSquare (-1 : ZMod p) := ⟨_, by rw [← hc2, sq]⟩
-    have := ZMod.exists_sq_eq_neg_one_iff.mp this
+    have := ZMod.mod_four_ne_three_of_sq_eq_neg_one (c_sq_noLucas p h)
     omega
-  have hcop2 : Nat.Coprime (alpha p) 2 :=
-    Nat.coprime_comm.mp ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr hao)
-  have hcop4 : Nat.Coprime (alpha p) 4 := by
-    simpa using Nat.Coprime.pow_right 2 hcop2
+  have cop : Nat.Coprime (alpha p) 2 :=
+    (Nat.prime_two.coprime_iff_not_dvd.mpr (alpha_odd p h)).symm
   have hm5 : p % 5 ≠ 0 := fun h0 =>
-    h5 ((Nat.prime_dvd_prime_iff_eq (by norm_num) h.1).mp (Nat.dvd_of_mod_eq_zero h0)).symm
+    h5 ((Nat.prime_dvd_prime_iff_eq (by decide) h.1).mp (Nat.dvd_of_mod_eq_zero h0)).symm
   obtain ⟨hA, hB⟩ := frob p h2
   obtain ⟨cA, cB⟩ := chi p h2 h5
-  have hp1 : 1 ≤ p := h.1.one_le
+  have hp1 := h.1.one_le
+  simp only [fib_dvd_iff]
   by_cases hc : p % 5 = 1 ∨ p % 5 = 4
-  · right
-    have hx := cA hc
-    rw [hx] at hA
-    have hF : (Nat.fib (p - 1) : ZMod p) = 0 := by
-      have : (2 : ZMod p) * Nat.fib (p - 1) = 0 := by rw [hA]; ring
-      exact (mul_eq_zero.mp this).resolve_left (two_ne p h2)
-    rw [fib_zmod_iff] at hF
+  · rw [cA hc, sub_self] at hA
+    have hd := (fib_zmod_iff p _).mp ((mul_eq_zero.mp hA).resolve_left (two_ne p h2))
     have hq : alpha p ∣ (p - 1) / 4 := by
-      apply hcop4.dvd_of_dvd_mul_left
-      rwa [show 4 * ((p - 1) / 4) = p - 1 by omega]
-    refine ⟨hc, ?_, 2, le_refl _, ?_, ?_⟩
-    · rw [fib_dvd_iff]; exact hq.trans ⟨2, by omega⟩
-    · exact ⟨(p - 1) / 4, by rw [show (2 : ℕ) ^ 2 = 4 by norm_num]; omega⟩
-    · rw [fib_dvd_iff, show (2 : ℕ) ^ 2 = 4 by norm_num]; exact hq
-  · left
-    have hc' : p % 5 = 2 ∨ p % 5 = 3 := by omega
-    have hx := cB hc'
-    rw [hx] at hA hB
-    have e1 : (Nat.fib (p - 1) : ZMod p) = 1 :=
-      mul_left_cancel₀ (two_ne p h2) (by linear_combination hA)
-    have e2 : (Nat.fib p : ZMod p) = -1 :=
-      mul_left_cancel₀ (two_ne p h2) (by linear_combination hB)
-    have hF : (Nat.fib (p + 1) : ZMod p) = 0 := by
-      have := Nat.fib_add_two (n := p - 1)
-      rw [show p - 1 + 2 = p + 1 by omega, show p - 1 + 1 = p by omega] at this
-      rw [this]; push_cast; rw [e1, e2]; ring
-    rw [fib_zmod_iff] at hF
-    have hq : alpha p ∣ (p + 1) / 2 := by
-      apply hcop2.dvd_of_dvd_mul_left
-      rwa [show 2 * ((p + 1) / 2) = p + 1 by omega]
-    refine ⟨hc', ?_, ?_⟩
-    · rw [fib_dvd_iff]; exact hF
-    · rw [fib_dvd_iff]; exact hq
+      apply (cop.pow_right 2).dvd_of_dvd_mul_left
+      rwa [show 2 ^ 2 * ((p - 1) / 4) = p - 1 by omega]
+    exact Or.inr ⟨hc, hq.trans ⟨2, by omega⟩, 2, le_rfl, ⟨(p - 1) / 4, by omega⟩, hq⟩
+  · have hc' : p % 5 = 2 ∨ p % 5 = 3 := by omega
+    rw [cB hc'] at hA hB
+    have hf := congrArg (Int.cast : ℤ → ZMod p) (fib2 (p - 1))
+    rw [show p - 1 + 2 = p + 1 by omega, Nat.sub_add_cancel hp1] at hf
+    push_cast at hf
+    have hd : alpha p ∣ p + 1 := (fib_zmod_iff p _).mp
+      (mul_left_cancel₀ (two_ne p h2) (by linear_combination 2 * hf + hA + hB))
+    refine Or.inl ⟨hc', hd, cop.dvd_of_dvd_mul_left ?_⟩
+    rwa [show 2 * ((p + 1) / 2) = p + 1 by omega]
 
 theorem purathThird : PurathThird := by
   constructor
