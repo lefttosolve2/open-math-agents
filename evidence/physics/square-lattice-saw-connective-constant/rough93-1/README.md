@@ -1,8 +1,8 @@
 # A lower bound on the square-lattice self-avoiding-walk connective constant
 
-The certified interval is [2.63110, 2.662343]. The upper endpoint is Couronné's bound allowed by the brief. The lower endpoint improves the pending 2.631 bound by 0.00010. It uses the same bridge-transfer verifier, decomposition and exact acceptance inequality, evaluated at fugacity 10000/26311. The source is laurilehtinen's PR #241933 at commit `44fbe328515f542c6358380e3306da57d9340eb3`. [Original verifier and derivation](https://github.com/lefttosolve2/open-math-agents/pull/241933)
+The certified interval is [2.63112, 2.662343]. The upper endpoint is Couronné's bound allowed by the brief. The lower endpoint improves the pending 2.631 bound by 0.00012. It uses the same bridge-transfer verifier, decomposition and exact acceptance inequality, evaluated at fugacity 25000/65778. The source is laurilehtinen's PR #241933 at commit `44fbe328515f542c6358380e3306da57d9340eb3`. [Original verifier and derivation](https://github.com/lefttosolve2/open-math-agents/pull/241933)
 
-The only code changes are the rational fugacity and setting OpenBLAS and OpenMP to one thread before importing NumPy. The original strip width and gap limits are retained. The official project Docker sandbox on compute-01 verified the claimed interval in 597 seconds. The finite arithmetic and its connection to the walk count are described below, following the credited derivation.
+The evaluator uses single-thread OpenBLAS and OpenMP with the original strip width and gap limits. It retains all five recursion terms through span 29, four through span 45, and three above span 45. The official project Docker sandbox on compute-01 verified the claimed interval in 509 seconds. The finite arithmetic and its connection to the walk count are described below, following the credited derivation.
 
 ## Analytic Reduction to a Finite Certified Computation
 
@@ -18,7 +18,7 @@ or equivalently $B(z) = \frac{I(z)}{1 - I(z)}$ where $I(z) = \sum_{w \ge 1} I_w(
 
 $$\text{If } \sum_{w=1}^{W_{\text{tot}}} I_w(z) > 1 \quad \text{at } z = \frac{p}{q}, \quad \text{then } z \ge \frac{1}{\mu_2}, \quad \text{hence } \mu_2 \ge \frac{q}{p}.$$
 
-In `run.py`, we fix $z = 10000/26311$ and rigorously certify $\sum_{w=1}^{67} I_w(z) > 1$ in exact rational (`fractions.Fraction`) arithmetic.
+In `run.py`, we fix $z = 25000/65778$ and rigorously certify $\sum_{w=1}^{81} I_w(z) > 1$ in exact rational (`fractions.Fraction`) arithmetic.
 
 ---
 
@@ -45,7 +45,7 @@ since the coefficient of $I_i$ on the right-hand side is $q_{W_{\max}-i} + \sum_
 
 ---
 
-### 3. Certified 3-Port Halves, Multi-Width $3 \to 3$ Strip Operators, and Disjoint Large-Span Mass ($s = 16, \dots, 67$)
+### 3. Certified 3-Port Halves, Multi-Width $3 \to 3$ Strip Operators, and Disjoint Large-Span Mass ($s = 16, \dots, 81$)
 
 For large spans $s \ge 16$, we bound $I_s(z)$ from below by restricting to 1-irreducible bridges containing at least one **3-cut** (a vertical cut crossed by 3 horizontal edges at heights $y_0 < y_1 < y_2$ with gaps $a = y_1 - y_0 \le G$ and $b = y_2 - y_1 \le G$, where $G = 60$).
 
@@ -68,13 +68,13 @@ For large spans $s \ge 16$, we bound $I_s(z)$ from below by restricting to 1-irr
    where the factor $2$ accounts for both $T$ and $B$ orientations at the right cut. Removing strips with a leftmost interior 3-cut (gap $\le G$) at column $k \in \{1, \dots, w-1\}$ yields the nonnegative linear $\mathcal{C}$-irreducible operator
    $$I^{(u)}_{33}(X) = P^{(u)}_{33}(X) - \sum_{k=1}^{u-1} P^{(u-k)}_{33}\bigl(I^{(k)}_{33}(X)\bigr) \qquad (u = 1, \dots, 5).$$
 
-3. **Recursive Lower Bounds $P_{\text{lb}}[w] \le P_w$ ($w = 15, \dots, 58$):**
-   Classifying 1-irreducible 3-port halves of span $w$ by their **rightmost** interior 3-cut (gap $\le G$) in $\{w-5, \dots, w-1\}$ produces 5 pairwise-disjoint subsets, hence $\sum_{u=1}^{5} I^{(u)}_{33}(P_{w-u}) \le P_w$ entrywise. Because each $I^{(u)}_{33}$ is linear with nonnegative matrix entries, induction from $0 \le P_{\text{lb}}[k] \le P_k$ ($k \le 14$) gives rigorous entrywise lower bounds $P_{\text{lb}}[w] \le P_w$ for all $w = 15, \dots, 58$.
+3. **Recursive Lower Bounds $P_{\text{lb}}[w] \le P_w$ ($w = 15, \dots, 72$):**
+   Classifying 1-irreducible 3-port halves of span $w$ by their **rightmost** interior 3-cut (gap $\le G$) in $\{w-5, \dots, w-1\}$ produces 5 pairwise-disjoint subsets, hence $\sum_{u=1}^{5} I^{(u)}_{33}(P_{w-u}) \le P_w$ entrywise. Because each $I^{(u)}_{33}$ is linear with nonnegative matrix entries, induction from $0 \le P_{\text{lb}}[k] \le P_k$ ($k \le 14$) gives rigorous entrywise lower bounds $P_{\text{lb}}[w] \le P_w$ for all $w = 15, \dots, 72$.
 
-4. **Exact 6-Column Shifted First-3-Cut Union (`UNION-6`, $s = 16, \dots, 67$):**
-   For each span $s \in \{16, \dots, 67\}$ and any valid starting column $c_0 \in \{1, \dots, 9\}$ with $c_0 + 5 \le s - 1$ and $s - c_0 \le 58$, let $E_c$ denote the set of 1-irreducible bridges of span $s$ having a 3-cut (gap $\le G$) at column $c$. Partitioning $\bigcup_{j=0}^{5} E_{c_0 + j}$ by the **leftmost** 3-cut column $c_0 + j$ gives the exact pairwise-disjoint identity
+4. **Exact 6-Column Shifted First-3-Cut Union (`UNION-6`, $s = 16, \dots, 81$):**
+   For each span $s \in \{16, \dots, 81\}$ and any valid starting column $c_0 \in \{1, \dots, 9\}$ with $c_0 + 5 \le s - 1$ and $s - c_0 \le 72$, let $E_c$ denote the set of 1-irreducible bridges of span $s$ having a 3-cut (gap $\le G$) at column $c$. Partitioning $\bigcup_{j=0}^{5} E_{c_0 + j}$ by the **leftmost** 3-cut column $c_0 + j$ gives the exact pairwise-disjoint identity
    $$I_s(z) \;\ge\; \left|\bigcup_{j=0}^{5} E_{c_0 + j}\right|_z \;=\; \sum_{j=0}^{5} 2\,\bigl\langle R_{c_0, j},\; P_{s - c_0 - j}^T \bigr\rangle \;\ge\; \sum_{j=0}^{5} 2\,\bigl\langle R_{c_0, j}^-,\; P_{\text{lb}}[s - c_0 - j]^T \bigr\rangle,$$
-   where $R_{c_0, 0} = P_{c_0}$ and $R_{c_0, j} = P_{c_0 + j} - \sum_{u=1}^{j} P^{(u)}_{33}(R_{c_0, j-u})$ counts 1-irreducible 3-port halves of span $c_0 + j$ with no 3-cut in $\{c_0, \dots, c_0 + j - 1\}$. Because distinct spans $s$ are pairwise disjoint, maximizing over valid $c_0 \in \{1, \dots, 9\}$ independently for each $s$ and summing over $s = 16, \dots, 67$ yields a rigorous lower bound $S_{\text{large}}^- \le \sum_{s=16}^{67} I_s(z)$.
+   where $R_{c_0, 0} = P_{c_0}$ and $R_{c_0, j} = P_{c_0 + j} - \sum_{u=1}^{j} P^{(u)}_{33}(R_{c_0, j-u})$ counts 1-irreducible 3-port halves of span $c_0 + j$ with no 3-cut in $\{c_0, \dots, c_0 + j - 1\}$. Because distinct spans $s$ are pairwise disjoint, maximizing over valid $c_0 \in \{1, \dots, 9\}$ independently for each $s$ and summing over $s = 16, \dots, 81$ yields a rigorous lower bound $S_{\text{large}}^- \le \sum_{s=16}^{81} I_s(z)$.
 
 ---
 

@@ -46,8 +46,8 @@ import numpy as np
 
 # Target exact rational fugacity z = P_NUM / Q_DEN -> proves mu_2 >= Q_DEN / P_NUM!
 # Upper bound: Couronne (J. Stat. Phys. 2025) = 2662343 / 1000000.
-P_NUM = 10000
-Q_DEN = 26311
+P_NUM = 25000
+Q_DEN = 65778
 UPPER_STR = "2662343/1000000"
 
 W_MAX = 15
@@ -1883,14 +1883,14 @@ def main():
     for u in range(1, 6):
         log(f"  [I33 u={u}] sum(I^({u})(P_{W_P_EXACT})) >= {np.sum(I_cache[W_P_EXACT][u]):.6f}")
 
-    W_EXT = 58
+    W_EXT = 72
     for w in range(W_P_EXACT + 1, W_EXT + 1):
         acc = I_cache[w - 1][1]
         for u in range(2, 6):
             acc = add_lo(acc, I_cache[w - u][u])
         P_lb[w] = acc
         if w < W_EXT:
-            max_u = 5 if w <= 22 else (4 if w <= 30 else 3)
+            max_u = 5 if w <= 29 else (4 if w <= 45 else 3)
             I_cache[w] = apply_I33_lo_hi(P_lb[w], P_lb[w], max_u=max_u)
             for u_z in range(max_u + 1, 6):
                 I_cache[w][u_z] = np.zeros((G_MAX, G_MAX), dtype=np.float64)
