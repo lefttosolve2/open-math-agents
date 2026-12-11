@@ -1,10 +1,10 @@
 import OMAStatements.S_mo_291544
 
+-- Averaging cancels the rank-one shift. Apply 4ab ≤ (a+b)² to the two determinants.
 theorem OMA.solution : type_of% @OMA.S_mo_291544.main := by
   intro A x
-  suffices ∀ a b c : ℝ, a + b = 2 * c → a * b ≤ c ^ 2 by
-    apply this
-    simp [Matrix.det_fin_three, Matrix.smul_apply]
-    ring
-  intro a b c h
-  nlinarith [sq_nonneg (a - b), congrArg (· ^ 2) h]
+  have am (a b c : ℝ) (h : a + b = 2 * c) : a * b ≤ c ^ 2 := by
+    linarith [h ▸ four_mul_le_sq_add a b]
+  apply am
+  simp [Matrix.det_fin_three]
+  ring
