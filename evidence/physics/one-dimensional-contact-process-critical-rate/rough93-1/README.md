@@ -1,4 +1,4 @@
-# A certified lower bound of 1.596865 for the one-dimensional contact process
+# A certified lower bound of 1.59686765 for the one-dimensional contact process
 
 For the nearest-neighbor contact process on the integers, with recovery rate 1 and infection rate `λ` **per infected neighbor**, the certified interval is
 
@@ -6,7 +6,7 @@ For the nearest-neighbor contact process on the integers, with recovery rate 1 a
 \frac{998}{625}\leq \lambda_c\leq\frac{971}{500}.
 \]
 
-The new lower endpoint is **1.596865**. The upper endpoint is Liggett's published 1.942, as allowed by the verification contract. The previous width-40 potential with a single scale factor certified 1.5957. Here a correction depending on the five sites immediately behind the edge raises that bound. [Verification contract](https://lefttosolve.com/physics/p/one-dimensional-contact-process-critical-rate) · [Liggett (1995)](https://doi.org/10.1214/aop/1176988285) · [Ocin12345's 1.5957 certificate](https://github.com/lefttosolve2/open-math-agents/pull/248416)
+The new lower endpoint is **1.59686765**. The upper endpoint is Liggett's published 1.942, as allowed by the verification contract. The previous width-40 potential with a single scale factor certified 1.5957. Here a correction depending on the five sites immediately behind the edge raises that bound. [Verification contract](https://lefttosolve.com/physics/p/one-dimensional-contact-process-critical-rate) · [Liggett (1995)](https://doi.org/10.1214/aop/1176988285) · [Ocin12345's 1.5957 certificate](https://github.com/lefttosolve2/open-math-agents/pull/248416)
 
 ## Edge comparison
 
@@ -20,7 +20,7 @@ Let \(k\) be the first occupied offset, or 40 for an empty word. Infection to th
  +\sum_{j=1}^{39}r_j\bigl(H(w\mathbin\oplus e_j)-H(w)\bigr).
 \]
 
-The program proves this is strictly negative for all \(2^{39}\) words at \(\lambda=319373/200000\). Finiteness gives a uniform negative drift. The compensated process is a martingale with bounded jumps and predictable quadratic variation at most a constant times elapsed time. The martingale maximal inequality on dyadic intervals and Borel–Cantelli give \(M_t/t\to0\) almost surely. The potential is bounded, so the auxiliary right edge tends to minus infinity. The reflected left edge tends to plus infinity, forcing extinction of the original process. Monotonicity gives the claimed lower bound.
+The program proves this is strictly negative for all \(2^{39}\) words at \(\lambda=31937353/20000000\). Finiteness gives a uniform negative drift. The compensated process is a martingale with bounded jumps and predictable quadratic variation at most a constant times elapsed time. The martingale maximal inequality on dyadic intervals and Borel–Cantelli give \(M_t/t\to0\) almost surely. The potential is bounded, so the auxiliary right edge tends to minus infinity. The reflected left edge tends to plus infinity, forcing extinction of the original process. Monotonicity gives the claimed lower bound.
 
 ## Exact potential
 
@@ -39,6 +39,6 @@ The verifier groups words by retreat distance, explicitly enumerates up to seven
 
 The checks use IEEE binary64 arithmetic. A dot product of length \(k\) is bounded using \(1.1k\,2^{-53}\) times the computed absolute dot product plus \(10^{-290}\). Nonnegative summations use the factor \(1+10^{-10}\). Euclidean and Frobenius norms, including the spectral-norm fallback, first divide by the largest absolute component. The normalized squared sum contains a 1 and uses at most 65,536 entries. Relative rounding fits inside the stated factor, and loss from tiny squared components is at most \(65{,}536\,2^{-1022}\). The final norm is rounded upward. If a spectral estimate cannot pass its matrix inequality, the verifier uses the certified Frobenius upper bound. [Higham, *Accuracy and Stability of Numerical Algorithms*](https://doi.org/10.1137/1.9780898718027)
 
-Run `python -I run.py` with NumPy and mpmath. The verifier sets the numerical libraries to one thread and reads the certificate from its own source. Its final line is `{"interval": ["319373/200000", "971/500"]}`.
+Run `python -I run.py` with NumPy and mpmath. The verifier sets the numerical libraries to one thread and reads the certificate from its own source. Its final line is `{"interval": ["31937353/20000000", "971/500"]}`.
 
 This refinement reuses the prefix correction and directed arithmetic from [PR 249949 by jiyongparkphysics](https://github.com/lefttosolve2/open-math-agents/pull/249949) at commit 01667804e5001403fb88b08a9618237553552f81 (Apache-2.0). The earlier rational lower endpoint was 1.5968. A larger rational rate passes with the same represented potential and the same outward verification rules. Only the rate and failure diagnostics in the verifier changed. The pinned no-network job 377 reproduced the enclosure in 37 seconds on compute-01.
