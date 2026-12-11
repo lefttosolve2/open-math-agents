@@ -1,6 +1,6 @@
 # Standard-map rotational invariant-circle bounds
 
-The exact enclosure is [0.9716 + 4.71e-46, 133543829231/137438953472]. The lower proof transports a published validated KAM estimate. The upper proof extends the pending excluded interval and replays its entire cover with strengthened arithmetic checks. Run python3 -I run.py in the project sandbox. The last line gives exact rational endpoints.
+The exact enclosure is [0.9716 + 4.71e-46, 66771914195/68719476736]. The lower proof transports a published validated KAM estimate. The upper proof extends the pending excluded interval and replays its entire cover with strengthened arithmetic checks. Run python3 -I run.py in the project sandbox. The last line gives exact rational endpoints.
 
 ## Upper endpoint
 
@@ -20,7 +20,7 @@ The pure quadratic is evaluated at the correct endpoint for a convex quadratic, 
 
 ## Added arithmetic guards
 
-The exploratory tree builder proposes subdivisions. This checker verifies every accepted leaf under the strengthened arithmetic, including both added slabs. The operative double-double allowance is the executable constant of 4e-29. The inherited prose that mentions 1e-29 describes the previous bound.
+The exploratory tree builder proposes subdivisions. This checker verifies every accepted leaf under the strengthened arithmetic, including all three added slabs. The operative double-double allowance is the executable constant of 4e-29. The inherited prose that mentions 1e-29 describes the previous bound.
 
 The padded replay checks all DD constants and table entries against 60-digit interval enclosures with error less than \(10^{-32}\). The binary64-only range reduction uses a separate dyadic high part with 32 fractional bits and a checked low part. The runtime checks \(|q|\le300\), where \(q\) is the integral range-reduction quotient, and the product of that maximal quotient and the high part's integer numerator is less than \(2^{53}\). The high product is therefore exact. The residual low part is checked against interval arithmetic within \(2^{-82}\). Two subtractions on a remainder bounded by .013 and the multiplication by the small low part contribute much less than one unit roundoff of absolute error. Table-entry conversion, polynomial evaluation and the two angle-addition products are then within the inherited eight-unit-roundoff trig budget.
 
@@ -34,8 +34,9 @@ Two further closed slabs extend the upper exclusion. Their exact endpoints and v
 | --- | ---: | ---: |
 | [267087761135/274877906944, 32603499/33554432] | 1,010 | 715 |
 | [133543829231/137438953472, 267087761135/274877906944] | 1,010 | 721 |
+| [66771914195/68719476736, 133543829231/137438953472] | 1,010 | 721 |
 
-The inherited cover has 73,302 Tier-2 and 17,946 Tier-3 leaves. The standalone verifier applies the basic finite outward sign test to all inherited Tier-3 leaves first. It applies the quadrant sign test to both new slabs and any unresolved inherited leaves. The full closed interval from 133543829231/137438953472 through 63/64 is covered. Published exclusion at and above 63/64 is from [MacKay and Percival](https://doi.org/10.1007/BF01209326).
+The inherited cover has 73,302 Tier-2 and 17,946 Tier-3 leaves. The standalone verifier applies the basic finite outward sign test to all inherited Tier-3 leaves first. It applies the quadrant sign test to all three new slabs and any unresolved inherited leaves. The full closed interval from 66771914195/68719476736 through 63/64 is covered. Published exclusion at and above 63/64 is from [MacKay and Percival](https://doi.org/10.1007/BF01209326).
 
 ## Lower endpoint
 
@@ -131,3 +132,5 @@ that the perturbed KAM ratio is less than \(1\).
 
 Theorem 2.5 of Figueras, Haro and Luque now yields the invariant circle
 at \(\kappa_1\).
+
+The third slab reuses the subdivision tree from the adjacent slab with the same exact shift formula. The replay recomputes coverage and every outward sign test for the new parameter interval. Its endpoints are about 0.971659235001425 and 0.971659241120506.
