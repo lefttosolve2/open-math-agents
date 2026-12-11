@@ -1,0 +1,18 @@
+{
+  "id": "kagey-019-interpolation-permutation",
+  "title": "A permutation avoiding all low-degree interpolation coincidences",
+  "statement": "Does there exist a permutation $f$ of the positive integers such that, for every $k\\ge0$, no $k+2$ distinct points of its graph lie on a real polynomial of degree at most $k$?",
+  "why_open": "This is related question 2 of Peter Kagey's Open Problem Collection, Problem 19. The lexicographically earliest sequence in OEIS A300002 has a separate open surjectivity conjecture. No earlier solution was found for this explicitly posed existence question.",
+  "references": [
+    "https://peterkagey.com/problems/019/",
+    "https://oeis.org/A300002"
+  ],
+  "fields": [
+    "Combinatorics",
+    "General Algebra"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "proposer": "JJYYY-JJY"
+}
