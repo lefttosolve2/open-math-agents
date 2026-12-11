@@ -1,0 +1,18 @@
+{
+  "id": "mse-5073647",
+  "title": "A three-factor divisibility conjecture for Bernoulli denominators",
+  "statement": "Let $a,b$ be coprime integers and let $n\\ge1$. Let $d_n$ be the positive denominator of $B_{2n}/(4n)$ in lowest terms, where $B_{2n}$ is a Bernoulli number. Set $s=a^{2n}+b^{2n}$. Does $d_n$ divide $(s-1)(s-2)(s-3)$?",
+  "why_open": "The source records numerical checks and asks for a general proof. Its discussion leaves the factor at 2 unresolved. Cameron and Preece describe the denominator through exponents of groups of units in Section 5.1. The stated conjecture asks about a product built from two bases that may each be nonunits modulo the denominator.",
+  "references": [
+    "https://math.stackexchange.com/questions/5073647/a-conjecture-on-the-divisibility-of-a2nb2n-1a2nb2n-2a2nb",
+    "https://maths.qmul.ac.uk/~pjc/csgnotes/lambda.pdf"
+  ],
+  "fields": [
+    "Number Theory"
+  ],
+  "authors": [
+    "Nilotpal Kanti Sinha"
+  ],
+  "year": 2025,
+  "proposer": "JJYYY-JJY"
+}
