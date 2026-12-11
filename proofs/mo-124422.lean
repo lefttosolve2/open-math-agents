@@ -10,7 +10,7 @@ private lemma covering_circle {m : ℕ} (hm : 2 ≤ m) (z : ℂ) :
   by_cases hz : z = 0
   · refine ⟨⟨0, by omega⟩, ?_⟩
     simp [hz]
-  have hm_pos : (0 : ℝ) < m := by exact_mod_cast (by omega : 0 < m)
+  have hm_pos : (0 : ℝ) < m := by positivity
   set α : ℝ := Complex.arg z * (m : ℝ) / Real.pi
   set k : ℤ := round α
   have hα : |α - (k : ℝ)| ≤ 1 / 2 := abs_sub_round α
@@ -33,22 +33,13 @@ private lemma covering_circle {m : ℕ} (hm : 2 ≤ m) (z : ℂ) :
       omega
     exact_mod_cast h1
   have hm_ne : (m : ℝ) ≠ 0 := hm_pos.ne'
-  have hdiff : Complex.arg z - θ = (Complex.arg z - (k : ℝ) * Real.pi / (m : ℝ)) + 2 * Real.pi * (q : ℝ) := by
-    calc Complex.arg z - θ
-        = Complex.arg z - (k : ℝ) * Real.pi / (m : ℝ) + ((k : ℝ) - (jNat : ℝ)) * Real.pi / (m : ℝ) := by
-            dsimp [θ]
-            ring
-      _ = (Complex.arg z - (k : ℝ) * Real.pi / (m : ℝ)) + 2 * Real.pi * (q : ℝ) := by
-            rw [hkq]
-            field_simp [hm_ne]
+  have hdiff : Complex.arg z - θ = (Complex.arg z - (k : ℝ) * Real.pi / (m : ℝ)) + 2 * Real.pi * (q : ℝ) := by grind
   have hcos_eq : Real.cos (Complex.arg z - θ) = Real.cos (Complex.arg z - (k : ℝ) * Real.pi / (m : ℝ)) := by
     rw [hdiff]
     simpa [mul_comm, mul_assoc] using Real.cos_add_int_mul_two_pi (Complex.arg z - (k : ℝ) * Real.pi / (m : ℝ)) q
   have h_abs_le : |Complex.arg z - (k : ℝ) * Real.pi / (m : ℝ)| ≤ Real.pi / (2 * (m : ℝ)) := by
     have hpi : 0 < Real.pi := Real.pi_pos
-    have h1 : Complex.arg z - (k : ℝ) * Real.pi / (m : ℝ) = (α - (k : ℝ)) * (Real.pi / (m : ℝ)) := by
-      dsimp [α]
-      field_simp [hm_ne, hpi.ne']
+    have h1 : Complex.arg z - (k : ℝ) * Real.pi / (m : ℝ) = (α - (k : ℝ)) * (Real.pi / (m : ℝ)) := by grind
     rw [h1, abs_mul, abs_of_pos (div_pos hpi hm_pos)]
     calc |α - (k : ℝ)| * (Real.pi / (m : ℝ))
         ≤ (1 / 2) * (Real.pi / (m : ℝ)) := by gcongr
@@ -108,7 +99,7 @@ private lemma proj_hasSubgaussianMGF {Ω : Type} [MeasurableSpace Ω] (P : Measu
 theorem OMA.solution : type_of% @OMA.S_mo_124422.main := by
   intro Ω _ P _ K hK X h_meas h_indep b ε hb hε h_bound m hm
   have hK_pos : (0 : ℝ) < K := by exact_mod_cast hK
-  have hm_pos : (0 : ℝ) < m := by exact_mod_cast (by omega : 0 < m)
+  have hm_pos : (0 : ℝ) < m := by positivity
   have h_angle_pos : 0 < Real.cos (Real.pi / (2 * (m : ℝ))) := by
     apply Real.cos_pos_of_mem_Ioo
     refine ⟨?_, ?_⟩
@@ -150,9 +141,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_124422.main := by
     simp only [Set.mem_iUnion]
     refine ⟨j, ?_⟩
     change (K : ℝ) * (ε * c_cos) ≤ ∑ i : Fin K, Z j i ω
-    have h1 : ε * c_cos ≤ (Complex.exp (-Complex.I * ((Real.pi * (j : ℝ) / (m : ℝ) : ℝ) : ℂ)) * z).re := by
-      have : ε * c_cos ≤ ‖z‖ * c_cos := mul_le_mul_of_nonneg_right hω.le h_angle_pos.le
-      exact this.trans hj
+    have h1 : ε * c_cos ≤ (Complex.exp (-Complex.I * ((Real.pi * (j : ℝ) / (m : ℝ) : ℝ) : ℂ)) * z).re := by nlinarith
     have h2 : (Complex.exp (-Complex.I * ((Real.pi * (j : ℝ) / (m : ℝ) : ℝ) : ℂ)) * z).re =
         (K : ℝ)⁻¹ * ∑ i : Fin K, Z j i ω := by
       have hz_eq : z = ((K : ℂ)⁻¹) * ∑ i : Fin K, (X i ω - ∫ ω', X i ω' ∂P) := by
@@ -171,7 +160,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_124422.main := by
     rw [h2] at h1
     calc (K : ℝ) * (ε * c_cos)
         ≤ (K : ℝ) * ((K : ℝ)⁻¹ * ∑ i : Fin K, Z j i ω) := mul_le_mul_of_nonneg_left h1 hK_pos.le
-      _ = ∑ i : Fin K, Z j i ω := by field_simp [hK_pos.ne']
+      _ = ∑ i : Fin K, Z j i ω := by grind
   have h_union : P.real {ω | ε < ‖(∑ i : Fin K, X i ω) / (K : ℂ) -
       (∑ i : Fin K, ∫ ω', X i ω' ∂P) / (K : ℂ)‖} ≤
       ∑ j : Fin (2 * m), P.real {ω | (K : ℝ) * (ε * c_cos) ≤ ∑ i : Fin K, Z j i ω} := by
@@ -186,9 +175,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_124422.main := by
         Real.exp (-(K : ℝ) * ε ^ 2 * c_cos ^ 2 / (2 * b ^ 2)) := by
     intro j
     let g : Fin K → ℂ → ℝ := fun i z => proj j z - ∫ ω', Y j i ω' ∂P
-    have hg_meas : ∀ i, Measurable (g i) := by
-      intro i
-      exact ((Complex.continuous_re.comp (continuous_const.mul continuous_id)).measurable).sub_const _
+    have hg_meas : ∀ i, Measurable (g i) := by fun_prop
     have hZ_indep : iIndepFun (Z j) P := h_indep.comp g hg_meas
     let c₀ : ℝ≥0 := ‖b‖₊ ^ 2
     have hZ_subG : ∀ i ∈ (Finset.univ : Finset (Fin K)),
@@ -199,8 +186,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_124422.main := by
       (by positivity : 0 ≤ (K : ℝ) * (ε * c_cos))
     refine h_hoeff.trans_eq ?_
     congr 1
-    have hsum : (↑(∑ _i : Fin K, c₀) : ℝ) = (K : ℝ) * b ^ 2 := by
-      simp [c₀, Real.norm_of_nonneg hb.le]
+    have hsum : (↑(∑ _i : Fin K, c₀) : ℝ) = (K : ℝ) * b ^ 2 := by aesop
     rw [hsum]
     have hK_ne : (K : ℝ) ≠ 0 := hK_pos.ne'
     have hb_ne : b ≠ 0 := hb.ne'

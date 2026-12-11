@@ -6,11 +6,7 @@ set_option maxHeartbeats 8000000 in
 private theorem tab : ∀ i j : Fin 8, i < j → rot i j ∈ generators ∨ scaleW (-1) (rot i j) ∈ generators := by decide
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 8000000 in
-private theorem tab' : ∀ l ∈ generators, ∃ j : Fin 8, 0 < j ∧ (l = rot 0 j ∨ l = scaleW (-1) (rot 0 j)) := by
-  intro l hl
-  have h : generators.all (fun l => (List.finRange 8).any (fun j => decide (0 < j ∧ (l = rot 0 j ∨ l = scaleW (-1) (rot 0 j))))) = true := by decide
-  obtain ⟨j, _, hj⟩ := List.any_eq_true.mp (List.all_eq_true.mp h l hl)
-  exact ⟨j, of_decide_eq_true hj⟩
+private theorem tab' : ∀ l ∈ generators, ∃ j : Fin 8, 0 < j ∧ (l = rot 0 j ∨ l = scaleW (-1) (rot 0 j)) := by decide
 private theorem negA (l : Words) : arr (scaleW (-1) l) = -arr l := by
   funext m
   induction l with
@@ -24,10 +20,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_475389.main := by
   · apply Submodule.span_le.mpr
     rintro v ⟨i,j,h,rfl⟩
     rcases tab i j h with hg | hg
-    · exact Submodule.subset_span ⟨_, hg, rfl⟩
+    · aesop
     · have hm : arr (scaleW (-1) (rot i j)) ∈ Submodule.span ℝ (arr '' {l | l ∈ generators}) := Submodule.subset_span ⟨_, hg, rfl⟩
       rw [negA] at hm
-      simpa using Submodule.neg_mem _ hm
+      simp_all
   · apply Submodule.span_le.mpr
     rintro v ⟨l, hl, rfl⟩
     obtain ⟨j,hj,he⟩ := tab' l hl

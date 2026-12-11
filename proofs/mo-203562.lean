@@ -30,7 +30,7 @@ theorem arrow_iff (v w : Equiv.Perm (Fin 4)) : Arrow v w ↔ hcode v = tcode w :
   · intro h i j
     have := congrFun (congrFun h i) j
     simp only [hcode, tcode] at this
-    exact decide_eq_decide.mp this
+    grind
 
 /-- Rotating positions moves the terminal pattern to the front. -/
 def rot (v : Equiv.Perm (Fin 4)) : Equiv.Perm (Fin 4) := (finRotate 4).trans v
@@ -42,20 +42,14 @@ theorem tcode_rot (v : Equiv.Perm (Fin 4)) : tcode (rot v) = hcode v := by
   funext i j
   simp only [tcode, hcode, rot, Equiv.trans_apply, rot_castSucc]
 
-theorem rot_injective : Function.Injective rot := by
-  intro v w h
-  apply Equiv.ext
-  intro k
-  have := congrArg (fun e : Equiv.Perm (Fin 4) => e ((finRotate 4).symm k)) h
-  simpa [rot] using this
+theorem rot_injective : Function.Injective rot := by decide
 
 theorem count_chain {α β : Type} [DecidableEq β] (f g : α → β) (c : β) :
     ∀ (a : α) (l : List α), (a :: l).IsChain (fun x y => f x = g y) →
       ((a :: l).map f).count c + (if g a = c then 1 else 0) =
       ((a :: l).map g).count c +
         (if f ((a :: l).getLast (List.cons_ne_nil a l)) = c then 1 else 0)
-  | a, [], _ => by
-    by_cases h1 : f a = c <;> by_cases h2 : g a = c <;> simp [h1, h2]
+  | a, [], _ => by grind
   | a, b :: l, h => by
     rw [List.isChain_cons_cons] at h
     have ih := count_chain f g c b l h.2
@@ -71,7 +65,7 @@ theorem mem_all {l : List (Equiv.Perm (Fin 4))} (hn : l.Nodup)
     intro y hy
     simp only [Finset.mem_erase, Finset.mem_univ, and_true]
     rintro rfl
-    exact hx (List.mem_toFinset.mp hy)
+    simp_all
   have h2 := Finset.card_le_card h1
   rw [List.toFinset_card_of_nodup hn, Finset.card_erase_of_mem (Finset.mem_univ x),
     Finset.card_univ] at h2

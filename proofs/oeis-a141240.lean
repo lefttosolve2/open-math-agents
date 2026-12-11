@@ -16,9 +16,7 @@ open OMA.S_oeis_a141240 Polynomial
 
 lemma no_rat_sq_five (q : ℚ) : q ^ 2 ≠ 5 := by
   intro h
-  have hirr : Irrational (Real.sqrt 5) := by
-    have := Nat.prime_five.irrational_sqrt
-    simpa using this
+  have hirr : Irrational (Real.sqrt 5) := by norm_num
   have h' : ((q : ℝ)) ^ 2 = 5 := by exact_mod_cast h
   exact hirr ⟨|q|, by rw [← h', Real.sqrt_sq_eq_abs, Rat.cast_abs]⟩
 
@@ -56,11 +54,9 @@ lemma exists_k (hB : Bunyakovsky) (Q : ℕ) (hQ : 1 ≤ Q) : ∃ k : ℕ, 1 ≤ 
     refine ⟨0, ?_⟩
     rw [hev]
     intro h
-    have h1 : (p : ℤ) ∣ 1 := by
-      have h2 : (p : ℤ) ∣ -1 := by simpa using h
-      exact (dvd_neg).mp h2
+    have h1 : (p : ℤ) ∣ 1 := by simp_all
     have h3 : p ∣ 1 := by exact_mod_cast h1
-    exact hp.one_lt.ne' (Nat.dvd_one.mp h3)
+    aesop
   have hinf := hB f (by rw [hdeg]; norm_num) (by rw [hlead]; positivity) hirr hloc
   obtain ⟨m, hm, hm1⟩ := hinf.exists_gt 1
   refine ⟨m, by omega, ?_⟩
@@ -77,8 +73,8 @@ lemma exists_k (hB : Bunyakovsky) (Q : ℕ) (hQ : 1 ≤ Q) : ∃ k : ℕ, 1 ≤ 
   have hval : f.eval (m : ℤ) = ((g Q m : ℕ) : ℤ) := by
     rw [hev, hg]
     push_cast
-    linear_combination ((m : ℤ) * Q + v + 1) * hv'
-  have hnat : (f.eval (m : ℤ)).natAbs = g Q m := by rw [hval, Int.natAbs_natCast]
+    grind
+  have hnat : (f.eval (m : ℤ)).natAbs = g Q m := by omega
   rw [← hnat]
   exact hm
 

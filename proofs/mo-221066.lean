@@ -16,7 +16,7 @@ private theorem edges_relabel {n : ℕ} (p : Equiv.Perm (Fin n)) (G : Graph n) :
   calc
     (edges (relabel p G) : Set (Sym2 (Fin n))) = (relabel p G).edgeSet := toEdgeSet _
     _ = p.toEmbedding.sym2Map '' G.edgeSet := SimpleGraph.edgeSet_map p.toEmbedding G
-    _ = _ := by rw [Finset.coe_map, toEdgeSet]
+    _ = _ := by grind
 
 private theorem card_edges_relabel {n : ℕ} (p : Equiv.Perm (Fin n)) (G : Graph n) :
     (edges (relabel p G)).card = (edges G).card := by
@@ -40,10 +40,7 @@ private theorem edgeDifference_spec {n : ℕ} (G H : Graph n) :
     edgeDifference G H + 2 * overlap G H = (edges G).card + (edges H).card := by
   unfold edgeDifference overlap
   rw [Finset.card_union_of_disjoint]
-  · have hG := Finset.card_sdiff_add_card_inter (edges G) (edges H)
-    have hH := Finset.card_sdiff_add_card_inter (edges H) (edges G)
-    rw [Finset.inter_comm (edges H) (edges G)] at hH
-    omega
+  · grind
   · exact Finset.disjoint_left.mpr fun _ he hf =>
       (Finset.mem_sdiff.mp he).2 (Finset.mem_sdiff.mp hf).1
 
@@ -240,7 +237,7 @@ private theorem positive_pair {n : ℕ} (hn : 4 ≤ n) {C : Graph n → Graph n}
       Sym2.map_mk, Function.comp_apply]
     rw [show swap (i 0) = i 0 from Equiv.swap_apply_of_ne_of_ne h01 h03,
       show swap (i 1) = i 3 from Equiv.swap_apply_left _ _]
-    exact Finset.mem_image.mpr ⟨s(0, 3), by simp [matching], rfl⟩
+    tauto
   obtain ⟨a, ha⟩ := hC.1 A
   obtain ⟨s, hs⟩ := hC.1 S
   obtain ⟨t, ht⟩ := hC.1 T
@@ -267,19 +264,14 @@ private theorem positive_pair {n : ℕ} (hn : 4 ≤ n) {C : Graph n → Graph n}
   apply no_common_edge_in_paw _ _ _ _ hsp htp hmp
   have he : Sym2.map (i.trans a.toEmbedding) s(0, 1) ∈ edges (C A) := by
     rw [ha']
-    exact Finset.mem_image.mpr ⟨_, Finset.mem_singleton_self _, rfl⟩
+    tauto
   exact ⟨_, hs' ▸ has he, ht' ▸ hat he, hm' ▸ ham he⟩
 
 private theorem iidLaw_apply {n : ℕ} (law : PMF (Graph n)) (G H : Graph n) :
     iidLaw law (G, H) = law G * law H := by
   rw [iidLaw, PMF.bind_apply, tsum_eq_single G]
-  · congr 1
-    rw [PMF.map_apply, tsum_eq_single H]
-    · simp
-    · intro J hJ
-      simp [Ne.symm hJ]
-  · intro J hJ
-    simp [PMF.map_apply, Ne.symm hJ]
+  · simp
+  · aesop
 
 private theorem nonneg_term {n : ℕ} {C : Graph n → Graph n} (hC : IsCanonical C)
     (law : PMF (Graph n × Graph n)) (pair : Graph n × Graph n) :
@@ -299,11 +291,7 @@ private theorem expectedGap_pure {n : ℕ} {C : Graph n → Graph n} (hC : IsCan
   rintro ⟨H, J⟩ _
   rw [iidLaw_apply]
   by_cases hH : H = G
-  · subst H
-    by_cases hJ : J = G
-    · subst J
-      simp [hmat, hedit]
-    · simp [PMF.pure_apply_of_ne _ _ hJ]
+  · aesop
   · simp [PMF.pure_apply_of_ne _ _ hH]
 
 open scoped ENNReal in
@@ -316,12 +304,7 @@ private theorem expectedGap_positive {n : ℕ} {C : Graph n → Graph n} (hC : I
   have hsupport : support.Nonempty := ⟨G, hg⟩
   let law := PMF.uniformOfFinset support hsupport
   refine ⟨law, ?_⟩
-  have hpos {J : Graph n} (hj : J ∈ support) : 0 < (law J).toReal := by
-    apply ENNReal.toReal_pos (ha_top := law.apply_ne_top J)
-    have hweight : law J = (support.card : ℝ≥0∞)⁻¹ :=
-      PMF.uniformOfFinset_apply_of_mem hsupport hj
-    rw [hweight]
-    exact ENNReal.inv_ne_zero.mpr (ENNReal.natCast_ne_top _)
+  have hpos {J : Graph n} (hj : J ∈ support) : 0 < (law J).toReal := by aesop
   unfold expectedGap
   apply lt_of_lt_of_le _ (Finset.single_le_sum (fun pair _ => nonneg_term hC _ pair)
     (Finset.mem_univ (G, H)))

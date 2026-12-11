@@ -11,12 +11,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_145576.main := by
   by_cases hv : v = 0
   · subst hv
     refine ⟨⊤, 1, fun g => ?_, fun h => ?_, ?_⟩
-    · simp only [Subgroup.mem_top, map_zero, smul_zero, exists_const]
     · simp
-    · constructor
-      · intro _; exact Or.inl rfl
-      · rintro _ c w ⟨g, rfl⟩
-        exact ⟨1, by simp⟩
+    · simp
+    · simp
   · let H : Subgroup G :=
       { carrier := {g | ∃ c : ℂˣ, ρ g v = (c : ℂ) • v}
         one_mem' := ⟨1, by simp⟩

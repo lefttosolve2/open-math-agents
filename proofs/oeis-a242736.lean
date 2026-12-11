@@ -72,10 +72,10 @@ def lin (hp2 : p ≠ 2) : ZMod p × ZMod p ≃ ZMod p × ZMod p where
   invFun w := ((w.2 - w.1) / 2, (w.1 + w.2) / 2)
   left_inv z := by
     have h2 := two_ne hp2
-    ext <;> simp <;> field_simp <;> ring
+    grind
   right_inv w := by
     have h2 := two_ne hp2
-    ext <;> simp <;> field_simp <;> ring
+    grind
 
 lemma hyper (hp2 : p ≠ 2) :
     (∑ x : ZMod p, ∑ y : ZMod p, if y ^ 2 = 1 + x ^ 2 then (1 : ℤ) else 0) = (p : ℤ) - 1 := by
@@ -83,12 +83,11 @@ lemma hyper (hp2 : p ≠ 2) :
       = ∑ z : ZMod p × ZMod p, if (lin hp2 z).1 * (lin hp2 z).2 = 1 then (1 : ℤ) else 0 := by
     rw [Fintype.sum_prod_type]
     refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
-    have : (y ^ 2 = 1 + x ^ 2) ↔ ((y - x) * (y + x) = 1) := by
-      constructor <;> intro h <;> linear_combination h
+    have : (y ^ 2 = 1 + x ^ 2) ↔ ((y - x) * (y + x) = 1) := by grind
     show (if y ^ 2 = 1 + x ^ 2 then (1 : ℤ) else 0) = if (y - x) * (y + x) = 1 then 1 else 0
     by_cases hc : y ^ 2 = 1 + x ^ 2
     · rw [if_pos hc, if_pos (this.mp hc)]
-    · rw [if_neg hc, if_neg (fun h => hc (this.mpr h))]
+    · grind
   rw [e1, Equiv.sum_comp (lin hp2) (fun w : ZMod p × ZMod p => if w.1 * w.2 = 1 then (1 : ℤ) else 0),
     Fintype.sum_prod_type]
   have e2 : ∀ u : ZMod p, (∑ v : ZMod p, if u * v = 1 then (1 : ℤ) else 0)
@@ -97,15 +96,7 @@ lemma hyper (hp2 : p ≠ 2) :
     by_cases hu : u = 0
     · simp [hu]
     · rw [if_neg hu]
-      have : ∀ v : ZMod p, (u * v = 1) ↔ (v = u⁻¹) := by
-        intro v
-        constructor
-        · intro h
-          field_simp
-          linear_combination h
-        · intro h
-          rw [h]
-          exact mul_inv_cancel₀ hu
+      have : ∀ v : ZMod p, (u * v = 1) ↔ (v = u⁻¹) := by grind
       simp only [this]
       simp
   simp only [e2]
@@ -130,8 +121,7 @@ lemma Tcount (hp2 : p ≠ 2) :
     have h1 : ∀ y : ZMod p, K x y = if y ^ 2 = -1 * (1 + x ^ 2) then (1 : ℤ) else 0 := by
       intro y
       unfold K
-      have : (x ^ 2 + y ^ 2 = -1) ↔ (y ^ 2 = -1 * (1 + x ^ 2)) := by
-        constructor <;> intro h <;> linear_combination h
+      have : (x ^ 2 + y ^ 2 = -1) ↔ (y ^ 2 = -1 * (1 + x ^ 2)) := by grind
       simp only [this]
     simp only [h1]
     rw [sqcount hp2, map_mul]
@@ -146,16 +136,12 @@ lemma fold (h : ℕ) (hph : p = 2 * h + 1) (G : ZMod p → ℤ) (hG : ∀ x, G (
   have hne : NeZero p := ⟨hp.out.ne_zero⟩
   have s1 : ∑ x : ZMod p, G x = ∑ k ∈ range p, G (k : ZMod p) := by
     refine Finset.sum_nbij' (fun x => x.val) (fun k => (k : ZMod p)) ?_ ?_ ?_ ?_ ?_
-    · intro x _
-      exact Finset.mem_range.mpr (ZMod.val_lt x)
+    · grind
     · intro k _
       exact Finset.mem_univ _
-    · intro x _
-      exact ZMod.natCast_zmod_val x
-    · intro k hk
-      exact ZMod.val_cast_of_lt (Finset.mem_range.mp hk)
-    · intro x _
-      rw [ZMod.natCast_zmod_val]
+    · simp
+    · simp_all
+    · simp
   have s2 : ∑ k ∈ range p, G (k : ZMod p)
       = (∑ k ∈ range h, G ((k + 1 : ℕ) : ZMod p))
         + (∑ k ∈ range h, G ((h + k + 1 : ℕ) : ZMod p)) + G 0 := by
@@ -222,17 +208,11 @@ lemma eight_cnt (hp2 : p ≠ 2) :
       refine Finset.sum_congr rfl fun x _ => ?_
       unfold K
       have h2 := two_ne (p := p) hp2
-      have : (x ^ 2 + x ^ 2 = -1) ↔ ((2 * x) ^ 2 = -2) := by
-        constructor
-        · intro h
-          linear_combination 2 * h
-        · intro h
-          apply mul_left_cancel₀ h2
-          linear_combination h
+      have : (x ^ 2 + x ^ 2 = -1) ↔ ((2 * x) ^ 2 = -2) := by grind
       show (if x ^ 2 + x ^ 2 = -1 then (1 : ℤ) else 0) = if (2 * x) ^ 2 = -2 then 1 else 0
       by_cases hc : x ^ 2 + x ^ 2 = -1
       · rw [if_pos hc, if_pos (this.mp hc)]
-      · rw [if_neg hc, if_neg (fun h => hc (this.mpr h))]
+      · grind
     linarith
   -- the count of the statement
   have hc : (cnt p : ℤ) = ∑ a ∈ range (h + 1), ∑ b ∈ range (h + 1),
@@ -243,7 +223,7 @@ lemma eight_cnt (hp2 : p ≠ 2) :
     have hd : (p ∣ a ^ 2 + b ^ 2 + 1) ↔ ((a : ZMod p) ^ 2 + (b : ZMod p) ^ 2 = -1) := by
       rw [← ZMod.natCast_eq_zero_iff]
       push_cast
-      constructor <;> intro h <;> linear_combination h
+      grind
     unfold K
     by_cases hab : a ≤ b <;> by_cases hk : (a : ZMod p) ^ 2 + (b : ZMod p) ^ 2 = -1 <;>
       simp [hab, hk, hd]
@@ -269,11 +249,10 @@ lemma eight_cnt (hp2 : p ≠ 2) :
     rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun b _ => ?_
     rcases lt_trichotomy a b with hlt | heq | hgt
-    · rw [if_pos hlt.le, if_neg (by omega), if_neg (by omega)]
+    · omega
     · subst heq
       simp
-    · rw [if_neg (by omega), if_pos hgt.le, if_neg (by omega)]
-      ring
+    · omega
   have hS : (∑ a ∈ range (h + 1), ∑ b ∈ range (h + 1), K (a : ZMod p) (b : ZMod p))
       = A + 2 * Zs := by
     rw [Finset.sum_range_succ']
@@ -313,14 +292,10 @@ lemma cnt_eq (hp2 : p ≠ 2) : cnt p = (p + 7) / 8 := by
     e4, e8] at h
   have h8 : p % 8 = 1 ∨ p % 8 = 3 ∨ p % 8 = 5 ∨ p % 8 = 7 := by omega
   rcases h8 with h8 | h8 | h8 | h8
-  · rw [if_pos (by omega : p % 4 = 1), if_pos (by omega : p % 8 = 1 ∨ p % 8 = 3)] at h
-    omega
-  · rw [if_neg (by omega : ¬ p % 4 = 1), if_pos (by omega : p % 8 = 1 ∨ p % 8 = 3)] at h
-    omega
-  · rw [if_pos (by omega : p % 4 = 1), if_neg (by omega : ¬ (p % 8 = 1 ∨ p % 8 = 3))] at h
-    omega
-  · rw [if_neg (by omega : ¬ p % 4 = 1), if_neg (by omega : ¬ (p % 8 = 1 ∨ p % 8 = 3))] at h
-    omega
+  · omega
+  · omega
+  · omega
+  · omega
 
 end
 

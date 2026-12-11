@@ -28,11 +28,7 @@ private theorem countHits (N : ℕ) (b a x : ℤ) : hits N b a x = (Finset.univ.
   · let u : Fin N := ⟨((x-b)/a-1).toNat, by omega⟩
     have hu : (u.val : ℤ)+1 = (x-b)/a := by dsimp [u]; omega
     have hh : (x-b)/a*a = x-b := Int.ediv_mul_cancel h.1
-    have he : (Finset.univ.filter fun z : Fin N => b + (z.val+1)*a = x) = {u} := by
-      ext z; simp only [Finset.mem_filter,Finset.mem_univ,true_and,Finset.mem_singleton]; constructor
-      · intro hz; have he : ((z.val : ℤ)+1)*a = (u.val+1)*a := by rw [hu,hh]; omega
-        have hc := mul_right_cancel₀ ha he; apply Fin.ext; omega
-      · rintro rfl; rw [hu,hh]; omega
+    have he : (Finset.univ.filter fun z : Fin N => b + (z.val+1)*a = x) = {u} := by aesop
     simp [hits,ha,h,he]
   · have he (u : Fin N) : ¬ b + ((u.val : ℤ)+1)*a = x := by
       intro e; apply h; have hh : x-b = ((u.val : ℤ)+1)*a := by omega
@@ -54,11 +50,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_180976.main := by
     intro w hw
     apply Finset.card_bij (fun u _ => (w,u))
     · intro u hu; simpa [f] using hu
-    · intro u hu u' hu' he; exact congrArg Prod.snd he
-    · rintro ⟨w',u⟩ h
-      simp only [Finset.mem_filter, Finset.mem_univ,true_and] at h
-      obtain ⟨he,rfl⟩ := h
-      exact ⟨u,by simpa [f] using he,rfl⟩
+    · simp
+    · grind
   refine ⟨val,fr,?_⟩
   simp_rw [fr]
   rw [Finset.sum_card_fiberwise_eq_card_filter]
@@ -68,5 +61,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_180976.main := by
     have hd : d v ∈ G.edgeFinset := by simpa [d] using hv
     have he : Fintype.card (Other G v) = (G.edgeFinset.erase (d v)).card := by
       rw [← Fintype.card_coe]; apply Fintype.card_congr; exact Equiv.subtypeEquivRight fun e => by simp [and_comm]
-    rw [he,Finset.card_erase_of_mem hd]; have := Finset.card_pos.mpr ⟨_,hd⟩; omega
+    grind
   rw [← hc,pow_succ]

@@ -38,8 +38,7 @@ theorem OMA.span_top (β : OMA.S_mo_448562.SF OMA.f3) (hβ : β ^ 2 + 3 = 0) :
     obtain ⟨c, d, rfl⟩ := Submodule.mem_span_pair.mp hy
     refine Submodule.mem_span_pair.mpr ⟨a * c - 3 * b * d, a * d + b * c, ?_⟩
     simp only [Algebra.smul_def, mul_one, map_sub, map_mul, map_add, map_ofNat]
-    linear_combination (-(algebraMap ℚ (OMA.S_mo_448562.SF OMA.f3) b *
-      algebraMap ℚ (OMA.S_mo_448562.SF OMA.f3) d)) * hβ
+    grind
   have h1V : (1 : OMA.S_mo_448562.SF OMA.f3) ∈ V := Submodule.subset_span (by simp)
   have hβV : β ∈ V := Submodule.subset_span (by simp)
   have htop : ∀ y : OMA.S_mo_448562.SF OMA.f3, y ∈ V := by
@@ -53,12 +52,11 @@ theorem OMA.span_top (β : OMA.S_mo_448562.SF OMA.f3) (hβ : β ^ 2 + 3 = 0) :
           have := hx.2
           rw [OMA.aeval_f3] at this
           exact this
-        have hprod : (x - β) * (x + β) = 0 := by linear_combination hx2 - hβ
+        have hprod : (x - β) * (x + β) = 0 := by grind
         rcases mul_eq_zero.mp hprod with h | h
-        · have hxb : x = β := by linear_combination h
-          rw [hxb]; exact hβV
+        · grind
         · have hxb : x = (-1 : ℚ) • β := by rw [neg_one_smul]; linear_combination h
-          rw [hxb]; exact V.smul_mem _ hβV
+          simp_all
     | algebraMap r =>
         rw [eq_ratCast, ← Rat.smul_one_eq_cast]
         exact V.smul_mem r h1V
@@ -104,10 +102,7 @@ theorem OMA.unram {K : Type} [Field K] [NumberField K] (hK : Module.finrank ℚ 
   have h2P' : (2 : 𝓞 K) ∈ P := by exact_mod_cast h2P
   have h2P2' : (2 : 𝓞 K) ∈ P ^ 2 := by exact_mod_cast h2P2
   have hω := OMA.om_rel β hβ
-  have hPbot : P ≠ ⊥ := by
-    intro h
-    rw [h, Ideal.mem_bot] at h2P'
-    exact two_ne_zero h2P'
+  have hPbot : P ≠ ⊥ := by aesop
   have h3 : 3 ≤ Ideal.absNorm P := by
     classical
     have hne0 : Ideal.absNorm P ≠ 0 := by
@@ -129,14 +124,11 @@ theorem OMA.unram {K : Type} [Field K] [NumberField K] (hK : Module.finrank ℚ 
     have hB : (0 : 𝓞 K ⧸ P) ≠ Ideal.Quotient.mk P (OMA.om β hβ) := by
       intro h; rw [← h] at hw
       simp at hw
-    have hC : (1 : 𝓞 K ⧸ P) ≠ Ideal.Quotient.mk P (OMA.om β hβ) := by
-      intro h; rw [← h] at hw
-      exact one_ne_zero (by linear_combination hw - h2q)
+    have hC : (1 : 𝓞 K ⧸ P) ≠ Ideal.Quotient.mk P (OMA.om β hβ) := by grind
     have hcard : ({0, 1, Ideal.Quotient.mk P (OMA.om β hβ)} : Finset (𝓞 K ⧸ P)).card = 3 :=
       Finset.card_eq_three.mpr ⟨_, _, _, hA, hB, hC, rfl⟩
     rw [← hcard]; exact Finset.card_le_univ _
-  have hle : Ideal.span {(2 : 𝓞 K)} ≤ P ^ 2 := by
-    rw [Ideal.span_singleton_le_iff_mem]; exact h2P2'
+  have hle : Ideal.span {(2 : 𝓞 K)} ≤ P ^ 2 := by simp_all
   have hdvd := Ideal.absNorm_dvd_absNorm_of_le hle
   rw [map_pow, Ideal.absNorm_span_singleton] at hdvd
   have h2alg : (2 : 𝓞 K) = algebraMap ℤ (𝓞 K) 2 := by simp
@@ -155,7 +147,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_448562.main) := by
   haveI : NumberField (OMA.S_mo_448562.SF OMA.f3) := ⟨⟩
   have hunr := OMA.unram (OMA.finrank_le β0 hβ0) β0 hβ0
   have hmon : OMA.f3.Monic := by unfold OMA.f3; monicity!
-  have hdeg : OMA.f3.natDegree = 2 := by unfold OMA.f3; compute_degree!
+  have hdeg : OMA.f3.natDegree = 2 := by simp
   have hirr : Irreducible OMA.f3 := by
     rw [hmon.irreducible_iff_roots_eq_zero_of_degree_le_three (by omega) (by omega)]
     refine Multiset.eq_zero_of_forall_notMem fun x hx => ?_

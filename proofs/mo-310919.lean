@@ -26,8 +26,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_310919.main := by
       (show p % 8 = 1 ∨ p % 8 = 5 by omega).imp (ZMod.natCast_eq_natCast_iff' p 1 8).2 (ZMod.natCast_eq_natCast_iff' p 5 8).2
     refine (ZMod.natCast_eq_natCast_iff' _ _ 8).1 ?_
     dsimp [s]; push_cast; rw [show k + 1 = 4 * (k / 4) + 2 by omega]
-    exact hb (p : ZMod 8) (by rcases hpk with h' | h' <;> rw [h'] <;> decide)
-      (by rcases hpk with h' | h' <;> rw [h'] <;> decide) (k / 4)
+    grind
   have hpk : p ^ k % 4 = 1 := by rw [Nat.pow_mod, hp4, one_pow]; decide
   have hm2 : m ^ 2 % 4 = 1 := by
     have : m % 2 = 1 := Nat.odd_iff.1 ((Nat.odd_pow_iff (by decide)).1 (Nat.odd_mul.1 hodd).2)

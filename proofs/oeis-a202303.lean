@@ -51,28 +51,19 @@ theorem predecessor {v : P} (hv : sol v) (hx : 19 ≤ v.1) :
   change 19 ≤ x at hx
   obtain ⟨hlo, hhi⟩ := hv
   have hx2 := Nat.pow_le_pow_left hx 2
-  have ha : 60 * y < 19 * x := by
-    by_contra! h
-    nlinarith only [hlo, hx2, Nat.pow_le_pow_left h 2]
+  have ha : 60 * y < 19 * x := by nlinarith
   have hb : 6 * x ≤ 19 * y := by
     by_contra! h
     have hgap : 19 * y + 1 ≤ 6 * x := by omega
     have hsq := Nat.pow_le_pow_left hgap 2
-    have hu : y ≤ 7 := by
-      by_contra! hh
-      nlinarith only [hhi, hsq, hh, Nat.pow_le_pow_left hh 2]
-    have hl : 6 ≤ y := by
-      by_contra! hh
-      have hy5 : y ≤ 5 := by omega
-      nlinarith only [hx2, hhi, Nat.pow_le_pow_left hy5 2]
+    have hu : y ≤ 7 := by grind
+    have hl : 6 ≤ y := by nlinarith
     interval_cases y
     · have hx20 : 20 ≤ x := by omega
-      nlinarith only [hhi, Nat.pow_le_pow_left hx20 2]
+      nlinarith
     · have hx23 : 23 ≤ x := by omega
-      nlinarith only [hhi, Nat.pow_le_pow_left hx23 2]
-  have hdrop : 3 * x < 10 * y := by
-    by_contra! h
-    nlinarith only [hhi, hx2, Nat.pow_le_pow_left h 2]
+      nlinarith
+  have hdrop : 3 * x < 10 * y := by omega
   let a := 19 * x - 60 * y
   let b := 19 * y - 6 * x
   have hax : a + 60 * y = 19 * x := Nat.sub_add_cancel ha.le
@@ -84,7 +75,7 @@ theorem predecessor {v : P} (hv : sol v) (hx : 19 ≤ v.1) :
   rw [hnextX, hnextY] at hnorm
   refine ⟨(a, b), ?_, ?_, ?_, ?_⟩
   · change 10 * b ^ 2 ≤ a ^ 2 ∧ a ^ 2 ≤ 10 * b ^ 2 + 9
-    constructor <;> nlinarith only [hnorm, hlo, hhi]
+    omega
   · change 0 < a
     omega
   · change a < x
@@ -109,11 +100,7 @@ private theorem small_pair (x y : ℕ) (hx : 0 < x) (hb : x < 19) (hv : sol (x,y
   obtain ⟨h₁,h₂⟩ := hv
   change 10*y^2 ≤ x^2 at h₁
   change x^2 ≤ 10*y^2 + 9 at h₂
-  have hy : y < 6 := by
-    by_contra! h
-    have hl := Nat.pow_le_pow_left h 2
-    have hu := Nat.pow_le_pow_left (show x ≤ 18 by omega) 2
-    omega
+  have hy : y < 6 := by nlinarith
   have checked : ∀ a : Fin 19, ∀ b : Fin 6, 0 < a.val → 10*b.val^2 ≤ a.val^2 →
       a.val^2 ≤ 10*b.val^2+9 → ∃ i : Fin 7, pair i.val = (a.val,b.val) := by decide
   obtain ⟨i,hi⟩ := checked ⟨x,hb⟩ ⟨y,hy⟩ hx h₁ h₂
@@ -208,16 +195,6 @@ theorem term (k : ℕ) : a (k+2) = (pair k).2 ^ 2 := by
   change Nat.nth IsA023110 (k+1) / 10 = (pair k).2 ^ 2
   rw [nth_ordered]
   exact (sol_div _).1 (pair_sol k)
-
-/-- The preceding index misses the proposed recurrence by exactly one. -/
-theorem discrepancy_at_22 :
-    (a 22 : ℤ) - (1443 * a 15 - 1443 * a 8 + a 1) = 1 := by
-  have first : a 1 = 0 := by
-    change Nat.nth IsA023110 0 / 10 = 0
-    rw [nth_ordered]
-    rfl
-  rw [term 20, term 13, term 6, first]
-  decide
 
 end Trunc
 

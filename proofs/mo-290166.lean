@@ -33,10 +33,7 @@ private theorem core {A : Type*} [Ring A] (k : ℕ) (C : Cycle A (2*k+1)) (u : A
     | zero => simpa using d1
     | succ m ih => rw [Nat.mul_succ,pow_add,C.leib (pg _),ih]; simp [pow_two,C.leib wg,dw,mul_assoc]
   have rot {i j : ℕ} {x y : A} (e : i+j=2*k+1) (hx : x ∈ C.G i) (hy : y ∈ C.G j) : C.T (x*y)=C.T (y*x) := by
-    rw [C.cyclic e hx hy]; have ev : Even (i*j) := by
-      rcases Nat.even_or_odd i with hi|hi
-      · exact hi.mul_right _
-      · apply Even.mul_left; rcases hi with ⟨a,ha⟩; exact ⟨k-a,by omega⟩
+    rw [C.cyclic e hx hy]; have ev : Even (i*j) := by grind
     simp [ev.neg_one_pow]
   have term : C.T (C.D w*w^(2*k)) = 0 := by
     rw [Dh,sub_mul,add_mul,map_sub,map_add]
@@ -59,10 +56,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_290166.main := by
   let xs := [(↑u⁻¹:Mat m B),(u:Mat m B)]
   let f := fun x : Mat m B => x.map d
   have pair : (xs.map f).prod = -(w^2) := by simp [xs,f,←hd,invd,w,pow_two,mul_assoc]
-  have tail (j : ℕ) : (((List.replicate j xs).flatten).map f).prod = (-(w^2))^j := by
-    induction j with
-    | zero => simp
-    | succ j ih => simp [List.replicate_succ,List.map_append,List.prod_append,pair,ih,pow_succ']
+  have tail (j : ℕ) : (((List.replicate j xs).flatten).map f).prod = (-(w^2))^j := by simp_all
   unfold character
   rw [←hT]
   change HasDerivAt (C.T ((↑u⁻¹:Mat m B)*(f (u:Mat m B)*(((List.replicate k xs).flatten).map f).prod))) 0 t
