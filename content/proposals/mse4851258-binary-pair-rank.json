@@ -1,0 +1,18 @@
+{
+  "id": "mse4851258-binary-pair-rank",
+  "title": "A binary matrix with dependent extended row-pair products",
+  "statement": "There exists a $12\\times6$ binary matrix $A$ with distinct columns, at least one zero in every column, and $A_{i,i}=A_{6+i,i}=1$ for all $1\\le i\\le6$, such that the matrix with rows\n$$\n(1,A_{r,1}A_{s,1},\\ldots,A_{r,6}A_{s,6})\n\\qquad(1\\le r\\lt s\\le12)\n$$\nfails to have full column rank over $\\mathbb R$. The failure is witnessed by a column relation with coefficient $1$ on the initial constant column.",
+  "why_open": "The source conjectures full column rank under its two diagonal-block hypotheses and has no answers or comments. The counterexample uses six incidence columns and a signed identity on the pair of row labels.",
+  "references": [
+    "https://math.stackexchange.com/questions/4851258"
+  ],
+  "fields": [
+    "Linear Algebra",
+    "Combinatorics"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "HenryYRZ"
+  ],
+  "year": 2024
+}
