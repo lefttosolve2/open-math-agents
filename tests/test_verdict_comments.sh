@@ -6,7 +6,8 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 cd "$work"
 export OMA_SITE=https://example.test REPO=owner/repo HEAD_SHA=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa RUN_URL=https://example.test/check
-unset OMA_ORDER_TICKET OMA_WRITER_TURN GITHUB_WORKSPACE
+unset OMA_ORDER_TICKET OMA_WRITER_TURN GITHUB_WORKSPACE OMA_ORDER_MODE OMA_WRITER_SPACING
+export GH_GET_PAUSE=0 GIT_ALLOW_PROTOCOL=file
 mkdir -p base/data base/tools artifact
 echo 42 > artifact/pr.txt
 echo '{"verdict":"accepted"}' > artifact/verdict.json
@@ -24,7 +25,9 @@ git() {
   # Exercise the API path for reading the checked submission.
   if [[ $scenario == local_duplicate ]]; then
     case "$*" in
-      "-C base fetch -q --depth 1 origin main"|"-C base cat-file -e FETCH_HEAD:proofs/One.lean") return 0 ;;
+      "-C base fetch -q --depth 1 origin main") return 0 ;;
+      "-C base rev-parse --verify FETCH_HEAD^{commit}") echo "$GRAPHQL_MERGE_SHA"; return 0 ;;
+      "-C base ls-tree --name-only $GRAPHQL_MERGE_SHA -- proofs/One.lean") echo proofs/One.lean; return 0 ;;
       *) return 1 ;;
     esac
   fi
@@ -54,6 +57,10 @@ gh() {
       local state=open head=$HEAD_SHA
       touch inspected
       printf '{"state":"%s","merged":false,"base":{"ref":"main"},"head":{"sha":"%s"},"labels":[],"draft":false,"user":{"login":"fixture"}}\n' "$state" "$head" ;;
+    "api repos/owner/repo/commits/$GRAPHQL_MERGE_SHA")
+      local title="Fixture (#42)"
+      if [[ $scenario == graphql_other_commit ]]; then title="Other submission (#32)"; fi
+      jq -n --arg sha "$GRAPHQL_MERGE_SHA" --arg title "$title" '{sha:$sha,parents:[{}],commit:{message:$title}}' ;;
     "api repos/owner/repo/pulls/42/files")
       local status=added
       [[ $scenario != shorter ]] || status=modified
@@ -63,7 +70,9 @@ gh() {
     "api -X PUT repos/owner/repo/pulls/42/merge -f merge_method=squash -f sha=$HEAD_SHA")
       echo api >> attempts
       case $scenario in
-        success|credit_lag) echo '{"merged":true,"sha":"merge-sha"}' ;;
+        success|credit_lag|notice_lag) echo '{"merged":true,"sha":"dddddddddddddddddddddddddddddddddddddddd"}' ;;
+        rest_missing_sha) echo '{"merged":true}' ;;
+        rest_unknown) echo '{"sha":"dddddddddddddddddddddddddddddddddddddddd"}' ;;
         unmerged) echo '{"merged":false,"message":"merge refused"}' ;;
         graphql*|queued) echo 'Resource not accessible by integration' >&2; return 1 ;;
         *) echo refused >&2; return 1 ;;
@@ -72,6 +81,7 @@ gh() {
     "api repos/owner/repo/contents/proofs/One.lean?ref=main")
       case $scenario in duplicate|queued) return 0 ;; *) return 1 ;; esac ;;
     "api repos/owner/repo/issues/42/comments -f body="*)
+      if [[ $scenario == notice_lag ]]; then return 1; fi
       if [[ $scenario == success && ! -e credited ]]; then echo premature >> unexpected; fi
       printf '%s\n' "${4#body=}" >> comments ;;
     *) printf '%s\n' "$*" >> unexpected; return 1 ;;
@@ -93,6 +103,7 @@ run() {
 for outcome in duplicate local_duplicate; do
   run "$outcome"
   [[ $(wc -l < comments) -eq 1 && ! -f credited && ! -e remerge.flag ]]
+  [[ $outcome != local_duplicate || ! -e attempts ]]
   grep -Fq 'did not confirm a merge' comments
   grep -Fq 'already on main' reason.txt
 done
@@ -104,13 +115,16 @@ run pending 1
 [[ ! -s comments && -e remerge.flag && ! -f credited ]]
 
 run success
-[[ $(wc -l < comments) -eq 1 && $(cat attempts) == api && $(cat credited) == merge-sha && ! -e remerge.flag ]]
+[[ $(wc -l < comments) -eq 1 && $(cat attempts) == api && $(cat credited) == dddddddddddddddddddddddddddddddddddddddd && ! -e remerge.flag ]]
 grep -Fq 'Merged the Lean-checked proof' comments
 grep -Fq '[Track credit](https://example.test/a/fixture)' comments
 
 run graphql
 [[ $(wc -l < comments) -eq 1 && $(tail -1 attempts) == graphql && $(cat credited) == "$GRAPHQL_MERGE_SHA" ]]
 grep -Fq 'Merged the Lean-checked proof' comments
+
+run notice_lag
+[[ -f credited && ! -e remerge.flag && ! -s comments ]]
 
 run credit_lag
 [[ ! -f credited ]]
@@ -123,12 +137,16 @@ grep -Fq 'will retry automatically' comments
 
 # The queued case has an unrelated main commit ending in "(#42)". Only the
 # merged PR and its exact head/base/merge SHA can acknowledge the GraphQL call.
-for outcome in queued graphql_unreadable graphql_other_pr graphql_moved graphql_other_base graphql_missing_sha; do
+for outcome in queued graphql_unreadable graphql_other_pr graphql_moved graphql_other_base graphql_missing_sha graphql_other_commit rest_missing_sha rest_unknown; do
   run "$outcome"
   [[ ! -f credited && -f remerge.flag && $(cat credit-retry) == 42 ]]
   [[ $(wc -l < comments) -eq 1 ]]
   grep -Fq 'has not yet confirmed' comments
 done
+
+run queued 6
+[[ ! -e remerge.flag && ! -f credited && $(cat credit-retry) == 42 ]]
+grep -Fq 'A maintainer can review it' comments
 
 # With paced writes, the REST and GraphQL calls happen in separate review passes.
 # Neither the delay nor a queued GraphQL response can acknowledge the merge.
