@@ -80,7 +80,7 @@ lemma complete {ι : Type} [Fintype ι] (A : Matrix (Fin m) (Fin n) ℤ)
     rw [Fintype.sum_sum_type]
     have hb := congrArg Subtype.val (b.sum_repr yk)
     simp only [Submodule.coe_sum, Submodule.coe_smul] at hb
-    simp only [w, Sum.elim_inl, Sum.elim_inr, hb, yk, y, sub_add_cancel]
+    grind
   exact ⟨Basis.mk hli hsp, fun k => by simp [w]⟩
 
 lemma key {ι : Type} [Fintype ι] [DecidableEq ι] (A : Matrix (Fin m) (Fin n) ℤ) (hA : (A * A.transpose).det ≠ 0)
@@ -114,17 +114,15 @@ lemma key {ι : Type} [Fintype ι] [DecidableEq ι] (A : Matrix (Fin m) (Fin n) 
     have := (b i).2
     rw [LinearMap.mem_ker, Matrix.mulVecLin_apply] at this
     have h := congrFun this j
-    simpa [Matrix.mulVec, dotProduct] using h
+    tauto
   have hMM : M.transpose * M = Matrix.fromBlocks G 0 0 (A * A.transpose) := by
     ext (i | j) (i' | j')
-    · simp [Matrix.mul_apply, M, G, dotProduct]
+    · rfl
     · simp only [Matrix.mul_apply, M, Matrix.transpose_apply, Matrix.of_apply, Sum.elim_inl,
         Sum.elim_inr, Matrix.fromBlocks_apply₁₂, Matrix.zero_apply]
       rw [← hAb j' i]
-      exact Finset.sum_congr rfl fun r _ => mul_comm _ _
-    · simp only [Matrix.mul_apply, M, Matrix.transpose_apply, Matrix.of_apply, Sum.elim_inl,
-        Sum.elim_inr, Matrix.fromBlocks_apply₂₁, Matrix.zero_apply]
-      exact hAb j i'
+      grind
+    · tauto
     · simp [Matrix.mul_apply, M]
   have hdetMM : (M.transpose * M).det = G.det * (A * A.transpose).det := by
     rw [hMM, Matrix.det_fromBlocks_zero₂₁]
@@ -146,7 +144,7 @@ lemma key {ι : Type} [Fintype ι] [DecidableEq ι] (A : Matrix (Fin m) (Fin n) 
   have hsq : (M.transpose * M).det = M'.det ^ 2 := by
     have h : M'.transpose * M' = (M.transpose * M).submatrix e.symm e.symm := by
       simp only [M', Matrix.transpose_submatrix]
-      exact Matrix.submatrix_mul_equiv M.transpose M e.symm (Equiv.refl _) e.symm
+      rfl
     rw [← Matrix.det_submatrix_equiv_self e.symm, ← h, Matrix.det_mul, Matrix.det_transpose, sq]
   have hNinl : ∀ k i, N k (Sum.inl i) = (1 : Matrix (ι ⊕ Fin m) (ι ⊕ Fin m) ℤ) k (Sum.inl i) := by
     intro k i
@@ -163,7 +161,7 @@ lemma key {ι : Type} [Fintype ι] [DecidableEq ι] (A : Matrix (Fin m) (Fin n) 
       by_cases h : i = i' <;> simp [h, Matrix.one_apply]
     have h21 : Matrix.toBlocks₂₁ N = 0 := by
       ext j i
-      simp [Matrix.toBlocks₂₁, hNinl]
+      tauto
     conv_lhs => rw [← Matrix.fromBlocks_toBlocks N, h11, h21]
     rw [Matrix.det_fromBlocks_zero₂₁, Matrix.det_one, one_mul]
   let AC : Matrix (Fin m) (Fin m) ℤ := Matrix.of fun r j => (c j : Fin m → ℤ) r
@@ -209,10 +207,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_194000.main := by
     ext i j
     rw [Matrix.mul_apply']
     by_cases h : i = j
-    · subst h
-      simp [Matrix.diagonal_apply_eq]
-    · rw [Matrix.diagonal_apply_ne _ h]
-      exact horth i j h
+    · simp_all
+    · simp_all
   have hA : (A * A.transpose).det ≠ 0 := by
     rw [hdiag, Matrix.det_diagonal]
     refine Finset.prod_ne_zero_iff.mpr fun i _ => ?_

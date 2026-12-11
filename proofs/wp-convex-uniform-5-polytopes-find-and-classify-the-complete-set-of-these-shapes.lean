@@ -31,12 +31,11 @@ theorem main' :
     fin_cases i <;> fin_cases j <;> simp_all [vertex, Fin.sum_univ_six] <;> norm_num
   · intro i j
     refine ⟨Equiv.swap i j, fun k => ?_⟩
-    have key : (i = k) ↔ (j = Equiv.swap i j k) := by
-      rw [eq_comm (a := j), Equiv.swap_apply_eq_iff, Equiv.swap_apply_right, eq_comm]
+    have key : (i = k) ↔ (j = Equiv.swap i j k) := by grind
     simp only [vertex]
     by_cases h : i = k
     · rw [if_pos h, if_pos (key.1 h)]
-    · rw [if_neg h, if_neg (fun h' => h (key.2 h'))]
+    · grind
 
 end OMA.P5simplex
 

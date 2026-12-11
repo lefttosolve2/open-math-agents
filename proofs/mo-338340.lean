@@ -17,14 +17,6 @@ lemma mono_iter {V : Type*} (G : SimpleGraph V) (t : ℕ) (A : Set V) :
 lemma not_le_iff {x : ℕ∞} {t : ℕ} : ¬ ((t + 1 : ℕ) : ℕ∞) ≤ x ↔ x ≤ t := by
   rw [not_le, Nat.cast_add, Nat.cast_one, ENat.lt_add_one_iff (ENat.natCast_ne_top t)]
 
-lemma step_eq {V : Type*} (G : SimpleGraph V) (t : ℕ) (A : Set V) (h : BoundsOutside G t A) :
-    bootstrapStep G t A = A := by
-  apply Set.Subset.antisymm _ (sub_step G t A)
-  rintro v (hv | hv)
-  · exact hv
-  · by_contra hA
-    exact (not_le_iff.2 (h v hA)) hv
-
 end P338340
 
 open OMA.S_mo_338340 P338340 in
@@ -58,9 +50,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_338340.main := by
       exact hlt (not_le_iff.1 h')
     obtain ⟨S, hS, hSc⟩ := Set.exists_subset_encard_eq hle
     have hfin : S.Finite := Set.finite_of_encard_eq_coe hSc
-    have hsub : ((hfin.toFinset : Finset V) : Set V) ⊆ ⋃ n, (bootstrapStep G t)^[n] A := by
-      rw [Set.Finite.coe_toFinset]
-      exact hS.trans Set.inter_subset_right
+    have hsub : ((hfin.toFinset : Finset V) : Set V) ⊆ ⋃ n, (bootstrapStep G t)^[n] A := by aesop
     obtain ⟨n, hn⟩ := Directed.exists_mem_subset_of_finset_subset_biUnion
       (mono_iter G t A).directed_le hsub
     rw [Set.Finite.coe_toFinset] at hn
@@ -72,15 +62,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_338340.main := by
     rw [← hSc]
     exact Set.encard_le_encard (Set.subset_inter (hS.trans Set.inter_subset_left) hn)
   refine ⟨?_, sub0, closed, minimal, ?_⟩
-  · constructor
-    · intro h
-      apply Set.Subset.antisymm _ sub0
-      apply Set.iUnion_subset
-      intro n
-      rw [Function.iterate_fixed (step_eq G t A h) n]
-    · intro h
-      rw [← h]
-      exact closed
+  · grind
   · intro d hd
     have key : ∀ v, (G.neighborSet v ∩ A).encard ≤ t ↔
         ((d - t : ℕ) : ℕ∞) ≤ (G.neighborSet v ∩ Aᶜ).encard := by
@@ -99,4 +81,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_338340.main := by
       rw [Nat.cast_le, Nat.cast_le]
       omega
     unfold BoundsOutside
-    exact forall_congr' (fun v => imp_congr_right (fun _ => key v))
+    grind
