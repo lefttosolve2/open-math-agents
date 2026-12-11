@@ -1,0 +1,18 @@
+{
+  "id": "mse5051045-fibonacci-cover-lower-bound",
+  "title": "A linear lower bound for covers by positive Fibonacci sequences",
+  "statement": "A positive Fibonacci sequence has positive integer initial values $u_0,u_1$ and obeys $u_{i+2}=u_{i+1}+u_i$. Suppose $k$ such sequences between them contain every integer in $[1,n]$. Prove that $144k\\ge29n$. In particular the least cover size is at least $n/5$ as conjectured.",
+  "why_open": "The source proves a lower bound of order n/6 and conjectures a bound of n/5. It has no posted answer. Weights on three intervals give a sharper bound for every n, with a complete proof for any finite cover.",
+  "references": [
+    "https://math.stackexchange.com/questions/5051045"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Number Theory"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "anankElpis"
+  ],
+  "year": 2025
+}
