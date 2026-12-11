@@ -2,11 +2,6 @@ import OMAStatements.S_oeis_a313796
 
 namespace OMA.S_oeis_a313796
 
-
-
-
-
-
 /-- The vertex of class s in the cell (x, y) of the translation lattice is (x, y, s). -/
 abbrev V := ℤ × ℤ × Fin 24
 
@@ -64,7 +59,6 @@ theorem Ac_eq (i : Fin 8) : Ac i = (AcN i.val : ℤ) - 8 := rfl
 theorem Bc_eq (i : Fin 8) : Bc i = (BcN i.val : ℤ) - 8 := rfl
 
 theorem Cc_eq (s : Fin 24) (i : Fin 8) : Cc s i = (CcN s.val i.val : ℤ) - 8 := rfl
-
 
 /-- The potential of facet i at v (facets in angular order around the growth polygon). -/
 def pot (v : V) (i : Fin 8) : ℤ := Ac i * v.1 + Bc i * v.2.1 + Cc v.2.2 i
@@ -713,7 +707,6 @@ theorem dist_eq (v : V) : G.dist v0 v = (F v).toNat := by
     have := F_nonneg w
     show (F w).toNat + 1 = (F v).toNat
     omega
-
 
 /-! ## Counting the spheres
 
