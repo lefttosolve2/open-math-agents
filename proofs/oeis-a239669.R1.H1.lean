@@ -19,7 +19,7 @@ theorem omega_twelve : Ω 12 = 3 := by
   rw [show (12:ℕ) = 2^2*3 by decide, cardFactors_mul (by decide) (by decide),
     cardFactors_apply_prime_pow Nat.prime_two, cardFactors_apply_prime Nat.prime_three]
 
-theorem omega_mul_ge (a n : ℕ) (ha : a ≠ 0) (hn : 1 < n) : Ω a + 1 ≤ Ω (a*n) := by
+theorem omega_mul_ge (a n : ℕ) (ha : a ≠ 0 := by norm_num) (hn : 1 < n := by omega) : Ω a + 1 ≤ Ω (a*n) := by
   rw [cardFactors_mul ha (by omega)]
   have := cardFactors_pos_iff_one_lt.mpr hn
   omega
@@ -45,8 +45,8 @@ theorem OMA.solution : OMA.R_oeis_a239669_R1.H1 := by
     have e1 : 12*k+1-1 = 12*k := by omega
     have e2 : 12*k+1+1 = 2*(6*k+1) := by omega
     rw [e1, e2]
-    have a1 := omega_mul_ge 12 k (by norm_num) (by omega)
-    have a2 := omega_mul_ge 2 (6*k+1) (by norm_num) (by omega)
+    have a1 := omega_mul_ge 12 k
+    have a2 := omega_mul_ge 2 (6*k+1)
     rw [omega_twelve] at a1
     rw [omega_two] at a2
     omega
@@ -54,8 +54,8 @@ theorem OMA.solution : OMA.R_oeis_a239669_R1.H1 := by
     have e1 : 12*k+5-1 = 4*(3*k+1) := by omega
     have e2 : 12*k+5+1 = 6*(2*k+1) := by omega
     rw [e1, e2]
-    have a1 := omega_mul_ge 4 (3*k+1) (by norm_num) (by omega)
-    have a2 := omega_mul_ge 6 (2*k+1) (by norm_num) (by omega)
+    have a1 := omega_mul_ge 4 (3*k+1)
+    have a2 := omega_mul_ge 6 (2*k+1)
     rw [omega_four] at a1
     rw [omega_six] at a2
     omega
@@ -63,8 +63,8 @@ theorem OMA.solution : OMA.R_oeis_a239669_R1.H1 := by
     have e1 : 12*k+7-1 = 6*(2*k+1) := by omega
     have e2 : 12*k+7+1 = 4*(3*k+2) := by omega
     rw [e1, e2]
-    have a1 := omega_mul_ge 6 (2*k+1) (by norm_num) (by omega)
-    have a2 := omega_mul_ge 4 (3*k+2) (by norm_num) (by omega)
+    have a1 := omega_mul_ge 6 (2*k+1)
+    have a2 := omega_mul_ge 4 (3*k+2)
     rw [omega_six] at a1
     rw [omega_four] at a2
     omega
@@ -72,8 +72,8 @@ theorem OMA.solution : OMA.R_oeis_a239669_R1.H1 := by
     have e1 : 12*k+11-1 = 2*(6*k+5) := by omega
     have e2 : 12*k+11+1 = 12*(k+1) := by omega
     rw [e1, e2]
-    have a1 := omega_mul_ge 2 (6*k+5) (by norm_num) (by omega)
-    have a2 := omega_mul_ge 12 (k+1) (by norm_num) (by omega)
+    have a1 := omega_mul_ge 2 (6*k+5)
+    have a2 := omega_mul_ge 12 (k+1)
     rw [omega_two] at a1
     rw [omega_twelve] at a2
     omega

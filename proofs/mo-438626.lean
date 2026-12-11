@@ -22,14 +22,6 @@ private lemma inner (p : E) (hp : ‖p‖ ≤ 1) : p ∈ T := by
   · nlinarith [sq_nonneg (p 0), sq_nonneg (p 1+1)]
   constructor <;> nlinarith [sq_nonneg (p 0-Real.sqrt 3*p 1), sq_nonneg (p 0+Real.sqrt 3*p 1), congrArg (fun x : ℝ => x*(p 1)^2) h, congrArg (fun x : ℝ => x*(p 0)^2) h, sq_nonneg (Real.sqrt 3*p 0+p 1-2), sq_nonneg (- (Real.sqrt 3*p 0)+p 1-2)]
 
-private lemma inside (p : E) (hp : ‖p‖ ≤ 1) : p ∈ T := by
-  have h := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 3)
-  have s : (p 0)^2+(p 1)^2 ≤ 1 := by nlinarith [sqn p, norm_nonneg p]
-  change -1 ≤ p 1 ∧ _ ∧ _
-  constructor
-  · nlinarith [sq_nonneg (p 0), sq_nonneg (p 1+1)]
-  constructor <;> nlinarith [sq_nonneg (p 0-Real.sqrt 3*p 1), sq_nonneg (p 0+Real.sqrt 3*p 1), congrArg (fun x : ℝ => x*(p 1)^2) h, congrArg (fun x : ℝ => x*(p 0)^2) h, sq_nonneg (Real.sqrt 3*p 0+p 1-2), sq_nonneg (- (Real.sqrt 3*p 0)+p 1-2)]
-
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_438626.main) := by
   intro h
   have one_sub_smul (c : ℝ) (x : E) : (1-c) • x = x-c • x := by simp [sub_smul]
@@ -42,7 +34,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_438626.main) := by
       · rw [dist_eq_norm, ← one_sub_smul, norm_smul]; norm_num; linarith
     · intro p hp
       simp only [mem_closedBall, dist_zero_right] at hp
-      refine ⟨(2/3 : ℝ) • p, inside _ ?_, ?_⟩
+      refine ⟨(2/3 : ℝ) • p, inner _ ?_, ?_⟩
       · rw [norm_smul]; norm_num; linarith
       · rw [dist_eq_norm, ← one_sub_smul, norm_smul]; norm_num; linarith
   have hr : ρ₀ = (1+Real.sqrt 3)/2 := by

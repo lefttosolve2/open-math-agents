@@ -13,7 +13,7 @@ theorem c : ∀ i S, Reach i S → S.card ≤ 2 ^ i := by
       _ = _ := by ring
 
 theorem s {i : ℕ} {S T : Finset (ℤ × ℤ)} (f : ℤ × ℤ → ℤ × ℤ) (h : Reach i S)
-    (ha : ∀ p ∈ S, |(f p).1 - p.1| + |(f p).2 - p.2| = 1) (hT : S ∪ S.image f = T) :
+    (ha : ∀ p ∈ S, |(f p).1 - p.1| + |(f p).2 - p.2| = 1 := by decide) (hT : S ∪ S.image f = T := by decide) :
     Reach (i + 1) T := by
   subst hT
   exact Reach.step f h ha
@@ -24,17 +24,17 @@ def d (p : ℤ × ℤ) : ℤ × ℤ := if p.2 = 0 then (p.1, p.2 - 1) else (p.1,
 def e (p : ℤ × ℤ) : ℤ × ℤ := if p.1 = 0 then (p.1 - 1, p.2) else (p.1 + 1, p.2)
 
 theorem o : Reach 1 {(0, 0), (1, 0)} :=
-  s a Reach.zero (by decide) (by decide)
+  s a Reach.zero
 
 theorem p : Reach 2 {(0, 0), (1, 0), (0, 1), (1, 1)} :=
-  s b o (by decide) (by decide)
+  s b o
 
 theorem q : Reach 3 {(0, -1), (1, -1), (0, 0), (1, 0), (0, 1), (1, 1), (0, 2), (1, 2)} :=
-  s d p (by decide) (by decide)
+  s d p
 
 theorem t : Reach 4 {(-1, -1), (0, -1), (1, -1), (2, -1), (-1, 0), (0, 0), (1, 0), (2, 0),
     (-1, 1), (0, 1), (1, 1), (2, 1), (-1, 2), (0, 2), (1, 2), (2, 2)} :=
-  s e q (by decide) (by decide)
+  s e q
 
 theorem OMA.solution : type_of% @OMA.S_mo_442690.main := by
   intro i hi

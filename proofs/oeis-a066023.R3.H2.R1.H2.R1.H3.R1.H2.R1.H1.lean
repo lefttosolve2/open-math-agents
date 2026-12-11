@@ -1,4 +1,8 @@
 import OMAReductions.R_oeis_a066023_R3_H2_R1_H2_R1_H3_R1_H2_R1
+set_option maxHeartbeats 50000000 in
+section
+set_option maxRecDepth 50000 in
+section
 
 /-!
 The cubic, center and positive-root comparison come from the merged reduction
@@ -89,7 +93,6 @@ private theorem excludeBracket {k s ell lo : ℤ} (hk : 0 < k) (hs : 0 < s)
   have hhi'' := (mul_lt_mul_iff_of_pos_left hkM).mp right
   omega
 
-
 private def gap (k r : ℕ) : ℕ :=
   let d : ℤ := 108 * k
   (d - center r k % d).toNat
@@ -158,48 +161,26 @@ private def scanBlock (block : ℕ) : Bool :=
     let k := 8 + 11 * block + r
     smallScan k && largeScan k) 11
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem checkBlock0 : scanBlock 0 = true := by decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem checkBlock1 : scanBlock 1 = true := by decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem checkBlock2 : scanBlock 2 = true := by decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem checkBlock3 : scanBlock 3 = true := by decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem checkBlock4 : scanBlock 4 = true := by decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem checkBlock5 : scanBlock 5 = true := by decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem checkBlock6 : scanBlock 6 = true := by decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem checkBlock7 : scanBlock 7 = true := by decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem checkBlock8 : scanBlock 8 = true := by decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem checkBlock9 : scanBlock 9 = true := by decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem checkBlock10 : scanBlock 10 = true := by decide +kernel
 
 private theorem scanBlockTrue (block : Fin 11) : scanBlock block.val = true := by

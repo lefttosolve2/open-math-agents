@@ -1,6 +1,9 @@
 import OMAReductions.R_oeis_a380415_R2
+set_option maxHeartbeats 1000000 in
+section
+set_option maxRecDepth 4096 in
+section
 
--- Credit: @longvvy
 
 open OMA.S_oeis_a380415
 
@@ -65,8 +68,6 @@ private def totientWords : List ℕ := [
     0xd989fcae0ef89f8ccce70780eeeeec948d84a20960e58db09b4be0eda870e38ed46e0ed0de09d8ca8bd0900decec29d4bb8b7c9cceb8eb67d0e38eb0858cc0bb89b4ce4dec9c09f0dc8930e9ae107b0e94b408c0e8eb90900e4ce86828b98e04,
     0xf7eb40a50e80ee8a4ca80ef4a44dfcf6a830f66d2c960ec4c48948f5af58780c30f52a34f4ef4c7e0bd0f46a2cf42af0a28ebcd08a20b40e40a20f30d686c0dc0f28a14f24bb8a14cccea0a10c10f16870e20bd0800f0cf0aa04f06c00870e44]
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1000000 in
 private theorem totientWords_eq (row : Fin 31) :
     Nat.digits 4096 (totientWords.getD row.val 0) =
       (List.range 64).map (fun j => fastTotient 16 (2 * (64 * row.val + j) + 1)) := by
@@ -161,10 +162,8 @@ private theorem mem_values (lower fuel start len : ℕ)
 /- The checkpoints record the distinct accumulator values every sixteen layers.
 Each equality checks only the layers since the previous checkpoint. -/
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_1_399 : values 1 0 399 = [0] := by decide
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_1_383 :
     values 1 (16 + 0) 383 =
       [0, 696, 1224, 1486, 2880, 2240, 1680, 2420, 2926, 2530, 4716, 2856, 1944, 5280, 2120] := by
@@ -172,7 +171,6 @@ private theorem checkpoint_1_383 :
   rw [show 383 + 16 = 399 by decide, checkpoint_1_399]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_1_367 :
     values 1 (16 + 16) 367 =
       [0, 336, 720, 1512, 2484, 3690, 1416, 2600, 1392, 2248, 2544, 2016, 1560, 2520, 2216, 3390, 3342, 3160, 4812, 4176, 6006, 4656, 7000, 2176, 2904, 2760] := by
@@ -180,7 +178,6 @@ private theorem checkpoint_1_367 :
   rw [show 367 + 16 = 383 by decide, checkpoint_1_383]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_1_351 :
     values 1 (16 + 32) 351 =
       [0, 648, 576, 1000, 1656, 1470, 1376, 3202, 2464, 2718, 1560, 2178, 1980, 4384, 2632, 1600, 3744, 2760, 2112, 3582, 2448, 3696, 2248, 3670, 2142, 1944, 3960, 4462] := by
@@ -188,7 +185,6 @@ private theorem checkpoint_1_351 :
   rw [show 351 + 16 = 367 by decide, checkpoint_1_367]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_1_335 :
     values 1 (16 + 48) 335 =
       [0, 600, 1248, 1560, 2110, 2136, 2310, 2184, 4012, 2686, 2520, 2688, 1680, 4672, 3432, 3358, 3000, 3960, 2938, 2664, 1800, 1920, 3552, 4320, 4126, 2640, 2880, 3420, 2392, 2728, 1848] := by
@@ -196,7 +192,6 @@ private theorem checkpoint_1_335 :
   rw [show 335 + 16 = 351 by decide, checkpoint_1_351]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_1_319 :
     values 1 (16 + 64) 319 =
       [0, 420, 1278, 1792, 720, 2064, 1500, 2238, 2398, 3258, 2016, 2024, 1848, 2962, 2790, 1680, 1920, 3538, 2760, 2344, 3078, 2568, 1992, 1860, 3384, 4908, 2136, 1944, 2048, 4078] := by
@@ -204,7 +199,6 @@ private theorem checkpoint_1_319 :
   rw [show 319 + 16 = 335 by decide, checkpoint_1_335]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_1_303 :
     values 1 (16 + 80) 303 =
       [0, 606, 880, 1288, 2436, 1830, 3016, 1184, 1872, 3606, 3342, 2224, 2686, 4968, 2968, 2178, 3876, 4512, 3916, 4296, 4320, 2766, 3766, 1470, 3760, 2052, 3360, 2286] := by
@@ -212,7 +206,6 @@ private theorem checkpoint_1_303 :
   rw [show 303 + 16 = 319 by decide, checkpoint_1_319]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_1_287 :
     values 1 (16 + 96) 287 =
       [0, 440, 1150, 1008, 1560, 1906, 2520, 2904, 2112, 1920, 4824, 1752, 2184, 1944, 2760, 2136, 4080, 4320, 2842, 2944, 2144, 3346, 2662, 2686, 1810, 4344, 1056, 2280, 4750, 4282, 1746, 1440] := by
@@ -220,7 +213,6 @@ private theorem checkpoint_1_287 :
   rw [show 287 + 16 = 303 by decide, checkpoint_1_303]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_1_271 :
     values 1 (16 + 112) 271 =
       [0, 360, 480, 1540, 1992, 972, 2736, 1400, 1980, 2464, 1080, 1440, 1932, 4180, 1536, 1800, 2446, 2080, 2592, 2360, 1512, 5178, 1752, 984, 1416, 2680, 2224, 1920, 3000, 2120, 1104, 2248, 3342] := by
@@ -228,7 +220,6 @@ private theorem checkpoint_1_271 :
   rw [show 271 + 16 = 287 by decide, checkpoint_1_287]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_1_255 :
     values 1 (16 + 128) 255 =
       [0, 432, 664, 1122, 1170, 936, 1000, 1656, 1278, 2398, 1240, 1560, 2130, 2206, 4048, 2688, 3652, 1512, 1872, 1624, 4192, 5256, 2710, 2400, 1224, 2052, 2310, 1248, 2718, 2886, 1632, 2680, 5232, 1008, 3960, 1752] := by
@@ -236,7 +227,6 @@ private theorem checkpoint_1_255 :
   rw [show 255 + 16 = 271 by decide, checkpoint_1_271]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_1_239 :
     values 1 (16 + 144) 239 =
       [0, 478, 910, 576, 1278, 2410, 1248, 1440, 1080, 2350, 1512, 1860, 1800, 1184, 1640, 1102, 2280, 3432, 1992, 3520, 2398, 2760, 2062, 2712, 1704, 1870, 1822, 2184, 2856, 3250, 1400, 2088, 2818, 2420, 2016] := by
@@ -244,7 +234,6 @@ private theorem checkpoint_1_239 :
   rw [show 239 + 16 = 255 by decide, checkpoint_1_255]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_1_223 :
     values 1 (16 + 160) 223 =
       [0, 296, 712, 672, 1016, 1656, 1416, 1542, 1392, 1848, 2728, 1008, 1980, 2736, 1864, 2544, 2086, 2142, 864, 1880, 1640, 1464, 1728, 1384, 2886, 1080, 4002, 2016, 2350, 3120, 2384, 3160, 920] := by
@@ -252,7 +241,6 @@ private theorem checkpoint_1_223 :
   rw [show 223 + 16 = 239 by decide, checkpoint_1_239]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_1_207 :
     values 1 (16 + 176) 207 =
       [0, 328, 690, 984, 1128, 1458, 1278, 1360, 1440, 2344, 2268, 2592, 1120, 1936, 2916, 1056, 1368, 2040, 1512, 2502, 2112, 2422, 1152, 1384, 4144, 1312, 2662, 1008] := by
@@ -260,7 +248,6 @@ private theorem checkpoint_1_207 :
   rw [show 207 + 16 = 223 by decide, checkpoint_1_223]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_1_191 :
     values 1 (16 + 192) 191 =
       [0, 382, 528, 886, 776, 1056, 1128, 864, 576, 1102, 2110, 1992, 1120, 3190, 1224, 1272, 1080, 2038, 2440, 920, 1870, 2940, 4200, 768, 1600, 2280, 1570, 2232] := by
@@ -268,7 +255,6 @@ private theorem checkpoint_1_191 :
   rw [show 191 + 16 = 207 by decide, checkpoint_1_207]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_1_175 :
     values 1 (16 + 208) 175 =
       [0, 216, 648, 512, 792, 600, 1150, 1446, 1400, 1056, 576, 776, 1782, 1620, 1200, 972, 2592, 840, 1542, 1296, 2992, 1352, 1112, 2350, 2340, 744] := by
@@ -276,7 +262,6 @@ private theorem checkpoint_1_175 :
   rw [show 175 + 16 = 191 by decide, checkpoint_1_191]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_1_159 :
     values 1 (16 + 224) 159 =
       [0, 280, 348, 520, 1200, 1000, 1248, 480, 1620, 840, 990, 1560, 1260, 1038, 1432, 1288, 864, 1746, 1224, 2038, 2376, 1086, 2028] := by
@@ -284,7 +269,6 @@ private theorem checkpoint_1_159 :
   rw [show 159 + 16 = 175 by decide, checkpoint_1_175]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_1_143 :
     values 1 (16 + 240) 143 =
       [0, 240, 504, 718, 576, 672, 1282, 936, 1080, 1486, 1656, 1438, 864, 1128, 1224, 1160, 1536, 1012, 1008, 1584, 1210, 2400, 3552, 720] := by
@@ -292,7 +276,6 @@ private theorem checkpoint_1_143 :
   rw [show 143 + 16 = 159 by decide, checkpoint_1_159]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_1_127 :
     values 1 (16 + 256) 127 =
       [0, 128, 432, 360, 792, 648, 756, 480, 1384, 696, 704, 2520, 896, 1662, 1446, 1440, 612, 744, 1080, 720, 2382, 1740, 936] := by
@@ -300,7 +283,6 @@ private theorem checkpoint_1_127 :
   rw [show 127 + 16 = 143 by decide, checkpoint_1_143]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_1_111 :
     values 1 (16 + 272) 111 =
       [0, 222, 294, 528, 546, 520, 750, 664, 600, 1248, 712, 1188, 480, 1302, 1080, 552, 990, 936, 1422, 1668, 1024, 504] := by
@@ -308,7 +290,6 @@ private theorem checkpoint_1_111 :
   rw [show 111 + 16 = 127 by decide, checkpoint_1_127]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_1_95 :
     values 1 (16 + 288) 95 =
       [0, 190, 382, 462, 528, 392, 658, 690, 512, 1428, 910, 862, 640, 1152, 924, 720, 584, 960, 718] := by
@@ -316,7 +297,6 @@ private theorem checkpoint_1_95 :
   rw [show 95 + 16 = 111 by decide, checkpoint_1_111]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_1_79 :
     values 1 (16 + 304) 79 =
       [0, 104, 192, 296, 240, 456, 1086, 392, 816, 812, 432, 1128, 900, 966, 440, 1140, 984, 632, 696, 792, 760, 480, 756] := by
@@ -324,7 +304,6 @@ private theorem checkpoint_1_79 :
   rw [show 79 + 16 = 95 by decide, checkpoint_1_95]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_1_63 :
     values 1 (16 + 320) 63 =
       [0, 126, 210, 294, 448, 224, 592, 462, 264, 1092, 546, 296, 648, 400, 736, 1296, 1116, 432, 936, 1438, 630, 392, 990, 1056, 918] := by
@@ -332,7 +311,6 @@ private theorem checkpoint_1_63 :
   rw [show 63 + 16 = 79 by decide, checkpoint_1_79]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_1_47 :
     values 1 (16 + 336) 47 =
       [0, 72, 190, 250, 216, 238, 296, 280, 328, 288, 306, 360, 346, 430, 600, 440, 696, 792, 264, 336] := by
@@ -340,7 +318,6 @@ private theorem checkpoint_1_47 :
   rw [show 47 + 16 = 63 by decide, checkpoint_1_63]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_1_31 :
     values 1 (16 + 352) 31 =
       [0, 36, 72, 192, 198, 120, 132, 224, 264, 324, 200, 448, 288, 262, 630] := by
@@ -348,7 +325,6 @@ private theorem checkpoint_1_31 :
   rw [show 31 + 16 = 47 by decide, checkpoint_1_47]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_1_15 :
     values 1 (16 + 368) 15 =
       [0, 30, 32, 66, 108, 78, 120, 88, 126, 156, 102, 162, 96, 132, 252, 220, 262, 150] := by
@@ -356,7 +332,6 @@ private theorem checkpoint_1_15 :
   rw [show 15 + 16 = 31 by decide, checkpoint_1_31]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_1_0 :
     values 1 (15 + 384) 0 =
       [1, 2, 6, 12, 18, 22, 42, 72, 20, 48, 108, 36, 96] := by
@@ -364,10 +339,8 @@ private theorem checkpoint_1_0 :
   rw [show 0 + 15 = 15 by decide, checkpoint_1_15]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_320_399 : values 320 0 399 = [0] := by decide
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_320_383 :
     values 320 (16 + 0) 383 =
       [0, 696, 1224, 1486, 2880, 2240, 1680, 2420, 2926, 2530, 4716, 2856, 1944, 5280, 2120] := by
@@ -375,7 +348,6 @@ private theorem checkpoint_320_383 :
   rw [show 383 + 16 = 399 by decide, checkpoint_320_399]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_320_367 :
     values 320 (16 + 16) 367 =
       [0, 336, 720, 1512, 2484, 3690, 1416, 2600, 1392, 2248, 2544, 2016, 1560, 2520, 2216, 3390, 3342, 3160, 4812, 4176, 6006, 4656, 7000, 2176, 2904, 2760] := by
@@ -383,7 +355,6 @@ private theorem checkpoint_320_367 :
   rw [show 367 + 16 = 383 by decide, checkpoint_320_383]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_320_351 :
     values 320 (16 + 32) 351 =
       [0, 648, 576, 1000, 1656, 1470, 1376, 3202, 2464, 2718, 1560, 2178, 1980, 4384, 2632, 1600, 3744, 2760, 2112, 3582, 2448, 3696, 2248, 3670, 2142, 1944, 3960, 4462] := by
@@ -391,7 +362,6 @@ private theorem checkpoint_320_351 :
   rw [show 351 + 16 = 367 by decide, checkpoint_320_367]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_320_335 :
     values 320 (16 + 48) 335 =
       [0, 600, 1248, 1560, 2110, 2136, 2310, 2184, 4012, 2686, 2520, 2688, 1680, 4672, 3432, 3358, 3000, 3960, 2938, 2664, 1800, 1920, 3552, 4320, 4126, 2640, 2880, 3420, 2392, 2728, 1848] := by
@@ -399,7 +369,6 @@ private theorem checkpoint_320_335 :
   rw [show 335 + 16 = 351 by decide, checkpoint_320_351]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_320_319 :
     values 320 (16 + 64) 319 =
       [420, 1278, 1792, 720, 2064, 1500, 2238, 2398, 3258, 2016, 2024, 1848, 2962, 2790, 1680, 1920, 3538, 2760, 2344, 3078, 2568, 1992, 1860, 3384, 4908, 2136, 1944, 2048, 4078] := by
@@ -407,7 +376,6 @@ private theorem checkpoint_320_319 :
   rw [show 319 + 16 = 335 by decide, checkpoint_320_335]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_320_303 :
     values 320 (16 + 80) 303 =
       [3876, 4512, 3916, 4296, 4320, 2766, 3766, 1470, 3760, 2052, 3360, 4968, 2286] := by
@@ -415,7 +383,6 @@ private theorem checkpoint_320_303 :
   rw [show 303 + 16 = 319 by decide, checkpoint_320_319]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_320_287 :
     values 320 (16 + 96) 287 =
       [1056, 2280, 2184, 4750, 3346, 1810, 2842, 2760, 4282, 1746, 2686, 1440] := by
@@ -423,7 +390,6 @@ private theorem checkpoint_320_287 :
   rw [show 287 + 16 = 303 by decide, checkpoint_320_303]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_320_271 :
     values 320 (16 + 112) 271 =
       [2248, 1920, 2224, 3342, 3000, 2120, 1992, 2080, 2446, 2680] := by
@@ -431,7 +397,6 @@ private theorem checkpoint_320_271 :
   rw [show 271 + 16 = 287 by decide, checkpoint_320_287]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_320_255 :
     values 320 (16 + 128) 255 =
       [5256, 1752, 2052, 1000, 1624, 2718, 1248, 3960] := by
@@ -439,7 +404,6 @@ private theorem checkpoint_320_255 :
   rw [show 255 + 16 = 271 by decide, checkpoint_320_271]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_320_239 :
     values 320 (16 + 144) 239 =
       [2856, 1860, 3520, 3432, 2088, 1400, 2016] := by
@@ -447,7 +411,6 @@ private theorem checkpoint_320_239 :
   rw [show 239 + 16 = 255 by decide, checkpoint_320_255]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_320_223 :
     values 320 (16 + 160) 223 =
       [2086, 2350, 1640, 864, 3160, 920] := by
@@ -455,7 +418,6 @@ private theorem checkpoint_320_223 :
   rw [show 223 + 16 = 239 by decide, checkpoint_320_239]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_320_207 :
     values 320 (16 + 176) 207 =
       [1368, 1312, 1512, 1384, 1008] := by
@@ -463,7 +425,6 @@ private theorem checkpoint_320_207 :
   rw [show 207 + 16 = 223 by decide, checkpoint_320_223]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_320_191 :
     values 320 (16 + 192) 191 =
       [768, 2280, 1600, 2232, 2440] := by
@@ -471,7 +432,6 @@ private theorem checkpoint_320_191 :
   rw [show 191 + 16 = 207 by decide, checkpoint_320_207]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_320_175 :
     values 320 (16 + 208) 175 =
       [972, 1620, 744, 840] := by
@@ -479,7 +439,6 @@ private theorem checkpoint_320_175 :
   rw [show 175 + 16 = 191 by decide, checkpoint_320_191]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_320_159 :
     values 320 (16 + 224) 159 =
       [1086, 1746, 864] := by
@@ -487,7 +446,6 @@ private theorem checkpoint_320_159 :
   rw [show 159 + 16 = 175 by decide, checkpoint_320_175]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_320_143 :
     values 320 (16 + 240) 143 =
       [1536, 2400, 1438] := by
@@ -495,7 +453,6 @@ private theorem checkpoint_320_143 :
   rw [show 143 + 16 = 159 by decide, checkpoint_320_159]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_320_127 :
     values 320 (16 + 256) 127 =
       [720, 1740, 1446] := by
@@ -503,7 +460,6 @@ private theorem checkpoint_320_127 :
   rw [show 127 + 16 = 143 by decide, checkpoint_320_143]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_320_111 :
     values 320 (16 + 272) 111 =
       [480, 1188, 712] := by
@@ -511,7 +467,6 @@ private theorem checkpoint_320_111 :
   rw [show 111 + 16 = 127 by decide, checkpoint_320_127]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_320_95 :
     values 320 (16 + 288) 95 =
       [720, 862] := by
@@ -519,7 +474,6 @@ private theorem checkpoint_320_95 :
   rw [show 95 + 16 = 111 by decide, checkpoint_320_111]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_320_79 :
     values 320 (16 + 304) 79 =
       [480, 696] := by
@@ -527,7 +481,6 @@ private theorem checkpoint_320_79 :
   rw [show 79 + 16 = 95 by decide, checkpoint_320_95]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_320_63 :
     values 320 (16 + 320) 63 =
       [918, 630] := by
@@ -535,7 +488,6 @@ private theorem checkpoint_320_63 :
   rw [show 63 + 16 = 79 by decide, checkpoint_320_79]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_320_47 :
     values 320 (16 + 336) 47 =
       [600, 696] := by
@@ -543,7 +495,6 @@ private theorem checkpoint_320_47 :
   rw [show 47 + 16 = 63 by decide, checkpoint_320_63]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_320_31 :
     values 320 (16 + 352) 31 =
       [200] := by
@@ -551,7 +502,6 @@ private theorem checkpoint_320_31 :
   rw [show 31 + 16 = 47 by decide, checkpoint_320_47]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_320_15 :
     values 320 (16 + 368) 15 =
       [162] := by
@@ -559,7 +509,6 @@ private theorem checkpoint_320_15 :
   rw [show 15 + 16 = 31 by decide, checkpoint_320_31]
   decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem checkpoint_320_0 :
     values 320 (15 + 384) 0 =
       [20] := by
