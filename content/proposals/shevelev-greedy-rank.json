@@ -1,0 +1,18 @@
+{
+  "id": "shevelev-greedy-rank",
+  "title": "Shevelev’s problem on finite greedy-subsequence ranks",
+  "statement": "Let $C$ be a subset of the positive integers with both $C$ and its complement infinite. For each positive seed $m$, set $a_m(1)=m$. For $n$ from $2$ onward, let $a_m(n)$ be the least integer above $a_m(n-1)$ that has the same membership in $C$ as $n$. The rank of $C$, when it exists, is the least $r$ such that $a_r(n)=a_m(n)$ for all sufficiently large $n$ for every $m>r$, with a threshold depending on $m$. Prove that for every bound $R$ there is such a set $C$ of finite rank at least $R$.",
+  "why_open": "Problem 1 in the comments of OEIS A159619 asks for a sequence of finite rank at least four. This proposal asks for arbitrarily large finite ranks. Shevelev's paper establishes eventual agreement for the original evil and odious examples.",
+  "references": [
+    "https://oeis.org/A159619",
+    "https://arxiv.org/abs/0904.2101"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Sequences & Series"
+  ],
+  "authors": [
+    "Vladimir Shevelev"
+  ],
+  "proposer": "JJYYY-JJY"
+}
