@@ -1,0 +1,19 @@
+{
+  "id": "mse5134249-antipodal-partitions",
+  "title": "Antipodal classes with a discrete common refinement of cube partitions",
+  "statement": "For every $n\\geq 4$, do there exist two equivalence relations on $\\{0,1\\}^n$ whose intersection is equality, such that each equivalence class of either relation contains a vertex together with its binary complement?",
+  "why_open": "DueledGalois gave a three-partition construction in dimension three and asked if it generalizes to all dimensions above two. The remaining existence question concerns dimensions at least four. The two-relation version gives a stronger construction in every remaining dimension.",
+  "references": [
+    "https://math.stackexchange.com/questions/5134249",
+    "https://math.stackexchange.com/questions/5134249#5134276"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Convex & Discrete Geometry"
+  ],
+  "authors": [
+    "DueledGalois"
+  ],
+  "year": 2026,
+  "proposer": "JJYYY-JJY"
+}
