@@ -1,12 +1,12 @@
 # Bounds for the square-lattice XY transition
 
 For unit coupling and free-boundary correlations, the program checks the interval
-\(\left[776992248400967/2500000000000000,\;10000/9701\right]\).
+\(\left[776992248400967/2500000000000000,\;250/243\right]\).
 The lower endpoint refines the arithmetic in the asymmetric Bessel argument. The upper endpoint follows from a contour estimate that retains phase cancellation and a finite bound on the full strip transfer operator. The upper argument uses Theorem 1.1 of the September 24, 2026 preprint, which gives critical axial correlation exponent \(1/4\). [Critical correlation exponent of the planar XY model](https://github.com/openai/math/blob/main/preprints/The-critical-correlation-exponent-of-the-planar-XY-model-September-24-2026/paper.pdf)
 
 ## Bond energy bound
 
-Set \(B=9701/10000\). Let \(E(B)\) be the infinite-volume nearest-neighbor correlation. For a width-seven strip with the adjacent outside spins fixed to zero angle, increase only horizontal bonds in its middle row from \(B\) to \(B+t\). Ginibre monotonicity, first in a finite rectangle and then in the free-box limit, bounds \(E(B)\) above by the wired-strip middle-row correlation at \(t=0\). Log partition function convexity bounds the latter by
+Set \(B=243/250\). Let \(E(B)\) be the infinite-volume nearest-neighbor correlation. For a width-seven strip with the adjacent outside spins fixed to zero angle, increase only horizontal bonds in its middle row from \(B\) to \(B+t\). Ginibre monotonicity, first in a finite rectangle and then in the free-box limit, bounds \(E(B)\) above by the wired-strip middle-row correlation at \(t=0\). Log partition function convexity bounds the latter by
 \[
  E_{\rm ub}=(\log\lambda(\delta)-\log\lambda(0))/\delta,\qquad \delta=1/350,
 \]
@@ -35,14 +35,19 @@ using \(\sinh^2 g\ge2(\cosh g-1)\).
 
 ## Conditional variances and criticality
 
-Each single-site conditional law has density proportional to \(\exp(h\cos\theta)\) after rotation, for \(0\le h\le4B\le4\). Write \(r=I_1(h)/I_0(h)\). Its two real directional variances are \(r/h\) and \(1-r/h-r^2\), with their continuous limits at zero, and its complex variance is \(1-r^2\). Let \(z=h^2\). The positive Bessel recurrence gives
+Each single-site conditional law has density proportional to \(\exp(h\cos\theta)\) after rotation, for \(0\le h\le4B\le4\). Write \(r=I_1(h)/I_0(h)\). Its two real directional variances are \(r/h\) and \(1-r/h-r^2\), with their continuous limits at zero, and its complex variance is \(1-r^2\). Let \(z=h^2\). The positive Bessel continued fraction
 \[
- 1/(2+z/4)\le r/h\le A(z)/D(z),
- \quad A=1920+144z+z^2,\quad D=3840+768z+18z^2.
+\frac{r}{h}=\frac{1}{2+z/(4+z/(6+\cdots))}
 \]
-The upper fraction truncates the continued fraction after denominators \(2,4,6,8,10\). The verifier bounds \(29D^2-30AD-30z A^2\) below by a positive integer on \(0\le z\le16\), proving \(d_O\ge1/30\). Since \(r\) is nondecreasing by the conditional variance identity, \(r(h)\le r(4)\le70/81\), giving \(d_E\ge1/4\).
+gives a lower bound \(1/(2+z/4)\) and an upper bound \(A(z)/D(z)\) by truncating after the ninth even denominator, 18. Its alternating bracketing follows from monotonicity of each reciprocal in the positive remaining denominator. The code constructs the two polynomials by integer recurrence. The field range is \(0\le z\le z_B=(4B)^2\).
 
-The certified condition \(B E_{\rm ub}-B^2/120<2/\pi\) and \(E_{\rm ub}\ge1/60\) imply that the log cost coefficient at every \(\beta<B\) is strictly below \(2/\pi\). The contour estimate therefore gives axial decay with a power strictly greater than \(1/4\) at any \(\beta<B\). Were \(\beta_c<B\), this would contradict the critical exponent theorem. Hence \(T_c\le1/B\).
+To prove that the radial variance is at least \(1/25\), the checker verifies
+\[
+ (1-1/25)D(z)^2-A(z)D(z)-zA(z)^2\ge0
+\]
+by converting its coefficients on each of 64 consecutive equal intervals to the Bernstein basis. Exact rational nonnegative Bernstein coefficients imply nonnegativity on each closed interval. The transverse variance is at least \(1/(2+z_B/4)\), which exceeds \(1/25\). The ratio \(r(h)\) is nondecreasing by the conditional variance identity, so \(1-z_B[A(z_B)/D(z_B)]^2\) is a uniform lower bound for the complex variance. The checker verifies it is at least \(261/1000\).
+
+Thus \(d_O d_E\ge g=261/25000\). The checked inequality \(E_{\rm ub}\ge 2gB\) makes \(\beta E_{\rm ub}-g\beta^2\) nondecreasing on \([0,B]\). Checking its value below \(2/\pi\) at \(B\) makes the contour decay exponent strictly larger than \(1/4\) on the entire interval. If \(\beta_c<B\), this contradicts the critical exponent theorem. Hence \(T_c\le1/B\).
 
 ## Lower endpoint
 
@@ -53,4 +58,4 @@ Split vertices and reduce auxiliary couplings using Ginibre, as in the square-la
 
 The transfer implementation adapts [PR #241607 by hrishikeshio](https://github.com/lefttosolve2/open-math-agents/pull/241607). This version bounds the entire Fourier operator by alias grouping, uses a smaller sampled grid, and proves the additional phase cancellation. Run with Python 3.12, NumPy and mpmath using one BLAS thread. The final line gives exact rational endpoints.
 
-The pinned single-core sandbox verified the two endpoints in 182 seconds on compute-01 (job 414). The earlier upper endpoint was 100/97.
+The pinned one-core sandbox verified both endpoints in 189 seconds on compute-01 (job 778). The previous draft upper endpoint was 10000/9701.

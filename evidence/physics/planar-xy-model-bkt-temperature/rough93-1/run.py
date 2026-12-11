@@ -404,31 +404,57 @@ def cw_upper_bound(W: int, B_iv, d_iv, K: int = 7, center_ax: int = 3) -> float:
     return cw_hi
 
 
-def certify_contour_variance():
-    # r(h)/h <= A(z)/D(z), z=h^2<=16, by the positive Bessel recurrence.
-    a = (1920, 144, 1)
-    d = (3840, 768, 18)
+def certify_contour_variance(beta: Fraction) -> Fraction:
+    # The positive continued fraction for r(h)/h is bounded from above
+    # by truncating after the ninth even denominator. Use z=h^2.
+    numerator, denominator = [1], [18]
+    for k in range(16, 1, -2):
+        numerator, denominator = denominator, [
+            k*(denominator[j] if j < len(denominator) else 0)
+            + (numerator[j-1] if 1 <= j <= len(numerator) else 0)
+            for j in range(max(len(denominator), len(numerator)+1))
+        ]
+    a, d = numerator, denominator
+    z_max = (4*beta)**2
+    d_odd = Fraction(1,25)
+    d_even = Fraction(261,1000)
+
     def product(x, y, n):
-        return sum(u*v for i,u in enumerate(x) for j,v in enumerate(y) if i+j==n)
+        return sum(u*v for i,u in enumerate(x) for j,v in enumerate(y) if i+j == n)
+
+    # P(z)>=0 gives 1-r/h-r^2 >= d_odd. Check the exact Bernstein
+    # coefficients on 64 consecutive closed subintervals of [0,z_max].
     coefficients = [
-        29*product(d,d,k) - 30*product(a,d,k) - 30*product(a,a,k-1)
-        for k in range(6)
+        (1-d_odd)*product(d,d,k) - product(a,d,k) - product(a,a,k-1)
+        for k in range(max(2*len(d)-1, len(a)+len(d)-1, 2*len(a)))
     ]
-    require(sum(coefficients[k]*16**k if coefficients[k]<0 else
-                (coefficients[k] if k==0 else 0) for k in range(6)) > 0,
-            'conditional radial variance below 1/30')
-    ratio = 4 * Fraction(sum(a[k]*16**k for k in range(3)),
-                  sum(d[k]*16**k for k in range(3)))
-    require(1-ratio**2 >= Fraction(1,4), 'conditional complex variance below 1/4')
-    require(Fraction(1,2+16//4) >= Fraction(1,30), 'conditional transverse variance below 1/30')
-    return Fraction(1,120)
+    degree = len(coefficients)-1
+    step = z_max/64
+    for j in range(64):
+        left = j*step
+        shifted = [
+            step**k * sum(coefficients[i]*math.comb(i,k)*left**(i-k)
+                          for i in range(k,degree+1))
+            for k in range(degree+1)
+        ]
+        bernstein = [
+            sum(shifted[k]*Fraction(math.comb(i,k),math.comb(degree,k))
+                for k in range(i+1))
+            for i in range(degree+1)
+        ]
+        require(min(bernstein) >= 0, "Radial conditional variance bound failed")
+    ratio = (sum(x*z_max**i for i,x in enumerate(a)) /
+             sum(x*z_max**i for i,x in enumerate(d)))
+    require(1-z_max*ratio**2 >= d_even, "Complex conditional variance bound failed")
+    require(1/(2+z_max/4) >= d_odd, "Transverse conditional variance bound failed")
+    return d_odd*d_even
 
 
 def certify_upper_bound_Tc() -> tuple[Fraction, float, float]:
-    """Certify beta_c >= 9701/10000 with the additional phase estimate."""
+    """Certify beta_c >= 243/250 with the additional phase estimate."""
     W = 7
     K = 5
-    B_num, B_den = 9701, 10000
+    B_num, B_den = 243, 250
     d_num, d_den = 1, 350
     B_iv = mp.iv.mpf(B_num) / mp.iv.mpf(B_den)
     d_iv = mp.iv.mpf(d_num) / mp.iv.mpf(d_den)
@@ -438,9 +464,9 @@ def certify_upper_bound_Tc() -> tuple[Fraction, float, float]:
     lam_d_hi = mp.iv.mpf(cw_hi)
     print("transfer endpoints", float(lam0_lo), float(lam_d_hi), flush=True)
     E_hi = ((mp.iv.log(lam_d_hi) - mp.iv.log(lam0_lo)) / d_iv).b
-    gain = certify_contour_variance()
-    require(B_num <= B_den and E_hi >= mp.iv.mpf(1)/60, 'invalid contour budget')
+    gain = certify_contour_variance(Fraction(B_num,B_den))
     gain_iv = mp.iv.mpf(gain.numerator) / gain.denominator
+    require(B_num <= B_den and E_hi >= (2*gain_iv*B_iv).b, 'invalid contour budget')
     cost_hi = (B_iv * mp.iv.mpf(E_hi) - gain_iv * B_iv**2).b
     two_over_pi_lo = (2 / mp.iv.pi).a
     require(cost_hi < two_over_pi_lo, f"Failed contour cost < 2/pi: {float(cost_hi)} >= {float(two_over_pi_lo)}")
