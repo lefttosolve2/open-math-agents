@@ -1,0 +1,17 @@
+{
+  "id": "mse4792402-rank-one-cofactors",
+  "title": "Comparing cofactors after a positive rank-one adjustment",
+  "statement": "Let $M=\\operatorname{diag}(A,B)$ with $A,B$ nonnegative $n\\times n$ matrices whose row sums are all below $1$. For entrywise positive vectors $u,v$ of length $2n$ suppose $N=M+vu^{\\mathsf T}$ also has all row sums below $1$. Let $N_{r,s}$ be obtained by deleting row $r$ and column $s$ of $I-N$. Must $|\\det N_{1,i}|>|\\det N_{1,n+i}|$ hold for every $1\\lt i\\lt n$?",
+  "why_open": "The source explicitly conjectures this cofactor comparison for the adjusted matrix. The original post has no posted answer or comment resolving it.",
+  "references": [
+    "https://math.stackexchange.com/questions/4792402"
+  ],
+  "fields": [
+    "Linear Algebra"
+  ],
+  "authors": [
+    "N.Quy"
+  ],
+  "year": 2023,
+  "proposer": "JJYYY-JJY"
+}
