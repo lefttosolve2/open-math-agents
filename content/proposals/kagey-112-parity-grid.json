@@ -1,0 +1,17 @@
+{
+  "id": "kagey-112-parity-grid",
+  "title": "Maximum parity coverage by rectangle boundaries on a grid",
+  "statement": "On a grid of $n\\times m$ unit squares with positive integers $n,m$, choose any collection of axis-aligned rectangles whose corners are grid vertices. A unit grid edge is covered if it belongs to an odd number of the chosen rectangle boundaries. Is the largest possible number of covered edges $2nm+2$ when one dimension is $1$ or both dimensions are odd, and $2nm$ otherwise?",
+  "why_open": "Peter Kagey asks for the maximum in Problem 112. The example on a 4 by 3 grid leaves seven edges uncovered. The formula asks for the sharp bound for every positive pair of dimensions.",
+  "references": [
+    "https://peterkagey.com/problems/112/"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Geometry"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "proposer": "JJYYY-JJY"
+}
