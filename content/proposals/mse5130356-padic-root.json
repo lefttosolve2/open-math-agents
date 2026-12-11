@@ -1,0 +1,18 @@
+{
+  "id": "mse5130356-padic-root",
+  "title": "A 2-adic center for signed double-factorial valuations",
+  "statement": "Let $S_n=\\sum_{k=1}^n(-1)^{\\lfloor k/2\\rfloor}(2k)!/(2^k k!)$. There exists a 2-adic integer $\\alpha\\in\\mathbb Z_2$ such that for every even natural number $n$,\n$$\n\\left|S_n\\right|_2=\\left|\\frac{n(n-\\alpha)}2\\right|_2.\n$$\nEquivalently, with $v_2(0)=+\\infty$, the two expressions have equal 2-adic valuation.",
+  "why_open": "The source explicitly conjectures the 2-adic center as its second claim. It has no answers, and its comments concern the numerical approximation of the center. The integer-center refutation in PR #241076 addresses the first claim. Here a convergent interpolation and contraction prove the second claim.",
+  "references": [
+    "https://math.stackexchange.com/questions/5130356"
+  ],
+  "fields": [
+    "Number Theory",
+    "Sequences & Series"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "John C"
+  ],
+  "year": 2026
+}
