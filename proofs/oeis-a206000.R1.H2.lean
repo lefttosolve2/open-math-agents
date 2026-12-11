@@ -1,5 +1,9 @@
 import OMAReductions.R_oeis_a206000_R1
 import Mathlib
+set_option maxHeartbeats 10000000 in
+section
+set_option maxRecDepth 100000 in
+section
 
 -- Lines below (up to the final theorem) are copied verbatim from the merged proofs/oeis-a206000.lean on
 -- lefttosolve2/open-math-agents main (credit to its authors); the part of that file that duplicates the
@@ -34,89 +38,11 @@ theorem nonneg_one : Nonneg 1 := by
   rw [coeff_one]
   split <;> norm_num
 
-theorem nonneg_Xpow (k : ℕ) : Nonneg (X ^ k) := by
-  intro n
-  rw [coeff_X_pow]
-  split <;> norm_num
-
-theorem mul_recip {F : Series} (h : constantCoeff F = 1) : F * recip F = 1 :=
-  mul_invOfUnit F 1 (by simpa using h)
-
-/-- For a nonnegative series with zero constant coefficient, deleting the
-constant one from its geometric series leaves nonnegative coefficients. -/
-theorem nonneg_geometric {P : Series} (hP : Nonneg P) (h0 : constantCoeff P = 0) :
-    Nonneg (recip (1 - P) - 1) := by
-  let I := recip (1 - P)
-  have hi : (1 - P) * I = 1 := mul_recip (by simp [h0])
-  have eq : I = 1 + P * I := by linear_combination hi
-  have hp0 : coeff 0 P = 0 := by simpa [coeff_zero_eq_constantCoeff_apply] using h0
-  have hI : Nonneg I := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | h n ih =>
-      have hn := congrArg (coeff (R := ℚ) n) eq
-      rw [map_add, coeff_mul] at hn
-      rw [hn]
-      refine add_nonneg (nonneg_one n) (Finset.sum_nonneg ?_)
-      intro p hp
-      by_cases hz : p.1 = 0
-      · simp [hz, hp0]
-      · have hs : p.1 + p.2 = n := by simpa using hp
-        exact mul_nonneg (hP p.1) (ih p.2 (by omega))
-  have htail : I - 1 = P * I := by linear_combination eq
-  change Nonneg (I - 1)
-  rw [htail]
-  exact nonneg_mul hP hI
-
-
 end PartialThetaNecklace
 
 end
 
 section
-
-namespace PartialThetaFactorAlgebra
-
-variable {A : Type*} [CommRing A]
-
-/-- The two shifted reciprocal identities, valid in a commutative ring.
-Here J and H are the specified inverses of T and 2-J, and V is the
-inverse of the geometric denominator of the companion. -/
-theorem factorizations (x T D w a J H V : A)
-    (hwa : w*a=1) (hca : (1-x)*a=1-2*x)
-    (hJ : J=a-T*D) (hTJ : T*J=1) (hH : (2-J)*H=1)
-    (hV : (1-w*D*(T-1+x))*V=1) :
-    (1-x)*(1-J-x) = x^2+(1-x)*T*D ∧
-    (1-x)*(1-H-x) = ((1-x)^2*D)*((1-x)*w)*V := by
-  constructor
-  · rw [hJ]
-    linear_combination -hca
-  have hcb : (1-x)*(2-J)=1+(1-x)*T*D := by
-    rw [hJ]
-    linear_combination -hca
-  have hd : 1-w*D*(T-1+x)=w*J*((1-x)*(2-J)) := by
-    calc
-      1-w*D*(T-1+x) = w*(J+(1-x)*D) := by
-        rw [hJ]
-        linear_combination -hwa
-      _ = w*J*(1+(1-x)*T*D) := by
-        linear_combination -(w*(1-x)*D)*hTJ
-      _ = _ := by rw [hcb]
-  have hz : (1-x)*(1-H-x)*(1-w*D*(T-1+x))=((1-x)^2*D)*((1-x)*w) := by
-    rw [hd]
-    calc
-      _ = (1-x)^2*w*J*((1-x)*(2-J)-1) := by
-        linear_combination -((1-x)^2*w*J)*hH
-      _ = _ := by
-        rw [hcb]
-        linear_combination ((1-x)^3*w*D)*hTJ
-  calc
-    (1-x)*(1-H-x) = (1-x)*(1-H-x)*((1-w*D*(T-1+x))*V) := by rw [hV,mul_one]
-    _ = ((1-x)*(1-H-x)*(1-w*D*(T-1+x)))*V := by ring
-    _ = _ := by rw [hz]
-
-
-end PartialThetaFactorAlgebra
 
 end
 
@@ -134,97 +60,6 @@ def W : Series := c*recip t
 def a : Series := t*recip c
 def J (D : Series) : Series := c^2*D
 def kernel (T D : Series) : Series := W*D*(T-1+X)
-def Z (F : Series) : Series := c*(1-recip F-X)
-
-private theorem NecklaceFactors_geom_nonneg {P : Series} (hp : Nonneg P) (h0 : constantCoeff P=0) :
-    Nonneg (recip (1-P)) := by
-  have h := nonneg_add (nonneg_geometric hp h0) nonneg_one
-  simpa only [sub_add_cancel] using h
-
-private theorem NecklaceFactors_recip_constants :
-    c*recip c=1 ∧ t*recip t=1 := by
-  constructor <;> apply mul_recip <;> simp [c,t]
-
-theorem elementary_factors :
-    W*a=1 ∧ c*a=t ∧ W=1+X*recip t ∧ c*W=1+X^2*recip t := by
-  obtain ⟨hc,ht⟩ := NecklaceFactors_recip_constants
-  refine ⟨?_,?_,?_,?_⟩
-  · unfold W a
-    calc
-      _ = (c*recip c)*(t*recip t) := by ring
-      _ = _ := by rw [hc,ht,one_mul]
-  · unfold a
-    linear_combination t*hc
-  · unfold W c
-    change (1-2*X)*recip t=1 at ht
-    linear_combination ht
-  · unfold W c
-    change (1-2*X)*recip t=1 at ht
-    linear_combination ht
-
-/-- Starting at the Ferrers equation and its coefficientwise estimate,
-both shifted reciprocal numerators factor and dominate explicit positive series. -/
-theorem necklace_factors (T D : Series) (hT : constantCoeff T=1)
-    (hTpos : Nonneg (T-1)) (hD0 : constantCoeff D=0)
-    (hpre : a*T=1+T^2*D) (hJ : Nonneg (J D-X^4)) :
-    Z T = X^2+c*T*D ∧
-    Nonneg (Z T-(X^2+X^4*recip c)) ∧
-    Z (2-recip T) = J D*(c*W)*recip (1-kernel T D) ∧
-    Nonneg (Z (2-recip T)-(X^4+X^6*recip t)) := by
-  obtain ⟨hwa,hca,hw,hcw⟩ := elementary_factors
-  obtain ⟨hc,ht⟩ := NecklaceFactors_recip_constants
-  have hx : Nonneg (X : Series) := by simpa using nonneg_Xpow 1
-  have h2x : Nonneg (2*X : Series) := by
-    convert nonneg_add hx hx using 1
-    ring
-  have ici : Nonneg (recip c) := NecklaceFactors_geom_nonneg hx (by simp)
-  have iti : Nonneg (recip t) := NecklaceFactors_geom_nonneg h2x (by simp)
-  have wp : Nonneg W := hw ▸ nonneg_add nonneg_one (nonneg_mul hx iti)
-  have cwp : Nonneg (c*W) := hcw ▸ nonneg_add nonneg_one (nonneg_mul (nonneg_Xpow 2) iti)
-  have jp : Nonneg (J D) := by
-    simpa only [sub_add_cancel] using nonneg_add hJ (nonneg_Xpow 4)
-  have di : D=(recip c)^2*J D := by
-    unfold J
-    calc
-      D = (c*recip c)^2*D := by rw [hc,one_pow,one_mul]
-      _ = _ := by ring
-  have dp : Nonneg D := by
-    rw [di]
-    simpa only [pow_two] using nonneg_mul (nonneg_mul ici ici) jp
-  have k0 : constantCoeff (kernel T D)=0 := by simp [kernel,hD0]
-  have kp : Nonneg (kernel T D) := nonneg_mul (nonneg_mul wp dp) (nonneg_add hTpos hx)
-  have vip := NecklaceFactors_geom_nonneg kp k0
-  have vm := nonneg_geometric kp k0
-  have hTJ := mul_recip hT
-  have hit : recip T=a-T*D := by
-    linear_combination -(recip T)*hpre+(a-T*D)*hTJ
-  have hB0 : constantCoeff (2-recip T)=1 := by
-    rw [show (2 : Series) = 1+1 by norm_num]
-    simp [recip,constantCoeff_invOfUnit]
-  have hK0 : constantCoeff (1-kernel T D)=1 := by simp [k0]
-  obtain ⟨f1,f2⟩ := PartialThetaFactorAlgebra.factorizations (X : Series) T D W a
-    (recip T) (recip (2-recip T)) (recip (1-kernel T D))
-    hwa hca hit hTJ (mul_recip hB0) (mul_recip hK0)
-  change Z T=X^2+c*T*D at f1
-  change Z (2-recip T)=J D*(c*W)*recip (1-kernel T D) at f2
-  refine ⟨f1,?_,f2,?_⟩
-  · rw [f1]
-    have he : X^2+c*T*D-(X^2+X^4*recip c) =
-        recip c*((T-1)*J D+(J D-X^4)) := by
-      unfold J
-      linear_combination -(c*T*D)*hc
-    rw [he]
-    exact nonneg_mul ici (nonneg_add (nonneg_mul hTpos jp) hJ)
-  · rw [f2]
-    have lo : X^4+X^6*recip t=X^4*(c*W) := by rw [hcw]; ring
-    rw [lo]
-    have he : J D*(c*W)*recip (1-kernel T D)-X^4*(c*W) =
-        (J D-X^4)*(c*W)*recip (1-kernel T D)+X^4*(c*W)*(recip (1-kernel T D)-1) := by ring
-    rw [he]
-    exact nonneg_add (nonneg_mul (nonneg_mul hJ cwp) vip)
-      (nonneg_mul (nonneg_mul (nonneg_Xpow 4) cwp) vm)
-
-
 end
 
 end PartialThetaNecklace
@@ -239,113 +74,6 @@ namespace PartialThetaNecklace
 open PowerSeries
 
 def M (T D : Series) : Series := J D * recip t * recip (1-kernel T D)
-
-private theorem CompanionLower_nn_two (P : Series) (hp : Nonneg P) : Nonneg (2*P) := by
-  simpa [two_mul] using nonneg_add hp hp
-
-private theorem CompanionLower_positive_geom {P : Series} (hp : Nonneg P) (hz : constantCoeff P=0) :
-    Nonneg (recip (1-P)) := by
-  simpa only [sub_add_cancel] using nonneg_add (nonneg_geometric hp hz) nonneg_one
-
-/-- The two unrestricted Mercator terms needed for the direct signed driver. -/
-theorem companion_lower (T D : Series) (hT : constantCoeff T=1)
-    (hTpos : Nonneg (T-1)) (hD0 : constantCoeff D=0)
-    (hpre : a*T=1+T^2*D) (hJ : Nonneg (J D-X^4)) :
-    (2-recip T)*(1-M T D)=recip c ∧ constantCoeff (M T D)=0 ∧
-    Nonneg (M T D) ∧ Nonneg (t*M T D) ∧
-    Nonneg (t*M T D-2*X^9*(recip t)^2) ∧
-    Nonneg (t*(M T D)^2-X^8*recip t) := by
-  obtain ⟨hwa,_,hw,_⟩ := elementary_factors
-  have hc : c*recip c=1 := mul_recip (by simp [c])
-  have ht : t*recip t=1 := mul_recip (by simp [t])
-  have hx : Nonneg (X:Series) := by simpa using nonneg_Xpow 1
-  have ic : Nonneg (recip c) := CompanionLower_positive_geom hx (by simp)
-  have it : Nonneg (recip t) := CompanionLower_positive_geom (CompanionLower_nn_two X hx) (by simp)
-  have wp : Nonneg W := hw ▸ nonneg_add nonneg_one (nonneg_mul hx it)
-  have jp : Nonneg (J D) := by simpa only [sub_add_cancel] using nonneg_add hJ (nonneg_Xpow 4)
-  have tp : Nonneg T := by simpa only [sub_add_cancel] using nonneg_add hTpos nonneg_one
-  have di : D=recip c*recip c*J D := by
-    unfold J
-    calc D = (c*recip c)^2*D := by rw [hc,one_pow,one_mul]
-         _ = _ := by ring
-  have dp : Nonneg D := di ▸ nonneg_mul (nonneg_mul ic ic) jp
-  have tw : T-W=W*T^2*D := by linear_combination W*hpre-T*hwa
-  have twp : Nonneg (T-W) := by
-    rw [tw,pow_two]
-    exact nonneg_mul (nonneg_mul wp (nonneg_mul tp tp)) dp
-  have wshift : W-1+X=2*X*W := by
-    unfold W c
-    change (1-2*X)*recip t=1 at ht
-    linear_combination (1-X)*ht
-  let K := kernel T D
-  let V := recip (1-K)
-  have kz : constantCoeff K=0 := by simp [K,kernel,hD0]
-  have kp : Nonneg K := nonneg_mul (nonneg_mul wp dp) (nonneg_add hTpos hx)
-  have vp : Nonneg V := CompanionLower_positive_geom kp kz
-  have vm : Nonneg (V-1) := nonneg_geometric kp kz
-  have vunit : (1-K)*V=1 := mul_recip (by simp [kz])
-  have vsubK : Nonneg (V-K) := by
-    have eq : V-K=1+K*(V-1) := by linear_combination vunit
-    rw [eq]
-    exact nonneg_add nonneg_one (nonneg_mul kp vm)
-  have kform : K-2*X^5*(recip t)^2=W*D*(T-W)+2*X*(J D-X^4)*(recip t)^2 := by
-    change W*D*(T-1+X)-_=_
-    calc W*D*(T-1+X)-2*X^5*(recip t)^2 =
-          W*D*(T-W)+W*D*(W-1+X)-2*X^5*(recip t)^2 := by ring
-         _ = _ := by rw [wshift]; unfold W J; ring
-  have kbound : Nonneg (K-2*X^5*(recip t)^2) := by
-    rw [kform,pow_two]
-    exact nonneg_add (nonneg_mul (nonneg_mul wp dp) twp)
-      (nonneg_mul (nonneg_mul (CompanionLower_nn_two X hx) hJ) (nonneg_mul it it))
-  have tm : t*M T D=J D*V := by
-    unfold M
-    change t*(J D*recip t*V)=J D*V
-    linear_combination (J D*V)*ht
-  have nm : Nonneg (M T D) := nonneg_mul (nonneg_mul jp it) vp
-  have ntm : Nonneg (t*M T D) := tm ▸ nonneg_mul jp vp
-  have tm4 : Nonneg (t*M T D-X^4) := by
-    rw [tm,show J D*V-X^4=(J D-X^4)*V+X^4*(V-1) by ring]
-    exact nonneg_add (nonneg_mul hJ vp) (nonneg_mul (nonneg_Xpow 4) vm)
-  have m4 : Nonneg (M T D-X^4*recip t) := by
-    have eq : M T D-X^4*recip t=(t*M T D-X^4)*recip t := by
-      linear_combination -(M T D)*ht
-    rw [eq]
-    exact nonneg_mul tm4 it
-  have zfact := (necklace_factors T D hT hTpos hD0 hpre hJ).2.2.1
-  let B := 2-recip T
-  have b0 : constantCoeff B=1 := by
-    rw [show B=1+1-recip T by dsimp [B]; ring]
-    simp [recip,constantCoeff_invOfUnit]
-  have ib : B*recip B=1 := mul_recip b0
-  have zsimple : c*(1-recip B-X) = c*c*M T D := by
-    change c*(1-recip B-X)=J D*(c*W)*V at zfact
-    rw [zfact]
-    unfold M W
-    change J D*(c*(c*recip t))*V=c*c*(J D*recip t*V)
-    ring
-  have rB : recip B=c*(1-M T D) := by
-    have hh : c*((c-recip B)-c*M T D)=0 := by
-      change (1-X)*((1-X-recip B)-(1-X)*M T D)=0
-      unfold c at zsimple
-      linear_combination zsimple
-    calc recip B = recip B+(recip c*c)*((c-recip B)-c*M T D) := by rw [mul_assoc,hh,mul_zero,add_zero]
-         _ = _ := by rw [mul_comm (recip c),hc,one_mul]; ring
-  refine ⟨?_,?_,nm,ntm,?_,?_⟩
-  · change B*(1-M T D)=recip c
-    rw [rB] at ib
-    linear_combination (recip c)*ib-(B*(1-M T D))*hc
-  · simp [M,J,hD0]
-  · rw [tm]
-    have eq : J D*V-2*X^9*(recip t)^2 =
-        (J D-X^4)*V + X^4*(V-K) + X^4*(K-2*X^5*(recip t)^2) := by ring
-    rw [eq]
-    exact nonneg_add (nonneg_add (nonneg_mul hJ vp) (nonneg_mul (nonneg_Xpow 4) vsubK))
-      (nonneg_mul (nonneg_Xpow 4) kbound)
-  · have eq : t*(M T D)^2-X^8*recip t =
-        (t*M T D-X^4)*M T D+X^4*(M T D-X^4*recip t) := by ring
-    rw [eq]
-    exact nonneg_add (nonneg_mul tm4 nm) (nonneg_mul (nonneg_Xpow 4) m4)
-
 
 end PartialThetaNecklace
 
@@ -368,25 +96,8 @@ abbrev Bivariate := PowerSeries Series
 def geom : Series := mk 1
 def plusInv : Series := invOfUnit (1+X) 1
 
-theorem geom_inverse : geom*(1-X) = 1 := mk_one_mul_one_sub_eq_one ℚ
-
-
-
-
-
-
-
-
 def kernel (k : ℕ) : Bivariate :=
   mk fun j ↦ (geom^k * plusInv^(j+1))*(X:Series)^j
-
-
-
-
-
-
-
-
 
 end PartialThetaLagrangeKernel
 
@@ -405,74 +116,6 @@ open PowerSeries PartialThetaLagrangeKernel
 def t : Series := 1 - 2*X
 def geom2 : Series := rescale (2:ℚ) geom
 def W : Series := (1-X)*geom2
-def K : Series := X^4*geom^2
-
-theorem geom2_inverse : t*geom2 = 1 := by
-  have h := congrArg (rescale (2:ℚ)) geom_inverse
-  have hC : C (2:ℚ) = (2:Series) := map_ofNat _ 2
-  simpa [geom2,t,rescale_X,hC,mul_comm] using h
-
-theorem geom2_eq_invOfUnit : geom2 = invOfUnit t 1 := by
-  have h := mul_invOfUnit t 1 (by simp [t])
-  calc geom2 = geom2*(t*invOfUnit t 1) := by rw [h,mul_one]
-       _ = (t*geom2)*invOfUnit t 1 := by ring
-       _ = _ := by rw [geom2_inverse,one_mul]
-
-
-theorem coeff_geom2_sq (n : ℕ) : coeff n (geom2^2) = (2:ℚ)^n*(n+1) := by
-  rw [geom2,←map_pow,coeff_rescale,geom,mk_one_pow_eq_mk_choose_add ℚ 1,coeff_mk]
-  simp [Nat.add_comm]
-
-
-
-
-
-
-
-
-
-theorem first_weight : t*W^2*K = X^4*geom2 := by
-  calc t*W^2*K = (t*geom2)*(geom*(1-X))^2*X^4*geom2 := by unfold W K; ring
-       _ = _ := by rw [geom2_inverse,geom_inverse]; ring
-
-theorem second_weight : t^2*W^4*K^2 = X^8*geom2^2 := by
-  calc t^2*W^4*K^2 = (t*W^2*K)^2 := by ring
-       _ = _ := by rw [first_weight]; ring
-
-
-theorem second_weight_coeff (d : ℕ) :
-    coeff (d+8) (C (1/2:ℚ)*((1+2*X)*(t^2*W^4*K^2))) = (2:ℚ)^d*(2*d+1)/2 := by
-  rw [coeff_C_mul, second_weight]
-  have h : (1+2*X)*(X^8*geom2^2) = X^8*(geom2^2+X*(C (2:ℚ)*geom2^2)) := by
-    rw [show C (2:ℚ) = (2:Series) by exact map_ofNat _ 2]
-    ring
-  rw [h,coeff_X_pow_mul,map_add,coeff_geom2_sq]
-  cases d with
-  | zero => simp [coeff_zero_eq_constantCoeff_apply]
-  | succ d => rw [coeff_succ_X_mul,coeff_C_mul,coeff_geom2_sq,pow_succ]; push_cast; ring
-
-theorem second_weight_coeff_ge_eight {n : ℕ} (hn : 8 ≤ n) :
-    coeff n (C (1/2:ℚ)*((1+2*X)*(t^2*W^4*K^2))) = (2:ℚ)^n*(2*n-15)/512 := by
-  obtain ⟨d,rfl⟩ := Nat.exists_eq_add_of_le hn
-  rw [Nat.add_comm 8 d, second_weight_coeff, pow_add]
-  push_cast
-  ring
-
-/-- The equivalent lower bound obtained directly by manipulating the signed
-logarithmic derivative has exactly the same coefficients. -/
-theorem direct_driver (n : ℕ) (hn : 8 ≤ n) :
-    coeff n (2*X^9*geom2^2 + C (1/2:ℚ)*X^8*geom2) = (2:ℚ)^n*(2*n-15)/512 := by
-  rw [← second_weight_coeff_ge_eight hn, second_weight]
-  apply congrArg (coeff n)
-  have hhalf : C (1/2:ℚ) * (2:Series) = 1 := by
-    rw [← show C (2:ℚ) = (2:Series) by exact map_ofNat _ 2, ← map_mul]
-    norm_num
-  have inv : geom2 = t*geom2^2 := by linear_combination -geom2*geom2_inverse
-  calc 2*X^9*geom2^2 + C (1/2:ℚ)*X^8*geom2 =
-       2*X^9*geom2^2 + C (1/2:ℚ)*X^8*(t*geom2^2) := by rw [←inv]
-    _ = _ := by unfold t; linear_combination -2*X^9*geom2^2*hhalf
-
-
 end PartialThetaWeight
 
 end
@@ -594,7 +237,6 @@ theorem nonneg_scaled_term {T : Series} (h0 : constantCoeff T = 1) (hT : Nonneg 
   rw [scaled_term]
   exact nonneg_mul (nonneg_X_pow _) (nonneg_mul (nonneg_ratio h0 hT) (nonneg_rest hT k))
 
-
 /-- Coefficient formulation of the locally finite sum of the Durfee-side terms. -/
 def IsDurfeeExpansion (T D : Series) : Prop :=
   ∀ n, coeff n D = ∑ k ∈ range (n+1), coeff n (term T k)
@@ -638,7 +280,6 @@ theorem ferrers_lower_bound {T D : Series} (h0 : constantCoeff T = 1) (hT : Nonn
     exact single_le_sum (fun k _ ↦ nonneg_scaled_term h0 hT k 4) (by decide : 0 ∈ range (4+1))
   · exact sum_nonneg (fun k _ ↦ nonneg_scaled_term h0 hT k n)
 
-
 end PartialThetaFerrers
 
 end
@@ -646,63 +287,6 @@ end
 section
 
 open PowerSeries Finset PartialThetaFerrers
-
-namespace PartialThetaMercator
-
-theorem unweighted_expansion (M : Series) (h0 : constantCoeff M = 0) (n K : ℕ) (hn : n ≤ K) :
-    coeff n (-logOf (1-M)) =
-      ∑ k ∈ range K, (1/((k:ℚ)+1)) * coeff n (M^(k+1)) := by
-  have hc : constantCoeff (-M) = 0 := by simpa using h0
-  have hdiv := X_dvd_iff.mpr hc
-  have hh : HasSubst (-M) := HasSubst.of_constantCoeff_zero' hc
-  rw [map_neg, logOf_eq, show (1-M)-1 = -M by abel, coeff_subst' hh]
-  let term (d : ℕ) := coeff d (log ℚ) • coeff n ((-M)^d)
-  change - (∑ᶠ d : ℕ, term d) = _
-  have support : Function.support term ⊆ range (K+1) := by
-    intro d hd
-    by_contra hm
-    change d ∉ range (K+1) at hm
-    simp only [Finset.mem_range, not_lt] at hm
-    have hnd : n < d := by omega
-    have hz := X_pow_dvd_iff.mp (pow_dvd_pow_of_dvd hdiv d) n hnd
-    exact hd (by simp [term, hz])
-  rw [finsum_eq_sum_of_support_subset _ support, sum_range_succ']
-  have hz : term 0 = 0 := by simp [term]
-  rw [hz, add_zero, ←sum_neg_distrib]
-  apply sum_congr rfl
-  intro k hk
-  have hs (m : ℕ) : ((-1:ℚ)^m)^2 = 1 := by rw [← pow_mul, Nat.mul_comm, pow_mul]; norm_num
-  have hpow (m : ℕ) : (-M)^m = C ((-1:ℚ)^m) * M^m := by
-    rw [map_pow, ←mul_pow]
-    simp
-  simp only [term, coeff_log, Nat.add_one_ne_zero, if_false, Algebra.algebraMap_self_apply,
-    smul_eq_mul, hpow, coeff_C_mul, Nat.cast_add, Nat.cast_one]
-  rw [pow_succ (-1:ℚ) (k+1)]
-  calc
-    _ = ((-1:ℚ)^(k+1))^2 * ((1/((k:ℚ)+1)) * coeff n (M^(k+1))) := by ring
-    _ = _ := by rw [hs,one_mul]
-
-/-- Multiplication by any weight preserves the truncation through degree `K`. -/
-theorem weighted_expansion (t M : Series) (h0 : constantCoeff M = 0) (n K : ℕ) (hn : n ≤ K) :
-    coeff n (t * (-logOf (1-M))) =
-      ∑ k ∈ range K, (1/((k:ℚ)+1)) * coeff n (t * M^(k+1)) := by
-  let s : Series := ∑ k ∈ range K, C (1/((k:ℚ)+1)) * M^(k+1)
-  have hd : (X : Series)^(K+1) ∣ -logOf (1-M) - s := by
-    apply X_pow_dvd_iff.mpr
-    intro i hi
-    simp only [map_sub, s, map_sum, coeff_C_mul, sub_eq_zero]
-    exact unweighted_expansion M h0 i K (by omega)
-  have hd' : (X : Series)^(K+1) ∣ t * (-logOf (1-M) - s) := dvd_mul_of_dvd_right hd t
-  have he := X_pow_dvd_iff.mp hd' n (by omega)
-  rw [mul_sub, map_sub, sub_eq_zero] at he
-  rw [he]
-  simp only [s, mul_sum, map_sum]
-  apply sum_congr rfl
-  intro k hk
-  rw [mul_left_comm t, coeff_C_mul]
-
-
-end PartialThetaMercator
 
 end
 
@@ -715,11 +299,6 @@ noncomputable section
 namespace PartialThetaBallotDerivative
 open PowerSeries
 variable {R : Type*} [CommRing R]
-
-
-
-
-
 
 end PartialThetaBallotDerivative
 
@@ -736,9 +315,6 @@ namespace PartialThetaBallotDerivative
 open PowerSeries Finset
 variable {R : Type*} [CommRing R]
 
-
-
-
 end PartialThetaBallotDerivative
 
 end
@@ -754,34 +330,6 @@ namespace PartialThetaBallotDerivative
 open PowerSeries Finset
 variable {R : Type*} [CommRing R] [Algebra ℚ R]
 
-theorem derivative_log_inverse :
-    (1+(X:PowerSeries R))*derivative R (log R)=1 := by
-  rw [deriv_log,add_mul,one_mul]
-  apply PowerSeries.ext
-  intro n
-  cases n with
-  | zero => simp
-  | succ n =>
-    rw [map_add,coeff_succ_X_mul,coeff_mk,coeff_mk,coeff_one]
-    simp [pow_succ]
-
-theorem logOf_derivative (B : PowerSeries R) (h0 : constantCoeff B=1) :
-    derivative R (logOf B)=invOfUnit B 1 * derivative R B := by
-  have hs : HasSubst (B-1) := HasSubst.of_constantCoeff_zero' (by simp [h0])
-  have hi : B * (derivative R (log R)).subst (B-1)=1 := by
-    have hh := congrArg (substAlgHom (R:=R) hs) (derivative_log_inverse (R:=R))
-    rw [map_mul,map_add,map_one,coe_substAlgHom,subst_X hs] at hh
-    simpa using hh
-  have hB := invOfUnit_mul B 1 (by simpa using h0)
-  have heq : (derivative R (log R)).subst (B-1)=invOfUnit B 1 := by
-    calc (derivative R (log R)).subst (B-1) =
-          (invOfUnit B 1*B)*(derivative R (log R)).subst (B-1) := by rw [hB,one_mul]
-         _ = invOfUnit B 1 := by rw [mul_assoc,hi,mul_one]
-  rw [logOf_eq,derivative_subst hs,heq]
-  simp
-
-
-
 end PartialThetaBallotDerivative
 
 end
@@ -792,72 +340,11 @@ section
 
 open PowerSeries PartialThetaFerrers PartialThetaBallotDerivative
 
-namespace PartialThetaMercator
-
-theorem logOf_mul (F G : Series) (hf : constantCoeff F=1) (hg : constantCoeff G=1) :
-    logOf (F*G) = logOf F + logOf G := by
-  have hfg : constantCoeff (F*G) = 1 := by simp [hf,hg]
-  have unit : IsUnit (F*G) := isUnit_iff_constantCoeff.mpr (by simp [hfg])
-  apply derivative.ext
-  · rw [logOf_derivative _ hfg, map_add, logOf_derivative _ hf, logOf_derivative _ hg]
-    apply unit.mul_left_cancel
-    rw [← mul_assoc, mul_invOfUnit (F*G) 1 (by simpa using hfg), one_mul,
-       Derivation.leibniz]
-    simp only [smul_eq_mul]
-    have iF := mul_invOfUnit F 1 (by simpa using hf)
-    have iG := mul_invOfUnit G 1 (by simpa using hg)
-    linear_combination -(G * derivative ℚ F)*iF - (F * derivative ℚ G)*iG
-  · simp [constantCoeff_logOf hfg,constantCoeff_logOf hf,constantCoeff_logOf hg]
-
-/-- Multiplicativity in the form used by both partial-theta logarithms. -/
-theorem log_split (F base M : Series) (hf : constantCoeff F=1) (_hb : constantCoeff base=1)
-    (h0 : constantCoeff M=0) (eq : F*(1-M)=base) :
-    logOf F = logOf base - logOf (1-M) := by
-  have h := logOf_mul F (1-M) hf (by simp [h0])
-  rw [eq] at h
-  linear_combination -h
-
-
-end PartialThetaMercator
-
 end
 
 section
 
 open Finset PowerSeries PartialThetaFerrers
-
-namespace PartialThetaMercator
-
-private theorem Mercator_weighted_power_nonneg (t M : Series) (hM : Nonneg M) (ht : Nonneg (t*M))
-    (k : ℕ) : Nonneg (t*M^(k+1)) := by
-  rw [pow_succ', ← mul_assoc]
-  exact nonneg_mul ht (nonneg_pow hM k)
-
-/-- The linear and quadratic contributions to the weighted negative logarithm
-are bounded by the whole Mercator sum, coefficient by coefficient. -/
-theorem second_remainder (t M : Series) (h0 : constantCoeff M=0)
-    (hM : Nonneg M) (htM : Nonneg (t*M)) :
-    Nonneg (t*(-logOf (1-M)) - t*M - C (1/2:ℚ) * t * M^2) := by
-  intro n
-  let v (k : ℕ) : ℚ := 1/((k:ℚ)+1) * coeff n (t*M^(k+1))
-  have hv (k : ℕ) : 0 ≤ v k :=
-    mul_nonneg (by positivity) (Mercator_weighted_power_nonneg t M hM htM k n)
-  have hw : coeff n (t*(-logOf (1-M))) = ∑ k ∈ range (n+2), v k :=
-    weighted_expansion t M h0 n (n+2) (by omega)
-  have hb : v 0 + v 1 ≤ coeff n (t*(-logOf (1-M))) := by
-    rw [hw]
-    calc
-      v 0 + v 1 = ∑ k ∈ range 2, v k := by simp [sum_range_succ]
-      _ ≤ _ := sum_le_sum_of_subset_of_nonneg (range_mono (by omega)) (fun i _ _ ↦ hv i)
-  have h1 : v 0 = coeff n (t*M) := by simp [v]
-  have h2 : v 1 = (1/2:ℚ)*coeff n (t*M^2) := by norm_num [v]
-  rw [h1,h2] at hb
-  rw [map_sub,map_sub,mul_assoc (C _),coeff_C_mul]
-  linarith
-
-
-
-end PartialThetaMercator
 
 end
 
@@ -865,84 +352,9 @@ section
 
 open PowerSeries PartialThetaFerrers
 
-namespace PartialThetaLogAlgebra
-
-theorem geometric_coeff (b : ℚ) (n : ℕ) :
-    coeff n (geom (C b * X)) = b^n := by
-  have eq : geom (C b * X) = 1+C b*(X*geom (C b*X)) := by
-    linear_combination geom_eq (C b*X) (by simp)
-  induction n with
-  | zero => simp [geom,coeff_zero_eq_constantCoeff_apply]
-  | succ n ih =>
-    have h := congrArg (coeff (R:=ℚ) (n+1)) eq
-    rw [map_add,coeff_one,if_neg (by omega),zero_add,coeff_C_mul,coeff_succ_X_mul,ih] at h
-    simpa [pow_succ,mul_comm] using h
-
-theorem log_linear (b : ℚ) (n : ℕ) (hn : 0<n) :
-    coeff n (logOf (1-C b*X)) = -(b^n)/(n:ℚ) := by
-  obtain ⟨k,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n≠0)
-  have ld := PartialThetaBallotDerivative.logOf_derivative (1-C b*X) (by simp)
-  have h := congrArg (coeff (R:=ℚ) k) ld
-  have hd : derivative ℚ (1-C b*X) = -C b := by
-    simp [Derivation.leibniz,smul_eq_mul]
-  rw [coeff_derivative,hd,mul_neg,mul_comm _ (C b),map_neg,coeff_C_mul] at h
-  change _ = -(b * coeff k (geom (C b * X))) at h
-  rw [geometric_coeff] at h
-  apply (eq_div_iff (by positivity)).mpr
-  simpa [Nat.cast_add,Nat.cast_one,pow_succ,mul_comm] using h
-
-theorem ghost_log_coeff (F : Series) (hf : constantCoeff F=1) (n : ℕ) (hn : 0<n) :
-    coeff n (invOfUnit F 1 * (X*derivative ℚ F)) = (n:ℚ)*coeff n (logOf F) := by
-  obtain ⟨k,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n≠0)
-  have h := congrArg (coeff (R:=ℚ) k) (PartialThetaBallotDerivative.logOf_derivative F hf)
-  rw [coeff_derivative] at h
-  rw [show invOfUnit F 1*(X*derivative ℚ F)=X*(invOfUnit F 1*derivative ℚ F) by ring,
-    coeff_succ_X_mul,←h]
-  push_cast
-  ring
-
-theorem scaled_succ (f : Series) (m : ℕ) :
-    coeff (m+1) ((1-2*X)*f) = coeff (m+1) f-2*coeff m f := by
-  rw [sub_mul,one_mul,map_sub,mul_assoc]
-  rw [two_mul,map_add,coeff_succ_X_mul]
-  ring
-
-
-end PartialThetaLogAlgebra
-
 end
 
 section
-
-namespace PartialThetaSignedGrowth
-
-/-- The rational lower bound from the second Lagrange term covers the entire
-large-index part of the registered growth hypothesis. -/
-theorem scalar_threshold {n b : ℚ} (hn : 32 ≤ n) (hb : 32 ≤ b) :
-    3*b/n ≤ 1/n - 2/(n-1) + b*(2*n-15)/512 := by
-  have hpos : 0 < n := by linarith
-  have hpred : 0 < n-1 := by linarith
-  have hprod : 49/16 ≤ n*(2*n-15)/512 := by
-    nlinarith [mul_nonneg (by linarith : 0 ≤ n-32) (by linarith : 0 ≤ 2*n+49)]
-  have hlarge : 3*b + 2 ≤ b * (n*(2*n-15)/512) := by
-    nlinarith [mul_le_mul_of_nonneg_left hprod (by linarith : 0 ≤ b)]
-  have hloss : -2 ≤ n * (1/n - 2/(n-1)) := by
-    field_simp [hpos.ne',hpred.ne']
-    nlinarith
-  apply (div_le_iff₀ hpos).mpr
-  linarith
-
-theorem signed_growth_threshold {n : ℕ} (hn : 32 ≤ n) :
-    3*(2:ℚ)^n/n ≤ 1/(n:ℚ) - 2/((n:ℚ)-1) + (2:ℚ)^n*(2*n-15)/512 := by
-  apply scalar_threshold (by exact_mod_cast hn)
-  have hfive : 5 ≤ n := by omega
-  calc (32 : ℚ) = 2^5 := by norm_num
-       _ ≤ 2^n := pow_le_pow_right₀ (by norm_num) hfive
-
-
-
-
-end PartialThetaSignedGrowth
 
 end
 
@@ -1037,7 +449,6 @@ theorem alternating_gauss {S : Type*} [CommRing S] (q : S) (n : ℕ) :
       ∏ j ∈ range n, (1 - q^(j+1)) := by
   simpa [sub_eq_add_neg, Nat.add_comm] using (shifted_product_eval q (-1) 1 n).symm
 
-
 end PartialThetaHeine
 
 end
@@ -1094,7 +505,6 @@ theorem gaussian_factorial (q : R) (n k : ℕ) (hk : k ≤ n) :
               ring
           _ = poch q (n+1) := by rw [hL,hR,poch,hpower]; ring
 
-
 theorem gaussian_multinomial (q : R) (hunit : ∀ i, IsUnit (poch q i))
     (n m k : ℕ) (hkm : k ≤ m) (hmn : m ≤ n) :
     gauss q n k * gauss q (n-k) (m-k) = gauss q n m * gauss q m k := by
@@ -1112,7 +522,6 @@ theorem gaussian_multinomial (q : R) (hunit : ∀ i, IsUnit (poch q i))
       rw [i4,← i3]
       ring
     _ = _ := by ring
-
 
 end PartialThetaHeine
 
@@ -1200,7 +609,6 @@ theorem finite_heine_polynomial (q : R) (hu : ∀ i, IsUnit (poch q i)) (n : ℕ
     have hdiff : n-k < m-k := by omega
     simp [HeinePolynomial_summand_coeff, hkm, gauss_zero_of_lt q hdiff]
 
-
 end PartialThetaHeine
 
 end
@@ -1256,7 +664,6 @@ theorem fixed_point_to_necklace_hypotheses {T : Series} (h0 : constantCoeff T = 
   refine ⟨durfeeSeries T,durfee_zero T,?_,ferrers_lower_bound h0 hT (durfeeSeries_expansion T)⟩
   linear_combination (ferrers_fixed_point_iff T).mp hF
 
-
 end PartialThetaFerrers
 
 end
@@ -1297,8 +704,8 @@ theorem agree_prod {ι : Type} (n : ℕ) (s : Finset ι) (f g : ι → Series)
     rw [prod_insert ha,prod_insert ha]
     exact agree_mul (h a (mem_insert_self ..)) (ih (fun i hi ↦ h i (mem_insert_of_mem hi)))
 
-theorem agree_geom {n : ℕ} {f g : Series} (zf : constantCoeff f=0)
-    (zg : constantCoeff g=0) (h : Agree n f g) : Agree n (geom f) (geom g) := by
+theorem agree_geom {n : ℕ} {f g : Series}
+    (h : Agree n f g) (zf : constantCoeff f=0 := by simp) (zg : constantCoeff g=0 := by simp) : Agree n (geom f) (geom g) := by
   obtain ⟨u,hu⟩ := h
   refine ⟨geom f*u*geom g,?_⟩
   calc
@@ -1311,7 +718,7 @@ theorem agree_rest {n : ℕ} {T U : Series} (h : Agree n T U) (k : ℕ) :
   unfold rest
   apply agree_mul (agree_mul (agree_pow h k) (agree_refl ..))
   apply agree_prod
-  exact fun i _ ↦ agree_geom (by simp) (by simp) (agree_mul h (agree_refl ..))
+  exact fun i _ ↦ agree_geom (agree_mul h (agree_refl ..))
 
 noncomputable def body (T : Series) (k : ℕ) :=
   T^2*(geom X*geom (T*X)*rest T k)
@@ -1323,7 +730,7 @@ theorem agree_body {n : ℕ} {T U : Series} (h : Agree n T U) (k : ℕ) :
     Agree n (body T k) (body U k) := by
   unfold body
   apply agree_mul (agree_pow h 2)
-  exact agree_mul (agree_mul (agree_refl ..) (agree_geom (by simp) (by simp)
+  exact agree_mul (agree_mul (agree_refl ..) (agree_geom
     (agree_mul h (agree_refl ..)))) (agree_rest h k)
 
 theorem nonneg_body {T : Series} (h : Nonneg T) (k : ℕ) : Nonneg (body T k) := by
@@ -1332,7 +739,7 @@ theorem nonneg_body {T : Series} (h : Nonneg T) (k : ℕ) : Nonneg (body T k) :=
     (nonneg_mul (nonneg_geom (by simp) nonneg_X) (nonneg_geom (by simp) (nonneg_mul h nonneg_X)))
     (nonneg_rest h k))
 
-theorem shifted_coeff {n d : ℕ} {f g : Series} (hd : 0<d) (h : Agree n f g) :
+theorem shifted_coeff {n d : ℕ} {f g : Series} (h : Agree n f g) (hd : 0<d := by decide) :
     coeff n (X^d*f)=coeff n (X^d*g) := by
   rw [coeff_X_pow_mul',coeff_X_pow_mul']
   split_ifs with he
@@ -1352,7 +759,7 @@ theorem fixed_point_nonneg {T : Series} (hF : IsFerrersFixedPoint T) : Nonneg T 
       · exact le_rfl
     have h : Agree n T U := agree_iff.mpr (by intro j hj; simp [U,hj])
     have hx : coeff n (T*X*geom X) = coeff n (U*X*geom X) := by
-      have e := shifted_coeff (d:=1) (by decide) (agree_mul h (agree_refl n (geom X)))
+      have e := shifted_coeff (d:=1) (agree_mul h (agree_refl n (geom X)))
       simpa only [pow_one,mul_comm,mul_left_comm,mul_assoc] using e
     rw [hF n,map_add,hx]
     apply add_nonneg
@@ -1360,9 +767,8 @@ theorem fixed_point_nonneg {T : Series} (hF : IsFerrersFixedPoint T) : Nonneg T 
         (nonneg_geom (by simp) nonneg_X) n)
     · apply sum_nonneg
       intro k _
-      rw [body_eq,shifted_coeff (by positivity) (agree_body h k)]
+      rw [body_eq,shifted_coeff (agree_body h k) (by positivity)]
       exact nonneg_mul (nonneg_X_pow _) (nonneg_body hU k) n
-
 
 end PartialThetaFerrers
 
@@ -1521,7 +927,6 @@ theorem ferrers_of_finite_heine {T : Series}
     simpa only [Nat.succ_sub_succ_eq_sub] using htail (n+1) (k+1) (by omega))]
   simpa using he
 
-
 end PartialThetaHeine
 
 end
@@ -1564,7 +969,6 @@ theorem normalized_heine_at_series (T : Series) (N : ℕ) :
       have hc : ((-1 : Series)^d)*(-T)^d = T^d := by rw [← mul_pow]; simp
       linear_combination (X^(d^2) * gauss (X : Series) N d * run T d (N-d)) * hc
 
-
 end PartialThetaHeine
 
 end
@@ -1604,7 +1008,6 @@ theorem gauss_poch_agree (N k : ℕ) (hk : k ≤ N) (j : ℕ) (hj : j < N-k+1) :
         sub_zero, ih]
   rw [gauss_poch_product_tail N k hk]
   exact tail (N-k) k hj
-
 
 end PartialThetaHeine
 
@@ -1646,7 +1049,6 @@ theorem weighted_coeff_of_agree (T G : PowerSeries ℚ) (N n k : ℕ)
       _ = _ := by rw [mul_one]
   · rfl
 
-
 end PartialThetaHeine
 
 end
@@ -1675,7 +1077,6 @@ theorem raw_theta_coeff (T : PowerSeries ℚ) (N n : ℕ) (hn : n < N) :
   have hlt : n+2 ≤ k := by simpa using hk
   have hprod := Nat.mul_le_mul (by omega : 2 ≤ k) (by omega : n+1 ≤ k-1)
   rw [if_neg (by omega)]
-
 
 end PartialThetaHeine
 
@@ -1719,7 +1120,6 @@ theorem theta_heine_coeff_zero (T : PowerSeries ℚ)
     (N n : ℕ) (hn : n<N) : coeff n (thetaHeineLHS T N) = 0 :=
   (theta_heine_coeff T N n hn).trans (root n)
 
-
 end PartialThetaHeine
 
 end
@@ -1754,7 +1154,6 @@ theorem leading_root_structure {T : Series} (hT : IsThetaRoot T) :
   have hc : constantCoeff T=1 := by simpa [durfee_zero] using h0
   have hn := fixed_point_nonneg hF
   exact ⟨hc,hn,fixed_point_to_necklace_hypotheses hc hn hF⟩
-
 
 end PartialThetaHeine
 
@@ -1797,7 +1196,6 @@ theorem positive_reciprocal_coeff {T : Series} (root : IsThetaRoot T) (n : ℕ) 
   have ht := leading_root_nonneg root
   simpa using nonneg_mul ht (durfeeSeries_nonneg ht) (n+1)
 
-
 end PartialThetaHeine
 
 end
@@ -1806,24 +1204,11 @@ section
 
 open PowerSeries PartialThetaFerrers PartialThetaHeine
 
-namespace RegisteredPartialTheta
-
-
-theorem registered_structure {T : Series} (h : OMA.S_oeis_a206000.IsLeadingRoot T) :
-    constantCoeff T=1 ∧ Nonneg T ∧
-    ∃ D : Series, constantCoeff D=0 ∧ (1-X*geom X)*T=1+T^2*D ∧
-      ∀ n, coeff n ((X : Series)^4) ≤ coeff n ((1-X)^2*D) := leading_root_structure h
-
-
-
-end RegisteredPartialTheta
-
 end
 
 section
 
 /-! Finite principal-term inequalities for every leading root of the partial theta function. -/
-
 
 namespace FiniteEulerData
 
@@ -1879,7 +1264,6 @@ def conv (x y : ℕ → ℤ) (n : ℕ) : ℤ :=
 def tri (k : ℕ) := k*(k-1)/2
 
 end FiniteEulerData
-
 
 namespace FiniteRoot
 
@@ -1996,7 +1380,6 @@ theorem root_coeff_of_table (N : ℕ) (A : PowerSeries ℚ) (f : ℕ → ℚ) (p
   intro i hi
   simpa only [coeff_mk] using root_unique_through N A (mk f) ha hf i hi
 
-
 theorem root_coeff_of_int_table (N : ℕ) (A : PowerSeries ℚ) (f : ℕ → ℤ) (p : ℕ → ℕ → ℤ)
     (ha : RootThrough N A)
     (h0 : ∀ i ≤ N, p 0 i = if i=0 then 1 else 0)
@@ -2017,32 +1400,21 @@ theorem root_coeff_of_int_table (N : ℕ) (A : PowerSeries ℚ) (f : ℕ → ℤ
     simpa only [Int.cast_sum, Int.cast_ite, Int.cast_mul, Int.cast_pow, Int.cast_neg,
       Int.cast_one, Int.cast_zero, thetaRow] using h
 
-
 end FiniteRoot
-
 
 namespace FiniteEulerData
 
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
 private theorem FiniteCertificate_zero_cases : ∀ i : Fin 50,
     p 0 i.val = (if i.val = 0 then 1 else 0) := by decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
 theorem root_zero (i : ℕ) (hi : i ≤ 49) :
     p 0 i = (if i = 0 then 1 else 0) :=
   FiniteCertificate_zero_cases ⟨i, by omega⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
 private theorem FiniteCertificate_convolution_cases : ∀ k : Fin 10, ∀ i : Fin 50,
     i.val + tri (k.val+1) ≤ 49 →
       p (k.val+1) i.val = conv (p k.val) a i.val := by decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
 theorem root_step (k i : ℕ) (hi : i + tri (k+1) ≤ 49) :
     p (k+1) i = conv (p k) a i := by
   have hk : k < 10 := by
@@ -2052,22 +1424,16 @@ theorem root_step (k i : ℕ) (hi : i + tri (k+1) ≤ 49) :
     omega
   exact FiniteCertificate_convolution_cases ⟨k, hk⟩ ⟨i, by omega⟩ hi
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
 private theorem FiniteCertificate_root_cases : ∀ m : Fin 50,
     (∑ n ∈ Finset.range (m.val+2),
       if tri n ≤ m.val then (-1:ℤ)^n * p n (m.val-tri n) else 0) = 0 := by decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
 theorem root_equation (m : ℕ) (hm : m ≤ 49) :
     (∑ n ∈ Finset.range (m+2),
       if tri n ≤ m then (-1:ℤ)^n * p n (m-tri n) else 0) = 0 :=
   FiniteCertificate_root_cases ⟨m, by omega⟩
 
-
 end FiniteEulerData
-
 
 namespace EulerFiniteGhost
 
@@ -2153,9 +1519,7 @@ theorem ghosts_of_tables (A : PowerSeries ℚ) (N : ℕ) (a b g h : ℕ → ℚ)
     exact base
   exact FiniteCertificate_ghost_from_table hb0 agreeB th
 
-
 end EulerFiniteGhost
-
 
 namespace EulerFiniteGhost
 
@@ -2186,60 +1550,25 @@ theorem ghosts_of_integer_tables (A : PowerSeries ℚ) (N : ℕ) (a b g h : ℕ 
     rw [cast_conv]
     exact_mod_cast th n hn
 
-
 end EulerFiniteGhost
-
 
 namespace FiniteEulerData
 
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
 private theorem FiniteCertificate_product_check : ∀ n : Fin 50,
     conv a b n = 2 * a n - (if n.val = 0 then 1 else 0) := by decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
 private theorem FiniteCertificate_ghost_a_check : ∀ n : Fin 50,
     conv a g n = n.val * a n := by decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
 private theorem FiniteCertificate_ghost_b_check : ∀ n : Fin 50,
     conv b h n = n.val * b n := by decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
 theorem series_products (n : ℕ) (hn : n ≤ 49) :
     conv a b n = 2 * a n - (if n = 0 then 1 else 0) ∧
     conv a g n = n * a n ∧ conv b h n = n * b n :=
   ⟨FiniteCertificate_product_check ⟨n, by omega⟩, FiniteCertificate_ghost_a_check ⟨n, by omega⟩, FiniteCertificate_ghost_b_check ⟨n, by omega⟩⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def hasMargin (f : ℕ → ℤ) (m : ℕ) :=
-  3 * (m:ℤ) * 2^(m+1) ≤ (m:ℤ) * f (m+1) - 2 * ((m:ℤ)+1) * f m
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-private theorem FiniteCertificate_margin_b_check : ∀ m : Fin 31, 12 ≤ m.val → hasMargin h m := by
-  unfold hasMargin
-  decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-theorem margin_b (m : ℕ) (lo : 12 ≤ m) (hi : m ≤ 30) : hasMargin h m :=
-  FiniteCertificate_margin_b_check ⟨m, by omega⟩ lo
-
-
 end FiniteEulerData
-
 
 open PowerSeries
 
@@ -2259,19 +1588,6 @@ theorem ghost_prefix (A : PowerSeries ℚ) (ha : FiniteRoot.RootThrough 49 A) :
     (fun n hn ↦ (series_products n hn).2.1)
     (fun n hn ↦ (series_products n hn).2.2)
 
-theorem finite_a206000 (A : PowerSeries ℚ) (ha : OMA.S_oeis_a206000.IsLeadingRoot A)
-    (m : ℕ) (lo : 12 ≤ m) (hi : m ≤ 30) :
-    let B := 2-invOfUnit A 1
-    let g := fun n : ℕ ↦ coeff n (invOfUnit B 1 * (X * derivative ℚ B))
-    3*(m:ℚ)*(2:ℚ)^(m+1) ≤ (m:ℚ)*g (m+1) - 2*((m:ℚ)+1)*g m := by
-  change _ ≤ (m:ℚ)*FiniteCertificate_ghost (2-invOfUnit A 1) (m+1) - 2*((m:ℚ)+1)*FiniteCertificate_ghost (2-invOfUnit A 1) m
-  have vals := (ghost_prefix A (fun n _ ↦ ha n)).2
-  rw [vals _ (by omega), vals _ (by omega)]
-  have hm := FiniteEulerData.margin_b m lo hi
-  unfold FiniteEulerData.hasMargin at hm
-  exact_mod_cast hm
-
-
 end PartialThetaPrincipal
 
 end
@@ -2280,95 +1596,6 @@ section
 
 /-! The logarithmic growth hypothesis for the registered A206000 statement. -/
 noncomputable section
-namespace PartialThetaNecklace
-open PowerSeries
-
-private theorem CompanionGrowth_log_recip_c (n : ℕ) (hn : 0<n) : coeff n (logOf (recip c))=1/(n:ℚ) := by
-  have hc : c*recip c=1 := mul_recip (by simp [c])
-  have hb : constantCoeff (recip c)=1 := by simp [recip]
-  have eq := PartialThetaMercator.log_split (recip c) 1 (X:Series) hb (by simp) (by simp)
-    (by simpa [c,mul_comm] using hc)
-  have hone : logOf (1:Series)=0 := by
-    rw [logOf_eq,sub_self,subst_zero_of_constantCoeff_zero (by simp)]
-  have hl := PartialThetaLogAlgebra.log_linear 1 n hn
-  rw [eq,hone,zero_sub,map_neg]
-  have hl' : coeff n (logOf (1-X:Series))=-(1:ℚ)/(n:ℚ) := by simpa using hl
-  rw [hl']
-  ring
-
-theorem log_companion_driver (T D : Series) (hT : constantCoeff T=1)
-    (hTpos : Nonneg (T-1)) (hD0 : constantCoeff D=0)
-    (hpre : a*T=1+T^2*D) (hJ : Nonneg (J D-X^4)) (m : ℕ) (hm : 7 ≤ m) :
-    1/((m:ℚ)+1) - 2/(m:ℚ) + (2:ℚ)^(m+1)*(2*((m:ℚ)+1)-15)/512 ≤
-      coeff (m+1) (t*logOf (2-recip T)) := by
-  obtain ⟨eq,h0,hM,htM,hlin,hsq⟩ := companion_lower T D hT hTpos hD0 hpre hJ
-  let B := 2-recip T
-  have b0 : constantCoeff B=1 := by
-    rw [show B=1+1-recip T by dsimp [B]; ring]
-    simp [recip,constantCoeff_invOfUnit]
-  have hc : constantCoeff (recip c)=1 := by simp [recip]
-  have splitlog := PartialThetaMercator.log_split B (recip c) (M T D) b0 hc h0 eq
-  have hr := PartialThetaMercator.second_remainder t (M T D) h0 hM htM (m+1)
-  have hl := hlin (m+1)
-  have hs := hsq (m+1)
-  let driver : Series := 2*X^9*(recip t)^2 + C (1/2:ℚ)*X^8*recip t
-  have lower : coeff (m+1) driver ≤ coeff (m+1) (t*(-logOf (1-M T D))) := by
-    dsimp only [driver]
-    rw [map_add,mul_assoc (C _),coeff_C_mul]
-    rw [map_sub,map_sub,mul_assoc (C _),coeff_C_mul] at hr
-    rw [map_sub] at hl hs
-    linarith
-  have dr : coeff (m+1) driver = (2:ℚ)^(m+1)*(2*((m:ℚ)+1)-15)/512 := by
-    have d := PartialThetaWeight.direct_driver (m+1) (by omega)
-    rw [PartialThetaWeight.geom2_eq_invOfUnit] at d
-    simpa [driver,recip,t,PartialThetaWeight.t] using d
-  have base : coeff (m+1) (t*logOf (recip c))=1/((m:ℚ)+1)-2/(m:ℚ) := by
-    rw [t,PartialThetaLogAlgebra.scaled_succ,CompanionGrowth_log_recip_c _ (by omega),CompanionGrowth_log_recip_c _ (by omega)]
-    push_cast
-    ring
-  change _ ≤ coeff (m+1) (t*logOf B)
-  rw [splitlog,show t*(logOf (recip c)-logOf (1-M T D))=
-    t*logOf (recip c)+t*(-logOf (1-M T D)) by ring,map_add,base,←dr]
-  linarith
-
-theorem registered_companion_growth (T : Series) (hT : OMA.S_oeis_a206000.IsLeadingRoot T)
-    (m : ℕ) (hm : 12 ≤ m) :
-    let B := 2-invOfUnit T 1
-    let g := fun n : ℕ ↦ coeff n (invOfUnit B 1 * (X*derivative ℚ B))
-    3*(m:ℚ)*(2:ℚ)^(m+1) ≤ (m:ℚ)*g (m+1)-2*((m:ℚ)+1)*g m := by
-  by_cases small : m ≤ 30
-  · exact PartialThetaPrincipal.finite_a206000 T hT m hm small
-  obtain ⟨hc,hp,D,hd0,he,hlo⟩ := RegisteredPartialTheta.registered_structure hT
-  have ta : a=1-X*PartialThetaFerrers.geom X := by
-    have hi : c*recip c=1 := mul_recip (by simp [c])
-    change (1-2*X)*recip c=1-X*recip c
-    change (1-X)*recip c=1 at hi
-    linear_combination hi
-  have dj : Nonneg (J D-X^4) := by intro n; rw [map_sub]; exact sub_nonneg.mpr (hlo n)
-  have hh := log_companion_driver T D hc (PartialThetaFerrers.nonneg_sub_one hc hp) hd0
-    (ta ▸ he) dj m (by omega)
-  have threshold := PartialThetaSignedGrowth.signed_growth_threshold (n:=m+1) (by omega)
-  push_cast at threshold
-  rw [show (m:ℚ)+1-1=m by ring] at threshold
-  have final := threshold.trans hh
-  rw [t,PartialThetaLogAlgebra.scaled_succ] at final
-  have fm := (div_le_iff₀ (by positivity : 0<(m:ℚ)+1)).mp final
-  have weighted := mul_le_mul_of_nonneg_left fm (by positivity : 0≤(m:ℚ))
-  let B := 2-invOfUnit T 1
-  have b0 : constantCoeff B=1 := by
-    rw [show B=1+1-invOfUnit T 1 by dsimp [B]; ring]
-    simp [constantCoeff_invOfUnit]
-  change _ ≤ (m:ℚ)*coeff (m+1) (invOfUnit B 1*(X*derivative ℚ B)) -
-    2*((m:ℚ)+1)*coeff m (invOfUnit B 1*(X*derivative ℚ B))
-  rw [PartialThetaLogAlgebra.ghost_log_coeff B b0 _ (by omega),
-    PartialThetaLogAlgebra.ghost_log_coeff B b0 _ (by omega)]
-  change _ ≤ (m:ℚ)*(↑(m+1)*coeff (m+1) (logOf (2-recip T)))-
-    2*((m:ℚ)+1)*((m:ℚ)*coeff m (logOf (2-recip T)))
-  push_cast
-  nlinarith only [weighted]
-
-
-end PartialThetaNecklace
 
 end
 
@@ -2481,7 +1708,6 @@ theorem mass_prod_le {ι : Type} (n : ℕ) (s : Finset ι) (f : ι → Series)
     have hleft : mass n (f i) ≤ a := ha i (mem_insert_self ..)
     exact (mass_mul_le n hi' hfn).trans (mul_le_mul hleft hright (mass_nonneg n hfn) hpos)
 
-
 end PartialThetaTruncatedMass
 
 end
@@ -2523,7 +1749,6 @@ theorem coarse_weight_bound (k : ℕ) :
       ring
     _ ≤ _ := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ ratio hratio k) (by norm_num [r,p2])
 
-
 end PartialThetaWeights
 
 end
@@ -2553,7 +1778,7 @@ theorem fixed_cut_coeff {T : Series} (hF : IsFerrersFixedPoint T) {j n : ℕ} (h
   let U := cut n T
   have h : Agree j T U := cut_agree hjn
   have hx : coeff j (T*X*geom X) = coeff j (U*X*geom X) := by
-    have e := shifted_coeff (d:=1) (by decide) (agree_mul h (agree_refl j (geom X)))
+    have e := shifted_coeff (d:=1) (agree_mul h (agree_refl j (geom X)))
     simpa only [pow_one,mul_comm,mul_assoc,mul_left_comm] using e
   have hsub : range (j+1) ⊆ range (n+1) := by intro k hk; simp at hk ⊢; omega
   have htail : ∀ k ∈ range (n+1), k ∉ range (j+1) → coeff j (U^2*term U k) = 0 := by
@@ -2568,7 +1793,7 @@ theorem fixed_cut_coeff {T : Series} (hF : IsFerrersFixedPoint T) {j n : ℕ} (h
   apply sum_congr rfl
   intro k _
   rw [body_eq,body_eq]
-  exact shifted_coeff (by positivity) (agree_body h k)
+  exact shifted_coeff (agree_body h k) (by positivity)
 
 theorem fixed_bounded_prefix {T : Series} (hF : IsFerrersFixedPoint T) (r M : ℚ) (hM : 0 ≤ M)
     (step : ∀ n U, Nonneg U → (∑ j ∈ range n, coeff j U * r^j) ≤ M →
@@ -2592,7 +1817,6 @@ theorem fixed_bounded_prefix {T : Series} (hF : IsFerrersFixedPoint T) (r M : �
                 intro j hj
                 rw [← fixed_cut_coeff hF (show j≤n by simpa using hj)]
       _ ≤ M := step (n+1) (cut n T) (cut_nonnegative (fixed_point_nonneg hF) n) (cut_weight.le.trans ih)
-
 
 end PartialThetaTruncatedMass
 
@@ -2682,7 +1906,6 @@ theorem log_derivative_domination (T : PowerSeries ℚ) (ht : constantCoeff T = 
   have bound := signed_resolvent_bound S _ _ _ s0 hS pPos hs.1 hs.2 n
   simpa [S,show (2:PowerSeries ℚ)=1+1 by norm_num,sub_eq_add_neg,add_assoc] using bound
 
-
 end PartialThetaFormalMajorant
 
 end
@@ -2742,7 +1965,6 @@ theorem coefficient_tail {x : ℚ} (n : ℕ) (hn : 32 ≤ n)
   rw [hpow] at hv
   exact (mul_le_mul_of_nonneg_left hp (by positivity : (0:ℚ) ≤ n)).trans (by linarith)
 
-set_option maxRecDepth 100000 in
 private theorem FerrersToEnvelope_unsigned_table :
     ∀ j : Fin 32, 0 < j.val → FiniteEulerData.g j ≤ (4:ℤ)^(j.val-1) := by decide
 
@@ -2767,8 +1989,6 @@ theorem common_envelope (T : PowerSeries ℚ) (root : OMA.S_oeis_a206000.IsLeadi
       exact_mod_cast hi
   exact ⟨by simpa only [abs_of_nonneg (hg n)] using upper, (dom n).trans upper⟩
 
-
-
 end PartialThetaEnvelope
 
 end
@@ -2791,8 +2011,6 @@ theorem registered_envelope (T : PowerSeries ℚ) (root : OMA.S_oeis_a206000.IsL
   | zero => simp [coeff_zero_eq_constantCoeff_apply]
   | succ j =>
     exact (by norm_num : (0:ℚ) ≤ 1).trans (PartialThetaHeine.positive_reciprocal_coeff root j)
-
-
 
 end PartialThetaEnvelope
 
@@ -2858,7 +2076,6 @@ theorem large_term (n k : ℕ) (U : Series) (hu : Nonneg U) (hU : mass n U ≤ 2
       ring
     _ ≤ _ := coarse_weight_bound k
 
-
 end PartialThetaTruncatedMass
 
 end
@@ -2896,7 +2113,6 @@ theorem ferrers_step (n : ℕ) (U : Series) (hu : Nonneg U) (hU : mass n U ≤ 2
     (by norm_num [PartialThetaWeights.p2_eq] : 0 ≤ PartialThetaWeights.p2)
   linarith [PartialThetaWeights.mass_barrier,mass_one n,small_term n U hu hU]
 
-
 end PartialThetaTruncatedMass
 
 end
@@ -2920,7 +2136,6 @@ theorem fixed_point_coeff {T : Series} (hF : IsFerrersFixedPoint T) (n : ℕ) :
       (a := n) (by simp)
   exact h.trans (fixed_point_mass hF _)
 
-
 end PartialThetaTruncatedMass
 
 end
@@ -2940,13 +2155,11 @@ theorem common_from_native_root (T : PowerSeries ℚ) (root : OMA.S_oeis_a206000
   registered_envelope T root
     (PartialThetaTruncatedMass.fixed_point_coeff (PartialThetaHeine.leading_root_ferrers root)) n hn
 
-
 theorem a206000_H2 (T : PowerSeries ℚ) (root : OMA.S_oeis_a206000.IsLeadingRoot T)
     (n : ℕ) (hn : 0 < n) :
     let B := 2 - invOfUnit T 1
     |coeff n (invOfUnit B 1 * (X * derivative ℚ B))| ≤ (4:ℚ)^(n-1) :=
   (common_from_native_root T root n hn).2
-
 
 end PartialThetaEnvelope
 

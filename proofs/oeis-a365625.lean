@@ -1,4 +1,8 @@
 import OMAStatements.S_oeis_a365625
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 /-! David James Sycamore recorded the terminal pair, and Michael De Vlieger tabulated the
 sequence at https://oeis.org/A365625/b365625.txt. The original Lean proof in PR #67473 checked
@@ -197,9 +201,7 @@ private theorem spread_test {a : ℕ} (ha : a<2^10) (k m n : ℕ) (hn : n<10*k) 
     rw [hshift,Nat.testBit_two_pow_mul_add _ hsmall]
     by_cases h : n<10
     · simp only [h,if_true,Nat.div_eq_of_lt h,Nat.mod_eq_of_lt h]
-      rcases Nat.mod_two_eq_zero_or_one m with hm|hm
-      · simp [hm,Nat.testBit_eq_decide_div_mod_eq]
-      · simp [hm,Nat.testBit_eq_decide_div_mod_eq]
+      rcases Nat.mod_two_eq_zero_or_one m with hm|hm <;> simp [hm,Nat.testBit_eq_decide_div_mod_eq]
     · have hd : (n-10)/10+1=n/10 := by omega
       have hr : (n-10)%10=n%10 := by omega
       rw [if_neg h,ih (m/2) (n-10) (by omega),←Nat.testBit_add_one,hd,hr]
@@ -295,28 +297,6 @@ theorem bitMember_set (small : Nat) (large : List Nat) (y x : Nat) :
   · have ne : x≠y := by omega
     simp [wasUsed,hx,hy,ne]
   · simp [wasUsed,hx,hy]
-
-/-- A candidate selected by a sound minimal search is the OEIS next term. -/
-theorem step_next (a b : Nat) (tail : List Nat) (small : Nat) (large : List Nat)
-    (candidate : Nat) (seen : ∀ x, wasUsed small large x=true ↔ x∈b::a::tail)
-    (selected : wasUsed small large candidate=false ∧
-      ((digitSignature candidate &&& (digitSignature a ||| digitSignature b) == 0) ==
-        (digitSignature a &&& digitSignature b != 0))=true)
-    (first : ∀ x<candidate, wasUsed small large x=true ∨
-      ((digitSignature x &&& (digitSignature a ||| digitSignature b) == 0) ==
-        (digitSignature a &&& digitSignature b != 0))=false) :
-    next (b::a::tail)=candidate := by
-  apply next_eq_of_adm_min
-  · apply (adm_iff_rule ..).mpr
-    refine ⟨?_,selected.2⟩
-    intro h
-    have := (seen candidate).mpr h
-    simp [selected.1] at this
-  · intro x hx h
-    obtain ⟨fresh,fits⟩ := (adm_iff_rule ..).mp h
-    rcases first x hx with used|bad
-    · exact fresh ((seen x).mp used)
-    · simp [bad] at fits
 
 end DigitReplay
 
@@ -814,7 +794,6 @@ private def pointBits : Nat → Nat → Nat
   | 0, _ => 0
   | n+1, word => (1 <<< (word % 131072)) ||| pointBits n (word >>> 17)
 
-
 private def sparse1 : Nat := 0 ||| pointBits 3 0x640029e014d ||| (0x1fc001fd <<< 200) ||| (0x1f9 <<< 300) ||| (0xf <<< 444)
 
 private def sparse2 : Nat := sparse1 ||| pointBits 1 0x1ff ||| (0x64ad23dfa6001f701 <<< 301) ||| (0x3e7f9 <<< 401) ||| (0x701 <<< 440)
@@ -1309,544 +1288,273 @@ private def epoch : Nat → Replay
   | 134 => ⟨23674,18592,18593,((1 <<< 18593)-1) ||| sparse134,large134⟩
   | _ => ⟨0,1,2,3,[]⟩
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block0 : PLift (run 180 (epoch 0) = some (epoch 1)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block1 : PLift (run 180 (epoch 1) = some (epoch 2)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block2 : PLift (run 180 (epoch 2) = some (epoch 3)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block3 : PLift (run 180 (epoch 3) = some (epoch 4)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block4 : PLift (run 180 (epoch 4) = some (epoch 5)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block5 : PLift (run 180 (epoch 5) = some (epoch 6)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block6 : PLift (run 180 (epoch 6) = some (epoch 7)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block7 : PLift (run 180 (epoch 7) = some (epoch 8)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block8 : PLift (run 180 (epoch 8) = some (epoch 9)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block9 : PLift (run 180 (epoch 9) = some (epoch 10)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block10 : PLift (run 180 (epoch 10) = some (epoch 11)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block11 : PLift (run 180 (epoch 11) = some (epoch 12)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block12 : PLift (run 180 (epoch 12) = some (epoch 13)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block13 : PLift (run 180 (epoch 13) = some (epoch 14)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block14 : PLift (run 180 (epoch 14) = some (epoch 15)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block15 : PLift (run 180 (epoch 15) = some (epoch 16)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block16 : PLift (run 180 (epoch 16) = some (epoch 17)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block17 : PLift (run 180 (epoch 17) = some (epoch 18)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block18 : PLift (run 180 (epoch 18) = some (epoch 19)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block19 : PLift (run 180 (epoch 19) = some (epoch 20)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block20 : PLift (run 180 (epoch 20) = some (epoch 21)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block21 : PLift (run 180 (epoch 21) = some (epoch 22)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block22 : PLift (run 180 (epoch 22) = some (epoch 23)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block23 : PLift (run 180 (epoch 23) = some (epoch 24)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block24 : PLift (run 180 (epoch 24) = some (epoch 25)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block25 : PLift (run 180 (epoch 25) = some (epoch 26)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block26 : PLift (run 180 (epoch 26) = some (epoch 27)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block27 : PLift (run 180 (epoch 27) = some (epoch 28)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block28 : PLift (run 180 (epoch 28) = some (epoch 29)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block29 : PLift (run 180 (epoch 29) = some (epoch 30)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block30 : PLift (run 180 (epoch 30) = some (epoch 31)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block31 : PLift (run 180 (epoch 31) = some (epoch 32)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block32 : PLift (run 180 (epoch 32) = some (epoch 33)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block33 : PLift (run 180 (epoch 33) = some (epoch 34)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block34 : PLift (run 180 (epoch 34) = some (epoch 35)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block35 : PLift (run 180 (epoch 35) = some (epoch 36)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block36 : PLift (run 180 (epoch 36) = some (epoch 37)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block37 : PLift (run 180 (epoch 37) = some (epoch 38)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block38 : PLift (run 180 (epoch 38) = some (epoch 39)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block39 : PLift (run 180 (epoch 39) = some (epoch 40)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block40 : PLift (run 180 (epoch 40) = some (epoch 41)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block41 : PLift (run 180 (epoch 41) = some (epoch 42)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block42 : PLift (run 180 (epoch 42) = some (epoch 43)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block43 : PLift (run 180 (epoch 43) = some (epoch 44)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block44 : PLift (run 180 (epoch 44) = some (epoch 45)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block45 : PLift (run 180 (epoch 45) = some (epoch 46)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block46 : PLift (run 180 (epoch 46) = some (epoch 47)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block47 : PLift (run 180 (epoch 47) = some (epoch 48)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block48 : PLift (run 180 (epoch 48) = some (epoch 49)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block49 : PLift (run 180 (epoch 49) = some (epoch 50)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block50 : PLift (run 180 (epoch 50) = some (epoch 51)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block51 : PLift (run 180 (epoch 51) = some (epoch 52)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block52 : PLift (run 180 (epoch 52) = some (epoch 53)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block53 : PLift (run 180 (epoch 53) = some (epoch 54)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block54 : PLift (run 180 (epoch 54) = some (epoch 55)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block55 : PLift (run 180 (epoch 55) = some (epoch 56)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block56 : PLift (run 180 (epoch 56) = some (epoch 57)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block57 : PLift (run 180 (epoch 57) = some (epoch 58)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block58 : PLift (run 180 (epoch 58) = some (epoch 59)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block59 : PLift (run 180 (epoch 59) = some (epoch 60)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block60 : PLift (run 180 (epoch 60) = some (epoch 61)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block61 : PLift (run 180 (epoch 61) = some (epoch 62)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block62 : PLift (run 180 (epoch 62) = some (epoch 63)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block63 : PLift (run 180 (epoch 63) = some (epoch 64)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block64 : PLift (run 180 (epoch 64) = some (epoch 65)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block65 : PLift (run 180 (epoch 65) = some (epoch 66)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block66 : PLift (run 180 (epoch 66) = some (epoch 67)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block67 : PLift (run 180 (epoch 67) = some (epoch 68)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block68 : PLift (run 180 (epoch 68) = some (epoch 69)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block69 : PLift (run 180 (epoch 69) = some (epoch 70)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block70 : PLift (run 180 (epoch 70) = some (epoch 71)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block71 : PLift (run 180 (epoch 71) = some (epoch 72)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block72 : PLift (run 180 (epoch 72) = some (epoch 73)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block73 : PLift (run 180 (epoch 73) = some (epoch 74)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block74 : PLift (run 180 (epoch 74) = some (epoch 75)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block75 : PLift (run 180 (epoch 75) = some (epoch 76)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block76 : PLift (run 180 (epoch 76) = some (epoch 77)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block77 : PLift (run 180 (epoch 77) = some (epoch 78)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block78 : PLift (run 180 (epoch 78) = some (epoch 79)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block79 : PLift (run 180 (epoch 79) = some (epoch 80)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block80 : PLift (run 180 (epoch 80) = some (epoch 81)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block81 : PLift (run 180 (epoch 81) = some (epoch 82)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block82 : PLift (run 180 (epoch 82) = some (epoch 83)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block83 : PLift (run 180 (epoch 83) = some (epoch 84)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block84 : PLift (run 180 (epoch 84) = some (epoch 85)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block85 : PLift (run 180 (epoch 85) = some (epoch 86)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block86 : PLift (run 180 (epoch 86) = some (epoch 87)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block87 : PLift (run 180 (epoch 87) = some (epoch 88)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block88 : PLift (run 180 (epoch 88) = some (epoch 89)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block89 : PLift (run 180 (epoch 89) = some (epoch 90)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block90 : PLift (run 180 (epoch 90) = some (epoch 91)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block91 : PLift (run 180 (epoch 91) = some (epoch 92)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block92 : PLift (run 180 (epoch 92) = some (epoch 93)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block93 : PLift (run 180 (epoch 93) = some (epoch 94)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block94 : PLift (run 180 (epoch 94) = some (epoch 95)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block95 : PLift (run 180 (epoch 95) = some (epoch 96)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block96 : PLift (run 180 (epoch 96) = some (epoch 97)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block97 : PLift (run 180 (epoch 97) = some (epoch 98)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block98 : PLift (run 180 (epoch 98) = some (epoch 99)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block99 : PLift (run 180 (epoch 99) = some (epoch 100)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block100 : PLift (run 180 (epoch 100) = some (epoch 101)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block101 : PLift (run 180 (epoch 101) = some (epoch 102)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block102 : PLift (run 180 (epoch 102) = some (epoch 103)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block103 : PLift (run 180 (epoch 103) = some (epoch 104)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block104 : PLift (run 180 (epoch 104) = some (epoch 105)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block105 : PLift (run 180 (epoch 105) = some (epoch 106)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block106 : PLift (run 180 (epoch 106) = some (epoch 107)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block107 : PLift (run 180 (epoch 107) = some (epoch 108)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block108 : PLift (run 180 (epoch 108) = some (epoch 109)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block109 : PLift (run 180 (epoch 109) = some (epoch 110)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block110 : PLift (run 180 (epoch 110) = some (epoch 111)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block111 : PLift (run 180 (epoch 111) = some (epoch 112)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block112 : PLift (run 180 (epoch 112) = some (epoch 113)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block113 : PLift (run 180 (epoch 113) = some (epoch 114)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block114 : PLift (run 180 (epoch 114) = some (epoch 115)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block115 : PLift (run 180 (epoch 115) = some (epoch 116)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block116 : PLift (run 180 (epoch 116) = some (epoch 117)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block117 : PLift (run 180 (epoch 117) = some (epoch 118)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block118 : PLift (run 180 (epoch 118) = some (epoch 119)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block119 : PLift (run 180 (epoch 119) = some (epoch 120)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block120 : PLift (run 180 (epoch 120) = some (epoch 121)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block121 : PLift (run 180 (epoch 121) = some (epoch 122)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block122 : PLift (run 180 (epoch 122) = some (epoch 123)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block123 : PLift (run 180 (epoch 123) = some (epoch 124)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block124 : PLift (run 180 (epoch 124) = some (epoch 125)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block125 : PLift (run 180 (epoch 125) = some (epoch 126)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block126 : PLift (run 180 (epoch 126) = some (epoch 127)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block127 : PLift (run 180 (epoch 127) = some (epoch 128)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block128 : PLift (run 180 (epoch 128) = some (epoch 129)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block129 : PLift (run 180 (epoch 129) = some (epoch 130)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block130 : PLift (run 180 (epoch 130) = some (epoch 131)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block131 : PLift (run 180 (epoch 131) = some (epoch 132)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block132 : PLift (run 180 (epoch 132) = some (epoch 133)) := ⟨by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def block133 : PLift (run 100 (epoch 133) = some (epoch 134)) := ⟨by decide +kernel⟩
-
-
 
 private def records (i : Nat) : Nat → Prop
   | 0 => True
@@ -1860,14 +1568,12 @@ private theorem progress {n i K} (beg : SoundAt K (epoch i)) (ok : records i n) 
     obtain ⟨k, hk⟩ := ih (run_sound beg nextStep) rest
     exact ⟨k, by simpa only [Nat.add_assoc, Nat.add_comm 1 n] using hk⟩
 
-set_option maxRecDepth 20000 in
 private theorem allBlocks : records 0 134 :=
   ⟨block0.down, block1.down, block2.down, block3.down, block4.down, block5.down, block6.down, block7.down, block8.down, block9.down, block10.down, block11.down, block12.down, block13.down, block14.down, block15.down, block16.down, block17.down, block18.down, block19.down, block20.down, block21.down, block22.down, block23.down, block24.down, block25.down, block26.down, block27.down, block28.down, block29.down, block30.down, block31.down, block32.down, block33.down, block34.down, block35.down, block36.down, block37.down, block38.down, block39.down, block40.down, block41.down, block42.down, block43.down, block44.down, block45.down, block46.down, block47.down, block48.down, block49.down, block50.down, block51.down, block52.down, block53.down, block54.down, block55.down, block56.down, block57.down, block58.down, block59.down, block60.down, block61.down, block62.down, block63.down, block64.down, block65.down, block66.down, block67.down, block68.down, block69.down, block70.down, block71.down, block72.down, block73.down, block74.down, block75.down, block76.down, block77.down, block78.down, block79.down, block80.down, block81.down, block82.down, block83.down, block84.down, block85.down, block86.down, block87.down, block88.down, block89.down, block90.down, block91.down, block92.down, block93.down, block94.down, block95.down, block96.down, block97.down, block98.down, block99.down, block100.down, block101.down, block102.down, block103.down, block104.down, block105.down, block106.down, block107.down, block108.down, block109.down, block110.down, block111.down, block112.down, block113.down, block114.down, block115.down, block116.down, block117.down, block118.down, block119.down, block120.down, block121.down, block122.down, block123.down, block124.down, block125.down, block126.down, block127.down, block128.down, block129.down, block130.down, block131.down, block132.down, block133.down, trivial⟩
 
 theorem result : ∃ n : Nat, {k : Nat | OMA.S_oeis_a365625.Adm (OMA.S_oeis_a365625.terms n) k} = ∅ := by
   obtain ⟨k, hk⟩ := progress (i:=0) (n:=134) (K:=0) initial_sound allBlocks
   exact ⟨k, terminal_of_sound hk rfl rfl⟩
-
 
 end DigitReplay
 

@@ -1,4 +1,8 @@
 import OMAReductions.R_oeis_a000041_R1_H2_R3_H2_R1
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 /-!
 # Initial coverage by partition weights
@@ -9,7 +13,6 @@ table is checked in blocks using Euler's pentagonal recurrence. A finite
 divisibility check proves the chosen weights are minimal allowed weights.
 
 The first-block decomposition of compositions is adapted from the
-project's reduction `oeis-a000041.R1` by @ZenimXD. The proof uses its public
 identity between partition numbers and the signed composition sum.
 -/
 
@@ -1484,361 +1487,242 @@ private def nstep (n : ℕ) : ℤ :=
 
 section
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock0 : ∀ i : Fin 32,
     (pval (1+i.val) : ℤ) = nstep (1+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock1 : ∀ i : Fin 32,
     (pval (33+i.val) : ℤ) = nstep (33+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock2 : ∀ i : Fin 32,
     (pval (65+i.val) : ℤ) = nstep (65+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock3 : ∀ i : Fin 32,
     (pval (97+i.val) : ℤ) = nstep (97+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock4 : ∀ i : Fin 32,
     (pval (129+i.val) : ℤ) = nstep (129+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock5 : ∀ i : Fin 32,
     (pval (161+i.val) : ℤ) = nstep (161+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock6 : ∀ i : Fin 32,
     (pval (193+i.val) : ℤ) = nstep (193+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock7 : ∀ i : Fin 32,
     (pval (225+i.val) : ℤ) = nstep (225+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock8 : ∀ i : Fin 32,
     (pval (257+i.val) : ℤ) = nstep (257+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock9 : ∀ i : Fin 32,
     (pval (289+i.val) : ℤ) = nstep (289+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock10 : ∀ i : Fin 32,
     (pval (321+i.val) : ℤ) = nstep (321+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock11 : ∀ i : Fin 32,
     (pval (353+i.val) : ℤ) = nstep (353+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock12 : ∀ i : Fin 32,
     (pval (385+i.val) : ℤ) = nstep (385+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock13 : ∀ i : Fin 32,
     (pval (417+i.val) : ℤ) = nstep (417+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock14 : ∀ i : Fin 32,
     (pval (449+i.val) : ℤ) = nstep (449+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock15 : ∀ i : Fin 32,
     (pval (481+i.val) : ℤ) = nstep (481+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock16 : ∀ i : Fin 32,
     (pval (513+i.val) : ℤ) = nstep (513+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock17 : ∀ i : Fin 32,
     (pval (545+i.val) : ℤ) = nstep (545+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock18 : ∀ i : Fin 32,
     (pval (577+i.val) : ℤ) = nstep (577+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock19 : ∀ i : Fin 32,
     (pval (609+i.val) : ℤ) = nstep (609+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock20 : ∀ i : Fin 32,
     (pval (641+i.val) : ℤ) = nstep (641+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock21 : ∀ i : Fin 32,
     (pval (673+i.val) : ℤ) = nstep (673+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock22 : ∀ i : Fin 32,
     (pval (705+i.val) : ℤ) = nstep (705+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock23 : ∀ i : Fin 32,
     (pval (737+i.val) : ℤ) = nstep (737+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock24 : ∀ i : Fin 32,
     (pval (769+i.val) : ℤ) = nstep (769+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock25 : ∀ i : Fin 32,
     (pval (801+i.val) : ℤ) = nstep (801+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock26 : ∀ i : Fin 32,
     (pval (833+i.val) : ℤ) = nstep (833+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock27 : ∀ i : Fin 32,
     (pval (865+i.val) : ℤ) = nstep (865+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock28 : ∀ i : Fin 32,
     (pval (897+i.val) : ℤ) = nstep (897+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock29 : ∀ i : Fin 32,
     (pval (929+i.val) : ℤ) = nstep (929+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock30 : ∀ i : Fin 32,
     (pval (961+i.val) : ℤ) = nstep (961+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock31 : ∀ i : Fin 32,
     (pval (993+i.val) : ℤ) = nstep (993+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock32 : ∀ i : Fin 32,
     (pval (1025+i.val) : ℤ) = nstep (1025+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock33 : ∀ i : Fin 32,
     (pval (1057+i.val) : ℤ) = nstep (1057+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock34 : ∀ i : Fin 32,
     (pval (1089+i.val) : ℤ) = nstep (1089+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock35 : ∀ i : Fin 32,
     (pval (1121+i.val) : ℤ) = nstep (1121+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock36 : ∀ i : Fin 32,
     (pval (1153+i.val) : ℤ) = nstep (1153+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock37 : ∀ i : Fin 32,
     (pval (1185+i.val) : ℤ) = nstep (1185+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock38 : ∀ i : Fin 32,
     (pval (1217+i.val) : ℤ) = nstep (1217+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock39 : ∀ i : Fin 32,
     (pval (1249+i.val) : ℤ) = nstep (1249+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock40 : ∀ i : Fin 32,
     (pval (1281+i.val) : ℤ) = nstep (1281+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock41 : ∀ i : Fin 32,
     (pval (1313+i.val) : ℤ) = nstep (1313+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock42 : ∀ i : Fin 32,
     (pval (1345+i.val) : ℤ) = nstep (1345+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock43 : ∀ i : Fin 32,
     (pval (1377+i.val) : ℤ) = nstep (1377+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock44 : ∀ i : Fin 32,
     (pval (1409+i.val) : ℤ) = nstep (1409+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock45 : ∀ i : Fin 32,
     (pval (1441+i.val) : ℤ) = nstep (1441+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock46 : ∀ i : Fin 32,
     (pval (1473+i.val) : ℤ) = nstep (1473+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock47 : ∀ i : Fin 32,
     (pval (1505+i.val) : ℤ) = nstep (1505+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock48 : ∀ i : Fin 32,
     (pval (1537+i.val) : ℤ) = nstep (1537+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock49 : ∀ i : Fin 32,
     (pval (1569+i.val) : ℤ) = nstep (1569+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock50 : ∀ i : Fin 32,
     (pval (1601+i.val) : ℤ) = nstep (1601+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock51 : ∀ i : Fin 32,
     (pval (1633+i.val) : ℤ) = nstep (1633+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock52 : ∀ i : Fin 32,
     (pval (1665+i.val) : ℤ) = nstep (1665+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock53 : ∀ i : Fin 32,
     (pval (1697+i.val) : ℤ) = nstep (1697+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock54 : ∀ i : Fin 32,
     (pval (1729+i.val) : ℤ) = nstep (1729+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock55 : ∀ i : Fin 32,
     (pval (1761+i.val) : ℤ) = nstep (1761+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock56 : ∀ i : Fin 32,
     (pval (1793+i.val) : ℤ) = nstep (1793+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock57 : ∀ i : Fin 32,
     (pval (1825+i.val) : ℤ) = nstep (1825+i.val) := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedBlock58 : ∀ i : Fin 21,
     (pval (1857+i.val) : ℤ) = nstep (1857+i.val) := by
   decide +kernel
 
-set_option maxHeartbeats 2000000 in
 private theorem checkedFullBlock (b : Fin 58) (i : Fin 32) :
     (pval (32*b.val+1+i.val) : ℤ) = nstep (32*b.val+1+i.val) := by
   fin_cases b
@@ -1917,104 +1801,65 @@ private def passesDivisorTest (v : ℕ) : Bool :=
     let d := pval i + 2
     decide (d < v → (2^128 ≤ d ∨ 1 < d.gcd 4296227845) → ¬ d ∣ v)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedWitness0 : passesDivisorTest 670936617389064931646215631627734512062 = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedWitness1 : passesDivisorTest 1329461690763193888825263136701886891119 = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedWitness2 : passesDivisorTest 2538866050967394665741511337736337646824 = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedWitness3 : passesDivisorTest 5147735798526653777473353718656776051937 = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedWitness4 : passesDivisorTest 10061056976799496323982724378320247274072 = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedWitness5 : passesDivisorTest 20206053286156727802917377116665528100454 = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedWitness6 : passesDivisorTest 40389277557338916599575631087245664105781 = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedWitness7 : passesDivisorTest 80359800780661049649804576562965921695477 = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedWitness8 : passesDivisorTest 154308961563716222079735293780517268790664 = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedWitness9 : passesDivisorTest 313839749587822198745641666552447374489323 = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedWitness10 : passesDivisorTest 616141647286498628873307956507246249662414 = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedWitness11 : passesDivisorTest 1168426628854604371943988173648061076656358 = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedWitness12 : passesDivisorTest 2344679873050131347512524469147852330603292 = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedWitness13 : passesDivisorTest 4545515705795050750500358651870382988186316 = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedWitness14 : passesDivisorTest 9042176281031049610986292577509011838783247 = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedWitness15 : passesDivisorTest 17909319807547825412134603270711842061393359 = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedWitness16 : passesDivisorTest 35321320878433937019039707727760782467717787 = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedWitness17 : passesDivisorTest 71430808578980422724679205565325409535341537 = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checkedWitness18 : passesDivisorTest 139692164468205234207238255169848532611147559 = true := by
   decide +kernel
 
 end
 
--- Adapted from @ZenimXD's reduction oeis-a000041.R1 on lefttosolve2/open-math-agents.
 -- The first-block decomposition converts the public composition identity into a recurrence.
 private theorem composition_pentagonal_zero :
     (∑ c : Composition 0, (c.blocks.map OMA.S_oeis_a000041.signedPentagonal).prod) = 1 := by
