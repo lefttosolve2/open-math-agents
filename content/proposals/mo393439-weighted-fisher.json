@@ -1,0 +1,11 @@
+{
+  "id": "mo393439-weighted-fisher",
+  "title": "Weighted Fisher information decreases under uniform redistribution",
+  "statement": "Let $f$ be a smooth nonnegative probability density supported on $[0,\\infty)$ with unit mean. Put $\\rho(x)=\\int_x^\\infty (f*f)(z)/z\\,dz$ for $x>0$ and $J(g)=\\int_0^\\infty x(g'(x))^2/g(x)\\,dx$. The conjecture is $J(\\rho)\\le J(f)$. At zeros of a nonnegative differentiable density, the derivative vanishes and the quotient contributes zero.",
+  "why_open": "The original conjecture explicitly assumes smoothness. The public discussion suggests a uniform density with jump discontinuities. The stated smooth-density inequality has no posted proof.",
+  "references": ["https://mathoverflow.net/questions/393439"],
+  "fields": ["Analysis", "Probability"],
+  "authors": ["Fei Cao"],
+  "year": 2021,
+  "proposer": "JJYYY-JJY"
+}
