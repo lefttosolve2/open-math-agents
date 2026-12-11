@@ -1,0 +1,18 @@
+{
+  "id": "mse4764813-parking-eligible-states",
+  "title": "Maximum distinct states with given eligibility in the car parking process",
+  "statement": "Initially park $n$ cars in spaces $1,\\ldots,n$ of a line of $2n$ spaces. At each step any subset of the eligible cars may advance one space simultaneously, where eligibility means that the next space exists and is empty before the step. The run ends when the cars occupy $n+1,\\ldots,2n$. For every $1\\le i\\le n$, is the maximum possible number of distinct configurations in a run with exactly $i$ eligible cars equal to $2i(n-i)+1$?",
+  "why_open": "The post conjectures the stated count as an interpretation of the exponents in its denominator conjecture. No answer to the source post resolves this configuration-count conjecture.",
+  "references": [
+    "https://math.stackexchange.com/questions/4764813"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Probability"
+  ],
+  "authors": [
+    "dieroller"
+  ],
+  "year": 2023,
+  "proposer": "JJYYY-JJY"
+}
