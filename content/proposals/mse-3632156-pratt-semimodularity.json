@@ -1,0 +1,18 @@
+{
+  "id": "mse-3632156-pratt-semimodularity",
+  "title": "Upper semimodularity of the prime-subtraction order",
+  "statement": "Order the positive integers by the transitive closure of the covers $n-n/p\\lessdot n$ for prime divisors $p$ of $n$. Is this order upper semimodular? In particular, whenever two distinct elements cover their meet, must their join cover both elements?",
+  "why_open": "The original post explicitly asks about upper semimodularity. Its answer addresses the lattice question, and the notes cited in the thread do not give a resolution of the upper semimodularity question.",
+  "references": [
+    "https://math.stackexchange.com/questions/3632156/does-a-graded-poset-on-mathbbn-0-generated-from-subtracting-factors-defi"
+  ],
+  "fields": [
+    "Order & Lattices",
+    "Number Theory"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "year": 2020,
+  "proposer": "JJYYY-JJY"
+}
