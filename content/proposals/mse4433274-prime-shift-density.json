@@ -1,0 +1,17 @@
+{
+  "id": "mse4433274-prime-shift-density",
+  "title": "A limiting ratio for the prime-index shift",
+  "statement": "Write the primes in increasing order as $p_0,p_1,\\ldots$. Define $f(1)=1$ and obtain $f(n)$ by replacing each prime factor $p_i$ of $n$ with $p_{i+1}$, preserving its multiplicity. Let $a_N$ count the integers $n$ from $1$ through $N$ for which $n/f(n)>1/2$. Does $a_N/(N-a_N)$ converge to a finite real limit as $N\\to\\infty$?",
+  "why_open": "The update to the original post conjectures that the ratio has a limit. The linked discussion establishes a limit for the arithmetic mean of the terms. The threshold count defining the ratio asks for a distributional result.",
+  "references": [
+    "https://math.stackexchange.com/questions/4433274/why-does-e-pi-or-1-2-arise-in-this-limit"
+  ],
+  "fields": [
+    "Number Theory"
+  ],
+  "authors": [
+    "Trevor"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2022
+}
