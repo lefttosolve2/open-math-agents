@@ -1,0 +1,19 @@
+{
+  "id": "mse5134537-factorization-square-count",
+  "title": "Does the alternating cosine sum of ordered factorizations count squares?",
+  "statement": "Let $c_j(n)$ count ordered factorizations of $n$ into $j$ factors at least $2$, allowing the empty product for $n=1$. Set $s_1(n)=1$ and $s_j(n)=(-1)^{c_j(n)}$ for $j\\ne1$. For each $k\\ge1$ take any even cutoff $2L$ with $2^{2L+1}>k$. Does $\\sum_{n=1}^k\\bigl(\\left|-2+\\sum_{j=0}^{2L}(-1)^j s_j(n)\\right|-1\\bigr)=2\\lfloor\\sqrt{k}\\rfloor$? This is the cumulative subtraction used in the source's program.",
+  "why_open": "The source conjectures a square-count identity and supplies a plot through 127. It has no answers or comments giving a proof or a counterexample.",
+  "references": [
+    "https://math.stackexchange.com/questions/5134537"
+  ],
+  "fields": [
+    "Number Theory",
+    "Combinatorics",
+    "Sequences & Series"
+  ],
+  "authors": [
+    "Mats Granvik"
+  ],
+  "year": 2026,
+  "proposer": "JJYYY-JJY"
+}
