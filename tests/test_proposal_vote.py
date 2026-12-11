@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/proposal_vote.py against a mocked GitHub API: the listing (every open proposal, write-up and physics proposal,
+"""tools/proposal_vote.py against a mocked GitHub API: the listing (every open proposal and write-up,
 all pages) and who may vote (qualifies(), shared with the review tallies). No network.
 Run: python3 -I tests/test_proposal_vote.py"""
 import datetime as dt
@@ -12,7 +12,6 @@ from pathlib import Path
 from unittest import mock
 
 os.environ.setdefault("REPO", "o/r")
-os.environ["PHYSICS_PROPOSALS"] = "1"
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import proposal_vote as pv  # noqa: E402
 
@@ -61,9 +60,9 @@ class OpenPrs(unittest.TestCase):
         self.assertEqual(len(fake.calls), 2)
 
     def test_failed_page_is_retried(self):
-        fake = FakeSearch({"physics proposal": [pr(1, "Physics proposal: x")]}, fail={("physics proposal", 1): 2})
+        fake = FakeSearch({"write-up": [pr(1, "Write-up: x")]}, fail={("write-up", 1): 2})
         with mock.patch.object(pv, "api", fake):
-            self.assertEqual([i["number"] for i in pv.open_prs("physics proposal")], [1])
+            self.assertEqual([i["number"] for i in pv.open_prs("write-up")], [1])
 
     def test_page_failing_three_times_keeps_what_was_read(self):
         rows = [pr(n, f"Problem proposal: p{n}") for n in range(150)]
@@ -75,7 +74,7 @@ class OpenPrs(unittest.TestCase):
         fake = FakeSearch({
             "problem proposal": [pr(n, f"Problem proposal: p{n}") for n in range(1, 121)] + [pr(999, "Re: problem proposal")],
             "write-up": [pr(500, "Write-up: w")],
-            "physics proposal": [pr(n, f"Physics proposal: q{n}") for n in range(600, 660)],
+            "physics proposal": [pr(n, f"Physics proposal: q{n}") for n in range(600, 660)],  # no longer voted on
         })
         done = []
         with mock.patch.object(pv, "api", fake), mock.patch.object(pv, "process", lambda n, kind: done.append((n, kind))):
@@ -86,7 +85,7 @@ class OpenPrs(unittest.TestCase):
         self.assertEqual(len(kinds["proposal"]), 120)  # title prefix filter drops #999
         self.assertNotIn(999, kinds["proposal"])
         self.assertEqual(kinds["writeup"], [500])
-        self.assertEqual(len(kinds["physics"]), 60)
+        self.assertNotIn("physics", kinds)  # the physics catalogue is curated by the maintainers, no vote
 
 
 def day(n, hour=12):
@@ -203,7 +202,7 @@ class Qualifies(unittest.TestCase):
         def broken(path, *a, **k):
             raise RuntimeError("502")
         ok, why = self.check(broken)
-        self.assertIsNone(ok)
+        self.assertFalse(ok)
         self.assertIn("lookup failed", why)
 
     def test_rule_text_names_every_way_to_vote(self):
@@ -256,6 +255,62 @@ class Qualifies(unittest.TestCase):
         with mock.patch.object(pv, "MIN_MERGED_DAYS", 2), mock.patch.object(pv, "MIN_FIRST_MERGE_DAYS", 3):
             self.assertEqual(self.check(FakeVoter(merges=[day(5), day(3)])), (True, "contributor"))
             self.assertFalse(self.check(FakeVoter(merges=[day(2), day(1)]))[0])
+
+
+class ProposalEligibility(unittest.TestCase):
+    def fixture(self, kind, state, revision="head"):
+        root = f"repos/{pv.REPO}"
+        path = "content/proposals/demo.json" if kind == "proposal" else "content/papers/demo.md"
+        label = pv.LABEL if kind == "proposal" else "writeup"
+        reviews = [{"user": {"login": name}, "state": "APPROVED", "commit_id": "head"} for name in ("a", "b", "c")]
+        reviews.append({"user": {"login": "pending"}, "state": state, "commit_id": revision})
+        reads = {
+            f"{root}/pulls/9": {"state": "open", "user": {"login": "owner"}, "head": {"sha": "head"},
+                               "labels": [{"name": label}], "created_at": "2020-01-01T00:00:00Z"},
+            f"{root}/pulls/9/files?per_page=10": [{"filename": path, "sha": "file", "status": "added"}],
+            f"{root}/git/blobs/file": {"content": "e30="},
+            f"{root}/pulls/9/reviews?per_page=100": reviews,
+        }
+        def api(path, method="GET", fields=None, paginate=False):
+            if method == "PUT":
+                return {"merged": True}
+            return reads[path]
+
+        def qualifies(login, strict=True):
+            if login == "pending":
+                return False, "lookup failed (HTTP 502)"
+            return True, "trusted reviewer"
+
+        patches = (mock.patch.object(pv, "api", side_effect=api), mock.patch.object(pv, "tally_comment"),
+                   mock.patch.object(pv, "qualifies", side_effect=qualifies),
+                   mock.patch.object(pv, "DRY", False), mock.patch.object(pv, "APPROVALS", 3),
+                   mock.patch.object(pv.proposal_check, "check", return_value=[]),
+                   mock.patch.object(pv.proposal_check, "known_catalogue", return_value=set()),
+                   mock.patch.object(pv.writeup_check, "check", return_value=[]),
+                   mock.patch.object(pv.writeup_check, "confirmed_results", return_value=set()))
+        for patch in patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def test_unreadable_objector_blocks_merge_and_tally(self):
+        self.fixture("proposal", "CHANGES_REQUESTED", "earlier")
+        with self.assertRaisesRegex(RuntimeError, "retry"):
+            pv.process(9)
+        pv.tally_comment.assert_not_called()
+        self.assertFalse(any(call.args[1:2] == ("PUT",) for call in pv.api.call_args_list))
+
+    def test_unreadable_writeup_approval_preserves_tally(self):
+        self.fixture("writeup", "APPROVED")
+        with self.assertRaisesRegex(RuntimeError, "retry"):
+            pv.process(9, "writeup")
+        pv.tally_comment.assert_not_called()
+
+    def test_dismissal_and_obsolete_approval_need_no_eligibility_lookup(self):
+        for state in ("DISMISSED", "APPROVED"):
+            with self.subTest(state=state):
+                self.fixture("proposal", state, "earlier")
+                self.assertTrue(pv.process(9))
+                self.assertTrue(all(c.args[0] != "pending" for c in pv.qualifies.call_args_list))
 
 
 if __name__ == "__main__":

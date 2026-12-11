@@ -436,11 +436,11 @@ def process(issue, ids, reviewed):
             continue
         # an /object needs only the lighter rule: a stricter rule must not let a contested report through
         ok, why = pv.qualifies(login, strict=cmd == "/confirm")
-        if ok is None:
-            # Leave the published tally and saved vote counts at the last complete read.
-            print(f"#{num}: could not verify @{login}: {why}; retry later")
-            return "retry"
         if not ok:
+            if why.startswith("lookup failed ("):
+                # Retry before publishing a partial tally or recording over an unreadable objection.
+                print(f"#{num}: @{login} {why}, retry later")
+                return "retry"
             ignored.append(f"@{login} ({why})")
         elif cmd == "/confirm":
             confirms.append(login)
