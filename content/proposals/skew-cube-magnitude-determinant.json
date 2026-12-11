@@ -1,0 +1,20 @@
+{
+  "id": "skew-cube-magnitude-determinant",
+  "title": "Kališnik–Lešnik's skew cube determinant conjecture",
+  "statement": "Let F be a nonempty finite subset of ℓ₁^N for which every coordinate projection is injective. Let V_r be the vertices of the axis-aligned cubes of radius r about the points of F. Let Z(V_r) have entry exp(−dist₁(x,y)) at x,y, and set k=2^(N−1)N|F|. Conjecture 6.3 asserts that det Z(V_r) = 4^k r^k + O(r^(k+1)) as r tends to zero from the right.",
+  "why_open": "Conjecture 6.3 records a leading-term pattern from experiments. A triangular factorization on the line gives an exact counterexample with F={0,1}. A tensor-product basis change in all dimensions supplies the corrected coefficient 4^k det Z(F).",
+  "references": [
+    "https://arxiv.org/html/2603.04271v2#S6",
+    "https://arxiv.org/abs/2603.04271v2"
+  ],
+  "fields": [
+    "Geometry",
+    "Linear Algebra"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Sara Kališnik",
+    "Davorin Lešnik"
+  ],
+  "year": 2026
+}
