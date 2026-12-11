@@ -1,0 +1,21 @@
+{
+  "id": "mo476966-entropy-majorization",
+  "title": "Does a probability vector majorize its normalized entropy vector?",
+  "statement": "Let $p=(p_1,\\ldots,p_n)$ be a finite probability vector with Shannon entropy $H(p)=-\\sum_i p_i\\log p_i>0$, using $0\\log0=0$. Define $q_i=-p_i\\log p_i/H(p)$. Is $q$ majorized by $p$? Equivalently, does $\\sum_i g(q_i)\\le\\sum_i g(p_i)$ hold for every continuous convex function $g$ on $[0,1]$?",
+  "why_open": "The author posed the full conjecture on Math Stack Exchange and cross-posted it to MathOverflow. The accepted MathOverflow argument reduces the general case to an inequality supported by numerics. The other answer analyzes that inequality but leaves a numerical step. No complete rigorous proof was located.",
+  "references": [
+    "https://math.stackexchange.com/questions/4954483",
+    "https://mathoverflow.net/questions/476966",
+    "https://mathoverflow.net/a/477014"
+  ],
+  "fields": [
+    "Probability",
+    "Information & Communication",
+    "Analysis"
+  ],
+  "authors": [
+    "Amir"
+  ],
+  "year": 2024,
+  "proposer": "JJYYY-JJY"
+}
