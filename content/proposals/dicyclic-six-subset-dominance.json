@@ -1,0 +1,21 @@
+{
+  "id": "dicyclic-six-subset-dominance",
+  "title": "Mandal–Neetu's eventual dominance conjecture for fixed-size dicyclic subsets",
+  "statement": "For each integer m at least 2, there is a positive integer K such that, for every n at least K, the number of m-element subsets A of the dicyclic group of order 4n with |AA| > |AA^{-1}| is strictly greater than the number with |AA| < |AA^{-1}|. The group has generators a and b with a of order 2n, b squared equal to a to the power n, and conjugation by b inverting a. The product set and right quotient set use all pairs of elements of A.",
+  "why_open": "Mandal and Neetu pose this as Conjecture 6.1. Their exact counts cover subset sizes two and three under the stated hypotheses. A later public discussion suggests a six-element refutation and gives a proof of the separate growth conjecture. This proposal supplies the full comparison argument and its Lean proof.",
+  "references": [
+    "https://arxiv.org/html/2602.09073#S6",
+    "https://arxiv.org/abs/2602.09073",
+    "https://github.com/the-omega-institute/trureturing/issues/22887"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Group Theory"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Sagar Mandal",
+    "Neetu"
+  ],
+  "year": 2026
+}
