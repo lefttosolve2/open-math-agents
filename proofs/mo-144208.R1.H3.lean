@@ -1,73 +1,39 @@
 import OMAReductions.R_mo_144208_R1
 
-private lemma three_pow_mod_eight (n : ℕ) : 3 ^ n % 8 = 1 ∨ 3 ^ n % 8 = 3 := by
-  induction n with
-  | zero => exact Or.inl rfl
-  | succ n ih =>
-    rw [pow_succ, Nat.mul_mod]
-    rcases ih with h | h <;> rw [h] <;> decide
-
-private lemma tail_lt_four_pow {a : ℕ} (ha : 2 ≤ a) : 1 + 2 ^ a + 3 ^ a < 4 ^ a := by
-  induction a, ha using Nat.le_induction with
-  | base => decide
-  | succ k _ ih =>
-    rw [pow_succ, pow_succ, pow_succ]
-    omega
-
 theorem OMA.solution : OMA.R_mo_144208_R1.H3 := by
   intro a b c ha hb hc heq
   rcases lt_or_ge b 3 with hb3 | hb3
-  · have hb2 : b = 2 := by omega
-    subst hb2
+  · obtain rfl : b = 2 := by omega
     rcases lt_or_ge a 2 with ha2 | ha2
-    · have ha1 : a = 1 := by omega
-      subst ha1
+    · obtain rfl : a = 1 := by omega
       rcases lt_or_ge c 4 with hc4 | hc4
-      · have hc3 : c = 3 := by omega
-        subst hc3
+      · obtain rfl : c = 3 := by omega
         rfl
-      · have h256 : 256 ≤ 1 + 2 ^ c + 3 ^ c + 4 ^ c :=
-          (show 256 ≤ 4 ^ 4 by decide).trans
-            ((Nat.pow_le_pow_right (by decide) hc4).trans
-              (Nat.le_add_left (4 ^ c) (1 + 2 ^ c + 3 ^ c)))
-        rw [← heq] at h256
-        exact absurd h256 (by decide)
-    · have hlt : 1 + 2 ^ a + 3 ^ a + 4 ^ a < 2 * 4 ^ a := by
-        have := tail_lt_four_pow ha2
-        omega
-      have hsq : (1 + 2 ^ a + 3 ^ a + 4 ^ a) ^ 2 < 4 ^ (2 * a + 1) := by
-        calc (1 + 2 ^ a + 3 ^ a + 4 ^ a) ^ 2
-            < (2 * 4 ^ a) ^ 2 := Nat.pow_lt_pow_left hlt (by decide)
-          _ = 4 * (4 ^ a) ^ 2 := by ring
-          _ = 4 * 4 ^ (a * 2) := by rw [← pow_mul]
-          _ = 4 ^ (2 * a + 1) := by rw [mul_comm a 2, pow_succ']
-      have hc' : 2 * a + 1 ≤ c := by omega
-      have h4c : 4 ^ (2 * a + 1) ≤ 1 + 2 ^ c + 3 ^ c + 4 ^ c :=
-        (Nat.pow_le_pow_right (by decide) hc').trans
-          (Nat.le_add_left (4 ^ c) (1 + 2 ^ c + 3 ^ c))
-      exact absurd heq (lt_of_lt_of_le hsq h4c).ne
+      · have : 4 ^ 4 ≤ 4 ^ c := Nat.pow_le_pow_right (by decide) hc4
+        norm_num at this heq
+        linarith [Nat.le_add_left (4 ^ c) (1 + 2 ^ c + 3 ^ c)]
+    · have h1 : ∀ n ≥ 2, 1 + 2 ^ n + 3 ^ n < 4 ^ n := fun n hn => by
+        induction n, hn using Nat.le_induction with
+        | base => decide
+        | succ k _ ih => rw [pow_succ, pow_succ, pow_succ]; omega
+      have h2 : (1 + 2 ^ a + 3 ^ a + 4 ^ a) ^ 2 < (2 * 4 ^ a) ^ 2 :=
+        Nat.pow_lt_pow_left (by have := h1 a ha2; omega) (by decide)
+      have h3 : (2 * 4 ^ a) ^ 2 = 4 ^ (2 * a + 1) := by rw [pow_succ 4, pow_mul']; ring
+      have h4 : 4 ^ (2 * a + 1) ≤ 4 ^ c := Nat.pow_le_pow_right (by decide) (by omega)
+      linarith [Nat.le_add_left (4 ^ c) (1 + 2 ^ c + 3 ^ c)]
   · exfalso
-    have hc3 : 3 ≤ c := by
-      have : 1 * 3 ≤ a * b := Nat.mul_le_mul ha hb3
+    obtain ⟨a, rfl⟩ := Nat.exists_eq_add_of_le' ha
+    obtain ⟨b, rfl⟩ := Nat.exists_eq_add_of_le' hb3
+    obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_le' (show 3 ≤ c by nlinarith)
+    have h2 : 2 ∣ 1 + 2 ^ (a + 1) + 3 ^ (a + 1) + 4 ^ (a + 1) :=
+      Nat.dvd_of_mod_eq_zero (by simp [pow_succ, Nat.add_mod, Nat.mul_mod, Nat.pow_mod])
+    have h8 : 8 ∣ 1 + 2 ^ (c + 3) + 3 ^ (c + 3) + 4 ^ (c + 3) :=
+      heq ▸ (by rw [pow_add]; exact dvd_mul_of_dvd_right (pow_dvd_pow_of_dvd h2 3) _)
+    have hmod : (1 + 3 ^ (c + 3)) % 8 = 0 := by
+      have : 1 + 2 ^ (c + 3) + 3 ^ (c + 3) + 4 ^ (c + 3) =
+          1 + 3 ^ (c + 3) + 8 * (2 ^ c + 8 * 4 ^ c) := by ring
       omega
-    have hS2 : (1 + 2 ^ a + 3 ^ a + 4 ^ a) % 2 = 0 := by
-      obtain ⟨k, rfl⟩ : ∃ k, a = k + 1 := ⟨a - 1, by omega⟩
-      have hsplit : 1 + 2 ^ (k + 1) + 3 ^ (k + 1) + 4 ^ (k + 1) =
-          (1 + 3 ^ (k + 1)) + 2 * (2 ^ k + 2 * 4 ^ k) := by ring
-      rw [hsplit]
-      rcases three_pow_mod_eight (k + 1) with h3 | h3 <;> omega
-    obtain ⟨m, hm⟩ : ∃ m, 1 + 2 ^ a + 3 ^ a + 4 ^ a = 2 * m :=
-      ⟨(1 + 2 ^ a + 3 ^ a + 4 ^ a) / 2, by omega⟩
-    have hlhs : (1 + 2 ^ a + 3 ^ a + 4 ^ a) ^ b % 8 = 0 := by
-      obtain ⟨d, rfl⟩ : ∃ d, b = d + 3 := ⟨b - 3, by omega⟩
-      have h8 : (2 * m) ^ (d + 3) = 8 * (m ^ 3 * (2 * m) ^ d) := by ring
-      rw [hm, h8]
-      omega
-    have hrhs : (1 + 2 ^ c + 3 ^ c + 4 ^ c) % 8 ≠ 0 := by
-      obtain ⟨e, rfl⟩ : ∃ e, c = e + 3 := ⟨c - 3, by omega⟩
-      have hsplit : 1 + 2 ^ (e + 3) + 3 ^ (e + 3) + 4 ^ (e + 3) =
-          (1 + 3 ^ (e + 3)) + 8 * (2 ^ e + 8 * 4 ^ e) := by ring
-      rw [hsplit]
-      rcases three_pow_mod_eight (e + 3) with h3 | h3 <;> omega
-    rw [heq] at hlhs
-    exact hrhs hlhs
+    have hdiv := Nat.div_add_mod (c + 3) 2
+    rcases Nat.mod_two_eq_zero_or_one (c + 3) with h | h <;>
+    · rw [← hdiv, h, pow_add, pow_mul, Nat.add_mod, Nat.mul_mod, Nat.pow_mod] at hmod
+      norm_num at hmod
