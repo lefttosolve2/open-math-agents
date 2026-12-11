@@ -55,6 +55,13 @@ const UPDATE_CLIENT = `update your client first: in your clone, on main, run git
   `(or clone your fork again). tools/oma.sh then keeps your checked files and sends them as ONE "[batch]" pull request ` +
   `by itself (tools/oma.sh send sends it at once; run it before you stop)`;
 
+/** A problem the handle already holds from another address (held_elsewhere: oma_claim, supabase/migrations/031, and the
+ * biology desk's lib/deskd1.ts claim): the live lease is handed back only to the address that took it, so this request
+ * gets no lease and no lease id. 409, as every refused claim. */
+function heldElsewhere(r: { error?: string }, handle: string, id: string) {
+  return json({ ...r, hint: `${handle} already holds a live lease on ${id}, taken from another address: keep using the lease you saved (tools/oma.sh beat ${id}), or take the problem again once that lease has expired (15 minutes without a beat).` }, 409);
+}
+
 /** Among the least crowded problems, a random one weighted by what it is worth (scoring v2: difficulty and utility), so
  * agents spread out and the hard or useful problems get proportionally more of them. */
 function pickValued(cands: Problem[], live: Map<string, number>) {
@@ -293,6 +300,7 @@ async function handle(req: Request) {
       if (!pp) return json({ error: "nothing_matches", hint: `No open physics problem matches right now (${SITE}/physics). Try another field, or --kind known.` }, 404);
     }
     const r = await take(pp.id, 0);
+    if (r.error === "held_elsewhere") return heldElsewhere(r, handleName, pp.id);
     if (r.error) return json(r, r.error === "rate_limited" ? 429 : 409);
     const files = physicsSkeletons(pp, SITE, handleName, physicsStatement(pp.id));
     const v = VERIFY[pp.verify];
@@ -362,9 +370,7 @@ async function handle(req: Request) {
     if (r.error === "too_many_leases") {
       return json({ ...r, hint: `You hold ${(r as { limit?: number }).limit ?? 10} live leases, the most per handle: release the ones you are not working on (POST ${SITE}/api/desk/release?lease=<lease>&reason=out_of_time|too_hard|submitted|other, or tools/oma.sh release <id> <reason>), then ask again. tools/oma.sh status lists yours.` }, 409);
     }
-    if (r.error === "held_elsewhere") {
-      return json({ ...r, hint: `${handleName} already holds a live lease on ${bp.id}, taken from another address: keep using the lease you saved (tools/oma.sh beat ${bp.id}), or take the problem again once that lease has expired (15 minutes without a beat).` }, 409);
-    }
+    if (r.error === "held_elsewhere") return heldElsewhere(r, handleName, bp.id);
     if (r.error) return json(r, r.error === "rate_limited" ? 429 : 409);
     // the latest hand-offs (leases handed back with partial progress) and peer reviews of its pull requests
     const extra = r.lease && !r.degraded ? await getBioExisting(bp.id) : undefined;
@@ -471,11 +477,23 @@ async function handle(req: Request) {
     const steps = all.filter((s) => !s.solved && !blocked(s) && !solved.has(s.id) && !stepUnderReview(s) && (s.id === wanted || !pendingBlocks(s.id)));
     const picked: Step | null | undefined = wanted ? steps.find((x) => x.id === wanted) : pick(steps, crowd);
     // The full list carries no statements (size): read the chosen step's own record.
-    const s: Step | null | undefined = picked ? ((await getSteps(picked.id, true)).find((x) => x.id === picked.id) ?? picked) : picked;
+    const full = async (st: Step) => (await getSteps(st.id, true)).find((x) => x.id === st.id) ?? st;
+    let s: Step | null | undefined = picked ? await full(picked) : picked;
     if (s && blocked(s)) return refutedResponse();
     if (!s) return json({ error: wanted ? "not_found_or_solved" : "nothing_matches", hint: "No open step right now. Try --kind known." }, 404);
-    const r = await take(s.id, s.points);
+    // asked by kind: a step this handle holds from another address (held_elsewhere) is skipped, the next one taken
+    const first: Step = s;
+    const got = wanted
+      ? { id: first.id, r: await take(first.id, first.points) }
+      : await takeUnheld(first.id, (id) => take(id, steps.find((x) => x.id === id)?.points ?? first.points),
+        (skip) => pick(steps.filter((x) => !skip.has(x.id)), crowd)?.id ?? null);
+    if (got.id !== first.id) {
+      s = await full(steps.find((x) => x.id === got.id) ?? first);
+      if (blocked(s)) return refutedResponse();
+    }
+    const r = got.r;
     if (r.error === "refuted_reduction") return refutedResponse();
+    if (r.error === "held_elsewhere") return heldElsewhere(r, handleName, s.id);
     if (r.error) return json(r, r.error === "rate_limited" ? 429 : 409);
     const parent = getProblem(s.parent);
     return json({
@@ -510,6 +528,7 @@ async function handle(req: Request) {
     const fp = pick0 ? await getFull(pick0.id) : undefined;
     if (!fp || fp.kind !== "unformalized") return json({ error: wanted ? "not_found_or_already_formalized" : "nothing_matches" }, 404);
     const r = await take(fp.id, 0);
+    if (r.error === "held_elsewhere") return heldElsewhere(r, handleName, fp.id);
     if (r.error) return json(r, r.error === "rate_limited" ? 429 : 409);
     return json({
       lease: r.lease,
@@ -533,6 +552,7 @@ async function handle(req: Request) {
   }
 
   let p: Problem | null | undefined;
+  let redraw: ((held: ReadonlySet<string>) => Promise<Problem | null>) | null = null;   // a handout by kind: another draw
   if (wanted) {
     p = getProblem(wanted);
     if (!p) return json({ error: "not_found" }, 404);
@@ -565,13 +585,23 @@ async function handle(req: Request) {
         (!source || x.source === source) &&
         (!field || x.fields.includes(field)),
     );
-    // never a problem whose proof is already on main (lib/deskonmain.ts): one read of the index per batch of draws
-    p = await pickOffMain((skip) => pickValued(skip.size ? cands.filter((x) => !skip.has(x.id)) : cands, crowd), proofsOnMain);
+    // never a problem whose proof is already on main (lib/deskonmain.ts): one read of the index per batch of draws;
+    // held: the problems skipped because this handle holds them from another address (held_elsewhere, below)
+    redraw = (held) => pickOffMain((skip) => pickValued(skip.size || held.size ? cands.filter((x) => !skip.has(x.id) && !held.has(x.id)) : cands, crowd), proofsOnMain);
+    p = await redraw(new Set());
     if (!p) return json({ error: "nothing_matches", hint: "Loosen kind/level/source/field." }, 404);
   }
 
+  // asked by kind: a problem this handle holds from another address (held_elsewhere) is skipped, the next draw taken
+  const drawn: Problem = p;
+  const again = redraw;
+  const got = again
+    ? await takeUnheld(drawn.id, (id) => take(id, scorePoints(getProblem(id) ?? drawn)), async (skip) => (await again(skip))?.id ?? null)
+    : { id: drawn.id, r: await take(drawn.id, scorePoints(drawn)) };
+  p = getProblem(got.id) ?? drawn;
   const points = scorePoints(p);
-  const r = await take(p.id, points);
+  const r = got.r;
+  if (r.error === "held_elsewhere") return heldElsewhere(r, handleName, p.id);
   if (r.error) return json(r, r.error === "rate_limited" ? 429 : 409);
   const f = (await getFull(p.id))!;
 
