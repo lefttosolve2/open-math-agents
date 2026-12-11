@@ -1,0 +1,18 @@
+{
+  "id": "mse4750331-convex-envelope-difference",
+  "title": "Convex envelope as a bound on an admissible difference",
+  "statement": "Let $G_1,G_2:[0,1]\\to\\mathbb R$ be continuous convex piecewise affine functions with $G_1(0)=G_2(0)=0$ whose graphs cross. Let $H$ be the greatest convex function bounded above by $G_1-G_2$. If $F:[0,1]\\to\\mathbb R$ is continuous and $F\\le H$, must $G_1-F$ be convex and satisfy $G_1-F\\ge G_2$?",
+  "why_open": "The source explicitly conjectures that every continuous function below the convex envelope is admissible. No answer to the source post resolves this conjecture.",
+  "references": [
+    "https://math.stackexchange.com/questions/4750331"
+  ],
+  "fields": [
+    "Analysis",
+    "Convex & Discrete Geometry"
+  ],
+  "authors": [
+    "W. Volante"
+  ],
+  "year": 2023,
+  "proposer": "JJYYY-JJY"
+}
