@@ -1,0 +1,19 @@
+{
+  "id": "mse1859232-logconcave-density",
+  "title": "A lower bound for a log-concave density at the Hotelling indifference point",
+  "statement": "Let $f$ be a nonnegative log-concave probability density on $[0,1]$, continuous on $[0,1]$ and differentiable on $(0,1)$, and let $F(x)=\\int_0^x f(y)\\,dy$. If $x\\in[0,1]$, $f(x)>0$, and $(1-2F(x))/f(x)=x-1/2$, must $f(x)\\ge1$? Log-concavity means that the positive support is convex and $\\log f$ is concave there. This formulation includes the twice-differentiable densities of the original conjecture.",
+  "why_open": "The original post explicitly conjectures the inequality and gives partial results for special families and median one-half. It has no posted answer. No proof of the exact claim for general log-concave densities was located.",
+  "references": [
+    "https://math.stackexchange.com/questions/1859232"
+  ],
+  "fields": [
+    "Analysis",
+    "Probability",
+    "Game Theory & Economics"
+  ],
+  "authors": [
+    "smcc"
+  ],
+  "year": 2016,
+  "proposer": "JJYYY-JJY"
+}
