@@ -1,0 +1,18 @@
+{
+  "id": "mse-4388449-short-diagonal-sharp",
+  "title": "Sharp longer-diagonal bound when a diagonal is at most the shortest side",
+  "statement": "In a convex quadrilateral let $s$ be the shortest side length and let $d\\le D$ be the two diagonal lengths. Subject to $d\\le s$, is the infimum of $D/s$ equal to $\\sqrt{3}$?",
+  "why_open": "This is the conjectured second infimum in the original question. The author gives an attaining rhombus and asks for the lower bound. The thread has no answers.",
+  "references": [
+    "https://math.stackexchange.com/questions/4388449/relation-between-longest-diagonal-and-shortest-side-in-convex-quadrilateral"
+  ],
+  "fields": [
+    "Geometry",
+    "Convex & Discrete Geometry"
+  ],
+  "authors": [
+    "Martin Väth"
+  ],
+  "year": 2022,
+  "proposer": "JJYYY-JJY"
+}
