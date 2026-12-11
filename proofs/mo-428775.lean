@@ -28,17 +28,15 @@ private noncomputable def mdEquiv (F : Type) [Field F] (n : ℕ) : (Fin n → F)
     ext i
     change (p (fun j => f.val.coeff j)).coeff i = _
     rcases lt_trichotomy i n with h|rfl|h
-    · simp [p,coeff_X_pow,h, ne_of_lt h]
-    · have H := f.property.1.coeff_natDegree
-      rw [f.property.2] at H
-      simp [p,coeff_X_pow,H]
+    · aesop
+    · aesop
     · have hh : f.val.natDegree < i := by rw [f.property.2]; exact h
       rw [coeff_eq_zero_of_natDegree_lt hh]
       simp [p,coeff_X_pow,ne_of_gt h,h.le]
 
 private lemma mdCard (F : Type) [Field F] [Fintype F] (n : ℕ) : Nat.card (MD F n) = Fintype.card F ^ n := by
   rw [← Nat.card_congr (mdEquiv F n)]
-  simp [Nat.card_pi, Nat.card_eq_fintype_card]
+  simp
 
 private lemma irrMem {F : Type} [Field F] {p a : F[X]} (h : a ∈ normalizedFactors p) :
     a.Monic ∧ Irreducible a := by
@@ -75,7 +73,7 @@ private lemma free_iff {F : Type} [Field F] {k : ℕ} (hk : 0 < k) {p : F[X]} (h
       rw [dvd_iff_normalizedFactors_le_normalizedFactors (pow_ne_zero _ hi.ne_zero) hp.ne_zero,
         hi.normalizedFactors_pow,hm.normalize_eq_self,← Multiset.le_count_iff_replicate_le]
       exact J
-    · simpa [Multiset.count_eq_zero_of_notMem H] using hk
+    · simp_all
   · intro h a hi H
     rw [dvd_iff_normalizedFactors_le_normalizedFactors (pow_ne_zero _ hi.ne_zero) hp.ne_zero,
       hi.normalizedFactors_pow,← Multiset.le_count_iff_replicate_le] at H
@@ -100,8 +98,7 @@ private lemma recount_count {α : Type} [DecidableEq α] (s : Multiset α)
     · simp
     · intro b _ he
       simp [Multiset.count_replicate,he]
-    · intro hh
-      exact (hh (Multiset.mem_toFinset.mpr h)).elim
+    · grind
   · have e : s.count a = 0 := Multiset.count_eq_zero_of_notMem h
     rw [e,hf]
     apply sum_eq_zero
@@ -159,14 +156,7 @@ private lemma decompUnique {F : Type} [Field F] (k : ℕ) (hk : 0 < k) {a b c d 
     · have C := congrArg (· % k) J
       simp only [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt l, Nat.mod_eq_of_lt r] at C
       exact C
-    · by_contra h
-      rcases lt_or_gt_of_ne h with h|h
-      · have h' := Nat.mul_le_mul_left k (Nat.succ_le_of_lt h)
-        rw [Nat.mul_succ] at h'
-        omega
-      · have h' := Nat.mul_le_mul_left k (Nat.succ_le_of_lt h)
-        rw [Nat.mul_succ] at h'
-        omega
+    · nlinarith
   have Xa := Multiset.ext.mpr fun x => (H x).1
   have Xb := Multiset.ext.mpr fun x => (H x).2
   exact ⟨by rw [← factor_eq ha,Xa,factor_eq hc],by rw [← factor_eq hb,Xb,factor_eq hd]⟩
@@ -244,7 +234,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_428775.main := by
       intro i
       rfl
     rw [tail_eq] at H
-    have N (i : ℕ) : n-k*(i+1) = n-k-k*i := by rw [Nat.mul_succ,Nat.add_comm,Nat.sub_sub]
+    have N (i : ℕ) : n-k*(i+1) = n-k-k*i := by grind
     simp only [Fin.val_succ,N,pow_succ,← mul_assoc,← Finset.sum_mul] at H
     rw [← H'] at H
     rw [← pow_succ] at H

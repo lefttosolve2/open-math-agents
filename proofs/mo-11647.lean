@@ -40,10 +40,8 @@ private lemma part2 (E : Finset (ℕ × ℕ)) :
   simp only [List.mem_map, Finset.mem_toList, exists_exists_and_eq_and, Formula.Holds,
     eqNum_holds, two]
   constructor
-  · rintro ⟨⟨a, b⟩, hab, rfl, rfl⟩
-    exact hab
-  · intro hxy
-    exact ⟨(x, y), hxy, rfl, rfl⟩
+  · simp
+  · simp
 
 theorem OMA.solution : type_of% @OMA.S_mo_11647.main := by
   refine ⟨part1, part2, fun n R => ?_⟩
@@ -57,10 +55,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_11647.main := by
   · rw [hq]
     simp only [E, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and, Prod.mk.injEq]
     constructor
-    · rintro ⟨⟨a, b⟩, hab, ha, hb⟩
-      have h1 : a = i := Fin.ext ha
-      have h2 : b = j := Fin.ext hb
-      subst h1; subst h2
-      exact hab
-    · intro hij
-      exact ⟨(i, j), hij, rfl, rfl⟩
+    · grind
+    · aesop

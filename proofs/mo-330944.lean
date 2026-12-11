@@ -42,9 +42,7 @@ theorem main : ∃ C : ℝ, 0 < C ∧
   let j := i / 2
   let g := fun s : ℕ => f (2 * s + r)
   have hj : j < m := by dsimp [j, m, r]; omega
-  have hg : g j = f i := by
-    have he : 2 * (i / 2) + i % 2 = i := by omega
-    simpa [g, j, r] using congrArg f he
+  have hg : g j = f i := by grind
   have h₀ : (∑ s ∈ range m, (g s) ^ 2) ≤ ∑ s ∈ range n, (f s) ^ 2 := by
     calc
       (∑ s ∈ range m, (g s) ^ 2) =
@@ -86,10 +84,7 @@ theorem main : ∃ C : ℝ, 0 < C ∧
   have hcalc := chain g hj
   rw [hg] at hcalc
   have hds := mul_le_mul (pow_le_pow_left₀ (by positivity) hmn 2) h₁ (by positivity) (by positivity)
-  have hscaled : (n : ℝ) * (f i) ^ 2 ≤ 100 * (S + (n : ℝ) ^ 2 / 4 * T) := by
-    have hstep := mul_le_mul_of_nonneg_right hnm (sq_nonneg (f i))
-    have hT' : 0 ≤ (n : ℝ) ^ 2 * T := by positivity
-    nlinarith only [hcalc, hstep, h₀, hds, hS, hT']
+  have hscaled : (n : ℝ) * (f i) ^ 2 ≤ 100 * (S + (n : ℝ) ^ 2 / 4 * T) := by nlinarith
   have hbound : (f i) ^ 2 ≤ 100 * discreteNormSq n f := by
     unfold discreteNormSq
     calc

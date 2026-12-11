@@ -22,9 +22,6 @@ theorem ok_cc (p : Option ℕ) (x y : ℕ) (t : List ℕ) :
     ok p (x :: y :: t) = if x = y then compat p x && ok (some x) (y :: t) else ok p (y :: t) := by
   rw [ok.eq_1]
 
-theorem ok_one (p : Option ℕ) (x : ℕ) : ok p [x] = true := by
-  simp [ok]
-
 theorem hL (m : ℕ) (x : Fin (m + 1) → Fin 6) :
     List.ofFn (fun i => ((x i : Fin 6) : ℕ)) =
       ((x 0 : Fin 6) : ℕ) :: List.ofFn (fun i => ((Fin.tail x i : Fin 6) : ℕ)) :=
@@ -55,11 +52,7 @@ theorem hcnt (v : Fin 6) :
 theorem hpull (v : Fin 6) (X : ℕ) :
     (∑ r : Fin 6, if compat (some (r : ℕ)) (v : ℕ) = true then X else 0) = 2 * X := by
   calc (∑ r : Fin 6, if compat (some (r : ℕ)) (v : ℕ) = true then X else 0)
-      = ∑ r : Fin 6, (if compat (some (r : ℕ)) (v : ℕ) = true then (1 : ℕ) else 0) * X := by
-        refine Finset.sum_congr rfl (fun r _ => ?_)
-        by_cases h : compat (some (r : ℕ)) (v : ℕ) = true
-        · rw [if_pos h, if_pos h, one_mul]
-        · rw [if_neg h, if_neg h, zero_mul]
+      = ∑ r : Fin 6, (if compat (some (r : ℕ)) (v : ℕ) = true then (1 : ℕ) else 0) * X := by simp
     _ = 2 * X := by
         rw [← Finset.sum_mul, hcnt v]
 
@@ -73,9 +66,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269675.main := by
         (if ok p ((v : ℕ) :: List.ofFn (fun i => ((t i : Fin 6) : ℕ))) = true then (1 : ℕ)
           else 0) :=
     ⟨_, fun _ _ _ => rfl⟩
-  have hV0 : ∀ p v, V 0 p v = 1 := by
-    intro p v
-    rw [hVd, Fintype.sum_unique, List.ofFn_zero, if_pos (ok_one p (v : ℕ))]
+  have hV0 : ∀ p v, V 0 p v = 1 := by tauto
   have hV1 : ∀ m p v, V (m + 1) p v = ∑ u : Fin 6,
       (if v = u then (if compat p (v : ℕ) = true then V m (some (v : ℕ)) u else 0)
         else V m p u) := by
@@ -107,7 +98,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269675.main := by
       intro u _
       by_cases h : v = u
       · rw [if_pos h, if_pos h, if_pos h]
-      · rw [if_neg h, if_neg h, if_neg h, zero_add, add_zero]
+      · grind
     have hs := Finset.sum_congr rfl hpt
     rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.sum_ite_eq,
       if_pos (Finset.mem_univ v), if_pos (Finset.mem_univ v), ← hV1 m p v] at hs
@@ -178,7 +169,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269675.main := by
     rw [hF]
     unfold a
     rw [Finset.card_filter, consSplit m (ok none)]
-    exact Finset.sum_congr rfl (fun v _ => (hVd m none v).symm)
+    grind
   have hF0 : F 0 = 6 := by
     rw [hF]
     simp [hV0]
@@ -294,11 +285,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269675.main := by
         show (F 0 : ℝ) = c 1 ∧ (F 1 : ℝ) = c 2 ∧ (F 2 : ℝ) = c 3
         refine ⟨?_, ?_, ?_⟩
         · rw [hF0r, hc 1]
-          linear_combination ((-78 / 77)) * hsq
+          grind
         · rw [hF1r, hc 2]
-          linear_combination ((-576 / 77)) * hsq
+          grind
         · rw [hF2r, hc 3]
-          linear_combination ((-3378 / 77) + (-78 / 77) * Real.sqrt 11 ^ 2) * hsq
+          grind
       | succ k ih =>
         obtain ⟨i1, i2, i3⟩ := ih
         show (F (k + 1) : ℝ) = c (k + 2) ∧ (F (k + 2) : ℝ) = c (k + 3) ∧

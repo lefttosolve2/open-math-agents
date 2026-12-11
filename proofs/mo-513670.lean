@@ -118,7 +118,7 @@ lemma sum_one (q : ℝ) (w r s N : ℕ) (hN : 1 ≤ N) (h0 : ∀ j, 1 ≤ j → 
     ∑ j ∈ Finset.range N, tailT q w r s j = 1 := by
   rw [Finset.sum_eq_single 0, tailT_zero]
   · intro j _ hj; exact h0 j (by omega)
-  · intro h; exact absurd (Finset.mem_range.2 (by omega)) h
+  · grind
 
 lemma main_aux (q : ℝ) : ∀ w r s N, w + 2 ≤ N →
     huntingGF q w r s = ∑ j ∈ Finset.range N, tailT q w r s j := by
@@ -144,10 +144,7 @@ lemma part1 (q : ℝ) (w r s : ℕ) :
   rw [main_aux q w r s (w+2) le_rfl]
   symm
   apply Finset.sum_subset
-  · intro j hj
-    rw [Finset.mem_range] at hj ⊢
-    have := min_le_left w (min r s)
-    omega
+  · simp
   · intro j _ hj
     rw [Finset.mem_range, not_lt] at hj
     unfold tailT
@@ -155,32 +152,13 @@ lemma part1 (q : ℝ) (w r s : ℕ) :
     · rw [chooseQ_eq_zero q w j h1]; ring
     by_cases h2 : r < j
     · rw [chooseQ_eq_zero q r j h2]; ring
-    have h3 : s < j := by
-      rcases le_total r s with h | h
-      · rw [min_eq_left h] at hj
-        rcases le_total w r with h' | h'
-        · rw [min_eq_left h'] at hj; omega
-        · rw [min_eq_right h'] at hj; omega
-      · rw [min_eq_right h] at hj
-        rcases le_total w s with h' | h'
-        · rw [min_eq_left h'] at hj; omega
-        · rw [min_eq_right h'] at hj; omega
+    have h3 : s < j := by omega
     rw [chooseQ_eq_zero q s j h3]; ring
 
 end OMA.P513670
 
 namespace OMA.Q513670
 open OMA.S_mo_513670
-
-lemma q_half : ((1:ℝ)/16)^((1:ℝ)/2) = 1/4 := by
-  rw [show ((1:ℝ)/16) = (1/4)^(2:ℕ) by norm_num, ← Real.rpow_natCast,
-    ← Real.rpow_mul (by norm_num)]
-  norm_num
-
-lemma q_quarter : ((1:ℝ)/16)^((1:ℝ)/4) = 1/2 := by
-  rw [show ((1:ℝ)/16) = (1/2)^(4:ℕ) by norm_num, ← Real.rpow_natCast,
-    ← Real.rpow_mul (by norm_num)]
-  norm_num
 
 lemma f_zero (h : ℕ) (hh : 2 ≤ h) : realProductTerm (1 / 16) 1 (1 / 2) (1 / 2) h = 0 := by
   unfold realProductTerm

@@ -20,13 +20,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a399755.main := by
   let D : ℤ := K^2 + 1
   let A : ℤ := 2*K^2 + 1
   let B : ℤ := 4*K^3 + 3*K
-  have hK : 0 < K := by dsimp [K]; exact_mod_cast hk
+  have hK : 0 < K := by omega
   have hD : 0 < D := by dsimp [D]; positivity
   have hA : 0 < A := by dsimp [A]; positivity
   have hunit : A^2 - D*(2*K)^2 = 1 := by dsimp [A, D]; ring
   have hsol {x y : ℤ} : IsSolution k x y ↔ x^2 - D*y^2 = D := by
     change x^2 - D*(y^2+1) = 0 ↔ _
-    constructor <;> intro h <;> linear_combination h
+    grind
   have hbase : IsSolution k D K := hsol.mpr (by dsimp [D]; ring)
   have hclasses : InA399755 k ↔ ∃ x y : ℤ, IsSolution k x y ∧ ¬ D ∣ x := by
     have hdiv_class : ∀ x y r s : ℤ, IsSolution k x y → IsSolution k r s →
@@ -36,24 +36,16 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a399755.main := by
       obtain ⟨t, rfl⟩ := hr
       replace hxy := hsol.mp hxy
       replace hrs := hsol.mp hrs
-      have hz : D*z^2 - y^2 = 1 := by
-        apply (mul_left_cancel₀ (ne_of_gt hD))
-        nlinarith only [hxy]
-      have ht : D*t^2 - s^2 = 1 := by
-        apply (mul_left_cancel₀ (ne_of_gt hD))
-        nlinarith only [hrs]
+      have hz : D*z^2 - y^2 = 1 := by nlinarith
+      have ht : D*t^2 - s^2 = 1 := by nlinarith
       refine ⟨D*z*t-y*s, y*t-z*s, ?_, ?_, ?_⟩
-      · change (D*z*t-y*s)^2-D*(y*t-z*s)^2=1
-        calc
-          _ = (D*z^2-y^2)*(D*t^2-s^2) := by ring
-          _ = 1 := by rw [hz, ht]; norm_num
-      · change D*z = (D*t)*(D*z*t-y*s)+D*s*(y*t-z*s)
-        nlinarith only [congrArg (fun q : ℤ => D*z*q) ht]
-      · nlinarith only [congrArg (fun q : ℤ => y*q) ht]
+      · grind
+      · grind
+      · grind
     constructor
     · rintro ⟨x,y,r,s,hxy,hrs,hne⟩
       by_cases hx : D ∣ x
-      · exact ⟨r,s,hrs,fun hr => hne (hdiv_class x y r s hxy hrs hx hr)⟩
+      · grind
       · exact ⟨x,y,hxy,hx⟩
     · rintro ⟨x,y,hxy,hx⟩
       refine ⟨x,y,D,K,hxy,hbase,?_⟩
@@ -65,14 +57,12 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a399755.main := by
   have transform {x y u v : ℤ} (hxy : IsSolution k x y) (huv : u^2-D*v^2=1) :
       IsSolution k (u*x+D*v*y) (u*y+v*x) := hsol.mpr <| calc
     _ = (u^2-D*v^2)*(x^2-D*y^2) := by ring
-    _ = D := by rw [huv, hsol.mp hxy, one_mul]
+    _ = D := by grind
   have hnorm (x y : ℤ) (hxy : IsSolution k x y) :
       IsSolution k (A*x-2*K*D*y) (A*y-2*K*x) := by
     have h := transform (u := A) (v := -(2*K)) hxy (by simpa only [neg_sq] using hunit)
     convert h using 1 <;> ring
-  have hnorm_abs : ∀ x y : ℤ, IsSolution k x y → IsSolution k |x| |y| := by
-    intro x y hxy
-    simpa only [IsSolution, sq_abs] using hxy
+  have hnorm_abs : ∀ x y : ℤ, IsSolution k x y → IsSolution k |x| |y| := by simp_all
   have hnd_step : ∀ x y : ℤ, ¬ D ∣ x → ¬ D ∣ |A*x-2*K*D*y| := by
     intro x y hx hd
     rw [dvd_abs] at hd
@@ -85,9 +75,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a399755.main := by
     intro x y hxy hd
     obtain ⟨z,rfl⟩ := hd
     replace hxy := hsol.mp hxy
-    have hz : D*z^2-y^2=1 := by
-      apply mul_left_cancel₀ (ne_of_gt hD)
-      nlinarith only [hxy]
+    have hz : D*z^2-y^2=1 := by nlinarith
     have hz0 : z ≠ 0 := by intro heq; rw [heq] at hz; nlinarith [sq_nonneg y]
     have hz1 : 1 ≤ z^2 := by have := sq_pos_of_ne_zero hz0; omega
     have hb : D ≤ D*z^2 := by nlinarith only [mul_nonneg hD.le (sub_nonneg.mpr hz1)]
@@ -108,7 +96,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a399755.main := by
       have hyy : 0 < y^2-K^2 := by nlinarith only [hky,hK]
       have heq : (D*y)^2-(K*x)^2=D*(y^2-K^2) := by
         dsimp [D] at hxy ⊢
-        linear_combination -K^2*hxy
+        grind
       have := mul_pos hD hyy
       nlinarith only [heq,this]
     rw [abs_lt]
@@ -126,13 +114,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a399755.main := by
       have hp : 0 < (y-K)*(y+B) := mul_pos (sub_pos.mpr hky) (by omega)
       have heq : (A*y+K)^2-(2*K*x)^2=(y-K)*(y+B) := by
         dsimp [A,B,D] at hxy ⊢
-        linear_combination -4*K^2*hxy
+        grind
       nlinarith only [hp,heq]
     have hhi : (A*y-K)^2 < (2*K*x)^2 := by
       have hp : 0 < (B-y)*(y+K) := mul_pos (sub_pos.mpr hyB) (by omega)
       have heq : (2*K*x)^2-(A*y-K)^2=(B-y)*(y+K) := by
         dsimp [A,B,D] at hxy ⊢
-        linear_combination 4*K^2*hxy
+        grind
       nlinarith only [hp,heq]
     have hlo' : 2*K*x < A*y+K :=
       (sq_lt_sq₀ (by positivity) (by positivity)).mp hlo
@@ -177,7 +165,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a399755.main := by
     obtain ⟨x,y,hxy,hnd⟩ := hclasses.mp hc
     have hne : ∃ n : ℕ, ∃ t : ℤ, 0 ≤ t ∧ IsSolution k t n ∧ ¬ D ∣ t := by
       refine ⟨y.natAbs, |x|, abs_nonneg _, ?_, ?_⟩
-      · simpa only [Int.natCast_natAbs] using hnorm_abs x y hxy
+      · simp_all
       · simpa only [dvd_abs] using hnd
     let s : ℕ := Nat.find hne
     obtain ⟨r,hr,hrs,hrnd⟩ := Nat.find_spec hne
@@ -188,7 +176,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a399755.main := by
       have hmin : s ≤ (A*(s:ℤ)-2*K*r).natAbs := by
         apply Nat.find_min' hne
         refine ⟨|A*r-2*K*D*(s:ℤ)|, abs_nonneg _, ?_, hnd_step r s hrnd⟩
-        simpa only [Int.natCast_natAbs] using hnext
+        simp_all
       have hminz : (s:ℤ) ≤ |A*(s:ℤ)-2*K*r| := by
         rw [← Int.natCast_natAbs]
         exact_mod_cast hmin

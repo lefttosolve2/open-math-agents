@@ -38,10 +38,10 @@ instance : IsLocalRing R := by
   apply IsLocalRing.of_isUnit_or_isUnit_one_sub_self
   intro a
   rcases cases4 a with rfl | rfl | rfl | rfl
-  · right; rw [sub_zero]; exact isUnit_one
+  · simp
   · left; exact isUnit_one
-  · right; exact isUnit_iff_exists_inv.mpr ⟨(3 : R), by decide⟩
-  · left; exact isUnit_iff_exists_inv.mpr ⟨(3 : R), by decide⟩
+  · norm_num
+  · tauto
 
 
 lemma unit_or_sq (r : R) : IsUnit r ∨ r * r = 0 := by
@@ -49,11 +49,11 @@ lemma unit_or_sq (r : R) : IsUnit r ∨ r * r = 0 := by
   · right; decide
   · left; exact isUnit_one
   · right; decide
-  · left; exact isUnit_iff_exists_inv.mpr ⟨(3 : R), by decide⟩
+  · tauto
 
 lemma mem_max_sq {r : R} (hr : r ∈ IsLocalRing.maximalIdeal R) : r * r = 0 := by
   rcases unit_or_sq r with h | h
-  · exact absurd h ((IsLocalRing.mem_maximalIdeal r).mp hr)
+  · tauto
   · exact h
 
 lemma depth_eq_zero (M : Type) [AddCommGroup M] [Module R M] : depth R M = 0 := by
@@ -161,7 +161,7 @@ lemma not_projective : ¬ Projective (ModuleCat.of R Q) := by
   set a := h (Submodule.Quotient.mk 1) with ha
   have h2 : (2 : R) • (Submodule.Quotient.mk (1 : R) : Q) = 0 := by
     rw [← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero, smul_eq_mul, mul_one]
-    exact Ideal.mem_span_singleton_self 2
+    simp
   have h2a : 2 * a = 0 := by
     have := congrArg h h2
     rw [map_smul, map_zero] at this
@@ -171,7 +171,7 @@ lemma not_projective : ¬ Projective (ModuleCat.of R Q) := by
     have := LinearMap.congr_fun hh (Submodule.Quotient.mk 1)
     simpa [ha] using this
   rw [Submodule.mkQ_apply, (Submodule.Quotient.mk_eq_zero I).mpr haI] at hq
-  exact one_not_mem_I ((Submodule.Quotient.mk_eq_zero I).mp hq.symm)
+  simp_all
 
 lemma pd_step (n : ℕ) :
     HasProjectiveDimensionLT (ModuleCat.of R Q) (n + 2) →

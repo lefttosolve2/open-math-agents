@@ -64,8 +64,8 @@ theorem S_succ (b : ℤ) (m : ℕ) :
       refine Finset.sum_congr rfl (fun x hx => ?_)
       have hx' := Finset.mem_range.mp hx
       by_cases h2 : x % 2 = 1
-      · rw [if_pos (by omega), if_pos h2, pow_add]
-      · rw [if_neg (by omega), if_neg h2, mul_zero]
+      · grind
+      · grind
   · intro e he
     have he' := Finset.mem_range.mp he
     rw [cell_succ]
@@ -123,7 +123,7 @@ theorem recur (m : ℕ) :
       rw [show 2 * (k + 2) + 1 = 2 * k + 5 by ring] at e5
       rw [show 2 * (k + 1) + 2 = 2 * k + 4 by ring] at e4
       rw [show 2 * (k + 1) + 1 = 2 * k + 3 by ring] at e3
-      linear_combination e5 - 11 * e4 - 9990 * e3 + 110000 * e2 - 100000 * e1
+      grind
     · have e5 := ha_even (k + 2)
       have e4 := ha_odd (k + 2)
       have e3 := ha_even (k + 1)
@@ -134,7 +134,7 @@ theorem recur (m : ℕ) :
       rw [show 2 * (k + 1) + 2 = 2 * k + 1 + 3 by ring] at e3
       rw [show 2 * (k + 1) + 1 = 2 * k + 1 + 2 by ring] at e2
       rw [show 2 * k + 2 = 2 * k + 1 + 1 by ring] at e1
-      linear_combination e5 - 11 * e4 - 9990 * e3 + 110000 * e2 - 100000 * e1
+      grind
   have := (mul_eq_zero.mp h).resolve_left (by norm_num)
   linarith
 
@@ -150,9 +150,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a263805.main := by
       show m + 5 - 3 = m + 2 by omega, show m + 5 - 4 = m + 1 by omega]
     exact recur m
   · have h1 : a 1 = 11 := by have := ha_odd 0; norm_num at this; linarith
-    have h2 : a 2 = 111 := by have := ha_even 0; norm_num at this; linarith
-    have h3 : a 3 = 101111 := by have := ha_odd 1; norm_num at this; linarith
-    have h4 : a 4 = 1011111 := by have := ha_even 1; norm_num at this; linarith
+    have h2 : a 2 = 111 := by rfl
+    have h3 : a 3 = 101111 := by rfl
+    have h4 : a 4 = 1011111 := by rfl
     rw [show ((1 - X) * (1 - 10 * X) * (1 - 100 * X) * (1 + 100 * X) : PowerSeries ℚ)
         = 1 - C 11 * X ^ 1 - C 9990 * X ^ 2 + C 110000 * X ^ 3 - C 100000 * X ^ 4 by
           simp only [map_ofNat]; ring,
@@ -182,7 +182,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a263805.main := by
         99 * ((10 : ℚ) ^ (2 * k + 2) - 1) + 9 * (10 : ℚ) ^ (2 * k + 2) * ((10 : ℚ) ^ (2 * k + 1) - 10) := by
       exact_mod_cast ha_odd k
     rw [zpow_natCast]
-    linear_combination (1 / 891 : ℚ) * hq
+    grind
   · rintro n hn ⟨r, rfl⟩
     obtain ⟨k, rfl⟩ : ∃ k, r = k + 1 := ⟨r - 1, by omega⟩
     rw [show k + 1 + (k + 1) = 2 * k + 2 by ring]
@@ -190,4 +190,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a263805.main := by
         99 * ((10 : ℚ) ^ (2 * k + 3) - 1) + 9 * (10 : ℚ) ^ (2 * k + 3) * ((10 : ℚ) ^ (2 * k + 1) - 10) := by
       exact_mod_cast ha_even k
     rw [zpow_natCast]
-    linear_combination (1 / 891 : ℚ) * hq
+    grind

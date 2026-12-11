@@ -32,17 +32,11 @@ private theorem quad {P : ℝ[X]} (hd : P.natDegree ≤ 2) (hz : P.eval 0 = 0)
     {D : ℝ} (hb : ∀ t ∈ Set.Icc (-1 : ℝ) 1, |P.eval t| ≤ D) : |P.eval 2| ≤ 4*D := by
   have h (t : ℝ) := P.eval_eq_sum_range' (n := 3) (by omega) t
   simp only [Finset.sum_range_succ,Finset.sum_range_zero,zero_add,pow_zero,mul_one,pow_one] at h
-  have hid : P.eval 2 = 3*P.eval 1 + P.eval (-1) := by
-    rw [h 2,h 1,h (-1)]
-    rw [h 0] at hz
-    norm_num at hz ⊢
-    linarith
+  have hid : P.eval 2 = 3*P.eval 1 + P.eval (-1) := by grind
   rw [hid]
   calc
     |3*P.eval 1 + P.eval (-1)| ≤ |3*P.eval 1| + |P.eval (-1)| := abs_add_le .. 
-    _ ≤ 4*D := by
-      rw [abs_mul,abs_of_nonneg (by norm_num : (0:ℝ) ≤ 3)]
-      linarith [hb 1 (by constructor <;> norm_num),hb (-1) (by constructor <;> norm_num)]
+    _ ≤ 4*D := by grind
 
 end
 end OMA.S_mo_131288
@@ -102,7 +96,7 @@ private theorem squareOsc (r : ℝ) (hr : 0 < r) : osc (fun t : ℝ => t^2) 0 r 
       rw [Real.ball_eq_Ioo] at hz
       obtain ⟨h₁,h₂⟩ := hz
       refine ⟨sq_nonneg _,?_⟩
-      nlinarith [mul_pos (show 0 < r+z by linarith) (show 0 < r-z by linarith)]
+      nlinarith
     · rintro ⟨hy,hy'⟩
       refine ⟨Real.sqrt y,?_,Real.sq_sqrt hy⟩
       rw [Real.ball_eq_Ioo]
@@ -115,8 +109,7 @@ private theorem rampOsc {x r : ℝ} (hl : x-r < 0) (hu : 0 < x+r) :
     rw [Real.ball_eq_Ioo]
     ext y
     constructor
-    · rintro ⟨z,⟨_,hz⟩,rfl⟩
-      exact ⟨le_max_right ..,max_lt hz hu⟩
+    · grind
     · rintro ⟨hy,hy'⟩
       exact ⟨y,⟨hl.trans_le hy,hy'⟩,max_eq_left hy⟩
   rw [osc,h,Real.diam_Ico hu.le,sub_zero]

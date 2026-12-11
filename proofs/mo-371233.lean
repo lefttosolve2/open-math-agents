@@ -43,7 +43,7 @@ theorem centered_card_abs {n : ℕ} (a : Fin n → ℝ) :
   let negs : Finset (Fin n) := univ.filter fun i => a i < 0
   let f := fun s : Finset (Fin n) => s ∆ negs
   have inj : Function.Injective f :=
-    fun s t h => by simpa [f, symmDiff_symmDiff_cancel_right] using congrArg f h
+    fun s t h => by aesop
   rw [← card_image_of_injective _ inj]
   apply card_le_card
   rintro t ht
@@ -63,19 +63,12 @@ theorem antichain_centered {n : ℕ} {a : Fin n → ℝ} (ha : ∀ i, 1 ≤ a i)
   have hit : i ∈ t := hi (mem_insert_self _ _)
   let d := fun j : Fin n =>
     (if j ∈ t then a j else -a j) - (if j ∈ s then a j else -a j)
-  have hd (j : Fin n) : 0 ≤ d j := by
-    by_cases hsj : j ∈ s
-    · simp [d, hsj, hst hsj]
-    · by_cases htj : j ∈ t
-      · simp [d, hsj, htj]
-        linarith [ha j]
-      · simp [d, hsj, htj]
+  have hd (j : Fin n) : 0 ≤ d j := by grind
   have hi : 2 ≤ d i := by
     simp [d, hit, his]
     linarith [ha i]
   have hle := hi.trans (single_le_sum (fun j _ => hd j) (mem_univ i))
-  have hsum : (∑ j, d j) = score a t - score a s := by
-    simp only [d, score, sum_sub_distrib]
+  have hsum : (∑ j, d j) = score a t - score a s := by aesop
   rw [hsum] at hle
   linarith
 
@@ -106,13 +99,12 @@ theorem card_high_le {k : ℕ} {A : Finset (Finset (Fin (2 * k + 1)))}
         obtain ⟨hs, hc⟩ := mem_filter.mp h
         by_cases he : s.card = m
         · exact mem_union_left _ (mem_slice.mpr ⟨hs, he⟩)
-        · exact mem_union_right _ (mem_filter.mpr ⟨hs, by omega⟩)
+        · grind
       · intro h
         rcases mem_union.mp h with hs | hs
         · obtain ⟨hs, he⟩ := mem_slice.mp hs
-          exact mem_filter.mpr ⟨hs, by omega⟩
-        · obtain ⟨hs, he⟩ := mem_filter.mp hs
-          exact mem_filter.mpr ⟨hs, by omega⟩
+          grind
+        · grind
     have hdis : Disjoint (A # m) (A.filter fun s => m + 1 ≤ s.card) := by
       rw [disjoint_left]
       intro s hs ht
@@ -143,7 +135,7 @@ theorem card_centered_eq (k : ℕ) (a : Fin (2 * k + 1) → ℝ) :
       (s ∈ centered a ∧ ¬ k + 1 ≤ s.card)
     rw [centered_compl, card_compl, Fintype.card_fin]
     have hs : s.card ≤ 2 * k + 1 := by simpa using card_le_univ s
-    exact and_congr_right fun _ => by omega
+    grind
   have h := card_filter_add_card_filter_not (s := F) (fun s => k + 1 ≤ s.card)
   change L.card + (F.filter fun s => ¬ k + 1 ≤ s.card).card = F.card at h
   rw [← he, card_compls] at h
@@ -172,7 +164,7 @@ theorem centered_pos_bound (k : ℕ) (a : Fin (2 * k + 1) → ℝ) (ha : ∀ i, 
     intro s hs
     have h := (mem_falling.mp (mem_compls.mp hs)).2
     rw [card_compl, Fintype.card_fin] at h
-    have hle : s.card ≤ 2 * k + 1 := by simpa using card_le_univ s
+    have hle : s.card ≤ 2 * k + 1 := by omega
     omega
   have hDi : (D : Set (Finset (Fin (2 * k + 1)))).Intersecting := by
     intro s hs t ht hst
@@ -234,8 +226,7 @@ theorem count_witness (k : ℕ) :
   let a : Fin (2 * k + 1) → ℝ := fun i => if i = 0 then 2 else 1
   have hsum (s : Finset (Fin (2 * k + 1))) :
       (∑ i ∈ s, a i) = (s.card : ℝ) + if 0 ∈ s then 1 else 0 := by
-    have he (i : Fin (2 * k + 1)) : a i = 1 + (if i = 0 then 1 else 0) := by
-      by_cases hi : i = 0 <;> norm_num [a, hi]
+    have he (i : Fin (2 * k + 1)) : a i = 1 + (if i = 0 then 1 else 0) := by grind
     simp only [he, sum_add_distrib]
     simp
   have ht : (∑ i, a i) = (2 * (k : ℝ) + 1) + 1 := by
@@ -244,12 +235,7 @@ theorem count_witness (k : ℕ) :
       (univ.erase 0).powersetCard (k + 1) := by
     ext s
     rw [mem_filter, centered_iff, mem_powersetCard, score_eq_subset, hsum, ht]
-    have hs : s ⊆ univ.erase 0 ↔ 0 ∉ s := by
-      constructor
-      · intro h hn
-        exact (notMem_erase 0 univ) (h hn)
-      · intro h i hi
-        exact mem_erase.mpr ⟨fun he => h (he ▸ hi), mem_univ _⟩
+    have hs : s ⊆ univ.erase 0 ↔ 0 ∉ s := by grind
     rw [hs]
     by_cases h0 : (0 : Fin (2 * k + 1)) ∈ s
     · simp only [h0, if_true, not_true_eq_false, false_and, iff_false, not_and]

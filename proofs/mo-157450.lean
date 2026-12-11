@@ -35,9 +35,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_157450.main := by
             exact pow_le_pow_right₀ (by norm_num) (Nat.le_add_right k d)
       _ ≤ ∑ d ∈ Finset.range (k + 1), (k.choose d : ℝ) * (1 / (((k : ℝ) + 1) * (2 : ℝ) ^ k)) := by
             apply Finset.sum_le_sum_of_subset_of_nonneg
-            · intro d hd
-              rw [Finset.mem_Icc] at hd
-              exact Finset.mem_range.mpr (by omega)
+            · grind
             · intro _ _ _
               positivity
       _ = (∑ d ∈ Finset.range (k + 1), (k.choose d : ℝ)) * (1 / (((k : ℝ) + 1) * (2 : ℝ) ^ k)) := by
@@ -46,10 +44,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_157450.main := by
             have hsum : ∑ d ∈ Finset.range (k + 1), (k.choose d : ℝ) = (2 : ℝ) ^ k := by
               exact_mod_cast Nat.sum_range_choose k
             rw [hsum]
-      _ = 1 / ((k : ℝ) + 1) := by
-            have h2ne : (2 : ℝ) ^ k ≠ 0 := by positivity
-            have hk1 : (k : ℝ) + 1 ≠ 0 := by positivity
-            field_simp [h2ne, hk1]
+      _ = 1 / ((k : ℝ) + 1) := by simp
       _ ≤ 1 / (k : ℝ) := by
             apply one_div_le_one_div_of_le hk_pos
             linarith
