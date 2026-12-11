@@ -1,0 +1,18 @@
+{
+  "id": "mse2889097-tangent-cotangent-limit",
+  "title": "Does the shifted tangent and cotangent sum converge to the proposed limit?",
+  "statement": "Let $x>0$, $q\\in\\mathbb Z$ with $q\\equiv1$ or $2\\pmod4$, and $\\delta_n=\\pi/(4n+1)$. Is the limit\n$$\\lim_{n\\to\\infty}\\sum_{k=1}^n\\left(\\frac{\\tan^2(k\\delta_n)}{x+\\tan^2(k\\delta_n)}-\n\\frac{\\cot^2((k+qn)\\delta_n)}{x+\\cot^2((k+qn)\\delta_n)}\\right)$$\nequal to $(-1)^q(2\\lfloor(q-2)/4\\rfloor+1)/(2(x+1))$, as proposed? The originating integral uses positive $x$. Is the restriction material, for example at $x=0,q=1$?",
+  "why_open": "The original question explicitly conjectures this limit for both congruence classes, based on numerical evidence and a proposed connection to a dilogarithm identity. It has no answers, and no prior proof of the limit was located.",
+  "references": [
+    "https://math.stackexchange.com/questions/2889097"
+  ],
+  "fields": [
+    "Analysis",
+    "Sequences & Series"
+  ],
+  "authors": [
+    "user321120"
+  ],
+  "year": 2018,
+  "proposer": "JJYYY-JJY"
+}
