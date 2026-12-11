@@ -1,0 +1,19 @@
+{
+  "id": "oeis-a227014-quintic-blocks",
+  "title": "Exact floor and recurrence for fifth-power harmonic blocks",
+  "statement": "Let $a(n)$, for $n\\ge1$, be the floor of the harmonic mean of the integers from $(n-1)^5+1$ through $n^5$. Write $s=2n-1$ and $A_n=((n-1)^5+1+n^5)/2$. The exact value is\n$$a(n)=A_n-\\left\\lceil\\frac{75s^3+50s}{288}\\right\\rceil+\\mathbf 1_{\\{1,2\\}}(n).$$\nFor $F(n)=a(n+5)-5a(n+4)+10a(n+3)-10a(n+2)+5a(n+1)-a(n)$, we have $F(n+144)=F(n)$ for every $n\\ge3$, with $F(145)-F(1)=-4$ and $F(146)-F(2)=1$. Thus the recurrence has coefficients $(5,-10,10,-5,1)$ at lags $1$ through $5$, $(1,-5,10,-10,5,-1)$ at lags $144$ through $149$, and zero elsewhere, and starts at $a(152)$. The different signature printed in A227014 fails at $a(151)$.",
+  "why_open": "Clark Kimberling conjectured that the floors of the harmonic means of the fifth-power blocks satisfy a linear recurrence and gave an empirical signature. The fifth-power case requires an exact rounding analysis and a correction to the latter coefficients and the onset.",
+  "references": [
+    "https://oeis.org/A227014",
+    "https://oeis.org/A227012"
+  ],
+  "fields": [
+    "Sequences & Series",
+    "Number Theory"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Clark Kimberling"
+  ],
+  "year": 2013
+}
