@@ -1,6 +1,8 @@
 import OMAReductions.R_oeis_a224496_R1
 import Mathlib
 
+-- Prime-chain witness 386 for OEIS A224496. Statement by @max-otc. @faddat supplied the Lucas certificates and their verifier in #178394. LocalSymmetry reuses that verifier and composes it directly at each iteration of the defining step, without expanding the intermediate primes. OpenAI Codex, gpt-6.2-astra.
+
 namespace A224496H2
 
 /-- Binary modular exponentiation with fuel. -/
@@ -80,27 +82,13 @@ theorem level (P x a : ℕ) (hP : P = 772 * x ^ 2 + 1) (hx : x.Prime)
 
 end A224496H2
 
-open A224496H2 in
+open A224496H2 OMA.S_oeis_a224496 in
 theorem OMA.solution : OMA.R_oeis_a224496_R1.H2 := by
-  refine ⟨386, by norm_num, ?_⟩
-  have e1 : OMA.S_oeis_a224496.step 386 2 = 3089 := by norm_num [OMA.S_oeis_a224496.step]
-  have e2 : OMA.S_oeis_a224496.step 386 3089 = 7366363013 := by
-    norm_num [OMA.S_oeis_a224496.step]
-  have e3 : OMA.S_oeis_a224496.step 386 7366363013 = 41891270718335306266469 := by
-    norm_num [OMA.S_oeis_a224496.step]
-  have e4 : OMA.S_oeis_a224496.step 386 41891270718335306266469 =
-      1354766250170373640043369051515803017386037985893 := by
-    norm_num [OMA.S_oeis_a224496.step]
-  rw [e1, e2, e3, e4]
-  have p1 : Nat.Prime 3089 := by norm_num
-  have p2 : Nat.Prime 7366363013 :=
-    level 7366363013 3089 2 (by norm_num) p1 (by norm_num)
-      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  have p3 : Nat.Prime 41891270718335306266469 :=
-    level 41891270718335306266469 7366363013 2 (by norm_num) p2 (by norm_num)
-      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  have p4 : Nat.Prime 1354766250170373640043369051515803017386037985893 :=
-    level 1354766250170373640043369051515803017386037985893 41891270718335306266469 2
-      (by norm_num) p3 (by norm_num)
-      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  exact ⟨p1, p2, p3, p4⟩
+  let f := step 386
+  have p : (f 2).Prime := by change Nat.Prime 3089; norm_num
+  have q : (f (f 2)).Prime := by
+    apply level _ (f 2) 2 rfl p <;> decide +kernel
+  have r : (f (f (f 2))).Prime := by
+    apply level _ (f (f 2)) 2 rfl q <;> decide +kernel
+  refine ⟨386, by decide, p, q, r, ?_⟩
+  apply level _ (f (f (f 2))) 2 rfl r <;> decide +kernel
