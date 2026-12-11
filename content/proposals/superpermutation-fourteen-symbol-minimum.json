@@ -1,0 +1,15 @@
+{
+  "id": "superpermutation-fourteen-symbol-minimum",
+  "title": "Minimum length of a fourteen-symbol superpermutation",
+  "statement": "Let $A=\\{0,1,\\ldots,13\\}$. Determine the minimum length of a word over $A$ in which every permutation of $A$ occurs as a contiguous block. Each permutation may occur more than once. Jay Pantone's Superpermutation Almanac tracks this minimum.",
+  "why_open": "The Almanac records Jaehun Jung's kernel-checked lower bound of 93,891,141,157 and Stefan Djokovic's explicit word W-0273 of length 93,903,310,545. These bounds leave 12,169,389 possible integer lengths. The existing wp-superpermutation theorem improves a uniform upper bound. This question asks for the exact minimum at 14 symbols.",
+  "references": [
+    "https://superpermutations.com/n/14",
+    "https://superpermutations.com/b/52",
+    "https://superpermutations.com/w/W-0273"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "proposer": "rpinho"
+}
