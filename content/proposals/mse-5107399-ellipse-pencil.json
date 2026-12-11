@@ -1,0 +1,18 @@
+{
+  "id": "mse-5107399-ellipse-pencil",
+  "title": "The common interior of ellipses sharing four tangents",
+  "statement": "Fix two distinct real lines and a conjugate pair of nonreal lines, each with a single real point, and assume at least one real ellipse is tangent to all four. For the full family of real ellipses tangent to those four lines, is the intersection of their interiors nonempty and contained in a line?",
+  "why_open": "The original gives two examples and asks about the full ellipse family for arbitrary fixed tangents. The comments clarify the complex tangents.",
+  "references": [
+    "https://math.stackexchange.com/questions/5107399/families-of-real-ellipses-with-two-fixed-real-and-two-fixed-imaginary-tangents"
+  ],
+  "fields": [
+    "Geometry",
+    "Linear Algebra"
+  ],
+  "authors": [
+    "hbghlyj"
+  ],
+  "year": 2025,
+  "proposer": "JJYYY-JJY"
+}
