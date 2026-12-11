@@ -18,9 +18,7 @@ private lemma residue_iff (n : ℕ) (a b : S) :
   simp only [Ideal.Quotient.eq, J, Ideal.mem_span_singleton, PowerSeries.X_pow_dvd_iff,
     map_sub, sub_eq_zero]
 
-private lemma poly_cast (p : A) : algebraMap A S p = (p : S) := by
-  rw [PowerSeries.algebraMap_apply']
-  exact congrFun PowerSeries.map_id _
+private lemma poly_cast (p : A) : algebraMap A S p = (p : S) := by rfl
 
 -- Algebraic series are countable. Altering coefficient n of series n escapes the list.
 private lemma exists_independent : ∃ f : S, Transcendental A f := by
@@ -144,30 +142,22 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_143048.main) := by
         Polynomial.eval 0 (Polynomial.eval (Polynomial.C c) (Polynomial.C b))
       rw [Polynomial.aeval_C, poly_cast, Polynomial.constantCoeff_coe, Polynomial.coeff_zero_eq_eval_zero,
         Polynomial.eval_C]
-    · change PowerSeries.constantCoeff (Polynomial.aeval t Polynomial.X) =
-        Polynomial.eval 0 (Polynomial.eval (Polynomial.C c) Polynomial.X)
-      simp [c]
+    · aesop
   -- The primes (0), (y-c) and q are strictly increasing before localization.
   have hbp : (⊥ : Ideal B) < p := by
     apply lt_of_le_of_ne bot_le
     intro h
-    have hx : Polynomial.X - Polynomial.C (Polynomial.C c) ∈ p := by
-      change Polynomial.eval (Polynomial.C c) _ = 0
-      simp
+    have hx : Polynomial.X - Polynomial.C (Polynomial.C c) ∈ p := by aesop
     rw [← h] at hx
     exact Polynomial.X_sub_C_ne_zero _ hx
   have hpq : p < q := by
     refine lt_of_le_of_ne (fun a ha => ?_) ?_
-    · change atZero (d a) = 0
-      change d a = 0 at ha
-      rw [ha,map_zero]
+    · aesop
     · intro h
-      have hx : Polynomial.C (Polynomial.X : A) ∈ q := by
-        change Polynomial.eval 0 (Polynomial.eval (Polynomial.C c) (Polynomial.C Polynomial.X)) = 0
-        simp
+      have hx : Polynomial.C (Polynomial.X : A) ∈ q := by aesop
       rw [← h] at hx
       change Polynomial.eval (Polynomial.C c) (Polynomial.C Polynomial.X) = 0 at hx
-      exact (Polynomial.X_ne_zero (R := k)) (by simpa only [Polynomial.eval_C] using hx)
+      simp_all
   have hp1 : 1 ≤ p.height := by simpa using Ideal.height_add_one_le_of_lt_of_isPrime hbp
   have hq2 : 2 ≤ q.height := calc
     2 = (1 : ℕ∞) + 1 := by norm_num
@@ -190,7 +180,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_143048.main) := by
     refine ⟨algebraMap B R (Polynomial.C b), ?_⟩
     change IsLocalization.lift hu _ = _
     rw [IsLocalization.lift_eq]
-    exact (Polynomial.aeval_C t b).trans (poly_cast b)
+    aesop
   let : IsNoetherianRing R := IsLocalization.isNoetherianRing q.primeCompl R (inferInstance : IsNoetherianRing B)
   let : IsLocalRing R := IsLocalization.AtPrime.isLocalRing R q
   have hd := forced_dimension hall R f hf dense

@@ -36,8 +36,7 @@ theorem splitting : uniformSplitting := by
     have d : u-s ≠ 0 := sub_ne_zero.mpr ne.symm
     apply Prod.ext <;> dsimp <;> field_simp [d] <;> ring
 
-theorem lifts (x : Plane) : F (wrap x)=wrap (A x) ∧ G (wrap x)=wrap (B x) := by
-  simp [F,G,wrap,A,B,QuotientAddGroup.mk_add,QuotientAddGroup.mk_sub]
+theorem lifts (x : Plane) : F (wrap x)=wrap (A x) ∧ G (wrap x)=wrap (B x) := by tauto
 theorem inverses : LeftInverse G F ∧ RightInverse G F := by
   constructor <;> rintro ⟨x,y⟩ <;> simp [F,G]
 theorem zeroF : F 0=0 := by simp [F]
@@ -51,17 +50,9 @@ theorem Fmode (t k : ℝ) (h : t^2=t+1) : F (mode t k)=mode t (k*t) := by
 theorem middle : mode u 1=mode s 1 := by
   have h := scalar_facts.2.2.2.2.2.2.2.2
   simp [mode,wrap,h]
-theorem nonzero : mode s 1≠0 := by
-  intro h
-  have z : ((a:ℝ):UnitAddCircle)=0 := by simpa [mode,wrap] using congrArg Prod.fst h
-  have ha := scalar_facts.2.2.2.2.2.2
-  have aa := (AddCircle.coe_eq_zero_iff_of_mem_Ico (p:=(1:ℝ)) (show a∈Ico 0 1 from ⟨ha.1.le,ha.2.1⟩)).mp z
-  exact ha.1.ne' aa
-
 def o : ℤ → Tor
   | .ofNat n => mode s (s^n)
   | .negSucc n => mode u (u⁻¹^(n+1))
-theorem forward (n : ℕ) : o n=mode s (s^n) := rfl
 theorem backward (n : ℕ) : o (-(n:ℤ))=mode u (u⁻¹^n) := by
   cases n with
   | zero => simpa [o] using middle.symm
@@ -84,8 +75,8 @@ theorem moves (z : ℤ) : F (o z)=o (z+1) := by
 theorem mode_limit (t : ℝ) : Tendsto (mode t) (𝓝 0) (𝓝 0) := by
   have cnt : Continuous (mode t) := by
     apply Continuous.prodMk
-    · exact (AddCircle.continuous_mk' 1).comp (continuous_id.mul continuous_const)
-    · exact (AddCircle.continuous_mk' 1).comp (continuous_id.mul continuous_const)
+    · fun_prop
+    · fun_prop
   have h : mode t 0=0 := by simp [mode,wrap]
   rw [← h]; exact cnt.continuousAt
 theorem limits : Tendsto (fun n : ℕ => o n) atTop (𝓝 0) ∧
@@ -115,9 +106,7 @@ theorem positive_inj : Injective (fun n : ℕ => o n) := by
   obtain ⟨_,_,lo,hi,_,_,ha,_,_⟩ := scalar_facts
   have sp : 0 < |s| := abs_pos.mpr hi.ne
   have su : |s| < 1 := abs_lt.mpr ⟨lo,by linarith⟩
-  have half : a ≤ 1/2 := by
-    obtain ⟨l,_⟩ := sqrt_bounds
-    dsimp [a]; apply (div_le_iff₀ (by linarith)).mpr; linarith
+  have half : a ≤ 1/2 := by nlinarith
   have norm_fst (n : ℕ) : ‖(o n).1‖=|s|^n*a := by
     change ‖((s^n*a:ℝ):UnitAddCircle)‖=_
     rw [(AddCircle.norm_coe_eq_abs_iff 1 (by norm_num)).mpr,abs_mul,abs_pow,abs_of_pos ha]

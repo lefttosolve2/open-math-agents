@@ -14,11 +14,7 @@ private theorem rigid {I : Type u} [SmallCategory I] (h : ∀ X, IsCofiltered (S
   let a : StructuredArrow (nerve (Over i)) (slices I) := StructuredArrow.mk (Y := i) (𝟙 _)
   let b : StructuredArrow (nerve (Over i)) (slices I) := StructuredArrow.mk (Y := j) (nerveMap ((Functor.const (Over i)).obj (Over.mk (𝟙 j))))
   have e := inv_eq a b
-  have ee : nerveFunctor.map (X := Cat.of (Over i)) (Y := Cat.of I) (Cat.Hom.ofFunctor (Over.forget i)) = nerveFunctor.map (X := Cat.of (Over i)) (Y := Cat.of I) (Cat.Hom.ofFunctor ((Functor.const (Over i)).obj j)) := by
-    change nerveMap (Over.forget i) = nerveMap _
-    change 𝟙 _ ≫ nerveMap (Over.forget i) = nerveMap ((Functor.const (Over i)).obj (Over.mk (𝟙 j))) ≫ nerveMap (Over.forget j) at e
-    rw [Category.id_comp] at e
-    exact e
+  have ee : nerveFunctor.map (X := Cat.of (Over i)) (Y := Cat.of I) (Cat.Hom.ofFunctor (Over.forget i)) = nerveFunctor.map (X := Cat.of (Over i)) (Y := Cat.of I) (Cat.Hom.ofFunctor ((Functor.const (Over i)).obj j)) := by tauto
   exact congrArg Cat.Hom.toFunctor (nerveFunctor.map_injective ee)
 theorem OMA.solution : type_of% @OMA.S_mo_277590.main := by
   intro I c

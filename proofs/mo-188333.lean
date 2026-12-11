@@ -36,20 +36,15 @@ theorem OMA.solution : type_of% @OMA.S_mo_188333.main := by
       have hae : ∀ᵐ y ∂μ t, a ≤ f y - g y := ht.mono fun y hy => (hball hy).le
       have hle : (∫ _ : E, a ∂μ t) ≤ ∫ y, (f y - g y) ∂μ t :=
         integral_mono_ae (integrable_const a) (hfx.sub hgx) hae
-      have hconst : (∫ _ : E, a ∂μ t) = a := by rw [integral_const, probReal_univ, one_smul]
+      have hconst : (∫ _ : E, a ∂μ t) = a := by aesop
       rw [hconst, integral_sub hfx hgx, hEq t, sub_self] at hle
       exact (not_lt_of_ge hle) ha
-    exact le_antisymm (bound p q hp hp' hq hq' heq)
-      (bound q p hq hq' hp hp' (fun t => (heq t).symm))
+    grind
   · let b (x : ℝ) := max 0 (1 - |x|)
     let g (x : ℝ) := x * b x
     have hbc : Continuous b := continuous_const.max (continuous_const.sub continuous_abs)
     have hgc : Continuous g := continuous_id.mul hbc
-    have hbzero {x : ℝ} (hx : x ∉ Icc (-1 : ℝ) 1) : b x = 0 := by
-      have h : 1 ≤ |x| := by
-        by_contra! h
-        exact hx ⟨(abs_lt.mp h).1.le, (abs_lt.mp h).2.le⟩
-      exact max_eq_left (sub_nonpos.mpr h)
+    have hbzero {x : ℝ} (hx : x ∉ Icc (-1 : ℝ) 1) : b x = 0 := by grind
     have hgzero {x : ℝ} (hx : x ∉ Icc (-1 : ℝ) 1) : g x = 0 := by simp [g, hbzero hx]
     have hgcompact : HasCompactSupport g :=
       HasCompactSupport.intro (K := Icc (-1 : ℝ) 1) isCompact_Icc (fun _ => hgzero)
@@ -66,8 +61,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_188333.main := by
         (isCompact_Icc.prod isCompact_Icc)
       intro x hx
       by_cases h : x.1 ∈ Icc (-1 : ℝ) 1
-      · have h' : x.2 ∉ Icc (-1 : ℝ) 1 := fun h' => hx ⟨h, h'⟩
-        simp [p, hgzero h']
+      · grind
       · simp [p, hbzero h]
     · intro h
       have hp := congrFun h (0, (1 : ℝ) / 2)

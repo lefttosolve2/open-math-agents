@@ -49,15 +49,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_355222.main := by
           · obtain ⟨M, hM⟩ := hP.bddAbove
             exact ⟨M + 1, fun n hn hnP => by have := hM hnP; omega⟩
           · exact ⟨0, fun n _ hnP => hne ⟨n, hnP⟩⟩
-        have hstep : ∀ n ≥ N, ∃ m, n < m ∧ x n < x m := by
-          intro n hn
-          have hnotP : ¬ ∀ m, n ≤ m → x m ≤ x n := hN n hn
-          push Not at hnotP
-          obtain ⟨m, hnm, hlt⟩ := hnotP
-          refine ⟨m, ?_, hlt⟩
-          rcases eq_or_lt_of_le hnm with rfl | hgt
-          · exact absurd hlt (lt_irrefl _)
-          · exact hgt
+        have hstep : ∀ n ≥ N, ∃ m, n < m ∧ x n < x m := by grind
         let next : {n : ℕ // N ≤ n} → {m : ℕ // N ≤ m} := fun ⟨n, hn⟩ =>
           let m := Classical.choose (hstep n hn)
           ⟨m, le_trans hn (le_of_lt (Classical.choose_spec (hstep n hn)).1)⟩

@@ -16,37 +16,9 @@ theorem splice (w : ℤ × ℤ → ℝ) (a b m n : ℤ) (p q' : ℤ → ℤ)
   obtain ⟨⟨hp1, hp2, hp3⟩, hgeo⟩ := hp
   have hpath : IsPath a b (p a) (p b) p' := by
     refine ⟨?_, ?_, ?_⟩
-    · simp only [hp']
-      split_ifs with h
-      · rw [Set.mem_Icc] at h
-        have : a = m := by omega
-        rw [this]; exact hq1
-      · rfl
-    · simp only [hp']
-      split_ifs with h
-      · rw [Set.mem_Icc] at h
-        have : b = n := by omega
-        rw [this]; exact hq2
-      · rfl
-    · intro t ht
-      rw [Set.mem_Ico] at ht
-      by_cases h1 : t ∈ Set.Icc m n <;> by_cases h2 : t + 1 ∈ Set.Icc m n
-      · simp only [hp', if_pos h1, if_pos h2]
-        rw [Set.mem_Icc] at h1 h2
-        exact hq3 t (Set.mem_Ico.2 ⟨h1.1, by omega⟩)
-      · simp only [hp', if_pos h1, if_neg h2]
-        rw [Set.mem_Icc] at h1 h2
-        have htn : t = n := by omega
-        rw [htn, hq2]
-        rw [htn] at ht
-        exact hp3 n (Set.mem_Ico.2 ⟨by omega, by omega⟩)
-      · simp only [hp', if_neg h1, if_pos h2]
-        rw [Set.mem_Icc] at h1 h2
-        have htm : t + 1 = m := by omega
-        rw [htm, hq1, ← htm]
-        exact hp3 t (Set.mem_Ico.2 ⟨by omega, by omega⟩)
-      · simp only [hp', if_neg h1, if_neg h2]
-        exact hp3 t (Set.mem_Ico.2 ht)
+    · grind
+    · grind
+    · grind
   have hdiff : score w a b p' - score w a b p = score w m n q' - score w m n p := by
     unfold score
     rw [← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
@@ -59,18 +31,10 @@ theorem splice (w : ℤ × ℤ → ℝ) (a b m n : ℤ) (p q' : ℤ → ℤ)
     rw [e1]
     symm
     apply Finset.sum_subset
-    · intro t ht
-      rw [Finset.mem_Ico] at ht ⊢
-      omega
+    · grind
     · intro t _ hnot
       rw [Finset.mem_Ico] at hnot
-      have : p' t = p t := by
-        simp only [hp']
-        split_ifs with h
-        · rw [Set.mem_Icc] at h
-          have htn : t = n := by omega
-          rw [htn, hq2]
-        · rfl
+      have : p' t = p t := by grind
       simp only [vertex, this, sub_self]
   have hcmp := hgeo p' hpath
   constructor
@@ -98,13 +62,8 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_1912_07733.main := by
   by_cases hS : ∃ t, t ∈ Set.Icc a b ∧ t ∈ Set.Icc c d ∧ p t = q t
   · right
     set S := (Finset.Icc (max a c) (min b d)).filter (fun t => p t = q t) with hSdef
-    have hmemS : ∀ t, t ∈ S ↔ t ∈ Set.Icc a b ∧ t ∈ Set.Icc c d ∧ p t = q t := by
-      intro t
-      simp only [hSdef, Finset.mem_filter, Finset.mem_Icc, Set.mem_Icc, max_le_iff, le_min_iff]
-      tauto
-    have hne : S.Nonempty := by
-      obtain ⟨t, ht⟩ := hS
-      exact ⟨t, (hmemS t).2 ht⟩
+    have hmemS : ∀ t, t ∈ S ↔ t ∈ Set.Icc a b ∧ t ∈ Set.Icc c d ∧ p t = q t := by grind
+    have hne : S.Nonempty := by grind
     set m := S.min' hne
     set n := S.max' hne
     have hm := (hmemS m).1 (S.min'_mem hne)
@@ -117,7 +76,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_1912_07733.main := by
         (P1912.restrict c d m n _ _ q hq.1 hcm hnd _ _ hpqm.symm hpqn.symm)
       have h2 := P1912.splice w c d m n q p hq hcm hmn hnd
         (P1912.restrict a b m n _ _ p hp.1 ham hnb _ _ hpqm hpqn)
-      exact h1.2 (le_antisymm h1.1 h2.1)
+      grind
     have geo : IsGeodesic w m n (p m) (p n) p :=
       ⟨P1912.restrict a b m n _ _ p hp.1 ham hnb _ _ rfl rfl,
         fun r hr => P1912.splice w a b m n p r hp ham hmn hnb hr⟩

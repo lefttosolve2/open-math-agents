@@ -41,9 +41,7 @@ private lemma taitIndep_isIndep {p : ℕ} (hp : 100 ≤ p) :
   have hxz_sq_lt : (x + z) ^ 2 < p / 2 := by
     have h1 : x + z + 1 ≤ 2 * Nat.sqrt (p / 8) := by omega
     have h2 : (x + z) ^ 2 < (2 * Nat.sqrt (p / 8)) ^ 2 := by nlinarith
-    have h3 : (2 * Nat.sqrt (p / 8)) ^ 2 ≤ p / 2 := by
-      have : (2 * Nat.sqrt (p / 8)) ^ 2 = 4 * (Nat.sqrt (p / 8)) ^ 2 := by ring
-      omega
+    have h3 : (2 * Nat.sqrt (p / 8)) ^ 2 ≤ p / 2 := by grind
     omega
   have hyw_gt : p / 2 < y + w := by omega
   have hyw_lt : y + w < p := by omega
@@ -96,11 +94,7 @@ private lemma card_taitIndep_lb {p : ℕ} (hp : 1000 ≤ p) :
   have hnat2 : p ^ 6 ≤ (20 * (taitIndep p).card) ^ 4 := by
     have hsq : (p ^ 3) ^ 2 ≤ (250 * (taitIndep p).card ^ 2) ^ 2 := Nat.pow_le_pow_left hnat 2
     have h3 : (p ^ 3) ^ 2 = p ^ 6 := by ring
-    have h4 : (250 * (taitIndep p).card ^ 2) ^ 2 ≤ (20 * (taitIndep p).card) ^ 4 := by
-      have ha : (250 * (taitIndep p).card ^ 2) ^ 2 = 62500 * (taitIndep p).card ^ 4 := by ring
-      have hb : (20 * (taitIndep p).card) ^ 4 = 160000 * (taitIndep p).card ^ 4 := by ring
-      rw [ha, hb]
-      omega
+    have h4 : (250 * (taitIndep p).card ^ 2) ^ 2 ≤ (20 * (taitIndep p).card) ^ 4 := by grind
     omega
   exact_mod_cast hnat2
 
@@ -147,8 +141,5 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_arxiv_2108_08753.main) := by
     have h2 : ((Nat.ceil ((20 * max C 1) ^ 4) : ℕ) : ℝ) + 1 ≤ (p : ℝ) := by exact_mod_cast h1
     have h3 : (20 * max C 1) ^ 4 ≤ (Nat.ceil ((20 * max C 1) ^ 4) : ℝ) := Nat.le_ceil _
     linarith
-  have hlt : (20 * max C 1) ^ 4 * (p : ℝ) ^ 5 < (p : ℝ) ^ 6 := by
-    have : (p : ℝ) ^ 6 = (p : ℝ) * (p : ℝ) ^ 5 := by ring
-    rw [this]
-    exact mul_lt_mul_of_pos_right hp_gt hp5_pos
+  have hlt : (20 * max C 1) ^ 4 * (p : ℝ) ^ 5 < (p : ℝ) ^ 6 := by nlinarith
   linarith

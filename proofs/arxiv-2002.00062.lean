@@ -38,8 +38,7 @@ lemma abs_sub_le_of_sign {x y m : ℝ} (hs : (0 ≤ x ↔ 0 ≤ y)) (hx : |x| �
     |x - y| ≤ m := by
   rw [abs_le] at hx hy ⊢
   rcases le_or_gt 0 x with h | h
-  · have h' := hs.mp h
-    constructor <;> linarith
+  · grind
   · have h' : y < 0 := by
       by_contra hc; push Not at hc; exact absurd (hs.mpr hc) (not_le.mpr h)
     constructor <;> linarith
@@ -57,10 +56,8 @@ theorem part2 : ∀ (n : ℕ) (V : Type) [Fintype V] [DecidableEq V] (G : Simple
     exact ⟨b, hb, hu⟩
   classical
   let nb : V → V := fun a => if h : a ∈ L then (hnb a h).choose else a
-  have hnb1 : ∀ a ∈ L, G.Adj a (nb a) := fun a h => by
-    simp only [nb, dif_pos h]; exact (hnb a h).choose_spec.1
-  have hnb2 : ∀ a ∈ L, ∀ y, G.Adj a y → y = nb a := fun a h => by
-    simp only [nb, dif_pos h]; exact (hnb a h).choose_spec.2
+  have hnb1 : ∀ a ∈ L, G.Adj a (nb a) := fun a h => by grind
+  have hnb2 : ∀ a ∈ L, ∀ y, G.Adj a y → y = nb a := fun a h => by grind
   let σ : V → (Fin n → Bool) := fun a c => decide (0 ≤ (f a - f (nb a)) c)
   have hinj : Set.InjOn σ L := by
     intro a ha a' ha' hσ
@@ -90,8 +87,8 @@ theorem part2 : ∀ (n : ℕ) (V : Type) [Fintype V] [DecidableEq V] (G : Simple
         simp only [Pi.sub_apply] at this
         by_contra hneq
         rcases lt_or_gt_of_ne hneq with h | h
-        · exact absurd (this.mpr (by linarith)) (by linarith)
-        · exact absurd (this.mp (by linarith)) (by linarith)
+        · grind
+        · grind
       have h1 := hf a a'
       rw [show f a = f a' from funext hzero, dist_self,
         SimpleGraph.dist_eq_one_iff_adj.mpr (hadj ▸ hnb1 a ha)] at h1
@@ -110,12 +107,7 @@ theorem part2 : ∀ (n : ℕ) (V : Type) [Fintype V] [DecidableEq V] (G : Simple
         rw [Real.dist_eq] at h3 ⊢
         have h4 := abs_sub_le_of_sign (hsign c) (hv c) (hv' c)
         simp only [Pi.sub_apply] at h4
-        calc |f a c - f a' c|
-            = |((f a c - f (nb a) c) - (f a' c - f (nb a') c)) + (f (nb a) c - f (nb a') c)| := by
-              ring_nf
-          _ ≤ |(f a c - f (nb a) c) - (f a' c - f (nb a') c)| + |f (nb a) c - f (nb a') c| :=
-              abs_add_le _ _
-          _ ≤ 1 + dist (f (nb a)) (f (nb a')) := by linarith
+        grind
       rw [hf, hf, e1, SimpleGraph.dist_comm (u := nb a')] at key
       push_cast at key
       linarith
@@ -126,11 +118,9 @@ theorem part1 : ∀ (n k : ℕ), 1 ≤ n → k ≤ 2 ^ n → ∀ r : Fin k → �
     ∃ f : Option (Fin k) → (Fin n → ℝ), ∀ p q, dist (f p) (f q) = starDist r p q := by
   intro n k hn hk r hr
   let e : Fin k → (Fin n → Fin 2) := fun i => finFunctionFinEquiv.symm (Fin.castLE hk i)
-  have he : Function.Injective e := fun i j h => by
-    have := finFunctionFinEquiv.symm.injective h
-    exact Fin.castLE_injective hk this
+  have he : Function.Injective e := fun i j h => by aesop
   let s : Fin k → Fin n → ℝ := fun i c => if e i c = 0 then 1 else -1
-  have hs : ∀ i c, |s i c| = 1 := by intro i c; simp only [s]; split_ifs <;> simp
+  have hs : ∀ i c, |s i c| = 1 := by grind
   have hdiff : ∀ i j, i ≠ j → ∃ c, s i c = - s j c := by
     intro i j hij
     have : e i ≠ e j := fun h => hij (he h)
@@ -138,7 +128,7 @@ theorem part1 : ∀ (n k : ℕ), 1 ≤ n → k ≤ 2 ^ n → ∀ r : Fin k → �
     refine ⟨c, ?_⟩
     simp only [s]
     have h2 : ∀ x : Fin 2, x = 0 ∨ x = 1 := by decide
-    rcases h2 (e i c) with h | h <;> rcases h2 (e j c) with h' | h' <;> simp_all
+    grind
   let f : Option (Fin k) → (Fin n → ℝ) := fun p => match p with
     | none => 0
     | some i => fun c => r i * s i c

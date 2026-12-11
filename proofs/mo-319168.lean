@@ -18,9 +18,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_319168.main := by
     intro w S hS
     calc _ ≤ (Finset.univ : Finset (↥(Sᶜ) → Fin d → Bool)).card :=
           Finset.card_le_card_of_injOn (fun a i => a i.1) (fun _ _ => Finset.mem_univ _) ?_
-      _ = (2 ^ d) ^ (n - (k + 1)) := by
-          simp only [Finset.card_univ, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin,
-            Fintype.card_coe, Finset.card_compl, hS]
+      _ = (2 ^ d) ^ (n - (k + 1)) := by simp_all
     intro a ha b hb hab
     have ha' := (Finset.mem_filter.1 ha).2
     have hb' := (Finset.mem_filter.1 hb).2
@@ -44,7 +42,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_319168.main := by
           ((2 : ℕ) ^ d) ^ (n - (k + 1)) := by
         refine Finset.card_biUnion_le.trans (Finset.sum_le_sum fun p hp => key p.1 p.2 ?_)
         exact (Finset.mem_powersetCard.1 (Finset.mem_product.1 hp).2).2
-    _ = _ := by
-        simp only [Finset.sum_const, Finset.card_product, Finset.card_univ,
-          Finset.card_powersetCard, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin,
-          smul_eq_mul]
+    _ = _ := by simp
