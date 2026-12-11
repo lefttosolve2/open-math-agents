@@ -1,0 +1,20 @@
+{
+  "id": "peca-medlin-comb-greedy-burning",
+  "title": "Optimality of greedy burning for tooth-dominant comb graphs",
+  "statement": "Let $C_{n,m}$ be the comb with an $n$-vertex spine and an $m$-vertex path rooted at each spine vertex. Assume $1\\le n\\le m$. In $T$ rounds the first fire has radius $T-1$, the next radius $T-2$, and so on. For each initial offset $S$ on the spine, GreedyComb places its initial spine fire at that offset after the spine reduction phase, then completes the cover by greedily burning a longest remaining tooth interval with each unused radius in descending order. The conjecture states that the burning number equals the least number of rounds in which GreedyComb succeeds for some $S$.",
+  "why_open": "Conjecture 2 of arXiv:2603.00304v1. The source proves exact optimality in the spine-dominant regime and gives approximation bounds for tooth-dominant combs.",
+  "references": [
+    "https://arxiv.org/pdf/2603.00304v1",
+    "https://arxiv.org/abs/2603.00304v1"
+  ],
+  "fields": [
+    "Graph Theory",
+    "Combinatorics",
+    "Computer Science"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "John Peca-Medlin"
+  ],
+  "year": 2026
+}
