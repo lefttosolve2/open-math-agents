@@ -1,0 +1,18 @@
+{
+  "id": "mse4653604-cube-derivative-nullity",
+  "title": "Conjectured nullity gaps for the differential of the matrix cube",
+  "statement": "For a real $3\\times3$ matrix $A$, let $D_A(X)=A^2X+AXA+XA^2$, the differential of $A\\mapsto A^3$. Is it true that the nullity of $D_A$ never belongs to $\\{4,5,7,8\\}$?",
+  "why_open": "The original post identifies these four nullities as conjectured gaps based on simulations. The related earlier answer writes the derivative as a Kronecker sum and supplies a nullity-six example. The question about the gaps has no posted resolution.",
+  "references": [
+    "https://math.stackexchange.com/questions/4653604",
+    "https://math.stackexchange.com/questions/4644191"
+  ],
+  "fields": [
+    "Linear Algebra"
+  ],
+  "authors": [
+    "Jean Marie"
+  ],
+  "year": 2023,
+  "proposer": "JJYYY-JJY"
+}
