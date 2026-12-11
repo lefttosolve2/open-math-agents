@@ -1,0 +1,23 @@
+{
+  "id": "minc-k-regular-maximum-permanent-strictly-above-circulants",
+  "title": "When is the maximum regular binary permanent above every circulant?",
+  "statement": "For integers $1\\leq k\\leq n$, let $\\Lambda_n^k$ be the set of $n\\times n$ binary matrices with all row and column sums equal to $k$. Let $\\Delta_n^k$ consist of the matrices in $\\Lambda_n^k$ with entries $C_{ij}=1$ precisely when $j-i\\pmod n$ belongs to a fixed $k$-element subset of $\\mathbb Z/n\\mathbb Z$. For $k$ not dividing $n$, give a characterization in terms of $n$ and $k$ of the pairs satisfying $\\max_{A\\in\\Lambda_n^k}\\operatorname{per}(A)>\\max_{C\\in\\Delta_n^k}\\operatorname{per}(C)$.\n\nHenryk Minc posed the underlying question in 1983. It appears as Problem 12 in the survey update by Gi-Sang Cheon and Ian M. Wanless and on Minc’s list maintained by Yair Lavi.",
+  "why_open": "McKay and Wanless give exact small-order cases, and Wanless proves eventual classifications at fixed degree and fixed codegree. Degree 3 and degree n−2 are known. Lavi reports explicit thresholds for degrees 3 through 12 and further finite cases. This question concerns the second part of Problem 12. Lavi reports an explicit upper bound addressing the first part.",
+  "references": [
+    "https://yair-lavi.com/mincs-list/problem-12/",
+    "https://doi.org/10.1080/03081088308817488",
+    "https://users.monash.edu.au/~iwanless/papers/permsurveyLAA.pdf#page=23",
+    "https://doi.org/10.37236/1349",
+    "https://doi.org/10.1016/S0012-365X%2899%2900048-5",
+    "https://doi.org/10.1080/03081088008817354"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Linear Algebra"
+  ],
+  "authors": [
+    "Henryk Minc"
+  ],
+  "year": 1983,
+  "proposer": "rpinho"
+}
