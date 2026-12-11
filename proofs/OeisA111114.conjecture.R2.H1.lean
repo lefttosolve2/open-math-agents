@@ -126,22 +126,9 @@ private lemma cheb30_ratio_step (n : ℕ) (hn : 9 ≤ n) :
       ((30 * n).factorial * n.factorial) ≤
     ((30 * (n + 1)).factorial * (n + 1).factorial) *
       ((15 * n).factorial * (10 * n).factorial * (6 * n).factorial) := by
-  have h15 : (15 * (n + 1)).factorial =
-      (15 * n).factorial * ∏ i ∈ Finset.Icc 1 15, (15 * n + i) := by
-    rw [show 15 * (n + 1) = 15 * n + 15 by ring]
-    exact factorial_add_eq_mul_prod (15 * n) 15
-  have h10 : (10 * (n + 1)).factorial =
-      (10 * n).factorial * ∏ i ∈ Finset.Icc 1 10, (10 * n + i) := by
-    rw [show 10 * (n + 1) = 10 * n + 10 by ring]
-    exact factorial_add_eq_mul_prod (10 * n) 10
-  have h6 : (6 * (n + 1)).factorial =
-      (6 * n).factorial * ∏ i ∈ Finset.Icc 1 6, (6 * n + i) := by
-    rw [show 6 * (n + 1) = 6 * n + 6 by ring]
-    exact factorial_add_eq_mul_prod (6 * n) 6
-  have h30 : (30 * (n + 1)).factorial =
-      (30 * n).factorial * ∏ i ∈ Finset.Icc 1 30, (30 * n + i) := by
-    rw [show 30 * (n + 1) = 30 * n + 30 by ring]
-    exact factorial_add_eq_mul_prod (30 * n) 30
+  have step (c : ℕ) : (c * (n + 1)).factorial =
+      (c * n).factorial * ∏ i ∈ Finset.Icc 1 c, (c * n + i) := by
+    simpa only [Nat.mul_add, Nat.mul_one] using factorial_add_eq_mul_prod (c * n) c
   have h1 : (n + 1).factorial = (n + 1) * n.factorial := Nat.factorial_succ n
   have hmain :
       2 ^ 35 *
@@ -149,15 +136,9 @@ private lemma cheb30_ratio_step (n : ℕ) (hn : 9 ≤ n) :
           (∏ i ∈ Finset.Icc 1 10, (10 * n + i)) *
           (∏ i ∈ Finset.Icc 1 6, (6 * n + i))) ≤
       (∏ i ∈ Finset.Icc 1 30, (30 * n + i)) * (n + 1) := by
-    have hU :
-        (∏ i ∈ Finset.Icc 1 15, (15 * n + i)) *
-          (∏ i ∈ Finset.Icc 1 10, (10 * n + i)) *
-          (∏ i ∈ Finset.Icc 1 6, (6 * n + i)) ≤
-        (15 * (n + 1)) ^ 15 * (10 * (n + 1)) ^ 10 * (6 * (n + 1)) ^ 6 :=
-      Nat.mul_le_mul (Nat.mul_le_mul (prod_Icc_le_pow 15 n) (prod_Icc_le_pow 10 n))
-        (prod_Icc_le_pow 6 n)
-    have hL : (30 * n) ^ 30 * (n + 1) ≤ (∏ i ∈ Finset.Icc 1 30, (30 * n + i)) * (n + 1) :=
-      Nat.mul_le_mul_right (n + 1) (pow_le_prod_Icc 30 n)
+    have hU := Nat.mul_le_mul (Nat.mul_le_mul (prod_Icc_le_pow 15 n)
+      (prod_Icc_le_pow 10 n)) (prod_Icc_le_pow 6 n)
+    have hL := Nat.mul_le_mul_right (n + 1) (pow_le_prod_Icc 30 n)
     have hcore : 2 ^ 35 * ((15 * (n + 1)) ^ 15 * (10 * (n + 1)) ^ 10 * (6 * (n + 1)) ^ 6) ≤
         (30 * n) ^ 30 * (n + 1) := by
       have hratio : 9 ^ 30 * (n + 1) ^ 30 ≤ 10 ^ 30 * n ^ 30 := by
@@ -181,20 +162,11 @@ private lemma cheb30_ratio_step (n : ℕ) (hn : 9 ≤ n) :
         _ ≤ (30 ^ 30 * n ^ 30) * (n + 1) := hstep
         _ = (30 * n) ^ 30 * (n + 1) := by ring
     exact (Nat.mul_le_mul_left (2 ^ 35) hU).trans (hcore.trans hL)
-  rw [h15, h10, h6, h30, h1]
+  rw [step 15, step 10, step 6, step 30, h1]
   have hfinal := Nat.mul_le_mul_right
     ((30 * n).factorial * n.factorial * ((15 * n).factorial * (10 * n).factorial * (6 * n).factorial))
     hmain
-  calc _ = (2 ^ 35 *
-        ((∏ i ∈ Finset.Icc 1 15, (15 * n + i)) *
-          (∏ i ∈ Finset.Icc 1 10, (10 * n + i)) *
-          (∏ i ∈ Finset.Icc 1 6, (6 * n + i)))) *
-        ((30 * n).factorial * n.factorial *
-          ((15 * n).factorial * (10 * n).factorial * (6 * n).factorial)) := by ring
-    _ ≤ ((∏ i ∈ Finset.Icc 1 30, (30 * n + i)) * (n + 1)) *
-        ((30 * n).factorial * n.factorial *
-          ((15 * n).factorial * (10 * n).factorial * (6 * n).factorial)) := hfinal
-    _ = _ := by ring
+  convert hfinal using 1 <;> ring
 
 private lemma two_pow_35_le_lcmUpto (n : ℕ) (hn : 9 ≤ n) :
     2 ^ (35 * (n - 9)) ≤ Nat.lcmUpto (30 * n) := by
