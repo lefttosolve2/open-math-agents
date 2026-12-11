@@ -10,7 +10,7 @@ private noncomputable def law : RowLaw 2 where
   row := sampleRow
   mass := fun _ => 1 / 16384
   nonneg := by intros; norm_num
-  total := by simp [Fintype.card_prod]
+  total := by simp
 
 private lemma fiber_card {α β : Type*} [Fintype α] [Fintype β]
     (f : α × β → ℤ) (hf : ∀ i, Function.Injective (fun j => f (i,j))) (a : ℤ) :
@@ -48,9 +48,7 @@ private lemma no_integer_left (u v : ℤ) (h : u^2+v^2 = 65^2+1) :
   have parity : Even (u+v) := Int.even_add.mpr hp
   rcases hs with e | e | e
   · simp [e] at parity
-  · have hh : -8 ≤ v ∧ v ≤ 8 := by omega
-    obtain rfl : u = -v := by omega
-    nlinarith [mul_nonneg (show 0 ≤ 8-v by omega) (show 0 ≤ v+8 by omega)]
+  · nlinarith
   · simp [e] at parity
 
 private theorem selection (n : ℕ) (s : ℝ) (t : ℤ) (P : Vec (n+1) → Prop)
@@ -72,11 +70,11 @@ private theorem selection (n : ℕ) (s : ℝ) (t : ℤ) (P : Vec (n+1) → Prop)
     rw [Fin.sum_univ_castSucc (fun j => (applyRows M w j)^2)]
     exact le_add_of_nonneg_right (sq_nonneg _)
   have hb : ∃ y, admissible r y := ⟨w, had⟩
-  have hy : admissible r (pick r) := by simpa [pick, hb] using hb.choose_spec
+  have hy : admissible r (pick r) := by grind
   refine ⟨hy.1, hy.2, ?_⟩
   have hu := (hP _ hy.1).2
   have hl := (hP _ hw).1
-  have hw0 : 0 ≤ (sqLength w : ℝ) := by exact_mod_cast (Finset.sum_nonneg fun j _ => sq_nonneg (w j) : 0 ≤ sqLength w)
+  have hw0 : 0 ≤ (sqLength w : ℝ) := by nlinarith
   change 4 * sqLength (pick r) ≤ 9 * sqLength w
   exact_mod_cast (show 4*(sqLength (pick r) : ℝ) ≤ 9*(sqLength w : ℝ) by linarith)
 
@@ -94,7 +92,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_287987.main := by
       fin_cases i
       · exact ⟨(1,65), by change (0:ℝ) < 1 / 16384; norm_num, rfl⟩
       · exact ⟨(1,66), by change (0:ℝ) < 1 / 16384; norm_num, rfl⟩
-    · norm_num [M, Matrix.det_fin_two, Matrix.of_apply]
+    · aesop
     · constructor
       · norm_num [shell, sqLength, Fin.sum_univ_two]
       · intro _ a
@@ -106,7 +104,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_287987.main := by
           linarith
         rw [sum_const, nsmul_eq_mul]
         exact numerical _ hb
-    · norm_num [M, sqLength, Matrix.mulVec, dotProduct, Fin.sum_univ_two,Matrix.of_apply]
+    · tauto
     · intro v hv
       simp [sqLength, Fin.sum_univ_two] at hv
       have h := no_integer_left (v 0) (v 1) (by nlinarith)

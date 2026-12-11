@@ -32,53 +32,29 @@ private def equiv (m n : ℕ) : Coend m n ≃ Inj m n where
     | mk p =>
       obtain ⟨c, g, f⟩ := p
       exact Quot.sound (Slide.move ⟨m, le_rfl, le_trans c.property.1 c.property.2⟩ c (idOE m) f g)
-  right_inv := by
-    intro f
-    apply RelEmbedding.ext
-    intro x
-    rfl
+  right_inv := by tauto
 
 private def three : Fin 3 → Pairs 0 1 := ![
   ⟨⟨0, by decide⟩, vertex 0, idOE 0⟩,
   ⟨⟨0, by decide⟩, vertex 1, idOE 0⟩,
   ⟨⟨1, by decide⟩, idOE 1, vertex 0⟩]
 
-private theorem three_inj : Function.Injective three := by
-  intro i j h
-  have hc := congrArg (fun p : Pairs 0 1 => p.1.val) h
-  have hv := congrArg (fun p : Pairs 0 1 => p.2.1 (p.2.2 0)) h
-  fin_cases i <;> fin_cases j <;> first | rfl | contradiction
+private theorem three_inj : Function.Injective three := by decide
 
 private def bit (f : Faces 0 1) : Bool := (f.val 0).getD false
 
-private theorem bit_inj : Function.Injective bit := by
-  intro f g h
-  have nn (a : Faces 0 1) : a.val 0 ≠ none := by
-    exact Finset.filter_eq_empty_iff.mp (Finset.card_eq_zero.mp a.property) (Finset.mem_univ _)
-  apply Subtype.ext
-  funext i
-  have hi : i = 0 := Subsingleton.elim _ _
-  subst i
-  cases hf : f.val 0 with
-  | none => exact (nn f hf).elim
-  | some b =>
-    cases hg : g.val 0 with
-    | none => exact (nn g hg).elim
-    | some d => simpa [bit, hf, hg] using congrArg some h
+private theorem bit_inj : Function.Injective bit := by decide
 
 private def twoBits (b : Fin 2 → Bool) : Faces 0 2 :=
   ⟨fun i => some (b i), by simp⟩
 
-private theorem twoBits_inj : Function.Injective twoBits := by
-  intro a b h
-  funext i
-  exact Option.some.inj (congrArg (fun p : Faces 0 2 => p.val i) h)
+private theorem twoBits_inj : Function.Injective twoBits := by decide
 
 private theorem eval_inj : Function.Injective (fun f : Inj 0 2 => f 0) := by
   intro f g h
   apply RelEmbedding.ext
   intro i
-  have hi : i = 0 := by apply Fin.ext; have := i.isLt; simp at this; omega
+  have hi : i = 0 := by omega
   simpa [hi] using h
 
 theorem OMA.solution : type_of% @OMA.S_mo_469151.main := by
@@ -97,12 +73,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_469151.main := by
       · intro m n f
         constructor <;> apply (equiv m n).injective <;> rw [hc, hi] <;>
           apply RelEmbedding.ext <;> intro i <;> rfl
-      · intro k l m n f g h
-        apply (equiv k n).injective
-        simp only [hc]
-        apply RelEmbedding.ext
-        intro i
-        rfl
+      · tauto
   · intro hall
     obtain ⟨e⟩ := hall 0 1 (by decide)
     have h := Fintype.card_le_of_injective _ (bit_inj.comp (e.injective.comp three_inj))

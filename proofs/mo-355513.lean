@@ -16,11 +16,8 @@ private theorem eq_scaled (hh : q.h ≠ 0) (s v : ℂ) :
   change (q.h*v)^2 + 0*(q.h*s)*(q.h*v) + 0*(q.h*v) =
     (q.h*s)^3 + q.I*(q.h*s)^2 + (q.h*q.J)*(q.h*s) + q.h^2*q.K ↔ _
   constructor
-  · intro he
-    apply (mul_right_inj' (pow_ne_zero 2 hh)).mp
-    linear_combination he
-  · intro he
-    linear_combination q.h^2*he
+  · grind
+  · grind
 
 private theorem finite_identity (s t : ℂ) (ht : q.L s*t^2 + q.N s*t + q.M s = 0) :
     (2*q.L s*t+q.N s)^2 = q.N s^2 - 4*q.L s*q.M s := by
@@ -43,19 +40,16 @@ private theorem back_point (hh : q.h ≠ 0) (P : q.cubic.toAffine.Point) :
       refine ⟨?_, ?_⟩
       · field_simp
         linear_combination hv
-      · have ht : 2*q.L s*((v-q.N s)/(2*q.L s))+q.N s=v := by field_simp; ring
-        rw [ht, hx, hy]
+      · grind
     · have hz : q.L s=0 := not_ne_iff.mp hl
-      have hv2 : v=q.N s ∨ v= -q.N s := by
-        apply sq_eq_sq_iff_eq_or_eq_neg.mp
-        simpa [hz] using hv
+      have hv2 : v=q.N s ∨ v= -q.N s := by grind
       by_cases hvn : v= -q.N s
       · simp only [show x/q.h=s from rfl, show y/q.h=v from rfl, if_neg hl, if_pos hvn,
           incident, encode]
         refine ⟨hz, ?_⟩
         rw [← hx, ← hy, hvn, mul_neg]
       · have hpos := hv2.resolve_right hvn
-        have hn : q.N s≠0 := by intro he; apply hvn; simp [hpos,he]
+        have hn : q.N s≠0 := by grind
         simp only [show x/q.h=s from rfl, show y/q.h=v from rfl, if_neg hl, if_neg hvn,
           incident, encode]
         simp only [hz, mul_zero, zero_mul, zero_add]
@@ -75,8 +69,7 @@ private theorem from_flag [q.cubic.IsElliptic] (hh : q.h ≠ 0)
     have he := (eq_scaled q hh s (-q.N s)).mpr hv
     let P : q.cubic.toAffine.Point := .mk he
     refine ⟨P, ?_, ?_⟩
-    · change some (_, q.h * -q.N s) = some (_, -(q.h*q.N s))
-      rw [mul_neg]
+    · aesop
     · have hs : q.h*s/q.h=s := by field_simp
       have hv' : q.h*(-q.N s)/q.h= -q.N s := by field_simp
       simp only [P, WeierstrassCurve.Affine.Point.mk, decode, hs, hv']
@@ -90,22 +83,8 @@ private theorem from_flag [q.cubic.IsElliptic] (hh : q.h ≠ 0)
     have hv : q.h*v/q.h=v := by field_simp
     simp only [P, WeierstrassCurve.Affine.Point.mk, decode, hs, hv]
     by_cases hl : q.L s ≠ 0
-    · simp only [if_pos hl, Prod.mk.injEq, true_and, Option.some.injEq]
-      dsimp [v]
-      field_simp
-      ring
-    · have h0 := not_ne_iff.mp hl
-      have hn : q.N s ≠ 0 := by
-        intro hn
-        apply hf s h0 hn
-        simpa [h0, hn] using hz
-      have hv' : v ≠ -q.N s := by
-        dsimp [v]; rw [h0]; simp only [mul_zero,zero_mul,zero_add]
-        intro hn'; apply hn; linear_combination hn'/2
-      simp only [if_neg hl, if_neg hv', Prod.mk.injEq, true_and, Option.some.injEq]
-      field_simp
-      rw [h0] at hz
-      linear_combination -hz
+    · grind
+    · grind
 
 private theorem coords_inj : Function.Injective q.coords := by
   intro p r he
@@ -137,4 +116,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_355513.main := by
   intro z hz hrep
   obtain ⟨Q, hQ, hback⟩ := from_flag q hh hf z hz
   have hqp : Q=P := coords_inj q (hQ.trans hrep)
-  exact hback.symm.trans (congrArg q.decode hqp)
+  grind

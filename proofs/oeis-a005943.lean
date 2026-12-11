@@ -34,8 +34,7 @@ lemma cnt_ext {n N : ℕ} (h : n ≤ N) : cnt n N = cnt n n := by
     have : n < 2 ^ i := lt_of_lt_of_le Nat.lt_two_pow_self (Nat.pow_le_pow_right (by norm_num) hi)
     rw [Nat.testBit_lt_two_pow this] at h1
     exact absurd h1 (by simp)
-  · rintro ⟨hi, h1, h2⟩
-    exact ⟨lt_of_lt_of_le hi h, h1, h2⟩
+  · grind
 
 lemma cnt_succ (n N : ℕ) : cnt n (N + 1) =
     cnt (n / 2) N + (if n.testBit 0 = true ∧ n.testBit 1 = true then 1 else 0) := by
@@ -64,7 +63,7 @@ lemma grs_two_mul_add_one (k : ℕ) : grs (2 * k + 1) = (grs k + k % 2) % 2 := b
     rw [Nat.testBit_succ, h]
   rw [grs_eq, grs_eq, ← cnt_ext (show 2 * k + 1 ≤ 2 * k + 1 + 1 by omega), cnt_succ, h,
     cnt_ext (show k ≤ 2 * k + 1 by omega), testBit_two_mul_add_one_zero, h1, Nat.testBit_zero]
-  rcases Nat.mod_two_eq_zero_or_one k with hk | hk <;> simp [hk] <;> omega
+  grind
 
 /-- The Golay-Rudin-Shapiro word as a Boolean word. -/
 def X (k : ℕ) : Bool := grs k == 1
@@ -78,8 +77,7 @@ lemma X_two_mul_add_one (k : ℕ) : X (2 * k + 1) = xor (X k) (k % 2 == 1) := by
   unfold X
   rw [grs_two_mul_add_one]
   have := grs_lt k
-  rcases Nat.mod_two_eq_zero_or_one k with hk | hk <;>
-    interval_cases (grs k) <;> simp [hk]
+  grind
 
 /-- The factor of length `L` of the word `X` at position `j`. -/
 def fac (j L : ℕ) : List Bool := (List.range L).map fun t => X (j + t)
@@ -103,13 +101,9 @@ lemma getD_Psi {b : ℕ} {e : Bool} {u : List Bool} {L t : ℕ} (h : t < L) :
 
 lemma length_fac (j L : ℕ) : (fac j L).length = L := by simp [fac]
 
-lemma length_Psi (b : ℕ) (e : Bool) (u : List Bool) (L : ℕ) : (Psi b e u L).length = L := by
-  simp [Psi]
-
 lemma par_add (a c : ℕ) : par (a + c) = xor (par a) (par c) := by
   unfold par
-  rcases Nat.mod_two_eq_zero_or_one a with ha | ha <;>
-    rcases Nat.mod_two_eq_zero_or_one c with hc | hc <;> simp [Nat.add_mod, ha, hc]
+  grind
 
 lemma X_split (k : ℕ) (s : ℕ) :
     X (2 * k + s) = xor (X (k + s / 2)) (s % 2 == 1 && xor (par k) (s / 2 % 2 == 1)) := by
@@ -233,7 +227,7 @@ lemma Q2 : Q 2 = ↑QF2 := by
   · rintro ⟨j, hj⟩
     simp only [Prod.mk.injEq] at hj
     rw [← hj.1, ← hj.2]
-    have : fac j 2 = [X j, X (j + 1)] := by simp [fac, List.range_succ]
+    have : fac j 2 = [X j, X (j + 1)] := by rfl
     rw [this]
     cases par j <;> cases X j <;> cases X (j + 1) <;> decide
   · intro h
@@ -268,16 +262,14 @@ def dec1 (m : ℕ) (w : List Bool) : Bool × List Bool :=
     if i = 0 then xor (w.getD 0 false) (!(xor (w.getD 1 false) (w.getD 2 false)))
     else w.getD (2 * i - 1) false)
 
-lemma getD_eq_getElem' {u : List Bool} {i : ℕ} (h : i < u.length) : u.getD i false = u[i] := by
-  simp [List.getD_eq_getElem?_getD, h]
+lemma getD_eq_getElem' {u : List Bool} {i : ℕ} (h : i < u.length) : u.getD i false = u[i] := by grind
 
 lemma dec0_Psi {L : ℕ} (hL : 2 ≤ L) (e : Bool) {u : List Bool} (hu : u.length = (L + 1) / 2) :
     dec0 ((L + 1) / 2) (Psi 0 e u L) = (e, u) := by
   unfold dec0
   rw [getD_Psi (by omega), getD_Psi (by omega)]
   refine Prod.ext ?_ ?_
-  · simp only [Nat.zero_add, Nat.zero_div, Nat.zero_mod, show 1 / 2 = 0 from rfl, Nat.one_mod]
-    cases u.getD 0 false <;> cases e <;> decide
+  · simp
   · apply List.ext_getElem (by simp [hu])
     intro i h1 h2
     simp only [List.getElem_map, List.getElem_range]
@@ -302,10 +294,7 @@ lemma dec1_Psi {L : ℕ} (hL : 3 ≤ L) (e : Bool) {u : List Bool} (hu : u.lengt
   intro i h1 h2
   simp only [List.getElem_map, List.getElem_range]
   split_ifs with hi
-  · subst hi
-    simp only [show (1 + 0) / 2 = 0 by rfl, show (1 + 0) % 2 = 1 by rfl, Nat.zero_mod]
-    rw [getD_eq_getElem' h2]
-    cases u[0] <;> cases e <;> decide
+  · simp_all
   · rw [getD_Psi (by simp at h1; omega)]
     have h3 : (1 + (2 * i - 1)) / 2 = i := by omega
     have h4 : (1 + (2 * i - 1)) % 2 = 0 := by omega
@@ -364,7 +353,7 @@ def G (n : ℕ) (w : List Bool) : Fin n → ℕ := fun j => if w.getD j false th
 lemma grs_eq_ite (k : ℕ) : grs k = if X k then 1 else 0 := by
   unfold X
   have := grs_lt k
-  interval_cases (grs k) <;> simp
+  grind
 
 lemma a_eq (n : ℕ) : a n = (Prod.snd '' Q n).ncard := by
   have hrange : (Set.range fun i : ℕ => fun j : Fin n => grs (i + j)) = G n '' (Prod.snd '' Q n) := by
@@ -390,7 +379,7 @@ lemma a_eq (n : ℕ) : a n = (Prod.snd '' Q n).ncard := by
   have := congrFun h ⟨j, by rw [← l1]; exact h1⟩
   simp only [G, getD_eq_getElem' h1, getD_eq_getElem' h2] at this
   revert this
-  cases p.2[j] <;> cases p'.2[j] <;> simp
+  grind
 
 lemma snd_injOn {n : ℕ} (hn : 8 ≤ n) : Set.InjOn Prod.snd (Q n) := by
   rintro p ⟨j, rfl⟩ q ⟨j', rfl⟩ h

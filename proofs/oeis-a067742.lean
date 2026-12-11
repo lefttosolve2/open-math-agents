@@ -56,12 +56,12 @@ private lemma key (e m : ℕ) (hm : Odd m) :
       ((Nat.divisors (2 ^ e * m)).filter (fun d => Odd d ∧ d ^ 2 ≤ 2 * (2 ^ e * m))).card := by
   set N := 2 ^ e * m with hN
   have hmpos : 0 < m := hm.pos
-  have hN0 : N ≠ 0 := by rw [hN]; exact (Nat.mul_pos (by positivity) hmpos).ne'
+  have hN0 : N ≠ 0 := by positivity
   have hpar : ∀ x : ℕ, Odd x → x ^ 2 ≠ 2 * N := by
     intro x hx h
     have := hx.pow (n := 2)
     rw [h] at this
-    exact (Nat.not_even_iff_odd.mpr this) (even_two_mul N)
+    grind
   have ex : ∀ o : ℕ, ∃ j : ℕ, o = 0 ∨ 2 * N ≤ 4 ^ (j + 1) * o ^ 2 := by
     intro o
     rcases Nat.eq_zero_or_pos o with h0 | hpos
@@ -87,25 +87,15 @@ private lemma key (e m : ℕ) (hm : Odd m) :
         fun k hk => Nat.find_min (ex o) hk
       have hom : o ∣ m := odd_dvd_of_dvd hodd hoN
       obtain ⟨o', hm'⟩ := hom
-      have hdiv : m / o = o' := by rw [hm', Nat.mul_div_cancel_left o' hpos]
+      have hdiv : m / o = o' := by simp_all
       rw [hdiv] at hQ
-      have ho'pos : 0 < o' := by
-        rcases Nat.eq_zero_or_pos o' with h | h
-        · rw [h, mul_zero] at hm'; omega
-        · exact h
-      have hlt : o' < 2 * 2 ^ e * o := by
-        have : o' * o' < (2 * 2 ^ e * o) * o' := by
-          calc o' * o' = o' ^ 2 := (sq o').symm
-            _ < 2 * N := hQ
-            _ = (2 * 2 ^ e * o) * o' := by rw [hN, hm']; ring
-        exact Nat.lt_of_mul_lt_mul_right this
+      have ho'pos : 0 < o' := by grind
+      have hlt : o' < 2 * 2 ^ e * o := by nlinarith
       have hPe : 2 * N ≤ 4 ^ (e + 1) * o ^ 2 := by
         have h4 : (4 : ℕ) ^ (e + 1) = (2 * 2 ^ e) * (2 * 2 ^ e) := by
           rw [pow_succ, ← sq_two_pow]; ring
         rw [h4, hN, hm']
-        calc 2 * (2 ^ e * (o * o')) = (2 * 2 ^ e * o) * o' := by ring
-          _ ≤ (2 * 2 ^ e * o) * (2 * 2 ^ e * o) := Nat.mul_le_mul_left _ hlt.le
-          _ = (2 * 2 ^ e) * (2 * 2 ^ e) * o ^ 2 := by ring
+        nlinarith
       have hjle : Nat.find (ex o) ≤ e := Nat.find_min' (ex o) (Or.inr hPe)
       generalize Nat.find (ex o) = j at hspec hmin hjle ⊢
       refine ⟨⟨?_, hN0⟩, ?_, ?_⟩
@@ -146,35 +136,22 @@ private lemma key (e m : ℕ) (hm : Odd m) :
         refine ⟨⟨⟨hoN, hN0⟩, hodd, le_of_lt (lt_of_le_of_lt hole hmid2)⟩, ?_⟩
         have hom : o ∣ m := odd_dvd_of_dvd hodd (hN ▸ hoN)
         obtain ⟨o', hm'⟩ := hom
-        have hdiv : m / o = o' := by rw [hm', Nat.mul_div_cancel_left o' hpos]
+        have hdiv : m / o = o' := by simp_all
         rw [hdiv]
         have hodd' : Odd o' := Nat.Odd.of_mul_right (hm' ▸ hm)
         have ho'pos : 0 < o' := hodd'.pos
         have h1 : 2 ^ e * (o * o') ≤ 2 * (4 ^ a * o ^ 2) := by
           rw [← hsqd, ← hm']
           exact hmid1
-        have h2 : 2 ^ e * o' ≤ 2 * 4 ^ a * o := by
-          have : o * (2 ^ e * o') ≤ o * (2 * 4 ^ a * o) := by
-            calc o * (2 ^ e * o') = 2 ^ e * (o * o') := by ring
-              _ ≤ 2 * (4 ^ a * o ^ 2) := h1
-              _ = o * (2 * 4 ^ a * o) := by ring
-          exact Nat.le_of_mul_le_mul_left this hpos
+        have h2 : 2 ^ e * o' ≤ 2 * 4 ^ a * o := by nlinarith
         have h3 : 4 ^ a ≤ 2 ^ e * 2 ^ e := by
           rw [← sq_two_pow, sq]
           exact Nat.mul_le_mul (Nat.pow_le_pow_right (by norm_num) ha)
             (Nat.pow_le_pow_right (by norm_num) ha)
         have h4 : o' ≤ 2 * 2 ^ e * o := by
-          have : 2 ^ e * o' ≤ 2 ^ e * (2 * 2 ^ e * o) := by
-            calc 2 ^ e * o' ≤ 2 * 4 ^ a * o := h2
-              _ ≤ 2 * (2 ^ e * 2 ^ e) * o := by gcongr
-              _ = 2 ^ e * (2 * 2 ^ e * o) := by ring
-          exact Nat.le_of_mul_le_mul_left this (by positivity)
-        have h5 : o' < 2 * 2 ^ e * o := by
-          rcases h4.lt_or_eq with h | h
-          · exact h
-          · exfalso
-            rw [h] at hodd'
-            exact (Nat.not_even_iff_odd.mpr hodd') ⟨2 ^ e * o, by ring⟩
+          have : 2 ^ e * o' ≤ 2 ^ e * (2 * 2 ^ e * o) := by nlinarith
+          simp_all
+        have h5 : o' < 2 * 2 ^ e * o := by grind
         calc o' ^ 2 = o' * o' := sq o'
           _ < (2 * 2 ^ e * o) * o' := Nat.mul_lt_mul_of_pos_right h5 ho'pos
           _ = 2 * N := by rw [hN, hm']; ring
@@ -279,19 +256,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a067742.main := by
       have h2' : ((d ^ 2 : ℕ) : ℝ) ≤ ((2 * n : ℕ) : ℝ) := by exact_mod_cast h2
       push_cast at h2'
       linarith
-  have c3 : ∀ d : ℕ, (Odd d ∧ Real.sqrt (2 * (n : ℝ)) < (d : ℝ)) ↔ (Odd d ∧ 2 * n < d ^ 2) := by
-    intro d
-    rw [Real.sqrt_lt (by positivity) (by positivity)]
-    constructor
-    · rintro ⟨h1, h2⟩
-      refine ⟨h1, ?_⟩
-      have : ((2 * n : ℕ) : ℝ) < ((d ^ 2 : ℕ) : ℝ) := by push_cast; linarith
-      exact_mod_cast this
-    · rintro ⟨h1, h2⟩
-      refine ⟨h1, ?_⟩
-      have h2' : ((2 * n : ℕ) : ℝ) < ((d ^ 2 : ℕ) : ℝ) := by exact_mod_cast h2
-      push_cast at h2'
-      linarith
+  have c3 : ∀ d : ℕ, (Odd d ∧ Real.sqrt (2 * (n : ℝ)) < (d : ℝ)) ↔ (Odd d ∧ 2 * n < d ^ 2) := by grind
   rw [OMA.S_oeis_a067742.a, Finset.filter_congr (fun d _ => c1 d), Finset.filter_congr (fun d _ => c2 d),
     Finset.filter_congr (fun d _ => c3 d)]
   obtain ⟨e, m, hm, rfl⟩ := Nat.exists_eq_two_pow_mul_odd (by omega : n ≠ 0)

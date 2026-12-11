@@ -48,12 +48,8 @@ lemma box (lo hi : Fin 4 → ℝ) (h : ∀ k, lo k ≤ hi k) (h1 : lo 0 + lo 3 �
     fin_cases k <;> simp
     · exact ⟨a1, a3⟩
     · exact ⟨b1, b3⟩
-    · constructor
-      · rcases b4 with e | e <;> rw [e] <;> linarith [h 2]
-      · linarith
-    · constructor
-      · rcases a4 with e | e <;> rw [e] <;> linarith [h 3]
-      · linarith
+    · grind
+    · grind
 
 lemma three (c : Fin 3 → Fin 4 → ℝ) (r : Fin 3 → ℝ)
     (hc : ∀ i, c i 0 + c i 3 = c i 1 + c i 2) (hd : ∀ i j k, c i k - c j k ≤ r i + r j) :
@@ -63,16 +59,12 @@ lemma three (c : Fin 3 → Fin 4 → ℝ) (r : Fin 3 → ℝ)
   have hlo : ∀ k, ∃ a, lo k = c a k - r a := by
     intro k
     rcases max_choice (max (c 0 k - r 0) (c 1 k - r 1)) (c 2 k - r 2) with e | e
-    · rcases max_choice (c 0 k - r 0) (c 1 k - r 1) with e' | e'
-      · exact ⟨0, by simp only [lo]; rw [e, e']⟩
-      · exact ⟨1, by simp only [lo]; rw [e, e']⟩
+    · grind
     · exact ⟨2, by simp only [lo]; rw [e]⟩
   have hhi : ∀ k, ∃ a, hi k = c a k + r a := by
     intro k
     rcases min_choice (min (c 0 k + r 0) (c 1 k + r 1)) (c 2 k + r 2) with e | e
-    · rcases min_choice (c 0 k + r 0) (c 1 k + r 1) with e' | e'
-      · exact ⟨0, by simp only [hi]; rw [e, e']⟩
-      · exact ⟨1, by simp only [hi]; rw [e, e']⟩
+    · grind
     · exact ⟨2, by simp only [hi]; rw [e]⟩
   have hlo' : ∀ i k, c i k - r i ≤ lo k := by
     intro i k
@@ -86,15 +78,7 @@ lemma three (c : Fin 3 → Fin 4 → ℝ) (r : Fin 3 → ℝ)
     obtain ⟨b, hb⟩ := hhi k
     rw [ha, hb]
     linarith [hd a b k]
-  have h1 : lo 0 + lo 3 ≤ hi 1 + hi 2 := by
-    obtain ⟨a, ha⟩ := hlo 0
-    obtain ⟨b, hb⟩ := hlo 3
-    obtain ⟨c', hc'⟩ := hhi 1
-    obtain ⟨d, hd'⟩ := hhi 2
-    rw [ha, hb, hc', hd']
-    exact four (fun i => c i 0) (fun i => c i 1) (fun i => c i 2) (fun i => c i 3) r hc
-      (fun i j => hd i j 0) (fun i j => hd i j 1) (fun i j => hd i j 2) (fun i j => hd i j 3)
-      a b c' d (pigeon a b c' d)
+  have h1 : lo 0 + lo 3 ≤ hi 1 + hi 2 := by grind
   have h2 : lo 1 + lo 2 ≤ hi 0 + hi 3 := by
     obtain ⟨a, ha⟩ := hlo 1
     obtain ⟨b, hb⟩ := hlo 2
@@ -127,7 +111,7 @@ lemma coord_le (x y : K) (k : Fin 4) : (x : Fin 4 → ℝ) k - (y : Fin 4 → �
   rw [Subtype.dist_eq]
   have := dist_le_pi_dist (x : Fin 4 → ℝ) (y : Fin 4 → ℝ) k
   rw [Real.dist_eq] at this
-  linarith [le_abs_self ((x : Fin 4 → ℝ) k - (y : Fin 4 → ℝ) k)]
+  grind
 
 lemma dist_le_of (x y : K) (r : ℝ) (h : ∀ k, |(x : Fin 4 → ℝ) k - (y : Fin 4 → ℝ) k| ≤ r) :
     dist x y ≤ r := by
@@ -145,8 +129,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_191451.main := by
     rcases isEmpty_or_nonempty A with hA0 | hA0
     · exact ⟨0, fun x => isEmptyElim x⟩
     obtain ⟨n, hn⟩ := Cardinal.lt_aleph0.1 (hA.trans (Cardinal.nat_lt_aleph0 4))
-    have hn4 : n < 4 := by
-      have := hA; rw [hn] at this; exact_mod_cast this
+    have hn4 : n < 4 := by simp_all
     have hle : Cardinal.mk A ≤ Cardinal.mk (Fin 3) := by
       rw [Cardinal.mk_fin, hn]; exact_mod_cast (by omega : n ≤ 3)
     obtain ⟨e⟩ := (Cardinal.le_def _ _).1 hle
@@ -161,7 +144,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_191451.main := by
     intro k
     rw [abs_le]
     have := hub i k
-    constructor <;> linarith [this.1, this.2]
+    grind
   · intro H
     let w : Fin 4 → Fin 4 → ℝ := ![![3, 1, 1, -1], ![-1, 1, 1, 3], ![-1, 1, -3, -1],
       ![-1, -3, 1, -1]]
@@ -172,7 +155,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_191451.main := by
       intro i k; fin_cases i <;> fin_cases k <;> simp [w] <;> norm_num
     have hcard : Cardinal.mk (Set.range v) < ((4 + 1 : ℕ) : Cardinal) := by
       refine (Cardinal.mk_range_le).trans_lt ?_
-      rw [Cardinal.mk_fin]; exact_mod_cast (by norm_num : 4 < 4 + 1)
+      norm_num
     obtain ⟨a, ha⟩ := H (Set.range v) hcard (fun _ => 2) (by
       rintro ⟨_, i, rfl⟩ ⟨_, j, rfl⟩
       apply dist_le_of
