@@ -1,0 +1,17 @@
+{
+  "id": "kagey-104-k4-edge-infimum",
+  "title": "Conjectured minimal mean edge length of a planar straight-line K4 drawing",
+  "statement": "Over planar straight-line embeddings of $K_4$ in the Euclidean plane with shortest edge of length $1$, is the infimum of the mean of the six edge lengths $(3\\sqrt{3}+3)/6$?",
+  "why_open": "The caption in Peter Kagey’s Problem 104 conjectures that the equilateral outer triangle with a centered inner vertex minimizes the mean edge length. The original problem page gives this drawing and asks for the infimum.",
+  "references": [
+    "https://peterkagey.com/problems/104/"
+  ],
+  "fields": [
+    "Geometry",
+    "Graph Theory"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "proposer": "JJYYY-JJY"
+}
