@@ -1,0 +1,20 @@
+{
+  "id": "mse-4208523",
+  "title": "A real-parameter extension of the Cîrtoaje power-exponential inequality",
+  "statement": "For every real $0\\lt x\\lt1$ and every real $k\\ge1$, is $x^{(2(1-x))^k}+(1-x)^{(2x)^k}\\le1$?",
+  "why_open": "The original question and related posts propose this full range of exponents. They discuss the base case and several partial comparisons and leave the assertion for every real k at least one without a complete proof.",
+  "references": [
+    "https://math.stackexchange.com/questions/4208523/",
+    "https://math.stackexchange.com/questions/3879709/",
+    "https://math.stackexchange.com/questions/4243204/"
+  ],
+  "fields": [
+    "Analysis",
+    "Real Functions"
+  ],
+  "authors": [
+    "Barackouda"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2021
+}
