@@ -1,0 +1,17 @@
+{
+  "id": "kagey-105-two-row-chains",
+  "title": "Half-turn-invariant polygonal chains on a two-row grid",
+  "statement": "For each positive integer n, consider simple polygonal chains whose vertices are all points of the two-row grid with n columns. Each grid point occurs once, edges are straight segments, and a chain is identified with its reversal. Prove that exactly 3*2^(n-1)-2 of these chains are invariant under a half-turn about the center of the rectangle.",
+  "why_open": "This is the two-row family of Peter Kagey's Problem 105. Targeted searches found general noncrossing path counts and the same numerical sequence in other settings, but no exact enumeration of these half-turn-invariant grid chains.",
+  "references": [
+    "https://peterkagey.com/problems/105/"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Geometry"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "proposer": "JJYYY-JJY"
+}
