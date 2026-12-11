@@ -3,16 +3,11 @@ import OMAStatements.S_mo_454329
 open OMA.S_mo_454329
 
 theorem OMA.solution : type_of% @OMA.S_mo_454329.main := by
-  have hneg1 : -(1 : ZMod 2) = 1 := by decide
   have hpar0 : ∀ i : Fin 3, parity 0 i = 0 := by decide
   have hpar_add : ∀ (k l : Label) (i : Fin 3), parity l i + parity k i = parity (k + l) i := by decide
   have hsign_mul : ∀ (k l : Label) (i : Fin 3), signs k i * signs l i = signs (k + l) i := by decide
   have hsign_sq : ∀ (k : Label) (i : Fin 3), signs k i * signs k i = 1 := by decide
-  have hsign_pm : ∀ (k : Label) (i : Fin 3), signs k i = 1 ∨ signs k i = -1 := by decide
-  have hsign_mod : ∀ (k : Label) (i : Fin 3), (signs k i : ZMod 2) = 1 := fun k i => by
-    rcases hsign_pm k i with h | h
-    · simp [h]
-    · simp [h, hneg1]
+  have hsign_mod : ∀ (k : Label) (i : Fin 3), (signs k i : ZMod 2) = 1 := by decide
   have hsign0 : ∀ i : Fin 3, signs 0 i = 1 := by decide
   have hret : ∀ k : Label, k ≠ 0 → ∃ i : Fin 3, signs k i = 1 ∧ parity k i = 1 := by decide
   refine ⟨fun k => ⟨fun i => ((parity k i).val : ℤ), fun i => by rw [Int.cast_natCast, ZMod.natCast_zmod_val]⟩,
@@ -26,10 +21,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_454329.main := by
     linear_combination x i * hsign_mul k l i
   · intro k u hu
     refine ⟨fun i => by simp [inverseTranslation, hsign_mod, hu i], ?_, ?_⟩
-    · ext x i; dsimp only [Function.comp_apply, act, inverseTranslation, id_eq]
-      linear_combination (x i - u i) * hsign_sq k i
-    · ext x i; dsimp only [Function.comp_apply, act, inverseTranslation, id_eq]
-      linear_combination x i * hsign_sq k i
+    all_goals
+      ext x i
+      dsimp only [Function.comp_apply, act, inverseTranslation, id_eq]
+      first | linear_combination (x i - u i) * hsign_sq k i
+            | linear_combination x i * hsign_sq k i
   · have hiter : ∀ k u i, signs k i = 1 → ∀ n : ℕ, (act k u)^[n] 0 i = n * u i := by
       intro k u i hs n
       induction n with

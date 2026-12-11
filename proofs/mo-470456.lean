@@ -47,16 +47,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_470456.main := by
         have hx := hf_inr hfx
         have hy := hf_inr hfy
         have hswap : y.1 = x.2 ∧ y.2 = x.1 := by
-          rcases hx with rfl | hx'
-          · rcases hy with rfl | hy'
-            · exact (hne rfl).elim
-            · exact ⟨congrArg Prod.snd hy', congrArg Prod.fst hy'⟩
-          · rcases hy with rfl | hy'
-            · exact ⟨(congrArg Prod.fst hx').symm, (congrArg Prod.snd hx').symm⟩
-            · have hxy_eq : x = y := Prod.ext
-                ((congrArg Prod.snd hx').trans (congrArg Prod.snd hy').symm)
-                ((congrArg Prod.fst hx').trans (congrArg Prod.fst hy').symm)
-              exact (hne hxy_eq).elim
+          rcases x with ⟨a,b⟩
+          rcases y with ⟨d,e⟩
+          rcases hx with hx | hx <;> rcases hy with hy | hy <;>
+            simp_all only [Prod.mk.injEq] <;> grind
         rcases hraw with h1 | h2
         · rw [hswap.2] at h1
           exact h1.ne rfl
@@ -99,67 +93,17 @@ theorem OMA.solution : type_of% @OMA.S_mo_470456.main := by
       | Sum.inr x => x.1
     have hι_inj : Function.Injective ι := by
       intro u v huv
-      cases u with
-      | inl i =>
-        cases v with
-        | inl j =>
-          have hrij : r i = r j := congrArg Prod.fst huv
-          have hij : i = j := by
-            rw [← hr i, ← hr j, hrij]
-          rw [hij]
-        | inr y =>
-          have h1 : r i = y.1.1 := congrArg Prod.fst huv
-          have h2 : r i = y.1.2 := congrArg Prod.snd huv
-          have hlt := y.2
-          rw [← h1, ← h2] at hlt
-          exact (lt_irrefl _ hlt).elim
-      | inr x =>
-        cases v with
-        | inl j =>
-          have h1 : x.1.1 = r j := congrArg Prod.fst huv
-          have h2 : x.1.2 = r j := congrArg Prod.snd huv
-          have hlt := x.2
-          rw [h1, h2] at hlt
-          exact (lt_irrefl _ hlt).elim
-        | inr y =>
-          exact congrArg Sum.inr (Subtype.ext huv)
+      have h₁ := congrArg Prod.fst huv
+      have h₂ := congrArg Prod.snd huv
+      rcases u with i | ⟨⟨a,b⟩,hab⟩ <;> rcases v with j | ⟨⟨d,e⟩,hde⟩ <;>
+        simp only [ι] at h₁ h₂ <;> grind
     have hι_adj : ∀ {u v : α}, u ≠ v → (crossed G H).Adj (ι u) (ι v) := by
       intro u v huv
       refine ⟨fun h => huv (hι_inj h), ?_⟩
-      cases u with
-      | inl i =>
-        cases v with
-        | inl j =>
-          left
-          rw [hiff]
-          simpa [ι, hr] using fun h => huv (congrArg Sum.inl h)
-        | inr y =>
-          by_cases h1 : c (r i) = c y.1.2
-          · right
-            rw [hiff]
-            intro h2
-            exact (ne_of_lt y.2) (h2.symm.trans h1)
-          · left
-            exact (hiff _ _).mpr h1
-      | inr x =>
-        cases v with
-        | inl j =>
-          by_cases h1 : c x.1.1 = c (r j)
-          · right
-            rw [hiff]
-            intro h2
-            exact (ne_of_lt x.2) (h1.trans h2.symm)
-          · left
-            exact (hiff _ _).mpr h1
-        | inr y =>
-          by_cases h1 : c x.1.1 = c y.1.2
-          · right
-            rw [hiff]
-            intro h2
-            have hlt : c x.1.1 < c y.1.2 := lt_trans x.2 (h2 ▸ y.2)
-            exact (ne_of_lt hlt) h1
-          · left
-            exact (hiff _ _).mpr h1
+      change (G ⊔ H).Adj _ _ ∨ (G ⊔ H).Adj _ _
+      simp only [hiff]
+      rcases u with i | ⟨⟨a,b⟩,hab⟩ <;> rcases v with j | ⟨⟨d,e⟩,hde⟩ <;>
+        simp only [ι, hr] at * <;> grind
     have hcard : Fintype.card α = colorBound k c := by
       simp [α, colorBound, Nat.card_eq_fintype_card]
     let emb : (⊤ : SimpleGraph α) →g crossed G H :=
