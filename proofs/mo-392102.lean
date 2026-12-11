@@ -45,12 +45,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_392102.main := by
     simp only [Pi.smul_apply, smul_eq_mul, Finset.sum_apply, map_zsmul]
     have hsum : ∑ j : Fin d, b.repr s j • OMA.S_mo_392102.evaluateAll b σ (b.baseChange R j) i =
         σ i s := by
-      have hterm : ∀ j : Fin d,
-          b.repr s j • OMA.S_mo_392102.evaluateAll b σ (b.baseChange R j) i =
-            σ i (b.repr s j • b j) := by
-        intro j
-        rw [OMA.S_mo_392102.evaluateAll, Module.Basis.constr_basis, map_zsmul]
-      simp_rw [hterm, ← map_sum, b.sum_repr s]
+      simp only [OMA.S_mo_392102.evaluateAll, Module.Basis.constr_basis,
+        ← map_zsmul, ← map_sum, b.sum_repr s]
     rw [hsum, mul_comm]
   · intro hinj y
     constructor
