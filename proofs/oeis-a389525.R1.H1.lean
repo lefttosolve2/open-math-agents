@@ -27,7 +27,7 @@ def progression (d : Nat) : Nat → Nat
     let old := progression d l
     old ||| (old <<< (d * 2^l))
 
-theorem progression_bit (d l n : Nat) :
+lemma progression_bit (d l n : Nat) :
     (progression d l).testBit n = true ↔ ∃ k < 2^l, n = d*k := by
   induction l generalizing n with
   | zero =>
@@ -56,7 +56,7 @@ theorem progression_bit (d l n : Nat) :
 def marked (upper d : Nat) : Nat :=
   progression d ((upper / d).log2 + 1) <<< (d*d)
 
-theorem marked_bit (upper d n : Nat) (hd : 0 < d) (hn : n ≤ upper) :
+lemma marked_bit (upper d n : Nat) (hd : 0 < d) (hn : n ≤ upper) :
     (marked upper d).testBit n = true ↔ d*d ≤ n ∧ d ∣ n := by
   simp only [marked, Nat.testBit_shiftLeft, Bool.and_eq_true, decide_eq_true_eq, progression_bit]
   constructor
@@ -75,7 +75,7 @@ def compositeMask (upper : Nat) : List Nat → Nat
   | d :: ds =>
     (if 2 ≤ d ∧ d.minFac = d then marked upper d else 0) ||| compositeMask upper ds
 
-theorem compositeMask_bit (upper n : Nat) (hn : n ≤ upper) (ds : List Nat) :
+lemma compositeMask_bit (upper n : Nat) (hn : n ≤ upper) (ds : List Nat) :
     (compositeMask upper ds).testBit n = true ↔
       ∃ d ∈ ds, d.Prime ∧ d*d ≤ n ∧ d ∣ n := by
   induction ds with
@@ -104,7 +104,7 @@ theorem compositeMask_bit (upper n : Nat) (hn : n ≤ upper) (ds : List Nat) :
 def nonprimeMask (upper : Nat) : Nat :=
   compositeMask upper (List.range (upper.sqrt + 1)) ||| 3
 
-theorem nonprimeMask_bit (upper n : Nat) (hn : n ≤ upper) :
+lemma nonprimeMask_bit (upper n : Nat) (hn : n ≤ upper) :
     (nonprimeMask upper).testBit n = true ↔ ¬ n.Prime := by
   have hsmall : (3:Nat).testBit n = decide (n < 2) := Nat.testBit_two_pow_sub_one 2 n
   simp only [nonprimeMask, Nat.testBit_or, Bool.or_eq_true, compositeMask_bit upper n hn,
@@ -125,7 +125,7 @@ theorem nonprimeMask_bit (upper n : Nat) (hn : n ≤ upper) :
 
 def sieve (upper : Nat) : Nat := ((1 <<< (upper + 1)) - 1) ^^^ nonprimeMask upper
 
-theorem sieve_bit (upper n : Nat) (hn : n ≤ upper) :
+lemma sieve_bit (upper n : Nat) (hn : n ≤ upper) :
     (sieve upper).testBit n = true ↔ n.Prime := by
   have hlow : ((1 <<< (upper + 1)) - 1).testBit n = true := by
     rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.testBit_two_pow_sub_one]
@@ -141,7 +141,7 @@ theorem sieve_bit (upper n : Nat) (hn : n ≤ upper) :
   · have hnp := (nonprimeMask_bit upper n hn).mp hb
     simp [hnp]
 
-theorem count_congr_lt (p q : Nat → Prop) [DecidablePred p] [DecidablePred q]
+lemma count_congr_lt (p q : Nat → Prop) [DecidablePred p] [DecidablePred q]
     (n : Nat) (h : ∀ i < n, p i ↔ q i) : Nat.count p n = Nat.count q n := by
   rw [Nat.count_eq_card_filter_range, Nat.count_eq_card_filter_range]
   apply congrArg Finset.card
@@ -149,7 +149,7 @@ theorem count_congr_lt (p q : Nat → Prop) [DecidablePred p] [DecidablePred q]
   simp only [Finset.mem_filter, Finset.mem_range]
   exact and_congr_right (h i)
 
-theorem cpopRec_count {w : Nat} (x : BitVec w) (n : Nat) :
+lemma cpopRec_count {w : Nat} (x : BitVec w) (n : Nat) :
     x.cpopNatRec n 0 = Nat.count (fun i => x.getLsbD i = true) n := by
   induction n with
   | zero => simp
@@ -157,7 +157,7 @@ theorem cpopRec_count {w : Nat} (x : BitVec w) (n : Nat) :
     rw [BitVec.cpopNatRec_succ, BitVec.cpopNatRec_add, Nat.count_succ, ih]
     cases x.getLsbD n <;> simp
 
-theorem cpop_count (m len : Nat) :
+lemma cpop_count (m len : Nat) :
     (BitVec.ofNat len m).cpop.toNat = Nat.count (fun i => m.testBit i = true) len := by
   rw [BitVec.toNat_cpop, cpopRec_count]
   apply count_congr_lt
@@ -167,7 +167,7 @@ theorem cpop_count (m len : Nat) :
 
 def trim (m size : Nat) : Nat := m &&& ((1 <<< size) - 1)
 
-theorem trim_bit (m size i : Nat) (hi : i < size) :
+lemma trim_bit (m size i : Nat) (hi : i < size) :
     (trim m size).testBit i = m.testBit i := by
   have h : ((1 <<< size) - 1).testBit i = true := by
     rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.testBit_two_pow_sub_one]
@@ -183,7 +183,7 @@ def rankBits (m len : Nat) : Nat :=
 termination_by len
 decreasing_by all_goals omega
 
-theorem rankBits_eq (m len : Nat) :
+lemma rankBits_eq (m len : Nat) :
     rankBits m len = Nat.count (fun i => m.testBit i = true) len := by
   by_cases h : len ≤ 32
   · rw [rankBits, if_pos h, cpop_count]
@@ -207,20 +207,14 @@ theorem rankBits_eq (m len : Nat) :
 termination_by len
 decreasing_by all_goals omega
 
-theorem sieve_count (upper len : Nat) (h : len ≤ upper+1) :
+lemma sieve_count (upper len : Nat) (h : len ≤ upper+1) :
     rankBits (sieve upper) len = Nat.count Nat.Prime len := by
   rw [rankBits_eq]
   apply count_congr_lt
   intro i hi
   exact sieve_bit upper i (by omega)
 
-theorem verifiedRank (q k : Nat) (hq : q.Prime) (h : rankBits (sieve q) q = k - 1) :
-    Nat.nth Nat.Prime (k-1) = q := by
-  rw [sieve_count q q (by omega)] at h
-  rw [← h]
-  exact Nat.nth_count hq
-
-theorem interval_prime_count (bound a q : Nat) (haq : a ≤ q) (hqb : q ≤ bound) :
+lemma interval_prime_count (bound a q : Nat) (haq : a ≤ q) (hqb : q ≤ bound) :
     rankBits (sieve bound >>> a) (q-a) = Nat.count Nat.Prime q - Nat.count Nat.Prime a := by
   rw [rankBits_eq]
   have he : Nat.count (fun i => (sieve bound >>> a).testBit i = true) (q-a) =
@@ -246,7 +240,7 @@ def IndexedWeights (i : Nat) : List Nat → Prop
   | [] => True
   | q :: qs => Nat.nth Nat.Prime (i^2-1) = q ∧ IndexedWeights (i+1) qs
 
-theorem indexedWeights_of_check (bound a i : Nat) (qs : List Nat)
+lemma indexedWeights_of_check (bound a i : Nat) (qs : List Nat)
     (hcount : Nat.count Nat.Prime a = (i-1)^2-1)
     (h : checkRanks bound (sieve bound) a i qs = true) : IndexedWeights i qs := by
   induction qs generalizing a i with
@@ -284,7 +278,7 @@ structure Sound (a : Nat) (s : Masks) : Prop where
   three : ∀ n, s.three.testBit n = true → RepThree a n
   cover : ∀ n, s.cover.testBit n = true → RepFour a n
 
-theorem bit_split (a b w n : Nat) (h : (a ||| (b <<< w)).testBit n = true) :
+lemma bit_split (a b w n : Nat) (h : (a ||| (b <<< w)).testBit n = true) :
     a.testBit n = true ∨ ∃ r, b.testBit r = true ∧ n = r+w := by
   simp only [Nat.testBit_or, Nat.testBit_shiftLeft, Bool.or_eq_true, Bool.and_eq_true,
     decide_eq_true_eq] at h
@@ -292,12 +286,12 @@ theorem bit_split (a b w n : Nat) (h : (a ||| (b <<< w)).testBit n = true) :
   · exact Or.inl h
   · exact Or.inr ⟨n-w, hr, by omega⟩
 
-theorem drop_mask {m mask n : Nat} (h : (m &&& mask).testBit n = true) :
+lemma drop_mask {m mask n : Nat} (h : (m &&& mask).testBit n = true) :
     m.testBit n = true := by
   rw [Nat.testBit_and, Bool.and_eq_true] at h
   exact h.1
 
-theorem step_sound (mask q a : Nat) (s : Masks) (hw : weight a = q)
+lemma step_sound (mask q a : Nat) (s : Masks) (hw : weight a = q)
     (h : Sound (a+1) s) : Sound a (step mask q s) := by
   let s' := step mask q s
   have one : ∀ n, s'.one.testBit n = true → RepOne a n := by
@@ -333,7 +327,7 @@ theorem step_sound (mask q a : Nat) (s : Masks) (hw : weight a = q)
   · obtain ⟨i, j, k, hk, hkj, hji, rfl⟩ := three r hr
     exact ⟨i, j, k, a, le_rfl, hk, hkj, hji, by rwa [hw]⟩
 
-theorem foldr_sound (mask a : Nat) (qs : List Nat) (h : IndexedWeights a qs) :
+lemma foldr_sound (mask a : Nat) (qs : List Nat) (h : IndexedWeights a qs) :
     Sound a (qs.foldr (step mask) {}) := by
   induction qs generalizing a with
   | nil =>
@@ -344,7 +338,7 @@ theorem foldr_sound (mask a : Nat) (qs : List Nat) (h : IndexedWeights a qs) :
 def certifiedWanted (upper : Nat) : Nat :=
   trim (progression 2 ((upper - 3200).log2+1) <<< 1) (2 * (upper-3200))
 
-theorem oddWanted (upper n : Nat) (hlo : 3200 < n) (hhi : n ≤ upper) :
+lemma oddWanted (upper n : Nat) (hlo : 3200 < n) (hhi : n ≤ upper) :
     (certifiedWanted upper).testBit (2*(n-3201)+1) = true := by
   rw [certifiedWanted, trim_bit _ _ _ (by omega), Nat.testBit_shiftLeft, Bool.and_eq_true,
     decide_eq_true_eq, progression_bit]
@@ -352,7 +346,7 @@ theorem oddWanted (upper n : Nat) (hlo : 3200 < n) (hhi : n ≤ upper) :
   refine ⟨Nat.succ_pos _, n-3201, ?_, Nat.add_sub_cancel _ _⟩
   exact (show n-3201 ≤ upper-3200 by omega).trans_lt hpow
 
-theorem covered (upper : Nat) (qs : List Nat) (hindex : IndexedWeights 1 qs)
+lemma covered (upper : Nat) (qs : List Nat) (hindex : IndexedWeights 1 qs)
     (hcover : ((packed (2*upper+1) qs >>> 6402) &&& certifiedWanted upper) =
       certifiedWanted upper) :
     ∀ n, 3200 < n → n ≤ upper → RepFour 1 (2*n+1) := by
@@ -364,7 +358,7 @@ theorem covered (upper : Nat) (qs : List Nat) (hindex : IndexedWeights 1 qs)
     show 6402 + (2*(n-3201)+1) = 2*n+1 by omega] at hbit
   exact (foldr_sound _ 1 qs hindex).cover _ hbit
 
-theorem indexed_append {i : Nat} {xs ys : List Nat}
+lemma indexed_append {i : Nat} {xs ys : List Nat}
     (hx : IndexedWeights i xs) (hy : IndexedWeights (i+xs.length) ys) :
     IndexedWeights i (xs++ys) := by
   induction xs generalizing i with
@@ -373,7 +367,7 @@ theorem indexed_append {i : Nat} {xs ys : List Nat}
     refine ⟨hx.1, ih hx.2 ?_⟩
     simpa only [List.length_cons, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using hy
 
-theorem indexed_get {i : Nat} {xs : List Nat}
+lemma indexed_get {i : Nat} {xs : List Nat}
     (hx : IndexedWeights i xs) (j : Nat) (hj : j < xs.length) :
     Nat.nth Nat.Prime ((i+j)^2-1) = xs[j] := by
   induction xs generalizing i j with
@@ -386,7 +380,7 @@ theorem indexed_get {i : Nat} {xs : List Nat}
       simpa only [List.getElem_cons_succ, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using
         ih hx.2 j hj'
 
-theorem count_of_indexed {i q : Nat} (h : Nat.nth Nat.Prime (i^2-1) = q) :
+lemma count_of_indexed {i q : Nat} (h : Nat.nth Nat.Prime (i^2-1) = q) :
     Nat.count Nat.Prime q = i^2-1 := by
   rw [← h]
   exact Nat.count_nth_of_infinite Nat.infinite_setOfPred_prime _
@@ -396,7 +390,7 @@ def segmentMarked (lo hi d : Nat) : Nat :=
   let k := max d (lo ⌈/⌉ d)
   progression d (((hi-lo)/d).log2 + 1) <<< (d*k-lo)
 
-theorem segmentMarked_bit (lo hi d j : Nat) (hd : 0 < d) (hj : lo+j ≤ hi) :
+lemma segmentMarked_bit (lo hi d j : Nat) (hd : 0 < d) (hj : lo+j ≤ hi) :
     (segmentMarked lo hi d).testBit j = true ↔ d*d ≤ lo+j ∧ d ∣ lo+j := by
   let k := max d (lo ⌈/⌉ d)
   have hstart : lo ≤ d*k := (ceilDiv_le_iff_le_mul hd).mp (le_max_right _ _)
@@ -423,7 +417,7 @@ def segmentComposite (lo hi : Nat) : List Nat → Nat
   | d :: ds =>
     (if 2 ≤ d ∧ d.minFac = d then segmentMarked lo hi d else 0) ||| segmentComposite lo hi ds
 
-theorem segmentComposite_bit (lo hi j : Nat) (hj : lo+j ≤ hi) (ds : List Nat) :
+lemma segmentComposite_bit (lo hi j : Nat) (hj : lo+j ≤ hi) (ds : List Nat) :
     (segmentComposite lo hi ds).testBit j = (compositeMask hi ds).testBit (lo+j) := by
   induction ds with
   | nil => simp [segmentComposite, compositeMask]
@@ -439,12 +433,12 @@ theorem segmentComposite_bit (lo hi j : Nat) (hj : lo+j ≤ hi) (ds : List Nat) 
 def segmentSieve (lo hi : Nat) : Nat :=
   ((1 <<< (hi-lo+1))-1) ^^^ (segmentComposite lo hi (List.range (hi.sqrt+1)) ||| (3 >>> lo))
 
-theorem segmentSieve_bit (lo hi j : Nat) (hj : lo+j ≤ hi) :
+lemma segmentSieve_bit (lo hi j : Nat) (hj : lo+j ≤ hi) :
     (segmentSieve lo hi).testBit j = (sieve hi).testBit (lo+j) := by
   simp only [segmentSieve, sieve, nonprimeMask, Nat.testBit_xor, Nat.testBit_or,
     Nat.testBit_shiftRight, segmentComposite_bit lo hi j hj, Nat.shiftLeft_eq, Nat.one_mul,
     Nat.testBit_two_pow_sub_one, show j < hi-lo+1 by omega, show lo+j < hi+1 by omega]
-theorem checkRanks_congr (hi m n a i : Nat) (qs : List Nat)
+lemma checkRanks_congr (hi m n a i : Nat) (qs : List Nat)
     (h : ∀ j, a ≤ j → j ≤ hi → m.testBit j = n.testBit j) :
     checkRanks hi m a i qs = checkRanks hi n a i qs := by
   induction qs generalizing a i with
@@ -462,7 +456,7 @@ theorem checkRanks_congr (hi m n a i : Nat) (qs : List Nat)
 
 def alignedSegment (lo hi : Nat) : Nat := segmentSieve lo hi <<< lo
 
-theorem indexedWeights_of_segment (hi lo i : Nat) (qs : List Nat)
+lemma indexedWeights_of_segment (hi lo i : Nat) (qs : List Nat)
     (hcount : Nat.count Nat.Prime lo = (i-1)^2-1)
     (h : checkRanks hi (alignedSegment lo hi) lo i qs = true) : IndexedWeights i qs := by
   apply indexedWeights_of_check hi lo i qs hcount
@@ -477,10 +471,10 @@ def bytePop (x : BitVec 8) : Nat :=
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 2000000 in
-theorem bytePop_correct : ∀ x : BitVec 8, bytePop x = x.cpop.toNat := by
+lemma bytePop_correct : ∀ x : BitVec 8, bytePop x = x.cpop.toNat := by
   decide +kernel
 
-theorem popSplit (w len : Nat) (x : BitVec (w+len)) :
+lemma popSplit (w len : Nat) (x : BitVec (w+len)) :
     x.cpop.toNat = (x.extractLsb' len w).cpop.toNat + (x.extractLsb' 0 len).cpop.toNat := by
   calc
     _ = (x.extractLsb' len w ++ x.extractLsb' 0 len).cpop.toNat :=
@@ -490,18 +484,18 @@ theorem popSplit (w len : Nat) (x : BitVec (w+len)) :
 def wordPop16 (x : BitVec 16) : Nat :=
   bytePop (x.extractLsb' 8 8) + bytePop (x.extractLsb' 0 8)
 
-theorem wordPop16_correct (x : BitVec 16) : wordPop16 x = x.cpop.toNat := by
+lemma wordPop16_correct (x : BitVec 16) : wordPop16 x = x.cpop.toNat := by
   simp only [wordPop16, bytePop_correct]
   exact (popSplit 8 8 x).symm
 
 def wordPop32 (x : BitVec 32) : Nat :=
   wordPop16 (x.extractLsb' 16 16) + wordPop16 (x.extractLsb' 0 16)
 
-theorem wordPop32_correct (x : BitVec 32) : wordPop32 x = x.cpop.toNat := by
+lemma wordPop32_correct (x : BitVec 32) : wordPop32 x = x.cpop.toNat := by
   simp only [wordPop32, wordPop16_correct]
   exact (popSplit 16 16 x).symm
 
-theorem countWord32_correct (m n : Nat) (hn : n ≤ 32) :
+lemma countWord32_correct (m n : Nat) (hn : n ≤ 32) :
     wordPop32 ((BitVec.ofNat n m).setWidth 32) = rankBits m n := by
   rw [wordPop32_correct, BitVec.toNat_cpop_setWidth_eq_of_le hn, rankBits, if_pos hn]
 
@@ -513,7 +507,7 @@ def fastRank (m len : Nat) : Nat :=
 termination_by len
 decreasing_by all_goals omega
 
-theorem fastRank_eq (m len : Nat) : fastRank m len = rankBits m len := by
+lemma fastRank_eq (m len : Nat) : fastRank m len = rankBits m len := by
   by_cases h : len ≤ 32
   · rw [fastRank, if_pos h, countWord32_correct m len h]
   · rw [fastRank, if_neg h, rankBits, if_neg h]
@@ -530,19 +524,24 @@ def checkFast (bound bits : Nat) (a i : Nat) : List Nat → Bool
       decide (fastRank (bits >>> a) (q-a) = (i^2-1) - ((i-1)^2-1)) &&
       checkFast bound bits q (i+1) qs
 
-theorem checkFast_eq (bound bits a i : Nat) (qs : List Nat) :
+lemma checkFast_eq (bound bits a i : Nat) (qs : List Nat) :
     checkFast bound bits a i qs = checkRanks bound bits a i qs := by
   induction qs generalizing a i with
   | nil => rfl
   | cons q qs ih => simp only [checkFast, checkRanks, fastRank_eq, ih]
 
-theorem indexedWeights_of_fastSegment (hi lo i : Nat) (qs : List Nat)
+lemma indexedWeights_of_fastSegment (hi lo i : Nat) (qs : List Nat)
     (hcount : Nat.count Nat.Prime lo = (i-1)^2-1)
     (h : checkFast hi (alignedSegment lo hi) lo i qs = true) : IndexedWeights i qs := by
   apply indexedWeights_of_segment hi lo i qs hcount
   rwa [← checkFast_eq]
 
-def weights00 : List Nat := [
+set_option maxRecDepth 32768 in
+section
+set_option maxHeartbeats 2500000 in
+section
+
+def w0 : List Nat := [
   2, 7, 23, 53, 97, 151, 227, 311, 419, 541, 661, 827,
   1009, 1193, 1427, 1619, 1879, 2143, 2437, 2741, 3083, 3461, 3803, 4211,
   4637, 5051, 5519, 6007, 6481, 6997, 7573, 8161, 8737, 9341, 9931, 10627,
@@ -554,433 +553,390 @@ def weights00 : List Nat := [
   97879, 100169
 ]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 2500000 in
-theorem certify00 (hcount : Nat.count Nat.Prime 0 = 0^2-1) :
-    IndexedWeights 1 weights00 := by
+lemma c0 (hcount : Nat.count Nat.Prime 0 = 0^2-1) :
+    IndexedWeights 1 w0 := by
   apply indexedWeights_of_fastSegment 100169 0
   · exact hcount
   · decide +kernel
 
-def weights01 : List Nat := [
+def w1 : List Nat := [
   102329, 104729, 107053, 109441, 111863, 114299, 116791, 119237, 121631, 124181, 126719, 129281,
   131927, 134587, 137143, 139861, 142537, 145441, 148193, 150901, 153611, 156593, 159521, 162493,
   165457, 168523, 171529, 174487, 177589, 180503, 183697, 186757, 189913, 193093, 196429, 199673
 ]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 2500000 in
-theorem certify01 (hcount : Nat.count Nat.Prime 100169 = 98^2-1) :
-    IndexedWeights 99 weights01 := by
+lemma c1 (hcount : Nat.count Nat.Prime 100169 = 98^2-1) :
+    IndexedWeights 99 w1 := by
   apply indexedWeights_of_fastSegment 199673 100169
   · exact hcount
   · decide +kernel
 
-def weights02 : List Nat := [
+def w2 : List Nat := [
   202987, 206303, 209569, 212981, 216481, 219829, 223259, 226777, 230123, 233879, 237607, 241177,
   244691, 248299, 251969, 255709, 259547, 263437, 267217, 270841, 274847, 278701, 282589, 286609,
   290659, 294809, 299017, 303053
 ]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 2500000 in
-theorem certify02 (hcount : Nat.count Nat.Prime 199673 = 134^2-1) :
-    IndexedWeights 135 weights02 := by
+lemma c2 (hcount : Nat.count Nat.Prime 199673 = 134^2-1) :
+    IndexedWeights 135 w2 := by
   apply indexedWeights_of_fastSegment 303053 199673
   · exact hcount
   · decide +kernel
 
-def weights22 : List Nat := [
+def w22 : List Nat := [
   306949, 311237, 315409, 319391, 323567, 327689, 331943, 336317, 340723, 345019, 349403, 353807,
   358291, 362953, 367277, 372223, 376687, 381373, 385997, 390707, 395147, 399941
 ]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 2500000 in
-theorem certify22 (hcount : Nat.count Nat.Prime 303053 = 162^2-1) :
-    IndexedWeights 163 weights22 := by
+lemma c22 (hcount : Nat.count Nat.Prime 303053 = 162^2-1) :
+    IndexedWeights 163 w22 := by
   apply indexedWeights_of_fastSegment 399941 303053
   · exact hcount
   · decide +kernel
 
-def weights03 : List Nat := [
+def w3 : List Nat := [
   405029, 409823, 414677, 419429, 424243, 429361, 433981, 438979, 443837, 449131, 454213, 459341,
   464663, 469753, 474779, 479909, 485263, 490499, 495679, 500957, 506461, 511873, 517277, 522623,
   528043, 533693, 539237, 544919, 550631, 556351, 562103, 567871, 573451, 579199, 584981, 590659,
   596569
 ]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 2500000 in
-theorem certify03 (hcount : Nat.count Nat.Prime 399941 = 184^2-1) :
-    IndexedWeights 185 weights03 := by
+lemma c3 (hcount : Nat.count Nat.Prime 399941 = 184^2-1) :
+    IndexedWeights 185 w3 := by
   apply indexedWeights_of_fastSegment 596569 399941
   · exact hcount
   · decide +kernel
 
-def weights04 : List Nat := [
+def w4 : List Nat := [
   602411, 608369, 614219, 620201, 626333, 632483, 638669, 644911, 651103, 657269, 663517, 669733,
   675929, 682147, 688447, 694867, 701399, 707671, 713927, 720683, 727003, 733561, 740053, 747113,
   753721, 760411, 766873, 773609, 780469, 787217, 793957, 800663
 ]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 2500000 in
-theorem certify04 (hcount : Nat.count Nat.Prime 596569 = 221^2-1) :
-    IndexedWeights 222 weights04 := by
+lemma c4 (hcount : Nat.count Nat.Prime 596569 = 221^2-1) :
+    IndexedWeights 222 w4 := by
   apply indexedWeights_of_fastSegment 800663 596569
   · exact hcount
   · decide +kernel
 
-def weights05 : List Nat := [
+def w5 : List Nat := [
   807689, 814631, 821641, 828383, 835459, 842531, 849743, 856927, 864053, 870931, 878291, 885509,
   892757, 900169, 907469, 914887, 922283, 929561, 937121, 944551, 952277, 960077, 967667, 975049,
   983119, 990893, 998561
 ]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 2500000 in
-theorem certify05 (hcount : Nat.count Nat.Prime 800663 = 253^2-1) :
-    IndexedWeights 254 weights05 := by
+lemma c5 (hcount : Nat.count Nat.Prime 800663 = 253^2-1) :
+    IndexedWeights 254 w5 := by
   apply indexedWeights_of_fastSegment 998561 800663
   · exact hcount
   · decide +kernel
 
-def weights06 : List Nat := [
+def w6 : List Nat := [
   1006237, 1013819, 1021441, 1029383, 1037329, 1045241, 1053491, 1061617, 1069603, 1077707, 1085719, 1093739,
   1101871, 1109813, 1117867, 1126399, 1134443, 1142891, 1151251, 1159523, 1167689, 1176137, 1184291, 1192673,
   1201241
 ]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 2500000 in
-theorem certify06 (hcount : Nat.count Nat.Prime 998561 = 280^2-1) :
-    IndexedWeights 281 weights06 := by
+lemma c6 (hcount : Nat.count Nat.Prime 998561 = 280^2-1) :
+    IndexedWeights 281 w6 := by
   apply indexedWeights_of_fastSegment 1201241 998561
   · exact hcount
   · decide +kernel
 
-def weights07 : List Nat := [
+def w7 : List Nat := [
   1210259, 1218583, 1227323, 1236439, 1244989, 1253831, 1262311, 1270897, 1279819, 1288541, 1297487, 1306519,
   1315627, 1324429, 1333613, 1342531, 1351853, 1360943, 1370099, 1379107, 1388381, 1397491
 ]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 2500000 in
-theorem certify07 (hcount : Nat.count Nat.Prime 1201241 = 305^2-1) :
-    IndexedWeights 306 weights07 := by
+lemma c7 (hcount : Nat.count Nat.Prime 1201241 = 305^2-1) :
+    IndexedWeights 306 w7 := by
   apply indexedWeights_of_fastSegment 1397491 1201241
   · exact hcount
   · decide +kernel
 
-def weights08 : List Nat := [
+def w8 : List Nat := [
   1406879, 1416293, 1425863, 1434883, 1444309, 1453681, 1462939, 1472623, 1482049, 1491583, 1501139, 1510417,
   1520203, 1530037, 1539991, 1549817, 1559449, 1569473, 1579399, 1589453, 1599583
 ]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 2500000 in
-theorem certify08 (hcount : Nat.count Nat.Prime 1397491 = 327^2-1) :
-    IndexedWeights 328 weights08 := by
+lemma c8 (hcount : Nat.count Nat.Prime 1397491 = 327^2-1) :
+    IndexedWeights 328 w8 := by
   apply indexedWeights_of_fastSegment 1599583 1397491
   · exact hcount
   · decide +kernel
 
-def weights09 : List Nat := [
+def w9 : List Nat := [
   1609301, 1619417, 1629211, 1639459, 1649671, 1659667, 1669649, 1679693, 1690253, 1700339, 1710613, 1721143,
   1731659, 1742101, 1752239, 1763231, 1773689, 1783907, 1794647
 ]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 2500000 in
-theorem certify09 (hcount : Nat.count Nat.Prime 1599583 = 348^2-1) :
-    IndexedWeights 349 weights09 := by
+lemma c9 (hcount : Nat.count Nat.Prime 1599583 = 348^2-1) :
+    IndexedWeights 349 w9 := by
   apply indexedWeights_of_fastSegment 1794647 1599583
   · exact hcount
   · decide +kernel
 
-def weights10 : List Nat := [
+def w10 : List Nat := [
   1805147, 1815559, 1826197, 1836959, 1847689, 1858261, 1868723, 1879789, 1890487, 1901507, 1912429, 1923277,
   1934117, 1945043, 1956011, 1967347, 1978993, 1990081, 2000939
 ]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 2500000 in
-theorem certify10 (hcount : Nat.count Nat.Prime 1794647 = 367^2-1) :
-    IndexedWeights 368 weights10 := by
+lemma c10 (hcount : Nat.count Nat.Prime 1794647 = 367^2-1) :
+    IndexedWeights 368 w10 := by
   apply indexedWeights_of_fastSegment 2000939 1794647
   · exact hcount
   · decide +kernel
 
-def weights11 : List Nat := [
+def w11 : List Nat := [
   2012011, 2023061, 2034211, 2045731, 2057303, 2068513, 2080027, 2091587, 2103067, 2114627, 2126191, 2137679,
   2149171, 2160553, 2172491, 2184283, 2195989
 ]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 2500000 in
-theorem certify11 (hcount : Nat.count Nat.Prime 2000939 = 386^2-1) :
-    IndexedWeights 387 weights11 := by
+lemma c11 (hcount : Nat.count Nat.Prime 2000939 = 386^2-1) :
+    IndexedWeights 387 w11 := by
   apply indexedWeights_of_fastSegment 2195989 2000939
   · exact hcount
   · decide +kernel
 
-def weights12 : List Nat := [
+def w12 : List Nat := [
   2207939, 2220041, 2231737, 2243723, 2255717, 2267263, 2278979, 2291351, 2303359, 2315597, 2327887, 2340259,
   2352641, 2364647, 2377069, 2389243, 2401537
 ]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 2500000 in
-theorem certify12 (hcount : Nat.count Nat.Prime 2195989 = 403^2-1) :
-    IndexedWeights 404 weights12 := by
+lemma c12 (hcount : Nat.count Nat.Prime 2195989 = 403^2-1) :
+    IndexedWeights 404 w12 := by
   apply indexedWeights_of_fastSegment 2401537 2195989
   · exact hcount
   · decide +kernel
 
-def weights13 : List Nat := [
+def w13 : List Nat := [
   2414053, 2426387, 2439133, 2451467, 2463833, 2476489, 2488909, 2501761, 2514221, 2526697, 2539429, 2552507,
   2565139, 2577697, 2590349
 ]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 2500000 in
-theorem certify13 (hcount : Nat.count Nat.Prime 2401537 = 420^2-1) :
-    IndexedWeights 421 weights13 := by
+lemma c13 (hcount : Nat.count Nat.Prime 2401537 = 420^2-1) :
+    IndexedWeights 421 w13 := by
   apply indexedWeights_of_fastSegment 2590349 2401537
   · exact hcount
   · decide +kernel
 
-def weights14 : List Nat := [
+def w14 : List Nat := [
   2603369, 2616209, 2629483, 2642179, 2655047, 2667983, 2681267, 2694217, 2707283, 2720147, 2733749, 2747179,
   2760617, 2773699, 2787119, 2800601
 ]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 2500000 in
-theorem certify14 (hcount : Nat.count Nat.Prime 2590349 = 435^2-1) :
-    IndexedWeights 436 weights14 := by
+lemma c14 (hcount : Nat.count Nat.Prime 2590349 = 435^2-1) :
+    IndexedWeights 436 w14 := by
   apply indexedWeights_of_fastSegment 2800601 2590349
   · exact hcount
   · decide +kernel
 
-def weights15 : List Nat := [
+def w15 : List Nat := [
   2813479, 2826793, 2839957, 2853647, 2867099, 2881163, 2894813, 2908483, 2922133, 2936023, 2949887, 2963683,
   2977619, 2991421
 ]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 2500000 in
-theorem certify15 (hcount : Nat.count Nat.Prime 2800601 = 451^2-1) :
-    IndexedWeights 452 weights15 := by
+lemma c15 (hcount : Nat.count Nat.Prime 2800601 = 451^2-1) :
+    IndexedWeights 452 w15 := by
   apply indexedWeights_of_fastSegment 2991421 2800601
   · exact hcount
   · decide +kernel
 
-def weights16 : List Nat := [
+def w16 : List Nat := [
   3004993, 3019153, 3033169, 3047309, 3061459, 3075341, 3089239, 3103543, 3117589, 3131503, 3146141, 3160193,
   3174337, 3188761
 ]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 2500000 in
-theorem certify16 (hcount : Nat.count Nat.Prime 2991421 = 465^2-1) :
-    IndexedWeights 466 weights16 := by
+lemma c16 (hcount : Nat.count Nat.Prime 2991421 = 465^2-1) :
+    IndexedWeights 466 w16 := by
   apply indexedWeights_of_fastSegment 3188761 2991421
   · exact hcount
   · decide +kernel
 
-def weights17 : List Nat := [
+def w17 : List Nat := [
   3202519, 3216779, 3231287, 3245689, 3260137, 3274753, 3289229, 3304237, 3318599, 3333383, 3348061, 3363629,
   3377873, 3392723
 ]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 2500000 in
-theorem certify17 (hcount : Nat.count Nat.Prime 3188761 = 479^2-1) :
-    IndexedWeights 480 weights17 := by
+lemma c17 (hcount : Nat.count Nat.Prime 3188761 = 479^2-1) :
+    IndexedWeights 480 w17 := by
   apply indexedWeights_of_fastSegment 3392723 3188761
   · exact hcount
   · decide +kernel
 
-def weights18 : List Nat := [
+def w18 : List Nat := [
   3407279, 3422131, 3436817, 3451417, 3466891, 3482341, 3497861, 3512909, 3528521, 3543919, 3559097, 3574309,
   3589693
 ]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 2500000 in
-theorem certify18 (hcount : Nat.count Nat.Prime 3392723 = 493^2-1) :
-    IndexedWeights 494 weights18 := by
+lemma c18 (hcount : Nat.count Nat.Prime 3392723 = 493^2-1) :
+    IndexedWeights 494 w18 := by
   apply indexedWeights_of_fastSegment 3589693 3392723
   · exact hcount
   · decide +kernel
 
-def weights19 : List Nat := [
+def w19 : List Nat := [
   3604789, 3619613, 3634637, 3650533, 3666119, 3681131, 3696557, 3712253, 3727387, 3743011, 3758507, 3774769,
   3790547
 ]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 2500000 in
-theorem certify19 (hcount : Nat.count Nat.Prime 3589693 = 506^2-1) :
-    IndexedWeights 507 weights19 := by
+lemma c19 (hcount : Nat.count Nat.Prime 3589693 = 506^2-1) :
+    IndexedWeights 507 w19 := by
   apply indexedWeights_of_fastSegment 3790547 3589693
   · exact hcount
   · decide +kernel
 
-def weights20 : List Nat := [
+def w20 : List Nat := [
   3806119, 3821681, 3837497, 3853301, 3869213, 3885461, 3901103, 3917119, 3932921, 3948809, 3965309, 3981403,
   3998191
 ]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 2500000 in
-theorem certify20 (hcount : Nat.count Nat.Prime 3790547 = 519^2-1) :
-    IndexedWeights 520 weights20 := by
+lemma c20 (hcount : Nat.count Nat.Prime 3790547 = 519^2-1) :
+    IndexedWeights 520 w20 := by
   apply indexedWeights_of_fastSegment 3998191 3790547
   · exact hcount
   · decide +kernel
 
-def weights21 : List Nat := [
+def w21 : List Nat := [
   4014277, 4030393, 4046087, 4062533, 4078663, 4094953, 4111271, 4128199, 4144981, 4161331, 4177939, 4194167
 ]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 2500000 in
-theorem certify21 (hcount : Nat.count Nat.Prime 3998191 = 532^2-1) :
-    IndexedWeights 533 weights21 := by
+lemma c21 (hcount : Nat.count Nat.Prime 3998191 = 532^2-1) :
+    IndexedWeights 533 w21 := by
   apply indexedWeights_of_fastSegment 4194167 3998191
   · exact hcount
   · decide +kernel
+
+end
+end
 
 end A389525Pilot
 
 namespace A389525Pilot
 
-private def suffix21 : List Nat := weights21
-private def suffix20 : List Nat := weights20 ++ suffix21
-private def suffix19 : List Nat := weights19 ++ suffix20
-private def suffix18 : List Nat := weights18 ++ suffix19
-private def suffix17 : List Nat := weights17 ++ suffix18
-private def suffix16 : List Nat := weights16 ++ suffix17
-private def suffix15 : List Nat := weights15 ++ suffix16
-private def suffix14 : List Nat := weights14 ++ suffix15
-private def suffix13 : List Nat := weights13 ++ suffix14
-private def suffix12 : List Nat := weights12 ++ suffix13
-private def suffix11 : List Nat := weights11 ++ suffix12
-private def suffix10 : List Nat := weights10 ++ suffix11
-private def suffix09 : List Nat := weights09 ++ suffix10
-private def suffix08 : List Nat := weights08 ++ suffix09
-private def suffix07 : List Nat := weights07 ++ suffix08
-private def suffix06 : List Nat := weights06 ++ suffix07
-private def suffix05 : List Nat := weights05 ++ suffix06
-private def suffix04 : List Nat := weights04 ++ suffix05
-private def suffix03 : List Nat := weights03 ++ suffix04
-private def suffix22 : List Nat := weights22 ++ suffix03
-private def suffix02 : List Nat := weights02 ++ suffix22
-private def suffix01 : List Nat := weights01 ++ suffix02
-private def suffix00 : List Nat := weights00 ++ suffix01
+def s21 : List Nat := w21
+def s20 : List Nat := w20 ++ s21
+def s19 : List Nat := w19 ++ s20
+def s18 : List Nat := w18 ++ s19
+def s17 : List Nat := w17 ++ s18
+def s16 : List Nat := w16 ++ s17
+def s15 : List Nat := w15 ++ s16
+def s14 : List Nat := w14 ++ s15
+def s13 : List Nat := w13 ++ s14
+def s12 : List Nat := w12 ++ s13
+def s11 : List Nat := w11 ++ s12
+def s10 : List Nat := w10 ++ s11
+def s9 : List Nat := w9 ++ s10
+def s8 : List Nat := w8 ++ s9
+def s7 : List Nat := w7 ++ s8
+def s6 : List Nat := w6 ++ s7
+def s5 : List Nat := w5 ++ s6
+def s4 : List Nat := w4 ++ s5
+def s3 : List Nat := w3 ++ s4
+def s22 : List Nat := w22 ++ s3
+def s2 : List Nat := w2 ++ s22
+def s1 : List Nat := w1 ++ s2
+def s0 : List Nat := w0 ++ s1
 
-private def certifiedWeights : List Nat := suffix00
+def cw : List Nat := s0
 
-private theorem weightsIndexed : IndexedWeights 1 certifiedWeights := by
-  have rank00 := certify00 (Nat.count_zero Nat.Prime)
-  have rank01 := certify01 (count_of_indexed (i := 98) (q := 100169)
+lemma weightsIndexed : IndexedWeights 1 cw := by
+  have rank00 := c0 (Nat.count_zero Nat.Prime)
+  have rank01 := c1 (count_of_indexed (i := 98) (q := 100169)
     (indexed_get rank00 97 (by decide)))
-  have rank02 := certify02 (count_of_indexed (i := 134) (q := 199673)
+  have rank02 := c2 (count_of_indexed (i := 134) (q := 199673)
     (indexed_get rank01 35 (by decide)))
-  have rank22 := certify22 (count_of_indexed (i := 162) (q := 303053)
+  have rank22 := c22 (count_of_indexed (i := 162) (q := 303053)
     (indexed_get rank02 27 (by decide)))
-  have rank03 := certify03 (count_of_indexed (i := 184) (q := 399941)
+  have rank03 := c3 (count_of_indexed (i := 184) (q := 399941)
     (indexed_get rank22 21 (by decide)))
-  have rank04 := certify04 (count_of_indexed (i := 221) (q := 596569)
+  have rank04 := c4 (count_of_indexed (i := 221) (q := 596569)
     (indexed_get rank03 36 (by decide)))
-  have rank05 := certify05 (count_of_indexed (i := 253) (q := 800663)
+  have rank05 := c5 (count_of_indexed (i := 253) (q := 800663)
     (indexed_get rank04 31 (by decide)))
-  have rank06 := certify06 (count_of_indexed (i := 280) (q := 998561)
+  have rank06 := c6 (count_of_indexed (i := 280) (q := 998561)
     (indexed_get rank05 26 (by decide)))
-  have rank07 := certify07 (count_of_indexed (i := 305) (q := 1201241)
+  have rank07 := c7 (count_of_indexed (i := 305) (q := 1201241)
     (indexed_get rank06 24 (by decide)))
-  have rank08 := certify08 (count_of_indexed (i := 327) (q := 1397491)
+  have rank08 := c8 (count_of_indexed (i := 327) (q := 1397491)
     (indexed_get rank07 21 (by decide)))
-  have rank09 := certify09 (count_of_indexed (i := 348) (q := 1599583)
+  have rank09 := c9 (count_of_indexed (i := 348) (q := 1599583)
     (indexed_get rank08 20 (by decide)))
-  have rank10 := certify10 (count_of_indexed (i := 367) (q := 1794647)
+  have rank10 := c10 (count_of_indexed (i := 367) (q := 1794647)
     (indexed_get rank09 18 (by decide)))
-  have rank11 := certify11 (count_of_indexed (i := 386) (q := 2000939)
+  have rank11 := c11 (count_of_indexed (i := 386) (q := 2000939)
     (indexed_get rank10 18 (by decide)))
-  have rank12 := certify12 (count_of_indexed (i := 403) (q := 2195989)
+  have rank12 := c12 (count_of_indexed (i := 403) (q := 2195989)
     (indexed_get rank11 16 (by decide)))
-  have rank13 := certify13 (count_of_indexed (i := 420) (q := 2401537)
+  have rank13 := c13 (count_of_indexed (i := 420) (q := 2401537)
     (indexed_get rank12 16 (by decide)))
-  have rank14 := certify14 (count_of_indexed (i := 435) (q := 2590349)
+  have rank14 := c14 (count_of_indexed (i := 435) (q := 2590349)
     (indexed_get rank13 14 (by decide)))
-  have rank15 := certify15 (count_of_indexed (i := 451) (q := 2800601)
+  have rank15 := c15 (count_of_indexed (i := 451) (q := 2800601)
     (indexed_get rank14 15 (by decide)))
-  have rank16 := certify16 (count_of_indexed (i := 465) (q := 2991421)
+  have rank16 := c16 (count_of_indexed (i := 465) (q := 2991421)
     (indexed_get rank15 13 (by decide)))
-  have rank17 := certify17 (count_of_indexed (i := 479) (q := 3188761)
+  have rank17 := c17 (count_of_indexed (i := 479) (q := 3188761)
     (indexed_get rank16 13 (by decide)))
-  have rank18 := certify18 (count_of_indexed (i := 493) (q := 3392723)
+  have rank18 := c18 (count_of_indexed (i := 493) (q := 3392723)
     (indexed_get rank17 13 (by decide)))
-  have rank19 := certify19 (count_of_indexed (i := 506) (q := 3589693)
+  have rank19 := c19 (count_of_indexed (i := 506) (q := 3589693)
     (indexed_get rank18 12 (by decide)))
-  have rank20 := certify20 (count_of_indexed (i := 519) (q := 3790547)
+  have rank20 := c20 (count_of_indexed (i := 519) (q := 3790547)
     (indexed_get rank19 12 (by decide)))
-  have rank21 := certify21 (count_of_indexed (i := 532) (q := 3998191)
+  have rank21 := c21 (count_of_indexed (i := 532) (q := 3998191)
     (indexed_get rank20 12 (by decide)))
-  have joined21 : IndexedWeights 533 suffix21 := rank21
-  have joined20 : IndexedWeights 520 suffix20 :=
-    indexed_append (xs := weights20) (ys := suffix21) rank20 joined21
-  have joined19 : IndexedWeights 507 suffix19 :=
-    indexed_append (xs := weights19) (ys := suffix20) rank19 joined20
-  have joined18 : IndexedWeights 494 suffix18 :=
-    indexed_append (xs := weights18) (ys := suffix19) rank18 joined19
-  have joined17 : IndexedWeights 480 suffix17 :=
-    indexed_append (xs := weights17) (ys := suffix18) rank17 joined18
-  have joined16 : IndexedWeights 466 suffix16 :=
-    indexed_append (xs := weights16) (ys := suffix17) rank16 joined17
-  have joined15 : IndexedWeights 452 suffix15 :=
-    indexed_append (xs := weights15) (ys := suffix16) rank15 joined16
-  have joined14 : IndexedWeights 436 suffix14 :=
-    indexed_append (xs := weights14) (ys := suffix15) rank14 joined15
-  have joined13 : IndexedWeights 421 suffix13 :=
-    indexed_append (xs := weights13) (ys := suffix14) rank13 joined14
-  have joined12 : IndexedWeights 404 suffix12 :=
-    indexed_append (xs := weights12) (ys := suffix13) rank12 joined13
-  have joined11 : IndexedWeights 387 suffix11 :=
-    indexed_append (xs := weights11) (ys := suffix12) rank11 joined12
-  have joined10 : IndexedWeights 368 suffix10 :=
-    indexed_append (xs := weights10) (ys := suffix11) rank10 joined11
-  have joined09 : IndexedWeights 349 suffix09 :=
-    indexed_append (xs := weights09) (ys := suffix10) rank09 joined10
-  have joined08 : IndexedWeights 328 suffix08 :=
-    indexed_append (xs := weights08) (ys := suffix09) rank08 joined09
-  have joined07 : IndexedWeights 306 suffix07 :=
-    indexed_append (xs := weights07) (ys := suffix08) rank07 joined08
-  have joined06 : IndexedWeights 281 suffix06 :=
-    indexed_append (xs := weights06) (ys := suffix07) rank06 joined07
-  have joined05 : IndexedWeights 254 suffix05 :=
-    indexed_append (xs := weights05) (ys := suffix06) rank05 joined06
-  have joined04 : IndexedWeights 222 suffix04 :=
-    indexed_append (xs := weights04) (ys := suffix05) rank04 joined05
-  have joined03 : IndexedWeights 185 suffix03 :=
-    indexed_append (xs := weights03) (ys := suffix04) rank03 joined04
-  have joined22 : IndexedWeights 163 suffix22 :=
-    indexed_append (xs := weights22) (ys := suffix03) rank22 joined03
-  have joined02 : IndexedWeights 135 suffix02 :=
-    indexed_append (xs := weights02) (ys := suffix22) rank02 joined22
-  have joined01 : IndexedWeights 99 suffix01 :=
-    indexed_append (xs := weights01) (ys := suffix02) rank01 joined02
-  have joined00 : IndexedWeights 1 suffix00 :=
-    indexed_append (xs := weights00) (ys := suffix01) rank00 joined01
+  have joined21 : IndexedWeights 533 s21 := rank21
+  have joined20 : IndexedWeights 520 s20 :=
+    indexed_append (xs := w20) (ys := s21) rank20 joined21
+  have joined19 : IndexedWeights 507 s19 :=
+    indexed_append (xs := w19) (ys := s20) rank19 joined20
+  have joined18 : IndexedWeights 494 s18 :=
+    indexed_append (xs := w18) (ys := s19) rank18 joined19
+  have joined17 : IndexedWeights 480 s17 :=
+    indexed_append (xs := w17) (ys := s18) rank17 joined18
+  have joined16 : IndexedWeights 466 s16 :=
+    indexed_append (xs := w16) (ys := s17) rank16 joined17
+  have joined15 : IndexedWeights 452 s15 :=
+    indexed_append (xs := w15) (ys := s16) rank15 joined16
+  have joined14 : IndexedWeights 436 s14 :=
+    indexed_append (xs := w14) (ys := s15) rank14 joined15
+  have joined13 : IndexedWeights 421 s13 :=
+    indexed_append (xs := w13) (ys := s14) rank13 joined14
+  have joined12 : IndexedWeights 404 s12 :=
+    indexed_append (xs := w12) (ys := s13) rank12 joined13
+  have joined11 : IndexedWeights 387 s11 :=
+    indexed_append (xs := w11) (ys := s12) rank11 joined12
+  have joined10 : IndexedWeights 368 s10 :=
+    indexed_append (xs := w10) (ys := s11) rank10 joined11
+  have joined09 : IndexedWeights 349 s9 :=
+    indexed_append (xs := w9) (ys := s10) rank09 joined10
+  have joined08 : IndexedWeights 328 s8 :=
+    indexed_append (xs := w8) (ys := s9) rank08 joined09
+  have joined07 : IndexedWeights 306 s7 :=
+    indexed_append (xs := w7) (ys := s8) rank07 joined08
+  have joined06 : IndexedWeights 281 s6 :=
+    indexed_append (xs := w6) (ys := s7) rank06 joined07
+  have joined05 : IndexedWeights 254 s5 :=
+    indexed_append (xs := w5) (ys := s6) rank05 joined06
+  have joined04 : IndexedWeights 222 s4 :=
+    indexed_append (xs := w4) (ys := s5) rank04 joined05
+  have joined03 : IndexedWeights 185 s3 :=
+    indexed_append (xs := w3) (ys := s4) rank03 joined04
+  have joined22 : IndexedWeights 163 s22 :=
+    indexed_append (xs := w22) (ys := s3) rank22 joined03
+  have joined02 : IndexedWeights 135 s2 :=
+    indexed_append (xs := w2) (ys := s22) rank02 joined22
+  have joined01 : IndexedWeights 99 s1 :=
+    indexed_append (xs := w1) (ys := s2) rank01 joined02
+  have joined00 : IndexedWeights 1 s0 :=
+    indexed_append (xs := w0) (ys := s1) rank00 joined01
   exact joined00
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1000000 in
-private theorem arithmeticCover :
-    ((packed (2 * 7700000 + 1) certifiedWeights >>> 6402) &&&
+lemma arithmeticCover :
+    ((packed (2 * 7700000 + 1) cw >>> 6402) &&&
       certifiedWanted 7700000) = certifiedWanted 7700000 := by
   decide +kernel
 
@@ -988,4 +944,4 @@ end A389525Pilot
 
 open A389525Pilot in
 theorem OMA.solution : OMA.R_oeis_a389525_R1.H1 :=
-  covered 7700000 certifiedWeights weightsIndexed arithmeticCover
+  covered 7700000 cw weightsIndexed arithmeticCover
