@@ -289,7 +289,7 @@ from itertools import permutations
 from math import comb, factorial
 
 
-LIMIT = 20
+LIMIT = 24
 
 
 def diamond_ball(radius):
@@ -878,7 +878,7 @@ def main():
     density = trail_census(coords,adj)
     overlaps = short_conflicts(coords,adj,density)
     print('Short overlap table complete',flush=True)
-    split = two_crossing_census(halfspace_paths(14))
+    split = two_crossing_census(halfspace_paths(18))
     masses, caps = tour_masses(density,split)
     print('Two-crossing census complete',flush=True)
     edge_mass = sum(mass*Fraction(l,2) for (l,j),mass in masses.items())

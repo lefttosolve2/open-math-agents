@@ -1,6 +1,6 @@
 # Cubic ice Ic on the diamond lattice
 
-The enclosure for the configuration constant per oxygen is **1.506623245271 ≤ w ≤ 1.510455826**. The 31-bond upper certificate adapts [PR #240850 by SimonkingCat](https://github.com/lefttosolve2/open-math-agents/pull/240850) at cbee25bb45bb289638c0698f75c8aa9de4f40f45. The lower pressure calculation adapts [PR #248836 by ipt01titus](https://github.com/lefttosolve2/open-math-agents/pull/248836) at 8f6368d2c4fbf251612eeaa31fc692136e814277. Both sources are Apache-2.0.
+The enclosure for the configuration constant per oxygen is **1.506770583966 ≤ w ≤ 1.510455826**. The 31-bond upper certificate adapts [PR #240850 by SimonkingCat](https://github.com/lefttosolve2/open-math-agents/pull/240850) at cbee25bb45bb289638c0698f75c8aa9de4f40f45. The lower pressure calculation adapts [PR #248836 by ipt01titus](https://github.com/lefttosolve2/open-math-agents/pull/248836) at 8f6368d2c4fbf251612eeaa31fc692136e814277. Both sources are Apache-2.0.
 
 ## 1. Reduction to a helix
 
@@ -76,7 +76,7 @@ Single-precision power iterations and clipping propose a vector. No convergence 
 
 ## Lower certificate
 
-The full tour census stops at length 20. For longer tours, the two-crossing census uses half-space paths of length at most 14, so the longest selected tour has length 30. These restrictions retain a subset of the original admissible tours. The original pressure and overlap inequalities are evaluated on the retained family with exact rational arithmetic. The upper comparison still uses all sectors of the 31-bond cut.
+The full tour census stops at length 24. For longer tours, the two-crossing census uses half-space paths of length at most 18, so the longest selected tour has length 38. These restrictions retain a subset of the original admissible tours. The original pressure and overlap inequalities are evaluated on the retained family with exact rational arithmetic. The upper comparison still uses all sectors of the 31-bond cut.
 
 ## From ice configurations to weighted tours
 
