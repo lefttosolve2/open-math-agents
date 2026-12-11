@@ -2,135 +2,120 @@ import OMAStatements.S_oeis_a285665
 
 open OMA.S_oeis_a285665
 
-private inductive Gap where
-  | g2 | g5 | g6
-private inductive Edge where
-  | e0 | e1 | e2 | e3 | e4 | e5
-private inductive Tile where
-  | head | gap (k : Gap) | edge (k : Edge)
+namespace G285665
 
--- A gap contains zeros followed by one. Edges also encode the final zeros.
-private def bits : Tile → List Bool
-  | .head => []
-  | .gap .g2 => [false, false, true]
-  | .edge .e0 => [false, false, false, false, false, true, false]
-  | .gap .g5 => [false, false, false, false, false, true]
-  | .edge .e1 => [false, false, true, false, false, false, false, false]
-  | .gap .g6 => [false, false, false, false, false, false, true]
-  | .edge .e2 => [false, false, false, false, false, true, false, false, true, false]
-  | .edge .e3 => [false, false, false, false, false, false, true, false, false, false, false]
-  | .edge .e4 => [false, false, false, false, false, true, false, false, true]
-  | .edge .e5 => [false, false, false, false, false, false, true, false, false, false]
+inductive G | a | b | c
+inductive E | e | f | g | i | j | k
+inductive T | h | p (x : G) | q (x : E)
+open G E T
 
-private def morph : Tile → List Tile
-  | .head => [.head, .gap .g2]
-  | .gap .g2 => [.gap .g5]
-  | .edge .e0 => [.edge .e1]
-  | .gap .g5 => [.gap .g2, .gap .g6]
-  | .edge .e1 => [.edge .e2]
-  | .gap .g6 => [.gap .g2, .gap .g2, .gap .g5]
-  | .edge .e2 => [.gap .g2, .edge .e3]
-  | .edge .e3 => [.gap .g2, .gap .g2, .edge .e4]
-  | .edge .e4 => [.gap .g2, .edge .e5]
-  | .edge .e5 => [.gap .g2, .gap .g2, .edge .e0]
+def z (n : ℕ) := List.replicate n false
 
-private def expand (s : List Tile) := s.flatMap morph
-private def decode (s : List Tile) := s.flatMap bits
+def o (n : ℕ) := z n ++ [true]
 
-private inductive Body : List Tile → Prop
-  | last (e : Edge) : Body [.edge e]
-  | cons (g : Gap) {s : List Tile} : Body s → Body (.gap g :: s)
+-- A gap p is zeros followed by one; an edge q also carries the final zeros.
+def bits : T → List Bool
+  | h => []
+  | p a => o 2
+  | p b => o 5
+  | p c => o 6
+  | q e => o 5 ++ z 1
+  | q f => o 2 ++ z 5
+  | q g => o 5 ++ o 2 ++ z 1
+  | q i => o 6 ++ z 4
+  | q j => o 5 ++ o 2
+  | q k => o 6 ++ z 3
 
-private theorem closed (s : List Tile) (hs : Body s) : Body (expand s) := by
+def mo : T → List T
+  | h => [h, p a]
+  | p a => [p b]
+  | p b => [p a, p c]
+  | p c => [p a, p a, p b]
+  | q e => [q f]
+  | q f => [q g]
+  | q g => [p a, q i]
+  | q i => [p a, p a, q j]
+  | q j => [p a, q k]
+  | q k => [p a, p a, q e]
+
+def x (s : List T) := s.flatMap mo
+
+def y (s : List T) := s.flatMap bits
+
+inductive Bd : List T → Prop
+  | l (r) : Bd [q r]
+  | c (r) {s} : Bd s → Bd (p r :: s)
+
+theorem cl {s} (hs : Bd s) : Bd (x s) := by
   induction hs with
-  | last e => cases e <;> repeat constructor
-  | cons g h ih => cases g <;> repeat first | exact ih | constructor
+  | l r => cases r <;> repeat constructor
+  | c r _ ih => cases r <;> repeat first | exact ih | constructor
 
--- Transferring 001 across every gap turns one rewrite pass into the substitution.
-private theorem commute (s : List Tile) (hs : Body s) :
-    rewrite (decode s) = [false, false, true] ++ decode (expand s) := by
+-- Moving 001 across every gap turns one rewrite pass into the substitution.
+theorem cm {s} (hs : Bd s) : rewrite (y s) = o 2 ++ y (x s) := by
   induction hs with
-  | last e => cases e <;> rfl
-  | @cons g tail h ih =>
-    have step (v : List Bool) : rewrite (bits (.gap g) ++ v) = rewrite (bits (.gap g)) ++ rewrite v := by
-      cases g <;> rfl
-    change rewrite (bits (.gap g) ++ decode tail) = _
-    rw [step, ih]
-    cases g <;> rfl
+  | l r => cases r <;> rfl
+  | @c r t _ ih =>
+    have hb (v : List Bool) : rewrite (bits (p r) ++ v) = rewrite (bits (p r)) ++ rewrite v := by
+      cases r <;> rfl
+    change rewrite (bits (p r) ++ y t) = _
+    rw [hb, ih]
+    cases r <;> rfl
 
-private def bodyOrbit : ℕ → List Tile
-  | 0 => [.gap .g2, .edge .e0]
-  | n+1 => .gap .g2 :: expand (bodyOrbit n)
-
-private def orbit (n : ℕ) : List Tile := .head :: bodyOrbit n
-
-private theorem form (n : ℕ) : Body (bodyOrbit n) := by
-  induction n with
-  | zero => repeat constructor
-  | succ n ih => exact .cons _ (closed _ ih)
-
-private theorem encode_word (n : ℕ) : word (n+3) = decode (orbit n) := by
-  induction n with
-  | zero => rfl
-  | succ n ih => exact (congrArg rewrite ih).trans (commute _ (form n))
-
-private def count (f : Tile → ℤ) : List Tile → ℤ
-  | [] => 0
-  | t :: s => f t + count f s
-
-private def weight : ℕ → Tile → ℤ
-  | 0, t => (bits t).length
-  | n+1, t => count (weight n) (morph t)
-
-private theorem count_append (f : Tile → ℤ) (s v : List Tile) :
-    count f (s ++ v) = count f s + count f v := by
-  induction s with
-  | nil => simp [count]
-  | cons t s ih => simp [count, ih, Int.add_assoc]
-
-private theorem count_expand (k : ℕ) (s : List Tile) :
-    count (weight (k+1)) s = count (weight k) (expand s) := by
-  induction s with
-  | nil => rfl
-  | cons t s ih => exact (congrArg (count (weight k) (morph t) + ·) ih).trans (count_append _ _ _).symm
-
-private theorem count_zero (s : List Tile) : count (weight 0) s = ((decode s).length : ℤ) := by
-  induction s with
-  | nil => rfl
-  | cons t s ih => simpa [count, weight, decode] using congrArg (((bits t).length : ℤ) + ·) ih
-
-private theorem count_orbit (k n : ℕ) : count (weight k) (orbit n) = ((word (n+k+3)).length : ℤ) := by
-  induction k generalizing n with
-  | zero => rw [count_zero, encode_word]
-  | succ k ih =>
-    rw [count_expand]
-    change count (weight k) (orbit (n+1)) = _
-    rw [ih, show n + 1 + k = n + (k+1) by omega]
-
-private theorem recurrence (s : List Tile) : count (weight 8) s =
-    count (weight 7) s + 2 * count (weight 6) s - count (weight 5) s - count (weight 4) s + 2 * count (weight 3) s - 2 * count (weight 1) s := by
+-- The length recurrence holds tile by tile.
+set_option maxRecDepth 8192 in
+theorem rc (s : List T) : (y (x (x (x (x (x (x (x (x s))))))))).length +
+    (y (x (x (x (x (x s)))))).length + (y (x (x (x (x s))))).length + 2 * (y (x s)).length =
+    (y (x (x (x (x (x (x (x s)))))))).length + 2 * (y (x (x (x (x (x (x s))))))).length +
+    2 * (y (x (x (x s)))).length := by
   induction s with
   | nil => rfl
   | cons t s ih =>
-    have h : weight 8 t = weight 7 t + 2 * weight 6 t - weight 5 t - weight 4 t + 2 * weight 3 t - 2 * weight 1 t := by
+    have : (y (x (x (x (x (x (x (x (x [t]))))))))).length +
+        (y (x (x (x (x (x [t])))))).length + (y (x (x (x (x [t]))))).length + 2 * (y (x [t])).length =
+        (y (x (x (x (x (x (x (x [t])))))))).length + 2 * (y (x (x (x (x (x (x [t]))))))).length +
+        2 * (y (x (x (x [t])))).length := by
       cases t with
-      | head => decide
-      | gap g => cases g <;> decide
-      | edge e => cases e <;> decide
-    simp only [count]
+      | h => decide
+      | p r => cases r <;> decide
+      | q r => cases r <;> decide
+    rw [← List.singleton_append]
+    simp only [x, y, List.flatMap_append, List.length_append] at *
     omega
 
+def bo : ℕ → List T
+  | 0 => [p a, q e]
+  | n + 1 => p a :: x (bo n)
+
+theorem bd : ∀ n, Bd (bo n)
+  | 0 => by repeat constructor
+  | n + 1 => .c _ (cl (bd n))
+
+theorem wd : ∀ n, word (n + 3) = y (bo n)
+  | 0 => rfl
+  | n + 1 => (congrArg rewrite (wd n)).trans (cm (bd n))
+
+set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 8192 in
-theorem OMA.solution : type_of% @OMA.S_oeis_a285665.main := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-    match n with
-    | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 => decide
-    | n+11 =>
-      have hr := recurrence (orbit n)
-      simp only [count_orbit] at hr
-      change ((word (n+11)).length : ℤ) = ((word (n+10)).length : ℤ) + 2 * ((word (n+9)).length : ℤ) - ((word (n+8)).length : ℤ) - ((word (n+7)).length : ℤ) + 2 * ((word (n+6)).length : ℤ) - 2 * ((word (n+4)).length : ℤ) at hr
-      rw [hr, reference]
-      change ((word (n+10)).length : ℤ) + 2 * ((word (n+9)).length : ℤ) - ((word (n+8)).length : ℤ) - ((word (n+7)).length : ℤ) + 2 * ((word (n+6)).length : ℤ) - 2 * ((word (n+4)).length : ℤ) = reference (n+10) + 2 * reference (n+9) - reference (n+8) - reference (n+7) + 2 * reference (n+6) - 2 * reference (n+4)
-      rw [ih (n+10) (by omega), ih (n+9) (by omega), ih (n+8) (by omega), ih (n+7) (by omega), ih (n+6) (by omega), ih (n+4) (by omega)]
+theorem m : ∀ n, ((y (bo n)).length : ℤ) = reference (n + 3)
+  | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 => by decide
+  | n + 8 => by
+    have : (y (bo (n + 8))).length + (y (bo (n + 5))).length + (y (bo (n + 4))).length +
+      2 * (y (bo (n + 1))).length = (y (bo (n + 7))).length + 2 * (y (bo (n + 6))).length +
+      2 * (y (bo (n + 3))).length := rc (h :: bo n)
+    have := m (n + 7)
+    have := m (n + 6)
+    have := m (n + 5)
+    have := m (n + 4)
+    have := m (n + 3)
+    have := m (n + 1)
+    rw [show reference (n + 8 + 3) = reference (n + 7 + 3) + 2 * reference (n + 6 + 3) -
+      reference (n + 5 + 3) - reference (n + 4 + 3) + 2 * reference (n + 3 + 3) -
+      2 * reference (n + 1 + 3) from rfl]
+    omega
+
+end G285665
+
+theorem OMA.solution : type_of% @OMA.S_oeis_a285665.main := fun
+  | 0 | 1 | 2 => by decide
+  | n + 3 => by rw [G285665.wd]; exact G285665.m n
