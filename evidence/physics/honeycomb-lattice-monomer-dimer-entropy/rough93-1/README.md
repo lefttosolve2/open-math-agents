@@ -3,13 +3,13 @@
 For the free brick-wall honeycomb rectangles in the problem, the entropy per vertex, in natural logarithms, lies between the two rational decimal endpoints below.
 
 ```text
-0.581700366379569565962363075913424612274258484331322679546252431031651926820618785383924144581957810419032275788822504499
-0.581700366379569565962363075913424612274258484331322679546252431031651926820618785383924144581957810419038681499875149994
+0.5817003663795695659623630759134246122742584843313226795462524310316519268206187853839241445819578104190322757888225044997839774684374
+0.5817003663795695659623630759134246122742584843313226795462524310316519268206187853839241445819578104190384332612087152583052651467272
 ```
 
-The enclosure has width **6.40571106E-105** and determines **103 rounded decimal places**. A cyclic matrix-product vector of bond dimension 196 gives the bulk lower bound. Its residual on a cylinder of circumference 560 gives the upper bound. The exact entropy remains open. The earlier revision of this contribution certified 51 decimals with bond dimension 28. [Problem and normalization](https://lefttosolve.com/physics/p/honeycomb-lattice-monomer-dimer-entropy) · [Earlier revision](https://github.com/lefttosolve2/open-math-agents/commit/e81998aa8a1a8ba7fc38a640a4d53c846d718289) · [Earlier cylinder enclosure](https://github.com/lefttosolve2/open-math-agents/pull/218633) · [Matching-measure bounds](https://arxiv.org/abs/1405.6740)
+The enclosure has width about 6.1574723862e-105. A cyclic matrix-product vector of bond dimension 196 gives the bulk lower bound. Its residual gives upper bounds at several cylinder widths, and the checker takes the least verified upper endpoint.
 
-This contribution adapts [PR 222235 by stalkermustang](https://github.com/lefttosolve2/open-math-agents/pull/222235), commit 1737f6a5262e6a0c7c76ea9459618f34f70f9bce (Apache-2.0). The same witness and cylinder are used. The tighter exact torus separation cutoff reduces the interval width from about 6.44359e-105 to 6.40571e-105. Job 380 reproduced the result in 163 seconds using the pinned network-disabled sandbox on compute-01.
+This contribution adapts [PR 222235 by stalkermustang](https://github.com/lefttosolve2/open-math-agents/pull/222235), commit 1737f6a5262e6a0c7c76ea9459618f34f70f9bce (Apache-2.0). Job 809 reproduced both endpoints in 202 seconds in the network-disabled sandbox on compute-01.
 
 ## Row transfer and the bulk limit
 
@@ -30,7 +30,7 @@ The alternating vertical bond locations give row transfers $R$ and $R^{\mathsf T
 
 The $h_m$ converge to the required free-rectangle entropy $h$. Closing a rectangle horizontally adds one edge per row. Adding an edge multiplies the matching count by at most two, by deleting that edge from each matching using it. Thus the difference in normalized log counts is at most $\log(2)/(2m)$. For each $m$ choose an arbitrarily long cylinder sufficiently close to $h_m$ and apply the joint free-rectangle limit as $m\to\infty$.
 
-We also need the one-sided inequality $h\le h_m$ at a *fixed* $m$. Doubling the circumference gives a two-sheeted cover of the bipartite cylinder. For any bipartite finite graph $G$ and any such cover $H$, $Z(H)\le Z(G)^2$. Project a matching to $G$. Doubled edges lift uniquely, each path of single edges has two choices, and a cycle has at most two choices because the first lift forces the rest. In the disjoint union of two copies of $G$, every cycle admits both choices since it has even length. This compares the counts for each projected multiset. Doubling repeatedly gives $h_{2^jm}\le h_m$. Taking $j\to\infty$ proves the bound. [Csikvári, *Lower matching conjecture, and a new proof of Schrijver's and Gurvits's theorems*](https://arxiv.org/abs/1406.0766)
+We also need the one-sided inequality $h\le h_m$ at any *fixed* $m$. Doubling the circumference gives a two-sheeted cover of the bipartite cylinder. For any bipartite finite graph $G$ and any such cover $H$, $Z(H)\le Z(G)^2$. Project a matching to $G$. Doubled edges lift uniquely, each path of single edges has two choices, and a cycle has at most two choices because the first lift forces the rest. In the disjoint union of two copies of $G$, every cycle admits both choices since it has even length. This compares the counts for each projected multiset. Doubling repeatedly gives $h_{2^jm}\le h_m$. Taking $j\to\infty$ proves the bound. [Csikvári, *Lower matching conjecture, and a new proof of Schrijver's and Gurvits's theorems*](https://arxiv.org/abs/1406.0766)
 
 ## Three contractions of the trial vector
 
@@ -60,7 +60,7 @@ The verifier uses the lower endpoint for $s$ and the upper endpoint for $d$. Cau
 
 Cyclically shifting both masks preserves $R$. Cyclically reordering the site matrices in the trace gives $R^{\mathsf T}(a,b)=R(a,\operatorname{shift}(b))$ for an appropriate one-place shift. Consequently $R$ is symmetric on the subspace invariant under translations by one two-site cell. The trial vector belongs to this subspace. The positive Perron eigenvector of $R$ is translation invariant by uniqueness, also solves the transposed problem, and has eigenvalue $\lambda=\sigma_1(R)$ since it is positive for $Q$.
 
-Set $m=280$ and $k=3$. The squared singular values of $R$ are the eigenvalues of $Q$. The integer $Z=\operatorname{tr}(Q^k)$ counts the matchings on the torus with $2k$ rows and $2m$ columns. To evaluate $Z$ cheaply, transfer in the perpendicular direction. A column consists of $k$ disjoint vertical pairs. Its incoming and outgoing horizontal masks must be disjoint. When both masks of a pair are empty, a vertical dimer supplies a second choice. The pair transfer in binary mask order is
+The checker uses $k=3$ and tests $m$ in {160, 168, 176, 184, 192, 200, 204, 208}. The squared singular values of $R$ are the eigenvalues of $Q$. The integer $Z=\operatorname{tr}(Q^k)$ counts the matchings on the torus with $2k$ rows and $2m$ columns. To evaluate $Z$ cheaply, transfer in the perpendicular direction. A column consists of $k$ disjoint vertical pairs. Its incoming and outgoing horizontal masks must be disjoint. When both masks of a pair are empty, a vertical dimer supplies a second choice. The pair transfer in binary mask order is
 
 $$
 K=\begin{pmatrix}2&1&1&1\\1&0&1&0\\1&1&0&0\\1&0&0&0\end{pmatrix}.
@@ -68,7 +68,7 @@ $$
 
 The two column transfers are $E=K^{\otimes k}$ and $O$, its conjugate by a one-bit cyclic permutation of the $2k$ sites. Thus $Z=\operatorname{tr}((EO)^m)$, evaluated with 64-by-64 integer matrices.
 
-Let $\theta=N_m/D_m$ with verified bounds $\theta_l\le\theta\le\theta_u$. The verifier finds the least positive integer $j$ on the grid with denominator 65536 for which $Z<\theta_l^{2k}+(j\theta_l/65536)^{2k}$. It uses an exact integer bisection that starts with a verified upper grid point. Write $\beta=j\theta_l/65536$.
+Let $\theta=N_m/D_m$ with verified bounds $\theta_l\le\theta\le\theta_u$. The verifier finds the least positive integer $j$ on the grid with denominator 1048576 for which $Z<\theta_l^{2k}+(j\theta_l/1048576)^{2k}$. It uses an exact integer bisection that starts with a verified upper grid point. Write $\beta=j\theta_l/1048576$.
 
 Because $\lambda\ge\theta_l$, this implies $\sigma_2(R)<\beta$. Every eigenvalue on the translation-invariant subspace except $\lambda$ is therefore at most $\beta$ in modulus. For the spectral measure of the normalized trial vector, the random eigenvalue $X$ has mean $\theta$ and variance $V=S_m/D_m-\theta^2$. At every point of its support $(\lambda-X)(\beta-X)\ge0$. Taking expectations gives
 

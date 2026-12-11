@@ -280,7 +280,6 @@ def format_decimal(x, up, places):
 
 
 def bound():
-    cells = 280
     k = 3
     a = read_witness()
     site = np.array([[[1, 1], [1, 0]], [[1, 0], [0, 0]]], dtype=object)
@@ -290,30 +289,45 @@ def bound():
                           for left, right in ((a, a), (a, b), (b, b))]
     lower = log_bounds(square[0] / norm[1])[0] / 4
 
-    d_lo, d_hi = trace_bounds(norm, cells)
-    n_lo, n_hi = trace_bounds(mean, cells)
-    _, s_hi = trace_bounds(square, cells)
-    theta_lo, theta_hi = n_lo / d_hi, n_hi / d_lo
-    torus = torus_count(k, cells)
-    baseline = theta_lo ** (2*k)
-    low, high = 0, 18205
-    grid = 65536
-    require(torus < baseline + (theta_lo * high / grid) ** (2*k),
-            "complementary spectrum not separated")
-    while high - low > 1:
-        middle = (low + high) // 2
-        if torus < baseline + (theta_lo * middle / grid) ** (2*k):
-            high = middle
-        else:
-            low = middle
-    beta = theta_lo * high / grid
-    print(f"complementary cutoff {high}/{grid} times theta lower", file=sys.stderr, flush=True)
-    variance_hi = s_hi / d_lo - theta_lo ** 2
-    require(variance_hi >= 0, "negative variance bound")
-    largest_hi = theta_hi + variance_hi / (theta_lo - beta)
-    upper = log_bounds(largest_hi)[1] / (2 * cells)
-    require(lower < upper, "empty interval")
-    return [format_decimal(lower, False, 133), format_decimal(upper, True, 133)]
+    def upper_at(cells):
+        d_lo, d_hi = trace_bounds(norm, cells)
+        n_lo, n_hi = trace_bounds(mean, cells)
+        _, s_hi = trace_bounds(square, cells)
+        theta_lo, theta_hi = n_lo / d_hi, n_hi / d_lo
+        torus = torus_count(k, cells)
+        baseline = theta_lo ** (2*k)
+        low, high = 0, 320000
+        grid = 1048576
+        require(torus < baseline + (theta_lo * high / grid) ** (2*k),
+                "complementary spectrum not separated")
+        while high - low > 1:
+            middle = (low + high) // 2
+            if torus < baseline + (theta_lo * middle / grid) ** (2*k):
+                high = middle
+            else:
+                low = middle
+        beta = theta_lo * high / grid
+        print(f"complementary cutoff {high}/{grid} times theta lower", file=sys.stderr, flush=True)
+        variance_hi = s_hi / d_lo - theta_lo ** 2
+        require(variance_hi >= 0, "negative variance bound")
+        largest_hi = theta_hi + variance_hi / (theta_lo - beta)
+        upper = log_bounds(largest_hi)[1] / (2 * cells)
+        require(lower < upper, "empty interval")
+        return upper
+    best = None
+    for cells in (160, 168, 176, 184, 192, 200, 204, 208):
+        try:
+            upper = upper_at(cells)
+        except ArithmeticError as error:
+            print(cells, str(error), file=sys.stderr, flush=True)
+            continue
+        print(cells, float(upper-lower), format_decimal(upper,True,133),
+              file=sys.stderr,flush=True)
+        if best is None or upper < best:
+            best = upper
+    require(best is not None, "No verified upper bound")
+    return [format_decimal(lower,False,133), format_decimal(best,True,133)]
+
 
 
 # Compressed upper triangles. read_witness() reconstructs their exact integers.
