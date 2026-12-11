@@ -1,0 +1,18 @@
+{
+  "id": "nonnesting-logarithmic-count-counterexample",
+  "title": "The logarithmic conjecture for nonnesting words avoiding 1123, 2113 and 2311",
+  "statement": "For $n\\ge 2$, let $c_n$ count the permutations of the multiset $\\{1,1,2,2,\\ldots,n,n\\}$ that avoid the subsequence patterns $1123$, $2113$, $2311$, $1221$, and $2112$. A pattern occurrence preserves both equalities and strict order among its letters. Avoiding the last two patterns is the nonnesting condition. Decide whether $c_n=\\lceil 3(n-1)\\log(3n-3)\\rceil$ for all $n\\ge2$, with the natural logarithm.",
+  "why_open": "Table 3 of Amya Luo’s thesis Pattern Avoidance in Nonnesting Permutations states this enumeration as a conjecture and identifies the proposed sequence as OEIS A212460 with an index shift.",
+  "references": [
+    "https://math.dartmouth.edu/theses/undergrad/2024/Luo-thesis.pdf#page=16",
+    "https://oeis.org/A212460"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "authors": [
+    "Amya Luo"
+  ],
+  "year": 2024,
+  "proposer": "JJYYY-JJY"
+}
