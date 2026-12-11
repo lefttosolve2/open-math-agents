@@ -16,16 +16,14 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a211516.main := by
     intro n s x
     by_cases h : x < s ∧ s ≤ x + n
     · rw [if_pos h, sum_eq_single (s - x)]
-      · rw [if_pos (show s = x + (s - x) by omega)]
-      · intro y _ hy
-        rw [if_neg (show ¬ s = x + y by omega)]
-      · intro hn
-        exact (hn (mem_Icc.mpr ⟨by omega, by omega⟩)).elim
+      · grind
+      · grind
+      · grind
     · rw [if_neg h]
       apply sum_eq_zero
       intro y hy
       rw [mem_Icc] at hy
-      rw [if_neg (show ¬ s = x + y by omega)]
+      grind
   have pairs : ∀ n s : ℕ,
       (∑ x ∈ Icc 1 n, ∑ y ∈ Icc 1 n, (if s = x + y then 1 else 0 : ℕ)) =
         if s ≤ n + 1 then s - 1 else 2 * n + 1 - s := by
@@ -33,17 +31,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a211516.main := by
     rw [sum_congr rfl (fun x _ => inner n s x), ← card_filter]
     by_cases hs : s ≤ n + 1
     · rw [if_pos hs]
-      have e : (Icc 1 n).filter (fun x => x < s ∧ s ≤ x + n) = Icc 1 (s - 1) := by
-        ext x
-        simp only [mem_filter, mem_Icc]
-        constructor <;> intro <;> omega
+      have e : (Icc 1 n).filter (fun x => x < s ∧ s ≤ x + n) = Icc 1 (s - 1) := by grind
       rw [e, Nat.card_Icc]
       omega
     · rw [if_neg hs]
-      have e : (Icc 1 n).filter (fun x => x < s ∧ s ≤ x + n) = Icc (s - n) n := by
-        ext x
-        simp only [mem_filter, mem_Icc]
-        constructor <;> intro <;> omega
+      have e : (Icc 1 n).filter (fun x => x < s ∧ s ≤ x + n) = Icc (s - n) n := by grind
       rw [e, Nat.card_Icc]
       omega
   have sq_sum : ∀ K : ℕ,
@@ -55,9 +47,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a211516.main := by
       rw [sum_Icc_succ_top (by omega : 1 ≤ k + 1), ih]
       push_cast
       ring
-  have csum : ∀ K : ℕ, ∀ c : ℚ, ∑ _w ∈ Icc 1 K, c = (K : ℚ) * c := by
-    intro K c
-    rw [sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul]
+  have csum : ∀ K : ℕ, ∀ c : ℚ, ∑ _w ∈ Icc 1 K, c = (K : ℚ) * c := by simp
   intro n
   have hA : a n = ∑ w ∈ Icc 1 n,
       (if w ^ 2 ≤ n + 1 then w ^ 2 - 1 else 2 * n + 1 - w ^ 2) := by
@@ -104,7 +94,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a211516.main := by
     intro K hK
     ext w
     simp only [mem_filter, mem_Icc]
-    constructor <;> intro <;> omega
+    omega
   have hsplit : ∀ K : ℕ, K ≤ n → ∀ f : ℕ → ℚ,
       ∑ w ∈ Icc 1 n, (if w ≤ K then f w else 0) = ∑ w ∈ Icc 1 K, f w := by
     intro K hK f

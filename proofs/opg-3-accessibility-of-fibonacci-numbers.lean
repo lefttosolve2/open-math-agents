@@ -123,7 +123,7 @@ lemma Afib_period_pair (n : ℕ) :
       decide +kernel
   | succ n ih =>
       constructor
-      · simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using ih.2
+      · grind
       · have h1 : Afib (n+9) = Afib (n+8) + Afib (n+7) := by
           simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using Afib_add_two (n+7)
         have h2 : Afib (n+2) = Afib (n+1) + Afib n := Afib_add_two n
@@ -131,9 +131,7 @@ lemma Afib_period_pair (n : ℕ) :
           (Afib ((n+1)+8) : ZMod 232) = Afib (n+9) := by congr 1
           _ = Afib (n+8) + Afib (n+7) := by simp [h1]
           _ = Afib (n+1) + Afib n := by rw [ih.2, ih.1]
-          _ = Afib ((n+1)+1) := by
-            rw [show (n+1)+1 = n+2 by omega, h2]
-            simp
+          _ = Afib ((n+1)+1) := by simp_all
 
 lemma Afib_period_mul (n q : ℕ) : (Afib (n + 7*q) : ZMod 232) = Afib n := by
   induction q with
@@ -217,27 +215,8 @@ lemma floor_alpha_fib_large_zmod (n : ℕ) (hn : 5 ≤ n) :
   have hosub := orbit_sub_one_mem_shift (Afib_zmod_mem_orbit n)
   have hoadd := orbit_add_one_mem_shift (Afib_zmod_mem_orbit n)
   rcases floor_alpha_fib_large n hn with hf | hf
-  · constructor
-    · have hz : (⌊alpha * (Nat.fib n : ℝ)⌋ : ZMod 232) = (Afib n : ZMod 232) - 1 := by
-        have hzi : ((⌊alpha * (Nat.fib n : ℝ)⌋ : ℤ) : ZMod 232) = ((Afib n - 1 : ℤ) : ZMod 232) := by rw [hf]
-        simpa using hzi
-      rw [hz]
-      exact hosub
-    · have h : ⌊alpha * (Nat.fib n : ℝ)⌋ + 1 = Afib n := by omega
-      have hz : (⌊alpha * (Nat.fib n : ℝ)⌋ : ZMod 232) + 1 = (Afib n : ZMod 232) := by
-        have hzi : ((⌊alpha * (Nat.fib n : ℝ)⌋ + 1 : ℤ) : ZMod 232) = ((Afib n : ℤ) : ZMod 232) := by rw [h]
-        simpa using hzi
-      rw [hz]
-      exact ho
-  · constructor
-    · rw [hf]
-      exact ho
-    · have h : ⌊alpha * (Nat.fib n : ℝ)⌋ + 1 = Afib n + 1 := by omega
-      have hz : (⌊alpha * (Nat.fib n : ℝ)⌋ : ZMod 232) + 1 = (Afib n : ZMod 232) + 1 := by
-        have hzi : ((⌊alpha * (Nat.fib n : ℝ)⌋ + 1 : ℤ) : ZMod 232) = ((Afib n + 1 : ℤ) : ZMod 232) := by rw [h]
-        simpa using hzi
-      rw [hz]
-      exact hoadd
+  · simp_all
+  · grind
 
 lemma floor_alpha_fib_small_zmod (n : ℕ) (h1 : 1 ≤ n) (h4 : n ≤ 4) :
     ((⌊alpha * (Nat.fib n : ℝ)⌋ : ZMod 232) ∈ shiftZ) ∧
@@ -250,12 +229,12 @@ lemma floor_alpha_fib_small_zmod (n : ℕ) (h1 : 1 ≤ n) (h4 : n ≤ 4) :
       simpa using floor_alpha_one
     constructor <;> rw [hf] <;> decide +kernel
   · have hf : ⌊alpha * (Nat.fib 3 : ℝ)⌋ = 393 := by
-      have h : alpha * (Nat.fib 3 : ℝ) = 2 * alpha := by norm_num [Nat.fib]; ring
+      have h : alpha * (Nat.fib 3 : ℝ) = 2 * alpha := by ring
       rw [h]
       exact floor_two_alpha
     constructor <;> rw [hf] <;> decide +kernel
   · have hf : ⌊alpha * (Nat.fib 4 : ℝ)⌋ = 590 := by
-      have h : alpha * (Nat.fib 4 : ℝ) = 3 * alpha := by norm_num [Nat.fib]; ring
+      have h : alpha * (Nat.fib 4 : ℝ) = 3 * alpha := by ring
       rw [h]
       exact floor_three_alpha
     constructor <;> rw [hf] <;> decide +kernel

@@ -22,16 +22,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_376294.main := by
     show f (B m (f l) * l) = _
     rw [map_mul, h1]
     group
-  have act_one : ∀ l, act 1 l = l := by
-    intro l
-    show B 1 (f l) * l = l
-    rw [B1, one_mul]
-  have act_mul : ∀ a b l, act (a * b) l = act a (act b l) := by
-    intro a b l
-    show B (a * b) (f l) * l = B a (f (act b l)) * act b l
-    rw [f_act, T1]
-    show B a (b * f l * b⁻¹) * B b (f l) * l = B a (b * f l * b⁻¹) * (B b (f l) * l)
-    rw [mul_assoc]
+  have act_one : ∀ l, act 1 l = l := by grind
+  have act_mul : ∀ a b l, act (a * b) l = act a (act b l) := by grind
   have act_hom : ∀ m l l', act m (l * l') = act m l * act m l' := by
     intro m l l'
     show B m (f (l * l')) * (l * l') = B m (f l) * l * (B m (f l') * l')
@@ -46,10 +38,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_376294.main := by
     have s6 : B z m = (B m z)⁻¹ := h3 m z
     have s4 : B (z * m) z' = B (z * m * z⁻¹) (z * z' * z⁻¹) * B z z' := h4 z m z'
     have s5 : B (z * m) z' = B z (m * z' * m⁻¹) * k := T1 z m z'
-    have s7 : B z (m * z' * m⁻¹) = l * (k * l') * l⁻¹ * (k * l')⁻¹ := by
-      have e : m * z' * m⁻¹ = f (act m l') := by rw [f_act]
-      rw [e, hz]
-      exact h2 l (act m l')
+    have s7 : B z (m * z' * m⁻¹) = l * (k * l') * l⁻¹ * (k * l')⁻¹ := by grind
     have s8 : B z z' = l * l' * l⁻¹ * l'⁻¹ := h2 l l'
     have hX : B (z * m * z⁻¹) (z * z' * z⁻¹) =
         l * (k * l') * l⁻¹ * (k * l')⁻¹ * k * (l * l' * l⁻¹ * l'⁻¹)⁻¹ := by

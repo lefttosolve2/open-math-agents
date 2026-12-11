@@ -44,19 +44,11 @@ private theorem firstLive_spec {w : ℕ} (bits : ℕ → BitVec w) (ks : List �
       refine ⟨?_, ?_⟩
       · rw [ih.1]
         simp [h]
-      · intro j word hj
-        have hJ := ih.2 j word hj
-        exact ⟨List.mem_cons_of_mem k hJ.1, hJ.2⟩
+      · grind
     · simp only [firstLive, h, if_false]
       refine ⟨?_, ?_⟩
-      · constructor
-        · intro hx
-          cases hx
-        · intro hx
-          exact (h (hx k (by simp))).elim
-      · intro j word hj
-        obtain ⟨rfl,rfl⟩ := Option.some.inj hj |> Prod.mk.inj
-        exact ⟨by simp, rfl, h⟩
+      · grind
+      · grind
 
 private theorem row_sound {m n w : ℕ} (M : Fin m → Fin n → Bool) (Q : List (Fin n × Bool))
     (r : ℕ) (hr : findRow M w Q = some r) : ∃ h : r < m, agrees M Q ⟨r,h⟩ := by
@@ -124,7 +116,7 @@ private theorem work_bound {m w s : ℕ} (hw : 0 < w) (hm : w ≤ m) (hs : 0 < s
     have hBD : (blockCount m w : ℝ) ≤ (m : ℝ)/w+1 := by
       have hR : (blockCount m w : ℝ) * (w : ℝ) ≤ (m : ℝ) + w := by exact_mod_cast hBlocks
       have hD := (le_div_iff₀ hw').2 hR
-      simpa [add_div, div_self hw'.ne'] using hD
+      grind
     have hTerm : ((2*s+2 : ℕ) : ℝ) * blockCount m w ≤
         (4 * (s:ℝ)) * ((m:ℝ)/w + 1) := by
       apply mul_le_mul ?_ hBD (by positivity) (by positivity)
@@ -136,7 +128,7 @@ private theorem work_bound {m w s : ℕ} (hw : 0 < w) (hm : w ≤ m) (hs : 0 < s
     simp only [wordWork, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] at hTerm ⊢
     calc
       (s:ℝ) + (2*s+2)*blockCount m w + w ≤ s + 4*(s:ℝ)*(m/w+1) + m := by linarith
-      _ = _ := by field_simp [hw'.ne', hm'.ne', hs'.ne']; ring
+      _ = _ := by grind
 
 private theorem width_limit (m n : ℕ → ℕ) (hm : Tendsto m atTop atTop) (hn : Tendsto n atTop atTop) :
     Tendsto (fun k ↦ chosenWidth (m k) (n k)) atTop atTop := by
@@ -190,15 +182,14 @@ private theorem sparse_probe_lower {n s : ℕ} (c : Fin n) (T : ProbeTree s n)
     by_contra hj
     let r := !(result Q T)
     let Q' := Function.update Q j (c,r)
-    have hsame (i : Fin s) (hin : i ≠ j) : Q i = Q' i := by
-      simp [Q', Function.update_of_ne hin]
+    have hsame (i : Fin s) (hin : i ≠ j) : Q i = Q' i := by grind
     have hres := input_stability Q Q' j hsame T hj
     have hij : Function.Injective (fun i ↦ (Q' i).1) := by
       intro i k heq
       by_cases hi' : i=j <;> by_cases hk' : k=j
       · exact hi'.trans hk'.symm
-      · subst i; exact ((h0 k).1 (by simpa [Q', Function.update_of_ne hk'] using heq.symm)).elim
-      · subst k; exact ((h0 i).1 (by simpa [Q', Function.update_of_ne hi'] using heq)).elim
+      · grind
+      · grind
       · exact hi (by simpa [← hsame i hi', ← hsame k hk'] using heq)
     have hv (i : Fin s) : (Q' i).2 = sparseRow c r (Q' i).1 := by
       by_cases he : i=j

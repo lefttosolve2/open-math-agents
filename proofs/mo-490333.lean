@@ -68,16 +68,13 @@ lemma PQ_inv (n : ℕ) (z : ℂ) (hz : ‖z‖ ≤ 1) :
     refine ⟨?_, ?_, ?_⟩
     · intro h0
       have h1 : q = -((1/2) * (z * p)) := by linear_combination h0
-      have h3 : ‖q‖ = (1/2) * ‖z * p‖ := by
-        conv_lhs => rw [h1]
-        rw [norm_neg, norm_mul]
-        norm_num
+      have h3 : ‖q‖ = (1/2) * ‖z * p‖ := by simp_all
       linarith
     · have h4 : ‖(1/2) * q + z * p‖^2 ≤ ‖q + (1/2) * (z * p)‖^2 := by
         nlinarith [norm_nonneg (z*p)]
       exact (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) (by norm_num)).mp h4
     · intro h1
-      have h2 : ‖z * p‖ = ‖q‖ := by rw [norm_mul, h1, one_mul]; exact heq h1
+      have h2 : ‖z * p‖ = ‖q‖ := by simp_all
       rw [h2] at hk
       have h4 : ‖(1/2) * q + z * p‖^2 ≤ ‖q + (1/2) * (z * p)‖^2 := by linarith
       have h5 : ‖q + (1/2) * (z * p)‖^2 ≤ ‖(1/2) * q + z * p‖^2 := by linarith
@@ -95,7 +92,7 @@ lemma Bf_norm (n : ℕ) (z : ℂ) (hz : ‖z‖ = 1) : ‖Bf n z‖ = 1 := by
   obtain ⟨hq, -, heq⟩ := PQ_inv n z hz.le
   unfold Bf
   rw [norm_div, heq hz]
-  exact div_self (norm_pos_iff.mpr hq).ne'
+  simp_all
 
 lemma Bf_step (n : ℕ) (z : ℂ) (hz : ‖z‖ ≤ 1) :
     Bf (n+1) z = (1/2 + z * Bf n z) / (1 + (1/2) * (z * Bf n z)) := by
@@ -127,16 +124,14 @@ lemma Bf_an (n : ℕ) (z : ℂ) (hz : ‖z‖ ≤ 1) : AnalyticAt ℂ (Bf n) z :
   exact ((PQ n).1.differentiable.analyticAt z).div ((PQ n).2.differentiable.analyticAt z)
     (PQ_inv n z hz).1
 
-lemma sq_w (z : ℂ) : ((z ^ 2 - z + 1) ^ (1 / 2 : ℂ)) ^ 2 = z ^ 2 - z + 1 := by
-  have := Complex.cpow_nat_inv_pow (z ^ 2 - z + 1) (n := 2) (by norm_num)
-  simpa using this
+lemma sq_w (z : ℂ) : ((z ^ 2 - z + 1) ^ (1 / 2 : ℂ)) ^ 2 = z ^ 2 - z + 1 := by simp
 
 lemma den_ne (z : ℂ) : (z ^ 2 - z + 1) ^ (1 / 2 : ℂ) + 1 - z ≠ 0 := by
   intro h
   have hw : (z ^ 2 - z + 1) ^ (1 / 2 : ℂ) = z - 1 := by linear_combination h
   have h2 := sq_w z
   rw [hw] at h2
-  have hz : z = 0 := by linear_combination (-1 : ℂ) * h2
+  have hz : z = 0 := by grind
   rw [hz] at hw
   revert hw
   norm_num
@@ -168,16 +163,15 @@ lemma ff_one : ff 1 = 1 := by
 
 lemma slit_disk (z : ℂ) (h : ‖z‖ < 1) : z ^ 2 - z + 1 ∈ Complex.slitPlane := by
   rw [Complex.mem_slitPlane_iff]
-  have h2 : ‖z‖ ^ 2 < 1 := by nlinarith [norm_nonneg z]
+  have h2 : ‖z‖ ^ 2 < 1 := by simp_all
   rw [Complex.sq_norm, Complex.normSq_apply] at h2
   by_cases him : (z ^ 2 - z + 1).im = 0
   · left
     simp [pow_two] at him ⊢
     have h3 : z.im * (2 * z.re - 1) = 0 := by linarith
     rcases mul_eq_zero.mp h3 with h0 | h0
-    · rw [h0]; nlinarith [sq_nonneg (z.re - 1/2)]
-    · have h4 : z.re = 1/2 := by linarith
-      rw [h4] at h2 ⊢; nlinarith
+    · nlinarith
+    · nlinarith
   · right; exact him
 
 lemma near_re (z : ℂ) (h : ‖z - 1‖ < 1/4) : (z.re - 1) ^ 2 + z.im ^ 2 < 1/16 := by
@@ -191,7 +185,7 @@ lemma slit_near (z : ℂ) (h : ‖z - 1‖ < 1/4) : z ^ 2 - z + 1 ∈ Complex.sl
   have h2 := near_re z h
   left
   simp [pow_two]
-  nlinarith [sq_nonneg (z.re - 1/2), sq_nonneg z.im, sq_nonneg (z.re-1)]
+  nlinarith
 
 lemma ff_an (z : ℂ) (hz : z ^ 2 - z + 1 ∈ Complex.slitPlane) : AnalyticAt ℂ ff z := by
   show AnalyticAt ℂ (fun z : ℂ => 1 / ((z ^ 2 - z + 1) ^ (1 / 2 : ℂ) + 1 - z)) z
@@ -225,7 +219,7 @@ lemma ff_le (z : ℂ) (hz : ‖z‖ < 1) : ‖ff z‖ ≤ 1 := by
     have h5 : ContinuousAt (fun t : ℝ => (t:ℂ) * z) t := by fun_prop
     have h6 : ContinuousAt (fun t : ℝ => ‖ff ((t : ℂ) * z)‖) t :=
       (ContinuousAt.comp (f := fun t : ℝ => (t:ℂ) * z) hc h5).norm
-    exact h6.continuousWithinAt
+    fun_prop
   have hiv := intermediate_value_Icc (by norm_num : (0:ℝ) ≤ 1) hcont
   have hmem : (1:ℝ) ∈ Icc (‖ff (((0:ℝ):ℂ) * z)‖) (‖ff (((1:ℝ):ℂ) * z)‖) := by
     constructor
@@ -237,17 +231,12 @@ lemma ff_le (z : ℂ) (hz : ‖z‖ < 1) : ‖ff z‖ ≤ 1 := by
   have hft2 : ‖ff ((t:ℂ) * z)‖ = 1 := hft
   have hlt := hsmall t ht
   generalize (t:ℂ) * z = y at *
-  have ha : ‖y * ff y‖ < 1 := by rw [norm_mul, hft2, mul_one]; exact hlt
+  have ha : ‖y * ff y‖ < 1 := by simp_all
   obtain ⟨hne, hs⟩ := strict _ ha
   rw [← ff_fix y hne] at hs
   linarith
 
-lemma ab_one (A B : ℝ) (h1 : A + B = 2) (h2 : A * B = 1) : A = 1 := by
-  have hB : B = 2 - A := by linarith
-  subst hB
-  have h3 : (A - 1)^2 = 0 := by linear_combination (-1 : ℝ) * h2
-  have h4 := (pow_eq_zero_iff (two_ne_zero)).mp h3
-  linarith
+lemma ab_one (A B : ℝ) (h1 : A + B = 2) (h2 : A * B = 1) : A = 1 := by grind
 
 lemma ff_unit (z : ℂ) (hz : ‖z‖ = 1) (hn : ‖z - 1‖ < 1/4) : ‖ff z‖ = 1 := by
   have h2 := sq_w z
@@ -256,11 +245,7 @@ lemma ff_unit (z : ℂ) (hz : ‖z‖ = 1) (hn : ‖z - 1‖ < 1/4) : ‖ff z‖
     rw [hz, Complex.normSq_apply] at h
     nlinarith
   have hn2 := near_re z hn
-  have hre : 3/4 < z.re := by
-    by_contra h
-    push_neg at h
-    nlinarith [sq_nonneg z.im,
-      mul_nonneg (by linarith : (0:ℝ) ≤ 3/4 - z.re) (by linarith : (0:ℝ) ≤ 5/4 - z.re)]
+  have hre : 3/4 < z.re := by grind
   have hD : z ^ 2 - z + 1 = ((2 * z.re - 1 : ℝ) : ℂ) * z := by
     apply Complex.ext <;> simp [pow_two] <;> nlinarith
   unfold ff
@@ -348,7 +333,7 @@ lemma taylor (n j : ℕ) (hj : j < n) : iteratedDeriv j (Bf n) 0 = iteratedDeriv
     simp [hz]
   have h0 := (natCast_le_analyticOrderAt_iff_iteratedDeriv_eq_zero hsub).mp hord j hj
   rw [iteratedDeriv_sub hfa.contDiffAt hba.contDiffAt] at h0
-  exact (sub_eq_zero.mp h0).symm
+  grind
 
 lemma Bf_blaschke (n : ℕ) : OMA.S_mo_490333.IsBlaschkeAtMost n (Bf n) := by
   unfold OMA.S_mo_490333.IsBlaschkeAtMost

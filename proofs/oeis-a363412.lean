@@ -12,16 +12,10 @@ private theorem fieldCriterion (p : ℕ) [Fact p.Prime]
   · rintro ⟨j,hj⟩
     have hj0 : j ≠ 0 := by rintro rfl; simp at hj
     let x : ZMod p := (1-j)/(2*j)
-    have hx : x^2 + x + 1 = 0 := by
-      dsimp [x]
-      field_simp
-      linear_combination hj
+    have hx : x^2 + x + 1 = 0 := by grind
     have hx0 : x ≠ 0 := by intro h; simp [h] at hx
-    have hx1 : x ≠ 1 := by
-      intro h
-      apply h3
-      linear_combination hx - (x+2)*h
-    have hc : x^3=1 := by linear_combination (x-1)*hx
+    have hx1 : x ≠ 1 := by grind
+    have hc : x^3=1 := by grind
     have ho : orderOf x = 3 := orderOf_eq_prime hc hx1
     simpa [ho] using ZMod.orderOf_dvd_card_sub_one hx0
   · intro hd
@@ -30,14 +24,14 @@ private theorem fieldCriterion (p : ℕ) [Fact p.Prime]
     obtain ⟨hc,hn⟩ := orderOf_eq_prime_iff.mp hu
     let x : ZMod p := u
     have hc' : x^3=1 := by simpa only [x, Units.val_pow_eq_pow_val, Units.val_one] using congrArg Units.val hc
-    have hn' : x≠1 := by intro h; exact hn (Units.ext h)
+    have hn' : x≠1 := by aesop
     have hq : x^2+x+1=0 := (mul_eq_zero.mp (show (x-1)*(x^2+x+1)=0 by
       linear_combination hc')).resolve_left (sub_ne_zero.mpr hn')
     have hs : (2*x+1)^2 = -3 := by linear_combination 4*hq
     have hs0 : 2*x+1 ≠ 0 := by
       intro h
       rw [h] at hs
-      exact h3 (by simpa using hs.symm)
+      grind
     refine ⟨(2*x+1)⁻¹, ?_⟩
     field_simp
     linear_combination hs
@@ -93,13 +87,13 @@ private lemma pair (N : ℕ) (hN : Odd N) : (N : ℤ) ∣ b (N-1) := by
       have hjs := hs j (Finset.mem_insert_self j S)
       have hb : (factor (j+1) * factor (s+(s-1-j)+1)).im = ((2*s+1 : ℕ) : ℤ) := by
         simp only [Zsqrtd.im_mul, factor, one_mul, mul_one]
-        exact_mod_cast (by omega : s+(s-1-j)+1+(j+1)=2*s+1)
+        omega
       rw [Finset.prod_insert hj, Zsqrtd.im_mul, hb]
       exact dvd_add (dvd_mul_of_dvd_right (ih fun i hi => hs i (Finset.mem_insert_of_mem hi)) _)
         (dvd_mul_right _ _)
   change ((2*s+1 : ℕ) : ℤ) ∣ (P (2*s+1-1)).im
   rw [show 2*s+1-1=s+s by omega, hp]
-  exact aux _ (fun _ h => Finset.mem_range.mp h)
+  grind
 
 private lemma norm_factor (j : ℕ) : (factor j).norm = 1+3*(j:ℤ)^2 := by
   simp [factor, Zsqrtd.norm]; ring
@@ -151,16 +145,16 @@ private lemma inert_local (p e : ℕ) [Fact p.Prime] (ho : Odd p)
     simp [h,hbi] at hu
   have hbn : (N:ℤ) ∣ b (m+1) := by
     rw [succ_im, ← Nat.cast_succ, show m.succ = N from hm]
-    exact dvd_add hb (dvd_mul_right _ _)
+    simp_all
   have hbnz := hzero _ hbn
   constructor
   · rw [← ZMod.intCast_zmod_eq_zero_iff_dvd, succ_im (m+1), succ_re]
     push_cast
-    have hmz : (m : ZMod p)+1 = 0 := by simpa only [← hm, Nat.cast_add, Nat.cast_one] using hz
-    simpa [hbnz, hbi, hmz] using hr
+    have hmz : (m : ZMod p)+1 = 0 := by aesop
+    grind
   · obtain h | h := adj_nonzero m
-    · exact ⟨m, le_rfl, h, by simpa [N] using hb⟩
-    · exact ⟨m+1, Nat.le_succ _, h, by simpa [N] using hbn⟩
+    · grind
+    · grind
 
 private lemma inert_osc (p : ℕ) [Fact p.Prime] (ho : Odd p)
     (hf : ∀ j : ZMod p, 1+3*j^2 ≠ 0) : Oscillates p := by
@@ -228,7 +222,7 @@ private lemma block_translate (p M t : ℕ) (ht : p ∣ t) (hM : (p:Q) ∣ P M) 
   have hfactor (i : ℕ) : φ (factor (p*s+i+1))=φ (factor (i+1)) := by
     have h : factor (p*s+i+1) = factor (i+1) + (p:Q)*(⟨0,s⟩ : Q) := by
       ext <;> simp [factor] <;> ring
-    rw [h,map_add,map_mul,hp0,zero_mul,add_zero]
+    grind
   apply (Ideal.Quotient.eq_zero_iff_dvd _ _).mp
   change φ _ = 0
   rw [map_prod]
@@ -266,7 +260,7 @@ theorem classification (p : ℕ) (hp : p.Prime) :
   · have h2 : p ≠ 2 := by rintro rfl; norm_num at h
     have hosc := inert_osc p (hp.odd_of_ne_two h2) ((BalaField.normCriterion p h2).mpr h)
     obtain ⟨n,_,hn,hd⟩ := hosc.2 1 1
-    exact ⟨⟨n,hn,by simpa using hd⟩, by simp [h, hosc], fun hf => (h.elim hf.1 hf.2).elim⟩
+    grind
   · obtain ⟨t,ht⟩ := eventual p h 1
     have htail (n) (hn : t ≤ n) : (p:ℤ) ∣ b n := by simpa using ht n hn
     have hnosc : ¬Oscillates p := fun hh =>
@@ -275,7 +269,7 @@ theorem classification (p : ℕ) (hp : p.Prime) :
     refine ⟨?_, by simp [hnosc,h], fun _ => eventual p h⟩
     rcases adj_nonzero t with hb | hb
     · exact ⟨t,hb,htail t le_rfl⟩
-    · exact ⟨t+1,hb,htail _ (Nat.le_succ _)⟩
+    · grind
 
 end BalaProduct
 

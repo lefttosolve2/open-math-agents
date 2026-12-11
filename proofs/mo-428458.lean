@@ -19,7 +19,7 @@ theorem flatHat {a x : ℝ} (ha : 0 ≤ a) (hx : |x| ≤ a/4) : hat a x = a := b
   simp [hat,min_eq_left (by linarith : a ≤ 2*a-4*|x|),max_eq_right ha]
 theorem offHat {a x : ℝ} (hx : a/2 ≤ |x|) : hat a x = 0 := by
   apply max_eq_left
-  exact (min_le_right ..).trans (by linarith)
+  grind
 theorem hatZero (x : ℝ) : hat 0 x = 0 := offHat (by simpa using abs_nonneg x)
 
 theorem siteCont (p : ℕ) (d : ℝ) (k i : ℕ) :
@@ -89,8 +89,7 @@ theorem familyCont (p : ℕ) (d : ℝ) :
 theorem atStage (p : ℕ) (d : ℝ) (v : ℕ → ℝ) (k : ℕ) {s : ℝ} (hs : s ∈ Icc (0:ℝ) 1) (x : ℝ) :
     family p d v (k+s) x = stage p d v k s x := by
   rw [finiteSum (K:=k+1) p d v _ x (by push_cast; linarith [hs.2]),Finset.sum_range_succ]
-  have atK : max 0 (min 1 ((k:ℝ)+s-k)) = s := by
-    rw [add_sub_cancel_left,min_eq_right hs.2,max_eq_right hs.1]
+  have atK : max 0 (min 1 ((k:ℝ)+s-k)) = s := by grind
   rw [atK]
   unfold stage
   congr 1
@@ -114,12 +113,11 @@ theorem gap {p : ℕ} {v : ℕ → ℝ} (hv : ∀ i < p, ∀ j < p, i ≠ j → 
       obtain ⟨hij,hne⟩ := Finset.mem_filter.mp hp
       obtain ⟨hi,hj⟩ := Finset.mem_product.mp hij
       rw [← he]
-      exact abs_pos.mpr (sub_ne_zero.mpr (hv i (Finset.mem_range.mp hi) j (Finset.mem_range.mp hj) hne))
+      grind
   · intro i hi j hj hn
     apply Finset.min'_le
     apply Finset.mem_insert_of_mem
-    exact Finset.mem_image.mpr ⟨(i,j),Finset.mem_filter.mpr
-      ⟨Finset.mem_product.mpr ⟨Finset.mem_range.mpr hi,Finset.mem_range.mpr hj⟩,hn⟩,rfl⟩
+    aesop
 
 end PrimeTupling
 
@@ -163,7 +161,7 @@ theorem baseGood {p : ℕ} {d : ℝ} {v : ℕ → ℝ} (hd : 0 < d)
       have off := apart (mul_nonneg hs.le hd.le) (by nlinarith [mul_pos hs hd] : |x-sites p d v 0 s i| < s*d/4)
         (sep i hi j (Finset.mem_range.mp hj) hn.symm)
       rw [offHat (by rw [abs_div,abs_of_pos hd,le_div_iff₀ hd]; linarith : s/2 ≤ |(x-sites p d v 0 s j)/d|),mul_zero]
-    · exact fun h ↦ False.elim (h (Finset.mem_range.mpr hi))
+    · grind
 
 theorem radPos (p : ℕ) {d : ℝ} (hd : 0 < d) (k : ℕ) : 0 < radius p d k := by
   induction k with
@@ -185,7 +183,7 @@ theorem nextGood {p : ℕ} (hp : 0 < p) {d : ℝ} (hd : 0 < d) {v : ℕ → ℝ}
   have rad : s*radius p d (k+1) = r/4 := by dsimp [r,radius,step]; field_simp <;> ring
   have small : r*((p:ℝ)+1) ≤ R/4 := by
     have eq : r*((p:ℝ)+1)=s*(R/4) := by dsimp [r,step,R]; field_simp <;> ring
-    rw [eq]; exact mul_le_of_le_one_left (by positivity) hs.2
+    simp_all
   have sm : r*((p:ℝ))+r ≤ R/4 := by linarith
   have decomp (i : ℕ) (hi : i < M) : b i = a (i%L)+r*((i/L:ℕ):ℝ) := by
     change a ((i%M)%L)+r*((i%M/L:ℕ):ℝ)=_
@@ -216,23 +214,15 @@ theorem nextGood {p : ℕ} (hp : 0 < p) {d : ℝ} (hd : 0 < d) {v : ℕ → ℝ}
       have oi := offset i hi
       have oj := offset j hj
       by_cases order : a (i%L) ≤ a (j%L)
-      · rw [abs_of_nonpos (sub_nonpos.mpr order)] at dist
-        exact (by linarith : r ≤ -((a (i%L)+r*↑(i/L))-(a (j%L)+r*↑(j/L)))).trans (neg_le_abs _)
-      · rw [abs_of_nonneg (sub_nonneg.mpr (le_of_not_ge order))] at dist
-        exact (by linarith : r ≤ (a (i%L)+r*↑(i/L))-(a (j%L)+r*↑(j/L))).trans (le_abs_self _)
+      · grind
+      · grind
   constructor
-  · intro i hi j hj hn
-    rw [rad]
-    simpa only [show 4*(r/4)=r by ring] using sep i hi j hj hn
+  · grind
   · intro i hi x hx
     rw [rad] at hx
     change |x-b i| < r/4 at hx
     have oi := offset i hi
-    have near : |x-a (i%L)| < R := by
-      have h := abs_sub_le x (b i) (a (i%L))
-      have dist : |b i-a (i%L)| = r*↑(i/L) := by rw [decomp i hi,add_sub_cancel_left,abs_of_nonneg oi.1]
-      rw [dist] at h
-      linarith [oi.2]
+    have near : |x-a (i%L)| < R := by grind
     have oldvalue := old.2 (i%L) (Nat.mod_lt _ Lp) x (by simpa only [one_mul] using near)
     rw [stageSucc,oldvalue]
     simp only [increment]
@@ -282,7 +272,7 @@ theorem returnLaw {M : ℕ} (hM : 0 < M) {X : ℕ → ℝ} {F : ℝ → ℝ}
   have f (i : ℕ) : ∃ ε : ℝ, 0 < ε ∧ ∀ x, |x-X i| < ε → F x=X (i+1) := by
     obtain ⟨ε,hε,near⟩ := flat (i%M) (Nat.mod_lt _ hM)
     have succ : X (i%M+1)=X (i+1) := (eq ..).mpr (Nat.mod_add_mod i M 1)
-    exact ⟨ε,hε,fun x hx ↦ (near x (by simpa only [hm] using hx)).trans succ⟩
+    grind
   have iter (n : ℕ) : F^[n] (X 0)=X n := by
     induction n with
     | zero => rfl

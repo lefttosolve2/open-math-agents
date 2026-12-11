@@ -37,7 +37,7 @@ private lemma norm_w_le_gauge (x : H) : ‖w x‖ ≤ gauge x := by
     rw [← Real.sqrt_sq hnonneg]
     apply Real.sqrt_le_sqrt
     dsimp [rho]
-    nlinarith [sq_nonneg x.2.2]
+    nlinarith
   have hsq : ‖w x‖ ^ 2 ≤ gauge x ^ 2 := by
     rw [h1, gauge_sq]
     exact h2
@@ -118,23 +118,17 @@ private lemma modelChecks : ModelChecks := by
       have h2 : rho (hmul (hinv a) b) = 0 :=
         (Real.sqrt_eq_zero (rho_nonneg _)).mp h1
       dsimp [rho, hmul, hinv] at h2
-      have hxy_sq : ((-a.1 + b.1) ^ 2 + (-a.2.1 + b.2.1) ^ 2) ^ 2 = 0 := by
-        nlinarith [sq_nonneg ((-a.1 + b.1) ^ 2 + (-a.2.1 + b.2.1) ^ 2),
-          sq_nonneg (-a.2.2 + b.2.2 + (-a.1 * b.2.1 - -a.2.1 * b.1) / 2)]
+      have hxy_sq : ((-a.1 + b.1) ^ 2 + (-a.2.1 + b.2.1) ^ 2) ^ 2 = 0 := by nlinarith
       have hxy : (-a.1 + b.1) ^ 2 + (-a.2.1 + b.2.1) ^ 2 = 0 := sq_eq_zero_iff.mp hxy_sq
-      have h1' : a.1 = b.1 := by
-        nlinarith [sq_nonneg (-a.1 + b.1), sq_nonneg (-a.2.1 + b.2.1)]
-      have h2' : a.2.1 = b.2.1 := by
-        nlinarith [sq_nonneg (-a.1 + b.1), sq_nonneg (-a.2.1 + b.2.1)]
-      have hz_sq : (-a.2.2 + b.2.2 + (-a.1 * b.2.1 - -a.2.1 * b.1) / 2) ^ 2 = 0 := by
-        nlinarith [sq_nonneg ((-a.1 + b.1) ^ 2 + (-a.2.1 + b.2.1) ^ 2),
-          sq_nonneg (-a.2.2 + b.2.2 + (-a.1 * b.2.1 - -a.2.1 * b.1) / 2)]
+      have h1' : a.1 = b.1 := by nlinarith
+      have h2' : a.2.1 = b.2.1 := by grind
+      have hz_sq : (-a.2.2 + b.2.2 + (-a.1 * b.2.1 - -a.2.1 * b.1) / 2) ^ 2 = 0 := by grind
       have hz : -a.2.2 + b.2.2 + (-a.1 * b.2.1 - -a.2.1 * b.1) / 2 = 0 :=
         sq_eq_zero_iff.mp hz_sq
       have h3' : a.2.2 = b.2.2 := by
         rw [h1', h2'] at hz
         linarith
-      exact Prod.ext h1' (Prod.ext h2' h3')
+      grind
     · rintro rfl
       dsimp [Kdist, rho, hmul, hinv]
       ring_nf
@@ -226,4 +220,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_409188.main := by
     rw [OMA.P_mo_409188.dil_comm (1 / 2) s g₀, ← OMA.P_mo_409188.dil_zero s,
       OMA.P_mo_409188.modelChecks.homothety s hs,
       OMA.P_mo_409188.modelChecks.homothety s hs]
-    exact mul_lt_mul_of_pos_left hhalf hs
+    simp_all

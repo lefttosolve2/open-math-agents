@@ -49,7 +49,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2203_01487.main := by
       rw [haff, haff]
       have h1 := hS.2 U hU
       have h2 := hT.2 U hU
-      nlinarith [mul_le_mul_of_nonneg_left h1 ha, mul_le_mul_of_nonneg_left h2 hb]
+      nlinarith
   · intro K lam hK hlam
     rcases Nat.eq_zero_or_pos m with hm | hm
     · subst hm
@@ -61,8 +61,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2203_01487.main := by
       constructor
       · intro _
         simp [Matrix.trace]
-      · intro _ U _
-        rw [Subsingleton.elim U ((1 / lam) • K⁻¹)]
+      · tauto
     · have hmR : (0 : ℝ) < (m : ℝ) := by exact_mod_cast hm
       have : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
       have hKd : 0 < K.det := hK.det_pos
@@ -98,17 +97,12 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2203_01487.main := by
           rw [h3] at h1
           have h4 : lam * t = m * (lam * t / m) := by field_simp
           by_contra hne
-          have hx1 : lam * t / m ≠ 1 := by
-            intro h5
-            apply hne
-            rw [eq_div_iff hlam.ne']
-            rw [div_eq_one_iff_eq hmR.ne'] at h5
-            linarith
+          have hx1 : lam * t / m ≠ 1 := by grind
           have h6 := Real.log_lt_sub_one_of_pos hx hx1
           have h1b : (m : ℝ) * (Real.log lam - Real.log (lam * t / m)) - m
               ≤ m * Real.log lam - m * (lam * t / m) := by
             rw [← h4]; exact h1
-          nlinarith [mul_pos hmR (sub_pos.2 h6)]
+          nlinarith
       · intro htm U hU
         obtain ⟨hPD, c, hcK⟩ := hU
         have hc : 0 < c := by
@@ -117,7 +111,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2203_01487.main := by
           have h2 : 0 < K.trace := hK.trace_pos
           by_contra hneg
           have hneg := not_lt.1 hneg
-          nlinarith [mul_nonpos_of_nonpos_of_nonneg hneg h2.le]
+          simp_all
         rw [e0, key_2203 n K U S c hc hKd hcK]
         apply mul_le_mul_of_nonneg_left _ hn2.le
         have hx : 0 < c / lam := by positivity

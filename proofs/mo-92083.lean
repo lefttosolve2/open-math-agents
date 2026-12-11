@@ -19,8 +19,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_92083.main := by
     apply Equiv.ext
     intro i
     have he := congrFun (h (Fin n) id) i
-    simpa only [iter,id_eq,Equiv.Perm.one_apply] using he
+    simp_all
   · intro h α s
     funext i
     simp [iter,h]
-
