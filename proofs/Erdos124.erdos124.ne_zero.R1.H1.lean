@@ -6,17 +6,6 @@ import OMAReductions.R_Erdos124_erdos124_ne_zero_R1
 open Filter
 open scoped Pointwise
 
-private lemma finset_sum_mem_pointwise {D : Finset ℕ} {S : ℕ → Set ℕ} {g : ℕ → ℕ}
-    (hg : ∀ d ∈ D, g d ∈ S d) :
-    ∑ d ∈ D, g d ∈ ∑ d ∈ D, S d := by
-  classical
-  induction D using Finset.induction_on with
-  | empty => simp
-  | @insert a s ha ih =>
-    rw [Finset.sum_insert ha, Finset.sum_insert ha]
-    exact Set.add_mem_add (hg a (Finset.mem_insert_self a s))
-      (ih (fun d hd => hg d (Finset.mem_insert_of_mem hd)))
-
 theorem OMA.solution : OMA.R_Erdos124_erdos124_ne_zero_R1.H1 := by
   intro h k hk D hD3 hsum hgcd
   have hk1 : 1 ≤ k := Nat.succ_le_of_lt (Nat.pos_of_ne_zero hk)
@@ -59,7 +48,7 @@ theorem OMA.solution : OMA.R_Erdos124_erdos124_ne_zero_R1.H1 := by
   filter_upwards [eventually_ge_atTop N] with n hn
   obtain ⟨f, hf⟩ := hN n hn
   rw [← hf]
-  refine finset_sum_mem_pointwise fun d hd => ?_
+  refine Set.finsetSum_mem_finsetSum D _ _ fun d hd => ?_
   refine ⟨(f d).image (fun j => k + j), ?_, ?_⟩
   · intro i hi
     obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hi
