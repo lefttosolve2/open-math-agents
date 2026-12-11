@@ -1,0 +1,24 @@
+{
+  "id": "minc-k-regular-minimum-permanent-strictly-below-circulants",
+  "title": "When is the minimum regular binary permanent below every circulant?",
+  "statement": "For integers $1\\leq k\\leq n$, let $\\Lambda_n^k$ be the set of $n\\times n$ binary matrices with all row and column sums equal to $k$. Let $\\Delta_n^k$ consist of the matrices in $\\Lambda_n^k$ with entries $C_{ij}=1$ precisely when $j-i\\pmod n$ belongs to a fixed $k$-element subset of $\\mathbb Z/n\\mathbb Z$. Give a characterization in terms of $n$ and $k$ of the pairs satisfying $\\min_{A\\in\\Lambda_n^k}\\operatorname{per}(A)<\\min_{C\\in\\Delta_n^k}\\operatorname{per}(C)$.\n\nHenryk Minc posed the underlying question in 1983. It appears as Problem 11 in the survey update by Gi-Sang Cheon and Ian M. Wanless and on Minc’s list maintained by Yair Lavi.",
+  "why_open": "The original existence question has a positive example at (5,3). Wanless determined the pairs through order 11 by exhaustive enumeration. The degree n−2 line is known, and Lavi reports further sparse and dense regimes and finite cases. A classification across all pairs remains open.",
+  "references": [
+    "https://yair-lavi.com/mincs-list/problem-11/",
+    "https://doi.org/10.1080/03081088308817488",
+    "https://users.monash.edu.au/~iwanless/papers/permsurveyLAA.pdf#page=23",
+    "https://doi.org/10.1080/03081080600562670",
+    "https://doi.org/10.4153/CMB-1975-064-6",
+    "https://doi.org/10.1007/s11856-016-1375-9",
+    "https://doi.org/10.37236/1349"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Linear Algebra"
+  ],
+  "authors": [
+    "Henryk Minc"
+  ],
+  "year": 1983,
+  "proposer": "rpinho"
+}
