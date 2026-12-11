@@ -178,8 +178,6 @@ def dep (a b y : Fin 8) : ℕ := ((depT.getD a.val []).getD b.val []).getD y.val
 
 def root (a b : Fin 8) : Fin 8 := ⟨(rootT.getD a.val []).getD b.val 0 % 8, Nat.mod_lt _ (by norm_num)⟩
 
-theorem root_ok : ∀ a b : Fin 8, root a b ≠ a ∧ root a b ≠ b := by decide
-
 theorem tree_ok : ∀ a b y : Fin 8, y ≠ a → y ≠ b → y ≠ root a b →
     par a b y ≠ a ∧ par a b y ≠ b ∧ Q3.Adj y (par a b y) ∧ dep a b (par a b y) < dep a b y := by
   decide
@@ -280,15 +278,8 @@ theorem md : IsMDColoring Q3 f := by
   exact bit_step u v x y huv hxy hc hx
 
 theorem three_colors : 3 ≤ (Q3.edgeFinset.image f).card := by
-  have hsub : ({0, 1, 2} : Finset ℕ) ⊆ Q3.edgeFinset.image f := by
-    intro c hc
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hc
-    rw [Finset.mem_image]
-    rcases hc with rfl | rfl | rfl
-    · exact ⟨s(0, 1), by rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet]; decide, rfl⟩
-    · exact ⟨s(0, 2), by rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet]; decide, rfl⟩
-    · exact ⟨s(0, 4), by rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet]; decide, rfl⟩
-  exact le_trans (by decide) (Finset.card_le_card hsub)
+  have hsub : ({0, 1, 2} : Finset ℕ) ⊆ Q3.edgeFinset.image f := by decide
+  rfl
 
 end OMA.Arxiv200900222Disproof
 

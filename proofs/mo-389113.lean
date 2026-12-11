@@ -28,7 +28,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_389113.main) := by
   have hlen : l.length ≤ 2 := by
     rcases l with _ | ⟨x, _ | ⟨y, _ | ⟨z, t⟩⟩⟩ <;> try simp
     simp only [List.isChain_cons_cons] at hchain
-    exact False.elim (Bool.noConfusion (hchain.1.2.symm.trans hchain.2.1.1))
+    grind
   -- Every vertex lies in U ∪ W, F, or the path.
   have hcover : (Finset.univ : Finset (Fin a × Bool)) ⊆ ((U ∪ W) ∪ F) ∪ l.toFinset := by
     intro v _
@@ -42,14 +42,10 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_389113.main) := by
     have := Finset.card_union_le (U ∪ W) F
     have := List.toFinset_card_le l
     omega
-  have sameSide (u) (hu : u ∈ U) (w) (hw : w ∈ W) : u.2 = w.2 := by
-    have hn : ¬ (u.2 = false ∧ w.2 = true) ∧ ¬ (w.2 = false ∧ u.2 = true) := hno u hu w hw
-    revert hn
-    cases u.2 <;> cases w.2 <;> decide
+  have sameSide (u) (hu : u ∈ U) (w) (hw : w ∈ W) : u.2 = w.2 := by grind
   have hUWcard : (U ∪ W).card ≤ a := by
     rcases U.eq_empty_or_nonempty with rfl | hU
-    · simp only [Finset.empty_union, Finset.card_empty] at *
-      omega
+    · grind
     obtain ⟨u, hu⟩ := hU
     obtain ⟨w, hw⟩ := Finset.card_pos.mp (hcard ▸ Finset.card_pos.mpr ⟨u, hu⟩)
     have side (x) (hx : x ∈ U ∪ W) : x.2 = u.2 := (Finset.mem_union.mp hx).elim

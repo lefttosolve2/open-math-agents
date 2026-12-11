@@ -29,5 +29,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a192473.main := by
     h1, coeff_add, coeff_sub, coeff_smul, smul_eq_mul, coeff_one, coeff_zero] at h
   change a (k + 5) - 4 * a (k + 4) + 3 * a (k + 3) +
     2 * a (k + 2) - a (k + 1) - 0 = 0 at h
-  simpa using (show a (k + 5) = 4 * a (k + 4) - 3 * a (k + 3) -
-    2 * a (k + 2) + a (k + 1) by linarith)
+  grind

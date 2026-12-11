@@ -11,7 +11,7 @@ lemma OMA.deriv_along_seq (h : ℝ → ℝ) (d c : ℝ) (hd : HasDerivAt h d 0) 
   have hs := hasDerivAt_iff_tendsto_slope.mp hd
   have hu' : Tendsto u atTop (𝓝[≠] 0) := by
     rw [tendsto_nhdsWithin_iff]
-    exact ⟨hu, Eventually.of_forall hne⟩
+    simp_all
   have h1 := hs.comp hu'
   have h2 : (slope h 0 ∘ u) = fun _ => c := by
     funext k
@@ -47,7 +47,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_366441.main := by
         ENNReal.toReal_mono ENNReal.ofReal_ne_top h1
       refine h2.trans ?_
       rw [ENNReal.toReal_ofReal']
-      exact max_le (by linarith [le_abs_self u]) (by positivity)
+      grind
     have hpow : μ.real (Metric.closedBall (Int.fract (1 / u)) u) ^ (1 / p.toReal)
         ≤ (2 * |u|) ^ (1 / p.toReal) :=
       Real.rpow_le_rpow measureReal_nonneg hmeas hc.le
@@ -59,9 +59,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_366441.main := by
     · subst hu
       simp
       positivity
-    · have hn : ‖u‖ ≠ 0 := norm_ne_zero_iff.mpr hu
-      rw [← mul_assoc, inv_mul_cancel₀ hn, one_mul]
-      exact hpow
+    · simp_all
   · intro g hg
     have h1 : ∀ᵐ ω ∂μ, ∀ q : ℚ, g (q : ℝ) ω =
         (Metric.closedBall (Int.fract (1 / (q : ℝ))) (q : ℝ)).indicator (fun _ => (q : ℝ)) ω := by
@@ -82,9 +80,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_366441.main := by
       refine OMA.deriv_along_seq _ _ 0 hd (fun k : ℕ => -(1 / ((k : ℝ) + 1))) ?_ ?_ ?_
       · have := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).neg
         simpa using this
-      · intro k
-        have : (0 : ℝ) < 1 / ((k : ℝ) + 1) := by positivity
-        linarith
+      · grind
       · intro k
         have hneg : -(1 / ((k : ℝ) + 1)) < 0 := by
           have : (0 : ℝ) < 1 / ((k : ℝ) + 1) := by positivity
@@ -132,7 +128,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_366441.main := by
           rw [one_div_one_div]
           have : (k : ℝ) + 1 + x = ((k + 1 : ℕ) : ℝ) + x := by push_cast; ring
           rw [this, Int.fract_natCast_add]
-          exact Int.fract_eq_self.mpr ⟨hx0, hx3⟩
+          simp_all
         have hmemball : ω ∈ Metric.closedBall (Int.fract (1 / (1 / ((k : ℝ) + 1 + x))))
             (1 / ((k : ℝ) + 1 + x)) := by
           rw [hfr, Metric.mem_closedBall, Real.dist_eq, abs_of_nonneg (by linarith)]
@@ -140,6 +136,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_366441.main := by
             one_div_le_one_div_of_le (by positivity) (by linarith)
           linarith
         simp only [g0, sub_zero, one_mul]
-        rw [hq, Set.indicator_of_mem hmemball]
+        simp_all
     rw [e0] at e1
     exact zero_ne_one e1

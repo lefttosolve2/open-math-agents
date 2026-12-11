@@ -45,25 +45,19 @@ theorem OMA.solution : type_of% @OMA.S_mo_122015.main := by
     rcases hor with ha | hb | hc
     · rw [ha, one_mul] at hprod
       have hcb : c = b⁻¹ := eq_inv_of_mul_eq_one_right hprod
-      have hb7 : b ^ 7 = 1 := by
-        rw [hcb, inv_pow, inv_eq_one] at k2
-        exact k2
+      have hb7 : b ^ 7 = 1 := by simp_all
       have hb1 : b = 1 := oma122015_one b 3 7 k1 hb7 (by norm_num)
-      exact ⟨ha, hb1, by rw [hcb, hb1, inv_one]⟩
+      grind
     · rw [hb, mul_one] at hprod
       have hca : c = a⁻¹ := eq_inv_of_mul_eq_one_right hprod
-      have ha7 : a ^ 7 = 1 := by
-        rw [hca, inv_pow, inv_eq_one] at k2
-        exact k2
+      have ha7 : a ^ 7 = 1 := by simp_all
       have ha1 : a = 1 := oma122015_one a 2 7 k0 ha7 (by norm_num)
-      exact ⟨ha1, hb, by rw [hca, ha1, inv_one]⟩
+      grind
     · rw [hc, mul_one] at hprod
       have hba : b = a⁻¹ := eq_inv_of_mul_eq_one_right hprod
-      have ha3 : a ^ 3 = 1 := by
-        rw [hba, inv_pow, inv_eq_one] at k1
-        exact k1
+      have ha3 : a ^ 3 = 1 := by simp_all
       have ha1 : a = 1 := oma122015_one a 2 3 k0 ha3 (by norm_num)
-      exact ⟨ha1, by rw [hba, ha1, inv_one], hc⟩
+      grind
   rw [eq_top_iff, ← H.generates, Subgroup.closure_le]
   rintro _ ⟨j, rfl⟩
   apply (QuotientGroup.eq_one_iff _).1
