@@ -1,12 +1,12 @@
 # Bounds for the square-lattice XY transition
 
 For unit coupling and free-boundary correlations, the program checks the interval
-\(\left[776992248400967/2500000000000000,\;100/97\right]\).
+\(\left[776992248400967/2500000000000000,\;10000/9701\right]\).
 The lower endpoint refines the arithmetic in the asymmetric Bessel argument. The upper endpoint follows from a contour estimate that retains phase cancellation and a finite bound on the full strip transfer operator. The upper argument uses Theorem 1.1 of the September 24, 2026 preprint, which gives critical axial correlation exponent \(1/4\). [Critical correlation exponent of the planar XY model](https://github.com/openai/math/blob/main/preprints/The-critical-correlation-exponent-of-the-planar-XY-model-September-24-2026/paper.pdf)
 
 ## Bond energy bound
 
-Set \(B=97/100\). Let \(E(B)\) be the infinite-volume nearest-neighbor correlation. For a width-seven strip with the adjacent outside spins fixed to zero angle, increase only horizontal bonds in its middle row from \(B\) to \(B+t\). Ginibre monotonicity, first in a finite rectangle and then in the free-box limit, bounds \(E(B)\) above by the wired-strip middle-row correlation at \(t=0\). Log partition function convexity bounds the latter by
+Set \(B=9701/10000\). Let \(E(B)\) be the infinite-volume nearest-neighbor correlation. For a width-seven strip with the adjacent outside spins fixed to zero angle, increase only horizontal bonds in its middle row from \(B\) to \(B+t\). Ginibre monotonicity, first in a finite rectangle and then in the free-box limit, bounds \(E(B)\) above by the wired-strip middle-row correlation at \(t=0\). Log partition function convexity bounds the latter by
 \[
  E_{\rm ub}=(\log\lambda(\delta)-\log\lambda(0))/\delta,\qquad \delta=1/350,
 \]
@@ -52,3 +52,5 @@ In the asymmetric triangulation argument, split each original bond into parallel
 Split vertices and reduce auxiliary couplings using Ginibre, as in the square-lattice surgery of van Engelenburg and Lis. Integrating the two-bond detour leaves a trivalent dual height model with positive weights \(I_k(J_1)\) and \(I_k(J_2)^2\). Log concavity in \(k\) gives even convex height potentials. Lammers's edge-dependent condition applies when \(I_1(J_1)/I_0(J_1)\ge1/2\) and \((I_1(J_2)/I_0(J_2))^2\ge1/2\). Exact positive Bessel sums with geometric remainder bounds check both comparisons. The dual delocalization criterion then gives \(\beta_c\le J_1+J_2\). The reported rational lower endpoint rounds the reciprocal down. [van Engelenburg and Lis](https://arxiv.org/abs/2110.09465) · [Lammers](https://arxiv.org/abs/2012.09687) · [Asymmetric split](https://github.com/lefttosolve2/open-math-agents/pull/226161)
 
 The transfer implementation adapts [PR #241607 by hrishikeshio](https://github.com/lefttosolve2/open-math-agents/pull/241607). This version bounds the entire Fourier operator by alias grouping, uses a smaller sampled grid, and proves the additional phase cancellation. Run with Python 3.12, NumPy and mpmath using one BLAS thread. The final line gives exact rational endpoints.
+
+The pinned single-core sandbox verified the two endpoints in 182 seconds on compute-01 (job 414). The earlier upper endpoint was 100/97.

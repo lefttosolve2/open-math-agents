@@ -425,10 +425,10 @@ def certify_contour_variance():
 
 
 def certify_upper_bound_Tc() -> tuple[Fraction, float, float]:
-    """Certify beta_c >= 97/100 with the additional phase estimate."""
+    """Certify beta_c >= 9701/10000 with the additional phase estimate."""
     W = 7
     K = 5
-    B_num, B_den = 97, 100
+    B_num, B_den = 9701, 10000
     d_num, d_den = 1, 350
     B_iv = mp.iv.mpf(B_num) / mp.iv.mpf(B_den)
     d_iv = mp.iv.mpf(d_num) / mp.iv.mpf(d_den)
