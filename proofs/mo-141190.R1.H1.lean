@@ -618,14 +618,6 @@ def exampleTree : TTree :=
     (node (node leaf (node leaf leaf)) leaf)
     (node (node leaf (node (node leaf leaf) leaf)) (node leaf leaf))
 
-/-- CFP's `Example 2.4`: the exponents of the tree of their Figure 9 are
-`2, 1, 0, 0, 1, 2, 0, 0, 0, 0`.  This pins the reading of the exponent definition, and in
-particular of the clause "does not reach the right side". -/
-theorem exponents_exampleTree : exampleTree.exponents = [2, 1, 0, 0, 1, 2, 0, 0, 0, 0] := by rfl
-
-/-- CFP's `Example 2.1`/Figure 9 aside: the example tree has ten leaves. -/
-theorem leafCount_exampleTree : exampleTree.leafCount = 10 := by rfl
-
 end TTree
 
 /-- Whether the last two leaves of a tree lie in a common caret — that is, whether the tree
@@ -2188,18 +2180,6 @@ lemma isDyadic_zpow_mul {n : ℤ} {x : ℝ} (hx : IsDyadic x) : IsDyadic (2 ^ n 
     field_simp
     ring
 
-/-- Around any point outside a finite set there is a two-sided interval missing the set. -/
-lemma exists_gap_around {B : Finset ℝ} {x : ℝ} (hx : x ∉ (B : Set ℝ)) :
-    ∃ ε > 0, Set.Ioo (x - ε) (x + ε) ∩ (B : Set ℝ) = ∅ := by
-  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp B.finite_toSet.isClosed.isOpen_compl x hx
-  refine ⟨ε, hε, ?_⟩
-  ext z
-  simp only [Set.mem_inter_iff, Set.mem_Ioo, Finset.mem_coe, Set.mem_empty_iff_false, iff_false,
-    not_and]
-  rintro ⟨hz1, hz2⟩ hzB
-  exact hball (by rw [Real.ball_eq_Ioo]; exact ⟨hz1, hz2⟩) hzB
-
-
 /-- **An element of the line model carries dyadic rationals to dyadic rationals.**
 
 This is Cannon–Floyd–Parry's own argument, immediately following their definition: `f(0) = 0`,
@@ -2469,47 +2449,6 @@ lemma extend_restrict (L : ℝ ≃o ℝ) (hlo : ∀ x ≤ (0:ℝ), L x = x)
 
 
 
-
-/-- `A` lies in the line model of `F`. -/
-theorem isThompsonLine_lineA : IsThompsonLine lineA := by
-  refine ⟨fun x hx => aFun_of_le_zero hx, fun x hx => aFun_of_one_le hx,
-    {0, 1/2, 3/4, 1}, ?_, ?_⟩
-  · intro b hb
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hb
-    rcases hb with rfl | rfl | rfl | rfl
-    · exact ⟨0, 0, by norm_num⟩
-    · exact ⟨1, 1, by norm_num⟩
-    · exact ⟨3, 2, by norm_num⟩
-    · exact ⟨1, 0, by norm_num⟩
-  · intro x y hxy hgap
-    rw [Set.eq_empty_iff_forall_notMem] at hgap
-    have hb : ∀ b : ℝ, b ∈ ({0, 1/2, 3/4, 1} : Finset ℝ) → b ≤ x ∨ y ≤ b := by
-      intro b hbm
-      by_contra hc
-      push_neg at hc
-      exact hgap b ⟨⟨hc.1, hc.2⟩, by exact_mod_cast hbm⟩
-    have h0 := hb 0 (by simp)
-    have h1 := hb (1/2) (by simp)
-    have h2 := hb (3/4) (by simp)
-    have h3 := hb 1 (by simp)
-    rcases h0 with h0 | h0
-    · rcases h1 with h1 | h1
-      · rcases h2 with h2 | h2
-        · rcases h3 with h3 | h3
-          · refine ⟨0, 0, fun z hz => ?_⟩
-            rw [lineA_apply, aFun_of_one_le (by linarith [hz.1])]; norm_num
-          · refine ⟨1, -1, fun z hz => ?_⟩
-            rw [lineA_apply, aFun_of_mem3 (by linarith [hz.1]) (by linarith [hz.2]), zpow_one]
-            ring
-        · refine ⟨0, -(1/4), fun z hz => ?_⟩
-          rw [lineA_apply, aFun_of_mem2 (by linarith [hz.1]) (by linarith [hz.2]), zpow_zero]
-          ring
-      · refine ⟨-1, 0, fun z hz => ?_⟩
-        rw [lineA_apply, aFun_of_mem1 (by linarith [hz.1]) (by linarith [hz.2]),
-          zpow_neg, zpow_one]
-        ring
-    · refine ⟨0, 0, fun z hz => ?_⟩
-      rw [lineA_apply, aFun_of_le_zero (by linarith [hz.2])]; norm_num
 
 /-- The group `F` is exactly the set of Thompson maps (the section 1 statement that `F` is a
 subgroup, reproved inline). -/
@@ -4474,323 +4413,6 @@ lemma exponents_length (t : TTree) : t.exponents.length = t.leafCount := by
 Both are defined by overlapping pattern matches, so they are unfolded here through `rfl`
 equations rather than by rewriting with the definitions. -/
 
-lemma caretAt_leaf (k : ℕ) : TTree.leaf.caretAt k = false := rfl
-
-lemma caretAt_node (l r : TTree) (k : ℕ) :
-    (TTree.node l r).caretAt k =
-      if k + 1 < l.leafCount then l.caretAt k
-      else if l.leafCount ≤ k then r.caretAt (k - l.leafCount)
-      else (match l, r with
-            | TTree.leaf, TTree.leaf => true
-            | _, _ => false) := rfl
-
-lemma caretAt_node_left {l r : TTree} {k : ℕ} (h : k + 1 < l.leafCount) :
-    (TTree.node l r).caretAt k = l.caretAt k := by
-  rw [caretAt_node, if_pos h]
-
-lemma caretAt_node_right {l r : TTree} {k : ℕ} (h1 : ¬ (k + 1 < l.leafCount))
-    (h2 : l.leafCount ≤ k) :
-    (TTree.node l r).caretAt k = r.caretAt (k - l.leafCount) := by
-  rw [caretAt_node, if_neg h1, if_pos h2]
-
-lemma caretAt_node_straddle_false {l r : TTree} {k : ℕ} (h1 : ¬ (k + 1 < l.leafCount))
-    (h2 : ¬ (l.leafCount ≤ k)) (h3 : l ≠ TTree.leaf ∨ r ≠ TTree.leaf) :
-    (TTree.node l r).caretAt k = false := by
-  rw [caretAt_node, if_neg h1, if_neg h2]
-  cases l with
-  | leaf =>
-      cases r with
-      | leaf => rcases h3 with h3 | h3 <;> exact absurd rfl h3
-      | node c e => rfl
-  | node a b =>
-      cases r with
-      | leaf => rfl
-      | node c e => rfl
-
-lemma caretAt_leaf_leaf_zero : (TTree.node TTree.leaf TTree.leaf).caretAt 0 = true := rfl
-
-lemma endsInCaret_leaf : TTree.leaf.endsInCaret = false := rfl
-
-lemma endsInCaret_leaf_leaf : (TTree.node TTree.leaf TTree.leaf).endsInCaret = true := rfl
-
-lemma endsInCaret_right_leaf {l : TTree} (h : l ≠ TTree.leaf) :
-    (TTree.node l TTree.leaf).endsInCaret = false := by
-  cases l with
-  | leaf => exact absurd rfl h
-  | node a b => rfl
-
-lemma endsInCaret_node_node (l a b : TTree) :
-    (TTree.node l (TTree.node a b)).endsInCaret = (TTree.node a b).endsInCaret := by
-  cases l with
-  | leaf => rfl
-  | node c e => rfl
-
-/-! ### `incrHead` touches only the head -/
-
-lemma incrHead_getD_zero {l : List ℕ} (h : l ≠ []) :
-    (TTree.incrHead l).getD 0 0 = l.getD 0 0 + 1 := by
-  cases l with
-  | nil => exact absurd rfl h
-  | cons a as => rfl
-
-lemma incrHead_getD_succ (l : List ℕ) (k : ℕ) :
-    (TTree.incrHead l).getD (k + 1) 0 = l.getD (k + 1) 0 := by
-  cases l with
-  | nil => rfl
-  | cons a as => rfl
-
-/-! ### The first and last left-runs
-
-The leftmost leaf of a node is a left child, so its run is positive; the rightmost leaf of any
-tree is a right child (or the whole tree), so its run is zero. -/
-
-lemma leftRuns_ne_nil (t : TTree) : t.leftRuns ≠ [] := by
-  intro h
-  have hlen := leftRuns_length t
-  have := one_le_leafCount t
-  rw [h] at hlen
-  simp at hlen
-  omega
-
-lemma leftRuns_getD_zero_node (l r : TTree) : 0 < (TTree.node l r).leftRuns.getD 0 0 := by
-  have hne : l.leftRuns ≠ [] := leftRuns_ne_nil l
-  rw [TTree.leftRuns,
-    List.getD_append _ _ _ _ (by rw [incrHead_length]; exact List.length_pos_iff.mpr hne),
-    incrHead_getD_zero hne]
-  omega
-
-lemma leftRuns_getD_last (t : TTree) : t.leftRuns.getD (t.leafCount - 1) 0 = 0 := by
-  induction t with
-  | leaf => rfl
-  | node l r ihl ihr =>
-      have hm := one_le_leafCount l
-      have hp := one_le_leafCount r
-      have hlenL : (TTree.incrHead l.leftRuns).length = l.leafCount := by
-        rw [incrHead_length, leftRuns_length]
-      have hidx : (TTree.node l r).leafCount - 1 = l.leafCount + (r.leafCount - 1) := by
-        rw [TTree.leafCount]; omega
-      rw [TTree.leftRuns, hidx,
-        List.getD_append_right _ _ _ _ (by rw [hlenL]; omega), hlenL]
-      simpa using ihr
-
-/-! ### Carets and left-runs
-
-The `k`th and `(k+1)`th leaves are siblings exactly when the left-run from the `k`th is positive
-and the run from the `(k+1)`th is zero: the first says the `k`th leaf is a left child, the second
-that the `(k+1)`th is a right child, and adjacency then forces them to share a parent. -/
-
-lemma caretAt_iff_leftRuns : ∀ (t : TTree) (k : ℕ),
-    (t.caretAt k = true ↔ (0 < t.leftRuns.getD k 0 ∧ t.leftRuns.getD (k + 1) 0 = 0)) := by
-  intro t
-  induction t with
-  | leaf =>
-      intro k
-      have h1 : (TTree.leaf.leftRuns).getD k 0 = 0 := by
-        show ([0] : List ℕ).getD k 0 = 0
-        cases k with
-        | zero => rfl
-        | succ k => rfl
-      rw [caretAt_leaf, h1]
-      constructor
-      · intro h; exact Bool.noConfusion h
-      · intro h; exact absurd h.1 (lt_irrefl 0)
-  | node l r ihl ihr =>
-      intro k
-      have hm := one_le_leafCount l
-      have hp := one_le_leafCount r
-      have hlenL : (TTree.incrHead l.leftRuns).length = l.leafCount := by
-        rw [incrHead_length, leftRuns_length]
-      rw [TTree.leftRuns]
-      rcases Nat.lt_or_ge (k + 1) l.leafCount with hk1 | hk1
-      · -- the pair lies inside the left subtree
-        rw [caretAt_node_left hk1,
-          List.getD_append _ _ _ _ (by rw [hlenL]; omega),
-          List.getD_append _ _ _ _ (by rw [hlenL]; omega)]
-        cases k with
-        | zero =>
-            -- the head is the one entry `incrHead` changes, but it was positive anyway
-            obtain ⟨a, b, rfl⟩ : ∃ a b, l = TTree.node a b := by
-              cases l with
-              | leaf => exfalso; rw [TTree.leafCount] at hk1; omega
-              | node a b => exact ⟨a, b, rfl⟩
-            have hpos : 0 < (TTree.node a b).leftRuns.getD 0 0 := leftRuns_getD_zero_node a b
-            rw [incrHead_getD_zero (leftRuns_ne_nil (TTree.node a b)), incrHead_getD_succ,
-              ihl 0]
-            constructor
-            · exact fun h => ⟨by omega, h.2⟩
-            · exact fun h => ⟨hpos, h.2⟩
-        | succ j =>
-            rw [incrHead_getD_succ, incrHead_getD_succ]
-            exact ihl (j + 1)
-      · rcases Nat.lt_or_ge k l.leafCount with hk2 | hk2
-        · -- the pair straddles the two subtrees: `k + 1 = l.leafCount`
-          rw [List.getD_append _ _ _ _ (by rw [hlenL]; omega),
-            List.getD_append_right _ _ _ _ (by rw [hlenL]; omega), hlenL]
-          cases l with
-          | leaf =>
-              -- `l` is a single leaf, so its (incremented) entry is `1`
-              have hk0 : k = 0 := by
-                rw [TTree.leafCount] at hk2; omega
-              subst hk0
-              have hone : (TTree.incrHead (TTree.leaf.leftRuns)).getD 0 0 = 1 := rfl
-              rw [hone, show (0 : ℕ) + 1 - TTree.leaf.leafCount = 0 from rfl]
-              cases r with
-              | leaf =>
-                  rw [caretAt_leaf_leaf_zero]
-                  have : (TTree.leaf.leftRuns).getD 0 0 = 0 := rfl
-                  rw [this]
-                  simp
-              | node c e =>
-                  have hpos : 0 < (TTree.node c e).leftRuns.getD 0 0 :=
-                    leftRuns_getD_zero_node c e
-                  rw [caretAt_node_straddle_false (by rw [TTree.leafCount]; omega)
-                    (by rw [TTree.leafCount]; omega) (Or.inr (by intro h; exact TTree.noConfusion h))]
-                  constructor
-                  · intro h; exact Bool.noConfusion h
-                  · intro h; exact absurd h.2 (by omega)
-          | node a b =>
-              -- the left entry is the last left-run of `l`, which is `0`
-              have hna := one_le_leafCount a
-              have hnb := one_le_leafCount b
-              have hk1' : 1 ≤ k := by rw [TTree.leafCount] at hk1 hk2; omega
-              obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
-              rw [incrHead_getD_succ]
-              have hzero : (TTree.node a b).leftRuns.getD (j + 1) 0 = 0 := by
-                have h := leftRuns_getD_last (TTree.node a b)
-                rw [show (TTree.node a b).leafCount - 1 = j + 1 by
-                  rw [TTree.leafCount] at hk1 hk2 ⊢; omega] at h
-                exact h
-              rw [hzero, caretAt_node_straddle_false (by omega) (by omega)
-                (Or.inl (by intro h; exact TTree.noConfusion h))]
-              constructor
-              · intro h; exact Bool.noConfusion h
-              · intro h; exact absurd h.1 (lt_irrefl 0)
-        · -- the pair lies inside the right subtree
-          rw [caretAt_node_right (by omega) hk2,
-            List.getD_append_right _ _ _ _ (by rw [hlenL]; omega),
-            List.getD_append_right _ _ _ _ (by rw [hlenL]; omega), hlenL,
-            show k + 1 - l.leafCount = (k - l.leafCount) + 1 by omega]
-          exact ihr (k - l.leafCount)
-
-/-- Past the last adjacent pair there is no caret. -/
-lemma caretAt_of_le : ∀ (t : TTree) (k : ℕ), t.leafCount ≤ k + 1 → t.caretAt k = false := by
-  intro t
-  induction t with
-  | leaf => intro k _; rfl
-  | node l r ihl ihr =>
-      intro k hk
-      have hm := one_le_leafCount l
-      have hp := one_le_leafCount r
-      rw [TTree.leafCount] at hk
-      rw [caretAt_node_right (by omega) (by omega)]
-      exact ihr (k - l.leafCount) (by omega)
-
-/-! ### The exponent at the last pair, and carets read off the exponents -/
-
-lemma exponents_getD_last_pair : ∀ (t : TTree), 2 ≤ t.leafCount →
-    t.exponents.getD (t.leafCount - 2) 0 = 0 := by
-  intro t
-  induction t with
-  | leaf => intro h; rw [TTree.leafCount] at h; omega
-  | node l r ihl ihr =>
-      intro _
-      have hm := one_le_leafCount l
-      have hp := one_le_leafCount r
-      have hlenL : (l.leftRuns).length = l.leafCount := leftRuns_length l
-      rw [TTree.exponents]
-      rcases Nat.lt_or_ge r.leafCount 2 with hp2 | hp2
-      · -- `r` is a single leaf: the index falls at the last entry of the left block
-        rw [show (TTree.node l r).leafCount - 2 = l.leafCount - 1 by rw [TTree.leafCount]; omega,
-          List.getD_append _ _ _ _ (by rw [hlenL]; omega)]
-        exact leftRuns_getD_last l
-      · -- `r` has at least two leaves: recurse into it
-        rw [show (TTree.node l r).leafCount - 2 = l.leafCount + (r.leafCount - 2) by
-            rw [TTree.leafCount]; omega,
-          List.getD_append_right _ _ _ _ (by rw [hlenL]; omega), hlenL]
-        simpa using ihr hp2
-
-lemma caretAt_iff_exponents : ∀ (t : TTree) (k : ℕ), k + 2 < t.leafCount →
-    (t.caretAt k = true ↔ (0 < t.exponents.getD k 0 ∧ t.exponents.getD (k + 1) 0 = 0)) := by
-  intro t
-  induction t with
-  | leaf => intro k hk; rw [TTree.leafCount] at hk; omega
-  | node l r ihl ihr =>
-      intro k hk
-      have hm := one_le_leafCount l
-      have hp := one_le_leafCount r
-      rw [TTree.leafCount] at hk
-      have hlenL : (l.leftRuns).length = l.leafCount := leftRuns_length l
-      rw [TTree.exponents]
-      rcases Nat.lt_or_ge (k + 1) l.leafCount with hk1 | hk1
-      · -- inside the left subtree, where the exponents restrict to the *left-runs* of `l`
-        rw [caretAt_node_left hk1,
-          List.getD_append _ _ _ _ (by rw [hlenL]; omega),
-          List.getD_append _ _ _ _ (by rw [hlenL]; omega)]
-        exact caretAt_iff_leftRuns l k
-      · rcases Nat.lt_or_ge k l.leafCount with hk2 | hk2
-        · -- straddling: the left entry is the last left-run of `l`, which is `0`
-          rw [List.getD_append _ _ _ _ (by rw [hlenL]; omega)]
-          have hzero : l.leftRuns.getD k 0 = 0 := by
-            rw [show k = l.leafCount - 1 by omega]; exact leftRuns_getD_last l
-          have hrne : r ≠ TTree.leaf := by
-            intro h
-            rw [h, TTree.leafCount] at hk
-            omega
-          rw [hzero, caretAt_node_straddle_false (by omega) (by omega) (Or.inr hrne)]
-          constructor
-          · intro h; exact Bool.noConfusion h
-          · intro h; exact absurd h.1 (lt_irrefl 0)
-        · -- inside the right subtree
-          rw [caretAt_node_right (by omega) hk2,
-            List.getD_append_right _ _ _ _ (by rw [hlenL]; omega),
-            List.getD_append_right _ _ _ _ (by rw [hlenL]; omega), hlenL,
-            show k + 1 - l.leafCount = (k - l.leafCount) + 1 by omega]
-          exact ihr (k - l.leafCount) (by omega)
-
-/-! ### `endsInCaret` is the caret at the last pair -/
-
-lemma endsInCaret_eq_caretAt : ∀ (t : TTree), 2 ≤ t.leafCount →
-    t.endsInCaret = t.caretAt (t.leafCount - 2) := by
-  intro t
-  induction t with
-  | leaf => intro h; rw [TTree.leafCount] at h; omega
-  | node l r ihl ihr =>
-      intro _
-      have hm := one_le_leafCount l
-      have hp := one_le_leafCount r
-      rcases Nat.lt_or_ge r.leafCount 2 with hp2 | hp2
-      · -- `r` is a single leaf, so the last pair straddles
-        obtain rfl : r = TTree.leaf := by
-          cases r with
-          | leaf => rfl
-          | node a b =>
-              exfalso
-              have := one_le_leafCount a
-              have := one_le_leafCount b
-              rw [TTree.leafCount] at hp2
-              omega
-        rw [show (TTree.node l TTree.leaf).leafCount - 2 = l.leafCount - 1 by
-          rw [TTree.leafCount]; omega]
-        cases l with
-        | leaf => rw [endsInCaret_leaf_leaf]; exact caretAt_leaf_leaf_zero.symm
-        | node a b =>
-            have hne : TTree.node a b ≠ TTree.leaf := by
-              intro h; exact TTree.noConfusion h
-            rw [endsInCaret_right_leaf hne,
-              caretAt_node_straddle_false (by omega) (by omega) (Or.inl hne)]
-      · -- `r` has at least two leaves, so the last pair lies inside it
-        obtain ⟨a, b, rfl⟩ : ∃ a b, r = TTree.node a b := by
-          cases r with
-          | leaf => exfalso; rw [TTree.leafCount] at hp2; omega
-          | node a b => exact ⟨a, b, rfl⟩
-        rw [endsInCaret_node_node,
-          show (TTree.node l (TTree.node a b)).leafCount - 2
-              = l.leafCount + ((TTree.node a b).leafCount - 2) by rw [TTree.leafCount]; omega,
-          caretAt_node_right (by omega) (by omega),
-          show l.leafCount + ((TTree.node a b).leafCount - 2) - l.leafCount
-              = (TTree.node a b).leafCount - 2 by omega]
-        exact ihr hp2
-
 end CannonFloydParry
 
 namespace CannonFloydParry
@@ -5108,16 +4730,6 @@ lemma comm_relator_of_conj_eq (a b y : G) (h : b⁻¹ * y * b = a⁻¹ * y * a) 
     _ = a * (a⁻¹ * y * a) * a⁻¹ * y⁻¹ := by rw [h]
     _ = 1 := by group
 
-/-- If `y₂ = a⁻¹ b a` conjugates `y` to `a⁻¹ y a`, then `a⁻¹ b` commutes with `y`. -/
-lemma comm_relator_invA_B (a b y : G)
-    (h : (a⁻¹ * b * a)⁻¹ * y * (a⁻¹ * b * a) = a⁻¹ * y * a) :
-    (a⁻¹ * b) * y * (a⁻¹ * b)⁻¹ * y⁻¹ = 1 := by
-  have h' : y * (a⁻¹ * b * a) = (a⁻¹ * b * a) * (a⁻¹ * y * a) := by rw [← h]; group
-  calc (a⁻¹ * b) * y * (a⁻¹ * b)⁻¹ * y⁻¹
-      = ((a⁻¹ * b * a) * (a⁻¹ * y * a)) * a⁻¹ * (a⁻¹ * b)⁻¹ * y⁻¹ := by group
-    _ = (y * (a⁻¹ * b * a)) * a⁻¹ * (a⁻¹ * b)⁻¹ * y⁻¹ := by rw [h']
-    _ = 1 := by group
-
 end S3
 end CannonFloydParry
 
@@ -5177,17 +4789,6 @@ theorem Y_conj_eq_Y_succ' (k n : ℕ) (hkn : k < n) : (Y k)⁻¹ * Y n * Y k = Y
   rw [Y_eq_genY]
   exact genY_conj _ _ (by rw [← Y_eq_genY]; exact Y_h2) (by rw [← Y_eq_genY]; exact Y_h3) k n hkn
 
-/-- Line (3.3): `[A⁻¹B, Yₘ] = 1` for `m ≥ 3`. -/
-theorem commutator_invA_B_Y_eq_one' (m : ℕ) (hm : 3 ≤ m) :
-    ((of FormalAB.A : F1)⁻¹ * of FormalAB.B) * Y m
-      * ((of FormalAB.A : F1)⁻¹ * of FormalAB.B)⁻¹ * (Y m)⁻¹ = 1 := by
-  apply comm_relator_invA_B
-  obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
-  have h := Y_conj_eq_Y_succ' 2 (m' + 1) (by omega)
-  rw [Y_eq_genY, genY_two, genY_succ_succ] at h
-  rw [Y_eq_genY]
-  exact h
-
 end S3
 end CannonFloydParry
 
@@ -5213,15 +4814,6 @@ theorem of_succ_eq_conj_F2' (n : ℕ) :
   | zero => simp
   | succ n ih =>
     rw [← F2_rel 0 (n + 1) (by omega), ih, pow_succ, mul_inv_rev]; group
-
-/-- The generators of `F₂` form the generic family for `a = X₀`, `b = X₁`. -/
-lemma of_eq_genY_F2 : (of : ℕ → F2) = genY (of 0) (of 1) := by
-  funext n
-  cases n with
-  | zero => rfl
-  | succ n =>
-    show of (n + 1) = genY (of 0) (of 1) (n + 1)
-    rw [genY_succ]; exact of_succ_eq_conj_F2' n
 
 /-- `X₀⁻¹ X₁ X₀ = X₂` in `F₂`. -/
 lemma F2_two : ((of 0 : F2)⁻¹ * of 1 * of 0) = of 2 := by
@@ -5908,11 +5500,6 @@ end CannonFloydParry
 
 open CannonFloydParry
 
-theorem CannonFloydParry.exists_mulEquiv_F1_F :
-    ∃ e : F1 ≃* F, ((e (PresentedGroup.of FormalAB.A) : F) : UI ≃o UI) = mapA ∧
-      ((e (PresentedGroup.of FormalAB.B) : F) : UI ≃o UI) = mapB :=
-  S3.exists_mulEquiv_F1_F'
-
 end
 
 section
@@ -5990,166 +5577,6 @@ lemma SumPow.le {k m : ℕ} {q : ℝ} (h : SumPow k q) (hk : 1 ≤ k) (hm : k �
 lemma sumPow_zpow {m : ℕ} (hm : 1 ≤ m) (e : ℤ) : SumPow m ((2 : ℝ) ^ e) :=
   (SumPow.one e).le le_rfl hm
 
-/-- A positive integer is a sum of exactly `k` integer powers of two as soon as `q < 2 ^ k`. -/
-lemma sumPow_nat : ∀ (k q : ℕ), 1 ≤ q → q < 2 ^ k → SumPow k (q : ℝ) := by
-  intro k
-  induction k with
-  | zero => intro q h1 h2; simp at h2; omega
-  | succ k ih =>
-      intro q h1 h2
-      rcases Nat.lt_or_ge q (2 ^ k) with hlt | hge
-      · have hk : 1 ≤ k := by
-          by_contra hc
-          have : k = 0 := by omega
-          subst this
-          simp at hlt
-          omega
-        exact (ih q h1 hlt).split hk
-      · set r := q - 2 ^ k with hr
-        have hqr : (q : ℝ) = (2 : ℝ) ^ (k : ℤ) + (r : ℝ) := by
-          have hq : q = 2 ^ k + r := by omega
-          rw [hq]
-          push_cast
-          rw [zpow_natCast]
-        have hrlt : r < 2 ^ k := by
-          have h3 : q < 2 ^ (k + 1) := h2
-          have h4 : 2 ^ (k + 1) = 2 ^ k + 2 ^ k := by ring
-          omega
-        rcases Nat.eq_zero_or_pos r with hr0 | hrpos
-        · have hq2 : (q : ℝ) = (2 : ℝ) ^ (k : ℤ) := by rw [hqr, hr0]; simp
-          rw [hq2]
-          exact sumPow_zpow (by omega) _
-        · rw [hqr]
-          exact SumPow.cons _ (ih r hrpos hrlt)
-
-/-! ### Dyadic arithmetic -/
-
-lemma isDyadic_zero : IsDyadic (0 : ℝ) := ⟨0, 0, by norm_num⟩
-
-lemma isDyadic_add {u v : ℝ} (hu : IsDyadic u) (hv : IsDyadic v) : IsDyadic (u + v) := by
-  obtain ⟨m, k, rfl⟩ := hu
-  obtain ⟨m', k', rfl⟩ := hv
-  refine ⟨m * 2 ^ k' + m' * 2 ^ k, k + k', ?_⟩
-  push_cast
-  field_simp
-  ring
-
-lemma isDyadic_zpow (a : ℤ) : IsDyadic ((2 : ℝ) ^ a) := by
-  rcases le_or_gt 0 a with h | h
-  · refine ⟨2 ^ a.toNat, 0, ?_⟩
-    have h1 : ((a.toNat : ℕ) : ℤ) = a := Int.toNat_of_nonneg h
-    push_cast
-    rw [pow_zero, div_one, ← zpow_natCast, h1]
-  · refine ⟨1, (-a).toNat, ?_⟩
-    have h1 : (((-a).toNat : ℕ) : ℤ) = -a := Int.toNat_of_nonneg (by omega)
-    push_cast
-    rw [eq_div_iff (by positivity), ← zpow_natCast (2 : ℝ) ((-a).toNat), ← zpow_add₀ two_ne_zero',
-      h1]
-    simp
-
-lemma isDyadic_natDiv (j M : ℕ) : IsDyadic ((j : ℝ) * (2 : ℝ) ^ (-(M : ℤ))) := by
-  refine ⟨j, M, ?_⟩
-  rw [zpow_neg, ← zpow_natCast (2 : ℝ) M]
-  field_simp
-  norm_cast
-
-/-- A scaled sum of powers of two is dyadic. -/
-lemma isDyadic_scaled_sum (l : List ℤ) (M : ℕ) :
-    IsDyadic (((l.map fun e => (2 : ℝ) ^ e).sum) * (2 : ℝ) ^ (-(M : ℤ))) := by
-  induction l with
-  | nil => simpa using isDyadic_zero
-  | cons a rest ih =>
-      simp only [List.map_cons, List.sum_cons, add_mul]
-      refine isDyadic_add ?_ ih
-      rw [← zpow_add₀ two_ne_zero']
-      exact isDyadic_zpow _
-
-/-! ### Assembling the exponent list -/
-
-/-- A list all of whose entries vanish reads off as `0` at every index. -/
-lemma getD_eq_zero_of_all {l : List ℤ} (h : ∀ e ∈ l, e = 0) (j : ℕ) : l.getD j 0 = 0 := by
-  rcases Nat.lt_or_ge j l.length with hj | hj
-  · rw [List.getD_eq_getElem l 0 hj]
-    exact h _ (List.getElem_mem hj)
-  · rw [List.getD_eq_default l 0 hj]
-
-/-- One gap's worth of exponents: the all-zero list when the gap keeps its length, and a
-representation of the target length as a sum of powers of two otherwise. -/
-lemma exists_block (k q : ℕ) (hq : 1 ≤ q) (hlt : q < 2 ^ k) :
-    ∃ l : List ℤ, l.length = k ∧ (l.map fun e => (2 : ℝ) ^ e).sum = (q : ℝ) ∧
-      (k = q → ∀ e ∈ l, e = 0) := by
-  by_cases hkq : k = q
-  · refine ⟨List.replicate k 0, by simp, ?_, fun _ e he => List.eq_of_mem_replicate he⟩
-    simp [hkq]
-  · obtain ⟨l, hl, hls⟩ := sumPow_nat k q hq hlt
-    exact ⟨l, hl, hls, fun h => absurd h hkq⟩
-
-/-- Concatenating the per-gap representations gives one exponent list whose prefix sums hit
-every target partition point, and which is identically zero on any gap that keeps its length. -/
-lemma exists_exponents : ∀ (n : ℕ) (k q : ℕ → ℕ), (∀ i, i < n → 1 ≤ k i) →
-    (∀ i, i < n → 1 ≤ q i) → (∀ i, i < n → q i < 2 ^ (k i)) →
-    ∃ L : List ℤ, L.length = ∑ i ∈ Finset.range n, k i ∧
-      (∀ m, m ≤ n → ((L.take (∑ i ∈ Finset.range m, k i)).map fun e => (2 : ℝ) ^ e).sum
-        = ∑ i ∈ Finset.range m, (q i : ℝ)) ∧
-      (∀ i, i < n → k i = q i → ∀ j, ∑ i' ∈ Finset.range i, k i' ≤ j →
-        j < ∑ i' ∈ Finset.range (i + 1), k i' → L.getD j 0 = 0) := by
-  intro n
-  induction n with
-  | zero =>
-      intro k q _ _ _
-      refine ⟨[], by simp, ?_, ?_⟩
-      · intro m hm
-        have : m = 0 := by omega
-        subst this
-        simp
-      · intro i hi
-        omega
-  | succ n ih =>
-      intro k q hk hq hlt
-      obtain ⟨L', hlen', hsum', hz'⟩ := ih k q (fun i hi => hk i (by omega))
-        (fun i hi => hq i (by omega)) (fun i hi => hlt i (by omega))
-      obtain ⟨l, hl, hls, hlz⟩ := exists_block (k n) (q n) (hq n (by omega)) (hlt n (by omega))
-      have hfull : (L' ++ l).length = ∑ i ∈ Finset.range (n + 1), k i := by
-        rw [List.length_append, hlen', hl, Finset.sum_range_succ]
-      refine ⟨L' ++ l, hfull, ?_, ?_⟩
-      · intro m hm
-        rcases Nat.lt_or_ge m (n + 1) with h | h
-        · have hmn : m ≤ n := by omega
-          have hle : ∑ i ∈ Finset.range m, k i ≤ L'.length := by
-            rw [hlen']
-            have hsub : Finset.range m ⊆ Finset.range n := Finset.range_subset_range.mpr hmn
-            exact Finset.sum_le_sum_of_subset hsub
-          rw [List.take_append_of_le_length hle]
-          exact hsum' m (by omega)
-        · have hmn : m = n + 1 := by omega
-          subst hmn
-          have hLfull : L'.take (∑ i ∈ Finset.range n, k i) = L' := by
-            rw [← hlen', List.take_length]
-          have hL' : ((L'.map fun e => (2 : ℝ) ^ e).sum) = ∑ i ∈ Finset.range n, (q i : ℝ) := by
-            have hh := hsum' n le_rfl
-            rwa [hLfull] at hh
-          rw [← hfull, List.take_length, List.map_append, List.sum_append, hL', hls,
-            Finset.sum_range_succ]
-      · intro i hi hkq j hj1 hj2
-        rcases Nat.lt_or_ge i n with h | h
-        · -- the block lies inside `L'`
-          have hjlt : j < L'.length := by
-            rw [hlen']
-            have hsub : Finset.range (i + 1) ⊆ Finset.range n :=
-              Finset.range_subset_range.mpr (by omega)
-            have := Finset.sum_le_sum_of_subset (f := k) hsub
-            omega
-          rw [List.getD_append _ _ _ _ hjlt]
-          exact hz' i h hkq j hj1 hj2
-        · -- the last block, which is all zeros
-          have hin : i = n := by omega
-          subst hin
-          have hjge : L'.length ≤ j := by rw [hlen']; exact hj1
-          rw [List.getD_append_right _ _ _ _ hjge]
-          exact getD_eq_zero_of_all (hlz hkq) _
-
-/-! ### The clamp ("ramp") function -/
-
 /-- `ramp a b z` is the length of `[a, b] ∩ (-∞, z]`, for `a ≤ b`. -/
 noncomputable def ramp (a b z : ℝ) : ℝ := min (max z a) b - a
 
@@ -6218,16 +5645,6 @@ lemma t_sub {j : ℕ} (hj : j < D.N) : D.t j < D.t (j + 1) := by
   have h2 : 0 < D.s (j + 1) - D.s j := sub_pos.mpr (D.hsmono j hj)
   have := D.hslope j hj
   nlinarith
-
-lemma t_le {i j : ℕ} (hij : i ≤ j) (hj : j ≤ D.N) : D.t i ≤ D.t j := by
-  induction j with
-  | zero => have : i = 0 := by omega
-            simp [this]
-  | succ j ih =>
-      rcases Nat.lt_or_ge i (j + 1) with h | h
-      · exact (ih (by omega) (by omega)).trans (le_of_lt (D.t_sub (by omega)))
-      · have : i = j + 1 := by omega
-        simp [this]
 
 /-- Partial sums of the target gaps: `∑_{j < k} (t (j+1) - t j) = t k`. -/
 lemma sum_gaps (k : ℕ) : ∑ j ∈ Finset.range k, (D.t (j + 1) - D.t j) = D.t k - D.t 0 :=

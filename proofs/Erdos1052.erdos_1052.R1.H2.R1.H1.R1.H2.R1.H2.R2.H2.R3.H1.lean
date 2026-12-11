@@ -811,40 +811,6 @@ def candidates (K b lo hi : Nat) (slots : List Nat) : List Nat :=
   ((shifts K b hi slots).map (fun z => z-1)).filter
     (fun p => decide (lo < p ∧ p ≤ hi))
 
-theorem candidate_of_form {K b lo hi p k j : Nat} {slots : List Nat}
-    (f : Nat → Bool) (hslots : ∀ c ∈ slots, 0 < c)
-    (hk : 1 ≤ k) (hkK : k ≤ K) (hjb : j ≤ b)
-    (hlo : lo < p) (hhi : p ≤ hi)
-    (hform : p+1 = 2^k*5^j*(slots.filter f).prod) :
-    p ∈ candidates K b lo hi slots := by
-  let d := (slots.filter f).prod
-  have hd : d ≤ hi+1 := by
-    have hpow : 1 ≤ 2^k*5^j := by
-      have hpos : 0 < (2:Nat)^k*5^j := by positivity
-      omega
-    calc
-      d = 1*d := by simp
-      _ ≤ (2^k*5^j)*d := Nat.mul_le_mul_right _ hpow
-      _ = p+1 := hform.symm
-      _ ≤ hi+1 := by omega
-  have hdm : d ∈ products (hi+1) slots := products_filter_complete _ _ f hslots hd
-  obtain ⟨r,hr⟩ : ∃ r : Nat, k = r+1 := ⟨k-1,by omega⟩
-  have hshift : p+1 = (2*(5^j*d))*2^r := by
-    rw [hform,hr,pow_succ]
-    change (2^r*2)*5^j*d = _
-    ac_rfl
-  have hm : p+1 ∈ shifts K b hi slots := by
-    unfold shifts
-    apply List.mem_flatMap.mpr
-    refine ⟨d,hdm,?_⟩
-    apply List.mem_flatMap.mpr
-    refine ⟨j,List.mem_range.mpr (by omega),?_⟩
-    rw [hshift]
-    exact doubles_complete _ _ _ _ (by omega) (by rw [← hshift]; omega)
-  unfold candidates
-  exact List.mem_filter.mpr ⟨List.mem_map.mpr ⟨p+1,hm,by omega⟩,
-    decide_eq_true_eq.mpr ⟨hlo,hhi⟩⟩
-
 private theorem list_prod_pos (l : List Nat) (hp : ∀ c ∈ l, c.Prime) :
     0 < l.prod := by
   induction l with
@@ -938,23 +904,6 @@ theorem divisor_form {n K b : Nat} {slots : List Nat}
           rw [if_neg hnot,Nat.factorization_eq_zero_of_not_dvd hqn]
       · have hnot : q ∉ C := fun hc => hq (hCpr q hc)
         rw [if_neg hnot,Nat.factorization_eq_zero_of_not_prime _ hq]
-
-theorem candidate_of_dvd {K b lo hi p : Nat} {slots : List Nat}
-    (hnd : slots.Nodup) (hs : ∀ c ∈ slots, c.Prime ∧ 7 ≤ c)
-    (heven : 2 ∣ p+1) (hlo : lo < p) (hhi : p ≤ hi)
-    (hdvd : p+1 ∣ 2^K*5^b*slots.prod) :
-    p ∈ candidates K b lo hi slots := by
-  obtain ⟨k,j,hk,hkK,hj,hf⟩ := divisor_form (by omega : p+1 ≠ 0) heven hnd hs hdvd
-  exact candidate_of_form (fun c => decide (c ∣ p+1))
-    (fun c hc => (hs c hc).1.pos) hk hkK hj hlo hhi hf
-
-theorem candidate_of_prime_dvd {K b lo hi p : Nat} {slots : List Nat}
-    (hnd : slots.Nodup) (hs : ∀ c ∈ slots, c.Prime ∧ 7 ≤ c)
-    (hp : p.Prime) (hp5 : 7 ≤ p) (hlo : lo < p) (hhi : p ≤ hi)
-    (hdvd : p+1 ∣ 2^K*5^b*slots.prod) :
-    p ∈ candidates K b lo hi slots := by
-  have hodd := Nat.odd_iff.mp (hp.odd_of_ne_two (by omega))
-  exact candidate_of_dvd hnd hs (Nat.dvd_of_mod_eq_zero (by omega)) hlo hhi hdvd
 
 theorem window_complete {K lo hi z e p : ℕ} (hz : 0<z) (hf : e<K)
     (he : p+1=z*2^e) (hlo : lo<p) (hhi : p≤hi) :
@@ -1063,22 +1012,6 @@ theorem divisorReject_sound {p a : Nat} (h : divisorReject p a = true) : ¬ p.Pr
 def fermatReject (fuel p a : Nat) : Bool :=
   decide (1<a ∧ a<p ∧ p-1<2^fuel) && !(modPow p a fuel (p-1) == 1)
 
-theorem fermatReject_sound {fuel p a : Nat} (h : fermatReject fuel p a = true) :
-    ¬ p.Prime := by
-  intro hp
-  unfold fermatReject at h
-  obtain ⟨hguard,hbad⟩ := (Bool.and_eq_true_eq_eq_true_and_eq_true _ _).mp h
-  obtain ⟨ha,hap,hfuel⟩ := decide_eq_true_eq.mp hguard
-  have hn : ¬ p ∣ a := fun hd => by
-    have hle := Nat.le_of_dvd (by omega : 0<a) hd
-    omega
-  have hc : a.Coprime p := ((hp.coprime_iff_not_dvd).mpr hn).symm
-  have hf := Nat.ModEq.pow_card_sub_one_eq_one hp hc
-  change a^(p-1)%p = 1%p at hf
-  have hmod : modPow p a fuel (p-1) = 1 := by
-    rw [modPow_correct _ _ _ _ hp.pos hfuel,hf,Nat.mod_eq_of_lt hp.one_lt]
-  simp [hmod] at hbad
-
 def fermatBases : List Nat := [2,3,5,7,11,13,17,19,23,29,31,37]
 
 theorem poolReject_sound {p : ℕ} (h : poolReject p = true) : ¬p.Prime := by
@@ -1104,14 +1037,6 @@ theorem trialReject_sound {p : Nat} (h : trialReject p = true) : ¬ p.Prime := b
   obtain ⟨a,_,ha⟩ := List.any_eq_true.mp h
   exact divisorReject_sound ha
 
-theorem autoReject_sound {fuel p : Nat} (h : autoReject fuel p = true) : ¬ p.Prime := by
-  simp only [autoReject, Bool.or_eq_true] at h
-  rcases h with h | (h | h)
-  · exact preReject_sound h
-  · exact trialReject_sound h
-  · obtain ⟨a,_,ha⟩ := List.any_eq_true.mp h
-    exact fermatReject_sound ha
-
 structure Witness where
   p : Nat
   fermat : Bool
@@ -1121,28 +1046,10 @@ structure Witness where
 def witnessOK (fuel p : Nat) (w : Witness) : Bool :=
   (p == w.p) && (if w.fermat then fermatReject fuel p w.a else divisorReject p w.a)
 
-theorem witnessOK_sound {fuel p : Nat} {w : Witness} (h : witnessOK fuel p w = true) :
-    ¬ p.Prime := by
-  unfold witnessOK at h
-  have hr := ((Bool.and_eq_true_eq_eq_true_and_eq_true _ _).mp h).2
-  change (if w.fermat then fermatReject fuel p w.a else divisorReject p w.a) = true at hr
-  split at hr
-  · exact fermatReject_sound hr
-  · exact divisorReject_sound hr
-
 def lookupReject (fuel : Nat) (lookup : Nat → Option Witness) (p : Nat) : Bool :=
   match lookup p with
   | none => false
   | some w => witnessOK fuel p w
-
-theorem lookupReject_sound {fuel p : Nat} {lookup : Nat → Option Witness}
-    (h : lookupReject fuel lookup p = true) : ¬ p.Prime := by
-  unfold lookupReject at h
-  cases he : lookup p with
-  | none => simp [he] at h
-  | some w =>
-    rw [he] at h
-    exact witnessOK_sound h
 
 def cover (ps : List Nat) (skip reject : Nat → Bool) (edges : List Nat) : Bool :=
   ps.all fun p => edges.contains p || skip p || reject p
@@ -1359,28 +1266,6 @@ private theorem fold_den (l : List Nat) (f : Nat → Frac) (a : Frac)
     · intro q hq
       exact hf q (by simp [hq])
 
-private theorem mt_den (x : Nat) : 0 < (mt x).d := by
-  unfold mt
-  apply fold_den
-  · decide
-  · intro p hp
-    have hp2 := mValues_ge p hp
-    split
-    · change 0 < p-1
-      omega
-    · decide
-
-private theorem cap_den {s : St} {x : Nat} (hx : 3 ≤ x) (hd : 0 < s.w.d) :
-    0 < (cap s x).d := by
-  unfold cap
-  apply fold_den
-  · change 0 < (s.w.d * (mt x).d) * (x+1-1)^s.b
-    exact Nat.mul_pos (Nat.mul_pos hd (mt_den x)) (pow_pos (by omega) _)
-  · intro p hp
-    change 0 < max (x+1) (2*p-1)-1
-    have := le_max_left (x+1) (2*p-1)
-    omega
-
 private def MB (x p : Nat) : ℚ := if x < p then BW p else 1
 
 private theorem mb_ge (x : Nat) {p : Nat} (hp : 2 ≤ p) : 1 ≤ MB x p := by
@@ -1449,19 +1334,6 @@ theorem mersenne_large (x : Nat) (R : Finset Nat)
     (Finset.prod_nonneg (fun p hpq => (bw_pos (hp p (hQ hpq)).two_le).le))
     (Finset.prod_nonneg (fun p hpm => (le_trans (by norm_num) (mb_ge x (mValues_ge p (List.mem_toFinset.mp hpm))))))
 
-private theorem cap_val {s : St} {x : Nat} (hx : 3 ≤ x) (hn : s.slots.Nodup) :
-    (cap s x).val = s.w.val * (mt x).val * BW (x+1)^s.b *
-      ∏ c ∈ s.slots.toFinset, BW (max (x+1) (2*c-1)) := by
-  unfold cap
-  rw [fold_val, val_mul, val_mul, val_pow, val_b (by omega)]
-  rw [List.prod_toFinset _ hn]
-  have hmap : s.slots.map (fun p => (bWeight (max (x+1) (2*p-1))).val) =
-      s.slots.map (fun p => BW (max (x+1) (2*p-1))) := by
-    apply List.map_congr_left
-    intro p hp
-    exact val_b (by have := le_max_left (x+1) (2*p-1); omega)
-  rw [hmap]
-
 private theorem weight_prod_ge (T : Finset Nat) : 1 ≤ ∏ p ∈ T, AW p := by
   exact Finset.one_le_prod (fun p hp => aw_ge p)
 
@@ -1473,178 +1345,11 @@ private theorem budget_sum {s : St} {T : Finset Nat} (h : Valid cfg s T) :
     Nat.factorization_prod_apply (fun p _ => by omega)] at hb
   omega
 
-private theorem budget_card {s : St} {T R : Finset Nat} (h : Valid cfg s T)
-    (hR : R ⊆ T) (h3 : ∀ p ∈ R, 5 ∣ p+1) : R.card ≤ s.b := by
-  calc
-    R.card = ∑ p ∈ R, (1 : Nat) := by simp
-    _ ≤ ∑ p ∈ R, (p+1).factorization 5 :=
-      Finset.sum_le_sum (fun p hp => Nat.prime_five.factorization_pos_of_dvd (by omega) (h3 p hp))
-    _ ≤ ∑ p ∈ T, (p+1).factorization 5 :=
-      Finset.sum_le_sum_of_subset_of_nonneg hR (fun _ _ _ => Nat.zero_le _)
-    _ ≤ s.b := budget_sum h
-
 private theorem child_lt {p c : Nat} (hp : p.Prime) (hp2 : p ≠ 2)
     (hc : c.Prime) (hc2 : c ≠ 2) (hd : c ∣ p+1) : c < p := by
   have hh := two_mul_le hc hc2 hp hp2 hd
   have hc' := hc.two_le
   omega
-
-theorem sharp_sound {s : St} {T : Finset Nat} (h : Valid cfg s T)
-    {x : Nat} (hx : s.last ≤ x) (hTx : ∀ p ∈ T, x < p) :
-    s.w.val * (∏ p ∈ T, AW p) ≤ (cap s x).val := by
-  classical
-  have hx3 : 3 ≤ x := h.last_ge.trans hx
-  let O := s.slots.toFinset
-  have hO : ∀ p ∈ O, p.Prime ∧ 7 ≤ p := by
-    intro p hp
-    have h' := h.slots_prime p (List.mem_toFinset.mp hp)
-    exact ⟨h'.1,h'.2.1⟩
-  have hdis : Disjoint O T := Finset.disjoint_left.mpr (fun p hp hpt => by
-    rcases (h.slots_prime p (List.mem_toFinset.mp hp)).2.2 with hm | hm
-    · exact (not_lt_of_ge (hm.trans hx)) (hTx p hpt)
-    · exact h.excluded p hpt hm)
-  have hnot : ∀ p ∈ T, p ∉ O := fun p hp ho => Finset.disjoint_left.mp hdis ho hp
-  obtain ⟨g,hg⟩ := exists_child ({5} : Finset Nat)
-  let f : Nat → Nat := fun p => if p ∈ O then 1 else g p
-  let β : Nat → ℚ := fun p => if p ∈ O then AW p * BW (max (x+1) (2*p-1)) else BW p
-  have hmem : ∀ p ∈ O ∪ T, 7 ≤ p := by
-    intro p hp
-    rcases Finset.mem_union.mp hp with hp | hp
-    · exact (hO p hp).2
-    · exact (h.future_prime p hp).2.1
-  have hone : 1 ∉ O ∪ T := fun hh => by have := hmem 1 hh; omega
-  have hf : ∀ p ∈ T, f p = g p := fun p hp => if_neg (hnot p hp)
-  have hchild : ∀ p ∈ T, g p ≠ 1 → g p ∈ O ∪ T := by
-    intro p hp hne
-    obtain ⟨hpr,h2,h3⟩ := (hg p).2.2.1 hne
-    exact h.children p hp _ hpr h2 (by simpa using h3) (hg p).1
-  have hβ : ∀ p ∈ O ∪ T, AW p ≤ β p := by
-    intro p hp
-    by_cases ho : p ∈ O
-    · change AW p ≤ if p ∈ O then AW p * BW (max (x+1) (2*p-1)) else BW p
-      rw [if_pos ho]
-      have hb := bw_ge (p := max (x+1) (2*p-1)) (by have := le_max_left (x+1) (2*p-1); omega)
-      nlinarith [mul_nonneg (aw_pos p).le (sub_nonneg.mpr hb)]
-    · simpa [β,ho,AW,BW] using (one_add_le_B (p := p) (by have := hmem p hp; omega))
-  have hpath := path_bound f β (O ∪ T).card (O ∪ T) rfl
-    (fun p hp => by have := hmem p hp; omega)
-    (fun p hp hfp => by
-      have ho : p ∉ O := by
-        intro ho
-        exact hone (by simpa [f,ho] using hfp)
-      have ht := (Finset.mem_union.mp hp).resolve_left ho
-      have hne : g p ≠ 1 := fun he => hone (by simpa [f,ho,he] using hfp)
-      obtain ⟨hc,hc2,_⟩ := (hg p).2.2.1 hne
-      rw [hf p ht]
-      exact child_lt (h.future_prime p ht).1 (by have := hmem p hp; omega) hc hc2 (hg p).1)
-    (fun p hp p' hp' hfp he => by
-      have ho : p ∉ O := by
-        intro ho
-        exact hone (by simpa [f,ho] using hfp)
-      have ho' : p' ∉ O := by
-        intro ho'
-        have hfp' : f p' ∈ O ∪ T := he ▸ hfp
-        exact hone (by simpa [f,ho'] using hfp')
-      have ht := (Finset.mem_union.mp hp).resolve_left ho
-      have ht' := (Finset.mem_union.mp hp').resolve_left ho'
-      have hne : g p ≠ 1 := fun hh => hone (by simpa [f,ho,hh] using hfp)
-      obtain ⟨hc,hc2,hc3⟩ := (hg p).2.2.1 hne
-      have he' : g p = g p' := by simpa [f,ho,ho'] using he
-      exact h.unique_supply p ht p' ht' _ hc hc2 (by simpa using hc3) (hg p).1 (by rw [he']; exact (hg p').1))
-    (fun p hp => hβ p hp)
-    (fun p hp hfp => by
-      have ho : p ∉ O := by
-        intro ho
-        exact hone (by simpa [f,ho] using hfp)
-      have ht := (Finset.mem_union.mp hp).resolve_left ho
-      have hne : g p ≠ 1 := fun hh => hone (by simpa [f,ho,hh] using hfp)
-      obtain ⟨hc,hc2,_⟩ := (hg p).2.2.1 hne
-      have hd := two_mul_le hc hc2 (h.future_prime p ht).1 (by have := hmem p hp; omega) (hg p).1
-      rw [hf p ht]
-      change AW (g p) * β p ≤ β (g p)
-      rw [show β p = BW p from if_neg ho]
-      by_cases hco : g p ∈ O
-      · rw [show β (g p) = AW (g p) * BW (max (x+1) (2*g p-1)) from if_pos hco]
-        have hmax : max (x+1) (2*g p-1) ≤ p := max_le (by have := hTx p ht; omega) (by omega)
-        exact mul_le_mul_of_nonneg_left (B_anti (by have := le_max_left (x+1) (2*g p-1); omega) hmax) (aw_pos _).le
-      · rw [show β (g p) = BW (g p) from if_neg hco]
-        exact B_step hc.two_le hd)
-  let R := T.filter (fun p => g p = 1)
-  have hroot : (O ∪ T).filter (fun p => f p ∉ O ∪ T) = O ∪ R := by
-    ext p
-    constructor
-    · intro hp
-      obtain ⟨hp,hn⟩ := Finset.mem_filter.mp hp
-      apply Finset.mem_union.mpr
-      rcases Finset.mem_union.mp hp with ho | ht
-      · exact Or.inl ho
-      · right
-        apply Finset.mem_filter.mpr
-        refine ⟨ht,?_⟩
-        by_contra he
-        exact hn (by rw [hf p ht]; exact hchild p ht he)
-    · intro hp
-      apply Finset.mem_filter.mpr
-      rcases Finset.mem_union.mp hp with ho | hr
-      · exact ⟨Finset.mem_union.mpr (Or.inl ho),by simpa [f,ho] using hone⟩
-      · obtain ⟨ht,hg1⟩ := Finset.mem_filter.mp hr
-        exact ⟨Finset.mem_union.mpr (Or.inr ht),by rw [hf p ht,hg1]; exact hone⟩
-  have hR : R ⊆ T := Finset.filter_subset _ _
-  have hdisR : Disjoint O R := Finset.disjoint_left.mpr (fun p hp hr =>
-    Finset.disjoint_left.mp hdis hp (hR hr))
-  have hBO : (∏ p ∈ O, β p) =
-      (∏ p ∈ O, AW p) * ∏ p ∈ O, BW (max (x+1) (2*p-1)) := by
-    rw [← Finset.prod_mul_distrib]
-    exact Finset.prod_congr rfl (fun p hp => if_pos hp)
-  have hBR : (∏ p ∈ R, β p) = ∏ p ∈ R, BW p := by
-    exact Finset.prod_congr rfl (fun p hp => if_neg (hnot p (hR hp)))
-  change (∏ p ∈ O ∪ T, AW p) ≤ ∏ p ∈ (O ∪ T).filter (fun p => f p ∉ O ∪ T), β p at hpath
-  rw [hroot, Finset.prod_union hdis, Finset.prod_union hdisR, hBO,hBR] at hpath
-  have hOpos : 0 < ∏ p ∈ O, AW p := Finset.prod_pos (fun p _ => aw_pos p)
-  have hTbound : (∏ p ∈ T, AW p) ≤
-      (∏ p ∈ O, BW (max (x+1) (2*p-1))) * ∏ p ∈ R, BW p := by
-    apply le_of_mul_le_mul_left _ hOpos
-    rwa [← mul_assoc]
-  let R3 := R.filter (fun p => 5 ∣ p+1)
-  let RM := R.filter (fun p => ¬ 5 ∣ p+1)
-  have hR3 : R3 ⊆ T := (Finset.filter_subset _ _).trans hR
-  have hRM : RM ⊆ T := (Finset.filter_subset _ _).trans hR
-  have hb3 : (∏ p ∈ R3, BW p) ≤ BW (x+1)^s.b := by
-    apply prod_le_pow_of_card (bw_ge (by omega))
-    · intro p hp
-      have hpx := hTx p (hR3 hp)
-      exact ⟨(bw_pos (by omega)).le, B_anti (by omega) (by omega)⟩
-    · exact budget_card h hR3 (fun p hp => (Finset.mem_filter.mp hp).2)
-  have hbM : (∏ p ∈ RM, BW p) ≤ (mt x).val := by
-    have hmer : ∀ p ∈ RM, ∃ k, p+1 = 2^k := by
-      intro p hp
-      have hr := (Finset.mem_filter.mp hp).1
-      have hg1 := (Finset.mem_filter.mp hr).2
-      have h3 := (Finset.mem_filter.mp hp).2
-      have hno : ∀ c : Nat, c.Prime → c ≠ 2 → ¬ c ∣ p+1 := by
-        intro c hc hc2 hd
-        have h' := (hg p).2.1 hg1 c hc hc2 hd
-        have : c = 5 := by simpa using h'
-        exact h3 (this ▸ hd)
-      exact two_pow_of_no_odd_prime hno
-    exact mersenne_large x RM (fun p hp => (h.future_prime p (hRM hp)).1)
-      hmer (fun p hp => hTx p (hRM hp))
-  have hsplit : (∏ p ∈ R, BW p) =
-      (∏ p ∈ R3, BW p) * ∏ p ∈ RM, BW p :=
-    (Finset.prod_filter_mul_prod_filter_not R (fun p => 5 ∣ p+1) BW).symm
-  have hRMnonneg : 0 ≤ ∏ p ∈ RM, BW p :=
-    Finset.prod_nonneg (fun p hp => (bw_pos (by have := hTx p (hRM hp); omega)).le)
-  have hRcap : (∏ p ∈ R, BW p) ≤ BW (x+1)^s.b * (mt x).val := by
-    rw [hsplit]
-    exact mul_le_mul hb3 hbM hRMnonneg (pow_nonneg (bw_pos (by omega)).le _)
-  have hslotnonneg : 0 ≤ ∏ p ∈ O, BW (max (x+1) (2*p-1)) :=
-    Finset.prod_nonneg (fun p _ => (bw_pos (by have := le_max_left (x+1) (2*p-1); omega)).le)
-  have hfinal := mul_le_mul_of_nonneg_left (hTbound.trans
-    (mul_le_mul_of_nonneg_left hRcap hslotnonneg)) (val_pos h.weight_pos.1 h.weight_pos.2).le
-  rw [cap_val hx3 h.slots_nodup]
-  calc
-    _ ≤ s.w.val * ((∏ p ∈ O, BW (max (x + 1) (2 * p - 1))) * (BW (x + 1) ^ s.b * (mt x).val)) := hfinal
-    _ = _ := by ring
 
 private theorem prime_list_pos (l : List Nat) (hl : ∀ c ∈ l, c.Prime) :
     0 < l.prod := by
@@ -1836,82 +1541,6 @@ private theorem advance {s : St} {T : Finset Nat} (h : Valid cfg s T)
     rw [hweight]
     exact h.weight_hi
 
-theorem rulesViable (cfg : Cfg) : Rules cfg (Viable cfg) := by
-  classical
-  constructor
-  · intro s hck hv
-    obtain ⟨T,h⟩ := hv
-    simp only [checkPrune, Bool.and_eq_true, decide_eq_true_eq, and_assoc] at hck
-    have hlt := (ltL_iff (cfg := cfg) (cap_den h.last_ge h.weight_pos.2)).mp hck.2.2.2.2
-    have hcap := sharp_sound h (le_refl _) (fun p hp => (h.future_prime p hp).2.2)
-    exact (not_lt_of_ge (h.weight_lo.trans hcap)) hlt
-  · intro s lo hi es hck hclosed hv
-    obtain ⟨T,h⟩ := hv
-    simp only [checkBranch, Bool.and_eq_true, decide_eq_true_eq, and_assoc] at hck
-    rcases hck with ⟨hx,hd,hn,hlo,hhi,hhiK,hw,hloCheck,hhiCheck,hcand,hshape⟩
-    have hwlt := (ltL_iff (cfg := cfg) h.weight_pos.2).mp hw
-    have hT : T.Nonempty := by
-      by_contra hne
-      have hzero : T = ∅ := Finset.not_nonempty_iff_eq_empty.mp hne
-      have hWL := h.weight_lo
-      rw [hzero, Finset.prod_empty, mul_one] at hWL
-      exact (not_lt_of_ge hWL) hwlt
-    let p := T.min' hT
-    have hp : p ∈ T := Finset.min'_mem T hT
-    have hmin : ∀ r ∈ T, p ≤ r := fun r hr => Finset.min'_le T r hr
-    obtain ⟨hppPrime,hpp5,hppLast⟩ := h.future_prime p hp
-    have hwpos := val_pos h.weight_pos.1 h.weight_pos.2
-    have hweight : s.w.val * AW p ≤ s.w.val * ∏ r ∈ T, AW r := by
-      rw [← Finset.mul_prod_erase T AW hp]
-      apply mul_le_mul_of_nonneg_left _ hwpos.le
-      have hh := weight_prod_ge (T.erase p)
-      nlinarith [mul_nonneg (aw_pos p).le (sub_nonneg.mpr hh)]
-    have hltU : s.w.val * AW p < cfg.upper.val := hweight.trans_lt h.weight_hi
-    have hplo : lo < p := by
-      rcases (Bool.or_eq_true_eq_eq_true_or_eq_true _ _).mp hloCheck with he | he
-      · have he' : lo = s.last := by simpa using he
-        omega
-      · have hnlt : ltU cfg (s.w.mul (aWeight lo)) ≠ true := by
-          intro hh
-          simp [hh] at he
-        have hlo0 : 0 < lo := by omega
-        have hloDen : 0 < (s.w.mul (aWeight lo)).d :=
-          Nat.mul_pos h.weight_pos.2 hlo0
-        have hge : cfg.upper.val ≤ s.w.val * AW lo := by
-          by_contra! hlt
-          apply hnlt
-          apply (ltU_iff (cfg := cfg) hloDen).mpr
-          rw [val_mul,val_a hlo0]
-          exact hlt
-        by_contra! hple
-        have hl := mul_le_mul_of_nonneg_left (aw_anti (by omega : 0 < p) hple) hwpos.le
-        exact (not_lt_of_ge (hge.trans hl)) hltU
-    have hphi : p ≤ hi := by
-      by_contra! hlt
-      have hcap := sharp_sound h hhi (fun r hr => lt_of_lt_of_le hlt (hmin r hr))
-      have hlt' := (ltL_iff (cfg := cfg) (cap_den (by omega : 3 ≤ hi) h.weight_pos.2)).mp hhiCheck
-      exact (not_lt_of_ge (h.weight_lo.trans hcap)) hlt'
-    have hdiv := least_dvd h hp hmin (by omega : p+1 ≤ 2^cfg.K)
-    have hraw : p ∈ cand cfg s lo hi :=
-      FiveEvent.bounded_candidate_of_prime_dvd h.slots_nodup
-        (fun c hc => ⟨(h.slots_prime c hc).1,(h.slots_prime c hc).2.1⟩)
-        hppPrime hpp5 hplo hphi hdiv
-    have hdpos : 0 < (s.w.mul (aWeight p)).d :=
-      Nat.mul_pos h.weight_pos.2 (by omega : 0 < p)
-    have hpass : ltU cfg (s.w.mul (aWeight p)) = true := by
-      apply (ltU_iff (cfg := cfg) hdpos).mpr
-      rw [val_mul,val_a (by omega)]
-      exact hltU
-    have hskip : skip cfg s p = false := by
-      simp [skip,h.excluded p hp,hpass]
-    have hpcand : p ∈ es.map Edge.p :=
-      FiveEvent.cover_prime hcand hraw hppPrime hskip
-        (fun q hq => FiveEvent.autoReject_sound hq)
-    obtain ⟨e,he,hep⟩ := List.mem_map.mp hpcand
-    have hp' : e.p ∈ T := by rw [hep]; exact hp
-    have hm' : ∀ r ∈ T, e.p ≤ r := fun r hr => by rw [hep]; exact hmin r hr
-    exact hclosed e he ⟨T.erase e.p, advance h hp' hm' ((List.all_eq_true.mp hshape) e he)⟩
-
 def checkWindow (reject : Nat → Bool) (cfg : Cfg) (s : St) (lo hi : Nat) (es : List Edge) : Bool :=
   decide (3 ≤ s.last ∧ 0 < s.w.d ∧ 0 < s.w.n ∧
     s.last ≤ lo ∧ s.last ≤ hi ∧ hi+1 ≤ 2^cfg.K) &&
@@ -2023,49 +1652,6 @@ def check (cfg : Cfg) : List Step → List St → List St → Bool
   | .node lo hi es::rest, refs, s::ss =>
     checkBranch cfg s lo hi es &&
       check cfg rest refs (es.map (next s) ++ ss)
-
-theorem check_sound {cfg : Cfg} {V : St → Prop} (r : Rules cfg V)
-    (steps : List Step) (refs goals : List St)
-    (h : check cfg steps refs goals = true)
-    (hr : Closed V refs) : Closed V goals := by
-  induction steps generalizing refs goals with
-  | nil =>
-    have he : refs=[] ∧ goals=[] := decide_eq_true_eq.mp h
-    rw [he.2]
-    exact closed_nil _
-  | cons step rest ih =>
-    cases goals with
-    | nil => simp [check] at h
-    | cons s ss =>
-      cases step with
-      | ref =>
-        cases refs with
-        | nil => simp [check] at h
-        | cons t ts =>
-          by_cases he : s=t
-          · have hrest : check cfg rest ts ss = true := by
-              simpa [check,he] using h
-            have ht : ¬ V t := hr t (by simp)
-            have hts : Closed V ts := fun q hq => hr q (List.mem_cons_of_mem _ hq)
-            exact closed_cons (he.symm ▸ ht) (ih ts ss hrest hts)
-          · simp [check,he] at h
-      | node lo hi es =>
-        have hboth : (checkBranch cfg s lo hi es &&
-            check cfg rest refs (es.map (next s) ++ ss)) = true := h
-        obtain ⟨hb,hrest⟩ := (Bool.and_eq_true_eq_eq_true_and_eq_true _ _).mp hboth
-        have hall := ih refs (es.map (next s) ++ ss) hrest hr
-        have hchildren : ∀ e ∈ es, ¬ V (next s e) := by
-          intro e he
-          exact hall (next s e) (List.mem_append.mpr
-            (Or.inl (List.mem_map.mpr ⟨e,he,rfl⟩)))
-        have htail : Closed V ss := fun q hq =>
-          hall q (List.mem_append.mpr (Or.inr hq))
-        exact closed_cons (r.branch s lo hi es hb hchildren) htail
-
-theorem close_chunk (cfg : Cfg) (root : St) (steps : List Step) (refs : List St)
-    (h : check cfg steps refs [root] = true)
-    (hr : Closed (Viable cfg) refs) : ¬ Viable cfg root :=
-  check_sound (rulesViable cfg) steps refs [root] h hr root (by simp)
 
 end FivePreorder
 
@@ -3318,11 +2904,6 @@ theorem floor_bounds (r : ℕ) (rs : List ℕ) {x H : ℕ} (hH : x≤H) :
 
 theorem slot_eq (x H b r : ℕ) (rs : List ℕ) : slotPrice x H b r rs = withPairs x H b r rs
     (withFive x H (b+1) r (bWeight (capFloor x H r rs))) := rfl
-
-theorem pairs_den {x H b r : ℕ} {rs : List ℕ} {v : Frac} (hv : 0<v.d) : 0<(withPairs x H b r rs v).d := by
-  induction rs generalizing v with
-  | nil => exact hv
-  | cons c cs ih => simp only [withPairs]; split <;> first | exact hv | exact ih (five_den hv)
 
 theorem pairs_mono {x H b r : ℕ} {rs : List ℕ} {v : Frac} (hv : 0<v.d) : v.val≤(withPairs x H b r rs v).val := by
   induction rs generalizing v with

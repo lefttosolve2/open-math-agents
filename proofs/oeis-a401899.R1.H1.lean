@@ -337,31 +337,6 @@ theorem det_zero {ι : Type*} [Fintype ι] [DecidableEq ι] (M : Matrix ι ι K)
     refine ⟨v.val,(fun h => hv (Subtype.ext h)),?_⟩
     rw [Matrix.sub_mulVec,Matrix.smul_mulVec,Matrix.one_mulVec,(mem_eig _ _ _).mp v.prop,sub_self]
 
-theorem complex_twist (T : Mat ℝ) (ht : T.det=1) :
-    let M := T.map (algebraMap ℝ ℂ)
-    finrank ℂ (Module.End.eigenspace M.mulVecLin Complex.I) ≤ 1 ∧
-    (0 < finrank ℂ (Module.End.eigenspace M.mulVecLin Complex.I) ↔ T.trace=0) := by
-  let M := T.map (algebraMap ℝ ℂ)
-  change finrank ℂ (Module.End.eigenspace M.mulVecLin Complex.I) ≤ 1 ∧
-    (0 < finrank ℂ (Module.End.eigenspace M.mulVecLin Complex.I) ↔ T.trace=0)
-  have hm : M.det = 1 := by simpa [M] using ((algebraMap ℝ ℂ).map_det T).symm.trans (by rw [ht,map_one])
-  constructor
-  · have h := dim_le M Complex.I
-    have hn : M ≠ Complex.I • 1 := by
-      intro he
-      rw [he,Matrix.det_smul] at hm
-      norm_num [Complex.I_sq] at hm
-    have h' := (dim_two M Complex.I).not.mpr hn
-    omega
-  · rw [←det_zero]
-    have he : (M - Complex.I • 1).det = -(Complex.I * (T.trace : ℂ)) := by
-      have hh := congrArg (algebraMap ℝ ℂ) ht
-      simp [Matrix.det_fin_two] at hh
-      simp [Matrix.det_fin_two,Matrix.trace_fin_two,M,Matrix.map_apply]
-      linear_combination hh + Complex.I_sq
-    rw [he,neg_eq_zero,mul_eq_zero]
-    simp
-
 end FibcycleFixedRank
 
 namespace FibcycleSpectralCount
@@ -432,19 +407,6 @@ theorem in_range (hA : A.IsHermitian) (r : ℝ) :
   rw [←count hA,Finset.card_pos]
   simp [Finset.Nonempty,Set.mem_range]
 
-theorem simple_count (hA : A.IsHermitian) (h : ∀ r : ℝ, finrank K (Module.End.eigenspace A.mulVecLin (r:K)) ≤ 1) :
-    (Set.range (levels hA)).ncard = n := by
-  classical
-  apply (Set.ncard_range_of_injective ?_).trans (Nat.card_fin n)
-  intro i j he
-  by_contra ne
-  have hi : i ∈ univ.filter (fun k => levels hA k = levels hA i) := by simp
-  have hj : j ∈ univ.filter (fun k => levels hA k = levels hA i) := by simp [he]
-  have b := Finset.one_lt_card.mpr ⟨i,hi,j,hj,ne⟩
-  rw [count] at b
-  have a := h (levels hA i)
-  omega
-
 end FibcycleEigenCount
 
 namespace FibcycleSpectrum
@@ -483,22 +445,6 @@ theorem forward_real (n : ℕ) (r : ℝ) : forward (step weight r) n = raw n r :
     rcases letter j with h | h <;> norm_num [step,edge,weight,h]
   rw [e,forward_as_product]; rfl
 
-theorem forward_complex (n : ℕ) (r : ℝ) :
-    forward (step weight (r:ℂ)) n = (raw n r).map (algebraMap ℝ ℂ) := by
-  rw [←forward_real]
-  induction n with
-  | zero => simp [forward]
-  | succ n ih =>
-    rw [forward,forward,Matrix.map_mul,ih]
-    congr 1
-    ext i j; fin_cases i <;> fin_cases j <;> simp [step,Matrix.map_apply]
-
-theorem det_raw (n : ℕ) (r : ℝ) : (raw n r).det = 1 := by
-  rw [←forward_real]
-  induction n with
-  | zero => simp [forward]
-  | succ n ih => rw [forward,Matrix.det_mul,ih]; simp [step,Matrix.det_fin_two]
-
 theorem operator_one (N : ℕ) : operator N (1:ℝ) weight = OMA.S_oeis_a401899.lap (N+1) := by
   have e : (phase (N:=N) (1:ℝ)) = (fun _ => 1) := by funext k; simp [phase]
   rw [operator,e]
@@ -532,27 +478,6 @@ theorem periodic_count (n : ℕ) (hn : 3 ≤ n) : a n + {r : ℝ | raw n r = 1}.
     change {r : ℝ | (L-r • 1).det=0}.ncard + _ = _
     rw [support,doubles]
     simpa using FibcycleSpectralCount.count_double f bound
-
-theorem twisted_count (n : ℕ) (hn : 3 ≤ n) : {r : ℝ | (raw n r).trace=0}.ncard = n := by
-  classical
-  cases n with
-  | zero => omega
-  | succ N =>
-    let L := operator N Complex.I weight
-    have hL : L.IsHermitian := FibcycleOperator.hermitian _ _ _
-    have unitI : Complex.I * star Complex.I = 1 := by simp
-    have dim (r : ℝ) : finrank ℂ (End.eigenspace L.mulVecLin (r:ℂ)) =
-        finrank ℂ (End.eigenspace ((raw (N+1) r).map (algebraMap ℝ ℂ)).mulVecLin Complex.I) := by
-      have h := rank_eq (N:=N) (r:ℂ) unitI (w:=weight) nonzero
-      rwa [forward_complex] at h
-    have small (r : ℝ) : finrank ℂ (End.eigenspace L.mulVecLin (r:ℂ)) ≤ 1 := by
-      rw [dim]; exact (FibcycleFixedRank.complex_twist _ (det_raw (N+1) r)).1
-    have equal : {r : ℝ | (raw (N+1) r).trace=0} = Set.range (FibcycleEigenCount.levels hL) := by
-      ext r
-      have p := (FibcycleFixedRank.complex_twist _ (det_raw (N+1) r)).2.symm
-      have q := (congrArg (fun t : ℕ => 0 < t) (dim r).symm).to_iff
-      exact (p.trans q).trans (FibcycleEigenCount.in_range hL r).symm
-    rw [equal]; exact FibcycleEigenCount.simple_count hL small
 
 end FibcycleSpectrum
 
@@ -703,22 +628,6 @@ theorem pair_noncommute {r : ℝ} (hr : r ≠ 0) (m : ℕ) : ¬ Commute (pair r 
       (pair r m).1 * ((pair r m).2 * (pair r m).1) at h
     exact (mul_right_cancel (by simpa only [← mul_assoc] using h)).symm
 
-theorem substituted_rigidity {r : ℝ} (hr : r ≠ 0) (m : ℕ) :
-    let x := (pair r m).1
-    let y := (pair r m).2
-    let q := x*y
-    (x*q)^2 * (q*x)^2 = 1 ↔ tr (x*q) = 0 := by
-  let x := (pair r m).1
-  let y := (pair r m).2
-  apply block_rigidity
-  · intro h
-    apply pair_noncommute hr m
-    change x * (x*y) = (x*y) * x at h
-    exact mul_left_cancel (by simpa only [mul_assoc] using h)
-  · have h := (pair_good r m).2.2
-    rw [tr_swap y x] at h
-    exact h.symm
-
 end
 end FibcycleTransfer
 
@@ -799,14 +708,6 @@ theorem block_len (m : ℕ) : ((iter m [0]) ++ (iter m [1,0])).length = Nat.fib 
   rw [iter_fibStr, fibStr_len]
   congr 1; omega
 
-theorem listed_word (m : ℕ) :
-    (List.range (4*Nat.fib (m+4))).map fibWord = four (iter m [0]) (iter m [1,0]) := by
-  have h := read_prefix (four_prefix m)
-  have hl := block_len m
-  have len : (four (iter m [0]) (iter m [1,0])).length = 4*Nat.fib (m+4) := by
-    simp only [four, List.length_append] at *; omega
-  rwa [len] at h
-
 end FibcycleWords
 
 namespace FibcycleStructure
@@ -836,95 +737,14 @@ theorem iter_succ_right (m : ℕ) (w : List ℕ) : iter (m+1) w = iter m (substL
   | zero => rfl
   | succ m h => exact congrArg substLetters h
 
-theorem word_iter (r : ℝ) (m : ℕ) (w : List ℕ) :
-    wordMat (edge 1 r) (edge (1/2) r) (iter m w) = wordMat (pair r m).1 (pair r m).2 w := by
-  induction m generalizing w with
-  | zero => rfl
-  | succ m h => rw [iter_succ_right, h, word_sub]; rfl
-
 def raw (n : ℕ) (r : ℝ) : Mat := ((List.range n).map fun j =>
   let s : ℝ := if fibWord j = 0 then 1 else 1/2
   (!![1-s*r, s; -r, 1] : Mat)).reverse.prod
-
-theorem raw_words (n : ℕ) (r : ℝ) :
-    raw n r = (wordMat (edge 1 r) (edge (1/2) r) ((List.range n).map fibWord)).val := by
-  have more (u : List ℕ) : (wordMat (edge 1 r) (edge (1/2) r) (u.map fibWord)).val =
-      (u.map fun j => let s : ℝ := if fibWord j=0 then 1 else 1/2
-                      (!![1-s*r, s; -r, 1] : Mat)).reverse.prod := by
-    induction u with
-    | nil => rfl
-    | cons c w h =>
-      rw [List.map_cons, word_cons, val_mul, h]
-      by_cases hc : fibWord c=0 <;> simp [hc, edge]
-  exact (more (List.range n)).symm
-
-theorem first_block (m : ℕ) : (List.range (Nat.fib (m+4))).map fibWord =
-    iter m [0] ++ iter m [1,0] := by
-  let p := iter m [0]
-  let q := iter m [1,0]
-  have h : p++q <+: four p q := ⟨(p++q)++(q++p)++(q++p), by simp [four, List.append_assoc]⟩
-  have e := read_prefix (h.trans (four_prefix m))
-  rwa [show (p++q).length = Nat.fib (m+4) from block_len m] at e
 
 theorem shear_mul (a b : ℝ) : edge a 0 * edge b 0 = edge (a+b) 0 := by
   apply Subtype.ext
   rw [val_mul]
   ext i j; fin_cases i <;> fin_cases j <;> simp [edge, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
-
-theorem zero_word (w : List ℕ) : ∃ t : ℝ, 0 ≤ t ∧ (w ≠ [] → 0 < t) ∧
-    wordMat (edge 1 0) (edge (1/2) 0) w = edge t 0 := by
-  induction w with
-  | nil =>
-    refine ⟨0, by norm_num, by simp, ?_⟩
-    apply Subtype.ext
-    change (1 : Mat) = _
-    ext i j; fin_cases i <;> fin_cases j <;> norm_num [edge]
-  | cons c w ih =>
-    obtain ⟨t,ht,_,e⟩ := ih
-    by_cases h : c=0
-    · refine ⟨t+1, by linarith, fun _ => by linarith, ?_⟩
-      rw [word_cons, if_pos h, e, shear_mul]
-    · refine ⟨t+1/2, by linarith, fun _ => by linarith, ?_⟩
-      rw [word_cons, if_neg h, e, shear_mul]
-
-theorem four_trace (m : ℕ) (r : ℝ) :
-    raw (4*Nat.fib (m+4)) r = 1 ↔ (raw (Nat.fib (m+4)) r).trace = 0 := by
-  rw [raw_words, raw_words]
-  by_cases hr : r=0
-  · subst r
-    obtain ⟨s,_,hs,hfull⟩ := zero_word ((List.range (4*Nat.fib (m+4))).map fibWord)
-    obtain ⟨t,_,_,hblock⟩ := zero_word ((List.range (Nat.fib (m+4))).map fibWord)
-    have hlen : 3 ≤ Nat.fib (m+4) := Nat.fib_mono (show 4 ≤ m+4 by omega)
-    have hne : (List.range (4*Nat.fib (m+4))).map fibWord ≠ [] := by
-      intro h; have e := congrArg List.length h; simp only [List.length_map, List.length_range, List.length_nil] at e; omega
-    have hpos := hs hne
-    rw [hfull, hblock]
-    have hnot : (edge s 0).val ≠ (1 : Mat) := by
-      intro h
-      have e := congrFun (congrFun h 0) 1
-      change s = 0 at e
-      linarith
-    apply iff_of_false hnot
-    change tr (edge t 0) ≠ 0
-    rw [trace_edge]; norm_num
-  · rw [listed_word, first_block]
-    let x := (pair r m).1
-    let y := (pair r m).2
-    let q := x*y
-    have ep : wordMat (edge 1 r) (edge (1/2) r) (iter m [0]) = x := by rw [word_iter]; simp [wordMat,x]
-    have eq : wordMat (edge 1 r) (edge (1/2) r) (iter m [1,0]) = q := by rw [word_iter]; simp [wordMat,q,x,y]
-    have hel : ∀ g : G, g.val = (1 : Mat) ↔ g=1 := fun g => ⟨fun h => Subtype.ext h, fun h => by rw [h]; rfl⟩
-    rw [hel]
-    simp only [four, word_append, ep, eq]
-    change (x*q)*((x*q)*((q*x)*(q*x)))=1 ↔ tr (q*x)=0
-    rw [← mul_assoc (x*q) (x*q), ← pow_two, ← pow_two, tr_swap q x]
-    exact substituted_rigidity hr m
-
-theorem rigidity (k : ℕ) (hk : 4 ≤ k) (r : ℝ) :
-    raw (4*Nat.fib k) r = 1 ↔ (raw (Nat.fib k) r).trace = 0 := by
-  obtain ⟨m, hm⟩ := Nat.exists_eq_add_of_le hk
-  rw [show k=m+4 by omega]
-  exact four_trace m r
 
 end
 end FibcycleStructure
@@ -1141,20 +961,6 @@ noncomputable def flow (Y : ℂ) : List ℕ → ℂ × ℂ
             let Q := q+Y/2*v
             (v+Q/(wt c : ℂ),Q)
 
-theorem scaled (Y : ℂ) (l : List ℕ) :
-    tm Y l 0 0 = (den l : ℂ)*(flow Y l).1 ∧ tm Y l 1 0 = (den l : ℂ)*(flow Y l).2 := by
-  induction l with
-  | nil => simp [tm,den,flow]
-  | cons c l h =>
-    obtain ⟨a,b⟩ := h
-    by_cases hc : c=0 <;> constructor <;>
-      simp [tm,den,flow,FibcyclePoly.factor,Matrix.mul_apply,Fin.sum_univ_two,wt,hc,a,b] <;> ring
-
-theorem den_pos (l : List ℕ) : 0 < den l := by
-  induction l with
-  | nil => decide
-  | cons c l h => by_cases hc : c=0 <;> simp [den,wt,hc] <;> omega
-
 theorem grows (Y : ℂ) (hY : 16 < ‖Y‖) (l : List ℕ) :
     1 ≤ ‖(flow Y l).1‖ ∧ ‖(flow Y l).2‖ ≤ 4*‖(flow Y l).1‖ ∧ (l ≠ [] → 1 < ‖(flow Y l).1‖) := by
   induction l with
@@ -1167,18 +973,6 @@ theorem grows (Y : ℂ) (hY : 16 < ‖Y‖) (l : List ℕ) :
     have second : ‖(flow Y (c::l)).2‖ ≤ 4*‖(flow Y (c::l)).1‖ := by simpa [flow] using e.2
     exact ⟨h.1.trans first.le,second,fun _ => h.1.trans_lt first⟩
 
-theorem root_bound {l : List ℕ} (hl : l ≠ []) (z : ℂ)
-    (hz : aeval z (polys l 0 0 - Polynomial.C (den l : ℤ)) = 0) : ‖z‖ ≤ 16 := by
-  by_contra! h
-  have hpos := (grows z h l).2.2 hl
-  rw [map_sub, aeval_polys, aeval_C, sub_eq_zero] at hz
-  have scaled₁ := (scaled z l).1
-  have d : (den l : ℂ) ≠ 0 := by exact_mod_cast (den_pos l).ne'
-  have he : (den l : ℂ)*(flow z l).1 = (den l : ℂ)*1 := by simpa [← scaled₁] using hz
-  have e := mul_left_cancel₀ d he
-  rw [e,norm_one] at hpos
-  exact (lt_irrefl _ hpos)
-
 end FibcyclePolynomialRadius
 
 namespace FibcycleFactorCheck
@@ -1188,77 +982,6 @@ open Polynomial FibcycleRootBounds
 def common (A B C D : Polynomial ℤ) : ℕ :=
   Nat.gcd (Nat.gcd (A.eval 1009).natAbs (B.eval 1009).natAbs)
     (Nat.gcd (C.eval 1009).natAbs (D.eval 1009).natAbs)
-
-theorem eval_factor_large {A H : Polynomial ℤ} (hm : H.Monic) (hdeg : 0 < H.natDegree)
-    (hdiv : H ∣ A) (hroots : ∀ z : ℂ, aeval z A = 0 → ‖z‖ ≤ 16) :
-    993 ≤ (H.eval 1009).natAbs := by
-  classical
-  let f := Int.castRingHom ℂ
-  let P := H.map f
-  have pm : P.Monic := hm.map f
-  have pb : ∀ z ∈ P.roots, ‖z‖ ≤ 16 := by
-    intro z hz
-    apply hroots z
-    have hzero : P.eval z = 0 := (Polynomial.mem_roots pm.ne_zero).mp hz
-    have hA : (A.map f).eval z = 0 := Polynomial.eval_eq_zero_of_dvd_of_eval_eq_zero (Polynomial.map_dvd f hdiv) hzero
-    simpa [Polynomial.eval_map,Polynomial.aeval_def,f] using hA
-  have b := eval_far P pm pb
-  have pdeg : P.natDegree = H.natDegree := hm.natDegree_map f
-  have low : (993:ℝ)^1 ≤ (993:ℝ)^P.natDegree := pow_le_pow_right₀ (by norm_num) (by omega)
-  let e : ℤ := Polynomial.eval (1009:ℤ) H
-  have hev : P.eval (1009:ℂ) = f e := by simpa [P,e,f] using (Polynomial.eval_map_apply (f:=f) (p:=H) (1009:ℤ))
-  rw [hev] at b
-  have q : (993:ℝ) ≤ ((H.eval (1009:ℤ)).natAbs : ℝ) := by
-    simpa [f,e,Complex.norm_intCast,Nat.cast_natAbs] using low.trans b
-  exact_mod_cast q
-
-theorem factor_dvd_common {F A B C D : Polynomial ℤ} (ha : F ∣ A) (hb : F ∣ B)
-    (hc : F ∣ C) (hd : F ∣ D) : (F.eval 1009).natAbs ∣ common A B C D := by
-  have h (P : Polynomial ℤ) (hp : F ∣ P) : (F.eval 1009).natAbs ∣ (P.eval 1009).natAbs :=
-    Int.natAbs_dvd_natAbs.mpr (Polynomial.eval_dvd hp)
-  exact Nat.dvd_gcd (Nat.dvd_gcd (h A ha) (h B hb)) (Nat.dvd_gcd (h C hc) (h D hd))
-
-theorem no_root_small {A B C D : Polynomial ℤ} (hm : A.Monic)
-    (hroots : ∀ z : ℂ, aeval z A = 0 → ‖z‖ ≤ 16)
-    (hpos : 0 < common A B C D) (hsmall : common A B C D < 993)
-    {y : ℝ} (ha : aeval y A = 0) (hb : aeval y B = 0) (hc : aeval y C = 0) (hd : aeval y D = 0) : False := by
-  have hi : IsIntegral ℤ y := ⟨A,hm,ha⟩
-  have ea := minpoly.isIntegrallyClosed_dvd hi ha
-  have low := eval_factor_large (minpoly.monic hi) (minpoly.natDegree_pos hi) ea hroots
-  have high := Nat.le_of_dvd hpos (factor_dvd_common ea (minpoly.isIntegrallyClosed_dvd hi hb)
-    (minpoly.isIntegrallyClosed_dvd hi hc) (minpoly.isIntegrallyClosed_dvd hi hd))
-  omega
-
-theorem only_known_root {A B C D : Polynomial ℤ} (hm : A.Monic)
-    (hroots : ∀ z : ℂ, aeval z A = 0 → ‖z‖ ≤ 16)
-    (hpos : 0 < common A B C D) (hsmall : common A B C D ≤ 19*1011)
-    (a₂ : A.eval (-2) = 0) (b₂ : B.eval (-2) = 0) (c₂ : C.eval (-2) = 0) (d₂ : D.eval (-2) = 0)
-    {y : ℝ} (ha : aeval y A = 0) (hb : aeval y B = 0) (hc : aeval y C = 0) (hd : aeval y D = 0) :
-    y = -2 := by
-  by_contra hneq
-  have hi : IsIntegral ℤ y := ⟨A,hm,ha⟩
-  let H := minpoly ℤ y
-  let L : Polynomial ℤ := X-Polynomial.C (-2)
-  have both (P : Polynomial ℤ) (h₂ : P.eval (-2) = 0) (hy : aeval y P = 0) : L*H ∣ P := by
-    obtain ⟨Q,hQ⟩ := Polynomial.dvd_iff_isRoot.mpr h₂
-    change P = L*Q at hQ
-    rw [hQ,map_mul] at hy
-    have nz : aeval y L ≠ 0 := by
-      change aeval y (X-Polynomial.C (-2:ℤ)) ≠ 0
-      rw [map_sub,aeval_X,aeval_C]
-      exact sub_ne_zero.mpr (by simpa using hneq)
-    have hQy := (mul_eq_zero.mp hy).resolve_left nz
-    rw [hQ]
-    obtain ⟨R,hr⟩ := minpoly.isIntegrallyClosed_dvd hi hQy
-    exact ⟨R, by rw [hr,mul_assoc]⟩
-  have low := eval_factor_large (minpoly.monic hi) (minpoly.natDegree_pos hi)
-    (minpoly.isIntegrallyClosed_dvd hi ha) hroots
-  have high := Nat.le_of_dvd hpos (factor_dvd_common (both A a₂ ha) (both B b₂ hb) (both C c₂ hc) (both D d₂ hd))
-  have e : (L*H).eval 1009 = 1011*H.eval 1009 := by rw [Polynomial.eval_mul]; norm_num [L]
-  rw [e,Int.natAbs_mul] at high
-  change 1011*(H.eval 1009).natAbs ≤ _ at high
-  change 993 ≤ (H.eval 1009).natAbs at low
-  omega
 
 end FibcycleFactorCheck
 
@@ -1302,17 +1025,6 @@ theorem twoStep (v : Five) (c : ℕ) :
       simp [twoMat,atTwoStep,FibcyclePoly.factor,wt,hc,Matrix.mul_apply,Fin.sum_univ_two]
   · by_cases hc : c=0 <;> simp [twoScale,atTwoStep,wt,hc]
 
-theorem twoFolded (w : List ℕ) :
-    twoMat (w.foldl atTwoStep (1,0,0,1,1)) = tm (-2:ℤ) w.reverse ∧
-    twoScale (w.foldl atTwoStep (1,0,0,1,1)) = (den w.reverse : ℤ) := by
-  induction w using List.reverseRecOn with
-  | nil =>
-    constructor
-    · ext i j; fin_cases i <;> fin_cases j <;> rfl
-    · rfl
-  | append_singleton w c ih =>
-    simpa [List.foldl_append,tm,den,ih.1,ih.2] using twoStep (w.foldl atTwoStep (1,0,0,1,1)) c
-
 theorem as_dist (a t : ℕ) : ((a:ℤ)-t).natAbs = Nat.dist a t := by
   by_cases h : t ≤ a
   · rw [←Int.natCast_sub h,Int.natAbs_natCast]
@@ -1349,47 +1061,12 @@ theorem scale (r : ℝ) (l : List ℕ) :
     rw [tm,oneFactor,ih,Matrix.smul_mul,Matrix.mul_smul,smul_smul]
     simp [den,product]
 
-theorem aeval_real (Y : ℝ) (l : List ℕ) (i j : Fin 2) :
-    aeval Y ((polys l) i j) = tm Y l i j := by
-  have h := congrArg (fun Z : Mat ℝ => Z i j) (map_tm (aeval Y : Polynomial ℤ →ₐ[ℤ] ℝ).toRingHom X l)
-  simpa [polys,Matrix.map_apply] using h
-
 def word (n : ℕ) : List ℕ := (fibStr 13).take n
-
-theorem wordlen {n : ℕ} (hn : n ≤ 400) : (word n).length = n := by
-  have k : 400 ≤ (fibStr 13).length := by rw [fibStr_len]; decide
-  exact List.length_take_of_le (hn.trans k)
-
-theorem block {n : ℕ} (hn : n ≤ 400) (r : ℝ) :
-    raw n r = product r (word n).reverse := by
-  have h := read_prefix (List.take_prefix n (fibStr 13))
-  change (List.range (word n).length).map fibWord = word n at h
-  rw [wordlen hn] at h
-  simp only [raw,product,List.map_reverse,←h,List.map_map,Function.comp_def]
 
 noncomputable def A (l : List ℕ) : Polynomial ℤ := polys l 0 0 - Polynomial.C (den l : ℤ)
 noncomputable def B (l : List ℕ) : Polynomial ℤ := polys l 0 1
 noncomputable def Cc (l : List ℕ) : Polynomial ℤ := polys l 1 0
 noncomputable def D (l : List ℕ) : Polynomial ℤ := polys l 1 1 - Polynomial.C (den l : ℤ)
-
-theorem realZeros (l : List ℕ) (r : ℝ) :
-    product r l = 1 ↔ aeval (-2*r) (A l) = 0 ∧ aeval (-2*r) (B l) = 0 ∧
-      aeval (-2*r) (Cc l) = 0 ∧ aeval (-2*r) (D l) = 0 := by
-  have hd : (den l : ℝ) ≠ 0 := by exact_mod_cast (FibcyclePolynomialRadius.den_pos l).ne'
-  simp only [A,B,Cc,D,map_sub,aeval_C,aeval_real,scale,Matrix.smul_apply,smul_eq_mul] 
-  constructor
-  · intro h
-    simp [h]
-  · rintro ⟨a,b,c,d⟩
-    have ha : product r l 0 0 = 1 := by apply mul_left_cancel₀ hd; simpa using sub_eq_zero.mp a
-    have hb := (mul_eq_zero.mp b).resolve_left hd
-    have hc := (mul_eq_zero.mp c).resolve_left hd
-    have hd' : product r l 1 1 = 1 := by apply mul_left_cancel₀ hd; simpa using sub_eq_zero.mp d
-    ext i j; fin_cases i <;> fin_cases j
-    · simpa using ha
-    · simpa using hb
-    · simpa using hc
-    · simpa using hd'
 
 end FibcycleRawBridge
 
@@ -1401,143 +1078,16 @@ open FibcycleFiniteCertificate (State start advance atTwo atTwoStep)
 noncomputable def score (l : List ℕ) : ℕ :=
   FibcycleFactorCheck.common (A l) (B l) (Cc l) (D l)
 
-theorem score_eq (w : List ℕ) :
-    score w.reverse = FibcycleFiniteCertificate.common (w.foldl advance start) := by
-  obtain ⟨hm,hs⟩ := folded w
-  simp [score,FibcycleFactorCheck.common,A,B,Cc,D,eval_polys,←hm,←hs,matOf,
-    as_dist,FibcycleFiniteCertificate.common]
-
-theorem score_bounds {n : ℕ} (hn : 3 ≤ n) (hN : n ≤ 400)
-    (he : n ∉ [12,20,32,52,84,136,220,356]) :
-    0 < score (word n).reverse ∧ score (word n).reverse ≤ 19*(if n ∈ [33,53,106] then 1011 else 1) := by
-  let W := (fibStr 13).take 400
-  have hw : W.length = 400 := wordlen (n:=400) (by decide)
-  have h := FibcycleFiniteCertificate.read_bound FibcycleFiniteCertificate.all_sizes (k:=n)
-    (by change n ≤ W.length; omega)
-  have sub : ((fibStr 13).take 400).take n = word n := by simp [word,List.take_take,min_eq_left hN]
-  rw [Nat.zero_add,sub,FibcycleFiniteCertificate.bound] at h
-  simpa [score_eq,show ¬n<3 by omega,he] using h
-
 def integralZeros (l : List ℕ) : Prop :=
   (A l).eval (-2) = 0 ∧ (B l).eval (-2) = 0 ∧ (Cc l).eval (-2) = 0 ∧ (D l).eval (-2) = 0
-
-theorem known {n : ℕ} (h : atTwo n = true) : integralZeros (word n).reverse := by
-  let v := (word n).foldl atTwoStep (1,0,0,1,1)
-  have hv : v.1 = twoScale v ∧ v.2.1 = 0 ∧ v.2.2.1 = 0 ∧ v.2.2.2.1 = twoScale v := by
-    simpa [atTwo,v,word,twoScale] using h
-  obtain ⟨hm,hs⟩ := twoFolded (word n)
-  change twoMat v = _ at hm
-  change twoScale v = _ at hs
-  simpa [integralZeros,A,B,Cc,D,eval_polys,←hm,←hs,twoMat,sub_eq_zero] using hv
-
-theorem integer_to_real (P : Polynomial ℤ) (h : P.eval (-2) = 0) : aeval (-2:ℝ) P = 0 := by
-  have e := Polynomial.aeval_algebraMap_apply_eq_algebraMap_eval (A:=ℝ) (-2:ℤ) P
-  simpa [h] using e
-
-theorem finite_part (n : ℕ) (hn : 3 ≤ n) (hN : n ≤ 400)
-    (he : n ∉ [12,20,32,52,84,136,220,356]) :
-    {r : ℝ | raw n r = 1} = if n ∈ [33,53,106] then ({1} : Set ℝ) else ∅ := by
-  let l := (word n).reverse
-  have hl : l ≠ [] := by
-    apply List.length_pos_iff.mp
-    simp [l,wordlen hN]; omega
-  have hm : (A l).Monic := monic_entry hl
-  have hr := FibcyclePolynomialRadius.root_bound hl
-  have sb := score_bounds hn hN he
-  change 0 < score l ∧ _ at sb
-  ext r
-  by_cases hn' : n ∈ [33,53,106]
-  · rw [if_pos hn',Set.mem_singleton_iff]
-    change raw n r = 1 ↔ r=1
-    have iz : integralZeros l := by
-      apply known
-      have h := FibcycleFiniteCertificate.isolated_eigenvalues
-      simp only [List.mem_cons,List.not_mem_nil,or_false] at hn'
-      rcases hn' with rfl | rfl | rfl
-      · exact h.1
-      · exact h.2.1
-      · exact h.2.2
-    obtain ⟨a₂,b₂,c₂,d₂⟩ := iz
-    rw [block hN,realZeros]
-    constructor
-    · rintro ⟨ha,hb,hc,hd⟩
-      have b : score l ≤ 19*1011 := by simpa [hn',l] using sb.2
-      have e := FibcycleFactorCheck.only_known_root hm hr sb.1 b a₂ b₂ c₂ d₂ ha hb hc hd
-      linarith
-    · rintro rfl
-      rw [mul_one]
-      exact ⟨integer_to_real _ a₂,integer_to_real _ b₂,integer_to_real _ c₂,integer_to_real _ d₂⟩
-  · rw [if_neg hn']
-    change raw n r = 1 ↔ False
-    rw [block hN,realZeros]
-    constructor
-    · rintro ⟨ha,hb,hc,hd⟩
-      have b : score l ≤ 19 := by simpa [hn',l] using sb.2
-      exact FibcycleFactorCheck.no_root_small hm hr sb.1 (lt_of_le_of_lt b (by decide)) ha hb hc hd
-    · exact False.elim
 
 end FibcycleResidual
 
 namespace FibcycleAssembly
 open OMA.S_oeis_a401899
 
-theorem combine (D : ℕ → ℝ → Matrix (Fin 2) (Fin 2) ℝ)
-    (periodic : ∀ n : ℕ, 3 ≤ n → a n + {r : ℝ | D n r = 1}.ncard = n)
-    (twisted : ∀ n : ℕ, 3 ≤ n → {r : ℝ | (D n r).trace = 0}.ncard = n)
-    (blocks : ∀ k : ℕ, 4 ≤ k → ∀ r : ℝ, D (4*Nat.fib k) r = 1 ↔ (D (Nat.fib k) r).trace = 0)
-    (finiteCases : ∀ n : ℕ, 3 ≤ n → n ≤ 400 → n ∉ [12,20,32,52,84,136,220,356] →
-      {r : ℝ | D n r = 1} = if n ∈ [33,53,106] then ({1} : Set ℝ) else ∅) :
-    type_of% @OMA.S_oeis_a401899.main := by
-  have fam (k : ℕ) (hk : 4 ≤ k) : a (4*Nat.fib k) = 3*Nat.fib k := by
-    have hL : 3 ≤ Nat.fib k := Nat.fib_mono hk
-    have hp := periodic (4*Nat.fib k) (by omega)
-    have hs : {r : ℝ | D (4*Nat.fib k) r = 1} = {r : ℝ | (D (Nat.fib k) r).trace = 0} :=
-      Set.ext (blocks k hk)
-    rw [hs, twisted _ hL] at hp
-    omega
-  have remn (n : ℕ) (hn : 3 ≤ n) (hN : n ≤ 400) (he : n ∉ [12,20,32,52,84,136,220,356]) :
-      a n + (if n ∈ [33,53,106] then 1 else 0) = n := by
-    have h := periodic n hn
-    rw [finiteCases n hn hN he] at h
-    split <;> rename_i hc <;> simpa [hc] using h
-  refine ⟨?_, fam⟩
-  intro n hn hN
-  constructor
-  · intro p hp he
-    have f4 : a 12 = 9 := fam 4 (by decide)
-    have f5 : a 20 = 15 := fam 5 (by decide)
-    have f6 : a 32 = 24 := fam 6 (by decide)
-    have f7 : a 52 = 39 := fam 7 (by decide)
-    have f8 : a 84 = 63 := fam 8 (by decide)
-    have f9 : a 136 = 102 := fam 9 (by decide)
-    have f10 : a 220 = 165 := fam 10 (by decide)
-    have f11 : a 356 = 267 := fam 11 (by decide)
-    have s1 : a 33 + 1 = 33 := remn 33 (by decide) (by decide) (by decide)
-    have s2 : a 53 + 1 = 53 := remn 53 (by decide) (by decide) (by decide)
-    have s3 : a 106 + 1 = 106 := remn 106 (by decide) (by decide) (by decide)
-    simp only [exc, List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-      subst n <;> dsimp <;> omega
-  · intro h
-    have he : n ∉ [12,20,32,52,84,136,220,356] := by
-      intro hm
-      apply h
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
-      rcases hm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
-    have hi : n ∉ [33,53,106] := by
-      intro hm
-      apply h
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
-      rcases hm with rfl | rfl | rfl <;> decide
-    simpa [hi] using remn n hn hN he
 end FibcycleAssembly
 
-theorem OMA.reusedParent : type_of% @OMA.S_oeis_a401899.main := by
-  exact FibcycleAssembly.combine FibcycleSpectrum.raw FibcycleSpectrum.periodic_count
-    FibcycleSpectrum.twisted_count FibcycleStructure.rigidity FibcycleResidual.finite_part
-
--- Step oeis-a401899.R1.H1 (reduction by @manolosake): the parent proof above proves this hypothesis as
--- FibcycleSpectrum.periodic_count, with FibcycleSpectrum.raw unfolding to the reduction's D.
 theorem OMA.solution : OMA.R_oeis_a401899_R1.H1 := by
   intro n hn
   exact FibcycleSpectrum.periodic_count n hn
