@@ -1,0 +1,18 @@
+{
+  "id": "mse5140125-symmetric-polynomial-difference",
+  "title": "Is divisibility by x+y sufficient for the symmetric polynomial difference equation?",
+  "statement": "Let $P(x,y)$ be a real polynomial divisible by $x+y$. Is there always a symmetric real polynomial $f(x,y)$ such that $f(x,y)-f(x,(y-x)/2)=P(x,y)$ for all real $x,y$?",
+  "why_open": "The author conjectures sufficiency of the divisibility condition for the first equation. The post has no answers or comments, and no prior solution to that claim was located.",
+  "references": [
+    "https://math.stackexchange.com/questions/5140125"
+  ],
+  "fields": [
+    "General Algebra",
+    "Linear Algebra"
+  ],
+  "authors": [
+    "Alan Abraham"
+  ],
+  "year": 2026,
+  "proposer": "JJYYY-JJY"
+}
