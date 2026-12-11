@@ -1,0 +1,20 @@
+{
+  "id": "croft-fixed-orientation-corner",
+  "title": "Dilworth and Mane's interior-edge assertion at fixed orientation",
+  "statement": "Let $m,n\\ge3$ be coprime. Fix the relative orientation $\\theta$ of an inner regular $m$-gon inside an outer regular $n$-gon with $0<\\theta<\\pi/(mn)$, measured from an orientation aligning an inner radius with an outer apothem as in Section 9. Is it true that every largest contained $m$-gon at this fixed orientation has every contact in the relative interior of an outer edge?",
+  "why_open": "This is the interior-edge assertion in Dilworth and Mane's Assumption 9.1. Section 9 explicitly leaves the assumption unproved. The fixed-orientation claim quantifies over arbitrary interior orientations and over the largest placement at each such orientation. The paper states no exclusions on coprime side counts for the assumption.",
+  "references": [
+    "https://people.math.sc.edu/dilworth/preprints_files/croftproblemJOGpublished.pdf#page=20",
+    "https://link.springer.com/article/10.1007/s00022-011-0065-3"
+  ],
+  "fields": [
+    "Convex & Discrete Geometry",
+    "Geometry"
+  ],
+  "authors": [
+    "S. J. Dilworth",
+    "S. R. Mane"
+  ],
+  "year": 2011,
+  "proposer": "JJYYY-JJY"
+}
