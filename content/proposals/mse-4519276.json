@@ -1,0 +1,18 @@
+{
+  "id": "mse-4519276",
+  "title": "Divergence of nested prime counting with successive multipliers",
+  "statement": "Let $\\pi$ be the prime-counting function. Set $u_{n,n}=\\pi(n)$ and $u_{n,i}=\\pi(iu_{n,i+1})$ for $i=n-1,n-2,\\ldots,1$. Does $S(n)=u_{n,1}$ tend to $+\\infty$?",
+  "why_open": "The original discussion suggests using a prime-counting estimate, but gives no proof or counterexample for the nested sequence.",
+  "references": [
+    "https://math.stackexchange.com/questions/4519276/disprove-that-the-sequence-of-nested-prime-counting-function-diverges"
+  ],
+  "fields": [
+    "Number Theory",
+    "Sequences & Series"
+  ],
+  "authors": [
+    "Barackouda"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2022
+}
