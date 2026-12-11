@@ -1,0 +1,19 @@
+{
+  "id": "mse-5147882-golden-atom-divisors",
+  "title": "Record jumps of irreducible divisors in the golden-ratio semigroup",
+  "statement": "Put $g=(1+\\sqrt5)/2$ and $a*b=ab+\\lfloor ag\\rfloor\\lfloor bg\\rfloor$ on positive integers. Call an element irreducible when it cannot be written as a product of two positive elements of this semigroup. Let $w(n)$ count the distinct irreducible divisors of $n$, including $n$ itself when irreducible. Must $w(n)\\lt 2+\\max_{1\\le i\\lt n}w(i)$ hold for every $n>1$?",
+  "why_open": "The original question asks about distinct irreducible factors without assuming unique factorization. Its posted answer gives a bound for the maximum taken over the irreducibles in any one factorization. The divisor-count formulation counts distinct irreducibles across all factorizations.",
+  "references": [
+    "https://math.stackexchange.com/questions/5147882/conjecture-about-the-number-of-distinct-irreducible-factors-in-a-semigroup",
+    "https://math.stackexchange.com/a/5147995"
+  ],
+  "fields": [
+    "General Algebra",
+    "Number Theory"
+  ],
+  "authors": [
+    "mick"
+  ],
+  "year": 2026,
+  "proposer": "JJYYY-JJY"
+}
