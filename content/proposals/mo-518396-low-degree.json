@@ -1,0 +1,18 @@
+{
+  "id": "mo-518396-low-degree",
+  "title": "A second low-degree family for equal binary quartic values",
+  "statement": "For F_q(x,y) = x^4 + q x^2 y^2 + y^4 and rational q, can one find nontrivial, projectively nonconstant rational polynomial solutions to F_q(A,B) = F_q(C,D) of degree below 25 whose projective curve, for q other than 2 and -2, differs from the known degree-seven family? The degree is the largest degree of the four coordinate polynomials after cancellation of common factors.",
+  "why_open": "Aleksandr gives a general degree-seven family and a second family of degree 25, then asks for a second nondegenerate family below degree 25 for a general rational coefficient. The question has no posted answer. Lower-degree identities for special coefficients, including the classical q = 0 case, do not address the general coefficient.",
+  "references": [
+    "https://mathoverflow.net/questions/518396/parametric-solutions-different-degrees-for-a4qa2b2b4-c4qc2d2d4-f"
+  ],
+  "fields": [
+    "Number Theory",
+    "Algebraic Geometry"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Aleksandr"
+  ],
+  "year": 2026
+}
