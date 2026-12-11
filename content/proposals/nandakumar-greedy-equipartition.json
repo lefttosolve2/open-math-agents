@@ -1,0 +1,14 @@
+{
+  "id": "nandakumar-greedy-equipartition",
+  "title": "Does the longest-chord rule maximize perimeter in a convex equipartition?",
+  "statement": "Consider a compact convex planar region of positive area. To make three convex pieces of equal area, first cut off a third of the area along a longest possible straight chord. Then bisect the remaining area along a longest possible straight chord. Does some choice among the maximizing chords attain the greatest sum of perimeters among all partitions obtained by two successive straight cuts into three equal-area pieces? This is the $n=3$ case of the greedy rule in Conjecture 2, evaluated among the sequential cuts proposed there.",
+  "why_open": "Nandakumar proposed the longest-chord rule as Conjecture 2 in Convex Equipartitions with Extreme Perimeter. The existing entry under that title formalizes Conjecture 1a, which compares a three-ray partition with two-ray partitions starting at a specified boundary point. The greedy rule concerns a different maximization.",
+  "references": [
+    "https://www.openproblemgarden.org/op/convex_equipartitions_with_extreme_perimeter",
+    "https://nandacumar.blogspot.com/2015/08/another-convex-equi-partition-problem.html"
+  ],
+  "fields": ["Convex & Discrete Geometry", "Geometry"],
+  "proposer": "JJYYY-JJY",
+  "authors": ["R. Nandakumar"],
+  "year": 2015
+}
