@@ -1,0 +1,21 @@
+{
+  "id": "caro-graswald-four-maximal-index",
+  "title": "The four-dimensional Caro–Graswald maximal index",
+  "statement": "For a probability vector $p$ of length four, let $A_k(p)$ be the sum of the $k$ largest entries of the matrix $a_{ij}=(p_i+p_j)/2$ and $G_k(p)$ the sum of the $k$ largest entries of $g_{ij}=\\sqrt{p_ip_j}$. Ordered positions are counted with multiplicity and the two selections are independent. Is the largest $k$ between $0$ and $16$ for which $A_k(p)+G_k(p)\\le4$ for every $p$ equal to $4$?",
+  "why_open": "The published follow-up dossier settles the maximal index for dimensions three and at least five. It identifies the four-dimensional value as a numerical conjecture.",
+  "references": [
+    "https://arxiv.org/abs/2009.06666",
+    "https://www.trureturing.org/research/caro-graswald-2021-markovian-divisibility-maximal-index/",
+    "https://github.com/the-omega-institute/trureturing/issues/22748"
+  ],
+  "fields": [
+    "Linear Algebra",
+    "Analysis"
+  ],
+  "authors": [
+    "Matthias C. Caro",
+    "Benedikt R. Graswald"
+  ],
+  "year": 2021,
+  "proposer": "JJYYY-JJY"
+}
