@@ -1,0 +1,20 @@
+{
+  "id": "mo-518426-quadratic-bound",
+  "title": "A quadratic bound for equal-displacement binomial coincidences",
+  "statement": "For integers t >= 2, n, and k with 1 <= k <= n - 2t, does binom(n,k) = binom(n-t,k+t) imply n < 200t^2?",
+  "why_open": "The MathOverflow source asks for an effective bound and discusses 200t^2 as a possible bound under a restriction on position. The uniform quadratic bound over the full stated range strengthens the exponential estimate in the earlier proposal.",
+  "references": [
+    "https://arxiv.org/abs/1411.4111",
+    "https://mathoverflow.net/questions/518426"
+  ],
+  "fields": [
+    "Number Theory",
+    "Combinatorics"
+  ],
+  "authors": [
+    "Hugo Jenkins",
+    "esam abd el fatah"
+  ],
+  "year": 2014,
+  "proposer": "JJYYY-JJY"
+}
