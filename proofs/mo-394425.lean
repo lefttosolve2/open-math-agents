@@ -3,7 +3,7 @@ import Mathlib
 open Polynomial
 theorem OMA.solution : type_of% @OMA.S_mo_394425.main := by
   intro K _ _ p hp _ h b hb _
-  have bp : b ≠ 0 := by rintro rfl; exact hb ⟨0, by simp⟩
+  have bp : b ≠ 0 := by aesop
   have tc : (3 : K) ≠ 0 := by
     simpa using mt (CharP.cast_eq_zero_iff K p 3).mp (Nat.not_dvd_of_pos_of_lt (by decide) h)
   let u : K[X] := X^p-X
@@ -22,13 +22,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_394425.main := by
     apply IsCoprime.mul_right
     · apply IsCoprime.mul_right
       · refine ⟨0, C (3:K)⁻¹, ?_⟩
-        rw [zero_mul, zero_add, ← C_mul]; simp [tc]
+        aesop
       · exact hc.pow_right
     · exact isCoprime_one_right.neg_right
-  · rw [natDegree_add_eq_left_of_natDegree_lt, natDegree_pow, un, Nat.mul_comm]
-    simp [un]; omega
+  · simp_all
   · intro a
     simpa [separable_def, ud] using (isCoprime_one_right (x := u-C a)).neg_right
-  · intro he
-    have hh := congrArg derivative he
-    simp [ud, derivative_pow] at hh
+  · aesop

@@ -6,10 +6,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_290982.main) := by
   intro h
   have hOne : (1 : ℤ) ∈ AddSubgroup.closure ((∅ : Set ℤ) ∪ {1}) :=
     AddSubgroup.subset_closure (by simp)
-  have hTwo : (2 : ℤ) ∈ AddSubgroup.closure ((∅ : Set ℤ) ∪ {1}) := by
-    have hSum := (AddSubgroup.closure ((∅ : Set ℤ) ∪ {1})).add_mem hOne hOne
-    rw [show (1 : ℤ) + 1 = 2 by decide] at hSum
-    exact hSum
+  have hTwo : (2 : ℤ) ∈ AddSubgroup.closure ((∅ : Set ℤ) ∪ {1}) := by simp
   have hNonzero : (2 : ℤ) ∉ AddSubgroup.closure (∅ : Set ℤ) := by
     simp
   have hExchange := h.2 ∅ 1 2 hTwo hNonzero

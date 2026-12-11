@@ -8,7 +8,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_377385.main := by
   let h : E ≃ₜ E := Homeomorph.pointReflection (V := E) x
   have hm : Filter.map h (𝓝 x) = 𝓝 x := by
     rw [h.map_nhds_eq]
-    simp [h, Homeomorph.coe_pointReflection]
+    aesop
   unfold OMA.S_mo_377385.strongSlope
   conv_lhs => rw [← hm, ← limsup_comp]
   congr 1
