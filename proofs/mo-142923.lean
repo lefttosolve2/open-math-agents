@@ -10,23 +10,15 @@ is not mono. -/
 theorem not_mono_k {C : Type*} [Category C] [HasZeroMorphisms C] {X Y : C} (f : X ⟶ Y)
     [HasKernel f] [HasCokernel (kernel.ι f)]
     (htriv : ∀ {W : C} (g : W ⟶ X), g ≫ f = 0 → g = 0) (hnm : ¬ Mono f)
-    (hk : Mono (Abelian.factorThruCoimage f)) : False := by
+    [Mono (Abelian.factorThruCoimage f)] : False := by
+  have h0 : kernel.ι f ≫ 𝟙 X = 0 := by
+    rw [Category.comp_id]
+    exact htriv _ (kernel.condition f)
+  letI : Mono (Abelian.coimage.π f) :=
+    mono_of_mono_fac (cokernel.π_desc (f := kernel.ι f) (𝟙 X) h0)
   apply hnm
-  constructor
-  intro W u v huv
-  have h0 : kernel.ι f = 0 := htriv _ (kernel.condition (f := f))
-  have hw : kernel.ι f ≫ 𝟙 X = 0 := by rw [h0, zero_comp]
-  have hr : Abelian.coimage.π f ≫ cokernel.desc (kernel.ι f) (𝟙 X) hw = 𝟙 X :=
-    cokernel.π_desc (f := kernel.ι f) _ _
-  have h1 : (u ≫ Abelian.coimage.π f) ≫ Abelian.factorThruCoimage f =
-      (v ≫ Abelian.coimage.π f) ≫ Abelian.factorThruCoimage f := by
-    rw [Category.assoc, Category.assoc, Abelian.coimage.fac, huv]
-  have h2 := (cancel_mono _).1 h1
-  calc u = u ≫ Abelian.coimage.π f ≫ cokernel.desc (kernel.ι f) (𝟙 X) hw := by
-        rw [hr, Category.comp_id]
-    _ = v ≫ Abelian.coimage.π f ≫ cokernel.desc (kernel.ι f) (𝟙 X) hw := by
-        rw [← Category.assoc, h2, Category.assoc]
-    _ = v := by rw [hr, Category.comp_id]
+  rw [← Abelian.coimage.fac f]
+  infer_instance
 
 /-- Pointed types: types under the one-point type. -/
 abbrev PtTy : Type 1 := Under (PUnit.{1} : Type)
@@ -76,16 +68,10 @@ def fAB : A ⟶ B :=
     (ConcreteCategory.hom_ext _ _ (fun _ => rfl))
 
 theorem triv {W : PtTy} (g : W ⟶ A) (hg : g ≫ fAB = 0) : g = 0 := by
-  apply Under.UnderMorphism.ext
-  apply ConcreteCategory.hom_ext
-  intro x
+  refine Under.UnderMorphism.ext (ConcreteCategory.hom_ext _ _ fun x => ?_)
   have h := ConcreteCategory.congr_hom (congrArg CommaMorphism.right hg) x
   change Option.map (fun (_ : Bool) => ()) (g.right x) = none at h
-  change g.right x = none
-  rcases hx : g.right x with _ | b
-  · rfl
-  · rw [hx] at h
-    simp at h
+  exact Option.map_eq_none_iff.mp h
 
 /-- The maps `c ↦ a` and `c ↦ b`. -/
 def u1 (t : Bool) : B ⟶ A :=
@@ -111,4 +97,5 @@ end OMA.P_mo_142923
 open OMA.P_mo_142923 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_142923.main) := by
   intro h
-  exact not_mono_k fAB (fun g hg => triv g hg) not_mono (h PtTy fAB)
+  letI := h PtTy fAB
+  exact not_mono_k fAB triv not_mono
