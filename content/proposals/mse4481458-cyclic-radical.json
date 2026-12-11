@@ -1,0 +1,18 @@
+{
+  "id": "mse4481458-cyclic-radical",
+  "title": "Cyclic radical sum of positive numbers is bounded by n minus one",
+  "statement": "Let $n\\ge 4$ be an integer and let $a_1,\\ldots,a_n$ be positive real numbers. With the cyclic convention $a_{n+1}=a_1$, prove that\n$$\\sum_{i=1}^{n}\\sqrt{\\frac{a_i^2}{a_{i+1}^2+a_i^2}}\\le n-1.$$",
+  "why_open": "Barackouda posed the arbitrary-length inequality in 2022. The source links to proofs for four terms. The discussion of the conjecture and the related MathOverflow question about longer denominator windows leave the bound for arbitrary length unproved.",
+  "references": [
+    "https://math.stackexchange.com/questions/4481458/conjecture-sum-i-1n-sqrt-fraca-i2a-i12a-i2-leq-n-1",
+    "https://mathoverflow.net/questions/291524/how-to-determine-the-maximums-of-certain-cyclic-sums"
+  ],
+  "fields": [
+    "Analysis"
+  ],
+  "authors": [
+    "Barackouda"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2022
+}
