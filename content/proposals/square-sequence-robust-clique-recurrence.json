@@ -1,0 +1,20 @@
+{
+  "id": "square-sequence-robust-clique-recurrence",
+  "title": "Filakovský's robust clique complexes of square-sequence graphs",
+  "statement": "Let G be a graph obtained from a square by attaching squares along an edge or along a path of length two. For k at least 2, let the k-robust clique complex of G consist of the vertex sets containing no independent set of size k. Conjecture 5 asserts that the realization is a wedge of spheres of dimension 2k−3 and that the number of spheres has a recurrence under square attachment. Write b_q(H) for the signed sum of faces of the (q+1)-robust clique complex of H, using sign (−1) raised to the cardinality of a face. An edge attachment adds b_(k−2)(H) spheres. A corner attachment along u–y–v adds b_(k−2)(H/(u=v)) spheres, with the two ends identified.",
+  "why_open": "Conjecture 5 asks for the full wedge statement and an attachment recurrence. The source covers k=2 and 3 and gives the edge-only case for general k. General secant homology concentration is available, while the corner recurrence requires controlling the link after a corner attachment. The proposed proof obtains it by identifying the two ends of the old corner.",
+  "references": [
+    "https://arxiv.org/html/2602.11365v4#S1",
+    "https://arxiv.org/abs/2602.11365v4",
+    "https://arxiv.org/html/2612.10682#S3.SS1"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Algebraic Topology"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Marek Filakovský"
+  ],
+  "year": 2026
+}
